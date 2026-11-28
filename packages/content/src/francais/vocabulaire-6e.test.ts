@@ -214,9 +214,17 @@ describe('correction des réponses', () => {
     for (const q of tirages('f6-prefixe-radical-suffixe', 3)) expect(q.prompt).not.toMatch(/illisible|imbuvable/);
   });
 
-  it('antonyme de « habile » : la mauvaise classe est expliquée', () => {
-    const q = trouve('f6-synonymes-antonymes', 3, 'antonyme de l’adjectif « habile »');
-    expect(check(q, saisie('maladroit')).correct).toBe(true);
+  it('« habile » a deux antonymes cités : aucun n’est demandé à l’écrit', () => {
+    for (const level of [3, 5] as const)
+      for (const q of tirages('f6-synonymes-antonymes', level)) {
+        const textes = [q.prompt, ...(q.figure?.kind === 'document' ? q.figure.lines : [])];
+        for (const texte of textes) expect(texte).not.toMatch(/antonyme.*« habile »|« habile ».*Antonyme/);
+      }
+  });
+
+  it('synonyme de « habile » : la mauvaise classe est expliquée', () => {
+    const q = trouve('f6-synonymes-antonymes', 3, 'synonyme de l’adjectif « habile »');
+    expect(check(q, saisie('adroit')).correct).toBe(true);
     expect(check(q, saisie('habileté')).why).toContain('nom');
   });
 
@@ -249,7 +257,6 @@ describe('correction des réponses', () => {
   it.each([
     [3, 'antonyme du verbe « diminuer »', 'augmenter', ['accentuer', 'accroître', 'agrandir', 'allonger']],
     [4, 'synonyme du nom « pénurie »', 'manque', ['carence', 'défaut', 'insuffisance', 'rareté']],
-    [3, 'antonyme de l’adjectif « habile »', 'maladroit', ['malhabile']],
     [3, 'antonyme du nom « victoire »', 'défaite', ['déroute']],
   ] as const)('N%i, %s : seul « %s » suit l’indice, les autres mots sont expliqués', (level, morceau, juste, hors) => {
     const q = trouve('f6-synonymes-antonymes', level, morceau);

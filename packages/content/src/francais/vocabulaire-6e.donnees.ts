@@ -265,7 +265,6 @@ export const ENTREES: readonly Entree[] = [
     rare: false,
     autre: ['habileté', 'nom'],
     synonyme: rel('habile', 'syn', 'Synon. adroit, capable, fin, débrouillard', 'adroit'),
-    antonyme: rel('habile', 'ant', 'anton. maladroit, malhabile.', 'maladroit', 'malhabile'),
     phrase: 'Ce potier est très {}.',
   },
   {
