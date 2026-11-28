@@ -16,14 +16,14 @@ export interface Word {
   readonly typo: string;
 }
 
-/** Fiche « Colours flashcards » (British Council). `grey` s'écrit aussi `gray` (américain). */
+/** Fiche « Colours flashcards » (British Council). Saisie : `gray` (américain) et `violet` (autre mot anglais) acceptés. */
 export const COLOURS: readonly Word[] = [
   { en: 'red', fr: 'rouge', typo: 'read' },
   { en: 'yellow', fr: 'jaune', typo: 'yelow' },
   { en: 'blue', fr: 'bleu', typo: 'bleu' },
   { en: 'green', fr: 'vert', typo: 'gren' },
   { en: 'pink', fr: 'rose', typo: 'pinck' },
-  { en: 'purple', fr: 'violet', typo: 'purpel' },
+  { en: 'purple', fr: 'violet', alt: ['violet'], typo: 'purpel' },
   { en: 'orange', fr: 'orange', typo: 'oranje' },
   { en: 'brown', fr: 'marron', typo: 'broun' },
   { en: 'black', fr: 'noir', typo: 'blak' },

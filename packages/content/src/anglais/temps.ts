@@ -177,6 +177,7 @@ const SEASONS_EN = 'spring, summer, autumn, winter';
 const SEASONS_FR = 'printemps, été, automne, hiver';
 const SEASONS_SAY: Say = {
   ...guided('', LETTERS),
+  hint: 'Récite les saisons du mémo, dans l’ordre.',
   choose: (w) => [
     `Lis le mot français : « ${w.fr} ».`,
     `Retrouve sa place dans : ${SEASONS_FR}.`,
@@ -222,7 +223,7 @@ const WEATHER_SAY: Say = {
   choose: (w) => [`Lis le mot français : « ${w.fr} ».`, example(w), `Choisis **${w.en}**.`],
   understand: (w) => [`Lis le mot anglais : « ${w.en} ».`, example(w), `Choisis **${w.fr}**.`],
   write: (w) => [`Lis le mot français : « ${w.fr} ».`, example(w), LETTERS, `Écris **${w.en}**.`],
-  hint: 'Pense aux mots du mémo. Élimine d’abord les sens que tu connais déjà.',
+  hint: 'Pense aux mots du mémo. Écarte d’abord les sens des autres mots.',
 };
 
 /** Mot suivant ou précédent dans un cycle (jours, mois, saisons). */
@@ -979,7 +980,7 @@ const date: Skill = {
         hint: 'Trouve d’abord le petit mot qui va devant une date. Chaque jour et chaque mois prend une majuscule.',
         steps: [
           'Mets d’abord « on » : c’est une date.',
-          `Écris le jour « ${day.en} », puis le numéro ${d.day}.`,
+          `Écris le jour « ${day.en} » (${day.fr}), puis le numéro ${d.day}.`,
           `Ajoute le mois : « ${d.month} ».`,
           `Réponds : **${good}**.`,
         ],
@@ -1106,7 +1107,7 @@ const weather: Skill = {
   sens: [
     {
       type: 'usage',
-      text: "Tu comprends un enfant qui écrit du Brésil : « Today it's hot and sunny in Brazil ».",
+      text: "Tu comprends quel temps il fait au Brésil : « Today it's hot and sunny in Brazil ».",
       source: 'bck-weather-live',
       citation: "Today it's hot and sunny in Brazil.",
     },
@@ -1118,7 +1119,7 @@ const weather: Skill = {
         // Les 5 premiers mots, puis « hot » et « cold » : assez de questions différentes.
         [...WEATHER.slice(0, 5), ...WEATHER.slice(-2)],
         'la météo',
-        'Pense aux mots du mémo. Élimine ceux dont tu connais déjà le sens.',
+        'Pense aux mots du mémo. Écarte ceux qui veulent dire autre chose.',
         WEATHER_SAY,
       );
     if (level === 2) {
@@ -1136,8 +1137,8 @@ const weather: Skill = {
           traps,
           hint: 'Écoute bien le mot juste avant « today ».',
           steps: [
-            'Écoute le mot juste avant « today ».',
-            `Traduis la phrase : « It’s ${w.en} today. »`,
+            'Écoute le mot juste avant « today » (aujourd’hui).',
+            `Lis « It’s ${w.en} today » : aujourd’hui, ${said(w)}.`,
             `Choisis **${w.fr}**.`,
           ],
         };
