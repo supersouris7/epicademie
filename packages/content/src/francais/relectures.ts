@@ -153,4 +153,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'fcm1-forme-negative', version: 2, lot: 'rp-fr-cm1-01', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'fcm1-forme-exclamative', version: 2, lot: 'rp-fr-cm1-01', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'fcm1-ponctuation-fin', version: 2, lot: 'rp-fr-cm1-01', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-verbe-conjugue', version: 2, lot: 'rp-fr-cm1-02', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-infinitif', version: 2, lot: 'rp-fr-cm1-02', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-groupe-sujet', version: 2, lot: 'rp-fr-cm1-02', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-types-sujets', version: 2, lot: 'rp-fr-cm1-02', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-nom-ou-verbe', version: 2, lot: 'rp-fr-cm1-02', date: '2026-11-28', verdict: 'ok' },
 ];
