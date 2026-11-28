@@ -142,6 +142,8 @@ describe('anglais 4e : raconter au passé, present perfect', () => {
     const q = find('a4-marqueurs-passe', 4, 'il y a deux jours');
     accepts(q, 'two days ago', '2 days ago.');
     refuses(q, 'ago two days', 'since two days', 'for two days');
+    accepts(find('a4-marqueurs-passe', 4, 'il y a une semaine'), 'a week ago', 'one week ago', '1 week ago');
+    accepts(find('a4-marqueurs-passe', 4, 'il y a une heure'), 'an hour ago', 'one hour ago', '1 hour ago');
     const week = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const numbers = ['', '', 'two', 'three', 'four'];
     for (const d of questions('a4-marqueurs-passe', 5)) {
@@ -189,5 +191,8 @@ describe('anglais 4e : raconter au passé, present perfect', () => {
     const ever = find('a4-pp-ever-yet', 4, 'Est-ce que Tom a déjà vu une baleine');
     accepts(ever, 'Has Tom ever seen a whale?');
     refuses(ever, 'Has Tom seen a whale ever?');
+    const done = find('a4-pp-ever-yet', 4, 'Tom a déjà acheté les billets');
+    accepts(done, 'Tom’s already bought the tickets.', 'He’s bought the tickets already');
+    accepts(yet, 'He’s not yet finished the model');
   });
 });

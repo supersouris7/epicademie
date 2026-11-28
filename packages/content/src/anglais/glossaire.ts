@@ -770,7 +770,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'action-en-cours',
     word: 'action en cours',
     forms: ['action en cours', 'actions en cours'],
-    definition: 'Une action qui est en train de se passer au moment où l’on parle.',
+    definition: 'Une action en train de se passer au moment dont on parle, maintenant ou dans le passé.',
     example: 'Look! He’s swimming.',
   },
   {
@@ -1142,7 +1142,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'preterit-simple',
     word: 'prétérit simple',
     forms: ['prétérit simple'],
-    definition: 'Le temps du passé en un seul verbe, pour un fait terminé.',
+    definition: 'Le temps du passé pour un fait terminé. Dans une phrase affirmative, le verbe tient en un mot.',
     example: 'We visited Dublin last week.',
   },
   {
@@ -1178,7 +1178,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     word: 'while',
     forms: ['while'],
     definition: 'Mot anglais qui veut dire « pendant que ».',
-    example: 'While I was reading, the phone stopped.',
+    example: 'While I was reading, the music stopped.',
   },
   {
     id: 'for-mot',

@@ -44,7 +44,7 @@ const WHY_DID = 'Au prétérit simple, la négation et la question se construise
 const formStep = (v: Verb) =>
   v.irregular
     ? `Retrouve le verbe irrégulier : ${v.base} devient ${v.past}.`
-    : `Ajoute la terminaison du passé : ${v.base} devient ${v.past}.`;
+    : `Ajoute la terminaison -ed du passé : ${v.base} devient ${v.past}.`;
 const NARRATE = 'Repère le moment indiqué. Le fait est terminé : prends le prétérit simple.';
 
 function simpleSpot(rng: Rng): QuestionDraft {
@@ -130,7 +130,9 @@ function simpleNegative(rng: Rng, s: Subject, v: Verb, when: string): QuestionDr
       wrong(`didn’t ${v.past}`, WHY_BASE),
       wrong(`did not ${v.past}`, WHY_BASE),
       wrong(`not ${v.past}`, WHY_DID),
-      wrong(`doesn’t ${v.base}`, 'doesn’t est au présent : ici, le fait est passé.'),
+      s.plural
+        ? wrong(`don’t ${v.base}`, 'don’t est au présent : ici, le fait est passé.')
+        : wrong(`doesn’t ${v.base}`, 'doesn’t est au présent : ici, le fait est passé.'),
     ]),
     hint: 'Ajoute le petit mot du passé à la forme négative. Que devient alors le verbe ?',
     steps: [
@@ -230,15 +232,9 @@ const preteritSimple: Skill = {
   sens: [
     sens(
       'usage',
-      'Avec l’anglais, tu pourras raconter tes activités passées et tes expériences personnelles.',
+      'En anglais, tu apprends à décrire des activités passées et des expériences personnelles.',
       PROG,
-      'des activités passées et des expériences personnelles',
-    ),
-    sens(
-      'savais-tu',
-      'L’explorateur Ernest Shackleton, né en 1874, était anglo-irlandais.',
-      PROG,
-      'This is Ernest Shackleton. He was an Anglo-Irish explorer. He was born on 15th February 1874.',
+      'Il peut présenter ou décrire des aspects de son environnement quotidien tels que les gens, les lieux, des projets, des habitudes et occupations journalières, des activités passées et des expériences personnelles.',
     ),
   ],
   generate: (rng, level: Level): QuestionDraft => {
@@ -325,11 +321,16 @@ function ingType(rng: Rng): QuestionDraft {
       { text: `${otherWas(s)} ${v.ing}`, why: WHY_AGREE },
       { text: v.ing, why: WHY_NO_BE },
       { text: `${was(s)} ${v.base}`, why: WHY_NO_ING },
-      { text: `${was(s)} ${badIng(v)}`, why: 'Vérifie l’orthographe avant -ing : lettre en trop ou à doubler.' },
+      { text: `${was(s)} ${badIng(v)}`, why: 'Le e final du verbe tombe avant -ing : write devient writing.' },
       { text: `${s.plural ? 'are' : 'is'} ${v.ing}`, why: WHY_PRESENT_ING },
     ],
     'Il faut deux mots : le verbe « être » au passé, puis le verbe avec sa terminaison.',
-    [ING_RULE, agreeStep(s), `Écris les deux mots : **${good}**`],
+    [
+      ING_RULE,
+      agreeStep(s),
+      ...(v.base.endsWith('e') ? [`Retiens que le e final tombe avant -ing : ${v.base} devient ${v.ing}.`] : []),
+      `Écris les deux mots : **${good}**`,
+    ],
   );
 }
 
@@ -381,37 +382,41 @@ function ingTransform(rng: Rng): QuestionDraft {
 function ingDocument(rng: Rng): QuestionDraft {
   const [first, second] = some(rng, SINGLES, 2) as [Subject, Subject];
   const [a, b, c] = some(rng, ACTIVITIES, 3) as [Verb, Verb, Verb];
-  const time = rng.pick(['four', 'five', 'six'] as const);
-  const group = 'The twins';
-  const blanks = [`was ${a.ing}`, `were ${b.ing}`];
-  const no = negated('was', c.ing);
+  const [time, heures] = rng.pick([
+    ['four', 'quatre'],
+    ['five', 'cinq'],
+    ['six', 'six'],
+  ] as const);
+  const rows = rng.shuffle([
+    { who: first.name, line: `${first.name}: ${a.base} ${a.obj}`, obj: a.obj, accepted: [`was ${a.ing}`] },
+    { who: 'The twins', line: `The twins: ${b.base} ${b.obj}`, obj: b.obj, accepted: [`were ${b.ing}`] },
+    { who: second.name, line: `${second.name}: NOT ${c.base} ${c.obj}`, obj: c.obj, accepted: negated('was', c.ing) },
+  ]);
   return {
-    prompt: `Lis les notes prises à ${time} heures (NOT = ne fait pas), puis raconte au prétérit be + ing.`,
+    prompt: `Lis les notes prises à ${heures} heures (NOT = ne faisait pas), puis raconte au prétérit be + ing.`,
     figure: {
       kind: 'document',
       title: `Youth club, ${time} o’clock`,
-      lines: [
-        `${first.name}: ${a.base} ${a.obj}`,
-        `${group}: ${b.base} ${b.obj}`,
-        `${second.name}: NOT ${c.base} ${c.obj}`,
-      ],
+      lines: rows.map((r) => r.line),
       credit: WRITTEN,
     },
     answer: {
       kind: 'cloze',
       parts: [
-        `At ${time} o’clock, ${first.name} `,
-        ` ${a.obj}. The twins `,
-        ` ${b.obj}. ${second.name} `,
-        ` ${c.obj}.`,
+        // Après la virgule, « the twins » prend une minuscule ; les prénoms ne changent pas.
+        `At ${time} o’clock, ${at(rows, 0).who.replace('The ', 'the ')} `,
+        ` ${at(rows, 0).obj}. ${at(rows, 1).who} `,
+        ` ${at(rows, 1).obj}. ${at(rows, 2).who} `,
+        ` ${at(rows, 2).obj}.`,
       ],
-      blanks: [blank(at(blanks, 0)), blank(at(blanks, 1)), blank(...no)],
+      blanks: rows.map((r) => blank(...r.accepted)),
     },
-    hint: 'Compte les personnes de chaque ligne. La dernière phrase est négative.',
+    hint: 'Compte les personnes de chaque ligne. Cherche aussi la ligne avec NOT.',
     steps: [
       'Choisis **was** pour une personne, **were** pour les deux jumeaux.',
-      'Ajoute -ing au verbe de chaque ligne. Place la négation après be.',
-      `Retiens les réponses : **${at(blanks, 0)} ; ${at(blanks, 1)} ; ${at(no, 0)}**`,
+      'Ajoute -ing au verbe de chaque ligne ; un e final tombe.',
+      'Pour la ligne avec NOT, place la négation après was.',
+      `Retiens les réponses : **${rows.map((r) => at(r.accepted, 0)).join(' ; ')}**`,
     ],
   };
 }
@@ -432,7 +437,7 @@ const preteritIng: Skill = {
   sens: [
     sens(
       'usage',
-      'Au début d’une histoire, ce temps sert très souvent à planter la scène.',
+      'Au début d’une histoire, on emploie très souvent ce temps.',
       'bc-past-continuous',
       'This use of the past continuous is very common at the beginning of a story:',
     ),
@@ -485,7 +490,7 @@ const REGULAR_EVENTS: readonly Event[] = [
   event('a friend', ['arrive', 'arrived', 'arriving'], '', 'un ami est arrivé'),
   event('the dog', ['bark', 'barked', 'barking'], '', 'le chien a aboyé'),
   event('the alarm', ['start', 'started', 'starting'], '', 'l’alarme s’est déclenchée'),
-  event('the phone', ['stop', 'stopped', 'stopping'], '', 'le téléphone s’est arrêté'),
+  event('the music', ['stop', 'stopped', 'stopping'], '', 'la musique s’est arrêtée'),
 ];
 const irregularEvent = (who: string, base: 'go' | 'come' | 'leave', ing: string, tail: string, fr: string): Event => {
   const past = { go: 'went', come: 'came', leave: 'left' }[base];
@@ -588,7 +593,7 @@ function chooseWhile(rng: Rng): QuestionDraft {
     : [`${cap(e.who)} `, ` (${e.base})${e.tail} while ${s.name} `, ` (${c.verb.base}) ${c.verb.obj}.`];
   const values = first ? [long, e.past] : [e.past, long];
   return {
-    prompt: `Complète la phrase qui commence par « ${at(parts, 0).trim()} » : l’action « to ${c.verb.base} » durait, le fait « to ${e.base} » l’a coupée.`,
+    prompt: `Complète la phrase qui commence par « ${at(parts, 0).trim()} » : l’action « to ${c.verb.base} » durait, le fait « to ${e.base} » l’a interrompue.`,
     answer: { kind: 'cloze', parts, blanks: values.map((v) => blank(v)) },
     hint: 'Le mot « while » annonce l’action qui durait. Attention aux verbes irréguliers.',
     steps: twoBlanks(long, e.past, ['Repère l’action placée après **while** : mets-la en **be + ing**.', SHORT_RULE]),
@@ -799,7 +804,7 @@ const LINK_TRAPS: Record<Linked['word'], readonly (readonly [string, string])[]>
   ],
   while: [
     ['during', 'during se place devant un nom, pas devant un sujet suivi d’un verbe.'],
-    ['when', 'La phrase française dit « pendant que » : emploie le mot qui le traduit précisément.'],
+    ['when', 'when veut dire « quand ». Pour « pendant que », il existe un mot plus précis.'],
     ['ago', 'ago suit une durée : il ne relie pas deux faits.'],
   ],
 };
@@ -825,7 +830,8 @@ function agoType(rng: Rng): QuestionDraft {
   const good = `${d.en} ago`;
   return typed(
     `Écris en anglais la fin de la phrase : « I ${verb} … » (il y a ${d.fr}).`,
-    [good, `${d.digits} ago`],
+    // « a week », « an hour » : en chiffre aussi (« 1 week ago »).
+    [good, `${d.digits} ago`, `${d.digits.replace('one ', '1 ')} ago`],
     [
       { text: `ago ${d.en}`, why: WHY_ORDER },
       { text: `since ${d.en}`, why: WHY_SINCE },

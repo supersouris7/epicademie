@@ -12,8 +12,8 @@
 
 | Lot        | Chapitre               | Notions                                                                                     | État actuel               |
 | ---------- | ---------------------- | ------------------------------------------------------------------------------------------- | ------------------------- |
-| `an-4e-01` | Raconter au passé      | prétérit simple ; prétérit be + ing ; choisir entre les deux ; marqueurs (ago, when, while) | couverte, en relecture    |
-| `an-4e-02` | Le present perfect     | formation ; for / since ; present perfect ou prétérit ; ever / never / already / yet        | couverte, en relecture    |
+| `an-4e-01` | Raconter au passé      | prétérit simple ; prétérit be + ing ; choisir entre les deux ; marqueurs (ago, when, while) | couverte                  |
+| `an-4e-02` | Le present perfect     | formation ; for / since ; present perfect ou prétérit ; ever / never / already / yet        | couverte                  |
 | `an-4e-03` | Futur et conditionnel  | will, going to, be + ing ; would + base verbale ; offres et demandes polies                 | absente                   |
 | `an-4e-04` | Modaux et pronoms      | probabilité : can, may, must ; pronoms réfléchis ; each other ; a friend of mine            | absente                   |
 | `an-4e-05` | Comparer               | comparatif ; superlatif ; as … as ; adverbes de degré ; structures partitives               | partielle (a4-comparatif) |

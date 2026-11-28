@@ -175,7 +175,12 @@ function formTransform(rng: Rng): QuestionDraft {
 
 function formDocument(rng: Rng): QuestionDraft {
   const s = rng.pick(SINGLES);
-  const [a, b, c] = some(rng, HARD, 3) as [Verb, Verb, Verb];
+  // « break a chair » n’a pas sa place dans une liste de choses à faire.
+  const [a, b, c] = some(
+    rng,
+    HARD.filter((v) => v.base !== 'break'),
+    3,
+  ) as [Verb, Verb, Verb];
   const He = cap(s.pronoun);
   return {
     prompt: `Lis la liste ${de(s.name)} (done = fait, not yet = pas encore). Complète au present perfect.`,
@@ -190,7 +195,7 @@ function formDocument(rng: Rng): QuestionDraft {
       parts: [`${s.name} `, ` ${a.obj}. ${He} `, ` ${b.obj} yet. « `, ` you `, ` ${c.obj}? »`],
       blanks: [
         blank(`has ${a.participle}`, `’s ${a.participle}`),
-        blank(...negated('has', b.participle)),
+        blank(...negated('has', b.participle), `’s not ${b.participle}`),
         blank('Have'),
         blank(c.participle),
       ],
@@ -212,7 +217,7 @@ const formation: Skill = {
   lesson: {
     memo: [
       'Le **present perfect** : have ou has au présent, puis le **participe passé**.',
-      'Exemple : I have finished ; chez les irréguliers, le participe se retient, comme gone.',
+      'Exemple : I have finished. Pour un verbe irrégulier, apprends le participe : go → gone.',
     ],
     source: source('le present perfect, formation', '« Present perfect », « Irregular verbs »'),
     sources: [PROG, 'bc-present-perfect-ref', 'bc-present-perfect', 'british-council-irregular-verbs'],
@@ -375,7 +380,6 @@ function sinceDocument(rng: Rng): QuestionDraft {
   const s = rng.pick(SINGLES);
   const n = rng.int(2, 6);
   const year = NOW_YEAR - n;
-  const He = cap(s.pronoun);
   const club = rng.pick(['hockey', 'hiking', 'drama', 'chess'] as const);
   const [base, participle, obj] = rng.pick(COMPANIONS);
   const duration = `${YEARS_WORDS[n]} years`;
@@ -386,11 +390,18 @@ function sinceDocument(rng: Rng): QuestionDraft {
     },
     {
       line: `June ${year}: first day at the ${club} club.`,
-      gap: gap(`${He} has been in the ${club} club for `, '.', duration, `${n} years`),
+      gap: gap(`${s.name} has been in the ${club} club for `, '.', duration, `${n} years`),
     },
     {
       line: `From June ${year} to now: ${base} ${obj}.`,
-      gap: gap(`${s.name} `, ` (${base}) ${obj} since June ${year}.`, `has ${participle}`, `’s ${participle}`),
+      gap: gap(
+        `${s.name} `,
+        ` (${base}) ${obj} since June ${year}.`,
+        `has ${participle}`,
+        `’s ${participle}`,
+        // Verbe d’action : la forme en be + -ing est juste aussi.
+        ...(base === 'play' ? ['has been playing', '’s been playing'] : []),
+      ),
     },
   ]);
   const gaps = rows.map((r) => r.gap);
@@ -453,7 +464,7 @@ const COUNTED: readonly { readonly base: string; readonly obj: string }[] = [
   { base: 'see', obj: 'two plays' },
   { base: 'make', obj: 'three models' },
   { base: 'win', obj: 'two races' },
-  { base: 'eat', obj: 'five apples' },
+  { base: 'eat', obj: 'at that café twice' },
   { base: 'paint', obj: 'two posters' },
   { base: 'buy', obj: 'three books' },
 ];
@@ -488,7 +499,7 @@ function eitherSpot(rng: Rng): QuestionDraft {
   const wrong = some(rng, OPEN, 2);
   return qcm(
     rng,
-    'Choisis le marqueur qui désigne un moment terminé.',
+    'Choisis le marqueur de temps qui désigne un moment terminé.',
     right,
     wrong.map((w) => ({ label: w, why: 'Cette période va jusqu’à maintenant : elle n’est pas terminée.' })),
     {
@@ -583,9 +594,9 @@ const NUMBERS = ['twice', 'three times', 'four times'] as const;
 /** Fait daté : verbe, prétérit, complément, ligne de la fiche. */
 const FIRSTS: readonly (readonly [string, string, string, string])[] = [
   ['go', 'went', 'there for the first time', 'First trip'],
-  ['take', 'took', 'a first photo there', 'First photo there'],
-  ['make', 'made', 'a first friend there', 'First friend there'],
-  ['buy', 'bought', 'a first map there', 'First map bought there'],
+  ['take', 'took', 'first photo there', 'First photo there'],
+  ['make', 'made', 'first friend there', 'First friend there'],
+  ['buy', 'bought', 'first map there', 'First map bought there'],
 ];
 /** État qui dure : verbe, participe, complément. */
 const LASTING: readonly (readonly [string, string, string])[] = [
@@ -609,17 +620,33 @@ function eitherDocument(rng: Rng): QuestionDraft {
     },
     {
       line: `${firstLabel}: ${year}`,
-      gap: gap(`${s.name} `, ` (${firstBase}) ${firstObj} in ${year}.`, firstPast),
+      gap: gap(
+        `${s.name} `,
+        // « his first photo », « her first map » ; « there for the first time » reste tel quel.
+        ` (${firstBase}) ${firstBase === 'go' ? '' : `${s.pronoun === 'he' ? 'his' : 'her'} `}${firstObj} in ${year}.`,
+        firstPast,
+      ),
     },
     {
       line: `From ${year + 1} to now: ${base} ${obj}`,
-      gap: gap(`${s.name} `, ` (${base}) ${obj} since ${year + 1}.`, `has ${participle}`, `’s ${participle}`),
+      gap: gap(
+        `${s.name} `,
+        ` (${base}) ${obj} since ${year + 1}.`,
+        `has ${participle}`,
+        `’s ${participle}`,
+        ...(base === 'collect' ? ['has been collecting', '’s been collecting'] : []),
+      ),
     },
   ]);
   const gaps = rows.map((r) => r.gap);
   return {
     prompt: `Lis la fiche ${de(s.name)}, puis complète au prétérit simple ou au present perfect.`,
-    figure: { kind: 'document', title: `${s.name}’s travel card`, lines: rows.map((r) => r.line), credit: WRITTEN },
+    figure: {
+      kind: 'document',
+      title: `${s.name}’s travel card: ${place}`,
+      lines: rows.map((r) => r.line),
+      credit: WRITTEN,
+    },
     answer: story(gaps),
     hint: 'Pour chaque phrase, repère le marqueur : bilan, date terminée, ou état qui dure ?',
     steps: [
@@ -680,6 +707,14 @@ const ADVERB_RULE: Record<Adverb, string> = {
   never: 'Place **never** après has : la phrase dit « ne… jamais ».',
   already: 'Place **already** après has pour dire que c’est fait.',
   yet: 'Place **yet** à la fin de la phrase négative.',
+};
+
+/** Niveau 1 : le rôle du mot, avant de le choisir. */
+const SPOT_RULE: Record<Adverb, string> = {
+  ever: 'Pense au mot des questions sur une expérience : **ever**.',
+  never: 'Cherche le mot qui est déjà négatif : **never**.',
+  already: 'Cherche le mot qui montre une action déjà faite : **already**.',
+  yet: 'Cherche le mot placé à la fin d’une phrase négative : **yet**.',
 };
 
 /** Expériences de vie (ever, never) : participe, complément, français après « a ». */
@@ -748,11 +783,7 @@ function everSpot(rng: Rng): QuestionDraft {
     wrong.map((a) => ({ label: a, why: WHY_ADVERB[a] })),
     {
       hint: 'Repère d’abord si le sens est positif, négatif ou interrogatif.',
-      steps: [
-        'Lis le sens français entre guillemets.',
-        'Compare-le avec le rôle de chaque mot anglais.',
-        `Choisis : **${adverb}**`,
-      ],
+      steps: ['Lis le sens français entre guillemets.', SPOT_RULE[adverb], `Choisis : **${adverb}**`],
     },
   );
 }
@@ -796,10 +827,12 @@ function everRewrite(rng: Rng): QuestionDraft {
       `${cap(n)} has already ${d.en}`,
       `${cap(n)}’s already ${d.en}`,
       `${cap(n)} has ${d.en} already`,
+      `${cap(n)}’s ${d.en} already`,
     ]),
     yet: subjects.flatMap((n) => [
       ...['hasn’t', 'has not'].flatMap((a) => [`${cap(n)} ${a} ${d.en} yet`, `${cap(n)} ${a} yet ${d.en}`]),
       `${cap(n)}’s not ${d.en} yet`,
+      `${cap(n)}’s not yet ${d.en}`,
     ]),
   };
   const answers: Record<Adverb, string> = {
@@ -829,7 +862,7 @@ function everRewrite(rng: Rng): QuestionDraft {
   const traps = wrong[adverb].map(([text, why]) => ({ text, why }));
   const question = adverb === 'ever';
   return {
-    prompt: `Écris autrement la phrase « ${base} » pour dire : « ${u.fr} »`,
+    prompt: `Transforme la phrase « ${base} » pour dire : « ${u.fr} »`,
     answer: { kind: 'text', accepted: question ? asked(forms.ever) : dotted(forms[adverb]) },
     traps: question ? askedTraps(traps) : dottedTraps(traps),
     hint: 'Choisis le bon mot, puis sa place. La phrase doit-elle devenir négative ou interrogative ?',
@@ -841,11 +874,13 @@ function everDocument(rng: Rng): QuestionDraft {
   const s = rng.pick(SINGLES);
   const [a, b] = some(rng, TASKS, 2) as [Deed, Deed];
   const e = rng.pick(EXPERIENCES);
-  const He = cap(s.pronoun);
   const rows = rng.shuffle([
     { line: `« ${a.done} » : c’est fait.`, gap: gap(`${s.name} has `, ` ${a.en}.`, 'already') },
-    { line: `« ${b.done} » : pas encore.`, gap: gap(`${He} hasn’t ${b.en} `, '.', 'yet') },
-    { line: `« ${e.done} » : pas une seule fois dans sa vie.`, gap: gap(`${s.name} has `, ` ${e.en}.`, 'never') },
+    { line: `« ${b.done} » : pas encore.`, gap: gap(`${s.name} hasn’t ${b.en} `, '.', 'yet') },
+    {
+      line: `« ${e.done} » : pas une seule fois dans sa vie.`,
+      gap: gap(`${s.name} has `, ` ${e.en}.`, 'never', 'not ever'),
+    },
     { line: `Question pour toi : « ${e.done} », au moins une fois ?`, gap: gap('Have you ', ` ${e.en}?`, 'ever') },
   ]);
   const gaps = rows.map((r) => r.gap);
