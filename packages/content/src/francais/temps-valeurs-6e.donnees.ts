@@ -504,7 +504,7 @@ export const TROUS: readonly Trou[] = [
   trou('Un beau matin,', un('la bergère'), 'trouver', 'une clé dorée', 'événement'),
   trou('Soudain,', des('les loups'), 'venir', 'près des maisons', 'événement'),
   trou('Tout à coup,', un('le géant'), 'prendre', 'son bâton', 'événement'),
-  trou('Un soir,', des('les voyageurs'), 'voir', 'une étrange lueur', 'événement'),
+  trou('Un soir,', des('les voyageurs'), 'prendre', 'un chemin inconnu', 'événement'),
   trou('Soudain,', un('la sorcière'), 'faire', 'un grand geste', 'événement'),
   trou('Chaque nuit,', un('le veilleur'), 'regarder', 'les étoiles', 'habitude'),
 ];
@@ -546,7 +546,7 @@ export const CONTES: readonly Conte[] = [
     trous: [
       trou('En ce temps-là,', un('la tour'), 'être', 'très haute', 'décor'),
       trou('Chaque soir,', des('les deux veilleurs'), 'regarder', 'la plaine', 'habitude'),
-      trou('Un soir,', des('ils'), 'voir', 'des torches au loin', 'événement'),
+      trou('Un soir,', des('ils'), 'trouver', 'une torche au pied de la tour', 'événement'),
       trou('Aussitôt,', un('le plus jeune'), 'prendre', 'sa trompe', 'événement'),
     ],
   },
@@ -572,7 +572,7 @@ export const CONTES: readonly Conte[] = [
     titre: 'La fontaine qui chante',
     trous: [
       trou('Chaque printemps,', un('la fontaine de la place'), 'chanter', 'toute la nuit', 'habitude'),
-      trou('Un soir,', des('deux enfants curieux'), 'vouloir', 'découvrir son secret', 'événement'),
+      trou('Un soir,', des('deux enfants curieux'), 'trouver', 'son secret', 'événement'),
       trou('En ce temps-là,', des('les rues'), 'être', 'sans lumière', 'décor'),
       trou('Tout à coup,', un('l’eau'), 'sauter', 'hors du bassin', 'événement'),
     ],
@@ -682,11 +682,11 @@ export const VERS_RECIT: readonly Passage[] = [
   passage('la voisine', 'il', 'venir', 'au marché', 'f'),
   passage('les pêcheurs', 'ils', 'aller', 'sur l’île', 'm'),
   passage('le boulanger', 'il', 'faire', 'un pain géant'),
-  passage('les enfants', 'ils', 'voir', 'un arc-en-ciel'),
+  passage('les enfants', 'ils', 'prendre', 'le bateau'),
   passage('la gardienne', 'il', 'prendre', 'la lanterne'),
-  passage('le maire', 'il', 'vouloir', 'visiter la tour'),
+  passage('le maire', 'il', 'aller', 'jusqu’à la tour', 'm'),
   passage('les voyageurs', 'ils', 'avoir', 'une surprise'),
-  passage('le chien', 'il', 'être', 'très courageux'),
+  passage('le chien', 'il', 'sauter', 'dans l’eau'),
   passage('les musiciennes', 'ils', 'venir', 'sous le préau', 'f'),
 ];
 

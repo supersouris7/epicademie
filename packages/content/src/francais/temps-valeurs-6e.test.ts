@@ -139,6 +139,13 @@ describe('données des valeurs des temps', () => {
     for (const x of DOUBLES) expect(passeSimple(x.survient.verbe, x.survient.personne).length).toBeGreaterThan(1);
   });
 
+  it('« Un soir » et passage au récit : pas de verbe qui admet aussi l’imparfait', () => {
+    // État, perception ou désir : la réponse au passé simple ne serait pas la seule défendable.
+    const soirs = [...TROUS, ...CONTES.flatMap((c) => c.trous)].filter((t) => t.repere === 'Un soir,');
+    expect(soirs).toHaveLength(3);
+    for (const x of [...soirs, ...VERS_RECIT]) expect(['être', 'voir', 'vouloir'], x.suite).not.toContain(x.verbe);
+  });
+
   it('chaque conte mêle ce qui dure (imparfait) et deux événements (passé simple)', () => {
     for (const c of CONTES) {
       const temps = c.trous.map((t) => tempsDuRole(t.role));
