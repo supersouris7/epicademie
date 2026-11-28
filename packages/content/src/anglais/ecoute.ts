@@ -33,6 +33,13 @@ const written = (rng: Rng, lines: readonly string[], title: string) => ({
   credit: 'Écrit pour l’exercice.',
 });
 const KIDS = ['Ana', 'Emir', 'Yuna', 'Tom', 'Lisa', 'Paul'] as const;
+/** Sans ponctuation finale : dans une bulle, un « ! » au milieu compterait comme une phrase de plus. */
+const bare = (s: string) => s.replace(/\s*[.!]$/, '');
+/** Association : la réponse en gras, en une bulle (3 paires) ou en deux (au-delà). */
+const pairSteps = (pairs: readonly string[], start: string, look: string) =>
+  pairs.length > 3
+    ? [start, `Relie : **${pairs.slice(0, 3).join(' ; ')}**.`, `Termine : **${pairs.slice(3).join(' ; ')}**.`]
+    : [start, look, `Relie : **${pairs.join(' ; ')}**.`];
 
 // ——— 1. Les nombres entendus ———
 
@@ -57,10 +64,11 @@ function heardSmall(rng: Rng): QuestionDraft {
     ...(heard ? { audio: sound(`${numberWord(n)}.`) } : {}),
     answer,
     traps,
-    hint: 'Récite tout bas « one, two, three… » et compte sur tes doigts.',
+    hint: 'Compte en anglais depuis le début, un nombre après l’autre.',
     steps: [
-      `« ${numberWord(n)} » veut dire ${n} : en comptant depuis « one », on arrive à ce mot.`,
-      `Réponse : **${n}**`,
+      'Compte en anglais depuis le premier nombre.',
+      `Arrête-toi au mot « ${numberWord(n)} » et retiens ton compte.`,
+      `Choisis le nombre : **${n}**.`,
     ],
   };
 }
@@ -82,8 +90,9 @@ function heardTeen(rng: Rng): QuestionDraft {
     traps,
     hint: 'La fin du mot compte : -teen (de 13 à 19) ou -ty (les dizaines) ?',
     steps: [
-      `« ${numberWord(n)} » finit par ${teen ? '-teen : c’est un nombre de 13 à 19' : '-ty : c’est une dizaine'}.`,
-      `Réponse : **${n}**`,
+      `Regarde la fin de « ${numberWord(n)} » : c’est ${teen ? '-teen' : '-ty'}.`,
+      teen ? 'Retiens : -teen donne un nombre de 13 à 19.' : 'Retiens : -ty donne une dizaine, comme 30 ou 40.',
+      `Choisis le nombre : **${n}**.`,
     ],
   };
 }
@@ -107,11 +116,29 @@ const MESSAGES: readonly Message[] = [
   { ask: 'Quel âge a le grand-père d’Ana ?', text: (w) => `Ana’s grandpa is ${w}.`, n: 81 },
 ];
 
-/** Explication d'un nombre composé : dizaine puis unité. */
-const parts = (n: number) =>
-  n > 20 && n % 10 !== 0
-    ? `« ${numberWord(n)} » : « ${numberWord(n - (n % 10))} » (${n - (n % 10)}) puis « ${numberWord(n % 10)} » (${n % 10}).`
-    : `« ${numberWord(n)} » est un nombre à apprendre en un seul mot : ${n}.`;
+const isCompound = (n: number) => n > 20 && n % 10 !== 0;
+/** Deux bulles pour lire un mot-nombre : dizaine puis unité, ou la fin du mot. */
+const reading = (n: number): string[] =>
+  isCompound(n)
+    ? [
+        `Coupe « ${numberWord(n)} » au tiret : tu as deux mots.`,
+        `Lis « ${numberWord(n - (n % 10))} » (${n - (n % 10)}), puis ajoute « ${numberWord(n % 10)} » (${n % 10}).`,
+      ]
+    : [
+        `Regarde la fin de « ${numberWord(n)} » : ${isTeen(n) ? '-teen' : '-ty'}.`,
+        isTeen(n) ? 'Retiens : -teen donne un nombre de 13 à 19.' : 'Retiens : -ty donne une dizaine.',
+      ];
+/** Deux bulles pour écrire un nombre en lettres. */
+const spelling = (n: number): string[] =>
+  isCompound(n)
+    ? [
+        `Sépare ${n} en deux : ${n - (n % 10)} et ${n % 10}.`,
+        `Écris « ${numberWord(n - (n % 10))} », un tiret, puis « ${numberWord(n % 10)} ».`,
+      ]
+    : [
+        `Cherche la fin du mot pour ${n} : ${isTeen(n) ? '-teen' : '-ty'}.`,
+        isTeen(n) ? 'Retiens : de 13 à 19, le mot finit par -teen.' : 'Retiens : une dizaine finit par -ty.',
+      ];
 
 const digitTraps = (n: number) => {
   const swapped = (n % 10) * 10 + Math.floor(n / 10);
@@ -138,7 +165,11 @@ function heardDigits(rng: Rng): QuestionDraft {
       answer: { kind: 'text', accepted: [String(m.n)] },
       traps: digitTraps(m.n),
       hint: 'Repère le nombre dans la phrase, puis écoute bien sa fin : -teen, -ty, ou un deuxième petit nombre ?',
-      steps: ['On repère le mot-nombre dans la phrase.', parts(m.n), `Réponse : **${m.n}**`],
+      steps: [
+        `Repère le nombre dans la phrase : « ${numberWord(m.n)} ».`,
+        ...reading(m.n),
+        `Écris en chiffres : **${m.n}**.`,
+      ],
     };
   }
   const n = rng.int(2, 9) * 10 + rng.int(1, 9);
@@ -147,7 +178,7 @@ function heardDigits(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted: [String(n)] },
     traps: digitTraps(n),
     hint: 'La partie avant le tiret donne la dizaine, la partie après donne l’unité.',
-    steps: [parts(n), `Réponse : **${n}**`],
+    steps: [...reading(n), `Écris en chiffres : **${n}**.`],
   };
 }
 
@@ -171,7 +202,7 @@ function heardWords(rng: Rng): QuestionDraft {
         : []),
     ].filter((t) => !spellings(word).includes(t.text)),
     hint: 'De 13 à 19, le mot finit par -teen. Après 20, écris la dizaine (-ty), puis l’unité s’il y en a une.',
-    steps: [`On cherche le mot anglais pour ${n}.`, parts(n), `Réponse : **${word}**`],
+    steps: [...spelling(n), `Écris le mot entier : **${word}**.`],
   };
 }
 
@@ -188,9 +219,16 @@ function heardContext(rng: Rng): QuestionDraft {
       q: `Quel est le numéro de la maison ${de(kid)}`,
       n: house,
       other: cards,
+      thing: 'house',
       clue: `My house is number ${numberWord(house)}.`,
     },
-    { q: `Combien de cartes a ${kid}`, n: cards, other: house, clue: `I’ve got ${numberWord(cards)} cards.` },
+    {
+      q: `Combien de cartes a ${kid}`,
+      n: cards,
+      other: house,
+      thing: 'cards',
+      clue: `I’ve got ${numberWord(cards)} cards.`,
+    },
   ]);
   const heard = flip(rng);
   return {
@@ -202,7 +240,11 @@ function heardContext(rng: Rng): QuestionDraft {
       { text: String(age), why: `C’est l’âge ${de(kid)} : il est dit dans « I’m ${numberWord(age)} ».` },
     ],
     hint: 'Il y a trois nombres. Cherche le mot qui dit de quoi on parle : « house » ou « cards » ?',
-    steps: [`On cherche la phrase qui parle de la chose demandée : « ${asked.clue} »`, `Réponse : **${asked.n}**`],
+    steps: [
+      `Cherche le mot « ${asked.thing} » dans le message.`,
+      `Lis toute la phrase : « ${bare(asked.clue)} ».`,
+      `Traduis le nombre en chiffres, puis écris : **${asked.n}**.`,
+    ],
   };
 }
 
@@ -210,11 +252,19 @@ const numbersHeard: Skill = {
   id: 'acm1-nombres-entendus',
   title: 'Les nombres entendus',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'usage',
+      text: 'En anglais, repérer des chiffres t’aide à réaliser une tâche.',
+      source: 'lve-cm-2026',
+      citation: 'Repérer les lettres de l’alphabet et les chiffres pour réaliser une tâche.',
+    },
+  ],
   lesson: {
     memo: [
-      'Écoute la fin du mot : **-teen** (thirteen, 13) ou **-ty** (thirty, 30). Elle change tout !',
-      'Les grands nombres se construisent : la dizaine, un **tiret**, puis l’unité. forty-two = 42.',
+      'Écoute la fin du mot : **-teen** (thirteen, 13) ou **-ty** (thirty, 30).',
+      'Après 20, assemble la dizaine, un **tiret**, puis l’unité : forty-two, 42.',
     ],
     source: source('Nombres : British Council, LearnEnglish Kids (cartes 1-12, 13-24 et 10-1000).'),
     sources: ['lve-cm-2026', 'bck-flashcards-1-12', 'bck-flashcards-13-24', 'bck-flashcards-10-1000'],
@@ -273,7 +323,11 @@ function orderMeaning(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Mime la consigne dans ta tête, comme en classe d’anglais.',
-    steps: [`« ${bang(o.en)} » veut dire « ${o.fr} ».`, `Réponse : **${o.fr}**`],
+    steps: [
+      `Repère le verbe anglais : « ${o.en} ».`,
+      `Imagine le geste : « ${o.en} » veut dire « ${bare(o.fr)} ».`,
+      `Choisis la consigne : **${o.fr}**`,
+    ],
   };
 }
 
@@ -289,11 +343,11 @@ function orderSecond(rng: Rng): QuestionDraft {
       prompt: `Associe chaque consigne à son sens : ${left.join(' ')}`,
       answer: { kind: 'match', left, right, pairs: rows.map((o) => right.indexOf(o.fr)) },
       hint: 'Commence par la consigne que tu entends le plus souvent.',
-      steps: [
-        'On relie chaque consigne à son sens.',
-        ...rows.map((o) => `${bang(o.en)} → ${o.fr}`),
-        `Réponse : **${rows.map((o) => `${bang(o.en)} = ${o.fr}`).join(' ; ')}**`,
-      ],
+      steps: pairSteps(
+        rows.map((o) => `${cap(o.en)} = ${bare(o.fr)}`),
+        'Commence par la consigne que tu connais le mieux.',
+        'Imagine chaque verbe anglais, puis cherche le même geste en français.',
+      ),
     };
   }
   const o = rng.pick(ORDERS);
@@ -312,7 +366,11 @@ function orderSecond(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Pense au geste, puis au verbe anglais qui va avec.',
-    steps: [`On cherche le verbe anglais pour « ${o.fr} ».`, `Réponse : **${bang(o.en)}**`],
+    steps: [
+      `Imagine le geste demandé : « ${bare(o.fr)} ».`,
+      `Retrouve le verbe anglais de ce geste : « ${o.en} ».`,
+      `Choisis la consigne : **${bang(o.en)}**`,
+    ],
   };
 }
 
@@ -351,7 +409,11 @@ function orderWrite(rng: Rng): QuestionDraft {
       { text: other.en, why: `« ${other.en} » veut dire « ${other.fr} ».` },
     ],
     hint: `La consigne commence par le verbe, qui débute par « ${o.en.slice(0, 1)} ».`,
-    steps: ['Une consigne : on dit le verbe tout seul.', `Réponse : **${bang(o.en)}**`],
+    steps: [
+      `Imagine le geste : « ${bare(o.fr)} ».`,
+      'Commence par le verbe tout seul, sans « you » ni « to ».',
+      `Écris la consigne : **${bang(o.en)}**`,
+    ],
   };
 }
 
@@ -380,15 +442,15 @@ function orderNegative(rng: Rng): QuestionDraft {
       traps,
       hint: 'Y a-t-il « don’t » au début ? Puis trouve le verbe.',
       steps: [
-        no
-          ? '« Don’t » devant le verbe veut dire non : c’est interdit.'
-          : 'La phrase commence par le verbe : il faut le faire.',
-        `Réponse : **${good}**`,
+        'Écoute le début : cherche le mot « don’t ».',
+        no ? 'Tu entends « don’t » : retiens que c’est interdit.' : 'Pas de « don’t » : retiens qu’il faut le faire.',
+        `Traduis le verbe « ${o.en} » : « ${bare(o.fr)} ».`,
+        `Choisis la phrase : **${good}**`,
       ],
     };
   }
   return {
-    prompt: `Interdis en anglais : « ${o.not} »`,
+    prompt: `Écris en anglais cette interdiction : « ${o.not} »`,
     answer: { kind: 'text', accepted: negativeForms(o) },
     traps: [
       { text: `no ${o.en}`, why: 'Pour interdire, on utilise « Don’t » devant le verbe, pas « no ».' },
@@ -398,7 +460,11 @@ function orderNegative(rng: Rng): QuestionDraft {
       { text: `don’t please ${o.en}`, why: '« please » se met au début ou à la fin, pas après « Don’t ».' },
     ],
     hint: 'Un petit mot négatif vient avant le verbe.',
-    steps: ['On met « Don’t » devant le verbe.', `Réponse : **${dont(o)}!**`],
+    steps: [
+      `Trouve le verbe anglais : « ${o.en} ».`,
+      'Mets « Don’t » juste devant ce verbe.',
+      `Écris l’interdiction : **${dont(o)}!**`,
+    ],
   };
 }
 
@@ -414,7 +480,11 @@ function orderRead(rng: Rng): QuestionDraft {
       figure: written(rng, lines, 'Our game'),
       answer: { kind: 'order', items, correct: right.map((x) => items.indexOf(x)) },
       hint: 'Cherche d’abord la ligne qui commence par « First ».',
-      steps: ['First = d’abord ; Then = ensuite ; Next = après ; Finally = enfin.', `Réponse : **${right.join(' ')}**`],
+      steps: [
+        'Cherche « First » (d’abord), puis « Then » (ensuite).',
+        'Continue avec « Next » (après), et termine par « Finally » (enfin).',
+        `Range les actions : **${right.map(bare).join(' → ')}**.`,
+      ],
     };
   }
   const [kid, mate] = some(rng, KIDS, 2) as [string, string];
@@ -444,8 +514,11 @@ function orderRead(rng: Rng): QuestionDraft {
     ],
     hint: `Trouve la ligne qui parle à ${kid}. « Don’t » marque ce qui est interdit.`,
     steps: [
-      `La maîtresse dit à ${kid} : « ${cap(a.en)}. Don’t ${b.en}. »`,
-      `Réponse : **${forbidden ? dont(b) : cap(a.en)}**`,
+      `Trouve la ligne où la maîtresse parle à ${kid}.`,
+      forbidden
+        ? `Cherche le verbe placé après « Don’t » : « ${b.en} ».`
+        : `Cherche le verbe placé avant « Don’t » : « ${a.en} ».`,
+      `Écris la consigne : **${forbidden ? dont(b) : cap(a.en)}**.`,
     ],
   };
 }
@@ -454,11 +527,20 @@ const instructions: Skill = {
   id: 'acm1-consignes',
   title: 'Les consignes de classe',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'usage',
+      text: 'En anglais, tu croises l’impératif dans les consignes de classe, les jeux et les recettes de cuisine.',
+      source: 'lve-cm-2026',
+      citation:
+        'Reconnaitre quelques formes courantes de l’impératif à travers des consignes de classe, des instructions de jeu ou des étapes de recette de cuisine.',
+    },
+  ],
   lesson: {
     memo: [
-      'Une consigne commence par le verbe : c’est l’**impératif**. Sit down! = Assieds-toi !',
-      'Pour interdire, ajoute **don’t** devant le verbe : Don’t write! = N’écris pas !',
+      'Une consigne commence par le verbe, à l’**impératif** : Sit down = Assieds-toi.',
+      'Pour interdire, ajoute **don’t** devant le verbe : Don’t write = N’écris pas.',
     ],
     source: source('Consignes : British Council, « Classroom language flashcards » et textes de lecture.'),
     sources: ['lve-cm-2026', 'bck-flashcards-classroom', 'bck-tidy', 'bck-school-note'],
@@ -506,14 +588,18 @@ function keyColour(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Tu n’as pas besoin de tout comprendre : cherche seulement le mot de couleur.',
-    steps: [`Le mot-clé est « ${w.en} » : « ${w.en} » veut dire « ${w.fr} ».`, `Réponse : **${w.fr}**`],
+    steps: [
+      'Cherche seulement le mot de couleur.',
+      `Repère « ${w.en} » : il veut dire « ${w.fr} ».`,
+      `Choisis la couleur : **${w.fr}**.`,
+    ],
   };
 }
 
-const ASKS: readonly { readonly en: string; readonly fr: string }[] = [
-  { en: 'Where do you live?', fr: 'le lieu où tu habites' },
-  { en: 'How old are you?', fr: 'ton âge' },
-  { en: 'What’s your name?', fr: 'ton prénom' },
+const ASKS: readonly { readonly en: string; readonly fr: string; readonly key: string; readonly means: string }[] = [
+  { en: 'Where do you live?', fr: 'le lieu où tu habites', key: 'Where', means: '« Where » veut dire « où »' },
+  { en: 'How old are you?', fr: 'ton âge', key: 'How old', means: '« How old » demande l’âge' },
+  { en: 'What’s your name?', fr: 'ton prénom', key: 'name', means: '« name » veut dire « nom » ou « prénom »' },
 ];
 
 function keyTheme(rng: Rng): QuestionDraft {
@@ -521,14 +607,18 @@ function keyTheme(rng: Rng): QuestionDraft {
     const q = rng.pick(ASKS);
     const { answer, traps } = choice(rng, q.fr, [
       ...ASKS.filter((x) => x !== q).map((x) => ({ label: x.fr, why: `Cette demande se dit « ${x.en} ».` })),
-      { label: 'ta couleur préférée', why: `Ici, le mot du début est « ${q.en.split(' ')[0]} » : relis la question.` },
+      { label: 'ta couleur préférée', why: 'La question ne contient pas « colour » (couleur) : relis-la.' },
     ]);
     return {
       prompt: `Lis la question « ${q.en} ». Que veut-on savoir ?`,
       answer,
       traps,
       hint: 'Regarde les premiers mots : « Where », « How old » ou « What’s your name » ?',
-      steps: [`Le mot du début de « ${q.en} » indique ce qu’on cherche.`, `Réponse : **${q.fr}**`],
+      steps: [
+        `Cherche le mot-clé de la question : « ${q.key} ».`,
+        `Retiens : ${q.means}.`,
+        `Choisis la bonne idée : **${q.fr}**.`,
+      ],
     };
   }
   const t = rng.int(0, THEMES.length - 1);
@@ -551,7 +641,11 @@ function keyTheme(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Trouve le mot le plus important de la phrase : à quelle famille de mots appartient-il ?',
-    steps: [`Le mot-clé est « ${w.en} » (${w.fr}).`, `Réponse : **${theme.fr}**`],
+    steps: [
+      `Cherche le mot le plus important : « ${w.en} ».`,
+      `Traduis ce mot : il veut dire « ${w.fr} ».`,
+      `Choisis la famille de mots : **${theme.fr}**.`,
+    ],
   };
 }
 
@@ -579,7 +673,7 @@ function keyWrite(rng: Rng): QuestionDraft {
   return {
     prompt: `${heard ? 'Écoute' : 'Lis'} le message ${de(m.kid)}. Écris en anglais le mot qui dit ${sport ? 'le sport' : 'le jour'}.`,
     ...(heard ? { audio: sound(m.text) } : { figure: written(rng, [`${m.kid}: ${m.text}`], 'A message') }),
-    answer: { kind: 'text', accepted: full([good]) },
+    answer: { kind: 'text', accepted: full(sport ? [good] : [good, `on ${good}`]) },
     traps: [
       {
         text: bad,
@@ -588,7 +682,11 @@ function keyWrite(rng: Rng): QuestionDraft {
       { text: 'play', why: '« play » veut dire « jouer » : ce n’est pas le mot demandé.' },
     ],
     hint: sport ? 'Le sport vient juste après « play ».' : 'Le jour vient juste après « on ».',
-    steps: [`Dans le message, on repère ${sport ? 'le sport' : 'le jour'}.`, `Réponse : **${good}**`],
+    steps: [
+      `Cherche le petit mot « ${sport ? 'play' : 'on'} » dans le message.`,
+      `Regarde juste après : c’est ${sport ? 'le sport' : 'le jour'}.`,
+      `Écris ce mot : **${good}**.`,
+    ],
   };
 }
 
@@ -627,7 +725,7 @@ function keyWho(rng: Rng): QuestionDraft {
   const lines = [`My ${o.a} has got a ${o.petA}.`, `My ${o.b} has got a ${o.petB}.`];
   const heard = flip(rng);
   return {
-    prompt: `${heard ? 'Écoute' : 'Lis'} ${o.kid} parler de sa famille. Qui a ${PET_FR[pet]?.replace(/^le /, 'un ')} ? Réponds en anglais.`,
+    prompt: `${heard ? `Écoute ${o.kid} parler de sa famille.` : `Lis ce ${que(o.kid)} dit de sa famille.`} Qui a ${PET_FR[pet]?.replace(/^le /, 'un ')} ? Réponds en anglais.`,
     ...(heard ? { audio: sound(lines.join(' ')) } : { figure: written(rng, lines, `${o.kid}’s family`) }),
     answer: {
       kind: 'text',
@@ -643,7 +741,11 @@ function keyWho(rng: Rng): QuestionDraft {
       { text: pet, why: `« ${pet} », c’est l’animal. On demande la personne.` },
     ],
     hint: `Cherche la phrase qui contient « ${pet} » : la personne est au début.`,
-    steps: [`La phrase avec « ${pet} » parle de « my ${good} ».`, `Réponse : **${good}**`],
+    steps: [
+      `Cherche la phrase qui contient « ${pet} ».`,
+      `Regarde le début de cette phrase : « My ${good} ».`,
+      `Écris la personne : **${good}**.`,
+    ],
   };
 }
 
@@ -678,7 +780,12 @@ function keyInvite(rng: Rng): QuestionDraft {
       also: [`the ${v.place}`, `in the ${v.place}`],
       why: 'le lieu vient après « in the »',
     },
-    { q: 'Quelle couleur faut-il porter', good: v.colour, also: [], why: 'la couleur vient après « something »' },
+    {
+      q: 'Quelle couleur faut-il porter',
+      good: v.colour,
+      also: [`something ${v.colour}`],
+      why: 'la couleur vient après « something »',
+    },
   ]);
   return {
     prompt: `Lis l’invitation ${de(v.kid)}. ${asked.q} ? Réponds avec un mot anglais.`,
@@ -688,7 +795,11 @@ function keyInvite(rng: Rng): QuestionDraft {
       .filter((x) => x !== asked.good)
       .map((x) => ({ text: x, why: `« ${x} » est dans l’invitation, mais ce n’est pas ce qu’on demande.` })),
     hint: `Repère le bon indice : ${asked.why}.`,
-    steps: [`Pour cette question, ${asked.why}.`, `Réponse : **${asked.good}**`],
+    steps: [
+      'Lis la question en français, puis cherche la bonne ligne.',
+      `Repère l’indice : ${asked.why}.`,
+      `Écris ce mot : **${asked.good}**.`,
+    ],
   };
 }
 
@@ -696,11 +807,20 @@ const keywords: Skill = {
   id: 'acm1-mots-cles',
   title: 'Les mots-clés d’une phrase',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Dans un message clair en anglais, tu peux trouver des informations simples.',
+      source: 'lve-cm-2026',
+      citation: 'l’élève peut isoler des informations simples dans un message explicite',
+    },
+  ],
   lesson: {
     memo: [
-      'Tu n’as pas besoin de tout comprendre. Cherche le **mot-clé** : celui qui répond à la question.',
-      'Un **mot interrogatif** t’aide : Where = où, How old = quel âge. Exemple : « I play tennis on Monday » → jour : Monday.',
+      'Cherche seulement le **mot-clé**, celui qui répond à la question.',
+      'Repère le **mot interrogatif** : Where = où ; How old = quel âge.',
+      'Exemple : dans « I play tennis on Monday », le jour est Monday.',
     ],
     source: source('Mots familiers : listes des lots précédents (British Council).'),
     sources: [
@@ -726,15 +846,24 @@ const keywords: Skill = {
 interface Question1 {
   readonly q: string;
   readonly good: string;
+  readonly hint: string;
+  /** Première bulle : ce que l'enfant doit faire. */
+  readonly look: string;
   /** Explication donnée dans la correction. */
   readonly because: string;
   readonly wrong: readonly (readonly [string, string])[];
 }
-/** Niveau 1 : chaque question a son indice, qui ne contient pas la réponse. */
-const EASY: readonly (Question1 & { readonly hint: string })[] = [
+const ukSteps = (look: string, because: string, verb: string, good: string) => [
+  look,
+  `Retiens bien ceci. ${because}`,
+  `${verb} : **${good}**.`,
+];
+/** Chaque question a son indice, qui ne contient pas la réponse. */
+const EASY: readonly Question1[] = [
   {
     q: 'Quelle fête a lieu le 31 octobre ?',
     good: 'Halloween',
+    look: 'Repère la date : le 31 octobre.',
     hint: 'Pense à la fête d’automne où l’on se déguise.',
     because: 'Halloween se fête chaque année le 31 octobre.',
     wrong: [
@@ -745,6 +874,7 @@ const EASY: readonly (Question1 & { readonly hint: string })[] = [
   {
     q: 'Quelle fête a lieu le 25 décembre ?',
     good: 'Christmas',
+    look: 'Repère la date : le 25 décembre.',
     hint: 'Pense à la fête d’hiver où l’on offre des cadeaux.',
     because: 'Christmas, c’est Noël : le 25 décembre.',
     wrong: [
@@ -753,8 +883,9 @@ const EASY: readonly (Question1 & { readonly hint: string })[] = [
     ],
   },
   {
-    q: 'À Halloween, on creuse un visage dans…',
+    q: 'À Halloween, dans quoi creuse-t-on un visage ?',
     good: 'une citrouille',
+    look: 'Imagine les visages d’Halloween.',
     hint: 'C’est un gros légume orange.',
     because: 'On creuse des visages dans les citrouilles : les « jack o’lanterns ».',
     wrong: [
@@ -765,6 +896,7 @@ const EASY: readonly (Question1 & { readonly hint: string })[] = [
   {
     q: 'Que décore-t-on à Noël ?',
     good: 'le sapin',
+    look: 'Imagine une maison à Noël.',
     hint: 'Pense à ce qu’on installe dans le salon en décembre.',
     because: 'À Noël, on décore le sapin avec des boules, des guirlandes et des lumières.',
     wrong: [
@@ -775,7 +907,8 @@ const EASY: readonly (Question1 & { readonly hint: string })[] = [
   {
     q: 'Dans quelle ville se trouve Big Ben ?',
     good: 'London',
-    hint: 'C’est la capitale de l’Angleterre : son nom anglais commence par « L ».',
+    look: 'Cherche une ville, pas un pays.',
+    hint: 'Pense à la capitale de l’Angleterre.',
     because: 'Big Ben est un monument de Londres, « London » en anglais.',
     wrong: [
       ['Paris', 'Paris est en France : Big Ben est à Londres.'],
@@ -785,6 +918,7 @@ const EASY: readonly (Question1 & { readonly hint: string })[] = [
   {
     q: 'Que cherchent beaucoup d’enfants à Pâques, au Royaume-Uni ?',
     good: 'des œufs cachés',
+    look: 'Pense à la chasse de Pâques.',
     hint: 'Au printemps, on en trouve souvent en chocolat, dans le jardin.',
     because: 'À Pâques, beaucoup d’enfants font la chasse aux œufs : « egg hunt ».',
     wrong: [
@@ -806,7 +940,7 @@ function ukEasy(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: item.hint,
-    steps: [item.because, `Réponse : **${item.good}**`],
+    steps: ukSteps(item.look, item.because, 'Choisis la réponse', item.good),
   };
 }
 
@@ -814,6 +948,8 @@ const PARTS: readonly Question1[] = [
   {
     q: 'Combien de parties compte le Royaume-Uni (the UK) ?',
     good: 'quatre',
+    look: 'Récite les noms des parties, puis compte-les.',
+    hint: 'Récite les noms anglais des parties, un doigt par nom.',
     because: 'Les quatre parties sont England, Scotland, Wales et Northern Ireland.',
     wrong: [
       ['deux', 'Le Royaume-Uni compte quatre parties, pas deux.'],
@@ -824,19 +960,23 @@ const PARTS: readonly Question1[] = [
   {
     q: 'Quel drapeau porte un dragon ?',
     good: 'le drapeau du pays de Galles (Wales)',
+    look: 'Cherche le drapeau avec un animal de légende.',
+    hint: 'Revois les drapeaux : sur lequel est cet animal de légende ?',
     because: 'Le dragon est dessiné sur le drapeau gallois, c’est-à-dire du pays de Galles.',
     wrong: [
       ['le drapeau de l’Angleterre (England)', 'Le dragon est sur le drapeau gallois (du pays de Galles).'],
       ['le drapeau de l’Écosse (Scotland)', 'Le dragon est sur le drapeau gallois (du pays de Galles).'],
       [
-        'le drapeau de la France',
-        'La France ne fait pas partie du Royaume-Uni : le dragon est sur le drapeau du pays de Galles.',
+        'le drapeau de l’Irlande du Nord (Northern Ireland)',
+        'Le dragon est sur le drapeau gallois (du pays de Galles).',
       ],
     ],
   },
   {
     q: 'Quelle est la capitale de l’Angleterre, où l’on voit Buckingham Palace ?',
     good: 'London',
+    look: 'Cherche le nom d’une ville.',
+    hint: 'C’est aussi la ville de Big Ben.',
     because: 'London a Big Ben et Buckingham Palace : c’est la capitale de l’Angleterre.',
     wrong: [
       ['Paris', 'Paris est la capitale de la France.'],
@@ -847,6 +987,8 @@ const PARTS: readonly Question1[] = [
   {
     q: 'Quel pays du Royaume-Uni est plus grand que l’Écosse (Scotland) ?',
     good: 'l’Angleterre (England)',
+    look: 'Compare les parties avec l’Écosse.',
+    hint: 'Rappelle-toi quelle partie est comparée à l’Écosse.',
     because: 'L’Angleterre est plus grande que l’Écosse.',
     wrong: [
       ['le pays de Galles (Wales)', 'C’est l’Angleterre qui est plus grande que l’Écosse.'],
@@ -857,6 +999,8 @@ const PARTS: readonly Question1[] = [
   {
     q: 'Où se trouve la Chaussée des Géants (Giant’s Causeway) ?',
     good: 'en Irlande du Nord (Northern Ireland)',
+    look: 'Pense au lieu des géants.',
+    hint: 'Rappelle-toi les quatre parties et leurs indices.',
     because: 'La Chaussée des Géants est un lieu visité en Irlande du Nord.',
     wrong: [
       ['en Angleterre (England)', 'La Chaussée des Géants est en Irlande du Nord.'],
@@ -887,11 +1031,11 @@ function match(rng: Rng, n: number): QuestionDraft {
     prompt: `Associe chaque nom à son indice : ${left.join(', ')}.`,
     answer: { kind: 'match', left, right, pairs: rows.map(([, b]) => right.indexOf(b)) },
     hint: 'Commence par la fête ou le lieu dont tu es sûr.',
-    steps: [
-      'On relie chaque nom à son indice.',
-      ...rows.map(([a, b]) => `${a} → ${b}`),
-      `Réponse : **${rows.map(([a, b]) => `${a} = ${b}`).join(' ; ')}**`,
-    ],
+    steps: pairSteps(
+      rows.map(([a, b]) => `${a} → ${b}`),
+      'Commence par les noms que tu connais.',
+      'Cherche pour chaque nom sa date, son lieu ou son dessin.',
+    ),
   };
 }
 
@@ -907,8 +1051,8 @@ function ukSecond(rng: Rng): QuestionDraft {
     prompt: item.q,
     answer,
     traps,
-    hint: 'Souviens-toi des quatre parties du Royaume-Uni et de leurs indices.',
-    steps: [item.because, `Réponse : **${item.good}**`],
+    hint: item.hint,
+    steps: ukSteps(item.look, item.because, 'Choisis la réponse', item.good),
   };
 }
 
@@ -917,16 +1061,18 @@ interface Typed {
   readonly good: readonly string[];
   readonly traps: readonly (readonly [string, string])[];
   readonly hint: string;
+  readonly look: string;
   readonly because: string;
 }
 const WORDS_TO_WRITE: readonly Typed[] = [
   {
     q: 'Écris en anglais le nom de la fête du 31 octobre.',
-    good: ['Halloween'],
+    good: ['Halloween', 'Hallowe’en'],
     traps: [
       ['Haloween', 'Presque ! Il faut deux « l » : Halloween.'],
       ['Christmas', 'Christmas, c’est Noël, le 25 décembre.'],
     ],
+    look: 'Repère la date : le 31 octobre.',
     because: 'Le 31 octobre, c’est Halloween.',
     hint: 'La fête des citrouilles creusées.',
   },
@@ -937,6 +1083,7 @@ const WORDS_TO_WRITE: readonly Typed[] = [
       ['pumkin', 'Presque ! Il y a un « p » au milieu : pumpkin.'],
       ['witch', '« witch » veut dire « sorcière ».'],
     ],
+    look: 'Pense au légume orange d’Halloween.',
     because: 'La citrouille, « pumpkin », est un symbole d’Halloween.',
     hint: 'Le mot commence par « p ».',
   },
@@ -947,6 +1094,7 @@ const WORDS_TO_WRITE: readonly Typed[] = [
       ['wich', 'Presque ! Il manque le « t » : witch.'],
       ['ghost', '« ghost » veut dire « fantôme ».'],
     ],
+    look: 'Pense aux mots anglais d’Halloween.',
     because: '« witch » est un mot d’Halloween : la sorcière.',
     hint: 'Le mot commence par « w ».',
   },
@@ -957,26 +1105,29 @@ const WORDS_TO_WRITE: readonly Typed[] = [
       ['gost', 'Presque ! Il manque le « h » : ghost.'],
       ['bat', '« bat » veut dire « chauve-souris ».'],
     ],
+    look: 'Pense aux mots anglais d’Halloween.',
     because: '« ghost » est un mot d’Halloween : le fantôme.',
     hint: 'Le mot commence par « g ».',
   },
   {
     q: 'Écris en anglais le nom de Noël.',
-    good: ['Christmas'],
+    good: ['Christmas', 'Christmas Day'],
     traps: [
       ['Chrismas', 'Presque ! Il manque le « t » : Christmas.'],
       ['Easter', 'Easter, c’est Pâques.'],
     ],
+    look: 'Pense à la fête du 25 décembre.',
     because: 'Noël se dit « Christmas » : on le fête le 25 décembre.',
     hint: 'La fête du 25 décembre.',
   },
   {
     q: 'Écris en anglais le nom de Pâques.',
-    good: ['Easter'],
+    good: ['Easter', 'Easter Sunday'],
     traps: [
       ['Ester', 'Presque ! Il manque le « a » : Easter.'],
       ['Christmas', 'Christmas, c’est Noël.'],
     ],
+    look: 'Pense à la fête de la chasse aux œufs.',
     because: 'Pâques se dit « Easter » : on cherche des œufs au printemps.',
     hint: 'La fête des œufs en chocolat, au printemps.',
   },
@@ -990,6 +1141,7 @@ const FACTS_TO_WRITE: readonly Typed[] = [
       ['England', 'England est l’Angleterre : le dragon est sur le drapeau du pays de Galles.'],
       ['Scotland', 'Scotland est l’Écosse : le dragon est sur le drapeau du pays de Galles.'],
     ],
+    look: 'Cherche le pays au drapeau avec un dragon.',
     because: 'Le drapeau du pays de Galles, « Wales », porte un dragon.',
     hint: 'Son nom anglais commence par « W ».',
   },
@@ -1000,6 +1152,7 @@ const FACTS_TO_WRITE: readonly Typed[] = [
       ['Ireland', 'Précise la partie du Royaume-Uni : « Northern » veut dire « du Nord ».'],
       ['Scotland', 'Scotland est l’Écosse : la Chaussée des Géants est en Irlande du Nord.'],
     ],
+    look: 'Pense au lieu des géants.',
     because: 'La Chaussée des Géants est en Irlande du Nord, « Northern Ireland ».',
     hint: 'Son nom anglais a deux mots et commence par « N ».',
   },
@@ -1010,36 +1163,40 @@ const FACTS_TO_WRITE: readonly Typed[] = [
       ['Londres', 'C’est le nom français : en anglais, on écrit « London ».'],
       ['England', 'England est le pays : on demande la ville.'],
     ],
+    look: 'Cherche une ville, pas un pays.',
     because: 'La capitale de l’Angleterre, avec Big Ben, est « London ».',
     hint: 'On y voit Big Ben.',
   },
   {
-    q: 'Comment appelle-t-on souvent le drapeau du Royaume-Uni ?',
+    q: 'Comment appelle-t-on souvent le drapeau du Royaume-Uni ? Réponds en anglais.',
     good: ['Union Jack', 'the Union Jack', 'Union Flag', 'the Union Flag'],
     traps: [
       ['Big Ben', 'Big Ben est un monument de Londres.'],
       ['Jack o’lantern', 'C’est la citrouille creusée d’Halloween.'],
     ],
+    look: 'Pense au drapeau de tout le Royaume-Uni.',
     because: 'Le drapeau du Royaume-Uni est souvent appelé « Union Jack ».',
     hint: 'Un nom en deux mots : le premier commence par « U ».',
   },
   {
-    q: 'À Halloween, quelle phrase de jeu signifie : jouer un tour ou recevoir des bonbons ?',
+    q: 'Écris la phrase anglaise du jeu d’Halloween : jouer un tour ou recevoir des bonbons.',
     good: ['trick or treat', 'trick-or-treat'],
     traps: [
       ['happy birthday', 'C’est pour un anniversaire.'],
       ['trick and treat', 'Presque ! On dit « or » (ou), pas « and ».'],
     ],
+    look: 'Pense à la phrase du jeu d’Halloween.',
     because: '« Trick or treat » : on joue un tour ou on reçoit des bonbons.',
     hint: 'Trois mots : le premier veut dire « un tour ».',
   },
   {
-    q: 'Quelle fête du 5 novembre se passe avec un grand feu et des feux d’artifice ?',
+    q: 'Quelle fête du 5 novembre a un grand feu et des feux d’artifice ? Réponds en anglais.',
     good: ['Bonfire Night'],
     traps: [
       ['Halloween', 'Halloween a lieu le 31 octobre.'],
       ['Christmas', 'Christmas a lieu le 25 décembre.'],
     ],
+    look: 'Repère la date : le 5 novembre.',
     because: 'Le 5 novembre, c’est Bonfire Night : grand feu et feux d’artifice.',
     hint: 'Son nom anglais parle d’un feu et d’une nuit.',
   },
@@ -1053,7 +1210,7 @@ function writeFrom(rng: Rng, list: readonly Typed[]): QuestionDraft {
     answer: { kind: 'text', accepted: full(item.good) },
     traps: item.traps.map(([text, why]) => ({ text, why })),
     hint: item.hint,
-    steps: [item.because, `Réponse : **${good}**`],
+    steps: ukSteps(item.look, item.because, 'Écris', good),
   };
 }
 
@@ -1112,7 +1269,11 @@ function ukRead(rng: Rng): QuestionDraft {
         { text: 'Londres', why: 'C’est le nom français : écris le nom anglais.' },
       ],
       hint: 'Big Ben et Tower Bridge sont dans la capitale de l’Angleterre.',
-      steps: ['Big Ben et Tower Bridge sont à London.', 'Réponse : **London**'],
+      steps: [
+        'Cherche les noms de monuments : Big Ben et Tower Bridge.',
+        'Retiens : ils sont dans la capitale de l’Angleterre.',
+        'Écris le nom de la ville : **London**.',
+      ],
     };
   }
   const card = rng.pick(CARDS5);
@@ -1124,7 +1285,10 @@ function ukRead(rng: Rng): QuestionDraft {
       ? 'Lis la carte. Dans quel mois a lieu cette fête ? Écris le mois en anglais.'
       : 'Lis la carte. De quelle fête parle-t-elle ? Écris son nom en anglais.',
     figure: written(rng, card.lines, 'A card'),
-    answer: { kind: 'text', accepted: full([good]) },
+    answer: {
+      kind: 'text',
+      accepted: full(month ? [good, `in ${good}`] : card.good === 'Christmas' ? [good, 'Christmas Day'] : [good]),
+    },
     traps: month
       ? [
           { text: wrongName.month, why: `Ce mois est celui d’une autre fête (${wrongName.good}). Relis les indices.` },
@@ -1136,8 +1300,11 @@ function ukRead(rng: Rng): QuestionDraft {
         ],
     hint: 'Cherche les objets de la carte : citrouille, sapin, feu ? Chaque fête a les siens.',
     steps: [
-      `Les indices ${card.clues} montrent la fête **${card.good}**${month ? ` : le mois est « ${card.month} »` : ''}.`,
-      `Réponse : **${good}**`,
+      'Cherche les mots importants de la carte.',
+      `Relie ces indices à une fête : ${card.clues}.`,
+      ...(month
+        ? [`Retrouve le mois de la fête ${card.good}.`, `Écris le mois : **${good}**.`]
+        : [`Écris le nom de la fête : **${good}**.`]),
     ],
   };
 }
@@ -1146,12 +1313,20 @@ const landmarks: Skill = {
   id: 'acm1-reperes-uk',
   title: 'Le Royaume-Uni et ses fêtes',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'histoire',
+      text: 'Le roi James a demandé des feux chaque 5 novembre, pour fêter que des hommes avaient été arrêtés.',
+      source: 'bck-bonfire',
+      citation: 'To celebrate stopping the men, King James told people to light bonfires every November 5th.',
+    },
+  ],
   lesson: {
     memo: [
-      'Le **Royaume-Uni** (the UK) a quatre parties : England = Angleterre (plus grande que l’Écosse), Scotland = Écosse, Wales = pays de Galles, Northern Ireland = Irlande du Nord.',
-      'À Londres (London), capitale de l’Angleterre : Big Ben, Buckingham Palace, Tower Bridge. Le drapeau gallois (du pays de Galles) porte un dragon. En Irlande du Nord : la Chaussée des Géants (Giant’s Causeway). Le drapeau du Royaume-Uni est souvent appelé Union Jack.',
-      'Fêtes : Halloween (31 October : pumpkin = citrouille, witch = sorcière, ghost = fantôme ; « Trick or treat » : jouer un tour ou recevoir des bonbons), **Bonfire Night** (5 November : grand feu, feux d’artifice), Christmas (25 December : on décore le sapin), Easter (Pâques, au printemps : chasse aux œufs cachés, egg hunt).',
+      'Le **Royaume-Uni** (the UK) a quatre parties : England, l’Angleterre, plus grande que l’Écosse ; Scotland, l’Écosse ; Wales, le pays de Galles, au drapeau à dragon ; Northern Ireland, l’Irlande du Nord, avec la Giant’s Causeway (Chaussée des Géants).',
+      'London, capitale de l’Angleterre, a Big Ben, Buckingham Palace et Tower Bridge ; le drapeau du Royaume-Uni est souvent appelé Union Jack.',
+      'Retiens les fêtes : Halloween, 31 October (pumpkin = citrouille, witch = sorcière, ghost = fantôme) ; « Trick or treat », un tour ou des bonbons ; **Bonfire Night**, 5 November, grand feu et feux d’artifice ; Christmas, 25 December, sapin ; Easter, Pâques, egg hunt (chasse aux œufs).',
     ],
     source: source(
       'Faits : British Council, LearnEnglish Kids (fiches sur le Royaume-Uni, Londres, Halloween, Noël, Bonfire Night et Pâques).',
