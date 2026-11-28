@@ -147,4 +147,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a4-pp-for-since', version: 1, lot: 'an-4e-01', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'a4-pp-ou-preterit', version: 1, lot: 'an-4e-01', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'a4-pp-ever-yet', version: 1, lot: 'an-4e-01', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'acm1-like', version: 2, lot: 'rp-an-cm1-05', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'acm1-can', version: 2, lot: 'rp-an-cm1-05', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'acm1-sports-loisirs', version: 2, lot: 'rp-an-cm1-05', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'acm1-animaux', version: 2, lot: 'rp-an-cm1-05', date: '2026-11-28', verdict: 'ok' },
 ];
