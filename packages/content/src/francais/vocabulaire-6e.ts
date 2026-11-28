@@ -2,7 +2,7 @@ import { choice, type Option } from '../build.ts';
 import type { Rng } from '../rng.ts';
 import type { Level, QuestionDraft, Rich, Sens, Skill } from '../types.ts';
 import { at, document, pickN } from './outils.ts';
-import { associer as associerSansEtapes, ecrire, initiale } from './vocabulaire.ts';
+import { associer as associerSansEtapes, ecrire as ecrireStrict, initiale } from './vocabulaire.ts';
 import {
   CHAMPS,
   DECOUPES,
@@ -63,6 +63,19 @@ function associer(
   return { ...q, steps: [methode, ...fin] };
 }
 
+/** Aucune notion du chapitre ne porte sur les accents : chaque écriture est aussi reconnue sans eux. */
+const avecSansAccents = (mots: readonly string[]) => [
+  ...new Set(mots.flatMap((m) => [m, m.normalize('NFD').replace(/\p{M}/gu, '')])),
+];
+
+/** Réponse écrite : la réponse et les erreurs typiques sont reconnues avec ou sans accents. */
+const ecrire: typeof ecrireStrict = (accepted, pieges, q) =>
+  ecrireStrict(
+    avecSansAccents(accepted),
+    pieges.flatMap(([texte, why]) => avecSansAccents([texte]).map((t) => [t, why] as const)),
+    q,
+  );
+
 interface Ligne {
   readonly texte: string;
   readonly accepted: readonly string[];
@@ -82,7 +95,7 @@ function lignesAEcrire(
     answer: {
       kind: 'cloze',
       parts: [...lignes.map((_, i) => `${i === 0 ? '' : '. '}Ligne ${i + 1} : `), '.'],
-      blanks: lignes.map((l) => ({ mode: 'text' as const, accepted: [...l.accepted] })),
+      blanks: lignes.map((l) => ({ mode: 'text' as const, accepted: avecSansAccents(l.accepted) })),
     },
     hint: q.hint,
     steps: [...q.etapes, `Écris dans l’ordre : **${lignes.map((l) => l.accepted[0]).join(' ; ')}**.`],
@@ -132,7 +145,7 @@ function choisirRadical(rng: Rng): QuestionDraft {
     { label: `${d.radical}${nu(d.suffixe)}`, why: 'Il reste le suffixe : enlève-le aussi.' },
   ]);
   return {
-    prompt: `Le mot « ${d.mot} » vient de « ${d.base} ». Choisis son radical.`,
+    prompt: `Le mot « ${d.mot} » est de la famille de « ${d.base} ». Choisis son radical.`,
     answer,
     traps,
     hint: 'Enlève ce qui est ajouté au début et à la fin.',
@@ -179,7 +192,7 @@ function ecrireRadical(d: Decoupe): QuestionDraft {
       [d.mot, 'Tu as recopié le mot entier. Coupe-le en morceaux.'],
     ],
     {
-      prompt: `Le mot « ${d.mot} » vient de « ${d.base} ». Écris seulement son radical.`,
+      prompt: `Le mot « ${d.mot} » est de la famille de « ${d.base} ». Écris seulement son radical.`,
       hint: 'Enlève ce qui est ajouté au début et à la fin.',
       steps: [REPERE_MORCEAUX, voir(d), `Écris le radical : **${d.radical}**.`],
     },
@@ -924,7 +937,7 @@ export const F6_VOCABULAIRE: readonly Skill[] = [
     ],
     factId: 'v6-prog-reseaux',
     faits: ['v6-def-champ', 'v6-sens-lexical', ...ELEMENTS.map((e) => e.item.faitId)],
-    sens: [sens('histoire', 'L’expression « champ lexical » est relevée dans un écrit de 1962.', 'v6-sens-lexical')],
+    sens: [sens('histoire', 'L’expression « champ lexical » est datée de 1962.', 'v6-sens-lexical')],
     generate: champDraft,
   }),
   skill({
@@ -945,7 +958,7 @@ export const F6_VOCABULAIRE: readonly Skill[] = [
     sens: [
       sens(
         'usage',
-        'Au cycle 3, ton outil récapitulatif donne une place essentielle au vocabulaire des matières.',
+        'En sixième, ton outil récapitulatif donne une place essentielle au vocabulaire des matières.',
         'v6-prog-outil',
       ),
     ],

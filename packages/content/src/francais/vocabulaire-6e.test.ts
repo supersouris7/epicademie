@@ -26,6 +26,7 @@ const skills = F6_VOCABULAIRE;
 const LEVELS: readonly Level[] = [1, 2, 3, 4, 5];
 const tirages = (id: string, level: Level) => Array.from({ length: 300 }, (_, seed) => generate(id, level, seed));
 const saisie = (text: string) => ({ kind: 'text' as const, text });
+const sansAccents = (mot: string) => mot.normalize('NFD').replace(/\p{M}/gu, '');
 const trouve = (id: string, level: Level, morceau: string) => {
   const q = tirages(id, level).find((x: Question) => x.prompt.includes(morceau));
   if (!q) throw new Error(`aucune question « ${morceau} »`);
@@ -227,7 +228,7 @@ describe('correction des réponses', () => {
       if (!m) return;
       controles++;
       for (const juste of accepted) {
-        expect(juste.startsWith(m[1] ?? ''), `${texte} → ${juste}`).toBe(true);
+        expect(sansAccents(juste).startsWith(sansAccents(m[1] ?? '')), `${texte} → ${juste}`).toBe(true);
         expect(juste, `${texte} → ${juste}`).toHaveLength(Number(m[2]));
       }
     };
@@ -303,9 +304,9 @@ describe('correction des réponses', () => {
     }
   });
 
-  it('mots des disciplines : l’outil récapitulatif est rattaché au cycle 3, pas à la sixième', () => {
+  it('mots des disciplines : la place « essentielle » de l’outil récapitulatif est rattachée à la sixième', () => {
     const textes = skills.find((s) => s.id === 'f6-mots-disciplines')?.sens?.map((s) => s.text) ?? [];
-    expect(textes.join(' ')).toMatch(/^Au cycle 3, ton outil récapitulatif/);
+    expect(textes.join(' ')).toMatch(/^En sixième, ton outil récapitulatif donne une place essentielle/);
   });
 
   it('sens figuré N4 : le mot à écrire n’est montré ni dans l’énoncé, ni dans les phrases, ni dans l’indice', () => {
@@ -344,8 +345,9 @@ describe('correction des réponses', () => {
       const lines = q.figure.lines;
       q.answer.blanks.forEach((b, i) => {
         if (b.mode !== 'text') throw new Error('forme inattendue');
-        expect(b.accepted).toHaveLength(1);
-        expect(lines[i]).toContain(b.accepted[0]);
+        const [forme = ''] = b.accepted;
+        expect(new Set(b.accepted)).toEqual(new Set([forme, sansAccents(forme)]));
+        expect(lines[i]).toContain(forme);
       });
     }
   });
@@ -377,6 +379,45 @@ describe('correction des réponses', () => {
         if (q.answer.kind !== 'text') continue;
         for (const juste of q.answer.accepted) expect(q.prompt, juste).not.toContain(`« ${juste} »`);
       }
+  });
+
+  it('saisie écrite : chaque réponse accentuée est aussi acceptée sans accents, à tous les niveaux', () => {
+    for (const s of skills) {
+      let accentuees = 0;
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) {
+          const listes =
+            q.answer.kind === 'text'
+              ? [q.answer.accepted]
+              : q.answer.kind === 'cloze'
+                ? q.answer.blanks.flatMap((b) => (b.mode === 'text' ? [b.accepted] : []))
+                : [];
+          for (const accepted of listes)
+            for (const juste of accepted) {
+              if (juste !== sansAccents(juste)) accentuees++;
+              expect(accepted, `${s.id} N${level} : ${juste}`).toContain(sansAccents(juste));
+            }
+        }
+      expect(accentuees, s.id).toBeGreaterThan(0);
+    }
+  });
+
+  it.each([
+    ['f6-prefixe-radical-suffixe', 4, '« déboiser »', 'deboisement'],
+    ['f6-synonymes-antonymes', 3, 'antonyme du nom « victoire »', 'defaite'],
+    ['f6-champ-lexical', 3, '« averse »', 'meteo'],
+    ['f6-mots-disciplines', 3, 'En histoire, écris le mot qui désigne une durée de cent ans', 'siecle'],
+  ] as const)('%s N%i, %s : « %s » sans accent est juste', (id, level, morceau, mot) => {
+    expect(check(trouve(id, level, morceau), saisie(mot)).correct).toBe(true);
+  });
+
+  it('sens figuré : sans accent, la forme conjuguée est juste et l’infinitif reste expliqué', () => {
+    const q = tirages('f6-sens-propre-figure', 4).find(
+      (x) => x.figure?.kind === 'document' && x.figure.lines[0]?.startsWith('Le lion'),
+    );
+    if (!q) throw new Error('aucune question sur « dévorer »');
+    expect(check(q, saisie('devore')).correct).toBe(true);
+    expect(check(q, saisie('devorer')).why).toContain('conjugué');
   });
 
   it('mots des disciplines : le mot d’une opération voisine est expliqué', () => {
