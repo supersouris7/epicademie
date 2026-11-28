@@ -515,6 +515,20 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'nous avançons',
   },
   {
+    id: 'consonne',
+    word: 'consonne',
+    forms: ['consonnes'],
+    definition: 'Toute lettre qui n’est pas une voyelle, comme l, t ou g.',
+    example: 'Dans « jeter », le t est une consonne.',
+  },
+  {
+    id: 'accent-grave',
+    word: 'accent grave',
+    forms: ['accents graves'],
+    definition: 'Le petit trait penché sur une lettre, comme dans è.',
+    example: 'je lève',
+  },
+  {
     id: 'terminaison-muette',
     word: 'terminaison muette',
     forms: ['terminaisons muettes'],

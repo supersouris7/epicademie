@@ -2,6 +2,7 @@
  * Données du chapitre « Conjuguer au présent » (CM1) : faits cités, formes du présent de l'indicatif et phrases écrites
  * pour l'exercice. Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et sa citation exacte.
  */
+import type { Sens } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 
 const PROGRAMME = 'francais-cycle3-2025';
@@ -65,6 +66,7 @@ const REGLES: readonly Fait[] = [
   acad('header-avoir', 'avoir', "j'ai, tu as, il a, nous avons, vous avez, ils ont"),
   acad('header-faire', 'faire', 'je fais, tu fais, il fait, nous faisons, vous faites, ils font'),
   acad('header-aller', 'aller', 'je vais, tu vas, il va, nous allons, vous allez, ils vont'),
+  acad('je-puis', 'pouvoir', 'je peux ou je puis, nous pouvons'),
 ];
 
 // ───────────────────────── Formes du présent ─────────────────────────
@@ -74,7 +76,7 @@ export type Personne = (typeof PERSONNES)[number];
 
 /**
  * Présent de l'indicatif relevé sur la page de conjugaison du CNRTL de chaque verbe, dans l'ordre
- * je, tu, il, nous, vous, ils. Pour « payer », la page donne aussi « paye » (`AUTRES_FORMES`).
+ * je, tu, il, nous, vous, ils. `AUTRES_FORMES` : « paye » (payer, même page) et « je puis » (pouvoir, Académie).
  */
 const PRESENT = {
   chanter: 'chante chantes chante chantons chantez chantent',
@@ -146,6 +148,7 @@ export const VERBES = Object.keys(PRESENT) as Verbe[];
 
 export const AUTRES_FORMES: Partial<Record<Verbe, Partial<Record<Personne, string>>>> = {
   payer: { je: 'paye', tu: 'payes', il: 'paye', ils: 'payent' },
+  pouvoir: { je: 'puis' },
 };
 
 export const forme = (v: Verbe, p: Personne): string => PRESENT[v].split(' ')[PERSONNES.indexOf(p)] ?? '';
@@ -190,6 +193,51 @@ export const faitPresent = (id: string): Fait => {
 export const sourcesPresent = (faits: readonly string[], verbes: readonly Verbe[]): string[] => [
   ...new Set([PROGRAMME, ...faits.map((id) => faitPresent(id).source), ...verbes.map(sourceDe)]),
 ];
+
+// ───────────────────────── Sens des notions ─────────────────────────
+
+export const SENS_PRESENT = {
+  radical: {
+    type: 'savais-tu',
+    text: 'Dans « chanter », le radical « chant- » est le morceau qui garde le sens du verbe.',
+    source: GRAMMAIRE,
+    citation:
+      'le radical contient le sens lexical stable du verbe. Par exemple, pour le verbe chanter, le radical est chant-',
+  },
+  premierGroupe: {
+    type: 'usage',
+    text: 'Connaître la fin des verbes t’aide à accorder sujet et verbe dans tout ce que tu écris.',
+    source: PROGRAMME,
+    citation:
+      'Mémoriser les marques de personne des verbes les plus fréquents aux temps de conjugaison étudiés pour apprendre à accorder sujet et verbe dans tous types de productions écrites',
+  },
+  deuxiemeGroupe: {
+    type: 'savais-tu',
+    text: '« Partir » finit par -ir comme « finir », mais il n’est pas du 2e groupe.',
+    source: GRAMMAIRE,
+    citation:
+      'le verbe finir, dont le participe présent est finissant, appartient à la catégorie des verbes du deuxième groupe, à la différence de partir, dont l’infinitif est en -ir',
+  },
+  etreAvoir: {
+    type: 'usage',
+    text: 'Être et avoir aident d’autres verbes à former des temps : « je suis venu », « il a gagné ».',
+    source: 'academie-auxiliaire',
+    citation:
+      'verbe devenu outil grammatical pour former les temps composés des autres verbes. « Avoir » et « être » sont les verbes auxiliaires par excellence. Dans « je suis venu, il a gagné », les verbes « être » et « avoir » sont employés comme auxiliaires de temps.',
+  },
+  irreguliers: {
+    type: 'histoire',
+    text: 'Dans « je vais », un vieux verbe latin survit : « vadere » !',
+    source: 'academie-aller',
+    citation: "vadere, qui survit à certaines personnes de l'indicatif présent et à l'impératif singulier",
+  },
+  variations: {
+    type: 'histoire',
+    text: 'Le mot « cédille » vient de l’espagnol « cedilla », qui veut dire « petit z ».',
+    source: 'academie-cedille',
+    citation: "Emprunté de l'espagnol cerilla, puis cedilla, proprement « petit z ».",
+  },
+} as const satisfies Record<string, Sens>;
 
 // ───────────────────────── Sujets ─────────────────────────
 

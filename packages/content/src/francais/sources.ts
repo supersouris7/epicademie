@@ -228,6 +228,11 @@ export const SOURCES: readonly Source[] = [
   academie('ne', 'ne'),
   academie('jamais', 'jamais'),
   academie('auxiliaire', 'auxiliaire'),
+  {
+    ...academie('pouvoir', 'pouvoir'),
+    url: 'https://www.cnrtl.fr/definition/academie9/pouvoir/0',
+    consultedOn: '2026-11-28',
+  },
   // Lot fr-6e-04 : le « s » de l’impératif devant « en » (article du pronom).
   { ...academie('en', 'en'), url: 'https://www.cnrtl.fr/definition/academie9/en/pronom', consultedOn: '2026-11-26' },
   // Lot fr-cm1-09 : vocabulaire.
