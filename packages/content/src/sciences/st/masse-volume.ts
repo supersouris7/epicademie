@@ -17,6 +17,8 @@ const OBJETS: readonly { txt: string; valeur: number; unite: Unite }[] = [
   { txt: 'Un sac de pommes de terre a une masse d’environ', valeur: 5, unite: 'kg' },
   { txt: 'Un camion chargé a une masse d’environ', valeur: 12, unite: 't' },
   { txt: 'Un moustique a une masse d’environ', valeur: 2, unite: 'mg' },
+  { txt: 'Un œuf de poule a une masse d’environ', valeur: 60, unite: 'g' },
+  { txt: 'Un chat adulte a une masse d’environ', valeur: 4, unite: 'kg' },
 ];
 
 const GRANDEURS = [
@@ -27,6 +29,10 @@ const GRANDEURS = [
     bonne: 'le volume',
   },
   { scene: 'On verse du lait dans un verre doseur pour lire combien de millilitres il y en a.', bonne: 'le volume' },
+  { scene: 'On pose un cartable sur une balance.', bonne: 'la masse' },
+  { scene: 'Au marché, on pèse des cerises.', bonne: 'la masse' },
+  { scene: 'On lit les millilitres d’eau dans une éprouvette graduée.', bonne: 'le volume' },
+  { scene: 'On verse du jus dans un verre doseur jusqu’au trait de 200 mL.', bonne: 'le volume' },
 ] as const;
 
 const POURQUOI_GRANDEUR: Record<string, string> = {
@@ -49,8 +55,14 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     prompt: `${g.scene} Que mesure-t-on ?`,
     answer,
     traps: t,
-    hint: 'Une balance dit combien ça pèse ; le niveau de l’eau dit la place que prend le corps.',
-    steps: ['On regarde l’outil ou le geste : balance, ou niveau du liquide.', `On mesure **${g.bonne}**.`],
+    hint: 'Quel outil sert ici : une balance ou un niveau de liquide ?',
+    steps: [
+      'Regarde l’outil : une balance ou un niveau de liquide ?',
+      g.bonne === 'la masse'
+        ? 'Retiens : une balance dit combien ça pèse.'
+        : 'Retiens : le niveau d’un liquide montre la place prise.',
+      `Choisis : **${g.bonne}**.`,
+    ],
     targetSeconds: 15,
   };
 };
@@ -73,11 +85,12 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     prompt: `${o.txt} ${o.valeur} … Quelle unité faut-il écrire ?`,
     answer,
     traps: t,
-    hint: 'Imagine l’objet dans ta main : est-il aussi léger qu’une plume, ou plus lourd qu’un sac ?',
+    hint: 'Imagine l’objet dans ta main : est-il très léger ou très lourd ?',
     steps: [
-      'Les unités de masse, de la plus petite à la plus grande : mg, g, kg, t (la tonne : 1 t = 1 000 kg).',
-      'On choisit celle qui donne un nombre raisonnable pour cet objet.',
-      `Unité : **${o.unite}**.`,
+      'Range les unités, de la plus petite à la plus grande : mg, g, kg, t.',
+      'Rappelle-toi : t veut dire tonne, et 1 t = 1 000 kg.',
+      'Cherche l’unité qui rend le nombre possible pour cet objet.',
+      `Choisis : **${o.unite}**.`,
     ],
     targetSeconds: 20,
   };
@@ -96,8 +109,12 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [n * 10, 'Dans 1 kg, il y a 1 000 g, pas 10 g.'],
         [n, 'Tu as oublié de convertir : 1 kg vaut 1 000 g.'],
       ]),
-      hint: 'Le préfixe « kilo » veut dire mille.',
-      steps: ['Un kilogramme vaut 1 000 grammes.', `${n} × 1 000 = **${fmt(v)} g**.`],
+      hint: 'Dans « kilogramme », « kilo » veut dire mille.',
+      steps: [
+        'Rappelle-toi : 1 kg = 1 000 g.',
+        'Multiplie par 1 000, car le gramme est plus petit.',
+        `Calcule : ${n} × 1 000 = **${fmt(v)} g**.`,
+      ],
       targetSeconds: 20,
     };
   }
@@ -108,11 +125,15 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer: num(n, 'kg'),
       traps: traps(r(n), [
         [n * 10, 'Tu as divisé par 100. Pour passer des g aux kg, on divise par 1 000.'],
-        [n * 1000 * 1000, 'Tu as multiplié, mais des g aux kg, la masse s’exprime avec un plus petit nombre.'],
+        [n * 1000 * 1000, 'Tu as multiplié. Des g aux kg, le nombre devient plus petit : divise.'],
         [g, 'Tu as oublié de convertir : 1 000 g valent 1 kg.'],
       ]),
       hint: 'Il faut 1 000 g pour faire 1 kg : combien de paquets de 1 000 g ?',
-      steps: ['Un kilogramme vaut 1 000 grammes.', `${fmt(g)} ÷ 1 000 = **${n} kg**.`],
+      steps: [
+        'Rappelle-toi : 1 000 g = 1 kg.',
+        'Divise par 1 000, car le kilogramme est plus grand.',
+        `Calcule : ${fmt(g)} ÷ 1 000 = **${n} kg**.`,
+      ],
       targetSeconds: 20,
     };
   }
@@ -124,8 +145,12 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       [n * 100, 'Dans 1 g, il y a 1 000 mg, pas 100 mg.'],
       [n, 'Tu as oublié de convertir : 1 g vaut 1 000 mg.'],
     ]),
-    hint: 'Le préfixe « milli » veut dire mille fois plus petit.',
-    steps: ['Un gramme vaut 1 000 milligrammes.', `${n} × 1 000 = **${fmt(v)} mg**.`],
+    hint: '« Milli » veut dire : mille fois plus petit.',
+    steps: [
+      'Rappelle-toi : 1 g = 1 000 mg.',
+      'Multiplie par 1 000, car le milligramme est plus petit.',
+      `Calcule : ${n} × 1 000 = **${fmt(v)} mg**.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -145,9 +170,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Le caillou prend la place de l’eau qui monte : compare le niveau avant et après.',
       steps: [
-        'Le niveau monte parce que le caillou prend de la place.',
-        `Montée du niveau : ${v1} − ${v0}.`,
-        `Volume du caillou : **${k} mL**.`,
+        'Observe : le niveau monte, car le caillou prend de la place.',
+        'Enlève le niveau de départ au niveau final.',
+        `Calcule : ${v1} − ${v0} = **${k} mL**.`,
       ],
       targetSeconds: 40,
     };
@@ -165,9 +190,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Le bol est déjà sur la balance : que faut-il enlever à l’affichage ?',
       steps: [
-        'La balance affiche la masse du bol plus celle de la farine.',
-        `Farine = ${total} − ${bol}.`,
-        `Masse de la farine : **${contenu} g**.`,
+        'Observe : la balance pèse ensemble le bol et la farine.',
+        'Enlève la masse du bol à la masse affichée.',
+        `Calcule : ${total} − ${bol} = **${contenu} g**.`,
       ],
       targetSeconds: 40,
     };
@@ -182,7 +207,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       [mul(kg, r(10000)), 'Tu as multiplié par 10 000 : 1 kg vaut 1 000 g.'],
     ]),
     hint: 'Le nombre est décimal, mais la règle est la même : 1 kg = 1 000 g.',
-    steps: ['Un kilogramme vaut 1 000 grammes.', `${fmt(kg)} × 1 000 = **${fmt(g)} g**.`],
+    steps: [
+      'Rappelle-toi : 1 kg = 1 000 g.',
+      'Multiplie par 1 000 : chaque chiffre vaut mille fois plus.',
+      `Calcule : ${fmt(kg)} × 1 000 = **${fmt(g)} g**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -209,9 +238,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Mets les deux masses dans la même unité avant de soustraire.',
       steps: [
-        `Convertis : ${fmt(kg)} kg = ${fmt(plein)} g.`,
-        `Retire la masse du pot : ${fmt(plein)} − ${pot}.`,
-        `Masse du miel : **${miel} g**.`,
+        `Convertis le pot plein : ${fmt(kg)} kg = ${fmt(plein)} g.`,
+        'Enlève ensuite la masse du pot vide.',
+        `Calcule : ${fmt(plein)} − ${pot} = **${miel} g**.`,
       ],
       targetSeconds: 60,
     };
@@ -237,9 +266,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'La tare remet l’affichage à zéro, mais le bol pèse toujours autant.',
       steps: [
-        `Le bol pèse ${bol} g. Après la tare, la balance ne montre que le sucre : ${sucre} g.`,
-        `Bol + sucre = ${bol} + ${sucre}.`,
-        `Masse totale : **${bol + sucre} g**.`,
+        `Lis la première pesée : le bol vide pèse ${bol} g.`,
+        `Rappelle-toi : après la tare, ${sucre} g, c’est le sucre seul.`,
+        `Additionne : ${bol} + ${sucre} = **${bol + sucre} g**.`,
       ],
       targetSeconds: 60,
     };
@@ -260,9 +289,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Convertis la masse demandée en grammes, puis retire ce qui est déjà versé.',
     steps: [
-      `${fmt(dec(total, 3))} kg = ${fmt(total)} g.`,
-      `Reste à verser : ${fmt(total)} − ${verse}.`,
-      `Il faut encore **${fmt(total - verse)} g**.`,
+      `Convertis la recette : ${fmt(dec(total, 3))} kg = ${fmt(total)} g.`,
+      'Enlève la farine déjà versée.',
+      `Calcule : ${fmt(total)} − ${verse} = **${fmt(total - verse)} g**.`,
     ],
     targetSeconds: 60,
   };
@@ -274,14 +303,23 @@ export const masseVolume: Skill = {
   id: 'pcm1-masse-volume',
   title: 'Masse et volume',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'La **masse** dit combien ça pèse : on la mesure avec une **balance**, en t (tonne), kg, g ou mg. Pour ne peser que le contenu d’un bol, on appuie sur « **tare** » avec le bol posé.',
-      '1 t = 1 000 kg, 1 kg = 1 000 g et 1 g = 1 000 mg. Le **volume** dit la place occupée : on le trouve par **déplacement de liquide** (le niveau monte quand on plonge un caillou).',
+      'La **masse** se lit sur une **balance** : 1 t = 1 000 kg, 1 kg = 1 000 g, 1 g = 1 000 mg.',
+      'Après la « **tare** », la balance pèse seulement ce que tu ajoutes.',
+      'Le **volume** est la place occupée : l’eau monte quand tu plonges un caillou.',
     ],
     source: `${PROGRAMME} : « Mesurer la masse d’un solide ou d’un liquide à l’aide d’une balance, en tarant la balance le cas échéant » ; « Mesurer le volume d’un liquide et mesurer celui d’un solide par déplacement de liquide ». Préfixes kilo (10³) et milli (10⁻³) : BIPM.`,
     sources: [PROGRAMME, SI],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Quand tu mesures une masse ou un volume, tu utilises aussi les mathématiques.',
+      source: PROGRAMME,
+      citation: 'La réalisation de mesures quantitatives, en lien avec l’enseignement des mathématiques',
+    },
+  ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
 };
