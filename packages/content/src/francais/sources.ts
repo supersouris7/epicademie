@@ -41,6 +41,14 @@ const enTete6e = (id: string, word: string, page?: string): Source => {
   return { ...source, title: `${source.title}, en-tête (mot et classe)` };
 };
 
+/** Articles relevés pour le lot fr-6e-09 : lire et comprendre (consultés le 28/11/2026). */
+const CONSULTED_F609 = '2026-11-28';
+const academieF609 = (id: string, word: string): Source => ({ ...academie(id, word), consultedOn: CONSULTED_F609 });
+const tlfiF609 = (id: string, word: string, path: string): Source => ({
+  ...tlfi(id, word, path),
+  consultedOn: CONSULTED_F609,
+});
+
 /** Sources de français (registre : `sources.ts` à la racine du paquet). */
 export const SOURCES: readonly Source[] = [
   {
@@ -698,4 +706,34 @@ export const SOURCES: readonly Source[] = [
   enTete6e('aupres', 'auprès'),
   enTete6e('dorenavant', 'dorénavant'),
   enTete6e('quelquefois', 'quelquefois'),
+  // Lot fr-6e-09 : lire et comprendre.
+  academieF609('mythe', 'mythe'),
+  tlfiF609('recit', 'récit', 'r%C3%A9cit'),
+  tlfiF609('replique', 'réplique', 'r%C3%A9plique'),
+  tlfiF609('moralite', 'moralité', 'moralit%C3%A9'),
+  academieF609('composite', 'composite'),
+  academieF609('dictionnaire', 'dictionnaire'),
+  tlfiF609('inference', 'inférence', 'inf%C3%A9rence'),
+  tlfiF609('theatre', 'théâtre', 'th%C3%A9%C3%A2tre'),
+  tlfiF609('source', 'source', 'source'),
+  tlfiF609('tableau', 'tableau', 'tableau'),
+  tlfiF609('harasser', 'harasser', 'harasser'),
+  tlfiF609('vociferer', 'vociférer', 'vocif%C3%A9rer'),
+  tlfiF609('tumulte', 'tumulte', 'tumulte'),
+  tlfiF609('intrepide', 'intrépide', 'intr%C3%A9pide'),
+  tlfiF609('frugal', 'frugal', 'frugal'),
+  tlfiF609('livide', 'livide', 'livide'),
+  tlfiF609('loquace', 'loquace', 'loquace'),
+  tlfiF609('blottir', 'blottir', 'blottir'),
+  tlfiF609('prodigieux', 'prodigieux', 'prodigieux'),
+  tlfiF609('taciturne', 'taciturne', 'taciturne'),
+  tlfiF609('chetif', 'chétif', 'ch%C3%A9tif'),
+  tlfiF609('dedaigner', 'dédaigner', 'd%C3%A9daigner'),
+  tlfiF609('sournois', 'sournois', 'sournois'),
+  tlfiF609('sommet', 'sommet', 'sommet'),
+  tlfiF609('foyer', 'foyer', 'foyer'),
+  tlfiF609('bassin', 'bassin', 'bassin'),
+  tlfiF609('volume', 'volume', 'volume'),
+  tlfiF609('figure', 'figure', 'figure'),
+  tlfiF609('echelle', 'échelle', '%C3%A9chelle'),
 ];
