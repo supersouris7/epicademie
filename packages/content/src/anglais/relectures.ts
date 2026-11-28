@@ -147,4 +147,11 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a4-pp-for-since', version: 1, lot: 'an-4e-01', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'a4-pp-ou-preterit', version: 1, lot: 'an-4e-01', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'a4-pp-ever-yet', version: 1, lot: 'an-4e-01', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a4-futur-trois-formes', version: 1, lot: 'an-4e-03', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a4-would', version: 1, lot: 'an-4e-03', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a4-politesse', version: 1, lot: 'an-4e-03', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a4-probabilite', version: 1, lot: 'an-4e-03', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a4-reflechis', version: 1, lot: 'an-4e-03', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a4-each-other', version: 1, lot: 'an-4e-03', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a4-ami-de-mine', version: 1, lot: 'an-4e-03', date: '2026-11-28', verdict: 'ok' },
 ];

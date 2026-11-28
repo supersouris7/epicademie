@@ -110,6 +110,13 @@ describe('anglais 4e : futur et conditionnel, modaux et pronoms', () => {
     refuses(date, 'will meet');
   });
 
+  it('futur : un signe visible n’admet jamais une action déjà en cours', () => {
+    const sneeze = find('a4-futur-trois-formes', 4, 'pas encore éternué');
+    accepts(sneeze, 'is going to sneeze');
+    for (const q of questions('a4-futur-trois-formes', 4))
+      expect(q.prompt).not.toMatch(/ses yeux se ferment|loin devant|lèvent les bras/);
+  });
+
   it('would : base verbale, négation et question, pronom accepté', () => {
     const no = find('a4-would', 4, 'négative : « Tom would visit');
     accepts(no, 'Tom wouldn’t visit the castle.', 'He would not visit the castle');
@@ -128,7 +135,12 @@ describe('anglais 4e : futur et conditionnel, modaux et pronoms', () => {
       'Could you open the window please ?',
     );
     refuses(q, 'Open the window, please', 'Could you to open the window, please?');
-    accepts(find('a4-politesse', 4, '« a sandwich »'), 'Would you like a sandwich?');
+    accepts(q, 'Please could you open the window?', 'Please, would you open the window');
+    accepts(
+      find('a4-politesse', 4, '« a sandwich »'),
+      'Would you like a sandwich?',
+      'Would you like to eat a sandwich?',
+    );
   });
 
   it('politesse : formule à retrouver, selon qui agit', () => {
@@ -136,7 +148,7 @@ describe('anglais 4e : futur et conditionnel, modaux et pronoms', () => {
     accepts(ask, 'Could you', 'would you');
     refuses(ask, 'Can you', 'Can I');
     const help = find('a4-politesse', 3, 'proposer ton aide');
-    accepts(help, 'Can I', 'Shall I', 'May I');
+    accepts(help, 'Can I', 'Shall I', 'May I', 'Should I');
     refuses(help, 'Could you');
   });
 
@@ -147,7 +159,15 @@ describe('anglais 4e : futur et conditionnel, modaux et pronoms', () => {
     const no = find('a4-probabilite', 4, 'impossible that Emir is at school');
     accepts(no, 'Emir can’t be at school.', 'Emir cannot be at school');
     refuses(no, 'Emir mustn’t be at school', 'Emir can be at school');
-    accepts(find('a4-probabilite', 4, 'Sometimes dogs'), 'Dogs can be noisy.', 'Dogs can sometimes be noisy');
+    accepts(
+      find('a4-probabilite', 4, 'Sometimes dogs'),
+      'Dogs can be noisy.',
+      'Dogs can sometimes be noisy',
+      'Sometimes dogs can be noisy.',
+      'Sometimes, dogs can be noisy',
+      'Dogs can be noisy sometimes',
+    );
+    accepts(find('a4-probabilite', 4, 'sure Tom is at home'), 'He must be at home.');
   });
 
   it('réfléchis : le pronom suit le sujet ; aucun animal pour itself', () => {
@@ -166,6 +186,15 @@ describe('anglais 4e : futur et conditionnel, modaux et pronoms', () => {
       expect(kinds).toEqual(new Set(['each other', 'themselves']));
     }
   });
+
+  it('each other : une action sur soi s’écrit avec himself et herself, jamais avec le prénom répété', () => {
+    for (const level of [2, 3, 5] as const)
+      for (const q of questions('a4-each-other', level)) {
+        const shown = [q.prompt, ...(q.figure?.kind === 'document' ? q.figure.lines : [])].join(' ');
+        expect(shown).not.toMatch(/\b(Tom|Emir|Sam|Leo|Lisa|Maya|Ana|Nina) \w+( to| at)? \1\b/);
+        expect(shown).not.toMatch(/\b(helps|thanks) (himself|herself)\b/);
+      }
+  }, 30_000);
 
   it('a friend of mine : pronom possessif ou nom avec ’s après of', () => {
     const mine = find('a4-ami-de-mine', 4, '« one of my friends »');

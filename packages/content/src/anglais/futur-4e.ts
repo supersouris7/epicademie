@@ -61,7 +61,7 @@ const SCENES: Readonly<Record<Way, readonly Scene[]>> = {
       ['close', 'closing'],
       'the window',
     ),
-    scene('will', 'Au café, tu choisis à l’instant ta boisson.', 'I', ['have', 'having'], 'an orange juice'),
+    scene('will', 'Le tableau est sale. Tu proposes aussitôt de l’effacer.', 'I', ['clean', 'cleaning'], 'the board'),
     scene('will', 'Ta sœur cherche son sac. Tu proposes aussitôt de chercher.', 'I', ['look', 'looking'], 'for it'),
   ],
   plan: [
@@ -72,13 +72,19 @@ const SCENES: Readonly<Record<Way, readonly Scene[]>> = {
     scene('plan', 'Tu as déjà choisi de lire ce roman cet été.', 'I', ['read', 'reading'], 'this novel'),
     scene('plan', 'La semaine dernière, tu as décidé de repeindre ta chambre.', 'I', ['paint', 'painting'], 'my room'),
   ],
+  // Rien n’a encore commencé : « be + ing » (action en cours) serait faux dans ces situations.
   sign: [
-    scene('sign', 'Le ciel est tout noir : la pluie se voit venir.', 'It', ['rain', 'raining']),
-    scene('sign', 'Regarde ce verre au bord de la table : il penche.', 'It', ['fall', 'falling']),
-    scene('sign', 'Tom est loin devant les autres, tout près de l’arrivée.', 'He', ['win', 'winning'], 'the race'),
-    scene('sign', 'Lisa bâille et ses yeux se ferment.', 'She', ['fall', 'falling'], 'asleep'),
-    scene('sign', 'Le bus part et Emir est encore très loin.', 'He', ['miss', 'missing'], 'the bus'),
-    scene('sign', 'Les joueurs lèvent les bras : le but arrive, on le voit.', 'They', ['score', 'scoring'], 'a goal'),
+    scene('sign', 'Le ciel est tout noir, mais il ne pleut pas encore.', 'It', ['rain', 'raining']),
+    scene('sign', 'Ce verre est posé tout au bord de la table. Il ne bouge pas encore.', 'It', ['fall', 'falling']),
+    scene('sign', 'Tom gonfle trop son ballon. Le ballon n’a pas encore éclaté.', 'It', ['burst', 'bursting']),
+    scene('sign', 'Le nez de Lisa la chatouille, mais elle n’a pas encore éternué.', 'She', ['sneeze', 'sneezing']),
+    scene(
+      'sign',
+      'Le bus part dans une minute et Emir est encore chez lui, très loin de l’arrêt.',
+      'He',
+      ['miss', 'missing'],
+      'the bus',
+    ),
   ],
   date: [
     scene('date', 'Maya a confirmé : vous vous voyez samedi à 10 h au musée.', 'I', ['meet', 'meeting'], 'Maya at ten'),
@@ -303,9 +309,9 @@ const NOTES: Readonly<Record<Way, readonly Note[]>> = {
     note('plan', 'Two weeks ago, Maya decided to join the club.', ['She', ' the club.'], ['join', 'joining']),
   ],
   sign: [
-    note('sign', 'Look at those black clouds!', ['It', '.'], ['rain', 'raining']),
-    note('sign', 'The pile of boxes is leaning a lot. Look!', ['It', '.'], ['fall', 'falling']),
-    note('sign', 'Look! Kate is far ahead, near the finish line.', ['She', ' the race.'], ['win', 'winning']),
+    note('sign', 'It is still dry, but look at those black clouds!', ['It', '.'], ['rain', 'raining']),
+    note('sign', 'The pile of boxes is still standing, but it is leaning a lot.', ['It', '.'], ['fall', 'falling']),
+    note('sign', 'Look! Kate’s nose is itching, but she hasn’t sneezed yet.', ['She', '.'], ['sneeze', 'sneezing']),
   ],
   date: [
     note('date', 'Confirmed with Sam: museum, Saturday, 10 a.m.', ['She', ' Sam on Saturday.'], ['meet', 'meeting']),
@@ -389,6 +395,8 @@ const DREAMS = [
   'With a magic ticket',
   'In an ideal week',
 ] as const;
+/** « Casser une chaise » n’a rien d’une situation que l’on souhaite imaginer. */
+const WISHES = VERBS.filter((v) => v.base !== 'break');
 const WHY_NOT_PAST = 'Cette forme raconte le passé : ici, on imagine.';
 const WHY_NOT_WILL = 'will annonce l’avenir : pour imaginer, le cours attend would.';
 const WHY_BASE = 'Après would, le verbe reste à la base verbale, sans to, -s ni -ed.';
@@ -397,7 +405,7 @@ const WOULD_RULE = 'Pour imaginer, place **would** devant la base verbale.';
 
 function wouldSpot(rng: Rng): QuestionDraft {
   const s = rng.pick(SUBJECTS);
-  const v = rng.pick(VERBS.filter((x) => x.base !== 'see'));
+  const v = rng.pick(WISHES.filter((x) => x.base !== 'see'));
   const good = `${s.name} would ${v.base} ${v.obj}.`;
   return qcm(
     rng,
@@ -416,7 +424,7 @@ function wouldSpot(rng: Rng): QuestionDraft {
 
 function wouldChoose(rng: Rng): QuestionDraft {
   const s = rng.pick(SINGLES);
-  const v = rng.pick(VERBS);
+  const v = rng.pick(WISHES);
   const dream = rng.pick(DREAMS);
   const good = `would ${v.base}`;
   return qcm(
@@ -437,7 +445,7 @@ function wouldChoose(rng: Rng): QuestionDraft {
 
 function wouldType(rng: Rng): QuestionDraft {
   const s = rng.pick(SUBJECTS);
-  const v = rng.pick(VERBS);
+  const v = rng.pick(WISHES);
   const dream = rng.pick(DREAMS);
   const good = `would ${v.base}`;
   return typed(
@@ -508,13 +516,13 @@ function wouldQuestion(s: Subject, v: Verb): QuestionDraft {
 
 function wouldTransform(rng: Rng): QuestionDraft {
   const s = rng.pick(SUBJECTS);
-  const v = rng.pick(VERBS);
+  const v = rng.pick(WISHES);
   return coin(rng) ? wouldNegative(s, v) : wouldQuestion(s, v);
 }
 
 function wouldDocument(rng: Rng): QuestionDraft {
   const s = rng.pick(SINGLES);
-  const rows = some(rng, VERBS, 4);
+  const rows = some(rng, WISHES, 4);
   const done = [...rng.shuffle([true, false, coin(rng)]), coin(rng)];
   const word = (yes: boolean) => (yes ? 'yes' : 'no');
   const group = (i: number) =>
@@ -602,7 +610,7 @@ const ASKS: readonly Ask[] = [
   ask('help', 'me', 'm’aider'),
   ask('pass', 'the salt', 'passer le sel'),
   ask('wait', 'a minute', 'attendre une minute'),
-  ask('show', 'me the map', 'te montrer la carte'),
+  ask('show', 'me the map', 'me montrer la carte'),
   ask('spell', 'your name', 'épeler ton nom'),
 ];
 const full = (a: Ask) => `${a.base} ${a.rest}`;
@@ -684,7 +692,7 @@ function politeMatch(rng: Rng): QuestionDraft {
 
 /** Formules à retrouver au début d’une phrase polie. */
 const REQUEST_STARTS = ['Could you', 'Would you'];
-const HELP_STARTS = ['Can I', 'May I', 'Shall I', 'Could I'];
+const HELP_STARTS = ['Can I', 'May I', 'Shall I', 'Could I', 'Should I'];
 const WHY_LESS_POLITE = 'Cette question est moins polie : le cours attend could ou would.';
 const WHY_WHO_ACTS = 'Cette formule demande à l’autre d’agir : ici, c’est toi qui proposes.';
 const WHY_I_ACT = 'Cette formule parle de ton action : ici, l’autre doit agir.';
@@ -707,7 +715,7 @@ function politeType(rng: Rng): QuestionDraft {
       [
         { text: 'Do you', why: WHY_TASTE },
         { text: 'You would', why: 'Dans la question, would passe devant you.' },
-        { text: 'Would I', why: WHY_I_ACT.replace('ton action', 'toi') },
+        { text: 'Would I', why: 'Ici, tu t’adresses à l’autre : la question demande you.' },
       ],
       'Pense à la formule qui propose avec douceur. La personne vient en deuxième.',
       [
@@ -758,7 +766,11 @@ const polite = (starts: readonly string[], core: string) =>
     `${s} ${core} please`,
     `${s} please ${core}`,
     `${s}, please, ${core}`,
+    `Please ${s} ${core}`,
+    `Please, ${s} ${core}`,
   ]);
+
+const DRINKS: readonly string[] = ['a cup of tea', 'some water'];
 
 function politeRewrite(rng: Rng): QuestionDraft {
   const kind = rng.int(0, 2);
@@ -783,7 +795,12 @@ function politeRewrite(rng: Rng): QuestionDraft {
     const answer = `Would you like ${thing}?`;
     return {
       prompt: `Écris la question complète avec would pour offrir poliment « ${thing} » à ton invité.`,
-      answer: { kind: 'text', accepted: asked([`Would you like ${thing}`, `Would you like to have ${thing}`]) },
+      answer: {
+        kind: 'text',
+        accepted: asked(
+          ['', ' to have', DRINKS.includes(thing) ? ' to drink' : ' to eat'].map((m) => `Would you like${m} ${thing}`),
+        ),
+      },
       traps: askedTraps([
         { text: `Do you want ${thing}`, why: 'Question directe : la consigne demande would.' },
         { text: `Would you ${thing}`, why: 'Il manque le verbe like après would you.' },
@@ -849,7 +866,7 @@ function politeDocument(rng: Rng): QuestionDraft {
       line: `Maya says what she wants, politely: verb « ${verb} ».`,
       before: 'Maya: « No, thank you. I ',
       after: ` ${thing}, please. »`,
-      accepted: [`would like to ${verb}`, `’d like to ${verb}`],
+      accepted: ['would like', '’d like', 'would love', '’d love'].map((w) => `${w} to ${verb}`),
     },
     {
       line: 'Maya asks the waiter for a favour, very politely.',

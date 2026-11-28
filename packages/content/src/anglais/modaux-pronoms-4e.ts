@@ -200,21 +200,34 @@ const CLAIMS: readonly Claim[] = [
   claim('can', 'Sometimes the nights are cold.', 'The nights', 'be cold'),
 ];
 
+const PRONOUNS: Readonly<Partial<Record<string, string>>> = { Tom: 'He', Emir: 'He', Lisa: 'She', Maya: 'She' };
+
 function probaRewrite(rng: Rng): QuestionDraft {
   const c = rng.pick(CLAIMS);
   const sentence = (modal: string) => `${c.who} ${modal} ${c.rest}`;
   const answer = `${sentence(MODAL[c.degree])}.`;
+  // Un prénom peut être repris par he ou she.
+  const pronoun = PRONOUNS[c.who];
+  const subjects = pronoun ? [c.who, pronoun] : [c.who];
+  // « sometimes » peut rester après can : au début, avant ou après le modal, ou à la fin.
+  const kept =
+    c.degree === 'can'
+      ? [
+          `Sometimes ${sentence('can')}`,
+          `Sometimes, ${sentence('can')}`,
+          sentence('can sometimes'),
+          sentence('sometimes can'),
+          `${sentence('can')} sometimes`,
+        ]
+      : [];
+  const right = subjects.flatMap((who) => RIGHT[c.degree].map((m) => `${who} ${m} ${c.rest}`));
   const traps = [
     ...DEGREES.filter((d) => d !== c.degree).map((d) => ({ text: sentence(MODAL[d]), why: WHY[d] })),
     { text: sentence(`${MODAL[c.degree]} to`), why: WHY_MODAL_BASE },
   ];
   return {
     prompt: `Transforme avec un seul modal (must, may ou can) à la forme qui convient : « ${c.start} »`,
-    answer: {
-      kind: 'text',
-      // « sometimes » peut rester après can.
-      accepted: dotted([...RIGHT[c.degree], ...(c.degree === 'can' ? ['can sometimes'] : [])].map(sentence)),
-    },
+    answer: { kind: 'text', accepted: dotted([...right, ...kept]) },
     traps: dottedTraps(traps),
     hint: 'Les premiers mots donnent la force. Remplace-les par un modal, puis garde la base verbale.',
     steps: [
@@ -377,7 +390,7 @@ const FRAMES: readonly Frame[] = [
 ];
 const gapped = (f: Frame) => `${f.before} …${f.after}`;
 const WHY_OBJECT = 'Ce pronom désigne souvent une autre personne : ici, le complément reprend le sujet.';
-const WHY_FAULTY = 'Cette forme n’existe pas en anglais standard.';
+const WHY_FAULTY = 'Cette forme n’est pas correcte ici en anglais.';
 const WHY_PERSON = 'Ce pronom ne correspond pas à la personne du sujet.';
 const SELF_RULE = (s: Self) => `Associe le sujet au pronom : ${GOES_WITH[s]}.`;
 const SELF_HINT = 'Cherche qui fait l’action. Le pronom désigne la même personne ou chose.';
@@ -412,7 +425,7 @@ function selfChoose(rng: Rng): QuestionDraft {
     herself: 'himself',
     themselves: 'ourselves',
     ourselves: 'themselves',
-    itself: 'himself',
+    itself: 'themselves',
     myself: 'ourselves',
   };
   const close = near[f.self] ?? 'themselves';
@@ -510,7 +523,7 @@ const reflexive: Skill = {
   sens: [
     sens(
       'savais-tu',
-      '« Help yourself » à une boisson veut dire « sers-toi » : le sens du verbe change un peu.',
+      'Pour une boisson, « help yourself » veut dire « sers-toi ».',
       'bc-reflexive-pronouns',
       'Would you like to help yourself to another drink? = Would you like to take another drink?',
     ),
@@ -532,6 +545,8 @@ interface Action {
   /** Préposition (avec son espace initiale). */
   readonly prep: string;
   readonly fr: string;
+  /** Faux pour help et thank : sur soi, « help yourself » change de sens et « thank yourself » surprend. */
+  readonly solo: boolean;
 }
 const action = (base: string, s: string, past: string, fr: string, prep = ''): Action => ({
   base,
@@ -539,6 +554,7 @@ const action = (base: string, s: string, past: string, fr: string, prep = ''): A
   past,
   fr,
   prep: prep ? ` ${prep}` : '',
+  solo: base !== 'help' && base !== 'thank',
 });
 const ACTIONS: readonly Action[] = [
   action('help', 'helps', 'helped', 'aider'),
@@ -556,6 +572,7 @@ const DUOS = [
   ['Sam', 'Ana'],
   ['Leo', 'Nina'],
 ] as const;
+const SOLO_ACTIONS = ACTIONS.filter((v) => v.solo);
 const WHY_SELF = 'themselves : chacun fait l’action à lui-même.';
 const WHY_THEM = 'them désigne d’autres personnes.';
 const WHY_EACH_FORM = 'each other ne prend pas de -s.';
@@ -565,8 +582,8 @@ const SELF_EACH_RULE = 'Pour une action de chacun sur lui-même, prends **themse
 
 function eachSpot(rng: Rng): QuestionDraft {
   const [a, b] = rng.pick(DUOS);
-  const v = rng.pick(ACTIONS);
   const mutual = rng.int(0, 2) > 0;
+  const v = rng.pick(mutual ? ACTIONS : SOLO_ACTIONS);
   const pronoun = mutual ? 'each other' : 'themselves';
   const sentence = `${a} and ${b} ${v.base}${v.prep} ${pronoun}.`;
   const meanings = {
@@ -589,16 +606,16 @@ function eachSpot(rng: Rng): QuestionDraft {
   });
 }
 
-/** Situation décrite phrase par phrase : action réciproque ou sur soi. */
+/** Situation décrite phrase par phrase : action réciproque ou sur soi (la 1re personne est un garçon, la 2de une fille). */
 function situation(a: string, b: string, v: Action, mutual: boolean) {
   const to = (x: string, y: string) => `${x} ${v.s}${v.prep} ${y}.`;
-  return mutual ? `${to(a, b)} ${to(b, a)}` : `${to(a, a)} ${to(b, b)}`;
+  return mutual ? `${to(a, b)} ${to(b, a)}` : `${to(a, 'himself')} ${to(b, 'herself')}`;
 }
 
 function eachChoose(rng: Rng): QuestionDraft {
   const [a, b] = rng.pick(DUOS);
-  const v = rng.pick(ACTIONS);
   const mutual = coin(rng);
+  const v = rng.pick(mutual ? ACTIONS : SOLO_ACTIONS);
   const line = (p: string) => `They ${v.base}${v.prep} ${p}.`;
   const good = line(mutual ? 'each other' : 'themselves');
   return qcm(
@@ -611,7 +628,7 @@ function eachChoose(rng: Rng): QuestionDraft {
       { label: line('each others'), why: WHY_EACH_FORM },
     ],
     {
-      hint: 'Compare le nom qui agit et le nom qui reçoit l’action.',
+      hint: 'Dans chaque phrase, cherche qui agit et qui reçoit l’action.',
       steps: [
         'Compare qui agit et qui reçoit dans chaque phrase.',
         mutual ? EACH_RULE : SELF_EACH_RULE,
@@ -625,8 +642,8 @@ const EACH_RIGHT = ['each other', 'one another'] as const;
 
 function eachType(rng: Rng): QuestionDraft {
   const [a, b] = rng.pick(DUOS);
-  const v = rng.pick(ACTIONS);
   const mutual = rng.int(0, 2) > 0;
+  const v = rng.pick(mutual ? ACTIONS : SOLO_ACTIONS);
   const accepted = mutual ? EACH_RIGHT : ['themselves'];
   const good = at(accepted, 0);
   return typed(
@@ -676,8 +693,12 @@ function eachRewrite(rng: Rng): QuestionDraft {
 
 function eachDocument(rng: Rng): QuestionDraft {
   const duos = rng.shuffle(DUOS);
-  const verbs = some(rng, ACTIONS, 4);
   const kinds = rng.shuffle([true, false, coin(rng), coin(rng)]);
+  // Les actions sur soi prennent d’abord leurs verbes, les actions réciproques parmi les autres.
+  const solo = some(rng, SOLO_ACTIONS, kinds.filter((k) => !k).length);
+  const mutuals = rng.shuffle(ACTIONS.filter((v) => !solo.includes(v)));
+  let used = 0;
+  const verbs = kinds.map((mutual, i) => at(mutual ? mutuals : solo, mutual ? i : used++));
   const lines = verbs.map((v, i) => {
     const [a, b] = at(duos, i);
     return situation(a, b, v, at(kinds, i));
@@ -701,8 +722,8 @@ function eachDocument(rng: Rng): QuestionDraft {
     answer: numbered(rows),
     hint: 'Pour chaque ligne, compare la personne qui agit et celle qui reçoit.',
     steps: [
-      'Compare les noms placés avant et après chaque verbe.',
-      'Mets **each other** si les noms s’échangent. Sinon, mets themselves.',
+      'Regarde les mots placés avant et après chaque verbe.',
+      'Mets **each other** si les noms s’échangent. Avec himself et herself, mets themselves.',
       `Retiens les réponses : **${answersOf(rows)}**`,
     ],
   };
@@ -784,7 +805,7 @@ function mineSpot(rng: Rng): QuestionDraft {
     2,
   ).map((x) => ({ label: meaning(x), why: 'Le dernier mot désigne une autre personne.' }));
   return qcm(rng, `Choisis le sens de « ${phrase} ».`, good, wrong, {
-    hint: 'Regarde le dernier mot : il dit à qui sont les choses.',
+    hint: 'Regarde le dernier mot : il dit de qui l’on parle (moi, toi, elle, nous…).',
     steps: [
       'Lis le dernier mot de l’expression.',
       `Associe **${o.pronoun}** à son possesseur.`,
@@ -830,7 +851,7 @@ function mineType(rng: Rng): QuestionDraft {
     `Écris le mot qui manque : « ${start(o, t)} This is a ${t.one} of … . »`,
     [o.pronoun],
     others4(o),
-    'Le petit mot devant le nom change de forme après of.',
+    'Après of, le petit mot placé devant le nom peut changer de forme.',
     ['Repère le possessif placé devant le nom pluriel.', OF_RULE, `Écris la réponse : **${o.pronoun}**`],
   );
 }
@@ -894,7 +915,7 @@ function mineDocument(rng: Rng): QuestionDraft {
     },
     {
       line: `The twins have several ${d.many}. Here is one of their ${d.many}.`,
-      row: { before: `We look at a ${d.one} of `, after: '.', accepted: ['theirs'] },
+      row: { before: `We look at a ${d.one} of `, after: '.', accepted: ['theirs', 'the twins’'] },
     },
   ];
   const chosen = rng.shuffle([byName, ...some(rng, pronouns, 3)]);
