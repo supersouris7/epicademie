@@ -128,7 +128,7 @@ function natureFonctionDraft(rng: Rng, level: Level): QuestionDraft {
         },
       ]);
       return {
-        prompt: `Choisis ce que désigne le mot « ${mot} ».`,
+        prompt: `Choisis ce que veut dire le mot « ${mot} ».`,
         answer,
         traps,
         hint: 'Demande-toi : est-ce la sorte du mot, ou son rôle dans la phrase ?',
@@ -363,7 +363,7 @@ function articlesDraft(rng: Rng, level: Level): QuestionDraft {
         traps: numTraps(r(k), [
           [autres, `Tu as compté les articles ${defini ? 'indéfinis' : 'définis'}. Relis la question.`],
           [k + autres, 'Tu as compté tous les articles. Garde seulement la sorte demandée.'],
-          [k + 1, 'Tu en as un de trop : recompte. Les mots « mon », « ce » ou « notre » ne sont pas des articles.'],
+          [k + 1, 'Tu en as un de trop : recompte chaque mot devant un nom.'],
         ]),
         hint: 'Relève ligne par ligne les petits mots devant les noms.',
         steps: [

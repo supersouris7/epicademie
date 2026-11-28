@@ -107,10 +107,11 @@ export const SENS_NATURE = {
     citation: 'Emprunté du latin articulus, diminutif de artus, « articulation »',
   },
   determinants: {
-    type: 'histoire',
-    text: 'En 1393, un texte appelle l’index le doigt « démonstratif » : celui qui sert à montrer.',
-    source: 'cnrtl-demonstratif',
-    citation: "1393 « qui sert à montrer » le doit demonstratif [l'index]",
+    type: 'usage',
+    text: 'Quand tu écris, les déterminants changent : tu choisis entre « mon » et « mes », « ce » et « ces ».',
+    source: PROGRAMME,
+    citation:
+      'Retenir et restituer les variations des déterminants : articles, déterminants possessifs et démonstratifs',
   },
   conjonctions: {
     type: 'savais-tu',
@@ -482,7 +483,7 @@ export const PHRASES_ADVERBES: readonly PhraseAdverbe[] = [
   pa('Hier, nous avons lu un long conte.', 'Hier', ['long', 'conte', 'lu']),
   pa('Pose ton gros sac ici.', 'ici', ['gros', 'sac', 'Pose']),
   pa('Le petit train est déjà parti.', 'déjà', ['petit', 'train', 'parti']),
-  pa('La soupe est trop chaude.', 'trop', ['chaude', 'soupe', 'est']),
+  pa('La soupe chaude fume trop.', 'trop', ['chaude', 'fume', 'soupe']),
   pa('Mon gentil voisin sourit toujours.', 'toujours', ['gentil', 'voisin', 'sourit']),
   pa('Je mets la table, ensuite je mange une bonne soupe.', 'ensuite', ['bonne', 'table', 'mange']),
   pa('Aujourd’hui, la grande piscine ouvre.', 'Aujourd’hui', ['grande', 'piscine', 'ouvre']),
@@ -529,7 +530,7 @@ export const PLURIELS: readonly Pluriel[] = [
   pl('La fille court vite.', 'Les filles courent vite.', 'vite'),
   pl('Le chien dort beaucoup.', 'Les chiens dorment beaucoup.', 'beaucoup'),
   pl('Le garçon chante bien.', 'Les garçons chantent bien.', 'bien'),
-  pl('La voisine sourit souvent.', 'Les voisines sourient souvent.', 'souvent'),
+  pl('La voisine chante souvent.', 'Les voisines chantent souvent.', 'souvent'),
   pl('Le coq chante déjà.', 'Les coqs chantent déjà.', 'déjà'),
   pl('Le chat miaule toujours.', 'Les chats miaulent toujours.', 'toujours'),
   pl('La tortue reste ici.', 'Les tortues restent ici.', 'ici'),

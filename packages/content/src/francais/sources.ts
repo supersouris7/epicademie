@@ -528,7 +528,6 @@ export const SOURCES: readonly Source[] = [
   { ...academie('article', 'article'), consultedOn: '2026-11-28' },
   { ...academie('conjonction', 'conjonction'), consultedOn: '2026-11-28' },
   { ...academie('adverbe', 'adverbe'), consultedOn: '2026-11-28' },
-  { ...tlfi('demonstratif', 'démonstratif', 'demonstratif'), consultedOn: '2026-11-28' },
   // Lot fr-cm1-11 (lecture)
   academie('ou', 'où'),
   academie('quand', 'quand'),

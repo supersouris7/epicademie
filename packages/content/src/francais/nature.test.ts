@@ -133,9 +133,28 @@ describe('banques de phrases', () => {
 
   it('nature ou fonction N1 : les temps cités incluent le passé', () => {
     for (const q of tirages('fcm1-nature-fonction', 1)) {
-      expect(q.prompt).toMatch(/^Choisis ce que désigne le mot « .+ »\.$/);
+      expect(q.prompt).toMatch(/^Choisis ce que veut dire le mot « .+ »\.$/);
       expect(q.traps.map((x) => x.why).join(' ')).toContain('le présent, le passé ou le futur');
     }
+  });
+
+  it('articles N5 : le piège « un de trop » ne cite aucun mot absent du texte', () => {
+    for (const q of tirages('fcm1-articles', 5)) {
+      const why = q.traps.map((x) => x.why).join(' ');
+      expect(why).not.toMatch(/« (mon|ce|notre) »/);
+    }
+  });
+
+  it('adverbes : au pluriel un verbe régulier, pour la soupe un verbe réellement confondu', () => {
+    expect(PLURIELS.map((p) => p.singulier)).not.toContain('La voisine sourit souvent.');
+    expect(PLURIELS.map((p) => p.pluriel)).toContain('Les voisines chantent souvent.');
+    const soupe = PHRASES_ADVERBES.find((p) => p.texte.includes('soupe chaude'));
+    expect(soupe?.autres).toEqual(['chaude', 'fume', 'soupe']);
+  });
+
+  it('déterminants : le sens est un usage tiré du programme', () => {
+    const sens = FCM1_NATURE.find((s) => s.id === 'fcm1-determinants-poss-dem')?.sens?.[0];
+    expect(sens).toMatchObject({ type: 'usage', source: 'francais-cycle3-2025' });
   });
 
   it('adverbes : le « s » gardé est expliqué, l’adjectif est un piège', () => {
