@@ -1,7 +1,7 @@
 import { choice } from '../../build.ts';
 import type { Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees.ts';
-import { maj, saisie } from './outils.ts';
+import { saisie } from './outils.ts';
 
 // ——— États solide, liquide, gazeux (programme du cycle 3, « Propriétés de la matière ») ———
 
@@ -17,40 +17,28 @@ const EXEMPLES: Record<Etat, readonly string[]> = {
 
 /** Cas qui trompent : le sable coule, mais chaque grain est un solide… */
 const PIEGES: readonly { item: string; etat: Etat; why: string }[] = [
+  { item: 'le sable', etat: 'solide', why: 'Regarde un seul grain de sable : il garde sa forme.' },
+  { item: 'la farine', etat: 'solide', why: 'Observe un grain de farine, très petit : il garde sa forme.' },
+  { item: 'le sel fin', etat: 'solide', why: 'Regarde un petit grain de sel : il garde sa forme.' },
+  { item: 'le sucre en poudre', etat: 'solide', why: 'Observe un grain de sucre : il garde sa forme.' },
   {
-    item: 'le sable',
-    etat: 'solide',
-    why: 'Le sable coule, mais chaque grain garde sa forme et son volume : chaque grain est un solide.',
-  },
-  {
-    item: 'la farine',
-    etat: 'solide',
-    why: 'La farine s’écoule comme un liquide, mais ses grains minuscules sont des solides.',
-  },
-  {
-    item: 'le sel fin',
-    etat: 'solide',
-    why: 'Le sel fin coule, mais chaque petit cristal garde sa forme : c’est un solide.',
-  },
-  { item: 'le sucre en poudre', etat: 'solide', why: 'Le sucre en poudre se verse, mais ses grains sont des solides.' },
-  {
-    item: 'le miel',
+    item: 'le miel qui coule d’une cuillère',
     etat: 'liquide',
-    why: 'Le miel coule lentement, mais il prend la forme de son pot : c’est un liquide.',
+    why: 'Regarde le miel dans son pot : il en prend la forme, lentement.',
   },
+  { item: 'l’air autour de toi', etat: 'gazeux', why: 'Pense à l’air, invisible : il remplit toute la pièce.' },
   {
-    item: 'l’air autour de toi',
+    item: 'ce qu’il y a dans les bulles d’une boisson pétillante',
     etat: 'gazeux',
-    why: 'On ne voit pas l’air, mais il remplit toute la pièce : c’est un gaz.',
+    why: 'Observe les bulles qui montent : elles sont pleines de gaz.',
   },
-  { item: 'les bulles d’une boisson pétillante', etat: 'gazeux', why: 'Les bulles sont remplies de gaz.' },
 ];
 
-/** Ce que fait le corps (sujet à ajouter devant : « ça », « un corps »…). */
+/** Ce qu'on observe quand on change la matière de récipient. */
 const PROP: Record<Etat, string> = {
-  solide: 'garde sa forme et son volume',
-  liquide: 'garde son volume, mais prend la forme de son récipient',
-  gazeux: 'n’a ni forme propre ni volume propre et remplit tout l’espace disponible',
+  solide: 'la forme et le volume restent les mêmes',
+  liquide: 'la forme suit le récipient, mais le volume reste le même',
+  gazeux: 'la matière s’étale et remplit tout le récipient',
 };
 
 /** Pourquoi la proposition `choisi` ne convient pas quand l'état exact est `vrai`. */
@@ -73,27 +61,60 @@ const POURQUOI: Record<Etat, Record<Etat, string>> = {
 };
 
 const PHRASE: Record<Etat | 'faux', string> = {
-  solide: 'Il a une forme propre et un volume propre',
-  liquide: 'Il a un volume propre, mais pas de forme propre',
-  gazeux: 'Il n’a ni forme propre ni volume propre',
-  faux: 'Il a une forme propre, mais pas de volume propre',
+  solide: 'Forme propre et volume propre',
+  liquide: 'Volume propre, mais pas de forme propre',
+  gazeux: 'Ni forme propre ni volume propre',
+  faux: 'Forme propre, mais pas de volume propre',
 };
 
-const etatDe = (e: Etat) => (e === 'gazeux' ? ['gazeux', 'gaz'] : [e]);
+/** Écritures acceptées pour chaque état. */
+const ECRITURES: Record<Etat, readonly string[]> = {
+  solide: ['solide', 'solides', 'un solide', 'état solide', 'l’état solide'],
+  liquide: ['liquide', 'liquides', 'un liquide', 'état liquide', 'l’état liquide'],
+  gazeux: ['gazeux', 'gaz', 'gazeuse', 'un gaz', 'état gazeux', 'l’état gazeux'],
+};
+
+/** Récipients fermés du niveau 5 : le petit, puis le grand. */
+const RECIPIENTS = [
+  ['une petite boîte fermée', 'une grande boîte fermée'],
+  ['un petit bocal fermé', 'un grand bocal fermé'],
+  ['un petit flacon fermé', 'un grand flacon fermé'],
+] as const;
+
+const OBSERVATIONS: Record<Etat, (nom: string) => string> = {
+  solide: (nom) => `Le corps ${nom} garde la même forme et le même volume.`,
+  liquide: (nom) => `Le corps ${nom} change de forme, mais garde le même volume.`,
+  gazeux: (nom) => `Le corps ${nom} remplit chaque fois tout le récipient.`,
+};
+
+const INDICE_OBS: Record<Etat, string> = {
+  solide: 'forme et volume fixes',
+  liquide: 'forme qui change, volume fixe',
+  gazeux: 'toute la place est remplie',
+};
 
 export const etats: Skill = {
   id: 'pcm1-etats',
   title: 'Solide, liquide ou gaz ?',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Un **solide** garde sa forme et son volume. Un **liquide** garde son volume, mais prend la forme de son récipient (l’eau dans un verre).',
-      'Un **gaz** n’a ni forme ni volume propres : il remplit tout l’espace (l’air dans un ballon). Ce sont les trois **états physiques** de la matière.',
+      'Un **solide** garde sa forme et son volume, comme un caillou.',
+      'Un **liquide** prend la forme de son récipient, mais garde son volume.',
+      'Un **gaz** remplit tout le récipient : il n’a ni forme ni volume propres.',
     ],
     source: `${PROGRAMME} : « Différencier les états physiques solide (forme et volume propres), liquide (volume propre et absence de forme propre) et gazeux (ni forme propre ni volume propre). »`,
     sources: [PROGRAMME],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Un gaz a tendance à occuper le plus grand volume possible !',
+      source: 'academie-gaz',
+      citation: 'Fluide qui tend à occuper le plus grand volume possible',
+    },
+  ],
   generate: (rng, level) => {
     const vrai = rng.pick(ETATS);
     const item = rng.pick(EXEMPLES[vrai]);
@@ -104,14 +125,14 @@ export const etats: Skill = {
         ETATS.filter((e) => e !== vrai).map((e) => ({ label: e, why: POURQUOI[vrai][e] })),
       );
       return {
-        prompt: `Quel est l’état physique, dans une pièce normale, de « ${item} » ?`,
+        prompt: `Choisis l’état de la matière : ${item}.`,
         answer,
         traps,
-        hint: 'Demande-toi : est-ce que ça garde sa forme ? Est-ce que ça garde son volume ?',
+        hint: 'Change de récipient dans ta tête. La forme change-t-elle ?',
         steps: [
-          'On teste deux choses : la forme et le volume.',
-          `${maj(item)} : ça ${PROP[vrai]}.`,
-          `État physique : **${vrai}**.`,
+          `Imagine que tu changes de récipient : ${item}.`,
+          `Observe : ${PROP[vrai]}.`,
+          `Choisis l’état : **${vrai}**.`,
         ],
         targetSeconds: 15,
       };
@@ -121,118 +142,91 @@ export const etats: Skill = {
       const { answer, traps } = choice(rng, bonne, [
         ...ETATS.filter((e) => e !== vrai).map((e) => ({
           label: PHRASE[e],
-          why: `Cette phrase décrit ${e === 'solide' ? 'un solide' : e === 'liquide' ? 'un liquide' : 'un gaz'}, pas « ${item} ».`,
+          why: `Cette phrase décrit un autre état : ${e}. Regarde encore : ${item}.`,
         })),
         {
           label: PHRASE.faux,
-          why: 'Si un corps garde sa forme, il garde aussi son volume : c’est un solide. Cette phrase ne décrit aucun des trois états.',
+          why: 'Un corps qui garde sa forme garde aussi son volume. Cette phrase ne décrit aucun état.',
         },
       ]);
       return {
-        prompt: `Quelle phrase décrit « ${item} » ?`,
+        prompt: `Choisis la phrase qui décrit : ${item}.`,
         answer,
         traps,
-        hint: 'Pense à ce qui se passe quand tu le changes de récipient.',
+        hint: '« Propre » veut dire : qui ne change pas avec le récipient.',
         steps: [
-          'Pour chaque état, on regarde la forme puis le volume.',
-          `${maj(item)} : ça ${PROP[vrai]}.`,
-          `Bonne phrase : **${bonne}**.`,
+          `Imagine que tu changes de récipient : ${item}.`,
+          `Observe : ${PROP[vrai]}.`,
+          `Choisis la phrase : **${bonne}**.`,
         ],
         targetSeconds: 20,
       };
     }
     if (level === 3) {
       const { answer, traps } = saisie(
-        etatDe(vrai),
+        ECRITURES[vrai],
         ETATS.filter((e) => e !== vrai).map((e) => [e, POURQUOI[vrai][e]] as const),
       );
       return {
-        prompt: `Écris l’état physique de « ${item} » : solide, liquide ou gazeux ?`,
+        prompt: `Écris l’état de la matière : ${item}. Solide, liquide ou gazeux ?`,
         answer,
         traps,
-        hint: 'Garde-t-il sa forme quand tu le changes de récipient ?',
+        hint: 'La forme change-t-elle quand on change de récipient ?',
         steps: [
-          'Un solide garde sa forme, un liquide prend celle de son récipient, un gaz remplit tout.',
-          `${maj(item)} : ça ${PROP[vrai]}.`,
-          `État physique : **${vrai}**.`,
+          `Imagine que tu changes de récipient : ${item}.`,
+          `Observe : ${PROP[vrai]}.`,
+          `Écris l’état : **${vrai}**.`,
         ],
         targetSeconds: 25,
       };
     }
     if (level === 4) {
-      if (rng.int(0, 1) === 0) {
-        const p = rng.pick(PIEGES);
-        const { answer, traps } = saisie(
-          etatDe(p.etat),
-          ETATS.filter((e) => e !== p.etat).map((e) => [e, p.why] as const),
-        );
-        return {
-          prompt: `Attention, piège ! Écris l’état physique de « ${p.item} ».`,
-          answer,
-          traps,
-          hint: 'Regarde ce qui compose la matière : un grain, une goutte, un gaz qui s’étale ?',
-          steps: [
-            'Ça peut ressembler à un autre état : on regarde chaque petit morceau.',
-            p.why,
-            `État physique : **${p.etat}**.`,
-          ],
-          targetSeconds: 30,
-        };
-      }
+      const p = rng.pick(PIEGES);
       const { answer, traps } = saisie(
-        etatDe(vrai),
-        ETATS.filter((e) => e !== vrai).map(
-          (e) => [e, `C’est la description d’un ${e === 'gazeux' ? 'gaz' : e}, pas de celui-ci.`] as const,
-        ),
+        ECRITURES[p.etat],
+        ETATS.filter((e) => e !== p.etat).map((e) => [e, p.why] as const),
       );
       return {
-        prompt: `Un corps ${PROP[vrai]}. Écris son état physique.`,
+        prompt: `Attention, piège ! Écris l’état de la matière : ${p.item}.`,
         answer,
         traps,
-        hint: 'Retrouve l’état qui a exactement cette description.',
-        steps: [
-          'On lit les deux informations : la forme, puis le volume.',
-          `« ${maj(PROP[vrai])} » : cela correspond à un seul état.`,
-          `État physique : **${vrai}**.`,
-        ],
+        hint: 'Observe de très près : un grain, une goutte ou un gaz ?',
+        steps: ['Regarde de près cette matière avant de répondre.', p.why, `Écris l’état : **${p.etat}**.`],
         targetSeconds: 30,
       };
     }
-    // Niveau 5 : lire des observations et conclure.
-    const OBS: Record<Etat, readonly string[]> = {
-      solide: [
-        'On place le corps dans une boîte, puis dans une autre boîte plus grande.',
-        'Sa forme ne change pas.',
-        'Son volume ne change pas non plus.',
-      ],
-      liquide: [
-        'On place le corps dans une boîte, puis dans une autre boîte plus grande.',
-        'Il prend la forme de chaque boîte.',
-        'Son volume reste le même.',
-      ],
-      gazeux: [
-        'On place le corps dans une boîte, puis dans une autre boîte plus grande.',
-        'Il se répand dans toute la boîte.',
-        'Son volume change : il occupe toute la place disponible.',
-      ],
-    };
-    const inconnu = 'On ne peut pas savoir avec ces observations';
-    const { answer, traps } = choice(rng, vrai, [
-      ...ETATS.filter((e) => e !== vrai).map((e) => ({ label: e, why: POURQUOI[vrai][e] })),
-      { label: inconnu, why: 'Non : la forme et le volume suffisent pour reconnaître l’état.' },
+    // Niveau 5 : lire des observations sur deux corps et conclure pour les deux.
+    const b = rng.pick(ETATS.filter((e) => e !== vrai));
+    const autre = ETATS.find((e) => e !== vrai && e !== b) ?? vrai;
+    const [petit, grand] = rng.pick(RECIPIENTS);
+    const couple = (x: Etat, y: Etat) => `A : ${x} ; B : ${y}`;
+    const bonne = couple(vrai, b);
+    const { answer, traps } = choice(rng, bonne, [
+      { label: couple(b, vrai), why: 'Tu as échangé les deux corps. Relis la ligne de chaque corps.' },
+      { label: couple(autre, b), why: `Le corps B est juste, mais pas le A. ${POURQUOI[vrai][autre]}` },
+      { label: couple(vrai, autre), why: `Le corps A est juste, mais pas le B. ${POURQUOI[b][autre]}` },
     ]);
     return {
-      prompt: 'Lis les observations. Dans quel état physique est le corps mystère ?',
-      figure: { kind: 'document', title: 'Observations du corps mystère', lines: OBS[vrai] },
+      prompt: 'Lis les observations. Choisis l’état des deux corps mystères.',
+      figure: {
+        kind: 'document',
+        title: 'Les corps mystères',
+        lines: [
+          `On place chaque corps dans ${petit}, puis dans ${grand}.`,
+          OBSERVATIONS[vrai]('A'),
+          OBSERVATIONS[b]('B'),
+        ],
+      },
       answer,
       traps,
-      hint: 'Compare ce qui change et ce qui ne change pas : la forme, puis le volume.',
+      hint: 'Compare pour chaque corps : la forme, puis le volume.',
       steps: [
-        'On repère ce qui change (la forme ? le volume ?) quand on change de boîte.',
-        `Ici, le corps ${PROP[vrai]}.`,
-        `Le corps mystère est **${vrai}**.`,
+        'Lis une ligne à la fois : d’abord le corps A, puis le B.',
+        `Regarde A : ${INDICE_OBS[vrai]}, donc ${vrai}.`,
+        `Regarde B : ${INDICE_OBS[b]}, donc ${b}.`,
+        `Choisis : **${bonne}**.`,
       ],
-      targetSeconds: 40,
+      targetSeconds: 45,
     };
   },
 };

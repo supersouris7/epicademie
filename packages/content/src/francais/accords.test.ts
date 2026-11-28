@@ -1,24 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { generate } from '../catalog.ts';
+import { chapterOfAnySkill, generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
 import {
   ADJECTIFS_ANIMES,
+  ADJECTIFS_GN,
   FAITS_ACCORDS,
   FEMININS,
+  FEMININS_DU_MEMO,
   NOMS_ANIMES,
   NOMS_SIMPLES,
   PHRASES_PLURIEL,
   PLURIELS_ALS,
   PLURIELS_AUX,
+  PLURIELS_DU_MEMO,
   PLURIELS_EAU,
   PLURIELS_OU_S,
   PLURIELS_OU_X,
+  SUJETS_PARTICIPE_PIEGES,
   SUJETS_PIEGES,
   VERBES_ER,
+  VERBE_DU_MEMO,
   accorderParticipe,
   conjuguer,
   faitAccord,
@@ -177,5 +184,99 @@ describe('banques de mots et de phrases des accords', () => {
     const faux = check(q, { kind: 'text', text: `${juste.slice(0, -1)}s` });
     expect(faux.correct).toBe(false);
     expect(JSON.stringify(faux)).toContain('féminin singulier');
+  });
+});
+
+describe('repasse des accords : explications, sens et questions', () => {
+  it('le détecteur ne signale plus rien, et chaque notion en version 2 a un sens sourcé', () => {
+    for (const s of skills) {
+      const chapter = chapterOfAnySkill(s.id);
+      if (!chapter) throw new Error(`chapitre inconnu : ${s.id}`);
+      const { counts, words } = analyzeSkill(s, chapter);
+      expect({ id: s.id, counts, words }).toEqual({ id: s.id, counts: {}, words: [] });
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
+  });
+
+  it('3 ou 4 bulles ; la dernière donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) {
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+          const fin = q.steps.at(-1) ?? '';
+          const a = q.answer;
+          const reponses =
+            a.kind === 'text'
+              ? [a.accepted[0] ?? '']
+              : a.kind === 'choice'
+                ? [a.options[a.correct] ?? '']
+                : a.kind === 'number'
+                  ? [String(a.value.n)]
+                  : a.kind === 'cloze'
+                    ? trous(q)
+                    : [];
+          expect(fin, q.prompt).toContain('**');
+          for (const r of reponses) expect(fin.toLowerCase(), q.prompt).toContain(r.toLowerCase());
+        }
+  });
+
+  it('les exemples du mémo ne sont jamais à écrire aux niveaux 3 à 5', () => {
+    for (const level of [3, 4, 5] as const) {
+      for (const q of tirages('fcm1-pluriels', level)) {
+        const ecrits = q.answer.kind === 'text' ? [q.answer.accepted[0] ?? ''] : trous(q);
+        for (const mot of PLURIELS_DU_MEMO) {
+          expect(ecrits).not.toContain(`${mot}s`);
+          expect(ecrits).not.toContain(`${mot.slice(0, -2)}aux`);
+        }
+      }
+      for (const q of tirages('fcm1-feminin', level)) {
+        const ecrits = q.answer.kind === 'text' ? [q.answer.accepted[0] ?? ''] : trous(q);
+        for (const m of FEMININS_DU_MEMO) expect(ecrits).not.toContain(FEMININS.find((f) => f.m === m)?.f);
+      }
+    }
+    for (const q of tirages('fcm1-accord-sujet-verbe', 3)) expect(q.prompt).not.toContain(`« ${VERBE_DU_MEMO} »`);
+    expect(SUJETS_PIEGES.map((x) => x.infinitif)).not.toContain(VERBE_DU_MEMO);
+  });
+
+  it('remarques de relecture : exemples du mémo, mots hors notion et groupes peu réalistes écartés', () => {
+    for (const q of tirages('fcm1-pluriels', 1))
+      for (const mot of PLURIELS_DU_MEMO) expect(q.prompt).not.toContain(`« un ${mot} »`);
+    for (const q of tirages('fcm1-feminin', 2))
+      for (const m of FEMININS_DU_MEMO) expect(q.prompt).not.toMatch(new RegExp(`« (un )?${m} »`));
+    expect(JSON.stringify(PHRASES_PLURIEL)).not.toContain('menuisier');
+    expect(ADJECTIFS_GN.map((a) => a.m)).not.toContain('lourd');
+  });
+
+  it('accord sujet-verbe niveau 3 : chaque forme fausse a sa propre explication', () => {
+    for (const q of tirages('fcm1-accord-sujet-verbe', 3))
+      expect(new Set(q.traps.map((t) => JSON.stringify(t))).size).toBe(q.traps.length);
+    const why = tirages('fcm1-accord-sujet-verbe', 3).flatMap((q) => q.traps.map((t) => JSON.stringify(t)));
+    expect(why.some((w) => w.includes('La fin -ons va avec « nous »'))).toBe(true);
+  });
+
+  it('pluriels : les niveaux 3 et 4 n’écrivent jamais le même nom', () => {
+    const ecrits = (level: Level) => new Set(tirages('fcm1-pluriels', level).map((q) => q.prompt));
+    const n3 = ecrits(3);
+    expect([...ecrits(4)].filter((p) => n3.has(p))).toEqual([]);
+  });
+
+  it('féminin d’un nom : accepté avec ou sans « une »', () => {
+    const q = tirages('fcm1-feminin', 3).find((x) => x.prompt.includes('du nom'));
+    if (q?.answer.kind !== 'text') throw new Error('forme inattendue');
+    expect(check(q, { kind: 'text', text: `une ${q.answer.accepted[0]}` }).correct).toBe(true);
+  });
+
+  it('participe niveau 4 : une seule difficulté de plus (le sujet), sans négation', () => {
+    for (const q of tirages('fcm1-participe-etre', 4)) {
+      expect(q.prompt).not.toMatch(/ pas /);
+      expect(SUJETS_PARTICIPE_PIEGES.some((s) => q.prompt.includes(s.texte))).toBe(true);
+    }
+  });
+
+  it('aucun verbe familier dans les phrases', () => {
+    expect([...VERBES_ER, ...SUJETS_PIEGES.map((x) => x.infinitif)]).not.toContain('rigoler');
   });
 });
