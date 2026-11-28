@@ -251,7 +251,7 @@ const refonder: NotionGuidee = {
       q: 'Quel événement de 1947 met fin à l’union de la Résistance ?',
       a: 'l’entrée dans la guerre froide',
       wrong: [
-        w('le début de la guerre d’Algérie', 'La guerre d’Algérie commence en 1954.'),
+        w('le début de la guerre d’Algérie', 'La guerre d’Algérie arrive après 1947.'),
         w('le retour de De Gaulle au pouvoir', 'Ce retour a lieu en 1958.'),
         w('la chute du mur de Berlin', 'Elle se produit en 1989.'),
       ],
@@ -331,10 +331,10 @@ const refonder: NotionGuidee = {
         t('1944', '1944 est l’année où le droit de vote est accordé.'),
         t('1946', 'En 1946, les femmes votent déjà depuis un an.'),
       ],
-      indice: 'C’est un an après le texte qui leur donne ce droit.',
+      indice: 'Ce vote a lieu au printemps qui suit la Libération.',
       etapes: [
-        'Retiens l’année du texte : le droit date de la Libération.',
-        'Ajoute un an pour trouver le premier vote.',
+        'Pense au retour de la République après l’Occupation.',
+        'Retrouve le printemps où les femmes vont voter pour la première fois.',
       ],
     },
     {
@@ -482,7 +482,10 @@ const cinquieme: NotionGuidee = {
       ],
       gap: ['La crise ', ' amène le retour au pouvoir de De Gaulle.', ['algérienne', 'algerienne']],
       indice: 'Pense à un territoire où une guerre est en cours.',
-      etapes: ['Pense à la guerre qui dure de 1954 à 1962.', 'Cherche le nom du pays concerné.'],
+      etapes: [
+        'Pense à la guerre en cours au moment du retour de De Gaulle.',
+        'Cherche l’adjectif formé sur le nom du pays concerné.',
+      ],
     },
     {
       ...P.instabilite,
@@ -528,7 +531,7 @@ const cinquieme: NotionGuidee = {
         ', exercé par le président et le gouvernement.',
         ['exécutif', 'executif'],
       ],
-      indice: 'C’est le pouvoir du président et du gouvernement.',
+      indice: 'Pense à ceux qui dirigent le pays au quotidien.',
       etapes: [
         'Pense aux acteurs qui font appliquer les lois.',
         'Cherche le nom du pouvoir du président et du gouvernement.',
@@ -548,7 +551,7 @@ const cinquieme: NotionGuidee = {
       etapes: ['Pense au ministre de la Justice de 1958.', 'Écarte les présidents des années suivantes.'],
     },
     {
-      ...P.suffrageDirect,
+      ...P.reforme1962,
       q: 'Depuis 1962, comment le président de la République est-il élu ?',
       a: 'au suffrage universel direct',
       wrong: [
@@ -639,8 +642,8 @@ const cinquieme: NotionGuidee = {
         w('le travail d’intérêt général', 'Cette loi ne vise pas ce type de peine.'),
       ],
       gap: ['La loi du 9 octobre 1981 abolit la peine de ', '.', ['mort']],
-      indice: 'C’est la sanction la plus lourde, retirée par la loi Badinter.',
-      etapes: ['Pense à la sanction la plus grave.', 'Retiens que la loi Badinter l’abolit.'],
+      indice: 'C’est la sanction la plus lourde.',
+      etapes: ['Pense à la sanction la plus grave.', 'Cherche la peine que la justice ne prononce plus en France.'],
     },
   ],
   paires3: [
@@ -680,7 +683,7 @@ const cinquieme: NotionGuidee = {
       etapes: ['Pense au retour de De Gaulle.', 'Retiens l’année de la nouvelle Constitution.'],
     },
     {
-      ...P.suffrageDirect,
+      ...P.reforme1962,
       q: 'En quelle année est décidée l’élection du président au suffrage universel direct ?',
       accepted: annee('1962'),
       traps: [
@@ -771,7 +774,7 @@ const cinquieme: NotionGuidee = {
           etapes: ['Relis la ligne 1 : repère la IVe République.', 'Avance d’un numéro.'],
         },
         {
-          ...P.suffrageDirect,
+          ...P.reforme1962,
           q: 'En quelle année cette décision est-elle prise ?',
           accepted: annee('1962'),
           traps: [
@@ -794,13 +797,13 @@ const cinquieme: NotionGuidee = {
       qs: [
         {
           ...P.gauche,
-          q: 'Écris le nom du président des lignes 1 et 4.',
+          q: 'Écris le nom du candidat élu à la présidence en 1981.',
           accepted: MITTERRAND,
           traps: [
             t('Giscard d’Estaing', 'Il est le président sortant, battu à cette élection.'),
             t('de Gaulle', 'De Gaulle a quitté le pouvoir en 1969.'),
           ],
-          indice: 'Il est élu en 1981.',
+          indice: 'C’est le candidat de la gauche.',
           etapes: ['Relis la ligne 2 : c’est la première victoire de la gauche.', 'Écris le nom de ce président.'],
         },
         {
@@ -929,8 +932,8 @@ const societe: NotionGuidee = {
         w('elle rend le divorce impossible', 'Une autre loi de 1975 facilite au contraire le divorce.'),
       ],
       gap: ['La loi de 1975 sur l’IVG porte le nom de la ministre Simone ', '.', ['Veil']],
-      indice: 'Cette loi porte le nom d’une ministre de la Santé.',
-      etapes: ['Pense à la ministre de la Santé de 1974.', 'Cherche le sujet de santé que traite sa loi.'],
+      indice: 'Cette loi porte le nom d’une femme ministre.',
+      etapes: ['Pense à la femme qui a donné son nom à la loi sur l’IVG.', 'Écris seulement son nom de famille.'],
     },
     {
       ...P.divorce,
@@ -946,19 +949,22 @@ const societe: NotionGuidee = {
       ],
       gap: ['En 1975, la loi autorise le divorce par consentement ', '.', ['mutuel']],
       indice: 'Les deux époux sont d’accord.',
-      etapes: ['Pense à deux époux d’accord pour se séparer.', 'Cherche le mot qui veut dire « des deux côtés ».'],
+      etapes: [
+        'Pense à deux époux d’accord pour se séparer.',
+        'Cherche le mot qui dit que l’accord vient des deux époux.',
+      ],
     },
     {
       ...P.scolarite,
       q: 'Jusqu’à quel âge l’école devient-elle obligatoire avec la réforme de 1959 ?',
       a: 'jusqu’à 16 ans',
       wrong: [
-        w('jusqu’à 12 ans', 'La limite est plus élevée.'),
+        w('jusqu’à 21 ans', '21 ans est l’ancien âge de la majorité, pas la fin de l’école.'),
         w('jusqu’à 14 ans', 'La réforme repousse la limite au-delà de 14 ans.'),
         w('jusqu’à 18 ans', '18 ans est l’âge de la majorité fixé en 1974, pas la limite de 1959.'),
       ],
       gap: ['Depuis 1959, la scolarité obligatoire va jusqu’à ', ' ans.', ['16', 'seize']],
-      indice: 'Cet âge est celui d’un élève de lycée.',
+      indice: 'La limite recule : les élèves restent plus longtemps à l’école.',
       etapes: ['Pense aux jeunes qui restent plus longtemps à l’école.', 'Cherche un âge situé avant la majorité.'],
     },
     {
@@ -979,16 +985,16 @@ const societe: NotionGuidee = {
     },
     {
       ...P.restriction,
-      q: 'Que devient l’immigration de travail en 1974, quand l’économie va mal ?',
-      a: 'elle est ralentie',
+      q: 'Que devient l’immigration de travail quand la crise économique arrive et que le chômage monte ?',
+      a: 'elle est restreinte',
       wrong: [
-        w('elle est multipliée par dix', 'La crise conduit au contraire à la freiner.'),
+        w('elle est multipliée par dix', 'La crise conduit au contraire à la restreindre.'),
         w('elle devient obligatoire', 'Aucune règle ne la rend obligatoire.'),
-        w('elle commence pour la première fois', 'L’immigration existe bien avant 1974.'),
+        w('elle commence pour la première fois', 'L’immigration augmente déjà dans les années 1960.'),
       ],
-      gap: ['En 1974, la montée du ', ' conduit à freiner l’immigration de travail.', ['chômage', 'chomage']],
+      gap: ['La montée du ', ' conduit à restreindre l’immigration économique.', ['chômage', 'chomage']],
       indice: 'La crise touche l’emploi.',
-      etapes: ['Pense à la crise économique de 1974.', 'Cherche l’effet sur les arrivées de travailleurs.'],
+      etapes: ['Pense à la crise économique et à l’emploi.', 'Cherche l’effet sur les arrivées de travailleurs.'],
     },
     {
       ...P.transformations,
@@ -1008,14 +1014,14 @@ const societe: NotionGuidee = {
     },
     {
       ...P.babyboom,
-      q: 'Quelle période de nombreuses naissances est terminée en 1974 ?',
+      q: 'Quelle période de nombreuses naissances est finie quand le chômage commence à monter ?',
       a: 'le baby-boom',
       wrong: [
         w('les Trente Glorieuses', 'Les Trente Glorieuses désignent une période de croissance économique.'),
         w('la guerre froide', 'La guerre froide oppose deux blocs.'),
         w('la Libération', 'La Libération a lieu en 1944.'),
       ],
-      gap: ['En 1974, le ', ' est terminé : les naissances ont baissé.', ['baby-boom', 'baby boom', 'babyboom']],
+      gap: ['La natalité baisse depuis 1965 : le ', ' est bien fini.', ['baby-boom', 'baby boom', 'babyboom']],
       indice: 'Le mot anglais commence par « bébé ».',
       etapes: ['Pense à la baisse de la natalité depuis 1965.', 'Cherche le nom de la période précédente.'],
     },
@@ -1088,23 +1094,20 @@ const societe: NotionGuidee = {
       ...P.neuwirth,
       q: 'Écris le nom de la loi de 1967 qui autorise la contraception.',
       accepted: NEUWIRTH,
-      traps: [
-        t('Veil', 'La loi Veil de 1975 concerne l’IVG.'),
-        t('Roudy', 'La loi Roudy de 1983 concerne l’égalité au travail.'),
-      ],
+      traps: [t('Veil', 'La loi Veil de 1975 concerne l’IVG.'), t('Debré', 'Debré prépare la Constitution de 1958.')],
       indice: 'Elle est votée huit ans avant la loi sur l’IVG.',
       etapes: ['Distingue la loi de 1967 et celle de 1975.', 'Écris le nom de la plus ancienne.'],
     },
     {
-      ...P.veil,
+      ...P.veilMinistre,
       q: 'Écris le nom de la ministre dont la loi de 1975 dépénalise l’IVG.',
       accepted: VEIL,
       traps: [
         t('Neuwirth', 'Neuwirth est le nom de la loi de 1967.'),
-        t('Roudy', 'Roudy est ministre des droits de la femme après 1981.'),
+        t('Debré', 'Debré prépare la Constitution de 1958.'),
       ],
-      indice: 'Elle est ministre de la Santé en 1974.',
-      etapes: ['Pense à la ministre de la Santé de 1974.', 'Écris son nom de famille.'],
+      indice: 'Elle est nommée ministre en 1974.',
+      etapes: ['Pense à la femme nommée ministre en 1974.', 'Écris son nom de famille.'],
     },
     {
       ...P.autoriteParentale,
@@ -1126,7 +1129,10 @@ const societe: NotionGuidee = {
         t('1975', '1975 est l’année de la loi Veil.'),
       ],
       indice: 'La loi réforme les règles du mariage, avant 1970.',
-      etapes: ['Range les grandes lois : 1965, 1970, 1975.', 'Choisis la plus ancienne des trois.'],
+      etapes: [
+        'Pense aux femmes mariées avant cette loi.',
+        'Cherche la plus ancienne des réformes de la famille que tu connais, puis écris son année.',
+      ],
     },
     {
       ...P.mlf,
@@ -1178,7 +1184,7 @@ const societe: NotionGuidee = {
             t('Debré', 'Debré prépare la Constitution de 1958.'),
           ],
           indice: 'La loi porte son nom.',
-          etapes: ['Relis la ligne 4 : il s’agit de la loi sur l’IVG.', 'Écris le nom de la ministre de la Santé.'],
+          etapes: ['Relis la ligne 4 : il s’agit de la loi sur l’IVG.', 'Écris le nom de la ministre qui la défend.'],
         },
       ],
     },
@@ -1188,7 +1194,7 @@ const societe: NotionGuidee = {
         'Après 1945, la reconstruction demande des travailleurs venus d’autres pays.',
         'Les jeunes restent plus longtemps à l’école.',
         'En 1968, une partie de la jeunesse se mobilise.',
-        'En 1974, l’économie va mal et de plus en plus de gens cherchent un emploi.',
+        'Ensuite, une crise économique arrive et de plus en plus de gens cherchent un emploi.',
       ],
       qs: [
         {
@@ -1215,14 +1221,14 @@ const societe: NotionGuidee = {
         },
         {
           ...P.majorite,
-          q: 'La même année que la ligne 4, à quel âge devient-on majeur ?',
+          q: 'D’après tes connaissances, à quel âge devient-on majeur à partir de 1974 ?',
           accepted: DIX_HUIT,
           traps: [
             t('21', '21 ans est l’ancien âge de la majorité.'),
             t('16', '16 ans est la fin de la scolarité obligatoire.'),
           ],
           indice: 'Cet âge est resté le même depuis.',
-          etapes: ['Repère l’année de la ligne 4.', 'Souviens-toi de la loi sur la majorité de cette année.'],
+          etapes: ['Pense à la réforme de la majorité de 1974.', 'Compare avec l’ancien âge de 21 ans.'],
         },
       ],
     },

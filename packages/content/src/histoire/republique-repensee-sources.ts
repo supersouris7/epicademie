@@ -50,7 +50,7 @@ export const PREUVES = {
     'Dès sa création le 4 octobre 1945, la sécurité sociale affiche l’objectif de généraliser progressivement la protection sociale à l’ensemble des résidents du territoire.',
   ),
   ordonnanceVote: femmesAn('les femmes sont électrices et éligibles dans les mêmes conditions que les hommes'),
-  premierVote: femmesVp('Elles votent pour la première fois le 29 avril 1945.'),
+  premierVote: femmesAn('29 avril -13 mai 1945 Premier vote des femmes aux élections municipales'),
   preambule: femmesVp("la loi garantit à la femme, dans tous les domaines, des droits égaux à ceux de l'homme"),
 
   quatrieme: femmesVp('Rédigé et adopté en 1946, le préambule de la Constitution de la IVe République'),
@@ -68,6 +68,9 @@ export const PREUVES = {
   executif: innovations('le renforcement du pouvoir exécutif'),
   promulgation: innovations('Elle est promulguée le 4 octobre 1958.'),
   suffrageDirect: election('Le président de la République est élu au suffrage universel direct depuis 1962.'),
+  reforme1962: election(
+    "comptait un peu plus de 80 000 grands électeurs. C'est la révision constitutionnelle du 6 novembre 1962 qui a institué l'élection du président de la République au suffrage universel direct. Cette réforme a été acceptée par les Français par référendum (62% de oui). La première élection présidentielle au suffrage universel direct a eu lieu en 1965",
+  ),
   deuxTours: election('L’élection est organisée selon un mode de scrutin majoritaire à deux tours.'),
   desaveu: eduscol('son désaveu lors du référendum de 1969, consécutif aux événements de 1968, entraîne son départ'),
   alternance: en1981('L’alternance politique est complète ; c’est la première fois depuis 1958.'),
@@ -112,10 +115,15 @@ export const PREUVES = {
     'La loi n° 70-459 du 4 juin 1970 supprime le statut de "chef de famille" du code civil et substitue à la notion de puissance paternelle celle d’autorité parentale commune au père et à la mère.',
   ),
   mlf: chrono('26 août 1970 Naissance du Mouvement de libération des femmes (MLF)'),
-  salaire: chrono('qui pose le principe de l’égalité de rémunération entre les hommes et les femmes'),
+  salaire: chrono(
+    '22 décembre 1972 Loi n° 72-1143, qui pose le principe de l’égalité de rémunération entre les hommes et les femmes.',
+  ),
   majorite: voter('à l’abaissement de la majorité de 21 à 18 ans en 1974'),
   veil: sphere(
     'la loi n° 75-17 du 17 janvier 1975, dite "loi Veil", relative à l\'interruption volontaire de la grossesse (IVG) dépénalise l’avortement',
+  ),
+  veilMinistre: chrono(
+    'Il faudra attendre la nomination de Simone Veil en 1974 pour voir une femme occuper de nouveau cette fonction.',
   ),
   divorce: chrono(
     '11 juillet 1975 Loi n° 75-617 portant réforme du divorce, qui autorise le divorce par consentement mutuel',
