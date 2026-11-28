@@ -158,4 +158,12 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a4-reflechis', version: 1, lot: 'an-4e-03', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'a4-each-other', version: 1, lot: 'an-4e-03', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'a4-ami-de-mine', version: 1, lot: 'an-4e-03', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a5-quantifieurs', version: 1, lot: 'an-5e-05', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a5-pronoms-reflechis', version: 1, lot: 'an-5e-05', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a5-derivation', version: 1, lot: 'an-5e-05', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a5-antonymes', version: 1, lot: 'an-5e-05', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a5-contraste', version: 1, lot: 'an-5e-05', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a5-plans', version: 1, lot: 'an-5e-05', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a5-gauche-droite', version: 1, lot: 'an-5e-05', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a5-intensite', version: 1, lot: 'an-5e-05', date: '2026-11-28', verdict: 'ok' },
 ];
