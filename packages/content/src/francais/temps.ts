@@ -1,6 +1,6 @@
 import { choice } from '../build.ts';
 import type { Rng } from '../rng.ts';
-import type { Level, QuestionDraft, Rich, Skill } from '../types.ts';
+import type { Level, QuestionDraft, Rich, Sens, Skill } from '../types.ts';
 import { at, document, pickN, textTraps } from './outils.ts';
 import { PERSONNES, SUJETS, SUJETS_GROUPES, avecSujet, forme, type Personne, type Sujet } from './present.donnees.ts';
 import {
@@ -11,6 +11,7 @@ import {
   PARTICIPES_FAUTIFS,
   REGULIERS,
   REGULIERS_ER,
+  SENS_TEMPS,
   SUJETS_ACCORDES,
   VERBES_TEMPS,
   auxiliaire,
@@ -57,11 +58,32 @@ const PRONOMS_SIMPLES: readonly Sujet[] = SANS_JE.filter((s) =>
   ['Tu', 'Il', 'Elle', 'Nous', 'Vous', 'Ils', 'Elles'].includes(s.texte),
 );
 
-/** Sujet groupe nominal ou plusieurs noms : le pronom qui le remplace. */
-const remplacer = (s: Sujet): readonly Rich[] => {
-  const groupe = SUJETS_GROUPES.find((x) => x.texte === s.texte);
-  return groupe ? [`« ${s.texte} », c’est comme « ${groupe.pronom} ».`] : [];
+const groupeDe = (s: Sujet) => SUJETS_GROUPES.find((x) => x.texte === s.texte);
+
+/** Pronoms des sujets formés d'un seul nom (les groupes plus longs : `SUJETS_GROUPES`). */
+const PRONOMS_DES_NOMS: Readonly<Record<string, string>> = {
+  'Mon voisin': 'il',
+  'La fille': 'elle',
+  'Les enfants': 'ils',
+  'Mes copains': 'ils',
+  'Les garçons': 'ils',
+  'Mes copines': 'elles',
 };
+
+/** Pronom d'un sujet qui n'en est pas un. */
+const pronomDuNom = (s: Sujet): string | undefined => groupeDe(s)?.pronom ?? PRONOMS_DES_NOMS[s.texte];
+
+/** Sujet qui n'est pas un pronom : le pronom qui le remplace. */
+const remplacer = (s: Sujet): readonly Rich[] => {
+  const pronom = pronomDuNom(s);
+  return pronom ? [`Remplace « ${s.texte} » par « ${pronom} ».`] : [];
+};
+
+/** Première bulle : le sujet, remplacé par un pronom si besoin. */
+const bulleSujet = (s: Sujet): Rich => remplacer(s)[0] ?? `Regarde le sujet : « ${s.texte} ».`;
+
+/** « ligne 1, « chant- » ; ligne 2, … » : ce qu'il faut écrire à chaque ligne. */
+const parLigne = (valeurs: readonly string[]) => valeurs.map((x, i) => `ligne ${i + 1}, « ${x} »`).join(' ; ');
 
 /** Propositions fausses distinctes (aucune écriture juste, aucun doublon). */
 function fausses(bon: string, list: readonly (readonly [string, string])[]) {
@@ -80,11 +102,11 @@ function saisie(
   return { ...q, answer: { kind: 'text', accepted }, traps: textTraps(accepted, pieges) };
 }
 
-/** Texte à compléter : un trou par ligne. */
+/** Texte à compléter : un trou par ligne. `etapes` : les bulles de méthode, avant la réponse. */
 function texteATrous(
   prompt: string,
   titre: string,
-  lignes: readonly { readonly texte: string; readonly attendu: string; readonly pourquoi: string }[],
+  lignes: readonly { readonly texte: string; readonly attendu: string }[],
   hint: string,
   etapes: readonly Rich[],
 ): QuestionDraft {
@@ -100,11 +122,7 @@ function texteATrous(
       blanks: lignes.map((l) => ({ mode: 'text' as const, accepted: [l.attendu] })),
     },
     hint,
-    steps: [
-      ...etapes,
-      ...lignes.map((l, i) => `Ligne ${i + 1} : ${l.pourquoi}`),
-      `Réponses : **${lignes.map((l) => l.attendu).join(', ')}**.`,
-    ],
+    steps: [...etapes, `Écris : **${lignes.map((l) => l.attendu).join(', ')}**.`],
   };
 }
 
@@ -124,14 +142,23 @@ const marqueDeTemps = (t: TempsSimple, p: Personne): string => {
   return p === 'nous' || p === 'vous' ? '-i-' : '-ai-';
 };
 
+/** Fin complète à écrire (au futur, avec le « r »). */
+const finDe = (t: TempsSimple, p: Personne): string => `${t === 'futur' ? 'r' : ''}${FINALES[t][p]}`;
+
+/** La forme sans sa fin : « chant- », « chante- » (futur). */
+const debutDe = (t: TempsSimple, p: Personne, bon: string): string => bon.slice(0, -finDe(t, p).length);
+
+/** Explication d'un piège de personne. */
 const regle = (t: TempsSimple, p: Personne): string =>
-  t === 'imparfait'
-    ? `Avec « ${PRONOMS[p]} », l’imparfait finit par **-${FINALES.imparfait[p]}** : la marque de temps est ${marqueDeTemps(t, p)}.`
-    : `Avec « ${PRONOMS[p]} », le futur finit par **-r${FINALES.futur[p]}** : la marque de temps est -r-.`;
+  `Avec « ${PRONOMS[p]} », ${NOM[t]} finit par « -${finDe(t, p)} ».`;
+
+/** Bulle guidée : la fin à chercher pour ce sujet, et sa marque de temps. */
+const bulleFin = (t: TempsSimple, p: Personne, verbe: 'Cherche' | 'Ajoute'): Rich =>
+  `${verbe} la fin « -${finDe(t, p)} » : elle contient la marque « ${marqueDeTemps(t, p)} ».`;
 
 const MEMORISER: Record<TempsSimple, string> = {
-  imparfait: 'À l’imparfait, cherche la marque de temps : -ai- ou -i-.',
-  futur: 'Au futur, cherche la marque de temps : -r-.',
+  imparfait: 'Cherche la marque de l’imparfait : « -ai- » ou « -i- ».',
+  futur: 'Cherche la marque du futur : la lettre « r ».',
 };
 
 const INDICE: Record<TempsSimple, string> = {
@@ -141,21 +168,23 @@ const INDICE: Record<TempsSimple, string> = {
 
 /** À l'imparfait, « manger » et « avancer » modifient leur radical devant le a. */
 const VARIATIONS_IMPARFAIT: Partial<Record<VerbeTemps, { juste: string; faux: string; regle: string }>> = {
-  manger: { juste: 'mangea', faux: 'manga', regle: 'Devant le a, garde un e après le g : le son reste « j ».' },
-  avancer: { juste: 'avança', faux: 'avanca', regle: 'Devant le a, le c prend une cédille : le son reste « s ».' },
+  manger: { juste: 'mangea', faux: 'manga', regle: 'Garde un e après le g, devant le a.' },
+  avancer: { juste: 'avança', faux: 'avanca', regle: 'Mets une cédille au c, devant le a.' },
 };
 /** Devant le i (nous, vous), ni e ni cédille. */
 const SANS_VARIATION: typeof VARIATIONS_IMPARFAIT = {
-  manger: { juste: 'mangi', faux: 'mangei', regle: 'Devant le i, pas de e après le g : le son reste déjà « j ».' },
-  avancer: { juste: 'avanci', faux: 'avançi', regle: 'Devant le i, pas de cédille : le c se prononce déjà « s ».' },
+  manger: { juste: 'mangi', faux: 'mangei', regle: 'Écris le g sans e : le i vient juste après.' },
+  avancer: { juste: 'avanci', faux: 'avançi', regle: 'Écris le c sans cédille : le i vient juste après.' },
 };
 const orthographe = (t: TempsSimple, v: VerbeTemps, bon: string) =>
   t === 'imparfait'
     ? [VARIATIONS_IMPARFAIT[v], SANS_VARIATION[v]].find((x) => x && bon.startsWith(x.juste))
     : undefined;
-const variationDe = (t: TempsSimple, v: VerbeTemps, bon: string): Rich[] => {
+/** Bulle propre au verbe : orthographe qui change, ou verbe à retenir. */
+const bulleVerbe = (t: TempsSimple, v: VerbeTemps, p: Personne, bon: string): Rich[] => {
   const x = orthographe(t, v, bon);
-  return x ? [x.regle] : [];
+  if (x) return [x.regle];
+  return IRREGULIERS_CITES.includes(v) ? [`Retiens le début « ${debutDe(t, p, bon)}- » du verbe « ${v} ».`] : [];
 };
 
 /** Erreurs typiques : autre temps, autre personne, infinitif, lettre oubliée. */
@@ -203,11 +232,11 @@ function reconnaitre(rng: Rng, t: TempsSimple): QuestionDraft {
     { label: conjugue(autre, v, p), why: `« ${conjugue(autre, v, p)} » est ${AU[autre]}.` },
   ]);
   return {
-    prompt: `Avec « ${s.texte} », quelle forme du verbe « ${v} » est ${AU[t]} ?`,
+    prompt: `Choisis la forme du verbe « ${v} » ${AU[t]} avec « ${s.texte} ».`,
     answer,
     traps,
     hint: INDICE[t],
-    steps: [MEMORISER[t], regle(t, p), `La bonne forme est **${bon}**.`],
+    steps: [bulleSujet(s), bulleFin(t, p, 'Cherche'), `Choisis : **${bon}**.`],
   };
 }
 
@@ -233,7 +262,7 @@ function completer(rng: Rng, t: TempsSimple): QuestionDraft {
     answer,
     traps,
     hint: INDICE[t],
-    steps: [...remplacer(s), regle(t, p), `On écrit **${s.texte} ${bon} ${FINS[v]}.**`],
+    steps: [bulleSujet(s), bulleFin(t, p, 'Cherche'), `Choisis : **${s.texte} ${bon} ${FINS[v]}.**`],
   };
 }
 
@@ -250,7 +279,7 @@ function marque(rng: Rng, t: TempsSimple): QuestionDraft {
     { label: s.texte, why: 'C’est le sujet. Il ne fait pas partie du verbe.' },
   ]);
   return {
-    prompt: `Dans « ${s.texte} ${conjugue(t, v, p)} », quelle est la marque de temps ?`,
+    prompt: `Trouve la marque de temps dans « ${s.texte} ${conjugue(t, v, p)} ».`,
     answer,
     traps,
     hint:
@@ -258,12 +287,10 @@ function marque(rng: Rng, t: TempsSimple): QuestionDraft {
         ? 'Enlève la fin qui change avec le sujet. Quelle lettre vient juste avant ?'
         : 'Enlève le radical, puis la fin qui change avec le sujet.',
     steps: [
-      MEMORISER[t],
-      'La marque de temps se place avant la marque de personne.',
-      ...(t === 'futur'
-        ? [`Le « e » avant le « r » vient de l’infinitif « ${v} » : il n’est pas la marque de temps.`]
-        : []),
-      `La marque de temps est **${bon}**.`,
+      `Enlève le radical « ${radical} » de « ${conjugue(t, v, p)} ».`,
+      `Enlève aussi la marque de personne « -${personne} », à la fin.`,
+      ...(t === 'futur' ? [`Mets de côté le « e » : il vient de « ${v} ».`] : []),
+      `Choisis ce qui reste : **${bon}**.`,
     ],
   };
 }
@@ -290,8 +317,8 @@ function associer(rng: Rng, t: TempsSimple): QuestionDraft {
     hint: 'Commence par le sujet que tu connais le mieux.',
     steps: [
       MEMORISER[t],
-      ...choisies.map((p) => regle(t, p)),
-      `Réponses : **${sujets.map((s, i) => `${s.texte} ${at(bonnes, i)}`).join(', ')}**.`,
+      `Relie chaque sujet à sa fin : ${sujets.map((s) => `« ${s.texte} », « -${finDe(t, s.personne)} »`).join(' ; ')}.`,
+      `Associe : **${sujets.map((s, i) => `${s.texte} ${at(bonnes, i)}`).join(', ')}**.`,
     ],
   };
 }
@@ -304,11 +331,10 @@ function ecrire(t: TempsSimple, { sujet: s, verbe: v }: Ligne, piege: boolean): 
     prompt: `${intro} le verbe « ${v} » : « ${s.texte} … ${FINS[v]}. »`,
     hint: INDICE[t],
     steps: [
-      ...remplacer(s),
-      ...(IRREGULIERS_CITES.includes(v) ? [`« ${v} » est irrégulier ou change de radical : retiens-le.`] : []),
-      ...variationDe(t, v, bon),
-      regle(t, p),
-      `On écrit **${s.texte} ${bon} ${FINS[v]}.**`,
+      bulleSujet(s),
+      ...bulleVerbe(t, v, p, bon),
+      bulleFin(t, p, 'Ajoute'),
+      `Écris : **${s.texte} ${bon} ${FINS[v]}.**`,
     ],
   });
 }
@@ -324,22 +350,24 @@ const TITRES: Record<TempsSimple, string> = { imparfait: 'Autrefois', futur: 'De
 function texteSimple(rng: Rng, t: TempsSimple): QuestionDraft {
   const sujets = rng.shuffle([...pickN(rng, SUJETS_GROUPES, 2), ...pickN(rng, SANS_JE, 2)]);
   const verbes = rng.shuffle([...pickN(rng, REGULIERS, 2), ...pickN(rng, DIFFICILES[t], 2)]);
+  const lignes = sujets.map((s, i) => {
+    const v = at(verbes, i);
+    return { sujet: s, verbe: v, attendu: conjugue(t, v, s.personne) };
+  });
+  const groupes = lignes.flatMap((l) => {
+    const groupe = groupeDe(l.sujet);
+    return groupe ? [`« ${l.sujet.texte} » par « ${groupe.pronom} »`] : [];
+  });
   return texteATrous(
     `Lis le texte. Écris ${AU[t]} le verbe entre parenthèses, ligne par ligne.`,
     TITRES[t],
-    sujets.map((s, i) => {
-      const v = at(verbes, i);
-      const attendu = conjugue(t, v, s.personne);
-      const groupe = remplacer(s).join(' ');
-      const explications = [groupe, ...variationDe(t, v, attendu), regle(t, s.personne)].filter(Boolean).join(' ');
-      return {
-        texte: `${s.texte} … (${v}) ${FINS[v]}.`,
-        attendu,
-        pourquoi: `${explications} On écrit « ${attendu} ».`,
-      };
-    }),
+    lignes.map((l) => ({ texte: `${l.sujet.texte} … (${l.verbe}) ${FINS[l.verbe]}.`, attendu: l.attendu })),
     'Sur chaque ligne, cherche d’abord le sujet. Remplace-le par un pronom si besoin.',
-    [MEMORISER[t]],
+    [
+      `Remplace ${groupes.join(' ; ')}.`,
+      `Écris le début : ${parLigne(lignes.map((l) => `${debutDe(t, l.sujet.personne, l.attendu)}-`))}.`,
+      `Ajoute la fin : ${parLigne(lignes.map((l) => `-${finDe(t, l.sujet.personne)}`))}.`,
+    ],
   );
 }
 
@@ -360,7 +388,8 @@ const draftSimple =
         return ecrire(t, { sujet, verbe: rng.pick(verbes) }, false);
       }
       case 4: {
-        const sujet = rng.pick([...SUJETS_GROUPES, ...SANS_JE]);
+        // Une seule difficulté de plus qu'au niveau 3 : le verbe. Les groupes de noms attendent le niveau 5.
+        const sujet = rng.pick(PRONOMS_SIMPLES);
         return ecrire(t, { sujet, verbe: rng.pick(DIFFICILES[t]) }, true);
       }
       default:
@@ -370,8 +399,6 @@ const draftSimple =
 
 // ───────────────────────── 3. Passé composé ─────────────────────────
 
-const DEF_COMPOSE =
-  'Le passé composé a deux parties : l’auxiliaire (être ou avoir) au présent, puis le participe passé.';
 const DEF_ACCORD = 'Avec « être », le participe passé s’accorde avec le sujet.';
 
 const prendEtre = (v: VerbeTemps) => auxiliaireDe(v) === 'être';
@@ -381,22 +408,20 @@ const COMPOSE_IRREGULIERS: readonly VerbeTemps[] = IRREGULIERS_CITES;
 const sujetPour = (rng: Rng, v: VerbeTemps, simples: readonly Sujet[]): SujetAccorde =>
   rng.pick(prendEtre(v) ? SUJETS_ACCORDES : simples);
 
-/** Genre et nombre donnés au participe passé par le sujet (verbes avec « être » seulement). */
-function accordDe(v: VerbeTemps, s: SujetAccorde): string {
-  if (!prendEtre(v)) return '';
+/** Bulle du participe passé : tel quel avec « avoir », accordé avec le sujet avec « être ». */
+function bulleParticipe(v: VerbeTemps, s: SujetAccorde): Rich {
+  const accorde = participeAccorde(v, s);
+  if (!prendEtre(v)) return `Ajoute le participe passé de « ${v} » : « ${accorde} ».`;
+  if (s.texte === 'Le garçon et la fille') return `Écris « ${accorde} » : on accorde au masculin pluriel.`;
   const genre = s.genre === 'f' ? 'féminin' : 'masculin';
-  const mixte =
-    s.texte === 'Le garçon et la fille' ? ' (un nom masculin et un nom féminin : on accorde au masculin)' : '';
-  return `« ${s.texte} » est au ${genre} ${s.personne === 'ils' ? 'pluriel' : 'singulier'}${mixte}.`;
+  const nombre = s.personne === 'ils' ? 'pluriel' : 'singulier';
+  return `Écris « ${participe(v)} » au ${genre} ${nombre} : « ${accorde} ».`;
 }
 
 const etapesCompose = (v: VerbeTemps, s: SujetAccorde): Rich[] => [
-  DEF_COMPOSE,
   ...remplacer(s),
-  `« ${v} » se conjugue avec « ${auxiliaireDe(v)} » : ${avecSujet(PRONOMS[s.personne], auxiliaire(v, s.personne))}.`,
-  prendEtre(v)
-    ? `${DEF_ACCORD} ${accordDe(v, s)} On écrit « ${participeAccorde(v, s)} ».`
-    : `Le participe passé est « ${participe(v)} ».`,
+  `Prends « ${auxiliaireDe(v)} » au présent : « ${avecSujet(pronomDuNom(s) ?? s.texte.toLowerCase(), auxiliaire(v, s.personne))} ».`,
+  bulleParticipe(v, s),
 ];
 
 function piegesCompose(v: VerbeTemps, s: SujetAccorde): [string, string][] {
@@ -428,11 +453,15 @@ function reconnaitreCompose(rng: Rng): QuestionDraft {
     { label: phrase(conjugue('imparfait', v, s.personne)), why: 'C’est l’imparfait : repère -ai- ou -i-.' },
   ]);
   return {
-    prompt: `Quelle phrase est au passé composé ? (verbe « ${v} », sujet « ${s.texte} »)`,
+    prompt: `Choisis la phrase au passé composé (verbe « ${v} », sujet « ${s.texte} »).`,
     answer,
     traps,
     hint: 'Cherche la phrase où le verbe est fait de deux mots.',
-    steps: [DEF_COMPOSE, `La phrase au passé composé est : **${bon}**`],
+    steps: [
+      'Cherche le verbe dans chaque phrase.',
+      'Repère le verbe en deux mots : auxiliaire, puis participe passé.',
+      `Choisis : **${bon}**`,
+    ],
   };
 }
 
@@ -451,11 +480,17 @@ function trouverPartie(rng: Rng): QuestionDraft {
     { label: FINS[v], why: 'Ces mots complètent la phrase. Ce n’est pas le verbe.' },
   ]);
   return {
-    prompt: `Dans « ${s.texte} ${aux} ${part} ${FINS[v]}. », trouve ${cherche}.`,
+    prompt: `Trouve ${cherche} dans « ${s.texte} ${aux} ${part} ${FINS[v]}. »`,
     answer,
     traps,
     hint: 'Le verbe au passé composé est fait de deux mots qui se suivent.',
-    steps: [DEF_COMPOSE, `Ici, ${cherche} est **${bon}**.`],
+    steps: [
+      `Repère le verbe en deux mots : « ${aux} ${part} ».`,
+      cherche === 'l’auxiliaire'
+        ? 'Prends le premier mot : c’est l’auxiliaire.'
+        : 'Prends le deuxième mot : c’est le participe passé.',
+      `Choisis : **${bon}**.`,
+    ],
   };
 }
 
@@ -469,7 +504,7 @@ function completerCompose(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Il faut deux mots : l’auxiliaire, puis le participe passé.',
-    steps: [...etapesCompose(v, s), `On écrit **${phrasePositive(s, v)}**`],
+    steps: [...etapesCompose(v, s), `Choisis : **${phrasePositive(s, v)}**`],
   };
 }
 
@@ -478,7 +513,7 @@ function ecrireCompose({ sujet: s, verbe: v }: Ligne<SujetAccorde>, piege: boole
   return saisie(s, passeCompose(v, s), piegesCompose(v, s), {
     prompt: `${intro} le verbe « ${v} » : « ${s.texte} … ${FINS[v]}. »`,
     hint: 'Choisis l’auxiliaire qui va avec le sujet, puis cherche le participe passé.',
-    steps: [...etapesCompose(v, s), `On écrit **${phrasePositive(s, v)}**`],
+    steps: [...etapesCompose(v, s), `Écris : **${phrasePositive(s, v)}**`],
   });
 }
 
@@ -493,6 +528,12 @@ function lignesComposees(rng: Rng): Ligne<SujetAccorde>[] {
   return rng.shuffle(verbes.map((verbe, i) => ({ verbe, sujet: sujetPour(rng, verbe, [at(libres, i)]) })));
 }
 
+/** « Ligne 1, « as » ; ligne 2, … » : l'auxiliaire puis le participe passé de chaque ligne. */
+const auxiliaires = (lignes: readonly Ligne<SujetAccorde>[]) =>
+  parLigne(lignes.map((l) => auxiliaire(l.verbe, l.sujet.personne)));
+const participes = (lignes: readonly Ligne<SujetAccorde>[]) =>
+  parLigne(lignes.map((l) => participeAccorde(l.verbe, l.sujet)));
+
 function composeDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
     case 1:
@@ -505,26 +546,30 @@ function composeDraft(rng: Rng, level: Level): QuestionDraft {
       const verbe = rng.pick(COMPOSE_IRREGULIERS);
       return ecrireCompose({ sujet: sujetPour(rng, verbe, SANS_JE), verbe }, true);
     }
-    default:
+    default: {
+      const lignes = lignesComposees(rng);
       return texteATrous(
         'Lis le texte. Écris au passé composé le verbe entre parenthèses, ligne par ligne.',
         'La journée d’hier',
-        lignesComposees(rng).map(({ sujet: s, verbe: v }) => ({
+        lignes.map(({ sujet: s, verbe: v }) => ({
           texte: `${s.texte} … (${v}) ${FINS[v]}.`,
           attendu: passeCompose(v, s),
-          pourquoi: [`« ${v} » prend « ${auxiliaireDe(v)} ».`, accordDe(v, s), `On écrit « ${passeCompose(v, s)} ».`]
-            .filter(Boolean)
-            .join(' '),
         })),
         'Pour chaque verbe : être ou avoir ? Puis le participe passé.',
-        [DEF_COMPOSE, DEF_ACCORD],
+        [
+          `Écris l’auxiliaire au présent : ${auxiliaires(lignes)}.`,
+          'Regarde le sujet avec « être » : le participe passé s’accorde.',
+          `Ajoute le participe passé : ${participes(lignes)}.`,
+        ],
       );
+    }
   }
 }
 
 // ───────────────────────── 4. Infinitif d'un participe passé ─────────────────────────
 
-const ASTUCE = 'Pour trouver l’infinitif, dis : « Il faut… » ou « Il est en train de… ».';
+const ASTUCE = 'Pour l’infinitif, dis : « Il faut… » ou « Il est en train de… ».';
+const ESSAYER = 'Essaie « Il faut… » : le verbe qui suit est l’infinitif.';
 const donne = (v: VerbeTemps) => `« ${v} » donne « ${participe(v)} » au participe passé.`;
 
 /** Trois autres verbes de la même famille de difficulté : propositions plausibles. */
@@ -540,11 +585,11 @@ const proches = (rng: Rng, v: VerbeTemps): VerbeTemps[] => {
 /** Infinitifs fautifs qui ne sont pas des verbes. */
 const MOTS_INVENTES: readonly string[] = ['diter', 'faiter'];
 
-function etapesInfinitif(v: VerbeTemps, s: SujetAccorde): Rich[] {
+function etapesInfinitif(v: VerbeTemps, s: SujetAccorde, verbe: 'Choisis' | 'Écris'): Rich[] {
   return [
-    `Le verbe est « ${passeCompose(v, s)} » : l’auxiliaire, puis le participe passé « ${participeAccorde(v, s)} ».`,
-    ASTUCE,
-    `L’infinitif est **${v}**.`,
+    `Repère le participe passé « ${participeAccorde(v, s)} » dans « ${passeCompose(v, s)} ».`,
+    ESSAYER,
+    `${verbe} : **${v}**.`,
   ];
 }
 
@@ -570,11 +615,11 @@ const avecParticipe = (rng: Rng, verbes: readonly VerbeTemps[]): Ligne<SujetAcco
 function ecrireInfinitif({ sujet: s, verbe: v }: Ligne<SujetAccorde>): QuestionDraft {
   const accepted = [v];
   return {
-    prompt: `Dans « ${phrasePositive(s, v)} », écris l’infinitif du verbe conjugué au passé composé.`,
+    prompt: `Écris l’infinitif du verbe dans « ${phrasePositive(s, v)} »`,
     answer: { kind: 'text', accepted },
     traps: textTraps(accepted, piegesInfinitif(v, s)),
     hint: ASTUCE,
-    steps: etapesInfinitif(v, s),
+    steps: etapesInfinitif(v, s, 'Écris'),
   };
 }
 
@@ -592,11 +637,11 @@ function infinitifDraft(rng: Rng, level: Level): QuestionDraft {
         ).map((x) => ({ label: x, why: donne(x) })),
       );
       return {
-        prompt: `« ${participe(v)} » est le participe passé de quel verbe ?`,
+        prompt: `Choisis le verbe qui a pour participe passé « ${participe(v)} ».`,
         answer,
         traps,
         hint: ASTUCE,
-        steps: [donne(v), ASTUCE, `C’est le verbe **${v}**.`],
+        steps: [`Regarde bien le participe passé « ${participe(v)} ».`, ESSAYER, `Choisis : **${v}**.`],
       };
     }
     case 2: {
@@ -619,9 +664,9 @@ function infinitifDraft(rng: Rng, level: Level): QuestionDraft {
           },
           hint: ASTUCE,
           steps: [
-            ASTUCE,
-            ...gauche.map(donne),
-            `Réponses : **${gauche.map((v) => `${participe(v)} → ${v}`).join(', ')}**.`,
+            'Prends un participe passé à la fois.',
+            ESSAYER,
+            `Associe : **${gauche.map((v) => `${participe(v)} → ${v}`).join(', ')}**.`,
           ],
         };
       }
@@ -632,11 +677,11 @@ function infinitifDraft(rng: Rng, level: Level): QuestionDraft {
         proches(rng, v).map((x) => ({ label: x, why: donne(x) })),
       );
       return {
-        prompt: `Dans « ${phrasePositive(s, v)} », quel est l’infinitif du verbe ?`,
+        prompt: `Choisis l’infinitif du verbe dans « ${phrasePositive(s, v)} »`,
         answer,
         traps,
         hint: ASTUCE,
-        steps: etapesInfinitif(v, s),
+        steps: etapesInfinitif(v, s, 'Choisis'),
       };
     }
     case 3:
@@ -648,13 +693,9 @@ function infinitifDraft(rng: Rng, level: Level): QuestionDraft {
       return texteATrous(
         'Lis le texte. Pour chaque ligne, écris l’infinitif du verbe au passé composé.',
         'Au fil de la journée',
-        lignes.map(({ sujet: s, verbe: v }) => ({
-          texte: phrasePositive(s, v),
-          attendu: v,
-          pourquoi: `dans « ${passeCompose(v, s)} », « ${participeAccorde(v, s)} » est le participe passé. L’infinitif est « ${v} ».`,
-        })),
+        lignes.map(({ sujet: s, verbe: v }) => ({ texte: phrasePositive(s, v), attendu: v })),
         'Repère l’auxiliaire, puis le mot juste après.',
-        [DEF_COMPOSE, ASTUCE],
+        ['Cherche l’auxiliaire sur chaque ligne.', `Repère le mot juste après : ${participes(lignes)}.`, ESSAYER],
       );
     }
   }
@@ -662,21 +703,17 @@ function infinitifDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 5. Passé composé à la forme négative ─────────────────────────
 
-const DEF_NEGATION =
-  'À la forme négative, « ne » (ou « n’ ») et l’adverbe de négation (pas, jamais, plus) encadrent l’auxiliaire.';
 const ADVERBES: readonly Negation[] = ['pas', 'jamais', 'plus'];
 
 const phraseNegative = (s: SujetAccorde, v: VerbeTemps, a: Negation) => `${s.texte} ${negatif(v, s, a)} ${FINS[v]}.`;
 
 const etapesNegation = (v: VerbeTemps, s: SujetAccorde, a: Negation): Rich[] => {
   const aux = auxiliaire(v, s.personne);
+  const ne = neDevant(aux);
   return [
-    DEF_NEGATION,
-    `L’auxiliaire est « ${aux} ».`,
-    neDevant(aux) === 'n’'
-      ? `Devant une voyelle, « ne » devient « n’ » : n’${aux}.`
-      : `Devant une consonne, on garde « ne » : ne ${aux}.`,
-    `« ${a} » se place juste après l’auxiliaire, avant le participe passé.`,
+    `Trouve l’auxiliaire dans « ${passeCompose(v, s)} » : « ${aux} ».`,
+    ne === 'n’' ? `Écris « n’ » devant la voyelle : « n’${aux} ».` : `Écris « ne » devant la consonne : « ne ${aux} ».`,
+    `Place « ${a} » après « ${aux} », avant « ${participeAccorde(v, s)} ».`,
   ];
 };
 
@@ -716,11 +753,11 @@ function choisirNegation(rng: Rng, level: 1 | 2): QuestionDraft {
     choisis.map(([gv, why]) => ({ label: phrase(gv), why })),
   );
   return {
-    prompt: `${consigne(a)} : « ${phrasePositive(s, v)} » Quelle phrase est juste ?`,
+    prompt: `${consigne(a)} : « ${phrasePositive(s, v)} » Choisis la phrase juste.`,
     answer,
     traps,
     hint: 'Trouve l’auxiliaire. Les deux mots de la négation l’entourent.',
-    steps: [...etapesNegation(v, s, a), `On écrit **${bon}**`],
+    steps: [...etapesNegation(v, s, a), `Choisis : **${bon}**`],
   };
 }
 
@@ -737,7 +774,7 @@ function ordonner(rng: Rng): QuestionDraft {
     prompt: `${consigne('pas')} : « ${phrasePositive(s, v)} » Remets les étiquettes dans l’ordre.`,
     answer: { kind: 'order', items, correct: juste.map((_, i) => presente.indexOf(i)) },
     hint: 'Place d’abord le sujet. La négation entoure ensuite l’auxiliaire.',
-    steps: [...etapesNegation(v, s, 'pas'), `On écrit **${phraseNegative(s, v, 'pas')}**`],
+    steps: [...etapesNegation(v, s, 'pas'), `Range : **${phraseNegative(s, v, 'pas')}**`],
   };
 }
 
@@ -749,7 +786,7 @@ function ecrireNegation({ sujet: s, verbe: v }: Ligne<SujetAccorde>, a: Negation
   return saisie(s, negatif(v, s, a), pieges, {
     prompt: `${consigne(a)} : « ${phrasePositive(s, v)} » Complète : « ${s.texte} … ${FINS[v]}. »`,
     hint: 'Écris tout le verbe : la négation entoure l’auxiliaire.',
-    steps: [...etapesNegation(v, s, a), `On écrit **${phraseNegative(s, v, a)}**`],
+    steps: [...etapesNegation(v, s, a), `Écris : **${phraseNegative(s, v, a)}**`],
   });
 }
 
@@ -768,25 +805,20 @@ function negationDraft(rng: Rng, level: Level): QuestionDraft {
     }
     default: {
       const adverbes = rng.shuffle([...ADVERBES, rng.pick(ADVERBES)]);
+      const lignes = lignesComposees(rng);
       return texteATrous(
         'Lis le texte. Écris chaque verbe au passé composé, à la forme négative demandée.',
         'Carnet de bord',
-        lignesComposees(rng).map(({ sujet: s, verbe: v }, i) => {
+        lignes.map(({ sujet: s, verbe: v }, i) => {
           const a = at(adverbes, i);
-          return {
-            texte: `${s.texte} … (${v}, ne … ${a}) ${FINS[v]}.`,
-            attendu: negatif(v, s, a),
-            pourquoi: [
-              `« ${v} » prend « ${auxiliaireDe(v)} », entouré par la négation.`,
-              accordDe(v, s),
-              `On écrit « ${negatif(v, s, a)} ».`,
-            ]
-              .filter(Boolean)
-              .join(' '),
-          };
+          return { texte: `${s.texte} … (${v}, ne … ${a}) ${FINS[v]}.`, attendu: negatif(v, s, a) };
         }),
         'Conjugue d’abord au passé composé, puis entoure l’auxiliaire.',
-        [DEF_COMPOSE, DEF_NEGATION],
+        [
+          `Cherche l’auxiliaire : ${auxiliaires(lignes)}.`,
+          'Entoure-le : « ne » ou « n’ » avant, « pas », « jamais » ou « plus » après.',
+          `Ajoute le participe passé (il s’accorde seulement avec « être ») : ${participes(lignes)}.`,
+        ],
       );
     }
   }
@@ -800,6 +832,7 @@ interface Notion {
   readonly memo: readonly string[];
   readonly factId: string;
   readonly faits: readonly string[];
+  readonly sens: Sens;
   readonly generate: Skill['generate'];
 }
 
@@ -807,12 +840,13 @@ const skill = (n: Notion): Skill => ({
   id: n.id,
   title: n.title,
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: n.memo,
     source: programme(n.factId),
-    sources: sourcesTemps([n.factId, ...n.faits], VERBES_TEMPS),
+    sources: [...new Set([...sourcesTemps([n.factId, ...n.faits], VERBES_TEMPS), n.sens.source])],
   },
+  sens: [n.sens],
   generate: n.generate,
 });
 
@@ -826,6 +860,7 @@ export const FCM1_TEMPS: readonly Skill[] = [
     ],
     factId: 'marques-temps',
     faits: ['marques-personne', 'a-memoriser', 'marque-ai', 'cedille', 'g-doux'],
+    sens: SENS_TEMPS.imparfait,
     generate: draftSimple('imparfait'),
   }),
   skill({
@@ -837,6 +872,7 @@ export const FCM1_TEMPS: readonly Skill[] = [
     ],
     factId: 'marques-temps',
     faits: ['marques-personne', 'a-memoriser'],
+    sens: SENS_TEMPS.futur,
     generate: draftSimple('futur'),
   }),
   skill({
@@ -848,6 +884,7 @@ export const FCM1_TEMPS: readonly Skill[] = [
     ],
     factId: 'composition',
     faits: ['temps-composes', 'exemples-composes', 'auxiliaires', 'accord-etre', 'a-memoriser'],
+    sens: SENS_TEMPS.passeCompose,
     generate: composeDraft,
   }),
   skill({
@@ -855,10 +892,11 @@ export const FCM1_TEMPS: readonly Skill[] = [
     title: 'Retrouver l’infinitif d’un participe passé',
     memo: [
       'L’**infinitif** est le nom du verbe : chanter, finir, prendre.',
-      'Dans « tu as pris », « pris » est le **participe passé**. Dis « il faut… » : il faut prendre.',
+      'Dans « tu as pris », « pris » est le **participe passé**. Essaie « il faut » : il faut prendre.',
     ],
     factId: 'composition',
     faits: ['participe-forme', 'temps-composes', 'a-memoriser'],
+    sens: SENS_TEMPS.infinitif,
     generate: infinitifDraft,
   }),
   skill({
@@ -866,10 +904,11 @@ export const FCM1_TEMPS: readonly Skill[] = [
     title: 'Le passé composé à la forme négative',
     memo: [
       'À la **forme négative**, la négation entoure l’**auxiliaire** : tu n’as pas chanté.',
-      'Même place avec « ne … jamais » et « ne … plus » : elle n’est jamais venue.',
+      'Même place avec « jamais » et « plus » : elle n’est jamais venue.',
     ],
     factId: 'negation',
     faits: ['ne-auxiliaire', 'ne-elision', 'jamais', 'forme-negative', 'composition'],
+    sens: SENS_TEMPS.negation,
     generate: negationDraft,
   }),
 ];
