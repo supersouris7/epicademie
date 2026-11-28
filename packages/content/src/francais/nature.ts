@@ -3,6 +3,7 @@ import { r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import type { Level, QuestionDraft, Sens, Skill } from '../types.ts';
 import {
+  ADJECTIFS_PHRASES,
   ADVERBES_DES_LIGNES,
   CATEGORIES,
   CONJONCTIONS,
@@ -46,7 +47,7 @@ import {
   type Possesseur,
   type PronomObjet,
 } from './nature.donnees.ts';
-import { appariement, at, avecOuSansPoint, document, pickN, textTraps } from './outils.ts';
+import { appariement, at, avecOuSansAccents, avecOuSansPoint, document, pickN, textTraps } from './outils.ts';
 
 /**
  * Chapitre « Nature des mots » (CM1). Programme de français du cycle 3 (BO du 17 avril 2025),
@@ -121,10 +122,13 @@ function natureFonctionDraft(rng: Rng, level: Level): QuestionDraft {
       const bon = estNature ? NATURE : FONCTION;
       const { answer, traps } = choice(rng, bon, [
         { label: estNature ? FONCTION : NATURE, why: estNature ? DEF_NATURE : DEF_FONCTION },
-        { label: 'un temps du verbe', why: `Les temps sont le présent ou le futur. « ${mot} » n’est pas un temps.` },
+        {
+          label: 'un temps du verbe',
+          why: `Les temps sont, par exemple, le présent, le passé ou le futur. « ${mot} » n’est pas un temps.`,
+        },
       ]);
       return {
-        prompt: `Choisis : le mot « ${mot} » sert à nommer…`,
+        prompt: `Choisis ce que désigne le mot « ${mot} ».`,
         answer,
         traps,
         hint: 'Demande-toi : est-ce la sorte du mot, ou son rôle dans la phrase ?',
@@ -315,24 +319,22 @@ function articlesDraft(rng: Rng, level: Level): QuestionDraft {
       const [depart, bon] = defini ? [p.indefini, p.defini] : [p.defini, p.indefini];
       const nom = p.defini.replace(/^(l’|le |la |les )/, '');
       const faux = defini ? [`le ${nom}`, `la ${nom}`, `les ${nom}`] : [`un ${nom}`, `une ${nom}`, `des ${nom}`];
+      const accepted = avecOuSansAccents(bon);
       return {
         prompt: `Écris le groupe « ${depart} » avec ${type}.`,
-        answer: { kind: 'text', accepted: [bon] },
-        traps: textTraps(
-          [bon],
-          [
-            [depart, `Tu as recopié le groupe. Il faut changer l’article : ${liste(defini)}`],
-            ...faux.map(
-              (t) =>
-                [
-                  t,
-                  defini
-                    ? 'Vérifie le genre et le nombre. Devant une voyelle ou un h muet, « le » et « la » deviennent « l’ ».'
-                    : 'Vérifie le genre et le nombre du nom : « un », « une » ou « des ».',
-                ] as const,
-            ),
-          ],
-        ),
+        answer: { kind: 'text', accepted },
+        traps: textTraps(accepted, [
+          [depart, `Tu as recopié le groupe. Il faut changer l’article : ${liste(defini)}`],
+          ...faux.map(
+            (t) =>
+              [
+                t,
+                defini
+                  ? 'Vérifie le genre et le nombre. Devant une voyelle ou un h muet, « le » et « la » deviennent « l’ ».'
+                  : 'Vérifie le genre et le nombre du nom : « un », « une » ou « des ».',
+              ] as const,
+          ),
+        ]),
         hint: defini
           ? 'Attention à la première lettre du nom : elle peut changer la forme de l’article.'
           : 'Trouve le genre du nom, puis regarde s’il y en a un ou plusieurs.',
@@ -495,19 +497,17 @@ function determinantsDraft(rng: Rng, level: Level): QuestionDraft {
       const formes = [...new Set(FORMES_POSSESSIF[p])];
       const { genre, regle, conseil } = accordPossessif(p, o);
       const autre = FORMES_POSSESSIF[p === 'moi' ? 'toi' : 'moi'][o.pluriel ? 2 : 0];
+      const accepted = avecOuSansAccents(bon);
       return {
         prompt: `Remplace « ${o.groupe} qui ${o.pluriel ? 'sont' : 'est'} à ${p} » par un groupe avec un déterminant possessif.`,
-        answer: { kind: 'text', accepted: [bon] },
-        traps: textTraps(
-          [bon],
-          [
-            ...formes.map(
-              (d) => [`${d} ${o.nom}`, `Vérifie le genre et le nombre : « ${o.nom} » est ${genre}.${regle}`] as const,
-            ),
-            [`${autre} ${o.nom}`, `Ce possessif ne dit pas « à ${p} ».`],
-            [o.groupe, 'Il manque le possessif : il dit à qui c’est.'],
-          ],
-        ),
+        answer: { kind: 'text', accepted },
+        traps: textTraps(accepted, [
+          ...formes.map(
+            (d) => [`${d} ${o.nom}`, `Vérifie le genre et le nombre : « ${o.nom} » est ${genre}.${regle}`] as const,
+          ),
+          [`${autre} ${o.nom}`, `Ce possessif ne dit pas « à ${p} ».`],
+          [o.groupe, 'Il manque le possessif : il dit à qui c’est.'],
+        ]),
         hint: `Quel petit mot veut dire « à ${p} » ? Accorde-le avec le nom.`,
         steps: [
           `Trouve à qui c’est : « à ${p} ».`,
@@ -661,7 +661,10 @@ function conjonctionsDraft(rng: Rng, level: Level): QuestionDraft {
 
 const NOMS_PIEGE = ['chien', 'maison', 'gâteau', 'vélo', 'jardin'];
 const VERBES_PIEGE = ['chante', 'mange', 'dort', 'dessine', 'saute'];
-const whyNonAdverbe = (m: string) => `« ${m} » n’est pas un adverbe : ce mot ne précise pas comment, quand ou où.`;
+const whyNonAdverbe = (m: string) =>
+  ADJECTIFS_PHRASES.includes(m)
+    ? `« ${m} » est un adjectif : il dit comment est le nom. Ce n’est pas un adverbe.`
+    : `« ${m} » n’est pas un adverbe : ce mot ne précise pas comment, quand ou où.`;
 
 function adverbesDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -727,7 +730,8 @@ function adverbesDraft(rng: Rng, level: Level): QuestionDraft {
     }
     case 3: {
       const p = rng.pick(PHRASES_ADVERBES);
-      const accepted = [p.adverbe];
+      // « aujourdhui » : l’apostrophe oubliée est tolérée comme les accents.
+      const accepted = avecOuSansAccents(p.adverbe).flatMap((x) => [...new Set([x, x.replace('’', '')])]);
       return {
         prompt: `Écris l’adverbe de cette phrase : « ${p.texte} »`,
         answer: { kind: 'text', accepted },
@@ -745,12 +749,13 @@ function adverbesDraft(rng: Rng, level: Level): QuestionDraft {
     }
     case 4: {
       const p = rng.pick(PLURIELS);
-      const accepted = avecOuSansPoint(p.pluriel);
+      const accepted = avecOuSansAccents(p.pluriel).flatMap(avecOuSansPoint);
+      const finGardee = p.adverbe.endsWith('s') ? ` Le « s » de « ${p.adverbe} » reste.` : '';
       return {
         prompt: `Écris cette phrase au pluriel : « ${p.singulier} »`,
         answer: { kind: 'text', accepted },
         traps: textTraps(accepted, [
-          [p.faux, `L’adverbe « ${p.adverbe} » est invariable : il ne change pas au pluriel.`],
+          [p.faux, `L’adverbe « ${p.adverbe} » est invariable : il ne change pas au pluriel.${finGardee}`],
           [p.singulier, 'La phrase est encore au singulier : mets le sujet et le verbe au pluriel.'],
         ]),
         hint: 'Change le sujet et le verbe. Un des mots, lui, reste toujours pareil.',

@@ -126,7 +126,7 @@ export const SENS_NATURE = {
   },
   pronoms: {
     type: 'usage',
-    text: 'Quand on lit, les pronoms qui reprennent des mots demandent une attention particulière.',
+    text: 'Quand tu lis une histoire, les pronoms qui reprennent des mots sont à regarder de près.',
     source: PROGRAMME,
     citation:
       'Enfin, lecture et étude de la langue doivent être constamment articulées, tant pour ce qui concerne l’appropriation du lexique que l’observation du fonctionnement des phrases et des textes. Dans cette perspective, les reprises pronominales et le choix des temps verbaux constituent notamment un point d’attention.',
@@ -471,21 +471,34 @@ const pa = (texte: string, adverbe: string, autres: PhraseAdverbe['autres']): Ph
   autres,
 });
 
-/** Un seul adverbe par phrase. */
+/** Un seul adverbe par phrase. Le premier distracteur est l’adjectif (erreur typique). */
 export const PHRASES_ADVERBES: readonly PhraseAdverbe[] = [
-  pa('Le chien dort souvent.', 'souvent', ['Le', 'chien', 'dort']),
-  pa('Ma sœur court vite.', 'vite', ['Ma', 'sœur', 'court']),
-  pa('Nous partirons en train demain.', 'demain', ['Nous', 'partirons', 'train']),
-  pa('Ce gâteau est très bon.', 'très', ['gâteau', 'est', 'bon']),
-  pa('Le bébé pleure beaucoup.', 'beaucoup', ['Le', 'bébé', 'pleure']),
-  pa('Tu chantes bien cette chanson.', 'bien', ['Tu', 'chantes', 'chanson']),
-  pa('Hier, nous avons joué.', 'Hier', ['nous', 'avons', 'joué']),
-  pa('Pose ton sac ici.', 'ici', ['Pose', 'ton', 'sac']),
-  pa('Le train est déjà parti.', 'déjà', ['train', 'est', 'parti']),
-  pa('La soupe est trop chaude.', 'trop', ['soupe', 'est', 'chaude']),
-  pa('Mon voisin sourit toujours.', 'toujours', ['Mon', 'voisin', 'sourit']),
-  pa('Je lis, ensuite je dors.', 'ensuite', ['Je', 'lis', 'dors']),
-  pa('Aujourd’hui, la piscine ouvre.', 'Aujourd’hui', ['la', 'piscine', 'ouvre']),
+  pa('Le petit chien dort souvent.', 'souvent', ['petit', 'chien', 'dort']),
+  pa('Ma grande sœur court vite.', 'vite', ['grande', 'sœur', 'court']),
+  pa('Nous verrons le vieux pont demain.', 'demain', ['vieux', 'pont', 'verrons']),
+  pa('Ce gâteau est très bon.', 'très', ['bon', 'gâteau', 'est']),
+  pa('Le petit bébé pleure beaucoup.', 'beaucoup', ['petit', 'bébé', 'pleure']),
+  pa('Tu chantes bien cette jolie chanson.', 'bien', ['jolie', 'chanson', 'chantes']),
+  pa('Hier, nous avons lu un long conte.', 'Hier', ['long', 'conte', 'lu']),
+  pa('Pose ton gros sac ici.', 'ici', ['gros', 'sac', 'Pose']),
+  pa('Le petit train est déjà parti.', 'déjà', ['petit', 'train', 'parti']),
+  pa('La soupe est trop chaude.', 'trop', ['chaude', 'soupe', 'est']),
+  pa('Mon gentil voisin sourit toujours.', 'toujours', ['gentil', 'voisin', 'sourit']),
+  pa('Je mets la table, ensuite je mange une bonne soupe.', 'ensuite', ['bonne', 'table', 'mange']),
+  pa('Aujourd’hui, la grande piscine ouvre.', 'Aujourd’hui', ['grande', 'piscine', 'ouvre']),
+];
+
+export const ADJECTIFS_PHRASES: readonly string[] = [
+  'petit',
+  'grande',
+  'vieux',
+  'bon',
+  'jolie',
+  'long',
+  'gros',
+  'chaude',
+  'gentil',
+  'bonne',
 ];
 
 /** Adverbes dont la catégorie est donnée par la source (sens sans ambiguïté). */

@@ -8,6 +8,7 @@ import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level } from '../types.ts';
 import {
+  ADJECTIFS_PHRASES,
   ADVERBES_DES_LIGNES,
   CONJONCTIONS,
   DEMONSTRATIFS,
@@ -104,6 +105,47 @@ describe('banques de phrases', () => {
     for (const p of PHRASES_ADVERBES) {
       expect(mots(p.texte), p.texte).not.toContain('ne');
       expect(p.autres).not.toContain(p.adverbe);
+    }
+  });
+
+  it('la saisie sans accent est acceptée quand la notion ne porte pas sur les accents', () => {
+    const sans = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '');
+    const cas: readonly (readonly [string, Level, readonly string[]])[] = [
+      ['fcm1-articles', 4, ['une ecole', 'un hopital', 'l’ecole', 'l’hopital']],
+      ['fcm1-determinants-poss-dem', 4, ['mon echarpe', 'mon velo']],
+      ['fcm1-adverbes', 3, ['deja', 'tres', 'aujourd’hui', 'aujourdhui']],
+      ['fcm1-adverbes', 4, ['Les coqs chantent deja.']],
+    ];
+    for (const [id, level, attendues] of cas) {
+      const qs = Array.from({ length: 1000 }, (_, seed) => generate(id, level, seed));
+      for (const q of qs) {
+        if (q.answer.kind !== 'text') continue;
+        const [juste = ''] = q.answer.accepted;
+        expect(check(q, { kind: 'text', text: sans(juste) }).correct, `${id} ${juste}`).toBe(true);
+      }
+      for (const text of attendues)
+        expect(
+          qs.some((q) => check(q, { kind: 'text', text }).correct),
+          `${id} N${level} ${text}`,
+        ).toBe(true);
+    }
+  });
+
+  it('nature ou fonction N1 : les temps cités incluent le passé', () => {
+    for (const q of tirages('fcm1-nature-fonction', 1)) {
+      expect(q.prompt).toMatch(/^Choisis ce que désigne le mot « .+ »\.$/);
+      expect(q.traps.map((x) => x.why).join(' ')).toContain('le présent, le passé ou le futur');
+    }
+  });
+
+  it('adverbes : le « s » gardé est expliqué, l’adjectif est un piège', () => {
+    for (const q of tirages('fcm1-adverbes', 4)) {
+      if (q.prompt.includes('toujours'))
+        expect(q.traps.map((x) => x.why).join(' ')).toContain('Le « s » de « toujours » reste.');
+    }
+    for (const p of PHRASES_ADVERBES) {
+      expect(ADJECTIFS_PHRASES).toContain(p.autres[0]);
+      expect(mots(p.texte), p.texte).toContain(p.autres[0]);
     }
   });
 
