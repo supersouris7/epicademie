@@ -19,7 +19,7 @@
 | `fr-6e-06` | Valeurs des temps         | temps chronologique et temps verbal ; présent d'énonciation, de vérité générale, de narration ; imparfait et passé simple dans le récit ; temps du discours et temps du récit | couverte, en relecture |
 | `fr-6e-07` | Vocabulaire               | préfixe, radical, suffixe ; synonymes et antonymes de même classe ; sens propre et sens figuré ; champ lexical ; mots des disciplines                                         | absente                |
 | `fr-6e-08` | Orthographe               | c'est/s'est/sait ; quand/quant/qu'en ; peu/peut ; ni/n'y ; sans/s'en ; mots invariables                                                                                       | couverte, en relecture |
-| `fr-6e-09` | Lire et comprendre        | comprendre un récit ; implicite ; point de vue ; lire un document composite ; sens d'un mot                                                                                   | absente                |
+| `fr-6e-09` | Lire et comprendre        | comprendre un récit ; implicite ; genre d’un texte ; lire un document composite ; sens d'un mot                                                                               | couverte, en relecture |
 | `fr-6e-10` | Culture littéraire        | récits des origines ; mots et merveilles en poésie ; ruses au théâtre ; récits d'aventure ; monstres et héros (épopée)                                                        | absente                |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
