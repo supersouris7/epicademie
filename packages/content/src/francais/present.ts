@@ -1,6 +1,6 @@
 import { choice } from '../build.ts';
 import type { Rng } from '../rng.ts';
-import type { Level, QuestionDraft, Rich, Skill } from '../types.ts';
+import type { Level, QuestionDraft, Rich, Sens, Skill } from '../types.ts';
 import { at, document, pickN, textTraps } from './outils.ts';
 import {
   EMPLOIS_ER,
@@ -11,6 +11,7 @@ import {
   PERSONNES,
   PHRASES_ETRE_AVOIR,
   PIEGES_IRREGULIERS,
+  SENS_PRESENT,
   SUJETS,
   SUJETS_GROUPES,
   VARIATIONS,
@@ -72,10 +73,12 @@ const debut = (s: Sujet, v: Verbe): string =>
 const phraseDe = (s: Sujet, v: Verbe, fin: string) => `${debut(s, v)}${forme(v, s.personne)} ${fin}.`;
 const aTrouer = (s: Sujet, v: Verbe, fin: string) => `${debut(s, v)}… ${fin}.`;
 
-/** Sujet groupe nominal ou plusieurs noms : le pronom qui le remplace. */
-const remplacer = (s: Sujet): readonly Rich[] => {
-  const groupe = SUJETS_GROUPES.find((x) => x.texte === s.texte);
-  return groupe ? [`« ${s.texte} », c’est comme « ${groupe.pronom} ».`] : [];
+const groupeDe = (s: Sujet) => SUJETS_GROUPES.find((x) => x.texte === s.texte);
+
+/** Première bulle : le sujet, remplacé par un pronom si c'est un groupe de noms. */
+const bulleSujet = (s: Sujet): Rich => {
+  const groupe = groupeDe(s);
+  return groupe ? `Remplace « ${s.texte} » par « ${groupe.pronom} ».` : `Regarde le sujet : « ${s.texte} ».`;
 };
 
 /** Formes du même verbe aux autres personnes : erreurs tentantes, chacune expliquée. */
@@ -98,6 +101,12 @@ interface Ligne {
   readonly fin: string;
 }
 
+/** Rappel d'une seconde écriture juste (« paye »). « Je puis » est accepté mais pas enseigné au CM1. */
+const aussiJuste = (v: Verbe, p: Personne): string => {
+  const autre = v === 'pouvoir' ? undefined : formes(v, p)[1];
+  return autre ? ` « ${autre} » est juste aussi.` : '';
+};
+
 /** QCM : la bonne forme parmi `n` propositions. */
 function qcmForme(
   rng: Rng,
@@ -114,7 +123,7 @@ function qcmForme(
     answer,
     traps,
     hint: 'Repère le sujet. Quelle forme va avec lui ?',
-    steps: [...remplacer(s), ...etapes, `On écrit **${phraseDe(s, v, fin)}**`],
+    steps: [bulleSujet(s), ...etapes, `Choisis : **${phraseDe(s, v, fin)}**${aussiJuste(v, s.personne)}`],
   };
 }
 
@@ -124,6 +133,7 @@ function saisieForme(
   etapes: readonly Rich[],
   pieges: readonly (readonly [string, string])[],
   consigne = `Écris au présent le verbe « ${v} » : « ${aTrouer(s, v, fin)} »`,
+  sujet: Rich = bulleSujet(s),
 ): QuestionDraft {
   const bonnes = formes(v, s.personne);
   const accepted = [...bonnes, ...bonnes.map((f) => `${debut(s, v)}${f}`)];
@@ -136,12 +146,17 @@ function saisieForme(
       ...autresFormes(v, s.personne),
     ]),
     hint: 'Repère le sujet, puis rappelle-toi la forme qui va avec lui.',
-    steps: [...remplacer(s), ...etapes, `On écrit **${phraseDe(s, v, fin)}**`],
+    steps: [sujet, ...etapes, `Écris : **${phraseDe(s, v, fin)}**${aussiJuste(v, s.personne)}`],
   };
 }
 
 /** Association : un même verbe, trois sujets, trois formes différentes. */
-function associer(rng: Rng, v: Verbe, personnes: readonly Personne[], etapes: readonly Rich[]): QuestionDraft {
+function associer(
+  rng: Rng,
+  v: Verbe,
+  personnes: readonly Personne[],
+  etapes: (choisis: readonly Sujet[]) => readonly Rich[],
+): QuestionDraft {
   const choisies: Personne[] = [];
   for (const p of rng.shuffle(personnes)) {
     if (choisies.length < 3 && !choisies.some((q) => forme(v, q) === forme(v, p))) choisies.push(p);
@@ -160,16 +175,23 @@ function associer(rng: Rng, v: Verbe, personnes: readonly Personne[], etapes: re
       pairs: bonnes.map((f) => droite.indexOf(f)),
     },
     hint: 'Commence par le sujet que tu connais le mieux.',
-    steps: [...etapes, `Réponses : **${choisis.map((s, i) => avecSujet(s.texte, at(bonnes, i))).join(', ')}**.`],
+    steps: [
+      ...etapes(choisis),
+      `Associe : **${choisis.map((s, i) => avecSujet(s.texte, at(bonnes, i))).join(', ')}**.`,
+    ],
   };
 }
 
-/** Texte à compléter : un verbe à conjuguer par ligne. */
-function texteATrous<L extends Ligne>(
-  lignes: readonly L[],
-  etapes: readonly Rich[],
-  explication?: (l: L) => string,
-): QuestionDraft {
+/** Remplacements des groupes de noms d'un texte, en une bulle. */
+const bulleSujets = (lignes: readonly Ligne[]): Rich => {
+  const groupes = [...new Set(lignes.flatMap((l) => (groupeDe(l.sujet) ? [l.sujet] : [])))];
+  if (groupes.length === 0) return 'Cherche le sujet sur chaque ligne.';
+  const liste = groupes.map((s) => `« ${s.texte} » par « ${groupeDe(s)?.pronom} »`);
+  return `Remplace ${liste.join(' ; ')}.`;
+};
+
+/** Texte à compléter : un verbe à conjuguer par ligne. `etapes` : les bulles de méthode. */
+function texteATrous(lignes: readonly Ligne[], etapes: readonly Rich[], aussi = ''): QuestionDraft {
   const bonnes = lignes.map((l) => formes(l.verbe, l.sujet.personne));
   return {
     prompt: 'Lis le texte. Écris au présent le verbe entre parenthèses, ligne par ligne.',
@@ -183,17 +205,12 @@ function texteATrous<L extends Ligne>(
       blanks: bonnes.map((accepted) => ({ mode: 'text' as const, accepted })),
     },
     hint: 'Sur chaque ligne, cherche d’abord le sujet. Remplace-le par un pronom si besoin.',
-    steps: [
-      ...etapes,
-      ...new Set(lignes.flatMap((l) => remplacer(l.sujet))),
-      ...lignes.map((l, i) => {
-        const regle = explication ? ` ${explication(l)}` : '';
-        return `Ligne ${i + 1} : avec « ${PRONOMS[l.sujet.personne]} », « ${l.verbe} » s’écrit « ${forme(l.verbe, l.sujet.personne)} ».${regle}`;
-      }),
-      `Les verbes : **${bonnes.map((b) => at(b, 0)).join(', ')}**.`,
-    ],
+    steps: [bulleSujets(lignes), ...etapes, `Écris : **${bonnes.map((b) => at(b, 0)).join(', ')}**.${aussi}`],
   };
 }
+
+/** « ligne 1, « -ons » ; ligne 2, … » : ce qu'il faut écrire à chaque ligne. */
+const parLigne = (valeurs: readonly string[]) => valeurs.map((x, i) => `ligne ${i + 1}, « ${x} »`).join(' ; ');
 
 const sujetDe = (rng: Rng, personnes: readonly Personne[]): Sujet =>
   rng.pick(SUJETS.filter((s) => personnes.includes(s.personne)));
@@ -210,11 +227,12 @@ const lignesDe = (rng: Rng, emplois: readonly Emploi[], n: number): Ligne[] => {
 
 // ───────────────────────── 1. Radical et terminaison ─────────────────────────
 
-const DEF_RADICAL = 'Le radical porte le sens du verbe : c’est le début, comme « chant » dans chanter.';
-const DEF_TERMINAISON = 'La terminaison est la fin du verbe : elle change avec le sujet et le temps.';
 const VERBES_ER = EMPLOIS_ER.map(([v]) => v);
 
 const ecrireMorceau = (t: string) => [t, `-${t}`];
+
+/** « Enlève -er » : la première bulle qui fait apparaître le radical. */
+const enleverEr = (v: Verbe): Rich => `Enlève « -er » à « ${v} » : il reste « ${radical(v)}- ».`;
 
 function radicalDraft(rng: Rng, level: Level): QuestionDraft {
   const v = rng.pick(VERBES_ER);
@@ -233,11 +251,17 @@ function radicalDraft(rng: Rng, level: Level): QuestionDraft {
         { label: p, why: `« ${p} » est le sujet. Il ne fait pas partie du verbe.` },
       ]);
       return {
-        prompt: `Dans « ${dit} », où est ${cherche === 'radical' ? 'le radical' : 'la terminaison'} du verbe ?`,
+        prompt: `Choisis ${cherche === 'radical' ? 'le radical' : 'la terminaison'} du verbe dans « ${dit} ».`,
         answer,
         traps,
         hint: 'Compare avec l’infinitif. Quelle partie reste, quelle partie change ?',
-        steps: [DEF_RADICAL, DEF_TERMINAISON, `Ici, c’est **${bon}**.`],
+        steps: [
+          `Compare « ${v} » et « ${dit} ».`,
+          cherche === 'radical'
+            ? 'Cherche le début qui reste : il porte le sens. C’est le radical.'
+            : 'Cherche la fin qui change avec le sujet. C’est la terminaison.',
+          `Choisis : **${bon}**.`,
+        ],
       };
     }
     case 2: {
@@ -254,11 +278,11 @@ function radicalDraft(rng: Rng, level: Level): QuestionDraft {
         { label: `${f} + rien`, why: 'Un verbe conjugué a un radical et une terminaison.' },
       ]);
       return {
-        prompt: `Quel découpage « radical + terminaison » est juste pour « ${p} ${f} » ?`,
+        prompt: `Choisis où couper « ${p} ${f} » : radical + terminaison.`,
         answer,
         traps,
         hint: 'Enlève -er à l’infinitif : tu vois le radical.',
-        steps: [DEF_RADICAL, marqueEr(p), `On découpe : **${bon}**.`],
+        steps: [enleverEr(v), `Regarde la fin de « ${f} » après « ${r}- ».`, `Choisis : **${bon}**.`],
       };
     }
     case 3: {
@@ -277,7 +301,7 @@ function radicalDraft(rng: Rng, level: Level): QuestionDraft {
           ...(t.length > 1 ? [[t.slice(1), 'Il manque une lettre à la terminaison.'] as const] : []),
         ]),
         hint: 'Retire le radical : ce qui reste est la terminaison.',
-        steps: [DEF_TERMINAISON, `Le radical est « ${r} ».`, `La terminaison est **-${t}**.`],
+        steps: [enleverEr(v), `Cache « ${r}- » dans « ${forme(v, p)} » et regarde la fin.`, `Écris : **-${t}**.`],
       };
     }
     case 4: {
@@ -294,7 +318,11 @@ function radicalDraft(rng: Rng, level: Level): QuestionDraft {
           [r.slice(0, -1), 'Il manque une lettre : prends tout le début commun.'],
         ]),
         hint: 'Écris les formes l’une sous l’autre. Quel début est toujours le même ?',
-        steps: [DEF_RADICAL, 'Ce début ne change pas dans les trois formes.', `Le radical est **${r}-**.`],
+        steps: [
+          'Écris les trois formes l’une sous l’autre.',
+          'Cherche le début toujours pareil : c’est le radical.',
+          `Écris : **${r}-**.`,
+        ],
       };
     }
     default: {
@@ -322,9 +350,10 @@ function radicalDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Trouve d’abord le verbe, puis son infinitif.',
         steps: [
-          DEF_RADICAL,
-          DEF_TERMINAISON,
-          `Réponses : **${lignes.map((l) => `${radical(l.verbe)} + ${TERMINAISONS_ER[l.sujet.personne]}`).join(', ')}**.`,
+          `Retrouve chaque infinitif : ${lignes.map((l) => `« ${l.verbe} »`).join(', ')}.`,
+          'Enlève « -er » : tu vois le radical.',
+          'Regarde la fin du verbe dans le texte : c’est la terminaison.',
+          `Écris : **${lignes.map((l) => `${radical(l.verbe)} + ${TERMINAISONS_ER[l.sujet.personne]}`).join(', ')}**.`,
         ],
       };
     }
@@ -333,8 +362,18 @@ function radicalDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 2. Présent du 1er groupe ─────────────────────────
 
-const DEF_GROUPE_1 = 'Les verbes en -er (sauf aller) sont du premier groupe.';
-const etapesEr = (s: Sujet, v: Verbe) => [DEF_GROUPE_1, `Le radical est « ${radical(v)} ».`, marqueEr(s.personne)];
+const etapesEr = (s: Sujet, v: Verbe): Rich[] => [
+  enleverEr(v),
+  `Ajoute « -${TERMINAISONS_ER[s.personne]} » : c’est la fin avec « ${PRONOMS[s.personne]} ».`,
+];
+
+/** Bulle d'association : la fin à chercher pour chaque sujet. */
+const finsDe = (sujets: readonly Sujet[], terminaisons: Record<Personne, string>): Rich =>
+  `Relie chaque sujet à sa fin : ${sujets.map((s) => `« ${s.texte} », « -${terminaisons[s.personne]} »`).join(' ; ')}.`;
+
+/** Les terminaisons attendues ligne par ligne. */
+const finsParLigne = (lignes: readonly Ligne[], terminaisons: Record<Personne, string>): Rich =>
+  `Ajoute la bonne fin : ${parLigne(lignes.map((l) => `-${terminaisons[l.sujet.personne]}`))}.`;
 
 const piegesEr = (v: Verbe, p: Personne): [string, string][] => {
   const r = radical(v);
@@ -350,12 +389,10 @@ function presentErDraft(rng: Rng, level: Level): QuestionDraft {
       return qcmForme(rng, { sujet: s, verbe: v, fin }, 3, etapesEr(s, v));
     }
     case 2:
-      return associer(
-        rng,
-        v,
-        ['tu', 'il', 'nous', 'vous', 'ils'],
-        [DEF_GROUPE_1, 'Les terminaisons : -e, -es, -e, -ons, -ez, -ent.'],
-      );
+      return associer(rng, v, ['tu', 'il', 'nous', 'vous', 'ils'], (choisis) => [
+        enleverEr(v),
+        finsDe(choisis, TERMINAISONS_ER),
+      ]);
     case 3: {
       const s = rng.pick(SUJETS.filter((x) => x.personne !== 'je'));
       return saisieForme({ sujet: s, verbe: v, fin }, etapesEr(s, v), piegesEr(v, s.personne));
@@ -365,18 +402,23 @@ function presentErDraft(rng: Rng, level: Level): QuestionDraft {
       const s = rng.int(0, 1) === 0 ? rng.pick(SUJETS_GROUPES) : sujetDe(rng, MUETTES);
       return saisieForme({ sujet: s, verbe: v, fin }, etapesEr(s, v), piegesEr(v, s.personne));
     }
-    default:
-      return texteATrous(lignesDe(rng, EMPLOIS_ER, 4), [
-        DEF_GROUPE_1,
-        'Les terminaisons : -e, -es, -e, -ons, -ez, -ent.',
+    default: {
+      const lignes = lignesDe(rng, EMPLOIS_ER, 4);
+      return texteATrous(lignes, [
+        'Enlève « -er » à chaque verbe : tu gardes le radical.',
+        finsParLigne(lignes, TERMINAISONS_ER),
       ]);
+    }
   }
 }
 
 // ───────────────────────── 3. Présent du 2e groupe ─────────────────────────
 
-const DEF_GROUPE_2 = 'Au 2e groupe, l’infinitif finit par -ir et on entend « -iss- » : nous finissons.';
-const etapesIr = (s: Sujet) => [DEF_GROUPE_2, marqueIr(s.personne)];
+const gardeIr = (v: Verbe): Rich => `Enlève « -ir » à « ${v} » : garde « ${radical(v)}- ».`;
+const etapesIr = (s: Sujet, v: Verbe): Rich[] => [
+  gardeIr(v),
+  `Ajoute « -${TERMINAISONS_IR[s.personne]} » : c’est la fin avec « ${PRONOMS[s.personne]} ».`,
+];
 
 const piegesIr = (v: Verbe, p: Personne): [string, string][] => {
   const r = radical(v);
@@ -391,7 +433,7 @@ function presentIrDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
     case 1: {
       const s = rng.pick(SUJETS);
-      return qcmForme(rng, { sujet: s, verbe: v, fin }, 3, etapesIr(s));
+      return qcmForme(rng, { sujet: s, verbe: v, fin }, 3, etapesIr(s, v));
     }
     case 2: {
       const pasDeuxieme = pickN(rng, IR_AUTRES, 2);
@@ -404,58 +446,70 @@ function presentIrDraft(rng: Rng, level: Level): QuestionDraft {
         { label: er, why: `« ${er} » finit par -er : c’est le 1er groupe.` },
       ]);
       return {
-        prompt: `Parmi ${optionsDe(answer)
+        prompt: `Choisis le verbe du 2e groupe : ${optionsDe(answer)
           .map((x) => `« ${x} »`)
-          .join(', ')}, quel verbe est du 2e groupe ?`,
+          .join(', ')}.`,
         answer,
         traps,
         hint: 'Essaie chaque verbe avec « nous ». Entends-tu « -issons » ?',
-        steps: [DEF_GROUPE_2, `On dit « nous ${forme(v, 'nous')} ».`, `C’est **${v}**.`],
+        steps: [
+          'Écarte le verbe en -er : il est du 1er groupe.',
+          'Essaie les autres avec « nous » et écoute bien.',
+          `Repère « -iss- » dans « nous ${forme(v, 'nous')} ».`,
+          `Choisis : **${v}**.`,
+        ],
       };
     }
     case 3: {
       const s = rng.pick(SUJETS.filter((x) => 'tu il nous vous'.split(' ').includes(x.personne)));
-      return saisieForme({ sujet: s, verbe: v, fin }, etapesIr(s), piegesIr(v, s.personne));
+      return saisieForme({ sujet: s, verbe: v, fin }, etapesIr(s, v), piegesIr(v, s.personne));
     }
     case 4: {
       const s = rng.pick([...SUJETS_GROUPES, ...SUJETS.filter((x) => x.personne === 'ils' || x.personne === 'je')]);
-      return saisieForme({ sujet: s, verbe: v, fin }, etapesIr(s), piegesIr(v, s.personne));
+      return saisieForme({ sujet: s, verbe: v, fin }, etapesIr(s, v), piegesIr(v, s.personne));
     }
-    default:
-      return texteATrous(lignesDe(rng, EMPLOIS_IR, 4), [
-        DEF_GROUPE_2,
-        'Les terminaisons : -is, -is, -it, -issons, -issez, -issent.',
+    default: {
+      const lignes = lignesDe(rng, EMPLOIS_IR, 4);
+      return texteATrous(lignes, [
+        'Enlève « -ir » à chaque verbe : tu gardes le début.',
+        finsParLigne(lignes, TERMINAISONS_IR),
       ]);
+    }
   }
 }
 
 // ───────────────────────── 4. Être et avoir ─────────────────────────
 
-const TABLE = (v: Verbe) => `« ${v} » : ${PERSONNES.map((p) => avecSujet(p, forme(v, p))).join(', ')}.`;
+const TABLE = (v: Verbe): Rich => `Relis « ${v} » : ${PERSONNES.map((p) => avecSujet(p, forme(v, p))).join(', ')}.`;
 const AUTRE = { être: 'avoir', avoir: 'être' } as const;
-const DEF_PAR_COEUR = 'Être et avoir changent beaucoup : on les apprend par cœur.';
+/** Bulle d'association : le verbe à retrouver pour les sujets choisis. */
+const chercher = (sujets: readonly Sujet[]): Rich =>
+  `Cherche dans cette liste la forme pour ${sujets.map((s) => `« ${s.texte} »`).join(', ')}.`;
+/** Les formes à retenir, ligne par ligne (verbes appris par cœur). */
+const formesParLigne = (lignes: readonly Ligne[]): Rich =>
+  `Retiens chaque forme : ${parLigne(lignes.map((l) => `${l.sujet.personne} ${forme(l.verbe, l.sujet.personne)}`))}.`;
 const enLigne = (x: PhraseEtreAvoir): Ligne => ({ sujet: x.sujet, verbe: x.verbe, fin: x.fin });
 
 function etreAvoirDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
     case 1: {
       const x = rng.pick(PHRASES_ETRE_AVOIR);
-      return qcmForme(rng, enLigne(x), 3, [DEF_PAR_COEUR, TABLE(x.verbe)]);
+      return qcmForme(rng, enLigne(x), 3, [TABLE(x.verbe)]);
     }
     case 2: {
       const v = rng.pick(['être', 'avoir'] as const);
-      return associer(rng, v, ['tu', 'il', 'nous', 'vous', 'ils'], [DEF_PAR_COEUR, TABLE(v)]);
+      return associer(rng, v, ['tu', 'il', 'nous', 'vous', 'ils'], (choisis) => [TABLE(v), chercher(choisis)]);
     }
     case 3: {
       const x = rng.pick(PHRASES_ETRE_AVOIR.filter((y) => y.sujet.personne !== 'je'));
-      return saisieForme(enLigne(x), [DEF_PAR_COEUR, TABLE(x.verbe)], []);
+      return saisieForme(enLigne(x), [TABLE(x.verbe)], []);
     }
     case 4: {
       const x = rng.pick(PHRASES_ETRE_AVOIR);
       const autre = AUTRE[x.verbe];
       return saisieForme(
         enLigne(x),
-        [`Ici, il faut le verbe « ${x.verbe} ».`, TABLE(x.verbe)],
+        [`Essaie « être » et « avoir » : seul « ${x.verbe} » donne une phrase correcte.`, TABLE(x.verbe)],
         [[forme(autre, x.sujet.personne), `C’est le verbe « ${autre} ». La phrase demande « ${x.verbe} ».`]],
         `Être ou avoir ? Écris le bon verbe au présent : « ${x.sujet.texte} … ${x.fin}. »`,
       );
@@ -468,7 +522,10 @@ function etreAvoirDraft(rng: Rng, level: Level): QuestionDraft {
           2,
         );
       const lignes = rng.shuffle([...de('être'), ...de('avoir')]).map(enLigne);
-      const q = texteATrous(lignes, [DEF_PAR_COEUR, TABLE('être'), TABLE('avoir')]);
+      const q = texteATrous(lignes, [
+        'Lis le verbe entre parenthèses : « être » ou « avoir ».',
+        formesParLigne(lignes),
+      ]);
       return { ...q, prompt: 'Lis le texte. Écris au présent « être » ou « avoir » comme indiqué à chaque ligne.' };
     }
   }
@@ -476,69 +533,117 @@ function etreAvoirDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 5. Verbes irréguliers fréquents ─────────────────────────
 
-const DEF_IRREGULIER = 'Ces verbes sont irréguliers : leur radical change souvent. On les apprend par cœur.';
+/** Une fin de phrase par verbe : un texte ne répète jamais un verbe. */
+const unParVerbe = (rng: Rng): Emploi[] =>
+  IRREGULIERS.map((v) => rng.pick(EMPLOIS_IRREGULIERS.filter(([x]) => x === v)));
 
 function irreguliersDraft(rng: Rng, level: Level): QuestionDraft {
   const [v, fin] = rng.pick(EMPLOIS_IRREGULIERS);
   switch (level) {
     case 1: {
       const s = rng.pick(SUJETS);
-      return qcmForme(rng, { sujet: s, verbe: v, fin }, 3, [DEF_IRREGULIER, TABLE(v)]);
+      return qcmForme(rng, { sujet: s, verbe: v, fin }, 3, [TABLE(v)]);
     }
     case 2: {
       const choisi = rng.pick(IRREGULIERS);
-      return associer(rng, choisi, PERSONNES, [DEF_IRREGULIER, TABLE(choisi)]);
+      return associer(rng, choisi, PERSONNES, (choisis) => [TABLE(choisi), chercher(choisis)]);
     }
     case 3: {
       const s = rng.pick(SUJETS.filter((x) => 'tu il nous'.split(' ').includes(x.personne)));
-      return saisieForme({ sujet: s, verbe: v, fin }, [DEF_IRREGULIER, TABLE(v)], []);
+      return saisieForme({ sujet: s, verbe: v, fin }, [TABLE(v)], []);
     }
     case 4: {
       const [piege, p, faux] = rng.pick(PIEGES_IRREGULIERS);
-      const suite = at(
-        EMPLOIS_IRREGULIERS.filter(([x]) => x === piege),
-        0,
-      )[1];
+      const suite = rng.pick(EMPLOIS_IRREGULIERS.filter(([x]) => x === piege))[1];
       const s = rng.pick(SUJETS.filter((x) => x.personne === p));
       return saisieForme(
         { sujet: s, verbe: piege, fin: suite },
-        [DEF_IRREGULIER, TABLE(piege)],
+        [`Méfie-toi : « ${piege} » est irrégulier. Retrouve sa forme par cœur.`, TABLE(piege)],
         [[faux, `« ${faux} » n’existe pas : « ${piege} » est irrégulier.`]],
         `Attention, piège ! Écris « ${piege} » au présent : « ${aTrouer(s, piege, suite)} »`,
       );
     }
-    default:
-      return texteATrous(lignesDe(rng, EMPLOIS_IRREGULIERS, 4), [DEF_IRREGULIER]);
+    default: {
+      const lignes = lignesDe(rng, unParVerbe(rng), 4);
+      return texteATrous(lignes, [
+        'Pense à chaque verbe irrégulier : tu l’as appris par cœur.',
+        formesParLigne(lignes),
+      ]);
+    }
   }
 }
 
 // ───────────────────────── 6. Verbes en -cer, -ger, -yer, -eler, -eter ─────────────────────────
 
 const REGLES_FAMILLES: Record<Famille, string> = {
-  cer: 'Devant le o de « -ons », le c prend une cédille (ç) : il garde le son « s ».',
-  ger: 'Devant le o de « -ons », on garde un e après le g : il garde le son « j ».',
-  yer: 'Devant une terminaison muette (e, es, ent), le y devient i. Avec nous et vous, le y reste.',
-  double: 'Devant une terminaison muette (e, es, ent), la consonne l ou t double.',
-  accent: 'Devant une terminaison muette (e, es, ent), le radical prend un è (accent grave).',
+  cer: 'Mets une cédille (ç) devant le o de « -ons » : le c garde le son « s ».',
+  ger: 'Garde un e après le g devant « -ons » : le g garde le son « j ».',
+  yer: 'Remplace le y par un i devant une terminaison muette : -e, -es, -ent.',
+  double: 'Écris deux fois la consonne l ou t devant une terminaison muette.',
+  accent: 'Mets un è (accent grave) dans le radical devant une terminaison muette.',
 };
 
 /** Personnes où la variation se voit. */
 const personnesQuiChangent = (f: Famille): readonly Personne[] => (f === 'cer' || f === 'ger' ? ['nous'] : MUETTES);
 const change = (x: Variation, p: Personne) => personnesQuiChangent(x.famille).includes(p);
-const inchange = (p: Personne) => `Avec « ${PRONOMS[p]} », le radical ne change pas : c’est celui de l’infinitif.`;
+const inchange = (p: Personne) => `Garde le radical de l’infinitif : avec « ${PRONOMS[p]} », il ne change pas.`;
 
-const doubleEcriture = (x: Variation, p: Personne): string[] =>
-  x.verbe === 'payer' && change(x, p) ? ['Avec « payer », on peut aussi garder le y : il paie ou il paye.'] : [];
+const payeAussi = (x: Variation, p: Personne): boolean => x.verbe === 'payer' && change(x, p);
+
+/** Ce qu'il faut observer sur la terminaison avant de décider. */
+const observer = (x: Variation, p: Personne): Rich => {
+  const t = TERMINAISONS_ER[p];
+  if (x.famille === 'cer' || x.famille === 'ger') {
+    return change(x, p)
+      ? `Regarde la terminaison « -${t} » : elle commence par un o.`
+      : `Regarde la terminaison « -${t} » : elle ne commence pas par un o.`;
+  }
+  return change(x, p)
+    ? `Repère la terminaison « -${t} » : elle est muette, on ne l’entend pas.`
+    : `Repère la terminaison « -${t} » : on l’entend.`;
+};
 
 const etapesVariation = (x: Variation, p: Personne): Rich[] => [
-  REGLES_FAMILLES[x.famille],
-  ...(change(x, p) ? [] : [inchange(p)]),
-  ...doubleEcriture(x, p),
+  observer(x, p),
+  change(x, p) ? REGLES_FAMILLES[x.famille] : inchange(p),
 ];
 
-/** Ce qui arrive au radical sur une ligne de texte : la règle si elle s'applique, sinon rien ne change. */
-const explicationVariation = (x: Variation, p: Personne): string =>
-  [change(x, p) ? REGLES_FAMILLES[x.famille] : inchange(p), ...doubleEcriture(x, p)].join(' ');
+/** Ce qu'on écrit de nouveau dans le radical, en très court. */
+const GESTES: Record<Famille, string> = {
+  cer: '« ç »',
+  ger: 'un e après le g',
+  yer: 'un i',
+  double: 'une consonne double',
+  accent: 'un è',
+};
+
+const enumerer = (x: readonly string[], lien: 'et' | 'ou'): string =>
+  x.length < 2 ? x.join('') : `${x.slice(0, -1).join(', ')} ${lien} ${x.at(-1)}`;
+
+interface LigneVariation extends Ligne {
+  readonly variation: Variation;
+}
+
+/** Bulles d'un texte : une par cause de changement (le son devant o, la terminaison muette). */
+function reglesTexte(lignes: readonly LigneVariation[]): Rich[] {
+  const changees = lignes.flatMap((l, i) =>
+    change(l.variation, l.sujet.personne) ? [{ n: String(i + 1), x: l.variation }] : [],
+  );
+  const bulle = (familles: readonly Famille[], cause: string): string[] => {
+    const ici = changees.filter((c) => familles.includes(c.x.famille));
+    if (ici.length === 0) return [];
+    const numeros = enumerer(
+      ici.map((c) => c.n),
+      'et',
+    );
+    const gestes = enumerer([...new Set(ici.map((c) => GESTES[c.x.famille]))], 'ou');
+    return [`${ici.length > 1 ? 'Lignes' : 'Ligne'} ${numeros}, ${cause} : utilise ${gestes}.`];
+  };
+  const bulles = [...bulle(['cer', 'ger'], 'devant le o'), ...bulle(['yer', 'double', 'accent'], 'terminaison muette')];
+  // Le cas contraire complète la dernière règle.
+  if (changees.length < lignes.length) bulles.push(`${bulles.pop()} Ailleurs, garde le radical.`);
+  return bulles;
+}
 
 /** Erreurs typiques : le radical de l'infinitif gardé à tort, ou la variation mise là où elle n'a rien à faire. */
 function piegesVariation(x: Variation, p: Personne): [string, string][] {
@@ -557,7 +662,11 @@ function piegesVariation(x: Variation, p: Personne): [string, string][] {
   ];
 }
 
-const INDICE_VARIATION = 'Regarde la terminaison : commence-t-elle par un o ? Est-elle muette ?';
+/** L'indice ne parle du o qu'aux verbes en -cer et -ger. */
+const indiceVariation = (f: Famille): string =>
+  f === 'cer' || f === 'ger'
+    ? 'Regarde la terminaison : commence-t-elle par un o ?'
+    : 'Dis le verbe à voix basse : entends-tu sa terminaison ?';
 
 function variationsDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -574,7 +683,7 @@ function variationsDraft(rng: Rng, level: Level): QuestionDraft {
       );
       const prompt =
         level === 1 ? `Quelle écriture est juste ? Verbe « ${x.verbe} » : « ${aTrouer(s, x.verbe, x.fin)} »` : q.prompt;
-      return { ...q, prompt, hint: INDICE_VARIATION };
+      return { ...q, prompt, hint: indiceVariation(x.famille) };
     }
     case 3:
     case 4: {
@@ -589,11 +698,12 @@ function variationsDraft(rng: Rng, level: Level): QuestionDraft {
           ? `Attention au radical ! Écris « ${x.verbe} » au présent : « ${aTrouer(s, x.verbe, x.fin)} »`
           : undefined,
       );
-      return { ...q, hint: INDICE_VARIATION };
+      return { ...q, hint: indiceVariation(x.famille) };
     }
     default: {
       const familles = pickN(rng, ['cer', 'ger', 'yer', 'double', 'accent'] as const, 4);
-      const sujets = [...SUJETS_GROUPES, ...SANS_JE];
+      // Deux groupes de noms au plus : la bulle qui les remplace reste courte.
+      const sujets = [...pickN(rng, SUJETS_GROUPES, 2), ...SANS_JE];
       // Trois lignes où la variation se voit ; la quatrième, au sujet libre, peut être un piège sans variation.
       const tirees = familles.map((f, i) => {
         const x = rng.pick(VARIATIONS.filter((y) => y.famille === f));
@@ -601,7 +711,8 @@ function variationsDraft(rng: Rng, level: Level): QuestionDraft {
         return { sujet, verbe: x.verbe, fin: x.fin, variation: x };
       });
       const lignes = rng.shuffle(tirees);
-      return texteATrous(lignes, [], (l) => explicationVariation(l.variation, l.sujet.personne));
+      const paye = lignes.some((l) => payeAussi(l.variation, l.sujet.personne));
+      return texteATrous(lignes, reglesTexte(lignes), paye ? ' « paie » ou « paye » sont justes.' : '');
     }
   }
 }
@@ -615,6 +726,9 @@ interface Notion {
   readonly factId: string;
   readonly faits: readonly string[];
   readonly verbes: readonly Verbe[];
+  readonly sens: Sens;
+  /** 2 quand les énoncés ou les réponses ont changé depuis la première publication. */
+  readonly version: 1 | 2;
   readonly generate: Skill['generate'];
 }
 
@@ -622,12 +736,13 @@ const skill = (n: Notion): Skill => ({
   id: n.id,
   title: n.title,
   levels: 5,
-  version: 1,
+  version: n.version,
   lesson: {
     memo: n.memo,
     source: programme(n.factId),
-    sources: sourcesPresent([n.factId, ...n.faits], n.verbes),
+    sources: [...new Set([...sourcesPresent([n.factId, ...n.faits], n.verbes), n.sens.source])],
   },
+  sens: [n.sens],
   generate: n.generate,
 });
 
@@ -644,6 +759,8 @@ export const FCM1_PRESENT: readonly Skill[] = [
     factId: 'radicaux-terminaisons',
     faits: ['radical', 'terminaison', 'marques-personne', 'groupe-1'],
     verbes: VERBES_ER,
+    sens: SENS_PRESENT.radical,
+    version: 2,
     generate: radicalDraft,
   }),
   skill({
@@ -656,6 +773,8 @@ export const FCM1_PRESENT: readonly Skill[] = [
     factId: 'marques-personne',
     faits: ['groupe-1', 'aller', 'a-memoriser'],
     verbes: VERBES_ER,
+    sens: SENS_PRESENT.premierGroupe,
+    version: 1,
     generate: presentErDraft,
   }),
   skill({
@@ -668,6 +787,8 @@ export const FCM1_PRESENT: readonly Skill[] = [
     factId: 'a-memoriser',
     faits: ['groupe-2', 'partir', 'marques-personne'],
     verbes: [...verbesDe(EMPLOIS_IR), ...IR_AUTRES, ...VERBES_ER],
+    sens: SENS_PRESENT.deuxiemeGroupe,
+    version: 2,
     generate: presentIrDraft,
   }),
   skill({
@@ -680,6 +801,8 @@ export const FCM1_PRESENT: readonly Skill[] = [
     factId: 'a-memoriser',
     faits: ['etre-avoir', 'plusieurs-radicaux', 'header-etre', 'header-avoir'],
     verbes: ['être', 'avoir'],
+    sens: SENS_PRESENT.etreAvoir,
+    version: 2,
     generate: etreAvoirDraft,
   }),
   skill({
@@ -690,8 +813,10 @@ export const FCM1_PRESENT: readonly Skill[] = [
       'Pièges à retenir : vous faites, vous dites, ils font, ils vont, ils prennent.',
     ],
     factId: 'a-memoriser',
-    faits: ['aller', 'plusieurs-radicaux', 'header-faire', 'header-aller'],
+    faits: ['aller', 'plusieurs-radicaux', 'header-faire', 'header-aller', 'je-puis'],
     verbes: IRREGULIERS,
+    sens: SENS_PRESENT.irreguliers,
+    version: 2,
     generate: irreguliersDraft,
   }),
   skill({
@@ -704,6 +829,8 @@ export const FCM1_PRESENT: readonly Skill[] = [
     factId: 'variations-radical',
     faits: ['cedille', 'g-doux', ...new Set(VARIATIONS.map((x) => x.fait))],
     verbes: VARIATIONS.map((x) => x.verbe),
+    sens: SENS_PRESENT.variations,
+    version: 2,
     generate: variationsDraft,
   }),
 ];

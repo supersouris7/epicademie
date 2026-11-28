@@ -245,6 +245,8 @@ export const SOURCES: readonly Source[] = [
   academie('ne', 'ne'),
   academie('jamais', 'jamais'),
   academie('auxiliaire', 'auxiliaire'),
+  { ...academie('futur', 'futur'), consultedOn: '2026-11-28' },
+  { ...academie('participe', 'participe'), consultedOn: '2026-11-28' },
   // Lot fr-6e-04 : le « s » de l’impératif devant « en » (article du pronom).
   { ...academie('en', 'en'), url: 'https://www.cnrtl.fr/definition/academie9/en/pronom', consultedOn: '2026-11-26' },
   // Lot fr-cm1-09 : vocabulaire.
@@ -531,6 +533,15 @@ export const SOURCES: readonly Source[] = [
   { ...academie('article', 'article'), consultedOn: '2026-11-28' },
   { ...academie('conjonction', 'conjonction'), consultedOn: '2026-11-28' },
   { ...academie('adverbe', 'adverbe'), consultedOn: '2026-11-28' },
+  // Repasse rp-fr-cm1-05 (le groupe nominal) : notice étymologique.
+  ...['pronom'].map((word) => ({
+    id: `cnrtl-etym-${word}`,
+    title: `Portail lexical, étymologie de « ${word} »`,
+    publisher: 'CNRTL (CNRS, ATILF)',
+    url: `https://www.cnrtl.fr/etymologie/${word}`,
+    textDate: '2026',
+    consultedOn: '2026-11-28',
+  })),
   // Lot fr-cm1-11 (lecture)
   academie('ou', 'où'),
   academie('quand', 'quand'),

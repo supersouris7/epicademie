@@ -135,7 +135,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
   {
     id: 'verbe-conjugue',
     word: 'verbe conjugué',
-    forms: ['verbes conjugués', 'conjugué', 'conjugués', 'conjugaison'],
+    forms: ['verbes conjugués', 'conjugué', 'conjugués', 'conjugaison', 'conjuguer'],
     definition: 'Verbe dont la forme change avec le sujet et le temps.',
     example: 'Nous mangeons. (« mangeons » est conjugué)',
   },
@@ -513,6 +513,20 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['cédilles'],
     definition: 'Le petit signe sous le c (ç) : il dit de prononcer « s » devant a, o ou u.',
     example: 'nous avançons',
+  },
+  {
+    id: 'consonne',
+    word: 'consonne',
+    forms: ['consonnes'],
+    definition: 'Toute lettre qui n’est pas une voyelle, comme l, t ou g.',
+    example: 'Dans « jeter », le t est une consonne.',
+  },
+  {
+    id: 'accent-grave',
+    word: 'accent grave',
+    forms: ['accents graves'],
+    definition: 'Le petit trait penché sur une lettre, comme dans è.',
+    example: 'je lève',
   },
   {
     id: 'terminaison-muette',
