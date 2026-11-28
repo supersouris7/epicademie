@@ -348,7 +348,7 @@ const document: NotionBrevet = {
     libre(
       P.confronter,
       'Un élève met un document face à sa leçon. Écris le verbe à l’infinitif qui nomme ce geste.',
-      ['confronter'],
+      ['confronter', 'comparer'],
       [
         ['extraire', 'Extraire, c’est relever une information dans le document.'],
         ['identifier', 'Identifier, c’est donner nature, auteur et date.'],

@@ -769,7 +769,7 @@ const frise: NotionBrevet = {
     ),
     fait(
       P.moyenAge,
-      ['Quelles dates encadrent le Moyen Âge ?', '476 et 1453'],
+      ['Selon ce cours, quelles dates encadrent le Moyen Âge ?', '476 et 1453'],
       [
         ['476 et 1789', '1789 termine les Temps modernes.'],
         ['800 et 1453', '800 est le couronnement de Charlemagne, déjà au Moyen Âge.'],
