@@ -139,4 +139,12 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'acm1-corps', version: 2, lot: 'rp-an-cm1-04', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'acm1-vetements', version: 2, lot: 'rp-an-cm1-04', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'acm1-genitif', version: 2, lot: 'rp-an-cm1-04', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a4-preterit-simple', version: 1, lot: 'an-4e-01', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a4-preterit-be-ing', version: 1, lot: 'an-4e-01', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a4-choisir-passe', version: 1, lot: 'an-4e-01', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a4-marqueurs-passe', version: 1, lot: 'an-4e-01', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a4-pp-formation', version: 1, lot: 'an-4e-01', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a4-pp-for-since', version: 1, lot: 'an-4e-01', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a4-pp-ou-preterit', version: 1, lot: 'an-4e-01', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a4-pp-ever-yet', version: 1, lot: 'an-4e-01', date: '2026-11-28', verdict: 'ok' },
 ];
