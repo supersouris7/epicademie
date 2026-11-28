@@ -170,4 +170,10 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'acm1-consignes', version: 2, lot: 'rp-an-cm1-06', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'acm1-mots-cles', version: 2, lot: 'rp-an-cm1-06', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'acm1-reperes-uk', version: 2, lot: 'rp-an-cm1-06', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'acm1-couleurs', version: 2, lot: 'rp-an-cm1-03', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'acm1-jours', version: 2, lot: 'rp-an-cm1-03', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'acm1-mois', version: 2, lot: 'rp-an-cm1-03', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'acm1-saisons', version: 2, lot: 'rp-an-cm1-03', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'acm1-date', version: 2, lot: 'rp-an-cm1-03', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'acm1-meteo', version: 2, lot: 'rp-an-cm1-03', date: '2026-11-28', verdict: 'ok' },
 ];

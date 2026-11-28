@@ -176,4 +176,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'fcm1-conjonctions-coordination', version: 2, lot: 'rp-fr-cm1-04', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'fcm1-adverbes', version: 2, lot: 'rp-fr-cm1-04', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'fcm1-pronoms-personnels', version: 2, lot: 'rp-fr-cm1-04', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-radical-terminaison', version: 2, lot: 'rp-fr-cm1-07', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-present-ir', version: 2, lot: 'rp-fr-cm1-07', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-etre-avoir', version: 2, lot: 'rp-fr-cm1-07', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-present-irreguliers', version: 2, lot: 'rp-fr-cm1-07', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-present-variations', version: 2, lot: 'rp-fr-cm1-07', date: '2026-11-28', verdict: 'ok' },
 ];
