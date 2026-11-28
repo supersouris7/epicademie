@@ -1267,4 +1267,25 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Un temps qui dit ce qui arriverait, par exemple après « si ».',
     example: 'Si je le pouvais, je viendrais.',
   },
+  {
+    id: 'accord',
+    word: 'accord',
+    forms: ['accords', 'accorder', 's’accorde', 's’accordent', 'accordé'],
+    definition: 'Quand un mot change pour suivre un autre mot : son genre, son nombre ou sa personne.',
+    example: 'des portes vertes',
+  },
+  {
+    id: 'marque',
+    word: 'marque',
+    forms: ['marques'],
+    definition: 'Une ou plusieurs lettres qui montrent le genre, le nombre ou la personne d’un mot.',
+    example: 'Le s dans « des sacs ».',
+  },
+  {
+    id: 'exception',
+    word: 'exception',
+    forms: ['exceptions'],
+    definition: 'Un mot qui ne suit pas la règle habituelle.',
+    example: 'un bal, des bals',
+  },
 ];
