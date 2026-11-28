@@ -134,12 +134,35 @@ describe('géographie cm1 — Se loger, travailler, avoir des loisirs', () => {
       ['La journée d’Amir', 1, ['fabrication', 'de fabrication']],
       ['Le matin de Léa', 0, ['clinique', 'la clinique']],
       ['Des vélos en série', 0, ['atelier', 'l’atelier']],
-      ['Des vélos en série', 1, ['employée', 'salariée']],
     ];
     for (const [titre, rang, mots] of refus) {
       for (const mot of mots) expect(acceptes(titre, rang), `${titre} : ${mot}`).not.toContain(mot);
     }
     const libres = NOTIONS.flatMap((n) => n.libres.flatMap((l) => l.accepted));
     for (const mot of ['voyage', 'paysan', 'paysanne', 'clinique']) expect(libres, mot).not.toContain(mot);
+  });
+
+  it('relecture : les bonnes réponses naturelles sont acceptées', () => {
+    const docs = NOTIONS.flatMap((n) => n.docs);
+    const justes: readonly [string, number, readonly string[]][] = [
+      ['La journée de Nina', 1, ['au stade', 'dans un stade', 'un stade d’athlétisme']],
+      ['La journée de Nina', 2, ['mobilité']],
+      ['La semaine de Karim', 0, ['pratiquer', 'pratique']],
+      ['Des vélos en série', 1, ['salariée', 'une employée']],
+    ];
+    for (const [titre, rang, mots] of justes) {
+      const l = docs.find((d) => d.title === titre)!.qs[rang]!;
+      const question = { answer: { kind: 'text' as const, accepted: l.accepted }, traps: l.traps };
+      for (const text of mots)
+        expect(check(question as never, { kind: 'text', text }).correct, `${titre} : ${text}`).toBe(true);
+    }
+  });
+
+  it('relecture : consignes et aides compréhensibles seul', () => {
+    const [urbains, , logement, travail] = NOTIONS;
+    expect(urbains!.faits.find((f) => f.a === 'me déplacer')!.q).toContain('Tu veux aller au stade de ta ville');
+    expect(travail!.libres.find((l) => l.accepted.includes('hôpital'))!.q).toContain('établissement public');
+    const resider = logement!.libres.find((l) => l.accepted.includes('résider'))!;
+    expect([resider.indice, ...resider.etapes].join(' ')).not.toMatch(/programme|se réduit/);
   });
 });

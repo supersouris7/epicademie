@@ -29,7 +29,13 @@ const IMMEUBLE = [
   ...avec(FEMININ, 'résidence', 'residence'),
 ];
 const GARE = [...avec(FEMININ, 'gare'), 'gare ferroviaire', 'la gare ferroviaire', 'gare SNCF', 'la gare SNCF'];
-const STADE = [...avec(MASCULIN, 'stade'), 'stade de sport', 'terrain de sport', 'un terrain de sport'];
+const STADE = [
+  ...avec(MASCULIN, 'stade', 'stade d’athlétisme', 'stade d’athletisme'),
+  ...avec(['au ', 'dans un ', 'dans le '], 'stade', 'stade d’athlétisme', 'stade d’athletisme'),
+  'stade de sport',
+  'terrain de sport',
+  'un terrain de sport',
+];
 const CINEMA = [
   ...avec(MASCULIN, 'cinéma', 'cinema', 'ciné', 'cine'),
   ...avec(FEMININ, 'salle de cinéma', 'salle de cinema'),
@@ -41,6 +47,7 @@ const DEPLACEMENT = [
   'se deplacer',
   'se déplace',
   'elle se déplace',
+  ...avec(FEMININ, 'mobilité', 'mobilite'),
 ];
 const TOURISTE = [
   ...avec(['un ', 'une ', 'le ', 'la '], 'touriste'),
@@ -98,7 +105,7 @@ const LOISIRS = [
   'les jeux',
 ];
 const HABITER = ['habiter', 'habite', 'elle habite', 'habiter un lieu', 'vivre', 'vit', 'elle vit'];
-const PRATIQUER = ['pratique', 'il pratique'];
+const PRATIQUER = ['pratique', 'il pratique', 'pratiquer'];
 const RESIDER = ['résider', 'resider', 'loger', 'se loger', 'demeurer'];
 const QUOTIDIEN = ['quotidien', 'quotidienne', 'quotidiens', 'journalier', 'journalière'];
 const USINE = [...avec(['une ', 'l’'], 'usine'), ...avec(FEMININ, 'fabrique', 'manufacture')];
@@ -107,7 +114,8 @@ const BOULANGER = [...avec(MASCULIN, 'boulanger'), ...avec(FEMININ, 'boulangère
 const OUVRIER = [
   ...avec(['un ', 'l’'], 'ouvrier'),
   ...avec(['une ', 'l’'], 'ouvrière', 'ouvriere'),
-  ...avec(FEMININ, 'monteuse', 'assembleuse'),
+  ...avec(FEMININ, 'monteuse', 'assembleuse', 'salariée', 'salariee'),
+  ...avec(['une ', 'l’'], 'employée', 'employee'),
 ];
 const PRODUCTION = [...avec(FEMININ, 'production'), 'de production'];
 
@@ -199,7 +207,7 @@ const espacesUrbains: NotionGuidee = {
     },
     {
       ...P.actes,
-      q: 'Ton école et le stade sont loin l’un de l’autre. Que dois-tu faire ?',
+      q: 'Tu es à l’école. Tu veux aller au stade de ta ville, qui est loin. Que dois-tu faire ?',
       a: 'me déplacer',
       wrong: [
         { label: 'changer de logement', why: 'Aller au stade ne demande pas de déménager.' },
@@ -330,6 +338,9 @@ const espacesUrbains: NotionGuidee = {
           traps: pieges(
             ['gymnase', 'Un gymnase est une salle fermée, sans grande piste à gradins.'],
             ['école', 'Elle va à l’école le matin, pas pour cette course.'],
+            ['piste', 'La piste est une partie du lieu. Nomme le grand lieu qui l’entoure.'],
+            ['la piste', 'La piste est une partie du lieu. Nomme le grand lieu qui l’entoure.'],
+            ['sur la piste', 'La piste est une partie du lieu. Nomme le grand lieu qui l’entoure.'],
           ),
           indice: 'Pense à un grand terrain pour le sport.',
           etapes: ['Lis la dernière ligne du texte.', 'Trouve le lieu de sport avec piste et gradins.'],
@@ -809,8 +820,8 @@ const logement: NotionGuidee = {
         ['habiter', 'Habiter est plus large : c’est aussi pratiquer les lieux.'],
         ['voyager', 'Voyager, c’est se déplacer.'],
       ),
-      indice: 'Le programme oppose ce verbe à « habiter ».',
-      etapes: ['Pense à « habiter ne se réduit pas à … ».', 'Écris le verbe qui parle seulement du domicile.'],
+      indice: 'Pense à ton domicile, ton adresse.',
+      etapes: ['Pense à l’adresse de ta maison.', 'Écris le verbe qui parle seulement du domicile.'],
     },
     {
       ...P.pratiquer,
@@ -1102,7 +1113,7 @@ const travail: NotionGuidee = {
     },
     {
       ...P.hopital,
-      q: 'Écris le nom de l’établissement qui reçoit les malades et les blessés.',
+      q: 'Écris le nom de l’établissement public qui reçoit les malades et les blessés.',
       accepted: HOPITAL,
       traps: pieges(['pharmacie', 'La pharmacie vend des médicaments.'], ['école', 'L’école sert à apprendre.']),
       indice: 'Des médecins y soignent jour et nuit.',
