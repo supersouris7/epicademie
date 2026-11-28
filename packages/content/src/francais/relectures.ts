@@ -158,4 +158,10 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'fcm1-groupe-sujet', version: 2, lot: 'rp-fr-cm1-02', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'fcm1-types-sujets', version: 2, lot: 'rp-fr-cm1-02', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'fcm1-nom-ou-verbe', version: 2, lot: 'rp-fr-cm1-02', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-genre-nombre', version: 2, lot: 'rp-fr-cm1-06', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-pluriels', version: 2, lot: 'rp-fr-cm1-06', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-feminin', version: 2, lot: 'rp-fr-cm1-06', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-accord-gn', version: 2, lot: 'rp-fr-cm1-06', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-accord-sujet-verbe', version: 2, lot: 'rp-fr-cm1-06', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-participe-etre', version: 2, lot: 'rp-fr-cm1-06', date: '2026-11-28', verdict: 'ok' },
 ];
