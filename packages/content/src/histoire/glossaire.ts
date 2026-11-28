@@ -3390,7 +3390,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     word: 'baby-boom',
     forms: ['baby-boom', 'baby boom'],
     definition: 'Une période où les naissances sont très nombreuses.',
-    example: 'En 1974, le baby-boom est terminé.',
+    example: 'Pendant le baby-boom, il naît beaucoup d’enfants.',
   },
   {
     id: 'puissance-paternelle',

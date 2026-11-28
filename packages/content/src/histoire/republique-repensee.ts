@@ -107,7 +107,6 @@ const MUNICIPALES = [
   'des élections municipales',
   'elections municipales',
   'les elections municipales',
-  'municipale',
 ];
 
 // ——— Notion 1 : refonder la République ———
@@ -182,7 +181,7 @@ const refonder: NotionGuidee = {
         w('au référendum de 1958', 'Les femmes votent bien avant la Ve République.'),
         w('aux élections législatives de 1936', 'En 1936, les femmes ne peuvent pas voter.'),
       ],
-      gap: ['En 1945, les femmes votent pour la première fois, aux élections ', '.', ['municipales', 'municipale']],
+      gap: ['En 1945, les femmes votent pour la première fois, aux élections ', '.', ['municipales']],
       indice: 'Ce premier vote a lieu au printemps, juste après le texte de 1944.',
       etapes: ['Pense au printemps qui suit la Libération.', 'Cherche l’élection des conseils de chaque commune.'],
     },
@@ -968,8 +967,8 @@ const societe: NotionGuidee = {
       a: 'pour la reconstruction puis la croissance des Trente Glorieuses',
       wrong: [
         w(
-          'parce que les Français refusent de travailler',
-          'Le pays manque de main-d’œuvre, d’où l’appel aux immigrés.',
+          'parce que les usines ferment partout en France',
+          'Après 1945, les usines recrutent : le pays manque de main-d’œuvre.',
         ),
         w('parce que la guerre continue en France', 'La guerre est terminée en 1945.'),
         w('pour réduire le nombre de travailleurs', 'On fait au contraire appel à plus de main-d’œuvre.'),

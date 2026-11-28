@@ -111,11 +111,13 @@ export const PREUVES = {
   autoriteParentale: sphere(
     'La loi n° 70-459 du 4 juin 1970 supprime le statut de "chef de famille" du code civil et substitue à la notion de puissance paternelle celle d’autorité parentale commune au père et à la mère.',
   ),
-  mlf: chrono('Naissance du Mouvement de libération des femmes (MLF)'),
+  mlf: chrono('26 août 1970 Naissance du Mouvement de libération des femmes (MLF)'),
   salaire: chrono('qui pose le principe de l’égalité de rémunération entre les hommes et les femmes'),
   majorite: voter('à l’abaissement de la majorité de 21 à 18 ans en 1974'),
   veil: sphere(
     'la loi n° 75-17 du 17 janvier 1975, dite "loi Veil", relative à l\'interruption volontaire de la grossesse (IVG) dépénalise l’avortement',
   ),
-  divorce: chrono('portant réforme du divorce, qui autorise le divorce par consentement mutuel'),
+  divorce: chrono(
+    '11 juillet 1975 Loi n° 75-617 portant réforme du divorce, qui autorise le divorce par consentement mutuel',
+  ),
 } satisfies Record<string, Preuve & { readonly source: string }>;
