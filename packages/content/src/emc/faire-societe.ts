@@ -201,19 +201,55 @@ const reglesLois: Notion = {
       avance: true,
     },
     {
-      q: 'Dans quelle réunion de l’école les élèves peuvent-ils discuter et voter ensemble ?',
-      a: 'au conseil d’élèves',
+      q: 'Quelle réunion d’élèves est un exemple de démocratie à l’école ?',
+      a: 'le conseil d’élèves',
       wrong: [
-        { label: 'à la récréation', why: 'À la récréation, on joue : ce n’est pas une réunion pour décider.' },
-        { label: 'à la cantine', why: 'À la cantine, on mange : ce n’est pas une réunion pour voter.' },
-        { label: 'pendant la dictée', why: 'Pendant la dictée, chacun écrit seul : personne ne vote.' },
+        { label: 'le conseil municipal', why: 'Le conseil municipal réunit les élus de la commune, pas les élèves.' },
+        { label: 'la réunion de parents', why: 'Cette réunion est celle des parents, pas celle des élèves.' },
+        { label: 'la récréation', why: 'La récréation est un temps de jeu, pas une réunion d’élèves.' },
       ],
-      gap: ['Quand les écoliers votent ensemble, ils se réunissent en conseil d’', '.', ['élèves', 'eleves']],
+      gap: ['Un exemple de démocratie à l’école est le conseil d’', '.', ['élèves', 'eleves']],
       quote: SCOLAIRE,
       explain: 'Le conseil d’élèves est un exemple de démocratie à l’école.',
       etapes: [
-        'Pense au moment où la classe parle de sa propre vie.',
-        'Repère la réunion où l’on donne son avis puis où l’on vote.',
+        'Pense à la réunion qui concerne les écoliers eux-mêmes.',
+        'Cherche son nom : il commence par « conseil ».',
+      ],
+    },
+    {
+      q: 'Une championne et son voisin font la même faute. Que doit faire la loi ?',
+      a: 'les traiter de la même façon',
+      wrong: [
+        {
+          label: 'punir seulement le voisin',
+          why: 'La loi vaut aussi pour une championne : elle est la même pour tous.',
+        },
+        { label: 'excuser la championne', why: 'Être connue ne permet pas d’échapper à la loi.' },
+        { label: 'laisser le plus fort choisir', why: 'La loi du plus fort n’est pas la même pour tous.' },
+      ],
+      gap: ['La loi doit être la ', ' pour tous, soit qu’elle protège, soit qu’elle punisse.', ['même', 'meme']],
+      quote: LOI_POUR_TOUS,
+      from: DDHC,
+      explain: 'La loi doit être la même pour tous, pour protéger comme pour punir.',
+      etapes: [
+        'Compare les deux personnes : leur faute est identique.',
+        'Demande-toi si être connu doit changer la réponse de la loi.',
+      ],
+    },
+    {
+      q: 'Au parc, quel geste montre du civisme ?',
+      a: 'jeter son papier à la poubelle',
+      wrong: [
+        { label: 'laisser son papier dans l’herbe', why: 'Ce geste salit le parc, qui sert à tout le monde.' },
+        { label: 'abîmer un banc', why: 'Abîmer un banc prive les autres : le civisme pense à tous.' },
+        { label: 'garder la balançoire pour soi', why: 'Penser seulement à soi n’aide pas les autres.' },
+      ],
+      gap: ['Au parc, jeter son papier à la poubelle, c’est agir pour le ', ' public.', ['bien']],
+      quote: CIVISME,
+      explain: 'Jeter son papier à la poubelle sert le bien de tous et respecte les règles.',
+      etapes: [
+        'Imagine le parc après le passage de nombreux enfants.',
+        'Choisis le geste qui le laisse agréable pour tout le monde.',
       ],
     },
   ],
@@ -270,7 +306,7 @@ const reglesLois: Notion = {
       ],
     },
     {
-      q: 'Les écoliers se réunissent pour discuter de la vie de l’école et voter. Écris le nom de cette réunion, qui commence par « conseil ».',
+      q: 'Des écoliers ont leur réunion, un exemple de démocratie à l’école. Écris son nom, qui commence par « conseil ».',
       accepted: ecritures(
         'conseil d’élèves',
         'le conseil d’élèves',
@@ -280,11 +316,11 @@ const reglesLois: Notion = {
       ),
       traps: [
         { text: 'conseil municipal', why: 'Le conseil municipal réunit les élus de la commune, pas les écoliers.' },
-        { text: 'récréation', why: 'À la récréation, on joue : on ne se réunit pas pour voter.' },
+        { text: 'récréation', why: 'La récréation est un temps de jeu, pas une réunion d’élèves.' },
       ],
       quote: SCOLAIRE,
-      explain: 'La réunion où les écoliers discutent et votent est le conseil d’élèves.',
-      etapes: ['Pense à la réunion où les écoliers donnent leur avis.', 'Écris les trois mots de son nom.'],
+      explain: 'Le conseil d’élèves est un exemple de démocratie à l’école.',
+      etapes: ['Pense à la réunion qui concerne les écoliers eux-mêmes.', 'Écris les trois mots de son nom.'],
     },
     {
       q: 'Dans tout le pays, chacun doit suivre ce texte, qui protège et qui punit. Écris son nom, en trois lettres.',
@@ -341,7 +377,7 @@ const reglesLois: Notion = {
           etapes: ['Cherche ce que fait la classe après les idées.', 'Écris le nom de cette façon de choisir.'],
         },
         {
-          q: 'Quel nom porte la réunion où des élèves discutent et décident ? Écris-le.',
+          q: 'La réunion de Mila est un exemple de démocratie à l’école. Écris son nom, qui commence par « conseil ».',
           accepted: ecritures(
             'conseil d’élèves',
             'le conseil d’élèves',
@@ -350,7 +386,7 @@ const reglesLois: Notion = {
             'le conseil des élèves',
           ),
           traps: [
-            { text: 'récréation', why: 'À la récréation, on joue : on ne décide pas pour la classe.' },
+            { text: 'récréation', why: 'La récréation est un temps de jeu, pas une réunion d’élèves.' },
             { text: 'conseil municipal', why: 'Le conseil municipal réunit les élus de la commune.' },
           ],
           quote: SCOLAIRE,
@@ -587,11 +623,7 @@ const respectAutrui: Notion = {
         },
         { label: 'les idées de ses amis seulement', why: 'Le respect vaut aussi pour ceux qui ne sont pas tes amis.' },
       ],
-      gap: [
-        'Dans un groupe, on respecte les autres dans leur ',
-        '.',
-        ['diversité', 'diversite', 'différence', 'difference'],
-      ],
+      gap: ['Dans un groupe, on respecte les autres dans leur ', '.', ['diversité', 'diversite']],
       quote: DIVERSITE,
       explain: 'On respecte les autres dans leur diversité : croyances, idées, convictions.',
       etapes: [
@@ -652,7 +684,7 @@ const respectAutrui: Notion = {
       etapes: ['Pense à un geste qui gêne quelqu’un dans le bus.', 'Écris le nom de ce genre de geste.'],
     },
     {
-      q: 'Aya tient la porte et salue la gardienne. Écris le nom de ces bonnes manières, en un mot.',
+      q: 'Aya tient la porte et salue la gardienne. Écris le nom de ces bonnes manières, en un seul mot.',
       accepted: [
         'politesse',
         'la politesse',
@@ -806,7 +838,7 @@ const respectAutrui: Notion = {
       ],
       qs: [
         {
-          q: 'Un seul des deux garçons a de bonnes manières. Écris leur nom, en un mot.',
+          q: 'Un seul des deux garçons a de bonnes manières. Écris le nom de ces bonnes manières, en un mot.',
           accepted: ecritures(
             'politesse',
             'la politesse',
@@ -915,7 +947,7 @@ const egaliteDignite: Notion = {
       a: 'l’égalité en droit',
       wrong: [
         { label: 'l’égalité de richesse', why: 'La loi qui protège ne donne pas à chacun le même argent.' },
-        { label: 'l’égalité des goûts', why: 'Être égaux ne veut pas dire aimer les mêmes choses.' },
+        { label: 'l’égalité de réussite', why: 'La loi qui protège ne donne pas à chacun la même réussite.' },
         { label: 'l’égalité des opinions', why: 'On peut penser autrement. Ici, on parle de la protection de la loi.' },
       ],
       gap: ['La loi protège chacun de la même façon : c’est l’égalité en ', '.', ['droit', 'droits']],
@@ -969,7 +1001,7 @@ const egaliteDignite: Notion = {
       etapes: ['Regarde la seule raison du refus.', 'Demande-toi si un garçon aurait été traité pareil.'],
     },
     {
-      q: 'Quel mot désigne le fait d’admettre chez les autres des idées différentes des tiennes ?',
+      q: 'Quel mot désigne le fait d’accepter chez les autres des idées différentes des tiennes ?',
       a: 'la tolérance',
       wrong: [
         {
@@ -1171,7 +1203,7 @@ const egaliteDignite: Notion = {
       ],
       qs: [
         {
-          q: 'Max ne refuse rien à Lou, mais il la blesse. Quels mots de la leçon nomment son acte ? Utilise « personne ».',
+          q: 'Max n’écarte pas Lou, mais il la blesse. Quelle expression de la leçon nomme son acte ? Elle contient « personne ».',
           accepted: ecritures(
             'atteinte à la personne',
             'une atteinte à la personne',
@@ -1402,7 +1434,7 @@ const fraternite: Notion = {
       etapes: ['Pense à un enfant qui garde tous les ballons pour lui.', 'Écris le nom de cette attitude.'],
     },
     {
-      q: 'Sara porte les courses d’un voisin âgé, sans rien attendre. Écris le mot de la leçon pour cette attitude, contraire de l’égoïsme.',
+      q: 'Sara porte les courses d’un voisin âgé, sans rien attendre. Écris le mot de la leçon, commençant par A, pour cette attitude.',
       accepted: ecritures('altruisme', 'l’altruisme', 'de l’altruisme'),
       traps: [
         { text: 'égoïsme', why: 'L’égoïsme pense surtout à soi : c’est le contraire.' },
@@ -1555,7 +1587,7 @@ const fraternite: Notion = {
           etapes: ['Regarde ce que Jules fait des pièces.', 'Écris le nom de cette attitude.'],
         },
         {
-          q: 'Écris le mot de la leçon pour l’attitude de Rose, contraire de celle de Jules.',
+          q: 'Écris le mot de la leçon, commençant par A, pour l’attitude de Rose envers les petits.',
           accepted: ecritures('altruisme', 'l’altruisme', 'de l’altruisme'),
           traps: [
             { text: 'égoïsme', why: 'C’est l’attitude de Jules. Rose fait le contraire.' },

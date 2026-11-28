@@ -89,8 +89,8 @@ describe('emc cm1 — Faire société', () => {
     }
   });
 
-  it.each(FAIRE_SOCIETE_SKILLS)('$id : au moins 6 énoncés distincts aux niveaux 4 et 5', (skill) => {
-    for (const level of [4, 5] as const) {
+  it.each(FAIRE_SOCIETE_SKILLS)('$id : au moins 6 énoncés distincts aux niveaux 1, 4 et 5', (skill) => {
+    for (const level of [1, 4, 5] as const) {
       const prompts = new Set(questions(skill.id, level, 30).map((q) => q.prompt));
       expect(prompts.size, `niveau ${level}`).toBeGreaterThanOrEqual(6);
     }
@@ -131,7 +131,7 @@ describe('emc cm1 — Faire société', () => {
 
   it.each([
     ['emcm1-respect-autrui', 'penser comme Paul', 'diversité'],
-    ['emcm1-egalite-dignite', 'Max ne refuse rien', 'atteinte à la personne'],
+    ['emcm1-egalite-dignite', 'Max n’écarte pas Lou', 'atteinte à la personne'],
   ])('%s : le niveau 5 (%s) pose un autre énoncé que le niveau 4', (id, mark, answer) => {
     const q = saisie(id, 5, mark);
     expect(check(q, { kind: 'text', text: answer }).correct).toBe(true);
@@ -160,6 +160,25 @@ describe('emc cm1 — Faire société', () => {
       q.answer.kind === 'choice' ? q.answer.options : [],
     );
     expect(options.join(' ')).not.toMatch(/trac|les règles et les lois|club de sport/);
+  });
+
+  it('ne dit pas que le conseil d’élèves vote ou décide', () => {
+    const asked = LEVELS.flatMap((level) => questions('emcm1-regles-lois', level)).filter((q) =>
+      /réunion|conseil d/.test(q.prompt),
+    );
+    expect(asked.length).toBeGreaterThan(0);
+    for (const q of asked) expect([q.prompt, q.hint, ...q.steps].join(' ')).not.toMatch(/vot|décid/i);
+  });
+
+  it('refuse « différence » dans le trou sur la diversité', () => {
+    const q = questions('emcm1-respect-autrui', 3).find((x) => x.prompt.includes('dans leur'))!;
+    expect(check(q, { kind: 'cloze', answers: ['diversité'] }).correct).toBe(true);
+    expect(check(q, { kind: 'cloze', answers: ['différence'] }).correct).toBe(false);
+  });
+
+  it('demande sans ambiguïté le nom des bonnes manières chez la voisine de Malo', () => {
+    const q = saisie('emcm1-respect-autrui', 5, 'Un seul des deux garçons');
+    expect(q.prompt).toContain('Écris le nom de ces bonnes manières, en un mot.');
   });
 
   it.each(FAIRE_SOCIETE_SKILLS)('$id : un indice propre à chaque saisie', (skill) => {
