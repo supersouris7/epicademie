@@ -118,4 +118,28 @@ describe('géographie cm1 — Se loger, travailler, avoir des loisirs', () => {
       }
     }
   });
+
+  it('relecture : les mots hors contexte ne sont plus acceptés', () => {
+    const acceptes = (titre: string, rang: number) =>
+      NOTIONS.flatMap((n) => n.docs).find((d) => d.title === titre)!.qs[rang]!.accepted;
+    const refus: readonly [string, number, readonly string[]][] = [
+      ['La journée de Nina', 0, ['tour', 'HLM']],
+      ['La journée de Nina', 2, ['voyage']],
+      ['Le plan de Sami', 0, ['station']],
+      ['Le plan de Sami', 2, ['rôle', 'utilité', 'usage']],
+      ['Une semaine à la mer', 1, ['bref', 'brève', 'passagère']],
+      ['Les vacances d’Inès', 0, ['bivouac', 'campement']],
+      ['Le quartier de Lina', 0, ['studio']],
+      ['La semaine de Karim', 0, ['habite', 'il habite', 'utilise', 'fréquente']],
+      ['La journée d’Amir', 1, ['fabrication', 'de fabrication']],
+      ['Le matin de Léa', 0, ['clinique', 'la clinique']],
+      ['Des vélos en série', 0, ['atelier', 'l’atelier']],
+      ['Des vélos en série', 1, ['employée', 'salariée']],
+    ];
+    for (const [titre, rang, mots] of refus) {
+      for (const mot of mots) expect(acceptes(titre, rang), `${titre} : ${mot}`).not.toContain(mot);
+    }
+    const libres = NOTIONS.flatMap((n) => n.libres.flatMap((l) => l.accepted));
+    for (const mot of ['voyage', 'paysan', 'paysanne', 'clinique']) expect(libres, mot).not.toContain(mot);
+  });
 });

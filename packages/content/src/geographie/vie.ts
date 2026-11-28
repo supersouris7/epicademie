@@ -26,37 +26,17 @@ const IMMEUBLE = [
   ...avec(VOYELLE, 'immeuble'),
   'immeuble d’habitation',
   'un immeuble d’habitation',
-  ...avec(FEMININ, 'résidence', 'residence', 'tour'),
-  'HLM',
-  'un HLM',
+  ...avec(FEMININ, 'résidence', 'residence'),
 ];
-const GARE = [
-  ...avec(FEMININ, 'gare', 'station'),
-  'gare ferroviaire',
-  'la gare ferroviaire',
-  'gare SNCF',
-  'la gare SNCF',
-];
+const GARE = [...avec(FEMININ, 'gare'), 'gare ferroviaire', 'la gare ferroviaire', 'gare SNCF', 'la gare SNCF'];
 const STADE = [...avec(MASCULIN, 'stade'), 'stade de sport', 'terrain de sport', 'un terrain de sport'];
 const CINEMA = [
   ...avec(MASCULIN, 'cinéma', 'cinema', 'ciné', 'cine'),
   ...avec(FEMININ, 'salle de cinéma', 'salle de cinema'),
 ];
-const FONCTION = [
-  ...avec(FEMININ, 'fonction'),
-  'fonctions',
-  'les fonctions',
-  'sa fonction',
-  'utilité',
-  'l’utilité',
-  'rôle',
-  'role',
-  'le rôle',
-  'usage',
-  'l’usage',
-];
+const FONCTION = [...avec(FEMININ, 'fonction'), 'fonctions', 'les fonctions', 'sa fonction'];
 const DEPLACEMENT = [
-  ...avec(MASCULIN, 'déplacement', 'deplacement', 'trajet', 'parcours', 'voyage'),
+  ...avec(MASCULIN, 'déplacement', 'deplacement', 'trajet', 'parcours'),
   'se déplacer',
   'se deplacer',
   'se déplace',
@@ -91,11 +71,17 @@ const TEMPORAIRE = [
   'bref',
   'brève',
 ];
-/** « De quelle façon ? » admet aussi l’adverbe. */
-const DE_FACON_TEMPORAIRE = [...TEMPORAIRE, 'temporairement', 'de façon temporaire', 'provisoirement', 'momentanément'];
+/** « De quelle façon ? » admet aussi l’adverbe, mais pas les mots qui disent seulement « court ». */
+const DE_FACON_TEMPORAIRE = [
+  ...TEMPORAIRE.filter((m) => !/^(passag|bref|brève)/.test(m)),
+  'temporairement',
+  'de façon temporaire',
+  'provisoirement',
+  'momentanément',
+];
 const COHABITATION = [...avec(FEMININ, 'cohabitation', 'co-habitation')];
-const CAMPING = [...avec(MASCULIN, 'camping', 'campement', 'bivouac'), 'faire du camping', 'du camping'];
-const APPARTEMENT = [...avec(VOYELLE, 'appartement', 'appart'), 'un appart', ...avec(MASCULIN, 'studio')];
+const CAMPING = [...avec(MASCULIN, 'camping'), 'faire du camping', 'du camping'];
+const APPARTEMENT = [...avec(VOYELLE, 'appartement', 'appart'), 'un appart'];
 const LOISIRS = [
   'loisirs',
   'loisir',
@@ -112,25 +98,18 @@ const LOISIRS = [
   'les jeux',
 ];
 const HABITER = ['habiter', 'habite', 'elle habite', 'habiter un lieu', 'vivre', 'vit', 'elle vit'];
-const PRATIQUER = ['pratique', 'il pratique', 'utilise', 'fréquente', 'frequente', 'habite'];
+const PRATIQUER = ['pratique', 'il pratique'];
 const RESIDER = ['résider', 'resider', 'loger', 'se loger', 'demeurer'];
 const QUOTIDIEN = ['quotidien', 'quotidienne', 'quotidiens', 'journalier', 'journalière'];
 const USINE = [...avec(['une ', 'l’'], 'usine'), ...avec(FEMININ, 'fabrique', 'manufacture')];
-const HOPITAL = [
-  ...avec(VOYELLE, 'hôpital', 'hopital'),
-  'à l’hôpital',
-  ...avec(FEMININ, 'clinique'),
-  'centre hospitalier',
-  'un centre hospitalier',
-];
+const HOPITAL = [...avec(VOYELLE, 'hôpital', 'hopital'), 'à l’hôpital', 'centre hospitalier', 'un centre hospitalier'];
 const BOULANGER = [...avec(MASCULIN, 'boulanger'), ...avec(FEMININ, 'boulangère', 'boulangere'), 'il est boulanger'];
 const OUVRIER = [
-  ...avec(['un ', 'l’'], 'ouvrier', 'employé', 'employe'),
-  ...avec(['une ', 'l’'], 'ouvrière', 'ouvriere', 'employée'),
-  ...avec(MASCULIN, 'salarié', 'salarie'),
-  ...avec(FEMININ, 'salariée', 'monteuse', 'assembleuse'),
+  ...avec(['un ', 'l’'], 'ouvrier'),
+  ...avec(['une ', 'l’'], 'ouvrière', 'ouvriere'),
+  ...avec(FEMININ, 'monteuse', 'assembleuse'),
 ];
-const PRODUCTION = [...avec(FEMININ, 'production'), 'de production', 'fabrication', 'de fabrication'];
+const PRODUCTION = [...avec(FEMININ, 'production'), 'de production'];
 
 // ——— Notion 1 : les espaces urbains ———
 
@@ -293,18 +272,7 @@ const espacesUrbains: NotionGuidee = {
     {
       ...P.urbain,
       q: 'Écris le contraire de « urbain » : l’adjectif qui parle de la campagne.',
-      accepted: [
-        'rural',
-        'rurale',
-        'ruraux',
-        'rurales',
-        'campagnard',
-        'campagnarde',
-        'champêtre',
-        'champetre',
-        'paysan',
-        'paysanne',
-      ],
+      accepted: ['rural', 'rurale', 'ruraux', 'rurales', 'campagnard', 'campagnarde', 'champêtre', 'champetre'],
       traps: pieges(
         ['campagne', 'La campagne est un nom. On te demande un adjectif.'],
         ['citadin', 'Citadin parle de la ville : c’est l’inverse.'],
@@ -412,7 +380,7 @@ const espacesUrbains: NotionGuidee = {
         },
         {
           ...P.fonctions,
-          q: 'Sami note à quoi sert chaque lieu. Quel mot nomme cela ?',
+          q: 'Sami note à quoi sert chaque lieu. Quel mot de la leçon nomme cela ?',
           accepted: FONCTION,
           traps: pieges(
             ['adresse', 'L’adresse dit où est le lieu, pas à quoi il sert.'],
@@ -523,11 +491,7 @@ const espacesTouristiques: NotionGuidee = {
         { label: 'la randonnée', why: 'Randonner, c’est marcher longtemps.' },
         { label: 'la baignade', why: 'Se baigner, c’est entrer dans l’eau.' },
       ],
-      gap: [
-        'Vivre sous la tente, en plein air, c’est faire du ',
-        ' (mot qui commence par camp).',
-        ['camping', 'campement'],
-      ],
+      gap: ['Vivre sous la tente, en plein air, c’est faire du ', ' (mot qui commence par camp).', ['camping']],
       indice: 'Pense à un terrain plein de tentes.',
       etapes: ['Imagine des tentes sur un terrain.', 'Cherche le nom de cette façon de dormir dehors.'],
     },
@@ -571,7 +535,7 @@ const espacesTouristiques: NotionGuidee = {
     },
     {
       ...P.temporaire,
-      q: 'Écris l’adjectif qui veut dire « qui ne dure qu’un temps ».',
+      q: 'Écris l’adjectif qui veut dire « qui ne dure pas toujours ».',
       accepted: TEMPORAIRE,
       traps: pieges(
         ['permanent', 'Permanent veut dire « qui dure toujours ».'],
@@ -867,7 +831,7 @@ const logement: NotionGuidee = {
         ['annuel', 'Annuel veut dire « chaque année ».'],
         ['mensuel', 'Mensuel veut dire « chaque mois ».'],
       ),
-      indice: 'Il commence souvent la phrase « les actes du … ».',
+      indice: 'Pense à un mot qui parle de « tous les jours ».',
       etapes: ['Pense à ce qui se répète chaque matin.', 'Cherche l’adjectif qui parle de chaque jour.'],
     },
     {
@@ -936,7 +900,7 @@ const logement: NotionGuidee = {
       qs: [
         {
           ...P.pratiquer,
-          q: 'Karim se sert des lieux de la ville. Complète avec un verbe : il … ces lieux.',
+          q: 'Quel verbe de la leçon veut dire « se servir d’un lieu » ? Complète : Karim … les lieux de la ville.',
           accepted: PRATIQUER,
           traps: pieges(
             ['réside', 'Résider, c’est avoir son domicile : ici, c’est au village.'],
@@ -1036,7 +1000,7 @@ const travail: NotionGuidee = {
     },
     {
       ...P.boulanger,
-      q: 'Qui fait le pain et le vend parfois ?',
+      q: 'Qui fait le pain et peut aussi le vendre ?',
       a: 'le boulanger',
       wrong: [
         { label: 'le médecin', why: 'Le médecin soigne les malades.' },
@@ -1088,14 +1052,18 @@ const travail: NotionGuidee = {
     },
     {
       ...P.ouvrier,
-      q: 'Qui fait un travail manuel à l’usine, contre un salaire ?',
+      q: 'Qui travaille de ses mains à l’usine et reçoit un salaire pour cela ?',
       a: 'un ouvrier',
       wrong: [
         { label: 'un client', why: 'Le client achète, il ne travaille pas là.' },
         { label: 'un touriste', why: 'Le touriste visite pour son plaisir.' },
-        { label: 'un élève', why: 'L’élève apprend à l’école, sans salaire.' },
+        { label: 'un élève', why: 'L’élève apprend à l’école : il n’est pas payé.' },
       ],
-      gap: ['Le travailleur manuel payé par une usine est un ', ' (mot qui commence par ouv).', ['ouvrier']],
+      gap: [
+        'La personne payée pour travailler de ses mains à l’usine est un ',
+        ' (mot qui commence par ouv).',
+        ['ouvrier'],
+      ],
       indice: 'Il travaille avec ses mains.',
       etapes: ['Pense à une personne qui assemble des objets.', 'Élimine celui qui achète, visite ou apprend.'],
     },
@@ -1156,7 +1124,7 @@ const travail: NotionGuidee = {
     {
       title: 'La journée d’Amir',
       lines: [
-        'Amir se lève à quatre heures. Il pétrit la pâte près de son four.',
+        'Amir se lève à quatre heures. Il prépare la pâte à pain près de son four.',
         'Il cuit des baguettes pour les vendre à ses clients.',
       ],
       qs: [
@@ -1217,27 +1185,27 @@ const travail: NotionGuidee = {
       title: 'Des vélos en série',
       lines: [
         'Dans un grand établissement, des machines fabriquent des vélos en série.',
-        'Julie y fait un travail manuel : elle assemble les roues. Elle reçoit un salaire.',
+        'Julie y travaille de ses mains : elle assemble les roues. Elle est payée pour cela.',
       ],
       qs: [
         {
           ...P.usine,
           q: 'Quel nom donne-t-on à ce lieu de fabrication ? Écris-le.',
-          accepted: [...USINE, 'atelier', 'un atelier', 'l’atelier'],
+          accepted: USINE,
           traps: pieges(['magasin', 'Dans un magasin, on vend.'], ['fournil', 'Au fournil, on cuit le pain.']),
           indice: 'Des machines y travaillent en grand nombre.',
           etapes: ['Lis la première ligne du texte.', 'Cherche le nom d’un lieu où l’on fabrique en série.'],
         },
         {
           ...P.ouvrier,
-          q: 'Quel nom désigne Julie, qui travaille de ses mains contre un salaire ?',
+          q: 'Quel nom désigne Julie, payée pour travailler de ses mains ?',
           accepted: OUVRIER,
           traps: pieges(
             ['cliente', 'Julie ne vient pas acheter.'],
-            ['patronne', 'Le texte dit qu’elle reçoit un salaire pour assembler.'],
+            ['patronne', 'Le texte dit qu’elle est payée pour assembler : elle ne dirige pas.'],
           ),
           indice: 'Elle assemble des roues avec ses mains.',
-          etapes: ['Lis la deuxième ligne du texte.', 'Cherche le nom d’un travailleur manuel payé.'],
+          etapes: ['Lis la deuxième ligne du texte.', 'Cherche le nom de celui qui travaille de ses mains.'],
         },
       ],
     },
