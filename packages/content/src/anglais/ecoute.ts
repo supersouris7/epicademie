@@ -1320,7 +1320,10 @@ function ukRead(rng: Rng): QuestionDraft {
       'Cherche les mots importants de la carte.',
       `Relie ces indices à une fête : ${card.clues}.`,
       ...(month
-        ? [`Retiens la date de ${card.good} : ${CARD_DATES[card.month]}.`, `Écris le mois : **${good}**.`]
+        ? [
+            `Retiens la date ${card.good === 'Halloween' ? 'd’' : 'de '}${card.good} : ${CARD_DATES[card.month]}.`,
+            `Écris le mois : **${good}**.`,
+          ]
         : [`Écris le nom de la fête : **${good}**.`]),
     ],
   };
