@@ -128,6 +128,33 @@ describe('banques et réponses des homophones', () => {
     }
   });
 
+  it('niveau 3 : trois mots au choix, autant qu’au niveau 1', () => {
+    for (const s of HOMOPHONES) {
+      const { emplois, intrus } = serieDe(s.id);
+      const choix = [...emplois.map((e) => e.mot), ...(intrus ? [intrus.mot] : [])];
+      expect(choix, s.id).toHaveLength(3);
+      for (const q of tirages(s.id, 3)) {
+        const consigne = q.prompt.split(' : « ')[0] ?? '';
+        for (const mot of choix) expect(consigne, q.prompt).toContain(`« ${mot} »`);
+      }
+    }
+  });
+
+  it('niveaux 4 et 5 : saisie sans propositions, le son désigne le mot attendu', () => {
+    for (const s of HOMOPHONES) {
+      const { son, emplois } = serieDe(s.id);
+      expect(emplois.map((e) => e.mot)).not.toContain(son);
+      for (const level of [4, 5] as const)
+        for (const q of tirages(s.id, level)) {
+          if (q.answer.kind !== 'cloze') throw new Error('forme inattendue');
+          expect(q.answer.blanks.every((b) => b.mode === 'text')).toBe(true);
+          expect(q.prompt).toContain(`comme « ${son} »`);
+          const consigne = q.prompt.split(' A. « ')[0] ?? '';
+          for (const e of emplois) expect(consigne, q.prompt).not.toContain(`« ${e.mot} »`);
+        }
+    }
+  });
+
   it('niveau 4 : deux phrases moins fréquentes, deux mots différents', () => {
     for (const s of HOMOPHONES) {
       const rares = serieDe(s.id).emplois.flatMap((e) => e.difficiles.map((phrase) => ({ phrase, mot: e.mot })));

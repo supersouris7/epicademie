@@ -42,6 +42,8 @@ interface Cas {
 }
 
 const mots = (s: Serie) => s.emplois.map((e) => e.mot);
+/** Les mots proposés au choix : la série, puis l'intrus éventuel (toujours trois). */
+const proposes = (s: Serie) => [...mots(s), ...(s.intrus ? [s.intrus.mot] : [])];
 const cas = (emploi: Emploi, phrases: readonly string[]): Cas[] => phrases.map((phrase) => ({ emploi, phrase }));
 const simples = (s: Serie) => s.emplois.flatMap((e) => cas(e, e.simples));
 
@@ -109,7 +111,7 @@ const homophoneDraft =
         const c = tirer(rng, serie, (e) => e.simples);
         const accepted = [c.emploi.mot];
         return {
-          prompt: `Écris ${liste(mots(serie))} : « ${c.phrase} »`,
+          prompt: `Écris ${liste(proposes(serie))} : « ${c.phrase} »`,
           answer: { kind: 'text', accepted },
           traps: textTraps(
             accepted,
@@ -125,7 +127,7 @@ const homophoneDraft =
         const [a1 = '', a2 = ''] = a.phrase.split('…');
         const [b1 = '', b2 = ''] = b.phrase.split('…');
         return {
-          prompt: `Complète avec ${liste(mots(serie))} : A. « ${a.phrase} » B. « ${b.phrase} »`,
+          prompt: `Écris le mot qui manque. Il s’entend comme « ${serie.son} ». A. « ${a.phrase} » B. « ${b.phrase} »`,
           answer: {
             kind: 'cloze',
             parts: [`A. ${a1}`, `${a2} B. ${b1}`, b2],
@@ -147,7 +149,7 @@ const homophoneDraft =
         }));
         const attendus = quatre.map((c) => c.emploi.mot);
         return {
-          prompt: `Corrige l’erreur de chaque ligne. Écris le bon mot : ${liste(mots(serie))}.`,
+          prompt: `Corrige l’erreur de chaque ligne. Écris le mot qui s’entend comme « ${serie.son} ».`,
           figure: document(
             'Brouillon à relire',
             fautives.map((c) => completer(c.phrase, c.faux)),
@@ -387,7 +389,7 @@ export const F6_ORTHOGRAPHE: readonly Skill[] = [
     id: 'f6-mots-invariables',
     title: 'Les mots invariables',
     memo: [
-      'Un mot **invariable** ne prend ni pluriel ni féminin : apprends son image.',
+      'Un mot **invariable** ne prend ni pluriel ni féminin : apprends-le par cœur.',
       'Des **adverbes** (parfois, ailleurs) et des **prépositions** (parmi, selon) sont invariables.',
     ],
     factId: 'o6-mots',

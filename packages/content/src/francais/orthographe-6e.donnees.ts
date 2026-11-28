@@ -45,7 +45,8 @@ export const FAITS_ORTHOGRAPHE_6E: readonly Fait[] = [
   ac('o6-ne', 'ne', "s'élide devant une voyelle ou un h muet"),
   f('o6-y', 'cnrtl-y', "représente le lieu où l'on est ou le lieu où l'on va"),
   ac('o6-sans', 'sans', 'Marque l’absence, le manque, l’exclusion d’un être ou d’une chose.'),
-  // Mots invariables : la citation est l'en-tête de l'article (le mot et sa classe).
+  // Mots invariables : la citation relève l'en-tête de l'article (mot et classe accolés), pas une phrase ; le titre de
+  // la source le signale.
   ac('o6-parmi', 'parmi', 'PARMIpréposition'),
   ac('o6-malgre', 'malgre', 'MALGRÉpréposition'),
   ac('o6-pendant', 'pendant', 'PENDANTpréposition'),
@@ -107,10 +108,13 @@ export interface Serie {
   readonly emplois: readonly Emploi[];
   /** Distracteur hors de la série (même son), pour les séries de deux mots. */
   readonly intrus?: { readonly mot: string; readonly why: string };
+  /** Mot hors de la série, de même son : il désigne le mot attendu sans le proposer (niveaux 4 et 5). */
+  readonly son: string;
   readonly indice: string;
 }
 
 export const CEST: Serie = {
+  son: 'ces',
   indice: 'Teste « cela est », puis « me suis », puis « savait ». Garde l’essai qui marche.',
   emplois: [
     {
@@ -186,6 +190,7 @@ export const CEST: Serie = {
 };
 
 export const QUAND: Serie = {
+  son: 'camp',
   indice: 'Teste « lorsque », puis « en ce qui concerne », puis « que » suivi de « en ».',
   emplois: [
     {
@@ -214,7 +219,7 @@ export const QUAND: Serie = {
     {
       mot: 'quant',
       refus: '« quant » se construit avec « à », « au » ou « aux ».',
-      essai: 'Remplace le mot cherché et le suivant par « en ce qui concerne ».',
+      essai: 'Remplace « quant à » par « en ce qui concerne ».',
       controle: 'Regarde juste après : tu dois voir « à », « au » ou « aux ».',
       pourquoi: 'Le sens est « en ce qui concerne » : écris « quant ».',
       simples: [
@@ -250,17 +255,18 @@ export const QUAND: Serie = {
         'Il ne paie … espèces.',
       ],
       difficiles: [
-        'Il pense … forêt on respire mieux.',
+        'Ce bateau ne sort … été.',
         'Elle ne se déplace … bus.',
         'Ton billet gagnant, … as-tu fait ?',
         'Ce roman n’existe … anglais.',
-        'Je répète … classe on écoute.',
+        'Ce jeu ne se joue … équipe.',
       ],
     },
   ],
 };
 
 export const PEU: Serie = {
+  son: 'peux',
   intrus: { mot: 'peux', why: '« peux » va avec « je » ou « tu ». Regarde le sujet de la phrase.' },
   indice: 'Essaie « pouvait » à la place. La phrase garde-t-elle un sens ?',
   emplois: [
@@ -314,6 +320,7 @@ export const PEU: Serie = {
 };
 
 export const NI: Serie = {
+  son: 'nid',
   intrus: { mot: 'nid', why: '« nid » est un nom : la maison d’un oiseau. Il ne convient pas ici.' },
   indice: 'Peux-tu couper le mot en « ne » et « y » ? Sinon, relie-t-il deux éléments ?',
   emplois: [
@@ -345,7 +352,7 @@ export const NI: Serie = {
       refus: '« n’y » réunit « ne » et « y ».',
       essai: 'Coupe le mot en deux : « ne » puis « y ».',
       controle: 'Regarde la suite : un verbe suit dans une phrase négative.',
-      pourquoi: 'On entend « ne » et « y » devant un verbe : écris « n’y ».',
+      pourquoi: 'Le mot réunit « ne » et « y » devant un verbe : écris « n’y ».',
       simples: [
         'On … voit rien dans ce couloir.',
         'Je … comprends rien.',
@@ -367,6 +374,7 @@ export const NI: Serie = {
 };
 
 export const SANS: Serie = {
+  son: 'sent',
   intrus: { mot: 'sent', why: '« sent » vient du verbe sentir. Aucune odeur ni impression ici.' },
   indice: 'Dis la phrase avec « je ». Entends-tu « m’en » ou un manque ?',
   emplois: [

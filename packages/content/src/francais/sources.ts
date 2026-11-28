@@ -35,6 +35,12 @@ const academie6e = (id: string, word: string, page?: string): Source => ({
   consultedOn: CONSULTED_6E8,
 });
 
+/** Mot invariable : la citation relève le mot et sa classe dans l'en-tête de l'article. */
+const enTete6e = (id: string, word: string, page?: string): Source => {
+  const source = academie6e(id, word, page);
+  return { ...source, title: `${source.title}, en-tête (mot et classe)` };
+};
+
 /** Sources de français (registre : `sources.ts` à la racine du paquet). */
 export const SOURCES: readonly Source[] = [
   {
@@ -654,26 +660,26 @@ export const SOURCES: readonly Source[] = [
   academie6e('sans', 'sans', 'sans/pr%C3%A9position'),
   { ...tlfi('quant-a', 'quant à', 'quant%20%C3%A0'), consultedOn: CONSULTED_6E8 },
   { ...tlfi('y', 'y (pronom)', 'y/pronom'), consultedOn: CONSULTED_6E8 },
-  { ...tlfi('toutefois', 'toutefois', 'toutefois'), consultedOn: CONSULTED_6E8 },
-  { ...tlfi('volontiers', 'volontiers', 'volontiers'), consultedOn: CONSULTED_6E8 },
-  { ...tlfi('depuis', 'depuis', 'depuis'), consultedOn: CONSULTED_6E8 },
-  academie6e('parmi', 'parmi', 'parmi/pr%C3%A9position'),
-  academie6e('malgre', 'malgré', 'malgr%C3%A9/pr%C3%A9position'),
-  academie6e('pendant', 'pendant', 'pendant/pr%C3%A9position'),
-  academie6e('selon', 'selon', 'selon/pr%C3%A9position'),
-  academie6e('cependant', 'cependant'),
-  academie6e('pourtant', 'pourtant'),
-  academie6e('desormais', 'désormais'),
-  academie6e('aussitot', 'aussitôt'),
-  academie6e('neanmoins', 'néanmoins'),
-  academie6e('davantage', 'davantage'),
-  academie6e('ailleurs', 'ailleurs'),
-  academie6e('autrefois', 'autrefois'),
-  academie6e('parfois', 'parfois'),
-  academie6e('guere', 'guère'),
-  academie6e('lorsque', 'lorsque'),
-  academie6e('puisque', 'puisque'),
-  academie6e('aupres', 'auprès'),
-  academie6e('dorenavant', 'dorénavant'),
-  academie6e('quelquefois', 'quelquefois'),
+  { ...tlfi('toutefois', 'toutefois, en-tête (mot et classe)', 'toutefois'), consultedOn: CONSULTED_6E8 },
+  { ...tlfi('volontiers', 'volontiers, en-tête (mot et classe)', 'volontiers'), consultedOn: CONSULTED_6E8 },
+  { ...tlfi('depuis', 'depuis, en-tête (mot et classe)', 'depuis'), consultedOn: CONSULTED_6E8 },
+  enTete6e('parmi', 'parmi', 'parmi/pr%C3%A9position'),
+  enTete6e('malgre', 'malgré', 'malgr%C3%A9/pr%C3%A9position'),
+  enTete6e('pendant', 'pendant', 'pendant/pr%C3%A9position'),
+  enTete6e('selon', 'selon', 'selon/pr%C3%A9position'),
+  enTete6e('cependant', 'cependant'),
+  enTete6e('pourtant', 'pourtant'),
+  enTete6e('desormais', 'désormais'),
+  enTete6e('aussitot', 'aussitôt'),
+  enTete6e('neanmoins', 'néanmoins'),
+  enTete6e('davantage', 'davantage'),
+  enTete6e('ailleurs', 'ailleurs'),
+  enTete6e('autrefois', 'autrefois'),
+  enTete6e('parfois', 'parfois'),
+  enTete6e('guere', 'guère'),
+  enTete6e('lorsque', 'lorsque'),
+  enTete6e('puisque', 'puisque'),
+  enTete6e('aupres', 'auprès'),
+  enTete6e('dorenavant', 'dorénavant'),
+  enTete6e('quelquefois', 'quelquefois'),
 ];
