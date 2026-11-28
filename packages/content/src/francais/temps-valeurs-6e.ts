@@ -467,7 +467,7 @@ function recitDraft(rng: Rng, level: Level): QuestionDraft {
       const juste = tempsDuRole(x.role);
       return saisie(
         `Écris « ${x.verbe} » à l’imparfait ou au passé simple : « ${phraseTrou(x)} »`,
-        [formeRecit(juste, x)],
+        ecritures(formeRecit(juste, x)),
         piegesRecit(x),
         'Les premiers mots disent si le fait dure, se répète ou survient.',
         [
@@ -490,7 +490,7 @@ function recitDraft(rng: Rng, level: Level): QuestionDraft {
             ` ${x.cours.suite} quand, soudain, ${x.survient.sujet} `,
             ` ${x.survient.suite}.`,
           ],
-          blanks: [ecrit([cours]), ecrit([survient])],
+          blanks: [ecrit(ecritures(cours)), ecrit(ecritures(survient))],
         },
         traps: [],
         hint: 'Un verbe plante la situation, l’autre fait avancer l’histoire.',
@@ -514,7 +514,7 @@ function recitDraft(rng: Rng, level: Level): QuestionDraft {
       const formes = conte.trous.map((x) => formeRecit(tempsDuRole(x.role), x));
       return {
         prompt: `Lis le conte « ${conte.titre} » et écris chaque verbe à l’imparfait ou au passé simple.`,
-        answer: { kind: 'cloze', parts, blanks: formes.map((f) => ecrit([f])) },
+        answer: { kind: 'cloze', parts, blanks: formes.map((f) => ecrit(ecritures(f))) },
         traps: [],
         hint: 'Pour chaque phrase, lis les premiers mots, puis vérifie l’accord avec le sujet.',
         steps: [
@@ -611,7 +611,7 @@ function discoursDraft(rng: Rng, level: Level): QuestionDraft {
       const bon = messageDe(x);
       return saisie(
         `Écris le verbe au passé composé pour ce message. Récit : « Ce jour-là, ${x.sujet} ${passeSimple(x.verbe, x.personne)} ${x.suite}. » Message : « Hier, ${x.sujet} ___ ${x.suite}. »`,
-        [bon],
+        ecritures(bon),
         piegesPassage(x, 'passé composé'),
         'Dans un message sur hier, le verbe s’écrit en deux mots.',
         [
@@ -625,7 +625,7 @@ function discoursDraft(rng: Rng, level: Level): QuestionDraft {
       const bon = passeSimple(x.verbe, x.personne);
       return saisie(
         `Écris le verbe au temps du récit qui montre l’action en entier. Message : « Hier, ${x.sujet} ${messageDe(x)} ${x.suite}. » Récit : « Ce jour-là, ${x.sujet} ___ ${x.suite}. »`,
-        [bon],
+        ecritures(bon),
         piegesPassage(x, 'passé simple'),
         'Dans un récit, une action passée vue en entier s’écrit en un seul mot.',
         [
@@ -653,7 +653,11 @@ function discoursDraft(rng: Rng, level: Level): QuestionDraft {
             ` (${s.message.verbe}) ${s.message.suite}. » Récit : ${s.narration.avant}${s.narration.sujet} `,
             ` (${s.narration.verbe}) ${s.narration.suite}.`,
           ],
-          blanks: [...s.verbes.map(([, , e]) => ecrit(ECRITURES_ENSEMBLE[e])), ecrit([pc]), ecrit([ps])],
+          blanks: [
+            ...s.verbes.map(([, , e]) => ecrit(ECRITURES_ENSEMBLE[e])),
+            ecrit(ecritures(pc)),
+            ecrit(ecritures(ps)),
+          ],
         },
         traps: [],
         hint: 'Les guillemets montrent les paroles ; le reste est raconté.',
@@ -734,7 +738,7 @@ export const F6_VALEURS_TEMPS: readonly Skill[] = [
     id: 'f6-valeurs-present',
     title: 'Les valeurs du présent',
     memo: [
-      'Le **présent d’énonciation** montre un fait qui a lieu quand on parle : « Je t’écoute. »',
+      'Le **présent d’énonciation** montre un fait qui a lieu quand on parle : « Je t’écoute » ; le guide officiel nomme cette valeur « présent ponctuel » : « Je vous remercie. »',
       'Le **présent de vérité générale** dit une idée vraie en tout temps : « La Terre tourne. »',
       'Le **présent de narration** raconte le passé : « Il faisait nuit quand, soudain, un chien aboie ! »',
     ],

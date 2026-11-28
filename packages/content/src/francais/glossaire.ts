@@ -1264,9 +1264,9 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
   {
     id: 'present-enonciation',
     word: 'présent d’énonciation',
-    forms: [],
+    forms: ['présent ponctuel'],
     definition:
-      'Présent qui montre un fait en train de se passer au moment où l’on parle. L’énonciation, c’est le fait de dire quelque chose.',
+      'Présent qui montre un fait en train de se passer au moment où l’on parle. L’énonciation, c’est le fait de dire quelque chose. Pour « Je vous remercie », le guide officiel de grammaire dit « présent ponctuel ».',
     example: 'Écoute, il pleut !',
   },
   {

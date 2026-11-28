@@ -26,6 +26,7 @@ import {
   TROUS,
   VERS_MESSAGE,
   VERS_RECIT,
+  faitValeursTemps,
   tempsDuRole,
 } from './temps-valeurs-6e.donnees.ts';
 import { F6_VALEURS_TEMPS } from './temps-valeurs-6e.ts';
@@ -34,6 +35,7 @@ import { faitTemps } from './temps.donnees.ts';
 const skills = F6_VALEURS_TEMPS;
 const LEVELS: readonly Level[] = [1, 2, 3, 4, 5];
 const tirages = (id: string, level: Level) => Array.from({ length: 200 }, (_, seed) => generate(id, level, seed));
+const sansAccent = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '');
 const compte = (texte: string, mot: string) =>
   [...texte.matchAll(new RegExp(`(?<![\\p{L}])${mot}(?![\\p{L}])`, 'giu'))].length;
 
@@ -184,7 +186,7 @@ describe('réponses des niveaux', () => {
   it('imparfait et passé simple : une seule forme juste', () => {
     for (const q of tirages('f6-imparfait-passe-simple', 3)) {
       if (q.answer.kind !== 'text') throw new Error('forme inattendue');
-      expect(q.answer.accepted).toHaveLength(1);
+      expect(new Set(q.answer.accepted.map(sansAccent)).size).toBe(1);
       expect(q.traps.length).toBeGreaterThanOrEqual(2);
     }
     for (const q of tirages('f6-imparfait-passe-simple', 5)) {
@@ -203,6 +205,29 @@ describe('réponses des niveaux', () => {
       expect(x, q.prompt).toBeDefined();
       expect(q.answer.blanks).toHaveLength(2);
     }
+  });
+
+  it('imparfait, passé simple, discours et récit N3 à N5 : chaque saisie passe aussi sans accent', () => {
+    for (const id of ['f6-imparfait-passe-simple', 'f6-discours-recit'])
+      for (const level of [3, 4, 5] as const)
+        for (const q of tirages(id, level)) {
+          if (q.answer.kind === 'text') {
+            const text = sansAccent(q.answer.accepted[0] ?? '');
+            expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
+          } else if (q.answer.kind === 'cloze') {
+            const justes = q.answer.blanks.map((b) => (b.mode === 'text' ? (b.accepted[0] ?? '') : ''));
+            expect(saisir(q, justes.map(sansAccent)), justes.join()).toBe(true);
+          } else throw new Error('forme inattendue');
+        }
+  });
+
+  it('valeurs du présent : mémo et glossaire citent le terme du guide, tel que le guide l’emploie', () => {
+    const terme = 'présent ponctuel';
+    expect(faitValeursTemps('vt-futur-proche').citation).toContain(`${terme} (Je vous remercie)`);
+    const memo = skills.find((s) => s.id === 'f6-valeurs-present')?.lesson.memo.join(' ');
+    expect(memo).toContain(`le guide officiel nomme cette valeur « ${terme} » : « Je vous remercie. »`);
+    const entree = SUBJECT_GLOSSARIES.francais?.find((e) => e.id === 'present-enonciation');
+    expect(entree?.definition).toContain(`« ${terme} »`);
   });
 
   it('niveau 5 : ni liste ni proposition, tout s’écrit', () => {
