@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import { check } from '../check.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { createRng } from '../rng.ts';
+import { sensIssues } from '../sens.ts';
+import { getSource } from '../sources.ts';
+import type { Level, Question } from '../types.ts';
+import { validateVariants } from '../validate.ts';
+import { CIVISME_NUMERIQUE_SKILLS } from './civisme-numerique.ts';
+
+const LEVELS: readonly Level[] = [1, 2, 3, 4, 5];
+const CHAPTER = { id: 'emcm1-civisme-numerique', subject: 'histoire', grade: 'cm1' } as const;
+
+const questions = (id: string, level: Level, count = 100): Question[] => {
+  const s = CIVISME_NUMERIQUE_SKILLS.find((x) => x.id === id)!;
+  return Array.from({ length: count }, (_, seed) => ({
+    traps: [],
+    targetSeconds: 30,
+    ...s.generate(createRng(seed), level),
+    skillId: id,
+    level,
+    seed,
+  }));
+};
+
+const written = (q: Question): readonly string[] => {
+  if (q.answer.kind === 'text') return q.answer.accepted;
+  const blank = q.answer.kind === 'cloze' ? q.answer.blanks[0] : undefined;
+  return blank?.mode === 'text' ? blank.accepted : [];
+};
+
+describe('emc cm1 — Civisme numérique', () => {
+  it('garde les cinq notions et leurs identifiants, en 5 niveaux, version 2', () => {
+    expect(CIVISME_NUMERIQUE_SKILLS.map((s) => [s.id, s.levels, s.version])).toEqual([
+      ['emcm1-regles-en-ligne', 5, 2],
+      ['emcm1-chercher-information', 5, 2],
+      ['emcm1-respect-en-ligne', 5, 2],
+      ['emcm1-signaler', 5, 2],
+      ['emcm1-sobriete-numerique', 5, 2],
+    ]);
+  });
+
+  it.each(CIVISME_NUMERIQUE_SKILLS)('$id : plus aucun signalement du détecteur', (skill) => {
+    const report = analyzeSkill(skill, CHAPTER);
+    expect({ counts: report.counts, words: report.words }).toEqual({ counts: {}, words: [] });
+  });
+
+  it.each(CIVISME_NUMERIQUE_SKILLS)('$id : un sens conforme et des sources du registre', (skill) => {
+    expect(skill.sens?.length).toBe(1);
+    expect(sensIssues(skill)).toEqual([]);
+    for (const id of skill.lesson.sources ?? []) expect(getSource(id), id).toBeDefined();
+  });
+
+  it.each(CIVISME_NUMERIQUE_SKILLS)('$id : questions valides, avec erreurs typiques expliquées', (skill) => {
+    for (const level of LEVELS) {
+      const qs = questions(skill.id, level);
+      expect(validateVariants(qs), `niveau ${level}`).toEqual([]);
+      for (const q of qs) {
+        if (q.answer.kind === 'choice' || q.answer.kind === 'text') {
+          expect(q.traps.length, q.prompt).toBeGreaterThanOrEqual(2);
+        }
+      }
+    }
+  });
+
+  it.each(CIVISME_NUMERIQUE_SKILLS)('$id : trois bulles, la dernière donne la réponse en gras', (skill) => {
+    for (const q of LEVELS.flatMap((level) => questions(skill.id, level))) {
+      expect(q.steps, q.prompt).toHaveLength(3);
+      const last = q.steps.at(-1)!;
+      if (q.answer.kind === 'choice') expect(last).toContain(`**${q.answer.options[q.answer.correct]}**`);
+      else if (q.answer.kind === 'match') expect(last).toMatch(/\*\*.+→.+\*\*/);
+      else expect(last).toContain(`**${written(q)[0]}**`);
+      expect(q.hint, q.prompt).not.toContain('**');
+    }
+  });
+
+  it('ne souffle pas la réponse (énoncé, indice, deux premières bulles, document)', () => {
+    const leaks = new Set<string>();
+    for (const skill of CIVISME_NUMERIQUE_SKILLS) {
+      for (const q of ([3, 4, 5] as const).flatMap((level) => questions(skill.id, level))) {
+        const figure = q.figure?.kind === 'document' ? [q.figure.title, ...q.figure.lines] : [];
+        const shown = [q.prompt, q.hint, ...q.steps.slice(0, 2), ...figure].join(' ').toLowerCase();
+        // « ligne » figure dans l'énoncé du trou « … ligne » : seul le mot qui le précède est à trouver.
+        for (const word of written(q).filter((w) => !/^hors.ligne$/.test(w))) {
+          if (new RegExp(`(?<![\\p{L}])${word.toLowerCase()}(?![\\p{L}])`, 'u').test(shown)) {
+            leaks.add(`${q.prompt} / ${word}`);
+          }
+        }
+      }
+    }
+    expect([...leaks]).toEqual([]);
+  });
+
+  it.each(CIVISME_NUMERIQUE_SKILLS)('$id : au moins 6 énoncés distincts aux niveaux 4 et 5', (skill) => {
+    for (const level of [4, 5] as const) {
+      const prompts = new Set(questions(skill.id, level, 60).map((q) => q.prompt));
+      expect(prompts.size, `niveau ${level}`).toBeGreaterThanOrEqual(6);
+    }
+  });
+
+  it.each(CIVISME_NUMERIQUE_SKILLS)('$id : niveau 5 en saisie sur document, indice propre', (skill) => {
+    for (const q of questions(skill.id, 5)) {
+      expect([q.figure?.kind, q.answer.kind], q.prompt).toEqual(['document', 'text']);
+      expect(q.hint).not.toBe(skill.lesson.memo[0]);
+    }
+    const hints = new Set(questions(skill.id, 4).flatMap((q) => (q.answer.kind === 'text' ? [q.hint] : [])));
+    expect(hints.size).toBeGreaterThanOrEqual(5);
+  });
+
+  it.each([
+    ['emcm1-chercher-information', 4, 'Tu écris un message', ['émetteur', 'expéditeur', 'l’autrice']],
+    ['emcm1-chercher-information', 4, 'Une camarade', ['récepteur', 'le destinataire', 'la réceptrice']],
+    ['emcm1-regles-en-ligne', 4, 'Jade', ['civilité', 'politesse', 'savoir-vivre']],
+    ['emcm1-signaler', 4, 'Sam ferme', ['sécurité', 'securite', 'lieu sûr']],
+    ['emcm1-sobriete-numerique', 4, 'Les serveurs consomment', ['énergie', 'de l’électricité', 'courant']],
+  ] as const)('%s niveau %i « %s » : accepte les écritures défendables', (id, level, mark, words) => {
+    const q = questions(id, level).find((x) => x.prompt.includes(mark))!;
+    for (const text of words) expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
+  });
+});

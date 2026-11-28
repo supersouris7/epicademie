@@ -1,4 +1,4 @@
-import { CONSULTED, tlfi, type Source } from '../sources-outils.ts';
+import { CONSULTED, academie, tlfi, type Source } from '../sources-outils.ts';
 
 /** Textes relevés pour le lot em-6e-01 (copies d’archive web.archive.org des pages officielles). */
 const CONSULTED_EM_6E = '2026-11-25';
@@ -513,4 +513,12 @@ export const SOURCES: readonly Source[] = [
     textDate: '2022-03-22',
     consultedOn: '2026-11-26',
   },
+  // Définitions relevées pour la repasse du lot em-cm1-02.
+  academie('charte', 'charte'),
+  academie('civilite', 'civilité'),
+  tlfi('source', 'source', 'source'),
+  tlfi('emetteur', 'émetteur', '%C3%A9metteur'),
+  tlfi('recepteur', 'récepteur', 'r%C3%A9cepteur'),
+  tlfi('alerter', 'alerter', 'alerter'),
+  tlfi('sobriete', 'sobriété', 'sobri%C3%A9t%C3%A9'),
 ];
