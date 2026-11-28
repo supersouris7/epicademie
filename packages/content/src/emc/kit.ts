@@ -1,4 +1,4 @@
-import type { Figure, Level, QuestionDraft, Skill, Trap } from '../types.ts';
+import type { Figure, Level, QuestionDraft, Sens, Skill, Trap } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
 
@@ -7,6 +7,11 @@ export interface Citation {
   readonly quote: string;
   /** Texte cité s'il ne s'agit pas du programme : identifiant du registre des sources et nom lu par l'élève. */
   readonly from?: { readonly id: string; readonly label: string };
+  /**
+   * Explication guidée (docs/contenus/README.md §3) : deux bulles qui disent quoi faire, suivies de la réponse.
+   * Absente : explication historique, tirée de `quote` et `explain`.
+   */
+  readonly etapes?: readonly [string, string];
 }
 
 /** Fait cité : question à choix, texte à trous, citation exacte. */
@@ -51,6 +56,12 @@ export interface Notion {
   readonly credit?: string;
   /** Sources du registre en plus du programme. */
   readonly sources?: readonly string[];
+  /** Version des énoncés et réponses (défaut : 1). */
+  readonly version?: number;
+  /** « Sens » de la notion (docs/contenus/README.md §9). */
+  readonly sens?: readonly Sens[];
+  /** Notion reprise : les associations ont, elles aussi, une explication guidée en trois bulles. */
+  readonly guide?: true;
   readonly docs: readonly {
     readonly title: string;
     readonly lines: readonly string[];
@@ -70,13 +81,34 @@ function shuffled<T>(rng: Rng, items: readonly T[]): T[] {
   return out;
 }
 
-const steps = (c: Citation & { readonly explain: string }, answer: string) => [
-  `Cherchons ce que dit ${c.from?.label ?? 'le programme'} : « ${c.quote} ».`,
-  c.explain,
-  `La réponse est donc **${answer}**.`,
-];
+const steps = (c: Citation & { readonly explain: string }, answer: string) =>
+  c.etapes
+    ? [...c.etapes, `Retiens la réponse : **${answer}**.`]
+    : [
+        `Cherchons ce que dit ${c.from?.label ?? 'le programme'} : « ${c.quote} ».`,
+        c.explain,
+        `La réponse est donc **${answer}**.`,
+      ];
 
-function match(rng: Rng, prompt: string, pairs: readonly (readonly [string, string])[], hint: string): QuestionDraft {
+type Paires = readonly (readonly [string, string])[];
+
+const associer = (pairs: Paires) => `**${pairs.map((p) => `${p[0]} → ${p[1]}`).join(' ; ')}**`;
+
+/** Trois bulles : quoi lire, par où commencer, puis les paires (en deux temps au-delà de trois). */
+const guidedPairs = (pairs: Paires) =>
+  pairs.length > 3
+    ? [
+        'Lis les mots. Commence par ceux que tu connais.',
+        `Associe d’abord : ${associer(pairs.slice(0, 3))}.`,
+        `Termine avec : ${associer(pairs.slice(3))}.`,
+      ]
+    : [
+        'Lis les mots à gauche.',
+        'Cherche d’abord la définition du mot que tu connais le mieux.',
+        `Associe ainsi : ${associer(pairs)}.`,
+      ];
+
+function match(rng: Rng, prompt: string, pairs: Paires, hint: string, guide?: boolean): QuestionDraft {
   const left = pairs.map((p) => p[0]);
   const right = shuffled(
     rng,
@@ -86,11 +118,13 @@ function match(rng: Rng, prompt: string, pairs: readonly (readonly [string, stri
     prompt,
     answer: { kind: 'match', left, right, pairs: pairs.map((p) => right.indexOf(p[1])) },
     hint,
-    steps: [
-      'Regarde chaque mot, puis cherche ce qui lui correspond.',
-      ...pairs.map((p) => `**${p[0]}** : ${p[1]}.`),
-      'Vérifie que chaque définition n’est utilisée qu’une fois.',
-    ],
+    steps: guide
+      ? guidedPairs(pairs)
+      : [
+          'Regarde chaque mot, puis cherche ce qui lui correspond.',
+          ...pairs.map((p) => `**${p[0]}** : ${p[1]}.`),
+          'Vérifie que chaque définition n’est utilisée qu’une fois.',
+        ],
     targetSeconds: 40,
   };
 }
@@ -108,7 +142,7 @@ function level1(rng: Rng, n: Notion): QuestionDraft {
 
 function level2(rng: Rng, n: Notion): QuestionDraft {
   if (rng.int(0, 1) === 0) {
-    return match(rng, 'Associe chaque mot à ce qui lui correspond.', n.paires3, n.hint);
+    return match(rng, 'Associe chaque mot à ce qui lui correspond.', n.paires3, n.hint, n.guide);
   }
   const f = rng.pick(n.faits);
   return {
@@ -139,6 +173,7 @@ function level4(rng: Rng, n: Notion): QuestionDraft {
       'Sans aide : associe chaque mot à ce qui lui correspond.',
       n.paires5,
       'Commence par les associations dont tu es sûr.',
+      n.guide,
     );
   }
   const l = rng.pick(n.libres);
@@ -175,7 +210,8 @@ function level5(rng: Rng, n: Notion): QuestionDraft {
 /** Programme, sources déclarées et textes cités par les faits, sans doublon. */
 function sourcesOf(n: Notion): string[] {
   const cited: readonly Citation[] = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.qs)];
-  return [...new Set([SOURCE, ...(n.sources ?? []), ...cited.flatMap((c) => (c.from ? [c.from.id] : []))])];
+  const ids = [...(n.sources ?? []), ...(n.sens ?? []).map((s) => s.source)];
+  return [...new Set([SOURCE, ...ids, ...cited.flatMap((c) => (c.from ? [c.from.id] : []))])];
 }
 
 /** Notion à 5 niveaux (grille de docs/contenus/README.md §1). */
@@ -184,7 +220,8 @@ export function notion(n: Notion): Skill {
     id: n.id,
     title: n.title,
     levels: 5,
-    version: 1,
+    version: n.version ?? 1,
+    ...(n.sens ? { sens: n.sens } : {}),
     lesson: { memo: n.memo, source: n.programme ?? PROG, sources: sourcesOf(n) },
     generate: (rng: Rng, level: Level): QuestionDraft => {
       switch (level) {

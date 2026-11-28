@@ -2,10 +2,12 @@ import type { Skill } from '../types.ts';
 import { notion, type Notion } from './kit.ts';
 
 /**
- * CM1, « Faire société » (lot em-cm1-01). Chaque fait cite le programme d'EMC du 13 juin 2024
- * (registre `emc-2024`) avec sa citation exacte ; les textes à lire du niveau 5 sont écrits pour l'exercice
- * (personnages inventés). Les symboles de la République ne sont pas au programme de CM1 (CE1 et CM2) :
- * la notion « fraternité et empathie », au programme de CM1, les remplace.
+ * CM1, « Faire société » (lot em-cm1-01, repris). Les faits citent le programme d'EMC du 13 juin 2024
+ * (registre `emc-2024`), la Déclaration de 1789, la Charte des droits de l'Union européenne ou un
+ * dictionnaire institutionnel, avec la citation exacte ; les textes à lire du niveau 5 sont écrits pour
+ * l'exercice (personnages inventés). Les symboles de la République ne sont pas au programme de CM1
+ * (CE1 et CM2) : la notion « fraternité et empathie », au programme de CM1, les remplace.
+ * Chaque explication tient en trois bulles qui disent quoi faire (docs/contenus/README.md §3).
  */
 
 const CIVISME =
@@ -15,18 +17,70 @@ const NUANCE =
 const DISCRIMINATION =
   'identifier des situations dans lesquelles l’égalité n’est pas respectée et des situations de discrimination ou d’atteintes à la personne d’autrui';
 const TOLERANCE = 'tolérance envers autrui et ses idées en dehors de la camaraderie et de l’amitié';
+const VOTE =
+  'Exposer les principes généraux de la démocratie en France en abordant les notions de citoyenneté, de vote et de participation aux décisions';
+const ARTICLES = 'Expliciter les articles 3, 6 et 16 de la Déclaration des droits de l’homme et du citoyen (DDHC)';
+const NOTIONS =
+  'les notions de souveraineté populaire, de volonté générale, d’égalité devant la loi et de séparation des pouvoirs';
+const SCOLAIRE = 'articuler une réflexion sur la démocratie scolaire (conseils d’élèves, conseils de classe, etc.)';
+const LOI_POUR_TOUS = 'Elle doit être la même pour tous, soit qu’elle protège, soit qu’elle punisse.';
+const EGAUX = 'Les hommes naissent et demeurent libres et égaux en droits.';
+const NUIRE = 'identifier les incivilités et comprendre pourquoi elles nuisent à la vie en commun';
+const POLITESSE_CIVISME =
+  'Montrer comment la politesse fait partie du civisme par la connaissance volontaire des règles et le respect des autres qu’elle implique';
+const DIVERSITE =
+  'développer chez l’élève le respect de son intégrité personnelle et de celle des autres, dans leur diversité (croyances, convictions, etc.)';
+const CHOIX = 'permettant à chacun d’assumer ses choix et de respecter ceux des autres';
+const FRATERNITE = 'Comprendre la notion de fraternité, valeur et principe de la République';
+const MOTEUR =
+  'développer l’empathie comme moteur pour lutter contre les discriminations, la violence physique ou verbale, le harcèlement, les cyberviolences';
+const INCIVILITE_DEF = 'Paroles, actions dénotant une absence de courtoisie, de politesse.';
+const POLITESSE_DEF = 'Respect des bonnes manières, des règles de la bienséance; bonne éducation.';
+const CIVILITE_DEF = 'Observation des règles du savoir-vivre, respect des convenances qui régissent la vie en société.';
+const DISCRIMINATION_DEF =
+  'Traitement différencié, inégalitaire, appliqué à des personnes sur la base de critères variables.';
+const DIGNITE_DEF = 'Valeur éminente, excellence qui doit commander le respect. La dignité de la personne humaine.';
+const CHARTE_DIGNITE = 'La dignité humaine est inviolable. Elle doit être respectée et protégée.';
+const TOLERANCE_DEF =
+  'disposition à admettre chez les autres une manière d’être, de penser, d’agir différente de la sienne';
+const EMPATHIE_DEF = 'Capacité de s’identifier à autrui, d’éprouver ce qu’il éprouve.';
+const EGOISME_DEF =
+  'Attitude ou conduite de celui qui, le plus souvent consciemment, ne se préoccupe que de son intérêt ou de son plaisir propre au détriment ou au mépris de celui d’autrui.';
+const ALTRUISME_DEF = 'Disposition bienveillante à l’égard des autres, fondée sur la sympathie.';
+
+const DDHC = { id: 'ddhc-1789', label: 'la Déclaration de 1789' } as const;
+const TLFI_INCIVILITE = { id: 'cnrtl-incivilite', label: 'le dictionnaire' } as const;
+const TLFI_POLITESSE = { id: 'cnrtl-politesse', label: 'le dictionnaire' } as const;
+const TLFI_CIVILITE = { id: 'cnrtl-civilite', label: 'le dictionnaire' } as const;
+const TLFI_DISCRIMINATION = { id: 'cnrtl-discrimination', label: 'le dictionnaire' } as const;
+const ACADEMIE_DIGNITE = { id: 'academie-dignite', label: 'le dictionnaire' } as const;
+const TLFI_TOLERANCE = { id: 'cnrtl-tolerance', label: 'le dictionnaire' } as const;
+const ACADEMIE_EMPATHIE = { id: 'academie-empathie', label: 'le dictionnaire' } as const;
+const TLFI_EGOISME = { id: 'cnrtl-egoisme', label: 'le dictionnaire' } as const;
+const TLFI_ALTRUISME = { id: 'cnrtl-altruisme', label: 'le dictionnaire' } as const;
 
 // ——— Notion 1 : règles et lois ———
 
 const reglesLois: Notion = {
   id: 'emcm1-regles-lois',
   title: 'Règles et lois',
-  hint: 'Pense à la classe : qui décide, comment, et pour qui la règle est valable ?',
+  version: 2,
+  guide: true,
+  hint: 'Pense à ta classe. Qui décide, et comment ? Pour qui vaut la règle ?',
   memo: [
-    'Le **civisme**, c’est agir pour le **bien public** en respectant les **règles**. Exemple : ranger la salle avec ta classe.',
-    'Dans une **démocratie**, les **citoyens** participent aux décisions grâce au **vote**. À l’école, le conseil d’élèves te fait vivre ça !',
-    'Une **loi** est une règle pour tout le pays, la même pour tous (**égalité devant la loi**). La **DDHC** (Déclaration des droits de l’homme et du citoyen) en fixe les principes : en CM1, articles 3, 6 et 16.',
+    'Le **civisme**, c’est agir pour le **bien public** en respectant les **règles**.',
+    'En **démocratie**, les **citoyens** décident par le **vote**, comme au **conseil d’élèves**.',
+    'La **loi** est la même pour tous : c’est l’**égalité devant la loi**.',
   ],
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'La Déclaration des droits de l’homme et du citoyen dit que la loi doit être la même pour tous.',
+      source: 'ddhc-1789',
+      citation: LOI_POUR_TOUS,
+    },
+  ],
+  sources: [],
   faits: [
     {
       q: 'Le civisme, c’est agir en fonction de quoi ?',
@@ -34,19 +88,23 @@ const reglesLois: Notion = {
       wrong: [
         { label: 'de son seul plaisir', why: 'Le civisme pense à tout le monde, pas seulement à soi.' },
         { label: 'de l’avis du plus fort', why: 'Le civisme ne dépend pas du plus fort : il vise le bien de tous.' },
-        { label: 'de la mode', why: 'La mode change tout le temps. Le civisme vise le bien public.' },
+        { label: 'de ce que font ses amis', why: 'Imiter ses amis ne suffit pas. Le civisme vise le bien public.' },
       ],
       gap: ['Le civisme, c’est agir en fonction du ', ' et dans le respect des règles.', ['bien public']],
       quote: CIVISME,
-      explain: 'Être civique, c’est agir pour le bien de tous (le bien public), en respectant les règles.',
+      explain: 'Être civique, c’est agir pour le bien de tous, en respectant les règles.',
+      etapes: [
+        'Pense à une personne qui ramasse un papier dans la cour.',
+        'Demande-toi pour qui elle agit : pour elle seule, ou pour tous ?',
+      ],
     },
     {
-      q: 'Tu agis pour le bien public en respectant les règles. De quoi fais-tu preuve ?',
+      q: 'Tu ranges la salle pour toute la classe, en respectant les règles. De quoi fais-tu preuve ?',
       a: 'de civisme',
       wrong: [
         { label: 'd’égoïsme', why: 'L’égoïsme, c’est ne penser qu’à soi. Ici, tu penses à tous.' },
         { label: 'd’incivilité', why: 'Une incivilité gêne les autres. Ici, tu les aides : c’est le contraire.' },
-        { label: 'de timidité', why: 'La timidité n’a rien à voir avec le bien public.' },
+        { label: 'de timidité', why: 'La timidité n’a rien à voir avec le bien de tous.' },
       ],
       gap: [
         'Agir pour le bien public en respectant les règles, c’est faire preuve de ',
@@ -55,6 +113,10 @@ const reglesLois: Notion = {
       ],
       quote: CIVISME,
       explain: 'Agir pour le bien public dans le respect des règles, c’est le civisme.',
+      etapes: [
+        'Regarde le geste : il aide toute la classe et suit les règles.',
+        'Cherche le mot qui désigne cette façon d’agir pour tous.',
+      ],
     },
     {
       q: 'Dans une démocratie, comment les citoyens participent-ils aux décisions ?',
@@ -67,116 +129,147 @@ const reglesLois: Notion = {
         { label: 'en laissant le plus fort décider', why: 'La loi du plus fort n’est pas une démocratie.' },
         {
           label: 'en tirant une carte au hasard',
-          why: 'Le hasard ne décide pas : les citoyens choisissent par le vote.',
+          why: 'Le hasard ne remplace pas le choix des citoyens : ils votent.',
         },
       ],
-      gap: ['Dans une démocratie, les citoyens participent aux décisions par le ', '.', ['vote', 'le vote']],
-      quote:
-        'Exposer les principes généraux de la démocratie en France en abordant les notions de citoyenneté, de vote et de participation aux décisions',
+      gap: ['En démocratie, les citoyens choisissent et décident par le ', '.', ['vote', 'suffrage']],
+      quote: VOTE,
       explain: 'La démocratie, c’est la citoyenneté, le vote et la participation aux décisions.',
+      etapes: ['Imagine ta classe qui choisit un projet.', 'Trouve le moyen qui permet à chacun de donner son choix.'],
     },
     {
-      q: 'Quel texte étudie-t-on avec ses articles 3, 6 et 16 pour comprendre la démocratie ?',
+      q: 'Quel texte de 1789 dit que la loi doit être la même pour tous ?',
       a: 'la Déclaration des droits de l’homme et du citoyen',
       wrong: [
-        { label: 'le règlement de la cantine', why: 'Le règlement de la cantine ne parle pas de démocratie.' },
+        { label: 'le règlement de la cantine', why: 'Le règlement de la cantine vaut seulement à la cantine.' },
         {
-          label: 'la Charte de la laïcité',
-          why: 'La Charte de la laïcité est un autre texte. Ici, on étudie la Déclaration des droits de l’homme et du citoyen.',
+          label: 'la charte numérique de l’école',
+          why: 'La charte de l’école parle des outils numériques, pas des lois du pays.',
         },
         {
           label: 'la Convention internationale des droits de l’enfant',
-          why: 'Ce texte existe, mais ce sont les articles 3, 6 et 16 de la Déclaration des droits de l’homme et du citoyen qui sont étudiés ici.',
+          why: 'Ce texte existe, mais il n’a pas été écrit en 1789.',
         },
       ],
-      gap: ['Les articles 3, 6 et 16 viennent de la Déclaration des ', ' et du citoyen.', ['droits de l’homme']],
-      quote: 'Expliciter les articles 3, 6 et 16 de la Déclaration des droits de l’homme et du citoyen (DDHC)',
-      explain: 'Les articles 3, 6 et 16 de la DDHC servent à comprendre la démocratie.',
+      gap: ['La loi doit être la même pour tous, dit la Déclaration des ', ' et du citoyen.', ['droits de l’homme']],
+      quote: LOI_POUR_TOUS,
+      from: DDHC,
+      explain: 'La Déclaration des droits de l’homme et du citoyen dit que la loi doit être la même pour tous.',
+      etapes: [
+        'Retiens la date : le texte a été écrit en 1789.',
+        'Choisis le grand texte qui parle de l’homme et du citoyen.',
+      ],
+      avance: true,
     },
     {
-      q: 'La loi s’applique de la même façon à tous. Quelle notion décrit cela ?',
+      q: 'La loi s’applique de la même façon à tous. Comment appelle-t-on cette idée ?',
       a: 'l’égalité devant la loi',
       wrong: [
         {
           label: 'la séparation des pouvoirs',
-          why: 'La séparation des pouvoirs partage le pouvoir entre plusieurs institutions. Ce n’est pas ce que dit la question.',
+          why: 'La séparation des pouvoirs partage le pouvoir entre plusieurs institutions.',
         },
         {
           label: 'la souveraineté populaire',
-          why: 'La souveraineté populaire veut dire que le pouvoir vient du peuple. Ici, on parle d’une loi identique pour tous.',
+          why: 'La souveraineté populaire veut dire que le pouvoir vient du peuple.',
         },
         {
           label: 'la loi du plus fort',
           why: 'La loi du plus fort, c’est l’inverse : la loi n’est plus la même pour tous.',
         },
       ],
-      gap: ['La loi est la même pour tous : c’est l’', ' devant la loi.', ['égalité']],
-      quote:
-        'les notions de souveraineté populaire, de volonté générale, d’égalité devant la loi et de séparation des pouvoirs',
+      gap: ['La loi est la même pour tous : c’est l’', ' devant la loi.', ['égalité', 'egalite']],
+      quote: NOTIONS,
       explain: 'Une loi qui s’applique de la même façon à tous, c’est l’égalité devant la loi.',
+      etapes: [
+        'Observe les mots « de la même façon à tous ».',
+        'Cherche l’idée qui veut dire : personne ne passe avant les autres.',
+      ],
+      avance: true,
     },
     {
-      q: 'Quel exemple de démocratie à l’école le programme cite-t-il ?',
-      a: 'les conseils d’élèves',
+      q: 'Dans quelle réunion de l’école les élèves peuvent-ils discuter et voter ensemble ?',
+      a: 'au conseil d’élèves',
       wrong: [
-        {
-          label: 'la sonnerie de la récréation',
-          why: 'La sonnerie ne se vote pas : ce n’est pas un exemple de démocratie.',
-        },
-        {
-          label: 'le menu de la cantine',
-          why: 'Le menu n’est pas choisi par un vote en classe : ce n’est pas l’exemple du programme.',
-        },
-        { label: 'le cahier de textes', why: 'Le cahier de textes sert à noter les devoirs, pas à décider ensemble.' },
+        { label: 'à la récréation', why: 'À la récréation, on joue : ce n’est pas une réunion pour décider.' },
+        { label: 'à la cantine', why: 'À la cantine, on mange : ce n’est pas une réunion pour voter.' },
+        { label: 'pendant la dictée', why: 'Pendant la dictée, chacun écrit seul : personne ne vote.' },
       ],
-      gap: ['À l’école, la démocratie se vit dans les conseils d’', ' et les conseils de classe.', ['élèves']],
-      quote: 'articuler une réflexion sur la démocratie scolaire (conseils d’élèves, conseils de classe, etc.)',
-      explain: 'Le programme cite les conseils d’élèves et les conseils de classe comme démocratie scolaire.',
+      gap: [
+        'Quand les écoliers votent ensemble, ils se réunissent en conseil d’',
+        '.',
+        ['élèves', 'eleves', 'élève', 'eleve'],
+      ],
+      quote: SCOLAIRE,
+      explain: 'Le conseil d’élèves est un exemple de démocratie à l’école.',
+      etapes: [
+        'Pense au moment où les élèves parlent de la vie de la classe.',
+        'Repère la réunion où l’on donne son avis puis où l’on vote.',
+      ],
     },
   ],
   paires3: [
     ['civisme', 'agir pour le bien public'],
-    ['vote', 'choisir ou décider avec les autres citoyens'],
-    ['loi', 'règle commune pour tout le pays'],
+    ['vote', 'choisir ou décider avec les autres'],
+    ['loi', 'règle pour tout le pays'],
   ],
   paires5: [
-    ['civisme', 'agir pour le bien public en respectant les règles'],
-    ['vote', 'participer à une décision avec les autres citoyens'],
-    ['conseil d’élèves', 'exemple de démocratie à l’école'],
+    ['civisme', 'agir pour tous en respectant les règles'],
+    ['vote', 'participer à une décision'],
+    ['conseil d’élèves', 'la démocratie à l’école'],
     ['égalité devant la loi', 'la loi est la même pour tous'],
-    ['DDHC', 'texte dont on étudie les articles 3, 6 et 16'],
+    ['DDHC', 'un texte de 1789 sur les droits'],
   ],
   libres: [
     {
-      q: 'quel mot désigne l’action d’un individu en fonction du bien public et dans le respect des règles ?',
+      q: 'quel mot désigne le fait d’agir pour le bien public en respectant les règles ?',
       accepted: ['civisme', 'le civisme'],
       traps: [
         { text: 'incivilité', why: 'Une incivilité nuit à la vie en commun : c’est le contraire du civisme.' },
-        { text: 'égoïsme', why: 'L’égoïsme, c’est ne penser qu’à soi. Le civisme pense au bien public.' },
+        { text: 'égoïsme', why: 'L’égoïsme, c’est ne penser qu’à soi. Ici, on pense au bien public.' },
       ],
       quote: CIVISME,
-      explain: 'L’action d’un individu pour le bien public, dans le respect des règles, s’appelle le civisme.',
+      explain: 'Agir pour le bien public, dans le respect des règles, s’appelle le civisme.',
+      etapes: [
+        'Pense à un élève qui prend soin de la cour pour tous.',
+        'Trouve le mot qui commence comme « civique ».',
+      ],
     },
     {
-      q: 'dans une démocratie, comment appelle-t-on le fait de choisir ou de décider avec les autres citoyens ? (un mot)',
-      accepted: ['vote', 'le vote', 'voter', 'élection', 'une élection', 'élire', 'suffrage'],
+      q: 'comment appelle-t-on le fait de choisir ou de décider avec les autres citoyens ? Écris un mot.',
+      accepted: [
+        'vote',
+        'le vote',
+        'voter',
+        'élection',
+        'une élection',
+        'élire',
+        'suffrage',
+        'election',
+        'une election',
+        'elire',
+      ],
       traps: [
         { text: 'sondage', why: 'Un sondage demande un avis mais ne décide rien. Le vote, lui, décide.' },
-        { text: 'tirage au sort', why: 'Le tirage au sort laisse le hasard décider. Dans notre démocratie, on vote.' },
+        { text: 'tirage au sort', why: 'Le tirage au sort laisse le hasard décider. Ici, les citoyens choisissent.' },
       ],
-      quote:
-        'Exposer les principes généraux de la démocratie en France en abordant les notions de citoyenneté, de vote et de participation aux décisions',
+      quote: VOTE,
       explain: 'Les citoyens participent aux décisions grâce au vote.',
+      etapes: ['Imagine la classe qui lève la main pour choisir.', 'Écris le nom de cette façon de décider ensemble.'],
     },
     {
-      q: 'quel sigle désigne la Déclaration des droits de l’homme et du citoyen ?',
-      accepted: ['DDHC'],
+      q: 'quel sigle désigne la Déclaration des droits de l’homme et du citoyen ? Écris ses premières lettres.',
+      accepted: ['DDHC', 'D.D.H.C.', 'D.D.H.C', 'la DDHC'],
       traps: [
-        { text: 'DDH', why: 'Il manque le « C » de « citoyen » : DDHC.' },
+        { text: 'DDH', why: 'Il manque la première lettre de « citoyen ».' },
         { text: 'CIDE', why: 'CIDE désigne la Convention internationale des droits de l’enfant, un autre texte.' },
       ],
-      quote: 'Expliciter les articles 3, 6 et 16 de la Déclaration des droits de l’homme et du citoyen (DDHC)',
-      explain: 'Le programme écrit « DDHC » pour la Déclaration des droits de l’homme et du citoyen.',
+      quote: ARTICLES,
+      explain: 'La Déclaration des droits de l’homme et du citoyen s’écrit aussi avec quatre lettres.',
+      etapes: [
+        'Prends les mots Déclaration, droits, homme et citoyen.',
+        'Écris la première lettre de chacun, dans cet ordre.',
+      ],
     },
   ],
   docs: [
@@ -197,21 +290,18 @@ const reglesLois: Notion = {
               label: 'Mila décide seule',
               why: 'Le texte dit que chaque élève donne son idée, puis que la classe vote.',
             },
-            { label: 'le plus rapide gagne', why: 'Dans le texte, personne ne gagne en allant vite : la classe vote.' },
-            { label: 'on tire au sort', why: 'Le texte ne parle pas de hasard : la classe vote à main levée.' },
+            { label: 'le plus rapide gagne', why: 'Dans le texte, personne ne gagne en allant vite.' },
+            { label: 'on tire au sort', why: 'Le texte ne parle pas de hasard : la classe lève la main.' },
           ],
-          quote:
-            'Exposer les principes généraux de la démocratie en France en abordant les notions de citoyenneté, de vote et de participation aux décisions',
+          quote: VOTE,
           explain: 'Chacun donne son idée, puis la classe vote : c’est la démocratie à l’école.',
+          etapes: ['Relis la troisième ligne du texte.', 'Repère ce que fait la classe après les idées.'],
         },
         {
           q: 'Quel geste de civisme voit-on à la fin du texte ?',
           a: 'respecter le résultat du vote',
           wrong: [
-            {
-              label: 'bouder quand on perd',
-              why: 'Bouder n’est pas du civisme : le texte dit que tout le monde respecte le résultat.',
-            },
+            { label: 'bouder quand on perd', why: 'Bouder ne respecte pas la décision prise ensemble.' },
             {
               label: 'refaire le vote jusqu’à gagner',
               why: 'Refaire le vote sans fin ne respecte pas la règle commune.',
@@ -220,6 +310,7 @@ const reglesLois: Notion = {
           ],
           quote: CIVISME,
           explain: 'Respecter le résultat du vote, c’est agir pour le bien public dans le respect des règles.',
+          etapes: ['Lis la dernière ligne du texte.', 'Observe ce que font ceux qui voulaient autre chose.'],
         },
       ],
     },
@@ -232,25 +323,22 @@ const reglesLois: Notion = {
       ],
       qs: [
         {
-          q: 'Cette règle vaut pour tout le monde. Quelle idée vue avec les lois cela rappelle-t-il ?',
+          q: 'Cette règle vaut pour tout le monde. À quelle idée sur la loi ressemble-t-elle ?',
           a: 'l’égalité devant la loi',
           wrong: [
             {
               label: 'la séparation des pouvoirs',
-              why: 'La séparation des pouvoirs est une autre notion : ici, la règle est simplement la même pour tous.',
+              why: 'La séparation des pouvoirs partage le pouvoir. Ici, la règle est la même pour tous.',
             },
-            {
-              label: 'la souveraineté populaire',
-              why: 'La souveraineté populaire parle du pouvoir du peuple, pas d’une règle identique pour tous.',
-            },
+            { label: 'la souveraineté populaire', why: 'La souveraineté populaire parle du pouvoir du peuple.' },
             {
               label: 'la loi du plus fort',
               why: 'Ici, même le plus grand doit obéir : ce n’est pas la loi du plus fort.',
             },
           ],
-          quote:
-            'les notions de souveraineté populaire, de volonté générale, d’égalité devant la loi et de séparation des pouvoirs',
-          explain: 'Une règle identique pour tous, c’est l’idée de l’égalité devant la loi.',
+          quote: NOTIONS,
+          explain: 'Une règle identique pour tous ressemble à l’égalité devant la loi.',
+          etapes: ['Relis la deuxième ligne du texte.', 'Pense à l’idée où personne ne passe avant les autres.'],
         },
         {
           q: 'Pourquoi l’adulte rappelle-t-il la règle au grand de CM2 ?',
@@ -260,169 +348,219 @@ const reglesLois: Notion = {
               label: 'parce qu’il est le plus grand',
               why: 'La taille ne compte pas : la règle est la même pour tous.',
             },
-            { label: 'parce que les CM2 n’ont pas de règles', why: 'Les CM2 ont les mêmes règles que les autres.' },
+            { label: 'parce que les CM2 n’ont pas de règles', why: 'Les CM2 ont la même règle que les autres.' },
             {
               label: 'pour le punir sans raison',
               why: 'Il y a une raison : la règle des couloirs, valable pour tous.',
             },
           ],
           quote: CIVISME,
-          explain: 'Respecter les règles fait partie du civisme, et elles valent pour tout le monde.',
+          explain: 'Les règles valent pour tout le monde, même pour les grands.',
+          etapes: ['Lis la deuxième et la dernière ligne.', 'Cherche qui doit suivre la règle des couloirs.'],
         },
       ],
     },
   ],
 };
 
-// ——— Notion 2 : respect d'autrui ———
+// ——— Notion 2 : respect d’autrui ———
 
 const respectAutrui: Notion = {
   id: 'emcm1-respect-autrui',
   title: 'Respect d’autrui',
-  hint: 'Demande-toi : est-ce que ce geste gêne les autres ou montre du respect ?',
+  version: 2,
+  guide: true,
+  hint: 'Imagine que ce geste te touche. Que ressentent les autres ?',
   memo: [
-    'Une **incivilité**, c’est un geste impoli qui gêne les autres : doubler dans la file, jeter un papier par terre.',
-    'La **politesse** (les règles de **civilité**) montre du respect : dire bonjour, merci, s’il te plaît. Elle fait partie du civisme.',
-    'Respecter autrui, c’est respecter sa **diversité** (chacun est différent) et son **intégrité** : personne n’a le droit de lui faire du mal.',
+    'Une **incivilité** est un geste impoli qui gêne les autres.',
+    'La **politesse** montre du respect : dis bonjour, merci, s’il te plaît.',
+    'Respecte la **diversité** de chacun et son **intégrité** : personne ne doit être blessé.',
   ],
+  sens: [
+    {
+      type: 'usage',
+      text: 'La politesse fait partie du civisme : elle demande de respecter les autres.',
+      source: 'emc-2024',
+      citation: POLITESSE_CIVISME,
+    },
+  ],
+  sources: ['cnrtl-integrite'],
   faits: [
     {
       q: 'Doubler dans une file, jeter un papier par terre : comment appelle-t-on ces gestes ?',
       a: 'des incivilités',
       wrong: [
         { label: 'des élections', why: 'Une élection est un vote. Ces gestes gênent simplement les autres.' },
-        { label: 'des fêtes', why: 'Ces gestes ne font pas la fête : ils gênent les autres.' },
-        {
-          label: 'des lois',
-          why: 'Une loi est une règle. Ces gestes sont ceux qui ne respectent pas les règles de civilité.',
-        },
+        { label: 'des politesses', why: 'La politesse montre du respect. Ces gestes font le contraire.' },
+        { label: 'des lois', why: 'Une loi est une règle. Ces gestes ne respectent pas les règles.' },
       ],
-      gap: ['Doubler dans une file est une ', ' : un geste qui gêne les autres.', ['incivilité']],
-      quote: 'identifier les incivilités et comprendre pourquoi elles nuisent à la vie en commun',
-      explain: 'Ces gestes qui gênent les autres sont des incivilités.',
+      gap: [
+        'Doubler dans une file est une ',
+        ' : ce geste impoli gêne les autres.',
+        ['incivilité', 'incivilite', 'impolitesse'],
+      ],
+      quote: INCIVILITE_DEF,
+      from: TLFI_INCIVILITE,
+      explain: 'Un geste qui manque de politesse et gêne les autres est une incivilité.',
+      etapes: ['Imagine que quelqu’un te passe devant dans la file.', 'Cherche le mot pour un geste impoli qui gêne.'],
     },
     {
-      q: 'Pourquoi les incivilités posent-elles problème ?',
-      a: 'elles nuisent à la vie en commun',
+      q: 'Pourquoi les incivilités posent-elles un problème ?',
+      a: 'elles abîment la vie en commun',
       wrong: [
-        {
-          label: 'elles font gagner du temps à tous',
-          why: 'Elles font gagner du temps à un seul, et gênent tous les autres.',
-        },
-        {
-          label: 'elles n’ont aucune conséquence',
-          why: 'Au contraire : elles gênent les autres et nuisent à la collectivité.',
-        },
-        { label: 'elles sont interdites seulement le lundi', why: 'Une règle de civilité vaut tous les jours.' },
+        { label: 'elles font gagner du temps à tous', why: 'Elles profitent parfois à un seul, et gênent les autres.' },
+        { label: 'elles ne changent rien pour personne', why: 'Au contraire, elles gênent les autres.' },
+        { label: 'elles sont gênantes seulement le lundi', why: 'Une incivilité gêne tous les jours.' },
       ],
-      gap: ['Les incivilités ', ' à la collectivité.', ['nuisent']],
-      quote: 'Montrer en s’appuyant sur des exemples pourquoi les incivilités nuisent à la collectivité',
-      explain: 'Les incivilités nuisent à la collectivité : elles rendent la vie en commun plus difficile.',
+      gap: [
+        'Les gestes impolis qui abîment la vie en commun sont des ',
+        '.',
+        ['incivilités', 'incivilites', 'impolitesses'],
+      ],
+      quote: NUIRE,
+      explain: 'Les incivilités nuisent à la vie en commun : elles la rendent plus difficile.',
+      etapes: [
+        'Observe la cour quand chacun jette ses papiers.',
+        'Demande-toi si vivre ensemble devient plus facile ou plus difficile.',
+      ],
     },
     {
-      q: 'La politesse fait partie de quoi, d’après le programme ?',
-      a: 'du civisme',
+      q: 'Quand tu dis « merci » poliment, que montres-tu aux autres ?',
+      a: 'du respect',
       wrong: [
-        { label: 'de la mode', why: 'La politesse ne dépend pas de la mode : elle montre du respect aux autres.' },
-        { label: 'de la loi du plus fort', why: 'La politesse respecte tout le monde, même les plus faibles.' },
-        { label: 'des jeux de récréation', why: 'La politesse vaut partout, pas seulement dans un jeu.' },
+        { label: 'de la jalousie', why: 'La jalousie envie les autres. Dire merci les remercie.' },
+        { label: 'du mépris', why: 'Le mépris rabaisse les autres. La politesse fait le contraire.' },
+        { label: 'de l’indifférence', why: 'L’indifférence ignore les autres. Dire merci les remarque.' },
       ],
-      gap: ['La politesse fait partie du ', '.', ['civisme']],
-      quote:
-        'Montrer comment la politesse fait partie du civisme par la connaissance volontaire des règles et le respect des autres qu’elle implique',
-      explain: 'La politesse fait partie du civisme : elle montre qu’on respecte les règles et les autres.',
+      gap: ['La politesse montre qu’on a du ', ' pour les autres.', ['respect']],
+      quote: POLITESSE_CIVISME,
+      explain: 'La politesse montre le respect que l’on a pour les autres.',
+      etapes: ['Pense à ce que tu ressens quand on te dit merci.', 'Choisis ce que ce petit mot montre à la personne.'],
     },
     {
-      q: 'Dire bonjour, merci, s’il te plaît : quelles règles respectes-tu ainsi ?',
+      q: 'Dire bonjour, merci, s’il te plaît : quelles règles suis-tu ainsi ?',
       a: 'les règles de civilité',
       wrong: [
-        {
-          label: 'les règles d’un jeu vidéo',
-          why: 'Un jeu vidéo a ses règles, mais elles ne servent pas à vivre ensemble en société.',
-        },
-        {
-          label: 'les règles de calcul',
-          why: 'Les règles de calcul servent en maths, pas à bien vivre avec les autres.',
-        },
-        { label: 'les règles d’un sport', why: 'Un sport a ses règles, mais dire bonjour concerne la vie en société.' },
+        { label: 'les règles d’un jeu', why: 'Un jeu a ses règles, mais dire bonjour sert dans toute la société.' },
+        { label: 'les règles de grammaire', why: 'La grammaire sert à écrire, pas à saluer les autres.' },
+        { label: 'les règles de sécurité routière', why: 'Les règles de la route servent à circuler sans danger.' },
       ],
-      gap: ['Dire bonjour et merci, c’est respecter les règles de ', ' en société.', ['civilité']],
-      quote: 'connaître et appliquer les règles de civilité en société',
-      explain: 'Les règles de civilité sont les règles de politesse pour bien vivre en société.',
+      gap: [
+        'Dire bonjour et merci, c’est suivre les règles de ',
+        ' en société.',
+        ['civilité', 'civilite', 'politesse', 'savoir-vivre', 'bienséance', 'bienseance'],
+      ],
+      quote: CIVILITE_DEF,
+      from: TLFI_CIVILITE,
+      explain: 'Les règles de civilité sont les règles de savoir-vivre en société.',
+      etapes: [
+        'Remarque que ces mots servent avec tout le monde.',
+        'Trouve les règles qui aident à bien vivre en société.',
+      ],
     },
     {
-      q: 'Dans un groupe, on respecte les autres dans leur…',
-      a: 'diversité',
+      q: 'Dans un groupe, chacun a ses croyances et ses idées. Que doit-on respecter ?',
+      a: 'la diversité',
       wrong: [
-        { label: 'ressemblance parfaite', why: 'On n’est pas tous pareils : on respecte les différences.' },
-        {
-          label: 'richesse',
-          why: 'On ne respecte pas quelqu’un pour son argent : on respecte ses différences (croyances, convictions…).',
-        },
-        { label: 'popularité', why: 'On respecte chacun, populaire ou pas.' },
+        { label: 'la ressemblance parfaite', why: 'On n’est pas tous pareils : on respecte les différences.' },
+        { label: 'la richesse', why: 'On respecte chaque personne, riche ou pas.' },
+        { label: 'la popularité', why: 'On respecte chacun, populaire ou pas.' },
       ],
-      gap: ['Dans un groupe, on respecte les autres dans leur ', ' (croyances, convictions…).', ['diversité']],
-      quote:
-        'développer chez l’élève le respect de son intégrité personnelle et de celle des autres, dans leur diversité (croyances, convictions, etc.)',
-      explain: 'On respecte l’intégrité des autres dans leur diversité : chacun a ses croyances et ses convictions.',
+      gap: [
+        'Dans un groupe, on respecte les autres dans leur ',
+        ' : chacun est différent.',
+        ['diversité', 'diversite', 'différence', 'difference'],
+      ],
+      quote: DIVERSITE,
+      explain: 'On respecte les autres dans leur diversité : croyances, idées, convictions.',
+      etapes: [
+        'Regarde ta classe : les élèves ne pensent pas tous pareil.',
+        'Cherche le mot qui parle de toutes ces différences.',
+      ],
     },
     {
-      q: 'Respecter autrui, c’est respecter ses choix. Et toi, que dois-tu pouvoir faire de tes choix ?',
-      a: 'les assumer',
+      q: 'Zoé aime le judo, ses amis la danse. Comment Zoé respecte-t-elle les choix de chacun ?',
+      a: 'elle garde son choix et respecte le leur',
       wrong: [
-        { label: 'les imposer aux autres', why: 'Imposer ses choix ne respecte pas ceux des autres.' },
-        { label: 'les cacher', why: 'Assumer, c’est au contraire reconnaître ses choix.' },
-        { label: 'les changer à chaque minute', why: 'Assumer un choix, c’est le tenir et en répondre.' },
+        { label: 'elle oblige ses amis à faire du judo', why: 'Imposer son choix ne respecte pas celui des autres.' },
+        { label: 'elle se moque de la danse', why: 'Se moquer ne respecte pas le choix des autres.' },
+        { label: 'elle fait semblant d’aimer la danse', why: 'Assumer, c’est reconnaître son vrai choix.' },
       ],
-      gap: ['Chacun doit pouvoir ', ' ses choix et respecter ceux des autres.', ['assumer']],
-      quote: 'permettant à chacun d’assumer ses choix et de respecter ceux des autres',
-      explain: 'Le programme veut que chacun assume ses choix et respecte ceux des autres.',
+      gap: ['Chacun assume ses choix et ', ' ceux des autres.', ['respecte', 'accepte', 'tolère', 'tolere']],
+      quote: CHOIX,
+      explain: 'Chacun peut assumer ses choix et respecter ceux des autres.',
+      etapes: ['Observe ce que Zoé fait de son propre choix.', 'Vérifie aussi ce qu’elle fait du choix de ses amis.'],
     },
   ],
   paires3: [
-    ['incivilité', 'geste qui nuit à la vie en commun'],
-    ['politesse', 'règles qui montrent du respect aux autres'],
-    ['civisme', 'agir pour le bien public en respectant les règles'],
+    ['incivilité', 'un geste qui gêne les autres'],
+    ['politesse', 'des bonnes manières envers les autres'],
+    ['civisme', 'agir pour le bien public'],
   ],
   paires5: [
-    ['incivilité', 'geste qui nuit à la vie en commun'],
-    ['politesse', 'règles qui montrent du respect aux autres'],
-    ['civisme', 'agir pour le bien public en respectant les règles'],
-    ['diversité', 'les différences : croyances, convictions…'],
-    ['intégrité', 'ne subir aucun mal, dans son corps comme dans son esprit'],
+    ['incivilité', 'un geste qui gêne les autres'],
+    ['politesse', 'des bonnes manières envers les autres'],
+    ['civisme', 'agir pour le bien public'],
+    ['diversité', 'les différences entre les personnes'],
+    ['intégrité', 'rester sans blessure ni atteinte'],
   ],
   libres: [
     {
-      q: 'quel mot désigne un geste impoli qui gêne les autres et nuit à la vie en commun ?',
-      accepted: ['incivilité', 'une incivilité', 'incivilités', 'des incivilités', 'impolitesse', 'une impolitesse'],
+      q: 'quel mot désigne un geste impoli qui gêne les autres ?',
+      accepted: [
+        'incivilité',
+        'une incivilité',
+        'incivilités',
+        'des incivilités',
+        'impolitesse',
+        'une impolitesse',
+        'incivilite',
+        'une incivilite',
+        'incivilites',
+      ],
       traps: [
         { text: 'civisme', why: 'Le civisme, c’est le contraire : agir pour le bien public.' },
         { text: 'politesse', why: 'La politesse respecte les autres. Ici, le geste les gêne.' },
       ],
-      quote: 'identifier les incivilités et comprendre pourquoi elles nuisent à la vie en commun',
-      explain: 'Un geste impoli qui nuit à la vie en commun est une incivilité.',
+      quote: INCIVILITE_DEF,
+      from: TLFI_INCIVILITE,
+      explain: 'Un geste impoli qui gêne les autres est une incivilité.',
+      etapes: ['Pense à un papier jeté par terre dans la cour.', 'Écris le nom de ce genre de geste.'],
     },
     {
-      q: 'quel mot désigne les règles qui montrent du respect aux autres, comme dire merci ? (un mot)',
-      accepted: ['politesse', 'la politesse', 'civilité', 'la civilité'],
+      q: 'quel mot désigne les bonnes manières qui montrent du respect, comme dire merci ? Écris un mot.',
+      accepted: [
+        'politesse',
+        'la politesse',
+        'civilité',
+        'la civilité',
+        'civilite',
+        'la civilite',
+        'savoir-vivre',
+        'le savoir-vivre',
+      ],
       traps: [
         { text: 'violence', why: 'La violence est le contraire du respect.' },
         { text: 'incivilité', why: 'Une incivilité gêne les autres. Ici, on cherche ce qui les respecte.' },
       ],
-      quote:
-        'Montrer comment la politesse fait partie du civisme par la connaissance volontaire des règles et le respect des autres qu’elle implique',
-      explain: 'La politesse (ou civilité) rassemble les règles qui montrent du respect aux autres.',
+      quote: POLITESSE_DEF,
+      from: TLFI_POLITESSE,
+      explain: 'La politesse, ou la civilité, ce sont les bonnes manières envers les autres.',
+      etapes: ['Pense aux mots magiques que l’on dit aux autres.', 'Écris le nom de ces bonnes manières.'],
     },
     {
-      q: 'dans un groupe, on respecte chacun dans sa… (un mot : le fait de ne pas être tous pareils)',
-      accepted: ['diversité', 'la diversité'],
+      q: 'quel mot désigne le fait de ne pas être tous pareils, dans un groupe ?',
+      accepted: ['diversité', 'la diversité', 'diversite', 'la diversite', 'différence', 'la différence', 'difference'],
       traps: [
-        { text: 'ressemblance', why: 'La ressemblance, c’est être pareils. On cherche le contraire : la diversité.' },
-        { text: 'égalité', why: 'L’égalité est une autre notion : ici, on parle des différences entre les personnes.' },
+        {
+          text: 'discrimination',
+          why: 'La discrimination traite moins bien. Ici, on parle de ce qui distingue chacun.',
+        },
+        { text: 'égalité', why: 'L’égalité parle de ce qui est pareil pour tous.' },
       ],
-      quote:
-        'développer chez l’élève le respect de son intégrité personnelle et de celle des autres, dans leur diversité (croyances, convictions, etc.)',
-      explain: 'On respecte les autres dans leur diversité : croyances, convictions…',
+      quote: DIVERSITE,
+      explain: 'Les différences entre les personnes forment la diversité.',
+      etapes: ['Pense à une classe où chacun a ses idées.', 'Écris le nom qui rassemble toutes ces différences.'],
     },
   ],
   docs: [
@@ -440,10 +578,12 @@ const respectAutrui: Notion = {
           wrong: [
             { label: 'des actes de civisme', why: 'Ces gestes ne servent pas le bien public : ils gênent les autres.' },
             { label: 'des votes', why: 'Personne ne vote dans ce texte.' },
-            { label: 'des conseils', why: 'Ce ne sont pas des conseils, mais des gestes qui gênent.' },
+            { label: 'des politesses', why: 'La politesse respecte les autres. Ces gestes les gênent.' },
           ],
-          quote: 'identifier les incivilités et comprendre pourquoi elles nuisent à la vie en commun',
+          quote: INCIVILITE_DEF,
+          from: TLFI_INCIVILITE,
           explain: 'Doubler dans la file et jeter un emballage gênent les autres : ce sont des incivilités.',
+          etapes: ['Relis les deux premières lignes.', 'Repère les gestes qui gênent les autres élèves.'],
         },
         {
           q: 'Pourquoi la surveillante rappelle-t-elle la règle ?',
@@ -453,8 +593,9 @@ const respectAutrui: Notion = {
             { label: 'pour faire gagner le plus rapide', why: 'Au contraire : chacun doit attendre son tour.' },
             { label: 'parce que Hugo l’a demandé', why: 'Le texte dit que Hugo soupire, pas qu’il demande.' },
           ],
-          quote: 'Montrer en s’appuyant sur des exemples pourquoi les incivilités nuisent à la collectivité',
+          quote: NUIRE,
           explain: 'Les incivilités nuisent à la collectivité : c’est pour cela qu’on rappelle la règle.',
+          etapes: ['Lis la phrase de la surveillante.', 'Demande-toi qui est gêné par ces gestes.'],
         },
       ],
     },
@@ -471,31 +612,24 @@ const respectAutrui: Notion = {
           a: 'une façon polie de donner son avis',
           wrong: [
             { label: 'une façon de se moquer', why: 'La phrase de la maîtresse ne se moque de personne.' },
-            { label: 'une façon d’éviter de choisir', why: 'Sam dit bien ce qu’il préfère : le goûter.' },
-            {
-              label: 'une façon d’imposer son choix',
-              why: 'Elle dit « je préfère » et demande l’avis de Nora : ce n’est pas imposer.',
-            },
+            { label: 'une façon d’éviter de choisir', why: 'La phrase dit bien le choix : le goûter.' },
+            { label: 'une façon d’imposer son choix', why: 'Elle demande l’avis de Nora : ce n’est pas imposer.' },
           ],
           quote: NUANCE,
-          explain: 'La maîtresse montre comment donner son avis en tenant compte de la sensibilité de l’autre.',
+          explain: 'On peut donner son avis en tenant compte de ce que l’autre ressent.',
+          etapes: ['Relis la dernière ligne.', 'Observe comment la phrase parle à Nora.'],
         },
         {
           q: 'Qu’est-ce qui n’est pas respectueux dans la réaction de Sam ?',
           a: 'il juge l’idée de Nora de façon blessante',
           wrong: [
             { label: 'il a donné son avis', why: 'Donner son avis est permis. C’est la façon de le dire qui blesse.' },
-            {
-              label: 'il a parlé en classe',
-              why: 'Parler en classe est normal. C’est ce qu’il dit qui pose problème.',
-            },
-            {
-              label: 'il a proposé un goûter',
-              why: 'Proposer un goûter est une bonne idée. C’est « ton idée est nulle ! » qui blesse.',
-            },
+            { label: 'il a parlé en classe', why: 'Parler en classe est permis. Ses mots posent problème.' },
+            { label: 'il a préféré un goûter', why: 'Préférer un goûter est permis. Ce sont ses mots qui blessent.' },
           ],
           quote: NUANCE,
-          explain: 'On peut donner son opinion, mais en tenant compte de la sensibilité des autres.',
+          explain: 'On peut donner son opinion, mais sans blesser l’autre.',
+          etapes: ['Relis les mots exacts de Sam.', 'Regarde la réaction de Nora juste après.'],
         },
       ],
     },
@@ -507,131 +641,174 @@ const respectAutrui: Notion = {
 const egaliteDignite: Notion = {
   id: 'emcm1-egalite-dignite',
   title: 'Égalité dans la dignité',
-  hint: 'Demande-toi : tout le monde est-il traité avec les mêmes droits et le même respect ?',
+  version: 2,
+  guide: true,
+  hint: 'Compare les personnes. Chacune est-elle traitée aussi bien que les autres ?',
   memo: [
-    'L’**égalité en droit**, c’est avoir les mêmes droits que les autres.',
-    'La **dignité**, c’est la valeur de chaque personne humaine : personne ne doit être rabaissé.',
-    'Traiter moins bien quelqu’un à cause de ce qu’il est, c’est une **discrimination**. Pour l’éviter, on pratique la **tolérance** : accepter autrui et ses idées.',
+    'L’**égalité en droit** donne à chacun les mêmes droits.',
+    'La **dignité** est la valeur de chaque personne : personne ne doit être rabaissé.',
+    'La **discrimination** traite moins bien certains ; la **tolérance** accepte les différences.',
   ],
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Un grand texte de l’Union européenne dit que la dignité humaine doit être respectée et protégée.',
+      source: 'ue-charte-droits',
+      citation: CHARTE_DIGNITE,
+    },
+  ],
+  sources: [],
   faits: [
     {
-      q: 'Tous les enfants ont les mêmes droits : c’est l’égalité en…',
-      a: 'droit',
+      q: 'La loi protège Léa et Sami de la même façon. Quelle égalité est-ce ?',
+      a: 'l’égalité en droit',
       wrong: [
+        { label: 'l’égalité de taille', why: 'La taille change d’un enfant à l’autre. La loi n’en parle pas ici.' },
+        { label: 'l’égalité d’âge', why: 'On n’a pas tous le même âge. Ici, on parle de la loi.' },
         {
-          label: 'taille',
-          why: 'La taille peut changer d’un enfant à l’autre. Ce sont les droits qui sont les mêmes.',
+          label: 'l’égalité des notes',
+          why: 'Les notes peuvent être différentes. La protection de la loi reste la même.',
         },
-        { label: 'âge', why: 'On n’a pas tous le même âge. L’égalité dont on parle porte sur les droits.' },
-        { label: 'notes', why: 'Les notes peuvent être différentes. L’égalité en droit, c’est autre chose.' },
       ],
-      gap: ['L’égalité en ', ' : tous ont les mêmes droits.', ['droit', 'droits']],
-      quote: 'Comprendre la notion d’égalité en droit',
-      explain: 'L’égalité en droit veut dire que chacun a les mêmes droits.',
+      gap: ['La loi protège chacun de la même façon : c’est l’égalité en ', '.', ['droit', 'droits']],
+      quote: EGAUX,
+      from: DDHC,
+      explain: 'Être égaux en droits, c’est avoir les mêmes droits.',
+      etapes: [
+        'Observe que la loi traite les deux enfants pareil.',
+        'Choisis l’égalité qui parle de ce que la loi garantit.',
+      ],
     },
     {
-      q: 'Le principe de dignité concerne qui ?',
-      a: 'la personne humaine',
+      q: 'Qui a droit au respect de sa dignité ?',
+      a: 'toute personne humaine',
       wrong: [
-        { label: 'seulement les adultes', why: 'La dignité concerne toute personne humaine, enfants compris.' },
-        { label: 'seulement les élèves de CM1', why: 'Elle concerne toutes les personnes, pas seulement une classe.' },
-        {
-          label: 'seulement les gens qu’on aime bien',
-          why: 'La dignité ne dépend pas de ce qu’on pense de quelqu’un.',
-        },
+        { label: 'seulement les adultes', why: 'La dignité concerne aussi les enfants.' },
+        { label: 'seulement les élèves sages', why: 'La dignité ne se gagne pas : elle est à chacun.' },
+        { label: 'seulement nos amis', why: 'La dignité ne dépend pas de l’amitié.' },
       ],
-      gap: ['Le principe de dignité de la personne ', '.', ['humaine']],
-      quote: 'comprendre ce qu’implique le principe de dignité de la personne humaine',
-      explain: 'Le principe de dignité concerne toute personne humaine.',
+      gap: ['La valeur de chaque personne, que tous doivent respecter, c’est sa ', '.', ['dignité', 'dignite']],
+      quote: DIGNITE_DEF,
+      from: ACADEMIE_DIGNITE,
+      explain: 'La dignité est une valeur qui commande le respect de toute personne.',
+      etapes: ['Pense à un bébé, à un élève et à une personne âgée.', 'Demande-toi lesquels méritent le respect.'],
     },
     {
-      q: 'Traiter moins bien quelqu’un à cause de ce qu’il est, c’est faire…',
-      a: 'une discrimination',
+      q: 'Quel mot désigne le fait de traiter moins bien certaines personnes pour ce qu’elles sont ?',
+      a: 'la discrimination',
       wrong: [
         {
-          label: 'une récompense',
-          why: 'Une récompense est un cadeau pour une réussite. Traiter moins bien, ce n’est pas récompenser.',
+          label: 'la récompense',
+          why: 'Une récompense salue une réussite. Ici, des personnes sont moins bien traitées.',
         },
-        { label: 'une élection', why: 'Une élection est un vote : ce n’est pas du tout cela.' },
-        { label: 'une coopération', why: 'Coopérer, c’est travailler ensemble. Ici, quelqu’un est mis à l’écart.' },
+        { label: 'la coopération', why: 'Coopérer, c’est travailler ensemble. Ici, des personnes sont mises à part.' },
+        { label: 'la politesse', why: 'La politesse respecte les autres. Ici, c’est le contraire.' },
       ],
-      gap: ['Traiter moins bien quelqu’un à cause de ce qu’il est, c’est une ', '.', ['discrimination']],
+      gap: ['Traiter moins bien quelqu’un pour ce qu’il est, c’est une ', '.', ['discrimination']],
+      quote: DISCRIMINATION_DEF,
+      from: TLFI_DISCRIMINATION,
+      explain: 'Un traitement inégal envers des personnes est une discrimination.',
+      etapes: ['Imagine un enfant écarté à cause de son accent.', 'Trouve le nom de ce traitement injuste.'],
+    },
+    {
+      q: 'Au club, on refuse Nina parce qu’elle est une fille. Que vois-tu ?',
+      a: 'l’égalité n’est pas respectée',
+      wrong: [
+        {
+          label: 'une règle juste pour tous',
+          why: 'Cette règle écarte les filles : elle n’est pas la même pour tous.',
+        },
+        { label: 'une marque de tolérance', why: 'La tolérance accepte les autres. Ici, Nina est rejetée.' },
+        { label: 'un vote de classe', why: 'Personne ne vote : le club écarte Nina.' },
+      ],
+      gap: ['Écarter une élève parce qu’elle est une fille : l’', ' n’est pas respectée.', ['égalité', 'egalite']],
       quote: DISCRIMINATION,
-      explain: 'Quand l’égalité n’est pas respectée, on peut être face à une discrimination.',
+      explain: 'Refuser quelqu’un pour ce qu’il est ne respecte pas l’égalité.',
+      etapes: ['Regarde la seule raison du refus.', 'Demande-toi si un garçon aurait été traité pareil.'],
     },
     {
-      q: 'Si l’égalité n’est pas respectée dans une situation, que sais-tu faire d’après le programme ?',
-      a: 'l’identifier',
-      wrong: [
-        { label: 'l’ignorer', why: 'Ignorer ne règle rien : le programme demande de repérer ces situations.' },
-        { label: 'la copier', why: 'Copier une situation injuste, c’est la répéter.' },
-        { label: 'la cacher', why: 'Cacher ne règle rien : on commence par la repérer.' },
-      ],
-      gap: ['Face à un manque d’égalité, je sais l’', '.', ['identifier']],
-      quote: DISCRIMINATION,
-      explain: 'Le programme demande d’identifier les situations où l’égalité n’est pas respectée.',
-    },
-    {
-      q: 'Quel mot désigne le fait d’accepter autrui et ses idées, même ceux qui ne sont pas tes amis ?',
+      q: 'Quel mot désigne le fait d’admettre chez les autres des idées différentes des tiennes ?',
       a: 'la tolérance',
       wrong: [
         {
           label: 'l’indifférence',
-          why: 'Être indifférent, c’est ne pas s’intéresser. La tolérance accepte activement l’autre.',
+          why: 'Être indifférent, c’est ne pas s’intéresser. Ici, on accepte les idées de l’autre.',
         },
-        { label: 'la rivalité', why: 'La rivalité, c’est la compétition : le contraire de l’acceptation.' },
-        { label: 'la moquerie', why: 'Se moquer, c’est rabaisser l’autre. La tolérance l’accepte.' },
+        { label: 'la rivalité', why: 'La rivalité, c’est vouloir gagner contre l’autre.' },
+        { label: 'la moquerie', why: 'Se moquer, c’est rabaisser l’autre.' },
       ],
-      gap: ['La ', ' envers autrui et ses idées.', ['tolérance']],
-      quote: TOLERANCE,
-      explain: 'La tolérance envers autrui et ses idées vaut aussi pour ceux qui ne sont pas nos amis.',
+      gap: ['Accepter qu’un camarade pense autrement, c’est la ', '.', ['tolérance', 'tolerance']],
+      quote: TOLERANCE_DEF,
+      from: TLFI_TOLERANCE,
+      explain: 'Admettre des idées différentes des siennes, c’est la tolérance.',
+      etapes: ['Pense à un camarade qui n’a pas ton avis.', 'Choisis le mot qui veut dire que tu l’acceptes.'],
+    },
+    {
+      q: 'Lequel de ces gestes porte atteinte à un camarade ?',
+      a: 'se moquer de son corps',
+      wrong: [
+        { label: 'l’inviter à jouer', why: 'Inviter quelqu’un le respecte : ce n’est pas une atteinte.' },
+        { label: 'l’écouter jusqu’au bout', why: 'Écouter montre du respect.' },
+        { label: 'lui prêter un crayon', why: 'Prêter un crayon aide : ce n’est pas une atteinte.' },
+      ],
+      gap: [
+        'Se moquer d’un camarade porte atteinte à sa ',
+        '.',
+        ['dignité', 'dignite', 'personne', 'intégrité', 'integrite'],
+      ],
+      quote: DISCRIMINATION,
+      explain: 'Une moquerie rabaisse : elle porte atteinte à la personne.',
+      etapes: ['Imagine chaque geste fait envers toi.', 'Repère celui qui blesse ou qui rabaisse.'],
     },
   ],
   paires3: [
     ['égalité en droit', 'les mêmes droits pour tous'],
-    ['dignité', 'la valeur de chaque personne humaine'],
-    ['discrimination', 'traiter moins bien quelqu’un à cause de ce qu’il est'],
+    ['dignité', 'la valeur de chaque personne'],
+    ['discrimination', 'un traitement inégal'],
   ],
   paires5: [
     ['égalité en droit', 'les mêmes droits pour tous'],
-    ['dignité', 'la valeur de chaque personne humaine'],
-    ['discrimination', 'traiter moins bien quelqu’un à cause de ce qu’il est'],
-    ['tolérance', 'accepter autrui et ses idées'],
-    ['atteinte à la personne', 'un acte qui blesse ou rabaisse quelqu’un'],
+    ['dignité', 'la valeur de chaque personne'],
+    ['discrimination', 'un traitement inégal'],
+    ['tolérance', 'accepter des idées différentes'],
+    ['atteinte à la personne', 'un acte qui blesse ou rabaisse'],
   ],
   libres: [
     {
-      q: 'comment appelle-t-on le fait de traiter moins bien quelqu’un à cause de ce qu’il est ?',
+      q: 'comment appelle-t-on le fait de traiter moins bien quelqu’un pour ce qu’il est ?',
       accepted: ['discrimination', 'une discrimination', 'la discrimination'],
       traps: [
         { text: 'tolérance', why: 'La tolérance accepte les autres. C’est le contraire.' },
-        { text: 'égalité', why: 'L’égalité traite tout le monde pareil. Ici, c’est l’inverse.' },
+        { text: 'égalité', why: 'L’égalité traite chacun aussi bien. Ici, c’est l’inverse.' },
       ],
-      quote: DISCRIMINATION,
-      explain: 'Traiter moins bien quelqu’un à cause de ce qu’il est, c’est une discrimination.',
+      quote: DISCRIMINATION_DEF,
+      from: TLFI_DISCRIMINATION,
+      explain: 'Traiter moins bien quelqu’un pour ce qu’il est, c’est une discrimination.',
+      etapes: ['Pense à un enfant écarté d’un jeu sans bonne raison.', 'Écris le nom de ce traitement injuste.'],
     },
     {
-      q: 'quel mot désigne le fait d’accepter autrui et ses idées, même si on n’est pas d’accord ?',
-      accepted: ['tolérance', 'la tolérance'],
+      q: 'quel mot désigne le fait d’accepter des idées différentes des tiennes ?',
+      accepted: ['tolérance', 'la tolérance', 'tolerance', 'la tolerance'],
       traps: [
-        { text: 'indifférence', why: 'L’indifférence ignore l’autre. La tolérance l’accepte.' },
-        { text: 'discrimination', why: 'La discrimination rejette l’autre. C’est le contraire de la tolérance.' },
+        { text: 'indifférence', why: 'L’indifférence ignore l’autre.' },
+        { text: 'discrimination', why: 'La discrimination rejette l’autre. C’est le contraire.' },
       ],
-      quote: TOLERANCE,
-      explain: 'Accepter autrui et ses idées, c’est la tolérance.',
+      quote: TOLERANCE_DEF,
+      from: TLFI_TOLERANCE,
+      explain: 'Accepter des idées différentes des siennes, c’est la tolérance.',
+      etapes: ['Imagine que tu écoutes un avis opposé sans te moquer.', 'Écris le nom de cette attitude.'],
     },
     {
-      q: 'tous les enfants ont les mêmes droits : c’est l’égalité en… (un mot)',
+      q: 'complète : la loi protège chacun de la même façon. C’est l’égalité en quoi ? Écris un mot.',
       accepted: ['droit', 'droits'],
       traps: [
-        { text: 'taille', why: 'On n’a pas tous la même taille. Ce sont les droits qui sont les mêmes.' },
-        {
-          text: 'dignité',
-          why: 'La dignité est une autre notion : la valeur de chaque personne. Ici, on parle des droits.',
-        },
+        { text: 'taille', why: 'La taille change d’une personne à l’autre.' },
+        { text: 'dignité', why: 'La dignité est la valeur de chaque personne. Ici, on parle de la loi.' },
       ],
-      quote: 'Comprendre la notion d’égalité en droit',
-      explain: 'L’égalité en droit, c’est avoir les mêmes droits.',
+      quote: EGAUX,
+      from: DDHC,
+      explain: 'Quand la loi traite chacun pareil, on parle d’égalité en droit.',
+      etapes: ['Pense à ce que la loi garantit à chacun.', 'Écris le mot qui suit « égalité en ».'],
     },
   ],
   docs: [
@@ -640,36 +817,34 @@ const egaliteDignite: Notion = {
       lines: [
         'Sur le terrain, un groupe refuse que Tom joue au ballon : il est arrivé en cours d’année et il a un accent.',
         'Tom reste seul. Plus tard, Inès dit : « Tout le monde a le droit de jouer. Viens ! »',
-        'Le groupe comprend alors que l’égalité n’était pas respectée.',
+        'Le groupe comprend alors son erreur.',
       ],
       qs: [
         {
           q: 'Que montre le refus fait à Tom ?',
           a: 'une situation de discrimination',
           wrong: [
-            {
-              label: 'un jeu avec des règles',
-              why: 'Dans le texte, Tom est écarté du jeu : ce n’est pas une règle de jeu.',
-            },
-            { label: 'un vote de classe', why: 'Personne ne vote : un groupe écarte simplement Tom.' },
-            {
-              label: 'une marque de politesse',
-              why: 'Refuser Tom, ce n’est pas poli : on le met de côté à cause de ce qu’il est.',
-            },
+            { label: 'un jeu avec des règles', why: 'Tom est écarté pour son accent : ce n’est pas une règle de jeu.' },
+            { label: 'un vote de classe', why: 'Personne ne vote : un groupe écarte Tom.' },
+            { label: 'une marque de politesse', why: 'Refuser Tom ainsi n’est pas poli.' },
           ],
-          quote: DISCRIMINATION,
-          explain: 'Tom est écarté à cause de ce qu’il est : c’est une situation de discrimination.',
+          quote: DISCRIMINATION_DEF,
+          from: TLFI_DISCRIMINATION,
+          explain: 'Tom est écarté pour ce qu’il est : c’est une discrimination.',
+          etapes: ['Relis la première ligne.', 'Cherche la raison donnée pour écarter Tom.'],
         },
         {
           q: 'Quelle idée Inès défend-elle ?',
-          a: 'l’égalité en droit',
+          a: 'les mêmes droits pour tous',
           wrong: [
-            { label: 'la loi du plus fort', why: 'Inès dit le contraire : tout le monde a le droit de jouer.' },
-            { label: 'l’indifférence', why: 'Inès agit : elle invite Tom, elle n’est pas indifférente.' },
-            { label: 'la compétition', why: 'Inès ne parle pas de gagner : elle parle du droit de jouer pour tous.' },
+            { label: 'la loi du plus fort', why: 'Inès dit le contraire : tout le monde peut jouer.' },
+            { label: 'chacun pour soi', why: 'Inès invite Tom : elle pense aux autres.' },
+            { label: 'la victoire avant tout', why: 'Inès ne parle pas de gagner.' },
           ],
-          quote: 'Comprendre la notion d’égalité en droit',
+          quote: EGAUX,
+          from: DDHC,
           explain: 'Quand Inès dit que tout le monde a le droit de jouer, elle défend l’égalité en droit.',
+          etapes: ['Relis les paroles d’Inès.', 'Repère les mots « tout le monde ».'],
         },
       ],
     },
@@ -683,28 +858,28 @@ const egaliteDignite: Notion = {
       qs: [
         {
           q: 'Léo et Chloé ne sont pas amis. Que montre Léo ?',
-          a: 'de la tolérance envers autrui et ses idées',
+          a: 'de la tolérance',
           wrong: [
             { label: 'de l’indifférence', why: 'Léo écoute Chloé : il n’est pas indifférent.' },
-            { label: 'de la rivalité', why: 'Léo ne cherche pas à gagner contre Chloé : il l’écoute.' },
-            { label: 'de la discrimination', why: 'Léo ne rabaisse pas Chloé : c’est le contraire.' },
+            { label: 'de la rivalité', why: 'Léo ne cherche pas à gagner contre Chloé.' },
+            { label: 'de la discrimination', why: 'Léo ne traite pas Chloé moins bien.' },
           ],
           quote: TOLERANCE,
-          explain: 'Léo accepte les idées de Chloé même s’ils ne sont pas amis : c’est de la tolérance.',
+          explain: 'Léo accepte les idées de Chloé même sans être son ami : c’est de la tolérance.',
+          etapes: ['Lis la deuxième ligne.', 'Observe comment Léo réagit à une idée différente.'],
         },
         {
-          q: 'Pourquoi la phrase « ton avis compte » respecte-t-elle la dignité de Chloé ?',
-          a: 'elle montre que Chloé compte comme personne',
+          q: 'Que montre la phrase « ton avis compte » ?',
+          a: 'Léo respecte la dignité de Chloé',
           wrong: [
-            {
-              label: 'elle prouve que Léo a raison',
-              why: 'La phrase ne dit pas qui a raison : elle dit que l’avis de Chloé compte.',
-            },
-            { label: 'elle met fin à la discussion', why: 'Elle invite au contraire à continuer d’échanger.' },
-            { label: 'elle donne un ordre à Chloé', why: 'Ce n’est pas un ordre : c’est un signe de respect.' },
+            { label: 'Léo pense que Chloé a raison', why: 'Léo dit qu’il ne pense pas comme elle.' },
+            { label: 'Léo veut arrêter la discussion', why: 'La phrase invite au contraire à échanger.' },
+            { label: 'Léo donne un ordre à Chloé', why: 'Ce n’est pas un ordre : c’est un signe de respect.' },
           ],
-          quote: 'comprendre ce qu’implique le principe de dignité de la personne humaine',
-          explain: 'Respecter la dignité, c’est traiter l’autre comme une personne dont l’avis compte.',
+          quote: DIGNITE_DEF,
+          from: ACADEMIE_DIGNITE,
+          explain: 'Dire à Chloé que son avis compte, c’est respecter sa valeur de personne.',
+          etapes: ['Relis la dernière ligne.', 'Demande-toi comment Léo considère Chloé.'],
         },
       ],
     },
@@ -716,134 +891,166 @@ const egaliteDignite: Notion = {
 const fraternite: Notion = {
   id: 'emcm1-fraternite-empathie',
   title: 'Fraternité et empathie',
-  hint: 'Pense à ce que ressent l’autre, et à ce que tu peux faire pour lui.',
+  version: 2,
+  guide: true,
+  hint: 'Pense à ce que ressent l’autre. Que peux-tu faire pour lui ?',
   memo: [
-    'La **fraternité** est une valeur de la République : on se soucie des autres comme d’une grande famille.',
-    'L’**empathie**, c’est se mettre à la place de l’autre pour comprendre ce qu’il ressent. Elle aide à lutter contre la violence et le harcèlement.',
-    'L’**égoïsme**, c’est ne penser qu’à soi ; l’**altruisme**, c’est penser aussi aux autres. En débat, nuance ton propos !',
+    'La **fraternité**, valeur de la République, invite à penser aux autres.',
+    'L’**empathie** aide à sentir ce que l’autre ressent.',
+    'L’**égoïsme** pense surtout à soi ; l’**altruisme** veut du bien aux autres.',
   ],
+  sens: [
+    {
+      type: 'usage',
+      text: 'L’empathie sert à lutter contre la violence et le harcèlement.',
+      source: 'emc-2024',
+      citation: MOTEUR,
+    },
+  ],
+  sources: ['cnrtl-fraternite', 'senat-rapport-harcelement'],
   faits: [
     {
       q: 'La fraternité est une valeur et un principe de quoi ?',
       a: 'de la République',
       wrong: [
-        { label: 'd’un club sportif', why: 'La fraternité concerne toute la République, pas seulement un club.' },
-        {
-          label: 'd’une entreprise',
-          why: 'Ce n’est pas une entreprise : la fraternité est une valeur de la République.',
-        },
-        { label: 'd’un jeu vidéo', why: 'Ce n’est pas un jeu : c’est une valeur de la République.' },
+        { label: 'd’une seule famille', why: 'La fraternité va bien plus loin qu’une famille.' },
+        { label: 'd’un club de sport', why: 'La fraternité ne concerne pas seulement un club.' },
+        { label: 'd’une bande d’amis', why: 'La fraternité dépasse le groupe des amis.' },
       ],
-      gap: ['La fraternité est une valeur et un principe de la ', '.', ['République']],
-      quote: 'Comprendre la notion de fraternité, valeur et principe de la République',
+      gap: ['La fraternité est une valeur et un principe de la ', '.', ['République', 'Republique']],
+      quote: FRATERNITE,
       explain: 'La fraternité est une valeur et un principe de la République.',
+      etapes: [
+        'Pense aux grandes valeurs qui unissent les habitants de la France.',
+        'Choisis le nom de notre façon d’organiser le pays.',
+      ],
     },
     {
-      q: 'Le programme fait de l’empathie un moteur pour lutter contre quoi ?',
+      q: 'Tu essaies de sentir ce qu’un camarade ressent. De quoi fais-tu preuve ?',
+      a: 'd’empathie',
+      wrong: [
+        { label: 'd’égoïsme', why: 'L’égoïsme pense surtout à soi. Ici, tu penses à l’autre.' },
+        { label: 'de rivalité', why: 'La rivalité veut gagner contre l’autre.' },
+        { label: 'de timidité', why: 'La timidité, c’est être gêné devant les autres.' },
+      ],
+      gap: ['Sentir ce que l’autre ressent, c’est avoir de l’', '.', ['empathie']],
+      quote: EMPATHIE_DEF,
+      from: ACADEMIE_EMPATHIE,
+      explain: 'L’empathie est la capacité d’éprouver ce que l’autre ressent.',
+      etapes: ['Imagine que tu te mets à la place de ton camarade.', 'Choisis le mot qui désigne cette capacité.'],
+    },
+    {
+      q: 'Contre quoi l’empathie aide-t-elle à lutter ?',
       a: 'la violence et le harcèlement',
       wrong: [
-        { label: 'les devoirs et les leçons', why: 'L’empathie n’a rien à voir avec les devoirs.' },
-        { label: 'la timidité et la fatigue', why: 'L’empathie n’est pas un remède contre la timidité ou la fatigue.' },
-        {
-          label: 'les règles et les lois',
-          why: 'L’empathie ne lutte pas contre les règles : elle aide à lutter contre la violence.',
-        },
+        { label: 'les désaccords et les débats', why: 'On peut ne pas être d’accord et débattre calmement.' },
+        { label: 'la fatigue et le trac', why: 'L’empathie ne soigne ni la fatigue ni le trac.' },
+        { label: 'les règles et les lois', why: 'Les règles protègent chacun : l’empathie ne les combat pas.' },
       ],
-      gap: ['L’empathie aide à lutter contre la violence et le ', '.', ['harcèlement', 'harcelement']],
-      quote:
-        'développer l’empathie comme moteur pour lutter contre les discriminations, la violence physique ou verbale, le harcèlement, les cyberviolences',
-      explain:
-        'L’empathie est un moteur contre les discriminations, la violence, le harcèlement et les cyberviolences.',
+      gap: [
+        'L’empathie aide à lutter contre une agression répétée à l’école : le ',
+        ' scolaire.',
+        ['harcèlement', 'harcelement', 'cyberharcèlement', 'cyberharcelement'],
+      ],
+      quote: MOTEUR,
+      explain: 'L’empathie aide à lutter contre les discriminations, la violence et le harcèlement.',
+      etapes: [
+        'Pense à ce qui fait souffrir un élève à l’école.',
+        'Choisis ce que l’on évite en comprenant les autres.',
+      ],
     },
     {
-      q: 'En débat, que fais-tu pour exprimer ton opinion en tenant compte des autres ?',
+      q: 'En débat, comment donnes-tu ton avis en respectant les autres ?',
       a: 'je nuance mon propos',
       wrong: [
-        { label: 'je crie plus fort', why: 'Crier ne tient pas compte de la sensibilité des autres.' },
-        { label: 'je coupe la parole', why: 'Couper la parole, c’est ne pas respecter l’autre.' },
-        { label: 'je me tais toujours', why: 'Tu peux donner ton opinion : le but est de le faire avec nuance.' },
+        { label: 'je crie plus fort', why: 'Crier ne tient pas compte de ce que ressentent les autres.' },
+        { label: 'je coupe la parole', why: 'Couper la parole ne respecte pas celui qui parle.' },
+        { label: 'je me tais toujours', why: 'Tu peux donner ton avis, avec des mots mesurés.' },
       ],
-      gap: ['En débat, je nuance mon ', ' et je modère mon attitude.', ['propos']],
+      gap: ['En débat, je ', ' mon propos et je modère mon attitude.', ['nuance']],
       quote: NUANCE,
-      explain: 'On exprime son opinion en nuançant son propos et en modérant son attitude.',
+      explain: 'On donne son avis en nuançant son propos et en modérant son attitude.',
+      etapes: ['Imagine que ton voisin pense autrement que toi.', 'Choisis la façon de parler qui ne le blesse pas.'],
     },
     {
-      q: 'Comment appelle-t-on le fait de se soucier des autres, à l’opposé de l’égoïsme ?',
+      q: 'Quel mot désigne une attitude bienveillante envers les autres, à l’opposé de l’égoïsme ?',
       a: 'l’altruisme',
       wrong: [
-        { label: 'l’égoïsme', why: 'L’égoïsme, c’est ne penser qu’à soi : c’est le contraire.' },
-        { label: 'la rivalité', why: 'La rivalité, c’est la compétition, pas le souci des autres.' },
-        { label: 'la timidité', why: 'La timidité n’a rien à voir avec le souci des autres.' },
+        { label: 'la jalousie', why: 'La jalousie envie ce que les autres ont.' },
+        { label: 'la rivalité', why: 'La rivalité veut gagner contre les autres.' },
+        { label: 'la timidité', why: 'La timidité, c’est être gêné, pas vouloir du bien.' },
       ],
-      gap: ['Se soucier des autres, c’est l’', '.', ['altruisme']],
-      quote: 'amener les élèves à définir égoïsme et altruisme',
-      explain: 'L’égoïsme, c’est ne penser qu’à soi ; l’altruisme, c’est se soucier des autres.',
+      gap: ['Vouloir du bien aux autres, à l’opposé de l’égoïsme, c’est l’', '.', ['altruisme']],
+      quote: ALTRUISME_DEF,
+      from: TLFI_ALTRUISME,
+      explain: 'L’altruisme est une attitude bienveillante envers les autres.',
+      etapes: ['Pense à un élève qui aide sans rien demander.', 'Trouve le contraire du fait de penser surtout à soi.'],
     },
     {
       q: 'Entre élèves, à qui doit-on de la tolérance ?',
       a: 'à tous les élèves, amis ou non',
       wrong: [
-        {
-          label: 'seulement à ses amis',
-          why: 'Le programme dit « en dehors de la camaraderie et de l’amitié » : la tolérance vaut pour tous.',
-        },
+        { label: 'seulement à ses amis', why: 'La tolérance vaut aussi en dehors de l’amitié.' },
         {
           label: 'seulement à ceux qui pensent comme nous',
           why: 'Être tolérant, c’est accepter aussi ceux qui pensent autrement.',
         },
-        { label: 'seulement aux plus grands', why: 'La tolérance vaut pour tous les élèves, quel que soit leur âge.' },
+        { label: 'seulement aux plus grands', why: 'La tolérance vaut pour les élèves de tous les âges.' },
       ],
       gap: ['La tolérance vaut pour tous les élèves, même en dehors de l’', '.', ['amitié', 'amitie']],
       quote: TOLERANCE,
       explain: 'Entre élèves, la tolérance vaut pour tous, pas seulement pour les amis.',
+      etapes: ['Imagine un élève qui n’est pas ton ami.', 'Demande-toi s’il mérite qu’on accepte ses idées.'],
     },
   ],
   paires3: [
-    ['fraternité', 'valeur et principe de la République'],
-    ['empathie', 'se mettre à la place de l’autre'],
-    ['égoïsme', 'ne penser qu’à soi'],
+    ['fraternité', 'une valeur de la République'],
+    ['empathie', 'sentir ce que l’autre ressent'],
+    ['égoïsme', 'penser surtout à soi'],
   ],
   paires5: [
-    ['fraternité', 'valeur et principe de la République'],
-    ['empathie', 'se mettre à la place de l’autre'],
-    ['égoïsme', 'ne penser qu’à soi'],
-    ['altruisme', 'se soucier des autres'],
-    ['tolérance', 'accepter autrui et ses idées'],
+    ['fraternité', 'une valeur de la République'],
+    ['empathie', 'sentir ce que l’autre ressent'],
+    ['égoïsme', 'penser surtout à soi'],
+    ['altruisme', 'vouloir du bien aux autres'],
+    ['tolérance', 'accepter des idées différentes'],
   ],
   libres: [
     {
-      q: 'quel mot désigne le fait de ne penser qu’à soi ?',
-      accepted: ['égoïsme', 'l’égoïsme', 'egoisme', 'individualisme', 'l’individualisme'],
+      q: 'quel mot désigne l’attitude de celui qui ne pense qu’à son propre intérêt ?',
+      accepted: ['égoïsme', 'l’égoïsme', 'egoisme', 'l’egoisme', 'individualisme', 'l’individualisme'],
       traps: [
-        { text: 'altruisme', why: 'L’altruisme, c’est se soucier des autres : c’est le contraire.' },
-        {
-          text: 'empathie',
-          why: 'L’empathie, c’est se mettre à la place de l’autre : c’est le contraire de ne penser qu’à soi.',
-        },
+        { text: 'altruisme', why: 'L’altruisme veut du bien aux autres : c’est le contraire.' },
+        { text: 'empathie', why: 'L’empathie fait sentir ce que l’autre ressent.' },
       ],
-      quote: 'amener les élèves à définir égoïsme et altruisme',
-      explain: 'Ne penser qu’à soi, c’est de l’égoïsme.',
+      quote: EGOISME_DEF,
+      from: TLFI_EGOISME,
+      explain: 'Ne penser qu’à son propre intérêt, c’est de l’égoïsme.',
+      etapes: ['Pense à un enfant qui garde tous les ballons pour lui.', 'Écris le nom de cette attitude.'],
     },
     {
-      q: 'quel mot désigne le fait de se soucier des autres, à l’opposé de l’égoïsme ?',
+      q: 'quel mot désigne une attitude bienveillante envers les autres, à l’opposé de l’égoïsme ?',
       accepted: ['altruisme', 'l’altruisme'],
       traps: [
-        { text: 'égoïsme', why: 'L’égoïsme, c’est ne penser qu’à soi : c’est le contraire.' },
-        { text: 'rivalité', why: 'La rivalité, c’est la compétition, pas le souci des autres.' },
+        { text: 'égoïsme', why: 'L’égoïsme pense surtout à soi : c’est le contraire.' },
+        { text: 'rivalité', why: 'La rivalité veut gagner contre les autres.' },
       ],
-      quote: 'amener les élèves à définir égoïsme et altruisme',
-      explain: 'Se soucier des autres, c’est l’altruisme.',
+      quote: ALTRUISME_DEF,
+      from: TLFI_ALTRUISME,
+      explain: 'Vouloir du bien aux autres, c’est l’altruisme.',
+      etapes: ['Pense à quelqu’un qui aide les autres avec gentillesse.', 'Écris le contraire du mot « égoïsme ».'],
     },
     {
-      q: 'quel mot désigne le fait de se mettre à la place de l’autre pour comprendre ce qu’il ressent ?',
+      q: 'quel mot désigne la capacité d’éprouver ce que l’autre ressent ?',
       accepted: ['empathie', 'l’empathie'],
       traps: [
-        { text: 'égoïsme', why: 'L’égoïsme, c’est ne penser qu’à soi : c’est le contraire.' },
-        { text: 'rivalité', why: 'La rivalité, c’est la compétition. L’empathie, c’est comprendre l’autre.' },
+        { text: 'égoïsme', why: 'L’égoïsme pense surtout à soi.' },
+        { text: 'politesse', why: 'La politesse, ce sont les bonnes manières. Ici, on ressent avec l’autre.' },
       ],
-      quote:
-        'développer l’empathie comme moteur pour lutter contre les discriminations, la violence physique ou verbale, le harcèlement, les cyberviolences',
-      explain: 'Se mettre à la place de l’autre, c’est l’empathie.',
+      quote: EMPATHIE_DEF,
+      from: ACADEMIE_EMPATHIE,
+      explain: 'La capacité d’éprouver ce que l’autre ressent est l’empathie.',
+      etapes: ['Imagine que la tristesse d’un ami te touche aussi.', 'Écris le nom de cette capacité.'],
     },
   ],
   docs: [
@@ -863,20 +1070,22 @@ const fraternite: Notion = {
             { label: 'elle organise un vote', why: 'Personne ne vote dans ce texte.' },
             { label: 'elle se moque de lui', why: 'Maya s’assoit près de lui pour l’aider.' },
           ],
-          quote:
-            'développer l’empathie comme moteur pour lutter contre les discriminations, la violence physique ou verbale, le harcèlement, les cyberviolences',
-          explain: 'Se mettre à la place d’Eliot pour comprendre ce qu’il ressent, c’est de l’empathie.',
+          quote: EMPATHIE_DEF,
+          from: ACADEMIE_EMPATHIE,
+          explain: 'Maya cherche à ressentir ce qu’Eliot ressent : c’est de l’empathie.',
+          etapes: ['Relis la question que se pose Maya.', 'Remarque qu’elle se met à la place d’Eliot.'],
         },
         {
-          q: 'Maya se soucie d’Eliot. Quelle valeur de la République cela illustre-t-il ?',
+          q: 'Maya vient en aide à Eliot. Quelle valeur de la République cela illustre-t-il ?',
           a: 'la fraternité',
           wrong: [
             { label: 'la rivalité', why: 'Maya ne cherche pas à gagner contre Eliot.' },
-            { label: 'l’égoïsme', why: 'Maya pense à un autre élève : ce n’est pas de l’égoïsme.' },
-            { label: 'le hasard', why: 'Ce n’est pas un hasard : Maya choisit d’aider Eliot.' },
+            { label: 'l’égoïsme', why: 'Maya pense à un autre élève.' },
+            { label: 'le hasard', why: 'Maya choisit d’aider : ce n’est pas un hasard.' },
           ],
-          quote: 'Comprendre la notion de fraternité, valeur et principe de la République',
-          explain: 'Se soucier des autres, c’est la fraternité, valeur de la République.',
+          quote: FRATERNITE,
+          explain: 'Se soucier d’un camarade illustre la fraternité, valeur de la République.',
+          etapes: ['Lis la dernière ligne.', 'Pense à la valeur qui invite à se soucier des autres.'],
         },
       ],
     },
@@ -893,28 +1102,24 @@ const fraternite: Notion = {
           a: 'elle nuance son propos et tient compte des autres',
           wrong: [
             { label: 'elle crie plus fort', why: 'Anaïs répond calmement : elle ne crie pas.' },
-            {
-              label: 'elle change d’avis pour faire plaisir',
-              why: 'Anaïs garde son avis : elle l’explique avec respect.',
-            },
+            { label: 'elle change d’avis pour faire plaisir', why: 'Anaïs garde son avis et l’explique avec respect.' },
             { label: 'elle refuse de répondre', why: 'Anaïs répond bel et bien à Bastien.' },
           ],
           quote: NUANCE,
-          explain: 'Anaïs comprend le point de vue de Bastien avant de donner le sien : elle nuance son propos.',
+          explain: 'Anaïs nuance son propos : elle reconnaît le goût de Bastien avant de donner son avis.',
+          etapes: ['Relis la réponse d’Anaïs.', 'Observe les mots « je comprends ».'],
         },
         {
-          q: 'Que manque-t-il à la réaction de Bastien ?',
-          a: 'la prise en compte de la sensibilité des autres',
+          q: 'Qui tient compte de ce que ressentent les autres dans ce débat ?',
+          a: 'Anaïs',
           wrong: [
-            {
-              label: 'une meilleure idée de jeu',
-              why: 'Le problème n’est pas l’idée de jeu, mais la façon de s’exprimer.',
-            },
-            { label: 'un ballon', why: 'Le ballon n’a rien à voir avec le problème de Bastien.' },
-            { label: 'un vote', why: 'Le vote viendra plus tard : ici, c’est la façon de parler qui pose problème.' },
+            { label: 'Bastien', why: 'Bastien crie et juge l’idée des autres : il n’en tient pas compte.' },
+            { label: 'aucun des deux', why: 'Anaïs répond calmement en disant « je comprends ».' },
+            { label: 'les deux autant', why: 'Bastien crie « stupide » : il blesse, contrairement à Anaïs.' },
           ],
           quote: NUANCE,
-          explain: 'Bastien donne son opinion sans tenir compte de la sensibilité des autres.',
+          explain: 'Anaïs parle calmement et reconnaît ce qui plaît à Bastien.',
+          etapes: ['Compare la façon de parler des deux enfants.', 'Cherche qui parle sans blesser.'],
         },
       ],
     },
