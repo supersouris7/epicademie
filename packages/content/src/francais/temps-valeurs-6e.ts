@@ -262,6 +262,9 @@ export const ECRITURES_VALEUR: Record<Valeur, readonly string[]> = {
     'le présent d’énonciation',
     'présent de l’énonciation',
     'de l’énonciation',
+    'présent ponctuel',
+    'le présent ponctuel',
+    'ponctuel',
   ),
   'vérité générale': ecritures(
     'vérité générale',
@@ -271,6 +274,7 @@ export const ECRITURES_VALEUR: Record<Valeur, readonly string[]> = {
     'le présent de vérité générale',
     'présent gnomique',
     'présent atemporel',
+    'présent intemporel',
   ),
   narration: ecritures(
     'narration',

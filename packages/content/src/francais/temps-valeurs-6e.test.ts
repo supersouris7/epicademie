@@ -230,6 +230,16 @@ describe('réponses des niveaux', () => {
     expect(entree?.definition).toContain(`« ${terme} »`);
   });
 
+  it('valeurs du présent N4 : le synonyme enseigné par le mémo est accepté', () => {
+    const qs = tirages('f6-valeurs-present', 4).filter(
+      (q) => q.answer.kind === 'text' && q.answer.accepted[0] === 'énonciation',
+    );
+    expect(qs.length).toBeGreaterThan(0);
+    for (const q of qs)
+      for (const text of ['présent ponctuel', 'Le présent ponctuel', 'ponctuel'])
+        expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
+  });
+
   it('niveau 5 : ni liste ni proposition, tout s’écrit', () => {
     for (const s of skills)
       for (const q of tirages(s.id, 5)) {

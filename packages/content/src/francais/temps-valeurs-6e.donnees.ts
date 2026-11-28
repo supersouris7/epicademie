@@ -543,7 +543,7 @@ export const CONTES: readonly Conte[] = [
       trou('En ce temps-là,', un('la tour'), 'être', 'très haute', 'décor'),
       trou('Chaque soir,', des('les deux gardiens'), 'regarder', 'la plaine', 'habitude'),
       trou('Un soir,', des('ils'), 'trouver', 'une torche au pied de la tour', 'événement'),
-      trou('Aussitôt,', un('le plus jeune'), 'prendre', 'sa trompe', 'événement'),
+      trou('Aussitôt,', un('le plus jeune'), 'prendre', 'sa lanterne', 'événement'),
     ],
   },
   {
