@@ -127,6 +127,10 @@ const REPRISES = [
   'acm1-can',
   'acm1-sports-loisirs',
   'acm1-animaux',
+  'acm1-nombres-entendus',
+  'acm1-consignes',
+  'acm1-mots-cles',
+  'acm1-reperes-uk',
 ];
 
 describe('détecteur : catalogue', () => {

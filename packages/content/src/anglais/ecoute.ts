@@ -24,7 +24,7 @@ const de = (name: string) => (/^[AEIOU]/.test(name) ? `d’${name}` : `de ${name
 /** « que » élidé devant un prénom qui commence par une voyelle. */
 const que = (name: string) => (/^[AEIOU]/.test(name) ? `qu’${name}` : `que ${name}`);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const full = (forms: readonly string[]) => forms.flatMap((f) => [f, `${f}.`, `${f}!`]);
+const full = (forms: readonly string[]) => forms.flatMap((f) => [f, `${f}.`, `${f}!`, `${f} !`]);
 const flip = (rng: Rng) => rng.int(0, 1) === 0;
 const written = (rng: Rng, lines: readonly string[], title: string) => ({
   kind: 'document' as const,
@@ -117,6 +117,8 @@ const MESSAGES: readonly Message[] = [
 ];
 
 const isCompound = (n: number) => n > 20 && n % 10 !== 0;
+/** Chiffre rappelé par le début d’un mot en -teen (13 → 3) ou en -ty (30 → 3). */
+const root = (n: number) => (isTeen(n) ? n - 10 : n / 10);
 /** Deux bulles pour lire un mot-nombre : dizaine puis unité, ou la fin du mot. */
 const reading = (n: number): string[] =>
   isCompound(n)
@@ -125,8 +127,8 @@ const reading = (n: number): string[] =>
         `Lis « ${numberWord(n - (n % 10))} » (${n - (n % 10)}), puis ajoute « ${numberWord(n % 10)} » (${n % 10}).`,
       ]
     : [
-        `Regarde la fin de « ${numberWord(n)} » : ${isTeen(n) ? '-teen' : '-ty'}.`,
-        isTeen(n) ? 'Retiens : -teen donne un nombre de 13 à 19.' : 'Retiens : -ty donne une dizaine.',
+        `Regarde la fin de « ${numberWord(n)} » : ${isTeen(n) ? '-teen, de 13 à 19' : '-ty, une dizaine'}.`,
+        `Lis le début : il rappelle « ${numberWord(root(n))} » (${root(n)}).`,
       ];
 /** Deux bulles pour écrire un nombre en lettres. */
 const spelling = (n: number): string[] =>
@@ -137,7 +139,7 @@ const spelling = (n: number): string[] =>
       ]
     : [
         `Cherche la fin du mot pour ${n} : ${isTeen(n) ? '-teen' : '-ty'}.`,
-        isTeen(n) ? 'Retiens : de 13 à 19, le mot finit par -teen.' : 'Retiens : une dizaine finit par -ty.',
+        `Pense à « ${numberWord(root(n))} » (${root(n)}) pour le début du mot.`,
       ];
 
 const digitTraps = (n: number) => {
@@ -236,7 +238,10 @@ function heardContext(rng: Rng): QuestionDraft {
     ...(heard ? { audio: sound(text) } : { figure: written(rng, text.split(/(?<=\.) /), 'A message') }),
     answer: { kind: 'text', accepted: [String(asked.n)] },
     traps: [
-      { text: String(asked.other), why: 'C’est un autre nombre du message : relis ou réécoute le mot juste à côté.' },
+      {
+        text: String(asked.other),
+        why: `C’est un autre nombre du message : cherche la phrase avec « ${asked.thing} ».`,
+      },
       { text: String(age), why: `C’est l’âge ${de(kid)} : il est dit dans « I’m ${numberWord(age)} ».` },
     ],
     hint: 'Il y a trois nombres. Cherche le mot qui dit de quoi on parle : « house » ou « cards » ?',
@@ -256,7 +261,7 @@ const numbersHeard: Skill = {
   sens: [
     {
       type: 'usage',
-      text: 'En anglais, repérer des chiffres t’aide à réaliser une tâche.',
+      text: 'En anglais, repérer les chiffres t’aide à faire une activité.',
       source: 'lve-cm-2026',
       citation: 'Repérer les lettres de l’alphabet et les chiffres pour réaliser une tâche.',
     },
@@ -1253,6 +1258,18 @@ const CARDS5: readonly {
   },
 ];
 
+/** Autres écritures admises du nom d’une fête. */
+const CARD_ALSO: Readonly<Record<string, readonly string[]>> = {
+  Christmas: ['Christmas Day'],
+  Halloween: ['Hallowe’en'],
+};
+/** Date de la fête de chaque mois des cartes. */
+const CARD_DATES: Readonly<Record<string, string>> = {
+  October: '31 October',
+  November: '5 November',
+  December: '25 December',
+};
+
 function ukRead(rng: Rng): QuestionDraft {
   if (rng.int(0, 3) === 0) {
     const lines = [
@@ -1287,7 +1304,7 @@ function ukRead(rng: Rng): QuestionDraft {
     figure: written(rng, card.lines, 'A card'),
     answer: {
       kind: 'text',
-      accepted: full(month ? [good, `in ${good}`] : card.good === 'Christmas' ? [good, 'Christmas Day'] : [good]),
+      accepted: full(month ? [good, `in ${good}`] : [good, ...(CARD_ALSO[good] ?? [])]),
     },
     traps: month
       ? [
@@ -1303,7 +1320,7 @@ function ukRead(rng: Rng): QuestionDraft {
       'Cherche les mots importants de la carte.',
       `Relie ces indices à une fête : ${card.clues}.`,
       ...(month
-        ? [`Retrouve le mois de la fête ${card.good}.`, `Écris le mois : **${good}**.`]
+        ? [`Retiens la date de ${card.good} : ${CARD_DATES[card.month]}.`, `Écris le mois : **${good}**.`]
         : [`Écris le nom de la fête : **${good}**.`]),
     ],
   };
