@@ -27,6 +27,14 @@ const tlfiL2 = (id: string, word: string, path: string): Source => ({
   consultedOn: CONSULTED_L2,
 });
 
+/** Articles relevés pour le lot fr-6e-08 (`page` : fin de l'adresse si elle diffère du mot). */
+const CONSULTED_6E8 = '2026-11-28';
+const academie6e = (id: string, word: string, page?: string): Source => ({
+  ...academie(id, word),
+  ...(page ? { url: `https://www.cnrtl.fr/definition/academie9/${page}` } : {}),
+  consultedOn: CONSULTED_6E8,
+});
+
 /** Sources de français (registre : `sources.ts` à la racine du paquet). */
 export const SOURCES: readonly Source[] = [
   {
@@ -638,4 +646,34 @@ export const SOURCES: readonly Source[] = [
   tlfiL2('tirade', 'tirade', 'tirade'),
   tlfiL2('didascalie', 'didascalie', 'didascalie'),
   tlfiL2('indication', 'indication', 'indication'),
+  // Lot fr-6e-08 : orthographe (homophones et mots invariables).
+  academie6e('savoir', 'savoir'),
+  academie6e('pouvoir', 'pouvoir'),
+  academie6e('peu', 'peu', 'peu/adverbe'),
+  academie6e('ni', 'ni', 'ni/conjonction'),
+  academie6e('sans', 'sans', 'sans/pr%C3%A9position'),
+  { ...tlfi('quant-a', 'quant à', 'quant%20%C3%A0'), consultedOn: CONSULTED_6E8 },
+  { ...tlfi('y', 'y (pronom)', 'y/pronom'), consultedOn: CONSULTED_6E8 },
+  { ...tlfi('toutefois', 'toutefois', 'toutefois'), consultedOn: CONSULTED_6E8 },
+  { ...tlfi('volontiers', 'volontiers', 'volontiers'), consultedOn: CONSULTED_6E8 },
+  { ...tlfi('depuis', 'depuis', 'depuis'), consultedOn: CONSULTED_6E8 },
+  academie6e('parmi', 'parmi', 'parmi/pr%C3%A9position'),
+  academie6e('malgre', 'malgré', 'malgr%C3%A9/pr%C3%A9position'),
+  academie6e('pendant', 'pendant', 'pendant/pr%C3%A9position'),
+  academie6e('selon', 'selon', 'selon/pr%C3%A9position'),
+  academie6e('cependant', 'cependant'),
+  academie6e('pourtant', 'pourtant'),
+  academie6e('desormais', 'désormais'),
+  academie6e('aussitot', 'aussitôt'),
+  academie6e('neanmoins', 'néanmoins'),
+  academie6e('davantage', 'davantage'),
+  academie6e('ailleurs', 'ailleurs'),
+  academie6e('autrefois', 'autrefois'),
+  academie6e('parfois', 'parfois'),
+  academie6e('guere', 'guère'),
+  academie6e('lorsque', 'lorsque'),
+  academie6e('puisque', 'puisque'),
+  academie6e('aupres', 'auprès'),
+  academie6e('dorenavant', 'dorénavant'),
+  academie6e('quelquefois', 'quelquefois'),
 ];
