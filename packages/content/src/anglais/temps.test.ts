@@ -485,4 +485,59 @@ describe('anglais cm1 : le temps qui passe', () => {
         if (text.toLowerCase().includes(word)) expect(five.prompt).toContain(`« ${word} » =`);
     }
   });
+
+  it('météo, niveau 3 : « rainy » et « snowy » seuls, pas la forme en -ing', () => {
+    const tried = new Set<string>();
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = generate('acm1-meteo', 3, seed);
+      if (q.answer.kind !== 'text') continue;
+      for (const [word, ing] of [
+        ['rainy', 'raining'],
+        ['snowy', 'snowing'],
+      ] as const) {
+        if (q.answer.accepted[0] !== word) continue;
+        tried.add(word);
+        for (const end of ['', '.', '!']) {
+          expect(right('acm1-meteo', 3, seed, `${word}${end}`)).toBe(true);
+          expect(right('acm1-meteo', 3, seed, `${ing}${end}`)).toBe(false);
+        }
+      }
+    }
+    expect([...tried].sort()).toEqual(['rainy', 'snowy']);
+  });
+
+  it('couleurs, jours et mois : un mot accepté avec un point ou un point d’exclamation', () => {
+    for (const [id, levels] of [
+      ['acm1-couleurs', [3]],
+      ['acm1-jours', [3, 4, 5]],
+      ['acm1-mois', [3, 4, 5]],
+    ] as const)
+      for (const level of levels) {
+        let typed = 0;
+        for (let seed = 1; seed <= 60; seed++) {
+          const q = generate(id, level, seed);
+          if (q.answer.kind !== 'text') continue;
+          typed++;
+          const word = q.answer.accepted[0] ?? '';
+          for (const end of ['.', '!', ' !'])
+            expect(right(id, level, seed, `${word}${end}`), `${q.prompt} ${word}${end}`).toBe(true);
+          for (const trap of q.traps)
+            if ('text' in trap) expect(check(q, { kind: 'text', text: trap.text }).why, q.prompt).toBe(trap.why);
+        }
+        expect(typed, `${id} ${level}`).toBeGreaterThan(0);
+      }
+  });
+
+  it('saisons et date, niveau 5 : mots traduits dans l’énoncé, saison justifiée', () => {
+    const words = ['flowers', 'trees', 'open', 'again', 'end', 'swim', 'sea', 'ice cream', 'snow', 'christmas'];
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = generate('acm1-saisons', 5, seed);
+      const text = q.figure?.kind === 'document' ? q.figure.lines.join(' ').toLowerCase() : '';
+      for (const word of words)
+        if (new RegExp(`\\b${word}\\b`).test(text)) expect(q.prompt.toLowerCase()).toContain(`« ${word} » =`);
+      expect(q.steps[2]).toMatch(/^Pense : .+\. C’est /);
+      const d = generate('acm1-date', 5, seed);
+      expect(d.prompt).toContain('« Week beginning » = la semaine commence');
+    }
+  });
 });

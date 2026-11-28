@@ -35,6 +35,8 @@ export function shuffledOther<T>(rng: Rng, list: readonly T[]): T[] {
   return out;
 }
 const accepted = (w: Word): string[] => [w.en, ...(w.alt ?? [])];
+/** Écritures acceptées pour un adjectif : sans les formes en -ing. */
+const adjectives = (w: Word): string[] => accepted(w).filter((f) => !f.endsWith('ing'));
 /** Saisies acceptées avec ou sans point final. */
 const dotted = (forms: readonly string[]): string[] => [...new Set(forms)].flatMap((f) => [f, `${f}.`]);
 /** Une saison se traduit avec ou sans article : « spring », « the spring » (et « the fall »). */
@@ -371,7 +373,7 @@ const colours: Skill = {
         SAY.colours,
       );
     if (level === 2) return understand(rng, GUESSABLE, 'une couleur', SAY.colours);
-    if (level === 3) return write(rng, GUESSABLE, 'une couleur', SAY.colours);
+    if (level === 3) return punctuated(write(rng, GUESSABLE, 'une couleur', SAY.colours));
     if (level === 4) {
       // Une seule difficulté de plus que le niveau 3 : placer la couleur avant un nom au singulier.
       const thing = rng.pick(THINGS);
@@ -477,8 +479,10 @@ const days: Skill = {
     if (level === 1) return pickEnglish(rng, DAYS, 'un jour', 'Pense à la date écrite au tableau le matin.', SAY.days);
     if (level === 2) return understand(rng, DAYS, 'un jour', SAY.days);
     if (level === 3)
-      return rng.int(0, 1) === 0 ? write(rng, DAYS, 'un jour', SAY.days) : ordering(rng, DAYS, 4, 'ces jours');
-    if (level === 4) return neighbour(rng, DAYS, 'le jour');
+      return rng.int(0, 1) === 0
+        ? punctuated(write(rng, DAYS, 'un jour', SAY.days))
+        : ordering(rng, DAYS, 4, 'ces jours');
+    if (level === 4) return punctuated(neighbour(rng, DAYS, 'le jour'));
     const soups = rng.shuffle(MENU);
     // Menu du lundi au vendredi : on part d'un plat et on avance (ou recule) d'un jour, sans sortir du menu.
     const step = rng.int(0, 1) === 0 ? 1 : -1;
@@ -489,7 +493,7 @@ const days: Skill = {
     const dish = at(soups, i);
     const when = step === 1 ? 'le lendemain' : 'la veille';
     const meaning = step === 1 ? 'le jour juste après' : 'le jour juste avant';
-    return {
+    return punctuated({
       prompt: `Lis le menu (les lignes sont mélangées). Cherche ${when} (${meaning}) du jour où l’on mange « ${dish} ». Écris ce jour en anglais.`,
       figure: {
         kind: 'document',
@@ -513,7 +517,7 @@ const days: Skill = {
         `${step === 1 ? 'Avance' : 'Recule'} d’un jour dans la semaine.`,
         `Écris **${wanted.en}** (${wanted.fr}).`,
       ],
-    };
+    });
   },
 };
 
@@ -550,8 +554,10 @@ const months: Skill = {
       );
     if (level === 2) return understand(rng, MONTHS, 'un mois', SAY.months);
     if (level === 3)
-      return rng.int(0, 1) === 0 ? write(rng, MONTHS, 'un mois', SAY.months) : ordering(rng, MONTHS, 4, 'ces mois');
-    if (level === 4) return neighbour(rng, MONTHS, 'le mois');
+      return rng.int(0, 1) === 0
+        ? punctuated(write(rng, MONTHS, 'un mois', SAY.months))
+        : ordering(rng, MONTHS, 4, 'ces mois');
+    if (level === 4) return punctuated(neighbour(rng, MONTHS, 'le mois'));
     const kids = some(rng, ['Emir', 'Ana', 'Yuna', 'Paul'], 3);
     const i = rng.int(0, 10);
     const wanted = at(MONTHS, i + 1);
@@ -567,7 +573,7 @@ const months: Skill = {
       `${at(kids, 1)}: My birthday is in ${extra1.en}.`,
       `${at(kids, 2)}: My birthday is in ${extra2.en}.`,
     ]);
-    return {
+    return punctuated({
       prompt: `Lis les messages. En quel mois est l’anniversaire ${de(owner)} ? Écris le mois en anglais.`,
       figure: { kind: 'document', title: 'Birthdays', lines, credit: 'Écrit pour l’exercice.' },
       answer: { kind: 'text', accepted: accepted(wanted) },
@@ -583,7 +589,7 @@ const months: Skill = {
         'Avance d’un mois.',
         `Écris **${wanted.en}**.`,
       ],
-    };
+    });
   },
 };
 
@@ -596,48 +602,66 @@ interface Clue {
   readonly season: string;
   readonly en: string;
   readonly fr: string;
-  readonly help?: string;
+  /** Ce qui désigne la saison, d’après le poème « Spring to winter ». */
+  readonly why: string;
+  readonly help: string;
 }
 const CLUES: readonly Clue[] = [
   {
     season: 'spring',
     en: 'New flowers open. The trees are green again.',
     fr: 'de nouvelles fleurs s’ouvrent, les arbres redeviennent verts',
-    help: '« flowers » = fleurs',
+    why: 'les fleurs s’ouvrent au printemps',
+    help: '« flowers » = fleurs, « trees » = arbres, « open » = s’ouvrent, « again » = de nouveau',
   },
   {
     season: 'spring',
     en: 'The cold days end. We see new flowers.',
     fr: 'les jours froids se terminent, on voit de nouvelles fleurs',
-    help: '« flowers » = fleurs',
+    why: 'après le froid, les fleurs reviennent au printemps',
+    help: '« flowers » = fleurs, « end » = se terminent',
   },
-  { season: 'summer', en: 'It’s hot and sunny. We swim in the sea.', fr: 'il fait chaud et beau, on nage dans la mer' },
+  {
+    season: 'summer',
+    en: 'It’s hot and sunny. We swim in the sea.',
+    fr: 'il fait chaud et beau, on nage dans la mer',
+    why: 'on se baigne dans la mer en été',
+    help: '« swim » = nageons, « sea » = mer',
+  },
   {
     season: 'summer',
     en: 'No school! We eat ice cream in the hot sun.',
     fr: 'pas d’école, on mange des glaces sous un soleil chaud',
+    why: 'en été, il n’y a pas d’école et on mange des glaces au soleil',
+    help: '« ice cream » = glace, « sun » = soleil',
   },
   {
     season: 'autumn',
     en: 'The green leaves are now brown and orange.',
     fr: 'les feuilles vertes sont devenues marron et orange',
+    why: 'les feuilles changent de couleur avant de tomber en automne',
     help: '« leaves » = feuilles',
   },
   {
     season: 'autumn',
     en: 'It’s windy. Red and brown leaves are on the ground.',
     fr: 'il y a du vent, des feuilles rouges et marron sont par terre',
+    why: 'les feuilles tombent par terre en automne',
     help: '« leaves » = feuilles, « ground » = sol',
   },
   {
     season: 'winter',
     en: 'It’s very cold and snowy. We play in the snow.',
     fr: 'il fait très froid et il neige, on joue dans la neige',
+    why: 'on joue dans la neige en hiver',
+    help: '« snow » = neige',
   },
   {
     season: 'winter',
     en: 'It’s cold. It’s Christmas and we want snow.',
     fr: 'il fait froid, c’est Noël et on espère la neige',
+    why: 'on espère la neige en hiver',
+    help: '« Christmas » = Noël, « snow » = neige',
   },
 ];
 const season = (en: string): Word => {
@@ -736,7 +760,7 @@ const seasons: Skill = {
     const first = rng.pick(CLUES);
     const good = season(first.season);
     return punctuated({
-      prompt: `Lis le texte. De quelle saison parle-t-il ? Écris-la en anglais.${first.help ? ` Aide : ${first.help}.` : ''}`,
+      prompt: `Lis le texte. De quelle saison parle-t-il ? Écris-la en anglais. Aide : ${first.help}.`,
       figure: {
         kind: 'document',
         title: 'Which season?',
@@ -755,7 +779,7 @@ const seasons: Skill = {
       steps: [
         'Lis le texte et imagine la scène.',
         `Traduis les indices : ${first.fr}.`,
-        `Trouve la saison : c’est ${good.fr}.`,
+        `Pense : ${first.why}. C’est ${good.fr}.`,
         `Écris **${good.en}**.`,
       ],
     });
@@ -967,7 +991,8 @@ const date: Skill = {
     const asked = at(DAYS, gap);
     const good: SourcedDate = { day: start + gap, month };
     return {
-      prompt: 'Lis le mot de la classe. Quelle est la date de la sortie (« class trip ») ? Écris-la en anglais.',
+      prompt:
+        'Lis le mot de la classe. Quelle est la date de la sortie (« class trip ») ? Écris-la en anglais. Aide : « Week beginning » = la semaine commence.',
       figure: {
         kind: 'document',
         title: 'School week',
@@ -986,7 +1011,7 @@ const date: Skill = {
       hint: '« Week beginning » veut dire « la semaine commence ». Compte les jours depuis Monday.',
       steps: [
         `Cherche la ligne « class trip » : c’est « ${asked.en} ».`,
-        `Compte depuis « Monday ${start} » : avance de ${gap} jour${gap > 1 ? 's' : ''}.`,
+        `« Week beginning » : la semaine commence « Monday ${start} ». Avance de ${gap} jour${gap > 1 ? 's' : ''}.`,
         `Ajoute ces jours au numéro : ${start} + ${gap} = ${good.day}.`,
         `Écris **${dateEn(good)}**.`,
       ],
@@ -1026,7 +1051,7 @@ const placed = (core: string, parts: readonly string[]): string[] =>
 const weatherAnswers = (w: Word, town?: string): string[] => {
   const place = town ? [`in ${town}`] : [];
   const all = ['today', ...place];
-  const plain = accepted(w).filter((f) => !f.endsWith('ing'));
+  const plain = adjectives(w);
   return [
     ...weatherCores(w).flatMap((c) => placed(c, all)),
     ...plain.flatMap((f) => [
@@ -1119,7 +1144,8 @@ const weather: Skill = {
       }
       return understand(rng, WEATHER, 'la météo', WEATHER_SAY);
     }
-    if (level === 3) return punctuated(write(rng, WEATHER, 'la météo', WEATHER_SAY));
+    // Un mot seul : l’adjectif demandé, pas la forme en -ing (« raining » reste juste dans une phrase).
+    if (level === 3) return punctuated(write(rng, WEATHER, 'la météo', WEATHER_SAY, adjectives));
     if (level === 4) {
       const w = rng.pick(WEATHER);
       const other = at(others(rng, WEATHER, w, 1), 0);
