@@ -7,7 +7,7 @@ import { sensIssues } from '../sens.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import type { Level, Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
-import { ENGLISH_PRONOUNS_5E_CHAPTER, NOUNS, PREFIX_PAIRS } from './groupe-nominal-5e.ts';
+import { ENGLISH_PRONOUNS_5E_CHAPTER, NOUNS, OPPOSITES, PREFIX_PAIRS } from './groupe-nominal-5e.ts';
 import { FAITS as GROUP_FACTS } from './groupe-nominal-5e-faits.ts';
 import {
   ALONE_POOL,
@@ -170,6 +170,11 @@ describe('anglais 5e : groupe nominal et pronoms, relier et situer', () => {
     expect(text(q, 'Dissatisfied.')).toBe(true);
     expect(text(q, 'unsatisfied')).toBe(false);
     expect(text(find('a5-antonymes', 4, '« legal »'), 'unlegal')).toBe(false);
+  });
+
+  it('antonymes : le sigle VR impose « virtual » (ni « unreal » ni « fake »)', () => {
+    const line = OPPOSITES.find((o) => o.answer === 'virtual')!.line;
+    expect(line).toContain('VR, which means … reality');
   });
 
   it('contraste : however seulement après un point-virgule ; « But » jamais proposé comme faux', () => {

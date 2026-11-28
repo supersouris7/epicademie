@@ -781,7 +781,7 @@ interface Opposite {
 const opposite = (line: string, from: string, answer: string): Opposite => ({ line, from, answer });
 export const OPPOSITES: readonly Opposite[] = [
   opposite('This village is not urban, it is …', 'urban', 'rural'),
-  opposite('This is not the real world, it is … reality', 'real', 'virtual'),
+  opposite('My game does not show the real world: it uses VR, which means … reality', 'real', 'virtual'),
   opposite('Your plan is not possible, it is …', 'possible', 'impossible'),
   opposite('Parking here is not legal, it is …', 'legal', 'illegal'),
   opposite('The verb “play” is regular, but the verb “go” is …', 'regular', 'irregular'),
