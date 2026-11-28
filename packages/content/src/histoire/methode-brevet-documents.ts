@@ -70,7 +70,7 @@ const document: NotionBrevet = {
       [
         'Tirer d’un document les informations utiles à une question, c’est les ',
         '.',
-        ecritures('extraire', 'relever', 'prélever'),
+        ecritures('extraire', 'relever', 'prélever', 'repérer', 'sélectionner'),
       ],
       [
         'La réponse est cachée dans le texte.',
@@ -150,7 +150,7 @@ const document: NotionBrevet = {
         ['l’égalité vaut dans un seul domaine', 'Le texte dit « dans tous les domaines ».'],
         ['la loi interdit aux femmes de voter', 'Le texte garantit des droits, il n’en retire pas.'],
       ],
-      ['Selon ce texte, la loi garantit à la femme des droits égaux dans tous les ', '.', ['domaines']],
+      ['La loi garantit à la ', ', dans tous les domaines, des droits égaux à ceux de l’homme.', ['femme']],
       [
         'Repère le mot « égaux ».',
         ['Repère qui est comparé dans la phrase.', 'Observe le mot qui compare leurs droits.'],
@@ -167,7 +167,7 @@ const document: NotionBrevet = {
         ['l’Europe se fera en un seul jour', 'Le texte dit exactement le contraire.'],
         ['l’Europe ne se fera jamais', 'Le texte annonce qu’elle se fera.'],
       ],
-      ['Selon ce texte, l’Europe se fera par des réalisations ', '.', ecritures('concrètes')],
+      ['L’Europe ne se fera pas d’un ', ', ni dans une construction d’ensemble.', ['coup']],
       [
         'Observe le temps des verbes et le début de la phrase.',
         ['Repère les verbes au futur.', 'Cherche comment l’Europe doit se faire.'],
@@ -184,7 +184,11 @@ const document: NotionBrevet = {
         ['de l’impôt', 'Aucun mot de la phrase n’évoque l’argent.'],
         ['du droit de vote', 'La phrase parle de pensées et d’opinions, pas d’élection.'],
       ],
-      ['L’extrait dit que la libre communication des pensées et des ', ' est un droit précieux.', ['opinions']],
+      [
+        'Selon la Déclaration de 1789, la libre communication des pensées et des ',
+        ' est un droit précieux.',
+        ecritures('opinions', 'idées', 'avis'),
+      ],
       [
         'Pense à ce que l’on communique.',
         ['Repère les mots « pensées » et « opinions ».', 'Demande-toi ce que la phrase rend libre.'],
@@ -305,7 +309,7 @@ const document: NotionBrevet = {
     libre(
       P.identifier,
       'Une image est prise avec un appareil pendant un événement : écris la nature de ce document.',
-      nom('f', 'photographie', 'photo'),
+      [...nom('f', 'photographie', 'photo'), ...nom('m', 'cliché')],
       [
         ['carte', 'Une carte est le dessin d’un territoire.'],
         ['affiche', 'Une affiche est faite pour être collée et lue par tous.'],

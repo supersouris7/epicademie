@@ -758,7 +758,7 @@ const frise: NotionBrevet = {
     ),
     fait(
       P.bornes,
-      ['Par quelle année le XXIe siècle commence-t-il ?', '2001'],
+      ['Quelle est la première année du XXIe siècle ?', '2001'],
       [
         ['2000', '2000 est la dernière année du XXe siècle.'],
         ['2100', '2100 est la dernière année du XXIe siècle.'],
@@ -814,7 +814,10 @@ const frise: NotionBrevet = {
     ),
     fait(
       P.ancienRegime,
-      ['En 1789, le nouvel ordre politique casse l’Ancien Régime. Comment nomme-t-on ce changement ?', 'une rupture'],
+      [
+        'En 1789, un nouvel ordre politique remplace l’Ancien Régime. Comment nomme-t-on ce changement profond ?',
+        'une rupture',
+      ],
       [
         ['une continuité', 'Une continuité est ce qui dure sans changer.'],
         ['une durée', 'Une durée est un nombre d’années.'],
@@ -1094,7 +1097,7 @@ const frise: NotionBrevet = {
       title: 'Ce qui change, ce qui continue',
       lines: [
         'Au XVIIIe siècle, des marchands suivent des routes ouvertes au siècle précédent.',
-        'En 1789, un nouvel ordre politique casse l’ancien.',
+        'En 1789, un nouvel ordre politique remplace profondément l’ancien.',
       ],
       credit: CREDIT,
       qs: [
