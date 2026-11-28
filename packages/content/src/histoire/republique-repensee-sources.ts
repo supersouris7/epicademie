@@ -49,7 +49,9 @@ export const PREUVES = {
   securite: secu(
     'Dès sa création le 4 octobre 1945, la sécurité sociale affiche l’objectif de généraliser progressivement la protection sociale à l’ensemble des résidents du territoire.',
   ),
-  ordonnanceVote: femmesAn('les femmes sont électrices et éligibles dans les mêmes conditions que les hommes'),
+  ordonnanceVote: femmesAn(
+    '21 avril 1944 L’article 17 de l’ordonnance portant organisation des pouvoirs publics en France après la Libération dispose que « les femmes sont électrices et éligibles dans les mêmes conditions que les hommes »',
+  ),
   premierVote: femmesAn('29 avril -13 mai 1945 Premier vote des femmes aux élections municipales'),
   preambule: femmesVp("la loi garantit à la femme, dans tous les domaines, des droits égaux à ceux de l'homme"),
 
@@ -65,7 +67,7 @@ export const PREUVES = {
   debre: innovations(
     'Charles de Gaulle confie à son garde des Sceaux, Michel Debré, la préparation d’une nouvelle Constitution.',
   ),
-  executif: innovations('le renforcement du pouvoir exécutif'),
+  executif: programme('le renforcement du pouvoir exécutif'),
   promulgation: innovations('Elle est promulguée le 4 octobre 1958.'),
   suffrageDirect: election('Le président de la République est élu au suffrage universel direct depuis 1962.'),
   reforme1962: election(
@@ -121,9 +123,6 @@ export const PREUVES = {
   majorite: voter('à l’abaissement de la majorité de 21 à 18 ans en 1974'),
   veil: sphere(
     'la loi n° 75-17 du 17 janvier 1975, dite "loi Veil", relative à l\'interruption volontaire de la grossesse (IVG) dépénalise l’avortement',
-  ),
-  veilMinistre: chrono(
-    'Il faudra attendre la nomination de Simone Veil en 1974 pour voir une femme occuper de nouveau cette fonction.',
   ),
   divorce: chrono(
     '11 juillet 1975 Loi n° 75-617 portant réforme du divorce, qui autorise le divorce par consentement mutuel',

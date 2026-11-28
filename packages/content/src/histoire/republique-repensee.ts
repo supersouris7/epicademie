@@ -85,7 +85,7 @@ const COHABITATION = avec(['la ', 'une ', 'la première '], 'cohabitation');
 const CONTRACEPTION = avec(['la ', 'une '], 'contraception');
 const AUTORITE = avec(['l’', 'une '], 'autorité parentale', 'autorite parentale').concat('autorité parentale commune');
 const VEIL = ['Veil', 'Simone Veil', 'Mme Veil', 'Madame Veil', 'S. Veil'];
-const NEUWIRTH = ['Neuwirth', 'la loi Neuwirth', 'loi Neuwirth', 'Lucien Neuwirth'];
+const NEUWIRTH = ['Neuwirth', 'la loi Neuwirth', 'loi Neuwirth'];
 const MLF = [
   ...avec(
     ['le '],
@@ -121,7 +121,7 @@ const refonder: NotionGuidee = {
   ],
   sens: {
     type: 'savais-tu',
-    text: 'Les Françaises ont voté pour la première fois le 29 avril 1945.',
+    text: 'Les Françaises ont voté pour la première fois entre le 29 avril et le 13 mai 1945.',
     source: P.premierVote.source,
     citation: P.premierVote.quote,
   },
@@ -268,7 +268,7 @@ const refonder: NotionGuidee = {
   paires5: [
     ['15 mars 1944', 'Programme du CNR'],
     ['21 avril 1944', 'Droit de vote des femmes'],
-    ['29 avril 1945', 'Premier vote des femmes'],
+    ['Avril-mai 1945', 'Premier vote des femmes'],
     ['4 octobre 1945', 'Sécurité sociale'],
     ['1946', 'Naissance de la IVe République'],
   ],
@@ -424,7 +424,7 @@ const refonder: NotionGuidee = {
             t('1945', '1945 est l’année du premier vote.'),
             t('1946', '1946 est l’année de la nouvelle Constitution.'),
           ],
-          indice: 'Paris est libéré en août de cette année.',
+          indice: 'Le texte date de la fin de l’occupation allemande.',
           etapes: ['Pense à l’année où Paris est libéré.', 'Vérifie que le texte précède cette Libération.'],
         },
         {
@@ -448,6 +448,53 @@ const refonder: NotionGuidee = {
           traps: [t('IIIe', 'La IIIe République est celle d’avant 1940.'), t('Ve', 'La Ve République naît en 1958.')],
           indice: 'Sa Constitution date de 1946.',
           etapes: ['Pense à la Constitution adoptée en 1946.', 'Cherche le numéro qui suit la IIIe République.'],
+        },
+      ],
+    },
+    {
+      title: 'Un programme de réformes',
+      lines: [
+        'Pendant l’Occupation, des résistants préparent un important programme de réformes.',
+        'Il prolonge et complète le programme de l’alliance au pouvoir en 1936.',
+        'Il élargit la démocratie en pensant à la vie des habitants dans la société.',
+        'En 1946, une Constitution donne aux femmes les mêmes droits qu’aux hommes.',
+      ],
+      qs: [
+        {
+          ...P.reformesCnr,
+          q: 'D’après tes connaissances, quel est le nom de l’alliance de la ligne 2 ?',
+          accepted: avec(['le ', 'du '], 'Front populaire'),
+          traps: [
+            t('CNR', 'Le CNR date de la Résistance, après 1936.'),
+            t('GPRF', 'Le GPRF gouverne à la Libération.'),
+          ],
+          indice: 'Cette alliance de gauche gagne les élections de 1936.',
+          etapes: ['Relis la ligne 2 : repère l’année 1936.', 'Écris le nom de l’alliance de gauche de cette année.'],
+        },
+        {
+          ...P.reformesCnr,
+          q: 'Complète : à la ligne 3, la démocratie est élargie dans un sens …',
+          accepted: ['social', 'sens social', 'un sens social', 'dans un sens social'],
+          traps: [
+            t('présidentiel', 'Le renforcement du président marque la Ve République.'),
+            t('local', 'La ligne 3 parle de toute la société, pas des communes.'),
+          ],
+          indice: 'Cet adjectif est de la même famille qu’un mot de la ligne 3.',
+          etapes: ['Relis la ligne 3 : repère le mot « société ».', 'Écris l’adjectif de la même famille.'],
+        },
+        {
+          ...P.preambule,
+          q: 'Complète : à la ligne 4, la femme et l’homme ont des droits …',
+          accepted: ['égaux', 'egaux', 'des droits égaux', 'identiques'],
+          traps: [
+            t('inférieurs', 'La ligne 4 donne les mêmes droits à chacun.'),
+            t('réservés', 'Aucun droit n’est réservé à un seul groupe.'),
+          ],
+          indice: 'Pense au principe d’égalité.',
+          etapes: [
+            'Relis la ligne 4 : repère « les mêmes droits ».',
+            'Cherche l’adjectif de la famille d’« égalité ».',
+          ],
         },
       ],
     },
@@ -514,7 +561,7 @@ const cinquieme: NotionGuidee = {
         w('celle de la IIe République', 'La IIe République appartient au XIXe siècle.'),
       ],
       gap: ['La Constitution de la Ve République est promulguée le 4 octobre ', '.', ['1958']],
-      indice: 'C’est la République dans laquelle nous vivons.',
+      indice: 'Pense au moment où de Gaulle revient au pouvoir.',
       etapes: ['Pense à la République qui remplace la IVe.', 'Avance d’un numéro à partir de la IVe.'],
     },
     {
@@ -782,7 +829,10 @@ const cinquieme: NotionGuidee = {
             t('1965', '1965 est la première élection présidentielle de ce type.'),
           ],
           indice: 'Pars de l’année de la nouvelle Constitution.',
-          etapes: ['Retrouve l’année de la Constitution de la ligne 3.', 'Ajoute quatre ans.'],
+          etapes: [
+            'Rappelle-toi : la nouvelle Constitution de la ligne 3 date de 1958.',
+            'Ajoute les quatre ans indiqués à la ligne 4.',
+          ],
         },
       ],
     },
@@ -829,7 +879,53 @@ const cinquieme: NotionGuidee = {
             t('Debré', 'Debré prépare la Constitution de 1958.'),
           ],
           indice: 'Cette nomination a lieu en 1986.',
-          etapes: ['Calcule l’année : 1981 plus cinq ans.', 'Retrouve le chef du gouvernement nommé cette année-là.'],
+          etapes: [
+            'La victoire de la ligne 1 date de 1981 : ajoute les cinq ans de la ligne 3.',
+            'Retrouve le chef du gouvernement nommé cette année-là.',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Des décisions importantes',
+      lines: [
+        'Depuis une réforme de 1962, les citoyens choisissent eux-mêmes le chef de l’État.',
+        'En 1969, les Français répondent non à une question posée par le général de Gaulle.',
+        'En octobre 1981, une loi supprime la sanction la plus lourde de la justice.',
+      ],
+      qs: [
+        {
+          ...P.suffrageDirect,
+          q: 'Complète : depuis la réforme de la ligne 1, le président est élu au suffrage universel …',
+          accepted: ['direct', 'universel direct', 'suffrage universel direct', 'au suffrage universel direct'],
+          traps: [
+            t('indirect', 'Un vote indirect passe par des intermédiaires.'),
+            t('censitaire', 'Ce vote réservé aux plus riches n’existe plus.'),
+          ],
+          indice: 'Les citoyens votent sans intermédiaire.',
+          etapes: [
+            'Relis la ligne 1 : les citoyens choisissent eux-mêmes.',
+            'Cherche l’adjectif qui veut dire sans intermédiaire.',
+          ],
+        },
+        {
+          ...P.desaveu,
+          q: 'Comment appelle-t-on le vote de la ligne 2 ?',
+          accepted: avec(['le ', 'un '], 'référendum', 'referendum'),
+          traps: [
+            t('élection présidentielle', 'Une élection choisit une personne : ici, on répond à une question.'),
+            t('dissolution', 'La dissolution met fin à une assemblée.'),
+          ],
+          indice: 'Les électeurs répondent par oui ou par non.',
+          etapes: ['Relis la ligne 2 : les Français répondent à une question.', 'Cherche le nom de ce type de vote.'],
+        },
+        {
+          ...P.peine,
+          q: 'Quelle sanction la loi de la ligne 3 supprime-t-elle ?',
+          accepted: avec(['la '], 'peine de mort', 'mort'),
+          traps: [t('la prison', 'La prison existe toujours.'), t('l’amende', 'L’amende existe toujours.')],
+          indice: 'Cette sanction retire la vie à la personne condamnée.',
+          etapes: ['Relis la ligne 3 : il s’agit de la sanction la plus lourde.', 'Écris le nom de cette peine.'],
         },
       ],
     },
@@ -931,8 +1027,8 @@ const societe: NotionGuidee = {
         w('elle abolit la peine de mort', 'La peine de mort est abolie en 1981.'),
         w('elle rend le divorce impossible', 'Une autre loi de 1975 facilite au contraire le divorce.'),
       ],
-      gap: ['La loi de 1975 sur l’IVG porte le nom de la ministre Simone ', '.', ['Veil']],
-      indice: 'Cette loi porte le nom d’une femme ministre.',
+      gap: ['La loi de 1975 sur l’IVG est appelée la loi ', '.', ['Veil']],
+      indice: 'Cette loi porte le nom d’une femme.',
       etapes: ['Pense à la femme qui a donné son nom à la loi sur l’IVG.', 'Écris seulement son nom de famille.'],
     },
     {
@@ -1099,15 +1195,15 @@ const societe: NotionGuidee = {
       etapes: ['Distingue la loi de 1967 et celle de 1975.', 'Écris le nom de la plus ancienne.'],
     },
     {
-      ...P.veilMinistre,
-      q: 'Écris le nom de la ministre dont la loi de 1975 dépénalise l’IVG.',
+      ...P.veil,
+      q: 'Écris le nom de la femme que porte la loi de 1975 sur l’IVG.',
       accepted: VEIL,
       traps: [
         t('Neuwirth', 'Neuwirth est le nom de la loi de 1967.'),
         t('Debré', 'Debré prépare la Constitution de 1958.'),
       ],
-      indice: 'Elle est nommée ministre en 1974.',
-      etapes: ['Pense à la femme nommée ministre en 1974.', 'Écris son nom de famille.'],
+      indice: 'Cette loi suit de huit ans celle qui autorise la contraception.',
+      etapes: ['Pense à la femme qui donne son nom à la loi sur l’IVG.', 'Écris son nom de famille.'],
     },
     {
       ...P.autoriteParentale,
@@ -1131,7 +1227,7 @@ const societe: NotionGuidee = {
       indice: 'La loi réforme les règles du mariage, avant 1970.',
       etapes: [
         'Pense aux femmes mariées avant cette loi.',
-        'Cherche la plus ancienne des réformes de la famille que tu connais, puis écris son année.',
+        'Pars de la loi de 1967 sur la contraception, puis recule de deux ans.',
       ],
     },
     {
@@ -1150,7 +1246,7 @@ const societe: NotionGuidee = {
         'En 1965, une loi permet à la femme mariée de travailler sans l’accord de son mari.',
         'En 1967, une loi autorise un moyen d’éviter une grossesse non voulue.',
         'En 1970, le père n’est plus le seul à diriger la famille.',
-        'En 1975, une ministre défend la loi qui dépénalise l’IVG.',
+        'En 1975, une loi qui porte le nom d’une femme dépénalise l’IVG.',
       ],
       qs: [
         {
@@ -1177,14 +1273,14 @@ const societe: NotionGuidee = {
         },
         {
           ...P.veil,
-          q: 'Écris le nom de la ministre de la ligne 4.',
+          q: 'Écris le nom de la femme que porte la loi de la ligne 4.',
           accepted: VEIL,
           traps: [
             t('Neuwirth', 'Neuwirth est lié à la loi de 1967.'),
             t('Debré', 'Debré prépare la Constitution de 1958.'),
           ],
           indice: 'La loi porte son nom.',
-          etapes: ['Relis la ligne 4 : il s’agit de la loi sur l’IVG.', 'Écris le nom de la ministre qui la défend.'],
+          etapes: ['Relis la ligne 4 : il s’agit de la loi sur l’IVG.', 'Écris le nom de famille donné à cette loi.'],
         },
       ],
     },
@@ -1229,6 +1325,49 @@ const societe: NotionGuidee = {
           ],
           indice: 'Cet âge est resté le même depuis.',
           etapes: ['Pense à la réforme de la majorité de 1974.', 'Compare avec l’ancien âge de 21 ans.'],
+        },
+      ],
+    },
+    {
+      title: 'Des femmes et des lois',
+      lines: [
+        'En août 1970 naît un grand mouvement féministe.',
+        'En 1972, une loi veut qu’hommes et femmes soient payés de façon égale.',
+        'En juillet 1975, une loi permet à deux époux d’accord de mettre fin à leur mariage.',
+      ],
+      qs: [
+        {
+          ...P.mlf,
+          q: 'D’après tes connaissances, écris le sigle du mouvement de la ligne 1.',
+          accepted: MLF,
+          traps: [t('FLN', 'Le FLN combat en Algérie.'), t('CNR', 'Le CNR date de la Résistance.')],
+          indice: 'Son nom commence par le mot « Mouvement ».',
+          etapes: ['Relis la ligne 1 : repère l’année 1970.', 'Écris les initiales du mouvement de femmes né alors.'],
+        },
+        {
+          ...P.salaire,
+          q: 'La loi de la ligne 2 pose le principe de l’égalité de quoi ?',
+          accepted: [
+            ...avec(['la ', 'de '], 'rémunération', 'remuneration', 'paie', 'paye'),
+            ...avec(['le ', 'des '], 'salaire', 'salaires'),
+          ],
+          traps: [
+            t('vote', 'Le droit de vote des femmes date de 1944.'),
+            t('majorité', 'La majorité est l’âge adulte.'),
+          ],
+          indice: 'C’est ce que l’on reçoit pour son travail.',
+          etapes: ['Relis la ligne 2 : repère le mot « payés ».', 'Écris le nom de l’argent reçu pour un travail.'],
+        },
+        {
+          ...P.divorce,
+          q: 'Comment appelle-t-on la fin légale du mariage de la ligne 3 ?',
+          accepted: avec(['le ', 'un '], 'divorce', 'divorce par consentement mutuel'),
+          traps: [
+            t('veuvage', 'Le veuvage suit la mort d’un époux.'),
+            t('autorité parentale', 'L’autorité parentale concerne les enfants.'),
+          ],
+          indice: 'La loi de juillet 1975 le rend possible par accord des deux époux.',
+          etapes: ['Relis la ligne 3 : deux époux mettent fin à leur mariage.', 'Écris le nom de cette séparation.'],
         },
       ],
     },
