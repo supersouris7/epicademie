@@ -65,7 +65,8 @@ export interface Notion {
   readonly docs: readonly {
     readonly title: string;
     readonly lines: readonly string[];
-    readonly qs: readonly DocQuestion[];
+    /** Question à choix, ou saisie (mise en situation sans proposition ni indice tourné vers le texte). */
+    readonly qs: readonly (DocQuestion | Libre)[];
   }[];
 }
 
@@ -197,13 +198,21 @@ function level5(rng: Rng, n: Notion): QuestionDraft {
     lines: d.lines,
     credit: n.credit ?? 'Texte écrit pour l’exercice, d’après le programme de CM1.',
   };
+  const base = { prompt: `Lis le texte, puis réponds. ${dq.q}`, figure, targetSeconds: 60 };
+  if ('accepted' in dq) {
+    return {
+      ...base,
+      answer: { kind: 'text', accepted: dq.accepted },
+      traps: dq.traps.map((t) => ({ text: t.text, why: t.why })),
+      hint: n.hint,
+      steps: steps(dq, dq.accepted[0] ?? ''),
+    };
+  }
   return {
-    prompt: `Lis le texte, puis réponds. ${dq.q}`,
-    figure,
+    ...base,
     ...choice(rng, dq.a, dq.wrong),
     hint: 'Relis le texte ligne par ligne : la réponse s’y appuie.',
     steps: steps(dq, dq.a),
-    targetSeconds: 60,
   };
 }
 

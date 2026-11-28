@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { check } from '../check.ts';
 import { analyzeSkill } from '../lisibilite.ts';
 import { createRng } from '../rng.ts';
 import { sensIssues } from '../sens.ts';
@@ -71,19 +72,42 @@ describe('emc cm1 — Faire société', () => {
 
   it('ne souffle pas la réponse dans l’énoncé d’une saisie ou d’un texte à trous', () => {
     for (const skill of FAIRE_SOCIETE_SKILLS) {
-      for (const q of ([3, 4] as const).flatMap((level) => questions(skill.id, level))) {
+      for (const q of ([3, 4, 5] as const).flatMap((level) => questions(skill.id, level))) {
         const accepted =
           q.answer.kind === 'text'
             ? q.answer.accepted
             : q.answer.kind === 'cloze' && q.answer.blanks[0]!.mode === 'text'
               ? q.answer.blanks[0]!.accepted
               : [];
+        const shown = [q.prompt, q.hint, ...(q.figure?.kind === 'document' ? [q.figure.title, ...q.figure.lines] : [])]
+          .join(' ')
+          .toLowerCase();
         for (const word of accepted) {
-          expect(q.prompt.toLowerCase(), q.prompt).not.toMatch(
-            new RegExp(`(?<![\\p{L}])${word.toLowerCase()}(?![\\p{L}])`, 'u'),
-          );
+          expect(shown, q.prompt).not.toMatch(new RegExp(`(?<![\\p{L}])${word.toLowerCase()}(?![\\p{L}])`, 'u'));
         }
       }
     }
+  });
+
+  it.each(FAIRE_SOCIETE_SKILLS)('$id : au moins 6 énoncés distincts aux niveaux 4 et 5', (skill) => {
+    for (const level of [4, 5] as const) {
+      const prompts = new Set(questions(skill.id, level, 30).map((q) => q.prompt));
+      expect(prompts.size, `niveau ${level}`).toBeGreaterThanOrEqual(6);
+    }
+  });
+
+  it.each(FAIRE_SOCIETE_SKILLS)('$id : niveau 5 en saisie sur document, sans indice vers le texte', (skill) => {
+    for (const q of questions(skill.id, 5)) {
+      expect([q.figure?.kind, q.answer.kind], q.prompt).toEqual(['document', 'text']);
+      expect(q.hint).not.toMatch(/texte|ligne/i);
+    }
+  });
+
+  it.each([
+    ['emcm1-egalite-dignite', 'couleur de peau', ['racisme', 'discrimination raciale']],
+    ['emcm1-fraternite-empathie', 'Sara', ['bienveillance', 'générosité', 'generosite']],
+  ])('%s : accepte les réponses défendables (%s)', (id, mark, words) => {
+    const q = questions(id, 4).find((x) => x.prompt.includes(mark))!;
+    for (const text of words) expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
   });
 });
