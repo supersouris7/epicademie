@@ -1161,6 +1161,47 @@ export const SOURCES: readonly Source[] = [
     textDate: '2026',
     consultedOn: '2026-11-26',
   },
+  // Lot an-5e-05 : groupe nominal et pronoms, relier et situer.
+  {
+    id: 'bck-much-many',
+    title: 'LearnEnglish Kids, Grammar practice : Much and many',
+    publisher: 'British Council',
+    url: 'https://learnenglishkids.britishcouncil.org/grammar-vocabulary/grammar-practice/much-many',
+    textDate: '2026',
+    consultedOn: '2026-11-27',
+  },
+  {
+    id: 'bct-prefix-suffix',
+    title: 'LearnEnglish Teens, Exams : Does it have a prefix or a suffix? (version de 2023)',
+    publisher: 'British Council',
+    url: 'https://learnenglishteens.britishcouncil.org/exams/grammar-vocabulary-exams/does-it-have-prefix-or-suffix',
+    textDate: '2023',
+    consultedOn: '2026-11-27',
+  },
+  {
+    id: 'bct-describe-picture',
+    title: 'LearnEnglish Teens, Speaking exams : Describe a photo or picture',
+    publisher: 'British Council',
+    url: 'https://learnenglishteens.britishcouncil.org/exams/speaking-exams/describe-photo-or-picture',
+    textDate: '2026',
+    consultedOn: '2026-11-27',
+  },
+  {
+    id: 'bck-too-adjective',
+    title: 'LearnEnglish Kids, Grammar practice : Too big, too small',
+    publisher: 'British Council',
+    url: 'https://learnenglishkids.britishcouncil.org/grammar-vocabulary/grammar-practice/too-big-too-small',
+    textDate: '2026',
+    consultedOn: '2026-11-27',
+  },
+  {
+    id: 'bc-intensifiers',
+    title: 'LearnEnglish, English grammar reference : Intensifiers',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/intensifiers',
+    textDate: '2026',
+    consultedOn: '2026-11-27',
+  },
   // Lots an-5e-07 et an-5e-08 : vocabulaire thématique de 5e.
   {
     id: 'bct-voc-transport',
