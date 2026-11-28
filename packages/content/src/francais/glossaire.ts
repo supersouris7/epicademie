@@ -135,7 +135,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
   {
     id: 'verbe-conjugue',
     word: 'verbe conjugué',
-    forms: ['verbes conjugués', 'conjugué', 'conjugués', 'conjugaison'],
+    forms: ['verbes conjugués', 'conjugué', 'conjugués', 'conjugaison', 'conjuguer'],
     definition: 'Verbe dont la forme change avec le sujet et le temps.',
     example: 'Nous mangeons. (« mangeons » est conjugué)',
   },
@@ -513,6 +513,20 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['cédilles'],
     definition: 'Le petit signe sous le c (ç) : il dit de prononcer « s » devant a, o ou u.',
     example: 'nous avançons',
+  },
+  {
+    id: 'consonne',
+    word: 'consonne',
+    forms: ['consonnes'],
+    definition: 'Toute lettre qui n’est pas une voyelle, comme l, t ou g.',
+    example: 'Dans « jeter », le t est une consonne.',
+  },
+  {
+    id: 'accent-grave',
+    word: 'accent grave',
+    forms: ['accents graves'],
+    definition: 'Le petit trait penché sur une lettre, comme dans è.',
+    example: 'je lève',
   },
   {
     id: 'terminaison-muette',
@@ -1266,5 +1280,26 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['au conditionnel présent'],
     definition: 'Un temps qui dit ce qui arriverait, par exemple après « si ».',
     example: 'Si je le pouvais, je viendrais.',
+  },
+  {
+    id: 'accord',
+    word: 'accord',
+    forms: ['accords', 'accorder', 's’accorde', 's’accordent', 'accordé'],
+    definition: 'Quand un mot change pour suivre un autre mot : son genre, son nombre ou sa personne.',
+    example: 'des portes vertes',
+  },
+  {
+    id: 'marque',
+    word: 'marque',
+    forms: ['marques'],
+    definition: 'Une ou plusieurs lettres qui montrent le genre, le nombre ou la personne d’un mot.',
+    example: 'Le s dans « des sacs ».',
+  },
+  {
+    id: 'exception',
+    word: 'exception',
+    forms: ['exceptions'],
+    definition: 'Un mot qui ne suit pas la règle habituelle.',
+    example: 'un bal, des bals',
   },
 ];

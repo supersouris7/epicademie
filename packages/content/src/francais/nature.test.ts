@@ -2,10 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level } from '../types.ts';
 import {
+  ADJECTIFS_PHRASES,
+  ADVERBES_DES_LIGNES,
   CONJONCTIONS,
   DEMONSTRATIFS,
   FAITS_NATURE,
@@ -15,6 +19,7 @@ import {
   LIGNES_DETERMINANTS,
   OBJETS,
   OBJETS_PHRASES,
+  PAIRES,
   PHRASES_ADVERBES,
   PHRASES_CONJ,
   PLURIELS,
@@ -85,8 +90,7 @@ describe('banques de phrases', () => {
       expect(compte(l.texte, ['un', 'une', 'des']), l.texte).toBe(l.indefinis);
       expect(compte(l.texte, ['du', 'au', 'aux', 'de']), l.texte).toBe(0);
     }
-    const adverbes = ['hier', 'beaucoup', 'demain', 'ici', 'très', 'souvent', 'vite', 'trop', 'déjà'];
-    for (const l of LIGNES_ADVERBES) expect(compte(l.texte, adverbes), l.texte).toBe(l.n);
+    for (const l of LIGNES_ADVERBES) expect(compte(l.texte, ADVERBES_DES_LIGNES), l.texte).toBe(l.n);
   });
 
   it('une seule conjonction par phrase, aucune parmi les distracteurs', () => {
@@ -101,6 +105,66 @@ describe('banques de phrases', () => {
     for (const p of PHRASES_ADVERBES) {
       expect(mots(p.texte), p.texte).not.toContain('ne');
       expect(p.autres).not.toContain(p.adverbe);
+    }
+  });
+
+  it('la saisie sans accent est acceptée quand la notion ne porte pas sur les accents', () => {
+    const sans = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '');
+    const cas: readonly (readonly [string, Level, readonly string[]])[] = [
+      ['fcm1-articles', 4, ['une ecole', 'un hopital', 'l’ecole', 'l’hopital']],
+      ['fcm1-determinants-poss-dem', 4, ['mon echarpe', 'mon velo']],
+      ['fcm1-adverbes', 3, ['deja', 'tres', 'aujourd’hui', 'aujourdhui']],
+      ['fcm1-adverbes', 4, ['Les coqs chantent deja.']],
+    ];
+    for (const [id, level, attendues] of cas) {
+      const qs = Array.from({ length: 1000 }, (_, seed) => generate(id, level, seed));
+      for (const q of qs) {
+        if (q.answer.kind !== 'text') continue;
+        const [juste = ''] = q.answer.accepted;
+        expect(check(q, { kind: 'text', text: sans(juste) }).correct, `${id} ${juste}`).toBe(true);
+      }
+      for (const text of attendues)
+        expect(
+          qs.some((q) => check(q, { kind: 'text', text }).correct),
+          `${id} N${level} ${text}`,
+        ).toBe(true);
+    }
+  });
+
+  it('nature ou fonction N1 : les temps cités incluent le passé', () => {
+    for (const q of tirages('fcm1-nature-fonction', 1)) {
+      expect(q.prompt).toMatch(/^Choisis ce que veut dire le mot « .+ »\.$/);
+      expect(q.traps.map((x) => x.why).join(' ')).toContain('le présent, le passé ou le futur');
+    }
+  });
+
+  it('articles N5 : le piège « un de trop » ne cite aucun mot absent du texte', () => {
+    for (const q of tirages('fcm1-articles', 5)) {
+      const why = q.traps.map((x) => x.why).join(' ');
+      expect(why).not.toMatch(/« (mon|ce|notre) »/);
+    }
+  });
+
+  it('adverbes : au pluriel un verbe régulier, pour la soupe un verbe réellement confondu', () => {
+    expect(PLURIELS.map((p) => p.singulier)).not.toContain('La voisine sourit souvent.');
+    expect(PLURIELS.map((p) => p.pluriel)).toContain('Les voisines chantent souvent.');
+    const soupe = PHRASES_ADVERBES.find((p) => p.texte.includes('soupe chaude'));
+    expect(soupe?.autres).toEqual(['chaude', 'fume', 'soupe']);
+  });
+
+  it('déterminants : le sens est un usage tiré du programme', () => {
+    const sens = FCM1_NATURE.find((s) => s.id === 'fcm1-determinants-poss-dem')?.sens?.[0];
+    expect(sens).toMatchObject({ type: 'usage', source: 'francais-cycle3-2025' });
+  });
+
+  it('adverbes : le « s » gardé est expliqué, l’adjectif est un piège', () => {
+    for (const q of tirages('fcm1-adverbes', 4)) {
+      if (q.prompt.includes('toujours'))
+        expect(q.traps.map((x) => x.why).join(' ')).toContain('Le « s » de « toujours » reste.');
+    }
+    for (const p of PHRASES_ADVERBES) {
+      expect(ADJECTIFS_PHRASES).toContain(p.autres[0]);
+      expect(mots(p.texte), p.texte).toContain(p.autres[0]);
     }
   });
 
@@ -129,5 +193,54 @@ describe('banques de phrases', () => {
 
   it('pronoms compléments : les verbes commencent par une consonne', () => {
     for (const p of OBJETS_PHRASES) expect(p.verbe).toMatch(/^[^aeéèiouh]/);
+  });
+});
+
+describe('repasse : explications, mémo, sens', () => {
+  const chapitre = { id: 'fcm1-nature-mots', subject: 'francais', grade: 'cm1' } as const;
+
+  it.each(skills.map((s) => [s.id, s] as const))('%s : le détecteur ne signale plus rien', (_, s) => {
+    const report = analyzeSkill(s, chapitre);
+    expect({ counts: report.counts, words: report.words }).toEqual({ counts: {}, words: [] });
+  });
+
+  it('chaque notion est en version 2, avec un sens sourcé et conforme', () => {
+    for (const s of skills) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      expect(s.lesson.sources, s.id).toContain(s.sens?.[0]?.source);
+    }
+  });
+
+  it('« combien ? » : l’explication cite exactement autant de mots que la réponse', () => {
+    for (const s of skills.slice(1, 5)) {
+      for (const q of tirages(s.id, 5)) {
+        if (q.answer.kind !== 'number') throw new Error(s.id);
+        const liste = q.steps.at(-2) ?? '';
+        expect(liste.match(/« /g)?.length, `${s.id} ${liste}`).toBe(q.answer.value.n);
+        expect(q.steps.at(-1)).toContain(`**${q.answer.value.n}**`);
+      }
+    }
+  });
+
+  it('la dernière bulle donne la réponse en gras', () => {
+    for (const s of skills) {
+      for (const level of LEVELS) {
+        for (const q of tirages(s.id, level)) expect(q.steps.at(-1), `${s.id} N${level}`).toMatch(/\*\*.+\*\*/);
+      }
+    }
+  });
+
+  it('le mémo ne reprend aucune phrase ni aucun groupe des questions à produire', () => {
+    const memos = skills.flatMap((s) => s.lesson.memo).join(' ');
+    const banque = [
+      ...OBJETS_PHRASES.map((o) => o.groupe),
+      ...PAIRES.map((p) => p.defini),
+      ...PHRASES_CONJ.map((p) => p.texte),
+      ...PHRASES_ADVERBES.map((p) => p.texte),
+      ...PLURIELS.map((p) => p.pluriel),
+    ];
+    for (const texte of banque) expect(memos, texte).not.toContain(texte);
   });
 });
