@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import { skillLevels, type Level } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -22,6 +24,54 @@ describe('anglais cm1 : écouter et comprendre', () => {
       expect(sourceIssues(s)).toEqual([]);
       expect(glossaryIssues({ skill: s, chapter: ENGLISH_LISTENING_CHAPTER })).toEqual([]);
     }
+  });
+
+  it('repasse : version 2, un sens sourcé par notion, rien à signaler par le détecteur', () => {
+    for (const s of skills) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      // La citation du sens est celle d’un fait vérifié, de la même source.
+      for (const x of s.sens!)
+        expect(
+          FAITS.some((f) => f.sourceId === x.source && f.quote === x.citation),
+          s.id,
+        ).toBe(true);
+      const { counts, words } = analyzeSkill(s, ENGLISH_LISTENING_CHAPTER);
+      expect({ counts, words }, s.id).toEqual({ counts: {}, words: [] });
+    }
+  });
+
+  it('explications : 3 ou 4 bulles, la réponse en gras à la fin', () => {
+    for (const s of skills)
+      for (const l of LEVELS)
+        for (const q of questions(s.id, l)) {
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+          const last = q.steps.at(-1)!;
+          expect(last, q.prompt).toMatch(/\*\*.+\*\*/);
+          // La réponse attendue est bien celle que donne la dernière bulle.
+          const good =
+            q.answer.kind === 'choice'
+              ? q.answer.options[q.answer.correct]!
+              : q.answer.kind === 'text'
+                ? q.answer.accepted[0]!
+                : undefined;
+          if (good) expect(last.toLowerCase(), q.prompt).toContain(good.toLowerCase());
+        }
+  });
+
+  it('écritures justes ajoutées à la repasse', () => {
+    const accepts = (id: string, level: Level, part: string, text: string) =>
+      expect(right(find(id, level, part), text), `${part} ${text}`).toBe(true);
+    accepts('acm1-consignes', 3, '« Tape dans', 'Clap your hands!');
+    accepts('acm1-consignes', 4, 'Ne tape pas', "Don't clap your hands");
+    accepts('acm1-reperes-uk', 3, 'fête du 31 octobre', 'Hallowe’en');
+    accepts('acm1-reperes-uk', 3, 'nom de Noël', 'Christmas Day');
+    accepts('acm1-reperes-uk', 3, 'nom de Pâques', 'Easter Sunday');
+    for (const q of questions('acm1-mots-cles', 3))
+      if (q.prompt.endsWith('le jour.') && q.answer.kind === 'text')
+        expect(right(q, `on ${q.answer.accepted[0]!}`), q.prompt).toBe(true);
   });
 
   it('chaque fait cite une source du registre (domaine autorisé) et une citation non vide', () => {
