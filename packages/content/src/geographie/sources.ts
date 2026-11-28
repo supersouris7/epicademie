@@ -949,4 +949,18 @@ export const SOURCES: readonly Source[] = [
     textDate: '2020-12-09',
     consultedOn: '2026-11-26',
   },
+  // Repasse rp-ge-cm1-02 : se loger, travailler, avoir des loisirs.
+  { ...tlfi('urbain', 'urbain', 'urbain'), consultedOn: '2026-11-28' },
+  { ...tlfi('immeuble', 'immeuble', 'immeuble'), consultedOn: '2026-11-28' },
+  { ...tlfi('stade', 'stade', 'stade'), consultedOn: '2026-11-28' },
+  { ...tlfi('cinema', 'cinéma', 'cin%C3%A9ma'), consultedOn: '2026-11-28' },
+  { ...tlfi('logement', 'logement', 'logement'), consultedOn: '2026-11-28' },
+  { ...tlfi('appartement', 'appartement', 'appartement'), consultedOn: '2026-11-28' },
+  { ...tlfi('quotidien', 'quotidien', 'quotidien'), consultedOn: '2026-11-28' },
+  { ...tlfi('camping', 'camping', 'camping'), consultedOn: '2026-11-28' },
+  { ...tlfi('usine', 'usine', 'usine'), consultedOn: '2026-11-28' },
+  { ...tlfi('fournil', 'fournil', 'fournil'), consultedOn: '2026-11-28' },
+  { ...tlfi('boulanger', 'boulanger, boulangère', 'boulang%C3%A8re'), consultedOn: '2026-11-28' },
+  { ...tlfi('hopital', 'hôpital', 'h%C3%B4pital'), consultedOn: '2026-11-28' },
+  { ...tlfi('ouvrier', 'ouvrier', 'ouvrier'), consultedOn: '2026-11-28' },
 ];
