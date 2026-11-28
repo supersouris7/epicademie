@@ -816,8 +816,8 @@ function negationDraft(rng: Rng, level: Level): QuestionDraft {
         'Conjugue d’abord au passé composé, puis entoure l’auxiliaire.',
         [
           `Cherche l’auxiliaire : ${auxiliaires(lignes)}.`,
-          'Entoure-le : « ne » ou « n’ » avant, la négation après.',
-          `Ajoute le participe passé, accordé avec « être » : ${participes(lignes)}.`,
+          'Entoure-le : « ne » ou « n’ » avant, « pas », « jamais » ou « plus » après.',
+          `Ajoute le participe passé (il s’accorde seulement avec « être ») : ${participes(lignes)}.`,
         ],
       );
     }

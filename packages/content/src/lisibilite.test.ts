@@ -144,6 +144,11 @@ const REPRISES = [
   'acm1-consignes',
   'acm1-mots-cles',
   'acm1-reperes-uk',
+  'fcm1-imparfait',
+  'fcm1-futur',
+  'fcm1-passe-compose',
+  'fcm1-infinitif-participe',
+  'fcm1-passe-compose-negatif',
 ];
 
 describe('détecteur : catalogue', () => {

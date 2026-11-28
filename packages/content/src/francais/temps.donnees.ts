@@ -321,7 +321,7 @@ export const SENS_TEMPS = {
   },
   negation: {
     type: 'usage',
-    text: 'La négation inverse une phrase : si une phrase est vraie, sa négation est fausse.',
+    text: 'La négation sert à dire le contraire : si une phrase est vraie, sa négation est fausse.',
     source: GRAMMAIRE,
     citation:
       'La négation est fondamentalement un opérateur logique qui inverse la valeur de vérité de la proposition : si une proposition est vraie, sa négation est fausse',
