@@ -80,6 +80,11 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'fcm1-types-phrases',
+  'fcm1-poser-question',
+  'fcm1-forme-negative',
+  'fcm1-forme-exclamative',
+  'fcm1-ponctuation-fin',
   'm5-euclide',
   'm6-fraction-quotient',
   'm6-boss-fractions-gateau',
@@ -101,6 +106,11 @@ const REPRISES = [
   'm5-boss-fractions-reste',
   'm6-arrondir',
   'p5-etats',
+  'fcm1-verbe-conjugue',
+  'fcm1-infinitif',
+  'fcm1-groupe-sujet',
+  'fcm1-types-sujets',
+  'fcm1-nom-ou-verbe',
   'hcm1-traces',
   'hcm1-heritages',
   'hcm1-mouvements',
