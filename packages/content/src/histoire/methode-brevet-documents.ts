@@ -187,7 +187,7 @@ const document: NotionBrevet = {
       [
         'Selon la Déclaration de 1789, la libre communication des pensées et des ',
         ' est un droit précieux.',
-        ecritures('opinions', 'idées', 'avis'),
+        ['opinions'],
       ],
       [
         'Pense à ce que l’on communique.',
@@ -273,7 +273,7 @@ const document: NotionBrevet = {
     libre(
       P.identifier,
       'Une personne écrit à un ami pour donner des nouvelles : écris la nature de ce document.',
-      [...nom('f', 'lettre', 'correspondance'), ...nom('m', 'courrier')],
+      [...nom('f', 'lettre', 'correspondance'), ...nom('m', 'courrier', 'message')],
       [
         ['loi', 'Une loi s’impose à tous.'],
         ['discours', 'Un discours est dit à un public.'],
@@ -285,7 +285,7 @@ const document: NotionBrevet = {
     ),
     libre(
       P.identifier,
-      'Un responsable politique prend la parole devant un public : écris la nature de ce document.',
+      'Un député parle longuement devant les autres députés : écris la nature de ce document.',
       nom('m', 'discours'),
       [
         ['lettre', 'Une lettre s’envoie à un destinataire.'],
@@ -322,7 +322,7 @@ const document: NotionBrevet = {
     libre(
       P.identifier,
       'Écris le mot qui désigne la personne ou le groupe ayant produit un document.',
-      [...nom('m', 'auteur'), ...nom('f', 'autrice', 'auteure')],
+      [...nom('m', 'auteur', 'rédacteur'), ...nom('f', 'autrice', 'auteure', 'rédactrice')],
       [
         ['lecteur', 'Le lecteur reçoit le document, il ne le produit pas.'],
         ['destinataire', 'Le destinataire est celui à qui le document s’adresse.'],
@@ -347,8 +347,8 @@ const document: NotionBrevet = {
     ),
     libre(
       P.confronter,
-      'Un élève met un document face à sa leçon. Écris le verbe à l’infinitif qui nomme ce geste.',
-      ['confronter', 'comparer'],
+      'Un élève met un document face à sa leçon. Écris à l’infinitif le verbe de la méthode qui nomme ce geste.',
+      ['confronter'],
       [
         ['extraire', 'Extraire, c’est relever une information dans le document.'],
         ['identifier', 'Identifier, c’est donner nature, auteur et date.'],
