@@ -186,13 +186,40 @@ describe('histoire cm1 — Se repérer dans le temps', () => {
         expect(ordered).toEqual([...ordered].sort((a, b) => b - a));
         expect(new Set(ordered).size).toBe(4);
       } else if (q.answer.kind === 'text') {
-        const name = /a-t-on fabriqué (.+) \?$/.exec(q.prompt)![1]!;
+        const name = /a-t-on fabriqué (.+?) \?/.exec(q.prompt)![1]!;
         const year = years.get(name)!;
-        const expected = q.prompt.includes('siècle') ? `${toRoman(centuryOf(year))}e` : String(year);
+        const expected = q.prompt.includes('siècle') ? `${toRoman(centuryOf(year))}e av. J.-C.` : String(year);
         expect(check(q, { kind: 'text', text: expected }).correct, q.prompt).toBe(true);
       }
     }
     expect([...modes].sort()).toEqual(['order', 'text']);
+  });
+
+  it('un siècle avant J.-C. écrit sans marqueur est refusé et expliqué', () => {
+    let checked = 0;
+    for (const level of [4, 5] as const) {
+      for (const q of questions('hcm1-avant-apres-jc', level)) {
+        if (q.answer.kind !== 'text' || !q.prompt.includes('siècle')) continue;
+        const roman = /\*\*([IVX]+)(?:er|e) siècle/.exec(q.steps.at(-1)!)![1]!;
+        const base = roman === 'I' ? 'Ier' : `${roman}e`;
+        for (const text of [base, `${base} siècle`, `le ${base} siècle`]) {
+          const result = check(q, { kind: 'text', text });
+          expect(result.correct, `${q.prompt} ${text}`).toBe(false);
+          expect(JSON.stringify(result), `${q.prompt} ${text}`).toContain('av. J.-C.');
+        }
+        for (const marker of ['av. J.-C.', 'avant J.-C.', 'avant Jésus-Christ', 'avant notre ère', 'av JC']) {
+          expect(check(q, { kind: 'text', text: `${base} siècle ${marker}` }).correct, marker).toBe(true);
+        }
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
+  });
+
+  it('l’indice du niveau 4 ne nomme aucun événement à ranger', () => {
+    for (const q of questions('hcm1-ordonner-evenements', 4)) {
+      expect(q.hint, q.prompt).not.toMatch(/empire|rois|Révolution|Charlemagne|Louis|Napoléon/i);
+    }
   });
 
   it('niveau 5 ordonner : cinq événements ou plus, sans date chiffrée, un seul ordre', () => {

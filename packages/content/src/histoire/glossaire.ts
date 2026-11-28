@@ -3321,4 +3321,18 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Une tour d’où l’on surveille les environs.',
     example: 'Du haut de la tour de guet, on voit loin.',
   },
+  {
+    id: 'vitrine',
+    word: 'vitrine',
+    forms: ['vitrine', 'vitrines'],
+    definition: 'Un meuble fermé par des vitres, où l’on montre des objets.',
+    example: 'La vieille clé est posée dans la vitrine.',
+  },
+  {
+    id: 'musee',
+    word: 'musée',
+    forms: ['musée', 'musées'],
+    definition: 'Un lieu où l’on garde et montre au public des objets anciens ou des œuvres.',
+    example: 'Au musée, on voit un vase très ancien.',
+  },
 ];
