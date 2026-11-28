@@ -100,28 +100,19 @@ const cite = (from: NonNullable<Citation['from']>, quote: string): Citation => (
 
 const CHARTES = ecritures(...nom('charte', 'la', 'une'));
 const BLOGS = ecritures(...nom('blog', 'le', 'un'));
-const CIVILITES = ecritures(
-  ...nom('civilité', 'la', 'de la'),
-  ...nom('politesse', 'la', 'de'),
-  'savoir-vivre',
-  'de savoir-vivre',
-  'courtoisie',
-  'de courtoisie',
-  'bienséance',
-  'de bienséance',
-);
+const CIVILITES = ecritures(...nom('civilité', 'la', 'de la'));
 const SIGLE_ENT = ['ENT', 'E.N.T.', 'E.N.T', 'l’ENT', 'un ENT'];
 
 const reglesEnLigne: Notion = {
   id: 'emcm1-regles-en-ligne',
   title: 'Les règles en ligne',
-  version: 2,
+  version: 3,
   guide: true,
   hint: 'Pense à ce qu’on te demande en classe.',
   memo: [
     'Le **civisme numérique**, c’est agir pour le bien de tous sur internet.',
     'Une **charte** rassemble des règles, par exemple pour le blog de la classe.',
-    'Les règles de politesse valent **hors ligne** comme **en ligne**.',
+    'Un comportement **civique** se montre en classe, à l’école et **en ligne**.',
   ],
   sens: [
     {
@@ -185,15 +176,15 @@ const reglesEnLigne: Notion = {
     ),
     fait(
       prog(HORS_LIGNE),
-      ['En ligne, comment dois-tu te comporter ?', 'comme on te le demande hors ligne'],
+      ['Dans la cour, tu parles à un camarade sans écran. Comment dit-on ?', 'tu es hors ligne'],
       [
-        ['comme tu veux, sans règle', 'Les règles ne s’arrêtent pas devant l’écran.'],
-        ['comme un inconnu te le demande', 'Tu suis les règles de ta classe, pas les demandes d’un inconnu.'],
-        ['poliment, mais seulement avec tes amis', 'La politesse vaut avec tout le monde, pas seulement tes amis.'],
+        ['tu es en ligne', '« En ligne » veut dire sur internet. Ici, il n’y a pas d’écran.'],
+        ['tu es sur un blog', 'Un blog est une page en ligne. Dans la cour, tu parles sans écran.'],
+        ['tu es en réseau', 'En réseau, des appareils sont reliés. Ici, aucun appareil ne sert.'],
       ],
-      ['Dans la cour, sans écran, tu es ', ' ligne : les mêmes règles valent sur le blog.', ['hors']],
+      ['Sur le blog, tu es en ligne. Dans la cour, sans écran, tu es ', ' ligne.', ['hors']],
       {
-        explain: 'En ligne, on garde les bons comportements de la vie sans écran.',
+        explain: 'Sans écran ni internet, on est hors ligne.',
         etapes: [
           'Compare ta classe et le blog de ta classe.',
           'Pense à la différence entre « avec écran » et « sans écran ».',
@@ -208,7 +199,11 @@ const reglesEnLigne: Notion = {
         ['seulement quand un adulte te regarde', 'Un comportement civique ne dépend pas d’un adulte qui surveille.'],
         ['seulement sur internet', 'Le civisme compte aussi dans la classe et dans l’école.'],
       ],
-      ['Agir pour tous, c’est avoir un comportement ', ' (mot qui commence par « civ »).', ['civique', 'civil']],
+      [
+        'Agir pour tous, c’est avoir un comportement ',
+        ' (mot qui commence par « civ » et finit par « que »).',
+        ['civique'],
+      ],
       {
         explain: 'Le comportement civique se montre partout, même en ligne.',
         etapes: ['Imagine ta journée : classe, école et écran.', 'Cherche comment agir pour tous, dans chaque lieu.'],
@@ -216,7 +211,7 @@ const reglesEnLigne: Notion = {
     ),
     fait(
       cite(ACADEMIE_CIVILITE, CIVILITE_DEF),
-      ['Quel mot désigne une manière courtoise et polie de vivre en société ?', 'la civilité'],
+      ['Quel mot désigne une manière polie de vivre en société ?', 'la civilité'],
       [
         ['la rivalité', 'La rivalité, c’est vouloir gagner contre l’autre.'],
         ['la publicité', 'La publicité sert à faire connaître un produit pour le vendre.'],
@@ -265,7 +260,7 @@ const reglesEnLigne: Notion = {
         BLOGS,
       ],
       [
-        ['site', 'Un blog est un site, mais le nom cherché commence par « b ».'],
+        ['site', 'Un site est un ensemble de pages. La page de la classe porte un nom plus précis.'],
         ['bureau', 'Un bureau n’est pas une page en ligne.'],
       ],
       {
@@ -305,9 +300,12 @@ const reglesEnLigne: Notion = {
     ),
     libre(
       cite(ACADEMIE_CIVILITE, CIVILITE_DEF),
-      ['Sur le blog, Jade reste polie. Complète avec un mot en « ité » : « les règles de … ».', CIVILITES],
       [
-        ['vie', 'Les règles de vie sont plus larges. Cherche le mot en « ité ».'],
+        'Sur le blog, Jade reste polie. Complète avec un mot qui commence par « civ » : « les règles de … ».',
+        CIVILITES,
+      ],
+      [
+        ['vie', 'Les règles de vie sont plus larges. Ici, on parle de politesse.'],
         ['jeu', 'Jade ne joue pas : elle est polie avec les autres.'],
         ['sécurité', 'Les règles de sécurité protègent du danger. Ici, il s’agit d’être poli.'],
       ],
@@ -415,11 +413,11 @@ const reglesEnLigne: Notion = {
         libre(
           cite(ACADEMIE_CIVILITE, CIVILITE_DEF),
           [
-            'Malo suit des règles pour parler poliment. Complète avec un mot en « ité » : « les règles de … ».',
+            'Malo suit des règles pour parler poliment. Complète avec un mot qui commence par « civ » : « les règles de … ».',
             CIVILITES,
           ],
           [
-            ['vie', 'Les règles de vie sont plus larges. Cherche le mot en « ité ».'],
+            ['vie', 'Les règles de vie sont plus larges. Ici, on parle de politesse.'],
             ['jeu', 'Malo ne joue pas : il s’adresse poliment à quelqu’un.'],
             ['calcul', 'Les règles de calcul servent en mathématiques.'],
           ],
@@ -431,7 +429,7 @@ const reglesEnLigne: Notion = {
         libre(
           prog(EN_LIGNE),
           [
-            'Malo agit bien en ligne. Quel adjectif, venu du mot « civisme », décrit son comportement ?',
+            'Malo agit bien en ligne. Quel adjectif en « ique », de la famille de « civisme », décrit son comportement ?',
             ['civique', 'un comportement civique'],
           ],
           [
@@ -440,7 +438,7 @@ const reglesEnLigne: Notion = {
           ],
           {
             explain: 'Son comportement est civique.',
-            etapes: ['Pense au mot « civisme ».', 'Transforme ce nom en un mot qui décrit un comportement.'],
+            etapes: ['Pense au mot « civisme ».', 'Cherche un mot de sa famille qui décrit un comportement.'],
           },
         ),
       ],
@@ -473,31 +471,17 @@ const EMETTEURS = ecritures(
 );
 const RECEPTEURS = ecritures(
   ...nom('récepteur', 'le', 'un'),
-  'récepteurs',
-  'les récepteurs',
   'réceptrice',
   'la réceptrice',
   ...nom('destinataire', 'le', 'la', 'un'),
-  'destinataires',
-  'les destinataires',
 );
-const DIFFUSE = ecritures(
-  'diffuse',
-  'partage',
-  'publie',
-  'distribue',
-  'envoie',
-  'donne',
-  'montre',
-  'transmet',
-  'communique',
-  'répand',
-);
+const RECEPTEURS_PLURIEL = ecritures(...nom('récepteurs', 'les', 'des'), ...nom('destinataires', 'les', 'des'));
+const DIFFUSE = ['diffuse', 'elle diffuse'];
 
 const chercherInformation: Notion = {
   id: 'emcm1-chercher-information',
   title: 'Chercher et partager une information en ligne',
-  version: 2,
+  version: 3,
   guide: true,
   hint: 'Demande-toi qui envoie le message et qui le reçoit.',
   memo: [
@@ -508,7 +492,7 @@ const chercherInformation: Notion = {
   sens: [
     {
       type: 'usage',
-      text: 'Ça te sert à produire et diffuser une information en classe, et à découvrir les médias.',
+      text: 'Ça te sert à produire et diffuser une information en classe, pour t’initier aux médias.',
       source: 'emc-2024',
       citation: PRODUIRE,
     },
@@ -570,8 +554,8 @@ const chercherInformation: Notion = {
       ],
       [
         'En classe, tu peux produire une information, puis la ',
-        ' pour que d’autres la connaissent.',
-        ecritures('diffuser', 'partager', 'publier', 'transmettre', 'communiquer', 'répandre', 'distribuer'),
+        ' pour que d’autres la connaissent (verbe qui commence par « dif »).',
+        ['diffuser', 'la diffuser'],
       ],
       {
         explain: 'En classe, on apprend à produire et diffuser de l’information.',
@@ -679,7 +663,10 @@ const chercherInformation: Notion = {
     ),
     libre(
       prog(PRODUIRE),
-      ['La classe écrit un journal et le fait lire aux familles. Complète : « Elle … le journal. »', DIFFUSE],
+      [
+        'La classe fait lire son journal aux familles. Complète avec un verbe en « dif » : « Elle … le journal. »',
+        DIFFUSE,
+      ],
       [
         ['cache', 'La classe fait lire le journal : elle ne le cache pas.'],
         ['efface', 'Un journal effacé ne peut plus être lu.'],
@@ -735,7 +722,10 @@ const chercherInformation: Notion = {
         ),
         libre(
           cite(TLFI_RECEPTEUR, RECEPTEUR_DEF),
-          ['Les familles lisent le journal. Écris le nom de leur rôle dans la communication.', RECEPTEURS],
+          [
+            'Les familles lisent le journal. Écris leur rôle dans la communication : « Elles sont les … ».',
+            RECEPTEURS_PLURIEL,
+          ],
           [
             ['émetteur', 'La classe envoie le journal. Les familles le reçoivent.'],
             ['source', 'La source est l’origine d’une information.'],
@@ -791,7 +781,7 @@ const chercherInformation: Notion = {
       [
         libre(
           prog(PRODUIRE),
-          ['La classe fait connaître sa vidéo. Complète : « Elle … son travail. »', DIFFUSE],
+          ['La classe fait connaître sa vidéo. Complète avec un verbe en « dif » : « Elle … son travail. »', DIFFUSE],
           [
             ['cache', 'La vidéo est mise sur le blog : elle n’est pas cachée.'],
             ['efface', 'La vidéo effacée ne pourrait plus être regardée.'],
@@ -835,12 +825,11 @@ const CYBERVIOLENCES = ecritures(
   'cyber violence',
 );
 const EMPATHIES = ecritures(...nom('empathie', 'l’', 'de l’'));
-const CIVILITE_MOT = ecritures(...nom('civilité', 'la', 'de la'));
 
 const respectEnLigne: Notion = {
   id: 'emcm1-respect-en-ligne',
   title: 'Le respect en ligne',
-  version: 2,
+  version: 3,
   guide: true,
   hint: 'Imagine ce que tu ressentirais en recevant le message.',
   memo: [
@@ -908,20 +897,20 @@ const respectEnLigne: Notion = {
     ),
     fait(
       cite(ACADEMIE_CIVILITE, CIVILITE_DEF),
-      ['Tu restes courtois et poli dans un message. De quoi fais-tu preuve ?', 'de civilité'],
+      ['Tu restes poli et aimable dans un message. De quoi fais-tu preuve ?', 'de civilité'],
       [
         ['de moquerie', 'Se moquer blesse : ce n’est pas être poli.'],
         ['d’indifférence', 'L’indifférence, c’est ne pas s’intéresser aux autres.'],
         ['de violence', 'La violence fait du mal : c’est le contraire.'],
       ],
       [
-        'Rester courtois et poli avec les autres, c’est faire preuve de ',
-        '.',
-        ecritures('civilité', 'politesse', 'courtoisie', 'savoir-vivre', 'respect'),
+        'Rester poli et aimable avec les autres, c’est faire preuve de ',
+        ' (mot qui commence par « civ »).',
+        ecritures('civilité'),
       ],
       {
         explain: 'La politesse envers les autres est de la civilité.',
-        etapes: ['Relis les mots « courtois » et « poli ».', 'Cherche le nom de cette façon de se comporter.'],
+        etapes: ['Relis les mots « poli » et « aimable ».', 'Cherche le nom de cette façon de se comporter.'],
       },
     ),
     fait(
@@ -989,7 +978,7 @@ const respectEnLigne: Notion = {
         CYBERVIOLENCES,
       ],
       [
-        ['incivilité', 'Le nom cherché commence par « cyber ».'],
+        ['information', 'Une information fait connaître quelque chose. Ce message, lui, fait du mal.'],
         ['cyberharcèlement', 'Le harcèlement se répète. Ici, on parle d’un seul message.'],
       ],
       {
@@ -1001,7 +990,7 @@ const respectEnLigne: Notion = {
       cite(ACADEMIE_CIVILITE, CIVILITE_DEF),
       [
         'Nina critique un dessin avec des mots polis. Écris le nom de son attitude : il commence par « civ » et finit par « ité ».',
-        CIVILITE_MOT,
+        CIVILITES,
       ],
       [
         ['rivalité', 'Nina ne cherche pas à battre l’autre : elle reste polie.'],
@@ -1078,11 +1067,11 @@ const respectEnLigne: Notion = {
           ],
           [
             ['civilité', 'La civilité est polie. Ces messages blessent.'],
-            ['dispute', 'Le mot cherché montre que cela passe par un écran.'],
+            ['dispute', 'Une dispute peut arriver sans écran. Ici, on blesse avec un écran.'],
           ],
           {
             explain: 'Chaque moquerie est une cyberviolence.',
-            etapes: ['Observe par où passent les moqueries.', 'Écris un mot qui commence comme « cybercafé ».'],
+            etapes: ['Observe par où passent les moqueries.', 'Écris un seul mot qui commence par « cyber ».'],
           },
         ),
       ],
@@ -1099,7 +1088,7 @@ const respectEnLigne: Notion = {
           cite(ACADEMIE_CIVILITE, CIVILITE_DEF),
           [
             'Lina donne son avis sans blesser. Écris le nom de son attitude : il commence par « civ » et finit par « ité ».',
-            CIVILITE_MOT,
+            CIVILITES,
           ],
           [
             ['rivalité', 'Lina ne cherche pas à gagner contre quelqu’un.'],
@@ -1156,7 +1145,7 @@ const respectEnLigne: Notion = {
           ],
           {
             explain: 'Ce geste est une cyberviolence.',
-            etapes: ['Observe comment la photo circule.', 'Écris un mot qui commence comme « cybercafé ».'],
+            etapes: ['Observe comment la photo circule.', 'Écris un seul mot qui commence par « cyber ».'],
           },
         ),
       ],
@@ -1180,7 +1169,7 @@ const DANGERS = ecritures(
 const alerter: Notion = {
   id: 'emcm1-signaler',
   title: 'Alerter et se mettre en sécurité',
-  version: 2,
+  version: 3,
   guide: true,
   hint: 'Pense aux trois gestes face à un danger.',
   memo: [
@@ -1190,7 +1179,7 @@ const alerter: Notion = {
   sens: [
     {
       type: 'usage',
-      text: 'Alerter sert à avertir d’un danger, pour qu’une aide ou une intervention puisse arriver.',
+      text: 'Si tu vois un danger, alerter sert à avertir une personne pour qu’une aide puisse arriver.',
       source: 'cnrtl-alerter',
       citation: ALERTER_DEF,
     },
@@ -1223,8 +1212,8 @@ const alerter: Notion = {
       ],
       [
         'Pour réagir à temps, il faut d’abord savoir ',
-        ' le danger.',
-        ecritures('reconnaître', 'repérer', 'identifier', 'voir', 'remarquer', 'détecter'),
+        ' le danger (verbe qui commence par « rec »).',
+        ecritures('reconnaître', 'le reconnaître'),
       ],
       {
         explain: 'On commence par reconnaître le danger.',
@@ -1244,8 +1233,8 @@ const alerter: Notion = {
       ],
       [
         'Face à un danger, on le reconnaît, on ',
-        ' et on se met en sécurité.',
-        ecritures('alerte', 'prévient', 'avertit', 'signale'),
+        ' (verbe qui commence par « al ») et on se met en sécurité.',
+        ['alerte'],
       ],
       {
         explain: 'Le geste qui fait venir de l’aide est d’alerter.',
@@ -1311,7 +1300,7 @@ const alerter: Notion = {
     ['alerter', 'avertir d’un danger'],
     ['danger', 'ce qui peut faire du mal'],
     ['sécurité', 'être à l’abri'],
-    ['signaler', 'montrer ce qui n’est pas normal'],
+    ['signaler', 'dire que quelque chose n’est pas normal'],
     ['reconnaître', 'comprendre qu’il y a un problème'],
   ],
   libres: [
@@ -1357,8 +1346,8 @@ const alerter: Notion = {
     libre(
       cite(TLFI_ALERTER, ALERTER_DEF),
       [
-        'Une image sur un écran te fait peur. Complète : « J’… un adulte. »',
-        ecritures('alerte', 'avertis', 'informe', 'appelle'),
+        'Une image te fait peur. Complète avec un verbe qui commence par « al » : « J’… un adulte. »',
+        ['alerte', 'j’alerte'],
       ],
       [
         ['ignore', 'Ignorer l’adulte te laisse seul.'],
@@ -1372,8 +1361,8 @@ const alerter: Notion = {
     libre(
       prog(ALERTER),
       [
-        'Voici les gestes : « … le danger, alerter, se mettre en sécurité ». Écris le premier verbe.',
-        ecritures('reconnaître', 'repérer', 'identifier', 'voir', 'remarquer', 'détecter'),
+        'Écris le premier verbe, qui commence par « rec » : « … le danger, alerter, se mettre en sécurité ».',
+        ecritures('reconnaître'),
       ],
       [
         ['ignorer', 'Ignorer le danger empêche d’agir.'],
@@ -1390,8 +1379,8 @@ const alerter: Notion = {
     libre(
       cite(TLFI_ALERTER, ALERTER_DEF),
       [
-        'Lou veut que son maître voie un message anormal. Complète : « Elle … ce message. »',
-        ecritures('signale', 'montre', 'dénonce'),
+        'Lou parle à son maître d’un message anormal. Complète avec un verbe en « sig » : « Elle … ce message. »',
+        ['signale', 'elle signale'],
       ],
       [
         ['cache', 'Lou montre le message : elle ne le cache pas.'],
@@ -1467,8 +1456,8 @@ const alerter: Notion = {
         libre(
           cite(TLFI_ALERTER, ALERTER_DEF),
           [
-            'En parlant à son père, Mina fait venir de l’aide. Complète : « Elle … son père. »',
-            ecritures('alerte', 'prévient', 'avertit', 'informe', 'appelle'),
+            'Mina fait venir de l’aide. Complète avec un verbe qui commence par « al » : « Elle … son père. »',
+            ['alerte', 'elle alerte'],
           ],
           [
             ['évite', 'Mina va vers son père : elle ne l’évite pas.'],
@@ -1484,17 +1473,14 @@ const alerter: Notion = {
     texte(
       'À la sortie',
       [
-        'Devant l’école, Karim voit un petit courir vers la route.',
+        'Devant l’école, Karim voit un petit enfant qui court vers la route.',
         'Il crie : « Attention ! » et appelle la dame qui fait traverser.',
         'Puis il reste sur le trottoir.',
       ],
       [
         libre(
           prog(ALERTER),
-          [
-            'Le petit risque un accident. Karim le comprend. Complète : « Il a … le danger. »',
-            ecritures('reconnu', 'repéré', 'identifié', 'vu', 'remarqué', 'détecté', 'perçu'),
-          ],
+          ['Karim comprend vite. Complète avec un mot qui commence par « rec » : « Il a … le danger. »', ['reconnu']],
           [
             ['ignoré', 'Karim réagit : il n’a pas ignoré le danger.'],
             ['créé', 'Karim ne provoque pas le danger.'],
@@ -1524,19 +1510,13 @@ const alerter: Notion = {
 // ——— Notion 5 : sobriété numérique et déconnexion ———
 
 const SOBRIETES = ecritures(...nom('sobriété', 'la', 'une'), 'sobriété numérique', 'la sobriété numérique');
-const ENERGIES = ecritures(
-  ...nom('énergie', 'l’', 'd’', 'de l’'),
-  ...nom('électricité', 'l’', 'd’', 'de l’'),
-  'courant',
-  'de courant',
-  'du courant',
-);
+const ENERGIES = ecritures(...nom('énergie', 'l’', 'd’', 'de l’'));
 const ENVIRONNEMENTS = ecritures(...nom('environnement', 'l’'));
 
 const sobriete: Notion = {
   id: 'emcm1-sobriete-numerique',
   title: 'La sobriété numérique et la déconnexion',
-  version: 2,
+  version: 3,
   guide: true,
   hint: 'Pense à ce que consomment les appareils et à tes pauses.',
   memo: [
@@ -1561,7 +1541,7 @@ const sobriete: Notion = {
         ['sur rien du tout', 'Les appareils et les serveurs consomment de l’énergie.'],
         ['seulement sur les notes de la classe', 'Le programme parle d’effets sur la nature autour de nous.'],
       ],
-      ['Nos usages du numérique ont des effets sur l’', '.', ecritures('environnement', 'écologie')],
+      ['Nos usages du numérique ont des effets sur l’', ' (mot qui commence par « env »).', ecritures('environnement')],
       {
         explain: 'Le numérique a des effets sur l’environnement.',
         etapes: [
@@ -1578,7 +1558,7 @@ const sobriete: Notion = {
         ['rien, car on ne les voit pas', 'Même cachés, ils consomment.'],
         ['seulement de la place sur la table', 'La question porte sur ce qu’ils utilisent pour fonctionner.'],
       ],
-      ['Les serveurs et les applications consomment de l’', '.', ecritures('énergie', 'électricité')],
+      ['Les serveurs et les applications consomment de l’', ' (mot qui commence par « én »).', ecritures('énergie')],
       {
         explain: 'Ils consomment de l’énergie.',
         etapes: ['Demande-toi ce qu’il faut pour faire marcher une machine.', 'Cherche ce qu’une machine utilise.'],
@@ -1645,7 +1625,7 @@ const sobriete: Notion = {
       ],
       ['La déconnexion est importante pour la santé mentale et ', '.', ['physique', 'corporelle']],
       {
-        explain: 'La déconnexion est importante pour la santé.',
+        explain: 'La déconnexion est importante pour la santé de la tête et du corps.',
         etapes: [
           'Pense à ta tête et à ton corps après un long moment d’écran.',
           'Cherche ce qui concerne à la fois la tête et le corps.',
@@ -1698,7 +1678,7 @@ const sobriete: Notion = {
     ),
     libre(
       prog(SOBRIETE),
-      ['Les serveurs consomment quelque chose pour fonctionner. Écris ce mot.', ENERGIES],
+      ['Les serveurs consomment quelque chose pour fonctionner. Écris ce mot, qui commence par « én ».', ENERGIES],
       [
         ['papier', 'Un serveur ne fonctionne pas avec du papier.'],
         ['nourriture', 'Un serveur est une machine : il ne mange pas.'],
@@ -1749,7 +1729,7 @@ const sobriete: Notion = {
         ['scolaire', '« Scolaire » parle de l’école, pas du corps.'],
       ],
       {
-        explain: 'Elle compte pour la santé mentale et physique.',
+        explain: 'Elle compte pour la santé de la tête et du corps.',
         etapes: ['Repère le mot « corps » dans la phrase.', 'Écris l’adjectif qui parle du corps.'],
       },
     ),
@@ -1826,7 +1806,7 @@ const sobriete: Notion = {
             ['scolaire', '« Scolaire » parle de l’école, pas du corps.'],
           ],
           {
-            explain: 'La pause aide la santé mentale et physique.',
+            explain: 'La pause aide la tête et le corps.',
             etapes: ['Repère le mot « corps » dans la question.', 'Écris l’adjectif qui parle du corps.'],
           },
         ),
@@ -1842,7 +1822,10 @@ const sobriete: Notion = {
       [
         libre(
           prog(SOBRIETE),
-          ['En travaillant moins, les appareils et les serveurs consomment moins de quoi ? Écris le mot.', ENERGIES],
+          [
+            'Les appareils travaillent moins. Que consomment-ils moins ? Écris le mot qui commence par « én ».',
+            ENERGIES,
+          ],
           [
             ['papier', 'Les vidéos en ligne ne demandent pas de papier.'],
             ['temps', 'La question porte sur ce qu’une machine consomme pour marcher.'],

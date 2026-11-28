@@ -153,6 +153,11 @@ const REPRISES = [
   'fcm1-passe-compose',
   'fcm1-infinitif-participe',
   'fcm1-passe-compose-negatif',
+  'emcm1-regles-en-ligne',
+  'emcm1-chercher-information',
+  'emcm1-respect-en-ligne',
+  'emcm1-signaler',
+  'emcm1-sobriete-numerique',
 ];
 
 describe('détecteur : catalogue', () => {

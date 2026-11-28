@@ -30,13 +30,13 @@ const written = (q: Question): readonly string[] => {
 };
 
 describe('emc cm1 — Civisme numérique', () => {
-  it('garde les cinq notions et leurs identifiants, en 5 niveaux, version 2', () => {
+  it('garde les cinq notions et leurs identifiants, en 5 niveaux, version 3', () => {
     expect(CIVISME_NUMERIQUE_SKILLS.map((s) => [s.id, s.levels, s.version])).toEqual([
-      ['emcm1-regles-en-ligne', 5, 2],
-      ['emcm1-chercher-information', 5, 2],
-      ['emcm1-respect-en-ligne', 5, 2],
-      ['emcm1-signaler', 5, 2],
-      ['emcm1-sobriete-numerique', 5, 2],
+      ['emcm1-regles-en-ligne', 5, 3],
+      ['emcm1-chercher-information', 5, 3],
+      ['emcm1-respect-en-ligne', 5, 3],
+      ['emcm1-signaler', 5, 3],
+      ['emcm1-sobriete-numerique', 5, 3],
     ]);
   });
 
@@ -110,11 +110,38 @@ describe('emc cm1 — Civisme numérique', () => {
   it.each([
     ['emcm1-chercher-information', 4, 'Tu écris un message', ['émetteur', 'expéditeur', 'l’autrice']],
     ['emcm1-chercher-information', 4, 'Une camarade', ['récepteur', 'le destinataire', 'la réceptrice']],
-    ['emcm1-regles-en-ligne', 4, 'Jade', ['civilité', 'politesse', 'savoir-vivre']],
+    ['emcm1-regles-en-ligne', 4, 'Jade', ['civilité', 'civilite', 'de la civilité']],
     ['emcm1-signaler', 4, 'Sam ferme', ['sécurité', 'securite', 'lieu sûr']],
-    ['emcm1-sobriete-numerique', 4, 'Les serveurs consomment', ['énergie', 'de l’électricité', 'courant']],
+    ['emcm1-sobriete-numerique', 4, 'Les serveurs consomment', ['énergie', 'energie', 'de l’énergie']],
   ] as const)('%s niveau %i « %s » : accepte les écritures défendables', (id, level, mark, words) => {
     const q = questions(id, level).find((x) => x.prompt.includes(mark))!;
     for (const text of words) expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
+  });
+
+  it.each([
+    ['emcm1-regles-en-ligne', 3, 'comportement', 'civique', ['civil']],
+    ['emcm1-regles-en-ligne', 4, 'Jade', 'civilité', ['politesse', 'courtoisie', 'savoir-vivre']],
+    ['emcm1-chercher-information', 4, 'son journal', 'diffuse', ['donne', 'montre', 'partage']],
+    ['emcm1-chercher-information', 4, 'Une camarade', 'récepteur', ['récepteurs']],
+    ['emcm1-chercher-information', 5, 'Les familles', 'récepteurs', ['le récepteur']],
+    ['emcm1-respect-en-ligne', 3, 'faire preuve', 'civilité', ['respect', 'politesse']],
+    ['emcm1-signaler', 3, 'savoir', 'reconnaître', ['voir', 'repérer']],
+    ['emcm1-signaler', 3, 'on le reconnaît', 'alerte', ['prévient', 'signale']],
+    ['emcm1-signaler', 4, 'Une image', 'alerte', ['appelle', 'avertis']],
+    ['emcm1-signaler', 4, 'premier verbe', 'reconnaître', ['voir']],
+    ['emcm1-signaler', 4, 'Lou ', 'signale', ['montre']],
+    ['emcm1-signaler', 5, 'son père', 'alerte', ['appelle']],
+    ['emcm1-signaler', 5, 'Il a … le danger', 'reconnu', ['vu']],
+    ['emcm1-sobriete-numerique', 3, 'effets sur', 'environnement', ['écologie']],
+    ['emcm1-sobriete-numerique', 3, 'consomment de', 'énergie', ['électricité']],
+    ['emcm1-sobriete-numerique', 4, 'Les serveurs consomment', 'énergie', ['électricité', 'courant']],
+    ['emcm1-sobriete-numerique', 5, 'consomment-ils moins', 'énergie', ['électricité', 'courant']],
+  ] as const)('%s niveau %i « %s » : une seule réponse, « %s »', (id, level, mark, good, others) => {
+    // Un document porte plusieurs questions : assez de graines pour toutes les tirer.
+    const q = questions(id, level, 300).find((x) => x.prompt.includes(mark))!;
+    const accepts = (text: string) =>
+      check(q, q.answer.kind === 'cloze' ? { kind: 'cloze', answers: [text] } : { kind: 'text', text }).correct;
+    expect(accepts(good), good).toBe(true);
+    for (const text of others) expect(accepts(text), text).toBe(false);
   });
 });
