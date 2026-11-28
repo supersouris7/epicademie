@@ -237,9 +237,19 @@ describe('réponses des niveaux', () => {
       return [entree.word, ...entree.forms];
     };
     const noms: Record<string, readonly string[]> = {
-      énonciation: [...duGlossaire('present-enonciation'), 'Le présent ponctuel', 'ponctuel'],
-      'vérité générale': [...duGlossaire('present-verite-generale'), 'présent intemporel'],
-      narration: duGlossaire('present-narration'),
+      énonciation: [
+        ...duGlossaire('present-enonciation'),
+        'Le présent ponctuel',
+        'ponctuel',
+        'un présent d’énonciation',
+      ],
+      'vérité générale': [
+        ...duGlossaire('present-verite-generale'),
+        'présent intemporel',
+        'la vérité générale',
+        'un présent de vérité générale',
+      ],
+      narration: [...duGlossaire('present-narration'), 'un présent de narration', 'le présent historique'],
     };
     const vues = new Set<string>();
     for (const q of tirages('f6-valeurs-present', 4)) {
