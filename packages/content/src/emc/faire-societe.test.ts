@@ -103,13 +103,41 @@ describe('emc cm1 — Faire société', () => {
     }
   });
 
+  const saisie = (id: string, level: Level, mark: string): Question => {
+    const q = questions(id, level, 300).find((x) => x.prompt.includes(mark));
+    expect(q, mark).toBeDefined();
+    return q!;
+  };
+
   it.each([
-    ['emcm1-egalite-dignite', 'couleur de peau', ['racisme', 'discrimination raciale']],
-    ['emcm1-fraternite-empathie', 'Sara', ['bienveillance', 'générosité', 'generosite']],
-    ['emcm1-egalite-dignite', 'Omar', ['respect', 'tolérance']],
-  ])('%s : accepte les réponses défendables (%s)', (id, mark, words) => {
-    const q = questions(id, 4).find((x) => x.prompt.includes(mark))!;
-    for (const text of words) expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
+    ['emcm1-egalite-dignite', 4, 'couleur de peau', 'discrimination', ['racisme', 'le racisme']],
+    ['emcm1-egalite-dignite', 5, 'subi par Alice', 'discrimination', ['sexisme', 'le sexisme']],
+    ['emcm1-egalite-dignite', 4, 'Omar', 'tolérance', ['respect', 'le respect']],
+    ['emcm1-egalite-dignite', 5, 'manque à Hugo', 'tolérance', ['respect', 'du respect']],
+    ['emcm1-respect-autrui', 4, 'Au centre de loisirs', 'diversité', ['différence', 'la différence']],
+    ['emcm1-respect-autrui', 5, 'les idées ne sont pas', 'diversité', ['différence', 'les différences']],
+    ['emcm1-respect-autrui', 5, 'penser comme Paul', 'diversité', ['différence', 'les différences']],
+    ['emcm1-fraternite-empathie', 4, 'Léna', 'tolérance', ['respect', 'le respect']],
+    ['emcm1-fraternite-empathie', 5, 'Anaïs accepte', 'tolérance', ['respect', 'le respect']],
+    ['emcm1-fraternite-empathie', 4, 'Tim', 'égoïsme', ['individualisme']],
+    ['emcm1-fraternite-empathie', 5, 'attitude de Jules.', 'égoïsme', ['individualisme']],
+    ['emcm1-fraternite-empathie', 4, 'Sara', 'altruisme', ['bienveillance', 'générosité', 'gentillesse']],
+    ['emcm1-fraternite-empathie', 5, 'attitude de Rose', 'altruisme', ['bienveillance', 'générosité', 'gentillesse']],
+  ] as const)('%s niveau %i (%s) : seul le mot de la leçon est accepté', (id, level, mark, word, refused) => {
+    const q = saisie(id, level, mark);
+    expect(check(q, { kind: 'text', text: word }).correct, word).toBe(true);
+    for (const text of refused) expect(check(q, { kind: 'text', text }).correct, text).toBe(false);
+  });
+
+  it.each([
+    ['emcm1-respect-autrui', 'penser comme Paul', 'diversité'],
+    ['emcm1-egalite-dignite', 'Max ne refuse rien', 'atteinte à la personne'],
+  ])('%s : le niveau 5 (%s) pose un autre énoncé que le niveau 4', (id, mark, answer) => {
+    const q = saisie(id, 5, mark);
+    expect(check(q, { kind: 'text', text: answer }).correct).toBe(true);
+    const task = q.prompt.replace('Lis le texte, puis réponds. ', '');
+    for (const four of questions(id, 4, 300)) expect(four.prompt).not.toContain(task);
+    expect(task).not.toMatch(/Complète|variété\./);
   });
 
   it('accepte « bien commun » pour le jardin de l’école', () => {
