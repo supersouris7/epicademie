@@ -12,28 +12,27 @@ type Technique = 'tamisage' | 'decantation' | 'filtration' | 'evaporation';
 const TECHNIQUES: Record<Technique, { nom: string; regle: string; geste: string; accepte: readonly string[] }> = {
   tamisage: {
     nom: 'le tamisage',
-    regle: 'on sépare des grains de tailles différentes avec un tamis',
-    geste: 'On passe le mélange dans un tamis : les petits grains passent, les gros restent dessus.',
+    regle: 'des trous laissent passer les petits grains, pas les gros',
+    geste: 'On secoue le mélange dans une passoire très fine. Seuls les petits grains passent.',
     accepte: ['tamisage', 'le tamisage', 'tamiser'],
   },
   decantation: {
     nom: 'la décantation',
-    regle: 'on laisse un solide tomber au fond d’un liquide au repos, puis on verse le liquide',
-    geste: 'On laisse le mélange reposer : le solide tombe au fond, puis on verse doucement le liquide.',
-    accepte: ['décantation', 'la décantation', 'decantation', 'la decantation'],
+    regle: 'au repos, le solide tombe au fond, puis on verse le liquide',
+    geste: 'On laisse le mélange reposer. Le solide tombe au fond, puis on verse doucement le liquide.',
+    accepte: ['décantation', 'la décantation', 'decantation', 'la decantation', 'décanter', 'decanter'],
   },
   filtration: {
     nom: 'la filtration',
-    regle: 'un filtre arrête le solide et laisse passer le liquide',
-    geste:
-      'On verse le mélange sur du papier filtre dans un entonnoir : le liquide traverse, le solide reste sur le papier.',
-    accepte: ['filtration', 'la filtration', 'filtrer'],
+    regle: 'un papier retient le solide et laisse passer le liquide',
+    geste: 'On verse le mélange sur un papier posé dans un entonnoir. Le liquide traverse, le solide reste.',
+    accepte: ['filtration', 'la filtration', 'filtrer', 'filtrage', 'le filtrage'],
   },
   evaporation: {
     nom: 'l’évaporation',
-    regle: 'on laisse l’eau partir en vapeur pour récupérer ce qui était dissous',
-    geste: 'On laisse l’eau partir sous forme de vapeur : il reste ce qui était dissous.',
-    accepte: ['évaporation', 'l’évaporation', 'evaporation', 'l’evaporation'],
+    regle: 'l’eau part en vapeur et le solide dissous reste',
+    geste: 'On laisse l’eau partir sous forme de vapeur. Il reste ce qui était dissous.',
+    accepte: ['évaporation', 'l’évaporation', 'evaporation', 'l’evaporation', 'évaporer', 'faire évaporer', 'evaporer'],
   },
 };
 const CLES = Object.keys(TECHNIQUES) as Technique[];
@@ -43,93 +42,95 @@ const BESOINS: readonly { besoin: string; technique: Technique; pourquoi: string
   {
     besoin: 'séparer du sable fin et de gros graviers',
     technique: 'tamisage',
-    pourquoi:
-      'Il n’y a que des solides, de tailles différentes : un tamis les sépare. Sans liquide, il n’y a rien à filtrer.',
+    pourquoi: 'Observe : il n’y a que des solides, de tailles différentes.',
   },
   {
     besoin: 'séparer de la farine et des billes de verre',
     technique: 'tamisage',
-    pourquoi: 'Il n’y a que des solides, de tailles différentes : un tamis laisse passer la farine, pas les billes.',
+    pourquoi: 'Observe : la farine est très fine, les billes sont grosses.',
+  },
+  {
+    besoin: 'séparer des grains de riz et de la farine',
+    technique: 'tamisage',
+    pourquoi: 'Observe : la farine est bien plus fine que le riz.',
   },
   {
     besoin: 'récupérer le sel qui est dissous dans de l’eau salée',
     technique: 'evaporation',
-    pourquoi: 'Le sel dissous traverse le filtre et ne tombe pas au fond : seule l’évaporation de l’eau le récupère.',
+    pourquoi: 'Pense au sel dissous : il traverse le papier et ne tombe pas.',
   },
   {
     besoin: 'récupérer le sucre qui est dissous dans de l’eau sucrée',
     technique: 'evaporation',
-    pourquoi: 'Le sucre dissous traverse le filtre et ne tombe pas au fond : seule l’évaporation de l’eau le récupère.',
+    pourquoi: 'Pense au sucre dissous : il traverse le papier et ne tombe pas.',
+  },
+  {
+    besoin: 'retenir avec un papier le sable mélangé à de l’eau',
+    technique: 'filtration',
+    pourquoi: 'Observe : le papier laisse passer l’eau, mais pas le sable.',
+  },
+  {
+    besoin: 'séparer l’eau et la terre en laissant d’abord le mélange reposer',
+    technique: 'decantation',
+    pourquoi: 'Pense au repos : la terre a le temps de tomber au fond.',
   },
 ];
 
 const nonAcceptes = (t: Technique) => CLES.filter((x) => x !== t);
 
+const SCENES: readonly { scene: string; t: Technique }[] = [
+  { scene: 'On secoue du sable et des graviers dans une grille à petits trous.', t: 'tamisage' },
+  { scene: 'On secoue de la farine et des billes dans une passoire très fine.', t: 'tamisage' },
+  { scene: 'On verse de l’eau et du sable dans un papier à café.', t: 'filtration' },
+  { scene: 'Le café traverse un papier : la poudre reste dessus.', t: 'filtration' },
+  { scene: 'On laisse de l’eau salée au soleil : l’eau disparaît, le sel reste.', t: 'evaporation' },
+  { scene: 'On chauffe de l’eau sucrée jusqu’à ce que l’eau soit partie.', t: 'evaporation' },
+  { scene: 'Un verre d’eau terreuse reste immobile, puis on verse l’eau du dessus.', t: 'decantation' },
+  { scene: 'Au fond d’un seau, la boue se dépose : on verse doucement l’eau.', t: 'decantation' },
+];
+
+const explications = (t: Technique) =>
+  nonAcceptes(t).map((x) => ({
+    label: TECHNIQUES[x].nom,
+    why: `Ce n’est pas ${TECHNIQUES[x].nom} : ${TECHNIQUES[x].regle}.`,
+  }));
+
+const etapes = (premiere: string, t: Technique) => [
+  premiere,
+  `Observe : ${TECHNIQUES[t].regle}.`,
+  `Choisis : **${TECHNIQUES[t].nom}**.`,
+];
+
 const niveau1 = (rng: Rng): QuestionDraft => {
-  const cas = rng.pick([
-    {
-      scene: 'On veut séparer du sable fin et de gros graviers : on les passe dans un tamis.',
-      t: 'tamisage' as const,
-    },
-    { scene: 'On verse de l’eau et du sable dans un entonnoir garni de papier filtre.', t: 'filtration' as const },
-    {
-      scene: 'On laisse de l’eau salée au soleil jusqu’à ce que l’eau disparaisse : il reste du sel.',
-      t: 'evaporation' as const,
-    },
-  ]);
-  const trois: Technique[] = ['tamisage', 'filtration', 'evaporation'];
-  const { answer, traps: tr } = choice(
-    rng,
-    TECHNIQUES[cas.t].nom,
-    trois
-      .filter((x) => x !== cas.t)
-      .map((x) => ({
-        label: TECHNIQUES[x].nom,
-        why: `Ce n’est pas ${TECHNIQUES[x].nom} : ${TECHNIQUES[x].regle}.`,
-      })),
-  );
+  const cas = rng.pick(SCENES);
+  const { answer, traps: tr } = choice(rng, TECHNIQUES[cas.t].nom, rng.shuffle(explications(cas.t)).slice(0, 2));
   return {
-    prompt: `${cas.scene} Quelle technique de séparation est utilisée ?`,
+    prompt: `${cas.scene} Choisis la technique de séparation.`,
     answer,
     traps: tr,
-    hint: 'Regarde l’outil ou le geste : tamis, papier filtre, ou eau qui s’en va.',
-    steps: [
-      'On repère l’outil ou le geste de la scène.',
-      `Ici, ${TECHNIQUES[cas.t].regle}.`,
-      `Technique : **${TECHNIQUES[cas.t].nom}**.`,
-    ],
+    hint: 'Regarde le geste : des trous, un papier, du repos ou de la chaleur ?',
+    steps: etapes('Regarde bien le geste de la scène.', cas.t),
     targetSeconds: 20,
   };
 };
 
+const MELANGES_N2: Record<Technique, readonly string[]> = {
+  tamisage: ['du sable fin et de gros graviers', 'de la farine et des billes de verre'],
+  evaporation: ['de l’eau salée', 'de l’eau sucrée'],
+  decantation: ['de l’eau et de la terre', 'de l’eau et de petits cailloux'],
+  filtration: ['de l’eau et du sable', 'de l’eau et de la craie en poudre'],
+};
+
 const niveau2 = (rng: Rng): QuestionDraft => {
   const t = rng.pick(CLES);
-  const mel =
-    t === 'tamisage'
-      ? 'du sable fin et de gros graviers'
-      : t === 'evaporation'
-        ? 'de l’eau salée'
-        : t === 'decantation'
-          ? 'de l’eau et de la terre'
-          : 'de l’eau et du sable';
-  const { answer, traps: tr } = choice(
-    rng,
-    TECHNIQUES[t].nom,
-    nonAcceptes(t).map((x) => ({
-      label: TECHNIQUES[x].nom,
-      why: `Ce n’est pas ${TECHNIQUES[x].nom} : ${TECHNIQUES[x].regle}.`,
-    })),
-  );
+  const mel = rng.pick(MELANGES_N2[t]);
+  const { answer, traps: tr } = choice(rng, TECHNIQUES[t].nom, explications(t));
   return {
-    prompt: `Mélange : ${mel}. ${TECHNIQUES[t].geste} Comment s’appelle cette technique ?`,
+    prompt: `Mélange : ${mel}. ${TECHNIQUES[t].geste} Choisis le nom de cette technique.`,
     answer,
     traps: tr,
-    hint: 'Chaque technique a son geste : tamis, repos, filtre ou eau qui s’évapore.',
-    steps: [
-      'On compare le geste décrit avec chaque technique.',
-      `Ici, ${TECHNIQUES[t].regle}.`,
-      `Technique : **${TECHNIQUES[t].nom}**.`,
-    ],
+    hint: 'Chaque technique a son geste. Lequel reconnais-tu ?',
+    steps: etapes('Compare le geste décrit avec chaque technique.', t),
     targetSeconds: 25,
   };
 };
@@ -145,7 +146,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
           'Il reste des cristaux de sel',
         ]
       : [
-          'On verse de l’eau et de la terre dans un verre',
+          'On verse l’eau terreuse dans un verre',
           'On laisse le verre immobile',
           'La terre tombe au fond du verre',
           'On verse doucement l’eau du dessus',
@@ -159,10 +160,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         ? 'Commence par mettre l’eau salée quelque part, et finis par ce qui reste.'
         : 'Il faut d’abord attendre que la terre ait le temps de tomber.',
       steps: [
+        sel ? 'Commence par mettre l’eau salée dans l’assiette.' : 'Commence par mettre le mélange dans le verre.',
         sel
-          ? 'L’eau salée est d’abord versée, puis chauffée par le soleil : l’eau s’évapore.'
-          : 'On met le mélange dans le verre, on attend, la terre se dépose, et seulement alors on verse.',
-        `Ordre : **${juste.join(' → ')}**.`,
+          ? 'Pense ensuite au soleil : l’eau part en vapeur.'
+          : 'Place ensuite le repos : la terre tombe avant qu’on verse.',
+        `Range ainsi : **${juste.join(' → ')}**.`,
       ],
       targetSeconds: 40,
     };
@@ -176,62 +178,64 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     prompt: `Quelle technique permet de ${b.besoin} ? Écris son nom.`,
     answer,
     traps: tr,
-    hint: 'Il y a un liquide ou non ? Le solide est-il dissous ?',
-    steps: [
-      'On regarde si le mélange contient un liquide, et si le solide est dissous.',
-      b.pourquoi,
-      `Technique : **${TECHNIQUES[b.technique].nom}**.`,
-    ],
+    hint: 'Y a-t-il un liquide ? Le solide se voit-il encore ?',
+    steps: ['Regarde le mélange : y a-t-il un liquide ?', b.pourquoi, `Écris : **${TECHNIQUES[b.technique].nom}**.`],
     targetSeconds: 30,
   };
 };
 
+/** Deux séries de descriptions : un même énoncé attend toujours les mêmes paires. */
+const SERIES: readonly (readonly (readonly [string, string])[])[] = [
+  [
+    ['le tamisage', 'Une passoire très fine trie des grains de tailles différentes'],
+    ['la décantation', 'Au repos, le solide tombe au fond, puis on verse'],
+    ['la filtration', 'Un papier retient le solide et laisse passer le liquide'],
+    ['l’évaporation', 'L’eau part en vapeur et le sel reste'],
+    ['la dissolution', 'Le sucre disparaît dans l’eau, mais il est toujours là'],
+  ],
+  [
+    ['le tamisage', 'La farine passe par de petits trous, les billes restent'],
+    ['la décantation', 'La boue se dépose, on verse doucement l’eau du dessus'],
+    ['la filtration', 'La poudre de café reste sur le papier, le café traverse'],
+    ['l’évaporation', 'Au soleil, l’eau disparaît d’une assiette et le sel reste'],
+    ['la dissolution', 'On remue, et le sel ne se voit plus dans l’eau'],
+  ],
+];
+
 const niveau4 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
+    const serie = rng.int(0, 1);
     return {
-      prompt: 'Associe chaque mot à ce qui se passe.',
-      answer: association(rng, [
-        ['le tamisage', 'Des grains de tailles différentes sont séparés par un tamis'],
-        ['la décantation', 'Le solide tombe au fond du liquide au repos, puis on verse le liquide'],
-        ['la filtration', 'Le liquide traverse un papier filtre, le solide reste dessus'],
-        ['l’évaporation', 'L’eau part en vapeur, ce qui était dissous reste'],
-        ['la dissolution', 'Le solide disparaît dans l’eau : on ne le voit plus, mais il est toujours là'],
-      ]),
-      hint: 'Relie d’abord ceux dont tu es sûr : le tamis, le filtre, la vapeur… puis termine par élimination.',
+      prompt: `Associe chaque mot à ce qui se passe (série ${serie + 1}).`,
+      answer: association(rng, SERIES[serie] ?? []),
+      hint: 'Relie d’abord les mots dont tu es sûr. Termine par les autres.',
       steps: [
-        'Chaque mot correspond à un geste ou à un phénomène précis.',
-        'La dissolution est la seule qui n’est pas une technique de séparation : le solide se mélange à l’eau.',
-        'Chaque mot est relié à **sa** description.',
+        'Lis toutes les descriptions avant de relier.',
+        'Pense à la dissolution : elle ne sépare rien, elle cache le solide.',
+        'Relie par exemple **la filtration** au papier qui retient.',
       ],
       targetSeconds: 60,
     };
   }
-  const cas = rng.pick([
-    { s: 'du sel', oui: true, why: 'Le sel se dissout : on le voit disparaître, mais il est toujours dans l’eau.' },
-    {
-      s: 'du sucre',
-      oui: true,
-      why: 'Le sucre se dissout : on le voit disparaître, mais il est toujours dans l’eau.',
-    },
-    {
-      s: 'du sable',
-      oui: false,
-      why: 'Le sable ne se dissout pas : ses grains restent visibles et tombent au fond.',
-    },
-    { s: 'des cailloux', oui: false, why: 'Les cailloux ne se dissolvent pas : ils restent visibles au fond.' },
-  ]);
-  const { answer, traps: tr } = saisie(cas.oui ? ['oui'] : ['non'], [[cas.oui ? 'non' : 'oui', cas.why]]);
+  const dissous = rng.pick(['sel', 'sucre']);
+  const reste = rng.pick(['sable', 'gravier']);
   return {
-    prompt: `On remue ${cas.s} dans un verre d’eau. Le solide se dissout-il ? Réponds par oui ou non.`,
-    answer,
-    traps: tr,
-    hint: 'Après avoir remué, est-ce que tu vois encore des morceaux ou des grains au fond ?',
+    prompt: `On remue du ${dissous} et du ${reste} dans de l’eau. Puis on verse sur un papier filtre. Complète.`,
+    answer: {
+      kind: 'cloze',
+      parts: ['Sur le papier, on retrouve le ', '. Avec l’eau qui traverse, il y a le ', '.'],
+      blanks: [
+        { mode: 'text', accepted: reste === 'gravier' ? ['gravier', 'graviers'] : ['sable'] },
+        { mode: 'text', accepted: [dissous] },
+      ],
+    },
+    hint: 'Quel solide se dissout dans l’eau ? L’autre reste visible.',
     steps: [
-      'Un solide qui se dissout disparaît à la vue, mais il est toujours dans l’eau.',
-      cas.oui ? 'Ici, le solide disparaît dans l’eau.' : 'Ici, le solide reste visible au fond.',
-      `Il se dissout ? **${cas.oui ? 'oui' : 'non'}**.`,
+      `Cherche le solide qui se dissout dans l’eau : le ${dissous}.`,
+      'Pense au papier : il retient le solide qui ne se dissout pas.',
+      `Complète : **${reste}** sur le papier, **${dissous}** avec l’eau.`,
     ],
-    targetSeconds: 25,
+    targetSeconds: 45,
   };
 };
 
@@ -260,9 +264,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         ]),
         hint: 'Quand on mélange, rien ne se perd : la masse totale se conserve.',
         steps: [
-          'La masse totale se conserve : on additionne l’eau et le sel.',
-          `${eau} + ${sel}.`,
-          `Masse de l’eau salée : **${eau + sel} g**.`,
+          'Rappelle-toi : quand on mélange, la masse totale ne change pas.',
+          'Additionne la masse de l’eau et celle du sel.',
+          `Calcule : ${eau} + ${sel} = **${eau + sel} g**.`,
         ],
         targetSeconds: 50,
       };
@@ -285,9 +289,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'La masse totale se conserve : l’eau salée = eau + sel.',
       steps: [
-        'L’eau salée pèse autant que l’eau plus le sel.',
-        `Sel = ${eau + sel} − ${eau}.`,
-        `On récupère **${sel} g** de sel.`,
+        'Rappelle-toi : l’eau salée pèse autant que l’eau et le sel.',
+        'Enlève la masse de l’eau à la masse totale.',
+        `Calcule : ${eau + sel} − ${eau} = **${sel} g**.`,
       ],
       targetSeconds: 50,
     };
@@ -315,8 +319,8 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       t: 'tamisage' as const,
       titre: 'Au jardin',
       lignes: [
-        'Un jardinier verse de la terre dans un grand tamis.',
-        'Les cailloux restent sur le tamis.',
+        'Un jardinier secoue de la terre sur une grille à trous.',
+        'Les cailloux restent sur la grille.',
         'La terre fine tombe en dessous.',
       ],
     },
@@ -325,31 +329,20 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       titre: 'En classe',
       lignes: [
         'On verse de l’eau trouble, pleine de sable, dans un entonnoir.',
-        'Dans l’entonnoir, il y a un papier filtre.',
+        'Dans l’entonnoir, il y a un papier à café.',
         'L’eau tombe dans le verre ; le sable reste sur le papier.',
       ],
     },
   ] as const;
   const c = recit[type - 2] ?? recit[0];
-  const { answer, traps: tr } = choice(
-    rng,
-    TECHNIQUES[c.t].nom,
-    nonAcceptes(c.t).map((x) => ({
-      label: TECHNIQUES[x].nom,
-      why: `Ce n’est pas ${TECHNIQUES[x].nom} : ${TECHNIQUES[x].regle}.`,
-    })),
-  );
+  const { answer, traps: tr } = choice(rng, TECHNIQUES[c.t].nom, explications(c.t));
   return {
-    prompt: 'Lis le texte. Quelle technique de séparation est utilisée ?',
+    prompt: 'Lis le texte. Choisis la technique de séparation utilisée.',
     figure: { kind: 'document', title: c.titre, lines: c.lignes },
     answer,
     traps: tr,
-    hint: 'Cherche ce qui se passe : un outil (tamis, filtre), du repos, ou de l’eau qui s’en va.',
-    steps: [
-      'On cherche le geste qui sépare les deux matières.',
-      `Ici, ${TECHNIQUES[c.t].regle}.`,
-      `Technique : **${TECHNIQUES[c.t].nom}**.`,
-    ],
+    hint: 'Cherche le geste : des trous, un papier, du repos ou de la chaleur ?',
+    steps: etapes('Cherche dans le texte comment on sépare les deux matières.', c.t),
     targetSeconds: 45,
   };
 };
@@ -360,14 +353,23 @@ export const melanges: Skill = {
   id: 'pcm1-melanges',
   title: 'Les mélanges',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Un **mélange** réunit plusieurs matières. Pour le séparer : le **tamisage** (grains de tailles différentes), la **décantation** (le solide tombe au fond), la **filtration** (un filtre retient le solide).',
-      'Certains solides se **dissolvent** dans l’eau : le sel disparaît à la vue ! L’**évaporation** le récupère. Et la masse totale ne change pas quand on mélange.',
+      'Un **mélange** se sépare par **tamisage** (trous), **décantation** (repos) ou **filtration** (papier).',
+      'Certains solides se **dissolvent** dans l’eau : l’**évaporation** permet de les récupérer.',
+      'La masse totale ne change pas quand tu mélanges un solide et un liquide.',
     ],
     source: `${PROGRAMME} : « Séparer les constituants d’un mélange de solides ou d’un mélange solide-liquide par tamisage, décantation, filtration » ; « Observer que certains solides peuvent se dissoudre dans l’eau et qu’il est possible de les récupérer par évaporation » ; « la masse totale se conserve lors du mélange d’un solide dans un liquide ».`,
     sources: [PROGRAMME],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'La séparation par évaporation sert à récolter le sel.',
+      source: PROGRAMME,
+      citation: 'La séparation par évaporation trouve une application immédiate dans la récolte du sel',
+    },
+  ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
 };
