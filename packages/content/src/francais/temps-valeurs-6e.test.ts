@@ -230,14 +230,32 @@ describe('réponses des niveaux', () => {
     expect(entree?.definition).toContain(`« ${terme} »`);
   });
 
-  it('valeurs du présent N4 : le synonyme enseigné par le mémo est accepté', () => {
-    const qs = tirages('f6-valeurs-present', 4).filter(
-      (q) => q.answer.kind === 'text' && q.answer.accepted[0] === 'énonciation',
-    );
-    expect(qs.length).toBeGreaterThan(0);
-    for (const q of qs)
-      for (const text of ['présent ponctuel', 'Le présent ponctuel', 'ponctuel'])
-        expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
+  it('valeurs du présent N4 et N5 : chaque nom enseigné est accepté en saisie', () => {
+    const duGlossaire = (id: string) => {
+      const entree = SUBJECT_GLOSSARIES.francais?.find((e) => e.id === id);
+      if (!entree) throw new Error(`entrée absente : ${id}`);
+      return [entree.word, ...entree.forms];
+    };
+    const noms: Record<string, readonly string[]> = {
+      énonciation: [...duGlossaire('present-enonciation'), 'Le présent ponctuel', 'ponctuel'],
+      'vérité générale': [...duGlossaire('present-verite-generale'), 'présent intemporel'],
+      narration: duGlossaire('present-narration'),
+    };
+    const vues = new Set<string>();
+    for (const q of tirages('f6-valeurs-present', 4)) {
+      if (q.answer.kind !== 'text') throw new Error('forme inattendue');
+      const valeur = q.answer.accepted[0] ?? '';
+      vues.add(valeur);
+      expect(noms[valeur], valeur).toBeDefined();
+      for (const text of noms[valeur] ?? []) expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
+    }
+    expect([...vues].sort()).toEqual(Object.keys(noms).sort());
+    for (const q of tirages('f6-valeurs-present', 5)) {
+      if (q.answer.kind !== 'cloze') throw new Error('forme inattendue');
+      const justes = q.answer.blanks.map((b) => (b.mode === 'text' ? (b.accepted[0] ?? '') : ''));
+      for (const [i, valeur] of justes.entries())
+        for (const text of noms[valeur] ?? []) expect(saisir(q, justes.with(i, text)), text).toBe(true);
+    }
   });
 
   it('niveau 5 : ni liste ni proposition, tout s’écrit', () => {
