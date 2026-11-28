@@ -225,7 +225,7 @@ describe('réponses des niveaux', () => {
     const terme = 'présent ponctuel';
     expect(faitValeursTemps('vt-futur-proche').citation).toContain(`${terme} (Je vous remercie)`);
     const memo = skills.find((s) => s.id === 'f6-valeurs-present')?.lesson.memo.join(' ');
-    expect(memo).toContain(`le guide officiel nomme cette valeur « ${terme} » : « Je vous remercie. »`);
+    expect(memo).toContain(`Le **présent d’énonciation**, ou « ${terme} »,`);
     const entree = SUBJECT_GLOSSARIES.francais?.find((e) => e.id === 'present-enonciation');
     expect(entree?.definition).toContain(`« ${terme} »`);
   });

@@ -383,7 +383,7 @@ function presentDraft(rng: Rng, level: Level): QuestionDraft {
           blanks: recit.verbes.map(([, , valeur]) => ecrit(ECRITURES_VALEUR[valeur])),
         },
         traps: [],
-        hint: 'Regarde les guillemets, puis demande-toi qui parle et à quel moment.',
+        hint: 'Regarde les guillemets, puis demande-toi si la phrase vaut en tout temps.',
         steps: [
           'Repère les paroles entre guillemets et le texte qui raconte.',
           'Cherche les proverbes : ils valent en tout temps.',
@@ -720,7 +720,6 @@ export const F6_VALEURS_TEMPS: readonly Skill[] = [
       'vt-conventionnel',
       'vt-futur-proche',
       'vt-marques',
-      'vt-composition',
       'vt-present-narration',
       'vt-present-epoque',
     ],
@@ -738,7 +737,7 @@ export const F6_VALEURS_TEMPS: readonly Skill[] = [
     id: 'f6-valeurs-present',
     title: 'Les valeurs du présent',
     memo: [
-      'Le **présent d’énonciation** montre un fait qui a lieu quand on parle : « Je t’écoute » ; le guide officiel nomme cette valeur « présent ponctuel » : « Je vous remercie. »',
+      'Le **présent d’énonciation**, ou « présent ponctuel », montre un fait qui a lieu quand on parle : « Je t’écoute ».',
       'Le **présent de vérité générale** dit une idée vraie en tout temps : « La Terre tourne. »',
       'Le **présent de narration** raconte le passé : « Il faisait nuit quand, soudain, un chien aboie ! »',
     ],
@@ -781,7 +780,7 @@ export const F6_VALEURS_TEMPS: readonly Skill[] = [
     sens: [
       sens(
         'histoire',
-        'Passé simple, passé composé, passé antérieur : le latin n’avait pour eux qu’un temps, le parfait.',
+        'Là où le français a le passé simple et le passé composé, le latin n’avait qu’un temps, le parfait.',
         'vt-latin',
       ),
       sens(

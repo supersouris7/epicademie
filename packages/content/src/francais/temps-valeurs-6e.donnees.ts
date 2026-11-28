@@ -30,11 +30,7 @@ export const FAITS_VALEURS_TEMPS: readonly Fait[] = [
     'vt-distinction',
     'La démarche pédagogique visera à clarifier la distinction entre le temps chronologique (passé, présent, futur) et le temps verbal (par exemple : imparfait, passé simple, passé composé), afin de lever toute confusion possible chez les élèves.',
   ),
-  prog('vt-marques', 'Savoir isoler et connaître les marques de temps de l’imparfait (-ai-, -i-) ; du futur (-r-)'),
-  prog(
-    'vt-composition',
-    'Connaître la composition en deux parties (auxiliaire + participe passé) des temps composés (passé composé et plus-que-parfait)',
-  ),
+  prog('vt-marques', 'Connaître les marques des temps étudiés au CM1 et CM2'),
   gram(
     'vt-epoques',
     'situer une action dans le temps consiste à la situer dans l’une des trois époques, le passé, le présent ou le futur',
@@ -175,7 +171,7 @@ export const ACCORDEES: readonly PhraseTemps[] = [
   pt('En ce moment, ma sœur prépare son sac.', 'prépare', 'présent', 'présent', 'En ce moment'),
   pt('Maintenant, nous attendons le bus.', 'attendons', 'présent', 'présent', 'Maintenant'),
   pt('En ce moment, le jardinier arrose les fleurs.', 'arrose', 'présent', 'présent', 'En ce moment'),
-  pt('Regarde : le chat grimpe sur le toit.', 'grimpe', 'présent', 'présent', 'Regarde'),
+  pt('Maintenant, le chat grimpe sur le toit.', 'grimpe', 'présent', 'présent', 'Maintenant'),
   pt('Autrefois, mon grand-père réparait des montres.', 'réparait', 'imparfait', 'passé', 'Autrefois'),
   pt('L’an dernier, nous habitions près de la gare.', 'habitions', 'imparfait', 'passé', 'L’an dernier'),
   pt(
@@ -506,7 +502,7 @@ export const TROUS: readonly Trou[] = [
   trou('Tout à coup,', un('le géant'), 'prendre', 'son bâton', 'événement'),
   trou('Un soir,', des('les voyageurs'), 'prendre', 'un chemin inconnu', 'événement'),
   trou('Soudain,', un('la sorcière'), 'faire', 'un grand geste', 'événement'),
-  trou('Chaque nuit,', un('le veilleur'), 'regarder', 'les étoiles', 'habitude'),
+  trou('Chaque nuit,', un('le gardien'), 'regarder', 'les étoiles', 'habitude'),
 ];
 
 /** Une action en cours, puis « quand, soudain » un événement (niveau 4) : chaque sujet précède son verbe. */
@@ -542,10 +538,10 @@ export interface Conte {
 
 export const CONTES: readonly Conte[] = [
   {
-    titre: 'Le veilleur de la tour',
+    titre: 'Le gardien de la tour',
     trous: [
       trou('En ce temps-là,', un('la tour'), 'être', 'très haute', 'décor'),
-      trou('Chaque soir,', des('les deux veilleurs'), 'regarder', 'la plaine', 'habitude'),
+      trou('Chaque soir,', des('les deux gardiens'), 'regarder', 'la plaine', 'habitude'),
       trou('Un soir,', des('ils'), 'trouver', 'une torche au pied de la tour', 'événement'),
       trou('Aussitôt,', un('le plus jeune'), 'prendre', 'sa trompe', 'événement'),
     ],
@@ -581,7 +577,7 @@ export const CONTES: readonly Conte[] = [
     titre: 'Le navire perdu',
     trous: [
       trou('En ce temps-là,', des('les marins du port'), 'avoir', 'peur du brouillard', 'décor'),
-      trou('Un matin,', un('un jeune mousse'), 'prendre', 'une petite barque', 'événement'),
+      trou('Un matin,', un('un jeune marin'), 'prendre', 'une petite barque', 'événement'),
       trou('Soudain,', un('il'), 'voir', 'les voiles du navire perdu', 'événement'),
       trou('Chaque soir,', un('sa mère'), 'regarder', 'la mer', 'habitude'),
     ],
@@ -687,7 +683,7 @@ export const VERS_RECIT: readonly Passage[] = [
   passage('le maire', 'il', 'aller', 'jusqu’à la tour', 'm'),
   passage('les voyageurs', 'ils', 'avoir', 'une surprise'),
   passage('le chien', 'il', 'sauter', 'dans l’eau'),
-  passage('les musiciennes', 'ils', 'venir', 'sous le préau', 'f'),
+  passage('les musiciennes', 'ils', 'venir', 'dans la cour', 'f'),
 ];
 
 export interface Scene {
@@ -745,7 +741,7 @@ export const SCENES: readonly Scene[] = [
       ['B', 'observa', 'récit'],
       ['C', 'apportons', 'discours'],
     ],
-    message: { ...passage('notre reine', 'il', 'chanter', 'vos louanges'), avant: 'Hier encore, ' },
+    message: { ...passage('notre reine', 'il', 'chanter', 'une chanson pour vous'), avant: 'Hier encore, ' },
     narration: { ...passage('le roi', 'il', 'prendre', 'la lettre'), avant: 'Enfin, ' },
   },
   {
@@ -760,7 +756,7 @@ export const SCENES: readonly Scene[] = [
       ['B', 'ai cherchée', 'discours'],
       ['C', 'fouilla', 'récit'],
     ],
-    message: { ...passage('ma mère', 'il', 'trouver', 'ce passage'), avant: 'La semaine dernière, ' },
+    message: { ...passage('ma mère', 'il', 'trouver', 'ce jardin caché'), avant: 'La semaine dernière, ' },
     narration: { ...passage('les deux amis', 'ils', 'aller', 'au fond du jardin'), avant: 'Ensuite, ' },
   },
   {
@@ -776,7 +772,7 @@ export const SCENES: readonly Scene[] = [
       ['C', 'fermerai', 'discours'],
     ],
     message: { ...passage('les moutons', 'ils', 'sauter', 'la barrière'), avant: 'Ce matin, ' },
-    narration: { ...passage('ils', 'ils', 'faire', 'un grand feu'), avant: 'Le soir, ' },
+    narration: { ...passage('le fermier et sa fille', 'ils', 'faire', 'un grand feu'), avant: 'Le soir, ' },
   },
   {
     titre: 'La répétition',

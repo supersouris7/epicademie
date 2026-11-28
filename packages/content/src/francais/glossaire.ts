@@ -1293,7 +1293,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'temps-chronologique',
     word: 'temps chronologique',
     forms: ['temps chronologiques'],
-    definition: 'L’époque où se situe un fait : le passé, le présent ou le futur.',
+    definition: 'Le moment où se situe un fait : le passé, le présent ou le futur.',
     example: 'Demain : c’est le futur.',
   },
   {
