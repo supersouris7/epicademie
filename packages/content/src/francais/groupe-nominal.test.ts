@@ -8,9 +8,7 @@ import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level } from '../types.ts';
 import {
-  CONTRASTES,
   EPITHETES,
-  EPITHETES_PIEGES,
   FAITS_GN,
   GROUPES_LONGS,
   GROUPES_PAR_CONSTRUCTION,
@@ -19,6 +17,7 @@ import {
   NOM_CONSTRUCTION,
   OBJETS_PRONOMS,
   OBJETS_SIMPLES,
+  PAIRES_EPITHETES,
   SUJETS_SIMPLES,
   texteDe,
   type Construction,
@@ -125,24 +124,17 @@ describe('banques de phrases du groupe nominal', () => {
     }
   });
 
-  it('épithète : collée au nom dans la bonne phrase, séparée par un verbe dans les autres', () => {
-    for (const c of CONTRASTES) {
-      expect(c.epithete).toContain(`${c.nom} ${c.adjectif}`);
-      for (const s of c.separes) expect(s).not.toContain(`${c.nom} ${c.adjectif}`);
+  it('épithète : chaque adjectif touche son nom, sans verbe d’état (attribut réservé au CM2)', () => {
+    const colle = (texte: string, nom: string, adjectif: string) =>
+      [`${nom} ${adjectif}`, `${adjectif} ${nom}`].some((g) => texte.toLowerCase().includes(g));
+    for (const e of EPITHETES) expect(colle(e.texte, e.nom, e.adjectif), e.texte).toBe(true);
+    for (const e of PAIRES_EPITHETES) {
+      for (const i of [0, 1] as const) expect(colle(e.texte, e.noms[i], e.adjectifs[i]), e.texte).toBe(true);
+      expect(e.texte.indexOf(e.adjectifs[0])).toBeLessThan(e.texte.indexOf(e.verbe));
+      expect(e.texte.indexOf(e.adjectifs[1])).toBeGreaterThan(e.texte.indexOf(e.verbe));
     }
-    for (const e of [...EPITHETES, ...EPITHETES_PIEGES]) {
-      expect([`${e.nom} ${e.adjectif}`, `${e.adjectif} ${e.nom}`].some((g) => e.texte.toLowerCase().includes(g))).toBe(
-        true,
-      );
-    }
-    for (const e of EPITHETES_PIEGES) {
-      expect(e.texte).toContain(`${e.verbe} ${e.separe}`);
-      const verbe = e.texte.indexOf(` ${e.verbe} `);
-      expect(e.texte.indexOf(e.adjectif) > verbe, e.texte).toBe(e.place === 'apres');
-      // L'adjectif écarté est toujours de l'autre côté du verbe par rapport à son nom.
-      expect(e.texte.indexOf(e.nomSepare)).toBeLessThan(verbe);
-      expect(e.texte.indexOf(e.separe)).toBeGreaterThan(verbe);
-    }
+    for (const texte of [...[...EPITHETES, ...PAIRES_EPITHETES].map((e) => e.texte), ...GROUPES_LONGS.map(texteDe)])
+      expect(texte).not.toMatch(/ (est|sont|semblent?|paraît|devient|restent?) /);
   });
 
   it('nom noyau au niveau 5 : phrases neuves, un seul groupe avec adjectif par ligne', () => {
@@ -153,24 +145,26 @@ describe('banques de phrases du groupe nominal', () => {
     }
   });
 
-  it('épithète : l’épithète avant le verbe au niveau 4, aucun nom soufflé au niveau 5', () => {
-    for (const q of tirages('fcm1-adjectif-epithete', 4)) {
-      const e = EPITHETES_PIEGES.find((x) => q.prompt.includes(x.texte));
-      expect(e?.place).toBe('avant');
-      expect(q.answer.kind === 'text' && q.answer.accepted[0]).toBe(e?.adjectif);
-    }
-    for (const q of tirages('fcm1-adjectif-epithete', 5)) {
-      if (q.answer.kind !== 'cloze') throw new Error('forme inattendue');
-      expect(q.answer.parts.join('')).toBe('Ligne 1 : . Ligne 2 : . Ligne 3 : .');
+  it('épithète au niveau 2 : l’adjectif du nom demandé, pas celui de l’autre nom', () => {
+    for (const q of tirages('fcm1-adjectif-epithete', 2)) {
+      const e = PAIRES_EPITHETES.find((x) => q.prompt.includes(x.texte));
+      const i = e?.noms.findIndex((n) => q.prompt.includes(`du nom « ${n} »`)) ?? -1;
+      if (!e || i < 0 || q.answer.kind !== 'choice') throw new Error('forme inattendue');
+      expect(q.answer.options[q.answer.correct]).toContain(e.adjectifs[i]);
     }
   });
 
-  it('épithète au niveau 5 : au moins une ligne avec l’épithète avant le verbe et une après', () => {
+  it('épithète aux niveaux 4 et 5 : les adjectifs attendus, dans l’ordre de lecture', () => {
+    for (const q of tirages('fcm1-adjectif-epithete', 4)) {
+      const p = GROUPES_LONGS.find((x) => q.prompt.includes(texteDe(x)));
+      if (!p || q.answer.kind !== 'cloze') throw new Error('forme inattendue');
+      expect(q.answer.blanks.map((b) => b.mode === 'text' && b.accepted[0])).toEqual([p.avant, p.apres]);
+    }
     for (const q of tirages('fcm1-adjectif-epithete', 5)) {
-      if (q.figure?.kind !== 'document') throw new Error('forme inattendue');
-      const places = q.figure.lines.map((l) => EPITHETES_PIEGES.find((e) => e.texte === l)?.place);
-      expect(new Set(places)).toEqual(new Set(['avant', 'apres']));
+      if (q.answer.kind !== 'cloze' || q.figure?.kind !== 'document') throw new Error('forme inattendue');
+      const attendu = q.figure.lines.flatMap((l) => PAIRES_EPITHETES.find((e) => e.texte === l)?.adjectifs ?? []);
       expect(new Set(q.figure.lines).size).toBe(3);
+      expect(q.answer.blanks.map((b) => b.mode === 'text' && b.accepted[0])).toEqual(attendu);
     }
   });
 

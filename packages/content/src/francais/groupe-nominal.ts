@@ -3,9 +3,7 @@ import { r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import type { Level, QuestionDraft, Rich, Sens, Skill } from '../types.ts';
 import {
-  CONTRASTES,
   EPITHETES,
-  EPITHETES_PIEGES,
   GROUPES_LONGS,
   GROUPES_PAR_CONSTRUCTION,
   GROUPES_RECIT,
@@ -13,6 +11,7 @@ import {
   NOM_CONSTRUCTION,
   OBJETS_PRONOMS,
   OBJETS_SIMPLES,
+  PAIRES_EPITHETES,
   PRONOMS_OBJETS_GN,
   PRONOMS_SUJETS,
   REPRISES,
@@ -387,25 +386,27 @@ function epitheteDraft(rng: Rng, level: Level): QuestionDraft {
       };
     }
     case 2: {
-      const c = rng.pick(CONTRASTES);
-      const { answer, traps } = choice(
-        rng,
-        c.epithete,
-        c.separes.map((s) => ({
-          label: s,
-          why: `Ici, un verbe sépare « ${c.nom} » et « ${c.adjectif} » : l’adjectif n’est pas épithète.`,
-        })),
-      );
+      const e = rng.pick(PAIRES_EPITHETES);
+      const i = rng.int(0, 1);
+      const nom = at(e.noms, i);
+      const adjectif = at(e.adjectifs, i);
+      const autreNom = at(e.noms, 1 - i);
+      const autre = at(e.adjectifs, 1 - i);
+      const { answer, traps } = choice(rng, adjectif, [
+        { label: autre, why: `« ${autre} » est l’épithète du nom « ${autreNom} », pas du nom « ${nom} ».` },
+        { label: nom, why: whyNom(nom) },
+        { label: e.verbe, why: `« ${e.verbe} » est le verbe : il change avec le temps.` },
+      ]);
       return {
-        prompt: `Choisis la phrase où l’adjectif « ${c.adjectif} » est épithète.`,
+        prompt: `Choisis l’adjectif épithète du nom « ${nom} » dans : « ${e.texte} »`,
         answer,
         traps,
-        hint: 'Regarde ce qu’il y a entre le nom et l’adjectif.',
+        hint: `Il y a deux adjectifs. Lequel est placé près de « ${nom} » ?`,
         steps: [
-          `Cherche « ${c.nom} » et « ${c.adjectif} » dans chaque phrase.`,
-          'Regarde les mots placés entre eux.',
-          'Écarte les phrases avec un verbe au milieu.',
-          `Choisis la phrase : **${c.epithete}**`,
+          `Repère le nom « ${nom} » dans la phrase.`,
+          'Cherche juste à côté de lui le mot qui dit comment il est.',
+          `Écarte « ${autre} » : il décrit « ${autreNom} ».`,
+          `Choisis l’adjectif épithète : **${adjectif}**.`,
         ],
       };
     }
@@ -430,49 +431,48 @@ function epitheteDraft(rng: Rng, level: Level): QuestionDraft {
       };
     }
     case 4: {
-      // Deux adjectifs, l’épithète avant le verbe. La place après le verbe arrive au niveau 5.
-      const e = rng.pick(EPITHETES_PIEGES.filter((x) => x.place === 'avant'));
-      const accepted = tolerer([e.adjectif]);
+      const p = rng.pick(GROUPES_LONGS);
+      const adj1 = p.avant ?? '';
+      const adj2 = p.apres ?? '';
       return {
-        prompt: `Lis : « ${e.texte} » Écris seulement l’adjectif épithète.`,
-        answer: { kind: 'text', accepted },
-        traps: textTraps(accepted, [
-          [e.separe, `Le verbe « ${e.verbe} » sépare « ${e.separe} » de « ${e.nomSepare} » : il n’est pas épithète.`],
-          [e.nom, whyNom(e.nom)],
-          [e.verbe, `« ${e.verbe} » est le verbe, pas un adjectif.`],
-        ]),
-        hint: 'Il y a deux adjectifs. Lequel touche son nom, sans verbe entre eux ?',
+        prompt: `Lis : « ${texteDe(p)} » Écris les deux adjectifs épithètes du nom « ${p.nom} ».`,
+        answer: {
+          kind: 'cloze',
+          parts: ['Avant le nom : ', '. Après le nom : ', '.'],
+          blanks: [adj1, adj2].map((mot) => ({ mode: 'text' as const, accepted: tolerer([mot]) })),
+        },
+        hint: 'Un nom peut avoir deux épithètes. Regarde de chaque côté du nom.',
         steps: [
-          `Repère les deux adjectifs : « ${e.adjectif} » et « ${e.separe} ».`,
-          `Écarte « ${e.separe} » : le verbe « ${e.verbe} » le sépare du nom.`,
-          `Vérifie que l’autre adjectif touche le nom « ${e.nom} ».`,
-          `Écris l’adjectif épithète : **${e.adjectif}**.`,
+          `Repère le groupe du nom : « ${texteGn(p)} ».`,
+          `Cherche avant « ${p.nom} » le mot qui dit comment il est.`,
+          `Cherche après « ${p.nom} » un second mot qui le décrit.`,
+          `Écris les deux adjectifs épithètes : **${adj1}**, **${adj2}**.`,
         ],
       };
     }
     default: {
-      // Au moins une ligne de chaque forme : épithète avant le verbe, puis après lui.
-      const avant = rng.pick(EPITHETES_PIEGES.filter((e) => e.place === 'avant'));
-      const apres = rng.pick(EPITHETES_PIEGES.filter((e) => e.place === 'apres'));
-      const reste = EPITHETES_PIEGES.filter((e) => e !== avant && e !== apres);
-      const lignes = rng.shuffle([avant, apres, rng.pick(reste)]);
+      const lignes = pickN(rng, PAIRES_EPITHETES, 3);
       return {
-        prompt: 'Lis le texte. Sur chaque ligne, écris l’adjectif épithète.',
+        prompt: 'Lis le texte. Sur chaque ligne, écris les deux adjectifs épithètes, dans l’ordre de lecture.',
         figure: document(
           'Trois phrases',
           lignes.map((e) => e.texte),
         ),
         answer: {
           kind: 'cloze',
-          parts: ['Ligne 1 : ', '. Ligne 2 : ', '. Ligne 3 : ', '.'],
-          blanks: lignes.map((e) => ({ mode: 'text' as const, accepted: tolerer([e.adjectif]) })),
+          parts: ['Ligne 1 : ', ' et ', '. Ligne 2 : ', ' et ', '. Ligne 3 : ', ' et ', '.'],
+          blanks: lignes.flatMap((e) =>
+            e.adjectifs.map((mot) => ({ mode: 'text' as const, accepted: tolerer([mot]) })),
+          ),
         },
-        hint: 'Attention : l’épithète peut se trouver après le verbe de la phrase.',
+        hint: 'Chaque ligne a deux noms. Chacun a son épithète.',
         steps: [
-          'Repère les deux adjectifs de chaque ligne.',
-          `Écarte ${lignes.map((e) => `« ${e.separe} »`).join(', ')} : un verbe les sépare de leur nom.`,
-          `Vérifie les noms décrits : ${lignes.map((e) => `« ${e.nom} »`).join(', ')}.`,
-          `Écris les adjectifs épithètes : **${lignes.map((e) => e.adjectif).join(', ')}**.`,
+          `Repère les noms : ${lignes
+            .flatMap((e) => e.noms)
+            .map((n) => `« ${n} »`)
+            .join(', ')}.`,
+          'Cherche près de chaque nom le mot qui dit comment il est.',
+          `Écris les adjectifs épithètes : **${lignes.map((e) => e.adjectifs.join(' et ')).join(', puis ')}**.`,
         ],
       };
     }
@@ -719,8 +719,8 @@ export const FCM1_GROUPE_NOMINAL: readonly Skill[] = [
     title: 'L’adjectif épithète',
     memo: [
       'L’**adjectif épithète** est placé près du nom, dans son groupe : « un chien noir ».',
-      'Aucun verbe entre eux !',
-      'Dans « Le chien est noir », « est » les sépare : « noir » n’est pas épithète.',
+      'Il se met avant ou après le nom : « un petit chien noir » a deux épithètes.',
+      'Aucun verbe ne le sépare de son nom.',
     ],
     factId: 'epithete',
     faits: ['joint', 'adjectif'],

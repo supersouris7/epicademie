@@ -224,32 +224,6 @@ export const LIGNES_CONSTRUCTIONS: readonly Ligne[] = [
 
 // ───────────────────────── Épithète ─────────────────────────
 
-/** Le même adjectif, épithète dans une phrase et séparé du nom par un verbe dans les autres. */
-export interface Contraste {
-  readonly adjectif: string;
-  readonly nom: string;
-  readonly epithete: string;
-  readonly separes: readonly [string, string, string];
-}
-
-const contraste = (det: string, nom: string, adjectif: string, verbe: string): Contraste => ({
-  adjectif,
-  nom,
-  epithete: `${det} ${nom} ${adjectif} ${verbe}.`,
-  separes: [`${det} ${nom} est ${adjectif}.`, `${det} ${nom} semble ${adjectif}.`, `${det} ${nom} reste ${adjectif}.`],
-});
-
-export const CONTRASTES: readonly Contraste[] = [
-  contraste('Le', 'chien', 'calme', 'dort'),
-  contraste('La', 'porte', 'lourde', 'grince'),
-  contraste('Le', 'ciel', 'gris', 'menace'),
-  contraste('La', 'soupe', 'chaude', 'fume'),
-  contraste('Le', 'chemin', 'étroit', 'monte'),
-  contraste('La', 'lampe', 'neuve', 'brille'),
-  contraste('Le', 'linge', 'humide', 'pend'),
-  contraste('La', 'mer', 'froide', 'gronde'),
-];
-
 /** Une phrase avec un seul adjectif, épithète du nom indiqué. */
 export interface Epithete {
   readonly texte: string;
@@ -278,53 +252,35 @@ export const EPITHETES: readonly Epithete[] = [
   ep('Le vieux pêcheur répare son filet.', 'pêcheur', 'vieux', 'répare'),
 ];
 
-/**
- * Deux adjectifs : l'un est épithète du nom indiqué, l'autre est séparé de son propre nom (`nomSepare`) par un verbe.
- * `place` dit si l'épithète se trouve avant ou après le verbe.
- */
-export interface EpithetePiege extends Epithete {
-  readonly separe: string;
-  readonly nomSepare: string;
-  readonly place: 'avant' | 'apres';
+/** Une phrase à deux groupes nominaux ; chaque nom a son adjectif épithète. Noms et adjectifs en ordre de lecture. */
+export interface PaireEpithetes {
+  readonly texte: string;
+  readonly noms: readonly [string, string];
+  readonly adjectifs: readonly [string, string];
+  readonly verbe: string;
 }
 
-/** Épithète avant le verbe : les deux adjectifs se rapportent au même nom. */
-const piege = (texte: string, nom: string, adjectif: string, verbe: string, separe: string): EpithetePiege => ({
-  ...ep(texte, nom, adjectif, verbe),
-  separe,
-  nomSepare: nom,
-  place: 'avant',
+const paire = (texte: string, verbe: string, [n1, a1]: Duo, [n2, a2]: Duo): PaireEpithetes => ({
+  texte,
+  noms: [n1, n2],
+  adjectifs: [a1, a2],
+  verbe,
 });
 
-/** Épithète après le verbe : l'autre adjectif, placé avant elle, se rapporte au sujet. */
-const piegeApres = (
-  texte: string,
-  nom: string,
-  adjectif: string,
-  verbe: string,
-  [separe, nomSepare]: readonly [string, string],
-): EpithetePiege => ({ ...ep(texte, nom, adjectif, verbe), separe, nomSepare, place: 'apres' });
+/** Un nom et son adjectif. */
+type Duo = readonly [nom: string, adjectif: string];
 
-export const EPITHETES_PIEGES: readonly EpithetePiege[] = [
-  piege('La vieille tour paraît solide.', 'tour', 'vieille', 'paraît', 'solide'),
-  piege('Le chemin étroit semble long.', 'chemin', 'étroit', 'semble', 'long'),
-  piege('Ce gros gâteau est délicieux.', 'gâteau', 'gros', 'est', 'délicieux'),
-  piege('La mer calme devient grise.', 'mer', 'calme', 'devient', 'grise'),
-  piege('Un petit chiot reste sage.', 'chiot', 'petit', 'reste', 'sage'),
-  piege('La robe neuve est élégante.', 'robe', 'neuve', 'est', 'élégante'),
-  piege('Le grand sapin paraît triste.', 'sapin', 'grand', 'paraît', 'triste'),
-  piege('Une rivière profonde devient dangereuse.', 'rivière', 'profonde', 'devient', 'dangereuse'),
-  piegeApres('Le chaton est ravi de sa balle rouge.', 'balle', 'rouge', 'est', ['ravi', 'chaton']),
-  piegeApres('La rue devient calme après le dernier bus.', 'bus', 'dernier', 'devient', ['calme', 'rue']),
-  piegeApres('Le jardin semble joli avec ce grand arbre.', 'arbre', 'grand', 'semble', ['joli', 'jardin']),
-  piegeApres('La classe reste silencieuse devant le film passionnant.', 'film', 'passionnant', 'reste', [
-    'silencieuse',
-    'classe',
-  ]),
-  piegeApres('Le chien est content de son os énorme.', 'os', 'énorme', 'est', ['content', 'chien']),
-  piegeApres('La salle paraît gaie grâce aux rideaux jaunes.', 'rideaux', 'jaunes', 'paraît', ['gaie', 'salle']),
-  piegeApres('Le marin est fier de son nouveau bateau.', 'bateau', 'nouveau', 'est', ['fier', 'marin']),
-  piegeApres('Le gâteau devient joli avec des fraises mûres.', 'fraises', 'mûres', 'devient', ['joli', 'gâteau']),
+export const PAIRES_EPITHETES: readonly PaireEpithetes[] = [
+  paire('Le petit chat attrape une balle rouge.', 'attrape', ['chat', 'petit'], ['balle', 'rouge']),
+  paire('Un vieux marin raconte une histoire drôle.', 'raconte', ['marin', 'vieux'], ['histoire', 'drôle']),
+  paire('La jeune fermière nourrit les poules rousses.', 'nourrit', ['fermière', 'jeune'], ['poules', 'rousses']),
+  paire('Un gros nuage cache la lune ronde.', 'cache', ['nuage', 'gros'], ['lune', 'ronde']),
+  paire('Le grand garçon porte un sac lourd.', 'porte', ['garçon', 'grand'], ['sac', 'lourd']),
+  paire('Une petite abeille visite une fleur jaune.', 'visite', ['abeille', 'petite'], ['fleur', 'jaune']),
+  paire('Le chien noir garde la vieille ferme.', 'garde', ['chien', 'noir'], ['ferme', 'vieille']),
+  paire('Ma jolie cousine dessine un cheval blanc.', 'dessine', ['cousine', 'jolie'], ['cheval', 'blanc']),
+  paire('Le vent froid agite les longues herbes.', 'agite', ['vent', 'froid'], ['herbes', 'longues']),
+  paire('Un écureuil agile ramasse une grosse noisette.', 'ramasse', ['écureuil', 'agile'], ['noisette', 'grosse']),
 ];
 
 // ───────────────────────── Remplacer par un pronom ─────────────────────────
@@ -516,11 +472,11 @@ export const SENS_GN = {
       "placé à côté d'un autre mot ou groupe de mots (ou déterminé) a pour fonction de le déterminer, c'est-à-dire d'en préciser le genre, le nombre",
   },
   epithete: {
-    type: 'histoire',
-    text: 'En 1365, « adjectif » désignait un mot qu’on peut joindre au nom pour dire une qualité ou un lien.',
-    source: 'cnrtl-etym-adjectif',
+    type: 'usage',
+    text: 'On travaille aussi la grammaire quand on améliore un texte qu’on a écrit.',
+    source: PROGRAMME,
     citation:
-      "1365, gramm. « mot susceptible d'être adjoint directement ou indirectement au substantif avec lequel il s'accorde pour exprimer une qualité ou un rapport »",
+      'L’étude de la langue s’intègre aux activités de productions d’écrits : par exemple lors de gammes d’écriture, mais aussi lors des phases d’amélioration des textes',
   },
   pronom: {
     type: 'savais-tu',

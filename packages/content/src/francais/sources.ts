@@ -509,8 +509,8 @@ export const SOURCES: readonly Source[] = [
   },
   // Repasse rp-fr-cm1-01 (types et formes de phrases)
   { ...tlfi('ne', 'ne', 'ne'), consultedOn: '2026-11-27' },
-  // Repasse rp-fr-cm1-05 (le groupe nominal) : notices étymologiques.
-  ...['adjectif', 'pronom'].map((word) => ({
+  // Repasse rp-fr-cm1-05 (le groupe nominal) : notice étymologique.
+  ...['pronom'].map((word) => ({
     id: `cnrtl-etym-${word}`,
     title: `Portail lexical, étymologie de « ${word} »`,
     publisher: 'CNRTL (CNRS, ATILF)',
