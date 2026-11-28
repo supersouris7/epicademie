@@ -29,6 +29,8 @@ import { ENGLISH_LISTENING_5E_CHAPTER } from './ecoute-5e.ts';
 import { ENGLISH_VOCABULARY_5E_CHAPTER } from './vocabulaire-5e.ts';
 import { ENGLISH_PAST_4E_CHAPTER } from './passe-4e.ts';
 import { ENGLISH_PERFECT_4E_CHAPTER } from './parfait-4e.ts';
+import { ENGLISH_FUTURE_4E_CHAPTER } from './futur-4e.ts';
+import { ENGLISH_MODALS_PRONOUNS_4E_CHAPTER } from './modaux-pronoms-4e.ts';
 
 export const ANGLAIS_CHAPTERS: readonly Chapter[] = [
   ENGLISH_PRESENT_SIMPLE_CHAPTER,
@@ -60,5 +62,7 @@ export const ANGLAIS_CHAPTERS: readonly Chapter[] = [
   ENGLISH_VOCABULARY_5E_CHAPTER,
   ENGLISH_PAST_4E_CHAPTER,
   ENGLISH_PERFECT_4E_CHAPTER,
+  ENGLISH_FUTURE_4E_CHAPTER,
+  ENGLISH_MODALS_PRONOUNS_4E_CHAPTER,
   ...ENGLISH_GRAMMAR_CHAPTERS.filter((c) => ['4e', '3e'].includes(c.grade)),
 ];
