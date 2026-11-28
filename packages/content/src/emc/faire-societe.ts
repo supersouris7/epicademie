@@ -95,7 +95,11 @@ const reglesLois: Notion = {
         { label: 'de l’avis du plus fort', why: 'Le civisme ne dépend pas du plus fort : il vise le bien de tous.' },
         { label: 'de ce que font ses amis', why: 'Imiter ses amis ne suffit pas. Le civisme vise le bien public.' },
       ],
-      gap: ['Le civisme, c’est agir en fonction du ', ' et dans le respect des règles.', ['bien public']],
+      gap: [
+        'Le civisme, c’est agir en fonction du ',
+        ' et dans le respect des règles.',
+        ['bien public', 'bien commun', 'bien de tous'],
+      ],
       quote: CIVISME,
       explain: 'Être civique, c’est agir pour le bien de tous, en respectant les règles.',
       etapes: [
@@ -109,7 +113,7 @@ const reglesLois: Notion = {
       wrong: [
         { label: 'd’égoïsme', why: 'L’égoïsme, c’est ne penser qu’à soi. Ici, tu penses à tous.' },
         { label: 'd’incivilité', why: 'Une incivilité gêne les autres. Ici, tu les aides : c’est le contraire.' },
-        { label: 'de timidité', why: 'La timidité n’a rien à voir avec le bien de tous.' },
+        { label: 'de rivalité', why: 'La rivalité veut gagner contre les autres. Ici, tu les aides.' },
       ],
       gap: [
         'Agir pour le bien public en respectant les règles, c’est faire preuve de ',
@@ -119,7 +123,7 @@ const reglesLois: Notion = {
       quote: CIVISME,
       explain: 'Agir pour le bien public dans le respect des règles, c’est le civisme.',
       etapes: [
-        'Regarde le geste : il aide toute la classe et suit les règles.',
+        'Pense à un geste qui aide toute la classe et suit les règles.',
         'Cherche le mot qui désigne cette façon d’agir pour tous.',
       ],
     },
@@ -191,7 +195,7 @@ const reglesLois: Notion = {
       from: DDHC,
       explain: 'Une loi qui s’applique de la même façon à tous, c’est l’égalité devant la loi.',
       etapes: [
-        'Observe les mots « de la même façon à tous ».',
+        'Pense à une loi qui vaut pareil pour chaque personne.',
         'Cherche l’idée qui veut dire : personne ne passe avant les autres.',
       ],
       avance: true,
@@ -208,7 +212,7 @@ const reglesLois: Notion = {
       quote: SCOLAIRE,
       explain: 'Le conseil d’élèves est un exemple de démocratie à l’école.',
       etapes: [
-        'Pense au moment où les élèves parlent de la vie de la classe.',
+        'Pense au moment où la classe parle de sa propre vie.',
         'Repère la réunion où l’on donne son avis puis où l’on vote.',
       ],
     },
@@ -259,7 +263,7 @@ const reglesLois: Notion = {
         { text: 'CIDE', why: 'CIDE désigne la Convention internationale des droits de l’enfant, un autre texte.' },
       ],
       quote: ARTICLES,
-      explain: 'La Déclaration des droits de l’homme et du citoyen s’écrit aussi avec quatre lettres.',
+      explain: 'Pour écrire ce nom en court, on garde ses initiales : DDHC.',
       etapes: [
         'Prends les mots Déclaration, droits, homme et citoyen.',
         'Écris la première lettre de chacun, dans cet ordre.',
@@ -386,7 +390,7 @@ const reglesLois: Notion = {
           from: DDHC,
           explain: 'La Déclaration des droits de l’homme et du citoyen le dit.',
           etapes: [
-            'Retrouve le nom du grand texte de 1789.',
+            'Retrouve le nom du grand document de 1789.',
             'Écris les premières lettres : Déclaration, droits, homme, citoyen.',
           ],
         },
@@ -395,13 +399,14 @@ const reglesLois: Notion = {
     {
       title: 'Le jardin de l’école',
       lines: [
-        'Sami ramasse les papiers du jardin, sans qu’on le lui demande.',
-        'Il met chaque déchet dans la bonne poubelle, comme le dit la règle.',
+        'Sami et Noa voient des papiers dans le jardin de l’école.',
+        'Noa dit : « Ce n’est pas à moi », puis elle s’en va.',
+        'Sami les met dans la bonne poubelle, comme le demande la règle.',
         'Il veut que le jardin reste agréable pour toutes les classes.',
       ],
       qs: [
         {
-          q: 'Quel mot désigne la façon d’agir de Sami ? Écris-le.',
+          q: 'Un seul des deux élèves pense à toutes les classes. Écris le nom de sa façon d’agir.',
           accepted: ecritures('civisme', 'le civisme', 'du civisme'),
           traps: [
             { text: 'égoïsme', why: 'L’égoïsme, c’est ne penser qu’à soi. Ici, on pense aux autres.' },
@@ -413,14 +418,17 @@ const reglesLois: Notion = {
         },
         {
           q: 'Sami agit pour tout le monde. Complète : « Il agit pour le bien… ».',
-          accepted: ecritures('public'),
+          accepted: ecritures('public', 'commun', 'de tous', 'bien public', 'bien commun', 'le bien commun'),
           traps: [
             { text: 'personnel', why: 'Un bien personnel sert à une seule personne. Sami pense à tous.' },
             { text: 'privé', why: 'Ce qui est privé sert à quelques personnes. Le jardin sert à tous.' },
           ],
           quote: CIVISME,
           explain: 'Le civisme vise le bien public.',
-          etapes: ['Cherche le mot qui veut dire « de tous ».', 'Complète l’expression de la leçon : le bien…'],
+          etapes: [
+            'Cherche le mot qui désigne ce qui sert à toute la société.',
+            'Complète l’expression de la leçon : le bien…',
+          ],
         },
       ],
     },
@@ -588,7 +596,7 @@ const respectAutrui: Notion = {
       explain: 'On respecte les autres dans leur diversité : croyances, idées, convictions.',
       etapes: [
         'Regarde ta classe : les élèves ne pensent pas tous pareil.',
-        'Cherche le mot qui parle de toutes ces différences.',
+        'Cherche le mot qui montre que chaque élève est unique.',
       ],
     },
     {
@@ -602,7 +610,10 @@ const respectAutrui: Notion = {
       gap: ['Chacun assume ses choix et a du ', ' pour ceux des autres, sans s’en moquer.', ['respect']],
       quote: CHOIX,
       explain: 'Chacun peut assumer ses choix et respecter ceux des autres.',
-      etapes: ['Observe ce que Zoé fait de son propre choix.', 'Vérifie aussi ce qu’elle fait du choix de ses amis.'],
+      etapes: [
+        'Pense à un ami qui a choisi autre chose que toi.',
+        'Cherche comment garder ton choix sans rabaisser le sien.',
+      ],
     },
   ],
   paires3: [
@@ -795,13 +806,14 @@ const respectAutrui: Notion = {
     {
       title: 'La voisine de Malo',
       lines: [
-        'Chaque matin, Malo croise sa nouvelle voisine dans l’escalier.',
-        'Il lui dit bonjour et lui tient la porte.',
-        'Quand elle ramasse ses clés tombées, il la remercie.',
+        'Malo et son cousin croisent la nouvelle voisine dans l’escalier.',
+        'Le cousin passe devant elle sans la regarder.',
+        'Malo lui dit bonjour et lui tient la porte.',
+        'Elle lui rend son gant tombé, et il la remercie.',
       ],
       qs: [
         {
-          q: 'Écris, en un mot, le nom des bonnes manières de Malo.',
+          q: 'Un seul des deux garçons a de bonnes manières. Écris leur nom, en un mot.',
           accepted: ecritures(
             'politesse',
             'la politesse',
@@ -922,7 +934,7 @@ const egaliteDignite: Notion = {
       from: DDHC,
       explain: 'Être égaux en droits, c’est avoir les mêmes droits.',
       etapes: [
-        'Observe que la loi traite les deux enfants pareil.',
+        'Pense à deux enfants que la loi protège pareil.',
         'Choisis l’égalité qui parle de ce que la loi garantit.',
       ],
     },
@@ -995,7 +1007,7 @@ const egaliteDignite: Notion = {
       gap: ['Se moquer d’un camarade pour le rabaisser porte atteinte à sa ', '.', ['personne', 'dignité', 'dignite']],
       quote: DISCRIMINATION,
       explain: 'Une moquerie rabaisse : elle porte atteinte à la personne.',
-      etapes: ['Imagine chaque geste fait envers toi.', 'Repère celui qui blesse ou qui rabaisse.'],
+      etapes: ['Imagine ce que tu ressens quand un geste te rabaisse.', 'Demande-toi qui ce geste blesse, et comment.'],
     },
   ],
   paires3: [
@@ -1035,7 +1047,7 @@ const egaliteDignite: Notion = {
     },
     {
       q: 'Omar a un autre avis que toi, et tu l’admets sans te moquer. Écris le nom de cette attitude.',
-      accepted: ['tolérance', 'la tolérance', 'tolerance', 'la tolerance'],
+      accepted: ecritures('tolérance', 'la tolérance', 'de la tolérance', 'respect', 'le respect', 'du respect'),
       traps: [
         { text: 'indifférence', why: 'L’indifférence ignore l’autre.' },
         { text: 'discrimination', why: 'La discrimination rejette l’autre. C’est le contraire.' },
@@ -1058,7 +1070,7 @@ const egaliteDignite: Notion = {
       etapes: ['Pense à ce que la loi garantit à chacun.', 'Écris le mot qui suit « égalité en ».'],
     },
     {
-      q: 'Un enfant, un adulte et une personne âgée ont la même valeur de personne. Écris le nom de cette valeur.',
+      q: 'Enfant, adulte ou personne âgée : aucun ne vaut moins. Écris le nom de la valeur de chaque personne.',
       accepted: ecritures('dignité', 'la dignité', 'sa dignité'),
       traps: [
         { text: 'richesse', why: 'La richesse change d’une personne à l’autre. Ici, la valeur est la même.' },
@@ -1126,20 +1138,21 @@ const egaliteDignite: Notion = {
           quote: EGAUX,
           from: DDHC,
           explain: 'Traiter chacun pareil, c’est respecter l’égalité en droit.',
-          etapes: ['Relis les paroles d’Inès.', 'Écris le mot qui suit « égalité en » dans la leçon.'],
+          etapes: ['Pense à ce qu’Inès demande pour Tom.', 'Écris le mot qui suit « égalité en » dans la leçon.'],
         },
       ],
     },
     {
       title: 'Les idées de chacun',
       lines: [
-        'En classe, Léo n’est pas d’accord avec Chloé. Ils ne sont pas amis.',
-        'Pourtant Léo l’écoute jusqu’au bout et ne se moque pas.',
+        'En classe, Chloé donne son idée. Léo et Hugo ne sont pas ses amis.',
+        'Hugo rit de son idée et la rejette tout de suite.',
+        'Léo, lui, écoute Chloé jusqu’au bout.',
         'Il dit : « Je ne pense pas comme toi, mais ton avis compte. »',
       ],
       qs: [
         {
-          q: 'Écris le nom de l’attitude de Léo devant des idées différentes des siennes.',
+          q: 'Léo accepte une idée qui n’est pas la sienne, Hugo non. Écris le nom de ce qui manque à Hugo.',
           accepted: ecritures('tolérance', 'la tolérance', 'de la tolérance', 'respect', 'le respect', 'du respect'),
           traps: [
             { text: 'indifférence', why: 'Léo écoute Chloé : il s’intéresse à ce qu’elle dit.' },
@@ -1147,10 +1160,10 @@ const egaliteDignite: Notion = {
           ],
           quote: TOLERANCE,
           explain: 'Accepter les idées d’une personne qui n’est pas son amie, c’est la tolérance.',
-          etapes: ['Observe comment Léo réagit à une idée différente.', 'Écris le nom de cette attitude.'],
+          etapes: ['Compare ce que font Hugo et Léo devant Chloé.', 'Écris le nom de ce que Léo montre et pas Hugo.'],
         },
         {
-          q: 'Léo considère que Chloé a de la valeur comme personne. Quel nom porte cette valeur ? Écris-le.',
+          q: 'Léo sait que Chloé vaut autant que lui. Quel nom porte la valeur de chaque personne ? Écris-le.',
           accepted: ecritures('dignité', 'la dignité', 'sa dignité'),
           traps: [
             { text: 'richesse', why: 'La richesse parle de l’argent, pas de la valeur d’une personne.' },
@@ -1183,7 +1196,7 @@ const egaliteDignite: Notion = {
           etapes: ['Pense au mot de la leçon pour un acte qui blesse.', 'Écris ce mot, qui commence par « att ».'],
         },
         {
-          q: 'Lou a une valeur de personne que Max doit respecter. Écris le nom de cette valeur.',
+          q: 'Max doit respecter Lou, même s’il rit de son poème. Écris le nom de la valeur de chaque personne.',
           accepted: ecritures('dignité', 'la dignité', 'sa dignité'),
           traps: [
             { text: 'réussite', why: 'Cette valeur ne dépend pas de la réussite du poème.' },
@@ -1225,7 +1238,7 @@ const egaliteDignite: Notion = {
         },
         {
           q: 'Les filles et les garçons ne sont pas traités pareil. Quelle idée n’est pas respectée ? Écris un mot.',
-          accepted: ecritures('égalité', 'l’égalité', 'une égalité', 'parité', 'la parité'),
+          accepted: ecritures('égalité', 'l’égalité', 'une égalité'),
           traps: [
             { text: 'rivalité', why: 'Sacha ne cherche pas à gagner contre Alice.' },
             { text: 'silence', why: 'Le silence n’est pas le sujet : Alice est traitée autrement.' },
@@ -1267,7 +1280,7 @@ const fraternite: Notion = {
       a: 'de la République',
       wrong: [
         { label: 'd’une seule famille', why: 'La fraternité va bien plus loin qu’une famille.' },
-        { label: 'd’un club de sport', why: 'La fraternité ne concerne pas seulement un club.' },
+        { label: 'de la classe seulement', why: 'La fraternité ne s’arrête pas aux élèves d’une classe.' },
         { label: 'd’une bande d’amis', why: 'La fraternité dépasse le groupe des amis.' },
       ],
       gap: ['La fraternité est une valeur et un principe de la ', '.', ['République', 'Republique']],
@@ -1297,8 +1310,11 @@ const fraternite: Notion = {
       a: 'la violence et le harcèlement',
       wrong: [
         { label: 'les désaccords et les débats', why: 'On peut ne pas être d’accord et débattre calmement.' },
-        { label: 'la fatigue et le trac', why: 'L’empathie ne soigne ni la fatigue ni le trac.' },
-        { label: 'les règles et les lois', why: 'Les règles protègent chacun : l’empathie ne les combat pas.' },
+        {
+          label: 'les différences entre les élèves',
+          why: 'Les différences se respectent : on ne lutte pas contre elles.',
+        },
+        { label: 'les jeux où l’on veut gagner', why: 'Vouloir gagner un jeu n’est pas agresser quelqu’un.' },
       ],
       gap: ['L’empathie aide à lutter contre la violence et le ', '.', ['harcèlement', 'harcelement']],
       quote: MOTEUR,
@@ -1330,7 +1346,11 @@ const fraternite: Notion = {
         { label: 'je coupe la parole', why: 'Couper la parole ne respecte pas celui qui parle.' },
         { label: 'je me tais toujours', why: 'Tu peux donner ton avis, avec des mots mesurés.' },
       ],
-      gap: ['En débat, je ', ' mon propos et je modère mon attitude.', ['nuance']],
+      gap: [
+        'En débat, je ',
+        ' mon propos : je ne juge pas tout d’un bloc.',
+        ecritures('nuance', 'modère', 'tempère', 'adoucis', 'mesure'),
+      ],
       quote: NUANCE,
       explain: 'On donne son avis en nuançant son propos et en modérant son attitude.',
       etapes: ['Imagine que ton voisin pense autrement que toi.', 'Choisis la façon de parler qui ne le blesse pas.'],
@@ -1417,7 +1437,7 @@ const fraternite: Notion = {
       quote: ALTRUISME_DEF,
       from: TLFI_ALTRUISME,
       explain: 'Vouloir du bien aux autres, c’est l’altruisme.',
-      etapes: ['Pense à quelqu’un qui aide les autres avec gentillesse.', 'Écris le contraire du mot « égoïsme ».'],
+      etapes: ['Pense à quelqu’un qui aide sans penser d’abord à lui.', 'Écris le contraire du mot « égoïsme ».'],
     },
     {
       q: 'Ton amie a peur, et tu ressens ce qu’elle vit. Écris le nom de cette capacité.',
@@ -1432,7 +1452,7 @@ const fraternite: Notion = {
       etapes: ['Imagine que la tristesse d’un ami te touche aussi.', 'Écris le nom de cette capacité.'],
     },
     {
-      q: 'Après une tempête, des habitants aident des voisins inconnus. Écris le nom de la valeur de la République qu’ils montrent.',
+      q: 'Après une tempête, des habitants aident des voisins inconnus. Écris le nom de la valeur de la République, commençant par F, qu’ils montrent.',
       accepted: ecritures('fraternité', 'la fraternité'),
       traps: [
         { text: 'rivalité', why: 'La rivalité veut gagner contre les autres. Ici, on les aide.' },
@@ -1492,10 +1512,10 @@ const fraternite: Notion = {
           quote: EMPATHIE_DEF,
           from: ACADEMIE_EMPATHIE,
           explain: 'Se mettre à la place de l’autre, c’est de l’empathie.',
-          etapes: ['Relis la question que se pose Maya.', 'Écris le nom de cette capacité.'],
+          etapes: ['Imagine la question que Maya se pose.', 'Écris le nom de cette capacité.'],
         },
         {
-          q: 'Maya se soucie d’un camarade seul. Écris le nom de la valeur de la République qu’elle montre.',
+          q: 'Maya se soucie d’un camarade seul. Écris le nom de la valeur de la République, commençant par F, qu’elle montre.',
           accepted: ecritures('fraternité', 'la fraternité'),
           traps: [
             { text: 'rivalité', why: 'Maya ne cherche pas à gagner contre Eliot.' },
@@ -1536,7 +1556,7 @@ const fraternite: Notion = {
           quote: EMPATHIE_DEF,
           from: ACADEMIE_EMPATHIE,
           explain: 'Comprendre ce que l’autre ressent, c’est de l’empathie.',
-          etapes: ['Relis le début de la réponse d’Anaïs.', 'Écris le nom de cette capacité.'],
+          etapes: ['Observe ce qu’Anaïs comprend de Bastien.', 'Écris le nom de cette capacité.'],
         },
       ],
     },
@@ -1549,7 +1569,7 @@ const fraternite: Notion = {
       ],
       qs: [
         {
-          q: 'Jules ne pense qu’à son propre plaisir. Écris le nom de cette attitude.',
+          q: 'Compare Jules et Rose. Écris le nom de l’attitude de Jules.',
           accepted: ecritures('égoïsme', 'l’égoïsme', 'de l’égoïsme', 'individualisme', 'l’individualisme'),
           traps: [
             { text: 'altruisme', why: 'L’altruisme veut du bien aux autres : c’est le contraire.' },

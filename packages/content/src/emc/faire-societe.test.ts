@@ -106,8 +106,36 @@ describe('emc cm1 — Faire société', () => {
   it.each([
     ['emcm1-egalite-dignite', 'couleur de peau', ['racisme', 'discrimination raciale']],
     ['emcm1-fraternite-empathie', 'Sara', ['bienveillance', 'générosité', 'generosite']],
+    ['emcm1-egalite-dignite', 'Omar', ['respect', 'tolérance']],
   ])('%s : accepte les réponses défendables (%s)', (id, mark, words) => {
     const q = questions(id, 4).find((x) => x.prompt.includes(mark))!;
     for (const text of words) expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
+  });
+
+  it('accepte « bien commun » pour le jardin de l’école', () => {
+    const q = questions('emcm1-regles-lois', 5).find((x) => x.prompt.includes('pour le bien'))!;
+    for (const text of ['public', 'commun', 'bien commun']) {
+      expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
+    }
+  });
+
+  it('ne reprend pas « modère » dans le trou du débat et accepte ses synonymes', () => {
+    const q = questions('emcm1-fraternite-empathie', 3).find((x) => x.prompt.includes('En débat'))!;
+    expect(q.prompt).not.toContain('modère');
+    for (const value of ['nuance', 'modère', 'tempère']) {
+      expect(check(q, { kind: 'cloze', answers: [value] }).correct, value).toBe(true);
+    }
+  });
+
+  it('n’a plus de distracteur sans rapport avec la fraternité ou l’empathie', () => {
+    const options = questions('emcm1-fraternite-empathie', 2).flatMap((q) =>
+      q.answer.kind === 'choice' ? q.answer.options : [],
+    );
+    expect(options.join(' ')).not.toMatch(/trac|les règles et les lois|club de sport/);
+  });
+
+  it.each(FAIRE_SOCIETE_SKILLS)('$id : un indice propre à chaque saisie', (skill) => {
+    const hints = new Set(questions(skill.id, 4).flatMap((q) => (q.answer.kind === 'text' ? [q.hint] : [])));
+    expect(hints.size).toBeGreaterThanOrEqual(5);
   });
 });

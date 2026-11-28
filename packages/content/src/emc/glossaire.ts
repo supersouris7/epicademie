@@ -127,7 +127,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'dignité',
     ['dignite'],
     'La valeur de chaque personne humaine : personne ne doit être rabaissé.',
-    'Un enfant et un adulte ont la même dignité.',
+    'Même après une erreur, un élève garde sa dignité.',
   ),
   t(
     'discrimination',
@@ -141,7 +141,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'tolérance',
     ['tolerance'],
     'Accepter autrui et ses idées, même si on n’est pas d’accord.',
-    'Écouter un avis différent sans se moquer, c’est de la tolérance.',
+    'La tolérance aide une classe aux avis variés à discuter.',
   ),
   t(
     'fraternite',
@@ -1953,4 +1953,12 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'Saluer son voisin fait partie du savoir-vivre.',
   ),
   t('nuire', 'nuire', ['nuit', 'nuisent'], 'Faire du tort, gêner.', 'Le bruit nuit au travail de la classe.'),
+  t('urne', 'urne', ['urnes'], 'La boîte où l’on dépose son vote.', 'À la mairie, l’urne reste visible de tous.'),
+  t(
+    'bulletin-de-vote',
+    'bulletin',
+    ['bulletins'],
+    'Le papier sur lequel est écrit le choix de la personne qui vote.',
+    'Chaque élève plie son bulletin avant de le déposer.',
+  ),
 ];

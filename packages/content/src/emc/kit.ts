@@ -9,6 +9,7 @@ export interface Citation {
   readonly from?: { readonly id: string; readonly label: string };
   /**
    * Explication guidée (docs/contenus/README.md §3) : deux bulles qui disent quoi faire, suivies de la réponse.
+   * Dans une notion reprise, la première sert aussi d'indice, propre à la question.
    * Absente : explication historique, tirée de `quote` et `explain`.
    */
   readonly etapes?: readonly [string, string];
@@ -93,6 +94,12 @@ const steps = (c: Citation & { readonly explain: string }, answer: string) =>
 
 type Paires = readonly (readonly [string, string])[];
 
+/** Indice propre à la question dans une notion reprise ; sinon celui de la notion. */
+const indice = (n: Notion, c: Citation) => (n.guide && c.etapes ? c.etapes[0] : n.hint);
+
+/** Indice d'une association : dans une notion reprise, il dit par où commencer. */
+const indicePaires = (n: Notion) => (n.guide ? 'Commence par les mots que tu connais le mieux.' : n.hint);
+
 const associer = (pairs: Paires) => `**${pairs.map((p) => `${p[0]} → ${p[1]}`).join(' ; ')}**`;
 
 /** Trois bulles : quoi lire, par où commencer, puis les paires (en deux temps au-delà de trois). */
@@ -135,7 +142,7 @@ function level1(rng: Rng, n: Notion): QuestionDraft {
   return {
     prompt: f.q,
     ...choice(rng, f.a, f.wrong.slice(0, 2)),
-    hint: n.hint,
+    hint: indice(n, f),
     steps: steps(f, f.a),
     targetSeconds: 20,
   };
@@ -143,13 +150,13 @@ function level1(rng: Rng, n: Notion): QuestionDraft {
 
 function level2(rng: Rng, n: Notion): QuestionDraft {
   if (rng.int(0, 1) === 0) {
-    return match(rng, 'Associe chaque mot à ce qui lui correspond.', n.paires3, n.hint, n.guide);
+    return match(rng, 'Associe chaque mot à ce qui lui correspond.', n.paires3, indicePaires(n), n.guide);
   }
   const f = rng.pick(n.faits);
   return {
     prompt: `Attention aux pièges ! ${f.q}`,
     ...choice(rng, f.a, f.wrong),
-    hint: n.hint,
+    hint: indice(n, f),
     steps: steps(f, f.a),
     targetSeconds: 25,
   };
@@ -161,7 +168,7 @@ function level3(rng: Rng, n: Notion): QuestionDraft {
   return {
     prompt: `Complète la phrase : « ${before}…${after} »`,
     answer: { kind: 'cloze', parts: [before, after], blanks: [{ mode: 'text', accepted }] },
-    hint: n.hint,
+    hint: indice(n, f),
     steps: steps(f, accepted[0] ?? ''),
     targetSeconds: 30,
   };
@@ -183,7 +190,7 @@ function level4(rng: Rng, n: Notion): QuestionDraft {
     prompt: `Sans proposition : ${l.q}`,
     answer: { kind: 'text', accepted: l.accepted },
     traps,
-    hint: n.hint,
+    hint: indice(n, l),
     steps: steps(l, l.accepted[0] ?? ''),
     targetSeconds: 30,
   };
@@ -204,7 +211,7 @@ function level5(rng: Rng, n: Notion): QuestionDraft {
       ...base,
       answer: { kind: 'text', accepted: dq.accepted },
       traps: dq.traps.map((t) => ({ text: t.text, why: t.why })),
-      hint: n.hint,
+      hint: indice(n, dq),
       steps: steps(dq, dq.accepted[0] ?? ''),
     };
   }
