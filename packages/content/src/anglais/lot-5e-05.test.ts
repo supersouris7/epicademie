@@ -172,9 +172,17 @@ describe('anglais 5e : groupe nominal et pronoms, relier et situer', () => {
     expect(text(find('a5-antonymes', 4, '« legal »'), 'unlegal')).toBe(false);
   });
 
-  it('antonymes : le sigle VR impose « virtual » (ni « unreal » ni « fake »)', () => {
+  it('antonymes : la phrase de « real » ne souffle pas « virtual » (ni sigle ni mot de la réponse)', () => {
     const line = OPPOSITES.find((o) => o.answer === 'virtual')!.line;
-    expect(line).toContain('VR, which means … reality');
+    expect(line).not.toMatch(/virtual/i);
+    expect(line).not.toMatch(/\b[A-Z]{2,}\b/);
+    // « a … tour » : l’article écarte « unreal » et « imaginary » ; l’ordinateur écarte « fake ».
+    expect(line).toContain('a … tour on our computers');
+    for (const q of questions('a5-antonymes', 5)) {
+      if (q.answer.kind !== 'cloze') throw new Error('texte à trous attendu');
+      for (const b of q.answer.blanks)
+        if (b.mode === 'text' && b.accepted.includes('virtual')) expect(b.accepted).toEqual(['virtual']);
+    }
   });
 
   it('contraste : however seulement après un point-virgule ; « But » jamais proposé comme faux', () => {
