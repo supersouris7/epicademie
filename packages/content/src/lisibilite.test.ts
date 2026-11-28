@@ -115,6 +115,12 @@ const REPRISES = [
   'hcm1-heritages',
   'hcm1-mouvements',
   'hcm1-clovis-charlemagne',
+  'acm1-couleurs',
+  'acm1-jours',
+  'acm1-mois',
+  'acm1-saisons',
+  'acm1-date',
+  'acm1-meteo',
   'a4-preterit-simple',
   'a4-preterit-be-ing',
   'a4-choisir-passe',
@@ -134,6 +140,10 @@ const REPRISES = [
   'a4-reflechis',
   'a4-each-other',
   'a4-ami-de-mine',
+  'acm1-nombres-entendus',
+  'acm1-consignes',
+  'acm1-mots-cles',
+  'acm1-reperes-uk',
 ];
 
 describe('détecteur : catalogue', () => {

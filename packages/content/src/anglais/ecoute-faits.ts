@@ -43,7 +43,13 @@ export const ORDERS: readonly Order[] = [
     typo: 'turn arond',
     alt: ['turn round'],
   },
-  { en: 'clap', fr: 'Tape dans tes mains !', not: 'Ne tape pas dans tes mains !', typo: 'clapp' },
+  {
+    en: 'clap',
+    fr: 'Tape dans tes mains !',
+    not: 'Ne tape pas dans tes mains !',
+    typo: 'clapp',
+    alt: ['clap your hands'],
+  },
   { en: 'point', fr: 'Montre du doigt !', not: 'Ne montre pas du doigt !', typo: 'poynt' },
   { en: 'touch', fr: 'Touche !', not: 'Ne touche pas !', typo: 'toutch' },
   { en: 'sing', fr: 'Chante !', not: 'Ne chante pas !', typo: 'singue' },
@@ -272,6 +278,12 @@ export const FAITS: readonly Fait[] = [
     'bck-easter-answers',
     'Many children go on an egg hunt, looking for hidden',
     'À Pâques, beaucoup d’enfants cherchent des œufs cachés (egg hunt).',
+  ),
+  fait(
+    'bonfire-roi',
+    BONFIRE,
+    'To celebrate stopping the men, King James told people to light bonfires every November 5th.',
+    'Le roi James a demandé d’allumer des feux chaque 5 novembre.',
   ),
   fait('paques-mois', 'bck-easter-answers', 'March or April.', 'Pâques a lieu en mars ou en avril.'),
   fait(

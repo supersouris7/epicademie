@@ -25,6 +25,8 @@ import { ENGLISH_LISTENING_6E_CHAPTER } from './ecoute-6e.ts';
 import { ENGLISH_VOCABULARY_6E_CHAPTER } from './vocabulaire-6e.ts';
 import { ENGLISH_FUTURE_CHAPTER } from './futur.ts';
 import { ENGLISH_ADVICE_CHAPTER } from './modaux-souhait.ts';
+import { ENGLISH_PRONOUNS_5E_CHAPTER } from './groupe-nominal-5e.ts';
+import { ENGLISH_LINKING_5E_CHAPTER } from './relier-situer.ts';
 import { ENGLISH_LISTENING_5E_CHAPTER } from './ecoute-5e.ts';
 import { ENGLISH_VOCABULARY_5E_CHAPTER } from './vocabulaire-5e.ts';
 import { ENGLISH_PAST_4E_CHAPTER } from './passe-4e.ts';
@@ -58,6 +60,8 @@ export const ANGLAIS_CHAPTERS: readonly Chapter[] = [
   ENGLISH_PAST_5E_CHAPTER,
   ENGLISH_FUTURE_CHAPTER,
   ENGLISH_ADVICE_CHAPTER,
+  ENGLISH_PRONOUNS_5E_CHAPTER,
+  ENGLISH_LINKING_5E_CHAPTER,
   ENGLISH_LISTENING_5E_CHAPTER,
   ENGLISH_VOCABULARY_5E_CHAPTER,
   ENGLISH_PAST_4E_CHAPTER,
