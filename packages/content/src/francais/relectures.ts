@@ -181,4 +181,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'fcm1-etre-avoir', version: 2, lot: 'rp-fr-cm1-07', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'fcm1-present-irreguliers', version: 2, lot: 'rp-fr-cm1-07', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'fcm1-present-variations', version: 2, lot: 'rp-fr-cm1-07', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-imparfait', version: 2, lot: 'rp-fr-cm1-08', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-futur', version: 2, lot: 'rp-fr-cm1-08', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-passe-compose', version: 2, lot: 'rp-fr-cm1-08', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-infinitif-participe', version: 2, lot: 'rp-fr-cm1-08', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-passe-compose-negatif', version: 2, lot: 'rp-fr-cm1-08', date: '2026-11-28', verdict: 'ok' },
 ];
