@@ -170,4 +170,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f6-ni-ny', version: 1, lot: 'fr-6e-08', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'f6-sans-sen', version: 1, lot: 'fr-6e-08', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'f6-mots-invariables', version: 1, lot: 'fr-6e-08', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-comprendre-recit', version: 1, lot: 'fr-6e-09', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-implicite', version: 1, lot: 'fr-6e-09', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-genres-textes', version: 1, lot: 'fr-6e-09', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-document-composite', version: 1, lot: 'fr-6e-09', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-sens-mot', version: 1, lot: 'fr-6e-09', date: '2026-11-28', verdict: 'ok' },
 ];

@@ -402,10 +402,24 @@ export function enLettres(n: number): string {
   if (u === 0) return d;
   return u === 1 ? `${d} et un` : `${d}-${at(NOMBRES, u)}`;
 }
-const ecrituresNombre = (n: number, unite: string): string[] => {
+const SYMBOLES: Readonly<Record<string, string>> = { kilos: 'kg', millimètres: 'mm' };
+/** Écritures justes d’un nombre : chiffres ou lettres, seuls ou suivis de l’unité (entière, courte ou symbole). */
+export const ecrituresNombre = (n: number, unite: string): string[] => {
   const lettres = enLettres(n);
-  return [...new Set([String(n), lettres, lettres.replace(/[- ]/g, ' '), lettres.replace(/ /g, '-'), `${n} ${unite}`])];
+  const nombres = [String(n), lettres, lettres.replace(/[- ]/g, ' '), lettres.replace(/ /g, '-')];
+  const courte = unite.replace(/ .*/, '');
+  const symbole = SYMBOLES[courte];
+  const unites = [unite, courte, ...(symbole ? [symbole, unite.replace(courte, symbole)] : [])];
+  return [
+    ...new Set([
+      ...nombres,
+      ...nombres.flatMap((x) => unites.map((u) => `${x} ${u}`)),
+      ...(symbole ? [`${n}${symbole}`] : []),
+    ]),
+  ];
 };
+
+const FEMININS: readonly string[] = ['carotte', 'courge'];
 
 /** Écritures justes d’un nom de ligne : avec ou sans article, ou précédé du nom de la colonne. */
 export function ecrituresLigne(label: string, colonne: string): string[] {
@@ -414,12 +428,16 @@ export function ecrituresLigne(label: string, colonne: string): string[] {
   const un = nu === 'radis' ? nu : nu.replace(/s$/, '');
   const autres: Readonly<Record<string, readonly string[]>> = {
     Jour: [`le ${label}`],
-    Mois: [`en ${label}`, `le mois de ${label}`, `mois de ${label}`],
-    Légume: [`les ${label}`, `des ${label}`, un],
+    Mois: [`en ${label}`, `le mois de ${label}`, `mois de ${label}`, `au mois de ${label}`],
+    Légume: [`les ${label}`, `des ${label}`, un, `${FEMININS.includes(un) ? 'la' : 'le'} ${un}`],
     Équipe: [nu, `équipe des ${nu}`, `l’équipe des ${nu}`],
-    Classe: [label, label.replace(' ', ''), label.replace('6e', '6ème'), label.replace('6e', 'sixième')].flatMap(
-      (c) => [c, `la ${c}`, `classe de ${c}`, `la classe de ${c}`],
-    ),
+    Classe: [
+      label,
+      label.replace(' ', ''),
+      label.replace('6e ', '6'),
+      label.replace('6e', '6ème'),
+      label.replace('6e', 'sixième'),
+    ].flatMap((c) => [c, `la ${c}`, `classe de ${c}`, `la classe de ${c}`]),
     Semaine: [`la ${label}`],
     Étage: [
       `le ${label}`,
@@ -488,7 +506,7 @@ function ouTrouver(rng: Rng, d: Dossier): QuestionDraft {
   const quoi = rng.pick([
     ['le nom du dossier', 'Titre'],
     [`le nombre lié à « ${label} »`, 'Tableau'],
-    ['les personnes qui ont fourni les informations', 'Source'],
+    ['qui a fourni les informations', 'Source'],
     [`la phrase « ${d.texte} »`, 'Texte'],
   ] as const);
   const [question, bon] = quoi;
@@ -631,7 +649,7 @@ function croiser(rng: Rng, d: Dossier): QuestionDraft {
       etiquette: 'L’écart entre le plus grand et le plus petit nombre est',
       accepted: ecrituresNombre(vMax - vMin, d.unite),
     },
-    preuve: `Compare ${vMax} et ${vMin}, puis lis les deux sources.`,
+    preuve: `Calcule l’écart : ${vMax} − ${vMin}. Puis lis les deux sources.`,
   };
   return longue(
     rng,
@@ -885,7 +903,7 @@ export const F6_LECTURE: readonly Skill[] = [
     title: 'Comprendre un récit',
     memo: [
       'Un **récit** raconte des événements : cherche qui agit, pourquoi et comment tout finit.',
-      'Une **reprise** désigne un personnage autrement : « la boulangère » pour « Rosalie ».',
+      'Une **reprise** désigne un personnage autrement : « le jardinier » pour « Marcel ».',
       'Les mots de temps remettent les faits dans l’ordre.',
     ],
     factId: 'l6-prog-global',
@@ -919,7 +937,7 @@ export const F6_LECTURE: readonly Skill[] = [
     memo: [
       'Le **genre littéraire** d’un texte se reconnaît à ses indices : forme, personnages, fin.',
       'Un **conte** est souvent merveilleux ; un **mythe** parle souvent d’une origine ; une **fable** a souvent une **morale**.',
-      'Un **poème** va à la ligne ; le théâtre fait parler des personnages avec des **didascalies**.',
+      'Un **poème** a des vers, qui riment souvent ; le théâtre a des **didascalies**, des indications de jeu.',
     ],
     factId: 'l6-prog-genre',
     faits: [

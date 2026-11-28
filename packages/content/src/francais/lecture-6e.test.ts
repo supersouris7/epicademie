@@ -30,7 +30,7 @@ import {
   RESUMES_SIMPLES,
   RETOURS_ARRIERE,
 } from './lecture-6e.donnees.ts';
-import { F6_LECTURE, ecrituresLigne, enLettres, maximum } from './lecture-6e.ts';
+import { F6_LECTURE, ecrituresLigne, ecrituresNombre, enLettres, maximum } from './lecture-6e.ts';
 
 const skills = F6_LECTURE;
 const LEVELS: readonly Level[] = [1, 2, 3, 4, 5];
@@ -210,6 +210,23 @@ describe('données', () => {
       expect(MOTS_6E.find((m) => m.mot === mot)?.accepted, mot).not.toContain(autre);
 
     expect(JSON.stringify([RESUMES_SIMPLES, RESUMES_FINS, CHRONOLOGIES, IMPLICITES_PROCHES])).not.toMatch(/\btrac\b/);
+  });
+
+  it('écritures justes acceptées : unité courte ou symbole, article, « soeur » sans ligature', () => {
+    for (const t of ['12', 'douze livres', '12 livres', '12 livres empruntés'])
+      expect(ecrituresNombre(12, 'livres empruntés'), t).toContain(t);
+    for (const t of ['8 kg', '8kg', 'huit kilos']) expect(ecrituresNombre(8, 'kilos récoltés'), t).toContain(t);
+    expect(ecrituresNombre(14, 'millimètres de pluie')).toContain('14 mm');
+    expect(ecrituresLigne('courges', 'Légume')).toContain('la courge');
+    expect(ecrituresLigne('radis', 'Légume')).toContain('le radis');
+    expect(ecrituresLigne('6e A', 'Classe')).toContain('6A');
+    for (const [question, reponse] of [
+      ['Dans quel lieu sommes-nous ?', 'dans la piscine'],
+      ['De quel instrument joue Léna ?', 'au piano'],
+      ['Dans quel lieu se déroule la scène ?', 'dans la cour d’école'],
+    ] as const)
+      expect(check(trouve('f6-implicite', 3, question), saisie(reponse)).correct, reponse).toBe(true);
+    expect(check(trouve('f6-implicite', 4, 'farine'), saisie('sa soeur')).correct).toBe(true);
   });
 
   it('textes longs : le libellé à écrire ne souffle aucune proposition', () => {
