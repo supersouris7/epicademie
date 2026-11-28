@@ -185,6 +185,15 @@ describe('anglais 5e : groupe nominal et pronoms, relier et situer', () => {
     }
   });
 
+  it('antonymes : pas de trou « happy » au niveau 5, où « sad » serait juste aussi', () => {
+    expect(OPPOSITES.map((o) => o.from)).not.toContain('happy');
+    for (const q of questions('a5-antonymes', 5)) {
+      if (q.answer.kind !== 'cloze') throw new Error('texte à trous attendu');
+      expect(q.answer.blanks).toHaveLength(4);
+      for (const b of q.answer.blanks) if (b.mode === 'text') expect(b.accepted).not.toContain('unhappy');
+    }
+  });
+
   it('contraste : however seulement après un point-virgule ; « But » jamais proposé comme faux', () => {
     for (const q of questions('a5-contraste', 2)) {
       if (q.answer.kind !== 'choice') throw new Error('choix attendu');

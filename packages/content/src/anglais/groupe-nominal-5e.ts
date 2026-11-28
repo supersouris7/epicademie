@@ -785,7 +785,6 @@ export const OPPOSITES: readonly Opposite[] = [
   opposite('Your plan is not possible, it is …', 'possible', 'impossible'),
   opposite('Parking here is not legal, it is …', 'legal', 'illegal'),
   opposite('The verb “play” is regular, but the verb “go” is …', 'regular', 'irregular'),
-  opposite('Tom is happy with his mark, but Emir is … with his', 'happy', 'unhappy'),
   opposite('Sam is not lonely: he is the most … boy at school, and everyone invites him', 'lonely', 'popular'),
 ];
 
