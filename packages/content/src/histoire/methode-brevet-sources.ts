@@ -132,10 +132,10 @@ export const PREUVES = {
 
   // ——— Documents officiels ———
   article1: declaration('Les hommes naissent et demeurent libres et égaux en droits.'),
-  article3: declaration('Le principe de toute Souveraineté réside essentiellement dans la Nation.'),
-  article6: declaration('La Loi est l’expression de la volonté générale.'),
+  article3: declaration('Le principe de toute souveraineté réside essentiellement dans la nation.'),
+  article6: declaration('La loi est l’expression de la volonté générale.'),
   article11: declaration(
-    'La libre communication des pensées et des opinions est un des droits les plus précieux de l’Homme',
+    'La libre communication des pensées et des opinions est un des droits les plus précieux de l’homme',
   ),
   lendemain: preambule(
     'Au lendemain de la victoire remportée par les peuples libres sur les régimes qui ont tenté d’asservir et de dégrader la personne humaine',

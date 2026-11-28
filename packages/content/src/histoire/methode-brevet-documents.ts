@@ -32,7 +32,7 @@ const document: NotionBrevet = {
   faits: [
     fait(
       P.identifier,
-      ['Devant un document, que donnes-tu pour l’identifier ?', 'sa nature, son auteur et sa date'],
+      ['Devant un document, que donnes-tu pour l’identifier ?', 'sa nature, son auteur, sa date et son point de vue'],
       [
         ['son sujet seulement', 'Le sujet ne dit ni qui parle ni quand.'],
         ['ton avis personnel', 'Identifier, c’est présenter le document, pas le juger.'],
@@ -45,7 +45,7 @@ const document: NotionBrevet = {
       ],
       [
         'Pense à la carte d’identité du document.',
-        ['Pose-toi trois questions : quoi, qui, quand.', 'Cherche la réponse qui couvre ces trois points.'],
+        ['Demande-toi : quoi, qui, quand et quelle position.', 'Cherche la réponse qui couvre ces quatre points.'],
       ],
     ),
     fait(
@@ -179,7 +179,7 @@ const document: NotionBrevet = {
     fait(
       P.article11,
       [
-        '« La libre communication des pensées et des opinions est un des droits les plus précieux de l’Homme ». De quoi parle cet extrait ?',
+        '« La libre communication des pensées et des opinions est un des droits les plus précieux de l’homme ». De quoi parle cet extrait ?',
         'de la liberté d’exprimer ses idées',
       ],
       [
@@ -276,7 +276,7 @@ const document: NotionBrevet = {
     libre(
       P.identifier,
       'Une personne écrit à un ami pour donner des nouvelles : écris la nature de ce document.',
-      [...nom('f', 'lettre', 'correspondance'), ...nom('m', 'courrier', 'message')],
+      [...nom('f', 'lettre', 'correspondance'), ...nom('m', 'courrier')],
       [
         ['loi', 'Une loi s’impose à tous.'],
         ['discours', 'Un discours est dit à un public.'],
@@ -368,7 +368,7 @@ const document: NotionBrevet = {
         libre(
           P.article3,
           'D’après l’article 3, où réside le principe de toute souveraineté ? Écris le mot.',
-          ecritures('Nation', 'la Nation', 'dans la Nation'),
+          ecritures('nation', 'la nation', 'dans la nation'),
           [
             ['roi', 'L’article ne place pas la souveraineté dans le roi.'],
             ['loi', 'La loi est le sujet de l’article 6.'],
@@ -387,7 +387,7 @@ const document: NotionBrevet = {
         ),
         libre(
           P.article6,
-          'D’après l’article 6, de quelle volonté la Loi est-elle l’expression ? Écris l’adjectif.',
+          'D’après l’article 6, de quelle volonté la loi est-elle l’expression ? Écris l’adjectif.',
           ecritures('générale'),
           [
             ['nationale', 'Le texte emploie un autre adjectif : relis la ligne.'],
@@ -1093,7 +1093,7 @@ const vocabulaire: NotionBrevet = {
           'Écris le nom de la doctrine que défend l’orateur.',
           nom('m', 'abolitionnisme'),
           [
-            ['féminisme', 'C’est le combat de la femme (2e ligne).'],
+            ['féminisme', 'Ce combat concerne les droits des femmes (2e ligne), pas l’esclavage.'],
             ['laïcité', 'C’est la demande du député.'],
           ],
           [
