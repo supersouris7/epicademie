@@ -155,6 +155,21 @@ describe('histoire 3e — Repères et méthode (brevet)', () => {
     }
   });
 
+  it('annonce l’initiale quand un synonyme conviendrait à la réponse écrite', () => {
+    for (const [mot, initiale] of [
+      ['armistice', 'a'],
+      ['métropole', 'm'],
+    ] as const) {
+      const demandes = ecrites.filter((l) => l.accepted[0] === mot);
+      expect(demandes.length, mot).toBe(2);
+      for (const l of demandes) {
+        expect(l.q, mot).toContain(`en « ${initiale} »`);
+        for (const reponse of l.accepted)
+          expect(reponse.replace(/^(l’|(le|la|un|une) )/, ''), l.q).toMatch(new RegExp(`^${initiale}`));
+      }
+    }
+  });
+
   it('explique en phrases courtes et guidées : le détecteur de lisibilité ne signale rien', () => {
     for (const s of SKILLS) {
       const report = analyzeSkill(s, { subject: 'histoire', grade: '3e', id: 'h3-se-reperer' });

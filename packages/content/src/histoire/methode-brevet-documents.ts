@@ -702,7 +702,7 @@ const vocabulaire: NotionBrevet = {
         ['la plus grande ville d’une colonie', 'Ici, le mot désigne un État.'],
       ],
       [
-        'Un État considéré par rapport à ses colonies est la ',
+        'Complète avec un mot en « m ». Un État considéré par rapport à ses colonies est la ',
         '.',
         ecritures('métropole', 'mère patrie', 'mère-patrie'),
       ],
@@ -862,9 +862,10 @@ const vocabulaire: NotionBrevet = {
     ),
     libre(
       P.armistice,
-      'Deux armées arrêtent provisoirement de se battre par un accord. Écris le mot.',
+      'Deux armées arrêtent provisoirement de se battre par un accord. Écris le mot en « a » qui le nomme.',
       nom('m', 'armistice'),
       [
+        ['cessez-le-feu', 'L’idée est proche, mais le mot demandé commence par « a ».'],
         ['paix', 'La paix est définitive : ici, l’arrêt est provisoire.'],
         ['capitulation', 'Une capitulation est une reddition.'],
       ],
@@ -945,9 +946,10 @@ const vocabulaire: NotionBrevet = {
     ),
     libre(
       P.metropole,
-      'Vu depuis ses colonies, comment appelle-t-on l’État qui les domine ?',
+      'Vu depuis ses colonies, l’État qui les domine porte un nom en « m ». Écris-le.',
       nom('f', 'métropole', 'mère patrie', 'mère-patrie'),
       [
+        ['puissance coloniale', 'L’idée est juste, mais le mot demandé commence par « m ».'],
         ['colonie', 'La colonie est le territoire dominé.'],
         ['protectorat', 'Un protectorat est un régime de tutelle.'],
       ],
@@ -1002,9 +1004,10 @@ const vocabulaire: NotionBrevet = {
       qs: [
         libre(
           P.armistice,
-          'Écris le mot qui désigne l’accord de la première ligne.',
+          'Écris le mot en « a » qui nomme l’accord de la première ligne.',
           nom('m', 'armistice'),
           [
+            ['cessez-le-feu', 'L’idée est proche, mais le mot demandé commence par « a ».'],
             ['traité de paix', 'Il n’y a pas de paix signée ici.'],
             ['collaboration', 'La collaboration est le choix de la deuxième ligne.'],
           ],
@@ -1056,9 +1059,10 @@ const vocabulaire: NotionBrevet = {
         ),
         libre(
           P.metropole,
-          'Écris le mot qui désigne ce pays d’Europe par rapport au territoire conquis.',
+          'Écris le mot en « m » qui désigne ce pays d’Europe par rapport au territoire conquis.',
           nom('f', 'métropole', 'mère patrie', 'mère-patrie'),
           [
+            ['puissance coloniale', 'L’idée est juste, mais le mot demandé commence par « m ».'],
             ['colonie', 'La colonie est le territoire dominé.'],
             ['protectorat', 'Un protectorat est un régime de tutelle.'],
           ],
