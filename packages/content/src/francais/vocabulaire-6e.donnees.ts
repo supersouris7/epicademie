@@ -672,7 +672,7 @@ export const CHAMPS: readonly Champ[] = [
         'naviguer',
         'aller sur l’eau en bateau',
         "Aller sur mer, sur un lac, sur un cours d'eau.",
-        'Le voilier va {} sur les vagues.',
+        'Demain, nous allons {}.',
       ),
     ],
   },
@@ -718,7 +718,7 @@ export const CHAMPS: readonly Champ[] = [
   {
     nom: 'musique',
     theme: 'la musique',
-    accepte: ['musique', 'la musique', 'chant', 'le chant', 'chanson', 'la chanson', 'les chansons'],
+    accepte: ['musique', 'la musique'],
     mots: [
       mc(
         'mélodie',

@@ -220,6 +220,22 @@ describe('correction des réponses', () => {
     expect(mer?.accepte).not.toContain('la marine');
   });
 
+  it('champ de la mer : la phrase de « naviguer » ne contient aucun autre mot de la mer', () => {
+    const naviguer = CHAMPS.flatMap((c) => c.mots).find((m) => m.mot === 'naviguer');
+    expect(naviguer?.phrase).toBe('Demain, nous allons {}.');
+  });
+
+  it.each(['chant', 'le chant', 'chanson', 'la chanson', 'les chansons'])(
+    'champ de la musique : « %s » ne nomme pas le thème',
+    (reponse) => {
+      for (const level of [3, 4] as const) {
+        const q = trouve('f6-champ-lexical', level, '« rythme »');
+        expect(check(q, saisie('la musique')).correct).toBe(true);
+        expect(check(q, saisie(reponse)).correct).toBe(false);
+      }
+    },
+  );
+
   it('radical : le verbe entier est refusé et expliqué', () => {
     const q = trouve('f6-prefixe-radical-suffixe', 3, '« incassable »');
     for (const mot of ['cass', 'cass-']) expect(check(q, saisie(mot)).correct).toBe(true);
