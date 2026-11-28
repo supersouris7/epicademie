@@ -562,7 +562,7 @@ function piegesPassage(x: Passage, vers: 'passé composé' | 'passé simple'): P
       : [messageDe(x), 'C’est le passé composé : dans ce récit, on attend le passé simple.'];
   return [
     autre,
-    [imparfait(x.verbe, x.personne), 'C’est l’imparfait : l’action est ici vue en entier.'],
+    [imparfait(x.verbe, x.personne), 'C’est l’imparfait : il montre une action qui dure, pas un fait fini.'],
     [forme(x.verbe, x.personne), 'C’est le présent : l’action est passée.'],
     ...(vers === 'passé composé'
       ? [
