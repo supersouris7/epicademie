@@ -127,7 +127,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'dignité',
     ['dignite'],
     'La valeur de chaque personne humaine : personne ne doit être rabaissé.',
-    'Se moquer d’un camarade porte atteinte à sa dignité.',
+    'Un enfant et un adulte ont la même dignité.',
   ),
   t(
     'discrimination',
@@ -1936,7 +1936,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'atteinte',
     ['atteintes'],
     'Un acte qui fait du tort à quelqu’un ou à ses droits.',
-    'Se moquer d’un camarade est une atteinte à sa dignité.',
+    'Lire en cachette le journal d’une amie est une atteinte à ses droits.',
   ),
   t(
     'souverainete-populaire',
@@ -1944,6 +1944,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     ['souverainete populaire'],
     'L’idée que le pouvoir vient du peuple.',
     'Les électeurs choisissent ceux qui les représentent.',
+  ),
+  t(
+    'savoir-vivre',
+    'savoir-vivre',
+    [],
+    'Les bonnes manières qui aident à vivre avec les autres.',
+    'Saluer son voisin fait partie du savoir-vivre.',
   ),
   t('nuire', 'nuire', ['nuit', 'nuisent'], 'Faire du tort, gêner.', 'Le bruit nuit au travail de la classe.'),
 ];

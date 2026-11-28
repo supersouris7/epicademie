@@ -20,8 +20,6 @@ const TOLERANCE = 'tolérance envers autrui et ses idées en dehors de la camara
 const VOTE =
   'Exposer les principes généraux de la démocratie en France en abordant les notions de citoyenneté, de vote et de participation aux décisions';
 const ARTICLES = 'Expliciter les articles 3, 6 et 16 de la Déclaration des droits de l’homme et du citoyen (DDHC)';
-const NOTIONS =
-  'les notions de souveraineté populaire, de volonté générale, d’égalité devant la loi et de séparation des pouvoirs';
 const SCOLAIRE = 'articuler une réflexion sur la démocratie scolaire (conseils d’élèves, conseils de classe, etc.)';
 const LOI_POUR_TOUS = 'Elle doit être la même pour tous, soit qu’elle protège, soit qu’elle punisse.';
 const EGAUX = 'Les hommes naissent et demeurent libres et égaux en droits.';
@@ -40,7 +38,7 @@ const CIVILITE_DEF = 'Observation des règles du savoir-vivre, respect des conve
 const DISCRIMINATION_DEF =
   'Traitement différencié, inégalitaire, appliqué à des personnes sur la base de critères variables.';
 const DIGNITE_DEF = 'Valeur éminente, excellence qui doit commander le respect. La dignité de la personne humaine.';
-const CHARTE_DIGNITE = 'La dignité humaine est inviolable. Elle doit être respectée et protégée.';
+const CHARTE_ARTICLE_1 = 'Article 1 Dignité humaine La dignité humaine est inviolable.';
 const TOLERANCE_DEF =
   'disposition à admettre chez les autres une manière d’être, de penser, d’agir différente de la sienne';
 const EMPATHIE_DEF = 'Capacité de s’identifier à autrui, d’éprouver ce qu’il éprouve.';
@@ -179,7 +177,8 @@ const reglesLois: Notion = {
         },
       ],
       gap: ['La loi est la même pour tous : c’est l’', ' devant la loi.', ['égalité', 'egalite']],
-      quote: NOTIONS,
+      quote: LOI_POUR_TOUS,
+      from: DDHC,
       explain: 'Une loi qui s’applique de la même façon à tous, c’est l’égalité devant la loi.',
       etapes: [
         'Observe les mots « de la même façon à tous ».',
@@ -222,7 +221,7 @@ const reglesLois: Notion = {
   ],
   libres: [
     {
-      q: 'quel mot désigne le fait d’agir pour le bien public en respectant les règles ?',
+      q: 'Léo ramasse les déchets du parc pour tous et respecte les règles. Écris le nom de cette attitude.',
       accepted: ['civisme', 'le civisme'],
       traps: [
         { text: 'incivilité', why: 'Une incivilité nuit à la vie en commun : c’est le contraire du civisme.' },
@@ -236,7 +235,7 @@ const reglesLois: Notion = {
       ],
     },
     {
-      q: 'comment appelle-t-on le fait de choisir ou de décider avec les autres citoyens ? Écris un mot.',
+      q: 'des adultes glissent un bulletin dans une urne pour choisir leurs élus. Écris le nom de ce geste.',
       accepted: [
         'vote',
         'le vote',
@@ -258,7 +257,7 @@ const reglesLois: Notion = {
       etapes: ['Imagine la classe qui lève la main pour choisir.', 'Écris le nom de cette façon de décider ensemble.'],
     },
     {
-      q: 'quel sigle désigne la Déclaration des droits de l’homme et du citoyen ? Écris ses premières lettres.',
+      q: 'écris les initiales de la Déclaration des droits de l’homme et du citoyen.',
       accepted: ['DDHC', 'D.D.H.C.', 'D.D.H.C', 'la DDHC'],
       traps: [
         { text: 'DDH', why: 'Il manque la première lettre de « citoyen ».' },
@@ -336,7 +335,8 @@ const reglesLois: Notion = {
               why: 'Ici, même le plus grand doit obéir : ce n’est pas la loi du plus fort.',
             },
           ],
-          quote: NOTIONS,
+          quote: LOI_POUR_TOUS,
+          from: DDHC,
           explain: 'Une règle identique pour tous ressemble à l’égalité devant la loi.',
           etapes: ['Relis la deuxième ligne du texte.', 'Pense à l’idée où personne ne passe avant les autres.'],
         },
@@ -354,7 +354,8 @@ const reglesLois: Notion = {
               why: 'Il y a une raison : la règle des couloirs, valable pour tous.',
             },
           ],
-          quote: CIVISME,
+          quote: LOI_POUR_TOUS,
+          from: DDHC,
           explain: 'Les règles valent pour tout le monde, même pour les grands.',
           etapes: ['Lis la deuxième et la dernière ligne.', 'Cherche qui doit suivre la règle des couloirs.'],
         },
@@ -379,7 +380,7 @@ const respectAutrui: Notion = {
   sens: [
     {
       type: 'usage',
-      text: 'La politesse fait partie du civisme : elle demande de respecter les autres.',
+      text: 'En classe, être poli montre ton respect pour les autres : cela fait partie du civisme.',
       source: 'emc-2024',
       citation: POLITESSE_CIVISME,
     },
@@ -390,9 +391,9 @@ const respectAutrui: Notion = {
       q: 'Doubler dans une file, jeter un papier par terre : comment appelle-t-on ces gestes ?',
       a: 'des incivilités',
       wrong: [
-        { label: 'des élections', why: 'Une élection est un vote. Ces gestes gênent simplement les autres.' },
+        { label: 'des disputes', why: 'Une dispute oppose des personnes. Ici, des gestes impolis gênent les autres.' },
         { label: 'des politesses', why: 'La politesse montre du respect. Ces gestes font le contraire.' },
-        { label: 'des lois', why: 'Une loi est une règle. Ces gestes ne respectent pas les règles.' },
+        { label: 'des discriminations', why: 'Discriminer, c’est traiter moins bien quelqu’un pour ce qu’il est.' },
       ],
       gap: [
         'Doubler dans une file est une ',
@@ -408,9 +409,15 @@ const respectAutrui: Notion = {
       q: 'Pourquoi les incivilités posent-elles un problème ?',
       a: 'elles abîment la vie en commun',
       wrong: [
-        { label: 'elles font gagner du temps à tous', why: 'Elles profitent parfois à un seul, et gênent les autres.' },
-        { label: 'elles ne changent rien pour personne', why: 'Au contraire, elles gênent les autres.' },
-        { label: 'elles sont gênantes seulement le lundi', why: 'Une incivilité gêne tous les jours.' },
+        { label: 'elles gênent seulement les adultes', why: 'Les enfants aussi sont gênés par ces gestes.' },
+        {
+          label: 'elles gênent seulement si on est vu',
+          why: 'Le geste gêne les autres, même quand personne ne regarde.',
+        },
+        {
+          label: 'elles font du tort à leur auteur seul',
+          why: 'Ce sont les autres et la vie en commun qui en souffrent.',
+        },
       ],
       gap: [
         'Les gestes impolis qui abîment la vie en commun sont des ',
@@ -442,8 +449,8 @@ const respectAutrui: Notion = {
       a: 'les règles de civilité',
       wrong: [
         { label: 'les règles d’un jeu', why: 'Un jeu a ses règles, mais dire bonjour sert dans toute la société.' },
-        { label: 'les règles de grammaire', why: 'La grammaire sert à écrire, pas à saluer les autres.' },
-        { label: 'les règles de sécurité routière', why: 'Les règles de la route servent à circuler sans danger.' },
+        { label: 'les règles réservées à l’école', why: 'Ces mots servent aussi dans la rue et à la maison.' },
+        { label: 'les règles entre amis seulement', why: 'On salue aussi les personnes qui ne sont pas des amis.' },
       ],
       gap: [
         'Dire bonjour et merci, c’est suivre les règles de ',
@@ -463,12 +470,15 @@ const respectAutrui: Notion = {
       a: 'la diversité',
       wrong: [
         { label: 'la ressemblance parfaite', why: 'On n’est pas tous pareils : on respecte les différences.' },
-        { label: 'la richesse', why: 'On respecte chaque personne, riche ou pas.' },
-        { label: 'la popularité', why: 'On respecte chacun, populaire ou pas.' },
+        {
+          label: 'l’avis du plus grand nombre seulement',
+          why: 'Les personnes moins nombreuses ont droit au respect aussi.',
+        },
+        { label: 'les idées de ses amis seulement', why: 'Le respect vaut aussi pour ceux qui ne sont pas tes amis.' },
       ],
       gap: [
         'Dans un groupe, on respecte les autres dans leur ',
-        ' : chacun est différent.',
+        '.',
         ['diversité', 'diversite', 'différence', 'difference'],
       ],
       quote: DIVERSITE,
@@ -486,7 +496,7 @@ const respectAutrui: Notion = {
         { label: 'elle se moque de la danse', why: 'Se moquer ne respecte pas le choix des autres.' },
         { label: 'elle fait semblant d’aimer la danse', why: 'Assumer, c’est reconnaître son vrai choix.' },
       ],
-      gap: ['Chacun assume ses choix et ', ' ceux des autres.', ['respecte', 'accepte', 'tolère', 'tolere']],
+      gap: ['Chacun assume ses choix et a du ', ' pour ceux des autres, sans s’en moquer.', ['respect']],
       quote: CHOIX,
       explain: 'Chacun peut assumer ses choix et respecter ceux des autres.',
       etapes: ['Observe ce que Zoé fait de son propre choix.', 'Vérifie aussi ce qu’elle fait du choix de ses amis.'],
@@ -506,7 +516,7 @@ const respectAutrui: Notion = {
   ],
   libres: [
     {
-      q: 'quel mot désigne un geste impoli qui gêne les autres ?',
+      q: 'dans le bus, Max met ses pieds sur le siège et gêne ses voisins. Écris le nom de ce geste.',
       accepted: [
         'incivilité',
         'une incivilité',
@@ -528,7 +538,7 @@ const respectAutrui: Notion = {
       etapes: ['Pense à un papier jeté par terre dans la cour.', 'Écris le nom de ce genre de geste.'],
     },
     {
-      q: 'quel mot désigne les bonnes manières qui montrent du respect, comme dire merci ? Écris un mot.',
+      q: 'Aya tient la porte et salue la gardienne. Écris le nom de ces bonnes manières, en un mot.',
       accepted: [
         'politesse',
         'la politesse',
@@ -549,7 +559,7 @@ const respectAutrui: Notion = {
       etapes: ['Pense aux mots magiques que l’on dit aux autres.', 'Écris le nom de ces bonnes manières.'],
     },
     {
-      q: 'quel mot désigne le fait de ne pas être tous pareils, dans un groupe ?',
+      q: 'au centre de loisirs, les enfants ont des croyances variées. Écris le nom de cette variété.',
       accepted: ['diversité', 'la diversité', 'diversite', 'la diversite', 'différence', 'la différence', 'difference'],
       traps: [
         {
@@ -652,9 +662,9 @@ const egaliteDignite: Notion = {
   sens: [
     {
       type: 'savais-tu',
-      text: 'Un grand texte de l’Union européenne dit que la dignité humaine doit être respectée et protégée.',
+      text: 'Dans la Charte des droits de l’Union européenne, le tout premier article parle de la dignité.',
       source: 'ue-charte-droits',
-      citation: CHARTE_DIGNITE,
+      citation: CHARTE_ARTICLE_1,
     },
   ],
   sources: [],
@@ -663,12 +673,9 @@ const egaliteDignite: Notion = {
       q: 'La loi protège Léa et Sami de la même façon. Quelle égalité est-ce ?',
       a: 'l’égalité en droit',
       wrong: [
-        { label: 'l’égalité de taille', why: 'La taille change d’un enfant à l’autre. La loi n’en parle pas ici.' },
-        { label: 'l’égalité d’âge', why: 'On n’a pas tous le même âge. Ici, on parle de la loi.' },
-        {
-          label: 'l’égalité des notes',
-          why: 'Les notes peuvent être différentes. La protection de la loi reste la même.',
-        },
+        { label: 'l’égalité de richesse', why: 'La loi qui protège ne donne pas à chacun le même argent.' },
+        { label: 'l’égalité des goûts', why: 'Être égaux ne veut pas dire aimer les mêmes choses.' },
+        { label: 'l’égalité des opinions', why: 'On peut penser autrement. Ici, on parle de la protection de la loi.' },
       ],
       gap: ['La loi protège chacun de la même façon : c’est l’égalité en ', '.', ['droit', 'droits']],
       quote: EGAUX,
@@ -697,12 +704,9 @@ const egaliteDignite: Notion = {
       q: 'Quel mot désigne le fait de traiter moins bien certaines personnes pour ce qu’elles sont ?',
       a: 'la discrimination',
       wrong: [
-        {
-          label: 'la récompense',
-          why: 'Une récompense salue une réussite. Ici, des personnes sont moins bien traitées.',
-        },
-        { label: 'la coopération', why: 'Coopérer, c’est travailler ensemble. Ici, des personnes sont mises à part.' },
-        { label: 'la politesse', why: 'La politesse respecte les autres. Ici, c’est le contraire.' },
+        { label: 'la dispute', why: 'Dans une dispute, on s’oppose. Ici, des personnes sont moins bien traitées.' },
+        { label: 'l’incivilité', why: 'Une incivilité est un geste impoli. Ici, on vise ce que sont les personnes.' },
+        { label: 'la tolérance', why: 'La tolérance accepte les différences : c’est le contraire.' },
       ],
       gap: ['Traiter moins bien quelqu’un pour ce qu’il est, c’est une ', '.', ['discrimination']],
       quote: DISCRIMINATION_DEF,
@@ -711,15 +715,12 @@ const egaliteDignite: Notion = {
       etapes: ['Imagine un enfant écarté à cause de son accent.', 'Trouve le nom de ce traitement injuste.'],
     },
     {
-      q: 'Au club, on refuse Nina parce qu’elle est une fille. Que vois-tu ?',
-      a: 'l’égalité n’est pas respectée',
+      q: 'Au club, on refuse Nina parce qu’elle est une fille. Quelle égalité n’est pas respectée ?',
+      a: 'l’égalité entre filles et garçons',
       wrong: [
-        {
-          label: 'une règle juste pour tous',
-          why: 'Cette règle écarte les filles : elle n’est pas la même pour tous.',
-        },
-        { label: 'une marque de tolérance', why: 'La tolérance accepte les autres. Ici, Nina est rejetée.' },
-        { label: 'un vote de classe', why: 'Personne ne vote : le club écarte Nina.' },
+        { label: 'l’égalité entre grands et petits', why: 'Nina n’est pas refusée à cause de sa taille.' },
+        { label: 'l’égalité entre anciens et nouveaux', why: 'La seule raison donnée : Nina est une fille.' },
+        { label: 'l’égalité entre forts et débutants', why: 'Personne n’a regardé comment Nina joue.' },
       ],
       gap: ['Écarter une élève parce qu’elle est une fille : l’', ' n’est pas respectée.', ['égalité', 'egalite']],
       quote: DISCRIMINATION,
@@ -752,9 +753,9 @@ const egaliteDignite: Notion = {
         { label: 'lui prêter un crayon', why: 'Prêter un crayon aide : ce n’est pas une atteinte.' },
       ],
       gap: [
-        'Se moquer d’un camarade porte atteinte à sa ',
-        '.',
-        ['dignité', 'dignite', 'personne', 'intégrité', 'integrite'],
+        'Rabaisser un camarade par des moqueries porte atteinte à sa ',
+        ' : sa valeur de personne.',
+        ['dignité', 'dignite'],
       ],
       quote: DISCRIMINATION,
       explain: 'Une moquerie rabaisse : elle porte atteinte à la personne.',
@@ -775,7 +776,7 @@ const egaliteDignite: Notion = {
   ],
   libres: [
     {
-      q: 'comment appelle-t-on le fait de traiter moins bien quelqu’un pour ce qu’il est ?',
+      q: 'un club refuse un enfant à cause de sa couleur de peau. Écris le nom de ce traitement.',
       accepted: ['discrimination', 'une discrimination', 'la discrimination'],
       traps: [
         { text: 'tolérance', why: 'La tolérance accepte les autres. C’est le contraire.' },
@@ -787,7 +788,7 @@ const egaliteDignite: Notion = {
       etapes: ['Pense à un enfant écarté d’un jeu sans bonne raison.', 'Écris le nom de ce traitement injuste.'],
     },
     {
-      q: 'quel mot désigne le fait d’accepter des idées différentes des tiennes ?',
+      q: 'Omar a un autre avis que toi, et tu l’admets sans te moquer. Écris le nom de cette attitude.',
       accepted: ['tolérance', 'la tolérance', 'tolerance', 'la tolerance'],
       traps: [
         { text: 'indifférence', why: 'L’indifférence ignore l’autre.' },
@@ -799,10 +800,10 @@ const egaliteDignite: Notion = {
       etapes: ['Imagine que tu écoutes un avis opposé sans te moquer.', 'Écris le nom de cette attitude.'],
     },
     {
-      q: 'complète : la loi protège chacun de la même façon. C’est l’égalité en quoi ? Écris un mot.',
+      q: 'riche ou pauvre, chacun a la même protection de la loi. Complète : « l’égalité en… ».',
       accepted: ['droit', 'droits'],
       traps: [
-        { text: 'taille', why: 'La taille change d’une personne à l’autre.' },
+        { text: 'richesse', why: 'On peut être riche ou pauvre. Ici, on parle de ce que la loi garantit.' },
         { text: 'dignité', why: 'La dignité est la valeur de chaque personne. Ici, on parle de la loi.' },
       ],
       quote: EGAUX,
@@ -902,7 +903,7 @@ const fraternite: Notion = {
   sens: [
     {
       type: 'usage',
-      text: 'L’empathie sert à lutter contre la violence et le harcèlement.',
+      text: 'Quand un camarade est insulté ou harcelé, l’empathie t’aide à lutter contre cette violence.',
       source: 'emc-2024',
       citation: MOTEUR,
     },
@@ -947,6 +948,8 @@ const fraternite: Notion = {
         { label: 'la fatigue et le trac', why: 'L’empathie ne soigne ni la fatigue ni le trac.' },
         { label: 'les règles et les lois', why: 'Les règles protègent chacun : l’empathie ne les combat pas.' },
       ],
+      // « agression répétée » : rapport du Sénat (registre `senat-rapport-harcelement`) :
+      // « Le harcèlement scolaire constitue une agression répétée, délibérée ».
       gap: [
         'L’empathie aide à lutter contre une agression répétée à l’école : le ',
         ' scolaire.',
@@ -1000,7 +1003,10 @@ const fraternite: Notion = {
       gap: ['La tolérance vaut pour tous les élèves, même en dehors de l’', '.', ['amitié', 'amitie']],
       quote: TOLERANCE,
       explain: 'Entre élèves, la tolérance vaut pour tous, pas seulement pour les amis.',
-      etapes: ['Imagine un élève qui n’est pas ton ami.', 'Demande-toi s’il mérite qu’on accepte ses idées.'],
+      etapes: [
+        'Imagine un élève qui n’est pas ton ami.',
+        'Demande-toi si tu dois accepter ses idées, même sans être son ami.',
+      ],
     },
   ],
   paires3: [
@@ -1017,7 +1023,7 @@ const fraternite: Notion = {
   ],
   libres: [
     {
-      q: 'quel mot désigne l’attitude de celui qui ne pense qu’à son propre intérêt ?',
+      q: 'Tim garde tous les feutres pour son seul plaisir. Écris le nom de cette attitude.',
       accepted: ['égoïsme', 'l’égoïsme', 'egoisme', 'l’egoisme', 'individualisme', 'l’individualisme'],
       traps: [
         { text: 'altruisme', why: 'L’altruisme veut du bien aux autres : c’est le contraire.' },
@@ -1029,7 +1035,7 @@ const fraternite: Notion = {
       etapes: ['Pense à un enfant qui garde tous les ballons pour lui.', 'Écris le nom de cette attitude.'],
     },
     {
-      q: 'quel mot désigne une attitude bienveillante envers les autres, à l’opposé de l’égoïsme ?',
+      q: 'Sara aide un voisin âgé parce qu’elle lui veut du bien. Écris le nom de cette attitude.',
       accepted: ['altruisme', 'l’altruisme'],
       traps: [
         { text: 'égoïsme', why: 'L’égoïsme pense surtout à soi : c’est le contraire.' },
@@ -1041,7 +1047,7 @@ const fraternite: Notion = {
       etapes: ['Pense à quelqu’un qui aide les autres avec gentillesse.', 'Écris le contraire du mot « égoïsme ».'],
     },
     {
-      q: 'quel mot désigne la capacité d’éprouver ce que l’autre ressent ?',
+      q: 'ton amie a peur, et tu ressens ce qu’elle vit. Écris le nom de cette capacité.',
       accepted: ['empathie', 'l’empathie'],
       traps: [
         { text: 'égoïsme', why: 'L’égoïsme pense surtout à soi.' },
@@ -1049,7 +1055,7 @@ const fraternite: Notion = {
       ],
       quote: EMPATHIE_DEF,
       from: ACADEMIE_EMPATHIE,
-      explain: 'La capacité d’éprouver ce que l’autre ressent est l’empathie.',
+      explain: 'Pouvoir ressentir ce que l’autre ressent, c’est l’empathie.',
       etapes: ['Imagine que la tristesse d’un ami te touche aussi.', 'Écris le nom de cette capacité.'],
     },
   ],
