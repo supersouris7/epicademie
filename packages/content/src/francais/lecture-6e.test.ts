@@ -11,6 +11,7 @@ import {
   CHRONOLOGIES,
   DOSSIERS_6E,
   ENIGMES_6E,
+  EXTRAITS_PIEGES,
   FAITS_LECTURE_6E,
   FAUSSES_PISTES,
   IMPLICITES_PROCHES,
@@ -175,6 +176,18 @@ describe('données', () => {
     expect(ecrituresLigne('premier étage', 'Étage')).toContain('1er étage');
     expect(ecrituresLigne('premier étage', 'Étage')).toContain('le premier');
     expect(ecrituresLigne('6e C', 'Classe')).toContain('la 6ème C');
+  });
+
+  it('corrections de relecture : réponses et preuves fidèles au texte', () => {
+    const meteo = trouve('f6-implicite', 3, 'Quel temps fait-il ?');
+    expect(check(meteo, saisie('il neige')).correct).toBe(true);
+    expect(check(meteo, saisie('il a neigé')).correct).toBe(false);
+
+    const bibliotheque = REPRISES_6E.find((r) => r.titre === 'La bibliothèque');
+    expect(bibliotheque?.lignes[0]).toBe('Armand, le bibliothécaire au gilet vert, conseille Louison.');
+
+    const herisson = EXTRAITS_PIEGES.find((e) => e.lignes.join(' ').includes('hérisson'));
+    expect(herisson?.preuve).toBe('Observe : une fée et des bottes magiques, mais aucune morale ne conclut.');
   });
 
   it('textes longs : le libellé à écrire ne souffle aucune proposition', () => {

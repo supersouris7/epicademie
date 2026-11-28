@@ -666,7 +666,7 @@ export const REPRISES_6E: readonly Saisie[] = [
   reprise(
     'La bibliothèque',
     [
-      'Armand, un bibliothécaire, conseille Louison.',
+      'Armand, le bibliothécaire au gilet vert, conseille Louison.',
       'Le jeune lecteur repart avec trois livres.',
       'L’homme au gilet vert lui fait signe.',
     ],
@@ -1084,7 +1084,7 @@ export const ENIGMES_6E: readonly Saisie[] = [
   enigme(
     'Quel temps fait-il ?',
     ['Les toits disparaissent sous le blanc, les pas crissent et les enfants roulent de grosses boules.'],
-    ['il neige', 'neige', 'la neige', 'il a neigé', 'temps de neige', 'un temps de neige', 'de la neige'],
+    ['il neige', 'neige', 'la neige', 'temps de neige', 'un temps de neige', 'de la neige'],
     [['il pleut', 'La pluie ne laisse pas les toits blancs et ne fait pas crisser les pas.']],
     'Relie le blanc, les pas qui crissent et les boules.',
   ),
@@ -1534,7 +1534,7 @@ export const EXTRAITS_PIEGES: readonly ExtraitGenre[] = [
   ),
   ex(
     'conte',
-    'Observe : des animaux parlent, mais aucune morale ne conclut.',
+    'Observe : une fée et des bottes magiques, mais aucune morale ne conclut.',
     'Un petit hérisson rencontra une fée sous la mousse.',
     'Elle lui donna des bottes qui couraient toutes seules.',
     'Il partit alors à la recherche de son frère disparu.',
