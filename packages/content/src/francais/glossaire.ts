@@ -135,7 +135,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
   {
     id: 'verbe-conjugue',
     word: 'verbe conjugué',
-    forms: ['verbes conjugués', 'conjugué', 'conjugués', 'conjugaison'],
+    forms: ['verbes conjugués', 'conjugué', 'conjugués', 'conjugaison', 'conjuguer'],
     definition: 'Verbe dont la forme change avec le sujet et le temps.',
     example: 'Nous mangeons. (« mangeons » est conjugué)',
   },

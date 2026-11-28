@@ -219,20 +219,20 @@ export const SENS_PRESENT = {
       'le verbe finir, dont le participe présent est finissant, appartient à la catégorie des verbes du deuxième groupe, à la différence de partir, dont l’infinitif est en -ir',
   },
   etreAvoir: {
-    type: 'usage',
+    type: 'savais-tu',
     text: 'Être et avoir aident d’autres verbes à former des temps : « je suis venu », « il a gagné ».',
     source: 'academie-auxiliaire',
     citation:
       'verbe devenu outil grammatical pour former les temps composés des autres verbes. « Avoir » et « être » sont les verbes auxiliaires par excellence. Dans « je suis venu, il a gagné », les verbes « être » et « avoir » sont employés comme auxiliaires de temps.',
   },
   irreguliers: {
-    type: 'histoire',
-    text: 'Dans « je vais », un vieux verbe latin survit : « vadere » !',
-    source: 'academie-aller',
-    citation: "vadere, qui survit à certaines personnes de l'indicatif présent et à l'impératif singulier",
+    type: 'savais-tu',
+    text: '« Aller » et « pouvoir » ont chacun plus de trois radicaux : « je vais », « nous allons ».',
+    source: GRAMMAIRE,
+    citation: 'verbes à plus de trois radicaux : auxiliaires être et avoir ; savoir, pouvoir, aller',
   },
   variations: {
-    type: 'histoire',
+    type: 'savais-tu',
     text: 'Le mot « cédille » vient de l’espagnol « cedilla », qui veut dire « petit z ».',
     source: 'academie-cedille',
     citation: "Emprunté de l'espagnol cerilla, puis cedilla, proprement « petit z ».",
@@ -324,6 +324,14 @@ export const EMPLOIS_IRREGULIERS: readonly Emploi[] = [
   ['voir', 'la mer'],
   ['vouloir', 'un conseil'],
   ['prendre', 'le bus'],
+  ['faire', 'du vélo'],
+  ['aller', 'au parc'],
+  ['dire', 'merci'],
+  ['venir', 'en classe'],
+  ['pouvoir', 'jouer'],
+  ['voir', 'un oiseau'],
+  ['vouloir', 'du pain'],
+  ['prendre', 'un crayon'],
 ];
 
 /** Formes qui piègent souvent, avec l'écriture fautive tentante. */
@@ -372,6 +380,19 @@ export const PHRASES_ETRE_AVOIR: readonly PhraseEtreAvoir[] = [
   phrase('Mes copains', 'ils', 'avoir', 'une idée'),
   phrase('Je', 'je', 'être', 'dans ma chambre'),
   phrase('Je', 'je', 'avoir', 'un vélo bleu'),
+  phrase('Tu', 'tu', 'avoir', 'froid aux mains'),
+  phrase('Tu', 'tu', 'être', 'prêt à partir'),
+  phrase('Elle', 'il', 'être', 'très gentille'),
+  phrase('Ma voisine', 'il', 'avoir', 'mal aux dents'),
+  phrase('Nous', 'nous', 'avoir', 'envie de jouer'),
+  phrase('Nous', 'nous', 'être', 'heureux de venir'),
+  phrase('Vous', 'vous', 'avoir', 'sommeil'),
+  phrase('Vous', 'vous', 'être', 'très calmes'),
+  phrase('Ils', 'ils', 'être', 'dans le bus'),
+  phrase('Elles', 'ils', 'avoir', 'raison'),
+  phrase('Mon voisin', 'il', 'être', 'très poli'),
+  phrase('Les filles', 'ils', 'avoir', 'un ballon'),
+  phrase('La fille', 'il', 'avoir', 'un cartable neuf'),
 ];
 
 /** Familles de variations du radical (premier groupe). */

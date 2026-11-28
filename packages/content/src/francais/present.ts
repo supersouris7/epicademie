@@ -101,9 +101,9 @@ interface Ligne {
   readonly fin: string;
 }
 
-/** Rappel d'une seconde écriture juste (« paye », « puis »). */
+/** Rappel d'une seconde écriture juste (« paye »). « Je puis » est accepté mais pas enseigné au CM1. */
 const aussiJuste = (v: Verbe, p: Personne): string => {
-  const autre = formes(v, p)[1];
+  const autre = v === 'pouvoir' ? undefined : formes(v, p)[1];
   return autre ? ` « ${autre} » est juste aussi.` : '';
 };
 
@@ -191,7 +191,7 @@ const bulleSujets = (lignes: readonly Ligne[]): Rich => {
 };
 
 /** Texte à compléter : un verbe à conjuguer par ligne. `etapes` : les bulles de méthode. */
-function texteATrous(lignes: readonly Ligne[], etapes: readonly Rich[]): QuestionDraft {
+function texteATrous(lignes: readonly Ligne[], etapes: readonly Rich[], aussi = ''): QuestionDraft {
   const bonnes = lignes.map((l) => formes(l.verbe, l.sujet.personne));
   return {
     prompt: 'Lis le texte. Écris au présent le verbe entre parenthèses, ligne par ligne.',
@@ -205,7 +205,7 @@ function texteATrous(lignes: readonly Ligne[], etapes: readonly Rich[]): Questio
       blanks: bonnes.map((accepted) => ({ mode: 'text' as const, accepted })),
     },
     hint: 'Sur chaque ligne, cherche d’abord le sujet. Remplace-le par un pronom si besoin.',
-    steps: [bulleSujets(lignes), ...etapes, `Écris : **${bonnes.map((b) => at(b, 0)).join(', ')}**.`],
+    steps: [bulleSujets(lignes), ...etapes, `Écris : **${bonnes.map((b) => at(b, 0)).join(', ')}**.${aussi}`],
   };
 }
 
@@ -278,7 +278,7 @@ function radicalDraft(rng: Rng, level: Level): QuestionDraft {
         { label: `${f} + rien`, why: 'Un verbe conjugué a un radical et une terminaison.' },
       ]);
       return {
-        prompt: `Choisis le bon découpage « radical + terminaison » de « ${p} ${f} ».`,
+        prompt: `Choisis où couper « ${p} ${f} » : radical + terminaison.`,
         answer,
         traps,
         hint: 'Enlève -er à l’infinitif : tu vois le radical.',
@@ -533,6 +533,10 @@ function etreAvoirDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 5. Verbes irréguliers fréquents ─────────────────────────
 
+/** Une fin de phrase par verbe : un texte ne répète jamais un verbe. */
+const unParVerbe = (rng: Rng): Emploi[] =>
+  IRREGULIERS.map((v) => rng.pick(EMPLOIS_IRREGULIERS.filter(([x]) => x === v)));
+
 function irreguliersDraft(rng: Rng, level: Level): QuestionDraft {
   const [v, fin] = rng.pick(EMPLOIS_IRREGULIERS);
   switch (level) {
@@ -550,10 +554,7 @@ function irreguliersDraft(rng: Rng, level: Level): QuestionDraft {
     }
     case 4: {
       const [piege, p, faux] = rng.pick(PIEGES_IRREGULIERS);
-      const suite = at(
-        EMPLOIS_IRREGULIERS.filter(([x]) => x === piege),
-        0,
-      )[1];
+      const suite = rng.pick(EMPLOIS_IRREGULIERS.filter(([x]) => x === piege))[1];
       const s = rng.pick(SUJETS.filter((x) => x.personne === p));
       return saisieForme(
         { sujet: s, verbe: piege, fin: suite },
@@ -563,7 +564,7 @@ function irreguliersDraft(rng: Rng, level: Level): QuestionDraft {
       );
     }
     default: {
-      const lignes = lignesDe(rng, EMPLOIS_IRREGULIERS, 4);
+      const lignes = lignesDe(rng, unParVerbe(rng), 4);
       return texteATrous(lignes, [
         'Pense à chaque verbe irrégulier : tu l’as appris par cœur.',
         formesParLigne(lignes),
@@ -607,27 +608,42 @@ const etapesVariation = (x: Variation, p: Personne): Rich[] => [
   change(x, p) ? REGLES_FAMILLES[x.famille] : inchange(p),
 ];
 
-/** La même décision, en très court, pour une ligne d'un texte. */
+/** Ce qu'on écrit de nouveau dans le radical, en très court. */
 const GESTES: Record<Famille, string> = {
-  cer: 'mets « ç »',
-  ger: 'garde un e après le g',
-  yer: 'remplace le y par un i',
-  double: 'écris deux fois la consonne',
-  accent: 'mets un è dans le radical',
+  cer: '« ç »',
+  ger: 'un e après le g',
+  yer: 'un i',
+  double: 'une consonne double',
+  accent: 'un è',
 };
 
-/** Ce qu'on remarque sur la terminaison, puis ce qu'on fait. */
-const decision = (x: Variation, p: Personne): string => {
-  const t = `« -${TERMINAISONS_ER[p]} »`;
-  const o = x.famille === 'cer' || x.famille === 'ger';
-  if (!change(x, p)) return `${o ? `pas de o dans ${t}` : `${t} s’entend`}, garde le radical`;
-  return `${o ? `devant ${t}` : `${t} est muet`}, ${GESTES[x.famille]}`;
-};
+const enumerer = (x: readonly string[], lien: 'et' | 'ou'): string =>
+  x.length < 2 ? x.join('') : `${x.slice(0, -1).join(', ')} ${lien} ${x.at(-1)}`;
 
-const explicationLigne = (x: Variation, p: Personne, i: number): string => {
-  const aussi = payeAussi(x, p) ? ' (paie ou paye)' : '';
-  return `Ligne ${i + 1}, « ${x.verbe} » : ${decision(x, p)}${aussi}.`;
-};
+interface LigneVariation extends Ligne {
+  readonly variation: Variation;
+}
+
+/** Bulles d'un texte : une par cause de changement (le son devant o, la terminaison muette). */
+function reglesTexte(lignes: readonly LigneVariation[]): Rich[] {
+  const changees = lignes.flatMap((l, i) =>
+    change(l.variation, l.sujet.personne) ? [{ n: String(i + 1), x: l.variation }] : [],
+  );
+  const bulle = (familles: readonly Famille[], cause: string): string[] => {
+    const ici = changees.filter((c) => familles.includes(c.x.famille));
+    if (ici.length === 0) return [];
+    const numeros = enumerer(
+      ici.map((c) => c.n),
+      'et',
+    );
+    const gestes = enumerer([...new Set(ici.map((c) => GESTES[c.x.famille]))], 'ou');
+    return [`${ici.length > 1 ? 'Lignes' : 'Ligne'} ${numeros}, ${cause} : utilise ${gestes}.`];
+  };
+  const bulles = [...bulle(['cer', 'ger'], 'devant le o'), ...bulle(['yer', 'double', 'accent'], 'terminaison muette')];
+  // Le cas contraire complète la dernière règle.
+  if (changees.length < lignes.length) bulles.push(`${bulles.pop()} Ailleurs, garde le radical.`);
+  return bulles;
+}
 
 /** Erreurs typiques : le radical de l'infinitif gardé à tort, ou la variation mise là où elle n'a rien à faire. */
 function piegesVariation(x: Variation, p: Personne): [string, string][] {
@@ -646,7 +662,11 @@ function piegesVariation(x: Variation, p: Personne): [string, string][] {
   ];
 }
 
-const INDICE_VARIATION = 'Regarde la terminaison : commence-t-elle par un o ? Est-elle muette ?';
+/** L'indice ne parle du o qu'aux verbes en -cer et -ger. */
+const indiceVariation = (f: Famille): string =>
+  f === 'cer' || f === 'ger'
+    ? 'Regarde la terminaison : commence-t-elle par un o ?'
+    : 'Dis le verbe à voix basse : entends-tu sa terminaison ?';
 
 function variationsDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -663,7 +683,7 @@ function variationsDraft(rng: Rng, level: Level): QuestionDraft {
       );
       const prompt =
         level === 1 ? `Quelle écriture est juste ? Verbe « ${x.verbe} » : « ${aTrouer(s, x.verbe, x.fin)} »` : q.prompt;
-      return { ...q, prompt, hint: INDICE_VARIATION };
+      return { ...q, prompt, hint: indiceVariation(x.famille) };
     }
     case 3:
     case 4: {
@@ -678,7 +698,7 @@ function variationsDraft(rng: Rng, level: Level): QuestionDraft {
           ? `Attention au radical ! Écris « ${x.verbe} » au présent : « ${aTrouer(s, x.verbe, x.fin)} »`
           : undefined,
       );
-      return { ...q, hint: INDICE_VARIATION };
+      return { ...q, hint: indiceVariation(x.famille) };
     }
     default: {
       const familles = pickN(rng, ['cer', 'ger', 'yer', 'double', 'accent'] as const, 4);
@@ -691,9 +711,8 @@ function variationsDraft(rng: Rng, level: Level): QuestionDraft {
         return { sujet, verbe: x.verbe, fin: x.fin, variation: x };
       });
       const lignes = rng.shuffle(tirees);
-      const dites = lignes.map((l, i) => explicationLigne(l.variation, l.sujet.personne, i));
-      // Deux lignes par bulle : le texte a toujours quatre lignes.
-      return texteATrous(lignes, [dites.slice(0, 2).join(' '), dites.slice(2).join(' ')]);
+      const paye = lignes.some((l) => payeAussi(l.variation, l.sujet.personne));
+      return texteATrous(lignes, reglesTexte(lignes), paye ? ' « paie » ou « paye » sont justes.' : '');
     }
   }
 }
@@ -783,7 +802,7 @@ export const FCM1_PRESENT: readonly Skill[] = [
     faits: ['etre-avoir', 'plusieurs-radicaux', 'header-etre', 'header-avoir'],
     verbes: ['être', 'avoir'],
     sens: SENS_PRESENT.etreAvoir,
-    version: 1,
+    version: 2,
     generate: etreAvoirDraft,
   }),
   skill({
