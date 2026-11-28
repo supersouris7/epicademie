@@ -158,4 +158,10 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'fcm1-groupe-sujet', version: 2, lot: 'rp-fr-cm1-02', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'fcm1-types-sujets', version: 2, lot: 'rp-fr-cm1-02', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'fcm1-nom-ou-verbe', version: 2, lot: 'rp-fr-cm1-02', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-cest-sest-sait', version: 1, lot: 'fr-6e-08', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-quand-quant-quen', version: 1, lot: 'fr-6e-08', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-peu-peut', version: 1, lot: 'fr-6e-08', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-ni-ny', version: 1, lot: 'fr-6e-08', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-sans-sen', version: 1, lot: 'fr-6e-08', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-mots-invariables', version: 1, lot: 'fr-6e-08', date: '2026-11-28', verdict: 'ok' },
 ];
