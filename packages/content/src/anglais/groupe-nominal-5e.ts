@@ -67,7 +67,7 @@ const WHY_OFFER = 'Pour proposer ou demander quelque chose, la règle du cours e
 const countLook = (n: Noun) =>
   n.countable
     ? `Regarde « ${n.en} » : on peut dire one, two, three.`
-    : `Regarde « ${n.en} » : on ne le compte pas un par un.`;
+    : `Regarde « ${n.en} » : en anglais, ce nom ne se compte pas un par un.`;
 /** Retenue commune aux questions en how et aux phrases avec not. */
 const RETAIN_COUNT = 'Retiens : many pour des chaises que l’on compte, much pour du jus que l’on verse.';
 const countSteps = (n: Noun, answer: string) => [countLook(n), RETAIN_COUNT, `Écris : **${answer}**.`];
@@ -108,7 +108,7 @@ function quantifierSentence(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Vérifie deux choses : la forme du verbe, puis le mot de quantité.',
-    steps: [countLook(n), 'Retiens : après not, on n’emploie pas some.', `Écris : **${good}**`],
+    steps: [countLook(n), 'Après not, mets aren’t many si le nom se compte, isn’t much sinon.', `Écris : **${good}**`],
   };
 }
 
@@ -183,7 +183,7 @@ const offer = (rng: Rng): Gapped => {
     why: WHY_OFFER,
     rule: 'Repère qu’on propose ou qu’on demande quelque chose.',
     cue: 'en un seul mot',
-    retain: 'Retiens : pour proposer ou demander, on ne donne pas de nombre précis.',
+    retain: 'Retiens : pour proposer ou demander quelque chose, mets some.',
   };
 };
 
@@ -204,7 +204,9 @@ function quantifierChoose(rng: Rng): QuestionDraft {
 
 function quantifierDocument(rng: Rng): QuestionDraft {
   const [a, b] = some(rng, COUNTABLE, 2) as [Noun, Noun];
-  const [c, d] = some(rng, UNCOUNTABLE, 2) as [Noun, Noun];
+  const drawn = some(rng, UNCOUNTABLE, 2) as [Noun, Noun];
+  // « How much homework do we need? » n’aurait pas de sens : les devoirs vont dans l’autre phrase.
+  const [c, d] = drawn[1].en === 'homework' ? [drawn[1], drawn[0]] : drawn;
   const wanted = rng.pick(OFFERS.filter((n) => n !== a && n !== b && n !== c && n !== d));
   const rows: readonly (readonly [string, string, Quant])[] = rng
     .shuffle([
@@ -224,7 +226,7 @@ function quantifierDocument(rng: Rng): QuestionDraft {
   return {
     prompt: 'Lis la liste, puis complète le message avec un quantifieur du cours.',
     figure: document(
-      'Picnic list',
+      'Our list',
       rows.map((r, i) => `Phrase ${i + 1} : ${r[1]}.`),
     ),
     answer: { kind: 'cloze', parts, blanks: rows.map((r) => ({ mode: 'text' as const, accepted: [r[2]] })) },
@@ -254,6 +256,7 @@ const quantifierSkill: Skill = {
     memo: [
       'Un **quantifieur** dit une quantité : many avec un **nom dénombrable**, much avec un **nom indénombrable**.',
       'Dans une question ou après not : how many chairs, not much juice ; pour proposer ou demander : some tea.',
+      'Attention : en anglais, money, homework ou furniture ne se comptent pas un par un.',
     ],
     source: source('les quantifieurs much, many, some', '« Much and many », « Quantifiers », « Uncount nouns »'),
     sources: [PROG, 'bck-much-many', 'bc-quantifiers', 'bc-uncount-nouns'],
@@ -435,7 +438,7 @@ const reflexiveSkill: Skill = {
   sens: [
     sens(
       'usage',
-      'Avec « by » et ce petit mot, tu montres que quelqu’un a agi sans aide.',
+      'Avec « by myself » (moi tout seul), tu montres que tu as agi sans aide.',
       'bc-reflexive-pronouns',
       'to show that someone did something without any help',
     ),
@@ -444,6 +447,7 @@ const reflexiveSkill: Skill = {
     memo: [
       'Un **pronom réfléchi** reprend le sujet : myself, yourself, himself, herself, itself.',
       'Au pluriel : ourselves, yourselves, themselves ; exemple : I hurt myself.',
+      'Associe : I → myself, he → himself, she → herself, we → ourselves, they → themselves.',
     ],
     source: source('les pronoms personnels réfléchis', '« Reflexive pronouns »'),
     sources: [PROG, 'bc-reflexive-pronouns'],
@@ -545,8 +549,8 @@ function derivationPick(rng: Rng): QuestionDraft {
     traps,
     hint: 'Regarde la fin du mot, puis demande-toi si le sens est contraire.',
     steps: [
-      'Cherche l’adjectif qui finit comme dans le mémo.',
-      'Demande-toi si la phrase dit le contraire : le préfixe change alors le sens.',
+      'Cherche l’adjectif qui finit par -able.',
+      'Demande-toi si le sens est contraire : ajoute alors un- au début.',
       `Choisis : **${right}**.`,
     ],
   };
@@ -589,13 +593,13 @@ function derivationHard(rng: Rng): QuestionDraft {
       ...['in', 'im'].map((p) => ({ text: `${p}${d.able}`, why: 'Avec ce mot, le préfixe du cours est un-.' })),
     );
   return {
-    prompt: `Avec les ajouts du mémo, écris l’adjectif formé sur « ${d.base} » qui veut dire « ${negative ? d.notFr : d.fr} ».`,
+    prompt: `Avec le suffixe et, si besoin, le préfixe du mémo, écris l’adjectif formé sur « ${d.base} » qui veut dire « ${negative ? d.notFr : d.fr} ».`,
     answer: typed(accepted),
     traps: textTraps(accepted, traps),
     hint: 'Deux questions : le sens est-il contraire ? Le verbe garde-t-il sa dernière lettre ?',
     steps: [
-      'Ajoute un préfixe seulement si le sens est contraire.',
-      'Vérifie la fin du verbe avant de coller le suffixe.',
+      'Ajoute un- au début seulement si le sens est contraire.',
+      'Colle -able à la fin ; vérifie si le « e » final du verbe tombe.',
       `Écris : **${right}**.`,
     ],
   };
@@ -624,7 +628,7 @@ function derivationDocument(rng: Rng): QuestionDraft {
   const parts = rows.map((r, i) => `${i === 0 ? '' : '. '}${r.text.replace('…', '')}`);
   parts.push('.');
   return {
-    prompt: 'Lis chaque phrase, puis écris l’adjectif avec le mot donné : ajoute -able ou un- selon le sens.',
+    prompt: 'Lis chaque phrase, puis écris l’adjectif avec le mot donné : ajoute -able, un-, ou les deux.',
     figure: document(
       'Mots de départ',
       rows.map((r, i) => `Trou ${i + 1} : « ${r.base} ».`),
@@ -699,6 +703,12 @@ const ALL_PAIRS: readonly (readonly [string, string])[] = [
 const NEUTRAL = ['noisy', 'urban', 'virtual', 'union', 'legal', 'regular', 'possible'] as const;
 const WHY_OTHER = 'Ce mot appartient à une autre paire : il ne dit pas le contraire.';
 const ANTONYM_RULE = 'Retiens : un antonyme est un mot de sens contraire.';
+/** Sens français des mots de départ, pour des explications compréhensibles sans adulte. */
+const FRENCH: ReadonlyMap<string, string> = new Map([
+  ...PROGRAMME_PAIRS.flatMap(([a, b, fra, frb]) => [[a, fra] as const, [b, frb] as const]),
+  ...PREFIX_PAIRS.map(([base, , fr]) => [base, fr] as const),
+]);
+const meaning = (word: string) => `Lis « ${word} » : en français, « ${FRENCH.get(word) ?? word} ».`;
 
 function antonymPick(rng: Rng): QuestionDraft {
   const [a, b] = rng.pick(ALL_PAIRS);
@@ -717,7 +727,7 @@ function antonymPick(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Traduis le mot dans ta tête, puis cherche le sens opposé.',
-    steps: [ANTONYM_RULE, `Cherche le sens contraire de « ${a} ».`, `Choisis : **${b}**.`],
+    steps: [meaning(a), 'Cherche le mot de sens contraire : c’est son antonyme.', `Choisis : **${b}**.`],
   };
 }
 
@@ -729,8 +739,8 @@ function antonymMatch(rng: Rng): QuestionDraft {
     hint: 'Commence par le mot que tu connais le mieux.',
     steps: [
       ANTONYM_RULE,
-      'Associe d’abord les paires dont tu es sûr.',
-      `Vérifie : **${rows.map(([l, r]) => `${l} = ${r}`).join(' ; ')}**.`,
+      `Traduis les mots de départ : ${rows.map(([l]) => `${l} (${FRENCH.get(l) ?? l})`).join(', ')}.`,
+      `Associe : **${rows.map(([l, r]) => `${l} ↔ ${r}`).join(' ; ')}**.`,
     ],
   };
 }
@@ -745,7 +755,7 @@ function antonymLetter(rng: Rng): QuestionDraft {
     answer: typed([right]),
     traps: textTraps([right], [{ text: from, why: 'C’est le mot de départ : il faut le sens opposé.' }]),
     hint: `Trouve le sens de « ${from} » en français, puis pense à l’opposé.`,
-    steps: [ANTONYM_RULE, 'Retrouve la paire du cours.', `Écris : **${right}**.`],
+    steps: [meaning(from), 'Retrouve dans le mémo le mot de sens contraire.', `Écris : **${right}**.`],
   };
 }
 
@@ -763,11 +773,7 @@ function antonymPrefix(rng: Rng): QuestionDraft {
     answer: typed(accepted),
     traps: textTraps(accepted, [{ text: base, why: 'C’est le mot de départ : il manque le préfixe.' }, ...wrong]),
     hint: 'Cherche dans le mémo le mot formé à partir de celui-ci.',
-    steps: [
-      'Garde le mot de départ en entier.',
-      'Retrouve son préfixe dans le mémo, puis ajoute-le devant.',
-      `Écris : **${right}**.`,
-    ],
+    steps: [meaning(base), 'Garde ce mot entier et ajoute devant lui son préfixe du mémo.', `Écris : **${right}**.`],
   };
 }
 

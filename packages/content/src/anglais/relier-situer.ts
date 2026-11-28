@@ -170,6 +170,8 @@ const ALONE_WHY: Readonly<Record<Typed, readonly TextTrap[]>> = {
   ],
 };
 
+const ALONE_RULE = 'Regarde le signe avant le trou : après « ; », mets however ; après une virgule, ici but.';
+
 function linkAlone(rng: Rng): QuestionDraft {
   const kind = rng.pick(TYPED);
   const j = rng.pick(ALONE_POOL[kind]);
@@ -178,11 +180,7 @@ function linkAlone(rng: Rng): QuestionDraft {
     answer: typed([kind]),
     traps: textTraps([kind], ALONE_WHY[kind]),
     hint: 'Comprends les deux idées, puis regarde la ponctuation autour du trou.',
-    steps: [
-      'Traduis toi-même les deux idées de la phrase.',
-      'Regarde le signe avant le trou, puis le signe après le trou.',
-      `Écris : **${kind}**.`,
-    ],
+    steps: ['Traduis toi-même les deux idées de la phrase.', ALONE_RULE, `Écris : **${kind}**.`],
   };
 }
 
@@ -199,11 +197,7 @@ function linkDocument(rng: Rng): QuestionDraft {
     ),
     answer: { kind: 'cloze', parts: numbered(rows.length), blanks: blanksOf(rows.map((r) => [r.link])) },
     hint: 'Pour chaque trou, comprends les deux idées, puis regarde la ponctuation.',
-    steps: [
-      'Traduis toi-même les deux idées de chaque phrase.',
-      'Regarde le signe avant chaque trou, puis le signe après.',
-      ok(rows.map((r) => r.link)),
-    ],
+    steps: ['Traduis toi-même les deux idées de chaque phrase.', ALONE_RULE, ok(rows.map((r) => r.link))],
   };
 }
 
@@ -270,7 +264,9 @@ export type Plan = 'foreground' | 'background';
 const PLAN_FR: Readonly<Record<Plan, string>> = { foreground: 'au premier plan', background: 'à l’arrière-plan' };
 const otherPlan = (p: Plan): Plan => (p === 'foreground' ? 'background' : 'foreground');
 const pickPlan = (rng: Rng): Plan => (coin(rng) ? 'foreground' : 'background');
-const PLAN_RULE = 'Retiens : le premier plan est devant, l’arrière-plan est au fond.';
+const PLAN_RULE = 'Retiens : foreground, c’est le devant ; background, c’est le fond.';
+/** L’expression seule ou suivie de « of the picture ». */
+const planForms = (plan: Plan) => [`in the ${plan}`, `in the ${plan} of the picture`];
 const WHY_PLAN = 'C’est l’autre plan : vérifie si l’on parle du devant ou du fond.';
 const WHY_PREP = 'L’expression commence par in the.';
 const sentence = (t: Thing, plan: Plan) => `There is a ${t.en} in the ${plan}.`;
@@ -332,7 +328,7 @@ function planWord(rng: Rng): QuestionDraft {
 function planPhrase(rng: Rng): QuestionDraft {
   const t = rng.pick(THINGS);
   const plan = pickPlan(rng);
-  const accepted = [`in the ${plan}`];
+  const accepted = planForms(plan);
   return {
     prompt: `Écris « ${PLAN_FR[plan]} » en anglais, avec l’expression du cours : « There is a ${t.en} … . »`,
     answer: typed(accepted),
@@ -346,6 +342,9 @@ function planPhrase(rng: Rng): QuestionDraft {
     steps: [PLAN_RULE, 'Commence par in the, puis ajoute le nom du plan.', `Écris : **${at(accepted, 0)}**.`],
   };
 }
+
+/** En tête de phrase, la virgule après l’expression de lieu est correcte aussi. */
+const withComma = (forms: readonly string[]) => forms.flatMap((f) => [f, `${f},`]);
 
 function planDocument(rng: Rng): QuestionDraft {
   const [first, second] = some(rng, THINGS, 2) as [Thing, Thing];
@@ -364,7 +363,12 @@ function planDocument(rng: Rng): QuestionDraft {
     answer: {
       kind: 'cloze',
       parts: ['', ' there ', ` ${at(things, 0)}. `, ' there ', ` ${at(things, 1)}.`],
-      blanks: blanksOf([[`in the ${at(plans, 0)}`], [at(verbs, 0)], [`in the ${at(plans, 1)}`], [at(verbs, 1)]]),
+      blanks: blanksOf([
+        withComma(planForms(at(plans, 0))),
+        [at(verbs, 0)],
+        withComma(planForms(at(plans, 1))),
+        [at(verbs, 1)],
+      ]),
     },
     hint: 'Compte les objets avant de choisir le verbe.',
     steps: [
@@ -417,11 +421,27 @@ const spot = (word: Spot['word'], fr: string, phrase: string, ...more: string[])
   word,
   fr,
   phrase,
-  accepted: [phrase, ...more].flatMap((p) => [p, `${p} of the picture`]),
+  accepted: [phrase, ...more].flatMap((p) => [p, `${p} of the picture`, `${p} of the photo`]),
 });
 export const SPOTS: readonly Spot[] = [
-  spot('left', 'à gauche', 'on the left', 'on the left side', 'on the left-hand side', 'to the left'),
-  spot('right', 'à droite', 'on the right', 'on the right side', 'on the right-hand side', 'to the right'),
+  spot(
+    'left',
+    'à gauche',
+    'on the left',
+    'on the left side',
+    'on the left-hand side',
+    'on the left hand side',
+    'to the left',
+  ),
+  spot(
+    'right',
+    'à droite',
+    'on the right',
+    'on the right side',
+    'on the right-hand side',
+    'on the right hand side',
+    'to the right',
+  ),
   spot('top', 'en haut', 'at the top'),
   spot('bottom', 'en bas', 'at the bottom'),
 ];
@@ -436,6 +456,7 @@ export const OBJECTS: readonly (readonly [en: string, the: string])[] = [
   ['The clock', 'l’horloge'],
 ];
 const SPOT_RULE = 'Retiens : on the pour un côté, at the pour le haut ou le bas.';
+const SPOT_WORDS = 'Retiens : left, la gauche ; right, la droite ; top, le haut ; bottom, le bas.';
 const WHY_SPOT = 'Cette expression désigne une autre position.';
 const WHY_IN = 'Pour un côté d’une image on dit on the ; pour le haut ou le bas, at the.';
 const prep = (s: Spot) => s.phrase.split(' ')[0] ?? '';
@@ -459,11 +480,7 @@ function spotMeaning(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Concentre-toi sur le dernier mot de la phrase.',
-    steps: [
-      'Regarde le dernier mot de la phrase.',
-      'Associe ce mot à un côté ou à une hauteur.',
-      `Choisis : **${s.fr}**.`,
-    ],
+    steps: ['Regarde le dernier mot de la phrase.', SPOT_WORDS, `Choisis : **${s.fr}**.`],
   };
 }
 
@@ -481,7 +498,7 @@ function spotPick(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Cherche d’abord si la consigne parle d’un côté ou d’une hauteur.',
-    steps: [SPOT_RULE, 'Retrouve le mot qui désigne la position demandée.', `Choisis : **${good}**`],
+    steps: [SPOT_RULE, SPOT_WORDS, `Choisis : **${good}**`],
   };
 }
 
@@ -508,7 +525,7 @@ function spotPhrase(rng: Rng): QuestionDraft {
   const s = rng.pick(SPOTS);
   const [en] = rng.pick(OBJECTS);
   return {
-    prompt: `Écris « ${s.fr} » en anglais pour finir la phrase : « ${en} is … . »`,
+    prompt: `Écris « ${s.fr} » avec l’expression anglaise du cours : « ${en} is … . »`,
     answer: typed(s.accepted),
     traps: textTraps(s.accepted, [
       { text: `in the ${s.word}`, why: WHY_IN },
@@ -526,12 +543,12 @@ function spotDocument(rng: Rng): QuestionDraft {
   const items = some(rng, OBJECTS, 4);
   const rows = rng.shuffle([
     ...sides.map((s) => ({ fr: s.fr, accepted: [...s.accepted], first: s.phrase })),
-    { fr: PLAN_FR[plan], accepted: [`in the ${plan}`], first: `in the ${plan}` },
+    { fr: PLAN_FR[plan], accepted: planForms(plan), first: `in the ${plan}` },
   ]);
   const parts = rows.map((_, i) => `${i === 0 ? '' : '. '}${at(items, i)[0]} is `);
   parts.push('.');
   return {
-    prompt: 'Lis la description de l’image, puis écris en anglais la position de chaque élément.',
+    prompt: 'Lis la description de l’image, puis écris chaque position avec les expressions anglaises du cours.',
     figure: document(
       'Description de l’image',
       rows.map((r, i) => `${r.fr} : ${at(items, i)[1]}.`),
@@ -623,7 +640,7 @@ export const CASES: readonly Case[] = [
   ),
 ];
 const WHY_DEGREE: Readonly<Record<Degree | 'many', string>> = {
-  very: 'very veut dire « très », et non « trop ». On ne l’emploie pas devant than, qui veut dire « que ».',
+  very: 'very veut dire « très ». On ne l’emploie pas devant un comparatif, comme taller (plus grand).',
   too: 'too veut dire trop : plus que ce que l’on veut.',
   much: 'much renforce un comparatif, comme taller (plus grand), souvent suivi de than (que).',
   many: 'many compte des choses : il ne renforce pas un adjectif.',
@@ -633,7 +650,8 @@ const DEGREE_STEP: Readonly<Record<Degree, string>> = {
   very: 'Repère « très » dans la phrase française : la qualité est renforcée.',
   much: 'Repère « beaucoup plus » en français et than (que) en anglais.',
 };
-const DEGREE_RULE = 'Choisis selon le sens : très, trop, ou beaucoup plus.';
+const DEGREE_RULE = 'Retiens : very veut dire très, too trop, much beaucoup plus.';
+const COMPARATIVE_STEP = 'Pour « beaucoup plus », ajoute -er (small → smaller) ou more devant un mot long.';
 const caseSteps = (c: Case) => [DEGREE_STEP[c.degree], DEGREE_RULE, `Écris : **${c.degree}**.`];
 
 export interface Quality {
@@ -732,11 +750,7 @@ function degreeTranslate(rng: Rng): QuestionDraft {
     answer: typed(accepted),
     traps: textTraps(accepted, [...wrong, ...(q.comparative.startsWith('more') ? [] : extra)]),
     hint: 'Choisis d’abord le petit mot, puis la bonne forme du mot de base.',
-    steps: [
-      'Trouve le sens : très, trop ou beaucoup plus.',
-      'Pour « beaucoup plus », utilise la forme de comparaison de la qualité.',
-      `Écris : **${at(accepted, 0)}**.`,
-    ],
+    steps: ['Trouve le sens : très, trop ou beaucoup plus.', COMPARATIVE_STEP, `Écris : **${at(accepted, 0)}**.`],
   };
 }
 
@@ -755,11 +769,7 @@ function degreeDocument(rng: Rng): QuestionDraft {
     ),
     answer: { kind: 'cloze', parts: numbered(rows.length), blanks: blanksOf(answers.map((a) => [a])) },
     hint: 'Pour chaque trou, relis la phrase française, puis le mot de base.',
-    steps: [
-      'Pour chaque trou, trouve le sens : très, trop ou beaucoup plus.',
-      'Pour « beaucoup plus », utilise la forme de comparaison de la qualité.',
-      ok(answers),
-    ],
+    steps: ['Pour chaque trou, trouve le sens : très, trop ou beaucoup plus.', COMPARATIVE_STEP, ok(answers)],
   };
 }
 
@@ -778,7 +788,7 @@ const degreeSkill: Skill = {
   ],
   lesson: {
     memo: [
-      'Ces **adverbes de degré** dosent une qualité : very (très), too (trop).',
+      'Les **adverbes de degré** dosent une qualité, comme very (très) et too (trop).',
       'much (beaucoup) renforce un **comparatif** : much older.',
       'too dit plus que ce que l’on veut : « It is too dark. »',
     ],
