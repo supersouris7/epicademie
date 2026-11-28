@@ -6,10 +6,14 @@ import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import type { Level, Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
+import { RELECTURES } from './relectures.ts';
 import { PREUVES } from './se-reperer-sources.ts';
 import { EVENEMENTS, SKILLS, centuryOf, toRoman } from './se-reperer.ts';
 
 const LEVELS: readonly Level[] = [1, 2, 3, 4, 5];
+
+/** Notions reprises au programme 2026 ; « avant et après J.-C. » reste en version 1, inchangée. */
+const REPRISES = SKILLS.filter((s) => s.id !== 'hcm1-avant-apres-jc');
 
 const questions = (id: string, level: Level, count = 200): Question[] => {
   const s = SKILLS.find((x) => x.id === id)!;
@@ -24,10 +28,11 @@ const questions = (id: string, level: Level, count = 200): Question[] => {
 };
 
 describe('histoire cm1 — Se repérer dans le temps', () => {
-  it('propose les trois notions du CM1 (avant et après J.-C. est en 6e), en 5 niveaux', () => {
+  it('garde les quatre identifiants du chapitre (progression des élèves), en 5 niveaux', () => {
     expect(SKILLS.map((s) => s.id)).toEqual([
       'hcm1-siecles-romains',
       'hcm1-frise-chronologique',
+      'hcm1-avant-apres-jc',
       'hcm1-ordonner-evenements',
     ]);
     for (const s of SKILLS) expect(s.levels, s.id).toBe(5);
@@ -53,7 +58,7 @@ describe('histoire cm1 — Se repérer dans le temps', () => {
   });
 
   it('prévoit au moins deux erreurs typiques expliquées pour chaque choix et chaque saisie', () => {
-    for (const s of SKILLS) {
+    for (const s of REPRISES) {
       for (const q of LEVELS.flatMap((level) => questions(s.id, level))) {
         if (q.answer.kind !== 'choice' && q.answer.kind !== 'text') continue;
         expect(q.traps.length, q.prompt).toBeGreaterThanOrEqual(2);
@@ -162,6 +167,37 @@ describe('histoire cm1 — Se repérer dans le temps', () => {
     }
   });
 
+  it('siècles et frise : programme 2026, aucune référence au texte de 2020 ni à Charlemagne', () => {
+    for (const s of REPRISES) {
+      expect(s.lesson.source, s.id).toContain('BO n° 22 du 28 mai 2026');
+      expect(s.lesson.sources, s.id).toContain('hg-cycle3-2026');
+      expect(s.lesson.sources, s.id).not.toContain('cycle3-2020');
+      expect(s.sens?.[0]?.source, s.id).not.toBe('cycle3-2020');
+      const texte = LEVELS.flatMap((level) => questions(s.id, level));
+      expect(JSON.stringify([s.lesson, s.sens, texte]), s.id).not.toMatch(/Charlemagne|2020, version/);
+    }
+  });
+
+  it('niveau 5 de la frise : une seule note, tous les repères sont inventés', () => {
+    for (const q of questions('hcm1-frise-chronologique', 5)) {
+      const { lines } = q.figure as unknown as { lines: string[] };
+      expect(lines[0]).toBe('Ces repères sont inventés pour l’exercice.');
+    }
+  });
+
+  it('niveau 1 des siècles : l’indice des lettres renvoie au mémo sans classer la réponse', () => {
+    const lettres = questions('hcm1-siecles-romains', 1).filter((q) => q.prompt.includes('que vaut la lettre'));
+    expect(new Set(lettres.map((q) => q.prompt)).size).toBe(3);
+    for (const q of lettres) expect(q.hint, q.prompt).toBe('Souviens-toi des trois lettres du mémo.');
+  });
+
+  it('avant et après J.-C. : notion conservée en version 1, avec sa relecture', () => {
+    const jc = SKILLS.find((s) => s.id === 'hcm1-avant-apres-jc')!;
+    expect(jc.version).toBe(1);
+    expect(RELECTURES).toContainEqual(expect.objectContaining({ skillId: jc.id, version: 1, verdict: 'ok' }));
+    for (const level of LEVELS) expect(validateVariants(questions(jc.id, level)), `niveau ${level}`).toEqual([]);
+  });
+
   it('niveau 5 ordonner : cinq événements ou plus, sans date chiffrée, un seul ordre', () => {
     const repere: readonly (readonly [string, number])[] = [
       ['Christophe Colomb débarque', 1492],
@@ -235,7 +271,7 @@ describe('histoire cm1 — Se repérer dans le temps', () => {
   });
 
   it('repasse : mêmes identifiants, version 2, un sens conforme par notion', () => {
-    for (const s of SKILLS) {
+    for (const s of REPRISES) {
       expect(s.version, s.id).toBe(2);
       expect(s.sens?.length, s.id).toBe(1);
       expect(sensIssues(s), s.id).toEqual([]);
@@ -243,14 +279,14 @@ describe('histoire cm1 — Se repérer dans le temps', () => {
   });
 
   it('le détecteur ne signale plus rien', () => {
-    for (const s of SKILLS) {
+    for (const s of REPRISES) {
       const report = analyzeSkill(s, { id: 'hcm1-se-reperer', subject: 'histoire', grade: 'cm1' });
       expect({ id: s.id, counts: report.counts, words: report.words }).toEqual({ id: s.id, counts: {}, words: [] });
     }
   });
 
   it('la dernière bulle donne la réponse en gras, et l’indice ne la souffle pas', () => {
-    for (const s of SKILLS) {
+    for (const s of REPRISES) {
       for (const q of LEVELS.flatMap((level) => questions(s.id, level))) {
         expect(q.steps.at(-1), q.prompt).toContain('**');
         if (q.answer.kind !== 'choice') continue;

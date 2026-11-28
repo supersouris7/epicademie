@@ -26,5 +26,7 @@
 
 - `hcm1-reperes` « Des Gaulois à Napoléon » et `hcm1-avant-la-france` « Et avant la France ? » : ces repères ne sont plus
   au CM1.
+- `hcm1-avant-apres-jc` « Avant et après J.-C. » (chapitre `hcm1-se-reperer`) : conservée en l’état, en version 1,
+  pour ne pas perdre la progression des élèves ; elle cite le programme de 2020.
 - `hcm1-louis-ix` (Louis IX) ; dans `hcm1-revolution-empire`, l’exécution du roi, Napoléon Bonaparte et les héritages
   (le programme les place au CM2 à partir de 1792, applicable au CM2 à la rentrée 2027).
