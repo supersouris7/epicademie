@@ -123,6 +123,10 @@ const REPRISES = [
   'a4-pp-for-since',
   'a4-pp-ou-preterit',
   'a4-pp-ever-yet',
+  'acm1-like',
+  'acm1-can',
+  'acm1-sports-loisirs',
+  'acm1-animaux',
 ];
 
 describe('détecteur : catalogue', () => {
