@@ -26,6 +26,7 @@ import { F6_PRONOMS_GN } from './pronoms-gn-6e.ts';
 import { F6_PHRASE_COMPLEXE } from './phrase-complexe-6e.ts';
 import { F6_CONJUGAISON } from './conjugaison-6e.ts';
 import { F6_ACCORDS } from './accords-6e.ts';
+import { F6_VOCABULAIRE } from './vocabulaire-6e.ts';
 import { F6_ORTHOGRAPHE } from './orthographe-6e.ts';
 import { F6_LECTURE } from './lecture-6e.ts';
 
@@ -246,6 +247,14 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'orthographe',
     title: 'Les accords',
     skills: F6_ACCORDS,
+  },
+  {
+    id: 'f6-vocabulaire',
+    subject: 'francais',
+    grade: '6e',
+    domain: 'vocabulaire',
+    title: 'Vocabulaire',
+    skills: F6_VOCABULAIRE,
   },
   {
     id: 'f6-orthographe',

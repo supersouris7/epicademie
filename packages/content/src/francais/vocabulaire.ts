@@ -101,7 +101,8 @@ export function ecrire(
 }
 
 export const guillemets = (phrase: string, mot: string) => phrase.replace('{}', `« ${mot} »`);
-export const initiale = (mot: string) => `Il commence par « ${mot.charAt(0)} » et compte ${mot.length} lettres.`;
+export const initiale = (mot: string, debut: string = mot.charAt(0)) =>
+  `Il commence par « ${debut} » et compte ${mot.length} lettres.`;
 
 // ───────────────────────── 1. Synonymes ─────────────────────────
 
