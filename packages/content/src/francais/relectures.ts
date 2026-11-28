@@ -181,4 +181,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f6-sens-propre-figure', version: 1, lot: 'fr-6e-07', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'f6-champ-lexical', version: 1, lot: 'fr-6e-07', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'f6-mots-disciplines', version: 1, lot: 'fr-6e-07', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-radical-terminaison', version: 2, lot: 'rp-fr-cm1-07', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-present-ir', version: 2, lot: 'rp-fr-cm1-07', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-etre-avoir', version: 2, lot: 'rp-fr-cm1-07', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-present-irreguliers', version: 2, lot: 'rp-fr-cm1-07', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-present-variations', version: 2, lot: 'rp-fr-cm1-07', date: '2026-11-28', verdict: 'ok' },
 ];
