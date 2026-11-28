@@ -24,11 +24,10 @@ const questions = (id: string, level: Level, count = 200): Question[] => {
 };
 
 describe('histoire cm1 — Se repérer dans le temps', () => {
-  it('propose les quatre notions du référentiel, en 5 niveaux', () => {
+  it('propose les trois notions du CM1 (avant et après J.-C. est en 6e), en 5 niveaux', () => {
     expect(SKILLS.map((s) => s.id)).toEqual([
       'hcm1-siecles-romains',
       'hcm1-frise-chronologique',
-      'hcm1-avant-apres-jc',
       'hcm1-ordonner-evenements',
     ]);
     for (const s of SKILLS) expect(s.levels, s.id).toBe(5);
@@ -87,14 +86,6 @@ describe('histoire cm1 — Se repérer dans le temps', () => {
       expect(answer(`${c}e`), q.prompt).toBe(true);
       expect(answer(`${c + 1}e`), q.prompt).toBe(false);
       expect(answer(`${c - 1}e`), q.prompt).toBe(false);
-    }
-  });
-
-  it('avant J.-C., la date la plus ancienne est la plus grande', () => {
-    for (const q of questions('hcm1-avant-apres-jc', 2)) {
-      if (q.answer.kind !== 'choice') continue;
-      const value = (label: string) => (label.includes('av.') ? -1 : 1) * Number(/\d+/.exec(label)![0]);
-      expect(value(q.answer.options[q.answer.correct]!), q.prompt).toBe(Math.min(...q.answer.options.map(value)));
     }
   });
 
@@ -163,86 +154,83 @@ describe('histoire cm1 — Se repérer dans le temps', () => {
     }
   });
 
-  it('niveau 5 avant J.-C. : les réponses se déduisent des indices du texte', () => {
-    const modes = new Set<string>();
-    for (const q of questions('hcm1-avant-apres-jc', 5)) {
-      const { lines } = q.figure as unknown as { lines: string[] };
-      const years = new Map<string, number>();
-      for (let pass = 0; pass < 4; pass++) {
-        for (const l of lines) {
-          const given = /^(.+) date de (\d+) av\. J\.-C\.$/.exec(l);
-          if (given) years.set(given[1]!.toLowerCase(), Number(given[2]));
-          const rel = /^On a fabriqué (.+?) (\d+) ans (avant|après) (.+)\.$/.exec(l);
-          const ref = rel && years.get(rel[4]!);
-          if (rel && ref) years.set(rel[1]!, ref + (rel[3] === 'avant' ? 1 : -1) * Number(rel[2]));
-        }
-      }
-      expect(years.size, lines.join(' ')).toBe(4);
-      expect(Math.min(...years.values())).toBeGreaterThan(0);
-      modes.add(q.answer.kind);
-      if (q.answer.kind === 'order') {
-        const { items, correct } = q.answer;
-        const ordered = correct.map((i) => years.get(items[i]!.toLowerCase())!);
-        expect(ordered).toEqual([...ordered].sort((a, b) => b - a));
-        expect(new Set(ordered).size).toBe(4);
-      } else if (q.answer.kind === 'text') {
-        const name = /a-t-on fabriqué (.+?) \?/.exec(q.prompt)![1]!;
-        const year = years.get(name)!;
-        const expected = q.prompt.includes('siècle') ? `${toRoman(centuryOf(year))}e av. J.-C.` : String(year);
-        expect(check(q, { kind: 'text', text: expected }).correct, q.prompt).toBe(true);
-      }
-    }
-    expect([...modes].sort()).toEqual(['order', 'text']);
-  });
-
-  it('un siècle avant J.-C. écrit sans marqueur est refusé et expliqué', () => {
-    let checked = 0;
-    for (const level of [4, 5] as const) {
-      for (const q of questions('hcm1-avant-apres-jc', level)) {
-        if (q.answer.kind !== 'text' || !q.prompt.includes('siècle')) continue;
-        const roman = /\*\*([IVX]+)(?:er|e) siècle/.exec(q.steps.at(-1)!)![1]!;
-        const base = roman === 'I' ? 'Ier' : `${roman}e`;
-        for (const text of [base, `${base} siècle`, `le ${base} siècle`]) {
-          const result = check(q, { kind: 'text', text });
-          expect(result.correct, `${q.prompt} ${text}`).toBe(false);
-          expect(JSON.stringify(result), `${q.prompt} ${text}`).toContain('av. J.-C.');
-        }
-        for (const marker of ['av. J.-C.', 'avant J.-C.', 'avant Jésus-Christ', 'avant notre ère', 'av JC']) {
-          expect(check(q, { kind: 'text', text: `${base} siècle ${marker}` }).correct, marker).toBe(true);
-        }
-        checked++;
-      }
-    }
-    expect(checked).toBeGreaterThan(100);
-  });
-
   it('l’indice du niveau 4 ne nomme aucun événement à ranger', () => {
     for (const q of questions('hcm1-ordonner-evenements', 4)) {
-      expect(q.hint, q.prompt).not.toMatch(/empire|rois|Révolution|Charlemagne|Louis|Napoléon/i);
+      expect(q.hint, q.prompt).not.toMatch(
+        /Moyen Âge|Colomb|Vinci|Magellan|Nantes|Louis|Code noir|doléances|Bastille|privilèges|Déclaration|femmes/i,
+      );
     }
   });
 
   it('niveau 5 ordonner : cinq événements ou plus, sans date chiffrée, un seul ordre', () => {
-    const repere = ['Charlemagne', 'Louis IX', 'La Révolution', 'Napoléon'];
-    const bounds = [800, 1250, 1789, 1804];
+    const repere: readonly (readonly [string, number])[] = [
+      ['Christophe Colomb débarque', 1492],
+      ['L’édit de Nantes', 1598],
+      ['La Bastille est prise', 1789.53],
+      ['Les privilèges sont abolis', 1789.59],
+      ['La Déclaration des droits', 1789.65],
+      ['Des femmes marchent', 1789.76],
+    ];
     for (const q of questions('hcm1-ordonner-evenements', 5)) {
       if (q.answer.kind !== 'order') throw new Error('ordre attendu');
       const { lines } = q.figure as unknown as { lines: string[] };
       expect(lines.length).toBeGreaterThanOrEqual(5);
       expect(lines.join(' ')).not.toMatch(/\d/);
       const time = (label: string) => {
-        const known = repere.findIndex((r) => label.startsWith(r));
-        if (known >= 0) return bounds[known]!;
+        const known = repere.find(([r]) => label.startsWith(r));
+        if (known) return known[1];
         const line = lines.find((l) => l.includes(`inventé : « ${label} »`))!;
         const roman = /au ([IVX]+)e siècle/.exec(line)?.[1];
-        if (roman) return Array.from({ length: 21 }, (_, i) => i + 1).find((n) => toRoman(n) === roman)! * 100 - 50;
-        if (line.includes('avant le couronnement')) return 650;
-        return line.includes('après le couronnement') ? 1050 : 1500;
+        if (roman) {
+          const c = Array.from({ length: 21 }, (_, i) => i + 1).find((n) => toRoman(n) === roman)!;
+          // Le siècle indiqué tient en entier entre deux repères : sa place est unique.
+          expect([11, 12, 13, 14, 17], line).toContain(c);
+          return c === 17 ? 1650 : 1250;
+        }
+        if (line.includes('avant l’arrivée')) return 1250;
+        return line.includes('mais avant l’édit') ? 1550 : 1650;
       };
       const { items, correct } = q.answer;
       const ordered = correct.map((i) => time(items[i]!));
       expect(ordered, lines.join(' ')).toEqual([...ordered].sort((a, b) => a - b));
       expect(new Set(ordered).size).toBe(items.length);
+    }
+  });
+
+  it('ordonner : seuls les repères du CM1 2026 des quatre thèmes, cités du programme en vigueur', () => {
+    expect(EVENEMENTS.map((e) => e.date)).toEqual([
+      'du XIe au XIIIe siècle',
+      'en 1492',
+      'en 1515',
+      'de 1519 à 1522',
+      'en 1598',
+      'en 1643',
+      'en 1685',
+      'au printemps 1789',
+      'le 14 juillet 1789',
+      'dans la nuit du 4 août 1789',
+      'le 26 août 1789',
+      'les 5 et 6 octobre 1789',
+    ]);
+    for (const e of EVENEMENTS) expect(e.preuve.source, e.label).toBe('hg-cycle3-2026');
+    const skill = SKILLS.find((x) => x.id === 'hcm1-ordonner-evenements')!;
+    expect(skill.lesson.sources).toContain('hg-cycle3-2026');
+    expect(skill.lesson.sources).not.toContain('cycle3-2020');
+    const texte = LEVELS.flatMap((level) => questions(skill.id, level));
+    expect(JSON.stringify([skill.lesson, texte])).not.toMatch(/Charlemagne|Louis IX|Napoléon|empire romain|J\.-C/);
+  });
+
+  it('ordonner : les explications ne citent aucune date absente de la question, deux ou trois par bulle', () => {
+    for (const level of [1, 2, 3, 4] as const) {
+      for (const q of questions('hcm1-ordonner-evenements', level)) {
+        // Au niveau 4, les dates sont justement à retrouver : seule la charge des bulles est contrôlée.
+        for (const step of q.steps) expect(step.match(/\b1[0-9]{3}\b/g)?.length ?? 0, step).toBeLessThanOrEqual(3);
+        if (level === 4 || q.answer.kind === 'match') continue;
+        const shown = JSON.stringify([q.prompt, q.answer]);
+        for (const step of q.steps) {
+          for (const date of step.match(/\b1[0-9]{3}\b|\b[IVX]+e\b/g) ?? []) expect(shown, step).toContain(date);
+        }
+      }
     }
   });
 

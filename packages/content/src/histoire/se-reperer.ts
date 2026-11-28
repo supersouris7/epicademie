@@ -7,18 +7,20 @@ import { PREUVES, type Preuve } from './se-reperer-sources.ts';
 
 /**
  * CM1, « Se repérer dans le temps » (lot hi-cm1-04) : compétence du programme d'histoire du cycle 3 travaillée
- * sur quatre notions. Les dates tirées au sort servent à s'entraîner ; les faits historiques sont ceux de
+ * sur trois notions. Les dates tirées au sort servent à s'entraîner ; les faits historiques sont ceux de
  * `PREUVES`, avec leur citation exacte. Les textes à lire du niveau 5 sont écrits pour l'exercice.
  */
 
-const PROG = 'Programme du cycle 3 (BOEN n° 31 du 30 juillet 2020, version 2023), histoire, classe de CM1';
+const PROG = {
+  texte: 'Programme du cycle 3 (BOEN n° 31 du 30 juillet 2020, version 2023), histoire, classe de CM1',
+  source: 'cycle3-2020',
+};
+/** « Ordonner » suit les repères du programme en vigueur au CM1 (docs/contenus/referentiel/histoire-cm1.md). */
+const PROG_2026 = {
+  texte: 'Programme d’histoire-géographie du cycle 3 (BO n° 22 du 28 mai 2026), histoire, classe de CM1',
+  source: 'hg-cycle3-2026',
+};
 const CREDIT = 'Texte écrit pour l’exercice.';
-/**
- * « Avant et après J.-C. » ne figure pas dans les repères du CM1 : la notion, déjà livrée, est gardée au titre de la
- * compétence « Se repérer dans le temps » du cycle 3 (`PREUVES.frise` : « le lexique relatif au découpage du temps »).
- */
-const PROG_LEXIQUE =
-  'Programme du cycle 3 (BOEN n° 31 du 30 juillet 2020, version 2023), histoire, compétence « Se repérer dans le temps » : lexique relatif au découpage du temps';
 
 /** Élément d'indice connu (un indice hors liste serait un bug de génération). */
 export function at<T>(items: readonly T[], i: number): T {
@@ -51,7 +53,7 @@ export function toRoman(n: number): string {
 /** Erreur d'écriture : on ajoute les lettres sans jamais retirer (IIII, VIIII). */
 const additive = (n: number) => 'X'.repeat(Math.floor(n / 10)) + (n % 10 >= 5 ? 'V' : '') + 'I'.repeat(n % 5);
 
-/** Siècle d'une année (avant comme après J.-C.) : le Ier va de 1 à 100. */
+/** Siècle d'une année : le Ier va de 1 à 100. */
 export const centuryOf = (year: number) => Math.ceil(year / 100);
 
 export const siecle = (c: number) => (c === 1 ? 'Ier' : `${toRoman(c)}e`);
@@ -65,10 +67,6 @@ export function siecleForms(c: number): string[] {
       : [`${roman}e`, `${c}e`, roman, String(c), `${roman}ème`, `${c}ème`, `${roman}eme`, `${c}eme`];
   return base.flatMap((f) => [f, `${f} siècle`, `${f} siecle`]);
 }
-
-/** Année écrite à la française : « 1 000 » n'est pas utilisé pour une date. */
-const annee = (y: number) => (y < 0 ? `${-y} av. J.-C.` : `${y}`);
-const apresJc = (y: number) => (y < 0 ? annee(y) : `${y} apr. J.-C.`);
 
 export const liste = (items: readonly string[]) => `${items.slice(0, -1).join(', ')} et ${items.at(-1) ?? ''}`;
 
@@ -172,8 +170,8 @@ interface Contenu {
   readonly memo: readonly Rich[];
   readonly sens: Sens;
   readonly preuves: readonly Preuve[];
-  /** Référence au programme, si elle diffère de celle du chapitre. */
-  readonly programme?: string;
+  /** Référence au programme et son identifiant au registre, s’ils diffèrent de ceux du chapitre. */
+  readonly programme?: { readonly texte: string; readonly source: string };
 }
 
 function skill(
@@ -190,8 +188,8 @@ function skill(
     sens: [sens],
     lesson: {
       memo,
-      source: programme,
-      sources: [...new Set(['cycle3-2020', sens.source, ...preuves.map((p) => p.source)])],
+      source: programme.texte,
+      sources: [...new Set([programme.source, sens.source, ...preuves.map((p) => p.source)])],
     },
     generate: (rng: Rng, level: Level) => at(levels, level - 1)(rng),
   };
@@ -876,322 +874,7 @@ function friseSiecle(rng: Rng): QuestionDraft {
 
 const frise5: Generator = (rng) => (rng.int(0, 1) === 0 ? friseDuree(rng) : friseSiecle(rng));
 
-// ——— Notion 3 : avant et après J.-C. ———
-
-const FAITS_JC: readonly FaitSimple[] = [
-  {
-    q: 'Que veut dire « av. J.-C. » ?',
-    a: 'avant Jésus-Christ',
-    wrong: [
-      { label: 'après Jésus-Christ', why: '« Après » s’abrège « apr. », et non « av. ».' },
-      { label: 'avant Jules César', why: 'Les lettres J.-C. désignent Jésus-Christ, pas Jules César.' },
-    ],
-    hint: 'Les lettres a et v commencent un petit mot de temps.',
-    how: ['Regarde les deux premières lettres : a et v.', 'Rappelle-toi ce que veulent dire les lettres J.-C.'],
-  },
-  {
-    q: 'Que veut dire « apr. J.-C. » ?',
-    a: 'après Jésus-Christ',
-    wrong: [
-      { label: 'avant Jésus-Christ', why: '« Avant » s’abrège « av. », et non « apr. ».' },
-      { label: 'après Jules César', why: 'Les lettres J.-C. désignent Jésus-Christ, pas Jules César.' },
-    ],
-    hint: 'Les lettres a, p et r commencent un petit mot de temps.',
-    how: ['Regarde les trois premières lettres : a, p et r.', 'Rappelle-toi ce que veulent dire les lettres J.-C.'],
-  },
-  {
-    q: 'À quel moment commence l’ère chrétienne ?',
-    a: 'à la date supposée de la naissance de Jésus-Christ',
-    wrong: [
-      { label: 'au couronnement de Charlemagne', why: 'Charlemagne est couronné en 800 : l’ère a déjà commencé.' },
-      { label: 'au début de la Révolution', why: 'La Révolution commence en 1789, bien après le début de l’ère.' },
-    ],
-    hint: 'Pense à ce que veut dire le mot « chrétienne ».',
-    how: ['Cherche le nom caché dans le mot « chrétienne ».', 'Choisis le point de départ du compte des années.'],
-  },
-  {
-    q: 'Quelle expression veut dire la même chose que « avant Jésus-Christ » ?',
-    a: 'avant notre ère',
-    wrong: [
-      { label: 'de notre ère', why: '« De notre ère » désigne le temps après le point de départ.' },
-      { label: 'à notre époque', why: '« À notre époque » veut dire aujourd’hui.' },
-    ],
-    hint: 'Cherche l’expression qui parle du temps d’avant le point de départ.',
-    how: ['Repère le petit mot « avant » dans la question.', 'Choisis l’expression qui garde ce mot.'],
-  },
-];
-
-/** Deux dates avant et deux après J.-C., toutes distinctes. */
-function datesMelangees(rng: Rng): number[] {
-  const avant = distinctYears(rng, 2, 100, 200).map((y) => -y);
-  return rng.shuffle([...avant, ...distinctYears(rng, 2, 100, 200)]);
-}
-
-/** « 400 avant », « 150 après » : la forme courte des bulles. */
-const court = (y: number) => (y < 0 ? `${-y} avant` : `${y} après`);
-
-/** Écritures justes d’« avant J.-C. » après un nombre ou un siècle. */
-const SUFFIXES_AV = [
-  'av. J.-C.',
-  'av J.-C.',
-  'av. JC',
-  'av JC',
-  'av. J.C.',
-  'av J.C.',
-  'avant J.-C.',
-  'avant J.C.',
-  'avant JC',
-  'avant Jésus-Christ',
-  'avant Jésus Christ',
-  'avant Jesus-Christ',
-  'avant notre ère',
-  'avant notre ere',
-] as const;
-
-const avecAvant = (forms: readonly string[]) => {
-  // Le point final d’« av. J.-C. » est souvent oublié : la réponse reste juste.
-  const suffixes = SUFFIXES_AV.flatMap((s) => (s.endsWith('.') ? [s, s.slice(0, -1)] : [s]));
-  return forms.flatMap((f) => suffixes.map((s) => `${f} ${s}`));
-};
-
-/** L’année demandée « avant J.-C. » peut s’écrire seule : le nombre ne change pas de sens dans la réponse. */
-const anneeAvantForms = (y: number) => [String(y), ...avecAvant([String(y)])];
-
-/** Un siècle écrit sans « av. J.-C. » désigne un siècle après J.-C. : il est refusé. */
-const siecleAvantForms = (c: number) => avecAvant(ecrituresSiecle(c));
-
-const sansMarqueur = (c: number) =>
-  ecrituresSiecle(c).map((t) => [t, 'Ajoute « av. J.-C. » : sans ces mots, ton siècle est placé après J.-C.'] as const);
-
-/** Siècles voisins, la confusion classique. */
-const siecleAvantPieges = (c: number, why: string) =>
-  [c - 1, c + 1].flatMap((w) =>
-    [siecle(w), `${w}e`, `${siecle(w)} siècle`, `${siecle(w)} siècle av. J.-C.`].map((t) => [t, why] as const),
-  );
-
-const jc1: Generator = (rng) => {
-  if (rng.int(0, 1) === 0) return fait(rng, rng.pick(FAITS_JC));
-  const year = rng.int(1, 9) * 100;
-  const others = rng.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9].map((x) => x * 100 + 50)).slice(0, 2);
-  const answer = `${year} av. J.-C.`;
-  return {
-    prompt: 'Choisis la date placée avant Jésus-Christ.',
-    ...choice(
-      rng,
-      answer,
-      others.map((y) => ({ label: `${y} apr. J.-C.`, why: '« apr. » veut dire après : cette date est après.' })),
-    ),
-    hint: 'Lis les petites lettres écrites après chaque nombre.',
-    steps: [
-      'Cherche les lettres « av » : elles veulent dire avant.',
-      'Écarte les dates notées « apr ».',
-      retiens(answer),
-    ],
-    targetSeconds: 25,
-  };
-};
-
-const jc2: Generator = (rng) => {
-  const dates = datesMelangees(rng);
-  const oldest = Math.min(...dates);
-  return {
-    prompt: 'Attention aux pièges ! Quelle date est la plus ancienne ?',
-    ...choice(
-      rng,
-      apresJc(oldest),
-      dates
-        .filter((d) => d !== oldest)
-        .map((d) => ({
-          label: apresJc(d),
-          why:
-            d < 0
-              ? 'Avant J.-C., plus le nombre est grand, plus la date est ancienne.'
-              : 'Une date avant J.-C. est plus ancienne.',
-        })),
-    ),
-    hint: 'Regarde d’abord les dates avant J.-C. Elles se comptent à rebours.',
-    steps: [
-      'Garde les dates notées « av » : elles sont les plus anciennes.',
-      'Compare leurs nombres : choisis le plus grand, car on compte à rebours.',
-      retiens(apresJc(oldest)),
-    ],
-    targetSeconds: 30,
-  };
-};
-
-const jc3: Generator = (rng) => {
-  const dates = datesMelangees(rng);
-  const sorted = [...dates].sort((a, b) => a - b);
-  const q = ranger(
-    rng,
-    point(`Range ces dates, de la plus ancienne à la plus récente : ${liste(dates.map(apresJc))}`),
-    dates.map((d) => ({ label: apresJc(d), t: d })),
-    'Place d’abord toutes les dates avant J.-C.',
-    '',
-  );
-  return {
-    ...q,
-    steps: [
-      'Place d’abord les dates « avant », du plus grand nombre au plus petit.',
-      'Ajoute ensuite les dates « après », du plus petit au plus grand.',
-      rangeAinsi(sorted.map(court)),
-    ],
-  };
-};
-
-const jc4: Generator = (rng) => {
-  if (rng.int(0, 1) === 0) {
-    const recent = rng.int(1, 4) * 100;
-    const ancien = recent + rng.int(1, 5) * 100 + 50;
-    const gap = ancien - recent;
-    return saisie(
-      `Calcule : combien d’années séparent ${ancien} av. J.-C. et ${recent} av. J.-C. ?`,
-      ecrituresDuree(gap, 'ans'),
-      [
-        [String(ancien + recent), 'Les deux dates sont du même côté : on soustrait, on n’ajoute pas.'],
-        [String(gap + 100), 'Cent ans de trop : refais la soustraction.'],
-        [String(ancien), 'C’est la date elle-même. Cherche la durée entre les deux.'],
-      ],
-      'Les deux dates sont avant J.-C. Cherche l’écart entre les deux nombres.',
-      [
-        'Vérifie que les deux dates sont avant J.-C.',
-        'Soustrais le petit nombre du grand nombre.',
-        `Calcule : ${ancien} − ${recent} = ${gap}.`,
-        retiens(`${gap} ans`),
-      ],
-    );
-  }
-  const year = rng.int(0, 2) === 0 ? rng.int(2, 9) * 100 : rng.int(101, 999);
-  const c = centuryOf(year);
-  return saisie(
-    `Trouve le siècle de l’année ${year} av. J.-C. Écris-le avec « av. J.-C. ».`,
-    siecleAvantForms(c),
-    [
-      ...sansMarqueur(c),
-      ...siecleAvantPieges(c, 'Ce n’est pas ce siècle. Avant J.-C., le Ier va de 100 à 1, le IIe de 200 à 101.'),
-    ],
-    'Avant J.-C., le Ier siècle va de 100 à 1. Continue à rebours.',
-    [
-      'Compte à rebours : le Ier siècle va de 100 à 1.',
-      year % 100 === 0
-        ? `Sache que le ${siecle(c)} siècle av. J.-C. commence en ${year}.`
-        : `Efface les deux derniers chiffres de ${year}, puis ajoute 1.`,
-      `Vérifie : le ${siecle(c)} siècle va de ${c * 100} à ${(c - 1) * 100 + 1}.`,
-      retiens(`${siecle(c)} siècle av. J.-C.`),
-    ],
-  );
-};
-
-interface Objet {
-  readonly nom: string;
-  /** Année avant J.-C. (nombre positif). */
-  readonly year: number;
-}
-
-/**
- * Niveau 5 : une seule date est donnée, les autres se déduisent du texte. Tout reste avant J.-C. : aucune durée
- * n’est calculée à cheval sur le changement d’ère.
- */
-const jc5: Generator = (rng) => {
-  const [n0, n1, n2, n3] = rng.shuffle([
-    'l’amphore',
-    'la statue',
-    'le vase',
-    'la tablette',
-    'la lampe',
-    'la coupe',
-  ]) as [string, string, string, string];
-  const base = rng.int(5, 9) * 50;
-  const d1 = rng.int(1, 4) * 50;
-  const d2 = rng.int(1, 4) * 50;
-  const d3 = rng.int(1, 3) * 50;
-  const repere: Objet = { nom: n0, year: base };
-  const avant: Objet = { nom: n1, year: base + d1 };
-  const apres: Objet = { nom: n2, year: base - d2 };
-  // Deux calculs à enchaîner.
-  const chaine: Objet = { nom: n3, year: base + d1 + d3 };
-  const maj = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-  const av = (y: number) => `${y} av. J.-C.`;
-  const figure = {
-    kind: 'document' as const,
-    title: 'Quatre objets imaginaires au musée',
-    lines: rng.shuffle([
-      point(`${maj(repere.nom)} date de ${av(repere.year)}`),
-      `On a fabriqué ${avant.nom} ${d1} ans avant ${repere.nom}.`,
-      `On a fabriqué ${apres.nom} ${d2} ans après ${repere.nom}.`,
-      `On a fabriqué ${chaine.nom} ${d3} ans avant ${avant.nom}.`,
-    ]),
-    credit: CREDIT,
-  };
-  const depart = `Pars de la seule date donnée : ${base}.`;
-  const calculAvant = `Ajoute pour « avant » : ${base} + ${d1} = ${avant.year} (${avant.nom}).`;
-  const calculChaine = `Ajoute encore : ${avant.year} + ${d3} = ${chaine.year} (${chaine.nom}).`;
-  const hint = 'Pars de la seule date donnée. Avant J.-C., les années se comptent à rebours.';
-  const mode = rng.pick(['annee', 'siecle', 'ranger'] as const);
-  if (mode === 'ranger') {
-    const tous = [repere, avant, apres, chaine];
-    const q = ranger(
-      rng,
-      'Lis le texte, puis range ces objets, du plus ancien au plus récent.',
-      tous.map((o) => ({ label: maj(o.nom), t: -o.year })),
-      hint,
-      '',
-    );
-    return {
-      ...q,
-      steps: [
-        depart,
-        `Ajoute pour « avant » : ${base} + ${d1} = ${avant.year}, puis ${avant.year} + ${d3} = ${chaine.year}.`,
-        `Enlève pour « après » : ${base} − ${d2} = ${apres.year}.`,
-        `Range du plus grand nombre au plus petit : **${[...tous]
-          .sort((a, b) => b.year - a.year)
-          .map((o) => maj(o.nom))
-          .join(' → ')}**.`,
-      ],
-      figure,
-      targetSeconds: 90,
-    };
-  }
-  if (mode === 'annee') {
-    const y = chaine.year;
-    const q = saisie(
-      `Lis le texte, puis réponds. En quelle année avant J.-C. a-t-on fabriqué ${chaine.nom} ?`,
-      anneeAvantForms(y),
-      [
-        [String(avant.year - d3), 'Avant J.-C., « plus tôt » veut dire un nombre plus grand : on ajoute.'],
-        [String(avant.year), `C’est la date pour ${avant.nom}. Il reste un calcul.`],
-        [String(base + d3), `Tu n’es pas parti du bon objet. Le texte compare avec ${avant.nom}.`],
-      ],
-      hint,
-      [depart, calculAvant, calculChaine, retiens(av(y))],
-    );
-    return { ...q, figure, targetSeconds: 90 };
-  }
-  const target = rng.pick([avant, chaine]);
-  const c = centuryOf(target.year);
-  const calcul = target === chaine ? `Ajoute pour « avant » : ${base} + ${d1} + ${d3} = ${target.year}.` : calculAvant;
-  const q = saisie(
-    `Lis le texte. Dans quel siècle a-t-on fabriqué ${target.nom} ? Ajoute « av. J.-C. ».`,
-    siecleAvantForms(c),
-    [
-      ...sansMarqueur(c),
-      ...siecleAvantPieges(
-        c,
-        `Calcule d’abord l’année. Avant J.-C., le Ier siècle va de 100 à 1, le IIe de 200 à 101.`,
-      ),
-    ],
-    hint,
-    [
-      depart,
-      calcul,
-      `Trouve le siècle : le ${siecle(c)} va de ${c * 100} à ${(c - 1) * 100 + 1}.`,
-      retiens(`${siecle(c)} siècle av. J.-C.`),
-    ],
-  );
-  return { ...q, figure, targetSeconds: 90 };
-};
-
-// ——— Notion 4 : ordonner des événements ———
+// ——— Notion 3 : ordonner des événements ———
 
 interface Evenement extends Repere {
   /** Nom court, pour l’énoncé et les bulles. */
@@ -1201,62 +884,113 @@ interface Evenement extends Repere {
   readonly preuve: Preuve;
 }
 
-const MIGRATIONS: Evenement = {
-  court: 'les peuples venus de l’est',
-  label: 'Des peuples venus de l’est commencent à s’installer dans l’empire romain',
-  date: 'à partir du IVe siècle',
-  t: 350,
-  preuve: PREUVES.migrations,
-};
-const CHUTE: Evenement = {
-  court: 'la chute de l’empire romain d’Occident',
-  label: 'L’empire romain d’Occident s’effondre',
-  date: 'vers la fin du Ve siècle',
-  t: 480,
-  preuve: PREUVES.migrations,
-};
-const CHARLEMAGNE: Evenement = {
-  court: 'Charlemagne',
-  label: 'Charlemagne est couronné empereur',
-  date: 'en 800',
-  t: 800,
-  preuve: PREUVES.charlemagne,
-};
-const LOUIS_IX: Evenement = {
-  court: 'Louis IX',
-  label: 'Louis IX est roi',
-  date: 'au XIIIe siècle',
-  t: 1250,
-  preuve: PREUVES.louisIx,
-};
-const REVOLUTION: Evenement = {
-  court: 'la Révolution',
-  label: 'La Révolution commence',
-  date: 'en 1789',
-  t: 1789,
-  preuve: PREUVES.revolution,
-};
-const NAPOLEON: Evenement = {
-  court: 'Napoléon',
-  label: 'Napoléon est proclamé empereur des Français',
-  date: 'en 1804',
-  t: 1804,
-  preuve: PREUVES.napoleon,
-};
+const evenement = (court: string, label: string, date: string, t: number, preuve: Preuve): Evenement => ({
+  court,
+  label,
+  date,
+  t,
+  preuve,
+});
 
-export const EVENEMENTS: readonly Evenement[] = [MIGRATIONS, CHUTE, CHARLEMAGNE, LOUIS_IX, REVOLUTION, NAPOLEON];
+// Les seuls repères des quatre thèmes du CM1 (programme 2026) ; `t` ne sert qu’à ranger.
+const PERIODE = evenement(
+  'la période étudiée du Moyen Âge',
+  'La période du Moyen Âge que tu étudies',
+  'du XIe au XIIIe siècle',
+  1150,
+  PREUVES.moyenAge,
+);
+const COLOMB = evenement(
+  'Christophe Colomb',
+  'Christophe Colomb débarque en Amérique',
+  'en 1492',
+  1492,
+  PREUVES.colomb,
+);
+const VINCI = evenement(
+  'Léonard de Vinci',
+  'Léonard de Vinci commence son séjour en France',
+  'en 1515',
+  1515,
+  PREUVES.vinci,
+);
+const MAGELLAN = evenement(
+  'l’expédition de Magellan',
+  'L’expédition de Magellan fait le tour du monde',
+  'de 1519 à 1522',
+  1519.5,
+  PREUVES.magellan,
+);
+const NANTES = evenement('l’édit de Nantes', 'L’édit de Nantes', 'en 1598', 1598, PREUVES.nantes);
+const LOUIS_XIV = evenement(
+  'le début du règne de Louis XIV',
+  'Le règne de Louis XIV commence',
+  'en 1643',
+  1643,
+  PREUVES.louisXiv,
+);
+const CODE_NOIR = evenement('le « Code noir »', 'L’édit royal appelé « Code noir »', 'en 1685', 1685, PREUVES.codeNoir);
+const DOLEANCES = evenement(
+  'les cahiers de doléances',
+  'Les cahiers de doléances sont rédigés',
+  'au printemps 1789',
+  1789.3,
+  PREUVES.doleances,
+);
+const BASTILLE = evenement(
+  'la prise de la Bastille',
+  'La Bastille est prise',
+  'le 14 juillet 1789',
+  1789.53,
+  PREUVES.bastille,
+);
+const PRIVILEGES = evenement(
+  'l’abolition des privilèges',
+  'Les privilèges sont abolis',
+  'dans la nuit du 4 août 1789',
+  1789.59,
+  PREUVES.privileges,
+);
+const DECLARATION = evenement(
+  'la Déclaration des droits',
+  'La Déclaration des droits de l’homme et du citoyen',
+  'le 26 août 1789',
+  1789.65,
+  PREUVES.declaration,
+);
+const MARCHE = evenement(
+  'la marche des femmes',
+  'Des femmes marchent sur Versailles',
+  'les 5 et 6 octobre 1789',
+  1789.76,
+  PREUVES.marche,
+);
+
+const AVANT_1789 = [PERIODE, COLOMB, VINCI, MAGELLAN, NANTES, LOUIS_XIV, CODE_NOIR] as const;
+const ANNEE_1789 = [DOLEANCES, BASTILLE, PRIVILEGES, DECLARATION, MARCHE] as const;
+/** Un groupe par siècle : au niveau 1, les trois propositions sont éloignées dans le temps. */
+const GROUPES: readonly (readonly Evenement[])[] = [
+  [PERIODE],
+  [COLOMB],
+  [VINCI, MAGELLAN, NANTES],
+  [LOUIS_XIV, CODE_NOIR],
+  ANNEE_1789,
+];
+
+export const EVENEMENTS: readonly Evenement[] = [...AVANT_1789, ...ANNEE_1789];
+
+/** Niveaux 2 à 4 : un seul événement de 1789, pour comparer des années et pas encore des mois. */
+const repartis = (rng: Rng): Evenement[] => [...AVANT_1789, rng.pick(ANNEE_1789)];
 
 const dated = (e: Evenement) => `${e.label} (${e.date})`;
 const bref = (e: Evenement) => `${e.court}, ${e.date}`;
 const chrono = (list: readonly Evenement[]) => [...list].sort((a, b) => a.t - b.t);
-const XIII = 'Souviens-toi : le XIIIe siècle va de 1201 à 1300.';
 
-/** Comment comparer un siècle à une année : une bulle, pour l’événement ancien présenté. */
-function comparer(list: readonly Evenement[]): string[] {
-  if (list.includes(CHUTE)) return ['Compare : le Ve siècle va de 401 à 500, donc avant 800.'];
-  if (list.includes(MIGRATIONS)) return ['Compare : le IVe siècle va de 301 à 400, donc avant 800.'];
-  return [];
-}
+/** Comment comparer ce qui est présenté, sans citer de date absente de la question. */
+const comparer = (list: readonly Evenement[]) =>
+  list.includes(PERIODE)
+    ? 'Place d’abord le XIe au XIIIe siècle, puis compare les années.'
+    : 'Compare les années : cherche le plus petit nombre.';
 
 const FAITS_ORDRE: readonly FaitSimple[] = [
   {
@@ -1282,7 +1016,10 @@ const FAITS_ORDRE: readonly FaitSimple[] = [
 ];
 
 const premier: Generator = (rng) => {
-  const choisis = rng.shuffle([...EVENEMENTS]).slice(0, 3);
+  const choisis = rng
+    .shuffle([...GROUPES])
+    .slice(0, 3)
+    .map((g) => rng.pick(g));
   const [first, ...apres] = chrono(choisis) as [Evenement, ...Evenement[]];
   return {
     prompt: 'Lequel de ces événements arrive en premier ?',
@@ -1292,12 +1029,7 @@ const premier: Generator = (rng) => {
       apres.map((e) => ({ label: dated(e), why: `Cet événement arrive plus tard : ${e.date}.` })),
     ),
     hint: 'Compare les siècles et les années entre parenthèses.',
-    steps: [
-      'Lis la date écrite entre parenthèses après chaque événement.',
-      ...(comparer(choisis).length > 0 ? comparer(choisis) : choisis.includes(LOUIS_IX) ? [XIII] : []),
-      'Cherche la date la plus ancienne des trois.',
-      retiens(bref(first)),
-    ],
+    steps: ['Lis la date écrite entre parenthèses après chaque événement.', comparer(choisis), retiens(bref(first))],
     targetSeconds: 25,
   };
 };
@@ -1305,12 +1037,13 @@ const premier: Generator = (rng) => {
 const ordre1: Generator = (rng) => (rng.int(0, 3) === 0 ? fait(rng, rng.pick(FAITS_ORDRE)) : premier(rng));
 
 const ordre2: Generator = (rng) => {
-  const i = rng.int(1, 3);
-  const ref = at(EVENEMENTS, i);
-  const next = at(EVENEMENTS, i + 1);
+  const liste2 = repartis(rng);
+  const i = rng.int(1, liste2.length - 3);
+  const ref = at(liste2, i);
+  const next = at(liste2, i + 1);
   // Au moins un événement antérieur parmi les pièges.
-  const avant = rng.pick(EVENEMENTS.slice(0, i));
-  const reste = EVENEMENTS.filter((e) => e !== ref && e !== next && e !== avant);
+  const avant = rng.pick(liste2.slice(0, i));
+  const reste = liste2.filter((e) => e !== ref && e !== next && e !== avant);
   const autres = [avant, ...rng.shuffle(reste).slice(0, 2)];
   return {
     prompt: `Attention aux pièges ! Parmi ces événements, lequel arrive le premier après : « ${dated(ref)} » ?`,
@@ -1334,7 +1067,7 @@ const ordre2: Generator = (rng) => {
 };
 
 const ordre3: Generator = (rng) => {
-  const choisis = rng.shuffle([...EVENEMENTS]).slice(0, 4);
+  const choisis = rng.shuffle(repartis(rng)).slice(0, 4);
   const q = ranger(
     rng,
     `Range du plus ancien au plus récent : ${liste(choisis.map((e) => e.court))}.`,
@@ -1346,17 +1079,18 @@ const ordre3: Generator = (rng) => {
     ...q,
     steps: [
       'Lis la date écrite entre parenthèses après chaque événement.',
-      ...comparer(choisis),
-      ...(choisis.includes(LOUIS_IX) ? [XIII] : ['Commence par la date la plus ancienne.']),
+      comparer(choisis),
       rangeAinsi(chrono(choisis).map((e) => e.court)),
     ],
   };
 };
 
 const ordre4: Generator = (rng) => {
-  const choisis = rng.shuffle([...EVENEMENTS]).slice(1);
+  const choisis = rng.shuffle(repartis(rng)).slice(0, 4);
   const noms = liste(choisis.map((e) => e.court));
   const sorted = chrono(choisis);
+  const anciens = sorted.slice(0, 2);
+  const suivants = sorted.slice(2);
   if (rng.int(0, 1) === 0) {
     const q = ranger(
       rng,
@@ -1369,8 +1103,8 @@ const ordre4: Generator = (rng) => {
       ...q,
       steps: [
         'Retrouve de mémoire la date de chaque événement.',
-        ...comparer(choisis),
-        `Compare ces dates : ${sorted.map((e) => e.date).join(' ; ')}.`,
+        `Retrouve les plus anciens : ${anciens.map(bref).join(' ; ')}.`,
+        `Retrouve les suivants : ${suivants.map(bref).join(' ; ')}.`,
         rangeAinsi(sorted.map((e) => e.court)),
       ],
     };
@@ -1387,8 +1121,8 @@ const ordre4: Generator = (rng) => {
     ...q,
     steps: [
       'Commence par les événements dont tu connais bien la date.',
-      `Associe les plus anciens : **${paires(sorted.slice(0, 2))}**.`,
-      `Associe les suivants : **${paires(sorted.slice(2))}**.`,
+      `Associe les plus anciens : **${paires(anciens)}**.`,
+      `Associe les suivants : **${paires(suivants)}**.`,
     ],
   };
 };
@@ -1407,7 +1141,7 @@ const INVENTIONS = [
 interface Creux {
   /** Position dans le temps. */
   readonly t: number;
-  /** Siècles entièrement compris dans l’intervalle. */
+  /** Siècles entièrement compris dans l’intervalle (aucun : indice par comparaison seulement). */
   readonly siecles: readonly number[];
   /** Indice par comparaison avec les repères voisins. */
   readonly relatif: string;
@@ -1415,31 +1149,34 @@ interface Creux {
   readonly place: string;
 }
 
-const CREUX: readonly Creux[] = [
-  {
-    t: 650,
-    siecles: [6, 7],
-    relatif: 'avant le couronnement de Charlemagne',
-    place: 'avant le couronnement de Charlemagne',
-  },
-  {
-    t: 1050,
-    siecles: [10, 11, 12],
-    relatif: 'après le couronnement de Charlemagne, mais avant le règne de Louis IX',
-    place: 'entre Charlemagne et Louis IX',
-  },
-  {
-    t: 1500,
-    siecles: [14, 15, 16, 17],
-    relatif: 'après le règne de Louis IX, mais avant la Révolution',
-    place: 'entre Louis IX et la Révolution',
-  },
-];
+const AVANT_COLOMB: Creux = {
+  t: 1250,
+  siecles: [11, 12, 13, 14],
+  relatif: 'avant l’arrivée de Christophe Colomb en Amérique',
+  place: 'avant Christophe Colomb',
+};
+const AVANT_NANTES: Creux = {
+  t: 1550,
+  siecles: [],
+  relatif: 'après l’arrivée de Christophe Colomb, mais avant l’édit de Nantes',
+  place: 'entre Colomb et l’édit de Nantes',
+};
+const AVANT_BASTILLE: Creux = {
+  t: 1650,
+  siecles: [17],
+  relatif: 'après l’édit de Nantes, mais avant la prise de la Bastille',
+  place: 'entre l’édit de Nantes et la Bastille',
+};
 
 const ordre5: Generator = (rng) => {
   // Les dates des repères du programme sont à retrouver de mémoire ; les autres se déduisent d’indices.
-  const programme = [CHARLEMAGNE, LOUIS_IX, REVOLUTION, ...(rng.int(0, 1) === 0 ? [NAPOLEON] : [])];
-  const [creuxSiecle, creuxRelatif] = rng.shuffle([...CREUX]) as [Creux, Creux, Creux];
+  const anciens = [COLOMB, NANTES];
+  // En 1789, parfois deux repères : leurs mois sont aussi à retrouver.
+  const suite = rng.int(0, 1) === 0 ? [rng.pick([PRIVILEGES, DECLARATION, MARCHE])] : [];
+  const de1789 = [BASTILLE, ...suite];
+  const programme = [...anciens, ...de1789];
+  const creuxSiecle = rng.pick([AVANT_COLOMB, AVANT_BASTILLE]);
+  const creuxRelatif = rng.pick([AVANT_COLOMB, AVANT_NANTES, AVANT_BASTILLE].filter((x) => x !== creuxSiecle));
   const [nomSiecle, nomRelatif] = rng.shuffle([...INVENTIONS]) as [string, string, ...string[]];
   const c = rng.pick(creuxSiecle.siecles);
   const recit = [
@@ -1462,9 +1199,9 @@ const ordre5: Generator = (rng) => {
   return {
     ...q,
     steps: [
-      `Retrouve les dates : ${programme.map((e) => `${e.court} ${e.date}`).join(' ; ')}.`,
-      `Place « ${nomSiecle} » : ${bornes(c)}.`,
-      `Glisse « ${nomRelatif} » ${creuxRelatif.place}.`,
+      `Retrouve d’abord : ${anciens.map(bref).join(' ; ')}.`,
+      `Retrouve ensuite : ${de1789.map(bref).join(' ; ')}.`,
+      `Place « ${nomSiecle} » : ${bornes(c)}. Glisse « ${nomRelatif} » ${creuxRelatif.place}.`,
       rangeAinsi(
         [...tous].sort((a, b) => a.t - b.t).map((r) => programme.find((e) => e.label === r.label)?.court ?? r.label),
       ),
@@ -1473,7 +1210,7 @@ const ordre5: Generator = (rng) => {
       kind: 'document',
       title: 'Le récit dans le désordre',
       lines: rng.shuffle(recit),
-      credit: 'Texte écrit pour l’exercice ; les repères viennent du programme du cycle 3.',
+      credit: 'Texte écrit pour l’exercice ; les repères viennent du programme d’histoire du CM1.',
     },
     targetSeconds: 90,
   };
@@ -1538,33 +1275,13 @@ export const SKILLS: readonly Skill[] = [
     [frise1, frise2, frise3, frise4, frise5],
   ),
   skill(
-    'hcm1-avant-apres-jc',
-    'Avant et après J.-C.',
-    {
-      memo: [
-        'L’**ère chrétienne** commence à la naissance supposée de Jésus-Christ (**J.-C.**).',
-        'Avant elle, compte à rebours : 500 est plus ancien que 100.',
-        'Après elle, plus le nombre est grand, plus la date est récente.',
-      ],
-      sens: {
-        type: 'savais-tu',
-        text: 'L’ère chrétienne part de la naissance du Christ, mais cette date est seulement présumée !',
-        source: 'academie-ere',
-        citation: 'L’ère chrétienne commence à la date présumée de la naissance du Christ',
-      },
-      preuves: [PREUVES.frise, PREUVES.ere, PREUVES.jc, PREUVES.siecle, PREUVES.charlemagne, PREUVES.revolution],
-      programme: PROG_LEXIQUE,
-    },
-    [jc1, jc2, jc3, jc4, jc5],
-  ),
-  skill(
     'hcm1-ordonner-evenements',
     'Ordonner des événements',
     {
       memo: [
         'La **chronologie** range chaque **événement** dans l’ordre du temps.',
-        'Après J.-C., la plus petite date vient en premier : 800 avant 1789.',
-        'Repères : Charlemagne en 800, Louis IX au XIIIe siècle, la Révolution en 1789.',
+        'La plus petite année vient en premier : 1492 avant 1789.',
+        'Repères : Colomb en 1492, l’édit de Nantes en 1598, la Bastille en 1789.',
       ],
       sens: {
         type: 'metier',
@@ -1572,7 +1289,8 @@ export const SKILLS: readonly Skill[] = [
         source: 'academie-chronologie',
         citation: 'Science qui a pour objet la datation des évènements historiques.',
       },
-      preuves: [PREUVES.ordonner, PREUVES.chronologie, ...EVENEMENTS.map((e) => e.preuve)],
+      preuves: [PREUVES.organiser, PREUVES.revolutionnaire, PREUVES.chronologie, ...EVENEMENTS.map((e) => e.preuve)],
+      programme: PROG_2026,
     },
     [ordre1, ordre2, ordre3, ordre4, ordre5],
   ),
