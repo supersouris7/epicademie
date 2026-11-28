@@ -1,25 +1,31 @@
 import { choice, num, traps as numTraps } from '../build.ts';
 import { r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
-import type { Level, QuestionDraft, Rich, Skill } from '../types.ts';
+import type { Level, QuestionDraft, Rich, Sens, Skill } from '../types.ts';
 import {
   ADJECTIFS_ANIMES,
   ADJECTIFS_GN,
   FEMININS,
+  FEMININS_DU_MEMO,
   NOMS_ANIMES,
   NOMS_SIMPLES,
   PHRASES_PLURIEL,
   PLURIELS_ALS,
   PLURIELS_AUX,
+  PLURIELS_AUX_FREQUENTS,
+  PLURIELS_DU_MEMO,
   PLURIELS_EAU,
   PLURIELS_OU_S,
   PLURIELS_OU_X,
   PLURIELS_S,
+  SENS_ACCORDS,
   SUJETS,
   SUJETS_PARTICIPE,
   SUJETS_PARTICIPE_PIEGES,
   SUJETS_PIEGES,
+  TERMINAISONS,
   VERBES_ER,
+  VERBE_DU_MEMO,
   VERBES_ETRE,
   accorderParticipe,
   conjuguer,
@@ -64,8 +70,11 @@ const groupeUn = (x: NomSimple, n: Nombre) => `${n === 'pl' ? 'des' : un(x.genre
 const nomsDe = (g: Genre) => NOMS_SIMPLES.filter((x) => x.genre === g);
 const accorderAdj = (a: Adjectif, g: Genre, n: Nombre) => `${a[g]}${n === 'pl' ? 's' : ''}`;
 
-const DEF_GENRE = 'Le genre, c’est masculin (un, le) ou féminin (une, la).';
-const DEF_NOMBRE = 'Le nombre, c’est singulier (un seul) ou pluriel (plusieurs).';
+/** Les lettres à ajouter à un mot pour ce genre et ce nombre. */
+const marques = (g: Genre, n: Nombre): string => {
+  if (g === 'f') return n === 'pl' ? 'un e et un s' : 'un e';
+  return n === 'pl' ? 'un s' : 'aucune lettre';
+};
 
 // ───────────────────────── 1. Genre et nombre ─────────────────────────
 
@@ -96,7 +105,11 @@ function genreNombreDraft(rng: Rng, level: Level): QuestionDraft {
           answer,
           traps,
           hint: 'Cherche le groupe qui parle de plusieurs choses.',
-          steps: [DEF_NOMBRE, '« des » annonce plusieurs choses.', `C’est **${bon}**.`],
+          steps: [
+            'Regarde le petit mot devant chaque nom.',
+            'Cherche « des » : ce mot annonce plusieurs choses.',
+            `Choisis : **${bon}**.`,
+          ],
         };
       }
       const f = rng.pick(nomsDe('f'));
@@ -112,7 +125,11 @@ function genreNombreDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Regarde le petit mot devant le nom.',
-        steps: [DEF_GENRE, '« une » annonce un nom féminin.', `C’est **${bon}**.`],
+        steps: [
+          'Regarde le petit mot devant chaque nom.',
+          'Cherche « une » : ce mot annonce un nom féminin.',
+          `Choisis : **${bon}**.`,
+        ],
       };
     }
     case 2: {
@@ -132,11 +149,18 @@ function genreNombreDraft(rng: Rng, level: Level): QuestionDraft {
         })),
       );
       return {
-        prompt: `Le groupe « ${groupe} » est…`,
+        prompt: `Choisis la bonne réponse : « ${groupe} » est…`,
         answer,
         traps,
         hint: 'Demande-toi : dit-on « un » ou « une » ? Y en a-t-il un seul ?',
-        steps: [DEF_GENRE, DEF_NOMBRE, `« ${groupe} » est **${bon}**.`],
+        steps: [
+          `Mets le nom au singulier : « ${groupeUn(x, 'sg')} ».`,
+          `Regarde « ${un(x.genre)} » : le nom est ${GENRES[g]}.`,
+          n === 'pl'
+            ? 'Compte : « des » annonce plusieurs choses, c’est le pluriel.'
+            : `Compte : « ${un(g)} » annonce une seule chose, c’est le singulier.`,
+          `Choisis : **${bon}**.`,
+        ],
       };
     }
     case 3: {
@@ -153,7 +177,11 @@ function genreNombreDraft(rng: Rng, level: Level): QuestionDraft {
           [`${x.nom.replace(/e$/, '')}ent`, '« -ent » est une marque des verbes, pas des noms.'],
         ]),
         hint: 'Quelle lettre ajoute-t-on le plus souvent à un nom au pluriel ?',
-        steps: [DEF_NOMBRE, 'La marque ordinaire du pluriel des noms est le **s**.', `On écrit **des ${bon}**.`],
+        steps: [
+          'Remarque « des » : il y en a plusieurs.',
+          'Ajoute un **s** à la fin du nom.',
+          `Écris : **des ${bon}**.`,
+        ],
       };
     }
     case 4: {
@@ -171,9 +199,10 @@ function genreNombreDraft(rng: Rng, level: Level): QuestionDraft {
         ]),
         hint: 'Le mot « des » ne montre pas le genre. Dis le nom tout seul avec « un », puis avec « une ».',
         steps: [
-          '« des » est le même au masculin et au féminin.',
-          `Le nom « ${x.nom} » est ${GENRES[x.genre]}.`,
-          `On écrit **${bon}**.`,
+          'Remarque que « des » ne montre pas le genre.',
+          `Pense au nom « ${x.nom} » seul : il est ${GENRES[x.genre]}.`,
+          'Enlève le s : il n’y en a qu’un.',
+          `Écris : **${bon}**.`,
         ],
       };
     }
@@ -202,10 +231,10 @@ function genreNombreDraft(rng: Rng, level: Level): QuestionDraft {
         ]),
         hint: 'Pour chaque ligne, trouve le genre, puis le nombre.',
         steps: [
-          DEF_GENRE,
-          DEF_NOMBRE,
-          `Les groupes au ${nomCategorie(g, n)} : ${bons.map((x) => `« ${x} »`).join(', ')}.`,
-          `Il y en a **${k}**.`,
+          'Lis chaque ligne. Regarde le nom et le mot devant lui.',
+          'Mets chaque nom au singulier : dit-on « un » ou « une » ?',
+          `Relève les groupes au ${nomCategorie(g, n)} : ${bons.map((x) => `« ${x} »`).join(', ')}.`,
+          `Compte ces groupes : **${k}**.`,
         ],
       };
     }
@@ -218,17 +247,35 @@ const regleDe = (p: Pluriel): string => {
   switch (p.type) {
     case 's':
       return p.s.endsWith('ou')
-        ? `« ${p.s} » n’est pas dans la liste des sept noms en -ou qui prennent un x : il prend un **s**.`
-        : 'La marque ordinaire du pluriel des noms est le **s**.';
+        ? `Ajoute un **s** : « ${p.s} » n’est pas dans les sept noms en -ou.`
+        : 'Ajoute un **s** : c’est la marque ordinaire du pluriel.';
     case 'x':
       return p.fait === 'serie-ou'
-        ? 'Sept noms en -ou prennent un **x** : bijou, caillou, chou, genou, hibou, joujou, pou.'
-        : `Beaucoup de noms en -eau ou -eu prennent un **x** : « ${p.s} » donne des ${p.p}.`;
+        ? `Ajoute un **x** : « ${p.s} » est dans les sept noms en -ou.`
+        : `Ajoute un **x** à « ${p.s} », qui finit par ${finEnEu(p.s)}.`;
     case 'aux':
-      return `« ${p.s} » change : -al devient **-aux**.`;
+      return `Remplace **-al** par **-aux** à la fin de « ${p.s} ».`;
     case 'als':
-      return `« ${p.s} » est une exception : il garde -al et prend un **s**.`;
+      return `Ajoute un **s** : « ${p.s} » est une exception en -al.`;
   }
+};
+
+const finEnEu = (mot: string): string => (mot.endsWith('eau') ? '-eau' : '-eu');
+
+/** Un groupe de noms qui suivent la même règle, pour une seule bulle. */
+const bulle = (consigne: string, mots: readonly string[]): string[] =>
+  mots.length ? [`${consigne} : ${mots.join(', ')}.`] : [];
+
+/** Méthode d'un texte à plusieurs noms : au plus deux bulles, les -x et -aux puis les -s. */
+const reglesDuTexte = (liste: readonly Pluriel[]): string[] => {
+  const x = liste.filter((p) => p.type === 'x').map((p) => p.s);
+  const aux = liste.filter((p) => p.type === 'aux').map((p) => p.s);
+  const s = liste.filter((p) => p.type === 's' || p.type === 'als').map((p) => p.s);
+  const changent = [...bulle('Ajoute un x (-eau, -eu ou liste en -ou)', x), ...bulle('Remplace -al par -aux', aux)];
+  return [
+    ...(changent.length ? [changent.join(' ')] : []),
+    ...bulle('Ajoute seulement un s (cas ordinaire ou exception)', s),
+  ];
 };
 
 /** L'erreur la plus tentante pour ce nom. */
@@ -262,9 +309,14 @@ function ecrirePluriel(p: Pluriel, hint: string): QuestionDraft {
     answer: { kind: 'text', accepted },
     traps: textTraps(accepted, piegesPluriel(p)),
     hint,
-    steps: ['Regarde la fin du nom au singulier.', regleDe(p), `On écrit **des ${p.p}**.`],
+    steps: [`Regarde la fin du nom « ${p.s} ».`, regleDe(p), `Écris : **des ${p.p}**.`],
   };
 }
+
+const horsMemo = (liste: readonly Pluriel[]) => liste.filter((p) => !PLURIELS_DU_MEMO.includes(p.s));
+
+/** Les noms en -aux fréquents s’écrivent au niveau 3, les autres au niveau 4. */
+const auxDuNiveau = (rares: boolean) => PLURIELS_AUX.filter((p) => PLURIELS_AUX_FREQUENTS.includes(p.s) !== rares);
 
 function plurielsDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -279,7 +331,7 @@ function plurielsDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Regarde la dernière ou les deux dernières lettres du nom.',
-        steps: ['Au pluriel, la fin du nom change.', regleDe(p), `C’est **des ${p.p}**.`],
+        steps: [`Regarde la fin du nom « ${p.s} ».`, regleDe(p), `Choisis : **des ${p.p}**.`],
       };
     }
     case 2: {
@@ -294,17 +346,21 @@ function plurielsDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Les noms en -eau, en -eu et quelques noms en -ou sont à surveiller.',
-        steps: ['La plupart des noms prennent un s.', regleDe(bon), `C’est **${bon.s}** : des ${bon.p}.`],
+        steps: [
+          'Regarde la fin de chaque nom proposé.',
+          regleDe(bon),
+          `Choisis : **${bon.s}**, qui donne « des ${bon.p} ».`,
+        ],
       };
     }
     case 3:
       return ecrirePluriel(
-        rng.pick(rng.pick([PLURIELS_S, PLURIELS_EAU, PLURIELS_AUX])),
+        rng.pick(horsMemo(rng.pick([PLURIELS_S, PLURIELS_EAU, auxDuNiveau(false)]))),
         'Le nom finit-il par -al, par -eau, par -eu ? Sinon, pense à la règle ordinaire.',
       );
     case 4:
       return ecrirePluriel(
-        rng.pick(rng.pick([PLURIELS_OU_X, PLURIELS_OU_S, PLURIELS_ALS, PLURIELS_AUX])),
+        rng.pick(horsMemo(rng.pick([PLURIELS_OU_X, PLURIELS_OU_S, PLURIELS_ALS, auxDuNiveau(true)]))),
         'Attention aux listes à part : quelques noms en -ou et en -al ne font pas comme les autres.',
       );
     default: {
@@ -321,11 +377,11 @@ function plurielsDraft(rng: Rng, level: Level): QuestionDraft {
           lignes.map((l) => `${l.debut} (${l.p.s}) ${l.fin}`),
         ),
         answer: lignesATrous(lignes.map((l) => l.p.p)),
-        hint: 'Pour chaque nom, regarde sa fin : -al, -eau, -ou… puis cherche s’il fait partie d’une liste à part.',
+        hint: 'Regarde la fin de chaque nom : -al, -eau, -ou ? Pense aux listes à part.',
         steps: [
-          'Les mots « les », « des » ou « deux » annoncent un pluriel.',
-          ...new Set(lignes.map((l) => regleDe(l.p))),
-          `Réponses : **${lignes.map((l) => l.p.p).join(', ')}**.`,
+          'Regarde la fin de chaque nom entre parenthèses.',
+          ...reglesDuTexte(lignes.map((l) => l.p)),
+          `Écris : **${lignes.map((l) => l.p.p).join(', ')}**.`,
         ],
       };
     }
@@ -335,13 +391,13 @@ function plurielsDraft(rng: Rng, level: Level): QuestionDraft {
 // ───────────────────────── 3. Féminin des noms et des adjectifs ─────────────────────────
 
 const REGLES_FEMININ: Record<Regle, string> = {
-  e: 'On ajoute souvent un **e** au masculin.',
-  double: 'Ici, on double la dernière consonne et on ajoute un e.',
-  ere: 'Ici, la fin -er devient **-ère**.',
-  euse: 'Ici, la fin devient **-euse**.',
-  trice: 'Ici, -teur devient **-trice**.',
-  ve: 'Ici, le -f devient **-ve**.',
-  special: 'Ce féminin est particulier : il faut le retenir.',
+  e: 'Ajoute un **e** à la fin.',
+  double: 'Écris deux fois la dernière lettre, puis ajoute un **e**.',
+  ere: 'Remplace la fin -er par **-ère**.',
+  euse: 'Remplace la fin du mot par **-euse**.',
+  trice: 'Remplace la fin -teur par **-trice**.',
+  ve: 'Remplace la lettre f par **-ve**.',
+  special: 'Retiens ce féminin : le mot change beaucoup.',
 };
 
 const REGLES_DURES: readonly Regle[] = ['euse', 'trice', 've', 'special'];
@@ -359,15 +415,18 @@ const piegesFeminin = (x: Feminin): (readonly [string, Rich])[] => [
 ];
 
 function ecrireFeminin(x: Feminin): QuestionDraft {
-  const accepted = [x.f];
+  const accepted = x.nature === 'nom' ? [x.f, `une ${x.f}`] : [x.f];
   return {
     prompt: `Écris le féminin ${x.nature === 'nom' ? 'du nom' : 'de l’adjectif'} « ${x.m} ».`,
     answer: { kind: 'text', accepted },
     traps: textTraps(accepted, piegesFeminin(x)),
-    hint: `Pense au mot avec « une » devant. Écoute sa fin, puis compare avec « ${x.m} ».`,
-    steps: [`Je pars du masculin « ${x.m} ».`, REGLES_FEMININ[x.regle], `Le féminin est **${x.f}**.`],
+    hint: 'Pense au mot après « elle est ». Écoute bien sa fin.',
+    steps: [`Pars du masculin « ${x.m} ».`, REGLES_FEMININ[x.regle], `Écris : **${x.f}**.`],
   };
 }
+
+const femininsAEcrire = (regles: readonly Regle[]) =>
+  FEMININS.filter((f) => regles.includes(f.regle) && !FEMININS_DU_MEMO.includes(f.m));
 
 function femininDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -382,7 +441,7 @@ function femininDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Quelle lettre marque souvent le féminin ?',
-        steps: ['Le féminin va avec « une ».', REGLES_FEMININ.e, `C’est **${x.f}**.`],
+        steps: [`Pars du masculin « ${x.m} ».`, REGLES_FEMININ.e, `Choisis : **${x.f}**.`],
       };
     }
     case 2: {
@@ -400,13 +459,13 @@ function femininDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Regarde bien la fin du mot et compare chaque proposition.',
-        steps: [`Je pars de « ${x.m} ».`, REGLES_FEMININ[x.regle], `C’est **${x.f}**.`],
+        steps: [`Pars du masculin « ${x.m} ».`, REGLES_FEMININ[x.regle], `Choisis : **${x.f}**.`],
       };
     }
     case 3:
-      return ecrireFeminin(rng.pick(FEMININS.filter((f) => REGLES_SIMPLES.includes(f.regle))));
+      return ecrireFeminin(rng.pick(femininsAEcrire(REGLES_SIMPLES)));
     case 4:
-      return ecrireFeminin(rng.pick(FEMININS.filter((f) => REGLES_DURES.includes(f.regle))));
+      return ecrireFeminin(rng.pick(femininsAEcrire(REGLES_DURES)));
     default: {
       const adjectifs = pickN(rng, ADJECTIFS_ANIMES, 2);
       const paires = pickN(rng, NOMS_ANIMES, 2).map((nom, i) => ({
@@ -426,9 +485,9 @@ function femininDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Le nom change, et l’adjectif aussi : traite-les un par un.',
         steps: [
-          'Au féminin, le nom et son adjectif prennent tous les deux la marque du féminin.',
-          ...paires.map((p) => `« ${p.nom.m} » → « ${p.nom.f} » ; « ${p.adj.m} » → « ${p.adj.f} ».`),
-          `Les phrases : **${paires.map((p) => `Une ${p.nom.f} est ${p.adj.f}.`).join(' ')}**`,
+          'Mets au féminin le nom et aussi l’adjectif.',
+          ...paires.map((p) => `Remplace : « ${p.nom.m} » → « ${p.nom.f} » ; « ${p.adj.m} » → « ${p.adj.f} ».`),
+          `Écris : **${paires.map((p) => `Une ${p.nom.f} est ${p.adj.f}.`).join(' ')}**`,
         ],
       };
     }
@@ -437,7 +496,7 @@ function femininDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 4. La chaîne d'accord dans le groupe nominal ─────────────────────────
 
-const DEF_CHAINE = 'Le nom noyau commande : le déterminant et l’adjectif prennent son genre et son nombre.';
+const chercher = (nom: string) => `Cherche le nom noyau : « ${nom} ».`;
 
 const avant = ADJECTIFS_GN.filter((a) => a.place === 'avant');
 const apres = ADJECTIFS_GN.filter((a) => a.place === 'apres');
@@ -469,7 +528,12 @@ function accordGnDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Vérifie chaque mot : tous parlent-ils de plusieurs choses ?',
-        steps: [DEF_CHAINE, `« ${x.nom} » est ${GENRES[x.genre]}, ici au pluriel.`, `C’est **${bon}**.`],
+        steps: [
+          chercher(x.nom),
+          `Remarque : il est ${GENRES[x.genre]}, ici au pluriel.`,
+          'Vérifie que chaque mot suit le nom.',
+          `Choisis : **${bon}**.`,
+        ],
       };
     }
     case 2: {
@@ -491,7 +555,12 @@ function accordGnDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Cherche le genre du nom, puis vérifie chaque mot un par un.',
-        steps: [DEF_CHAINE, `« ${x.nom} » est ${GENRES[g]}.`, `C’est **${bon}**.`],
+        steps: [
+          chercher(x.nom),
+          `Remarque : il est ${GENRES[g]}, et on veut le pluriel.`,
+          'Vérifie le déterminant, l’adjectif et le nom.',
+          `Choisis : **${bon}**.`,
+        ],
       };
     }
     case 3: {
@@ -499,18 +568,23 @@ function accordGnDraft(rng: Rng, level: Level): QuestionDraft {
       const a = rng.pick(apres);
       const [, n] = rng.pick(CATEGORIES.filter(([g, cn]) => g === x.genre && !(g === 'm' && cn === 'sg')));
       const bon = accorderAdj(a, x.genre, n);
-      const accepted = [bon];
       const groupe = groupeUn(x, n);
+      const accepted = [bon, `${groupe} ${bon}`];
       const why = `Le nom « ${nomAu(x, n)} » est ${nomCategorie(x.genre, n)} : l’adjectif doit l’être aussi.`;
       return {
-        prompt: `Accorde l’adjectif « ${a.m} » : « ${groupe} … »`,
+        prompt: `Écris l’adjectif « ${a.m} » bien accordé : « ${groupe} … »`,
         answer: { kind: 'text', accepted },
         traps: textTraps(
           accepted,
           [a.m, a.f, `${a.m}s`, `${a.f}s`].map((t) => [t, why] as const),
         ),
         hint: 'Trouve le genre et le nombre du nom. Ajoute les bonnes marques à l’adjectif.',
-        steps: [DEF_CHAINE, `« ${nomAu(x, n)} » est ${nomCategorie(x.genre, n)}.`, `On écrit **${groupe} ${bon}**.`],
+        steps: [
+          chercher(nomAu(x, n)),
+          `Remarque : il est ${nomCategorie(x.genre, n)}.`,
+          `Ajoute à « ${a.m} » ${marques(x.genre, n)}.`,
+          `Écris : **${groupe} ${bon}**.`,
+        ],
       };
     }
     case 4: {
@@ -544,7 +618,12 @@ function accordGnDraft(rng: Rng, level: Level): QuestionDraft {
           ],
         ]),
         hint: 'Cherche le genre et le nombre du nouveau nom. Puis change chaque mot, un par un.',
-        steps: [DEF_CHAINE, `« ${nomAu(cible, n)} » est ${nomCategorie(g, n)}.`, `Le groupe est **${bon}**.`],
+        steps: [
+          chercher(nomAu(cible, n)),
+          `Remarque : il est ${nomCategorie(g, n)}.`,
+          'Mets le déterminant et les adjectifs comme le nom.',
+          `Écris : **${bon}**.`,
+        ],
       };
     }
     default: {
@@ -568,10 +647,10 @@ function accordGnDraft(rng: Rng, level: Level): QuestionDraft {
         answer: lignesATrous(lignes.map((l) => l.juste)),
         hint: 'Trouve le nom noyau, son genre et son nombre. Puis contrôle les autres mots.',
         steps: [
-          DEF_CHAINE,
-          'Le verbe « sont » montre qu’il y en a plusieurs.',
-          ...lignes.map((l) => `« ${l.nom.nom} » est ${GENRES[l.nom.genre]} : « ${l.juste} ».`),
-          `Les groupes corrigés : **${lignes.map((l) => l.juste).join(' / ')}**.`,
+          'Remarque « sont » : chaque groupe est au pluriel.',
+          `Cherche le genre : ${lignes.map((l) => `« ${l.nom.nom} », ${GENRES[l.nom.genre]}`).join(' ; ')}.`,
+          'Mets chaque mot au pluriel, avec le genre du nom.',
+          `Écris : **${lignes.map((l) => l.juste).join(' ; ')}**.`,
         ],
       };
     }
@@ -580,15 +659,38 @@ function accordGnDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 5. L'accord sujet-verbe ─────────────────────────
 
-const DEF_SUJET_VERBE = 'Le sujet commande le verbe : trouve le sujet, puis choisis la terminaison.';
-
 const MARQUES: Record<Personne, string> = {
-  tu: 'Au présent, avec « tu », un verbe en -er prend **-es**.',
-  il: 'Au présent, avec un sujet singulier comme « il » ou « elle », un verbe en -er prend **-e**.',
-  nous: 'Au présent, avec « nous », un verbe en -er prend **-ons**.',
-  vous: 'Au présent, avec « vous », un verbe en -er prend **-ez**.',
-  ils: 'Au présent, avec un sujet pluriel comme « ils » ou « elles », un verbe en -er prend **-ent**.',
+  tu: 'Ajoute la terminaison **-es** avec « tu ».',
+  il: 'Ajoute la terminaison **-e** avec « il » ou « elle ».',
+  nous: 'Ajoute la terminaison **-ons** avec « nous ».',
+  vous: 'Ajoute la terminaison **-ez** avec « vous ».',
+  ils: 'Ajoute la terminaison **-ent** avec « ils » ou « elles ».',
 };
+
+/** Ce qu'il faut remarquer sur le sujet. */
+const NOMBRE_DU_SUJET: Record<Personne, string> = {
+  tu: 'Remarque : « tu », c’est la personne à qui on parle.',
+  il: 'Remarque : il n’y en a qu’un, comme « il » ou « elle ».',
+  nous: 'Remarque : « nous », c’est moi avec d’autres.',
+  vous: 'Remarque : « vous », ce sont les personnes à qui on parle.',
+  ils: 'Remarque : il y en a plusieurs, comme « ils » ou « elles ».',
+};
+
+/** La terminaison d'un texte à plusieurs lignes, en peu de mots. */
+const TERMINAISON_COURTE: Record<Personne, string> = {
+  tu: '-es avec « tu »',
+  il: '-e pour un seul',
+  nous: '-ons avec « nous »',
+  vous: '-ez avec « vous »',
+  ils: '-ent pour plusieurs',
+};
+
+const etapesSujet = (s: { readonly texte: string; readonly personne: Personne }, fin: string) => [
+  `Cherche le sujet : « ${s.texte} ».`,
+  NOMBRE_DU_SUJET[s.personne],
+  MARQUES[s.personne],
+  fin,
+];
 
 const PERSONNES: readonly Personne[] = ['tu', 'il', 'nous', 'vous', 'ils'];
 
@@ -615,7 +717,7 @@ function sujetVerbeDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Le sujet désigne-t-il une seule personne ou plusieurs ?',
-        steps: [DEF_SUJET_VERBE, MARQUES[s.personne], `On écrit **${s.texte} ${bon}**.`],
+        steps: etapesSujet(s, `Choisis : **${s.texte} ${bon}**.`),
       };
     }
     case 2: {
@@ -634,23 +736,23 @@ function sujetVerbeDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Commence par « nous », « vous » ou « tu » s’ils sont là : leur terminaison se reconnaît vite.',
         steps: [
-          DEF_SUJET_VERBE,
-          ...choisis.map((s) => MARQUES[s.personne]),
-          `Réponses : **${choisis.map((s, i) => `${s.texte} ${at(formes, i)}`).join(', ')}**.`,
+          'Lis chaque sujet. Compte : un seul ou plusieurs ?',
+          `Cherche la fin : ${choisis.map((s) => `« ${s.texte} » avec -${TERMINAISONS[s.personne]}`).join(' ; ')}.`,
+          `Associe : **${choisis.map((s, i) => `${s.texte} ${at(formes, i)}`).join(' ; ')}**.`,
         ],
       };
     }
     case 3: {
       const s = rng.pick(SUJETS);
-      const v = rng.pick(VERBES_ER);
+      const v = rng.pick(VERBES_ER.filter((x) => x !== VERBE_DU_MEMO));
       const bon = conjuguer(v, s.personne);
-      const accepted = [bon, `${s.texte} ${bon}`];
+      const accepted = [bon, `${s.texte} ${bon}`, `${s.texte} ${bon} dans la cour`, `${s.texte} ${bon} dans la cour.`];
       return {
         prompt: `Écris le verbe « ${v} » au présent : « ${s.texte} … dans la cour. »`,
         answer: { kind: 'text', accepted },
         traps: textTraps(accepted, piegesVerbe(v, s.personne)),
         hint: 'Repère le sujet, puis rappelle-toi la terminaison qui va avec lui.',
-        steps: [DEF_SUJET_VERBE, MARQUES[s.personne], `On écrit **${s.texte} ${bon} dans la cour.**`],
+        steps: etapesSujet(s, `Écris : **${s.texte} ${bon} dans la cour.**`),
       };
     }
     case 4: {
@@ -665,7 +767,12 @@ function sujetVerbeDraft(rng: Rng, level: Level): QuestionDraft {
           ...piegesVerbe(x.infinitif, x.personne),
         ]),
         hint: 'Demande-toi « qui est-ce qui ? » avant le verbe. Le mot juste à côté n’est pas toujours le sujet.',
-        steps: [DEF_SUJET_VERBE, x.raison, MARQUES[x.personne], `On écrit **${x.debut} ${bon} ${x.fin}.**`],
+        steps: [
+          'Cherche le sujet avec « qui est-ce qui ? ».',
+          `Lis bien. ${x.raison}`,
+          MARQUES[x.personne],
+          `Écris : **${x.debut} ${bon} ${x.fin}.**`,
+        ],
       };
     }
     default: {
@@ -680,10 +787,10 @@ function sujetVerbeDraft(rng: Rng, level: Level): QuestionDraft {
         answer: lignesATrous(justes),
         hint: 'Sur chaque ligne, cherche d’abord le sujet. Compte : un seul ou plusieurs ?',
         steps: [
-          DEF_SUJET_VERBE,
-          ...lignes.map((x) => x.raison),
-          ...new Set(lignes.map((x) => MARQUES[x.personne])),
-          `Les verbes corrigés : **${justes.join(', ')}**.`,
+          'Cherche le sujet de chaque ligne : « qui est-ce qui ? ».',
+          `Compare : ${lignes.map((x, i) => `ligne ${i + 1}, ${x.qui}`).join(' ; ')}.`,
+          `Ajoute la bonne fin : ${[...new Set(lignes.map((x) => TERMINAISON_COURTE[x.personne]))].join(' ; ')}.`,
+          `Écris : **${justes.join(', ')}**.`,
         ],
       };
     }
@@ -692,12 +799,18 @@ function sujetVerbeDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 6. Le participe passé avec être ─────────────────────────
 
-const DEF_PARTICIPE = 'Avec l’auxiliaire être, le participe passé s’accorde avec le sujet.';
-
 const auxiliaire = (n: Nombre) => (n === 'pl' ? 'sont' : 'est');
 const analyse = (s: SujetAccorde) => `« ${s.texte} » est ${nomCategorie(s.genre, s.nombre)}.`;
-/** L'analyse du sujet, précédée de ce qui la justifie pour un sujet piège. */
-const explication = (s: SujetAccorde) => (s.raison ? `${s.raison} ${analyse(s)}` : analyse(s));
+
+/** Les quatre bulles d'un participe passé : le sujet, son genre et son nombre, les lettres, la réponse. */
+const etapesParticipe = (s: SujetAccorde, participe: string, fin: string) => [
+  s.raison ? `Cherche qui commande le verbe. ${s.raison}` : `Cherche le sujet : « ${s.texte} ».`,
+  `Trouve son genre et son nombre : ${nomCategorie(s.genre, s.nombre)}.`,
+  s.genre === 'm' && s.nombre === 'sg'
+    ? `Garde « ${participe} » : n’ajoute aucune lettre.`
+    : `Ajoute à « ${participe} » ${marques(s.genre, s.nombre)}.`,
+  fin,
+];
 
 const formes = (participe: string) =>
   CATEGORIES.map(([genre, nombre]) => ({ genre, nombre, mot: accorderParticipe(participe, { genre, nombre }) }));
@@ -720,11 +833,11 @@ function qcmParticipe(rng: Rng, nbFaux: number): QuestionDraft {
     prompt:
       nbFaux === 2
         ? `Choisis la bonne écriture : « ${s.texte} ${auxiliaire(s.nombre)} … ${v.fin}. »`
-        : `Quatre écritures, une seule juste : « ${s.texte} ${auxiliaire(s.nombre)} … ${v.fin}. » (${v.infinitif})`,
+        : `Choisis la seule écriture juste : « ${s.texte} ${auxiliaire(s.nombre)} … ${v.fin}. » (${v.infinitif})`,
     answer,
     traps,
     hint: 'Regarde le sujet : masculin ou féminin ? Un seul ou plusieurs ?',
-    steps: [DEF_PARTICIPE, analyse(s), `On écrit **${bon}**.`],
+    steps: etapesParticipe(s, v.participe, `Choisis : **${bon}**.`),
   };
 }
 
@@ -739,22 +852,21 @@ function participeDraft(rng: Rng, level: Level): QuestionDraft {
       const s = rng.pick(level === 3 ? SUJETS_PARTICIPE : SUJETS_PARTICIPE_PIEGES);
       const v = rng.pick(VERBES_ETRE);
       const bon = accorderParticipe(v.participe, s);
-      const accepted = [bon];
-      const negation = level === 4;
-      // À la forme négative : « n’est pas » ou « ne sont pas ».
-      const negatif = s.nombre === 'pl' ? 'ne sont pas' : 'n’est pas';
-      const groupeVerbal = negation ? negatif : auxiliaire(s.nombre);
+      const aux = auxiliaire(s.nombre);
+      const phrase = `${s.texte} ${aux} ${bon} ${v.fin}`;
+      const accepted = [bon, `${aux} ${bon}`, `${s.texte} ${aux} ${bon}`, phrase, `${phrase}.`];
       return {
-        prompt: `Écris le participe passé de « ${v.infinitif} » : « ${s.texte} ${groupeVerbal} … ${v.fin}. »`,
+        prompt: `Écris le participe passé de « ${v.infinitif} » : « ${s.texte} ${aux} … ${v.fin}. »`,
         answer: { kind: 'text', accepted },
         traps: textTraps(accepted, [
           ...piegesParticipe(v.participe, s),
           [v.infinitif, 'C’est l’infinitif : il faut le participe passé.'],
         ]),
-        hint: negation
-          ? 'Cherche le nom noyau du sujet, ou les deux noms. Le mot le plus proche du verbe peut te tromper.'
-          : 'Cherche le sujet, puis ajoute au participe les marques de son genre et de son nombre.',
-        steps: [DEF_PARTICIPE, explication(s), `On écrit **${s.texte} ${groupeVerbal} ${bon}**.`],
+        hint:
+          level === 4
+            ? 'Cherche le nom noyau, ou les deux noms. Le nom près du verbe peut tromper.'
+            : 'Cherche le sujet. Pense à son genre et à son nombre.',
+        steps: etapesParticipe(s, v.participe, `Écris : **${s.texte} ${aux} ${bon}**.`),
       };
     }
     default: {
@@ -778,10 +890,10 @@ function participeDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Le sujet commande deux choses : l’auxiliaire et la fin du participe passé.',
         steps: [
-          'Le passé composé se fait en deux mots : l’auxiliaire, puis le participe passé.',
-          DEF_PARTICIPE,
-          ...lignes.map((l) => explication(l.s)),
-          `Réponses : **${lignes.map((l) => `${l.aux} ${l.pp}`).join(', ')}**.`,
+          'Écris « est » pour un seul, « sont » pour plusieurs.',
+          `Cherche qui commande : ${lignes.map((l, i) => `ligne ${i + 1}, ${l.s.noyau ?? l.s.texte}, ${nomCategorie(l.s.genre, l.s.nombre)}`).join(' ; ')}.`,
+          'Ajoute au participe un e au féminin, un s au pluriel.',
+          `Écris : **${lignes.map((l) => `${l.aux} ${l.pp}`).join(', ')}**.`,
         ],
       };
     }
@@ -796,6 +908,7 @@ interface Notion {
   readonly memo: readonly string[];
   readonly factId: string;
   readonly faits: readonly string[];
+  readonly sens: Sens;
   readonly generate: Skill['generate'];
 }
 
@@ -803,7 +916,8 @@ const skill = (n: Notion): Skill => ({
   id: n.id,
   title: n.title,
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [n.sens],
   lesson: { memo: n.memo, source: programme(n.factId), sources: sourcesAccords(n.factId, ...n.faits) },
   generate: n.generate,
 });
@@ -815,71 +929,77 @@ export const FCM1_ACCORDS: readonly Skill[] = [
     id: 'fcm1-genre-nombre',
     title: 'Le genre et le nombre',
     memo: [
-      'Un nom a un **genre** : **masculin** (un sac) ou **féminin** (une porte).',
-      'Il a aussi un **nombre** : **singulier** (un sac) ou **pluriel** (des sacs).',
-      'Le plus souvent, le pluriel ajoute un s au nom.',
+      'Un nom a un **genre** : **masculin** (un vélo) ou **féminin** (une barque).',
+      'Il a aussi un **nombre** : **singulier** (un vélo) ou **pluriel** (des vélos).',
+      'Le plus souvent, au pluriel, le nom prend un s.',
     ],
     factId: 'variations',
     faits: ['regulieres', 'genres', 'marque-s'],
+    sens: SENS_ACCORDS.genreNombre,
     generate: genreNombreDraft,
   }),
   skill({
     id: 'fcm1-pluriels',
     title: 'Les pluriels en -s, -x et -aux',
     memo: [
-      'Au **pluriel**, le plus souvent : un s (des sacs). Beaucoup de noms en -eau ou -eu prennent un x (des bateaux).',
-      'Sept noms en -ou prennent un x : bijou, caillou, chou, genou, hibou, joujou, pou. Un clou, des clous !',
-      'Souvent -al devient -aux (des chevaux). Mais : des bals, des carnavals, des festivals, des chacals, des régals.',
+      'Au **pluriel**, un nom prend souvent un s ; en -eau ou -eu, souvent un x.',
+      'Sept noms en -ou prennent un x : bijou, caillou, chou, genou, hibou, joujou, pou.',
+      'Un nom en -al finit souvent en -aux (un bocal, des bocaux) ; bal prend un s.',
     ],
     factId: 'pluriels',
     faits: ['marque-s', 'serie-ou', ...faitsDe([...PLURIELS_EAU, ...PLURIELS_AUX, ...PLURIELS_ALS])],
+    sens: SENS_ACCORDS.pluriels,
     generate: plurielsDraft,
   }),
   skill({
     id: 'fcm1-feminin',
     title: 'Le féminin des noms et des adjectifs',
     memo: [
-      'Pour le **féminin**, on ajoute souvent un e : un ami → une amie.',
-      'Parfois, la fin change davantage : lion → lionne, fermier → fermière, chanteur → chanteuse, acteur → actrice.',
-      'Certains mots sont à retenir : beau → belle, blanc → blanche, doux → douce.',
+      'Au **féminin**, on ajoute souvent un e : un marchand, une marchande.',
+      'Parfois la fin change : lion, lionne ; écolier, écolière ; danseur, danseuse ; acteur, actrice.',
+      'Certains féminins sont à retenir : beau devient belle.',
     ],
     factId: 'marques-feminin',
     faits: ['terminaisons-feminin', ...faitsDe(FEMININS)],
+    sens: SENS_ACCORDS.feminin,
     generate: femininDraft,
   }),
   skill({
     id: 'fcm1-accord-gn',
     title: 'La chaîne d’accord dans le groupe nominal',
     memo: [
-      'Dans le groupe nominal, le **nom noyau** est le chef : il donne son genre et son nombre.',
-      'La **chaîne d’accord** : le déterminant et l’adjectif suivent. « les petites portes vertes ».',
+      'Dans le **groupe nominal**, le **nom noyau** donne son genre et son nombre.',
+      'La **chaîne d’accord** relie le déterminant, l’adjectif et le nom : « les petites barques vertes ».',
     ],
     factId: 'donneur',
     faits: ['transformer', 'regulieres', 'accord-adjectif', 'accord-determinant'],
+    sens: SENS_ACCORDS.accordGn,
     generate: accordGnDraft,
   }),
   skill({
     id: 'fcm1-accord-sujet-verbe',
     title: 'L’accord du sujet et du verbe',
     memo: [
-      'Le **verbe** s’accorde avec son **sujet**. Cherche-le avec « qui est-ce qui ? ».',
-      'Au présent, pour un verbe en -er : je chante, tu chantes, il chante, nous chantons, vous chantez, ils chantent.',
-      'Le chien de mes voisins saute : le nom noyau « chien » commande, pas « voisins ».',
+      'Le **verbe** s’accorde avec son **sujet** : demande « qui est-ce qui ? ».',
+      'Observe au présent : je chante, tu chantes, il chante ; nous chantons, vous chantez, ils chantent.',
+      'Dans « le sac des filles tombe », le **nom noyau** « sac » commande.',
     ],
     factId: 'sujet-noyau',
-    faits: ['accord-verbe', 'marque-ent'],
+    faits: ['accord-verbe', 'marque-ent', 'present-chanter'],
+    sens: SENS_ACCORDS.sujetVerbe,
     generate: sujetVerbeDraft,
   }),
   skill({
     id: 'fcm1-participe-etre',
     title: 'Le participe passé avec être',
     memo: [
-      'Au passé composé, « elle est partie » : l’**auxiliaire** être, puis le **participe passé**.',
-      'Avec être, le participe passé s’accorde avec le sujet : e pour le féminin, s pour le pluriel.',
-      'Il est venu, elle est venue, ils sont venus, elles sont venues.',
+      'Au **passé composé**, il y a l’**auxiliaire**, puis le **participe passé**.',
+      'Avec être, ce participe suit le sujet : e au féminin, s au pluriel.',
+      'Il est descendu, elle est descendue ; ils sont descendus, elles sont descendues.',
     ],
     factId: 'participe-etre',
     faits: ['temps-composes'],
+    sens: SENS_ACCORDS.participe,
     generate: participeDraft,
   }),
 ];
