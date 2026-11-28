@@ -134,7 +134,7 @@ function noyauDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'Repère le groupe après le verbe. De quoi parle-t-il ?',
         steps: [
           `Repère le groupe nominal : « ${texteGn(p)} ».`,
-          `Écarte « ${p.det} » et « ${adj} ».`,
+          `Écarte « ${p.det} », le déterminant, et « ${adj} », l’adjectif.`,
           'Vérifie que le mot restant dit de quoi on parle.',
           `Écris le nom noyau : **${p.nom}**.`,
         ],
@@ -181,7 +181,7 @@ function noyauDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'Chaque ligne a deux groupes. Cherche d’abord l’adjectif.',
         steps: [
           'Cherche sur chaque ligne le mot qui dit comment est un nom.',
-          `Repère son groupe : ${lignes.map((p) => `« ${texteGn(p)} »`).join(', ')}.`,
+          `Relève ces groupes : ${lignes.map((p) => `« ${texteGn(p)} »`).join(', ')}.`,
           'Garde dans chaque groupe le nom, sans déterminant ni adjectif.',
           `Écris les noms noyaux : **${lignes.map((p) => p.nom).join(', ')}**.`,
         ],
@@ -422,7 +422,7 @@ function epitheteDraft(rng: Rng, level: Level): QuestionDraft {
           [`${e.adjectif} ${e.nom}`, 'Écris seulement l’adjectif, sans le nom.'],
           [`${e.nom} ${e.adjectif}`, 'Écris seulement l’adjectif, sans le nom.'],
         ]),
-        hint: `Quel mot dit comment est « ${e.nom} » ?`,
+        hint: `Quel mot décrit le nom « ${e.nom} » ?`,
         steps: [
           `Repère le nom « ${e.nom} ».`,
           'Cherche près de lui le mot qui dit comment il est.',
@@ -444,8 +444,8 @@ function epitheteDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'Un nom peut avoir deux épithètes. Regarde de chaque côté du nom.',
         steps: [
           `Repère le groupe du nom : « ${texteGn(p)} ».`,
-          `Cherche avant « ${p.nom} » le mot qui dit comment il est.`,
-          `Cherche après « ${p.nom} » un second mot qui le décrit.`,
+          `Cherche avant « ${p.nom} » un mot qui décrit ce nom.`,
+          `Cherche après « ${p.nom} » un second mot qui décrit ce nom.`,
           `Écris les deux adjectifs épithètes : **${adj1}**, **${adj2}**.`,
         ],
       };
@@ -487,6 +487,9 @@ const ACCORD_SUJET: Record<PronomSujet, string> = {
   ils: 'masculin pluriel',
   elles: 'féminin pluriel',
 };
+
+/** Genre et nombre du groupe repris par « le », « la » ou « les » (niveau 5). */
+const ACCORD_REPRISE = { le: 'masculin singulier', la: 'féminin singulier', les: 'pluriel' } as const;
 
 /** La bulle qui fait choisir le pronom complément. */
 const CHOIX_OBJET: Record<PronomObjetGn, string> = {
@@ -559,7 +562,7 @@ function pronomDraft(rng: Rng, level: Level): QuestionDraft {
         { label: `${maj(autreNombre)} ${s.autreNombre}.`, why: `Regarde le nombre du nom « ${s.nom} ».` },
       ]);
       return {
-        prompt: `Choisis la phrase qui remplace bien « ${groupe} » : « ${groupe} ${s.suite}. »`,
+        prompt: `Choisis la phrase où un pronom remplace bien « ${groupe} » : « ${groupe} ${s.suite}. »`,
         answer,
         traps,
         hint: 'Le pronom prend la place du groupe entier. Garde le même genre et le même nombre.',
@@ -651,8 +654,8 @@ function pronomDraft(rng: Rng, level: Level): QuestionDraft {
         ),
         hint: 'Remplace d’abord le groupe du début, puis le groupe après le verbe.',
         steps: [
-          `Remplace « ${x.sujet} » par « ${x.pronomSujet} ».`,
-          `Remplace « ${x.reprise} » par « ${x.pronom} ».`,
+          `Remplace « ${x.sujet} », ${ACCORD_SUJET[x.pronomSujet]}, par « ${x.pronomSujet} ».`,
+          `Remplace « ${x.reprise} », ${ACCORD_REPRISE[x.pronom]}, par « ${x.pronom} ».`,
           `Place « ${x.pronom} » devant le verbe « ${x.verbe} ».`,
           `Écris la ligne 2 : **${bon}**`,
         ],
@@ -706,7 +709,7 @@ export const FCM1_GROUPE_NOMINAL: readonly Skill[] = [
     title: 'Déterminant, nom et adjectif',
     memo: [
       'Repère le **déterminant** au début : « un » dans « un chat noir ».',
-      'Trouve le **nom** : « chat » ; l’**adjectif** dit comment il est : « noir ».',
+      'Trouve le **nom** « chat » et l’**adjectif** « noir », qui dit comment il est.',
       'L’adjectif se place avant ou après le nom : « un petit chat noir ».',
     ],
     factId: 'elements',
@@ -732,8 +735,8 @@ export const FCM1_GROUPE_NOMINAL: readonly Skill[] = [
     title: 'Remplacer un groupe nominal par un pronom',
     memo: [
       'Un **pronom** remplace tout un groupe nominal : « La fille chante » devient « Elle chante ».',
-      'Sujet : il, elle, ils, elles ; masculin et féminin ensemble donnent « ils ».',
-      'Complément, devant le verbe : le, la, les ; lui, leur pour des personnes après « à ».',
+      'Sujet : choisis il, elle, ils, elles ; masculin et féminin ensemble donnent « ils ».',
+      'Complément : devant le verbe, mets le, la, les ; lui, leur pour « à quelqu’un ».',
     ],
     factId: 'remplacer-sujet',
     faits: ['remplacer-objet', 'pronom', 'ils', 'le', 'lui'],

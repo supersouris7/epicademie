@@ -134,6 +134,10 @@ const REPRISES = [
   'a4-reflechis',
   'a4-each-other',
   'a4-ami-de-mine',
+  'fcm1-gn-noyau',
+  'fcm1-gn-composition',
+  'fcm1-adjectif-epithete',
+  'fcm1-gn-pronom',
 ];
 
 describe('détecteur : catalogue', () => {

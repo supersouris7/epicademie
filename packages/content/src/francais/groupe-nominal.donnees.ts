@@ -133,7 +133,7 @@ export const GROUPES_LONGS: readonly PhraseGn[] = [
   p('nous admirons', 'un|immense|navire|gris', ''),
   p('elle caresse', 'un|gros|lapin|gris', ''),
   p('tu ramasses', 'une|jolie|feuille|jaune', ''),
-  { ...p('sous le lit dort', 'un|vieux|matou|roux', ''), autre: { det: 'le', nom: 'lit' } },
+  { ...p('sous le lit dort', 'un|vieux|chat|roux', ''), autre: { det: 'le', nom: 'lit' } },
   p('ils réparent', 'la|vieille|barque|verte', ''),
   p('je choisis', 'une|petite|valise|noire', ''),
 ];
@@ -466,14 +466,14 @@ export const SENS_GN = {
   },
   composition: {
     type: 'savais-tu',
-    text: 'Le déterminant a pour rôle de préciser le genre et le nombre du mot placé à côté de lui.',
+    text: 'Le déterminant précise le genre et le nombre du mot placé à côté de lui.',
     source: 'cnrtl-determinant',
     citation:
       "placé à côté d'un autre mot ou groupe de mots (ou déterminé) a pour fonction de le déterminer, c'est-à-dire d'en préciser le genre, le nombre",
   },
   epithete: {
     type: 'usage',
-    text: 'On travaille aussi la grammaire quand on améliore un texte qu’on a écrit.',
+    text: 'On travaille aussi la langue quand on améliore un texte qu’on a écrit.',
     source: PROGRAMME,
     citation:
       'L’étude de la langue s’intègre aux activités de productions d’écrits : par exemple lors de gammes d’écriture, mais aussi lors des phases d’amélioration des textes',
