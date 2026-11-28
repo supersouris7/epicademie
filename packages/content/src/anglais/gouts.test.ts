@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import { skillLevels, type Level } from '../types.ts';
 import { validateVariants } from '../validate.ts';
 import { ENGLISH_TASTES_CHAPTER } from './gouts.ts';
-import { FAITS } from './gouts-faits.ts';
+import { FAITS, HOBBIES, SPORTS } from './gouts-faits.ts';
 
 const { skills } = ENGLISH_TASTES_CHAPTER;
 const LEVELS: readonly Level[] = [1, 2, 3, 4, 5];
@@ -17,6 +19,9 @@ describe('anglais cm1 : goûts et capacités', () => {
     expect(skills.map((s) => s.id)).toEqual(['acm1-like', 'acm1-can', 'acm1-sports-loisirs', 'acm1-animaux']);
     for (const s of skills) {
       expect(skillLevels(s)).toBe(5);
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens?.length, s.id).toBeGreaterThan(0);
+      expect(sensIssues(s), s.id).toEqual([]);
       expect(s.lesson.sources).toContain('lve-cm-2026');
       expect(sourceIssues(s)).toEqual([]);
       expect(glossaryIssues({ skill: s, chapter: ENGLISH_TASTES_CHAPTER })).toEqual([]);
@@ -57,11 +62,11 @@ describe('anglais cm1 : goûts et capacités', () => {
   });
 
   it('négations : « cannot », « do not » et apostrophe droite acceptés', () => {
-    const can = questions('acm1-can', 4).find((q) => q.prompt.includes('forme négative'))!;
-    const [, subject, action] = /« (\w+) can (.+)\. »/.exec(can.prompt) ?? [];
+    const can = questions('acm1-can', 4).find((q) => q.prompt.startsWith('Transforme'))!;
+    const [, subject, action] = /« (\w+) can ([^»]+)\. »$/.exec(can.prompt) ?? [];
     for (const n of ['can’t', "can't", 'cannot'])
       expect(check(can, { kind: 'text', text: `${subject} ${n} ${action}.` }).correct, n).toBe(true);
-    const like = questions('acm1-like', 4).find((q) => q.prompt.includes('forme négative'))!;
+    const like = questions('acm1-like', 4).find((q) => q.prompt.startsWith('Transforme'))!;
     const [, who, thing] = /« (\w+) likes (\w+)\. »/.exec(like.prompt) ?? [];
     for (const n of ["doesn't", 'does not'])
       expect(check(like, { kind: 'text', text: `${who} ${n} like ${thing}` }).correct, n).toBe(true);
@@ -160,12 +165,109 @@ describe('anglais cm1 : goûts et capacités', () => {
     }
     const budgie = find('acm1-animaux', 3, 'la perruche');
     expect(check(budgie, { kind: 'text', text: 'a parakeet' }).correct).toBe(true);
-    expect(find('acm1-animaux', 3, 'le cochon d’Inde').hint).toContain('2 mots');
+    const pig = find('acm1-animaux', 3, 'le cochon d’Inde').hint;
+    expect(pig).toContain('2 mots');
+    expect(pig).toContain('l’article');
+    const riding = find('acm1-sports-loisirs', 3, 'l’équitation');
+    expect(check(riding, { kind: 'text', text: 'horseback riding' }).correct).toBe(true);
+    expect(check(riding, { kind: 'text', text: 'riding' }).correct).toBe(false);
   });
 
   it('can, niveau 2 : l’écoute ne montre pas la phrase dans l’énoncé', () => {
     const audio = questions('acm1-can', 2).filter((q) => q.audio);
     expect(audio.length).toBeGreaterThan(0);
     for (const q of audio) expect(q.prompt).not.toContain(q.audio!.text);
+  });
+
+  it('indices, mémo et pièges reformulés après relecture', () => {
+    const hints = questions('acm1-like', 2).map((q) => q.hint);
+    expect(hints.join(' ')).toContain('de qui parle-t-on');
+    expect(skills[1]!.lesson.memo.join(' ')).toContain('Après « can », le verbe reste seul');
+    const whys = questions('acm1-animaux', 5).flatMap((q) => q.traps.map((x) => x.why));
+    expect(whys.some((w) => w.startsWith('Presque : fais la phrase entière'))).toBe(true);
+  });
+
+  it('le détecteur d’explications ne signale plus rien', () => {
+    for (const s of skills) {
+      const { counts, words } = analyzeSkill(s, ENGLISH_TASTES_CHAPTER);
+      expect({ id: s.id, counts, words }).toEqual({ id: s.id, counts: {}, words: [] });
+    }
+  });
+
+  it('chaque explication finit par la réponse en gras', () => {
+    for (const s of skills)
+      for (const l of LEVELS)
+        for (const q of questions(s.id, l)) {
+          const bold = /\*\*(.+?)\*\*/.exec(q.steps.at(-1) ?? '')?.[1] ?? '';
+          const a = q.answer;
+          const good =
+            a.kind === 'text'
+              ? a.accepted[0]
+              : a.kind === 'choice'
+                ? a.options[a.correct]
+                : a.kind === 'order'
+                  ? a.correct.map((i) => a.items[i]).join(' ')
+                  : a.kind === 'match'
+                    ? `${a.left.at(-1)} = ${a.right[a.pairs.at(-1) ?? 0]}`
+                    : undefined;
+          expect(bold, `${s.id} ${l} ${q.prompt}`).toContain(good);
+        }
+  });
+
+  it('réponses courtes avec le prénom, « ! » et autres noms acceptés', () => {
+    const short = [...questions('acm1-like', 5), ...questions('acm1-can', 4)].filter((q) =>
+      q.prompt.includes('réponse courte'),
+    );
+    for (const q of short) {
+      if (q.answer.kind !== 'text') throw new Error('saisie attendue');
+      const name = /(?:Does|Can) (\w+) /.exec(q.prompt)![1]!;
+      const good = q.answer.accepted[0]!.replace(/\b(he|she)\b/, name);
+      for (const text of [good, `${good}!`, good.replace(',', '')])
+        expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
+    }
+    const rabbit = questions('acm1-animaux', 5).find(
+      (q) => q.answer.kind === 'text' && q.answer.accepted[0]!.endsWith('got a rabbit'),
+    )!;
+    const pronoun = rabbit.answer.kind === 'text' ? rabbit.answer.accepted[0]!.split('’')[0]! : '';
+    expect(check(rabbit, { kind: 'text', text: `${pronoun} has got a bunny.` }).correct).toBe(true);
+  });
+
+  it('niveaux 3 : le mot anglais à employer est donné, la phrase reste à construire', () => {
+    for (const id of ['acm1-like', 'acm1-can'])
+      for (const q of questions(id, 3)) {
+        if (q.answer.kind !== 'text') throw new Error('saisie attendue');
+        const word = /« ([^»]+) »(?: et « ([^»]+) »)? :/.exec(q.prompt)!;
+        const given = word[2] ?? word[1]!;
+        expect(q.answer.accepted[0], q.prompt).toContain(given);
+        expect(q.prompt).not.toContain(q.answer.accepted[0]);
+      }
+  });
+
+  it('can, niveau 4 : au moins quatre étiquettes à ranger', () => {
+    const orders = questions('acm1-can', 4).filter((q) => q.answer.kind === 'order');
+    expect(orders.length).toBeGreaterThan(0);
+    for (const q of orders) if (q.answer.kind === 'order') expect(q.answer.items.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('animaux : le mémo garde ses mots, sans donner la phrase du niveau 4', () => {
+    const memo = skills[3]!.lesson.memo.join(' ');
+    for (const en of ['cat', 'dog', 'rabbit', 'goldfish', 'cow', 'horse', 'sheep', 'pig', 'goat', 'tiger', 'monkey'])
+      expect(memo).toContain(`${en} = `);
+    for (const q of questions('acm1-animaux', 4))
+      if (q.answer.kind === 'text') expect(memo).not.toContain(q.answer.accepted[0]);
+  });
+
+  it('animaux, niveaux 1 et 3 : l’énoncé ne montre pas le mot anglais attendu', () => {
+    for (const level of [1, 3] as const)
+      for (const q of questions('acm1-animaux', level)) {
+        const a = q.answer;
+        const good = a.kind === 'text' ? a.accepted[0] : a.kind === 'choice' ? a.options[a.correct] : undefined;
+        expect(q.prompt).not.toMatch(new RegExp(`\\b${good}\\b`));
+      }
+  });
+
+  it('les mots demandés sur les sports et les loisirs sont dans le mémo', () => {
+    const memo = skills[2]!.lesson.memo.join(' ');
+    for (const w of [...SPORTS.filter((x) => x.fr !== `le ${x.en}`), ...HOBBIES]) expect(memo).toContain(`${w.en} = `);
   });
 });
