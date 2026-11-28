@@ -531,6 +531,11 @@ export const SOURCES: readonly Source[] = [
   },
   // Repasse rp-fr-cm1-01 (types et formes de phrases)
   { ...tlfi('ne', 'ne', 'ne'), consultedOn: '2026-11-27' },
+  // Repasse rp-fr-cm1-04 (nature des mots)
+  { ...academie('fonction', 'fonction'), consultedOn: '2026-11-28' },
+  { ...academie('article', 'article'), consultedOn: '2026-11-28' },
+  { ...academie('conjonction', 'conjonction'), consultedOn: '2026-11-28' },
+  { ...academie('adverbe', 'adverbe'), consultedOn: '2026-11-28' },
   // Lot fr-cm1-11 (lecture)
   academie('ou', 'où'),
   academie('quand', 'quand'),
