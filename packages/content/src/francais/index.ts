@@ -27,6 +27,7 @@ import { F6_PHRASE_COMPLEXE } from './phrase-complexe-6e.ts';
 import { F6_CONJUGAISON } from './conjugaison-6e.ts';
 import { F6_ACCORDS } from './accords-6e.ts';
 import { F6_VOCABULAIRE } from './vocabulaire-6e.ts';
+import { F6_ORTHOGRAPHE } from './orthographe-6e.ts';
 
 /** Français : chapitres publiés (ADR 0034). Le lot de contenu ajoute ses chapitres ici, sans toucher à catalog.ts. */
 export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
@@ -253,5 +254,13 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'vocabulaire',
     title: 'Vocabulaire',
     skills: F6_VOCABULAIRE,
+  },
+  {
+    id: 'f6-orthographe',
+    subject: 'francais',
+    grade: '6e',
+    domain: 'orthographe',
+    title: 'Orthographe',
+    skills: F6_ORTHOGRAPHE,
   },
 ];

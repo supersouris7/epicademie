@@ -35,6 +35,20 @@ const tlfi6 = (id: string, word: string, path: string): Source => ({
   consultedOn: CONSULTED_6E,
 });
 
+/** Articles relevés pour le lot fr-6e-08 (`page` : fin de l'adresse si elle diffère du mot). */
+const CONSULTED_6E8 = '2026-11-28';
+const academie6e = (id: string, word: string, page?: string): Source => ({
+  ...academie(id, word),
+  ...(page ? { url: `https://www.cnrtl.fr/definition/academie9/${page}` } : {}),
+  consultedOn: CONSULTED_6E8,
+});
+
+/** Mot invariable : la citation relève le mot et sa classe dans l'en-tête de l'article. */
+const enTete6e = (id: string, word: string, page?: string): Source => {
+  const source = academie6e(id, word, page);
+  return { ...source, title: `${source.title}, en-tête (mot et classe)` };
+};
+
 /** Sources de français (registre : `sources.ts` à la racine du paquet). */
 export const SOURCES: readonly Source[] = [
   {
@@ -732,4 +746,34 @@ export const SOURCES: readonly Source[] = [
   tlfi6('sommet', 'sommet', 'sommet'),
   tlfi6('source', 'source', 'source'),
   tlfi6('vestige', 'vestige', 'vestige'),
+  // Lot fr-6e-08 : orthographe (homophones et mots invariables).
+  academie6e('savoir', 'savoir'),
+  academie6e('pouvoir', 'pouvoir'),
+  academie6e('peu', 'peu', 'peu/adverbe'),
+  academie6e('ni', 'ni', 'ni/conjonction'),
+  academie6e('sans', 'sans', 'sans/pr%C3%A9position'),
+  { ...tlfi('quant-a', 'quant à', 'quant%20%C3%A0'), consultedOn: CONSULTED_6E8 },
+  { ...tlfi('y', 'y (pronom)', 'y/pronom'), consultedOn: CONSULTED_6E8 },
+  { ...tlfi('toutefois', 'toutefois, en-tête (mot et classe)', 'toutefois'), consultedOn: CONSULTED_6E8 },
+  { ...tlfi('volontiers', 'volontiers, en-tête (mot et classe)', 'volontiers'), consultedOn: CONSULTED_6E8 },
+  { ...tlfi('depuis', 'depuis, en-tête (mot et classe)', 'depuis'), consultedOn: CONSULTED_6E8 },
+  enTete6e('parmi', 'parmi', 'parmi/pr%C3%A9position'),
+  enTete6e('malgre', 'malgré', 'malgr%C3%A9/pr%C3%A9position'),
+  enTete6e('pendant', 'pendant', 'pendant/pr%C3%A9position'),
+  enTete6e('selon', 'selon', 'selon/pr%C3%A9position'),
+  enTete6e('cependant', 'cependant'),
+  enTete6e('pourtant', 'pourtant'),
+  enTete6e('desormais', 'désormais'),
+  enTete6e('aussitot', 'aussitôt'),
+  enTete6e('neanmoins', 'néanmoins'),
+  enTete6e('davantage', 'davantage'),
+  enTete6e('ailleurs', 'ailleurs'),
+  enTete6e('autrefois', 'autrefois'),
+  enTete6e('parfois', 'parfois'),
+  enTete6e('guere', 'guère'),
+  enTete6e('lorsque', 'lorsque'),
+  enTete6e('puisque', 'puisque'),
+  enTete6e('aupres', 'auprès'),
+  enTete6e('dorenavant', 'dorénavant'),
+  enTete6e('quelquefois', 'quelquefois'),
 ];

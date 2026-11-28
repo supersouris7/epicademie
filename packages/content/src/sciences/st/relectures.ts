@@ -53,4 +53,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'v6-reproduction', version: 1, lot: 'st-6e-03', date: '2026-11-26', verdict: 'ok' },
   { skillId: 'v6-developpement', version: 1, lot: 'st-6e-03', date: '2026-11-26', verdict: 'ok' },
   { skillId: 'v6-biodiversite', version: 1, lot: 'st-6e-03', date: '2026-11-26', verdict: 'ok' },
+  { skillId: 'pcm1-etats', version: 2, lot: 'rp-st-cm1-01', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'pcm1-eau', version: 2, lot: 'rp-st-cm1-01', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'pcm1-masse-volume', version: 2, lot: 'rp-st-cm1-01', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'pcm1-melanges', version: 2, lot: 'rp-st-cm1-01', date: '2026-11-28', verdict: 'ok' },
 ];

@@ -199,12 +199,18 @@ function ecrireRadical(d: Decoupe): QuestionDraft {
   );
 }
 
+/** Adjectifs de même sens mais d'une autre famille : la consigne impose celle du verbe donné. */
+const AUTRE_FAMILLE: Readonly<Record<string, string>> = { lasser: 'infatigable', penser: 'inconcevable' };
+
 function construire(d: Decoupe): QuestionDraft {
   const nom = d.suffixe === '-ement';
   const pieges: (readonly [string, string])[] = [
     [d.base, 'Tu as recopié le mot de départ. Construis un nouveau mot.'],
     [`${d.radical}${nu(d.suffixe)}`, 'Il manque le préfixe au début.'],
   ];
+  const voisin = AUTRE_FAMILLE[d.base];
+  if (voisin)
+    pieges.push([voisin, `Ce mot n’est pas de la famille de « ${d.base} ». Garde le radical « ${d.radical} ».`]);
   if (!nom) {
     for (const p of ['in', 'im', 'il']) {
       if (p !== nu(d.prefixe))
@@ -216,8 +222,8 @@ function construire(d: Decoupe): QuestionDraft {
   }
   return ecrire([d.mot], pieges, {
     prompt: nom
-      ? `Sur le verbe « ${d.base} », écris le nom qui désigne ${d.sens}.`
-      : `Sur le verbe « ${d.base} », écris un adjectif au singulier qui veut dire « ${d.sens} ».`,
+      ? `Écris le nom de la famille de « ${d.base} » qui désigne ${d.sens}.`
+      : `Écris un adjectif au singulier, de la famille de « ${d.base} », qui veut dire « ${d.sens} ».`,
     hint: nom ? 'Garde le début du verbe et change la fin.' : 'Ajoute un morceau devant et un morceau après.',
     steps: [
       REPERE_MORCEAUX,
@@ -262,7 +268,7 @@ function morceauxDraft(rng: Rng, level: Level): QuestionDraft {
       return lignesAEcrire(
         {
           prompt:
-            'Complète chaque ligne. Forme sur le verbe entre parenthèses un adjectif qui veut dire « qu’on ne peut pas… », puis accorde-le.',
+            'Complète chaque ligne avec un adjectif de la famille du verbe entre parenthèses, qui veut dire « qu’on ne peut pas… ». Accorde-le.',
           titre: 'L’atelier des mots',
           hint: 'Ajoute un préfixe et un suffixe, puis regarde le nom à accorder.',
           etapes: [

@@ -203,6 +203,23 @@ describe('correction des réponses', () => {
     expect(check(q, saisie('inbattable')).why).toContain('im-');
   });
 
+  it.each([
+    ['lasser', 'inlassable', 'infatigable'],
+    ['penser', 'impensable', 'inconcevable'],
+  ])('construction : la famille de « %s » est imposée, « %s » et non « %s »', (verbe, mot, voisin) => {
+    const q = trouve('f6-prefixe-radical-suffixe', 4, `de la famille de « ${verbe} »`);
+    expect(check(q, saisie(mot)).correct).toBe(true);
+    expect(check(q, saisie(voisin)).why).toContain('famille');
+    for (const x of tirages('f6-prefixe-radical-suffixe', 5))
+      expect(x.prompt).toContain('de la famille du verbe entre parenthèses');
+  });
+
+  it('champ de la mer : « marine » (la flotte) ne nomme pas le thème', () => {
+    const mer = CHAMPS.find((c) => c.nom === 'mer');
+    expect(mer?.accepte).not.toContain('marine');
+    expect(mer?.accepte).not.toContain('la marine');
+  });
+
   it('radical : le verbe entier est refusé et expliqué', () => {
     const q = trouve('f6-prefixe-radical-suffixe', 3, '« incassable »');
     for (const mot of ['cass', 'cass-']) expect(check(q, saisie(mot)).correct).toBe(true);
