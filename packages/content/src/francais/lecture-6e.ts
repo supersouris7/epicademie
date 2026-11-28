@@ -892,7 +892,7 @@ export const F6_LECTURE: readonly Skill[] = [
     faits: ['l6-prog-reprises', 'l6-prog-justifier', ...l6('recit')],
     sens: sens(
       'usage',
-      'Saisir le sens d’un récit t’aide à lire seul un roman, puis à le raconter à un ami.',
+      'Chercher le sens d’un récit t’aide à devenir un lecteur autonome, qui comprend seul.',
       'l6-prog-global',
     ),
     generate: recitDraft,
@@ -907,9 +907,9 @@ export const F6_LECTURE: readonly Skill[] = [
     factId: 'l6-prog-inferences',
     faits: ['l6-prog-reprises', 'l6-prog-justifier', ...l6('implicite', 'indice', 'inference')],
     sens: sens(
-      'savais-tu',
-      'Un texte peut te faire comprendre une chose sans jamais l’écrire : tu la déduis.',
-      'l6-def-implicite',
+      'usage',
+      'Repérer ce qu’un texte laisse deviner sans l’écrire t’aide à comprendre une histoire.',
+      'l6-prog-reprises',
     ),
     generate: impliciteDraft,
   }),

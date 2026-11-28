@@ -217,6 +217,11 @@ describe('données', () => {
       for (const x of l.trous) expect(normal(l.saisie.etiquette), l.titre).not.toContain(normal(x.bon));
   });
 
+  it('textes longs : aucune écriture à saisir ne répète l’article déjà dans la phrase', () => {
+    for (const l of [...LONGS_RECITS, ...LONGS_INFERENCE, ...LONGS_GENRES])
+      for (const a of l.saisie.accepted) expect(a, l.titre).not.toMatch(/^(le|la|les|un|une|des|de|du|son) /);
+  });
+
   it('textes à trous : chaque proposition forme une phrase correcte (élision, « de les »)', () => {
     const phrases = skills.flatMap((s) =>
       tirages(s.id, 5).flatMap((q) => {

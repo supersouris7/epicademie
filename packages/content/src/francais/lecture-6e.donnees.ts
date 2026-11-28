@@ -763,7 +763,7 @@ export const LONGS_RECITS: readonly Long[] = [
       t('Le récit montre surtout', 'un marchand honnête', 'un voleur habile', 'une dame distraite et fâchée'),
       t(
         'Gaspard n’a pas rejoint la cliente car',
-        'la foule la lui a cachée',
+        'la foule la cache',
         'il ne voulait pas',
         'elle courait plus vite que lui',
       ),
@@ -1224,7 +1224,7 @@ export const LONGS_INFERENCE: readonly Long[] = [
       t('Elle surveille l’heure car', 'elle est impatiente', 'sa montre est cassée', 'elle doit partir'),
       t('Ses larmes montrent', 'une émotion heureuse', 'de la douleur', 'de la colère'),
     ],
-    { etiquette: 'La personne tant attendue porte un', accepted: ['uniforme', 'un uniforme'] },
+    { etiquette: 'La personne tant attendue porte un', accepted: ['uniforme'] },
     'Relie le plat préféré, l’attente et les larmes mêlées de rire.',
   ),
   long(
@@ -1243,7 +1243,7 @@ export const LONGS_INFERENCE: readonly Long[] = [
       t('Tristan ne mange pas parce qu’il est', 'inquiet', 'rassasié', 'content'),
       t('Le pansement montre que Plume', 'a été soigné', 'a gagné un prix', 'va déménager'),
     ],
-    { etiquette: 'Plume revient de chez le', accepted: ['vétérinaire', 'le vétérinaire', 'veterinaire', 'véto'] },
+    { etiquette: 'Plume revient de chez le', accepted: ['vétérinaire', 'veterinaire'] },
     'Associe le vétérinaire, le panier vide et l’attente près de la porte.',
   ),
   long(
@@ -1263,7 +1263,7 @@ export const LONGS_INFERENCE: readonly Long[] = [
     ],
     {
       etiquette: 'Le visiteur de la nuit a mangé les',
-      accepted: ['biscuits', 'des biscuits', 'les biscuits', 'gâteaux secs'],
+      accepted: ['biscuits', 'gâteaux secs'],
     },
     'Relie les bruits de la nuit aux traces du matin.',
   ),
@@ -1282,7 +1282,7 @@ export const LONGS_INFERENCE: readonly Long[] = [
       t('La nouvelle est', 'bonne', 'mauvaise', 'sans importance'),
       t('Elle veut téléphoner pour', 'partager sa joie', 'demander pardon', 'annuler un rendez-vous'),
     ],
-    { etiquette: 'Au téléphone, la nouvelle sera pour son', accepted: ['amie', 'son amie', 'une amie'] },
+    { etiquette: 'Au téléphone, la nouvelle sera pour son', accepted: ['amie'] },
     'Observe ses hésitations, puis son geste après la lecture.',
   ),
   long(
@@ -1300,7 +1300,7 @@ export const LONGS_INFERENCE: readonly Long[] = [
       t('Le ruban argenté est', 'une trace laissée par eux', 'un fil de couture', 'une rivière'),
       t('La cendre a', 'protégé les salades', 'abîmé les plants', 'attiré les animaux'),
     ],
-    { etiquette: 'Pour protéger ses plants, Papi utilise de la', accepted: ['cendre', 'la cendre', 'de la cendre'] },
+    { etiquette: 'Pour protéger ses plants, Papi utilise de la', accepted: ['cendre'] },
     'Relie les trous, la trace argentée et les coquilles.',
   ),
   long(
@@ -1596,7 +1596,7 @@ export const LONGS_GENRES: readonly Long[] = [
       ),
       t('Ses personnages principaux sont', 'des divinités', 'des savants', 'des marchands'),
     ],
-    { etiquette: 'Dans ce récit, Aube est une', accepted: ['déesse', 'une déesse', 'divinité', 'une divinité'] },
+    { etiquette: 'Dans ce récit, Aube est une', accepted: ['déesse', 'divinité'] },
     'Repère les dieux, puis « depuis ce jour » qui annonce une origine.',
   ),
   long(
@@ -1615,7 +1615,7 @@ export const LONGS_GENRES: readonly Long[] = [
     ],
     {
       etiquette: 'Les paroles dites à son tour par un personnage s’appellent des',
-      accepted: ['répliques', 'réplique', 'des répliques'],
+      accepted: ['répliques', 'réplique'],
     },
     'Observe les noms en majuscules et les indications entre parenthèses.',
   ),
@@ -1636,7 +1636,7 @@ export const LONGS_GENRES: readonly Long[] = [
     ],
     {
       etiquette: 'La leçon donnée à la dernière ligne s’appelle la',
-      accepted: ['morale', 'la morale', 'moralité', 'la moralité'],
+      accepted: ['morale', 'moralité'],
     },
     'Lis la dernière ligne et le défaut du hanneton.',
   ),
@@ -1655,7 +1655,7 @@ export const LONGS_GENRES: readonly Long[] = [
       t('Les fins de lignes « profonde » et « ronde » forment', 'une rime', 'une didascalie', 'une morale'),
       t('Le « je » du texte exprime', 'ce qu’il voit et ressent', 'une règle de jeu', 'une information scientifique'),
     ],
-    { etiquette: 'Chaque ligne de ce texte s’appelle un', accepted: ['vers', 'un vers', 'le vers'] },
+    { etiquette: 'Chaque ligne de ce texte s’appelle un', accepted: ['vers'] },
     'Observe les retours à la ligne et les sons qui se répètent.',
   ),
   long(
@@ -1677,7 +1677,7 @@ export const LONGS_GENRES: readonly Long[] = [
         'une date précise',
       ),
     ],
-    { etiquette: 'Les visiteurs de l’atelier sont des', accepted: ['lutins', 'des lutins', 'lutin'] },
+    { etiquette: 'Les visiteurs de l’atelier sont des', accepted: ['lutins'] },
     'Repère la formule du début et les êtres magiques.',
   ),
   long(
@@ -1694,7 +1694,7 @@ export const LONGS_GENRES: readonly Long[] = [
       t('Il vise à', 'informer', 'faire rire', 'raconter un combat'),
       t('On n’y trouve', 'aucun personnage inventé', 'aucune information', 'aucun mot précis'),
     ],
-    { etiquette: 'Pour chercher un titre, on utilise un', accepted: ['catalogue', 'un catalogue', 'le catalogue'] },
+    { etiquette: 'Pour chercher un titre, on utilise un', accepted: ['catalogue'] },
     'Demande-toi si le texte informe ou s’il raconte.',
   ),
 ];
@@ -1970,7 +1970,7 @@ export const MOTS_6E: readonly Mot[] = [
       indice: 'La suite : « son visage perd toute couleur ».',
     },
     {
-      sens: 'd’une pâleur terne',
+      sens: 'très pâle, sans éclat',
       faux: [
         ['très rouge', 'Son visage perd toute couleur : il ne rougit pas.'],
         ['très bronzé', 'Un teint pâle n’est pas bronzé.'],
@@ -2318,7 +2318,7 @@ export const LONGS_MOTS: readonly {
       'Dès l’aube, les marchands harassés arrivent à la halle.',
       'Un tumulte de cris les accueille près de la porte.',
       'L’un d’eux, taciturne, range ses paniers sans un mot.',
-      'Un voisin sournois cache ses intentions et lorgne sa caisse.',
+      'Un voisin sournois cache ses intentions et regarde sa caisse.',
     ],
     mots: ['harassés', 'tumulte', 'taciturne'],
     ecrire: { sens: 'qui dissimule ses intentions', mot: 'sournois' },
