@@ -28,6 +28,7 @@ import { F6_CONJUGAISON } from './conjugaison-6e.ts';
 import { F6_ACCORDS } from './accords-6e.ts';
 import { F6_VOCABULAIRE } from './vocabulaire-6e.ts';
 import { F6_ORTHOGRAPHE } from './orthographe-6e.ts';
+import { F6_VALEURS_TEMPS } from './temps-valeurs-6e.ts';
 import { F6_LECTURE } from './lecture-6e.ts';
 
 /** Français : chapitres publiés (ADR 0034). Le lot de contenu ajoute ses chapitres ici, sans toucher à catalog.ts. */
@@ -263,6 +264,14 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'orthographe',
     title: 'Orthographe',
     skills: F6_ORTHOGRAPHE,
+  },
+  {
+    id: 'f6-valeurs-temps',
+    subject: 'francais',
+    grade: '6e',
+    domain: 'conjugaison',
+    title: 'Valeurs des temps',
+    skills: F6_VALEURS_TEMPS,
   },
   {
     id: 'f6-lecture',

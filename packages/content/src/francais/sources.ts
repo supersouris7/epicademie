@@ -49,6 +49,9 @@ const enTete6e = (id: string, word: string, page?: string): Source => {
   return { ...source, title: `${source.title}, en-tête (mot et classe)` };
 };
 
+/** Articles relevés pour le lot fr-6e-06, valeurs des temps (consultés le 27/11/2026). */
+const academieVt = (id: string, word: string): Source => ({ ...academie(id, word), consultedOn: '2026-11-27' });
+
 /** Articles relevés pour le lot fr-6e-09 : lire et comprendre (consultés le 28/11/2026). */
 const CONSULTED_F609 = '2026-11-28';
 const academieF609 = (id: string, word: string): Source => ({ ...academie(id, word), consultedOn: CONSULTED_F609 });
@@ -800,6 +803,12 @@ export const SOURCES: readonly Source[] = [
   enTete6e('aupres', 'auprès'),
   enTete6e('dorenavant', 'dorénavant'),
   enTete6e('quelquefois', 'quelquefois'),
+  // Lot fr-6e-06 : valeurs des temps.
+  academieVt('present', 'présent'),
+  academieVt('passe', 'passé'),
+  academieVt('imparfait', 'imparfait'),
+  academieVt('enonciation', 'énonciation'),
+  { ...tlfi('present', 'présent', 'pr%C3%A9sent'), consultedOn: '2026-11-27' },
   // Lot fr-6e-09 : lire et comprendre.
   academieF609('mythe', 'mythe'),
   tlfiF609('recit', 'récit', 'r%C3%A9cit'),
@@ -809,7 +818,6 @@ export const SOURCES: readonly Source[] = [
   academieF609('dictionnaire', 'dictionnaire'),
   tlfiF609('inference', 'inférence', 'inf%C3%A9rence'),
   tlfiF609('theatre', 'théâtre', 'th%C3%A9%C3%A2tre'),
-  tlfiF609('source', 'source', 'source'),
   tlfiF609('tableau', 'tableau', 'tableau'),
   tlfiF609('harasser', 'harasser', 'harasser'),
   tlfiF609('vociferer', 'vociférer', 'vocif%C3%A9rer'),
@@ -824,7 +832,6 @@ export const SOURCES: readonly Source[] = [
   tlfiF609('chetif', 'chétif', 'ch%C3%A9tif'),
   tlfiF609('dedaigner', 'dédaigner', 'd%C3%A9daigner'),
   tlfiF609('sournois', 'sournois', 'sournois'),
-  tlfiF609('sommet', 'sommet', 'sommet'),
   tlfiF609('foyer', 'foyer', 'foyer'),
   tlfiF609('bassin', 'bassin', 'bassin'),
   tlfiF609('volume', 'volume', 'volume'),
