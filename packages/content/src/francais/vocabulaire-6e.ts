@@ -329,8 +329,10 @@ function propositions(rng: Rng, c: Cas, n: 2 | 3): Option[] {
       label: principale(oppose),
       why: `« ${principale(oppose)} » est un ${oppose.relation} : on demande un ${c.relation}.`,
     });
-  for (const label of rng.shuffle(HORS_SUJET[c.entree.classe]))
-    liste.push({ label, why: `« ${label} » n’a pas de lien de sens avec « ${c.entree.mot} ».` });
+  // Niveau 1 : des intrus très différents. Niveau 2 : des mots proches par le thème.
+  const intrus = n === 2 ? HORS_SUJET[c.entree.classe] : c.entree.proches;
+  const lien = n === 2 ? 'n’a pas de lien de sens avec' : `n’est pas un ${c.relation} de`;
+  for (const label of rng.shuffle(intrus)) liste.push({ label, why: `« ${label} » ${lien} « ${c.entree.mot} ».` });
   return liste.slice(0, n);
 }
 
@@ -757,7 +759,7 @@ function ecrireTerme(rng: Rng, t: Terme): QuestionDraft {
     [t.mot],
     voisinsDe(rng, t, 2).map((x) => [x.mot, sensDans(x)] as const),
     {
-      prompt: `${CADRES[t.discipline]}, écris le mot qui désigne ${t.definition}. ${initiale(t.mot)}`,
+      prompt: `${CADRES[t.discipline]}, écris le mot qui désigne ${t.definition}. ${initiale(t.mot, t.debut)}`,
       hint: 'Cherche dans les mots de cette matière.',
       steps: [DEF_DISCIPLINE, 'Relis le sens demandé, puis vérifie les lettres.', `Écris **${t.mot}**.`],
     },

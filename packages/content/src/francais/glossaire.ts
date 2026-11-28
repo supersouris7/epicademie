@@ -1041,6 +1041,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'Ce poème compte huit vers.',
   },
   {
+    id: 'prose',
+    word: 'prose',
+    forms: [],
+    definition: 'La façon ordinaire d’écrire, sans vers.',
+    example: 'Un roman est souvent écrit en prose.',
+  },
+  {
     id: 'strophe',
     word: 'strophe',
     forms: ['strophes'],

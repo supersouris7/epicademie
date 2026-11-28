@@ -189,6 +189,8 @@ export interface Entree {
   readonly rare: boolean;
   /** Mot de la même famille mais d'une autre classe. */
   readonly autre: readonly [string, Classe];
+  /** Mots de même classe, d'un thème voisin, ni synonymes ni contraires : distracteurs du niveau 2. */
+  readonly proches: readonly [string, string];
   readonly synonyme?: Reponse;
   readonly antonyme?: Reponse;
   /** Phrase avec « {} » à la place du mot. */
@@ -210,6 +212,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'nom',
     rare: false,
     autre: ['courageux', 'adjectif'],
+    proches: ['fierté', 'colère'],
     synonyme: rel('courage', 'syn', 'Synon. bravoure, cran, intrépidité, témérité, vaillance', 'bravoure'),
     antonyme: rel('courage', 'ant', 'anton. couardise, faiblesse, lâcheté, poltronnerie.', 'lâcheté'),
     phrase: 'Le pompier montre son {}.',
@@ -219,6 +222,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'nom',
     rare: false,
     autre: ['riche', 'adjectif'],
+    proches: ['monnaie', 'dépense'],
     synonyme: rel('richesse', 'syn', 'Synon. fortune, opulence', 'opulence'),
     antonyme: rel('richesse', 'ant', 'anton. besoin, dénuement, misère, pauvreté.', 'pauvreté'),
     phrase: 'Ce conte parle de {}.',
@@ -228,6 +232,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'nom',
     rare: false,
     autre: ['victorieux', 'adjectif'],
+    proches: ['combat', 'récompense'],
     synonyme: rel('victoire', 'syn', 'Synon. réussite, triomphe', 'triomphe'),
     antonyme: rel('victoire', 'ant', 'anton. défaite, échec, insuccès, revers.', 'défaite', 'déroute'),
     phrase: 'L’équipe fête sa {}.',
@@ -237,6 +242,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'nom',
     rare: true,
     autre: ['sincère', 'adjectif'],
+    proches: ['politesse', 'timidité'],
     synonyme: rel('sincérité', 'syn', 'Synon. franchise, loyauté', 'franchise'),
     antonyme: rel('sincérité', 'ant', 'anton. fourberie, hypocrisie.', 'hypocrisie'),
     phrase: 'On apprécie sa {}.',
@@ -246,6 +252,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'nom',
     rare: true,
     autre: ['rare', 'adjectif'],
+    proches: ['récolte', 'dépense'],
     synonyme: rel(
       'pénurie',
       'syn',
@@ -264,6 +271,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'adjectif',
     rare: false,
     autre: ['habileté', 'nom'],
+    proches: ['rapide', 'patient'],
     synonyme: rel('habile', 'syn', 'Synon. adroit, capable, fin, débrouillard', 'adroit'),
     phrase: 'Ce potier est très {}.',
   },
@@ -272,6 +280,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'adjectif',
     rare: false,
     autre: ['générosité', 'nom'],
+    proches: ['poli', 'joyeux'],
     antonyme: rel('généreux', 'ant', 'Anton. avare.', 'avare'),
     phrase: 'Mon voisin est {}.',
   },
@@ -280,6 +289,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'adjectif',
     rare: false,
     autre: ['antiquité', 'nom'],
+    proches: ['fragile', 'précieux'],
     antonyme: rel('antique', 'ant', 'Anton. moderne.', 'moderne'),
     phrase: 'Le musée montre un vase {}.',
   },
@@ -288,6 +298,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'adjectif',
     rare: true,
     autre: ['immensité', 'nom'],
+    proches: ['profond', 'lointain'],
     synonyme: rel('immense', 'syn', 'Synon. ample, gigantesque.', 'gigantesque'),
     phrase: 'Le navire traverse un océan {}.',
   },
@@ -296,6 +307,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'adjectif',
     rare: true,
     autre: ['paix', 'nom'],
+    proches: ['paresseux', 'timide'],
     synonyme: rel('paisible', 'syn', 'Synon. placide, serein, tranquille.', 'serein'),
     phrase: 'Le vieux chat garde un air {}.',
   },
@@ -304,6 +316,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'verbe',
     rare: false,
     autre: ['diminution', 'nom'],
+    proches: ['compter', 'mesurer'],
     synonyme: rel(
       'diminuer',
       'syn',
@@ -327,6 +340,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'verbe',
     rare: false,
     autre: ['autorisation', 'nom'],
+    proches: ['demander', 'obliger'],
     synonyme: rel('autoriser', 'syn', 'accepter, accorder, confirmer, consentir, permettre', 'permettre'),
     antonyme: rel('autoriser', 'ant', 'Anton. défendre, démentir, désavouer, interdire', 'interdire'),
     phrase: 'Le règlement va {} ce jeu.',
@@ -336,6 +350,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'verbe',
     rare: true,
     autre: ['édifice', 'nom'],
+    proches: ['décorer', 'réparer'],
     synonyme: relAcad('édifier', 'syn', 'Construire un édifice.', 'construire'),
     antonyme: rel('édifier', 'ant', 'Anton. bouleverser, détruire.', 'détruire'),
     phrase: 'La ville veut {} une tour.',
@@ -345,6 +360,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'verbe',
     rare: false,
     autre: ['cachette', 'nom'],
+    proches: ['chercher', 'surveiller'],
     synonyme: rel('cacher', 'syn', 'Synon. dissimuler.', 'dissimuler'),
     phrase: 'Le renard veut {} sa proie.',
   },
@@ -353,6 +369,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'adverbe',
     rare: false,
     autre: ['rare', 'adjectif'],
+    proches: ['longtemps', 'tard'],
     antonyme: rel('rarement', 'ant', 'Anton. souvent, fréquemment.', 'souvent'),
     phrase: 'Il pleut {} ici.',
   },
@@ -361,6 +378,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'adverbe',
     rare: false,
     autre: ['éternel', 'adjectif'],
+    proches: ['bientôt', 'longtemps'],
     antonyme: rel('jamais', 'ant', 'Anton. toujours.', 'toujours'),
     phrase: 'Il ne ment {}.',
   },
@@ -369,6 +387,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'adverbe',
     rare: true,
     autre: ['rapidité', 'nom'],
+    proches: ['tôt', 'longtemps'],
     synonyme: rel('rapidement', 'syn', 'Synon. prestement, vivement.', 'vivement'),
     phrase: 'La nouvelle circule {}.',
   },
@@ -377,6 +396,7 @@ export const ENTREES: readonly Entree[] = [
     classe: 'adverbe',
     rare: true,
     autre: ['immédiat', 'adjectif'],
+    proches: ['bientôt', 'souvent'],
     synonyme: rel('aussitôt', 'syn', 'Synon. sur-le-champ, immédiatement, instantanément.', 'immédiatement'),
     phrase: 'Le médecin arrive {}.',
   },
@@ -842,6 +862,8 @@ export const CHAMPS: readonly Champ[] = [
 export type Discipline = 'maths' | 'géographie' | 'histoire' | 'sciences' | 'français';
 
 export interface Terme {
+  /** Début donné au niveau 3 quand l'initiale seule laisse un autre mot juste (« septain »). */
+  readonly debut?: string;
   readonly mot: string;
   readonly discipline: Discipline;
   readonly definition: string;
@@ -1050,6 +1072,7 @@ export const TERMES: readonly Terme[] = [
   terme(
     {
       mot: 'strophe',
+      debut: 'st',
       discipline: 'français',
       definition: 'un groupe de vers dans un poème',
       rare: false,
@@ -1071,7 +1094,7 @@ export const TERMES: readonly Terme[] = [
     {
       mot: 'paragraphe',
       discipline: 'français',
-      definition: 'une partie d’un texte marquée par un retour à la ligne',
+      definition: 'un passage en prose entre deux retours à la ligne',
       rare: false,
       phrase: 'Va à la ligne pour commencer un nouveau {}.',
     },

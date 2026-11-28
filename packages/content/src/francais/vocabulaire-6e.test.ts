@@ -427,6 +427,36 @@ describe('correction des réponses', () => {
     expect(check(q, saisie('devorer')).why).toContain('conjugué');
   });
 
+  it('synonymes et antonymes N2 : des mots proches, aucun intrus sans rapport ni autre réponse citée', () => {
+    const questions = tirages('f6-synonymes-antonymes', 2).filter((q) => q.answer.kind === 'choice');
+    expect(questions.length).toBeGreaterThan(0);
+    for (const q of questions) {
+      const e = ENTREES.find((x) => q.prompt.endsWith(`« ${x.mot} ».`));
+      if (!e || q.answer.kind !== 'choice') throw new Error(`question inattendue : ${q.prompt}`);
+      const options = JSON.stringify(q.answer.options);
+      expect(
+        e.proches.some((m) => options.includes(`"${m}"`)),
+        q.prompt,
+      ).toBe(true);
+      expect(JSON.stringify(q.traps), q.prompt).not.toContain('pas de lien de sens');
+    }
+    for (const e of ENTREES) {
+      const cites = [e.synonyme, e.antonyme].flatMap((r) => r?.mots ?? []);
+      for (const m of e.proches) expect([e.mot, e.autre[0], ...cites], e.mot).not.toContain(m);
+    }
+  });
+
+  it('mots des disciplines : « paragraphe » est réservé à la prose, jamais confondu avec « strophe »', () => {
+    expect(TERMES.find((t) => t.mot === 'paragraphe')?.definition).toContain('en prose');
+  });
+
+  it('mots des disciplines N3 : le début « st » écarte « septain »', () => {
+    const q = trouve('f6-mots-disciplines', 3, 'un groupe de vers dans un poème');
+    expect(q.prompt).toContain('Il commence par « st » et compte 7 lettres.');
+    expect(check(q, saisie('strophe')).correct).toBe(true);
+    expect('septain').not.toMatch(/^st/);
+  });
+
   it('mots des disciplines : le mot d’une opération voisine est expliqué', () => {
     const q = trouve('f6-mots-disciplines', 3, 'résultat d’une addition');
     expect(check(q, saisie('somme')).correct).toBe(true);
