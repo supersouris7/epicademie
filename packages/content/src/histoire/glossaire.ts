@@ -3371,4 +3371,32 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'L’arrivée dans un pays de personnes venues d’un autre pays pour y vivre.',
     example: 'L’immigration de travail aide à reconstruire le pays.',
   },
+  {
+    id: 'ivg',
+    word: 'IVG',
+    forms: ['ivg', 'interruption volontaire de grossesse'],
+    definition: 'L’interruption volontaire de grossesse : le fait de mettre fin à une grossesse par choix.',
+    example: 'La loi de 1975 dépénalise l’IVG.',
+  },
+  {
+    id: 'trente-glorieuses',
+    word: 'Trente Glorieuses',
+    forms: ['trente glorieuses'],
+    definition: 'La période de forte croissance économique qui suit l’après-guerre.',
+    example: 'Les Trente Glorieuses demandent beaucoup de travailleurs.',
+  },
+  {
+    id: 'baby-boom',
+    word: 'baby-boom',
+    forms: ['baby-boom', 'baby boom'],
+    definition: 'Une période où les naissances sont très nombreuses.',
+    example: 'En 1974, le baby-boom est terminé.',
+  },
+  {
+    id: 'puissance-paternelle',
+    word: 'puissance paternelle',
+    forms: ['puissance paternelle'],
+    definition: 'L’ancien nom du pouvoir du père sur ses enfants, remplacé en 1970.',
+    example: 'L’autorité parentale remplace la puissance paternelle.',
+  },
 ];

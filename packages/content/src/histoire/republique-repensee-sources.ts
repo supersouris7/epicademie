@@ -43,7 +43,6 @@ export const PREUVES = {
   ordonnance9aout: vichy(
     'Le 9 août 1944, le GPRF adopte une ordonnance proclamant le rétablissement de la légalité républicaine.',
   ),
-  adoption1946: vichy('Le projet est adopté par référendum, par 53% des suffrages exprimés'),
   libertes: tourmente(
     'Dès la libération de Paris, le Gouvernement provisoire de la République française rétablit les libertés républicaines et engage une série de réformes qui seront mises en oeuvre tout au long des années 1944 et 1945.',
   ),

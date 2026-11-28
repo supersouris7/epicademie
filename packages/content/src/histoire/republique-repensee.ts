@@ -84,7 +84,7 @@ const ALTERNANCE = avec(['l’', 'une ', 'la première '], 'alternance').concat(
 const COHABITATION = avec(['la ', 'une ', 'la première '], 'cohabitation');
 const CONTRACEPTION = avec(['la ', 'une '], 'contraception');
 const AUTORITE = avec(['l’', 'une '], 'autorité parentale', 'autorite parentale').concat('autorité parentale commune');
-const VEIL = ['Veil', 'Simone Veil', 'la loi Veil', 'loi Veil', 'Mme Veil', 'Madame Veil', 'S. Veil'];
+const VEIL = ['Veil', 'Simone Veil', 'Mme Veil', 'Madame Veil', 'S. Veil'];
 const NEUWIRTH = ['Neuwirth', 'la loi Neuwirth', 'loi Neuwirth', 'Lucien Neuwirth'];
 const MLF = [
   ...avec(
@@ -121,7 +121,7 @@ const refonder: NotionGuidee = {
     'Repère brevet : le programme du **CNR** inspire des réformes, puis la IVe République naît en 1946.',
   ],
   sens: {
-    type: 'histoire',
+    type: 'savais-tu',
     text: 'Les Françaises ont voté pour la première fois le 29 avril 1945.',
     source: P.premierVote.source,
     citation: P.premierVote.quote,
@@ -157,7 +157,7 @@ const refonder: NotionGuidee = {
         w('l’élection directe du président', 'Cette élection par le peuple est décidée en 1962.'),
       ],
       gap: ['Le 9 août 1944, le gouvernement provisoire rétablit la légalité ', '.', ['républicaine', 'republicaine']],
-      indice: 'Il s’agit de revenir à des lois d’un certain régime.',
+      indice: 'Pense aux règles qui reviennent après le régime de Vichy.',
       etapes: ['Retiens que la France sort de l’Occupation.', 'Cherche le retour des lois de la République.'],
     },
     {
@@ -169,7 +169,7 @@ const refonder: NotionGuidee = {
         w('en 1958', '1958 est la naissance de la Ve République.'),
         w('en 1968', '1968 est l’année d’une grande mobilisation, bien plus tard.'),
       ],
-      gap: ['Le droit de vote est accordé aux femmes par un texte du 21 avril ', '.', annee('1944')],
+      gap: ['Le droit de vote est accordé aux femmes par un texte du 21 avril ', '.', ['1944']],
       indice: 'C’est l’année de la Libération de Paris.',
       etapes: ['Pense à l’année de la Libération.', 'Relie le droit de vote des femmes à un texte du 21 avril.'],
     },
@@ -182,7 +182,7 @@ const refonder: NotionGuidee = {
         w('au référendum de 1958', 'Les femmes votent bien avant la Ve République.'),
         w('aux élections législatives de 1936', 'En 1936, les femmes ne peuvent pas voter.'),
       ],
-      gap: ['En 1945, les femmes votent pour la première fois, aux élections ', '.', MUNICIPALES],
+      gap: ['En 1945, les femmes votent pour la première fois, aux élections ', '.', ['municipales', 'municipale']],
       indice: 'Ce premier vote a lieu au printemps, juste après le texte de 1944.',
       etapes: ['Pense au printemps qui suit la Libération.', 'Cherche l’élection des conseils de chaque commune.'],
     },
@@ -204,9 +204,12 @@ const refonder: NotionGuidee = {
       q: 'Dans quel sens les réformes du CNR élargissent-elles la démocratie ?',
       a: 'dans un sens social',
       wrong: [
-        w('dans un sens militaire', 'Les réformes visent la vie des habitants, pas l’armée.'),
-        w('dans un sens monarchique', 'La République refuse le retour d’un roi.'),
-        w('dans un sens colonial', 'Le programme ne parle pas d’agrandir les colonies.'),
+        w(
+          'dans un sens uniquement politique',
+          'Le programme du CNR ne s’arrête pas au vote : il ajoute un sens social.',
+        ),
+        w('dans un sens présidentiel', 'Le renforcement du pouvoir du président marque la Ve République, en 1958.'),
+        w('dans un sens local', 'La phrase du programme ne parle pas des communes, mais d’un sens social.'),
       ],
       gap: ['Le programme du CNR élargit la démocratie dans un sens ', '.', ['social']],
       indice: 'Pense à la protection des personnes.',
@@ -227,19 +230,6 @@ const refonder: NotionGuidee = {
         'Pense à la protection face aux risques de la vie.',
         'Cherche l’institution qui protège la santé et la famille.',
       ],
-    },
-    {
-      ...P.adoption1946,
-      q: 'Comment la Constitution de la IVe République est-elle adoptée en 1946 ?',
-      a: 'par référendum',
-      wrong: [
-        w('par un décret du maréchal Pétain', 'Le régime de Vichy a disparu à la Libération.'),
-        w('par un vote du seul gouvernement', 'Le texte est soumis au vote des électeurs.'),
-        w('par tirage au sort', 'Une Constitution ne se choisit pas au hasard.'),
-      ],
-      gap: ['En 1946, les électeurs adoptent la Constitution lors d’un ', '.', ['référendum', 'referendum']],
-      indice: 'Les électeurs répondent directement par oui ou par non.',
-      etapes: ['Pense à un vote où l’on répond oui ou non.', 'Cherche le mot qui nomme ce vote direct.'],
     },
     {
       ...P.preambule,
@@ -497,12 +487,12 @@ const cinquieme: NotionGuidee = {
     },
     {
       ...P.instabilite,
-      q: 'Quel défaut de la IVe République la nouvelle Constitution veut-elle corriger ?',
+      q: 'Quel défaut marque la IVe République ?',
       a: 'des gouvernements qui changent très souvent',
       wrong: [
         w('un président élu directement par le peuple', 'Sous la IVe République, le peuple n’élit pas le président.'),
         w('l’absence de Parlement', 'La IVe République a un Parlement très puissant.'),
-        w('un roi trop puissant', 'La France est alors une République.'),
+        w('un pouvoir exécutif trop fort', 'La Constitution de 1958 renforce au contraire le pouvoir exécutif.'),
       ],
       gap: [
         'La IVe République connaît une grande ',
@@ -519,9 +509,9 @@ const cinquieme: NotionGuidee = {
       wrong: [
         w('celle de la IVe République', 'La IVe République naît en 1946.'),
         w('celle de la IIIe République', 'La IIIe République disparaît en 1940.'),
-        w('celle de l’Union européenne', 'L’Union européenne n’est pas fondée en 1958.'),
+        w('celle de la IIe République', 'La IIe République appartient au XIXe siècle.'),
       ],
-      gap: ['La Constitution de la Ve République est promulguée le 4 octobre ', '.', annee('1958')],
+      gap: ['La Constitution de la Ve République est promulguée le 4 octobre ', '.', ['1958']],
       indice: 'C’est la République dans laquelle nous vivons.',
       etapes: ['Pense à la République qui remplace la IVe.', 'Avance d’un numéro à partir de la IVe.'],
     },
@@ -577,7 +567,7 @@ const cinquieme: NotionGuidee = {
       a: 'un scrutin majoritaire à deux tours',
       wrong: [
         w('un scrutin proportionnel à un tour', 'L’élection présidentielle désigne une seule personne, en deux tours.'),
-        w('un tirage au sort', 'Le président est choisi par un vote.'),
+        w('un scrutin majoritaire à un seul tour', 'L’élection présidentielle est organisée en deux tours.'),
         w('un vote des seuls sénateurs', 'Le président est élu par l’ensemble des électeurs.'),
       ],
       gap: ['Le président est élu au scrutin majoritaire à ', ' tours.', ['deux', '2']],
@@ -608,7 +598,7 @@ const cinquieme: NotionGuidee = {
       wrong: [
         w('Valéry Giscard d’Estaing', 'Il est le président sortant, battu en 1981.'),
         w('Georges Pompidou', 'Il préside de 1969 à 1974.'),
-        w('Jacques Chirac', 'Il devient Premier ministre en 1986.'),
+        w('Jacques Chirac', 'Il est Premier ministre de 1986 à 1988.'),
       ],
       gap: ['Le 10 mai 1981, François ', ' est élu président.', ['Mitterrand']],
       indice: 'C’est le premier président de gauche de la Ve République.',
@@ -619,7 +609,7 @@ const cinquieme: NotionGuidee = {
       q: 'Comment appelle-t-on le passage du pouvoir d’un camp politique à l’autre, comme en 1981 ?',
       a: 'l’alternance',
       wrong: [
-        w('la cohabitation', 'La cohabitation réunit deux camps en même temps au sommet.'),
+        w('la cohabitation', 'La cohabitation oppose deux camps en même temps au sommet.'),
         w('la dissolution', 'La dissolution met fin à une assemblée avant la date prévue.'),
         w('la décentralisation', 'La décentralisation donne des pouvoirs aux collectivités locales.'),
       ],
@@ -731,7 +721,7 @@ const cinquieme: NotionGuidee = {
       q: 'Quel mot désigne le changement de camp au pouvoir, comme en 1981 ?',
       accepted: ALTERNANCE,
       traps: [
-        t('cohabitation', 'La cohabitation réunit deux camps en même temps.'),
+        t('cohabitation', 'La cohabitation oppose deux camps en même temps.'),
         t('dissolution', 'La dissolution met fin à une assemblée.'),
       ],
       indice: 'Un camp, puis l’autre.',
@@ -756,7 +746,7 @@ const cinquieme: NotionGuidee = {
         'La IVe République change souvent de gouvernement.',
         'La crise en Algérie ramène un général au pouvoir.',
         'Une nouvelle Constitution renforce le chef de l’État.',
-        'Quatre ans plus tard, les Français choisissent d’élire eux-mêmes le président.',
+        'Quatre ans plus tard, les Français décident d’élire eux-mêmes le président.',
       ],
       qs: [
         {
@@ -783,7 +773,7 @@ const cinquieme: NotionGuidee = {
         },
         {
           ...P.suffrageDirect,
-          q: 'En quelle année se passe le choix de la ligne 4 ?',
+          q: 'En quelle année cette décision est-elle prise ?',
           accepted: annee('1962'),
           traps: [
             t('1958', '1958 est l’année de la nouvelle Constitution.'),
@@ -850,7 +840,7 @@ const societe: NotionGuidee = {
   id: 'h3-femmes-hommes',
   title: 'Femmes et hommes dans la société (1950-1980)',
   memo: [
-    'Les femmes gagnent des droits : travail libre en 1965, **contraception** en 1967.',
+    'Les femmes gagnent des droits : travailler sans l’accord de son mari en 1965, **contraception** en 1967.',
     'Retiens l’**autorité parentale** (1970), la **majorité civile** à 18 ans (1974) et la loi Veil (1975).',
     'La société change aussi : jeunesse, **immigration**, puis montée du chômage.',
   ],
@@ -950,7 +940,10 @@ const societe: NotionGuidee = {
       wrong: [
         w('le divorce réservé au mari', 'La loi ne réserve rien au mari.'),
         w('le divorce décidé par référendum', 'Un divorce ne dépend pas d’un vote.'),
-        w('le divorce avec l’accord des seuls grands-parents', 'Les époux sont les seuls concernés.'),
+        w(
+          'le divorce uniquement en cas de faute',
+          'Avec le consentement mutuel, les deux époux d’accord peuvent divorcer.',
+        ),
       ],
       gap: ['En 1975, la loi autorise le divorce par consentement ', '.', ['mutuel']],
       indice: 'Les deux époux sont d’accord.',
@@ -963,7 +956,7 @@ const societe: NotionGuidee = {
       wrong: [
         w('jusqu’à 12 ans', 'La limite est plus élevée.'),
         w('jusqu’à 14 ans', 'La réforme repousse la limite au-delà de 14 ans.'),
-        w('jusqu’à 21 ans', '21 ans est l’ancien âge de la majorité.'),
+        w('jusqu’à 18 ans', '18 ans est l’âge de la majorité fixé en 1974, pas la limite de 1959.'),
       ],
       gap: ['Depuis 1959, la scolarité obligatoire va jusqu’à ', ' ans.', ['16', 'seize']],
       indice: 'Cet âge est celui d’un élève de lycée.',
@@ -974,7 +967,10 @@ const societe: NotionGuidee = {
       q: 'Pourquoi la France a-t-elle besoin de travailleurs immigrés après 1945 ?',
       a: 'pour la reconstruction puis la croissance des Trente Glorieuses',
       wrong: [
-        w('pour remplacer les élèves', 'Les travailleurs ne remplacent pas des élèves.'),
+        w(
+          'parce que les Français refusent de travailler',
+          'Le pays manque de main-d’œuvre, d’où l’appel aux immigrés.',
+        ),
         w('parce que la guerre continue en France', 'La guerre est terminée en 1945.'),
         w('pour réduire le nombre de travailleurs', 'On fait au contraire appel à plus de main-d’œuvre.'),
       ],
@@ -1031,7 +1027,7 @@ const societe: NotionGuidee = {
       wrong: [
         w('les seuls retraités', 'Le mouvement de 1968 est surtout lié aux jeunes.'),
         w('les seuls députés', 'Il s’agit d’une mobilisation dans la société.'),
-        w('les rois d’Europe', 'La mobilisation concerne la société française.'),
+        w('les seuls agriculteurs', 'La mobilisation de 1968 citée ici est celle d’une partie de la jeunesse.'),
       ],
       gap: ['En 1968, une partie de la ', ' se mobilise.', ['jeunesse']],
       indice: 'Ce groupe réunit les élèves et les étudiants.',
@@ -1083,8 +1079,11 @@ const societe: NotionGuidee = {
         t('1968', '1968 est une année de mobilisation de la jeunesse.'),
         t('1981', '1981 est l’année de l’alternance.'),
       ],
-      indice: 'C’est un an avant la loi Veil.',
-      etapes: ['Pense à la loi Veil, votée en 1975.', 'Recule d’une année.'],
+      indice: 'Cette réforme arrive avant la loi Veil.',
+      etapes: [
+        'Pense aux grandes réformes des années 1970.',
+        'Cherche après la loi sur les salaires et avant la loi Veil.',
+      ],
     },
     {
       ...P.neuwirth,
@@ -1135,7 +1134,7 @@ const societe: NotionGuidee = {
       q: 'Écris le sigle du mouvement de femmes né en 1970.',
       accepted: MLF,
       traps: [t('FLN', 'Le FLN combat en Algérie.'), t('CNR', 'Le CNR date de la Résistance.')],
-      indice: 'Ce mouvement naît en août 1970, avec un nom lié à la liberté.',
+      indice: 'Ce mouvement naît en 1970, avec un nom lié à la liberté.',
       etapes: ['Pense au nom complet du mouvement.', 'Garde les initiales des mots principaux.'],
     },
   ],
@@ -1201,11 +1200,11 @@ const societe: NotionGuidee = {
             t('émigration', 'L’émigration est le départ d’un pays : ici, on arrive en France.'),
             t('reconstruction', 'La reconstruction est la cause de ces arrivées.'),
           ],
-          indice: 'Le mot commence par « im », comme « importer ».',
+          indice: 'Pense au mot qui décrit une installation dans le pays d’arrivée.',
           etapes: ['Relis la ligne 1 : des travailleurs arrivent.', 'Cherche le mot des arrivées, et non des départs.'],
         },
         {
-          ...P.babyboom,
+          ...P.restriction,
           q: 'Comment appelle-t-on la situation des gens de la ligne 4 qui cherchent un emploi ?',
           accepted: CHOMAGE,
           traps: [
