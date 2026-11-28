@@ -3335,4 +3335,25 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Un lieu où l’on garde et montre au public des objets anciens ou des œuvres.',
     example: 'Au musée, on voit un vase très ancien.',
   },
+  {
+    id: 'doleances',
+    word: 'doléances',
+    forms: ['doléances', 'cahiers de doléances', 'cahier de doléances'],
+    definition: 'Des plaintes et des demandes. On les écrit dans les cahiers de doléances.',
+    example: 'En 1789, on rédige les cahiers de doléances.',
+  },
+  {
+    id: 'expedition',
+    word: 'expédition',
+    forms: ['expédition', 'expéditions'],
+    definition: 'Un long voyage organisé dans un but précis, par exemple explorer.',
+    example: 'L’expédition de Magellan fait le tour du monde.',
+  },
+  {
+    id: 'bastille',
+    word: 'Bastille',
+    forms: ['bastille'],
+    definition: 'Un lieu pris le 14 juillet 1789, pendant la Révolution.',
+    example: 'La prise de la Bastille a lieu en 1789.',
+  },
 ];

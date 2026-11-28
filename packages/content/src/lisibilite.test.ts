@@ -115,6 +115,7 @@ const REPRISES = [
   'hcm1-heritages',
   'hcm1-mouvements',
   'hcm1-clovis-charlemagne',
+  'hcm1-ordonner-evenements',
   'a4-preterit-simple',
   'a4-preterit-be-ing',
   'a4-choisir-passe',

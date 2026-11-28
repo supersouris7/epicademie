@@ -1142,7 +1142,13 @@ const LOUIS_XIV = evenement(
   1643,
   PREUVES.louisXiv,
 );
-const CODE_NOIR = evenement('le « Code noir »', 'L’édit royal appelé « Code noir »', 'en 1685', 1685, PREUVES.codeNoir);
+const CODE_NOIR = evenement(
+  'le « Code noir »',
+  'L’édit royal sur les esclaves, appelé « Code noir »',
+  'en 1685',
+  1685,
+  PREUVES.codeNoir,
+);
 const DOLEANCES = evenement(
   'les cahiers de doléances',
   'Les cahiers de doléances sont rédigés',
@@ -1181,9 +1187,11 @@ const MARCHE = evenement(
 
 const AVANT_1789 = [PERIODE, COLOMB, VINCI, MAGELLAN, NANTES, LOUIS_XIV, CODE_NOIR] as const;
 const ANNEE_1789 = [DOLEANCES, BASTILLE, PRIVILEGES, DECLARATION, MARCHE] as const;
-/** Un groupe par siècle : au niveau 1, les trois propositions sont éloignées dans le temps. */
+/**
+ * Un groupe par siècle : au niveau 1, les trois propositions sont éloignées dans le temps. La période du Moyen Âge
+ * en est absente : ce n’est pas un événement, et elle serait la réponse à chaque fois.
+ */
 const GROUPES: readonly (readonly Evenement[])[] = [
-  [PERIODE],
   [COLOMB],
   [VINCI, MAGELLAN, NANTES],
   [LOUIS_XIV, CODE_NOIR],
@@ -1199,11 +1207,19 @@ const dated = (e: Evenement) => `${e.label} (${e.date})`;
 const bref = (e: Evenement) => `${e.court}, ${e.date}`;
 const chrono = (list: readonly Evenement[]) => [...list].sort((a, b) => a.t - b.t);
 
-/** Comment comparer ce qui est présenté, sans citer de date absente de la question. */
-const comparer = (list: readonly Evenement[]) =>
-  list.includes(PERIODE)
-    ? 'Place d’abord le XIe au XIIIe siècle, puis compare les années.'
-    : 'Compare les années : cherche le plus petit nombre.';
+/** Année d’un événement (la première, pour une expédition qui en dure plusieurs). */
+const anneeDe = (e: Evenement) => Math.floor(e.t);
+
+/** Comment comparer ce qui est présenté : la période se compare par sa dernière année. */
+const comparer = (list: readonly Evenement[]) => {
+  if (!list.includes(PERIODE)) return 'Compare les années : cherche le plus petit nombre.';
+  // La période est la plus ancienne : le repère suivant donne l’année à comparer.
+  const suivant = at(chrono(list), 1);
+  return `Le XIIIe siècle finit en 1300 : il vient avant ${anneeDe(suivant)}. Compare ensuite les années.`;
+};
+
+/** Noms à ranger, tels que l’énoncé les cite : jamais dans l’ordre juste. */
+const enonce = (rng: Rng, list: readonly Evenement[]) => shuffled(rng, chrono(list));
 
 const FAITS_ORDRE: readonly FaitSimple[] = [
   {
@@ -1241,7 +1257,7 @@ const premier: Generator = (rng) => {
       dated(first),
       apres.map((e) => ({ label: dated(e), why: `Cet événement arrive plus tard : ${e.date}.` })),
     ),
-    hint: 'Compare les siècles et les années entre parenthèses.',
+    hint: 'Compare les années entre parenthèses.',
     steps: ['Lis la date écrite entre parenthèses après chaque événement.', comparer(choisis), retiens(bref(first))],
     targetSeconds: 25,
   };
@@ -1250,28 +1266,35 @@ const premier: Generator = (rng) => {
 const ordre1: Generator = (rng) => (rng.int(0, 3) === 0 ? fait(rng, rng.pick(FAITS_ORDRE)) : premier(rng));
 
 const ordre2: Generator = (rng) => {
-  const liste2 = repartis(rng);
-  const i = rng.int(1, liste2.length - 3);
-  const ref = at(liste2, i);
-  const next = at(liste2, i + 1);
-  // Au moins un événement antérieur parmi les pièges.
-  const avant = rng.pick(liste2.slice(0, i));
-  const reste = liste2.filter((e) => e !== ref && e !== next && e !== avant);
-  const autres = [avant, ...rng.shuffle(reste).slice(0, 2)];
+  const apres = rng.int(0, 1) === 0;
+  const frise = repartis(rng);
+  const ligne = apres ? frise : [...frise].reverse();
+  // En remontant le temps, la période du Moyen Âge n’est jamais la réponse.
+  const i = rng.int(1, ligne.length - (apres ? 2 : 3));
+  const ref = at(ligne, i);
+  const next = at(ligne, i + 1);
+  // Au moins un repère de l’autre côté du point de départ parmi les pièges.
+  const oppose = rng.pick(ligne.slice(0, i));
+  const reste = ligne.filter((e) => e !== ref && e !== next && e !== oppose);
+  const autres = [oppose, ...rng.shuffle(reste).slice(0, 2)];
+  const sens = apres ? 'après' : 'avant';
   return {
-    prompt: `Attention aux pièges ! Parmi ces événements, lequel arrive le premier après : « ${dated(ref)} » ?`,
+    prompt: `Attention aux pièges ! Parmi ces repères, lequel arrive juste ${sens} : « ${dated(ref)} » ?`,
     ...choice(
       rng,
       dated(next),
       autres.map((e) => ({
         label: dated(e),
-        why: e.t < ref.t ? 'Cet événement arrive avant.' : 'Il arrive après, mais un autre arrive plus tôt.',
+        why:
+          e.t < ref.t === apres
+            ? `Ce repère arrive ${apres ? 'avant' : 'après'}.`
+            : `Il arrive ${sens}, mais un autre est plus proche.`,
       })),
     ),
-    hint: 'Écarte ce qui est avant, puis prends le plus proche.',
+    hint: `Écarte ce qui est ${apres ? 'avant' : 'après'}, puis prends le plus proche.`,
     steps: [
-      `Repère la date de départ : ${ref.date}.`,
-      'Écarte les événements plus anciens que cette date.',
+      `Regarde le repère de la question : ${bref(ref)}.`,
+      `Écarte les repères plus ${apres ? 'anciens' : 'récents'} que lui.`,
       'Garde le plus proche parmi ceux qui restent.',
       retiens(bref(next)),
     ],
@@ -1283,15 +1306,17 @@ const ordre3: Generator = (rng) => {
   const choisis = rng.shuffle(repartis(rng)).slice(0, 4);
   const q = ranger(
     rng,
-    `Range du plus ancien au plus récent : ${liste(choisis.map((e) => e.court))}.`,
+    `Range du plus ancien au plus récent : ${liste(enonce(rng, choisis).map((e) => e.court))}.`,
     choisis.map((e) => ({ label: dated(e), t: e.t })),
-    'Lis les dates. Pour un siècle, pense aux années qu’il contient.',
+    choisis.includes(PERIODE)
+      ? 'Lis les dates. Pour un siècle, pense aux années qu’il contient.'
+      : 'Lis les dates. Cherche d’abord la plus petite année.',
     '',
   );
   return {
     ...q,
     steps: [
-      'Lis la date écrite entre parenthèses après chaque événement.',
+      'Lis la date écrite entre parenthèses après chaque repère.',
       comparer(choisis),
       rangeAinsi(chrono(choisis).map((e) => e.court)),
     ],
@@ -1299,23 +1324,26 @@ const ordre3: Generator = (rng) => {
 };
 
 const ordre4: Generator = (rng) => {
-  const choisis = rng.shuffle(repartis(rng)).slice(0, 4);
+  const remise = rng.int(0, 1) === 0;
+  // En association, la période serait trouvée sans mémoire : seule date écrite en siècles.
+  const possibles = repartis(rng).filter((e) => remise || e !== PERIODE);
+  const choisis = enonce(rng, rng.shuffle(possibles).slice(0, 4));
   const noms = liste(choisis.map((e) => e.court));
   const sorted = chrono(choisis);
   const anciens = sorted.slice(0, 2);
   const suivants = sorted.slice(2);
-  if (rng.int(0, 1) === 0) {
+  if (remise) {
     const q = ranger(
       rng,
       `Sans les dates, remets en ordre : ${noms}.`,
       choisis.map((e) => ({ label: e.label, t: e.t })),
-      'Pense d’abord à l’événement le plus ancien, puis au plus récent.',
+      'Pense d’abord au repère le plus ancien, puis au plus récent.',
       '',
     );
     return {
       ...q,
       steps: [
-        'Retrouve de mémoire la date de chaque événement.',
+        'Retrouve de mémoire la date de chaque repère.',
         `Retrouve les plus anciens : ${anciens.map(bref).join(' ; ')}.`,
         `Retrouve les suivants : ${suivants.map(bref).join(' ; ')}.`,
         rangeAinsi(sorted.map((e) => e.court)),
@@ -1350,79 +1378,78 @@ const INVENTIONS = [
   'Le grand chêne est planté',
 ] as const;
 
-/** Intervalle entre deux repères du programme, où un seul événement inventé peut se placer. */
-interface Creux {
-  /** Position dans le temps. */
-  readonly t: number;
-  /** Siècles entièrement compris dans l’intervalle (aucun : indice par comparaison seulement). */
-  readonly siecles: readonly number[];
-  /** Indice par comparaison avec les repères voisins. */
-  readonly relatif: string;
-  /** La même place, dite en une seule idée dans la bulle. */
-  readonly place: string;
-}
+/** Repères du programme que le mémo ne donne pas : le niveau 5 en demande toujours deux. */
+const HORS_MEMO = [VINCI, MAGELLAN, LOUIS_XIV, CODE_NOIR] as const;
 
-const AVANT_COLOMB: Creux = {
-  t: 1250,
-  siecles: [11, 12, 13, 14],
-  relatif: 'avant l’arrivée de Christophe Colomb en Amérique',
-  place: 'avant Christophe Colomb',
-};
-const AVANT_NANTES: Creux = {
-  t: 1550,
-  siecles: [],
-  relatif: 'après l’arrivée de Christophe Colomb, mais avant l’édit de Nantes',
-  place: 'entre Colomb et l’édit de Nantes',
-};
-const AVANT_BASTILLE: Creux = {
-  t: 1650,
-  siecles: [17],
-  relatif: 'après l’édit de Nantes, mais avant la prise de la Bastille',
-  place: 'entre l’édit de Nantes et la Bastille',
+/** Écarts, en années, entre un repère et l’événement inventé. */
+const ECARTS = [
+  [10, 'dix'],
+  [20, 'vingt'],
+  [30, 'trente'],
+  [40, 'quarante'],
+  [50, 'cinquante'],
+] as const;
+
+/** Un événement inventé reste à cette distance, au moins, de chaque repère : sa place est unique. */
+const MARGE = 5;
+
+/** Façon de nommer un repère après « avant » ou « après ». */
+const moment = (e: Evenement) => {
+  if (e === COLOMB) return 'l’arrivée de Christophe Colomb en Amérique';
+  if (e === VINCI) return 'le début du séjour de Léonard de Vinci en France';
+  if (e === DOLEANCES) return 'la rédaction des cahiers de doléances';
+  return e.court;
 };
 
+/**
+ * Niveau 5 : quatre repères à dater de mémoire (dont deux absents du mémo), puis un événement inventé, situé par un
+ * nombre d’années avant ou après l’un d’eux. L’indice ne dit rien de l’ordre des repères entre eux.
+ */
 const ordre5: Generator = (rng) => {
-  // Les dates des repères du programme sont à retrouver de mémoire ; les autres se déduisent d’indices.
-  const anciens = [COLOMB, NANTES];
-  // En 1789, parfois deux repères : leurs mois sont aussi à retrouver.
-  const suite = rng.int(0, 1) === 0 ? [rng.pick([PRIVILEGES, DECLARATION, MARCHE])] : [];
-  const de1789 = [BASTILLE, ...suite];
-  const programme = [...anciens, ...de1789];
-  const creuxSiecle = rng.pick([AVANT_COLOMB, AVANT_BASTILLE]);
-  const creuxRelatif = rng.pick([AVANT_COLOMB, AVANT_NANTES, AVANT_BASTILLE].filter((x) => x !== creuxSiecle));
-  const [nomSiecle, nomRelatif] = rng.shuffle([...INVENTIONS]) as [string, string, ...string[]];
-  const c = rng.pick(creuxSiecle.siecles);
-  const recit = [
-    ...programme.map((e) => `Repère du programme : « ${e.label} ».`),
-    `Événement inventé : « ${nomSiecle} », au ${siecle(c)} siècle.`,
-    `Événement inventé : « ${nomRelatif} », ${creuxRelatif.relatif}.`,
-  ];
-  const tous: readonly Repere[] = [
-    ...programme,
-    { label: nomSiecle, t: creuxSiecle.t },
-    { label: nomRelatif, t: creuxRelatif.t },
-  ];
+  const horsMemo = rng.shuffle([...HORS_MEMO]).slice(0, 2);
+  const autres = [COLOMB, NANTES, ...HORS_MEMO, rng.pick(ANNEE_1789)].filter((e) => !horsMemo.includes(e));
+  const reperes = chrono([...horsMemo, ...rng.shuffle(autres).slice(0, 2)]);
+  const places = reperes
+    // Une expédition dure plusieurs années : on ne compte pas à partir d’elle.
+    .filter((e) => e !== MAGELLAN)
+    .flatMap((ancre) =>
+      ECARTS.flatMap(([ecart, mot]) =>
+        ([1, -1] as const).map((signe) => ({ ancre, ecart, mot, signe, t: anneeDe(ancre) + signe * ecart })),
+      ),
+    )
+    .filter((p) => reperes.every((e) => Math.abs(p.t - e.t) >= MARGE));
+  const { ancre, ecart, mot, signe, t } = rng.pick(places);
+  const nom = rng.pick(INVENTIONS);
   const q = ranger(
     rng,
     'Le récit est dans le désordre ! Remets les événements dans l’ordre du temps.',
-    tous,
-    'Retrouve les dates que tu connais. Place ensuite les événements inventés grâce aux indices.',
+    [...reperes, { label: nom, t }],
+    'Retrouve les dates que tu connais. Compte ensuite l’année de l’événement inventé.',
     '',
   );
+  const lignes = [
+    ...reperes.map((e) => ({ t: e.t, texte: `Repère d’histoire : ${e.label}.` })),
+    {
+      t,
+      texte: `Événement inventé : « ${nom} », ${mot} ans ${signe > 0 ? 'après' : 'avant'} ${moment(ancre)}.`,
+    },
+  ].sort((a, b) => a.t - b.t);
+  const precedent = reperes.filter((e) => e.t < t).at(-1);
+  const place = precedent ? `juste après ${precedent.court}` : `avant ${at(reperes, 0).court}`;
+  const ordre = [...reperes.map((e) => ({ nom: e.court, t: e.t })), { nom, t }].sort((a, b) => a.t - b.t);
   return {
     ...q,
     steps: [
-      `Retrouve d’abord : ${anciens.map(bref).join(' ; ')}.`,
-      `Retrouve ensuite : ${de1789.map(bref).join(' ; ')}.`,
-      `Place « ${nomSiecle} » : ${bornes(c)}. Glisse « ${nomRelatif} » ${creuxRelatif.place}.`,
-      rangeAinsi(
-        [...tous].sort((a, b) => a.t - b.t).map((r) => programme.find((e) => e.label === r.label)?.court ?? r.label),
-      ),
+      `Retrouve d’abord : ${reperes.slice(0, 2).map(bref).join(' ; ')}.`,
+      `Retrouve ensuite : ${reperes.slice(2).map(bref).join(' ; ')}.`,
+      `Calcule l’année inventée : ${anneeDe(ancre)} ${signe > 0 ? '+' : '−'} ${ecart} = ${t}. C’est ${place}.`,
+      rangeAinsi(ordre.map((o) => o.nom)),
     ],
     figure: {
       kind: 'document',
       title: 'Le récit dans le désordre',
-      lines: rng.shuffle(recit),
+      // Jamais dans l’ordre du temps : le document donnerait la réponse.
+      lines: shuffled(rng, lignes).map((l) => l.texte),
       credit: 'Texte écrit pour l’exercice ; les repères viennent du programme d’histoire du CM1.',
     },
     targetSeconds: 90,
@@ -1516,7 +1543,13 @@ export const SKILLS: readonly Skill[] = [
         source: 'academie-chronologie',
         citation: 'Science qui a pour objet la datation des évènements historiques.',
       },
-      preuves: [PREUVES.organiser, PREUVES.revolutionnaire, PREUVES.chronologie, ...EVENEMENTS.map((e) => e.preuve)],
+      preuves: [
+        PREUVES.organiser,
+        PREUVES.revolutionnaire,
+        PREUVES.chronologie,
+        PREUVES.esclaves,
+        ...EVENEMENTS.map((e) => e.preuve),
+      ],
     },
     [ordre1, ordre2, ordre3, ordre4, ordre5],
   ),

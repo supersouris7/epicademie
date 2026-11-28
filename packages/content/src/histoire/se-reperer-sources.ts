@@ -2,6 +2,8 @@
  * Faits du chapitre « Se repérer dans le temps » : chacun cite un identifiant du registre (`sources.ts`) et la
  * citation exacte du texte (programme du cycle 3, Dictionnaire de l'Académie française et TLFi via le CNRTL).
  */
+import { PREUVES as XIXE } from './xixe-siecle-sources.ts';
+
 export interface Preuve {
   readonly source: string;
   readonly quote: string;
@@ -37,6 +39,8 @@ export const PREUVES = {
   colomb: programme2026('1492 : Christophe Colomb débarque en Amérique.'),
   magellan: programme2026('1519-1522 : l’expédition de Magellan fait le tour du monde.'),
   codeNoir: programme2026('1685 : Édit royal de Louis XIV dit le « Code noir ».'),
+  // Ce dont parle l’édit de 1685 (le programme ne donne que son nom).
+  esclaves: XIXE.codeNoir,
   revolutionnaire: programme2026('1789, une année révolutionnaire en France'),
   doleances: programme2026('Printemps 1789 : rédaction des cahiers de doléances et réunion des États-Généraux.'),
   bastille: programme2026('14 juillet : prise de la Bastille.'),

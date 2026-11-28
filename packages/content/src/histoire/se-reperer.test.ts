@@ -198,38 +198,98 @@ describe('histoire cm1 — Se repérer dans le temps', () => {
     for (const level of LEVELS) expect(validateVariants(questions(jc.id, level)), `niveau ${level}`).toEqual([]);
   });
 
-  it('niveau 5 ordonner : cinq événements ou plus, sans date chiffrée, un seul ordre', () => {
-    const repere: readonly (readonly [string, number])[] = [
-      ['Christophe Colomb débarque', 1492],
-      ['L’édit de Nantes', 1598],
-      ['La Bastille est prise', 1789.53],
-      ['Les privilèges sont abolis', 1789.59],
-      ['La Déclaration des droits', 1789.65],
-      ['Des femmes marchent', 1789.76],
+  it('niveau 5 ordonner : quatre repères à dater de mémoire, un événement inventé à calculer, un seul ordre', () => {
+    const mots: Record<string, number> = { dix: 10, vingt: 20, trente: 30, quarante: 40, cinquante: 50 };
+    const moments: readonly (readonly [string, string])[] = [
+      ['l’arrivée de Christophe Colomb en Amérique', 'Christophe Colomb débarque en Amérique'],
+      ['le début du séjour de Léonard de Vinci en France', 'Léonard de Vinci commence son séjour en France'],
+      ['l’édit de Nantes', 'L’édit de Nantes'],
+      ['le début du règne de Louis XIV', 'Le règne de Louis XIV commence'],
+      ['le « Code noir »', 'L’édit royal sur les esclaves, appelé « Code noir »'],
+      ['la rédaction des cahiers de doléances', 'Les cahiers de doléances sont rédigés'],
+      ['la prise de la Bastille', 'La Bastille est prise'],
+      ['l’abolition des privilèges', 'Les privilèges sont abolis'],
+      ['la Déclaration des droits', 'La Déclaration des droits de l’homme et du citoyen'],
+      ['la marche des femmes', 'Des femmes marchent sur Versailles'],
     ];
-    for (const q of questions('hcm1-ordonner-evenements', 5)) {
+    const time = (label: string) => EVENEMENTS.find((e) => e.label === label)!.t;
+    for (const q of questions('hcm1-ordonner-evenements', 5, 1000)) {
       if (q.answer.kind !== 'order') throw new Error('ordre attendu');
       const { lines } = q.figure as unknown as { lines: string[] };
-      expect(lines.length).toBeGreaterThanOrEqual(5);
+      expect(lines).toHaveLength(5);
       expect(lines.join(' ')).not.toMatch(/\d/);
-      const time = (label: string) => {
-        const known = repere.find(([r]) => label.startsWith(r));
-        if (known) return known[1];
-        const line = lines.find((l) => l.includes(`inventé : « ${label} »`))!;
-        const roman = /au ([IVX]+)e siècle/.exec(line)?.[1];
-        if (roman) {
-          const c = Array.from({ length: 21 }, (_, i) => i + 1).find((n) => toRoman(n) === roman)!;
-          // Le siècle indiqué tient en entier entre deux repères : sa place est unique.
-          expect([11, 12, 13, 14, 17], line).toContain(c);
-          return c === 17 ? 1650 : 1250;
-        }
-        if (line.includes('avant l’arrivée')) return 1250;
-        return line.includes('mais avant l’édit') ? 1550 : 1650;
-      };
+      const known = lines.flatMap((l) => /^Repère d’histoire : (.+)\.$/.exec(l)?.[1] ?? []);
+      expect(known).toHaveLength(4);
+      // Le mémo ne donne que Colomb, Nantes et la Bastille.
+      expect(known.filter((l) => /Vinci|Magellan|Louis XIV|Code noir/.test(l)).length).toBeGreaterThanOrEqual(2);
+      const [, name, word, side, anchor] = lines
+        .map((l) => /^Événement inventé : « (.+) », (\S+) ans (après|avant) (.+)\.$/.exec(l))
+        .find((m) => m)!;
+      const label = moments.find(([m]) => m === anchor)![1];
+      expect(known).toContain(label);
+      const invented = Math.floor(time(label)) + (side === 'après' ? 1 : -1) * mots[word!]!;
+      for (const l of known) expect(Math.abs(invented - time(l)), lines.join(' ')).toBeGreaterThanOrEqual(5);
       const { items, correct } = q.answer;
-      const ordered = correct.map((i) => time(items[i]!));
+      const ordered = correct.map((i) => (items[i] === name ? invented : time(items[i]!)));
       expect(ordered, lines.join(' ')).toEqual([...ordered].sort((a, b) => a - b));
       expect(new Set(ordered).size).toBe(items.length);
+    }
+  });
+
+  it('ordonner : l’énoncé ne cite jamais les éléments à ranger dans l’ordre juste', { timeout: 60_000 }, () => {
+    let checked = 0;
+    for (const level of [3, 4, 5] as const) {
+      for (const q of questions('hcm1-ordonner-evenements', level, 2000)) {
+        const lines = (q.figure as unknown as { lines: string[] } | undefined)?.lines;
+        // Où chaque élément est cité : dans le document au niveau 5, dans l’énoncé sinon.
+        const place = (label: string) => {
+          if (lines)
+            return lines.findIndex(
+              (l) => l.startsWith(`Repère d’histoire : ${label}.`) || l.includes(`: « ${label} »,`),
+            );
+          const e = EVENEMENTS.find((x) => label.startsWith(x.label))!;
+          return q.prompt.indexOf(e.court);
+        };
+        const right =
+          q.answer.kind === 'order'
+            ? q.answer.correct.map((i) => (q.answer as { items: readonly string[] }).items[i]!)
+            : q.answer.kind === 'match'
+              ? [...q.answer.left].sort(
+                  (a, b) => EVENEMENTS.findIndex((e) => e.label === a) - EVENEMENTS.findIndex((e) => e.label === b),
+                )
+              : [];
+        const places = right.map(place);
+        expect(places, q.prompt).not.toContain(-1);
+        expect(places, `${level} ${q.seed} ${q.prompt}`).not.toEqual([...places].sort((a, b) => a - b));
+        checked++;
+      }
+    }
+    expect(checked).toBe(6000);
+  });
+
+  it('ordonner : la période du Moyen Âge n’est ni proposée au niveau 1 ni à associer au niveau 4', () => {
+    for (const q of questions('hcm1-ordonner-evenements', 1)) {
+      expect(JSON.stringify(q.answer)).not.toContain('Moyen Âge');
+    }
+    for (const q of questions('hcm1-ordonner-evenements', 4)) {
+      if (q.answer.kind === 'match') expect(q.prompt).not.toContain('Moyen Âge');
+    }
+    const comparaisons = questions('hcm1-ordonner-evenements', 3).filter((q) => q.prompt.includes('Moyen Âge'));
+    expect(comparaisons.length).toBeGreaterThan(0);
+    for (const q of comparaisons) expect(q.steps[1]).toMatch(/finit en 1300 : il vient avant 1\d{3}\./);
+  });
+
+  it('ordonner niveau 2 : juste après ou juste avant, au moins dix énoncés, la réponse est la plus proche', () => {
+    const qs = questions('hcm1-ordonner-evenements', 2, 1000);
+    expect(new Set(qs.map((q) => q.prompt)).size).toBeGreaterThanOrEqual(10);
+    const time = (text: string) => EVENEMENTS.find((e) => text.includes(`${e.label} (`))!.t;
+    for (const q of qs) {
+      if (q.answer.kind !== 'choice') throw new Error('choix attendu');
+      const way = q.prompt.includes('juste après') ? 1 : -1;
+      const start = time(q.prompt);
+      const gaps = q.answer.options.map((o) => (time(o) - start) * way);
+      const right = gaps[q.answer.correct]!;
+      expect(right, q.prompt).toBe(Math.min(...gaps.filter((g) => g > 0)));
     }
   });
 
@@ -264,7 +324,10 @@ describe('histoire cm1 — Se repérer dans le temps', () => {
         if (level === 4 || q.answer.kind === 'match') continue;
         const shown = JSON.stringify([q.prompt, q.answer]);
         for (const step of q.steps) {
-          for (const date of step.match(/\b1[0-9]{3}\b|\b[IVX]+e\b/g) ?? []) expect(shown, step).toContain(date);
+          for (const date of step.match(/\b1[0-9]{3}\b|\b[IVX]+e\b/g) ?? []) {
+            // L’année 1300, fin du XIIIe siècle, explique la comparaison avec la période du Moyen Âge.
+            if (date !== '1300' || !shown.includes('Moyen Âge')) expect(shown, step).toContain(date);
+          }
         }
       }
     }
