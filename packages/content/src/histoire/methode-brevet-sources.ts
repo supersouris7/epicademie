@@ -97,6 +97,7 @@ export const PREUVES = {
   rome: MONDE.rome,
   contexteFroid: MONDE.contexte,
   independanceAlgerie: MONDE.independance,
+  guerreAlgerie: MONDE.guerreAlgerie,
   mur: MONDE.murDate,
   chuteMur: MONDE.chuteMur,
   finUrss: MONDE.finGuerreFroide,

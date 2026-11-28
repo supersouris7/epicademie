@@ -265,7 +265,10 @@ const document: NotionBrevet = {
         ['lettre', 'Une lettre s’adresse à un destinataire.'],
         ['discours', 'Un discours est dit à un public.'],
       ],
-      ['Les députés la votent.', ['Repère les mots « votée » et « respecter ».', 'Cherche le nom de cette règle.']],
+      [
+        'Les députés et les sénateurs la votent.',
+        ['Repère les mots « votée » et « respecter ».', 'Cherche le nom de cette règle.'],
+      ],
     ),
     libre(
       P.identifier,
@@ -283,7 +286,7 @@ const document: NotionBrevet = {
     libre(
       P.identifier,
       'Un responsable politique prend la parole devant un public : écris la nature de ce document.',
-      [...nom('m', 'discours'), ...nom('f', 'allocution')],
+      nom('m', 'discours'),
       [
         ['lettre', 'Une lettre s’envoie à un destinataire.'],
         ['loi', 'Une loi est une règle votée.'],
@@ -296,7 +299,7 @@ const document: NotionBrevet = {
     libre(
       P.identifier,
       'Un dessin représente un territoire vu d’en haut : écris la nature de ce document.',
-      [...nom('f', 'carte', 'carte géographique'), ...nom('m', 'plan')],
+      nom('f', 'carte', 'carte géographique'),
       [
         ['frise', 'Une frise représente le temps.'],
         ['photographie', 'Une photographie n’est pas un dessin.'],
@@ -344,8 +347,8 @@ const document: NotionBrevet = {
     ),
     libre(
       P.confronter,
-      'Un élève compare un document avec sa leçon. Écris le verbe à l’infinitif qui nomme ce geste.',
-      ['confronter', 'comparer'],
+      'Un élève met un document face à sa leçon. Écris le verbe à l’infinitif qui nomme ce geste.',
+      ['confronter'],
       [
         ['extraire', 'Extraire, c’est relever une information dans le document.'],
         ['identifier', 'Identifier, c’est donner nature, auteur et date.'],
@@ -591,7 +594,7 @@ const vocabulaire: NotionBrevet = {
       ['L’extermination systématique d’un groupe humain porte un nom précis : le ', '.', ecritures('génocide')],
       [
         'Pense aux Arméniens en 1915.',
-        ['Pense au sort des Arméniens, des Juifs et des Tsiganes.', 'Cherche le mot qui nomme cette extermination.'],
+        ['Pense au sort des Arméniens, des Juifs et des Tziganes.', 'Cherche le mot qui nomme cette extermination.'],
       ],
     ),
     fait(
@@ -632,7 +635,7 @@ const vocabulaire: NotionBrevet = {
         ['une neutralité religieuse', 'C’est la laïcité.'],
       ],
       ['Le racisme dirigé contre les Juifs s’appelle l’', '.', ecritures('antisémitisme')],
-      ['Pense aux lois nazies de 1935.', ['Pense aux lois nazies contre les Juifs.', 'Nomme ce racisme.']],
+      ['Regarde quel groupe est visé.', ['Pense aux lois nazies contre les Juifs.', 'Nomme ce racisme.']],
     ),
     fait(
       P.collaboration,
@@ -657,7 +660,7 @@ const vocabulaire: NotionBrevet = {
         ['un bureau du gouvernement de Vichy', 'Le maquis regroupe des opposants à l’occupant.'],
       ],
       ['Des résistants armés se cachent dans une région d’accès difficile appelée le ', '.', ['maquis']],
-      ['Le mot désigne aussi une végétation épaisse.', ['Pense aux résistants armés.', 'Nomme leur refuge.']],
+      ['C’est un lieu où l’on se cache.', ['Pense aux résistants armés.', 'Nomme leur refuge.']],
     ),
     fait(
       P.totalitaire,
@@ -684,11 +687,7 @@ const vocabulaire: NotionBrevet = {
         ['un État protégé qui garde un gouvernement', 'C’est le protectorat.'],
         ['une région où se cachent des résistants', 'C’est le maquis.'],
       ],
-      [
-        'Un territoire hors d’Europe conquis par une puissance européenne s’appelle une ',
-        '.',
-        ['colonie', 'possession'],
-      ],
+      ['Un territoire hors d’Europe conquis par une puissance européenne s’appelle une ', '.', ['colonie']],
       ['C’est un territoire dominé, loin de l’Europe.', ['Pense au territoire conquis.', 'Nomme ce territoire.']],
     ),
     fait(
@@ -861,7 +860,7 @@ const vocabulaire: NotionBrevet = {
     libre(
       P.armistice,
       'Deux armées arrêtent provisoirement de se battre par un accord. Écris le mot.',
-      [...nom('m', 'armistice', 'cessez-le-feu'), ...nom('f', 'trêve')],
+      nom('m', 'armistice'),
       [
         ['paix', 'La paix est définitive : ici, l’arrêt est provisoire.'],
         ['capitulation', 'Une capitulation est une reddition.'],
@@ -889,7 +888,7 @@ const vocabulaire: NotionBrevet = {
         ['xénophobie', 'La xénophobie vise les étrangers en général.'],
         ['génocide', 'Le génocide est une extermination.'],
       ],
-      ['Pense aux lois nazies de 1935.', ['Repère le groupe visé.', 'Écris le mot qui nomme ce racisme.']],
+      ['Pense au racisme des lois nazies.', ['Repère le groupe visé.', 'Écris le mot qui nomme ce racisme.']],
     ),
     libre(
       P.collaboration,
@@ -912,18 +911,15 @@ const vocabulaire: NotionBrevet = {
         ['camp', 'Un camp est un lieu plus général : cherche le mot de la Résistance.'],
         ['ghetto', 'Un ghetto est un quartier où des Juifs sont regroupés.'],
       ],
-      [
-        'Ce mot désigne aussi une végétation épaisse.',
-        ['Pense aux résistants cachés.', 'Écris le nom de leur refuge.'],
-      ],
+      ['Ce refuge est d’accès difficile.', ['Pense aux résistants cachés.', 'Écris le nom de leur refuge.']],
     ),
     libre(
       P.totalitaire,
-      'Un régime a un parti unique, interdit l’opposition et prend tous les pouvoirs. Écris l’adjectif d’histoire.',
+      'Une dictature à parti unique interdit l’opposition et prend tous les pouvoirs. Écris l’adjectif plus précis de la leçon.',
       ecritures('totalitaire', 'régime totalitaire', 'un régime totalitaire'),
       [
         ['démocratique', 'Une démocratie permet à l’opposition d’exister.'],
-        ['dictatorial', 'Le mot précis pour un parti unique qui accapare tous les pouvoirs est autre.'],
+        ['dictatorial', 'C’est bien une dictature, mais la leçon emploie un adjectif plus précis.'],
         ['censitaire', 'Ce mot parle du droit de vote.'],
       ],
       [
@@ -953,7 +949,7 @@ const vocabulaire: NotionBrevet = {
         ['protectorat', 'Un protectorat est un régime de tutelle.'],
       ],
       [
-        'Le mot sert aussi à désigner la France en Europe.',
+        'Ce mot désigne un État vu depuis ses colonies.',
         ['Pense au pays qui domine.', 'Écris son nom dans l’histoire coloniale.'],
       ],
     ),
@@ -1004,7 +1000,7 @@ const vocabulaire: NotionBrevet = {
         libre(
           P.armistice,
           'Écris le mot qui désigne l’accord de la première ligne.',
-          [...nom('m', 'armistice', 'cessez-le-feu'), ...nom('f', 'trêve')],
+          nom('m', 'armistice'),
           [
             ['traité de paix', 'Il n’y a pas de paix signée ici.'],
             ['collaboration', 'La collaboration est le choix de la deuxième ligne.'],
@@ -1029,10 +1025,7 @@ const vocabulaire: NotionBrevet = {
             ['ghetto', 'Un ghetto est un quartier réservé.'],
             ['camp', 'Cherche le mot propre à la Résistance.'],
           ],
-          [
-            'Ce mot désigne aussi une végétation épaisse.',
-            ['Relis la troisième ligne.', 'Nomme le refuge des résistants.'],
-          ],
+          ['Ce refuge est d’accès difficile.', ['Relis la troisième ligne.', 'Nomme le refuge des résistants.']],
         ),
       ],
     },
@@ -1048,7 +1041,7 @@ const vocabulaire: NotionBrevet = {
         libre(
           P.colonie,
           'Écris le mot qui désigne le territoire de la première ligne.',
-          nom('f', 'colonie', 'possession'),
+          nom('f', 'colonie'),
           [
             ['métropole', 'La métropole est le pays qui domine.'],
             ['protectorat', 'Le protectorat apparaît à la dernière ligne.'],
@@ -1097,7 +1090,7 @@ const vocabulaire: NotionBrevet = {
           'Écris le nom de la doctrine que défend l’orateur.',
           nom('m', 'abolitionnisme'),
           [
-            ['féminisme', 'C’est le combat de la deuxième personne.'],
+            ['féminisme', 'C’est le combat de la femme (2e ligne).'],
             ['laïcité', 'C’est la demande du député.'],
           ],
           [

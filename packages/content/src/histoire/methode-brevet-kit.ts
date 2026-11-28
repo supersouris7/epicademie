@@ -97,7 +97,7 @@ export function questionSiecle(preuve: Preuve, an: number): LibreGuide {
     siecle(n),
     [
       [nomSiecle(n + 1), 'Tu as compté un siècle de trop : vérifie les deux derniers chiffres.'],
-      [nomSiecle(n - 1), 'Il manque un siècle : le Ier siècle va de l’an 1 à l’an 100.'],
+      [nomSiecle(n - 1), `Le ${nomSiecle(n - 1)} va de ${(n - 2) * 100 + 1} à ${(n - 1) * 100} : ${an} n’y est pas.`],
     ],
     [
       'Un siècle commence par une année en 01 et finit par une année en 00.',

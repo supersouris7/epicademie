@@ -51,6 +51,7 @@ const ROME = r(P.rome, 'Le traité de Rome', 1957);
 const CINQUIEME = r(P.cinquieme, 'La naissance de la Ve République', 1958);
 const MUR = r(P.mur, 'La construction du mur de Berlin', 1961);
 const ALGERIE = r(P.independanceAlgerie, 'L’indépendance de l’Algérie', 1962);
+const FIN_ALGERIE = r(P.guerreAlgerie, 'La fin de la guerre d’Algérie', 1962);
 const CHUTE = r(P.chuteMur, 'La chute du mur de Berlin', 1989);
 const MAASTRICHT = r(P.maastricht, 'Le traité de Maastricht', 1992);
 
@@ -357,7 +358,7 @@ const reperes: NotionBrevet = {
   ],
   ordres: [
     { titre: 'le Moyen Âge', reperes: [HEGIRE, CHARLEMAGNE, CAPET, BOUVINES] },
-    { titre: 'les Temps modernes', reperes: [CONSTANTINOPLE, AMERIQUE, THESES, NANTES] },
+    { titre: 'les Temps modernes', reperes: [AMERIQUE, THESES, NANTES, CODE_NOIR] },
     { titre: 'les Lumières et les révolutions', reperes: [ENCYCLOPEDIE, REVOLUTION, NAPOLEON, SUFFRAGE] },
     { titre: 'la Troisième République', reperes: [TROISIEME, ECOLE, DREYFUS, SEPARATION] },
     { titre: 'les guerres et les crises', reperes: [RUSSIE, HITLER, FRONT, APPEL] },
@@ -704,8 +705,8 @@ const frise: NotionBrevet = {
     'Une **rupture** est un grand changement ; une **continuité** est ce qui dure ; une durée se calcule par soustraction.',
   ],
   sens: {
-    type: 'savais-tu',
-    text: 'Une chronologie, ce sont des faits historiques présentés dans l’ordre de leur succession.',
+    type: 'usage',
+    text: 'Avec une chronologie, tu présentes des faits historiques dans l’ordre de leur succession.',
     source: P.chronologie.source,
     citation: P.chronologie.quote,
   },
@@ -718,14 +719,10 @@ const frise: NotionBrevet = {
         ['des faits classés par pays', 'Le pays ne dit rien de l’ordre des dates.'],
         ['des faits classés selon leur importance', 'La frise suit les dates, pas l’importance.'],
       ],
-      [
-        'Des faits historiques présentés dans l’ordre de leur succession forment une ',
-        '.',
-        ['chronologie', 'frise', 'frise chronologique'],
-      ],
+      ['Des faits historiques présentés dans l’ordre de leur succession forment une ', '.', ['chronologie']],
       [
         'Pense à ce que les dates permettent de faire.',
-        ['Pense à une ligne qui porte des dates.', 'Observe que chaque date a sa place dans le temps.'],
+        ['Pense au mot qui parle de faits rangés par dates.', 'Observe que chaque date a sa place dans le temps.'],
       ],
     ),
     fait(
@@ -772,7 +769,7 @@ const frise: NotionBrevet = {
     ),
     fait(
       P.moyenAge,
-      ['Quelles dates encadrent le Moyen Âge, quand il finit à la prise de Constantinople ?', '476 et 1453'],
+      ['Quelles dates encadrent le Moyen Âge ?', '476 et 1453'],
       [
         ['476 et 1789', '1789 termine les Temps modernes.'],
         ['800 et 1453', '800 est le couronnement de Charlemagne, déjà au Moyen Âge.'],
@@ -837,18 +834,17 @@ const frise: NotionBrevet = {
         ['une révolution', 'Une révolution est un bouleversement.'],
         ['un millénaire', 'Un millénaire est une durée de mille ans.'],
       ],
-      [
-        'Quand les mêmes circuits se prolongent d’un siècle à l’autre, on parle de ',
-        '.',
-        ecritures('continuité', 'continuation'),
-      ],
+      ['Quand les mêmes circuits se prolongent d’un siècle à l’autre, on parle de ', '.', ecritures('continuité')],
       ['Les circuits ne s’arrêtent pas.', ['Compare les deux siècles.', 'Cherche le mot qui dit que cela continue.']],
     ),
     fait(
       P.ruptureVote,
       ['Quel changement de 1848 est une rupture « brusque » ?', 'le passage au suffrage universel'],
       [
-        ['la parution de l’Encyclopédie', 'L’Encyclopédie paraît au XVIIIe siècle.'],
+        [
+          'le maintien du vote réservé à ceux qui paient le cens',
+          'Un maintien serait une continuité : en 1848, ce système disparaît.',
+        ],
         ['l’arrivée de Hitler au pouvoir', 'Elle date de 1933.'],
         ['l’école de Jules Ferry', 'Elle date de 1882.'],
       ],
@@ -936,7 +932,7 @@ const frise: NotionBrevet = {
   ordres: [
     { titre: 'quatre siècles différents', reperes: [HEGIRE, CAPET, AMERIQUE, CHUTE] },
     { titre: 'des régimes de la France', reperes: [REVOLUTION, NAPOLEON, TROISIEME, CINQUIEME] },
-    { titre: 'des guerres', reperes: [CENT_ANS, GRANDE_GUERRE, GUERRE_39, ALGERIE] },
+    { titre: 'des guerres', reperes: [CENT_ANS, GRANDE_GUERRE, GUERRE_39, FIN_ALGERIE] },
     { titre: 'des droits et des lois', reperes: [CODE_NOIR, SUFFRAGE, ECOLE, SEPARATION] },
     { titre: 'l’Europe depuis 1950', reperes: [SCHUMAN, MUR, CHUTE, MAASTRICHT] },
   ],
@@ -1063,7 +1059,7 @@ const frise: NotionBrevet = {
           'Calcule la durée de la zone grise, en années.',
           duree(4),
           [
-            ['5', 'Soustrais les deux dates, sans ajouter une année.'],
+            ['5', 'Tu as compté une année de trop : soustrais 1914 de 1918.'],
             ['6', '6 ans est la durée de la zone rayée.'],
           ],
           ['Utilise les deux dates de la zone.', ['Relis les dates de la zone grise.', 'Calcule 1918 − 1914.']],
@@ -1074,7 +1070,7 @@ const frise: NotionBrevet = {
           duree(6),
           [
             ['4', '4 ans est la durée de la zone grise.'],
-            ['7', 'Soustrais les deux dates, sans ajouter une année.'],
+            ['7', 'Tu as compté une année de trop : soustrais 1939 de 1945.'],
           ],
           ['Utilise les deux dates de la zone.', ['Relis les dates de la zone rayée.', 'Calcule 1945 − 1939.']],
         ),
@@ -1104,7 +1100,7 @@ const frise: NotionBrevet = {
         libre(
           P.continuiteCommerce,
           'Écris le mot d’histoire qui décrit ces routes toujours utilisées.',
-          nom('f', 'continuité', 'continuation'),
+          nom('f', 'continuité'),
           [
             ['rupture', 'Une rupture est un grand changement : ici, les routes restent.'],
             ['durée', 'Une durée est un nombre d’années.'],
