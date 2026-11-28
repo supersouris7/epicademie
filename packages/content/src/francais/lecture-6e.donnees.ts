@@ -194,9 +194,9 @@ export const RESUMES_SIMPLES: readonly Choix[] = [
       'Le jour du concours, sa voix tremble un peu.',
       'Elle continue et le public applaudit.',
     ],
-    'Inès surmonte son trac et réussit sa récitation.',
+    'Inès surmonte sa peur et réussit sa récitation.',
     [
-      ['Inès abandonne le concours à cause du trac.', 'Elle continue malgré sa voix qui tremble.'],
+      ['Inès abandonne le concours parce qu’elle a peur.', 'Elle continue malgré sa voix qui tremble.'],
       ['Inès écrit un poème pour le public.', 'Elle répète et récite : on ne dit pas qu’elle écrit.'],
     ],
     'Compare le début, le moment difficile et la fin.',
@@ -548,12 +548,12 @@ export const RETOURS_ARRIERE: readonly Chronologie[] = [
     'Le spectacle',
     [
       'Rose salue sous les applaudissements.',
-      'En arrivant au théâtre, le trac l’avait presque paralysée.',
+      'En arrivant au théâtre, la peur l’avait presque paralysée.',
       'Trois semaines avant, elle avait reçu son rôle.',
       'Elle avait ensuite appris son texte.',
       'Juste avant d’entrer, une amie l’avait encouragée.',
     ],
-    ['Rose reçoit son rôle', 'Elle apprend son texte', 'Le trac la saisit', 'Son amie l’encourage', 'Rose salue'],
+    ['Rose reçoit son rôle', 'Elle apprend son texte', 'La peur la saisit', 'Son amie l’encourage', 'Rose salue'],
     'Remonte aux trois semaines avant, puis avance jusqu’au salut.',
   ),
   chrono(
@@ -950,7 +950,7 @@ export const IMPLICITES_PROCHES: readonly Choix[] = [
   devine(
     'Que ressent sans doute Maya avant d’entrer ?',
     ['Maya essuie ses mains moites, répète son texte tout bas et fixe la porte de la scène.'],
-    'Du trac.',
+    'De la peur avant d’entrer en scène.',
     [
       ['De l’impatience tranquille.', 'Les mains moites et la répétition inquiète montrent la peur de se tromper.'],
       ['De la colère contre le public.', 'Aucune parole fâchée n’apparaît.'],
@@ -1035,15 +1035,7 @@ export const ENIGMES_6E: readonly Saisie[] = [
   enigme(
     'Quel métier fait cet homme ?',
     ['Il pétrit la pâte avant l’aube, enfourne les miches et vend des croissants tièdes.'],
-    [
-      'boulanger',
-      'un boulanger',
-      'le boulanger',
-      'il est boulanger',
-      'boulangère',
-      'boulanger-pâtissier',
-      'boulanger pâtissier',
-    ],
+    ['boulanger', 'un boulanger', 'le boulanger', 'il est boulanger', 'boulanger-pâtissier', 'boulanger pâtissier'],
     [['cuisinier', 'Les miches et les croissants désignent un métier du pain.']],
     'Relie la pâte, les miches et les croissants.',
   ),
@@ -1346,7 +1338,7 @@ export const GENRES: Readonly<
   mythe: {
     nom: 'un mythe',
     critere: 'un récit ancien qui explique l’origine de quelque chose, avec des dieux',
-    accepted: ['mythe', 'un mythe', 'le mythe', 'récit des origines', 'un récit des origines'],
+    accepted: ['mythe', 'un mythe', 'le mythe'],
   },
   fable: {
     nom: 'une fable',
@@ -1863,7 +1855,6 @@ export const DOSSIERS_6E: readonly Dossier[] = [
 
 export const DOCUMENTS_REGLES: readonly (readonly [string, string])[] = [
   ['Titre', 'annonce le sujet'],
-  ['Texte', 'explique avec des phrases'],
   ['Tableau', 'range des données en colonnes'],
   ['Légende', 'explique les signes utilisés'],
   ['Source', 'dit d’où vient l’information'],
@@ -1873,7 +1864,7 @@ export const DOCUMENTS_REGLES: readonly (readonly [string, string])[] = [
 
 export interface Mot {
   readonly mot: string;
-  /** Écriture à saisir (forme du texte) et ses variantes. */
+  /** Écritures à saisir : la forme du texte (avec son article ou son « se » éventuel). */
   readonly accepted: readonly string[];
   readonly lignes: readonly string[];
   readonly sens: string;
@@ -1893,7 +1884,7 @@ const mot = (
 export const MOTS_6E: readonly Mot[] = [
   mot(
     'harassés',
-    ['harassés', 'harassé'],
+    ['harassés'],
     {
       lignes: ['Après douze heures de marche, les voyageurs, harassés, s’endorment sans dîner.'],
       indice: 'Après douze heures de marche, ils s’endorment aussitôt.',
@@ -1909,7 +1900,7 @@ export const MOTS_6E: readonly Mot[] = [
   ),
   mot(
     'vocifère',
-    ['vocifère', 'vociférer'],
+    ['vocifère'],
     {
       lignes: ['Furieux, le capitaine vocifère des ordres sur le pont.'],
       indice: 'Le capitaine est « furieux » et lance des ordres.',
@@ -1979,7 +1970,7 @@ export const MOTS_6E: readonly Mot[] = [
       indice: 'La suite : « son visage perd toute couleur ».',
     },
     {
-      sens: 'très pâle',
+      sens: 'd’une pâleur terne',
       faux: [
         ['très rouge', 'Son visage perd toute couleur : il ne rougit pas.'],
         ['très bronzé', 'Un teint pâle n’est pas bronzé.'],
@@ -2005,7 +1996,7 @@ export const MOTS_6E: readonly Mot[] = [
   ),
   mot(
     'blottit',
-    ['blottit', 'se blottit', 'blottir', 'se blottir'],
+    ['blottit', 'se blottit'],
     {
       lignes: ['Effrayé, le chaton se blottit au fond du panier, pour qu’on le voie à peine.'],
       indice: '« Pour qu’on le voie à peine ».',
@@ -2045,7 +2036,7 @@ export const MOTS_6E: readonly Mot[] = [
     {
       sens: 'qui parle peu',
       faux: [
-        ['qui rit sans cesse', 'Il garde le silence.'],
+        ['qui rit sans cesse', 'La phrase ne parle d’aucun rire : il dit un seul mot, puis se tait.'],
         ['qui parle très fort', 'Il répond par un seul mot, sans hausser la voix.'],
       ],
     },
@@ -2069,7 +2060,7 @@ export const MOTS_6E: readonly Mot[] = [
   ),
   mot(
     'dédaigne',
-    ['dédaigne', 'dédaigner'],
+    ['dédaigne'],
     {
       lignes: ['Fier de son rang, le baron dédaigne les paysans et refuse de les regarder.'],
       indice: '« Fier de son rang », il refuse de les voir.',
@@ -2226,7 +2217,7 @@ export const POLYSEMIE_6E: readonly (readonly Emploi[])[] = [
       'figure',
       { article: 'figure', id: 'figure-geo' },
       'Trace une figure avec ta règle et ton compas.',
-      'un tracé géométrique',
+      'une forme limitée par son contour',
       'Étendue déterminée, essentiellement caractérisée par le contour',
     ),
     emploi(

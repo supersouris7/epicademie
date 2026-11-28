@@ -9,11 +9,13 @@ import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
 import {
   CHRONOLOGIES,
+  DOCUMENTS_REGLES,
   DOSSIERS_6E,
   ENIGMES_6E,
   EXTRAITS_PIEGES,
   FAITS_LECTURE_6E,
   FAUSSES_PISTES,
+  GENRES,
   IMPLICITES_PROCHES,
   IMPLICITES_SIMPLES,
   LONGS_GENRES,
@@ -188,6 +190,26 @@ describe('données', () => {
 
     const herisson = EXTRAITS_PIEGES.find((e) => e.lignes.join(' ').includes('hérisson'));
     expect(herisson?.preuve).toBe('Observe : une fée et des bottes magiques, mais aucune morale ne conclut.');
+  });
+
+  it('mineurs de relecture : réponses en trop refusées, « radis » intact', () => {
+    const metier = trouve('f6-implicite', 3, 'Quel métier fait cet homme ?');
+    expect(check(metier, saisie('boulanger')).correct).toBe(true);
+    expect(check(metier, saisie('boulangère')).correct).toBe(false);
+
+    expect(GENRES.mythe.accepted).not.toContain('récit des origines');
+    expect(ecrituresLigne('radis', 'Légume')).not.toContain('radi');
+    expect(ecrituresLigne('carottes', 'Légume')).toContain('carotte');
+    expect(DOCUMENTS_REGLES.map(([partie]) => partie)).not.toContain('Texte');
+    for (const [mot, autre] of [
+      ['harassés', 'harassé'],
+      ['vocifère', 'vociférer'],
+      ['blottit', 'blottir'],
+      ['dédaigne', 'dédaigner'],
+    ] as const)
+      expect(MOTS_6E.find((m) => m.mot === mot)?.accepted, mot).not.toContain(autre);
+
+    expect(JSON.stringify([RESUMES_SIMPLES, RESUMES_FINS, CHRONOLOGIES, IMPLICITES_PROCHES])).not.toMatch(/\btrac\b/);
   });
 
   it('textes longs : le libellé à écrire ne souffle aucune proposition', () => {

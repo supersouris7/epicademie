@@ -410,7 +410,8 @@ const ecrituresNombre = (n: number, unite: string): string[] => {
 /** Écritures justes d’un nom de ligne : avec ou sans article, ou précédé du nom de la colonne. */
 export function ecrituresLigne(label: string, colonne: string): string[] {
   const nu = label.replace(/^les /, '');
-  const un = nu.replace(/s$/, '');
+  // « radis » garde son s au singulier.
+  const un = nu === 'radis' ? nu : nu.replace(/s$/, '');
   const autres: Readonly<Record<string, readonly string[]>> = {
     Jour: [`le ${label}`],
     Mois: [`en ${label}`, `le mois de ${label}`, `mois de ${label}`],
@@ -497,7 +498,11 @@ function ouTrouver(rng: Rng, d: Dossier): QuestionDraft {
     bon,
     ['Titre', 'Tableau', 'Source', 'Texte']
       .filter((p) => p !== bon)
-      .map((p) => ({ label: p, why: `Cette partie ${roles.get(p) ?? ''}. Ce n’est pas ce qu’on cherche.` })),
+      .map((p) => {
+        const role = roles.get(p);
+        const why = role ? `Cette partie ${role}.` : 'Cette ligne commence par « Texte ».';
+        return { label: p, why: `${why} Ce n’est pas ce qu’on cherche.` };
+      }),
   );
   return {
     prompt: `Dans quelle partie du document trouves-tu ${question} ?`,
@@ -887,7 +892,7 @@ export const F6_LECTURE: readonly Skill[] = [
     faits: ['l6-prog-reprises', 'l6-prog-justifier', ...l6('recit')],
     sens: sens(
       'usage',
-      'En 6e, tu apprends à saisir le sens d’un texte pour devenir un lecteur autonome.',
+      'Saisir le sens d’un récit t’aide à lire seul un roman, puis à le raconter à un ami.',
       'l6-prog-global',
     ),
     generate: recitDraft,
@@ -903,7 +908,7 @@ export const F6_LECTURE: readonly Skill[] = [
     faits: ['l6-prog-reprises', 'l6-prog-justifier', ...l6('implicite', 'indice', 'inference')],
     sens: sens(
       'savais-tu',
-      'Une idée peut être dans un texte sans être écrite : on la tire par déduction.',
+      'Un texte peut te faire comprendre une chose sans jamais l’écrire : tu la déduis.',
       'l6-def-implicite',
     ),
     generate: impliciteDraft,
@@ -913,7 +918,7 @@ export const F6_LECTURE: readonly Skill[] = [
     title: 'Reconnaître un genre',
     memo: [
       'Le **genre littéraire** d’un texte se reconnaît à ses indices : forme, personnages, fin.',
-      'Un **conte** est merveilleux, un **mythe** explique une origine, une **fable** donne une **morale**.',
+      'Un **conte** est souvent merveilleux ; un **mythe** parle souvent d’une origine ; une **fable** a souvent une **morale**.',
       'Un **poème** va à la ligne ; le théâtre fait parler des personnages avec des **didascalies**.',
     ],
     factId: 'l6-prog-genre',
