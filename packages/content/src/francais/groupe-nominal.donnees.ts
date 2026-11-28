@@ -2,6 +2,7 @@
  * Données du chapitre « Le groupe nominal » (CM1) : faits cités et banques de phrases écrites pour l'exercice.
  * Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et sa citation exacte.
  */
+import type { Sens } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 
 const PROGRAMME = 'francais-cycle3-2025';
@@ -137,6 +138,24 @@ export const GROUPES_LONGS: readonly PhraseGn[] = [
   p('je choisis', 'une|petite|valise|noire', ''),
 ];
 
+/** Niveau 5 du nom noyau : deux groupes nominaux par phrase, un seul avec un ou deux adjectifs. */
+const recit = (debut: string, groupe: string, fin: string, det: string, nom: string): PhraseGn => ({
+  ...p(debut, groupe, fin),
+  autre: { det, nom },
+});
+
+export const GROUPES_RECIT: readonly PhraseGn[] = [
+  recit('le facteur apporte', 'un|gros|colis|brun', '', 'le', 'facteur'),
+  recit('', 'une|petite|fille|', 'ouvre la porte', 'la', 'porte'),
+  recit('', 'le|vieux|chien|', 'garde la maison', 'la', 'maison'),
+  recit('la voisine arrose', 'les||tulipes|rouges', '', 'la', 'voisine'),
+  recit('', 'un||cheval|noir', 'traverse le pré', 'le', 'pré'),
+  recit('le boulanger sort', 'une|longue|baguette|dorée', '', 'le', 'boulanger'),
+  recit('mon oncle répare', 'une|vieille|moto|', '', 'mon', 'oncle'),
+  recit('', 'des||oiseaux|bavards', 'quittent le toit', 'le', 'toit'),
+  recit('le pêcheur tire', 'un|lourd|filet|', '', 'le', 'pêcheur'),
+];
+
 // ───────────────────────── Constructions ─────────────────────────
 
 export type Construction = 'dn' | 'dan' | 'dna' | 'dana';
@@ -150,25 +169,57 @@ export const NOM_CONSTRUCTION: Record<Construction, string> = {
 
 export const GROUPES_PAR_CONSTRUCTION: Record<Construction, readonly string[]> = {
   dn: ['un cahier', 'la porte', 'des cerises', 'mon vélo', 'cette rivière', 'les bottes'],
-  dan: ['un petit cahier', 'la grande porte', 'deux belles cerises', 'mon vieux vélo', 'cette longue rivière'],
+  dan: ['un petit cahier', 'la grande porte', 'les belles cerises', 'mon vieux vélo', 'cette longue rivière'],
   dna: ['un cahier rouge', 'la porte étroite', 'des cerises mûres', 'mon vélo vert', 'cette rivière calme'],
   dana: ['un petit cahier rouge', 'la grande porte étroite', 'mon vieux vélo vert', 'cette longue rivière calme'],
 };
 
-/** Une phrase par ligne, un seul groupe nominal chacune, avec sa construction. */
-export const LIGNES_CONSTRUCTIONS: readonly (readonly [string, Construction])[] = [
-  ['Nous voyons un phare.', 'dn'],
-  ['Le facteur arrive.', 'dn'],
-  ['Tu ouvres la boîte.', 'dn'],
-  ['Mes cousines dansent.', 'dn'],
-  ['Elle trouve une jolie coquille.', 'dan'],
-  ['Le petit renard court.', 'dan'],
-  ['Ils poussent un gros rocher.', 'dan'],
-  ['La grande roue tourne.', 'dan'],
-  ['Je porte un manteau chaud.', 'dna'],
-  ['Le ciel gris menace.', 'dna'],
-  ['Vous lisez une histoire drôle.', 'dna'],
-  ['Une barque verte flotte.', 'dna'],
+/** Une phrase et tous ses groupes nominaux (un ou deux), chacun avec sa construction. */
+export type Ligne = readonly [string, readonly (readonly [string, Construction])[]];
+
+export const LIGNES_CONSTRUCTIONS: readonly Ligne[] = [
+  ['Nous voyons un phare.', [['un phare', 'dn']]],
+  ['Tu ouvres la boîte.', [['la boîte', 'dn']]],
+  [
+    'Le facteur apporte une grosse lettre.',
+    [
+      ['Le facteur', 'dn'],
+      ['une grosse lettre', 'dan'],
+    ],
+  ],
+  [
+    'Mes cousines chantent une chanson gaie.',
+    [
+      ['Mes cousines', 'dn'],
+      ['une chanson gaie', 'dna'],
+    ],
+  ],
+  ['Elle trouve une jolie coquille.', [['une jolie coquille', 'dan']]],
+  [
+    'Le petit renard suit un chemin étroit.',
+    [
+      ['Le petit renard', 'dan'],
+      ['un chemin étroit', 'dna'],
+    ],
+  ],
+  ['Ils poussent un gros rocher.', [['un gros rocher', 'dan']]],
+  ['La grande roue tourne.', [['La grande roue', 'dan']]],
+  ['Je porte un manteau chaud.', [['un manteau chaud', 'dna']]],
+  [
+    'Le ciel gris cache la lune.',
+    [
+      ['Le ciel gris', 'dna'],
+      ['la lune', 'dn'],
+    ],
+  ],
+  ['Vous lisez une histoire drôle.', [['une histoire drôle', 'dna']]],
+  [
+    'Une barque verte longe la rive.',
+    [
+      ['Une barque verte', 'dna'],
+      ['la rive', 'dn'],
+    ],
+  ],
 ];
 
 // ───────────────────────── Épithète ─────────────────────────
@@ -446,3 +497,35 @@ export const REPRISES: readonly Reprise[] = [
     pronom: 'la',
   },
 ];
+
+// ───────────────────────── Sens ─────────────────────────
+
+/** « Sens » de chaque notion (README §9) : une phrase montrée à l’enfant et le passage exact qui l’appuie. */
+export const SENS_GN = {
+  noyau: {
+    type: 'usage',
+    text: 'Dans le groupe nominal, c’est le nom noyau qui donne l’accord.',
+    source: PROGRAMME,
+    citation: 'Repérer le donneur d’accord du groupe nominal : le nom noyau',
+  },
+  composition: {
+    type: 'savais-tu',
+    text: 'Le déterminant a pour rôle de préciser le genre et le nombre du mot placé à côté de lui.',
+    source: 'cnrtl-determinant',
+    citation:
+      "placé à côté d'un autre mot ou groupe de mots (ou déterminé) a pour fonction de le déterminer, c'est-à-dire d'en préciser le genre, le nombre",
+  },
+  epithete: {
+    type: 'histoire',
+    text: 'En 1365, « adjectif » désignait un mot qu’on peut joindre au nom pour dire une qualité ou un lien.',
+    source: 'cnrtl-etym-adjectif',
+    citation:
+      "1365, gramm. « mot susceptible d'être adjoint directement ou indirectement au substantif avec lequel il s'accorde pour exprimer une qualité ou un rapport »",
+  },
+  pronom: {
+    type: 'savais-tu',
+    text: 'Le mot « pronom » vient du latin « pronomen ».',
+    source: 'cnrtl-etym-pronom',
+    citation: 'Empr. au lat. pronomen «pronom»',
+  },
+} as const satisfies Record<string, Sens>;

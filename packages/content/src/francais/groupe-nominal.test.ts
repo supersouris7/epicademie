@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level } from '../types.ts';
@@ -12,6 +14,7 @@ import {
   FAITS_GN,
   GROUPES_LONGS,
   GROUPES_PAR_CONSTRUCTION,
+  GROUPES_RECIT,
   LIGNES_CONSTRUCTIONS,
   NOM_CONSTRUCTION,
   OBJETS_PRONOMS,
@@ -24,6 +27,7 @@ import { FCM1_GROUPE_NOMINAL } from './groupe-nominal.ts';
 
 const skills = FCM1_GROUPE_NOMINAL;
 const LEVELS: readonly Level[] = [1, 2, 3, 4, 5];
+const sansAccent = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '');
 /** Toutes les questions d'une notion à un niveau, sur de nombreuses graines. */
 const tirages = (id: string, level: Level) => Array.from({ length: 200 }, (_, seed) => generate(id, level, seed));
 
@@ -67,6 +71,26 @@ describe('francais cm1 — le groupe nominal', () => {
   });
 });
 
+describe('repasse du groupe nominal', () => {
+  const chapitre = { id: 'fcm1-groupe-nominal', subject: 'francais' as const, grade: 'cm1' as const };
+
+  it('version 2, un sens conforme et rien à reprendre selon le détecteur', () => {
+    for (const s of skills) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens?.length, s.id).toBe(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      const rapport = analyzeSkill(s, chapitre);
+      expect({ counts: rapport.counts, words: rapport.words }, s.id).toEqual({ counts: {}, words: [] });
+    }
+  });
+
+  it('la dernière bulle donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) expect(q.steps.at(-1), q.prompt).toMatch(/\*\*.+\*\*/);
+  });
+});
+
 describe('banques de phrases du groupe nominal', () => {
   const mots = (texte: string) => texte.replace(/\./g, '').toLowerCase().split(' ');
 
@@ -81,14 +105,22 @@ describe('banques de phrases du groupe nominal', () => {
     const longueur: Record<Construction, number> = { dn: 2, dan: 3, dna: 3, dana: 4 };
     for (const [c, groupes] of Object.entries(GROUPES_PAR_CONSTRUCTION))
       for (const g of groupes) expect(mots(g), g).toHaveLength(longueur[c as Construction]);
+    for (const [texte, groupes] of LIGNES_CONSTRUCTIONS)
+      for (const [g, c] of groupes) {
+        expect(texte).toContain(g);
+        expect(mots(g), g).toHaveLength(longueur[c]);
+      }
     expect(new Set(LIGNES_CONSTRUCTIONS.map(([t]) => t)).size).toBe(LIGNES_CONSTRUCTIONS.length);
   });
 
   it('le décompte du niveau 5 correspond aux lignes affichées', () => {
     for (const q of tirages('fcm1-gn-composition', 5)) {
       if (q.figure?.kind !== 'document' || q.answer.kind !== 'number') throw new Error('forme inattendue');
-      const c = (['dna', 'dan', 'dn'] as const).find((x) => q.prompt.endsWith(`: ${NOM_CONSTRUCTION[x]} ?`));
-      const attendu = q.figure.lines.filter((l) => LIGNES_CONSTRUCTIONS.some(([t, x]) => t === l && x === c)).length;
+      const c = (['dna', 'dan', 'dn'] as const).find((x) => q.prompt.endsWith(`: ${NOM_CONSTRUCTION[x]}.`));
+      const attendu = q.figure.lines
+        .flatMap((l) => LIGNES_CONSTRUCTIONS.find(([t]) => t === l)?.[1] ?? [])
+        .filter(([, x]) => x === c).length;
+      expect(attendu).toBeGreaterThan(0);
       expect(check(q, { kind: 'number', text: String(attendu) }).correct, q.prompt).toBe(true);
     }
   });
@@ -113,6 +145,26 @@ describe('banques de phrases du groupe nominal', () => {
     }
   });
 
+  it('nom noyau au niveau 5 : phrases neuves, un seul groupe avec adjectif par ligne', () => {
+    for (const p of GROUPES_RECIT) {
+      expect([p.avant, p.apres].filter(Boolean).length, texteDe(p)).toBeGreaterThan(0);
+      expect(`${p.debut} ${p.fin}`).toContain(`${p.autre?.det} ${p.autre?.nom}`);
+      expect([...SUJETS_SIMPLES, ...OBJETS_SIMPLES, ...GROUPES_LONGS].map(texteDe)).not.toContain(texteDe(p));
+    }
+  });
+
+  it('épithète : l’épithète avant le verbe au niveau 4, aucun nom soufflé au niveau 5', () => {
+    for (const q of tirages('fcm1-adjectif-epithete', 4)) {
+      const e = EPITHETES_PIEGES.find((x) => q.prompt.includes(x.texte));
+      expect(e?.place).toBe('avant');
+      expect(q.answer.kind === 'text' && q.answer.accepted[0]).toBe(e?.adjectif);
+    }
+    for (const q of tirages('fcm1-adjectif-epithete', 5)) {
+      if (q.answer.kind !== 'cloze') throw new Error('forme inattendue');
+      expect(q.answer.parts.join('')).toBe('Ligne 1 : . Ligne 2 : . Ligne 3 : .');
+    }
+  });
+
   it('épithète au niveau 5 : au moins une ligne avec l’épithète avant le verbe et une après', () => {
     for (const q of tirages('fcm1-adjectif-epithete', 5)) {
       if (q.figure?.kind !== 'document') throw new Error('forme inattendue');
@@ -128,7 +180,8 @@ describe('banques de phrases du groupe nominal', () => {
       for (const q of tirages('fcm1-gn-noyau', level)) {
         const p = groupes.find((g) => q.prompt.includes(texteDe(g)));
         if (!p || q.answer.kind !== 'text') throw new Error('forme inattendue');
-        expect(q.answer.accepted).toEqual([p.nom]);
+        expect(q.answer.accepted[0]).toBe(p.nom);
+        for (const a of q.answer.accepted) expect(sansAccent(a)).toBe(sansAccent(p.nom));
         const faux = check(q, { kind: 'text', text: `${p.det} ${p.nom}` });
         expect(faux.correct).toBe(false);
         expect(JSON.stringify(faux)).toContain('écris le nom seul');
@@ -141,12 +194,24 @@ describe('banques de phrases du groupe nominal', () => {
     }
     for (const q of tirages('fcm1-gn-noyau', 5)) {
       if (q.answer.kind !== 'cloze') throw new Error('forme inattendue');
-      for (const b of q.answer.blanks) {
-        if (b.mode !== 'text') throw new Error('forme inattendue');
-        expect(b.accepted).toHaveLength(1);
-        expect(b.accepted[0]).not.toContain(' ');
+      if (q.figure?.kind !== 'document') throw new Error('forme inattendue');
+      for (const [i, b] of q.answer.blanks.entries()) {
+        const p = GROUPES_RECIT.find((g) => texteDe(g) === (q.figure?.kind === 'document' && q.figure.lines[i]));
+        if (!p || b.mode !== 'text') throw new Error('forme inattendue');
+        expect(b.accepted[0]).toBe(p.nom);
+        for (const a of b.accepted) expect(sansAccent(a)).toBe(sansAccent(p.nom));
       }
     }
+  });
+
+  it('les accents manquants sont tolérés en saisie', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) {
+          if (q.answer.kind !== 'text') continue;
+          const [bon = ''] = q.answer.accepted;
+          expect(check(q, { kind: 'text', text: sansAccent(bon) }).correct, q.prompt).toBe(true);
+        }
   });
 
   it('pronoms compléments : les verbes commencent par une consonne', () => {
