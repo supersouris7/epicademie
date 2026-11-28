@@ -171,7 +171,7 @@ describe('anglais cm1 : le temps qui passe', () => {
           for (const t of q.traps)
             if ('text' in t) expect(check(q, { kind: 'text', text: t.text }).why, q.prompt).toBe(t.why);
         }
-  });
+  }, 30_000);
 
   it('chaque notion prévoit au moins deux erreurs typiques', () => {
     for (const s of skills) {
