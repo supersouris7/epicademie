@@ -2,6 +2,7 @@
  * Données du chapitre « Vocabulaire » (CM1) : faits cités et phrases écrites pour l'exercice. Chaque fait porte
  * l'identifiant de sa source (registre `sources.ts`) et sa citation exacte.
  */
+import type { Sens as SensNotion } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 
 const PROGRAMME = 'francais-cycle3-2025';
@@ -540,7 +541,7 @@ export const FAMILLES: readonly Famille[] = [
     ],
     intrus: {
       mot: 'lave',
-      pourquoi: 'La « lave » du volcan vient d’un mot italien. Elle ne vient pas de « laver ».',
+      pourquoi: 'Regarde : la « lave » du volcan vient d’un mot italien. Elle ne vient pas de « laver ».',
       faitId: acad('intrus-lave', 'lave', "Emprunté de l'italien lava"),
     },
   },
@@ -554,7 +555,7 @@ export const FAMILLES: readonly Famille[] = [
     ],
     intrus: {
       mot: 'terrible',
-      pourquoi: '« Terrible » vient d’un mot latin qui veut dire « effrayant ». Rien à voir avec la terre.',
+      pourquoi: 'Regarde : « Terrible » vient d’un mot latin qui veut dire « effrayant ». Rien à voir avec la terre.',
       faitId: tlf('intrus-terrible', 'terrible', 'Empr. au lat. terribilis « effrayant, épouvantable »'),
     },
   },
@@ -575,20 +576,21 @@ export const FAMILLES: readonly Famille[] = [
     ],
     intrus: {
       mot: 'orange',
-      pourquoi: '« Orange » contient « range », mais ce mot vient de l’arabe et du persan.',
+      pourquoi: 'Regarde : « Orange » contient « range », mais ce mot vient de l’arabe et du persan.',
       faitId: acad('intrus-orange', 'orange', "de l'arabe narang(a), lui-même emprunté du persan narang"),
     },
   },
   {
     base: 'lent',
     membres: [
-      derive('lentement', 'lentement', 'Dérivé de lent.'),
+      derive('lentement', 'lentement', 'Dérivé de lent.', ['lente']),
       derive('lenteur', 'lenteur', 'Dérivé de lent.'),
       derive('ralentir', 'ralentir', "Dérivé de l'ancien verbe alentir, lui-même dérivé de lent."),
     ],
     intrus: {
       mot: 'lentille',
-      pourquoi: '« Lentille » vient d’un mot latin qui désignait déjà la lentille. Elle ne vient pas de « lent ».',
+      pourquoi:
+        'Regarde : « Lentille » vient d’un mot latin qui désignait déjà la lentille. Elle ne vient pas de « lent ».',
       faitId: acad('intrus-lentille', 'lentille', 'Issu du latin lenticula, de même sens.'),
     },
   },
@@ -691,7 +693,7 @@ export const CONSTRUITS: readonly Construit[] = [
     affixe: AFFIXES.re,
     faitId: acad('con-refaire', 'refaire', 'Dérivé de faire.'),
     definition: 'faire de nouveau',
-    phrase: 'Mon dessin est raté : je vais le {}.',
+    phrase: 'Mon dessin est raté : je vais le {} une deuxième fois.',
   },
   {
     mot: 'relire',
@@ -778,7 +780,7 @@ export const CONSTRUITS: readonly Construit[] = [
     base: 'jardin',
     affixe: AFFIXES.metier,
     faitId: 'fam-jardinier',
-    definition: 'la personne dont le métier est de soigner un jardin',
+    definition: 'un homme dont le métier est de soigner un jardin',
     phrase: 'Le {} taille les rosiers.',
   },
   {
@@ -791,12 +793,25 @@ export const CONSTRUITS: readonly Construit[] = [
   },
 ];
 
+/** Mots dont l'écriture change à la jonction : radical gardé devant le suffixe, et consigne pour l'élève. */
+export const JONCTIONS: Readonly<Record<string, { readonly radical: string; readonly consigne: string }>> = {
+  maisonnette: { radical: 'maisonn', consigne: 'Ajoute un second « n » à « maison » devant « ette ».' },
+  fillette: { radical: 'fill', consigne: 'Enlève le « e » de « fille » devant « ette ».' },
+  danseur: { radical: 'dans', consigne: 'Enlève « er » à « danser » devant « eur ».' },
+  nageur: { radical: 'nag', consigne: 'Enlève « er » à « nager » devant « eur ».' },
+  mangeable: { radical: 'mange', consigne: 'Enlève le « r » de « manger » devant « able ».' },
+  lavage: { radical: 'lav', consigne: 'Enlève « er » à « laver » devant « age ».' },
+  pommier: { radical: 'pomm', consigne: 'Enlève le « e » de « pomme » devant « ier ».' },
+};
+
 // ───────────────────────── Mots polysémiques ─────────────────────────
 
 export interface Sens {
   /** Sens écrit pour l'élève. */
   readonly sens: string;
   readonly phrase: string;
+  /** Mots de la phrase qui montrent ce sens. */
+  readonly indices: readonly string[];
   readonly faitId: string;
 }
 
@@ -806,9 +821,16 @@ export interface Polyseme {
   readonly sens: readonly Sens[];
 }
 
-const sensDe = (article: string, n: string, citation: string, sens: string, phrase: string): Sens => ({
+const sensDe = (
+  article: string,
+  n: string,
+  citation: string,
+  sens: string,
+  [phrase, ...indices]: readonly [string, ...string[]],
+): Sens => ({
   sens,
   phrase,
+  indices,
   faitId: acad(`sens-${article}-${n}`, article, citation),
 });
 
@@ -823,42 +845,44 @@ export const POLYSEMES: readonly Polyseme[] = [
         'arbre',
         'Organe végétal, généralement mince et plat',
         'la partie verte et plate d’une plante',
-        'Une ___ tombe de la branche du chêne.',
+        ['Une ___ tombe de la branche du chêne.', 'tombe', 'branche'],
       ),
       sensDe(
         'feuille',
         'papier',
         'Morceau de papier généralement rectangulaire, sur lequel on écrit, on dessine.',
         'un morceau de papier pour écrire',
-        'Écris ton nom en haut de la ___.',
+        ['Écris ton nom en haut de la ___.', 'Écris', 'nom'],
       ),
-      sensDe(
-        'feuille',
-        'plaque',
-        "Mince plaque d'une matière quelconque.",
-        'une plaque très mince',
+      sensDe('feuille', 'plaque', "Mince plaque d'une matière quelconque.", 'une plaque très mince', [
         'Le toit est couvert d’une ___ de métal.',
-      ),
+        'toit',
+        'métal',
+      ]),
     ],
   },
   {
     mot: 'glace',
     article: 'une',
     sens: [
-      sensDe('glace', 'gel', 'Eau solidifiée par le gel.', 'de l’eau gelée', 'En hiver, la mare est couverte de ___.'),
+      sensDe('glace', 'gel', 'Eau solidifiée par le gel.', 'de l’eau gelée', [
+        'En hiver, la mare est couverte de ___.',
+        'hiver',
+        'mare',
+      ]),
       sensDe(
         'glace',
         'dessert',
         "Préparation à base de lait ou de crème parfumés qu'on fait congeler.",
         'un dessert froid et parfumé',
-        'Au dessert, je prends une ___ à la vanille.',
+        ['Au dessert, je prends une ___ à la vanille.', 'dessert', 'vanille'],
       ),
       sensDe(
         'glace',
         'miroir',
         'Plaque de verre ou de cristal dont on fait des miroirs, des vitrages.',
         'une plaque de verre, comme un miroir',
-        'Elle se regarde dans la ___ de l’entrée.',
+        ['Elle se regarde dans la ___ de l’entrée.', 'se regarde'],
       ),
     ],
   },
@@ -871,21 +895,21 @@ export const POLYSEMES: readonly Polyseme[] = [
         'menu',
         'Liste des mets, des vins, proposés au choix du client, avec leur prix.',
         'la liste des plats au restaurant',
-        'Au restaurant, nous lisons la ___.',
+        ['Au restaurant, nous lisons la ___.', 'restaurant', 'lisons'],
       ),
       sensDe(
         'carte',
         'terre',
         'Ce qui représente le globe terrestre ou une de ses parties.',
         'le dessin d’un pays ou de la Terre',
-        'Montre la France sur la ___.',
+        ['Montre la France sur la ___.', 'Montre', 'France'],
       ),
       sensDe(
         'carte',
         'postale',
         'Carte postale illustrée, dont un côté porte une image',
         'un carton illustré qu’on envoie',
-        'De la mer, je t’envoie une ___ avec une photo.',
+        ['De la mer, je t’envoie une ___ avec une photo.', 'envoie', 'photo'],
       ),
     ],
   },
@@ -898,14 +922,14 @@ export const POLYSEMES: readonly Polyseme[] = [
         'fleur',
         'Bourgeon non épanoui pouvant donner naissance à une fleur',
         'une fleur pas encore ouverte',
-        'La rose est encore en ___.',
+        ['La rose est encore en ___.', 'rose', 'encore'],
       ),
       sensDe(
         'bouton',
         'vetement',
         'Petite pièce de matière dure, le plus souvent ronde, cousue sur un vêtement',
         'un petit rond cousu qui ferme un habit',
-        'J’ai perdu un ___ de ma chemise.',
+        ['J’ai perdu un ___ de ma chemise.', 'chemise'],
       ),
     ],
   },
@@ -918,15 +942,13 @@ export const POLYSEMES: readonly Polyseme[] = [
         'oiseau',
         "garnis de barbes et de duvet, qui recouvrent l'épiderme des oiseaux",
         'ce qui couvre le corps des oiseaux',
-        'Le pigeon a perdu une ___.',
+        ['Le pigeon a perdu une ___.', 'pigeon'],
       ),
-      sensDe(
-        'plume',
-        'ecrire',
-        'petite lame de métal, pointue et fendue',
-        'un objet pointu pour écrire à l’encre',
+      sensDe('plume', 'ecrire', 'petite lame de métal, pointue et fendue', 'un objet pointu pour écrire à l’encre', [
         'La ___ de mon stylo gratte le papier.',
-      ),
+        'stylo',
+        'papier',
+      ]),
     ],
   },
 ];
@@ -942,14 +964,14 @@ export const POLYSEMES_EXPERTS: readonly Polyseme[] = [
         'outil',
         'Instrument rigide, long et droit, qui sert à guider la main pour tracer des lignes',
         'un instrument droit pour tracer',
-        'Trace un trait avec ta ___.',
+        ['Trace un trait avec ta ___.', 'Trace', 'trait'],
       ),
       sensDe(
         'regle',
         'usage',
         'Usage, pratique reconnus et constitués en norme dans une société.',
         'ce qu’il faut respecter',
-        'Dire merci est une ___ de politesse.',
+        ['Dire merci est une ___ de politesse.', 'merci', 'politesse'],
       ),
     ],
   },
@@ -962,14 +984,14 @@ export const POLYSEMES_EXPERTS: readonly Polyseme[] = [
         'maison',
         "Chacune des parties d'une maison ou d'un appartement",
         'une partie d’un logement, entre des murs',
-        'La cuisine est la plus grande ___ de la maison.',
+        ['La cuisine est la plus grande ___ de la maison.', 'cuisine', 'maison'],
       ),
       sensDe(
         'piece',
         'mecanisme',
         "Chacune des parties d'un mécanisme, d'un assemblage",
         'une partie d’un objet monté',
-        'Il manque une ___ pour réparer le vélo.',
+        ['Il manque une ___ pour réparer le vélo.', 'réparer', 'vélo'],
       ),
     ],
   },
@@ -982,14 +1004,14 @@ export const POLYSEMES_EXPERTS: readonly Polyseme[] = [
         'ecole',
         "Appréciation d'un travail, d'un comportement, exprimée de manière conventionnelle par un chiffre ou une lettre.",
         'un chiffre ou une lettre qui juge un travail',
-        'J’ai eu une bonne ___ à ma dictée.',
+        ['J’ai eu une bonne ___ à ma dictée.', 'bonne', 'dictée'],
       ),
       sensDe(
         'note',
         'musique',
         'Chacun des différents signes qui, par leur position et par leur forme, figurent les sons musicaux',
         'un signe qui représente un son en musique',
-        'La flûte joue une ___ très aiguë.',
+        ['La flûte joue une ___ très aiguë.', 'flûte', 'aiguë'],
       ),
     ],
   },
@@ -1002,15 +1024,12 @@ export const POLYSEMES_EXPERTS: readonly Polyseme[] = [
         'orage',
         'Lumière vive et soudaine, dessinant le plus souvent un trait ou une ligne brisée',
         'une lumière vive pendant l’orage',
-        'Un ___ a illuminé le ciel noir.',
+        ['Un ___ a illuminé le ciel noir.', 'illuminé', 'ciel'],
       ),
-      sensDe(
-        'eclair',
-        'instant',
-        'Instant, très court moment.',
-        'un moment très court',
+      sensDe('eclair', 'instant', 'Instant, très court moment.', 'un moment très court', [
         'En un ___, le chat a disparu.',
-      ),
+        'a disparu',
+      ]),
     ],
   },
   {
@@ -1022,14 +1041,14 @@ export const POLYSEMES_EXPERTS: readonly Polyseme[] = [
         'tas',
         "Ensemble d'objets semblables, placés les uns sur les autres.",
         'des objets posés les uns sur les autres',
-        'Range cette ___ d’assiettes.',
+        ['Range cette ___ d’assiettes.', 'Range', 'assiettes'],
       ),
       sensDe(
         'pile',
         'energie',
         "Appareil, dispositif qui fournit de l'énergie électrique",
         'un petit objet qui donne de l’électricité',
-        'La lampe ne marche plus : change la ___.',
+        ['La lampe ne marche plus : change la ___.', 'lampe', 'change'],
       ),
     ],
   },
@@ -1042,15 +1061,12 @@ export const POLYSEMES_EXPERTS: readonly Polyseme[] = [
         'medecin',
         "Intervention chirurgicale pratiquée sur le corps de l'homme ou de l'animal.",
         'un acte fait par un chirurgien',
-        'Après son ___, mon oncle se repose à l’hôpital.',
+        ['Après son ___, mon oncle se repose à l’hôpital.', 'repose', 'hôpital'],
       ),
-      sensDe(
-        'operation',
-        'maths',
-        "Action qu'on effectue selon une loi déterminée",
-        'un calcul',
+      sensDe('operation', 'maths', "Action qu'on effectue selon une loi déterminée", 'un calcul', [
         'L’addition est une ___.',
-      ),
+        'addition',
+      ]),
     ],
   },
 ];
@@ -1203,6 +1219,50 @@ export const INCONNUS: readonly Inconnu[] = [
     piege: ['reste immobile', 'Elle passe d’un endroit à un autre : elle bouge.'],
   }),
 ];
+
+// ───────────────────────── Pourquoi l'apprendre ─────────────────────────
+
+/** « Sens » de chaque notion (README §9) : une phrase montrée à l’enfant et le passage exact qui l’appuie. */
+export const SENS_VOCABULAIRE = {
+  synonymes: {
+    type: 'savais-tu',
+    text: 'En 1534, dans « Gargantua », Rabelais écrivait déjà : « Un synonyme de jambon ? »',
+    source: 'cnrtl-synonyme',
+    citation:
+      '1534 subst. (Rabelais, Gargantua, éd. R. Calder et M. A. Screech, V. 72, p. 42: - Un synonyme de jambon?',
+  },
+  antonymes: {
+    type: 'histoire',
+    text: 'Le mot « antonyme » a été formé sur le modèle de « synonyme », avec « anti- » et « -onyme ».',
+    source: 'cnrtl-antonyme',
+    citation: "composé sur le modèle de synon. du préf. anti-* et de l'élément suff. -onyme*.",
+  },
+  familles: {
+    type: 'usage',
+    text: 'Classer les mots t’aide à comprendre comment ils marchent et à mieux les retenir.',
+    source: PROGRAMME,
+    citation:
+      'l’étude régulière et systématique du lexique (structuration, catégorisation) pour mieux en comprendre le fonctionnement et donc mieux le mémoriser',
+  },
+  affixes: {
+    type: 'histoire',
+    text: 'Le mot « suffixe » vient du latin, d’un verbe qui veut dire « fixer par dessous ».',
+    source: 'cnrtl-suffixe',
+    citation: 'Empr. au lat. suffixus, part. passé de suffigere « fixer par dessous ».',
+  },
+  polysemie: {
+    type: 'savais-tu',
+    text: '« Polysémie » vient d’un mot grec qui veut dire « qui a beaucoup de significations ».',
+    source: 'academie-polysemie',
+    citation: 'Emprunté du grec chrétien polusêmos, « qui a beaucoup de significations »',
+  },
+  contexte: {
+    type: 'histoire',
+    text: '« Contexte » vient du latin : le verbe d’origine veut dire « tisser ensemble, assembler ».',
+    source: 'academie-contexte',
+    citation: 'de contexere, « tisser ensemble, assembler ».',
+  },
+} as const satisfies Record<string, SensNotion>;
 
 export const FAITS_VOCABULAIRE: readonly Fait[] = [...faits.values()];
 

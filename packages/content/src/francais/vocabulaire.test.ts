@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
@@ -12,6 +14,7 @@ import {
   FAITS_VOCABULAIRE,
   FAMILLES,
   INCONNUS,
+  JONCTIONS,
   POLYSEMES,
   POLYSEMES_EXPERTS,
   SYNONYMES,
@@ -198,5 +201,90 @@ describe('correction des réponses', () => {
     const q = trouve('fcm1-sens-contexte', 4, '« ensablé »');
     expect(accepte(q)).toEqual(['sable']);
     expect(check(q, saisie('ensabler')).correct).toBe(false);
+  });
+});
+
+describe('repasse : explications, sens et écritures', () => {
+  it('le détecteur de lisibilité ne signale plus rien', () => {
+    for (const s of skills) {
+      expect(analyzeSkill(s, { id: 'fcm1-vocabulaire', subject: 'francais', grade: 'cm1' }).counts, s.id).toEqual({});
+    }
+  });
+
+  it('chaque notion est en version 2 et a un sens conforme, cité dans ses sources', () => {
+    for (const s of skills) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      expect(s.lesson.sources, s.id).toContain(s.sens?.[0]?.source);
+    }
+  });
+
+  it('explications : 3 ou 4 bulles, réponse en gras dans la dernière', () => {
+    for (const s of skills) {
+      for (const level of LEVELS) {
+        for (const q of tirages(s.id, level)) {
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+          expect(q.steps.at(-1), q.prompt).toContain('**');
+        }
+      }
+    }
+  });
+
+  it('saisie : l’écriture sans accent est acceptée (les accents ne sont pas la notion)', () => {
+    for (const s of skills) {
+      for (const q of [...tirages(s.id, 3), ...tirages(s.id, 4)]) {
+        if (q.answer.kind !== 'text') continue;
+        for (const mot of q.answer.accepted) {
+          expect(check(q, saisie(mot.normalize('NFD').replace(/\p{M}/gu, ''))).correct, q.prompt).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('synonymes écrits : le début donné écarte un autre mot juste', () => {
+    expect(trouve('fcm1-synonymes', 3, '« peur »').prompt).toContain('« fra »');
+    expect(trouve('fcm1-synonymes', 3, '« craintif »').prompt).toContain('« peu »');
+  });
+
+  it('niveau 5 : les exemples du mémo ne reviennent pas, et les listes ont 4 propositions', () => {
+    const exemples: Readonly<Record<string, readonly string[]>> = {
+      'fcm1-synonymes': ['« content »'],
+      'fcm1-antonymes': ['« froid »', '« possible »'],
+      'fcm1-prefixes-suffixes': [],
+    };
+    for (const [id, mots] of Object.entries(exemples)) {
+      for (const q of tirages(id, 5)) {
+        if (q.figure?.kind !== 'document') throw new Error('forme inattendue');
+        const texte = q.figure.lines.join('\n');
+        for (const mot of mots.filter((m) => m.startsWith('«'))) expect(texte).not.toContain(mot);
+        expect(texte).not.toContain('une deuxième fois');
+        expect(texte).not.toContain('(maison)');
+      }
+    }
+    for (const id of ['fcm1-synonymes', 'fcm1-antonymes', 'fcm1-mots-polysemiques', 'fcm1-sens-contexte']) {
+      for (const q of tirages(id, 5)) {
+        if (q.answer.kind !== 'cloze') throw new Error('forme inattendue');
+        for (const b of q.answer.blanks) if (b.mode === 'list') expect(new Set(b.options).size, q.prompt).toBe(4);
+      }
+    }
+  });
+
+  it('mots construits : la jonction expliquée donne bien le mot attendu', () => {
+    for (const c of CONSTRUITS) {
+      const lettres = c.affixe.forme.replaceAll('-', '');
+      const radical = JONCTIONS[c.mot]?.radical ?? c.base;
+      expect(c.affixe.place === 'préfixe' ? `${lettres}${radical}` : `${radical}${lettres}`).toBe(c.mot);
+    }
+  });
+
+  it('mots polysémiques : les indices sont dans la phrase', () => {
+    for (const p of [...POLYSEMES, ...POLYSEMES_EXPERTS]) {
+      for (const s of p.sens) {
+        expect(s.indices.length, s.phrase).toBeGreaterThan(0);
+        for (const i of s.indices) expect(s.phrase).toContain(i);
+      }
+    }
   });
 });
