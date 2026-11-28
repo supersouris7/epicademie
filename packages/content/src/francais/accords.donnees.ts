@@ -69,11 +69,11 @@ const REGLES: readonly Fait[] = [
 
 export const SENS_ACCORDS = {
   genreNombre: {
-    type: 'savais-tu',
-    text: 'Les noms, les adjectifs et les déterminants peuvent varier en genre et en nombre.',
+    type: 'usage',
+    text: 'Le genre et le nombre te servent quand tu écris ou quand tu t’entraînes.',
     source: PROGRAMME,
     citation:
-      'Consolider la connaissance et la maîtrise des variations les plus régulières en genre et nombre des noms, des adjectifs, des déterminants',
+      'Mobiliser ces connaissances dans les activités d’écriture ou d’entraînement par mémorisation ou par l’utilisation d’outils de référence',
   },
   pluriels: {
     type: 'savais-tu',
@@ -104,10 +104,10 @@ export const SENS_ACCORDS = {
   },
   participe: {
     type: 'usage',
-    text: 'L’étude de la langue sert aussi quand tu améliores un texte que tu as écrit.',
+    text: 'Quand tu changes le temps ou le sujet d’une phrase, tu respectes tous les accords.',
     source: PROGRAMME,
     citation:
-      'L’étude de la langue s’intègre aux activités de productions d’écrits : par exemple lors de gammes d’écriture, mais aussi lors des phases d’amélioration des textes.',
+      'Transformer à l’écrit et à l’oral des phrases en faisant varier le temps ou le sujet ; respecter toutes les chaînes d’accord',
   },
 } as const satisfies Record<string, Sens>;
 
@@ -204,7 +204,7 @@ export const PHRASES_PLURIEL: readonly (readonly [string, string, string])[] = [
   ['Sur la plage, je ramasse des', 'caillou', 'tout ronds.'],
   ['En été, la ville organise des', 'festival', 'de musique.'],
   ['Sur la colline, on voit deux', 'château', 'très anciens.'],
-  ['Le menuisier enfonce des', 'clou', 'dans la planche.'],
+  ['Avec un marteau, papi enfonce des', 'clou', 'dans la planche.'],
   ['Au printemps, les', 'oiseau', 'font leur nid.'],
 ];
 
@@ -341,7 +341,6 @@ export const ADJECTIFS_GN: readonly Adjectif[] = [
   adj('vert', 'apres'),
   adj('noir', 'apres'),
   adj('bleu', 'apres'),
-  adj('lourd', 'apres'),
 ];
 
 // ───────────────────────── Accord sujet-verbe ─────────────────────────

@@ -9,6 +9,7 @@ import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
 import {
   ADJECTIFS_ANIMES,
+  ADJECTIFS_GN,
   FAITS_ACCORDS,
   FEMININS,
   FEMININS_DU_MEMO,
@@ -238,6 +239,22 @@ describe('repasse des accords : explications, sens et questions', () => {
     }
     for (const q of tirages('fcm1-accord-sujet-verbe', 3)) expect(q.prompt).not.toContain(`« ${VERBE_DU_MEMO} »`);
     expect(SUJETS_PIEGES.map((x) => x.infinitif)).not.toContain(VERBE_DU_MEMO);
+  });
+
+  it('remarques de relecture : exemples du mémo, mots hors notion et groupes peu réalistes écartés', () => {
+    for (const q of tirages('fcm1-pluriels', 1))
+      for (const mot of PLURIELS_DU_MEMO) expect(q.prompt).not.toContain(`« un ${mot} »`);
+    for (const q of tirages('fcm1-feminin', 2))
+      for (const m of FEMININS_DU_MEMO) expect(q.prompt).not.toMatch(new RegExp(`« (un )?${m} »`));
+    expect(JSON.stringify(PHRASES_PLURIEL)).not.toContain('menuisier');
+    expect(ADJECTIFS_GN.map((a) => a.m)).not.toContain('lourd');
+  });
+
+  it('accord sujet-verbe niveau 3 : chaque forme fausse a sa propre explication', () => {
+    for (const q of tirages('fcm1-accord-sujet-verbe', 3))
+      expect(new Set(q.traps.map((t) => JSON.stringify(t))).size).toBe(q.traps.length);
+    const why = tirages('fcm1-accord-sujet-verbe', 3).flatMap((q) => q.traps.map((t) => JSON.stringify(t)));
+    expect(why.some((w) => w.includes('La fin -ons va avec « nous »'))).toBe(true);
   });
 
   it('pluriels : les niveaux 3 et 4 n’écrivent jamais le même nom', () => {

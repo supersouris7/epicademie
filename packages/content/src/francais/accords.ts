@@ -144,7 +144,7 @@ function genreNombreDraft(rng: Rng, level: Level): QuestionDraft {
           label: nomCategorie(cg, cn),
           why:
             cg !== g
-              ? `Pense au singulier : on dit « ${groupeUn(x, 'sg')} ». Le nom est ${GENRES[g]}.`
+              ? `Regarde le genre : on dit « ${groupeUn(x, 'sg')} ». Le nom est ${GENRES[g]}.`
               : `Regarde le déterminant : le groupe est au ${NOMBRES[n]}.`,
         })),
       );
@@ -321,7 +321,7 @@ const auxDuNiveau = (rares: boolean) => PLURIELS_AUX.filter((p) => PLURIELS_AUX_
 function plurielsDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
     case 1: {
-      const p = rng.pick(rng.pick([PLURIELS_S, PLURIELS_EAU, PLURIELS_AUX]));
+      const p = rng.pick(horsMemo(rng.pick([PLURIELS_S, PLURIELS_EAU, PLURIELS_AUX])));
       const { answer, traps } = choice(rng, `des ${p.p}`, [
         { label: `des ${p.s}`, why: 'Il manque la marque du pluriel.' },
         { label: `des ${fauxPluriel(p)}`, why: regleDe(p) },
@@ -397,7 +397,7 @@ const REGLES_FEMININ: Record<Regle, string> = {
   euse: 'Remplace la fin du mot par **-euse**.',
   trice: 'Remplace la fin -teur par **-trice**.',
   ve: 'Remplace la lettre f par **-ve**.',
-  special: 'Retiens ce féminin : le mot change beaucoup.',
+  special: 'Remplace la fin du mot : ce féminin s’apprend par cœur.',
 };
 
 const REGLES_DURES: readonly Regle[] = ['euse', 'trice', 've', 'special'];
@@ -420,12 +420,12 @@ function ecrireFeminin(x: Feminin): QuestionDraft {
     prompt: `Écris le féminin ${x.nature === 'nom' ? 'du nom' : 'de l’adjectif'} « ${x.m} ».`,
     answer: { kind: 'text', accepted },
     traps: textTraps(accepted, piegesFeminin(x)),
-    hint: 'Pense au mot après « elle est ». Écoute bien sa fin.',
+    hint: 'Regarde la fin du masculin. Puis pense au mot avec « une » ou « elle ».',
     steps: [`Pars du masculin « ${x.m} ».`, REGLES_FEMININ[x.regle], `Écris : **${x.f}**.`],
   };
 }
 
-const femininsAEcrire = (regles: readonly Regle[]) =>
+const femininsHorsMemo = (regles: readonly Regle[]) =>
   FEMININS.filter((f) => regles.includes(f.regle) && !FEMININS_DU_MEMO.includes(f.m));
 
 function femininDraft(rng: Rng, level: Level): QuestionDraft {
@@ -445,7 +445,7 @@ function femininDraft(rng: Rng, level: Level): QuestionDraft {
       };
     }
     case 2: {
-      const x = rng.pick(FEMININS.filter((f) => ['double', 'ere', 'euse', 'trice'].includes(f.regle)));
+      const x = rng.pick(femininsHorsMemo(['double', 'ere', 'euse', 'trice']));
       const { answer, traps } = choice(rng, x.f, [
         { label: `${x.m}e`, why: REGLES_FEMININ[x.regle] },
         { label: x.m, why: 'C’est le masculin.' },
@@ -463,9 +463,9 @@ function femininDraft(rng: Rng, level: Level): QuestionDraft {
       };
     }
     case 3:
-      return ecrireFeminin(rng.pick(femininsAEcrire(REGLES_SIMPLES)));
+      return ecrireFeminin(rng.pick(femininsHorsMemo(REGLES_SIMPLES)));
     case 4:
-      return ecrireFeminin(rng.pick(femininsAEcrire(REGLES_DURES)));
+      return ecrireFeminin(rng.pick(femininsHorsMemo(REGLES_DURES)));
     default: {
       const adjectifs = pickN(rng, ADJECTIFS_ANIMES, 2);
       const paires = pickN(rng, NOMS_ANIMES, 2).map((nom, i) => ({
@@ -694,8 +694,18 @@ const etapesSujet = (s: { readonly texte: string; readonly personne: Personne },
 
 const PERSONNES: readonly Personne[] = ['tu', 'il', 'nous', 'vous', 'ils'];
 
+const AVEC: Record<Personne, string> = {
+  tu: '« tu »',
+  il: '« il » ou « elle »',
+  nous: '« nous »',
+  vous: '« vous »',
+  ils: '« ils » ou « elles »',
+};
+
 const piegesVerbe = (infinitif: string, bonne: Personne): (readonly [string, Rich])[] => [
-  ...PERSONNES.filter((p) => p !== bonne).map((p) => [conjuguer(infinitif, p), MARQUES[bonne]] as const),
+  ...PERSONNES.filter((p) => p !== bonne).map(
+    (p) => [conjuguer(infinitif, p), `La fin -${TERMINAISONS[p]} va avec ${AVEC[p]}. ${MARQUES[bonne]}`] as const,
+  ),
   [infinitif, 'C’est l’infinitif : le verbe doit être conjugué.'],
 ];
 
@@ -788,7 +798,7 @@ function sujetVerbeDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'Sur chaque ligne, cherche d’abord le sujet. Compte : un seul ou plusieurs ?',
         steps: [
           'Cherche le sujet de chaque ligne : « qui est-ce qui ? ».',
-          `Compare : ${lignes.map((x, i) => `ligne ${i + 1}, ${x.qui}`).join(' ; ')}.`,
+          `Compte : ${lignes.map((x) => x.qui).join(' ; ')}.`,
           `Ajoute la bonne fin : ${[...new Set(lignes.map((x) => TERMINAISON_COURTE[x.personne]))].join(' ; ')}.`,
           `Écris : **${justes.join(', ')}**.`,
         ],
@@ -994,7 +1004,7 @@ export const FCM1_ACCORDS: readonly Skill[] = [
     title: 'Le participe passé avec être',
     memo: [
       'Au **passé composé**, il y a l’**auxiliaire**, puis le **participe passé**.',
-      'Avec être, ce participe suit le sujet : e au féminin, s au pluriel.',
+      'Avec être, le participe s’accorde avec le sujet : e au féminin, s au pluriel.',
       'Il est descendu, elle est descendue ; ils sont descendus, elles sont descendues.',
     ],
     factId: 'participe-etre',
