@@ -69,9 +69,9 @@ const PHRASE: Record<Etat | 'faux', string> = {
 
 /** Écritures acceptées pour chaque état. */
 const ECRITURES: Record<Etat, readonly string[]> = {
-  solide: ['solide', 'solides', 'un solide', 'état solide'],
-  liquide: ['liquide', 'liquides', 'un liquide', 'état liquide'],
-  gazeux: ['gazeux', 'gaz', 'gazeuse', 'un gaz', 'état gazeux'],
+  solide: ['solide', 'solides', 'un solide', 'état solide', 'l’état solide'],
+  liquide: ['liquide', 'liquides', 'un liquide', 'état liquide', 'l’état liquide'],
+  gazeux: ['gazeux', 'gaz', 'gazeuse', 'un gaz', 'état gazeux', 'l’état gazeux'],
 };
 
 /** Récipients fermés du niveau 5 : le petit, puis le grand. */
@@ -191,7 +191,7 @@ export const etats: Skill = {
         answer,
         traps,
         hint: 'Observe de très près : un grain, une goutte ou un gaz ?',
-        steps: ['Observe bien : ici, on peut se tromper facilement.', p.why, `Écris l’état : **${p.etat}**.`],
+        steps: ['Regarde de près cette matière avant de répondre.', p.why, `Écris l’état : **${p.etat}**.`],
         targetSeconds: 30,
       };
     }

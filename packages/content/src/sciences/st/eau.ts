@@ -156,10 +156,11 @@ export const eau: Skill = {
   },
   sens: [
     {
-      type: 'metier',
-      text: 'La glaciologie, c’est la science qui étudie les glaces et les glaciers.',
-      source: 'academie-glaciologie',
-      citation: 'Étude scientifique des glaces, des glaciers.',
+      type: 'usage',
+      text: 'Faire des expériences avec l’eau aide à penser à préserver cette ressource essentielle.',
+      source: PROGRAMME,
+      citation:
+        'en particulier l’eau, ce qui permet de les sensibiliser à la préservation de cette ressource essentielle',
     },
   ],
   generate: (rng, level) => {

@@ -109,7 +109,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [n * 10, 'Dans 1 kg, il y a 1 000 g, pas 10 g.'],
         [n, 'Tu as oublié de convertir : 1 kg vaut 1 000 g.'],
       ]),
-      hint: 'Le préfixe « kilo » veut dire mille.',
+      hint: 'Dans « kilogramme », « kilo » veut dire mille.',
       steps: [
         'Rappelle-toi : 1 kg = 1 000 g.',
         'Multiplie par 1 000, car le gramme est plus petit.',
@@ -125,7 +125,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer: num(n, 'kg'),
       traps: traps(r(n), [
         [n * 10, 'Tu as divisé par 100. Pour passer des g aux kg, on divise par 1 000.'],
-        [n * 1000 * 1000, 'Tu as multiplié, mais des g aux kg, la masse s’exprime avec un plus petit nombre.'],
+        [n * 1000 * 1000, 'Tu as multiplié. Des g aux kg, le nombre devient plus petit : divise.'],
         [g, 'Tu as oublié de convertir : 1 000 g valent 1 kg.'],
       ]),
       hint: 'Il faut 1 000 g pour faire 1 kg : combien de paquets de 1 000 g ?',
@@ -145,7 +145,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       [n * 100, 'Dans 1 g, il y a 1 000 mg, pas 100 mg.'],
       [n, 'Tu as oublié de convertir : 1 g vaut 1 000 mg.'],
     ]),
-    hint: 'Le préfixe « milli » veut dire mille fois plus petit.',
+    hint: '« Milli » veut dire : mille fois plus petit.',
     steps: [
       'Rappelle-toi : 1 g = 1 000 mg.',
       'Multiplie par 1 000, car le milligramme est plus petit.',
@@ -315,10 +315,10 @@ export const masseVolume: Skill = {
   },
   sens: [
     {
-      type: 'metier',
-      text: 'Dans les laboratoires, on mesure des volumes avec un récipient : l’éprouvette.',
-      source: 'academie-eprouvette',
-      citation: 'employé dans les expériences et les analyses de laboratoire, notamment pour mesurer des volumes',
+      type: 'usage',
+      text: 'Quand tu mesures une masse ou un volume, tu utilises aussi les mathématiques.',
+      source: PROGRAMME,
+      citation: 'La réalisation de mesures quantitatives, en lien avec l’enseignement des mathématiques',
     },
   ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),

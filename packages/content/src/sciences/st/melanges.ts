@@ -14,25 +14,42 @@ const TECHNIQUES: Record<Technique, { nom: string; regle: string; geste: string;
     nom: 'le tamisage',
     regle: 'des trous laissent passer les petits grains, pas les gros',
     geste: 'On secoue le mélange dans une passoire très fine. Seuls les petits grains passent.',
-    accepte: ['tamisage', 'le tamisage', 'tamiser'],
+    accepte: ['tamisage', 'le tamisage', 'un tamisage', 'tamiser'],
   },
   decantation: {
     nom: 'la décantation',
     regle: 'au repos, le solide tombe au fond, puis on verse le liquide',
     geste: 'On laisse le mélange reposer. Le solide tombe au fond, puis on verse doucement le liquide.',
-    accepte: ['décantation', 'la décantation', 'decantation', 'la decantation', 'décanter', 'decanter'],
+    accepte: [
+      'décantation',
+      'la décantation',
+      'une décantation',
+      'decantation',
+      'la decantation',
+      'décanter',
+      'decanter',
+    ],
   },
   filtration: {
     nom: 'la filtration',
     regle: 'un papier retient le solide et laisse passer le liquide',
     geste: 'On verse le mélange sur un papier posé dans un entonnoir. Le liquide traverse, le solide reste.',
-    accepte: ['filtration', 'la filtration', 'filtrer', 'filtrage', 'le filtrage'],
+    accepte: ['filtration', 'la filtration', 'une filtration', 'filtrer', 'filtrage', 'le filtrage'],
   },
   evaporation: {
     nom: 'l’évaporation',
     regle: 'l’eau part en vapeur et le solide dissous reste',
     geste: 'On laisse l’eau partir sous forme de vapeur. Il reste ce qui était dissous.',
-    accepte: ['évaporation', 'l’évaporation', 'evaporation', 'l’evaporation', 'évaporer', 'faire évaporer', 'evaporer'],
+    accepte: [
+      'évaporation',
+      'l’évaporation',
+      'une évaporation',
+      'evaporation',
+      'l’evaporation',
+      'évaporer',
+      'faire évaporer',
+      'evaporer',
+    ],
   },
 };
 const CLES = Object.keys(TECHNIQUES) as Technique[];
@@ -143,7 +160,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
           'On verse l’eau salée dans une assiette creuse',
           'On pose l’assiette au soleil',
           'L’eau part sous forme de vapeur',
-          'Il reste des cristaux de sel',
+          'Il reste du sel dans l’assiette',
         ]
       : [
           'On verse l’eau terreuse dans un verre',
@@ -243,7 +260,8 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   // Niveau 5 : masse conservée, ou technique à reconnaître dans un récit.
   const type = rng.int(0, 5);
   if (type <= 1) {
-    const sel = rng.int(1, 5) * 10;
+    // 30 g de sel au plus pour 100 g d’eau au moins : tout le sel peut se dissoudre.
+    const sel = rng.int(1, 3) * 10;
     const eau = rng.int(1, 5) * 100;
     if (type === 0) {
       return {
