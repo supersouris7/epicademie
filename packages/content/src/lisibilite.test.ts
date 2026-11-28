@@ -140,6 +140,10 @@ const REPRISES = [
   'a4-reflechis',
   'a4-each-other',
   'a4-ami-de-mine',
+  'acm1-nombres-entendus',
+  'acm1-consignes',
+  'acm1-mots-cles',
+  'acm1-reperes-uk',
 ];
 
 describe('détecteur : catalogue', () => {
