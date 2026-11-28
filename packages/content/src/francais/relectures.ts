@@ -170,4 +170,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f6-ni-ny', version: 1, lot: 'fr-6e-08', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'f6-sans-sen', version: 1, lot: 'fr-6e-08', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'f6-mots-invariables', version: 1, lot: 'fr-6e-08', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-prefixe-radical-suffixe', version: 1, lot: 'fr-6e-07', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-synonymes-antonymes', version: 1, lot: 'fr-6e-07', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-sens-propre-figure', version: 1, lot: 'fr-6e-07', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-champ-lexical', version: 1, lot: 'fr-6e-07', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-mots-disciplines', version: 1, lot: 'fr-6e-07', date: '2026-11-28', verdict: 'ok' },
 ];
