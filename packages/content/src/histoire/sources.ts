@@ -1473,4 +1473,13 @@ export const SOURCES: readonly Source[] = [
     consultedOn: '2026-11-26',
   },
   { ...tlfi('rideau', 'rideau', 'rideau'), consultedOn: '2026-11-26' },
+  // Lot hi-3e-05 : repères et méthode (extraits lus au niveau 5 ; la Déclaration de 1789 est au registre d’EMC).
+  {
+    id: 'legifrance-preambule-1946',
+    title: 'Préambule de la Constitution du 27 octobre 1946 (consulté via la copie d’archive web.archive.org)',
+    publisher: 'Légifrance',
+    url: 'https://www.legifrance.gouv.fr/contenu/menu/droit-national-en-vigueur/constitution/preambule-de-la-constitution-du-27-octobre-1946',
+    textDate: '1946-10-27',
+    consultedOn: '2026-11-28',
+  },
 ];
