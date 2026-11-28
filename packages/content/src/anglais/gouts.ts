@@ -116,7 +116,7 @@ function likeChoice(rng: Rng, level: 1 | 2): QuestionDraft {
     prompt: `Complète : « ${s.en} … ${thing.en}. » (${yes ? s.yes : s.no} ${thing.fr}.)`,
     answer,
     traps,
-    hint: 'Deux questions : qui parle ? Et est-ce oui ou non ?',
+    hint: 'Deux questions : de qui parle-t-on ? Et est-ce oui ou non ?',
     steps: [
       `Regarde qui est devant : « ${s.en} ».`,
       s.third
@@ -491,7 +491,7 @@ const can: Skill = {
   lesson: {
     memo: [
       '**Can** dit que tu sais faire : I can sing ; **can’t** dit non : he can’t cook.',
-      'Après lui, le verbe reste seul : pas de « to », pas de s ; « can » ne change jamais.',
+      'Après « can », le verbe reste seul : pas de « to », pas de s ; « can » ne change jamais.',
       'À la question “Can you sing?”, réponds “Yes, I can” ou “No, I can’t”.',
     ],
     source: source('Règles : British Council, LearnEnglish Kids, « Can and can’t » ; LearnEnglish, « Can, could ».'),
@@ -590,7 +590,7 @@ const pickWord = (list: readonly Word[], en: readonly string[]) => list.filter((
 /** Autres réponses justes à la saisie d’un sport ou d’un loisir. */
 const MORE: Readonly<Record<string, readonly string[]>> = {
   cycling: ['biking'],
-  'horse riding': ['riding', 'horseback riding'],
+  'horse riding': ['horseback riding'],
   'ride a bike': ['ride a bicycle', 'ride my bike', 'cycle', 'go cycling', 'cycling', 'go biking', 'biking'],
   'go rollerblading': ['rollerblading', 'rollerblade', 'go roller skating', 'go roller-skating', 'roller skate'],
   'go skateboarding': ['skateboarding', 'skateboard'],
@@ -633,14 +633,14 @@ function explained(q: QuestionDraft, list: readonly Word[], think: string): Ques
   };
 }
 
-/** Saisie d’un nom en un ou plusieurs mots. */
-function writeName(rng: Rng, list: readonly Word[], kind: string, think: string): QuestionDraft {
+/** Saisie d’un nom en un ou plusieurs mots ; `note` complète l’indice. */
+function writeName(rng: Rng, list: readonly Word[], kind: string, think: string, note = ''): QuestionDraft {
   const q = explained(write(rng, list, kind), list, think);
   const good = q.answer.kind === 'text' ? (q.answer.accepted[0] ?? '') : '';
   const count = good.split(' ').length;
   return {
     ...q,
-    hint: `La réponse commence par « ${good.slice(0, 1)} » et s’écrit en ${count} mot${count > 1 ? 's' : ''}.`,
+    hint: `La réponse commence par « ${good.slice(0, 1)} » et s’écrit en ${count} mot${count > 1 ? 's' : ''}.${note}`,
   };
 }
 
@@ -824,7 +824,7 @@ function petRead(rng: Rng): QuestionDraft {
       },
       { text: `${pronoun}’s got a ${theirs.en}.`, why: `C’est l’animal ${de(mate.name)}.` },
       { text: `${otherPronoun(kid)}’s got a ${mine.en}.`, why: `Pour ${kid.name}, on dit « ${pronoun} ».` },
-      { text: mine.en, why: `Le bon animal ! Fais la phrase entière : « ${pronoun}’s got a … ».` },
+      { text: mine.en, why: `Presque : fais la phrase entière, « ${pronoun}’s got a … ».` },
     ],
     hint: `Sur la ligne ${de(kid.name)}, cherche « I’ve got » : cela veut dire « j’ai ».`,
     steps: [
@@ -895,6 +895,7 @@ const animals: Skill = {
         COMMON.filter((w) => w.fr !== `le ${w.en}`).map((w) => withArticle(withMore(w))),
         'un animal',
         THINK_ANIMAL,
+        ' Tu peux ajouter l’article devant.',
       );
     if (level === 4) return rng.int(0, 1) === 0 ? explained(pairs(rng, WILD, 5), WILD, THINK_ANIMAL) : petSentence(rng);
     return petRead(rng);

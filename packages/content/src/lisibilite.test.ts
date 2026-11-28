@@ -115,6 +115,10 @@ const REPRISES = [
   'hcm1-heritages',
   'hcm1-mouvements',
   'hcm1-clovis-charlemagne',
+  'acm1-like',
+  'acm1-can',
+  'acm1-sports-loisirs',
+  'acm1-animaux',
 ];
 
 describe('détecteur : catalogue', () => {

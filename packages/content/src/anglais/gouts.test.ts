@@ -165,13 +165,26 @@ describe('anglais cm1 : goûts et capacités', () => {
     }
     const budgie = find('acm1-animaux', 3, 'la perruche');
     expect(check(budgie, { kind: 'text', text: 'a parakeet' }).correct).toBe(true);
-    expect(find('acm1-animaux', 3, 'le cochon d’Inde').hint).toContain('2 mots');
+    const pig = find('acm1-animaux', 3, 'le cochon d’Inde').hint;
+    expect(pig).toContain('2 mots');
+    expect(pig).toContain('l’article');
+    const riding = find('acm1-sports-loisirs', 3, 'l’équitation');
+    expect(check(riding, { kind: 'text', text: 'horseback riding' }).correct).toBe(true);
+    expect(check(riding, { kind: 'text', text: 'riding' }).correct).toBe(false);
   });
 
   it('can, niveau 2 : l’écoute ne montre pas la phrase dans l’énoncé', () => {
     const audio = questions('acm1-can', 2).filter((q) => q.audio);
     expect(audio.length).toBeGreaterThan(0);
     for (const q of audio) expect(q.prompt).not.toContain(q.audio!.text);
+  });
+
+  it('indices, mémo et pièges reformulés après relecture', () => {
+    const hints = questions('acm1-like', 2).map((q) => q.hint);
+    expect(hints.join(' ')).toContain('de qui parle-t-on');
+    expect(skills[1]!.lesson.memo.join(' ')).toContain('Après « can », le verbe reste seul');
+    const whys = questions('acm1-animaux', 5).flatMap((q) => q.traps.map((x) => x.why));
+    expect(whys.some((w) => w.startsWith('Presque : fais la phrase entière'))).toBe(true);
   });
 
   it('le détecteur d’explications ne signale plus rien', () => {
