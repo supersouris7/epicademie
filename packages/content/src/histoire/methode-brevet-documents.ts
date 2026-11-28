@@ -702,8 +702,8 @@ const vocabulaire: NotionBrevet = {
         ['la plus grande ville d’une colonie', 'Ici, le mot désigne un État.'],
       ],
       [
-        'Complète avec un mot en « m ». Un État considéré par rapport à ses colonies est la ',
-        '.',
+        'Un État considéré par rapport à ses colonies est la ',
+        ' (mot en « m »).',
         ecritures('métropole', 'mère patrie', 'mère-patrie'),
       ],
       [
