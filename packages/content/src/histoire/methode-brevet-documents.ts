@@ -10,6 +10,9 @@ const CREDIT = 'Texte écrit pour l’exercice, d’après les mots de la leçon
 
 const extrait = (preuve: { quote: string }, repere: string) => `« ${preuve.quote} » (${repere})`;
 
+/** Extrait dont la phrase continue dans le texte officiel : la coupure est marquée. */
+const extraitCoupe = (preuve: { quote: string }, repere: string) => `« ${preuve.quote} […] » (${repere})`;
+
 // ——— Notion 3 : lire un document historique ———
 
 const document: NotionBrevet = {
@@ -385,7 +388,7 @@ const document: NotionBrevet = {
         libre(
           P.article6,
           'D’après l’article 6, de quelle volonté la Loi est-elle l’expression ? Écris l’adjectif.',
-          ecritures('générale', 'la volonté générale', 'volonté générale', 'de la volonté générale'),
+          ecritures('générale'),
           [
             ['nationale', 'Le texte emploie un autre adjectif : relis la ligne.'],
             ['royale', 'Le texte ne parle pas de la volonté du roi.'],
@@ -438,7 +441,7 @@ const document: NotionBrevet = {
     },
     {
       title: 'Préambule de la Constitution du 27 octobre 1946',
-      lines: [extrait(P.lendemain, 'point 1'), extrait(P.femmes, 'point 3'), extrait(P.enseignement, 'point 13')],
+      lines: [extraitCoupe(P.lendemain, 'point 1'), extrait(P.femmes, 'point 3'), extrait(P.enseignement, 'point 13')],
       credit: 'Extraits recopiés du texte publié par Légifrance.',
       qs: [
         libre(
@@ -500,7 +503,7 @@ const document: NotionBrevet = {
     },
     {
       title: 'Déclaration du ministre français des affaires étrangères, 9 mai 1950',
-      lines: [extrait(P.pasDunCoup, 'extrait'), extrait(P.charbon, 'extrait')],
+      lines: [extraitCoupe(P.pasDunCoup, 'extrait'), extraitCoupe(P.charbon, 'extrait')],
       credit: 'Extraits recopiés du texte publié par l’Union européenne.',
       qs: [
         libre(
@@ -509,7 +512,7 @@ const document: NotionBrevet = {
           ecritures('Schuman', 'Robert Schuman', 'M. Schuman', 'le ministre Schuman'),
           [
             ['de Gaulle', 'Le général de Gaulle n’est pas ce ministre.'],
-            ['Monnet', 'Jean Monnet prépare le projet, mais il n’est pas le ministre.'],
+            ['Monnet', 'La déclaration est prononcée par le ministre des affaires étrangères, pas par Monnet.'],
           ],
           [
             'Cette déclaration porte son nom.',
@@ -537,7 +540,7 @@ const document: NotionBrevet = {
         ),
         libre(
           P.contexteFroid,
-          'Quel conflit, sans guerre directe entre les États-Unis et l’URSS, divise alors le continent ?',
+          'Quel conflit, qui commence après la Seconde Guerre mondiale, divise alors le continent ?',
           nom('f', 'guerre froide'),
           [
             ['guerre totale', 'La guerre totale désigne la guerre de 1914-1918 et de 1939-1945.'],
@@ -979,7 +982,7 @@ const vocabulaire: NotionBrevet = {
     libre(
       P.millenaire,
       'Un historien parle d’une période de mille ans. Écris le mot qui la désigne.',
-      nom('m', 'millénaire', 'millénium'),
+      nom('m', 'millénaire'),
       [
         ['siècle', 'Un siècle dure cent ans.'],
         ['décennie', 'Une décennie dure dix ans.'],

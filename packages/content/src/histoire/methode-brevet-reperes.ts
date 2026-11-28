@@ -51,7 +51,7 @@ const ROME = r(P.rome, 'Le traité de Rome', 1957);
 const CINQUIEME = r(P.cinquieme, 'La naissance de la Ve République', 1958);
 const MUR = r(P.mur, 'La construction du mur de Berlin', 1961);
 const ALGERIE = r(P.independanceAlgerie, 'L’indépendance de l’Algérie', 1962);
-const FIN_ALGERIE = r(P.guerreAlgerie, 'La fin de la guerre d’Algérie', 1962);
+const FIN_ALGERIE = r(P.guerreAlgerie, 'La dernière année de la guerre d’Algérie', 1962);
 const CHUTE = r(P.chuteMur, 'La chute du mur de Berlin', 1989);
 const MAASTRICHT = r(P.maastricht, 'Le traité de Maastricht', 1992);
 
@@ -747,7 +747,7 @@ const frise: NotionBrevet = {
         ['une décennie', 'Une décennie dure dix ans.'],
         ['une génération', 'Une génération ne compte que quelques dizaines d’années.'],
       ],
-      ['Une période de mille ans s’appelle un ', '.', ecritures('millénaire', 'millénium')],
+      ['Une période de mille ans s’appelle un ', '.', ecritures('millénaire')],
       [
         'Cette durée est dix fois plus longue qu’un siècle.',
         ['Regarde la durée demandée : mille ans.', 'Cherche le nom de cette longue durée.'],
@@ -769,7 +769,7 @@ const frise: NotionBrevet = {
     ),
     fait(
       P.moyenAge,
-      ['Selon ce cours, quelles dates encadrent le Moyen Âge ?', '476 et 1453'],
+      ['Quelles dates encadrent le Moyen Âge ?', '476 et 1453'],
       [
         ['476 et 1789', '1789 termine les Temps modernes.'],
         ['800 et 1453', '800 est le couronnement de Charlemagne, déjà au Moyen Âge.'],
@@ -931,7 +931,7 @@ const frise: NotionBrevet = {
   ],
   ordres: [
     { titre: 'quatre siècles différents', reperes: [HEGIRE, CAPET, AMERIQUE, CHUTE] },
-    { titre: 'des régimes de la France', reperes: [REVOLUTION, NAPOLEON, TROISIEME, CINQUIEME] },
+    { titre: 'des repères de la France politique', reperes: [REVOLUTION, NAPOLEON, TROISIEME, CINQUIEME] },
     { titre: 'des guerres', reperes: [CENT_ANS, GRANDE_GUERRE, GUERRE_39, FIN_ALGERIE] },
     { titre: 'des droits et des lois', reperes: [CODE_NOIR, SUFFRAGE, ECOLE, SEPARATION] },
     { titre: 'l’Europe depuis 1950', reperes: [SCHUMAN, MUR, CHUTE, MAASTRICHT] },
@@ -1112,7 +1112,7 @@ const frise: NotionBrevet = {
         ),
         libre(
           P.ancienRegime,
-          'Écris le mot d’histoire qui décrit le changement de 1789.',
+          'Écris le mot de la leçon, contraire de « continuité », qui décrit le changement de 1789.',
           nom('f', 'rupture'),
           [
             ['continuité', 'Une continuité est ce qui dure.'],

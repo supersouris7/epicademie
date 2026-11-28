@@ -121,7 +121,7 @@ describe('histoire 3e — Repères et méthode (brevet)', () => {
     const citations = Object.values(PREUVES).map((p) => p.quote);
     for (const l of lignes)
       expect(
-        citations.some((q) => l.startsWith(`« ${q} »`)),
+        citations.some((q) => l.startsWith(`« ${q} »`) || l.startsWith(`« ${q} […] »`)),
         l,
       ).toBe(true);
   });
