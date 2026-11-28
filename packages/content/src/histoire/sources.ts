@@ -14,6 +14,14 @@ const tlfiHi6e = (id: string, word: string, path: string): Source => ({
 /** Sources d’histoire (registre : `sources.ts` à la racine du paquet). */
 export const SOURCES: readonly Source[] = [
   {
+    id: 'hg-cycle3-2026',
+    title: 'Programme d’histoire-géographie du cycle 3 (BO n° 22 du 28 mai 2026, annexe 4)',
+    publisher: 'Ministère de l’Éducation nationale',
+    url: 'https://www.education.gouv.fr/sites/default/files/document/boenjs22pdf-516809.pdf',
+    textDate: '2026-05-28',
+    consultedOn: '2026-11-25',
+  },
+  {
     id: 'senat-lois-ferry',
     title: 'Dossier d’histoire « Les lois scolaires de Jules Ferry »',
     publisher: 'Sénat',
