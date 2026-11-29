@@ -115,7 +115,7 @@ const DEMANDE: Readonly<Record<Cle, Rich>> = {
 };
 const CHERCHE: Readonly<Record<Cle, Rich>> = {
   qui: 'Cherche dans le texte le nom de celui qui agit.',
-  quoi: 'Cherche dans le texte la chose ou l’animal visé.',
+  quoi: 'Cherche dans le texte la chose ou l’animal touché.',
   ou: 'Cherche dans le texte les mots qui disent l’endroit.',
   quand: 'Cherche dans le texte les mots qui disent le temps.',
 };
@@ -561,8 +561,8 @@ function enquete(rng: Rng, r: RecitLong): QuestionDraft {
     ],
     {
       prompt: `Lis le récit. Complète l’enquête autour de ${reperes.join(' et de ')}.`,
-      hint: 'Surveille « la veille », « le lendemain » et « auparavant ». De quel moment partent-ils ?',
-      methode: 'Repère les mots de temps. Cherche de quel moment chacun part.',
+      hint: 'Cherche « la veille », « le lendemain » et « auparavant ». Avant ou après quoi ?',
+      methode: 'Repère les mots de temps. Cherche : avant ou après quoi ?',
     },
   );
 }
@@ -736,7 +736,7 @@ function consigneDraft(rng: Rng, level: Level): QuestionDraft {
       return enTrous(rng, d, [...identite, ...d.trous], {
         prompt: 'Observe ce document : son titre, sa légende, sa source. Complète les phrases.',
         hint: 'La source est sous le document. La légende explique les signes.',
-        methode: 'Regarde la sorte de document : sa **nature**. Cherche sa **source** : qui l’a fait.',
+        methode: 'Cherche la **nature d’un document** : sa sorte. Cherche sa **source** : qui l’a fait.',
       });
     }
   }
@@ -830,7 +830,7 @@ export const FCM1_LECTURE: readonly Skill[] = [
     memo: [
       'Dans une **consigne**, repère le verbe : il dit quoi faire.',
       'Sur un plan, lis d’abord la **légende**.',
-      'Un **document** a une **nature** et une **source**.',
+      'Cherche la **nature d’un document** et sa **source**.',
     ],
     sens: SENS_LECTURE.consigne,
     source: 'prog-documents',
