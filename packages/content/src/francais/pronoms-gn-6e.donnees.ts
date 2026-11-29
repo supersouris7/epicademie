@@ -3,6 +3,7 @@
  * pour l'exercice (aucun prénom). Chaque fait porte l'identifiant de sa source (registre `sources.ts`)
  * et sa citation exacte.
  */
+import type { Sens } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 
 const PROGRAMME = 'francais-cycle3-2025';
@@ -74,6 +75,34 @@ export const sourcesPronomsGn6e = (...ids: readonly string[]): string[] => [
   ...new Set([PROGRAMME, ...ids.map((id) => faitPronomsGn6e(id).source)]),
 ];
 
+/** « Pourquoi apprendre ça ? » (README §9) : une phrase par notion, citation exacte. */
+export const SENS_PRONOMS_GN_6E = {
+  fonction: {
+    type: 'savais-tu',
+    text: 'Le mot « pronom » vient du latin « pronomen ».',
+    source: 'cnrtl-etym-pronom',
+    citation: 'Empr. au lat. pronomen «pronom»',
+  },
+  antecedent: {
+    type: 'histoire',
+    text: 'En grammaire, le mot « antécédent » figure dans un dictionnaire dès 1694.',
+    source: 'cnrtl-etym-antecedent',
+    citation: 'Première attestation lexicographique : 1694 (Ac1 : Antecedent. s. m. En termes de Grammaire',
+  },
+  groupeNominal: {
+    type: 'usage',
+    text: 'L’analyse grammaticale accompagne le travail sur les accords dans le groupe nominal.',
+    source: PROGRAMME,
+    citation: 'Maîtriser la chaîne d’accords dans le groupe nominal, en lien avec l’analyse grammaticale',
+  },
+  expansions: {
+    type: 'savais-tu',
+    text: '« Expansion » vient d’un mot latin qui veut dire « action d’étendre ».',
+    source: 'cnrtl-etym-expansion',
+    citation: "Empr. au b. lat. expansio « action d'étendre, extension »",
+  },
+} as const satisfies Record<string, Sens>;
+
 // ───────────────────────── 1. Le pronom personnel et sa fonction ─────────────────────────
 
 export type FonctionPronom = 'sujet' | 'complément d’objet direct' | 'complément d’objet indirect';
@@ -90,6 +119,8 @@ export interface PronomPhrase {
   readonly nom: string;
   /** Manipulation qui prouve la fonction. */
   readonly preuve: string;
+  /** Construction du verbe d'un pronom complément (« parler à quelqu’un »). */
+  readonly construction?: string;
 }
 
 const sujet = (phrase: string, pronom: string, verbe: string, nom: string): PronomPhrase => ({
@@ -98,7 +129,7 @@ const sujet = (phrase: string, pronom: string, verbe: string, nom: string): Pron
   fonction: S,
   verbe,
   nom,
-  preuve: `« ${pronom} » commande l’accord du verbe « ${verbe} ».`,
+  preuve: `Remarque que « ${pronom} » commande le verbe « ${verbe} ».`,
 });
 const objet = (
   fonction: FonctionPronom,
@@ -112,7 +143,8 @@ const objet = (
   fonction,
   verbe,
   nom,
-  preuve: `On dit « ${construction} » : le complément se construit ${fonction === D ? 'sans préposition' : 'avec la préposition « à »'}.`,
+  construction,
+  preuve: `Essaie « ${construction} » : le complément se construit ${fonction === D ? 'sans préposition' : 'avec la préposition « à »'}.`,
 });
 
 export const SUJETS_PRONOMS: readonly PronomPhrase[] = [
@@ -363,6 +395,30 @@ export const RECITS: readonly Recit[] = [
     milieu: { pronom: 'leur', antecedent: 'les visiteurs', fonction: I },
     sujet: { pronom: 'Il', antecedent: 'Un peintre' },
     complement: { pronom: 'la', antecedent: 'une armure' },
+  },
+  {
+    titre: 'Le départ',
+    lignes: [
+      'Le météorologue appelle les aviateurs.',
+      'Il les prévient avant le décollage.',
+      'Une pilote déplie une carte.',
+      'Elle la montre à son équipage.',
+    ],
+    milieu: { pronom: 'les', antecedent: 'les aviateurs', fonction: D },
+    sujet: { pronom: 'Elle', antecedent: 'Une pilote' },
+    complement: { pronom: 'la', antecedent: 'une carte' },
+  },
+  {
+    titre: 'Au pré',
+    lignes: [
+      'Le berger rejoint sa voisine.',
+      'Il lui confie son troupeau.',
+      'Une chienne apporte un bâton.',
+      'Elle le dépose près du banc.',
+    ],
+    milieu: { pronom: 'lui', antecedent: 'sa voisine', fonction: I },
+    sujet: { pronom: 'Elle', antecedent: 'Une chienne' },
+    complement: { pronom: 'le', antecedent: 'un bâton' },
   },
 ];
 
