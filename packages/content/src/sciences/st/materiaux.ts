@@ -15,24 +15,16 @@ interface Materiau {
 /** Origines reprises des définitions citées dans `donnees.ts`. */
 const MATERIAUX: readonly Materiau[] = [
   { nom: 'le bois d’un arbre', origine: 'c’est la matière du tronc et des branches d’un arbre', naturel: true },
-  { nom: 'le sable de la plage', origine: 'ce sont de petits fragments venus de roches', naturel: true },
-  { nom: 'l’argile du sol', origine: 'c’est une terre glaise', naturel: true },
-  { nom: 'le coton sur la plante', origine: 'c’est le duvet qui entoure les graines du cotonnier', naturel: true },
-  { nom: 'la laine sur le mouton', origine: 'ce sont les poils doux de certains mammifères', naturel: true },
-  { nom: 'la pierre dans le sol', origine: 'c’est une matière minérale qu’on rencontre dans le sol', naturel: true },
-  {
-    nom: 'le verre d’une bouteille',
-    origine: 'on l’obtient en faisant fondre du sable avec un autre produit',
-    naturel: false,
-  },
+  { nom: 'le sable de la plage', origine: 'ce sont de petits morceaux venus de roches', naturel: true },
+  { nom: 'l’argile du sol', origine: 'c’est une terre, appelée aussi terre glaise', naturel: true },
+  { nom: 'le coton sur la plante', origine: 'c’est un duvet autour des graines du cotonnier', naturel: true },
+  { nom: 'la laine sur le mouton', origine: 'ce sont les poils doux de certains animaux', naturel: true },
+  { nom: 'la pierre dans le sol', origine: 'c’est une matière solide qu’on trouve dans le sol', naturel: true },
+  { nom: 'le verre d’une bouteille', origine: 'on fait fondre du sable avec un autre produit', naturel: false },
   { nom: 'la brique d’un mur', origine: 'c’est de l’argile moulée, séchée puis cuite au four', naturel: false },
-  { nom: 'l’acier d’une clé', origine: 'on le fabrique avec un alliage de fer et de carbone', naturel: false },
-  {
-    nom: 'le papier d’un cahier',
-    origine: 'on le fait avec des fibres réduites en pâte, étalée puis séchée',
-    naturel: false,
-  },
-  { nom: 'le nylon d’un fil', origine: 'c’est une matière synthétique, fabriquée', naturel: false },
+  { nom: 'l’acier d’une clé', origine: 'on le fabrique avec du fer et du carbone', naturel: false },
+  { nom: 'le papier d’un cahier', origine: 'on sèche une pâte faite de fibres', naturel: false },
+  { nom: 'le nylon d’un fil', origine: 'c’est une matière synthétique, donc fabriquée', naturel: false },
 ];
 
 const NATUREL = 'directement disponible dans la nature';
@@ -45,8 +37,8 @@ const OPTIQUES: readonly Optique[] = ['transparent', 'translucide', 'opaque'];
 
 const OBSERVE: Record<Optique, string> = {
   transparent: 'La lumière passe et tu vois nettement à travers.',
-  translucide: 'La lumière passe, mais tu ne distingues pas nettement ce qui est derrière.',
-  opaque: 'La lumière ne passe pas, donc tu ne vois rien à travers.',
+  translucide: 'La lumière passe, mais tu vois flou à travers.',
+  opaque: 'La lumière ne passe pas, tu ne vois rien à travers.',
 };
 
 const OBJETS: Record<Optique, readonly string[]> = {
@@ -78,11 +70,15 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     autres.map((m) => ({ label: m.nom, why: pourquoiMateriau(m) })),
   );
   return {
-    prompt: `Quel matériau est ${naturel ? NATUREL : TRANSFORME} ?`,
+    prompt: `Choisis le matériau ${naturel ? NATUREL : TRANSFORME}.`,
     answer,
     traps,
     hint: 'Demande-toi : peut-on le trouver tel quel dans la nature, ou faut-il le fabriquer ?',
-    steps: ['On cherche d’où vient chaque matériau.', pourquoiMateriau(bon), `La bonne réponse est **${bon.nom}**.`],
+    steps: [
+      'Demande-toi d’où vient chaque matériau.',
+      `Observe ${bon.nom} : ${bon.origine}.`,
+      `Choisis **${bon.nom}**.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -98,9 +94,10 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       ),
       hint: 'Pour chaque objet : la lumière passe-t-elle ? Voit-on nettement à travers ?',
       steps: [
-        'On teste deux choses : la lumière passe-t-elle, puis voit-on nettement ?',
-        `Transparent : on voit nettement. Translucide : la lumière passe, mais c’est flou. Opaque : rien ne passe.`,
-        `Réponse : **${objets.map((x) => `${x.nom} → ${x.o}`).join(' ; ')}**.`,
+        'Regarde chaque objet : la lumière passe-t-elle ?',
+        'Puis demande-toi : voit-on nettement à travers ?',
+        'Rappelle-toi : transparent, on voit net ; translucide, c’est flou ; opaque, rien ne passe.',
+        `Associe : **${objets.map((x) => `${x.nom} → ${x.o}`).join(' ; ')}**.`,
       ],
       targetSeconds: 40,
     };
@@ -117,14 +114,14 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     trois.map((x) => ({ label: x.nom, why: `${maj(x.nom)} : objet ${x.o}. ${OBSERVE[x.o]}` })),
   );
   return {
-    prompt: `Quel objet est ${cible} ?`,
+    prompt: `Choisis l’objet ${cible}.`,
     answer,
     traps,
     hint: 'Imagine une lampe derrière chaque objet. Que vois-tu devant ?',
     steps: [
-      `Avec un objet ${cible} : ${OBSERVE[cible].toLowerCase()}`,
-      'On compare chaque objet avec cette idée.',
-      `La bonne réponse est **${bon}**.`,
+      'Imagine une lampe derrière chaque objet.',
+      `Rappelle-toi ce que fait un objet ${cible}. ${OBSERVE[cible]}`,
+      `Choisis **${bon}**.`,
     ],
     targetSeconds: 30,
   };
@@ -142,8 +139,12 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       prompt: `Tu observes ${objet}. ${OBSERVE[vrai]} Écris le mot : transparent, translucide ou opaque.`,
       answer,
       traps,
-      hint: 'Un seul mot dit à la fois si la lumière passe et si l’on voit nettement.',
-      steps: ['On regarde si la lumière passe, puis si l’image est nette.', OBSERVE[vrai], `L’objet est **${vrai}**.`],
+      hint: 'Pense à la lumière. Puis demande-toi si l’image est nette.',
+      steps: [
+        'Regarde si la lumière passe, puis si l’image est nette.',
+        `Observe bien. ${OBSERVE[vrai]}`,
+        `Écris **${vrai}**.`,
+      ],
       targetSeconds: 30,
     };
   }
@@ -152,65 +153,82 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const [x, y] = rng.int(0, 1) === 0 ? [a, b] : [b, a];
   const options = [NATUREL, TRANSFORME];
   return {
-    prompt: `Complète : ${x.nom}, puis ${y.nom}.`,
+    prompt: `Choisis la bonne fin pour ${x.nom}, puis pour ${y.nom}.`,
     answer: {
       kind: 'cloze',
       parts: [`${maj(x.nom)} : ce matériau est `, `. ${maj(y.nom)} : ce matériau est `, '.'],
       blanks: [x, y].map((m) => ({ mode: 'list' as const, options, correct: m.naturel ? 0 : 1 })),
     },
     hint: 'Pour chacun, demande-toi si quelqu’un a dû le fabriquer.',
-    steps: [pourquoiMateriau(x), pourquoiMateriau(y), `Réponse : **${categorie(x)}**, puis **${categorie(y)}**.`],
+    steps: [
+      `Regarde le premier : ${x.origine}.`,
+      `Regarde le second : ${y.origine}.`,
+      `Choisis : **${categorie(x)}**, puis **${categorie(y)}**.`,
+    ],
     targetSeconds: 40,
   };
 };
 
-const FABRICATIONS: readonly (readonly [string, string])[] = [
-  ['le verre', 'du sable fondu avec un autre produit'],
-  ['la brique', 'de l’argile moulée, séchée puis cuite au four'],
-  ['l’acier', 'un alliage de fer et de carbone'],
-  ['le papier', 'des fibres réduites en pâte, étalée puis séchée'],
-  ['le nylon', 'une matière synthétique'],
+/** Paires d'une association, avec le résumé court donné à la fin de l'explication. */
+const FABRICATIONS: readonly (readonly [string, string, string])[] = [
+  ['le verre', 'du sable fondu avec un autre produit', 'sable fondu'],
+  ['la brique', 'de l’argile moulée, séchée puis cuite au four', 'argile cuite'],
+  ['l’acier', 'un alliage de fer et de carbone', 'fer et carbone'],
+  ['le papier', 'une pâte de fibres, étalée puis séchée', 'pâte séchée'],
+  ['le nylon', 'une matière synthétique', 'synthétique'],
 ];
 
-const NATURES: readonly (readonly [string, string])[] = [
-  ['le bois', 'la matière du tronc et des branches d’un arbre'],
-  ['le sable', 'de petits fragments venus de roches'],
-  ['le coton', 'le duvet autour des graines d’une plante'],
-  ['la laine', 'les poils doux de certains mammifères'],
-  ['l’argile', 'une terre glaise'],
+const NATURES: readonly (readonly [string, string, string])[] = [
+  ['le bois', 'la matière du tronc et des branches d’un arbre', 'tronc'],
+  ['le sable', 'de petits morceaux venus de roches', 'roches'],
+  ['le coton', 'un duvet autour des graines d’une plante', 'graines'],
+  ['la laine', 'les poils doux de certains animaux', 'poils'],
+  ['l’argile', 'une terre appelée aussi terre glaise', 'glaise'],
 ];
 
 /** Pièges d'origine : une matière naturelle peut devenir un matériau transformé. */
-const ORIGINES: readonly { scene: string; naturel: boolean; why: string }[] = [
+const ORIGINES: readonly { scene: string; naturel: boolean; indice: string; why: string }[] = [
   {
     scene: 'La brique vient de l’argile du sol, qu’on a moulée puis cuite au four.',
     naturel: false,
+    indice: 'Repère les gestes : on a moulé, puis cuit l’argile.',
     why: 'L’argile est naturelle, mais la brique a été moulée et cuite : elle est transformée.',
   },
   {
     scene: 'Le verre est obtenu en faisant fondre du sable avec un autre produit.',
     naturel: false,
+    indice: 'Repère le geste : on a fait fondre le sable.',
     why: 'Le sable est naturel, mais le verre a été fabriqué en le faisant fondre.',
   },
   {
     scene: 'Le papier est fait avec des fibres réduites en pâte, étalée puis séchée.',
     naturel: false,
+    indice: 'Repère les gestes : on a fait une pâte, puis on l’a séchée.',
     why: 'Les fibres peuvent venir de plantes, mais le papier a été fabriqué.',
   },
   {
     scene: 'On ramasse un galet au bord de la rivière et on ne le change pas.',
     naturel: true,
+    indice: 'Observe : le galet est ramassé, puis il reste comme avant.',
     why: 'Le galet est pris tel quel dans la nature : personne ne l’a transformé.',
   },
   {
     scene: 'On prend une poignée de sable sur la plage, sans rien lui faire.',
     naturel: true,
+    indice: 'Observe : personne ne change ce sable.',
     why: 'Le sable est pris tel quel dans la nature : il n’est pas transformé.',
   },
 ];
 
-const MOT_NATUREL = ['naturel', 'naturelle'];
-const MOT_TRANSFORME = ['transformé', 'transformée', 'transforme', 'transformee'];
+const MOT_NATUREL = ['naturel', 'naturelle', 'un matériau naturel', 'matériau naturel'];
+const MOT_TRANSFORME = [
+  'transformé',
+  'transformée',
+  'transforme',
+  'transformee',
+  'un matériau transformé',
+  'matériau transformé',
+];
 
 const niveau4 = (rng: Rng): QuestionDraft => {
   const choix = rng.int(0, 2);
@@ -221,11 +239,17 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       prompt: naturel
         ? 'Associe chaque matière naturelle à ce qu’elle est.'
         : 'Associe chaque matériau fabriqué à ce qui le compose ou à la façon de l’obtenir.',
-      answer: association(rng, paires),
-      hint: 'Commence par ceux dont tu es sûr, puis termine par élimination.',
+      answer: association(
+        rng,
+        paires.map(([a, b]) => [a, b] as const),
+      ),
+      hint: 'Commence par ceux dont tu es sûr. Puis termine avec les autres.',
       steps: [
-        naturel ? 'Chacune de ces matières existe dans la nature.' : 'Chacun de ces matériaux a été fabriqué.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Commence par les matières que tu connais bien.',
+        naturel
+          ? 'Pense à la nature : d’où vient chaque matière ?'
+          : 'Pense à la fabrication : que fait-on pour chaque matériau ?',
+        `Associe : **${paires.map(([a, , court]) => `${a} → ${court}`).join(' ; ')}**.`,
       ],
       targetSeconds: 70,
     };
@@ -241,9 +265,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Regarde ce que l’être humain a fait à la matière.',
     steps: [
-      'On se demande si quelqu’un a changé la matière.',
-      cas.why,
-      `Réponse : **${cas.naturel ? 'naturel' : 'transformé'}**.`,
+      'Demande-toi : quelqu’un a-t-il changé la matière ?',
+      cas.indice,
+      `Écris **${cas.naturel ? 'naturel' : 'transformé'}**.`,
     ],
     targetSeconds: 40,
   };
@@ -297,11 +321,12 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     },
     answer,
     traps,
-    hint: 'Il faut vérifier les deux propriétés. Élimine d’abord sur la première, puis sur la seconde.',
+    hint: 'Vérifie les deux propriétés. Élimine avec la première, puis avec la seconde.',
     steps: [
-      `On cherche un matériau ${cible.origine}, puis on vérifie qu’il est ${cible.optique}.`,
-      `${maj(cible.nom)} : matériau ${cible.origine} et ${cible.optique}. ${OBSERVE[cible.optique]}`,
-      `La bonne réponse est **${bon}**.`,
+      `Élimine d’abord les matériaux qui ne sont pas ${cible.origine}s.`,
+      `Puis garde celui qui est ${cible.optique}. ${OBSERVE[cible.optique]}`,
+      `Vérifie : ${cible.nom} a les deux propriétés.`,
+      `Choisis **${bon}**.`,
     ],
     targetSeconds: 60,
   };
@@ -331,11 +356,20 @@ export const materiaux: Skill = {
   id: 'pcm2-materiaux',
   title: 'Les propriétés des matériaux',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Connaître les propriétés des matériaux aide à les classer, par exemple pour les trier.',
+      source: PROGRAMME,
+      citation: 'Utiliser les propriétés physiques des matériaux pour les classer, notamment à des fins de tri',
+    },
+  ],
   lesson: {
     memo: [
-      'Un **matériau** peut être pris dans la nature (le bois, le sable) ou fabriqué et **transformé** par l’être humain (le verre, la brique).',
-      'Face à la lumière, il est **transparent** (on voit nettement), **translucide** (la lumière passe, mais c’est flou) ou **opaque** (rien ne passe). Pratique pour trier !',
+      'Un **matériau** est pris dans la nature, ou **transformé** par l’être humain.',
+      'Face à la lumière, il est **transparent**, **translucide** ou **opaque**.',
+      'Transparent : on voit net ; translucide : c’est flou ; opaque : rien ne passe.',
     ],
     source: `${PROGRAMME} : « Distinguer les matériaux fabriqués ou transformés par l’être humain des matériaux directement disponibles dans la nature » ; « Observer et classer des objets selon qu’ils sont transparents, opaques à la lumière ou translucides » ; « Utiliser les propriétés physiques des matériaux pour les classer, notamment à des fins de tri ».`,
     sources: SOURCES,

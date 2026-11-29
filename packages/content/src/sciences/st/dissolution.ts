@@ -46,16 +46,16 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     { label: PERDU, why: 'Un solide ne disparaît pas : même dissous, il reste dans l’eau.' },
   ]);
   return {
-    prompt: `Tu mets ${e.solide} dans un verre d’eau. ${e.observation} Que peux-tu dire ?`,
+    prompt: `Tu mets ${e.solide} dans un verre d’eau. ${e.observation} Choisis la bonne phrase.`,
     answer,
     traps: tr,
     hint: 'Vois-tu encore des morceaux ou des grains ?',
     steps: [
-      'On regarde si le solide est encore visible après avoir remué.',
+      'Regarde le verre après avoir remué.',
       e.dissous
-        ? 'Il n’est plus visible, mais il est toujours dans l’eau.'
-        : 'Il est encore visible : il ne s’est pas mélangé complètement à l’eau.',
-      `Conclusion : **${bon.toLowerCase()}**.`,
+        ? 'Observe : on ne voit plus le solide, mais il est là.'
+        : 'Observe : on voit encore le solide au fond.',
+      `Choisis : **${bon.toLowerCase()}**.`,
     ],
     targetSeconds: 25,
   };
@@ -83,9 +83,10 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     traps: tr,
     hint: 'Il faut faire partir l’eau, et garder ce qui était dissous.',
     steps: [
-      'Un solide dissous ne se voit plus : un filtre ne peut pas l’arrêter.',
-      'Quand l’eau part en vapeur, le sel reste.',
-      'Il faut **laisser l’eau s’évaporer**.',
+      'Observe : le sel dissous ne se voit plus.',
+      'Pense au filtre : le sel dissous passe à travers.',
+      'Cherche comment faire partir l’eau et garder le sel.',
+      'Choisis : **laisser l’eau s’évaporer**.',
     ],
     targetSeconds: 30,
   };
@@ -101,14 +102,15 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         parts: [`${solide} se `, ' dans l’eau. Pour le retrouver, on laisse l’eau s’', '.'],
         blanks: [
           { mode: 'list', options: ['dissout', 'transforme en vapeur', 'dépose'], correct: 0 },
-          { mode: 'text', accepted: ['évaporer', 'evaporer'] },
+          { mode: 'text', accepted: ['évaporer', 'evaporer', 's’évaporer', 's’evaporer'] },
         ],
       },
       hint: 'Le premier mot dit que le solide ne se voit plus dans l’eau. Le second dit que l’eau part en vapeur.',
       steps: [
-        `${solide} n’est plus visible : il s’est mélangé complètement à l’eau.`,
-        'Pour le retrouver, on fait partir l’eau en vapeur.',
-        'Réponse : **dissout**, puis **évaporer**.',
+        'Observe : on ne voit plus de grains.',
+        `Choisis le premier mot : ${solide.toLowerCase()} se mélange complètement à l’eau.`,
+        'Pense au second mot : l’eau part en vapeur.',
+        'Réponds : **dissout**, puis **évaporer**.',
       ],
       targetSeconds: 40,
     };
@@ -124,9 +126,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Rien ne se perd pendant la dissolution : la masse totale se conserve.',
     steps: [
-      'La masse totale se conserve quand on mélange un solide dans un liquide.',
-      `On additionne : ${eau} + ${sel}.`,
-      `Le mélange a une masse de **${eau + sel} g**.`,
+      'Retiens : le sel dissous garde toute sa masse.',
+      `Additionne l’eau et le sel : ${eau} + ${sel}.`,
+      `Écris **${eau + sel} g**.`,
     ],
     targetSeconds: 45,
   };
@@ -146,9 +148,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'La masse de l’eau salée, c’est l’eau plus le sel.',
       steps: [
-        'La masse totale se conserve : eau salée = eau + sel.',
-        `Sel = ${eau + sel} − ${eau}.`,
-        `Il reste **${sel} g** de sel.`,
+        'Retiens : la masse de l’eau salée, c’est l’eau plus le sel.',
+        `Soustrais l’eau : ${eau + sel} − ${eau}.`,
+        `Écris **${sel} g**.`,
       ],
       targetSeconds: 60,
     };
@@ -166,9 +168,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Mets les deux masses dans la même unité avant de les additionner.',
       steps: [
-        `On convertit : ${kilos} kg = ${kilos * 1000} g.`,
-        `La masse se conserve : ${kilos * 1000} + ${sel}.`,
-        `Le mélange a une masse de **${total} g**.`,
+        `Convertis d’abord : ${kilos} kg = ${kilos * 1000} g.`,
+        `Additionne l’eau et le sel : ${kilos * 1000} + ${sel}.`,
+        `Écris **${total} g**.`,
       ],
       targetSeconds: 70,
     };
@@ -183,9 +185,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     traps: tr,
     hint: 'Pense à ce qu’on voit quand toute l’eau s’est évaporée.',
     steps: [
-      'Le sel dissous ne se voit plus, mais il est toujours dans l’eau.',
-      'Quand l’eau s’évapore, il réapparaît.',
-      'La réponse est **non**.',
+      'Pense au sel dissous : il est encore dans l’eau.',
+      'Imagine toute l’eau partie en vapeur : le sel reste.',
+      'Réponds **non**.',
     ],
     targetSeconds: 35,
   };
@@ -214,9 +216,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer: ordre(rng, SEPARATION),
       hint: 'Quel solide l’eau peut-elle emporter à travers le filtre ?',
       steps: [
-        'L’eau dissout le sel, pas le sable.',
-        'Le filtre retient le sable, l’eau salée passe. L’évaporation rend le sel.',
-        `Ordre : **${SEPARATION.join(' → ')}**.`,
+        'Lis bien : l’eau dissout le sel, pas le sable.',
+        'Pense au filtre : le sable reste, l’eau salée passe.',
+        'Range ainsi : **ajouter de l’eau → filtrer → laisser évaporer → récupérer le sel**.',
       ],
       targetSeconds: 80,
     };
@@ -252,9 +254,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Demande-toi ce que la balance compte : le verre, l’eau, le sel ?',
     steps: [
-      tare ? 'Avec la tare, la masse du verre n’est pas comptée.' : 'Sans tare, la balance compte aussi le verre.',
-      'La masse totale se conserve : le sel dissous compte toujours.',
-      `La balance affiche **${total} g**.`,
+      tare ? 'Observe : la tare enlève la masse du verre.' : 'Observe : sans tare, la balance compte aussi le verre.',
+      `Additionne, sans oublier le sel : ${tare ? `${eau} + ${sel}` : `${verre} + ${eau} + ${sel}`}.`,
+      `Écris **${total} g**.`,
     ],
     targetSeconds: 80,
   };
@@ -271,8 +273,10 @@ const niveaux = (rng: Rng, level: number): QuestionDraft => {
       ]),
       hint: 'Un mot parle d’un solide dans l’eau, un autre de l’eau qui part.',
       steps: [
-        'On cherche l’action de chaque mot.',
-        'Réponse : **se dissoudre → ne plus se voir dans l’eau ; s’évaporer → devenir vapeur ; soluble → qui peut se dissoudre**.',
+        'Cherche le mot qui parle de l’eau qui part.',
+        'Puis compare les deux autres : une action, ou une qualité ?',
+        'Associe : **se dissoudre → ne plus se voir ; s’évaporer → devenir vapeur**.',
+        'Termine : **soluble → qui peut se dissoudre**.',
       ],
       targetSeconds: 40,
     };
@@ -284,11 +288,20 @@ export const dissolution: Skill = {
   id: 'pcm2-dissolution',
   title: 'La dissolution',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'metier',
+      text: 'Le paludier travaille dans les marais salants : il récolte son sel dans des bassins.',
+      source: 'cnrtl-paludier',
+      citation: '(Ouvrier) qui travaille dans les marais salants. Le paludier pêche son sel dans les bassins',
+    },
+  ],
   lesson: {
     memo: [
-      'Certains solides peuvent se **dissoudre** dans l’eau : le sel ne se voit plus, mais il est toujours là ! On dit qu’il est **soluble**.',
-      'Pour le retrouver, laisse l’eau s’**évaporer**. Et la **masse** totale ne change pas : 100 g d’eau + 10 g de sel = 110 g.',
+      'Certains solides peuvent se **dissoudre** dans l’eau : on les dit **solubles**.',
+      'Le sel dissous est toujours là : laisse l’eau s’**évaporer** pour le retrouver.',
+      'La **masse** totale ne change pas : 100 g d’eau + 10 g de sel = 110 g.',
     ],
     source: `${PROGRAMME} : « Observer que certains solides peuvent se dissoudre dans l’eau et qu’il est possible de les récupérer par évaporation » ; « Mettre en évidence expérimentalement que la masse totale se conserve lors du mélange d’un solide dans un liquide ».`,
     sources: [PROGRAMME, 'cnrtl-sel', 'cnrtl-soluble'],
