@@ -65,4 +65,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'pcm2-vitesse', version: 2, lot: 'rp-st-cm2-02', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'pcm2-renouvelables', version: 2, lot: 'rp-st-cm2-02', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'pcm2-conversions-energie', version: 2, lot: 'rp-st-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'v6-conditions-vie', version: 1, lot: 'st-6e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'v6-rechauffement', version: 1, lot: 'st-6e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'v6-reponses-climat', version: 1, lot: 'st-6e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'v6-exploitation-ressources', version: 1, lot: 'st-6e-05', date: '2026-11-29', verdict: 'ok' },
 ];
