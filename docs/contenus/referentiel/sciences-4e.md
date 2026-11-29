@@ -21,7 +21,7 @@
 | `sv-4e-03` | Système nerveux et santé           | message nerveux ; réflexe ; sommeil et écrans ; substances et santé                                         | couverte, en relecture |
 | `sv-4e-04` | Écosystèmes et action humaine      | ressources ; pollutions ; agriculture ; préserver                                                           | couverte, en relecture |
 | `te-4e-01` | Chaînes d'énergie et d'information | fonctions de la chaîne d'énergie ; chaîne d'information ; constituants ; flux                               | couverte, en relecture |
-| `te-4e-02` | Concevoir et modéliser             | croquis et schémas ; modéliser une forme ; matériaux et procédés ; contraintes                              | absente                |
+| `te-4e-02` | Concevoir et modéliser             | croquis et schémas ; modéliser une forme ; matériaux et procédés ; contraintes                              | couverte, en relecture |
 | `te-4e-03` | Objets communicants                | réseau et protocole ; adresse ; programme et événements ; données échangées                                 | absente                |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
@@ -30,3 +30,8 @@
 Écart au programme (`pc-4e-04`) : « lumière blanche et couleurs » ne figure pas dans les connaissances du cycle 4 (seulement un
 exemple facultatif de croisement entre enseignements) ; le programme de seconde (BO spécial n° 1 du 22 janvier 2019) l’inscrit
 parmi ses notions. La notion est retirée du lot. « Signal et information » est prévue dans le lot `pc-3e-04`.
+
+Précisions (`te-4e-02`), d’après les repères de 4e du programme de 2024 : « modéliser une forme » porte sur la modification
+d’une forme à l’aide d’une modélisation (la modélisation d’une forme voulue relève de la 3e) ; « contraintes » traite la
+sécurité, l’ergonomie, la fiabilité et les incidences environnementales (« formes et fonctions » et « qualité », sans
+frontière nette avec les précédentes, ne font pas l’objet de questions de classement).
