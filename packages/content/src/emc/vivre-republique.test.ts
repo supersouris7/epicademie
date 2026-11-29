@@ -96,6 +96,17 @@ describe('emc cm2 — Vivre en République', () => {
     for (const q of qs) expect(four).not.toContain(q.prompt.replace('Lis le texte, puis réponds. ', ''));
   });
 
+  it.each(VIVRE_REPUBLIQUE_SKILLS)('$id : le mémo reste court et ses mots clés y sont', (skill) => {
+    const memo = skill.lesson.memo.join(' ').replaceAll('*', '').toLowerCase();
+    const words: Record<string, readonly string[]> = {
+      'emcm2-valeurs-symboles': ['tricolore', 'marseillaise', 'fraternité', 'constitution', 'fédération'],
+      'emcm2-droits-de-tous': ['civils', 'sociaux', 'sûreté', 'nationalité', 'article 7', 'discrimination', 'préjugés'],
+      'emcm2-commune-elus': ['commune', 'candidat', 'mandat', 'six ans', 'juniors'],
+      'emcm2-vote': ['éligible', 'constitution', 'carte électorale', 'présidentielle'],
+    };
+    for (const word of words[skill.id]!) expect(memo, word).toContain(word);
+  });
+
   const saisie = (id: string, level: Level, mark: string): Question => {
     const q = questions(id, level, 300).find((x) => x.prompt.includes(mark));
     expect(q, mark).toBeDefined();
@@ -106,13 +117,23 @@ describe('emc cm2 — Vivre en République', () => {
     ['emcm2-valeurs-symboles', 4, 'trois couleurs', 'tricolore', ['bleu', 'européen']],
     ['emcm2-valeurs-symboles', 4, 'genre de phrase', 'La devise', ['hymne', 'slogan']],
     ['emcm2-droits-de-tous', 4, 'résistance à l’oppression', 'surete', ['sécurité']],
-    ['emcm2-droits-de-tous', 4, 'dépenses de tous', 'impot', ['taxe']],
-    ['emcm2-droits-de-tous', 5, 'traitement', 'discrimination', ['sexisme', 'préjugé']],
-    ['emcm2-droits-de-tous', 3, 'droits sociaux et des droits', 'civils', ['sociaux', 'politiques']],
+    ['emcm2-droits-de-tous', 4, 'dépenses de tous', 'contribution', ['taxe', 'salaire']],
+    ['emcm2-droits-de-tous', 5, 'traitement', 'sexisme', ['préjugé', 'devoir']],
+    ['emcm2-droits-de-tous', 3, 'penser ce qu’il veut', 'opinion', ['expression', 'civils']],
     ['emcm2-commune-elus', 4, 'temps pendant lequel', 'mandat', ['vote']],
     ['emcm2-commune-elus', 5, 'représente aussi quoi', 'etat', ['école']],
     ['emcm2-vote', 4, 'se présenter à une élection. Complète', 'eligible', ['élue', 'candidate']],
     ['emcm2-vote', 5, 'rôle de Théo', 'électeur', ['candidat', 'élu']],
+    ['emcm2-valeurs-symboles', 3, 'bâtiments publics', 'de l’Europe', ['olympique']],
+    ['emcm2-valeurs-symboles', 5, 'second air', 'Ode a la joie', ['Marseillaise']],
+    ['emcm2-droits-de-tous', 3, 'dépenses de tous', 'impot', ['impôts']],
+    ['emcm2-droits-de-tous', 4, 'se présenter à une élection', 'droit d’être élue', ['droit de vote']],
+    ['emcm2-droits-de-tous', 4, 'Lina pense', 'idée reçue', ['devoir']],
+    ['emcm2-droits-de-tous', 4, 'nommé d’après', 'nationalité', ['citoyenneté']],
+    ['emcm2-commune-elus', 3, 'qui se présente', 'candidat', ['candidate']],
+    ['emcm2-commune-elus', 4, 'a sa mairie', 'municipalité', ['région']],
+    ['emcm2-commune-elus', 5, 'leur groupe', 'conseil', ['Parlement']],
+    ['emcm2-vote', 5, 'plus de voix', 'déléguée', ['maire']],
   ] as const)('%s niveau %i (%s) : réponses justes et refusées', (id, level, mark, word, refused) => {
     const q = saisie(id, level, mark);
     const answer = (text: string) =>

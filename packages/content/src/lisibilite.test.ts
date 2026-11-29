@@ -80,6 +80,10 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'emcm2-valeurs-symboles',
+  'emcm2-droits-de-tous',
+  'emcm2-commune-elus',
+  'emcm2-vote',
   'a3-if-present',
   'a3-if-preterit',
   'a3-wish-preterit',

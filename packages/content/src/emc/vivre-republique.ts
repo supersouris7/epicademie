@@ -8,7 +8,8 @@ import { notion, type Notion } from './kit.ts';
  * terminent par une saisie : le mot cherché n'est pas dans le texte. Les rôles du maire (élu local,
  * représentant de l'État, état civil, école, environnement) figurent dans le programme de CE2 : ils sont repris
  * comme rappel pour la notion « la commune et ses élus ».
- * Chaque explication tient en trois bulles qui disent quoi faire (docs/contenus/README.md §3).
+ * Chaque explication tient en trois bulles qui disent quoi faire (docs/contenus/README.md §3) ; le texte à
+ * trous a la sienne (`trou`) quand sa réponse diffère de celle du choix.
  */
 
 const PROGRAMME = 'classe de CM2 : « Vivre en République »';
@@ -49,6 +50,7 @@ const JUNIORS =
 const DELEGUE =
   'À partir de l’organisation d’une élection (délégué de classe par exemple), comprendre les règles et le fonctionnement de l’élection présidentielle';
 
+const CHEF = 'Savoir qu’en France le chef de l’État est le président de la République et qu’il est élu';
 const ELECTEURS =
   'les électeurs et les électrices sont à l’origine des lois en vigueur par l’intermédiaire de leurs représentants démocratiquement élus';
 const DEVOIR_CIVIQUE = 'Voter est un droit, c’est aussi un devoir civique';
@@ -70,7 +72,8 @@ const ETOILES = 'Il est composé d’un cercle de 12 étoiles dorées sur fond b
 const ARTICLE_2 = 'Ces droits sont la liberté, la propriété, la sûreté, et la résistance à l’oppression.';
 const SURETE =
   'La sûreté est un droit qui protège les individus contre les arrestations et les emprisonnements arbitraires.';
-const CIVILS_VP = 'des droits civils et des libertés fondamentales, qui peuvent être individuels ou collectifs';
+const CIVILS_VP =
+  'des droits civils et des libertés fondamentales, qui peuvent être individuels ou collectifs : droit de se marier, d’être propriétaire, droit à la sûreté, à l’égalité devant la loi, devant la justice et dans l’accès aux emplois publics, liberté de pensée, d’opinion et d’expression';
 const MAIRE_PARMI = 'Le maire est élu parmi les conseillers municipaux.';
 const MAIRE_ACTES = 'Il est officier de l’état civil (naissances, mariages, décès)';
 const SIX_ANS = 'Les conseillers municipaux sont élus pour six ans';
@@ -110,9 +113,9 @@ const valeursSymboles: Notion = {
   sources: [VP_EUROPE.id],
   credit: CREDIT,
   memo: [
-    'La **République** a des **symboles** : le **drapeau**, l’**hymne**, la **devise** et **Marianne**.',
-    'Respecte-les, et retiens la fête nationale : le 14 juillet.',
-    'La France est dans l’**Union européenne**, qui a aussi un drapeau et un hymne.',
+    'La **Constitution** cite des **symboles** de la **République** : le **drapeau** **tricolore** bleu, blanc, rouge ; l’**hymne**, la Marseillaise ; la **devise** « Liberté, Égalité, Fraternité ».',
+    '**Marianne** est aussi un symbole, à respecter ; le 14 juillet, fête nationale, rappelle la Fête de la Fédération de 1790.',
+    'La France est dans l’**Union européenne** : son drapeau, à 12 étoiles, accompagne le nôtre ; son hymne est l’Ode à la joie.',
   ],
   sens: [
     {
@@ -135,8 +138,8 @@ const valeursSymboles: Notion = {
       quote: DEVISE,
       from: CONSTITUTION,
       ...guide(
-        'Pense à la phrase de trois mots qui représente la République.',
-        'Retrouve les trois mots dans l’ordre. Le dernier fait penser à des frères.',
+        'Pense au troisième mot de la phrase.',
+        'Retrouve les trois mots dans l’ordre. Le dernier vient de « frère » : par exemple, tu aides un camarade.',
       ),
     },
     {
@@ -151,7 +154,7 @@ const valeursSymboles: Notion = {
       quote: FETE,
       ...guide(
         'Pense à la fête qui rappelle la Fête de la Fédération de 1790.',
-        'Cherche un jour d’été, avec un nombre et un mois.',
+        'Retiens : la fête nationale rappelle cette fête de 1790. Cherche un jour de tes vacances d’été, en juillet.',
       ),
     },
     {
@@ -167,7 +170,7 @@ const valeursSymboles: Notion = {
       from: CONSTITUTION,
       ...guide(
         'Pense au chant officiel qui représente la France.',
-        'Rappelle-toi le chant composé par Rouget de Lisle.',
+        'Retiens : Rouget de Lisle a composé ce chant en 1792. Son nom ressemble à celui de la ville de Marseille.',
       ),
     },
     {
@@ -183,7 +186,7 @@ const valeursSymboles: Notion = {
       from: VP_SYMBOLES,
       ...guide(
         'Pense au personnage dont on voit le buste à la mairie.',
-        'Souviens-toi : ce personnage porte un prénom de la leçon.',
+        'Retiens : ce personnage est une femme qui représente la République. Son prénom commence comme « Marie ».',
       ),
     },
     {
@@ -207,7 +210,7 @@ const valeursSymboles: Notion = {
       quote: SYMBOLES,
       ...guide(
         'Pense à une chose vue, une chantée, une lue.',
-        'Cherche la liste avec un tissu, un chant et une phrase.',
+        'Compte trois symboles : un tissu bleu, blanc, rouge, un chant officiel et une phrase. La Constitution les cite ensemble.',
       ),
     },
     {
@@ -223,7 +226,7 @@ const valeursSymboles: Notion = {
       from: VP_EUROPE,
       ...guide(
         'Pense à une musique de Beethoven choisie pour toute l’Europe.',
-        'Cherche le nom qui parle d’un sentiment heureux.',
+        'Retiens : l’Union a choisi cet air de Beethoven. Son titre parle d’un sentiment heureux, comme quand tu ris.',
       ),
     },
     {
@@ -237,12 +240,12 @@ const valeursSymboles: Notion = {
       gap: [
         'Sur les bâtiments publics, le drapeau tricolore est associé au drapeau ',
         '.',
-        ecritures('européen', 'de l’Union européenne'),
+        ecritures('européen', 'de l’Union européenne', 'de l’Europe', 'd’Europe', 'de l’UE'),
       ],
       quote: EUROPE,
       ...guide(
         'Pense au groupe de pays dont la France fait partie.',
-        'Cherche le drapeau bleu avec un cercle d’étoiles.',
+        'Imagine une mairie : près du drapeau tricolore flotte souvent un drapeau bleu. Ses étoiles représentent l’Union européenne.',
       ),
     },
     {
@@ -260,7 +263,7 @@ const valeursSymboles: Notion = {
       quote: VISIBLE,
       ...guide(
         'Regarde autour de toi : drapeau à la mairie, buste, phrase sur un mur.',
-        'Cherche le mot pour ces signes qui représentent une idée.',
+        'Remarque : chacun représente une idée sans longs discours. Par exemple, le drapeau fait penser à la France.',
       ),
     },
   ],
@@ -288,11 +291,11 @@ const valeursSymboles: Notion = {
       from: CONSTITUTION,
       ...guide(
         'Pense au chant officiel que la France a choisi.',
-        'Souviens-toi : la Constitution donne le nom de ce chant.',
+        'Retiens : la Constitution écrit que ce chant est l’hymne national. Rouget de Lisle l’a composé en 1792.',
       ),
     },
     {
-      q: 'Quel personnage incarne la République ? Écris son nom.',
+      q: 'Quel personnage représente la République ? Écris son nom.',
       accepted: ['Marianne'],
       traps: [
         { text: 'Marseillaise', why: 'La Marseillaise est l’hymne, pas un personnage.' },
@@ -300,18 +303,24 @@ const valeursSymboles: Notion = {
       ],
       quote: MARIANNE,
       from: VP_SYMBOLES,
-      ...guide('Pense au personnage que l’on voit à la mairie.', 'Souviens-toi : il porte un prénom. Écris-le.'),
+      ...guide(
+        'Pense au personnage que l’on voit à la mairie.',
+        'Retiens : son buste, une statue de la tête, représente la République. On le voit près du portrait du président.',
+      ),
     },
     {
       q: 'Le drapeau français a trois couleurs. Écris le mot de la leçon qui le décrit.',
-      accepted: ['tricolore', 'drapeau tricolore', 'le drapeau tricolore'],
+      accepted: ['tricolore', 'drapeau tricolore', 'le drapeau tricolore', 'un drapeau tricolore'],
       traps: [
         { text: 'européen', why: 'Le drapeau européen est un autre drapeau.' },
         { text: 'bleu', why: 'Le bleu est une seule des trois couleurs.' },
       ],
       quote: EMBLEME,
       from: CONSTITUTION,
-      ...guide('Compte les couleurs : bleu, blanc, rouge.', 'Cherche un seul mot qui veut dire « à trois couleurs ».'),
+      ...guide(
+        'Compte les couleurs : bleu, blanc, rouge.',
+        'Remarque : « tri » veut dire trois, comme dans « tricycle ». Ajoute ce début au mot « couleur ».',
+      ),
     },
     {
       q: '« Liberté, Égalité, Fraternité » : écris le nom de ce genre de phrase.',
@@ -324,7 +333,7 @@ const valeursSymboles: Notion = {
       from: CONSTITUTION,
       ...guide(
         'Pense au mot pour une courte phrase qui résume des valeurs.',
-        'Écris le nom que la Constitution donne à ces trois mots.',
+        'Retiens : la Constitution donne un nom à ces trois mots. Par exemple, on lit souvent cette phrase sur les mairies.',
       ),
     },
     {
@@ -335,7 +344,10 @@ const valeursSymboles: Notion = {
         { text: 'République', why: 'La fête de 1790 porte un autre nom.' },
       ],
       quote: FETE,
-      ...guide('Rappelle-toi la grande fête de 1790.', 'Rappelle-toi : le 14 juillet vient de cette fête.'),
+      ...guide(
+        'Rappelle-toi la grande fête de 1790.',
+        'Retiens : notre fête nationale hérite d’une grande fête de 1790. Le nom cherché commence par « Fé ».',
+      ),
     },
     {
       q: 'Écris le nom du genre de chant officiel qui représente un pays.',
@@ -346,7 +358,10 @@ const valeursSymboles: Notion = {
       ],
       quote: HYMNE,
       from: CONSTITUTION,
-      ...guide('Pense à ce que la Marseillaise est pour la France.', 'Écris le nom commun à tous ces chants.'),
+      ...guide(
+        'Pense à ce que la Marseillaise est pour la France.',
+        'Remarque : chaque pays peut avoir un chant officiel. Par exemple, on l’écoute avant un match de l’équipe de France.',
+      ),
     },
     {
       q: 'Écris le nom du texte le plus important, qui cite le drapeau, l’hymne et la devise.',
@@ -358,7 +373,7 @@ const valeursSymboles: Notion = {
       quote: SYMBOLES,
       ...guide(
         'Pense au texte qui dit comment fonctionne la République.',
-        'Écris le nom du texte qui présente le drapeau et l’hymne.',
+        'Retiens : ce grand texte date de 1958. Il dit par exemple que le drapeau est bleu, blanc, rouge.',
       ),
     },
   ],
@@ -383,7 +398,7 @@ const valeursSymboles: Notion = {
           from: UE_DRAPEAU,
           ...guide(
             'Observe les étoiles : elles désignent un groupe dont la France fait partie.',
-            'Pense au groupe de pays d’Europe qui a ce drapeau.',
+            'Retiens : douze étoiles en cercle sur fond bleu forment un drapeau d’Europe. Des pays réunis, dont la France, l’utilisent.',
           ),
         },
         {
@@ -397,7 +412,7 @@ const valeursSymboles: Notion = {
           from: CONSTITUTION,
           ...guide(
             'Pense au texte le plus important du pays.',
-            'Écris son nom : il dit comment la République fonctionne.',
+            'Retiens : ce texte écrit que l’emblème national est bleu, blanc, rouge. Un emblème est un signe qui représente.',
           ),
         },
       ],
@@ -422,12 +437,12 @@ const valeursSymboles: Notion = {
           from: CONSTITUTION,
           ...guide(
             'Repère le premier air : il représente la France.',
-            'Rappelle-toi le chant composé par Rouget de Lisle.',
+            'Retiens : la Constitution fait de ce chant l’hymne national. Rouget de Lisle l’a composé en 1792.',
           ),
         },
         {
           q: 'Écris le nom du second air que Samir reconnaît.',
-          accepted: ['Ode à la joie', 'l’Ode à la joie', 'Hymne à la joie', 'l’Hymne à la joie'],
+          accepted: ecritures('Ode à la joie', 'l’Ode à la joie', 'Hymne à la joie', 'l’Hymne à la joie'),
           traps: [
             { text: 'Marseillaise', why: 'C’est le premier air, celui de la France.' },
             { text: 'Unie dans la diversité', why: 'C’est une devise de l’Union, pas un air.' },
@@ -436,7 +451,7 @@ const valeursSymboles: Notion = {
           from: VP_EUROPE,
           ...guide(
             'Pense à la musique de Beethoven choisie pour l’Union.',
-            'Rappelle-toi : son nom parle d’un sentiment heureux.',
+            'Retiens : l’Union européenne a pris cet air comme hymne. Son titre parle d’un sentiment heureux.',
           ),
         },
       ],
@@ -461,7 +476,7 @@ const valeursSymboles: Notion = {
           from: VP_SYMBOLES,
           ...guide(
             'Cherche ce que le buste représente.',
-            'Rappelle-toi le prénom du personnage qui représente la République.',
+            'Retiens : une femme représente la République, avec un prénom. Son buste est visible dans les mairies.',
           ),
         },
         {
@@ -473,7 +488,10 @@ const valeursSymboles: Notion = {
           ],
           quote: DEVISE,
           from: CONSTITUTION,
-          ...guide('Pense à ces mots qui résument des valeurs.', 'Cherche le nom que leur donne la Constitution.'),
+          ...guide(
+            'Pense à ces mots qui résument des valeurs.',
+            'Retiens : la Constitution nomme ainsi cette courte phrase. Elle résume trois valeurs, comme la liberté.',
+          ),
         },
       ],
     },
@@ -492,9 +510,9 @@ const droitsDeTous: Notion = {
   sources: [VP_CITOYEN.id, VP_SURETE.id],
   credit: CREDIT,
   memo: [
-    'Un **droit** te protège ou te permet d’agir : aller à l’école, par exemple.',
-    'À la **majorité**, tu auras aussi des **droits politiques** : voter, être **éligible**.',
-    'Un **devoir** est à faire : respecter les lois, payer l’**impôt**.',
+    'Les **droits civils** protègent chacun : **opinion**, **liberté d’expression**, **sûreté** (**DDHC**) ; dès la naissance, une **nationalité** (**Convention des droits de l’enfant**, article 7).',
+    'Les **droits sociaux** comptent l’éducation et les soins ; à la **majorité** viennent les **droits politiques** : voter, être **éligible**.',
+    'Tes **devoirs** : respecter les lois et les droits des autres, payer l’**impôt** ; contre la **discrimination**, combats les **préjugés**.',
   ],
   sens: [
     {
@@ -521,7 +539,7 @@ const droitsDeTous: Notion = {
       quote: DROITS_FRANCE,
       ...guide(
         'Pense à ce que tu fais presque chaque jour, avec un cartable.',
-        'Cherche le droit qui permet d’apprendre à l’école.',
+        'Retiens : en France, chacun a le droit d’apprendre. Par exemple, tu vas en classe pour lire et compter.',
       ),
     },
     {
@@ -533,10 +551,14 @@ const droitsDeTous: Notion = {
         { label: 'le droit de donner son avis', why: 'C’est un droit civil, que tout le monde a.' },
       ],
       gap: ['Voter permet de participer aux décisions : c’est un droit ', '.', ['politique', 'civique']],
+      trou: [
+        'Pense à la famille du droit qui sert à voter.',
+        'Retiens : voter sert à décider pour la vie publique. Par exemple, élire des représentants est un tel droit.',
+      ],
       quote: POLITIQUES,
       ...guide(
         'Pense au droit qui sert à décider pour la vie publique.',
-        'Cherche le droit qu’on exerce avec un bulletin, un petit papier.',
+        'Retiens : ce droit permet de choisir ceux qui décident. Par exemple, un adulte met son bulletin dans la boîte.',
       ),
     },
     {
@@ -547,12 +569,16 @@ const droitsDeTous: Notion = {
         { label: 'le droit d’être candidat à une élection', why: 'Être candidat est un droit politique.' },
         { label: 'le devoir de payer l’impôt', why: 'Payer l’impôt est un devoir, pas un droit.' },
       ],
-      gap: ['Il y a des droits politiques, des droits sociaux et des droits ', '.', ['civils', 'civil']],
+      gap: ['Chacun a le droit de penser ce qu’il veut : c’est la liberté d’', '.', ['opinion', 'opinions']],
+      trou: [
+        'Cherche le mot pour l’avis de quelqu’un.',
+        'Retiens : les droits civils protègent le droit d’avoir un avis. Par exemple, tu peux préférer le foot.',
+      ],
       quote: CIVILS_VP,
       from: VP_CITOYEN,
       ...guide(
         'Cherche un droit que chacun a, sans attendre de voter.',
-        'Souviens-toi : ces droits protègent la liberté de chaque personne.',
+        'Retiens : les droits civils protègent la liberté de chaque personne. Par exemple, tu peux dire quel livre tu préfères.',
       ),
     },
     {
@@ -567,43 +593,7 @@ const droitsDeTous: Notion = {
       quote: NATIONALITE,
       ...guide(
         'Pense à ce qui rattache une personne à un pays.',
-        'Cherche le droit cité par la Convention des droits de l’enfant.',
-      ),
-    },
-    {
-      avance: true,
-      q: 'Quel article de la Convention des droits de l’enfant parle de la nationalité ?',
-      a: 'l’article 7',
-      wrong: [
-        { label: 'l’article 11', why: 'L’article sur la nationalité est le 7, pas le 11.' },
-        { label: 'l’article 13', why: 'L’article sur la nationalité est le 7, pas le 13.' },
-        { label: 'l’article 2', why: 'L’article sur la nationalité est le 7, pas le 2.' },
-      ],
-      gap: [
-        'La Convention des droits de l’enfant parle de la nationalité à l’article ',
-        ' (en chiffres).',
-        ['7', 'sept'],
-      ],
-      quote: NATIONALITE,
-      ...guide(
-        'Pense à la Convention : elle a de nombreux articles numérotés.',
-        'Retrouve ce numéro : il y a autant de jours dans une semaine.',
-      ),
-    },
-    {
-      avance: true,
-      q: 'Quel article de la DDHC dit qu’on peut parler et écrire librement ?',
-      a: 'l’article 11',
-      wrong: [
-        { label: 'l’article 13', why: 'L’article 13 parle de l’impôt.' },
-        { label: 'l’article 2', why: 'L’article 2 cite la liberté, la propriété et la sûreté.' },
-        { label: 'l’article 10', why: 'L’article 10 protège les opinions.' },
-      ],
-      gap: ['La liberté d’expression est à l’article ', ' de la DDHC (en chiffres).', ['11', 'onze']],
-      quote: DDHC_PROGRAMME,
-      ...guide(
-        'Cherche l’article qui vient juste après celui des opinions.',
-        'Rappelle-toi : les opinions sont à l’article 10.',
+        'Retiens : la Convention des droits de l’enfant donne ce droit dès la naissance. Par exemple, un bébé peut devenir français.',
       ),
     },
     {
@@ -614,11 +604,15 @@ const droitsDeTous: Notion = {
         { label: 'juger les autres sur leur apparence', why: 'Juger sur l’apparence est un préjugé, pas un devoir.' },
         { label: 'choisir l’avis de ses voisins', why: 'Chacun est libre de son avis.' },
       ],
-      gap: ['Pour financer les dépenses de tous, chaque citoyen paie l’', '.', ecritures('impôt', 'impôts')],
+      gap: ['Pour financer les dépenses de tous, chaque citoyen paie l’', '.', ecritures('impôt')],
+      trou: [
+        'Pense à l’argent versé pour tout le monde.',
+        'Retiens l’article 13 de la DDHC : chacun contribue aux dépenses communes. Par exemple, cet argent finance les écoles publiques.',
+      ],
       quote: DEVOIRS,
       ...guide(
-        'Pense à ce qui sert à payer les dépenses de tous.',
-        'Cherche l’action à faire pour partager ces dépenses.',
+        'Pense à ce qu’un citoyen doit faire pour tous.',
+        'Retiens : les dépenses de tous doivent être payées, comme une école publique. Les citoyens donnent une part d’argent.',
       ),
     },
     {
@@ -629,11 +623,19 @@ const droitsDeTous: Notion = {
         { label: 'seulement ceux de ses amis', why: 'Les droits sont les mêmes pour tous, amis ou non.' },
         { label: 'seulement ceux des adultes', why: 'Les enfants aussi ont des droits.' },
       ],
-      gap: ['Chaque citoyen doit respecter les droits des ', ' : ils sont identiques aux siens.', ['autres']],
+      gap: [
+        'Chaque citoyen doit respecter les droits des ',
+        ' : ils sont identiques aux siens.',
+        ['autres', 'autres citoyens'],
+      ],
+      trou: [
+        'Pense aux personnes qui vivent autour de toi.',
+        'Compare : ton camarade a les mêmes droits que toi. Tu les respectes donc, comme il respecte les tiens.',
+      ],
       quote: DROITS_AUTRES,
       ...guide(
         'Imagine un camarade qui a les mêmes droits que toi.',
-        'Cherche la réponse qui protège chaque personne, pas seulement toi.',
+        'Retiens : les droits des autres sont identiques aux tiens. Si tu peux parler, ton camarade le peut aussi.',
       ),
     },
   ],
@@ -647,12 +649,21 @@ const droitsDeTous: Notion = {
     ['Droit social', 'Aller à l’école, être soigné'],
     ['Droit politique', 'Voter, être candidat'],
     ['Devoir', 'Respecter les lois'],
-    ['Article 13 de la DDHC', 'Payer les dépenses de tous'],
+    ['Préjugé', 'Idée toute faite'],
   ],
   libres: [
     {
       q: 'Lina pense que les garçons cuisinent mal. Elle n’a rien vérifié. Écris le nom de cette idée toute faite.',
-      accepted: ecritures('préjugé', 'un préjugé', 'stéréotype', 'un stéréotype', 'cliché', 'un cliché'),
+      accepted: ecritures(
+        'préjugé',
+        'un préjugé',
+        'stéréotype',
+        'un stéréotype',
+        'cliché',
+        'un cliché',
+        'idée reçue',
+        'une idée reçue',
+      ),
       traps: [
         { text: 'droit', why: 'Un droit protège ou permet d’agir : ici, c’est une idée.' },
         { text: 'devoir', why: 'Un devoir est une chose à faire : ici, c’est une idée.' },
@@ -660,7 +671,7 @@ const droitsDeTous: Notion = {
       quote: PREJUGES,
       ...guide(
         'Pense à une idée que l’on a avant même de vérifier.',
-        'Rappelle-toi le mot de la leçon pour une idée sans preuve.',
+        'Remarque : « pré » veut dire avant. Lina juge avant de voir les garçons cuisiner.',
       ),
     },
     {
@@ -674,34 +685,54 @@ const droitsDeTous: Notion = {
       from: DDHC,
       ...guide(
         'Pense au droit qui protège contre une arrestation sans raison.',
-        'Rappelle-toi : il protège chacun contre une arrestation sans raison.',
+        'Retiens l’article 2 : liberté, propriété, résistance à l’oppression et ce droit. Son nom commence comme « sûr ».',
       ),
     },
     {
       q: 'Devenue adulte, Nadia peut se présenter à une élection. Écris le nom de ce droit.',
-      accepted: ecritures('éligibilité', 'l’éligibilité', 'droit d’éligibilité', 'le droit d’éligibilité'),
+      accepted: ecritures(
+        'éligibilité',
+        'l’éligibilité',
+        'droit d’éligibilité',
+        'le droit d’éligibilité',
+        'droit d’être élu',
+        'droit d’être élue',
+        'le droit d’être élu',
+        'le droit d’être élue',
+      ),
       traps: [
         { text: 'droit de vote', why: 'Voter, c’est choisir. Se présenter porte un autre nom.' },
         { text: 'éducation', why: 'L’éducation est le droit d’apprendre.' },
       ],
       quote: POLITIQUES,
-      ...guide('Pense au droit de pouvoir être élu.', 'Cherche le nom du droit qui va avec le droit de vote.'),
+      ...guide(
+        'Pense au droit qui va avec le droit de vote.',
+        'Retiens : voter, c’est choisir, mais Nadia veut être choisie. Un adulte « éligible » possède ce droit.',
+      ),
     },
     {
       q: 'Les citoyens versent de l’argent pour les dépenses de tous. Écris le mot de la leçon.',
-      accepted: ecritures('impôt', 'impôts', 'l’impôt', 'les impôts'),
+      accepted: ecritures(
+        'impôt',
+        'impôts',
+        'l’impôt',
+        'les impôts',
+        'contribution',
+        'une contribution',
+        'la contribution',
+      ),
       traps: [
-        { text: 'taxe', why: 'La leçon emploie un autre mot : celui de l’article 13.' },
+        { text: 'taxe', why: 'Pas encore : la leçon utilise un autre mot pour ce devoir.' },
         { text: 'salaire', why: 'Un salaire est l’argent reçu pour un travail.' },
       ],
       quote: DEVOIRS,
       ...guide(
         'Pense à ce que paie un citoyen pour tout le monde.',
-        'Souviens-toi : cet argent sert à payer les dépenses publiques.',
+        'Retiens l’article 13 de la DDHC : chacun contribue aux dépenses communes. Par exemple, cet argent finance des écoles publiques.',
       ),
     },
     {
-      q: 'Écris le nom du lien qui rattache une personne à un pays.',
+      q: 'Un bébé a droit à un lien avec un pays, nommé d’après « nation ». Écris ce nom.',
       accepted: ecritures('nationalité', 'la nationalité', 'une nationalité'),
       traps: [
         { text: 'commune', why: 'La commune est la ville ou le village où tu vis.' },
@@ -710,7 +741,7 @@ const droitsDeTous: Notion = {
       quote: NATIONALITE,
       ...guide(
         'Pense au droit qu’un enfant a dès sa naissance.',
-        'Cherche le lien qui fait d’une personne un citoyen d’un pays.',
+        'Retiens : un bébé peut devenir français, italien ou d’un autre pays. Change la fin du mot « nation ».',
       ),
     },
     {
@@ -721,7 +752,10 @@ const droitsDeTous: Notion = {
         { text: 'nationalité', why: 'La nationalité est un lien avec un pays.' },
       ],
       quote: CIVILS,
-      ...guide('Pense à l’anniversaire des 18 ans.', 'Cherche le nom de l’âge où la loi te voit adulte.'),
+      ...guide(
+        'Pense à l’anniversaire des 18 ans.',
+        'Retiens : en France, on devient adulte à 18 ans. Ce jour-là, on est « majeur » et on peut voter.',
+      ),
     },
     {
       q: 'Respecter les lois est une chose qu’on doit faire. Écris le mot de la leçon.',
@@ -731,7 +765,10 @@ const droitsDeTous: Notion = {
         { text: 'obligation', why: 'La leçon emploie un autre mot, qui s’oppose à « droit ».' },
       ],
       quote: DEVOIRS,
-      ...guide('Pense au contraire d’un droit.', 'Cherche le nom de ce que chaque citoyen doit faire.'),
+      ...guide(
+        'Pense au contraire d’un droit.',
+        'Compare : aller à l’école est permis et garanti. Respecter les lois est obligatoire : la leçon nomme cela autrement.',
+      ),
     },
   ],
   docs: [
@@ -752,7 +789,10 @@ const droitsDeTous: Notion = {
             { text: 'impôt', why: 'L’impôt est un devoir, pas ce droit.' },
           ],
           quote: DROITS_FRANCE,
-          ...guide('Pense à ce que Mina dit sur l’école.', 'Cherche le mot qui veut dire « apprendre à l’école ».'),
+          ...guide(
+            'Pense à ce que Mina dit sur l’école.',
+            'Retiens : en France, chacun a le droit d’apprendre. À l’école, par exemple, tu apprends à lire.',
+          ),
         },
         {
           q: 'Hugo utilise une liberté de l’article 11. Complète son nom : la liberté d’…',
@@ -764,7 +804,7 @@ const droitsDeTous: Notion = {
           quote: DDHC_PROGRAMME,
           ...guide(
             'Observe ce que fait Hugo : il parle et il écrit.',
-            'Cherche le nom du fait de dire ou d’écrire ses idées.',
+            'Retiens l’article 11 de la DDHC : on peut dire ses idées. Par exemple, tu écris ton avis dans un journal.',
           ),
         },
       ],
@@ -780,19 +820,26 @@ const droitsDeTous: Notion = {
       qs: [
         {
           q: 'Lucas écarte Inès parce qu’elle est une fille. Écris le mot de la leçon pour ce traitement.',
-          accepted: ['discrimination', 'une discrimination', 'la discrimination'],
+          accepted: [
+            'discrimination',
+            'une discrimination',
+            'la discrimination',
+            'sexisme',
+            'le sexisme',
+            'du sexisme',
+          ],
           traps: [
             { text: 'préjugé', why: 'Le préjugé est l’idée. Ici, on veut le traitement injuste.' },
-            { text: 'sexisme', why: 'La leçon emploie un mot plus général.' },
+            { text: 'devoir', why: 'Un devoir est une chose à faire : ici, Inès est mal traitée.' },
           ],
           quote: PREJUGES,
           ...guide(
             'Repère ce que Lucas fait à Inès.',
-            'Cherche le mot pour : traiter moins bien quelqu’un à cause de ce qu’il est.',
+            'Retiens : traiter moins bien quelqu’un pour ce qu’il est, c’est injuste. Ici, Inès est écartée car elle est une fille.',
           ),
         },
         {
-          q: 'Lucas doit aussi respecter Inès. Écris le mot de la leçon : il respecte les … des autres.',
+          q: 'Complète avec un mot de la leçon : la loi garantit à Inès les mêmes … qu’à Lucas.',
           accepted: ['droits'],
           traps: [
             { text: 'préjugés', why: 'Un préjugé est une idée toute faite : il ne se partage pas ainsi.' },
@@ -801,7 +848,7 @@ const droitsDeTous: Notion = {
           quote: DROITS_AUTRES,
           ...guide(
             'Compare Inès et Lucas : ils ont la même valeur.',
-            'Cherche le mot de la leçon qui s’oppose à « devoirs ».',
+            'Retiens : chacun doit respecter ce que la loi garantit aux autres. Par exemple, Inès peut aller à l’école comme Lucas.',
           ),
         },
       ],
@@ -825,7 +872,7 @@ const droitsDeTous: Notion = {
           quote: POLITIQUES,
           ...guide(
             'Repère ce que Sarah pourra faire au bureau de vote.',
-            'Cherche le nom des droits qui servent à décider pour le pays.',
+            'Retiens : voter permet de participer aux décisions pour le pays. La leçon nomme cette famille de droits.',
           ),
         },
         {
@@ -839,7 +886,7 @@ const droitsDeTous: Notion = {
           from: VP_SURETE,
           ...guide(
             'Observe : la loi protège Sarah contre une arrestation.',
-            'Souviens-toi de la liste : liberté, propriété, et ce droit qui protège.',
+            'Retiens l’article 2 : liberté, propriété, résistance à l’oppression et un droit protecteur. Son nom commence comme « sûr ».',
           ),
         },
       ],
@@ -859,9 +906,9 @@ const communeElus: Notion = {
   sources: [VP_MAIRE.id],
   credit: CREDIT,
   memo: [
-    'Dans ta **commune**, les **électeurs** élisent les **conseillers municipaux**.',
-    'Ce **conseil municipal** élit ensuite le **maire**, un **élu** local.',
-    'Le maire représente l’État et s’occupe de l’**état civil**, de l’école, de l’environnement.',
+    'La **commune**, ville ou village, a des **conseillers municipaux** ; les **électeurs** les élisent pour six ans.',
+    'Ce **conseil municipal** élit le **maire**, un **élu** local ; il représente l’État ; il s’occupe de l’**état civil**, de l’école, de l’environnement.',
+    'Un **candidat** se présente à l’élection pour un **mandat**, le temps de son rôle ; des conseillers municipaux juniors découvrent ce rôle.',
   ],
   sens: [
     {
@@ -885,10 +932,14 @@ const communeElus: Notion = {
         ' et le représentant de l’État dans la commune.',
         ['local', 'municipal', 'communal'],
       ],
+      trou: [
+        'Pense à un mot qui veut dire « d’un lieu précis ».',
+        'Retiens : le maire est élu pour un lieu, pas pour tout le pays. Cherche un mot proche de « localité ».',
+      ],
       quote: MAIRE_ELU,
       ...guide(
         'Pense à la personne choisie par un vote pour ta commune.',
-        'Cherche la réponse qui dit à la fois « choisi » et « sur place ».',
+        'Retiens : le maire est choisi par un vote, près de chez toi. Par exemple, il dirige ta mairie.',
       ),
     },
     {
@@ -899,11 +950,15 @@ const communeElus: Notion = {
         { label: 'les lois du pays et la monnaie', why: 'Les lois du pays ne sont pas votées par le maire.' },
         { label: 'la météo, le cinéma et le football', why: 'La météo ne dépend de personne.' },
       ],
-      gap: ['Le maire s’occupe de l’état civil, de l’école et de l’', '.', ['environnement']],
+      gap: ['Le maire s’occupe de l’école. Pour protéger la nature, il agit pour l’', '.', ['environnement']],
+      trou: [
+        'Pense au mot pour la nature qui nous entoure.',
+        'Retiens trois domaines du maire : état civil, école et nature. Un parc propre protège ce qui nous entoure.',
+      ],
       quote: MAIRE_ROLE,
       ...guide(
         'Pense à ce qui concerne la vie proche : mairie, classes, nature.',
-        'Cherche les trois domaines de la vie dans ta commune.',
+        'Retiens trois exemples : une naissance notée à la mairie, l’école du village et un parc à protéger.',
       ),
     },
     {
@@ -918,11 +973,15 @@ const communeElus: Notion = {
         { label: 'les élèves de la commune', why: 'Les élèves ne votent pas à cette élection.' },
       ],
       gap: ['Le maire est élu par le conseil ', '.', ['municipal']],
+      trou: [
+        'Pense à l’adjectif qui vient du mot « commune ».',
+        'Retiens : ce conseil réunit les élus de la mairie. Son nom ressemble au mot « municipalité ».',
+      ],
       quote: MAIRE_CONSEIL,
       from: VP_MUNICIPALES,
       ...guide(
         'Pense au groupe d’élus de la commune.',
-        'Rappelle-toi les deux votes : les habitants d’abord, les élus ensuite.',
+        'Retiens les deux votes : les habitants élisent des conseillers. Puis ces conseillers, réunis, choisissent le maire parmi eux.',
       ),
     },
     {
@@ -938,11 +997,15 @@ const communeElus: Notion = {
         ' de la commune élisent les conseillers municipaux.',
         ecritures('électeurs', 'électrices', 'citoyens', 'habitants'),
       ],
+      trou: [
+        'Pense à ceux qui ont le droit de voter.',
+        'Retiens : ces personnes choisissent les conseillers par leur vote. Leur nom ressemble au mot « élection ».',
+      ],
       quote: HABITANTS,
       from: VP_MUNICIPALES,
       ...guide(
         'Pense aux adultes de la commune qui ont le droit de voter.',
-        'Cherche la réponse où beaucoup de personnes votent.',
+        'Retiens : les habitants qui votent choisissent les conseillers. Par exemple, une voisine majeure glisse son bulletin.',
       ),
     },
     {
@@ -954,11 +1017,15 @@ const communeElus: Notion = {
         { label: 'dix ans', why: 'La durée est plus courte.' },
       ],
       gap: ['Les conseillers municipaux sont élus pour ', ' ans (en chiffres).', ['6', 'six']],
+      trou: [
+        'Pense à un nombre plus grand que cinq.',
+        'Compte les classes : CP, CE1, CE2, CM1, CM2, 6e. Un conseiller reste élu autant d’années.',
+      ],
       quote: SIX_ANS,
       from: VP_MUNICIPALES,
       ...guide(
         'Pense à un temps limité, plus long qu’un an.',
-        'Rappelle-toi la durée du mandat des conseillers municipaux.',
+        'Compte les classes : CP, CE1, CE2, CM1, CM2, 6e. Les conseillers restent élus autant d’années.',
       ),
     },
     {
@@ -969,11 +1036,15 @@ const communeElus: Notion = {
         { label: 'elle achète sa place', why: 'Une place d’élu ne s’achète pas.' },
         { label: 'elle tire au sort', why: 'Les électeurs votent : ce n’est pas le hasard.' },
       ],
-      gap: ['Une personne qui se présente à une élection est un ', '.', ['candidat', 'candidate']],
+      gap: ['Une personne qui se présente à une élection est un ', '.', ['candidat']],
+      trou: [
+        'Pense au nom d’une personne avant le vote.',
+        'Retiens : elle n’est pas encore élue, elle demande des voix. Par exemple, un élève veut être délégué.',
+      ],
       quote: CANDIDATS,
       ...guide(
         'Pense à ce que fait une personne avant le vote.',
-        'Cherche l’action qui permet aux électeurs de la choisir.',
+        'Retiens : elle dit qu’elle veut être choisie, puis les habitants votent. Par exemple, madame Roux propose ses idées.',
       ),
     },
     {
@@ -987,12 +1058,16 @@ const communeElus: Notion = {
       gap: [
         'Des élèves découvrent la vie de la commune : ce sont des conseillers municipaux ',
         '.',
-        ['juniors', 'junior', 'jeunes', 'enfants'],
+        ['juniors', 'jeunes', 'enfants'],
+      ],
+      trou: [
+        'Pense au mot qui dit que ces élus ne sont pas adultes.',
+        'Retiens : ces élèves découvrent le rôle d’élu avant d’être adultes. Leur nom veut dire « plus jeunes ».',
       ],
       quote: JUNIORS,
       ...guide(
         'Pense à des élèves qui s’entraînent à participer à la vie de la commune.',
-        'Cherche ce que cette expérience leur apprend.',
+        'Imagine des enfants élus qui proposent un nouveau banc. Ainsi, ils découvrent comment un citoyen participe.',
       ),
     },
   ],
@@ -1017,7 +1092,10 @@ const communeElus: Notion = {
         { text: 'métier', why: 'Pour un élu, ce temps porte un nom précis.' },
       ],
       quote: CANDIDATS,
-      ...guide('Pense à la durée confiée par les électeurs.', 'Rappelle-toi : un élu garde son rôle un temps limité.'),
+      ...guide(
+        'Pense à la durée confiée par les électeurs.',
+        'Retiens : un élu garde son rôle un temps limité. Pour un conseiller municipal, ce temps dure six ans.',
+      ),
     },
     {
       q: 'Quel élu représente l’État dans la commune ? Écris son nom.',
@@ -1029,20 +1107,20 @@ const communeElus: Notion = {
       quote: MAIRE_ELU,
       ...guide(
         'Pense à la personne choisie pour diriger ta commune.',
-        'Cherche l’élu qui travaille à la tête de la mairie.',
+        'Retiens : cet élu dirige la mairie et représente l’État. Par exemple, il célèbre des mariages.',
       ),
     },
     {
       q: 'Des élèves découvrent le rôle d’élu. Complète : des conseillers municipaux …',
-      accepted: ['juniors', 'junior', 'jeunes', 'enfants'],
+      accepted: ['juniors', 'jeunes', 'enfants'],
       traps: [
         { text: 'adultes', why: 'Il s’agit d’enfants, pas d’adultes.' },
         { text: 'candidats', why: 'Un candidat se présente à une élection d’adultes.' },
       ],
       quote: JUNIORS,
       ...guide(
-        'Pense à l’expérience proposée à l’école ou en ville.',
-        'Rappelle-toi le nom de cette expérience pour les enfants.',
+        'Pense à l’expérience proposée avant l’âge adulte.',
+        'Retiens : ces élèves s’entraînent à participer à la vie de la commune. Leur nom veut dire « plus jeunes ».',
       ),
     },
     {
@@ -1054,7 +1132,10 @@ const communeElus: Notion = {
       ],
       quote: MAIRE_PARMI,
       from: VP_MAIRE,
-      ...guide('Pense au groupe d’élus de ta commune.', 'Cherche le groupe que les habitants ont élu.'),
+      ...guide(
+        'Pense aux élus réunis à la mairie.',
+        'Retiens les deux votes : les habitants élisent ces élus. Réunis en groupe, ils choisissent ensuite le maire.',
+      ),
     },
     {
       q: 'Madame Roux se présente à l’élection de sa commune. Écris ce qu’elle est avant le vote.',
@@ -1064,17 +1145,30 @@ const communeElus: Notion = {
         { text: 'maire', why: 'On devient maire après les votes.' },
       ],
       quote: CANDIDATS,
-      ...guide('Pense à une personne qui demande des voix.', 'Rappelle-toi le mot pour une personne qui se présente.'),
+      ...guide(
+        'Pense à une personne qui demande des voix.',
+        'Retiens : avant le vote, elle n’est pas encore élue. Comme un élève qui se présente, elle propose ses idées.',
+      ),
     },
     {
       q: 'Quel mot désigne une ville ou un village qui a sa mairie ? Écris-le.',
-      accepted: ['commune', 'la commune', 'une commune'],
+      accepted: ecritures(
+        'commune',
+        'la commune',
+        'une commune',
+        'municipalité',
+        'la municipalité',
+        'une municipalité',
+      ),
       traps: [
         { text: 'département', why: 'Un département réunit de nombreux villages et villes.' },
         { text: 'région', why: 'Une région est bien plus grande.' },
       ],
       quote: ELUS_LOCAUX,
-      ...guide('Pense au mot qui désigne ton village ou ta ville.', 'Rappelle-toi : le maire en est à la tête.'),
+      ...guide(
+        'Pense au mot qui désigne ton village ou ta ville.',
+        'Retiens : chaque village ou ville a un maire à sa tête. Cherche le mot écrit au début de la leçon.',
+      ),
     },
   ],
   docs: [
@@ -1096,11 +1190,22 @@ const communeElus: Notion = {
           ],
           quote: MAIRE_PARMI,
           from: VP_MAIRE,
-          ...guide('Observe qui a choisi monsieur Bernard.', 'Cherche le nom de l’élu à la tête d’une commune.'),
+          ...guide(
+            'Observe qui a choisi monsieur Bernard.',
+            'Retiens : le conseil municipal élit une personne parmi ses élus. Cette personne dirige la commune et la mairie.',
+          ),
         },
         {
           q: 'Les habitants ont voté. Écris le mot de la leçon pour les personnes qui ont ce droit.',
-          accepted: ecritures('électeurs', 'les électeurs', 'électrices', 'électeur', 'votants'),
+          accepted: ecritures(
+            'électeurs',
+            'les électeurs',
+            'électrices',
+            'électeur',
+            'votants',
+            'citoyens',
+            'les citoyens',
+          ),
           traps: [
             { text: 'candidats', why: 'Les candidats se présentent : ici, on cherche ceux qui votent.' },
             { text: 'élus', why: 'Les élus sont choisis : on cherche ceux qui choisissent.' },
@@ -1109,7 +1214,7 @@ const communeElus: Notion = {
           from: VP_MUNICIPALES,
           ...guide(
             'Pense aux adultes qui glissent un bulletin.',
-            'Rappelle-toi le nom de ceux qui ont le droit de voter.',
+            'Retiens : ceux qui ont le droit de voter ont un nom. Il ressemble au mot « élection ».',
           ),
         },
       ],
@@ -1131,18 +1236,24 @@ const communeElus: Notion = {
             { text: 'école', why: 'Le composteur est près de l’école, mais il aide la nature.' },
           ],
           quote: MAIRE_ROLE,
-          ...guide('Rappelle-toi les trois domaines du maire.', 'Cherche celui qui concerne la nature et les déchets.'),
+          ...guide(
+            'Rappelle-toi les trois domaines du maire.',
+            'Retiens : état civil, école et un domaine lié à la nature. Trier les restes de légumes la protège.',
+          ),
         },
         {
           q: 'Les élus discutent ensemble. Écris le nom de leur groupe, dans la commune.',
-          accepted: ['conseil municipal', 'le conseil municipal'],
+          accepted: ['conseil municipal', 'le conseil municipal', 'conseil', 'le conseil'],
           traps: [
             { text: 'Parlement', why: 'Le Parlement travaille pour tout le pays.' },
             { text: 'état civil', why: 'L’état civil note les naissances et les mariages.' },
           ],
           quote: MAIRE_PARMI,
           from: VP_MAIRE,
-          ...guide('Pense aux élus réunis à la mairie.', 'Cherche le nom du groupe que les habitants ont élu.'),
+          ...guide(
+            'Pense aux élus réunis à la mairie.',
+            'Retiens : les habitants élisent des conseillers. Ces élus discutent ensemble en groupe, par exemple d’un composteur.',
+          ),
         },
       ],
     },
@@ -1151,12 +1262,13 @@ const communeElus: Notion = {
       lines: [
         'Ce matin, le petit frère d’Aya est né.',
         'Son père va à la mairie pour déclarer la naissance.',
+        'La naissance est écrite dans un registre, un cahier officiel.',
         'Le maire est responsable de ce registre.',
         'Le maire représente aussi quelque chose dans la commune.',
       ],
       qs: [
         {
-          q: 'La mairie note cette naissance. Écris les deux mots du registre utilisé.',
+          q: 'Ce registre de la mairie a un nom en deux mots. Écris-les.',
           accepted: ecritures('état civil', 'l’état civil', 'registre d’état civil'),
           traps: [
             { text: 'conseil municipal', why: 'Le conseil municipal réunit les élus.' },
@@ -1164,7 +1276,10 @@ const communeElus: Notion = {
           ],
           quote: MAIRE_ACTES,
           from: VP_MAIRE,
-          ...guide('Pense au service qui note les naissances.', 'Rappelle-toi : le maire est officier de ce service.'),
+          ...guide(
+            'Pense au service qui note les naissances.',
+            'Retiens : le maire est responsable des actes de naissance, de mariage et de décès. Ce registre porte un nom.',
+          ),
         },
         {
           q: 'Dans sa commune, le maire représente aussi quoi ? Écris : il représente l’…',
@@ -1176,7 +1291,7 @@ const communeElus: Notion = {
           quote: MAIRE_ELU,
           ...guide(
             'Pense au pays tout entier, présent dans la commune.',
-            'Cherche le mot que la leçon écrit avec une majuscule.',
+            'Retiens : le maire agit pour sa commune et aussi pour le pays. Par exemple, il organise les élections.',
           ),
         },
       ],
@@ -1195,9 +1310,9 @@ const leVote: Notion = {
   programme: PROGRAMME,
   credit: CREDIT,
   memo: [
-    'Voter est un **droit** et un **devoir civique**.',
-    'Les **électeurs** choisissent des **représentants** qui décident en leur nom.',
-    'Le peuple a la **souveraineté** : voter fait vivre la **démocratie**.',
+    'Voter est un **droit** et un **devoir civique**, dit la carte électorale ; un citoyen **éligible** peut être **candidat**.',
+    'La **Constitution** donne la **souveraineté** au peuple ; les **électeurs** choisissent des **représentants**, qui font les lois ; ils participent ainsi aux décisions.',
+    'Voter fait vivre la **démocratie** ; l’**élection** présidentielle choisit le chef de l’État, comme une classe élit son **délégué**.',
   ],
   sens: [
     {
@@ -1217,11 +1332,15 @@ const leVote: Notion = {
         { label: 'au plus riche', why: 'La richesse ne donne pas ce pouvoir.' },
       ],
       gap: ['La souveraineté nationale appartient au ', '.', ['peuple']],
+      trou: [
+        'Pense à tous les citoyens réunis.',
+        'Retiens la Constitution : ce pouvoir n’est pas à une seule personne. Il est à tout l’ensemble du pays.',
+      ],
       quote: SOUVERAINETE,
       from: CONSTITUTION,
       ...guide(
         'Pense à l’ensemble des habitants d’un pays qui décident.',
-        'Cherche la réponse qui ne donne ce pouvoir à personne tout seul.',
+        'Retiens la Constitution : ce pouvoir n’est pas à une seule personne. Tous les citoyens ensemble le possèdent.',
       ),
     },
     {
@@ -1233,10 +1352,14 @@ const leVote: Notion = {
         { label: 'un métier', why: 'Voter n’est pas un travail payé.' },
       ],
       gap: ['Voter est un droit, c’est aussi un ', ' civique.', ['devoir']],
+      trou: [
+        'Pense à ce que la carte électorale ajoute au droit.',
+        'Retiens : voter est permis, et c’est aussi à faire pour tous. La leçon oppose ce mot à « droit ».',
+      ],
       quote: DEVOIR_CIVIQUE,
       ...guide(
         'Pense à la phrase écrite sur la carte électorale.',
-        'Cherche ce que fait un bon citoyen pour la vie en commun.',
+        'Lis cette phrase : « Voter est un droit, c’est aussi un devoir civique. » Voter sert la vie en commun.',
       ),
     },
     {
@@ -1247,15 +1370,15 @@ const leVote: Notion = {
         { label: 'le maire tout seul', why: 'Le maire ne fait pas les lois du pays.' },
         { label: 'les commerçants seulement', why: 'Les commerçants votent comme les autres citoyens.' },
       ],
-      gap: [
-        'Les électeurs choisissent leurs ',
-        ', qui élaborent les lois.',
-        ecritures('représentants', 'élus', 'députés'),
+      gap: ['Les électeurs choisissent leurs ', ', qui font les lois.', ecritures('représentants', 'élus', 'députés')],
+      trou: [
+        'Pense à ceux qui décident à la place des électeurs.',
+        'Retiens : on les élit pour parler au nom des autres. Par exemple, le délégué représente la classe.',
       ],
       quote: ELECTEURS,
       ...guide(
         'Pense aux personnes qui ont le droit de voter.',
-        'Remarque : elles choisissent ceux qui votent les lois.',
+        'Remarque : elles élisent des représentants, qui font les lois. Ainsi, les lois partent de leur vote.',
       ),
     },
     {
@@ -1267,10 +1390,14 @@ const leVote: Notion = {
         { label: 'de ne plus payer d’impôt', why: 'Payer l’impôt reste un devoir.' },
       ],
       gap: ['Le droit de vote permet de participer aux ', ' de la vie publique.', ecritures('décisions', 'choix')],
+      trou: [
+        'Pense à ce que l’on prend quand on tranche une question.',
+        'Imagine : la classe vote pour une sortie et décide. Pour le pays, les adultes font de même.',
+      ],
       quote: POLITIQUES,
       ...guide(
         'Pense à ce que ta voix change quand la classe vote.',
-        'Cherche la réponse qui parle de choisir ensemble.',
+        'Imagine la classe qui vote pour une sortie. Chaque voix compte ; les adultes participent ainsi pour le pays.',
       ),
     },
     {
@@ -1282,10 +1409,14 @@ const leVote: Notion = {
         { label: 'ils changent la devise', why: 'Voter ne change pas la devise.' },
       ],
       gap: ['Un pays où les citoyens participent aux décisions vit en ', '.', ecritures('démocratie', 'république')],
+      trou: [
+        'Pense à une façon de gouverner avec le vote.',
+        'Retiens : par leur vote, les citoyens la font bien fonctionner. Son nom commence comme « démo ».',
+      ],
       quote: BON_FONCTIONNEMENT,
       ...guide(
-        'Pense à un pays où les citoyens participent aux décisions.',
-        'Cherche la réponse qui dit à quoi le vote est utile pour tous.',
+        'Pense à ce que le vote apporte à tout le pays.',
+        'Retiens : par leur vote, les citoyens assurent le bon fonctionnement de la démocratie. Voter la fait vivre.',
       ),
     },
     {
@@ -1297,10 +1428,14 @@ const leVote: Notion = {
         { label: 'le choix de la maîtresse seule', why: 'Une élection fait voter les élèves.' },
       ],
       gap: ['À l’école, les élèves élisent leur ', ' de classe.', ecritures('délégué', 'déléguée')],
+      trou: [
+        'Pense à l’élève qui parle pour les autres.',
+        'Imagine : la classe vote, puis un élève la représente. Par exemple, il porte une demande aux adultes.',
+      ],
       quote: DELEGUE,
       ...guide(
         'Pense à un vote que les élèves organisent pour la classe.',
-        'Cherche l’élection de l’élève qui parle pour les autres.',
+        'Imagine : des élèves se présentent, la classe vote, puis on compte les voix. Le président est aussi élu.',
       ),
     },
   ],
@@ -1319,7 +1454,7 @@ const leVote: Notion = {
   libres: [
     {
       q: 'Des personnes élues décident au nom des citoyens. Écris le mot de la leçon : leurs …',
-      accepted: ecritures('représentants', 'représentant', 'élus', 'les représentants'),
+      accepted: ecritures('représentants', 'élus'),
       traps: [
         { text: 'voisins', why: 'Les voisins ne sont pas élus pour décider.' },
         { text: 'candidats', why: 'Les candidats se présentent avant le vote.' },
@@ -1327,7 +1462,7 @@ const leVote: Notion = {
       quote: ELECTEURS,
       ...guide(
         'Pense à ceux qui parlent à la place des autres.',
-        'Rappelle-toi : les électeurs les choisissent par leur vote.',
+        'Retiens : les électeurs les choisissent par leur vote. Par exemple, des députés votent les lois à leur place.',
       ),
     },
     {
@@ -1338,7 +1473,10 @@ const leVote: Notion = {
         { text: 'candidate', why: 'Avoir le droit ne suffit pas : candidate veut dire qu’on se présente.' },
       ],
       quote: POLITIQUES,
-      ...guide('Pense au mot pour « qui peut être élu ».', 'Rappelle-toi l’adjectif lié au droit de se présenter.'),
+      ...guide(
+        'Pense à une personne qui a le droit d’être choisie.',
+        'Retiens : avoir ce droit ne veut pas dire se présenter. Cherche l’adjectif de la même famille qu’« élection ».',
+      ),
     },
     {
       q: 'Trois élèves se présentent à une élection. Écris le nom qu’on leur donne.',
@@ -1347,8 +1485,11 @@ const leVote: Notion = {
         { text: 'élus', why: 'Le vote n’a pas encore eu lieu.' },
         { text: 'électeurs', why: 'Les électeurs votent : ici, les élèves se présentent.' },
       ],
-      quote: DELEGUE,
-      ...guide('Pense à ce qu’ils font : ils se proposent.', 'Rappelle-toi leur nom, avant le résultat du vote.'),
+      quote: CANDIDATS,
+      ...guide(
+        'Pense à ce qu’ils font : ils se proposent.',
+        'Retiens leur nom, avant le résultat du vote. Par exemple, trois élèves veulent être délégués.',
+      ),
     },
     {
       q: 'La Constitution dit que ce pouvoir appartient au peuple. Complète : la … nationale.',
@@ -1359,7 +1500,10 @@ const leVote: Notion = {
       ],
       quote: SOUVERAINETE,
       from: CONSTITUTION,
-      ...guide('Pense au pouvoir de décider pour le pays.', 'Rappelle-toi le mot de la Constitution pour ce pouvoir.'),
+      ...guide(
+        'Pense au pouvoir de décider pour le pays.',
+        'Retiens la Constitution : ce pouvoir appartient au peuple. Son nom vient du mot « souverain », celui qui décide.',
+      ),
     },
     {
       q: 'Comment s’appelle l’élection qui choisit le président ? Écris : l’élection …',
@@ -1368,8 +1512,11 @@ const leVote: Notion = {
         { text: 'municipale', why: 'L’élection municipale choisit les élus de la commune.' },
         { text: 'des délégués', why: 'Les délégués sont élus à l’école.' },
       ],
-      quote: DELEGUE,
-      ...guide('Pense à l’élection du chef de l’État.', 'Rappelle-toi : l’élection des délégués aide à la comprendre.'),
+      quote: CHEF,
+      ...guide(
+        'Pense à l’élection du chef de l’État.',
+        'Retiens : en France, le chef de l’État est le président, et il est élu. Forme un adjectif avec « président ».',
+      ),
     },
     {
       q: 'En République, à qui appartient la souveraineté ? Écris : au …',
@@ -1382,30 +1529,31 @@ const leVote: Notion = {
       from: CONSTITUTION,
       ...guide(
         'Pense à l’ensemble des citoyens d’un pays.',
-        'Rappelle-toi la phrase de la Constitution sur ce pouvoir.',
+        'Retiens la Constitution : aucune personne seule n’a ce pouvoir. Il appartient à tous les citoyens réunis.',
       ),
     },
   ],
   docs: [
     {
-      title: 'Le courrier de la mère de Clara',
+      title: 'La carte de la mère de Clara',
       lines: [
-        'La mère de Clara reçoit un papier officiel pour voter.',
+        'La mère de Clara montre à sa fille une carte officielle.',
+        'Dessus, une phrase commence par « Voter est un droit ».',
         'Clara demande : « Pourquoi voter ? »',
         'Sa mère répond : « Pour choisir ceux qui décident pour tous. »',
       ],
       qs: [
         {
-          q: 'Écris le nom de ce papier officiel.',
+          q: 'Écris le nom de cette carte officielle.',
           accepted: ecritures('carte électorale', 'la carte électorale', 'carte d’électeur', 'carte d’électrice'),
           traps: [
-            { text: 'carte d’identité', why: 'Elle prouve qui tu es : on veut le papier pour voter.' },
+            { text: 'carte d’identité', why: 'Elle prouve qui tu es : on veut la carte liée au vote.' },
             { text: 'bulletin', why: 'Le bulletin est le papier du choix, mis dans la boîte.' },
           ],
           quote: DEVOIR_CIVIQUE,
           ...guide(
-            'Pense à ce qu’un électeur reçoit avant de voter.',
-            'Rappelle-toi la mention écrite sur ce papier : un droit et un devoir.',
+            'Pense à la carte liée au droit de vote.',
+            'Retiens : une carte officielle porte la phrase sur le droit et le devoir. Son nom ressemble à « électeur ».',
           ),
         },
         {
@@ -1416,7 +1564,10 @@ const leVote: Notion = {
             { text: 'civil', why: 'Un droit civil ne demande pas de voter.' },
           ],
           quote: POLITIQUES,
-          ...guide('Pense aux familles de droits.', 'Cherche celle qui sert à décider pour le pays.'),
+          ...guide(
+            'Pense aux familles de droits.',
+            'Retiens : voter permet de participer aux décisions pour le pays. Ce n’est ni un droit à l’école, ni aux soins.',
+          ),
         },
       ],
     },
@@ -1438,17 +1589,23 @@ const leVote: Notion = {
             { text: 'élu', why: 'Un élu a été choisi : Théo, lui, choisit.' },
           ],
           quote: ELECTEURS,
-          ...guide('Observe ce que fait Théo avec son papier.', 'Pense au nom donné à une personne qui vote.'),
+          ...guide(
+            'Observe ce que fait Théo avec son papier.',
+            'Retiens : celui qui vote choisit parmi les candidats. Son nom ressemble au mot « élection ».',
+          ),
         },
         {
-          q: 'Écris le nom de l’élève qui aura le plus de voix : le … de classe.',
-          accepted: ecritures('délégué', 'le délégué'),
+          q: 'Complète le titre : l’élève qui a le plus de voix devient … de classe.',
+          accepted: ecritures('délégué', 'déléguée'),
           traps: [
             { text: 'maire', why: 'Un maire dirige une commune, pas une classe.' },
             { text: 'président', why: 'Un président dirige le pays, pas une classe.' },
           ],
           quote: DELEGUE,
-          ...guide('Pense à l’élève qui parle pour la classe.', 'Rappelle-toi le nom de l’élu de la classe.'),
+          ...guide(
+            'Pense à l’élève qui parle pour la classe.',
+            'Retiens : la classe vote pour élire un élève. Il représente ses camarades, par exemple devant les adultes.',
+          ),
         },
       ],
     },
@@ -1472,7 +1629,7 @@ const leVote: Notion = {
           quote: ELECTEURS,
           ...guide(
             'Pense à la règle que tout le pays doit respecter.',
-            'Rappelle-toi le nom des règles votées pour tout le pays.',
+            'Retiens : des élus la discutent, puis la votent. Par exemple, rouler à droite est une telle règle.',
           ),
         },
         {
@@ -1485,7 +1642,7 @@ const leVote: Notion = {
           quote: DEVOIR_CIVIQUE,
           ...guide(
             'Pense à la phrase écrite sur la carte électorale.',
-            'Cherche ce que fait un bon citoyen pour la vie en commun.',
+            'Lis cette phrase : « Voter est un droit, c’est aussi… » Ces mots parlent de ce qu’on doit faire pour tous.',
           ),
         },
       ],
