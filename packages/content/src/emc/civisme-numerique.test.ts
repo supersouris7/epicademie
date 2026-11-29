@@ -118,6 +118,13 @@ describe('emc cm1 — Civisme numérique', () => {
   });
 
   it.each([
+    ['emcm1-regles-en-ligne', 4, 'Adam ramasse', 'commence par « civ » et finit par « isme »'],
+    ['emcm1-respect-en-ligne', 5, 'Un seul message', 'commence par « cyber »'],
+  ] as const)('%s niveau %i « %s » : l’énoncé borne la réponse', (id, level, mark, bound) => {
+    expect(questions(id, level, 300).find((x) => x.prompt.includes(mark))!.prompt).toContain(bound);
+  });
+
+  it.each([
     ['emcm1-chercher-information', 4, 'Tu écris un message', ['émetteur', 'expéditeur', 'l’autrice']],
     ['emcm1-chercher-information', 4, 'Une camarade', ['récepteur', 'le destinataire', 'la réceptrice']],
     ['emcm1-regles-en-ligne', 4, 'Jade', ['civilité', 'civilite', 'de la civilité']],
@@ -136,6 +143,8 @@ describe('emc cm1 — Civisme numérique', () => {
     ['emcm1-chercher-information', 5, 'Les familles', 'récepteurs', ['le récepteur']],
     ['emcm1-respect-en-ligne', 3, 'faire preuve', 'civilité', ['civisme', 'respect', 'politesse']],
     ['emcm1-regles-en-ligne', 5, 'Malo suit', 'civilité', ['civisme']],
+    ['emcm1-regles-en-ligne', 4, 'Adam ramasse', 'civisme', ['altruisme']],
+    ['emcm1-respect-en-ligne', 5, 'Un seul message', 'cyberviolence', ['cyberharcèlement']],
     ['emcm1-signaler', 3, 'savoir', 'reconnaître', ['voir', 'repérer']],
     ['emcm1-signaler', 3, 'on le reconnaît', 'alerte', ['prévient', 'signale']],
     ['emcm1-signaler', 4, 'Une image', 'alerte', ['appelle', 'avertis']],

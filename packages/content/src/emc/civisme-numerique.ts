@@ -286,7 +286,7 @@ const reglesEnLigne: Notion = {
     libre(
       prog(EN_LIGNE),
       [
-        'Adam ramasse un papier pour que tous profitent de la cour. De quoi fait-il preuve ? Écris le mot qui finit par « isme ».',
+        'Adam ramasse un papier pour que tous profitent de la cour. De quoi fait-il preuve ? Écris le mot qui commence par « civ » et finit par « isme ».',
         ecritures(...nom('civisme', 'le', 'du', 'de')),
       ],
       [
@@ -1062,16 +1062,16 @@ const respectEnLigne: Notion = {
         libre(
           prog(CYBER),
           [
-            'Chaque moquerie passe par un écran et blesse. Écris le nom d’une telle violence, en un mot.',
+            'Un seul message blessant passe par un écran. Écris le nom de cette violence, qui commence par « cyber ».',
             CYBERVIOLENCES,
           ],
           [
             ['civilité', 'La civilité est polie. Ces messages blessent.'],
-            ['dispute', 'Une dispute peut arriver sans écran. Ici, on blesse avec un écran.'],
+            ['cyberharcèlement', 'Le harcèlement se répète. Ici, on parle d’un seul message.'],
           ],
           {
-            explain: 'Chaque moquerie est une cyberviolence.',
-            etapes: ['Observe par où passent les moqueries.', 'Écris un seul mot qui commence par « cyber ».'],
+            explain: 'Ce message est une cyberviolence.',
+            etapes: ['Observe par où passe ce message.', 'Écris un seul mot qui commence par « cyber ».'],
           },
         ),
       ],
