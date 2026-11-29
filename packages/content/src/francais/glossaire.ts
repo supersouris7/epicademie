@@ -2070,6 +2070,20 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'je viendrais',
   },
   {
+    id: 'attenuation',
+    word: 'atténuation',
+    forms: ['atténuations'],
+    definition: 'Façon de dire les choses plus doucement.',
+    example: '« Je voudrais » est plus doux que « Je veux ».',
+  },
+  {
+    id: 'aspect-verbal',
+    word: 'aspect',
+    forms: [],
+    definition: 'En grammaire : la façon dont un verbe montre le déroulement d’une action.',
+    example: '« Il dormait » : action en cours. « Il a dormi » : action achevée.',
+  },
+  {
     id: 'aspect-borne',
     word: 'aspect borné',
     forms: ['bornée'],

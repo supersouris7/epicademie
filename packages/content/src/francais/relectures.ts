@@ -407,4 +407,6 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f6-coi', version: 2, lot: 'rp-fr-6e-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f6-complements-circonstanciels', version: 2, lot: 'rp-fr-6e-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f6-construction-verbe', version: 2, lot: 'rp-fr-6e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f4-valeurs-conditionnel', version: 1, lot: 'fr-4e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f4-accord-determinant-indefini', version: 1, lot: 'fr-4e-05', date: '2026-11-29', verdict: 'ok' },
 ];

@@ -72,6 +72,7 @@ const NOM_NOMBRE = { sg: 'singulier', pl: 'pluriel' } as const;
 const etapesGroupe = (d: NomDeterminant, g: Groupe) => [
   `Repère « ${detAu(d, g.genre)} » : ce déterminant demande le ${NOM_NOMBRE[DETERMINANTS[d].nombre]}.`,
   `Cherche le genre du nom « ${g.nom[0]} » : ${g.genre === 'm' ? 'masculin' : 'féminin'}.`,
+  'Mets le nom puis l’adjectif à ce genre et ce nombre.',
 ];
 
 function qcmGroupe(rng: Rng, d: NomDeterminant, g: Groupe, nombre: number): QuestionDraft {
@@ -87,8 +88,11 @@ function indefiniDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
     case 1:
       return qcmGroupe(rng, rng.pick(['chaque', 'plusieurs'] as const), rng.pick(GROUPES), 3);
-    case 2:
-      return qcmGroupe(rng, rng.pick(['certains', 'aucun', 'quelques'] as const), rng.pick(GROUPES), 4);
+    case 2: {
+      const d = rng.pick(['certains', 'aucun', 'quelques'] as const);
+      // Seuls les noms qui offrent trois erreurs différentes donnent quatre propositions.
+      return qcmGroupe(rng, d, rng.pick(GROUPES.filter((x) => fauxGroupes(d, x).length >= 3)), 4);
+    }
     case 3: {
       const d = rng.pick(NOMS_DET);
       // L'adjectif à écrire diffère toujours de la forme donnée dans la consigne.
@@ -374,7 +378,7 @@ const etapesParticipe = (x: Pronominale) => [
   `Repère le verbe « ${pronominal(x.verbe)} » et son sujet.`,
   CHERCHE_REGLE[x.regle],
   x.regle === 'cod-apres' || x.regle === 'coi'
-    ? 'Écris donc le participe au masculin singulier.'
+    ? 'Écris le participe sans accord : n’ajoute rien pour le genre ou le nombre.'
     : `Mets donc le participe au ${at(NOM_RANG, x.sujet)}.`,
 ];
 
@@ -471,7 +475,7 @@ export const F4_ACCORDS: readonly Skill[] = [
     title: 'Le sujet de plusieurs personnes',
     memo: [
       'Si le sujet contient « moi », le verbe suit « nous » : « Lui et moi partons. »',
-      'S’il contient « toi » sans « moi », il suit « vous ». Sinon, il se met à la 3e **personne** du pluriel.',
+      'S’il contient « toi » ou « vous » sans « moi », il suit « vous ». Sinon, il se met à la 3e **personne** du pluriel.',
     ],
     faits: faitsAccords4e('sujet-programme', 'moi-coordonne', 'moi-lui', 'vous-troisieme', 'toi-avez', 'vous-histoire'),
     sens: SENS_ACCORDS_4E.personnes,

@@ -78,11 +78,11 @@ const WHY_COND: Readonly<Record<ValeurCond, string>> = {
   imaginaire: 'Un monde imaginaire se construit dans un jeu ou un rêve.',
 };
 const REGARDE_COND: Readonly<Record<ValeurCond, string>> = {
-  futur: 'Remarque le verbe au passé placé avant « que ».',
-  hypothese: 'Cherche la condition qui commence par « si ».',
-  information: 'Cherche d’où vient l’information : « selon » ou « d’après ».',
-  politesse: 'Demande-toi si la personne demande poliment quelque chose.',
-  imaginaire: 'Demande-toi si la phrase invente un jeu ou un rêve.',
+  futur: 'Trouve le verbe au passé avant « que » : l’action annoncée vient après lui.',
+  hypothese: 'Cherche la condition avec « si » : le verbe dit ce qui arriverait alors.',
+  information: 'Cherche « selon » ou « d’après » : la personne qui parle n’a pas vérifié l’information.',
+  politesse: 'Demande-toi si la personne demande quelque chose : ce verbe rend la demande plus douce.',
+  imaginaire: 'Demande-toi si la phrase invente un jeu ou un rêve : rien n’est réel.',
 };
 const etapesCond = (c: PhraseCond) => [
   `Observe le verbe « ${c.verbe} » : il est au conditionnel.`,
@@ -133,7 +133,7 @@ function conditionnelDraft(rng: Rng, level: Level): QuestionDraft {
           [p.imparfait, 'L’imparfait ne montre pas que l’action vient après.'],
         ],
         {
-          prompt: `Écris le verbe qui manque : « ${p.debut} …${suite} »`,
+          prompt: `Mets au passé la phrase de départ. Écris le verbe qui manque : « ${p.debut} …${suite} »`,
           figure: texte([`Au présent : ${p.present}`], 'La phrase de départ'),
           hint: 'Le premier verbe passe au passé : le futur change aussi de forme.',
           etapes: [
@@ -178,7 +178,7 @@ function conditionnelDraft(rng: Rng, level: Level): QuestionDraft {
           figure: texte(lignes.map((l) => l.phrase)),
           hint: 'Attention : une ligne peut contenir un futur et non un conditionnel.',
           etapes: [
-            'Compare les terminaisons : « je viendrai » est un futur, « je viendrais » non.',
+            'Compare les terminaisons : « je chanterai » est un futur, « je chanterais » un conditionnel.',
             'Repère les indices : « si », « selon », un verbe au passé.',
             'Demande-toi si les phrases restantes demandent ou imaginent.',
           ],
@@ -262,7 +262,7 @@ function aspectDraft(rng: Rng, level: Level): QuestionDraft {
             ? 'Recopie le verbe dont l’aspect est non borné.'
             : 'Recopie le verbe dont l’aspect est borné.',
           figure: texte([m.phrase]),
-          hint: 'Deux temps se côtoient : l’imparfait et le passé simple.',
+          hint: 'La phrase mélange deux temps : l’imparfait et le passé simple.',
           etapes: [
             'Repère les deux verbes conjugués de la phrase.',
             enCours
@@ -278,15 +278,15 @@ function aspectDraft(rng: Rng, level: Level): QuestionDraft {
       return saisie(
         ecritures(a.compose, `${sujet.toLowerCase()} ${a.compose}`),
         [
-          [a.verbeSimple, 'Ce temps simple montre l’action encore en cours.'],
+          [a.verbeSimple, 'Ce temps simple ne montre pas que l’action est achevée.'],
           [a.autre, 'Cette forme composée change aussi l’époque de l’action.'],
         ],
         {
           prompt: `Écris le verbe « ${a.infinitif} » à l’aspect accompli : « ${sujet} …${a.suite ? `${a.suite}.` : ''} »`,
-          figure: texte([a.simple], 'L’action en cours'),
+          figure: texte([a.simple], 'La phrase au temps simple'),
           hint: 'Garde la même époque et passe au temps composé qui correspond.',
           etapes: [
-            `Repère le temps simple de « ${a.verbeSimple} ».`,
+            `Nomme le temps de « ${a.verbeSimple} ».`,
             'Mets l’auxiliaire « avoir » à ce même temps.',
             `Ajoute le participe passé de « ${a.infinitif} ».`,
           ],
@@ -439,7 +439,7 @@ function subjonctifDraft(rng: Rng, level: Level): QuestionDraft {
           hint: 'Une ligne ne contient pas de subjonctif : compare les formes.',
           etapes: [
             'Vérifie chaque verbe : subjonctif ou indicatif ?',
-            'Remplace le verbe par « faire » : « fasse » signale un subjonctif.',
+            'Remplace le verbe par « faire » : « fasse » ou « fassions » signalent un subjonctif.',
             'Demande-toi l’attitude : espoir, déception, hésitation, commande ou attente.',
           ],
         },
@@ -514,7 +514,7 @@ const ecrituresVerbe = (c: Cible): string[] => ecritures(c.forme, avecPronom(c.s
 
 const etapesVerbe = (c: Cible) => [
   `Cherche la personne : « ${c.sujet} » désigne ${NOM_PERSONNE[PERSONNE_DE[c.sujet]]}.`,
-  `Pense au radical de « ${c.verbe} » au temps demandé : ${NOM_TEMPS[c.temps]}.`,
+  `Conjugue le verbe « ${c.verbe} » (${NOM_TEMPS[c.temps]}) jusqu’à cette personne.`,
 ];
 
 function qcmVerbe(rng: Rng, c: Cible, nombre: number, temps: readonly Temps[], hint: string): QuestionDraft {
@@ -619,7 +619,7 @@ export const F4_MODES: readonly Skill[] = [
     id: 'f4-aspect',
     title: 'L’aspect : borné ou non, accompli ou non',
     memo: [
-      'L’**aspect borné** montre l’action en entier : le passé simple. L’**aspect non borné** la montre en cours : l’imparfait.',
+      'L’**aspect** est la façon de montrer une action. Le passé simple la montre en entier (**aspect borné**), l’imparfait en cours (**aspect non borné**).',
       'Un temps composé montre l’**aspect accompli** : « Il a plu. »',
     ],
     faits: faitsModes4e('aspect-programme', 'aspect-duree', 'aspect-borne', 'aspect-accompli', 'aspect-latin'),

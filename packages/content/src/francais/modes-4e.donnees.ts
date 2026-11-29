@@ -348,7 +348,7 @@ export const CONDITIONNELS: readonly PhraseCond[] = [
   poli('Voudriez-vous patienter un instant ?', 'Voudriez'),
   imag('On serait des pirates et ce banc serait notre navire.', 'serait'),
   imag('Pour jouer, tu serais la reine et moi le garde.', 'serais'),
-  imag('On dirait que le salon serait une jungle.', 'serait'),
+  imag('Jouons : le salon serait une jungle.', 'serait'),
   imag('Dans notre jeu, je serais astronaute et tu piloterais la fusée.', 'piloterais'),
   imag('Dans mon rêve, nous habiterions un château au milieu des nuages.', 'habiterions'),
   imag('Pour notre jeu, le tapis serait la mer et les coussins seraient des îles.', 'seraient'),
