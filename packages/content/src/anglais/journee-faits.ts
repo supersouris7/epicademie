@@ -150,7 +150,7 @@ export const ROUTINES: readonly Routine[] = [
   ),
   routine(
     ['go home', 'rentrer à la maison', 'Je rentre à la maison.', 'go hom'],
-    ['go back home', 'come home', 'come back home', 'get home'],
+    ['go back home', 'come home', 'come back home', 'get home', 'get back home', 'return home'],
     ['I go', '.', ['home', 'back home'], 'to home', 'Devant « home », pas de « to » : on dit « go home ».'],
   ),
   routine(
@@ -160,7 +160,18 @@ export const ROUTINES: readonly Routine[] = [
   ),
   routine(
     ['have dinner', 'dîner', 'Je dîne.', 'have diner'],
-    ['eat dinner', 'have my dinner', 'eat my dinner', 'have supper', 'eat supper', 'have tea'],
+    [
+      'eat dinner',
+      'have my dinner',
+      'eat my dinner',
+      'have supper',
+      'eat supper',
+      'have my supper',
+      'eat my supper',
+      'have tea',
+      'have my tea',
+      'dine',
+    ],
     ['I have', '.', ['dinner', 'supper', 'tea'], 'diner', 'Presque ! « dinner » s’écrit avec deux n.'],
   ),
   routine(

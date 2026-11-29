@@ -279,6 +279,7 @@ function clockSteps(t: Time): string[] {
 /** La même méthode, en une bulle par heure. */
 function clockHow(t: Time): string {
   if (t.m === 0) return 'écris le nombre, puis « o’clock »';
+  if (t.m === 30) return 'c’est la demie, mets « half past », puis l’heure';
   if (t.m <= 30) return 'compte les minutes, mets « past », puis l’heure';
   return 'compte les minutes qui restent, mets « to », puis l’heure suivante';
 }
@@ -427,7 +428,7 @@ const clock: Skill = {
   version: 2,
   lesson: {
     memo: [
-      'Pour répondre à (What time is it?), commence par It’s ; à l’heure pile, ajoute **o’clock** : It’s five o’clock.',
+      'Quand on te demande l’heure (What time is it?), commence par It’s ; à l’heure pile, ajoute **o’clock** : It’s five o’clock.',
       'Jusqu’à la demie, utilise **past** (après) : quarter past five = 5:15 ; half past five = 5:30.',
       'Ensuite, utilise **to** (avant) : quarter to six = 5:45 ; pour « à » une heure, mets at.',
     ],
@@ -462,12 +463,12 @@ const phrases = (r: Routine) => [r.en, ...(r.alt ?? [])];
 const ROUTINE_SAY: Say = {
   choose: (w) => [
     `Lis l’action en français : « ${w.fr} ».`,
-    'Imagine ce moment de ta journée, puis lis les trois choix.',
+    `Retiens : « ${w.en} » veut dire « ${w.fr} ».`,
     `Choisis **${w.en}**.`,
   ],
   understand: (w) => [
     `Lis l’action anglaise : « ${w.en} ».`,
-    'Cherche le mot que tu connais, puis imagine le geste.',
+    `Retiens : « ${w.en} » veut dire « ${w.fr} ».`,
     `Choisis **${w.fr}**.`,
   ],
   match: (rows) => {
@@ -577,9 +578,9 @@ const routineSkill: Skill = {
   version: 2,
   lesson: {
     memo: [
-      'Dis ta **routine** avec I devant ; wake up (se réveiller) ; get up (se lever) ; have a shower (se doucher) ; get dressed (s’habiller).',
+      'Pour dire ta **routine**, mets I devant ; wake up (se réveiller) ; get up (se lever) ; have a shower (se doucher) ; get dressed (s’habiller).',
       'Puis have breakfast (petit déjeuner) ; clean my teeth (se brosser les dents) ; go to school (aller à l’école).',
-      'Enfin have lunch (midi) ; go home (rentrer) ; do homework (devoirs) ; have dinner (dîner) ; go to bed (se coucher).',
+      'Enfin have lunch (déjeuner) ; go home (rentrer) ; do homework (faire ses devoirs) ; have dinner (dîner) ; go to bed (se coucher).',
     ],
     source: source('Mots : British Council, LearnEnglish Kids, fiches « Daily routines ».'),
     sources: ['cycle3-2020', 'bck-flashcards-daily-routines'],
