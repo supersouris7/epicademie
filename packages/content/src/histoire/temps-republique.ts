@@ -33,14 +33,14 @@ const an = (annee: string) => avec(['en ', 'l’an ', 'l’année '], annee);
 const MARSEILLAISE = avec(['la '], 'Marseillaise');
 const DEVISE = avec(['la ', 'une ', 'sa '], 'devise');
 const CENTENAIRE = avec(['le ', 'un ', 'son '], 'centenaire');
-const EGALITE = avec(['l’'], 'Égalité', 'Egalité', 'Égalite', 'Egalite');
-const JUILLET = avec(['le ', 'au '], '14 juillet', 'quatorze juillet', '14/07');
+const EGALITE = avec(['l’'], 'Égalité', 'Egalité');
+const JUILLET = avec(['le '], '14 juillet', 'quatorze juillet', '14/07');
 const AGE_13 = avec(['à ', 'jusqu’à '], '13', '13 ans', 'treize', 'treize ans');
 const NORMALE = [
   ...avec(['l’', 'une '], 'école normale', 'ecole normale', 'école normale primaire', 'ecole normale primaire'),
   ...avec(['les ', 'des '], 'écoles normales', 'ecoles normales'),
 ];
-const INSTITUTEUR = avec(['un ', 'une '], 'instituteur', 'institutrice');
+const INSTITUTEUR = ['instituteur', 'institutrice', 'un instituteur', 'une institutrice'];
 const LAIQUE = ['laïque', 'laique', 'une école laïque', 'elle est laïque', 'elle est laique'];
 const EXPRESSION = avec(['l’', 'la liberté d’', 'liberté d’'], 'expression');
 const CONSCIENCE = avec(['la ', 'la liberté de ', 'liberté de '], 'conscience');
@@ -96,8 +96,11 @@ const centenaire: NotionCm2 = {
       a: 'les symboles de la République',
       wrong: [
         { label: 'les pouvoirs du roi', why: 'La fête célèbre la République, pas un roi.' },
-        { label: 'les machines des usines', why: 'Les cérémonies ne montrent pas des machines : cherche les signes.' },
-        { label: 'les combats des chevaliers', why: 'Les chevaliers appartiennent au Moyen Âge.' },
+        {
+          label: 'les nouvelles lois sur l’école',
+          why: 'Ces lois comptent, mais les cérémonies montrent les signes du pays.',
+        },
+        { label: 'les victoires de Napoléon', why: 'La fête met la République à l’honneur, pas un empereur.' },
       ],
       gap: ['Les cérémonies mettent en scène les ', ' de la République (mot en s).', ['symboles']],
       indice: 'Pense aux signes qui représentent un pays.',
@@ -164,7 +167,7 @@ const centenaire: NotionCm2 = {
       a: 'la Révolution',
       wrong: [
         { label: 'la Renaissance', why: 'La Renaissance est le temps de François Ier, bien avant.' },
-        { label: 'le sacre de Charlemagne', why: 'Charlemagne vit bien avant : le roi gouverne ensuite longtemps.' },
+        { label: 'le sacre de Charlemagne', why: 'Charlemagne vit au Moyen Âge, bien avant.' },
         { label: 'la Seconde Guerre mondiale', why: 'Cette guerre vient bien après 1892.' },
       ],
       gap: ['Les Français essaient différents régimes depuis la ', ' de 1789.', ['Révolution']],
@@ -177,7 +180,7 @@ const centenaire: NotionCm2 = {
       a: 'une colonisation',
       wrong: [
         { label: 'le retour de la royauté', why: 'La France reste une République à cette période.' },
-        { label: 'la fin de toutes les guerres', why: 'Les guerres ne s’arrêtent pas à cette époque.' },
+        { label: 'une révolution contre le roi', why: 'La Révolution commence en 1789, bien avant.' },
         { label: 'la construction européenne', why: 'L’Union européenne se construit bien plus tard.' },
       ],
       gap: [
@@ -292,7 +295,7 @@ const centenaire: NotionCm2 = {
           q: 'Calcule : en quelle année cette République est-elle née ?',
           accepted: an('1792'),
           traps: [
-            { text: '1789', why: '1789 est le début de la Révolution. Enlève cent ans à la date.' },
+            { text: '1789', why: '1789 est le début de la Révolution, pas la naissance de cette République.' },
             { text: '1992', why: 'Tu as ajouté cent ans : il faut les enlever.' },
           ],
           indice: 'Sers-toi des lignes 1 et 3.',
@@ -357,7 +360,7 @@ const centenaire: NotionCm2 = {
           accepted: JUILLET,
           traps: [
             { text: '11 novembre', why: 'Ce n’est pas la fête nationale.' },
-            { text: '13 juillet', why: 'C’est la veille de la fête : demain, c’est le jour suivant.' },
+            { text: '13 juillet', why: 'Le 13 juillet est la veille : demain, c’est le 14.' },
           ],
           indice: 'Pense à la fête de l’été.',
           etapes: [
@@ -467,7 +470,7 @@ const ecole: NotionCm2 = {
       wrong: [
         { label: 'les écoles militaires', why: 'Les écoles militaires forment des soldats.' },
         { label: 'les écoles religieuses', why: 'La République veut au contraire des maîtres laïques.' },
-        { label: 'les écoles de musique', why: 'Elles forment des musiciens.' },
+        { label: 'les écoles primaires', why: 'Les enfants y apprennent : les maîtres se forment ailleurs.' },
       ],
       gap: ['Les instituteurs se forment à l’école ', ' (mot en n).', ['normale']],
       indice: 'La République en crée dans chaque département.',
@@ -528,7 +531,7 @@ const ecole: NotionCm2 = {
         { text: '6', why: '6 ans est l’âge où la règle commence.' },
         { text: '16', why: 'La loi de 1882 s’arrête plus tôt.' },
       ],
-      indice: 'C’est environ l’âge d’un élève de cinquième.',
+      indice: 'Relis le mémo : c’est le deuxième âge.',
       etapes: ['Pense à l’âge de départ : 6 ans.', 'Cherche l’âge de fin fixé par la loi.'],
     },
     {
@@ -577,7 +580,7 @@ const ecole: NotionCm2 = {
         {
           ...P.gratuite,
           q: 'Ligne 2 : écris l’adjectif pour une école qu’on ne paie pas.',
-          accepted: ['gratuite', 'gratuit'],
+          accepted: ['gratuite'],
           traps: [
             { text: 'obligatoire', why: 'Obligatoire parle d’une règle, pas du prix.' },
             { text: 'laïque', why: 'Laïque parle de la religion.' },
@@ -766,7 +769,7 @@ const democratie: NotionCm2 = {
       wrong: [
         { label: 'elles ont toujours existé', why: 'Elles ont été gagnées peu à peu.' },
         { label: 'par un tirage au sort', why: 'Le hasard n’y est pour rien.' },
-        { label: 'par la décision d’un seul chevalier', why: 'La démocratie ne vient pas d’une seule personne.' },
+        { label: 'par la décision d’un seul roi', why: 'La démocratie ne vient pas d’une seule personne.' },
       ],
       gap: ['Les droits sont le fruit d’une ', ' et d’une évolution (mot en con).', ['conquête', 'conquete']],
       indice: 'Il a fallu du temps et des efforts.',
@@ -774,12 +777,12 @@ const democratie: NotionCm2 = {
     },
     {
       ...P.civique,
-      q: 'D’après la carte électorale, qu’est-ce que voter ?',
+      q: 'Pour un citoyen ou une citoyenne, qu’est-ce que voter ?',
       a: 'un droit et un devoir civique',
       wrong: [
-        { label: 'un jeu sans importance', why: 'Voter sert à faire fonctionner la démocratie.' },
+        { label: 'un droit réservé aux hommes', why: 'Les femmes votent aussi depuis 1944.' },
+        { label: 'seulement un droit, sans aucun devoir', why: 'Voter est un droit, mais pas seulement.' },
         { label: 'un droit réservé au maire', why: 'Les citoyennes et les citoyens votent.' },
-        { label: 'un métier payé', why: 'On ne reçoit pas de salaire pour voter.' },
       ],
       gap: ['Voter est un droit, c’est aussi un ', ' civique (mot en d).', ['devoir']],
       indice: 'La phrase associe deux idées.',
@@ -817,7 +820,7 @@ const democratie: NotionCm2 = {
       accepted: DEVOIR,
       traps: [
         { text: 'droit', why: 'Un droit, tu peux l’utiliser. Ici, c’est obligatoire.' },
-        { text: 'un droit', why: 'Un droit, tu peux l’utiliser. Ici, c’est obligatoire.' },
+        { text: 'choix', why: 'Un choix, tu peux le faire ou non. Les lois s’imposent à tous.' },
       ],
       indice: 'Demande-toi si on a le choix.',
       etapes: ['Demande-toi : peut-on refuser une loi ?', 'Choisis le mot qui dit une obligation.'],
@@ -827,7 +830,7 @@ const democratie: NotionCm2 = {
       q: 'Dire son avis : écris le nom de cette liberté (mot en e).',
       accepted: EXPRESSION,
       traps: [
-        { text: 'opinion', why: 'L’opinion est l’avis qu’on a. Le mot cherché commence par « e ».' },
+        { text: 'opinion', why: 'L’opinion est l’avis qu’on a. Ici, on veut un mot en e.' },
         { text: 'culte', why: 'Le culte concerne la religion.' },
       ],
       indice: 'Elle permet de s’exprimer.',
@@ -882,21 +885,21 @@ const democratie: NotionCm2 = {
           accepted: EXPRESSION,
           traps: [
             { text: 'culte', why: 'Sami ne parle pas de religion.' },
-            { text: 'opinion', why: 'Sami montre son avis aux autres : cherche une autre liberté.' },
+            { text: 'opinion', why: 'Sami montre son avis aux autres : ici, on veut un mot en e.' },
           ],
           indice: 'Relis les lignes 1 et 2.',
           etapes: ['Lis ce que Sami fait : il parle et écrit.', 'Cherche la liberté liée à ces actions.'],
         },
         {
           ...P.limites,
-          q: 'Sami doit laisser parler Jade. Écris le mot manquant : respecter la liberté des …',
-          accepted: ['autres', 'les autres', 'des autres', 'autrui', 'camarades', 'ses camarades'],
+          q: 'Sami doit laisser parler Jade. Complète : « la liberté des uns ne doit pas gêner celle des … ».',
+          accepted: ['autres', 'les autres', 'des autres'],
           traps: [
             { text: 'maîtres', why: 'La règle vaut pour tout le monde.' },
             { text: 'adultes', why: 'Les enfants aussi doivent être respectés.' },
           ],
           indice: 'Pense à tous ceux qui ne sont pas Sami.',
-          etapes: ['Imagine que Jade veut répondre.', 'Cherche le mot qui désigne tous les camarades de Sami.'],
+          etapes: ['Imagine que Jade veut répondre.', 'Cherche le mot qui va avec « les uns ».'],
         },
       ],
     },
@@ -1011,9 +1014,12 @@ const vote: NotionCm2 = {
       q: 'En 1944, les femmes deviennent électrices et … ?',
       a: 'éligibles',
       wrong: [
-        { label: 'reines', why: 'Une République n’a pas de reine.' },
+        { label: 'automatiquement députées', why: 'Pour être députée, il faut d’abord gagner une élection.' },
         { label: 'dispensées d’impôt', why: 'Le texte parle de vote et d’élection.' },
-        { label: 'obligées de se marier', why: 'Le texte ne parle pas de mariage.' },
+        {
+          label: 'électrices seulement si elles sont mariées',
+          why: 'Elles votent dans les mêmes conditions que les hommes.',
+        },
       ],
       gap: ['Les femmes deviennent électrices et ', ' (mot en é).', ['éligibles', 'eligibles']],
       indice: 'Le mot veut dire « qui peut être élu ».',
@@ -1033,7 +1039,7 @@ const vote: NotionCm2 = {
       etapes: ['Rappelle-toi que ce suffrage est dit « masculin ».', 'Cherche qui ce mot désigne.'],
     },
     {
-      ...P.national1945,
+      ...P.municipales1945,
       q: 'En quelle année les femmes votent-elles pour la première fois ?',
       a: '1945',
       wrong: [
@@ -1065,7 +1071,7 @@ const vote: NotionCm2 = {
       wrong: [
         { label: 'la Chambre des députés', why: 'Les députés ont dit oui en 1919.' },
         { label: 'le conseil municipal', why: 'Le texte est examiné au Parlement.' },
-        { label: 'les instituteurs', why: 'Ils ne votent pas les lois.' },
+        { label: 'la préfecture', why: 'La préfecture ne vote pas les lois.' },
       ],
       gap: ['En 1922, le ', ' refuse d’examiner le texte (mot en S).', ['Sénat', 'Senat']],
       indice: 'C’est une assemblée du Parlement.',
@@ -1076,8 +1082,8 @@ const vote: NotionCm2 = {
       q: 'Comment Hubertine Auclert mène-t-elle campagne ?',
       a: 'avec des pétitions et des articles',
       wrong: [
-        { label: 'avec une armée', why: 'Elle n’utilise pas la guerre.' },
-        { label: 'avec des émissions de télévision', why: 'La télévision n’existe pas encore.' },
+        { label: 'en votant elle-même les lois', why: 'Elle n’est pas députée : elle ne vote pas les lois.' },
+        { label: 'en attendant que les députés agissent seuls', why: 'Elle n’attend pas : elle réclame le vote.' },
         { label: 'en devenant sénatrice', why: 'Les femmes ne peuvent pas encore siéger au Sénat.' },
       ],
       gap: ['Elle utilise des articles et des ', ' (mot en pé).', ['pétitions', 'petitions']],
@@ -1130,7 +1136,7 @@ const vote: NotionCm2 = {
       etapes: ['Pense à une personne qui peut se présenter.', 'Cherche un mot proche de « élire », fini par « ible ».'],
     },
     {
-      ...P.national1945,
+      ...P.municipales1945,
       q: 'Écris l’année du premier vote des femmes.',
       accepted: an('1945'),
       traps: [
@@ -1174,7 +1180,7 @@ const vote: NotionCm2 = {
       qs: [
         {
           ...P.hommes1848,
-          q: 'Écris l’année du suffrage dont parle la ligne 2.',
+          q: 'Souviens-toi du mémo : écris l’année du suffrage dont parle la ligne 2.',
           accepted: an('1848'),
           traps: [
             { text: '1944', why: 'La ligne 2 parle des hommes.' },
@@ -1184,7 +1190,7 @@ const vote: NotionCm2 = {
           etapes: ['Relis la ligne 2 : le suffrage des hommes.', 'Rappelle-toi la date du milieu du XIXe siècle.'],
         },
         {
-          ...P.national1945,
+          ...P.municipales1945,
           q: 'Calcule : écris l’année du premier bulletin de Jeanne.',
           accepted: an('1945'),
           traps: [
@@ -1209,7 +1215,7 @@ const vote: NotionCm2 = {
           q: 'Écris le nom de famille de cette militante.',
           accepted: AUCLERT,
           traps: [
-            { text: 'Weiss', why: 'Louise Weiss porte un autre prénom.' },
+            { text: 'Weiss', why: 'Ce n’est pas la même militante.' },
             { text: 'Ferry', why: 'Jules Ferry n’a pas créé ce journal.' },
           ],
           indice: 'Relis la ligne 1.',
@@ -1256,7 +1262,7 @@ const vote: NotionCm2 = {
           accepted: an('1922'),
           traps: [
             { text: '1916', why: 'Il faut ajouter les années, pas les enlever.' },
-            { text: '1944', why: '1944 est l’année de la victoire.' },
+            { text: '1944', why: '1944 est l’année où les femmes obtiennent le droit de vote.' },
           ],
           indice: 'Sers-toi des lignes 1 et 2.',
           etapes: ['Lis l’année de la ligne 1.', 'Ajoute le temps indiqué par la ligne 2.'],

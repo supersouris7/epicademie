@@ -96,7 +96,6 @@ export const PREUVES = {
     '21 avril 1944 L’article 17 de l’ordonnance portant organisation des pouvoirs publics en France après la Libération dispose que « les femmes sont électrices et éligibles dans les mêmes conditions que les hommes »',
   ),
   municipales1945: assemblee('29 avril -13 mai 1945 Premier vote des femmes aux élections municipales'),
-  national1945: assemblee('21 octobre 1945 Premier vote des femmes dans un scrutin national'),
   campagnes: senat(
     'senat-femmes-expression',
     'Elle mène des campagnes très énergiques en faveur du vote des femmes : pétitions, articles de presse',
