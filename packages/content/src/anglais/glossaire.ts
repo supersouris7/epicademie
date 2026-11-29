@@ -616,7 +616,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'sujet-verbe',
     word: 'sujet',
     forms: ['sujet', 'sujets'],
-    definition: 'La personne ou la chose qui fait l’action du verbe.',
+    definition: 'La personne ou la chose dont le verbe parle ; à la voix active, elle fait l’action.',
     example: 'Dans « Tom plays football », le sujet est Tom.',
   },
   {
@@ -1254,7 +1254,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'participe-passe',
     word: 'participe passé',
     forms: ['participe passé', 'participes passés'],
-    definition: 'La forme du verbe qui suit have ou has. Chez les réguliers, elle finit par -ed ou -d.',
+    definition: 'La forme du verbe qui suit have, ou be au passif. Chez les réguliers, elle finit par -ed ou -d.',
     example: 'see → seen ; play → played',
   },
   {
@@ -1501,5 +1501,26 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['have to', 'has to', 'had to'],
     definition: 'Expression qui dit qu’on est obligé de faire quelque chose.',
     example: 'I have to go. = Je dois partir.',
+  },
+  {
+    id: 'voix-active',
+    word: 'voix active',
+    forms: ['voix active'],
+    definition: 'Forme de phrase où le sujet fait l’action.',
+    example: 'Tom paints the wall. = Tom peint le mur.',
+  },
+  {
+    id: 'voix-passive',
+    word: 'voix passive',
+    forms: ['voix passive'],
+    definition: 'Forme de phrase où le sujet subit l’action : be suivi du participe passé.',
+    example: 'The wall is painted. = Le mur est peint.',
+  },
+  {
+    id: 'complement-objet',
+    word: 'complément d’objet',
+    forms: ['complément d’objet', 'compléments d’objet'],
+    definition: 'Le mot ou le groupe de mots qui reçoit l’action du verbe.',
+    example: 'Dans « Tom paints the wall », le complément d’objet est the wall.',
   },
 ];
