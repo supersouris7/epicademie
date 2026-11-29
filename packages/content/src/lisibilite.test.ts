@@ -274,6 +274,9 @@ const REPRISES = [
   'fcm2-temps-composes-negatifs',
   'fcm2-marques-temps-personne',
   'fcm2-variations-radical',
+  'p4-vitesses-signaux',
+  'p4-frequence',
+  'p4-sons-audibles',
 ];
 
 describe('détecteur : catalogue', () => {

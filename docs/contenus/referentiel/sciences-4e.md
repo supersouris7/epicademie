@@ -15,7 +15,7 @@
 | `pc-4e-01` | Atomes et transformations          | atomes et molécules ; formules chimiques ; transformation chimique ; combustions ; conservation de la masse | couverte, en relecture |
 | `pc-4e-02` | Mouvement et interactions          | vitesse ; interactions ; forces et représentation ; mouvement et force                                      | couverte, en relecture |
 | `pc-4e-03` | Électricité                        | tension ; intensité ; lois des circuits ; loi d'Ohm                                                         | couverte               |
-| `pc-4e-04` | Signaux                            | vitesse de la lumière et du son ; fréquence ; sons audibles ; lumière blanche et couleurs                   | absente                |
+| `pc-4e-04` | Signaux                            | vitesse de la lumière et du son ; fréquence ; sons audibles ; lumière blanche et couleurs                   | couverte, en relecture |
 | `sv-4e-01` | La Terre interne                   | structure du globe ; tectonique des plaques ; roches ; histoire de la Terre                                 | couverte               |
 | `sv-4e-02` | Reproduction                       | reproduction sexuée et asexuée ; puberté ; reproduction humaine ; maîtrise de la reproduction               | couverte               |
 | `sv-4e-03` | Système nerveux et santé           | message nerveux ; réflexe ; sommeil et écrans ; substances et santé                                         | couverte, en relecture |
@@ -26,3 +26,7 @@
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).
+
+Écart au programme (`pc-4e-04`) : « lumière blanche et couleurs » ne figure pas dans les connaissances du cycle 4 (seulement un
+exemple facultatif de croisement entre enseignements) ; le programme de seconde (BO spécial n° 1 du 22 janvier 2019) l’inscrit
+parmi ses notions. La notion est retirée du lot. « Signal et information » est traitée par le lot `pc-3e-04`.

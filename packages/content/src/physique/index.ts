@@ -12,6 +12,7 @@ import { etats } from './etats.ts';
 import { forcesNotion } from './forces.ts';
 import { sourcesFormesEnergie } from './formes-energie.ts';
 import { formulesChimiques } from './formules.ts';
+import { frequenceNotion } from './frequence.ts';
 import { intensiteNotion } from './intensite.ts';
 import { interactionsNotion } from './interactions.ts';
 import { loiOhm } from './loi-ohm.ts';
@@ -25,12 +26,14 @@ import { propagationLumiere } from './propagation-lumiere.ts';
 import { propagationSon } from './propagation-son.ts';
 import { referentielNotion } from './referentiel.ts';
 import { solubiliteNotion } from './solubilite.ts';
+import { sonsAudibles } from './sons-audibles.ts';
 import { tensionNotion } from './tension.ts';
 import { trajectoireNotion } from './trajectoire.ts';
 import { transformationChimique } from './transformation.ts';
 import { unitesSi } from './unites.ts';
 import { vitesseCaracteres } from './vitesse-caracteres.ts';
 import { vitesseMoyenne } from './vitesse-moyenne.ts';
+import { vitessesSignaux } from './vitesse-signaux.ts';
 
 /**
  * Physique-chimie, cycle 4 (docs/adr/0024-contenus-hors-maths.md). Sources institutionnelles :
@@ -46,7 +49,7 @@ import { vitesseMoyenne } from './vitesse-moyenne.ts';
  * `p5-unites`).
  * Les chapitres 4e « Atomes et transformations » (`donnees-atomes.ts`) et « Mouvement et interactions »
  * (`donnees-interactions.ts`) suivent le même modèle, comme le chapitre 4e « Électricité »
- * (`donnees-electricite.ts`).
+ * (`donnees-electricite.ts`). Le chapitre 4e « Signaux » partage les faits de `donnees-signaux.ts`.
  */
 
 const PROG = 'Physique-chimie, cycle 4 (BOEN n° 31 du 30 juillet 2020)';
@@ -174,5 +177,6 @@ export const PHYSIQUE_CHAPTERS: readonly Chapter[] = [
     mouvementForce,
   ]),
   chapter('p4-electricite', '4e', 'Électricité', [tensionNotion, intensiteNotion, loisCircuits, loiOhm]),
+  chapter('p4-signaux', '4e', 'Signaux', [vitessesSignaux, frequenceNotion, sonsAudibles]),
   chapter('p3-energie', '3e', 'Puissance et énergie', [power, energy]),
 ];
