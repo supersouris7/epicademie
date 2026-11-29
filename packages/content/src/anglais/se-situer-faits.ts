@@ -91,7 +91,7 @@ export const PREPOSITIONS: readonly Preposition[] = [
   {
     en: 'on',
     fr: 'sur',
-    alt: ['on top of'],
+    alt: ['on top of', 'upon'],
     typo: 'one',
     sentence: ['The book is', 'the table.'],
     sentenceFr: 'Le livre est sur la table.',
@@ -99,7 +99,7 @@ export const PREPOSITIONS: readonly Preposition[] = [
   {
     en: 'under',
     fr: 'sous',
-    alt: ['underneath', 'below'],
+    alt: ['underneath', 'below', 'beneath'],
     typo: 'undur',
     sentence: ['The dog is', 'the bed.'],
     sentenceFr: 'Le chien est sous le lit.',
@@ -107,7 +107,7 @@ export const PREPOSITIONS: readonly Preposition[] = [
   {
     en: 'next to',
     fr: 'à côté de',
-    alt: ['beside'],
+    alt: ['beside', 'by'],
     typo: 'next at',
     sentence: ['The chair is', 'the door.'],
     sentenceFr: 'La chaise est à côté de la porte.',
@@ -139,7 +139,7 @@ export const PREPOSITIONS: readonly Preposition[] = [
   {
     en: 'opposite',
     fr: 'en face de',
-    alt: ['across from'],
+    alt: ['across from', 'facing'],
     typo: 'oposite',
     sentence: ['The bank is', 'the school.'],
     sentenceFr: 'La banque est en face de l’école.',
@@ -157,32 +157,37 @@ export const FIXED_PLACES: readonly {
     en: 'at',
     sentence: ['I’m', 'home.'],
     fr: 'Je suis à la maison.',
-    why: 'On dit « at home » : « at » pour un lieu où l’on fait quelque chose.',
+    why: 'Retiens l’expression « at home » : à la maison.',
   },
-  { en: 'at', sentence: ['My mum is', 'work.'], fr: 'Ma mère est au travail.', why: 'On dit « at work ».' },
+  {
+    en: 'at',
+    sentence: ['My mum is', 'work.'],
+    fr: 'Ma mère est au travail.',
+    why: 'Retiens l’expression « at work » : au travail.',
+  },
   {
     en: 'at',
     sentence: ['I live', '15 Craig Street.'],
     fr: 'J’habite au 15, Craig Street.',
-    why: 'Devant une adresse avec un numéro, on met « at ».',
+    why: 'Repère le numéro : devant cette adresse, mets « at ».',
   },
   {
     en: 'on',
     sentence: ['There are pictures', 'the wall.'],
     fr: 'Il y a des images au mur.',
-    why: 'Les images sont posées contre une surface : « on the wall ».',
+    why: 'Imagine les images contre le mur, une surface : mets « on ».',
   },
   {
     en: 'on',
     sentence: ['We live', 'the fifth floor.'],
     fr: 'Nous habitons au cinquième étage.',
-    why: 'Pour un étage, on dit « on » : on the fifth floor.',
+    why: 'Retiens : pour un étage, on dit « on ».',
   },
   {
     en: 'in',
     sentence: ['It’s the best park', 'the world.'],
     fr: 'C’est le meilleur parc du monde.',
-    why: 'On dit « in the world » (dans le monde).',
+    why: 'Retiens l’expression « in the world » : dans le monde.',
   },
 ];
 
@@ -249,14 +254,21 @@ export const HOUSE: readonly Word[] = [
   w('toilet', 'toilettes', 'toilette', ['toilets']),
 ];
 
-export const HOUSE_RIDDLES: readonly { readonly en: string; readonly clue: string }[] = [
+export interface Riddle {
+  readonly en: string;
+  readonly clue: string;
+  /** Autres réponses justes pour cette devinette. */
+  readonly also?: readonly string[];
+}
+
+export const HOUSE_RIDDLES: readonly Riddle[] = [
   { en: 'fridge', clue: 'Cet appareil garde le lait au froid.' },
   { en: 'oven', clue: 'Cet appareil chauffe pour cuire un gâteau.' },
   { en: 'kitchen', clue: 'C’est la pièce où l’on prépare les repas.' },
   { en: 'bedroom', clue: 'C’est la pièce où tu dors.' },
   { en: 'living room', clue: 'C’est la pièce avec le canapé, où l’on se repose ensemble.' },
   { en: 'dining room', clue: 'C’est la pièce faite pour manger à table.' },
-  { en: 'stairs', clue: 'Tu montes ces marches pour aller à l’étage.' },
+  { en: 'stairs', clue: 'Tu montes ces marches pour aller à l’étage.', also: ['steps'] },
   { en: 'roof', clue: 'Il couvre le haut de la maison et la protège de la pluie.' },
   { en: 'wardrobe', clue: 'C’est le grand meuble où l’on suspend les vêtements.' },
   { en: 'armchair', clue: 'C’est un siège confortable avec des bras, pour une seule personne.' },
@@ -311,7 +323,7 @@ export const TOWN: readonly Word[] = [
   w('train station', 'gare', 'train stasion', ['station', 'railway station']),
 ];
 
-export const TOWN_RIDDLES: readonly { readonly en: string; readonly clue: string }[] = [
+export const TOWN_RIDDLES: readonly Riddle[] = [
   { en: 'library', clue: 'Tu y empruntes des livres.' },
   { en: 'school', clue: 'Les élèves y vont pour apprendre.' },
   { en: 'cinema', clue: 'Tu y regardes un film sur un grand écran.' },
@@ -323,7 +335,11 @@ export const TOWN_RIDDLES: readonly { readonly en: string; readonly clue: string
   { en: 'town hall', clue: 'C’est le bâtiment où travaille le maire.' },
   { en: 'bridge', clue: 'Il permet de passer au-dessus d’une rivière.' },
   { en: 'stadium', clue: 'Des milliers de personnes y regardent un grand match.' },
-  { en: 'park', clue: 'C’est un espace vert de la ville, avec des arbres.' },
+  {
+    en: 'park',
+    clue: 'C’est un espace vert de la ville, avec des arbres.',
+    also: ['garden', 'gardens', 'public garden'],
+  },
 ];
 
 /** Lieux placés sur le plan du niveau 5. */
