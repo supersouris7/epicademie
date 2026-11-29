@@ -1439,4 +1439,32 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Passage où l’on parle d’autre chose que du sujet.',
     example: 'En annonçant une fête, raconter ses vacances est une digression.',
   },
+  {
+    id: 'hypothese',
+    word: 'hypothèse',
+    forms: ['hypothèse', 'hypothèses'],
+    definition: 'Une idée qu’on suppose : « si cela arrive, alors… ».',
+    example: 'If it rains, we will stay in.',
+  },
+  {
+    id: 'if-mot',
+    word: 'if',
+    forms: ['if'],
+    definition: 'Mot anglais qui veut dire « si » et annonce une condition.',
+    example: 'If you want, I will help you.',
+  },
+  {
+    id: 'i-wish',
+    word: 'I wish',
+    forms: ['I wish'],
+    definition: 'Formule qui dit ce qu’on voudrait différent de la réalité.',
+    example: 'I wish I had more time.',
+  },
+  {
+    id: 'regret',
+    word: 'regret',
+    forms: ['regret', 'regrets'],
+    definition: 'La peine qu’on a quand on voudrait changer un fait passé.',
+    example: 'Avoir oublié son sac peut donner un regret.',
+  },
 ];

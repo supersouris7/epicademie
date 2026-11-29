@@ -1522,4 +1522,29 @@ export const SOURCES: readonly Source[] = [
     textDate: '2026',
     consultedOn: '2026-11-29',
   },
+  // Lot an-3e-02 : hypothèse et regret.
+  {
+    id: 'bc-conditionals-first-second',
+    title: 'LearnEnglish, Grammar B1-B2 : Conditionals, zero, first and second',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/grammar/b1-b2-grammar/conditionals-zero-first-second',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'bc-time-if-clauses',
+    title: 'LearnEnglish, English grammar reference : Verbs in time clauses and ‘if’ clauses',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/verbs-time-clauses-if-clauses',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'bc-wish-if-only',
+    title: 'LearnEnglish, Grammar B1-B2 : Wishes, ‘wish’ and ‘if only’',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/grammar/b1-b2-grammar/wishes-wish-if-only',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
 ];

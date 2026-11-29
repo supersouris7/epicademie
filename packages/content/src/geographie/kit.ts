@@ -57,6 +57,8 @@ export interface Notion {
   readonly id: string;
   readonly title: string;
   readonly hint: string;
+  /** Version de la notion : à augmenter quand les énoncés ou les réponses changent (1 si absente). */
+  readonly version?: number;
   /** Sens de la notion (docs/contenus/README.md §9). */
   readonly sens?: readonly Sens[];
   /** Explications en 3 ou 4 bulles guidées aussi pour les associations et les remises en ordre. */
@@ -111,7 +113,7 @@ const prog = (classe: string) =>
     : `Programme du cycle 3 (BOEN n° 31 du 30 juillet 2020, version 2023), géographie, classe de ${nomClasse(classe)}`;
 
 /** Mélange jusqu'à ce que l'ordre ne soit pas déjà le bon (validate.ts l'exige). */
-function shuffled<T>(rng: Rng, items: readonly T[]): T[] {
+export function shuffled<T>(rng: Rng, items: readonly T[]): T[] {
   let out = rng.shuffle([...items]);
   for (let i = 0; i < 20 && out.every((x, k) => x === items[k]); i++) out = rng.shuffle([...items]);
   if (out.every((x, k) => x === items[k])) out = [...items.slice(1), items[0] as T];
@@ -308,7 +310,7 @@ export function notion(n: Notion): Skill {
     id: n.id,
     title: n.title,
     levels: 5,
-    version: 1,
+    version: n.version ?? 1,
     ...(n.sens ? { sens: n.sens } : {}),
     lesson: { memo: n.memo, source: prog(n.classe ?? 'CM1'), sources: sourcesOf(n) },
     generate: (rng: Rng, level: Level): QuestionDraft => {
