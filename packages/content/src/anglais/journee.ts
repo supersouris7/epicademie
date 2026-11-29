@@ -1,10 +1,11 @@
-import type { Chapter, QuestionDraft, Skill } from '../types.ts';
+import type { Chapter, QuestionDraft, Sens, Skill } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
 import {
   ACTIONS,
   ADVERBS,
   DAY_CHAIN,
+  FAITS,
   HABITS,
   ROUTINES,
   type Action,
@@ -12,10 +13,10 @@ import {
   type Routine,
 } from './journee-faits.ts';
 import { digital, hourWord, minuteWord, next, timeEn, timeForms, type Time } from './ecoute-cm2.ts';
-import { at, de, others, pairs, pickEnglish, shuffledOther, some, understand } from './temps.ts';
+import { at, de, others, pairs, pickEnglish, shuffledOther, some, understand, type Say } from './temps.ts';
 
 /**
- * Anglais CM2 — « La journée » (lot an-cm2-03, docs/adr/0034). Programme : cycle 3, langues vivantes (présent ;
+ * Anglais CM2 — « La journée » (lot an-cm2-03, repris par rp-an-cm2-03, docs/adr/0034). Programme : cycle 3, langues vivantes (présent ;
  * horaire ; la personne et la vie quotidienne), en vigueur au CM2 jusqu'à la rentrée 2027. Règles et mots :
  * British Council (voir journee-faits.ts : chaque fait y porte sa source et sa citation).
  */
@@ -25,6 +26,13 @@ const source = (detail: string) => `${PROGRAMME} — la journée. ${detail}`;
 /** Réponses avec ou sans point final. */
 const full = (forms: readonly string[]) => forms.flatMap((f) => [f, `${f}.`]);
 const KIDS = ['Emir', 'Ana', 'Yuna', 'Paul'];
+
+/** Phrase « sens » appuyée sur la citation d’un fait déjà vérifié. */
+const sens = (type: Sens['type'], text: string, factId: string): Sens => {
+  const fact = FAITS.find((x) => x.id === factId);
+  if (!fact) throw new Error(`fait inconnu : ${factId}`);
+  return { type, text, source: fact.sourceId, citation: fact.quote };
+};
 
 // ——— 1. Le présent simple (I, you) ———
 const BASE_WHY = 'Avec « I » et « you », le verbe reste tout simple : pas de -s à la fin.';
@@ -45,7 +53,11 @@ function presentLevel1(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Regarde le sujet. Faut-il ajouter quelque chose à la fin du verbe ?',
-    steps: [BASE_WHY, `Réponse : **${sentence(subject, a.verb, a)}**`],
+    steps: [
+      `Regarde le sujet de la phrase : « ${subject} ».`,
+      'Garde le verbe tout simple : pas de -s avec I et you.',
+      `Choisis **${a.verb}** : « ${sentence(subject, a.verb, a)} »`,
+    ],
   };
 }
 
@@ -70,10 +82,17 @@ function presentLevel2(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Y a-t-il « ne… pas » ? Puis regarde ce qui suit « I ».',
-    steps: [
-      negative ? 'Pour « ne… pas » avec I : « don’t » puis la base du verbe.' : BASE_WHY,
-      `Réponse : **${good}**`,
-    ],
+    steps: negative
+      ? [
+          'Lis la phrase française et repère la négation.',
+          'Cherche « I », puis « don’t », puis le verbe tout simple.',
+          `Choisis **${good}**`,
+        ]
+      : [
+          'Lis la phrase française : elle ne contient pas de négation.',
+          'Cherche « I » suivi du verbe tout simple, sans rien ajouter.',
+          `Choisis **${good}**`,
+        ],
   };
 }
 
@@ -87,7 +106,12 @@ function presentLevel3(rng: Rng): QuestionDraft {
       { text: a.ing, why: ING_WHY },
     ],
     hint: `Pense au verbe anglais pour « ${a.fr} ». Il commence par « ${a.verb.slice(0, 1)} ».`,
-    steps: [BASE_WHY, `Réponse : **${sentence('I', a.verb, a)}**`],
+    steps: [
+      `Lis la phrase française : « ${a.i} »`,
+      'Cherche le verbe anglais qui dit cette action.',
+      'Garde-le tout simple avec I : pas de -s.',
+      `Écris **${a.verb}** : « ${sentence('I', a.verb, a)} »`,
+    ],
   };
 }
 
@@ -95,7 +119,7 @@ function presentNegative(rng: Rng): QuestionDraft {
   const a = rng.pick(ACTIONS);
   const subject = rng.pick(['I', 'You'] as const);
   return {
-    prompt: `Dis le contraire avec « ne… pas ». Écris ce qui manque : « ${subject} … ${a.verb} ${a.rest}. »`,
+    prompt: `Écris ce qui manque pour dire « ne… pas » : « ${subject} … ${a.verb} ${a.rest}. »`,
     answer: { kind: 'text', accepted: ['don’t', 'do not'] },
     traps: [
       { text: 'doesn’t', why: '« doesn’t » va avec he, she, it. Avec I et you : « don’t ».' },
@@ -104,8 +128,9 @@ function presentNegative(rng: Rng): QuestionDraft {
     ],
     hint: 'Il faut un petit mot qui aide, avec la marque du « ne… pas ».',
     steps: [
-      'Au présent simple, on dit « ne… pas » avec « don’t » (= do not).',
-      `Réponse : **${subject} don’t ${a.verb} ${a.rest}.**`,
+      'Repère la demande : la phrase doit contenir une négation.',
+      `Mets « don’t » (= do not) devant « ${a.verb} ».`,
+      `Écris **don’t** : « ${subject} don’t ${a.verb} ${a.rest}. »`,
     ],
   };
 }
@@ -121,7 +146,11 @@ function presentQuestion(rng: Rng): QuestionDraft {
       { text: 'Can', why: '« Can » demande si tu sais le faire. Au présent simple, la question commence par « Do ».' },
     ],
     hint: 'Au présent simple, un petit mot ouvre la question.',
-    steps: ['Pour poser une question avec you : « Do you… ? ».', `Réponse : **Do you ${a.verb} ${a.rest}?**`],
+    steps: [
+      'Regarde la fin de la phrase : c’est une question.',
+      'Retiens : avec « you », la question commence par « Do ».',
+      `Écris **Do** : « Do you ${a.verb} ${a.rest}? »`,
+    ],
   };
 }
 
@@ -130,16 +159,22 @@ function presentShortAnswer(rng: Rng): QuestionDraft {
   const yes = rng.int(0, 1) === 0;
   const accepted = yes ? ['I do'] : ['I don’t', 'I do not'];
   const good = at(accepted, 0);
+  const word = yes ? 'Yes' : 'No';
   return {
-    prompt: `Réponds ${yes ? 'oui' : 'non'}. « Do you ${a.verb} ${a.rest}? » — « ${yes ? 'Yes' : 'No'}, … . »`,
-    answer: { kind: 'text', accepted: full(accepted) },
+    prompt: `Réponds ${yes ? 'oui' : 'non'}. « Do you ${a.verb} ${a.rest}? » — « ${word}, … . »`,
+    answer: { kind: 'text', accepted: full(accepted.flatMap((f) => [f, `${word}, ${f}`, `${word} ${f}`])) },
     traps: [
       { text: yes ? 'you do' : 'you don’t', why: 'On te pose la question : tu réponds avec « I » (je).' },
       { text: yes ? `I ${a.verb}` : `I don’t ${a.verb}`, why: 'La réponse courte reprend « do », pas le verbe.' },
       { text: yes ? 'I am' : 'I’m not', why: 'La question commence par « Do » : la réponse reprend « do ».' },
     ],
     hint: `Qui répond ? Puis reprends le premier mot de la question.${yes ? '' : ' Ajoute la marque du « ne… pas ».'}`,
-    steps: ['Réponse courte : « I » puis « do » (ou « don’t »).', `Réponse : **${yes ? 'Yes' : 'No'}, ${good}.**`],
+    steps: [
+      'Lis la question : elle commence par « Do ».',
+      'Réponds avec « I », car la question te parle à toi.',
+      yes ? 'Garde « do » juste après « I ».' : 'Ajoute « n’t » à « do » pour dire non.',
+      `Écris **${good}** : « ${word}, ${good}. »`,
+    ],
   };
 }
 
@@ -151,7 +186,11 @@ function presentLevel5(rng: Rng): QuestionDraft {
     figure: {
       kind: 'document',
       title: 'Mes notes',
-      lines: [`Moi, oui : ${a.fr}.`, `Moi, non : ${b.fr}.`, `Question à mon ami : ${c.fr} ?`],
+      lines: [
+        `Phrase pour dire oui : ${a.fr}.`,
+        `Phrase avec « ne… pas » : ${b.fr}.`,
+        `Question à mon ami : ${c.fr} ?`,
+      ],
       credit: 'Écrit pour l’exercice.',
     },
     answer: {
@@ -164,12 +203,12 @@ function presentLevel5(rng: Rng): QuestionDraft {
         { mode: 'text', accepted: verbs(c) },
       ],
     },
-    hint: 'Pour chaque ligne : une phrase simple, une phrase avec « ne… pas », puis une question.',
+    hint: 'Lis une ligne à la fois. Est-ce un oui, une négation ou une question ?',
     steps: [
-      `Oui : « I ${a.verb} ${a.rest}. » ${BASE_WHY}`,
-      `Non : « I don’t ${b.verb} ${b.rest}. »`,
-      `Question : « Do you ${c.verb} ${c.rest}? »`,
-      `Réponse : **${a.verb}, don’t, Do, ${c.verb}**`,
+      `Pour la première ligne, écris « ${a.verb} » : le verbe reste simple.`,
+      `Pour la deuxième ligne, mets « don’t » avant « ${b.verb} ».`,
+      `Pour la question, commence par « Do », puis écris « ${c.verb} ».`,
+      `Écris **${a.verb}, don’t, Do, ${c.verb}**.`,
     ],
   };
 }
@@ -178,16 +217,23 @@ const presentSimple: Skill = {
   id: 'acm2-present-simple',
   title: 'Le présent simple avec I et you',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Le **présent simple** dit ce que tu fais souvent. Avec I et you, le verbe garde sa **base verbale** : I play, you play.',
-      '« Ne… pas » : I don’t like fish. Question : Do you like fish?',
-      'Réponse courte : Yes, I do. No, I don’t.',
+      'Le **présent simple** dit ce que tu fais souvent ; avec I et you, garde la **base verbale** : I play, you play.',
+      'Pour la **négation**, mets don’t avant le verbe : I don’t like fish.',
+      'Réponds Yes, I do (ou No, I don’t) à la question : Do you like fish?',
     ],
     source: source('Règles : British Council, LearnEnglish, « Present simple ».'),
     sources: ['cycle3-2020', 'bc-present-simple', 'bc-present-simple-a1'],
   },
+  sens: [
+    sens(
+      'usage',
+      'Le présent simple dit ce qui arrive souvent, comme jouer au foot chaque week-end.',
+      'present-habitude',
+    ),
+  ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) return presentLevel1(rng);
     if (level === 2) return presentLevel2(rng);
@@ -210,6 +256,31 @@ function rule(t: Time): string {
   if (t.m === 0) return 'Heure pile : le nombre, puis « o’clock ».';
   if (t.m <= 30) return `Jusqu’à la demie : les minutes, « past » (après), puis l’heure : « ${hourWord(t.h)} ».`;
   return `Après la demie : les minutes qui restent, « to » (avant), puis l’heure qui arrive : « ${hourWord(next(t.h))} ».`;
+}
+
+/** Bulles qui mènent à l'heure : regarder les minutes, puis choisir les mots. */
+function clockSteps(t: Time): string[] {
+  const hour = hourWord(t.h);
+  if (t.m === 0)
+    return ['Regarde les minutes : 0, c’est une heure pile.', `Prends le nombre « ${hour} », puis ajoute « o’clock ».`];
+  if (t.m <= 30)
+    return [
+      `Regarde les minutes : ${t.m}, ${t.m === 30 ? 'c’est la demie' : 'c’est avant la demie'}.`,
+      `Mets « ${t.m === 30 ? 'half' : minuteWord(t.m)} », puis « past » (après), puis « ${hour} ».`,
+    ];
+  const left = 60 - t.m;
+  return [
+    `Regarde les minutes : ${t.m}, la demie est passée.`,
+    `Compte les minutes qui restent : 60 − ${t.m} = ${left}.`,
+    `Mets « ${minuteWord(left)} », puis « to » (avant), puis « ${hourWord(next(t.h))} ».`,
+  ];
+}
+
+/** La même méthode, en une bulle par heure. */
+function clockHow(t: Time): string {
+  if (t.m === 0) return 'écris le nombre, puis « o’clock »';
+  if (t.m <= 30) return 'compte les minutes, mets « past », puis l’heure';
+  return 'compte les minutes qui restent, mets « to », puis l’heure suivante';
 }
 
 /** Heures fausses typiques (la bonne heure n'y figure jamais). */
@@ -249,8 +320,11 @@ function clockChoice(rng: Rng, level: 1 | 2): QuestionDraft {
     prompt: `L’horloge affiche ${digital(t)}. « What time is it? » Choisis la réponse.`,
     answer,
     traps,
-    hint: level === 1 ? 'Heure pile ou et demie ? Cherche le bon petit mot.' : 'Cherche d’abord « past » ou « to ».',
-    steps: [rule(t), `Réponse : **${said(t)}**`],
+    hint:
+      level === 1
+        ? 'Regarde les minutes. Est-ce une heure pile ou une demie ?'
+        : 'Regarde les minutes. Faut-il « past » ou « to » ?',
+    steps: [...clockSteps(t), `Choisis **${said(t)}**`],
   };
 }
 
@@ -268,8 +342,8 @@ function clockGaps(rng: Rng): QuestionDraft {
       parts: [t.m === 0 ? 'It’s ' : `It’s ${minutes} `, ' ', '.'],
       blanks: words.map((w) => ({ mode: 'text' as const, accepted: [w] })),
     },
-    hint: 'Heure pile ? Sinon, demande-toi : les minutes sont-elles avant ou après la demie ?',
-    steps: [rule(t), `Réponse : **${said(t)}**`],
+    hint: 'Regarde les minutes : pile, avant la demie ou après la demie ?',
+    steps: [...clockSteps(t), `Écris **${words.join(', ')}** : « ${said(t)} »`],
   };
 }
 
@@ -308,12 +382,12 @@ function clockWrite(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted: right },
     traps: wrong.filter((w) => !right.includes(w.text)),
     hint: 'Commence par « It’s ». Puis choisis : « o’clock », « past » ou « to ».',
-    steps: [rule(t), `Réponse : **${said(t)}**`],
+    steps: [...clockSteps(t), `Écris **${said(t)}**`],
   };
 }
 
-const MORNING = times([0, 15, 30, 45]).filter((t) => t.h === 6 || t.h === 7);
-const EVENING = times([0, 5, 15, 30, 40, 45]).filter((t) => t.h === 8 || t.h === 9);
+const MORNING = ALL.filter((t) => t.h === 6 || t.h === 7);
+const EVENING = ALL.filter((t) => t.h === 8 || t.h === 9);
 /** L'heure après « at » : sans « It’s ». */
 const atForms = (t: Time) => timeForms(t).filter((f) => !f.startsWith('It'));
 
@@ -337,8 +411,12 @@ function clockLevel5(rng: Rng): QuestionDraft {
         { mode: 'text', accepted: atForms(bed) },
       ],
     },
-    hint: 'Pour chaque heure : pile, avant la demie ou après la demie ?',
-    steps: [rule(up), rule(bed), `Réponse : **${timeEn(up)}, ${timeEn(bed)}**`],
+    hint: 'Prends une heure à la fois. Est-elle pile, avant ou après la demie ?',
+    steps: [
+      `Lis l’heure du lever, ${digital(up)} : ${clockHow(up)}.`,
+      `Lis l’heure du coucher, ${digital(bed)} : ${clockHow(bed)}.`,
+      `Écris **${timeEn(up)}, ${timeEn(bed)}**.`,
+    ],
   };
 }
 
@@ -346,18 +424,25 @@ const clock: Skill = {
   id: 'acm2-heure',
   title: 'Demander et dire l’heure',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Demande : What time is it? Réponds avec It’s… Heure pile : It’s five **o’clock**.',
-      'Jusqu’à la demie : **past** (après). Quarter past five = 5:15, half past five = 5:30. Ensuite : **to** (avant), quarter to six = 5:45.',
-      'Pour dire « à » une heure, mets at : I get up at seven o’clock.',
+      'Pour répondre à (What time is it?), commence par It’s ; à l’heure pile, ajoute **o’clock** : It’s five o’clock.',
+      'Jusqu’à la demie, utilise **past** (après) : quarter past five = 5:15 ; half past five = 5:30.',
+      'Ensuite, utilise **to** (avant) : quarter to six = 5:45 ; pour « à » une heure, mets at.',
     ],
     source: source(
       'Heure : British Council, LearnEnglish Kids, « How to tell the time » ; « Prepositions of time » ; LearnEnglish, « Present simple ».',
     ),
     sources: ['cycle3-2020', 'bck-tell-time', 'bck-prepositions-time', 'bc-present-simple-a1'],
   },
+  sens: [
+    sens(
+      'usage',
+      'En anglais, tu peux dialoguer pour obtenir un renseignement, comme un horaire.',
+      'programme-horaire',
+    ),
+  ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1 || level === 2) return clockChoice(rng, level);
     if (level === 3) return clockGaps(rng);
@@ -374,6 +459,29 @@ const routineOf = (en: string): Routine => {
 };
 const phrases = (r: Routine) => [r.en, ...(r.alt ?? [])];
 
+const ROUTINE_SAY: Say = {
+  choose: (w) => [
+    `Lis l’action en français : « ${w.fr} ».`,
+    'Imagine ce moment de ta journée, puis lis les trois choix.',
+    `Choisis **${w.en}**.`,
+  ],
+  understand: (w) => [
+    `Lis l’action anglaise : « ${w.en} ».`,
+    'Cherche le mot que tu connais, puis imagine le geste.',
+    `Choisis **${w.fr}**.`,
+  ],
+  match: (rows) => {
+    const said = rows.map((w) => `${w.en} = ${w.fr}`);
+    // Cinq paires : deux bulles de réponse, pour rester court.
+    const answer =
+      said.length > 3
+        ? [`Relie d’abord **${said.slice(0, 2).join(' ; ')}**.`, `Termine avec **${said.slice(2).join(' ; ')}**.`]
+        : ['Relie ensuite les autres actions, une par une.', `Réponds **${said.join(' ; ')}**.`];
+    return ['Commence par l’action anglaise que tu connais le mieux.', ...answer];
+  },
+  write: (w) => [`Lis le mot français : « ${w.fr} ».`, 'Cherche l’action anglaise.', `Écris **${w.en}**.`],
+};
+
 function routineGap(rng: Rng): QuestionDraft {
   const r = rng.pick(ROUTINES);
   const { before, after, words, trap, why } = r.gap;
@@ -384,7 +492,11 @@ function routineGap(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted: words },
     traps: [{ text: trap, why }],
     hint: `Dis toute l’expression anglaise pour « ${r.fr} ». Quel mot manque ?`,
-    steps: [`« ${r.fr} » se dit « ${r.en} ».`, `Réponse : **${before} ${good}${space}${after}**`],
+    steps: [
+      `Lis la phrase française : « ${r.i} »`,
+      `Retrouve toute l’expression anglaise : « ${r.en} ».`,
+      `Écris **${good}** : « ${before} ${good}${space}${after} »`,
+    ],
   };
 }
 
@@ -393,13 +505,13 @@ function routineOrder(rng: Rng): QuestionDraft {
   const right = DAY_CHAIN.filter((x) => picked.has(x));
   const items = shuffledOther(rng, right);
   return {
-    prompt: `Un jour d’école, avec repas à la cantine : remets les actions dans l’ordre, du matin au soir : ${items.join(', ')}.`,
+    prompt: `Range les actions d’un jour d’école avec cantine, du matin au soir : ${items.join(', ')}.`,
     answer: { kind: 'order', items, correct: right.map((x) => items.indexOf(x)) },
     hint: 'Imagine ta journée. Que fais-tu en premier, au réveil ?',
     steps: [
-      'On suit la journée : le matin, le midi, puis le soir.',
-      ...right.map((x) => `${x} → ${routineOf(x).fr}`),
-      `Réponse : **${right.join(', ')}**`,
+      'Lis chaque action et cherche son sens en français.',
+      'Suis ta journée : le réveil, l’école, le midi, puis le soir.',
+      `Range **${right.join(', ')}**.`,
     ],
   };
 }
@@ -417,7 +529,12 @@ function routineSentence(rng: Rng): QuestionDraft {
       { text: `I ${other.en}`, why: `« ${other.en} » veut dire « ${other.fr} ».` },
     ],
     hint: `Commence par « I ». Puis dis l’expression pour « ${r.fr} ».`,
-    steps: [`« ${r.fr} » se dit « ${r.en} ».`, `Réponse : **I ${r.en}.**`],
+    steps: [
+      `Lis la phrase française : « ${r.i} »`,
+      `Retrouve l’action anglaise : « ${r.en} ».`,
+      'Mets « I » devant pour parler de toi.',
+      `Écris **I ${r.en}**.`,
+    ],
   };
 }
 
@@ -426,7 +543,7 @@ function routineLevel5(rng: Rng): QuestionDraft {
   const slots = [
     { time: '7:00', pool: ['wake up', 'get up', 'have a shower'] },
     { time: '7:45', pool: ['get dressed', 'have breakfast', 'clean my teeth'] },
-    { time: '5:00', pool: ['go home', 'do homework', 'have dinner'] },
+    { time: '5:00', pool: ['go home', 'do homework'] },
   ];
   const day = slots.map((s) => ({ time: s.time, r: routineOf(rng.pick(s.pool)) }));
   const kid = rng.pick(KIDS);
@@ -447,8 +564,8 @@ function routineLevel5(rng: Rng): QuestionDraft {
     },
     hint: 'Prends les lignes une par une. Le sujet « I » est déjà écrit.',
     steps: [
-      ...day.map((d) => `${d.time} : « ${d.r.fr} » se dit « ${d.r.en} ».`),
-      `Réponse : **${a.en}, ${b.en}, ${c.en}**`,
+      ...day.map((d) => `Lis la ligne ${d.time} : « ${d.r.fr} » se dit « ${d.r.en} ».`),
+      `Écris **${a.en}, ${b.en}, ${c.en}**.`,
     ],
   };
 }
@@ -457,23 +574,37 @@ const routineSkill: Skill = {
   id: 'acm2-routine',
   title: 'La routine de la journée',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Ta **routine** du matin : wake up (se réveiller), get up (se lever), have a shower, get dressed, have breakfast, clean my teeth.',
-      'Ensuite : go to school, have lunch (midi), go home, do homework, have dinner, go to bed (se coucher).',
-      'Mets « I » devant pour parler de toi : I get up at seven o’clock.',
+      'Dis ta **routine** avec I devant ; wake up (se réveiller) ; get up (se lever) ; have a shower (se doucher) ; get dressed (s’habiller).',
+      'Puis have breakfast (petit déjeuner) ; clean my teeth (se brosser les dents) ; go to school (aller à l’école).',
+      'Enfin have lunch (midi) ; go home (rentrer) ; do homework (devoirs) ; have dinner (dîner) ; go to bed (se coucher).',
     ],
     source: source('Mots : British Council, LearnEnglish Kids, fiches « Daily routines ».'),
     sources: ['cycle3-2020', 'bck-flashcards-daily-routines'],
   },
+  sens: [
+    sens(
+      'usage',
+      'Des expressions simples servent à informer sur toi et tes besoins de chaque jour.',
+      'programme-expressions',
+    ),
+  ],
   generate: (rng, level): QuestionDraft => {
-    if (level === 1) return pickEnglish(rng, ROUTINES, 'la journée', 'Mime l’action, puis retrouve son nom anglais.');
-    if (level === 2) return understand(rng, ROUTINES, 'la journée');
+    if (level === 1)
+      return pickEnglish(
+        rng,
+        ROUTINES,
+        'une action de la journée',
+        'Mime l’action, puis retrouve son nom anglais.',
+        ROUTINE_SAY,
+      );
+    if (level === 2) return understand(rng, ROUTINES, 'une action de la journée', ROUTINE_SAY);
     if (level === 3) return routineGap(rng);
     if (level === 4) {
       const kind = rng.int(0, 2);
-      if (kind === 0) return pairs(rng, ROUTINES, 5);
+      if (kind === 0) return pairs(rng, ROUTINES, 5, ROUTINE_SAY);
       return kind === 1 ? routineOrder(rng) : routineSentence(rng);
     }
     return routineLevel5(rng);
@@ -499,7 +630,11 @@ function frequencyLevel1(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Pense à ces trois idées : à chaque fois, de temps en temps, aucune fois.',
-    steps: [means(a), `Réponse : **${toFrench ? a.fr : a.en}**`],
+    steps: [
+      `Regarde le mot ${toFrench ? `anglais « ${a.en} »` : `français « ${a.fr} »`}.`,
+      `Retiens : ${means(a)}`,
+      `Choisis **${toFrench ? a.fr : a.en}**.`,
+    ],
   };
 }
 
@@ -520,24 +655,37 @@ function frequencyLevel2(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Trouve d’abord le bon adverbe. Puis vérifie sa place.',
-    steps: [means(adverb), PLACE, `Réponse : **${good}**`],
+    steps: [
+      `Trouve le mot anglais pour « ${adverb.fr} » : « ${adverb.en} ».`,
+      'Place-le juste avant le verbe.',
+      'Garde le verbe tout simple après « I ».',
+      `Choisis **${good}**`,
+    ],
   };
 }
 
 /** Nombre de jours de la semaine qui correspond à un adverbe. */
 const daysFor = (rng: Rng, a: Adverb, week: number) => (a === ALWAYS ? week : a === NEVER ? 0 : rng.int(1, 2));
 const count = (n: number) => `${n} jour${n > 1 ? 's' : ''}`;
+const NOT_WHY = '« don’t » veut dire « ne… pas ». Cherche un adverbe de la leçon.';
 
 function frequencyLevel3(rng: Rng): QuestionDraft {
   const a = rng.pick(HABITS);
   const adverb = rng.pick(ADVERBS);
   const days = daysFor(rng, adverb, 7);
   return {
-    prompt: `Chaque semaine, tu notes « ${a.fr} » : ${count(days)} sur 7. Écris le mot qui le dit : « I … ${a.verb} ${a.rest}. »`,
+    prompt: `Chaque semaine, tu notes « ${a.fr} » : ${count(days)} sur 7. Écris l’adverbe de la leçon qui convient : « I … ${a.verb} ${a.rest}. »`,
     answer: { kind: 'text', accepted: [adverb.en] },
-    traps: others(rng, ADVERBS, adverb, 2).map((o) => ({ text: o.en, why: means(o) })),
+    traps: [
+      ...others(rng, ADVERBS, adverb, 2).map((o) => ({ text: o.en, why: means(o) })),
+      ...(adverb === NEVER ? [{ text: 'don’t', why: NOT_WHY }] : []),
+    ],
     hint: 'Compte les jours : tous, quelques-uns ou aucun ?',
-    steps: [means(adverb), `Réponse : **I ${adverb.en} ${a.verb} ${a.rest}.**`],
+    steps: [
+      `Compte les jours : ${count(days)} sur 7.`,
+      `Retiens : ${means(adverb)}`,
+      `Écris **${adverb.en}** : « I ${adverb.en} ${a.verb} ${a.rest}. »`,
+    ],
   };
 }
 
@@ -550,7 +698,11 @@ function frequencyOrder(rng: Rng): QuestionDraft {
     prompt: `Remets les mots dans l’ordre pour dire « ${a.french[adverb.en]} » : ${items.join(' / ')}`,
     answer: { kind: 'order', items, correct: right.map((x) => items.indexOf(x)) },
     hint: 'Commence par le sujet. Où se place l’adverbe par rapport au verbe ?',
-    steps: [PLACE, `Réponse : **${right.join(' ')}**`],
+    steps: [
+      'Commence par le sujet : « I ».',
+      `Place « ${adverb.en} » avant le verbe « ${a.verb} ».`,
+      `Range **${right.join(' ')}**.`,
+    ],
   };
 }
 
@@ -566,19 +718,28 @@ function frequencyNever(rng: Rng): QuestionDraft {
       { text: `don’t never ${a.verb}`, why: NO_DOUBLE },
     ],
     hint: 'Il faut l’adverbe « jamais » et le verbe. Lequel vient en premier ?',
-    steps: [means(NEVER), NO_DOUBLE, `Réponse : **I never ${a.verb} ${a.rest}.**`],
+    steps: [
+      'Prends « never », qui veut dire « jamais ».',
+      'Place-le avant le verbe, sans ajouter « don’t ».',
+      `Écris **never ${a.verb}** : « I never ${a.verb} ${a.rest}. »`,
+    ],
   };
 }
 
 function frequencyLevel5(rng: Rng): QuestionDraft {
   const actions = some(rng, HABITS, 3);
-  const adverbs = rng.shuffle(ADVERBS);
-  const rows = actions.map((a, i) => ({ a, adverb: at(adverbs, i) }));
+  // Tirage libre, avec au moins deux adverbes différents : la dernière réponse ne se déduit pas des deux autres.
+  const first = rng.pick(ADVERBS);
+  const adverbs = rng.shuffle([first, at(others(rng, ADVERBS, first, 1), 0), rng.pick(ADVERBS)]);
+  const rows = actions.map((a, i) => {
+    const adverb = at(adverbs, i);
+    return { a, adverb, days: daysFor(rng, adverb, 5) };
+  });
   const kid = rng.pick(KIDS);
-  const lines = rows.map(({ a, adverb }) => `${a.fr} : ${count(daysFor(rng, adverb, 5))} d’école sur 5`);
+  const lines = rows.map(({ a, days }) => `${a.fr} : ${count(days)} d’école sur 5`);
   const [x, y, z] = rows as [(typeof rows)[number], (typeof rows)[number], (typeof rows)[number]];
   return {
-    prompt: `Lis le tableau ${de(kid)}. Complète son message avec « always », « sometimes » ou « never ».`,
+    prompt: `Lis le tableau ${de(kid)}. Complète son message avec les adverbes de la leçon.`,
     figure: { kind: 'document', title: 'Ma semaine d’école', lines, credit: 'Écrit pour l’exercice.' },
     answer: {
       kind: 'cloze',
@@ -592,8 +753,10 @@ function frequencyLevel5(rng: Rng): QuestionDraft {
     },
     hint: 'Pour chaque ligne, compte les jours : les cinq, quelques-uns ou aucun.',
     steps: [
-      ...rows.map((r) => `« ${r.a.fr} » : ${means(r.adverb)}`),
-      `Réponse : **${rows.map((r) => r.adverb.en).join(', ')}**`,
+      ...rows.map(
+        (r, i) => `Lis la ligne ${i + 1} : ${count(r.days)} sur 5, donc « ${r.adverb.en} » (${r.adverb.fr}).`,
+      ),
+      `Écris **${rows.map((r) => r.adverb.en).join(', ')}**.`,
     ],
   };
 }
@@ -602,16 +765,17 @@ const frequency: Skill = {
   id: 'acm2-frequence',
   title: 'always, sometimes, never',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
       'Un **adverbe de fréquence** dit combien de fois : always (toujours), sometimes (parfois), never (jamais).',
-      'Place-le avant le verbe : I always read. You never sing.',
-      'Piège : ne glisse pas sometimes après le verbe : dis I sometimes watch TV. Avec never, pas de don’t.',
+      'Place-le avant le verbe : I sometimes watch TV.',
+      'Avec never, n’ajoute pas don’t : you never sing.',
     ],
     source: source('Règles : British Council, LearnEnglish Kids, « Adverbs of frequency ».'),
     sources: ['cycle3-2020', 'bck-adverbs-frequency', 'bck-adverbs-frequency-rule'],
   },
+  sens: [sens('usage', 'Ces mots anglais servent à dire combien de fois tu fais quelque chose.', 'frequence-role')],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) return frequencyLevel1(rng);
     if (level === 2) return frequencyLevel2(rng);
