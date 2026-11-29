@@ -166,7 +166,7 @@ export const OTHER_ANIMALS: readonly Word[] = [
   word('snail', 'l’escargot', 'snale'),
   word('squirrel', 'l’écureuil', 'squirel'),
   word('seal', 'le phoque', 'seel'),
-  word('deer', 'le cerf', 'dear'),
+  word('deer', 'le cerf', 'dear', ['stag']),
   word('eagle', 'l’aigle', 'eagel'),
   word('dove', 'la colombe', 'duv'),
   word('flamingo', 'le flamant rose', 'flamengo'),

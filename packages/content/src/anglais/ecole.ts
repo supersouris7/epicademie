@@ -213,7 +213,7 @@ const school: Skill = {
   version: 2,
   lesson: {
     memo: [
-      'Dans ton cartable : pen (stylo), pencil (crayon), ruler (règle) ; eraser (gomme), glue (colle), scissors (ciseaux).',
+      'Dans ton cartable : pen (stylo), pencil (crayon à papier), ruler (règle) ; eraser (gomme), glue (colle), scissors (ciseaux).',
       'Aussi : bag (sac), pencil case (trousse), desk (bureau) ; pencil sharpener (taille-crayon), calculator (calculatrice) ; felt tips (feutres), notebook (cahier), folder (classeur).',
       'Les **matières** : English, maths, science, history ; geography, music, art et le sport (P.E.).',
     ],
@@ -637,7 +637,7 @@ function fridge(rng: Rng): QuestionDraft {
     },
     hint: 'Pour chaque mot, lis sa ligne : oui ou non ? une seule chose, plusieurs, ou on ne compte pas ?',
     steps: [
-      'Lis chaque ligne : « is » pour un seul ou sans compter, « are » sinon.',
+      'Regarde le mot : avec un « s » à la fin, prends « are ». Sinon, « is ».',
       'Ajoute « n’t » et « any » si la ligne dit no ou 0.',
       'Sinon, mets « a » ou « an » pour un seul, « some » pour le reste.',
       `Réponds : **${asked.map((r, i) => `${i === 0 ? r.begin : r.begin.toLowerCase()} ${r.small} ${r.noun}`).join(' ; ')}**.`,
@@ -654,14 +654,16 @@ const someSkill: Skill = {
     memo: [
       '**some** veut dire « du, de la, des » : there is some milk, there are some pears.',
       'Avec n’t, dis any : there isn’t any milk ; pour demander poliment, garde some.',
-      'Une seule chose : a pear, an apple ; un **nom indénombrable** (milk, bread) ne prend pas a.',
+      'Une seule chose : a pear ; an devant un son de voyelle (an apple) ; un **nom indénombrable** (milk) ne prend pas a.',
     ],
     source: source(
       'la grammaire : les quantifieurs. Règles : British Council, « Nouns - countable and uncountable », « Nouns: countable and uncountable » et « Articles ».',
     ),
     sources: ['cycle3-2020', 'bck-countable-uncountable', 'bc-nouns-countable', 'bck-articles'],
   },
-  sens: [sens('usage', 'En anglais, « some » sert souvent à proposer ou à demander quelque chose.', 'some-demande')],
+  sens: [
+    sens('usage', 'En anglais, pour proposer ou demander quelque chose, on dit d’habitude « some ».', 'some-demande'),
+  ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) return someLevel1(rng);
     if (level === 2) return someLevel2(rng);
@@ -855,7 +857,7 @@ function likeLevel2(rng: Rng): QuestionDraft {
     prompt: `Que veut dire « ${good.en} » ?`,
     answer,
     traps,
-    hint: 'Repère les premiers mots : qui parle, et de qui ?',
+    hint: 'Regarde les premiers mots. Parlent-ils d’aimer, d’avoir, de demander ou de proposer ?',
     steps: [
       `Regarde les premiers mots : « ${good.start} ».`,
       `Retiens : « ${good.start} » veut dire « ${good.mean} ».`,
@@ -923,12 +925,15 @@ function likeLevel4(rng: Rng): QuestionDraft {
     answer: {
       kind: 'text',
       accepted: full(
-        starts.flatMap((s) => [
-          `${s} some ${d.en}, please`,
-          `${s} some ${d.en} please`,
-          `Please, ${s} some ${d.en}`,
-          `Please ${s} some ${d.en}`,
-        ]),
+        // « some » d’abord (la forme enseignée) ; sans « some », la phrase reste juste.
+        ['some ', ''].flatMap((small) =>
+          starts.flatMap((s) => [
+            `${s} ${small}${d.en}, please`,
+            `${s} ${small}${d.en} please`,
+            `Please, ${s} ${small}${d.en}`,
+            `Please ${s} ${small}${d.en}`,
+          ]),
+        ),
       ),
     },
     traps: [
@@ -968,7 +973,7 @@ function cafe(rng: Rng): QuestionDraft {
   };
   const [a, b] = rng.shuffle([order, offer]) as [typeof order | typeof offer, typeof order | typeof offer];
   return {
-    prompt: `Au café avec un ami, lis ta liste (yes : tu en veux ; no : non ; ask your friend : propose). ${a === order ? 'Commande avec l’aliment, puis propose' : 'Propose, puis commande avec l’aliment'}, en anglais avec « like ».`,
+    prompt: `Au café avec un ami, lis ta liste (yes : tu en veux ; no : non ; ask your friend : propose). Écris en anglais, avec « like » : ${a === order ? 'ta commande avec le nom de l’aliment, puis ta proposition' : 'ta proposition, puis ta commande avec le nom de l’aliment'}.`,
     figure: { kind: 'document', title: 'My list', lines, credit: WRITTEN },
     answer: {
       kind: 'cloze',
