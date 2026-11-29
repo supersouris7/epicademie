@@ -182,6 +182,7 @@ describe('français 5e : vocabulaire et orthographe', () => {
     const cas: readonly (readonly [string, Level, string, string])[] = [
       ['f5-neologismes', 3, '« cadreur »', 'cadre'],
       ['f5-neologismes', 3, '« multimédia »', 'médias'],
+      ['f5-etymologie-emprunts', 3, '« phonographe »', 'phon'],
       ['f5-regularites-orthographiques', 4, '« manger »', 'nous mangeons'],
     ];
     for (const [id, level, extrait, reponse] of cas) {

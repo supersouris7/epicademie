@@ -21,6 +21,7 @@ import {
   ARTICLES,
   AUTRES_BASES,
   AUTRES_ENTREES,
+  AUTRES_FORMES,
   BASES_A_ECRIRE,
   CHAMPS_LIES,
   COMPOSES,
@@ -662,7 +663,7 @@ function ecrireElement(rng: Rng): QuestionDraft {
   const e = rng.pick(ELEMENTS);
   const ecrit = ecritDans(e.mot, e.element);
   return saisie(
-    sansExigerAccents(ecrit, `${ecrit}-`, e.element, `${e.element}-`),
+    sansExigerAccents(ecrit, `${ecrit}-`, e.element, `${e.element}-`, ...(AUTRES_FORMES[e.mot] ?? [])),
     [
       [e.mot, 'Tu as recopié le mot entier : garde seulement l’élément.'],
       [e.mot.slice(ecrit.length), 'C’est l’autre partie du mot.'],

@@ -822,6 +822,8 @@ export const ELEMENTS: readonly Element[] = [
 ];
 // « hydravion » contient « hydr- », forme de l'élément devant une voyelle.
 export const ECRIT_DANS: Readonly<Record<string, string>> = { hydravion: 'hydr' };
+/** Autre forme juste de l’élément : « phon- » est la partie commune à « phonographe » et « phonétique ». */
+export const AUTRES_FORMES: Readonly<Record<string, readonly string[]>> = { phonographe: ['phon', 'phon-'] };
 
 export interface Compose {
   readonly mot: string;
