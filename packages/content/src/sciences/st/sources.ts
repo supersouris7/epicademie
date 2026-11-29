@@ -7,6 +7,7 @@ export const SOURCES: readonly Source[] = [
   tlfi('vent', 'vent', 'vent'),
   tlfi('maree', 'marée', 'mar%C3%A9e'),
   academie('fossile', 'fossile'),
+  { ...academie('cinetique', 'cinétique'), consultedOn: '2026-11-29' },
   { ...academie('gaz', 'gaz'), consultedOn: '2026-11-28' },
   academie('charbon', 'charbon'),
   academie('petrole', 'pétrole'),
