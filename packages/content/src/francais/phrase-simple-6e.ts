@@ -62,6 +62,12 @@ const preuve = (p: Constituee, g: Groupe): string =>
       ? `Repère le verbe « ${p.verbe} » : avec « ${p.suite} », il forme le groupe verbal.`
       : `Essaie de déplacer ou de supprimer « ${p.gc} » : la phrase reste correcte.`;
 const coupe = (a: string, b: string, c: string): string => `${a} / ${b} / ${c}`;
+const GENRE_PRONOM: Record<Constituee['pronom'], string> = {
+  il: 'masculin singulier',
+  elle: 'féminin singulier',
+  ils: 'masculin pluriel',
+  elles: 'féminin pluriel',
+};
 
 function constituantsDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -151,7 +157,7 @@ function constituantsDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'Le sujet n’est pas toujours avant le verbe. Cherche qui fait l’action.',
         steps: [
           `Repère le verbe « ${i.verbe} ». Cherche qui fait l’action, même après ce verbe.`,
-          'Essaie de supprimer les deux groupes du début : ce sont des compléments circonstanciels.',
+          'Remets le sujet avant le verbe. Les deux premiers groupes s’enlèvent alors : ce sont des compléments circonstanciels.',
           'Demande-toi lequel dit quand, puis lequel dit où.',
           `Écris : sujet **${i.gs}** ; temps **${i.temps}** ; lieu **${i.lieu}**.`,
         ],
@@ -172,9 +178,9 @@ function constituantsDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Trouve chaque verbe. Pour le pronom, observe le genre et le nombre du nom principal du sujet.',
         steps: [
-          'Repère le verbe de chaque ligne.',
-          'Remplace le sujet de la ligne 1 par un pronom : tu le vois en entier.',
-          'Essaie de déplacer un groupe de la ligne 2 : le circonstanciel bouge. Observe le genre et le nombre à la ligne 3.',
+          `Ligne 1 : trouve tout le groupe que « ${a.pronom} » peut remplacer.`,
+          'Ligne 2 : cherche le groupe que tu peux déplacer ou supprimer.',
+          `Ligne 3 : remplace « ${d.gs} » par « ${d.pronom} » (${GENRE_PRONOM[d.pronom]}).`,
           `Réponds : **${a.gs}** ; **${b.gc}** ; **${d.pronom}**.`,
         ],
       };
@@ -192,6 +198,13 @@ const whyAttribut = (s: string, verbe: string, g: string) =>
 const whyCod = (s: string, verbe: string, g: string) =>
   `Regarde « ${verbe} » : ce verbe n’est pas attributif. « ${g} » le complète sans préposition et ne décrit pas « ${s} ».`;
 const NATURES_FONCTION = ['attribut du sujet', 'COD', 'partie du verbe conjugué'] as const;
+const GENRE_COD: Record<'le' | 'la' | 'les', string> = {
+  le: 'masculin singulier',
+  la: 'féminin singulier',
+  les: 'pluriel',
+};
+/** Dans l’ordre des formes proposées par `ACCORDS_6E`. */
+const GENRES_ACCORD = ['masculin singulier', 'féminin singulier', 'masculin pluriel', 'féminin pluriel'] as const;
 
 function attributDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -349,8 +362,8 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'Trouve d’abord le verbe attributif. Le pronom suit le genre et le nombre du COD ; l’attribut suit ceux du sujet.',
         steps: [
           `Repère le verbe attributif « ${p.attributif} » : le groupe qui suit est l’attribut.`,
-          `Vérifie « ${direct.verbe} » : ce verbe n’est pas attributif, son complément est un COD.`,
-          `Remplace « ${direct.cod} » par « ${direct.pronom} ». Accorde l’attribut de la ligne 3 avec « ${accord.sujet} ».`,
+          `Vérifie « ${direct.verbe} » : il n’est pas attributif. Remplace son COD (${GENRE_COD[direct.pronom]}) par « ${direct.pronom} ».`,
+          `Observe « ${accord.sujet} » (${at(GENRES_ACCORD, accord.correct)}) pour accorder l’attribut de la ligne 3.`,
           `Écris : **${p.groupe}** ; **${direct.cod}** ; **${direct.pronom}** ; **${at(accord.options, accord.correct)}**.`,
         ],
       };
@@ -594,7 +607,7 @@ function circonstanciellesDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'Pose « quand ? », « où ? » ou « pourquoi ? », puis regarde comment commence le groupe.',
         steps: [
           'Cherche le sens de chaque groupe : temps, lieu ou cause.',
-          'Regarde son début : une préposition annonce un groupe prépositionnel.',
+          'Regarde son début : une préposition (« près de », « au » = « à » + « le ») annonce un groupe prépositionnel.',
           'Repère le reste : un nom avec son déterminant forme un groupe nominal. Un seul mot invariable est un adverbe.',
           `Associe : **${cinq.map((c) => `${c.cc} → ${c.sens}, ${NOM_NATURE[c.nature]}`).join(' ; ')}**.`,
         ],
@@ -775,7 +788,9 @@ function constructionDraft(rng: Rng, level: Level): QuestionDraft {
           lignes.some((l) => l.complement === 'lui' || l.complement === 'la')
             ? 'Remplace le pronom complément par un nom. Regarde alors s’il faut une préposition.'
             : 'Regarde si le complément commence par une préposition ou décrit le sujet.',
-          'Retiens deux cas : après un verbe de mesure, un COD ; après « aller », un COI.',
+          lignes.some((l) => ['pèse', 'mesure', 'va'].includes(l.verbe))
+            ? 'Retiens deux cas : après un verbe de mesure, un COD ; après « aller », un COI.'
+            : 'Cherche un complément ou un attribut : sans aucun des deux, le verbe est intransitif.',
           `Réponds : **${lignes.map((l) => l.construction).join(' ; ')}** ; **${cible.complement ?? ''}**.`,
         ],
       };

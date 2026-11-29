@@ -1131,18 +1131,12 @@ export const SOURCES: readonly Source[] = [
   academie5e('f4-alors', 'alors'),
   tlfi5e('f4-relative', 'relative', 'relative'),
   // Repasse rp-fr-6e-01 (la phrase simple) : notices étymologiques du « sens ».
-  ...(
-    [
-      ['preposition', 'préposition'],
-      ['circonstanciel', 'circonstanciel'],
-      ['transitif', 'transitif'],
-    ] as const
-  ).map(([id, word]) => ({
-    id: `cnrtl-etym-${id}`,
-    title: `Portail lexical, étymologie de « ${word} »`,
+  {
+    id: 'cnrtl-etym-preposition',
+    title: 'Portail lexical, étymologie de « préposition »',
     publisher: 'CNRTL (CNRS, ATILF)',
-    url: `https://www.cnrtl.fr/etymologie/${encodeURIComponent(word)}`,
+    url: 'https://www.cnrtl.fr/etymologie/pr%C3%A9position',
     textDate: '2026',
     consultedOn: '2026-11-29',
-  })),
+  },
 ];

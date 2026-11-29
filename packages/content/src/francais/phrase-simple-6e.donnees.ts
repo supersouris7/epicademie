@@ -122,15 +122,17 @@ export const SENS_PHRASE_SIMPLE_6E = {
   },
   circonstanciels: {
     type: 'histoire',
-    text: 'En grammaire, le mot « circonstanciel » est relevé en 1747 dans un livre de G. Girard.',
-    source: 'cnrtl-etym-circonstanciel',
-    citation: '1747 circonstanciel gramm. (G. Girard, Vrais principes de la lang. fr., 3 ds Quem.)',
+    text: 'Pour le sens, le latin avait les mêmes propositions circonstancielles que le français.',
+    source: GRAMMAIRE,
+    citation:
+      'Le latin possédait, d’un point de vue sémantique, les mêmes propositions subordonnées circonstancielles que celles que l’on observe en français.',
   },
   construction: {
     type: 'savais-tu',
-    text: '« Transitif » remonte au verbe latin « transire » : « passer de l’autre côté ».',
-    source: 'cnrtl-etym-transitif',
-    citation: "supin de transire « passer de l'autre côté »",
+    text: 'Un même verbe peut être intransitif (« Les toits blanchissent ») et transitif (« La neige blanchit les toits »).',
+    source: GRAMMAIRE,
+    citation:
+      'un verbe peut être à la fois intransitif (Les toits blanchissent) et transitif (La neige blanchit les toits)',
   },
 } as const satisfies Record<string, SensMatiere>;
 
