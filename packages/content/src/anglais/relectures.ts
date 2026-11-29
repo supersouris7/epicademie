@@ -196,4 +196,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a4-document-audio', version: 1, lot: 'an-4e-07', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a4-informations-essentielles', version: 1, lot: 'an-4e-07', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a4-ecoute-reperes', version: 1, lot: 'an-4e-07', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a4-voc-ville', version: 1, lot: 'an-4e-08', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a4-voc-technologie', version: 1, lot: 'an-4e-08', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a4-voc-environnement', version: 1, lot: 'an-4e-08', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a4-voc-metiers', version: 1, lot: 'an-4e-08', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a4-reperes-axes', version: 1, lot: 'an-4e-08', date: '2026-11-29', verdict: 'ok' },
 ];

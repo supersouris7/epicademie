@@ -113,8 +113,8 @@ const city: Skill = {
   ],
   lesson: {
     memo: [
-      'Ton **lexique** de la ville nomme la rue : « road » (route), « corner » (coin de la rue), « square » (place).',
-      'Il nomme aussi des lieux, comme « cinema » (cinéma), et des zones, comme « city centre » (centre-ville).',
+      'Ton **lexique** de la ville commence dans la rue : « road » (route), « corner » (coin de la rue), « square » (place).',
+      'Retiens aussi des lieux, comme « cinema » (cinéma), et des zones, comme « city centre » (centre-ville).',
     ],
     source: source('lexique des espaces urbains'),
     sources: [PROG, 'bct-voc-places-town', 'bct-voc-around-town'],
@@ -153,7 +153,7 @@ const tech: Skill = {
   ],
   lesson: {
     memo: [
-      'Ton **lexique** des technologies nomme des objets : « computer » (ordinateur), « tablet » (tablette).',
+      'Avec ton **lexique** des technologies, tu nommes des objets : « computer » (ordinateur), « tablet » (tablette).',
       'Pour échanger : « email » (courrier électronique). Pour inventer : « idea » (idée).',
     ],
     source: source('lexique des sciences, de l’innovation et du numérique'),
@@ -186,15 +186,15 @@ const green: Skill = {
   sens: [
     sens(
       'usage',
-      'Ces mots t’aident à parler d’une idée respectueuse de l’environnement.',
+      'Avec « environmentally friendly », tu dis en anglais qu’une idée respecte l’environnement.',
       PROG,
       'visionary, environmentally friendly, to come up with an idea',
     ),
   ],
   lesson: {
     memo: [
-      'Ton **lexique** de l’environnement nomme des milieux, comme « ocean » (océan).',
-      'Il nomme aussi des problèmes, comme « pollution », et des gestes utiles.',
+      'Avec ton **lexique** de l’environnement, tu nommes des milieux, comme « ocean » (océan).',
+      'Tu nommes aussi des problèmes, comme « pollution », et des objets utiles, comme « recycling bin » (poubelle de tri).',
     ],
     source: source('lexique des paysages et de l’environnement'),
     sources: [PROG, 'bck-flashcards-environment', 'bck-helping-environment'],
@@ -225,16 +225,16 @@ const jobs: Skill = {
   version: 1,
   sens: [
     sens(
-      'savais-tu',
-      'Le docteur Livingstone était un médecin missionnaire et un explorateur écossais.',
+      'usage',
+      'Avec « painter », « writer » et « photographer », tu parles en anglais des métiers de l’art.',
       PROG,
-      'Dr. Livingstone was a Scottish medical missionary and explorer.',
+      'author, painter, writer, photographer, architecture',
     ),
   ],
   lesson: {
     memo: [
       'Ton **lexique** des métiers : « doctor » (médecin), « teacher » (professeur), « pilot » (pilote).',
-      'Il nomme aussi des métiers de création, comme « painter » (peintre) ou « photographer » (photographe).',
+      'Retiens aussi des métiers de création, comme « painter » (peintre) ou « photographer » (photographe).',
     ],
     source: source('lexique des personnes et de leurs métiers'),
     sources: [PROG, 'bct-voc-jobs', 'bck-flashcards-jobs-1', 'bck-flashcards-jobs-2'],
@@ -323,7 +323,7 @@ function referenceWrite(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted: ended(r.accepted) },
     traps: typed(good, [[r.typo, `Regarde bien l’orthographe : on écrit « ${good} ».`]]),
     hint: initials(good),
-    steps: ['Cherche le repère appris dans la leçon.', whatIs(r), `Écris la réponse : **${good}**`],
+    steps: ['Cherche le nom qui correspond à cette description.', whatIs(r), `Écris la réponse : **${good}**`],
   };
 }
 
@@ -375,8 +375,9 @@ const axes: Skill = {
   ],
   lesson: {
     memo: [
-      'Six **axes culturels**, dont cinq étudiés en 4e : Sport et société ; Voyages et explorations ; Villes, villages, quartiers.',
-      'Puis Inventer, innover, créer ; Langages et messages artistiques ; L’Irlande, toujours étudiée.',
+      'En 4e, tu étudies cinq des six **axes culturels**, et toujours celui sur l’Irlande.',
+      'Voici les premiers : Sport et société ; Voyages et explorations ; Villes, villages, quartiers.',
+      'Voici les autres : Inventer, innover, créer ; Langages et messages artistiques ; L’Irlande.',
     ],
     source: source('les six axes culturels et leurs objets d’étude (proposés à titre indicatif)'),
     sources: [PROG],

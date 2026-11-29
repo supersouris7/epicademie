@@ -49,7 +49,9 @@ export const CITY: readonly Word5[] = [
     'sign',
     'road sign',
   ]),
-  word('rue', 'many', 'traffic lights', 'les feux de circulation', 'trafic lights', 'Stop at the traffic lights.'),
+  word('rue', 'many', 'traffic lights', 'les feux de circulation', 'trafic lights', 'Stop at the traffic lights.', [
+    'traffic light',
+  ]),
   word('rue', 'many', 'street lights', 'les lampadaires', 'street lighs', 'At night, the street lights are on.', [
     'streetlights',
     'street lamps',
@@ -62,7 +64,10 @@ export const CITY: readonly Word5[] = [
   word('lieux', 'one', 'bank', 'la banque', 'banque', 'She takes money from the bank.'),
   word('lieux', 'one', 'post office', 'le bureau de poste', 'post ofice', 'Send your parcel from the post office.'),
   word('lieux', 'one', 'castle', 'le château fort', 'castlle', 'The old castle has thick walls.'),
-  word('lieux', 'one', 'cinema', 'le cinéma', 'cinima', 'We watch films at the cinema.', ['movie theater']),
+  word('lieux', 'one', 'cinema', 'le cinéma', 'cinima', 'We watch films at the cinema.', [
+    'movie theater',
+    'movie theatre',
+  ]),
   word('lieux', 'one', 'museum', 'le musée', 'musem', 'The museum shows old objects.'),
   word('lieux', 'one', 'sports centre', 'le centre sportif', 'sport centr', 'I play badminton at the sports centre.', [
     'sports center',
@@ -206,6 +211,7 @@ export const GREEN: readonly Word5[] = [
     'la fonte des calottes glaciaires',
     'melting ice capes',
     'Sea levels rise because of melting ice caps.',
+    ['melting icecaps'],
   ),
   word('problèmes', 'mass', 'rubbish', 'les ordures', 'rubish', 'Put your rubbish in the bin.', [
     'garbage',
@@ -231,7 +237,16 @@ export const GREEN: readonly Word5[] = [
     'respectueux de l’environnement',
     'environmentaly friendly',
     'Cycling is environmentally friendly.',
-    ['environmentally-friendly', 'eco-friendly', 'eco friendly', 'ecological', 'ecofriendly', 'green'],
+    [
+      'environmentally-friendly',
+      'environment-friendly',
+      'environment friendly',
+      'eco-friendly',
+      'eco friendly',
+      'ecological',
+      'ecofriendly',
+      'green',
+    ],
   ),
   word('gestes', 'one', 'tap', 'le robinet', 'tapp', 'Close the tap to save water.', ['faucet']),
   word(
@@ -479,7 +494,7 @@ export const TECH_RIDDLES: readonly Riddle[] = [
 export const GREEN_RIDDLES: readonly Riddle[] = [
   ['littering', 'It means dropping paper or bottles on the ground.'],
   ['deforestation', 'It means cutting down large areas of forest.'],
-  ['pond', 'It is a small area of still water, smaller than a lake.'],
+  ['pond', 'Ducks like this small area of still water. It is smaller than a lake.'],
   ['stream', 'It is a very small river.'],
   ['tap', 'Water comes out of it in your kitchen.'],
   ['weeds', 'These wild plants grow where gardeners do not want them.'],
@@ -559,7 +574,7 @@ export const REFERENCES: readonly Reference[] = [
     about: 'l’explorateur anglo-irlandais parti vers le pôle Sud dans les années 1910',
     short: 'un explorateur parti vers le pôle Sud',
     typo: 'Ernest Shakleton',
-    clue: 'I led an expedition to the South Pole in the 1910s.',
+    clue: 'I was an Anglo-Irish explorer. I led an expedition to the South Pole in the 1910s.',
     fact: 'shackleton',
   }),
   ref({
@@ -574,7 +589,7 @@ export const REFERENCES: readonly Reference[] = [
   ref({
     name: 'Captain Cook',
     accepted: ['Captain Cook', 'Cook', 'James Cook', 'Captain James Cook'],
-    about: 'le capitaine associé par le programme aux grands voyages de découverte',
+    about: 'le capitaine des grands voyages de découverte',
     short: 'les grands voyages de découverte',
     typo: 'Captain Coock',
     clue: 'I am a captain famous for great voyages of discovery.',
@@ -595,7 +610,7 @@ export const REFERENCES: readonly Reference[] = [
     about: 'l’homme qui a retrouvé le docteur Livingstone en 1871',
     short: 'celui qui a retrouvé Livingstone',
     typo: 'Stanly',
-    clue: 'I found Dr Livingstone in 1871.',
+    clue: 'In 1871, I found a Scottish explorer who was in Africa.',
     fact: 'stanley',
   }),
   ref({
@@ -610,7 +625,7 @@ export const REFERENCES: readonly Reference[] = [
   ref({
     name: 'ice hockey',
     accepted: ['ice hockey', 'hockey', 'ice-hockey', 'hockey on ice'],
-    about: 'le sport présenté comme une institution au Canada',
+    about: 'le sport qui est une véritable institution au Canada',
     short: 'une institution au Canada',
     typo: 'ice hocky',
     clue: 'I am a sport on ice, and a true institution in Canada.',
@@ -622,7 +637,7 @@ export const REFERENCES: readonly Reference[] = [
     about: 'le sport associé aux pays du Commonwealth',
     short: 'un sport du Commonwealth',
     typo: 'criket',
-    clue: 'India won its first victory against England at this sport in 1952.',
+    clue: 'I am a Commonwealth sport. In 1952, India’s team won against England for the first time.',
     fact: 'cricket-inde',
   }),
   ref({
@@ -652,7 +667,7 @@ export const REFERENCES: readonly Reference[] = [
   ref({
     name: 'Wild Atlantic Way',
     accepted: ['Wild Atlantic Way', 'the Wild Atlantic Way'],
-    about: 'la route d’Irlande présentée comme une source d’inspiration',
+    about: 'la route d’Irlande qui est une source d’inspiration',
     short: 'une route qui inspire',
     typo: 'Wild Atlantik Way',
     clue: 'I am an Irish route, and my name speaks about an ocean.',
