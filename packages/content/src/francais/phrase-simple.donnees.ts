@@ -407,10 +407,10 @@ const tri = (action: string, temps: string, lieu: string, cause: string): Triple
 
 export const TRIPLES: readonly Triple[] = [
   tri('le match s’arrête', 'à midi', 'sur le stade', 'à cause de l’orage'),
-  tri('les enfants rentrent', 'cet après-midi', 'dans le salon', 'à cause de la pluie'),
+  tri('les enfants regardent un film', 'cet après-midi', 'dans le salon', 'à cause de la pluie'),
   tri('les ouvriers réparent un toit', 'ce matin', 'dans le village', 'à cause de la tempête'),
   tri('les voitures roulent lentement', 'depuis une heure', 'sur le pont', 'à cause du brouillard'),
-  tri('la cantine ferme', 'ce jeudi', 'dans notre école', 'à cause des travaux'),
+  tri('les élèves mangent un sandwich', 'ce jeudi', 'sous le préau', 'à cause des travaux'),
   tri('le jardinier arrose les salades', 'chaque soir', 'dans le potager', 'à cause de la chaleur'),
   tri('les oiseaux se taisent', 'en fin de journée', 'dans la forêt', 'à cause du bruit'),
   tri('les promeneurs marchent vite', 'avant la nuit', 'sur le sentier', 'à cause du froid'),

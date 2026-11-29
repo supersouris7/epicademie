@@ -168,6 +168,11 @@ const REPRISES = [
   'fcm1-sens-mot-texte',
   'fcm1-ordre-recit',
   'fcm1-consigne-document',
+  'fcm2-constituants-phrase',
+  'fcm2-sujet-inverse',
+  'fcm2-cod-coi',
+  'fcm2-attribut-ou-objet',
+  'fcm2-circonstanciels-temps-lieu-cause',
 ];
 
 describe('détecteur : catalogue', () => {

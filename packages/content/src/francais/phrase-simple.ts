@@ -180,7 +180,7 @@ function constituantsDraft(rng: Rng, level: Level): QuestionDraft {
 // ───────────────────────── 2. Le sujet inversé ─────────────────────────
 
 const whyLeurre = (i: Inversion) =>
-  `« ${i.leurre} » ne fait pas l’action du verbe « ${i.verbe} ». Cherche aussi après le verbe.`;
+  `« ${i.leurre} » ne fait pas l’action du verbe « ${i.verbe} ». Demande-toi qui la fait.`;
 const whyVerbe = (i: Inversion) => `« ${i.verbe} » est le verbe. Le sujet dit qui fait l’action.`;
 const PRONOM_T = 't-elle';
 
@@ -289,6 +289,9 @@ const whyHorsVerbe = (circonstance: string) =>
   `« ${circonstance} » peut se déplacer ou se supprimer : c’est un complément circonstanciel.`;
 /** La préposition qui ouvre un COI (« à », « aux », « de »). */
 const premierMot = (groupe: string): string => groupe.split(' ')[0] ?? '';
+/** « aux » cache la préposition « à » : la bulle le dit à l’enfant. */
+const debutCoi = (coi: string): string =>
+  premierMot(coi) === 'aux' ? '« aux » veut dire « à les »' : `il commence par « ${premierMot(coi)} »`;
 
 const etapesFonction = (o: Objet, surObjet: boolean): string[] =>
   surObjet
@@ -345,7 +348,7 @@ function codCoiDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'Un seul groupe se déplace facilement. Pour les deux autres, cherche une préposition.',
         steps: [
           `Mets « ${d.circ} » au début : la phrase reste correcte.`,
-          `Regarde « ${d.coi} » : il commence par « ${premierMot(d.coi)} ». C’est le COI.`,
+          `Regarde « ${d.coi} » : ${debutCoi(d.coi)}. C’est le COI.`,
           `Regarde « ${d.cod} » : aucune préposition devant. C’est le COD.`,
           `Associe : COD **${d.cod}** ; COI **${d.coi}** ; complément circonstanciel **${d.circ}**.`,
         ],
@@ -389,7 +392,9 @@ function codCoiDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'L’ordre des deux compléments peut changer. Cherche la préposition.',
         steps: [
           `Mets de côté « ${d.circ} » : ce groupe se déplace.`,
-          `Trouve la préposition « ${premierMot(d.coi)} » : elle ouvre le COI.`,
+          premierMot(d.coi) === 'aux'
+            ? 'Trouve « aux », qui veut dire « à les ». Ce mot ouvre le COI.'
+            : `Trouve la préposition « ${premierMot(d.coi)} » : elle ouvre le COI.`,
           `Regarde « ${d.cod} » : aucune préposition devant. C’est le COD.`,
           `Écris : COD **${d.cod}** ; COI **${d.coi}**.`,
         ],
