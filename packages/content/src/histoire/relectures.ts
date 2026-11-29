@@ -117,4 +117,7 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'h6-rome-mythe-histoire', version: 2, lot: 'rp-hi-6e-02', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'h6-monotheisme-juif', version: 2, lot: 'rp-hi-6e-02', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'h6-citoyennete-athenes', version: 2, lot: 'rp-hi-6e-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'h6-romanisation', version: 2, lot: 'rp-hi-6e-03', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'h6-chretiens-empire', version: 2, lot: 'rp-hi-6e-03', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'h6-route-soie-han', version: 2, lot: 'rp-hi-6e-03', date: '2026-11-30', verdict: 'ok' },
 ];
