@@ -316,4 +316,8 @@ export const RELECTURES: readonly Relecture[] = [
     date: '2026-11-29',
     verdict: 'ok',
   },
+  { skillId: 'fcm2-gn-expansions', version: 2, lot: 'rp-fr-cm2-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-complement-du-nom', version: 2, lot: 'rp-fr-cm2-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-epithete-attribut', version: 2, lot: 'rp-fr-cm2-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-chaine-accord-expansions', version: 2, lot: 'rp-fr-cm2-03', date: '2026-11-29', verdict: 'ok' },
 ];
