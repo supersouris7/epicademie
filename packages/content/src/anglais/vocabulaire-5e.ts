@@ -67,11 +67,14 @@ interface Slot {
 }
 const slot = (ask: string, words: readonly string[], line: Slot['line']): Slot => ({ ask, words, line });
 
-interface Theme {
+/** Mots d'un thème : ce qu'il faut aux niveaux 1 à 4 (repris en 4e). */
+export interface Lexis {
   readonly terms: readonly Word5[];
   readonly name: string;
   /** Niveau 4 : mots plus difficiles. */
   readonly hard: readonly string[];
+}
+interface Theme extends Lexis {
   readonly title: string;
   readonly intro: string;
   readonly slots: readonly Slot[];
@@ -88,7 +91,7 @@ const saidAs = (t: Word5) => `« ${t.fr} » se dit « ${t.en} ».`;
 const bare = (t: Word5) => t.en.replace(/^to /, '');
 export const blanked = (t: Word5) => t.ex.replace(new RegExp(`\\b${bare(t)}\\b`, 'i'), '…');
 
-function spot(rng: Rng, th: Theme): QuestionDraft {
+export function spot(rng: Rng, th: Lexis): QuestionDraft {
   const t = rng.pick(th.terms);
   // Trois sens très éloignés : un seul mot par famille.
   const far: Word5[] = [];
@@ -115,7 +118,7 @@ function spot(rng: Rng, th: Theme): QuestionDraft {
   };
 }
 
-function recognise(rng: Rng, th: Theme): QuestionDraft {
+export function recognise(rng: Rng, th: Lexis): QuestionDraft {
   const groups = [...new Set(th.terms.map((t) => t.group))].filter(
     (g) => th.terms.filter((t) => t.group === g).length >= 4,
   );
@@ -155,7 +158,7 @@ function recognise(rng: Rng, th: Theme): QuestionDraft {
 }
 
 /** Saisie d'un mot : une faute d'écriture et deux confusions du même thème. */
-function written(rng: Rng, th: Theme, t: Word5, accepted: readonly string[]) {
+function written(rng: Rng, th: Lexis, t: Word5, accepted: readonly string[]) {
   const ok = new Set(accepted.map((a) => a.toLowerCase()));
   const near = th.terms.filter((o) => o !== t && o.group === t.group);
   const confused = some(rng, near.length >= 2 ? near : th.terms.filter((o) => o !== t), 2);
@@ -189,10 +192,11 @@ const size = (word: string) => {
 export const givenAway = (t: Word5) => t.fr.toLowerCase().includes(bare(t));
 
 /** Niveau 3 : compléter une phrase ; la première lettre est donnée, les petits mots sont déjà écrits. */
-function complete(rng: Rng, th: Theme): QuestionDraft {
+export function complete(rng: Rng, th: Lexis): QuestionDraft {
   const t = rng.pick(th.terms.filter((x) => !givenAway(x)));
   const word = bare(t);
-  const accepted = [word, ...t.alt.filter((a) => a !== word)];
+  // Après un « to » déjà écrit dans la phrase, un synonyme « to … » ferait un doublon.
+  const accepted = [word, ...t.alt.filter((a) => a !== word && !a.startsWith('to '))];
   const text = blanked(t);
   return {
     prompt: `Écris le mot qui manque (« ${t.fr} », première lettre « ${word.slice(0, 1)} ») : « ${text} »`,
@@ -207,7 +211,7 @@ function complete(rng: Rng, th: Theme): QuestionDraft {
 }
 
 /** Niveau 4 : écrire sans aide, ou relier cinq mots plus difficiles. */
-function master(rng: Rng, th: Theme): QuestionDraft {
+export function master(rng: Rng, th: Lexis): QuestionDraft {
   const hard = th.hard.map((en) => find(th.terms, en));
   if (coin(rng)) {
     const t = rng.pick(hard);

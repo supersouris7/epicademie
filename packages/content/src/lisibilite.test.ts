@@ -80,6 +80,11 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'a4-voc-ville',
+  'a4-voc-technologie',
+  'a4-voc-environnement',
+  'a4-voc-metiers',
+  'a4-reperes-axes',
   'fcm2-prepositions',
   'fcm2-conjonctions-subordination',
   'fcm2-pronoms-complements',
