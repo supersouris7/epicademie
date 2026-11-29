@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '../check.ts';
+import { analyzeSkill } from '../lisibilite.ts';
 import { createRng } from '../rng.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import type { Level } from '../types.ts';
 import { DEPARTEMENTS, PAYS_UE } from './donnees.generated.ts';
@@ -13,11 +15,11 @@ const questions = (id: string, level: Level) => {
 };
 
 describe('géographie cm2 — Repères : France et Europe', () => {
-  it('compte les trois notions du lot, à 5 niveaux, en gardant l’identifiant des départements', () => {
+  it('compte les trois notions du lot, à 5 niveaux, en gardant leurs identifiants', () => {
     expect(SKILLS.map((s) => [s.id, s.version])).toEqual([
-      ['gcm2-departements', 2],
-      ['gcm2-europe-capitales', 1],
-      ['gcm2-continents-oceans', 1],
+      ['gcm2-departements', 3],
+      ['gcm2-europe-capitales', 2],
+      ['gcm2-continents-oceans', 2],
     ]);
     for (const s of SKILLS) {
       expect(s.levels).toBe(5);
@@ -27,7 +29,7 @@ describe('géographie cm2 — Repères : France et Europe', () => {
 
   it('cite une source du registre et une citation pour chaque fait', () => {
     for (const n of NOTIONS) {
-      const all = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.qs)];
+      const all = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => [...d.qs, ...(d.ecrire ?? [])])];
       for (const f of all) {
         expect(getSource(f.src ?? PROGRAMME), `${n.id} ${f.src}`).toBeDefined();
         expect(f.quote.trim().length, n.id).toBeGreaterThan(10);
@@ -59,18 +61,61 @@ describe('géographie cm2 — Repères : France et Europe', () => {
     }
   });
 
-  it('interroge sur la carte : toucher aux niveaux 3 et 4, repères au niveau 5', () => {
+  it('interroge sur la carte : toucher aux niveaux 3, 4 et 5', () => {
     for (const s of SKILLS) {
-      for (const level of [3, 4] as const) {
+      for (const level of [3, 4, 5] as const) {
         expect(
           questions(s.id, level).some((q) => q.answer.kind === 'zone'),
           `${s.id} ${level}`,
         ).toBe(true);
       }
-      expect(
-        questions(s.id, 5).some((q) => q.figure?.kind === 'map'),
-        s.id,
-      ).toBe(true);
+    }
+  });
+
+  it('ne déclenche aucun indice du détecteur et porte un sens sourcé', () => {
+    for (const s of SKILLS) {
+      const report = analyzeSkill(s, { id: 'ge-cm2-04', subject: 'geographie', grade: 'cm2' });
+      expect({ counts: report.counts, words: report.words }, s.id).toEqual({ counts: {}, words: [] });
+      expect(s.sens?.length, s.id).toBeGreaterThan(0);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
+  });
+
+  it('guide chaque question en 3 ou 4 bulles, la réponse en gras à la dernière', () => {
+    for (const s of SKILLS) {
+      for (const level of [1, 3, 5] as const) {
+        for (const q of questions(s.id, level)) {
+          if (q.answer.kind === 'match') continue;
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.at(-1), q.prompt).toMatch(/\*\*[^*]+\*\*/);
+        }
+      }
+    }
+  });
+
+  it('au niveau 5, ne propose aucune réponse à choisir : écrire ou toucher', () => {
+    for (const s of SKILLS) {
+      for (const q of questions(s.id, 5)) expect(['text', 'zone'], q.prompt).toContain(q.answer.kind);
+    }
+  });
+
+  it('au niveau 5, la zone attendue est la seconde du récit (colis, voyage)', () => {
+    for (const q of questions('gcm2-departements', 5)) {
+      if (q.answer.kind !== 'zone') continue;
+      expect(/pour le numéro (\w+)\./.exec(q.prompt)?.[1]).toBe(q.answer.zone);
+    }
+    for (const q of questions('gcm2-europe-capitales', 5)) {
+      if (q.answer.kind !== 'zone') continue;
+      const zone = q.answer.zone;
+      expect(q.prompt).toContain(`il part à ${PAYS.find((p) => p.zone === zone)?.capitale}.`);
+    }
+  });
+
+  it('accepte les noms écrits avec ou sans article au niveau 5', () => {
+    const all = NOTIONS.flatMap((n) => n.docs.flatMap((d) => d.ecrire ?? []));
+    const accepted = all.flatMap((q) => q.accepted);
+    for (const a of ['Gironde', 'la Gironde', 'Corse du Sud', 'Portugal', 'le Portugal', 'l’Antarctique']) {
+      expect(accepted).toContain(a);
     }
   });
 
