@@ -14,7 +14,7 @@
 | Lot        | Chapitre                 | Notions                                                                                                         | État actuel                    |
 | ---------- | ------------------------ | --------------------------------------------------------------------------------------------------------------- | ------------------------------ |
 | `an-3e-01` | Les temps du passé       | present perfect ou prétérit ; past perfect ; prétérit be + ing ; choisir le temps                               | partielle (a3-present-perfect) |
-| `an-3e-02` | Hypothèse et regret      | if + présent, will ; if + prétérit, would ; I wish + prétérit ; I wish I had                                    | absente                        |
+| `an-3e-02` | Hypothèse et regret      | if + présent, will ; if + prétérit, would ; I wish + prétérit ; I wish I had                                    | couverte, en relecture         |
 | `an-3e-03` | Modalité                 | might ; ought to ; be able to ; be allowed to ; must ou have to                                                 | absente                        |
 | `an-3e-04` | La voix passive          | formation au présent ; au prétérit ; by + agent ; passif ou actif                                               | absente                        |
 | `an-3e-05` | Groupe nominal           | phrasal verbs fréquents ; both, either, every, each ; adjectifs composés ; synonymes et antonymes               | absente                        |

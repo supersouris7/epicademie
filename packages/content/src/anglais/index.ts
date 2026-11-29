@@ -37,6 +37,7 @@ import { ENGLISH_COMPARE_4E_CHAPTER } from './comparer-4e.ts';
 import { ENGLISH_TIME_4E_CHAPTER } from './situer-4e.ts';
 import { ENGLISH_LISTENING_4E_CHAPTER } from './ecoute-4e.ts';
 import { ENGLISH_VOCABULARY_4E_CHAPTER } from './vocabulaire-4e.ts';
+import { ENGLISH_HYPOTHESIS_3E_CHAPTER } from './hypothese-3e.ts';
 
 export const ANGLAIS_CHAPTERS: readonly Chapter[] = [
   ENGLISH_PRESENT_SIMPLE_CHAPTER,
@@ -76,5 +77,6 @@ export const ANGLAIS_CHAPTERS: readonly Chapter[] = [
   ENGLISH_TIME_4E_CHAPTER,
   ENGLISH_LISTENING_4E_CHAPTER,
   ENGLISH_VOCABULARY_4E_CHAPTER,
+  ENGLISH_HYPOTHESIS_3E_CHAPTER,
   ...ENGLISH_GRAMMAR_CHAPTERS,
 ];
