@@ -100,7 +100,7 @@ const sansAccents = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '');
  * Écritures acceptées d’une réponse écrite. On donne des formes correctes, avec leur article ; la forme seule et les
  * formes sans accents en sont déduites. La première forme sans article est la réponse montrée à l’élève.
  */
-function ecritures(...formes: string[]): string[] {
+export function ecritures(...formes: string[]): string[] {
   const seules = formes.map((f) => f.replace(/^(?:les?|la|une?|des|du|de) |^l’/, ''));
   return [...new Set([...seules, ...formes].flatMap((t) => [t, sansAccents(t)]))];
 }
