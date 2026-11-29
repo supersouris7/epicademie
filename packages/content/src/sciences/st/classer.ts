@@ -9,58 +9,39 @@ import { association, maj, ordre, saisie } from './outils.ts';
 
 type Groupe = 'mammifere' | 'oiseau' | 'poisson' | 'batracien' | 'insecte' | 'arachnide' | 'mollusque';
 
+/** Réponses écrites : chaque mot seul ou avec un article, au singulier comme au pluriel (tous les noms sont masculins). */
+const formes = (...mots: readonly (readonly [string, string])[]) =>
+  mots.flatMap(([un, des]) => {
+    const le = /^[aeio]/.test(un) ? `l’${un}` : `le ${un}`;
+    return [un, des, `les ${des}`, `un ${un}`, le, `des ${des}`];
+  });
+
 const GROUPES: Record<Groupe, { nom: string; accepte: readonly string[]; attribut: string }> = {
   mammifere: {
     nom: 'les mammifères',
-    accepte: [
-      'mammifère',
-      'mammifères',
-      'les mammifères',
-      'un mammifère',
-      'mammifere',
-      'mammiferes',
-      'les mammiferes',
-      'un mammifere',
-    ],
+    accepte: formes(['mammifère', 'mammifères'], ['mammifere', 'mammiferes']),
     attribut: 'des mamelles',
   },
-  oiseau: {
-    nom: 'les oiseaux',
-    accepte: ['oiseau', 'oiseaux', 'les oiseaux', 'un oiseau'],
-    attribut: 'des plumes',
-  },
+  oiseau: { nom: 'les oiseaux', accepte: formes(['oiseau', 'oiseaux']), attribut: 'des plumes' },
   poisson: {
     nom: 'les poissons',
-    accepte: ['poisson', 'poissons', 'les poissons', 'un poisson'],
+    accepte: formes(['poisson', 'poissons']),
     attribut: 'des écailles et des branchies pour respirer dans l’eau',
   },
   batracien: {
     nom: 'les batraciens',
-    accepte: [
-      'batracien',
-      'batraciens',
-      'les batraciens',
-      'un batracien',
-      'amphibien',
-      'amphibiens',
-      'les amphibiens',
-      'un amphibien',
-    ],
+    accepte: formes(['batracien', 'batraciens'], ['amphibien', 'amphibiens']),
     attribut: 'une peau nue et des petits têtards',
   },
-  insecte: {
-    nom: 'les insectes',
-    accepte: ['insecte', 'insectes', 'les insectes', 'un insecte'],
-    attribut: 'six pattes (trois paires)',
-  },
+  insecte: { nom: 'les insectes', accepte: formes(['insecte', 'insectes']), attribut: 'six pattes (trois paires)' },
   arachnide: {
     nom: 'les arachnides',
-    accepte: ['arachnide', 'arachnides', 'les arachnides', 'un arachnide'],
+    accepte: formes(['arachnide', 'arachnides']),
     attribut: 'huit pattes, sans antennes',
   },
   mollusque: {
     nom: 'les mollusques',
-    accepte: ['mollusque', 'mollusques', 'les mollusques', 'un mollusque'],
+    accepte: formes(['mollusque', 'mollusques']),
     attribut: 'un corps mou, sans squelette à l’intérieur',
   },
 };
@@ -108,7 +89,7 @@ const ANIMAUX: readonly Animal[] = [
 const de = (nom: string) => nom.replace(/^le /, 'du ').replace(/^(la |l’)/, 'de $1');
 
 /** Pluriel sans article : « les » est déjà écrit devant la case, qui refuse aussi le singulier. */
-const pluriels = (g: Groupe) => GROUPES[g].accepte.filter((m) => !/^(une?|les) /.test(m) && /[sx]$/.test(m));
+const pluriels = (g: Groupe) => GROUPES[g].accepte.filter((m) => !/^(une?|les?|des) |^l’/.test(m) && /[sx]$/.test(m));
 
 const pourquoi = (a: Animal) =>
   `${maj(a.nom)} se range dans ${GROUPES[a.groupe].nom} : on regarde ce que l’animal possède (${GROUPES[a.groupe].attribut}).`;
@@ -217,14 +198,15 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     };
   }
   const a = rng.pick(ANIMAUX);
-  const exemple = (['mollusque', 'arachnide', 'insecte'] as const).find((g) => g !== a.groupe && g !== a.leurre);
   const { answer, traps: tr } = saisie(GROUPES[a.groupe].accepte, [
-    ...CLES.filter((g) => g !== a.groupe).map((g) => [GROUPES[g].accepte[0] ?? '', faux(a, g).why] as const),
+    ...CLES.filter((g) => g !== a.groupe).flatMap((g) =>
+      GROUPES[g].accepte.map((mot) => [mot, faux(a, g).why] as const),
+    ),
     ['vertébré', 'C’est une très grande boîte. Écris le groupe plus petit, rangé dedans.'],
     ['invertébré', 'C’est une très grande boîte. Écris le groupe plus petit, rangé dedans.'],
   ]);
   return {
-    prompt: `${a.fiche} C’est ${a.nom}. Écris son petit groupe, comme « ${GROUPES[exemple ?? 'insecte'].accepte[0]} ».`,
+    prompt: `${a.fiche} C’est ${a.nom}. Écris le nom de son groupe, sans répondre « vertébré » ni « invertébré ».`,
     answer,
     traps: tr,
     hint: 'Regarde ce que l’animal possède, pas son lieu de vie.',
@@ -259,7 +241,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     };
   }
   const a = rng.pick(ANIMAUX.filter((x) => x.leurre && x.groupe !== 'arachnide'));
-  const vertebre = ['mammifere', 'oiseau', 'poisson', 'batracien'].includes(a.groupe);
+  const vertebre = VERTEBRES.includes(a.groupe);
   return {
     prompt: `Complète cette fiche. Animal : ${a.nom}. ${a.fiche}`,
     answer: {
@@ -280,15 +262,28 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   };
 };
 
+const VERTEBRES: readonly Groupe[] = ['mammifere', 'oiseau', 'poisson', 'batracien'];
+
+/** Boîtes proposées quand on cherche la plus petite qui entoure deux animaux. */
+const ENTOURE: Record<string, (a: Animal) => boolean> = {
+  'les animaux': () => true,
+  'les vertébrés': (a) => VERTEBRES.includes(a.groupe),
+  'les invertébrés': (a) => !VERTEBRES.includes(a.groupe),
+  'les mammifères': (a) => a.groupe === 'mammifere',
+};
+
 const niveau5 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 3);
   const du = (g: Groupe) => ANIMAUX.filter((a) => a.groupe === g);
-  // La composition des fiches change pour les comptages ; deux mammifères quand on cherche un parent.
-  const nbM = t === 1 || t === 2 ? 2 : rng.int(1, 3);
+  // La composition des fiches change pour les comptages ; deux mammifères quand on compare deux animaux.
+  const compare = t === 1 || t === 2;
+  const nonMammiferes = rng.shuffle([...du('oiseau'), ...du('poisson'), ...du('batracien')]);
+  const k = compare ? 2 : rng.int(1, 3);
+  const nbM = compare ? 2 : rng.int(1, Math.min(3, 5 - k));
   const mammiferes = rng.shuffle(du('mammifere')).slice(0, nbM);
   const oiseau = rng.pick(du('oiseau'));
-  const autre = rng.pick([...du('poisson'), ...du('batracien')]);
-  const vertebres = [...mammiferes, oiseau, ...(t === 1 || t === 2 || rng.int(0, 1) === 0 ? [autre] : [])];
+  const autres = compare ? [oiseau, rng.pick([...du('poisson'), ...du('batracien')])] : nonMammiferes.slice(0, k);
+  const vertebres = [...mammiferes, ...autres];
   const insecte = rng.pick(du('insecte'));
   const mou = rng.pick(du('mollusque'));
   const restants = rng.shuffle([...du('insecte').filter((a) => a !== insecte), ...du('arachnide')]);
@@ -314,28 +309,46 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       hint: 'Les mammifères, oiseaux, poissons et batraciens ont des vertèbres.',
       steps: [
         'Trouve le groupe de chaque animal.',
-        `Écarte les invertébrés, comme ${insecte.nom} et ${mou.nom}.`,
+        `Écarte les invertébrés : ${invertebres.map((a) => a.nom).join(', ')}.`,
         `Compte ceux qui restent : **${n}** en tout.`,
       ],
       targetSeconds: 70,
     };
   }
   if (t === 1) {
-    const { answer, traps: tr } = choice(rng, 'les vertébrés', [
-      { label: 'les mammifères', why: `La boîte des mammifères ne contient pas ${oiseau.nom}.` },
-      { label: 'les oiseaux', why: `La boîte des oiseaux ne contient pas ${m1.nom}.` },
-      { label: 'les invertébrés', why: `${maj(m1.nom)} a des vertèbres : sa place n’est pas dans cette boîte.` },
-    ]);
+    // La boîte attendue change avec la paire tirée.
+    const paires: readonly (readonly [Animal, Animal, string])[] = [
+      [m1, m2, 'les mammifères'],
+      [m1, oiseau, 'les vertébrés'],
+      [insecte, mou, 'les invertébrés'],
+      [rng.pick([m1, oiseau]), rng.pick([insecte, mou]), 'les animaux'],
+    ];
+    const [x, y, bon] = rng.pick(paires);
+    const { answer, traps: tr } = choice(
+      rng,
+      bon,
+      Object.entries(ENTOURE)
+        .filter(([boite]) => boite !== bon)
+        .map(([boite, contient]) => {
+          const dehors = [x, y].find((a) => !contient(a));
+          return {
+            label: boite,
+            why: dehors
+              ? `Dans la boîte « ${boite} », il n’y a pas de place pour ${dehors.nom}.`
+              : 'Cette boîte les contient tous les deux, mais une boîte plus petite les entoure aussi.',
+          };
+        }),
+    );
     return {
-      prompt: `Lis les fiches (${noms}). Choisis la plus petite boîte contenant ${m1.nom} et ${oiseau.nom}.`,
+      prompt: `Lis les fiches (${noms}). Choisis la plus petite boîte contenant ${x.nom} et ${y.nom}.`,
       figure,
       answer,
       traps: tr,
       hint: 'Trouve les deux groupes, puis la boîte autour des deux.',
       steps: [
-        `Trouve le groupe de chacun : ${m1.nom} et ${oiseau.nom}.`,
-        'Cherche la boîte qui entoure ces deux groupes.',
-        'Choisis : **les vertébrés**.',
+        `Trouve le groupe de chacun : ${x.nom} et ${y.nom}.`,
+        'Cherche la plus petite boîte qui entoure ces deux animaux.',
+        `Choisis : **${bon}**.`,
       ],
       targetSeconds: 70,
     };
@@ -345,11 +358,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       { label: oiseau.nom, why: `${maj(oiseau.nom)} partage la boîte des vertébrés, mais pas celle des mammifères.` },
       {
         label: insecte.nom,
-        why: `${maj(insecte.nom)} est un invertébré : avec ${m1.nom}, il ne partage que la grande boîte des animaux.`,
+        why: `${maj(insecte.nom)} est un invertébré. La seule boîte commune avec ${m1.nom} est celle des animaux.`,
       },
       {
         label: mou.nom,
-        why: `${maj(mou.nom)} est un invertébré : avec ${m1.nom}, il ne partage que la grande boîte des animaux.`,
+        why: `${maj(mou.nom)} est un invertébré. La seule boîte commune avec ${m1.nom} est celle des animaux.`,
       },
     ]);
     return {
@@ -360,27 +373,28 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       hint: 'Les plus proches parents partagent la plus petite boîte.',
       steps: [
         `Trouve les boîtes qui contiennent ${m1.nom}.`,
-        'Cherche l’animal rangé avec lui dans la plus petite boîte.',
+        'Cherche qui partage avec cet animal la plus petite boîte.',
         `Choisis : **${m2.nom}**.`,
       ],
       targetSeconds: 70,
     };
   }
   return {
-    prompt: `Lis les fiches (${noms}). Combien d’animaux entrent dans la boîte des mammifères ?`,
+    prompt: `Lis les fiches (${noms}). Combien d’animaux sont des vertébrés, mais pas des mammifères ?`,
     figure,
-    answer: num(nbM),
-    traps: traps(r(nbM), [
-      [vertebres.length, 'Tu as compté tous les vertébrés. Les mammifères ont des mamelles.'],
-      [nbM > 1 ? nbM - 1 : nbM + 1, 'Relis chaque fiche et cherche le mot « mamelles ».'],
+    answer: num(k),
+    traps: traps(r(k), [
+      [vertebres.length, 'Tu as compté tous les vertébrés. Retire ensuite les mammifères.'],
+      [nbM, 'Tu as compté les mammifères. On cherche les autres vertébrés.'],
+      [cartes.length - nbM, 'Les invertébrés ne sont pas à compter : ils n’ont pas de vertèbres.'],
     ]),
-    hint: 'Compte les fiches qui parlent de mamelles.',
+    hint: 'Trouve d’abord les vertébrés, puis enlève ceux qui ont des mamelles.',
     steps: [
-      'Cherche les fiches qui parlent de mamelles.',
-      `Repère : ${mammiferes.map((a) => a.nom).join(', ')}.`,
-      `Compte les mammifères : **${nbM}** en tout.`,
+      `Repère les vertébrés : ${vertebres.map((a) => a.nom).join(', ')}.`,
+      `Enlève les mammifères : ${mammiferes.map((a) => a.nom).join(', ')}.`,
+      `Compte ceux qui restent : **${k}** en tout.`,
     ],
-    targetSeconds: 60,
+    targetSeconds: 80,
   };
 };
 
@@ -393,9 +407,9 @@ export const classer: Skill = {
   version: 2,
   lesson: {
     memo: [
-      'Pour **classer**, regarde ce que l’animal **possède** : plumes → oiseau ; **mamelles** → mammifère ; six pattes → insecte ; huit pattes sans antennes → **arachnide** ; corps mou sans squelette → **mollusque** ; peau nue et petits têtards → **batracien** ; écailles et **branchies** (pour respirer dans l’eau) → poisson.',
-      'Les **groupes emboîtés** sont comme des boîtes : les **vertébrés** contiennent mammifères, oiseaux, poissons et batraciens.',
-      'Les **proches parents** partagent la plus petite boîte : le chat et la baleine, deux mammifères.',
+      'Pour **classer**, regarde ce que l’animal **possède** : plumes → oiseau ; **mamelles** → mammifère ; écailles et **branchies** (pour respirer dans l’eau) → poisson ; peau nue et petits têtards → **batracien**.',
+      'Six pattes → insecte ; huit pattes sans antennes → **arachnide** ; corps mou sans squelette → **mollusque**.',
+      'Les **groupes emboîtés** sont comme des boîtes : les **vertébrés** contiennent mammifères, oiseaux, poissons et batraciens ; les **proches parents** partagent la plus petite boîte.',
     ],
     source: `${PROGRAMME_2026} : « Réaliser une classification en groupes emboités à partir d’un petit nombre d’espèces possédant des attributs identifiés, puis en déduire les liens de parenté » ; attributs des groupes et des espèces : Trésor de la langue française (CNRTL).`,
     sources: [

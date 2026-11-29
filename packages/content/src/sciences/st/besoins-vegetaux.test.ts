@@ -11,13 +11,7 @@ const toutes = ([1, 2, 3, 4, 5] as const).flatMap(tirages);
 
 describe('besoins des végétaux : corrections de relecture', () => {
   it('à l’obscurité, la hauteur n’est jamais le critère', () => {
-    const noir = tirages(5).filter((q) => q.prompt.includes('pot B enfermé dans un placard noir'));
-    expect(noir.length).toBeGreaterThan(0);
-    for (const q of noir) {
-      expect(q.prompt).not.toContain('De combien');
-      expect(q.prompt).toContain('B : tige longue et fine, feuilles jaunes');
-    }
-    for (const q of tirages(5)) expect(texte(q)).not.toMatch(/Pot C[^"]*\d cm/);
+    for (const q of tirages(5)) expect(texte(q)).not.toMatch(/\d cm/);
   });
 
   it('quand les sels sont testés, le support est sans sels et annoncé', () => {

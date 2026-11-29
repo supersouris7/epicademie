@@ -1,5 +1,4 @@
-import { choice, num, traps } from '../../build.ts';
-import { r } from '../../rational.ts';
+import { choice } from '../../build.ts';
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Skill } from '../../types.ts';
 import { PROGRAMME_2026 } from './donnees.ts';
@@ -22,7 +21,19 @@ interface Fiche {
 const BESOINS: Record<Besoin, Fiche> = {
   eau: {
     nom: 'd’eau',
-    accepte: ['eau', 'l’eau', 'de l’eau', 'd’eau', 'besoin d’eau', 'arrosage', 'l’arrosage'],
+    accepte: [
+      'eau',
+      'l’eau',
+      'de l’eau',
+      'd’eau',
+      'besoin d’eau',
+      'le besoin d’eau',
+      'un besoin d’eau',
+      'besoin en eau',
+      'le besoin en eau',
+      'arrosage',
+      'l’arrosage',
+    ],
     scenes: [
       'Personne n’a arrosé la plante depuis des semaines. La terre est toute sèche.',
       'Le radis est au soleil, dans une terre avec des sels minéraux. Mais on oublie toujours de l’arroser.',
@@ -32,7 +43,20 @@ const BESOINS: Record<Besoin, Fiche> = {
   },
   lumiere: {
     nom: 'de lumière',
-    accepte: ['lumière', 'la lumière', 'de la lumière', 'de lumière', 'lumiere', 'la lumiere', 'besoin de lumière'],
+    accepte: ['lumière', 'lumiere'].flatMap((l) => [
+      l,
+      `la ${l}`,
+      `de la ${l}`,
+      `de ${l}`,
+      `besoin de ${l}`,
+      `le besoin de ${l}`,
+      `un besoin de ${l}`,
+      `besoin en ${l}`,
+      `le besoin en ${l}`,
+      `${l} du soleil`,
+      `la ${l} du soleil`,
+      `de la ${l} du soleil`,
+    ]),
     scenes: [
       'La plante est arrosée, mais on l’a enfermée dans un placard tout noir.',
       'On a posé une boîte fermée, sans aucun trou, sur le haricot bien arrosé.',
@@ -58,6 +82,14 @@ const BESOINS: Record<Besoin, Fiche> = {
       'des minéraux',
       'mineraux',
       'les mineraux',
+      'besoin de sels minéraux',
+      'le besoin de sels minéraux',
+      'besoin en sels minéraux',
+      'le besoin en sels minéraux',
+      'besoin de sels mineraux',
+      'le besoin de sels mineraux',
+      'besoin en sels mineraux',
+      'le besoin en sels mineraux',
     ],
     scenes: [
       'La plante pousse dans du sable lavé, sans sels minéraux. Elle a de la lumière et de l’eau pure.',
@@ -151,21 +183,25 @@ const niveau1 = (rng: Rng): QuestionDraft => {
   return qcmBesoin(rng, b, `${rng.pick(scenesMuettes(b))} De quoi la plante manque-t-elle ?`, false);
 };
 
-/** L’eau et la lumière se testent en terre ; les sels, sur sable lavé. */
-const experience = (b: Besoin) =>
-  `Même plante dans deux pots${b === 'sels' ? '.' : ', avec la même terre.'}${support(b)} A : ${BESOINS[b].temoin}. B : ${BESOINS[b].test}.`;
+/** L’eau et la lumière se testent en terre ; les sels, sur sable lavé. La place du pot test change. */
+const experience = (b: Besoin, testEnA: boolean) => {
+  const [a, autre] = testEnA ? [BESOINS[b].test, BESOINS[b].temoin] : [BESOINS[b].temoin, BESOINS[b].test];
+  return `Même plante dans deux pots${b === 'sels' ? '.' : ', avec la même terre.'}${support(b)} A : ${a}. B : ${autre}.`;
+};
 
 const prevision = (rng: Rng, b: Besoin): QuestionDraft => {
-  const bon = 'le pot B';
+  const testEnA = rng.int(0, 1) === 0;
+  const [test, temoin] = testEnA ? ['A', 'B'] : ['B', 'A'];
+  const bon = `le pot ${test}`;
   const { answer, traps: tr } = choice(rng, bon, [
-    { label: 'le pot A', why: 'Le pot A reçoit tout ce qu’il faut : c’est le pot témoin.' },
+    { label: `le pot ${temoin}`, why: `Le pot ${temoin} reçoit tout ce qu’il faut : c’est le pot témoin.` },
     {
       label: 'aucun, les deux pareil',
       why: `La plante a besoin ${BESOINS[b].nom} : en enlever change le résultat.`,
     },
   ]);
   return {
-    prompt: `${experience(b)} Quel pot risque de pousser le moins bien ?`,
+    prompt: `${experience(b, testEnA)} Dans quel pot la plante risque-t-elle de pousser le moins bien ?`,
     answer,
     traps: tr,
     hint: 'Cherche le pot à qui il manque quelque chose.',
@@ -178,7 +214,7 @@ const prevision = (rng: Rng, b: Besoin): QuestionDraft => {
 const COMPARAISONS: Record<Besoin, string> = {
   eau: 'En terre, à la fenêtre : un pot arrosé, un pot jamais arrosé',
   lumiere: 'En terre, arrosés : un pot à la fenêtre, un pot au placard noir',
-  sels: 'Sur sable lavé, sans sels minéraux : un pot avec eau et sels, un avec eau pure',
+  sels: 'Sur sable lavé : un seul pot reçoit, avec l’eau, ce que les racines puisent aussi dans le sol',
 };
 
 const niveau2 = (rng: Rng): QuestionDraft => {
@@ -187,7 +223,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     const b = rng.pick(CLES);
     // Pour les sels, nommer le besoin donnerait la réponse : on demande de prévoir le résultat.
     if (t === 1 || b === 'sels') return prevision(rng, b);
-    return qcmBesoin(rng, b, `${experience(b)} Quel besoin teste-t-on ?`, true);
+    return qcmBesoin(rng, b, `${experience(b, rng.int(0, 1) === 0)} Quel besoin teste-t-on ?`, true);
   }
   const ordreAleatoire = rng.shuffle(CLES);
   return {
@@ -254,7 +290,12 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     ...CLES.filter((x) => x !== b).map((x) => [BESOINS[x].accepte[0] ?? '', mauvais(x).why] as const),
     ...soleil(b),
     ...(b === 'sels'
-      ? [['terre', 'La terre porte la plante. Écris ce que les racines devraient y prendre, avec l’eau.'] as const]
+      ? [
+          ['terre', 'La terre porte la plante. Écris ce que les racines devraient y prendre, avec l’eau.'] as const,
+          ...['sels', 'les sels', 'des sels'].map(
+            (t) => [t, 'Précise de quels sels il s’agit : écris deux mots.'] as const,
+          ),
+        ]
       : []),
   ]);
   return {
@@ -333,92 +374,92 @@ const niveau4 = (rng: Rng): QuestionDraft => {
 
 const niveau5 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 2);
-  // À l’obscurité, une plante peut s’allonger plus que le témoin : la hauteur ne compare que l’eau et les sels.
-  const b = rng.pick(t === 0 ? CLES.filter((k) => k !== 'lumiere') : CLES);
+  const b = rng.pick(CLES);
   const x = rng.pick(compatibles(b));
-  // Hauteurs au jour 5 puis au jour 15 : il faut comparer ce que chaque plante a grandi entre les deux.
-  const a5 = rng.pick([6, 7, 8]);
-  const a15 = a5 + rng.pick([7, 9, 11]);
-  const b5 = rng.pick([4, 5]);
-  const b15 = b5 + rng.pick([1, 2, 3]);
-  const etatA = `${a15} cm, feuilles vertes`;
-  const etatB = b === 'lumiere' ? 'tige longue et fine, feuilles jaunes' : `${b15} cm, plante abîmée`;
-  const jour5 = (cm: number) => (t === 0 ? `Au jour 5 : ${cm} cm. ` : '');
-  const figure = {
+  // La place des trois pots change : témoin, pot test (une différence), pot à deux différences.
+  const [temoin, test, double] = rng.shuffle(['A', 'B', 'C']) as [string, string, string];
+  const facteurs = CLES.filter((k) => k === b || k === x);
+  const pot = (lettre: string, manques: readonly Besoin[], resultat = '') => ({
+    lettre,
+    ligne: `Pot ${lettre} : ${facteurs.map((f) => BESOINS[f][manques.includes(f) ? 'test' : 'temoin']).join(' ; ')}.${resultat}`,
+  });
+  const carnet = (pots: readonly { lettre: string; ligne: string }[]) => ({
     kind: 'document' as const,
     title: 'Carnet d’expérience (exemple inventé)',
     lines: [
-      `Trois pots avec la même plante, de 3 cm au départ.${support(b, x)}`,
-      `Pot A : ${BESOINS[b].temoin}, avec tout ce qu’il faut. ${jour5(a5)}Après 15 jours : ${etatA}.`,
-      `Pot B : ${BESOINS[b].test}, le reste comme A. ${jour5(b5)}Après 15 jours : ${etatB}.`,
-      `Pot C : ${BESOINS[b].test} et ${BESOINS[x].test}, le reste comme A. Après 15 jours : plante abîmée.`,
+      `Trois pots avec la même plante.${support(b, x)}`,
+      ...[...pots].sort((p, q) => p.lettre.localeCompare(q.lettre)).map((p) => p.ligne),
     ],
-  };
-  const sujet = `Lis le carnet : pot B ${BESOINS[b].test}. Après 15 jours, A : ${etatA} ; B : ${etatB}.`;
+  });
+  const paire = (p: string, q: string) => [p, q].sort().join(' et ');
+  const PAIRES = [paire(temoin, test), paire(temoin, double), paire(test, double)] as const;
   if (t === 0) {
-    const gainA = a15 - a5;
-    const gainB = b15 - b5;
-    const ecart = gainA - gainB;
+    const bon = PAIRES[0];
+    const { answer, traps: tr } = choice(rng, bon, [
+      { label: PAIRES[1], why: 'Entre ces deux pots, deux choses changent : on ne saura pas laquelle agit.' },
+      { label: PAIRES[2], why: `Entre ces deux pots, le besoin ${BESOINS[b].nom} ne change pas.` },
+      { label: 'aucun de ces pots', why: 'Deux pots ne diffèrent que par le point que l’on veut tester.' },
+    ]);
     return {
-      prompt: 'Lis le carnet. Du jour 5 au jour 15, combien de centimètres A a-t-elle grandi de plus que B ?',
-      figure,
-      answer: num(ecart, 'cm'),
-      traps: traps(r(ecart), [
-        [a15 - b15, 'C’est l’écart au jour 15. Calcule d’abord ce que chaque plante a grandi.'],
-        [gainA, 'C’est ce que A a grandi. Compare avec ce que B a grandi.'],
-        [gainA + gainB, 'On compare deux croissances : il faut soustraire à la fin.'],
-      ]),
-      hint: 'Calcule ce que chaque plante a grandi, puis compare.',
+      prompt: `Lis le carnet. Quels pots faut-il comparer pour tester le besoin ${BESOINS[b].nom} ?`,
+      figure: carnet([pot(temoin, []), pot(test, [b]), pot(double, [b, x])]),
+      answer,
+      traps: tr,
+      hint: 'Cherche deux pots qui ne diffèrent que par ce besoin.',
       steps: [
-        `Calcule pour A : ${a15} − ${a5} = ${gainA} cm.`,
-        `Calcule pour B : ${b15} − ${b5} = ${gainB} cm.`,
-        `Compare : ${gainA} − ${gainB} = **${ecart} cm**.`,
+        'Compare les pots deux par deux.',
+        `Garde la paire où seul le besoin ${BESOINS[b].nom} change.`,
+        `Choisis : **${bon}**.`,
       ],
       targetSeconds: 80,
     };
   }
   if (t === 1) {
-    const wrong = CLES.filter((k) => k !== b).map((k) => ({
-      label: `La plante a besoin ${BESOINS[k].nom}`,
-      why: `Entre A et B, rien ne change à ce sujet : on ne sait rien du besoin ${BESOINS[k].nom}.`,
-    }));
+    const bien = ' Après 15 jours : plante en bonne santé.';
+    const mal = ' Après 15 jours : plante en mauvais état.';
     const bon = `La plante a besoin ${BESOINS[b].nom}`;
     const { answer, traps: tr } = choice(rng, bon, [
-      ...wrong,
+      ...CLES.filter((k) => k !== b).map((k) => ({
+        label: `La plante a besoin ${BESOINS[k].nom}`,
+        why: `Aucune paire de pots ne change seulement ce point avec un résultat différent : le carnet ne le montre pas.`,
+      })),
       {
-        label: 'La plante n’a aucun besoin',
-        why: 'La plante B va moins bien que la plante A : il lui manquait quelque chose.',
+        label: 'On ne peut montrer aucun besoin',
+        why: 'Deux pots ne diffèrent que par une chose, et leurs résultats sont différents.',
       },
     ]);
     return {
-      prompt: `${sujet} Que peux-tu conclure en comparant A et B ?`,
-      figure,
+      prompt: 'Lis le carnet. Quel besoin ces résultats permettent-ils de montrer ?',
+      figure: carnet([pot(temoin, [], bien), pot(test, [b], mal), pot(double, [b, x], mal)]),
       answer,
       traps: tr,
-      hint: 'Cherche la seule différence entre A et B.',
+      hint: 'Cherche deux pots qui ne diffèrent que par une chose, avec des résultats différents.',
       steps: [
-        'Cherche la seule différence entre A et B.',
-        'Observe que la plante B va moins bien.',
+        'Compare les pots deux par deux.',
+        `Observe les pots ${temoin} et ${test} : une seule chose change.`,
         `Conclus : **${bon}**.`,
       ],
-      targetSeconds: 60,
+      targetSeconds: 80,
     };
   }
-  const { answer, traps: tr } = choice(rng, 'A et C', [
-    { label: 'A et B', why: 'Entre A et B, une seule chose change. Compte pour les autres pots.' },
-    { label: 'B et C', why: 'Entre B et C, une seule chose change. Compte pour les autres pots.' },
-    { label: 'aucun de ces pots', why: 'Regarde A et C : combien de choses changent entre ces deux pots ?' },
+  const bon = PAIRES[1];
+  const { answer, traps: tr } = choice(rng, bon, [
+    ...[PAIRES[0], PAIRES[2]].map((label) => ({
+      label,
+      why: `Entre les pots ${label}, une seule chose change. Compte pour les autres pots.`,
+    })),
+    { label: 'aucun de ces pots', why: 'Compare les pots deux par deux, ligne par ligne.' },
   ]);
   return {
     prompt: 'Lis le carnet. Entre quels pots deux choses changent-elles à la fois ?',
-    figure,
+    figure: carnet([pot(temoin, []), pot(test, [b]), pot(double, [b, x])]),
     answer,
     traps: tr,
     hint: 'Compte les différences entre les pots, deux par deux.',
     steps: [
       'Compte les différences pour chaque paire de pots.',
       'Cherche la paire où deux choses changent.',
-      'Choisis : **A et C**.',
+      `Choisis : **${bon}**.`,
     ],
     targetSeconds: 60,
   };

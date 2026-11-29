@@ -30,14 +30,14 @@ const MOTS: readonly Mot[] = [
   {
     mot: 'l’embryon',
     accepte: ['embryon', 'l’embryon', 'un embryon'],
-    sens: 'le petit être qui se forme après la fécondation',
-    court: 'petit qui se forme',
-    scene: 'Après la fécondation, un tout petit être se forme peu à peu. Comment s’appelle ce petit être ?',
+    sens: 'le petit être qui se forme avant de sortir',
+    court: 'petit pas encore sorti',
+    scene: 'Après la fécondation, un tout petit être se forme peu à peu.',
     indice: 'On cherche le nom d’un être, pas d’un moment.',
   },
   {
     mot: 'l’éclosion',
-    accepte: ['éclosion', 'l’éclosion', 'une éclosion', 'eclosion', 'l’eclosion'],
+    accepte: ['éclosion', 'l’éclosion', 'une éclosion', 'eclosion', 'l’eclosion', 'une eclosion'],
     sens: 'le moment où le petit sort de son œuf',
     court: 'sortie de l’œuf',
     scene: 'La coquille se casse : le petit sort de l’œuf.',
@@ -56,7 +56,7 @@ const MOTS: readonly Mot[] = [
     accepte: ['larve', 'la larve', 'une larve'],
     sens: 'la première forme de certains animaux, avant l’adulte',
     court: 'forme avant l’adulte',
-    scene: 'Qu’est-ce que le têtard, qui n’est pas encore une grenouille adulte ?',
+    scene: 'Le têtard n’est pas encore une grenouille adulte.',
     indice: 'C’est une forme que l’animal a avant d’être adulte.',
   },
   {
@@ -94,6 +94,14 @@ function motDe(nom: string): Mot {
 const estMode = (m: Mot) => m.mot.startsWith('un ');
 
 const faux = (m: Mot) => ({ label: m.mot, why: `${maj(m.mot)}, c’est ${m.sens}. Relis la scène.` });
+
+/** Mot proche mais hors du mémo, expliqué. */
+const horsMemo = (mot: string) =>
+  mot === 'naissance'
+    ? ['accouchement', 'l’accouchement', 'un accouchement'].map(
+        (a) => [a, 'Ce mot parle surtout de la mère. Écris le mot du mémo pour la sortie du petit.'] as const,
+      )
+    : [];
 
 const niveau1 = (rng: Rng): QuestionDraft => {
   const m = rng.pick(MOTS);
@@ -163,7 +171,7 @@ const CYCLES: readonly { de: string; etapes: readonly string[] }[] = [
   },
   {
     de: 'la grenouille',
-    etapes: ['fécondation', 'l’embryon se forme dans l’œuf', 'éclosion du têtard', 'le têtard devient grenouille'],
+    etapes: ['fécondation', 'l’embryon se forme dans l’œuf', 'éclosion du têtard', 'le têtard grandit'],
   },
 ];
 
@@ -183,10 +191,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     };
   }
   const m = rng.pick(MOTS);
-  const { answer, traps: tr } = saisie(
-    m.accepte,
-    MOTS.filter((x) => x !== m).map((x) => [x.accepte[0] ?? '', faux(x).why] as const),
-  );
+  const { answer, traps: tr } = saisie(m.accepte, [
+    ...MOTS.filter((x) => x !== m).map((x) => [x.accepte[0] ?? '', faux(x).why] as const),
+    ...horsMemo(m.accepte[0] ?? ''),
+  ]);
   return {
     prompt: `${m.scene} Écris le mot qui convient.`,
     answer,
@@ -201,34 +209,34 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   };
 };
 
-/** Fiches vraies : les oiseaux sont ovipares, les mammifères cités vivipares (CNRTL). */
+/** Indices vrais, sans la définition : les oiseaux sont ovipares, les mammifères cités vivipares (CNRTL). */
 const MODES: readonly { fiche: string; mode: 'ovipare' | 'vivipare' }[] = [
-  { fiche: 'La femelle du pigeon pond des œufs.', mode: 'ovipare' },
-  { fiche: 'La femelle du manchot pond des œufs.', mode: 'ovipare' },
-  { fiche: 'Les petits du chat grandissent d’abord dans le corps de la mère.', mode: 'vivipare' },
-  { fiche: 'Le petit de la baleine grandit d’abord dans le corps de sa mère.', mode: 'vivipare' },
-  { fiche: 'Le petit de la chauve-souris grandit d’abord dans le corps de sa mère.', mode: 'vivipare' },
+  { fiche: 'Un petit pigeon casse sa coquille pour sortir.', mode: 'ovipare' },
+  { fiche: 'Un petit manchot casse sa coquille pour sortir.', mode: 'ovipare' },
+  { fiche: 'Les chatons sortent du corps de la chatte, déjà formés.', mode: 'vivipare' },
+  { fiche: 'Le petit de la baleine sort du corps de sa mère, déjà formé.', mode: 'vivipare' },
+  { fiche: 'Le petit de la chauve-souris sort du corps de sa mère, déjà formé.', mode: 'vivipare' },
 ];
 
 /** Étape à retrouver entre deux autres (le mot attendu ne figure pas dans l’énoncé). */
 const MANQUES: readonly { texte: string; mot: string; pieges: readonly string[] }[] = [
   {
-    texte: 'Deux cellules s’unissent, puis un embryon se forme. Comment s’appelle cette union ?',
+    texte: 'Deux cellules s’unissent, puis un embryon se forme. Écris le nom de cette union.',
     mot: 'fécondation',
     pieges: ['naissance', 'croissance'],
   },
   {
-    texte: 'La fécondation a eu lieu. Quel être se forme alors, avant la sortie du petit ?',
+    texte: 'La fécondation a eu lieu. Écris le nom de l’être qui se forme alors, avant la sortie du petit.',
     mot: 'embryon',
     pieges: ['larve', 'fécondation'],
   },
   {
-    texte: 'Chez un ovipare, l’embryon est formé dans l’œuf. Quel moment suit, quand le petit sort ?',
+    texte: 'Chez un ovipare, l’embryon est formé dans l’œuf. Écris le nom du moment où le petit sort.',
     mot: 'éclosion',
     pieges: ['naissance', 'fécondation'],
   },
   {
-    texte: 'Chez un vivipare, l’embryon est formé dans la mère. Quel moment suit, quand le petit sort ?',
+    texte: 'Chez un vivipare, l’embryon est formé dans la mère. Écris le nom du moment où le petit sort.',
     mot: 'naissance',
     pieges: ['éclosion', 'fécondation'],
   },
@@ -261,12 +269,12 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ['larve', 'Une larve est une forme de l’animal. Elle ne dit pas où le petit se forme.'],
     ]);
     return {
-      prompt: `${c.fiche} Cet animal est-il ovipare ou vivipare ? Écris le mot.`,
+      prompt: `${c.fiche} Écris le mot du mémo qui désigne ce genre d’animal.`,
       answer,
       traps: tr,
-      hint: 'Le petit se forme-t-il dans un œuf pondu ?',
+      hint: 'Devine d’abord où le petit s’est formé.',
       steps: [
-        'Lis où le petit se forme.',
+        'Cherche d’où sort le petit.',
         'Demande-toi : dans un œuf pondu, ou dans la mère ?',
         `Écris : **${c.mode}**.`,
       ],
@@ -277,6 +285,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   const juste = motDe(c.mot);
   const { answer, traps: tr } = saisie(juste.accepte, [
     ...c.pieges.map((p) => [p, `${maj(motDe(p).mot)}, c’est ${motDe(p).sens}.`] as const),
+    ...horsMemo(c.mot),
     ...(c.mot === 'embryon'
       ? ['fœtus', 'le fœtus'].map(
           (f) => [f, 'Ici, on attend le mot du mémo pour le petit qui se forme juste après la fécondation.'] as const,
@@ -284,7 +293,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       : []),
   ]);
   return {
-    prompt: `${c.texte} Écris son nom.`,
+    prompt: c.texte,
     answer,
     traps: tr,
     hint: 'Récite les étapes dans l’ordre, sans en sauter.',
@@ -302,75 +311,91 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   const oeuf = rng.int(0, 1) === 0;
   const mode = oeuf ? 'ovipare' : 'vivipare';
   const debut = rng.pick([2, 3, 4]);
-  const sortie = debut + rng.pick([15, 18, 21]);
+  const duree = rng.pick([24, 27, 30]);
+  const sortie = debut + duree;
+  const suivi = rng.pick([10, 12, 14]);
   const t1 = rng.pick([4, 5, 6]);
   const t2 = t1 + rng.pick([3, 4, 5]);
   const t3 = t2 + rng.pick([6, 7, 8]);
+  // Aucune ligne ne nomme l’étape ni le mode : il faut rapprocher les indices.
   const figure = {
     kind: 'document' as const,
     title: `Carnet d’élevage de ${nom}, animal imaginaire`,
     lines: [
-      `Jour ${debut} : fécondation.${oeuf ? ' La femelle pond ensuite un œuf.' : ' L’embryon grandit dans le corps de la mère.'}`,
-      `Jour ${sortie} : le petit sort ${oeuf ? 'de l’œuf' : 'du corps de la mère'}. Il mesure ${t1} cm.`,
-      `Jour ${sortie + 10} : le petit mesure ${t2} cm.`,
-      `Jour ${sortie + 20} : le petit mesure ${t3} cm.`,
+      `Jour ${debut} : une cellule du mâle et une cellule de la femelle s’unissent.`,
+      oeuf
+        ? `Jour ${debut + 6} : la femelle pond un œuf.`
+        : `Jour ${debut + 6} : le ventre de la femelle commence à grossir.`,
+      `Jour ${sortie} : on voit le petit pour la première fois. Il mesure ${t1} cm.`,
+      `Jour ${sortie + suivi / 2} : le petit mesure ${t2} cm.`,
+      `Jour ${sortie + suivi} : le petit mesure ${t3} cm.`,
     ],
   };
   const sujet = `Lis le carnet de ${nom}.`;
-  const t = rng.int(0, 2);
+  const t = rng.int(0, 3);
   if (t === 0) {
+    const ecart = duree - suivi;
     return {
-      prompt: `${sujet} Calcule la durée entre la fécondation et la sortie du petit, en jours.`,
+      prompt: `${sujet} Le développement avant la sortie dure combien de jours de plus que le suivi du petit après sa sortie ?`,
       figure,
-      answer: num(sortie - debut, 'jours'),
-      traps: traps(r(sortie - debut), [
-        [sortie, 'C’est le jour de la sortie. Enlève le jour de la fécondation.'],
-        [sortie + debut, 'On cherche une durée : il faut soustraire.'],
+      answer: num(ecart, 'jours'),
+      traps: traps(r(ecart), [
+        [duree, 'C’est la durée avant la sortie. Compare-la avec la durée du suivi.'],
+        [suivi, 'C’est la durée du suivi. Compare-la avec la durée avant la sortie.'],
+        [duree + suivi, 'On compare deux durées : il faut soustraire à la fin.'],
       ]),
-      hint: 'Repère les deux jours, puis soustrais.',
+      hint: 'Calcule deux durées, puis compare-les.',
       steps: [
-        'Repère le jour de la fécondation et celui de la sortie.',
-        `Calcule ${sortie} − ${debut}.`,
-        `Écris la durée : **${sortie - debut} jours**.`,
+        `Calcule avant la sortie : ${sortie} − ${debut} = ${duree} jours.`,
+        `Calcule après la sortie : ${sortie + suivi} − ${sortie} = ${suivi} jours.`,
+        `Compare : ${duree} − ${suivi} = **${ecart} jours**.`,
       ],
-      targetSeconds: 60,
+      targetSeconds: 90,
     };
   }
   if (t === 1) {
+    const avant = t2 - t1;
+    const apres = t3 - t2;
+    const ecart = apres - avant;
     return {
-      prompt: `${sujet} De combien de centimètres le petit grandit-il, de sa sortie à la dernière mesure ?`,
+      prompt: `${sujet} Le petit grandit en deux périodes, entre ses trois mesures. De combien de centimètres grandit-il de plus dans la seconde ?`,
       figure,
-      answer: num(t3 - t1, 'cm'),
-      traps: traps(r(t3 - t1), [
-        [t3, 'C’est la taille au dernier jour. Enlève la taille de départ.'],
-        [t3 - t2, 'Tu es parti de la deuxième mesure. Pars de la sortie.'],
-        [t3 + t1, 'On cherche un écart : il faut soustraire.'],
+      answer: num(ecart, 'cm'),
+      traps: traps(r(ecart), [
+        [apres, 'C’est la croissance de la seconde période. Compare-la avec la première.'],
+        [t3 - t1, 'C’est la croissance totale. On compare les deux périodes.'],
+        [avant, 'C’est la croissance de la première période. Compare-la avec la seconde.'],
       ]),
-      hint: 'Prends la première et la dernière taille.',
+      hint: 'Calcule la croissance de chaque période, puis compare.',
       steps: [
-        'Repère la taille à la sortie et la dernière taille.',
-        `Calcule ${t3} − ${t1}.`,
-        `Écris la croissance : **${t3 - t1} cm**.`,
+        `Calcule la première période : ${t2} − ${t1} = ${avant} cm.`,
+        `Calcule la seconde période : ${t3} − ${t2} = ${apres} cm.`,
+        `Compare : ${apres} − ${avant} = **${ecart} cm**.`,
       ],
-      targetSeconds: 60,
+      targetSeconds: 90,
     };
   }
-  const autre = oeuf ? 'vivipare' : 'ovipare';
-  const { answer, traps: tr } = saisie(motDe(mode).accepte, [
-    [autre, `Pas encore. ${maj(autre)}, c’est ${motDe(autre).sens}.`],
+  const moment = t === 2;
+  const juste = motDe(moment ? (oeuf ? 'éclosion' : 'naissance') : mode);
+  const autre = motDe(moment ? (oeuf ? 'naissance' : 'éclosion') : oeuf ? 'vivipare' : 'ovipare');
+  const { answer, traps: tr } = saisie(juste.accepte, [
+    [autre.accepte[0] ?? '', `Pas encore. ${maj(autre.mot)}, c’est ${autre.sens}.`],
+    ...(moment ? horsMemo(juste.accepte[0] ?? '') : []),
   ]);
   return {
-    prompt: `${sujet} Cet animal est-il ovipare ou vivipare ? Écris le mot.`,
+    prompt: moment
+      ? `${sujet} Écris le nom de ce qui arrive le jour ${sortie}.`
+      : `${sujet} Écris le mot du mémo qui désigne ce genre d’animal.`,
     figure,
     answer,
     traps: tr,
-    hint: 'Relis la première ligne : où le petit se forme-t-il ?',
+    hint: `Relis la ligne du jour ${debut + 6} : où le petit se forme-t-il ?`,
     steps: [
-      'Lis la première ligne du carnet.',
-      'Cherche où le petit se forme : œuf pondu ou mère.',
-      `Écris : **${mode}**.`,
+      `Lis la ligne du jour ${debut + 6}.`,
+      oeuf ? 'Repère que le petit se forme dans un œuf pondu.' : 'Repère que le petit se forme dans la mère.',
+      `Écris : **${juste.mot}**.`,
     ],
-    targetSeconds: 50,
+    targetSeconds: 60,
   };
 };
 
@@ -383,7 +408,7 @@ export const developpement: Skill = {
   version: 2,
   lesson: {
     memo: [
-      'Chez les animaux, tout commence par la **fécondation** : puis un **embryon** se forme.',
+      'Chez les animaux, tout commence par la **fécondation**, puis un **embryon** se forme.',
       'Un **ovipare**, comme le pigeon, pond des œufs ; chez un **vivipare**, comme le chat, l’embryon grandit dans la mère.',
       'Après l’**éclosion** ou la naissance, le jeune ou la **larve** grandit : c’est la **croissance**.',
     ],

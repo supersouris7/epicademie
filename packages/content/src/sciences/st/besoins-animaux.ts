@@ -16,9 +16,10 @@ interface Bete {
 /** Accepte le nom nu, avec article, au singulier comme au pluriel. */
 const bete = (nom: string, ...autres: readonly string[]): Bete => {
   const nu = nom.replace(/^(le |la |les |l’)/, '');
-  const un = nom.startsWith('la ') ? 'une' : 'un';
+  // Après « l’ » ou « les », l’article indéfini ne se devine pas : il est donné dans `autres`.
+  const un = /^(les |l’)/.test(nom) ? [] : [`${nom.startsWith('la ') ? 'une' : 'un'} ${nu}`];
   const pluriel = nu.endsWith('s') ? nu : `${nu}s`;
-  const formes = [nu, nom, `${un} ${nu}`, pluriel, `les ${pluriel}`, `des ${pluriel}`, ...autres];
+  const formes = [nu, nom, ...un, pluriel, `les ${pluriel}`, `des ${pluriel}`, ...autres];
   return { nom, accepte: [...new Set(formes)] };
 };
 
@@ -74,15 +75,36 @@ const JEUNES = [
   'un jeune mulot',
 ];
 
+const VEGETAUX = ['Un rosier', 'Un pied de blé', 'Un chêne', 'Un pied de salade'];
+
 const niveau1 = (rng: Rng): QuestionDraft => {
   const bebe = rng.pick(JEUNES);
+  if (rng.int(0, 1) === 0) {
+    const bon = maj(bebe);
+    const { answer, traps: tr } = choice(
+      rng,
+      bon,
+      rng
+        .shuffle(VEGETAUX)
+        .slice(0, 2)
+        .map((v) => ({
+          label: v,
+          why: 'C’est un végétal : il fabrique sa matière avec la lumière, l’eau et les sels minéraux.',
+        })),
+    );
+    return {
+      prompt: 'Qui doit manger d’autres êtres vivants pour fabriquer sa matière ? Choisis.',
+      answer,
+      traps: tr,
+      hint: 'Cherche l’animal.',
+      steps: ['Sépare les végétaux et les animaux.', 'Cherche celui qui mange pour grandir.', `Choisis : **${bon}**.`],
+      targetSeconds: 25,
+    };
+  }
   const bon = 'de nourriture venant d’autres êtres vivants';
   const { answer, traps: tr } = choice(rng, bon, [
     { label: 'de lumière seulement', why: 'Un animal ne grandit pas avec la lumière seule. Il doit manger.' },
-    {
-      label: 'de sels minéraux pris par des racines',
-      why: 'Un animal n’a pas de racines : il mange d’autres êtres vivants.',
-    },
+    { label: 'd’eau seulement', why: 'L’eau ne suffit pas pour grandir : un animal mange d’autres êtres vivants.' },
   ]);
   return {
     prompt: `${maj(bebe)} grandit. Pour fabriquer sa matière, de quoi a-t-il besoin ?`,
@@ -108,11 +130,14 @@ const repasDe = (b: Bete) =>
 
 const niveau2 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
-    const longues = CHAINES.filter((c) => c.length >= 4);
-    const c = rng.pick(longues);
-    const trois = [0, 1, 2].map((i) => [maj(maillon(c, i + 1).nom), maillon(c, i).nom] as const);
+    // Trois repas de mangeurs et de nourritures tous différents : une seule association possible.
+    const choisies: (typeof PAIRES)[number][] = [];
+    for (const p of rng.shuffle(PAIRES))
+      if (choisies.length < 3 && choisies.every((q) => q.mange !== p.mange && q.mangeur !== p.mangeur))
+        choisies.push(p);
+    const trois = choisies.map((p) => [maj(p.mangeur.nom), p.mange.nom] as const);
     return {
-      prompt: `${INVENTES} ${[0, 1, 2].map((i) => phrase(maillon(c, i), maillon(c, i + 1))).join(' ')} Associe chaque mangeur à son repas.`,
+      prompt: `${INVENTES} ${choisies.map((p) => phrase(p.mange, p.mangeur)).join(' ')} Associe chaque mangeur à son repas.`,
       answer: association(rng, trois),
       hint: 'Relis chaque phrase : qui mange quoi ?',
       steps: [
@@ -192,16 +217,14 @@ interface Reseau {
   readonly base: Bete;
   /** Une flèche par repas du texte : [mangé, mangeur]. */
   readonly fleches: readonly (readonly [Bete, Bete])[];
-  /** Une chaîne du réseau, du végétal au dernier mangeur ; « par » la distingue des autres. */
-  readonly chaine: { readonly par: Bete; readonly maillons: readonly Bete[] };
   /** Retrait d’une espèce : le seul animal qui n’a alors plus de nourriture dans ce réseau. */
   readonly retrait: { readonly espece: string; readonly prive: Bete };
 }
 
-const RESEAUX: readonly Reseau[] = [
+export const RESEAUX: readonly Reseau[] = [
   {
     texte:
-      'Le vorak mange le grignol et la tizou. Le grignol mange des graines de blé. La tizou mange des zips. Le zip mange des feuilles de blé. Le roukan mange des zips.',
+      'Le vorak mange le grignol et la tizou. Le grignol mange des graines de blé. La tizou mange des zips. Le zip mange des feuilles de blé. Le roukan mange des zips et des grignols.',
     base: BLE,
     fleches: [
       [GRIGNOL, VORAK],
@@ -210,8 +233,8 @@ const RESEAUX: readonly Reseau[] = [
       [ZIP, TIZOU],
       [BLE, ZIP],
       [ZIP, ROUKAN],
+      [GRIGNOL, ROUKAN],
     ],
-    chaine: { par: TIZOU, maillons: [BLE, ZIP, TIZOU, VORAK] },
     retrait: { espece: 'les zips', prive: TIZOU },
   },
   {
@@ -225,7 +248,6 @@ const RESEAUX: readonly Reseau[] = [
       [CHENE, GRIGNOL],
       [SUKI, TIZOU],
     ],
-    chaine: { par: SUKI, maillons: [CHENE, SUKI, NOKTA, ZINZO] },
     retrait: { espece: 'les noktas', prive: ZINZO },
   },
   {
@@ -239,7 +261,6 @@ const RESEAUX: readonly Reseau[] = [
       [PLANTES, BAVIK],
       [PLANTES, SUKI],
     ],
-    chaine: { par: BAVIK, maillons: [PLANTES, BAVIK, PIQUON, VORAK] },
     retrait: { espece: 'les piquons', prive: VORAK },
   },
   {
@@ -253,7 +274,6 @@ const RESEAUX: readonly Reseau[] = [
       [HERBE, BONDIL],
       [HERBE, GRIGNOL],
     ],
-    chaine: { par: BONDIL, maillons: [HERBE, BONDIL, ROUKAN] },
     retrait: { espece: 'les grignols', prive: NOKTA },
   },
   {
@@ -267,7 +287,6 @@ const RESEAUX: readonly Reseau[] = [
       [ROSIER, SUKI],
       [ROSIER, BONDIL],
     ],
-    chaine: { par: SUKI, maillons: [ROSIER, SUKI, DOTINE, ZINZO] },
     retrait: { espece: 'les sukis', prive: DOTINE },
   },
 ];
@@ -285,24 +304,46 @@ const document = (n: Reseau) => ({
   lines: [n.texte],
 });
 
+/** Choisir la seule chaîne vraie : chaque piège ne diffère d’une chaîne du réseau que par un maillon. */
+const chaineVraie = (rng: Rng, n: Reseau): QuestionDraft => {
+  const routes = chemins(n, n.base);
+  const ecrire = (c: readonly Bete[]) => c.map((x) => x.nom).join(' → ');
+  const vraies = new Set(routes.map(ecrire));
+  const animaux = [...new Set(n.fleches.map(([, mangeur]) => mangeur))];
+  const route = rng.pick(routes.filter((c) => c.length >= 3));
+  const fausses = new Map<string, string>();
+  for (const base of [route, ...rng.shuffle(routes)])
+    for (const i of rng.shuffle(base.map((_, k) => k).slice(1)))
+      for (const autre of rng.shuffle(animaux.filter((a) => !base.includes(a)))) {
+        const c = base.map((x, k) => (k === i ? autre : x));
+        const faux = c.findIndex((x, k) => k > 0 && !n.fleches.some(([a, b]) => a === c[k - 1] && b === x));
+        if (faux < 0 || vraies.has(ecrire(c)) || fausses.size >= 3) continue;
+        fausses.set(ecrire(c), `Le document ne dit pas que ${maillon(c, faux).nom} mange ${maillon(c, faux - 1).nom}.`);
+      }
+  const bon = ecrire(route);
+  const { answer, traps: tr } = choice(
+    rng,
+    bon,
+    [...fausses].map(([label, why]) => ({ label, why })),
+  );
+  return {
+    prompt: 'Lis le réseau. Choisis la seule chaîne qui suit vraiment les repas du document.',
+    figure: document(n),
+    answer,
+    traps: tr,
+    hint: 'Vérifie chaque flèche : trouve la phrase qui parle de ce repas.',
+    steps: [
+      'Prends une chaîne et lis-la flèche après flèche.',
+      'Cherche dans le document la phrase de chaque repas.',
+      `Choisis : **${bon}**.`,
+    ],
+    targetSeconds: 70,
+  };
+};
+
 const niveau4 = (rng: Rng): QuestionDraft => {
   const n = rng.pick(RESEAUX);
-  if (rng.int(0, 1) === 0) {
-    const noms = n.chaine.maillons.map((x) => x.nom);
-    const dernier = noms.at(-1) ?? '';
-    return {
-      prompt: `Lis le réseau. Range la chaîne qui passe par ${n.chaine.par.nom} et finit par ${dernier}.`,
-      figure: document(n),
-      answer: ordre(rng, noms),
-      hint: 'Pars du dernier mangeur et remonte jusqu’au végétal.',
-      steps: [
-        `Cherche d’abord ce que mange ${dernier}.`,
-        'Continue ainsi, repas après repas, jusqu’au végétal.',
-        `Vérifie : **${noms.join(' → ')}**.`,
-      ],
-      targetSeconds: 60,
-    };
-  }
+  if (rng.int(0, 1) === 0) return chaineVraie(rng, n);
   const routes = chemins(n, n.base);
   const total = routes.length;
   return {
@@ -324,6 +365,14 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   };
 };
 
+/** Animaux qui gardent une nourriture quand l’espèce est retirée (l’espèce retirée n’est pas comptée). */
+const autresMangeurs = (n: Reseau) => {
+  const retiree = (b: Bete) => b.accepte.includes(n.retrait.espece);
+  const restes = new Map<Bete, Bete>();
+  for (const [mange, mangeur] of n.fleches) if (!retiree(mange) && !retiree(mangeur)) restes.set(mangeur, mange);
+  return [...restes].map(([animal, reste]) => ({ animal, reste }));
+};
+
 const niveau5 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 2);
   if (t === 0) {
@@ -334,14 +383,14 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     const gainPeu = rng.pick([2, 3, 4]);
     const ecart = gainBien - gainPeu;
     return {
-      prompt: `Lis le carnet. Combien de kilogrammes ${bien} a-t-il pris de plus que ${peu} ?`,
+      prompt: 'Lis le carnet. Combien de kilogrammes le jeune qui mange à sa faim a-t-il pris de plus que l’autre ?',
       figure: {
         kind: 'document',
         title: 'Deux jeunes animaux inventés, du mois 2 au mois 6',
-        lines: [
+        lines: rng.shuffle([
           `${bien} mange à sa faim. Mois 2 : ${a} kg. Mois 6 : ${a + gainBien} kg.`,
           `${peu} reçoit trop peu de nourriture. Mois 2 : ${b} kg. Mois 6 : ${b + gainPeu} kg.`,
-        ],
+        ]),
       },
       answer: num(ecart, 'kg'),
       traps: traps(r(ecart), [
@@ -349,7 +398,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [a + gainBien - (b + gainPeu), 'Tu compares les masses au mois 6. Calcule d’abord ce que chacun a pris.'],
         [gainBien + gainPeu, 'On compare deux gains : il faut soustraire à la fin.'],
       ]),
-      hint: 'Calcule ce que chacun a pris, puis compare.',
+      hint: 'Trouve qui mange à sa faim, puis calcule ce que chacun a pris.',
       steps: [
         `Calcule pour ${bien} : ${a + gainBien} − ${a} = ${gainBien} kg.`,
         `Calcule pour ${peu} : ${b + gainPeu} − ${b} = ${gainPeu} kg.`,
@@ -364,6 +413,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   if (t === 1) {
     const { answer, traps: tr } = saisie(n.retrait.prive.accepte, [
       [n.base.accepte[0] ?? '', 'Le végétal ne se nourrit pas d’un autre être vivant.'],
+      ...autresMangeurs(n).flatMap(({ animal, reste }) =>
+        animal.accepte.map((mot) => [mot, `${maj(animal.nom)} peut encore manger ${reste.nom}.`] as const),
+      ),
     ]);
     return {
       prompt: `${sujet} Écris quel animal n’a plus rien à manger ici.`,
@@ -379,22 +431,30 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       targetSeconds: 70,
     };
   }
-  const bon = `${maj(n.retrait.prive.nom)} perd sa nourriture`;
-  const { answer, traps: tr } = choice(rng, bon, [
-    { label: 'Rien ne change dans le réseau', why: 'Les êtres vivants sont liés : retirer un maillon a un effet.' },
-    { label: `${maj(n.base.nom)} se met à manger des animaux`, why: 'Un végétal ne se met pas à manger des animaux.' },
-    {
-      label: `${maj(n.retrait.prive.nom)} a plus de nourriture`,
-      why: 'On a enlevé ce qu’il mangeait : il a moins de nourriture.',
-    },
-  ]);
+  const perd = (b: Bete) => `${maj(b.nom)} n’a plus rien à manger`;
+  const bon = perd(n.retrait.prive);
+  const { answer, traps: tr } = choice(
+    rng,
+    bon,
+    rng
+      .shuffle(autresMangeurs(n))
+      .slice(0, 3)
+      .map(({ animal, reste }) => ({
+        label: perd(animal),
+        why: `${maj(animal.nom)} peut encore manger ${reste.nom}.`,
+      })),
+  );
   return {
     prompt: `${sujet} Choisis la conséquence la plus juste.`,
     figure,
     answer,
     traps: tr,
     hint: 'Cherche qui mangeait l’espèce retirée.',
-    steps: [`Repère qui mange ${n.retrait.espece}.`, 'Imagine son repas disparu.', `Choisis : **${bon}**.`],
+    steps: [
+      `Repère qui mange ${n.retrait.espece}.`,
+      'Vérifie lequel n’a aucune autre nourriture.',
+      `Choisis : **${bon}**.`,
+    ],
     targetSeconds: 60,
   };
 };
@@ -408,7 +468,7 @@ export const besoinsAnimaux: Skill = {
   version: 2,
   lesson: {
     memo: [
-      'Un animal fabrique sa matière avec sa nourriture, d’autres êtres vivants : le chaton grandit en mangeant.',
+      'Pour fabriquer sa matière, un animal mange d’autres êtres vivants : le chaton grandit en mangeant.',
       'Dans une **chaîne alimentaire**, la flèche va du mangé vers le mangeur.',
       'Plusieurs chaînes reliées forment un **réseau alimentaire**, avec des végétaux à la base.',
     ],
