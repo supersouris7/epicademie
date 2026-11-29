@@ -201,4 +201,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a4-voc-environnement', version: 1, lot: 'an-4e-08', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a4-voc-metiers', version: 1, lot: 'an-4e-08', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a4-reperes-axes', version: 1, lot: 'an-4e-08', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-present-simple', version: 2, lot: 'rp-an-cm2-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-heure', version: 2, lot: 'rp-an-cm2-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-routine', version: 2, lot: 'rp-an-cm2-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-frequence', version: 2, lot: 'rp-an-cm2-03', date: '2026-11-29', verdict: 'ok' },
 ];
