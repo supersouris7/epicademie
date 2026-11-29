@@ -357,7 +357,7 @@ const RECITS: readonly Recit[] = [
       {
         q: 'Quelle est la trajectoire de Sami par rapport à son père ?',
         bon: NOM.cercle,
-        why: 'Ligne 4 : le père est au sol. Pour lui, Sami tourne en rond.',
+        why: 'Ligne 4 : pour le père, au sol, Sami tourne en rond.',
       },
       {
         q: 'Comment Sami se déplace-t-il par rapport à sa sœur ?',
