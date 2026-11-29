@@ -302,6 +302,10 @@ const REPRISES = [
   'p4-vitesses-signaux',
   'p4-frequence',
   'p4-sons-audibles',
+  'vcm2-digestion',
+  'vcm2-alimentation',
+  'vcm2-besoins-alimentaires',
+  'vcm2-circulation',
 ];
 
 describe('détecteur : catalogue', () => {

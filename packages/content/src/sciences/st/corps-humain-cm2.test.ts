@@ -203,6 +203,24 @@ describe('sciences CM2 : « Le corps humain »', () => {
       expect(q.answer.kind, q.prompt).toBe(/ligne [2-5] \?/.test(q.prompt) ? 'text' : 'choice');
   });
 
+  it('repasse : l’aorte et la sortie citée sont des réponses acceptées', () => {
+    const arteres = tirages(notion('vcm2-circulation'), 3).filter((q) => q.prompt.includes('qui part du cœur'));
+    expect(arteres.length).toBeGreaterThan(0);
+    for (const q of arteres) expect(accepte(q)).toContain('aorte');
+    const sorties = [
+      ['randonnée', 'la randonnée'],
+      ['nage toute', 'la natation'],
+      ['au foot', 'le foot'],
+    ] as const;
+    for (const [indice, mot] of sorties) {
+      const qs = tirages(notion('vcm2-besoins-alimentaires'), 4).filter(
+        (q) => q.answer.kind === 'text' && q.prompt.includes(indice),
+      );
+      expect(qs.length, indice).toBeGreaterThan(0);
+      for (const q of qs) expect(accepte(q)).toContain(mot);
+    }
+  });
+
   it('repasse : alimentation niveau 4, la famille des boissons sucrées s’écrit', () => {
     const familles = tirages(notion('vcm2-alimentation'), 4).filter((q) => q.prompt.includes('quelle famille ranger'));
     expect(familles.length).toBeGreaterThan(0);

@@ -74,7 +74,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     steps: [
       'Pense à ce que ton corps reçoit à chaque repas.',
       'Compare : un jouet se mange-t-il ? Et une pomme ?',
-      `Choisis **${cas.bon}**.`,
+      `Choisis la réponse : **${cas.bon}**.`,
     ],
     targetSeconds: 20,
   };
@@ -131,9 +131,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     prompt: `Un enfant de ${age} ans mange. Qu’est-ce qui est vrai pour lui ?`,
     answer,
     traps,
-    hint: 'Pense à la toise : que se passe-t-il d’une année à l’autre ?',
+    hint: 'Pense à ta taille : que se passe-t-il d’une année à l’autre ?',
     steps: [
-      'Pense à la toise : tu mesures plus qu’il y a un an.',
+      'Pense à ta taille : tu mesures plus qu’il y a un an.',
       'Retiens que les aliments servent aussi à construire un corps jeune.',
       `Choisis **${bon}**.`,
     ],
@@ -156,7 +156,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       },
       hint: 'Cherche un mot de sciences, puis pense à ton assiette.',
       steps: [
-        'Pense à la toise : d’année en année, tu grandis.',
+        'Pense à ta taille : d’année en année, tu grandis.',
         'Cherche ensuite ce que ton corps reçoit à table.',
         'Complète avec **croissance** et **aliments**.',
       ],
@@ -247,8 +247,29 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     };
   }
   if (t === 1) {
+    // La sortie citée dans l’énoncé est aussi une réponse juste.
+    const sortie = rng.pick([
+      {
+        fait: 'fait une longue randonnée',
+        noms: [
+          'randonnée',
+          'la randonnée',
+          'une randonnée',
+          'sa randonnée',
+          'longue randonnée',
+          'la longue randonnée',
+          'une longue randonnée',
+          'sa longue randonnée',
+          'randonnee',
+          'la randonnee',
+        ],
+      },
+      { fait: 'nage toute la matinée', noms: ['nage', 'la nage', 'natation', 'la natation'] },
+      { fait: 'joue au foot tout l’après-midi', noms: ['foot', 'le foot', 'football', 'le football'] },
+    ]);
     const { answer, traps } = saisie(
       [
+        ...sortie.noms,
         'activité',
         'activité physique',
         'activite',
@@ -281,9 +302,8 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         ['âge', 'Ils ont le même âge. Cherche ce qui change entre eux.'],
       ],
     );
-    const sport = rng.pick(['fait une longue randonnée', 'nage toute la matinée', 'joue au foot tout l’après-midi']);
     return {
-      prompt: `Deux élèves ont le même âge et la même taille. Aujourd’hui, Tom ${sport}, Lou lit. Qu’est-ce qui explique que leurs besoins diffèrent ? Écris un ou deux mots.`,
+      prompt: `Deux élèves ont le même âge et la même taille. Aujourd’hui, Tom ${sortie.fait}, Lou lit. Qu’est-ce qui explique que leurs besoins diffèrent ? Écris un ou deux mots.`,
       answer,
       traps,
       hint: 'Compare ce que chacun fait de sa journée.',
@@ -465,8 +485,8 @@ export const besoinsAlimentaires: Skill = {
   ],
   lesson: {
     memo: [
-      'Les **aliments** t’aident à rester en vie ; jeune, ils servent aussi à ta **croissance**.',
-      'Tes **besoins alimentaires** augmentent avec l’âge : à midi, un adolescent a besoin de plus.',
+      'Les **aliments** t’aident à rester en vie ; quand tu es jeune, ils servent aussi à ta **croissance**.',
+      'Tes **besoins alimentaires** changent quand tu grandis : à midi, un adolescent a besoin de plus qu’un petit.',
       'Ils changent aussi avec ton **activité physique** !',
     ],
     source: `${PROGRAMME} : « Exploiter des données pour expliquer la variation des besoins alimentaires au cours de la croissance et selon l’activité physique ». Bulletin officiel (restauration scolaire, 2001) : le repas de midi doit apporter des quantités plus grandes aux adolescents qu’aux élèves de maternelle (« pour les élèves de maternelle : 8 g de protéines de bonne qualité » ; « pour les adolescents : 17 à 20 g ») ; les besoins sont « fonction de la masse corporelle, du degré d'activité ». Santé publique France : l’activité physique entraîne « une dépense en énergie supérieure à celle du repos ».`,

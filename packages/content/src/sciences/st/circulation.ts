@@ -42,6 +42,10 @@ const PARTIES: Record<Cle, Partie> = {
       'les artères',
       'les arteres',
       'des artères',
+      // L’aorte part aussi du cœur et distribue le sang.
+      'aorte',
+      'l’aorte',
+      'une aorte',
     ],
   },
   capillaire: {
@@ -121,7 +125,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: cas.hint,
-    steps: ['Pense au voyage du sang dans ton corps.', cas.aide, `Choisis **${cas.bon}**.`],
+    steps: [cas.aide, `Retiens bien. ${cas.why}`, `Choisis **${cas.bon}**.`],
     targetSeconds: 20,
   };
 };
@@ -324,8 +328,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     : 'La ligne 1 le dit : une partie des aliments digérés passe de l’intestin grêle au sang.';
   const { answer, traps } = cle
     ? saisie(
-        // Ligne 3 : « un gros vaisseau qui part de ce moteur » désigne aussi l’aorte.
-        cle === 'artere' ? [...PARTIES[cle].accepte, 'aorte', 'l’aorte', 'une aorte'] : PARTIES[cle].accepte,
+        PARTIES[cle].accepte,
         CLES.filter((k) => k !== cle).map(
           (k) => [PARTIES[k].nom.replace(/^(le|une|un) /, ''), `${PARTIES[k].why} ${why}`] as const,
         ),
@@ -366,14 +369,14 @@ export const circulation: Skill = {
   sens: [
     {
       type: 'savais-tu',
-      text: 'Le mot « capillaire » vient d’un mot latin qui veut dire « cheveu ».',
+      text: 'Le mot « capillaire » vient d’un mot latin qui veut dire « relatif aux cheveux ».',
       source: 'academie-capillaire',
       citation: 'Emprunté du latin capillaris, « relatif aux cheveux », dérivé de capillus, « cheveu ».',
     },
   ],
   lesson: {
     memo: [
-      'La **circulation sanguine** approvisionne chaque **organe** : le cœur pousse le sang dans les **vaisseaux sanguins**.',
+      'La **circulation sanguine** apporte ce qu’il faut à chaque **organe** : le cœur pousse le sang dans les **vaisseaux sanguins**.',
       'Les **artères** partent du cœur ; les **veines** y reviennent.',
       'Entre les deux, les **capillaires**, très fins, permettent les échanges.',
     ],

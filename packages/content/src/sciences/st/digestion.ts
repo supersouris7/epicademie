@@ -40,7 +40,7 @@ const TRAJET: Record<Cle, Etape> = {
     nom: 'l’estomac',
     role: 'les aliments sont brassés dans une poche',
     description: 'cette poche brasse les aliments et en fait une bouillie',
-    why: 'L’estomac est une poche : les aliments y sont brassés et transformés.',
+    why: 'L’estomac est une poche : les aliments y sont brassés (remués) et transformés.',
     court: 'brasser',
     accepte: ['estomac', 'l’estomac', 'dans l’estomac'],
   },
@@ -266,7 +266,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       bon === 'estomac'
         ? 'Pense à la poche qui travaille après un bon repas.'
         : 'C’est un passage entre la bouche et la poche qui brasse.',
-    steps: ['Suis la bouchée juste après la bouche.', `Cherche son nom. ${e.why}`, `Écris **${e.nom}**.`],
+    steps: ['Suis la bouchée après la bouche.', `Cherche son nom. ${e.why}`, `Écris **${e.nom}**.`],
     targetSeconds: 35,
   };
 };
@@ -311,16 +311,19 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         q: 'Comment appelle-t-on l’action de broyer les aliments avec les dents ? Écris un mot.',
         accepte: ['mastication', 'la mastication', 'mastiquer', 'mâcher', 'macher', 'mâchage', 'machage', 'le mâchage'],
         mot: 'mastication',
+        aide: 'Pense aux dents qui écrasent la nourriture. Retrouve le mot du mémo.',
         indice: 'Cherche le nom du travail des dents.',
         pieges: [
           ['digestion', 'La digestion regroupe toutes les transformations. Ici, on parle seulement des dents.'],
           ['salive', 'La salive est un liquide, pas l’action des dents.'],
+          ['broyage', 'Tu as raison sur le geste. Cherche le mot précis du mémo, pour les dents.'],
         ],
       },
       {
         q: 'Comment appelle-t-on toutes les transformations des aliments dans le tube digestif ? Écris un mot.',
         accepte: ['digestion', 'la digestion'],
         mot: 'digestion',
+        aide: 'Pense à tout ce qui arrive aux aliments, de la bouche à la fin.',
         indice: 'Cherche le grand mot pour tout le travail du tube digestif.',
         pieges: [
           ['mastication', 'La mastication est seulement le travail des dents.'],
@@ -331,6 +334,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         q: 'Dans l’estomac, la bouchée devient une bouillie à moitié liquide. Quel est son nom savant ? Écris un mot.',
         accepte: ['chyme', 'le chyme', 'un chyme'],
         mot: 'chyme',
+        aide: 'Retrouve dans le mémo le nom de cette bouillie.',
         indice: 'Rappelle-toi le mot de la bouillie, dans le mémo.',
         pieges: [
           ['bol alimentaire', 'Le bol alimentaire, c’est avant : les aliments mâchés et mouillés qu’on avale.'],
@@ -341,6 +345,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         q: 'Tu mâches et mouilles une bouchée, puis tu l’avales. Comment s’appelle ce que tu avales ? Écris deux mots.',
         accepte: ['bol alimentaire', 'le bol alimentaire', 'un bol alimentaire'],
         mot: 'bol alimentaire',
+        aide: 'Retrouve dans le mémo le nom de la bouchée avalée.',
         indice: 'Rappelle-toi le nom de la bouchée prête à être avalée.',
         pieges: [
           ['chyme', 'Le chyme vient après : c’est la bouillie formée dans l’estomac.'],
@@ -353,12 +358,8 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       prompt: cas.q,
       answer,
       traps,
-      hint: 'Demande-toi : à quel moment du voyage es-tu ?',
-      steps: [
-        'Lis la question et repère le moment du voyage.',
-        `Compare un geste et ce qu’il forme. ${cas.indice}`,
-        `Écris **${cas.mot}**.`,
-      ],
+      hint: cas.indice,
+      steps: ['Lis la question et repère le moment du voyage.', cas.aide, `Écris **${cas.mot}**.`],
       targetSeconds: 35,
     };
   }
@@ -569,7 +570,7 @@ export const digestion: Skill = {
   version: 2,
   sens: [
     {
-      type: 'savais-tu',
+      type: 'usage',
       text: 'Tes dents servent à saisir, retenir et broyer les aliments.',
       source: 'cnrtl-dent',
       citation: 'destiné à saisir, retenir et broyer les aliments.',
@@ -577,9 +578,9 @@ export const digestion: Skill = {
   ],
   lesson: {
     memo: [
-      'La **digestion** transforme les aliments : la **mastication** les broie, la **salive** les mouille.',
+      'La **digestion** transforme les aliments : la **mastication** les broie (écrase), la **salive** les mouille.',
       'Le **bol alimentaire** avalé passe par l’**œsophage** ; l’**estomac** en fait une bouillie, le **chyme**.',
-      'Une partie passe dans le sang par l’**intestin grêle** ; le **gros intestin** finit.',
+      'Une partie des aliments digérés passe dans le sang par l’**intestin grêle** ; le **gros intestin** vient en dernier.',
     ],
     source: `${PROGRAMME} : « Identifier et localiser la transformation des aliments dans l’appareil digestif (mastication par les dents, changements de texture lors du trajet) ». Trésor de la langue française (CNRTL), « bol » : « Quantité d'aliments mastiqués et imprégnés de salive déglutis en une seule fois » ; « chyme » : « Bouillie semi-liquide […] provenant de la digestion buccale et gastrique des aliments » ; « chyle » : « absorbé par la paroi de l’intestin grêle pour être conduit dans la circulation sanguine ».`,
     sources: [

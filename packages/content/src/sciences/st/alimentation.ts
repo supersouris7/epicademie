@@ -49,9 +49,9 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       prompt: 'Lequel est un fruit ou un légume ?',
       answer,
       traps,
-      hint: 'Cherche ce qui pousse sur une plante et se mange tel quel.',
+      hint: 'Cherche ce qui pousse sur une plante.',
       steps: [
-        'Pense au potager et au verger.',
+        'Pense au jardin et aux arbres fruitiers.',
         'Écarte les bonbons, les biscuits salés et la charcuterie.',
         `Choisis **${bon}**.`,
       ],
@@ -84,7 +84,7 @@ const GROUPES = [
   {
     nom: 'boisson sucrée',
     exemples: SUCREES,
-    court: 'Une boisson au goût sucré est une boisson sucrée.',
+    court: 'Le soda et le sirop dans l’eau sont des boissons sucrées.',
     why: 'Cette boisson a un goût sucré : on la limite.',
   },
   {
@@ -244,7 +244,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       steps: [
         'Commence par les boissons : l’eau et les boissons sucrées.',
         'Compare ensuite les mots « jour » et « semaine ».',
-        'Associe : **fruits et légumes → 5 par jour ; légumes secs → 2 par semaine ; bouger → 1 heure**.',
+        'Associe : **fruits et légumes → au moins 5 par jour ; légumes secs → au moins 2 fois par semaine ; bouger → au moins 1 heure par jour**.',
         'Termine : **l’eau → seule recommandée ; boissons sucrées → à limiter**.',
       ],
       targetSeconds: 60,
@@ -270,6 +270,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         ['eau', 'Pour Santé publique France, ce n’est pas de l’eau : cette boisson a un goût sucré.'],
         ['fruit', 'Boire n’est pas croquer un fruit entier. Pense au goût de ce que tu bois.'],
         ['boisson', 'Précise la famille : quel goût a cette boisson ?'],
+        ['produit sucré', 'Précise : cela se boit. Quel nom donner à ce que tu bois ?'],
       ],
     );
     return {
@@ -293,6 +294,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       q: `${ADULTES} il faut au moins 5 fruits et légumes par jour. Un adulte en a déjà mangé ${fruits}. Combien lui en manque-t-il au minimum ? Écris le nombre.`,
       accepte: [String(5 - fruits)],
       mot: String(5 - fruits),
+      indice: 'Rappelle-toi le repère du mémo. Retire ce qui est déjà mangé.',
       bulle: `Calcule 5 − ${fruits} avec le repère de 5.`,
       pieges: [
         ['5', 'C’est le repère entier. Retire ce qui est déjà mangé.'],
@@ -303,6 +305,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       q: `Zoé a 10 ans. Aujourd’hui, elle a fait ${velo} minutes de vélo et ${jeu} minutes de jeu de ballon. Combien de minutes lui manque-t-il pour atteindre le repère d’activité physique ? Écris le nombre.`,
       accepte: [String(60 - velo - jeu), `${60 - velo - jeu} minutes`, `${60 - velo - jeu} min`],
       mot: `${60 - velo - jeu} minutes`,
+      indice: 'Rappelle-toi le repère du mémo, en minutes. Compare avec ce qui est fait.',
       bulle: `Calcule 60 − ${velo} − ${jeu}, car 1 heure fait 60 minutes.`,
       pieges: [
         [String(velo + jeu), 'C’est ce qu’elle a déjà fait. On cherche ce qui manque pour 60 minutes.'],
@@ -324,6 +327,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         'legumineuses',
       ],
       mot: 'les légumes secs',
+      indice: 'Ce sont des graines. Cherche leur nom dans le mémo.',
       bulle: 'Pense aux graines que les repères comptent à part.',
       pieges: [
         ['fruits', 'Ce sont des graines sèches, pas des fruits du verger.'],
@@ -341,7 +345,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     prompt: r.q,
     answer,
     traps,
-    hint: 'Rappelle-toi le repère du mémo, puis compare-le avec ce qui est écrit.',
+    hint: r.indice,
     steps: ['Repère ce que l’on te demande.', `Utilise le repère du mémo. ${r.bulle}`, `Écris **${r.mot}**.`],
     targetSeconds: 45,
   };
@@ -549,9 +553,9 @@ export const alimentation: Skill = {
   ],
   lesson: {
     memo: [
-      'Pour les adultes : au moins 5 fruits et légumes par jour, des **légumes secs** 2 fois par semaine.',
+      'Pour les adultes : au moins 5 fruits et légumes par jour ; des **légumes secs** au moins 2 fois par semaine.',
       'Vise une **alimentation variée**, bois de l’eau et limite chaque **boisson sucrée**.',
-      'De 6 à 17 ans : 1 heure d’**activité physique** au moins, 2 heures d’écran de loisir au plus ; brosse-toi les dents.',
+      'De 6 à 17 ans, chaque jour : au moins 1 heure d’**activité physique**, au plus 2 heures d’écran de loisir ; brosse-toi les dents.',
     ],
     source: `${PROGRAMME} : « Citer quelques comportements alimentaires et règles d’hygiène favorables à la santé (équilibre alimentaire, qualité sanitaire des aliments, brossage des dents, etc.) ». Santé publique France (repères pour les adultes) : « L’eau est la seule boisson recommandée » ; (6 à 17 ans) : « pratiquer au moins une heure par jour d’activité physique ».`,
     sources: [PROGRAMME, 'spf-alimentation-2019', 'spf-activite-physique-2017'],
