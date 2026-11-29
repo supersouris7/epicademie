@@ -71,6 +71,10 @@ const tlfiF610 = (id: string, word: string, path: string): Source => ({
 /** Articles relevés pour le lot fr-5e-01 (consultés le 29/11/2026). */
 const CONSULTED_5E = '2026-11-29';
 const academie5e = (id: string, word: string): Source => ({ ...academie(id, word), consultedOn: CONSULTED_5E });
+const tlfi5e = (id: string, word: string, path: string): Source => ({
+  ...tlfi(id, word, path),
+  consultedOn: CONSULTED_5E,
+});
 
 /** Articles relevés pour les lots fr-5e-03 et fr-5e-04 (consultés le 29/11/2026). */
 const CONSULTED_F5 = '2026-11-29';
@@ -1093,4 +1097,30 @@ export const SOURCES: readonly Source[] = [
     url: 'https://www.cnrtl.fr/definition/academie9/champ%C3%AAtre/adjectif',
   },
   tlfi507('neologisme', 'néologisme', 'n%C3%A9ologisme'),
+  // Lots fr-5e-09 et fr-5e-10 : lire et comprendre, culture littéraire.
+  academie5e('interpreter', 'interpréter'),
+  academie5e('loyaute', 'loyauté'),
+  academie5e('justice', 'justice'),
+  academie5e('courage', 'courage'),
+  academie5e('generosite', 'générosité'),
+  academie5e('honnetete', 'honnêteté'),
+  academie5e('avarice', 'avarice'),
+  academie5e('orgueil', 'orgueil'),
+  academie5e('patience', 'patience'),
+  academie5e('monologue', 'monologue'),
+  academie5e('bravoure', 'bravoure'),
+  academie5e('roman', 'roman'),
+  academie5e('anaphore', 'anaphore'),
+  academie5e('calligramme', 'calligramme'),
+  academie5e('horizon', 'horizon'),
+  academie5e('laquais', 'laquais'),
+  academie5e('ridicule', 'ridicule'),
+  academie5e('caricature', 'caricature'),
+  academie5e('renversement', 'renversement'),
+  academie5e('fabuliste', 'fabuliste'),
+  academie5e('apologue', 'apologue'),
+  academie5e('allegorie', 'allégorie'),
+  tlfi5e('alliteration', 'allitération', 'allit%C3%A9ration'),
+  tlfi5e('tercet', 'tercet', 'tercet'),
+  tlfi5e('sonorite', 'sonorité', 'sonorit%C3%A9'),
 ];
