@@ -41,7 +41,6 @@ export const PREUVES = {
     'Si les civils ne sont pas au cœur même des combats de la Grande Guerre, ils sont affectés de bien des manières par la violence de guerre',
   ),
   lens: vp('vie-publique-1914-civils', 'En 1918, la ville de Lens est détruite'),
-  marne: an('an-1914-chronologie', 'Première bataille de la Marne (6 -14 septembre 1914)'),
   verdun: an('an-1914-chronologie', 'Verdun (21 février-18 décembre 1916)'),
   etatsUnis: an('an-1914-1917', 'l’entrée en guerre des États-Unis, font de 1917 une année de crise'),
   rethondes: an(
@@ -127,11 +126,20 @@ export const PREUVES = {
   ),
   japon: vp('vie-publique-8-mai', 'la signature de la capitulation japonaise le 2 septembre 1945'),
 
+  genocideDefini: vp(
+    'vie-publique-genocide',
+    "La Convention pour la prévention et la répression du crime de génocide des Nations unies, adoptée le 9 décembre 1948, est le premier traité relatif aux droits de l'Homme adopté par l'Assemblée générale des Nations unies. Elle donne une définition juridique du crime de génocide.",
+  ),
+
   // La construction européenne
   paix: ue('ue-histoire-1945-1959', 'Pour mettre fin aux guerres qui ensanglantent régulièrement le continent'),
   schuman: ue(
     'ue-declaration-schuman',
     'Cette déclaration a été prononcée par Robert Schuman, ministre des affaires étrangères français, le 9 mai 1950',
+  ),
+  francoAllemand: ue(
+    'ue-declaration-schuman',
+    "Le Gouvernement français propose de placer l'ensemble de la production franco-allemande du charbon et d'acier sous une Haute Autorité commune",
   ),
   ceca: ue('ue-histoire-1945-1959', '18 avril 1951 – Communauté européenne du charbon et de l’acier'),
   six: ue(
@@ -155,6 +163,10 @@ export const PREUVES = {
     'ue-hymne',
     "La mélodie symbolisant l'Union européenne est celle de la Neuvième symphonie composée en 1823 par Ludwig van Beethoven",
   ),
+  hymneSansParoles: ue(
+    'ue-hymne',
+    "Cet hymne sans paroles évoque, grâce au langage universel de la musique, les idéaux de liberté, de paix et de solidarité incarnés par l'Europe.",
+  ),
   devise: ue('ue-devise', "«Unie dans la diversité», la devise de l'Union européenne"),
   journeeEurope: ue(
     'ue-journee-europe',
@@ -162,6 +174,10 @@ export const PREUVES = {
   ),
 
   // Lieux de mémoire
+  ceremonies: vp(
+    'vie-publique-11-novembre',
+    'Chaque année, le 11 novembre donne lieu à des cérémonies devant les monuments aux morts.',
+  ),
   definition: eduscol(
     'eduscol-lieux-memoire',
     "des lieux liés à des événements exceptionnels du passé, parfois érigés dans un contexte traumatique (comme une guerre), dont la collectivité a choisi d'entretenir le souvenir",
