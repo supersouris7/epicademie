@@ -151,9 +151,10 @@ describe('anglais 4e : situer dans le temps', () => {
   it('the following year : le point de départ est dans le passé', () => {
     const q = find('a4-following-year', 4, '(l’année suivante)');
     accepts(q, 'The following year', 'the next year,', 'a year later', 'the year after');
+    accepts(q, 'In the following year,', 'during the next year');
     refuses(q, 'next year', 'last year', 'the year before', 'a year ago');
     const eve = find('a4-following-year', 4, '(la veille)');
-    accepts(eve, 'the day before', 'the previous day');
+    accepts(eve, 'the day before', 'the previous day', 'On the previous day,');
     refuses(eve, 'yesterday', 'the following day');
     accepts(find('a4-following-year', 4, '(3 ans plus tôt)'), 'three years before', '3 years earlier');
   });
@@ -169,7 +170,7 @@ describe('anglais 4e : situer dans le temps', () => {
         const a = answers[i]!;
         if (a === 'following') expect(gapYears).toBe(1);
         else if (a === 'before') expect(gapYears).toBe(-1);
-        else expect(a).toBe(WORDS[Math.abs(gapYears)]);
+        else expect(a).toBe(`${WORDS[Math.abs(gapYears)]} years ${gapYears > 0 ? 'after' : 'before'}`);
       });
     }
   });

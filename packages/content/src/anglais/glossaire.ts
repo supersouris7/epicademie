@@ -1366,7 +1366,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'at-temps',
     word: 'at',
     forms: ['at'],
-    definition: 'Petit mot qu’on met devant une heure ou un repas.',
+    definition: 'Petit mot qu’on met devant une heure, un repas ou le mot night (la nuit).',
     example: 'at seven o’clock (à sept heures), at lunchtime (au déjeuner).',
   },
   {

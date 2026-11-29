@@ -68,7 +68,7 @@ const DURATIONS: readonly Span[] = [
   span('two hours', 'deux heures', '2 hours'),
   span('three days', 'trois jours', '3 days'),
   span('a week', 'une semaine', 'one week', '1 week'),
-  span('two weeks', 'deux semaines', '2 weeks'),
+  span('two weeks', 'deux semaines', '2 weeks', 'a fortnight'),
   span('five months', 'cinq mois', '5 months'),
   span('a year', 'un an', 'one year', '1 year'),
   span('two years', 'deux ans', '2 years'),
@@ -77,8 +77,8 @@ const DURATIONS: readonly Span[] = [
 /** Un séjour ou un emploi ne se compte pas en heures. */
 const LONG_DURATIONS = DURATIONS.slice(2);
 const STARTS: readonly Span[] = [
-  span('Monday', 'lundi'),
-  span('Friday', 'vendredi'),
+  span('Monday', 'lundi', 'last Monday'),
+  span('Friday', 'vendredi', 'last Friday'),
   span('March', 'mars', 'last March'),
   span('September', 'septembre', 'last September'),
   span('2023', '2023'),
@@ -217,7 +217,7 @@ function markerPhrase(rng: Rng): QuestionDraft {
     [
       ...others.map((m) => ({ text: group(m, x), why: WHY_MARKER[m] })),
       { text: `ago ${x}`, why: WHY_ORDER },
-      { text: `during ${x}`, why: 'La consigne demande for, since ou ago.' },
+      { text: `during ${x}`, why: `during n’est pas le mot voulu. ${WHY_MARKER[c.marker]}` },
       { text: x, why: 'La consigne demande d’ajouter for, since ou ago.' },
     ],
     'Choisis d’abord le petit mot, puis place-le avant ou après le moment.',
@@ -255,7 +255,7 @@ function markerSheet(rng: Rng): QuestionDraft {
     hint: 'Pour chaque phrase, cherche : une durée, un point de départ ou un retour en arrière.',
     steps: (answers) => [
       `Compte les années de ${moved} à ${NOW_YEAR} : il y en a ${n}.`,
-      'Distingue la durée terminée, le point de départ et le retour en arrière.',
+      'Écris for devant une durée, since devant une année de départ. Pour « il y a », écris : nombre, years, ago.',
       `Retiens les réponses : **${answers}**`,
     ],
   });
@@ -402,6 +402,8 @@ interface Period {
   readonly head: string;
   readonly accepted: readonly string[];
   readonly traps: readonly { readonly text: string; readonly why: string }[];
+  /** Genre de moment, dit à l’enfant. */
+  readonly kind: string;
   readonly rule: string;
 }
 const wrongPrep = (prep: Prep, rest: string) =>
@@ -420,12 +422,14 @@ function decade(rng: Rng): Period {
       `${p} the ${short}s`,
       `${p} the ’${short}s`,
       `${p} the ${name}`,
+      `${p} the nineteen ${name}`,
     ]),
     traps: [
       { text: `in the ${year}`, why: 'Une décennie prend un s : il y a dix années.' },
       ...wrongPrep('in', `the ${year}s`),
     ],
-    rule: 'Écris **in the**, puis l’année suivie d’un **s**.',
+    kind: 'une décennie (dix ans)',
+    rule: 'Mets **in the**, puis l’année suivie d’un **s**.',
   };
 }
 function century(rng: Rng): Period {
@@ -440,7 +444,8 @@ function century(rng: Rng): Period {
       { text: `in the century ${n}`, why: 'Le nombre se place avant century.' },
       ...wrongPrep('in', `the ${n}th century`),
     ],
-    rule: 'Écris **in the**, le nombre ordinal, puis **century**.',
+    kind: 'un siècle (cent ans)',
+    rule: 'Mets **in the**, le nombre ordinal, puis **century**.',
   };
 }
 function date(rng: Rng): Period {
@@ -457,7 +462,7 @@ function date(rng: Rng): Period {
     `the ${ordinal} of ${month}`,
     `the ${short} of ${month}`,
     `the ${short} ${month}`,
-    `the ${ordinal} ${month}`,
+    `${short} of ${month}`,
   ];
   const cardinal = CARDINALS[d] ?? '';
   return {
@@ -470,7 +475,8 @@ function date(rng: Rng): Period {
       { text: `on the ${cardinal} of ${month}`, why: 'Après the, la date prend un nombre ordinal.' },
       ...wrongPrep('on', `${month} the ${ordinal}`),
     ],
-    rule: 'Écris **on**, le mois, puis the et le nombre ordinal.',
+    kind: 'une date précise',
+    rule: 'Mets **on**, le mois, puis the et le nombre ordinal.',
   };
 }
 function range(rng: Rng): Period {
@@ -486,7 +492,8 @@ function range(rng: Rng): Period {
       { text: `from ${a} at ${b}`, why: 'La fin de la période s’annonce par to ou until.' },
       { text: `of ${a} to ${b}`, why: '« de » se dit ici from.' },
     ],
-    rule: 'Écris **from** devant le début et **to** devant la fin.',
+    kind: 'une période, avec un début et une fin',
+    rule: 'Mets **from** devant le début et **to** devant la fin.',
   };
 }
 function monthYear(rng: Rng): Period {
@@ -498,7 +505,8 @@ function monthYear(rng: Rng): Period {
     head: rng.pick(['The club started', 'The shop closed', 'My family moved']),
     accepted: ['in', 'during'].flatMap((p) => [`${p} ${month} ${y}`, `${p} ${month}, ${y}`, `${p} ${month} of ${y}`]),
     traps: [{ text: `in the ${month} ${y}`, why: 'Un mois s’écrit sans the.' }, ...wrongPrep('in', `${month} ${y}`)],
-    rule: 'Écris **in** devant le mois, puis l’année.',
+    kind: 'un mois d’une année',
+    rule: 'Mets **in** devant le mois, puis l’année.',
   };
 }
 const PERIODS = [decade, century, date, range, monthYear];
@@ -513,7 +521,7 @@ function periodChoose(rng: Rng): QuestionDraft {
   ).map((t) => ({ label: t.text, why: t.why }));
   return qcm(rng, `Choisis l’expression qui veut dire « ${p.fr} ».`, p.good, wrong, {
     hint: 'Regarde le premier petit mot, puis la forme du nombre.',
-    steps: [`Repère le genre de moment : « ${p.fr} ».`, p.rule, `Choisis : **${p.good}**`],
+    steps: [`Observe « ${p.fr} » : c’est ${p.kind}.`, p.rule, `Choisis : **${p.good}**`],
   });
 }
 
@@ -535,7 +543,7 @@ function periodType(rng: Rng): QuestionDraft {
     p.accepted,
     p.traps,
     'Commence par le petit mot de temps. Vérifie ensuite la forme du nombre.',
-    [`Repère le genre de moment : « ${p.fr} ».`, p.rule, `Écris par exemple : **${p.good}**`],
+    [`Observe « ${p.fr} » : c’est ${p.kind}.`, p.rule, `Écris par exemple : **${p.good}**`],
   );
 }
 
@@ -586,9 +594,9 @@ const dates: Skill = {
   version: 1,
   lesson: {
     memo: [
-      '**On** accompagne un jour ou une date ; **at**, une heure.',
-      '**In** accompagne un mois, une année, une décennie ou un siècle : in April.',
-      'Une période a un début et une fin : from Monday to Friday.',
+      '**On** accompagne un jour ou une date ; **at**, une heure, un repas ou night.',
+      '**In** accompagne un mois, une saison, une année, un siècle ou the morning.',
+      'Pour une période, from marque le début et to la fin : from Monday to Friday.',
     ],
     source: reference4e('exprimer les dates et les périodes', '« When (time and dates) », « How long »'),
     sources: [PROG, 'bc-when-time-dates', 'bc-how-long'],
@@ -712,7 +720,9 @@ function ageType(rng: Rng): QuestionDraft {
     'Regarde le sujet : une seule personne ou plusieurs ? Le récit est au passé.',
     [
       `Trouve le sujet : **${subject}**.`,
-      plural ? 'Choisis la forme du pluriel au passé.' : 'Choisis la forme du singulier au passé.',
+      plural
+        ? 'Choisis **were** : au passé, be devient were pour plusieurs personnes.'
+        : 'Choisis **was** : au passé, be devient was avec I, he, she ou une seule personne.',
       `Écris : **${past}**`,
     ],
   );
@@ -799,8 +809,8 @@ function ageSheet(rng: Rng): QuestionDraft {
     rows,
     hint: 'Pour un âge, retire l’année de naissance. Raconte tout au passé.',
     steps: (answers) => [
-      `Calcule chaque âge à partir de ${born}, l’année de naissance.`,
-      'Mets les verbes au passé et pense au verbe de l’âge.',
+      `Pour chaque âge, enlève ${born}, l’année de naissance, à l’année de la ligne.`,
+      'Mets les verbes au prétérit simple. Pour dire l’âge, utilise be au passé.',
       `Retiens les réponses : **${answers}**`,
     ],
   });
@@ -814,7 +824,7 @@ const whenAge: Skill = {
   lesson: {
     memo: [
       '**When** veut dire « quand » : il situe un souvenir.',
-      'L’âge se dit avec be, au passé : When she was eight, she loved comics.',
+      'L’âge se dit avec be (was ou were au passé) : When she was eight, she loved comics.',
     ],
     source: reference4e('situer un souvenir avec when et son âge', '« Past simple »'),
     sources: [PROG, 'bc-past-simple', 'lve-c2-2026'],
@@ -894,7 +904,7 @@ function laterSpot(rng: Rng): QuestionDraft {
       {
         hint: 'Cherche le mot qui dit si l’on regarde avant ou après.',
         steps: [
-          `Repère le mot qui regarde vers la suite dans « ${en} ».`,
+          `Repère **coming** ou **next** dans « ${en} » : ces mots regardent vers la suite.`,
           'Traduis ensuite l’unité de temps.',
           `Choisis le sens : **${right}**`,
         ],
@@ -951,7 +961,7 @@ function laterWord(rng: Rng): QuestionDraft {
   const start = rng.pick(PAST_STARTS[u]);
   const end = rng.pick(STORY_ENDS);
   const sentence = w === 'after' ? `The … ${u}, ${end}.` : `The ${u} …, ${end}.`;
-  const accepted = w === 'after' ? ['following', 'next'] : ['before', 'earlier', 'previously'];
+  const accepted = w === 'after' ? ['following', 'next'] : ['before', 'earlier', 'previously', 'prior'];
   return typed(
     `Écris le mot anglais qui manque : « ${start} ${sentence} » (${french(w, u)})`,
     accepted,
@@ -968,22 +978,17 @@ function laterWord(rng: Rng): QuestionDraft {
 /** Écritures justes de « … après » et « … avant » pour une unité. */
 function shifted(w: Way, u: Unit): string[] {
   const one = ['a', 'one'];
-  return w === 'after'
-    ? [
-        `the following ${u}`,
-        `the next ${u}`,
-        `the ${u} after`,
-        `the ${u} afterwards`,
-        ...one.flatMap((n) => [`${n} ${u} later`, `${n} ${u} after`, `${n} ${u} afterwards`]),
-      ]
-    : [
-        `the ${u} before`,
-        `the previous ${u}`,
-        `the preceding ${u}`,
-        `the ${u} earlier`,
-        `the ${u} previously`,
-        ...one.flatMap((n) => [`${n} ${u} before`, `${n} ${u} earlier`]),
-      ];
+  const core =
+    w === 'after'
+      ? [`the following ${u}`, `the next ${u}`, `the ${u} after`]
+      : [`the ${u} before`, `the previous ${u}`, `the preceding ${u}`];
+  const rest =
+    w === 'after'
+      ? [`the ${u} afterwards`, ...one.flatMap((n) => [`${n} ${u} later`, `${n} ${u} after`, `${n} ${u} afterwards`])]
+      : [`the ${u} earlier`, `the ${u} previously`, ...one.flatMap((n) => [`${n} ${u} before`, `${n} ${u} earlier`])];
+  // Avec une préposition, l’expression reste juste : on the following day, in the previous year.
+  const preps = u === 'day' ? ['on'] : ['in', 'during'];
+  return [...core, ...rest, ...preps.flatMap((p) => core.map((c) => `${p} ${c}`))];
 }
 
 function laterPhrase(rng: Rng): QuestionDraft {
@@ -1043,17 +1048,20 @@ function laterSheet(rng: Rng): QuestionDraft {
     if (link === 'previous')
       return { line, gaps: [gap(`${pr} ${past} the year `, ' the move.', 'before', 'preceding', 'prior to')] };
     const n = Math.abs(offset);
-    return { line, gaps: [gap(`${pr} ${past} `, ` years ${link} the move.`, word(n), String(n))] };
+    const ways = link === 'after' ? ['after', 'following'] : ['before', 'prior to', 'earlier than'];
+    const written = [link, ...ways.filter((x) => x !== link)];
+    const accepted = written.flatMap((x) => [word(n), String(n)].map((v) => `${v} years ${x}`));
+    return { line, gaps: [gap(`${pr} ${past} `, ' the move.', ...accepted)] };
   });
   return sheet({
-    prompt: `Lis la fiche ${de(s.name)}, puis complète le récit. Écris un mot ou un nombre par trou.`,
+    prompt: `Lis la fiche ${de(s.name)}, puis complète. Écart de plusieurs années : écris le nombre, years, puis after ou before.`,
     title: `${s.name}’s notes`,
     head: [`${move}: ${s.name} moves to Cork (the move).`],
     rows,
     hint: 'Compare chaque année avec celle du déménagement : avant ou après ? De combien ?',
     steps: (answers) => [
       `Prends ${move}, l’année du déménagement, comme point de départ.`,
-      'Compare chaque autre année avec elle : compte les années d’écart.',
+      'Pour un an d’écart, écris following (après) ou before (avant). Sinon, écris : nombre, years, after ou before.',
       `Retiens les réponses : **${answers}**`,
     ],
   });
@@ -1068,7 +1076,7 @@ const following: Skill = {
     memo: [
       '**The following year** veut dire « l’année suivante », après un moment du passé.',
       '**The year before** veut dire « l’année précédente ».',
-      'Next year, lui, part d’aujourd’hui.',
+      'Sans the, next year part d’aujourd’hui.',
     ],
     source: reference4e(
       'situer un fait par rapport à un moment du passé',
