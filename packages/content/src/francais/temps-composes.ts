@@ -152,10 +152,10 @@ const AU_AU: Record<Compose, string> = { 'passé composé': 'au présent', 'plus
 const autreCompose = (t: Compose): Compose => (t === 'passé composé' ? 'plus-que-parfait' : 'passé composé');
 
 /** Ce qu'on écrit sur une ligne de récit, avec l'accord expliqué quand il y en a un. */
-const ligneCompose = (v: VerbeTemps, s: SujetAccorde, attendu: string): string =>
-  auxiliaireDe(v) === 'être' && participeAccorde(v, s) !== participe(v)
-    ? `écris « ${attendu} » : accorde avec « ${s.texte} ».`
-    : `écris « ${attendu} ».`;
+const ligneCompose = (t: Compose, v: VerbeTemps, s: SujetAccorde, attendu: string): string => {
+  const accord = participeAccorde(v, s) === participe(v) ? '' : `, accorde avec « ${s.texte} »`;
+  return `écris « ${attendu} » : « ${auxiliaireDe(v)} » ${AU_AU[t]}${accord}.`;
+};
 
 const bulleAuxiliaire = (t: Compose, v: VerbeTemps, p: Personne): Rich =>
   `Mets « ${auxiliaireDe(v)} » ${AU_AU[t]} : « ${auxiliaireAu(t, v, p)} ».`;
@@ -290,7 +290,7 @@ function plusQueParfaitDraft(rng: Rng, level: Level): QuestionDraft {
         t,
         v,
         sujetPour(rng, v, TOUS_SANS_JE),
-        'Choisis être ou avoir. Puis cherche le participe passé : il change beaucoup.',
+        'Choisis être ou avoir. Puis trouve le participe passé du verbe.',
       );
     }
     default: {
@@ -310,7 +310,7 @@ function plusQueParfaitDraft(rng: Rng, level: Level): QuestionDraft {
           return {
             texte: `${at(debuts, i)} ${lowerFirst(s.texte)} (${v}) ${FINS[v]}.`,
             attendu,
-            pourquoi: ligneCompose(v, s, attendu),
+            pourquoi: ligneCompose(t, v, s, attendu),
           };
         }),
         'Mets être ou avoir à l’imparfait. Ajoute le participe passé. Avec être, accorde-le.',
@@ -440,11 +440,11 @@ function composeOuPqpDraft(rng: Rng, level: Level): QuestionDraft {
           return {
             texte: `${rng.pick(DEBUTS_COMPOSE[t])} ${lowerFirst(s.texte)} (${v}, ${t}) ${FINS[v]}.`,
             attendu,
-            pourquoi: ligneCompose(v, s, attendu),
+            pourquoi: ligneCompose(t, v, s, attendu),
           };
         }),
-        'Passé composé : ai, as, a, avons… Plus-que-parfait : avais, avait, avions…',
-        'Choisis le temps de l’auxiliaire : présent ou imparfait. Ajoute le participe passé.',
+        'Passé composé : être ou avoir au présent. Plus-que-parfait : à l’imparfait.',
+        'Choisis être ou avoir, au temps demandé. Ajoute le participe passé.',
       );
     }
   }
@@ -569,7 +569,9 @@ function negationDraft(rng: Rng, level: Level): QuestionDraft {
           return {
             texte: `${s.texte} … (${v}, ${tl}, ne … ${a}) ${FINS[v]}.`,
             attendu,
-            pourquoi: `entoure « ${auxiliaireAu(tl, v, s.personne)} » : « ${attendu} ».`,
+            pourquoi: `entoure « ${auxiliaireAu(tl, v, s.personne)} » : « ${attendu} »${
+              participeAccorde(v, s) === participe(v) ? '' : ', avec accord'
+            }.`,
           };
         }),
         'Trouve d’abord l’auxiliaire au bon temps. Puis entoure-le avec la négation.',
@@ -591,6 +593,7 @@ const PERSONNE_FUTUR: Record<Personne, string> = { je: 'ai', tu: 'as', il: 'a', 
 const VERBES_MARQUES: readonly VerbeTemps[] = [...REGULIERS, ...IRREGULIERS_CITES].filter((v) => v !== 'manger');
 /** Au futur, seulement nous, vous, ils : les marques de personne s'y distinguent clairement de la marque -ai-. */
 const PERSONNES_FUTUR: readonly Personne[] = ['nous', 'vous', 'ils'];
+const REGULIERS_MARQUES: readonly VerbeTemps[] = REGULIERS.filter((v) => VERBES_MARQUES.includes(v));
 
 export interface Decoupe {
   readonly forme: string;
@@ -633,7 +636,7 @@ const etapesMarques = (t: TempsMarque, d: Decoupe, p: Personne): Rich[] => [
 function marquesDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
     case 1: {
-      const { t, p, d, texte } = tirerForme(rng, REGULIERS);
+      const { t, p, d, texte } = tirerForme(rng, REGULIERS_MARQUES);
       const autre = t === 'futur' ? '-ai-' : '-r-';
       const { answer, traps } = choice(rng, `-${d.temps}-`, [
         { label: `-${d.personne}`, why: `« -${d.personne} » est la marque de personne : elle change avec le sujet.` },
@@ -654,7 +657,7 @@ function marquesDraft(rng: Rng, level: Level): QuestionDraft {
     }
     case 2:
     case 3: {
-      const { t, v, p, d, texte } = tirerForme(rng, level === 2 ? REGULIERS : VERBES_MARQUES);
+      const { t, v, p, d, texte } = tirerForme(rng, level === 2 ? REGULIERS_MARQUES : VERBES_MARQUES);
       const cible = rng.pick<Cible>(['temps', 'personne']);
       const marque = cible === 'temps' ? `-${d.temps}-` : `-${d.personne}`;
       const pieges: Piege[] = [
@@ -795,7 +798,7 @@ const REGLE_1: Record<Famille1, string> = {
   double: 'Écris la consonne deux fois devant un e muet : « j’appelle ».',
   accent: 'Écris « è » devant un e muet, comme dans « j’achète ».',
   yer: 'Remplace « y » par « i » devant un e muet : « je nettoie ».',
-  cer: 'Ajoute une cédille devant a. Garde un simple c devant i.',
+  cer: 'Ajoute une cédille au c devant a. Garde un simple c devant i.',
   ger: 'Garde un e après le g devant a. Enlève-le devant i.',
 };
 
@@ -804,7 +807,7 @@ const geste1 = (f: Famille1, bon: string): string => {
   if (f === 'double') return 'double la consonne';
   if (f === 'accent') return 'mets un accent grave';
   if (f === 'yer') return 'change « y » en « i »';
-  if (f === 'cer') return bon.includes('ç') ? 'garde la cédille devant a' : 'pas de cédille devant i';
+  if (f === 'cer') return bon.includes('ç') ? 'mets une cédille devant a' : 'pas de cédille devant i';
   return bon.includes('gea') ? 'garde le e devant a' : 'pas de e devant i';
 };
 
@@ -932,8 +935,8 @@ function radicalDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'Conjugue dans ta tête chaque verbe proposé : lequel peut donner cette forme ?',
         steps: [
           `Lis « ${f} » : ce verbe est ${AU_3[x.t]}.`,
-          `Écarte « ${x.faux[0]} » et « ${x.faux[1]} » : ils ne donnent pas cette forme.`,
-          `Choisis l’infinitif **${x.v}**.`,
+          `Conjugue chaque verbe proposé ${AU_3[x.t]}, avec le même sujet.`,
+          `Choisis l’infinitif **${x.v}** : lui seul donne « ${f} ».`,
         ],
       };
     }
@@ -983,11 +986,11 @@ function radicalDraft(rng: Rng, level: Level): QuestionDraft {
         prompt: `Écris le verbe « ${v} » ${AU_3[t]} : « ${s.texte} … ${FINS[v]}. »`,
         answer: { kind: 'text', accepted },
         traps: textTraps(accepted, pieges3(v, t, s.personne)),
-        hint: 'Ce verbe change de radical. Pense à sa forme avec « il » à ce temps.',
+        hint: 'Attention au radical de ce verbe. Pense à sa forme avec « il » à ce temps.',
         steps: [
           bulleSujet(s),
           `Pense à « ${MOT_DU_TEMPS[t]} », puis dis le verbe « ${v} » avec le sujet.`,
-          `Compare avec l’infinitif « ${v} » : le radical peut changer.`,
+          `Compare : « il ${conjugue3(t, v, 'il')} » et « nous ${conjugue3(t, v, 'nous')} » ${AU_3[t]}.`,
           `Écris : **${avecSujet(s.texte, bon)} ${FINS[v]}.**`,
         ],
       };
@@ -1122,7 +1125,7 @@ export const FCM2_TEMPS_COMPOSES: readonly Skill[] = [
     memo: [
       'Après le **radical**, la **terminaison** cache deux marques : chant-ai-ent.',
       'La **marque de temps** dit quand : -ai- ou -i- (imparfait), -r- (futur).',
-      'La **marque de personne** va avec le sujet : -ons, -ez, -ent ou -ont.',
+      'La **marque de personne** va avec le sujet : -s, -t, -ons, -ez, -ent, -ont.',
     ],
     sens: SENS_TEMPS_COMPOSES.marques,
     factId: 'tc-marques',

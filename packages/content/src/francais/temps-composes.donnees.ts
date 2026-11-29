@@ -146,7 +146,7 @@ export const SENS_TEMPS_COMPOSES = {
   ),
   negation: sens(
     'usage',
-    'La négation renverse le vrai : si une phrase est vraie, sa négation est fausse.',
+    'La négation sert à dire le contraire : si une phrase est vraie, sa négation est fausse.',
     'tc-vrai-faux',
   ),
   marques: sens(
