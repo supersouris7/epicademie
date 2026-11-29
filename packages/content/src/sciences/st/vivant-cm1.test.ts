@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { check } from '../../check.ts';
 import { analyzeSkill } from '../../lisibilite.ts';
 import { createRng } from '../../rng.ts';
 import { sensIssues } from '../../sens.ts';
-import type { Level, QuestionDraft } from '../../types.ts';
+import type { Level, Question, QuestionDraft } from '../../types.ts';
 import { ST_CHAPTERS } from './index.ts';
 
 const chapitre = ST_CHAPTERS.find((c) => c.id === 'vcm1-vivant');
@@ -78,7 +79,21 @@ describe('sciences CM1 « Le vivant » : repasse', () => {
       const blank = q.answer.blanks[0];
       if (blank?.mode !== 'text') throw new Error(q.prompt);
       expect(blank.accepted.length).toBeGreaterThan(0);
-      for (const mot of blank.accepted) expect(mot).toMatch(/^(?!une? ).*[sx]$/);
+      for (const mot of blank.accepted) expect(mot).toMatch(/^(?!(une?|les) ).*[sx]$/);
+    }
+  });
+
+  it('classer : au niveau 4, « les » déjà écrit ne peut pas être répété', () => {
+    for (const draft of tirages('vcm1-classer', 4)) {
+      if (draft.answer.kind !== 'cloze') continue;
+      const [groupe, boite] = draft.answer.blanks;
+      if (groupe?.mode !== 'text' || boite?.mode !== 'text') throw new Error(draft.prompt);
+      const q = draft as Question;
+      const reponse = (g: string) => check(q, { kind: 'cloze', answers: [g, boite.accepted[0] ?? ''] }).correct;
+      for (const mot of groupe.accepted) {
+        expect(reponse(mot), mot).toBe(true);
+        expect(reponse(`les ${mot}`), mot).toBe(false);
+      }
     }
   });
 
@@ -90,6 +105,19 @@ describe('sciences CM1 « Le vivant » : repasse', () => {
     for (const q of tirages('vcm1-besoins-animaux', 4)) {
       expect(['number', 'order']).toContain(q.answer.kind);
       if (q.answer.kind === 'number') expect(q.prompt).not.toMatch(/\d/);
+    }
+  });
+
+  it('les animaux : au niveau 2, hors flèche à l’envers, un piège relie un chasseur et un végétal', () => {
+    for (const q of tirages('vcm1-besoins-animaux', 2)) {
+      if (q.answer.kind !== 'choice') continue;
+      const { options, correct } = q.answer;
+      const envers = options[correct]?.split(' → ').reverse().join(' → ');
+      for (const [i, piege] of options.entries())
+        if (i !== correct && piege !== envers) {
+          expect(piege, q.prompt).toMatch(/héron|chouette/);
+          expect(piege, q.prompt).toMatch(/herbe|salade|glands|rosier/);
+        }
     }
   });
 

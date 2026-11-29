@@ -230,7 +230,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         rng,
         cinq.map((m) => [maj(m.sens), m.mot] as const),
       ),
-      hint: 'Sépare les étapes et les modes de reproduction.',
+      hint: 'Sépare les étapes et les sortes d’animaux.',
       steps: [
         'Lis un sens à la fois.',
         'Cherche d’abord les mots que tu connais le mieux.',
@@ -244,10 +244,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     const autre = c.mode === 'ovipare' ? 'vivipare' : 'ovipare';
     const { answer, traps: tr } = saisie(motDe(c.mode).accepte, [
       [autre, `Pas encore. ${maj(autre)}, c’est ${motDe(autre).sens}.`],
-      ['larve', 'Une larve est une forme de l’animal, pas un mode de reproduction.'],
+      ['larve', 'Une larve est une forme de l’animal. Elle ne dit pas où le petit se forme.'],
     ]);
     return {
-      prompt: `${c.fiche} Écris le mot qui nomme ce mode de reproduction.`,
+      prompt: `${c.fiche} Écris comment on appelle un animal qui fait ses petits ainsi.`,
       answer,
       traps: tr,
       hint: 'Le petit se forme-t-il dans un œuf pondu ?',
@@ -342,7 +342,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     [autre, `Pas encore. ${maj(autre)}, c’est ${motDe(autre).sens}.`],
   ]);
   return {
-    prompt: `${sujet} Écris le mot qui nomme son mode de reproduction.`,
+    prompt: `${sujet} Écris comment on appelle un animal comme lui.`,
     figure,
     answer,
     traps: tr,

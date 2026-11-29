@@ -73,7 +73,7 @@ const support = (b: Besoin, ...autres: readonly Besoin[]) => {
   if (b === 'sels') return ` Chaque pot contient ${SABLE}.`;
   // Sels changés dans un autre pot seulement : le témoin doit en recevoir.
   return autres.includes('sels')
-    ? ` Chaque pot contient ${SABLE}. Dans les autres pots, l’eau contient des sels minéraux.`
+    ? ` Chaque pot contient ${SABLE}. L’eau d’arrosage contient des sels minéraux, sauf si l’on écrit « eau pure ».`
     : '';
 };
 

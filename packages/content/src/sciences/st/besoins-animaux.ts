@@ -53,8 +53,6 @@ const maillon = (c: readonly Bete[], i: number): Bete => {
 /** Toutes les paires « mangé, mangeur » des chaînes. */
 const PAIRES = CHAINES.flatMap((c) => c.slice(1).map((mangeur, i) => ({ mange: maillon(c, i), mangeur, chaine: c })));
 
-const mangePar = (mange: Bete, mangeur: Bete) => PAIRES.some((q) => q.mange === mange && q.mangeur === mangeur);
-
 const phrase = (mange: Bete, mangeur: Bete) => `${maj(mangeur.nom)} mange ${mange.nom}.`;
 
 const JEUNES = [
@@ -111,15 +109,14 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     };
   }
   const p = rng.pick(PAIRES);
-  // Être vivant d’une autre chaîne, sans lien alimentaire avec la paire : aucune flèche proposée avec lui n’est vraie.
-  const autre = rng.pick(
-    CHAINES.flat().filter((x) => !p.chaine.includes(x) && !mangePar(p.mange, x) && !mangePar(x, p.mangeur)),
-  );
+  // Un grand chasseur et un végétal d’autres chaînes : entre eux et la paire, aucune flèche proposée n’est vraie.
+  const chasseur = rng.pick([HERON, CHOUETTE].filter((x) => !p.chaine.includes(x)));
+  const vegetal = rng.pick(CHAINES.map((c) => maillon(c, 0)).filter((x) => !p.chaine.includes(x)));
   const bon = fleche(p.mange, p.mangeur);
   const { answer, traps: tr } = choice(rng, bon, [
     { label: fleche(p.mangeur, p.mange), why: 'La flèche est à l’envers : elle part de celui qui est mangé.' },
-    { label: fleche(autre, p.mangeur), why: 'Relis la phrase : ce n’est pas ce repas.' },
-    { label: fleche(p.mange, autre), why: 'Relis la phrase : elle ne parle pas de cet être vivant.' },
+    { label: fleche(chasseur, vegetal), why: 'Un végétal ne mange personne : la flèche ne peut pas aller vers lui.' },
+    { label: fleche(vegetal, chasseur), why: 'Relis la phrase : elle ne parle pas de ces êtres vivants.' },
   ]);
   return {
     prompt: `${phrase(p.mange, p.mangeur)} La flèche veut dire « est mangé par ». Choisis la bonne flèche.`,
@@ -386,7 +383,7 @@ export const besoinsAnimaux: Skill = {
   sens: [
     {
       type: 'usage',
-      text: 'Si l’on pêche beaucoup trop un poisson, tu pourras étudier l’effet sur le réseau alimentaire.',
+      text: 'Près d’une mare, tu pourras prévoir ce qui change si les grenouilles deviennent bien moins nombreuses.',
       source: PROGRAMME_2026,
       citation:
         'L’élève analyse l’effet d’une forte variation du nombre d’individus d’une espèce (surpêche, introduction d’espèces invasives) sur le réseau alimentaire.',

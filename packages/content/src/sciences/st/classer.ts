@@ -104,8 +104,8 @@ const ANIMAUX: readonly Animal[] = [
   { nom: 'l’escargot', groupe: 'mollusque', fiche: 'Il a un corps mou et une coquille.', leurre: 'insecte' },
 ];
 
-/** Formes au pluriel seulement : la case dont la consigne dit « au pluriel » refuse le singulier. */
-const pluriels = (g: Groupe) => GROUPES[g].accepte.filter((m) => !/^une? /.test(m) && /[sx]$/.test(m));
+/** Pluriel sans article : « les » est déjà écrit devant la case, qui refuse aussi le singulier. */
+const pluriels = (g: Groupe) => GROUPES[g].accepte.filter((m) => !/^(une?|les) /.test(m) && /[sx]$/.test(m));
 
 const pourquoi = (a: Animal) =>
   `${maj(a.nom)} se range dans ${GROUPES[a.groupe].nom} : on regarde ce que l’animal possède (${GROUPES[a.groupe].attribut}).`;
@@ -196,7 +196,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     ['invertébré', 'C’est une très grande boîte. Écris le groupe plus petit, rangé dedans.'],
   ]);
   return {
-    prompt: `${a.fiche} C’est ${a.nom}. Écris son groupe, sans répondre « vertébré » ou « invertébré ».`,
+    prompt: `${a.fiche} C’est ${a.nom}. Écris son groupe (ni vertébré, ni invertébré).`,
     answer,
     traps: tr,
     hint: `Dans ce groupe, les animaux ont ${GROUPES[a.groupe].attribut}.`,
