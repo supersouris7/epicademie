@@ -107,6 +107,16 @@ describe('emc cm1 — Civisme numérique', () => {
     expect(hints.size).toBeGreaterThanOrEqual(5);
   });
 
+  it('borne « civ… » par sa fin : « civisme » ne doit pas être une autre réponse juste', () => {
+    for (const skill of CIVISME_NUMERIQUE_SKILLS) {
+      for (const q of LEVELS.flatMap((level) => questions(skill.id, level))) {
+        if (written(q)[0] !== 'civilité') continue;
+        const shown = q.answer.kind === 'cloze' ? JSON.stringify(q.answer) + q.prompt : q.prompt;
+        if (shown.includes('« civ »')) expect(shown).toContain('finit par « ité »');
+      }
+    }
+  });
+
   it.each([
     ['emcm1-chercher-information', 4, 'Tu écris un message', ['émetteur', 'expéditeur', 'l’autrice']],
     ['emcm1-chercher-information', 4, 'Une camarade', ['récepteur', 'le destinataire', 'la réceptrice']],
@@ -124,7 +134,8 @@ describe('emc cm1 — Civisme numérique', () => {
     ['emcm1-chercher-information', 4, 'son journal', 'diffuse', ['donne', 'montre', 'partage']],
     ['emcm1-chercher-information', 4, 'Une camarade', 'récepteur', ['récepteurs']],
     ['emcm1-chercher-information', 5, 'Les familles', 'récepteurs', ['le récepteur']],
-    ['emcm1-respect-en-ligne', 3, 'faire preuve', 'civilité', ['respect', 'politesse']],
+    ['emcm1-respect-en-ligne', 3, 'faire preuve', 'civilité', ['civisme', 'respect', 'politesse']],
+    ['emcm1-regles-en-ligne', 5, 'Malo suit', 'civilité', ['civisme']],
     ['emcm1-signaler', 3, 'savoir', 'reconnaître', ['voir', 'repérer']],
     ['emcm1-signaler', 3, 'on le reconnaît', 'alerte', ['prévient', 'signale']],
     ['emcm1-signaler', 4, 'Une image', 'alerte', ['appelle', 'avertis']],

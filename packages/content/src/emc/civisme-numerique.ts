@@ -301,7 +301,7 @@ const reglesEnLigne: Notion = {
     libre(
       cite(ACADEMIE_CIVILITE, CIVILITE_DEF),
       [
-        'Sur le blog, Jade reste polie. Complète avec un mot qui commence par « civ » : « les règles de … ».',
+        'Sur le blog, Jade reste polie. Complète avec un mot qui commence par « civ » et finit par « ité » : « les règles de … ».',
         CIVILITES,
       ],
       [
@@ -413,7 +413,7 @@ const reglesEnLigne: Notion = {
         libre(
           cite(ACADEMIE_CIVILITE, CIVILITE_DEF),
           [
-            'Malo suit des règles pour parler poliment. Complète avec un mot qui commence par « civ » : « les règles de … ».',
+            'Malo suit des règles pour parler poliment. Complète avec un mot qui commence par « civ » et finit par « ité » : « les règles de … ».',
             CIVILITES,
           ],
           [
@@ -905,7 +905,7 @@ const respectEnLigne: Notion = {
       ],
       [
         'Rester poli et aimable avec les autres, c’est faire preuve de ',
-        ' (mot qui commence par « civ »).',
+        ' (mot qui commence par « civ » et finit par « ité »).',
         ecritures('civilité'),
       ],
       {
