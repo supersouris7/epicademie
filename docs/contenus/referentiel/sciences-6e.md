@@ -15,7 +15,7 @@
 | `st-6e-02` | Mouvements et énergie          | types de mouvements ; vitesse ; sources et conversions d'énergie ; circuit électrique                            | couverte, en relecture |
 | `st-6e-03` | Le vivant                      | la cellule ; classification par groupes emboîtés ; reproduction ; développement                                  | couverte, en relecture |
 | `st-6e-04` | Nutrition                      | besoins des végétaux ; origine de la matière des êtres vivants ; transformation des aliments ; micro-organismes  | absente                |
-| `st-6e-05` | La planète Terre               | séismes et volcans ; phénomènes météorologiques ; ressources ; impact des activités humaines                     | absente                |
+| `st-6e-05` | La planète Terre               | séismes et volcans ; phénomènes météorologiques ; ressources ; impact des activités humaines                     | couverte, en relecture |
 | `st-6e-06` | Matériaux et objets techniques | familles de matériaux ; besoin, fonction, solution ; représenter un objet ; objets et environnement              | absente                |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
@@ -47,6 +47,14 @@ la partie « Panorama du monde vivant », dans aucun lot), est ajoutée. « La r
 l’appareil reproducteur humain, la fécondation et la distinction avec la sexualité ; « le développement » couvre les
 cycles de vie, le développement vivipare et la puberté. La réalisation d’observations microscopiques et l’usage de bases
 de données numériques ne sont pas évaluables dans le jeu.
+
+Écart au plan (`st-6e-05`) : le programme classe « séismes et volcans », la météorologie (distinguée du climat, avec ses
+mesures), les ressources naturelles liées à l’activité de la planète et les risques naturels dans la colonne « fin de cours
+moyen » de « La Terre, une planète active qui abrite la vie ». Le lot suit la colonne « fin de sixième » : « les conditions
+de la vie sur Terre », « le réchauffement climatique récent » (arguments, gaz à effet de serre, activités humaines),
+« conséquences et réponses » (peuplement des milieux, atténuation, adaptation) et « exploiter les ressources de façon
+raisonnée » (« Conséquences des actions humaines sur l’environnement »). Non couvert, à planifier : les attendus de cours
+moyen cités ci-dessus (aucun lot de CM2 ne les porte) et, en fin de sixième, les objets favorisant la biodiversité.
 
 ## À anticiper
 
