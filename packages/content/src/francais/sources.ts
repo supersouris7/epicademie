@@ -937,4 +937,33 @@ export const SOURCES: readonly Source[] = [
   tlfiF5('pas', 'pas (adverbe de négation)', 'pas/adverbe'),
   tlfiF5('cela', 'cela, ça (pronom)', '%C3%A7a/pronom'),
   tlfiF5('soutenu', 'soutenu', 'soutenu'),
+  // Lots fr-5e-05 et fr-5e-06 : emploi des temps et des modes, accords.
+  academieF5('plus-que-parfait', 'plus-que-parfait'),
+  {
+    ...academieF5('arriere-plan', 'arrière-plan'),
+    url: 'https://www.cnrtl.fr/definition/academie9/arri%C3%A8re-plan',
+  },
+  academieF5('devenir', 'devenir'),
+  tlfiF5('plan', 'plan', 'plan'),
+  tlfiF5('imperatif', 'impératif', 'imp%C3%A9ratif'),
+  tlfiF5('demeurer', 'demeurer', 'demeurer'),
+  tlfiF5('rester', 'rester', 'rester'),
+  tlfiF5('tomber', 'tomber', 'tomber'),
+  tlfiF5('paraitre', 'paraître', 'para%C3%AEtre'),
+  {
+    id: 'littre-et',
+    title: 'Dictionnaire de la langue française (Littré), article « et »',
+    publisher: 'Émile Littré, publié par le CNRTL',
+    url: 'https://www.cnrtl.fr/definition/littre/et',
+    textDate: '1878',
+    consultedOn: CONSULTED_F5,
+  },
+  {
+    id: 'academie-questions-langue',
+    title: 'Questions de langue, « Participe passé (accord) »',
+    publisher: 'Académie française',
+    url: 'https://www.academie-francaise.fr/questions-de-langue',
+    textDate: '2026',
+    consultedOn: CONSULTED_F5,
+  },
 ];
