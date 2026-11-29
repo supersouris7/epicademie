@@ -71,8 +71,6 @@ const Q_BOUGER =
 const Q_COVOITURAGE =
   'Le covoiturage consiste en l’utilisation commune d’un véhicule par un conducteur non professionnel avec un (ou plusieurs) passager(s) pour effectuer tout ou partie d’un trajet initialement prévu par le conducteur';
 const Q_CHEMINOT = 'Agent des chemins de fer';
-const Q_DROITS =
-  'En tant que ressortissant(e) de l’UE, vous bénéficiez également des droits des passagers à l’échelle de l’UE';
 const Q_SPORT =
   "un sportif se rendant à l’entraînement 3 fois par semaine à vélo plutôt qu'en voiture évitera le rejet de 271 kg de CO₂ chaque année";
 const Q_DURABLE =
@@ -126,6 +124,8 @@ const pieges = (...liste: readonly (readonly [string, string])[]) => liste.map((
 
 const VOITURE = [
   ...avec(FEMININ, 'voiture'),
+  'voitures',
+  'les voitures',
   'en voiture',
   'sa voiture',
   'leur voiture',
@@ -238,7 +238,7 @@ const quotidien: NotionGuidee = {
   title: 'Se déplacer au quotidien',
   memo: [
     'Un **trajet**, c’est aller d’un lieu à un autre.',
-    'En 2017, les **actifs** français vont surtout travailler en voiture.',
+    'En 2017, en France, les **actifs** vont surtout travailler en voiture.',
     'Les **modes doux**, marche et vélo, servent surtout tout près, comme pour la boulangerie.',
   ],
   sens: {
@@ -280,10 +280,7 @@ const quotidien: NotionGuidee = {
         ['distances', 'distance'],
       ],
       indice: 'Imagine : tu vas chez un voisin à pied.',
-      etapes: [
-        'Imagine que tu marches pendant une journée entière.',
-        'Pense aux lieux proches : c’est là qu’on marche.',
-      ],
+      etapes: ['Imagine un lieu où tu peux aller à pied.', 'Pense aux lieux proches : c’est là qu’on marche.'],
     },
     {
       ...P.trajet,
@@ -328,7 +325,7 @@ const quotidien: NotionGuidee = {
         ' (mot qui commence par com).',
         ['commun'],
       ],
-      indice: 'Pense au métro et au bus : beaucoup de gens les partagent.',
+      indice: 'Pense aux véhicules où beaucoup de gens voyagent ensemble.',
       etapes: ['Pense au métro, au bus et au train.', 'Remarque : beaucoup de voyageurs les partagent.'],
     },
     {
@@ -383,9 +380,10 @@ const quotidien: NotionGuidee = {
     },
     {
       ...P.vaporetto,
-      q: 'Comment s’appelle le petit bateau pour les voyageurs, à Venise ?',
+      q: 'À Venise, écris le nom italien du petit bateau de voyageurs. Ce n’est pas la gondole.',
       accepted: VAPORETTO,
       traps: pieges(
+        ['gondole', 'La question demande un autre bateau que la gondole.'],
         ['paquebot', 'Un paquebot est un grand navire, pas ce petit bateau.'],
         ['tramway', 'Le tramway roule sur des rails.'],
       ),
@@ -428,13 +426,13 @@ const quotidien: NotionGuidee = {
       qs: [
         {
           ...P.voiture,
-          q: 'Comment appelle-t-on un mode de transport comme celui de Tom ?',
+          q: 'Complète avec un mot : la marche de Tom est un mode de transport …',
           accepted: DOUX,
           traps: pieges(
             ['en commun', 'À pied, Tom ne partage aucun véhicule.'],
             ['commun', 'À pied, Tom ne partage aucun véhicule.'],
           ),
-          indice: 'Regarde comment Tom avance : avec ou sans moteur ?',
+          indice: 'Cherche le mot de la leçon pour la marche et le vélo.',
           etapes: ['Lis la première ligne du texte.', 'Rappelle-toi : la marche n’utilise aucun moteur.'],
         },
         {
@@ -459,9 +457,10 @@ const quotidien: NotionGuidee = {
       qs: [
         {
           ...P.vaporetto,
-          q: 'Quel nom italien porte le bateau que prend Lina ?',
+          q: 'Ce bateau de Lina n’est pas une gondole. Écris son nom italien.',
           accepted: VAPORETTO,
           traps: pieges(
+            ['gondole', 'La question dit que ce n’est pas une gondole.'],
             ['paquebot', 'Un paquebot est un grand navire. Ce bateau est petit.'],
             ['tramway', 'Le tramway roule sur des rails, pas sur l’eau.'],
           ),
@@ -490,7 +489,7 @@ const quotidien: NotionGuidee = {
       qs: [
         {
           ...P.paris,
-          q: 'Le métro et le train du père sont des transports en quoi ? Écris un mot.',
+          q: 'Complète avec un mot : le métro et le train sont des transports en …',
           accepted: COMMUN,
           traps: pieges(
             ['doux', 'Les modes doux sont la marche et le vélo.'],
@@ -501,13 +500,13 @@ const quotidien: NotionGuidee = {
         },
         {
           ...P.voiture,
-          q: 'Comment appelle-t-on les modes de transport comme celui de Noa ?',
+          q: 'Complète avec un mot : le vélo de Noa est un mode de transport …',
           accepted: DOUX,
           traps: pieges(
             ['en commun', 'Sur son vélo, Noa ne partage pas un grand véhicule.'],
             ['commun', 'Sur son vélo, Noa ne partage pas un grand véhicule.'],
           ),
-          indice: 'Regarde si le vélo de Noa a un moteur.',
+          indice: 'Cherche le mot de la leçon pour la marche et le vélo.',
           etapes: ['Lis la deuxième ligne du texte.', 'Rappelle-toi le nom commun à la marche et au vélo.'],
         },
       ],
@@ -523,7 +522,7 @@ const villes: NotionGuidee = {
   memo: [
     'Les **infrastructures**, comme les **gares** et les **autoroutes**, relient les villes.',
     'Le train sert pour les longues distances : son **réseau** compte des lignes à grande vitesse.',
-    'Par exemple, tu peux prendre le train pour voir une famille très loin.',
+    'Par exemple, la grande vitesse relie Paris au Mans, à Rennes et à Bordeaux.',
   ],
   sens: {
     type: 'metier',
@@ -560,7 +559,7 @@ const villes: NotionGuidee = {
     },
     {
       ...P.train,
-      q: 'Selon l’INSEE, pour quelles distances le train est-il utilisé ?',
+      q: 'Le train est un transport utilisé pour quelles distances ?',
       a: 'les longues distances',
       wrong: [
         { label: 'les très petites distances', why: 'Tout près, on marche ou on prend le vélo.' },
@@ -617,7 +616,7 @@ const villes: NotionGuidee = {
     ['Train', 'Utilisé pour les longues distances'],
   ],
   paires5: [
-    ['Gare', 'On y monte en train'],
+    ['Gare', 'On y prend le train'],
     ['Autoroute', 'Route rapide'],
     ['Aéroport', 'Départ des avions'],
     ['Bordeaux', 'À 2h04 de Paris'],
@@ -628,7 +627,11 @@ const villes: NotionGuidee = {
       ...P.gare,
       q: 'Comment s’appelle le lieu d’une ligne de chemin de fer où l’on monte ?',
       accepted: GARE,
-      traps: pieges(['port', 'Le port est pour les bateaux.'], ['aéroport', 'L’aéroport est pour les avions.']),
+      traps: pieges(
+        ['port', 'Le port est pour les bateaux.'],
+        ['aéroport', 'L’aéroport est pour les avions.'],
+        ['quai', 'Le quai n’est qu’une partie du lieu. Cherche le nom du lieu entier.'],
+      ),
       indice: 'Des quais y longent les rails.',
       etapes: ['Imagine des voyageurs qui attendent sur un quai.', 'Cherche le nom de ce lieu des trains.'],
     },
@@ -649,8 +652,8 @@ const villes: NotionGuidee = {
       q: 'Quel véhicule sur rails sert pour les longues distances ?',
       accepted: TRAIN,
       traps: pieges(
-        ['vélo', 'Le vélo ne roule pas sur des rails.'],
-        ['trottinette', 'La trottinette ne roule pas sur des rails.'],
+        ['tramway', 'Le tramway est un transport de ville.'],
+        ['métro', 'Le métro sert surtout dans les grandes villes.'],
       ),
       indice: 'Il part d’une gare.',
       etapes: ['Pense à ce qui attend les voyageurs sur un quai.', 'Écris le nom de ce véhicule.'],
@@ -724,6 +727,7 @@ const villes: NotionGuidee = {
           traps: pieges(
             ['port', 'Le texte parle de rails, pas de bateaux.'],
             ['aéroport', 'Elle ne prend pas l’avion.'],
+            ['quai', 'Le quai n’est qu’une partie du lieu. Cherche le nom du lieu entier.'],
           ),
           indice: 'Les quais et les rails donnent la réponse.',
           etapes: ['Lis la deuxième ligne du texte.', 'Cherche le lieu des quais et des rails.'],
@@ -795,10 +799,10 @@ const europeMonde: NotionGuidee = {
     'Pour un autre continent, un **long-courrier** vole très loin, par exemple vers l’Amérique.',
   ],
   sens: {
-    type: 'usage',
-    text: 'Avec la nationalité d’un pays de l’Union européenne, tu as des droits de passager.',
+    type: 'savais-tu',
+    text: 'L’espace Schengen réunit 29 pays : on y circule librement, sans frontières.',
     source: 'ue-voyager',
-    citation: Q_DROITS,
+    citation: Q_SCHENGEN,
   },
   faits: [
     {
@@ -925,7 +929,7 @@ const europeMonde: NotionGuidee = {
         ' (mot qui commence par trans).',
         ['transatlantique'],
       ],
-      indice: 'Coupe le mot : « trans » et « atlantique ».',
+      indice: 'Pense à l’océan nommé dans la question.',
       etapes: ['Coupe le mot en deux : trans et atlantique.', 'Retiens : « trans » veut dire « à travers ».'],
     },
   ],
@@ -1002,9 +1006,10 @@ const europeMonde: NotionGuidee = {
         },
         {
           ...P.controles,
-          q: 'À la frontière, quel contrôle reste possible ? Complète : un contrôle de …',
+          q: 'Complète d’après la leçon : à la frontière, un contrôle de … reste possible.',
           accepted: POLICE,
           traps: pieges(
+            ['douane', 'La leçon parle d’un autre contrôle, pour la sécurité.'],
             ['billet', 'Le texte parle de la frontière, pas du billet.'],
             ['ceinture', 'La ceinture concerne la route, pas la frontière.'],
           ),
@@ -1159,7 +1164,11 @@ const transports: NotionGuidee = {
         { label: 'la moto', why: 'Une moto transporte très peu de personnes.' },
         { label: 'le vélo', why: 'Un vélo n’est pas un grand véhicule à moteur.' },
       ],
-      gap: ['En ville, un grand véhicule en commun est l’', ' (mot qui commence par autob).', ['autobus']],
+      gap: [
+        'En ville, le grand véhicule partagé par les voyageurs est l’',
+        ' (mot qui commence par autob).',
+        ['autobus'],
+      ],
       indice: 'Il s’arrête à des arrêts dans la ville.',
       etapes: ['Imagine des voyageurs qui attendent à un arrêt.', 'Cherche le grand véhicule qui les emmène.'],
     },
@@ -1251,10 +1260,10 @@ const transports: NotionGuidee = {
     },
     {
       ...P.autobus,
-      q: 'Quel grand véhicule à moteur transporte en commun les voyageurs d’une agglomération ?',
+      q: 'Quel grand véhicule à moteur transporte en commun les voyageurs d’une ville ?',
       accepted: AUTOBUS,
       traps: pieges(
-        ['autocar', 'Ici, le véhicule reste à l’intérieur de l’agglomération.'],
+        ['autocar', 'L’autocar va souvent plus loin. Ici, on reste dans la ville.'],
         ['tramway', 'Le tramway roule sur des rails : ce n’est pas un véhicule automobile.'],
       ),
       indice: 'Il s’arrête à des arrêts en ville.',
@@ -1376,7 +1385,7 @@ const transports: NotionGuidee = {
           accepted: TGV,
           traps: pieges(
             ['avion', 'L’avion émet environ 152 kg par personne sur ce voyage.'],
-            ['l’avion', 'L’avion émet environ 152 kg par personne sur ce voyage.'],
+            ['voiture', 'La voiture n’est pas dans les choix de la deuxième ligne.'],
           ),
           indice: 'Compare les deux choix de la deuxième ligne.',
           etapes: [

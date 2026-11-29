@@ -205,6 +205,10 @@ const REPRISES = [
   'mcm1-comparer-fractions',
   'mcm1-additionner-fractions',
   'mcm1-fraction-quantite',
+  'gcm2-quotidien',
+  'gcm2-ville-en-ville',
+  'gcm2-europe-monde',
+  'gcm2-modes-transport',
 ];
 
 describe('détecteur : catalogue', () => {
