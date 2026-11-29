@@ -1,7 +1,8 @@
 /**
  * Anglais 6e, « Le présent simple » (lot an-6e-01) : données citées.
  * Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et une citation exacte du texte consulté
- * le 25/11/2026 (copies d'archive web.archive.org des pages du British Council ; programme d'anglais du collège).
+ * le 25/11/2026 (copies d'archive web.archive.org des pages du British Council ; programme d'anglais du collège),
+ * puis le 29/11/2026 pour have got et la citation « Poser des questions courantes… » (repasse rp-an-6e-01).
  * Les espaces et retours à la ligne sont réduits à une espace.
  *
  * Programme (6e, A1 / A1+) : présent simple, 3e personne du singulier, phrases négatives et (A1+) interrogatives.
@@ -14,6 +15,7 @@ const PROG = 'anglais-college-2025';
 const REF = 'bc-present-simple';
 const A1 = 'bc-present-simple-a1';
 const QN = 'bc-questions-negatives';
+const GOT = 'bc-have-got';
 
 export const FAITS: readonly Fait[] = [
   fait(
@@ -35,6 +37,12 @@ export const FAITS: readonly Fait[] = [
     'Phrases affirmatives, négatives et interrogatives au programme.',
   ),
   fait('programme-question', PROG, 'Do you know its capital city?', 'Exemple officiel de question avec do.'),
+  fait(
+    'programme-poser-questions',
+    PROG,
+    'Poser des questions courantes dans des situations connues ou répétées : What are you like? What is your school/house like? What time do you…? Do you sometimes…? What do you like doing in your free time?',
+    'En 6e, on pose des questions courantes, par exemple sur le temps libre.',
+  ),
   fait('base', REF, 'The present tense is the base form of the verb: I work in London.', 'Au présent : la base.'),
   fait(
     'troisieme-s',
@@ -100,6 +108,19 @@ export const FAITS: readonly Fait[] = [
   ),
   fait('have-sans-do', QN, "She hasn't any money.", 'Autre négation possible avec have : hasn’t.'),
   fait('have-question', QN, 'Has she enough money?', 'Autre question possible avec have : Has… ?'),
+  fait('have-got-egal', GOT, 'She has got a good job. = She has a good job.', 'has got = has.'),
+  fait(
+    'have-got-negation',
+    GOT,
+    "He has not got many friends. = He hasn't got many friends.",
+    'Négation de have got : hasn’t got est aussi acceptée.',
+  ),
+  fait(
+    'have-got-question',
+    GOT,
+    'To make questions, use have/has + subject + got',
+    'Question avec have got : Has, sujet, got, aussi acceptée.',
+  ),
   fait(
     'question-regle',
     REF,
