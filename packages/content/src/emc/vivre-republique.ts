@@ -319,7 +319,7 @@ const valeursSymboles: Notion = {
       from: CONSTITUTION,
       ...guide(
         'Compte les couleurs : bleu, blanc, rouge.',
-        'Remarque : « tri » veut dire trois, comme dans « tricycle ». Ajoute ce début au mot « couleur ».',
+        'Remarque : « tri » veut dire trois, comme dans « tricycle ». Cherche un mot en « tri » qui ressemble à « coloré ».',
       ),
     },
     {
@@ -767,7 +767,7 @@ const droitsDeTous: Notion = {
       quote: DEVOIRS,
       ...guide(
         'Pense au contraire d’un droit.',
-        'Compare : aller à l’école est permis et garanti. Respecter les lois est obligatoire : la leçon nomme cela autrement.',
+        'Compare : donner son avis est permis. Respecter les lois est obligatoire : la leçon nomme cela autrement.',
       ),
     },
   ],
@@ -974,7 +974,7 @@ const communeElus: Notion = {
       ],
       gap: ['Le maire est élu par le conseil ', '.', ['municipal']],
       trou: [
-        'Pense à l’adjectif qui vient du mot « commune ».',
+        'Pense au conseil qui se réunit à la mairie.',
         'Retiens : ce conseil réunit les élus de la mairie. Son nom ressemble au mot « municipalité ».',
       ],
       quote: MAIRE_CONSEIL,
