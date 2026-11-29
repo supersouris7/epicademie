@@ -90,4 +90,14 @@ export const PREUVES = {
     'les institutions politiques et administratives, l’extension territoriale, le rôle des villes',
   ),
   versRome: eduscol('Vers elle, sont transportés produits de luxe, esclaves, fauves pour les jeux'),
+  // « Sens » des notions
+  legue: eduscol('c’est Rome qui nous a légué le mot, avec sa double signification territoriale et politique'),
+  coexister: eduscol(
+    'Le thème est en revanche l’occasion de discuter la façon dont peuvent ou pas coexister différentes religions et cultures, s’établir une tolérance et à quelles conditions.',
+  ),
+  grandCommerce: eduscol('C’est l’essor du grand commerce qui permet le contact entre les deux empires'),
+
+  // Compléments de la repasse
+  conquetes: eduscol('les conquêtes des IIe et Ier siècles avant notre ère'),
+  polemiques: eduscol('réunis en Concile à Nicée, tranchent les polémiques sur la nature du Christ'),
 } satisfies Record<string, Preuve & { readonly source: string }>;
