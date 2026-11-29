@@ -204,7 +204,7 @@ function propositionDraft(rng: Rng, level: Level): QuestionDraft {
       const e = rng.pick(ELLIPSES);
       const n = e.verbes.length;
       return {
-        prompt: `Le sujet n’est écrit qu’une fois. Combien de propositions contient « ${e.texte} » ? Écris-le en chiffres.`,
+        prompt: `Le sujet n’est écrit qu’une fois. Combien de propositions contient « ${e.texte} » ? Écris ce nombre en chiffres.`,
         answer: num(n),
         traps: numTraps(r(n), [
           [1, 'Le sujet n’est écrit qu’une fois, mais chaque verbe conjugué forme une proposition.'],
@@ -790,7 +790,7 @@ function conjonctionsDraft(rng: Rng, level: Level): QuestionDraft {
         { label: 'déterminant', why: 'Un déterminant se place devant un nom, comme « le » ou « une ».' },
       ]);
       return {
-        prompt: `Lis « ${l.texte} » Choisis la classe du mot « ${l.mot} ».`,
+        prompt: `Lis « ${l.texte} » Choisis la classe de « ${l.mot} ».`,
         answer,
         traps,
         hint: 'Récite la liste des conjonctions de coordination. Ce mot y figure-t-il ?',
@@ -968,7 +968,7 @@ export const F6_PHRASE_COMPLEXE: readonly Skill[] = [
     memo: [
       'La **juxtaposition** place côte à côte des **propositions indépendantes**, sans conjonction de coordination.',
       'Cherche une virgule, un point-virgule ou deux points : « La cloche sonne, les élèves sortent. »',
-      'Après « Quand il pleut, », la virgule suit une **subordonnée**.',
+      'Après « Quand il pleut », la virgule ne juxtapose pas : « quand » ouvre une **subordonnée**.',
     ],
     sens: SENS_PHRASE_COMPLEXE_6E.juxtaposition,
     factId: 'articulation-programme',
@@ -981,7 +981,7 @@ export const F6_PHRASE_COMPLEXE: readonly Skill[] = [
     memo: [
       'La **coordination** relie deux propositions **sur le même plan** par une **conjonction de coordination**.',
       'Retiens la liste : mais, ou, et, or, ni, car.',
-      'Ces mots relient aussi de simples groupes de mots : « léger et chaud ».',
+      'Ces mots relient aussi de simples mots, comme dans « léger et chaud ».',
     ],
     sens: SENS_PHRASE_COMPLEXE_6E.coordination,
     factId: 'approfondir-programme',
@@ -993,8 +993,8 @@ export const F6_PHRASE_COMPLEXE: readonly Skill[] = [
     title: 'La subordination',
     memo: [
       'La **proposition subordonnée** est incluse dans la **proposition principale** et dépend d’elle.',
-      'Dans la **subordination**, un mot comme « quand » l’ouvre souvent : « Je rentre quand la nuit tombe. »',
-      'Elle peut aussi commencer la phrase.',
+      'Pour la **subordination**, un mot comme « quand » ouvre souvent la subordonnée : « Je rentre quand la nuit tombe. »',
+      'La subordonnée peut aussi commencer la phrase.',
     ],
     sens: SENS_PHRASE_COMPLEXE_6E.subordination,
     factId: 'approfondir-programme',

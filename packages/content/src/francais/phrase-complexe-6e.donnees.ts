@@ -102,10 +102,11 @@ export const SENS_PHRASE_COMPLEXE_6E = {
       'très souvent, lorsqu’il est le même dans plusieurs propositions juxtaposées ou coordonnées, le groupe sujet n’est exprimé que dans la première proposition',
   },
   simpleComplexe: {
-    type: 'histoire',
-    text: 'En 1546, le mot « phrase » désignait un arrangement des mots, une façon de parler.',
-    source: 'cnrtl-etym-phrase',
-    citation: '1546 «arrangement des mots, façon de parler»',
+    type: 'usage',
+    text: 'Étudier la langue sert aussi pendant tes lectures, pour mieux comprendre les textes.',
+    source: PROGRAMME,
+    citation:
+      'Elle est aussi convoquée à l’occasion des lectures, notamment pour favoriser la compréhension des textes.',
   },
   juxtaposition: {
     type: 'savais-tu',
@@ -115,21 +116,24 @@ export const SENS_PHRASE_COMPLEXE_6E = {
   },
   coordination: {
     type: 'histoire',
-    text: '« Coordination » vient d’un mot latin qui veut dire « arrangement, coordination ».',
-    source: 'cnrtl-etym-coordination',
-    citation: 'Empr. au b. lat. coordinatio « arrangement, coordination »',
+    text: 'Les mots « ou » et « et » viennent des mots latins « aut » et « et ».',
+    source: GRAMMAIRE,
+    citation:
+      'À l’exception de ou (du latin aut) et de et (du latin et), les particules de liaison latines n’ont pas connu de postérité',
   },
   subordination: {
     type: 'histoire',
-    text: 'En 1610, « subordination » désignait la dépendance envers ce qui a un rang supérieur.',
-    source: 'cnrtl-etym-subordination',
-    citation: '1610 « dépendance par rapport à ce qui a un rang supérieur »',
+    text: 'Le mot « que » vient d’un mot latin, « quia », qui voulait d’abord dire « parce que ».',
+    source: GRAMMAIRE,
+    citation:
+      'les conjonctions de subordination quod et ut ont été en français remplacées par quia, initialement conjonction de subordination de cause (« parce que »), qui a évolué en qui puis en que.',
   },
   conjonctions: {
     type: 'histoire',
-    text: 'Vers 1160, le mot « conjonction » voulait dire « réunion ».',
-    source: 'cnrtl-etym-conjonction',
-    citation: 'Ca 1160 conjoncïon « réunion »',
+    text: 'Le latin collait les mots : des mots de liaison aidaient l’œil à repérer chaque nouvelle phrase.',
+    source: GRAMMAIRE,
+    citation:
+      'Le latin ne séparait pas les mots les uns des autres et l’usage de la scriptio continua rendait l’usage des particules de liaison, équivalent fonctionnel des conjonctions de coordination, obligatoire afin que l’œil puisse repérer le début d’une nouvelle phrase.',
   },
 } as const satisfies Record<string, Sens>;
 

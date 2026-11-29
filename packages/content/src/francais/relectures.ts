@@ -421,4 +421,10 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f6-pronom-antecedent', version: 2, lot: 'rp-fr-6e-02', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f6-groupe-nominal', version: 2, lot: 'rp-fr-6e-02', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f6-epithete-complement-nom', version: 2, lot: 'rp-fr-6e-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f6-proposition', version: 2, lot: 'rp-fr-6e-03', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'f6-phrase-simple-complexe', version: 2, lot: 'rp-fr-6e-03', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'f6-juxtaposition', version: 2, lot: 'rp-fr-6e-03', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'f6-coordination', version: 2, lot: 'rp-fr-6e-03', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'f6-subordination', version: 2, lot: 'rp-fr-6e-03', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'f6-conjonctions', version: 2, lot: 'rp-fr-6e-03', date: '2026-11-30', verdict: 'ok' },
 ];

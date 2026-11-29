@@ -1185,13 +1185,4 @@ export const SOURCES: readonly Source[] = [
     textDate: '2026',
     consultedOn: '2026-11-29',
   },
-  // Repasse rp-fr-6e-03 (la phrase complexe) : notices étymologiques du « sens ».
-  ...['phrase', 'coordination', 'subordination', 'conjonction'].map((word) => ({
-    id: `cnrtl-etym-${word}`,
-    title: `Portail lexical, étymologie de « ${word} »`,
-    publisher: 'CNRTL (CNRS, ATILF)',
-    url: `https://www.cnrtl.fr/etymologie/${word}`,
-    textDate: '2026',
-    consultedOn: '2026-11-30',
-  })),
 ];
