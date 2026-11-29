@@ -61,6 +61,12 @@ const ENTRAIDE_ACCEPTEE = [
   'symbiose',
   'la symbiose',
   'une symbiose',
+  'collaboration',
+  'la collaboration',
+  'une collaboration',
+  'interaction mutualiste',
+  'une interaction mutualiste',
+  'l’interaction mutualiste',
 ];
 
 const chasse = (c: Chasse) => `${maj(c.predateur)} attrape ${c.proie} pour s’en nourrir.`;
@@ -81,8 +87,9 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     traps: tr,
     hint: 'Demande-toi : est-ce que l’un mange l’autre, ou est-ce que les deux y gagnent ?',
     steps: [
-      entraide ? 'Les deux êtres vivants tirent un avantage.' : 'Un animal capture un autre pour le manger.',
-      `C’est **${bon}**.`,
+      'Cherche qui fait quoi dans la phrase.',
+      entraide ? 'Remarque que les deux y gagnent.' : 'Remarque qu’un animal en capture un autre.',
+      `Choisis **${bon}**.`,
     ],
     targetSeconds: 25,
   };
@@ -106,8 +113,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       ),
       hint: 'Un être vivant est seul. Une interaction met deux vivants en relation.',
       steps: [
-        'Un écosystème, c’est un milieu de vie, des êtres vivants et leurs interactions.',
-        'Chaque exemple est relié à **sa** partie.',
+        `Cherche le lieu : **${e[0]} → milieu de vie**.`,
+        `Cherche l’être seul : **${e[1]} → être vivant**.`,
+        `Relie l’action : **${e[2]} → interaction**.`,
       ],
       targetSeconds: 50,
     };
@@ -130,7 +138,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Le prédateur capture. La proie est capturée.',
-    steps: ['Le prédateur capture la proie pour s’en nourrir.', `Réponse : **${bon}**.`],
+    steps: [
+      'Cherche qui capture : c’est le prédateur.',
+      'Cherche qui est capturé : c’est la proie.',
+      `Choisis **${bon}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -145,14 +157,15 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         kind: 'cloze',
         parts: [`Dans cette scène, ${c.predateur} a le rôle de `, ` et ${c.proie} a le rôle de `, '.'],
         blanks: [
-          { mode: 'text', accepted: ['prédateur', 'predateur'] },
+          { mode: 'text', accepted: ['prédateur', 'predateur', 'prédatrice', 'predatrice'] },
           { mode: 'text', accepted: ['proie'] },
         ],
       },
       hint: 'L’un chasse, l’autre est chassé.',
       steps: [
-        'Celui qui capture est le prédateur. Celui qui est capturé est la proie.',
-        `${maj(c.predateur)} : **prédateur**. ${maj(c.proie)} : **proie**.`,
+        'Cherche qui capture : c’est le prédateur.',
+        'Cherche qui est mangé : c’est la proie.',
+        'Écris **prédateur**, puis **proie**.',
       ],
       targetSeconds: 40,
     };
@@ -162,7 +175,18 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     const accepte =
       demande === 'proie'
         ? ['proie', 'la proie', 'une proie']
-        : ['prédateur', 'le prédateur', 'un prédateur', 'predateur', 'le predateur'];
+        : [
+            'prédateur',
+            'le prédateur',
+            'un prédateur',
+            'predateur',
+            'le predateur',
+            'un predateur',
+            'prédatrice',
+            'la prédatrice',
+            'une prédatrice',
+            'predatrice',
+          ];
     const { answer, traps: tr } = saisie(accepte, [
       demande === 'proie'
         ? ['prédateur', 'Le prédateur capture ; ici on cherche celui qui est mangé.']
@@ -174,7 +198,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Les deux mots du mémo : l’un chasse, l’autre est chassé.',
-      steps: ['On regarde qui capture et qui est capturé.', `Le mot est **${demande}**.`],
+      steps: [
+        'Cherche qui capture et qui est capturé.',
+        `Retrouve le rôle de : ${demande === 'proie' ? c.proie : c.predateur}.`,
+        `Écris **${demande}**.`,
+      ],
       targetSeconds: 35,
     };
   }
@@ -188,7 +216,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Demande-toi qui y gagne dans cette scène.',
-    steps: ['Les deux êtres vivants profitent de la relation.', 'C’est la **coopération**.'],
+    steps: ['Cherche si l’un mange l’autre.', 'Remarque que les deux y gagnent.', 'Écris **coopération**.'],
     targetSeconds: 35,
   };
 };
@@ -205,10 +233,14 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 2) === 0) {
     const m = rng.shuffle(MOTS);
     return {
-      prompt: `Associe chaque description à son mot : ${m.map((x) => x[0]).join(' ; ')}.`,
+      prompt: 'Associe chaque description à son mot.',
       answer: association(rng, m),
       hint: 'Commence par les mots que tu connais le mieux.',
-      steps: ['Chaque mot a un sens précis.', 'Chaque description est reliée à **son** mot.'],
+      steps: [
+        'Commence par les mots que tu connais.',
+        'Relie : **l’ensemble → écosystème** ; **l’endroit → milieu de vie**.',
+        'Relie : **capture → prédateur** ; **capturé → proie** ; **deux gagnants → coopération**.',
+      ],
       targetSeconds: 70,
     };
   }
@@ -229,8 +261,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     traps: tr,
     hint: 'Qui y gagne dans cette scène ?',
     steps: [
-      'On regarde si les deux profitent de la relation.',
-      `La relation est la **${entraide ? 'coopération' : 'prédation'}**.`,
+      'Cherche si l’un mange l’autre.',
+      entraide ? 'Remarque que les deux y gagnent.' : 'Remarque que la proie n’y gagne rien.',
+      `Écris **${entraide ? 'coopération' : 'prédation'}**.`,
     ],
     targetSeconds: 45,
   };
@@ -254,7 +287,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [entraides.length, 'Tu as compté les coopérations. Compte les chasses.'],
       ]),
       hint: 'Repère les lignes où un animal en attrape un autre pour le manger.',
-      steps: ['Une prédation : un animal capture un autre pour le manger.', `On en compte **${nb}**.`],
+      steps: [
+        'Lis les observations une par une.',
+        'Garde celles où un animal en capture un autre.',
+        `Compte-les et écris **${nb}**.`,
+      ],
       targetSeconds: 60,
     };
   }
@@ -270,7 +307,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Relis la ligne qui parle de ces deux animaux.',
-      steps: [`${maj(c.predateur)} capture ${c.proie} pour s’en nourrir.`, 'C’est la **prédation**.'],
+      steps: [`Retrouve la ligne qui parle de : ${c.proie}.`, 'Regarde qui capture qui.', 'Écris **prédation**.'],
       targetSeconds: 50,
     };
   }
@@ -286,7 +323,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Il y a trois parties à ne pas oublier.',
-    steps: ['Un écosystème a trois parties.', `On présente : **${bon}**.`],
+    steps: [
+      'Rappelle-toi les trois parties d’un écosystème.',
+      'Élimine les réponses où il en manque une.',
+      `Choisis : **${bon}**.`,
+    ],
     targetSeconds: 60,
   };
 };
@@ -297,11 +338,20 @@ export const relations: Skill = {
   id: 'vcm2-relations',
   title: 'Les relations dans un écosystème',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Un lichen, c’est l’association d’une algue et d’un champignon.',
+      source: 'cnrtl-symbiose',
+      citation: "Un lichen est la symbiose d'une algue et d'un champignon",
+    },
+  ],
   lesson: {
     memo: [
-      'Un **écosystème**, c’est un milieu de vie, des êtres vivants et les liens entre eux.',
-      'Dans la **prédation**, un **prédateur** capture une **proie** pour la manger. Dans la **coopération**, les deux y gagnent : l’abeille et la fleur, par exemple !',
+      'Un **écosystème** réunit un milieu de vie, des êtres vivants et leurs **interactions**.',
+      'Dans la **prédation**, un **prédateur** capture une **proie** et la mange.',
+      'Dans la **coopération**, les deux y gagnent, comme l’abeille et la fleur !',
     ],
     source: `${PROGRAMME} : « Caractériser, à partir d’un exemple, un écosystème par son milieu de vie, l’ensemble des êtres vivants et les interactions en son sein » ; « Décrire plusieurs types de relations entre espèces au sein d’un écosystème (coopérations, prédation, etc.) » ; pollinisation, exemple de coopération ; proie, prédateur, mutualisme : Académie française.`,
     sources: [

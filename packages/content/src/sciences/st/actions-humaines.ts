@@ -11,33 +11,57 @@ import { association, maj, saisie } from './outils.ts';
 interface Action {
   readonly acte: string;
   readonly effet: string;
+  /** L’action et son effet en deux ou trois mots, pour la dernière bulle d’une association. */
+  readonly bref: string;
 }
 
 const POSITIVES: readonly Action[] = [
-  { acte: 'planter une haie', effet: 'aide des espèces à circuler entre les milieux' },
-  { acte: 'entretenir une mare', effet: 'garde un milieu humide pour des êtres vivants' },
-  { acte: 'installer une passe à poissons sur un barrage', effet: 'permet aux poissons de franchir un obstacle' },
-  { acte: 'faucher l’herbe plus tard', effet: 'favorise la diversité des êtres vivants en ville' },
-  { acte: 'composter les épluchures', effet: 'fait retourner de la matière au sol' },
+  { acte: 'planter une haie', effet: 'aide des espèces à circuler entre les milieux', bref: 'haie → circuler' },
+  { acte: 'entretenir une mare', effet: 'garde un milieu humide pour des êtres vivants', bref: 'mare → milieu humide' },
+  {
+    acte: 'installer une passe à poissons sur un barrage',
+    effet: 'permet aux poissons de franchir un obstacle',
+    bref: 'passe → franchir',
+  },
+  {
+    acte: 'faucher l’herbe plus tard',
+    effet: 'favorise la diversité des êtres vivants en ville',
+    bref: 'fauche tardive → diversité',
+  },
+  { acte: 'composter les épluchures', effet: 'fait retourner de la matière au sol', bref: 'compost → sol' },
 ];
 
 const NEGATIVES: readonly Action[] = [
-  { acte: 'construire une route à travers une forêt', effet: 'coupe le milieu et gêne les déplacements' },
-  { acte: 'goudronner un sol nu', effet: 'empêche le sol d’absorber l’eau de pluie' },
-  { acte: 'laisser des lampes allumées toute la nuit dehors', effet: 'perturbe les animaux la nuit' },
-  { acte: 'jeter des produits sales dans la rivière', effet: 'pollue l’eau' },
-  { acte: 'pêcher trop de poissons', effet: 'prélève trop d’individus d’une espèce sauvage' },
+  {
+    acte: 'construire une route à travers une forêt',
+    effet: 'coupe le milieu et gêne les déplacements',
+    bref: 'route → milieu coupé',
+  },
+  { acte: 'goudronner un sol nu', effet: 'empêche le sol d’absorber l’eau de pluie', bref: 'goudron → eau bloquée' },
+  {
+    acte: 'laisser des lampes allumées toute la nuit dehors',
+    effet: 'perturbe les animaux la nuit',
+    bref: 'lampes → animaux gênés',
+  },
+  { acte: 'jeter des produits sales dans la rivière', effet: 'pollue l’eau', bref: 'produits sales → eau polluée' },
+  {
+    acte: 'pêcher trop de poissons',
+    effet: 'prélève trop d’individus d’une espèce sauvage',
+    bref: 'trop pêcher → trop prélever',
+  },
 ];
 
 const TOUTES = [...POSITIVES, ...NEGATIVES];
-const POSITIF = 'un effet positif';
-const NEGATIF = 'un effet négatif';
 const estPositive = (a: Action) => POSITIVES.includes(a);
-const explique = (a: Action) => [
-  `L’action : ${a.acte}.`,
-  `Elle ${a.effet}.`,
-  `C’est **${estPositive(a) ? POSITIF : NEGATIF}** pour la nature.`,
-];
+/** Bulles d’une association : le résultat en gras, trois paires au plus par bulle. */
+const relie = (actions: readonly Action[]) => {
+  const paires = (liste: readonly Action[]) => `Relie : ${liste.map((a) => `**${a.bref}**`).join(' ; ')}.`;
+  return [
+    'Lis une action à la fois.',
+    'Cherche ce qu’elle change pour la nature.',
+    ...(actions.length > 3 ? [paires(actions.slice(0, 3)), paires(actions.slice(3))] : [paires(actions)]),
+  ];
+};
 
 const niveau1 = (rng: Rng): QuestionDraft => {
   const bonne = rng.pick(POSITIVES);
@@ -51,7 +75,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Cherche l’action qui protège un lieu de vie.',
-    steps: explique(bonne),
+    steps: ['Lis les trois actions.', `Cherche l’action qui ${bonne.effet}.`, `Choisis **${bonne.acte}**.`],
     targetSeconds: 30,
   };
 };
@@ -66,7 +90,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
         trois.map((a) => [maj(a.acte), maj(a.effet)] as const),
       ),
       hint: 'Commence par l’action la plus facile à relier à son effet.',
-      steps: ['Chaque action a un effet sur la nature.', 'Chaque action est reliée à **son** effet.'],
+      steps: relie(trois),
       targetSeconds: 50,
     };
   }
@@ -82,7 +106,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Une seule action abîme un milieu.',
-    steps: explique(bonne),
+    steps: ['Lis les quatre actions.', `Cherche l’action qui ${bonne.effet}.`, `Choisis **${bonne.acte}**.`],
     targetSeconds: 40,
   };
 };
@@ -94,7 +118,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const contraire = estPositive(a) ? 'négatif' : 'positif';
   if (t === 0) {
     const { answer, traps: tr } = saisie(
-      [...new Set([signe, `un effet ${signe}`].flatMap((x) => [x, x.replace('é', 'e')]))],
+      [...new Set([signe, `effet ${signe}`, `un effet ${signe}`].flatMap((x) => [x, x.replace('é', 'e')]))],
       [
         [contraire, `Relis ce que fait l’action : ${a.effet}.`],
         ['neutre', 'Cette action change bien quelque chose pour la nature.'],
@@ -105,7 +129,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Demande-toi si les êtres vivants y gagnent ou y perdent.',
-      steps: explique(a),
+      steps: [`Lis l’action : ${a.acte}.`, `Cherche ce qu’elle change : elle ${a.effet}.`, `Écris **${signe}**.`],
       targetSeconds: 35,
     };
   }
@@ -121,7 +145,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         ],
       },
       hint: 'Les deux réponses vont dans le même sens.',
-      steps: explique(a),
+      steps: [
+        `Lis l’action : ${a.acte}.`,
+        `Cherche ce qu’elle change : elle ${a.effet}.`,
+        `Choisis **${signe}**, puis **${estPositive(a) ? 'qui protège' : 'qui abîme'}**.`,
+      ],
       targetSeconds: 35,
     };
   }
@@ -138,11 +166,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     'Des déchets sont abandonnés au bord de la mare.',
   ]);
   return {
-    prompt: `${salete} Comment appelle-t-on ce qui abîme ainsi le milieu ? Écris un mot.`,
+    prompt: `${salete} Comment s’appelle le fait de salir et d’abîmer ainsi un milieu ? Écris un mot.`,
     answer,
     traps: tr,
     hint: 'C’est un mot de cette leçon qui parle de saleté.',
-    steps: ['Des saletés abîment l’eau, le sol ou l’air.', 'Ce mot est la **pollution**.'],
+    steps: ['Regarde ce qui salit le milieu.', 'Cherche le mot de la leçon pour ce problème.', 'Écris **pollution**.'],
     targetSeconds: 35,
   };
 };
@@ -157,7 +185,12 @@ const MOTS = [
     texte: 'Un passage construit pour que les poissons franchissent un barrage',
     mot: 'passe à poissons',
     accepte: ['à', 'a'].flatMap((a) =>
-      ['', 'une ', 'la '].flatMap((d) => [`${d}passe ${a} poissons`, `${d}passe ${a} poisson`]),
+      ['passe', 'échelle', 'echelle'].flatMap((nom) =>
+        (nom === 'passe' ? ['', 'une ', 'la '] : ['', 'une ', 'l’']).flatMap((d) => [
+          `${d}${nom} ${a} poissons`,
+          `${d}${nom} ${a} poisson`,
+        ]),
+      ),
     ),
   },
   {
@@ -181,7 +214,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Il fait partie des mots de cette leçon.',
-      steps: ['On lit la description.', `Le mot est **${m.mot}**.`],
+      steps: ['Lis bien la description.', 'Cherche le mot de la leçon qui correspond.', `Écris **${m.mot}**.`],
       targetSeconds: 45,
     };
   }
@@ -193,7 +226,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       cinq.map((a) => [maj(a.acte), maj(a.effet)] as const),
     ),
     hint: 'Sépare les actions qui aident et celles qui abîment.',
-    steps: ['Chaque action change quelque chose dans le milieu.', 'Chaque action est reliée à **son** effet.'],
+    steps: relie(cinq),
     targetSeconds: 80,
   };
 };
@@ -219,7 +252,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [projet.length, 'Toutes les actions ne sont pas bonnes pour la nature.'],
       ]),
       hint: 'Juge les lignes une par une.',
-      steps: [`Positives : ${bonnes.map((a) => a.acte).join(', ')}.`, `Il y en a **${bonnes.length}**.`],
+      steps: [
+        'Regarde chaque action : aide-t-elle la nature ?',
+        `Garde seulement : ${bonnes.map((a) => a.acte).join(' ; ')}.`,
+        `Compte-les et écris **${bonnes.length}**.`,
+      ],
       targetSeconds: 70,
     };
   }
@@ -240,7 +277,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Cherche l’action liée à ce problème.',
-      steps: explique(cible),
+      steps: ['Lis les actions notées.', `Cherche celle qui ${cible.effet}.`, `Choisis **${cible.acte}**.`],
       targetSeconds: 60,
     };
   }
@@ -265,7 +302,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Il y a des effets des deux côtés.',
-    steps: ['La liste contient des actions positives et négatives.', `Conclusion : **${bon}**.`],
+    steps: [
+      'Regarde chaque action de la liste.',
+      'Remarque des effets positifs et des effets négatifs.',
+      `Choisis : **${bon}**.`,
+    ],
     targetSeconds: 70,
   };
 };
@@ -276,11 +317,21 @@ export const actionsHumaines: Skill = {
   id: 'vcm2-actions-humaines',
   title: 'Les activités humaines et l’environnement',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'En installant une passe à poissons, on aide des espèces à franchir un obstacle.',
+      source: 'ecologie-trame-verte',
+      citation:
+        'L’effacement des ouvrages ou leur aménagement, en installant notamment des passes à poissons, permet aux espèces de franchir ces obstacles et d’assurer leur cycle de vie.',
+    },
+  ],
   lesson: {
     memo: [
-      'Nos actions changent l’**environnement** proche. Elles peuvent l’abîmer : route qui coupe un milieu, **pollution** de l’eau.',
-      'Elles peuvent aussi l’aider : planter une **haie**, garder une mare. À chaque projet, regarde les deux côtés !',
+      'Nos actions changent l’**environnement** proche.',
+      'Elles peuvent l’abîmer, comme avec la **pollution** de l’eau.',
+      'Elles peuvent aussi l’aider : planter une **haie** ou garder une mare !',
     ],
     source: `${PROGRAMME} : « Mettre en évidence quelques répercussions positives et négatives des actions humaines sur l’environnement proche » ; ministère chargé de la transition écologique (trame verte et bleue, biodiversité, pollution lumineuse, artificialisation des sols, biodéchets).`,
     sources: [

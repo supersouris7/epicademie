@@ -22,21 +22,42 @@ interface Fiche {
 const FACTEURS: Record<Facteur, Fiche> = {
   temperature: {
     nom: 'la température',
-    accepte: ['température', 'la température', 'temperature', 'la temperature'],
+    accepte: ['température', 'la température', 'temperature', 'la temperature', 'chaleur', 'la chaleur'],
     outil: 'On lit 12 degrés sur un thermomètre.',
     bas: 'il fait 12 degrés',
     haut: 'il fait 25 degrés',
   },
   ensoleillement: {
     nom: 'l’ensoleillement',
-    accepte: ['ensoleillement', 'l’ensoleillement', 'lensoleillement'],
+    accepte: [
+      'ensoleillement',
+      'l’ensoleillement',
+      'lensoleillement',
+      'durée d’ensoleillement',
+      'la durée d’ensoleillement',
+      'soleil',
+      'le soleil',
+      'lumière',
+      'la lumière',
+      'lumiere',
+      'la lumiere',
+    ],
     outil: 'On note que le soleil éclaire l’endroit 6 heures par jour.',
     bas: 'le soleil éclaire l’endroit 1 heure par jour',
     haut: 'le soleil éclaire l’endroit 8 heures par jour',
   },
   humidite: {
     nom: 'l’humidité',
-    accepte: ['humidité', 'l’humidité', 'humidite', 'l’humidite'],
+    accepte: [
+      'humidité',
+      'l’humidité',
+      'humidite',
+      'l’humidite',
+      'humidité du sol',
+      'l’humidité du sol',
+      'eau',
+      'l’eau',
+    ],
     outil: 'On touche le sol : il est tout mouillé.',
     bas: 'le sol est sec',
     haut: 'le sol est mouillé',
@@ -87,11 +108,15 @@ const niveau1 = (rng: Rng): QuestionDraft => {
   const lieux = rng.pick(LIEUX);
   const { answer, traps: tr } = choice(rng, FACTEURS[f].nom, autre(f).map(faux));
   return {
-    prompt: `${deuxEndroits(f, lieux)} Qu’est-ce qui est différent ?`,
+    prompt: `${deuxEndroits(f, lieux)} Choisis ce qui est différent.`,
     answer,
     traps: tr,
     hint: 'Compare les deux phrases : parlent-elles de chaleur, de soleil ou d’eau ?',
-    steps: ['On compare deux endroits proches.', `La phrase change sur un seul point : **${FACTEURS[f].nom}**.`],
+    steps: [
+      'Lis la phrase du premier endroit.',
+      'Compare avec la phrase du second endroit.',
+      `Choisis **${FACTEURS[f].nom}** : c’est ce qui change.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -100,15 +125,16 @@ const niveau2 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
     const cles = rng.shuffle(CLES);
     return {
-      prompt: `Associe chaque observation à ce qu’elle nous apprend : ${cles.map((f) => FACTEURS[f].outil).join(' ')}`,
+      prompt: 'Associe chaque observation au facteur du milieu qu’elle mesure.',
       answer: association(
         rng,
         cles.map((f) => [FACTEURS[f].outil, maj(FACTEURS[f].nom)] as const),
       ),
       hint: 'Pour chaque phrase, demande-toi : chaleur, soleil ou eau ?',
       steps: [
-        'Chaque observation renseigne sur un seul facteur du milieu.',
-        'Chaque phrase est reliée à **son** facteur.',
+        'Lis une observation à la fois.',
+        'Cherche si elle parle de chaleur, de soleil ou d’eau.',
+        'Relie : **thermomètre → température** ; **soleil → ensoleillement** ; **sol mouillé → humidité**.',
       ],
       targetSeconds: 45,
     };
@@ -128,8 +154,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     traps: tr,
     hint: 'Le facteur du milieu, c’est ce qui n’est pas vivant et qui change.',
     steps: [
-      'On sépare les êtres vivants comptés et les facteurs du milieu.',
-      `Le facteur comparé : **${FACTEURS[f].nom}**.`,
+      'Mets de côté les êtres vivants que tu comptes.',
+      'Regarde ce qui change entre les deux endroits.',
+      `Choisis **${FACTEURS[f].nom}**.`,
     ],
     targetSeconds: 40,
   };
@@ -148,8 +175,13 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     return {
       prompt: `Tu veux savoir où vivent ${etre} près de l’école. Remets l’enquête dans l’ordre.`,
       answer: ordre(rng, ETAPES),
-      hint: 'On choisit les endroits, puis on fait le relevé, et on conclut à la fin.',
-      steps: ['On observe, on mesure, puis on compare.', `Ordre : **${ETAPES.join(' → ')}**.`],
+      hint: 'Pense à ce qu’on choisit avant de mesurer. On conclut à la fin.',
+      steps: [
+        'Cherche d’abord où faire l’enquête.',
+        'Place ensuite la mesure et le comptage.',
+        'Garde la comparaison pour la fin.',
+        `Range : **${ETAPES.join(' → ')}**.`,
+      ],
       targetSeconds: 50,
     };
   }
@@ -158,7 +190,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       prompt: 'Complète la phrase sur le peuplement d’un milieu.',
       answer: {
         kind: 'cloze',
-        parts: ['La répartition des êtres ', ' peut changer avec la température, l’', ' ou l’humidité.'],
+        parts: [
+          'La répartition des êtres ',
+          ' change selon la température, l’humidité ou l’',
+          ', c’est-à-dire le temps de soleil.',
+        ],
         blanks: [
           { mode: 'text', accepted: ['vivants'] },
           { mode: 'text', accepted: ['ensoleillement'] },
@@ -166,8 +202,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       },
       hint: 'Le second mot vient du mot « soleil ».',
       steps: [
-        'La répartition des êtres vivants dépend de facteurs du milieu.',
-        'On écrit **vivants** et **ensoleillement**.',
+        'Cherche qui se répartit dans un milieu.',
+        'Trouve le mot qui dit « temps de soleil ».',
+        'Écris **vivants**, puis **ensoleillement**.',
       ],
       targetSeconds: 40,
     };
@@ -183,7 +220,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Pense aux trois facteurs du mémo.',
-    steps: ['On cherche le point qui diffère.', `Le facteur qui change est **${FACTEURS[f].nom}**.`],
+    steps: ['Compare les deux endroits.', 'Cherche le seul point différent.', `Écris **${FACTEURS[f].nom}**.`],
     targetSeconds: 35,
   };
 };
@@ -204,11 +241,23 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       [x, y].map((k) => [FACTEURS[k].accepte[0] ?? '', `Ce point est pareil aux deux endroits : ${meme}.`] as const),
     );
     return {
-      prompt: `Zone A : ${meme} ; ${FACTEURS[f][contraire(favorable)]} ; des ${etre} : ${peu}. Zone B : ${meme} ; ${FACTEURS[f][favorable]} ; des ${etre} : ${beaucoup}. Quel facteur peut expliquer l’écart ? Écris-le.`,
+      prompt: `Compare les ${etre} : ${peu} en zone A, ${beaucoup} en zone B. Quel facteur peut expliquer l’écart ? Écris-le.`,
+      figure: {
+        kind: 'document' as const,
+        title: 'Deux zones comparées (exemple inventé)',
+        lines: [
+          `Zone A : ${meme} ; ${FACTEURS[f][contraire(favorable)]} ; des ${etre} : ${peu}.`,
+          `Zone B : ${meme} ; ${FACTEURS[f][favorable]} ; des ${etre} : ${beaucoup}.`,
+        ],
+      },
       answer,
       traps: tr,
-      hint: 'Barre ce qui est pareil dans les deux zones.',
-      steps: ['On cherche la seule différence entre les deux zones.', `Seul ce point change : **${FACTEURS[f].nom}**.`],
+      hint: 'Écarte ce qui est pareil dans les deux zones.',
+      steps: [
+        'Lis les deux zones, point par point.',
+        'Élimine les points identiques.',
+        `Écris **${FACTEURS[f].nom}** : seul ce point change.`,
+      ],
       targetSeconds: 60,
     };
   }
@@ -221,10 +270,14 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   ] as const;
   const choisies = rng.shuffle(paires);
   return {
-    prompt: `Tu fais un relevé : associe chaque note à sa catégorie (${choisies.map((p) => p[0]).join(' ; ')}).`,
+    prompt: 'Tu fais un relevé près de l’école. Associe chaque note à sa catégorie.',
     answer: association(rng, choisies),
     hint: 'Sépare d’abord les êtres vivants des facteurs du milieu.',
-    steps: ['Un milieu a des êtres vivants et des facteurs physiques.', 'Chaque note est reliée à **sa** catégorie.'],
+    steps: [
+      'Sépare les êtres vivants des facteurs du milieu.',
+      'Relie : **escargot → animal** ; **fougère → végétal**.',
+      'Relie : **thermomètre → température** ; **sol mouillé → humidité** ; **ombre → ensoleillement**.',
+    ],
     targetSeconds: 70,
   };
 };
@@ -261,7 +314,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [b, 'C’est le nombre de la zone B. Retire celui de la zone A.'],
       ]),
       hint: 'Fais une soustraction avec les nombres des zones A et B.',
-      steps: [`${b} − ${a}.`, `En zone B, on compte **${b - a}** ${etre} de plus.`],
+      steps: [
+        `Repère les deux nombres : ${a} en A, ${b} en B.`,
+        `Soustrais : ${b} − ${a}.`,
+        `Écris **${b - a}** : voilà l’écart.`,
+      ],
       targetSeconds: 50,
     };
   }
@@ -278,8 +335,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       traps: tr,
       hint: 'Une bonne comparaison ne change qu’un seul facteur.',
       steps: [
-        'Pour étudier un facteur, il doit être le seul à changer.',
-        `Entre les zones **${bon}**, seul le facteur étudié change.`,
+        'Cherche deux zones où un seul facteur change.',
+        'Compare les zones deux par deux.',
+        `Choisis **${bon}** : seul le facteur étudié change.`,
       ],
       targetSeconds: 60,
     };
@@ -305,7 +363,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Reste prudent : dis seulement ce que ce relevé montre.',
-    steps: ['On compare les zones A et B, où un seul facteur change.', `Conclusion : **${bon}**`],
+    steps: [
+      'Compare seulement les zones A et B.',
+      `Compare les nombres : ${a} en A, ${b} en B.`,
+      `Choisis : **plus ${de(etre)} en zone B**, quand ${plus}.`,
+    ],
     targetSeconds: 70,
   };
 };
@@ -316,11 +378,20 @@ export const peuplement: Skill = {
   id: 'vcm2-peuplement',
   title: 'Le peuplement d’un milieu',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Le cloporte est un petit crustacé qui vit dans les lieux sombres et humides.',
+      source: 'academie-cloporte',
+      citation: 'Petit crustacé isopode terrestre qui vit dans les lieux sombres et humides.',
+    },
+  ],
   lesson: {
     memo: [
-      'Un **milieu de vie** abrite des êtres vivants. Leur **répartition** change d’un endroit à l’autre.',
-      'Pour comprendre pourquoi, mesure un **facteur du milieu** : la température, l’**ensoleillement** ou l’**humidité**. Puis compare deux endroits proches !',
+      'Un **milieu de vie** abrite des êtres vivants.',
+      'Leur **répartition** change d’un endroit à l’autre.',
+      'Un **facteur du milieu** : la température, l’**ensoleillement** ou l’**humidité** !',
     ],
     source: `${PROGRAMME} : « Comparer, à partir d’observations ou d’expériences, la répartition des êtres vivants dans des milieux proches pour relier les facteurs abiotiques (physico-chimiques) et cette répartition » ; « Temps pendant lequel un lieu est ensoleillé » (Académie française) ; « vit dans les lieux sombres et humides » (cloporte, Académie française) ; « vit en milieu humide » (lombric, TLFi).`,
     sources: [PROGRAMME, 'academie-ensoleillement', 'academie-humidite', 'academie-cloporte', 'cnrtl-lombric'],

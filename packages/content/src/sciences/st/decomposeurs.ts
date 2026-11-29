@@ -39,7 +39,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Cherche ce qui a été vivant.',
-      steps: ['La matière des êtres vivants est décomposée après leur mort.', `Ici : **${m}**.`],
+      steps: ['Cherche ce qui a été vivant.', 'Élimine les objets qui n’ont jamais vécu.', `Choisis **${m}**.`],
       targetSeconds: 25,
     };
   }
@@ -57,7 +57,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Pense à ce qui vit dans le sol.',
-    steps: ['La matière organique est décomposée après la mort.', `Explication : **${bon}**.`],
+    steps: [
+      'Regarde ce qui disparaît : un reste d’être vivant.',
+      'Rappelle-toi ce qui vit dans le sol.',
+      `Choisis : **${bon}**.`,
+    ],
     targetSeconds: 30,
   };
 };
@@ -71,11 +75,21 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       ['Le lombric', 'Un ver de terre dont les galeries aèrent le sol'],
     ] as const;
     const trois = rng.shuffle(paires).slice(0, 3);
+    const brefs = {
+      'La litière': 'débris',
+      'L’humus': 'terre brune',
+      'Un microorganisme': 'microscope',
+      'Le lombric': 'ver',
+    };
     return {
       prompt: `Associe chaque mot du sol à sa définition : ${trois.map((p) => p[0].toLowerCase()).join(' ; ')}.`,
       answer: association(rng, trois),
       hint: 'Commence par le mot que tu connais le mieux.',
-      steps: ['Chaque mot a un sens précis.', 'Chaque mot est relié à **sa** définition.'],
+      steps: [
+        'Commence par le mot que tu connais.',
+        'Lis chaque définition jusqu’au bout.',
+        `Relie : ${trois.map((p) => `**${p[0].toLowerCase()} → ${brefs[p[0]]}**`).join(' ; ')}.`,
+      ],
       targetSeconds: 55,
     };
   }
@@ -90,7 +104,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Pense aux êtres vivants du sol, souvent très petits.',
-    steps: ['Des êtres vivants, souvent petits, décomposent les restes.', `Réponse : **${bon}**.`],
+    steps: [
+      'Pense aux êtres vivants qui transforment les restes.',
+      'Élimine ceux qui ne décomposent rien ici.',
+      `Choisis **${bon}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -109,7 +127,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       prompt: 'Raconte la vie d’une feuille morte : remets les étapes dans l’ordre.',
       answer: ordre(rng, ETAPES),
       hint: 'Tout commence par la chute de la feuille.',
-      steps: ['La décomposition transforme la matière organique.', `Ordre : **${ETAPES.join(' → ')}**.`],
+      steps: [
+        'Place d’abord la chute de la feuille.',
+        'Cherche ensuite qui agit sur elle.',
+        `Range : **${ETAPES.join(' → ')}**.`,
+      ],
       targetSeconds: 55,
     };
   }
@@ -120,14 +142,18 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         kind: 'cloze',
         parts: ['Après la mort des êtres vivants, leur matière ', ' est ', ' par des êtres vivants.'],
         blanks: [
-          { mode: 'text', accepted: ['organique'] },
-          { mode: 'text', accepted: ['décomposée', 'decomposee', 'dégradée', 'degradee'] },
+          { mode: 'list', options: ['minérale', 'organique', 'métallique'], correct: 1 },
+          {
+            mode: 'text',
+            accepted: ['décomposée', 'decomposee', 'dégradée', 'degradee', 'transformée', 'transformee'],
+          },
         ],
       },
       hint: 'Relis la première phrase du mémo.',
       steps: [
-        'La matière des êtres vivants est dite organique.',
-        'Elle est **décomposée** : c’est de la matière **organique**.',
+        'Choisis le nom de la matière des êtres vivants.',
+        'Cherche ce que lui font les décomposeurs.',
+        'Retiens : matière **organique**, puis **décomposée**.',
       ],
       targetSeconds: 45,
     };
@@ -136,12 +162,12 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     {
       texte: 'La couche de débris végétaux peu altérés, à la surface du sol',
       mot: 'litière',
-      accepte: ['litière', 'la litière', 'litiere', 'une litière'],
+      accepte: ['litière', 'la litière', 'une litière', 'de la litière', 'litiere', 'la litiere', 'une litiere'],
     },
     {
-      texte: 'La terre brune qui vient de la décomposition des débris',
+      texte: 'La terre brune formée dans le sol par la décomposition, utile à sa fertilité',
       mot: 'humus',
-      accepte: ['humus', 'l’humus', 'un humus'],
+      accepte: ['humus', 'l’humus', 'un humus', 'de l’humus'],
     },
   ]);
   const { answer, traps: tr } = saisie(cible.accepte, [
@@ -149,11 +175,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     ['sable', 'Le sable est un matériau minéral, pas ce qui est décrit.'],
   ]);
   return {
-    prompt: `${cible.texte} : comment s’appelle-t-elle ? Écris le mot.`,
+    prompt: `${cible.texte} : comment l’appelle-t-on ? Écris le mot.`,
     answer,
     traps: tr,
     hint: 'Les deux mots du mémo : l’un est en surface, l’autre vient après la décomposition.',
-    steps: ['On lit la description.', `Le mot est **${cible.mot}**.`],
+    steps: ['Lis bien la description.', 'Choisis entre les deux mots du sol.', `Écris **${cible.mot}**.`],
     targetSeconds: 35,
   };
 };
@@ -173,7 +199,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       prompt: `Associe chaque élément à sa description : ${toutes.map((p) => p[0].toLowerCase()).join(' ; ')}.`,
       answer: association(rng, toutes),
       hint: 'Repère d’abord les êtres vivants.',
-      steps: ['On distingue les êtres vivants et la matière du sol.', 'Chaque élément est relié à **sa** description.'],
+      steps: [
+        'Sépare les êtres vivants de la matière du sol.',
+        'Relie : **litière → débris** ; **humus → terre brune**.',
+        'Relie : **moisissure → champignon** ; **bactéries → microorganismes** ; **lombric → ver**.',
+      ],
       targetSeconds: 80,
     };
   }
@@ -201,31 +231,38 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Leur nom dit qu’ils sont très petits.',
-      steps: ['Les bactéries sont microscopiques.', 'Ce sont des **microorganismes**.'],
+      steps: [
+        'Repère le mot « microscopiques » dans la question.',
+        'Cherche le nom formé avec « micro », qui veut dire très petit.',
+        'Écris **microorganismes**.',
+      ],
       targetSeconds: 45,
     };
   }
   const qui = rng.pick(['Une moisissure', 'Des taches duveteuses']);
   const { answer, traps: tr } = saisie(
+    ['', 'un ', 'des ', 'les ', 'le ']
+      .flatMap((d) => {
+        const s = d === 'des ' || d === 'les ' ? 's' : '';
+        return [`${d}champignon${s}`, `${d}champignon${s} microscopique${s}`];
+      })
+      .concat('champignons', 'champignons microscopiques'),
     [
-      'champignon',
-      'un champignon',
-      'des champignons',
-      'champignons',
-      'un champignon microscopique',
-      'champignon microscopique',
-    ],
-    [
+      ['microorganisme', 'Elle est bien très petite. Cherche son groupe, pas un mot sur sa taille.'],
       ['bactérie', 'La moisissure n’est pas une bactérie : c’est un autre groupe.'],
       ['virus', 'La moisissure n’est pas un virus : elle forme des taches duveteuses visibles.'],
     ],
   );
   return {
-    prompt: `${qui === 'Une moisissure' ? 'Une moisissure se développe sur du pain humide.' : 'Des taches duveteuses de moisissure poussent sur un fruit oublié.'} À quel groupe d’êtres vivants la moisissure appartient-elle ?`,
+    prompt: `${qui === 'Une moisissure' ? 'Une moisissure se développe sur du pain humide.' : 'Des taches duveteuses de moisissure poussent sur un fruit oublié.'} Écris le groupe d’êtres vivants de la moisissure, sans parler de sa taille.`,
     answer,
     traps: tr,
     hint: 'Certains êtres de ce groupe poussent en forêt et ont un chapeau.',
-    steps: ['La moisissure se développe sur de la matière organique humide.', 'C’est un **champignon** microscopique.'],
+    steps: [
+      'Repère la moisissure : elle pousse sur un reste humide.',
+      'Pense au groupe des êtres à chapeau de la forêt.',
+      'Écris **champignon**.',
+    ],
     targetSeconds: 45,
   };
 };
@@ -257,7 +294,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [depart + fin, 'On cherche ce qui a disparu : il faut soustraire.'],
       ]),
       hint: 'Fais « départ moins ce qui reste » pour la boîte A.',
-      steps: [`${depart} − ${fin}.`, `Il manque **${depart - fin}** feuilles entières.`],
+      steps: [
+        `Repère les nombres de la boîte A : ${depart}, puis ${fin}.`,
+        `Soustrais : ${depart} − ${fin}.`,
+        `Écris **${depart - fin}** : les feuilles disparues.`,
+      ],
       targetSeconds: 60,
     };
   }
@@ -283,7 +324,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Cherche la seule différence entre les deux boîtes.',
-      steps: ['La seule différence : les êtres vivants de la terre.', `Conclusion : **${bon}**.`],
+      steps: [
+        'Cherche la seule différence entre les boîtes.',
+        `Compare les feuilles restantes : ${fin} en A, ${temoin} en B.`,
+        `Choisis : **${bon}**.`,
+      ],
       targetSeconds: 70,
     };
   }
@@ -301,7 +346,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Relis la préparation de la terre.',
-    steps: ['On a chauffé la terre d’une boîte pour tuer ses êtres vivants.', 'C’est la **boîte B**.'],
+    steps: ['Relis la préparation des deux boîtes.', 'Cherche la terre chauffée très fort.', 'Choisis **la boîte B**.'],
     targetSeconds: 50,
   };
 };
@@ -312,11 +357,20 @@ export const decomposeurs: Skill = {
   id: 'v6-decomposeurs',
   title: 'Les décomposeurs du sol',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'En creusant ses galeries, le lombric aère le sol et contribue à sa fertilité.',
+      source: 'academie-lombric',
+      citation: "Le lombric contribue à la fertilité du sol en l'aérant par les galeries qu'il y creuse.",
+    },
+  ],
   lesson: {
     memo: [
-      'Après sa mort, la **matière organique** d’un être vivant est **décomposée**, par exemple dans le sol.',
-      'Les **décomposeurs** sont des êtres vivants comme les **microorganismes** (bactéries), les moisissures ou les vers de terre. La **litière** peu à peu transformée donne de l’**humus**.',
+      'Après sa mort, la **matière organique** d’un être vivant est **décomposée**.',
+      'Les **décomposeurs** sont des **microorganismes**, des moisissures ou des vers de terre.',
+      'La **litière** décomposée donne peu à peu de l’**humus**.',
     ],
     source: `${PROGRAMME} : « Mettre en évidence que la matière organique des êtres vivants est décomposée après leur mort (exemple du sol) » ; « Dégager le rôle clé des êtres vivants, en particulier des microorganismes, dans la décomposition de la matière organique » ; humus (TLFi), litière, moisissure, microorganisme, lombric (Académie française) ; lombricomposteur (ministère chargé de la transition écologique).`,
     sources: [
