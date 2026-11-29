@@ -111,7 +111,7 @@ export const SENS_TEMPS_MODES = {
     'Le présent sert aussi à énoncer des vérités atemporelles, valables à toute époque.',
     't5-verite',
   ),
-  plans: sensDe('usage', 'Pour raconter un récit, on emploie le passé simple et l’imparfait.', 't5-recit'),
+  plans: sensDe('savais-tu', 'Le passé simple et l’imparfait sont deux temps du récit.', 't5-recit'),
   modes: sensDe('usage', 'L’impératif sert à exprimer un ordre, une défense ou un souhait.', 't5-souhait'),
   aspect: sensDe(
     'histoire',

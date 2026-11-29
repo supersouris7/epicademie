@@ -27,7 +27,7 @@ import {
   forme,
   juste,
 } from './accords-5e.donnees.ts';
-import { F5_TEMPS_MODES, VERBES_ASPECT, formeAccomplie, formeSimple } from './temps-modes-5e.ts';
+import { F5_TEMPS_MODES, VERBES_ASPECT, avecPronom, formeAccomplie, formeSimple } from './temps-modes-5e.ts';
 import {
   CHOIX_ACTION,
   CHOIX_FOND,
@@ -109,6 +109,16 @@ describe('francais 5e — emploi des temps et des modes', () => {
       for (const [verbe] of t.cibles) expect(texte, t.titre).toMatch(new RegExp(`${verbe}[^.]*\\([ABC]\\)`, 'u'));
       expect(texte, t.titre).toContain(t.anterieur);
     }
+  });
+
+  it('valeurs : le verbe est accepté seul ou avec les pronoms qui le précèdent', () => {
+    expect(avecPronom('Tu le liras lorsque je l’aurai terminé.', 'aurai terminé')).toEqual([
+      'aurai terminé',
+      'l’aurai terminé',
+      'je l’aurai terminé',
+    ]);
+    expect(avecPronom('Elle les avait cueillies à l’aube.', 'avait cueillies')).toContain('les avait cueillies');
+    expect(avecPronom('Le vent avait ouvert une porte.', 'avait ouvert')).toEqual(['avait ouvert']);
   });
 
   it('plans : les verbes sont dans le texte, le temps choisi suit le repère', () => {

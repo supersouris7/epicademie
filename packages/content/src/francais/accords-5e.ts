@@ -31,7 +31,18 @@ import {
   type Participe,
   type Rang,
 } from './accords-5e.donnees.ts';
-import { aChoisir, aEcrire, aTrous, ecritures, notion, qcm, saisie, segment, texte } from './grammaire-5e-outils.ts';
+import {
+  aChoisir,
+  aEcrire,
+  aTrous,
+  bullesLignes,
+  ecritures,
+  notion,
+  qcm,
+  saisie,
+  segment,
+  texte,
+} from './grammaire-5e-outils.ts';
 import { at, pickN } from './outils.ts';
 
 /**
@@ -45,7 +56,12 @@ const LETTRES = ['A', 'B', 'C', 'D'];
 const WHY_ADJ = 'L’adjectif suit le genre et le nombre du nom qu’il précise.';
 const WHY_NOM = 'Le déterminant et le nom doivent avoir le même nombre.';
 const WHY_COMPLEMENT = 'Ici, l’adjectif a suivi le nom du complément, et non le nom noyau.';
-const ETAPES_GN = ['Cherche le nom noyau du groupe.', 'Vérifie le genre et le nombre de chaque mot qui l’accompagne.'];
+const etapesGn = (noyau: string) => [
+  `Cherche le nom noyau du groupe : « ${noyau} ».`,
+  'Vérifie le genre et le nombre de chaque mot qui l’accompagne.',
+];
+/** Le nom que précise l’adjectif termine le début de la phrase. */
+const dernierMot = (t: string) => t.slice(t.lastIndexOf(' ') + 1);
 
 function gnDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -61,7 +77,7 @@ function gnDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: 'Choisis le groupe nominal correctement accordé.',
           hint: 'Le nom commande les autres mots du groupe.',
-          etapes: ETAPES_GN,
+          etapes: etapesGn(g.nom),
         },
       );
     }
@@ -79,7 +95,7 @@ function gnDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: 'Choisis le groupe nominal étendu correctement accordé.',
           hint: 'Le complément du nom ne commande pas l’adjectif.',
-          etapes: ETAPES_GN,
+          etapes: etapesGn(g.nom),
         },
       );
     }
@@ -92,7 +108,10 @@ function gnDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: `Écris l’adjectif « ${x.base} » correctement accordé.`,
           figure: texte([`${x.avant} (${x.base}) ${x.apres}`], 'La phrase'),
           hint: 'Cherche le nom que précise l’adjectif, avec son genre et son nombre.',
-          etapes: ['Repère le nom précisé par l’adjectif.', 'Cherche son genre et son nombre.'],
+          etapes: [
+            `Repère le nom précisé par l’adjectif : « ${dernierMot(x.avant)} ».`,
+            'Cherche son genre et son nombre, puis accorde l’adjectif.',
+          ],
         },
       );
     }
@@ -165,7 +184,7 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
               : 'Choisis la phrase où l’attribut s’accorde avec le nom noyau.',
           hint: INDICE_ATTRIBUT,
           etapes: [
-            'Repère le sujet et son nom noyau.',
+            `Repère le sujet et son nom noyau : « ${a.noyau} ».`,
             'Donne à l’adjectif placé après le verbe le genre et le nombre de ce nom.',
           ],
         },
@@ -183,7 +202,7 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
           hint: INDICE_ATTRIBUT,
           etapes: [
             'Pose la question « qui est-ce qui ? » avant le verbe.',
-            'Donne à l’adjectif le genre et le nombre du nom noyau.',
+            `Donne à l’adjectif le genre et le nombre du nom « ${a.noyau} ».`,
           ],
         },
       );
@@ -220,7 +239,11 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
 const phraseTrouee = (x: Accord) => `${x.avant} … ${x.apres}`;
 const WHY_SUJET = 'Le verbe s’accorde avec le sujet entier, pas avec le mot le plus proche.';
 const INDICE_SUJET = 'Cherche qui fait l’action : le mot placé juste avant le verbe peut tromper.';
-const etapesSujet = (x: Accord) => ['Cherche le sujet du verbe.', `Observe ${x.repere}.`];
+const etapesSujet = (x: Accord) => [
+  'Cherche le sujet du verbe.',
+  `Observe ${x.repere}.`,
+  `Mets le verbe au ${x.nombre === 'sg' ? 'singulier' : 'pluriel'}, comme son sujet.`,
+];
 const secondePersonne = (x: Accord) =>
   x.formes[0].endsWith('e') ? `${x.formes[0]}s` : x.formes[1].replace(/ent$/, 'ez');
 
@@ -397,7 +420,11 @@ function attributifDraft(rng: Rng, level: Level): QuestionDraft {
             ? 'Choisis la phrase qui contient un verbe attributif.'
             : 'Choisis la seule phrase dont le verbe relie le sujet à un attribut.',
         hint: AIDE_ATTRIBUTIF,
-        etapes: ['Repère le verbe de chaque phrase.', 'Cherche celui qui dit comment est le sujet ou ce qu’il est.'],
+        etapes: [
+          'Repère le verbe de chaque phrase.',
+          'Cherche celui qui dit comment est le sujet ou ce qu’il est.',
+          `Vérifie : « ${bon.attribut} » décrit le sujet.`,
+        ],
       });
     }
     case 3: {
@@ -446,10 +473,10 @@ function attributifDraft(rng: Rng, level: Level): QuestionDraft {
             'Les phrases',
           ),
           hint: 'Un même verbe peut être attributif dans une phrase et pas dans une autre.',
-          etapes: [
-            'Observe ce qui suit chaque verbe.',
-            'Demande-toi si ce groupe décrit le sujet, indique un lieu ou forme un temps composé.',
-          ],
+          etapes: bullesLignes(
+            quatre.map((e) => e.repere),
+            2,
+          ),
         },
       );
     }

@@ -63,13 +63,12 @@ const NIVEAU2: readonly Valeur[] = [
   'evenement',
 ];
 const INDICE_VALEUR = 'Demande-toi à quel moment l’action a lieu et ce que le verbe apporte au texte.';
-const PRONOMS_DEVANT = /(?:^|\s|’)((?:j’|je |tu |il |elle |nous |vous |ils |elles ))$/iu;
+const SUJET_DEVANT = /(?:^|\s)(j’|je |tu |il |elle |nous |vous |ils |elles )?(l’|les )?$/iu;
 
-/** Le verbe seul, ou précédé du pronom qui le précède dans la phrase. */
-const avecPronom = (phrase: string, verbe: string): string[] => {
-  const avant = phrase.slice(0, phrase.indexOf(verbe));
-  const pronom = PRONOMS_DEVANT.exec(avant)?.[1];
-  return pronom ? ecritures(verbe, `${pronom}${verbe}`) : ecritures(verbe);
+/** Le verbe seul, ou précédé des pronoms (sujet, complément) qui le précèdent dans la phrase. */
+export const avecPronom = (phrase: string, verbe: string): string[] => {
+  const [, sujet = '', complement = ''] = SUJET_DEVANT.exec(phrase.slice(0, phrase.indexOf(verbe))) ?? [];
+  return ecritures(verbe, `${complement}${verbe}`, `${sujet}${complement}${verbe}`);
 };
 
 const choisirValeur = (rng: Rng, x: Emploi, choix: readonly Valeur[], prompt: string) =>
@@ -152,7 +151,11 @@ function valeursDraft(rng: Rng, level: Level): QuestionDraft {
       return aTrous(
         [
           ...t.cibles.map(([, v], i) => segment(`(${at(lettres, i)}) `, aChoisir('', options, nom(v)).blank, '.')),
-          segment('Verbe de l’action antérieure : ', aEcrire('', t.anterieur).blank, '.'),
+          segment(
+            'Verbe de l’action antérieure : ',
+            aEcrire('', ...avecPronom(t.lignes.join(' '), t.anterieur)).blank,
+            '.',
+          ),
         ],
         {
           prompt:
@@ -323,7 +326,9 @@ function modesDraft(rng: Rng, level: Level): QuestionDraft {
           hint: 'Retire le sujet, puis vérifie la terminaison pour cette personne.',
           etapes: [
             'Repère le verbe et la personne du sujet.',
-            'Enlève le sujet, puis enlève le « s » d’un verbe en -er avec « tu ».',
+            o.ind.startsWith('Tu ') && o.verbeInd.endsWith('es')
+              ? 'Enlève le sujet, puis le « s » final : c’est un verbe en -er.'
+              : 'Enlève le sujet et garde la terminaison de la même personne.',
           ],
         },
       );

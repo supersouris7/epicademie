@@ -111,8 +111,8 @@ export const SENS_ACCORDS = {
   ),
   attribut: sensDe('usage', 'L’attribut permet de dire une qualité, un état ou une catégorie du sujet.', 'k5-etre'),
   sujet: sensDe(
-    'histoire',
-    'Au XIXe siècle, le dictionnaire de Littré donnait déjà la règle du pluriel pour des noms liés par « et ».',
+    'savais-tu',
+    'Quand « et » relie plusieurs noms, le verbe qui s’y rapporte se met au pluriel.',
     'k5-plusieurs',
   ),
   participe: sensDe(
@@ -737,22 +737,22 @@ const oui = (phrase: string, verbe: string, attribut: string): Emploi => ({
   verbe,
   attributif: true,
   attribut,
-  repere: `« ${attribut} » décrit le sujet.`,
+  repere: `« ${attribut} » décrit le sujet`,
 });
 const non = (phrase: string, verbe: string, repere: string): Emploi => ({ phrase, verbe, attributif: false, repere });
 
 /** Un même verbe, tantôt attributif, tantôt non. */
 export const EMPLOIS_ATTRIBUTIFS: readonly Emploi[] = [
   oui('Le petit chien tombe malade.', 'tombe', 'malade'),
-  non('Le petit chien tombe dans la mare.', 'tombe', 'Le chien fait une chute à un endroit.'),
+  non('Le petit chien tombe dans la mare.', 'tombe', 'le chien chute à un endroit'),
   oui('La boutique reste ouverte.', 'reste', 'ouverte'),
-  non('Mon frère reste à la maison.', 'reste', 'La suite indique un lieu.'),
+  non('Mon frère reste à la maison.', 'reste', 'la suite indique un lieu'),
   oui('Les voyageurs demeurent silencieux.', 'demeurent', 'silencieux'),
-  non('Les voyageurs demeurent près de la gare.', 'demeurent', 'Le verbe veut dire « habiter ».'),
+  non('Les voyageurs demeurent près de la gare.', 'demeurent', 'le verbe veut dire « habiter »'),
   oui('Cette chaise paraît solide.', 'paraît', 'solide'),
-  non('La lune paraît derrière la colline.', 'paraît', 'Le verbe veut dire « apparaître ».'),
+  non('La lune paraît derrière la colline.', 'paraît', 'le verbe veut dire « apparaître »'),
   oui('La grange est vide.', 'est', 'vide'),
-  non('La cavalière est sortie.', 'est', 'Le verbe « être » sert d’auxiliaire.'),
+  non('La cavalière est sortie.', 'est', 'le verbe « être » sert d’auxiliaire'),
   oui('Ma voisine devient avocate.', 'devient', 'avocate'),
-  non('Les clés sont dans le tiroir.', 'sont', 'La suite indique un lieu.'),
+  non('Les clés sont dans le tiroir.', 'sont', 'la suite indique un lieu'),
 ];
