@@ -1,18 +1,6 @@
 import type { Rng } from '../rng.ts';
 import type { Level, QuestionDraft, Skill } from '../types.ts';
-import {
-  aEcrire,
-  aRelier,
-  aTrous,
-  completer,
-  ecritures,
-  notion,
-  qcm,
-  relier,
-  saisie,
-  segment,
-  texte,
-} from './grammaire-5e-outils.ts';
+import { aEcrire, aTrous, completer, ecritures, notion, qcm, saisie, segment, texte } from './grammaire-5e-outils.ts';
 import { pickN } from './outils.ts';
 import type { Fait } from './phrases.donnees.ts';
 import {
@@ -45,7 +33,7 @@ const rempli = (phrase: string, mot: string) => phrase.replace('{}', mot);
 const REGLES: Readonly<Record<Regle, string>> = {
   negation: 'Choisis « il- » devant l, « ir- » devant r, « im- » devant m, b, p, sinon « in- ».',
   'double-s': 'Ici, écris deux s après le préfixe pour garder le son « s ».',
-  des: 'Devant une voyelle ou un h, écris le préfixe « dés- ».',
+  des: 'Devant une voyelle ou un h muet, écris le préfixe « dés- ».',
   liaison: 'Devant une voyelle, écris « ré- » avec un accent.',
 };
 const whyRegle = (r: Regle) => `${REGLES[r]} Vérifie ensuite chaque lettre du mot.`;
@@ -124,9 +112,9 @@ function derivationDraft(rng: Rng, level: Level): QuestionDraft {
 // ───────────────────────── 2. Mots de même radical ─────────────────────────
 
 const WHY_FAMILLE = 'Compare avec un mot de la même famille : il fait entendre ou montre la lettre.';
-const ETAPES_FAMILLE = [
-  'Dis le mot de la famille et écoute ou observe son radical.',
-  'Garde la lettre de ce radical dans le mot à écrire.',
+const etapesFamille = (parent: string) => [
+  `Lis « ${parent} » à voix haute et observe les lettres de son début.`,
+  `Compare avec le mot de la phrase : garde la lettre que « ${parent} » te montre.`,
 ];
 
 function choisirRadical(rng: Rng): QuestionDraft {
@@ -139,7 +127,7 @@ function choisirRadical(rng: Rng): QuestionDraft {
       prompt: `Choisis la bonne écriture : le mot manquant est de la famille du mot « ${r.parent} ».`,
       figure: texte([trou(r.phrase)], 'La phrase'),
       hint: 'Pense aux lettres que tu retrouves dans le mot de la famille.',
-      etapes: ETAPES_FAMILLE,
+      etapes: etapesFamille(r.parent),
     },
   );
 }
@@ -154,7 +142,10 @@ function motTemoin(rng: Rng): QuestionDraft {
       prompt: `Choisis le mot qui aide à écrire « ${r.mot} » grâce à son radical.`,
       figure: texte([rempli(r.phrase, r.mot)], 'La phrase'),
       hint: 'Le bon mot a un sens lié et le même radical.',
-      etapes: ['Cherche un lien de sens avec chaque proposition.', 'Vérifie que le radical se retrouve en entier.'],
+      etapes: [
+        `Cherche ce que veut dire « ${r.mot} » dans la phrase.`,
+        'Cherche la proposition qui parle de la même chose et dont les premières lettres ressemblent.',
+      ],
     },
   );
 }
@@ -168,21 +159,22 @@ function ecrireRadical(rng: Rng): QuestionDraft {
       prompt: `Écris le mot manquant, de la famille du mot « ${r.parent} ».`,
       figure: texte([trou(r.phrase)], 'La phrase'),
       hint: 'Observe les lettres du mot de la famille avant la fin.',
-      etapes: ETAPES_FAMILLE,
+      etapes: etapesFamille(r.parent),
     },
   );
 }
 
-function relierLatin(rng: Rng): QuestionDraft {
-  const cinq = pickN(rng, RADICAUX, 5);
-  return relier(
-    rng,
-    cinq.map((r) => ({ gauche: r.mot, droite: r.latin, cle: r.mot })),
+/** Sans mot témoin : l'élève trouve lui-même la famille qui montre la lettre. */
+function completerRadical(rng: Rng): QuestionDraft {
+  const r = rng.pick(RADICAUX);
+  return saisie(
+    ecritures(r.mot),
+    r.fautes.map((f) => [f, `Pense à « ${r.parent} », de la même famille : il montre la lettre.`] as const),
     {
-      prompt: 'Relie chaque mot à la forme latine qui explique son orthographe.',
-      figure: aRelier(cinq.map((r) => r.mot)),
-      hint: 'Cherche les lettres communes aux deux formes.',
-      etapes: ['Repère le début de chaque forme latine.', 'Associe le mot qui garde le plus de lettres communes.'],
+      prompt: `Écris en entier le mot commencé : « ${r.masque} ».`,
+      figure: texte([rempli(r.phrase, r.masque)], 'La phrase'),
+      hint: 'Cherche toi-même un mot de la même famille : il montre la lettre cachée.',
+      etapes: [`Pense à « ${r.parent} », un mot de la même famille.`, `Garde la lettre que « ${r.parent} » te montre.`],
     },
   );
 }
@@ -215,7 +207,7 @@ function radicalDraft(rng: Rng, level: Level): QuestionDraft {
     case 3:
       return ecrireRadical(rng);
     case 4:
-      return relierLatin(rng);
+      return completerRadical(rng);
     default:
       return texteRadical(rng);
   }
@@ -294,13 +286,18 @@ function completerMot(rng: Rng): QuestionDraft {
   );
 }
 
+/** Le verbe seul, ou précédé de son sujet. */
+const avecNous = (forme: string) => [forme, `nous ${forme}`];
+
 function conjuguerNous(rng: Rng): QuestionDraft {
   const v = rng.pick(VERBES_REGULIERS);
   const sans = v.forme.replace('ç', 'c').replace('geons', 'gons');
+  const why = 'Devant « o », cette écriture change le son : adapte la consonne.';
   return saisie(
-    [v.forme],
+    avecNous(v.forme),
     [
-      [sans, 'Devant « o », cette écriture change le son : adapte la consonne.'],
+      [sans, why],
+      [`nous ${sans}`, why],
       [v.infinitif, 'Conjugue le verbe avec « nous » au présent.'],
     ],
     {
@@ -319,9 +316,9 @@ function texteRegularites(rng: Rng): QuestionDraft {
   return completer(
     [
       aEcrire(`(1) « ${a.masque} » :`, a.mot),
-      aEcrire(`(2) « ${v.infinitif} », avec « nous » : nous`, v.forme),
+      aEcrire(`(2) « ${v.infinitif} », avec « nous » : nous`, ...avecNous(v.forme)),
       aEcrire(`(3) « ${b.masque} » :`, b.mot),
-      aEcrire(`(4) « ${w.infinitif} », avec « nous » : nous`, w.forme),
+      aEcrire(`(4) « ${w.infinitif} », avec « nous » : nous`, ...avecNous(w.forme)),
     ],
     {
       prompt: 'Lis le carnet de bord, puis écris les mots et les verbes en entier.',
@@ -366,7 +363,20 @@ export const F5_ORTHOGRAPHE: readonly Skill[] = [
       'Selon la première lettre, « in- » reste « in- » ou change : « inactif », « illisible », « impoli », « irréel ».',
       'Devant s, on double souvent ce s (« ressentir », « dessaler ») ; devant une voyelle, écris « ré- » ou « dés- ».',
     ],
-    faits: faits('derivation', 'o5-in', 'o5-re-s', 'o5-re-voyelle', 'o5-de', ...PREFIXES.map((p) => p.faitId)),
+    faits: faits(
+      'derivation',
+      'o5-in',
+      'o5-in-l',
+      'o5-in-bp',
+      'o5-in-m',
+      'o5-in-r',
+      'o5-re-s',
+      'o5-re-voyelle',
+      'o5-de',
+      'o5-de-voyelle',
+      'o5-de-s',
+      ...PREFIXES.map((p) => p.faitId),
+    ),
     sens: [SENS_ORTHOGRAPHE_5E.derivation],
     generate: derivationDraft,
   }),

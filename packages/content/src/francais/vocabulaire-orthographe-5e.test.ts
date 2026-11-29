@@ -159,4 +159,65 @@ describe('français 5e : vocabulaire et orthographe', () => {
       }
     }
   });
+
+  const textes = (id: string, level: Level) =>
+    tirages(id, level, 200).flatMap((q) => (q.answer.kind === 'text' ? [q] : []));
+
+  it('néologismes N1 : l’explication d’une erreur suit la bonne réponse', () => {
+    for (const q of tirages('f5-neologismes', 1, 200)) {
+      if (q.answer.kind !== 'choice') throw new Error('choix attendu');
+      const bon = q.answer.options[q.answer.correct] ?? '';
+      const why = JSON.stringify(q.traps);
+      if (bon === 'un néologisme de sens') expect(why).not.toContain('Ce sens n’est pas récent');
+      if (bon === 'un néologisme de sens') expect(why).toContain('il est récent');
+      if (bon === 'un néologisme de forme') {
+        expect(why).toContain('fabriqué récemment');
+        expect(why).not.toContain('existait déjà');
+      }
+      if (bon === 'un sens ancien du mot') expect(why).not.toContain('il est récent');
+    }
+  });
+
+  it('toutes les écritures justes sont acceptées', () => {
+    const cas: readonly (readonly [string, Level, string, string])[] = [
+      ['f5-neologismes', 3, '« cadreur »', 'cadre'],
+      ['f5-neologismes', 3, '« multimédia »', 'médias'],
+      ['f5-regularites-orthographiques', 4, '« manger »', 'nous mangeons'],
+    ];
+    for (const [id, level, extrait, reponse] of cas) {
+      const q = textes(id, level).find((x) => x.prompt.includes(extrait));
+      if (!q) throw new Error(extrait);
+      expect(juste(q, reponse), reponse).toBe(true);
+    }
+    const trous = (id: string) =>
+      tirages(id, 5, 300).flatMap((q) => (q.answer.kind === 'cloze' ? q.answer.blanks : []));
+    for (const [id, attendu, autre] of [
+      ['f5-sens-dictionnaire', 'disputer', 'se disputer'],
+      ['f5-prefixes-suffixes', 'lavage', 'lavement'],
+    ] as const) {
+      const vises = trous(id).filter((b) => b.mode === 'text' && b.accepted.includes(attendu));
+      expect(vises.length, id).toBeGreaterThan(0);
+      for (const b of vises) expect(b.mode === 'text' && b.accepted, id).toContain(autre);
+    }
+  });
+
+  it('préfixes N3 : la consigne renvoie à la liste proposée', () => {
+    for (const q of tirages('f5-prefixes-suffixes', 3)) expect(q.prompt).toMatch(/(suffixes|préfixes) proposés/);
+  });
+
+  it('relations de forme : le mot de départ de « bordure » n’est jamais demandé', () => {
+    for (const level of [3, 5] as const) {
+      for (const q of tirages('f5-relations-forme', level, 200)) expect(q.prompt).not.toContain('« bordure »');
+    }
+  });
+
+  it('radicaux N4 : le mot est écrit sans mot témoin dans l’énoncé', () => {
+    for (const q of tirages('f5-memes-radicaux', 4)) {
+      const r = RADICAUX.find((x) => q.prompt.includes(`« ${x.masque} »`));
+      if (!r) throw new Error(q.prompt);
+      expect(q.prompt + q.hint).not.toContain(r.parent);
+      expect(r.mot.startsWith(r.masque.split('…')[0] ?? ''), r.mot).toBe(true);
+      expect(juste(q, r.mot)).toBe(true);
+    }
+  });
 });

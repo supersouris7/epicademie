@@ -279,6 +279,9 @@ export const LECTURES: readonly LectureSens[] = [
   ),
 ];
 
+/** Autres entrées justes du dictionnaire : la forme pronominale du verbe employé dans le texte. */
+export const AUTRES_ENTREES: Readonly<Record<string, readonly string[]>> = { disputer: ['se disputer'] };
+
 // ───────────────────────── 2. Relations de sens ─────────────────────────
 
 acad('antonyme', 'Mot dont le sens s’oppose totalement à celui d’un autre.', 'def-antonyme');
@@ -419,6 +422,9 @@ export const DERIVES: readonly Derive[] = [
   derive('ressortir', 'sortir', 'prefixe', 'res-', 'Dérivé de sortir.'),
   derive('refaire', 'faire', 'prefixe', 're-', 'Dérivé de faire.'),
 ];
+
+/** Dérivés dont on peut demander le mot de départ : « bordure » appelle aussi « bord », hors de la source. */
+export const BASES_A_ECRIRE: readonly Derive[] = DERIVES.filter((d) => d.mot !== 'bordure');
 
 export const SIMPLES: readonly string[] = ['dent', 'long', 'lait', 'plomb', 'ordre', 'faire', 'sortir', 'drap'];
 
@@ -654,7 +660,7 @@ export const CONSTRUITS: readonly MotAffixe[] = [
     affixe: '-ette',
     base: 'flèche',
     sens: 'petite flèche',
-    faux: ['grande flèche', 'action de tirer', 'arbre à flèches'],
+    faux: ['grande flèche', 'action de tirer des flèches', 'personne qui tire des flèches'],
     phrase: 'La fléchette touche la cible.',
   },
   {
@@ -662,7 +668,7 @@ export const CONSTRUITS: readonly MotAffixe[] = [
     affixe: '-eur',
     base: 'blanc',
     sens: 'la qualité de ce qui est blanc',
-    faux: ['l’action de blanchir', 'un petit objet blanc', 'un arbre blanc'],
+    faux: ['l’action de blanchir', 'un petit objet blanc', 'ce qu’on peut blanchir'],
     phrase: 'La blancheur de la neige éblouit.',
   },
   {
@@ -682,6 +688,8 @@ export interface Fabrique {
   readonly affixe: string;
   readonly mot: string;
   readonly pieges: readonly string[];
+  /** Autres mots justes quand aucune liste de morceaux n'est imposée (niveau 5). */
+  readonly sansListe?: readonly string[];
 }
 
 const fab = (definition: string, base: string, affixe: string, mot: string, ...pieges: string[]): Fabrique => ({
@@ -701,12 +709,17 @@ export const FABRIQUES: readonly Fabrique[] = [
   fab('qui n’est pas utile', 'utile', 'in-', 'inutile', 'antiutile', 'désutile'),
   fab('qu’on peut laver', 'laver', '-able', 'lavable', 'lavage', 'laveur'),
   fab('qu’on peut manger', 'manger', '-able', 'mangeable', 'mangeur', 'mangeaille'),
-  fab('l’action de laver', 'laver', '-age', 'lavage', 'lavable', 'laverie'),
+  {
+    ...fab('l’action de laver', 'laver', '-age', 'lavage', 'lavable', 'laverie'),
+    sansListe: ['lavement'],
+  },
   fab('la qualité de ce qui est grand', 'grand', '-eur', 'grandeur', 'grandage', 'grandette'),
   fab('une petite fille', 'fille', '-ette', 'fillette', 'fillage', 'filleur'),
   fab('une petite maison', 'maison', '-ette', 'maisonnette', 'maisonette', 'maisonnier'),
   fab('l’arbre qui produit les abricots', 'abricot', '-ier', 'abricotier', 'abricotage', 'abricotette'),
 ];
+
+export const FAIT_LAVEMENT = acad('lavement', 'Action de laver');
 
 // ───────────────────────── 5. Étymologie et emprunts ─────────────────────────
 
@@ -716,66 +729,95 @@ export interface Element {
   readonly langue: 'grec' | 'latin';
   /** Mot français qui contient l'élément. */
   readonly mot: string;
+  /** Second mot qui contient l'élément, donné en exemple dans l'explication. */
+  readonly autre: string;
   readonly faitId: string;
+  readonly faitAutreId: string;
 }
 
-const element = (donnees: Omit<Element, 'faitId'>, article: string, citation: string): Element => ({
+const element = (
+  donnees: Omit<Element, 'faitId' | 'faitAutreId'>,
+  article: string,
+  citation: string,
+  citationAutre: string,
+): Element => ({
   ...donnees,
   faitId: acad(article, citation, `element-${slug(donnees.element)}`),
+  faitAutreId: acad(donnees.autre, citationAutre, `exemple-${slug(donnees.autre)}`),
 });
 
 export const ELEMENTS: readonly Element[] = [
-  element({ element: 'bio', sens: 'vie', langue: 'grec', mot: 'biologie' }, 'bio-', 'Du grec bios, « vie ».'),
-  element({ element: 'géo', sens: 'terre', langue: 'grec', mot: 'géologie' }, 'géo-', 'Tiré du grec gê, « terre ».'),
   element(
-    { element: 'chrono', sens: 'temps', langue: 'grec', mot: 'chronomètre' },
+    { element: 'bio', sens: 'vie', langue: 'grec', mot: 'biologie', autre: 'biographie' },
+    'bio-',
+    'Du grec bios, « vie ».',
+    'Composé de bio- et de -graphie',
+  ),
+  element(
+    { element: 'géo', sens: 'terre', langue: 'grec', mot: 'géologie', autre: 'géographie' },
+    'géo-',
+    'Tiré du grec gê, « terre ».',
+    'du grec geôgraphia, « description de la terre »',
+  ),
+  element(
+    { element: 'chrono', sens: 'temps', langue: 'grec', mot: 'chronomètre', autre: 'chronologie' },
     'chrono-',
     'Emprunté du grec kronos, « temps ».',
+    'composé de khronos, « temps », et logos, « discours ».',
   ),
   element(
-    { element: 'phono', sens: 'son', langue: 'grec', mot: 'phonographe' },
+    { element: 'phono', sens: 'son', langue: 'grec', mot: 'phonographe', autre: 'phonétique' },
     'phono-',
     'Tiré du grec phônê, « voix, son, langage ».',
+    'Emprunté du grec phônêtikos, « qui concerne le son, la parole »',
   ),
   element(
-    { element: 'hydro', sens: 'eau', langue: 'grec', mot: 'hydravion' },
+    { element: 'hydro', sens: 'eau', langue: 'grec', mot: 'hydravion', autre: 'hydrogène' },
     'hydro-',
     'Tiré du grec hudôr, « eau ».',
+    'Composé d’hydro- et de -gène',
   ),
   element(
-    { element: 'photo', sens: 'lumière', langue: 'grec', mot: 'photographie' },
+    { element: 'photo', sens: 'lumière', langue: 'grec', mot: 'photographie', autre: 'photosynthèse' },
     'photo-',
     'Tiré du grec phôs, phôtos, « lumière ».',
+    'Composé de photo- et de synthèse.',
   ),
   element(
-    { element: 'auto', sens: 'soi-même', langue: 'grec', mot: 'autoportrait' },
+    { element: 'auto', sens: 'soi-même', langue: 'grec', mot: 'autoportrait', autre: 'autobiographie' },
     'auto-',
     '« même, (de) soi-même »',
+    'Dérivé de biographie avec l’élément préfixal auto',
   ),
   element(
-    { element: 'poly', sens: 'nombreux', langue: 'grec', mot: 'polygone' },
+    { element: 'poly', sens: 'nombreux', langue: 'grec', mot: 'polygone', autre: 'polyculture' },
     'poly-',
     'Tiré du grec polus, « abondant, nombreux »',
+    'Composé de poly- et de culture.',
   ),
   element(
-    { element: 'omni', sens: 'tout', langue: 'latin', mot: 'omnivore' },
+    { element: 'omni', sens: 'tout', langue: 'latin', mot: 'omnivore', autre: 'omniprésent' },
     'omni-',
     'Tiré du latin omnis, omnes, « chaque », « tous ».',
+    'Composé d’omni- et de présent',
   ),
   element(
-    { element: 'micro', sens: 'petit', langue: 'grec', mot: 'microscope' },
+    { element: 'micro', sens: 'petit', langue: 'grec', mot: 'microscope', autre: 'microfilm' },
     'micro-',
     'Tiré du grec mikros, « petit ».',
+    'Composé de micro- et de film.',
   ),
   element(
-    { element: 'mono', sens: 'seul', langue: 'grec', mot: 'monologue' },
+    { element: 'mono', sens: 'seul', langue: 'grec', mot: 'monologue', autre: 'monogramme' },
     'mono-',
     'Tiré du grec monos, « seul ».',
+    'composé à partir du grec monos, « seul », et gramma, « lettre ».',
   ),
   element(
-    { element: 'biblio', sens: 'livre', langue: 'grec', mot: 'bibliothèque' },
+    { element: 'biblio', sens: 'livre', langue: 'grec', mot: 'bibliothèque', autre: 'bibliographie' },
     'biblio-',
     'Emprunté du grec biblion, « livre ».',
+    'Composé de biblio- et de -graphie',
   ),
 ];
 // « hydravion » contient « hydr- », forme de l'élément devant une voyelle.
@@ -908,7 +950,7 @@ export const EMPRUNTS: readonly Emprunt[] = [
   ),
   emprunt(
     { mot: 'budget', langue: 'anglais', phrase: 'La commune vote son budget.', origine: '« budget », « sac de cuir »' },
-    'Emprunté de l’anglais budget',
+    'Emprunté de l’anglais budget, proprement « sac de cuir »',
   ),
   emprunt(
     { mot: 'football', langue: 'anglais', phrase: 'Le football remplit le stade.', origine: '« foot » et « ball »' },
@@ -940,12 +982,8 @@ export const EMPRUNTS: readonly Emprunt[] = [
     'Emprunté de l’allemand Akkordion',
   ),
   emprunt(
-    { mot: 'algèbre', langue: 'arabe', phrase: 'L’algèbre travaille avec des lettres.', origine: '« aldjabr »' },
-    'de l’arabe aldjabr',
-  ),
-  emprunt(
     { mot: 'magasin', langue: 'arabe', phrase: 'Le magasin ferme tard.', origine: '« mahazin »' },
-    'Emprunté de l’arabe mahazin',
+    'Emprunté de l’arabe mahazin, pluriel de mahzan, « entrepôt ».',
   ),
   emprunt(
     { mot: 'banane', langue: 'portugais', phrase: 'La banane est mûre.', origine: '« banana »' },
@@ -981,12 +1019,19 @@ export interface SensNouveau {
   readonly ancien: string;
   readonly phraseNouvelle: string;
   readonly phraseAncienne: string;
+  /** Fait du sens récent, puis du sens ancien. */
   readonly faitId: string;
+  readonly faitAncienId: string;
 }
 
-const sensNouveau = (donnees: Omit<SensNouveau, 'faitId'>, citation: string): SensNouveau => ({
+const sensNouveau = (
+  donnees: Omit<SensNouveau, 'faitId' | 'faitAncienId'>,
+  citation: string,
+  citationAncienne: string,
+): SensNouveau => ({
   ...donnees,
   faitId: acad(donnees.mot, citation, `neo-${slug(donnees.mot)}`),
+  faitAncienId: acad(donnees.mot, citationAncienne, `neo-ancien-${slug(donnees.mot)}`),
 });
 
 export const SENS_NOUVEAUX: readonly SensNouveau[] = [
@@ -1000,6 +1045,7 @@ export const SENS_NOUVEAUX: readonly SensNouveau[] = [
       phraseAncienne: 'Le portail de l’église est sculpté.',
     },
     'Page d’accueil d’un site sur l’internet',
+    'Ensemble monumental comportant une ou plusieurs portes, situé sur l’une des façades d’un édifice religieux',
   ),
   sensNouveau(
     {
@@ -1011,6 +1057,7 @@ export const SENS_NOUVEAUX: readonly SensNouveau[] = [
       phraseAncienne: 'Ce vieil homme a une bonne mémoire.',
     },
     'Mémoire d’un ordinateur, d’une machine électronique, etc., dispositif permettant à l’ordinateur',
+    'Faculté qu’a l’esprit de fixer, de conserver et de rappeler des idées',
   ),
   sensNouveau(
     {
@@ -1021,6 +1068,7 @@ export const SENS_NOUVEAUX: readonly SensNouveau[] = [
       phraseNouvelle: 'J’enregistre mon fichier avant d’éteindre l’ordinateur.',
       phraseAncienne: 'La bibliothécaire consulte le fichier en carton des auteurs.',
     },
+    'Ensemble organisé de données ayant trait à un même sujet, enregistré sur un support informatique',
     'Ensemble de fiches ayant trait à un même sujet',
   ),
   sensNouveau(
@@ -1033,6 +1081,7 @@ export const SENS_NOUVEAUX: readonly SensNouveau[] = [
       phraseAncienne: 'Le menu du jour propose une soupe.',
     },
     'Liste, affichée sur l’écran d’un appareil électronique, des différentes opérations proposées à l’utilisateur.',
+    'Liste détaillée des mets qui composent un repas',
   ),
   sensNouveau(
     {
@@ -1044,6 +1093,7 @@ export const SENS_NOUVEAUX: readonly SensNouveau[] = [
       phraseAncienne: 'Le pirate attaque le navire marchand.',
     },
     'Personne qui pirate un système informatique.',
+    'membre d’un équipage qui attaque et pille des navires marchands',
   ),
   sensNouveau(
     {
@@ -1055,6 +1105,7 @@ export const SENS_NOUVEAUX: readonly SensNouveau[] = [
       phraseAncienne: 'Le moteur du bateau tousse.',
     },
     'Moteur de recherche, logiciel permettant de trouver des sites',
+    'Appareil qui utilise une source quelconque d’énergie pour produire de l’énergie mécanique, du mouvement',
   ),
 ];
 
@@ -1082,7 +1133,7 @@ export const FORMES_NOUVELLES: readonly FormeNouvelle[] = [
       origine: 'formé sur « cadrer »',
       phrase: 'Le cadreur filme la scène.',
     },
-    'Dérivé de cadrer.',
+    'XXe siècle. Dérivé de cadrer.',
   ),
   forme(
     {
@@ -1092,7 +1143,7 @@ export const FORMES_NOUVELLES: readonly FormeNouvelle[] = [
       origine: 'formé sur « logique »',
       phrase: 'Ce logiciel dessine des plans.',
     },
-    'Dérivé de logique.',
+    'XXe siècle. Dérivé de logique.',
   ),
   forme(
     {
@@ -1102,7 +1153,7 @@ export const FORMES_NOUVELLES: readonly FormeNouvelle[] = [
       origine: 'formé sur « numérique »',
       phrase: 'Il faut numériser ces photos.',
     },
-    'Dérivé de numérique.',
+    'XXe siècle. Dérivé de numérique.',
   ),
   forme(
     {
@@ -1112,7 +1163,7 @@ export const FORMES_NOUVELLES: readonly FormeNouvelle[] = [
       origine: 'formé sur « information »',
       phrase: 'Elle étudie l’informatique.',
     },
-    'Dérivé d’information sur le modèle de mathématique, électronique.',
+    'XXe siècle. Dérivé d’information sur le modèle de mathématique, électronique.',
   ),
   forme(
     {
@@ -1122,7 +1173,7 @@ export const FORMES_NOUVELLES: readonly FormeNouvelle[] = [
       origine: 'mélange de « programme » et « logiciel »',
       phrase: 'L’entreprise achète un progiciel.',
     },
-    'Composé à partir de programme et de logiciel.',
+    'XXe siècle. Composé à partir de programme et de logiciel.',
   ),
   forme(
     {
@@ -1132,7 +1183,7 @@ export const FORMES_NOUVELLES: readonly FormeNouvelle[] = [
       origine: 'croisement de « français » et « anglais »',
       phrase: 'Cette publicité parle franglais.',
     },
-    'Composé à partir du croisement de français et d’anglais.',
+    'XXe siècle. Composé à partir du croisement de français et d’anglais.',
   ),
   forme(
     {
@@ -1142,7 +1193,7 @@ export const FORMES_NOUVELLES: readonly FormeNouvelle[] = [
       origine: 'début de « didactique » et fin de « logiciel »',
       phrase: 'Un didacticiel explique le montage.',
     },
-    'Composé du radical de didactique et de la finale de logiciel.',
+    'XXe siècle. Composé du radical de didactique et de la finale de logiciel.',
   ),
   forme(
     {
@@ -1152,7 +1203,7 @@ export const FORMES_NOUVELLES: readonly FormeNouvelle[] = [
       origine: '« multi- » ajouté à « média »',
       phrase: 'La salle multimédia ouvre à midi.',
     },
-    'Composé de multi- et de média.',
+    'XXe siècle. Composé de multi- et de média.',
   ),
   forme(
     {
@@ -1162,9 +1213,16 @@ export const FORMES_NOUVELLES: readonly FormeNouvelle[] = [
       origine: '« média » suivi de « -thèque »',
       phrase: 'La médiathèque prête des films.',
     },
-    'Composé de média et de -thèque, sur le modèle de bibliothèque.',
+    'XXe siècle. Composé de média et de -thèque, sur le modèle de bibliothèque.',
   ),
 ];
+
+/** Autres mots de départ justes : mot entier lisible dans le néologisme. */
+export const AUTRES_BASES: Readonly<Record<string, readonly string[]>> = {
+  cadreur: ['cadre'],
+  multimédia: ['médias'],
+  médiathèque: ['médias'],
+};
 
 // ───────────────────────── Faits et sources ─────────────────────────
 

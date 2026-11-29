@@ -35,6 +35,19 @@ fait(
   'Élément de composition utilisé comme préfixe pour exprimer l’idée de cessation ou de privation',
 );
 
+const tlfPrefixe = (id: string, source: 'in' | 'de', citation: string) =>
+  fait(`o5-${id}`, `cnrtl-prefixe-${source}`, citation);
+tlfPrefixe('in-l', 'in', 'In- + l > ill-');
+tlfPrefixe('in-bp', 'in', 'In- + b ou p > imb-, imp-');
+tlfPrefixe('in-m', 'in', 'In- + m a) > imm-');
+tlfPrefixe('in-r', 'in', 'in- + r > irr-');
+tlfPrefixe('de-voyelle', 'de', 'par euphonie devant voyelle et h muet : désagréable');
+tlfPrefixe(
+  'de-s',
+  'de',
+  'Devant la consonne s, quand elle fait partie du rad. et qu’elle se trouve en position intervocalique il y a redoublement de s',
+);
+
 export type Regle = 'negation' | 'double-s' | 'des' | 'liaison';
 
 export interface Prefixe {
@@ -343,6 +356,8 @@ export interface Radical {
   readonly parent: string;
   /** Forme latine ou ancienne qui garde la lettre. */
   readonly latin: string;
+  /** Le mot commencé, sans sa lettre difficile (niveau 4). */
+  readonly masque: string;
   /** Phrase avec « {} » à la place du mot. */
   readonly phrase: string;
   readonly fautes: readonly [string, string, string];
@@ -364,6 +379,7 @@ export const RADICAUX: readonly Radical[] = [
       mot: 'dent',
       parent: 'dentiste',
       latin: 'dentis',
+      masque: 'den…',
       phrase: 'Le chien montre une {} pointue.',
       fautes: ['dant', 'den', 'dens'],
       intrus: ['danse', 'dans', 'daim'],
@@ -376,6 +392,7 @@ export const RADICAUX: readonly Radical[] = [
       mot: 'doigt',
       parent: 'digital',
       latin: 'digitus',
+      masque: 'doi…',
       phrase: 'Il lève un {} pour parler.',
       fautes: ['doit', 'doig', 'doi'],
       intrus: ['droit', 'dos', 'drôle'],
@@ -388,6 +405,7 @@ export const RADICAUX: readonly Radical[] = [
       mot: 'corps',
       parent: 'corporel',
       latin: 'corpus',
+      masque: 'cor…',
       phrase: 'Le {} humain contient de l’eau.',
       fautes: ['cors', 'corp', 'cor'],
       intrus: ['corde', 'corne', 'cordial'],
@@ -400,6 +418,7 @@ export const RADICAUX: readonly Radical[] = [
       mot: 'grand',
       parent: 'grandeur',
       latin: 'grandis',
+      masque: 'gran…',
       phrase: 'Ce chêne est très {}.',
       fautes: ['grant', 'gran', 'grans'],
       intrus: ['grange', 'grain', 'granit'],
@@ -412,6 +431,7 @@ export const RADICAUX: readonly Radical[] = [
       mot: 'long',
       parent: 'longueur',
       latin: 'longus',
+      masque: 'lon…',
       phrase: 'Le chemin est {}.',
       fautes: ['lon', 'lont', 'lonc'],
       intrus: ['loup', 'lorgner', 'loin'],
@@ -424,6 +444,7 @@ export const RADICAUX: readonly Radical[] = [
       mot: 'plomb',
       parent: 'plombier',
       latin: 'plumbum',
+      masque: 'plom…',
       phrase: 'Ce vieux tuyau est en {}.',
       fautes: ['plom', 'plon', 'plont'],
       intrus: ['plonger', 'plume', 'plat'],
@@ -436,6 +457,7 @@ export const RADICAUX: readonly Radical[] = [
       mot: 'drap',
       parent: 'draper',
       latin: 'drappus',
+      masque: 'dra…',
       phrase: 'Elle plie le {} blanc.',
       fautes: ['dra', 'drat', 'dras'],
       intrus: ['drame', 'dragon', 'drôle'],
@@ -448,6 +470,7 @@ export const RADICAUX: readonly Radical[] = [
       mot: 'front',
       parent: 'frontal',
       latin: 'frontis',
+      masque: 'fron…',
       phrase: 'La sueur coule sur son {}.',
       fautes: ['fron', 'frond', 'frons'],
       intrus: ['fronde', 'froid', 'fruit'],
@@ -460,6 +483,7 @@ export const RADICAUX: readonly Radical[] = [
       mot: 'art',
       parent: 'artiste',
       latin: 'artis',
+      masque: 'ar…',
       phrase: 'La danse est un {}.',
       fautes: ['ar', 'ard', 'are'],
       intrus: ['arc', 'arbre', 'arme'],
@@ -472,6 +496,7 @@ export const RADICAUX: readonly Radical[] = [
       mot: 'port',
       parent: 'portuaire',
       latin: 'portus',
+      masque: 'por…',
       phrase: 'Le navire entre au {}.',
       fautes: ['por', 'porc', 'pord'],
       intrus: ['porc', 'pore', 'pot'],
@@ -484,6 +509,7 @@ export const RADICAUX: readonly Radical[] = [
       mot: 'lait',
       parent: 'laitage',
       latin: 'lactis',
+      masque: 'lai…',
       phrase: 'Le chaton boit du {}.',
       fautes: ['lai', 'laid', 'lé'],
       intrus: ['laine', 'laisse', 'laid'],
@@ -494,20 +520,22 @@ export const RADICAUX: readonly Radical[] = [
   radical(
     {
       mot: 'champ',
-      parent: 'champion',
+      parent: 'champêtre',
       latin: 'campus',
+      masque: 'cham…',
       phrase: 'Le blé pousse dans le {}.',
       fautes: ['chan', 'chant', 'cham'],
       intrus: ['chant', 'chance', 'chambre'],
     },
     'Du latin campus, « plaine »',
-    'dérivé de kamp, « champ de bataille », d’origine latine.',
+    'Relatif aux champs, à la campagne.',
   ),
   radical(
     {
       mot: 'compter',
       parent: 'comptable',
       latin: 'computare',
+      masque: 'com…er',
       phrase: 'Il faut {} les points.',
       fautes: ['conter', 'comter', 'compté'],
       intrus: ['conte', 'comte', 'content'],
@@ -529,7 +557,11 @@ fait(
   'academie-lettre-s',
   'lorsqu’il est soit redoublé, soit précédé ou suivi d’une consonne, ou encore à la fin d’un mot lorsqu’il se fait entendre, s se prononce « ss »',
 );
-fait('o5-s-seul', 'academie-lettre-s', 'lorsqu’il est placé entre deux voyelles');
+fait(
+  'o5-s-seul',
+  'academie-lettre-s',
+  'Dans le corps d’un mot, lorsqu’il est placé entre deux voyelles ou entre une voyelle et un h muet ou, dans le cas d’une liaison avec un autre mot commençant par une voyelle ou un h muet, s se sonorise en « z »',
+);
 fait(
   'o5-gu',
   'academie-lettre-g',

@@ -19,6 +19,9 @@ import {
   AFFIXES,
   ANTONYMIES,
   ARTICLES,
+  AUTRES_BASES,
+  AUTRES_ENTREES,
+  BASES_A_ECRIRE,
   CHAMPS_LIES,
   COMPOSES,
   CONSTRUITS,
@@ -27,6 +30,7 @@ import {
   ELEMENTS,
   EMPRUNTS,
   FABRIQUES,
+  FAIT_LAVEMENT,
   FORMES_NOUVELLES,
   LECTURES,
   PARONYMES,
@@ -101,7 +105,7 @@ function sensEnContexte(rng: Rng): QuestionDraft {
       .filter((x) => x !== s)
       .map((x) => [x.definition, `Ce sens convient à une autre phrase : « ${x.phrase} »`] as const),
     {
-      prompt: `Choisis le sens du mot « ${a.mot} » dans la phrase lue.`,
+      prompt: `Choisis le sens du mot « ${a.mot} » dans la phrase.`,
       figure: texte([s.phrase], 'La phrase'),
       hint: 'Lis les mots voisins : ils orientent le sens.',
       etapes: [
@@ -158,7 +162,10 @@ function lectureComplete(rng: Rng): QuestionDraft {
   return completer(
     [
       aChoisir(`Sens de « ${l.mot} » :`, sens, l.sens[0]),
-      aEcrire(`Entrée du dictionnaire pour « ${l.verbe.forme} » :`, ...sansExigerAccents(l.verbe.infinitif)),
+      aEcrire(
+        `Entrée du dictionnaire pour « ${l.verbe.forme} » :`,
+        ...sansExigerAccents(l.verbe.infinitif, ...(AUTRES_ENTREES[l.verbe.infinitif] ?? [])),
+      ),
     ],
     {
       prompt: `Lis le texte, puis trouve le sens de « ${l.mot} » et l’entrée du verbe.`,
@@ -349,7 +356,10 @@ function memeFamille(rng: Rng): QuestionDraft {
     {
       prompt: `Choisis le mot de la même famille que « ${d.base} ».`,
       hint: 'Cherche le mot qui garde le radical et un lien de sens.',
-      etapes: ['Repère le radical du mot donné.', 'Cherche-le dans chaque proposition et vérifie le sens.'],
+      etapes: [
+        `Garde en tête les lettres de « ${d.base} » : c’est le radical à retrouver.`,
+        `Cherche-les dans chaque proposition, puis vérifie que le sens parle de « ${d.base} ».`,
+      ],
     },
   );
 }
@@ -388,7 +398,8 @@ function typeDeMot(rng: Rng): QuestionDraft {
 }
 
 function motDeBase(rng: Rng): QuestionDraft {
-  const d = rng.pick(DERIVES);
+  const d = rng.pick(BASES_A_ECRIRE);
+  const bout = d.formation === 'prefixe' ? 'au début' : 'à la fin';
   return saisie(
     sansExigerAccents(d.base),
     [
@@ -399,8 +410,8 @@ function motDeBase(rng: Rng): QuestionDraft {
       prompt: `Écris le mot à partir duquel « ${d.mot} » est formé.`,
       hint: 'Enlève le préfixe ou le suffixe, puis cherche un mot qui existe.',
       etapes: [
-        'Cherche le morceau ajouté au début ou à la fin.',
-        'Enlève-le et complète si besoin pour former un mot.',
+        `Repère dans « ${d.mot} » le morceau « ${d.ajout} », ajouté ${bout}.`,
+        'Enlève-le : écris le mot qui reste, complété si besoin pour exister seul.',
       ],
     },
   );
@@ -417,8 +428,8 @@ function relierFamilles(rng: Rng): QuestionDraft {
       figure: aRelier(uniques.map((d) => d.mot)),
       hint: 'Le radical se retrouve dans les deux mots.',
       etapes: [
-        'Enlève le préfixe ou le suffixe de chaque mot.',
-        'Associe ce qui reste au mot de la colonne de droite.',
+        'Enlève le début ou la fin ajoutés : dans « refaire », enlève « re- », il reste « faire ».',
+        'Associe ce qui reste au mot de la colonne de droite, puis vérifie que les sens se lient.',
       ],
     },
   );
@@ -428,8 +439,13 @@ const FAMILLE = 'même famille';
 const PARONYMIE = 'paronymes';
 
 function comparerFormes(rng: Rng): QuestionDraft {
-  const [x, y, cible] = pickN(rng, DERIVES, 3);
-  if (!x || !y || !cible) throw new RangeError('banque trop petite');
+  const cible = rng.pick(BASES_A_ECRIRE);
+  const [x, y] = pickN(
+    rng,
+    DERIVES.filter((d) => d !== cible),
+    2,
+  );
+  if (!x || !y) throw new RangeError('banque trop petite');
   const p = rng.pick(PARONYMES);
   const phrasesDe = (d: Derive) => PHRASES_DERIVES[d.mot] ?? ['', ''];
   const lignes = rng.shuffle([
@@ -500,7 +516,13 @@ function sensDUnMot(rng: Rng): QuestionDraft {
   return qcm(
     rng,
     m.sens,
-    m.faux.map((f) => [f, `Relis le morceau « ${m.affixe} » : il ne dit pas cela.`] as const),
+    m.faux.map(
+      (f) =>
+        [
+          f,
+          `Dans « ${m.mot} », « ${m.affixe} » veut dire « ${sensAffixe(m.affixe).sens} » : ajoute ce sens à « ${m.base} ».`,
+        ] as const,
+    ),
     {
       prompt: `Choisis le sens du mot « ${m.mot} ».`,
       hint: 'Découpe le mot : un morceau et un radical.',
@@ -522,9 +544,9 @@ function fabriquer(rng: Rng): QuestionDraft {
   ]);
   return saisie(
     sansExigerAccents(f.mot),
-    f.pieges.map((p) => [p, 'Le morceau choisi n’a pas le sens demandé, ou l’écriture est à revoir.'] as const),
+    f.pieges.map((p) => [p, `Il faut le morceau qui veut dire « ${a.sens} ». Vérifie ensuite l’écriture.`] as const),
     {
-      prompt: `Écris un seul mot qui veut dire « ${f.definition} », formé sur « ${f.base} ».`,
+      prompt: `Écris un seul mot qui veut dire « ${f.definition} », formé sur « ${f.base} » avec un des ${a.genre}s proposés.`,
       figure: texte([pool.join('   ')], `Les ${a.genre}s proposés`),
       hint: 'Cherche d’abord le sens de chaque morceau proposé.',
       etapes: [
@@ -558,7 +580,7 @@ function inventer(rng: Rng): QuestionDraft {
     [
       aChoisir(`Sens de « ${a.mot} » :`, choix(a), a.sens),
       aChoisir(`Sens de « ${b.mot} » :`, choix(b), b.sens),
-      aEcrire(`Un seul mot pour « ${f.definition} » :`, ...sansExigerAccents(f.mot)),
+      aEcrire(`Un seul mot pour « ${f.definition} » :`, ...sansExigerAccents(f.mot, ...(f.sansListe ?? []))),
     ],
     {
       prompt: `Lis le texte, donne le sens de deux mots, puis fabrique un mot sur « ${f.base} ».`,
@@ -602,7 +624,10 @@ function sensElement(rng: Rng): QuestionDraft {
     {
       prompt: `Choisis le sens de « ${ecritDans(e.mot, e.element)} » dans « ${e.mot} ».`,
       hint: `Pense à ce que désigne « ${e.mot} ».`,
-      etapes: [`Repère l’élément au début de « ${e.mot} ».`, 'Cherche d’autres mots qui commencent pareil.'],
+      etapes: [
+        `Repère « ${ecritDans(e.mot, e.element)} » au début de « ${e.mot} » : cet élément vient du ${e.langue}.`,
+        `Il est aussi dans « ${e.autre} » : un élément ancien apporte son idée à chaque mot. Cherche l’idée commune.`,
+      ],
     },
   );
 }
@@ -610,6 +635,8 @@ function sensElement(rng: Rng): QuestionDraft {
 function langueDEmprunt(rng: Rng): QuestionDraft {
   const e = rng.pick(EMPRUNTS);
   const langues = [...new Set(EMPRUNTS.map((x) => x.langue))].filter((l) => l !== e.langue);
+  const voisins = EMPRUNTS.filter((x) => x.langue === e.langue && x !== e);
+  const voisin = voisins.length > 0 ? rng.pick(voisins) : undefined;
   return qcm(
     rng,
     e.langue,
@@ -621,7 +648,12 @@ function langueDEmprunt(rng: Rng): QuestionDraft {
       prompt: `Choisis la langue à laquelle le français a emprunté « ${e.mot} ».`,
       figure: texte([e.phrase], 'La phrase'),
       hint: 'Pense au pays que ce mot évoque, et à sa sonorité.',
-      etapes: [`Observe la forme d’origine : ${e.origine}.`, 'Compare-la avec des mots étrangers que tu connais.'],
+      etapes: [
+        `Observe la forme d’origine : ${e.origine}. Le français l’a empruntée, puis souvent adaptée.`,
+        voisin
+          ? `La même langue a aussi donné « ${voisin.mot} », venu de ${voisin.origine}. Demande-toi où l’on parle ainsi.`
+          : 'Lis cette forme à voix haute : sa sonorité aide à retrouver la langue qui l’a prêtée.',
+      ],
     },
   );
 }
@@ -638,7 +670,10 @@ function ecrireElement(rng: Rng): QuestionDraft {
     {
       prompt: `Dans « ${e.mot} », écris l’élément ancien qui veut dire « ${e.sens} ».`,
       hint: 'Cherche un morceau que d’autres mots savants partagent.',
-      etapes: [`Coupe « ${e.mot} » en deux morceaux.`, 'Cherche le morceau qui porte le sens demandé.'],
+      etapes: [
+        `Compare « ${e.mot} » et « ${e.autre} » : un élément ${e.langue === 'grec' ? 'grec' : 'latin'} leur est commun.`,
+        'Garde ce morceau commun : c’est lui qui porte le sens demandé.',
+      ],
     },
   );
 }
@@ -706,15 +741,26 @@ function etymologieDraft(rng: Rng, level: Level): QuestionDraft {
 const DE_FORME = 'un néologisme de forme';
 const DE_SENS = 'un néologisme de sens';
 const ANCIEN = 'un sens ancien du mot';
-const WHY_TYPE: Readonly<Record<string, string>> = {
-  [DE_FORME]: 'Un néologisme de forme est un mot qu’on fabrique : ici, le mot existait déjà.',
-  [DE_SENS]: 'Un néologisme de sens donne un sens nouveau à un mot qui existait déjà.',
-  [ANCIEN]: 'Ce sens n’est pas récent : il est antérieur au sens donné par l’informatique.',
+/** Explication d'une erreur, selon la bonne réponse puis la proposition choisie. */
+const WHY_TYPE: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  [DE_FORME]: {
+    [DE_SENS]: 'Un néologisme de sens garde un mot déjà là : ici, c’est le mot lui-même qui a été fabriqué récemment.',
+    [ANCIEN]: 'Ce mot a été fabriqué récemment, au XXe siècle : ce n’est pas un sens ancien.',
+  },
+  [DE_SENS]: {
+    [DE_FORME]:
+      'Un néologisme de forme est un mot qu’on fabrique : ici, le mot existait déjà, seul son sens est nouveau.',
+    [ANCIEN]: 'Ce sens vient de l’informatique : il est récent.',
+  },
+  [ANCIEN]: {
+    [DE_FORME]: 'Un néologisme de forme est un mot qu’on fabrique : ici, le mot existait déjà.',
+    [DE_SENS]: 'Ici, la phrase emploie le sens ancien du mot, en dehors de l’informatique : ce sens n’est pas nouveau.',
+  },
 };
 
 /** Les deux sens d'un mot, puis celui de la phrase : à l'élève de dire s'il est récent. */
 const deuxSens = (s: SensNouveau, ici: string) =>
-  `Avant l’informatique, « ${s.mot} » voulait déjà dire « ${s.ancien} ». Dans la phrase : « ${ici} ».`;
+  `En dehors de l’informatique, « ${s.mot} » veut dire « ${s.ancien} ». Dans la phrase, il veut dire « ${ici} ».`;
 
 function reconnaitreType(rng: Rng): QuestionDraft {
   const sorte = rng.pick([DE_FORME, DE_SENS, ANCIEN] as const);
@@ -729,7 +775,7 @@ function reconnaitreType(rng: Rng): QuestionDraft {
   return qcm(
     rng,
     sorte,
-    [DE_FORME, DE_SENS, ANCIEN].filter((x) => x !== sorte).map((x) => [x, WHY_TYPE[x] ?? ''] as const),
+    [DE_FORME, DE_SENS, ANCIEN].filter((x) => x !== sorte).map((x) => [x, WHY_TYPE[sorte]?.[x] ?? ''] as const),
     {
       prompt: `Choisis ce qu’illustre « ${mot} » dans la phrase.`,
       figure: texte([phrase, detail], 'Le document'),
@@ -764,7 +810,13 @@ function procede(rng: Rng): QuestionDraft {
     PROCEDES[cle],
     (Object.keys(PROCEDES) as (keyof typeof PROCEDES)[])
       .filter((k) => k !== cle)
-      .map((k) => [PROCEDES[k], WHY_PROCEDE[k]] as const),
+      .map((k) => {
+        const why =
+          cle === 'sens' && k === 'emprunt'
+            ? 'Ici, le mot existait déjà en français : seul son sens est nouveau.'
+            : WHY_PROCEDE[k];
+        return [PROCEDES[k], why] as const;
+      }),
     {
       prompt: `Choisis le procédé qui a créé le néologisme « ${mot} ».`,
       figure: texte([f ? f.phrase : s.phraseNouvelle, note], 'Le document'),
@@ -777,7 +829,7 @@ function procede(rng: Rng): QuestionDraft {
 function motDeDepart(rng: Rng): QuestionDraft {
   const f = rng.pick(FORMES_NOUVELLES.filter((x) => x.procede !== 'melange'));
   return saisie(
-    sansExigerAccents(f.base),
+    sansExigerAccents(f.base, ...(AUTRES_BASES[f.mot] ?? [])),
     [[f.mot, 'Tu as recopié le néologisme : cherche le mot qui existait avant.']],
     {
       prompt: `Écris le mot déjà connu qui a servi à créer « ${f.mot} ».`,
@@ -812,7 +864,7 @@ function expertNeologisme(rng: Rng): QuestionDraft {
       aChoisir(`Phrase A, « ${s.mot} » :`, types, DE_SENS),
       aChoisir(`Phrase B, « ${t.mot} » :`, types, ANCIEN),
       aChoisir(`Phrase C, « ${f.mot} » :`, types, DE_FORME),
-      aEcrire(`Mot déjà connu caché dans « ${f.mot} » :`, ...sansExigerAccents(f.base)),
+      aEcrire(`Mot déjà connu caché dans « ${f.mot} » :`, ...sansExigerAccents(f.base, ...(AUTRES_BASES[f.mot] ?? []))),
     ],
     {
       prompt: 'Lis le texte, classe les trois mots, puis écris le mot de départ.',
@@ -820,7 +872,7 @@ function expertNeologisme(rng: Rng): QuestionDraft {
         `(A) ${s.phraseNouvelle}`,
         `(B) ${t.phraseAncienne}`,
         `(C) ${f.phrase}`,
-        `Note : « ${s.mot} » et « ${t.mot} » existaient avant l’informatique ; « ${f.mot} » date du XXe siècle.`,
+        `Note : « ${s.mot} » et « ${t.mot} » ont aussi un sens hors de l’informatique ; « ${f.mot} » est un mot du XXe siècle.`,
       ]),
       hint: 'Un même mot peut avoir un sens ancien et un sens récent.',
       etapes: [
@@ -917,7 +969,7 @@ export const F5_VOCABULAIRE: readonly Skill[] = [
       'Chacun ajoute un sens : « re- » dit souvent « à nouveau », « -able » dit « qu’on peut ».',
       'Découpe un mot inconnu pour deviner son sens.',
     ],
-    faits: faits('affixes', 'v5-def-prefixe', 'v5-def-suffixe', ...idsDe(AFFIXES)),
+    faits: faits('affixes', 'v5-def-prefixe', 'v5-def-suffixe', FAIT_LAVEMENT, ...idsDe(AFFIXES)),
     sens: [SENS_VOCABULAIRE_5E.affixes],
     generate: affixesDraft,
   }),
@@ -929,7 +981,7 @@ export const F5_VOCABULAIRE: readonly Skill[] = [
       'Des éléments grecs ou latins forment des mots savants : « bio » veut dire « vie ».',
       'Un **emprunt** est un mot pris à une autre langue, comme « judo », venu du japonais.',
     ],
-    faits: faits('etymologie', ...idsDe(ELEMENTS, SAVANTS, EMPRUNTS)),
+    faits: faits('etymologie', ...idsDe(ELEMENTS, SAVANTS, EMPRUNTS), ...ELEMENTS.map((e) => e.faitAutreId)),
     sens: [SENS_VOCABULAIRE_5E.etymologie],
     generate: etymologieDraft,
   }),
@@ -947,6 +999,7 @@ export const F5_VOCABULAIRE: readonly Skill[] = [
       'v5-neo-forme',
       'v5-neo-sens',
       ...idsDe(SENS_NOUVEAUX, FORMES_NOUVELLES),
+      ...SENS_NOUVEAUX.map((s) => s.faitAncienId),
     ),
     sens: [SENS_VOCABULAIRE_5E.neologisme],
     generate: neologismeDraft,
