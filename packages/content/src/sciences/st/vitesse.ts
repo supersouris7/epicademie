@@ -32,7 +32,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Les deux robots roulent pendant le même temps. Compare le chemin parcouru.',
-    steps: ['La durée est la même.', REGLE_DISTANCE, `Le plus rapide est **${robot(x)}**.`],
+    steps: [
+      `Regarde le temps : ${t} secondes pour les deux robots.`,
+      `Compare les distances : ${loin} m, c’est plus que ${pres} m.`,
+      `Choisis **${robot(x)}** : il va plus loin.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -63,7 +67,12 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'La distance est la même pour tous. Regarde le temps de chacun.',
-    steps: ['La distance est la même.', regle, `C’est **${robot(bon)}**.`],
+    steps: [
+      `Regarde la distance : ${d} m pour les trois robots.`,
+      `Compare les temps : ${durees.join(' s, ')} s.`,
+      veutRapide ? 'Cherche le temps le plus court.' : 'Cherche le temps le plus long.',
+      `Choisis **${robot(bon)}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -88,7 +97,12 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       prompt: `En une minute, voici les distances parcourues : ${lignes}. Range du plus lent au plus rapide.`,
       answer: ordre(rng, [a, b, c]),
       hint: 'Même durée pour tous : le plus lent est celui qui va le moins loin.',
-      steps: ['La durée est la même : une minute.', REGLE_DISTANCE, `Ordre : **${[a, b, c].join(' → ')}**.`],
+      steps: [
+        'Regarde le temps : une minute pour tous.',
+        `Compare les distances : ${dist.join(' m, ')} m.`,
+        'Commence par la plus petite distance.',
+        `Range : **${[a, b, c].join(' → ')}**.`,
+      ],
       targetSeconds: 45,
     };
   }
@@ -104,7 +118,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [arrivee + depart, 'On n’additionne pas les deux instants : la durée est l’intervalle entre eux.'],
       ]),
       hint: 'La durée est le temps écoulé entre les deux instants.',
-      steps: ['Durée = instant d’arrivée − instant de départ.', `${arrivee} − ${depart}.`, `Durée : **${duree} s**.`],
+      steps: [
+        `Repère le départ, ${depart} s, et l’arrivée, ${arrivee} s.`,
+        `Soustrais le départ de l’arrivée : ${arrivee} − ${depart}.`,
+        `Écris **${duree} s**.`,
+      ],
       targetSeconds: 35,
     };
   }
@@ -115,12 +133,13 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer: {
       kind: 'cloze',
       parts: ['Pour savoir qui est le plus rapide, je compare leurs ', '.'],
-      blanks: [{ mode: 'list', options: ['durées', 'distances', 'couleurs'], correct: memeDistance ? 0 : 1 }],
+      blanks: [{ mode: 'list', options: ['durées', 'distances', 'tailles'], correct: memeDistance ? 0 : 1 }],
     },
     hint: 'Compare ce qui change d’un robot à l’autre.',
     steps: [
-      memeDistance ? 'La distance est la même.' : 'La durée est la même.',
-      `Ce qui change, ce sont les **${bon}**.`,
+      `Repère ce qui est pareil : ${memeDistance ? 'la distance' : 'la durée'}.`,
+      'Cherche ce qui peut changer d’un robot à l’autre.',
+      `Choisis **${bon}**.`,
     ],
     targetSeconds: 30,
   };
@@ -160,7 +179,12 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: `Écris les deux ${enDurees ? 'durées' : 'distances'} dans la même unité avant de comparer.`,
-    steps: [conversion, `${comparaison} ${regle}`, `Réponse : **${bon}**.`],
+    steps: [
+      `Convertis dans la même unité : ${conversion}`,
+      `Compare : ${comparaison}`,
+      enDurees ? 'Cherche le temps le plus court.' : 'Cherche la distance la plus longue.',
+      `Écris **${bon}**.`,
+    ],
     targetSeconds: 50,
   };
 };
@@ -184,8 +208,8 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   };
   const classement = `${y} < ${x} < ${z}`;
   const etapes = [
-    `Même distance : ${x} met moins de temps que ${y}, donc ${x} est plus rapide que ${y}.`,
-    `Même durée : ${z} va plus loin que ${x}, donc ${z} est plus rapide que ${x}.`,
+    `Compare ${x} et ${y}, sur la même distance : ${x} met moins de temps.`,
+    `Compare ${z} et ${x}, pendant la même durée : ${z} va plus loin.`,
   ];
   const q = rng.int(0, 2);
   if (q === 2) {
@@ -194,7 +218,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       figure,
       answer: ordre(rng, [robot(y), robot(x), robot(z)]),
       hint: 'Compare deux robots à la fois : ceux qui ont la même distance, puis ceux qui ont la même durée.',
-      steps: [...etapes, `Classement : **${classement}** (du plus lent au plus rapide).`],
+      steps: [
+        ...etapes,
+        `Retiens le classement du plus lent au plus rapide : ${classement}.`,
+        `Range : **${[y, x, z].map(robot).join(' → ')}**.`,
+      ],
       targetSeconds: 70,
     };
   }
@@ -213,7 +241,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Compare deux robots à la fois : ceux qui ont la même distance, puis ceux qui ont la même durée.',
-    steps: [...etapes, `Le plus ${rapide ? 'rapide' : 'lent'} est **${bon}**.`],
+    steps: [
+      ...etapes,
+      `Retiens le classement du plus lent au plus rapide : ${classement}.`,
+      `Écris **${bon}** : c’est le plus ${rapide ? 'rapide' : 'lent'}.`,
+    ],
     targetSeconds: 60,
   };
 };
@@ -224,11 +256,21 @@ export const vitesse: Skill = {
   id: 'pcm2-vitesse',
   title: 'Comparer des vitesses',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Avec les maths, tu mesures des distances, des durées et des vitesses.',
+      source: PROGRAMME,
+      citation:
+        'En lien avec l’enseignement des mathématiques sont proposées des activités de mesure de distances, de durées (la durée est définie comme l’intervalle entre deux instants), et de vitesse',
+    },
+  ],
   lesson: {
     memo: [
-      'La **vitesse** relie le chemin parcouru et le temps mis. Pour la comparer, mesure la **distance** et la **durée**.',
-      'Même distance : le plus rapide met le moins de temps. Même durée : le plus rapide va le plus loin. Exemple : 10 m en 8 s, c’est plus rapide que 10 m en 12 s.',
+      'Pour comparer des **vitesses**, regarde la **distance** et la **durée**.',
+      'Même distance : le plus rapide met le moins de temps.',
+      'Même durée : le plus rapide va le plus loin, par exemple 9 m contre 5 m.',
     ],
     source: `${PROGRAMME} : « des activités de mesure de distances, de durées (la durée est définie comme l’intervalle entre deux instants), et de vitesse » ; « En classe de sixième, seul le calcul de la valeur de la vitesse […] est exigible » (aucun calcul de vitesse ici). CNRTL, « vitesse » : « espace parcouru en fonction du temps mis à le parcourir ».`,
     sources: [PROGRAMME, 'cnrtl-vitesse'],

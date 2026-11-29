@@ -35,7 +35,14 @@ const SCENES: readonly Scene[] = [
     texte: 'Une valise avance sur un tapis roulant tout droit.',
     reference: 'au sol',
     forme: 'droite',
-    why: 'Par rapport au sol, la valise suit le tapis, tout droit : elle suit une droite.',
+    why: 'Par rapport au sol, la valise va tout droit : elle suit une droite.',
+  },
+  {
+    nom: 'tiroir',
+    texte: 'On ouvre un tiroir en le tirant tout droit.',
+    reference: 'au meuble',
+    forme: 'droite',
+    why: 'Par rapport au meuble, le tiroir avance tout droit : il suit une droite.',
   },
   {
     nom: 'grande roue',
@@ -50,6 +57,13 @@ const SCENES: readonly Scene[] = [
     reference: 'à l’axe de rotation',
     forme: 'cercle',
     why: 'Le point tourne autour de l’axe : il suit un cercle.',
+  },
+  {
+    nom: 'aiguille',
+    texte: 'Le bout de l’aiguille d’une horloge tourne.',
+    reference: 'au centre du cadran',
+    forme: 'cercle',
+    why: 'Le bout de l’aiguille tourne autour du centre : il suit un cercle.',
   },
   {
     nom: 'ballon',
@@ -74,7 +88,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Imagine le trait de crayon que laisserait l’objet en bougeant.',
-    steps: ['La trajectoire est la ligne suivie par l’objet.', s.why, `La trajectoire est **${NOM[s.forme]}**.`],
+    steps: [
+      `Regarde d’où l’on observe : par rapport ${s.reference}.`,
+      `Imagine la ligne suivie. ${s.why}`,
+      `Choisis **${NOM[s.forme]}**.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -115,9 +133,10 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       ),
       hint: 'Imagine la trace de chaque objet : bien droite, bien ronde, ou seulement arrondie ?',
       steps: [
-        'On imagine la ligne suivie par chaque objet.',
-        trio.map((s) => s.why).join(' '),
-        'Chaque scène est reliée à **sa** trajectoire.',
+        'Imagine la ligne suivie par chaque objet.',
+        'Cherche d’abord la ligne bien droite et le cercle bien rond.',
+        'Garde pour la fin la ligne seulement arrondie.',
+        `Associe : **${trio.map((s) => `${s.nom} → ${NOM[s.forme]}`).join(' ; ')}**.`,
       ],
       targetSeconds: 50,
     };
@@ -134,8 +153,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Demande-toi : cherche-t-on un trait, un temps, une longueur ou une référence ?',
     steps: [
-      'Trajectoire : la ligne suivie. Durée : le temps. Distance : la longueur. Point de vue : la référence.',
-      `La bonne réponse est **${d.bon}**.`,
+      'Lis la question et repère ce qu’elle décrit.',
+      'Compare : une ligne, un temps, une longueur ou une référence ?',
+      `Choisis **${d.bon}**.`,
     ],
     targetSeconds: 25,
   };
@@ -143,19 +163,26 @@ const niveau2 = (rng: Rng): QuestionDraft => {
 
 const niveau3 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 2) === 0) {
+    const mot = 'Tu as l’idée. Cherche le mot de sciences pour la ligne suivie.';
     const { answer, traps } = saisie(
       ['trajectoire', 'la trajectoire', 'sa trajectoire'],
       [
+        ['chemin', mot],
+        ['parcours', mot],
         ['distance', 'La distance est une longueur. On cherche le nom de la ligne suivie.'],
         ['durée', 'La durée est un temps. On cherche le nom de la ligne suivie.'],
       ],
     );
     return {
-      prompt: 'Écris le mot manquant : la ligne que suit un objet en mouvement s’appelle sa …',
+      prompt: 'Écris le mot de sciences qui manque : la ligne suivie par un objet qui bouge est sa …',
       answer,
       traps,
       hint: 'Ce n’est ni la durée ni la distance : on cherche le nom du trait que dessine l’objet.',
-      steps: ['On cherche le nom de la ligne suivie.', 'C’est la **trajectoire**.'],
+      steps: [
+        'Lis la phrase : on parle d’une ligne.',
+        'Écarte les mots qui disent un temps ou une longueur.',
+        'Écris **trajectoire**.',
+      ],
       targetSeconds: 25,
     };
   }
@@ -173,8 +200,8 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     prompt: `${avecRef(s)} la trajectoire est-elle rectiligne ou circulaire ? Écris le bon mot.`,
     answer,
     traps,
-    hint: 'Rectiligne veut dire « en ligne droite ». Circulaire veut dire « en cercle ».',
-    steps: ['On imagine la ligne suivie.', s.why, `La trajectoire est **${bon}**.`],
+    hint: 'Imagine la trace de l’objet. Est-elle bien droite ou bien ronde ?',
+    steps: ['Imagine la ligne suivie par l’objet.', `Observe sa forme. ${s.why}`, `Écris **${bon}**.`],
     targetSeconds: 30,
   };
 };
@@ -183,7 +210,7 @@ const REPERES: readonly { q: string; bon: 'rectiligne' | 'circulaire'; why: stri
   {
     q: 'La valve d’une roue de vélo, observée par rapport au centre de la roue, pendant que le vélo roule.',
     bon: 'circulaire',
-    why: 'Par rapport au centre de la roue, la valve reste à la même distance et tourne autour : elle suit un cercle.',
+    why: 'La valve reste à la même distance du centre : elle suit un cercle.',
   },
   {
     q: 'Le centre de la roue d’un vélo qui roule tout droit sur un sol plat, observé par rapport au sol.',
@@ -198,7 +225,7 @@ const REPERES: readonly { q: string; bon: 'rectiligne' | 'circulaire'; why: stri
   {
     q: 'Un passager assis dans un bus qui roule sur une route toute droite, observé par rapport au trottoir.',
     bon: 'rectiligne',
-    why: 'Le passager voyage avec le bus, qui avance tout droit par rapport au trottoir.',
+    why: 'Le passager avance tout droit avec le bus.',
   },
   {
     q: 'Un enfant assis sur un tourniquet qui tourne, observé par rapport au sol du parc.',
@@ -220,20 +247,32 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Commence par les mots dont tu es sûr, puis termine par élimination.',
       steps: [
-        'Chaque mot a un seul sens ici.',
-        'Rectiligne et circulaire décrivent la forme de la trajectoire.',
-        'Chaque mot est relié à **sa** définition.',
+        'Cherche d’abord les deux mots qui disent une forme.',
+        'Associe ensuite la ligne suivie et le temps écoulé.',
+        'Relie le dernier mot à la définition qui reste.',
+        'Vérifie : **trajectoire → ligne ; rectiligne → droite ; circulaire → cercle ; point de vue → référence ; durée → temps**.',
       ],
       targetSeconds: 60,
     };
   }
   const c = rng.pick(REPERES);
+  const rond = c.bon === 'circulaire';
   const { answer, traps } = saisie(
-    c.bon === 'circulaire'
-      ? ['circulaire', 'en cercle', 'cercle', 'un cercle']
-      : ['rectiligne', 'droite', 'en ligne droite', 'une droite', 'ligne droite', 'une ligne droite'],
+    rond
+      ? ['circulaire', 'en cercle', 'cercle', 'un cercle', 'rond', 'ronde', 'en rond', 'un rond']
+      : [
+          'rectiligne',
+          'droite',
+          'droit',
+          'tout droit',
+          'en ligne droite',
+          'une droite',
+          'ligne droite',
+          'une ligne droite',
+        ],
     [
-      [c.bon === 'circulaire' ? 'rectiligne' : 'circulaire', c.why],
+      [rond ? 'rectiligne' : 'circulaire', c.why],
+      ...(rond ? ([['courbe', `Il y a un mot plus précis. ${c.why}`]] as const) : []),
       ['immobile', `Par rapport à la référence choisie, l’objet change bien de place. ${c.why}`],
     ],
   );
@@ -242,7 +281,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Place-toi à la référence indiquée et suis l’objet des yeux.',
-    steps: ['On observe depuis la référence indiquée.', c.why, `La trajectoire est **${c.bon}**.`],
+    steps: [
+      'Place-toi à la référence citée dans la question.',
+      `Suis l’objet des yeux. ${c.why}`,
+      `Écris **${c.bon}**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -317,7 +360,7 @@ const RECITS: readonly Recit[] = [
       {
         q: 'Comment Sami se déplace-t-il par rapport à sa sœur ?',
         bon: FIXE,
-        why: 'Les deux enfants tournent ensemble et restent à la même place l’un par rapport à l’autre.',
+        why: 'Sami et sa sœur tournent ensemble : leur écart reste pareil.',
       },
     ],
   },
@@ -336,8 +379,8 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     figure: { kind: 'document', title: r.titre, lines: r.lignes },
     answer,
     traps,
-    hint: 'Repère d’abord la référence citée dans la question, puis cherche la ligne qui en parle.',
-    steps: ['La trajectoire dépend du point de vue.', v.why, `Réponse : **${v.bon}**.`],
+    hint: 'Repère la référence dans la question. Cherche ensuite la ligne qui en parle.',
+    steps: ['Repère le point de vue cité dans la question.', `Relis la ligne utile. ${v.why}`, `Choisis **${v.bon}**.`],
     targetSeconds: 55,
   };
 };
@@ -348,11 +391,20 @@ export const trajectoire: Skill = {
   id: 'pcm2-trajectoire',
   title: 'La trajectoire',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Vu de la cour de récréation, le Soleil décrit une courbe dans le ciel.',
+      source: PROGRAMME,
+      citation: 'le Soleil décrit une courbe dans le ciel du point de vue de la cour de récréation',
+    },
+  ],
   lesson: {
     memo: [
-      'La **trajectoire**, c’est la ligne que suit un objet qui bouge. Elle peut être **rectiligne** (droite), **circulaire** (cercle) ou une autre courbe.',
-      'Précise toujours ton **point de vue** : « par rapport à… ». Par rapport à l’axe, un point d’un disque suit un cercle.',
+      'La **trajectoire**, c’est la ligne que suit un objet qui bouge.',
+      'Elle peut être **rectiligne** (droite), **circulaire** (cercle) ou une autre courbe.',
+      'Précise ton **point de vue** : « par rapport à… ».',
     ],
     source: `${PROGRAMME} : « Observer et identifier le mouvement rectiligne ou circulaire d’un objet, en précisant le point de vue » ; « le Soleil décrit une courbe dans le ciel du point de vue de la cour de récréation ». CNRTL, « trajectoire » : « Courbe décrite par le centre de gravité d’un mobile. »`,
     sources: [PROGRAMME, 'cnrtl-trajectoire'],

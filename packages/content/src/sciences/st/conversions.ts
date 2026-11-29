@@ -20,6 +20,10 @@ const ADJ: Record<Forme, readonly string[]> = {
     'l’énergie de pesanteur',
     'energie de pesanteur',
     'de l’énergie de pesanteur',
+    'potentielle',
+    'énergie potentielle',
+    'l’énergie potentielle',
+    'énergie potentielle de pesanteur',
   ],
   cinetique: [
     'cinétique',
@@ -36,6 +40,9 @@ const ADJ: Record<Forme, readonly string[]> = {
     'l’énergie électrique',
     'energie electrique',
     'de l’énergie électrique',
+    'électricité',
+    'l’électricité',
+    'electricite',
   ],
 };
 const INDICE: Record<Forme, string> = {
@@ -57,7 +64,7 @@ const DISPOSITIFS: readonly Dispositif[] = [
     texte: 'On lâche une bille en haut d’une rampe en carton.',
     de: 'pesanteur',
     vers: 'cinetique',
-    why: 'La bille perd de l’altitude et se met à rouler de plus en plus vite.',
+    why: 'La bille descend et roule de plus en plus vite.',
   },
   {
     texte: 'On verse de l’eau de haut sur une petite roue à pales : la roue tourne.',
@@ -99,7 +106,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Regarde ce qui se passe à la fin : ça bouge, ou un courant circule ?',
-    steps: ['On observe la fin de l’expérience.', d.why, `On obtient de l’**${NOM[d.vers]}**.`],
+    steps: ['Lis l’expérience jusqu’à la fin.', `Observe ce qui se passe. ${d.why}`, `Choisis **${NOM[d.vers]}**.`],
     targetSeconds: 25,
   };
 };
@@ -127,8 +134,10 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer: association(rng, trio),
       hint: 'Trois indices : la hauteur, le mouvement, le courant.',
       steps: [
-        'Hauteur : énergie de pesanteur. Mouvement : énergie cinétique. Courant : énergie électrique.',
-        'Chaque observation est reliée à **sa** forme.',
+        'Retiens : la hauteur va avec l’énergie de pesanteur.',
+        'Retiens : le mouvement va avec l’énergie cinétique.',
+        'Retiens : le courant va avec l’énergie électrique.',
+        `Associe : **${vues.map((v) => `${v[0]} → ${NOM[v[2]]}`).join(' ; ')}**.`,
       ],
       targetSeconds: 45,
     };
@@ -145,7 +154,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'La flèche va de l’énergie du début vers l’énergie de la fin.',
-    steps: ['Une conversion se lit « départ → arrivée ».', d.why, `Conversion : **${bon}**.`],
+    steps: [
+      'Repère l’énergie du début, puis celle de la fin.',
+      `Observe ce qui se passe. ${d.why}`,
+      `Choisis **${bon}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -159,7 +172,7 @@ const CHAINES: readonly { titre: string; etapes: readonly string[]; why: string 
       'La turbine tourne',
       'Un courant part dans les fils',
     ],
-    why: 'On part de l’eau en hauteur et on finit par le courant.',
+    why: 'Pars de l’eau en hauteur et finis par le courant.',
   },
   {
     titre: 'la lampe à manivelle',
@@ -169,7 +182,7 @@ const CHAINES: readonly { titre: string; etapes: readonly string[]; why: string 
       'Un courant circule dans les fils',
       'L’ampoule s’allume',
     ],
-    why: 'On part de la main et on finit par la lumière.',
+    why: 'Pars de la main et finis par la lumière.',
   },
   {
     titre: 'la maquette d’éolienne',
@@ -179,7 +192,7 @@ const CHAINES: readonly { titre: string; etapes: readonly string[]; why: string 
       'Le générateur produit un courant',
       'Le voyant s’allume',
     ],
-    why: 'On part du souffle et on finit par le voyant.',
+    why: 'Pars du souffle et finis par le voyant.',
   },
 ];
 
@@ -190,7 +203,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       prompt: `Remets dans l’ordre ce qui se passe dans ${c.titre}.`,
       answer: ordre(rng, c.etapes),
       hint: 'Cherche l’étape qui déclenche toutes les autres.',
-      steps: [c.why, `Ordre : **${c.etapes.join(' → ')}**.`],
+      steps: ['Cherche l’action qui déclenche tout le reste.', c.why, `Range : **${c.etapes.join(' → ')}**.`],
       targetSeconds: 45,
     };
   }
@@ -207,7 +220,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       ],
     },
     hint: 'Premier trou : le début de l’expérience. Second trou : la fin.',
-    steps: ['On repère l’énergie du début, puis celle de la fin.', d.why, `**${conv(d.de, d.vers)}**.`],
+    steps: [
+      'Repère l’énergie du début, puis celle de la fin.',
+      `Observe ce qui se passe. ${d.why}`,
+      `Complète : **${conv(d.de, d.vers)}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -227,7 +244,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: entree ? 'Observe la situation avant que l’effet se produise.' : 'Observe l’effet obtenu.',
-    steps: [`On regarde ${entree ? 'le début' : 'la fin'} de l’expérience.`, d.why, `C’est l’**${NOM[bon]}**.`],
+    steps: [
+      `Regarde ${entree ? 'le début' : 'la fin'} de l’expérience.`,
+      `Observe ce qui se passe. ${d.why}`,
+      `Écris **${NOM[bon]}**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -258,9 +279,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer: ordre(rng, juste),
       hint: 'Regarde d’abord l’eau immobile en haut, puis ce qui bouge, puis le voyant.',
       steps: [
-        'L’eau en hauteur : énergie de pesanteur. La roue qui tourne : énergie cinétique.',
-        'Le générateur produit un courant : énergie électrique.',
-        `Ordre : **${juste.join(' → ')}**.`,
+        'Regarde l’eau en haut : c’est l’énergie de pesanteur.',
+        'Observe la roue qui tourne : c’est l’énergie cinétique.',
+        'Suis le courant du générateur : c’est l’énergie électrique.',
+        `Range : **${juste.join(' → ')}**.`,
       ],
       targetSeconds: 60,
     };
@@ -283,7 +305,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'L’énergie de pesanteur dépend de l’altitude.',
-      steps: ['On compare les deux hauteurs.', `${haut} cm est plus haut que ${bas} cm.`, `Réponse : **${bon}**.`],
+      steps: [
+        `Compare les deux hauteurs : ${haut} cm et ${bas} cm.`,
+        'Retiens : plus l’eau est haute, plus elle a cette énergie.',
+        `Choisis **${bon}**.`,
+      ],
       targetSeconds: 50,
     };
   }
@@ -298,9 +324,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'La roue bouge : à quelle forme est lié le mouvement ?',
     steps: [
-      'La roue est en mouvement.',
-      'L’énergie cinétique est liée au mouvement.',
-      'C’est l’**énergie cinétique**.',
+      'Observe la roue : elle se met à tourner.',
+      'Retiens : le mouvement va avec l’énergie cinétique.',
+      'Écris **énergie cinétique**.',
     ],
     targetSeconds: 45,
   };
@@ -312,11 +338,21 @@ export const conversions: Skill = {
   id: 'pcm2-conversions-energie',
   title: 'Les conversions d’énergie',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Les formes d’énergie t’aident à comprendre comment une éolienne produit de l’électricité.',
+      source: PROGRAMME,
+      citation:
+        'Identifier différentes formes d’énergie : énergie de pesanteur (dépendant de l’altitude sur Terre), énergie cinétique (liée au mouvement) et énergie électrique, par exemple dans le contexte de la production d’électricité par une centrale hydro-électrique ou une éolienne.',
+    },
+  ],
   lesson: {
     memo: [
-      'Une **conversion d’énergie**, c’est le passage d’une forme à une autre. Quand une bille tombe, son **énergie de pesanteur** devient de l’**énergie cinétique**.',
-      'Une éolienne ou une centrale hydro-électrique produit de l’**énergie électrique** à partir d’un mouvement. Cherche toujours le départ, puis l’arrivée !',
+      'Une **conversion d’énergie**, c’est le passage d’une forme à une autre.',
+      'Quand une bille tombe, son **énergie de pesanteur** devient de l’**énergie cinétique**.',
+      'Une éolienne produit de l’**énergie électrique** avec un mouvement : cherche le départ, puis l’arrivée.',
     ],
     source: `${PROGRAMME} : « Réaliser expérimentalement un dispositif de conversion d’énergie » ; « Identifier les formes d’énergie mises en jeu dans un dispositif de conversion d’énergie » ; « énergie de pesanteur (dépendant de l’altitude sur Terre), énergie cinétique (liée au mouvement) et énergie électrique, par exemple dans le contexte de la production d’électricité par une centrale hydro-électrique ou une éolienne » ; « au cours de la chute d’un objet, son énergie de pesanteur est convertie en énergie cinétique ».`,
     sources: [PROGRAMME],
