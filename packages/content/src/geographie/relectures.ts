@@ -98,4 +98,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'gcm2-recycler', version: 2, lot: 'rp-ge-cm2-03', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'gcm2-ecoquartier', version: 2, lot: 'rp-ge-cm2-03', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'gcm2-transition', version: 2, lot: 'rp-ge-cm2-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g3-reperes-france', version: 1, lot: 'ge-3e-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g3-reperes-ue', version: 1, lot: 'ge-3e-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g3-lire-carte', version: 1, lot: 'ge-3e-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g3-croquis', version: 1, lot: 'ge-3e-04', date: '2026-11-29', verdict: 'ok' },
 ];

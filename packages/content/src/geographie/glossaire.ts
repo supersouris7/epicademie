@@ -944,7 +944,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
   {
     id: 'aire-attraction',
     word: 'aire d’attraction',
-    forms: ['aire d’attraction', 'aires d’attraction'],
+    forms: ['aire d’attraction', 'aires d’attraction', 'aires d’attraction des villes', 'aire d’attraction des villes'],
     definition:
       'Une ville qui offre des emplois, avec les communes autour dont beaucoup d’actifs viennent y travailler.',
     example: 'Un village peut faire partie de l’aire d’attraction d’une grande ville.',
@@ -3048,5 +3048,47 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['généralisé', 'généralisée'],
     definition: 'Étendu à tout le monde.',
     example: 'Depuis 2024, le tri des biodéchets est généralisé.',
+  },
+  {
+    id: 'fond-de-carte',
+    word: 'fond de carte',
+    forms: ['fond de carte', 'fonds de carte'],
+    definition: 'Une carte aux contours déjà tracés, que l’on complète.',
+    example: 'Les contours des régions sur une feuille.',
+  },
+  {
+    id: 'nomenclature-carto',
+    word: 'nomenclature',
+    forms: ['nomenclature'],
+    definition: 'Les noms des lieux écrits sur la carte ou le croquis.',
+    example: 'Écrire « Lyon » à côté de son point.',
+  },
+  {
+    id: 'figure-ponctuel',
+    word: 'figuré ponctuel',
+    forms: ['figuré ponctuel', 'figurés ponctuels'],
+    definition: 'Un point ou un petit symbole placé à un endroit.',
+    example: 'Un rond pour une ville.',
+  },
+  {
+    id: 'figure-lineaire',
+    word: 'figuré linéaire',
+    forms: ['figuré linéaire', 'figurés linéaires'],
+    definition: 'Une ligne qui suit un tracé sur la carte.',
+    example: 'Un trait pour une frontière.',
+  },
+  {
+    id: 'figure-surfacique',
+    word: 'figuré surfacique',
+    forms: ['figuré surfacique', 'figurés surfaciques'],
+    definition: 'Une couleur ou des hachures qui remplissent un espace.',
+    example: 'Une région coloriée en vert.',
+  },
+  {
+    id: 'hierarchisation-carto',
+    word: 'hiérarchisation',
+    forms: ['hiérarchisation'],
+    definition: 'Le classement des informations par importance : la plus importante se voit le mieux.',
+    example: 'Un trait plus épais pour l’axe principal.',
   },
 ];

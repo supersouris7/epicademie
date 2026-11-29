@@ -57,4 +57,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'pcm1-eau', version: 2, lot: 'rp-st-cm1-01', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'pcm1-masse-volume', version: 2, lot: 'rp-st-cm1-01', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'pcm1-melanges', version: 2, lot: 'rp-st-cm1-01', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'pcm2-materiaux', version: 2, lot: 'rp-st-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'pcm2-separer', version: 2, lot: 'rp-st-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'pcm2-dissolution', version: 2, lot: 'rp-st-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'p6-signal', version: 2, lot: 'rp-st-cm2-01', date: '2026-11-29', verdict: 'ok' },
 ];

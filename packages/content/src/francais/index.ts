@@ -37,6 +37,8 @@ import { F5_PAROLES } from './paroles-5e.ts';
 import { F5_FORMES } from './formes-5e.ts';
 import { F5_TEMPS_MODES } from './temps-modes-5e.ts';
 import { F5_ACCORDS } from './accords-5e.ts';
+import { F5_VOCABULAIRE } from './vocabulaire-5e.ts';
+import { F5_ORTHOGRAPHE } from './orthographe-5e.ts';
 
 /** Français : chapitres publiés (ADR 0034). Le lot de contenu ajoute ses chapitres ici, sans toucher à catalog.ts. */
 export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
@@ -343,5 +345,21 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'orthographe',
     title: 'Les accords',
     skills: F5_ACCORDS,
+  },
+  {
+    id: 'f5-vocabulaire',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'vocabulaire',
+    title: 'Vocabulaire',
+    skills: F5_VOCABULAIRE,
+  },
+  {
+    id: 'f5-orthographe',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'orthographe',
+    title: 'Orthographe',
+    skills: F5_ORTHOGRAPHE,
   },
 ];

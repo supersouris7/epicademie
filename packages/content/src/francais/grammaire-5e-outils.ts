@@ -66,6 +66,10 @@ export function saisie(
   };
 }
 
+/** Les mots d'une association, rangés : deux tirages différents ne montrent pas le même énoncé. */
+export const aRelier = (mots: readonly string[]) =>
+  texte([[...mots].sort((x, y) => x.localeCompare(y, 'fr')).join(' · ')], 'Les mots à relier');
+
 /** Association : `cle` résume la ligne de gauche dans la bulle de réponse. */
 export function relier(
   rng: Rng,
