@@ -1,4 +1,4 @@
-import type { Chapter, QuestionDraft, Skill } from '../types.ts';
+import type { Chapter, QuestionDraft, Sens, Skill } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
 import {
@@ -6,6 +6,7 @@ import {
   BUGS,
   COUNTABLE,
   DRINKS,
+  FAITS,
   FOOD,
   FRUIT,
   OTHER_ANIMALS,
@@ -17,10 +18,10 @@ import {
   type Counted,
 } from './ecole-faits.ts';
 import { DAYS, type Word } from './temps-faits.ts';
-import { at, de, others, pairs, pickEnglish, shuffledOther, some, understand, write } from './temps.ts';
+import { at, de, others, pairs, pickEnglish, shuffledOther, some, understand, write, type Say } from './temps.ts';
 
 /**
- * Anglais CM2 — « École, nourriture, animaux » (lot an-cm2-04, docs/adr/0034). Programme : cycle 3, langues
+ * Anglais CM2 — « École, nourriture, animaux » (lot an-cm2-04, repris par rp-an-cm2-04, docs/adr/0034). Programme : cycle 3, langues
  * vivantes (école, besoins quotidiens, environnement ; quantifieurs ; accepter ou refuser une proposition). Le
  * programme de 2026 ne s'applique au CM2 qu'à la rentrée 2027. Règles et mots : British Council (voir
  * ecole-faits.ts : chaque fait y porte sa source et sa citation).
@@ -35,6 +36,44 @@ const WRITTEN = 'Écrit pour l’exercice.';
 const startsWithVowel = (s: string) => /^[aeiou]/i.test(s);
 const aOrAn = (s: string) => (startsWithVowel(s) ? 'an' : 'a');
 const bare = (list: readonly Word[]) => list.filter((x) => !x.en.includes('.'));
+
+/** Phrase « sens » appuyée sur la citation d’un fait déjà vérifié. */
+const sens = (type: Sens['type'], text: string, factId: string): Sens => {
+  const fact = FAITS.find((x) => x.id === factId);
+  if (!fact) throw new Error(`fait inconnu : ${factId}`);
+  return { type, text, source: fact.sourceId, citation: fact.quote };
+};
+
+/** Sens français sans la précision entre parenthèses, pour une bulle courte. */
+const short = (fr: string) => fr.replace(/ \(.*\)/, '');
+/** Mots écrits comme en français (« orange », « melon ») : la question donnerait la réponse. */
+const hidden = (list: readonly Word[]) => list.filter((w) => !w.fr.endsWith(w.en));
+
+/** Explications guidées du vocabulaire : une action par bulle, la réponse à la fin. */
+const SAY: Say = {
+  choose: (w) => [
+    `Lis le mot français : « ${w.fr} ».`,
+    `Retiens la paire : « ${w.en} », c’est « ${short(w.fr)} ».`,
+    `Choisis **${w.en}**.`,
+  ],
+  understand: (w) => [
+    `Lis le mot anglais : « ${w.en} ».`,
+    `Retiens la paire : « ${w.en} », c’est « ${short(w.fr)} ».`,
+    `Choisis **${w.fr}**.`,
+  ],
+  match: (rows) => [
+    'Commence par le mot anglais que tu connais le mieux.',
+    'Relie ensuite les autres mots, un par un.',
+    `Réponds : **${rows.map((w) => `${w.en} = ${short(w.fr)}`).join(' ; ')}**.`,
+  ],
+  write: (w) => [
+    `Lis le mot français : « ${w.fr} ».`,
+    `Cherche son nom anglais : il commence par « ${w.en.slice(0, 1)} ».`,
+    'Vérifie chaque lettre avant de valider.',
+    `Écris **${w.en}**.`,
+  ],
+  hint: 'Lis le mot tout bas. Écarte d’abord les sens des autres mots.',
+};
 
 /** Noms qu'on peut ne pas compter : « some » est accepté devant. */
 const MASS = [
@@ -77,6 +116,7 @@ const ALSO_ONE = [
 /** Petits mots acceptés devant un nom écrit seul : jamais « a » devant un pluriel. */
 function determiners(name: string): string[] {
   const one = startsWithVowel(name) ? 'an' : 'a';
+  if (name.startsWith('pair of ')) return ['a', 'the'];
   if (name.endsWith('s')) return ['the', 'some'];
   if (MASS.includes(name) || LIQUIDS.includes(name)) return ['the', 'some', ...(ALSO_ONE.includes(name) ? [one] : [])];
   return ['the', one];
@@ -92,11 +132,16 @@ const spellings = (w: Word): string[] => [w.en, ...(withDeterminer([w])[0]?.alt 
 
 /** Écrire un mot, avec un indice qui compte les mots (et non les lettres). */
 function writeName(rng: Rng, list: readonly Word[], kind: string): QuestionDraft {
-  const q = write(rng, list, kind);
+  const q = write(rng, list, kind, SAY);
   const good = q.answer.kind === 'text' ? (q.answer.accepted[0] ?? '') : '';
   const count = good.split(' ').length;
+  // « les chips » : le mot français est un faux ami, expliqué à part.
+  const falseFriend = { text: 'chips', why: 'Faux ami ! « chips » veut dire « frites ».' };
+  const traps =
+    good === 'crisps' ? [...(q.traps ?? []).filter((t) => !('text' in t) || t.text !== 'chips'), falseFriend] : q.traps;
   return {
     ...q,
+    traps,
     hint: `La réponse commence par « ${good.slice(0, 1)} » et s’écrit en ${count} mot${count > 1 ? 's' : ''}.`,
   };
 }
@@ -115,7 +160,12 @@ function schoolRiddle(rng: Rng): QuestionDraft {
       { text: y.en, why: `« ${y.en} » veut dire « ${y.fr} ».` },
     ],
     hint: 'Trouve d’abord l’objet en français. Puis cherche son nom anglais.',
-    steps: [`On devine : « ${good.fr} ».`, `Réponse : **${good.en}**`],
+    steps: [
+      'Relis la devinette et cherche à quoi sert cet objet.',
+      `Trouve son nom français : « ${good.fr} ».`,
+      `Retiens son nom anglais : « ${good.en} ».`,
+      `Écris **${good.en}**.`,
+    ],
   };
 }
 
@@ -148,9 +198,10 @@ function timetable(rng: Rng): QuestionDraft {
     ],
     hint: 'Traduis d’abord les deux matières en anglais. Puis cherche la ligne qui a les deux.',
     steps: [
-      `« ${a.fr} » se dit « ${a.en} » et « ${b.fr} » se dit « ${b.en} ».`,
-      'Une seule ligne contient les deux matières.',
-      `Réponse : **${target.en}**`,
+      `Traduis les deux matières : « ${a.en} » et « ${b.en} ».`,
+      'Cherche la seule ligne qui contient ces deux mots.',
+      'Lis le jour écrit au début de cette ligne.',
+      `Écris **${target.en}**.`,
     ],
   };
 }
@@ -159,16 +210,17 @@ const school: Skill = {
   id: 'acm2-ecole',
   title: 'L’école',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Dans ton cartable : pen (stylo), pencil (crayon à papier), ruler (règle), eraser (gomme), glue (colle), scissors (ciseaux).',
-      'Aussi : bag (sac), pencil case (trousse), pencil sharpener (taille-crayon), calculator (calculatrice), felt tips (feutres), notebook (cahier), folder (classeur), desk (bureau).',
-      'Les **matières** : English, maths, science, history, geography, music, art, P.E. (sport à l’école).',
+      'Dans ton cartable : pen (stylo), pencil (crayon), ruler (règle) ; eraser (gomme), glue (colle), scissors (ciseaux).',
+      'Aussi : bag (sac), pencil case (trousse), desk (bureau) ; pencil sharpener (taille-crayon), calculator (calculatrice) ; felt tips (feutres), notebook (cahier), folder (classeur).',
+      'Les **matières** : English, maths, science, history ; geography, music, art et le sport (P.E.).',
     ],
     source: source('l’école. Mots : British Council, fiches « Classroom objects » et « School subjects ».'),
     sources: ['cycle3-2020', 'bck-flashcards-classroom-objects', 'bck-flashcards-school-subjects'],
   },
+  sens: [sens('usage', 'Ces mots t’aident à dialoguer sur un sujet que tu connais bien : l’école.', 'programme-ecole')],
   generate: (rng, level): QuestionDraft => {
     if (level === 1)
       return pickEnglish(
@@ -176,17 +228,20 @@ const school: Skill = {
         SCHOOL_THINGS.slice(0, 7),
         'un objet de classe',
         'Regarde tes affaires. Quel nom anglais as-tu entendu en classe ?',
+        SAY,
       );
     if (level === 2)
       return rng.int(0, 1) === 0
-        ? understand(rng, SCHOOL_THINGS, 'un objet de classe')
-        : understand(rng, SCHOOL_SUBJECTS, 'une matière');
+        ? understand(rng, SCHOOL_THINGS, 'un objet de classe', SAY)
+        : understand(rng, hidden(SCHOOL_SUBJECTS), 'une matière', SAY);
     if (level === 3)
       return rng.int(0, 2) === 0
-        ? writeName(rng, bare(SCHOOL_SUBJECTS), 'une matière')
+        ? writeName(rng, bare(hidden(SCHOOL_SUBJECTS)), 'une matière')
         : writeName(rng, withDeterminer(SCHOOL_THINGS.slice(0, 11)), 'un objet de classe');
     if (level === 4)
-      return rng.int(0, 2) === 0 ? pairs(rng, rng.pick([SCHOOL_THINGS, SCHOOL_SUBJECTS]), 5) : schoolRiddle(rng);
+      return rng.int(0, 2) === 0
+        ? pairs(rng, hidden(rng.pick([SCHOOL_THINGS, SCHOOL_SUBJECTS])), 5, SAY)
+        : schoolRiddle(rng);
     return timetable(rng);
   },
 };
@@ -234,8 +289,12 @@ function heardFood(rng: Rng): QuestionDraft {
     audio: { text: said, lang: 'en-GB' },
     answer,
     traps,
-    hint: 'Écoute bien le dernier mot de la phrase.',
-    steps: [`On entend « ${said} »`, `Réponse : **${w.fr}**`],
+    hint: 'Écoute bien la fin de la phrase, après « I like ».',
+    steps: [
+      'Écoute encore ce qui vient après « I like ».',
+      `Retiens la paire : « ${w.en} », c’est « ${short(w.fr)} ».`,
+      `Choisis **${w.fr}**.`,
+    ],
   };
 }
 
@@ -262,7 +321,12 @@ function likeFood(rng: Rng): QuestionDraft {
       { text: `I’d like ${en}.`, why: '« I’d like » veut dire « je voudrais ». « J’aime » se dit « I like ».' },
     ],
     hint: 'Trois mots : qui, le verbe « aimer », puis l’aliment sans petit mot devant.',
-    steps: ['« J’aime » se dit « I like ».', `L’aliment vient juste après : « ${en} ».`, `Réponse : **${good}.**`],
+    steps: [
+      'Commence par « I like » : cela veut dire « j’aime ».',
+      `Ajoute ensuite l’aliment : « ${en} ».`,
+      'Vérifie qu’il n’y a pas « the » devant l’aliment.',
+      `Écris **${good}.**`,
+    ],
   };
 }
 
@@ -287,6 +351,7 @@ function lunchRead(rng: Rng): QuestionDraft {
         text: wrong.en,
         why: fruit ? `Regarde bien : ${kid} écrit « I don’t like ${plural(wrong)} ».` : `C’est la boisson ${de(mate)}.`,
       },
+      ...(fruit ? [{ text: plural(wrong), why: `${kid} écrit « I don’t like ${plural(wrong)} ».` }] : []),
       {
         text: fruit ? mine.en : loved.en,
         why: `${kid} l’aime, mais ce n’est pas ${fruit ? 'un fruit' : 'une boisson'}.`,
@@ -294,9 +359,10 @@ function lunchRead(rng: Rng): QuestionDraft {
     ],
     hint: `Trouve la ligne ${de(kid)}. Lis ce qui vient après « I like », pas après « I don’t like ».`,
     steps: [
-      `${kid} écrit : « I like ${plural(loved)} and ${mine.en}. »`,
-      `${fruit ? 'Le fruit' : 'La boisson'}, c’est « ${good.fr} ».`,
-      `Réponse : **${good.en}**`,
+      `Trouve la ligne qui commence par « ${kid} ».`,
+      `Lis après « I like » : « ${plural(loved)} and ${mine.en} ».`,
+      `Choisis ${fruit ? 'le fruit' : 'la boisson'} : c’est « ${good.fr} ».`,
+      `Écris **${good.en}**.`,
     ],
   };
 }
@@ -305,12 +371,12 @@ const food: Skill = {
   id: 'acm2-nourriture',
   title: 'La nourriture',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'À manger : bread (pain), cheese (fromage), rice (riz), meat (viande), fish (poisson), cake (gâteau).',
-      'Fruits, légumes et boissons : apple (pomme), strawberry (fraise), carrot, potato (pomme de terre), water (eau), milk (lait).',
-      'Un **faux ami** : en anglais d’Angleterre, chips veut dire « frites ». Les chips, ce sont des crisps.',
+      'À manger : bread (pain), cheese (fromage), rice (riz) ; meat (viande), fish (poisson), cake (gâteau).',
+      'Fruits et boissons : apple (pomme), strawberry (fraise), water (eau), milk (lait) ; légumes : carrot (carotte), potato (pomme de terre).',
+      'Attention au **faux ami** : en anglais d’Angleterre, chips veut dire « frites » ; les chips sont des crisps.',
     ],
     source: source(
       'les besoins quotidiens : la nourriture. Mots : British Council, fiches « Food », « Fruit », « Vegetables » et « Drinks ».',
@@ -326,19 +392,27 @@ const food: Skill = {
       'bc-articles-general',
     ],
   },
+  sens: [sens('usage', 'Avec « like » et « don’t like », tu dis si les choses sont bonnes ou mauvaises.', 'like-dire')],
   generate: (rng, level): QuestionDraft => {
     if (level === 1)
-      return pickEnglish(rng, COMMON_FOOD, 'à table', 'Pense à ton repas. Quel mot anglais as-tu entendu en classe ?');
+      return pickEnglish(
+        rng,
+        COMMON_FOOD,
+        'à table',
+        'Pense à ton repas. Quel mot anglais as-tu entendu en classe ?',
+        SAY,
+      );
     if (level === 2) {
       if (rng.int(0, 2) === 0) return heardFood(rng);
       const [list, kind] = rng.pick(FOOD_LISTS);
-      return understand(rng, list, kind);
+      return understand(rng, hidden(list), kind, SAY);
     }
     if (level === 3) {
       const [list, kind] = rng.pick(FOOD_LISTS);
-      return writeName(rng, withDeterminer(list), kind);
+      return writeName(rng, withDeterminer(hidden(list)), kind);
     }
-    if (level === 4) return rng.int(0, 1) === 0 ? pairs(rng, rng.pick([FOOD, FRUIT, VEGETABLES]), 5) : likeFood(rng);
+    if (level === 4)
+      return rng.int(0, 1) === 0 ? pairs(rng, hidden(rng.pick([FOOD, FRUIT, VEGETABLES])), 5, SAY) : likeFood(rng);
     return lunchRead(rng);
   },
 };
@@ -369,24 +443,55 @@ function someLevel1(rng: Rng): QuestionDraft {
     .filter((x) => x !== good)
     .map((label) => ({ label, why: one ? (label === 'some' ? ONE_WHY : article(item)) : A_WHY }));
   const { answer, traps } = choice(rng, good, wrong);
+  const how = one
+    ? [
+        `Compte : il y a une seule chose, « ${item.one} ».`,
+        item.article === 'an'
+          ? 'Écoute le début du mot : un son de voyelle appelle « an ».'
+          : 'Écoute le début du mot : un son de consonne appelle « a ».',
+      ]
+    : [
+        `Regarde le mot après le trou : « ${many.noun} ».`,
+        'Prends « some » pour plusieurs choses ou ce qu’on ne compte pas.',
+      ];
   return {
     prompt: `Complète : « ${sentence} »`,
     answer,
     traps,
-    hint: 'Y a-t-il une seule chose à compter ? Sinon, plusieurs, ou quelque chose qu’on ne compte pas ?',
-    steps: [one ? article(item) : SOME_WHY, `Réponse : **${sentence.replace('…', good)}**`],
+    hint: 'Regarde le mot après le trou. Y a-t-il une seule chose à compter ?',
+    steps: [...how, `Choisis **${good}** : « ${sentence.replace('…', good)} »`],
   };
 }
 
-function someOrAny(rng: Rng): { sentence: string; good: 'some' | 'any' } {
+/** « de » élidé devant une voyelle : d’eau, d’oranges, d’œufs. */
+const ofFr = (noun: string) => (/^[aeiouœ]/.test(noun) ? `d’${noun}` : `de ${noun}`);
+const UNCOUNTABLE_FR: Readonly<Record<string, string>> = { milk: 'lait', water: 'eau', bread: 'pain', rice: 'riz' };
+
+/** Phrase à trou avec « some » ou « any », et sa traduction (qui impose le sens du trou). */
+function someOrAny(rng: Rng): { sentence: string; good: 'some' | 'any'; fr: string } {
   const no = rng.int(0, 1) === 0;
-  const many = drawMany(rng);
-  const sentence = rng.pick([
-    `There ${no ? (many.be === 'is' ? 'isn’t' : 'aren’t') : many.be} … ${many.noun} in the kitchen.`,
-    `I ${no ? 'haven’t got' : 'have got'} … ${many.noun}.`,
-  ]);
-  return { sentence, good: no ? 'any' : 'some' };
+  const mass = rng.int(0, 1) === 0 ? rng.pick(UNCOUNTABLE) : undefined;
+  const counted = rng.pick(COUNTABLE);
+  const noun = mass?.en ?? counted.many;
+  const be = mass ? 'is' : 'are';
+  const things = no ? ofFr(mass ? (UNCOUNTABLE_FR[mass.en] ?? '') : counted.fr) : (mass?.some ?? `des ${counted.fr}`);
+  const [sentence, fr] = rng.pick([
+    [
+      `There ${no ? (be === 'is' ? 'isn’t' : 'aren’t') : be} … ${noun} in the kitchen.`,
+      `Il ${no ? 'n’y a pas' : 'y a'} ${things} dans la cuisine.`,
+    ],
+    [`I ${no ? 'haven’t got' : 'have got'} … ${noun}.`, `${no ? 'Je n’ai pas' : 'J’ai'} ${things}.`],
+  ] as const);
+  return { sentence, good: no ? 'any' : 'some', fr };
 }
+
+const someSteps = (good: 'some' | 'any', verb: 'Choisis' | 'Écris', sentence: string) => [
+  'Cherche « n’t » dans la phrase anglaise.',
+  good === 'any'
+    ? 'Tu le vois : la phrase dit non, prends « any ».'
+    : 'Tu ne le vois pas : la phrase dit oui, prends « some ».',
+  `${verb} **${good}** : « ${sentence.replace('…', good)} »`,
+];
 
 function someLevel2(rng: Rng): QuestionDraft {
   const { sentence, good } = someOrAny(rng);
@@ -400,22 +505,22 @@ function someLevel2(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'La phrase dit-elle « oui », ou contient-elle « n’t » ?',
-    steps: [why, `Réponse : **${sentence.replace('…', good)}**`],
+    steps: someSteps(good, 'Choisis', sentence),
   };
 }
 
 function someLevel3(rng: Rng): QuestionDraft {
-  const { sentence, good } = someOrAny(rng);
+  const { sentence, good, fr } = someOrAny(rng);
   const why = good === 'any' ? ANY_WHY : SOME_WHY;
   return {
-    prompt: `Écris « some » ou « any » : « ${sentence} »`,
+    prompt: `Écris le petit mot anglais qui manque : « ${sentence} » Cela veut dire : « ${fr} »`,
     answer: { kind: 'text', accepted: [good] },
     traps: [
       { text: good === 'any' ? 'some' : 'any', why },
       { text: 'a', why: A_WHY },
     ],
-    hint: 'Cherche s’il y a « n’t » dans la phrase.',
-    steps: [why, `Réponse : **${sentence.replace('…', good)}**`],
+    hint: 'La phrase dit-elle « oui » ou « non » ? Regarde bien le verbe.',
+    steps: someSteps(good, 'Écris', sentence),
   };
 }
 
@@ -451,7 +556,11 @@ function someAsk(rng: Rng): QuestionDraft {
       { text: 'a', why: A_WHY },
     ],
     hint: 'Ce n’est pas une question pour savoir : tu demandes qu’on te donne quelque chose.',
-    steps: [why, `Réponse : **${sentence.replace('…', 'some')}**`],
+    steps: [
+      'Lis le début : « Can I have » sert à demander quelque chose.',
+      'Garde « some » pour demander, même dans une question.',
+      `Écris **some** : « ${sentence.replace('…', 'some')} »`,
+    ],
   };
 }
 
@@ -467,10 +576,10 @@ function someThree(rng: Rng): QuestionDraft {
     },
     hint: 'Pour chaque trou : une seule chose ? plusieurs ou non comptable ? la phrase avec « n’t » ?',
     steps: [
-      article(one),
-      `« ${many.many} » (pluriel) et « ${liquid.en} » (on ne le compte pas) : « some ».`,
-      ANY_WHY,
-      `Réponse : **${one.article}, some, some, any**`,
+      `Choisis « ${one.article} » devant « ${one.one} » : il y en a un seul.`,
+      `Mets « some » devant « ${many.many} » et devant « ${liquid.en} ».`,
+      `Mets « any » après « haven’t », devant « ${none.en} ».`,
+      `Réponds : **${one.article}, some, some, any**.`,
     ],
   };
 }
@@ -494,7 +603,6 @@ function fridge(rng: Rng): QuestionDraft {
         noun,
         begin: yes ? 'There is' : 'There isn’t',
         small: yes ? 'some' : 'any',
-        why: `« ${noun}: ${yes ? 'yes' : 'no'} » : un nom qu’on ne compte pas, et ${yes ? 'il y en a : « some »' : 'il n’y en a pas : « n’t » puis « any »'}.`,
       };
     }
     const c = at(counted, countable++);
@@ -504,7 +612,6 @@ function fridge(rng: Rng): QuestionDraft {
         noun: c.one,
         begin: 'There is',
         small: c.article,
-        why: `« ${c.one}: 1 » : une seule chose. ${article(c)}`,
       };
     const n = kind === 'many' ? rng.int(2, 6) : 0;
     return {
@@ -512,14 +619,13 @@ function fridge(rng: Rng): QuestionDraft {
       noun: c.many,
       begin: n > 0 ? 'There are' : 'There aren’t',
       small: n > 0 ? 'some' : 'any',
-      why: `« ${c.many}: ${n} » : un pluriel, et ${n > 0 ? 'il y en a : « some »' : 'il n’y en a pas : « n’t » puis « any »'}.`,
     };
   });
   const asked = rng.shuffle(rows);
   const kid = rng.pick(KIDS);
   const parts = asked.flatMap((r, i) => [i === 0 ? '' : ` ${at(asked, i - 1).noun}. `, ' ']);
   return {
-    prompt: `Lis la liste de la cuisine ${de(kid)} (yes ou un nombre = il y en a ; no ou 0 = il n’y en a pas). Pour chaque phrase, choisis le début puis le petit mot. Les phrases parlent, dans l’ordre, de : ${asked.map((r) => r.noun).join(', ')}.`,
+    prompt: `Lis la liste ${de(kid)} (no ou 0 : il n’y en a pas). Choisis le début et le petit mot. Ordre des phrases : ${asked.map((r) => r.noun).join(', ')}.`,
     figure: { kind: 'document', title: 'In the kitchen', lines: rng.shuffle(rows.map((r) => r.line)), credit: WRITTEN },
     answer: {
       kind: 'cloze',
@@ -531,8 +637,10 @@ function fridge(rng: Rng): QuestionDraft {
     },
     hint: 'Pour chaque mot, lis sa ligne : oui ou non ? une seule chose, plusieurs, ou on ne compte pas ?',
     steps: [
-      ...asked.map((r) => `${r.why} **${r.begin} ${r.small} ${r.noun}.**`),
-      `Réponse : **${asked.map((r) => `${r.begin} ${r.small} ${r.noun}`).join('. ')}.**`,
+      'Lis chaque ligne : « is » pour un seul ou sans compter, « are » sinon.',
+      'Ajoute « n’t » et « any » si la ligne dit no ou 0.',
+      'Sinon, mets « a » ou « an » pour un seul, « some » pour le reste.',
+      `Réponds : **${asked.map((r, i) => `${i === 0 ? r.begin : r.begin.toLowerCase()} ${r.small} ${r.noun}`).join(' ; ')}**.`,
     ],
   };
 }
@@ -541,18 +649,19 @@ const someSkill: Skill = {
   id: 'acm2-some',
   title: 'some (et any)',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      '**some** veut dire « du, de la, des » : there is some milk, there are some pears. Dans une phrase avec n’t, on dit any : there isn’t any milk, there aren’t any pears.',
-      'Un **nom indénombrable** ne se compte pas (milk, water, bread, rice) : pas de a devant. Une seule chose comptable : a pear, an apple (an devant un son de voyelle).',
-      'Pour demander ou proposer, on garde souvent some : Can I have some bread, please?',
+      '**some** veut dire « du, de la, des » : there is some milk, there are some pears.',
+      'Avec n’t, dis any : there isn’t any milk ; pour demander poliment, garde some.',
+      'Une seule chose : a pear, an apple ; un **nom indénombrable** (milk, bread) ne prend pas a.',
     ],
     source: source(
       'la grammaire : les quantifieurs. Règles : British Council, « Nouns - countable and uncountable », « Nouns: countable and uncountable » et « Articles ».',
     ),
     sources: ['cycle3-2020', 'bck-countable-uncountable', 'bc-nouns-countable', 'bck-articles'],
   },
+  sens: [sens('usage', 'En anglais, « some » sert souvent à proposer ou à demander quelque chose.', 'some-demande')],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) return someLevel1(rng);
     if (level === 2) return someLevel2(rng);
@@ -592,8 +701,13 @@ function bodySentence(rng: Rng): QuestionDraft {
         ? { text: `It’s got ${p.en}.`, why: 'Il manque « a » : il y en a un seul.' }
         : { text: `It’s got a ${p.en}.`, why: 'Pas de « a » ici : le mot est au pluriel ou ne se compte pas.' },
     ],
-    hint: 'Après « It », pense au « a » de « have got » avec « he » ou « it ». Un seul ou plusieurs : faut-il un petit mot devant ?',
-    steps: ['« Il a » se dit « It’s got ».', `La partie du corps : « ${p.en} ».`, `Réponse : **${good}.**`],
+    hint: 'Quelle forme prend « have » après « it » ? Un seul ou plusieurs ?',
+    steps: [
+      'Commence par « It’s got » : cela veut dire « il a ».',
+      `Cherche le mot du corps : « ${p.en} ».`,
+      singular ? 'Mets « a » devant, car il y en a un seul.' : 'Écris ce mot juste après, sans « a » devant.',
+      `Écris **${good}.**`,
+    ],
   };
 }
 
@@ -621,9 +735,10 @@ function gardenRead(rng: Rng): QuestionDraft {
     ],
     hint: `Deux étapes. Cherche d’abord la phrase avec « ${tree ? 'under' : 'behind'} ». Puis la phrase « next to » qui parle de cet animal.`,
     steps: [
-      `« There is ${one(near)} ${tree ? 'under the tree' : 'behind the house'}. »`,
-      `« There is ${one(target)} next to the ${near.en}. » : « next to » veut dire « à côté de ».`,
-      `Réponse : **${target.en}**`,
+      `Cherche « ${tree ? 'under the tree' : 'behind the house'} » : tu trouves « ${near.en} ».`,
+      `Cherche ensuite la phrase avec « next to the ${near.en} ».`,
+      'Retiens : « next to » veut dire « à côté de ».',
+      `Écris **${target.en}**.`,
     ],
   };
 }
@@ -632,12 +747,12 @@ const animals: Skill = {
   id: 'acm2-animaux',
   title: 'Les animaux',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Petites bêtes : bee (abeille), ant (fourmi), spider (araignée), butterfly (papillon). Aussi : duck (canard), frog (grenouille), owl (hibou).',
-      'Le corps : tail (queue), wings (ailes), beak (bec), fur (fourrure), feathers (plumes), claws (griffes), shell (carapace).',
-      'Pour décrire un animal, utilise **have got** : It’s got wings = il a des ailes.',
+      'Petites bêtes : bee (abeille), ant (fourmi), spider (araignée) ; butterfly (papillon), duck (canard), frog (grenouille), owl (hibou).',
+      'Le corps : tail (queue), wings (ailes), beak (bec), fur (fourrure) ; feathers (plumes), claws (griffes), shell (coquille).',
+      'Pour décrire un animal, utilise **have got** : It’s got wings (il a des ailes).',
     ],
     source: source(
       'l’environnement : les animaux. Mots : British Council, fiches « Bugs », « Birds », « Wild animals » (série 2) et « Animal body parts ».',
@@ -651,6 +766,13 @@ const animals: Skill = {
       'bck-have-got',
     ],
   },
+  sens: [
+    sens(
+      'usage',
+      '« have got » sert à parler de tes affaires, de ta famille et des parties du corps.',
+      'have-got-corps',
+    ),
+  ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1)
       return pickEnglish(
@@ -658,6 +780,7 @@ const animals: Skill = {
         COMMON_CREATURES,
         'une petite bête ou un animal',
         'Imagine cet animal. Quel mot anglais as-tu entendu en classe ou en chanson ?',
+        SAY,
       );
     if (level === 2) {
       const [list, kind] = rng.pick([
@@ -665,10 +788,10 @@ const animals: Skill = {
         [OTHER_ANIMALS, 'un animal'],
         [BODY_PARTS, 'le corps d’un animal'],
       ] as const);
-      return understand(rng, list, kind);
+      return understand(rng, list, kind, SAY);
     }
     if (level === 3) return writeName(rng, withDeterminer(CREATURES), 'un animal');
-    if (level === 4) return rng.int(0, 1) === 0 ? pairs(rng, BODY_PARTS, 5) : bodySentence(rng);
+    if (level === 4) return rng.int(0, 1) === 0 ? pairs(rng, BODY_PARTS, 5, SAY) : bodySentence(rng);
     return gardenRead(rng);
   },
 };
@@ -691,7 +814,6 @@ const DISHES: readonly Dish[] = [
   { en: 'cheese', fr: 'du fromage', the: 'le fromage' },
 ];
 
-const WANT_WHY = '« I’d like » veut dire « je voudrais » : on demande poliment.';
 const LIKE_WHY = '« I like » veut dire « j’aime ». Pour demander, on dit « I’d like ».';
 const OFFER_WHY = '« Would you like…? » propose quelque chose à quelqu’un.';
 
@@ -703,21 +825,25 @@ function likeLevel1(rng: Rng): QuestionDraft {
     { label: `I’ve got some ${d.en}.`, why: '« I’ve got » veut dire « j’ai ».' },
   ]);
   return {
-    prompt: `Quelle phrase dit « Je voudrais ${d.fr} » ?`,
+    prompt: `Choisis la phrase qui dit « Je voudrais ${d.fr} ».`,
     answer,
     traps,
     hint: 'Tu ne dis pas ce que tu aimes ni ce que tu as. Tu demandes.',
-    steps: [WANT_WHY, `Réponse : **${good}**`],
+    steps: [
+      'Lis la phrase française : tu demandes quelque chose.',
+      'Retiens : « I’d like » veut dire « je voudrais ».',
+      `Choisis **${good}**`,
+    ],
   };
 }
 
 function likeLevel2(rng: Rng): QuestionDraft {
   const d = rng.pick(DISHES);
   const forms = [
-    { en: `I’d like some ${d.en}.`, fr: `Je voudrais ${d.fr}.`, why: WANT_WHY },
-    { en: `I like ${d.en}.`, fr: `J’aime ${d.the}.`, why: '« I like » veut dire « j’aime ».' },
-    { en: `Would you like some ${d.en}?`, fr: `Veux-tu ${d.fr} ?`, why: OFFER_WHY },
-    { en: `I’ve got some ${d.en}.`, fr: `J’ai ${d.fr}.`, why: '« I’ve got » veut dire « j’ai ».' },
+    { en: `I’d like some ${d.en}.`, fr: `Je voudrais ${d.fr}.`, start: 'I’d like', mean: 'je voudrais' },
+    { en: `I like ${d.en}.`, fr: `J’aime ${d.the}.`, start: 'I like', mean: 'j’aime' },
+    { en: `Would you like some ${d.en}?`, fr: `Veux-tu ${d.fr} ?`, start: 'Would you like', mean: 'veux-tu' },
+    { en: `I’ve got some ${d.en}.`, fr: `J’ai ${d.fr}.`, start: 'I’ve got', mean: 'j’ai' },
   ];
   const good = rng.pick(forms.slice(0, 3));
   const { answer, traps } = choice(
@@ -730,7 +856,11 @@ function likeLevel2(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Repère les premiers mots : qui parle, et de qui ?',
-    steps: [good.why, `Réponse : **${good.fr}**`],
+    steps: [
+      `Regarde les premiers mots : « ${good.start} ».`,
+      `Retiens : « ${good.start} » veut dire « ${good.mean} ».`,
+      `Choisis **${good.fr}**`,
+    ],
   };
 }
 
@@ -743,7 +873,11 @@ function likeLevel3(rng: Rng): QuestionDraft {
       prompt: `Remets les mots dans l’ordre pour demander à un ami s’il veut ${d.fr}.`,
       answer: { kind: 'order', items, correct: right.map((x) => items.indexOf(x)) },
       hint: 'Dans cette question, le mot pour proposer vient avant la personne.',
-      steps: [OFFER_WHY, `Réponse : **${right.join(' ')}?**`],
+      steps: [
+        'Commence par « Would » : tu proposes quelque chose.',
+        'Place ensuite « you like », puis la fin de la phrase.',
+        `Réponds : **${right.join(' ')}?**`,
+      ],
     };
   }
   if (rng.int(0, 1) === 0) {
@@ -757,7 +891,11 @@ function likeLevel3(rng: Rng): QuestionDraft {
         { text: 'Would you like', why: OFFER_WHY },
       ],
       hint: 'La forme courte de « I would », puis le verbe « like ».',
-      steps: [WANT_WHY, `Réponse : **I’d like some ${d.en}, please.**`],
+      steps: [
+        'Lis la phrase : tu demandes quelque chose poliment.',
+        'Retiens : « I’d like » veut dire « je voudrais ».',
+        `Écris **I’d like** : « I’d like some ${d.en}, please. »`,
+      ],
     };
   }
   return {
@@ -768,7 +906,11 @@ function likeLevel3(rng: Rng): QuestionDraft {
       { text: 'Are', why: '« Are » est le verbe être : il ne va pas avec « like » ici.' },
     ],
     hint: 'Le mot qui, avec « I », se raccourcit en « ’d ».',
-    steps: [OFFER_WHY, `Réponse : **Would you like some ${d.en}?**`],
+    steps: [
+      'Lis la consigne : tu proposes quelque chose à un ami.',
+      'Retiens la formule qui propose : « Would you like ».',
+      `Écris **Would** : « Would you like some ${d.en}? »`,
+    ],
   };
 }
 
@@ -780,15 +922,27 @@ function likeLevel4(rng: Rng): QuestionDraft {
     prompt: `Tu es à table. Écris en anglais, avec « like » : « Je voudrais ${d.fr}, s’il te plaît. »`,
     answer: {
       kind: 'text',
-      accepted: full(starts.flatMap((s) => [`${s} some ${d.en}, please`, `${s} some ${d.en} please`])),
+      accepted: full(
+        starts.flatMap((s) => [
+          `${s} some ${d.en}, please`,
+          `${s} some ${d.en} please`,
+          `Please, ${s} some ${d.en}`,
+          `Please ${s} some ${d.en}`,
+        ]),
+      ),
     },
     traps: [
       { text: `I like some ${d.en}, please.`, why: LIKE_WHY },
       { text: `I’d some ${d.en}, please.`, why: 'Il manque « like » après « I’d ».' },
       { text: `I’d like any ${d.en}, please.`, why: 'Quand on demande, on prend « some ».' },
     ],
-    hint: 'Quatre parties : « je voudrais », le petit mot pour « du », l’aliment, puis le mot poli.',
-    steps: [WANT_WHY, 'Pour « du, de la, des » : « some ».', `Réponse : **${good}.**`],
+    hint: 'Dis « je voudrais », la quantité, l’aliment, puis le mot poli.',
+    steps: [
+      'Commence par « I’d like » : « je voudrais ».',
+      `Ajoute « some ${d.en} » : « ${d.fr} ».`,
+      'Termine par « please » : « s’il te plaît ».',
+      `Écris **${good}.**`,
+    ],
   };
 }
 
@@ -805,16 +959,16 @@ function cafe(rng: Rng): QuestionDraft {
         ['some ', '', ...(wanted.en === 'cake' ? ['a '] : [])].map((small) => `${s} ${small}${wanted.en}`),
       ),
     },
-    step: `« ${wanted.en}: yes » : on en veut. **I’d like some ${wanted.en}, please.**`,
+    step: `Cherche « yes » : commande « ${wanted.en} » avec « I’d like some ».`,
   };
   const offer = {
     parts: ['You, to your friend: ', ` some ${offered.en}?`],
     blank: { mode: 'text' as const, accepted: ['Would you like'] },
-    step: `« ${offered.en}: ask your friend » : on propose. **Would you like some ${offered.en}?**`,
+    step: `Cherche « ask your friend » : propose « ${offered.en} » avec « Would you like ».`,
   };
   const [a, b] = rng.shuffle([order, offer]) as [typeof order | typeof offer, typeof order | typeof offer];
   return {
-    prompt: `Tu es au café avec un ami. Lis la liste (yes = tu en veux, no = tu n’en veux pas, ask your friend = propose-le à ton ami). ${a === order ? 'Commande d’abord, puis propose à ton ami' : 'Propose d’abord à ton ami, puis commande'}. Complète en anglais, avec « like » : écris la demande en entier (avec l’aliment) et la proposition.`,
+    prompt: `Au café avec un ami, lis ta liste (yes : tu en veux ; no : non ; ask your friend : propose). ${a === order ? 'Commande avec l’aliment, puis propose' : 'Propose, puis commande avec l’aliment'}, en anglais avec « like ».`,
     figure: { kind: 'document', title: 'My list', lines, credit: WRITTEN },
     answer: {
       kind: 'cloze',
@@ -822,7 +976,7 @@ function cafe(rng: Rng): QuestionDraft {
       blanks: [a.blank, b.blank],
     },
     hint: 'Pour demander : « je voudrais ». Pour proposer à ton ami : la question avec « you ». Lis bien yes, no et ask.',
-    steps: [a.step, b.step, `Réponse : **${[a, b].map((x) => at(x.blank.accepted, 0)).join(' / ')}**`],
+    steps: [a.step, b.step, `Écris **${[a, b].map((x) => at(x.blank.accepted, 0)).join(' / ')}**.`],
   };
 }
 
@@ -830,18 +984,19 @@ const idLike: Skill = {
   id: 'acm2-id-like',
   title: 'I’d like',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
       '**I’d like** (= I would like) veut dire « je voudrais » : I’d like some cake, please.',
-      'Pour proposer : Would you like a drink? Pour demander ce qu’on veut : What would you like?',
-      'Attention : I like cake = j’aime le gâteau. I’d like some cake = je voudrais du gâteau.',
+      'Pour proposer, demande : Would you like a drink?',
+      'Attention : I like cake = j’aime le gâteau ; I’d like some cake = je voudrais du gâteau.',
     ],
     source: source(
       'accepter ou refuser une proposition, dire ce qu’on veut. Formules : British Council, « will and would », « Ordering food in a café », « Like and don’t like » et « Have got ».',
     ),
     sources: ['cycle3-2020', 'bc-will-would', 'bc-teens-cafe', 'bck-like', 'bck-have-got'],
   },
+  sens: [sens('usage', '« I’d like » sert à dire ce que tu veux, ou ce que tu veux faire.', 'would-like-vouloir')],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) return likeLevel1(rng);
     if (level === 2) return likeLevel2(rng);
