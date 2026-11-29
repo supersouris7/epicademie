@@ -80,6 +80,11 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'a4-comparatif',
+  'a4-superlatif',
+  'a4-as-as',
+  'a4-degres',
+  'a4-partitifs',
   'fcm1-types-phrases',
   'fcm1-poser-question',
   'fcm1-forme-negative',
@@ -172,6 +177,11 @@ const REPRISES = [
   'fcm1-sens-mot-texte',
   'fcm1-ordre-recit',
   'fcm1-consigne-document',
+  'fcm2-constituants-phrase',
+  'fcm2-sujet-inverse',
+  'fcm2-cod-coi',
+  'fcm2-attribut-ou-objet',
+  'fcm2-circonstanciels-temps-lieu-cause',
 ];
 
 describe('détecteur : catalogue', () => {

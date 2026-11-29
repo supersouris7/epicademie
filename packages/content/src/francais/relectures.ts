@@ -226,4 +226,15 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f6-ruses-theatre', version: 1, lot: 'fr-6e-10', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f6-recits-aventure', version: 1, lot: 'fr-6e-10', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f6-monstres-heros', version: 1, lot: 'fr-6e-10', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-constituants-phrase', version: 2, lot: 'rp-fr-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-sujet-inverse', version: 2, lot: 'rp-fr-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-cod-coi', version: 2, lot: 'rp-fr-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-attribut-ou-objet', version: 2, lot: 'rp-fr-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  {
+    skillId: 'fcm2-circonstanciels-temps-lieu-cause',
+    version: 2,
+    lot: 'rp-fr-cm2-01',
+    date: '2026-11-29',
+    verdict: 'ok',
+  },
 ];
