@@ -60,8 +60,8 @@ const LOOK: Readonly<Record<Exclude<PluralRule, 'irregulier'>, string>> = {
 const pluralSteps = (n: Noun, verb: 'Choisis' | 'Écris') => [
   `Lis « ${n.one} » (${n.fr}). Imagine-en plusieurs.`,
   n.rule === 'irregulier'
-    ? 'Cherche ce mot parmi les irréguliers. Il change au pluriel.'
-    : `${LOOK[n.rule]} Ensuite, ${ending(n)}.`,
+    ? 'Retiens : ce mot est irrégulier. Il change au pluriel.'
+    : `${/[aeiou]y$/.test(n.one) ? 'Repère la voyelle juste devant le y.' : LOOK[n.rule]} Ensuite, ${ending(n)}.`,
   `${verb} **${n.many}**.`,
 ];
 
@@ -150,7 +150,7 @@ const plural: Skill = {
         prompt: `Écris le pluriel de « ${n.one} » (${n.fr}).`,
         answer: { kind: 'text', accepted: [n.many] },
         traps: pluralTraps(n),
-        hint: 'Regarde la fin du mot : un y, un s, un x, un o ?',
+        hint: 'Regarde la fin du mot : y, s, x, o, ch ou sh ?',
         steps: pluralSteps(n, 'Écris'),
       };
     }
@@ -202,7 +202,7 @@ const soundOf = (x: 'a' | 'an') => (x === 'an' ? 'voyelle' : 'consonne');
 const listen = (w: ArticleWord) => `Écoute le début de « ${w.word} » : son de ${soundOf(w.article)}.`;
 /** Ce que l’élève écoute dans un cas qui piège. */
 const trickyListen = (w: ArticleWord) => {
-  if (w.word === 'hour') return 'Écoute : le h reste muet. Retiens un son de voyelle.';
+  if (w.word === 'hour') return 'Écoute : on n’entend pas le h. Retiens un son de voyelle.';
   if (w.word === 'university') return 'Écoute le début, comme « you ». Retiens un son de consonne.';
   return `Écoute son premier son : une ${soundOf(w.article)}.`;
 };
@@ -214,7 +214,7 @@ const articles: Skill = {
   version: 2,
   lesson: {
     memo: [
-      'Un **article** précède le nom : la première fois, **a** ou **an** (« un », « une »).',
+      'Un **article** se met avant le nom : la première fois, **a** ou **an** (« un », « une »).',
       'Écoute le son qui suit : a teacher (son de **consonne**), an idea (son de **voyelle**).',
       'Quand tu reparles de la chose, écris **the** : a bird → the bird.',
     ],
@@ -286,7 +286,7 @@ const articles: Skill = {
       const w = rng.pick(ARTICLE_TRICKY);
       return {
         prompt: `Écris « a » ou « an » : « … ${w.word} » (${w.fr}).`,
-        answer: { kind: 'text', accepted: [w.article, `${w.article} ${w.word}`] },
+        answer: { kind: 'text', accepted: full([w.article, `${w.article} ${w.word}`]) },
         traps: [
           { text: otherArticle(w.article), why: w.why },
           { text: `${otherArticle(w.article)} ${w.word}`, why: w.why },
@@ -392,8 +392,8 @@ function demonstrativeCloze(rng: Rng): QuestionDraft {
     },
     hint: '« here » veut dire « ici ». « over there » veut dire « là-bas ».',
     steps: [
-      `Repère « ${place(nearFirst)} » après « ${a.one} » : utilise « ${x ?? ''} ».`,
-      `Repère « ${place(!nearFirst)} » après « ${b.one} » : utilise « ${y ?? ''} ».`,
+      `Repère « ${place(nearFirst)} » après « ${a.one} » : c’est ${nearFirst ? 'près' : 'loin'}, utilise « ${x ?? ''} ».`,
+      `Repère « ${place(!nearFirst)} » après « ${b.one} » : c’est ${nearFirst ? 'loin' : 'près'}, utilise « ${y ?? ''} ».`,
       `Écris **${cap(x ?? '')}, ${cap(y ?? '')}**.`,
     ],
   };
@@ -649,13 +649,13 @@ function adjectiveLevel5(rng: Rng): QuestionDraft {
   const good = `${number} ${g.size.en} ${g.colour.en} ${g.thing.many}`;
   const lines = kids.map((k, j) => {
     const x = at(groups, j);
-    return `${k}: I’ve got ${at(counts, j)[1]} ${x.thing.many}. They are ${x.size.en}. They are ${x.colour.en}.`;
+    return `${k}: I’ve got ${at(counts, j)[1]} ${x.thing.many}. They are ${x.colour.en}. They are ${x.size.en}.`;
   });
   const elided = /^[AEIOU]/.test(kid);
   const who = elided ? `qu’${kid}` : `que ${kid}`;
   const of = elided ? `d’${kid}` : `de ${kid}`;
   return {
-    prompt: `Lis les messages. Écris en un seul groupe de mots anglais ce ${who} possède.`,
+    prompt: `Lis les messages. Écris en anglais, avec le nombre, ce ${who} possède. Fais un seul groupe de mots.`,
     figure: { kind: 'document', title: 'What have you got?', lines, credit: 'Écrit pour l’exercice.' },
     answer: { kind: 'text', accepted: bigForms(count, g) },
     traps: groupTraps(number, g),
@@ -677,7 +677,7 @@ const adjective: Skill = {
   lesson: {
     memo: [
       'L’**adjectif** décrit et se place avant le nom : old films (de vieux films).',
-      'Il ne prend jamais de s, et la taille passe avant la couleur.',
+      'Il ne prend jamais de s, et la taille précède la couleur : a big blue ball.',
       'Après le verbe **be**, il suit le verbe : That building is tall.',
     ],
     source: source('Règles : British Council, LearnEnglish Kids, « Adjectives » ; LearnEnglish, « Noun phrases ».'),

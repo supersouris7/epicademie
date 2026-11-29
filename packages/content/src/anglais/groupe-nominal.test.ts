@@ -153,7 +153,9 @@ describe('anglais cm2 : le groupe nominal', () => {
       const kid = /qu(?:e |’)([A-Z]\w+) possède/.exec(q.prompt)?.[1] ?? '';
       const line = q.figure.lines.find((l) => l.startsWith(`${kid}:`)) ?? '';
       const [number, size, colour, noun] = (q.answer.accepted[0] ?? '').split(' ');
-      expect(line).toBe(`${kid}: I’ve got ${number} ${noun}. They are ${size}. They are ${colour}.`);
+      // La couleur est dite avant la taille : l’élève doit appliquer l’ordre, pas recopier celui du message.
+      expect(line).toBe(`${kid}: I’ve got ${number} ${noun}. They are ${colour}. They are ${size}.`);
+      expect(q.prompt).toContain('avec le nombre');
     }
   });
 
