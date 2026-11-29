@@ -180,4 +180,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'acm2-articles', version: 2, lot: 'rp-an-cm2-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'acm2-this-that', version: 2, lot: 'rp-an-cm2-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'acm2-adjectif', version: 2, lot: 'rp-an-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-there-is', version: 2, lot: 'rp-an-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-prepositions', version: 2, lot: 'rp-an-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-maison', version: 2, lot: 'rp-an-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-ville', version: 2, lot: 'rp-an-cm2-02', date: '2026-11-29', verdict: 'ok' },
 ];

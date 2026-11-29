@@ -272,7 +272,7 @@ export const HOUSE_RIDDLES: readonly Riddle[] = [
   { en: 'roof', clue: 'Il couvre le haut de la maison et la protège de la pluie.' },
   { en: 'wardrobe', clue: 'C’est le grand meuble où l’on suspend les vêtements.' },
   { en: 'armchair', clue: 'C’est un siège confortable avec des bras, pour une seule personne.' },
-  { en: 'bookcase', clue: 'C’est un meuble à étagères pour ranger les livres.' },
+  { en: 'bookcase', clue: 'C’est un meuble à étagères pour ranger les livres.', also: ['bookshelves'] },
   { en: 'shower', clue: 'Tu t’y laves debout, sous l’eau qui tombe.' },
 ];
 

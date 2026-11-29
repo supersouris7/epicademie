@@ -255,9 +255,9 @@ const thereIs: Skill = {
   version: 2,
   lesson: {
     memo: [
-      'Pour une chose, « il y a » se dit **there is** : There is a cat.',
-      'Pour plusieurs choses, dis **there are** : There are two cats.',
-      'Question : commence par « Is there » ; pour dire non, ajoute « n’t » au verbe.',
+      'Une chose : **there is** a cat ; plusieurs : **there are** two cats.',
+      'Question : commence par « Is there » (une) ou « Are there » (plusieurs).',
+      'Non : « There isn’t a cat » ou « There aren’t any cats ».',
     ],
     source: source('Règles : British Council, LearnEnglish, « Using there is and there are ».'),
     sources: ['cycle3-2020', 'bc-there-is'],
@@ -528,8 +528,8 @@ function houseLevel5(rng: Rng): QuestionDraft {
     })),
     hint: 'Cherche les objets et les actions. Qu’est-ce qu’on fait à cet endroit ?',
     steps: [
-      'Lis chaque ligne et repère les objets.',
-      'Cherche ce qu’on fait à cet endroit.',
+      `Lis « ${room.lines[0]} » : repère les objets.`,
+      `Lis « ${room.lines.find((l) => l.endsWith(' here.'))} » : que fait-on là ?`,
       `Écris **${good.en}** (${good.fr}).`,
     ],
   };
@@ -544,7 +544,7 @@ const house: Skill = {
     memo: [
       'Les **pièces** : bedroom (chambre), kitchen (cuisine), bathroom (salle de bains), living room (salon).',
       'Les **meubles** : bed (lit), sofa (canapé), wardrobe (armoire), armchair (fauteuil), fridge (frigo).',
-      'Dehors et autour : garden (jardin), door (porte), window (fenêtre), stairs (escalier), roof (toit).',
+      'Retiens aussi : garden (jardin), door (porte), window (fenêtre), stairs (escalier), roof (toit).',
     ],
     source: source('Mots : British Council, LearnEnglish Kids, fiches « Home » et « Furniture ».'),
     sources: ['cycle3-2020', 'bck-flashcards-home', 'bck-flashcards-furniture'],
@@ -584,7 +584,7 @@ function townLevel5(rng: Rng): QuestionDraft {
     `The ${back} is behind the ${middle}.`,
   ]);
   return {
-    prompt: `Lis le plan. Un lieu est entre « the ${a} » et « the ${b} ». Quel lieu est ${relation} lui ? Écris-le en anglais.`,
+    prompt: `Lis les phrases sur la ville. Un lieu est entre « the ${a} » et « the ${b} ». Quel lieu est ${relation} lui ? Écris-le en anglais.`,
     figure: { kind: 'document', title: 'In my town', lines, credit: 'Écrit pour l’exercice.' },
     answer: { kind: 'text', accepted: withArticle(target) },
     traps: [middle, opposite ? back : across, a].map((en) => ({
@@ -599,7 +599,7 @@ function townLevel5(rng: Rng): QuestionDraft {
       `Cherche « between » : le lieu du milieu est « ${middle} ».`,
       `Lis la phrase avec « ${opposite ? 'opposite' : 'behind'} the ${middle} ».`,
       `Retiens : « ${opposite ? 'opposite' : 'behind'} » veut dire « ${relation} ».`,
-      `Écris **${target.en}**.`,
+      `Écris le lieu au début de cette phrase : **${target.en}**.`,
     ],
   };
 }
@@ -613,12 +613,18 @@ const town: Skill = {
     memo: [
       'En ville : school (école), library (bibliothèque), park (parc), street (rue), bank (banque).',
       'Retiens : town hall (mairie), train station (gare), factory (usine), bridge (pont).',
-      'Attention au **faux ami** : « library » n’est pas la librairie, « a bookshop ».',
+      'Attention au **faux ami** : « library » veut dire bibliothèque ; librairie se dit « bookshop ».',
     ],
     source: source('Mots : British Council, LearnEnglish Kids, fiches « Places in a town ».'),
     sources: ['cycle3-2020', 'bck-flashcards-town', 'bc-prepositions-place'],
   },
-  sens: [sens('usage', 'En langues, la ville fait aussi parler des espaces verts et de l’habitat.', 'programme-ville')],
+  sens: [
+    sens(
+      'usage',
+      'En langues, parler de la ville, c’est aussi parler des espaces verts et des logements.',
+      'programme-ville',
+    ),
+  ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1)
       return pickEnglish(
