@@ -83,9 +83,9 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       prompt: d.q,
       answer,
       traps: tr,
-      hint: 'Cherche ce qui donne des consignes.',
+      hint: 'Cherche ce qui dit quoi faire.',
       steps: [
-        'Cherche la réponse qui parle de consignes.',
+        'Cherche la réponse qui dit quoi faire, pas une pièce.',
         'Pense à un robot : « avance », puis « tourne ».',
         `Choisis : **${d.bon}**.`,
       ],
@@ -162,7 +162,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     prompt: x.q,
     answer,
     traps: tr,
-    hint: 'Repense aux mots du mémo. Comment donne-t-on des consignes au robot ?',
+    hint: 'Pense à la façon dont on donne des consignes au robot.',
     steps: [...x.etapes, `Choisis : **${x.bon}**.`],
     targetSeconds: 30,
   };

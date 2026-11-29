@@ -101,10 +101,22 @@ const niveau2 = (rng: Rng): QuestionDraft => {
 
 const PHRASES = [
   {
-    phrase: 'En classe, pour ton circuit électrique, tu utilises une … .',
+    phrase: 'En classe, l’électricité de ton circuit vient d’une … .',
     bon: 'pile',
-    accepted: ['pile', 'une pile', 'la pile', 'pile électrique', 'batterie', 'une batterie'],
-    faux: [['prise', 'La prise donne le courant de la maison, qui peut tuer.']],
+    accepted: [
+      'pile',
+      'une pile',
+      'la pile',
+      'pile électrique',
+      'batterie',
+      'une batterie',
+      'photopile',
+      'une photopile',
+    ],
+    faux: [
+      ['prise', 'La prise donne le courant de la maison, qui peut tuer.'],
+      ['lampe', 'La lampe reçoit l’électricité. Cherche ce qui la fournit.'],
+    ],
     etapes: [
       'Cherche la source d’électricité sans danger de la classe.',
       'Pense à l’objet qu’on glisse dans un jouet.',
@@ -141,7 +153,23 @@ const PHRASES = [
   {
     phrase: 'Tu vois un fil abîmé : ne le touche pas et préviens un … .',
     bon: 'adulte',
-    accepted: ['adulte', 'un adulte', 'grand', 'parent', 'un parent', 'professeur', 'maître'],
+    accepted: [
+      'adulte',
+      'un adulte',
+      'grand',
+      'parent',
+      'un parent',
+      'professeur',
+      'un professeur',
+      'maître',
+      'un maître',
+      'enseignant',
+      'un enseignant',
+      'instituteur',
+      'un instituteur',
+      'électricien',
+      'un électricien',
+    ],
     faux: [['copain', 'Un copain ne peut pas réparer. Cherche une grande personne.']],
     etapes: ['Cherche qui peut agir sans danger.', 'Pense à une grande personne près de toi.'],
   },
@@ -236,6 +264,8 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         'électrisation',
         'une électrisation',
         'l’électrisation',
+        'electrisation',
+        'une electrocution',
       ],
       faux: [
         [
@@ -328,7 +358,7 @@ export const securiteElectrique: Skill = {
   sens: [
     {
       type: 'usage',
-      text: 'Cette leçon te rend attentif aux risques électriques de la maison.',
+      text: 'Cette leçon t’aide à repérer les risques électriques de la maison.',
       source: PROGRAMME,
       citation:
         'L’étude des phénomènes électriques s’accompagne d’une sensibilisation des élèves aux risques électriques domestiques.',

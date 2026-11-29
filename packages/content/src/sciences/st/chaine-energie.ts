@@ -108,7 +108,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
   const faux = rng
     .shuffle(autres(m.arrivee).filter((f) => f !== 'electrique'))
     .slice(0, 2)
-    .map((f) => ({ label: NOM[f], why: `${maj(NOM[f])} n’est pas ce que l’on obtient à la fin. ${m.etapes[1]}` }));
+    .map((f) => ({ label: NOM[f], why: `L’${NOM[f]} n’est pas celle de la fin. ${m.etapes[1]}` }));
   const { answer, traps: tr } = choice(rng, bon, faux);
   return {
     prompt: `${m.situation} Quelle forme d’énergie obtient-on à la fin ?`,
@@ -208,7 +208,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     'potentielle',
     'énergie potentielle',
     'l’énergie potentielle',
+    'l’énergie potentielle de pesanteur',
     'énergie potentielle de pesanteur',
+    'energie potentielle',
   ];
   const accepted = bon === 'pesanteur' ? [...variantes(bon), ...potentielle] : variantes(bon);
   const { answer, traps: tr } = saisie(accepted, [
@@ -217,6 +219,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ),
     ['lumière', 'Tu as vu l’effet ! Écris maintenant le nom de cette forme d’énergie.'],
     ['mouvement', 'Tu as vu l’effet ! Écris maintenant le nom de cette forme d’énergie.'],
+    ...(bon === 'cinetique' ? ['de mouvement', 'énergie de mouvement', 'l’énergie de mouvement'] : []).map(
+      (v) => [v, 'C’est bien celle du mouvement ! Retrouve son autre nom dans la leçon.'] as const,
+    ),
   ]);
   return {
     prompt: `${m.situation} Quelle forme d’énergie y a-t-il ${debut ? 'au départ' : 'à la fin'} ? Écris son nom.`,
@@ -316,7 +321,7 @@ export const chaineEnergie: Skill = {
   sens: [
     {
       type: 'usage',
-      text: 'On étudie l’énergie avec les transports, l’électricité et les appareils de la maison.',
+      text: 'Tu rencontres l’énergie dans les transports, la production d’électricité et à la maison.',
       source: PROGRAMME,
       citation:
         'par le biais de leurs conversions et de leurs transferts dans des contextes concrets : moyens de transport, production d’électricité, applications domestiques',

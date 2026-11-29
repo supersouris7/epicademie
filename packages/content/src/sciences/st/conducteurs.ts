@@ -180,7 +180,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       steps: [
         'Relie d’abord le conducteur et l’isolant.',
         'Place ensuite la gaine, la pile et la lampe.',
-        'Vérifie : **le conducteur laisse passer ; l’isolant bloque ; la gaine entoure le fil**.',
+        'Vérifie : **conducteur : laisse passer ; isolant : bloque ; gaine : entoure ; pile : fournit ; lampe : éclaire**.',
       ],
       targetSeconds: 60,
     };
@@ -210,7 +210,15 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   const q = rng.pick([
     {
       prompt: 'Comment s’appelle un matériau qui s’oppose au passage du courant électrique ?',
-      bon: ['isolant', 'un isolant', 'matériau isolant', 'un matériau isolant'],
+      bon: [
+        'isolant',
+        'un isolant',
+        'l’isolant',
+        'matériau isolant',
+        'un matériau isolant',
+        'isolant électrique',
+        'un isolant électrique',
+      ],
       faux: [
         ['conducteur', 'Un conducteur fait le contraire : le courant le parcourt.'],
         ['un conducteur', 'Un conducteur fait le contraire : le courant le parcourt.'],
@@ -220,7 +228,15 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     },
     {
       prompt: 'Comment s’appelle un matériau qui peut être parcouru par le courant électrique ?',
-      bon: ['conducteur', 'un conducteur', 'matériau conducteur', 'un matériau conducteur'],
+      bon: [
+        'conducteur',
+        'un conducteur',
+        'le conducteur',
+        'matériau conducteur',
+        'un matériau conducteur',
+        'conducteur électrique',
+        'un conducteur électrique',
+      ],
       faux: [
         ['isolant', 'Un isolant fait le contraire : il bloque le courant.'],
         ['un isolant', 'Un isolant fait le contraire : il bloque le courant.'],
@@ -230,7 +246,17 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     },
     {
       prompt: 'Comment s’appelle l’enveloppe isolante qui entoure un fil électrique ?',
-      bon: ['gaine', 'la gaine', 'une gaine', 'gaine isolante', 'la gaine isolante', 'une gaine isolante'],
+      bon: [
+        'gaine',
+        'la gaine',
+        'une gaine',
+        'gaine isolante',
+        'la gaine isolante',
+        'une gaine isolante',
+        'gaine plastique',
+        'gaine en plastique',
+        'la gaine en plastique',
+      ],
       faux: [
         ['isolateur', 'Un isolateur est une pièce qui isole un conducteur. L’enveloppe du fil porte un autre nom.'],
         ['isolant', 'Oui, elle isole ! Cherche maintenant le nom précis de cette enveloppe.'],
@@ -323,7 +349,7 @@ export const conducteurs: Skill = {
   sens: [
     {
       type: 'savais-tu',
-      text: 'Il existe des isolateurs en porcelaine, qui servent à isoler du sol.',
+      text: 'Un moteur peut être isolé du sol par des isolateurs en porcelaine.',
       source: 'cnrtl-isolateur',
       citation: 'isolé du sol par des isolateurs en porcelaine',
     },
