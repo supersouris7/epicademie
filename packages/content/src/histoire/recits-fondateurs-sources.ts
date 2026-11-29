@@ -79,7 +79,9 @@ export const PREUVES = {
   peuplement: eduscol(
     'L’archéologie indique un peuplement du site de Rome dès le Xe siècle av. J.-C., avec une transformation importante au VIIIe siècle avant notre ère',
   ),
-  muraille: eduscol('La découverte en 1988 par l’archéologue Andrea Carandini d’une muraille du VIIIe siècle'),
+  muraille: eduscol(
+    'La découverte en 1988 par l’archéologue Andrea Carandini d’une muraille du VIIIe siècle vite baptisée « muraille de Romulus »',
+  ),
   virgile: eduscol('un motif littéraire avec l’Énéide de Virgile'),
   heritiers: eduscol('la volonté romaine d’apparaître comme les successeurs légitimes de la puissance grecque'),
   glorification: eduscol(

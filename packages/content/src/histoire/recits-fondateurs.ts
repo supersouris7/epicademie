@@ -64,9 +64,9 @@ const cites: NotionGuidee = {
   title: 'Le monde des cités grecques',
   sens: SENS_CITES,
   memo: [
-    'Au Ier millénaire avant notre ère, le monde grec est **morcelé** en **cités** rivales ; leurs habitants partagent pourtant un même sang, une même langue, des **sanctuaires** et des mœurs semblables.',
-    'Les **épopées** l’Iliade et l’Odyssée sont attribuées à Homère, que Platon appelle l’éducateur de la Grèce ; l’Iliade raconte la dernière année du siège de Troie, qui aurait duré dix ans ; l’Odyssée raconte le retour d’Ulysse à Ithaque ; ces poèmes viennent de la tradition orale ; un **aède** est un poète qui chante ses œuvres ; vers 800 avant notre ère, les Grecs adoptent l’**alphabet** phénicien et ajoutent des voyelles ; vers 650, l’écrit entre dans la cité.',
-    'Des sanctuaires **panhelléniques** rassemblent les Grecs : à Olympie, jeux dès 776, avec des **trêves** et des concurrents grecs ; à Delphes, la **Pythie** est la prêtresse du dieu Apollon ; au Ve siècle, c’est l’Athènes de Périclès.',
+    'Au Ier millénaire avant notre ère, le monde grec est **morcelé** en **cités** rivales ; elles partagent un même sang, une même langue et des **sanctuaires** **panhelléniques** : à Olympie, jeux dès 776 avec des **trêves** ; à Delphes, la **Pythie** sert le dieu Apollon.',
+    'Homère, « éducateur de la Grèce » selon Platon, passe pour l’auteur de deux **épopées** : l’Iliade raconte la dernière année du siège de Troie, qui aurait duré dix ans ; l’Odyssée raconte le retour d’Ulysse à Ithaque ; un **aède** est un poète qui chante ses œuvres.',
+    'Retiens ces repères : vers 800 avant notre ère, les Grecs adoptent l’**alphabet** phénicien et ajoutent des voyelles ; vers 650, l’écrit entre dans la cité ; au Ve siècle, c’est l’Athènes de Périclès.',
   ],
   faits: [
     fait(P.morcele, {
@@ -81,8 +81,8 @@ const cites: NotionGuidee = {
         ['en provinces dirigées depuis Rome', 'La domination romaine est bien plus tardive.'],
       ),
       gap: [
-        'Le monde grec est politiquement ',
-        ' en cités rivales.',
+        'Les Grecs ne forment pas un seul État : politiquement, leur monde est ',
+        '.',
         [
           'morcelé',
           'morcele',
@@ -98,6 +98,8 @@ const cites: NotionGuidee = {
           'separe',
           'découpé',
           'decoupe',
+          'désuni',
+          'desuni',
         ],
       ],
       indice: 'Imagine plusieurs petits États voisins : forment-ils un seul pays ?',
@@ -137,7 +139,7 @@ const cites: NotionGuidee = {
       ],
     }),
     fait(P.olympie, {
-      q: 'Dans quel sanctuaire des jeux sont-ils institués dès 776 avant notre ère ?',
+      q: 'Dès 776 avant notre ère, dans quel sanctuaire organise-t-on des jeux ?',
       a: 'à Olympie',
       wrong: wrong(
         ['à Delphes', 'Delphes est le sanctuaire d’Apollon et de la Pythie.'],
@@ -232,8 +234,15 @@ const cites: NotionGuidee = {
   ),
   libres: [
     libre(P.olympie, {
-      q: 'Dans quel sanctuaire des jeux sont-ils institués dès 776 avant notre ère ?',
-      accepted: ['Olympie', 'à Olympie', 'a Olympie', 'le sanctuaire d’Olympie', 'sanctuaire d’Olympie'],
+      q: 'Dès 776 avant notre ère, dans quel sanctuaire organise-t-on des jeux ?',
+      accepted: [
+        'Olympie',
+        'à Olympie',
+        'a Olympie',
+        'le sanctuaire d’Olympie',
+        'sanctuaire d’Olympie',
+        'au sanctuaire d’Olympie',
+      ],
       erreurs: [
         ['Delphes', 'Delphes est le sanctuaire d’Apollon et de la Pythie.'],
         ['Athènes', 'Athènes est une cité ; les jeux olympiques sont institués dans un sanctuaire.'],
@@ -405,6 +414,8 @@ const cites: NotionGuidee = {
             'eclate',
             'séparé',
             'separe',
+            'désuni',
+            'desuni',
           ],
           erreurs: [
             ['uni', 'Si un seul pouvoir gouvernait, les cités ne se combattraient pas ainsi.'],
@@ -510,7 +521,7 @@ export const REPERES_ROME: readonly Repere[] = [
 
 const SENS_ROME: Sens = {
   type: 'histoire',
-  text: 'En 1988, un archéologue découvre une muraille du VIIIe siècle, vite baptisée « muraille de Romulus ».',
+  text: 'Une muraille ancienne découverte en 1988 a vite été baptisée « muraille de Romulus ».',
   source: 'eduscol-6e-recits-fondateurs',
   citation: P.muraille.quote,
 };
@@ -562,10 +573,7 @@ const rome: NotionGuidee = {
       ),
       gap: ['La légende place la fondation de Rome en ', ' avant notre ère.', ['753', '-753']],
       indice: 'La date est au VIIIe siècle avant notre ère.',
-      etapes: [
-        'Pense au VIIIe siècle avant notre ère.',
-        'Écarte les années des jeux d’Olympie et de la prise de Jérusalem.',
-      ],
+      etapes: ['Pense au VIIIe siècle avant notre ère.', 'Retiens que la légende donne même le jour : le 21 avril.'],
     }),
     fait(P.remus, {
       q: 'Dans la légende, qui est le frère jumeau tué par Romulus ?',
@@ -694,7 +702,7 @@ const rome: NotionGuidee = {
       ],
     }),
     libre(P.mythe, {
-      q: 'Comment appelle-t-on un récit de faits imaginaires, transmis par la tradition ?',
+      q: 'Le récit de la louve et des jumeaux est imaginaire, transmis par la tradition. Comment appelle-t-on ce genre de récit ?',
       accepted: ['mythe', 'un mythe', 'le mythe', 'légende', 'une légende', 'la légende', 'legende', 'une legende'],
       erreurs: [
         ['archéologie', 'L’archéologie étudie des traces réelles.'],
@@ -915,11 +923,11 @@ const monotheisme: NotionGuidee = {
       a: 'la croyance en un seul dieu, créateur du monde',
       wrong: wrong(
         ['la croyance en plusieurs dieux', 'C’est la définition du polythéisme.'],
+        ['l’absence de toute croyance', 'Le monothéisme est une croyance religieuse.'],
         [
           'adorer un dieu sans nier que d’autres existent',
           'C’est la monolâtrie : les autres dieux restent jugés réels.',
         ],
-        ['l’absence de toute croyance', 'Le monothéisme est une croyance religieuse.'],
       ),
       gap: ['Croire qu’il n’existe qu’un seul dieu, c’est le ', '.', ['monothéisme', 'monotheisme']],
       indice: 'Le début du mot veut dire « un seul ».',
@@ -947,9 +955,9 @@ const monotheisme: NotionGuidee = {
       q: 'Qu’est-ce que la monolâtrie ?',
       a: 'adorer un seul dieu sans nier l’existence d’autres dieux',
       wrong: wrong(
-        ['croire qu’un seul dieu existe', 'C’est le monothéisme : les autres dieux sont alors niés.'],
         ['honorer tous les dieux à égalité', 'La monolâtrie préfère un dieu aux autres.'],
         ['ne croire en aucun dieu', 'La monolâtrie est une forme de culte.'],
+        ['croire qu’un seul dieu existe', 'C’est le monothéisme : les autres dieux sont alors niés.'],
       ),
       gap: ['Adorer un seul dieu sans nier que d’autres existent, c’est la ', '.', ['monolâtrie', 'monolatrie']],
       indice: 'Ce n’est pas encore la croyance en un dieu unique.',
@@ -1191,6 +1199,12 @@ const monotheisme: NotionGuidee = {
             'le IIIe siècle',
             'troisième siècle',
             'le troisième siècle',
+            '3e siècle avant notre ère',
+            'IIIe siècle avant notre ère',
+            '3e siècle av. J.-C.',
+            'IIIe siècle av. J.-C.',
+            '3e siècle av. J.-C',
+            'IIIe siècle av. J.-C',
           ],
           erreurs: [
             ['1er', 'Le Ier millénaire concerne la rédaction : la question porte sur un siècle.'],
@@ -1270,7 +1284,7 @@ const monotheisme: NotionGuidee = {
           ],
         }),
         libre(P.monolatrie, {
-          q: 'Au début de la ligne 3, on préfère un dieu sans nier les autres. Comment appelle-t-on cela ?',
+          q: 'À la ligne 3, avant ce changement, un dieu est préféré sans nier les autres. Comment appelle-t-on ce culte ?',
           accepted: ['monolâtrie', 'la monolâtrie', 'monolatrie', 'une monolâtrie'],
           erreurs: [
             ['monothéisme', 'Le monothéisme vient ensuite : les autres dieux sont niés.'],
@@ -1350,8 +1364,8 @@ const citoyennete: NotionGuidee = {
         ', ne sont pas citoyens.',
         ['métèques', 'metèques', 'meteques', 'métèque'],
       ],
-      indice: 'Le mot commence par la lettre M.',
-      etapes: ['Pense aux habitants venus d’ailleurs.', 'Cherche le nom donné aux étrangers installés à Athènes.'],
+      indice: 'Habiter Athènes ne suffit pas pour être citoyen.',
+      etapes: ['Cherche les habitants qui ne votent pas.', 'Pense aussi à ceux qui sont venus d’ailleurs.'],
     }),
     fait(P.meteque, {
       q: 'Qu’est-ce qu’un métèque à Athènes ?',
@@ -1480,8 +1494,8 @@ const citoyennete: NotionGuidee = {
         ['les métèques seuls', 'La question porte sur des citoyens.'],
       ),
       gap: [
-        'À Salamine, les rameurs sont les citoyens les plus ',
-        ', sans fortune.',
+        'Comparés aux citoyens riches, les rameurs de Salamine sont les plus ',
+        '.',
         ['pauvres', 'modestes', 'démunis', 'demunis'],
       ],
       indice: 'Ils n’ont pas les moyens d’acheter des armes.',
@@ -1506,9 +1520,9 @@ const citoyennete: NotionGuidee = {
       q: 'Quel bas-relief du Parthénon témoigne du culte civique au temps de Périclès ?',
       a: 'la frise',
       wrong: wrong(
-        ['l’Iliade', 'L’Iliade est un poème, pas un bas-relief.'],
-        ['l’Ecclésia', 'L’Ecclésia est une assemblée.'],
-        ['l’alphabet', 'L’alphabet sert à écrire.'],
+        ['la mosaïque', 'Une mosaïque assemble de petits morceaux : ce n’est pas une sculpture.'],
+        ['la colonne', 'Une colonne est un pilier : ce n’est pas un bas-relief.'],
+        ['la fresque', 'Une fresque est une peinture, pas une sculpture.'],
       ),
       gap: ['Le bas-relief qui décorait le temple du Parthénon s’appelle la ', '.', ['frise']],
       indice: 'C’est une longue bande sculptée.',

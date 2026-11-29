@@ -324,6 +324,10 @@ const REPRISES = [
   'fcm2-poesie',
   'fcm2-fable-morale',
   'fcm2-conte-merveilleux',
+  'h6-cites-grecques',
+  'h6-rome-mythe-histoire',
+  'h6-monotheisme-juif',
+  'h6-citoyennete-athenes',
 ];
 
 describe('détecteur : catalogue', () => {
