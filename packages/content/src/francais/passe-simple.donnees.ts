@@ -76,7 +76,7 @@ export const SENS_PASSE_SIMPLE = {
   ),
   deuxiemeGroupe: sens(
     'savais-tu',
-    'Les verbes du deuxième groupe finissent par -ir et ont plusieurs formes de radical en -iss-.',
+    'Les verbes du deuxième groupe ont un infinitif en -ir et plusieurs formes de radical en -iss-.',
     'ps-groupe-2',
   ),
   etreAvoir: sens(

@@ -73,16 +73,31 @@ const regle = (v: VerbePs, p: Personne): string =>
 /** Le radical d'une forme du passé simple : ce qui reste quand on enlève la terminaison. */
 const radical = (v: VerbePs, p: Personne): string => passeSimple(v, p).slice(0, -FINALES[modele(v)][p].length);
 
+/** Pronom qui remplace un nom (les sujets déjà écrits avec un pronom n'en ont pas besoin). */
+const PRONOM_DU_NOM: Readonly<Record<string, string>> = {
+  'Mon voisin': 'il',
+  'La fille': 'elle',
+  'Les enfants': 'ils',
+  'Mes copains': 'ils',
+};
+const pronomDe = (s: Sujet): string | undefined =>
+  SUJETS_GROUPES.find((x) => x.texte === s.texte && x.texte.toLowerCase() !== x.pronom)?.pronom ??
+  PRONOM_DU_NOM[s.texte];
+
 /** Bulle « trouve le sujet » : un nom ou un groupe de noms se remplace par un pronom. */
 const bulleSujet = (s: Sujet): Rich => {
   const trouve = `Trouve le sujet, « ${s.texte} ».`;
-  if (s.texte.toLowerCase() === s.personne) return trouve;
-  const groupe = SUJETS_GROUPES.find((x) => x.texte === s.texte);
-  return `${trouve} Pense à « ${groupe?.pronom ?? PRONOMS[s.personne]} ».`;
+  const pronom = pronomDe(s);
+  return pronom ? `${trouve} Pense à « ${pronom} ».` : trouve;
 };
 
-const bulleForme = (v: VerbePs, p: Personne): Rich =>
-  `Ajoute « -${FINALES[modele(v)][p]} » au radical « ${radical(v, p)} » du verbe « ${v} ».`;
+/** Avec un e après le g ou une cédille, le début écrit n'est pas appelé « radical ». */
+const bulleForme = (v: VerbePs, p: Personne): Rich => {
+  const fin = FINALES[modele(v)][p];
+  return ER_GER.includes(v) || ER_CER.includes(v)
+    ? `Pour « ${v} », écris « ${radical(v, p)} », puis ajoute « -${fin} ».`
+    : `Ajoute « -${fin} » au radical « ${radical(v, p)} » du verbe « ${v} ».`;
+};
 
 const voyelle = /^[aàâeéèêiîoôuûh]/;
 /** « Je … » devant une forme qui commence par une voyelle s'écrirait « J’ » : on évite le trou ambigu. */
@@ -214,7 +229,10 @@ function quelleForme(rng: Rng, v: VerbePs & VerbeTemps, s: Sujet, hint: string):
   const imp = imparfait(v, p);
   const fut = conjugue('futur', v, p);
   const { answer, traps } = choice(rng, bon, [
-    { label: imp, why: `« ${imp} » est à l’imparfait : il finit comme « je chantais », « il chantait ».` },
+    {
+      label: imp,
+      why: `« ${imp} » est à l’imparfait, comme « ${avecSujet(p, imparfait('chanter', p))} ».`,
+    },
     { label: fut, why: `« ${fut} » est au futur : ça arrivera plus tard.` },
   ]);
   return {
@@ -223,7 +241,7 @@ function quelleForme(rng: Rng, v: VerbePs & VerbeTemps, s: Sujet, hint: string):
     traps,
     hint,
     steps: [
-      'Écarte la forme de l’imparfait et la forme du futur.',
+      `Écarte « ${imp} » (imparfait) et « ${fut} » (futur).`,
       bulleForme(v, p),
       `Choisis : **${phrase(s, v, bon)}**`,
     ],
@@ -259,7 +277,7 @@ function recit(
     hint,
     steps: [
       sujetsDesLignes(lignes.map(({ s }) => s.personne)),
-      `Ajoute la terminaison au radical : ${formes.join(' ; ')}.`,
+      `Ajoute chaque terminaison : ${formes.join(' ; ')}.`,
       ...conseil,
       `Écris dans l’ordre : **${bonnes.join(', ')}**.`,
     ],
@@ -411,7 +429,7 @@ function etreAvoirDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 4. Les huit verbes irréguliers ─────────────────────────
 
-const INDICE_4 = 'Ce verbe change souvent de radical. Sa terminaison a un a, un i ou un u ?';
+const INDICE_4 = 'Ce verbe change souvent de radical. Pense à la forme avec « il » : -a, -it, -ut ou -int ?';
 
 function irreguliersDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -523,9 +541,11 @@ function transformer(rng: Rng, verbes: readonly (VerbePs & VerbeTemps)[], sujets
     hint:
       t === 'imparfait'
         ? `Les terminaisons de l’imparfait : ${FINS_IMPARFAIT}. Choisis la tienne.`
-        : 'Au passé simple, la terminaison de ce verbe a un a, un i ou un u ?',
+        : 'Pense à la forme avec « il » au passé simple : -a, -it, -ut ou -int ?',
     steps: [
-      `Lis le temps demandé : ${t}. Trouve le sujet, « ${s.texte} ».`,
+      `Lis le temps demandé : ${t}. ${
+        pronomDe(s) ? `Pour « ${s.texte} », pense à « ${pronomDe(s)} ».` : `Trouve le sujet, « ${s.texte} ».`
+      }`,
       `Ajoute « -${decoupe(t, v, p).fin} » au radical « ${decoupe(t, v, p).base} » du verbe « ${v} ».`,
       `Écris : **${phrase(s, v, bon)}**`,
     ],
@@ -729,7 +749,7 @@ export const FCM2_PASSE_SIMPLE: readonly Skill[] = [
     title: 'Le passé simple du 1er groupe',
     memo: [
       'Le **passé simple** raconte au passé en un seul mot, souvent dans les **récits**.',
-      'Verbes en -er : ajoute -ai, -as, -a, -âmes, -âtes ou -èrent, comme je chantai.',
+      'Verbes en -er : après « chant », ajoute -ai, -as, -a, -âmes, -âtes ou -èrent.',
       'Devant a ou â, garde le son : écris « ge » ou « ç ».',
     ],
     sens: SENS_PASSE_SIMPLE.premierGroupe,
@@ -770,9 +790,9 @@ export const FCM2_PASSE_SIMPLE: readonly Skill[] = [
     id: 'fcm2-passe-simple-irreguliers',
     title: 'Les 8 verbes irréguliers au passé simple',
     memo: [
-      'Apprends huit **verbes irréguliers** : leur radical change souvent.',
-      'Repère quatre terminaisons possibles avec « il » : -a, -it, -ut, -int.',
-      'Garde la même voyelle à chaque personne, sauf pour aller.',
+      'Apprends huit **verbes irréguliers** : faire, aller, dire, venir, pouvoir, voir, vouloir, prendre.',
+      'Avec « il » : -a pour aller, -int pour venir, -ut pour pouvoir et vouloir.',
+      'Les autres prennent -it ; garde la même voyelle, sauf pour aller.',
     ],
     sens: SENS_PASSE_SIMPLE.irreguliers,
     factId: 'ps-a-memoriser',

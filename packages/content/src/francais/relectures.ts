@@ -328,4 +328,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'fcm2-participe-etre', version: 2, lot: 'rp-fr-cm2-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm2-participe-avoir-cod', version: 2, lot: 'rp-fr-cm2-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm2-pluriels-feminins', version: 2, lot: 'rp-fr-cm2-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-passe-simple-1er-groupe', version: 1, lot: 'rp-fr-cm2-06', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-passe-simple-2e-groupe', version: 1, lot: 'rp-fr-cm2-06', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-passe-simple-etre-avoir', version: 1, lot: 'rp-fr-cm2-06', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-passe-simple-irreguliers', version: 1, lot: 'rp-fr-cm2-06', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-passe-simple-ou-imparfait', version: 2, lot: 'rp-fr-cm2-06', date: '2026-11-29', verdict: 'ok' },
 ];

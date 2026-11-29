@@ -231,6 +231,11 @@ const REPRISES = [
   'fcm2-complement-du-nom',
   'fcm2-epithete-attribut',
   'fcm2-chaine-accord-expansions',
+  'fcm2-passe-simple-1er-groupe',
+  'fcm2-passe-simple-2e-groupe',
+  'fcm2-passe-simple-etre-avoir',
+  'fcm2-passe-simple-irreguliers',
+  'fcm2-passe-simple-ou-imparfait',
 ];
 
 describe('détecteur : catalogue', () => {
