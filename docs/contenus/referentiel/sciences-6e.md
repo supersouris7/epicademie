@@ -16,7 +16,7 @@
 | `st-6e-03` | Le vivant                      | la cellule ; classification par groupes emboîtés ; reproduction ; développement                                  | couverte, en relecture |
 | `st-6e-04` | Nutrition                      | besoins des végétaux ; origine de la matière des êtres vivants ; transformation des aliments ; micro-organismes  | absente                |
 | `st-6e-05` | La planète Terre               | séismes et volcans ; phénomènes météorologiques ; ressources ; impact des activités humaines                     | couverte, en relecture |
-| `st-6e-06` | Matériaux et objets techniques | familles de matériaux ; besoin, fonction, solution ; représenter un objet ; objets et environnement              | absente                |
+| `st-6e-06` | Matériaux et objets techniques | familles de matériaux ; besoin, fonction, solution ; représenter un objet ; objets et environnement              | couverte, en relecture |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).
@@ -55,6 +55,14 @@ de la vie sur Terre », « le réchauffement climatique récent » (arguments, g
 « conséquences et réponses » (peuplement des milieux, atténuation, adaptation) et « exploiter les ressources de façon
 raisonnée » (« Conséquences des actions humaines sur l’environnement »). Non couvert, à planifier : les attendus de cours
 moyen cités ci-dessus (aucun lot de CM2 ne les porte) et, en fin de sixième, les objets favorisant la biodiversité.
+
+Écart au plan (`st-6e-06`) : le thème « Les objets techniques au cœur de la société » place ses attendus dans la
+colonne « fin de cours moyen », la sixième les consolidant (attendus de fin de cycle) ; aucun lot de CM ne les porte.
+« Familles de matériaux » s’appuie sur les matériaux usuels cités en sixième (métaux, papiers et cartons, plastiques,
+verres) et le tri par propriétés ; la conductivité électrique est déjà couverte par `st-cm2-05`. Les durées de
+décomposition ne sont données que pour les plastiques, seule durée trouvée dans une source institutionnelle. Les noms
+des étapes du cycle de vie viennent du programme de technologie du cycle 4. La réalisation de croquis, de maquettes et
+le travail en projet ne sont pas évaluables dans le jeu.
 
 ## À anticiper
 

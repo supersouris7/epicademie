@@ -652,4 +652,28 @@ export const SOURCES: readonly Source[] = [
     textDate: '2026',
     consultedOn: '2026-11-29',
   },
+  // ——— 6e, « Matériaux et objets techniques » (lot st-6e-06) ———
+  { ...tlfi('metal', 'métal', 'm%C3%A9tal'), consultedOn: '2026-11-29' },
+  { ...tlfi('fer', 'fer', 'fer'), consultedOn: '2026-11-29' },
+  { ...tlfi('carton', 'carton', 'carton'), consultedOn: '2026-11-29' },
+  { ...tlfi('plastique', 'plastique', 'plastique'), consultedOn: '2026-11-29' },
+  { ...tlfi('croquis', 'croquis', 'croquis'), consultedOn: '2026-11-29' },
+  { ...tlfi('schema', 'schéma', 'sch%C3%A9ma'), consultedOn: '2026-11-29' },
+  { ...tlfi('maquette', 'maquette', 'maquette'), consultedOn: '2026-11-29' },
+  {
+    id: 'ue-plastiques-usage-unique',
+    title: '« Single-use plastics »',
+    publisher: 'Commission européenne (direction générale de l’environnement)',
+    url: 'https://environment.ec.europa.eu/topics/plastics/single-use-plastics_en',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'ue-plastiques-biodegradables',
+    title: '« Bio-based, biodegradable and compostable plastics »',
+    publisher: 'Commission européenne (direction générale de l’environnement)',
+    url: 'https://environment.ec.europa.eu/topics/plastics/biobased-biodegradable-and-compostable-plastics_en',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
 ];
