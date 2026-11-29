@@ -1572,4 +1572,21 @@ export const SOURCES: readonly Source[] = [
     textDate: '2017',
     consultedOn: '2026-11-29',
   },
+  // Lot an-3e-04 : la voix passive.
+  {
+    id: 'bc-passives',
+    title: 'LearnEnglish, Grammar B1-B2 : Passives',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/passives',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'bc-active-passive',
+    title: 'LearnEnglish, English grammar reference : Active and passive voice',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/active-passive-voice',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
 ];

@@ -84,6 +84,10 @@ const REPRISES = [
   'emcm2-droits-de-tous',
   'emcm2-commune-elus',
   'emcm2-vote',
+  'emcm2-liberte-expression',
+  'emcm2-liberte-information',
+  'emcm2-verifier-information',
+  'emcm2-sources',
   'a3-if-present',
   'a3-if-preterit',
   'a3-wish-preterit',
@@ -143,6 +147,10 @@ const REPRISES = [
   'acm2-prix-dates',
   'acm2-dialogue',
   'acm2-reperes-culturels',
+  'a6-present-affirmatif',
+  'a6-present-3e-personne',
+  'a6-present-negation',
+  'a6-present-questions',
   'm5-euclide',
   'm6-fraction-quotient',
   'm6-boss-fractions-gateau',
@@ -306,6 +314,11 @@ const REPRISES = [
   'vcm2-alimentation',
   'vcm2-besoins-alimentaires',
   'vcm2-circulation',
+  'fcm2-texte-narratif',
+  'fcm2-texte-documentaire',
+  'fcm2-inferences',
+  'fcm2-sens-mot',
+  'fcm2-personnages-narrateur',
 ];
 
 describe('détecteur : catalogue', () => {

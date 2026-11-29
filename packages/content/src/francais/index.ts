@@ -41,6 +41,8 @@ import { F5_VOCABULAIRE } from './vocabulaire-5e.ts';
 import { F5_ORTHOGRAPHE } from './orthographe-5e.ts';
 import { F5_LECTURE } from './lecture-5e.ts';
 import { F5_CULTURE } from './culture-5e.ts';
+import { F4_SUBORDINATION } from './subordination-4e.ts';
+import { F4_FONCTIONS } from './fonctions-4e.ts';
 
 /** Français : chapitres publiés (ADR 0034). Le lot de contenu ajoute ses chapitres ici, sans toucher à catalog.ts. */
 export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
@@ -379,5 +381,21 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'litterature',
     title: 'Culture littéraire',
     skills: F5_CULTURE,
+  },
+  {
+    id: 'f4-subordination',
+    subject: 'francais',
+    grade: '4e',
+    domain: 'grammaire',
+    title: 'La subordination',
+    skills: F4_SUBORDINATION,
+  },
+  {
+    id: 'f4-fonctions',
+    subject: 'francais',
+    grade: '4e',
+    domain: 'grammaire',
+    title: 'Fonctions',
+    skills: F4_FONCTIONS,
   },
 ];
