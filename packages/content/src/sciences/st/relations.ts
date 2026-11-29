@@ -152,13 +152,13 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const c = rng.pick(CHASSES);
   if (t === 0) {
     return {
-      prompt: `${chasse(c)} Complète.`,
+      prompt: `${chasse(c)} Complète avec les mots de la leçon.`,
       answer: {
         kind: 'cloze',
         parts: [`Dans cette scène, ${c.predateur} a le rôle de `, ` et ${c.proie} a le rôle de `, '.'],
         blanks: [
           { mode: 'text', accepted: ['prédateur', 'predateur', 'prédatrice', 'predatrice'] },
-          { mode: 'text', accepted: ['proie'] },
+          { mode: 'text', accepted: ['proie', 'la proie'] },
         ],
       },
       hint: 'L’un chasse, l’autre est chassé.',
@@ -192,9 +192,12 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         ? ['prédateur', 'Le prédateur capture ; ici on cherche celui qui est mangé.']
         : ['proie', 'La proie est capturée ; ici on cherche celui qui capture.'],
       ['végétal', 'Le mot cherché décrit le rôle dans une chasse.'],
+      ...(demande === 'prédateur'
+        ? [['chasseur', 'C’est l’idée ! Écris maintenant le mot de la leçon.'] as const]
+        : []),
     ]);
     return {
-      prompt: `${chasse(c)} Comment appelle-t-on ${demande === 'proie' ? c.proie : c.predateur} dans cette relation ? Écris un mot.`,
+      prompt: `${chasse(c)} Comment appelle-t-on ${demande === 'proie' ? c.proie : c.predateur} dans cette relation ? Écris le mot de la leçon.`,
       answer,
       traps: tr,
       hint: 'Les deux mots du mémo : l’un chasse, l’autre est chassé.',
@@ -210,9 +213,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const { answer, traps: tr } = saisie(ENTRAIDE_ACCEPTEE, [
     ['prédation', 'Personne ne mange personne : les deux y gagnent.'],
     ['compétition', 'Ils ne se disputent rien ici : les deux y gagnent.'],
+    ['pollinisation', 'La pollinisation transporte le pollen. Nomme la relation où les deux gagnent.'],
   ]);
   return {
-    prompt: `${e.texte} Écris le nom de cette relation.`,
+    prompt: `${e.texte} Écris le nom de ce type de relation.`,
     answer,
     traps: tr,
     hint: 'Demande-toi qui y gagne dans cette scène.',
@@ -256,7 +260,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ['écosystème', 'L’écosystème est l’ensemble ; on demande le nom de la relation.'],
   ]);
   return {
-    prompt: `${scene} Écris le nom précis de cette relation.`,
+    prompt: `${scene} Écris le mot de la leçon qui nomme précisément cette relation.`,
     answer,
     traps: tr,
     hint: 'Qui y gagne dans cette scène ?',

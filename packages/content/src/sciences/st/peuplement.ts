@@ -14,6 +14,8 @@ interface Fiche {
   readonly nom: string;
   readonly accepte: readonly string[];
   readonly outil: string;
+  /** Bulle d’explication : comment reconnaître ce facteur. */
+  readonly repere: string;
   /** Deux valeurs observées, bien différentes. */
   readonly bas: string;
   readonly haut: string;
@@ -24,6 +26,7 @@ const FACTEURS: Record<Facteur, Fiche> = {
     nom: 'la température',
     accepte: ['température', 'la température', 'temperature', 'la temperature', 'chaleur', 'la chaleur'],
     outil: 'On lit 12 degrés sur un thermomètre.',
+    repere: 'Repère les degrés : ils mesurent la température.',
     bas: 'il fait 12 degrés',
     haut: 'il fait 25 degrés',
   },
@@ -43,6 +46,7 @@ const FACTEURS: Record<Facteur, Fiche> = {
       'la lumiere',
     ],
     outil: 'On note que le soleil éclaire l’endroit 6 heures par jour.',
+    repere: 'Repère les heures de soleil : c’est l’ensoleillement.',
     bas: 'le soleil éclaire l’endroit 1 heure par jour',
     haut: 'le soleil éclaire l’endroit 8 heures par jour',
   },
@@ -59,6 +63,7 @@ const FACTEURS: Record<Facteur, Fiche> = {
       'l’eau',
     ],
     outil: 'On touche le sol : il est tout mouillé.',
+    repere: 'Repère le sol sec ou mouillé : c’est l’humidité.',
     bas: 'le sol est sec',
     haut: 'le sol est mouillé',
   },
@@ -113,8 +118,8 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     traps: tr,
     hint: 'Compare les deux phrases : parlent-elles de chaleur, de soleil ou d’eau ?',
     steps: [
-      'Lis la phrase du premier endroit.',
-      'Compare avec la phrase du second endroit.',
+      'Compare les deux phrases : cherche ce qui change.',
+      FACTEURS[f].repere,
       `Choisis **${FACTEURS[f].nom}** : c’est ce qui change.`,
     ],
     targetSeconds: 25,
@@ -145,19 +150,15 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     ...autre(f).map(faux),
     {
       label: `la présence ${de(etre.replace('des ', ''))}`,
-      why: 'C’est ce qu’on compte, pas un facteur physique du milieu.',
+      why: 'C’est ce qu’on compte, pas un facteur du milieu.',
     },
   ]);
   return {
     prompt: `On compte ${etre} à deux endroits. Dans l’un, ${FACTEURS[f].bas} ; dans l’autre, ${FACTEURS[f].haut}. Quel facteur du milieu compare-t-on ?`,
     answer,
     traps: tr,
-    hint: 'Le facteur du milieu, c’est ce qui n’est pas vivant et qui change.',
-    steps: [
-      'Mets de côté les êtres vivants que tu comptes.',
-      'Regarde ce qui change entre les deux endroits.',
-      `Choisis **${FACTEURS[f].nom}**.`,
-    ],
+    hint: 'Cherche ce qui change et qui n’est pas vivant.',
+    steps: ['Mets de côté les êtres vivants que tu comptes.', FACTEURS[f].repere, `Choisis **${FACTEURS[f].nom}**.`],
     targetSeconds: 40,
   };
 };
@@ -220,7 +221,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Pense aux trois facteurs du mémo.',
-    steps: ['Compare les deux endroits.', 'Cherche le seul point différent.', `Écris **${FACTEURS[f].nom}**.`],
+    steps: ['Compare les deux endroits : un seul point change.', FACTEURS[f].repere, `Écris **${FACTEURS[f].nom}**.`],
     targetSeconds: 35,
   };
 };
@@ -366,7 +367,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     steps: [
       'Compare seulement les zones A et B.',
       `Compare les nombres : ${a} en A, ${b} en B.`,
-      `Choisis : **plus ${de(etre)} en zone B**, quand ${plus}.`,
+      `Choisis : **plus ${de(etre)} là où ${plus}**.`,
     ],
     targetSeconds: 70,
   };
@@ -391,7 +392,7 @@ export const peuplement: Skill = {
     memo: [
       'Un **milieu de vie** abrite des êtres vivants.',
       'Leur **répartition** change d’un endroit à l’autre.',
-      'Un **facteur du milieu** : la température, l’**ensoleillement** ou l’**humidité** !',
+      'Compare un **facteur du milieu** : température, **ensoleillement** ou **humidité** !',
     ],
     source: `${PROGRAMME} : « Comparer, à partir d’observations ou d’expériences, la répartition des êtres vivants dans des milieux proches pour relier les facteurs abiotiques (physico-chimiques) et cette répartition » ; « Temps pendant lequel un lieu est ensoleillé » (Académie française) ; « vit dans les lieux sombres et humides » (cloporte, Académie française) ; « vit en milieu humide » (lombric, TLFi).`,
     sources: [PROGRAMME, 'academie-ensoleillement', 'academie-humidite', 'academie-cloporte', 'cnrtl-lombric'],

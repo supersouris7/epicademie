@@ -311,6 +311,11 @@ const REPRISES = [
   'fcm2-inferences',
   'fcm2-sens-mot',
   'fcm2-personnages-narrateur',
+  'vcm2-peuplement',
+  'vcm2-relations',
+  'vcm2-chaines-alimentaires',
+  'vcm2-actions-humaines',
+  'v6-decomposeurs',
 ];
 
 describe('détecteur : catalogue', () => {

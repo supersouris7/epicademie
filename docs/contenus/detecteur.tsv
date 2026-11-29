@@ -864,19 +864,14 @@ sciences	cm1	pcm1-mouvement-energie	pcm1-formes-energie	entrainement	1.25	bulle-
 sciences	cm1	pcm1-mouvement-energie	pcm1-energie-quotidien	entrainement	1.07	bulle-sans-action=150, etapes-nombre=8, peu-de-variantes=1, memo-long=1	
 sciences	cm1	pcm1-mouvement-energie	pcm1-mouvement	entrainement	1.01	bulle-sans-action=150, memo-long=1	
 sciences	cm1	vcm1-vivant	vcm1-besoins-animaux	entrainement	1.01	bulle-sans-action=150, memo-long=1, phrase-longue=1	
-sciences	cm2	vcm2-ecosystemes	vcm2-peuplement	entrainement	2.23	etapes-nombre=150, bulle-sans-action=150, phrase-longue=21, enonce-long=12, memo-long=1	
-sciences	cm2	vcm2-ecosystemes	vcm2-relations	entrainement	2.07	etapes-nombre=150, bulle-sans-action=150, enonce-long=9, phrase-longue=1	
-sciences	cm2	vcm2-ecosystemes	vcm2-chaines-alimentaires	entrainement	2.01	etapes-nombre=150, bulle-sans-action=150, memo-long=1	
 sciences	cm2	tcm2-objets-programmation	tcm2-algorithme-programme	entrainement	1.83	etapes-nombre=99, bulle-sans-action=144, phrase-longue=30, memo-long=1	
 sciences	cm2	vcm2-corps-humain	vcm2-besoins-alimentaires	entrainement	1.73	etapes-nombre=107, bulle-sans-action=150, memo-long=1, phrase-longue=1	
 sciences	cm2	tcm2-objets-programmation	tcm2-chaine-information	entrainement	1.70	bulle-sans-action=150, etapes-nombre=90, phrase-longue=14, memo-long=1	
 sciences	cm2	vcm2-corps-humain	vcm2-digestion	entrainement	1.70	bulle-sans-action=150, bulle-chargee=47, phrase-longue=26, etapes-nombre=31, memo-long=1	
 sciences	cm2	tcm2-objets-programmation	tcm2-securite-electrique	entrainement	1.61	bulle-sans-action=150, etapes-nombre=90, peu-de-variantes=1, memo-long=1	
-sciences	cm2	vcm2-ecosystemes	vcm2-actions-humaines	entrainement	1.53	bulle-sans-action=150, etapes-nombre=78, memo-long=1	
 sciences	cm2	vcm2-corps-humain	vcm2-alimentation	entrainement	1.51	etapes-nombre=59, bulle-sans-action=150, bulle-chargee=16, memo-long=1	
 sciences	cm2	vcm2-corps-humain	vcm2-circulation	entrainement	1.43	bulle-sans-action=150, bulle-chargee=12, phrase-longue=26, etapes-nombre=26, memo-long=1	
 sciences	6e	p6-matiere	p6-melanges	entrainement	2.15	etapes-nombre=150, bulle-sans-action=150, phrase-longue=13, bulle-chargee=8, memo-long=1	
-sciences	6e	v6-decomposition	v6-decomposeurs	entrainement	2.01	etapes-nombre=150, bulle-sans-action=150, phrase-longue=1	
 sciences	6e	v6-vivant	v6-reproduction	entrainement	2.01	etapes-nombre=109, bulle-sans-action=150, phrase-longue=36, bulle-chargee=5, memo-long=1	
 sciences	6e	v6-vivant	v6-developpement	entrainement	1.93	etapes-nombre=133, bulle-sans-action=150, bulle-chargee=6, memo-long=1	
 sciences	6e	p6-matiere	p6-transformations-securite	entrainement	1.87	etapes-nombre=120, bulle-sans-action=150, bulle-chargee=9, memo-long=1, phrase-longue=1	

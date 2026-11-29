@@ -65,4 +65,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'pcm2-vitesse', version: 2, lot: 'rp-st-cm2-02', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'pcm2-renouvelables', version: 2, lot: 'rp-st-cm2-02', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'pcm2-conversions-energie', version: 2, lot: 'rp-st-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'vcm2-peuplement', version: 2, lot: 'rp-st-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'vcm2-relations', version: 2, lot: 'rp-st-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'vcm2-chaines-alimentaires', version: 2, lot: 'rp-st-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'vcm2-actions-humaines', version: 2, lot: 'rp-st-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'v6-decomposeurs', version: 2, lot: 'rp-st-cm2-04', date: '2026-11-29', verdict: 'ok' },
 ];

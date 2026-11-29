@@ -395,7 +395,7 @@ export const chainesAlimentaires: Skill = {
   sens: [
     {
       type: 'usage',
-      text: 'Étudier les liens entre êtres vivants t’aide à voir combien le monde vivant est complexe.',
+      text: 'Étudier les liens entre les êtres vivants montre que le monde vivant est complexe.',
       source: PROGRAMME,
       citation:
         'Ce thème permet d’installer progressivement une vision du monde vivant dans sa complexité à travers l’étude des relations que les êtres vivants entretiennent entre eux et avec leur milieu de vie.',

@@ -46,8 +46,8 @@ const NEGATIVES: readonly Action[] = [
   { acte: 'jeter des produits sales dans la rivière', effet: 'pollue l’eau', bref: 'produits sales → eau polluée' },
   {
     acte: 'pêcher trop de poissons',
-    effet: 'prélève trop d’individus d’une espèce sauvage',
-    bref: 'trop pêcher → trop prélever',
+    effet: 'enlève trop de poissons d’une espèce sauvage',
+    bref: 'trop pêcher → trop enlever',
   },
 ];
 
@@ -194,7 +194,7 @@ const MOTS = [
     ),
   },
   {
-    texte: 'La saleté ou les produits qui abîment l’eau, le sol ou l’air',
+    texte: 'Le fait d’abîmer l’eau, le sol ou l’air avec des saletés',
     mot: 'pollution',
     accepte: ['pollution', 'la pollution', 'une pollution'],
   },

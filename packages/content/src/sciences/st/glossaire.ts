@@ -972,7 +972,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'st-crustace',
     word: 'crustacé',
     forms: ['crustacé', 'crustacés'],
-    definition: 'Animal à carapace de la même famille que le crabe et la crevette.',
+    definition: 'Animal à carapace du même groupe que le crabe et la crevette.',
     example: 'Le cloporte est un petit crustacé qui vit sur terre.',
   },
   {

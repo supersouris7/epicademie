@@ -137,7 +137,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   }
   if (t === 1) {
     return {
-      prompt: 'Complète la phrase sur le sol.',
+      prompt: 'Complète la phrase avec les mots de la leçon.',
       answer: {
         kind: 'cloze',
         parts: ['Après la mort des êtres vivants, leur matière ', ' est ', ' par des êtres vivants.'],
@@ -160,7 +160,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   }
   const cible = rng.pick([
     {
-      texte: 'La couche de débris végétaux peu altérés, à la surface du sol',
+      texte: 'La couche de débris de plantes encore peu transformés, à la surface du sol',
       mot: 'litière',
       accepte: ['litière', 'la litière', 'une litière', 'de la litière', 'litiere', 'la litiere', 'une litiere'],
     },
@@ -188,7 +188,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 2);
   if (t === 0) {
     const paires = [
-      ['La litière', 'Des débris végétaux peu altérés, à la surface du sol'],
+      ['La litière', 'Des débris de plantes peu transformés, à la surface du sol'],
       ['L’humus', 'Une terre brune issue de la décomposition'],
       ['Une moisissure', 'Un champignon microscopique sur de la matière organique humide'],
       ['Les bactéries', 'Des microorganismes'],
@@ -218,8 +218,13 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         'les micro-organismes',
         'microorganisme',
         'micro-organisme',
+        'un microorganisme',
+        'un micro-organisme',
         'microbes',
         'des microbes',
+        'les microbes',
+        'microbe',
+        'un microbe',
       ],
       [
         ['champignons', 'Certains champignons sont grands : le mot demandé désigne tout ce qui est microscopique.'],
@@ -227,7 +232,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ],
     );
     return {
-      prompt: `Les bactéries sont des êtres vivants microscopiques. Par quel mot désigne-t-on tous les êtres vivants de cette taille, qui jouent un rôle clé dans la décomposition ?`,
+      prompt: `Les bactéries sont des êtres vivants microscopiques. Quel mot désigne les êtres vivants aussi petits ? Écris-le.`,
       answer,
       traps: tr,
       hint: 'Leur nom dit qu’ils sont très petits.',
@@ -251,6 +256,8 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ['microorganisme', 'Elle est bien très petite. Cherche son groupe, pas un mot sur sa taille.'],
       ['bactérie', 'La moisissure n’est pas une bactérie : c’est un autre groupe.'],
       ['virus', 'La moisissure n’est pas un virus : elle forme des taches duveteuses visibles.'],
+      ['décomposeur', 'Ce mot dit son rôle. Cherche le groupe de la moisissure.'],
+      ['décomposeurs', 'Ce mot dit son rôle. Cherche le groupe de la moisissure.'],
     ],
   );
   return {
@@ -275,14 +282,14 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     kind: 'document' as const,
     title: 'Expérience sur des feuilles mortes (exemple inventé)',
     lines: [
-      `Deux boîtes contiennent ${depart} feuilles mortes humides.`,
+      `Chacune des deux boîtes contient ${depart} feuilles mortes humides.`,
       'Boîte A : on ajoute de la terre de jardin avec ses êtres vivants.',
       'Boîte B : on ajoute la même terre, chauffée très fort pour tuer ses êtres vivants.',
       `Après deux mois, il reste ${fin} feuilles entières en A et ${temoin} en B.`,
       'Les deux boîtes restent au même endroit.',
     ],
   };
-  const sujet = `Lis l’expérience (départ ${depart} ; fin : A ${fin}, B ${temoin}).`;
+  const sujet = `Lis l’expérience (départ par boîte : ${depart} ; fin : A ${fin}, B ${temoin}).`;
   const t = rng.int(0, 2);
   if (t === 0) {
     return {
@@ -369,7 +376,7 @@ export const decomposeurs: Skill = {
   lesson: {
     memo: [
       'Après sa mort, la **matière organique** d’un être vivant est **décomposée**.',
-      'Les **décomposeurs** sont des **microorganismes**, des moisissures ou des vers de terre.',
+      'Bactéries et moisissures sont des **microorganismes** : avec les vers de terre, ce sont des **décomposeurs**.',
       'La **litière** décomposée donne peu à peu de l’**humus**.',
     ],
     source: `${PROGRAMME} : « Mettre en évidence que la matière organique des êtres vivants est décomposée après leur mort (exemple du sol) » ; « Dégager le rôle clé des êtres vivants, en particulier des microorganismes, dans la décomposition de la matière organique » ; humus (TLFi), litière, moisissure, microorganisme, lombric (Académie française) ; lombricomposteur (ministère chargé de la transition écologique).`,

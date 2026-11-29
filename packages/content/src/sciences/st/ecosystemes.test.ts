@@ -160,6 +160,9 @@ describe('lot « Écosystèmes » (CM2) et décomposition (6e)', () => {
     juste('vcm2-actions-humaines', 4, 'passe à poissons', ['une échelle à poissons', "l'échelle a poissons"]);
     juste('v6-decomposeurs', 3, 'humus', ["de l'humus"]);
     juste('v6-decomposeurs', 4, 'champignon', ['les champignons', 'des champignons microscopiques']);
+    juste('v6-decomposeurs', 4, 'microorganismes', ['un microorganisme', 'un microbe', 'les microbes']);
+    const trous = textes('vcm2-relations', 3).find((q) => q.answer.kind === 'cloze');
+    expect(trous && check(trous, { kind: 'cloze', answers: ['prédateur', 'la proie'] }).correct).toBe(true);
   });
 
   it('variantes de saisie des actions humaines', () => {
