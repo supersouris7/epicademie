@@ -73,4 +73,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'v6-rechauffement', version: 1, lot: 'st-6e-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'v6-reponses-climat', version: 1, lot: 'st-6e-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'v6-exploitation-ressources', version: 1, lot: 'st-6e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 't6-familles-materiaux', version: 1, lot: 'st-6e-06', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 't6-besoin-fonction-solution', version: 1, lot: 'st-6e-06', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 't6-representer-objet', version: 1, lot: 'st-6e-06', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 't6-objets-environnement', version: 1, lot: 'st-6e-06', date: '2026-11-29', verdict: 'ok' },
 ];

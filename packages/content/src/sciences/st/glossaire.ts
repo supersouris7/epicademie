@@ -1681,7 +1681,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'st-plastique',
     word: 'plastique',
     forms: ['plastique', 'plastiques'],
-    definition: 'Matière synthétique, donc fabriquée, que l’on met en forme souvent en la chauffant.',
+    definition: 'Matière fabriquée par la chimie, que l’on met souvent en forme en la chauffant.',
     example: 'Un seau peut être en plastique.',
   },
   {

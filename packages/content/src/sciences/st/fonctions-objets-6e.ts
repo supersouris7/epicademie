@@ -59,7 +59,7 @@ const LAMPE = 'une lampe de bureau';
 const VELO = 'un vélo';
 
 export const PARTIES: readonly Partie[] = [
-  partie(LAMPE, 'l’ampoule', 'éclairer', 'ampoule', 'led', 'ampoule led'),
+  partie(LAMPE, 'l’ampoule', 'éclairer', 'ampoule', 'led', 'ampoule led', 'ampoule à led', 'del'),
   partie(LAMPE, 'l’interrupteur', 'allumer et éteindre', 'interrupteur', 'bouton', 'bouton marche-arrêt'),
   partie(
     LAMPE,
@@ -71,12 +71,25 @@ export const PARTIES: readonly Partie[] = [
     'câble électrique',
     'fil',
     'fil électrique',
+    'cordon d’alimentation',
+    'câble d’alimentation',
+    'fil d’alimentation',
   ),
   partie(VELO, 'les freins', 'ralentir et s’arrêter', 'freins', 'frein'),
   partie(VELO, 'la sonnette', 'avertir les passants avec un son', 'sonnette', 'timbre', 'klaxon', 'avertisseur'),
   partie(VELO, 'le guidon', 'choisir la direction', 'guidon'),
   partie(VELO, 'la selle', 'recevoir le cycliste assis', 'selle', 'siège'),
-  partie('un cartable', 'les bretelles', 'porter le sac sur le dos', 'bretelles', 'bretelle', 'sangles', 'sangle'),
+  partie(
+    'un cartable',
+    'les bretelles',
+    'porter le sac sur le dos',
+    'bretelles',
+    'bretelle',
+    'sangles',
+    'sangle',
+    'lanières',
+    'lanière',
+  ),
   partie('une gourde', 'le bouchon', 'fermer pour éviter les fuites', 'bouchon', 'capuchon', 'couvercle'),
 ];
 
@@ -111,7 +124,7 @@ const nommer = (q: string, juste: Mots3, piste: string): Mot => ({
   articles: ['un', 'une', 'le', 'la'],
   faux: (Object.keys(ACCEPTE) as Mots3[]).filter((m) => m !== juste).map((m): Faux => [m, DEFINITION[m]]),
   indice: 'Demande-toi : est-ce un manque, un rôle ou un élément choisi ?',
-  pourquoi: [piste, 'Choisis entre un manque, un rôle et un élément.'],
+  pourquoi: [piste, `Retiens ce repère : ${DEFINITION[juste]}`],
 });
 
 export const ENONCES: readonly { readonly mot: Mot; readonly juste: Mots3 }[] = [
@@ -134,7 +147,7 @@ export const ENONCES: readonly { readonly mot: Mot; readonly juste: Mots3 }[] = 
   ...PARTIES.slice(3).map((p) => ({
     juste: 'solution technique' as const,
     mot: nommer(
-      `Dans ${p.objet}, on a choisi ${p.solution} pour « ${p.fonction} ». En technologie, comment appelle-t-on cet élément choisi ?`,
+      `Dans ${p.objet}, on a choisi ${p.solution} pour « ${p.fonction} ». En technologie, comment appelle-t-on ce qui a été choisi ?`,
       'solution technique',
       'Observe : la phrase parle d’un élément réel de l’objet.',
     ),
@@ -243,7 +256,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       faux: choix.flatMap((x, i): Faux[] => (x === 0 ? [] : [[lettres[i] ?? '', RAISONS[x]]])),
       hint: 'Contrôle la fonction d’abord, la contrainte ensuite.',
       pourquoi: [
-        `Écarte la solution incapable de ${cas.fonction}.`,
+        `Écarte la solution qui n’assure pas la fonction : « ${cas.fonction} ».`,
         `Vérifie ensuite la contrainte : ${cas.contrainte}.`,
       ],
     }),

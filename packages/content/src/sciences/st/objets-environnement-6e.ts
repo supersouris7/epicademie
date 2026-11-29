@@ -20,7 +20,7 @@ export const MOMENTS: readonly { readonly objet: string; readonly textes: Readon
   {
     objet: 'un vélo',
     textes: {
-      'l’extraction': 'on extrait le minerai de fer',
+      'l’extraction': 'des ouvriers sortent le minerai de fer du sol',
       'la fabrication': 'une usine assemble le vélo',
       'l’utilisation': 'un élève roule au collège',
       'la fin de vie': 'le vélo cassé part en déchèterie',
@@ -38,7 +38,7 @@ export const MOMENTS: readonly { readonly objet: string; readonly textes: Readon
   {
     objet: 'une casserole en cuivre',
     textes: {
-      'l’extraction': 'on extrait le minerai de cuivre',
+      'l’extraction': 'des ouvriers sortent le minerai de cuivre du sol',
       'la fabrication': 'un atelier façonne la casserole',
       'l’utilisation': 'on cuit une soupe dedans',
       'la fin de vie': 'la casserole percée part en déchèterie',
@@ -47,8 +47,8 @@ export const MOMENTS: readonly { readonly objet: string; readonly textes: Readon
   {
     objet: 'un cadenas en fer',
     textes: {
-      'l’extraction': 'on extrait le fer d’une mine',
-      'la fabrication': 'une usine fabrique le cadenas',
+      'l’extraction': 'des mineurs creusent pour obtenir du minerai de fer',
+      'la fabrication': 'une usine façonne et monte le cadenas',
       'l’utilisation': 'un élève ferme son casier',
       'la fin de vie': 'le cadenas cassé part en déchèterie',
     },
@@ -91,7 +91,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     bon: etape,
     faux: ETAPES.filter((e) => e !== etape).map((e): Faux => [e, SENS_ETAPE[e]]),
     indice: 'Cherche ce qui arrive à la matière ou à l’objet.',
-    pourquoi: ['Regarde ce que font les personnes.', 'Compare avec les quatre étapes.'],
+    pourquoi: ['Regarde ce que font les personnes.', `Retiens ce repère : ${SENS_ETAPE[etape]}`],
   });
 };
 
@@ -109,13 +109,22 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   );
 };
 
+/** Le fait qui justifie chaque réponse écrite (deuxième bulle de la correction), classé par réponse montrée. */
+const RAISON: Readonly<Record<string, string>> = {
+  écoconception: 'L’écoconception pense à l’environnement dès le projet.',
+  extraction: SENS_ETAPE['l’extraction'],
+  'cycle de vie': 'Le cycle de vie réunit toutes les étapes d’un objet.',
+  réparation: 'La réparation fait servir un objet plus longtemps.',
+  'fin de vie': SENS_ETAPE['la fin de vie'],
+};
+
 const mot = (q: string, mots: readonly string[], faux: readonly Faux[], indice: string, piste: string): Mot => ({
   q,
   mots,
   articles: ['la', 'l’', 'une', 'un', 'le', 'les', 'des'],
   faux,
   indice,
-  pourquoi: [piste, 'Écris le mot juste, puis relis-le.'],
+  pourquoi: [piste, `Retiens ce repère : ${RAISON[mots[0] ?? ''] ?? ''}`],
 });
 
 export const MOTS: readonly Mot[] = [
@@ -148,7 +157,7 @@ export const MOTS: readonly Mot[] = [
   ),
   mot(
     'Un objet en panne est remis en état pour servir plus longtemps. Écris le nom de cette action.',
-    ['réparation'],
+    ['réparation', 'dépannage'],
     [
       ['recyclage', 'Le recyclage retraite la matière : l’objet ne reste pas entier.'],
       ['extraction', 'L’extraction tire des matières de la nature.'],
@@ -215,7 +224,7 @@ const PIEGES: readonly Cas[] = [
 const niveau4 = (rng: Rng): QuestionDraft =>
   rng.int(0, 1) === 0 ? ecrire(rng.pick(MOTS)) : choisir(rng, rng.pick(PIEGES));
 
-const PRODUITS = ['brosses à vaisselle', 'lampes de poche', 'stylos', 'gourdes', 'cartables'] as const;
+const PRODUITS = ['brosses à vaisselle', 'lampes de poche', 'boîtes à goûter', 'gourdes'] as const;
 const PERIODE = 12;
 
 /** Données inventées : deux modèles de masses et de durées différentes, sur douze ans. */
@@ -230,7 +239,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   ] as const);
   // Le modèle qui dure le plus n'est pas toujours celui qui demande le moins de matière.
   const longGagne = rng.int(0, 1) === 0;
-  const masseCourt = rng.int(4, 12) * 10;
+  const masseCourt = rng.int(5, 10) * 10;
   const totalCourt = (PERIODE / court) * masseCourt;
   const uniteLong = PERIODE / long;
   const masseLong = longGagne
@@ -292,7 +301,7 @@ export const objetsEnvironnement = notionObjets({
   memo: [
     'Le **cycle de vie d’un objet** va de l’extraction des matières à sa fin de vie.',
     'L’**écoconception** tient compte de l’environnement dès le projet, pour toutes les étapes.',
-    'Réparer ou donner fait durer un objet ; un plastique abandonné peut persister des siècles.',
+    'Réparer ou donner fait durer un objet ; un plastique abandonné peut rester des siècles.',
   ],
   sens: [
     {

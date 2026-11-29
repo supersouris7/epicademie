@@ -21,7 +21,11 @@ export const FAITS_OBJETS_6E: readonly Fait[] = [
     'Rechercher des informations relatives à la durée de décomposition dans la nature de quelques matériaux usuels (objets métalliques, papiers et cartons, plastiques, verres) pour connaître leurs conséquences éventuelles sur l’environnement.',
   ),
   fait('metal-conducteur', 'cnrtl-metal', 'Corps simple, bon conducteur de la chaleur et de l’électricité'),
-  fait('fer', 'cnrtl-fer', 'Métal résistant, d’un blanc grisâtre, magnétique'),
+  fait(
+    'fer',
+    'cnrtl-fer',
+    'Métal résistant, d’un blanc grisâtre, magnétique, ductile et malléable, très peu utilisé à l’état pur, de numéro atomique 26 et de symbole Fe',
+  ),
   fait('cuivre', 'cnrtl-cuivre', 'Métal de couleur rouge-brun, ductile et malléable, bon conducteur de l’électricité'),
   fait('aluminium', 'cnrtl-aluminium', 'Métal blanc, très léger, de symbole Al'),
   fait('aimant', 'cnrtl-aimant', 'la propriété d’attirer le fer'),
@@ -81,6 +85,7 @@ export const FAITS_OBJETS_6E: readonly Fait[] = [
   prog('main-levee', 'Représenter graphiquement à l’aide de croquis à main levée les éléments d’un objet technique.'),
   prog('non-normee', 'la représentation schématique, non obligatoirement normée, soutient la recherche d’idées'),
   prog('maquettes', 'Réaliser des maquettes simples pour matérialiser une solution.'),
+  prog('verifier', 'Vérifier que la solution répond au problème posé.'),
   fait('croquis-def', 'cnrtl-croquis', 'Représentation figurative (d’un sujet) réduite à ses éléments essentiels.'),
   fait(
     'schema-def',

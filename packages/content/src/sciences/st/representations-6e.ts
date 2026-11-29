@@ -78,9 +78,9 @@ const niveau2 = (rng: Rng): QuestionDraft =>
   );
 
 const ecritureDe: Readonly<Record<Representation, readonly string[]>> = {
-  croquis: ['croquis'],
+  croquis: ['croquis', 'croquis à main levée'],
   schéma: ['schéma', 'schémas'],
-  maquette: ['maquette', 'maquettes'],
+  maquette: ['maquette', 'maquettes', 'modèle réduit'],
 };
 
 const nommer = (q: string, juste: Representation): Mot => ({
@@ -89,7 +89,7 @@ const nommer = (q: string, juste: Representation): Mot => ({
   articles: ['un', 'une', 'le', 'la'],
   faux: REPRESENTATIONS.filter((r) => r !== juste).map((r): Faux => [r, ROLE[r]]),
   indice: 'Demande-toi : aspect visible, fonctionnement ou modèle en volume ?',
-  pourquoi: ['Repère ce que cette représentation montre.', 'Écris son nom.'],
+  pourquoi: ['Repère ce que cette représentation montre.', `Retiens ce repère : ${ROLE[juste]}`],
 });
 
 const MOTS: readonly Mot[] = REPRESENTATIONS.flatMap((r) =>
@@ -121,7 +121,7 @@ const PIEGES: readonly Mot[] = [
 const AFFIRMATIONS: readonly Cas[] = [
   {
     q: 'Quelle affirmation sur le schéma est juste ?',
-    bon: 'il peut aider à chercher des idées, même sans symboles normalisés',
+    bon: 'il peut aider à chercher des idées, même sans symboles officiels',
     faux: [
       ['il doit toujours suivre des symboles officiels', 'Suivre une norme n’est pas toujours obligatoire.'],
       ['il sert à copier toutes les couleurs de l’objet', 'Le schéma va à l’essentiel du fonctionnement.'],
@@ -161,18 +161,18 @@ const niveau4 = (rng: Rng): QuestionDraft =>
   rng.int(0, 2) === 0 ? choisir(rng, rng.pick(AFFIRMATIONS)) : ecrire(rng.pick(PIEGES));
 
 export const DOSSIERS: Readonly<Record<Representation, string>> = {
-  croquis: 'Dessin à main levée : il montre l’allure et les éléments visibles.',
-  schéma: 'Dessin simplifié : des flèches montrent comment une partie agit sur une autre.',
-  maquette: 'Petit modèle en carton : on peut le prendre en main et bouger ses parties.',
+  croquis: 'Sur une feuille : le dessin de ce que voit un élève, tracé vite, sans règle.',
+  schéma: 'Sur une feuille : des rectangles avec des noms, reliés par des flèches.',
+  maquette: 'Sur la table : des morceaux de carton assemblés avec des attaches.',
 };
 
 export const QUESTIONS_DOSSIER: readonly { readonly juste: Representation; readonly but: string }[] = [
-  { juste: 'croquis', but: 'voir sur le papier l’allure de l’objet' },
-  { juste: 'croquis', but: 'repérer sur un dessin les éléments que l’on observe' },
-  { juste: 'schéma', but: 'comprendre comment l’objet fonctionne' },
-  { juste: 'schéma', but: 'voir comment une partie agit sur une autre' },
+  { juste: 'croquis', but: 'voir sur le papier à quoi ressemble l’objet' },
+  { juste: 'croquis', but: 'repérer sur le papier la place des pièces visibles' },
+  { juste: 'schéma', but: 'suivre sur le papier comment l’objet fonctionne' },
+  { juste: 'schéma', but: 'suivre sur le papier comment une partie agit sur une autre' },
   { juste: 'maquette', but: 'essayer de bouger les parties avec les doigts' },
-  { juste: 'maquette', but: 'observer l’objet en volume, de tous les côtés' },
+  { juste: 'maquette', but: 'observer l’objet de tous les côtés' },
 ];
 
 const niveau5 = (rng: Rng): QuestionDraft => {
@@ -202,16 +202,25 @@ export const representerObjet = notionObjets({
   memo: [
     'Un **croquis**, tracé à main levée, montre ce que l’on observe.',
     'Un **schéma** explique le fonctionnement et va à l’essentiel, souvent avec des symboles.',
-    'Une **maquette** est un modèle en volume, souvent réduit, qui matérialise une solution.',
+    'Une **maquette** est un modèle en volume, souvent réduit, pour essayer une solution en vrai.',
   ],
   sens: [
     {
       type: 'usage',
-      text: 'Un schéma, même non normalisé, aide à chercher des idées.',
+      text: 'Un schéma, même sans symboles officiels, aide à chercher des idées.',
       source: 'cycle3-2020',
       citation: 'la représentation schématique, non obligatoirement normée, soutient la recherche d’idées',
     },
   ],
-  faits: ['schema-croquis', 'main-levee', 'non-normee', 'maquettes', 'croquis-def', 'schema-def', 'maquette-def'],
+  faits: [
+    'schema-croquis',
+    'main-levee',
+    'non-normee',
+    'maquettes',
+    'verifier',
+    'croquis-def',
+    'schema-def',
+    'maquette-def',
+  ],
   niveaux: [niveau1, niveau2, niveau3, niveau4, niveau5],
 });

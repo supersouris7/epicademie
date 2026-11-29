@@ -13,7 +13,7 @@ export const FAMILLES: readonly Famille[] = ['les métaux', 'les verres', 'les p
 const REPERE: Readonly<Record<Famille, string>> = {
   'les métaux': 'Le fer, le cuivre et l’aluminium sont des métaux.',
   'les verres': 'Le verre vient d’un sable fondu avec un autre produit.',
-  'les plastiques': 'Un plastique est une matière synthétique, c’est-à-dire fabriquée.',
+  'les plastiques': 'Un plastique est une matière synthétique : on la fabrique par la chimie.',
   'les papiers et cartons': 'Papier et carton sont faits à base de fibres végétales.',
 };
 
@@ -86,14 +86,29 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     bon: famille,
     faux: FAMILLES.filter((f) => f !== famille).map((f): Faux => [f, REPERE[f]]),
     indice: 'Cherche d’où vient la matière et comment elle se comporte.',
-    pourquoi: ['Repère l’origine ou la propriété citée.', 'Compare avec chaque famille.'],
+    pourquoi: ['Repère l’origine ou la propriété citée.', `Retiens ce repère : ${REPERE[famille]}`],
   });
 };
 
 const METAUX = ['métaux', 'métal', 'métalliques', 'famille des métaux'];
 const VERRES = ['verres', 'verre', 'famille des verres'];
 const PLASTIQUES = ['plastiques', 'plastique', 'matières plastiques', 'matière plastique', 'famille des plastiques'];
-const ARTICLES = ['les', 'des', 'un', 'le', 'la'];
+const ARTICLES = ['les', 'des', 'un', 'le', 'la', 'l’'];
+
+/** Le fait qui justifie chaque réponse écrite (deuxième bulle de la correction), classé par réponse montrée. */
+const RAISON: Readonly<Record<string, string>> = {
+  verres: REPERE['les verres'],
+  plastiques: REPERE['les plastiques'],
+  métaux: REPERE['les métaux'],
+  aimant: 'Un aimant attire le fer.',
+  conducteur: 'Un conducteur laisse passer la chaleur ou le courant.',
+  isolant: 'Un isolant s’oppose au passage de la chaleur ou du courant.',
+  carton: 'Le carton ressemble au papier, en feuilles épaisses et rigides.',
+  cuivre: 'Le cuivre est un métal rouge-brun.',
+  aluminium: 'Le symbole Al désigne l’aluminium.',
+  fer: 'Le symbole Fe désigne le fer.',
+  isolante: 'Une partie isolante ne laisse pas passer le courant.',
+};
 
 const mot = (q: string, mots: readonly string[], faux: readonly Faux[], indice: string, piste: string): Mot => ({
   q,
@@ -101,7 +116,7 @@ const mot = (q: string, mots: readonly string[], faux: readonly Faux[], indice: 
   articles: ARTICLES,
   faux,
   indice,
-  pourquoi: [piste, 'Écris le mot juste, puis relis-le.'],
+  pourquoi: [piste, `Retiens ce repère : ${RAISON[mots[0] ?? ''] ?? ''}`],
 });
 
 const famillesDe = (liste: string, mots: readonly string[], faux: readonly Faux[]) =>
@@ -134,11 +149,11 @@ const MOTS: readonly Mot[] = [
     'Repère le mot « synthétique ».',
   ),
   famillesDe('Le fer, le cuivre et l’aluminium', METAUX, AUTRE_METAL),
-  famillesDe('Le cuivre, le fer et le magnésium', METAUX, AUTRE_METAL),
+  famillesDe('Le fer et l’aluminium', METAUX, AUTRE_METAL),
   famillesDe('L’aluminium et le cuivre', METAUX, AUTRE_METAL),
   mot(
     'Écris le nom de l’objet qui sert à repérer le fer dans un tri, en l’attirant.',
-    ['aimant', 'aimants'],
+    ['aimant', 'aimants', 'électroaimant', 'électro-aimant'],
     [
       ['pile', 'Une pile fournit du courant : elle ne sert pas à attirer le fer ici.'],
       ['balance', 'Une balance mesure une masse.'],
@@ -148,14 +163,14 @@ const MOTS: readonly Mot[] = [
   ),
   mot(
     'Un matériau laisse passer facilement la chaleur. Complète : c’est un bon … de la chaleur.',
-    ['conducteur'],
+    ['conducteur', 'bon conducteur'],
     [['isolant', 'Un isolant s’oppose au passage de la chaleur.']],
     'Ce mot désigne ce qui transporte la chaleur ou le courant.',
     'Pense au mot déjà utilisé pour le courant électrique.',
   ),
   mot(
     'Un matériau s’oppose au passage de la chaleur. Écris comment on le nomme, avec un seul mot.',
-    ['isolant', 'isolant thermique'],
+    ['isolant', 'isolant thermique', 'calorifuge'],
     [['conducteur', 'Un conducteur laisse au contraire passer la chaleur.']],
     'Pense à ce qui garde un plat chaud plus longtemps.',
     'Pense au contraire d’un conducteur.',
@@ -218,7 +233,7 @@ const PIEGES: readonly Mot[] = [
   ),
   mot(
     'La gaine qui entoure un fil de cuivre bloque le courant. Écris l’adjectif qui décrit cette gaine.',
-    ['isolante', 'isolant'],
+    ['isolante', 'isolant', 'non conductrice', 'non-conductrice'],
     [['conductrice', 'Une partie conductrice laisse passer le courant.']],
     'Pense à ce qui protège tes doigts.',
     'Cherche si le courant traverse la gaine.',
@@ -227,7 +242,7 @@ const PIEGES: readonly Mot[] = [
 
 const niveau4 = (rng: Rng): QuestionDraft =>
   rng.int(0, 2) === 0
-    ? relier(rng, PAIRES, 5, 'Associe chaque matériau à sa description', 'Place d’abord les trois métaux avec soin.')
+    ? relier(rng, PAIRES, 5, 'Associe chaque matériau à sa description', 'Place d’abord les métaux avec soin.')
     : ecrire(rng.pick(PIEGES));
 
 export type Critere = 'aimant' | 'transparent' | 'choc' | 'chaleur';
@@ -302,7 +317,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         return [[LETTRES[i] ?? '', `Cet échantillon rate une condition : « ${texte(RESULTAT, rate, p[rate])} ».`]];
       }),
       hint: 'Vérifie les deux conditions, l’une après l’autre.',
-      pourquoi: [`Élimine d’abord les échantillons qui ratent : ${ea}.`, `Garde ensuite celui qui peut ${eb}.`],
+      pourquoi: [
+        `Élimine d’abord les échantillons qui ratent cette condition : « ${ea} ».`,
+        `Garde ensuite celui qui remplit aussi la condition : « ${eb} ».`,
+      ],
     }),
   );
 };
@@ -311,7 +329,7 @@ export const famillesMateriaux = notionObjets({
   id: 't6-familles-materiaux',
   title: 'Les familles de matériaux',
   memo: [
-    'Des **familles de matériaux** : les **métaux**, les verres, les **plastiques**, les papiers-cartons.',
+    'Voici quatre **familles de matériaux** : les **métaux**, les verres, les **plastiques**, les papiers et cartons.',
     'Pour les trier, teste leurs propriétés : un **aimant**, par exemple, attire le fer.',
     'Un métal conduit généralement bien la chaleur et l’électricité.',
   ],
