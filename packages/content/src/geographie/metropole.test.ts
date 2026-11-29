@@ -165,6 +165,40 @@ describe('géographie 6e — Habiter une métropole', () => {
       expect(accepted).toEqual(expect.arrayContaining(['metropole', 'une métropole', 'l’habitant', 'visiteur']));
     });
 
+    it('accepte le féminin, le pluriel invariable et les synonymes attendus à l’écrit', () => {
+      const [monde, , mobilites, vocabulaire] = NOTIONS;
+      const questions = (n: (typeof NOTIONS)[number]) => [...n.libres, ...n.docs.flatMap((d) => d.ecrire ?? [])];
+      const verifie = (n: (typeof NOTIONS)[number], enonce: RegExp, formes: readonly string[]) => {
+        const q = questions(n).find((l) => enonce.test(l.q));
+        expect(q, String(enonce)).toBeDefined();
+        const question = { answer: { kind: 'text', accepted: q!.accepted }, traps: [] };
+        for (const text of formes) {
+          expect(
+            check(question as unknown as Parameters<typeof check>[0], { kind: 'text', text }).correct,
+            `${n.id} ${q!.q} ${text}`,
+          ).toBe(true);
+        }
+      };
+      const touriste = ['une touriste', 'la touriste'];
+      verifie(monde!, /venue quelques jours/, touriste);
+      verifie(monde!, /chaque membre de la famille/, touriste);
+      verifie(monde!, /théâtres et les concerts/, ['artistique', 'culturelle']);
+      verifie(mobilites!, /quatre lettres/, ['flux', 'un flux', 'des flux', 'les flux']);
+      const immeubles = [
+        'des gratte-ciel',
+        'les gratte-ciel',
+        'tour',
+        'une tour',
+        'la tour',
+        'les tours',
+        'building',
+        'des buildings',
+        'les buildings',
+      ];
+      verifie(vocabulaire!, /immeuble très élevé/, immeubles);
+      verifie(vocabulaire!, /immeubles du centre/, immeubles);
+    });
+
     it('réserve la carte aux trois premiers niveaux', () => {
       for (const level of [4, 5] as const) {
         expect(tirages(SKILLS[0]!, level).some((q) => q.figure?.kind === 'map')).toBe(false);

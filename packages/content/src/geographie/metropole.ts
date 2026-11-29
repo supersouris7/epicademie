@@ -476,7 +476,16 @@ const metropoles: Notion = {
     },
     {
       q: 'Comment appelle-t-on une personne venue quelques jours dans une métropole pour la visiter ?',
-      accepted: ecritures('un touriste', 'le touriste', 'un visiteur', 'le visiteur', 'une visiteuse', 'la visiteuse'),
+      accepted: ecritures(
+        'un touriste',
+        'le touriste',
+        'une touriste',
+        'la touriste',
+        'un visiteur',
+        'le visiteur',
+        'une visiteuse',
+        'la visiteuse',
+      ),
       traps: [
         { text: 'résident', why: 'Le résident habite durablement sur place.' },
         { text: 'migrant pendulaire', why: 'Le migrant pendulaire vient chaque jour pour son travail.' },
@@ -586,6 +595,8 @@ const metropoles: Notion = {
           accepted: ecritures(
             'un touriste',
             'le touriste',
+            'une touriste',
+            'la touriste',
             'un visiteur',
             'le visiteur',
             'une visiteuse',
@@ -663,7 +674,7 @@ const metropoles: Notion = {
         },
         {
           q: 'Quel adjectif qualifie la fonction montrée par les théâtres et les concerts ?',
-          accepted: ecritures('culturelle', 'culturel', 'culturelles'),
+          accepted: ecritures('culturelle', 'culturel', 'culturelles', 'artistique', 'artistiques'),
           traps: [
             { text: 'économique', why: 'La question porte sur les spectacles, pas sur les bureaux.' },
             { text: 'politique', why: 'Un concert ne sert pas à gouverner.' },
@@ -822,7 +833,7 @@ const peripheries: Notion = {
   ordre: ['la ville-centre', 'la banlieue', 'la couronne'],
   consigne: {
     prompt: 'Remets ces espaces dans l’ordre, du centre vers l’extérieur.',
-    hint: 'La ville-centre est au cœur ; la couronne est la plus éloignée.',
+    hint: 'Imagine des anneaux : lequel touche le cœur ?',
     why: 'La banlieue entoure la ville-centre ; la couronne se trouve autour du pôle qu’elles forment.',
     bulles: [
       'Place d’abord la commune du milieu, la plus peuplée.',
@@ -1449,9 +1460,10 @@ const mobilites: Notion = {
           src: 'cnrtl-rocade',
         },
         {
-          q: 'Quel mot désigne en géographie ces nombreux véhicules en mouvement vers la ville ?',
-          accepted: ecritures('un flux', 'le flux'),
+          q: 'Quel mot de quatre lettres désigne en géographie ces véhicules en mouvement vers la ville ?',
+          accepted: ecritures('un flux', 'le flux', 'des flux', 'les flux'),
           traps: [
+            { text: 'flot', why: 'Ce mot convient à la langue courante, mais la géographie en emploie un autre.' },
             { text: 'rocade', why: 'Il s’agit des véhicules en mouvement, pas de la route.' },
             { text: 'densité', why: 'La densité compte les habitants par kilomètre carré.' },
           ],
@@ -1467,6 +1479,28 @@ const mobilites: Notion = {
     },
   ],
 };
+
+// Mêmes réponses pour les deux questions sur l’immeuble très élevé. « Gratte-ciel » est invariable ou prend un s.
+const IMMEUBLE_TRES_ELEVE = ecritures(
+  'un gratte-ciel',
+  'le gratte-ciel',
+  'des gratte-ciel',
+  'les gratte-ciel',
+  'des gratte-ciels',
+  'les gratte-ciels',
+  'un gratte ciel',
+  'le gratte ciel',
+  'des gratte ciel',
+  'les gratte ciel',
+  'un building',
+  'le building',
+  'des buildings',
+  'les buildings',
+  'une tour',
+  'la tour',
+  'des tours',
+  'les tours',
+);
 
 // ——— Notion 4 : le vocabulaire urbain ———
 
@@ -1697,16 +1731,7 @@ const vocabulaire: Notion = {
     },
     {
       q: 'Comment appelle-t-on un immeuble très élevé, qui compte de nombreux étages ?',
-      accepted: ecritures(
-        'un gratte-ciel',
-        'le gratte-ciel',
-        'un gratte ciel',
-        'le gratte ciel',
-        'les gratte-ciels',
-        'des gratte-ciels',
-        'un building',
-        'le building',
-      ),
+      accepted: IMMEUBLE_TRES_ELEVE,
       traps: [
         { text: 'lotissement', why: 'Un lotissement est un ensemble de terrains à construire.' },
         { text: 'bidonville', why: 'Un bidonville réunit des habitations de fortune.' },
@@ -1768,18 +1793,7 @@ const vocabulaire: Notion = {
       ecrire: [
         {
           q: 'Quel nom désigne les immeubles du centre ?',
-          accepted: ecritures(
-            'un gratte-ciel',
-            'le gratte-ciel',
-            'un gratte ciel',
-            'le gratte ciel',
-            'les gratte-ciels',
-            'des gratte-ciels',
-            'les buildings',
-            'des buildings',
-            'les tours',
-            'des tours',
-          ),
+          accepted: IMMEUBLE_TRES_ELEVE,
           traps: [
             { text: 'bidonvilles', why: 'Les bidonvilles réunissent des habitations de fortune.' },
             { text: 'lotissements', why: 'Un lotissement est un ensemble de terrains à construire.' },
