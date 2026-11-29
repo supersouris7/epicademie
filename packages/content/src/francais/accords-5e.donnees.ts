@@ -153,7 +153,7 @@ const gn = (
 
 export const GNS: readonly Gn[] = [
   gn(['les', 'lanternes', 'allumées'], ['la', 'lanterne', 'allumés'], 'du port', 'allumé'),
-  gn(['des', 'voiles', 'blanches'], ['une', 'voile', 'blancs'], 'du navire', 'blanc'),
+  gn(['des', 'barques', 'blanches'], ['une', 'barque', 'blancs'], 'du pêcheur', 'blanc'),
   gn(['les', 'portes', 'fermées'], ['la', 'porte', 'fermés'], 'du grenier', 'fermé'),
   gn(['des', 'sentiers', 'étroits'], ['un', 'sentier', 'étroites'], 'de la forêt', 'étroite'),
   gn(['les', 'feuilles', 'mortes'], ['la', 'feuille', 'morts'], 'du chêne', 'mort'),
@@ -398,42 +398,62 @@ export const RECITS_ATTRIBUT: readonly RecitAttribut[] = [
   ra(
     'Le manoir',
     ad(['La façade du manoir paraît', '.'], ['gris', 'grise'], ['gris', 'grises'], 'la façade'),
-    ad(['Les volets semblent', '.'], ['pourri', 'pourris'], ['pourri', 'pourries'], 'les volets'),
-    ad(['Les allées du parc restent', '.'], ['désert', 'désertes'], ['déserts', 'déserte'], 'les allées'),
+    ad(
+      ['Les volets, tout en haut de la façade, semblent', '.'],
+      ['pourri', 'pourris'],
+      ['pourri', 'pourries'],
+      'les volets',
+    ),
+    ad(['Très', ' sont les allées du parc.'], ['calme', 'calmes'], ['calme', 'calment'], 'les allées'),
   ),
   ra(
     'La tempête',
     ad(['Le ciel devient', '.'], ['noir', 'noir'], ['noire', 'noirs'], 'le ciel'),
-    ad(['Les vagues sont', '.'], ['violent', 'violentes'], ['violents', 'violente'], 'les vagues'),
+    ad(
+      ['Les vagues, au pied de la falaise, sont', '.'],
+      ['violent', 'violentes'],
+      ['violents', 'violente'],
+      'les vagues',
+    ),
     ad(['La barque et la bouée semblent', '.'], ['perdu', 'perdues'], ['perdus', 'perdue'], 'deux noms féminins'),
   ),
   ra(
     'Le marché',
-    ad(['Les paniers du marchand sont', '.'], ['plein', 'pleins'], ['plein', 'pleines'], 'les paniers'),
+    ad(['Le panier et le sac sont', '.'], ['plein', 'pleins'], ['plein', 'pleines'], 'deux noms masculins'),
     ad(['L’odeur des épices devient', '.'], ['fort', 'forte'], ['fort', 'fortes'], 'l’odeur'),
-    ad(['Les clientes paraissent', '.'], ['satisfait', 'satisfaites'], ['satisfaits', 'satisfaite'], 'les clientes'),
+    ad(
+      ['Très', ' paraissent les clientes.'],
+      ['satisfait', 'satisfaites'],
+      ['satisfaits', 'satisfaite'],
+      'les clientes',
+    ),
   ),
   ra(
     'La classe',
     ad(['La salle est', '.'], ['silencieux', 'silencieuse'], ['silencieux', 'silencieuses'], 'la salle'),
-    ad(['Les cahiers restent', '.'], ['fermé', 'fermés'], ['fermé', 'fermées'], 'les cahiers'),
-    ad(['Les questions semblent', '.'], ['difficile', 'difficiles'], ['difficile', 'difficilement'], 'les questions'),
+    ad(['Les cahiers, au fond de l’armoire, restent', '.'], ['fermé', 'fermés'], ['fermé', 'fermées'], 'les cahiers'),
+    ad(['Très', ' semblent les questions.'], ['curieux', 'curieuses'], ['curieux', 'curieuse'], 'les questions'),
   ),
   ra(
     'L’hiver',
-    ad(['Les toits deviennent', '.'], ['blanc', 'blancs'], ['blanc', 'blanches'], 'les toits'),
+    ad(['Le toit et le clocher deviennent', '.'], ['blanc', 'blancs'], ['blanc', 'blanches'], 'deux noms masculins'),
     ad(['La fontaine paraît', '.'], ['gelé', 'gelée'], ['gelé', 'gelées'], 'la fontaine'),
-    ad(['Les rues du village sont', '.'], ['calme', 'calmes'], ['calme', 'calment'], 'les rues'),
+    ad(['Très', ' sont les rues du village.'], ['désert', 'désertes'], ['déserts', 'déserte'], 'les rues'),
   ),
   ra(
     'Le voyage',
     ad(['La route semble', '.'], ['long', 'longue'], ['long', 'longues'], 'la route'),
-    ad(['Les voyageuses sont', '.'], ['las', 'lasses'], ['las', 'lasse'], 'les voyageuses'),
     ad(
-      ['Les mules de la caravane restent', '.'],
+      ['Les voyageuses, après des heures de marche, sont', '.'],
+      ['las', 'lasses'],
+      ['las', 'lasse'],
+      'les voyageuses',
+    ),
+    ad(
+      ['La mule et la jument restent', '.'],
       ['courageux', 'courageuses'],
       ['courageux', 'courageuse'],
-      'les mules',
+      'deux noms féminins',
     ),
   ),
 ];

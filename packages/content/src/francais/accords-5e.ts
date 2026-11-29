@@ -233,7 +233,10 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: `Complète le texte « ${r.titre} » : accorde chaque attribut.`,
           hint: 'Traite une phrase à la fois : le sujet d’abord, l’accord ensuite.',
-          etapes: ['Repère le sujet de chaque phrase.', 'Observe son genre et son nombre, puis écris l’adjectif.'],
+          etapes: [
+            'Repère tout le sujet de chaque phrase, même éloigné ou placé après le verbe.',
+            'Observe son genre et son nombre, puis écris l’adjectif.',
+          ],
         },
       );
     }
@@ -487,38 +490,52 @@ function attributifDraft(rng: Rng, level: Level): QuestionDraft {
       );
     }
     default: {
-      const oui = pickN(
+      const combien = rng.pick([1, 2, 3]);
+      const quatre = rng.shuffle([
+        ...pickN(
+          rng,
+          EMPLOIS_ATTRIBUTIFS.filter((e) => e.attributif),
+          combien,
+        ),
+        ...pickN(
+          rng,
+          EMPLOIS_ATTRIBUTIFS.filter((e) => !e.attributif),
+          4 - combien,
+        ),
+      ]);
+      // Les attributs à écrire viennent d’autres phrases, avec d’autres verbes : rien n’est dit des verbes à juger.
+      const annoncees = pickN(
         rng,
-        EMPLOIS_ATTRIBUTIFS.filter((e) => e.attributif),
+        ATTRIBUTIFS.filter((x) => !quatre.some((e) => e.verbe === x.verbes[0])),
         2,
       );
-      const non = rng.pick(EMPLOIS_ATTRIBUTIFS.filter((e) => !e.attributif && !oui.some((o) => o.verbe === e.verbe)));
-      const trois = rng.shuffle([...oui, non]);
+      const suite = ['E', 'F'];
       return aTrous(
         [
-          ...trois.map((e, i) =>
+          ...quatre.map((e, i) =>
             segment(
               `(${at(LETTRES, i)}) verbe « ${e.verbe} » : `,
               aChoisir('', EMPLOI, at(EMPLOI, e.attributif ? 0 : 1)).blank,
               '.',
             ),
           ),
-          ...trois.flatMap((e, i) =>
-            e.attribut
-              ? [segment(`Attribut de la phrase (${at(LETTRES, i)}) : `, aEcrire('', e.attribut).blank, '.')]
-              : [],
+          ...annoncees.map((x, i) =>
+            segment(`Attribut de la phrase (${at(suite, i)}) : `, aEcrire('', x.attribut).blank, '.'),
           ),
         ],
         {
-          prompt: 'Lis le texte. Juge chaque verbe, puis écris les deux attributs du sujet.',
+          prompt: 'Juge les verbes des phrases A à D. Les phrases E et F ont un attribut du sujet : écris-le.',
           figure: texte(
-            trois.map((e, i) => `(${at(LETTRES, i)}) ${e.phrase}`),
+            [
+              ...quatre.map((e, i) => `(${at(LETTRES, i)}) ${e.phrase}`),
+              ...annoncees.map((x, i) => `(${at(suite, i)}) ${x.phrase}`),
+            ],
             'Le texte',
           ),
           hint: 'Cherche d’abord les verbes qui relient le sujet à une description.',
           etapes: [
             'Observe ce qui suit chaque verbe indiqué.',
-            'Pour chaque verbe attributif, relève le mot qui décrit le sujet.',
+            'Dans les deux dernières phrases, relève le mot qui décrit le sujet.',
           ],
         },
       );

@@ -762,28 +762,22 @@ export const PHRASES_MODES: Record<Emploi5, readonly string[]> = {
   ],
 };
 
-export interface LigneRegle {
-  readonly texte: string;
-  readonly mode: 'Indicatif' | 'Impératif';
-}
-
-export const LIGNES_IMPERATIF: readonly LigneRegle[] = [
-  'Entrez en silence.',
-  'Déposez vos sacs près du mur.',
-  'Ne courez pas dans l’escalier.',
-  'Respectez les livres.',
-  'Gardez votre place.',
-  'Parlez à voix basse.',
-].map((texte) => ({ texte, mode: 'Impératif' }));
-
-export const LIGNES_INDICATIF: readonly LigneRegle[] = [
-  'La salle ouvre à huit heures.',
-  'Les élèves arrivent par la cour.',
-  'Le gardien surveille l’entrée.',
-  'Chacun trouvera une chaise libre.',
-  'Les fenêtres donnent sur le jardin.',
-  'La séance dure une heure.',
-].map((texte) => ({ texte, mode: 'Indicatif' }));
+/** Lignes du règlement (niveau 5) : aucune n’emploie le verbe d’une consigne à réécrire. */
+export const LIGNES_REGLEMENT: Record<Exclude<Emploi5, 'verite'>, readonly string[]> = {
+  ordre: ['Entrez en silence.', 'Déposez vos sacs près du mur.', 'Respectez les livres.', 'Parlez à voix basse.'],
+  defense: ['Ne courez pas dans l’escalier.', 'Ne criez pas dans la salle.', 'Ne déplacez pas les tables.'],
+  futur: [
+    'Vous signerez le registre, c’est obligatoire.',
+    'Vous laisserez la salle propre, sans exception.',
+    'Vous arriverez à huit heures, c’est un ordre.',
+  ],
+  presentOrdre: [
+    'Vous sortez en silence, et sans discuter.',
+    'Vous restez assis, c’est un ordre.',
+    'Vous montrez votre carte, sans exception.',
+  ],
+  question: ['Avez-vous votre carte ?', 'Connaissez-vous la sortie ?', 'Restez-vous à midi ?'],
+};
 
 export interface Consigne {
   /** Ordre donné avec l'indicatif futur. */

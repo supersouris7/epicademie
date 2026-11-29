@@ -22,8 +22,7 @@ import {
   CHOIX_FOND,
   CONSIGNES,
   EMPLOIS,
-  LIGNES_IMPERATIF,
-  LIGNES_INDICATIF,
+  LIGNES_REGLEMENT,
   NOM_EMPLOI,
   NOM_VALEUR,
   ORDRES,
@@ -62,6 +61,8 @@ const NIVEAU2: readonly Valeur[] = [
   'habitude',
   'evenement',
 ];
+/** Un présent de narration raconte aussi un évènement : les deux libellés ne sont jamais proposés ensemble. */
+const compatibles = (juste: Valeur, autre: Valeur) => !(juste === 'narration' && autre === 'evenement');
 const INDICE_VALEUR = 'Demande-toi à quel moment l’action a lieu et ce que le verbe apporte au texte.';
 const SUJET_DEVANT = /(?:^|\s)(j’|je |tu |il |elle |nous |vous |ils |elles )?(l’|les )?$/iu;
 
@@ -80,7 +81,7 @@ const choisirValeur = (rng: Rng, x: Emploi, choix: readonly Valeur[], prompt: st
     nom(x.valeur),
     pickN(
       rng,
-      choix.filter((v) => v !== x.valeur),
+      choix.filter((v) => v !== x.valeur && compatibles(x.valeur, v)),
       choix === PRESENT3 ? 2 : 3,
     ).map((v) => [nom(v), `Cette valeur ne convient pas. On la choisit quand ${repereCourt(v)}.`] as const),
     {
@@ -123,7 +124,12 @@ function valeursDraft(rng: Rng, level: Level): QuestionDraft {
       );
     }
     case 4: {
-      const cinq = pickN(rng, VALEURS, 5).map((v) => rng.pick(EMPLOIS.filter((e) => e.valeur === v)));
+      const ecartee = rng.pick<Valeur>(['narration', 'evenement']);
+      const cinq = pickN(
+        rng,
+        VALEURS.filter((v) => v !== ecartee),
+        5,
+      ).map((v) => rng.pick(EMPLOIS.filter((e) => e.valeur === v)));
       const reperes = ['A', 'B', 'C', 'D', 'E'];
       const raison = (i: number) => `${at(reperes, i)} : ${repereCourt(at(cinq, i).valeur)}`;
       return relier(
@@ -151,12 +157,14 @@ function valeursDraft(rng: Rng, level: Level): QuestionDraft {
     }
     default: {
       const t = rng.pick(TEXTES_VALEURS);
-      const options = VALEURS.map(nom);
       const lettres = ['A', 'B', 'C'];
       const raison = (i: number) => `${at(lettres, i)} : ${repereCourt(at(t.cibles, i)[1])}`;
       return aTrous(
         [
-          ...t.cibles.map(([, v], i) => segment(`(${at(lettres, i)}) `, aChoisir('', options, nom(v)).blank, '.')),
+          ...t.cibles.map(([, v], i) => {
+            const options = VALEURS.filter((autre) => compatibles(v, autre)).map(nom);
+            return segment(`(${at(lettres, i)}) `, aChoisir('', options, nom(v)).blank, '.');
+          }),
           segment(
             'Verbe de l’action finie avant : ',
             aEcrire('', ...avecPronom(t.lignes.join(' '), t.anterieur)).blank,
@@ -281,8 +289,9 @@ function plansDraft(rng: Rng, level: Level): QuestionDraft {
 const WHY_IND = 'Le sujet est écrit : ce verbe est à l’indicatif.';
 const WHY_QUESTION = 'Cette question garde un sujet, placé après le verbe : c’est l’indicatif.';
 const INDICE_MODE = 'Cherche un sujet près du verbe : l’impératif n’en exprime pas.';
-const MODES = ['Indicatif', 'Impératif'] as const;
 const sansPonct = (s: string) => s.replace(/\s*[.!?]$/, '');
+/** Un ordre, quel que soit son mode, finit par la même ponctuation. */
+const exclame = (s: string) => `${sansPonct(s)} !`;
 
 function modesDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -306,11 +315,11 @@ function modesDraft(rng: Rng, level: Level): QuestionDraft {
       const quatre = pickN(rng, ORDRES, 4);
       return qcm(
         rng,
-        at(quatre, 0).imp,
+        exclame(at(quatre, 0).imp),
         [
-          [`${sansPonct(at(quatre, 1).futur)} !`, 'Ce futur donne un ordre, mais le verbe reste à l’indicatif.'],
+          [exclame(at(quatre, 1).futur), 'Ce futur donne un ordre, mais le verbe reste à l’indicatif.'],
           [at(quatre, 2).question, WHY_QUESTION],
-          [`${sansPonct(at(quatre, 3).ind)} !`, 'Ce présent peut ordonner, mais le sujet est écrit : indicatif.'],
+          [exclame(at(quatre, 3).ind), 'Ce présent peut ordonner, mais le sujet est écrit : indicatif.'],
         ],
         {
           prompt: 'Choisis la phrase dont le verbe est au mode impératif.',
@@ -368,14 +377,20 @@ function modesDraft(rng: Rng, level: Level): QuestionDraft {
       );
     }
     default: {
-      const imp = rng.pick(LIGNES_IMPERATIF);
-      const ind = rng.pick(LIGNES_INDICATIF);
+      const [ordreInd, autreInd] = rng.shuffle(['futur', 'presentOrdre'] as const);
+      const emplois = rng.shuffle([
+        'defense',
+        'question',
+        ordreInd ?? 'futur',
+        rng.pick(['ordre', autreInd ?? 'presentOrdre'] as const),
+      ] as const);
+      const lignes = emplois.map((e) => ({ e, phrase: rng.pick(LIGNES_REGLEMENT[e]) }));
       const consigne = rng.pick(CONSIGNES);
-      const lignes = rng.shuffle([imp, ind, { texte: consigne.indicatif, mode: 'Indicatif' as const }]);
-      const lettres = ['A', 'B', 'C'];
+      const options = Object.values(NOM_EMPLOI);
+      const lettres = ['A', 'B', 'C', 'D'];
       return aTrous(
         [
-          ...lignes.map((l, i) => segment(`(${at(lettres, i)}) `, aChoisir('', MODES, l.mode).blank, '.')),
+          ...lignes.map((l, i) => segment(`(${at(lettres, i)}) `, aChoisir('', options, NOM_EMPLOI[l.e]).blank, '.')),
           segment(
             `Réécris « ${sansPonct(consigne.indicatif)} » à l’impératif : ${consigne.debut}`,
             aEcrire('', consigne.verbe.toLowerCase()).blank,
@@ -383,14 +398,15 @@ function modesDraft(rng: Rng, level: Level): QuestionDraft {
           ),
         ],
         {
-          prompt: 'Lis le règlement. Choisis le mode de chaque ligne, puis réécris la consigne à l’impératif présent.',
+          prompt:
+            'Lis le règlement. Choisis le mode et l’emploi de chaque ligne. Puis réécris l’autre consigne à l’impératif présent.',
           figure: texte(
-            lignes.map((l, i) => `(${at(lettres, i)}) ${l.texte}`),
+            lignes.map((l, i) => `(${at(lettres, i)}) ${l.phrase}`),
             'Le règlement',
           ),
           hint: 'Un ordre peut aussi se dire à l’indicatif : regarde le sujet.',
           etapes: [
-            'Cherche un sujet exprimé dans chaque ligne.',
+            'Cherche un sujet exprimé dans chaque ligne, puis ce qu’elle veut obtenir.',
             'Pour réécrire, enlève le sujet et mets le verbe à l’impératif présent.',
           ],
         },
@@ -528,7 +544,7 @@ function aspectDraft(rng: Rng, level: Level): QuestionDraft {
       return saisieAccompli(x, ['présent'], 'Observe le temps du verbe, puis écris sa forme accomplie.');
     }
     default: {
-      const verbes = pickN(rng, VERBES_ASPECT, 3);
+      const [v1, v2, v3, v4] = pickN(rng, VERBES_ASPECT, 4) as [VerbeAspect, VerbeAspect, VerbeAspect, VerbeAspect];
       const accomplis = rng.pick([
         [true, false, false],
         [false, true, false],
@@ -537,8 +553,9 @@ function aspectDraft(rng: Rng, level: Level): QuestionDraft {
         [false, true, true],
         [true, false, true],
       ]);
-      const phrases = verbes.map((v, i) => ({ x: tirer(rng, [v], SIMPLES), compose: at(accomplis, i) }));
-      const cible = phrases.find((p) => !p.compose) ?? at(phrases, 0);
+      const phrases = [v1, v2, v3].map((v, i) => ({ x: tirer(rng, [v], SIMPLES), compose: at(accomplis, i) }));
+      // La phrase à transformer n’est pas à juger : la consigne ne dit rien des trois autres.
+      const cible = tirer(rng, [v4], ['imparfait', 'futur simple', 'passé simple']);
       const lettres = ['A', 'B', 'C'];
       return aTrous(
         [
@@ -550,17 +567,20 @@ function aspectDraft(rng: Rng, level: Level): QuestionDraft {
             ),
           ),
           segment(
-            `(${at(lettres, phrases.indexOf(cible))}) à l’aspect accompli : ${cible.x.s.texte.toLowerCase()} `,
-            aEcrire('', formeAccomplie(cible.x)).blank,
-            ` ${FINS5[cible.x.v] ?? ''}.`,
+            `(D) à l’aspect accompli : ${cible.s.texte.toLowerCase()} `,
+            aEcrire('', formeAccomplie(cible)).blank,
+            ` ${FINS5[cible.v] ?? ''}.`,
           ),
         ],
         {
-          prompt: 'Lis les phrases. Choisis l’aspect de chacune, puis écris la forme accomplie demandée.',
+          prompt: 'Choisis l’aspect des phrases A, B et C. Puis écris la phrase D à l’aspect accompli.',
           figure: texte(
-            phrases.map(
-              (p, i) => `(${at(lettres, i)}) ${phraseDe(p.x, p.compose ? formeAccomplie(p.x) : formeSimple(p.x))}`,
-            ),
+            [
+              ...phrases.map(
+                (p, i) => `(${at(lettres, i)}) ${phraseDe(p.x, p.compose ? formeAccomplie(p.x) : formeSimple(p.x))}`,
+              ),
+              `(D) ${phraseDe(cible, formeSimple(cible))}`,
+            ],
             'Les phrases',
           ),
           hint: 'Un auxiliaire suivi d’un participe passé signale une action achevée.',

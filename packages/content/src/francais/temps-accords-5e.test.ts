@@ -21,6 +21,7 @@ import {
   GNS,
   PARTICIPES,
   QCM_AVOIR,
+  RECITS_ATTRIBUT,
   SUJETS_DIFFICILES,
   SUJETS_ELOIGNES,
   SUJETS_MULTIPLES,
@@ -31,8 +32,11 @@ import { F5_TEMPS_MODES, VERBES_ASPECT, avecPronom, formeAccomplie, formeSimple 
 import {
   CHOIX_ACTION,
   CHOIX_FOND,
+  CONSIGNES,
   EMPLOIS,
   FAITS_TEMPS_MODES_5E,
+  LIGNES_REGLEMENT,
+  NOM_EMPLOI,
   ORDRES,
   PASSAGES,
   SCENES,
@@ -141,6 +145,53 @@ describe('francais 5e — emploi des temps et des modes', () => {
     }
   });
 
+  it('valeurs : un présent de narration ne se confond jamais avec « évènement du récit »', () => {
+    const narration = 'Récit au passé rendu vivant';
+    const evenement = 'Évènement du récit';
+    for (const level of LEVELS)
+      for (const q of tirages('f5-valeurs-temps', level)) {
+        const a = q.answer;
+        if (a.kind === 'choice' && a.options[a.correct] === narration) expect(a.options).not.toContain(evenement);
+        if (a.kind === 'match') expect(a.right.includes(narration) && a.right.includes(evenement)).toBe(false);
+        if (a.kind === 'cloze')
+          for (const b of a.blanks)
+            if (b.mode === 'list' && b.options[b.correct] === narration) expect(b.options).not.toContain(evenement);
+      }
+  });
+
+  it('impératif, niveau 2 : la ponctuation ne désigne pas la réponse', () => {
+    for (const q of tirages('f5-indicatif-imperatif', 2)) {
+      if (q.answer.kind !== 'choice') throw new Error('forme inattendue');
+      expect(q.answer.options.filter((o) => o.endsWith(' !'))).toHaveLength(3);
+      expect(q.answer.options[q.answer.correct]).toMatch(/ !$/);
+    }
+  });
+
+  it('impératif, niveau 5 : les cas du niveau 4, et une consigne absente des lignes jugées', () => {
+    for (const q of tirages('f5-indicatif-imperatif', 5)) {
+      if (q.answer.kind !== 'cloze') throw new Error('forme inattendue');
+      const jugees = q.answer.blanks.flatMap((b) => (b.mode === 'list' ? [b.options[b.correct]] : []));
+      expect(jugees).toHaveLength(4);
+      expect(jugees).toContain(NOM_EMPLOI.defense);
+      expect(jugees).toContain(NOM_EMPLOI.question);
+      expect(jugees.some((j) => j === NOM_EMPLOI.futur || j === NOM_EMPLOI.presentOrdre)).toBe(true);
+    }
+    const lignes = Object.values(LIGNES_REGLEMENT).flat().join(' ').toLowerCase();
+    for (const c of CONSIGNES) {
+      const radical = c.verbe.toLowerCase().slice(0, -2);
+      expect(lignes, c.verbe).not.toContain(radical);
+    }
+  });
+
+  it('aspect, niveau 5 : la phrase à transformer n’est pas à juger', () => {
+    for (const q of tirages('f5-accompli-non-accompli', 5)) {
+      if (q.answer.kind !== 'cloze') throw new Error('forme inattendue');
+      expect(q.answer.blanks.filter((b) => b.mode === 'list')).toHaveLength(3);
+      expect(q.answer.parts.join(' ')).toContain('(D) à l’aspect accompli');
+      expect(q.answer.parts.join(' ')).not.toMatch(/\([ABC]\) à l’aspect/);
+    }
+  });
+
   it('aspect : formes simples et composées de référence', () => {
     const elle = { texte: 'Elle', personne: 'il', genre: 'f' } as const;
     const ils = { texte: 'Ils', personne: 'ils', genre: 'm' } as const;
@@ -173,6 +224,33 @@ describe('francais 5e — les accords', () => {
   it('groupes nominaux : les quatre propositions du niveau 2 sont distinctes', () => {
     for (const g of GNS) expect(new Set([g.adj, g.fauxAdj, g.adjComplement]).size, g.nom).toBe(3);
     for (const x of A_PLURALISER) expect(x.pluriel[0]).toBe('les');
+  });
+
+  it('groupes nominaux : aucun nom à deux genres', () => {
+    expect(GNS.map((g) => g.nom)).not.toContain('voiles');
+  });
+
+  it('attribut, niveau 5 : chaque texte reprend au moins deux cas du niveau 4', () => {
+    for (const r of RECITS_ATTRIBUT) {
+      const difficiles = r.lignes.filter(
+        (l) => l.avant.includes(' et ') || l.avant.includes(', ') || /^ (?:sont|semblent|paraissent) /.test(l.apres),
+      );
+      expect(difficiles.length, r.titre).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('verbes attributifs, niveau 5 : les attributs à écrire ne désignent aucun verbe jugé', () => {
+    for (const q of tirages('f5-verbes-attributifs', 5)) {
+      const a = q.answer;
+      if (a.kind !== 'cloze') throw new Error('forme inattendue');
+      expect(a.blanks.map((b) => b.mode)).toEqual(['list', 'list', 'list', 'list', 'text', 'text']);
+      const libelles = a.parts.join(' ');
+      expect(libelles).not.toMatch(/Attribut de la phrase \([A-D]\)/);
+      const juges = [...libelles.matchAll(/verbe « ([^»]+) »/g)].map((m) => m[1]);
+      if (q.figure?.kind !== 'document') throw new Error('figure attendue');
+      for (const ligne of q.figure.lines.slice(4))
+        for (const verbe of juges) expect(ligne.split(/[ .]/)).not.toContain(verbe);
+    }
   });
 
   it('saisie : la forme à écrire diffère toujours de la forme donnée', () => {
