@@ -34,7 +34,7 @@ describe('duel : tirs et boucliers', () => {
     const blocked = shoot(shielded, 1, true);
     expect(blocked.lastShot?.outcome).toBe('blocked');
     expect(blocked.fighters[0]).toMatchObject({ shield: false, lives: DUEL_LIVES });
-    expect(blocked.fighters[1]).toMatchObject({ hits: 0, roundHits: 0, correct: 1 });
+    expect(blocked.fighters[1]).toMatchObject({ hits: 0, roundCorrect: 1, correct: 1 });
     expect(shoot(blocked, 1, true).fighters[0].lives).toBe(DUEL_LIVES - 1);
   });
 
@@ -53,18 +53,18 @@ describe('duel : manches', () => {
     const next = nextShootoutRound(s);
     expect(next).toMatchObject({ phase: 'playing', round: 2, roundWinner: null });
     expect(next.fighters[1]).toMatchObject({ lives: DUEL_LIVES, shield: false, roundsWon: 0 });
-    expect(next.fighters[0]).toMatchObject({ roundsWon: 1, roundHits: 0, hits: DUEL_LIVES, correct: DUEL_LIVES });
+    expect(next.fighters[0]).toMatchObject({ roundsWon: 1, roundCorrect: 0, hits: DUEL_LIVES, correct: DUEL_LIVES });
   });
 
   it('temps écoulé : le plus de vies', () => {
     expect(endShootoutRound(shoot(startShootout(), 1, true)).roundWinner).toBe(1);
   });
 
-  it('temps écoulé à vies égales : le plus de tirs réussis de la manche', () => {
-    const base = startShootout();
-    const [a, b] = base.fighters;
-    const s = endShootoutRound({ ...base, fighters: [{ ...a, roundHits: 1 }, b] });
-    expect(s.roundWinner).toBe(0);
+  it('temps écoulé à vies égales : le plus de tirs réussis de la manche, bloqués compris', () => {
+    // Trois tirs chacun au but ; le premier tir du second joueur a été arrêté par un bouclier.
+    const even = play(play(startShootout(), 0, true, true, true), 1, true, true, true, true);
+    expect(even.fighters[0].lives).toBe(even.fighters[1].lives);
+    expect(endShootoutRound(even).roundWinner).toBe(1);
   });
 
   it('égalité parfaite : la manche compte pour les deux', () => {

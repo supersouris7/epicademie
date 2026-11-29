@@ -55,10 +55,11 @@ discussion libre ; aucune donnée d'invité conservée ; une seule instance serv
   (réponse, revanche, reconnexion, retrait) : s'il n'existe plus, le duel est effacé, bilan compris.
 - Questions **simultanées et indépendantes** : chaque joueur a sa file, une question chassant
   l'autre. Bonne réponse : tir immédiat (plus rapide = plus de tirs). Mauvaise réponse ou temps
-  écoulé : tir dévié, sans perte de vie, et 2,5 s avant la question suivante. 3 bonnes réponses d'affilée : un **bouclier** (un seul à
-  la fois) qui bloque le tir suivant reçu.
+  écoulé : tir dévié, sans perte de vie, et 2,5 s avant la question suivante. 3 bonnes réponses
+  d'affilée : un **bouclier** (un seul à la fois) qui bloque le tir suivant reçu.
 - 5 vies par manche, manche de 150 s, 2 manches gagnantes. Fin de manche : plus de vies, puis plus
-  de tirs réussis ; égalité parfaite : la manche compte pour les deux. Paramètres dans le moteur.
+  de tirs réussis (arrêtés par un bouclier compris) ; égalité parfaite : la manche compte pour les
+  deux. Paramètres dans le moteur.
 - Fin : bilan personnel (tirs réussis, boucliers, bonnes réponses), libellés « pas encore » ;
   « Revanche ? » valable 60 s, nouvelle partie si les deux acceptent. Départ volontaire ou
   reconnexion manquée : fin propre, sans vainqueur, bilan affiché au joueur restant.

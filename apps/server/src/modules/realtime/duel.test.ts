@@ -270,7 +270,8 @@ describe('duel : partie', () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(question(tom).seq).toBe(missed + 1);
     const late = question(lea).seq;
-    await wait(DUEL_QUESTION_SECONDS);
+    // La question de Léa a déjà couru pendant la pause de Tom.
+    await vi.advanceTimersByTimeAsync(DUEL_QUESTION_SECONDS * 1000 - DUEL_MISS_PAUSE_MS);
     expect(view(lea).question).toBeNull();
     await vi.advanceTimersByTimeAsync(DUEL_MISS_PAUSE_MS);
     expect(question(lea).seq).toBe(late + 1);
@@ -427,12 +428,14 @@ describe('duel : coupures, départs et revanche', () => {
     expect(duels.count()).toBe(0);
   });
 
-  /** Coupure d'un joueur, retrait de la liaison, puis retour. */
+  /** Coupure d'un joueur, retrait de la liaison (signalé à la passerelle), puis retour. */
   const unlinkDuringCut = (p: Profile) => {
     online.delete(p.id);
     duels.disconnected(p.id);
     unlinked.add(p.id);
     duels.prune();
+    // Effacé tout de suite, vu du joueur resté connecté.
+    expect(duels.count()).toBe(0);
     online.add(p.id);
     inbox.set(p.id, []);
     duels.reconnected(p.id);
@@ -445,8 +448,8 @@ describe('duel : coupures, départs et revanche', () => {
     await startDuel();
     const id = view(lea).id;
     unlinkDuringCut(cut);
-    expect(inbox.get(cut.id)).toEqual([['duel:closed', id]]);
-    expect(duels.count()).toBe(0);
+    expect(inbox.get(cut.id)).toEqual([]);
+    expect(closed(cut === lea ? tom : lea)).toEqual([id]);
   });
 
   it.each([
@@ -456,8 +459,8 @@ describe('duel : coupures, départs et revanche', () => {
     duels.challenge(lea, { to: tom.id, subject: 'maths' });
     const id = view(lea).id;
     unlinkDuringCut(cut);
-    expect(inbox.get(cut.id)).toEqual([['duel:closed', id]]);
-    expect(duels.count()).toBe(0);
+    expect(inbox.get(cut.id)).toEqual([]);
+    expect(closed(cut === lea ? tom : lea)).toEqual([id]);
   });
 
   it('les deux coupés au moment du retrait : le premier revenu ne reçoit rien de l’autre', async () => {

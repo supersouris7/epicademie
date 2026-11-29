@@ -18,8 +18,8 @@ export interface ShootoutFighter {
   /** Bonnes réponses d'affilée depuis le dernier bouclier gagné (ou la dernière erreur). */
   readonly streak: number;
   readonly roundsWon: number;
-  /** Tirs réussis de la manche en cours (départage au temps). */
-  readonly roundHits: number;
+  /** Bonnes réponses de la manche en cours, tirs bloqués compris (départage à vies égales). */
+  readonly roundCorrect: number;
   /** Bilan du match : tirs réussis, boucliers gagnés, bonnes réponses. */
   readonly hits: number;
   readonly shields: number;
@@ -47,7 +47,7 @@ const fresh: ShootoutFighter = {
   shield: false,
   streak: 0,
   roundsWon: 0,
-  roundHits: 0,
+  roundCorrect: 0,
   hits: 0,
   shields: 0,
   correct: 0,
@@ -74,15 +74,20 @@ function reward(f: ShootoutFighter): ShootoutFighter {
   return {
     ...f,
     correct: f.correct + 1,
+    roundCorrect: f.roundCorrect + 1,
     streak: full ? 0 : streak,
     shield: f.shield || full,
     shields: f.shields + (full && !f.shield ? 1 : 0),
   };
 }
 
-/** Meilleur des deux : le plus de vies, puis le plus de tirs réussis de la manche. */
+/**
+ * Meilleur des deux : le plus de vies, puis le plus de tirs réussis de la manche, tirs arrêtés par
+ * un bouclier compris (les vies retirées ne départageraient jamais : elles se lisent déjà dans les
+ * vies).
+ */
 function leader([a, b]: Shootout['fighters']): ShootoutSide | 'both' {
-  const gap = a.lives - b.lives || a.roundHits - b.roundHits;
+  const gap = a.lives - b.lives || a.roundCorrect - b.roundCorrect;
   if (gap === 0) return 'both';
   return gap > 0 ? 0 : 1;
 }
@@ -116,7 +121,7 @@ export function shoot(s: Shootout, by: ShootoutSide, correct: boolean): Shootout
     } else {
       outcome = 'hit';
       target = { ...target, lives: target.lives - 1 };
-      shooter = { ...shooter, hits: shooter.hits + 1, roundHits: shooter.roundHits + 1 };
+      shooter = { ...shooter, hits: shooter.hits + 1 };
     }
   }
   const next: Shootout = {
@@ -135,7 +140,7 @@ export function nextShootoutRound(s: Shootout): Shootout {
     lives: DUEL_LIVES,
     shield: false,
     streak: 0,
-    roundHits: 0,
+    roundCorrect: 0,
   });
   return {
     ...s,
