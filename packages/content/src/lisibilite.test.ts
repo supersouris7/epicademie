@@ -80,6 +80,11 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'fcm2-prepositions',
+  'fcm2-conjonctions-subordination',
+  'fcm2-pronoms-complements',
+  'fcm2-variations-pronom',
+  'fcm2-mots-variables',
   'a4-comparatif',
   'a4-superlatif',
   'a4-as-as',
