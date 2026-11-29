@@ -66,9 +66,9 @@ const debuts: NotionGuidee = {
   title: 'Les débuts de l’humanité',
   sens: SENS_DEBUTS,
   memo: [
-    'La **préhistoire** précède l’écriture : on l’étudie grâce aux **fossiles** et aux **sites de fouilles**.',
-    'Notre espèce, **Homo sapiens**, apparaît en Afrique il y a environ 300 000 ans.',
-    'Le **climat** change, les humains s’adaptent, et leurs **migrations** peuplent peu à peu le monde.',
+    'La **préhistoire** précède l’écriture et les métaux ; le **climat** y varie fortement : les humains adaptent leurs modes de vie.',
+    'Au Tchad, désert du Djourab : Sahelanthropus, considéré comme la plus vieille espèce de l’humanité (7 millions d’années) ; en Tanzanie, gorges d’Olduvai : des outils en os (plus de 1,5 million) ; en France, département de la Somme : des silex taillés (650 000 ans).',
+    'Notre espèce, **Homo sapiens**, apparaît en Afrique il y a environ 300 000 ans ; ses **migrations** la mènent au nord de la Chine (45 000 ans) : ce sont des déplacements de personnes d’un lieu dans un autre ; cartes, **fossiles** et **sites de fouilles** renseignent les chercheurs.',
   ],
   faits: [
     fait(P.sapiens, {
@@ -404,9 +404,9 @@ const neolithique: NotionGuidee = {
   title: 'La « révolution » néolithique',
   sens: SENS_NEOLITHIQUE,
   memo: [
-    'Au **néolithique**, des groupes se fixent : la **sédentarisation** remplace peu à peu la vie **nomade**.',
-    'Ils pratiquent l’**agriculture** et l’**élevage** : ils agissent ainsi sur leur environnement.',
-    'Cette « révolution » ne se produit pas au même moment partout.',
+    'Au **néolithique**, époque de la pierre polie : la vie **nomade**, sans demeure fixe, recule ; la **sédentarisation** rend peu à peu des groupes sédentaires, fixés au même endroit.',
+    'Cultiver la terre (**agriculture**), élever des animaux domestiques (**élevage**) et les apprivoiser (**domestication**) : par ces actions, les humains agissent sur leur environnement ; cette « révolution » ne se produit pas au même moment partout.',
+    'Au Proche et au Moyen-Orient : des chèvres domestiquées depuis 10 500 ans, avec plusieurs foyers dans le **Croissant fertile** ; sur le territoire français, il y a 7 500 ans : des pionniers venus de loin apportent l’agriculture et bâtissent les premiers villages.',
   ],
   faits: [
     fait(P.sedentaire, {
@@ -728,9 +728,9 @@ const etats: NotionGuidee = {
   title: 'Premiers États, premières écritures',
   sens: SENS_ETATS,
   memo: [
-    'Les premiers **États** et les écritures s’étudient dans l’**Orient ancien** : Mésopotamie ou Égypte.',
-    'En Mésopotamie, on imprime des signes **cunéiformes** dans l’argile avec un **calame**.',
-    'En Égypte, gouvernée par un **pharaon**, des **scribes** notent des textes en **hiéroglyphes**.',
+    'Dans l’**Orient ancien**, l’écriture est liée à la naissance de la notion d’État : elle apparaît en Mésopotamie entre 3500 et 3300 avant notre ère ; en Égypte, vers 3200.',
+    'En Mésopotamie, l’écriture naît dans des **cités-États** comme Uruk (Irak actuel) ; sur des tablettes d’argile, un **calame**, roseau à bout triangulaire, imprime des signes : ces signes **cunéiformes** ont une forme de coins ; à Uruk, ces tablettes forment des archives administratives.',
+    'En Égypte, sous un **pharaon**, le souverain, des **scribes** rédigent ou copient des textes ; les signes de base sont les **hiéroglyphes**, utilisés jusque vers l’an 400 de notre ère ; au début, ils livrent des dates et des informations administratives ; le **papyrus** reste le support essentiel du livre.',
   ],
   faits: [
     fait(P.invention, {
@@ -1078,14 +1078,17 @@ const etats: NotionGuidee = {
           etapes: ['Lis les lignes 1 et 2.', 'Associe ces signes à leur pays.'],
         }),
         libre(P.calame, {
-          q: 'Le bout triangulaire du roseau d’Ibni laisse des signes en forme de quoi ?',
+          q: 'Ibni trace une écriture dite « cunéiforme ». Complète : ce mot veut dire « en forme de … ».',
           accepted: ['coins', 'coin', 'de coins', 'des coins', 'en forme de coins', 'clous', 'des clous', 'de clous'],
           erreurs: [
-            ['ronds', 'Un bout triangulaire ne dessine pas des ronds.'],
+            ['roseau', 'Le roseau est l’outil : on cherche la forme des signes.'],
             ['êtres vivants', 'Ces signes figuratifs sont ceux d’Ahmès.'],
           ],
-          indice: 'Observe la forme du bout du roseau.',
-          etapes: ['Lis la ligne 4.', 'Imagine la marque laissée par une pointe en triangle.'],
+          indice: 'Pense aux marques laissées par le bout du roseau.',
+          etapes: [
+            'Repère l’outil d’Ibni aux lignes 3 et 4.',
+            'Imagine la forme des marques qu’il laisse dans l’argile.',
+          ],
         }),
       ],
     },
