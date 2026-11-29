@@ -46,24 +46,36 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'Dans lequel tes muscles te font-ils vraiment bouger ?',
-      steps: ['Une activité physique fait bouger le corps grâce aux muscles.', `La réponse est **${bon}**.`],
+      steps: [
+        'Pense à ce que fait ton corps dans chaque exemple.',
+        'Cherche le moment où tes muscles te font vraiment bouger.',
+        `Choisis **${bon}**.`,
+      ],
       targetSeconds: 15,
     };
   }
-  const cas = rng.pick([
-    { q: 'Pour grandir, de quoi ton corps a-t-il besoin ?', bon: 'd’aliments' },
-    { q: 'Qu’est-ce qui apporte au corps de quoi grandir et rester en vie ?', bon: 'les aliments' },
+  const cas = rng.pick<{ q: string; bon: string; faux: readonly [string, string] }>([
+    { q: 'Pour grandir, de quoi ton corps a-t-il besoin ?', bon: 'd’aliments', faux: ['de jouets', 'de cahiers'] },
+    {
+      q: 'Qu’est-ce qui apporte au corps de quoi grandir et rester en vie ?',
+      bon: 'les aliments',
+      faux: ['les jouets', 'les cahiers'],
+    },
   ]);
   const { answer, traps } = choice(rng, cas.bon, [
-    { label: 'de jouets', why: 'Un jouet amuse, mais il ne fournit rien pour grandir. Ce sont les aliments.' },
-    { label: 'de cahiers', why: 'Un cahier ne se mange pas. Pour grandir, il faut des aliments.' },
+    { label: cas.faux[0], why: 'Un jouet amuse, mais il ne fournit rien pour grandir. Ce sont les aliments.' },
+    { label: cas.faux[1], why: 'Un cahier ne se mange pas. Pour grandir, il faut des aliments.' },
   ]);
   return {
     prompt: cas.q,
     answer,
     traps,
     hint: 'Pense à ce que tu mets dans ton assiette.',
-    steps: ['Le corps tire ce qu’il lui faut de ce qu’il consomme.', `La réponse est **${cas.bon}**.`],
+    steps: [
+      'Pense à ce que ton corps reçoit à chaque repas.',
+      'Compare : un jouet se mange-t-il ? Et une pomme ?',
+      `Choisis la réponse : **${cas.bon}**.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -91,7 +103,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'Lis les trois nombres, puis compare-les.',
-      steps: ['On compare des enfants d’âges différents.', `La réponse est **${bon}**.`],
+      steps: [
+        'Lis les trois lignes du tableau.',
+        `Compare les nombres et cherche le plus ${grand ? 'grand' : 'petit'}.`,
+        `Choisis **${bon}**.`,
+      ],
       targetSeconds: 35,
     };
   }
@@ -115,8 +131,12 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     prompt: `Un enfant de ${age} ans mange. Qu’est-ce qui est vrai pour lui ?`,
     answer,
     traps,
-    hint: 'Pense à la toise : que se passe-t-il d’une année à l’autre ?',
-    steps: ['Chez un jeune, les aliments servent à construire chaque partie du corps.', `La réponse est **${bon}**.`],
+    hint: 'Pense à ta taille : que se passe-t-il d’une année à l’autre ?',
+    steps: [
+      'Pense à ta taille : tu mesures plus qu’il y a un an.',
+      'Retiens que les aliments servent aussi à construire un corps jeune.',
+      `Choisis **${bon}**.`,
+    ],
     targetSeconds: 30,
   };
 };
@@ -128,14 +148,18 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       prompt: 'Complète la phrase sur la croissance.',
       answer: {
         kind: 'cloze',
-        parts: ['Quand tu grandis, on parle de ta ', '. Les ', ' apportent de quoi construire ton corps.'],
+        parts: ['Le fait de grandir s’appelle la ', '. Les ', ' apportent de quoi construire ton corps.'],
         blanks: [
           { mode: 'text', accepted: ['croissance'] },
           { mode: 'list', options: ['écrans', 'aliments', 'chaussures'], correct: 1 },
         ],
       },
-      hint: 'Le premier mot commence par « crois ». Le second : ce que tu manges.',
-      steps: ['Grandir, c’est la croissance.', 'Réponses : **croissance** et **aliments**.'],
+      hint: 'Cherche un mot de sciences, puis pense à ton assiette.',
+      steps: [
+        'Pense à ta taille : d’année en année, tu grandis.',
+        'Cherche ensuite ce que ton corps reçoit à table.',
+        'Complète avec **croissance** et **aliments**.',
+      ],
       targetSeconds: 40,
     };
   }
@@ -149,7 +173,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       prompt: `Range de la plus petite à la plus grande dépense d’énergie : ${[petit, moyen, grand].sort().join(', ')}.`,
       answer: ordre(rng, [petit, moyen, grand]),
       hint: 'Plus les muscles travaillent fort, plus le corps dépense.',
-      steps: ['Au repos, la dépense est la plus faible.', `Ordre : **${petit} → ${moyen} → ${grand}**.`],
+      steps: [
+        'Imagine tes muscles pendant chaque activité.',
+        'Place d’abord celle où tu bouges le moins.',
+        `Range : **${petit} → ${moyen} → ${grand}**.`,
+      ],
       targetSeconds: 45,
     };
   }
@@ -170,6 +198,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       'effort physique',
       'l’effort',
       'un effort',
+      'activité musculaire',
+      'l’activité musculaire',
+      'effort musculaire',
+      'l’effort musculaire',
     ],
     [
       ['repos', 'Au repos, le corps bouge très peu. On cherche le mot pour les mouvements des muscles.'],
@@ -182,8 +214,12 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       'Les mouvements faits par tes muscles, qui dépensent plus d’énergie qu’au repos, ont un nom. Écris-le (deux mots).',
     answer,
     traps,
-    hint: 'Le premier mot vient du verbe « agir ». Le second parle de ton corps.',
-    steps: ['On nomme les mouvements des muscles.', 'C’est l’**activité physique**.'],
+    hint: 'Pense à tout ce qui te fait bouger : marche, escaliers, vélo.',
+    steps: [
+      'Pense à la marche, au vélo ou aux escaliers.',
+      'Rappelle-toi le mot du mémo, qui change tes besoins.',
+      'Écris **activité physique**.',
+    ],
     targetSeconds: 40,
   };
 };
@@ -201,7 +237,12 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         ['besoins alimentaires', 'ce que le corps doit manger et boire'],
       ]),
       hint: 'Commence par les mots dont tu es sûr, puis termine par élimination.',
-      steps: ['Chaque mot a un seul sens ici.', 'Chaque mot est relié à **sa** définition.'],
+      steps: [
+        'Cherche d’abord les mots que tu connais bien.',
+        'Compare bouger, grandir et se reposer.',
+        'Associe : **aliment → apporte ; croissance → grandir ; repos → bouger peu**.',
+        'Termine : **activité physique → muscles ; besoins alimentaires → manger et boire**.',
+      ],
       targetSeconds: 60,
     };
   }
@@ -231,6 +272,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         'l’effort',
         'effort physique',
         'son effort',
+        'bouger',
+        'le fait de bouger',
+        'activité musculaire',
       ],
       [
         ['taille', 'Ils ont la même taille et le même âge : cherche ce qui change entre eux.'],
@@ -239,14 +283,14 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     );
     const sport = rng.pick(['fait une longue randonnée', 'nage toute la matinée', 'joue au foot tout l’après-midi']);
     return {
-      prompt: `Deux élèves ont le même âge et la même taille. Aujourd’hui, Tom ${sport}, Lou lit. Qu’est-ce qui explique que leurs besoins diffèrent ? Écris un ou deux mots.`,
+      prompt: `Deux élèves ont le même âge et la même taille. Aujourd’hui, Tom ${sport}, Lou lit. Quel mot du mémo explique que leurs besoins diffèrent ? Écris un ou deux mots.`,
       answer,
       traps,
-      hint: 'Ce qui change : l’un bouge beaucoup, l’autre non.',
+      hint: 'Compare ce que chacun fait de sa journée.',
       steps: [
-        'Les besoins alimentaires varient avec la croissance et l’activité physique.',
-        'Ici, seul le mouvement change.',
-        'La réponse : l’**activité** physique.',
+        'Cherche ce qui est pareil : l’âge et la taille.',
+        'Compare ensuite leurs journées : qui fait travailler ses muscles ?',
+        'Écris **activité physique**.',
       ],
       targetSeconds: 45,
     };
@@ -289,9 +333,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Entre les deux lignes, qu’est-ce qui est pareil ? Qu’est-ce qui change ?',
     steps: [
-      'Les besoins alimentaires varient avec la croissance et l’activité physique.',
-      parLAge ? 'Ici, l’activité est la même et l’âge change.' : 'Ici, l’âge est le même et l’activité change.',
-      `La réponse est **${bon}**.`,
+      'Lis les deux lignes des données.',
+      parLAge
+        ? 'Compare : l’activité est la même, mais l’âge change.'
+        : 'Compare : l’âge est le même, mais l’activité change.',
+      `Choisis **${bon}**.`,
     ],
     targetSeconds: 50,
   };
@@ -332,9 +378,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       traps,
       hint: 'Lis le tableau de haut en bas, puis de gauche à droite.',
       steps: [
-        'De haut en bas, l’âge augmente : les besoins aussi.',
-        'De gauche à droite, on ajoute du sport : les besoins augmentent.',
-        `Conclusion : **${bon}**.`,
+        'Lis de haut en bas : l’âge augmente, les besoins aussi.',
+        'Lis de gauche à droite : avec le sport, les besoins augmentent.',
+        `Choisis : **${bon}**.`,
       ],
       targetSeconds: 75,
     };
@@ -367,8 +413,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       traps,
       hint: 'Pour tester une idée, ne fais changer qu’une seule chose à la fois.',
       steps: [
-        sportSeul ? 'Il faut des âges différents sans sport.' : 'Il faut le même âge avec et sans sport.',
-        `On compare : **${bon}**.`,
+        'Fais changer une seule chose à la fois.',
+        sportSeul ? 'Cherche des âges différents, sans sport.' : 'Cherche le même âge, avec et sans sport.',
+        `Choisis : **${bon}**.`,
       ],
       targetSeconds: 80,
     };
@@ -392,9 +439,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     },
     hint: 'Compare les nombres de haut en bas, puis sur la ligne demandée.',
     steps: [
-      `Au calme : ${calmes.join(', ')} points, de plus en plus.`,
-      `Ligne « ${age} » : ${calmes[i]} points au calme, ${sport[i]} avec le sport.`,
-      'Réponses : **augmente** et **plus**.',
+      `Regarde les jours calmes : ${calmes.join(', ')} points.`,
+      `Compare sur la ligne « ${age} » : ${calmes[i]} au calme, ${sport[i]} avec sport.`,
+      'Complète avec **augmente** et **plus**.',
     ],
     targetSeconds: 60,
   };
@@ -406,11 +453,21 @@ export const besoinsAlimentaires: Skill = {
   id: 'vcm2-besoins-alimentaires',
   title: 'Les besoins alimentaires',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Quand on est jeune, les aliments servent aussi à construire chaque partie du corps.',
+      source: 'cnrtl-aliment',
+      citation:
+        "chez les êtres jeunes, ils doivent en outre servir à l'édification, au développement de chaque partie du corps",
+    },
+  ],
   lesson: {
     memo: [
-      'Les **aliments** apportent de quoi rester en vie. Quand tu es jeune, ils servent aussi à ta **croissance**.',
-      'Tes **besoins alimentaires** changent avec ton âge : à midi, il en faut plus à un adolescent qu’à un élève de maternelle. Ils changent aussi avec ton **activité physique** !',
+      'Les **aliments** t’aident à rester en vie ; quand tu es jeune, ils servent aussi à ta **croissance**.',
+      'Tes **besoins alimentaires** changent quand tu grandis : à midi, un adolescent a besoin de plus qu’un petit.',
+      'Ils changent aussi avec ton **activité physique** !',
     ],
     source: `${PROGRAMME} : « Exploiter des données pour expliquer la variation des besoins alimentaires au cours de la croissance et selon l’activité physique ». Bulletin officiel (restauration scolaire, 2001) : le repas de midi doit apporter des quantités plus grandes aux adolescents qu’aux élèves de maternelle (« pour les élèves de maternelle : 8 g de protéines de bonne qualité » ; « pour les adolescents : 17 à 20 g ») ; les besoins sont « fonction de la masse corporelle, du degré d'activité ». Santé publique France : l’activité physique entraîne « une dépense en énergie supérieure à celle du repos ».`,
     sources: [PROGRAMME, 'cnrtl-aliment', 'cnrtl-croissance', 'bo-restauration-2001', 'spf-activite-physique-2017'],
