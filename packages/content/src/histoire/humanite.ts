@@ -87,7 +87,7 @@ const debuts: NotionGuidee = {
       ],
     }),
     fait(P.sapiens, {
-      q: 'Il y a environ combien de temps Homo sapiens apparaît-il ?',
+      q: 'Il y a environ combien de temps Homo sapiens est-il apparu ?',
       a: 'environ 300 000 ans',
       wrong: wrong(
         ['environ 3 000 ans', 'Il y a 3 000 ans, on écrivait déjà : notre espèce est bien plus ancienne.'],
@@ -106,7 +106,7 @@ const debuts: NotionGuidee = {
       ],
     }),
     fait(P.oscillations, {
-      q: 'Qu’est-ce qui a connu de fortes oscillations au temps des premiers humains ?',
+      q: 'Au temps des premiers humains, qu’est-ce qui a connu de fortes oscillations, de grandes variations ?',
       a: 'le climat',
       wrong: wrong(
         ['l’écriture', 'L’écriture apparaît bien plus tard.'],
@@ -216,8 +216,8 @@ const debuts: NotionGuidee = {
     'Sahelanthropus → outils en os → silex taillés → naissance d’Homo sapiens → Homo sapiens en Chine',
     'Plus le nombre d’années est grand, plus le repère est ancien.',
     [
-      'Compare : 7 millions, 1,5 million, 650 000, 300 000, 45 000 ans.',
-      'Place d’abord le plus grand nombre d’années.',
+      'Compare : Sahelanthropus, 7 millions d’années ; outils en os, 1,5 million ; silex, 650 000.',
+      'Place ensuite Homo sapiens, 300 000 ans, puis la Chine, 45 000 ans.',
     ],
   ),
   libres: [
@@ -225,7 +225,7 @@ const debuts: NotionGuidee = {
       q: 'Comment s’appelle notre espèce ? Écris son nom latin.',
       accepted: ['Homo sapiens', 'l’Homo sapiens', 'un Homo sapiens'],
       erreurs: [
-        ['Sahelanthropus', 'Sahelanthropus est un représentant bien plus ancien.'],
+        ['Sahelanthropus', 'Sahelanthropus est un représentant de l’humanité bien plus ancien.'],
         ['Homo', 'Il manque le second mot du nom.'],
       ],
       indice: 'Le nom a deux mots.',
@@ -243,7 +243,7 @@ const debuts: NotionGuidee = {
     }),
     libre(P.migration, {
       q: 'Un groupe quitte un lieu pour un autre. Comment appelle-t-on ce déplacement ?',
-      accepted: ['migration', 'une migration', 'la migration'],
+      accepted: ['migration', 'une migration', 'la migration', 'émigration', 'une émigration', 'l’émigration'],
       erreurs: [
         ['peuplement', 'Le peuplement désigne l’installation d’habitants, pas leur déplacement.'],
         ['sédentarisation', 'La sédentarisation est l’installation durable : c’est l’inverse.'],
@@ -324,7 +324,7 @@ const debuts: NotionGuidee = {
         }),
         libre(P.migration, {
           q: 'Homo sapiens passe d’Afrique en Chine. Comment appelle-t-on ce déplacement ?',
-          accepted: ['migration', 'une migration', 'la migration'],
+          accepted: ['migration', 'une migration', 'la migration', 'émigration', 'une émigration', 'l’émigration'],
           erreurs: [
             ['fouille', 'La fouille est le travail des chercheurs dans le sol.'],
             ['sédentarisation', 'La sédentarisation est le contraire d’un déplacement.'],
@@ -339,7 +339,7 @@ const debuts: NotionGuidee = {
       lines: [
         'Il y a environ 200 000 ans, au centre de l’Afrique du Sud, il pleuvait régulièrement toute l’année.',
         'Aujourd’hui, cette région est dominée par des prairies arides.',
-        'D’après les chercheurs, les premiers Homo sapiens adaptaient leurs pratiques à ce milieu changeant.',
+        'Les chercheurs pensent que les premiers Homo sapiens adaptaient leurs pratiques à ce milieu changeant.',
       ],
       qs: [
         libre(P.prairies, {
@@ -482,15 +482,15 @@ const neolithique: NotionGuidee = {
       a: 'avec des pionniers venus de loin',
       wrong: wrong(
         ['avec les Romains', 'Les Romains arrivent bien plus tard, dans l’Antiquité.'],
-        ['grâce à des livres', 'Il y a 7 500 ans, aucun livre n’explique l’agriculture.'],
         ['elle y naît il y a 300 000 ans', 'Cette date est celle de l’apparition d’Homo sapiens.'],
+        ['grâce à des livres', 'Il y a 7 500 ans, aucun livre n’explique l’agriculture.'],
       ),
       gap: [
         'Sur le territoire français, des pionniers implantent l’agriculture et bâtissent les premiers ',
         '.',
         ['villages', 'village'],
       ],
-      indice: 'Pense à des maisons regroupées, près des champs.',
+      indice: 'Pense à des gens venus d’ailleurs, qui s’installent ensemble.',
       etapes: ['Souviens-toi des pionniers venus il y a 7 500 ans.', 'Cherche ce qu’ils apportent et construisent.'],
     }),
     fait(P.environnement, {
@@ -543,7 +543,7 @@ const neolithique: NotionGuidee = {
     'Homo sapiens → chèvres → paysans en France → écriture',
     'Cherche d’abord le repère le plus ancien.',
     [
-      'Compare : 300 000 ans, 10 500 ans, puis 7 500 ans.',
+      'Compare : Homo sapiens, 300 000 ans ; chèvres, 10 500 ; paysans, 7 500.',
       'Place l’écriture : vers 3300 avant notre ère, soit environ 5 300 ans.',
     ],
   ),
@@ -570,7 +570,7 @@ const neolithique: NotionGuidee = {
     }),
     libre(P.nomade, {
       q: 'Quel adjectif qualifie un groupe sans demeure fixe ?',
-      accepted: ['nomade', 'nomades'],
+      accepted: ['nomade', 'nomades', 'itinérant', 'itinerant'],
       erreurs: [
         ['sédentaire', 'Sédentaire veut dire le contraire.'],
         ['paysan', 'Un paysan cultive la terre.'],
@@ -637,7 +637,7 @@ const neolithique: NotionGuidee = {
             ['migrant', 'Les habitants ne partent pas.'],
           ],
           indice: 'Observe ce que font les maisons.',
-          etapes: ['Lis la ligne 2.', 'Compare avec la ligne 1, puis trouve ce mot.'],
+          etapes: ['Lis la ligne 2.', 'Cherche le contraire de la vie décrite à la ligne 1.'],
         }),
         libre(P.agriculture, {
           q: 'À la ligne 3, quelle activité les habitants font-ils en semant du blé ?',
@@ -683,7 +683,7 @@ const neolithique: NotionGuidee = {
           ],
         }),
         libre(P.ane, {
-          q: 'Quel verbe au conditionnel, à la ligne 3, montre la prudence des chercheurs ?',
+          q: 'Quel verbe, à la ligne 3, montre que les chercheurs ne sont pas certains ?',
           accepted: ['aurait', 'aurait été', 'aurait été domestiqué'],
           erreurs: [
             ['domestiqué', '« Domestiqué » seul ne montre pas la prudence.'],
@@ -718,7 +718,7 @@ export const REPERES_ETATS: readonly Repere[] = [
 
 const SENS_ETATS: Sens = {
   type: 'histoire',
-  text: 'L’écriture a été inventée quand le développement des villes a rendu la société plus complexe.',
+  text: 'En Mésopotamie, l’écriture est inventée quand les villes grandissent et que la société se complique.',
   source: 'bnf-cuneiforme',
   citation: P.invention.quote,
 };
@@ -832,9 +832,9 @@ const etats: NotionGuidee = {
       q: 'Que forment les milliers de tablettes inscrites trouvées à Uruk ?',
       a: 'des archives administratives',
       wrong: wrong(
-        ['des romans d’aventures', 'Ces tablettes ne sont pas des romans.'],
-        ['des cartes postales', 'La poste moderne n’existe pas.'],
+        ['des recueils de poèmes', 'Ces tablettes servent surtout à gérer la cité.'],
         ['de simples décorations', 'Les tablettes sont des documents conservés.'],
+        ['des récits de voyages', 'Ces tablettes ne racontent pas des voyages.'],
       ),
       gap: [
         'Les tablettes d’Uruk servent à gérer la cité : ce sont des archives ',
@@ -845,7 +845,7 @@ const etats: NotionGuidee = {
       etapes: ['Rappelle-toi à quoi sert l’écriture à Uruk.', 'Cherche le type de documents que l’on garde.'],
     }),
     fait(P.orient, {
-      q: 'Dans quel ensemble du passé étudie-t-on les premiers États et les premières écritures ?',
+      q: 'Dans quelle partie du monde ancien étudie-t-on les premiers États et les premières écritures ?',
       a: 'l’Orient ancien',
       wrong: wrong(
         ['l’empire romain', 'L’empire romain est bien plus tardif.'],
@@ -913,7 +913,10 @@ const etats: NotionGuidee = {
     REPERES_ETATS,
     'chèvres → écriture en Mésopotamie → écriture en Égypte → fin des hiéroglyphes',
     'Les dates avant notre ère sont les plus anciennes.',
-    ['Place d’abord les chèvres : 10 500 ans.', 'Range 3500-3300 avant 3200-3150, puis l’an 400 de notre ère.'],
+    [
+      'Place d’abord les chèvres : 10 500 ans.',
+      'Range ensuite : Mésopotamie, vers 3300 ; Égypte, vers 3200 avant notre ère ; fin vers 400.',
+    ],
   ),
   libres: [
     libre(P.calame, {
@@ -1015,7 +1018,7 @@ const etats: NotionGuidee = {
         }),
         libre(P.calame, {
           q: 'Comment s’appelle le « roseau taillé » de la ligne 1 ?',
-          accepted: ['calame', 'le calame', 'un calame', 'stylet', 'un stylet'],
+          accepted: ['calame', 'le calame', 'un calame', 'stylet', 'un stylet', 'style', 'un style'],
           erreurs: [
             ['pinceau', 'On appuie ce roseau dans l’argile, on ne peint pas.'],
             ['burin', 'Un burin n’est pas un roseau.'],

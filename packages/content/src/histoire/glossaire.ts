@@ -3669,7 +3669,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'mesopotamie',
     word: 'Mésopotamie',
     forms: ['Mésopotamie'],
-    definition: 'Une région de l’Orient ancien, dont le site d’Uruk est en Irak actuel.',
+    definition: 'Une région de l’Orient ancien, où se trouvait la ville d’Uruk.',
     example: 'L’écriture apparaît en Mésopotamie.',
   },
   {

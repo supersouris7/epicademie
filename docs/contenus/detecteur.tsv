@@ -71,13 +71,8 @@ espagnol	4e	e4-irreguliers	e4-present-irreguliers	entrainement	2.00	etapes-nombr
 espagnol	4e	e4-passe	e4-preterito-indefinido	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
 espagnol	3e	e3-futur	e3-futur	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
 espagnol	3e	e3-passe-compose	e3-preterito-perfecto	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
-francais	cm2	fcm2-orthographe-mots	fcm2-quel-quelle	entrainement	2.76	etapes-nombre=120, bulle-sans-action=150, phrase-longue=114, bulle-chargee=30	
 francais	cm2	fcm2-lecture	fcm2-inferences	entrainement	2.66	bulle-sans-action=150, phrase-longue=150, etapes-nombre=54, bulle-chargee=24, enonce-long=19, peu-de-variantes=1, memo-long=1	
 francais	cm2	fcm2-culture-litteraire	fcm2-poesie	entrainement	2.51	bulle-sans-action=150, phrase-longue=150, etapes-nombre=54, consigne-sans-verbe=8, peu-de-variantes=1, bulle-chargee=12, enonce-long=1, memo-long=1	
-francais	cm2	fcm2-orthographe-mots	fcm2-leur-leurs	entrainement	2.50	etapes-nombre=120, bulle-sans-action=150, bulle-chargee=104, memo-long=1	
-francais	cm2	fcm2-orthographe-mots	fcm2-ou-ou	entrainement	1.81	etapes-nombre=120, bulle-sans-action=150, phrase-longue=1, memo-long=1	
-francais	cm2	fcm2-orthographe-mots	fcm2-ce-se	entrainement	1.80	etapes-nombre=120, bulle-sans-action=150	
-francais	cm2	fcm2-orthographe-mots	fcm2-la-la-la	entrainement	1.74	etapes-nombre=120, bulle-sans-action=140, memo-long=1	
 francais	cm2	fcm2-lecture	fcm2-texte-documentaire	entrainement	1.73	bulle-sans-action=150, etapes-nombre=69, bulle-chargee=39, peu-de-variantes=1, memo-long=1	
 francais	cm2	fcm2-culture-litteraire	fcm2-fable-morale	entrainement	1.71	bulle-sans-action=150, etapes-nombre=54, bulle-chargee=36, enonce-long=12, consigne-sans-verbe=4	
 francais	cm2	fcm2-culture-litteraire	fcm2-theatre	entrainement	1.61	bulle-sans-action=150, etapes-nombre=54, consigne-sans-verbe=12, peu-de-variantes=1, bulle-chargee=12, enonce-long=11, memo-long=1	
@@ -86,7 +81,6 @@ francais	cm2	fcm2-lecture	fcm2-sens-mot	entrainement	1.59	bulle-sans-action=150,
 francais	cm2	fcm2-lecture	fcm2-texte-narratif	entrainement	1.56	bulle-sans-action=150, bulle-chargee=39, phrase-longue=15, etapes-nombre=30	
 francais	cm2	fcm2-culture-litteraire	fcm2-conte-merveilleux	entrainement	1.55	bulle-sans-action=150, etapes-nombre=54, bulle-chargee=24, consigne-sans-verbe=4, memo-long=1	
 francais	cm2	fcm2-culture-litteraire	fcm2-recit-narrateur	entrainement	1.55	bulle-sans-action=150, etapes-nombre=54, consigne-sans-verbe=4, bulle-chargee=24, memo-long=1	
-francais	cm2	fcm2-orthographe-mots	fcm2-lettres-muettes	entrainement	1.40	bulle-sans-action=150, etapes-nombre=30, phrase-longue=30	
 francais	6e	f6-phrase-complexe	f6-juxtaposition	entrainement	2.61	bulle-sans-action=150, phrase-longue=150, consigne-sans-verbe=60, bulle-chargee=30, memo-long=1	
 francais	6e	f6-phrase-simple	f6-attribut-ou-cod	entrainement	2.60	bulle-sans-action=150, phrase-longue=150, consigne-sans-verbe=30, bulle-chargee=60	
 francais	6e	f6-accords	f6-chaine-accord-gn	entrainement	2.60	bulle-sans-action=150, phrase-longue=150, consigne-sans-verbe=60, etapes-nombre=30	
@@ -120,9 +114,6 @@ geographie	cm1	gcm1-lieux	gcm1-grands-reperes	entrainement	2.03	bulle-sans-actio
 geographie	cm1	gcm1-regions	gcm1-regions	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
 geographie	cm1	gcm1-se-loger	gcm1-travail	entrainement	1.93	bulle-sans-action=150, phrase-longue=71, consigne-sans-verbe=42, etapes-nombre=24, peu-de-variantes=1, memo-long=1	
 geographie	cm1	gcm1-se-loger	gcm1-espaces-urbains	entrainement	1.85	bulle-sans-action=150, phrase-longue=59, consigne-sans-verbe=42, etapes-nombre=24, peu-de-variantes=1, memo-long=1	
-geographie	cm2	gcm2-departements	gcm2-europe-capitales	entrainement	1.41	bulle-sans-action=150, phrase-longue=40, etapes-nombre=20, memo-long=1	
-geographie	cm2	gcm2-departements	gcm2-continents-oceans	entrainement	1.34	bulle-chargee=8, bulle-sans-action=150, phrase-longue=22, etapes-nombre=20, memo-long=1	
-geographie	cm2	gcm2-departements	gcm2-departements	entrainement	1.21	bulle-sans-action=150, etapes-nombre=30, memo-long=1	
 geographie	6e	g6-monde-habite	g6-foyers-peuplement	entrainement	2.14	bulle-sans-action=150, phrase-longue=81, bulle-chargee=59, etapes-nombre=30, memo-long=1	
 geographie	6e	g6-littoraux	g6-littoral-industrialo-portuaire	entrainement	2.09	bulle-sans-action=150, phrase-longue=135, bulle-chargee=3, etapes-nombre=24, memo-long=1	
 geographie	6e	g6-monde-habite	g6-repartition-population	entrainement	2.00	bulle-sans-action=150, phrase-longue=125, etapes-nombre=24, memo-long=1	
@@ -205,18 +196,15 @@ histoire	6e	em6-vie-privee	em6-vie-privee-en-ligne	entrainement	2.33	bulle-sans-
 histoire	6e	h6-se-reperer	h6-millenaires-siecles	entrainement	2.19	bulle-sans-action=150, phrase-longue=112, bulle-chargee=29, etapes-nombre=36, memo-long=1	
 histoire	6e	h6-se-reperer	h6-frise-antiquite	entrainement	2.10	bulle-chargee=56, bulle-sans-action=150, phrase-longue=61, etapes-nombre=36, consigne-sans-verbe=12	
 histoire	6e	h6-recits-fondateurs	h6-monotheisme-juif	entrainement	2.08	bulle-sans-action=150, phrase-longue=103, bulle-chargee=22, etapes-nombre=36, memo-long=1	
-histoire	6e	h6-humanite-migrations	h6-premiers-etats-ecritures	entrainement	2.08	bulle-sans-action=150, phrase-longue=67, bulle-chargee=59, etapes-nombre=36	
 histoire	6e	em6-vie-privee	em6-droit-intimite	entrainement	2.02	bulle-sans-action=150, phrase-longue=123, etapes-nombre=24, consigne-sans-verbe=5, memo-long=1	
 histoire	6e	h6-empire-romain	h6-romanisation	entrainement	2.01	bulle-sans-action=150, phrase-longue=115, etapes-nombre=36, memo-long=1	
 histoire	6e	h6-se-reperer	h6-reperes-annuels	entrainement	1.67	bulle-sans-action=150, phrase-longue=46, bulle-chargee=10, etapes-nombre=36, consigne-sans-verbe=8, memo-long=1	
 histoire	6e	h6-empire-romain	h6-route-soie-han	entrainement	1.61	bulle-sans-action=150, phrase-longue=27, bulle-chargee=28, etapes-nombre=36, memo-long=1	
 histoire	6e	h6-se-reperer	h6-avant-apres-jc	entrainement	1.59	bulle-sans-action=150, bulle-chargee=33, phrase-longue=15, etapes-nombre=36, consigne-sans-verbe=4, memo-long=1	
 histoire	6e	em6-societe-democratique	em6-citoyennete	entrainement	1.55	bulle-sans-action=150, phrase-longue=58, etapes-nombre=24, memo-long=1	
-histoire	6e	h6-humanite-migrations	h6-debuts-humanite	entrainement	1.55	bulle-sans-action=150, phrase-longue=46, etapes-nombre=36, memo-long=1	
 histoire	6e	em6-vie-privee	em6-donnees-personnelles	entrainement	1.52	bulle-sans-action=150, phrase-longue=38, etapes-nombre=24, bulle-chargee=15, memo-long=1	
 histoire	6e	em6-societe-democratique	em6-laicite	entrainement	1.51	bulle-sans-action=150, phrase-longue=51, etapes-nombre=24, memo-long=1	
 histoire	6e	h6-recits-fondateurs	h6-citoyennete-athenes	entrainement	1.49	bulle-sans-action=150, phrase-longue=32, bulle-chargee=5, etapes-nombre=36, memo-long=1	
-histoire	6e	h6-humanite-migrations	h6-revolution-neolithique	entrainement	1.48	bulle-sans-action=150, phrase-longue=35, etapes-nombre=36, memo-long=1	
 histoire	6e	h6-recits-fondateurs	h6-cites-grecques	entrainement	1.42	bulle-sans-action=150, phrase-longue=26, etapes-nombre=36, memo-long=1	
 histoire	6e	em6-societe-democratique	em6-institutions-proximite	entrainement	1.41	bulle-sans-action=150, bulle-chargee=9, phrase-longue=28, etapes-nombre=24, memo-long=1	
 histoire	6e	h6-empire-romain	h6-chretiens-empire	entrainement	1.39	bulle-sans-action=150, phrase-longue=21, etapes-nombre=36, memo-long=1	
@@ -885,14 +873,10 @@ sciences	cm2	tcm2-objets-programmation	tcm2-algorithme-programme	entrainement	1.
 sciences	cm2	vcm2-corps-humain	vcm2-besoins-alimentaires	entrainement	1.73	etapes-nombre=107, bulle-sans-action=150, memo-long=1, phrase-longue=1	
 sciences	cm2	tcm2-objets-programmation	tcm2-chaine-information	entrainement	1.70	bulle-sans-action=150, etapes-nombre=90, phrase-longue=14, memo-long=1	
 sciences	cm2	vcm2-corps-humain	vcm2-digestion	entrainement	1.70	bulle-sans-action=150, bulle-chargee=47, phrase-longue=26, etapes-nombre=31, memo-long=1	
-sciences	cm2	pcm2-mouvement-energie	pcm2-trajectoire	entrainement	1.64	bulle-sans-action=150, etapes-nombre=27, bulle-chargee=30, peu-de-variantes=1, phrase-longue=37, memo-long=1	
 sciences	cm2	tcm2-objets-programmation	tcm2-securite-electrique	entrainement	1.61	bulle-sans-action=150, etapes-nombre=90, peu-de-variantes=1, memo-long=1	
 sciences	cm2	vcm2-ecosystemes	vcm2-actions-humaines	entrainement	1.53	bulle-sans-action=150, etapes-nombre=78, memo-long=1	
 sciences	cm2	vcm2-corps-humain	vcm2-alimentation	entrainement	1.51	etapes-nombre=59, bulle-sans-action=150, bulle-chargee=16, memo-long=1	
 sciences	cm2	vcm2-corps-humain	vcm2-circulation	entrainement	1.43	bulle-sans-action=150, bulle-chargee=12, phrase-longue=26, etapes-nombre=26, memo-long=1	
-sciences	cm2	pcm2-mouvement-energie	pcm2-conversions-energie	entrainement	1.39	bulle-sans-action=150, phrase-longue=22, etapes-nombre=24, bulle-chargee=12, memo-long=1	
-sciences	cm2	pcm2-mouvement-energie	pcm2-vitesse	entrainement	1.39	bulle-sans-action=150, phrase-longue=44, etapes-nombre=13, memo-long=1	
-sciences	cm2	pcm2-mouvement-energie	pcm2-renouvelables	entrainement	1.15	bulle-sans-action=150, phrase-longue=22	
 sciences	6e	p6-matiere	p6-melanges	entrainement	2.15	etapes-nombre=150, bulle-sans-action=150, phrase-longue=13, bulle-chargee=8, memo-long=1	
 sciences	6e	v6-decomposition	v6-decomposeurs	entrainement	2.01	etapes-nombre=150, bulle-sans-action=150, phrase-longue=1	
 sciences	6e	v6-vivant	v6-reproduction	entrainement	2.01	etapes-nombre=109, bulle-sans-action=150, phrase-longue=36, bulle-chargee=5, memo-long=1	
