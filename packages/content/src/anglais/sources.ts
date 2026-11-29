@@ -1333,4 +1333,21 @@ export const SOURCES: readonly Source[] = [
     textDate: '2026',
     consultedOn: '2026-11-28',
   },
+  // Lot an-4e-06 : situer dans le temps.
+  {
+    id: 'bc-when-time-dates',
+    title: 'LearnEnglish, English grammar reference : When (time and dates)',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/when-time-dates',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'bc-reported-speech-statements',
+    title: 'LearnEnglish, Grammar B1-B2 : Reported speech, statements',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/grammar/b1-b2-grammar/reported-speech-statements',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
 ];
