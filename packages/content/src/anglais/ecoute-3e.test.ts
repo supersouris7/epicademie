@@ -131,7 +131,7 @@ describe('anglais 3e : écouter et comprendre', () => {
     for (const q of questions('a3-document-audio', 5)) {
       const b = byListener(BULLETINS, q);
       const day = DAYS[b.day]!;
-      expect(content(q)).toContain(`but now it is ${day.en}.`);
+      expect(content(q)).toContain(`but now the last day is ${day.en}.`);
       expect(filled(q, [b.topic, b.action.fr, `${b.count.current}`, day.fr]), q.prompt).toBe(true);
       expect(filled(q, [b.topic, b.action.fr, `${b.count.current}`, DAYS[b.oldDay]!.fr])).toBe(false);
     }

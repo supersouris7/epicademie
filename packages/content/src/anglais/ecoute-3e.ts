@@ -159,7 +159,7 @@ function report(rng: Rng): QuestionDraft {
   const lines = [
     ...countLines(rng, b),
     `If you want to help, ${b.action.en}.`,
-    `The last day to help was ${oldDay.en}, but now it is ${day.en}.`,
+    `The last day to help was ${oldDay.en}, but now the last day is ${day.en}.`,
   ];
   const accepted = countForms(b, b.count.current);
   const actions = some(
@@ -176,7 +176,7 @@ function report(rng: Rng): QuestionDraft {
   return {
     ...bulletinHeard(rng, b, lines, 'Complète les notes pour savoir comment aider.'),
     answer: cloze(
-      ['Sujet : ', ' · Pour aider : ', ` · Nombre actuel (${b.count.unit[1]}) : `, ' · Dernier jour : ', ''],
+      ['Sujet : ', ' · Pour aider : ', ` · Nouveau nombre (${b.count.unit[1]}) : `, ' · Dernier jour : ', ''],
       [
         list(
           rng,
@@ -192,7 +192,7 @@ function report(rng: Rng): QuestionDraft {
     steps: [
       'Écarte la remarque personnelle et les anciennes informations.',
       `Relève comment aider : ${cited(b.action.en)}.`,
-      `Compare les jours : ${cited(`but now it is ${day.en}`)}.`,
+      `Compare les jours : ${cited(`but now the last day is ${day.en}`)}.`,
       `Écris la réponse : **${b.topic}, ${b.action.fr}, ${b.count.current}, ${day.fr}**`,
     ],
   };
@@ -206,7 +206,7 @@ const audioDocument: Skill = {
   sens: [
     sens(
       'usage',
-      'En 3e, tu apprends à suivre un bulletin radio sur un sujet familier, si le débit est assez lent.',
+      'Ça sert à saisir l’essentiel d’un bulletin radio en anglais assez lent, sur un sujet familier.',
       PROG,
       'Il peut comprendre les points principaux de bulletins d’information radiophoniques, ou de programmes télévisés sur des sujets familiers si le débit est assez lent',
     ),
@@ -277,6 +277,7 @@ function stance(rng: Rng): QuestionDraft {
     steps: [
       'Repère les mots qui jugent l’idée.',
       `Retrouve ce passage : ${cited(v.clue)}.`,
+      `Traduis ces mots : « ${v.meaning} ».`,
       `Retiens la réponse : **${good}**`,
     ],
   };
@@ -296,7 +297,7 @@ function argument(rng: Rng): QuestionDraft {
     ...debateHeard(
       rng,
       d,
-      [...firstLines(d, d.claim), ...secondLines(d).slice(0, 1), `Also, ${d.added.en}.`],
+      [...firstLines(d, d.claim), ...secondLines(d)],
       `Choisis la raison avec laquelle ${d.first} défend son avis.`,
     ),
     answer,
@@ -316,6 +317,16 @@ const REPLY_FORMS: Readonly<Record<Debate['reply'], readonly string[]>> = {
   'I disagree': ['I disagree', 'I disagree with you'],
   'I beg to differ': ['I beg to differ', 'beg to differ'],
   'I don’t share your point of view': ['I don’t share your point of view', 'I do not share your point of view'],
+};
+/** Sens français des expressions d’avis et de réaction. */
+const MEANINGS: Readonly<Record<Debate['reply'] | Debate['marker'], string>> = {
+  'I think': 'je pense',
+  'I believe': 'je crois',
+  'In my opinion': 'à mon avis',
+  'I quite agree': 'je suis tout à fait d’accord',
+  'I disagree': 'je ne suis pas d’accord',
+  'I beg to differ': 'permets-moi de ne pas être d’accord',
+  'I don’t share your point of view': 'je ne partage pas ton point de vue',
 };
 const markerForms = (marker: Debate['marker']) =>
   marker === 'In my opinion' ? [marker, `${marker},`] : [marker, `${marker} that`];
@@ -348,6 +359,7 @@ function expression(rng: Rng): QuestionDraft {
     steps: [
       askReply ? `Repère le moment où ${d.second} répond.` : `Écoute le début de la phrase ${de(d.first)}.`,
       askReply ? 'Relève les premiers mots de sa réponse.' : 'Relève les mots placés avant l’idée.',
+      `Vérifie leur sens : « ${MEANINGS[good]} ».`,
       `Écris la réponse : **${good}**`,
     ],
   };
@@ -411,7 +423,7 @@ const opinions: Skill = {
   sens: [
     sens(
       'usage',
-      'En 3e, tu compares des avis sur un même sujet à partir des documents que tu étudies.',
+      'Ça sert à comparer des avis différents sur un sujet, à partir de ce que tu étudies.',
       PROG,
       'Il compare des points de vue ou opinions sur un sujet en lien avec les supports étudiés.',
     ),
@@ -444,9 +456,9 @@ const landmarks: Skill = {
   sens: [
     sens(
       'savais-tu',
-      'L’anglais est une langue officielle dans plus de cinquante pays.',
+      'L’anglais est la première langue d’environ quatre cents millions de personnes dans le monde.',
       PROG,
-      'En tant que langue officielle dans plus de cinquante pays',
+      'la langue anglaise est parlée comme première langue par environ quatre cents millions de locuteurs natifs',
     ),
   ],
   lesson: {

@@ -133,7 +133,7 @@ export const BULLETINS: readonly Bulletin[] = [
     aside: { en: 'My own cat sleeps all day.', fr: 'Le chat de la personne qui parle dort toute la journée.' },
     distorted: [
       'Le refuge cherche des chiens perdus dans la ville.',
-      'Les chiens sont déjà au refuge : ils attendent.',
+      'Les chiens ne sont pas perdus : le refuge leur cherche une famille.',
     ],
     count: {
       before: 'In June, 9 dogs were waiting.',
@@ -215,7 +215,10 @@ export const BULLETINS: readonly Bulletin[] = [
     },
     detail: { en: 'The route goes along the river.', fr: 'Le parcours longe la rivière.' },
     aside: { en: 'I never run, not even for the bus.', fr: 'La personne qui parle ne court jamais.' },
-    distorted: ['L’hôpital organise une course réservée à ses patients.', 'La course sert à aider l’hôpital.'],
+    distorted: [
+      'L’hôpital organise une course réservée à ses patients.',
+      'La course aide l’hôpital : on ne dit pas qu’elle est réservée aux patients.',
+    ],
     count: {
       before: 'Last year, 200 runners took part.',
       now: 'This year, they expect 350 runners.',
@@ -438,7 +441,7 @@ export const DEBATES: readonly Debate[] = [
     implicit: 'cars should stay away from school streets',
     reason: { en: 'children can walk safely', fr: 'les enfants marchent en sécurité' },
     concession: { en: 'some parents must drive further', fr: 'certains parents doivent rouler plus loin' },
-    aside: { en: 'I have a yellow bike.', fr: 'il est question d’un vélo jaune' },
+    aside: { en: 'I have a yellow bike.', fr: 'son vélo est jaune' },
     reply: 'I quite agree',
     added: { en: 'the air is cleaner', fr: 'l’air est plus propre' },
   },
@@ -451,7 +454,7 @@ export const DEBATES: readonly Debate[] = [
     marker: 'I believe',
     stance: 'contre',
     claim: 'video games at lunchtime are a bad idea',
-    implicit: 'pupils should forget video games at lunchtime',
+    implicit: 'schools should keep video games out of lunchtime',
     reason: { en: 'pupils need to move', fr: 'les élèves ont besoin de bouger' },
     concession: { en: 'games can help friends to relax', fr: 'jouer aide à se détendre entre amis' },
     aside: { en: 'My brother likes racing games.', fr: 'son frère aime les jeux de course' },
@@ -467,6 +470,8 @@ export interface ShortView {
   readonly line: string;
   /** Mots qui montrent la position. */
   readonly clue: string;
+  /** Sens français de ces mots. */
+  readonly meaning: string;
   readonly stance: Stance | 'hésite';
 }
 export const VIEWS: readonly ShortView[] = [
@@ -475,6 +480,7 @@ export const VIEWS: readonly ShortView[] = [
     speaker: 'Amy',
     line: 'Honestly, school clubs are a great idea.',
     clue: 'a great idea',
+    meaning: 'une très bonne idée',
     stance: 'pour',
   },
   {
@@ -482,6 +488,7 @@ export const VIEWS: readonly ShortView[] = [
     speaker: 'Omar',
     line: 'I am against phones at the dinner table.',
     clue: 'I am against',
+    meaning: 'je suis contre',
     stance: 'contre',
   },
   {
@@ -489,6 +496,7 @@ export const VIEWS: readonly ShortView[] = [
     speaker: 'Kate',
     line: 'I am not sure about online lessons. I can see good points and bad points.',
     clue: 'I am not sure',
+    meaning: 'j’hésite, je n’ai pas de certitude',
     stance: 'hésite',
   },
   {
@@ -496,6 +504,7 @@ export const VIEWS: readonly ShortView[] = [
     speaker: 'Jack',
     line: 'I am in favour of more bike lanes.',
     clue: 'I am in favour of',
+    meaning: 'je suis favorable à',
     stance: 'pour',
   },
   {
@@ -503,6 +512,7 @@ export const VIEWS: readonly ShortView[] = [
     speaker: 'Ella',
     line: 'Plastic bottles at school? That is a bad idea.',
     clue: 'a bad idea',
+    meaning: 'une mauvaise idée',
     stance: 'contre',
   },
   {
@@ -510,6 +520,7 @@ export const VIEWS: readonly ShortView[] = [
     speaker: 'Noah',
     line: 'Maybe longer lunch breaks help, maybe not. I cannot decide.',
     clue: 'I cannot decide',
+    meaning: 'je n’arrive pas à me décider',
     stance: 'hésite',
   },
   {
@@ -517,6 +528,7 @@ export const VIEWS: readonly ShortView[] = [
     speaker: 'Ryan',
     line: 'Reading every day is really useful, so I support it.',
     clue: 'I support it',
+    meaning: 'je soutiens cette idée',
     stance: 'pour',
   },
   {
@@ -524,13 +536,15 @@ export const VIEWS: readonly ShortView[] = [
     speaker: 'Zara',
     line: 'I do not want more advertising near schools.',
     clue: 'I do not want',
+    meaning: 'je ne veux pas',
     stance: 'contre',
   },
   {
     listener: 'Inès',
     speaker: 'Mia',
     line: 'Part of me likes this new timetable, but part of me does not.',
-    clue: 'part of me does not',
+    clue: 'Part of me likes this new timetable, but part of me does not',
+    meaning: 'une partie de moi aime cela, l’autre non',
     stance: 'hésite',
   },
 ];
@@ -568,7 +582,7 @@ export const LANDMARKS: readonly Landmark[] = [
     name: 'Lewis et Clark',
     say: 'Lewis and Clark',
     topic: 'une expédition vers l’ouest américain',
-    group: 'ouest',
+    group: 'amerique',
     lines: ['Lewis and Clark explored west of the Mississippi river.', 'They reached the Pacific Ocean.'],
     question: 'Choisis la région que les deux hommes ont explorée.',
     good: 'les terres à l’ouest du Mississippi',
@@ -643,7 +657,7 @@ export const LANDMARKS: readonly Landmark[] = [
     name: 'la Sun Belt',
     say: 'the Sun Belt',
     topic: 'une grande région des États-Unis',
-    group: 'geographie',
+    group: 'amerique',
     lines: ['The Sun Belt is in the USA.', 'It includes southern states near the Mexican border.'],
     question: 'Choisis la partie du pays où se trouve cette région.',
     good: 'dans le sud',
@@ -714,7 +728,7 @@ export const LANDMARKS: readonly Landmark[] = [
       trap: ['400', '400 millions compte des personnes, pas des pays.'],
     },
     key: 'more than fifty countries',
-    help: 'Traduis « more than » par plus de.',
+    help: 'Traduis « more than fifty » par plus de cinquante.',
     clue: 'une langue officielle dans plus de cinquante pays',
   },
   {
@@ -743,7 +757,7 @@ export const LANDMARKS: readonly Landmark[] = [
     },
     key: 'adopted in Paris',
     help: 'Traduis « chaired » par a présidé et « adopted » par adopté.',
-    clue: 'à la tête du comité de la Déclaration des droits',
+    clue: 'à la tête du comité de la Déclaration des droits de l’homme',
   },
   {
     id: 'mandela',
