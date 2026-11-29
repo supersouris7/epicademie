@@ -77,6 +77,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     steps: [
       'Demande-toi d’où vient chaque matériau.',
       `Observe ${bon.nom} : ${bon.origine}.`,
+      bon.naturel ? 'Retiens : personne n’a dû le fabriquer.' : 'Retiens : des personnes ont dû le fabriquer.',
       `Choisis **${bon.nom}**.`,
     ],
     targetSeconds: 20,
@@ -161,6 +162,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     },
     hint: 'Pour chacun, demande-toi si quelqu’un a dû le fabriquer.',
     steps: [
+      'Demande-toi, pour chacun : faut-il le fabriquer ?',
       `Regarde le premier : ${x.origine}.`,
       `Regarde le second : ${y.origine}.`,
       `Choisis : **${categorie(x)}**, puis **${categorie(y)}**.`,

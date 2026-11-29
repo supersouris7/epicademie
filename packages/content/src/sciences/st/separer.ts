@@ -172,7 +172,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     prompt: `${cas.scene} Écris le nom de la technique.`,
     answer,
     traps,
-    hint: 'Le nom ressemble au mot de l’outil ou de l’action.',
+    hint: 'Cherche l’indice : un tamis, un temps de repos ou un filtre ?',
     steps: ['Repère l’outil ou le geste.', `Retiens : ${REGLE[cas.t]}.`, `Écris **${NOM[cas.t]}**.`],
     targetSeconds: 30,
   };
@@ -196,7 +196,17 @@ interface Reste {
 const RESTES: readonly Reste[] = [
   {
     question: 'Tu tamises du sable fin et des graviers. Qu’est-ce qui reste sur le tamis ? Écris la réponse.',
-    accepte: ['les graviers', 'graviers', 'le gravier', 'gravier', 'des graviers', 'du gravier'],
+    accepte: [
+      'les graviers',
+      'graviers',
+      'le gravier',
+      'gravier',
+      'des graviers',
+      'du gravier',
+      'les gros graviers',
+      'gros graviers',
+      'de gros graviers',
+    ],
     why: 'Le sable fin passe à travers les trous. Les gros morceaux restent dessus.',
     erreurs: [
       ['le sable', 'Le sable fin passe à travers les trous. Les gros morceaux restent dessus.'],
@@ -214,7 +224,7 @@ const RESTES: readonly Reste[] = [
   },
   {
     question: 'Tu laisses reposer de l’eau boueuse. Qu’est-ce qui tombe au fond du bocal ? Écris la réponse.',
-    accepte: ['la terre', 'terre', 'la boue', 'boue', 'de la terre'],
+    accepte: ['la terre', 'terre', 'la boue', 'boue', 'de la terre', 'de la boue'],
     why: 'L’eau reste au-dessus. C’est la terre, solide, qui tombe au fond.',
     erreurs: [
       ['l’eau', 'L’eau reste au-dessus. C’est la terre, solide, qui tombe au fond.'],

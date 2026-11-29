@@ -52,9 +52,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     hint: 'Vois-tu encore des morceaux ou des grains ?',
     steps: [
       'Regarde le verre après avoir remué.',
-      e.dissous
-        ? 'Observe : on ne voit plus le solide, mais il est là.'
-        : 'Observe : on voit encore le solide au fond.',
+      e.dissous ? 'Retiens : on ne le voit plus, mais il est là.' : 'Observe : on voit encore le solide au fond.',
       `Choisis : **${bon.toLowerCase()}**.`,
     ],
     targetSeconds: 25,
@@ -63,7 +61,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
 
 const SALINES: readonly string[] = [
   'Tu as une eau salée, bien claire. Tu veux retrouver le sel.',
-  'Un marais salant (un bassin au bord de la mer où l’on récolte le sel) contient de l’eau de mer. On veut récolter le sel.',
+  'Un marais salant (un bassin au bord de la mer où l’on récolte le sel) contient de l’eau de mer. Tu veux récolter le sel.',
   'Au labo, tu as dissous du sel dans de l’eau. Tu veux le récupérer sec.',
 ];
 

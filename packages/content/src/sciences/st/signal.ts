@@ -77,15 +77,23 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Le voit-on, l’entend-on, ou passe-t-il dans un fil ?',
-    steps: ['Cherche comment le signal arrive jusqu’à toi.', `Observe : ${PERCOIT[c.n]}.`, `Choisis **${c.n}**.`],
+    steps: ['Cherche comment le signal voyage.', `Observe : ${PERCOIT[c.n]}.`, `Choisis **${c.n}**.`],
     targetSeconds: 20,
   };
 };
 
-const SITUATIONS: readonly { scene: string; signal: string; info: string; source: string; recepteur: string }[] = [
+const SITUATIONS: readonly {
+  scene: string;
+  signal: string;
+  nature: Nature;
+  info: string;
+  source: string;
+  recepteur: string;
+}[] = [
   {
     scene: 'La sirène de l’école retentit : les élèves comprennent qu’il faut sortir.',
     signal: 'le son de la sirène',
+    nature: 'sonore',
     info: 'il faut sortir',
     source: 'la sirène',
     recepteur: 'les élèves',
@@ -93,6 +101,7 @@ const SITUATIONS: readonly { scene: string; signal: string; info: string; source
   {
     scene: 'Le voyant de la tablette s’allume : l’élève comprend que la tablette se charge.',
     signal: 'la lumière du voyant',
+    nature: 'lumineux',
     info: 'la tablette se charge',
     source: 'le voyant',
     recepteur: 'l’élève',
@@ -100,6 +109,7 @@ const SITUATIONS: readonly { scene: string; signal: string; info: string; source
   {
     scene: 'La lampe du phare clignote : le marin comprend qu’il approche de la côte.',
     signal: 'la lumière qui clignote',
+    nature: 'lumineux',
     info: 'la côte est proche',
     source: 'la lampe du phare',
     recepteur: 'le marin',
@@ -107,6 +117,7 @@ const SITUATIONS: readonly { scene: string; signal: string; info: string; source
   {
     scene: 'La sonnette retentit : la famille comprend qu’un visiteur est à la porte.',
     signal: 'le son de la sonnette',
+    nature: 'sonore',
     info: 'un visiteur est à la porte',
     source: 'la sonnette',
     recepteur: 'la famille',
@@ -137,7 +148,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     signal: { label: s.signal, why: `« ${maj(s.signal)} » est le signal : ce qu’on voit ou entend.` },
     info: { label: s.info, why: `« ${maj(s.info)} » est l’information : ce qu’on comprend.` },
     source: { label: s.source, why: `« ${maj(s.source)} » est l’objet qui envoie le signal.` },
-    recepteur: { label: s.recepteur, why: `« ${maj(s.recepteur)} » : voilà qui reçoit le signal.` },
+    recepteur: { label: s.recepteur, why: `« ${maj(s.recepteur)} » désigne qui reçoit le signal.` },
   };
   const bon = roles[demande].label;
   const { answer, traps } = choice(
@@ -168,7 +179,8 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         kind: 'cloze',
         parts: [`${maj(s.signal)} est le `, `. Ce qu’on comprend, « ${s.info} », s’appelle : `, '.'],
         blanks: [
-          { mode: 'text', accepted: ['signal'] },
+          // « signal sonore » ou « signal lumineux » est juste aussi, selon la situation.
+          { mode: 'text', accepted: ['signal', `signal ${s.nature}`] },
           { mode: 'text', accepted: ['information', 'l’information', 'une information'] },
         ],
       },
@@ -191,7 +203,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Comment le message arrive-t-il : par les yeux, les oreilles ou un fil ?',
-    steps: ['Cherche comment le signal arrive jusqu’à toi.', `Observe : ${PERCOIT[c.n]}.`, `Écris **${c.n}**.`],
+    steps: ['Cherche comment le signal voyage.', `Observe : ${PERCOIT[c.n]}.`, `Écris **${c.n}**.`],
     targetSeconds: 30,
   };
 };
@@ -304,7 +316,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'Trouve dans le code la ligne qui correspond exactement au signal reçu.',
-      steps: ['Lis chaque ligne du code choisi ensemble.', `Cherche la ligne « ${codes[i]} ».`, `Choisis **${bon}**.`],
+      steps: [
+        'Lis le code : il dit le sens de chaque signal.',
+        `Cherche la ligne « ${codes[i]} ».`,
+        `Choisis **${bon}**.`,
+      ],
       targetSeconds: 60,
     };
   }
