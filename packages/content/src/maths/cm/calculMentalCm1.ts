@@ -589,7 +589,7 @@ const usuelleNiveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Lis le nombre en dixièmes ou en centièmes.',
       steps: [
-        `Lis ${ecrit(h)} en centièmes : ${h} centièmes.`,
+        `Lis ${ecrit(h)} en centièmes : ${h} centième${h > 1 ? 's' : ''}.`,
         `Écris-le sur 100 : ${rawFrac(h, 100)}.`,
         d === 100
           ? 'Remarque que le bas est bien 100.'
@@ -671,7 +671,7 @@ export function calculMentalCm1({ S, id }: Contexte): readonly Skill[] {
       'Ajouter ou soustraire 9, 19, 29…',
       'Ajouter ou soustraire 8, 9, 18, 19, 28, 29, 38 ou 39, à un nombre',
       [
-        'Pour + 19, ajoute 20, puis enlève 1. Pour + 18, enlève 2.',
+        'Pour + 19, ajoute 20, puis enlève 1. Pour + 18, ajoute 20, puis enlève 2.',
         'Pour − 29, enlève 30, puis ajoute 1 : 74 − 29 = 45.',
       ],
       parNiveau([neufNiveau1, neufNiveau2, neufNiveau3, neufNiveau4, neufNiveau5]),

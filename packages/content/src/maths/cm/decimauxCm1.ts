@@ -304,7 +304,7 @@ const comparerNiveau1 = (rng: Rng): QuestionDraft => {
     steps: [
       `Regarde les nombres avant la virgule : ${u} et ${v}.`,
       `Compare-les : ${u} est plus ${a < b ? 'petit' : 'grand'} que ${v}.`,
-      `Écris le signe : ${c(a)} **${sign}** ${c(b)}.`,
+      `Choisis le signe qui pointe vers le plus petit : ${c(a)} **${sign}** ${c(b)}.`,
     ],
     targetSeconds: 15,
   };
@@ -509,6 +509,7 @@ const entiereNiveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Pour chaque prix, cherche l’euro entier le plus proche.',
     steps: [
+      'Regarde les centimes : à partir de 50, prends l’euro du dessus.',
       `Arrondis le prix du livre : ${deuxChiffres(a.v)} € devient ${a.round} €.`,
       `Arrondis le prix du jeu : ${deuxChiffres(b.v)} € devient ${b.round} €.`,
       `Additionne les deux prix arrondis : ${a.round} + ${b.round} = **${good} €**.`,
