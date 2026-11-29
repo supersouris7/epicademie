@@ -22,25 +22,25 @@ const IRR = 'british-council-irregular-verbs';
 const reference = (detail: string) =>
   `Programme d’anglais du collège (arrêté du 5 mai 2025), classe de 3e — ${detail}. Règles : British Council (grammaire LearnEnglish).`;
 
-interface Wrong {
+export interface Wrong {
   readonly text: string;
   readonly why: string;
 }
-const wrong = (text: string, why: string): Wrong => ({ text, why });
+export const wrong = (text: string, why: string): Wrong => ({ text, why });
 const choices = (list: readonly Wrong[]) => list.map((w) => ({ label: w.text, why: w.why }));
 
 type Make = (rng: Rng) => QuestionDraft;
 const pickLevel = (level: Level, rng: Rng, by: readonly [Make, Make, Make, Make, Make]) => at(by, level - 1)(rng);
 
 // ——— QCM et saisie communs ———
-interface Choose {
+export interface Choose {
   readonly prompt: string;
   readonly right: string;
   readonly wrong: readonly Wrong[];
   /** Explication propre à la question ; sinon celle du niveau. */
   readonly how?: readonly [string, string];
 }
-function choose(rng: Rng, list: readonly Choose[], hint: string, how: readonly [string, string]): QuestionDraft {
+export function choose(rng: Rng, list: readonly Choose[], hint: string, how: readonly [string, string]): QuestionDraft {
   const c = rng.pick(list);
   return qcm(rng, c.prompt, c.right, choices(c.wrong), {
     hint,
@@ -48,13 +48,13 @@ function choose(rng: Rng, list: readonly Choose[], hint: string, how: readonly [
   });
 }
 
-interface Write {
+export interface Write {
   readonly prompt: string;
   readonly accepted: readonly string[];
   readonly traps: readonly Wrong[];
   readonly how?: readonly [string, string];
 }
-function write(rng: Rng, list: readonly Write[], hint: string, how: readonly [string, string]): QuestionDraft {
+export function write(rng: Rng, list: readonly Write[], hint: string, how: readonly [string, string]): QuestionDraft {
   const w = rng.pick(list);
   return typed(w.prompt, w.accepted, w.traps, hint, [
     'Lis la consigne et la phrase en entier.',
@@ -64,22 +64,27 @@ function write(rng: Rng, list: readonly Write[], hint: string, how: readonly [st
 }
 
 /** Document : une phrase à un trou par groupe, dans un ordre variable ; tous les groupes sont présents. */
-interface Line {
+export interface Line {
   readonly note: string;
   readonly gap: Gap;
 }
-const line = (note: string, before: string, after: string, ...accepted: string[]): Line => ({
+export const line = (note: string, before: string, after: string, ...accepted: string[]): Line => ({
   note,
   gap: gap(before, after, ...accepted),
 });
-interface Sheet {
+export interface Sheet {
   readonly title: string;
   readonly prompt: string;
   readonly hint: string;
   readonly how: readonly [string, string];
 }
 /** Quatre phrases numérotées ; les notes numérotées sont montrées dans le document, après le texte éventuel. */
-function documentTask(rng: Rng, lines: readonly Line[], sheet: Sheet, text: readonly string[] = []): QuestionDraft {
+export function documentTask(
+  rng: Rng,
+  lines: readonly Line[],
+  sheet: Sheet,
+  text: readonly string[] = [],
+): QuestionDraft {
   const gaps = lines.map((l, i) => ({ ...l.gap, before: `${i + 1}. ${l.gap.before}` }));
   return {
     prompt: sheet.prompt,
@@ -100,7 +105,7 @@ function documentTask(rng: Rng, lines: readonly Line[], sheet: Sheet, text: read
   };
 }
 /** Une ligne tirée dans chaque groupe, groupes dans un ordre variable. */
-const oneOfEach = (rng: Rng, groups: readonly (readonly Line[])[]) =>
+export const oneOfEach = (rng: Rng, groups: readonly (readonly Line[])[]) =>
   some(
     rng,
     groups.map((g) => rng.pick(g)),

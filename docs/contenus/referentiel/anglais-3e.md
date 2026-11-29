@@ -18,7 +18,7 @@
 | `an-3e-03` | Modalité                 | might ; ought to ; be able to ; be allowed to ; must ou have to                                                 | couverte, en relecture |
 | `an-3e-04` | La voix passive          | formation au présent ; au prétérit ; by + agent ; passif ou actif                                               | couverte, en relecture |
 | `an-3e-05` | Groupe nominal           | phrasal verbs fréquents ; both, either, every, each ; adjectifs composés ; synonymes et antonymes               | couverte, en relecture |
-| `an-3e-06` | Questions et connecteurs | How often / How long / How tall ; yet, on the other hand ; while, as soon as ; anglais britannique et américain | absente                |
+| `an-3e-06` | Questions et connecteurs | How often / How long / How tall ; yet, on the other hand ; while, as soon as ; anglais britannique et américain | couverte, en relecture |
 | `an-3e-07` | Écouter et comprendre    | document audio ; opinion et arguments ; repères culturels de 3e                                                 | absente                |
 | `an-3e-08` | Vocabulaire thématique   | engagement ; médias ; sciences ; arts ; repères des axes culturels                                              | absente                |
 
