@@ -45,7 +45,8 @@ function recalcul(q: Question): number {
     const [froid = 0, chaud = 0, sans = 0] = nombres(d, /: (\d+) mL\./g);
     return q.prompt.includes('la levure seule') ? chaud - sans : chaud - froid;
   }
-  return nombres(d, /: \+ (\d+) °C\./g).filter((t) => t <= (nombres(d, /soit \+ (\d+) °C/g)[0] ?? 0)).length;
+  // Limite du réfrigérateur (+ 4 °C) : elle n’est pas écrite dans le document, l’élève la tire de la notion.
+  return nombres(d, /: \+ (\d+) °C\./g).filter((t) => t <= 4).length;
 }
 
 const accepte = (id: string, level: Level, motif: string, reponse: string) => {

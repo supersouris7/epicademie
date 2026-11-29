@@ -368,22 +368,22 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   });
 };
 
-const ETAGERES = ['la porte', 'l’étagère du haut', 'l’étagère du milieu', 'le bac du bas'] as const;
+/** Zones sans position réelle : le relevé inventé n’enseigne pas où se trouve le froid dans un réfrigérateur. */
+const ZONES = ['la zone A', 'la zone B', 'la zone C', 'la zone D'] as const;
 
 /** Essai à conclure ou rangement à décider : le calcul ou le relevé sert toujours une règle de la notion. */
 const frigo = (rng: Rng, t: number): QuestionDraft => {
   const [chaude = 0, autre = 1, froide = 2, cuite = 3] = rng.shuffle<number>([0, 1, 2, 3]);
   // Pour compter : 1 ou 3 zones trop chaudes, afin que les compter ne donne jamais la bonne réponse.
   const chaudes = t === 0 ? [chaude, autre] : rng.pick([[chaude], [chaude, autre, froide]]);
-  const temps = ETAGERES.map((_, i) => (chaudes.includes(i) ? rng.pick([7, 8, 9]) : rng.pick([2, 3, 4])));
-  const releve = ETAGERES.map((e, i) => `${e} ${temps[i]} °C`).join(', ');
+  const temps = ZONES.map((_, i) => (chaudes.includes(i) ? rng.pick([7, 8, 9]) : rng.pick([2, 3, 4])));
+  const releve = ZONES.map((e, i) => `${e} ${temps[i]} °C`).join(', ');
   const figure = document('Relevé des températures du réfrigérateur (inventé)', [
-    ...ETAGERES.map((e, i) => `${maj(e)} : + ${temps[i]} °C.`),
-    'Règle : la température doit être suffisamment basse, soit + 4 °C au plus.',
-    ...(t === 0 ? [`Un plat cuit est rangé ici : ${ETAGERES[cuite]}.`] : []),
+    ...ZONES.map((e, i) => `${maj(e)} : + ${temps[i]} °C.`),
+    ...(t === 0 ? [`Un plat cuit est rangé ici : ${ZONES[cuite]}.`] : []),
   ]);
   if (t === 0) {
-    const nom = (i: number) => ETAGERES[i] ?? '';
+    const nom = (i: number) => ZONES[i] ?? '';
     return qcm(rng, {
       prompt: `Relevé : ${releve}. Le plat cuit occupe ${nom(cuite)}. Où ranger de la viande crue ?`,
       figure,
@@ -400,17 +400,17 @@ const frigo = (rng: Rng, t: number): QuestionDraft => {
       ],
     });
   }
-  const bonnes = ETAGERES.length - chaudes.length;
+  const bonnes = ZONES.length - chaudes.length;
   return compter({
-    prompt: `Relevé : ${releve}. Combien de zones peuvent garder un aliment frais en respectant la règle ?`,
+    prompt: `Relevé : ${releve}. Combien de zones respectent la température demandée pour un réfrigérateur ?`,
     figure,
     valeur: bonnes,
     unite: bonnes === 1 ? 'zone' : 'zones',
     faux: [
       [chaudes.length, 'Tu as compté les zones trop chaudes : compte celles qui respectent la règle.'],
-      [ETAGERES.length, 'Toutes ne respectent pas la limite de + 4 °C.'],
+      [ZONES.length, 'Toutes ne respectent pas la limite de + 4 °C.'],
     ],
-    hint: 'La limite elle-même est autorisée.',
+    hint: 'Retrouve la température du mémo : elle est elle-même autorisée.',
     pas: [
       'Retiens : la réfrigération conserve si la température reste assez basse, à + 4 °C au plus.',
       'Compte les zones qui ne dépassent pas cette limite.',
