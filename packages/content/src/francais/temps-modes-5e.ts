@@ -472,6 +472,13 @@ const WHY_COMPOSE = 'Ce verbe a un auxiliaire et un participe passé : aspect ac
 const INDICE_ASPECT = 'Compte les mots du verbe : un temps composé en a un de plus.';
 const ASPECTS = ['accompli', 'non accompli'] as const;
 
+/** « Il finit » est un présent ou un passé simple : dans ce cas, le sujet passe au pluriel pour lever le doute. */
+export const sansDoute = (x: Tirage): Tirage =>
+  (x.t === 'présent' || x.t === 'passé simple') &&
+  forme5('présent', x.v, x.s.personne) === forme5('passé simple', x.v, x.s.personne)
+    ? { ...x, s: at(SUJETS, x.s.genre === 'm' ? 2 : 3) }
+    : x;
+
 const trousAccompli = (x: Tirage) => ecritures(formeAccomplie(x), `${x.s.texte.toLowerCase()} ${formeAccomplie(x)}`);
 
 const saisieAccompli = (x: Tirage, autres: readonly Simple[], prompt: string): QuestionDraft => {
@@ -535,12 +542,12 @@ function aspectDraft(rng: Rng, level: Level): QuestionDraft {
     }
     case 3:
       return saisieAccompli(
-        tirer(rng, VERBES_AVOIR_ASPECT, ['présent']),
+        sansDoute(tirer(rng, VERBES_AVOIR_ASPECT, ['présent'])),
         ['imparfait', 'futur simple'],
         'Écris le verbe à l’aspect accompli, au temps composé qui correspond.',
       );
     case 4: {
-      const x = tirer(rng, VERBES_ASPECT, ['imparfait', 'futur simple', 'passé simple']);
+      const x = sansDoute(tirer(rng, VERBES_ASPECT, ['imparfait', 'futur simple', 'passé simple']));
       return saisieAccompli(x, ['présent'], 'Observe le temps du verbe, puis écris sa forme accomplie.');
     }
     default: {
@@ -555,7 +562,7 @@ function aspectDraft(rng: Rng, level: Level): QuestionDraft {
       ]);
       const phrases = [v1, v2, v3].map((v, i) => ({ x: tirer(rng, [v], SIMPLES), compose: at(accomplis, i) }));
       // La phrase à transformer n’est pas à juger : la consigne ne dit rien des trois autres.
-      const cible = tirer(rng, [v4], ['imparfait', 'futur simple', 'passé simple']);
+      const cible = sansDoute(tirer(rng, [v4], ['imparfait', 'futur simple', 'passé simple']));
       const lettres = ['A', 'B', 'C'];
       return aTrous(
         [

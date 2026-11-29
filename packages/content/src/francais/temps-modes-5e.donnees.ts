@@ -733,7 +733,7 @@ export const PHRASES_MODES: Record<Emploi5, readonly string[]> = {
     'Tu me rendras ce livre ce soir, je l’exige !',
     'Vous viendrez à huit heures précises : c’est obligatoire.',
     'Tu rangeras tes affaires immédiatement, je te l’ordonne.',
-    'Vous attendrez ici sans bouger, compris ?',
+    'Vous attendrez ici sans bouger, c’est compris !',
     'Tu iras te coucher, et plus vite que ça !',
   ],
   presentOrdre: [

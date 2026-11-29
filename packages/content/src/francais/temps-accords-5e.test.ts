@@ -28,7 +28,7 @@ import {
   forme,
   juste,
 } from './accords-5e.donnees.ts';
-import { F5_TEMPS_MODES, VERBES_ASPECT, avecPronom, formeAccomplie, formeSimple } from './temps-modes-5e.ts';
+import { F5_TEMPS_MODES, VERBES_ASPECT, avecPronom, formeAccomplie, formeSimple, sansDoute } from './temps-modes-5e.ts';
 import {
   CHOIX_ACTION,
   CHOIX_FOND,
@@ -190,6 +190,19 @@ describe('francais 5e — emploi des temps et des modes', () => {
       expect(q.answer.parts.join(' ')).toContain('(D) à l’aspect accompli');
       expect(q.answer.parts.join(' ')).not.toMatch(/\([ABC]\) à l’aspect/);
     }
+  });
+
+  it('aspect : le verbe à transformer n’a qu’un temps possible', () => {
+    const il = { texte: 'Il', personne: 'il', genre: 'm' } as const;
+    expect(formeSimple(sansDoute({ s: il, v: 'finir', t: 'passé simple' }))).toBe('finirent');
+    expect(formeSimple(sansDoute({ s: il, v: 'finir', t: 'présent' }))).toBe('finissent');
+    expect(sansDoute({ s: il, v: 'finir', t: 'imparfait' }).s).toBe(il);
+    // Au niveau 5, seule la phrase (D) est à transformer.
+    for (const level of [3, 4, 5] as const)
+      for (const q of tirages('f5-accompli-non-accompli', level)) {
+        if (q.figure?.kind !== 'document') throw new Error('figure attendue');
+        expect(q.figure.lines.at(-1), `N${level}`).not.toMatch(/(Il|Elle) (finit|choisit|remplit|réussit) /);
+      }
   });
 
   it('aspect : formes simples et composées de référence', () => {
