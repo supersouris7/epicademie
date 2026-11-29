@@ -318,7 +318,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'st-dioxyde-carbone',
     word: 'dioxyde de carbone',
     forms: ['dioxyde de carbone'],
-    definition: 'Un des gaz présents dans l’air.',
+    definition: 'Un des gaz présents dans l’air, aussi appelé gaz carbonique ; nous en rejetons en respirant.',
     example: 'La plante a besoin de dioxyde de carbone.',
   },
   {
@@ -1471,7 +1471,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'st-matiere-minerale',
     word: 'matière minérale',
     forms: ['matière minérale'],
-    definition: 'Matière qui n’est pas fabriquée par un être vivant, comme l’eau et les sels minéraux.',
+    definition: 'Matière du monde non vivant, comme l’eau et les sels minéraux.',
     example: 'L’eau et les sels minéraux sont de la matière minérale.',
   },
   {
@@ -1543,5 +1543,19 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['stérilisation'],
     definition: 'Chauffage qui détruit les germes vivants d’un aliment.',
     example: 'Un bocal de haricots est conservé par stérilisation.',
+  },
+  {
+    id: 'st-levain-6e',
+    word: 'levain',
+    forms: ['levain'],
+    definition: 'Morceau de pâte déjà fermentée, ajouté à une autre pâte pour la faire lever.',
+    example: 'Ce boulanger fait son pain au levain.',
+  },
+  {
+    id: 'st-saumure-6e',
+    word: 'saumure',
+    forms: ['saumure'],
+    definition: 'Liquide très salé.',
+    example: 'Le chou de la choucroute fermente dans une saumure.',
   },
 ];

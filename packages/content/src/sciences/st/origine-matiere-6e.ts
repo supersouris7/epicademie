@@ -88,8 +88,8 @@ const niveau1 = (rng: Rng): QuestionDraft => {
   }
   const p = rng.pick(CHAINES).base;
   return qcm(rng, {
-    prompt: `Un végétal grandit : ${p.nom}. D’où vient sa matière ? Choisis.`,
-    bon: 'il la fabrique avec eau, sels, gaz et lumière',
+    prompt: `Voici un végétal qui grandit : ${p.nom}. D’où vient sa matière ? Choisis.`,
+    bon: 'il la fabrique avec de l’eau, des sels minéraux, un gaz et de la lumière',
     faux: [
       ['il mange des animaux', 'Un végétal ne mange pas d’animaux : il produit sa matière.'],
       ['il mange d’autres végétaux', 'Ce sont des animaux qui mangent des végétaux.'],

@@ -209,7 +209,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     },
     {
       sujet: 'sur les plans de travail',
-      parts: ['Après des aliments crus, je ', ' les plans de travail.'],
+      parts: ['Après avoir préparé des aliments crus, je ', ' les plans de travail.'],
       trous: [ecritures('nettoie', 'lave', 'désinfecte')],
     },
   ]);

@@ -33,7 +33,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     faux: rng
       .shuffle(NON_FERMENTES)
       .slice(0, 2)
-      .map((a): Faux => [a, `Cet aliment (${a}) n’a pas été transformé par des micro-organismes.`]),
+      .map((a): Faux => [a, `Pas ici : aucun micro-organisme n’a transformé cet aliment (${a}).`]),
     hint: 'Cherche un aliment fabriqué, transformé par de tout petits êtres vivants.',
     pas: ['Regarde chaque aliment : a-t-il été transformé ?', 'Garde celui que des micro-organismes ont transformé.'],
   });
@@ -46,7 +46,13 @@ const DEPARTS: readonly (readonly [string, string])[] = [
   ['le fromage', 'lait caillé avec de la présure'],
 ];
 
-const ROLES: readonly { q: string; bon: string; faux: readonly Faux[]; pas: [string, string] }[] = [
+const ROLES: readonly {
+  q: string;
+  bon: string;
+  faux: readonly Faux[];
+  hint: string;
+  pas: [string, string];
+}[] = [
   {
     q: 'Dans la fabrication du pain, quel rôle joue la levure ?',
     bon: 'elle fait lever la pâte',
@@ -55,16 +61,18 @@ const ROLES: readonly { q: string; bon: string; faux: readonly Faux[]; pas: [str
       ['elle remplace la farine', 'La pâte contient toujours de la farine.'],
       ['elle empêche la pâte de gonfler', 'C’est l’inverse : la pâte gonfle.'],
     ],
+    hint: 'Pense à ce qui change dans la pâte pendant le repos.',
     pas: ['Observe une pâte au repos avec de la levure.', 'Retiens ce qui arrive à son volume.'],
   },
   {
     q: 'Dans la fabrication du yaourt, que font les ferments lactiques au lait ?',
-    bon: 'ils le font cailler',
+    bon: 'ils le font cailler : il s’épaissit',
     faux: [
       ['ils le transforment en farine', 'La farine vient des céréales, pas du lait.'],
       ['ils le font bouillir', 'Bouillir dépend de la chaleur, pas des ferments.'],
       ['ils le changent en eau pure', 'Le lait devient un aliment plus épais, pas de l’eau.'],
     ],
+    hint: 'Pense à ce qui change entre le lait et le yaourt.',
     pas: ['Compare du lait liquide et un yaourt.', 'Cherche le changement que les ferments provoquent.'],
   },
   {
@@ -75,6 +83,7 @@ const ROLES: readonly { q: string; bon: string; faux: readonly Faux[]; pas: [str
       ['un petit animal', 'La levure n’est pas un animal.'],
       ['une graine broyée', 'La levure ne vient pas d’une graine.'],
     ],
+    hint: 'La levure est vivante : à quel groupe appartient-elle ?',
     pas: ['Pense à un être vivant minuscule.', 'Rappelle-toi à quel groupe il appartient.'],
   },
 ];
@@ -94,7 +103,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     prompt: r.q,
     bon: r.bon,
     faux: r.faux,
-    hint: 'Pense à ce qui change entre le début et la fin.',
+    hint: r.hint,
     pas: r.pas,
   });
 };
@@ -249,8 +258,8 @@ const PARAMETRES: readonly Parametre[] = [
       'masse de levure',
       'la masse de levure',
     ),
-    a: 'avec 5 g de levure',
-    b: 'avec 15 g de levure',
+    a: 'préparé avec 5 g de levure',
+    b: 'préparé avec 15 g de levure',
   },
   {
     nom: 'la quantité de sucre',
@@ -265,8 +274,8 @@ const PARAMETRES: readonly Parametre[] = [
       'masse de sucre',
       'la masse de sucre',
     ),
-    a: 'sans sucre',
-    b: 'avec 10 g de sucre',
+    a: 'préparé sans sucre',
+    b: 'préparé avec 10 g de sucre',
   },
 ];
 
@@ -453,7 +462,7 @@ export const transformationAliments = notion({
     },
     {
       type: 'metier',
-      text: '« Boulanger », c’est pétrir la pâte et la faire cuire pour en faire du pain.',
+      text: 'Le verbe « boulanger » veut dire pétrir la pâte et la faire cuire pour en faire du pain.',
       source: 'cnrtl-boulanger',
       citation: 'Pétrir la pâte et la faire cuire pour en faire du pain',
     },

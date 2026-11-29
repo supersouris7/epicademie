@@ -92,7 +92,7 @@ const BESOINS: Record<Besoin, Fiche> = {
 };
 const CLES = Object.keys(BESOINS) as Besoin[];
 
-const PLANTES = ['de haricot', 'de radis', 'de lentille', 'de salade', 'de blé', 'de tomate'] as const;
+const PLANTES = ['de haricot', 'de radis', 'de lentilles', 'de salade', 'de blé', 'de tomate'] as const;
 
 const pourquoi = (b: Besoin) => `Ici, rien ne change pour ${BESOINS[b].nom} : relis la seule différence.`;
 
@@ -174,7 +174,19 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       faux: [
         ...CLES.filter((x) => x !== b).map((x): Faux => [BESOINS[x].accepte[0] ?? '', pourquoi(x)]),
         ...(b === 'lumiere'
-          ? ([['le soleil', 'Le Soleil est un astre : écris ce que la plante reçoit de lui.']] as const)
+          ? ['le soleil', 'du soleil', 'soleil'].map((s): Faux => [
+              s,
+              'Le Soleil est un astre : écris ce que la plante reçoit de lui.',
+            ])
+          : []),
+        ...(b === 'sels'
+          ? ['sel', 'du sel'].map((s): Faux => [s, 'Ici, il ne s’agit pas du sel de cuisine : précise de quels sels.'])
+          : []),
+        ...(b === 'co2'
+          ? ['oxygène', 'de l’oxygène'].map((s): Faux => [
+              s,
+              'En respirant, nous prenons de l’oxygène : cherche le gaz que nous rejetons.',
+            ])
           : []),
       ],
       hint: 'Passe en revue les quatre besoins du mémo.',
@@ -238,7 +250,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   ];
   const ordonnees = rng.shuffle(paires);
   return associer(rng, {
-    prompt: `Associe les cinq éléments à leur pot : ${ordonnees.map((p) => p[0]).join(' ; ')}.`,
+    prompt: `Associe chaque élément à ce qui le décrit : ${ordonnees.map((p) => p[0]).join(' ; ')}.`,
     paires: ordonnees,
     hint: 'Commence par le témoin, puis cherche ce qu’on enlève à chaque pot.',
     pas: ['Repère le pot qui reçoit tout.', 'Relie ensuite chaque besoin au pot qui en est privé.'],
