@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import { skillLevels, type Level } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -116,7 +118,7 @@ describe('anglais cm2 : écouter et comprendre', () => {
   it('dialogue : « get » et « want » sont aussi acceptés', () => {
     const all = questions('acm2-dialogue', 4).flatMap((q) => (q.answer.kind === 'cloze' ? q.answer.blanks : []));
     const accepted = all.map((b) => (b.mode === 'text' ? b.accepted.join('/') : ''));
-    expect(accepted).toContain('have/get');
+    expect(accepted).toContain('have/get/order');
     expect(accepted).toContain('like/want');
   });
 
@@ -160,5 +162,39 @@ describe('anglais cm2 : écouter et comprendre', () => {
       const price = /£(\d+)\.(\d\d)/.exec(text)!;
       expect(q.answer.options[q.answer.correct]).toContain(`${price[1]},${price[2]} £`);
     }
+  });
+
+  it('repasse : version 2, un sens sourcé, aucun indice du détecteur de lisibilité', () => {
+    for (const s of skills) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens?.length, s.id).toBeGreaterThan(0);
+      expect(sensIssues(s), s.id).toEqual([]);
+      for (const x of s.sens ?? [])
+        expect(
+          FAITS.some((f) => f.sourceId === x.source && f.quote === x.citation),
+          s.id,
+        ).toBe(true);
+      expect(analyzeSkill(s, ENGLISH_LISTENING_CM2_CHAPTER).counts, s.id).toEqual({});
+    }
+  });
+
+  it('écritures justes acceptées : heure sur 24 h, date en lettres, prix avec unité', () => {
+    for (const q of questions('acm2-heure-entendue', 3)) {
+      if (q.answer.kind !== 'text') throw new Error('saisie attendue');
+      const [h, m] = q.answer.accepted[0]!.split(':');
+      if (Number(h) < 12) expect(check(q, { kind: 'text', text: `${Number(h) + 12}:${m}` }).correct).toBe(true);
+    }
+    const may = questions('acm2-prix-dates', 4).find((q) => q.prompt.includes(' 3 mai'))!;
+    for (const text of ['the third of May', '3rd May', 'May the 3rd.'])
+      expect(check(may, { kind: 'text', text }).correct, text).toBe(true);
+    const price = questions('acm2-prix-dates', 3).find((q) => q.answer.kind === 'text')!;
+    if (price.answer.kind !== 'text') throw new Error('saisie attendue');
+    const [pounds, pence] = price.answer.accepted[0]!.split('.');
+    for (const text of [`£${pounds}.${pence}`, `${pounds}£${pence}`, `${pounds} pounds ${pence}`])
+      expect(check(price, { kind: 'text', text }).correct, text).toBe(true);
+  });
+
+  it('dialogue entendu : les noms des personnages ne sont pas lus', () => {
+    for (const q of questions('acm2-dialogue', 5)) expect(q.audio?.text ?? '').not.toMatch(/Waiter:/);
   });
 });
