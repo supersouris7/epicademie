@@ -627,6 +627,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'My sister = she : My sister works.',
   },
   {
+    id: 'complement',
+    word: 'complément',
+    forms: ['complément', 'compléments'],
+    definition: 'Les mots placés après le verbe qui précisent ce qu’on fait.',
+    example: 'Dans « I eat fruit », le complément est fruit.',
+  },
+  {
     id: 'auxiliaire',
     word: 'auxiliaire',
     forms: ['auxiliaire', 'auxiliaires'],
