@@ -34,7 +34,7 @@ describe('emc cm1 — Civisme numérique', () => {
     expect(CIVISME_NUMERIQUE_SKILLS.map((s) => [s.id, s.levels, s.version])).toEqual([
       ['emcm1-regles-en-ligne', 5, 3],
       ['emcm1-chercher-information', 5, 3],
-      ['emcm1-respect-en-ligne', 5, 5],
+      ['emcm1-respect-en-ligne', 5, 6],
       ['emcm1-signaler', 5, 3],
       ['emcm1-sobriete-numerique', 5, 3],
     ]);
@@ -121,7 +121,8 @@ describe('emc cm1 — Civisme numérique', () => {
     ['emcm1-regles-en-ligne', 4, 'Adam ramasse', 'commence par « civ » et finit par « isme »'],
     ['emcm1-respect-en-ligne', 5, 'Un seul message', 'violence faite avec un écran'],
     ['emcm1-respect-en-ligne', 5, 'Lina montre', 'l’empathie et une autre'],
-    ['emcm1-respect-en-ligne', 5, 'rappelle la règle', 'le mot qui désigne l’ensemble des lois du pays'],
+    ['emcm1-respect-en-ligne', 5, 'rappelle la règle', 'le mot pour ce que la loi permet ou garantit'],
+    ['emcm1-respect-en-ligne', 5, 'Lina montre', 'le mot de la leçon'],
   ] as const)('%s niveau %i « %s » : l’énoncé borne la réponse', (id, level, mark, bound) => {
     expect(questions(id, level, 300).find((x) => x.prompt.includes(mark))!.prompt).toContain(bound);
   });
@@ -160,6 +161,11 @@ describe('emc cm1 — Civisme numérique', () => {
     ['emcm1-respect-en-ligne', 4, 'Un message méchant', 'cyberviolence', ['cyberharcèlement', 'violence']],
     ['emcm1-respect-en-ligne', 5, 'Lina montre', 'civilité', ['empathie', 'politesse']],
     ['emcm1-respect-en-ligne', 3, 'harcèlement en ligne est puni', 'loi', ['justice']],
+    ['emcm1-respect-en-ligne', 4, 'à Alex', 'harcèlement', ['le harcèlement', 'du harcèlement', 'violence']],
+    ['emcm1-respect-en-ligne', 5, 'contre Sacha', 'harcèlement', ['le harcèlement', 'du harcèlement']],
+    ['emcm1-respect-en-ligne', 4, 'Un message méchant', 'cyberviolence', ['cyberviolences']],
+    ['emcm1-respect-en-ligne', 4, 'des insultes en ligne', 'droit', ['le droit']],
+    ['emcm1-respect-en-ligne', 5, 'rappelle la règle', 'droit', ['le droit']],
     ['emcm1-respect-en-ligne', 4, 'punit cet acte', 'loi', ['justice']],
     ['emcm1-signaler', 3, 'savoir', 'reconnaître', ['voir', 'repérer']],
     ['emcm1-signaler', 3, 'on le reconnaît', 'alerte', ['prévient', 'signale']],

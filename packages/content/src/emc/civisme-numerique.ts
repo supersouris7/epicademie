@@ -810,26 +810,15 @@ const chercherInformation: Notion = {
 
 // ——— Notion 3 : respect en ligne ———
 
-const HARCELEMENTS = ecritures(
-  ...nom('harcèlement', 'le', 'du'),
-  'cyberharcèlement',
-  'le cyberharcèlement',
-  'du cyberharcèlement',
-);
-const CYBERVIOLENCES = ecritures(
-  ...nom('cyberviolence', 'la', 'une', 'de la'),
-  'cyberviolences',
-  'des cyberviolences',
-  'cyber-violence',
-  'cyber-violences',
-  'cyber violence',
-);
+// Les énoncés portent déjà l’article (« C’est du … ») : pas de forme avec article.
+const HARCELEMENTS = ecritures('harcèlement', 'cyberharcèlement');
+const CYBERVIOLENCES = ecritures(...nom('cyberviolence', 'la', 'une', 'de la'), 'cyber-violence', 'cyber violence');
 const EMPATHIES = ecritures(...nom('empathie', 'l’', 'de l’'));
 
 const respectEnLigne: Notion = {
   id: 'emcm1-respect-en-ligne',
   title: 'Le respect en ligne',
-  version: 5,
+  version: 6,
   guide: true,
   hint: 'Imagine ce que tu ressentirais en recevant le message.',
   memo: [
@@ -965,6 +954,7 @@ const respectEnLigne: Notion = {
       [
         ['jeu', 'Alex en souffre : ce n’est pas un jeu.'],
         ['débat', 'Un débat échange des idées. Ici, on vise une personne.'],
+        ['violence', 'C’est bien une violence. Ici, elle se répète : il existe un nom plus précis.'],
       ],
       {
         explain: 'Des violences répétées en ligne sont du harcèlement.',
@@ -1015,7 +1005,7 @@ const respectEnLigne: Notion = {
     ),
     libre(
       prog(CYBER),
-      ['Face à des insultes en ligne, on rappelle la règle et le… quoi ? Écris le mot.', ['droit', 'le droit']],
+      ['Face à des insultes en ligne, on rappelle la règle et le… quoi ? Écris le mot.', ['droit']],
       [
         ['jeu', 'Les insultes ne sont pas un jeu.'],
         ['silence', 'On ne rappelle pas le silence : on dit ce qui est interdit.'],
@@ -1087,7 +1077,7 @@ const respectEnLigne: Notion = {
         libre(
           cite(ACADEMIE_CIVILITE, CIVILITE_DEF),
           [
-            'La leçon cite deux aides pour respecter les autres : l’empathie et une autre. Lina montre cette autre aide. Écris son nom.',
+            'La leçon cite deux aides pour respecter les autres : l’empathie et une autre. Lina montre cette autre aide. Écris le mot de la leçon qui nomme cette aide.',
             CIVILITES,
           ],
           [
@@ -1124,8 +1114,8 @@ const respectEnLigne: Notion = {
         libre(
           prog(CYBER),
           [
-            'La maîtresse rappelle la règle. Que rappelle-t-elle aussi ? Complète : « le … » (le mot qui désigne l’ensemble des lois du pays).',
-            ['droit', 'le droit'],
+            'La maîtresse rappelle la règle. Que rappelle-t-elle aussi ? Complète : « le … » (le mot pour ce que la loi permet ou garantit).',
+            ['droit'],
           ],
           [
             ['jeu', 'Ce geste blesse Théo : la maîtresse ne parle pas de jeu.'],
@@ -1133,7 +1123,7 @@ const respectEnLigne: Notion = {
           ],
           {
             explain: 'Elle rappelle le droit.',
-            etapes: ['Pense à ce qui est interdit par la loi.', 'Écris un mot de la famille des lois.'],
+            etapes: ['Pense à ce que la loi permet et garantit.', 'Écris un mot de la famille des lois.'],
           },
         ),
         libre(
