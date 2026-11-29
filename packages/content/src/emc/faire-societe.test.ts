@@ -112,7 +112,6 @@ describe('emc cm1 — Faire société', () => {
   it.each([
     ['emcm1-egalite-dignite', 4, 'couleur de peau', 'discrimination', ['racisme', 'le racisme']],
     ['emcm1-egalite-dignite', 5, 'subi par Alice', 'discrimination', ['sexisme', 'le sexisme']],
-    ['emcm1-egalite-dignite', 4, 'Omar', 'tolérance', ['respect', 'le respect']],
     ['emcm1-egalite-dignite', 5, 'manque à Hugo', 'tolérance', ['respect', 'du respect']],
     ['emcm1-respect-autrui', 4, 'Au centre de loisirs', 'diversité', ['différence', 'la différence']],
     ['emcm1-respect-autrui', 5, 'les idées ne sont pas', 'diversité', ['différence', 'les différences']],
@@ -122,7 +121,7 @@ describe('emc cm1 — Faire société', () => {
     ['emcm1-fraternite-empathie', 4, 'Tim', 'égoïsme', ['individualisme']],
     ['emcm1-fraternite-empathie', 5, 'attitude de Jules.', 'égoïsme', ['individualisme']],
     ['emcm1-fraternite-empathie', 4, 'Sara', 'altruisme', ['bienveillance', 'générosité', 'gentillesse']],
-    ['emcm1-fraternite-empathie', 5, 'attitude de Rose', 'altruisme', ['bienveillance', 'générosité', 'gentillesse']],
+    ['emcm1-fraternite-empathie', 5, 'l’inverse de Jules', 'altruisme', ['bienveillance', 'générosité', 'gentillesse']],
   ] as const)('%s niveau %i (%s) : seul le mot de la leçon est accepté', (id, level, mark, word, refused) => {
     const q = saisie(id, level, mark);
     expect(check(q, { kind: 'text', text: word }).correct, word).toBe(true);
@@ -131,7 +130,7 @@ describe('emc cm1 — Faire société', () => {
 
   it.each([
     ['emcm1-respect-autrui', 'penser comme Paul', 'diversité'],
-    ['emcm1-egalite-dignite', 'Max n’écarte pas Lou', 'atteinte à la personne'],
+    ['emcm1-egalite-dignite', 'Max n’écarte pas Lou', 'atteinte'],
   ])('%s : le niveau 5 (%s) pose un autre énoncé que le niveau 4', (id, mark, answer) => {
     const q = saisie(id, 5, mark);
     expect(check(q, { kind: 'text', text: answer }).correct).toBe(true);
@@ -153,6 +152,7 @@ describe('emc cm1 — Faire société', () => {
     for (const value of ['nuance', 'modère', 'tempère']) {
       expect(check(q, { kind: 'cloze', answers: [value] }).correct, value).toBe(true);
     }
+    expect(check(q, { kind: 'cloze', answers: ['adoucis'] }).correct).toBe(false);
   });
 
   it('n’a plus de distracteur sans rapport avec la fraternité ou l’empathie', () => {
@@ -170,10 +170,33 @@ describe('emc cm1 — Faire société', () => {
     for (const q of asked) expect([q.prompt, q.hint, ...q.steps].join(' ')).not.toMatch(/vot|décid/i);
   });
 
-  it('refuse « différence » dans le trou sur la diversité', () => {
-    const q = questions('emcm1-respect-autrui', 3).find((x) => x.prompt.includes('dans leur'))!;
-    expect(check(q, { kind: 'cloze', answers: ['diversité'] }).correct).toBe(true);
-    expect(check(q, { kind: 'cloze', answers: ['différence'] }).correct).toBe(false);
+  it.each([
+    ['emcm1-respect-autrui', 'dans leur', ['diversité', 'différence', 'différences', 'difference'], []],
+    ['emcm1-egalite-dignite', 'pour le rabaisser', ['dignité', 'dignite'], ['personne', 'intégrité']],
+  ])('%s : le trou « %s » accepte les réponses justes, et elles seules', (id, mark, accepted, refused) => {
+    const q = questions(id, 3, 300).find((x) => x.prompt.includes(mark))!;
+    for (const text of accepted) expect(check(q, { kind: 'cloze', answers: [text] }).correct, text).toBe(true);
+    for (const text of refused) expect(check(q, { kind: 'cloze', answers: [text] }).correct, text).toBe(false);
+  });
+
+  it('ne laisse pas « conseil d’école » concurrencer le conseil d’élèves', () => {
+    const q = questions('emcm1-regles-lois', 3, 300).find((x) => x.prompt.includes('conseil d’'))!;
+    expect(q.prompt).toContain('un autre nom des écoliers');
+  });
+
+  it('accepte « respect » pour Omar', () => {
+    const q = saisie('emcm1-egalite-dignite', 4, 'Omar');
+    for (const text of ['tolérance', 'respect', 'le respect']) {
+      expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
+    }
+  });
+
+  it('ne donne ni aide sur les mots de la réponse ni première lettre dans l’énoncé', () => {
+    for (const skill of FAIRE_SOCIETE_SKILLS) {
+      for (const q of ([4, 5] as const).flatMap((level) => questions(skill.id, level))) {
+        expect(q.prompt).not.toMatch(/Elle contient|commençant par/);
+      }
+    }
   });
 
   it('demande sans ambiguïté le nom des bonnes manières chez la voisine de Malo', () => {

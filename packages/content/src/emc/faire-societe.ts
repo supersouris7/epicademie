@@ -163,7 +163,7 @@ const reglesLois: Notion = {
           why: 'Ce texte existe, mais il n’a pas été écrit en 1789.',
         },
       ],
-      gap: ['La loi doit être la même pour tous, dit la Déclaration des ', ' et du citoyen.', ['droits de l’homme']],
+      gap: ['Selon la Déclaration des ', ' et du citoyen, la loi doit être la même pour tous.', ['droits de l’homme']],
       quote: LOI_POUR_TOUS,
       from: DDHC,
       explain: 'La Déclaration des droits de l’homme et du citoyen dit que la loi doit être la même pour tous.',
@@ -208,7 +208,7 @@ const reglesLois: Notion = {
         { label: 'la réunion de parents', why: 'Cette réunion est celle des parents, pas celle des élèves.' },
         { label: 'la récréation', why: 'La récréation est un temps de jeu, pas une réunion d’élèves.' },
       ],
-      gap: ['Un exemple de démocratie à l’école est le conseil d’', '.', ['élèves', 'eleves']],
+      gap: ['Leur réunion porte un autre nom des écoliers : c’est le conseil d’', '.', ['élèves', 'eleves']],
       quote: SCOLAIRE,
       explain: 'Le conseil d’élèves est un exemple de démocratie à l’école.',
       etapes: [
@@ -623,7 +623,11 @@ const respectAutrui: Notion = {
         },
         { label: 'les idées de ses amis seulement', why: 'Le respect vaut aussi pour ceux qui ne sont pas tes amis.' },
       ],
-      gap: ['Dans un groupe, on respecte les autres dans leur ', '.', ['diversité', 'diversite']],
+      gap: [
+        'Dans un groupe, on respecte les autres dans leur ',
+        '.',
+        ecritures('diversité', 'différence', 'différences'),
+      ],
       quote: DIVERSITE,
       explain: 'On respecte les autres dans leur diversité : croyances, idées, convictions.',
       etapes: [
@@ -890,7 +894,7 @@ const respectAutrui: Notion = {
       ],
       qs: [
         {
-          q: 'Imagine que tous soient forcés de penser comme Paul. Qu’est-ce que le groupe perdrait ? Écris le mot de la leçon.',
+          q: 'Imagine que tout le monde doive penser comme Paul. Qu’est-ce que le groupe perdrait ? Écris le mot de la leçon.',
           accepted: ecritures('diversité', 'la diversité'),
           traps: [
             { text: 'égalité', why: 'L’égalité donne les mêmes droits. Penser pareil n’est pas un droit en plus.' },
@@ -1025,10 +1029,17 @@ const egaliteDignite: Notion = {
         { label: 'l’écouter jusqu’au bout', why: 'Écouter montre du respect.' },
         { label: 'lui prêter un crayon', why: 'Prêter un crayon aide : ce n’est pas une atteinte.' },
       ],
-      gap: ['Se moquer d’un camarade pour le rabaisser porte atteinte à sa ', '.', ['personne', 'dignité', 'dignite']],
+      gap: [
+        'Se moquer d’un camarade pour le rabaisser porte atteinte à la ',
+        ' de la personne.',
+        ['dignité', 'dignite'],
+      ],
       quote: DISCRIMINATION,
-      explain: 'Une moquerie rabaisse : elle porte atteinte à la personne.',
-      etapes: ['Imagine ce que tu ressens quand un geste te rabaisse.', 'Demande-toi qui ce geste blesse, et comment.'],
+      explain: 'Une moquerie rabaisse : elle porte atteinte à la personne et à sa dignité.',
+      etapes: [
+        'Imagine ce que tu ressens quand un geste te rabaisse.',
+        'Demande-toi ce que ce geste ne respecte pas chez l’autre.',
+      ],
     },
   ],
   paires3: [
@@ -1065,7 +1076,7 @@ const egaliteDignite: Notion = {
     },
     {
       q: 'Omar a un autre avis que toi, et tu l’admets sans te moquer. Écris le mot de la leçon pour cette attitude.',
-      accepted: ecritures('tolérance', 'la tolérance', 'de la tolérance'),
+      accepted: ecritures('tolérance', 'la tolérance', 'de la tolérance', 'respect', 'le respect', 'du respect'),
       traps: [
         { text: 'indifférence', why: 'L’indifférence ignore l’autre.' },
         { text: 'discrimination', why: 'La discrimination rejette l’autre. C’est le contraire.' },
@@ -1203,7 +1214,7 @@ const egaliteDignite: Notion = {
       ],
       qs: [
         {
-          q: 'Max n’écarte pas Lou, mais il la blesse. Quelle expression de la leçon nomme son acte ? Elle contient « personne ».',
+          q: 'Max n’écarte pas Lou, mais il la blesse. Écris le nom que la leçon donne à cet acte.',
           accepted: ecritures(
             'atteinte à la personne',
             'une atteinte à la personne',
@@ -1212,6 +1223,11 @@ const egaliteDignite: Notion = {
             'une atteinte à sa personne',
             'atteinte à la personne d’autrui',
             'une atteinte à la personne d’autrui',
+            'atteinte',
+            'une atteinte',
+            'l’atteinte',
+            'atteinte à la dignité',
+            'une atteinte à la dignité',
           ),
           traps: [
             { text: 'discrimination', why: 'Max n’écarte pas Lou d’une activité : il la blesse par des moqueries.' },
@@ -1219,7 +1235,7 @@ const egaliteDignite: Notion = {
           ],
           quote: DISCRIMINATION,
           explain: 'Rabaisser quelqu’un, c’est une atteinte à la personne.',
-          etapes: ['Pense à ce que la moquerie fait à Lou.', 'Écris l’expression entière de la leçon.'],
+          etapes: ['Pense à ce que la moquerie fait à Lou.', 'Écris le mot de la leçon pour un acte qui blesse.'],
         },
         {
           q: 'Max doit respecter Lou, même s’il rit de son poème. Écris le nom de la valeur de chaque personne.',
@@ -1368,7 +1384,7 @@ const fraternite: Notion = {
       gap: [
         'En débat, je ',
         ' mon propos : je ne juge pas tout d’un bloc.',
-        ecritures('nuance', 'modère', 'tempère', 'adoucis', 'mesure'),
+        ecritures('nuance', 'modère', 'tempère', 'mesure'),
       ],
       quote: NUANCE,
       explain: 'On donne son avis en nuançant son propos et en modérant son attitude.',
@@ -1431,10 +1447,10 @@ const fraternite: Notion = {
       quote: EGOISME_DEF,
       from: TLFI_EGOISME,
       explain: 'Ne penser qu’à son propre intérêt, c’est de l’égoïsme.',
-      etapes: ['Pense à un enfant qui garde tous les ballons pour lui.', 'Écris le nom de cette attitude.'],
+      etapes: ['Pense à un enfant qui garde tous les feutres pour lui.', 'Écris le nom de cette attitude.'],
     },
     {
-      q: 'Sara porte les courses d’un voisin âgé, sans rien attendre. Écris le mot de la leçon, commençant par A, pour cette attitude.',
+      q: 'Sara porte les courses d’un voisin âgé, sans rien attendre. Écris le mot de la leçon pour cette attitude.',
       accepted: ecritures('altruisme', 'l’altruisme', 'de l’altruisme'),
       traps: [
         { text: 'égoïsme', why: 'L’égoïsme pense surtout à soi : c’est le contraire.' },
@@ -1458,7 +1474,7 @@ const fraternite: Notion = {
       etapes: ['Imagine que la tristesse d’un ami te touche aussi.', 'Écris le nom de cette capacité.'],
     },
     {
-      q: 'Après une tempête, des habitants aident des voisins inconnus. Écris le nom de la valeur de la République, commençant par F, qu’ils montrent.',
+      q: 'Après une tempête, des habitants aident des voisins inconnus. Écris le nom de la valeur de la République qu’ils montrent.',
       accepted: ecritures('fraternité', 'la fraternité'),
       traps: [
         { text: 'rivalité', why: 'La rivalité veut gagner contre les autres. Ici, on les aide.' },
@@ -1521,7 +1537,7 @@ const fraternite: Notion = {
           etapes: ['Imagine la question que Maya se pose.', 'Écris le nom de cette capacité.'],
         },
         {
-          q: 'Maya se soucie d’un camarade seul. Écris le nom de la valeur de la République, commençant par F, qu’elle montre.',
+          q: 'Maya se soucie d’un camarade seul. Écris le nom de la valeur de la République qu’elle montre.',
           accepted: ecritures('fraternité', 'la fraternité'),
           traps: [
             { text: 'rivalité', why: 'Maya ne cherche pas à gagner contre Eliot.' },
@@ -1587,7 +1603,7 @@ const fraternite: Notion = {
           etapes: ['Regarde ce que Jules fait des pièces.', 'Écris le nom de cette attitude.'],
         },
         {
-          q: 'Écris le mot de la leçon, commençant par A, pour l’attitude de Rose envers les petits.',
+          q: 'Rose fait l’inverse de Jules. Écris le mot de la leçon pour son attitude envers les petits.',
           accepted: ecritures('altruisme', 'l’altruisme', 'de l’altruisme'),
           traps: [
             { text: 'égoïsme', why: 'C’est l’attitude de Jules. Rose fait le contraire.' },

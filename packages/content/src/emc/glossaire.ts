@@ -113,7 +113,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'intégrité',
     ['integrite', 'intégrité personnelle'],
     'Le droit de ne subir aucun mal, ni dans son corps ni dans son esprit.',
-    'Se moquer méchamment porte atteinte à l’intégrité d’un camarade.',
+    'Frapper un camarade, c’est porter atteinte à son intégrité.',
   ),
   t(
     'egalite-en-droit',
