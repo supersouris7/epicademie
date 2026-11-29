@@ -10,7 +10,7 @@
     "dev": "pnpm --parallel --filter \"./apps/*\" dev",
     "build": "pnpm --filter \"./apps/*\" build",
     "start": "node apps/server/dist/main.js",
-    "lint": "eslint .",
+    "lint": "NODE_OPTIONS=--max-old-space-size=8192 eslint .",
     "arch": "depcruise packages apps/server/src apps/web/src --config .dependency-cruiser.cjs",
     "deadcode": "knip",
     "format": "prettier --write .",

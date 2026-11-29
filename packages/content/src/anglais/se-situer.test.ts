@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import { skillLevels, type Level, type Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -93,6 +95,9 @@ describe('anglais cm2 : se situer', () => {
       expect(q.answer.blanks[2]).toEqual({ mode: 'text', accepted: [place?.many] });
       const none = q.figure.lines.find((l) => l.endsWith(': 0'))?.split(':')[0] ?? '';
       expect(q.answer.parts[4]).toBe(` a ${none}.`);
+      expect(q.answer.blanks[0]).toEqual({ mode: 'text', accepted: ['there is', 'there’s'] });
+      const filled = ['There is', 'There are', place?.many ?? '', 'there isn’t'];
+      expect(check(q, { kind: 'cloze', answers: filled }).correct, q.prompt).toBe(true);
     }
   });
 
@@ -138,5 +143,44 @@ describe('anglais cm2 : se situer', () => {
       expect(text(q, answer ?? ''), q.prompt).toBe(true);
       expect(text(q, middle ?? ''), q.prompt).toBe(false);
     }
+  });
+
+  it('repasse : version 2, détecteur muet, un sens cité mot pour mot', () => {
+    for (const s of skills) {
+      expect(s.version).toBe(2);
+      const report = analyzeSkill(s, ENGLISH_PLACES_CHAPTER);
+      expect({ counts: report.counts, words: report.words }, s.id).toEqual({ counts: {}, words: [] });
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      for (const x of s.sens ?? [])
+        expect(
+          FAITS.some((f) => f.sourceId === x.source && f.quote === x.citation),
+          x.text,
+        ).toBe(true);
+    }
+  });
+
+  it('explications : la dernière bulle donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const l of LEVELS) for (const q of questions(s.id, l)) expect(q.steps.at(-1), q.prompt).toContain('**');
+  });
+
+  it('there are ne se raccourcit pas ; réponse courte acceptée avec « Yes » ou « No »', () => {
+    for (const q of questions('acm2-there-is', 3))
+      if (!q.prompt.includes('« … a ')) expect(text(q, 'there’re'), q.prompt).toBe(false);
+    for (const q of questions('acm2-there-is', 4)) {
+      if (!q.prompt.startsWith('Réponds') || q.answer.kind !== 'text') continue;
+      const start = q.prompt.startsWith('Réponds oui') ? 'Yes' : 'No';
+      expect(text(q, `${start}, ${q.answer.accepted[0]}.`), q.prompt).toBe(true);
+    }
+  });
+
+  it('devinettes : pas de « a » devant un pluriel, autres réponses justes acceptées', () => {
+    const find = (id: string, clue: string) => questions(id, 4).find((q) => q.prompt.includes(clue))!;
+    const stairs = find('acm2-maison', 'ces marches');
+    expect(text(stairs, 'the stairs')).toBe(true);
+    expect(text(stairs, 'steps')).toBe(true);
+    expect(text(stairs, 'a stairs')).toBe(false);
+    expect(text(find('acm2-ville', 'espace vert'), 'a garden')).toBe(true);
   });
 });

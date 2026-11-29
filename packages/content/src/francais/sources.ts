@@ -60,6 +60,26 @@ const tlfiF609 = (id: string, word: string, path: string): Source => ({
   consultedOn: CONSULTED_F609,
 });
 
+/** Articles relevés pour le lot fr-6e-10 : culture littéraire (consultés le 28/11/2026). */
+const CONSULTED_F610 = '2026-11-28';
+const academieF610 = (id: string, word: string): Source => ({ ...academie(id, word), consultedOn: CONSULTED_F610 });
+const tlfiF610 = (id: string, word: string, path: string): Source => ({
+  ...tlfi(id, word, path),
+  consultedOn: CONSULTED_F610,
+});
+
+/** Articles relevés pour le lot fr-5e-01 (consultés le 29/11/2026). */
+const CONSULTED_5E = '2026-11-29';
+const academie5e = (id: string, word: string): Source => ({ ...academie(id, word), consultedOn: CONSULTED_5E });
+
+/** Articles relevés pour les lots fr-5e-03 et fr-5e-04 (consultés le 29/11/2026). */
+const CONSULTED_F5 = '2026-11-29';
+const academieF5 = (id: string, word: string): Source => ({ ...academie(id, word), consultedOn: CONSULTED_F5 });
+const tlfiF5 = (id: string, word: string, path: string): Source => ({
+  ...tlfi(id, word, path),
+  consultedOn: CONSULTED_F5,
+});
+
 /** Sources de français (registre : `sources.ts` à la racine du paquet). */
 export const SOURCES: readonly Source[] = [
   {
@@ -838,4 +858,83 @@ export const SOURCES: readonly Source[] = [
   tlfiF609('volume', 'volume', 'volume'),
   tlfiF609('figure', 'figure', 'figure'),
   tlfiF609('echelle', 'échelle', '%C3%A9chelle'),
+  // Lot fr-6e-10 : culture littéraire.
+  academieF610('mythologie', 'mythologie'),
+  academieF610('deluge', 'déluge'),
+  academieF610('genese', 'genèse'),
+  academieF610('arche', 'arche'),
+  academieF610('monotheisme', 'monothéisme'),
+  academieF610('comparaison', 'comparaison'),
+  academieF610('personnification', 'personnification'),
+  academieF610('enchanter', 'enchanter'),
+  academieF610('ruse', 'ruse'),
+  academieF610('dupe', 'dupe'),
+  academieF610('quiproquo', 'quiproquo'),
+  academieF610('deguisement', 'déguisement'),
+  academieF610('deguiser', 'déguiser'),
+  academieF610('aventure', 'aventure'),
+  academieF610('peripetie', 'péripétie'),
+  academieF610('rebondissement', 'rebondissement'),
+  academieF610('obstacle', 'obstacle'),
+  academieF610('peril', 'péril'),
+  academieF610('epopee', 'épopée'),
+  academieF610('exploit', 'exploit'),
+  academieF610('monstre', 'monstre'),
+  academieF610('compassion', 'compassion'),
+  academieF610('cyclope', 'cyclope'),
+  academieF610('centaure', 'centaure'),
+  academieF610('chimere', 'chimère'),
+  academieF610('sirene', 'sirène'),
+  academieF610('hydre', 'hydre'),
+  academieF610('dragon', 'dragon'),
+  tlfiF610('etiologie', 'étiologie', '%C3%A9tiologie'),
+  tlfiF610('etiologique', 'étiologique', '%C3%A9tiologique'),
+  tlfiF610('comparaison', 'comparaison', 'comparaison'),
+  tlfiF610('metaphore', 'métaphore', 'm%C3%A9taphore'),
+  tlfiF610('valet', 'valet', 'valet'),
+  tlfiF610('minotaure', 'minotaure', 'minotaure'),
+  // Lot fr-5e-01 : comprendre la phrase, les constituants (cycle 4).
+  {
+    id: 'francais-cycle4-2026',
+    title: 'Programme de français du cycle 4 (arrêté du 18 février 2026, BO n° 10 de 2026)',
+    publisher: 'Ministère de l’Éducation nationale',
+    url: 'https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A',
+    textDate: '2026-02-18',
+    consultedOn: CONSULTED_5E,
+  },
+  academie5e('mais', 'mais'),
+  // Lots fr-5e-03 et fr-5e-04 : paroles rapportées, registres, oral et écrit, formes verbales.
+  academieF5('guillemet', 'guillemet'),
+  academieF5('incise', 'incise'),
+  academieF5('gosse', 'gosse'),
+  academieF5('copain', 'copain'),
+  academieF5('rigoler', 'rigoler'),
+  academieF5('rigolo', 'rigolo'),
+  academieF5('frousse', 'frousse'),
+  academieF5('gadoue', 'gadoue'),
+  academieF5('rafistoler', 'rafistoler'),
+  academieF5('bobo', 'bobo'),
+  academieF5('patraque', 'patraque'),
+  academieF5('raler', 'râler'),
+  academieF5('nuee', 'nuée'),
+  academieF5('nef', 'nef'),
+  academieF5('registre', 'registre'),
+  academieF5('boulot', 'boulot'),
+  academieF5('godasse', 'godasse'),
+  academieF5('roupiller', 'roupiller'),
+  academieF5('bagnole', 'bagnole'),
+  academieF5('coursier', 'coursier'),
+  {
+    ...academieF5('anterieur', 'antérieur'),
+    url: 'https://www.cnrtl.fr/definition/academie9/ant%C3%A9rieur/adjectif',
+  },
+  tlfiF5('bouquin', 'bouquin', 'bouquin'),
+  tlfiF5('courroux', 'courroux', 'courroux'),
+  tlfiF5('labeur', 'labeur', 'labeur'),
+  tlfiF5('discours', 'discours', 'discours'),
+  tlfiF5('deux-points', 'deux-points', 'deux-points'),
+  tlfiF5('tiret', 'tiret', 'tiret'),
+  tlfiF5('pas', 'pas (adverbe de négation)', 'pas/adverbe'),
+  tlfiF5('cela', 'cela, ça (pronom)', '%C3%A7a/pronom'),
+  tlfiF5('soutenu', 'soutenu', 'soutenu'),
 ];
