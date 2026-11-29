@@ -143,7 +143,6 @@ export const F6_CULTURE: readonly Skill[] = [
         'genese-origine',
         'arche',
         'metamorphose',
-        'cosmogonie',
         'monotheisme',
       ),
     ],
@@ -154,7 +153,7 @@ export const F6_CULTURE: readonly Skill[] = [
     ),
     banque: BANQUES_CULTURE_6E.origines,
     guide: {
-      qcm: { methode: 'Cherche ce que le récit veut expliquer.', hint: 'Compare le début du récit avec sa fin.' },
+      qcm: { methode: 'Cherche ce que le récit veut expliquer.', hint: 'Cherche ce qui change ou ce qui apparaît.' },
       ecrire: {
         methode: 'Lis le texte et repère la définition donnée.',
         hint: 'Pense aux mots appris sur les récits des origines.',
@@ -165,12 +164,12 @@ export const F6_CULTURE: readonly Skill[] = [
       },
       paires: {
         consigne: 'Associe chaque petit récit à ce qu’il explique.',
-        methode: 'Lis chaque récit et imagine ce qui en reste.',
+        methode: 'Dans chaque récit, repère l’action, puis ce qu’elle change.',
         hint: 'Cherche la chose nouvelle que chaque action peut créer.',
       },
       cinq: {
         consigne: 'Associe chaque mot à son sens.',
-        methode: 'Lis chaque mot et cherche son sens.',
+        methode: 'Sépare les noms de récits des mots liés à la Bible.',
         hint: 'Commence par les mots que tu connais le mieux.',
       },
       longue: {
@@ -223,12 +222,12 @@ export const F6_CULTURE: readonly Skill[] = [
       },
       paires: {
         consigne: 'Associe chaque exemple à son procédé.',
-        methode: 'Lis chaque exemple et cherche son image.',
+        methode: 'Cherche « comme ». Sinon, vois si une chose agit en personne.',
         hint: 'Cherche d’abord les mots comme « comme », « tel » ou « pareil ».',
       },
       cinq: {
         consigne: 'Associe chaque mot à son sens.',
-        methode: 'Lis chaque mot et cherche son sens.',
+        methode: 'Sépare les mots des images et les mots de la forme.',
         hint: 'Commence par les mots que tu connais le mieux.',
       },
       longue: {
@@ -279,12 +278,12 @@ export const F6_CULTURE: readonly Skill[] = [
       },
       paires: {
         consigne: 'Associe chaque mot à son sens.',
-        methode: 'Lis chaque mot et cherche son sens.',
+        methode: 'Demande-toi si le mot désigne une personne, une parole ou un moyen.',
         hint: 'Commence par les mots que tu connais le mieux.',
       },
       cinq: {
         consigne: 'Associe chaque mot à son sens.',
-        methode: 'Lis chaque mot et cherche son sens.',
+        methode: 'Demande-toi si le mot désigne une personne, une parole ou un moyen.',
         hint: 'Commence par les mots que tu connais le mieux.',
       },
       longue: {
@@ -319,7 +318,7 @@ export const F6_CULTURE: readonly Skill[] = [
     ],
     sens: sens(
       'usage',
-      'Les aventures lues en 6e peuvent nourrir tes propres récits personnels.',
+      'En 6e, les récits d’aventure t’invitent à imaginer et à écrire tes propres récits.',
       'cl6-prog-recits-personnels',
     ),
     banque: BANQUES_CULTURE_6E.aventures,
@@ -332,12 +331,12 @@ export const F6_CULTURE: readonly Skill[] = [
       piege: { methode: 'Repère qui agit et ce qui lui arrive.', hint: 'Relis chaque phrase avant d’écrire.' },
       paires: {
         consigne: 'Associe chaque mot à son sens.',
-        methode: 'Lis chaque mot et cherche son sens.',
+        methode: 'Demande-toi si le mot désigne une personne, un fait ou une fin.',
         hint: 'Commence par les mots que tu connais le mieux.',
       },
       cinq: {
         consigne: 'Associe chaque mot à son sens.',
-        methode: 'Lis chaque mot et cherche son sens.',
+        methode: 'Demande-toi si le mot désigne une personne, un fait ou une fin.',
         hint: 'Commence par les mots que tu connais le mieux.',
       },
       longue: {
@@ -392,12 +391,12 @@ export const F6_CULTURE: readonly Skill[] = [
       },
       paires: {
         consigne: 'Associe chaque nom à sa description.',
-        methode: 'Lis chaque nom et cherche sa description.',
+        methode: 'Associe d’abord les créatures grâce aux yeux, aux têtes ou aux moitiés.',
         hint: 'Commence par les créatures que tu connais le mieux.',
       },
       cinq: {
         consigne: 'Associe chaque nom à sa description.',
-        methode: 'Lis chaque nom et cherche sa description.',
+        methode: 'Associe d’abord les créatures grâce aux yeux, aux têtes ou aux moitiés.',
         hint: 'Commence par les créatures que tu connais le mieux.',
       },
       longue: {

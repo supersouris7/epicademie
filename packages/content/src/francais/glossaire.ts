@@ -1466,13 +1466,6 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'La mythologie grecque raconte des dieux et des héros.',
   },
   {
-    id: 'cosmogonie',
-    word: 'cosmogonie',
-    forms: ['cosmogonies'],
-    definition: 'Explication de l’origine de l’Univers, par des récits ou des hypothèses.',
-    example: 'Ce mythe propose une cosmogonie.',
-  },
-  {
     id: 'monotheisme',
     word: 'monothéisme',
     forms: [],

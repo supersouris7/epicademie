@@ -850,7 +850,6 @@ export const SOURCES: readonly Source[] = [
   academieF610('deluge', 'déluge'),
   academieF610('genese', 'genèse'),
   academieF610('arche', 'arche'),
-  academieF610('cosmogonie', 'cosmogonie'),
   academieF610('monotheisme', 'monothéisme'),
   academieF610('comparaison', 'comparaison'),
   academieF610('personnification', 'personnification'),

@@ -163,3 +163,63 @@ describe('correction des réponses', () => {
     expect(check(q, { kind: 'order', order: [...q.answer.correct].reverse() }).correct).toBe(false);
   });
 });
+
+describe('corrections de relecture', () => {
+  const { origines, poesie, ruses, aventures, monstres } = BANQUES_CULTURE_6E;
+  const item = (liste: typeof origines.ecrire, morceau: string) => {
+    const s = liste.find((x) => `${x.question} ${x.lignes.join(' ')}`.includes(morceau));
+    if (!s) throw new Error(`aucun item « ${morceau} »`);
+    return s;
+  };
+  const libelles = (l: (typeof origines.longs)[number]) => [...l.trous.map((t) => t.etiquette), l.saisie.etiquette];
+
+  it('origines, N4 : le nom à écrire ne figure pas dans la dernière phrase ; plus de cosmogonie', () => {
+    for (const s of origines.pieges) {
+      const fin = (s.lignes.at(-1) ?? '').toLowerCase();
+      expect(fin, s.titre).not.toContain((s.accepted[0] ?? '').toLowerCase());
+    }
+    expect(JSON.stringify([origines, FAITS_CULTURE_6E])).not.toContain('cosmogonie');
+  });
+
+  it('N5 : aucun libellé ne donne la réponse d’un trou', () => {
+    for (const l of banques.flatMap((b) => b.longs))
+      for (const e of libelles(l))
+        expect(e.toLowerCase(), l.titre).not.toContain((l.saisie.accepted[0] ?? '').toLowerCase());
+    expect(poesie.longs.flatMap(libelles).filter((e) => /comparée à|devient/.test(e))).toEqual([]);
+    expect(ruses.longs.flatMap(libelles).join(' ')).not.toContain('deux papiers');
+    expect(aventures.longs.flatMap(libelles).join(' ')).not.toMatch(/Noor|Le narrateur/);
+    expect(monstres.longs.flatMap(libelles).join(' ')).not.toMatch(/Roch|Tessa|Lise|héros|géant/);
+  });
+
+  it('saisies « commence par » : toute réponse acceptée respecte le début annoncé', () => {
+    let vues = 0;
+    for (const s of banques.flatMap((b) => [...b.ecrire, ...b.pieges])) {
+      const debut = /commence par « ([^ ]+) »/.exec(s.question)?.[1];
+      if (!debut) continue;
+      vues += 1;
+      for (const a of s.accepted)
+        expect(a.replace(/^(?:le |la |les |l’|un |une |des )/, '').startsWith(debut), a).toBe(true);
+    }
+    expect(vues).toBeGreaterThanOrEqual(7);
+  });
+
+  it('variantes justes acceptées', () => {
+    for (const [liste, morceau, reponses] of [
+      [ruses.ecrire, 'changer son apparence', ['costume', 'un costume']],
+      [
+        ruses.longs.map((l) => ({ ...l, ...l.saisie, question: l.saisie.etiquette, pieges: [] })),
+        'robe noire',
+        ['costume'],
+      ],
+      [poesie.ecrire, 'tel un coussin', ['tel un']],
+      [monstres.ecrire, 'souffre avec elle', ['empathie', 'l’empathie']],
+      [monstres.pieges, 'baissa alors son arc', ['empathie', 'de l’empathie']],
+    ] as const)
+      expect(item(liste, morceau).accepted).toEqual(expect.arrayContaining([...reponses]));
+  });
+
+  it('la sirène se reconnaît à son corps : le chant, non cité, n’est jamais demandé', () => {
+    const textes = JSON.stringify([monstres.decouvrir, monstres.paires, monstres.cinq, monstres.pieges]);
+    expect(textes).not.toMatch(/chant|voix douce/);
+  });
+});
