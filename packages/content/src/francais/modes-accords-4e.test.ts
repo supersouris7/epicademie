@@ -192,6 +192,7 @@ describe('banques : modes et valeurs', () => {
       expect(q.prompt).toContain(`à l’aspect ${x.aspect}.`);
       expect(attendu(q)).toBe(x.v.forme);
       expect(juste(q, x.v.autre)).toBe(false);
+      if (x.v.forme === 'dînions') expect(juste(q, 'dinions')).toBe(true);
     }
   });
 

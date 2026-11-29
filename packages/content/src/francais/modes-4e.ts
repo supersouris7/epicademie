@@ -192,6 +192,8 @@ const POURQUOI: Readonly<Record<Cote, string>> = {
 };
 /** La phrase avec un trou à la place d'un verbe, suivi de ce qui est demandé. */
 const trouer = (m: Melange, cote: Cote, demande: string): string => m.phrase.replace(m[cote].forme, `… (${demande})`);
+/** Orthographe de 1990 : « dîner » peut s’écrire « diner ». */
+const avecRectifiee = (forme: string): string[] => [...new Set([forme, forme.replace('dîn', 'din')])];
 
 function aspectDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -249,7 +251,7 @@ function aspectDraft(rng: Rng, level: Level): QuestionDraft {
       const cote: Cote = rng.next() < 0.5 ? 'cours' : 'entier';
       const v = m[cote];
       return saisie(
-        ecritures(v.forme),
+        ecritures(...avecRectifiee(v.forme)),
         [
           [
             v.autre,
@@ -294,7 +296,7 @@ function aspectDraft(rng: Rng, level: Level): QuestionDraft {
       const passe = (m: Melange, cote: Cote) => ({
         phrase: trouer(m, cote, `${m[cote].infinitif}, ${ASPECT_DE[cote]}`),
         infinitif: m[cote].infinitif,
-        justes: [m[cote].forme],
+        justes: avecRectifiee(m[cote].forme),
       });
       const lignes = rng.shuffle([
         passe(m1, 'cours'),
