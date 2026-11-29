@@ -32,7 +32,7 @@ const NOTIONS: readonly Notion5e[] = [
     ],
     sens: {
       type: 'usage',
-      text: 'Contrôler ta compréhension t’aide à devenir un lecteur autonome.',
+      text: 'En 5e, tu apprends à lire seul et à vérifier ce que tu comprends.',
       fait: comprendre,
     },
     banque: RECIT,

@@ -409,6 +409,7 @@ const avarice: Faux = ['l’avarice', 'Le personnage ne cherche pas à garder se
 const orgueil: Faux = ['l’orgueil', 'Le personnage ne se vante pas et ne se croit pas supérieur.'];
 const patience: Faux = ['la patience', 'Aucune longue attente supportée sans s’irriter n’est montrée.'];
 const paresse: Faux = ['la paresse', 'Le texte ne montre aucun refus de faire un effort.'];
+const honnetete: Faux = ['l’honnêteté', 'Aucun aveu ni aucune vérité difficile à dire n’est montré.'];
 
 export const PERSONNAGES: Banque = {
   decouvrir: [
@@ -417,16 +418,16 @@ export const PERSONNAGES: Banque = {
       VALEUR,
       'la générosité',
       'Observe qu’elle donne, alors qu’elle a très peu.',
-      avarice,
-      orgueil,
+      patience,
+      loyaute,
     ),
     qc(
       ['Le chien', 'La meute approchait.', 'Armé d’un simple bâton, Joris resta devant le troupeau.'],
       VALEUR,
       'le courage',
       'Repère le danger, puis le choix de rester.',
-      avarice,
-      orgueil,
+      patience,
+      honnetete,
     ),
     qc(
       [
@@ -437,7 +438,7 @@ export const PERSONNAGES: Banque = {
       VALEUR,
       'la loyauté',
       'Relie la promesse aux visites faites chaque soir.',
-      avarice,
+      justice,
       orgueil,
     ),
     qc(
@@ -445,8 +446,8 @@ export const PERSONNAGES: Banque = {
       VALEUR,
       'la justice',
       'Cherche ce qu’Oriane réclame pour chaque marin.',
-      avarice,
-      orgueil,
+      patience,
+      loyaute,
     ),
     qc(
       ['Le miroir', 'Le prince répétait qu’aucun chevalier ne le valait.', 'Il refusa toute aide au tournoi.'],
@@ -530,7 +531,7 @@ export const PERSONNAGES: Banque = {
     ['Elle dit la vérité.', 'l’honnêteté'],
     ['Il refuse de partager.', 'l’avarice'],
     ['Elle se croit supérieure à tous.', 'l’orgueil'],
-    ['Il rend à chacun son dû.', 'la justice'],
+    ['Il rend à chacun ce qui lui revient.', 'la justice'],
   ],
   ecrire: [
     sa(
@@ -657,7 +658,7 @@ export const PERSONNAGES: Banque = {
     ['Elle avoue sa faute.', 'l’honnêteté'],
     ['Il refuse de partager.', 'l’avarice'],
     ['Elle se croit supérieure à tous.', 'l’orgueil'],
-    ['Il rend à chacun son dû.', 'la justice'],
+    ['Il rend à chacun ce qui lui revient.', 'la justice'],
     ['Elle souffre avec ceux qui souffrent.', 'la compassion'],
     ['Il attend sans se plaindre.', 'la patience'],
   ],
@@ -708,7 +709,7 @@ export const PERSONNAGES: Banque = {
       ],
       [
         t('Au début, Aymar montre', 'de l’orgueil', 'de la modestie', 'de la crainte'),
-        t('Son adversaire se montre', 'respectueuse envers son adversaire', 'moqueuse', 'avide de récompense'),
+        t('Face à Aymar, l’inconnue se montre', 'respectueuse', 'moqueuse', 'avide de récompense'),
         t('La fin oppose', 'la vantardise à la dignité', 'la richesse à la pauvreté', 'la peur à la colère'),
       ],
       ['Celle qui gagne se nomme', 'Béatrix'],
@@ -796,7 +797,7 @@ export const POEME: Banque = {
   ],
   reconnaitre: [
     qc(
-      ['Vers', 'Le train traîne, très triste, à travers la troisième gare.'],
+      ['Vers', 'Le train traîne et trotte entre les troncs tordus.'],
       'Quel jeu sur les sons entends-tu ?',
       'une allitération',
       'Écoute le son de consonne qui revient au début des mots.',
@@ -836,7 +837,7 @@ export const POEME: Banque = {
     ['« Doux comme du miel »', 'une comparaison'],
     ['« La rivière, ruban d’argent »', 'une métaphore'],
     ['« Le vent pleure à ma porte »', 'une personnification'],
-    ['« Six cygnes sans soucis »', 'une allitération'],
+    ['« Cinq serpents sous ces saules »', 'une allitération'],
     ['« Là-bas, la barque va »', 'une assonance'],
   ],
   ecrire: [
@@ -859,7 +860,7 @@ export const POEME: Banque = {
     sa(
       ['Vers', 'Le vieux chêne tend les bras au passant.'],
       'Quel verbe prête au chêne un geste humain ? Écris-le.',
-      ['tend'],
+      ['tend', 'tendre', 'tend les bras'],
       'Repère l’action que fait le chêne.',
       ['chêne', '« chêne » est un nom, pas un verbe.'],
       ['passant', '« passant » désigne la personne rencontrée.'],
@@ -867,14 +868,14 @@ export const POEME: Banque = {
     sa(
       ['Vers', 'Les nuages pareils à des moutons s’en vont.'],
       'Quel mot sert à comparer ? Écris-le.',
-      ['pareils', 'pareils à'],
+      ['pareils', 'pareils à', 'pareil', 'pareil à'],
       'Cherche le mot qui relie les nuages à une autre image.',
       ['moutons', '« moutons » est l’image, pas le mot de comparaison.'],
       ['nuages', '« nuages » est l’élément comparé.'],
     ),
     sa(
       ['Strophe', 'Je marche au bord de l’eau,', 'Je cherche ton bateau,', 'La brume est un manteau.'],
-      'Dans le troisième vers, à quoi la brume est-elle assimilée ? Écris le nom.',
+      'Au troisième vers, quelle image désigne la brume ? Écris le nom.',
       ['manteau', 'un manteau', 'à un manteau'],
       'Relis le dernier vers de la strophe.',
       ['bateau', '« bateau » appartient au deuxième vers.'],
@@ -909,7 +910,7 @@ export const POEME: Banque = {
     sa(
       ['Vers', 'Ma sœur bâille près du feu ;', 'Dehors, la forêt gémit.'],
       'Quel verbe forme une personnification ? Écris-le.',
-      ['gémit'],
+      ['gémit', 'gémir'],
       'Cherche une action humaine faite par une chose.',
       ['bâille', 'La sœur est une personne : son geste ne personnifie rien.'],
       ['forêt', '« forêt » est un nom, pas un verbe.'],
@@ -927,7 +928,7 @@ export const POEME: Banque = {
     ['« Doux comme du miel »', 'une comparaison'],
     ['« La rivière, ruban d’argent »', 'une métaphore'],
     ['« Le vent pleure à ma porte »', 'une personnification'],
-    ['« Six cygnes sans soucis »', 'une allitération'],
+    ['« Cinq serpents sous ces saules »', 'une allitération'],
     ['« Là-bas, la barque va »', 'une assonance'],
     ['Un groupe de quatre vers', 'un quatrain'],
     ['Un groupe de trois vers', 'un tercet'],

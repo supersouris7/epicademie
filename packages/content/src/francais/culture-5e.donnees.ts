@@ -65,8 +65,8 @@ export const HEROS_BANQUE: Banque = {
     qc(
       [
         'Récit',
-        'Depuis sa naissance, annoncée par un oracle, Théon soulève des rochers.',
-        'Il combat des monstres au chant des poètes.',
+        'La naissance de Théon fut annoncée par un oracle, une parole des dieux.',
+        'Enfant, il soulève des rochers ; adulte, il combat des monstres.',
       ],
       'Quel type de héros reconnais-tu ?',
       'un héros de légende, aux forces hors du commun',
@@ -78,7 +78,7 @@ export const HEROS_BANQUE: Banque = {
     qc(
       ['Roman', 'Marcel, employé de bureau, perd son parapluie.', 'Il hésite une heure avant de le réclamer.'],
       'Quel type de héros reconnais-tu ?',
-      'un héros ordinaire, qui gagne en banalité',
+      'un héros ordinaire, à la vie banale',
       'Observe le métier simple et le petit problème.',
       ['un demi-dieu invincible', 'Aucun pouvoir ni origine divine n’apparaît.'],
       ['un chef de guerre éclatant', 'Il n’y a ni guerre ni éclat.'],
@@ -146,7 +146,7 @@ export const HEROS_BANQUE: Banque = {
         'Le roi Gontran comptait ses trésors dans sa tour.',
         'Sa fille Radegonde descendit combattre le dragon pour les villageois.',
       ],
-      'Quelle héroïne protège les villageois ? Écris son prénom.',
+      'Quel personnage protège les villageois ? Écris son prénom.',
       ['Radegonde'],
       'Demande-toi qui prend le risque pour les autres.',
       ['Gontran', 'Il reste dans sa tour avec ses trésors.'],
@@ -277,7 +277,7 @@ export const HEROS_BANQUE: Banque = {
       [
         'Berthine classe des fiches dans un bureau gris.',
         'Elle craint son chef et mange seule à midi.',
-        'Un jour, il accuse injustement un collègue.',
+        'Un jour, le chef accuse injustement un collègue.',
         'La voix tremblante, Berthine dit : « Ce n’est pas lui. »',
         'Personne n’applaudit.',
       ],
@@ -446,7 +446,7 @@ export const VOYAGE: Banque = {
     ['un poème qui dessine son sujet', 'un calligramme'],
     ['le retour d’un son en fin de vers', 'la rime'],
     ['la ligne où ciel et terre semblent se joindre', 'l’horizon'],
-    ['un changement d’horizon, d’atmosphère', 'le dépaysement'],
+    ['un changement de lieu et d’atmosphère', 'le dépaysement'],
     ['des mots repris entre les couplets', 'le refrain'],
   ],
   ecrire: [
@@ -538,7 +538,7 @@ export const VOYAGE: Banque = {
     ['un poème qui dessine son sujet', 'un calligramme'],
     ['le retour d’un son en fin de vers', 'la rime'],
     ['la ligne où ciel et terre semblent se joindre', 'l’horizon'],
-    ['un changement d’horizon, d’atmosphère', 'le dépaysement'],
+    ['un changement de lieu et d’atmosphère', 'le dépaysement'],
     ['des mots repris entre les couplets', 'le refrain'],
     ['un groupe de vers', 'une strophe'],
     ['les accents et les pauses qui reviennent dans le vers', 'le rythme'],
@@ -728,22 +728,26 @@ export const SOCIETE: Banque = {
       ['le valet n’ose rien demander', 'Il donne un ordre.'],
     ),
     qc(
-      ['Scène', 'LE MARCHAND. — Je ne paierai jamais !', 'SA FILLE. — Vous venez de payer, mon père, en dormant.'],
+      [
+        'Scène',
+        'LE MARCHAND. — Moi, je ne dis jamais oui à une dépense !',
+        'SA FILLE. — Hier soir, mon père, vous avez dit « oui, oui » en dormant.',
+      ],
       RIRE,
       'la fille se montre plus habile que son père',
       'Compare l’affirmation du père et la réponse de sa fille.',
-      ['le père gagne de l’argent', 'Il a payé malgré lui.'],
+      ['le père gagne de l’argent', 'Aucun gain n’est raconté.'],
       ['la fille obéit en silence', 'Elle répond avec malice.'],
       ['aucun personnage ne parle', 'Les deux parlent.'],
     ),
   ],
   paires: [
     ['une pièce faite pour divertir', 'une comédie'],
-    ['un valet qui porte la livrée', 'un laquais'],
+    ['un valet en livrée, son uniforme', 'un laquais'],
     ['ce qui excite la moquerie', 'le ridicule'],
-    ['une image qui tourne en dérision', 'une caricature'],
+    ['une image qui se moque en exagérant', 'une caricature'],
     ['l’action de mettre à l’envers', 'un renversement'],
-    ['une méprise entre une chose et une autre', 'un quiproquo'],
+    ['une erreur où l’on prend une chose pour une autre', 'un quiproquo'],
   ],
   ecrire: [
     sa(
@@ -764,7 +768,7 @@ export const SOCIETE: Banque = {
     ),
     sa(
       ['Scène', 'ARLEQUIN. — Je prends votre dîner.', 'PANTALON. — Mais je meurs de faim !'],
-      'Quel personnage se révolte contre l’ordre établi ? Écris son nom.',
+      'Quel personnage impose sa volonté à l’autre ? Écris son nom.',
       ['Arlequin'],
       'Observe qui prend le repas.',
       ['Pantalon', 'Il subit la situation.'],
@@ -820,7 +824,7 @@ export const SOCIETE: Banque = {
         'LE SEIGNEUR. — Merci, mon bon.',
         'GROS-JEAN (à part, avalant le rôti). — Servi !',
       ],
-      'Qui est dupé ? Écris le titre de ce personnage.',
+      'Qui est trompé ? Écris le nom placé devant ses paroles.',
       ['le seigneur', 'seigneur'],
       'Écoute la parole dite à part.',
       ['Gros-Jean', 'Il mène la ruse.'],
@@ -854,13 +858,13 @@ export const SOCIETE: Banque = {
   ],
   cinq: [
     ['une pièce faite pour divertir', 'une comédie'],
-    ['un valet qui porte la livrée', 'un laquais'],
+    ['un valet en livrée, son uniforme', 'un laquais'],
     ['ce qui excite la moquerie', 'le ridicule'],
-    ['une image qui tourne en dérision', 'une caricature'],
+    ['une image qui se moque en exagérant', 'une caricature'],
     ['l’action de mettre à l’envers', 'un renversement'],
-    ['une méprise entre une chose et une autre', 'un quiproquo'],
+    ['une erreur où l’on prend une chose pour une autre', 'un quiproquo'],
     ['des paroles que les autres ne doivent pas entendre', 'un aparté'],
-    ['les jours de fête avant le carême', 'le carnaval'],
+    ['un temps de grandes fêtes, en hiver', 'le carnaval'],
   ],
   ordres: [],
   longs: [
@@ -901,7 +905,7 @@ export const SOCIETE: Banque = {
       'Le jour des fous',
       [
         '(La place du village, jour de fête.)',
-        'ANSELME, le sonneur, porte la robe du bailli.',
+        'ANSELME, le sonneur de cloches, porte la robe du bailli.',
         'ANSELME. — Bailli, vous paierez une amende pour avoir trop bâillé !',
         'LE BAILLI (en sabots). — Pitié, Monsieur le juge d’un jour.',
         'LA FOULE (riant). — Qu’il paie !',
@@ -959,8 +963,8 @@ export const RECITS_LECON: Banque = {
     qc(
       [
         'Le corbeau menteur',
-        'Le corbeau criait au renard pour rire.',
-        'Le jour où le renard vint, personne ne le crut.',
+        'Pour rire, le corbeau criait souvent : « Au renard ! »',
+        'Le jour où le renard vint vraiment, personne ne crut le corbeau.',
       ],
       LECON,
       'Qui ment souvent n’est plus cru.',
@@ -1039,7 +1043,7 @@ export const RECITS_LECON: Banque = {
     ),
     qc(
       ['Récit', 'Le singe promit à chacun la meilleure branche.', 'Élu chef, il garda tous les fruits.'],
-      'Quel fonctionnement de la société ce récit met-il en cause ?',
+      'Quel défaut de la société ce récit critique-t-il ?',
       'les promesses trompeuses de qui veut le pouvoir',
       'Compare la promesse et la conduite du chef.',
       ['le partage équitable', 'Le singe garde tout.'],
@@ -1146,7 +1150,7 @@ export const RECITS_LECON: Banque = {
       [
         'Le jugement',
         'La belette réclama justice contre le lapin.',
-        'Le chat, juge, croqua les deux plaideurs et garda leur maison.',
+        'Le chat, leur juge, les croqua tous les deux et garda leur maison.',
       ],
       'Quel animal abuse de son rôle ? Écris le nom.',
       ['chat', 'le chat', 'un chat'],
@@ -1172,7 +1176,7 @@ export const RECITS_LECON: Banque = {
       [
         'Un âne trouva un miroir au bord du chemin.',
         'Il y vit deux longues oreilles et s’écria : « Quel animal ridicule ! »',
-        'La chèvre lui fit remarquer ce qu’il faisait quand il se moquait des autres.',
+        'La chèvre lui dit : « C’est toi ! Et tu ris souvent des autres. »',
         'L’âne rapporta le miroir chez lui et ne dit plus rien.',
         'Moralité : avant de rire d’autrui, regarde-toi.',
       ],
@@ -1194,7 +1198,7 @@ export const RECITS_LECON: Banque = {
       ],
       [
         t('La lanterne est un élément', 'merveilleux', 'historique', 'documentaire'),
-        t('La lanterne est enfermée par', 'peur d’être démasqué', 'amour de la lumière', 'souci de la protéger'),
+        t('Celui qui l’enferme agit par', 'peur d’être démasqué', 'amour de la lumière', 'souci de la protéger'),
         t('Le récit invite à réfléchir sur', 'la vérité et le pouvoir', 'la cuisine', 'le calcul'),
       ],
       ['Celui qui enferme la lanterne est le', 'bailli', 'le bailli'],

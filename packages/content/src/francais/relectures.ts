@@ -362,4 +362,12 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'fcm2-temps-composes-negatifs', version: 2, lot: 'rp-fr-cm2-07', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm2-marques-temps-personne', version: 2, lot: 'rp-fr-cm2-07', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm2-variations-radical', version: 2, lot: 'rp-fr-cm2-07', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f5-comprendre-recit', version: 1, lot: 'fr-5e-09', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f5-personnages-valeurs', version: 1, lot: 'fr-5e-09', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f5-poeme-images-sonorites', version: 1, lot: 'fr-5e-09', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f5-texte-theatral', version: 1, lot: 'fr-5e-09', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f5-destins-heros', version: 1, lot: 'fr-5e-09', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f5-voyage-poesie', version: 1, lot: 'fr-5e-09', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f5-theatre-societe', version: 1, lot: 'fr-5e-09', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f5-recits-plaire-instruire', version: 1, lot: 'fr-5e-09', date: '2026-11-29', verdict: 'ok' },
 ];

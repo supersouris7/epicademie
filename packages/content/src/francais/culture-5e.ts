@@ -12,8 +12,8 @@ const NOTIONS: readonly Notion5e[] = [
     id: 'f5-destins-heros',
     title: 'Destins romanesques : héroïnes et héros',
     memo: [
-      'Un **héros** se distingue par un courage hors du commun et accomplit de grandes entreprises.',
-      'L’**épopée** célèbre un héros exemplaire ; de l’épopée au **roman** moderne, le héros gagne en banalité.',
+      'Un **héros** se distingue par un courage hors du commun et accomplit de grandes actions.',
+      'L’**épopée** célèbre un héros exemplaire ; dans le **roman** moderne, le héros devient plus ordinaire.',
       'La **bravoure** est le courage face au danger.',
     ],
     programme: prog('heros', 'Devenir héroïne/héros : destins romanesques (récit, fiction)'),
@@ -169,7 +169,7 @@ const NOTIONS: readonly Notion5e[] = [
     ],
     sens: {
       type: 'savais-tu',
-      text: 'Au théâtre, la scène en folie est un miroir grossissant tendu aux spectateurs.',
+      text: 'Au théâtre, même une scène folle tend aux spectateurs un miroir grossissant.',
       fait: prog(
         'miroir-sens',
         'la scène en folie n’est jamais non-sens, mais miroir grossissant tendu aux spectateurs',
@@ -210,8 +210,8 @@ const NOTIONS: readonly Notion5e[] = [
     title: 'Des histoires pour plaire et instruire',
     memo: [
       'Un **conte** est un court récit d’aventures imaginaires, souvent **merveilleux**.',
-      'Un **apologue**, comme la **fable** souvent, illustre une leçon : la **morale**.',
-      'Les personnages, parfois des animaux, incarnent des facettes de l’être humain.',
+      'Un **apologue** illustre une leçon, la **morale** : la **fable** est souvent un apologue.',
+      'Les personnages, parfois des animaux, montrent des qualités et des défauts humains.',
     ],
     programme: prog('contes', 'Imaginer, sentir, raisonner : des histoires pour plaire et instruire (récit, fiction)'),
     faits: [
