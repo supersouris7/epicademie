@@ -97,8 +97,8 @@ describe('géographie 3e — Aménager le territoire', () => {
     }
   });
 
-  it('ne donne aucune proposition au niveau 5 des inégalités et de l’outre-mer, comme au niveau 4', () => {
-    for (const skill of SKILLS.slice(0, 2)) {
+  it('ne donne aucune proposition au niveau 5, comme au niveau 4', () => {
+    for (const skill of SKILLS) {
       for (let seed = 0; seed < 60; seed++) {
         const q = skill.generate(createRng(seed), 5);
         expect(q.figure, skill.id).toMatchObject({ kind: 'document' });
@@ -136,8 +136,8 @@ describe('géographie 3e — Aménager le territoire', () => {
 
   it('appuie les réponses de l’enquête à Brisolles sur la source qui les soutient', () => {
     const doc = NOTIONS.flatMap((n) => n.docs).find((d) => d.title === 'L’enquête à Brisolles');
-    const quoteOf = (q: string) => doc?.qs.find((x) => x.q === q)?.quote;
-    expect(quoteOf('Que montre la ligne 3 ?')).toContain('un groupe opposé');
-    expect(quoteOf('D’après la ligne 4, qui prend la décision finale ?')).toContain('par les pouvoirs publics');
+    const quoteOf = (q: string) => doc?.ecrire?.find((x) => x.q.startsWith(q))?.quote;
+    expect(quoteOf('Comment appelle-t-on, en géographie, la situation')).toContain('un groupe opposé');
+    expect(quoteOf('Quelle procédure')).toContain('observations du public');
   });
 });

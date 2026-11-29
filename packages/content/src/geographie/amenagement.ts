@@ -88,13 +88,13 @@ const I_ALIMENTS = 'Les écarts de prix sont principalement dus aux produits ali
 // Acteurs.
 const G_ACTEURS =
   'l’ensemble des agents (individus, groupes de personnes, organisations) susceptibles d’avoir, directement ou indirectement, une action sur les territoires';
-const G_ECHELLES_ACTEURS = 'Les échelles de l’action vont de l’individu à l’État et aux structures transnationales';
 const V_PLU = 'urbanisme et maîtrise des sols (plan local d’urbanisme';
 const V_PETIT = 'La commune est la collectivité qui agit sur le plus petit territoire';
+const V_TROIS =
+  'La commune constitue aujourd’hui l’une des trois grandes catégories de collectivités territoriales avec les départements et les régions';
 const V_COLLEGES = 'la construction, l’entretien et l’équipement des collèges';
 const V_REGION_ECO =
   'La loi fait clairement de la région l’échelon du développement de l’économie et lui confie la charge de l’aménagement durable du territoire';
-const V_LYCEES = 'la formation professionnelle, la gestion des lycées et celle des transports hors agglomération';
 const G_ANCT = 'aider les collectivités à mettre en œuvre leurs projets';
 const G_FEDER = 'Le FEDER apparaît comme le principal instrument financier de la politique de cohésion';
 const G_PRIVE =
@@ -1438,9 +1438,18 @@ const acteurs: Notion = {
       q: 'En géographie, qu’est-ce qu’un acteur ?',
       a: 'une personne, un groupe ou une organisation qui agit sur un territoire',
       wrong: [
-        { label: 'seulement un comédien au théâtre', why: 'Ici, le mot désigne toute action sur un territoire.' },
-        { label: 'une montagne ou un fleuve', why: 'Un élément naturel ne décide pas d’une action.' },
-        { label: 'une carte accrochée au mur', why: 'Une carte représente un territoire : elle n’y agit pas.' },
+        {
+          label: 'seulement l’État et ses services',
+          why: 'Des individus, des entreprises ou des associations agissent aussi.',
+        },
+        {
+          label: 'un espace transformé par un aménagement',
+          why: 'L’espace est transformé : il ne décide pas d’une action.',
+        },
+        {
+          label: 'seulement les élus d’une commune',
+          why: 'Les élus sont des acteurs, mais ils ne sont pas les seuls.',
+        },
       ],
       gap: ['Un acteur peut être une personne, un groupe ou une ', ' qui agit sur un territoire.', ['organisation']],
       choix: ['organisation', 'infrastructure', 'ressource', 'frontière'],
@@ -1476,7 +1485,7 @@ const acteurs: Notion = {
       q: 'Quelle compétence scolaire appartient au département ?',
       a: 'les collèges',
       wrong: [
-        { label: 'les universités du monde entier', why: 'Le département ne gère pas des universités étrangères.' },
+        { label: 'les universités', why: 'La compétence citée pour le département concerne les collèges.' },
         { label: 'les lycées', why: 'Les lycées relèvent de la région.' },
         {
           label: 'les programmes scolaires',
@@ -1499,7 +1508,7 @@ const acteurs: Notion = {
       a: 'la région',
       wrong: [
         { label: 'la commune', why: 'La commune agit sur le plus petit territoire.' },
-        { label: 'l’école', why: 'Une école n’est pas une collectivité territoriale.' },
+        { label: 'la préfecture', why: 'La préfecture est un service de l’État, pas une collectivité.' },
         { label: 'le département', why: 'Le département agit surtout pour les solidarités et les collèges.' },
       ],
       gap: ['La loi confie l’aménagement durable du territoire à la ', '.', ['région', 'region']],
@@ -1544,7 +1553,7 @@ const acteurs: Notion = {
       a: 'le FEDER (Fonds européen de développement régional)',
       wrong: [
         { label: 'le plan local d’urbanisme', why: 'C’est un document communal, pas un fonds européen.' },
-        { label: 'le livret d’épargne des élèves', why: 'Ce n’est pas un fonds de l’Union européenne.' },
+        { label: 'la Banque de France', why: 'C’est la banque centrale française, pas un fonds européen.' },
         { label: 'la dotation d’une seule commune', why: 'La cohésion européenne agit à l’échelle de l’Union.' },
       ],
       gap: [
@@ -1572,13 +1581,13 @@ const acteurs: Notion = {
       a: 'des acteurs privés, comme de grandes entreprises',
       wrong: [
         {
-          label: 'uniquement les élèves d’un collège',
-          why: 'Ils peuvent donner un avis, pas réaliser de grands travaux.',
+          label: 'les habitants, pendant l’enquête publique',
+          why: 'Ils donnent un avis : ils ne réalisent pas les travaux.',
         },
         { label: 'seulement le maire, avec ses outils', why: 'Les grands chantiers demandent des entreprises.' },
         {
-          label: 'un État étranger à la place de tous',
-          why: 'La puissance publique confie le chantier à des acteurs privés.',
+          label: 'les seuls services du préfet',
+          why: 'La puissance publique confie ici le chantier à des acteurs privés.',
         },
       ],
       gap: [
@@ -1641,12 +1650,15 @@ const acteurs: Notion = {
       q: 'Autour d’un projet d’aménagement, quelle opposition entre groupes est très courante ?',
       a: 'ceux qui défendent croissance et emplois contre ceux qui défendent l’environnement',
       wrong: [
-        { label: 'les élèves contre les océans', why: 'Un conflit d’acteurs oppose des groupes qui agissent.' },
+        { label: 'deux groupes qui veulent exactement la même chose', why: 'Sans désaccord, il n’y a pas de conflit.' },
         {
-          label: 'deux groupes qui veulent exactement la même chose',
-          why: 'Sans désaccord, il n’y a pas de conflit.',
+          label: 'les élus contre les électeurs, sur la date d’un vote',
+          why: 'Le conflit porte ici sur un projet et son territoire.',
         },
-        { label: 'les montagnes contre les fleuves', why: 'Les éléments naturels ne sont pas des acteurs.' },
+        {
+          label: 'deux entreprises qui comparent leurs publicités',
+          why: 'Ce désaccord ne porte pas sur un projet d’aménagement.',
+        },
       ],
       gap: ['Un conflit oppose souvent des partisans de l’emploi à des défenseurs de l’', '.', ['environnement']],
       choix: ['environnement', 'industrie', 'urbanisation', 'économie'],
@@ -1692,7 +1704,7 @@ const acteurs: Notion = {
       accepted: ['commune', 'la commune', 'une commune', 'les communes', 'municipalité', 'la municipalité'],
       traps: [
         { text: 'département', why: 'Un département regroupe de nombreuses communes.' },
-        { text: 'région', why: 'La région est la plus grande des collectivités citées ici.' },
+        { text: 'région', why: 'La région est bien plus grande qu’une commune.' },
         { text: 'quartier', why: 'Un quartier n’est pas une collectivité territoriale.' },
       ],
       quote: V_PETIT,
@@ -1770,53 +1782,83 @@ const acteurs: Notion = {
         'Une entreprise de travaux publics doit réaliser le chantier.',
         'Une association craint pour un marais et demande un autre tracé.',
       ],
-      qs: [
+      qs: [],
+      ecrire: [
         {
-          q: 'Quel acteur doit réaliser le chantier ?',
-          a: 'l’entreprise de travaux publics',
-          wrong: [
-            { label: 'la région', why: 'La région est une collectivité publique.' },
-            { label: 'la ville de Valmont', why: 'La ville est une commune, acteur public.' },
-            { label: 'l’association', why: 'L’association demande un autre tracé : elle ne construit pas.' },
+          q: 'Quelle organisation est à l’origine du fonds cité à la ligne 2 ? Écris son nom.',
+          accepted: [
+            'Union européenne',
+            'l’Union européenne',
+            'Union europeenne',
+            'l’Union europeenne',
+            'UE',
+            'l’UE',
+            'U.E.',
+            'Europe',
+            'l’Europe',
           ],
-          quote: G_PRIVE,
-          src: AMENAGEMENT,
-          explain: 'Une entreprise réalise le chantier : c’est un acteur privé.',
-          bulles: [
-            'Relis chaque ligne et classe les acteurs : publics ou privés.',
-            'Choisis celui qui est une société chargée des travaux.',
-          ],
-        },
-        {
-          q: 'Quel désaccord la ligne 4 fait-elle apparaître ?',
-          a: 'un conflit entre un projet routier et la protection d’un milieu',
-          wrong: [
-            { label: 'un accord entre tous les acteurs', why: 'L’association s’oppose au tracé prévu.' },
-            { label: 'un conflit entre deux États', why: 'Aucun autre pays n’intervient.' },
-            { label: 'une panne de transports', why: 'Le désaccord porte sur le choix du tracé.' },
-          ],
-          quote: G_CONFLIT,
-          src: CONFLIT,
-          explain: 'Des intérêts opposés autour d’un même espace créent un conflit.',
-          bulles: [
-            'Observe la ligne 4 : repère ce que craint l’association.',
-            'Compare avec le but du projet à la ligne 1.',
-          ],
-        },
-        {
-          q: 'À quelle échelle le fonds de la ligne 2 intervient-il ?',
-          a: 'à l’échelle européenne',
-          wrong: [
-            { label: 'uniquement à l’échelle d’un quartier', why: 'Le fonds est européen.' },
-            { label: 'uniquement à l’échelle d’une famille', why: 'Il s’agit d’un grand financement public.' },
-            { label: 'à l’échelle de la planète entière', why: 'Un fonds européen agit dans l’Union.' },
+          traps: [
+            { text: 'région', why: 'La région finance une partie du projet avec ce fonds, qui est européen.' },
+            { text: 'État', why: 'Le fonds cité est européen, pas national.' },
           ],
           quote: 'Les Fonds structurels sont les instruments financiers de la politique de cohésion européenne',
           src: FONDS,
           explain: 'Les fonds européens financent des projets dans les régions de l’Union.',
+          indice: 'Observe l’adjectif qui accompagne le mot « fonds ».',
           bulles: [
             'Relis la ligne 2 : repère l’adjectif attaché au fonds.',
-            'Déduis l’échelle de l’acteur qui apporte cet argent.',
+            'Nomme l’organisation qui correspond à cet adjectif.',
+          ],
+        },
+        {
+          q: 'La région est un acteur public. Quel adjectif qualifie l’acteur de la ligne 3 ?',
+          accepted: [
+            'privé',
+            'prive',
+            'privée',
+            'privee',
+            'acteur privé',
+            'un acteur privé',
+            'acteur prive',
+            'un acteur prive',
+          ],
+          traps: [
+            { text: 'public', why: 'Les acteurs publics sont ici la ville et la région.' },
+            { text: 'associatif', why: 'L’association est citée à la ligne 4, pas à la ligne 3.' },
+          ],
+          quote: G_PRIVE,
+          src: AMENAGEMENT,
+          explain: 'Une entreprise qui réalise un chantier est un acteur privé.',
+          indice: 'C’est le type d’acteur des entreprises.',
+          bulles: ['Distingue les collectivités et les entreprises.', 'Écris l’adjectif qui s’oppose à « public ».'],
+        },
+        {
+          q: 'Comment appelle-t-on, en géographie, le désaccord qui apparaît à la ligne 4 ?',
+          accepted: [
+            'conflit d’usages',
+            'conflit d’usage',
+            'conflit d’acteurs',
+            'un conflit d’usages',
+            'un conflit d’usage',
+            'un conflit d’acteurs',
+            'le conflit d’usages',
+            'le conflit d’acteurs',
+            'conflit',
+            'un conflit',
+            'conflit environnemental',
+            'un conflit environnemental',
+          ],
+          traps: [
+            { text: 'concertation', why: 'La concertation cherche un dialogue ; la question porte sur le désaccord.' },
+            { text: 'accord', why: 'L’association s’oppose au tracé prévu : il n’y a pas d’accord.' },
+          ],
+          quote: G_CONFLIT,
+          src: CONFLIT,
+          explain: 'Des intérêts opposés autour d’un même espace créent un conflit.',
+          indice: 'Les deux camps ne veulent pas la même chose.',
+          bulles: [
+            'Compare le but de la ville et la crainte de l’association.',
+            'Nomme ce type de désaccord entre acteurs.',
           ],
         },
       ],
@@ -1829,53 +1871,92 @@ const acteurs: Notion = {
         'Des commerçants approuvent le projet, des habitants voisins le contestent.',
         'La décision finale revient aux pouvoirs publics.',
       ],
-      qs: [
+      qs: [],
+      ecrire: [
         {
-          q: 'Quelle procédure les lignes 2 et 4 décrivent-elles ?',
-          a: 'une enquête d’utilité publique',
-          wrong: [
-            { label: 'une élection présidentielle', why: 'Les habitants ne choisissent pas un président.' },
-            { label: 'un contrôle scolaire', why: 'Il s’agit d’un projet d’aménagement.' },
-            { label: 'une campagne de publicité', why: 'Le public donne un avis avant la décision.' },
+          q: 'Quelle procédure les lignes 2 et 4 décrivent-elles ? Écris son nom.',
+          accepted: [
+            'enquête d’utilité publique',
+            'une enquête d’utilité publique',
+            'l’enquête d’utilité publique',
+            'enquete d’utilite publique',
+            'une enquete d’utilite publique',
+            'l’enquete d’utilite publique',
+            'enquête publique',
+            'une enquête publique',
+            'l’enquête publique',
+            'enquete publique',
+            'une enquete publique',
+            'l’enquete publique',
+          ],
+          traps: [
+            { text: 'élection', why: 'Les habitants écrivent des remarques : ils n’élisent personne.' },
+            { text: 'référendum', why: 'Un référendum est un vote ; ici, on recueille des remarques.' },
           ],
           quote: G_ENQUETE,
           src: DUP,
           explain: 'Pendant un mois, le public présente ses observations sur le projet.',
+          indice: 'Son nom commence par « enquête ».',
           bulles: [
             'Observe la ligne 2 : sa durée et les remarques écrites.',
-            'Nomme la procédure qui recueille l’avis du public avant une décision.',
+            'Nomme la procédure qui recueille l’avis du public avant la décision.',
           ],
         },
         {
-          q: 'Que montre la ligne 3 ?',
-          a: 'un groupe favorable et un groupe opposé au projet',
-          wrong: [
-            { label: 'un accord unanime', why: 'Une partie conteste le projet.' },
-            { label: 'l’absence d’acteurs locaux', why: 'Commerçants et voisins sont des acteurs locaux.' },
-            { label: 'la fin du projet', why: 'La décision finale n’est pas encore prise.' },
+          q: 'Comment appelle-t-on, en géographie, la situation décrite à la ligne 3 ?',
+          accepted: [
+            'conflit d’usages',
+            'conflit d’usage',
+            'conflit d’acteurs',
+            'un conflit d’usages',
+            'un conflit d’usage',
+            'un conflit d’acteurs',
+            'le conflit d’usages',
+            'le conflit d’acteurs',
+            'conflit',
+            'un conflit',
+            'conflit environnemental',
+            'un conflit environnemental',
+          ],
+          traps: [
+            {
+              text: 'concertation',
+              why: 'La concertation est un dialogue ; la ligne 3 montre des positions opposées.',
+            },
+            { text: 'accord', why: 'Une partie conteste le projet : il n’y a pas d’accord.' },
           ],
           quote: G_CONFLIT,
           src: CONFLIT,
-          explain: 'Un même projet oppose ici ceux qui l’approuvent et ceux qui le contestent.',
-          bulles: [
-            'Relis la ligne 3 : compare les deux positions.',
-            'Déduis ce que cela montre sur les groupes concernés.',
-          ],
+          explain: 'Un même projet oppose ceux qui l’approuvent et ceux qui le contestent.',
+          indice: 'Les deux groupes ne sont pas d’accord.',
+          bulles: ['Relis la ligne 3 : compare les deux positions.', 'Nomme ce type de désaccord entre acteurs.'],
         },
         {
-          q: 'D’après la ligne 4, qui prend la décision finale ?',
-          a: 'les pouvoirs publics, et non les habitants',
-          wrong: [
-            { label: 'les habitants qui ont écrit une remarque', why: 'Ils font des observations, sans décider.' },
-            { label: 'les commerçants qui approuvent le projet', why: 'Leur soutien ne remplace pas la décision.' },
-            { label: 'les voisins qui contestent le projet', why: 'Leur désaccord ne remplace pas la décision.' },
+          q: 'La commune de Brisolles organise aussi l’usage de ses sols. Écris le nom ou le sigle du document local qu’elle utilise.',
+          accepted: [
+            'PLU',
+            'le PLU',
+            'un PLU',
+            'P.L.U.',
+            'PLUi',
+            'le PLUi',
+            'plan local d’urbanisme',
+            'le plan local d’urbanisme',
+            'un plan local d’urbanisme',
+            'plan local d’urbanisme intercommunal',
+            'le plan local d’urbanisme intercommunal',
           ],
-          quote: 'La déclaration d’utilité publique est donc prise par les pouvoirs publics',
-          src: DUP,
-          explain: 'Le public fait des remarques, mais la décision reste publique.',
+          traps: [
+            { text: 'ANCT', why: 'L’ANCT est une agence, pas un document.' },
+            { text: 'FEDER', why: 'Le FEDER est un fonds européen, pas un document d’urbanisme.' },
+          ],
+          quote: V_PLU,
+          src: VP_COMMUNE,
+          explain: 'Le PLU dit comment les sols peuvent être utilisés.',
+          indice: 'Son sigle compte trois lettres.',
           bulles: [
-            'Compare les lignes 2 et 4 : qui écrit et qui décide ?',
-            'Cherche la réponse qui respecte ces deux rôles.',
+            'Pense au document qui dit où l’on peut construire.',
+            'Écris son nom, qui contient le mot « urbanisme ».',
           ],
         },
       ],
@@ -1888,54 +1969,78 @@ const acteurs: Notion = {
         'L’État est représenté sur place par le préfet.',
         'Des communes proposent des terrains pour les nouveaux bâtiments.',
       ],
-      qs: [
+      qs: [],
+      ecrire: [
         {
-          q: 'Pourquoi la région s’occupe-t-elle des lycées et du développement des trains ?',
-          a: 'ce sont des compétences confiées à cette collectivité',
-          wrong: [
-            { label: 'parce qu’aucune loi ne répartit les rôles', why: 'La loi confie des compétences précises.' },
-            { label: 'parce qu’elle remplace l’Union européenne', why: 'La région est une collectivité française.' },
-            { label: 'parce que les communes n’existent plus', why: 'La ligne 4 montre que les communes agissent.' },
+          q: 'Quel processus a transféré des compétences de l’État à des collectivités comme la région ? Écris son nom.',
+          accepted: [
+            'décentralisation',
+            'decentralisation',
+            'la décentralisation',
+            'la decentralisation',
+            'une décentralisation',
+            'une decentralisation',
           ],
-          quote: V_LYCEES,
-          src: VP_REGION,
-          explain: 'La décentralisation a donné des compétences aux régions.',
+          traps: [
+            { text: 'déconcentration', why: 'La déconcentration garde le pouvoir à l’État, sur le terrain.' },
+            { text: 'centralisation', why: 'La centralisation rassemble les pouvoirs au centre.' },
+          ],
+          quote: G_DECENTRALISATION,
+          src: DECENTRALISATION,
+          explain: 'La région agit grâce aux compétences transférées par l’État.',
+          indice: 'Des pouvoirs s’éloignent du centre.',
           bulles: [
-            'Repère les lignes 1 et 2 : ce sont des missions précises.',
-            'Rappelle-toi que la loi répartit les compétences entre collectivités.',
+            'Repère les missions de la région aux lignes 1 et 2.',
+            'Nomme le transfert de compétences de l’État vers les collectivités.',
           ],
         },
         {
-          q: 'Quel processus explique la présence du préfet à la ligne 3 ?',
-          a: 'la déconcentration',
-          wrong: [
-            { label: 'la périurbanisation', why: 'Elle étend la ville en périphérie.' },
+          q: 'Quel processus explique la présence du préfet à la ligne 3 ? Écris son nom.',
+          accepted: [
+            'déconcentration',
+            'deconcentration',
+            'la déconcentration',
+            'la deconcentration',
+            'une déconcentration',
+            'une deconcentration',
+          ],
+          traps: [
             {
-              label: 'la décentralisation',
+              text: 'décentralisation',
               why: 'Elle donne des pouvoirs aux collectivités ; le préfet représente l’État.',
             },
-            { label: 'la métropolisation', why: 'Elle concentre activités et habitants dans les grandes villes.' },
+            { text: 'métropolisation', why: 'Elle concentre activités et habitants dans les grandes villes.' },
           ],
           quote: G_PREFETS,
           src: DECONCENTRATION,
-          explain: 'L’État délègue des pouvoirs à ses représentants locaux : c’est la déconcentration.',
+          explain: 'L’État délègue des pouvoirs à ses représentants locaux.',
+          indice: 'L’État garde le pouvoir, mais agit sur place.',
           bulles: [
             'Observe la ligne 3 : le préfet représente l’État.',
-            'Choisis le mot qui désigne des pouvoirs de l’État exercés sur le terrain.',
+            'Nomme la délégation de pouvoirs de l’État sur le terrain.',
           ],
         },
         {
-          q: 'Combien d’échelles d’action différentes les lignes 1 à 4 montrent-elles au moins ?',
-          a: 'au moins trois : commune, région et État',
-          wrong: [
-            { label: 'une seule : la commune', why: 'La région et l’État agissent aussi.' },
-            { label: 'une seule : l’Union européenne', why: 'L’Union n’est pas citée.' },
-            { label: 'aucune : personne n’agit', why: 'Chaque ligne montre un acteur qui agit.' },
+          q: 'Quelle collectivité territoriale, absente du texte, se situe entre la commune et la région ?',
+          accepted: [
+            'département',
+            'le département',
+            'un département',
+            'les départements',
+            'departement',
+            'le departement',
+            'un departement',
+            'les departements',
           ],
-          quote: G_ECHELLES_ACTEURS,
-          src: ACTEURS,
-          explain: 'L’aménagement associe plusieurs acteurs à plusieurs échelles.',
-          bulles: ['Relève les acteurs cités ligne par ligne.', 'Compte les échelles différentes représentées.'],
+          traps: [
+            { text: 'préfecture', why: 'La préfecture est un service de l’État, pas une collectivité.' },
+            { text: 'État', why: 'L’État n’est pas une collectivité territoriale.' },
+          ],
+          quote: V_TROIS,
+          src: VP_COMMUNE,
+          explain: 'La commune, le département et la région sont les trois grandes catégories de collectivités.',
+          indice: 'Cette collectivité s’occupe des collèges.',
+          bulles: ['Range les collectivités de la plus petite à la plus grande.', 'Écris le nom de celle du milieu.'],
         },
       ],
     },
