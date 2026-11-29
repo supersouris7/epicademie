@@ -204,4 +204,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'fcm1-passe-compose', version: 2, lot: 'rp-fr-cm1-08', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'fcm1-infinitif-participe', version: 2, lot: 'rp-fr-cm1-08', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'fcm1-passe-compose-negatif', version: 2, lot: 'rp-fr-cm1-08', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'f6-recits-origines', version: 1, lot: 'fr-6e-10', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f6-poesie-merveilles', version: 1, lot: 'fr-6e-10', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f6-ruses-theatre', version: 1, lot: 'fr-6e-10', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f6-recits-aventure', version: 1, lot: 'fr-6e-10', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f6-monstres-heros', version: 1, lot: 'fr-6e-10', date: '2026-11-29', verdict: 'ok' },
 ];

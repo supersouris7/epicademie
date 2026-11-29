@@ -169,7 +169,7 @@ export const F6_CULTURE: readonly Skill[] = [
       },
       cinq: {
         consigne: 'Associe chaque mot à son sens.',
-        methode: 'Sépare les noms de récits des mots liés à la Bible.',
+        methode: 'Commence par les mots liés à la Bible, puis compare les autres sens.',
         hint: 'Commence par les mots que tu connais le mieux.',
       },
       longue: {
@@ -222,7 +222,7 @@ export const F6_CULTURE: readonly Skill[] = [
       },
       paires: {
         consigne: 'Associe chaque exemple à son procédé.',
-        methode: 'Cherche « comme ». Sinon, vois si une chose agit en personne.',
+        methode: 'Cherche « comme », « tel » ou « pareil ». Sinon, une chose agit-elle comme une personne ?',
         hint: 'Cherche d’abord les mots comme « comme », « tel » ou « pareil ».',
       },
       cinq: {
@@ -278,12 +278,12 @@ export const F6_CULTURE: readonly Skill[] = [
       },
       paires: {
         consigne: 'Associe chaque mot à son sens.',
-        methode: 'Demande-toi si le mot désigne une personne, une parole ou un moyen.',
+        methode: 'Commence par les mots d’une personne ou d’une parole, puis cherche les autres.',
         hint: 'Commence par les mots que tu connais le mieux.',
       },
       cinq: {
         consigne: 'Associe chaque mot à son sens.',
-        methode: 'Demande-toi si le mot désigne une personne, une parole ou un moyen.',
+        methode: 'Commence par les mots d’une personne ou d’une parole, puis cherche les autres.',
         hint: 'Commence par les mots que tu connais le mieux.',
       },
       longue: {
@@ -331,12 +331,12 @@ export const F6_CULTURE: readonly Skill[] = [
       piege: { methode: 'Repère qui agit et ce qui lui arrive.', hint: 'Relis chaque phrase avant d’écrire.' },
       paires: {
         consigne: 'Associe chaque mot à son sens.',
-        methode: 'Demande-toi si le mot désigne une personne, un fait ou une fin.',
+        methode: 'Commence par les mots d’une personne, puis cherche ce qui arrive dans le récit.',
         hint: 'Commence par les mots que tu connais le mieux.',
       },
       cinq: {
         consigne: 'Associe chaque mot à son sens.',
-        methode: 'Demande-toi si le mot désigne une personne, un fait ou une fin.',
+        methode: 'Commence par les mots d’une personne, puis cherche ce qui arrive dans le récit.',
         hint: 'Commence par les mots que tu connais le mieux.',
       },
       longue: {
