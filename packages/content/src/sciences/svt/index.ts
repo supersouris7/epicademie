@@ -1,4 +1,5 @@
 import type { Chapter } from '../../types.ts';
+import { agriculture } from './agriculture.ts';
 import { biodiversite } from './biodiversite.ts';
 import { caracteresPartages } from './caracteres.ts';
 import { circulationSang } from './circulation.ts';
@@ -12,10 +13,13 @@ import { maitriseReproduction } from './maitrise-reproduction.ts';
 import { messageNerveux } from './message-nerveux.ts';
 import { meteoClimat } from './meteo-climat.ts';
 import { parentes } from './parentes.ts';
+import { pollutions } from './pollutions.ts';
+import { preserver } from './preserver.ts';
 import { puberte } from './puberte.ts';
 import { reflexe } from './reflexe.ts';
 import { reproductionHumaine } from './reproduction-humaine.ts';
 import { reproductionModes } from './reproduction-modes.ts';
+import { ressources } from './ressources.ts';
 import { respiration } from './respiration.ts';
 import { respirationHumaine } from './respiration-humaine.ts';
 import { risques } from './risques.ts';
@@ -85,5 +89,13 @@ export const SVT_CHAPTERS: readonly Chapter[] = [
     domain: 'svt',
     title: 'Système nerveux et santé',
     skills: [messageNerveux, reflexe, sommeilEcrans, substancesSante],
+  },
+  {
+    id: 'v4-action-humaine',
+    subject: 'sciences',
+    grade: '4e',
+    domain: 'svt',
+    title: 'Écosystèmes et action humaine',
+    skills: [ressources, pollutions, agriculture, preserver],
   },
 ];
