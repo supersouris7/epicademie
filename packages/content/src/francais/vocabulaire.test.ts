@@ -184,7 +184,7 @@ describe('correction des réponses', () => {
   });
 
   it('préfixes et suffixes : « maisonette » à un seul n est refusé', () => {
-    const q = trouve('fcm1-prefixes-suffixes', 4, 'petite maison');
+    const q = trouve('fcm1-prefixes-suffixes', 3, 'petite maison');
     expect(check(q, saisie('maisonnette')).correct).toBe(true);
     expect(check(q, saisie('maisonette')).correct).toBe(false);
   });
@@ -267,6 +267,25 @@ describe('repasse : explications, sens et écritures', () => {
       for (const q of tirages(id, 5)) {
         if (q.answer.kind !== 'cloze') throw new Error('forme inattendue');
         for (const b of q.answer.blanks) if (b.mode === 'list') expect(new Set(b.options).size, q.prompt).toBe(4);
+      }
+    }
+  });
+
+  it('synonymes à associer : « habile » et « rusé » ne sont jamais ensemble', () => {
+    for (const q of [...tirages('fcm1-synonymes', 2), ...tirages('fcm1-synonymes', 4)]) {
+      if (q.answer.kind !== 'match') continue;
+      expect(q.answer.left.includes('habile') && q.answer.left.includes('rusé'), q.prompt).toBe(false);
+    }
+  });
+
+  it('niveau 4 : les exemples du mémo ne sont pas la réponse attendue', () => {
+    for (const [id, mots] of [
+      ['fcm1-prefixes-suffixes', ['refaire', 'maisonnette']],
+      ['fcm1-sens-contexte', ['dent']],
+    ] as const) {
+      for (const q of tirages(id, 4)) {
+        if (q.answer.kind !== 'text') continue;
+        for (const mot of mots) expect(q.answer.accepted, q.prompt).not.toContain(mot);
       }
     }
   });

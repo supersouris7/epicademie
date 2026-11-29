@@ -216,6 +216,16 @@ function associerSynonymes(rng: Rng, choisis: readonly Synonyme[], prompt: strin
   ]);
 }
 
+/** « habile » et « rusé » ne sont jamais associés ensemble : « malin » irait avec les deux. */
+const tirerSynonymes = (rng: Rng, n: number) => {
+  const ecarte = rng.pick(['habile', 'rusé']);
+  return pickN(
+    rng,
+    SYNONYMES.filter((s) => s.mot !== ecarte),
+    n,
+  );
+};
+
 function synonymeDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
     case 1: {
@@ -224,7 +234,7 @@ function synonymeDraft(rng: Rng, level: Level): QuestionDraft {
     }
     case 2: {
       if (rng.int(0, 1) === 0) {
-        const choisis = pickN(rng, SYNONYMES, 3);
+        const choisis = tirerSynonymes(rng, 3);
         return associerSynonymes(
           rng,
           choisis,
@@ -239,7 +249,7 @@ function synonymeDraft(rng: Rng, level: Level): QuestionDraft {
       return ecrireSynonyme(rng.pick(SYN_COURANTS));
     case 4: {
       if (rng.int(0, 1) === 0) {
-        const choisis = pickN(rng, SYNONYMES, 5);
+        const choisis = tirerSynonymes(rng, 5);
         return associerSynonymes(
           rng,
           choisis,
@@ -669,13 +679,12 @@ const GUIDES = construits([
   'jardinier',
   'pommier',
 ]);
+// Les exemples du mémo (« refaire », « maisonnette ») ne servent pas sans aide.
 const SANS_AIDE = construits([
-  'refaire',
   'relire',
   'défaire',
   'démonter',
   'inconnu',
-  'maisonnette',
   'nageur',
   'mangeable',
   'jardinier',
@@ -1195,7 +1204,7 @@ export const FCM1_VOCABULAIRE: readonly Skill[] = [
     title: 'Deviner un mot inconnu',
     memo: [
       'Observe le **contexte** : les mots autour donnent des indices.',
-      'Cherche aussi un mot caché : dans « ensablé », trouve « sable ».',
+      'Cherche aussi un mot caché : dans « dentier », trouve « dent ».',
     ],
     sens: SENS_VOCABULAIRE.contexte,
     factId: 'prog-inconnus',
