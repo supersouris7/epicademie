@@ -102,7 +102,7 @@ export const SENS_NATURE_CM2 = {
   },
   pronomsComplements: {
     type: 'usage',
-    text: 'Quand tu lis, les pronoms qui reprennent des mots méritent toute ton attention.',
+    text: 'Les pronoms qui reprennent des mots relient la grammaire et tes lectures.',
     source: PROGRAMME,
     citation:
       'Enfin, lecture et étude de la langue doivent être constamment articulées, tant pour ce qui concerne l’appropriation du lexique que l’observation du fonctionnement des phrases et des textes. Dans cette perspective, les reprises pronominales et le choix des temps verbaux constituent notamment un point d’attention.',
@@ -565,18 +565,18 @@ export const ACCORDS: readonly Accord[] = [
     ],
   },
   {
-    singulier: 'La grande voiture roule sans bruit.',
-    parts: ['Les ', ' ', ' ', ' ', ' bruit.'],
+    singulier: 'La grande voiture arrive demain.',
+    parts: ['Les ', ' ', ' ', ' ', '.'],
     trous: [
       ['grande', 'grandes'],
       ['voiture', 'voitures'],
-      ['roule', 'roulent'],
-      ['sans', 'sans'],
+      ['arrive', 'arrivent'],
+      ['demain', 'demain'],
     ],
   },
   {
-    singulier: 'Le jeune élève travaille beaucoup à la maison.',
-    parts: ['Les ', ' ', ' ', ' ', ' à la maison.'],
+    singulier: 'Le jeune élève travaille beaucoup.',
+    parts: ['Les ', ' ', ' ', ' ', '.'],
     trous: [
       ['jeune', 'jeunes'],
       ['élève', 'élèves'],

@@ -216,5 +216,8 @@ describe('repasse de la nature des mots : explications, sens et saisies', () => 
     juste('fcm2-pronoms-complements', 4, 'Grand-mère sourit', 'grand mere lui sourit');
     juste('fcm2-pronoms-complements', 5, 'promène les chiens', 'Il les promene chaque soir.');
     juste('fcm2-variations-pronom', 4, '3e personne du singulier, masculin, sujet', 'On');
+    juste('fcm2-mots-variables', 4, 'dans la cour', 'Les petites filles chantent souvent dans la cour.');
+    juste('fcm2-mots-variables', 4, 'dans la cour', 'Les petites filles chantent souvent dans les cours.');
+    juste('fcm2-mots-variables', 4, 'arrive demain', 'Les grandes voitures arrivent demain.');
   });
 });

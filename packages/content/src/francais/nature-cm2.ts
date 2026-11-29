@@ -267,7 +267,7 @@ function subordinationNature(rng: Rng): QuestionDraft {
     prompt: `Choisis la nature de « ${mot} » : « ${texte} »`,
     answer,
     traps,
-    hint: 'Regarde ce qui suit le mot. Y a-t-il un verbe conjugué ?',
+    hint: 'Pense d’abord aux conjonctions de coordination. Puis cherche un verbe après le mot.',
     steps: [...observation, `Choisis **${bon}**.`],
   };
 }
@@ -587,6 +587,7 @@ function variationsDraft(rng: Rng, level: Level): QuestionDraft {
         steps: [
           'Cherche qui parle : c’est la 1re personne.',
           'Cherche qui écoute : c’est la 2e. On parle de la 3e.',
+          'Vérifie enfin le nombre : un seul ou plusieurs.',
           `Associe : **${choisis.map((f) => `${f.sujet} → ${f.personne}`).join(' ; ')}**.`,
         ],
       };
@@ -732,9 +733,9 @@ function variablesDraft(rng: Rng, level: Level): QuestionDraft {
         prompt: `Dans « ${p.texte} », quel mot est invariable ?`,
         answer,
         traps,
-        hint: 'Change le nombre dans la phrase. Quel mot reste toujours pareil ?',
+        hint: 'Essaie de changer chaque mot : pluriel, féminin ou personne.',
         steps: [
-          'Essaie la phrase au singulier, puis au pluriel.',
+          'Essaie de changer chaque mot, un par un.',
           `Observe ${p.autres.map((m) => `« ${m} »`).join(', ')} : ces mots peuvent changer.`,
           `Choisis **${p.mot}**.`,
         ],
@@ -749,7 +750,7 @@ function variablesDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'Certains mots changent au pluriel, un autre reste pareil.',
         steps: [
           'Mets au pluriel chaque mot qui peut changer.',
-          `Garde « ${motFige(a)} » sans rien ajouter.`,
+          `Garde « ${motFige(a)} » tel quel.`,
           `Écris : **${a.trous.map(([s, p]) => `${s} → ${p}`).join(' ; ')}**.`,
         ],
       };
@@ -776,7 +777,10 @@ function variablesDraft(rng: Rng, level: Level): QuestionDraft {
       const a = rng.pick(ACCORDS);
       const remplir = (formes: readonly string[]) => a.parts.map((part, i) => part + (formes[i] ?? '')).join('');
       const bon = remplir(a.trous.map(([, p]) => p));
-      const accepted = ecritures(bon);
+      // Le groupe placé après le mot invariable peut rester au singulier (« dans la cour »).
+      const fin = a.singulier.split(` ${motFige(a)}`)[1] ?? '';
+      const finSingulier = remplir(a.trous.map(([, p]) => p)).slice(0, -(a.parts.at(-1) ?? '').length) + fin;
+      const accepted = [...new Set([bon, finSingulier].flatMap(ecritures))];
       return {
         prompt: `Écris au pluriel : « ${a.singulier} »`,
         answer: { kind: 'text', accepted },
@@ -789,13 +793,16 @@ function variablesDraft(rng: Rng, level: Level): QuestionDraft {
           // Seulement si l’erreur est plausible : « souvents », pas « danss ».
           ...a.trous
             .filter(([s]) => !s.endsWith('s') && (INVARIABLES as readonly string[]).includes(s))
-            .map(([s]) => [bon.replace(` ${s} `, ` ${s}s `), 'Un mot invariable ne prend pas de s.'] as const),
+            .map(
+              ([s]) =>
+                [bon.replace(new RegExp(` ${s}(?=[ .])`), ` ${s}s`), 'Un mot invariable ne prend pas de s.'] as const,
+            ),
           [
             remplir(a.trous.map(([s, p], i) => (i === 0 ? s : p))),
             'Au pluriel, le nom et son adjectif changent tous les deux.',
           ],
         ]),
-        hint: 'Le déterminant, le nom, l’adjectif et le verbe changent. Cherche le mot figé.',
+        hint: 'Le déterminant, le nom, l’adjectif et le verbe changent. Un mot reste pareil.',
         steps: [
           'Mets les déterminants, le nom et l’adjectif au pluriel.',
           `Mets le verbe au pluriel. Garde « ${motFige(a)} » pareil.`,
@@ -884,8 +891,8 @@ export const FCM2_NATURE: readonly Skill[] = [
     title: 'Conjonctions de subordination',
     memo: [
       'Une **conjonction de subordination** ouvre une **proposition subordonnée** et ne change jamais.',
-      'Dans « Elle travaille quand il fait jour », repère la subordonnée après « travaille ».',
-      'Elle peut dire le temps, la cause, le but, l’**hypothèse** ou la **concession**.',
+      'Dans « Elle travaille quand il fait jour », « quand » ouvre la subordonnée.',
+      'La conjonction peut dire le temps, la cause, le but, l’**hypothèse** ou la **concession**.',
     ],
     sens: SENS_NATURE_CM2.subordination,
     factId: 'subordination',
@@ -921,7 +928,7 @@ export const FCM2_NATURE: readonly Skill[] = [
     memo: [
       'Le **pronom personnel** change avec la **personne**, le **genre**, le **nombre** et la **fonction**.',
       'Sujet : je, tu, il, elle, nous, vous, ils, elles.',
-      'Compare le rôle de « nous » : « Nous parlons » et « Alice nous dérange ».',
+      '« Nous » est sujet dans « Nous parlons », complément dans « Alice nous dérange ».',
     ],
     sens: SENS_NATURE_CM2.variations,
     factId: 'variations',
@@ -934,7 +941,7 @@ export const FCM2_NATURE: readonly Skill[] = [
     memo: [
       'Un mot **variable** change : déterminant, nom, adjectif, **pronom personnel** ou verbe.',
       'Un mot **invariable** reste pareil : préposition, **adverbe** ou conjonction.',
-      'Pour tester, mets la phrase au pluriel et regarde quels mots changent.',
+      'Pour tester un mot, essaie le pluriel, le féminin ou une autre personne.',
     ],
     sens: SENS_NATURE_CM2.motsVariables,
     factId: 'classes-variables',

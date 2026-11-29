@@ -232,4 +232,9 @@ export const RELECTURES: readonly Relecture[] = [
     date: '2026-11-29',
     verdict: 'ok',
   },
+  { skillId: 'fcm2-prepositions', version: 2, lot: 'rp-fr-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-conjonctions-subordination', version: 2, lot: 'rp-fr-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-pronoms-complements', version: 2, lot: 'rp-fr-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-variations-pronom', version: 2, lot: 'rp-fr-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-mots-variables', version: 2, lot: 'rp-fr-cm2-02', date: '2026-11-29', verdict: 'ok' },
 ];
