@@ -416,10 +416,7 @@ export const RECITS_DANS_LE_DESORDRE: readonly SuiteGuidee[] = [
       'Mina sert le gâteau',
     ],
     resume: ['courses', 'mélange', 'four', 'repos', 'service'],
-    aide: [
-      'Cherche les mots « Auparavant » et « d’abord ».',
-      'Remonte le temps : le texte commence presque par la fin.',
-    ],
+    aide: ['Cherche les mots « Auparavant » et « d’abord ».', 'Pars de la fin : le texte remonte le temps.'],
   },
   {
     titre: 'La lettre',
