@@ -9,7 +9,9 @@ import {
   type ShootoutSide,
 } from '@epicademie/engine';
 import {
+  DUEL_INVITE_COOLDOWN_MS,
   DUEL_INVITE_TTL_MS,
+  DUEL_MISS_PAUSE_MS,
   DUEL_QUESTION_SECONDS,
   DUEL_REMATCH_TTL_MS,
   DUEL_ROUND_BREAK_SECONDS,
@@ -90,6 +92,15 @@ function createRegistry({ presence, onBusyChange, onCountChange }: DuelDeps) {
     }
   };
 
+  /** Un joueur connecté du duel n'est plus lié à l'autre (vérifié même si l'autre est coupé). */
+  const severed = (d: Duel) => {
+    return SIDES.some((side) => {
+      const me = d.players[side];
+      const other = d.players[side === 0 ? 1 : 0];
+      return presence.isOnline(me.profile.id) && !presence.reaches(me.profile.id, other.profile.id, other.familyId);
+    });
+  };
+
   const add = (d: Duel) => {
     duels.set(d.id, d);
     onCountChange?.(duels.size);
@@ -112,7 +123,7 @@ function createRegistry({ presence, onBusyChange, onCountChange }: DuelDeps) {
     onBusyChange();
   };
 
-  return { duels, emit, of, push, add, remove, closeAll };
+  return { duels, emit, of, push, severed, add, remove, closeAll };
 }
 
 type Registry = ReturnType<typeof createRegistry>;
@@ -179,12 +190,23 @@ function createMatch({ clock, random, onBusyChange }: DuelDeps, { push, remove }
     }, ms);
   };
 
+  /** Après un tir dévié, la question suivante du joueur se fait attendre. */
+  const pause = (d: Duel, side: ShootoutSide) => {
+    const p = d.players[side];
+    clearQuestion(p);
+    p.timer = setTimeout(() => {
+      nextQuestion(d, side);
+      push(d);
+    }, DUEL_MISS_PAUSE_MS);
+  };
+
   /** Réponse corrigée ou temps écoulé : le tir part, puis la question suivante du joueur. */
   const resolve = (d: Duel, side: ShootoutSide, correct: boolean) => {
     if (d.game?.phase !== 'playing') return;
     d.game = shoot(d.game, side, correct);
-    if (d.game.phase === 'playing') nextQuestion(d, side);
-    else endRound(d);
+    if (d.game.phase !== 'playing') endRound(d);
+    else if (correct) nextQuestion(d, side);
+    else pause(d, side);
     // La fin de partie a déjà diffusé son état.
     if (d.end === null) push(d);
   };
@@ -309,7 +331,23 @@ function createInvitations(deps: DuelDeps, registry: Registry, match: ReturnType
 export function createDuels(deps: DuelDeps) {
   const { presence, isBusyElsewhere } = deps;
   const registry = createRegistry(deps);
-  const { duels, emit, of, push, add, remove, closeAll } = registry;
+  const { duels, emit, of, push, severed, add, remove, closeAll } = registry;
+  /** Joueurs qui viennent d'inviter : un délai avant la prochaine invitation. */
+  const cooling = new Map<string, NodeJS.Timeout>();
+  const coolDown = (profileId: string) => {
+    cooling.set(
+      profileId,
+      setTimeout(() => cooling.delete(profileId), DUEL_INVITE_COOLDOWN_MS),
+    );
+  };
+
+  /** Liaison retirée, ou joueur pris par un autre mode : les duels concernés sont effacés. */
+  const prune = () => {
+    for (const d of [...duels.values()]) {
+      const taken = !d.game && idsOf(d).some(isBusyElsewhere);
+      if (severed(d) || taken) closeAll(d);
+    }
+  };
   const match = createMatch(deps, registry);
   const { isBusy, free, subjectsFor, drop, leaveOver, begin, newDuel, invite } = createInvitations(
     deps,
@@ -340,6 +378,12 @@ export function createDuels(deps: DuelDeps) {
         push(sent);
         return;
       }
+      // Trop tôt (autre joueur ou autre matière compris) : l'invitation en cours reste.
+      if (cooling.has(from)) {
+        if (sent) push(sent);
+        return;
+      }
+      coolDown(from);
       if (sent) closeAll(sent);
       leaveOver(from);
       const d = newDuel(subject, profile, target);
@@ -353,7 +397,7 @@ export function createDuels(deps: DuelDeps) {
     async respond(profileId: string, duelId: string, accept: boolean): Promise<void> {
       const d = duels.get(duelId);
       if (d?.players[1].profile.id !== profileId || d.game || d.starting) return;
-      if (!accept) {
+      if (!accept || severed(d)) {
         closeAll(d);
         return;
       }
@@ -370,6 +414,10 @@ export function createDuels(deps: DuelDeps) {
     answer(profileId: string, { seq, response }: DuelAnswer): void {
       const d = of(profileId).find(running);
       if (!d) return;
+      if (severed(d)) {
+        closeAll(d);
+        return;
+      }
       const side = sideOf(d, profileId);
       const q = d.players[side].question;
       if (q?.seq !== seq) return;
@@ -382,6 +430,10 @@ export function createDuels(deps: DuelDeps) {
     async rematch(profileId: string): Promise<void> {
       const d = of(profileId).find((x) => x.rematchDeadline !== null);
       if (!d) return;
+      if (severed(d)) {
+        closeAll(d);
+        return;
+      }
       d.players[sideOf(d, profileId)].rematch = true;
       const [a, b] = d.players;
       const ids = idsOf(d);
@@ -428,28 +480,26 @@ export function createDuels(deps: DuelDeps) {
     /** Nouvelle connexion du joueur : il reprend sa place et reçoit l'état en cours. */
     reconnected(profileId: string): void {
       for (const d of of(profileId)) {
+        const p = d.players[sideOf(d, profileId)];
+        clearTimeout(p.away);
+        p.away = undefined;
+      }
+      // La liaison a pu être retirée pendant la coupure : vérifiée avant tout envoi.
+      prune();
+      for (const d of of(profileId)) {
         const side = sideOf(d, profileId);
-        clearTimeout(d.players[side].away);
-        d.players[side].away = undefined;
         if (d.game || side === 0) push(d);
         else if (!d.starting) invite(d);
       }
     },
 
-    /** Liaison retirée, ou joueur pris par un autre mode : les duels concernés sont effacés. */
-    prune(): void {
-      for (const d of [...duels.values()]) {
-        if (d.end !== null) continue;
-        const [a = '', b = ''] = idsOf(d);
-        const unlinked = presence.isOnline(a) && presence.isOnline(b) && !presence.linked(a, b);
-        const taken = !d.game && (isBusyElsewhere(a) || isBusyElsewhere(b));
-        if (unlinked || taken) closeAll(d);
-      }
-    },
+    prune,
 
     /** Arrêt du serveur : plus aucun minuteur actif. */
     dispose(): void {
       for (const d of [...duels.values()]) remove(d);
+      for (const timer of cooling.values()) clearTimeout(timer);
+      cooling.clear();
     },
   };
 }

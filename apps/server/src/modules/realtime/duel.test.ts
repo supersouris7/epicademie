@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getChapterOfSkill, isFreeChapter } from '@epicademie/content';
 import {
+  DUEL_INVITE_COOLDOWN_MS,
   DUEL_INVITE_TTL_MS,
   DUEL_LIVES,
+  DUEL_MISS_PAUSE_MS,
   DUEL_QUESTION_SECONDS,
   DUEL_REMATCH_TTL_MS,
   DUEL_ROUND_BREAK_SECONDS,
@@ -57,6 +59,7 @@ const presence = {
   familyOf: (id: string) => `famille-${id}`,
   linked: (a: string, b: string) =>
     online.has(a) && online.has(b) && ![a, b].includes(zoe.id) && !unlinked.has(a) && !unlinked.has(b),
+  reaches: (me: string, other: string) => ![me, other].includes(zoe.id) && !unlinked.has(me) && !unlinked.has(other),
   emit: (id: string, event: string, data?: unknown) => {
     if (online.has(id)) inbox.get(id)?.push([event, structuredClone(data)]);
   },
@@ -106,6 +109,12 @@ const question = (p: Profile) => {
 };
 const good = (p: Profile) => duels.answer(p.id, { seq: question(p).seq, response: rightResponse(question(p)) });
 const bad = (p: Profile) => duels.answer(p.id, { seq: question(p).seq, response: { kind: 'unknown' } });
+/** Réponse manquée, puis la question suivante. */
+const miss = async (p: Profile) => {
+  bad(p);
+  await vi.advanceTimersByTimeAsync(DUEL_MISS_PAUSE_MS);
+};
+const cooldown = () => vi.advanceTimersByTimeAsync(DUEL_INVITE_COOLDOWN_MS);
 /** Le joueur gagne la manche en cours (un bouclier adverse peut coûter un tir de plus). */
 const sweep = (p: Profile) => {
   while (view(p).phase === 'playing') good(p);
@@ -155,11 +164,30 @@ describe('duel : invitation', () => {
     await vi.advanceTimersByTimeAsync(DUEL_INVITE_TTL_MS);
     expect(closed(tom)).toHaveLength(1);
     duels.challenge(lea, { to: tom.id, subject: 'maths' });
+    await cooldown();
     duels.challenge(lea, { to: ines.id, subject: 'maths' });
     expect(closed(tom)).toHaveLength(2);
     duels.leave(lea.id);
     expect(closed(ines)).toHaveLength(1);
     expect(duels.count()).toBe(0);
+  });
+
+  it('deux invitations rapprochées : la seconde est ignorée, même en changeant de matière ou de joueur', async () => {
+    duels.challenge(lea, { to: tom.id, subject: 'maths' });
+    const first = view(lea).id;
+    duels.leave(lea.id);
+    duels.challenge(lea, { to: tom.id, subject: 'maths' });
+    expect(duels.count()).toBe(0);
+    await cooldown();
+    duels.challenge(lea, { to: ines.id, subject: 'maths' });
+    const second = view(lea).id;
+    expect(second).not.toBe(first);
+    duels.challenge(lea, { to: tom.id, subject: 'maths' });
+    expect(view(lea).id).toBe(second);
+    expect(all(tom, 'duel:invite')).toHaveLength(1);
+    await cooldown();
+    duels.challenge(lea, { to: tom.id, subject: 'maths' });
+    expect(all(tom, 'duel:invite')).toHaveLength(2);
   });
 
   it('accepter annule les autres invitations des deux joueurs, qui deviennent occupés', async () => {
@@ -179,6 +207,7 @@ describe('duel : invitation', () => {
     duels.prune();
     expect(duels.count()).toBe(0);
     elsewhere.clear();
+    await cooldown();
     await startDuel();
     unlinked.add(tom.id);
     duels.prune();
@@ -211,8 +240,8 @@ describe('duel : partie', () => {
       expect(mine?.grade).toBe('cm1');
       expect(theirs?.grade).toBe('4e');
       expect(isFreeChapter(theirs?.id ?? '')).toBe(true);
-      bad(lea);
-      bad(tom);
+      await miss(lea);
+      await miss(tom);
     }
   });
 
@@ -231,10 +260,19 @@ describe('duel : partie', () => {
     // Réponse illisible : redemandée.
     duels.answer(lea.id, { seq: question(lea).seq, response: { kind: 'order', order: [99] } });
     expect(view(tom).you.lives).toBe(DUEL_LIVES - 1);
+    const missed = question(tom).seq;
     bad(tom);
     expect(view(lea)).toMatchObject({ you: { lives: DUEL_LIVES }, lastShot: { by: 'opponent', outcome: 'missed' } });
+    // Tir dévié : la question suivante arrive après la pause, pas avant.
+    expect(view(tom).question).toBeNull();
+    await vi.advanceTimersByTimeAsync(DUEL_MISS_PAUSE_MS - 1);
+    expect(view(tom).question).toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(question(tom).seq).toBe(missed + 1);
     const late = question(lea).seq;
     await wait(DUEL_QUESTION_SECONDS);
+    expect(view(lea).question).toBeNull();
+    await vi.advanceTimersByTimeAsync(DUEL_MISS_PAUSE_MS);
     expect(question(lea).seq).toBe(late + 1);
     expect(view(lea).you.lives).toBe(DUEL_LIVES);
     expect(view(tom).you.lives).toBe(DUEL_LIVES - 1);
@@ -386,6 +424,102 @@ describe('duel : coupures, départs et revanche', () => {
     expect(all(tom, 'duel:invite')).toHaveLength(2);
     duels.disconnected(lea.id);
     await vi.advanceTimersByTimeAsync(MATCH_GRACE_MS);
+    expect(duels.count()).toBe(0);
+  });
+
+  /** Coupure d'un joueur, retrait de la liaison, puis retour. */
+  const unlinkDuringCut = (p: Profile) => {
+    online.delete(p.id);
+    duels.disconnected(p.id);
+    unlinked.add(p.id);
+    duels.prune();
+    online.add(p.id);
+    inbox.set(p.id, []);
+    duels.reconnected(p.id);
+  };
+
+  it.each([
+    ['du défieur', lea],
+    ['de l’invité', tom],
+  ])('retrait pendant une coupure %s, partie en cours : rien n’est renvoyé, duel effacé', async (_label, cut) => {
+    await startDuel();
+    const id = view(lea).id;
+    unlinkDuringCut(cut);
+    expect(inbox.get(cut.id)).toEqual([['duel:closed', id]]);
+    expect(duels.count()).toBe(0);
+  });
+
+  it.each([
+    ['du défieur', lea],
+    ['de l’invité', tom],
+  ])('retrait pendant une coupure %s, invitation en attente : ni vue ni invitation', async (_label, cut) => {
+    duels.challenge(lea, { to: tom.id, subject: 'maths' });
+    const id = view(lea).id;
+    unlinkDuringCut(cut);
+    expect(inbox.get(cut.id)).toEqual([['duel:closed', id]]);
+    expect(duels.count()).toBe(0);
+  });
+
+  it('les deux coupés au moment du retrait : le premier revenu ne reçoit rien de l’autre', async () => {
+    await startDuel();
+    const id = view(lea).id;
+    for (const p of [lea, tom]) {
+      online.delete(p.id);
+      duels.disconnected(p.id);
+    }
+    unlinked.add(tom.id);
+    online.add(lea.id);
+    inbox.set(lea.id, []);
+    duels.reconnected(lea.id);
+    expect(inbox.get(lea.id)).toEqual([['duel:closed', id]]);
+    expect(duels.count()).toBe(0);
+  });
+
+  it('adversaire coupé mais toujours lié : la réponse compte', async () => {
+    await startDuel();
+    online.delete(tom.id);
+    duels.disconnected(tom.id);
+    good(lea);
+    expect(view(lea).opponent.lives).toBe(DUEL_LIVES - 1);
+  });
+
+  it.each([
+    [
+      'réponse',
+      () => {
+        good(lea);
+        return Promise.resolve();
+      },
+    ],
+    ['revanche', () => duels.rematch(lea.id)],
+  ])('liaison retirée, vérifiée à la %s : duel effacé sans effet', async (label, act) => {
+    if (label === 'revanche') await finishedDuel();
+    else await startDuel();
+    const id = view(lea).id;
+    const views = all(tom, 'duel').length;
+    unlinked.add(tom.id);
+    await act();
+    expect(closed(tom)).toEqual([id]);
+    expect(all(tom, 'duel')).toHaveLength(views);
+    expect(duels.count()).toBe(0);
+  });
+
+  it('liaison retirée avant d’accepter : aucune partie', async () => {
+    duels.challenge(lea, { to: tom.id, subject: 'maths' });
+    unlinked.add(tom.id);
+    await duels.respond(tom.id, invitation(tom)?.duelId ?? '', true);
+    expect(duels.count()).toBe(0);
+    expect(onStart).not.toHaveBeenCalled();
+  });
+
+  it('retrait sur le bilan : bilan effacé, plus de revanche', async () => {
+    await finishedDuel();
+    const id = view(lea).id;
+    await duels.rematch(lea.id);
+    unlinked.add(tom.id);
+    duels.prune();
+    expect([closed(lea), closed(tom)]).toEqual([[id], [id]]);
+    await duels.rematch(tom.id);
     expect(duels.count()).toBe(0);
   });
 });
