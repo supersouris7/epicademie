@@ -287,7 +287,7 @@ function muetDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'Pense à un mot de la famille. Pour la ligne 3, essaie « qu’il ».',
         steps: [
           ...choisis.map((x, i) => `Ligne ${i + 1} : pense à « ${x.parent} ». Écoute le « ${fin(x)} »${sonZ(x)}.`),
-          'Ligne 3 : essaie « qu’il » dans chaque trou. S’il sonne faux, regarde le nom.',
+          'Ligne 3 : essaie « qu’il » dans chaque trou. S’il sonne faux, choisis « quel » ou « quelle ».',
           `Écris dans l’ordre : **${attendus.join(', ')}**.`,
         ],
       };
@@ -377,7 +377,7 @@ export const FCM2_ORTHOGRAPHE_MOTS: readonly Skill[] = [
     memo: [
       '« quel » ou « quelle » va avec un nom : « quelle chaise ».',
       '« qu’elle », c’est « que » et « elle », avec une **apostrophe**.',
-      'Essaie « qu’il » : « je sais qu’elle chante ».',
+      'Si « qu’il » marche, écris « qu’elle » : « je sais qu’elle chante ».',
     ],
     sens: SENS_ORTHOGRAPHE_CM2.quel,
     faits: [...COMMUNS, 'om2-quel', 'om2-quelle', 'om2-que-elision', 'om2-elle'],

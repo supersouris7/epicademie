@@ -178,13 +178,13 @@ export const OU_OU: Serie = {
     p('Veux-tu jouer dehors … lire au calme ?', 'ou'),
     p('Le sac est rouge … noir ?', 'ou'),
     p('Voici la maison … je suis né.', 'où'),
-    p('… as-tu rangé tes clés ?', 'où'),
+    p('Par … passe-t-on pour aller au gymnase ?', 'où'),
     p('Dis-moi … tu vas.', 'où'),
     p('Le jour … il a neigé, nous sommes restés au chaud.', 'où'),
     p('Je connais un parc … les canards nagent.', 'où'),
   ],
   doubles: [
-    p('… vas-tu : à la piscine … au stade ?', 'où', 'ou'),
+    p('Vers … cours-tu : vers la piscine … vers le stade ?', 'où', 'ou'),
     p('Dis-moi … est le chat : dehors … dans la cave ?', 'où', 'ou'),
     p('Le village … je dors est-il près d’une rivière … d’un étang ?', 'où', 'ou'),
     p('Pomme … banane ? Choisis, puis dis-moi … tu la manges.', 'ou', 'où'),
@@ -338,7 +338,7 @@ export const LEUR_LEURS: Serie = {
   },
   intrus: { mot: 'l’heure', why: '« l’heure » parle du temps : lire l’heure.' },
   indice: 'Regarde le mot qui suit : un verbe ou un nom ? Un seul ou plusieurs ?',
-  methode: 'Devant un verbe, écris « leur ». Devant un nom, regarde s’il est au pluriel.',
+  methode: 'Écris « leurs » seulement devant un nom au pluriel. Sinon, écris « leur ».',
   simples: [
     p('Le maître … donne un livre.', 'pronom'),
     p('Je … parle de mon voyage.', 'pronom'),
@@ -391,7 +391,7 @@ export const QUEL_QUELLE: Serie = {
     },
   },
   indice: 'Essaie de dire « qu’il ». Si ça ne marche pas, cherche le nom.',
-  methode: 'Essaie « qu’il » : s’il marche, écris « qu’elle ». Sinon, regarde le nom.',
+  methode: 'Essaie « qu’il » : s’il marche, écris « qu’elle ». Sinon, accorde avec le nom.',
   simples: [
     pa('… beau soleil !', ['quel'], ['soleil']),
     pa('… âge as-tu ?', ['quel'], ['âge']),
@@ -476,7 +476,7 @@ export const SENS_ORTHOGRAPHE_CM2 = {
     'construit progressivement leur autonomie dans la maîtrise de la grammaire et de l’orthographe grammaticale. Il s’appuie sur les divers types de productions écrites et orales pratiquées dans toutes les disciplines (copies, dictées, prises de notes, productions personnelles)',
   ),
   laLa: sens(
-    'Écrire souvent complète les dictées que tu fais.',
+    'Écrire souvent t’entraîne, en plus des dictées que tu fais.',
     'Cet entraînement régulier et fréquent à l’écriture complète les différentes formes de dictées qui sont également pratiquées régulièrement.',
   ),
   ceSe: sens(
