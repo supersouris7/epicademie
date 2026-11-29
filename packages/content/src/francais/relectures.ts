@@ -210,4 +210,10 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'fcm1-passe-compose', version: 2, lot: 'rp-fr-cm1-08', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'fcm1-infinitif-participe', version: 2, lot: 'rp-fr-cm1-08', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'fcm1-passe-compose-negatif', version: 2, lot: 'rp-fr-cm1-08', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'fcm1-a-a', version: 2, lot: 'rp-fr-cm1-10', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm1-et-est', version: 2, lot: 'rp-fr-cm1-10', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm1-son-sont', version: 2, lot: 'rp-fr-cm1-10', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm1-on-ont', version: 2, lot: 'rp-fr-cm1-10', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm1-ces-ses', version: 2, lot: 'rp-fr-cm1-10', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm1-mots-invariables', version: 2, lot: 'rp-fr-cm1-10', date: '2026-11-29', verdict: 'ok' },
 ];
