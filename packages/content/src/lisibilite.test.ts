@@ -231,6 +231,15 @@ const REPRISES = [
   'fcm2-complement-du-nom',
   'fcm2-epithete-attribut',
   'fcm2-chaine-accord-expansions',
+  'f5-sens-dictionnaire',
+  'f5-relations-sens',
+  'f5-relations-forme',
+  'f5-prefixes-suffixes',
+  'f5-etymologie-emprunts',
+  'f5-neologismes',
+  'f5-derivation-orthographe',
+  'f5-memes-radicaux',
+  'f5-regularites-orthographiques',
 ];
 
 describe('détecteur : catalogue', () => {
