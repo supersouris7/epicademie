@@ -102,4 +102,7 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'g3-reperes-ue', version: 1, lot: 'ge-3e-04', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'g3-lire-carte', version: 1, lot: 'ge-3e-04', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'g3-croquis', version: 1, lot: 'ge-3e-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'gcm2-departements', version: 3, lot: 'rp-ge-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'gcm2-europe-capitales', version: 2, lot: 'rp-ge-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'gcm2-continents-oceans', version: 2, lot: 'rp-ge-cm2-04', date: '2026-11-29', verdict: 'ok' },
 ];
