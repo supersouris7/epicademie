@@ -14,7 +14,7 @@
 | Lot         | Chapitre                      | Notions                                                                                                                                                               | Source                                                  | État actuel                                             |
 | ----------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------- |
 | `st-cm1-06` | Masse et mélanges             | comparer et mesurer une masse (tare) ; mélanges homogènes et hétérogènes ; tamisage, décantation, filtration ; dissolution et saturation                              | ST 2026, CM1, matière, p. 19                            | partielle (pcm1-masse-volume, pcm1-melanges)            |
-| `st-cm1-07` | Mouvements, lumière et ombres | mesurer une distance et une durée de déplacement ; matériaux transparents, translucides, opaques ; ombre propre et ombre portée ; les phases de la Lune               | ST 2026, CM1, mouvement et signaux, p. 19-20            | absente                                                 |
+| `st-cm1-07` | Mouvements, lumière et ombres | mesurer une distance et une durée de déplacement ; matériaux transparents, translucides, opaques ; ombre propre et ombre portée ; les phases de la Lune               | ST 2026, CM1, mouvement et signaux, p. 19-20            | partielle (pcm1-mouvement)                              |
 | `st-cm1-08` | Classer et grandir            | espèce, classification en groupes emboîtés et parenté ; clé de détermination ; développement de la fécondation à la naissance ; ovipare et vivipare                   | ST 2026, CM1, unité du vivant et reproduction, p. 25-26 | partielle (vcm1-classer, vcm1-developpement)            |
 | `st-cm1-09` | Écosystèmes et météo          | écosystème, coopération et prédation ; réseaux alimentaires ; besoins des végétaux et production de matière ; action humaine sur un réseau ; mesures météo et saisons | ST 2026, CM1, écosystèmes et Terre, p. 26               | partielle (vcm1-besoins-vegetaux, vcm1-besoins-animaux) |
 | `st-cm1-10` | Le cerveau                    | les grandes fonctions du cerveau ; perception et illusions ; attention ; mémoire à court terme et à long terme                                                        | ST 2026, CM1, corps humain, p. 29                       | absente                                                 |
@@ -29,4 +29,5 @@
 - `pcm1-mouvement-energie` : les sources et formes d’énergie ne figurent pas au CM1.
 - `pcm1-etats` et `pcm1-eau` : états physiques et changements d’état sont au CM2 (applicable à la rentrée 2027) ; le
   volume (dans `pcm1-masse-volume`) aussi.
-- `pcm1-mouvement` (trajectoire) : mouvement rectiligne ou circulaire au CM2.
+- `pcm1-mouvement` ne traite plus que la mesure d’une distance et d’une durée (`st-cm1-07`) ; la trajectoire et les
+  conversions sont au CM2.

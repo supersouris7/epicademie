@@ -2,7 +2,6 @@ import { choice } from '../../build.ts';
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees.ts';
-import { ecrituresForme } from './energie-formes.ts';
 import { association, ordre, saisie } from './outils.ts';
 
 // ——— Énergie et vie quotidienne : conversions simples et usages (programme du cycle 3) ———
@@ -27,31 +26,31 @@ const CONVERSIONS: readonly Conversion[] = [
     de: 'pesanteur',
     vers: 'cinétique',
     scene: 'Une bille tombe du haut d’une table.',
-    phrase: 'Observe la chute : la bille descend et prend de la vitesse.',
+    phrase: 'Pendant la chute, l’énergie de pesanteur est convertie en énergie cinétique.',
   },
   {
     de: 'pesanteur',
     vers: 'cinétique',
-    scene: 'L’eau d’une chute tombe sur la roue d’un moulin et la fait tourner.',
-    phrase: 'Suis l’eau : elle descend et met la roue en mouvement.',
+    scene: 'L’eau d’une chute tombe sur la roue d’un moulin à eau et la fait tourner.',
+    phrase: 'L’eau qui tombe perd de l’altitude : son énergie de pesanteur est convertie en énergie cinétique.',
   },
   {
     de: 'pesanteur',
     vers: 'cinétique',
     scene: 'Un enfant se laisse glisser du haut d’un toboggan.',
-    phrase: 'Observe l’enfant : il descend et va plus vite.',
+    phrase: 'En descendant, il perd de l’altitude et gagne du mouvement.',
   },
   {
     de: 'cinétique',
     vers: 'électrique',
     scene: 'Le vent fait tourner une éolienne qui produit du courant.',
-    phrase: 'Suis les pales : leur mouvement permet de produire du courant.',
+    phrase: 'Le mouvement des pales est converti en énergie électrique.',
   },
   {
     de: 'cinétique',
     vers: 'électrique',
-    scene: 'La roue d’une dynamo de vélo tourne et produit du courant.',
-    phrase: 'Suis la roue : son mouvement permet de produire du courant.',
+    scene: 'L’eau qui dévale un tuyau fait tourner la turbine d’une centrale hydro-électrique, qui produit du courant.',
+    phrase: 'Le mouvement de la turbine est converti en énergie électrique.',
   },
 ];
 
@@ -70,58 +69,63 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     NOM[c.vers],
     FORMES.filter((f) => f !== c.vers).map((f) => ({
       label: NOM[f],
-      why: f === c.de ? 'Pas encore : c’est la forme du départ. Cherche la forme à la fin.' : `Pas encore. ${c.phrase}`,
+      why:
+        f === c.de
+          ? 'C’est l’énergie de départ : elle est convertie en une autre forme.'
+          : `Ce n’est pas l’${NOM[f]} : ${c.phrase.replace(/^./, (m) => m.toLowerCase())}`,
     })),
   );
   return {
-    prompt: `${c.scene} Au départ, il y a de l’${NOM[c.de]}. Choisis la forme obtenue.`,
+    prompt: `${c.scene} Au départ, il y a de l’${NOM[c.de]}. En quelle forme est-elle convertie ?`,
     answer,
     traps,
-    hint: 'Regarde ce qui se passe à la fin de la scène.',
+    hint: 'Regarde ce que fait l’objet ou l’eau à la fin de la scène.',
     steps: [
-      'Cherche la nouvelle forme : convertir, c’est changer de forme.',
+      'Convertir, c’est passer d’une forme d’énergie à une autre.',
       c.phrase,
-      `Choisis la forme obtenue : **${NOM[c.vers]}**.`,
+      `Elle est convertie en **${NOM[c.vers]}**.`,
     ],
     targetSeconds: 25,
   };
 };
 
 const USAGES = [
-  ['le chauffage', ['Un radiateur chauffe la chambre', 'Un poêle chauffe le salon']],
-  ['les transports', ['Un bus emmène les élèves', 'Un train relie deux villes']],
-  ['la production d’électricité', ['Une éolienne fabrique du courant', 'Une centrale de barrage fabrique du courant']],
+  ['le chauffage', 'Un radiateur'],
+  ['les transports', 'Une voiture'],
+  ['la production d’électricité', 'Une éolienne'],
 ] as const;
 
 const niveau2 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
-    const paires = USAGES.map(([u, e]) => [u, rng.pick(e)] as const);
-    const objets = paires.map(([, e]) => e.split(' ').slice(0, 2).join(' ').toLowerCase());
     return {
-      prompt: `Associe chaque usage à son exemple : ${objets.join(', ')}.`,
-      answer: association(rng, paires),
-      hint: 'Pour chaque exemple, demande-toi : chauffer, déplacer ou faire du courant ?',
+      prompt: 'Associe chaque usage de l’énergie à un exemple.',
+      answer: association(
+        rng,
+        USAGES.map(([u, e]) => [u, e] as const),
+      ),
+      hint: 'Pense à ce que fait chaque objet : chauffer, déplacer ou fabriquer du courant.',
       steps: [
-        'Lis chaque exemple et regarde ce qu’il fait.',
-        'Relie : chauffer, se déplacer ou produire du courant.',
-        'Termine en reliant chaque usage à **son** exemple.',
+        'L’énergie sert à se chauffer, à se déplacer et à produire de l’électricité.',
+        'On relie chaque usage à l’objet qui le montre.',
+        'Chaque usage est relié à **son** exemple.',
       ],
       targetSeconds: 40,
     };
   }
-  const c = rng.pick(CONVERSIONS);
+  // La chaîne complète (turbine) a deux conversions vraies : on ne la propose qu'au niveau 1, où le départ est donné.
+  const c = rng.pick(CONVERSIONS.slice(0, 4));
   const bonne = texteConv(c);
   const { answer, traps } = choice(
     rng,
     bonne,
-    TOUTES.filter((x) => x !== bonne).map((x) => ({ label: x, why: `Pas encore. ${c.phrase}` })),
+    TOUTES.filter((x) => x !== bonne).map((x) => ({ label: x, why: `Ce n’est pas la bonne conversion : ${c.phrase}` })),
   );
   return {
-    prompt: `${c.scene} Choisis la conversion d’énergie.`,
+    prompt: `${c.scene} Quelle conversion d’énergie a lieu ?`,
     answer,
     traps,
-    hint: 'Cherche la forme du départ, puis la forme de l’arrivée.',
-    steps: ['Lis chaque choix dans le sens « départ → arrivée ».', c.phrase, `Choisis la conversion : **${bonne}**.`],
+    hint: 'Cherche d’où part l’énergie (haut, mouvement…) et où elle arrive.',
+    steps: ['Une conversion se lit « départ → arrivée ».', c.phrase, `Conversion : **${bonne}**.`],
     targetSeconds: 30,
   };
 };
@@ -129,22 +133,21 @@ const niveau2 = (rng: Rng): QuestionDraft => {
 const niveau3 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 2);
   if (t === 0) {
-    const objet = rng.pick(['une pomme', 'une balle', 'un caillou', 'une bille']);
     return {
-      prompt: `Pense à la chute d’${objet}. Complète la phrase.`,
+      prompt: 'Complète la phrase du programme.',
       answer: {
         kind: 'cloze',
-        parts: ['Pendant la chute, l’énergie de ', ' est convertie en énergie ', '.'],
+        parts: ['Au cours de la chute d’un objet, son énergie de ', ' est convertie en énergie ', '.'],
         blanks: [
           { mode: 'list', options: ['pesanteur', 'cinétique', 'électrique'], correct: 0 },
           { mode: 'list', options: ['pesanteur', 'cinétique', 'électrique'], correct: 1 },
         ],
       },
-      hint: 'Pendant une chute, l’objet descend et va plus vite.',
+      hint: 'Pendant une chute, l’objet perd de l’altitude et gagne du mouvement.',
       steps: [
-        'Regarde le départ : l’objet est haut.',
-        'Observe la suite : il bouge de plus en plus vite.',
-        'Choisis **pesanteur**, puis **cinétique**.',
+        'Au départ, l’objet est haut : énergie de pesanteur.',
+        'À l’arrivée, il bouge vite : énergie cinétique.',
+        'L’énergie de **pesanteur** est convertie en énergie **cinétique**.',
       ],
       targetSeconds: 30,
     };
@@ -157,110 +160,110 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       'Une lampe s’allume dans la maison',
     ];
     return {
-      prompt: 'Range les étapes, du vent jusqu’à la lampe.',
+      prompt: 'Du vent jusqu’à la lampe, remets la chaîne d’énergie dans l’ordre.',
       answer: ordre(rng, juste),
       hint: 'Pars du vent et finis par la lampe.',
-      steps: [
-        'Cherche le début : le vent agit sur les pales.',
-        'Suis ensuite le courant produit par l’éolienne.',
-        'Termine par la lampe : chaque étape est à **sa** place.',
-      ],
+      steps: ['On suit l’énergie, étape par étape.', `Ordre : **${juste.join(' → ')}**.`],
       targetSeconds: 40,
     };
   }
-  const c = rng.pick(CONVERSIONS);
+  const monte = rng.int(0, 1) === 0;
   const { answer, traps } = saisie(
-    ecrituresForme(c.vers),
-    FORMES.filter((f) => f !== c.vers).flatMap((f) => [f, NOM[f]].map((x) => [x, `Pas encore. ${c.phrase}`] as const)),
+    monte
+      ? ['cinétique', 'énergie cinétique', 'cinetique', 'energie cinetique', 'l’énergie cinétique']
+      : ['électrique', 'énergie électrique', 'electrique', 'energie electrique', 'l’énergie électrique'],
+    [
+      [
+        monte ? 'électrique' : 'cinétique',
+        'Relis la scène : cherche si l’énergie finale est du mouvement ou du courant.',
+      ],
+      [
+        'pesanteur',
+        'L’énergie de pesanteur dépend de l’altitude : ici on cherche la forme d’énergie obtenue à la fin de la scène.',
+      ],
+    ],
   );
   return {
-    prompt: `${c.scene} Quelle forme d’énergie obtient-on ? Écris son nom.`,
+    prompt: monte
+      ? 'Un enfant glisse sur un toboggan. À la fin, il va vite. Quelle forme d’énergie a-t-il gagnée ? Écris son nom (un mot suffit).'
+      : 'Une éolienne tourne et un câble emporte le courant. Quelle forme d’énergie sort de l’éolienne ? Écris son nom (un mot suffit).',
     answer,
     traps,
-    hint: 'Regarde la fin de la scène : du mouvement ou du courant ?',
-    steps: ['Cherche ce qu’on obtient à la fin de la scène.', c.phrase, `Écris la forme : **${NOM[c.vers]}**.`],
+    hint: monte ? 'Il va vite : c’est lié au mouvement.' : 'Le courant circule dans le câble.',
+    steps: [
+      'On regarde la forme d’énergie à la fin de la scène.',
+      monte ? 'L’enfant bouge vite.' : 'Du courant circule dans le câble.',
+      `Forme d’énergie : **${monte ? 'cinétique' : 'électrique'}**.`,
+    ],
     targetSeconds: 30,
   };
 };
 
-const CHUTES = [
-  'Une bille tombe du haut d’une table.',
-  'Une pomme tombe d’une branche.',
-  'Un caillou tombe du haut d’un pont.',
-] as const;
-
-const COURANTS = [
-  'Au pied d’un barrage, l’eau fait tourner une turbine reliée aux maisons.',
-  'Sur une colline, le vent fait tourner une éolienne reliée au village.',
-] as const;
-
 const niveau4 = (rng: Rng): QuestionDraft => {
-  if (rng.int(0, 2) === 0) {
-    const scene = rng.pick(COURANTS);
+  const t = rng.int(0, 2);
+  if (t === 0) {
     const { answer, traps } = saisie(
-      ecrituresForme('électrique'),
-      (['cinétique', 'pesanteur'] as const).flatMap((f) =>
-        [f, NOM[f]].map((x) => [x, 'Pas encore : cherche ce qui voyage dans les fils jusqu’aux habitants.'] as const),
-      ),
+      ['électrique', 'énergie électrique', 'electrique', 'energie electrique', 'l’énergie électrique'],
+      [
+        [
+          'cinétique',
+          'Le mouvement de la turbine est la forme du milieu : à la sortie, du courant circule dans les fils.',
+        ],
+        [
+          'pesanteur',
+          'L’énergie de pesanteur est celle du départ, quand l’eau est en haut : pas celle produite pour la maison.',
+        ],
+      ],
     );
     return {
-      prompt: `${scene} Quelle forme d’énergie voyage dans les fils ? Écris son nom.`,
+      prompt:
+        'Dans une centrale hydro-électrique, l’eau dévale un tuyau et fait tourner une turbine. Quelle forme d’énergie est produite pour la maison ? Écris-la en un mot.',
       answer,
       traps,
-      hint: 'Pense à ce qui circule dans les fils.',
+      hint: 'Pour la maison, il faut du courant dans les fils.',
       steps: [
-        'Suis la machine : elle tourne et permet de produire un courant.',
-        'Regarde les fils : le courant y circule.',
-        'Écris la forme : **énergie électrique**.',
+        'L’eau en haut a de l’énergie de pesanteur, puis de l’énergie cinétique en dévalant.',
+        'La turbine convertit ce mouvement en courant.',
+        'L’énergie produite est l’énergie **électrique**.',
       ],
       targetSeconds: 35,
     };
   }
-  const scene = rng.pick(CHUTES);
-  const pesanteur = rng.int(0, 1) === 0;
-  const bonne = pesanteur ? 'diminue' : 'augmente';
-  const autre = pesanteur ? 'augmente' : 'diminue';
-  const why = pesanteur
-    ? 'Pas encore : regarde l’altitude. Elle baisse pendant la chute.'
-    : 'Pas encore : regarde la vitesse. L’objet va de plus en plus vite.';
-  const forme = pesanteur ? NOM.pesanteur : NOM['cinétique'];
-  const { answer, traps } = saisie(
-    [bonne, `elle ${bonne}`],
-    [autre, `elle ${autre}`].map((x) => [x, why] as const),
-  );
+  const monte = t === 1;
+  const { answer, traps } = saisie(monte ? ['diminue'] : ['augmente'], [
+    [
+      monte ? 'augmente' : 'diminue',
+      monte
+        ? 'Regarde l’altitude : elle baisse quand l’objet tombe, et c’est elle qui décide de l’énergie de pesanteur.'
+        : 'Regarde la vitesse : la bille va de plus en plus vite, donc son énergie cinétique augmente.',
+    ],
+  ]);
   return {
-    prompt: `${scene} Pendant la chute, son ${forme} augmente ou diminue ?`,
+    prompt: monte
+      ? 'Une bille tombe du haut d’une table : pendant la chute, son énergie de pesanteur augmente ou diminue ?'
+      : 'Une bille tombe du haut d’une table : pendant la chute, son énergie cinétique augmente ou diminue ?',
     answer,
     traps,
-    hint: 'Demande-toi ce qui change : la hauteur ou la vitesse ?',
+    hint: monte ? 'L’altitude de la bille baisse.' : 'La bille va de plus en plus vite.',
     steps: [
-      pesanteur
-        ? 'Retiens que la pesanteur dépend de l’altitude.'
-        : 'Retiens que la forme cinétique suit le mouvement.',
-      pesanteur ? 'Observe l’objet : il perd de l’altitude.' : 'Observe l’objet : il prend de la vitesse.',
-      `Écris qu’elle **${bonne}**.`,
+      monte ? 'L’énergie de pesanteur dépend de l’altitude.' : 'L’énergie cinétique est liée au mouvement.',
+      monte ? 'La bille perd de l’altitude.' : 'La bille prend de la vitesse : elle bouge de plus en plus.',
+      `Elle **${monte ? 'diminue' : 'augmente'}**.`,
     ],
     targetSeconds: 35,
   };
 };
 
-const BARRAGE = [
-  'Un lac est retenu en haut d’un barrage.',
-  'L’eau dévale un tuyau et prend de la vitesse.',
-  'Elle fait tourner une turbine qui permet de produire du courant.',
-] as const;
-
-const DOCS: readonly { titre: string; lignes: readonly string[]; q: string; de: Forme; vers: Forme; why: string }[] = [
+const DOCS: readonly { titre: string; lignes: readonly string[]; q: string; bonne: string; why: string }[] = [
   {
     titre: 'Un moulin à eau',
     lignes: [
       'Un ruisseau descend d’une colline et tombe sur la roue d’un vieux moulin.',
-      'La roue tourne et fait avancer la grosse pierre qui écrase le blé.',
+      'La roue tourne et fait avancer la meule qui écrase le blé.',
     ],
-    q: 'quand l’eau tombe et prend de la vitesse',
-    de: 'pesanteur',
-    vers: 'cinétique',
-    why: 'Suis l’eau : elle perd de l’altitude et bouge plus vite.',
+    q: 'Quelle conversion d’énergie fait tourner la roue ?',
+    bonne: 'énergie de pesanteur → énergie cinétique',
+    why: 'L’eau perd de l’altitude en tombant et fait bouger la roue.',
   },
   {
     titre: 'Une éolienne',
@@ -268,75 +271,49 @@ const DOCS: readonly { titre: string; lignes: readonly string[]; q: string; de: 
       'Dans la plaine, le vent fait tourner les pales d’une éolienne.',
       'Un câble emporte le courant jusqu’au village.',
     ],
-    q: 'dans l’éolienne',
-    de: 'cinétique',
-    vers: 'électrique',
-    why: 'Suis les pales : leur mouvement permet de produire du courant.',
-  },
-  {
-    titre: 'De l’eau du lac au courant',
-    lignes: BARRAGE,
-    q: 'dans le tuyau',
-    de: 'pesanteur',
-    vers: 'cinétique',
-    why: 'Relis la deuxième ligne : l’eau descend et prend de la vitesse.',
-  },
-  {
-    titre: 'De l’eau du lac au courant',
-    lignes: BARRAGE,
-    q: 'dans la turbine',
-    de: 'cinétique',
-    vers: 'électrique',
-    why: 'Relis la dernière ligne : le mouvement permet de produire du courant.',
-  },
-  {
-    titre: 'Au parc',
-    lignes: ['Lina attend en haut du toboggan.', 'Elle se lance et file vers le bas.'],
-    q: 'pendant la glissade',
-    de: 'pesanteur',
-    vers: 'cinétique',
-    why: 'Observe Lina : elle descend et va de plus en plus vite.',
+    q: 'Quelle conversion d’énergie a lieu dans l’éolienne ?',
+    bonne: 'énergie cinétique → énergie électrique',
+    why: 'Le mouvement des pales est converti en courant.',
   },
 ];
-
-/** Ce qu'on écrit après « énergie » : « de pesanteur » (ou « pesanteur »), « cinétique », « électrique ». */
-const apresEnergie = (f: Forme) =>
-  f === 'pesanteur' ? ['de pesanteur', 'pesanteur'] : [f, f.normalize('NFD').replace(/\p{M}/gu, '')];
 
 const niveau5 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 2) === 0) {
     const juste = ['énergie de pesanteur', 'énergie cinétique', 'énergie électrique'];
     return {
-      prompt: 'Lis le texte. Range les formes d’énergie, du lac jusqu’au courant.',
-      figure: { kind: 'document', title: 'De l’eau du lac au courant', lines: BARRAGE },
+      prompt: 'Lis le texte. Remets dans l’ordre les formes d’énergie, de l’eau du lac à la lampe.',
+      figure: {
+        kind: 'document',
+        title: 'De l’eau du lac à la lampe',
+        lines: [
+          'L’eau d’un lac est retenue en haut d’un barrage.',
+          'Elle dévale un tuyau et fait tourner une turbine.',
+          'Le courant produit voyage dans les fils jusqu’à une lampe.',
+        ],
+      },
       answer: ordre(rng, juste),
-      hint: 'Cherche une forme pour chaque ligne du texte.',
+      hint: 'Haut, mouvement, courant.',
       steps: [
-        'Commence par le lac en hauteur : énergie de pesanteur.',
-        'Suis l’eau qui bouge : énergie cinétique.',
-        'Termine par le courant : énergie **électrique**.',
+        'L’eau en haut : énergie de pesanteur. Elle bouge dans le tuyau : énergie cinétique.',
+        'La turbine produit du courant : énergie électrique.',
+        `Ordre : **${juste.join(' → ')}**.`,
       ],
       targetSeconds: 50,
     };
   }
   const d = rng.pick(DOCS);
+  const { answer, traps } = choice(
+    rng,
+    d.bonne,
+    TOUTES.filter((x) => x !== d.bonne).map((x) => ({ label: x, why: `Ce n’est pas la bonne conversion : ${d.why}` })),
+  );
   return {
-    prompt: `Lis le texte. Complète la conversion qui a lieu ${d.q}.`,
+    prompt: `Lis le texte. ${d.q}`,
     figure: { kind: 'document', title: d.titre, lines: d.lignes },
-    answer: {
-      kind: 'cloze',
-      parts: ['L’énergie ', ' est convertie en énergie ', '.'],
-      blanks: [
-        { mode: 'text', accepted: apresEnergie(d.de) },
-        { mode: 'text', accepted: apresEnergie(d.vers) },
-      ],
-    },
-    hint: 'Écris d’abord la forme du départ, puis celle de l’arrivée.',
-    steps: [
-      'Cherche la forme au départ, puis la forme à l’arrivée.',
-      d.why,
-      `Écris la conversion : **${NOM[d.de]} → ${NOM[d.vers]}**.`,
-    ],
+    answer,
+    traps,
+    hint: 'Une conversion se lit « départ → arrivée » : cherche ce qui bouge et ce qui est produit.',
+    steps: ['On repère la forme d’énergie au départ, puis à l’arrivée.', d.why, `Conversion : **${d.bonne}**.`],
     targetSeconds: 45,
   };
 };
@@ -347,23 +324,14 @@ export const energieQuotidien: Skill = {
   id: 'pcm1-energie-quotidien',
   title: 'L’énergie dans la vie quotidienne',
   levels: 5,
-  version: 2,
+  version: 1,
   lesson: {
     memo: [
-      'L’énergie sert à se chauffer, à se déplacer et à produire de l’électricité.',
-      'Une **conversion d’énergie**, c’est le passage d’une forme d’énergie à une autre.',
-      'Quand une bille tombe, l’**énergie de pesanteur** devient de l’**énergie cinétique**.',
+      'L’énergie sert à se chauffer, à se déplacer et à produire de l’électricité. Elle change souvent de forme : c’est une **conversion d’énergie**.',
+      'Quand un objet tombe, son énergie de pesanteur est convertie en énergie cinétique. Une éolienne convertit le mouvement de ses pales en énergie électrique.',
     ],
     source: `${PROGRAMME} : « au cours de la chute d’un objet, son énergie de pesanteur est convertie en énergie cinétique » ; « conversion d’énergie potentielle en énergie cinétique dans un dispositif mécanique (moulin à eau par exemple) » ; « (chauffage, moyens de transport, production d’électricité, etc.) » ; « Réaliser expérimentalement un dispositif de conversion d’énergie ».`,
     sources: [PROGRAMME],
   },
-  sens: [
-    {
-      type: 'usage',
-      text: 'L’énergie sert au chauffage, aux moyens de transport et à la production d’électricité.',
-      source: PROGRAMME,
-      citation: 'leur utilisation (chauffage, moyens de transport, production d’électricité, etc.)',
-    },
-  ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
 };

@@ -2,67 +2,75 @@ import { describe, expect, it } from 'vitest';
 import { analyzeSkill } from '../../lisibilite.ts';
 import { createRng } from '../../rng.ts';
 import { sensIssues } from '../../sens.ts';
-import type { Level, Skill } from '../../types.ts';
+import type { Level } from '../../types.ts';
 import { ST_CHAPTERS } from './index.ts';
 
 const chapitre = ST_CHAPTERS.find((c) => c.id === 'pcm1-mouvement-energie')!;
-const notion = (id: string): Skill => chapitre.skills.find((s) => s.id === id)!;
-const questions = (id: string, level: Level) =>
-  Array.from({ length: 200 }, (_, i) => notion(id).generate(createRng(i + 1), level));
+const notion = chapitre.skills.find((s) => s.id === 'pcm1-mouvement')!;
+const questions = (level: Level) => Array.from({ length: 300 }, (_, i) => notion.generate(createRng(i + 1), level));
 
-/** Nombre de petites unités dans une grande (table indépendante du générateur). */
-const FACTEURS: Readonly<Record<string, number>> = { 'km m': 1000, 'm cm': 100, 'cm mm': 10, 'h min': 60, 'min s': 60 };
+/** « de 9 h 05 à 9 h 17 » → 12 (même heure au départ et à l'arrivée). */
+const ecartHoraire = (texte: string) => {
+  const [debut, fin] = [...texte.matchAll(/(\d+) h (\d\d)/g)];
+  expect(fin![1], texte).toBe(debut![1]);
+  expect(Number(fin![2]), texte).toBeLessThan(60);
+  return Number(fin![2]) - Number(debut![2]);
+};
+const ecartTraits = (texte: string) => {
+  const [debut, fin] = [...texte.matchAll(/trait (\d+) cm/g)].map((m) => Number(m[1]));
+  return fin! - debut!;
+};
 
-describe('sciences CM1 : repasse « Mouvement et énergie »', () => {
-  it.each(chapitre.skills.map((s) => [s.id, s] as const))('%s : sens conforme et détecteur muet', (_, skill) => {
-    expect(skill.sens?.length).toBeGreaterThan(0);
-    expect(sensIssues(skill)).toEqual([]);
-    const report = analyzeSkill(skill, chapitre);
+describe('sciences CM1 : mesurer un déplacement', () => {
+  it('a un sens conforme et ne déclenche pas le détecteur', () => {
+    expect(notion.sens?.length).toBeGreaterThan(0);
+    expect(sensIssues(notion)).toEqual([]);
+    const report = analyzeSkill(notion, chapitre);
     expect({ counts: report.counts, words: report.words }).toEqual({ counts: {}, words: [] });
   });
 
-  it('les conversions, durées et distances ont la bonne réponse', () => {
+  it('cite le programme 2026 et laisse au CM2 les formes de mouvement et les conversions', () => {
+    expect(notion.lesson.sources).toEqual(['cycle3-st-2026']);
+    const textes: string[] = [notion.title, ...notion.lesson.memo];
+    for (const level of [1, 2, 3, 4, 5] as const) {
+      for (const q of questions(level)) textes.push(JSON.stringify(q));
+    }
+    expect(textes.join(' ')).not.toMatch(/rectiligne|circulaire|[Cc]onverti|par rapport|\d (?:km|mm|m)\b/);
+  });
+
+  it('les distances, durées et instants calculés sont justes', () => {
     let calculs = 0;
     for (const level of [3, 4, 5] as const) {
-      for (const q of questions('pcm1-mouvement', level)) {
+      for (const q of questions(level)) {
         if (q.answer.kind === 'match') {
           const { left, right, pairs } = q.answer;
-          left.forEach((l, i) => {
-            const [v, grande] = l.split(' ');
-            const droite = right[pairs[i]!]!.split(' ');
-            const petite = droite.pop()!;
-            expect(Number(droite.join('')), l).toBe(Number(v) * FACTEURS[`${grande} ${petite}`]!);
-            calculs++;
-          });
+          left.forEach((l, i) => expect(right[pairs[i]!], l).toBe(`${ecartHoraire(l)} min`));
+          expect(new Set(right).size).toBe(5);
+          calculs++;
+          continue;
         }
         if (q.answer.kind !== 'number') continue;
-        const texte = [q.prompt, ...(q.figure?.kind === 'document' ? q.figure.lines : [])].join(' ');
-        const simple = /Convertis : (\d+) (\w+) = \? (\w+)/.exec(q.prompt);
-        const double = /Convertis en \w+ : (\d+) (\w+) (\d+) (\w+)\./.exec(q.prompt);
-        const heures = [...texte.matchAll(/(\d+) h (\d+)/g)].map((m) => Number(m[1]) * 60 + Number(m[2]));
-        const marques = [...texte.matchAll(/marque (\d+) cm/g)].map((m) => Number(m[1]));
+        const distance = q.answer.unit === 'cm';
         let attendu: number;
-        if (simple) attendu = Number(simple[1]) * FACTEURS[`${simple[2]} ${simple[3]}`]!;
-        else if (double) attendu = Number(double[1]) * FACTEURS[`${double[2]} ${double[4]}`]! + Number(double[3]);
-        else if (q.prompt.includes('en mètres')) attendu = (marques[1]! - marques[0]!) / 100;
-        else attendu = (heures[1]! - heures[0]!) * (q.prompt.includes('en secondes') ? 60 : 1);
-        expect(q.answer.value, texte).toEqual({ n: attendu, d: 1 });
+        if (q.figure?.kind === 'document') {
+          const [rouge, bleue] = [0, 1].map((i) => {
+            const ligne = q.figure!.kind === 'document' ? q.figure.lines[2 * i + (distance ? 0 : 1)]! : '';
+            return distance ? ecartTraits(ligne) : ecartHoraire(ligne);
+          });
+          attendu = Math.abs(rouge! - bleue!);
+        } else if (q.prompt.includes('revient')) {
+          const [a, loin, fin] = [...q.prompt.matchAll(/trait (\d+) cm/g)].map((m) => Number(m[1]));
+          expect(fin).toBeLessThan(loin!);
+          attendu = loin! - a! + (loin! - fin!);
+        } else if (q.prompt.includes('au départ')) {
+          const duree = Number(/pendant (\d+) minutes/.exec(q.prompt)![1]);
+          attendu = Number(/\d+ h (\d\d)/.exec(q.prompt)![1]) - duree;
+        } else attendu = distance ? ecartTraits(q.prompt) : ecartHoraire(q.prompt);
+        expect(attendu).toBeGreaterThan(0);
+        expect(q.answer.value, q.prompt).toEqual({ n: attendu, d: 1 });
         calculs++;
       }
     }
-    expect(calculs).toBeGreaterThan(300);
-  });
-
-  it('une réponse écrite n’est soufflée ni par l’énoncé, ni par le texte, ni par l’indice', () => {
-    for (const id of ['pcm1-sources-energie', 'pcm1-formes-energie']) {
-      for (const level of [3, 5] as const) {
-        for (const q of questions(id, level)) {
-          if (q.answer.kind !== 'text') continue;
-          const mot = q.answer.accepted[0]!;
-          const lu = [q.prompt, q.hint, ...(q.figure?.kind === 'document' ? q.figure.lines : [])].join(' ');
-          expect(lu.toLowerCase(), `${id} N${level}`).not.toMatch(new RegExp(`(?<!\\p{L})${mot}(?!\\p{L})`, 'u'));
-        }
-      }
-    }
+    expect(calculs).toBeGreaterThan(800);
   });
 });

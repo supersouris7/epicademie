@@ -11,10 +11,10 @@ type Cle = 'soleil' | 'vent' | 'eau' | 'bois' | 'charbon' | 'petrole';
 interface Source {
   readonly nom: string;
   readonly accepte: readonly string[];
-  /** Scène où cette source est reconnaissable sans ambiguïté, sans la nommer. */
+  /** Scène où cette source est reconnaissable sans ambiguïté. */
   readonly scene: string;
   readonly scene2: string;
-  /** Appareil ou lieu qui montre cette source, sans la nommer. */
+  /** Appareil ou lieu qui l'utilise. */
   readonly appareil: string;
   readonly regle: string;
 }
@@ -22,50 +22,50 @@ interface Source {
 const SOURCES: Record<Cle, Source> = {
   soleil: {
     nom: 'le Soleil',
-    accepte: ['soleil', 'le soleil', 'du soleil', 'lumière du soleil', 'la lumière du soleil'],
+    accepte: ['soleil', 'le soleil'],
     scene: 'Des panneaux posés sur un toit reçoivent la lumière du ciel.',
-    scene2: 'Une calculatrice sans pile fonctionne avec la lumière du jour.',
-    appareil: 'Des panneaux qui captent la lumière du jour',
+    scene2: 'Une calculatrice solaire fonctionne sans pile, avec la lumière de la fenêtre.',
+    appareil: 'Un panneau solaire',
     regle: 'il envoie sa lumière à la Terre',
   },
   vent: {
     nom: 'le vent',
-    accepte: ['vent', 'le vent', 'du vent'],
+    accepte: ['vent', 'le vent'],
     scene: 'Les grandes pales d’une éolienne tournent parce que l’air bouge.',
-    scene2: 'Un voilier avance sans moteur, et sa voile se gonfle.',
+    scene2: 'Un voilier avance sans moteur, poussé par l’air qui souffle dans sa voile.',
     appareil: 'Une éolienne',
     regle: 'c’est de l’air qui se déplace',
   },
   eau: {
     nom: 'l’eau',
-    accepte: ['eau', 'l’eau', 'de l’eau', 'rivière', 'la rivière', 'eau de la rivière', 'l’eau de la rivière'],
-    scene: 'Derrière un barrage, un lac se vide dans un tuyau et fait tourner une turbine.',
-    scene2: 'Une rivière pousse la grande roue d’un vieux moulin.',
-    appareil: 'Un barrage avec sa turbine',
+    accepte: ['eau', 'l’eau'],
+    scene: 'Dans un barrage, l’eau tombe de haut et fait tourner une turbine.',
+    scene2: 'L’eau d’une rivière pousse la roue d’un vieux moulin.',
+    appareil: 'Un moulin à eau',
     regle: 'elle coule ou elle tombe et fait tourner une roue',
   },
   bois: {
     nom: 'le bois',
-    accepte: ['bois', 'le bois', 'du bois'],
+    accepte: ['bois', 'le bois'],
     scene: 'On fait brûler des bûches dans un poêle pour chauffer la maison.',
-    scene2: 'Autour du feu de camp, on ajoute des branches pour garder la chaleur.',
+    scene2: 'Autour du feu de camp, on ajoute des branches pour qu’il continue de chauffer.',
     appareil: 'Un poêle à bûches',
     regle: 'il vient des arbres et on le brûle',
   },
   charbon: {
     nom: 'le charbon',
-    accepte: ['charbon', 'le charbon', 'du charbon', 'houille', 'la houille', 'de la houille'],
-    scene: 'Dans une ancienne usine, on brûle des morceaux de roche noire sortis d’une mine.',
-    scene2: 'La locomotive d’un vieux train brûle de la roche noire sortie d’une mine.',
-    appareil: 'Un fourneau qui brûle une roche noire',
+    accepte: ['charbon', 'le charbon'],
+    scene: 'Dans une ancienne centrale, on brûle des morceaux de roche noire sortis d’une mine.',
+    scene2: 'Autrefois, la locomotive d’un train à vapeur brûlait de la roche noire sortie d’une mine.',
+    appareil: 'Une centrale à charbon',
     regle: 'c’est une roche noire, sortie d’une mine, que l’on brûle',
   },
   petrole: {
     nom: 'le pétrole',
-    accepte: ['pétrole', 'le pétrole', 'du pétrole', 'petrole', 'le petrole', 'du petrole'],
-    scene: 'Une plate-forme pompe un liquide noir très profond sous la mer.',
-    scene2: 'Dans une usine, un liquide noir pompé sous terre est transformé en essence.',
-    appareil: 'Un puits qui pompe un liquide noir',
+    accepte: ['pétrole', 'le pétrole', 'petrole', 'le petrole'],
+    scene: 'Une plate-forme pompe un liquide noir très profond sous le sol ou sous la mer.',
+    scene2: 'Dans une raffinerie, un liquide noir pompé sous terre est transformé en carburant.',
+    appareil: 'Un puits de pétrole',
     regle: 'c’est un liquide noir pompé sous terre',
   },
 };
@@ -74,44 +74,23 @@ const CLES = Object.keys(SOURCES) as Cle[];
 const sans = (c: Cle) => CLES.filter((x) => x !== c);
 const faux = (x: Cle) => ({
   label: SOURCES[x].nom,
-  why: `Pas encore. Compare avec ${SOURCES[x].nom} : ${SOURCES[x].regle}. Vois-tu cela ici ?`,
+  why: `Rien n’indique ${SOURCES[x].nom} ici (${SOURCES[x].regle}).`,
 });
-
-/** Explication par étapes d'une scène : la dernière bulle donne la réponse. */
-const etapes = (c: Cle) => [
-  'Cherche dans la scène ce qui apporte l’énergie.',
-  `Repère l’indice : ${SOURCES[c].regle}.`,
-  `Choisis la source d’énergie : **${SOURCES[c].nom}**.`,
-];
-
-const INDICE = 'Cherche ce qui brille, souffle, coule, brûle ou se pompe.';
-
-/** Réponses proches mais incomplètes : on nomme l'indice, pas la source. */
-const PROCHES: Partial<Record<Cle, readonly [readonly string[], string]>> = {
-  soleil: [['lumière', 'la lumière'], 'Pas encore : d’où vient cette lumière ?'],
-  vent: [['air', 'l’air'], 'Pas encore : quel nom donne-t-on à l’air qui bouge ?'],
-  eau: [['lac', 'le lac'], 'Pas encore : de quoi le lac est-il rempli ?'],
-};
-
-/** Erreurs typiques en saisie : le nom d'une autre source, ou une réponse trop proche. */
-const erreurs = (c: Cle) => {
-  const [mots, why] = PROCHES[c] ?? [[], ''];
-  return [
-    ...mots.map((t) => [t, why] as const),
-    ...sans(c).flatMap((x) => [SOURCES[x].accepte[0] ?? '', SOURCES[x].nom].map((t) => [t, faux(x).why] as const)),
-  ];
-};
 
 const niveau1 = (rng: Rng): QuestionDraft => {
   const c = rng.pick(CLES);
   const autres = rng.shuffle(sans(c)).slice(0, 2);
   const { answer, traps } = choice(rng, SOURCES[c].nom, autres.map(faux));
   return {
-    prompt: `${SOURCES[c].scene} Choisis la source d’énergie.`,
+    prompt: `${SOURCES[c].scene} Quelle est la source d’énergie ?`,
     answer,
     traps,
-    hint: INDICE,
-    steps: etapes(c),
+    hint: 'Cherche le mot-clé de la scène : lumière, air qui bouge, eau, bûches, roche noire ou liquide noir.',
+    steps: [
+      'Une source d’énergie, c’est ce dont on tire de l’énergie.',
+      `Ici, ${SOURCES[c].regle}.`,
+      `Source d’énergie : **${SOURCES[c].nom}**.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -120,16 +99,16 @@ const niveau2 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
     const trois = rng.shuffle(CLES).slice(0, 3);
     return {
-      prompt: `Associe chaque source à son exemple : ${trois.map((c) => SOURCES[c].nom).join(', ')}.`,
+      prompt: `Associe chaque source d’énergie à ce qui l’utilise : ${trois.map((c) => SOURCES[c].nom).join(', ')}.`,
       answer: association(
         rng,
         trois.map((c) => [SOURCES[c].nom, SOURCES[c].appareil] as const),
       ),
-      hint: 'Commence par la paire la plus facile. Termine avec ce qui reste.',
+      hint: 'Commence par la source qui t’évoque tout de suite un appareil, puis termine par élimination.',
       steps: [
-        'Lis chaque exemple et cherche ce qu’il reçoit.',
-        'Relie d’abord la paire dont tu es sûr.',
-        'Termine en reliant chaque source à **son** exemple.',
+        'Chaque appareil utilise une source précise.',
+        'On relie ce que l’appareil reçoit : lumière, air, eau, bûches, roche noire ou liquide noir.',
+        'Chaque source est reliée à **son** appareil.',
       ],
       targetSeconds: 45,
     };
@@ -137,11 +116,15 @@ const niveau2 = (rng: Rng): QuestionDraft => {
   const c = rng.pick(CLES);
   const { answer, traps } = choice(rng, SOURCES[c].nom, rng.shuffle(sans(c)).slice(0, 3).map(faux));
   return {
-    prompt: `${SOURCES[c].scene2} Choisis la source d’énergie utilisée.`,
+    prompt: `${SOURCES[c].scene2} Quelle source d’énergie est utilisée ?`,
     answer,
     traps,
-    hint: 'Repère ce qui fait avancer, tourner ou chauffer dans la scène.',
-    steps: etapes(c),
+    hint: 'Repère ce qui fait avancer ou chauffer l’objet dans la scène.',
+    steps: [
+      'On repère ce qui apporte l’énergie dans la scène.',
+      `Ici, ${SOURCES[c].regle}.`,
+      `Source d’énergie : **${SOURCES[c].nom}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -159,34 +142,39 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       : [
           'L’eau est retenue en haut d’un barrage',
           'L’eau descend et fait tourner une turbine',
-          'La turbine permet de produire de l’électricité',
+          'La centrale produit de l’électricité',
           'Une lampe s’allume dans une maison',
         ];
     return {
       prompt: eolien
-        ? 'Range les étapes, du vent jusqu’à la lampe.'
-        : 'Range les étapes, de l’eau du barrage jusqu’à la lampe.',
+        ? 'Du vent jusqu’à la lampe, remets les étapes dans l’ordre.'
+        : 'De l’eau du barrage jusqu’à la lampe, remets les étapes dans l’ordre.',
       answer: ordre(rng, juste),
-      hint: 'Pars de la source d’énergie. Finis par l’appareil qui s’allume.',
-      steps: [
-        'Cherche la source d’énergie : place-la en premier.',
-        'Suis ensuite la machine qui tourne et produit du courant.',
-        'Termine par la lampe : chaque étape est à **sa** place.',
-      ],
+      hint: 'Pars de la source d’énergie et finis par l’appareil qui s’allume.',
+      steps: ['On suit l’énergie depuis sa source jusqu’à l’appareil.', `Ordre : **${juste.join(' → ')}**.`],
       targetSeconds: 40,
     };
   }
   const c = rng.pick(CLES);
-  const { answer, traps } = saisie(SOURCES[c].accepte, erreurs(c));
+  const { answer, traps } = saisie(
+    SOURCES[c].accepte,
+    sans(c).map(
+      (x) =>
+        [
+          SOURCES[x].accepte[SOURCES[x].accepte.length - 1] ?? '',
+          `Rien n’indique ${SOURCES[x].nom} ici (${SOURCES[x].regle}).`,
+        ] as const,
+    ),
+  );
   return {
     prompt: `${SOURCES[c].scene2} Écris le nom de la source d’énergie.`,
     answer,
     traps,
-    hint: INDICE,
+    hint: 'Pense à ce qui apporte l’énergie : de la lumière, de l’air, de l’eau, ou quelque chose que l’on brûle ou que l’on pompe.',
     steps: [
-      'Cherche dans la scène ce qui apporte l’énergie.',
-      `Repère l’indice : ${SOURCES[c].regle}.`,
-      `Écris la source d’énergie : **${SOURCES[c].nom}**.`,
+      'On repère ce qui apporte l’énergie dans la scène.',
+      `Ici, ${SOURCES[c].regle}.`,
+      `Source d’énergie : **${SOURCES[c].nom}**.`,
     ],
     targetSeconds: 30,
   };
@@ -196,129 +184,98 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
     const cinq = rng.shuffle(CLES).slice(0, 5);
     return {
-      prompt: `Associe chaque source à sa description : ${cinq.map((c) => SOURCES[c].nom).join(', ')}.`,
+      prompt: `Relie chaque source d’énergie à ce qui la décrit le mieux : ${cinq.map((c) => SOURCES[c].nom).join(', ')}.`,
       answer: association(
         rng,
         cinq.map((c) => [SOURCES[c].nom, SOURCES[c].regle.replace(/^./, (m) => m.toUpperCase())] as const),
       ),
-      hint: 'Pour les roches et les liquides, compare la forme et l’origine.',
+      hint: 'Les trois sources que l’on brûle ou que l’on pompe se ressemblent : cherche la couleur et l’origine.',
       steps: [
-        'Lis les cinq descriptions en entier.',
-        'Relie d’abord les sources que tu reconnais tout de suite.',
-        'Compare celles qui restent : relie chaque source à **sa** description.',
+        'Chaque source a un trait qui la distingue des autres.',
+        'On élimine les descriptions que l’on est sûr d’avoir reconnues.',
+        'Chaque source est reliée à **sa** description.',
       ],
       targetSeconds: 60,
     };
   }
-  const phrase = rng.pick([
-    ['Regarde le ciel du jour : on y voit briller le ', '. Son énergie nous arrive par la ', ' qui éclaire.'],
-    ['La Terre reçoit de l’énergie du ', '. Cette énergie arrive avec la ', ' qui nous éclaire.'],
-    ['Un panneau sur le toit capte l’énergie du ', '. Il la reçoit par la ', ' qui l’éclaire.'],
-  ] as const);
   return {
-    prompt: 'Complète les deux phrases.',
+    prompt: 'Complète la phrase.',
     answer: {
       kind: 'cloze',
-      parts: [...phrase],
+      parts: ['La Terre reçoit de l’énergie du ', ' par la ', ' qu’il émet.'],
       blanks: [
         { mode: 'text', accepted: ['soleil'] },
         { mode: 'text', accepted: ['lumière', 'lumiere'] },
       ],
     },
-    hint: 'Pense à ce qui brille dans le ciel pendant la journée.',
+    hint: 'C’est l’astre qui éclaire le jour et qui chauffe la Terre.',
     steps: [
-      'Cherche ce qui brille dans le ciel le jour.',
-      'Pense à ce qu’il envoie jusqu’à nous pour éclairer.',
-      'Écris les deux mots : **Soleil**, puis **lumière**.',
+      'Sans cet astre, la Terre serait noire et glacée.',
+      'Il envoie son énergie jusqu’à nous en émettant de la lumière.',
+      'La Terre reçoit de l’énergie du **Soleil** par la **lumière** qu’il émet.',
     ],
     targetSeconds: 30,
   };
 };
 
-const RECITS: readonly { c: Cle; titre: string; lignes: readonly string[]; q: string; pourquoi: string }[] = [
+const RECITS: readonly { c: Cle; titre: string; lignes: readonly string[]; pourquoi: string }[] = [
   {
     c: 'vent',
     titre: 'Sur la colline',
     lignes: [
-      'Sous un ciel gris, trois grandes éoliennes tournent sur la colline.',
-      'Les jours très calmes, elles s’arrêtent.',
+      'Sur la colline, trois grandes éoliennes tournent lentement.',
+      'Quand l’air ne bouge pas, elles s’arrêtent.',
       'Le courant qu’elles produisent part vers le village.',
     ],
-    q: 'Quelle source d’énergie fait tourner les éoliennes ?',
-    pourquoi: 'Relie les jours calmes à l’arrêt : il faut de l’air qui bouge.',
+    pourquoi: 'Les éoliennes tournent quand l’air bouge : elles utilisent le vent.',
   },
   {
     c: 'eau',
     titre: 'Dans la vallée',
     lignes: [
-      'Un grand mur de béton retient un grand lac.',
-      'Le lac se vide un peu dans un tuyau qui mène à une turbine.',
-      'Au-dessus de la vallée, le Soleil brille.',
+      'Un grand mur de béton retient l’eau du lac.',
+      'Une partie de l’eau descend dans un tuyau et fait tourner une turbine.',
+      'Plus l’eau tombe de haut, plus la turbine tourne fort.',
     ],
-    q: 'Quelle source d’énergie fait tourner la turbine ?',
-    pourquoi: 'Suis le tuyau : c’est le lac qui arrive sur la turbine.',
+    pourquoi: 'C’est l’eau qui tombe qui fait tourner la turbine : la source est l’eau.',
   },
   {
     c: 'bois',
     titre: 'Au chalet',
     lignes: [
-      'Dehors, le vent souffle fort.',
       'Chaque soir, on met des bûches dans la cheminée.',
       'Les flammes chauffent toute la pièce.',
+      'Le matin, il reste de la cendre grise.',
     ],
-    q: 'Quelle source d’énergie chauffe la pièce ?',
-    pourquoi: 'Cherche ce qui brûle : les bûches viennent des arbres.',
+    pourquoi: 'Les bûches viennent des arbres : on brûle du bois pour se chauffer.',
   },
   {
     c: 'soleil',
     titre: 'Sur le toit de l’école',
     lignes: [
-      'Des panneaux sont posés sur le toit, près d’une petite rivière.',
+      'Des panneaux sont posés sur le toit, face au ciel.',
       'Par temps clair, ils reçoivent beaucoup de lumière.',
       'Quand le ciel est très sombre, ils produisent moins.',
     ],
-    q: 'Quelle source d’énergie fait fonctionner les panneaux ?',
-    pourquoi: 'Observe : les panneaux produisent selon la lumière du ciel.',
-  },
-  {
-    c: 'charbon',
-    titre: 'La vieille locomotive',
-    lignes: [
-      'La locomotive longe un lac.',
-      'Le chauffeur jette dans le feu des morceaux de roche noire.',
-      'Cette roche vient d’une mine.',
-    ],
-    q: 'Quelle source d’énergie fait avancer la locomotive ?',
-    pourquoi: 'Cherche ce qui brûle dans le feu : une roche noire.',
-  },
-  {
-    c: 'petrole',
-    titre: 'Au large',
-    lignes: [
-      'Le vent secoue une plate-forme en pleine mer.',
-      'Ses tuyaux descendent très profond sous le fond de la mer.',
-      'Ils remontent un liquide noir et épais.',
-    ],
-    q: 'Quelle source d’énergie la plate-forme va-t-elle chercher ?',
-    pourquoi: 'Regarde ce qui remonte dans les tuyaux : un liquide noir.',
+    pourquoi: 'Les panneaux fonctionnent grâce à la lumière du ciel : la source est le Soleil.',
   },
 ];
 
 const niveau5 = (rng: Rng): QuestionDraft => {
   const t = rng.pick(RECITS);
-  const { answer, traps } = saisie(SOURCES[t.c].accepte, erreurs(t.c));
+  const { answer, traps } = choice(rng, SOURCES[t.c].nom, rng.shuffle(sans(t.c)).slice(0, 3).map(faux));
   return {
-    prompt: `Lis le texte. ${t.q} Écris son nom.`,
+    prompt: 'Lis le texte. Quelle source d’énergie est utilisée ?',
     figure: { kind: 'document', title: t.titre, lines: t.lignes },
     answer,
     traps,
-    hint: 'Attention : le texte parle aussi de choses qui ne servent pas ici.',
+    hint: 'Relève dans le texte ce qui apporte l’énergie : lumière, air, eau qui tombe, bûches…',
     steps: [
-      'Relis la question pour savoir quelle machine ou quel feu observer.',
+      'On cherche dans le texte ce qui apporte l’énergie.',
       t.pourquoi,
-      `Écris la source d’énergie : **${SOURCES[t.c].nom}**.`,
+      `Source d’énergie : **${SOURCES[t.c].nom}**.`,
     ],
-    targetSeconds: 45,
+    targetSeconds: 40,
   };
 };
 
@@ -328,24 +285,14 @@ export const sourcesEnergie: Skill = {
   id: 'pcm1-sources-energie',
   title: 'Les sources d’énergie',
   levels: 5,
-  version: 2,
+  version: 1,
   lesson: {
     memo: [
-      'Une **source d’énergie**, c’est ce dont on tire de l’**énergie**.',
-      'Cherche ce qui l’apporte : le Soleil, le vent, l’eau, le bois, le charbon ou le pétrole.',
-      'La Terre reçoit de l’énergie du Soleil grâce à la lumière qu’il envoie.',
+      'Une **source d’énergie**, c’est ce dont on tire de l’**énergie** : le Soleil, le vent, l’eau, le bois, le charbon, le pétrole. Une éolienne utilise le vent, un barrage utilise l’eau !',
+      'Le Soleil joue un rôle essentiel : la Terre reçoit de l’énergie du Soleil par la lumière qu’il émet. Cette énergie est importante pour la vie sur Terre et pour les activités humaines.',
     ],
     source: `${PROGRAMME} : « différentes ressources en énergie (Soleil, eau, vent, pétrole, bois, charbon, dihydrogène, combustible nucléaire (uranium), etc.) » ; « L’importance de l’énergie reçue du Soleil pour la vie sur Terre et pour les activités humaines est mentionnée » ; « la Terre reçoit de l’énergie du Soleil par la lumière qu’il émet ».`,
     sources: [PROGRAMME],
   },
-  sens: [
-    {
-      type: 'savais-tu',
-      text: 'L’énergie reçue du Soleil est importante pour la vie sur Terre !',
-      source: PROGRAMME,
-      citation:
-        'L’importance de l’énergie reçue du Soleil pour la vie sur Terre et pour les activités humaines est mentionnée.',
-    },
-  ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
 };

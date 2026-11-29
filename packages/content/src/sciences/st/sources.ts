@@ -7,10 +7,18 @@ export const SOURCES: readonly Source[] = [
   tlfi('vent', 'vent', 'vent'),
   tlfi('maree', 'marée', 'mar%C3%A9e'),
   academie('fossile', 'fossile'),
-  { ...academie('cinetique', 'cinétique'), consultedOn: '2026-11-29' },
   { ...academie('gaz', 'gaz'), consultedOn: '2026-11-28' },
   academie('charbon', 'charbon'),
   academie('petrole', 'pétrole'),
+  {
+    id: 'cycle3-st-2026',
+    title:
+      'Programme de sciences et technologie du cycle 3 (arrêté du 5 juin 2026, BO n° 24 du 11 juin 2026, annexe 2)',
+    publisher: 'Ministère de l’Éducation nationale (BOEN)',
+    url: 'https://www.education.gouv.fr/sites/default/files/document/bulletin-officiel-ndeg-24-du-11-juin-2026-519026.pdf',
+    textDate: '2026-06-11',
+    consultedOn: '2026-11-29',
+  },
   {
     id: 'ecologie-energies-renouvelables',
     title: '« Les énergies renouvelables »',

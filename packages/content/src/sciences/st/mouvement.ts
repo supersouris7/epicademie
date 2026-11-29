@@ -2,350 +2,288 @@ import { choice, num, traps } from '../../build.ts';
 import { r } from '../../rational.ts';
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Skill } from '../../types.ts';
-import { PROGRAMME } from './donnees.ts';
-import { association, saisie } from './outils.ts';
+import { association } from './outils.ts';
 
-// ——— Décrire un mouvement : forme, point de vue, distance, durée, conversions (programme du cycle 3) ———
+// ——— Mesurer un déplacement : distance et durée (programme 2026, CM1 ; conversions et formes de mouvement au CM2) ———
 
-const DROITE = 'en ligne droite (rectiligne)';
-const CERCLE = 'en cercle (circulaire)';
-const IMMOBILE = 'il ne bouge pas';
+const PROGRAMME = 'cycle3-st-2026';
 
-const CAS: readonly { scene: string; bon: string; why: string }[] = [
-  {
-    scene: 'Un train roule sur une voie toute droite, par rapport au quai.',
-    bon: DROITE,
-    why: 'Par rapport au quai, le train avance tout droit.',
-  },
-  {
-    scene: 'Un point peint sur une toupie tourne, par rapport à son axe.',
-    bon: CERCLE,
-    why: 'Autour de l’axe, le point dessine un rond.',
-  },
-  {
-    scene: 'Une bille suit une règle droite, par rapport au sol.',
-    bon: DROITE,
-    why: 'Par rapport au sol, la bille avance tout droit.',
-  },
-  {
-    scene: 'Le bout d’une aiguille d’horloge avance, par rapport au centre du cadran.',
-    bon: CERCLE,
-    why: 'Autour du centre, le bout de l’aiguille dessine un rond.',
-  },
-  {
-    scene: 'Un ascenseur monte bien droit, par rapport à l’immeuble.',
-    bon: DROITE,
-    why: 'Par rapport à l’immeuble, l’ascenseur monte tout droit.',
-  },
-  {
-    scene: 'Une cabine de grande roue tourne, par rapport au centre de la roue.',
-    bon: CERCLE,
-    why: 'Autour du centre, la cabine dessine un rond.',
-  },
+const DISTANCE = 'un mètre';
+const DUREE = 'un chronomètre';
+const MASSE = 'une balance';
+const THERMOMETRE = 'un thermomètre';
+
+const BESOINS: readonly { scene: string; bon: typeof DISTANCE | typeof DUREE }[] = [
+  { scene: 'Lou veut savoir quelle longueur sa petite voiture a parcourue.', bon: DISTANCE },
+  { scene: 'Sam veut savoir quelle longueur sa bille a parcourue.', bon: DISTANCE },
+  { scene: 'En sport, Nina mesure la distance entre le départ et l’arrivée.', bon: DISTANCE },
+  { scene: 'La classe veut connaître la longueur du trajet d’un robot.', bon: DISTANCE },
+  { scene: 'Lou veut savoir combien de temps roule sa petite voiture.', bon: DUREE },
+  { scene: 'Sam veut savoir combien de temps sa bille met pour arriver.', bon: DUREE },
+  { scene: 'En sport, Nina mesure le temps de sa course.', bon: DUREE },
+  { scene: 'La classe veut connaître la durée du trajet d’un robot.', bon: DUREE },
 ];
 
+const ROLE: Readonly<Record<string, string>> = {
+  [DISTANCE]: 'un mètre mesure une longueur',
+  [DUREE]: 'un chronomètre mesure un temps',
+  [MASSE]: 'une balance mesure une masse',
+  [THERMOMETRE]: 'un thermomètre mesure une température',
+};
+
 const niveau1 = (rng: Rng): QuestionDraft => {
-  const c = rng.pick(CAS);
+  const c = rng.pick(BESOINS);
+  const autre = c.bon === DISTANCE ? DUREE : DISTANCE;
   const { answer, traps: tr } = choice(
     rng,
     c.bon,
-    [DROITE, CERCLE, IMMOBILE]
-      .filter((x) => x !== c.bon)
-      .map((x) => ({
-        label: x,
-        why: x === IMMOBILE ? 'Pas encore : par rapport à ce repère, l’objet change de place.' : `Pas encore. ${c.why}`,
-      })),
+    [autre, rng.pick([MASSE, THERMOMETRE])].map((x) => ({
+      label: x,
+      why: `Pas encore : ${ROLE[x]}. Cherche ce qu’on veut savoir ici.`,
+    })),
   );
   return {
-    prompt: `${c.scene} Choisis son mouvement.`,
+    prompt: `${c.scene} Choisis le bon instrument.`,
     answer,
     traps: tr,
-    hint: 'Imagine le trait laissé par l’objet : droit ou rond ?',
+    hint: 'Demande-toi : veut-on une longueur ou un temps ?',
     steps: [
-      'Imagine le trait que l’objet laisse derrière lui.',
-      `Regarde ce trait. ${c.why}`,
-      `Choisis le mouvement : **${c.bon}**.`,
+      'Cherche ce qu’on veut savoir : une longueur ou un temps.',
+      `Retiens ceci : ${ROLE[c.bon]}.`,
+      `Choisis l’instrument : **${c.bon}**.`,
     ],
     targetSeconds: 20,
   };
 };
 
-const FIXE = 'ne bouge pas';
-const TOUT_DROIT = 'avance en ligne droite';
-const EN_ROND = 'tourne en cercle';
-
-const POINTS_DE_VUE: readonly { q: string; sujet: 'tu' | 'il' | 'elle'; bon: string; why: string }[] = [
-  {
-    q: 'Tu es assis dans un train sur une voie droite. Par rapport au quai, que fais-tu ?',
-    sujet: 'tu',
-    bon: TOUT_DROIT,
-    why: 'Le train s’éloigne tout droit du quai, et toi aussi.',
-  },
-  {
-    q: 'Tu es assis dans un train qui roule. Par rapport à ton voisin assis, que fais-tu ?',
-    sujet: 'tu',
-    bon: FIXE,
-    why: 'Ton voisin voyage avec toi : tu restes à la même place près de lui.',
-  },
-  {
-    q: 'Un manège tourne. Par rapport au centre du manège, que fait Lou, assise sur un cheval ?',
-    sujet: 'elle',
-    bon: EN_ROND,
-    why: 'Lou fait le tour du centre.',
-  },
-  {
-    q: 'Un manège tourne. Par rapport à son cheval, que fait Lou, bien assise dessus ?',
-    sujet: 'elle',
-    bon: FIXE,
-    why: 'Lou reste toujours à la même place sur son cheval.',
-  },
-  {
-    q: 'Un ascenseur monte. Par rapport à l’immeuble, que fait le sac posé dedans ?',
-    sujet: 'il',
-    bon: TOUT_DROIT,
-    why: 'Le sac monte tout droit avec l’ascenseur.',
-  },
-  {
-    q: 'Un ascenseur monte. Par rapport au sol de l’ascenseur, que fait le sac posé dessus ?',
-    sujet: 'il',
-    bon: FIXE,
-    why: 'Le sac reste à la même place sur le sol de l’ascenseur.',
-  },
+const MOBILES = [
+  { nom: 'La bille', masse: 20 },
+  { nom: 'Le robot', masse: 300 },
+  { nom: 'La petite voiture', masse: 100 },
 ];
 
-/** « tu avances en ligne droite », « elle ne bouge pas »… */
-const conjugue = (sujet: 'tu' | 'il' | 'elle', verbe: string) =>
-  `${sujet} ${sujet === 'tu' ? verbe.replace(/^(ne bouge|avance|tourne)/, '$1s') : verbe}`;
+const CIBLES = [
+  {
+    cle: 'distance',
+    demande: 'la distance parcourue',
+    indice: 'Une distance parcourue est une longueur.',
+    cherche: 'Cherche une longueur, par exemple en centimètres.',
+  },
+  {
+    cle: 'duree',
+    demande: 'la durée du déplacement',
+    indice: 'Une durée dit pendant combien de temps l’objet roule.',
+    cherche: 'Cherche un temps qui passe, du début à la fin.',
+  },
+  {
+    cle: 'instant',
+    demande: 'l’instant de départ',
+    indice: 'Un instant dit à quelle heure une chose arrive.',
+    cherche: 'Cherche une heure précise, au moment du départ.',
+  },
+] as const;
 
 const niveau2 = (rng: Rng): QuestionDraft => {
-  const c = rng.pick(POINTS_DE_VUE);
-  const bon = conjugue(c.sujet, c.bon);
+  const m = rng.pick(MOBILES);
+  const cible = rng.pick(CIBLES);
+  const phrases = {
+    distance: `${m.nom} parcourt ${rng.int(3, 9) * 10} cm.`,
+    duree: `${m.nom} roule pendant ${rng.int(4, 20)} secondes.`,
+    instant: `${m.nom} part à ${rng.int(9, 15)} h ${rng.pick([10, 15, 20, 25])}.`,
+    masse: `${m.nom} pèse ${m.masse} grammes.`,
+  };
+  const pourquoi = {
+    distance: 'Pas encore : cette phrase donne une longueur, donc une distance.',
+    duree: 'Pas encore : cette phrase donne un temps qui passe, donc une durée.',
+    instant: 'Pas encore : cette phrase donne une heure précise, donc un instant.',
+    masse: 'Pas encore : cette phrase donne une masse, pas un déplacement.',
+  };
+  const bonne = phrases[cible.cle];
   const { answer, traps: tr } = choice(
     rng,
-    bon,
-    [FIXE, TOUT_DROIT, EN_ROND]
-      .filter((x) => x !== c.bon)
-      .map((x) => ({ label: conjugue(c.sujet, x), why: `Pas encore. ${c.why}` })),
+    bonne,
+    (['distance', 'duree', 'instant', 'masse'] as const)
+      .filter((k) => k !== cible.cle)
+      .map((k) => ({ label: phrases[k], why: pourquoi[k] })),
   );
   return {
-    prompt: c.q,
+    prompt: `Choisis la phrase qui donne ${cible.demande}.`,
     answer,
     traps: tr,
-    hint: 'Regarde le repère après « par rapport à ». Bouge-t-il avec l’objet ?',
-    steps: [
-      'Repère les mots après « par rapport à » : c’est le point de vue.',
-      `Compare avec ce repère. ${c.why}`,
-      `Choisis la réponse : **${bon}**.`,
-    ],
+    hint: cible.indice,
+    steps: ['Lis les quatre phrases en entier.', cible.cherche, `Choisis cette phrase : **${bonne}**`],
     targetSeconds: 30,
   };
 };
 
-const TEMPS = [
-  { q: 'Un robot part à 9 h 10 et s’arrête à 9 h 35.', depart: 10, arrivee: 35 },
-  { q: 'Un escargot mécanique part à 14 h 05 et s’arrête à 14 h 20.', depart: 5, arrivee: 20 },
-  { q: 'Une voiture télécommandée part à 11 h 15 et s’arrête à 11 h 50.', depart: 15, arrivee: 50 },
-];
+/** « 9 h 05 » */
+const heure = (h: number, m: number) => `${h} h ${String(m).padStart(2, '0')}`;
+
+const OBJETS = ['Un robot', 'Une petite voiture', 'Un train en bois', 'Une bille'] as const;
 
 const niveau3 = (rng: Rng): QuestionDraft => {
-  const t = rng.int(0, 2);
-  if (t === 0) {
-    const c = rng.pick(CAS);
-    const mot = c.bon === DROITE ? 'rectiligne' : 'circulaire';
-    const autre = c.bon === DROITE ? 'circulaire' : 'rectiligne';
-    const { answer, traps: tr } = saisie(
-      [mot, `mouvement ${mot}`, `un mouvement ${mot}`],
-      [autre, `mouvement ${autre}`].map((x) => [x, `Pas encore. ${c.why}`] as const),
-    );
+  const objet = rng.pick(OBJETS);
+  if (rng.int(0, 1) === 0) {
+    const a = rng.int(2, 6) * 5;
+    const d = rng.int(15, 60);
+    const b = a + d;
     return {
-      prompt: `${c.scene} Écris le bon mot : rectiligne ou circulaire ?`,
-      answer,
-      traps: tr,
-      hint: 'Imagine le trait laissé par l’objet : droit ou rond ?',
-      steps: [
-        'Imagine le trait que l’objet laisse derrière lui.',
-        `Regarde ce trait. ${c.why}`,
-        `Écris le mot : **${mot}**.`,
-      ],
-      targetSeconds: 25,
-    };
-  }
-  if (t === 1) {
-    const x = rng.pick(TEMPS);
-    const d = x.arrivee - x.depart;
-    return {
-      prompt: `${x.q} Calcule la durée du déplacement, en minutes.`,
-      answer: num(d, 'min'),
+      prompt: `${objet} part du trait ${a} cm et s’arrête au trait ${b} cm. Calcule la distance parcourue, en cm.`,
+      answer: num(d, 'cm'),
       traps: traps(r(d), [
-        [x.arrivee, 'Pas encore : c’est la minute d’arrivée. Enlève la minute de départ.'],
-        [x.arrivee + x.depart, 'Pas encore : n’ajoute pas. La durée se trouve avec une soustraction.'],
+        [b, 'Pas encore : c’est le trait d’arrivée. Enlève le trait de départ.'],
+        [b + a, 'Pas encore : n’ajoute pas. La distance se trouve avec une soustraction.'],
+        [a, 'Pas encore : c’est le trait de départ. Cherche la longueur entre les deux traits.'],
       ]),
-      hint: 'Compte le temps entre le départ et l’arrivée.',
+      hint: 'Cherche la longueur entre le départ et l’arrivée.',
       steps: [
-        'Repère la minute de départ et la minute d’arrivée.',
-        `Soustrais : ${x.arrivee} − ${x.depart}.`,
-        `Écris la durée : **${d} min**.`,
+        'Repère le trait de départ et le trait d’arrivée.',
+        `Soustrais : ${b} − ${a}.`,
+        `Écris la distance : **${d} cm**.`,
       ],
       targetSeconds: 30,
     };
   }
-  const conv = rng.pick([
-    { v: 3, de: 'km', vers: 'm', k: 1000 },
-    { v: 4, de: 'm', vers: 'cm', k: 100 },
-    { v: 2, de: 'h', vers: 'min', k: 60 },
-    { v: 5, de: 'min', vers: 's', k: 60 },
-    { v: 7, de: 'km', vers: 'm', k: 1000 },
-    { v: 6, de: 'm', vers: 'cm', k: 100 },
-  ]);
-  const bon = conv.v * conv.k;
+  const h = rng.int(9, 15);
+  const a = rng.int(1, 4) * 5;
+  const d = rng.int(11, 35);
+  const b = a + d;
   return {
-    prompt: `Convertis : ${conv.v} ${conv.de} = ? ${conv.vers}`,
-    answer: num(bon, conv.vers),
-    traps: traps(r(bon), [
-      [conv.v, `Pas encore : ${conv.v} ${conv.de} ne vaut pas ${conv.v} ${conv.vers}.`],
-      [
-        conv.v * (conv.k === 60 ? 100 : conv.k === 100 ? 1000 : 100),
-        `Pas encore : 1 ${conv.de} vaut ${conv.k} ${conv.vers}.`,
-      ],
+    prompt: `${objet} part à ${heure(h, a)} et s’arrête à ${heure(h, b)}. Calcule la durée, en minutes.`,
+    answer: num(d, 'min'),
+    traps: traps(r(d), [
+      [b, 'Pas encore : c’est la minute d’arrivée. Enlève la minute de départ.'],
+      [b + a, 'Pas encore : n’ajoute pas. La durée se trouve avec une soustraction.'],
+      [a, 'Pas encore : c’est la minute de départ. Cherche le temps écoulé ensuite.'],
     ]),
-    hint: `Cherche combien de ${conv.vers} il y a dans 1 ${conv.de}.`,
+    hint: 'Compte le temps entre le départ et l’arrivée.',
     steps: [
-      `Retiens : 1 ${conv.de} = ${conv.k} ${conv.vers}.`,
-      `Multiplie : ${conv.v} × ${conv.k}.`,
-      `Écris le résultat : **${bon} ${conv.vers}**.`,
+      'Repère la minute de départ et la minute d’arrivée.',
+      `Soustrais : ${b} − ${a}.`,
+      `Écris la durée : **${d} min**.`,
     ],
     targetSeconds: 30,
   };
 };
 
-/** Conversions : grande unité, petite unité, nombre de petites dans une grande. */
-const UNITES = [
-  ['km', 'm', 1000],
-  ['m', 'cm', 100],
-  ['cm', 'mm', 10],
-  ['h', 'min', 60],
-  ['min', 's', 60],
-] as const;
-
-const ecrit = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
-
 const niveau4 = (rng: Rng): QuestionDraft => {
-  if (rng.int(0, 1) === 0) {
-    const paires = UNITES.map(([grande, petite, k]) => {
-      const v = rng.int(2, 5);
-      return [`${v} ${grande}`, `${ecrit(v * k)} ${petite}`] as const;
+  const t = rng.int(0, 2);
+  if (t === 0) {
+    const durees = rng.shuffle(Array.from({ length: 20 }, (_, i) => i + 8)).slice(0, 5);
+    const paires = durees.map((d, i) => {
+      const h = 9 + i;
+      const a = rng.int(1, 5) * 5;
+      return [`de ${heure(h, a)} à ${heure(h, a + d)}`, `${d} min`] as const;
     });
     return {
-      prompt: `Associe chaque mesure à la mesure égale : ${paires.map((p) => p[0]).join(', ')}.`,
+      prompt: `Associe chaque trajet à sa durée : ${paires.map((p) => p[0]).join(', ')}.`,
       answer: association(rng, paires),
-      hint: 'Regarde les unités. Cherche combien de petites tiennent dans une grande.',
+      hint: 'Pour chaque trajet, compare la minute de départ et celle d’arrivée.',
       steps: [
-        'Repère l’unité de chaque mesure.',
-        'Retiens : 1 km = 1 000 m, 1 m = 100 cm, 1 cm = 10 mm. Puis 1 h = 60 min, 1 min = 60 s.',
-        'Multiplie, puis relie chaque mesure à la mesure **égale**.',
+        'Prends un trajet et repère ses deux instants.',
+        'Soustrais la minute de départ à la minute d’arrivée.',
+        'Relie chaque trajet à **sa** durée.',
+      ],
+      targetSeconds: 70,
+    };
+  }
+  const objet = rng.pick(OBJETS);
+  if (t === 1) {
+    const a = rng.int(2, 4) * 5;
+    const loin = a + rng.int(8, 12) * 5;
+    const fin = a + rng.int(2, 6) * 5;
+    const aller = loin - a;
+    const retour = loin - fin;
+    const total = aller + retour;
+    return {
+      prompt: `${objet} part du trait ${a} cm, va jusqu’au trait ${loin} cm, puis revient au trait ${fin} cm. Calcule toute la distance parcourue, en cm.`,
+      answer: num(total, 'cm'),
+      traps: traps(r(total), [
+        [fin - a, 'Pas encore : l’objet a aussi fait demi-tour. Compte l’aller et le retour.'],
+        [aller, 'Pas encore : c’est seulement l’aller. Ajoute le retour.'],
+        [aller - retour, 'Pas encore : le retour s’ajoute à l’aller, il ne s’enlève pas.'],
+      ]),
+      hint: 'Suis tout le chemin : l’aller, puis le retour.',
+      steps: [
+        `Calcule l’aller : ${loin} − ${a} = ${aller} cm.`,
+        `Calcule le retour : ${loin} − ${fin} = ${retour} cm.`,
+        `Ajoute les deux longueurs : **${total} cm**.`,
       ],
       targetSeconds: 60,
     };
   }
-  const [grande, petite, k] = rng.pick(UNITES.filter((u) => u[2] !== 10));
-  const v = rng.int(2, 4);
-  const reste = k === 1000 ? rng.pick([200, 500]) : rng.pick([15, 20, 40]);
-  const bon = v * k + reste;
+  const h = rng.int(9, 15);
+  const depart = rng.int(11, 25);
+  const d = rng.int(8, 30);
+  const arrivee = depart + d;
   return {
-    prompt: `Convertis en ${petite} : ${v} ${grande} ${reste} ${petite}.`,
-    answer: num(bon, petite),
-    traps: traps(r(bon), [
-      [v + reste, `Pas encore : change d’abord les ${grande} en ${petite}, puis ajoute.`],
-      [Number(`${v}${reste}`), `Pas encore : ne colle pas les nombres. 1 ${grande} vaut ${k} ${petite}.`],
-      [v * k, `Pas encore : ajoute aussi les ${reste} ${petite} qui restent.`],
+    prompt: `${objet} roule pendant ${d} minutes et s’arrête à ${heure(h, arrivee)}. Il était ${h} h et combien de minutes au départ ?`,
+    answer: num(depart, 'min'),
+    traps: traps(r(depart), [
+      [arrivee + d, 'Pas encore : le départ est avant l’arrivée. Enlève la durée.'],
+      [arrivee, 'Pas encore : c’est la minute d’arrivée. Remonte le temps.'],
+      [d, 'Pas encore : c’est la durée. Cherche l’instant du départ.'],
     ]),
-    hint: 'Convertis d’abord la grande unité. Ajoute ensuite la petite.',
+    hint: 'Le départ arrive avant la fin : remonte le temps.',
     steps: [
-      `Convertis la grande unité : ${v} × ${k} = ${v * k}.`,
-      `Ajoute ce qui reste : ${v * k} + ${reste}.`,
-      `Écris le résultat : **${bon} ${petite}**.`,
+      `Repère la fin, ${heure(h, arrivee)}, et la durée, ${d} minutes.`,
+      `Soustrais pour remonter le temps : ${arrivee} − ${d}.`,
+      `Écris la minute de départ : **${depart} min**.`,
     ],
-    targetSeconds: 45,
+    targetSeconds: 50,
   };
 };
 
 const niveau5 = (rng: Rng): QuestionDraft => {
-  const depart = rng.pick([40, 60, 80]);
-  const longueur = rng.pick([200, 300, 400]);
-  const arrivee = depart + longueur;
-  const h0 = rng.pick([10, 14]);
-  const m0 = rng.pick([5, 10, 20]);
-  const duree = rng.pick([2, 3, 4]);
-  const fig = {
+  // Deux trajets de distances et de durées différentes ; l'un ou l'autre peut être le plus grand.
+  const petiteD = rng.int(20, 40);
+  const ecartD = rng.int(6, 30);
+  const petiteT = rng.int(8, 16);
+  const ecartT = rng.int(3, 12);
+  const distances = rng.shuffle([petiteD, petiteD + ecartD]);
+  const durees = rng.shuffle([petiteT, petiteT + ecartT]);
+  const h = rng.int(9, 15);
+  const trajets = ['rouge', 'bleue'].map((couleur, i) => ({
+    couleur,
+    a: rng.int(2, 6) * 5,
+    m: rng.int(1, 4) * 5,
+    d: distances[i] ?? petiteD,
+    t: durees[i] ?? petiteT,
+  }));
+  const figure = {
     kind: 'document' as const,
-    title: 'Un robot dans la classe',
-    lines: [
-      'Un robot roule en ligne droite sur le sol de la classe.',
-      'Une gomme est posée sur lui et ne glisse pas.',
-      `Il part de la marque ${depart} cm et s’arrête à la marque ${arrivee} cm.`,
-      `Il part à ${h0} h ${String(m0).padStart(2, '0')} et s’arrête à ${h0} h ${String(m0 + duree).padStart(2, '0')}.`,
-    ],
+    title: 'La course des petites voitures',
+    lines: trajets.flatMap((v) => [
+      `La voiture ${v.couleur} part du trait ${v.a} cm et s’arrête au trait ${v.a + v.d} cm.`,
+      `Elle part à ${heure(h, v.m)} et s’arrête à ${heure(h, v.m + v.t)}.`,
+    ]),
   };
-  const t = rng.int(0, 2);
-  if (t === 0) {
-    const metres = longueur / 100;
-    return {
-      prompt: 'Lis le texte. Calcule la distance parcourue par le robot, en mètres.',
-      figure: fig,
-      answer: num(metres, 'm'),
-      traps: traps(r(metres), [
-        [longueur, 'Pas encore : ce nombre est en centimètres. Convertis-le en mètres.'],
-        [arrivee, 'Pas encore : c’est la marque d’arrivée. Enlève la marque de départ.'],
-      ]),
-      hint: 'Trouve d’abord la distance en cm. Change ensuite d’unité.',
-      steps: [
-        `Soustrais les marques : ${arrivee} − ${depart} = ${longueur} cm.`,
-        'Rappelle-toi que 100 cm font 1 m.',
-        `Écris la distance : **${metres} m**.`,
-      ],
-      targetSeconds: 50,
-    };
-  }
-  if (t === 1) {
-    const secondes = duree * 60;
-    return {
-      prompt: 'Lis le texte. Calcule la durée du déplacement du robot, en secondes.',
-      figure: fig,
-      answer: num(secondes, 's'),
-      traps: traps(r(secondes), [
-        [duree, 'Pas encore : c’est la durée en minutes. Convertis-la en secondes.'],
-        [(m0 + duree) * 60, 'Pas encore : enlève d’abord la minute de départ.'],
-      ]),
-      hint: 'Trouve d’abord la durée en minutes. Change ensuite d’unité.',
-      steps: [
-        `Soustrais les minutes : ${m0 + duree} − ${m0} = ${duree} min.`,
-        `Multiplie par 60 : ${duree} × 60.`,
-        `Écris la durée : **${secondes} s**.`,
-      ],
-      targetSeconds: 50,
-    };
-  }
-  const options = [FIXE, TOUT_DROIT, EN_ROND];
-  const sens = rng.int(0, 1) === 0;
-  const reperes = sens ? ['au robot', 'au sol'] : ['au sol', 'au robot'];
+  const distance = rng.int(0, 1) === 0;
+  const [x, y] = distance ? distances : durees;
+  const grand = Math.max(x ?? 0, y ?? 0);
+  const petit = Math.min(x ?? 0, y ?? 0);
+  const ecart = grand - petit;
+  const unite = distance ? 'cm' : 'min';
+  const quoi = distance ? 'les deux distances parcourues' : 'les deux durées';
   return {
-    prompt: 'Lis le texte. Complète ce que fait la gomme selon le point de vue.',
-    figure: fig,
-    answer: {
-      kind: 'cloze',
-      parts: [`Par rapport ${reperes[0]}, la gomme `, `. Par rapport ${reperes[1]}, la gomme `, '.'],
-      blanks: [
-        { mode: 'list', options, correct: sens ? 0 : 1 },
-        { mode: 'list', options, correct: sens ? 1 : 0 },
-      ],
-    },
-    hint: 'Pour chaque phrase, regarde si le repère bouge avec la gomme.',
+    prompt: `Lis le texte. Calcule la différence entre ${quoi}, en ${distance ? 'cm' : 'minutes'}.`,
+    figure,
+    answer: num(ecart, unite),
+    traps: traps(r(ecart), [
+      [grand, 'Pas encore : c’est le résultat d’une seule voiture. Compare les deux.'],
+      [petit, 'Pas encore : c’est le résultat d’une seule voiture. Compare les deux.'],
+      [grand + petit, 'Pas encore : une différence se trouve avec une soustraction.'],
+    ]),
+    hint: 'Calcule d’abord pour chaque voiture. Compare ensuite les deux résultats.',
     steps: [
-      'Observe le robot : il emporte la gomme avec lui.',
-      'Compare avec le robot : la gomme reste à la même place.',
-      'Compare avec le sol : elle **avance en ligne droite**.',
+      distance
+        ? 'Repère les traits de départ et d’arrivée de chaque voiture.'
+        : 'Repère les heures de départ et d’arrivée de chaque voiture.',
+      `Soustrais pour chaque voiture : tu trouves ${x} ${unite} et ${y} ${unite}.`,
+      `Soustrais les deux résultats : ${grand} − ${petit}.`,
+      `Écris la différence : **${ecart} ${unite}**.`,
     ],
-    targetSeconds: 45,
+    targetSeconds: 75,
   };
 };
 
@@ -353,25 +291,26 @@ const NIVEAUX = [niveau1, niveau2, niveau3, niveau4, niveau5] as const;
 
 export const mouvement: Skill = {
   id: 'pcm1-mouvement',
-  title: 'Décrire un mouvement',
+  title: 'Mesurer un déplacement',
   levels: 5,
   version: 2,
   lesson: {
     memo: [
-      'Décris un **mouvement** **par rapport à** un repère : c’est le **point de vue**.',
-      'Il est **rectiligne** en ligne droite, ou **circulaire** en cercle.',
-      'Mesure la **distance** et la **durée** : 1 km = 1 000 m, 1 m = 100 cm, 1 cm = 10 mm, 1 h = 60 min, 1 min = 60 s.',
+      'Pour une **distance**, repère le départ et l’arrivée, puis mesure avec un mètre.',
+      'La **durée** est le temps entre deux **instants** : utilise un chronomètre.',
+      'Soustrais : du trait 20 cm au trait 65 cm, il y a 45 cm.',
     ],
-    source: `${PROGRAMME} : « Observer et identifier le mouvement rectiligne ou circulaire d’un objet, en précisant le point de vue » ; « Mesurer une distance lors du déplacement d’un objet » ; « Mesurer une durée, comme intervalle entre deux instants » ; « Effectuer des conversions d’unités de distance et de temps ».`,
+    source:
+      'Programme de sciences et technologie du cycle 3 (BO n° 24 du 11 juin 2026), CM1, « Différents types de mouvement » : « Mesurer une distance lors du déplacement d’un objet. » ; « Mesurer une durée, comme intervalle entre deux instants, lors du déplacement d’un objet. ».',
     sources: [PROGRAMME],
   },
   sens: [
     {
       type: 'usage',
-      text: 'Mesurer des distances et des durées, cela se travaille aussi avec les mathématiques.',
+      text: 'En sport ou avec une petite voiture, un mètre aide à mesurer la distance parcourue.',
       source: PROGRAMME,
       citation:
-        'En lien avec l’enseignement des mathématiques sont proposées des activités de mesure de distances, de durées',
+        'Lors d’une séance d’EPS ou lors de la construction et la mise en mouvement d’un objet roulant (comme une petite voiture), l’élève identifie un point de départ et un point d’arrivée. Il utilise un gabarit, un mètre ou tout autre instrument de mesure adapté pour mesurer la distance parcourue.',
     },
   ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
