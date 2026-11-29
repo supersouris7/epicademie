@@ -211,7 +211,7 @@ const REPERE_TEMPS: Record<TempsSimple5, string> = {
   présent: 'Au présent, la terminaison ne montre ni -ai- ni r de futur.',
   imparfait: 'L’imparfait se reconnaît à -ai- ou -i- avant la marque de personne.',
   'futur simple': 'Le futur simple montre un r avant -ai, -as, -a, -ons, -ez, -ont.',
-  'passé simple': 'Le passé simple a des fins propres : -a, -èrent, -is, -us.',
+  'passé simple': 'Le passé simple a des fins à part, comme -ai, -a, -âmes, -èrent, -is, -us.',
   'conditionnel présent': 'Le conditionnel réunit le r du futur et les fins de l’imparfait.',
   'impératif présent': 'L’impératif donne un ordre et s’écrit sans pronom sujet.',
 };
@@ -289,7 +289,7 @@ function simplesDraft(rng: Rng, level: Level): QuestionDraft {
         `Choisis le temps de « ${conjuguee(x.p, x.f)} » (verbe ${x.v}).`,
         [NOM_TEMPS[x.t], ...choix.filter((t) => t !== x.t).map((t) => [NOM_TEMPS[t], REPERE_TEMPS[t]] as const)],
         'Observe la fin du verbe, juste après le radical.',
-        [`Regarde la forme « ${x.f} ».`, 'Cherche les marques de temps dans la terminaison.'],
+        [`Regarde la forme « ${x.f} ».`, `Cherche les marques de temps dans la terminaison. ${REPERE_TEMPS[x.t]}`],
       );
     }
     case 3: {
@@ -407,7 +407,10 @@ function composesDraft(rng: Rng, level: Level): QuestionDraft {
               ),
           ],
           'Compte les mots du verbe, puis regarde le temps du premier.',
-          ['Cherche si le verbe a un auxiliaire.', 'Observe le temps de ce premier mot, s’il existe.'],
+          [
+            'Cherche si le verbe a un auxiliaire, « avoir » ou « être ».',
+            'Regarde à quel temps est conjugué le premier mot du verbe.',
+          ],
         ),
         figure: document('La phrase', [phraseC(s, f, v)]),
       };
@@ -457,7 +460,8 @@ function composesDraft(rng: Rng, level: Level): QuestionDraft {
     }
     case 4: {
       const negation = rng.next() < 0.5;
-      const v = rng.pick(negation ? [...VERBES_ETRE5, ...VERBES_AVOIR5] : VERBES_ETRE5);
+      // Une seule difficulté ajoutée : la négation (avec « avoir ») ou l’accord (avec « être »).
+      const v = rng.pick(negation ? VERBES_AVOIR5 : VERBES_ETRE5);
       const s = rng.pick(pronomsTiers);
       const t = rng.pick(['passé composé', 'plus-que-parfait'] as const);
       const positif = compose5(t, v, s);
@@ -614,7 +618,7 @@ function variableDraft(rng: Rng, level: Level): QuestionDraft {
         `Choisis la forme correcte : « ${v} » au présent avec « ${p} ».`,
         [
           forme5('présent', v, p),
-          ...fautes.map((x) => [x, `Cette forme est fautive : retrouve le radical que prend « ${v} » ici.`] as const),
+          ...fautes.map((x) => [x, `Cette forme n’existe pas : vérifie le radical et la fin de « ${v} ».`] as const),
         ],
         RADICAL_VARIE,
         [`Retrouve « ${v} » au présent, personne par personne.`, `Cherche la forme de la personne « ${p} ».`],

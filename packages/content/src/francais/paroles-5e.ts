@@ -44,7 +44,7 @@ const distincts = <T>(items: readonly T[], key: (x: T) => string): T[] => [
 const FACONS = ['Discours direct', 'Discours indirect', 'Aucune parole rapportée'] as const;
 type Facon = (typeof FACONS)[number];
 const FACON_FAUSSE: Record<Facon, string> = {
-  'Discours direct': 'Au discours direct, les paroles sont citées telles quelles, ici entre guillemets.',
+  'Discours direct': 'Au discours direct, les paroles sont citées telles quelles, souvent entre guillemets.',
   'Discours indirect': 'Au discours indirect, les paroles sont intégrées à la phrase, sans guillemets.',
   'Aucune parole rapportée': 'Cherche si quelqu’un rapporte des paroles : un verbe de parole le montre souvent.',
 };
@@ -246,7 +246,7 @@ const phraseTrouee = (x: Dialogue, place: Place): string => {
   }
 };
 const CHERCHE_PLACE: Record<Place, string> = {
-  avant: 'Regarde : ce qui suit la case sont des paroles qu’on annonce.',
+  avant: 'Regarde : après la case viennent des paroles que la phrase annonce.',
   ouvrant: 'Regarde : les paroles commencent juste après la case.',
   fermant: 'Regarde : les paroles se terminent juste avant la case.',
   tiret: 'Regarde : une autre personne répond après la case.',
@@ -333,12 +333,14 @@ function dialogueDraft(rng: Rng, level: Level): QuestionDraft {
     }
     default: {
       const question = x.question;
+      // La dernière incise reste au milieu des paroles : le guillemet ferme après les derniers mots dits.
+      const premier = x.locuteur.replace(/^Un /, 'Le ');
       return {
         prompt: 'Complète ce dialogue au discours direct : choisis chaque signe qui manque.',
         figure: document('Qui parle ?', [
           `1. ${x.locuteur} pose une question.`,
           `2. ${capitale(x.autre)} répond.`,
-          `3. ${x.locuteur} remercie.`,
+          `3. ${premier} remercie.`,
         ]),
         answer: {
           kind: 'cloze',
@@ -349,8 +351,9 @@ function dialogueDraft(rng: Rng, level: Level): QuestionDraft {
             ` ${x.debut} `,
             ` répond ${x.autre} `,
             ` ${x.fin} `,
-            ' Merci pour la réponse ',
-            ` ajoute ${lowerFirst(x.locuteur)}. `,
+            ' Merci ',
+            ` ajoute ${lowerFirst(premier)} `,
+            ' c’est noté. ',
             '',
           ],
           blanks: [
@@ -361,6 +364,7 @@ function dialogueDraft(rng: Rng, level: Level): QuestionDraft {
             trouSigne(','),
             trouSigne('—'),
             trouSigne(','),
+            trouSigne(','),
             trouSigne('»'),
           ],
         },
@@ -370,7 +374,7 @@ function dialogueDraft(rng: Rng, level: Level): QuestionDraft {
           'Place au début un signe qui annonce, puis un qui ouvre la citation.',
           'Place un tiret à chaque changement de personne.',
           'Sépare chaque incise, puis ferme la citation à la fin.',
-          'Retiens les signes : **:** ; **«** ; **—** ; **,** ; **,** ; **—** ; **,** ; **»**.',
+          'Retiens les signes : **:** ; **«** ; **—** ; **,** ; **,** ; **—** ; **,** ; **,** ; **»**.',
         ],
       };
     }
@@ -417,7 +421,10 @@ function registresDraft(rng: Rng, level: Level): QuestionDraft {
             ...REGISTRES.filter((o) => o !== r).map((o) => [NOM_REGISTRE[o], REGISTRE_FAUX[o]] as const),
           ],
           INDICE_REGISTRE,
-          [`Lis la phrase et observe le mot « ${u.mot} ».`, 'Demande-toi s’il est relâché, neutre ou recherché.'],
+          [
+            `Lis la phrase et observe le mot « ${u.mot} ».`,
+            `Demande-toi s’il est relâché, neutre ou recherché. ${REGISTRE_FAUX[r]}`,
+          ],
         ),
         figure: document('La phrase', [u.phrase]),
       };
@@ -680,7 +687,7 @@ export const F5_PAROLES: readonly Skill[] = [
     memo: [
       'Au **discours direct**, on cite les paroles telles quelles, souvent entre **guillemets**.',
       'Au **discours indirect**, les paroles dépendent d’un verbe : « Il dit que la mer monte ».',
-      'Une question indirecte n’a ni point d’interrogation ni sujet inversé.',
+      'Question indirecte : « Il demande si tu viens », sans point d’interrogation ni sujet inversé.',
     ],
     factId: 'p5-identifier',
     faits: ['p5-direct', 'p5-indirect', 'p5-interro-indirecte', 'p5-incise-exemple'],

@@ -307,7 +307,7 @@ export const RECITS_SIMPLES: readonly Recit5[] = [
   {
     titre: 'Les conseils du guide',
     trous: [
-      trou('Le guide dit :', 'écouter', 'vous', 'impératif présent', 'bien.'),
+      trou('Le guide dit : «', 'écouter', 'vous', 'impératif présent', 'bien. »'),
       trou('Dans une heure, nous', 'faire', 'nous', 'futur simple', 'une pause.'),
       trou('Si vous couriez, vous', 'avoir', 'vous', 'conditionnel présent', 'trop chaud.'),
     ],
@@ -475,7 +475,7 @@ export const RECITS_ANTERIEURS: readonly { readonly titre: string; readonly trou
     titre: 'Après le travail',
     trous: [
       trouC('Dès qu’il', 'finir', il, 'passé antérieur', 'son dessin, il sortit.'),
-      trouC('Quand tu liras ceci, elles', 'partir', elles, 'futur antérieur', 'déjà.'),
+      trouC('Quand tu liras ceci, elles', 'partir', elles, 'futur antérieur', 'depuis longtemps.'),
     ],
   },
   {
@@ -495,7 +495,7 @@ export const RECITS_ANTERIEURS: readonly { readonly titre: string; readonly trou
   {
     titre: 'La course',
     trous: [
-      trouC('Dès qu’elles', 'venir', elles, 'passé antérieur', 'à la ligne, la course démarra.'),
+      trouC('Dès qu’elles', 'venir', elles, 'passé antérieur', 'sur la ligne de départ, la course démarra.'),
       trouC('Ce soir, ils', 'choisir', ils, 'futur antérieur', 'le vainqueur.'),
     ],
   },
@@ -584,14 +584,14 @@ export const RECITS_IRREGULIERS: readonly Recit5[] = [
     trous: [
       trou('Ce soir, les voisins', 'venir', 'ils', 'présent', 'chez nous.'),
       trou('Demain, nous', 'avoir', 'nous', 'futur simple', 'du travail.'),
-      trou('Hier, tu', 'être', 'tu', 'imparfait', 'plein de joie.'),
+      trou('Hier, tu', 'être', 'tu', 'imparfait', 'de bonne humeur.'),
     ],
   },
   {
     titre: 'La pêche',
     trous: [
       trou('Soudain, le pêcheur', 'prendre', 'il', 'passé simple', 'un gros poisson.'),
-      trou('Ses amis', 'pouvoir', 'ils', 'présent', 'le regarder.'),
+      trou('Aujourd’hui, ses amis', 'pouvoir', 'ils', 'présent', 'le regarder.'),
       trou('La prochaine fois, il', 'aller', 'il', 'futur simple', 'au lac.'),
     ],
   },

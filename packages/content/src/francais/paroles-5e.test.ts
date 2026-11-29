@@ -93,7 +93,7 @@ describe('francais 5e — paroles rapportées et registres', () => {
     }
   });
 
-  it('dialogue : le niveau 5 demande huit signes dans l’ordre', () => {
+  it('dialogue : le niveau 5 demande neuf signes dans l’ordre', () => {
     for (const q of tirages('f5-ponctuation-dialogue', 5)) {
       if (q.answer.kind !== 'cloze') throw new Error('forme inattendue');
       expect(q.answer.blanks.map((b) => (b.mode === 'list' ? b.options[b.correct] : ''))).toEqual([
@@ -103,6 +103,7 @@ describe('francais 5e — paroles rapportées et registres', () => {
         ',',
         ',',
         '—',
+        ',',
         ',',
         '»',
       ]);

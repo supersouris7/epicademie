@@ -167,7 +167,7 @@ export const MOTS: readonly Mot[] = [
   mot('gadoue', 'familier', 'boue', ['Le vélo roule dans la gadoue.', 'Le vélo roule dans la boue.']),
   mot('bobo', 'familier', 'blessure', ['Il a un bobo au genou.', 'Il a une blessure au genou.']),
   mot('rafistoler', 'familier', 'réparer', ['Je vais rafistoler ma chaise.', 'Je vais réparer ma chaise.']),
-  mot('patraque', 'familier', 'souffrant', ['Mon voisin se sent patraque.', 'Mon voisin se sent souffrant.']),
+  mot('patraque', 'familier', 'malade', ['Mon voisin se sent patraque.', 'Mon voisin se sent malade.']),
   mot('râler', 'familier', 'protester', ['Il ne cesse de râler.', 'Il ne cesse de protester.'], 'p5-mot-raler'),
   mot('boulot', 'familier', 'travail', ['Elle a fini son boulot.', 'Elle a fini son travail.']),
   mot(
@@ -201,7 +201,7 @@ export const MOTS: readonly Mot[] = [
     'coursier',
     'soutenu',
     'cheval',
-    ['Le coursier franchit la rivière.', 'Le cheval franchit la rivière.'],
+    ['Le fier coursier galope dans la plaine.', 'Le fier cheval galope dans la plaine.'],
     'p5-registre-coursier',
   ),
   mot('courroux', 'soutenu', 'colère', ['Le roi cache son courroux.', 'Le roi cache sa colère.']),
@@ -340,7 +340,7 @@ export const EXTRAITS: readonly Extrait[] = [
     titre: 'Chez le vétérinaire',
     passages: [
       ['Le vétérinaire demande si le chien mange bien.', 'indirect', 'demande'],
-      ['« Il mange très peu », répond la maîtresse.', 'direct', 'répond'],
+      ['« Il mange très peu », répond sa maîtresse.', 'direct', 'répond'],
       ['Le vétérinaire déclare que ce n’est pas grave.', 'indirect', 'déclare'],
     ],
   },
@@ -506,7 +506,7 @@ export const MESSAGES_ORAUX: readonly { readonly titre: string; readonly lignes:
     lignes: [
       p('on', 'On arrive à neuf heures.', 'Nous arrivons à neuf heures.'),
       p('sans-ne', 'Le car part pas avant.', 'Le car ne part pas avant.'),
-      p('ca', 'Ça vous convient ?', 'Cela vous convient ?'),
+      p('ca', 'Ça convient à tous.', 'Cela convient à tous.'),
     ],
   },
   {
