@@ -52,7 +52,7 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
     [
       'Regroupe 10 unités d’un rang : tu obtiens 1 unité du rang suivant.',
       'Par exemple, 10 dizaines font 1 centaine.',
-      'Dans 3 400, compte 34 centaines : 30 dans les milliers, et 4 de plus.',
+      'Dans 3 400, compte 34 centaines : 3 milliers en donnent 30, plus 4.',
     ],
     (rng, level) => {
       if (level === 1) {
@@ -64,7 +64,7 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             { label: `100 ${low.plus}`, why: 'Entre deux rangs voisins, on passe de 1 à 10 : pas à 100.' },
             { label: `2 ${low.plus}`, why: 'Dans notre numération, on regroupe par 10, pas par 2.' },
           ]),
-          hint: 'Pense aux cubes : combien faut-il de petits pour en faire un grand ?',
+          hint: 'Pense au matériel de classe : combien de barres font une plaque ?',
           steps: [
             `Regarde les deux rangs : les ${low.plus}, puis les ${rang(i).plus}.`,
             'Rappelle-toi la règle : on regroupe toujours par 10.',
@@ -155,7 +155,7 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             [Math.floor(n / 1000), 'Ça, ce sont des paquets de 1 000 vis. Un carton en contient 100.'],
             [Math.floor(n / 10), 'Ça, ce sont les boîtes de 10 vis : il faut ensuite les regrouper par 10.'],
           ]),
-          hint: 'Trouve d’abord combien de vis contient un carton.',
+          hint: 'Cherche combien de centaines il y a dans le nombre de vis.',
           steps: [
             'Calcule le contenu d’un carton : 10 × 10 = 100 vis.',
             `Cherche les centaines dans ${big(n)}. Cache les 2 chiffres de droite.`,
@@ -195,7 +195,7 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
       '7 quarts, c’est 1 unité et 3 quarts : {7/4} est entre 1 et 2.',
     ],
     (rng, level) => {
-      // Niveau 5 : une recette, donc des parts et des quantités réalistes (demis à dixièmes, 4 L au plus).
+      // Niveau 5 : une recette, donc des quantités réalistes (quarts, cinquièmes ou dixièmes, de 2 à 4 L).
       const d =
         level <= 2
           ? rng.int(2, 6)
@@ -203,8 +203,8 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             ? rng.int(3, 12)
             : level === 4
               ? rng.int(11, 20)
-              : rng.pick([2, 3, 4, 5, 10]);
-      const k = level === 1 ? rng.int(1, 2) : level === 2 ? rng.int(1, 4) : level === 5 ? rng.int(1, 3) : rng.int(1, 9);
+              : rng.pick([4, 5, 10]);
+      const k = level === 1 ? rng.int(1, 2) : level === 2 ? rng.int(1, 4) : level === 5 ? rng.int(2, 3) : rng.int(1, 9);
       const rest = rng.int(1, d - 1);
       const n = k * d + rest;
       const f = rawFrac(n, d);
@@ -329,7 +329,8 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             why: `Le dénominateur est le nombre de parts dans une unité (${d}), pas dans toute la droite.`,
           },
           {
-            label: rawFrac(n > d ? n - d : n + d, d),
+            // Pas deux pièges de même valeur : (n − d)/d vaut n/(len × d) quand (n − d) × len = n.
+            label: rawFrac(n > d && (n - d) * len !== n ? n - d : n + d, d),
             why: 'Compte toutes les graduations depuis 0 : ni une unité de moins, ni une de plus.',
           },
         ];
@@ -365,7 +366,9 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             k === 0
               ? 'Pars de 0 : le point A est placé avant le 1.'
               : `Avance de 0 jusqu’au ${k} : cela fait ${k} × ${d} = ${k * d} graduations.`,
-            `Ajoute les graduations jusqu’à A : ${k * d} + ${n - k * d} = **${n}**.`,
+            k === 0
+              ? `Compte les graduations jusqu’à A : **${n}**.`
+              : `Ajoute les graduations jusqu’à A : ${k * d} + ${n - k * d} = **${n}**.`,
           ],
           targetSeconds: 30,
         };
@@ -551,10 +554,10 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
           `Tu as refait la même opération : ici, il faut faire l’opération inverse.`,
         ],
       ]),
-      hint: 'Pour trouver le nombre de départ, fais l’opération inverse.',
+      hint: 'Fais le contraire : × devient ÷, et ÷ devient ×.',
       steps: [
         `Cherche le nombre de départ : après ${op} 10, il donne ${fmt(y)}.`,
-        `Fais l’opération inverse : ${fmt(y)} ${times ? '÷' : '×'} 10.`,
+        `Fais l’opération inverse, le contraire : ${fmt(y)} ${times ? '÷' : '×'} 10.`,
         `Écris le nombre trouvé : **${fmt(start)}**.`,
       ],
       targetSeconds: 25,
@@ -682,7 +685,7 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
         return {
           prompt: `Complète : ${a} × ${b} = ${a} × ${t * 10} + ${a} × …`,
           ...choice(rng, String(u), [
-            { label: String(b), why: `${b} est le nombre en entier : on a déjà pris ${t * 10}, il reste ${u}.` },
+            { label: String(b), why: `${b} est le nombre complet : on a déjà pris ${t * 10}, il reste ${u}.` },
             { label: String(t * 10), why: `${t * 10} est le morceau déjà utilisé : il reste ${u} à multiplier.` },
           ]),
           hint: `Découpe ${b} : un morceau est ${t * 10}, trouve l’autre.`,
@@ -696,11 +699,18 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
       }
       if (level === 2) {
         const good = `${a} × ${t * 10} + ${a} × ${u}`;
+        // « 5 + 10 × 9 » vaut 95 comme 5 × 19 : ce piège est alors remplacé (une seule bonne réponse).
+        const coincide = a + t * 10 * u === a * b;
         return {
           prompt: `Quelle écriture permet de calculer ${a} × ${b} en découpant ${b} en ${t * 10} + ${u} ?`,
           ...choice(rng, good, [
             { label: `${a} × ${t * 10} + ${u}`, why: `Le ${u} doit lui aussi être multiplié par ${a}.` },
-            { label: `${a} + ${t * 10} × ${u}`, why: `C’est ${b} qu’on découpe, pas ${a}.` },
+            coincide
+              ? {
+                  label: `${a} + ${t * 10} + ${u}`,
+                  why: `Il faut multiplier chaque morceau par ${a}, pas ajouter ${a}.`,
+                }
+              : { label: `${a} + ${t * 10} × ${u}`, why: `C’est ${b} qu’on découpe, pas ${a}.` },
             {
               label: `${a} × ${t * 10} × ${a} × ${u}`,
               why: 'Les deux morceaux s’ajoutent, ils ne se multiplient pas.',

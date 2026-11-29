@@ -75,6 +75,17 @@ describe('repasse maths CM1, notions de l’audit', () => {
     }
   });
 
+  it('distributivité, niveau 2 : aucun piège n’a la valeur du produit', () => {
+    for (const q of tirages('mcm1-distributivite', 2)) {
+      if (q.answer.kind !== 'choice') throw new Error('choix attendu');
+      const [, a, b] = /calculer (\d+) × (\d+)/.exec(q.prompt)!;
+      const valeur = (ecriture: string) =>
+        ecriture.split(' + ').reduce((s, t) => s + t.split(' × ').reduce((p, f) => p * Number(f), 1), 0);
+      const justes = q.answer.options.filter((o) => valeur(o) === Number(a) * Number(b));
+      expect(justes).toEqual([bonne(q)]);
+    }
+  });
+
   it('unités de numération : l’indice du niveau 1 ne souffle pas la réponse', () => {
     for (const q of tirages('mcm1-unites-numeration', 1)) expect(q.hint).not.toContain('10');
   });

@@ -30,4 +30,11 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'mcm1-fois-4-5-8', version: 2, lot: 'ma-cm1-n02', date: '2026-11-26', verdict: 'ok' },
   { skillId: 'mcm1-fractions-usuelles', version: 2, lot: 'ma-cm1-n02', date: '2026-11-26', verdict: 'ok' },
   { skillId: 'mcm1-ajouter-sans-retenue', version: 1, lot: 'ma-cm1-n02', date: '2026-11-26', verdict: 'ok' },
+  { skillId: 'mcm1-unites-numeration', version: 1, lot: 'rp-ma-cm1-audit', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'mcm1-encadrer-fraction', version: 2, lot: 'rp-ma-cm1-audit', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'mcm1-fraction-droite', version: 2, lot: 'rp-ma-cm1-audit', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'mcm1-fois-dizaines', version: 1, lot: 'rp-ma-cm1-audit', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'mcm1-decimal-fois-10', version: 2, lot: 'rp-ma-cm1-audit', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'mcm1-distributivite', version: 2, lot: 'rp-ma-cm1-audit', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'mcm1-multiplier-decimal', version: 3, lot: 'rp-ma-cm1-audit', date: '2026-11-29', verdict: 'ok' },
 ];

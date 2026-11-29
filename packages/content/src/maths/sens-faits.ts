@@ -77,7 +77,10 @@ export const FRACTIONS = {
 } as const;
 
 export const DECIMAUX = {
-  monnaie: usage('La virgule sert tous les jours avec la monnaie, pour écrire les prix.', 'problèmes sur la monnaie'),
+  monnaie: usage(
+    'Avec la monnaie, tu rencontres des nombres à virgule.',
+    'Des nombres décimaux exprimés avec une écriture à virgule sont rencontrés dès la période 1 dans le cadre de problèmes sur la monnaie',
+  ),
   mesure: usage(
     'Longueurs, masses, contenances : les décimaux mesurent quand les entiers ne suffisent plus.',
     'nombres permettent en effet de mesurer des grandeurs quand les entiers ne suffisent plus',
@@ -161,7 +164,7 @@ export const MESURES = {
   ),
   prefixes: bipm(
     'savais-tu',
-    'Les préfixes, ces petits mots devant l’unité comme « kilo » ou « milli », vont avec toutes les unités.',
+    'Les préfixes comme « kilo » ou « milli » vont avec toutes les unités du Système international.',
     'Les préfixes peuvent être utilisés avec toutes les unités SI',
   ),
   estimer: usage(

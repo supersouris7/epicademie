@@ -166,7 +166,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     id: 'distributivite',
     word: 'distributivité',
     forms: ['distributivité'],
-    definition: 'Pour multiplier une addition, on multiplie **chaque** nombre, puis on ajoute les résultats.',
+    definition:
+      'Pour multiplier une addition par un nombre, on multiplie **chaque** morceau, puis on ajoute les résultats.',
     example: '7 × 13 = 7 × 10 + 7 × 3 = 70 + 21 = 91.',
     family: 'operations',
   },
