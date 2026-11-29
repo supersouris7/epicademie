@@ -29,6 +29,10 @@
   acheté demande plus de 30 séries, pas de blocage pour un élève en difficulté, jouer plus rapporte
   plus mais pas plus par série (rapport < 2), aucun héros à vendre.
 
+- **Duels** (30/11/2026, `ECONOMY.duel`) : chaque participant (au moins une réponse, sans abandon)
+  reçoit la même XP fixe, gagnant ou non, et un coffre commun au premier duel du jour (table
+  `duel_daily_chests`). Le serveur seul calcule et crédite. Aucun classement.
+
 ## Conséquences
 
 - Toute modification d'un paramètre est vérifiée par la simulation avant fusion.

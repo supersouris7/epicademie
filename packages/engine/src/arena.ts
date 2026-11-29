@@ -4,7 +4,8 @@ import { ARENA_HEARTS, ARENA_MAX_TURNS, type ArenaEvent, type ArenaPlayer } from
  * Arène (2 à 4 joueurs, chacun sur son appareil) : à son tour, un joueur répond à une question du
  * chapitre. Bonne réponse : il attaque l'adversaire le plus en forme (−1 cœur) ; erreur ou temps
  * écoulé : il perd un cœur. À 0 cœur, on est éliminé ; le dernier debout gagne. Au-delà de
- * ARENA_MAX_TURNS tours, le joueur qui a le plus de cœurs gagne (égalité : le premier dans l'ordre).
+ * ARENA_MAX_TURNS tours, le joueur qui a le plus de cœurs gagne, puis le plus de bonnes réponses ;
+ * à égalité parfaite, match nul (jamais d'avantage à l'ordre du tour, donc à l'hôte).
  */
 export interface ArenaState {
   readonly players: readonly ArenaPlayer[];
@@ -12,14 +13,17 @@ export interface ArenaState {
   readonly current: number;
   readonly turn: number;
   readonly over: boolean;
+  /** Gagnant d'une partie terminée ; null à la fin : égalité. */
   readonly winnerId: string | null;
+  /** Bonnes réponses de chaque joueur (départage). */
+  readonly correct: Readonly<Record<string, number>>;
   readonly last: ArenaEvent | null;
 }
 
 export function startArena(players: readonly ArenaPlayer[]): ArenaState {
   const ready = players.filter((p) => p.ready).map((p) => ({ ...p, hearts: ARENA_HEARTS }));
   if (ready.length < 2) throw new Error('Il faut au moins 2 joueurs');
-  return { players: ready, current: 0, turn: 0, over: false, winnerId: null, last: null };
+  return { players: ready, current: 0, turn: 0, over: false, winnerId: null, correct: {}, last: null };
 }
 
 const alive = (p: ArenaPlayer) => p.hearts > 0;
@@ -35,6 +39,19 @@ export function arenaTarget(s: ArenaState): number | null {
     if (best === null || p.hearts > (s.players[best]?.hearts ?? 0)) best = i;
   }
   return best;
+}
+
+/** Gagnant : le plus de cœurs, puis le plus de bonnes réponses ; null si les premiers sont à égalité. */
+function winnerOf(players: readonly ArenaPlayer[], correct: ArenaState['correct']): string | null {
+  const gap = (a: ArenaPlayer, b: ArenaPlayer) => b.hearts - a.hearts || (correct[b.id] ?? 0) - (correct[a.id] ?? 0);
+  const [first, second] = [...players].sort(gap);
+  if (!first || (second && gap(first, second) === 0)) return null;
+  return first.id;
+}
+
+/** Fin sans jouer de tour (il ne reste qu'un joueur après un départ) : personne ne perd de cœur. */
+export function endArena(s: ArenaState): ArenaState {
+  return s.over ? s : { ...s, over: true, winnerId: winnerOf(s.players, s.correct), last: null };
 }
 
 /** Joue le tour en cours : bonne réponse (attaque) ou erreur / temps écoulé (−1 cœur). */
@@ -53,10 +70,10 @@ export function playArenaTurn(s: ArenaState, correct: boolean, timeout = false):
     timeout,
   };
   const turn = s.turn + 1;
+  const score = correct ? { ...s.correct, [me.id]: (s.correct[me.id] ?? 0) + 1 } : s.correct;
   const standing = players.filter(alive);
   if (standing.length <= 1 || turn >= ARENA_MAX_TURNS) {
-    const winner = [...players].sort((a, b) => b.hearts - a.hearts)[0];
-    return { players, current: s.current, turn, over: true, winnerId: winner?.id ?? null, last };
+    return { players, current: s.current, turn, over: true, winnerId: winnerOf(players, score), correct: score, last };
   }
   // Tour suivant : le prochain joueur encore debout.
   let next = s.current;
@@ -67,5 +84,5 @@ export function playArenaTurn(s: ArenaState, correct: boolean, timeout = false):
       break;
     }
   }
-  return { players, current: next, turn, over: false, winnerId: null, last };
+  return { players, current: next, turn, over: false, winnerId: null, correct: score, last };
 }

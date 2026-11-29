@@ -34,10 +34,18 @@ const last = (id: string, event: string) =>
 
 let arenas: Arenas;
 const busy = vi.fn();
+const over = vi.fn();
 beforeEach(() => {
   vi.useFakeTimers();
   inbox = new Map(people.map((p) => [p.id, []]));
-  arenas = createArenas({ presence, clock: fixedClock('2026-11-19'), random: systemRandom, onBusyChange: busy });
+  arenas = createArenas({
+    presence,
+    clock: fixedClock('2026-11-19'),
+    random: systemRandom,
+    onBusyChange: busy,
+    onOver: over,
+  });
+  over.mockClear();
 });
 afterEach(() => {
   arenas.dispose();
@@ -165,6 +173,45 @@ describe('arène', () => {
     const next = arenas.viewOf(lea.id);
     expect(next?.turn).toBe(v.turn + 1);
     expect(next?.last).toMatchObject({ correct: true, targetId: other });
+  });
+
+  describe('participation (récompenses)', () => {
+    const playing = () => {
+      arenas.create(lea, { chapterId: 'h6-reperes', invite: [tom.id] });
+      arenas.respond(tom.id, arenas.viewOf(lea.id)?.id ?? '', true);
+      arenas.start(lea.id);
+    };
+    const play = () => {
+      const v = arenas.viewOf(lea.id);
+      if (!v) throw new Error('arène');
+      arenas.answer(v.turnId ?? '', rightAnswer(v));
+    };
+
+    it('partie jouée jusqu’au bout : les deux joueurs ont participé, une seule annonce', () => {
+      playing();
+      for (let i = 0; i < 30 && arenas.viewOf(lea.id)?.phase === 'playing'; i++) play();
+      expect(over).toHaveBeenCalledExactlyOnceWith(expect.any(String), [lea.id, tom.id]);
+    });
+
+    it('abandon : celui qui part n’est pas compté ; le restant gagne sans perdre de cœur', () => {
+      playing();
+      play();
+      play();
+      play(); // Léa a la main au tour suivant : c'est Tom qui joue, puis Léa part.
+      arenas.leave(lea.id);
+      expect(over).toHaveBeenCalledExactlyOnceWith(expect.any(String), [tom.id]);
+      expect(arenas.viewOf(tom.id)).toMatchObject({ phase: 'over', winnerId: tom.id });
+    });
+
+    it('départ immédiat ou temps écoulé sans jamais répondre : personne n’est compté pour rien', () => {
+      playing();
+      arenas.leave(tom.id);
+      expect(over).toHaveBeenCalledExactlyOnceWith(expect.any(String), []);
+      over.mockClear();
+      playing();
+      vi.advanceTimersByTime(30 * 60_000);
+      expect(over).toHaveBeenCalledExactlyOnceWith(expect.any(String), []);
+    });
   });
 
   describe('connexion perdue', () => {

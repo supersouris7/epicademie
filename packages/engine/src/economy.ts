@@ -28,6 +28,14 @@ export const ECONOMY = {
     bossUpgradeChance: 0.25,
   },
   /**
+   * Duels : la même récompense pour chaque participant, gagnant ou non ; un coffre seulement au
+   * premier duel du jour.
+   */
+  duel: { participationXp: 20, dailyChest: 'commun' } as const satisfies {
+    participationXp: number;
+    dailyChest: ChestRarity;
+  },
+  /**
    * Arène d'évaluation (docs/adr/0030) : récompenses forfaitaires, jamais liées aux bonnes
    * réponses ni à la vitesse. Origines et Maîtres : 1 fois par année scolaire et matière ;
    * Progression : tous les 14 jours.

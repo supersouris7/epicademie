@@ -265,6 +265,32 @@ describe('migrations', () => {
     }
   });
 
+  it('coffre des duels : depuis une base en 0030 ; un par jour, cascade et retour arrière', async () => {
+    const dir = migrationsUpTo(31); // jusqu'à 0030
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero) values
+        ('aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      const claim = (day: string) =>
+        db.execute(sql`insert into duel_daily_chests (profile_id, day)
+          values ('aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa', ${day})`);
+      await claim('2026-11-30');
+      await expect(claim('2026-11-30')).rejects.toThrow();
+      await claim('2026-12-01');
+      await db.execute(sql`delete from profiles`);
+      const left = await db.execute(sql`select count(*)::int as n from duel_daily_chests`);
+      expect(JSON.stringify(left)).toContain('"n":0');
+      // Retour arrière documenté dans la migration.
+      await db.execute(sql`drop table "duel_daily_chests"`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('arène d’évaluation : depuis une base en 0021, rien n’est perdu ; contraintes, cascade et retour arrière', async () => {
     const dir = migrationsUpTo(22); // jusqu'à 0021
     try {

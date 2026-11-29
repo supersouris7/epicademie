@@ -581,6 +581,22 @@ export const chapterRewards = pgTable(
 );
 
 /**
+ * Coffre du jour des Duels : la clé primaire (profil + jour « famille ») garantit un seul coffre
+ * par jour, même si deux parties se terminent en même temps. Supprimé avec le profil.
+ */
+export const duelDailyChests = pgTable(
+  'duel_daily_chests',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    day: date('day', { mode: 'string' }).notNull(),
+    obtainedAt: timestamp('obtained_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.day] })],
+);
+
+/**
  * Requêtes idempotentes (achats) : la même clé, rejouée par un double clic ou un réseau qui
  * renvoie la requête, rend la réponse déjà donnée au lieu de recommencer l'opération.
  */
@@ -601,6 +617,7 @@ export const idempotentRequests = pgTable(
 /** Toutes les tables, de la plus dépendante à la moins dépendante (remise à zéro des tests). */
 export const ALL_TABLES = [
   'subscriptions',
+  'duel_daily_chests',
   'email_verifications',
   'evaluation_competences',
   'evaluations',
