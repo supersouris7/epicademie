@@ -1185,7 +1185,7 @@ export const SENS_VOCABULAIRE_5E = {
   },
   sens: {
     type: 'savais-tu',
-    text: 'Le mot « polysémie » vient du grec et veut dire « qui a beaucoup de significations ».',
+    text: '« Polysémie » vient d’un mot grec qui veut dire « qui a beaucoup de significations ».',
     source: 'academie-polysemie',
     citation: 'Emprunté du grec chrétien polusêmos, « qui a beaucoup de significations »',
   },

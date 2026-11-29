@@ -337,4 +337,5 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'fcm2-participe-etre', version: 2, lot: 'rp-fr-cm2-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm2-participe-avoir-cod', version: 2, lot: 'rp-fr-cm2-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm2-pluriels-feminins', version: 2, lot: 'rp-fr-cm2-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f5-relations-sens', version: 1, lot: 'fr-5e-07', date: '2026-11-29', verdict: 'ok' },
 ];

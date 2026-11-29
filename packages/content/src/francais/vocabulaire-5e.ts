@@ -217,6 +217,15 @@ const pourquoiPas = (propose: Relation, juste: Relation) =>
 
 const couple = (l: Lien) => (l.relation === 'polysemie' ? `« ${l.a} » (deux emplois)` : `« ${l.a} » et « ${l.b} »`);
 
+const ETAPES_RELATION = [
+  'Compare le sens dans les deux emplois, sans te fier à la forme.',
+  'Cherche : sens voisins (synonymes), opposés (antonymes), thème commun (champ lexical) ?',
+];
+const ETAPES_POLYSEMIE = [
+  'Remarque que c’est le même mot dans les deux emplois.',
+  'Compare ses deux sens : un mot à plusieurs sens est polysémique.',
+];
+
 function nommer(rng: Rng, relations: readonly Relation[], avecPhrases: boolean): QuestionDraft {
   const relation = rng.pick(relations);
   const l = rng.pick(BANQUE[relation]);
@@ -228,14 +237,23 @@ function nommer(rng: Rng, relations: readonly Relation[], avecPhrases: boolean):
       prompt: `Choisis la relation la plus précise entre ${couple(l)}.`,
       ...(avecPhrases ? { figure: texte([...l.phrases], 'Les phrases') } : {}),
       hint: 'Demande-toi si les sens se rapprochent, s’opposent ou partagent un thème.',
-      etapes: ['Compare le sens des mots, sans regarder leur forme.', 'Vérifie s’ils pourraient se remplacer.'],
+      etapes: relation === 'polysemie' ? ETAPES_POLYSEMIE : ETAPES_RELATION,
     },
   );
 }
 
 const ECRITURES_RELATION: Readonly<Record<(typeof SIMPLES_RELATIONS)[number], readonly string[]>> = {
   synonymes: ['synonymes', 'synonyme', 'des synonymes', 'synonymie', 'la synonymie'],
-  antonymes: ['antonymes', 'antonyme', 'des antonymes', 'antonymie', 'l’antonymie', 'contraires', 'des contraires'],
+  antonymes: [
+    'antonymes',
+    'antonyme',
+    'des antonymes',
+    'antonymie',
+    'l’antonymie',
+    'contraires',
+    'contraire',
+    'des contraires',
+  ],
   champ: [
     'champ lexical',
     'un champ lexical',
@@ -257,7 +275,7 @@ function ecrireRelation(rng: Rng): QuestionDraft {
       prompt: `Écris le nom de la relation la plus précise entre ${couple(l)}.`,
       figure: texte([...l.phrases], 'Les phrases'),
       hint: 'Trois noms sont possibles : sens voisins, sens opposés ou thème commun.',
-      etapes: ['Donne le sens de chaque mot avec tes propres mots.', 'Compare les deux explications.'],
+      etapes: ['Donne le sens de chaque mot avec tes propres mots.', ETAPES_RELATION[1] ?? ''],
     },
   );
 }

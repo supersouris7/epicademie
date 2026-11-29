@@ -105,7 +105,7 @@ export const PREFIXES: readonly Prefixe[] = [
       mot: 'irréfléchi',
       ajout: 'in-',
       regle: 'negation',
-      fautes: ['iréfléchi', 'inréfléchi', 'irréfléchis'],
+      fautes: ['iréfléchi', 'inréfléchi', 'irrefléchi'],
       phrase: 'Son geste est {}.',
     },
     'Dérivé de réfléchi.',
@@ -182,7 +182,7 @@ export const PREFIXES: readonly Prefixe[] = [
       mot: 'inexact',
       ajout: 'in-',
       regle: 'negation',
-      fautes: ['innexact', 'inexacte', 'inegzact'],
+      fautes: ['innexact', 'inexat', 'inegzact'],
       phrase: 'Le résultat est {}.',
     },
     'Dérivé d’exact.',
@@ -561,7 +561,7 @@ const regulier = (
 ): MotRegulier => ({ mot, reflexe, masque, sens, fautes });
 
 export const REGULIERS: readonly MotRegulier[] = [
-  regulier('garçon', 'cedille', 'gar…on', 'un enfant qui n’est pas une fille', ['garcon', 'garsson']),
+  regulier('garçon', 'cedille', 'gar…on', 'un enfant de sexe masculin', ['garcon', 'garsson']),
   regulier('leçon', 'cedille', 'le…on', 'ce qu’on apprend en classe', ['lecon', 'lesson']),
   regulier('façade', 'cedille', 'fa…ade', 'le devant d’une maison', ['facade', 'fassade']),
   regulier('glaçon', 'cedille', 'gla…on', 'un petit cube d’eau gelée', ['glacon', 'glasson']),

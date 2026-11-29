@@ -41,15 +41,18 @@ const rempli = (phrase: string, mot: string) => phrase.replace('{}', mot);
 
 // ───────────────────────── 1. Dérivation et orthographe ─────────────────────────
 
-const WHY_REGLE: Readonly<Record<Regle, string>> = {
-  negation: 'Le préfixe négatif « in- » change selon la première lettre : « il- », « im- », « ir- » ou « in- ».',
-  'double-s': 'Après ce préfixe, le « s » du radical se double ici.',
-  des: 'Devant une voyelle ou un h, le préfixe s’écrit « dés- ».',
-  liaison: 'Devant une voyelle, « re- » prend un accent : « ré- ».',
+/** La règle de jonction, dite comme un geste à faire. */
+const REGLES: Readonly<Record<Regle, string>> = {
+  negation: 'Choisis « il- » devant l, « ir- » devant r, « im- » devant m, b, p, sinon « in- ».',
+  'double-s': 'Ici, écris deux s après le préfixe pour garder le son « s ».',
+  des: 'Devant une voyelle ou un h, écris le préfixe « dés- ».',
+  liaison: 'Devant une voyelle, écris « ré- » avec un accent.',
 };
-const ETAPES_PREFIXE = [
+const whyRegle = (r: Regle) => `${REGLES[r]} Vérifie ensuite chaque lettre du mot.`;
+const etapesPrefixe = (r: Regle) => [
   'Sépare le préfixe et le mot de départ.',
-  'Regarde la première lettre du mot de départ, puis colle les deux morceaux.',
+  REGLES[r],
+  'Écris les deux morceaux collés, sans changer les autres lettres.',
 ];
 const justes = (p: Prefixe) => [p.mot, ...(AUTRES_ECRITURES[p.mot] ?? [])];
 const consigne = (p: Prefixe) => `Ajoute le préfixe « ${p.ajout} » à « ${p.base} »`;
@@ -61,11 +64,11 @@ function choisirEcriture(rng: Rng, banque: readonly Prefixe[], n: 2 | 3): Questi
   return qcm(
     rng,
     p.mot,
-    pickN(rng, p.fautes, n).map((f) => [f, WHY_REGLE[p.regle]] as const),
+    pickN(rng, p.fautes, n).map((f) => [f, whyRegle(p.regle)] as const),
     {
       prompt: `${consigne(p)}, puis choisis la bonne écriture.`,
       hint: 'La jonction des deux morceaux décide de l’écriture.',
-      etapes: ETAPES_PREFIXE,
+      etapes: etapesPrefixe(p.regle),
     },
   );
 }
@@ -74,12 +77,12 @@ function ecrirePrefixe(rng: Rng, banque: readonly Prefixe[]): QuestionDraft {
   const p = rng.pick(banque);
   return saisie(
     ecritures(...justes(p)),
-    p.fautes.map((f) => [f, WHY_REGLE[p.regle]] as const),
+    p.fautes.map((f) => [f, whyRegle(p.regle)] as const),
     {
       prompt: `${consigne(p)}, puis écris le mot obtenu.`,
       figure: texte([trou(p.phrase)], 'La phrase à compléter'),
       hint: 'Prononce le mot, puis vérifie les lettres à la jonction.',
-      etapes: ETAPES_PREFIXE,
+      etapes: etapesPrefixe(p.regle),
     },
   );
 }
@@ -227,16 +230,24 @@ const REFLEXES: Readonly<Record<Reflexe, string>> = {
   ge: 'un e après le g, pour le son « j » devant a, o, u',
 };
 const WHY_REFLEXE: Readonly<Record<Reflexe, string>> = {
-  cedille: 'Regarde la lettre : sans c, il n’y a pas de cédille.',
+  cedille: 'Regarde le mot : il n’a pas de « ç », donc pas de cédille.',
   'double-s': 'Ce réflexe sert au son « s » entre deux voyelles écrit avec s.',
   gu: 'Ce réflexe garde le son dur du g devant e, i ou y.',
   ge: 'Ce réflexe donne le son « j » au g devant a, o ou u.',
 };
 
-const WHY_ECRITURE = 'Relis la règle du son : la lettre qui suit change la prononciation.';
-const ETAPES_SON = [
-  'Prononce le mot et repère le son difficile.',
-  'Regarde la voyelle qui suit, puis choisis la bonne écriture.',
+/** La règle du son, dite comme un geste à faire. */
+const REGLES_SON: Readonly<Record<Reflexe, string>> = {
+  cedille: 'Pour le son « s » devant a, o, u, écris « ç ».',
+  'double-s': 'Entre deux voyelles, écris deux s pour le son « s ».',
+  gu: 'Pour le son dur devant e, i, y, ajoute un u après le g.',
+  ge: 'Pour le son « j » devant a, o, u, ajoute un e après le g.',
+};
+const whyEcriture = (r: Reflexe) => `${REGLES_SON[r]} Vérifie aussi chaque lettre et chaque accent.`;
+const etapesSon = (r: Reflexe) => ['Prononce le mot et repère le son difficile.', REGLES_SON[r]];
+const ETAPES_TEXTE_SON = [
+  'Prononce chaque mot et repère le son difficile.',
+  'Regarde les lettres voisines : pense à « ç », « ss », « gu » ou « ge ».',
 ];
 
 function choisirRegulier(rng: Rng): QuestionDraft {
@@ -244,11 +255,11 @@ function choisirRegulier(rng: Rng): QuestionDraft {
   return qcm(
     rng,
     m.mot,
-    m.fautes.map((f) => [f, WHY_ECRITURE] as const),
+    m.fautes.map((f) => [f, whyEcriture(m.reflexe)] as const),
     {
       prompt: `Choisis l’écriture du mot qui désigne ${m.sens}.`,
       hint: 'Un même son peut s’écrire de plusieurs façons.',
-      etapes: ETAPES_SON,
+      etapes: etapesSon(m.reflexe),
     },
   );
 }
@@ -273,12 +284,12 @@ function completerMot(rng: Rng): QuestionDraft {
   const m = rng.pick(REGULIERS);
   return saisie(
     ecritures(m.mot),
-    m.fautes.map((f) => [f, WHY_ECRITURE] as const),
+    m.fautes.map((f) => [f, whyEcriture(m.reflexe)] as const),
     {
       prompt: `Écris en entier le mot « ${m.masque} ».`,
       figure: texte([`Sens : ${m.sens}.`], 'La définition'),
       hint: 'Les points cachent les lettres du son difficile.',
-      etapes: ETAPES_SON,
+      etapes: etapesSon(m.reflexe),
     },
   );
 }
@@ -324,7 +335,7 @@ function texteRegularites(rng: Rng): QuestionDraft {
         'Le carnet de bord',
       ),
       hint: 'Pour chaque mot, repère le son puis la voyelle voisine.',
-      etapes: ETAPES_SON,
+      etapes: ETAPES_TEXTE_SON,
     },
   );
 }
@@ -352,8 +363,8 @@ export const F5_ORTHOGRAPHE: readonly Skill[] = [
     title: 'Dérivation et orthographe',
     memo: [
       'La **dérivation** ajoute un préfixe ou un suffixe à un mot.',
-      'Le préfixe « in- » devient « il- », « im- » ou « ir- » : « illisible », « impoli », « irréel ».',
-      'Après « re- » ou « dé- », le s du radical se double souvent : « ressentir », « dessaler ».',
+      'Selon la première lettre, « in- » reste « in- » ou change : « inactif », « illisible », « impoli », « irréel ».',
+      'Devant s, on double souvent ce s (« ressentir », « dessaler ») ; devant une voyelle, écris « ré- » ou « dés- ».',
     ],
     faits: faits('derivation', 'o5-in', 'o5-re-s', 'o5-re-voyelle', 'o5-de', ...PREFIXES.map((p) => p.faitId)),
     sens: [SENS_ORTHOGRAPHE_5E.derivation],
