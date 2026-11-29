@@ -176,4 +176,12 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'acm1-saisons', version: 2, lot: 'rp-an-cm1-03', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'acm1-date', version: 2, lot: 'rp-an-cm1-03', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'acm1-meteo', version: 2, lot: 'rp-an-cm1-03', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'acm2-pluriel', version: 3, lot: 'rp-an-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-articles', version: 2, lot: 'rp-an-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-this-that', version: 2, lot: 'rp-an-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-adjectif', version: 2, lot: 'rp-an-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-there-is', version: 2, lot: 'rp-an-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-prepositions', version: 2, lot: 'rp-an-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-maison', version: 2, lot: 'rp-an-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-ville', version: 2, lot: 'rp-an-cm2-02', date: '2026-11-29', verdict: 'ok' },
 ];

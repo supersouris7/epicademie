@@ -1,7 +1,7 @@
 import { choice, type Option } from '../build.ts';
 import type { Rng } from '../rng.ts';
 import type { Level, QuestionDraft, Rich, Skill } from '../types.ts';
-import { associer, ecrire, ranger, trous } from './lecture-outils.ts';
+import { associer, ecrire, ranger, tolerer, trous } from './lecture-outils.ts';
 import { at, document, pickN, textTraps } from './outils.ts';
 import {
   DEVINETTES,
@@ -22,6 +22,7 @@ import {
   RECITS_LONGS,
   RECITS_MOTS,
   RECITS_QUATRE,
+  SENS_LECTURE,
   SUITES,
   TEXTES_PIEGES,
   VERBES,
@@ -51,6 +52,51 @@ const programme = (id: string) =>
 const LIS = 'Lis le texte.';
 const sansPoint = (t: string) => t.replace(/\.$/, '');
 
+/** Réponses d'une association, deux paires par bulle. */
+const relier = (paires: readonly (readonly [string, string])[]): Rich[] =>
+  Array.from({ length: Math.ceil(paires.length / 2) }, (_, i) => {
+    const bulle = paires
+      .slice(2 * i, 2 * i + 2)
+      .map(([a, b]) => `${a.replace(/ \?$|\.$/, '')} → ${sansPoint(b)}`)
+      .join(' ; ');
+    return `${i === 0 ? 'Relie' : 'Relie aussi'} : **${bulle}**.`;
+  });
+
+/** Association dont l'explication tient en 3 ou 4 bulles : la méthode, puis les paires. */
+const apparie = (
+  rng: Rng,
+  prompt: string,
+  paires: readonly (readonly [string, string])[],
+  hint: string,
+  methode: Rich,
+): QuestionDraft => ({ ...associer(rng, prompt, paires, hint, []), steps: [methode, ...relier(paires)] });
+
+/** Texte à trous expliqué : la méthode, les trous deux par bulle, puis les réponses. */
+function enTrous(
+  rng: Rng,
+  texte: Parameters<typeof trous>[1],
+  liste: readonly Trou[],
+  q: { readonly prompt: string; readonly hint: string; readonly methode: Rich },
+): QuestionDraft {
+  const preuves = liste.map((t, i) => `Trou ${i + 1} : ${t.preuve}`);
+  return {
+    ...trous(rng, texte, liste, { prompt: q.prompt, hint: q.hint, etapes: [] }),
+    steps: [
+      q.methode,
+      preuves.slice(0, 2).join(' '),
+      preuves.slice(2).join(' '),
+      `Réponds : **${liste.map((t) => t.bon).join(' ; ')}**.`,
+    ],
+  };
+}
+
+/** Saisie : les accents sont facultatifs, la notion ne porte pas sur eux. */
+const saisir = (
+  accepted: readonly string[],
+  pieges: readonly (readonly [string, string])[],
+  q: Parameters<typeof ecrire>[2],
+): QuestionDraft => ecrire(tolerer(accepted), pieges, q);
+
 // ───────────────────────── 1. Qui, quoi, où, quand ─────────────────────────
 
 const CLES: readonly Cle[] = ['qui', 'quoi', 'ou', 'quand'];
@@ -61,16 +107,27 @@ const SENS_QUESTION: Readonly<Record<Cle, string>> = {
   ou: 'le **lieu**',
   quand: 'le **moment**',
 };
-const REPERER = 'Le mot de la question dit quoi chercher : « qui », « quoi », « où » ou « quand ».';
+const DEMANDE: Readonly<Record<Cle, Rich>> = {
+  qui: 'Elle demande qui fait l’action.',
+  quoi: 'Elle demande ce que l’action touche.',
+  ou: 'Elle demande un **lieu**.',
+  quand: 'Elle demande un **moment**.',
+};
+const CHERCHE: Readonly<Record<Cle, Rich>> = {
+  qui: 'Cherche dans le texte le nom de celui qui agit.',
+  quoi: 'Cherche dans le texte la chose ou l’animal touché.',
+  ou: 'Cherche dans le texte les mots qui disent l’endroit.',
+  quand: 'Cherche dans le texte les mots qui disent le temps.',
+};
 const repond = (k: Cle, rep: string) => `« ${rep} » répond à « ${MOT_QUESTION[k]} » : c’est ${SENS_QUESTION[k]}.`;
 const horsSujet = (k: Cle, rep: string): Option => ({
   label: rep,
   why: `${repond(k, rep)} Ce n’est pas la question posée.`,
 });
-const etapesQui = (k: Cle, rep: string): Rich[] => [
-  REPERER,
-  `On cherche ${SENS_QUESTION[k]} dans le texte.`,
-  `La réponse est **${rep}**.`,
+const etapesQui = (k: Cle, verbe: 'Choisis' | 'Écris', rep: string): Rich[] => [
+  `Regarde la question. ${DEMANDE[k]}`,
+  CHERCHE[k],
+  `${verbe} : **${rep}**.`,
 ];
 
 function qcmQui(rng: Rng, h: Histoire, k: Cle, level: 1 | 2): QuestionDraft {
@@ -84,12 +141,12 @@ function qcmQui(rng: Rng, h: Histoire, k: Cle, level: 1 | 2): QuestionDraft {
     autres.push({ label: juste.autre, why: 'Le texte ne dit pas cela. Cherche les mots écrits dans les lignes.' });
   const { answer, traps } = choice(rng, juste.rep, autres);
   return {
-    prompt: level === 1 ? `${LIS} ${juste.question}` : `${LIS} Attention aux propositions proches ! ${juste.question}`,
+    prompt: level === 1 ? `${LIS} ${juste.question}` : `Lis le texte, puis choisis. ${juste.question}`,
     figure: document(h.titre, h.lignes),
     answer,
     traps,
     hint: `Cherche ${SENS_QUESTION[k].replace(/\*\*/g, '')}.`,
-    steps: etapesQui(k, juste.rep),
+    steps: etapesQui(k, 'Choisis', juste.rep),
     targetSeconds: 45,
   };
 }
@@ -103,12 +160,12 @@ function quiDraft(rng: Rng, level: Level): QuestionDraft {
       if (rng.int(0, 1) === 0) {
         const cles = pickN(rng, CLES, 3);
         return {
-          ...associer(
+          ...apparie(
             rng,
             `${LIS} Associe chaque question (${cles.map((c) => MOT_QUESTION[c]).join(' ')}) à sa réponse.`,
             cles.map((c) => [MOT_QUESTION[c], h.infos[c].rep]),
-            'Commence par le mot de question le plus facile.',
-            [REPERER, ...cles.map((c) => repond(c, h.infos[c].rep))],
+            'Commence par la question la plus facile.',
+            'Regarde le premier mot de chaque question. Il dit quoi chercher.',
           ),
           figure: document(h.titre, h.lignes),
         };
@@ -119,7 +176,7 @@ function quiDraft(rng: Rng, level: Level): QuestionDraft {
       const h = rng.pick(HISTOIRES);
       const k = rng.pick(CLES);
       const info = h.infos[k];
-      return ecrire(
+      return saisir(
         info.ecrit,
         CLES.filter((c) => c !== k).map(
           (c) => [h.infos[c].rep, `${repond(c, h.infos[c].rep)} Relis la question.`] as const,
@@ -128,26 +185,30 @@ function quiDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: `${LIS} Recopie les mots qui répondent : ${info.question}`,
           figure: document(h.titre, h.lignes),
           hint: `Cherche ${SENS_QUESTION[k].replace(/\*\*/g, '')}, puis recopie.`,
-          steps: etapesQui(k, info.rep),
+          steps: etapesQui(k, 'Écris', info.rep),
         },
       );
     }
     case 4: {
       const t = rng.pick(TEXTES_PIEGES);
       const q = rng.pick(t.questions);
-      return ecrire(q.accepted, q.pieges, {
+      return saisir(q.accepted, q.pieges, {
         prompt: `Lis bien : il y a des pièges ! Écris la réponse. ${q.question}`,
         figure: document(t.titre, t.lignes),
-        hint: 'Repère d’abord les mots de la question dans le texte, puis lis la même ligne.',
-        steps: [REPERER, q.preuve, `La réponse est **${at(q.accepted, 0)}**.`],
+        hint: 'Repère les mots de la question dans le texte. Puis lis cette ligne.',
+        steps: [
+          'Repère les mots de la question dans le texte. Compare les lignes qui se ressemblent.',
+          q.preuve,
+          `Écris : **${at(q.accepted, 0)}**.`,
+        ],
       });
     }
     default: {
       const t: TexteLong = rng.pick(LONGS_QUI);
-      return trous(rng, t, t.trous, {
+      return enTrous(rng, t, t.trous, {
         prompt: 'Mène l’enquête dans ce long texte ! Choisis la bonne réponse pour chaque question.',
         hint: 'Relis le texte pour chaque question. Une réponse se trouve dans une ligne.',
-        etapes: [REPERER],
+        methode: 'Cherche une réponse à la fois. Relis la ligne qui parle de la question.',
       });
     }
   }
@@ -155,8 +216,11 @@ function quiDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 2. Inférences ─────────────────────────
 
-const DEF_INFERENCE = 'Faire une **inférence**, c’est deviner ce que le texte ne dit pas, grâce à des **indices**.';
-const preuveInference = (indices: string) => `Indices : ${indices}.`;
+const etapesInference = (d: Pick<Devinette, 'indices' | 'lien'>, reponse: string): Rich[] => [
+  `Repère les **indices** : ${d.indices}.`,
+  `Relie-les à ce que tu sais. ${d.lien}`,
+  reponse,
+];
 
 function devinetteChoix(rng: Rng, d: Devinette, n: 2 | 3, prompt: string): QuestionDraft {
   const { answer, traps } = choice(
@@ -170,29 +234,35 @@ function devinetteChoix(rng: Rng, d: Devinette, n: 2 | 3, prompt: string): Quest
     answer,
     traps,
     hint: 'Cherche les mots du texte qui te mettent sur la piste.',
-    steps: [DEF_INFERENCE, preuveInference(d.indices), `On devine : **${sansPoint(d.bon)}**.`],
+    steps: etapesInference(d, `Choisis : **${sansPoint(d.bon)}**.`),
     targetSeconds: 45,
   };
 }
 
 function enigme(e: Enigme, prompt: string): QuestionDraft {
-  return ecrire(e.accepted, e.pieges, {
+  return saisir(e.accepted, e.pieges, {
     prompt: `${prompt} ${e.question}`,
     figure: document('Une énigme', e.lignes),
     hint: 'Le texte ne dit pas la réponse. Relie les indices à ce que tu connais.',
-    steps: [DEF_INFERENCE, preuveInference(e.indices), `La réponse est **${at(e.accepted, 0)}**.`],
+    steps: etapesInference(e, `Écris : **${at(e.accepted, 0)}**.`),
   });
 }
 
 const apparier = (rng: Rng, n: 3 | 5, prompt: string): QuestionDraft => {
   const paires = pickN(rng, PAIRES_DEVINEES, n);
-  return associer(
-    rng,
-    `${prompt} Phrases : ${paires.map(([p]) => p).join(' ')}`,
-    paires,
-    'Pour chaque phrase, demande-toi : qu’est-ce que cela montre ?',
-    [DEF_INFERENCE, ...paires.map(([p, d]) => `« ${p} » → on devine : ${d}`)],
-  );
+  return {
+    ...apparie(
+      rng,
+      prompt,
+      paires,
+      'Pour chaque phrase, demande-toi : qu’est-ce que cela montre ?',
+      'Lis chaque phrase. Demande-toi ce que ce geste montre.',
+    ),
+    figure: document(
+      'Phrases',
+      paires.map(([p]) => p),
+    ),
+  };
 };
 
 function inferenceDraft(rng: Rng, level: Level): QuestionDraft {
@@ -204,17 +274,17 @@ function inferenceDraft(rng: Rng, level: Level): QuestionDraft {
         ? apparier(rng, 3, 'Associe chaque phrase à ce que tu devines.')
         : devinetteChoix(rng, rng.pick(DEVINETTES), 3, 'Lis entre les lignes.');
     case 3:
-      return enigme(rng.pick(ENIGMES), 'À toi de deviner et d’écrire.');
+      return enigme(rng.pick(ENIGMES), 'Lis et devine.');
     case 4:
       return rng.int(0, 1) === 0
-        ? apparier(rng, 5, 'Cinq indices à démêler ! Associe chaque phrase à sa déduction.')
-        : enigme(rng.pick(ENIGMES_PIEGES), 'Gare à la fausse piste !');
+        ? apparier(rng, 5, 'Cinq indices à démêler ! Associe chaque phrase à ce que tu devines.')
+        : enigme(rng.pick(ENIGMES_PIEGES), 'Gare à la fausse piste ! Lis et devine.');
     default: {
       const t = rng.pick(LONGS_INFERENCE);
-      return trous(rng, t, t.trous, {
+      return enTrous(rng, t, t.trous, {
         prompt: 'Lis cette histoire. Complète chaque phrase avec ce que tu devines.',
-        hint: 'Cherche les indices dans le texte et relie-les à ce que tu sais.',
-        etapes: [DEF_INFERENCE],
+        hint: 'Cherche les indices dans le texte. Relie-les à ce que tu sais.',
+        methode: 'Cherche des **indices** pour chaque trou. Relie-les à ce que tu sais.',
       });
     }
   }
@@ -222,13 +292,11 @@ function inferenceDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 3. Sens d'un mot dans le texte ─────────────────────────
 
-const DEF_CONTEXTE = 'Le **contexte**, ce sont les mots autour : ils aident à comprendre un mot.';
 const MOTS_TOUS: readonly Mot[] = [...MOTS_PLUSIEURS_SENS, ...MOTS_RARES];
 const MOTS_FACILES = MOTS_RARES.filter((m) => ['paisible', 'ravi', 'épuisé', 'sentier', 'averse'].includes(m.mot));
-const explique = (m: Mot, indice = m.indice) => `Ici, « ${m.mot} » veut dire **${m.sens}**. Indices : ${indice}.`;
 const ARTICLES: Readonly<Record<string, readonly string[]>> = {
   sentier: ['un sentier', 'le sentier'],
-  frayeur: ['la frayeur', 'de frayeur'],
+  frayeur: ['la frayeur', 'de frayeur', 'une frayeur'],
   averse: ['une averse', 'l’averse'],
   grue: ['la grue', 'une grue'],
   baguette: ['la baguette', 'sa baguette', 'une baguette'],
@@ -250,7 +318,11 @@ function sensChoix(rng: Rng, m: Mot, n: 2 | 3, prompt: string): QuestionDraft {
     answer,
     traps,
     hint: 'Remplace le mot par chaque proposition. Laquelle va avec les mots autour ?',
-    steps: [DEF_CONTEXTE, explique(m), `La bonne réponse est **${m.sens}**.`],
+    steps: [
+      `Lis les mots autour de « ${m.mot} » : c’est le **contexte**.`,
+      `Repère ${m.indice}. Essaie chaque sens à la place du mot.`,
+      `Choisis : **${m.sens}**.`,
+    ],
     targetSeconds: 45,
   };
 }
@@ -263,14 +335,18 @@ const autresMots = (m: Mot): string[] =>
     .slice(0, 3);
 
 function retrouver(m: Mot, prompt: string): QuestionDraft {
-  return ecrire(
+  return saisir(
     [m.mot, ...(ARTICLES[m.mot] ?? [])],
     autresMots(m).map((w) => [w, `« ${w} » est dans le texte, mais il ne veut pas dire « ${m.sens} ».`] as const),
     {
       prompt: `${prompt} « ${m.sens} »`,
       figure: document('Dans le texte', m.lignes),
       hint: 'Lis chaque mot du texte et essaie le sens demandé à sa place.',
-      steps: [DEF_CONTEXTE, explique(m), `Le mot à écrire est **${m.mot}**.`],
+      steps: [
+        `Cherche dans le texte ce sens : « ${m.sens} ».`,
+        `Repère ${m.indice}. Ces mots te guident vers le bon mot.`,
+        `Écris : **${m.mot}**.`,
+      ],
     },
   );
 }
@@ -290,12 +366,12 @@ function retrouverPiege(c: MotCherche, prompt: string): QuestionDraft {
 const apparierMots = (rng: Rng, n: 3 | 5, prompt: string): QuestionDraft => {
   const mots = pickN(rng, MOTS_RARES, n);
   return {
-    ...associer(
+    ...apparie(
       rng,
-      `${prompt} Mots : ${mots.map((m) => m.mot).join(', ')}.`,
+      prompt,
       mots.map((m) => [m.mot, m.sens]),
       'Lis la ligne de chaque mot. Commence par le plus sûr.',
-      [DEF_CONTEXTE, ...mots.map((m) => explique(m))],
+      'Lis la ligne de chaque mot. Les mots autour t’aident à le comprendre.',
     ),
     figure: document(
       'Phrases',
@@ -330,19 +406,19 @@ function sensDraft(rng: Rng, level: Level): QuestionDraft {
     default: {
       const t = rng.pick(RECITS_MOTS);
       const mots = t.mots.map(({ mot, indice }) => ({ ...motTexte(mot), indice }));
-      return trous(
+      return enTrous(
         rng,
         t,
         mots.map((m) => ({
           etiquette: `« ${m.mot} » veut dire`,
           bon: m.sens,
           faux: [m.faux[0][0], m.faux[1][0]],
-          preuve: explique(m),
+          preuve: `repère ${m.indice}.`,
         })),
         {
           prompt: 'Lis l’histoire. Choisis le sens de chaque mot dans ce récit.',
           hint: 'Retrouve la ligne du mot. Les mots autour te guident.',
-          etapes: [DEF_CONTEXTE],
+          methode: 'Retrouve chaque mot dans le récit. Lis son **contexte**, les mots autour.',
         },
       );
     }
@@ -351,8 +427,7 @@ function sensDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 4. Ordre des événements ─────────────────────────
 
-const DEF_ORDRE = 'Les mots de temps (« d’abord », « puis », « avant », « après ») montrent l’ordre.';
-const etapesOrdre = (r: Recit): Rich[] => [DEF_ORDRE, r.preuve];
+const MOTS_DE_TEMPS = 'Cherche les mots de temps : ils montrent l’ordre.';
 const suite = (r: Recit) => r.evenements.join(' ; ');
 
 function moment(rng: Rng, r: Recit, premier: boolean): QuestionDraft {
@@ -370,7 +445,7 @@ function moment(rng: Rng, r: Recit, premier: boolean): QuestionDraft {
     answer,
     traps,
     hint: 'Cherche les mots de temps au début des phrases.',
-    steps: [...etapesOrdre(r), `La réponse est **${bon}**.`],
+    steps: [MOTS_DE_TEMPS, r.preuve, `Choisis : **${bon}**.`],
     targetSeconds: 45,
   };
 }
@@ -399,7 +474,7 @@ function voisin(rng: Rng, r: Recit): QuestionDraft {
     answer,
     traps,
     hint: 'Trouve d’abord l’événement de la question dans le texte.',
-    steps: [...etapesOrdre(r), `Dans l’ordre : ${suite(r)}.`, `La réponse est **${bon}**.`],
+    steps: [r.preuve, `Range les faits : ${suite(r)}.`, `Choisis : **${bon}**.`],
     targetSeconds: 60,
   };
 }
@@ -409,7 +484,7 @@ function reordonner(rng: Rng, r: Recit, prompt: string): QuestionDraft {
     prompt,
     figure: document(r.titre, r.lignes),
     hint: 'Cherche ce qui se passe en tout premier, puis avance pas à pas.',
-    steps: [...etapesOrdre(r), `L’ordre juste : **${suite(r)}**.`],
+    steps: ['Cherche d’abord le tout premier événement. Puis avance pas à pas.', r.preuve, `Range : **${suite(r)}**.`],
   });
 }
 
@@ -422,12 +497,12 @@ function ordreDraft(rng: Rng, level: Level): QuestionDraft {
         const r = rng.pick(RECITS_COURTS);
         const rangs = ['En premier', 'En deuxième', 'En dernier'];
         return {
-          ...associer(
+          ...apparie(
             rng,
             `${LIS} Associe chaque moment à son action.`,
             r.evenements.map((e, i) => [at(rangs, i), e]),
-            'Les mots de temps te donnent le rang de chaque action.',
-            etapesOrdre(r),
+            'Les mots de temps te donnent la place de chaque action.',
+            r.preuve,
           ),
           figure: document(r.titre, r.lignes),
         };
@@ -462,7 +537,7 @@ const PLACES: readonly (readonly [number, number])[] = [
 function enquete(rng: Rng, r: RecitLong): QuestionDraft {
   const faits = r.evenements.map((e) => e.fait);
   const n = faits.length;
-  const question = (etiquette: string, i: number, preuves: readonly number[], repere?: number): Trou => {
+  const question = (etiquette: string, i: number, preuve: number, repere?: number): Trou => {
     const [a, b] = rng
       .shuffle(faits.map((_, j) => j).filter((j) => j !== i && j !== repere))
       .sort((x, y) => Math.abs(x - i) - Math.abs(y - i));
@@ -470,32 +545,30 @@ function enquete(rng: Rng, r: RecitLong): QuestionDraft {
       etiquette,
       bon: at(faits, i),
       faux: [at(faits, a ?? -1), at(faits, b ?? -1)],
-      preuve: preuves.map((p) => at(r.evenements, p).raison).join(' '),
+      preuve: `repère ${at(r.evenements, preuve).raison}`,
     };
   };
   const [avant, apres] = rng.pick(PLACES);
   const reperes = [...new Set([avant + 1, apres - 1])].map((i) => `« ${at(faits, i)} »`);
-  return trous(
+  return enTrous(
     rng,
     r,
     [
-      question('Le premier fait arrivé :', 0, [0]),
-      question(`Juste avant « ${at(faits, avant + 1)} » :`, avant, [avant + 1], avant + 1),
-      question(`Juste après « ${at(faits, apres - 1)} » :`, apres, [apres], apres - 1),
-      question('Avant-dernier événement :', n - 2, [n - 2, n - 1]),
+      question('Le premier fait arrivé :', 0, 0),
+      question(`Juste avant « ${at(faits, avant + 1)} » :`, avant, avant + 1, avant + 1),
+      question(`Juste après « ${at(faits, apres - 1)} » :`, apres, apres, apres - 1),
+      question('Avant-dernier événement :', n - 2, n - 2),
     ],
     {
-      prompt: `Le récit remonte le temps ! Mène l’enquête autour de ${reperes.join(' et de ')}.`,
-      hint: 'Surveille « la veille », « le lendemain » et « auparavant » : de quel moment partent-ils ?',
-      etapes: [DEF_ORDRE, `Dans l’ordre : ${faits.join(' ; ')}.`],
+      prompt: `Lis le récit. Complète l’enquête autour de ${reperes.join(' et de ')}.`,
+      hint: 'Cherche « la veille », « le lendemain » et « auparavant ». Avant ou après quoi ?',
+      methode: 'Repère les mots de temps. Cherche : avant ou après quoi ?',
     },
   );
 }
 
 // ───────────────────────── 5. Consigne et document légendé ─────────────────────────
 
-const DEF_CONSIGNE = 'Une **consigne** te dit quoi faire. Repère d’abord son **verbe**.';
-const DEF_LEGENDE = 'La **légende** explique les signes d’un plan. Lis-la avant de chercher.';
 const COLONNES = ['A', 'B', 'C'] as const;
 const LIGNES = ['1', '2', '3'] as const;
 
@@ -537,20 +610,30 @@ function gesteChoix(rng: Rng, v: Verbe): QuestionDraft {
     answer,
     traps,
     hint: 'Repère le premier mot de la consigne : c’est l’action.',
-    steps: [DEF_CONSIGNE, `« ${v.verbe} » : ${v.geste}.`, `Tu dois **${v.geste}**.`],
+    steps: [
+      `Lis la **consigne**. Repère son premier mot : « ${at(v.consigne.split(' '), 0)} ».`,
+      `Retiens : « ${v.verbe} », c’est ${v.geste}.`,
+      `Choisis : **${v.geste}**.`,
+    ],
     targetSeconds: 40,
   };
 }
 
 const apparierGestes = (rng: Rng, n: 3 | 5, prompt: string): QuestionDraft => {
   const choisis = pickN(rng, compatibles(rng), n);
-  return associer(
-    rng,
-    `${prompt} Verbes : ${choisis.map((v) => v.verbe).join(', ')}.`,
-    choisis.map((v) => [v.verbe, v.geste]),
-    'Imagine ton crayon sur la feuille : que fait-il ?',
-    [DEF_CONSIGNE, ...choisis.map((v) => `« ${v.verbe} » : ${v.geste}.`)],
-  );
+  return {
+    ...apparie(
+      rng,
+      prompt,
+      choisis.map((v) => [v.verbe, v.geste]),
+      'Imagine ton crayon sur la feuille : que fait-il ?',
+      'Lis chaque verbe. Imagine ce que fait ton crayon.',
+    ),
+    figure: document(
+      'Verbes de consigne',
+      choisis.map((v) => v.verbe),
+    ),
+  };
 };
 
 function lireCase(rng: Rng, p: Plan): QuestionDraft {
@@ -569,7 +652,11 @@ function lireCase(rng: Rng, p: Plan): QuestionDraft {
     answer,
     traps,
     hint: LECTURE_CASE,
-    steps: [DEF_LEGENDE, LECTURE_CASE, `En ${place}, on voit ${o.signe} : c’est **${o.nom}**.`],
+    steps: [
+      'Lis la **légende** : chaque signe y a un nom.',
+      `Trouve la lettre ${place.charAt(0)} en haut, puis le chiffre ${place.charAt(1)} à gauche.`,
+      `Regarde le signe ${o.signe}. Choisis : **${o.nom}**.`,
+    ],
     targetSeconds: 60,
   };
 }
@@ -579,7 +666,7 @@ function ecrireCase(rng: Rng, p: Plan): QuestionDraft {
   const place = caseDe(p, o.signe);
   const [col, ligne] = [place.charAt(0), place.charAt(1)];
   return ecrire(
-    [place, `${col} ${ligne}`, `${ligne}${col}`, `${ligne} ${col}`, `case ${place}`],
+    [place, `${col} ${ligne}`, `${ligne}${col}`, `${ligne} ${col}`, `case ${place}`, `la case ${place}`],
     p.legende
       .filter((x) => x !== o)
       .map((x) => [caseDe(p, x.signe), `Dans cette case, on voit ${x.nom}. Lis la légende.`] as const),
@@ -588,10 +675,9 @@ function ecrireCase(rng: Rng, p: Plan): QuestionDraft {
       figure: tableau(p),
       hint: 'Trouve d’abord le signe dans la légende, puis cherche-le sur le plan.',
       steps: [
-        DEF_LEGENDE,
-        `Dans la légende, « ${o.nom} » a le signe ${o.signe}.`,
-        LECTURE_CASE,
-        `La réponse est **${place}**.`,
+        `Lis la **légende**. Pour « ${o.nom} », le signe est ${o.signe}.`,
+        `Cherche ${o.signe} sur le plan. Lis la lettre en haut, puis le chiffre à gauche.`,
+        `Écris : **${place}**.`,
       ],
     },
   );
@@ -614,14 +700,18 @@ function consigneDraft(rng: Rng, level: Level): QuestionDraft {
         prompt: 'Lis la consigne. Remets les actions dans l’ordre où tu les fais.',
         figure: document(s.titre, [s.consigne]),
         hint: 'Surveille « avant » et « après » : ils changent l’ordre des actions.',
-        steps: [DEF_CONSIGNE, DEF_ORDRE, `Dans l’ordre : **${s.actions.join(' ; ')}**.`],
+        steps: [
+          'Lis la **consigne** en entier. Repère les mots « avant » et « après ».',
+          s.indice,
+          `Range : **${s.actions.join(' ; ')}**.`,
+        ],
       });
     }
     default: {
       const d = rng.pick(DOCUMENTS);
       const autresNatures = pickN(
         rng,
-        NATURES.filter((n) => n !== d.nature),
+        NATURES.filter((n) => n !== d.nature && !d.proches?.includes(n)),
         2,
       );
       const autresSources = pickN(
@@ -634,19 +724,19 @@ function consigneDraft(rng: Rng, level: Level): QuestionDraft {
           etiquette: 'Ce document est',
           bon: d.nature,
           faux: [autresNatures[0] ?? '', autresNatures[1] ?? ''],
-          preuve: 'Regarde sa forme et ce qu’il sert à faire.',
+          preuve: 'regarde sa forme et son but.',
         },
         {
           etiquette: 'Sa source est :',
           bon: d.source,
           faux: [autresSources[0] ?? '', autresSources[1] ?? ''],
-          preuve: 'La source est écrite sous le document.',
+          preuve: 'lis la ligne « Source », sous le document.',
         },
       ];
-      return trous(rng, d, [...identite, ...d.trous], {
+      return enTrous(rng, d, [...identite, ...d.trous], {
         prompt: 'Observe ce document : son titre, sa légende, sa source. Complète les phrases.',
         hint: 'La source est sous le document. La légende explique les signes.',
-        etapes: ['La nature dit quelle sorte de document c’est. La **source** dit d’où il vient.', DEF_LEGENDE],
+        methode: 'Cherche la **nature d’un document** : sa sorte. Cherche sa **source** : qui l’a fait.',
       });
     }
   }
@@ -658,16 +748,23 @@ const skill = ({
   faitsCites,
   source,
   memo,
+  sens,
   ...reste
 }: Pick<Skill, 'id' | 'title' | 'generate'> & {
   readonly memo: readonly Rich[];
+  readonly sens: NonNullable<Skill['sens']>[number];
   readonly source: string;
   readonly faitsCites: readonly string[];
 }): Skill => ({
   ...reste,
   levels: 5,
-  version: 1,
-  lesson: { memo, source: programme(source), sources: sourcesLecture(faitsCites) },
+  version: 2,
+  sens: [sens],
+  lesson: {
+    memo,
+    source: programme(source),
+    sources: [...new Set([...sourcesLecture(faitsCites), sens.source])],
+  },
 });
 
 const ids = (...liste: readonly string[]) => liste.map((m) => `def-${m}`);
@@ -677,9 +774,11 @@ export const FCM1_LECTURE: readonly Skill[] = [
     id: 'fcm1-lire-qui-quoi',
     title: 'Qui, quoi, où, quand ?',
     memo: [
-      'Lis la question et repère son mot : « qui », « quoi », « où » ou « quand ».',
-      '« Où » demande un **lieu**. « Quand » demande un **moment**. Exemple : « Ce soir, Max lit au lit. » Où ? Au lit.',
+      'Repère le mot de la question : « qui », « quoi », « où » ou « quand ».',
+      '« Où » demande un **lieu** et « quand » demande un **moment**.',
+      'Dans « Ce soir, Max lit au lit », « au lit » dit où.',
     ],
+    sens: SENS_LECTURE.quiQuoi,
     source: 'prog-explicite',
     faitsCites: ['prog-explicite', ...ids('ou', 'quand', 'lieu', 'moment')],
     generate: quiDraft,
@@ -688,9 +787,11 @@ export const FCM1_LECTURE: readonly Skill[] = [
     id: 'fcm1-inferences',
     title: 'Lire entre les lignes',
     memo: [
-      'Le texte ne dit pas tout ! Une **inférence**, c’est deviner grâce à des **indices**.',
-      'Exemple : « Léo souffle sur sa soupe. » Tu devines qu’elle est chaude.',
+      'Le texte ne dit pas tout !',
+      'Une **inférence**, c’est deviner grâce à des **indices**.',
+      '« Léo souffle sur sa soupe » : tu devines qu’elle est chaude.',
     ],
+    sens: SENS_LECTURE.inferences,
     source: 'prog-explicite',
     faitsCites: ['prog-explicite', 'prog-strategies', ...ids('implicite', 'indice')],
     generate: inferenceDraft,
@@ -699,9 +800,11 @@ export const FCM1_LECTURE: readonly Skill[] = [
     id: 'fcm1-sens-mot-texte',
     title: 'Le sens d’un mot dans le texte',
     memo: [
-      'Un mot te bloque ? Lis le **contexte**, les mots autour de lui.',
-      'Exemple : « La grue soulève la poutre. » Ici, ce n’est pas l’oiseau !',
+      'Un mot te bloque ?',
+      'Lis le **contexte**, les mots autour de lui.',
+      '« La grue soulève la poutre » : ici, ce n’est pas l’oiseau !',
     ],
+    sens: SENS_LECTURE.motTexte,
     source: 'prog-contexte',
     faitsCites: ['prog-contexte', ...ids('contexte'), ...MOTS_TOUS.map((m) => m.faitId)],
     generate: sensDraft,
@@ -710,9 +813,10 @@ export const FCM1_LECTURE: readonly Skill[] = [
     id: 'fcm1-ordre-recit',
     title: 'L’ordre des événements',
     memo: [
-      'Dans un **récit**, des mots de temps t’aident : « d’abord », « puis », « avant », « après ».',
-      'Attention : « Avant de sortir, il met ses bottes. » Les bottes viennent en premier !',
+      'Dans un **récit**, des mots de temps montrent l’ordre : « d’abord », « puis », « avant ».',
+      '« Avant de sortir, il met ses bottes » : les bottes viennent en premier.',
     ],
+    sens: SENS_LECTURE.ordre,
     source: 'prog-strategies',
     faitsCites: [
       'prog-strategies',
@@ -724,9 +828,11 @@ export const FCM1_LECTURE: readonly Skill[] = [
     id: 'fcm1-consigne-document',
     title: 'Consigne et document légendé',
     memo: [
-      'Dans une **consigne**, repère le verbe : il dit quoi faire. Exemple : « Entoure le nom. »',
-      'Sur un plan, lis la **légende** avant de chercher. Un **document** a une nature et une **source**.',
+      'Dans une **consigne**, repère le verbe : il dit quoi faire.',
+      'Sur un plan, lis d’abord la **légende**.',
+      'Cherche la **nature d’un document** et sa **source**.',
     ],
+    sens: SENS_LECTURE.consigne,
     source: 'prog-documents',
     faitsCites: [
       'prog-documents',
