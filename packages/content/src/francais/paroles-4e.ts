@@ -347,7 +347,7 @@ function transpositionDraft(rng: Rng, level: Level): QuestionDraft {
             ];
       return conclure(
         qcm(rng, bonne, faux, {
-          prompt: 'Choisis la phrase qui rapporte ces paroles au discours indirect.',
+          prompt: 'Lis la réplique. Choisis la phrase qui la rapporte au discours indirect.',
           figure: texte([`${c.sujet} ${c.verbe} : « ${c.paroles} »`]),
           hint: 'Cherche le mot qui relie les paroles au verbe.',
           etapes: [
