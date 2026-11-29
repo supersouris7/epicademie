@@ -35,8 +35,12 @@ const fractionNiveau1 = (rng: Rng): QuestionDraft => {
       { label: String(n * 10), why: `${rawFrac(n, 10)} est plus petit que 1 : ce ne peut pas être ${n * 10}.` },
       { label: c(n), why: `${c(n)}, ce sont des centièmes. Ici, on a des dixièmes.` },
     ]),
-    hint: 'Un dixième s’écrit avec un seul chiffre après la virgule.',
-    steps: [`${rawFrac(n, 10)}, c’est ${n} dixièmes.`, `${rawFrac(n, 10)} = **${c(n * 10)}**.`],
+    hint: 'Cherche à quel rang après la virgule vont les dixièmes.',
+    steps: [
+      `Lis ${rawFrac(n, 10)} : ce sont ${n} dixièmes.`,
+      `Place ${n} juste après la virgule, au rang des dixièmes.`,
+      `Écris 0 avant la virgule : ${rawFrac(n, 10)} = **${c(n * 10)}**.`,
+    ],
     targetSeconds: 15,
   };
 };
@@ -55,8 +59,10 @@ const fractionNiveau2 = (rng: Rng): QuestionDraft => {
     traps: [],
     hint: 'Regarde le nombre du bas : 10 pour des dixièmes, 100 pour des centièmes.',
     steps: [
-      'Sur 10 : un chiffre après la virgule. Sur 100 : deux chiffres après la virgule.',
-      `**${paires.map(([f, v]) => `${f} = ${v}`).join(' ; ')}**.`,
+      'Regarde le nombre du bas : 10 pour les dixièmes, 100 pour les centièmes.',
+      'Place les dixièmes juste après la virgule. Mets les centièmes au deuxième rang.',
+      `Transforme ${rawFrac(a * 10 + b, 10)} : tu obtiens ${pluriel(a, 'unité')} et ${pluriel(b, 'dixième')}.`,
+      `Relie : **${paires.map(([f, v]) => `${f} = ${v}`).join(' ; ')}**.`,
     ],
     targetSeconds: 40,
   };
@@ -74,7 +80,12 @@ const fractionNiveau3 = (rng: Rng): QuestionDraft => {
       [dec((u + t + h) * 100, 2), 'Les dixièmes et les centièmes ne sont pas des unités : on ne les ajoute pas ainsi.'],
     ]),
     hint: 'Place les unités avant la virgule, puis les dixièmes, puis les centièmes.',
-    steps: [`${pluriel(u, 'unité')}, ${pluriel(t, 'dixième')} et ${pluriel(h, 'centième')}.`, `On écrit **${c(x)}**.`],
+    steps: [
+      `Écris ${u} avant la virgule : ce sont les unités.`,
+      `Mets ${t} juste après la virgule : ce sont les dixièmes.`,
+      `Mets ${h} au rang suivant : ce sont les centièmes.`,
+      `Lis le nombre obtenu : **${c(x)}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -85,14 +96,19 @@ const fractionNiveau4 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
     const x = u * 100 + h;
     return {
-      prompt: `Attention au piège ! Écris avec une virgule : ${u} + ${rawFrac(h, 100)}.`,
+      prompt: `Écris avec une virgule : ${u} + ${rawFrac(h, 100)}.`,
       answer: num(dec(x, 2)),
       traps: traps(dec(x, 2), [
         [dec(u * 100 + h * 10, 2), 'Tu as écrit des dixièmes. Il n’y en a pas : mets un 0 à leur place.'],
         [dec((u + h) * 100, 2), 'Des centièmes ne s’ajoutent pas aux unités comme des unités.'],
       ]),
       hint: 'Combien y a-t-il de dixièmes ici ? Garde leur place.',
-      steps: [`${pluriel(u, 'unité')}, 0 dixième et ${pluriel(h, 'centième')}.`, `On écrit **${c(x)}**.`],
+      steps: [
+        `Écris ${u} avant la virgule : ce sont les unités.`,
+        'Mets 0 au rang des dixièmes, car il n’y en a pas.',
+        `Place ${h} juste après ce 0, au rang des centièmes.`,
+        `Lis le nombre obtenu : **${c(x)}**.`,
+      ],
       targetSeconds: 30,
     };
   }
@@ -101,16 +117,17 @@ const fractionNiveau4 = (rng: Rng): QuestionDraft => {
   const x = u * 100 + t * 10 + k;
   const exact = (v: number) => ({ mode: 'text' as const, accepted: [String(v)] });
   return {
-    prompt: `Décompose ${deuxChiffres(x)} chiffre par chiffre : combien d’unités, de dixièmes et de centièmes ?`,
+    prompt: `Décompose ${deuxChiffres(x)}. Écris moins de 10 dixièmes et moins de 10 centièmes.`,
     answer: {
       kind: 'cloze',
       parts: [`${deuxChiffres(x)} = `, ' unités + ', ' dixièmes + ', ' centièmes'],
       blanks: [exact(u), exact(t), exact(k)],
     },
-    hint: 'Chaque rang a son chiffre. Un 0 compte aussi.',
+    hint: 'Mets le plus possible dans les unités. Un 0 compte aussi.',
     steps: [
-      'Avant la virgule : les unités. Après : les dixièmes, puis les centièmes.',
-      `**${pluriel(u, 'unité')}, ${pluriel(t, 'dixième')} et ${pluriel(k, 'centième')}**.`,
+      `Lis le nombre avant la virgule : ce sont les unités.`,
+      'Regarde ensuite les deux chiffres après la virgule : dixièmes, puis centièmes.',
+      `Réponds : **${pluriel(u, 'unité')}, ${pluriel(t, 'dixième')} et ${pluriel(k, 'centième')}**.`,
     ],
     targetSeconds: 35,
   };
@@ -134,9 +151,10 @@ const fractionNiveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: '10 centièmes font 1 dixième. Fais l’échange avant d’écrire.',
     steps: [
-      `${h} centièmes = ${pluriel(Math.floor(h / 10), 'dixième')} et ${pluriel(h % 10, 'centième')}.`,
-      `${u} + ${c(t * 10)} + ${c(h)} = ${c(x)}.`,
-      `La longueur est **${c(x)} m**.`,
+      `Remplace chaque paquet de 10 centièmes par 1 dixième : ${h} centièmes font ${pluriel(Math.floor(h / 10), 'dixième')} et ${pluriel(h % 10, 'centième')}.`,
+      `Écris chaque ruban avec une virgule : ${u} ; ${c(t * 10)} ; ${c(h)}.`,
+      `Additionne les trois longueurs : ${u} + ${c(t * 10)} + ${c(h)} = ${c(x)}.`,
+      `Réponds : la longueur est **${c(x)} m**.`,
     ],
     targetSeconds: 60,
   };
@@ -155,7 +173,11 @@ const rangNiveau1 = (rng: Rng): QuestionDraft => {
       { label: String(tenths ? h : t), why: `Ça, c’est le chiffre des ${tenths ? 'centièmes' : 'dixièmes'}.` },
     ]),
     hint: 'Après la virgule : d’abord les dixièmes, ensuite les centièmes.',
-    steps: [`Les ${name} sont au ${tenths ? '1er' : '2e'} rang après la virgule.`, `Le chiffre est **${good}**.`],
+    steps: [
+      `Repère la virgule dans ${c(u * 100 + t * 10 + h)}.`,
+      'Compte les rangs après elle : d’abord les dixièmes, puis les centièmes.',
+      `Lis le chiffre au ${tenths ? '1er' : '2e'} rang : **${good}**.`,
+    ],
     targetSeconds: 12,
   };
 };
@@ -172,7 +194,11 @@ const rangNiveau2 = (rng: Rng): QuestionDraft => {
       { label: String(k + 10), why: 'On ne rajoute pas 10 : chaque part en donne 10 plus petites.' },
     ]),
     hint: `Cherche d’abord combien de ${to} il y a dans ${unit ? 'une seule unité' : 'un seul dixième'}.`,
-    steps: [`1 ${unit ? 'unité' : 'dixième'} = 10 ${to}.`, `${k} × 10 = **${good}** ${to}.`],
+    steps: [
+      unit ? 'Partage 1 unité en 10 : tu obtiens 10 dixièmes.' : 'Partage 1 dixième en 10 : tu obtiens 10 centièmes.',
+      `Compte ${k} paquets de 10 ${to}.`,
+      `Calcule : ${k} × 10 = **${good}** ${to}.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -190,14 +216,24 @@ const rangNiveau3 = (rng: Rng): QuestionDraft => {
       [tenths ? t : h, `Ça, c’est seulement le chiffre des ${name}. Compte aussi ceux des unités.`],
       [
         tenths ? u * 100 + t : u * 10 + t,
-        tenths ? 'Une unité contient 10 dixièmes.' : 'Là, tu as compté les dixièmes. On demande les centièmes.',
+        tenths
+          ? 'Une unité contient 10 dixièmes, pas 100.'
+          : 'Là, tu as compté les dixièmes. On demande les centièmes.',
       ],
     ]),
     hint: `Compte d’abord les ${name} contenus dans les unités.`,
-    steps: [
-      `${pluriel(u, 'unité')} = ${u * (tenths ? 10 : 100)} ${name}.`,
-      tenths ? `${u * 10} + ${t} = **${good}** dixièmes.` : `${u * 100} + ${t * 10} + ${h} = **${good}** centièmes.`,
-    ],
+    steps: tenths
+      ? [
+          `Compte les dixièmes des unités : ${u} × 10 = ${u * 10}.`,
+          `Ajoute le chiffre des dixièmes : ${u * 10} + ${t} = ${good}.`,
+          `Réponds : il y a **${good}** dixièmes en tout.`,
+        ]
+      : [
+          `Compte les centièmes des unités : ${u} × 100 = ${u * 100}.`,
+          `Compte les centièmes des dixièmes : ${t} × 10 = ${t * 10}.`,
+          `Additionne : ${u * 100} + ${t * 10} + ${h} = ${good}.`,
+          `Réponds : il y a **${good}** centièmes en tout.`,
+        ],
     targetSeconds: 30,
   };
 };
@@ -217,9 +253,12 @@ const rangNiveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: `Combien de paquets de ${d} ${name} peux-tu faire ?`,
     steps: [
-      `${d} ${name} = 1 unité.`,
-      `${n} ${name} = ${pluriel(Math.floor(n / d), 'unité')} et ${pluriel(n % d, tenths ? 'dixième' : 'centième')}.`,
-      `C’est **${fmt(value)}**.`,
+      `Rappelle-toi : ${d} ${name} font 1 unité.`,
+      `Fais des paquets de ${d} : ${pluriel(Math.floor(n / d), 'unité')}, reste ${pluriel(n % d, tenths ? 'dixième' : 'centième')}.`,
+      tenths
+        ? `Place ce reste, ${n % d}, juste après la virgule.`
+        : `Mets 0 aux dixièmes, puis ${n % d} aux centièmes.`,
+      `Écris le nombre : **${fmt(value)}**.`,
     ],
     targetSeconds: 35,
   };
@@ -240,9 +279,10 @@ const rangNiveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Cherche combien de dixièmes entiers il y a dans la longueur du fil.',
     steps: [
-      `${u} m = ${u * 10} dixièmes de mètre, plus ${pluriel(t, 'dixième')}.`,
-      `Il reste ${pluriel(h, 'centième')} : pas assez pour un bracelet.`,
-      `On fait **${good}** bracelets.`,
+      `Compte les dixièmes de mètre entiers : ${u} × 10 = ${u * 10}.`,
+      `Ajoute le chiffre des dixièmes : ${u * 10} + ${t} = ${good}.`,
+      `Écarte le reste, ${pluriel(h, 'centième')} : c’est trop court pour un bracelet.`,
+      `Réponds : on fait **${good}** bracelets.`,
     ],
     targetSeconds: 60,
   };
@@ -261,7 +301,11 @@ const comparerNiveau1 = (rng: Rng): QuestionDraft => {
     prompt: `Quel signe faut-il ? ${c(a)} … ${c(b)}`,
     ...signes(sign, WHY_ENTIERE, 'Les nombres avant la virgule sont différents : ils ne sont pas égaux.'),
     hint: 'Regarde d’abord ce qui est avant la virgule.',
-    steps: [`Avant la virgule : ${u} et ${v}.`, `${c(a)} **${sign}** ${c(b)}.`],
+    steps: [
+      `Regarde les nombres avant la virgule : ${u} et ${v}.`,
+      `Compare-les : ${u} est plus ${a < b ? 'petit' : 'grand'} que ${v}.`,
+      `Écris le signe : ${c(a)} **${sign}** ${c(b)}.`,
+    ],
     targetSeconds: 15,
   };
 };
@@ -286,7 +330,11 @@ const comparerNiveau2 = (rng: Rng): QuestionDraft => {
       })),
     ),
     hint: 'Les unités sont égales : compare les dixièmes.',
-    steps: ['Même partie avant la virgule : on compare les dixièmes.', `Le plus grand est **${c(best)}**.`],
+    steps: [
+      `Regarde avant la virgule : tous les nombres ont ${pluriel(u, 'unité')}.`,
+      `Compare les dixièmes : ${c(best)} en a ${t}, les autres moins.`,
+      `Choisis le plus grand : **${c(best)}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -301,8 +349,10 @@ const comparerNiveau3 = (rng: Rng): QuestionDraft => {
     answer: { kind: 'order', items: items.map(c), correct },
     hint: 'Écris tous les nombres avec deux chiffres après la virgule.',
     steps: [
-      `On compare : ${values.map(deuxChiffres).join(' ; ')}.`,
-      `**${[...values]
+      `Écris deux chiffres après la virgule : ${items.map(deuxChiffres).join(' ; ')}.`,
+      'Compare d’abord les nombres avant la virgule.',
+      'Compare ensuite les dixièmes, puis les centièmes.',
+      `Range ainsi : **${[...values]
         .sort((a, b) => a - b)
         .map(c)
         .join(' < ')}**.`,
@@ -322,8 +372,9 @@ const comparerNiveau4 = (rng: Rng): QuestionDraft => {
     answer: { kind: 'cloze', parts: ['', ` < ${c(x)} < `, ''], blanks: [ecritures(low), ecritures(high)] },
     hint: 'Garde seulement les dixièmes pour le nombre d’en dessous. Puis ajoute un dixième.',
     steps: [
-      `En dessous : ${c(low)}. Un dixième de plus : ${c(low)} + 0,1 = ${c(high)}.`,
-      `**${c(low)} < ${c(x)} < ${c(high)}**.`,
+      `Garde les dixièmes de ${c(x)} et efface les centièmes : ${c(low)}.`,
+      `Ajoute un dixième : ${c(low)} + 0,1 = ${c(high)}.`,
+      `Écris la réponse : **${c(low)} < ${c(x)} < ${c(high)}**.`,
     ],
     targetSeconds: 50,
   };
@@ -341,8 +392,9 @@ const comparerNiveau5 = (rng: Rng): QuestionDraft => {
     answer: { kind: 'order', items: items.map((x) => x.name), correct },
     hint: 'Le plus rapide a le temps le plus petit.',
     steps: [
-      'Plus le temps est petit, plus on est rapide. On compare unités, dixièmes, puis centièmes.',
-      `**${correct.map((i) => `${items[i]?.name} (${c(items[i]?.v ?? 0)} s)`).join(', puis ')}**.`,
+      'Rappelle-toi : le plus rapide a le temps le plus petit.',
+      'Compare les unités, puis les dixièmes, puis les centièmes.',
+      `Range les enfants : **${correct.map((i) => `${items[i]?.name} (${c(items[i]?.v ?? 0)} s)`).join(', puis ')}**.`,
     ],
     targetSeconds: 70,
   };
@@ -359,9 +411,26 @@ const entiereNiveau1 = (rng: Rng): QuestionDraft => {
       { label: `${u}${t}`, why: 'Tu as enlevé la virgule : le nombre a changé.' },
     ]),
     hint: 'Regarde ce qui est avant la virgule.',
-    steps: ['La partie entière est le nombre écrit avant la virgule.', `C’est **${u}**.`],
+    steps: [
+      `Repère la virgule dans ${c(u * 100 + t * 10)}.`,
+      'Lis le nombre écrit avant elle : c’est la partie entière.',
+      `Réponds : la partie entière est **${u}**.`,
+    ],
     targetSeconds: 10,
   };
+};
+
+/** Correction d’un arrondi à l’unité ; `apres` : ce qui suit la virgule, en centièmes. */
+const etapesArrondi = (x: number, apres: number, fin: string) => {
+  const lo = Math.floor(x / 100);
+  return [
+    `Trouve les deux entiers voisins de ${c(x)} : ${lo} et ${lo + 1}.`,
+    `Place le milieu entre eux : ${lo},5.`,
+    apres === 50
+      ? `Remarque : ${c(x)} est juste au milieu. Prends alors l’entier du dessus.`
+      : `Compare : ${c(x)} est ${apres > 50 ? 'après' : 'avant'} le milieu.`,
+    fin,
+  ];
 };
 
 const entiereNiveau2 = (rng: Rng): QuestionDraft => {
@@ -377,10 +446,7 @@ const entiereNiveau2 = (rng: Rng): QuestionDraft => {
       { label: String(lo * 10 + t), why: 'Tu as enlevé la virgule : arrondir donne un nombre proche.' },
     ]),
     hint: 'Entre les deux entiers voisins, lequel est le plus près ?',
-    steps: [
-      `Le nombre est entre ${lo} et ${lo + 1}, avec ${pluriel(t, 'dixième')}.`,
-      `L’entier le plus proche est **${good}**.`,
-    ],
+    steps: etapesArrondi(lo * 100 + t * 10, t * 10, `Réponds : l’arrondi est **${good}**.`),
     targetSeconds: 20,
   };
 };
@@ -401,7 +467,7 @@ const entiereNiveau3 = (rng: Rng): QuestionDraft => {
       [lo * 10 + t, 'Ne supprime pas la virgule : l’arrondi reste proche du nombre.'],
     ]),
     hint: 'Regarde le chiffre des dixièmes : moins de 5, ou 5 et plus ?',
-    steps: [`${c(x)} est entre ${lo} et ${lo + 1} ; chiffre des dixièmes : ${t}.`, `L’arrondi est **${good}**.`],
+    steps: etapesArrondi(x, t * 10, `Réponds : l’arrondi est **${good}**.`),
     targetSeconds: 20,
   };
 };
@@ -419,11 +485,8 @@ const entiereNiveau4 = (rng: Rng): QuestionDraft => {
       [t >= 5 ? lo : lo + 1, `Les dixièmes décident ici : le chiffre des dixièmes est ${t}.`],
       [t * 10 + h, 'Ça, c’est ce qui est après la virgule.'],
     ]),
-    hint: 'Compare ce nombre à la moitié entre ses deux entiers voisins.',
-    steps: [
-      `${c(x)} est entre ${lo} et ${lo + 1}. Le milieu est ${lo},5.`,
-      `${c(x)} est ${t >= 5 ? 'après' : 'avant'} le milieu : l’entier le plus proche est **${good}**.`,
-    ],
+    hint: 'Cherche le milieu entre ses deux entiers voisins.',
+    steps: etapesArrondi(x, t * 10 + h, `Réponds : l’entier le plus proche est **${good}**.`),
     targetSeconds: 35,
   };
 };
@@ -446,8 +509,9 @@ const entiereNiveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Pour chaque prix, cherche l’euro entier le plus proche.',
     steps: [
-      `${deuxChiffres(a.v)} € s’arrondit à ${a.round} € ; ${deuxChiffres(b.v)} € à ${b.round} €.`,
-      `${a.round} + ${b.round} = **${good} €**.`,
+      `Arrondis le prix du livre : ${deuxChiffres(a.v)} € devient ${a.round} €.`,
+      `Arrondis le prix du jeu : ${deuxChiffres(b.v)} € devient ${b.round} €.`,
+      `Additionne les deux prix arrondis : ${a.round} + ${b.round} = **${good} €**.`,
     ],
     targetSeconds: 60,
   };
@@ -483,7 +547,11 @@ const droiteNiveau1 = (rng: Rng): QuestionDraft => {
       { label: c(u * 100 + k), why: 'Un petit trait vaut un dixième, pas un centième.' },
     ]),
     hint: `Pars de ${u} et compte les petits intervalles.`,
-    steps: [`A est ${k} dixièmes après ${u}.`, `A est au nombre **${c(at)}**.`],
+    steps: [
+      `Pars de ${u} sur la droite.`,
+      `Compte les intervalles jusqu’à A : il y en a ${k}.`,
+      `Avance d’un dixième à chaque intervalle : A est au nombre **${c(at)}**.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -501,7 +569,11 @@ const droiteNiveau2 = (rng: Rng): QuestionDraft => {
       { label: c(at + 10), why: 'Compte les intervalles, pas le trait de départ.' },
     ]),
     hint: 'Repère l’entier juste avant A, puis compte les intervalles.',
-    steps: [`A est ${k} dixièmes après ${u + 1}.`, `A est au nombre **${c(at)}**.`],
+    steps: [
+      `Repère l’entier juste avant A : c’est ${u + 1}.`,
+      `Compte les intervalles de ${u + 1} jusqu’à A : il y en a ${k}.`,
+      `Ajoute ${k} dixièmes à ${u + 1} : A est au nombre **${c(at)}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -520,8 +592,9 @@ const droiteNiveau3 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Trouve d’abord combien vaut un intervalle.',
     steps: [
-      `De ${u} à ${u + 1}, il y a 10 intervalles : chacun vaut 0,1.`,
-      `A est ${k} intervalle${k > 1 ? 's' : ''} après ${u} : **${c(at)}**.`,
+      `Calcule un intervalle : 1 partagé en 10, cela fait 0,1.`,
+      `Compte les intervalles de ${u} jusqu’à A : il y en a ${k}.`,
+      `Écris le nombre du point A : **${c(at)}**.`,
     ],
     targetSeconds: 25,
   };
@@ -544,8 +617,10 @@ const droiteNiveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Calcule l’écart entre les deux nombres écrits, puis partage-le en 10.',
     steps: [
-      `Entre ${c(t * 10)} et ${c(t * 10 + 10)}, il y a un dixième, partagé en 10 : chaque intervalle vaut 0,01.`,
-      `A est ${k} centième${k > 1 ? 's' : ''} après ${c(t * 10)} : **${c(at)}**.`,
+      `Calcule l’écart entre ${c(t * 10)} et ${c(t * 10 + 10)} : un dixième.`,
+      'Partage ce dixième en 10 : chaque intervalle vaut 0,01.',
+      `Compte les intervalles de ${c(t * 10)} jusqu’à A : il y en a ${k}.`,
+      `Écris le nombre du point A : **${c(at)}**.`,
     ],
     targetSeconds: 45,
   };
@@ -575,9 +650,10 @@ const droiteNiveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Lis la position de A et celle de B, puis cherche l’écart.',
     steps: [
-      `A est à ${fmt(dec(a, 1))} km et B à ${fmt(dec(b, 1))} km.`,
-      `De A à B, il y a ${good} dixièmes de km.`,
-      `La distance est **${fmt(dec(good, 1))} km**.`,
+      `Lis la place de A : ${fmt(dec(a, 1))} km.`,
+      `Lis la place de B : ${fmt(dec(b, 1))} km.`,
+      `Compte les intervalles de A à B : ${good}, donc ${good} dixièmes de km.`,
+      `Réponds : la distance est **${fmt(dec(good, 1))} km**.`,
     ],
     targetSeconds: 60,
   };
@@ -586,7 +662,7 @@ const droiteNiveau5 = (rng: Rng): QuestionDraft => {
 /** Les cinq notions du chapitre, avec les identifiants d'origine. */
 export function decimauxCm1({ S, id }: Contexte): readonly Skill[] {
   const N = cinqNiveaux(S);
-  return [
+  const skills = [
     N(
       id('fraction-decimale'),
       'Fractions décimales et virgule',
@@ -642,4 +718,6 @@ export function decimauxCm1({ S, id }: Contexte): readonly Skill[] {
       parNiveau([droiteNiveau1, droiteNiveau2, droiteNiveau3, droiteNiveau4, droiteNiveau5]),
     ),
   ];
+  // Repasse du lot : les corrections affichées changent.
+  return skills.map((skill) => ({ ...skill, version: 3 }));
 }
