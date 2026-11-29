@@ -28,7 +28,7 @@ const VP_ELEC = 'la présence d’une puissance électrique suffisante';
 
 const A_ORIGINE = 'Mot de l’anglais des États-Unis, composé d’inter- et de net, tiré de network, « réseau »';
 const VP_CHALEUR =
-  'La directive européenne sur l’efficacité énergétique de 2023 oblige les centres de données les plus énergivores à valoriser la chaleur qu’ils produisent (la « chaleur fatale », ou chaleur de récupération), par exemple, en l’utilisant pour chauffer des locaux';
+  'La directive européenne sur l’efficacité énergétique de 2023 oblige les centres de données les plus énergivores à valoriser la chaleur qu’ils produisent (la « chaleur fatale »), par exemple, en l’utilisant pour chauffer des locaux';
 const VP_ETUDE =
   'Une étude publiée le 22 juin 2023 par l’Institut national de la statistique et des études économiques (Insee) révèle que "15% de la population est en situation d’illectronisme en 2021". L’étude montre que ce phénomène, en recul, est surtout lié au non-usage d’internet et brosse un profil type des individus les plus touchés par l’illectronisme';
 const UE_CONSEIL =
@@ -171,7 +171,7 @@ const reseauMondial: Notion = {
       gap: [
         'Pour communiquer, les ordinateurs suivent une règle commune appelée ',
         '.',
-        ['protocole', 'un protocole', 'protocole commun', 'protocole IP', 'IP'],
+        ['protocole', 'un protocole', 'protocole commun', 'protocole de communication', 'protocole IP', 'IP'],
       ],
       quote: I_PROTOCOLE,
       explain: 'Le protocole est la règle que toutes les machines suivent.',
@@ -288,7 +288,17 @@ const reseauMondial: Notion = {
         'Imagine deux machines qui doivent parler de la même façon.',
         'Rappelle-toi le nom savant de leur règle commune.',
       ],
-      accepted: ['protocole', 'un protocole', 'le protocole', 'protocole commun', 'protocole IP', 'IP'],
+      accepted: [
+        'protocole',
+        'un protocole',
+        'le protocole',
+        'protocole commun',
+        'protocole de communication',
+        'un protocole de communication',
+        'le protocole de communication',
+        'protocole IP',
+        'IP',
+      ],
       traps: [
         { text: 'câble', why: 'Le câble transporte les données. La règle commune a un autre nom.' },
         { text: 'mot de passe', why: 'Un mot de passe protège un compte : ce n’est pas la règle commune.' },
@@ -314,7 +324,16 @@ const reseauMondial: Notion = {
         'courriel',
         'le courriel',
         'mail',
+        'un mail',
+        'le mail',
         'e-mail',
+        'un e-mail',
+        'l’e-mail',
+        'email',
+        'un email',
+        'l’email',
+        'un courriel',
+        'messagerie electronique',
       ],
       traps: [
         { text: 'poste', why: 'La poste transporte du courrier en papier. Sur Internet, le service a un autre nom.' },
@@ -483,7 +502,7 @@ const cables: Notion = {
     },
     {
       q: 'Quelle région du monde le câble sous-marin EllaLink relie-t-il à l’Europe ?',
-      indice: 'Pense au Brésil, où arrive ce câble.',
+      indice: 'Pense à l’océan situé à l’ouest de l’Europe.',
       bulles: [
         'Pense au nom du câble : EllaLink part d’Europe.',
         'Rappelle-toi qu’il traverse l’Atlantique, vers le Brésil par exemple.',
@@ -588,7 +607,7 @@ const cables: Notion = {
       q: 'Écris le mot qui manque : « Les câbles posés au fond de la mer sont des câbles … ».',
       indice: 'Ce mot dit où ces câbles sont posés.',
       bulles: ['Repère les mots « au fond de la mer ».', 'Trouve l’adjectif qui veut dire « sous la mer ».'],
-      accepted: ['sous-marins', 'sous marins', 'sous-marin'],
+      accepted: ['sous-marins', 'sous marins', 'sous-marin', 'sous marin', 'marins', 'immergés', 'immerges'],
       traps: [
         { text: 'aériens', why: 'Aérien veut dire « dans l’air ». Ces câbles sont sous la mer.' },
         { text: 'souterrains', why: 'Souterrain veut dire « sous la terre ». Ici, c’est sous la mer.' },
@@ -604,7 +623,7 @@ const cables: Notion = {
         'Imagine des rangées de gros ordinateurs dans un bâtiment.',
         'Rappelle-toi leur nom : ils gardent et envoient les données.',
       ],
-      accepted: ['serveurs', 'serveur', 'des serveurs'],
+      accepted: ['serveurs', 'serveur', 'des serveurs', 'les serveurs', 'un serveur', 'le serveur'],
       traps: [
         { text: 'satellites', why: 'Les satellites sont dans l’espace, pas dans le bâtiment.' },
         { text: 'câbles', why: 'Les câbles transportent les données ; ce sont les serveurs qui les stockent.' },
@@ -636,7 +655,7 @@ const cables: Notion = {
       accepted: ['électrique', 'electrique'],
       traps: [
         { text: 'militaire', why: 'Il ne s’agit pas d’armée : les serveurs ont besoin de courant.' },
-        { text: 'solaire', why: 'Le texte demande assez de puissance électrique, d’où qu’elle vienne.' },
+        { text: 'solaire', why: 'Le soleil n’est qu’une façon de produire du courant. Cherche un mot plus général.' },
       ],
       quote: VP_ELEC,
       explain: 'Les serveurs ont besoin d’électricité.',
@@ -683,7 +702,7 @@ const cables: Notion = {
       qs: [
         {
           q: 'Par quel chemin la vidéo a-t-elle le plus de chances de traverser l’océan ?',
-          indice: 'Presque tout le trafic entre continents passe sous la mer.',
+          indice: 'Relis la dernière ligne : que faut-il traverser ?',
           bulles: [
             'Repère que la vidéo doit passer d’un continent à un autre.',
             'Choisis ce qui transporte presque tout ce trafic.',
@@ -854,7 +873,7 @@ const inegalites: Notion = {
       wrong: [
         { label: 'les 15-24 ans', why: 'Ils étaient les moins touchés : environ 2 sur 100.' },
         { label: 'tous les âges pareil', why: 'Les écarts sont grands selon l’âge.' },
-        { label: 'les bébés', why: 'L’étude compte les personnes de 15 ans ou plus.' },
+        { label: 'les 25-39 ans', why: 'Ils étaient bien moins touchés que les personnes très âgées.' },
       ],
       gap: ['En France, en 2021, l’illectronisme touchait surtout les ', '.', ['75 ans ou plus']],
       choix: ['75 ans ou plus', '15 à 24 ans', '25 à 39 ans'],
@@ -888,11 +907,11 @@ const inegalites: Notion = {
       q: 'En France, comment la part des 16-74 ans sans Internet a-t-elle changé de 2021 à 2025 ?',
       indice: 'En 2021, la part était de 10 sur 100.',
       bulles: ['Compare la part de 2021 avec celle de 2025.', 'Rappelle-toi qu’elle a été divisée par deux.'],
-      a: 'baissé',
+      a: 'elle a baissé',
       wrong: [
-        { label: 'augmenté', why: 'La part est passée de 10 % à 5 % : elle a diminué.' },
-        { label: 'disparu complètement', why: 'En 2025, 5 % n’utilisaient toujours pas Internet.' },
-        { label: 'doublé', why: 'C’est le contraire : la part a été divisée par deux.' },
+        { label: 'elle a augmenté', why: 'La part est passée de 10 % à 5 % : elle a diminué.' },
+        { label: 'elle a complètement disparu', why: 'En 2025, 5 % n’utilisaient toujours pas Internet.' },
+        { label: 'elle a doublé', why: 'C’est le contraire : la part a été divisée par deux.' },
       ],
       gap: [
         'En France, de 2021 à 2025, la part des 16-74 ans qui n’utilisent pas Internet est passée de 10 % à ',
@@ -905,10 +924,10 @@ const inegalites: Notion = {
     },
     {
       q: 'En 2021, quel pays de l’Union européenne avait très peu d’illectronisme (16-74 ans) ?',
-      indice: 'Cherche un pays du nord de l’Europe.',
+      indice: 'Pense aux deux pays comparés dans la leçon.',
       bulles: [
         'Repère la date et les pays d’Europe dans la question.',
-        'Rappelle-toi qu’un pays du nord comptait parmi les mieux connectés.',
+        'Rappelle-toi quel pays du nord était très peu touché.',
       ],
       a: 'le Danemark',
       wrong: [
@@ -937,7 +956,7 @@ const inegalites: Notion = {
   ],
   libres: [
     {
-      q: 'Quel mot désigne le fait de ne pas utiliser Internet ou de manquer des bases ?',
+      q: 'Quel mot désigne le fait de ne pas utiliser Internet ou de manquer des bases du numérique ?',
       indice: 'Le mot commence par « il ».',
       bulles: ['Pense à la difficulté avec le numérique.', 'Rappelle-toi le mot récent qui nomme cette difficulté.'],
       accepted: ['illectronisme', 'l’illectronisme'],
@@ -982,7 +1001,7 @@ const inegalites: Notion = {
       src: INSEE,
     },
     {
-      q: 'Écris le verbe « devenir plus petit » au passé : « Chez les 16-74 ans, de 2021 à 2025, la part sans Internet a … ».',
+      q: 'Écris le verbe qui manque : « De 2021 à 2025, la part des 16-74 ans sans Internet a …, de 10 % à 5 % ».',
       indice: 'La part est passée de 10 à 5 sur 100.',
       bulles: [
         'Compare les deux nombres : 10 sur 100, puis 5 sur 100.',
@@ -1002,6 +1021,10 @@ const inegalites: Notion = {
         'decru',
         'régressé',
         'regresse',
+        'fondu',
+        'diminué de moitié',
+        'baissé de moitié',
+        'été divisée par deux',
       ],
       traps: [
         { text: 'augmenté', why: 'La part est passée de 10 % à 5 % : elle a diminué.' },
@@ -1139,7 +1162,7 @@ const usages: Notion = {
   memo: [
     '**En ligne**, tu communiques ou tu suis des cours, même très loin.',
     'Tout arrive vite et semble proche : c’est l’**immédiateté** et la **proximité**.',
-    'La **citoyenneté** est aussi en jeu : une démarche en ligne exclut certaines personnes.',
+    'La **citoyenneté** est aussi en jeu : une démarche en ligne peut exclure certaines personnes.',
   ],
   faits: [
     {
@@ -1254,12 +1277,9 @@ const usages: Notion = {
   ],
   libres: [
     {
-      q: 'Écris le nom en « i » qui manque : « Un message arrive aussitôt : c’est l’… ».',
+      q: 'Écris le nom qui commence par « i » : « Un message arrive aussitôt : c’est l’… ».',
       indice: 'Le nom commence par « i ».',
-      bulles: [
-        'Repère le mot « aussitôt » dans la phrase.',
-        'Trouve un nom en « i » qui parle de ce temps très court.',
-      ],
+      bulles: ['Repère le mot « aussitôt » dans la phrase.', 'Trouve un nom qui parle de ce temps très court.'],
       accepted: ['immédiateté', 'immediatete', 'l’immédiateté', 'instantanéité', 'instantaneite', 'l’instantanéité'],
       traps: [
         { text: 'proximité', why: 'La proximité parle de la distance (se sentir près). Ici, on parle du temps.' },
@@ -1269,7 +1289,7 @@ const usages: Notion = {
       explain: 'Le temps d’attente disparaît presque : c’est l’immédiateté.',
     },
     {
-      q: 'Quel mot du programme dit qu’on se sent près, même très loin ?',
+      q: 'Quel mot dit qu’on se sent près, même très loin ?',
       indice: 'Le nom commence par la lettre « p ».',
       bulles: [
         'Pense à un appel vidéo avec une personne éloignée.',
@@ -1343,7 +1363,7 @@ const usages: Notion = {
       ],
     },
     {
-      title: 'Une position partagée',
+      title: 'Un jeu veut une position',
       lines: [
         'Un jeu sur tablette demande à connaître la position du joueur.',
         'La famille décide de bloquer la géolocalisation.',
