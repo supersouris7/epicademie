@@ -14,6 +14,17 @@ import { associer, cinqNiveaux, parNiveau } from './niveaux.ts';
 
 // ——— Tables de multiplication ———
 
+/** Chemin vers a × b : compter de a en a (jusqu’à 5 fois), sinon partir de a × 5. */
+const chemin = (a: number, b: number) =>
+  b <= 5
+    ? [`Pense à ${a} × ${b} comme à ${b} fois ${a}.`, `Compte de ${a} en ${a} : ${multiples(a, b)}.`]
+    : [
+        `Pars d’un résultat facile : ${a} × 5 = ${a * 5}.`,
+        `Ajoute encore ${b - 5} fois ${a} : ${a * 5} + ${(b - 5) * a} = ${a * b}.`,
+      ];
+/** Les `n` premiers résultats de la table de `a`. */
+const multiples = (a: number, n: number) => Array.from({ length: n }, (_, i) => a * (i + 1)).join(', ');
+
 const tableNiveau1 = (rng: Rng): QuestionDraft => {
   const a = rng.pick([2, 5, 10]);
   const b = rng.int(3, 9);
@@ -24,7 +35,11 @@ const tableNiveau1 = (rng: Rng): QuestionDraft => {
       { label: String(a * b + a), why: `Il y a une fois ${a} de trop.` },
     ]),
     hint: `Compte de ${a} en ${a}.`,
-    steps: [`${b} × ${a}, c’est ${b} fois ${a}.`, `On trouve **${a * b}**.`],
+    steps: [
+      `Lis ${b} × ${a} : c’est ${b} fois ${a}.`,
+      `Compte de ${a} en ${a}, ${b} fois : ${multiples(a, b)}.`,
+      `Réponds : ${b} × ${a} = **${a * b}**.`,
+    ],
     targetSeconds: 8,
   };
 };
@@ -38,10 +53,10 @@ const tableNiveau2 = (rng: Rng): QuestionDraft => {
     ...choice(rng, String(p), [
       { label: String(p + a), why: `Il y a une fois ${a} de trop.` },
       { label: String(p - a), why: `Il manque une fois ${a}.` },
-      { label: String(p + 1), why: `${p + 1} n’est pas le résultat : repars d’un calcul sûr, comme ${a} × 5.` },
+      { label: String(p + 10), why: `Il y a une dizaine de trop : repars d’un calcul sûr, comme ${a} × 5.` },
     ]),
     hint: `Pars de ${a} × 5, puis ajuste.`,
-    steps: [`${a} × 5 = ${a * 5}, puis on ajoute ${b - 5} fois ${a}.`, `${a} × ${b} = **${p}**.`],
+    steps: [...chemin(a, b), `Réponds : ${a} × ${b} = **${p}**.`],
     targetSeconds: 10,
   };
 };
@@ -58,7 +73,7 @@ const tableNiveau3 = (rng: Rng): QuestionDraft => {
       [a * (b + 1), `Il y a une fois ${a} de trop.`],
     ]),
     hint: `Pars d’un résultat facile, comme ${a} × 5 ou ${a} × 10, puis ajuste.`,
-    steps: [`${a} × ${b}, c’est ${b} fois ${a}.`, `On trouve **${a * b}**.`],
+    steps: [...chemin(a, b), `Réponds : ${a} × ${b} = **${a * b}**.`],
     targetSeconds: 8,
   };
 };
@@ -77,7 +92,11 @@ const tableNiveau4 = (rng: Rng): QuestionDraft => {
       [b - 1, `Vérifie : ${a} × ${b - 1} n’atteint pas ${p}.`],
     ]),
     hint: `Récite la table de ${a} jusqu’à trouver ${p}.`,
-    steps: [`Dans la table de ${a}, on cherche ${p}.`, `${a} × ${b} = ${p} : il faut **${b}**.`],
+    steps: [
+      `Cherche le résultat ${p} dans la table de ${a}.`,
+      `Compte de ${a} en ${a} jusqu’à ${p} : ${multiples(a, b)}.`,
+      `Réponds : tu as compté ${b} fois, il manque **${b}**.`,
+    ],
     targetSeconds: 15,
   };
 };
@@ -96,8 +115,9 @@ const tableNiveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Compte d’abord les billes dans les boîtes.',
     steps: [
-      `Dans les boîtes : ${boxes} × ${per} = ${boxes * per}.`,
-      `${boxes * per} + ${extra} = **${total}** billes.`,
+      `Calcule les billes dans les boîtes : ${boxes} × ${per} = ${boxes * per}.`,
+      `Ajoute les billes restées dehors : ${boxes * per} + ${extra} = ${total}.`,
+      `Réponds : il y a **${total}** billes en tout.`,
     ],
     targetSeconds: 40,
   };
@@ -121,7 +141,11 @@ const neufNiveau1 = (rng: Rng): QuestionDraft => {
       { label: `Enlever ${round}, puis ajouter 1`, why: 'C’est une addition : le nombre doit grandir.' },
     ]),
     hint: `${k} est tout près de ${round}.`,
-    steps: [`${k}, c’est ${round} moins 1.`, `**Ajouter ${round}, puis enlever 1**.`],
+    steps: [
+      `Cherche la dizaine ronde près de ${k} : c’est ${round}.`,
+      `Remarque que ${k}, c’est ${round} moins 1.`,
+      `Choisis : **Ajouter ${round}, puis enlever 1**.`,
+    ],
     targetSeconds: 15,
   };
 };
@@ -138,7 +162,11 @@ const neufNiveau2 = (rng: Rng): QuestionDraft => {
       { label: String(res - 10), why: 'Il manque une dizaine.' },
     ]),
     hint: `Ajoute ${k + 1}, puis corrige.`,
-    steps: [`${n} + ${k + 1} = ${res + 1}.`, `On enlève 1 : **${res}**.`],
+    steps: [
+      `Remplace ${k} par ${k + 1} : c’est plus facile.`,
+      `Calcule : ${n} + ${k + 1} = ${res + 1}.`,
+      `Enlève 1, car tu as ajouté 1 de trop : **${res}**.`,
+    ],
     targetSeconds: 15,
   };
 };
@@ -156,7 +184,12 @@ const neufNiveau3 = (rng: Rng): QuestionDraft => {
       [n + round + corr, `${round} dépasse ${k} : on enlève ${corr}, on ne l’ajoute pas.`],
     ]),
     hint: `Ajoute la dizaine ronde la plus proche de ${k}, puis corrige.`,
-    steps: [`${n} + ${round} = ${n + round}.`, `On enlève ${corr} : **${res}**.`],
+    steps: [
+      `Remplace ${k} par ${round} : c’est plus facile.`,
+      `Calcule : ${n} + ${round} = ${n + round}.`,
+      `Enlève ${corr}, car ${round} dépasse ${k} de ${corr}.`,
+      `Réponds : ${n} + ${k} = **${res}**.`,
+    ],
     targetSeconds: 15,
   };
 };
@@ -174,7 +207,12 @@ const neufNiveau4 = (rng: Rng): QuestionDraft => {
       [n - round - corr, `Après avoir enlevé ${round}, on rajoute ${corr} : on ne l’enlève pas.`],
     ]),
     hint: `Enlève la dizaine ronde la plus proche de ${k}, puis corrige.`,
-    steps: [`${n} − ${round} = ${n - round}.`, `On rajoute ${corr} : **${res}**.`],
+    steps: [
+      `Remplace ${k} par ${round} : c’est plus facile.`,
+      `Calcule : ${n} − ${round} = ${n - round}.`,
+      `Ajoute ${corr}, car tu as enlevé ${corr} de trop.`,
+      `Réponds : ${n} − ${k} = **${res}**.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -191,7 +229,11 @@ const neufNiveau5 = (rng: Rng): QuestionDraft => {
       [n + a, 'Il reste le piège : enlève les points perdus.'],
     ]),
     hint: 'Fais un calcul après l’autre : d’abord le gain, puis la perte.',
-    steps: [`Après le gain : ${n} + ${a} = ${n + a}.`, `Après la perte : ${n + a} − ${b} = **${res}**.`],
+    steps: [
+      `Ajoute les ${a} points gagnés : ${n} + ${a} = ${n + a}.`,
+      `Enlève les ${b} points perdus : ${n + a} − ${b} = ${res}.`,
+      `Réponds : le score final est **${res}** points.`,
+    ],
     targetSeconds: 45,
   };
 };
@@ -211,7 +253,11 @@ const dixNiveau1 = (rng: Rng): QuestionDraft => {
       { label: big(n * 100), why: '× 10 : un seul rang, pas deux.' },
     ]),
     hint: 'Chaque chiffre monte d’un rang.',
-    steps: ['× 10 : les unités deviennent des dizaines.', `${n} × 10 = **${big(n * 10)}**.`],
+    steps: [
+      `Lis ${n} × 10 : cela fait ${n} dizaines.`,
+      'Fais monter chaque chiffre d’un rang. Mets 0 aux unités.',
+      `Réponds : ${n} × 10 = **${big(n * 10)}**.`,
+    ],
     targetSeconds: 10,
   };
 };
@@ -230,8 +276,10 @@ const dixNiveau2 = (rng: Rng): QuestionDraft => {
     traps: [],
     hint: 'Compte les zéros de 10, 100 ou 1000.',
     steps: [
-      '× 10 : un rang. × 100 : deux rangs. × 1000 : trois rangs.',
-      `**${paires.map(([x, y]) => `${x} = ${y}`).join(' ; ')}**.`,
+      'Compte les zéros de 10, de 100 ou de 1 000.',
+      'Fais monter les chiffres d’autant de rangs : un, deux ou trois.',
+      'Mets un 0 dans chaque place vide à droite.',
+      `Relie : **${paires.map(([x, y]) => `${x} = ${y}`).join(' ; ')}**.`,
     ],
     targetSeconds: 35,
   };
@@ -249,7 +297,12 @@ const dixNiveau3 = (rng: Rng): QuestionDraft => {
       [n + k, 'C’est une multiplication, pas une addition.'],
     ]),
     hint: `Les chiffres montent de ${rangs(k)}.`,
-    steps: [`× ${big(k)} : les chiffres montent de ${rangs(k)}.`, `${n} × ${big(k)} = **${big(res)}**.`],
+    steps: [
+      `Compte les zéros de ${big(k)} : il y en a ${zeros(k)}.`,
+      `Fais monter chaque chiffre de ${n} de ${rangs(k)}.`,
+      'Mets un 0 dans chaque place vide à droite.',
+      `Réponds : ${n} × ${big(k)} = **${big(res)}**.`,
+    ],
     targetSeconds: 12,
   };
 };
@@ -267,7 +320,11 @@ const dixNiveau4 = (rng: Rng): QuestionDraft => {
         [k / 10, 'Il manque un zéro : compare les deux nombres rang par rang.'],
       ]),
       hint: 'De combien de rangs les chiffres sont-ils montés ?',
-      steps: [`Les chiffres sont montés de ${rangs(k)}.`, `Le nombre cherché est **${big(k)}**.`],
+      steps: [
+        `Compare ${n} et ${big(res)}, rang par rang.`,
+        `Compte les rangs montés par les chiffres : ${zeros(k)}.`,
+        `Écris 1 suivi d’autant de zéros : **${big(k)}**.`,
+      ],
       targetSeconds: 25,
     };
   }
@@ -279,7 +336,12 @@ const dixNiveau4 = (rng: Rng): QuestionDraft => {
       [r(n, 10), 'Ton nombre est trop petit : vérifie en le multipliant.'],
     ]),
     hint: `Fais descendre les chiffres de ${rangs(k)}.`,
-    steps: [`On cherche le nombre avant la montée de ${rangs(k)}.`, `**${n}** × ${big(k)} = ${big(res)}.`],
+    steps: [
+      `Compte les zéros de ${big(k)} : il y en a ${zeros(k)}.`,
+      `Fais descendre les chiffres de ${big(res)} de ${rangs(k)}.`,
+      `Vérifie : ${n} × ${big(k)} = ${big(res)}.`,
+      `Réponds : le nombre cherché est **${n}**.`,
+    ],
     targetSeconds: 30,
   };
 };
@@ -296,7 +358,11 @@ const dixNiveau5 = (rng: Rng): QuestionDraft => {
       [a * 100 + b, `Chaque paquet contient 10 feuilles : il faut calculer ${b} × 10.`],
     ]),
     hint: 'Calcule les feuilles des cartons, puis celles des paquets.',
-    steps: [`${a} × 100 = ${big(a * 100)} et ${b} × 10 = ${b * 10}.`, `${big(a * 100)} + ${b * 10} = **${big(res)}**.`],
+    steps: [
+      `Calcule les feuilles des cartons : ${a} × 100 = ${big(a * 100)}.`,
+      `Calcule les feuilles des paquets : ${b} × 10 = ${b * 10}.`,
+      `Additionne : ${big(a * 100)} + ${b * 10} = **${big(res)}** feuilles.`,
+    ],
     targetSeconds: 50,
   };
 };
@@ -308,10 +374,20 @@ const METHODE: Readonly<Record<number, string>> = {
   5: 'Multiplier par 10, puis prendre la moitié',
   8: 'Doubler trois fois',
 };
-const calculParEtapes = (n: number, k: number) =>
+/** Calcul de n × k, étape par étape (k = 4, 5 ou 8). */
+const etapesFois = (n: number, k: number) =>
   k === 5
-    ? `${n} × 10 = ${n * 10}, et la moitié de ${n * 10} est ${n * 5}.`
-    : `On double : ${n} → ${n * 2} → ${n * 4}${k === 8 ? ` → ${n * 8}` : ''}.`;
+    ? [`Calcule d’abord ${n} × 10 = ${n * 10}.`, `Prends la moitié de ${n * 10} : ${n * 5}.`]
+    : [
+        `Calcule le double de ${n} : ${n * 2}.`,
+        `Calcule le double de ${n * 2} : ${n * 4}.`,
+        ...(k === 8 ? [`Calcule le double de ${n * 4} : ${n * 8}.`] : []),
+      ];
+/** Le même calcul en une seule bulle. */
+const methode = (n: number, k: number) =>
+  k === 5
+    ? `Calcule ${n} × 10 = ${n * 10}, puis prends la moitié : ${n * 5}.`
+    : `Calcule le double ${k === 8 ? 'trois' : 'deux'} fois : ${n} → ${n * 2} → ${n * 4}${k === 8 ? ` → ${n * 8}` : ''}.`;
 const astuce = (n: number, k: number) =>
   k === 5 ? `Calcule ${n} × 10, puis prends la moitié.` : `Double ${n}${k === 8 ? ' trois fois' : ' deux fois'}.`;
 
@@ -340,7 +416,7 @@ const quatreNiveau1 = (rng: Rng): QuestionDraft => {
       (autres[k] ?? []).map(([label, why]) => ({ label, why })),
     ),
     hint: k === 5 ? '5, c’est la moitié de 10.' : `Combien de fois faut-il doubler pour faire × ${k} ?`,
-    steps: [calculParEtapes(n, k), `La bonne astuce : **${METHODE[k]}**.`],
+    steps: [...etapesFois(n, k), `Choisis l’astuce : **${METHODE[k]}**.`],
     targetSeconds: 20,
   };
 };
@@ -357,7 +433,7 @@ const quatreNiveau2 = (rng: Rng): QuestionDraft => {
       { label: String(n + k), why: 'C’est une multiplication, pas une addition.' },
     ]),
     hint: astuce(n, k),
-    steps: [calculParEtapes(n, k), `${n} × ${k} = **${res}**.`],
+    steps: [...etapesFois(n, k), `Réponds : ${n} × ${k} = **${res}**.`],
     targetSeconds: 25,
   };
 };
@@ -374,7 +450,7 @@ const quatreNiveau3 = (rng: Rng): QuestionDraft => {
       [k === 5 ? n * 10 : n * (k / 2), k === 5 ? 'Il reste à prendre la moitié.' : 'Il manque un doublement.'],
     ]),
     hint: astuce(n, k),
-    steps: [calculParEtapes(n, k), `${n} × ${k} = **${res}**.`],
+    steps: [...etapesFois(n, k), `Réponds : ${n} × ${k} = **${res}**.`],
     targetSeconds: 25,
   };
 };
@@ -391,7 +467,7 @@ const quatreNiveau4 = (rng: Rng): QuestionDraft => {
       [k === 5 ? n * 10 : n * (k / 2), k === 5 ? 'Il reste à prendre la moitié.' : 'Il manque un doublement.'],
     ]),
     hint: astuce(n, k),
-    steps: [calculParEtapes(n, k), `${n} × ${k} = **${big(res)}**.`],
+    steps: [...etapesFois(n, k), `Réponds : ${n} × ${k} = **${big(res)}**.`],
     targetSeconds: 40,
   };
 };
@@ -409,7 +485,12 @@ const quatreNiveau5 = (rng: Rng): QuestionDraft => {
       [n + k + m, `Il y a ${k} rangées de ${n} places : il faut multiplier.`],
     ]),
     hint: 'Compte d’abord les places des rangées.',
-    steps: [calculParEtapes(n, k), `${n * k} + ${m} = **${res}** places.`],
+    steps: [
+      `Cherche d’abord les places des rangées : ${k} × ${n}.`,
+      methode(n, k),
+      `Ajoute les places du balcon : ${n * k} + ${m} = ${res}.`,
+      `Réponds : le théâtre a **${res}** places.`,
+    ],
     targetSeconds: 50,
   };
 };
@@ -429,10 +510,13 @@ const USUELLES = [
 ] as const;
 type Usuelle = (typeof USUELLES)[number];
 const ecrit = (h: number) => fmt(dec(h, 2));
-const explique = ([n, d, h]: Usuelle) =>
-  n === 1
-    ? `${rawFrac(1, d)}, c’est 1 partagé en ${d} : ${ecrit(h)}.`
-    : `${rawFrac(n, d)}, c’est ${n} fois ${rawFrac(1, d)}, donc ${n} fois ${ecrit(h / n)}.`;
+/** Correction « fraction → nombre à virgule », en passant par les centièmes. */
+const explique = ([n, d, h]: Usuelle) => [
+  `Regarde le bas : partage 1 unité en ${d} parts égales.`,
+  `Compte en centièmes : 100 ÷ ${d} = ${100 / d}, soit ${100 / d} centième${d < 100 ? 's' : ''} par part.`,
+  ...(n === 1 ? [] : [`Prends ${n} parts : ${n} × ${100 / d} = ${h} centièmes.`]),
+  `Écris avec une virgule : ${rawFrac(n, d)} = **${ecrit(h)}**.`,
+];
 
 /** Erreur « le trait devient une virgule » (3/4 lu 3,4), à laquelle on ajoute `plus` centièmes. */
 const virgule = (n: number, d: number, plus: number) =>
@@ -448,7 +532,7 @@ const usuelleNiveau1 = (rng: Rng): QuestionDraft => {
       { label: `0,${d}`, why: `0,${d}, c’est ${d} dixièmes, pas ${rawFrac(n, d)}.` },
     ]),
     hint: `Imagine une unité partagée en ${d} parts égales.`,
-    steps: [explique(q), `${rawFrac(n, d)} = **${ecrit(h)}**.`],
+    steps: explique(q),
     targetSeconds: 12,
   };
 };
@@ -456,12 +540,21 @@ const usuelleNiveau1 = (rng: Rng): QuestionDraft => {
 const usuelleNiveau2 = (rng: Rng): QuestionDraft => {
   const choisies = rng.shuffle([...USUELLES]).slice(0, 4);
   const paires = choisies.map(([n, d, h]) => [rawFrac(n, d), ecrit(h)] as const);
+  const parts = [...new Set(choisies.map(([, d]) => d))];
+  const [n, d, h] = choisies.find((u) => u[0] > 1) ?? choisies[0] ?? USUELLES[0];
   return {
     prompt: `Associe chaque fraction à son écriture à virgule : ${paires.map((p) => p[0]).join(' ; ')}.`,
     answer: associer(rng, paires),
     traps: [],
     hint: 'Commence par les fractions que tu connais par cœur.',
-    steps: [choisies.map(explique).join(' '), `**${paires.map(([f, v]) => `${f} = ${v}`).join(' ; ')}**.`],
+    steps: [
+      'Regarde le bas de chaque fraction : il dit en combien partager.',
+      `Calcule une seule part : ${parts.map((p) => `${rawFrac(1, p)} = ${ecrit(100 / p)}`).join(' ; ')}.`,
+      n > 1
+        ? `Multiplie par le haut : ${rawFrac(n, d)}, c’est ${n} fois ${ecrit(h / n)}.`
+        : 'Remarque que chaque fraction ne prend qu’une part.',
+      `Relie : **${paires.map(([f, v]) => `${f} = ${v}`).join(' ; ')}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -478,7 +571,7 @@ const usuelleNiveau3 = (rng: Rng): QuestionDraft => {
       [dec(n, 1), `${rawFrac(n, d)} ne veut pas dire ${n} dixième${n > 1 ? 's' : ''} ici.`],
     ]),
     hint: n === 1 ? `Imagine 1 unité partagée en ${d} parts égales.` : `Pense à ${rawFrac(1, d)}, puis prends-en ${n}.`,
-    steps: [explique(q), `${rawFrac(n, d)} = **${ecrit(h)}**.`],
+    steps: explique(q),
     targetSeconds: 15,
   };
 };
@@ -495,7 +588,14 @@ const usuelleNiveau4 = (rng: Rng): QuestionDraft => {
         [r(h, 1000), 'Regarde le rang du dernier chiffre : dixièmes ou centièmes ?'],
       ]),
       hint: 'Lis le nombre en dixièmes ou en centièmes.',
-      steps: [`${ecrit(h)} = ${rawFrac(h, 100)}.`, `On peut écrire **${rawFrac(n, d)}**.`],
+      steps: [
+        `Lis ${ecrit(h)} en centièmes : ${h} centième${h > 1 ? 's' : ''}.`,
+        `Écris-le sur 100 : ${rawFrac(h, 100)}.`,
+        d === 100
+          ? 'Remarque que le bas est bien 100.'
+          : `Retrouve la fraction connue de même valeur : ${rawFrac(n, d)}.`,
+        `Réponds : ${ecrit(h)} = **${rawFrac(n, d)}**.`,
+      ],
       targetSeconds: 25,
     };
   }
@@ -517,7 +617,12 @@ const usuelleNiveau4 = (rng: Rng): QuestionDraft => {
       [grand, `${grand} est le nombre du bas de ${rawFrac(1, grand)}.`],
     ]),
     hint: `Combien de ${petit} dans une unité ? Partage-les ensuite.`,
-    steps: [`1 unité = ${d} ${petit}.`, `${d} ÷ ${grand} = **${k}**.`],
+    steps: [
+      `Compte les ${petit} dans 1 unité : il y en a ${d}.`,
+      `Partage-les en ${grand} paquets égaux.`,
+      `Calcule : ${d} ÷ ${grand} = ${k}.`,
+      `Réponds : ${nom} vaut **${k}** ${petit}.`,
+    ],
     targetSeconds: 30,
   };
 };
@@ -536,7 +641,12 @@ const usuelleNiveau5 = (rng: Rng): QuestionDraft => {
       [dec(h, 2), 'N’oublie pas l’eau.'],
     ]),
     hint: 'Écris d’abord la fraction avec une virgule, puis additionne.',
-    steps: [explique(q), `${ecrit(h)} + ${ecrit(water)} = **${ecrit(total)} L**.`],
+    steps: [
+      `Partage 100 centièmes de litre en ${d}, puis prends ${n} part${n > 1 ? 's' : ''} : ${h} centièmes.`,
+      `Écris le jus avec une virgule : ${ecrit(h)} L.`,
+      `Additionne le jus et l’eau : ${ecrit(h)} + ${ecrit(water)} = ${ecrit(total)}.`,
+      `Réponds : le pichet contient **${ecrit(total)} L**.`,
+    ],
     targetSeconds: 60,
   };
 };
@@ -544,7 +654,7 @@ const usuelleNiveau5 = (rng: Rng): QuestionDraft => {
 /** Les cinq notions historiques du chapitre, avec les identifiants d'origine. */
 export function calculMentalCm1({ S, id }: Contexte): readonly Skill[] {
   const N = cinqNiveaux(S);
-  return [
+  const skills = [
     N(
       id('tables'),
       'Tables de multiplication',
@@ -561,8 +671,8 @@ export function calculMentalCm1({ S, id }: Contexte): readonly Skill[] {
       'Ajouter ou soustraire 9, 19, 29…',
       'Ajouter ou soustraire 8, 9, 18, 19, 28, 29, 38 ou 39, à un nombre',
       [
-        '+ 19 : ajoute 20, puis enlève 1. + 18 : ajoute 20, puis enlève 2.',
-        '− 29 : enlève 30, puis rajoute 1. Exemple : 74 − 29 = 44 + 1 = 45.',
+        'Pour + 19, ajoute 20, puis enlève 1. Pour + 18, ajoute 20, puis enlève 2.',
+        'Pour − 29, enlève 30, puis ajoute 1 : 74 − 29 = 45.',
       ],
       parNiveau([neufNiveau1, neufNiveau2, neufNiveau3, neufNiveau4, neufNiveau5]),
       { mental: true },
@@ -572,8 +682,8 @@ export function calculMentalCm1({ S, id }: Contexte): readonly Skill[] {
       'Multiplier par 10, 100, 1 000',
       'Multiplier un nombre entier par 10, 100 ou 1 000',
       [
-        '× 10 : chaque **chiffre** monte d’un rang. × 100 : deux rangs. × 1000 : trois rangs.',
-        'Les places vides prennent un 0 : 45 × 100 = 4500.',
+        '× 10 : chaque **chiffre** monte d’un rang. × 100 : deux rangs ; × 1 000 : trois rangs.',
+        'Les places vides prennent un 0 : 45 × 100 = 4 500.',
       ],
       parNiveau([dixNiveau1, dixNiveau2, dixNiveau3, dixNiveau4, dixNiveau5]),
       { mental: true },
@@ -601,6 +711,8 @@ export function calculMentalCm1({ S, id }: Contexte): readonly Skill[] {
       { mental: true },
     ),
   ];
+  // Repasse du lot : les corrections affichées changent.
+  return skills.map((skill) => ({ ...skill, version: 3 }));
 }
 
 // ——— Ajouter ou soustraire sans retenue (objectif absent du lot, ajouté) ———
