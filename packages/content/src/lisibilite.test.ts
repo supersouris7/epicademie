@@ -163,6 +163,11 @@ const REPRISES = [
   'fcm1-on-ont',
   'fcm1-ces-ses',
   'fcm1-mots-invariables',
+  'fcm1-lire-qui-quoi',
+  'fcm1-inferences',
+  'fcm1-sens-mot-texte',
+  'fcm1-ordre-recit',
+  'fcm1-consigne-document',
 ];
 
 describe('détecteur : catalogue', () => {
