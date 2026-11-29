@@ -1123,4 +1123,11 @@ export const SOURCES: readonly Source[] = [
   tlfi5e('alliteration', 'allitération', 'allit%C3%A9ration'),
   tlfi5e('tercet', 'tercet', 'tercet'),
   tlfi5e('sonorite', 'sonorité', 'sonorit%C3%A9'),
+  // Lot fr-4e-01 : la subordination, les fonctions (4e).
+  academie5e('f4-point', 'point'),
+  academie5e('f4-proposition', 'proposition'),
+  academie5e('f4-condition', 'condition'),
+  academie5e('f4-concession', 'concession'),
+  academie5e('f4-alors', 'alors'),
+  tlfi5e('f4-relative', 'relative', 'relative'),
 ];
