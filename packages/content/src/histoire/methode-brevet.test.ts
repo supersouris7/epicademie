@@ -170,6 +170,19 @@ describe('histoire 3e — Repères et méthode (brevet)', () => {
     }
   });
 
+  it('n’accepte aucun synonyme à la place du mot demandé', () => {
+    const acceptees = NOTIONS.flatMap((n) => [
+      ...[...n.libres, ...n.docs.flatMap((d) => d.qs)].flatMap((l) => l.accepted),
+      ...n.faits.flatMap((f) => f.gap[2]),
+    ]);
+    for (const synonyme of ['mère patrie', 'mère-patrie', 'courrier', 'correspondance', 'rédacteur', 'cliché']) {
+      expect(
+        acceptees.filter((a) => a.includes(synonyme)),
+        synonyme,
+      ).toEqual([]);
+    }
+  });
+
   it('explique en phrases courtes et guidées : le détecteur de lisibilité ne signale rien', () => {
     for (const s of SKILLS) {
       const report = analyzeSkill(s, { subject: 'histoire', grade: '3e', id: 'h3-se-reperer' });

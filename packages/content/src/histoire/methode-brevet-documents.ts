@@ -38,11 +38,7 @@ const document: NotionBrevet = {
         ['ton avis personnel', 'Identifier, c’est présenter le document, pas le juger.'],
         ['un résumé de ta leçon', 'Ta leçon n’est pas le document à présenter.'],
       ],
-      [
-        'La personne ou le groupe qui a écrit un document est son ',
-        '.',
-        ['auteur', 'autrice', 'auteure', 'rédacteur', 'rédactrice'],
-      ],
+      ['La personne ou le groupe qui a écrit un document est son ', '.', ['auteur', 'autrice', 'auteure']],
       [
         'Pense à la carte d’identité du document.',
         ['Demande-toi : quoi, qui, quand et quelle position.', 'Cherche la réponse qui couvre ces quatre points.'],
@@ -276,7 +272,7 @@ const document: NotionBrevet = {
     libre(
       P.identifier,
       'Une personne écrit à un ami pour donner des nouvelles : écris la nature de ce document.',
-      [...nom('f', 'lettre', 'correspondance'), ...nom('m', 'courrier')],
+      nom('f', 'lettre'),
       [
         ['loi', 'Une loi s’impose à tous.'],
         ['discours', 'Un discours est dit à un public.'],
@@ -315,7 +311,7 @@ const document: NotionBrevet = {
     libre(
       P.identifier,
       'Une image est prise avec un appareil pendant un événement : écris la nature de ce document.',
-      [...nom('f', 'photographie', 'photo'), ...nom('m', 'cliché')],
+      nom('f', 'photographie', 'photo'),
       [
         ['carte', 'Une carte est le dessin d’un territoire.'],
         ['affiche', 'Une affiche est faite pour être collée et lue par tous.'],
@@ -325,7 +321,7 @@ const document: NotionBrevet = {
     libre(
       P.identifier,
       'Écris le mot qui désigne la personne ou le groupe ayant produit un document.',
-      [...nom('m', 'auteur', 'rédacteur'), ...nom('f', 'autrice', 'auteure', 'rédactrice')],
+      [...nom('m', 'auteur'), ...nom('f', 'autrice', 'auteure')],
       [
         ['lecteur', 'Le lecteur reçoit le document, il ne le produit pas.'],
         ['destinataire', 'Le destinataire est celui à qui le document s’adresse.'],
@@ -407,8 +403,8 @@ const document: NotionBrevet = {
             'la Révolution de 1789',
           ),
           [
-            ['Troisième République', 'Elle naît en 1870.'],
-            ['Grande Guerre', 'Elle commence en 1914.'],
+            ['Troisième République', 'C’est un régime, pas l’événement qui débute cette année-là.'],
+            ['Grande Guerre', 'C’est un conflit mondial, pas l’événement politique demandé.'],
           ],
           [
             'Utilise ta connaissance des repères.',
@@ -464,7 +460,7 @@ const document: NotionBrevet = {
             'la guerre de 1939-1945',
           ),
           [
-            ['Première Guerre mondiale', 'Elle se termine en 1918, bien avant 1946.'],
+            ['Première Guerre mondiale', 'Une autre guerre mondiale a eu lieu après elle, avant ce texte.'],
             ['guerre froide', 'La guerre froide commence après la guerre cherchée.'],
           ],
           ['Utilise la date du titre.', ['Repère la date du titre.', 'Cherche le conflit terminé en 1945.']],
@@ -543,7 +539,7 @@ const document: NotionBrevet = {
           'Quel conflit, qui commence après la Seconde Guerre mondiale, divise alors le continent ?',
           nom('f', 'guerre froide'),
           [
-            ['guerre totale', 'La guerre totale désigne la guerre de 1914-1918 et de 1939-1945.'],
+            ['guerre totale', 'Cette expression décrit une façon de faire la guerre, pas le conflit cherché.'],
             ['guerre de Cent Ans', 'Cette guerre date du Moyen Âge.'],
           ],
           [
@@ -556,7 +552,7 @@ const document: NotionBrevet = {
           'Écris le sigle de la communauté européenne créée en 1951 pour ces deux productions.',
           ['CECA', 'la CECA', 'C.E.C.A.', 'C.E.C.A'],
           [
-            ['CEE', 'La CEE est établie par le traité de Rome, en 1957.'],
+            ['CEE', 'La CEE est une autre communauté, établie par le traité de Rome.'],
             ['ONU', 'L’ONU est une organisation mondiale.'],
           ],
           [
@@ -701,11 +697,7 @@ const vocabulaire: NotionBrevet = {
         ['un État placé sous protection', 'C’est le protectorat.'],
         ['la plus grande ville d’une colonie', 'Ici, le mot désigne un État.'],
       ],
-      [
-        'Un État considéré par rapport à ses colonies est la ',
-        ' (mot en « m »).',
-        ecritures('métropole', 'mère patrie', 'mère-patrie'),
-      ],
+      ['Un État considéré par rapport à ses colonies est la ', ' (mot en « m »).', ecritures('métropole')],
       [
         'C’est le pays qui possède les colonies.',
         ['Pense au pays qui domine les colonies.', 'Cherche le mot qui le désigne.'],
@@ -721,7 +713,7 @@ const vocabulaire: NotionBrevet = {
       ],
       ['La neutralité religieuse et l’indépendance à l’égard de toutes les Églises est la ', '.', ecritures('laïcité')],
       [
-        'Pense à la loi de 1905.',
+        'Ce principe concerne les religions et l’État.',
         ['Pense à la séparation des Églises et de l’État.', 'Nomme le principe de neutralité.'],
       ],
     ),
@@ -870,7 +862,7 @@ const vocabulaire: NotionBrevet = {
         ['capitulation', 'Une capitulation est une reddition.'],
       ],
       [
-        'Le 11 novembre 1918, un tel accord est signé.',
+        'Les combats s’arrêtent, mais la paix n’est pas signée.',
         ['Repère le mot « provisoirement ».', 'Écris le nom de cet accord.'],
       ],
     ),
@@ -947,7 +939,7 @@ const vocabulaire: NotionBrevet = {
     libre(
       P.metropole,
       'Vu depuis ses colonies, l’État qui les domine porte un nom en « m ». Écris-le.',
-      nom('f', 'métropole', 'mère patrie', 'mère-patrie'),
+      nom('f', 'métropole'),
       [
         ['puissance coloniale', 'L’idée est juste, mais le mot demandé commence par « m ».'],
         ['colonie', 'La colonie est le territoire dominé.'],
@@ -966,7 +958,10 @@ const vocabulaire: NotionBrevet = {
         ['liberté', 'La liberté est plus large : cherche le principe de neutralité.'],
         ['féminisme', 'Ce mot concerne les droits des femmes.'],
       ],
-      ['Ce principe est lié à la loi de 1905.', ['Pense à la neutralité religieuse.', 'Écris le mot qui la nomme.']],
+      [
+        'Ce principe concerne les religions et l’État.',
+        ['Pense à la neutralité religieuse.', 'Écris le mot qui la nomme.'],
+      ],
     ),
     libre(
       P.censitaire,
@@ -1060,7 +1055,7 @@ const vocabulaire: NotionBrevet = {
         libre(
           P.metropole,
           'Écris le mot en « m » qui désigne ce pays d’Europe par rapport au territoire conquis.',
-          nom('f', 'métropole', 'mère patrie', 'mère-patrie'),
+          nom('f', 'métropole'),
           [
             ['puissance coloniale', 'L’idée est juste, mais le mot demandé commence par « m ».'],
             ['colonie', 'La colonie est le territoire dominé.'],
@@ -1127,7 +1122,7 @@ const vocabulaire: NotionBrevet = {
             ['féminisme', 'Ce mot concerne les droits des femmes.'],
           ],
           [
-            'Ce principe est lié à la loi de 1905.',
+            'Ce principe concerne les religions et l’État.',
             ['Relis la dernière ligne.', 'Nomme la neutralité envers les religions.'],
           ],
         ),
