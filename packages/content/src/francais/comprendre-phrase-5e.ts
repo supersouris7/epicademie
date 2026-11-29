@@ -70,15 +70,12 @@ const court = (nom: string): string => nom.replace(/^(?:les|le|la) /, '');
 
 // ───────────────────────── 1. Les signes de ponctuation ─────────────────────────
 
-/** Rôles trop proches pour être proposés l'un contre l'autre. */
+/** Rôles trop proches pour être proposés l'un contre l'autre : ces deux signes terminent aussi la phrase. */
 const PROCHES: readonly (readonly [Emploi, Emploi])[] = [
-  ['citation', 'paroles'],
-  ['liste', 'enumeration'],
-  ['precision', 'insertion'],
-  ['explication', 'liees'],
+  ['fin', 'question'],
+  ['fin', 'exclamation'],
 ];
 const proches = (a: Emploi, b: Emploi) => PROCHES.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
-const ROLES_SIGNES_PROCHES: readonly Signe[] = ['deux-points', 'guillemets'];
 
 /** `n` emplois différents, jamais proches deux à deux. */
 function emploisDistincts(rng: Rng, n: number, premier: readonly Emploi[] = []): Emploi[] {
@@ -94,16 +91,13 @@ const usageDe = (rng: Rng, e: Emploi): Usage => rng.pick(USAGES.filter((x) => x.
 
 /** Ce qu’il faudrait trouver dans la phrase pour que le signe joue ce rôle. */
 const CONDITIONS: Readonly<Record<Emploi, string>> = {
-  liste: 'Il faudrait plusieurs éléments cités à la suite.',
+  fin: 'Il faudrait que le signe soit au bout de la phrase.',
+  question: 'Il faudrait que la phrase pose une question.',
+  exclamation: 'Il faudrait une phrase qui exprime une émotion.',
   tete: 'Il faudrait un complément placé tout au début de la phrase.',
-  insertion: 'Il faudrait un groupe placé au milieu, entre deux signes.',
-  explication: 'Il faudrait que la suite explique ce qui précède.',
-  enumeration: 'Il faudrait une liste placée après le signe.',
-  citation: 'Il faudrait des paroles placées après le signe.',
-  paroles: 'Il faudrait des mots cités entre les deux signes.',
-  precision: 'Il faudrait une précision placée entre les deux signes.',
-  inachevee: 'Il faudrait une phrase qui s’interrompt.',
-  liees: 'Il faudrait deux propositions complètes de part et d’autre.',
+  queue: 'Il faudrait un complément détaché tout à la fin de la phrase.',
+  liees: 'Il faudrait deux propositions de part et d’autre.',
+  mot: 'Il faudrait un mot placé entre deux signes.',
 };
 /** « La virgule sert à… », « Les guillemets servent à… ». */
 const sertA = (s: Signe): string => {
@@ -111,18 +105,18 @@ const sertA = (s: Signe): string => {
   return `${nom.charAt(0).toUpperCase()}${nom.slice(1)} ${nom.startsWith('les ') ? 'servent' : 'sert'} à ${role}.`;
 };
 
+/** Le rôle du point serait juste ici : seul son tracé est à revoir. */
+const PAS_UN_POINT_SEUL = 'Regarde bien le bout de la phrase : ce n’est pas un point seul.';
+
 /** Ce qu’on cherche dans la phrase pour trouver le signe qui joue un rôle. */
 const CHERCHE: Readonly<Record<Emploi, string>> = {
-  liste: 'des éléments cités à la suite',
+  fin: 'le bout de la phrase',
+  question: 'une question',
+  exclamation: 'une émotion exprimée',
   tete: 'un complément placé au début',
-  insertion: 'un groupe ajouté au milieu',
-  explication: 'une partie qui explique l’autre',
-  enumeration: 'une liste annoncée',
-  citation: 'des paroles annoncées',
-  paroles: 'des mots cités',
-  precision: 'un ajout qui précise',
-  inachevee: 'une phrase qui s’interrompt',
-  liees: 'deux propositions complètes',
+  queue: 'un complément placé à la fin',
+  liees: 'deux propositions sans conjonction entre elles',
+  mot: 'un mot mis à part',
 };
 
 /** Entre guillemets, sauf si le texte en contient déjà (jamais de guillemets imbriqués). */
@@ -132,10 +126,14 @@ function ponctuationDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
     case 1: {
       const s = rng.pick(TOUS_SIGNES);
-      const autres = TOUS_SIGNES.filter(
-        (x) => x !== s && !(ROLES_SIGNES_PROCHES.includes(s) && ROLES_SIGNES_PROCHES.includes(x)),
-      );
       const info = SIGNES[s];
+      // Un signe par rôle, hors des rôles que le signe demandé joue aussi.
+      const autres = TOUS_SIGNES.filter(
+        (x, i) =>
+          SIGNES[x].role !== info.role &&
+          SIGNES[x].role !== info.aussi &&
+          TOUS_SIGNES.findIndex((y) => SIGNES[y].role === SIGNES[x].role) === i,
+      );
       return qcm(
         rng,
         info.role,
@@ -149,7 +147,7 @@ function ponctuationDraft(rng: Rng, level: Level): QuestionDraft {
     }
     case 2: {
       const x = rng.pick(USAGES);
-      const nom = x.emploi === 'insertion' ? 'des deux virgules' : duNom(SIGNES[x.signe].nom);
+      const nom = duNom(SIGNES[x.signe].nom);
       const faux = pickN(
         rng,
         (Object.keys(EMPLOIS) as Emploi[]).filter((e) => e !== x.emploi && !proches(e, x.emploi)),
@@ -177,7 +175,9 @@ function ponctuationDraft(rng: Rng, level: Level): QuestionDraft {
       ];
       return saisie(
         [...new Set(SIGNES[q.signe].ecrit.flatMap(avecOuSansAccents))],
-        autres.map((s) => [court(SIGNES[s].nom), sertA(s)] as const),
+        autres.map(
+          (s) => [court(SIGNES[s].nom), q.emploi === 'fin' && s === 'point' ? PAS_UN_POINT_SEUL : sertA(s)] as const,
+        ),
         {
           prompt: `Lis la phrase. Écris le nom du signe qui sert ici à ${EMPLOIS[q.emploi]}.`,
           figure: texte([m.texte]),
@@ -189,16 +189,13 @@ function ponctuationDraft(rng: Rng, level: Level): QuestionDraft {
     case 4: {
       const usages = emploisDistincts(rng, 5).map((e) => usageDe(rng, e));
       const RESUMES: Readonly<Record<Emploi, string>> = {
-        liste: 'énumérer',
-        tete: 'détacher',
-        insertion: 'encadrer',
-        explication: 'expliquer',
-        enumeration: 'annoncer la liste',
-        citation: 'annoncer la parole',
-        paroles: 'citer',
-        precision: 'préciser',
-        inachevee: 'suspendre',
-        liees: 'relier',
+        fin: 'terminer',
+        question: 'interroger',
+        exclamation: 's’exclamer',
+        tete: 'détacher au début',
+        queue: 'détacher à la fin',
+        liees: 'séparer des propositions',
+        mot: 'signaler un mot',
       };
       return relier(
         rng,
@@ -751,24 +748,18 @@ export const F5_PHRASE: readonly Skill[] = [
     id: 'f5-ponctuation',
     title: 'Le rôle des signes de ponctuation',
     memo: [
-      'La **ponctuation** organise la phrase : elle sépare, encadre ou annonce des groupes de mots.',
-      'Une virgule détache un **complément circonstanciel** placé en tête.',
-      'Les deux-points annoncent une **énumération**, une explication ou des paroles.',
+      'La **ponctuation** forte (point, ?, !, points de suspension) marque la fin de la phrase.',
+      'Une virgule détache un **complément circonstanciel** placé en tête ou en fin de phrase.',
+      'Virgule, point-virgule et deux-points séparent des **propositions** sans **conjonction de coordination**.',
     ],
     faits: faitsComprendre5e(
       'ponctuation-programme',
       'phrase-graphique',
-      'point-final',
-      'point-exclamation',
-      'point-interrogation',
-      'virgule',
-      'virgule-detachement',
-      'point-virgule',
-      'deux-points',
-      'suspension',
-      'guillemets',
-      'parentheses',
       'ponctuation-forte',
+      'point-interrogation',
+      'exclamative',
+      'virgule-detachement',
+      'juxtaposition',
       'guillemets-lecteur',
     ),
     sens: SENS_COMPRENDRE_5E.ponctuation,

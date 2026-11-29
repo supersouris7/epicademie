@@ -63,10 +63,6 @@ const tlfiF609 = (id: string, word: string, path: string): Source => ({
 /** Articles relevés pour le lot fr-5e-01 (consultés le 29/11/2026). */
 const CONSULTED_5E = '2026-11-29';
 const academie5e = (id: string, word: string): Source => ({ ...academie(id, word), consultedOn: CONSULTED_5E });
-const tlfi5e = (id: string, word: string, path: string): Source => ({
-  ...tlfi(id, word, path),
-  consultedOn: CONSULTED_5E,
-});
 
 /** Sources de français (registre : `sources.ts` à la racine du paquet). */
 export const SOURCES: readonly Source[] = [
@@ -855,12 +851,5 @@ export const SOURCES: readonly Source[] = [
     textDate: '2026-02-18',
     consultedOn: CONSULTED_5E,
   },
-  tlfi5e('virgule', 'virgule', 'virgule'),
-  tlfi5e('point', 'point', 'point'),
-  academie5e('ponctuation', 'ponctuation'),
-  academie5e('deux-points', 'deux-points'),
-  academie5e('guillemet', 'guillemet'),
-  academie5e('parenthese', 'parenthèse'),
   academie5e('mais', 'mais'),
-  academie5e('point', 'point'),
 ];

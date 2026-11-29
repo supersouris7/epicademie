@@ -10,7 +10,6 @@ const fait =
   (id: string, citation: string): Fait => ({ id, source, citation });
 const prog = fait('francais-cycle4-2026');
 const gram = fait('eduscol-grammaire-francais');
-const point = fait('cnrtl-point');
 
 export const FAITS_COMPRENDRE_5E: readonly Fait[] = [
   prog(
@@ -42,39 +41,13 @@ export const FAITS_COMPRENDRE_5E: readonly Fait[] = [
     'guillemets-lecteur',
     'au moyen de guillemets (et, à l’oral, au moyen d’une intonation ou d’un geste appropriés), donne une information sur la façon dont il convient de comprendre son utilisation du mot',
   ),
-  point('point-final', 'Signe de ponctuation forte (.) marquant la fin de la phrase.'),
-  point('point-exclamation', 'Signe de ponctuation (!) qui suit une interjection, une phrase exclamative.'),
-  point(
-    'point-virgule',
-    'Signe de ponctuation (;) qui « sépare deux aspects d’une même idée [et] marque une pause un peu plus longue que la virgule »',
-  ),
-  fait('academie-point')(
-    'suspension',
-    'Les points de suspension (...), qui montrent que la phrase est inachevée ou suggèrent un prolongement possible de la pensée, une hésitation.',
-  ),
   fait('cnrtl-interrogation')(
     'point-interrogation',
     'Interrogation contenue dans une phrase indépendante et qui se termine par un point d’interrogation',
   ),
-  fait('cnrtl-virgule')(
-    'virgule',
-    'placé à droite et au bas d’un mot pour séparer les membres d’une phrase ou indiquer une pause faible',
-  ),
-  fait('academie-deux-points')(
-    'deux-points',
-    'Signe de ponctuation, figuré par deux points superposés, qui précède une énumération, une explication, une citation.',
-  ),
-  fait('academie-guillemet')(
-    'guillemets',
-    'qu’on emploie pour marquer le début d’une citation («), puis, dans le sens opposé, pour en marquer la fin (»)',
-  ),
-  fait('academie-parenthese')(
-    'parentheses',
-    'Propos incident qui interrompt le cours d’une phrase pour en préciser ou en atténuer le sens.',
-  ),
-  fait('academie-ponctuation')(
+  gram(
     'ponctuation-forte',
-    'On distingue la ponctuation forte, qui regroupe les signes marquant la fin d’une phrase, comme le point',
+    'se termine par une ponctuation forte (point final, point d’interrogation, point d’exclamation, points de suspension)',
   ),
 
   // Types et formes.
@@ -198,15 +171,7 @@ export const SENS_COMPRENDRE_5E = {
 // ───────────────────────── 1. Les signes de ponctuation ─────────────────────────
 
 export type Signe =
-  | 'point'
-  | 'interrogation'
-  | 'exclamation'
-  | 'virgule'
-  | 'point-virgule'
-  | 'deux-points'
-  | 'suspension'
-  | 'guillemets'
-  | 'parentheses';
+  'point' | 'interrogation' | 'exclamation' | 'virgule' | 'point-virgule' | 'deux-points' | 'suspension' | 'guillemets';
 
 export interface InfoSigne {
   /** Groupe complet : « la virgule ». */
@@ -214,8 +179,10 @@ export interface InfoSigne {
   readonly symbole: string;
   /** Écritures acceptées. */
   readonly ecrit: readonly string[];
-  /** Rôle général (niveau 1). */
+  /** Rôle étudié au niveau 1. */
   readonly role: string;
+  /** Autre rôle du même signe : jamais proposé comme erreur. */
+  readonly aussi?: string;
 }
 
 const signe = (nom: string, symbole: string, role: string, ...ecrit: string[]): InfoSigne => ({
@@ -227,52 +194,58 @@ const signe = (nom: string, symbole: string, role: string, ...ecrit: string[]): 
 
 const avecArticle = (art: string, ...mots: string[]) => mots.flatMap((m) => [m, `${art} ${m}`]);
 
+const FIN = 'marquer la fin d’une phrase';
+const JUXTAPOSER = 'séparer deux propositions sans conjonction de coordination';
+
 export const SIGNES: Readonly<Record<Signe, InfoSigne>> = {
-  point: signe(
-    'le point',
-    '.',
-    'marquer la fin d’une phrase, sans question ni exclamation',
-    ...avecArticle('le', 'point'),
-    'un point',
-  ),
-  interrogation: signe(
-    'le point d’interrogation',
-    '?',
-    'terminer une question',
-    ...avecArticle('le', 'point d’interrogation', 'point interrogation'),
-  ),
-  exclamation: signe(
-    'le point d’exclamation',
-    '!',
-    'terminer une phrase exclamative',
-    ...avecArticle('le', 'point d’exclamation', 'point exclamation'),
-  ),
-  virgule: signe(
-    'la virgule',
-    ',',
-    'séparer des membres d’une phrase avec une pause faible',
-    ...avecArticle('la', 'virgule'),
-    ...avecArticle('les', 'virgules'),
-    'une virgule',
-  ),
+  point: signe('le point', '.', FIN, ...avecArticle('le', 'point'), 'un point'),
+  interrogation: {
+    ...signe(
+      'le point d’interrogation',
+      '?',
+      'terminer une question',
+      ...avecArticle('le', 'point d’interrogation', 'point interrogation'),
+    ),
+    aussi: FIN,
+  },
+  exclamation: {
+    ...signe(
+      'le point d’exclamation',
+      '!',
+      'terminer une phrase exclamative',
+      ...avecArticle('le', 'point d’exclamation', 'point exclamation'),
+    ),
+    aussi: FIN,
+  },
+  virgule: {
+    ...signe(
+      'la virgule',
+      ',',
+      'détacher un groupe placé en tête ou en fin de phrase',
+      ...avecArticle('la', 'virgule'),
+      ...avecArticle('les', 'virgules'),
+      'une virgule',
+    ),
+    aussi: JUXTAPOSER,
+  },
   'point-virgule': signe(
     'le point-virgule',
     ';',
-    'marquer une pause plus longue que la virgule dans une phrase',
+    JUXTAPOSER,
     ...avecArticle('le', 'point-virgule', 'point virgule'),
     'un point-virgule',
   ),
   'deux-points': signe(
     'les deux-points',
     ':',
-    'annoncer une énumération, une explication ou une citation',
+    JUXTAPOSER,
     ...avecArticle('les', 'deux-points', 'deux points'),
     'deux-points',
   ),
   suspension: signe(
     'les points de suspension',
     '…',
-    'montrer que la phrase reste inachevée',
+    FIN,
     ...avecArticle('les', 'points de suspension'),
     'point de suspension',
     'des points de suspension',
@@ -280,19 +253,10 @@ export const SIGNES: Readonly<Record<Signe, InfoSigne>> = {
   guillemets: signe(
     'les guillemets',
     '« »',
-    'marquer le début et la fin d’une citation',
+    'indiquer comment comprendre un mot',
     ...avecArticle('les', 'guillemets'),
     'des guillemets',
     'guillemet',
-  ),
-  parentheses: signe(
-    'les parenthèses',
-    '( )',
-    'entourer un propos qui ajoute une précision',
-    ...avecArticle('les', 'parenthèses', 'parentheses'),
-    'des parenthèses',
-    'des parentheses',
-    'parenthèse',
   ),
 };
 
@@ -300,47 +264,33 @@ export const TOUS_SIGNES = Object.keys(SIGNES) as readonly Signe[];
 
 /** Un exemple de chaque signe et ce qu’on y voit (niveau 1). */
 export const EXEMPLES: Readonly<Record<Signe, { readonly texte: string; readonly preuve: string }>> = {
-  point: { texte: 'La nuit tombe.', preuve: 'la phrase se termine après « tombe » et affirme un fait' },
-  interrogation: { texte: 'Viens-tu ce soir ?', preuve: 'la phrase se termine après « soir » et pose une question' },
-  exclamation: { texte: 'Quelle belle surprise !', preuve: 'la phrase se termine après « surprise », avec émotion' },
-  virgule: { texte: 'Après la pluie, le sol brille.', preuve: 'une petite pause sépare « Après la pluie » du reste' },
+  point: { texte: 'La nuit tombe.', preuve: 'la phrase s’achève après « tombe »' },
+  interrogation: { texte: 'Viens-tu ce soir ?', preuve: 'la phrase s’achève après « soir » et pose une question' },
+  exclamation: { texte: 'Quelle belle surprise !', preuve: 'la phrase s’achève après « surprise », avec émotion' },
+  virgule: { texte: 'Après la pluie, le sol brille.', preuve: '« Après la pluie », en tête, est détaché du reste' },
   'point-virgule': {
     texte: 'Le jour baisse ; les lampes s’allument.',
-    preuve: 'une pause sépare deux idées liées, dans la même phrase',
+    preuve: 'deux propositions se suivent sans conjonction de coordination',
   },
-  'deux-points': { texte: 'Prends deux outils : un râteau et une pelle.', preuve: 'après le signe vient une liste' },
-  suspension: { texte: 'Si j’avais su…', preuve: 'après « su », la suite manque' },
-  guillemets: {
-    texte: 'Il crie « Attention » au passant.',
-    preuve: 'le signe s’ouvre avant « Attention » et se ferme après',
+  'deux-points': {
+    texte: 'Je rentre vite : l’orage approche.',
+    preuve: 'deux propositions se suivent sans conjonction de coordination',
   },
-  parentheses: { texte: 'La tour (très ancienne) penche un peu.', preuve: '« très ancienne » ajoute une précision' },
+  suspension: { texte: 'Si j’avais su…', preuve: 'la phrase s’achève après « su »' },
+  guillemets: { texte: 'Il y a un « petit » problème.', preuve: 'le signe attire l’attention sur le mot « petit »' },
 };
 
 /** Emplois d'un signe dans une phrase, en lien avec ses constituants. */
-export type Emploi =
-  | 'liste'
-  | 'tete'
-  | 'insertion'
-  | 'explication'
-  | 'enumeration'
-  | 'citation'
-  | 'paroles'
-  | 'precision'
-  | 'inachevee'
-  | 'liees';
+export type Emploi = 'fin' | 'question' | 'exclamation' | 'tete' | 'queue' | 'liees' | 'mot';
 
 export const EMPLOIS: Readonly<Record<Emploi, string>> = {
-  liste: 'séparer les éléments d’une énumération',
+  fin: FIN,
+  question: 'terminer une question',
+  exclamation: 'terminer une phrase exclamative',
   tete: 'détacher un complément circonstanciel placé en tête',
-  insertion: 'encadrer un groupe ajouté au milieu de la phrase',
-  explication: 'annoncer une explication',
-  enumeration: 'annoncer une énumération',
-  citation: 'annoncer des paroles citées',
-  paroles: 'entourer des mots que l’on cite',
-  precision: 'entourer un propos qui précise la phrase',
-  inachevee: 'laisser la phrase inachevée',
-  liees: 'séparer deux propositions dont les idées sont liées',
+  queue: 'détacher un complément circonstanciel placé en fin de phrase',
+  liees: JUXTAPOSER,
+  mot: 'indiquer comment comprendre un mot',
 };
 
 export interface Usage {
@@ -355,188 +305,71 @@ export interface Usage {
 
 const u = (emploi: Emploi, s: Signe, t: string, preuve: string, groupe?: string): Usage =>
   groupe === undefined ? { texte: t, signe: s, emploi, preuve } : { texte: t, signe: s, emploi, preuve, groupe };
+const tete = (t: string, groupe: string): Usage =>
+  u('tete', 'virgule', t, `« ${groupe} » ouvre la phrase et se trouve détaché`, groupe);
 
 export const USAGES: readonly Usage[] = [
+  u('fin', 'point', 'Le sac contient une gourde.', 'la phrase s’achève après « gourde »'),
+  u('fin', 'point', 'Nous plantons des radis.', 'la phrase s’achève après « radis »'),
+  u('fin', 'suspension', 'Je voulais te dire que…', 'la phrase s’achève après « que »'),
+  u('fin', 'suspension', 'Si seulement la pluie voulait bien cesser…', 'la phrase s’achève après « cesser »'),
+  u('question', 'interrogation', 'Où ranges-tu la carte ?', '« Où » et « ranges-tu » demandent un lieu'),
+  u('question', 'interrogation', 'Viendras-tu au musée ?', '« tu » suit le verbe pour interroger'),
+  u('question', 'interrogation', 'Est-ce que la grille ferme bientôt ?', '« Est-ce que » sert à interroger'),
+  u('exclamation', 'exclamation', 'Quelle belle surprise !', '« Quelle » exprime une émotion'),
+  u('exclamation', 'exclamation', 'Comme ce jardin est grand !', '« Comme » exprime une émotion'),
+  u('exclamation', 'exclamation', 'Que la mer est calme !', '« Que » exprime une émotion'),
+  tete('Depuis la fin de l’été, le musée reste fermé.', 'Depuis la fin de l’été'),
+  tete('Au bord de la rivière, les pêcheurs attendent.', 'Au bord de la rivière'),
+  tete('Après le repas, les enfants rangent la salle.', 'Après le repas'),
+  tete('À cause du brouillard, le bateau reste au port.', 'À cause du brouillard'),
+  tete('Chaque matin, la boulangère ouvre sa boutique.', 'Chaque matin'),
   u(
-    'liste',
+    'queue',
     'virgule',
-    'Le sac contient une gourde, une carte et une lampe.',
-    '« une gourde », puis « une carte » : des objets en liste',
+    'Le vieux phare tient debout, malgré les tempêtes.',
+    '« malgré les tempêtes » termine la phrase',
   ),
   u(
-    'liste',
+    'queue',
     'virgule',
-    'Nous plantons des radis, des carottes et des salades.',
-    '« des radis », puis « des carottes » : des légumes en liste',
+    'Notre voisine élève des poules, depuis ce printemps.',
+    '« depuis ce printemps » termine la phrase',
   ),
+  u('queue', 'virgule', 'Les élèves dessinent le château, après la visite.', '« après la visite » termine la phrase'),
   u(
-    'liste',
-    'virgule',
-    'Le guide parle des tours, des remparts et du puits.',
-    '« des tours », puis « des remparts » : des lieux en liste',
-  ),
-  u(
-    'tete',
-    'virgule',
-    'Depuis la fin de l’été, le musée reste fermé.',
-    '« Depuis la fin de l’été » ouvre la phrase',
-    'Depuis la fin de l’été',
-  ),
-  u(
-    'tete',
-    'virgule',
-    'Au bord de la rivière, les pêcheurs attendent.',
-    '« Au bord de la rivière » ouvre la phrase',
-    'Au bord de la rivière',
-  ),
-  u(
-    'tete',
-    'virgule',
-    'Après le repas, les enfants rangent la salle.',
-    '« Après le repas » ouvre la phrase',
-    'Après le repas',
-  ),
-  u(
-    'tete',
-    'virgule',
-    'À cause du brouillard, le bateau reste au port.',
-    '« À cause du brouillard » ouvre la phrase',
-    'À cause du brouillard',
-  ),
-  u(
-    'tete',
-    'virgule',
-    'Chaque matin, la boulangère ouvre sa boutique.',
-    '« Chaque matin » ouvre la phrase',
-    'Chaque matin',
-  ),
-  u(
-    'insertion',
-    'virgule',
-    'Le vieux phare, malgré les tempêtes, tient encore debout.',
-    '« malgré les tempêtes » est ajouté entre deux virgules',
-  ),
-  u(
-    'insertion',
-    'virgule',
-    'Notre voisine, depuis ce printemps, élève des poules.',
-    '« depuis ce printemps » est ajouté entre deux virgules',
-  ),
-  u(
-    'insertion',
-    'virgule',
-    'Les élèves, après la visite, dessinent le château.',
-    '« après la visite » est ajouté entre deux virgules',
-  ),
-  u(
-    'explication',
+    'liees',
     'deux-points',
     'Le chemin est fermé : un arbre est tombé.',
-    '« un arbre est tombé » dit pourquoi le chemin ferme',
+    '« Le chemin est fermé » et « un arbre est tombé » se suivent sans conjonction',
   ),
   u(
-    'explication',
+    'liees',
     'deux-points',
     'La classe reste dedans : il pleut très fort.',
-    '« il pleut très fort » dit pourquoi on reste dedans',
-  ),
-  u(
-    'explication',
-    'deux-points',
-    'Mon frère se couche tôt : il part demain.',
-    '« il part demain » dit pourquoi il se couche tôt',
-  ),
-  u(
-    'enumeration',
-    'deux-points',
-    'La recette demande trois produits : farine, œufs et lait.',
-    'après « trois produits » vient leur liste',
-  ),
-  u(
-    'enumeration',
-    'deux-points',
-    'Deux sports sont proposés : l’escrime et la voile.',
-    'après « Deux sports » vient leur liste',
-  ),
-  u(
-    'citation',
-    'deux-points',
-    'La gardienne annonce : « La grille ferme bientôt. »',
-    'après « annonce » viennent les paroles dites',
-  ),
-  u(
-    'citation',
-    'deux-points',
-    'Le capitaine répète : « Tout le monde à bord. »',
-    'après « répète » viennent les paroles dites',
-  ),
-  u(
-    'paroles',
-    'guillemets',
-    'Le panneau indique « Entrée réservée au personnel » en rouge.',
-    '« Entrée réservée au personnel » reprend les mots du panneau',
-  ),
-  u(
-    'paroles',
-    'guillemets',
-    'Le maître a écrit « Travail soigné » sur ma copie.',
-    '« Travail soigné » reprend les mots du maître',
-  ),
-  u(
-    'paroles',
-    'guillemets',
-    'Sur la porte, on lit « Frappez avant d’entrer » en bleu.',
-    '« Frappez avant d’entrer » reprend les mots de la porte',
-  ),
-  u(
-    'precision',
-    'parentheses',
-    'Le musée (fermé le lundi) expose des cartes anciennes.',
-    '« fermé le lundi » précise quelque chose sur le musée',
-  ),
-  u(
-    'precision',
-    'parentheses',
-    'La comète (très rare) passera au-dessus de la ville.',
-    '« très rare » précise quelque chose sur la comète',
-  ),
-  u(
-    'precision',
-    'parentheses',
-    'Ce roman (le premier d’une série) plaît à ma sœur.',
-    '« le premier d’une série » précise le roman',
-  ),
-  u(
-    'inachevee',
-    'suspension',
-    'Si seulement la pluie voulait bien cesser…',
-    'après « cesser », le souhait reste sans suite',
-  ),
-  u('inachevee', 'suspension', 'Je voulais te dire que…', 'après « dire que », la suite manque'),
-  u(
-    'inachevee',
-    'suspension',
-    'Il hésite, ouvre la bouche, puis murmure : « Peut-être… »',
-    'après « Peut-être », la réponse reste en l’air',
+    '« La classe reste dedans » et « il pleut très fort » se suivent sans conjonction',
   ),
   u(
     'liees',
     'point-virgule',
     'La mer se retire ; les mouettes envahissent la plage.',
-    '« la mer se retire » entraîne l’arrivée des mouettes',
-  ),
-  u(
-    'liees',
-    'point-virgule',
-    'Le feu s’éteint ; la salle devient froide.',
-    '« le feu s’éteint » entraîne « la salle devient froide »',
+    '« La mer se retire » et « les mouettes envahissent la plage » se suivent sans conjonction',
   ),
   u(
     'liees',
     'point-virgule',
     'La cloche sonne ; les couloirs se remplissent.',
-    '« la cloche sonne » entraîne « les couloirs se remplissent »',
+    '« La cloche sonne » et « les couloirs se remplissent » se suivent sans conjonction',
   ),
+  u(
+    'liees',
+    'virgule',
+    'Le vent se lève, il va pleuvoir.',
+    '« Le vent se lève » et « il va pleuvoir » se suivent sans conjonction',
+  ),
+  u('mot', 'guillemets', 'Il reste un « petit » détail à régler.', 'le mot « petit » est mis à part'),
+  u('mot', 'guillemets', 'Mon frère a « rangé » sa chambre hier.', 'le mot « rangé » est mis à part'),
+  u('mot', 'guillemets', 'Cette « promenade » a duré six heures.', 'le mot « promenade » est mis à part'),
 ];
 
 /** Phrases à plusieurs signes : on demande le nom du signe qui joue un rôle. */
@@ -551,24 +384,26 @@ const mu = (t: string, ...q: readonly (readonly [Signe, Emploi, string])[]): Mul
 
 export const MULTIPLES: readonly Multiple[] = [
   mu(
-    'Au grenier, nous trouvons trois objets : une malle (vide), un globe et un violon.',
-    ['deux-points', 'enumeration', 'la liste « une malle, un globe et un violon » arrive après un signe'],
-    ['parentheses', 'precision', 'le mot « vide » précise la malle, entre deux signes'],
+    'Au grenier, la malle est vide : le globe a disparu.',
+    ['virgule', 'tete', '« Au grenier » ouvre la phrase, suivi d’un signe'],
+    ['deux-points', 'liees', 'un signe sépare « la malle est vide » et « le globe a disparu »'],
   ),
   mu(
-    'Le soir (après le repas), le gardien note : « Rien à signaler. »',
-    ['parentheses', 'precision', 'les mots « après le repas » précisent le soir, entre deux signes'],
-    ['deux-points', 'citation', 'les paroles « Rien à signaler » arrivent après un signe'],
+    'Après le repas, qui range la « grande » salle ?',
+    ['virgule', 'tete', '« Après le repas » ouvre la phrase, suivi d’un signe'],
+    ['guillemets', 'mot', 'le mot « grande » est placé entre deux signes'],
+    ['interrogation', 'question', 'un signe termine la question'],
   ),
   mu(
-    'La pluie redouble ; le vieux toit, déjà percé, laisse passer l’eau…',
+    'La pluie redouble ; le vieux toit laisse passer l’eau…',
     ['point-virgule', 'liees', 'un signe sépare « La pluie redouble » de la suite'],
-    ['suspension', 'inachevee', 'après « l’eau », la phrase reste en suspens'],
+    ['suspension', 'fin', 'un signe arrive après « l’eau », au bout de la phrase'],
   ),
   mu(
-    'Le panneau affiche « Danger » : la falaise s’effondre.',
-    ['guillemets', 'paroles', 'le mot « Danger » du panneau est placé entre deux signes'],
-    ['deux-points', 'explication', '« la falaise s’effondre » explique le panneau, après un signe'],
+    'Quel « léger » retard : le car arrive à midi !',
+    ['guillemets', 'mot', 'le mot « léger » est placé entre deux signes'],
+    ['deux-points', 'liees', 'un signe sépare les deux parties de la phrase'],
+    ['exclamation', 'exclamation', 'un signe termine cette phrase pleine d’émotion'],
   ),
   mu(
     'Dans la cour, les élèves jouent ; le concierge balaie.',
@@ -576,19 +411,21 @@ export const MULTIPLES: readonly Multiple[] = [
     ['point-virgule', 'liees', 'un signe sépare « les élèves jouent » et « le concierge balaie »'],
   ),
   mu(
-    'Il reste du travail (beaucoup) : les semis, l’arrosage et la taille.',
-    ['parentheses', 'precision', 'le mot « beaucoup » précise le travail, entre deux signes'],
-    ['deux-points', 'enumeration', 'la liste « les semis, l’arrosage et la taille » suit un signe'],
+    'Les semis lèvent : quel beau résultat, après ces pluies !',
+    ['deux-points', 'liees', 'un signe sépare « Les semis lèvent » de la suite'],
+    ['virgule', 'queue', '« après ces pluies » termine la phrase, précédé d’un signe'],
+    ['exclamation', 'exclamation', 'un signe termine cette phrase pleine d’émotion'],
   ),
   mu(
-    'Le directeur (nouveau cette année) demande : « Qui veut aider ? »',
-    ['parentheses', 'precision', 'les mots « nouveau cette année » précisent le directeur'],
-    ['deux-points', 'citation', 'les paroles du directeur arrivent après un signe'],
+    'Qui a pris la « bonne » clé, ce matin ?',
+    ['guillemets', 'mot', 'le mot « bonne » est placé entre deux signes'],
+    ['virgule', 'queue', '« ce matin » termine la phrase, précédé d’un signe'],
+    ['interrogation', 'question', 'un signe termine la question'],
   ),
   mu(
     'La nuit tombe ; au loin, une lumière tremble puis…',
     ['point-virgule', 'liees', 'un signe sépare « La nuit tombe » de la suite'],
-    ['suspension', 'inachevee', 'après « puis », la suite manque'],
+    ['suspension', 'fin', 'un signe arrive après « puis », au bout de la phrase'],
   ),
 ];
 

@@ -163,6 +163,25 @@ describe('explications et réponses corrigées après relecture', () => {
       if (ligne(q).includes(`${attendu(q)},`)) expect(juste(q, `${attendu(q)},`)).toBe(true);
   });
 
+  it('ponctuation : sources vérifiables localement, et aucun rôle juste proposé comme erreur', () => {
+    const s = skills.find((x) => x.id === 'f5-ponctuation');
+    expect([...(s?.lesson.sources ?? [])].sort()).toEqual([
+      'cnrtl-interrogation',
+      'eduscol-grammaire-francais',
+      'francais-cycle4-2026',
+    ]);
+    for (const q of tirages('f5-ponctuation', 1)) {
+      const info = Object.values(SIGNES).find((x) =>
+        [`« ${x.symbole} »`, `(${x.symbole})`].some((t) => q.prompt.includes(t)),
+      );
+      expect(info, q.prompt).toBeDefined();
+      if (q.answer.kind !== 'choice') continue;
+      expect(q.answer.options[q.answer.correct]).toBe(info?.role);
+      expect(q.answer.options).not.toContain(info?.aussi);
+      expect(new Set(q.answer.options).size).toBe(q.answer.options.length);
+    }
+  });
+
   it('ponctuation N2 : la phrase est en figure, sans guillemets imbriqués', () => {
     for (const q of tirages('f5-ponctuation', 2)) expect(q.prompt).not.toContain('«');
   });
