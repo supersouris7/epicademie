@@ -71,7 +71,7 @@ describe('géographie 3e — Aménager le territoire', () => {
 
   it('cite une source du registre et une citation non vide pour chaque fait', () => {
     for (const n of NOTIONS) {
-      const all = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.qs)];
+      const all = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => [...d.qs, ...(d.ecrire ?? [])])];
       for (const f of all) {
         expect(getSource(f.src ?? PROGRAMME_C4), n.id).toBeDefined();
         expect(f.quote.trim().length, n.id).toBeGreaterThan(15);
@@ -90,8 +90,28 @@ describe('géographie 3e — Aménager le territoire', () => {
       expect(n.docs.length, n.id).toBeGreaterThanOrEqual(3);
       for (const f of n.faits) expect(f.wrong.length, n.id).toBeGreaterThanOrEqual(3);
       for (const l of n.libres) expect(l.traps.length, n.id).toBeGreaterThanOrEqual(2);
-      for (const d of n.docs) for (const q of d.qs) expect(q.wrong.length, n.id).toBeGreaterThanOrEqual(2);
+      for (const d of n.docs) {
+        for (const q of d.qs) expect(q.wrong.length, n.id).toBeGreaterThanOrEqual(2);
+        for (const q of d.ecrire ?? []) expect(q.traps.length, n.id).toBeGreaterThanOrEqual(2);
+      }
     }
+  });
+
+  it('ne donne aucune proposition au niveau 5 des inégalités et de l’outre-mer, comme au niveau 4', () => {
+    for (const skill of SKILLS.slice(0, 2)) {
+      for (let seed = 0; seed < 60; seed++) {
+        const q = skill.generate(createRng(seed), 5);
+        expect(q.figure, skill.id).toMatchObject({ kind: 'document' });
+        expect(q.answer.kind, q.prompt).toBe('text');
+      }
+    }
+  });
+
+  it('cite pour le statut de Lunaire la définition des DROM', () => {
+    const doc = NOTIONS.flatMap((n) => n.docs).find((d) => d.title === 'Deux statuts voisins');
+    const lunaire = doc?.ecrire?.find((q) => q.accepted[0] === 'DROM');
+    expect(lunaire?.quote).toContain('DROM, départements et régions d’outre-mer');
+    expect(lunaire?.src).toBe('geoconfluences-drom');
   });
 
   it('propose au niveau 3 quatre propositions dont la bonne dans les trous à liste', () => {

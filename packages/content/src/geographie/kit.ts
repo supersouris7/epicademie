@@ -83,6 +83,8 @@ export interface Notion {
     readonly title: string;
     readonly lines: readonly string[];
     readonly qs: readonly DocQuestion[];
+    /** Questions du niveau 5 à saisie courte, sans proposition. */
+    readonly ecrire?: readonly Libre[];
   }[];
   /** Sources citées hors des faits (carte). */
   readonly sources?: readonly string[];
@@ -244,6 +246,15 @@ function level3(rng: Rng, n: Notion): QuestionDraft {
   };
 }
 
+/** Réponse écrite et erreurs typiques d’une question sans proposition. */
+const written = (l: Libre): Pick<QuestionDraft, 'answer' | 'traps'> => ({
+  answer: { kind: 'text', accepted: l.accepted },
+  traps: l.traps.map((t): Trap => ({ text: t.text, why: t.why })),
+});
+
+/** Questions des textes à lire : à propositions, puis à saisie courte. */
+const docQuestions = (d: Notion['docs'][number]): readonly (DocQuestion | Libre)[] => [...d.qs, ...(d.ecrire ?? [])];
+
 function level4(rng: Rng, n: Notion): QuestionDraft {
   if (rng.int(0, 1) === 0) {
     return match(
@@ -255,11 +266,9 @@ function level4(rng: Rng, n: Notion): QuestionDraft {
     );
   }
   const l = rng.pick(n.libres);
-  const traps: Trap[] = l.traps.map((t) => ({ text: t.text, why: t.why }));
   return {
     prompt: `Sans proposition : ${l.q}`,
-    answer: { kind: 'text', accepted: l.accepted },
-    traps,
+    ...written(l),
     hint: l.indice ?? n.hint,
     steps: steps(l, l.accepted[0] ?? ''),
     targetSeconds: 30,
@@ -268,7 +277,7 @@ function level4(rng: Rng, n: Notion): QuestionDraft {
 
 function level5(rng: Rng, n: Notion): QuestionDraft {
   const d = rng.pick(n.docs);
-  const dq = rng.pick(d.qs);
+  const dq = rng.pick(docQuestions(d));
   const figure: Figure = {
     kind: 'document',
     title: d.title,
@@ -278,9 +287,9 @@ function level5(rng: Rng, n: Notion): QuestionDraft {
   return {
     prompt: `Lis le texte, puis réponds. ${dq.q}`,
     figure,
-    ...choice(rng, dq.a, dq.wrong),
+    ...('accepted' in dq ? written(dq) : choice(rng, dq.a, dq.wrong)),
     hint: dq.indice ?? 'Relis le texte ligne par ligne : la réponse s’y appuie.',
-    steps: steps(dq, dq.a),
+    steps: steps(dq, 'accepted' in dq ? (dq.accepted[0] ?? '') : dq.a),
     targetSeconds: 60,
   };
 }
@@ -288,7 +297,7 @@ function level5(rng: Rng, n: Notion): QuestionDraft {
 /** Sources du registre citées par une notion (le programme de sa classe, plus celles de ses faits). */
 export function sourcesOf(n: Notion): string[] {
   const programme = programmeOf(n.classe ?? 'CM1');
-  const all = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.qs)].map((f) => f.src ?? programme);
+  const all = [...n.faits, ...n.libres, ...n.docs.flatMap(docQuestions)].map((f) => f.src ?? programme);
   if (n.consigne) all.push(n.consigne.src);
   return [...new Set([programme, ...all, ...(n.sens?.map((s) => s.source) ?? []), ...(n.sources ?? [])])];
 }
