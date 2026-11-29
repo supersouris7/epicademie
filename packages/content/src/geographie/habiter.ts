@@ -251,6 +251,7 @@ const natureVille: Notion = {
       traps: [
         { text: 'biodéchet', why: 'Un biodéchet est un reste de cuisine ou de jardin.' },
         { text: 'biologie', why: 'La biologie est la science du vivant, pas sa variété.' },
+        { text: 'diversité', why: 'Tu y es presque : cherche le mot qui parle aussi du vivant.' },
       ],
       quote: Q_VIVANT,
       explain: 'La biodiversité, c’est la diversité du vivant.',
@@ -522,6 +523,8 @@ const recycler: Notion = {
           'morceaux',
           'bouts',
           'fanes',
+          'écorces',
+          'cosses',
         ],
       ],
       quote: Q_COMPOSTER,
@@ -846,9 +849,9 @@ const ecoquartier: Notion = {
         { label: 'sans penser à la nature', why: 'Le développement durable tient compte de la nature.' },
       ],
       gap: [
-        'La démarche ÉcoQuartier veut une nouvelle façon de concevoir, de ',
-        ' et de gérer la ville durablement.',
-        ['construire', 'bâtir', 'édifier', 'aménager', 'réaliser', 'rénover', 'transformer', 'fabriquer'],
+        'La démarche ÉcoQuartier veut gérer la ville de façon ',
+        ', pour aujourd’hui et pour demain.',
+        ['durable', 'soutenable', 'responsable', 'écoresponsable', 'éco-responsable', 'écologique'],
       ],
       quote: Q_FACON,
       explain: 'La démarche vise à concevoir, construire et gérer la ville durablement.',
@@ -1359,6 +1362,7 @@ const transition: Notion = {
       traps: [
         { text: 'linéaire', why: 'L’économie linéaire va tout droit jusqu’à la poubelle.' },
         { text: 'jetable', why: 'Le tout jetable est justement ce que l’on veut quitter.' },
+        { text: 'durable', why: 'Bonne idée, mais cherche le mot précis : il fait penser à une boucle.' },
       ],
       quote: Q_CIRCULAIRE,
       explain: 'On veut passer à un modèle économique plus circulaire.',
@@ -1387,7 +1391,7 @@ const transition: Notion = {
       src: INSEE,
     },
     {
-      q: 'Comment appelle-t-on ceux qui font des choix pour un territoire ?',
+      q: 'Habitants, entreprises et mairie font des choix pour un territoire. Quel mot les désigne tous ?',
       indice: 'Ce mot ressemble au verbe « agir ».',
       bulles: ['Pense à la mairie, aux habitants et aux entreprises.', 'Rappelle-toi le nom de ceux qui agissent.'],
       accepted: [
@@ -1404,6 +1408,9 @@ const transition: Notion = {
         'décideurs',
         'les décideurs',
         'des décideurs',
+        'participants',
+        'les participants',
+        'des participants',
       ],
       traps: [
         { text: 'actions', why: 'Une action est ce que l’on fait. On demande qui agit.' },
