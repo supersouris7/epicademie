@@ -1390,4 +1390,21 @@ export const SOURCES: readonly Source[] = [
     textDate: '2026',
     consultedOn: '2026-11-28',
   },
+  // Lot an-4e-07 : écouter et comprendre (Irlande).
+  {
+    id: 'ue-irlande',
+    title: 'Union européenne, Les pays de l’UE : Ireland',
+    publisher: 'Union européenne',
+    url: 'https://european-union.europa.eu/principles-countries-history/eu-countries/ireland_en',
+    textDate: '2026-10-16',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'bc-teens-ireland-facts',
+    title: 'LearnEnglish Teens, Life around the world : Ireland, the facts... and myths!',
+    publisher: 'British Council',
+    url: 'https://learnenglishteens.britishcouncil.org/archive/magazine/life-around-world/ireland-facts-myths',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
 ];

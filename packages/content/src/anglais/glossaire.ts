@@ -1376,4 +1376,25 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Groupe de mots qui désigne une partie d’un ensemble.',
     example: 'some of them : certains d’entre eux.',
   },
+  {
+    id: 'document-audio',
+    word: 'document audio',
+    forms: ['document audio', 'documents audio'],
+    definition: 'Un enregistrement qu’on écoute : annonce, publicité, bulletin météo…',
+    example: 'Une annonce de gare est un document audio.',
+  },
+  {
+    id: 'information-principale',
+    word: 'information principale',
+    forms: ['information principale', 'informations principales'],
+    definition: 'Ce qu’il faut absolument retenir d’un message.',
+    example: 'La date et le lieu d’une fête sont des informations principales.',
+  },
+  {
+    id: 'digression',
+    word: 'digression',
+    forms: ['digression', 'digressions'],
+    definition: 'Passage où l’on parle d’autre chose que du sujet.',
+    example: 'En annonçant une fête, raconter ses vacances est une digression.',
+  },
 ];

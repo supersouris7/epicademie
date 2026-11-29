@@ -10,16 +10,16 @@
 
 ## Chapitres et notions
 
-| Lot        | Chapitre               | Notions                                                                                     | État actuel |
-| ---------- | ---------------------- | ------------------------------------------------------------------------------------------- | ----------- |
-| `an-4e-01` | Raconter au passé      | prétérit simple ; prétérit be + ing ; choisir entre les deux ; marqueurs (ago, when, while) | couverte    |
-| `an-4e-02` | Le present perfect     | formation ; for / since ; present perfect ou prétérit ; ever / never / already / yet        | couverte    |
-| `an-4e-03` | Futur et conditionnel  | will, going to, be + ing ; would + base verbale ; offres et demandes polies                 | couverte    |
-| `an-4e-04` | Modaux et pronoms      | probabilité : can, may, must ; pronoms réfléchis ; each other ; a friend of mine            | couverte    |
-| `an-4e-05` | Comparer               | comparatif ; superlatif ; as … as ; adverbes de degré ; structures partitives               | couverte    |
-| `an-4e-06` | Situer dans le temps   | for, since, ago ; dates et périodes ; when I was ten ; the following year                   | absente     |
-| `an-4e-07` | Écouter et comprendre  | document audio authentique simplifié ; informations essentielles ; repères culturels de 4e  | absente     |
-| `an-4e-08` | Vocabulaire thématique | ville ; technologie ; environnement ; métiers ; repères des axes culturels                  | absente     |
+| Lot        | Chapitre               | Notions                                                                                     | État actuel            |
+| ---------- | ---------------------- | ------------------------------------------------------------------------------------------- | ---------------------- |
+| `an-4e-01` | Raconter au passé      | prétérit simple ; prétérit be + ing ; choisir entre les deux ; marqueurs (ago, when, while) | couverte               |
+| `an-4e-02` | Le present perfect     | formation ; for / since ; present perfect ou prétérit ; ever / never / already / yet        | couverte               |
+| `an-4e-03` | Futur et conditionnel  | will, going to, be + ing ; would + base verbale ; offres et demandes polies                 | couverte               |
+| `an-4e-04` | Modaux et pronoms      | probabilité : can, may, must ; pronoms réfléchis ; each other ; a friend of mine            | couverte               |
+| `an-4e-05` | Comparer               | comparatif ; superlatif ; as … as ; adverbes de degré ; structures partitives               | couverte               |
+| `an-4e-06` | Situer dans le temps   | for, since, ago ; dates et périodes ; when I was ten ; the following year                   | absente                |
+| `an-4e-07` | Écouter et comprendre  | document audio authentique simplifié ; informations essentielles ; repères culturels de 4e  | couverte, en relecture |
+| `an-4e-08` | Vocabulaire thématique | ville ; technologie ; environnement ; métiers ; repères des axes culturels                  | absente                |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).
