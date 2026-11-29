@@ -13,7 +13,7 @@ import {
   texte,
 } from './grammaire-5e-outils.ts';
 import { notion4e } from './grammaire-4e-outils.ts';
-import { at, pickN } from './outils.ts';
+import { at, lowerFirst, pickN } from './outils.ts';
 import { MOTS, type Mot } from './paroles-5e.donnees.ts';
 import {
   CITATIONS,
@@ -300,18 +300,26 @@ function oralDraft(rng: Rng, level: Level): QuestionDraft {
     default: {
       const e = rng.pick(EXPOSES);
       const lignes = rng.shuffle(e.lignes);
-      return completer(
-        lignes.map((l, i) => aChoisir(`Ligne ${i + 1} :`, rng.shuffle([l.correct, ...l.partielles]), l.correct)),
+      return aTrous(
+        lignes.map((l, i) =>
+          segment(
+            `Ligne ${i + 1} : `,
+            // La question passe aussi sans espace avant le point d’interrogation.
+            aEcrire('', ...l.justes.flatMap((j) => phrases(j, j.replace(' ?', '?')))).blank,
+            '',
+          ),
+        ),
         {
-          prompt: 'Lis l’exposé. Choisis la version adaptée à la classe pour chaque ligne.',
+          prompt: 'Réécris chaque ligne pour un exposé en classe. Remplace les mots familiers, garde les autres mots.',
           figure: texte(
             lignes.map((l) => l.oral),
             e.titre,
           ),
-          hint: 'Une bonne version corrige à la fois les mots et la construction.',
+          hint: 'Pour chaque ligne, vérifie les mots, la négation et la façon de poser la question.',
           etapes: [
-            'Compare chaque version avec la ligne de départ.',
-            'Écarte celles qui gardent un mot relâché ou une construction familière.',
+            'Remplace chaque mot relâché par un mot courant de même sens.',
+            'Garde les deux mots de chaque négation.',
+            'Place le pronom après le verbe dans la question, ou emploie « est-ce que ».',
           ],
         },
       );
@@ -548,27 +556,34 @@ function alternanceDraft(rng: Rng, level: Level): QuestionDraft {
     default: {
       const autre = rng.pick(ECHANGES.filter((x) => x.titre !== e.titre));
       const repliques = [e.premiere, e.seconde, autre.premiere, autre.seconde];
-      const directSurImpairs = rng.next() < 0.5;
-      const estDirect = (i: number) => (i % 2 === 0) === directSurImpairs;
-      const trous = repliques.map((r, i) => {
-        const juste = estDirect(i) ? direct4(r) : indirect4(r);
-        return aChoisir(`Ligne ${i + 1} :`, rng.shuffle([direct4(r), indirect4(r), melange(r)]), juste);
-      });
-      const [d, ind] = directSurImpairs ? ['1 et 3', '2 et 4'] : ['2 et 4', '1 et 3'];
-      return conclure(
-        completer(trous, {
-          prompt: `Complète le récit en alternant. Lignes ${d} : discours direct. Lignes ${ind} : discours indirect.`,
-          figure: texte(
-            repliques.map((r, i) => `Ligne ${i + 1}, ${r.sujet.toLowerCase()} : « ${r.paroles} »`),
-            'Les paroles à raconter',
-          ),
-          hint: 'Traite une ligne à la fois et vérifie les guillemets.',
-          etapes: [
-            'Pour une ligne au direct, choisis les paroles citées entre guillemets.',
-            'Pour une ligne à l’indirect, choisis les paroles reliées au verbe.',
-          ],
+      // Une question et une réponse restent toujours à écrire : lignes 2 et 3, ou lignes 1 et 4.
+      const aRapporter = rng.next() < 0.5 ? [1, 2] : [0, 3];
+      return aTrous(
+        aRapporter.map((i) => {
+          const r = at(repliques, i);
+          return segment(
+            `Ligne ${i + 1} : ${r.sujet} ${r.verbe} `,
+            aEcrire('', proposition4(r), `${proposition4(r)}.`).blank,
+            '.',
+          );
         }),
-        `Retiens l’alternance : les lignes **${d}** citent les paroles entre guillemets.`,
+        {
+          prompt: 'Complète le récit : écris au discours indirect la fin des lignes à rapporter.',
+          figure: texte(
+            repliques.map((r, i) =>
+              aRapporter.includes(i)
+                ? `Ligne ${i + 1}, à rapporter (${lowerFirst(r.sujet)}) : « ${r.paroles} »`
+                : `Ligne ${i + 1} : ${direct4(r)}`,
+            ),
+            'Le récit',
+          ),
+          hint: 'Choisis « que », « si », « où » ou « quand », puis garde le sujet avant le verbe.',
+          etapes: [
+            'Pour chaque ligne, demande-toi si les paroles donnent une information ou posent une question.',
+            'Relie les paroles au verbe, sans guillemets ni point d’interrogation.',
+            'Écris le sujet avant le verbe.',
+          ],
+        },
       );
     }
   }

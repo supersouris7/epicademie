@@ -459,6 +459,75 @@ export const verbePassif = (a: Action, t: TempsVoix): string => `${etreVoix(a.pl
 export const phrasePassive = (a: Action, t: TempsVoix): string =>
   `${majuscule(a.patient)} ${verbePassif(a, t)} par ${a.agent}.`;
 
+/** Une phrase d’un court texte : son repère de temps, son temps et l’action. */
+export interface PhraseSuivie {
+  readonly repere: string;
+  readonly temps: TempsVoix;
+  readonly action: Action;
+}
+
+const ph = (repere: string, temps: TempsVoix, action: Action): PhraseSuivie => ({ repere, temps, action });
+
+/** Textes du niveau 5 : trois phrases liées, trois temps et trois accords différents. */
+export const TEXTES_PASSIFS: readonly { readonly titre: string; readonly phrases: readonly PhraseSuivie[] }[] = [
+  {
+    titre: 'La fête de l’école',
+    phrases: [
+      ph('Hier', 'passé composé', ac('les élèves', 'décorer', 'la salle', 'f')),
+      ph('Ce matin', 'présent', ac('le cuisinier', 'préparer', 'les gâteaux', 'm')),
+      ph('Ce soir', 'futur', ac('la directrice', 'présenter', 'le spectacle', 'm')),
+    ],
+  },
+  {
+    titre: 'Le parc',
+    phrases: [
+      ph('L’an dernier', 'passé composé', ac('les jardiniers', 'planter', 'les haies', 'f')),
+      ph('Aujourd’hui', 'présent', ac('le voisin', 'admirer', 'le massif', 'm')),
+      ph('Au printemps prochain', 'futur', ac('la mairie', 'planter', 'les arbustes', 'm')),
+    ],
+  },
+  {
+    titre: 'Le vieux musée',
+    phrases: [
+      ph('Autrefois', 'imparfait', ac('le gardien', 'fermer', 'les portes', 'f')),
+      ph('Aujourd’hui', 'présent', ac('la guide', 'présenter', 'les tableaux', 'm')),
+      ph('L’été prochain', 'futur', ac('les ouvriers', 'réparer', 'la toiture', 'f')),
+    ],
+  },
+  {
+    titre: 'La course',
+    phrases: [
+      ph('Ce matin', 'passé composé', ac('le maire', 'donner', 'le signal', 'm')),
+      ph('En ce moment', 'présent', ac('les spectateurs', 'encourager', 'les coureuses', 'f')),
+      ph('Ce soir', 'futur', ac('la mairie', 'récompenser', 'les gagnants', 'm')),
+    ],
+  },
+  {
+    titre: 'La maison',
+    phrases: [
+      ph('Autrefois', 'imparfait', ac('un fermier', 'habiter', 'la maison', 'f')),
+      ph('Le mois dernier', 'passé composé', ac('les peintres', 'décorer', 'les chambres', 'f')),
+      ph('Bientôt', 'futur', ac('mes voisins', 'louer', 'le grenier', 'm')),
+    ],
+  },
+  {
+    titre: 'Le port',
+    phrases: [
+      ph('Avant', 'imparfait', ac('les pêcheurs', 'réparer', 'les filets', 'm')),
+      ph('Aujourd’hui', 'présent', ac('une entreprise', 'fabriquer', 'les voiles', 'f')),
+      ph('Demain', 'futur', ac('le capitaine', 'laver', 'le pont', 'm')),
+    ],
+  },
+  {
+    titre: 'Au restaurant',
+    phrases: [
+      ph('Hier', 'passé composé', ac('la serveuse', 'dresser', 'les tables', 'f')),
+      ph('Maintenant', 'présent', ac('le chef', 'préparer', 'la sauce', 'f')),
+      ph('Tout à l’heure', 'futur', ac('les clients', 'goûter', 'les plats', 'm')),
+    ],
+  },
+];
+
 /** Phrases avec « être » qui ne sont pas passives : le sujet fait l’action. */
 export const NON_PASSIVES: readonly string[] = [
   'Le train est arrivé à midi.',

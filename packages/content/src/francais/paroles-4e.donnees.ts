@@ -253,40 +253,29 @@ export const DOUBLES_ORAL: readonly Double[] = [
   dbl('Pourquoi tu manges pas ?', 'Pourquoi ne manges-tu pas ?', 'Pourquoi est-ce que tu ne manges pas ?'),
 ];
 
-/** Lignes d'un exposé à reformuler au niveau 5 : la bonne version et deux versions encore familières. */
+/** Lignes d’un exposé à réécrire au niveau 5 : la ligne dite à l’oral et toutes ses réécritures justes. */
 export interface Reformulation {
   readonly oral: string;
-  readonly correct: string;
-  readonly partielles: readonly [string, string];
+  /** La première écriture est celle qui est montrée ; une question admet l’inversion et « est-ce que ». */
+  readonly justes: readonly string[];
 }
 
-const ref = (oral: string, correct: string, ...partielles: readonly [string, string]): Reformulation => ({
-  oral,
-  correct,
-  partielles,
-});
+const ref = (oral: string, ...justes: readonly string[]): Reformulation => ({ oral, justes });
 
 export const EXPOSES: readonly { readonly titre: string; readonly lignes: readonly Reformulation[] }[] = [
   {
     titre: 'Exposé sur la forêt',
     lignes: [
+      ref('Les gosses connaissent pas ce bois.', 'Les enfants ne connaissent pas ce bois.'),
       ref(
-        'Les gosses connaissent pas ce bois.',
-        'Les enfants ne connaissent pas ce bois.',
-        'Les enfants connaissent pas ce bois.',
-        'Les gosses ne connaissent pas ce bois.',
+        'Ce bouquin parle pas des champignons.',
+        'Ce livre ne parle pas des champignons.',
+        'Cet ouvrage ne parle pas des champignons.',
       ),
       ref(
-        'Ce bouquin explique tout.',
-        'Ce livre explique tout.',
-        'Ce bouquin explique absolument tout.',
-        'Ce bouquin nous explique tout.',
-      ),
-      ref(
-        'Pourquoi les arbres tombent ?',
-        'Pourquoi les arbres tombent-ils ?',
-        'Les arbres, pourquoi ils tombent ?',
-        'Pourquoi ils tombent, les arbres ?',
+        'Pourquoi les arbres poussent pas ici ?',
+        'Pourquoi les arbres ne poussent-ils pas ici ?',
+        'Pourquoi est-ce que les arbres ne poussent pas ici ?',
       ),
     ],
   },
@@ -296,43 +285,28 @@ export const EXPOSES: readonly { readonly titre: string; readonly lignes: readon
       ref(
         'Ce boulot est pas facile.',
         'Ce travail n’est pas facile.',
-        'Ce travail est pas facile.',
-        'Ce boulot n’est pas facile.',
+        'Ce métier n’est pas facile.',
+        'Cet emploi n’est pas facile.',
+        'Cette tâche n’est pas facile.',
       ),
-      ref(
-        'Mon copain a un oncle boulanger.',
-        'Mon camarade a un oncle boulanger.',
-        'Mon copain, il a un oncle boulanger.',
-        'Mon copain possède un oncle boulanger.',
-      ),
-      ref(
-        'Il roupille pas beaucoup.',
-        'Il ne dort pas beaucoup.',
-        'Il dort pas beaucoup.',
-        'Il ne roupille pas beaucoup.',
-      ),
+      ref('Le boulanger roupille pas beaucoup.', 'Le boulanger ne dort pas beaucoup.'),
+      ref('Pourquoi il se lève si tôt ?', 'Pourquoi se lève-t-il si tôt ?', 'Pourquoi est-ce qu’il se lève si tôt ?'),
     ],
   },
   {
     titre: 'Exposé sur les transports',
     lignes: [
       ref(
-        'Une bagnole prend beaucoup de place.',
-        'Une voiture prend beaucoup de place.',
-        'Une bagnole, ça prend beaucoup de place.',
-        'La bagnole prend beaucoup de place.',
+        'Cette bagnole roule pas vite.',
+        'Cette voiture ne roule pas vite.',
+        'Cette auto ne roule pas vite.',
+        'Cette automobile ne roule pas vite.',
       ),
+      ref('Le vélo coûte pas cher.', 'Le vélo ne coûte pas cher.'),
       ref(
-        'Le vélo coûte pas cher.',
-        'Le vélo ne coûte pas cher.',
-        'Le vélo, il coûte pas cher.',
-        'Le vélo coûte pas très cher.',
-      ),
-      ref(
-        'Pourquoi les gens marchent peu ?',
-        'Pourquoi les gens marchent-ils peu ?',
-        'Pourquoi les gens, ils marchent peu ?',
-        'Les gens, pourquoi ils marchent peu ?',
+        'Pourquoi les gens prennent pas le car ?',
+        'Pourquoi les gens ne prennent-ils pas le car ?',
+        'Pourquoi est-ce que les gens ne prennent pas le car ?',
       ),
     ],
   },
@@ -340,22 +314,20 @@ export const EXPOSES: readonly { readonly titre: string; readonly lignes: readon
     titre: 'Exposé sur un roman',
     lignes: [
       ref(
-        'Le héros a pas la frousse.',
-        'Le héros n’a pas peur.',
-        'Le héros a pas peur.',
-        'Le héros n’a pas la frousse.',
+        'Le héros rafistole pas son radeau.',
+        'Le héros ne répare pas son radeau.',
+        'Le héros ne raccommode pas son radeau.',
       ),
       ref(
-        'Il rafistole un vieux radeau.',
-        'Il répare un vieux radeau.',
-        'Il rafistole son vieux radeau.',
-        'Il rafistole le vieux radeau.',
+        'La fin est pas rigolote.',
+        'La fin n’est pas amusante.',
+        'La fin n’est pas drôle.',
+        'La fin n’est pas comique.',
       ),
       ref(
-        'La fin est rigolote.',
-        'La fin est amusante.',
-        'La fin, elle est rigolote.',
-        'La fin est vraiment rigolote.',
+        'Pourquoi il quitte son village ?',
+        'Pourquoi quitte-t-il son village ?',
+        'Pourquoi est-ce qu’il quitte son village ?',
       ),
     ],
   },

@@ -11,6 +11,7 @@ import type { SujetC } from './conjugaison-6e.donnees.ts';
 import {
   CITATIONS,
   ECHANGES,
+  EXPOSES,
   FAITS_PAROLES_4E,
   PERSONNELS,
   REPERES,
@@ -23,6 +24,7 @@ import {
   FAITS_TEMPS_PASSIF_4E,
   PARTICIPES,
   TEMPS4,
+  TEXTES_PASSIFS,
   compose4,
   phrasePassive,
   queDevant,
@@ -184,16 +186,49 @@ describe('voix passive', () => {
     expect(phrasePassive(repas, 'imparfait')).toBe('Le repas était préparé par la cuisinière.');
   });
 
-  it('N5 : la phrase complétée est la phrase passive ; l’ordre actif échoue', () => {
-    for (const q of tirages('f4-voix-passive', 5)) {
-      const [sujet, verbe, agent] = trous(q);
-      expect(`${sujet} ${verbe} ${agent}`).toMatch(/ (est|sont|était|étaient|sera|seront|a été|ont été) \S+ par /u);
-      expect(check(q, { kind: 'cloze', answers: [agent ?? '', verbe ?? '', sujet ?? ''] }).correct).toBe(false);
+  it('N5 : un texte de trois phrases, trois temps et trois accords ; chaque trou attend la phrase passive', () => {
+    for (const t of TEXTES_PASSIFS) {
+      expect(new Set(t.phrases.map((p) => p.temps)).size, t.titre).toBe(3);
+      expect(new Set(t.phrases.map((p) => `${p.action.genre}${p.action.pluriel}`)).size, t.titre).toBe(3);
     }
+    for (const q of tirages('f4-voix-passive', 5)) {
+      const t = TEXTES_PASSIFS.find((x) => x.titre === (q.figure?.kind === 'document' ? q.figure.title : ''));
+      const attendus = t?.phrases.map((p) => phrasePassive(p.action, p.temps).replace(/\.$/u, '').toLowerCase());
+      expect(trous(q).map((x) => x.toLowerCase())).toEqual(attendus);
+      expect(check(q, { kind: 'cloze', answers: trous(q) }).correct).toBe(true);
+      expect(check(q, { kind: 'cloze', answers: lignes(q) }).correct).toBe(false);
+    }
+  });
+
+  it('N5 : exemple relu à la main', () => {
+    const t = TEXTES_PASSIFS.find((x) => x.titre === 'La fête de l’école');
+    expect(t?.phrases.map((p) => phrasePassive(p.action, p.temps))).toEqual([
+      'La salle a été décorée par les élèves.',
+      'Les gâteaux sont préparés par le cuisinier.',
+      'Le spectacle sera présenté par la directrice.',
+    ]);
   });
 });
 
 describe('registres', () => {
+  it('oral N5 : trois lignes à saisir ; inversion et « est-ce que » passent, la ligne de départ échoue', () => {
+    for (const q of tirages('f4-registre-oral-scolaire', 5)) {
+      const e = EXPOSES.find((x) => x.titre === (q.figure?.kind === 'document' ? q.figure.title : ''));
+      const choisies = lignes(q).map((oral) => e?.lignes.find((l) => l.oral === oral));
+      expect(q.answer.kind === 'cloze' && q.answer.blanks.map((b) => b.mode)).toEqual(['text', 'text', 'text']);
+      for (const variante of [0, 1]) {
+        const answers = choisies.map((l) => (l?.justes[variante] ?? l?.justes[0] ?? '').replace(' ?', '?'));
+        expect(check(q, { kind: 'cloze', answers }).correct, answers.join(' ')).toBe(true);
+      }
+      expect(check(q, { kind: 'cloze', answers: lignes(q) }).correct).toBe(false);
+    }
+    for (const l of EXPOSES.flatMap((e) => e.lignes)) {
+      if (!l.oral.endsWith('?')) continue;
+      expect(l.justes.filter((j) => j.includes('est-ce qu'))).toHaveLength(1);
+      expect(l.justes.filter((j) => /-(?:t-)?ils? /u.test(j))).toHaveLength(1);
+    }
+  });
+
   it('N1 : aucune question avec inversion n’est à classer (registre discuté)', () => {
     for (const q of tirages('f4-identifier-registre', 1)) expect(lignes(q)[0]).not.toMatch(/-(?:tu|vous|ils?) /u);
   });
@@ -236,6 +271,23 @@ describe('discours indirect', () => {
     for (const q of tirages('f4-alternance-direct-indirect', 3)) {
       expect(['que', 'qu’', 'si']).toContain(trous(q)[0]);
       if (q.answer.kind === 'cloze' && trous(q)[0] !== 'qu’') expect(q.answer.parts[1]).toMatch(/^ /u);
+    }
+  });
+
+  it('alternance N5 : une question et une réponse à écrire ; les paroles citées ou inversées échouent', () => {
+    const repliques = ECHANGES.flatMap((e) => [e.premiere, e.seconde]);
+    for (const q of tirages('f4-alternance-direct-indirect', 5)) {
+      const aEcrire = lignes(q)
+        .filter((l) => l.includes('à rapporter'))
+        .map((l) => repliques.find((r) => l.endsWith(`« ${r.paroles} »`)));
+      expect(aEcrire).toHaveLength(2);
+      expect(aEcrire.filter((r) => r?.paroles.endsWith('?'))).toHaveLength(1);
+      expect(lignes(q).filter((l) => !l.includes('à rapporter'))).toHaveLength(2);
+      expect(check(q, { kind: 'cloze', answers: trous(q) }).correct).toBe(true);
+      const inversees = aEcrire.map((r) => `${r?.mot} ${r?.inversee}`);
+      expect(check(q, { kind: 'cloze', answers: inversees }).correct).toBe(false);
+      const citees = aEcrire.map((r) => `« ${r?.paroles} »`);
+      expect(check(q, { kind: 'cloze', answers: citees }).correct).toBe(false);
     }
   });
 

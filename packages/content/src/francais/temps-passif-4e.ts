@@ -19,6 +19,7 @@ import {
   TEMPS4,
   TEMPS_AUXILIAIRE,
   TEMPS_VOIX,
+  TEXTES_PASSIFS,
   actif,
   auxiliaire4,
   compose4,
@@ -445,21 +446,28 @@ function passiveDraft(rng: Rng, level: Level): QuestionDraft {
       );
     }
     default: {
-      const t = tousLesTemps(rng);
+      const texteChoisi = rng.pick(TEXTES_PASSIFS);
       return aTrous(
-        [
-          segment('', aEcrire('', majuscule(a.patient)).blank, ''),
-          segment('', aEcrire('', verbePassif(a, t)).blank, ''),
-          segment('', aEcrire('', `par ${a.agent}`).blank, '.'),
-        ],
+        texteChoisi.phrases.map(({ repere, temps, action }) =>
+          segment(
+            `${repere}, `,
+            aEcrire('', `${action.patient} ${verbePassif(action, temps)} par ${action.agent}`).blank,
+            '.',
+          ),
+        ),
         {
-          prompt: 'Transforme la phrase à la voix passive : écris les trois parties.',
-          figure: texte([phraseActive(a, t)]),
-          hint: 'Écris le nouveau sujet, puis le verbe, puis celui qui agit.',
+          prompt: 'Mets ce texte à la voix passive. Pour chaque phrase, écris le sujet, le verbe, puis « par … ».',
+          figure: texte(
+            texteChoisi.phrases.map(
+              (p) => `${p.repere}, ${p.action.agent} ${actif(p.action, p.temps)} ${p.action.patient}.`,
+            ),
+            texteChoisi.titre,
+          ),
+          hint: 'Le temps change d’une phrase à l’autre : traite une phrase à la fois.',
           etapes: [
-            'Transforme le complément d’objet en sujet.',
-            'Mets « être » au temps de départ et accorde le participe.',
-            'Ajoute le complément d’agent, introduit par « par ».',
+            'Transforme chaque complément d’objet en sujet.',
+            'Mets « être » au temps de chaque verbe actif, puis accorde le participe.',
+            'Ajoute à chaque fois le complément d’agent, introduit par « par ».',
           ],
         },
       );
