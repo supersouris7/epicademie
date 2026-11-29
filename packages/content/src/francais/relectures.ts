@@ -368,4 +368,10 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'fcm2-synonymes-antonymes', version: 2, lot: 'rp-fr-cm2-08', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm2-mot-generique', version: 2, lot: 'rp-fr-cm2-08', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm2-expressions-locutions', version: 2, lot: 'rp-fr-cm2-08', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-ou-ou', version: 2, lot: 'rp-fr-cm2-09', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-la-la-la', version: 2, lot: 'rp-fr-cm2-09', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-ce-se', version: 2, lot: 'rp-fr-cm2-09', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-leur-leurs', version: 2, lot: 'rp-fr-cm2-09', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-quel-quelle', version: 2, lot: 'rp-fr-cm2-09', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-lettres-muettes', version: 2, lot: 'rp-fr-cm2-09', date: '2026-11-29', verdict: 'ok' },
 ];

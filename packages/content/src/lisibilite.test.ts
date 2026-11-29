@@ -106,6 +106,12 @@ const REPRISES = [
   'fcm2-verbes-conjugues',
   'fcm2-phrase-simple-complexe',
   'fcm2-mots-qui-relient',
+  'fcm2-ou-ou',
+  'fcm2-la-la-la',
+  'fcm2-ce-se',
+  'fcm2-leur-leurs',
+  'fcm2-quel-quelle',
+  'fcm2-lettres-muettes',
   'a4-comparatif',
   'a4-superlatif',
   'a4-as-as',
@@ -162,6 +168,10 @@ const REPRISES = [
   'pcm2-separer',
   'pcm2-dissolution',
   'p6-signal',
+  'pcm2-trajectoire',
+  'pcm2-vitesse',
+  'pcm2-renouvelables',
+  'pcm2-conversions-energie',
   'gcm2-internet-reseau',
   'gcm2-internet-cables',
   'gcm2-internet-inegalites',
@@ -289,6 +299,9 @@ const REPRISES = [
   'gcm2-departements',
   'gcm2-europe-capitales',
   'gcm2-continents-oceans',
+  'p4-vitesses-signaux',
+  'p4-frequence',
+  'p4-sons-audibles',
 ];
 
 describe('détecteur : catalogue', () => {
