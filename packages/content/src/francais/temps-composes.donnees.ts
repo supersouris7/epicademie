@@ -3,6 +3,7 @@
  * CNRTL et phrases écrites pour l'exercice. Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et
  * sa citation exacte.
  */
+import type { Sens } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 import { PERSONNES, avecSujet, forme, sourceDe, type Personne, type Sujet, type Verbe } from './present.donnees.ts';
 import { passeSimple, type VerbePs } from './passe-simple.donnees.ts';
@@ -84,6 +85,27 @@ const REGLES: readonly Fait[] = [
     'tc-groupe-1',
     'Les verbes du premier groupe sont ceux qui présentent un infinitif en -er. Ils se conjuguent à partir d’un seul radical, sur le modèle de chanter.',
   ),
+  gram(
+    'tc-accompli',
+    'les temps composés signifient l’aspect accompli des temps simples : Elle dort (aspect non accompli : l’action de dormir est en cours de déroulement) ; Elle a dormi (aspect accompli : l’action de dormir est achevée)',
+  ),
+  gram(
+    'tc-latin-passe',
+    'le français s’est doté de trois temps du passé (passé simple, passé composé, passé antérieur) là où le latin n’en possédait qu’un (le parfait)',
+  ),
+  gram(
+    'tc-vrai-faux',
+    'La négation est fondamentalement un opérateur logique qui inverse la valeur de vérité de la proposition : si une proposition est vraie, sa négation est fausse',
+  ),
+  gram(
+    'tc-imparfait-oi',
+    'Jusqu’au XVIIe siècle, l’orthographe oi de l’imparfait demeure fréquente dans les textes littéraires.',
+  ),
+  gram(
+    'tc-parler-radicaux',
+    'le verbe parler, issu du verbe latin parabolare, qui se conjuguait sur un seul radical, a abouti en ancien français à une conjugaison sur deux radicaux, parl- et parol-',
+  ),
+  acad('tc-je-puis', 'pouvoir', 'je peux ou je puis, nous pouvons'),
   acad(
     'tc-ne-auxiliaire',
     'ne',
@@ -102,6 +124,42 @@ const REGLES: readonly Fait[] = [
     'Pour obtenir la même prononciation devant les voyelles a, o, u, on intercale un e entre le g et cette voyelle',
   ),
 ];
+
+// ───────────────────────── Sens (pourquoi l’apprendre) ─────────────────────────
+
+const sens = (type: Sens['type'], text: string, faitId: string): Sens => {
+  const x = REGLES.find((y) => y.id === faitId);
+  if (!x) throw new Error(`fait inconnu : ${faitId}`);
+  return { type, text, source: x.source, citation: x.citation };
+};
+
+export const SENS_TEMPS_COMPOSES = {
+  plusQueParfait: sens(
+    'savais-tu',
+    'Un temps composé montre une action achevée : dans « Elle a dormi », l’action de dormir est finie.',
+    'tc-accompli',
+  ),
+  composeOuPqp: sens(
+    'histoire',
+    'Là où le latin n’avait que le « parfait », le français a le passé simple et le passé composé.',
+    'tc-latin-passe',
+  ),
+  negation: sens(
+    'usage',
+    'La négation renverse le vrai : si une phrase est vraie, sa négation est fausse.',
+    'tc-vrai-faux',
+  ),
+  marques: sens(
+    'histoire',
+    'Jusqu’au XVIIe siècle, les textes littéraires écrivaient encore souvent l’imparfait avec « oi ».',
+    'tc-imparfait-oi',
+  ),
+  radical: sens(
+    'histoire',
+    'En ancien français, le verbe « parler » avait deux radicaux : « parl- » et « parol- ».',
+    'tc-parler-radicaux',
+  ),
+} as const;
 
 // ───────────────────────── Temps composés ─────────────────────────
 

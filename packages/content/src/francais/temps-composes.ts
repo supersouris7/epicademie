@@ -1,7 +1,7 @@
 import { choice } from '../build.ts';
 import type { Rng } from '../rng.ts';
-import type { Level, QuestionDraft, Rich, Skill } from '../types.ts';
-import { appariement, at, document, lowerFirst, pickN, textTraps } from './outils.ts';
+import type { Level, QuestionDraft, Rich, Sens, Skill } from '../types.ts';
+import { appariement, at, avecOuSansPoint, document, lowerFirst, pickN, textTraps } from './outils.ts';
 import { VOYELLE_FAUTIVE } from './passe-simple.donnees.ts';
 import {
   PERSONNES,
@@ -10,6 +10,7 @@ import {
   SUJETS_GROUPES,
   avecSujet,
   forme,
+  formes,
   type Personne,
   type Sujet,
   type Verbe,
@@ -38,6 +39,7 @@ import {
   FINS_1,
   FORMES_A_RATTACHER,
   HUIT_3,
+  SENS_TEMPS_COMPOSES,
   TEMPS_3,
   VERBES_1,
   VERBES_3,
@@ -89,15 +91,32 @@ const sujetPour = (rng: Rng, v: VerbeTemps, liste: readonly SujetAccorde[]): Suj
 
 const phrase = (s: Sujet, v: VerbeTemps, gv: string) => `${avecSujet(s.texte, gv)} ${FINS[v]}.`;
 
-/** Groupe nominal sujet : le pronom qui le remplace. */
-const remplacer = (s: Sujet): readonly Rich[] => {
-  const groupe = SUJETS_GROUPES.find((x) => x.texte === s.texte);
-  return groupe ? [`« ${s.texte} », c’est comme « ${groupe.pronom} ».`] : [];
+/** Pronom qui remplace un sujet écrit avec un nom (les groupes ont déjà le leur). */
+const PRONOM_DU_NOM: Readonly<Record<string, string>> = {
+  'Mon voisin': 'il',
+  'La fille': 'elle',
+  'Les enfants': 'ils',
+  'Mes copains': 'ils',
+  'Les garçons': 'ils',
+  'Mes copines': 'elles',
+};
+const pronomDe = (s: Sujet): string | undefined =>
+  SUJETS_GROUPES.find((x) => x.texte === s.texte && x.texte.toLowerCase() !== x.pronom)?.pronom ??
+  PRONOM_DU_NOM[s.texte];
+
+/** Bulle « trouve le sujet » : un nom ou un groupe de noms se remplace par un pronom. */
+const bulleSujet = (s: Sujet): Rich => {
+  const trouve = `Trouve le sujet « ${s.texte} ».`;
+  const pronom = pronomDe(s);
+  return pronom ? `${trouve} Pense à « ${pronom} ».` : trouve;
 };
 
 /** Un sujet en début de ligne d'un récit, après un complément de temps. */
 const sujetsRecit = (rng: Rng, n: number): Sujet[] =>
   rng.shuffle([...pickN(rng, SUJETS_GROUPES, 2), ...pickN(rng, SANS_JE, n - 2)]);
+
+/** Les explications des quatre lignes tiennent en deux bulles. */
+const parDeux = (lignes: readonly string[]): Rich[] => [lignes.slice(0, 2).join(' '), lignes.slice(2).join(' ')];
 
 /** Texte à trous : une ligne de document par trou, une seule écriture attendue. */
 function texteATrous(
@@ -105,7 +124,7 @@ function texteATrous(
   titre: string,
   lignes: readonly { readonly texte: string; readonly attendu: string; readonly pourquoi: string }[],
   hint: string,
-  debut: readonly Rich[],
+  methode: Rich,
 ): QuestionDraft {
   return {
     prompt,
@@ -120,9 +139,9 @@ function texteATrous(
     },
     hint,
     steps: [
-      ...debut,
-      ...lignes.map((l, i) => `Ligne ${i + 1} : ${l.pourquoi}`),
-      `Réponses : **${lignes.map((l) => l.attendu).join(', ')}**.`,
+      methode,
+      ...parDeux(lignes.map((l, i) => `Ligne ${i + 1}, ${l.pourquoi}`)),
+      `Relis tes réponses : **${lignes.map((l) => l.attendu).join(' ; ')}**.`,
     ],
   };
 }
@@ -132,18 +151,26 @@ function texteATrous(
 const AU_AU: Record<Compose, string> = { 'passé composé': 'au présent', 'plus-que-parfait': 'à l’imparfait' };
 const autreCompose = (t: Compose): Compose => (t === 'passé composé' ? 'plus-que-parfait' : 'passé composé');
 
-const accordDe = (v: VerbeTemps, s: SujetAccorde): Rich[] =>
+/** Ce qu'on écrit sur une ligne de récit, avec l'accord expliqué quand il y en a un. */
+const ligneCompose = (v: VerbeTemps, s: SujetAccorde, attendu: string): string =>
   auxiliaireDe(v) === 'être' && participeAccorde(v, s) !== participe(v)
-    ? [`Avec « être », le participe passé s’accorde avec le sujet : ${participeAccorde(v, s)}.`]
-    : [];
+    ? `écris « ${attendu} » : accorde avec « ${s.texte} ».`
+    : `écris « ${attendu} ».`;
 
-/** Comment se forme le verbe : l'auxiliaire au bon temps, puis le participe passé. */
-const etapesCompose = (t: Compose, v: VerbeTemps, s: SujetAccorde): Rich[] => [
-  ...remplacer(s),
-  `« ${v} » se conjugue avec « ${auxiliaireDe(v)} ». Au ${t}, l’auxiliaire est ${AU_AU[t]} : ${auxiliaireAu(t, v, s.personne)}.`,
-  `Le participe passé de « ${v} » est « ${participe(v)} ».`,
-  ...accordDe(v, s),
-];
+const bulleAuxiliaire = (t: Compose, v: VerbeTemps, p: Personne): Rich =>
+  `Mets « ${auxiliaireDe(v)} » ${AU_AU[t]} : « ${auxiliaireAu(t, v, p)} ».`;
+
+/** Comment se forme le verbe : le sujet, l'auxiliaire au bon temps, puis le participe passé. */
+const etapesCompose = (t: Compose, v: VerbeTemps, s: SujetAccorde): Rich[] => {
+  const part = participeAccorde(v, s);
+  return [
+    bulleSujet(s),
+    bulleAuxiliaire(t, v, s.personne),
+    part === participe(v)
+      ? `Ajoute le participe passé de « ${v} » : « ${part} ».`
+      : `Ajoute « ${participe(v)} ». Avec « être », accorde-le : « ${part} ».`,
+  ];
+};
 
 /** Erreurs typiques d'un verbe à un temps composé : d'abord les plus tentantes, puis les autres personnes. */
 function piegesCompose(t: Compose, v: VerbeTemps, s: SujetAccorde): { forts: Piege[]; autres: Piege[] } {
@@ -187,29 +214,29 @@ function piegesCompose(t: Compose, v: VerbeTemps, s: SujetAccorde): { forts: Pie
   return { forts, autres };
 }
 
-/** Saisie : écrire le verbe à un temps composé (seul ou avec son sujet). */
-function ecrireCompose(
-  t: Compose,
-  v: VerbeTemps,
-  s: SujetAccorde,
-  hint: string,
-  debut: readonly Rich[],
-): QuestionDraft {
+/** Écritures justes : le verbe seul, avec son sujet, ou la phrase entière (point facultatif). */
+const ecritures = (s: Sujet, bon: string, fin: string): string[] => [
+  bon,
+  avecSujet(s.texte, bon),
+  ...avecOuSansPoint(`${avecSujet(s.texte, bon)} ${fin}.`),
+];
+
+/** Saisie : écrire le verbe à un temps composé. */
+function ecrireCompose(t: Compose, v: VerbeTemps, s: SujetAccorde, hint: string): QuestionDraft {
   const bon = composeAu(t, v, s);
-  const accepted = [bon, avecSujet(s.texte, bon)];
+  const accepted = ecritures(s, bon, FINS[v]);
   const { forts, autres } = piegesCompose(t, v, s);
   return {
     prompt: `Écris le verbe « ${v} » au ${t} : « ${s.texte} … ${FINS[v]}. »`,
     answer: { kind: 'text', accepted },
     traps: textTraps(accepted, [...forts, ...autres]),
     hint,
-    steps: [...debut, ...etapesCompose(t, v, s), `On écrit **${phrase(s, v, bon)}**`],
+    steps: [...etapesCompose(t, v, s), `Écris : **${phrase(s, v, bon)}**`],
   };
 }
 
 // ───────────────────────── 1. Le plus-que-parfait ─────────────────────────
 
-const DEF_PQP = 'Plus-que-parfait = être ou avoir à l’imparfait + participe passé : j’avais chanté, il était venu.';
 const INDICE_PQP = 'Mets d’abord « avoir » à l’imparfait avec ce sujet, puis ajoute le participe passé.';
 
 const REGULIERS_AVOIR = REGULIERS.filter((v) => auxiliaireDe(v) === 'avoir');
@@ -230,11 +257,15 @@ function plusQueParfaitDraft(rng: Rng, level: Level): QuestionDraft {
         },
       ]);
       return {
-        prompt: `Quelle phrase est au plus-que-parfait ? (verbe « ${v} »)`,
+        prompt: `Choisis la phrase au plus-que-parfait (verbe « ${v} »).`,
         answer,
         traps,
         hint: 'Le plus-que-parfait s’écrit en deux mots : avais, avait, avions… puis le participe passé.',
-        steps: [DEF_PQP, ...etapesCompose(t, v, s), `La phrase au plus-que-parfait : **${bon}**`],
+        steps: [
+          'Cherche le verbe écrit en deux mots.',
+          `Vérifie le premier : « ${auxiliaireAu(t, v, p)} » est « avoir » à l’imparfait.`,
+          `Choisis : **${bon}**`,
+        ],
       };
     }
     case 2: {
@@ -248,19 +279,18 @@ function plusQueParfaitDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: INDICE_PQP,
-        steps: [DEF_PQP, ...etapesCompose(t, v, s), `On écrit **${phrase(s, v, bon)}**`],
+        steps: [...etapesCompose(t, v, s), `Choisis : **${phrase(s, v, bon)}**`],
       };
     }
     case 3:
-      return ecrireCompose(t, rng.pick(REGULIERS_AVOIR), rng.pick(SANS_JE), INDICE_PQP, [DEF_PQP]);
+      return ecrireCompose(t, rng.pick(REGULIERS_AVOIR), rng.pick(SANS_JE), INDICE_PQP);
     case 4: {
       const v = rng.pick(IRREGULIERS_CITES);
       return ecrireCompose(
         t,
         v,
         sujetPour(rng, v, TOUS_SANS_JE),
-        'Être ou avoir ? Puis cherche le bon participe passé : il change beaucoup chez ces verbes.',
-        [DEF_PQP],
+        'Choisis être ou avoir. Puis cherche le participe passé : il change beaucoup.',
       );
     }
     default: {
@@ -280,11 +310,11 @@ function plusQueParfaitDraft(rng: Rng, level: Level): QuestionDraft {
           return {
             texte: `${at(debuts, i)} ${lowerFirst(s.texte)} (${v}) ${FINS[v]}.`,
             attendu,
-            pourquoi: [...etapesCompose(t, v, s), `On écrit « ${attendu} ».`].join(' '),
+            pourquoi: ligneCompose(v, s, attendu),
           };
         }),
-        'Sur chaque ligne : être ou avoir à l’imparfait, puis le participe passé. Attention aux accords avec être !',
-        [DEF_PQP],
+        'Mets être ou avoir à l’imparfait. Ajoute le participe passé. Avec être, accorde-le.',
+        'Mets l’auxiliaire à l’imparfait, puis ajoute le participe passé.',
       );
     }
   }
@@ -292,19 +322,17 @@ function plusQueParfaitDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 2. Passé composé ou plus-que-parfait ─────────────────────────
 
-const DEF_PC_PQP =
-  'Deux temps composés. Passé composé : auxiliaire au présent (j’ai chanté). Plus-que-parfait : auxiliaire à l’imparfait (j’avais chanté).';
-
 function transformer(rng: Rng, verbes: readonly VerbeTemps[], liste: readonly SujetAccorde[]): QuestionDraft {
   const v = rng.pick(verbes);
   const s = sujetPour(rng, v, liste);
   const t = rng.pick(COMPOSES);
   const depart = composeAu(autreCompose(t), v, s);
   const bon = composeAu(t, v, s);
-  const accepted = [bon, avecSujet(s.texte, bon)];
+  const accepted = ecritures(s, bon, FINS[v]);
   const { forts, autres } = piegesCompose(t, v, s);
+  const part = participeAccorde(v, s);
   return {
-    prompt: `Récris le verbe au ${t} : « ${phrase(s, v, depart)} »`,
+    prompt: `Écris le verbe au ${t} : « ${phrase(s, v, depart)} » Complète : « ${s.texte} … ${FINS[v]}. »`,
     answer: { kind: 'text', accepted },
     traps: textTraps(accepted, [
       [depart, `C’est la phrase de départ, au ${autreCompose(t)}. Il faut changer le temps de l’auxiliaire.`],
@@ -312,7 +340,14 @@ function transformer(rng: Rng, verbes: readonly VerbeTemps[], liste: readonly Su
       ...autres,
     ]),
     hint: `Garde le participe passé. Mets seulement l’auxiliaire ${AU_AU[t]}.`,
-    steps: [DEF_PC_PQP, ...etapesCompose(t, v, s), `On écrit **${phrase(s, v, bon)}**`],
+    steps: [
+      bulleSujet(s),
+      bulleAuxiliaire(t, v, s.personne),
+      part === participe(v)
+        ? `Garde le participe passé « ${part} ».`
+        : `Garde « ${part} » : il reste accordé avec le sujet.`,
+      `Écris : **${phrase(s, v, bon)}**`,
+    ],
   };
 }
 
@@ -332,7 +367,7 @@ function composeOuPqpDraft(rng: Rng, level: Level): QuestionDraft {
       // Toujours le même ordre de propositions.
       const options = [...COMPOSES, 'imparfait'];
       return {
-        prompt: `« ${phrase(s, v, gv)} » À quel temps est le verbe ?`,
+        prompt: `Lis : « ${phrase(s, v, gv)} » À quel temps est le verbe ?`,
         answer: { kind: 'choice', options, correct: options.indexOf(t) },
         traps: [
           {
@@ -345,7 +380,11 @@ function composeOuPqpDraft(rng: Rng, level: Level): QuestionDraft {
           },
         ],
         hint: 'Regarde l’auxiliaire : est-il au présent ou à l’imparfait ?',
-        steps: [DEF_PC_PQP, `L’auxiliaire est « ${aux} » : il est ${AU_AU[t]}.`, `Le verbe est au **${t}**.`],
+        steps: [
+          `Cherche le premier mot du verbe : « ${aux} ».`,
+          `Retiens : « ${aux} » est ${AU_AU[t]}. Cela donne le ${t}.`,
+          `Choisis : le verbe est au **${t}**.`,
+        ],
       };
     }
     case 2: {
@@ -372,21 +411,21 @@ function composeOuPqpDraft(rng: Rng, level: Level): QuestionDraft {
         })),
       );
       return {
-        prompt: `Une seule de ces formes est au ${t}. Laquelle ?`,
+        prompt: `Choisis la seule forme au ${t}.`,
         answer,
         traps,
         hint: `Cherche l’auxiliaire ${AU_AU[t]}.`,
         steps: [
-          DEF_PC_PQP,
-          `Cherche la forme dont l’auxiliaire est ${AU_AU[t]} : « ${auxiliaireAu(t, v, pBon)} ».`,
-          `La forme au ${t} : **${bon}**.`,
+          'Regarde le premier mot de chaque forme.',
+          `Garde « ${auxiliaireAu(t, v, pBon)} » : cet auxiliaire est ${AU_AU[t]}.`,
+          `Choisis : **${bon}**.`,
         ],
       };
     }
     case 3:
-      return transformer(rng, REGULIERS_AVOIR, SUJETS);
+      return transformer(rng, REGULIERS_AVOIR, SANS_JE);
     case 4:
-      return transformer(rng, IRREGULIERS_CITES, [...SUJETS, ...SUJETS_GROUPES]);
+      return transformer(rng, IRREGULIERS_CITES, TOUS_SANS_JE);
     default: {
       const temps = rng.shuffle<Compose>(['passé composé', 'passé composé', 'plus-que-parfait', 'plus-que-parfait']);
       const verbes = rng.shuffle([...pickN(rng, REGULIERS_AVOIR, 2), ...pickN(rng, IRREGULIERS_CITES, 2)]);
@@ -401,11 +440,11 @@ function composeOuPqpDraft(rng: Rng, level: Level): QuestionDraft {
           return {
             texte: `${rng.pick(DEBUTS_COMPOSE[t])} ${lowerFirst(s.texte)} (${v}, ${t}) ${FINS[v]}.`,
             attendu,
-            pourquoi: [...etapesCompose(t, v, s), `On écrit « ${attendu} ».`].join(' '),
+            pourquoi: ligneCompose(v, s, attendu),
           };
         }),
         'Passé composé : ai, as, a, avons… Plus-que-parfait : avais, avait, avions…',
-        [DEF_PC_PQP],
+        'Choisis le temps de l’auxiliaire : présent ou imparfait. Ajoute le participe passé.',
       );
     }
   }
@@ -413,8 +452,6 @@ function composeOuPqpDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 3. Temps composés à la forme négative ─────────────────────────
 
-const DEF_NEG =
-  'À la forme négative, « ne » (ou « n’ ») et l’adverbe de négation (pas, jamais, plus) encadrent l’auxiliaire.';
 const ADVERBES: readonly Negation[] = ['pas', 'jamais', 'plus'];
 
 const negatifAu = (t: Compose, v: VerbeTemps, s: SujetAccorde, a: Negation): string => {
@@ -425,13 +462,11 @@ const negatifAu = (t: Compose, v: VerbeTemps, s: SujetAccorde, a: Negation): str
 const etapesNeg = (t: Compose, v: VerbeTemps, s: SujetAccorde, a: Negation): Rich[] => {
   const aux = auxiliaireAu(t, v, s.personne);
   return [
-    DEF_NEG,
-    `Au ${t}, l’auxiliaire est « ${aux} ».`,
+    `Repère l’auxiliaire « ${aux} », ${AU_AU[t]}.`,
     neDevant(aux) === 'n’'
-      ? `Devant une voyelle, « ne » devient « n’ » : n’${aux}.`
-      : `Devant une consonne, on garde « ne » : ne ${aux}.`,
-    `« ${a} » se place juste après l’auxiliaire, avant le participe passé.`,
-    ...accordDe(v, s),
+      ? `Écris « n’ » devant : « ${aux} » commence par une voyelle.`
+      : `Écris « ne » devant : « ${aux} » commence par une consonne.`,
+    `Place « ${a} » juste après « ${aux} ».`,
   ];
 };
 
@@ -460,7 +495,7 @@ const consigne = (a: Negation) => `Mets à la forme négative avec « ne … ${a
 
 function ecrireNeg(t: Compose, v: VerbeTemps, s: SujetAccorde, a: Negation, hint: string): QuestionDraft {
   const bon = negatifAu(t, v, s, a);
-  const accepted = [bon, avecSujet(s.texte, bon)];
+  const accepted = ecritures(s, bon, FINS[v]);
   return {
     prompt: `${consigne(a)} : « ${phrase(s, v, composeAu(t, v, s))} » Complète : « ${s.texte} … ${FINS[v]}. »`,
     answer: { kind: 'text', accepted },
@@ -469,7 +504,7 @@ function ecrireNeg(t: Compose, v: VerbeTemps, s: SujetAccorde, a: Negation, hint
       [composeAu(t, v, s), 'La phrase est restée positive : il manque la négation.'],
     ]),
     hint,
-    steps: [...etapesNeg(t, v, s, a), `On écrit **${phrase(s, v, bon)}**`],
+    steps: [...etapesNeg(t, v, s, a), `Écris : **${phrase(s, v, bon)}**`],
   };
 }
 
@@ -497,7 +532,7 @@ function negationDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Trouve l’auxiliaire. Les deux mots de la négation l’entourent.',
-        steps: [...etapesNeg(t, v, s, a), `On écrit **${bon}**`],
+        steps: [...etapesNeg(t, v, s, a), `Choisis : **${bon}**`],
       };
     }
     case 3:
@@ -534,16 +569,11 @@ function negationDraft(rng: Rng, level: Level): QuestionDraft {
           return {
             texte: `${s.texte} … (${v}, ${tl}, ne … ${a}) ${FINS[v]}.`,
             attendu,
-            pourquoi: [
-              ...remplacer(s),
-              `Au ${tl}, l’auxiliaire est « ${auxiliaireAu(tl, v, s.personne)} ».`,
-              ...accordDe(v, s),
-              `La négation l’entoure : « ${attendu} ».`,
-            ].join(' '),
+            pourquoi: `entoure « ${auxiliaireAu(tl, v, s.personne)} » : « ${attendu} ».`,
           };
         }),
-        'Conjugue d’abord au bon temps, puis entoure l’auxiliaire avec la négation.',
-        [DEF_PC_PQP, DEF_NEG],
+        'Trouve d’abord l’auxiliaire au bon temps. Puis entoure-le avec la négation.',
+        'Mets l’auxiliaire au temps demandé. Entoure-le avec les deux mots négatifs.',
       );
     }
   }
@@ -586,10 +616,6 @@ const SUJET_PRONOM = (p: Personne) =>
     0,
   ).texte;
 
-const DEF_MARQUES =
-  'Après le radical, la terminaison : d’abord la marque de temps, puis la marque de personne. Ils chant-ai-ent.';
-const DEF_TEMPS = 'Marques de temps : -ai- ou -i- pour l’imparfait, -r- pour le futur.';
-
 const tirerForme = (rng: Rng, verbes: readonly VerbeTemps[]) => {
   const t = rng.pick<TempsMarque>(['imparfait', 'futur']);
   const v = rng.pick(verbes);
@@ -597,17 +623,17 @@ const tirerForme = (rng: Rng, verbes: readonly VerbeTemps[]) => {
   return { t, v, p, d: decoupe(t, v, p), texte: avecSujet(SUJET_PRONOM(p), conjugue(t, v, p)) };
 };
 
-const expliquer = (t: TempsMarque, d: Decoupe): Rich[] => [
-  `« ${d.forme} » est ${t === 'futur' ? 'au futur' : 'à l’imparfait'}.`,
-  t === 'futur'
-    ? `La marque du futur est « -r- » : ${d.forme.slice(0, -d.personne.length - 1)}-r-${d.personne}.`
-    : `Radical « ${d.radical}- », marque de temps « -${d.temps}- », marque de personne « -${d.personne} ».`,
+/** Le temps, puis la marque de personne à la fin, puis la marque de temps juste avant. */
+const etapesMarques = (t: TempsMarque, d: Decoupe, p: Personne): Rich[] => [
+  `Repère le temps : « ${d.forme} » est ${t === 'futur' ? 'au futur' : 'à l’imparfait'}.`,
+  `Coupe la fin « -${d.personne} » : elle va avec « ${PRONOMS[p]} ».`,
+  `Regarde juste avant : trouve la marque de temps « -${d.temps}- ».`,
 ];
 
 function marquesDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
     case 1: {
-      const { t, d, texte } = tirerForme(rng, REGULIERS);
+      const { t, p, d, texte } = tirerForme(rng, REGULIERS);
       const autre = t === 'futur' ? '-ai-' : '-r-';
       const { answer, traps } = choice(rng, `-${d.temps}-`, [
         { label: `-${d.personne}`, why: `« -${d.personne} » est la marque de personne : elle change avec le sujet.` },
@@ -623,12 +649,12 @@ function marquesDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'La marque de temps dit quand. Elle se place juste avant la marque de personne.',
-        steps: [DEF_MARQUES, DEF_TEMPS, ...expliquer(t, d), `La marque de temps est **-${d.temps}-**.`],
+        steps: [...etapesMarques(t, d, p), `Choisis la marque de temps : **-${d.temps}-**.`],
       };
     }
     case 2:
     case 3: {
-      const { t, v, d, texte } = tirerForme(rng, level === 2 ? REGULIERS : VERBES_MARQUES);
+      const { t, v, p, d, texte } = tirerForme(rng, level === 2 ? REGULIERS : VERBES_MARQUES);
       const cible = rng.pick<Cible>(['temps', 'personne']);
       const marque = cible === 'temps' ? `-${d.temps}-` : `-${d.personne}`;
       const pieges: Piege[] = [
@@ -643,7 +669,10 @@ function marquesDraft(rng: Rng, level: Level): QuestionDraft {
           ? ['-ai-', '« -ai- » est la marque de l’imparfait. Ici, le verbe est au futur.']
           : [`${d.radical}-`, `« ${d.radical}- » est le radical de « ${v} » : il porte le sens du verbe.`],
       ];
-      const etapes = [DEF_MARQUES, DEF_TEMPS, ...expliquer(t, d), `La marque de ${cible} est **${marque}**.`];
+      const etapes = (action: string): Rich[] => [
+        ...etapesMarques(t, d, p),
+        `${action} la marque de ${cible} : **${marque}**.`,
+      ];
       if (level === 2) {
         const { answer, traps } = choice(
           rng,
@@ -654,8 +683,8 @@ function marquesDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: `Dans « ${texte} », quelle est la marque de ${cible} ?`,
           answer,
           traps,
-          hint: 'Sépare d’abord le radical, puis coupe la terminaison en deux.',
-          steps: etapes,
+          hint: 'Sépare d’abord le radical. Puis coupe la terminaison en deux.',
+          steps: etapes('Choisis'),
         };
       }
       const accepted = cible === 'temps' ? avecTirets(d.temps) : finale(d.personne);
@@ -668,9 +697,9 @@ function marquesDraft(rng: Rng, level: Level): QuestionDraft {
         ),
         hint:
           cible === 'temps'
-            ? 'Imparfait : -ai- ou -i-. Futur : -r-.'
-            : 'La marque de personne est tout à la fin du verbe.',
-        steps: etapes,
+            ? 'Demande-toi quand ça se passe. Cherche juste avant la marque de personne.'
+            : 'Regarde tout à la fin du verbe : la marque de personne y est.',
+        steps: etapes('Écris'),
       };
     }
     case 4: {
@@ -679,7 +708,7 @@ function marquesDraft(rng: Rng, level: Level): QuestionDraft {
       const d = decoupe('imparfait', v, p);
       const texte = avecSujet(SUJET_PRONOM(p), d.forme);
       return {
-        prompt: `Découpe « ${texte} » en trois parties : radical, marque de temps, marque de personne.`,
+        prompt: `Coupe « ${texte} » en trois : radical, marque de temps, marque de personne.`,
         answer: {
           kind: 'cloze',
           parts: ['Radical : ', ' ; marque de temps : ', ' ; marque de personne : ', '.'],
@@ -689,12 +718,11 @@ function marquesDraft(rng: Rng, level: Level): QuestionDraft {
             { mode: 'text', accepted: finale(d.personne) },
           ],
         },
-        hint: 'Commence par la fin : la marque de personne. Puis la marque de l’imparfait.',
+        hint: 'Commence par la fin : la marque de personne. Puis cherche la marque de l’imparfait.',
         steps: [
-          DEF_MARQUES,
-          `La marque de personne de l’imparfait avec « ${PRONOMS[p]} » est « -${d.personne} ».`,
-          `Avant elle, la marque de l’imparfait : « -${d.temps}- ».`,
-          `Ce qui reste est le radical : **${d.radical}-${d.temps}-${d.personne}**.`,
+          `Coupe la fin « -${d.personne} » : c’est la marque de personne.`,
+          `Coupe juste avant « -${d.temps}- » : c’est la marque de temps.`,
+          `Garde le début, le radical. Écris : **${d.radical}-${d.temps}-${d.personne}**.`,
         ],
       };
     }
@@ -726,11 +754,7 @@ function marquesDraft(rng: Rng, level: Level): QuestionDraft {
         return {
           d,
           texte: `${rng.pick(DEBUTS[t])} ${lowerFirst(s.texte)} ${d.forme} ${FINS[v]}.`,
-          pourquoi: [
-            ...remplacer(s),
-            ...expliquer(t, d),
-            `Réponse : temps « -${d.temps}- », personne « -${d.personne} ».`,
-          ].join(' '),
+          pourquoi: `coupe « ${d.forme} » : « -${d.temps}- » puis « -${d.personne} ».`,
         };
       });
       return {
@@ -747,12 +771,11 @@ function marquesDraft(rng: Rng, level: Level): QuestionDraft {
             { mode: 'text' as const, accepted: finale(d.personne) },
           ]),
         },
-        hint: 'Trouve le verbe conjugué. La marque de personne est tout à la fin ; juste avant : -ai-, -i- ou -r-.',
+        hint: 'Trouve le verbe conjugué. Commence par la fin : la marque de personne.',
         steps: [
-          DEF_MARQUES,
-          DEF_TEMPS,
-          ...lignes.map((l, i) => `Ligne ${i + 1} : ${l.pourquoi}`),
-          `Réponses : **${lignes.map(({ d }) => `-${d.temps}- et -${d.personne}`).join(' ; ')}**.`,
+          'Cherche la marque de temps, juste avant la marque de personne.',
+          ...parDeux(lignes.map((l, i) => `Ligne ${i + 1}, ${l.pourquoi}`)),
+          `Relis tes réponses : **${lignes.map(({ d }) => `-${d.temps}- et -${d.personne}`).join(' ; ')}**.`,
         ],
       };
     }
@@ -769,11 +792,28 @@ const AU_3: Record<Temps3, string> = {
 };
 
 const REGLE_1: Record<Famille1, string> = {
-  double: 'Appeler, jeter : devant un e muet, on double la consonne (j’appelle, j’appellerai).',
-  accent: 'Acheter, lever, mener… : devant un e muet, le e devient è (j’achète, j’achèterai).',
-  yer: 'Verbes en -yer : devant un e muet, le y devient i (je nettoie, je nettoierai).',
-  cer: 'Verbes en -cer : devant a ou o, le c prend une cédille (je lançais), pas devant i (nous lancions).',
-  ger: 'Verbes en -ger : devant a ou o, on garde un e après le g (je nageais), pas devant i (nous nagions).',
+  double: 'Écris la consonne deux fois devant un e muet : « j’appelle ».',
+  accent: 'Écris « è » devant un e muet, comme dans « j’achète ».',
+  yer: 'Remplace « y » par « i » devant un e muet : « je nettoie ».',
+  cer: 'Ajoute une cédille devant a. Garde un simple c devant i.',
+  ger: 'Garde un e après le g devant a. Enlève-le devant i.',
+};
+
+/** Ce que fait le radical d'un verbe du 1er groupe dans la forme demandée (ligne d'un récit). */
+const geste1 = (f: Famille1, bon: string): string => {
+  if (f === 'double') return 'double la consonne';
+  if (f === 'accent') return 'mets un accent grave';
+  if (f === 'yer') return 'change « y » en « i »';
+  if (f === 'cer') return bon.includes('ç') ? 'garde la cédille devant a' : 'pas de cédille devant i';
+  return bon.includes('gea') ? 'garde le e devant a' : 'pas de e devant i';
+};
+
+/** Un petit mot à dire devant le verbe pour entendre le temps. */
+const MOT_DU_TEMPS: Record<Temps3, string> = {
+  présent: 'maintenant',
+  imparfait: 'autrefois',
+  futur: 'demain',
+  'passé simple': 'soudain',
 };
 
 const LE_3: Record<Temps3, string> = {
@@ -869,8 +909,6 @@ type LigneRadical =
   | { readonly groupe: 1; readonly v: Verbe1; readonly t: Temps1 }
   | { readonly groupe: 3; readonly v: Verbe3; readonly t: Temps3 };
 
-const DEF_RADICAL = 'Le radical porte le sens du verbe. Chez certains verbes, il change selon le temps ou la personne.';
-
 const voyelle = /^[aàâeéèêiîoôuûh]/;
 const sansElision = (forme1: string) => (s: Sujet) => s.personne !== 'je' || !voyelle.test(forme1);
 
@@ -888,11 +926,15 @@ function radicalDraft(rng: Rng, level: Level): QuestionDraft {
         })),
       );
       return {
-        prompt: `« ${f} » : quel est l’infinitif de ce verbe ?`,
+        prompt: `Choisis l’infinitif du verbe dans « ${f} ».`,
         answer,
         traps,
         hint: 'Conjugue dans ta tête chaque verbe proposé : lequel peut donner cette forme ?',
-        steps: [DEF_RADICAL, `« ${f} » est ${AU_3[x.t]}. Son infinitif est **${x.v}**.`],
+        steps: [
+          `Lis « ${f} » : ce verbe est ${AU_3[x.t]}.`,
+          `Écarte « ${x.faux[0]} » et « ${x.faux[1]} » : ils ne donnent pas cette forme.`,
+          `Choisis l’infinitif **${x.v}**.`,
+        ],
       };
     }
     case 2: {
@@ -908,11 +950,10 @@ function radicalDraft(rng: Rng, level: Level): QuestionDraft {
       return {
         prompt: `Associe chaque forme du verbe « ${v} » (${gauche.join(', ')}) à son temps.`,
         answer: { kind: 'match', left: gauche, right, pairs },
-        hint: 'Regarde le radical et la fin : -ai- ou -i- (imparfait), -r- (futur)…',
+        hint: 'Essaie un petit mot devant chaque forme : maintenant, autrefois, demain ou soudain.',
         steps: [
-          DEF_RADICAL,
-          DEF_TEMPS,
-          `Réponses : **${lignes.map((t, i) => `${at(gauche, i)} → ${t}`).join(', ')}**.`,
+          ...lignes.map((t, i) => `Place « ${MOT_DU_TEMPS[t]} » devant « ${at(gauche, i)} » : c’est ${LE_3[t]}.`),
+          `Relie : **${lignes.map((t, i) => `${at(gauche, i)} → ${t}`).join(' ; ')}**.`,
         ],
       };
     }
@@ -921,13 +962,13 @@ function radicalDraft(rng: Rng, level: Level): QuestionDraft {
       const t = temps1(v);
       const s = rng.pick(SUJETS.filter(sansElision(conjugue1(t, v, 'je'))));
       const bon = conjugue1(t, v, s.personne);
-      const accepted = [bon, avecSujet(s.texte, bon)];
+      const accepted = ecritures(s, bon, FINS_1[v]);
       return {
         prompt: `Écris le verbe « ${v} » ${t === 'futur' ? 'au futur' : 'à l’imparfait'} : « ${s.texte} … ${FINS_1[v]}. »`,
         answer: { kind: 'text', accepted },
         traps: textTraps(accepted, pieges1(v, s.personne)),
         hint: 'Dis le verbe à voix haute : le son doit rester juste. Que devient le radical ?',
-        steps: [DEF_RADICAL, REGLE_1[FAMILLE_1[v]], `On écrit **${avecSujet(s.texte, bon)} ${FINS_1[v]}.**`],
+        steps: [bulleSujet(s), REGLE_1[FAMILLE_1[v]], `Écris : **${avecSujet(s.texte, bon)} ${FINS_1[v]}.**`],
       };
     }
     case 4: {
@@ -935,18 +976,19 @@ function radicalDraft(rng: Rng, level: Level): QuestionDraft {
       const t = rng.pick(TEMPS_3);
       const s = rng.pick([...SUJETS, ...SUJETS_GROUPES].filter(sansElision(conjugue3(t, v, 'je'))));
       const bon = conjugue3(t, v, s.personne);
-      const accepted = [bon, avecSujet(s.texte, bon)];
+      // Au présent, toutes les formes justes (« je peux » ou « je puis »).
+      const justes = t === 'présent' ? formes(v, s.personne) : [bon];
+      const accepted = justes.flatMap((f) => ecritures(s, f, FINS[v]));
       return {
         prompt: `Écris le verbe « ${v} » ${AU_3[t]} : « ${s.texte} … ${FINS[v]}. »`,
         answer: { kind: 'text', accepted },
         traps: textTraps(accepted, pieges3(v, t, s.personne)),
         hint: 'Ce verbe change de radical. Pense à sa forme avec « il » à ce temps.',
         steps: [
-          DEF_RADICAL,
-          ...remplacer(s),
-          `Compare avec « il » : ${TEMPS_3.map((x) => `${conjugue3(x, v, 'il')} (${x})`).join(', ')}.`,
-          `« ${v} » ${AU_3[t]} avec « ${PRONOMS[s.personne]} » : ${bon}.`,
-          `On écrit **${avecSujet(s.texte, bon)} ${FINS[v]}.**`,
+          bulleSujet(s),
+          `Pense à « ${MOT_DU_TEMPS[t]} », puis dis le verbe « ${v} » avec le sujet.`,
+          `Compare avec l’infinitif « ${v} » : le radical peut changer.`,
+          `Écris : **${avecSujet(s.texte, bon)} ${FINS[v]}.**`,
         ],
       };
     }
@@ -973,15 +1015,14 @@ function radicalDraft(rng: Rng, level: Level): QuestionDraft {
           return {
             texte: `${DEBUTS[l.t]} ${lowerFirst(s.texte)} (${l.v}, ${l.t}) ${fin}.`,
             attendu,
-            pourquoi: [
-              ...remplacer(s),
-              l.groupe === 1 ? REGLE_1[FAMILLE_1[l.v]] : `« ${l.v} » ${AU_3[l.t]} avec « ${PRONOMS[p]} » : ${attendu}.`,
-              `On écrit « ${attendu} ».`,
-            ].join(' '),
+            pourquoi:
+              l.groupe === 1
+                ? `écris « ${attendu} » : ${geste1(FAMILLE_1[l.v], attendu)}.`
+                : `écris « ${attendu} » : « ${l.v} » ${AU_3[l.t]}.`,
           };
         }),
         'Trouve le sujet, puis le radical du verbe à ce temps. Il peut changer !',
-        [DEF_RADICAL],
+        'Trouve le sujet et le temps. Écoute bien le radical du verbe.',
       );
     }
   }
@@ -997,13 +1038,15 @@ interface Notion {
   readonly faits: readonly string[];
   readonly verbes: readonly Verbe[];
   readonly generate: Skill['generate'];
+  readonly sens: Sens;
 }
 
 const skill = (n: Notion): Skill => ({
   id: n.id,
   title: n.title,
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [n.sens],
   lesson: {
     memo: n.memo,
     source: programme(n.factId),
@@ -1019,12 +1062,14 @@ export const FCM2_TEMPS_COMPOSES: readonly Skill[] = [
     id: 'fcm2-plus-que-parfait',
     title: 'Le plus-que-parfait',
     memo: [
-      'Le **plus-que-parfait** est un **temps composé** : deux mots, comme le passé composé.',
-      'L’**auxiliaire** avoir ou être est à l’imparfait, puis vient le **participe passé** : j’avais chanté, il était venu.',
-      'Avec être, le participe s’accorde avec le sujet : elles étaient venues.',
+      'Le **plus-que-parfait** est un **temps composé**, en deux mots.',
+      'Mets l’**auxiliaire** à l’imparfait, puis le **participe passé** : j’avais chanté.',
+      'Avec être, accorde le participe passé : elles étaient venues.',
     ],
+    sens: SENS_TEMPS_COMPOSES.plusQueParfait,
     factId: 'tc-a-memoriser',
     faits: [
+      'tc-accompli',
       'tc-composition',
       'tc-liste',
       'tc-forme',
@@ -1039,11 +1084,14 @@ export const FCM2_TEMPS_COMPOSES: readonly Skill[] = [
     id: 'fcm2-passe-compose-ou-plus-que-parfait',
     title: 'Passé composé ou plus-que-parfait ?',
     memo: [
-      'Les deux temps ont un **auxiliaire** et un **participe passé**. Seul l’auxiliaire change !',
-      'Auxiliaire au présent : **passé composé** (j’ai chanté). À l’imparfait : **plus-que-parfait** (j’avais chanté).',
+      'Regarde l’**auxiliaire** : il dit le temps.',
+      'Au présent, c’est le **passé composé** : j’ai chanté.',
+      'À l’imparfait, c’est le **plus-que-parfait** : j’avais chanté.',
     ],
+    sens: SENS_TEMPS_COMPOSES.composeOuPqp,
     factId: 'tc-composition',
     faits: [
+      'tc-latin-passe',
       'tc-pc-chante',
       'tc-pqp-chante',
       'tc-pc-parle',
@@ -1058,12 +1106,13 @@ export const FCM2_TEMPS_COMPOSES: readonly Skill[] = [
     id: 'fcm2-temps-composes-negatifs',
     title: 'Les temps composés à la forme négative',
     memo: [
-      'À la **forme négative**, ne et l’**adverbe de négation** entourent l’**auxiliaire** : il n’avait pas chanté.',
-      'Même place au passé composé et avec jamais ou plus : elle n’est jamais venue.',
-      'Devant une voyelle, ne devient n’ : je n’avais pas fini.',
+      'À la **forme négative**, entoure l’**auxiliaire** : il n’avait pas chanté.',
+      'Place l’**adverbe de négation** juste après lui : elle n’est jamais venue.',
+      'Devant une voyelle, écris « n’ » : tu n’as pas fini.',
     ],
+    sens: SENS_TEMPS_COMPOSES.negation,
     factId: 'tc-negation',
-    faits: ['tc-ne-auxiliaire', 'tc-ne-elision', 'tc-jamais', 'tc-forme-negative', 'tc-composition'],
+    faits: ['tc-vrai-faux', 'tc-ne-auxiliaire', 'tc-ne-elision', 'tc-jamais', 'tc-forme-negative', 'tc-composition'],
     verbes: [...REGULIERS, ...IRREGULIERS_CITES],
     generate: negationDraft,
   }),
@@ -1071,12 +1120,20 @@ export const FCM2_TEMPS_COMPOSES: readonly Skill[] = [
     id: 'fcm2-marques-temps-personne',
     title: 'Marque de temps et marque de personne',
     memo: [
-      'Après le **radical** vient la **terminaison**. Elle cache deux marques : ils chant-ai-ent.',
-      'La **marque de temps** dit quand : -ai- ou -i- à l’imparfait, -r- au futur.',
-      'La **marque de personne** va avec le sujet : -ons pour nous, -ez pour vous, -ent ou -ont pour ils.',
+      'Après le **radical**, la **terminaison** cache deux marques : chant-ai-ent.',
+      'La **marque de temps** dit quand : -ai- ou -i- (imparfait), -r- (futur).',
+      'La **marque de personne** va avec le sujet : -ons, -ez, -ent ou -ont.',
     ],
+    sens: SENS_TEMPS_COMPOSES.marques,
     factId: 'tc-marques',
-    faits: ['tc-marques-cm1', 'tc-desinence', 'tc-marque-temps', 'tc-marque-personne', 'tc-radicaux-terminaisons'],
+    faits: [
+      'tc-imparfait-oi',
+      'tc-marques-cm1',
+      'tc-desinence',
+      'tc-marque-temps',
+      'tc-marque-personne',
+      'tc-radicaux-terminaisons',
+    ],
     verbes: [...REGULIERS, ...IRREGULIERS_CITES],
     generate: marquesDraft,
   }),
@@ -1084,16 +1141,19 @@ export const FCM2_TEMPS_COMPOSES: readonly Skill[] = [
     id: 'fcm2-variations-radical',
     title: 'Les variations du radical',
     memo: [
-      'Le **radical** porte le sens du verbe. Parfois, il change : je viens, nous venons, je viendrai, il vint.',
-      '**Premier groupe** : devant un e muet, j’appelle, j’achète, je nettoie, j’appellerai. Devant a : je lançais, je nageais.',
-      'Le **troisième groupe** change souvent de radical : je prends, nous prenons, ils prirent.',
+      'Le **radical** porte le sens du verbe, mais il peut changer.',
+      '**Premier groupe** : écoute « j’appelle », « j’achète », « je nettoie », « nous nageons ».',
+      '**Troisième groupe** : compare « je lis » et « nous lisons ».',
     ],
+    sens: SENS_TEMPS_COMPOSES.radical,
     factId: 'tc-radical',
     faits: [
+      'tc-parler-radicaux',
       'tc-variations-cm1',
       'tc-deux-radicaux',
       'tc-plusieurs-radicaux',
       'tc-groupe-1',
+      'tc-je-puis',
       ...Object.values(FAIT_FAMILLE),
       'tc-jeter',
       ...VERBES_1.flatMap((v) => [`imparfait-1-${v}`, `futur-1-${v}`]),
