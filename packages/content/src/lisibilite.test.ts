@@ -153,6 +153,16 @@ const REPRISES = [
   'fcm1-passe-compose',
   'fcm1-infinitif-participe',
   'fcm1-passe-compose-negatif',
+  'mcm1-lire-nombres',
+  'mcm1-valeur-chiffre',
+  'mcm1-comparer-entiers',
+  'mcm1-demi-droite',
+  'mcm1-multiples',
+  'mcm1-lire-fraction',
+  'mcm1-fraction-entier',
+  'mcm1-comparer-fractions',
+  'mcm1-additionner-fractions',
+  'mcm1-fraction-quantite',
 ];
 
 describe('détecteur : catalogue', () => {

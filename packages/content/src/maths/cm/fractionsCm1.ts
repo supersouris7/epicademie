@@ -357,7 +357,7 @@ const comparerNiveau3 = (rng: Rng): QuestionDraft => {
   const correct = nums.map((_, i) => i).sort((i, j) => (nums[i] ?? 0) - (nums[j] ?? 0));
   const items = nums.map((n) => rawFrac(n, d));
   return {
-    prompt: `Range dans l’ordre croissant : ${items.join(' ; ')}.`,
+    prompt: `Range dans l’ordre croissant (du plus petit au plus grand) : ${items.join(' ; ')}.`,
     answer: { kind: 'order', items, correct },
     hint: 'Même dénominateur : compare les numérateurs.',
     steps: [
@@ -416,12 +416,12 @@ const comparerNiveau5 = (rng: Rng): QuestionDraft => {
   const correct = shown.map((_, i) => i).sort((i, j) => (shown[j]?.rank ?? 0) - (shown[i]?.rank ?? 0));
   const phrases = shown.map((x, i) => `${names[i]} mange ${x.rank === 3 ? 'toute la sienne' : x.part}`).join(', ');
   return {
-    prompt: `Chacun a une tablette de chocolat identique. ${phrases}. Range les enfants, de la plus grande part mangée à la plus petite.`,
+    prompt: `Chacun mange une part de sa tablette de chocolat identique. ${phrases}. Range les enfants, de la plus grande part mangée à la plus petite.`,
     answer: { kind: 'order', items: [...names], correct },
     hint: 'La tablette entière vaut 1. Compare d’abord les fractions de même dénominateur, puis celles de même numérateur.',
     steps: [
       `Compare ${grande} et ${moyenne} : même dénominateur, donc ${grande} > ${moyenne}.`,
-      `Compare ${moyenne} et ${petite} : les parts en ${d} sont plus grosses.`,
+      `Compare ${moyenne} et ${petite} : les parts en ${d} sont plus grosses, donc ${moyenne} > ${petite}.`,
       'Place la tablette entière en premier : elle vaut 1.',
       `Range les enfants : **${correct.map((i) => `${names[i]} (${shown[i]?.part})`).join(' ; ')}**.`,
     ],
@@ -628,7 +628,7 @@ const quantiteNiveau3 = (rng: Rng): QuestionDraft => {
 
 const GRANDEURS = [
   { quoi: 'Un parcours mesure', unit: 'm', mot: 'mètres', de: 'ce parcours' },
-  { quoi: 'Un sac de farine pèse', unit: 'g', mot: 'grammes', de: 'cette farine' },
+  { quoi: 'Un paquet de farine pèse', unit: 'g', mot: 'grammes', de: 'cette farine' },
   { quoi: 'Une cuve contient', unit: 'L', mot: 'litres', de: 'cette eau' },
 ] as const;
 
@@ -690,7 +690,7 @@ export function fractionsCm1({ S, id }: Contexte): readonly Skill[] {
       [
         'Dans la **fraction** {3/8}, le **dénominateur** est 8.',
         'Il dit en combien de parts égales on coupe.',
-        'Le **numérateur** 3 dit combien on en prend : « trois huitièmes ».',
+        'Le **numérateur** 3 dit combien on en prend : lis « trois huitièmes ».',
       ],
       parNiveau([lireNiveau1, lireNiveau2, lireNiveau3, lireNiveau4, lireNiveau5]),
       { mental: true },

@@ -155,7 +155,7 @@ const lireNiveau5 = (rng: Rng): QuestionDraft => {
     steps: [
       `Écris le nombre de départ : ${big(n)}.`,
       'Ajoute 1 au chiffre des unités de mille, qui est 9.',
-      'Retiens : 9 + 1 = 10, donc la retenue passe à gauche.',
+      'Écris 0 à sa place, puis ajoute 1 à gauche.',
       `Écris le nouveau nombre : **${big(n + 1000)}**.`,
     ],
     targetSeconds: 60,
@@ -400,7 +400,7 @@ const comparerNiveau5 = (rng: Rng): QuestionDraft => {
       'Voici les spectateurs de la saison. Range les stades, de celui qui en a accueilli le plus à celui qui en a accueilli le moins.',
     figure: { kind: 'table', header: true, rows: stades.map((s) => [s.name, `${big(s.v)} spectateurs`]) },
     answer: { kind: 'order', items: items.map((s) => s.name), correct },
-    hint: 'Ordre décroissant : cherche d’abord le plus grand nombre, en comparant de gauche à droite.',
+    hint: 'Cherche d’abord le plus grand nombre, en comparant de gauche à droite.',
     steps: [
       'Compare d’abord les milliers des quatre nombres.',
       'Regarde ensuite les centaines, puis les dizaines.',
@@ -522,7 +522,7 @@ const droiteNiveau5 = (rng: Rng): QuestionDraft => {
     hint: 'Trouve la longueur d’un intervalle grâce aux deux nombres écrits.',
     steps: [
       `Calcule un intervalle : ${big(5 * step)} ÷ 5 = ${step} m.`,
-      `Trouve A et B : ${big(a * step)} m et ${big(b * step)} m.`,
+      `Multiplie : A, ${a} × ${step} = ${big(a * step)} m ; B, ${b} × ${step} = ${big(b * step)} m.`,
       `Soustrais : ${big(b * step)} − ${big(a * step)} = **${big(res)} m**.`,
     ],
     targetSeconds: 70,
@@ -693,9 +693,9 @@ export function nombresCm1({ S, id }: Contexte): readonly Skill[] {
       'Valeur d’un chiffre',
       'Connaître la valeur des chiffres en fonction de leur position dans un nombre',
       [
-        'La place d’un **chiffre** change sa valeur.',
-        'Dans 254 708, le 4 vaut 4 000.',
-        'Compte chaque **rang** depuis la droite : unités, dizaines, centaines, milliers.',
+        'La place d’un **chiffre** change sa valeur : dans 254 708, le 4 vaut 4 000.',
+        'Compte chaque **rang** depuis la droite : unités, dizaines, centaines.',
+        'Continue avec les unités, dizaines et centaines de mille.',
       ],
       parNiveau([valeurNiveau1, valeurNiveau2, valeurNiveau3, valeurNiveau4, valeurNiveau5]),
       { mental: true },
@@ -736,7 +736,7 @@ export function nombresCm1({ S, id }: Contexte): readonly Skill[] {
       [
         '63 = 7 × 9 : 63 est un **multiple** de 7, et 7 un **diviseur** de 63.',
         'Un multiple de 2 finit par 0, 2, 4, 6 ou 8.',
-        'Pour 5, regarde la fin : 0 ou 5 ; pour 10 : 0.',
+        'Regarde la fin : 0 ou 5 pour 5, 0 pour 10.',
       ],
       parNiveau([multiplesNiveau1, multiplesNiveau2, multiplesNiveau3, multiplesNiveau4, multiplesNiveau5]),
       { mental: true },
