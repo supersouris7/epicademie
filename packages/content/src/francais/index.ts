@@ -39,6 +39,8 @@ import { F5_TEMPS_MODES } from './temps-modes-5e.ts';
 import { F5_ACCORDS } from './accords-5e.ts';
 import { F5_VOCABULAIRE } from './vocabulaire-5e.ts';
 import { F5_ORTHOGRAPHE } from './orthographe-5e.ts';
+import { F5_LECTURE } from './lecture-5e.ts';
+import { F5_CULTURE } from './culture-5e.ts';
 
 /** Français : chapitres publiés (ADR 0034). Le lot de contenu ajoute ses chapitres ici, sans toucher à catalog.ts. */
 export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
@@ -361,5 +363,21 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'orthographe',
     title: 'Orthographe',
     skills: F5_ORTHOGRAPHE,
+  },
+  {
+    id: 'f5-lecture',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'lecture',
+    title: 'Lire et comprendre',
+    skills: F5_LECTURE,
+  },
+  {
+    id: 'f5-culture-litteraire',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'litterature',
+    title: 'Culture littéraire',
+    skills: F5_CULTURE,
   },
 ];
