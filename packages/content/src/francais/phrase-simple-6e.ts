@@ -1,6 +1,6 @@
 import { choice } from '../build.ts';
 import type { Rng } from '../rng.ts';
-import type { Level, QuestionDraft, Skill } from '../types.ts';
+import type { Level, QuestionDraft, Sens as SensMatiere, Skill } from '../types.ts';
 import {
   ACCORDS_6E,
   AMBIGUS,
@@ -22,6 +22,7 @@ import {
   PRONOMINAUX,
   REGIMES,
   SENS,
+  SENS_PHRASE_SIMPLE_6E,
   TROIS_CC,
   coiDe,
   faitPhraseSimple6e,
@@ -50,18 +51,16 @@ const programme = (id: string) =>
 
 // ───────────────────────── 1. Les constituants de la phrase ─────────────────────────
 
-const DEF_CONSTITUANTS =
-  'La phrase type a deux constituants obligatoires, le groupe sujet et le groupe verbal, et un constituant facultatif, le groupe circonstanciel.';
 const GROUPES = ['le groupe sujet', 'le groupe verbal', 'le groupe circonstanciel'] as const;
 type Groupe = (typeof GROUPES)[number];
 const groupeDe = (p: Constituee, g: Groupe): string =>
   g === 'le groupe sujet' ? p.gs : g === 'le groupe verbal' ? gvC(p) : p.gc;
 const preuve = (p: Constituee, g: Groupe): string =>
   g === 'le groupe sujet'
-    ? `« ${p.gs} » peut être remplacé par « ${p.pronom} » et commande l’accord du verbe « ${p.verbe} ».`
+    ? `Remplace « ${p.gs} » par « ${p.pronom} » : ce groupe commande le verbe « ${p.verbe} ».`
     : g === 'le groupe verbal'
-      ? `« ${gvC(p)} » a pour noyau le verbe « ${p.verbe} », avec son complément.`
-      : `« ${p.gc} » se déplace ou se supprime : il est facultatif.`;
+      ? `Repère le verbe « ${p.verbe} » : avec « ${p.suite} », il forme le groupe verbal.`
+      : `Essaie de déplacer ou de supprimer « ${p.gc} » : la phrase reste correcte.`;
 const coupe = (a: string, b: string, c: string): string => `${a} / ${b} / ${c}`;
 
 function constituantsDraft(rng: Rng, level: Level): QuestionDraft {
@@ -82,7 +81,11 @@ function constituantsDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Repère le verbe. Teste ensuite : le groupe se remplace-t-il par un pronom, contient-il le verbe, se déplace-t-il ?',
-        steps: [DEF_CONSTITUANTS, preuve(p, g), `C’est **${g}**.`],
+        steps: [
+          `Trouve d’abord le verbe : « ${p.verbe} ».`,
+          preuve(p, g),
+          `Choisis : « ${groupeDe(p, g)} » est **${g}**.`,
+        ],
       };
     }
     case 2: {
@@ -109,9 +112,10 @@ function constituantsDraft(rng: Rng, level: Level): QuestionDraft {
         traps,
         hint: 'Le sujet se remplace par un seul pronom. Ce qui complète le verbe reste avec lui.',
         steps: [
-          DEF_CONSTITUANTS,
-          `${preuve(p, 'le groupe sujet')} ${preuve(p, 'le groupe circonstanciel')}`,
-          `**${bon}**.`,
+          `Trouve le verbe « ${p.verbe} » : son complément reste avec lui.`,
+          preuve(p, 'le groupe sujet'),
+          preuve(p, 'le groupe circonstanciel'),
+          `Choisis : **${bon}**.`,
         ],
       };
     }
@@ -128,7 +132,11 @@ function constituantsDraft(rng: Rng, level: Level): QuestionDraft {
           [p.suite, `« ${p.suite} » complète le verbe : il fait partie du groupe verbal.`],
         ]),
         hint: 'Remplace le sujet par un pronom : tous les mots remplacés font partie du groupe sujet.',
-        steps: [`Le verbe est « ${p.verbe} ».`, preuve(p, 'le groupe sujet'), `Le groupe sujet est **${p.gs}**.`],
+        steps: [
+          `Trouve le verbe : « ${p.verbe} ».`,
+          preuve(p, 'le groupe sujet'),
+          `Écris le groupe sujet : **${p.gs}**.`,
+        ],
       };
     }
     case 4: {
@@ -140,11 +148,12 @@ function constituantsDraft(rng: Rng, level: Level): QuestionDraft {
           parts: segments(['Groupe sujet : ', 'Complément de temps : ', 'Complément de lieu : ']),
           blanks: saisies([i.gs, i.temps, i.lieu]),
         },
-        hint: 'Le sujet n’est pas toujours avant le verbe. Pose « Qui est-ce qui… ? » ou « Qu’est-ce qui… ? » au verbe.',
+        hint: 'Le sujet n’est pas toujours avant le verbe. Cherche qui fait l’action.',
         steps: [
-          DEF_CONSTITUANTS,
-          `Le sujet est placé après le verbe « ${i.verbe} ». Les deux groupes du début se déplacent ou se suppriment.`,
-          `Réponses : **${i.gs}** ; temps : **${i.temps}** ; lieu : **${i.lieu}**.`,
+          `Repère le verbe « ${i.verbe} ». Cherche qui fait l’action, même après ce verbe.`,
+          'Essaie de supprimer les deux groupes du début : ce sont des compléments circonstanciels.',
+          'Demande-toi lequel dit quand, puis lequel dit où.',
+          `Écris : sujet **${i.gs}** ; temps **${i.temps}** ; lieu **${i.lieu}**.`,
         ],
       };
     }
@@ -163,9 +172,10 @@ function constituantsDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Trouve chaque verbe. Pour le pronom, observe le genre et le nombre du nom principal du sujet.',
         steps: [
-          DEF_CONSTITUANTS,
-          `${preuve(a, 'le groupe sujet')} ${preuve(b, 'le groupe circonstanciel')} Ligne 3 : « ${d.gs} » se remplace par un pronom de même genre et de même nombre.`,
-          `Réponses : **${a.gs}** ; **${b.gc}** ; **${d.pronom}**.`,
+          'Repère le verbe de chaque ligne.',
+          'Remplace le sujet de la ligne 1 par un pronom : tu le vois en entier.',
+          'Essaie de déplacer un groupe de la ligne 2 : le circonstanciel bouge. Observe le genre et le nombre à la ligne 3.',
+          `Réponds : **${a.gs}** ; **${b.gc}** ; **${d.pronom}**.`,
         ],
       };
     }
@@ -176,12 +186,11 @@ function constituantsDraft(rng: Rng, level: Level): QuestionDraft {
 
 const ATTRIBUT = 'un attribut du sujet';
 const COD = 'un COD';
-const DEF_ATTRIBUT =
-  'L’attribut du sujet suit un verbe attributif (être, devenir, rester, sembler, paraître, avoir l’air) et dit ce qu’est le sujet ou comment il est. Le COD complète un autre verbe, sans préposition.';
+const VERBES_ATTRIBUTIFS = 'Cherche les verbes attributifs : être, devenir, rester, sembler, paraître, avoir l’air.';
 const whyAttribut = (s: string, verbe: string, g: string) =>
-  `« ${verbe} » est un verbe attributif : « ${g} » désigne ou décrit le sujet « ${s} ».`;
+  `Remarque le verbe attributif « ${verbe} » : « ${g} » décrit le sujet « ${s} ».`;
 const whyCod = (s: string, verbe: string, g: string) =>
-  `« ${verbe} » n’est pas attributif : « ${g} » désigne quelqu’un ou quelque chose d’autre que « ${s} », sans préposition.`;
+  `Regarde « ${verbe} » : ce verbe n’est pas attributif. « ${g} » le complète sans préposition et ne décrit pas « ${s} ».`;
 const NATURES_FONCTION = ['attribut du sujet', 'COD', 'partie du verbe conjugué'] as const;
 
 function attributDraft(rng: Rng, level: Level): QuestionDraft {
@@ -197,11 +206,11 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
         { label: 'le sujet', why: `Le sujet est « ${p.s} » : c’est lui qui commande le verbe.` },
       ]);
       return {
-        prompt: `Dans « ${p.s} ${verbe} ${p.groupe}. », le groupe « ${p.groupe} » est…`,
+        prompt: `Dans « ${p.s} ${verbe} ${p.groupe}. », choisis le rôle du groupe « ${p.groupe} ».`,
         answer,
         traps,
         hint: 'Observe le verbe : relie-t-il le groupe au sujet, ou désigne-t-il une autre personne ?',
-        steps: [DEF_ATTRIBUT, why, `C’est **${bon}**.`],
+        steps: [`Trouve le verbe : « ${verbe} ».`, why, `Choisis : c’est **${bon}**.`],
       };
     }
     case 2: {
@@ -221,11 +230,12 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
         })),
         hint: 'Pour chaque phrase, demande-toi si le groupe désigne la même personne que le sujet.',
         steps: [
-          DEF_ATTRIBUT,
+          VERBES_ATTRIBUTIFS,
+          'Compare chaque phrase : le groupe décrit-il le sujet ?',
           cible === 'attribut'
             ? whyAttribut(premiere.s, premiere.attributif, premiere.groupe)
             : whyCod(premiere.s, premiere.action, premiere.groupe),
-          `C’est : **${bonne}**`,
+          `Choisis : **${bonne}**`,
         ],
       };
     }
@@ -233,9 +243,10 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
       const a = rng.pick(ATTRIBUTS_6E);
       const accepted = [a.att];
       return {
-        prompt: `Écris l’attribut du sujet : « ${maj(a.circ)}, ${lowerFirst(a.s)} ${a.verbe} ${a.att}. »`,
+        prompt: `Écris l’attribut du sujet en entier : « ${maj(a.circ)}, ${lowerFirst(a.s)} ${a.verbe} ${a.att}. »`,
         answer: { kind: 'text', accepted },
         traps: textTraps(accepted, [
+          [a.noyau, `Il manque des mots : « ${a.noyau} » n’est qu’une partie du groupe attribut.`],
           [a.s, `« ${a.s} » est le sujet. L’attribut apporte une information sur ce sujet.`],
           [a.verbe, `« ${a.verbe} » est le verbe attributif : l’attribut est le groupe qui le suit.`],
           [`${a.verbe} ${a.att}`, `Retire le verbe « ${a.verbe} » : il ne fait pas partie de l’attribut.`],
@@ -243,9 +254,9 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
         ]),
         hint: 'Trouve le verbe attributif, puis tout le groupe qui renseigne sur le sujet.',
         steps: [
-          DEF_ATTRIBUT,
-          `Le verbe est « ${a.verbe} ». « ${a.att} » renseigne sur le sujet « ${a.s} ».`,
-          `L’attribut est **${a.att}**.`,
+          `Repère le verbe attributif : « ${a.verbe} ».`,
+          `Cherche après lui tous les mots qui décrivent « ${a.s} ».`,
+          `Écris le groupe entier : **${a.att}**.`,
         ],
       };
     }
@@ -259,37 +270,32 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
           phrase: `${a.s} ${a.verbe} ${a.att}.`,
           groupe: a.att,
           nom: 'attribut du sujet',
-          why: whyAttribut(a.s, a.verbe, a.att),
         },
         {
           phrase: `${direct.s} ${direct.verbe} ${direct.cod}.`,
           groupe: direct.cod,
           nom: 'COD',
-          why: whyCod(direct.s, direct.verbe, direct.cod),
         },
         {
           phrase: comp.phrase,
           groupe: comp.mot,
           nom: 'partie du verbe conjugué',
-          why: `« ${comp.mot} » complète l’auxiliaire « être » : ensemble, ils forment un temps composé, ce n’est pas un attribut.`,
         },
         rng.int(0, 1) === 0
           ? {
               phrase: `${p.s} ${p.attributif} ${p.groupe}.`,
               groupe: p.groupe,
               nom: 'attribut du sujet',
-              why: whyAttribut(p.s, p.attributif, p.groupe),
             }
           : {
               phrase: `${p.s} ${p.action} ${p.groupe}.`,
               groupe: p.groupe,
               nom: 'COD',
-              why: whyCod(p.s, p.action, p.groupe),
             },
       ]);
       const libelles = lignes.map((l, i) => `Ligne ${i + 1}, « ${l.groupe} » : `);
       return {
-        prompt: `Lis le texte. Choisis le rôle de ${lignes.map((l) => `« ${l.groupe} »`).join(', ')}.`,
+        prompt: 'Lis le texte. Choisis le rôle du groupe cité devant chaque réponse.',
         figure: document(
           'Scènes de village',
           lignes.map((l) => l.phrase),
@@ -304,9 +310,10 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Attention : « être » peut servir d’auxiliaire. Repère d’abord le verbe conjugué en entier.',
         steps: [
-          DEF_ATTRIBUT,
-          lignes.map((l, i) => `Ligne ${i + 1} : ${l.why}`).join(' '),
-          `Réponses : **${lignes.map((l) => l.nom).join(' ; ')}**.`,
+          `Repère chaque verbe en entier. Dans « ${comp.phrase.replace(/\.$/, '')} », « ${comp.mot} » fait partie du verbe.`,
+          `${VERBES_ATTRIBUTIFS} Après eux, le groupe est attribut du sujet.`,
+          'Vérifie les autres lignes : un complément du verbe sans préposition est un COD.',
+          `Réponds, ligne par ligne : **${lignes.map((l) => l.nom).join(' ; ')}**.`,
         ],
       };
     }
@@ -323,7 +330,7 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
       const ligneAttribut = attributDAbord ? 1 : 2;
       const ligneCod = attributDAbord ? 2 : 1;
       return {
-        prompt: `Lis le texte. Écris l’attribut du sujet (ligne ${ligneAttribut}) et le COD (ligne ${ligneCod}). Choisis le pronom qui remplace ce COD, puis accorde l’attribut de la ligne 3.`,
+        prompt: `Lis le texte. Écris en entier l’attribut du sujet (ligne ${ligneAttribut}) et le COD (ligne ${ligneCod}). Choisis le pronom qui remplace ce COD, puis accorde l’attribut de la ligne 3.`,
         figure: document('Chronique du port', [...lignes, accord.texte]),
         answer: {
           kind: 'cloze',
@@ -341,9 +348,10 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Trouve d’abord le verbe attributif. Le pronom suit le genre et le nombre du COD ; l’attribut suit ceux du sujet.',
         steps: [
-          DEF_ATTRIBUT,
-          `« ${p.attributif} » est attributif, « ${direct.verbe} » ne l’est pas. Le pronom « ${direct.pronom} » reprend « ${direct.cod} ». À la ligne 3, l’attribut s’accorde avec « ${accord.sujet} ».`,
-          `Réponses : **${p.groupe}** ; **${direct.cod}** ; **${direct.pronom}** ; **${at(accord.options, accord.correct)}**.`,
+          `Repère le verbe attributif « ${p.attributif} » : le groupe qui suit est l’attribut.`,
+          `Vérifie « ${direct.verbe} » : ce verbe n’est pas attributif, son complément est un COD.`,
+          `Remplace « ${direct.cod} » par « ${direct.pronom} ». Accorde l’attribut de la ligne 3 avec « ${accord.sujet} ».`,
+          `Écris : **${p.groupe}** ; **${direct.cod}** ; **${direct.pronom}** ; **${at(accord.options, accord.correct)}**.`,
         ],
       };
     }
@@ -352,8 +360,10 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 3. Le COI ─────────────────────────
 
-const DEF_COI =
-  'Le COI complète le verbe et il est introduit par une préposition, comme « à » ou « de » (avec « au », « aux », « du », « des »). Un pronom COI peut s’écrire sans préposition : « Il lui parle. »';
+const PREPOSITION: Readonly<Record<string, string>> = {
+  aux: '« aux » (« à » + « les »)',
+};
+const prep = (p: string) => PREPOSITION[p] ?? `« ${p} »`;
 const sansPrep = (s: string, verbe: string, nom: string) => `${s} ${verbe} ${nom}`;
 
 function coiDraft(rng: Rng, level: Level): QuestionDraft {
@@ -371,9 +381,9 @@ function coiDraft(rng: Rng, level: Level): QuestionDraft {
         traps,
         hint: 'Cherche le groupe introduit par une préposition qui complète le sens du verbe.',
         steps: [
-          DEF_COI,
-          `« ${bon} » complète « ${i.verbe} » avec la préposition « ${i.prep} ».`,
-          `Le COI est **${bon}**.`,
+          `Repère le verbe : « ${i.verbe} ».`,
+          `Cherche son complément qui commence par la préposition ${prep(i.prep)}.`,
+          `Choisis le COI : **${bon}**.`,
         ],
       };
     }
@@ -406,9 +416,9 @@ function coiDraft(rng: Rng, level: Level): QuestionDraft {
         traps,
         hint: 'Une préposition ne suffit pas : le groupe doit être lié au sens du verbe et difficile à déplacer.',
         steps: [
-          DEF_COI,
-          `« ${coiDe(bon)} » complète le verbe « ${bon.verbe} » avec une préposition.`,
-          `C’est : **${bonne}**`,
+          'Repère le verbe de chaque phrase.',
+          `Observe « ${bon.verbe} » : il réclame « ${coiDe(bon)} », avec une préposition.`,
+          `Choisis : **${bonne}**`,
         ],
       };
     }
@@ -426,9 +436,9 @@ function coiDraft(rng: Rng, level: Level): QuestionDraft {
         ]),
         hint: 'Mets de côté le groupe qui se déplace. Écris le complément du verbe avec sa préposition.',
         steps: [
-          `« ${i.circ} » est un complément circonstanciel.`,
-          `Le verbe « ${i.verbe} » se construit avec « ${i.prep} ».`,
-          `Le COI est **${coiDe(i)}**.`,
+          `Écarte « ${i.circ} » : ce groupe se déplace ou se supprime.`,
+          `Garde la préposition ${prep(i.prep)} avec le complément de « ${i.verbe} ».`,
+          `Écris le COI : **${coiDe(i)}**.`,
         ],
       };
     }
@@ -445,9 +455,9 @@ function coiDraft(rng: Rng, level: Level): QuestionDraft {
         ]),
         hint: 'Cherche le petit mot placé avant le verbe qui répond à « à qui ? ».',
         steps: [
-          DEF_COI,
-          `Le verbe « ${p.verbe} » se construit avec « à » : « ${p.coi} » reprend la personne concernée, sans préposition visible.`,
-          `Le COI est **${p.coi}**.`,
+          `Repère le verbe « ${p.verbe} » et son sujet « ${p.sujet} ».`,
+          `Demande-toi « à qui ? » : le pronom « ${p.coi} » répond, sans préposition.`,
+          `Écris le COI : **${p.coi}**.`,
         ],
       };
     }
@@ -472,9 +482,10 @@ function coiDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Un verbe peut avoir deux compléments. Pour le pronom, regarde si le nom remplacé est au singulier ou au pluriel.',
         steps: [
-          'Un verbe peut avoir deux compléments d’objet. Ici, les deux sont introduits par une préposition : ce sont deux COI.',
-          `Ligne 2 : « ${autre.a} » est au ${autre.pronom === 'lui' ? 'singulier : le pronom est « lui »' : 'pluriel : le pronom est « leur »'}.`,
-          `Réponses : **${d.de}** ; **${d.a}** ; **${autre.pronom}**.`,
+          'Cherche les deux compléments du verbe à la ligne 1.',
+          'Vérifie leur début : chacun a une préposition, ce sont deux COI.',
+          `Regarde « ${autre.a} » : ce groupe est au ${autre.pronom === 'lui' ? 'singulier' : 'pluriel'}. Remplace-le par « ${autre.pronom} ».`,
+          `Réponds : **${d.de}** ; **${d.a}** ; **${autre.pronom}**.`,
         ],
       };
     }
@@ -483,8 +494,6 @@ function coiDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 4. Les compléments circonstanciels ─────────────────────────
 
-const DEF_CC =
-  'Le complément circonstanciel est facultatif : on peut le supprimer et, souvent, le déplacer. Il précise par exemple le temps, le lieu ou la cause.';
 const LABEL: Record<Sens, string> = { temps: 'le temps', lieu: 'le lieu', cause: 'la cause' };
 const QUESTION: Record<Sens, string> = { temps: 'Quand ?', lieu: 'Où ?', cause: 'Pourquoi ?' };
 const NOM_NATURE: Record<Circonstanciel['nature'], string> = {
@@ -516,9 +525,9 @@ function circonstanciellesDraft(rng: Rng, level: Level): QuestionDraft {
         traps,
         hint: 'Supprime les groupes un à un : lequel peut disparaître sans abîmer la phrase ?',
         steps: [
-          DEF_CC,
-          `Sans « ${d.circ} », la phrase « ${d.s} ${d.verbe} ${d.cod}. » reste complète.`,
-          `C’est **${d.circ}**.`,
+          `Essaie sans « ${d.circ} » : la phrase « ${d.s} ${d.verbe} ${d.cod} » reste complète.`,
+          `Vérifie « ${d.cod} » : ce groupe complète le verbe, c’est un COD.`,
+          `Choisis : **${d.circ}**.`,
         ],
       };
     }
@@ -538,9 +547,9 @@ function circonstanciellesDraft(rng: Rng, level: Level): QuestionDraft {
         traps,
         hint: 'Cherche le mot principal du groupe et regarde ce qui le précède.',
         steps: [
-          'La nature dit ce qu’est le groupe ; la fonction dit son rôle. Un complément circonstanciel peut être de plusieurs natures.',
-          `Ici, ${WHY_NATURE[x.nature]}.`,
-          `« ${x.cc} » est **${x.nature}**.`,
+          `Observe le début et le mot principal de « ${x.cc} ».`,
+          `Retiens : ${WHY_NATURE[x.nature]}.`,
+          `Choisis : « ${x.cc} » est **${x.nature}**.`,
         ],
       };
     }
@@ -558,7 +567,11 @@ function circonstanciellesDraft(rng: Rng, level: Level): QuestionDraft {
           ),
         ),
         hint: `Pose la question « ${QUESTION[sens]} » après le verbe.`,
-        steps: [DEF_CC, `Je demande : « ${QUESTION[sens]} »`, `Le complément de ${sens} est **${t[sens]}**.`],
+        steps: [
+          `Pose la question « ${QUESTION[sens]} » après le verbe.`,
+          'Garde tout le groupe qui répond, du premier au dernier mot.',
+          `Écris le complément de ${sens} : **${t[sens]}**.`,
+        ],
       };
     }
     case 4: {
@@ -580,9 +593,10 @@ function circonstanciellesDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Pose « quand ? », « où ? » ou « pourquoi ? », puis regarde comment commence le groupe.',
         steps: [
-          'Chaque phrase commence par son complément circonstanciel : on cherche son sens, puis sa nature.',
-          cinq.map((c) => `« ${c.cc} » : ${WHY_NATURE[c.nature]}.`).join(' '),
-          `Réponses : **${cinq.map((c) => `${c.cc} → ${profil(c)}`).join(' ; ')}**.`,
+          'Cherche le sens de chaque groupe : temps, lieu ou cause.',
+          'Regarde son début : une préposition annonce un groupe prépositionnel.',
+          'Repère le reste : un nom avec son déterminant forme un groupe nominal. Un seul mot invariable est un adverbe.',
+          `Associe : **${cinq.map((c) => `${c.cc} → ${c.sens}, ${NOM_NATURE[c.nature]}`).join(' ; ')}**.`,
         ],
       };
     }
@@ -609,9 +623,12 @@ function circonstanciellesDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Ne te fie ni à la préposition ni au sens « où / quand » : regarde ce que le verbe réclame.',
         steps: [
-          'Le complément d’objet est lié au sens du verbe ; le complément circonstanciel ajoute une information facultative.',
-          lignes.map((l, i) => `Ligne ${i + 1} : ${l.raison}.`).join(' '),
-          `Réponses : **${lignes.map((l) => l.fonction).join(' ; ')}**.`,
+          'Repère le verbe de chaque ligne et ce qu’il réclame.',
+          'Cherche le complément d’objet, lié au verbe : sans préposition, c’est un COD ; sinon, un COI.',
+          `Vérifie le reste : un complément circonstanciel est facultatif.${
+            lignes.some((l) => l.phrase.includes(' va ')) ? ' Retiens que « aller » réclame une destination.' : ''
+          }`,
+          `Réponds : **${lignes.map((l) => l.fonction).join(' ; ')}**.`,
         ],
       };
     }
@@ -620,25 +637,32 @@ function circonstanciellesDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 5. La construction du verbe ─────────────────────────
 
-const DEF_CONSTRUCTION =
-  'Un verbe est transitif direct avec un COD, transitif indirect avec un COI, intransitif sans complément d’objet. Un verbe attributif relie le sujet à son attribut.';
 const explique = (e: Emploi) =>
   e.complement
-    ? `Avec « ${e.verbe} » et « ${e.complement} », ${EXPLICATION[e.construction]}.`
-    : `« ${e.verbe} » : ${EXPLICATION[e.construction]} ; le reste de la phrase donne des circonstances.`;
+    ? `Observe « ${e.verbe} » et « ${e.complement} » : ${EXPLICATION[e.construction]}.`
+    : `Observe « ${e.verbe} » : ${EXPLICATION[e.construction]}. Le reste de la phrase donne des circonstances.`;
 const explications = (e: Emploi, choix: readonly Construction[]) =>
   choix
     .filter((x) => x !== e.construction)
     .map((label) => ({ label, why: `Non : on dit « ${label} » quand ${EXPLICATION[label]}. ${explique(e)}` }));
 
-const construireChoix = (rng: Rng, e: Emploi, choix: readonly Construction[], intro: string): QuestionDraft => {
+const construireChoix = (
+  rng: Rng,
+  e: Emploi,
+  choix: readonly Construction[],
+  intro: (e: Emploi) => string,
+): QuestionDraft => {
   const { answer, traps } = choice(rng, e.construction, explications(e, choix));
   return {
-    prompt: `${intro} « ${e.phrase} », le verbe « ${e.verbe} » est…`,
+    prompt: intro(e),
     answer,
     traps,
     hint: 'Cherche ce qui suit le verbe : rien d’obligatoire, un complément sans ou avec préposition, ou une information sur le sujet ?',
-    steps: [DEF_CONSTRUCTION, explique(e), `Il est **${e.construction}**.`],
+    steps: [
+      `Repère le verbe « ${e.verbe} » et ce qui le suit.`,
+      explique(e),
+      `Choisis : il est **${e.construction}**.`,
+    ],
   };
 };
 
@@ -646,10 +670,20 @@ function constructionDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
     case 1: {
       const e = rng.pick(EMPLOIS.filter((x) => x.construction !== 'transitif indirect'));
-      return construireChoix(rng, e, ['transitif direct', 'intransitif', 'attributif'], 'Dans');
+      return construireChoix(
+        rng,
+        e,
+        ['transitif direct', 'intransitif', 'attributif'],
+        (x) => `Choisis la construction du verbe « ${x.verbe} » dans « ${x.phrase} »`,
+      );
     }
     case 2:
-      return construireChoix(rng, rng.pick(EMPLOIS), CONSTRUCTIONS, 'Observe la phrase. Dans');
+      return construireChoix(
+        rng,
+        rng.pick(EMPLOIS),
+        CONSTRUCTIONS,
+        (x) => `Observe la phrase « ${x.phrase} » Choisis la construction du verbe « ${x.verbe} ».`,
+      );
     case 3: {
       const x = rng.pick(REGIMES);
       return {
@@ -667,9 +701,9 @@ function constructionDraft(rng: Rng, level: Level): QuestionDraft {
         ),
         hint: `Dis à voix haute l’infinitif suivi d’un complément : « ${x.infinitif} … quelqu’un ou quelque chose ».`,
         steps: [
-          'Un verbe transitif indirect se construit avec une préposition, qui introduit le COI.',
-          `On dit « ${x.infinitif} ${x.prep} ${x.apres.replace(/\.$/, '')} ».`,
-          `La préposition est **${x.prep}**.`,
+          `Complète en pensée : « ${x.infinitif} … quelqu’un ou quelque chose ».`,
+          `Retiens la tournure « ${x.infinitif} ${x.prep} ${x.apres.replace(/\.$/, '')} ».`,
+          `Écris la préposition : **${x.prep}**.`,
         ],
       };
     }
@@ -703,9 +737,10 @@ function constructionDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Un même verbe peut changer de construction d’une phrase à l’autre : regarde chaque phrase seule.',
         steps: [
-          DEF_CONSTRUCTION,
-          `« ${a.infinitif} » s’emploie sans complément (« ${a.intransitif} ») ou avec un COD, « ${a.cod} ».`,
-          `Réponses : **${lignes.map((l) => l.construction).join(' ; ')}**.`,
+          'Lis chaque ligne seule : un même verbe peut changer de construction.',
+          `Compare « ${a.intransitif.replace(/\.$/, '')} » et « ${a.direct.replace(/\.$/, '')} » : seule la seconde a un COD.`,
+          'Cherche après le verbe : un COI commence par une préposition, un attribut décrit le sujet.',
+          `Réponds : **${lignes.map((l) => l.construction).join(' ; ')}**.`,
         ],
       };
     }
@@ -736,9 +771,12 @@ function constructionDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Remplace chaque pronom par un groupe nominal : faut-il alors une préposition ?',
         steps: [
-          DEF_CONSTRUCTION,
-          lignes.map((l) => explique(l)).join(' '),
-          `Réponses : **${lignes.map((l) => l.construction).join(' ; ')}** ; **${cible.complement ?? ''}**.`,
+          'Repère chaque verbe et les mots qui le complètent.',
+          lignes.some((l) => l.complement === 'lui' || l.complement === 'la')
+            ? 'Remplace le pronom complément par un nom. Regarde alors s’il faut une préposition.'
+            : 'Regarde si le complément commence par une préposition ou décrit le sujet.',
+          'Retiens deux cas : après un verbe de mesure, un COD ; après « aller », un COI.',
+          `Réponds : **${lignes.map((l) => l.construction).join(' ; ')}** ; **${cible.complement ?? ''}**.`,
         ],
       };
     }
@@ -753,6 +791,7 @@ interface Notion {
   readonly memo: readonly string[];
   readonly factId: string;
   readonly faits: readonly string[];
+  readonly sens: SensMatiere;
   readonly generate: Skill['generate'];
 }
 
@@ -760,8 +799,13 @@ const skill = (n: Notion): Skill => ({
   id: n.id,
   title: n.title,
   levels: 5,
-  version: 1,
-  lesson: { memo: n.memo, source: programme(n.factId), sources: sourcesPhraseSimple6e(n.factId, ...n.faits) },
+  version: 2,
+  lesson: {
+    memo: n.memo,
+    source: programme(n.factId),
+    sources: [...sourcesPhraseSimple6e(n.factId, ...n.faits), n.sens.source].filter((x, i, a) => a.indexOf(x) === i),
+  },
+  sens: [n.sens],
   generate: n.generate,
 });
 
@@ -771,10 +815,11 @@ export const F6_PHRASE_SIMPLE: readonly Skill[] = [
     title: 'Les constituants de la phrase simple',
     memo: [
       'La **phrase type** a deux **constituants** obligatoires : le **groupe sujet** et le **groupe verbal**.',
-      'Le **groupe circonstanciel** est facultatif : tu peux le supprimer ou le déplacer.',
+      'Le **groupe circonstanciel** est **facultatif** : tu peux le supprimer ou le déplacer.',
       'Exemple : Les élèves de sixième / préparent un exposé / depuis une semaine.',
     ],
     factId: 'constituants-programme',
+    sens: SENS_PHRASE_SIMPLE_6E.constituants,
     faits: ['phrase-type', 'deux-groupes', 'phrase-simple', 'gs-accord', 'gs-pronom'],
     generate: constituantsDraft,
   }),
@@ -787,6 +832,7 @@ export const F6_PHRASE_SIMPLE: readonly Skill[] = [
       'Piège : dans « Il est parti », « est » est un auxiliaire, pas un verbe attributif.',
     ],
     factId: 'attribut-cod-programme',
+    sens: SENS_PHRASE_SIMPLE_6E.attributCod,
     faits: [
       'accord-attribut-programme',
       'attribut',
@@ -807,6 +853,7 @@ export const F6_PHRASE_SIMPLE: readonly Skill[] = [
       'Un pronom comme « lui » ou « leur » peut être COI sans préposition : « Je lui parle. »',
     ],
     factId: 'complements-programme',
+    sens: SENS_PHRASE_SIMPLE_6E.coi,
     faits: ['coi', 'coi-pronom', 'pronom-objet', 'deux-complements', 'deux-coi'],
     generate: coiDraft,
   }),
@@ -819,6 +866,7 @@ export const F6_PHRASE_SIMPLE: readonly Skill[] = [
       'Piège : « à la gare » est un **COI** dans « Je vais à la gare » : le verbe le réclame.',
     ],
     factId: 'circonstanciel-programme',
+    sens: SENS_PHRASE_SIMPLE_6E.circonstanciels,
     faits: ['circ-sens', 'circ-deplacement', 'circ-nature', 'aller', 'coi', 'cod'],
     generate: circonstanciellesDraft,
   }),
@@ -826,11 +874,12 @@ export const F6_PHRASE_SIMPLE: readonly Skill[] = [
     id: 'f6-construction-verbe',
     title: 'La construction du verbe',
     memo: [
-      'La **construction du verbe** aide à analyser la phrase : **transitif direct** avec un COD, **transitif indirect** avec un COI.',
-      'Un verbe **intransitif** n’a pas de complément d’objet (« Le soleil brille. ») ; un **verbe attributif** relie le sujet à son attribut.',
-      'Un même verbe peut changer : « Le pain cuit. » / « Je cuis le pain. »',
+      'La **construction du verbe** aide à analyser : **transitif direct** avec un COD, **transitif indirect** avec un COI.',
+      'Un verbe **intransitif** n’a pas de complément d’objet ; un **verbe attributif** relie le sujet à son attribut.',
+      'Un même verbe peut changer : « le pain cuit », « je cuis le pain ».',
     ],
     factId: 'construction-programme',
+    sens: SENS_PHRASE_SIMPLE_6E.construction,
     faits: [
       'transitif-direct',
       'transitif-indirect',

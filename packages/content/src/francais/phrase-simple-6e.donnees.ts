@@ -3,6 +3,7 @@
  * l'exercice (aucun prénom). Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et sa
  * citation exacte.
  */
+import type { Sens as SensMatiere } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 import { lowerFirst } from './outils.ts';
 import { maj } from './phrase-simple.donnees.ts';
@@ -97,6 +98,42 @@ export const sourcesPhraseSimple6e = (...ids: readonly string[]): string[] => [
   ...new Set([PROGRAMME, ...ids.map((id) => faitPhraseSimple6e(id).source)]),
 ];
 
+/** « Pourquoi apprendre ça ? » (README §9) : une phrase par notion, citation exacte. */
+export const SENS_PHRASE_SIMPLE_6E = {
+  constituants: {
+    type: 'usage',
+    text: 'On étudie aussi la langue quand on améliore les textes que l’on écrit.',
+    source: PROGRAMME,
+    citation:
+      'L’étude de la langue s’intègre aux activités de productions d’écrits : par exemple lors de gammes d’écriture, mais aussi lors des phases d’amélioration des textes.',
+  },
+  attributCod: {
+    type: 'usage',
+    text: 'Avec l’attribut du sujet, tu apprends aussi à l’accorder avec le sujet.',
+    source: PROGRAMME,
+    citation:
+      'Conjointement à la notion de la fonction d’attribut du sujet, identifier et appliquer la chaîne d’accords sujet/verbe, sujet/attribut du sujet',
+  },
+  coi: {
+    type: 'savais-tu',
+    text: '« Préposition » vient d’un mot latin qui veut dire « action de mettre en avant ».',
+    source: 'cnrtl-etym-preposition',
+    citation: 'Empr. au lat. class. praepositio «action de mettre en avant»',
+  },
+  circonstanciels: {
+    type: 'histoire',
+    text: 'En grammaire, le mot « circonstanciel » est relevé en 1747 dans un livre de G. Girard.',
+    source: 'cnrtl-etym-circonstanciel',
+    citation: '1747 circonstanciel gramm. (G. Girard, Vrais principes de la lang. fr., 3 ds Quem.)',
+  },
+  construction: {
+    type: 'savais-tu',
+    text: '« Transitif » remonte au verbe latin « transire » : « passer de l’autre côté ».',
+    source: 'cnrtl-etym-transitif',
+    citation: "supin de transire « passer de l'autre côté »",
+  },
+} as const satisfies Record<string, SensMatiere>;
+
 // ───────────────────────── 1. Les constituants ─────────────────────────
 
 /** Phrase type au sujet développé : `noyau` est le début de sujet qu'un élève pourrait croire complet. */
@@ -131,7 +168,7 @@ export const CONSTITUEES: readonly Constituee[] = [
     'Le conservateur de la bibliothèque',
     'Le conservateur',
     ['classe', 'les manuscrits anciens'],
-    'dans la réserve',
+    'chaque lundi',
     'il',
   ),
 ];
@@ -195,17 +232,25 @@ export interface Attribut6e {
   readonly verbe: string;
   readonly att: string;
   readonly circ: string;
+  /** Début ou mot principal de l’attribut, qu’un élève pourrait croire complet. */
+  readonly noyau: string;
 }
 
-const att = (s: string, verbe: string, a: string, circ: string): Attribut6e => ({ s, verbe, att: a, circ });
+const att = (s: string, verbe: string, [a, noyau]: readonly [string, string], circ: string): Attribut6e => ({
+  s,
+  verbe,
+  att: a,
+  circ,
+  noyau,
+});
 
 export const ATTRIBUTS_6E: readonly Attribut6e[] = [
-  att('Les spectateurs', 'paraissent', 'très émus', 'après le final'),
-  att('La rivière', 'semble', 'particulièrement calme', 'ce matin'),
-  att('Ces explorateurs', 'restent', 'prudents', 'dans la grotte'),
-  att('La vieille horloge', 'est', 'une pièce unique', 'dans ce musée'),
-  att('Les rues du port', 'deviennent', 'désertes', 'en hiver'),
-  att('Mon grand-père', 'a l’air', 'ravi de sa trouvaille', 'depuis midi'),
+  att('Les spectateurs', 'paraissent', ['très émus', 'émus'], 'après le final'),
+  att('La rivière', 'semble', ['particulièrement calme', 'calme'], 'ce matin'),
+  att('Ces explorateurs', 'restent', ['prudents', 'prudents'], 'dans la grotte'),
+  att('La vieille horloge', 'est', ['une pièce unique', 'une pièce'], 'dans ce musée'),
+  att('Les rues du port', 'deviennent', ['désertes', 'désertes'], 'en hiver'),
+  att('Mon grand-père', 'a l’air', ['ravi de sa trouvaille', 'ravi'], 'depuis midi'),
 ];
 
 /** Phrase avec un COD développé. */
