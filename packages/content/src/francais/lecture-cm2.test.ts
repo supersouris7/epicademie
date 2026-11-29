@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
@@ -27,6 +29,7 @@ import {
   RECITS_DANS_LE_DESORDRE,
   RECITS_MOTS,
   REPRISES,
+  SENS_LECTURE_CM2,
 } from './lecture-cm2.donnees.ts';
 import { FCM2_LECTURE } from './lecture-cm2.ts';
 
@@ -123,6 +126,54 @@ describe('francais cm2 — lire et comprendre', () => {
         if (q.answer.kind !== 'cloze') throw new Error('forme inattendue');
         expect(q.answer.blanks.length).toBeGreaterThanOrEqual(4);
       }
+    }
+  });
+});
+
+describe('repasse : explications, sens et détecteur', () => {
+  it('le détecteur ne signale plus rien', () => {
+    for (const s of skills)
+      expect(analyzeSkill(s, { id: 'fcm2-lecture', subject: 'francais', grade: 'cm2' }).counts, s.id).toEqual({});
+  });
+
+  it('chaque notion est en version 2, avec un sens conforme cité du programme', () => {
+    for (const s of skills) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
+    expect(new Set(Object.values(SENS_LECTURE_CM2).map((x) => x.source))).toEqual(new Set(['francais-cycle3-2025']));
+  });
+
+  it('3 ou 4 bulles ; la dernière donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) {
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+          const fin = q.steps.at(-1) ?? '';
+          expect(fin, q.prompt).toMatch(/\*\*[^*]+\*\*/);
+          if (q.answer.kind === 'text') expect(fin).toContain(q.answer.accepted[0]);
+          if (q.answer.kind === 'choice')
+            expect(fin).toContain((q.answer.options[q.answer.correct] ?? '').replace(/\.$/, ''));
+        }
+  });
+
+  it('nouvelles questions de saisie : écritures acceptées et pièges expliqués', () => {
+    const cas = [
+      ['fcm2-texte-documentaire', 3, 'club de dessin', ['bleue', 'la salle bleue'], 'lundi'],
+      ['fcm2-texte-documentaire', 3, 'kermesse', ['au gymnase', 'gymnase'], 'dans la cour'],
+      ['fcm2-inferences', 3, 'les prêts', ['à la bibliothèque', 'au CDI', 'mediatheque'], 'à la librairie'],
+      ['fcm2-inferences', 3, 'bougies', ['anniversaire', 'mon anniversaire'], 'mariage'],
+      ['fcm2-personnages-narrateur', 3, 'Rosa', ['Hugo', 'hugo'], 'Rosa'],
+      ['fcm2-personnages-narrateur', 3, 'Yanis', ['Yanis'], 'Clémence'],
+    ] as const;
+    for (const [id, level, morceau, justes, faux] of cas) {
+      const q = trouve(id, level, morceau);
+      for (const t of justes) expect(check(q, saisie(t)).correct, t).toBe(true);
+      const r = check(q, saisie(faux));
+      expect(r.correct, faux).toBe(false);
+      expect(r.why, faux).toBeTruthy();
     }
   });
 });

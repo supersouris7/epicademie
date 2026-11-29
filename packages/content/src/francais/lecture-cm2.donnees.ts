@@ -2,6 +2,7 @@
  * Données du chapitre « Lire et comprendre » (CM2). Faits cités : identifiant de source (registre `sources.ts`) et
  * citation exacte. Tous les textes à lire sont écrits pour l'exercice.
  */
+import type { Sens } from '../types.ts';
 import type { TexteLong, Trou } from './lecture.donnees.ts';
 import type { Fait } from './phrases.donnees.ts';
 
@@ -144,6 +145,14 @@ export interface Suite {
   readonly preuve: string;
 }
 
+/** Suite d'un récit de ce chapitre : explication en bulles et réponse courte. */
+export interface SuiteGuidee extends Omit<Suite, 'preuve'> {
+  /** Les mêmes faits en un ou deux mots, pour la réponse. */
+  readonly resume: readonly string[];
+  /** Les deux bulles d'explication : chacune dit quoi faire. */
+  readonly aide: readonly [string, string];
+}
+
 // ───────────────────────── 1. Texte narratif ─────────────────────────
 
 export type Genre = 'recit' | 'poeme' | 'theatre' | 'documentaire';
@@ -157,36 +166,111 @@ export const GENRES: Readonly<Record<Genre, { readonly nom: string; readonly cri
 
 export interface Extrait {
   readonly genre: Genre;
+  /** Mot qui désigne l'extrait dans une réponse. */
+  readonly cle: string;
+  /** Bulle d'explication : ce qu'il faut regarder dans cet extrait. */
+  readonly indice: string;
   readonly lignes: readonly string[];
 }
 
-const extrait = (genre: Genre, ...lignes: string[]): Extrait => ({ genre, lignes });
+const extrait = (genre: Genre, cle: string, indice: string, ...lignes: string[]): Extrait => ({
+  genre,
+  cle,
+  indice,
+  lignes,
+});
 
 export const EXTRAITS: readonly Extrait[] = [
   extrait(
     'recit',
+    'Nora',
+    'Repère Nora : elle entend un bruit, puis elle monte.',
     'Ce soir-là, Nora entendit un bruit au grenier.',
     'Elle prit sa lampe et monta sans faire de bruit.',
   ),
-  extrait('recit', 'Le vieux pêcheur tira son filet.', 'Une petite boîte brillait au fond : il la saisit.'),
-  extrait('recit', 'Soudain, le chien partit en courant vers la forêt.', 'Basile le suivit, très inquiet.'),
-  extrait('poeme', 'La lune pose sur le toit', 'Un grand manteau couleur de soie ;', 'La nuit chuchote autour de moi.'),
-  extrait('poeme', 'Petit ruisseau qui court sans bruit,', 'Tu chantes encore après la pluie.'),
-  extrait('poeme', 'Sous le vieux chêne endormi,', 'Un hérisson fait son nid ;', 'Dehors, l’hiver est parti.'),
-  extrait('theatre', 'LÉA. — Tu as vu mon cahier ?', 'TOM (en cherchant sous la table). — Non, pas ici !'),
-  extrait('theatre', 'LE ROI. — Où est passée ma couronne ?', 'LE PAGE (tremblant). — Je l’ignore, Majesté.'),
-  extrait('theatre', 'INÈS. — Vite, le bus arrive !', 'PAUL (essoufflé). — Attends-moi !'),
-  extrait('documentaire', 'Le hérisson est un petit mammifère.', 'La nuit, il cherche des insectes et des vers.'),
+  extrait(
+    'recit',
+    'pêcheur',
+    'Repère le pêcheur : il tire son filet et saisit une boîte.',
+    'Le vieux pêcheur tira son filet.',
+    'Une petite boîte brillait au fond : il la saisit.',
+  ),
+  extrait(
+    'recit',
+    'chien',
+    'Repère « Soudain » : le chien part et Basile le suit.',
+    'Soudain, le chien partit en courant vers la forêt.',
+    'Basile le suivit, très inquiet.',
+  ),
+  extrait(
+    'poeme',
+    'lune',
+    'Observe les lignes courtes et les sons « toit », « soie », « moi ».',
+    'La lune pose sur le toit',
+    'Un grand manteau couleur de soie ;',
+    'La nuit chuchote autour de moi.',
+  ),
+  extrait(
+    'poeme',
+    'ruisseau',
+    'Observe les deux vers : « bruit » rime avec « pluie ».',
+    'Petit ruisseau qui court sans bruit,',
+    'Tu chantes encore après la pluie.',
+  ),
+  extrait(
+    'poeme',
+    'hérisson',
+    'Observe les vers : « endormi », « nid » et « parti » riment.',
+    'Sous le vieux chêne endormi,',
+    'Un hérisson fait son nid ;',
+    'Dehors, l’hiver est parti.',
+  ),
+  extrait(
+    'theatre',
+    'cahier',
+    'Observe les noms LÉA et TOM, placés avant leurs paroles.',
+    'LÉA. — Tu as vu mon cahier ?',
+    'TOM (en cherchant sous la table). — Non, pas ici !',
+  ),
+  extrait(
+    'theatre',
+    'couronne',
+    'Observe les noms LE ROI et LE PAGE, avant leurs paroles.',
+    'LE ROI. — Où est passée ma couronne ?',
+    'LE PAGE (tremblant). — Je l’ignore, Majesté.',
+  ),
+  extrait(
+    'theatre',
+    'bus',
+    'Observe les noms INÈS et PAUL, placés avant leurs paroles.',
+    'INÈS. — Vite, le bus arrive !',
+    'PAUL (essoufflé). — Attends-moi !',
+  ),
   extrait(
     'documentaire',
+    'mammifère',
+    'Repère les informations : ce que mange le hérisson, et quand.',
+    'Le hérisson est un petit mammifère.',
+    'La nuit, il cherche des insectes et des vers.',
+  ),
+  extrait(
+    'documentaire',
+    'volcan',
+    'Repère les informations : le texte explique le volcan et la lave.',
     'Un volcan est une montagne d’où sort de la lave.',
     'La lave est une roche fondue très chaude.',
   ),
-  extrait('documentaire', 'La baleine bleue vit dans les océans.', 'C’est un mammifère : elle respire de l’air.'),
+  extrait(
+    'documentaire',
+    'baleine',
+    'Repère les informations : où vit la baleine et comment elle respire.',
+    'La baleine bleue vit dans les océans.',
+    'C’est un mammifère : elle respire de l’air.',
+  ),
 ];
 
 /** Niveau 3 : les phrases d'un récit à remettre dans l'ordre (connecteurs et enchaînement des faits). */
-export const RECITS_A_CONSTRUIRE: readonly Suite[] = [
+export const RECITS_A_CONSTRUIRE: readonly SuiteGuidee[] = [
   {
     titre: 'Le cartable',
     lignes: [],
@@ -196,7 +280,11 @@ export const RECITS_A_CONSTRUIRE: readonly Suite[] = [
       'Alors, sa maîtresse téléphone au dépôt des bus.',
       'Le soir, Jules y récupère enfin son cartable.',
     ],
-    preuve: 'Jules oublie d’abord le cartable, puis il s’en aperçoit, on appelle, et il le récupère enfin.',
+    resume: ['oubli', 'découverte', 'appel', 'retour du cartable'],
+    aide: [
+      'Cherche le premier fait : Jules oublie son cartable.',
+      'Suis les mots « seulement », « Alors » et « enfin ».',
+    ],
   },
   {
     titre: 'La cabane',
@@ -207,7 +295,8 @@ export const RECITS_A_CONSTRUIRE: readonly Suite[] = [
       'Mais un orage éclate et renverse tout.',
       'Le lendemain, elle reconstruit sa cabane, plus solide.',
     ],
-    preuve: 'Les branches servent aux murs, l’orage les renverse, puis « le lendemain » Sana recommence.',
+    resume: ['branches', 'murs', 'orage', 'reconstruction'],
+    aide: ['Cherche le début : « Au début de l’été ».', 'Suis les mots « Puis », « Mais » et « Le lendemain ».'],
   },
   {
     titre: 'Le chaton',
@@ -218,7 +307,8 @@ export const RECITS_A_CONSTRUIRE: readonly Suite[] = [
       'Ensuite, il l’enveloppe dans son écharpe pour le réchauffer.',
       'Depuis ce jour, le chaton dort au pied de son lit.',
     ],
-    preuve: 'Milo entend, découvre, réchauffe le chaton, et « depuis ce jour » le garde.',
+    resume: ['miaulement', 'découverte', 'écharpe', 'lit'],
+    aide: ['Cherche le premier fait : Milo entend un miaulement.', 'Suis les mots « Ensuite » et « Depuis ce jour ».'],
   },
   {
     titre: 'Le trésor',
@@ -229,7 +319,8 @@ export const RECITS_A_CONSTRUIRE: readonly Suite[] = [
       'Aussitôt, elle court la montrer à son frère.',
       'Ensemble, ils partent chercher la première croix.',
     ],
-    preuve: 'La carte se trouve dans le coffre, Louise la montre à son frère, puis ils partent.',
+    resume: ['fouille du coffre', 'carte', 'frère', 'départ'],
+    aide: ['Cherche le début : « Un jour de pluie ».', 'Suis les mots « y », « Aussitôt » et « Ensemble ».'],
   },
 ];
 
@@ -250,8 +341,7 @@ export const TEXTES_TROMPEURS: readonly Piege[] = [
       'Ce matin-là, pourtant, le petit Pilou refusa d’entrer dans l’eau.',
       'Sa mère le poussa doucement ; il plongea enfin, ravi.',
     ],
-    preuve:
-      'La première ligne informe, mais ensuite Pilou, un personnage, vit un événement raconté : « refusa », « plongea ».',
+    preuve: 'Repère Pilou : ce personnage vit un événement, « refusa » puis « plongea ».',
   },
   {
     genre: 'documentaire',
@@ -261,8 +351,7 @@ export const TEXTES_TROMPEURS: readonly Piege[] = [
       'Elle repère de la nourriture et laisse une trace odorante.',
       'Ses compagnes suivent cette trace pour l’aider.',
     ],
-    preuve:
-      'Aucun événement unique n’est raconté : le texte explique ce que font les fourmis en général (« chaque matin »).',
+    preuve: 'Repère « Chaque matin » : le texte dit ce que font les fourmis en général.',
   },
   {
     genre: 'recit',
@@ -272,7 +361,7 @@ export const TEXTES_TROMPEURS: readonly Piege[] = [
       'La nuit de la tempête, le gardien Armel vit la lampe s’éteindre.',
       'Il grimpa les marches quatre à quatre pour la rallumer.',
     ],
-    preuve: 'Armel vit un événement précis, « la nuit de la tempête » : le texte raconte une histoire.',
+    preuve: 'Repère « La nuit de la tempête » : Armel vit un événement précis.',
   },
   {
     genre: 'documentaire',
@@ -282,12 +371,12 @@ export const TEXTES_TROMPEURS: readonly Piege[] = [
       'Elles volent vers l’Afrique, où elles trouvent des insectes.',
       'Au printemps, elles reviennent pour faire leur nid.',
     ],
-    preuve: 'Le texte parle de toutes les hirondelles et donne des faits réels : il informe.',
+    preuve: 'Observe : le texte parle de toutes les hirondelles et informe.',
   },
 ];
 
 /** Niveau 4 : le texte ne suit pas l'ordre des faits. */
-export const RECITS_DANS_LE_DESORDRE: readonly Suite[] = [
+export const RECITS_DANS_LE_DESORDRE: readonly SuiteGuidee[] = [
   {
     titre: 'La médaille',
     lignes: [
@@ -304,7 +393,11 @@ export const RECITS_DANS_LE_DESORDRE: readonly Suite[] = [
       'Hugo gagne sa médaille',
       'Hugo montre sa médaille',
     ],
-    preuve: '« La veille » et « avant le départ » renvoient plus tôt ; la médaille est montrée après la course.',
+    resume: ['coucher', 'lacets', 'dépassement', 'médaille gagnée', 'médaille montrée'],
+    aide: [
+      'Cherche les mots « La veille » et « Avant le départ ».',
+      'Place ensuite la course, la victoire, puis la famille.',
+    ],
   },
   {
     titre: 'Le gâteau',
@@ -322,7 +415,8 @@ export const RECITS_DANS_LE_DESORDRE: readonly Suite[] = [
       'Le gâteau refroidit',
       'Mina sert le gâteau',
     ],
-    preuve: '« Auparavant » et « d’abord » remontent le temps : le texte commence par la fin.',
+    resume: ['courses', 'mélange', 'four', 'repos', 'service'],
+    aide: ['Cherche les mots « Auparavant » et « d’abord ».', 'Pars de la fin : le texte raconte à rebours.'],
   },
   {
     titre: 'La lettre',
@@ -340,7 +434,11 @@ export const RECITS_DANS_LE_DESORDRE: readonly Suite[] = [
       'Enzo reçoit une réponse',
       'Enzo saute de joie',
     ],
-    preuve: '« Mais d’abord » désigne le tout premier fait, puis le timbre, puis la poste.',
+    resume: ['écriture', 'timbre', 'poste', 'réponse', 'joie'],
+    aide: [
+      'Cherche « Mais d’abord » : c’est le tout premier fait.',
+      'Place ensuite le timbre, la poste, puis la réponse.',
+    ],
   },
 ];
 
@@ -359,20 +457,25 @@ export const LONGS_RECITS: readonly TexteLong[] = [
         'Ce texte est',
         'un récit',
         ['un poème', 'un documentaire'],
-        'Il raconte ce qui arrive à Salomé, dans l’ordre.',
+        'Observe : le texte raconte ce qui arrive à Salomé.',
       ),
-      trou('Le personnage principal est', 'Salomé', ['le grand-père', 'la porte'], 'C’est elle qui agit : « Salomé ».'),
+      trou(
+        'Le personnage principal est',
+        'Salomé',
+        ['le grand-père', 'la porte'],
+        'Cherche qui agit à chaque ligne : Salomé.',
+      ),
       trou(
         'Salomé trouve d’abord',
         'une clé rouillée',
         ['un jardin abandonné', 'une lettre'],
-        'La ligne 2 dit : « elle découvrit une clé rouillée ».',
+        'Relis la ligne 2 : « elle découvrit une clé rouillée ».',
       ),
       trou(
         'À la fin, Salomé',
         'raconte tout à son grand-père',
         ['referme la porte', 'jette la clé'],
-        'La dernière ligne dit : « Salomé raconta tout ».',
+        'Relis la dernière ligne : « Salomé raconta tout ».',
       ),
     ],
   },
@@ -386,19 +489,29 @@ export const LONGS_RECITS: readonly TexteLong[] = [
       'Depuis, la fermière vérifie la porte chaque soir.',
     ],
     trous: [
-      trou('Ce texte est', 'un récit', ['une pièce de théâtre', 'un documentaire'], 'Il raconte une suite de faits.'),
-      trou('Le renard vient parce qu’il est', 'affamé', ['perdu', 'blessé'], 'La ligne 1 dit : « un renard affamé ».'),
+      trou(
+        'Ce texte est',
+        'un récit',
+        ['une pièce de théâtre', 'un documentaire'],
+        'Observe : le texte raconte une suite de faits.',
+      ),
+      trou(
+        'Le renard vient parce qu’il est',
+        'affamé',
+        ['perdu', 'blessé'],
+        'Relis la ligne 1 : « un renard affamé ».',
+      ),
       trou(
         'Ce qui arrête le renard :',
         'les aboiements du chien',
         ['la porte fermée', 'la fermière'],
-        'La ligne 3 dit : « le chien aboya si fort ».',
+        'Relis la ligne 3 : « le chien aboya si fort ».',
       ),
       trou(
         'À la fin, la fermière',
         'vérifie la porte chaque soir',
         ['adopte le renard', 'vend ses poules'],
-        'La dernière ligne dit : « la fermière vérifie la porte ».',
+        'Relis la dernière ligne : « la fermière vérifie la porte ».',
       ),
     ],
   },
@@ -412,24 +525,29 @@ export const LONGS_RECITS: readonly TexteLong[] = [
       'À l’aube, le bateau rentrait au port, sain et sauf.',
     ],
     trous: [
-      trou('Ce texte est', 'un récit', ['un poème', 'un mode d’emploi'], 'Des personnages vivent des événements.'),
+      trou(
+        'Ce texte est',
+        'un récit',
+        ['un poème', 'un mode d’emploi'],
+        'Observe : des personnages vivent des événements.',
+      ),
       trou(
         'L’événement qui change tout est',
         'l’appel au secours',
         ['la réparation de la radio', 'le retour au port'],
-        '« Tout à coup » annonce l’appel : un bateau dérive.',
+        'Repère « Tout à coup » : ces mots annoncent l’appel.',
       ),
       trou(
         'L’alerte est donnée par',
         'la tante',
         ['Ilyes', 'les sauveteurs'],
-        'La ligne 4 dit : « La tante donna aussitôt l’alerte ».',
+        'Relis la ligne 4 : « La tante donna aussitôt l’alerte ».',
       ),
       trou(
         'L’histoire se termine',
         'à l’aube',
         ['en pleine tempête', 'à midi'],
-        'La dernière ligne commence par « À l’aube ».',
+        'Relis le début de la dernière ligne : « À l’aube ».',
       ),
     ],
   },
@@ -444,10 +562,10 @@ export const SUJETS: readonly Choix[] = [
     question: 'De quoi parle surtout ce document ?',
     bon: 'de la vie des abeilles',
     faux: [
-      ['de la fabrication d’un pot', 'Le texte ne parle d’aucun pot. Les abeilles sont citées dès le début.'],
+      ['de la vie des guêpes', 'Le texte ne cite aucune guêpe. Relis les premiers mots.'],
       ['des fleurs du jardin', 'Les fleurs servent aux abeilles, mais le sujet principal est la colonie.'],
     ],
-    preuve: 'Les deux phrases parlent des abeilles : « abeilles », « ouvrières ».',
+    preuve: 'Repère « abeilles » et « ouvrières » : tout parle des abeilles.',
   },
   {
     titre: 'Document',
@@ -458,7 +576,7 @@ export const SUJETS: readonly Choix[] = [
       ['du Soleil', 'Le Soleil est cité pour expliquer la lumière, mais tout parle de la Lune.'],
       ['d’une fusée', 'Aucune fusée n’est citée dans le texte.'],
     ],
-    preuve: '« La Lune » puis « Elle » : les deux phrases parlent de la Lune.',
+    preuve: 'Repère « La Lune » puis « Elle » : on parle d’elle.',
   },
   {
     titre: 'Document',
@@ -469,7 +587,7 @@ export const SUJETS: readonly Choix[] = [
       ['des bûcherons', 'Ce n’est pas un humain qui coupe les arbres : c’est le castor.'],
       ['de la pêche en rivière', 'La pêche n’est jamais citée.'],
     ],
-    preuve: 'Le castor coupe et construit : le document parle de son travail.',
+    preuve: 'Observe ce que fait le castor : il coupe et construit.',
   },
   {
     titre: 'Document',
@@ -480,11 +598,13 @@ export const SUJETS: readonly Choix[] = [
       ['d’une brocante', 'On n’achète rien : le texte parle d’un musée.'],
       ['d’un atelier de réparation', 'Les objets sont conservés, pas réparés ici.'],
     ],
-    preuve: '« Un musée » et « les visiteurs » : voilà le sujet.',
+    preuve: 'Repère « Un musée » et « Les visiteurs ».',
   },
 ];
 
 export interface Paragraphe {
+  /** Mot de la phrase qui la désigne dans la réponse. */
+  readonly cle: string;
   readonly titre: string;
   readonly phrase: string;
 }
@@ -494,39 +614,39 @@ export interface Dossier {
   readonly paragraphes: readonly [Paragraphe, Paragraphe, Paragraphe];
 }
 
-const par = (titre: string, phrase: string): Paragraphe => ({ titre, phrase });
+const par = (cle: string, titre: string, phrase: string): Paragraphe => ({ cle, titre, phrase });
 
 export const DOSSIERS: readonly Dossier[] = [
   {
     sujet: 'La grenouille',
     paragraphes: [
-      par('Où vit-elle ?', 'On la trouve près des mares et des étangs.'),
-      par('Que mange-t-elle ?', 'Elle attrape des insectes avec sa langue collante.'),
-      par('Comment naît-elle ?', 'Elle sort d’un œuf, d’abord sous la forme d’un têtard.'),
+      par('mares', 'Où vit-elle ?', 'On la trouve près des mares et des étangs.'),
+      par('insectes', 'Que mange-t-elle ?', 'Elle attrape des insectes avec sa langue collante.'),
+      par('œuf', 'Comment naît-elle ?', 'Elle sort d’un œuf, d’abord sous la forme d’un têtard.'),
     ],
   },
   {
     sujet: 'Le chameau',
     paragraphes: [
-      par('Son milieu', 'Il vit dans des déserts très secs.'),
-      par('Ses bosses', 'Elles contiennent de la graisse qui lui sert de réserve.'),
-      par('Son utilité', 'Des voyageurs le chargent pour transporter des marchandises.'),
+      par('déserts', 'Son milieu', 'Il vit dans des déserts très secs.'),
+      par('graisse', 'Ses bosses', 'Elles contiennent de la graisse qui lui sert de réserve.'),
+      par('voyageurs', 'Son utilité', 'Des voyageurs le chargent pour transporter des marchandises.'),
     ],
   },
   {
     sujet: 'Le vélo',
     paragraphes: [
-      par('Les pièces', 'Un cadre, deux roues, des pédales et un guidon le composent.'),
-      par('La sécurité', 'Un casque protège la tête en cas de chute.'),
-      par('L’entretien', 'On huile la chaîne et on gonfle les pneus régulièrement.'),
+      par('cadre', 'Les pièces', 'Un cadre, deux roues, des pédales et un guidon le composent.'),
+      par('casque', 'La sécurité', 'Un casque protège la tête en cas de chute.'),
+      par('chaîne', 'L’entretien', 'On huile la chaîne et on gonfle les pneus régulièrement.'),
     ],
   },
   {
     sujet: 'La forêt',
     paragraphes: [
-      par('Les plantes', 'Des arbres, des mousses et des fougères y poussent.'),
-      par('Les animaux', 'On y rencontre des cerfs, des écureuils et des pics.'),
-      par('La protection', 'Il ne faut pas y allumer de feu.'),
+      par('arbres', 'Les plantes', 'Des arbres, des mousses et des fougères y poussent.'),
+      par('cerfs', 'Les animaux', 'On y rencontre des cerfs, des écureuils et des pics.'),
+      par('feu', 'La protection', 'Il ne faut pas y allumer de feu.'),
     ],
   },
 ];
@@ -545,7 +665,7 @@ export const INFOS_A_PRELEVER: readonly Saisie[] = [
       ['des œufs', 'Les œufs sont pondus par la femelle ; elle ne s’en nourrit pas ici.'],
       ['des poissons', 'Le texte ne parle pas de poissons : relis la ligne 2.'],
     ],
-    preuve: 'La ligne 2 dit : « Elle se nourrit surtout de méduses. »',
+    preuve: 'Lis la ligne 2 : « Elle se nourrit surtout de méduses. »',
   },
   {
     titre: 'Le papier',
@@ -560,7 +680,7 @@ export const INFOS_A_PRELEVER: readonly Saisie[] = [
       ['la pâte', 'La pâte vient après : elle est fabriquée à partir d’une autre matière.'],
       ['l’eau', 'L’eau aide à faire la pâte, mais le papier neuf vient d’une autre matière.'],
     ],
-    preuve: 'La ligne 1 dit : « à partir du bois ».',
+    preuve: 'Lis la ligne 1 : « à partir du bois ».',
   },
   {
     titre: 'Le manchot empereur',
@@ -575,7 +695,7 @@ export const INFOS_A_PRELEVER: readonly Saisie[] = [
       ['la femelle', 'La femelle part se nourrir en mer pendant la couvaison.'],
       ['le petit', 'Le petit n’est pas encore sorti de l’œuf.'],
     ],
-    preuve: 'La ligne 2 dit : « C’est le mâle qui couve l’œuf ».',
+    preuve: 'Lis la ligne 2 : « C’est le mâle qui couve l’œuf ».',
   },
   {
     titre: 'La bibliothèque',
@@ -590,7 +710,37 @@ export const INFOS_A_PRELEVER: readonly Saisie[] = [
       ['cinq', '« Cinq » compte les livres, pas les semaines.'],
       ['deux', 'Deux jours d’ouverture sont cités, mais la question porte sur le prêt.'],
     ],
-    preuve: 'La ligne 3 dit : « Le prêt dure trois semaines. »',
+    preuve: 'Lis la ligne 3 : « Le prêt dure trois semaines. »',
+  },
+  {
+    titre: 'Le club de dessin',
+    lignes: [
+      'Le club de dessin se réunit le lundi.',
+      'Il se retrouve dans la salle bleue.',
+      'Chaque élève apporte ses crayons.',
+    ],
+    question: 'Écris la couleur de la salle du club.',
+    accepted: ['bleue', 'bleu', 'la salle bleue', 'salle bleue'],
+    pieges: [
+      ['lundi', '« Lundi » est le jour du club, pas la couleur de la salle.'],
+      ['les crayons', 'Les crayons sont apportés par les élèves : ce n’est pas une couleur.'],
+    ],
+    preuve: 'Lis la ligne 2 : « dans la salle bleue ».',
+  },
+  {
+    titre: 'La kermesse',
+    lignes: [
+      'La kermesse aura lieu dans la cour.',
+      'Elle commence à quatorze heures.',
+      'En cas de pluie, elle se tiendra au gymnase.',
+    ],
+    question: 'Écris où se tiendra la kermesse en cas de pluie.',
+    accepted: ['au gymnase', 'le gymnase', 'gymnase', 'dans le gymnase', 'un gymnase'],
+    pieges: [
+      ['dans la cour', 'La cour est prévue sans pluie : relis la dernière ligne.'],
+      ['à quatorze heures', 'C’est l’heure, pas le lieu.'],
+    ],
+    preuve: 'Lis la ligne 3 : « En cas de pluie, elle se tiendra au gymnase. »',
   },
 ];
 
@@ -608,7 +758,7 @@ export const DEUX_DOCUMENTS: readonly Saisie[] = [
       ['mercredi', 'Aucun document ne parle du mercredi. Rapproche les deux lignes.'],
       ['natation', 'La natation relie les deux documents, mais on cherche un jour.'],
     ],
-    preuve: 'Le marché a lieu le jour de la natation ; l’affiche donne ce jour : jeudi.',
+    preuve: 'Relie les deux lignes : l’affiche donne le jour de la natation.',
   },
   {
     titre: 'Deux documents sur le sentier',
@@ -622,7 +772,7 @@ export const DEUX_DOCUMENTS: readonly Saisie[] = [
       ['vert', 'Le sentier vert longe la rivière : le panneau parle du sentier du lac.'],
       ['rouge', 'Aucun document ne cite de sentier rouge.'],
     ],
-    preuve: 'Le panneau ferme le sentier du lac ; le guide dit que le bleu passe par le lac.',
+    preuve: 'Relie le panneau au guide : quel sentier passe par le lac ?',
   },
   {
     titre: 'Deux documents sur les oiseaux',
@@ -637,7 +787,7 @@ export const DEUX_DOCUMENTS: readonly Saisie[] = [
       ['le moineau', 'Le moineau pèse plus lourd : ce n’est pas le plus léger.'],
       ['le merle', 'La ligne 3 dit qu’on ne voit que des mésanges et des moineaux.'],
     ],
-    preuve: 'La fiche montre que la mésange est la plus légère ; le carnet parle du plus léger.',
+    preuve: 'Compare les poids, puis cherche l’oiseau le plus léger.',
   },
   {
     titre: 'Deux documents sur la salle',
@@ -668,17 +818,17 @@ export const DEUX_DOCUMENTS: readonly Saisie[] = [
       ['premier', 'Aucun document ne parle du premier étage.'],
       ['la salle des cartes', 'C’est la salle ; la question demande l’étage.'],
     ],
-    preuve: 'Le programme donne la salle ; le plan donne son étage.',
+    preuve: 'Trouve la salle dans le programme, puis son étage sur le plan.',
   },
 ];
 
 /** Niveau 4 : les éléments d'un document composite et leur rôle. */
-export const ELEMENTS: readonly (readonly [string, string])[] = [
-  ['le titre', 'annonce le sujet du document'],
-  ['le paragraphe', 'développe une idée en quelques phrases'],
-  ['le schéma', 'montre de façon simplifiée comment c’est fait'],
-  ['la légende', 'explique les signes d’un dessin ou d’un plan'],
-  ['la source', 'dit d’où vient l’information'],
+export const ELEMENTS: readonly (readonly [string, string, string])[] = [
+  ['le titre', 'annonce le sujet du document', 'titre → sujet'],
+  ['le paragraphe', 'développe une idée en quelques phrases', 'paragraphe → idée'],
+  ['le schéma', 'montre de façon simplifiée comment c’est fait', 'schéma → dessin simple'],
+  ['la légende', 'explique les signes d’un dessin ou d’un plan', 'légende → signes'],
+  ['la source', 'dit d’où vient l’information', 'source → origine'],
 ];
 
 export const LONGS_DOCUMENTS: readonly TexteLong[] = [
@@ -695,21 +845,26 @@ export const LONGS_DOCUMENTS: readonly TexteLong[] = [
         'Ce document est',
         'un texte documentaire',
         ['un poème', 'une pièce de théâtre'],
-        'Il donne des informations sur un animal réel.',
+        'Observe : le texte informe sur un animal réel.',
       ),
       trou(
         'Le blaireau dort',
         'le jour',
         ['la nuit', 'tout l’hiver seulement'],
-        'La ligne 2 dit : « Il y dort le jour ».',
+        'Relis la ligne 2 : « Il y dort le jour ».',
       ),
       trou(
         'Il mange le plus souvent',
         'des vers de terre',
         ['des fruits', 'des poissons'],
-        'La ligne 3 dit « beaucoup » après les vers de terre.',
+        'Cherche le mot « beaucoup » à la ligne 3.',
       ),
-      trou('Il cherche sa nourriture', 'la nuit', ['à midi', 'le jour'], 'Il « sort chercher sa nourriture la nuit ».'),
+      trou(
+        'Il cherche sa nourriture',
+        'la nuit',
+        ['à midi', 'le jour'],
+        'Repère « sort chercher sa nourriture la nuit ».',
+      ),
     ],
   },
   {
@@ -725,20 +880,20 @@ export const LONGS_DOCUMENTS: readonly TexteLong[] = [
         'Ce document sert à',
         'informer sur une plante',
         ['raconter une aventure', 'donner une recette'],
-        'Il décrit la lavande et son calendrier.',
+        'Observe : le texte décrit la lavande et son calendrier.',
       ),
-      trou('Elle fleurit', 'en été', ['en hiver', 'au printemps'], 'La ligne 3 dit : « floraison en été ».'),
+      trou('Elle fleurit', 'en été', ['en hiver', 'au printemps'], 'Relis la ligne 3 : « floraison en été ».'),
       trou(
         'On la coupe',
         'après la floraison',
         ['avant la floraison', 'en plein hiver'],
-        'La ligne 3 dit : « coupe après la floraison ».',
+        'Relis la fin de la ligne 3 : « coupe après la floraison ».',
       ),
       trou(
         'Un sol qui lui convient :',
         'un sol sec',
         ['un sol inondé', 'un sol gelé'],
-        'La ligne 2 dit qu’elle aime « les sols secs ».',
+        'Cherche « les sols secs » à la ligne 2.',
       ),
     ],
   },
@@ -755,25 +910,25 @@ export const LONGS_DOCUMENTS: readonly TexteLong[] = [
         'Ce document est surtout fait pour',
         'expliquer comment trier',
         ['raconter une histoire', 'vendre des bacs'],
-        'Il donne les règles de tri.',
+        'Observe : le texte donne les règles de tri.',
       ),
       trou(
         'Un pot en verre va',
         'dans la borne verte',
         ['dans le bac jaune', 'dans le compost'],
-        'La ligne 3 cite « bouteilles et pots en verre ».',
+        'Cherche « bouteilles et pots en verre » à la ligne 3.',
       ),
       trou(
         'Une boîte en carton va',
         'dans le bac jaune',
         ['dans la borne verte', 'dans la nature'],
-        'La ligne 2 cite les cartons.',
+        'Cherche le mot « cartons » à la ligne 2.',
       ),
       trou(
         'Ces règles viennent',
         'd’une ville imaginaire',
         ['d’un roman', 'd’un journal célèbre'],
-        'La source le dit à la dernière ligne.',
+        'Lis la source, à la dernière ligne.',
       ),
     ],
   },
@@ -792,7 +947,7 @@ export const DEVINETTES: readonly Choix[] = [
       ['Il neige abondamment.', 'On parle de flaques et de parapluie, pas de neige.'],
       ['Le vent souffle sans pluie.', 'Le vent seul ne fait pas de flaques.'],
     ],
-    preuve: '« bottes », « parapluie » et « flaques » font penser à la pluie.',
+    preuve: 'Relie « bottes », « parapluie » et « flaques ».',
   },
   {
     titre: 'Le détective',
@@ -804,7 +959,7 @@ export const DEVINETTES: readonly Choix[] = [
       ['Il joue avec sa cuillère.', 'Il souffle pour refroidir, pas pour jouer.'],
       ['Son bol est vide.', 'Il porte la cuillère à sa bouche : il y a quelque chose à manger.'],
     ],
-    preuve: '« souffle » et « vapeur » montrent que c’est brûlant.',
+    preuve: 'Relie « souffle » et « vapeur » : le bol fume.',
   },
   {
     titre: 'Le détective',
@@ -816,7 +971,7 @@ export const DEVINETTES: readonly Choix[] = [
       ['personne, le match va commencer', 'Le stade se vide : le match est fini.'],
       ['les arbitres', 'Les arbitres ne gagnent pas un match.'],
     ],
-    preuve: 'Les rouges chantent, les bleus sont tristes.',
+    preuve: 'Compare : les rouges chantent, les bleus baissent la tête.',
   },
   {
     titre: 'Le détective',
@@ -828,7 +983,7 @@ export const DEVINETTES: readonly Choix[] = [
       ['Il est très détendu.', 'Taper du pied et soupirer ne montrent pas le calme.'],
       ['Il est enrhumé.', 'Rien ne parle d’un rhume.'],
     ],
-    preuve: '« horloge », « tape du pied » et « soupire » montrent l’attente.',
+    preuve: 'Relie « horloge », « tape du pied » et « soupire ».',
   },
   {
     titre: 'Le détective',
@@ -840,19 +995,23 @@ export const DEVINETTES: readonly Choix[] = [
       ['sa rentrée à l’école', 'La crème solaire et les maillots ne vont pas avec la rentrée.'],
       ['un déménagement définitif', 'Une seule valise et des affaires de bain : ce sont des vacances.'],
     ],
-    preuve: '« maillots de bain » et « crème solaire » évoquent la baignade.',
+    preuve: 'Relie « maillots de bain » et « crème solaire ».',
   },
 ];
 
-export const PAIRES: readonly (readonly [string, string])[] = [
-  ['Arthur bâille et ferme les yeux sur son livre.', 'Le sommeil le gagne.'],
-  ['Les vitres tremblent, un grondement suit une lueur dans le ciel.', 'Un orage approche.'],
-  ['La boulangère affiche « Fermé » et baisse son rideau.', 'La boutique ne vend plus aujourd’hui.'],
-  ['Le chien de Rose court vers la porte en remuant la queue.', 'Quelqu’un qu’il aime arrive.'],
-  ['Samira relit la note, puis cache la feuille au fond du sac.', 'Le résultat la déçoit.'],
-  ['Les branches sont nues et la mare est gelée.', 'C’est la saison froide.'],
-  ['Le public se lève et applaudit longtemps.', 'Le spectacle a beaucoup plu.'],
-  ['Des miettes traînent près de la boîte de biscuits ouverte.', 'Un gourmand est passé par là.'],
+export const PAIRES: readonly (readonly [string, string, string])[] = [
+  ['Arthur bâille et ferme les yeux sur son livre.', 'Le sommeil le gagne.', 'Arthur → sommeil'],
+  ['Les vitres tremblent, un grondement suit une lueur dans le ciel.', 'Un orage approche.', 'vitres → orage'],
+  [
+    'La boulangère affiche « Fermé » et baisse son rideau.',
+    'La boutique ne vend plus aujourd’hui.',
+    'boulangère → fermeture',
+  ],
+  ['Le chien de Rose court vers la porte en remuant la queue.', 'Quelqu’un qu’il aime arrive.', 'chien → visite'],
+  ['Samira relit la note, puis cache la feuille au fond du sac.', 'Le résultat la déçoit.', 'Samira → déception'],
+  ['Les branches sont nues et la mare est gelée.', 'C’est la saison froide.', 'mare → froid'],
+  ['Le public se lève et applaudit longtemps.', 'Le spectacle a beaucoup plu.', 'public → succès'],
+  ['Des miettes traînent près de la boîte de biscuits ouverte.', 'Un gourmand est passé par là.', 'miettes → gourmand'],
 ];
 
 export const ENIGMES: readonly Saisie[] = [
@@ -882,7 +1041,7 @@ export const ENIGMES: readonly Saisie[] = [
       ['au théâtre', 'Au théâtre, des acteurs jouent sur scène : ici, des images sur un écran.'],
       ['à la maison', 'Une grande salle noire avec des voisins n’est pas un salon.'],
     ],
-    preuve: '« salle noire », « grand écran » et « maïs soufflé »',
+    preuve: 'Relie « salle est noire », « grand écran » et « maïs soufflé ».',
   },
   {
     titre: 'Une énigme',
@@ -896,7 +1055,7 @@ export const ENIGMES: readonly Saisie[] = [
       ['kermesse', 'Une kermesse ne vient pas juste après les grandes vacances.'],
       ['sortie', 'On parle de revoir sa classe après les vacances, pas d’une sortie.'],
     ],
-    preuve: '« trousse », « sac » et « après les grandes vacances »',
+    preuve: 'Relie « trousse », « sac » et « après les grandes vacances ».',
   },
   {
     titre: 'Une énigme',
@@ -920,7 +1079,7 @@ export const ENIGMES: readonly Saisie[] = [
       ['pharmacienne', 'La pharmacienne donne les médicaments, elle n’écrit pas l’ordonnance.'],
       ['vétérinaire', 'Le vétérinaire soigne les animaux : ici, c’est mon cœur qu’on écoute.'],
     ],
-    preuve: '« stéthoscope » et « ordonnance »',
+    preuve: 'Relie « stéthoscope » et « ordonnance ».',
   },
   {
     titre: 'Une énigme',
@@ -934,7 +1093,47 @@ export const ENIGMES: readonly Saisie[] = [
       ['de la pluie', 'La pluie ne rend pas tout blanc et ne fait pas de bonhomme.'],
       ['des feuilles', 'Les feuilles ne sont pas blanches.'],
     ],
-    preuve: '« tout est blanc » et « un bonhomme »',
+    preuve: 'Relie « tout est blanc » et « un bonhomme ».',
+  },
+  {
+    titre: 'Une énigme',
+    lignes: ['Les étagères sont pleines de romans et d’albums.', 'On parle bas, et une dame note les prêts.'],
+    question: 'Écris le lieu où je me trouve.',
+    accepted: [
+      'à la bibliothèque',
+      'la bibliothèque',
+      'bibliothèque',
+      'une bibliothèque',
+      'dans une bibliothèque',
+      'dans la bibliothèque',
+      'à la médiathèque',
+      'la médiathèque',
+      'médiathèque',
+      'une médiathèque',
+      'dans une médiathèque',
+      'dans la médiathèque',
+      'au CDI',
+      'le CDI',
+      'CDI',
+      'un CDI',
+      'dans le CDI',
+    ],
+    pieges: [
+      ['à la librairie', 'Une librairie vend les livres. Ici, on les prête.'],
+      ['au musée', 'Un musée ne prête pas de romans aux visiteurs.'],
+    ],
+    preuve: 'Relie « romans », « On parle bas » et « les prêts ».',
+  },
+  {
+    titre: 'Une énigme',
+    lignes: ['Je plante dix bougies sur un gâteau.', 'Mes amis arrivent avec des paquets entourés de rubans.'],
+    question: 'Écris la fête que je prépare : mon…',
+    accepted: ['anniversaire', 'mon anniversaire', 'un anniversaire', 'l’anniversaire', 'fête d’anniversaire'],
+    pieges: [
+      ['mariage', 'Dix bougies comptent un âge : ce n’est pas un mariage.'],
+      ['Noël', 'À Noël, on ne compte pas son âge avec des bougies.'],
+    ],
+    preuve: 'Relie « dix bougies », « gâteau » et « paquets ».',
   },
 ];
 
@@ -952,7 +1151,7 @@ export const ENIGMES_PIEGES: readonly Saisie[] = [
       ['à la mer', 'La mer ne sent pas le chlore et n’a pas de ligne ni de mur.'],
       ['à la montagne', 'La neige est dehors, derrière les vitres : Anouk nage à l’intérieur.'],
     ],
-    preuve: '« chlore », « ligne » et « mur » : le plongeon a lieu dans un bassin couvert.',
+    preuve: 'Relie « chlore » et « mur » : elle nage dans un bassin couvert.',
   },
   {
     titre: 'Une énigme piégée',
@@ -967,7 +1166,7 @@ export const ENIGMES_PIEGES: readonly Saisie[] = [
       ['ravi', 'Ses mots semblent joyeux, mais ses gestes disent le contraire.'],
       ['en colère', 'Il ne crie pas et ne s’agite pas : il est plutôt abattu.'],
     ],
-    preuve: 'Les épaules tombent, il ne regarde pas et ne sourit plus.',
+    preuve: 'Observe ses gestes : les épaules tombent et il ne sourit plus.',
   },
   {
     titre: 'Une énigme piégée',
@@ -991,7 +1190,7 @@ export const ENIGMES_PIEGES: readonly Saisie[] = [
       ['grippe', 'Les yeux qui grattent devant les fleurs ne font pas penser à la grippe.'],
       ['blessure', 'Il éternue : il ne s’est pas blessé.'],
     ],
-    preuve: '« éternue », « se frotte les yeux » et « arbres en fleurs »',
+    preuve: 'Relie « éternue », « se frotte les yeux » et « arbres en fleurs ».',
   },
   {
     titre: 'Une énigme piégée',
@@ -1006,7 +1205,7 @@ export const ENIGMES_PIEGES: readonly Saisie[] = [
       ['le chat', 'Le chat dort, bien sec, et les traces vont vers la niche.'],
       ['un oiseau', 'Aucune plume n’est citée, et un oiseau n’a pas de pattes qui vont à la niche.'],
     ],
-    preuve: 'Le chat est sec ; les traces mouillées mènent à la niche et le chien est trempé.',
+    preuve: 'Suis les traces mouillées : elles mènent à la niche du chien.',
   },
 ];
 
@@ -1025,25 +1224,25 @@ export const LONGS_INFERENCE: readonly TexteLong[] = [
         'Maya guette parce qu’elle',
         'attend un colis',
         ['surveille le voisin', 'cherche son chat'],
-        '« guette la fenêtre » puis « un fourgon jaune » : elle attendait la livraison.',
+        'Relie « guette la fenêtre » et « un fourgon jaune ».',
       ),
       trou(
         'Elle descend vite parce qu’elle est',
         'impatiente',
         ['fatiguée', 'fâchée'],
-        '« dévale l’escalier en pantoufles » montre sa hâte.',
+        'Imagine sa hâte : « dévale l’escalier en pantoufles ».',
       ),
       trou(
         'Le fourgon jaune sert à',
         'livrer des paquets',
         ['éteindre un incendie', 'ramasser les ordures'],
-        'Juste après son arrivée, Maya ouvre un carton.',
+        'Regarde la suite : Maya ouvre un carton.',
       ),
       trou(
         'Maya va sans doute',
         'aller patiner',
         ['partir à la mer', 'faire du vélo'],
-        'Des « lames neuves » et les « horaires de la patinoire ».',
+        'Relie « lames neuves » et « horaires de la patinoire ».',
       ),
     ],
   },
@@ -1061,21 +1260,26 @@ export const LONGS_INFERENCE: readonly TexteLong[] = [
         'Ce garçon est probablement',
         'un nouvel élève',
         ['le directeur', 'un spectateur'],
-        'Il « ne connaît aucun prénom » et attend seul près du portail.',
+        'Relie « ne connaît aucun prénom » et « seul près du portail ».',
       ),
       trou(
         'Au début, il se sent',
         'intimidé',
         ['très fier', 'amusé'],
-        'Il serre son sac et « regarde ses chaussures ».',
+        'Imagine sa gêne : il « regarde ses chaussures ».',
       ),
       trou(
         'Awa agit pour',
         'l’aider à se sentir accueilli',
         ['se moquer de lui', 'lui prendre son sac'],
-        'Elle « lui propose de rejoindre leur partie ».',
+        'Repère « lui propose de rejoindre leur partie ».',
       ),
-      trou('À la fin, il est', 'soulagé', ['en colère', 'effrayé'], 'Il « relève la tête et un sourire apparaît ».'),
+      trou(
+        'À la fin, il est',
+        'soulagé',
+        ['en colère', 'effrayé'],
+        'Observe la fin : il « relève la tête et un sourire apparaît ».',
+      ),
     ],
   },
   {
@@ -1092,25 +1296,25 @@ export const LONGS_INFERENCE: readonly TexteLong[] = [
         'Ils pressent le pas parce que',
         'la nuit approche',
         ['ils jouent à courir', 'le soleil brûle'],
-        '« la lumière baisse » : il faut arriver avant la nuit.',
+        'Repère « la lumière baisse » : le soir arrive.',
       ),
       trou(
         'Leurs doigts montrent qu’il fait',
         'très froid',
         ['très chaud', 'doux'],
-        'Les doigts sont « engourdis » dans la neige.',
+        'Relie la neige et les doigts « engourdis ».',
       ),
       trou(
         'La fumée leur apprend',
         'qu’il y a un lieu chauffé',
         ['qu’il y a un incendie', 'que la neige fond'],
-        'La fumée sort d’un toit, et le gardien les accueille.',
+        'Suis la fumée : elle mène au toit et au gardien.',
       ),
       trou(
         'Leurs chaussettes sont sans doute',
         'mouillées',
         ['neuves', 'trouées'],
-        'Les « chaussettes près du poêle », après la neige : on les fait sécher.',
+        'Relie la neige et les « chaussettes près du poêle ».',
       ),
     ],
   },
@@ -1123,6 +1327,10 @@ export interface Mot {
   readonly lignes: readonly string[];
   /** Sens dans ce texte, en mots simples (d'après la citation). */
   readonly sens: string;
+  /** Le même sens en très peu de mots, pour une réponse. */
+  readonly court: string;
+  /** Mot de la phrase qui la désigne dans une réponse. */
+  readonly cle: string;
   readonly faux: readonly [readonly [string, string], readonly [string, string], readonly [string, string]];
   readonly indice: string;
   readonly faitId: string;
@@ -1156,6 +1364,8 @@ export const POLYSEMIE: readonly Mot[] = [
       mot: 'feuille',
       lignes: ['Rose prend une feuille et son crayon.', 'Elle y dessine un phare.'],
       sens: 'un morceau de papier pour écrire ou dessiner',
+      court: 'papier',
+      cle: 'crayon',
       faux: [
         autreSens('une partie plate d’une plante', 'feuille'),
         hors('une petite fenêtre'),
@@ -1173,6 +1383,8 @@ export const POLYSEMIE: readonly Mot[] = [
       mot: 'feuille',
       lignes: ['Sur la branche, une feuille tremble au vent.', 'Elle est dentelée et toute verte.'],
       sens: 'une partie plate d’une plante',
+      court: 'partie de plante',
+      cle: 'branche',
       faux: [
         autreSens('un morceau de papier pour écrire ou dessiner', 'feuille'),
         hors('une petite lampe'),
@@ -1190,6 +1402,8 @@ export const POLYSEMIE: readonly Mot[] = [
       mot: 'glace',
       lignes: ['Après la chute de neige, la glace recouvre la mare.', 'Les canards glissent dessus.'],
       sens: 'de l’eau solidifiée par le froid',
+      court: 'eau gelée',
+      cle: 'mare',
       faux: [
         autreSens('un miroir', 'glace'),
         autreSens('un dessert froid et sucré', 'glace'),
@@ -1207,6 +1421,8 @@ export const POLYSEMIE: readonly Mot[] = [
       mot: 'glace',
       lignes: ['Avant de sortir, Farid se regarde dans la glace.', 'Il recoiffe sa mèche.'],
       sens: 'un miroir',
+      court: 'miroir',
+      cle: 'Farid',
       faux: [
         autreSens('de l’eau solidifiée par le froid', 'glace'),
         autreSens('un dessert froid et sucré', 'glace'),
@@ -1224,6 +1440,8 @@ export const POLYSEMIE: readonly Mot[] = [
       mot: 'glace',
       lignes: ['Au dessert, Lou choisit une glace à la vanille.', 'Elle la lèche avant qu’elle fonde.'],
       sens: 'un dessert froid et sucré',
+      court: 'dessert froid',
+      cle: 'vanille',
       faux: [
         autreSens('un miroir', 'glace'),
         autreSens('de l’eau solidifiée par le froid', 'glace'),
@@ -1241,6 +1459,8 @@ export const POLYSEMIE: readonly Mot[] = [
       mot: 'carte',
       lignes: ['Au restaurant, le serveur tend la carte à Zoé.', 'Elle choisit un plat et un dessert.'],
       sens: 'la liste des plats proposés',
+      court: 'liste des plats',
+      cle: 'restaurant',
       faux: [
         autreSens('un petit carton pour jouer', 'carte'),
         hors('une assiette creuse'),
@@ -1258,6 +1478,8 @@ export const POLYSEMIE: readonly Mot[] = [
       mot: 'carte',
       lignes: ['Pour la bataille, Max pose une carte sur la table.', 'C’est le roi de cœur !'],
       sens: 'un petit carton pour jouer',
+      court: 'carton à jouer',
+      cle: 'bataille',
       faux: [
         autreSens('la liste des plats proposés', 'carte'),
         hors('un billet de train'),
@@ -1275,6 +1497,8 @@ export const POLYSEMIE: readonly Mot[] = [
       mot: 'plume',
       lignes: ['Le corbeau perd une plume noire en s’envolant.', 'Elle tourne dans le vent.'],
       sens: 'ce qui recouvre le corps d’un oiseau',
+      court: 'habit d’oiseau',
+      cle: 'corbeau',
       faux: [autreSens('un instrument pour écrire', 'plume'), hors('un morceau de bois'), hors('une griffe d’animal')],
       indice: '« corbeau » et « en s’envolant »',
     },
@@ -1288,6 +1512,8 @@ export const POLYSEMIE: readonly Mot[] = [
       mot: 'plume',
       lignes: ['L’écrivain trempe sa plume dans l’encrier.', 'Il commence sa lettre.'],
       sens: 'un instrument pour écrire',
+      court: 'outil pour écrire',
+      cle: 'encrier',
       faux: [
         autreSens('ce qui recouvre le corps d’un oiseau', 'plume'),
         hors('un tampon pour effacer'),
@@ -1305,6 +1531,8 @@ export const POLYSEMIE: readonly Mot[] = [
       mot: 'bouton',
       lignes: ['Au jardin, un bouton de rose attend le soleil.', 'Demain, il s’ouvrira.'],
       sens: 'une fleur pas encore ouverte',
+      court: 'fleur fermée',
+      cle: 'rose',
       faux: [autreSens('une petite pièce cousue sur un habit', 'bouton'), hors('une épine'), hors('une racine')],
       indice: '« rose » et « s’ouvrira »',
     },
@@ -1318,6 +1546,8 @@ export const POLYSEMIE: readonly Mot[] = [
       mot: 'bouton',
       lignes: ['Il manque un bouton à la veste de Papa.', 'Mamie prend du fil et une aiguille.'],
       sens: 'une petite pièce cousue sur un habit',
+      court: 'pièce cousue',
+      cle: 'veste',
       faux: [autreSens('une fleur pas encore ouverte', 'bouton'), hors('une poche'), hors('une fermeture à clé')],
       indice: '« veste », « fil » et « aiguille »',
     },
@@ -1335,6 +1565,8 @@ export const MOTS_RARES: readonly Mot[] = [
       mot: 'pénombre',
       lignes: ['Les volets sont presque fermés.', 'Dans la pénombre, on devine à peine les meubles.'],
       sens: 'une faible clarté',
+      court: 'faible clarté',
+      cle: 'volets',
       faux: [hors('un grand soleil'), hors('un bruit sourd'), hors('une odeur forte')],
       indice: '« presque fermés » et « à peine »',
     },
@@ -1346,6 +1578,8 @@ export const MOTS_RARES: readonly Mot[] = [
       mot: 'chancelle',
       lignes: ['Après le manège, Timéo chancelle.', 'Sa sœur lui tient le bras pour qu’il ne tombe pas.'],
       sens: 'penche d’un côté et de l’autre, comme s’il allait tomber',
+      court: 'manque de tomber',
+      cle: 'manège',
       faux: [hors('chante à pleine voix'), hors('court très vite'), hors('s’endort aussitôt')],
       indice: '« le manège » et « qu’il ne tombe pas »',
     },
@@ -1357,6 +1591,8 @@ export const MOTS_RARES: readonly Mot[] = [
       mot: 'arpente',
       lignes: ['Inquiet, le directeur arpente le couloir.', 'Il va d’un bout à l’autre, à grands pas.'],
       sens: 'parcourt à grands pas',
+      court: 'parcourt à grands pas',
+      cle: 'couloir',
       faux: [hors('balaie avec soin'), hors('peint en blanc'), hors('regarde de loin')],
       indice: '« d’un bout à l’autre » et « grands pas »',
     },
@@ -1368,6 +1604,8 @@ export const MOTS_RARES: readonly Mot[] = [
       mot: 'hisse',
       lignes: ['Avec ses deux bras, Nino hisse le sac sur l’étagère.', 'Il souffle fort.'],
       sens: 'fait monter à la force des bras',
+      court: 'fait monter',
+      cle: 'sac',
       faux: [hors('vide complètement'), hors('range par couleur'), hors('cache sous le lit')],
       indice: '« deux bras » et « sur l’étagère »',
     },
@@ -1379,6 +1617,8 @@ export const MOTS_RARES: readonly Mot[] = [
       mot: 'lugubre',
       lignes: ['La maison abandonnée a un air lugubre.', 'On frissonne rien qu’à la voir.'],
       sens: 'triste et sombre, qui fait penser à la mort',
+      court: 'triste et sombre',
+      cle: 'maison',
       faux: [hors('gai et coloré'), hors('neuf et propre'), hors('chaud et accueillant')],
       indice: '« abandonnée » et « on frissonne »',
     },
@@ -1390,6 +1630,8 @@ export const MOTS_RARES: readonly Mot[] = [
       mot: 'épie',
       lignes: ['Caché derrière le rideau, le chat épie le moineau.', 'Il ne bouge pas d’un poil.'],
       sens: 'observe en secret, avec attention',
+      court: 'observe en secret',
+      cle: 'chat',
       faux: [hors('chasse à grands cris'), hors('appelle gentiment'), hors('ignore complètement')],
       indice: '« caché » et « ne bouge pas »',
     },
@@ -1401,6 +1643,8 @@ export const MOTS_RARES: readonly Mot[] = [
       mot: 'récif',
       lignes: ['La barque a heurté un récif tout près de la côte.', 'Des vagues se brisent juste dessus.'],
       sens: 'un rocher à fleur d’eau près de la côte',
+      court: 'rocher près de la côte',
+      cle: 'barque',
       faux: [hors('un grand filet'), hors('un phare allumé'), hors('un poisson géant')],
       indice: '« heurté », « près de la côte » et « des vagues se brisent »',
     },
@@ -1412,6 +1656,8 @@ export const MOTS_RARES: readonly Mot[] = [
       mot: 'embarcation',
       lignes: ['Les pêcheurs montent dans une petite embarcation.', 'Ils rament vers le large.'],
       sens: 'un petit bateau',
+      court: 'petit bateau',
+      cle: 'pêcheurs',
       faux: [hors('une longue plage'), hors('un grand panier'), hors('une cabane en bois')],
       indice: '« montent dans » et « ils rament »',
     },
@@ -1423,6 +1669,8 @@ export const MOTS_RARES: readonly Mot[] = [
       mot: 'murmure',
       lignes: ['Dans la bibliothèque, Élise murmure un secret.', 'Seule son amie, tout près, l’entend.'],
       sens: 'parle tout bas',
+      court: 'parle bas',
+      cle: 'bibliothèque',
       faux: [hors('crie très fort'), hors('rit aux éclats'), hors('chante en chœur')],
       indice: '« bibliothèque » et « tout près »',
     },
@@ -1434,6 +1682,8 @@ export const MOTS_RARES: readonly Mot[] = [
       mot: 'vacarme',
       lignes: ['Les casseroles tombent et les enfants crient.', 'Quel vacarme dans la cuisine !'],
       sens: 'un grand bruit',
+      court: 'grand bruit',
+      cle: 'casseroles',
       faux: [hors('un grand calme'), hors('un bon repas'), hors('une douce odeur')],
       indice: '« tombent » et « crient »',
     },
@@ -1446,6 +1696,8 @@ export const MOTS_RARES: readonly Mot[] = [
       mot: 'vétuste',
       lignes: ['Le hangar vétuste a un toit percé.', 'Ses planches grisâtres tombent en morceaux.'],
       sens: 'vieux et en mauvais état',
+      court: 'vieux et abîmé',
+      cle: 'hangar',
       faux: [hors('grand et lumineux'), hors('neuf et brillant'), hors('rond et petit')],
       indice: '« toit percé » et « tombent en morceaux »',
     },
@@ -1458,6 +1710,8 @@ export const MOTS_RARES: readonly Mot[] = [
       mot: 'scrute',
       lignes: ['La vigie scrute l’horizon avec sa longue-vue.', 'Elle cherche la terre au loin.'],
       sens: 'regarde avec grande attention pour découvrir quelque chose',
+      court: 'regarde avec attention',
+      cle: 'vigie',
       faux: [hors('dessine au crayon'), hors('oublie aussitôt'), hors('nettoie avec un chiffon')],
       indice: '« longue-vue » et « cherche »',
     },
@@ -1469,6 +1723,8 @@ export const MOTS_RARES: readonly Mot[] = [
       mot: 'dérobé',
       lignes: ['Une pie a dérobé la bague posée sur le rebord.', 'Elle s’enfuit avec son butin.'],
       sens: 'volé',
+      court: 'volé',
+      cle: 'pie',
       faux: [hors('réparé'), hors('essuyé'), hors('mesuré')],
       indice: '« s’enfuit » et « butin »',
     },
@@ -1482,6 +1738,8 @@ export interface Derive {
   readonly mot: string;
   readonly base: string;
   readonly sens: string;
+  /** Ce qu'on observe dans l'écriture du mot fabriqué. */
+  readonly ecriture: string;
   readonly lignes: readonly string[];
   readonly faitId: string;
 }
@@ -1496,6 +1754,7 @@ export const DERIVES: readonly Derive[] = [
     {
       mot: 'illisible',
       base: 'lisible',
+      ecriture: 'le « l » est doublé',
       sens: 'qu’on ne peut pas lire',
       lignes: ['La pluie a mouillé la lettre.', 'L’adresse est devenue illisible.'],
     },
@@ -1506,6 +1765,7 @@ export const DERIVES: readonly Derive[] = [
     {
       mot: 'immangeable',
       base: 'mangeable',
+      ecriture: 'garde les deux « m »',
       sens: 'qu’on ne peut pas manger',
       lignes: ['Léon a versé tout le sel dans la soupe.', 'Elle est immangeable !'],
     },
@@ -1516,6 +1776,7 @@ export const DERIVES: readonly Derive[] = [
     {
       mot: 'inaudible',
       base: 'audible',
+      ecriture: 'le préfixe est « in- »',
       sens: 'qu’on ne peut pas entendre',
       lignes: ['La perceuse fait un bruit terrible.', 'La voix de la guide devient inaudible.'],
     },
@@ -1571,7 +1832,7 @@ export const RECITS_MOTS: readonly RecitMots[] = [
       { mot: 'épie', indice: '« tapi derrière la haie »' },
       { mot: 'dérobé', indice: '« l’emporte au nid »' },
       { mot: 'arpente', indice: '« d’un arbre à l’autre »' },
-      { mot: 'murmure', indice: '« à sa sœur », tout bas pour ne pas effrayer la pie' },
+      { mot: 'murmure', indice: '« à sa sœur »' },
     ],
   },
 ];
@@ -1588,7 +1849,7 @@ export const QUI_RACONTE: readonly Choix[] = [
       ['maman', 'Maman appelle Zoé. Celle qui dit « je » lui obéit.'],
       ['le livre', 'Un livre ne raconte pas ici : c’est la personne qui le pose.'],
     ],
-    preuve: 'Maman appelle Zoé, puis « je » descend : « je » désigne Zoé.',
+    preuve: 'Repère « Zoé, à table ! », puis « je » descend.',
   },
   {
     titre: 'Qui raconte ?',
@@ -1599,7 +1860,7 @@ export const QUI_RACONTE: readonly Choix[] = [
       ['le maître', 'Le maître appelle ; c’est l’élève appelé qui dit « je ».'],
       ['la classe', 'La classe regarde : une seule personne se lève.'],
     ],
-    preuve: 'Bastien est appelé et « je me lève » : « je » désigne Bastien.',
+    preuve: 'Repère « Bastien, au tableau », puis « Je me lève ».',
   },
   {
     titre: 'Qui raconte ?',
@@ -1610,7 +1871,7 @@ export const QUI_RACONTE: readonly Choix[] = [
       ['le voisin', 'Le voisin remercie Hind. Celle qui répond dit « je ».'],
       ['la corde', 'Une corde est un objet : elle ne raconte rien ici.'],
     ],
-    preuve: 'Le voisin dit « Hind », puis « je rougis » : « je » désigne Hind.',
+    preuve: 'Repère « Merci, Hind », puis « Je rougis ».',
   },
   {
     titre: 'Qui raconte ?',
@@ -1621,7 +1882,7 @@ export const QUI_RACONTE: readonly Choix[] = [
       ['les cousins', 'Les cousins souhaitent l’anniversaire à Oscar : ce n’est pas eux qui soufflent.'],
       ['les bougies', 'Les bougies sont des objets : elles ne parlent pas.'],
     ],
-    preuve: 'On fête Oscar et « je souffle mes dix bougies » : « je » désigne Oscar.',
+    preuve: 'Relie « Oscar » et « Je souffle mes dix bougies ».',
   },
 ];
 
@@ -1643,7 +1904,7 @@ export const REPRISES: readonly Reprise[] = [
       ['le garçon', 'Théo'],
       ['l’animal', 'Pompon'],
     ],
-    preuve: 'La commerçante tient la boulangerie, le garçon est le voisin, l’animal est le chien.',
+    preuve: 'Cherche le métier, l’âge ou l’animal de chacun.',
   },
   {
     lignes: [
@@ -1656,8 +1917,7 @@ export const REPRISES: readonly Reprise[] = [
       ['la jeune fille', 'Iris'],
       ['l’oiseau', 'Coco'],
     ],
-    preuve:
-      'Le capitaine est un officier, Iris est la jeune fille qui reçoit l’ordre de grimper, le perroquet est un oiseau.',
+    preuve: 'Relie chaque mot à un métier, un âge ou un animal.',
   },
   {
     lignes: [
@@ -1670,7 +1930,7 @@ export const REPRISES: readonly Reprise[] = [
       ['sa patiente', 'Paulette'],
       ['le félin', 'Biscuit'],
     ],
-    preuve: 'Le médecin est le docteur, la patiente est la dame qu’il examine, le chat est un félin.',
+    preuve: 'Relie chaque mot à un métier, un rôle ou un animal.',
   },
 ];
 
@@ -1684,7 +1944,7 @@ export const QUI_SE_CACHE: readonly Saisie[] = [
       ['son père', '« Elle » est un pronom féminin : il ne peut pas désigner le père.'],
       ['la carte', '« Elle » agit en portant le sac : c’est une personne.'],
     ],
-    preuve: '« Elle » est féminin : c’est Agathe. « lui » renvoie au père.',
+    preuve: 'Observe « Elle » : ce pronom féminin remplace Agathe.',
   },
   {
     titre: 'La partie d’échecs',
@@ -1695,7 +1955,7 @@ export const QUI_SE_CACHE: readonly Saisie[] = [
       ['Salima', '« il » est masculin : c’est Salima qui déplace la reine (« elle »).'],
       ['la reine', 'La reine est une pièce du jeu : elle ne fronce pas les sourcils.'],
     ],
-    preuve: '« il » est masculin : il remplace Victor.',
+    preuve: 'Observe « il » : ce pronom masculin remplace Victor.',
   },
   {
     titre: 'Le potager',
@@ -1706,7 +1966,7 @@ export const QUI_SE_CACHE: readonly Saisie[] = [
       ['Mamie', 'C’est Mamie qui parle : elle donne le conseil à quelqu’un d’autre.'],
       ['l’arrosoir', 'Un objet ne reçoit pas de conseil.'],
     ],
-    preuve: 'Mamie parle et s’adresse à celui qui a l’arrosoir : Elouan.',
+    preuve: 'Cherche qui tient l’arrosoir : Mamie lui parle.',
   },
   {
     titre: 'Le gymnase',
@@ -1717,7 +1977,29 @@ export const QUI_SE_CACHE: readonly Saisie[] = [
       ['Lucas', '« dit-elle » : c’est une fille qui parle, et Lucas est celui qui l’a aidée.'],
       ['le tapis', 'Un tapis ne parle pas.'],
     ],
-    preuve: '« dit-elle » désigne Nadia, que Lucas vient de rattraper.',
+    preuve: 'Observe « dit-elle » : c’est Nadia, que Lucas vient de rattraper.',
+  },
+  {
+    titre: 'La recette',
+    lignes: ['Hugo aide sa tante Rosa à cuisiner.', 'Elle casse les œufs ; lui pèse la farine.'],
+    question: 'Écris le nom du personnage désigné par « lui ».',
+    accepted: ['Hugo'],
+    pieges: [
+      ['Rosa', 'Rosa est désignée par « Elle ». « lui » montre l’autre personne.'],
+      ['la farine', 'La farine est pesée : elle n’agit pas.'],
+    ],
+    preuve: 'Compare « Elle » et « lui » : Rosa casse les œufs, Hugo pèse.',
+  },
+  {
+    titre: 'La course',
+    lignes: ['Yanis court derrière sa voisine Clémence.', '« Attends-moi ! » crie-t-il.'],
+    question: 'Écris le nom du personnage qui crie.',
+    accepted: ['Yanis'],
+    pieges: [
+      ['Clémence', '« crie-t-il » est masculin : ce n’est pas Clémence.'],
+      ['la voisine', 'La voisine est devant ; on lui demande d’attendre.'],
+    ],
+    preuve: 'Observe « crie-t-il » : c’est Yanis, qui court derrière.',
   },
 ];
 
@@ -1735,7 +2017,7 @@ export const NARRATEURS_CACHES: readonly Saisie[] = [
       ['Léon', 'Léon est le frère de celle qui raconte : il l’encourage.'],
       ['les juges', 'Les juges appellent, mais ne disent pas « je ».'],
     ],
-    preuve: 'Léon dit « À toi, Maëlle » à celle qui dit « me » et « je ».',
+    preuve: 'Repère « À toi, Maëlle » : Léon parle à celle qui dit « je ».',
   },
   {
     titre: 'La cabane',
@@ -1750,7 +2032,7 @@ export const NARRATEURS_CACHES: readonly Saisie[] = [
       ['Sofia', 'Sofia est la cousine : elle crie vers celui qui raconte.'],
       ['le marteau', 'Un outil ne raconte pas.'],
     ],
-    preuve: 'Sofia demande le marteau à « Aymeric », celui qui dit « je ».',
+    preuve: 'Repère « Aymeric » : Sofia parle à celui qui dit « je ».',
   },
   {
     titre: 'La tempête',
@@ -1765,7 +2047,7 @@ export const NARRATEURS_CACHES: readonly Saisie[] = [
       ['Gaspard', 'Gaspard pose la question à son amie : il n’est pas le narrateur.'],
       ['le toit', 'Le toit est celui de la tente : il ne parle pas.'],
     ],
-    preuve: 'Gaspard s’adresse à Ysée, qui répond : « Je lui réponds ».',
+    preuve: 'Repère « Ysée » : Gaspard lui parle, et « je » lui répond.',
   },
   {
     titre: 'Le marché',
@@ -1780,19 +2062,23 @@ export const NARRATEURS_CACHES: readonly Saisie[] = [
       ['la fleuriste', 'La fleuriste vend le bouquet : elle parle à son jeune client.'],
       ['maman', 'Maman recevra les fleurs : elle n’est pas dans la boutique.'],
     ],
-    preuve: 'La fleuriste appelle « Noham » celui qui paie et dit « je ».',
+    preuve: 'Repère « Noham » : la fleuriste parle à celui qui paie.',
   },
 ];
 
-export const MOTIVATIONS: readonly (readonly [string, string])[] = [
-  ['Ousmane partage son goûter avec un camarade qui n’a rien.', 'Il veut être solidaire.'],
-  ['Jade cache la surprise sous son lit avant la fête.', 'Elle veut garder le secret.'],
-  ['Le petit renard recule derrière sa mère devant le chien.', 'Il cherche une protection.'],
-  ['Elsa relit trois fois son poème avant de monter sur scène.', 'Elle veut éviter de se tromper.'],
-  ['Marc rend le portefeuille trouvé à son propriétaire.', 'Il veut agir honnêtement.'],
-  ['La reine fait fermer les portes quand l’armée approche.', 'Elle veut défendre la ville.'],
-  ['Pia apporte une tisane à son grand frère enrhumé.', 'Elle prend soin de lui.'],
-  ['Le chevalier s’entraîne chaque jour avant le tournoi.', 'Il souhaite remporter l’épreuve.'],
+export const MOTIVATIONS: readonly (readonly [string, string, string])[] = [
+  ['Ousmane partage son goûter avec un camarade qui n’a rien.', 'Il veut être solidaire.', 'Ousmane → solidaire'],
+  ['Jade cache la surprise sous son lit avant la fête.', 'Elle veut garder le secret.', 'Jade → secret'],
+  ['Le petit renard recule derrière sa mère devant le chien.', 'Il cherche une protection.', 'renard → protection'],
+  [
+    'Elsa relit trois fois son poème avant de monter sur scène.',
+    'Elle veut éviter de se tromper.',
+    'Elsa → éviter l’erreur',
+  ],
+  ['Marc rend le portefeuille trouvé à son propriétaire.', 'Il veut agir honnêtement.', 'Marc → honnête'],
+  ['La reine fait fermer les portes quand l’armée approche.', 'Elle veut défendre la ville.', 'reine → défense'],
+  ['Pia apporte une tisane à son grand frère enrhumé.', 'Elle prend soin de lui.', 'Pia → soin'],
+  ['Le chevalier s’entraîne chaque jour avant le tournoi.', 'Il souhaite remporter l’épreuve.', 'chevalier → victoire'],
 ];
 
 export const LONGS_PERSONNAGES: readonly TexteLong[] = [
@@ -1805,19 +2091,19 @@ export const LONGS_PERSONNAGES: readonly TexteLong[] = [
       'Je ferme les yeux et je saute, pour prouver que je peux le faire.',
     ],
     trous: [
-      trou('Le narrateur est', 'Robin', ['Lila', 'le maître-nageur'], '« Je m’appelle Robin » : il raconte.'),
+      trou('Le narrateur est', 'Robin', ['Lila', 'le maître-nageur'], 'Repère « Je m’appelle Robin » : il raconte.'),
       trou(
         'Ce narrateur est',
         'un personnage de l’histoire',
         ['l’auteur d’un article', 'un spectateur absent de l’histoire'],
-        'Il dit « je » et agit dans l’histoire.',
+        'Observe : il dit « je » et agit dans l’histoire.',
       ),
-      trou('« ma sœur » désigne', 'Lila', ['Robin', 'le maître-nageur'], 'La ligne 2 dit : « ma sœur Lila ».'),
+      trou('« ma sœur » désigne', 'Lila', ['Robin', 'le maître-nageur'], 'Relis la ligne 2 : « ma sœur Lila ».'),
       trou(
         'Robin saute surtout pour',
         'prouver qu’il peut le faire',
         ['faire rire Lila', 'récupérer un sifflet'],
-        'La dernière ligne le dit : « pour prouver que je peux le faire ».',
+        'Relis la fin : « pour prouver que je peux le faire ».',
       ),
     ],
   },
@@ -1834,25 +2120,20 @@ export const LONGS_PERSONNAGES: readonly TexteLong[] = [
         'Le narrateur de ce récit',
         'ne participe pas à l’histoire',
         ['est le colporteur', 'est la vieille Agnès'],
-        'Aucun « je » dans le récit : on parle des personnages avec « il » et « elle ».',
+        'Cherche un « je » dans le récit : il n’y en a aucun.',
       ),
-      trou(
-        '« L’homme » désigne',
-        'le colporteur',
-        ['Agnès', 'un voisin'],
-        'Seul le colporteur est un homme dans le récit.',
-      ),
+      trou('« L’homme » désigne', 'le colporteur', ['Agnès', 'un voisin'], 'Cherche le seul homme du récit.'),
       trou(
         'Agnès le fait entrer parce qu’il',
         'a l’air épuisé',
         ['apporte un ruban', 'est son fils'],
-        'La ligne 2 dit : « car il a l’air épuisé ».',
+        'Relis la ligne 2 : « car il a l’air épuisé ».',
       ),
       trou(
         '« vous », dans la réplique, désigne',
         'Agnès',
         ['le colporteur', 'les villageois'],
-        'Le colporteur parle à celle qui l’a accueilli.',
+        'Cherche à qui il parle : à celle qui l’accueille.',
       ),
     ],
   },
@@ -1865,24 +2146,29 @@ export const LONGS_PERSONNAGES: readonly TexteLong[] = [
       'Je voulais qu’elle le rende à son propriétaire.',
     ],
     trous: [
-      trou('La narratrice s’appelle', 'Lison', ['Maud', 'le propriétaire'], 'Maud lui dit : « Tu es honnête, Lison ».'),
+      trou(
+        'La narratrice s’appelle',
+        'Lison',
+        ['Maud', 'le propriétaire'],
+        'Repère le prénom dit par Maud : « Tu es honnête, Lison ».',
+      ),
       trou(
         '« elle », dans « qu’elle le rende », désigne',
         'Maud',
         ['Lison', 'le carnet'],
-        'Lison confie le carnet à Maud et veut qu’elle le rende.',
+        'Suis le carnet : Lison le confie à Maud.',
       ),
       trou(
         'Lison confie le carnet parce qu’elle veut',
         'qu’il soit rendu',
         ['le garder', 'le vendre'],
-        'La dernière ligne le dit.',
+        'Relis la dernière ligne.',
       ),
       trou(
         'Ce récit est raconté par',
         'un personnage de l’histoire',
         ['quelqu’un d’extérieur', 'un journal'],
-        'On lit « j’ai trouvé » : la narratrice agit dans l’histoire.',
+        'Repère « j’ai trouvé » : la narratrice agit.',
       ),
     ],
   },
@@ -1900,3 +2186,41 @@ export const faitLectureCm2 = (id: string): Fait => {
 export const sourcesLectureCm2 = (ids: readonly string[]): string[] => [
   ...new Set([PROGRAMME, ...ids.map((id) => faitLectureCm2(id).source)]),
 ];
+
+// ───────────────────────── Sens des notions ─────────────────────────
+
+const sens = (type: Sens['type'], text: string, citation: string): Sens => ({
+  type,
+  text,
+  source: PROGRAMME,
+  citation,
+});
+
+/** « Pourquoi apprendre ça ? » : une phrase par notion. */
+export const SENS_LECTURE_CM2 = {
+  narratif: sens(
+    'savais-tu',
+    'Au cours moyen, le programme prévoit au moins sept œuvres complètes par an, dont des récits.',
+    'Au cours moyen, ils font lire au moins sept œuvres complètes par an, issues du patrimoine et de la littérature de jeunesse (contes, récits, fables, poèmes, pièces de théâtre, albums et textes documentaires).',
+  ),
+  documentaire: sens(
+    'usage',
+    'Lire des documents te sert à apprendre dans toutes les matières.',
+    'Lire et comprendre des textes, des documents et des images pour apprendre dans toutes les disciplines',
+  ),
+  inferences: sens(
+    'usage',
+    'Les inférences t’aident à réunir des informations pour comprendre un document en entier.',
+    'prélever des informations (en faisant des inférences si nécessaire) qui seront combinées pour donner un sens global au(x) document(s)',
+  ),
+  motInconnu: sens(
+    'usage',
+    'Face à un mot inconnu, les mots autour et sa forme t’aident à le comprendre.',
+    'Se servir du contexte et de la morphologie pour comprendre les mots inconnus rencontrés au cours de sa lecture',
+  ),
+  personnages: sens(
+    'savais-tu',
+    'Les jeux de lecture à voix haute et de scène aident à comprendre pourquoi les héros agissent.',
+    'les jeux avec ces figures (lecture à voix haute, jeu scénique, etc.) conduisent les élèves à comprendre les motivations de ces personnages',
+  ),
+} as const;

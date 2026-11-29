@@ -1802,4 +1802,11 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Formation d’un mot en ajoutant un préfixe ou un suffixe à un autre.',
     example: '« long » donne « longueur ».',
   },
+  {
+    id: 'schema',
+    word: 'schéma',
+    forms: ['schémas'],
+    definition: 'Un dessin simple qui montre comment une chose est faite ou fonctionne.',
+    example: 'Un schéma montre les parties d’un volcan.',
+  },
 ];
