@@ -37,22 +37,28 @@ interface Choose {
   readonly prompt: string;
   readonly right: string;
   readonly wrong: readonly Wrong[];
+  /** Explication propre à la question ; sinon celle du niveau. */
+  readonly how?: readonly [string, string];
 }
 function choose(rng: Rng, list: readonly Choose[], hint: string, how: readonly [string, string]): QuestionDraft {
   const c = rng.pick(list);
-  return qcm(rng, c.prompt, c.right, choices(c.wrong), { hint, steps: [...how, `Choisis : **${c.right}**`] });
+  return qcm(rng, c.prompt, c.right, choices(c.wrong), {
+    hint,
+    steps: [...(c.how ?? how), `Choisis : **${c.right}**`],
+  });
 }
 
 interface Write {
   readonly prompt: string;
   readonly accepted: readonly string[];
   readonly traps: readonly Wrong[];
+  readonly how?: readonly [string, string];
 }
 function write(rng: Rng, list: readonly Write[], hint: string, how: readonly [string, string]): QuestionDraft {
   const w = rng.pick(list);
   return typed(w.prompt, w.accepted, w.traps, hint, [
     'Lis la consigne et la phrase en entier.',
-    ...how,
+    ...(w.how ?? how),
     `Écris : **${at(w.accepted, 0)}**`,
   ]);
 }
@@ -144,7 +150,7 @@ export const PHRASALS: readonly PhrasalVerb[] = [
 export const phrasalName = (v: PhrasalVerb) => `${v.base} ${at(v.particles, 0)}`;
 const sentenceOf = (v: PhrasalVerb) => `${v.start} ${phrasalName(v)} ${v.rest}`;
 
-const WHY_MEANING = 'Ce sens est celui d’un autre verbe à particule. La particule change le sens.';
+const meansOf = (v: PhrasalVerb) => `Retiens que « ${phrasalName(v)} » veut dire « ${v.fr} ».`;
 const WHY_PARTICLE = 'Avec cette particule, le verbe ne garde pas le sens demandé.';
 
 function phrasalMeaning(rng: Rng): QuestionDraft {
@@ -158,12 +164,15 @@ function phrasalMeaning(rng: Rng): QuestionDraft {
     rng,
     `Choisis le sens de « ${phrasalName(v)} » dans : « ${sentenceOf(v)} »`,
     capital(v.fr),
-    wrongs.map((w) => ({ label: capital(w.fr), why: WHY_MEANING })),
+    wrongs.map((w) => ({
+      label: capital(w.fr),
+      why: `« ${capital(w.fr)} » est le sens de « ${phrasalName(w)} ». La particule change le sens.`,
+    })),
     {
       hint: 'Lis la phrase entière : le contexte aide à deviner le sens.',
       steps: [
         'Repère le verbe et la ou les petites particules qui le suivent.',
-        'Lis la phrase et imagine la scène.',
+        meansOf(v),
         `Choisis : **${capital(v.fr)}**`,
       ],
     },
@@ -184,11 +193,7 @@ function phrasalPick(rng: Rng): QuestionDraft {
     wrongs.map((w) => ({ label: phrasalName(w), why: `« ${phrasalName(w)} » veut dire « ${w.fr} ».` })),
     {
       hint: 'Élimine d’abord les verbes dont tu connais le sens.',
-      steps: [
-        'Lis le sens demandé en français.',
-        'Cherche le sens de chaque proposition, verbe et particule ensemble.',
-        `Choisis : **${phrasalName(v)}**`,
-      ],
+      steps: ['Lis le sens demandé en français.', meansOf(v), `Choisis : **${phrasalName(v)}**`],
     },
   );
 }
@@ -198,6 +203,7 @@ const PHRASAL_WRITES: readonly Write[] = PHRASALS.map((v) => ({
   prompt: `Complète avec la ou les particules (sens : « ${v.fr} ») : « ${v.start} ${v.base} … ${v.rest} »`,
   accepted: v.particles,
   traps: PARTICLE_TRAPS.filter((p) => !v.particles.includes(p)).map((p) => wrong(p, WHY_PARTICLE)),
+  how: [meansOf(v), 'Écris seulement ce qui manque après le verbe.'],
 }));
 
 /** [phrase de départ, pronom, verbe seul, particules, début de phrase réécrite]. */
@@ -221,6 +227,15 @@ export const REWRITES: readonly (readonly [string, string, Order, string, string
 const WHY_BETWEEN = 'Ce verbe est séparable : le pronom se place entre le verbe et la particule.';
 const WHY_AFTER = 'Ce verbe ne se sépare pas : le pronom vient après la ou les particules.';
 
+const PLACE: Record<Order, (name: string) => readonly [string, string]> = {
+  separable: (name) => [`Retiens que « ${name} » est séparable.`, 'Mets le pronom entre le verbe et la particule.'],
+  inseparable: (name) => [`Retiens que « ${name} » ne se sépare pas.`, 'Mets le pronom après la particule.'],
+  two: (name) => [
+    `Compte les particules de « ${name} » : il y en a deux.`,
+    'Garde-les ensemble, puis mets le pronom après.',
+  ],
+};
+
 const PHRASAL_REWRITES: readonly Write[] = REWRITES.map(([from, pronoun, order, verb, particle, start]) => {
   const split = `${start} ${verb} ${pronoun} ${particle}`;
   const joined = `${start} ${verb} ${particle} ${pronoun}`;
@@ -237,6 +252,7 @@ const PHRASAL_REWRITES: readonly Write[] = REWRITES.map(([from, pronoun, order, 
       ...(order === 'two' ? [wrong(inside, 'Les deux particules restent ensemble, avant le pronom.')] : []),
       wrong(`${start} ${verb} ${pronoun}`, 'La particule a disparu : le sens change.'),
     ],
+    how: PLACE[order](`${verb} ${particle}`),
   };
 });
 
@@ -357,7 +373,7 @@ const DET_MEANING: readonly (readonly [string, string, Det, Det, Det])[] = [
   ['les deux', '… my parents are doctors.', 'Both', 'Every', 'Either'],
   ['les deux', '… windows are open.', 'Both', 'Each', 'Either'],
   ['les deux', '… my brothers play chess.', 'Both', 'Every', 'Either'],
-  ['l’un ou l’autre', 'You can take … bus: the two go to town.', 'Either', 'Both', 'Every'],
+  ['l’un ou l’autre', 'You can take … bus: they go to the same place.', 'Either', 'Both', 'Every'],
   ['l’un ou l’autre', 'Sit on … side of the table, as you like.', 'Either', 'Both', 'Every'],
   ['tous, sans exception', '… child has a ticket.', 'Every', 'Both', 'Either'],
   ['tous, sans exception', '… shop was closed that day.', 'Every', 'Both', 'Either'],
@@ -368,6 +384,7 @@ const DET_L1: readonly Choose[] = DET_MEANING.map(([fr, sentence, right, a, b]) 
   prompt: `Choisis le mot qui convient (sens : « ${fr} ») : « ${sentence} »`,
   right,
   wrong: [det(a), det(b)],
+  how: ['Lis le sens demandé et regarde le nom qui suit.', `Retiens ceci : ${DET_WHY[right]}`],
 }));
 
 /** [déterminant, singulier, pluriel, verbe au singulier, au pluriel, fin]. */
@@ -432,7 +449,7 @@ const DET_FREE: readonly (readonly [string, string, readonly string[]])[] = [
   ['chacun, sans exception', 'There are thirty seats and … seat has a number.', ['every', 'each']],
   ['chacun, un par un', 'The five players are ready: … player has a shirt.', ['each', 'every']],
   ['tous les ans', 'We visit our grandmother … summer.', ['every', 'each']],
-  ['tous les jours', 'My sister runs … morning.', ['every', 'each']],
+  ['tous les matins', 'My sister runs … morning.', ['every', 'each']],
 ];
 const DET_L4: readonly Write[] = DET_FREE.map(([fr, sentence, accepted]) => ({
   prompt: `Écris le déterminant distributif qui convient (sens : « ${fr} ») : « ${sentence} »`,
@@ -462,6 +479,7 @@ const allLine = (note: string, one: string, many: string, after: string): Line =
     `Each of the ${many}`,
     `Every one of the ${many}`,
     `Each one of the ${many}`,
+    `Every single ${one}`,
   );
 const eitherLine = (note: string, one: string, many: string, after: string): Line =>
   line(
@@ -474,7 +492,7 @@ const eitherLine = (note: string, one: string, many: string, after: string): Lin
     `Either one of the ${many}`,
   );
 const timeLine = (note: string, one: string, after: string): Line =>
-  line(`Tous les ${note}`, '', after, `Every ${one}`, `Each ${one}`);
+  line(`Tous les ${note}`, '', after, `Every ${one}`, `Each ${one}`, `Every single ${one}`);
 const named = (l: Line, noun: string): Line => ({ ...l, note: `${l.note} (nom : ${noun})` });
 
 const DET_DOC: readonly (readonly Line[])[] = [
@@ -507,7 +525,7 @@ const distributiveSkill: Skill = {
   version: 1,
   lesson: {
     memo: [
-      'Les **déterminants distributifs** both et either parlent de deux éléments : les deux, ou l’un des deux.',
+      'Parmi les **déterminants distributifs**, both (les deux) et either (l’un des deux) parlent de deux éléments.',
       'Après both, écris le nom et le verbe au **pluriel** ; après either, au **singulier**.',
       'every et each veulent dire « tous » : nom au singulier, sans autre déterminant devant.',
     ],
@@ -541,8 +559,8 @@ const distributiveSkill: Skill = {
         ]),
       (r) =>
         write(r, DET_L4, 'Compte les éléments, puis regarde si le nom est au pluriel.', [
-          'Lis le sens demandé : deux éléments, ou tout un groupe ?',
-          'Regarde le nom et le verbe : pluriel ou singulier ?',
+          'Retiens : both pour les deux, either pour l’un des deux, every ou each pour chacun.',
+          'Regarde le nom et le verbe : seul both demande le pluriel.',
         ]),
       (r) =>
         documentTask(r, oneOfEach(r, DET_DOC), {
@@ -689,6 +707,8 @@ const BODIES: readonly (readonly [string, string, string, string])[] = [
   ['an athlete with long limbs', 'long', 'limb', 'athlete'],
   ['a child with a strong will', 'strong', 'will', 'child'],
 ];
+/** Autres écritures justes pour « aux cheveux roux ». */
+const RED_HEAD = ['red-headed', 'redheaded'] as const;
 /** [description, âge en lettres, âge en chiffres, nom]. */
 const AGES: readonly (readonly [string, string, string, string])[] = [
   ['a tree that is four hundred years old', 'four-hundred', '400', 'tree'],
@@ -699,7 +719,7 @@ const AGES: readonly (readonly [string, string, string, string])[] = [
 const COMPOUND_L4: readonly Write[] = [
   ...BODIES.map(([description, before, part, noun]) => ({
     prompt: `Écris l’adjectif composé qui résume « ${description} » : « Look at the … ${noun}. »`,
-    accepted: [`${before}-${edOf(part)}`],
+    accepted: [`${before}-${edOf(part)}`, ...(before === 'red' ? RED_HEAD : [])],
     traps: [
       wrong(`${before}-${part}`, WHY_ED),
       wrong(`${before} ${edOf(part)}`, WHY_HYPHEN),
@@ -731,7 +751,7 @@ const COMPOUND_DOC: readonly (readonly Line[])[] = [
     line('a break of ten minutes', 'Then we have a ', ' break.', ...measureForms('ten', '10', ['minute'])),
   ],
   [
-    line('a guide with red hair', 'Look for the ', ' guide.', 'red-haired'),
+    line('a guide with red hair', 'Look for the ', ' guide.', 'red-haired', ...RED_HEAD),
     line('a driver with a bald head', 'Say hello to the ', ' driver.', 'bald-headed'),
     line('a dog with brown eyes', 'The farmer has a ', ' dog.', 'brown-eyed'),
   ],
@@ -776,7 +796,7 @@ const compoundSkill: Skill = {
     memo: [
       'Un **adjectif composé** réunit plusieurs mots, souvent avec un **tiret**, devant le nom.',
       'Avec un âge ou une mesure, l’unité reste au **singulier** : a two-week holiday.',
-      'Pour décrire une partie du corps, ajoute -ed à son nom : a bare-footed runner.',
+      'Pour décrire le corps ou le caractère, ajoute -ed au nom : a kind-hearted man.',
     ],
     source: reference('les adjectifs composés'),
     sources: [PROG, C1, MODIF, ADJ],
@@ -784,7 +804,7 @@ const compoundSkill: Skill = {
   sens: [
     sens(
       'usage',
-      'En anglais, un âge, une mesure ou un prix peuvent se placer devant un nom pour le préciser.',
+      'En anglais, un âge, une mesure ou une valeur peuvent se placer devant un nom pour le préciser.',
       C1,
       'Measurements, ages and values can also be used as noun modifiers.',
     ),
@@ -818,7 +838,7 @@ const compoundSkill: Skill = {
           hint: 'Pour chaque note : mesure, corps, âge ou qualité ? Pense aux tirets.',
           how: [
             'Relie les mots utiles de la note par des tirets.',
-            'Vérifie la fin : unité au singulier, -ed pour le corps, -ing ou -ed selon le sens.',
+            'Vérifie la fin : -ing pour qui travaille ou a une allure, -ed pour le corps, le caractère ou le vécu.',
           ],
         }),
     ]),
@@ -836,11 +856,60 @@ const WHY_UNRELATED = 'Ce mot n’a pas le lien de sens demandé. Traduis-le dan
 
 /** [relation, mot, réponse, autres propositions, piège de sens (inverse ou trop proche) s’il y en a un]. */
 type Row = readonly [Relation, string, string, readonly string[], string?];
+/** Sens en français, rappelé dans les explications. */
+const FRENCH: Readonly<Record<string, string>> = {
+  'very big': 'très grand',
+  'very small': 'très petit',
+  'very bad': 'très mauvais',
+  'very sure': 'très sûr',
+  'very tasty': 'très bon au goût',
+  huge: 'énorme',
+  enormous: 'énorme',
+  tiny: 'minuscule',
+  awful: 'affreux',
+  terrible: 'affreux',
+  disgusting: 'dégoûtant',
+  dreadful: 'épouvantable',
+  delicious: 'délicieux',
+  certain: 'sûr',
+  wonderful: 'merveilleux',
+  splendid: 'superbe',
+  excellent: 'excellent',
+  perfect: 'parfait',
+  quiet: 'calme',
+  noisy: 'bruyant',
+  urban: 'de la ville',
+  rural: 'de la campagne',
+  real: 'réel',
+  virtual: 'virtuel',
+  lonely: 'qui se sent seul',
+  popular: 'apprécié de beaucoup de gens',
+  freedom: 'la liberté',
+  constraint: 'la contrainte',
+  separation: 'la séparation',
+  union: 'l’union',
+  'call off': 'annuler',
+  cancel: 'annuler',
+  'look into': 'enquêter sur',
+  investigate: 'enquêter sur',
+  'put up with': 'supporter',
+  tolerate: 'tolérer, supporter',
+  'turn into': 'devenir',
+};
+const french = (word: string) => {
+  const found = FRENCH[word];
+  if (!found) throw new Error(`sens français manquant : ${word}`);
+  return found;
+};
 const rows = (list: readonly Row[]): Choose[] =>
   list.map(([relation, word, right, others, near]) => ({
     prompt: `Choisis ${asked(relation, word)}.`,
     right,
     wrong: [...(near ? [wrong(near, WHY_NEAR[relation])] : []), ...others.map((w) => wrong(w, WHY_UNRELATED))],
+    how: [
+      `Cherche un sens ${relation === 'synonyme' ? 'voisin' : 'contraire'} de « ${word} » (${french(word)}).`,
+      `Retiens que « ${right} » veut dire « ${french(right)} ».`,
+    ],
   }));
 
 const SENSE_L1 = rows([
@@ -890,6 +959,10 @@ const SENSE_L3: readonly Write[] = LETTER.map(([relation, word, accepted]) => ({
   prompt: `Écris en un mot ${asked(relation, word)}. Première lettre : « ${at(accepted, 0).charAt(0)} ».`,
   accepted,
   traps: [wrong(word, 'C’est le mot de départ : cherche un autre mot.')],
+  how: [
+    `Retiens que « ${word} » veut dire « ${french(word)} ».`,
+    'Cherche un mot anglais qui commence par la lettre donnée.',
+  ],
 }));
 
 /** [mot, réponses]. */
@@ -899,18 +972,22 @@ export const PREFIXED: readonly (readonly [string, readonly string[]])[] = [
   ['satisfied', ['dissatisfied', 'unsatisfied']],
   ['regular', ['irregular']],
   ['legal', ['illegal']],
-  ['social', ['antisocial', 'anti-social', 'unsocial', 'unsociable']],
+  ['social', ['antisocial', 'anti-social', 'unsocial', 'unsociable', 'asocial', 'nonsocial', 'non-social']],
   ['recognisable', ['unrecognisable', 'unrecognizable']],
 ];
 const PREFIXES = ['un', 'in', 'im', 'il', 'ir', 'dis'] as const;
 const SENSE_L4: readonly Write[] = PREFIXED.map(([word, accepted]) => ({
   prompt: `Écris l’antonyme de « ${word} » en ajoutant un préfixe au début.`,
   accepted,
+  how: [
+    `Retiens qu’avec « ${word} », le préfixe du cours est ${at(accepted, 0).slice(0, -word.length)}-.`,
+    'Écris ce préfixe collé devant le mot entier.',
+  ],
   traps: [
     wrong(word, 'C’est le mot de départ : ajoute un préfixe.'),
     ...PREFIXES.map((p) => `${p}${word}`)
-      // « dissocial » existe comme terme savant : ni attendu, ni commenté.
-      .filter((w) => !accepted.includes(w) && w !== 'dissocial')
+      // « dissocial » et « irrecognisable » sont des formes savantes ou rares : ni attendues, ni commentées.
+      .filter((w) => !accepted.includes(w) && w !== 'dissocial' && w !== 'irrecognisable')
       .map((w) => wrong(w, 'Ce préfixe ne va pas avec ce mot : chaque mot a le sien.')),
   ],
 }));
