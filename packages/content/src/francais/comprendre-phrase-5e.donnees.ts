@@ -152,10 +152,6 @@ export const FAITS_COMPRENDRE_5E: readonly Fait[] = [
   ),
   gram('juxta-cause', 'd’une idée de causalité : Le vent se lève, il va pleuvoir'),
   gram('donc', 'le mot donc n’est pas une conjonction de coordination, mais fonctionne comme un adverbe'),
-  fait('academie-parataxe')(
-    'parataxe',
-    'Construction syntaxique juxtaposant des propositions, des phrases, sans mot de liaison exprimant une coordination ou une subordination.',
-  ),
   fait('academie-mais')(
     'mais',
     'Permet d’opposer deux termes ou deux membres de phrase pour introduire une restriction, une objection, une explication',
@@ -1089,7 +1085,7 @@ export const COMPLEXES_PIEGES: readonly Analyse[] = [
   an('Le peintre veut finir la fresque avant que la nuit tombe.', 'veut|tombe', 'le peintre|la nuit'),
   an('Les marins ont hissé la voile et quittent le port.', 'ont hissé|quittent', 'les marins|les marins'),
   an('Tu restes ici ou tu viens avec nous.', 'restes|viens', 'tu|tu'),
-  an('Le musée est fermé, nous marchons dans le parc.', 'est|marchons', 'le musée|nous'),
+  an('Le musée est vide, nous marchons dans le parc.', 'est|marchons', 'le musée|nous'),
 ];
 
 export const NON_VERBALES: readonly Analyse[] = [

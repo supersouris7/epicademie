@@ -861,7 +861,6 @@ export const SOURCES: readonly Source[] = [
   academie5e('deux-points', 'deux-points'),
   academie5e('guillemet', 'guillemet'),
   academie5e('parenthese', 'parenthèse'),
-  academie5e('parataxe', 'parataxe'),
   academie5e('mais', 'mais'),
   academie5e('point', 'point'),
 ];

@@ -103,7 +103,9 @@ function manipulation({ c, groupe, fonction }: Cible): [string, string] {
     case 'COI':
       return [
         `Pose « ${c.verbe} ${c.question ?? ''} » : « ${groupe} » répond.`,
-        `Repère la préposition dans « ${c.preposition ?? ''} » : le verbe en a besoin.`,
+        ['à', 'de'].includes(c.preposition ?? '')
+          ? `Repère la préposition « ${c.preposition ?? ''} » : le verbe en a besoin.`
+          : `Repère la préposition cachée dans « ${c.preposition ?? ''} » : le verbe en a besoin.`,
       ];
     default:
       return [
@@ -232,14 +234,21 @@ const MOT_QUESTION: Readonly<Record<Circonstance, string>> = {
   cause: 'pourquoi',
   manière: 'comment',
 };
+/** Prépositions qui ne se lisent pas telles quelles dans le premier mot du groupe. */
+const PREPOSITIONS_CACHEES: Readonly<Record<string, string>> = {
+  au: '« à » (cachée dans « au »)',
+  près: '« près de » (dans « près du »)',
+};
 /** Ce que le premier mot du groupe dit de sa nature. */
 function indiceNature({ groupe, nature }: Complement): string {
   const premier = groupe.split(' ')[0] ?? groupe;
   switch (nature) {
     case 'groupe nominal':
       return `« ${premier} » est un déterminant devant un nom`;
-    case 'groupe prépositionnel':
-      return `la préposition « ${/^à cause de /i.test(groupe) ? groupe.slice(0, 10) : premier} » ouvre le groupe`;
+    case 'groupe prépositionnel': {
+      const mot = /^à cause de /i.test(groupe) ? groupe.slice(0, 10) : premier;
+      return `la préposition ${PREPOSITIONS_CACHEES[mot] ?? `« ${mot} »`} ouvre le groupe`;
+    }
     case 'adverbe':
       return 'un seul mot, invariable';
     default:
@@ -295,10 +304,7 @@ function circonstanciensDraft(rng: Rng, level: Level): QuestionDraft {
       return saisie(
         avecVirgule(p.texte, c.groupe),
         [
-          [
-            autre.groupe,
-            `Ce groupe indique ${autre.type === 'cause' ? 'la cause' : `le complément de ${autre.type}`}.`,
-          ],
+          [autre.groupe, `Ce groupe est le complément de ${autre.type}.`],
           [p.texte, 'Écris seulement le groupe demandé, pas toute la phrase.'],
         ],
         {
@@ -352,7 +358,7 @@ const preposition = (g: GroupeNominal) => g.complement.split(' ')[0] ?? '';
 /** Le lien du groupe entier avec le verbe. */
 const lienVerbe = ({ groupe, fonction, verbe, il }: Insere) =>
   fonction === 'sujet'
-    ? `Remplace tout le groupe par « ${il ?? ''} » : il commande l’accord de « ${verbe} ».`
+    ? `Remplace tout le groupe par « ${il ?? ''} » : ce groupe commande l’accord de « ${verbe} ».`
     : `Pose « ${verbe} quoi » : tout le groupe de « ${groupe.nom} » répond, sans préposition.`;
 
 function groupeNominalDraft(rng: Rng, level: Level): QuestionDraft {
@@ -426,7 +432,9 @@ function groupeNominalDraft(rng: Rng, level: Level): QuestionDraft {
           etapes: [
             `Garde « ${g.det} » et « ${g.nom} » : « ${g.nom} » est le noyau.`,
             `Observe « ${g.adjectif} » : un adjectif relié au nom sans préposition.`,
-            `Repère « ${g.complement} » : ce groupe commence par la préposition « ${preposition(g)} ».`,
+            preposition(g) === 'du'
+              ? `Repère « ${g.complement} » : la préposition « de » est cachée dans « du ».`
+              : `Repère « ${g.complement} » : ce groupe commence par la préposition « ${preposition(g)} ».`,
           ],
         },
       );
@@ -465,7 +473,6 @@ const WHY_CLASSE: Readonly<Record<ClasseMot, string>> = {
   'conjonction de subordination': 'Ce mot introduit une proposition subordonnée.',
   'conjonction de coordination': 'Ce mot relie deux éléments sur le même plan : mais, ou, et, or, ni, car.',
 };
-const METHODE_MOT = 'Regarde ce qui suit le mot dans la phrase.';
 
 interface MotVu {
   readonly texte: string;
@@ -519,7 +526,7 @@ function motsDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: `Dans « ${x.texte} », quelle est la classe de « ${x.mot} » ?`,
           hint: 'Observe si le mot introduit un nom, un verbe conjugué ou précise une action.',
-          etapes: [METHODE_MOT, appliquer(WHY_CLASSE[classe])],
+          etapes: [`Observe : ${x.preuve}.`, appliquer(WHY_CLASSE[classe])],
         },
       );
     }
@@ -583,7 +590,7 @@ function motsDraft(rng: Rng, level: Level): QuestionDraft {
               lignes.map((x) => x.preuve),
               2,
             ),
-            `Cherche à la ligne ${n} le mot placé juste avant « ${cible.subordonnee} ».`,
+            `Cherche à la ligne ${n} ce qui est placé juste avant « ${cible.subordonnee} ».`,
           ],
         },
       );
@@ -679,7 +686,7 @@ function detProDraft(rng: Rng, level: Level): QuestionDraft {
           aEcrire(
             `Nom remplacé par « ${r.mot} » devant « ${r.suivant} » (ligne ${r.ligne}) :`,
             r.nom,
-            ...['le', 'la', 'les'].map((d) => `${d} ${r.nom}`),
+            ...(r.nom.endsWith('s') ? ['les', 'des', 'plusieurs'] : ['le', 'la']).map((d) => `${d} ${r.nom}`),
           ),
         ],
         {
@@ -715,7 +722,6 @@ const FAIT_FAMILLE: Readonly<Record<Famille, string>> = {
   indéfini: 'ne dit pas précisément qui',
 };
 const raisonPronom = (p: Pick<Pronom, 'pronom' | 'famille'>) => `« ${p.pronom} » ${FAIT_FAMILLE[p.famille]}`;
-const METHODE_PRONOM = 'Cherche les mots qui tiennent la place d’un groupe nominal.';
 const familleAccent = (f: Famille) => `pronom ${f}`;
 
 function pronomsDraft(rng: Rng, level: Level): QuestionDraft {
@@ -729,7 +735,7 @@ function pronomsDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: `Dans « ${p.texte} », quelle sorte de pronom est « ${p.pronom} » ?`,
           hint: 'Demande-toi si le mot désigne une personne, montre, ou reste vague.',
-          etapes: [METHODE_PRONOM, appliquer(WHY_FAMILLE[p.famille])],
+          etapes: [`Observe : ${raisonPronom(p)}.`, appliquer(WHY_FAMILLE[p.famille])],
         },
       );
     }
@@ -744,7 +750,7 @@ function pronomsDraft(rng: Rng, level: Level): QuestionDraft {
       return qcm(rng, bon, [...autres, [det, 'Ce mot introduit un nom : c’est un déterminant.']], {
         prompt: `Quel mot est un pronom ${famille} ?`,
         hint: 'Écarte d’abord le mot qui doit être suivi d’un nom.',
-        etapes: ['Essaie chaque mot seul devant un verbe.', appliquer(WHY_FAMILLE[famille])],
+        etapes: [`Observe : ${raisonPronom({ pronom: bon, famille })}.`, appliquer(WHY_FAMILLE[famille])],
       });
     }
     case 3: {
@@ -757,7 +763,7 @@ function pronomsDraft(rng: Rng, level: Level): QuestionDraft {
         prompt: `Écris le pronom ${famille} de cette phrase.`,
         figure: texte([p.texte]),
         hint: 'La phrase contient deux pronoms de familles différentes.',
-        etapes: [METHODE_PRONOM, appliquer(WHY_FAMILLE[famille])],
+        etapes: [`Observe : ${raisonPronom({ pronom: reponse, famille })}.`, appliquer(WHY_FAMILLE[famille])],
       });
     }
     case 4: {
@@ -789,7 +795,12 @@ function pronomsDraft(rng: Rng, level: Level): QuestionDraft {
       return completer(
         [
           ...lignes.map((a, i) => aChoisir(`Ligne ${i + 1}, « ${a.pronom} » : pronom`, FAMILLES, a.famille)),
-          aEcrire(`À la ligne ${n}, « ${cible.pronom} » reprend le groupe`, cible.antecedent, noyau),
+          aEcrire(
+            `À la ligne ${n}, « ${cible.pronom} » reprend le groupe`,
+            cible.antecedent,
+            noyau,
+            ...(cible.antecedent.startsWith('des ') ? [`les ${noyau}`] : []),
+          ),
         ],
         {
           prompt: `Lis le texte. Choisis la famille de chaque pronom cité, puis écris le groupe repris à la ligne ${n}.`,

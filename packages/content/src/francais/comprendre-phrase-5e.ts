@@ -125,6 +125,9 @@ const CHERCHE: Readonly<Record<Emploi, string>> = {
   liees: 'deux propositions complètes',
 };
 
+/** Entre guillemets, sauf si le texte en contient déjà (jamais de guillemets imbriqués). */
+const citer = (t: string, sinon = t): string => (t.includes('«') ? sinon : `« ${t} »`);
+
 function ponctuationDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
     case 1: {
@@ -138,9 +141,9 @@ function ponctuationDraft(rng: Rng, level: Level): QuestionDraft {
         info.role,
         pickN(rng, autres, 2).map((x) => [SIGNES[x].role, `Ce rôle est celui ${duNom(SIGNES[x].nom)}.`] as const),
         {
-          prompt: `Quel est le rôle ${duNom(info.nom)} « ${info.symbole} » ?`,
+          prompt: `Quel est le rôle ${duNom(info.nom)} ${citer(info.symbole, `(${info.symbole})`)} ?`,
           hint: 'Imagine une phrase écrite avec ce signe.',
-          etapes: [`Lis cet exemple : « ${EXEMPLES[s].texte} »`, `Observe : ${EXEMPLES[s].preuve}.`],
+          etapes: [`Lis cet exemple : ${citer(EXEMPLES[s].texte)}`, `Observe : ${EXEMPLES[s].preuve}.`],
         },
       );
     }
@@ -845,7 +848,6 @@ export const F5_PHRASE: readonly Skill[] = [
       'juxtaposition',
       'juxta-cause',
       'coordination',
-      'parataxe',
       'mais',
       'car',
       'et',

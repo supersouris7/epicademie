@@ -274,7 +274,7 @@ export const DELICATES: readonly Delicate[] = [
   ),
   de(
     ['sujet', 'Que prépare ta voisine ?', 'ta voisine', 'prépare', 'Que'],
-    '« elle » remplace « ta voisine » devant « prépare »',
+    '« elle » peut remplacer « ta voisine », sujet de « prépare »',
     'Remplace « ta voisine » par « elle » : « Que prépare-t-elle ».',
     'Encadre ce groupe : « C’est ta voisine qui prépare ».',
   ),
@@ -317,7 +317,7 @@ export const DELICATES: readonly Delicate[] = [
   de(
     ['COD', 'Cette nouvelle nous surprend.', 'nous', 'surprend', 'Cette nouvelle'],
     '« nous » complète « surprend » sans préposition',
-    'Pose « la nouvelle surprend qui » : « nous » répond.',
+    'Pose « cette nouvelle surprend qui » : « nous » répond.',
     'Remarque : « nous » est devant le verbe, sans préposition.',
   ),
   de(
@@ -335,7 +335,7 @@ export const DELICATES: readonly Delicate[] = [
   de(
     ['COI', 'Le gardien te parle.', 'te', 'parle', 'Le gardien'],
     '« te » veut dire « à toi »',
-    'Remplace « te » par « à toi » : « Le gardien parle à toi ».',
+    'Remplace « te » par « à quelqu’un » : « Le gardien parle à quelqu’un ».',
     'Remarque : la préposition « à » est cachée dans « te ».',
   ),
 ];
@@ -737,7 +737,7 @@ export const PAIRES: readonly Paire[] = [
     ['Le', 'facteur', 'déterminant'],
     ['le', 'salue', 'pronom'],
     'Regarde « facteur » : c’est un nom, que « Le » annonce.',
-    'Regarde « salue » : c’est un verbe, « le » remplace un homme.',
+    'Regarde « salue » : c’est un verbe, « le » remplace une personne.',
   ),
   pa(
     'Leur chien leur obéit.',
@@ -1031,7 +1031,7 @@ export const DEUX_PRONOMS: readonly DeuxPronoms[] = [
   dp('Tu connais quelqu’un.', { personnel: 'Tu', indéfini: 'quelqu’un' }),
   dp('Plusieurs lui écrivent.', { indéfini: 'Plusieurs', personnel: 'lui' }),
   dp('Celui-ci nous plaît.', { démonstratif: 'Celui-ci', personnel: 'nous' }),
-  dp('Ceci intéresse tout le monde, mais chacun hésite.', { démonstratif: 'Ceci', indéfini: 'chacun' }),
+  dp('Ceci intéresse les élèves, mais chacun hésite.', { démonstratif: 'Ceci', indéfini: 'chacun' }),
 ];
 
 export interface Reprise {
@@ -1072,7 +1072,7 @@ const complement = (t: string, remplace: string, pronom: string, faux: Reprise['
   remplace,
   pronom,
   faux,
-  pourquoiFaux: `Ce pronom ne convient pas pour « ${remplace} » : vérifie le nombre et la préposition « à ».`,
+  pourquoiFaux: `Ce pronom ne convient pas pour « ${remplace} » : vérifie le genre, le nombre et la préposition « à ».`,
   etapes: [`Observe : ${preuve}.`, 'Choisis le pronom complément qui se place devant le verbe.'],
 });
 export const REPRISES_PRONOMS: readonly Reprise[] = [
