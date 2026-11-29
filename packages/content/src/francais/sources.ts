@@ -72,6 +72,14 @@ const tlfiF610 = (id: string, word: string, path: string): Source => ({
 const CONSULTED_5E = '2026-11-29';
 const academie5e = (id: string, word: string): Source => ({ ...academie(id, word), consultedOn: CONSULTED_5E });
 
+/** Articles relevés pour les lots fr-5e-03 et fr-5e-04 (consultés le 29/11/2026). */
+const CONSULTED_F5 = '2026-11-29';
+const academieF5 = (id: string, word: string): Source => ({ ...academie(id, word), consultedOn: CONSULTED_F5 });
+const tlfiF5 = (id: string, word: string, path: string): Source => ({
+  ...tlfi(id, word, path),
+  consultedOn: CONSULTED_F5,
+});
+
 /** Sources de français (registre : `sources.ts` à la racine du paquet). */
 export const SOURCES: readonly Source[] = [
   {
@@ -895,4 +903,38 @@ export const SOURCES: readonly Source[] = [
     consultedOn: CONSULTED_5E,
   },
   academie5e('mais', 'mais'),
+  // Lots fr-5e-03 et fr-5e-04 : paroles rapportées, registres, oral et écrit, formes verbales.
+  academieF5('guillemet', 'guillemet'),
+  academieF5('incise', 'incise'),
+  academieF5('gosse', 'gosse'),
+  academieF5('copain', 'copain'),
+  academieF5('rigoler', 'rigoler'),
+  academieF5('rigolo', 'rigolo'),
+  academieF5('frousse', 'frousse'),
+  academieF5('gadoue', 'gadoue'),
+  academieF5('rafistoler', 'rafistoler'),
+  academieF5('bobo', 'bobo'),
+  academieF5('patraque', 'patraque'),
+  academieF5('raler', 'râler'),
+  academieF5('nuee', 'nuée'),
+  academieF5('nef', 'nef'),
+  academieF5('registre', 'registre'),
+  academieF5('boulot', 'boulot'),
+  academieF5('godasse', 'godasse'),
+  academieF5('roupiller', 'roupiller'),
+  academieF5('bagnole', 'bagnole'),
+  academieF5('coursier', 'coursier'),
+  {
+    ...academieF5('anterieur', 'antérieur'),
+    url: 'https://www.cnrtl.fr/definition/academie9/ant%C3%A9rieur/adjectif',
+  },
+  tlfiF5('bouquin', 'bouquin', 'bouquin'),
+  tlfiF5('courroux', 'courroux', 'courroux'),
+  tlfiF5('labeur', 'labeur', 'labeur'),
+  tlfiF5('discours', 'discours', 'discours'),
+  tlfiF5('deux-points', 'deux-points', 'deux-points'),
+  tlfiF5('tiret', 'tiret', 'tiret'),
+  tlfiF5('pas', 'pas (adverbe de négation)', 'pas/adverbe'),
+  tlfiF5('cela', 'cela, ça (pronom)', '%C3%A7a/pronom'),
+  tlfiF5('soutenu', 'soutenu', 'soutenu'),
 ];
