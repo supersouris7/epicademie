@@ -324,6 +324,11 @@ const REPRISES = [
   'fcm2-poesie',
   'fcm2-fable-morale',
   'fcm2-conte-merveilleux',
+  'vcm2-peuplement',
+  'vcm2-relations',
+  'vcm2-chaines-alimentaires',
+  'vcm2-actions-humaines',
+  'v6-decomposeurs',
 ];
 
 describe('détecteur : catalogue', () => {
