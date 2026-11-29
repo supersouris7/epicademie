@@ -281,7 +281,7 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
         steps: [
           'Trouve le nom noyau de chaque sujet.',
           `Observe chaque nom : ${lignes.map((x) => `« ${x.noyau} », ${categorie(x.genre, x.nombre)}`).join(' ; ')}.`,
-          'Donne ces marques au verbe, puis à l’adjectif.',
+          'Mets le verbe au bon nombre. Puis mets l’adjectif au bon genre et au bon nombre.',
           `Écris : **${reponses.map((r) => r.map((m) => [m].flat()[0]).join(' ')).join(', ')}**.`,
         ],
       };
@@ -517,7 +517,7 @@ function participeAvoirDraft(rng: Rng, level: Level): QuestionDraft {
       );
       return {
         prompt: c.placeAvant
-          ? `Mot à reprendre : « ${c.x.cod} ». Quelle phrase avec un pronom avant « avoir » est bien écrite ?`
+          ? `Le pronom reprend « ${c.x.cod} ». Quelle phrase est bien écrite ?`
           : `Le groupe « ${c.x.cod} » termine la phrase. Quelle phrase est bien écrite ?`,
         answer,
         traps,
@@ -691,8 +691,8 @@ export const FCM2_ACCORDS: readonly Skill[] = [
     title: 'Sujet inversé ou éloigné : accorder le verbe',
     memo: [
       'Pour accorder le verbe, cherche son sujet avec « qui est-ce qui ? ».',
-      '**Sujet inversé**, il suit le verbe : « au bout du quai attend le train ».',
-      'Sujet éloigné, trouve le **nom noyau** : « la grille des garages grince ».',
+      'Un **sujet inversé** suit le verbe : « au bout du quai siffle le train ».',
+      'Si le sujet est loin du verbe, trouve son **nom noyau** : « la grille des garages grince ».',
     ],
     factId: 'sujet-inverse-programme',
     faits: ['accord-verbe-gs'],
@@ -737,7 +737,7 @@ export const FCM2_ACCORDS: readonly Skill[] = [
     title: 'Avoir : le COD placé avant',
     memo: [
       'Avec avoir, le **participe passé** ne s’accorde jamais avec le sujet.',
-      'Il suit le **COD** placé avant : « la soupe, je l’ai bue ».',
+      'Il s’accorde avec le **COD** placé avant : « la soupe, je l’ai bue ».',
       'Avec le COD après, pas d’accord : « j’ai bu la soupe ».',
     ],
     factId: 'pp-avoir-programme',

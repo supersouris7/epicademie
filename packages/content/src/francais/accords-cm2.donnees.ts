@@ -579,13 +579,13 @@ export const FEMININS_RARES: readonly Forme[] = [
   duCm1('blanc', 'blance', ['Ici, le féminin se termine par **-che**.', '-c → -che']),
   duCm1('doux', 'douse', ['« doux » devient **douce**, avec un c.', '-x → -ce']),
   duCm1('beau', 'beaue', ['-eau devient **-elle**.', '-eau → -elle']),
-  duCm1('vieux', 'vieuse', ['« vieux » devient **vieille** : c’est à retenir.', '-eux → -eille']),
+  duCm1('vieux', 'vieuse', ['« vieux » devient **vieille** : c’est à retenir.', 'à retenir']),
   {
     ...fem(
       'frais',
       'fraîche',
       'fraise',
-      ['« frais » devient **fraîche** : c’est à retenir.', '-ais → -aîche'],
+      ['« frais » devient **fraîche** : c’est à retenir.', 'à retenir'],
       atteste('academie-frais', 'fraîche', 'FRAIS, FRAÎCHE'),
     ),
     // Orthographe rectifiée de 1990.
@@ -609,7 +609,7 @@ export const FEMININS_RARES: readonly Forme[] = [
     'fou',
     'folle',
     'foue',
-    ['« fou » devient **folle** : c’est à retenir.', '-ou → -olle'],
+    ['« fou » devient **folle** : c’est à retenir.', 'à retenir'],
     atteste(
       'academie-fou',
       'folle',
@@ -627,7 +627,7 @@ export const FEMININS_RARES: readonly Forme[] = [
     'loup',
     'louve',
     'loupe',
-    ['« loup » devient **louve** : c’est à retenir.', '-p → -ve'],
+    ['« loup » devient **louve** : c’est à retenir.', 'à retenir'],
     atteste('academie-loup', 'louve', 'Le loup, la louve, les louveteaux.'),
   ),
 ];
@@ -678,7 +678,7 @@ export const SENS_ACCORDS_CM2 = {
   },
   attribut: {
     type: 'usage',
-    text: 'Pour corriger ton texte, surveille surtout les accords, comme celui de l’attribut du sujet.',
+    text: 'Quand tu corriges ton texte, tu vérifies surtout les accords, comme celui de l’attribut du sujet.',
     source: PROGRAMME,
     citation:
       'Au cycle 3, la normalisation de son texte porte essentiellement sur l’accord dans le groupe nominal, l’accord du sujet avec le verbe et l’attribut du sujet.',
@@ -692,7 +692,7 @@ export const SENS_ACCORDS_CM2 = {
   },
   avoir: {
     type: 'usage',
-    text: 'Étudier la langue t’aide aussi quand tu améliores les textes que tu écris.',
+    text: 'Tu étudies aussi la langue quand tu améliores les textes que tu écris.',
     source: PROGRAMME,
     citation:
       'L’étude de la langue s’intègre aux activités de productions d’écrits : par exemple lors de gammes d’écriture, mais aussi lors des phases d’amélioration des textes.',
