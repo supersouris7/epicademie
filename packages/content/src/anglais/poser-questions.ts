@@ -41,6 +41,8 @@ const sens = (type: Sens['type'], text: string, factId: string): Sens => {
   if (!found) throw new Error(`fait inconnu : ${factId}`);
   return { type, text, source: found.sourceId, citation: found.quote };
 };
+/** Fin d’indice : rappelle la négation quand il faut répondre non. */
+const orNot = (yes: boolean) => (yes ? '' : ' et « ne… pas »');
 /** Bulle qui dit comment commencer puis finir une réponse courte. */
 const yesNo = (yes: boolean, verb: string, negated: string) =>
   yes ? `Commence par « Yes » et termine par « ${verb} ».` : `Commence par « No » et termine par « ${negated} ».`;
@@ -726,7 +728,7 @@ function doShortWrite(rng: Rng): QuestionDraft {
     prompt: `Réponds ${yes ? 'oui' : 'non'} par une réponse courte : « Do you ${h.en}? »`,
     answer: { kind: 'text', accepted: short(yes, 'I', yes ? ['do'] : ['don’t', 'do not']) },
     traps: shortTraps(yes, 'I'),
-    hint: 'Commence par oui ou non, puis « je ». Termine avec le mot de la question.',
+    hint: `Commence par oui ou non, puis « je ». Termine avec le mot de la question${orNot(yes)}.`,
     steps: [
       'Lis la question et repère son premier mot : « Do ».',
       'Mets « I » au milieu : il veut dire « je ».',
@@ -823,7 +825,7 @@ function doProduce(rng: Rng): QuestionDraft {
       },
       ...shortTraps(yes, who),
     ],
-    hint: 'Combien de personnes ? Es-tu l’une d’elles ? Choisis le bon pronom, puis reprends « do ».',
+    hint: `Combien de personnes ? Es-tu l’une d’elles ? Choisis le bon pronom, puis reprends « do »${orNot(yes)}.`,
     steps: [
       we
         ? `Compte les personnes : toi et ${mate.name}.`
@@ -1037,7 +1039,7 @@ function canWrite(rng: Rng): QuestionDraft {
     prompt: `Réponds ${yes ? 'oui' : 'non'} par une réponse courte : « Can you ${a.en}? »`,
     answer: { kind: 'text', accepted: short(yes, 'I', yes ? ['can'] : NOT_CAN) },
     traps: canShortTraps(yes, 'I'),
-    hint: 'Commence par oui ou non, puis « je ». Termine avec le mot de la question.',
+    hint: `Commence par oui ou non, puis « je ». Termine avec le mot de la question${orNot(yes)}.`,
     steps: [
       'Lis la question et repère son premier mot : « Can ».',
       'Mets « I » au milieu : il veut dire « je ».',
@@ -1095,7 +1097,7 @@ function canProduce(rng: Rng): QuestionDraft {
       },
       ...canShortTraps(yes, kid.he),
     ],
-    hint: `Remplace ${kid.name} par « he » (garçon) ou « she » (fille). Puis reprends le premier mot de la question.`,
+    hint: `Remplace ${kid.name} par « he » (garçon) ou « she » (fille). Puis reprends le premier mot de la question${orNot(yes)}.`,
     steps: [`Remplace « ${kid.name} » par « ${kid.he} ».`, yesNo(yes, 'can', 'can’t'), `Écris **${good}.**`],
   };
 }
