@@ -205,4 +205,13 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'acm2-heure', version: 2, lot: 'rp-an-cm2-03', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'acm2-routine', version: 2, lot: 'rp-an-cm2-03', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'acm2-frequence', version: 2, lot: 'rp-an-cm2-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-ecole', version: 2, lot: 'rp-an-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-nourriture', version: 2, lot: 'rp-an-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-some', version: 2, lot: 'rp-an-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-animaux', version: 2, lot: 'rp-an-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-id-like', version: 2, lot: 'rp-an-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-mots-interrogatifs', version: 2, lot: 'rp-an-cm2-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-how-old-many', version: 2, lot: 'rp-an-cm2-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-do-you', version: 2, lot: 'rp-an-cm2-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-can-you', version: 2, lot: 'rp-an-cm2-05', date: '2026-11-29', verdict: 'ok' },
 ];
