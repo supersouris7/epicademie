@@ -93,9 +93,9 @@ const libreExpression: Notion = {
   programme: PROGRAMME,
   credit: CREDIT,
   memo: [
-    'La **liberté d’expression** est ton droit de donner ton **opinion** : parler, écrire, dessiner.',
-    'La **DDHC** la protège à l’article 11, et la **loi** fixe des limites : ne nuis pas à **autrui**.',
-    'Même avec un **pseudonyme**, un **réseau social** n’est pas un espace de **non-droit** !',
+    'La **liberté d’expression** est ton droit de donner ton **opinion** ; l’article 11 de la **DDHC** la protège.',
+    'Son article 4 dit de ne pas nuire à **autrui** ; la loi de 1881 encadre la **liberté de la presse**.',
+    'Avec un **pseudonyme** (faux nom) ou dans l’**anonymat** (sans nom), la loi reste : un **réseau social** n’est pas un espace de **non-droit** !',
   ],
   sens: [
     {
@@ -148,12 +148,12 @@ const libreExpression: Notion = {
       ),
     },
     {
-      q: 'D’après la DDHC, la liberté permet de faire tout ce qui ne fait pas quoi ?',
-      a: 'nuire à autrui',
+      q: 'Complète : d’après la DDHC, on peut faire tout ce qui…',
+      a: 'ne nuit pas à autrui',
       wrong: [
-        w('plaisir au plus fort', 'La force ne donne pas plus de liberté : chacun a les mêmes droits.'),
-        w('de bruit dans la maison', 'La Déclaration ne parle pas de bruit : elle parle de tort aux autres.'),
-        w('rire ses amis', 'Une moquerie qui fait rire peut blesser quelqu’un.'),
+        w('plaît au plus fort', 'La force ne donne pas plus de liberté : chacun a les mêmes droits.'),
+        w('fait rire ses amis', 'Une moquerie qui fait rire peut blesser quelqu’un.'),
+        w('se fait en cachette', 'Se cacher ne rend pas une action permise : regarde si elle fait du tort.'),
       ],
       gap: ['La liberté, c’est pouvoir faire tout ce qui ne ', ' pas à autrui.', ['nuit']],
       quote: ART4,
@@ -407,7 +407,7 @@ const libreExpression: Notion = {
       ],
       qs: [
         {
-          q: 'Écris le mot de la leçon qui veut dire « ce qu’Inaya pense ».',
+          q: 'Son dessin dit son avis. Écris le mot de la leçon qui veut dire « avis ».',
           accepted: ['opinion', 'une opinion', 'son opinion', 'l’opinion', 'point de vue', 'son point de vue'],
           traps: [
             piege('loi', 'Une loi est une règle pour tout le pays, pas l’avis d’Inaya.'),
@@ -456,7 +456,7 @@ const libreInformation: Notion = {
   credit: CREDIT,
   sources: [VP_PRESSE.id],
   memo: [
-    'La **liberté de l’information** : tu peux recevoir et partager des **informations**.',
+    'La **liberté de l’information** : tu peux recevoir et partager des **informations** ; les articles 13 et 17 de la **Convention des droits de l’enfant** touchent à tes libertés.',
     'La **liberté de la presse** protège le travail des **journalistes** ; la loi de 1881 rend libres **imprimerie** et **librairie**.',
     'En **démocratie**, chacun doit pouvoir accéder à une information **fiable** et **vérifiée**.',
   ],
@@ -642,7 +642,7 @@ const libreInformation: Notion = {
       quote: ARTICLES_CIDE,
       ...guide(
         'Rappelle-toi les deux numéros qui vont ensemble.',
-        'Pense au nombre qui vient quatre après le treizième.',
+        'Relis la leçon : elle cite la Convention avec deux numéros.',
       ),
     },
     {
@@ -818,9 +818,9 @@ const verifierInformation: Notion = {
   sens: [
     {
       type: 'usage',
-      text: 'Pouvoir accéder à une information fiable et vérifiée est essentiel en démocratie.',
-      source: 'emc-2024',
-      citation: FIABLE,
+      text: 'Quand une nouvelle t’étonne en ligne, la vérifier avec plusieurs sources est important.',
+      source: CYCLE4.id,
+      citation: RECOUPEMENT,
     },
   ],
   faits: [
@@ -934,7 +934,7 @@ const verifierInformation: Notion = {
       ],
       gap: [
         'Un réseau indépendant de ',
-        ' de faits aide à contrôler les nouvelles.',
+        ' de faits (nom formé sur « vérifier ») aide à contrôler les nouvelles.',
         ecritures('vérificateurs', 'vérificatrices'),
       ],
       quote: VERIFICATEURS,
@@ -1042,20 +1042,8 @@ const verifierInformation: Notion = {
       ],
       qs: [
         {
-          q: 'Écris ce qui manque à ce message pour qu’on puisse le contrôler.',
-          accepted: ecritures(
-            'preuve',
-            'preuves',
-            'une preuve',
-            'des preuves',
-            'de preuves',
-            'de preuve',
-            'source',
-            'une source',
-            'des sources',
-            'de source',
-            'de sources',
-          ),
+          q: 'Il manque à ce message des… Écris le mot formé sur « prouver ».',
+          accepted: ecritures('preuve', 'preuves', 'une preuve', 'des preuves', 'de preuves', 'de preuve'),
           traps: [
             piege('photo', 'Il y a une photo : mais elle ne montre pas que c’est vrai.'),
             piege('prénom', 'Un prénom seul ne permettrait pas de contrôler la nouvelle.'),
@@ -1130,7 +1118,7 @@ const verifierInformation: Notion = {
       ],
       qs: [
         {
-          q: 'Écris le nom donné aux personnes de cette équipe : des… de faits.',
+          q: 'Écris le nom donné aux personnes de cette équipe : des… de faits (nom formé sur « vérifier »).',
           accepted: ecritures('vérificateurs', 'vérificatrices'),
           traps: [
             piege('inventeurs', 'L’équipe n’invente rien : elle contrôle.'),
@@ -1171,8 +1159,8 @@ const lesSources: Notion = {
   sources: [CYCLE3.id],
   memo: [
     'La **source**, c’est d’où vient une **information** : une personne, un journal, un livre, un site.',
-    'Cherche son **origine**, puis compare plusieurs sources **fiables** avant de la croire.',
-    'La loi de 1881 protège le **secret des sources** ; elle punit les fausses nouvelles troublant la **paix publique**.',
+    'Cherche son **origine**, puis pense à **recouper** : compare plusieurs sources **fiables**.',
+    'La loi de 1881 protège le **secret des sources** ; diffuser exprès de fausses nouvelles qui troublent la **paix publique** est puni.',
   ],
   sens: [
     {
@@ -1249,7 +1237,7 @@ const lesSources: Notion = {
         w('le droit de voler des documents', 'La loi ne permet pas de voler.'),
         w('l’obligation de dire qui leur a parlé', 'C’est le contraire : ils peuvent garder ce secret.'),
       ],
-      gap: ['La loi protège le ', ' des sources des journalistes.', ['secret']],
+      gap: ['La loi protège le ', ' des sources des journalistes (mot qui commence par « se »).', ['secret']],
       quote: SECRET,
       from: LOI_1881,
       ...guide(
@@ -1336,6 +1324,7 @@ const lesSources: Notion = {
       q: 'Un journaliste ne dit pas qui l’a informé. La loi protège le… des sources. Écris le mot.',
       accepted: ['secret', 'le secret'],
       traps: [
+        piege('nom', 'Le nom est ce qui reste caché. Cherche le mot pour cette protection.'),
         piege('partage', 'Partager, c’est le contraire de garder caché.'),
         piege('nombre', 'Le nombre de sources ne dit pas qu’elles restent cachées.'),
       ],
@@ -1430,9 +1419,10 @@ const lesSources: Notion = {
       ],
       qs: [
         {
-          q: 'En taisant ce nom, Inès utilise une protection de la loi. Complète : le… des sources.',
+          q: 'Inès ne dit pas ce nom : la loi protège ce choix. Complète : le… des sources.',
           accepted: ['secret', 'le secret'],
           traps: [
+            piege('nom', 'Le nom est ce qu’Inès garde caché. Cherche le mot pour cette protection.'),
             piege('partage', 'Inès ne partage pas le nom : elle le garde pour elle.'),
             piege('nombre', 'La question porte sur le nom gardé caché.'),
           ],
