@@ -147,6 +147,8 @@ describe('anglais 4e : comparer', () => {
     accepts(less, 'not as fast as', 'not so fast as');
     refuses(less, 'as fast as', 'not as faster as', 'faster than');
     const same = find('a4-as-as', 4, 'both thirteen');
+    // Sans l’adjectif imposé, « as young as » serait aussi juste.
+    expect(same.prompt).toContain('et « old »');
     accepts(same, 'as old as');
     refuses(same, 'not as old as', 'older than');
   });

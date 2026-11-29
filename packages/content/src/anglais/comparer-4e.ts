@@ -221,7 +221,8 @@ function comparativeDocument(rng: Rng): QuestionDraft {
     steps: [
       'Cherche dans la fiche la valeur liée à chaque adjectif.',
       'Compare les deux nombres et choisis l’élément qui convient.',
-      `Écris chaque comparatif. Retiens : **${solution(blanks)}**`,
+      'Ajoute -er à un adjectif court, ou place more devant un long.',
+      `Vérifie chaque phrase. Retiens : **${solution(blanks)}**`,
     ],
   };
 }
@@ -357,14 +358,15 @@ function superlativeDocument(rng: Rng): QuestionDraft {
     ' is ',
   ]);
   return {
-    prompt: `Lis la fiche. Choisis le numéro un, puis écris le superlatif de : ${rows.map((r) => r.adjective).join(', ')}.`,
+    prompt: `Lis la fiche. Choisis le numéro un, puis écris avec the le superlatif de : ${rows.map((r) => r.adjective).join(', ')}.`,
     figure,
     answer: cloze([...parts, ` of all (${at(rows, rows.length - 1).adjective}).`], blanks),
     hint: 'Pour chaque phrase, compare les trois valeurs. Puis transforme l’adjectif.',
     steps: [
       'Cherche dans la fiche les trois valeurs liées à chaque adjectif.',
       'Compare les nombres et choisis le numéro un.',
-      `Écris chaque superlatif avec the. Retiens : **${solution(blanks)}**`,
+      'Ajoute -est à un adjectif court, ou place most devant un long.',
+      `Garde the devant chaque superlatif. Retiens : **${solution(blanks)}**`,
     ],
   };
 }
@@ -376,7 +378,7 @@ const superlative: Skill = {
   version: 1,
   lesson: {
     memo: [
-      'Le **superlatif** désigne le numéro un d’un groupe, avec the (le, la).',
+      'Le **superlatif** désigne le numéro un d’un groupe, comme « le plus rapide », avec the.',
       'Un **adjectif** court prend -est, un long prend most : the shortest, the most careful.',
       'Formes spéciales : the best (good), the worst (bad), the farthest ou the furthest (far).',
     ],
@@ -571,7 +573,7 @@ function equalRewrite(rng: Rng): QuestionDraft {
   const right = at(accepted, 0);
   const comp = g.adj === 'good' ? 'better' : comparativeForm(g.adj);
   return typed(
-    `Complète avec as…as sans changer le sens : « ${g.start} » → « ${g.subject} is … ${g.other}. »`,
+    `Complète avec as…as et « ${g.adj} », sans changer le sens : « ${g.start} » → « ${g.subject} is … ${g.other}. »`,
     accepted,
     g.equal
       ? [
@@ -768,7 +770,7 @@ function degreeChoose(rng: Rng): QuestionDraft {
   const sentence = m.fr(DEGREE_FR[m.degree]);
   return qcm(
     rng,
-    `Choisis le mot qui traduit la phrase « ${sentence} » : « ${m.before} … ${m.after} »`,
+    `Choisis le mot qui manque pour traduire « ${sentence} » : « ${m.before} … ${m.after} »`,
     m.degree,
     (['extremely', 'quite', 'almost', 'so'] as const)
       .filter((d) => d !== m.degree)
@@ -1104,7 +1106,7 @@ function degreeDocument(rng: Rng): QuestionDraft {
     answer: cloze(parts, blanks),
     hint: 'Commence par les notes avec des nombres. Pense aussi à la place de chaque mot et au comparatif.',
     steps: [
-      'Cherche un seuil atteint, puis un seuil presque atteint.',
+      'Cherche une limite atteinte, puis une limite presque atteinte.',
       'Place enough après l’adjectif, et so much devant un comparatif.',
       `Sépare le très fort du moyen. Retiens : **${solution(blanks)}**`,
     ],
@@ -1290,6 +1292,13 @@ const WHY_GENERAL = 'On parle d’un groupe en général : le nom suit directeme
 const WHY_SPECIFIC = 'On parle d’un groupe précis : relie le mot de quantité au groupe avec of.';
 const WHY_DET = 'Le français précise de quel groupe il s’agit : garde ce mot en anglais.';
 
+/** Deuxième bulle : quoi faire du mot qui précise le groupe. */
+function partMembersStep(m: Members): string {
+  if (!m.det) return 'Mets le nom directement après le mot de quantité.';
+  if (m.part === 'all') return `Écris la quantité, puis **${m.det}** : of est facultatif avec all.`;
+  return `Écris la quantité, puis of, puis **${m.det}**.`;
+}
+
 function partMembers(rng: Rng): QuestionDraft {
   const m = rng.pick(MEMBERS);
   const accepted = membersForms(m);
@@ -1310,13 +1319,7 @@ function partMembers(rng: Rng): QuestionDraft {
     accepted,
     traps,
     'Demande-toi : parle-t-on d’un groupe en général, ou d’un groupe précis ?',
-    [
-      'Cherche si le français désigne un groupe précis.',
-      m.det
-        ? `Garde le mot **${m.det}** : relie la quantité au groupe.`
-        : 'Mets le nom directement après le mot de quantité.',
-      `Écris : **${right}**`,
-    ],
+    ['Cherche si le français désigne un groupe précis.', partMembersStep(m), `Écris : **${right}**`],
   );
 }
 
@@ -1381,7 +1384,7 @@ const partitives: Skill = {
     memo: [
       'Une **structure partitive** désigne une partie d’un groupe : both of us (nous deux).',
       'Après of, le pronom est un complément : us, them, you.',
-      'Compare few snakes (peu de serpents) et few of these snakes (peu de ces serpents).',
+      'Écris few snakes (peu de serpents) en général, mais few of these snakes pour un groupe précis.',
     ],
     source: reference4e('les structures partitives', '« Quantifiers », « Personal pronouns »'),
     sources: [PROG, 'bc-quantifiers', 'bc-personal-pronouns'],
@@ -1389,7 +1392,7 @@ const partitives: Skill = {
   sens: [
     sens(
       'usage',
-      'Ces mots de quantité disent à quelqu’un combien : le nombre ou la quantité de quelque chose.',
+      'Ces mots disent à quelqu’un combien il y a de choses, ou en quelle quantité.',
       'bc-quantifiers',
       'We use quantifiers when we want to give someone information about the number of something: how much or how many.',
     ),

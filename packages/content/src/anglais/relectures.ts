@@ -176,4 +176,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'acm1-saisons', version: 2, lot: 'rp-an-cm1-03', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'acm1-date', version: 2, lot: 'rp-an-cm1-03', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'acm1-meteo', version: 2, lot: 'rp-an-cm1-03', date: '2026-11-28', verdict: 'ok' },
+  { skillId: 'a4-comparatif', version: 2, lot: 'an-4e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a4-superlatif', version: 1, lot: 'an-4e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a4-as-as', version: 1, lot: 'an-4e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a4-degres', version: 1, lot: 'an-4e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a4-partitifs', version: 1, lot: 'an-4e-05', date: '2026-11-29', verdict: 'ok' },
 ];
