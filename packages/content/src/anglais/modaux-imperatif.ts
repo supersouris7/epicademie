@@ -239,7 +239,7 @@ function canQuestion(rng: Rng): QuestionDraft {
   const a = rng.pick(ABILITIES);
   const accepted = mids(s).map((m) => `Can ${m} ${a.base}`);
   return {
-    prompt: `Transforme en question (réponse attendue : oui ou non) : « ${s.text} can ${a.base}. »`,
+    prompt: `Transforme en question (on y répondra par oui ou non) : « ${s.text} can ${a.base}. »`,
     answer: { kind: 'text', accepted: ended(accepted, ['?']) },
     traps: endedTraps(
       mids(s).flatMap((m) => [
@@ -319,7 +319,7 @@ function canDocument(rng: Rng): QuestionDraft {
     steps: [
       'Lis chaque ligne de la fiche : « yes » donne can, « no » donne can’t.',
       'Place can devant le sujet dans la question. Réponds ensuite avec Yes ou No, puis can ou can’t.',
-      `Ajoute -s à « play » : avec ${k.pronoun}, tu dis une habitude.`,
+      `Ajoute -s à « play » : c’est une habitude, avec ${k.pronoun}.`,
       `Écris : **${modal(values[0])}, ${modal(values[1])}, Can, ${short ? 'Yes' : 'No'}, ${modal(short)}, plays**.`,
     ],
   };
@@ -334,7 +334,7 @@ const can: Skill = {
     memo: [
       '**Can** dit qu’on sait faire (I can swim) ou donne une **autorisation** (You can go).',
       '**Can’t** (ou cannot) dit qu’on ne sait pas, ou qu’on n’a pas le droit.',
-      'Mets la **base verbale** seule après can, et can en tête pour demander : Can I go?',
+      'Après can, mets la **base verbale** ; dans une question, can passe devant : Can I go?',
     ],
     source: source(
       'auxiliaires de modalité can / can’t ; autorisation et interdiction',
@@ -595,7 +595,7 @@ function mustDocument(rng: Rng): QuestionDraft {
     },
     hint: 'Les phrases anglaises changent d’ordre. Retrouve d’abord la ligne de la même action.',
     steps: [
-      `Cherche « ${at(told, 0).base} » dans le règlement : « ${bare(at(told, 0).line)} ».`,
+      `Pour « ${at(told, 0).base} », trouve la ligne « ${bare(at(told, 0).line)} ».`,
       'Choisis must pour « Il faut », et can pour « On a le droit ».',
       'Choisis mustn’t pour « Il est interdit ».',
       `Écris : **${told.map((r) => at(r.accepted, 0)).join(', ')}**.`,
@@ -612,7 +612,7 @@ const must: Skill = {
     memo: [
       '**Must** exprime une **obligation** : You must listen (tu dois écouter).',
       '**Mustn’t** exprime une **interdiction** : You mustn’t shout.',
-      'Cet **auxiliaire de modalité** ne change jamais, et la **base verbale** le suit : He must wait.',
+      'Must, **auxiliaire de modalité**, ne change jamais : mets la **base verbale** après (He must wait).',
     ],
     source: source(
       '(A1+) auxiliaires de modalité must / mustn’t',
