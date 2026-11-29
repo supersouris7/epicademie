@@ -260,6 +260,11 @@ const REPRISES = [
   'fcm2-passe-simple-etre-avoir',
   'fcm2-passe-simple-irreguliers',
   'fcm2-passe-simple-ou-imparfait',
+  'fcm2-plus-que-parfait',
+  'fcm2-passe-compose-ou-plus-que-parfait',
+  'fcm2-temps-composes-negatifs',
+  'fcm2-marques-temps-personne',
+  'fcm2-variations-radical',
 ];
 
 describe('détecteur : catalogue', () => {
