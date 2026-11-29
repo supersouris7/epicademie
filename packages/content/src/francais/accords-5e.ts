@@ -609,7 +609,7 @@ export const F5_ACCORDS: readonly Skill[] = [
     title: 'Les verbes attributifs',
     memo: [
       'Un **verbe attributif** relie le sujet à son attribut : être, devenir, rester, sembler, paraître.',
-      'Certains ne le sont que parfois : « il tombe amoureux » mais « il tombe dans l’escalier ».',
+      'Certains ne le sont que parfois : « il reste calme » mais « il reste dans sa chambre » (un lieu).',
       'Employé comme auxiliaire, « être » n’est pas attributif : « elle est venue ».',
     ],
     faits: [
@@ -618,11 +618,7 @@ export const F5_ACCORDS: readonly Skill[] = [
       f('k5-nuances'),
       f('k5-modales'),
       f('k5-emplois-etre'),
-      f('k5-devenir'),
       f('k5-demeurer'),
-      f('k5-rester'),
-      f('k5-tomber'),
-      f('k5-paraitre'),
     ],
     sens: [SENS_ACCORDS.attributifs],
     generate: attributifDraft,

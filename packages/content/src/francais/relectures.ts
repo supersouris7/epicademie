@@ -324,6 +324,7 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f5-accompli-non-accompli', version: 1, lot: 'fr-5e-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f5-chaine-accord-gn', version: 1, lot: 'fr-5e-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f5-accord-attribut', version: 1, lot: 'fr-5e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f5-verbes-attributifs', version: 1, lot: 'fr-5e-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm2-gn-expansions', version: 2, lot: 'rp-fr-cm2-03', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm2-complement-du-nom', version: 2, lot: 'rp-fr-cm2-03', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm2-epithete-attribut', version: 2, lot: 'rp-fr-cm2-03', date: '2026-11-29', verdict: 'ok' },

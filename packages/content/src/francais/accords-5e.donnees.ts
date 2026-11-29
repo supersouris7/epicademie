@@ -79,17 +79,7 @@ export const FAITS_ACCORDS_5E: readonly Fait[] = [
   ),
   gram('k5-cod', 'pronoms personnels de fonction complément d’objet direct : le, la, les'),
   gram('k5-coi', 'pronoms personnels de fonction complément d’objet indirect : lui'),
-  fait('academie-devenir')('k5-devenir', 'Avec un adjectif en position d’attribut. Devenir sage, savant, jaloux.'),
-  fait('cnrtl-demeurer')(
-    'k5-demeurer',
-    'Rester, continuer d’être dans un certain état ou situation. — [Suivi d’un attribut] Demeurer immobile',
-  ),
-  fait('cnrtl-rester')('k5-rester', '[Suivi d’un adj. attribut ou d’une expr.] Rester coi'),
-  fait('cnrtl-tomber')(
-    'k5-tomber',
-    'Se retrouver dans tel ou tel état physique ou moral, sous tel ou tel aspect. 1.Tomber + attribut.',
-  ),
-  fait('cnrtl-paraitre')('k5-paraitre', 'Paraître (à qqn) + attribut du suj.'),
+  fait('academie-demeurer')('k5-demeurer', 'Persister dans une situation, dans un état défini.'),
 ];
 
 export const faitAccords = (id: string): Fait => {
@@ -725,7 +715,7 @@ export const ATTRIBUTIFS: readonly Attributif[] = [
   va('Mon oncle est jardinier.', 'jardinier', 'est'),
   va('Les élèves demeurent attentifs.', 'attentifs', 'demeurent'),
   va('La gardienne a l’air inquiète.', 'inquiète', 'a l’air', "a l'air"),
-  va('Le petit chien tombe malade.', 'malade', 'tombe'),
+  va('Le petit chien semble malade.', 'malade', 'semble'),
   va('Cette montagne est immense.', 'immense', 'est'),
   va('La nuit devient glaciale.', 'glaciale', 'devient'),
 ];
@@ -763,8 +753,6 @@ const non = (phrase: string, verbe: string, repere: string): Emploi => ({ phrase
 
 /** Un même verbe, tantôt attributif, tantôt non. */
 export const EMPLOIS_ATTRIBUTIFS: readonly Emploi[] = [
-  oui('Le petit chien tombe malade.', 'tombe', 'malade'),
-  non('Le petit chien tombe dans la mare.', 'tombe', 'le chien chute à un endroit'),
   oui('La boutique reste ouverte.', 'reste', 'ouverte'),
   non('Mon frère reste à la maison.', 'reste', 'la suite indique un lieu'),
   oui('Les voyageurs demeurent silencieux.', 'demeurent', 'silencieux'),
