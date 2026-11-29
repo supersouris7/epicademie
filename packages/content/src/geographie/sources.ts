@@ -1155,4 +1155,39 @@ export const SOURCES: readonly Source[] = [
   geoconfluences('puissance', 'Puissance', 'puissance', '2025-10', '2026-11-29'),
   geoconfluences('soft-power', 'Soft power (puissance douce)', 'soft-power', '2025-04', '2026-11-29'),
   geoconfluences('francophonie', 'Francophonie', 'francophonie', '2026-11', '2026-11-29'),
+  // Lot ge-3e-04 : repères et méthode (brevet).
+  {
+    id: 'insee-aires-attraction-2020',
+    title: '« En France, neuf personnes sur dix vivent dans l’aire d’attraction d’une ville » (Insee Focus n° 211)',
+    publisher: 'INSEE',
+    url: 'https://www.insee.fr/fr/statistiques/4806694',
+    textDate: '2020-10-21',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'insee-cog-2025-regions',
+    title: 'Code officiel géographique au 1er janvier 2025, fichier « Régions » (CSV)',
+    publisher: 'INSEE',
+    url: 'https://www.insee.fr/fr/statistiques/fichier/8377162/v_region_2025.csv',
+    textDate: '2025-01-01',
+    consultedOn: '2026-11-29',
+  },
+  ...(
+    [
+      ['guadeloupe', 'Guadeloupe'],
+      ['martinique', 'Martinique'],
+      ['guyane', 'Guyane'],
+      ['reunion', 'La Réunion'],
+      ['mayotte', 'Mayotte'],
+    ] as const
+  ).map(([page, nom]): Source => ({
+    id: `brgm-implantation-${page}`,
+    title: `Implantation régionale du BRGM, « ${nom} »`,
+    publisher: 'BRGM (service géologique national)',
+    url: `https://www.brgm.fr/fr/implantation-regionale/${page}`,
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  })),
+  geoconfluences('discretisation', 'Discrétisation', 'discretisation', '2024-12', '2026-11-29'),
+  geoconfluences('flux', 'Flux', 'flux', '2025-06', '2026-11-29'),
 ];
