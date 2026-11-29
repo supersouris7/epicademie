@@ -165,7 +165,7 @@ const MIGHT_MEANINGS: readonly Meaning[] = (
     ],
   ] as const
 ).map(([l, right, sure, never]) =>
-  means(l, right, wrong(sure, SURE), wrong(never, 'might ne dit pas non avec certitude.')),
+  means(l, right, wrong(sure, SURE), wrong(never, 'Il n’y a pas de not, et might laisse un doute.')),
 );
 const MIGHT_NOT_MEANINGS: readonly Meaning[] = (
   [
@@ -387,7 +387,7 @@ const OUGHT_SCENES = [
   ['Emir has a headache. He …', 'drink water'],
   ['Grandma misses us. We …', 'call her'],
   ['Maya is always late. She …', 'leave earlier'],
-  ['The plants are dry. They …', 'water them'],
+  ['The plants are dry. We …', 'water them'],
 ] as const;
 /** Erreur typique : -s ajouté au seul verbe (tidy → tidies). */
 const withS = (phrase: string) => phrase.replace(/^\S+/, (verb) => (verb === 'tidy' ? 'tidies' : `${verb}s`));
@@ -717,7 +717,12 @@ const ALLOWED_MEANINGS: readonly Meaning[] = (
     ['Maya is allowed to swim.', 'Maya a la permission de nager.', 'Maya sait nager.', 'Maya doit nager.'],
     ['Tom is allowed to cook.', 'Tom a la permission de cuisiner.', 'Tom sait cuisiner.', 'Tom doit cuisiner.'],
     ['We are allowed to talk.', 'On nous permet de parler.', 'Nous savons parler.', 'Nous devons parler.'],
-    ['Lisa is allowed to go out.', 'Lisa a la permission de sortir.', 'Lisa sait sortir.', 'Lisa doit sortir.'],
+    [
+      'Lisa is allowed to go out.',
+      'Lisa a la permission de sortir.',
+      'Lisa est capable de sortir.',
+      'Lisa doit sortir.',
+    ],
     [
       'Emir isn’t allowed to sing.',
       'On interdit à Emir de chanter.',
@@ -733,7 +738,7 @@ const ALLOWED_MEANINGS: readonly Meaning[] = (
     [
       'They aren’t allowed to come.',
       'On leur interdit de venir.',
-      'Ils ne savent pas venir.',
+      'Ils ne sont pas capables de venir.',
       'Rien ne les oblige à venir.',
     ],
   ] as const
@@ -801,7 +806,7 @@ const ALLOWED_DOC: readonly (readonly Line[])[] = [
       'The librarian says yes to drinks of water today.',
       be('many', 'drink', 'Today, readers … water here.'),
     ),
-    beLine('allowed', 'Zoe’s parents say yes this evening.', be('one', 'watch', 'This evening, Zoe … the match.')),
+    beLine('allowed', 'Zoe’s parents say yes today.', be('one', 'watch', 'Today, Zoe … TV.')),
   ],
   [
     beLine(
@@ -902,7 +907,7 @@ const ableSkill = beSkill({
   sens: [
     sens(
       'usage',
-      'Avec was able to, tu racontes qu’on a eu la capacité de réussir une chose à un moment précis.',
+      'Avec was able to, tu racontes qu’une personne a réussi une chose à un moment précis du passé.',
       'bc-past-ability',
       'When we talk about achieving something on a specific occasion in the past, we use was/were able to (= had the ability to)',
     ),
@@ -1181,7 +1186,7 @@ const dutySkill: Skill = {
   sens: [
     sens(
       'savais-tu',
-      'Dans les avis écrits, l’anglais soutenu emploie plus souvent must que have to.',
+      'Must s’emploie davantage dans les écrits soutenus, par exemple sur les avis écrits.',
       'bc-teens-obligation-advice',
       'Have to is more frequent in conversation; must is used more in formal writing, for example in written notices.',
     ),
@@ -1210,7 +1215,7 @@ const dutySkill: Skill = {
             'Entraînement brevet. Complète avec must ou have to : obligation, interdiction ou absence d’obligation.',
           hint: 'Pour chaque note, cherche : interdit, obligé ou libre ? Hier ou maintenant ?',
           how: [
-            'Choisis **mustn’t** pour interdire et don’t ou doesn’t have to pour libérer.',
+            'Choisis **mustn’t** pour interdire, don’t ou doesn’t have to pour « pas obligé ».',
             'Garde had to pour hier ; accorde has to avec une seule personne.',
           ],
         }),
