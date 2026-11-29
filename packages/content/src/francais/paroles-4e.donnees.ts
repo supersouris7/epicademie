@@ -437,7 +437,7 @@ export const PERSONNELS: readonly Personnel[] = [
   per(['Le voisin', 'dit'], 'il', 'pars', 'part', 'en voyage'),
   per(['La voisine', 'affirme'], 'elle', 'prends', 'prend', 'le bus'),
   per(['Le jardinier', 'explique'], 'il', 'tonds', 'tond', 'la pelouse'),
-  per(['La nageuse', 'répète'], 'elle', 'dors', 'dort', 'très tôt'),
+  per(['La nageuse', 'répète'], 'elle', 'dors', 'dort', 'huit heures par nuit'),
   per(['Le boulanger', 'précise'], 'il', 'finis', 'finit', 'à midi'),
   per(['La directrice', 'annonce'], 'elle', 'viens', 'vient', 'avec les élèves'),
   per(['Le peintre', 'raconte'], 'il', 'peins', 'peint', 'un grand portrait'),

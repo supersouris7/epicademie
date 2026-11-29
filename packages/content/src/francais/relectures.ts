@@ -397,4 +397,11 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f4-apposition', version: 1, lot: 'fr-4e-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f4-groupe-nominal-etendu', version: 1, lot: 'fr-4e-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f4-mots-subordonnants', version: 1, lot: 'fr-4e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f4-identifier-registre', version: 1, lot: 'fr-4e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f4-discours-direct-indirect', version: 1, lot: 'fr-4e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f4-plus-que-parfait', version: 1, lot: 'fr-4e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f4-passe-anterieur', version: 1, lot: 'fr-4e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f4-futur-anterieur', version: 1, lot: 'fr-4e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f4-conditionnel-passe', version: 1, lot: 'fr-4e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f4-participes-passes', version: 1, lot: 'fr-4e-03', date: '2026-11-29', verdict: 'ok' },
 ];

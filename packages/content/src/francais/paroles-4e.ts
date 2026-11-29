@@ -66,12 +66,16 @@ const WHY_REGISTRE: Readonly<Record<Registre, string>> = {
 };
 const etapesRegistre = [
   'Lis la phrase et repère les mots que tu entends chaque jour.',
-  'Cherche un mot relâché, un mot recherché ou une construction oubliée.',
+  'Cherche un mot relâché, un mot recherché ou un « ne » oublié.',
 ];
 const INDICE_REGISTRE = 'Compare chaque mot avec celui que tu emploierais dans un devoir.';
 
-const FAMILIERS = MOTS.filter((m) => m.registre === 'familier');
-const SOUTENUS = MOTS.filter((m) => m.registre === 'soutenu');
+/** Sans « râler » : « Il ne cesse de… » mêle un tour soutenu à la phrase, deux registres seraient défendables. */
+const MOTS_4E = MOTS.filter((m) => m.mot !== 'râler');
+/** Phrases courantes sûres : « le fier cheval » sonne trop recherché pour être classé « courant ». */
+const COURANTS = MOTS_4E.filter((m) => m.mot !== 'coursier');
+const FAMILIERS = MOTS_4E.filter((m) => m.registre === 'familier');
+const SOUTENUS = MOTS_4E.filter((m) => m.registre === 'soutenu');
 
 interface Phrase {
   readonly phrase: string;
@@ -83,7 +87,7 @@ const PHRASES: Readonly<Record<Registre, readonly Phrase[]>> = {
     ...SYNTAXE.map((s): Phrase => ({ phrase: s.oral, registre: 'familier' })),
   ],
   courant: [
-    ...[...new Map(MOTS.map((m) => [m.neutre, m])).values()].map((m): Phrase => ({
+    ...[...new Map(COURANTS.map((m) => [m.neutre, m])).values()].map((m): Phrase => ({
       phrase: m.neutre,
       registre: 'courant',
     })),
@@ -182,7 +186,7 @@ function registreDraft(rng: Rng, level: Level): QuestionDraft {
     default: {
       const f = rng.pick(FAMILIERS);
       const s = rng.pick(SOUTENUS);
-      const c = rng.pick(MOTS.filter((m) => m.neutre !== f.neutre && m.neutre !== s.neutre));
+      const c = rng.pick(COURANTS.filter((m) => m.neutre !== f.neutre && m.neutre !== s.neutre));
       const o = rng.pick(SYNTAXE);
       const lignes = rng.shuffle([
         { phrase: f.phrase, registre: 'familier', raison: `« ${f.mot} » est un mot relâché` },
@@ -343,7 +347,7 @@ function transpositionDraft(rng: Rng, level: Level): QuestionDraft {
             ];
       return conclure(
         qcm(rng, bonne, faux, {
-          prompt: 'Choisis la phrase au discours indirect.',
+          prompt: 'Choisis la phrase qui rapporte ces paroles au discours indirect.',
           figure: texte([`${c.sujet} ${c.verbe} : « ${c.paroles} »`]),
           hint: 'Cherche le mot qui relie les paroles au verbe.',
           etapes: [
@@ -578,7 +582,7 @@ export const F4_PAROLES: readonly Skill[] = [
     title: 'Identifier le registre',
     memo: [
       'Un **registre de langue** est une façon de s’exprimer : **familier**, **courant** ou **soutenu**.',
-      'Il se voit aux mots et à la construction : « gosse », « enfant ».',
+      'Il se voit aux mots et à la construction : « gosse » est familier, « enfant » est courant.',
     ],
     faits: faitsParoles4e(
       'f4-registres-programme',

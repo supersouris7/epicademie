@@ -260,7 +260,16 @@ const whyFin = (p: Participe) =>
     ? `Au féminin on entend « ${p.feminin} » : le participe finit par « ${p.fin.slice(1)} » muet.`
     : `Au féminin, « ${p.feminin} » ne fait entendre aucune consonne.`;
 const phraseDe = (p: Participe, milieu: string) => `${p.avant} ${milieu} ${p.apres}`;
-const piegesParticipe = (p: Participe) => p.fautes.map((f) => [f, whyFin(p)] as [string, string]);
+const piegesParticipe = (p: Participe) =>
+  p.fautes.map(
+    (f) =>
+      [
+        f,
+        f === p.verbe
+          ? `« ${f} » est l’infinitif : on cherche le participe passé, comme dans « ${p.avant.toLowerCase()} ${p.masculin} ».`
+          : whyFin(p),
+      ] as [string, string],
+  );
 
 const etapesParticipe = (p: Participe): string[] => [
   `Cherche le participe passé de « ${p.verbe} ».`,
@@ -287,7 +296,11 @@ function participesDraft(rng: Rng, level: Level): QuestionDraft {
       return qcm(
         rng,
         p.fin,
-        ['-é', '-i', '-u'].filter((f) => f !== p.fin).map((f) => [f, whyFin(p)] as const),
+        ['-é', '-i', '-u']
+          .filter((f) => f !== p.fin)
+          .map(
+            (f) => [f, `Dis le féminin, « ${p.feminin} » : le mot finit par le son « ${p.fin.slice(1)} ».`] as const,
+          ),
         {
           prompt: `Choisis la terminaison du participe passé de « ${p.verbe} ».`,
           figure: texte([phraseDe(p, '…………')]),
@@ -520,7 +533,7 @@ export const F4_TEMPS_PASSIF: readonly Skill[] = [
     memo: memoCompose(
       'conditionnel passé',
       'Si j’avais pu, je serais venu.',
-      'Il peut dire la suite d’une hypothèse sur le passé :',
+      'Il peut dire la conséquence d’une hypothèse sur le passé :',
     ),
     faits: faitsCompose('conditionnel passé', ['f4-cp-modele', 'f4-cp-hypothese', 'f4-cp-irreel', 'f4-cond-latin']),
     sens: SENS_TEMPS_4E.cp,
