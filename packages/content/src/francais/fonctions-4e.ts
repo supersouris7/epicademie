@@ -185,8 +185,10 @@ function oppositionDraft(rng: Rng, level: Level): QuestionDraft {
       const c = rng.pick(PROPOSITIONS_CC);
       return qcm(
         rng,
-        `complément ${NOM_VALEUR[c.valeur]}`,
-        VALEURS.filter((v) => v !== c.valeur).map((v) => [`complément ${NOM_VALEUR[v]}`, WHY_VALEUR[v]] as const),
+        `complément circonstanciel ${NOM_VALEUR[c.valeur]}`,
+        VALEURS.filter((v) => v !== c.valeur).map(
+          (v) => [`complément circonstanciel ${NOM_VALEUR[v]}`, WHY_VALEUR[v]] as const,
+        ),
         {
           prompt: `Choisis le sens de « ${c.groupe} » dans « ${c.phrase} »`,
           hint: 'Compare le sens des deux parties de la phrase.',
@@ -433,7 +435,7 @@ function gnDraft(rng: Rng, level: Level): QuestionDraft {
             noyauDe(x),
             part === 'complement'
               ? `Repère la préposition qui ouvre « ${groupe} ».`
-              : `Vérifie que « ${groupe} » touche le groupe, sans préposition ni virgule.`,
+              : `Vérifie que « ${groupe} » se rattache au nom sans préposition ni virgule.`,
           ],
         },
       );
@@ -503,7 +505,7 @@ const WHY_CLASSE: Readonly<Record<string, string>> = {
   préposition: 'Une préposition introduit un groupe, souvent sans verbe conjugué.',
   'conjonction de coordination': 'Une coordination relie deux éléments de même niveau, comme « mais ».',
 };
-const mots = (m: { mot: string }) => `Repère la proposition qui commence à « ${m.mot} ».`;
+const mots = (m: { mot: string }) => `Repère la proposition qui commence par « ${m.mot} ».`;
 const estConjonction = (m: Mot): m is Conj => 'sens' in m;
 const TOUS_SIMPLES = [...CONJ, ...PRONOMS_SIMPLES];
 
@@ -574,7 +576,7 @@ function motsDraft(rng: Rng, level: Level): QuestionDraft {
           [m.autres[0], 'Ce mot ne reprend aucun nom pour ouvrir une relative.'],
         ],
         {
-          prompt: 'Écris le pronom relatif de cette phrase, sans la préposition.',
+          prompt: 'Écris le pronom relatif de cette phrase, en un seul mot.',
           figure: texte([m.phrase]),
           hint: 'Cherche une forme composée qui reprend un nom.',
           etapes: [
@@ -620,7 +622,7 @@ export const F4_FONCTIONS: readonly Skill[] = [
     title: 'Fonctions des subordonnées',
     memo: [
       'Une **relative** est souvent **épithète** d’un nom, ou en **apposition** avec des virgules.',
-      'Une **conjonctive** en « que » peut être COD, sujet ou **attribut du sujet**.',
+      'Une **conjonctive** en « que » peut être COD, sujet, **attribut du sujet**, complément du nom ou apposition.',
       'Une **circonstancielle** est un **complément circonstanciel**.',
     ],
     faits: faitsFonctions4e(
@@ -665,7 +667,7 @@ export const F4_FONCTIONS: readonly Skill[] = [
     title: 'L’apposition',
     memo: [
       'L’**apposition** ajoute une information à un groupe nominal, son **support**.',
-      'Elle en est détachée par des virgules : « Ma voisine, une cuisinière, chante ».',
+      'Elle en est détachée par une ou deux virgules : « Ma voisine, une cuisinière, chante ».',
     ],
     faits: faitsFonctions4e(
       'cc-programme',

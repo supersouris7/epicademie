@@ -284,6 +284,8 @@ export const SUB_RARES: readonly Subordonnee[] = [
     'Remplace-la par « cela » devant le verbe : « Cela surprend les voisins ».',
     'de surprend',
     'du verbe surprend',
+    'de surprendre',
+    'du verbe surprendre',
   ),
   su(
     'sujet',
@@ -292,18 +294,24 @@ export const SUB_RARES: readonly Subordonnee[] = [
     'Remplace-la par « cela » devant le verbe : « Cela déçoit les visiteurs ».',
     'de déçoit',
     'du verbe déçoit',
+    'de décevoir',
+    'du verbe décevoir',
   ),
   su(
     'attribut du sujet',
     'Mon espoir est que le match ait lieu.',
     'que le match ait lieu',
     'Repère le verbe « est » : la proposition dit ce qu’est « Mon espoir ».',
+    'mon espoir',
+    'de mon espoir',
   ),
   su(
     'attribut du sujet',
     'Le problème est que la clé reste introuvable.',
     'que la clé reste introuvable',
     'Repère le verbe « est » : la proposition dit ce qu’est « Le problème ».',
+    'le problème',
+    'du problème',
   ),
   su(
     'complément du nom',
@@ -352,6 +360,8 @@ export const ECRITURES_FONCTION: Readonly<Record<FonctionSub, readonly string[]>
     'un COD',
     'complément d’objet direct du verbe',
     'complément d’objet',
+    'C.O.D.',
+    'C.O.D',
   ],
   'complément du nom': [
     'complément du nom',
@@ -387,11 +397,16 @@ const ci = (valeur: Valeur, phrase: string, groupe: string, mot: string): Circon
   mot,
 });
 export const PROPOSITIONS_CC: readonly Circonstancielle[] = [
-  ci('opposition', 'Mon frère joue dehors alors que sa sœur lit.', 'alors que sa sœur lit', 'alors que'),
   ci(
     'opposition',
-    'Le port reste calme tandis que le marché bourdonne.',
-    'tandis que le marché bourdonne',
+    'Le gardien me croit parti alors que je suis encore là.',
+    'alors que je suis encore là',
+    'alors que',
+  ),
+  ci(
+    'opposition',
+    'Mon frère adore la mer tandis que ma sœur préfère la montagne.',
+    'tandis que ma sœur préfère la montagne',
     'tandis que',
   ),
   ci('opposition', 'La randonnée continue bien que la pluie tombe.', 'bien que la pluie tombe', 'bien que'),
@@ -436,8 +451,8 @@ export const DOUBLES_CC: readonly Circonstancielle[] = [
   ),
   ci(
     'opposition',
-    'Chaque soir, mon voisin jardine tandis que sa fille cuisine.',
-    'tandis que sa fille cuisine',
+    'Chaque été, mon voisin adore la chaleur tandis que sa fille la déteste.',
+    'tandis que sa fille la déteste',
     'tandis que',
   ),
   ci('opposition', 'En hiver, ce chat sort quoique le froid pique.', 'quoique le froid pique', 'quoique'),
@@ -585,7 +600,7 @@ export const ETENDUS: readonly Etendu[] = [
   gn(
     [
       'sujet',
-      'La longue liste des courses qui est affichée disparaît.',
+      'La longue liste des courses qui est affichée attire les regards.',
       'La longue liste des courses qui est affichée',
       'liste',
     ],
@@ -659,7 +674,7 @@ const co = (sens: SensConjonction, phrase: string, mot: string, autres: Mot['aut
 export const CONJ: readonly Conj[] = [
   co('temps', 'Le chien aboie dès que le facteur arrive.', 'dès que', ['Le', 'facteur']),
   co('temps', 'La classe se tait lorsque le film commence.', 'lorsque', ['La', 'film']),
-  co('temps', 'Nous attendons avant que la porte ouvre.', 'avant que', ['Nous', 'porte']),
+  co('temps', 'Nous attendons avant que la porte s’ouvre.', 'avant que', ['Nous', 'porte']),
   co('cause', 'La rue est déserte parce que la pluie tombe.', 'parce que', ['La', 'rue']),
   co('cause', 'Nous allumons la lampe puisque le soir vient.', 'puisque', ['Nous', 'soir']),
   co('cause', 'Comme la route est coupée, le car fait un détour.', 'Comme', ['le', 'détour']),

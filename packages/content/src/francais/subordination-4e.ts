@@ -105,8 +105,11 @@ function principaleDraft(rng: Rng, level: Level): QuestionDraft {
     }
     case 4: {
       const c = rng.pick(SUBORDONNEE_INSEREE);
+      // La virgule restée après le retrait de la subordonnée n’est pas la compétence travaillée.
+      const entre = `, ${c.subordonnee},`;
+      const avecVirgule = c.phrase.includes(entre) ? [c.phrase.replace(entre, ',')] : [];
       return saisie(
-        ecritures(c.principale),
+        ecritures(c.principale, `${c.principale}.`, ...avecVirgule),
         [
           [c.subordonnee, 'C’est la subordonnée : écris ce qui reste autour d’elle.'],
           [c.phrase, 'Retire la subordonnée avant d’écrire la principale.'],
@@ -133,6 +136,7 @@ function principaleDraft(rng: Rng, level: Level): QuestionDraft {
           hint: 'Trouve le nom que la subordonnée citée complète, puis sa proposition.',
           etapes: [
             `Repère les deux subordonnées : « ${p.premiere} » et « ${p.seconde} ».`,
+            `Prends le verbe conjugué qui reste hors d’elles : « ${p.verbe} ».`,
             `Cherche le nom complété : « ${p.appui[0]} », puis vois dans quelle proposition il se trouve.`,
           ],
         },
@@ -145,7 +149,7 @@ function principaleDraft(rng: Rng, level: Level): QuestionDraft {
 
 const etapesRelative = (r: Relative) => [
   `Repère le pronom relatif : « ${r.pronom} ».`,
-  `Cherche ce qu’il reprend : « ${r.antecedent[0]} ».`,
+  `Regarde le nom placé juste avant, repris par ce pronom : « ${r.antecedent[0]} ».`,
 ];
 
 function relativeDraft(rng: Rng, level: Level): QuestionDraft {
@@ -162,7 +166,10 @@ function relativeDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: `Choisis la proposition relative de « ${r.phrase} »`,
           hint: 'La relative commence par un pronom relatif.',
-          etapes: etapesRelative(r),
+          etapes: [
+            `Repère le pronom relatif : « ${r.pronom} ».`,
+            'Prends ce pronom, puis le verbe et les mots qui en dépendent.',
+          ],
         },
       );
     }
@@ -171,7 +178,9 @@ function relativeDraft(rng: Rng, level: Level): QuestionDraft {
       return qcm(
         rng,
         r.antecedent[0],
-        r.autres.map((a) => [a, `Le pronom « ${r.pronom} » ne reprend pas « ${a} ».`] as const),
+        r.autres.map(
+          (a) => [a, `« ${r.pronom} » ne reprend pas « ${a} » : regarde le nom juste avant le pronom.`] as const,
+        ),
         {
           prompt: `Dans « ${r.phrase} », quel est l’antécédent de « ${r.pronom} » ?`,
           hint: 'Regarde le groupe nominal que le pronom permet de ne pas répéter.',
@@ -229,7 +238,11 @@ function relativeDraft(rng: Rng, level: Level): QuestionDraft {
           figure: texte(melange.map((r) => r.phrase)),
           hint: 'Pour chaque ligne, vérifie le sens et l’accord.',
           etapes: bullesLignes(
-            melange.map((r) => `« ${r.pronom} » reprend « ${r.antecedent[0]} »`),
+            melange.map((r) =>
+              RELATIVES.includes(r)
+                ? `juste avant « ${r.pronom} », on trouve « ${r.antecedent[0]} »`
+                : `l’accord désigne « ${r.antecedent[0]} »`,
+            ),
             2,
           ),
         },
@@ -239,6 +252,8 @@ function relativeDraft(rng: Rng, level: Level): QuestionDraft {
 }
 
 // ───────────────────────── 3. Subordonnée conjonctive ─────────────────────────
+
+const ROLES_QUE = ['conjonction de subordination', 'pronom relatif'] as const;
 
 function conjonctiveDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -295,6 +310,7 @@ function conjonctiveDraft(rng: Rng, level: Level): QuestionDraft {
           etapes: [
             `Repère le verbe de la principale : « ${c.verbe} ».`,
             `Remplace la suite par « cela » : « ${c.sujet} ${c.verbe} cela ».`,
+            'Recopie les mots que « cela » vient de remplacer.',
           ],
         },
       );
@@ -319,31 +335,32 @@ function conjonctiveDraft(rng: Rng, level: Level): QuestionDraft {
       );
     }
     default: {
-      const conjonctions = rng.int(1, 3);
-      const lignes = rng.shuffle([
-        ...pickN(
-          rng,
-          PHRASES_QUE.filter((p) => p.role === 'conjonction de subordination'),
-          conjonctions,
-        ),
-        ...pickN(
-          rng,
-          PHRASES_QUE.filter((p) => p.role === 'pronom relatif'),
-          4 - conjonctions,
-        ),
-      ]);
+      // Deux phrases à deux « que », puis la subordonnée de la seconde à écrire (la tâche du niveau 4).
+      const lignes = pickN(rng, CONJONCTIVES_PIEGES, 2);
+      const seconde = at(lignes, 1);
       return completer(
-        lignes.map((p, i) =>
-          aChoisir(`Ligne ${i + 1}, « que » est :`, ['conjonction de subordination', 'pronom relatif'], p.role),
-        ),
+        [
+          ...lignes.flatMap((c, i) => {
+            const relativeDAbord = c.phrase.indexOf(c.relative) <= c.phrase.indexOf(c.conjonctive);
+            const roles = relativeDAbord ? [...ROLES_QUE].reverse() : ROLES_QUE;
+            return [
+              aChoisir(`Ligne ${i + 1}, premier « que » :`, ROLES_QUE, at(roles, 0)),
+              aChoisir(`Ligne ${i + 1}, second « que » :`, ROLES_QUE, at(roles, 1)),
+            ];
+          }),
+          aEcrire('Subordonnée conjonctive de la ligne 2, en entier :', ...groupeEcrit(seconde.conjonctive)),
+        ],
         {
-          prompt: 'Lis le texte. Choisis la classe du mot « que » à chaque ligne.',
-          figure: texte(lignes.map((p) => p.phrase)),
-          hint: 'Regarde ce qui précède « que » : un verbe ou un nom.',
-          etapes: bullesLignes(
-            lignes.map((p) => `« que » suit « ${p.avant} »`),
-            2,
-          ),
+          prompt: 'Lis le texte. Analyse chaque « que », puis écris la subordonnée demandée.',
+          figure: texte(lignes.map((c) => c.phrase)),
+          hint: 'Pour chaque « que », demande-toi s’il reprend un nom.',
+          etapes: [
+            ...lignes.map(
+              (c, i) =>
+                `${i === 0 ? 'Observe' : 'Compare'} la ligne ${i + 1} : dans « ${c.relative} », « que » reprend un nom.`,
+            ),
+            `Vérifie que l’autre « que » complète un verbe : « ${at(lignes, 0).verbe} », puis « ${seconde.verbe} ».`,
+          ],
         },
       );
     }
@@ -377,7 +394,7 @@ function interrogativeDraft(rng: Rng, level: Level): QuestionDraft {
           hint: 'La question est rapportée dans une subordonnée, sans point d’interrogation.',
           etapes: [
             'Écarte la phrase qui finit par un point d’interrogation.',
-            `Cherche la question rapportée : « ${x.subordonnee} ».`,
+            `Cherche la question rapportée, et non une condition : « ${x.subordonnee} ».`,
           ],
         },
       );
@@ -389,7 +406,7 @@ function interrogativeDraft(rng: Rng, level: Level): QuestionDraft {
       const choix = [NOM_PORTEE.totale, NOM_PORTEE.partielle, 'subordonnée de condition', 'question directe'];
       const bon = hypothese ? 'subordonnée de condition' : NOM_PORTEE[x.portee];
       const why: Readonly<Record<string, string>> = {
-        [NOM_PORTEE.totale]: 'Une interrogation totale appelle la réponse oui ou non.',
+        [NOM_PORTEE.totale]: 'Une interrogation totale pose une question à réponse oui ou non : pas ici.',
         [NOM_PORTEE.partielle]: 'Une interrogation partielle porte sur un élément : lieu, moment, personne.',
         'subordonnée de condition': 'Une condition ne demande rien : elle dit à quelle condition un fait a lieu.',
         'question directe': 'Une question directe finit par un point d’interrogation.',
@@ -466,7 +483,7 @@ function interrogativeDraft(rng: Rng, level: Level): QuestionDraft {
       return completer(
         [
           ...lignes.map((l, i) => aChoisir(`Ligne ${i + 1} :`, choix, l.role)),
-          aEcrire('Mot qui introduit la question partielle :', p.mot),
+          aEcrire('Mot qui introduit la question partielle :', p.mot, ...(p.mot === 'quel' ? ['quel chemin'] : [])),
         ],
         {
           prompt: 'Lis le texte. Analyse la subordonnée de chaque ligne.',

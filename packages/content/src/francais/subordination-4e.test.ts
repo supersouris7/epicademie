@@ -146,6 +146,28 @@ describe('banques : la subordination', () => {
     }
   });
 
+  it('principale N4 : le point final est accepté', () => {
+    for (const q of tirages('f4-principale-subordonnee', 4)) expect(juste(q, `${attendu(q)}.`)).toBe(true);
+  });
+
+  it('conjonctive N5 : le rôle de chaque « que » suit sa place dans la phrase', () => {
+    for (const q of tirages('f4-subordonnee-conjonctive', 5)) {
+      if (q.answer.kind !== 'cloze' || q.figure?.kind !== 'document') throw new Error('forme inattendue');
+      const { blanks } = q.answer;
+      q.figure.lines.forEach((phrase, i) => {
+        const c = CONJONCTIVES_PIEGES.find((x) => x.phrase === phrase);
+        if (!c) throw new Error('phrase inconnue');
+        const places = [c.relative, c.conjonctive].sort((a, b) => phrase.indexOf(a) - phrase.indexOf(b));
+        places.forEach((groupe, j) => {
+          const b = blanks[2 * i + j];
+          expect(b?.mode === 'list' ? b.options[b.correct] : '', phrase).toBe(
+            groupe === c.relative ? 'pronom relatif' : 'conjonction de subordination',
+          );
+        });
+      });
+    }
+  });
+
   it('point-virgule : une seule place juste', () => {
     for (const q of tirages('f4-point-virgule', 3)) {
       const l = LIEES.find((x) => ligne(q) === `${x.a} ${x.b}.`);
