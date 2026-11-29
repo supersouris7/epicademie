@@ -18,8 +18,8 @@ const PIECES: readonly Piece[] = [
     nom: 'une boîte de rangement',
     cotes: [
       { cote: 'la hauteur', besoin: 'des flacons plus hauts doivent tenir debout sous le couvercle' },
-      { cote: 'la longueur', besoin: 'une règle plus longue doit y être couchée dans le sens de la longueur' },
-      { cote: 'la largeur', besoin: 'deux gommes doivent maintenant tenir côte à côte, dans le sens de la largeur' },
+      { cote: 'la longueur', besoin: 'une règle plus grande doit tenir à plat, le long du plus grand côté' },
+      { cote: 'la largeur', besoin: 'deux gommes doivent maintenant tenir côte à côte, le long du petit côté' },
     ],
   },
   {

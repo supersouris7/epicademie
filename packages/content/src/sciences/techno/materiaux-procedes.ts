@@ -126,7 +126,7 @@ const PROPRIETES: Readonly<Record<Propriete, { sens: string; cas: readonly strin
     cas: [
       'Le courant électrique parcourt facilement ce matériau. Quel mot le qualifie ?',
       'Le fond d’une casserole transmet bien la chaleur aux aliments. Quel mot qualifie son matériau ?',
-      'L’âme d’un fil laisse passer le courant jusqu’à la lampe. Quel mot qualifie son matériau ?',
+      'Le métal au centre d’un fil laisse passer le courant jusqu’à la lampe. Quel mot qualifie son matériau ?',
     ],
   },
   isolant: {
@@ -139,12 +139,21 @@ const PROPRIETES: Readonly<Record<Propriete, { sens: string; cas: readonly strin
   },
 };
 const PROPS = Object.keys(PROPRIETES) as Propriete[];
+const VOISIN: Readonly<Record<Propriete, Propriete>> = {
+  flexion: 'torsion',
+  torsion: 'flexion',
+  conducteur: 'isolant',
+  isolant: 'conducteur',
+};
 const pourquoiPas = (p: Propriete) => `Ce mot ne convient pas ici : ${PROPRIETES[p].sens}.`;
 
 /** QCM sur une propriété (niveaux 1 et 2). */
 const questionPropriete = (rng: Rng, rivaux: number): QuestionDraft => {
   const bon = rng.pick(PROPS);
-  const faux = rng.shuffle(PROPS.filter((p) => p !== bon)).slice(0, rivaux);
+  // Le mot de la même famille est toujours proposé : c'est le seul distracteur vraiment proche.
+  const proche = VOISIN[bon];
+  const autres = rng.shuffle(PROPS.filter((p) => p !== bon && p !== proche)).slice(0, rivaux - 1);
+  const faux = [proche, ...autres];
   return {
     prompt: rng.pick(PROPRIETES[bon].cas),
     ...qcm(
@@ -171,17 +180,19 @@ const niveau2 = (rng: Rng) =>
     ? questionPropriete(rng, 3)
     : questionProcede(rng, 3, (f) => `Un élève veut obtenir ${f}. Choisis le procédé adapté.`);
 
-const variantes = (p: Propriete): string[] =>
+/** Le qualificatif accepté (« électrique » ou « thermique ») suit la situation décrite. */
+const variantes = (p: Propriete, cas: string): string[] =>
   p === 'flexion' || p === 'torsion'
     ? [p, `une ${p}`, `la ${p}`, `en ${p}`]
-    : [p, `un ${p}`, `bon ${p}`, `un bon ${p}`, `${p} électrique`, `${p} thermique`];
+    : [p, `un ${p}`, `bon ${p}`, `un bon ${p}`, `${p} ${cas.includes('chaleur') ? 'thermique' : 'électrique'}`];
 
 const niveau3 = (rng: Rng): QuestionDraft => {
   const bon = rng.pick(PROPS);
+  const cas = rng.pick(PROPRIETES[bon].cas);
   return {
-    prompt: `${rng.pick(PROPRIETES[bon].cas)} Écris : flexion, torsion, conducteur ou isolant.`,
+    prompt: `${cas} Écris : flexion, torsion, conducteur ou isolant.`,
     ...saisie(
-      variantes(bon),
+      variantes(bon, cas),
       PROPS.filter((p) => p !== bon).map((p) => [p, pourquoiPas(p)] as const),
     ),
     hint: 'Demande-toi : la pièce plie, se tord, laisse passer ou bloque ?',
@@ -206,8 +217,10 @@ const ECRITS = {
     'l’imprimante 3D',
     'fabrication additive',
     'la fabrication additive',
+    'impression en 3D',
+    'l’impression en 3D',
   ],
-  usinage: ['usinage', 'l’usinage', 'un usinage'],
+  usinage: ['usinage', 'l’usinage', 'un usinage', 'centre d’usinage', 'fraisage', 'le fraisage', 'un fraisage'],
 } satisfies Partial<Record<Procede, readonly string[]>>;
 const A_ECRIRE = Object.keys(ECRITS) as (keyof typeof ECRITS)[];
 
@@ -218,10 +231,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     return {
       prompt: 'Lis les cinq pièces. Associe chacune au procédé qui permet de l’obtenir.',
       ...associationNumerotee(rng, 'Pièce', paires),
-      hint: 'Commence par les pièces qui parlent de chaleur, de foret ou de laser.',
+      hint: 'Commence par les pièces qui parlent de chaleur ou de foret.',
       steps: [
         'Repère dans chaque description l’action subie par la matière.',
-        'Associe d’abord les indices évidents : chaleur, foret, laser.',
+        'Associe d’abord les indices évidents, comme la chaleur ou le foret.',
         'Vérifie enfin que **chaque procédé sert une seule fois**.',
       ],
       targetSeconds: 90,
@@ -234,7 +247,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     NOMS.filter((p) => p !== bon).map((p) => [p, raison(p)] as const),
   );
   return {
-    prompt: `Écris le nom du procédé qui donne cette pièce : ${forme}.`,
+    prompt: `Écris le nom précis du procédé qui donne cette pièce : ${forme}.`,
     answer,
     traps,
     hint: 'Repère le geste : plier, chauffer, trouer, ajouter ou retirer de la matière.',

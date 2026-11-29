@@ -105,11 +105,18 @@ const niveau2 = (rng: Rng): QuestionDraft => {
 };
 
 const acceptes = (m: Mode): string[] => {
-  const base = m === 'schéma' ? ['schéma', 'schema', 'schéma bloc', 'schéma-bloc', 'schéma fonctionnel'] : [m];
+  const base =
+    m === 'schéma'
+      ? ['schéma', 'schema', 'schéma bloc', 'schéma-bloc', 'schéma fonctionnel', 'schéma électrique']
+      : m === 'croquis'
+        ? ['croquis', 'croquis à main levée']
+        : [m];
   const courbe = m === 'graphique' ? ['courbe', 'graphe', 'diagramme'] : [];
-  return [...base, ...courbe].flatMap((x) => {
-    const feminin = x === 'courbe';
+  const synonyme = m === 'croquis' ? ['esquisse'] : [];
+  return [...base, ...courbe, ...synonyme].flatMap((x) => {
+    const feminin = x === 'courbe' || x === 'esquisse';
     if (x === 'algorithme') return [x, `un ${x}`, `l’${x}`];
+    if (x === 'esquisse') return [x, `une ${x}`, `l’${x}`];
     return [x, `${feminin ? 'une' : 'un'} ${x}`, `${feminin ? 'la' : 'le'} ${x}`];
   });
 };
@@ -176,7 +183,7 @@ const CAS_FINS: readonly { texte: string; mode: Mode; why: string }[] = [
     why: 'La courbe montre une grandeur, la température, en fonction d’une autre, la durée.',
   },
   {
-    texte: 'Un document dit : « Si le bouton est appuyé, ouvrir. Attendre 10 secondes. Fermer. »',
+    texte: 'Un document dit : « Si on appuie sur le bouton, ouvrir. Attendre 10 secondes. Fermer. »',
     mode: 'algorithme',
     why: 'Des actions et une condition, dans un ordre précis, forment un algorithme.',
   },
@@ -254,10 +261,10 @@ const DOSSIERS: readonly Dossier[] = [
       'les règles : si la porte s’ouvre, allumer ; sinon, éteindre',
     ],
     [
-      'savoir si le boîtier entre sous l’étagère',
-      'savoir quel constituant commande la lampe',
-      'savoir comment la charge de la batterie baisse',
-      'savoir dans quel cas la lampe s’éteint',
+      'savoir si l’ensemble tient sous l’étagère',
+      'savoir quelle partie envoie l’ordre d’éclairer',
+      'savoir quand il faudra recharger',
+      'savoir ce qui se passe quand on ferme le placard',
     ],
   ),
   dossier(
@@ -269,10 +276,10 @@ const DOSSIERS: readonly Dossier[] = [
       'les règles : si la terre est sèche, pomper 5 secondes, puis attendre',
     ],
     [
-      'savoir si le réservoir tient sur le rebord',
-      'savoir quel constituant reçoit la mesure de la sonde',
-      'savoir à quelle vitesse la terre sèche',
-      'savoir ce qui se passe après le pompage',
+      'savoir si l’ensemble tient sur le rebord de la fenêtre',
+      'savoir quel élément transmet une mesure, et à qui',
+      'savoir à quel rythme le sol perd son eau',
+      'savoir combien de temps l’eau coule à chaque arrosage',
     ],
   ),
   dossier(
@@ -284,10 +291,10 @@ const DOSSIERS: readonly Dossier[] = [
       'les règles : après 60 secondes porte ouverte, déclencher le signal',
     ],
     [
-      'savoir si le support se loge dans la rainure',
-      'savoir vers quel constituant la carte envoie son ordre',
-      'savoir comment la température monte porte ouverte',
-      'savoir au bout de combien de temps le signal démarre',
+      'savoir si la pièce se loge dans la rainure',
+      'savoir quel élément reçoit l’ordre de sonner',
+      'savoir si les aliments se réchauffent vite quand on laisse ouvert',
+      'savoir combien de temps l’alerte patiente avant de sonner',
     ],
   ),
 ];

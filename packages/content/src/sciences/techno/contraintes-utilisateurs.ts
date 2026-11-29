@@ -137,7 +137,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   };
 };
 
-/** Une attente d'utilisateur, l'exigence qui y répond : chaque exigence ne répond qu'à une attente de la liste. */
+/** Une attente d'utilisateur, la caractéristique qui y répond : chacune ne répond qu'à une attente de la liste. */
 const ATTENTES: readonly (readonly [string, string])[] = [
   ['Je ne veux pas me pincer les doigts', 'un capot recouvre les engrenages'],
   ['Je veux m’en servir d’une seule main', 'un large bouton placé sous le pouce'],
@@ -153,13 +153,13 @@ const ATTENTES: readonly (readonly [string, string])[] = [
 const niveau4 = (rng: Rng): QuestionDraft => {
   const paires = rng.shuffle(ATTENTES).slice(0, 5);
   return {
-    prompt: 'Lis les cinq attentes d’utilisateurs. Associe chacune à l’exigence qui y répond.',
+    prompt: 'Lis les cinq attentes d’utilisateurs. Associe chacune à ce que l’objet doit avoir.',
     ...associationNumerotee(rng, 'Attente', paires),
     hint: 'Pour chaque attente, imagine ce qui prouverait que l’objet la satisfait.',
     steps: [
       'Lis une attente et imagine ce que l’objet devrait avoir.',
-      'Cherche l’exigence qui permet de le vérifier.',
-      'Vérifie que **chaque exigence répond à une seule attente**.',
+      'Cherche dans la liste ce qui répond à ce besoin.',
+      'Vérifie que **chaque réponse sert à une seule attente**.',
     ],
     targetSeconds: 75,
   };
