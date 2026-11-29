@@ -29,7 +29,7 @@ const insee = de('insee-immigres');
 
 export const PREUVES = {
   // ——— Refonder la République (1944-1947) ———
-  frontPopulaire: GUERRES.victoire,
+  frontPopulaire: GUERRES.alliance1936,
   reformesCnr: programme(
     'L’important programme de réformes du Conseil national de la Résistance prolonge et complète celui du Front Populaire, il élargit la démocratie dans un sens social.',
   ),

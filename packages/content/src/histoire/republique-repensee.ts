@@ -747,7 +747,7 @@ const cinquieme: NotionGuidee = {
       ],
     },
     {
-      ...P.dix,
+      ...P.gauche,
       q: 'Écris le nom du premier président de gauche de la Ve République.',
       accepted: MITTERRAND,
       traps: [
@@ -803,7 +803,7 @@ const cinquieme: NotionGuidee = {
       qs: [
         {
           ...P.crise,
-          q: 'Écris le nom du général de la ligne 2.',
+          q: 'D’après tes connaissances, écris le nom du général de la ligne 2.',
           accepted: DE_GAULLE,
           traps: [
             t('Pétain', 'Pétain dirige Vichy pendant la guerre.'),
@@ -813,7 +813,7 @@ const cinquieme: NotionGuidee = {
           etapes: ['Relis la ligne 2 : repère la crise en Algérie.', 'Écris le nom du général appelé alors.'],
         },
         {
-          ...P.executif,
+          ...P.naissanceVe,
           q: 'Quel est le numéro de la République fondée par la Constitution de la ligne 3 ?',
           accepted: CINQUIEME,
           traps: [
@@ -850,14 +850,17 @@ const cinquieme: NotionGuidee = {
       qs: [
         {
           ...P.gauche,
-          q: 'Écris le nom du candidat élu à la présidence à la ligne 1.',
+          q: 'D’après tes connaissances, écris le nom du candidat élu à la ligne 1.',
           accepted: MITTERRAND,
           traps: [
             t('Giscard d’Estaing', 'Il est le président sortant, battu à cette élection.'),
             t('de Gaulle', 'De Gaulle a quitté le pouvoir en 1969.'),
           ],
           indice: 'C’est le candidat de la gauche.',
-          etapes: ['Relis la ligne 2 : c’est la première victoire de la gauche.', 'Écris le nom de ce président.'],
+          etapes: [
+            'Relis les lignes 1 et 2 : c’est la première victoire de la gauche.',
+            'Écris le nom de ce président.',
+          ],
         },
         {
           ...P.camps,
@@ -875,7 +878,7 @@ const cinquieme: NotionGuidee = {
         },
         {
           ...P.nominations,
-          q: 'Écris le nom du Premier ministre nommé à la ligne 4.',
+          q: 'D’après tes connaissances, écris le nom du Premier ministre nommé à la ligne 4.',
           accepted: CHIRAC,
           traps: [
             t('Balladur', 'Balladur est nommé en 1993, lors de la cohabitation suivante.'),
@@ -998,7 +1001,10 @@ const societe: NotionGuidee = {
       wrong: [
         w('un salaire plus élevé réservé aux hommes', 'La loi affirme au contraire l’égalité.'),
         w('le droit de vote à 18 ans', 'La majorité à 18 ans date de 1974.'),
-        w('l’interdiction du travail des femmes', 'Les femmes travaillent librement depuis 1965.'),
+        w(
+          'l’interdiction du travail des femmes',
+          'Depuis 1965, une femme mariée travaille sans l’autorisation de son mari.',
+        ),
       ],
       gap: [
         'La loi de 1972 pose le principe de l’égalité de ',
@@ -1148,7 +1154,7 @@ const societe: NotionGuidee = {
       ],
       gap: ['Le MLF est le Mouvement de ', ' des femmes.', ['libération', 'liberation']],
       indice: 'Son nom parle de liberté.',
-      etapes: ['Pense aux femmes qui se mobilisent après 1968.', 'Cherche le sigle qui parle des femmes.'],
+      etapes: ['Pense aux femmes qui se mobilisent après 1968.', 'Cherche le nom du mouvement qui parle de liberté.'],
     },
   ],
   paires3: [
@@ -1199,7 +1205,7 @@ const societe: NotionGuidee = {
     },
     {
       ...P.veil,
-      q: 'Écris le nom de la femme que porte la loi de 1975 sur l’IVG.',
+      q: 'Écris le nom de la femme à qui la loi de 1975 sur l’IVG doit son nom.',
       accepted: VEIL,
       traps: [
         t('Neuwirth', 'Neuwirth est le nom de la loi de 1967.'),
@@ -1276,7 +1282,7 @@ const societe: NotionGuidee = {
         },
         {
           ...P.veil,
-          q: 'Écris le nom de la femme que porte la loi de la ligne 4.',
+          q: 'Écris le nom de la femme à qui la loi de la ligne 4 doit son nom.',
           accepted: VEIL,
           traps: [
             t('Neuwirth', 'Neuwirth est lié à la loi de 1967.'),
