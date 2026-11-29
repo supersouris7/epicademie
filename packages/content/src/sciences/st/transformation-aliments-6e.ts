@@ -25,6 +25,14 @@ const NON_FERMENTES = [
   'du sucre en poudre',
 ] as const;
 
+/** Pourquoi chacun est un aliment fermenté. */
+const ORIGINES: Readonly<Record<(typeof FERMENTES)[number], string>> = {
+  'du pain au levain': 'le levain est une pâte déjà fermentée, qui fait lever le pain',
+  'un yaourt': 'des ferments lactiques, des micro-organismes, transforment le lait en yaourt',
+  'de la choucroute': 'la choucroute est du chou qui a fermenté dans une saumure',
+  'du fromage': 'le fromage vient d’une fermentation du lait caillé, c’est-à-dire épaissi',
+};
+
 const niveau1 = (rng: Rng): QuestionDraft => {
   const bon = rng.pick(FERMENTES);
   return qcm(rng, {
@@ -35,15 +43,20 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       .slice(0, 2)
       .map((a): Faux => [a, `Pas ici : aucun micro-organisme n’a transformé cet aliment (${a}).`]),
     hint: 'Cherche un aliment fabriqué, transformé par de tout petits êtres vivants.',
-    pas: ['Regarde chaque aliment : a-t-il été transformé ?', 'Garde celui que des micro-organismes ont transformé.'],
+    pas: [`Retiens : ${ORIGINES[bon]}.`, 'Compare : les autres aliments proposés n’ont pas fermenté.'],
   });
 };
 
-const DEPARTS: readonly (readonly [string, string])[] = [
-  ['le pain', 'pâte de farine et d’eau'],
-  ['le yaourt', 'lait avec des ferments lactiques'],
-  ['la choucroute', 'chou émincé dans l’eau salée'],
-  ['le fromage', 'lait caillé avec de la présure'],
+/** Aliment, matière de départ et explication ; les plus difficiles d’abord. */
+const DEPARTS: readonly (readonly [string, string, string])[] = [
+  [
+    'le fromage',
+    'lait caillé avec de la présure',
+    'la présure agit sur le lait pour le faire cailler, c’est-à-dire s’épaissir',
+  ],
+  ['la choucroute', 'chou émincé dans l’eau salée', 'le chou de la choucroute fermente dans une eau très salée'],
+  ['le yaourt', 'lait avec des ferments lactiques', 'les ferments lactiques sont des micro-organismes liés au lait'],
+  ['le pain', 'pâte de farine et d’eau', 'le pain vient d’une pâte que l’on fait lever puis cuire'],
 ];
 
 const ROLES: readonly {
@@ -62,7 +75,10 @@ const ROLES: readonly {
       ['elle empêche la pâte de gonfler', 'C’est l’inverse : la pâte gonfle.'],
     ],
     hint: 'Pense à ce qui change dans la pâte pendant le repos.',
-    pas: ['Observe une pâte au repos avec de la levure.', 'Retiens ce qui arrive à son volume.'],
+    pas: [
+      'Retiens : la levure est un champignon capable de fermentation.',
+      'Observe : au repos, une pâte avec de la levure gonfle.',
+    ],
   },
   {
     q: 'Dans la fabrication du yaourt, que font les ferments lactiques au lait ?',
@@ -73,7 +89,10 @@ const ROLES: readonly {
       ['ils le changent en eau pure', 'Le lait devient un aliment plus épais, pas de l’eau.'],
     ],
     hint: 'Pense à ce qui change entre le lait et le yaourt.',
-    pas: ['Compare du lait liquide et un yaourt.', 'Cherche le changement que les ferments provoquent.'],
+    pas: [
+      'Retiens : les ferments lactiques sont des micro-organismes qui transforment le lait.',
+      'Retiens : le lait caille alors, c’est-à-dire qu’il s’épaissit.',
+    ],
   },
   {
     q: 'Qu’est-ce que la levure qui fait lever le pain ?',
@@ -84,18 +103,22 @@ const ROLES: readonly {
       ['une graine broyée', 'La levure ne vient pas d’une graine.'],
     ],
     hint: 'La levure est vivante : à quel groupe appartient-elle ?',
-    pas: ['Pense à un être vivant minuscule.', 'Rappelle-toi à quel groupe il appartient.'],
+    pas: [
+      'Retiens : la levure est vivante, c’est un champignon unicellulaire.',
+      'Retiens : « unicellulaire » veut dire fait d’une seule cellule.',
+    ],
   },
 ];
 
 const niveau2 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
     const trois = rng.shuffle(DEPARTS).slice(0, 3);
+    const [premier = '', second = ''] = DEPARTS.filter((d) => trois.includes(d)).map((d) => d[2]);
     return associer(rng, {
       prompt: `Associe chaque aliment à ce qui sert à le fabriquer : ${trois.map((p) => p[0]).join(' ; ')}.`,
-      paires: trois,
+      paires: trois.map(([aliment, depart]) => [aliment, depart] as const),
       hint: 'Deux aliments viennent du lait : regarde le détail.',
-      pas: ['Repère la matière de départ de chaque aliment.', 'Relie chaque aliment à ce qui le compose au début.'],
+      pas: [`Retiens : ${premier}.`, `Retiens : ${second}.`],
     });
   }
   const r = rng.pick(ROLES);
@@ -122,6 +145,15 @@ const FERMENTS = ecritures(
   'bactéries',
   'des bactéries',
   'les bactéries',
+  'ferment',
+  'un ferment',
+  'le ferment',
+  'bactérie lactique',
+  'une bactérie lactique',
+  'la bactérie lactique',
+  'bactérie',
+  'une bactérie',
+  'la bactérie',
 );
 
 const SAISIES: readonly { q: string; accepte: readonly string[]; faux: readonly Faux[]; pas: [string, string] }[] = [
@@ -132,16 +164,32 @@ const SAISIES: readonly { q: string; accepte: readonly string[]; faux: readonly 
       ['cuisson', 'La cuisson utilise la chaleur du four, pas des micro-organismes.'],
       ['digestion', 'La digestion a lieu dans notre corps.'],
     ],
-    pas: ['Pense à ce que font les micro-organismes dans l’aliment.', 'Retrouve le mot du mémo qui nomme ce travail.'],
+    pas: [
+      'Retiens : des micro-organismes vivants changent la pâte ou le lait en un autre aliment.',
+      'Retrouve le mot qui nomme cette transformation.',
+    ],
   },
   {
     q: 'Écris le nom du champignon d’une seule cellule qui fait lever la pâte à pain.',
-    accepte: ecritures('levure', 'la levure', 'une levure', 'levure de boulanger', 'la levure de boulanger'),
+    accepte: ecritures(
+      'levure',
+      'la levure',
+      'une levure',
+      'levure de boulanger',
+      'la levure de boulanger',
+      'levure boulangère',
+      'la levure boulangère',
+      'levure du boulanger',
+      'la levure du boulanger',
+    ),
     faux: [
       ['moisissure', 'La moisissure forme des taches : ce n’est pas elle qui fait lever le pain.'],
       ['farine', 'La farine n’est pas un être vivant.'],
     ],
-    pas: ['Pense à l’ingrédient vivant de la pâte.', 'Retrouve son nom dans le mémo.'],
+    pas: [
+      'Retiens : ce champignon fermente et fait lever la pâte du pain.',
+      'Écarte la moisissure et la farine, puis donne son nom.',
+    ],
   },
   {
     q: 'Écris le nom des micro-organismes qui agissent sur le lait pour faire un yaourt.',
@@ -150,26 +198,41 @@ const SAISIES: readonly { q: string; accepte: readonly string[]; faux: readonly 
       ['levure', 'La levure fait lever la pâte à pain, pas le yaourt ici.'],
       ['présure', 'La présure sert à faire cailler le lait pour le fromage.'],
     ],
-    pas: ['Pense au lait qui devient yaourt.', 'Retrouve le nom des micro-organismes liés au lait.'],
+    pas: [
+      'Retiens : ces micro-organismes font cailler le lait, qui s’épaissit.',
+      'Retiens : leur nom complet dit qu’ils sont lactiques, c’est-à-dire liés au lait.',
+    ],
   },
 ];
 
-const RECETTES: readonly { de: string; etapes: readonly string[] }[] = [
+const RECETTES: readonly { de: string; etapes: readonly string[]; pas: [string, string] }[] = [
   {
     de: 'du pain',
+    pas: [
+      'Retiens : la levure fait lever la pâte avant la cuisson.',
+      'Place le mélange et le pétrissage avant ce repos.',
+    ],
     etapes: ['Mélanger farine, eau et levure', 'Pétrir la pâte', 'Laisser la pâte lever', 'Cuire la pâte au four'],
   },
   {
     de: 'des yaourts',
+    pas: [
+      'Retiens : les ferments sont mélangés au lait pour agir dans chaque pot.',
+      'Place l’attente au chaud avant de constater que le lait a caillé, donc épaissi.',
+    ],
     etapes: [
-      'Verser le lait dans les pots',
-      'Ajouter les ferments lactiques',
+      'Ajouter les ferments au lait et mélanger',
+      'Verser le mélange dans les pots',
       'Laisser les pots au chaud',
       'Constater que le lait a épaissi',
     ],
   },
   {
     de: 'la choucroute',
+    pas: [
+      'Retiens : le chou fermente dans l’eau salée, et cela demande du temps.',
+      'Place la découpe et le sel avant cette longue attente.',
+    ],
     etapes: [
       'Émincer le chou',
       'Mettre le chou avec du sel',
@@ -197,22 +260,39 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       prompt: `Range les étapes pour préparer ${recette.de}, de la première à la dernière.`,
       enOrdre: recette.etapes,
       hint: 'Prépare d’abord, attends ensuite, termine après.',
-      pas: ['Cherche l’étape qui prépare les ingrédients.', 'Place l’attente avant le résultat final.'],
+      pas: recette.pas,
     });
   }
-  const { sujet, ...phrase } = rng.pick([
+  const { sujet, pas, ...phrase } = rng.pick<{
+    sujet: string;
+    pas: [string, string];
+    parts: string[];
+    trous: string[][];
+  }>([
     {
       sujet: 'sur le pain et le yaourt',
+      pas: [
+        'Retiens : la levure est le champignon qui fait lever la pâte.',
+        'Retiens : « lactique » veut dire lié au lait.',
+      ],
       parts: ['Dans le pain, la ', ' fait lever la pâte. Les ferments liés au lait du yaourt sont dits ', '.'],
       trous: [['levure'], ecritures('lactiques', 'lactique')],
     },
     {
       sujet: 'sur la transformation du pain',
+      pas: [
+        'Retiens : une fermentation est une transformation faite par des micro-organismes.',
+        'Retiens : la levure est un champignon, donc un être vivant.',
+      ],
       parts: ['Une transformation par des micro-organismes est une ', '. Pour le pain, la ', ' est vivante.'],
       trous: [ecritures('fermentation'), ['levure']],
     },
     {
       sujet: 'sur le yaourt',
+      pas: [
+        'Retiens : le yaourt est un aliment fait avec du lait.',
+        'Retiens : ses ferments sont liés au lait, d’où leur nom.',
+      ],
       parts: ['Le yaourt vient du ', ', grâce à des ferments ', '.'],
       trous: [['lait'], ecritures('lactiques')],
     },
@@ -221,7 +301,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     prompt: `Complète la phrase ${sujet}.`,
     ...phrase,
     hint: 'Pense aux deux exemples : le pain et le yaourt.',
-    pas: ['Relis la phrase et repère l’aliment dont elle parle.', 'Place le mot qui manque à chaque trou.'],
+    pas,
   });
 };
 
@@ -235,13 +315,35 @@ interface Parametre {
 const PARAMETRES: readonly Parametre[] = [
   {
     nom: 'la température',
-    accepte: ecritures('température', 'la température', 'de la température', 'chaleur', 'la chaleur'),
+    accepte: ecritures(
+      'température',
+      'la température',
+      'de la température',
+      'chaleur',
+      'la chaleur',
+      'froid',
+      'le froid',
+      'du froid',
+    ),
     a: 'posé à 25 °C',
     b: 'posé à 5 °C',
   },
   {
     nom: 'la durée',
-    accepte: ecritures('durée', 'la durée', 'de la durée', 'temps', 'le temps', 'la durée d’attente'),
+    accepte: ecritures(
+      'durée',
+      'la durée',
+      'de la durée',
+      'temps',
+      'le temps',
+      'la durée d’attente',
+      'temps d’attente',
+      'le temps d’attente',
+      'durée de levée',
+      'la durée de levée',
+      'temps de levée',
+      'le temps de levée',
+    ),
     a: 'observé après 20 minutes',
     b: 'observé après 2 heures',
   },
@@ -279,13 +381,22 @@ const PARAMETRES: readonly Parametre[] = [
   },
 ];
 
-const VOCABULAIRE: readonly (readonly [string, string])[] = [
-  ['la levure', 'champignon d’une seule cellule'],
-  ['le levain', 'pâte déjà fermentée'],
-  ['les ferments lactiques', 'agissent sur le lait'],
-  ['la saumure', 'eau fortement salée'],
-  ['la choucroute', 'chou fermenté'],
-  ['la fermentation', 'transformation par des micro-organismes'],
+/** Mot, description et explication. */
+const VOCABULAIRE: readonly (readonly [string, string, string])[] = [
+  ['le levain', 'pâte déjà fermentée', 'le levain est un morceau de pâte fermentée qui fait lever une autre pâte'],
+  ['la saumure', 'eau fortement salée', 'la saumure est le liquide très salé où fermente la choucroute'],
+  [
+    'les ferments lactiques',
+    'agissent sur le lait',
+    '« lactique » renvoie au lait, que ces micro-organismes font cailler',
+  ],
+  ['la levure', 'champignon d’une seule cellule', 'la levure est vivante : ce champignon fait lever la pâte'],
+  ['la choucroute', 'chou fermenté', 'la choucroute est du chou qui a fermenté'],
+  [
+    'la fermentation',
+    'transformation par des micro-organismes',
+    'une fermentation change un aliment grâce à des êtres vivants',
+  ],
 ];
 
 const niveau4 = (rng: Rng): QuestionDraft => {
@@ -301,16 +412,20 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         `Ici, les deux bols sont identiques sur ce point : ce n’est pas ${q.nom} qui change.`,
       ]),
       hint: 'Compare les deux bols mot à mot.',
-      pas: ['Repère ce qui est différent entre les deux bols.', 'Donne le nom de ce qui change.'],
+      pas: [
+        'Retiens : si un seul point change entre deux essais, on peut étudier son effet.',
+        `Observe : ici, seule ${p.nom} change entre les deux bols.`,
+      ],
     });
   }
   if (t === 1) {
     const choisies = rng.shuffle(VOCABULAIRE).slice(0, 5);
+    const [premier = '', second = ''] = VOCABULAIRE.filter((v) => choisies.includes(v)).map((v) => v[2]);
     return associer(rng, {
       prompt: `Associe les cinq mots à leur description : ${choisies.map((p) => p[0]).join(' ; ')}.`,
-      paires: choisies,
+      paires: choisies.map(([mot, description]) => [mot, description] as const),
       hint: 'Commence par les mots liés à un aliment précis.',
-      pas: ['Classe les mots : êtres vivants, mélanges et transformations.', 'Relie chaque mot à sa description.'],
+      pas: [`Retiens : ${premier}.`, `Retiens : ${second}.`],
     });
   }
   if (t === 2) {
@@ -326,7 +441,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ],
       hint: 'Un seul paramètre doit changer.',
       pas: [
-        'Compte les différences entre les deux bols de chaque montage.',
+        'Retiens : si deux choses changent, on ignore laquelle agit sur la levée.',
         'Garde le montage qui change seulement ce qu’on étudie.',
       ],
     });
@@ -346,7 +461,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ['la levure chimique est une sorte de farine', 'La farine vient des céréales.'],
     ],
     hint: 'Compare les deux « levures » du boulanger et du pâtissier.',
-    pas: ['Distingue la levure de boulanger et la levure chimique.', 'Rappelle-toi qu’une seule des deux est vivante.'],
+    pas: [
+      'Retiens : la levure chimique est une substance qui dégage un gaz à la chaleur.',
+      'Compare : la levure du boulanger, elle, est un champignon vivant.',
+    ],
   });
 };
 
@@ -361,35 +479,41 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     `Pâte 2 : avec levure, au chaud (25 °C) : ${chaud} mL.`,
     `Pâte 3 : sans levure, au chaud (25 °C) : ${sans} mL.`,
   ]);
-  const sujet = `Lis l’essai : départ ${depart} mL, 1 : ${froid}, 2 : ${chaud}, 3 : ${sans} mL.`;
+  const sujet = `Départ ${depart} mL. Après 1 h : pâte 1 (levure, 5 °C) ${froid} mL ; pâte 2 (levure, 25 °C) ${chaud} mL ; pâte 3 (sans levure, 25 °C) ${sans} mL.`;
   const t = rng.int(0, 4);
   if (t === 0)
     return compter({
-      prompt: `${sujet} Calcule de combien de mL la pâte 2 a augmenté.`,
+      prompt: `${sujet} Quel écart de volume, en mL, montre l’effet de la levure seule ?`,
       figure,
-      valeur: chaud - depart,
+      valeur: chaud - sans,
       unite: 'mL',
       faux: [
-        [chaud, 'C’est le volume final : soustrais le volume de départ.'],
-        [chaud + depart, 'Pour trouver l’augmentation, on soustrait.'],
-        [chaud - froid, 'Tu as comparé avec la pâte 1 : compare avec le départ.'],
+        [chaud - depart, 'C’est l’augmentation de la pâte 2 : compare deux pâtes qui diffèrent par la levure.'],
+        [chaud - froid, 'Entre les pâtes 1 et 2, seule la température change.'],
+        [chaud + sans, 'Un écart se calcule par une soustraction.'],
       ],
-      hint: 'Compare le volume final au volume de départ.',
-      pas: ['Lis le volume de départ et celui de la pâte 2.', 'Soustrais le volume de départ au volume final.'],
+      hint: 'Choisis d’abord les deux pâtes à comparer.',
+      pas: [
+        'Retiens : les pâtes 2 et 3 diffèrent seulement par la levure.',
+        'Soustrais le volume de la pâte 3 à celui de la pâte 2.',
+      ],
     });
   if (t === 1)
     return compter({
-      prompt: `${sujet} Calcule l’écart de volume final entre la pâte 2 et la pâte 1.`,
+      prompt: `${sujet} Quel écart de volume, en mL, montre l’effet de la température seule ?`,
       figure,
       valeur: chaud - froid,
       unite: 'mL',
       faux: [
         [chaud - depart, 'C’est l’augmentation de la pâte 2 seule.'],
+        [chaud - sans, 'Entre les pâtes 2 et 3, c’est la levure qui change.'],
         [chaud + froid, 'Un écart se calcule par une soustraction.'],
-        [chaud - sans, 'Tu as comparé avec la pâte 3 : on demande la pâte 1.'],
       ],
-      hint: 'Les deux volumes à comparer sont ceux après 1 heure.',
-      pas: ['Repère les volumes finaux des pâtes 1 et 2.', 'Soustrais le plus petit au plus grand.'],
+      hint: 'Choisis d’abord les deux pâtes à comparer.',
+      pas: [
+        'Retiens : les pâtes 1 et 2 diffèrent seulement par la température.',
+        'Soustrais le volume de la pâte 1 à celui de la pâte 2.',
+      ],
     });
   if (t === 2)
     return qcm(rng, {
@@ -402,7 +526,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         ['la durée', 'Les deux pâtes sont observées après 1 heure.'],
       ],
       hint: 'Cherche l’unique différence entre ces deux pâtes.',
-      pas: ['Compare les conditions des pâtes 1 et 2.', 'Garde la seule condition qui change.'],
+      pas: [
+        'Observe : les pâtes 1 et 2 ont la même levure et la même durée.',
+        'Garde la seule condition qui change, car elle explique l’écart.',
+      ],
     });
   if (t === 3)
     return qcm(rng, {
@@ -415,7 +542,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         ['la levure empêche la pâte de gonfler', 'La pâte avec levure a le plus grand volume.'],
       ],
       hint: 'Les deux pâtes ne diffèrent que par un ingrédient.',
-      pas: ['Repère l’unique différence entre les pâtes 2 et 3.', 'Compare ensuite leurs volumes finaux.'],
+      pas: [
+        'Observe : seule la levure change entre les pâtes 2 et 3.',
+        'Compare : la pâte avec levure a bien plus gonflé.',
+      ],
     });
   return qcm(rng, {
     prompt: `${sujet} Quelle comparaison mélange deux paramètres et ne permet pas de conclure ?`,
@@ -426,7 +556,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ['pâte 2 et pâte 3', 'Seule la présence de levure change entre ces deux pâtes.'],
     ],
     hint: 'Compte les différences pour chaque paire de pâtes.',
-    pas: ['Compte les conditions qui changent pour chaque paire.', 'Choisis la paire où deux conditions changent.'],
+    pas: [
+      'Observe : de la pâte 1 à la pâte 3, la levure et la température changent.',
+      'Retiens : avec deux changements, on ignore lequel agit.',
+    ],
   });
 };
 
@@ -435,7 +568,7 @@ export const transformationAliments = notion({
   title: 'Transformer les aliments par fermentation',
   memo: [
     'Dans une **fermentation**, des **micro-organismes** transforment un aliment.',
-    'La **levure** fait lever la pâte à pain ; les **ferments lactiques** agissent sur le lait du yaourt.',
+    'La **levure** fait lever la pâte à pain ; les **ferments lactiques** font **cailler** le lait du yaourt.',
     'Pour étudier un **facteur**, aussi appelé paramètre, change-le seul entre deux essais, par exemple la température.',
   ],
   faits: [

@@ -34,27 +34,25 @@ const nombres = (texte: string, motif: RegExp) => [...texte.matchAll(motif)].map
 function recalcul(q: Question): number {
   const d = doc(q);
   if (q.skillId === 'v6-besoins-vegetaux') {
-    const depart = nombres(d, /masse de (\d+) g/g)[0] ?? 0;
     const [a = 0, b = 0] = nombres(d, /trois semaines : (\d+) g/g);
-    return q.prompt.includes('de plus que la plante B') ? a - b : a - depart;
+    return a - b;
   }
   if (q.skillId === 'v6-origine-matiere') {
-    const [debut = 0, fin = 0] = nombres(d, /pèse (\d+) g/g);
-    return fin - debut;
+    const [debut = 0, fin = 0] = nombres(d, /(\d+) g (?:au début|à la fin)/g);
+    return (nombres(d, /a mangé (\d+) g/g)[0] ?? 0) - (fin - debut);
   }
   if (q.skillId === 'v6-transformation-aliments') {
-    const depart = nombres(d, /pâtes de (\d+) mL/g)[0] ?? 0;
-    const [froid = 0, chaud = 0] = nombres(d, /: (\d+) mL\./g);
-    return q.prompt.includes('entre la pâte 2 et la pâte 1') ? chaud - froid : chaud - depart;
+    const [froid = 0, chaud = 0, sans = 0] = nombres(d, /: (\d+) mL\./g);
+    return q.prompt.includes('la levure seule') ? chaud - sans : chaud - froid;
   }
-  if (q.answer.kind === 'number' && q.answer.unit === '°C') {
-    const temperatures = nombres(d, /: \+ (\d+) °C\./g);
-    const limite = nombres(d, /soit \+ (\d+) °C/g)[0] ?? 0;
-    return Math.max(...temperatures) - limite;
-  }
-  const [a = 0, b = 0] = nombres(d, /: (\d+) colonies/g);
-  return b - a;
+  return nombres(d, /: \+ (\d+) °C\./g).filter((t) => t <= (nombres(d, /soit \+ (\d+) °C/g)[0] ?? 0)).length;
 }
+
+const accepte = (id: string, level: Level, motif: string, reponse: string) => {
+  const qs = tirages(id, level).filter((q) => q.prompt.includes(motif) && q.answer.kind === 'text');
+  expect(qs.length, motif).toBeGreaterThan(0);
+  for (const q of qs) expect(check(q, { kind: 'text', text: reponse }).correct, `${q.prompt} → ${reponse}`).toBe(true);
+};
 
 describe('sciences 6e : « Nutrition »', () => {
   it('porte les quatre notions, en SVT 6e, à 5 niveaux', () => {
@@ -105,6 +103,32 @@ describe('sciences 6e : « Nutrition »', () => {
       const rapport = analyzeSkill(s, { id: 'v6-nutrition', subject: 'sciences', grade: '6e' });
       expect({ id: s.id, counts: rapport.counts, words: rapport.words }).toEqual({ id: s.id, counts: {}, words: [] });
     }
+  });
+
+  it('accepte les réponses justes écrites autrement', () => {
+    for (const r of ['production primaire', 'productrice primaire'])
+      accepte('v6-origine-matiere', 3, 'nom de ce rôle', r);
+    for (const r of ['ferment', 'bactérie lactique', 'une bactérie'])
+      accepte('v6-transformation-aliments', 3, 'agissent sur le lait', r);
+    for (const r of ['levure boulangère', 'levure du boulanger'])
+      accepte('v6-transformation-aliments', 3, 'champignon d’une seule cellule', r);
+    accepte('v6-transformation-aliments', 4, 'à 25 °C', 'le froid');
+    for (const r of ['temps d’attente', 'durée de levée']) accepte('v6-transformation-aliments', 4, '20 minutes', r);
+    accepte('v6-besoins-vegetaux', 3, 'totalement sèche', 'arrosage');
+    accepte('v6-micro-organismes', 4, 'bocal', 'mise en conserve');
+    const trou = tirages('v6-micro-organismes', 3).find((q) => q.prompt.includes('crus et cuits'));
+    if (!trou) throw new Error('trou absent');
+    for (const r of ['séparés', 'loin', 'à l’écart'])
+      expect(check(trou, { kind: 'cloze', answers: [r] }).correct, r).toBe(true);
+  });
+
+  it('ne propose qu’un ordre défendable pour les yaourts et n’impose aucun seuil de congélation', () => {
+    const textes = LEVELS.flatMap((l) => [
+      ...tirages('v6-transformation-aliments', l),
+      ...tirages('v6-micro-organismes', l),
+    ]).map((q) => JSON.stringify(q));
+    expect(textes.some((t) => t.includes('Ajouter les ferments au lait et mélanger'))).toBe(true);
+    expect(textes.filter((t) => /Verser le lait dans les pots|−20/.test(t))).toEqual([]);
   });
 
   it('chaque résultat numérique se recalcule depuis le document', () => {

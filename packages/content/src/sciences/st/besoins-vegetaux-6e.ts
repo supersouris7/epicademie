@@ -23,8 +23,14 @@ interface Fiche {
   readonly accepte: readonly string[];
   /** Condition du pot test : la seule différence avec le pot témoin. */
   readonly test: string;
-  /** Description courte, pour les associations. */
+  /** Description courte du pot, pour les associations et les choix. */
   readonly court: string;
+  /** Ce que le pot a de particulier, pour décrire un pot privé de deux besoins. */
+  readonly privation: string;
+  /** Pourquoi ce pot ne reçoit plus ce besoin. */
+  readonly observe: string;
+  /** Ce que ce besoin apporte au végétal. */
+  readonly pourquoi: string;
   /** Plante privée de ce besoin, sans le nommer. */
   readonly scenes: readonly string[];
 }
@@ -35,6 +41,9 @@ const BESOINS: Record<Besoin, Fiche> = {
     accepte: ecritures('lumière', 'la lumière', 'de la lumière', 'de lumière'),
     test: 'placé dans une armoire fermée et noire',
     court: 'pot au noir',
+    privation: 'au noir',
+    observe: 'dans le noir, la plante ne reçoit plus de lumière',
+    pourquoi: 'mal éclairée, une plante s’allonge et sa tige reste fine',
     scenes: [
       'Un pot de haricots reste dans un placard noir. Il a de l’eau, des sels minéraux et de l’air.',
       'On couvre une salade avec une caisse opaque. Elle a de l’eau, des sels minéraux et de l’air.',
@@ -45,6 +54,9 @@ const BESOINS: Record<Besoin, Fiche> = {
     accepte: ecritures('eau', 'l’eau', 'de l’eau', 'd’eau'),
     test: 'privé de tout arrosage',
     court: 'pot sans arrosage',
+    privation: 'sans arrosage',
+    observe: 'sans arrosage, la plante ne reçoit plus d’eau',
+    pourquoi: 'les racines prennent l’eau que le végétal utilise pour produire sa matière',
     scenes: [
       'Un radis est près de la fenêtre, avec des sels minéraux et de l’air. Sa terre est totalement sèche.',
       'Personne n’a arrosé les lentilles depuis des semaines. Elles ont de la lumière, des sels minéraux et de l’air.',
@@ -61,7 +73,10 @@ const BESOINS: Record<Besoin, Fiche> = {
       'les sels mineraux',
     ),
     test: 'posé sur du sable lavé et arrosé avec de l’eau pure',
-    court: 'sable lavé et eau pure',
+    court: 'sable lavé, eau pure',
+    privation: 'sur sable lavé à l’eau pure',
+    observe: 'le sable lavé et l’eau pure n’apportent pas de sels minéraux',
+    pourquoi: 'les racines prennent les sels minéraux que le végétal utilise',
     scenes: [
       'Des lentilles poussent sur du sable lavé, arrosé à l’eau pure. Elles ont de la lumière et de l’air.',
       'Les racines d’une plante trempent dans de l’eau pure. La plante a de la lumière et de l’air.',
@@ -83,7 +98,10 @@ const BESOINS: Record<Besoin, Fiche> = {
       'CO₂',
     ),
     test: 'placé sous une cloche qui retire de l’air le gaz rejeté par la respiration',
-    court: 'cloche sans un gaz',
+    court: 'cloche sans gaz carbonique',
+    privation: 'sous cloche sans gaz carbonique',
+    observe: 'la cloche retire le gaz carbonique, que nous rejetons en respirant',
+    pourquoi: 'le végétal puise le dioxyde de carbone pour fabriquer sa matière',
     scenes: [
       'Une plante a de la lumière, de l’eau et des sels minéraux. Sous sa cloche, on retire le gaz rejeté par la respiration.',
       'Une salade éclairée et arrosée pousse avec des sels minéraux. Son air est privé du gaz que nous rejetons en respirant.',
@@ -111,10 +129,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     bon: BESOINS[b].nom,
     faux: rng.shuffle(INTRUS).slice(0, 2),
     hint: 'Un végétal ne se nourrit pas comme un animal.',
-    pas: [
-      'Pense aux quatre besoins : lumière, eau, sels minéraux et dioxyde de carbone.',
-      'Écarte tout ce qu’un animal mangerait et tout ce qui prive la plante.',
-    ],
+    pas: [`Retiens : ${BESOINS[b].pourquoi}.`, 'Écarte tout ce qu’un animal mangerait et tout ce qui prive la plante.'],
   });
 };
 
@@ -125,7 +140,10 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       prompt: `Associe chaque besoin au pot qui permet de le tester : ${trois.map((b) => BESOINS[b].nom).join(' ; ')}.`,
       paires: trois.map((b) => [BESOINS[b].nom, BESOINS[b].court] as const),
       hint: 'Pour chaque pot, cherche ce qu’on lui enlève.',
-      pas: ['Lis chaque pot et repère ce qui lui manque.', 'Relie le besoin à la seule chose enlevée à la plante.'],
+      pas: [
+        'Retiens : pour tester un besoin, on en prive un seul pot.',
+        'Observe chaque pot, puis relie-le à ce qu’il ne reçoit plus.',
+      ],
     });
   }
   const b = rng.pick(CLES);
@@ -135,7 +153,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     bon: BESOINS[b].nom,
     faux: CLES.filter((x) => x !== b).map((x): Faux => [BESOINS[x].nom, pourquoi(x)]),
     hint: 'Une seule chose change entre les deux pots.',
-    pas: ['Compare les deux pots, ligne par ligne.', 'Repère ce que le second pot ne reçoit plus.'],
+    pas: [`Observe : ${BESOINS[b].observe}.`, `Retiens : ${BESOINS[b].pourquoi}.`],
   });
 };
 
@@ -146,19 +164,36 @@ const PROTOCOLE = (b: Besoin) => [
   'Peser les plantes et comparer',
 ];
 
-const PHRASES: readonly { sujet: string; parts: readonly string[]; trous: readonly (readonly string[])[] }[] = [
+const PHRASES: readonly {
+  sujet: string;
+  parts: readonly string[];
+  trous: readonly (readonly string[])[];
+  pas: [string, string];
+}[] = [
   {
     sujet: 'sur les racines',
+    pas: [
+      'Retiens : les racines fixent le végétal dans le sol.',
+      'Retiens : elles l’alimentent aussi en eau et en sels minéraux.',
+    ],
     parts: ['Dans le sol, les racines prennent l’', ' et les sels ', '.'],
     trous: [['eau'], ecritures('minéraux')],
   },
   {
     sujet: 'sur la lumière et le gaz',
+    pas: [
+      'Retiens : le végétal fabrique sa matière sous l’action de la lumière.',
+      'Retiens : il utilise de l’eau, des sels minéraux et du dioxyde de carbone.',
+    ],
     parts: ['Un végétal a besoin d’eau, de sels minéraux, de ', ' et de dioxyde de ', '.'],
     trous: [ecritures('lumière'), ['carbone']],
   },
   {
     sujet: 'sur la matière du végétal',
+    pas: [
+      'Retiens : le végétal puise dans son milieu de quoi fabriquer sa matière.',
+      'Retiens : l’eau, les sels minéraux et le dioxyde de carbone sont ces ressources.',
+    ],
     parts: ['Le végétal produit sa matière à partir d’eau, de sels ', ' et de dioxyde de ', '.'],
     trous: [ecritures('minéraux'), ['carbone']],
   },
@@ -170,7 +205,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     const b = rng.pick(CLES);
     return ecrit({
       prompt: `${rng.pick(BESOINS[b].scenes)} Écris ce qui lui manque.`,
-      accepte: BESOINS[b].accepte,
+      accepte:
+        b === 'eau'
+          ? [...BESOINS.eau.accepte, ...ecritures('arrosage', 'l’arrosage', 'un arrosage', 'd’arrosage')]
+          : BESOINS[b].accepte,
       faux: [
         ...CLES.filter((x) => x !== b).map((x): Faux => [BESOINS[x].accepte[0] ?? '', pourquoi(x)]),
         ...(b === 'lumiere'
@@ -190,16 +228,16 @@ const niveau3 = (rng: Rng): QuestionDraft => {
           : []),
       ],
       hint: 'Passe en revue les quatre besoins du mémo.',
-      pas: ['Relève ce que la plante reçoit déjà.', 'Cherche le besoin qui n’est pas cité parmi ses ressources.'],
+      pas: [`Retiens : ${BESOINS[b].pourquoi}.`, 'Cherche le besoin absent parmi les ressources de la plante.'],
     });
   }
   if (t === 1) {
-    const { sujet, ...phrase } = rng.pick(PHRASES);
+    const { sujet, pas, ...phrase } = rng.pick(PHRASES);
     return trous({
       prompt: `Complète la phrase ${sujet} (besoins des végétaux).`,
       ...phrase,
       hint: 'Relis le mémo : il cite les quatre besoins.',
-      pas: ['Rappelle-toi les quatre besoins du végétal.', 'Place les mots qui manquent dans la phrase.'],
+      pas,
     });
   }
   const b = rng.pick(CLES);
@@ -207,7 +245,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     prompt: `Range les étapes d’une expérience sur ${BESOINS[b].nom}, de la première à la dernière.`,
     enOrdre: PROTOCOLE(b),
     hint: 'On prépare avant de changer, et on conclut à la fin.',
-    pas: ['Cherche ce qu’il faut faire avant tout.', 'Place la comparaison après l’attente.'],
+    pas: [
+      'Retiens : des pots semblables, avec un seul changement, montrent l’effet de ce facteur.',
+      'Place la comparaison après l’attente, car la plante met du temps à grandir.',
+    ],
   });
 };
 
@@ -223,25 +264,30 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       accepte: BESOINS[b].accepte,
       faux: CLES.filter((x) => x !== b).map((x): Faux => [BESOINS[x].accepte[0] ?? '', pourquoi(x)]),
       hint: 'Barre tout ce qui est pareil. Que reste-t-il ?',
-      pas: ['Compare le pot test avec le témoin.', 'Demande-toi ce que le pot test ne reçoit pas.'],
+      pas: [`Observe : ${BESOINS[b].observe}.`, `Retiens : ${BESOINS[b].pourquoi}.`],
     });
   }
   if (t === 1) {
-    const [x, y] = rng.shuffle(CLES.filter((k) => k !== b)) as unknown as [Besoin, Besoin];
-    const pot = (k: Besoin) => `un seul changement : ${BESOINS[k].court}`;
+    const autres = rng.shuffle(CLES.filter((k) => k !== b));
+    // Un pot sans arrosage ne peut pas être aussi arrosé à l’eau pure.
+    const x = autres.find((k) => !([k, b].includes('eau') && [k, b].includes('sels'))) ?? b;
+    const y = autres.find((k) => k !== x) ?? b;
     return qcm(rng, {
       prompt: `Le pot témoin reçoit tout. Pour tester ${BESOINS[b].nom}, avec quel pot le comparer ?`,
-      bon: pot(b),
+      bon: `pot ${BESOINS[b].privation}`,
       faux: [
         [
-          `deux changements : ${BESOINS[b].court} et ${BESOINS[x].court}`,
+          `pot ${BESOINS[b].privation} et ${BESOINS[x].privation}`,
           'Deux choses changent à la fois : on ne saura pas laquelle a gêné la plante.',
         ],
-        [pot(y), `Ce pot teste ${BESOINS[y].nom}, pas ${BESOINS[b].nom}.`],
-        ['aucun changement : tous les besoins', 'Rien ne change : on ne teste aucun besoin.'],
+        [`pot ${BESOINS[y].privation}`, `Ce pot teste ${BESOINS[y].nom}, pas ${BESOINS[b].nom}.`],
+        ['pot avec tous les besoins', 'Rien ne change : on ne teste aucun besoin.'],
       ],
       hint: 'Une bonne expérience ne change qu’un seul facteur.',
-      pas: ['Cherche le pot qui diffère du témoin sur un seul point.', 'Vérifie que ce point concerne le bon besoin.'],
+      pas: [
+        `Observe : ${BESOINS[b].observe}.`,
+        'Retiens : si une seule chose change, on sait ce qui a gêné la plante.',
+      ],
     });
   }
   const paires: readonly (readonly [string, string])[] = [
@@ -253,7 +299,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     prompt: `Associe chaque élément à ce qui le décrit : ${ordonnees.map((p) => p[0]).join(' ; ')}.`,
     paires: ordonnees,
     hint: 'Commence par le témoin, puis cherche ce qu’on enlève à chaque pot.',
-    pas: ['Repère le pot qui reçoit tout.', 'Relie ensuite chaque besoin au pot qui en est privé.'],
+    pas: [
+      'Retiens : le pot témoin reçoit tout, il sert de point de comparaison.',
+      'Relie ensuite chaque besoin au seul pot qui en est privé.',
+    ],
   });
 };
 
@@ -277,31 +326,36 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 3);
   if (t === 0)
     return compter({
-      prompt: `${sujet} Calcule la masse de matière gagnée par la plante A.`,
-      figure,
-      valeur: finA - depart,
-      unite: 'g',
-      faux: [
-        [finA, 'C’est la masse finale. La matière gagnée est la différence avec le départ.'],
-        [finA + depart, 'On cherche ce qui a été ajouté : soustrais la masse de départ.'],
-        [finA - finB, 'Tu as comparé avec le pot B : on demande le gain du pot A.'],
-      ],
-      hint: 'Compare la masse finale à la masse de départ.',
-      pas: ['Lis la masse du pot A au départ et à la fin.', 'Soustrais la masse de départ à la masse finale.'],
-    });
-  if (t === 1)
-    return compter({
-      prompt: `${sujet} Calcule combien de grammes la plante A a gagnés de plus que la plante B.`,
+      prompt: `${sujet} Pot C, privé de deux besoins : ${depart + 1} g. Quel écart de masse, en grammes, montre l’effet du seul facteur changé en B ?`,
       figure,
       valeur: finA - finB,
       unite: 'g',
       faux: [
-        [finA - depart, 'C’est le gain de A seul : retire ensuite le gain de B.'],
-        [finA + finB, 'Pour comparer deux gains, on soustrait.'],
-        [finB - depart, 'C’est le gain de B seul : compare-le à celui de A.'],
+        [finA - depart, 'C’est le gain de A : compare-le au pot qui change un seul facteur.'],
+        [finA - depart - 1, 'Le pot C change deux facteurs : compare A avec B.'],
+        [finA + finB, 'Pour comparer deux pots, on soustrait.'],
       ],
-      hint: 'Les deux plantes partaient de la même masse.',
-      pas: ['Compare les deux masses finales, car le départ est identique.', 'Soustrais la masse de B à celle de A.'],
+      hint: 'Choisis d’abord les deux pots à comparer.',
+      pas: [
+        'Retiens : seuls A et B diffèrent par un unique facteur.',
+        'Soustrais la masse de B à celle de A, car le départ est identique.',
+      ],
+    });
+  if (t === 1)
+    return qcm(rng, {
+      prompt: `${sujet} Un élève dit : « B a grossi, donc ce qu’on lui retire est inutile. » Que répondre ?`,
+      figure,
+      bon: 'B a gagné bien moins que A : ce besoin compte pour produire la matière',
+      faux: [
+        ['il a raison : toute masse gagnée prouve que rien ne manque', 'Il faut comparer B avec le témoin A.'],
+        ['on ne peut rien comparer entre A et B', 'Un seul facteur change entre A et B : on peut comparer.'],
+        ['B a gagné plus que A : ce besoin gêne la plante', 'Relis les masses : B est moins lourde que A.'],
+      ],
+      hint: 'Compare les deux gains.',
+      pas: [
+        `Compare les gains : A a gagné ${finA - depart} g et B seulement ${finB - depart} g.`,
+        `Retiens : ${BESOINS[b].pourquoi}.`,
+      ],
     });
   if (t === 2) {
     const bon = `${maj(BESOINS[b].nom)} : sans ce besoin, la plante produit moins de matière`;
@@ -317,7 +371,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         ['La plante produit plus de matière quand on la prive', 'La plante B a gagné moins de masse que la plante A.'],
       ],
       hint: 'Cherche la seule différence entre A et B.',
-      pas: ['Repère l’unique différence entre les pots A et B.', 'Compare ensuite les masses gagnées par chacun.'],
+      pas: [`Observe : ${BESOINS[b].observe}.`, 'Compare ensuite les masses gagnées par les pots A et B.'],
     });
   }
   return qcm(rng, {
@@ -329,7 +383,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ['Aucune comparaison', 'Compte les différences entre A et C : il y en a plus d’une.'],
     ],
     hint: 'Compte les facteurs qui changent entre les pots.',
-    pas: ['Compte les différences entre chaque pot et le témoin.', 'Écarte la comparaison qui change deux facteurs.'],
+    pas: [
+      'Observe : le pot C change deux facteurs par rapport au témoin A.',
+      'Retiens : avec deux changements, on ignore lequel a gêné la plante.',
+    ],
   });
 };
 

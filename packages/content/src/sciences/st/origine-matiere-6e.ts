@@ -81,8 +81,8 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       ],
       hint: 'Pense à ce que fait un animal pour grandir.',
       pas: [
-        'Demande-toi si cet animal peut fabriquer sa matière sans manger.',
-        'Rappelle-toi qu’un animal se nourrit d’autres êtres vivants.',
+        'Retiens : un animal ne fabrique pas sa matière avec la lumière.',
+        'Retiens : il produit sa matière grâce aux êtres vivants qu’il mange.',
       ],
     });
   }
@@ -96,8 +96,8 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     ],
     hint: 'Un végétal ne mange pas.',
     pas: [
-      'Observe qu’un végétal a de la lumière, de l’eau et de l’air.',
-      'Rappelle-toi qu’il produit lui-même sa matière avec ces ressources.',
+      'Retiens : un végétal ne mange pas, il fabrique lui-même sa matière.',
+      'Retiens : il utilise pour cela de l’eau, des sels minéraux, un gaz et la lumière.',
     ],
   });
 };
@@ -114,7 +114,10 @@ const niveau2 = (rng: Rng): QuestionDraft => {
         [b, repas(a)],
       ],
       hint: 'Un seul des trois ne mange personne.',
-      pas: ['Repère qui mange qui dans le texte.', 'Cherche ensuite celui qui produit sans manger personne.'],
+      pas: [
+        `Retiens : ${c.base.nom} est un végétal, qui fabrique sa matière sans manger.`,
+        'Retiens : chaque animal tire sa matière de ce qu’il mange.',
+      ],
     });
   }
   const autres = rng.shuffle(CHAINES.filter((x) => x !== c)).slice(0, 1);
@@ -128,7 +131,10 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       `${maj(n)} est un animal : il produit sa matière en mangeant d’autres êtres vivants.`,
     ]),
     hint: 'Cherche le végétal.',
-    pas: ['Sépare les animaux des végétaux dans la liste.', 'Garde celui qui n’a pas besoin de manger.'],
+    pas: [
+      `Retiens : ${c.base.nom} est un végétal, capable d’utiliser la matière minérale.`,
+      'Compare : les animaux, eux, doivent manger d’autres êtres vivants.',
+    ],
   });
 };
 
@@ -140,7 +146,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       prompt: `${rng.shuffle(phrases(c)).join(' ')} Range la chaîne alimentaire en partant du végétal.`,
       enOrdre: [c.base.nom, ...c.suite],
       hint: 'Le premier de la chaîne ne mange personne.',
-      pas: ['Repère le végétal, qui commence la chaîne.', 'Ajoute ensuite chaque mangeur après sa nourriture.'],
+      pas: [
+        `Retiens : la chaîne commence par ${c.base.nom}, qui fabrique sa matière sans manger.`,
+        'Place ensuite chaque animal après sa nourriture, car sa matière en vient.',
+      ],
     });
   }
   if (t === 1) {
@@ -152,6 +161,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         'un producteur primaire',
         'le producteur primaire',
         'producteurs primaires',
+        'productrice primaire',
+        'une productrice primaire',
+        'la productrice primaire',
+        'production primaire',
+        'la production primaire',
         'producteur',
         'un producteur',
         'le producteur',
@@ -161,7 +175,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         ['décomposeur', 'Un décomposeur transforme des restes d’êtres morts.'],
       ],
       hint: 'Le végétal est le premier à fabriquer de la matière.',
-      pas: ['Pense à ce que le végétal fabrique.', 'Cherche le mot du mémo qui nomme sa place.'],
+      pas: [
+        'Retiens : ce végétal produit de la matière sans manger personne.',
+        'Retiens : il le fait au départ de la chaîne, d’où le mot « primaire ».',
+      ],
     });
   }
   const c = rng.pick(CHAINES);
@@ -171,8 +188,8 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     trous: [ecritures('organique', 'végétale'), ecritures('minérale')],
     hint: 'L’une vient des êtres vivants, l’autre non.',
     pas: [
-      'Rappelle-toi les deux sortes de matière du mémo.',
-      'Place d’abord celle que le végétal fabrique, puis celle qu’il utilise.',
+      'Retiens : la matière organique est fabriquée par les êtres vivants, comme ce végétal.',
+      'Retiens : l’eau et les sels minéraux qu’il utilise sont de la matière minérale.',
     ],
   });
 };
@@ -188,15 +205,19 @@ const LONGUES: readonly (readonly string[])[] = [
 const niveau4 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 2);
   if (t === 0) {
-    const c = rng.pick(CHAINES);
-    const [x = '', y = ''] = c.suite;
-    const lignes = rng.shuffle([...phrases(c), `${maj(c.base.nom)} pousse avec de l’eau et de la lumière.`]);
+    const chaine = rng.pick(LONGUES);
+    const [debut = '', ...mangeurs] = chaine;
+    const base = [HERBE, BLE, CHENE, TREFLE].find((p) => p.nom === debut) ?? HERBE;
+    const lignes = rng.shuffle(mangeurs.map((n, i) => `${maj(n)} ${repas(chaine[i] ?? '')}.`));
     return ecrit({
       prompt: `${lignes.join(' ')} Écris le nom du producteur primaire.`,
-      accepte: c.base.accepte,
-      faux: [x, y].map((n): Faux => [n, `${maj(n)} mange un autre être vivant : ce n’est pas le départ.`]),
+      accepte: base.accepte,
+      faux: mangeurs.map((n): Faux => [n, `${maj(n)} mange un autre être vivant : ce n’est pas le départ.`]),
       hint: 'Cherche celui qui ne mange personne.',
-      pas: ['Relève tous ceux qui mangent un autre être vivant.', 'Garde celui qui fabrique sa matière sans manger.'],
+      pas: [
+        'Observe : chaque animal cité mange un autre être vivant.',
+        'Retiens : seul le végétal fabrique sa matière sans manger, au départ de la chaîne.',
+      ],
     });
   }
   if (t === 1) {
@@ -206,7 +227,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       prompt: `Associe chaque être vivant à l’origine de sa matière, dans cette chaîne : ${rng.shuffle(chaine).join(', ')}.`,
       paires,
       hint: 'Trouve d’abord le végétal, puis son mangeur.',
-      pas: ['Commence par le végétal, au départ de la chaîne.', 'Relie ensuite chaque animal à ce qu’il mange.'],
+      pas: [
+        `Retiens : ${chaine[0]} est un végétal, qui fabrique sa matière sans manger.`,
+        'Retiens : chaque animal produit sa matière avec ce qu’il mange.',
+      ],
     });
   }
   const c = rng.pick(CHAINES);
@@ -221,79 +245,97 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ],
     hint: 'Pense à l’origine de sa matière.',
     pas: [
-      'Compare comment le végétal et l’animal obtiennent leur matière.',
-      'Cherche la raison liée à la fabrication de matière.',
+      'Retiens : ce végétal fabrique sa matière avec de la matière minérale.',
+      'Compare : les animaux, eux, doivent manger d’autres êtres vivants.',
     ],
   });
 };
 
-/** Chaînes dont le premier mangeur est un petit animal : les masses du relevé restent réalistes. */
-const PETITS: readonly Chaine[] = CHAINES.filter((c) => /chenille|criquet|escargot/.test(c.suite[0] ?? ''));
+/** Élevages d’escargots inventés (masses réalistes) : végétal donné, animal, puis qui mange cet animal. */
+const ELEVAGES = [
+  { base: SALADE, a: 'l’escargot', b: 'le hérisson' },
+  { base: ORTIE, a: 'l’escargot', b: 'le crapaud' },
+] as const;
 
 const niveau5 = (rng: Rng): QuestionDraft => {
-  const c = rng.pick(PETITS);
-  const [a = '', b = ''] = c.suite;
-  const depart = rng.pick([2, 3, 4]);
-  const fin = depart + rng.pick([3, 4, 5, 6]);
+  const e = rng.pick(ELEVAGES);
+  const { a, b } = e;
+  const vegetal = e.base.nom;
+  const depart = rng.pick([8, 9, 10]);
+  const fin = depart + rng.pick([2, 3, 4]);
   const mange = rng.pick([20, 24, 28]);
+  const temoin = depart - rng.pick([1, 2]);
   const figure = document('Relevé d’élevage et de terrain (inventé)', [
-    `Chaîne observée : ${c.base.nom}, puis ${a}, puis ${b}.`,
-    `${maj(a)} pèse ${depart} g au début de la semaine.`,
-    `Pendant la semaine, cet animal mange ${mange} g de ce végétal.`,
-    `À la fin de la semaine, cet animal pèse ${fin} g.`,
+    `Chaîne observée : ${vegetal}, puis ${a}, puis ${b}.`,
+    `Deux animaux semblables restent à la lumière pendant une semaine, avec de l’eau.`,
+    `Animal 1 : ${depart} g au début, ${fin} g à la fin ; il a mangé ${mange} g de végétal.`,
+    `Animal 2 : ${depart} g au début, ${temoin} g à la fin ; il n’a rien mangé.`,
   ]);
-  const sujet = `Lis le relevé : ${a}, ${depart} g puis ${fin} g, après ${mange} g mangés.`;
+  const sujet = `Animal 1 : ${depart} g puis ${fin} g, avec ${mange} g mangés. Animal 2 : ${depart} g puis ${temoin} g, sans manger.`;
   const t = rng.int(0, 3);
   if (t === 0)
     return compter({
-      prompt: `${sujet} Calcule la masse gagnée par cet animal.`,
+      prompt: `${sujet} Quelle masse de nourriture de l’animal 1 ne se retrouve pas dans la masse gagnée ?`,
       figure,
-      valeur: fin - depart,
+      valeur: mange - (fin - depart),
       unite: 'g',
       faux: [
-        [fin, 'C’est la masse finale : soustrais la masse de départ.'],
-        [mange, 'C’est la nourriture mangée : elle n’est pas toute ajoutée au corps.'],
-        [fin + depart, 'Pour trouver le gain, on soustrait.'],
+        [fin - depart, 'C’est la masse gagnée : retire-la de la masse mangée.'],
+        [mange, 'C’est toute la nourriture : une partie se retrouve dans la masse gagnée.'],
+        [mange + (fin - depart), 'Pour trouver ce qui reste, on soustrait.'],
       ],
-      hint: 'Compare le début et la fin.',
-      pas: ['Lis la masse au début et à la fin.', 'Soustrais la masse du début à celle de la fin.'],
+      hint: 'Compare ce qui est mangé avec ce qui est gagné.',
+      pas: [
+        'Calcule la masse gagnée, puis retire-la de la masse mangée.',
+        'Retiens : ici, toute la nourriture mangée n’est pas ajoutée au corps.',
+      ],
     });
   if (t === 1)
     return qcm(rng, {
-      prompt: `${sujet} D’où vient surtout la matière gagnée ?`,
+      prompt: `${sujet} Les deux sont à la lumière. Que montre cette comparaison ?`,
       figure,
-      bon: 'de la nourriture prise à un autre être vivant',
+      bon: 'la lumière ne suffit pas : ici, il faut manger pour gagner de la matière',
       faux: [
-        ['de la lumière reçue par l’animal', 'Un animal ne fabrique pas sa matière avec la lumière.'],
-        ['de rien : elle apparaît seule', 'De la matière ne vient pas de rien.'],
-        ['de l’animal qui le mange ensuite', 'Le mangeur ne donne pas de matière à sa proie.'],
+        ['la lumière suffit à l’animal pour grandir', 'L’animal 2 a de la lumière, mais sa masse n’augmente pas.'],
+        ['manger fait perdre de la matière', 'L’animal 1 a mangé et sa masse a augmenté.'],
+        ['la nourriture ne change rien', 'Les deux animaux n’évoluent pas de la même façon.'],
       ],
-      hint: 'Que fait cet animal pendant la semaine ?',
-      pas: ['Cherche dans le relevé ce que l’animal a fait.', 'Relie ce repas à la masse qu’il a gagnée.'],
+      hint: 'Cherche la seule différence entre les deux animaux.',
+      pas: [
+        'Observe : seule la nourriture change, et seul l’animal nourri gagne de la masse.',
+        'Retiens : un animal produit sa matière avec ce qu’il mange.',
+      ],
     });
   if (t === 2)
     return qcm(rng, {
-      prompt: `${sujet} On retire du terrain ce végétal : ${c.base.nom}. Qui perd d’abord sa nourriture ?`,
+      prompt: `Sur le terrain, ${b} mange ${a}, qui mange ${vegetal}. Si ce végétal disparaît, quelle suite est logique ?`,
       figure,
-      bon: a,
+      bon: `${a} manque de nourriture, puis ${b} risque d’en manquer`,
       faux: [
-        [b, `${maj(b)} mange ${a} : il est touché ensuite, pas en premier.`],
-        ['personne', 'Quelqu’un mange ce végétal : relis la chaîne.'],
+        [`seul ${a} est concerné`, `${maj(b)} mange ${a} : il dépend aussi du végétal.`],
+        [`${b} manque de nourriture, mais pas ${a}`, `C’est ${a} qui mange directement le végétal.`],
+        ['les animaux fabriquent leur matière avec la lumière', 'Un animal produit sa matière en mangeant.'],
       ],
-      hint: 'Qui mange directement le végétal ?',
-      pas: ['Repère qui mange le végétal dans la chaîne.', 'Choisis l’être vivant directement privé de nourriture.'],
+      hint: 'Suis la chaîne depuis son départ.',
+      pas: [
+        `Retiens : le dernier mangeur tire sa matière de ${a}, nourri par le végétal.`,
+        'Suis la chaîne dans l’ordre, du végétal jusqu’au dernier animal.',
+      ],
     });
   return qcm(rng, {
-    prompt: `${sujet} ${maj(b)} ne mange pas de végétal ici. Pourquoi cet animal dépend-il quand même du végétal ?`,
+    prompt: `Sur le terrain, ${b} mange ${a}, qui mange ${vegetal}. D’où vient, au départ, la matière de ce dernier mangeur ?`,
     figure,
-    bon: 'il mange un animal qui a grandi en mangeant ce végétal',
+    bon: `de la matière fabriquée par ${vegetal}`,
     faux: [
-      ['il fabrique lui-même sa matière avec la lumière', 'Un animal ne fabrique pas sa matière ainsi.'],
-      ['il n’a besoin d’aucune matière', 'Tout être vivant a besoin de matière pour grandir.'],
-      ['le végétal le mange', 'Un végétal ne mange pas d’animaux.'],
+      [`de la lumière reçue par ${b}`, 'Un animal ne fabrique pas sa matière avec la lumière.'],
+      [`de la matière que ${a} fabrique sans manger`, `${maj(a)} doit manger pour produire sa matière.`],
+      ['de nulle part : elle apparaît seule', 'De la matière ne vient pas de rien.'],
     ],
-    hint: 'Pense au tout début de la chaîne.',
-    pas: ['Suis la chaîne à l’envers depuis cet animal.', 'Cherche qui fabrique la matière au départ.'],
+    hint: 'Remonte la chaîne jusqu’au bout.',
+    pas: [
+      `Suis la chaîne : ${b} mange ${a}, et ${a} mange le végétal.`,
+      'Retiens : seul le végétal fabrique sa matière à partir de matière minérale.',
+    ],
   });
 };
 

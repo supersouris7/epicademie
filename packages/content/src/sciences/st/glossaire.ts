@@ -1558,4 +1558,18 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Liquide très salé.',
     example: 'Le chou de la choucroute fermente dans une saumure.',
   },
+  {
+    id: 'st-cailler-6e',
+    word: 'cailler',
+    forms: ['cailler', 'caille', 'caillé'],
+    definition: 'Pour le lait : s’épaissir et former une masse.',
+    example: 'Les ferments lactiques font cailler le lait.',
+  },
+  {
+    id: 'st-presure-6e',
+    word: 'présure',
+    forms: ['présure'],
+    definition: 'Produit qui agit sur le lait pour le faire cailler.',
+    example: 'On ajoute de la présure au lait pour faire du fromage.',
+  },
 ];
