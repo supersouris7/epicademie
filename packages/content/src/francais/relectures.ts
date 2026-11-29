@@ -402,4 +402,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f4-apposition', version: 1, lot: 'fr-4e-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f4-groupe-nominal-etendu', version: 1, lot: 'fr-4e-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f4-mots-subordonnants', version: 1, lot: 'fr-4e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f6-constituants-phrase', version: 2, lot: 'rp-fr-6e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f6-attribut-ou-cod', version: 2, lot: 'rp-fr-6e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f6-coi', version: 2, lot: 'rp-fr-6e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f6-complements-circonstanciels', version: 2, lot: 'rp-fr-6e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f6-construction-verbe', version: 2, lot: 'rp-fr-6e-01', date: '2026-11-29', verdict: 'ok' },
 ];
