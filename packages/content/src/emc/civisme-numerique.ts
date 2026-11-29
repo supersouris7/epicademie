@@ -829,7 +829,7 @@ const EMPATHIES = ecritures(...nom('empathie', 'l’', 'de l’'));
 const respectEnLigne: Notion = {
   id: 'emcm1-respect-en-ligne',
   title: 'Le respect en ligne',
-  version: 3,
+  version: 4,
   guide: true,
   hint: 'Imagine ce que tu ressentirais en recevant le message.',
   memo: [
@@ -1123,14 +1123,17 @@ const respectEnLigne: Notion = {
       [
         libre(
           prog(CYBER),
-          ['La maîtresse rappelle la règle. Que rappelle-t-elle aussi ? Complète : « le … ».', ['droit', 'le droit']],
+          [
+            'La maîtresse rappelle la règle. Que rappelle-t-elle aussi ? Complète : « le … » (le mot qui désigne l’ensemble des lois du pays).',
+            ['droit', 'le droit'],
+          ],
           [
             ['jeu', 'Ce geste blesse Théo : la maîtresse ne parle pas de jeu.'],
             ['dessin', 'Le problème n’est pas le dessin, mais ce qui est interdit.'],
           ],
           {
             explain: 'Elle rappelle le droit.',
-            etapes: ['Pense à ce qui dit ce qui est permis dans le pays.', 'Écris un mot de la famille des lois.'],
+            etapes: ['Pense à ce qui est interdit par la loi.', 'Écris un mot de la famille des lois.'],
           },
         ),
         libre(

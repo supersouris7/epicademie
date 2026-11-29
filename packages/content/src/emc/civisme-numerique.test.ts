@@ -30,11 +30,11 @@ const written = (q: Question): readonly string[] => {
 };
 
 describe('emc cm1 — Civisme numérique', () => {
-  it('garde les cinq notions et leurs identifiants, en 5 niveaux, version 3', () => {
+  it('garde les cinq notions et leurs identifiants, en 5 niveaux, à jour de version', () => {
     expect(CIVISME_NUMERIQUE_SKILLS.map((s) => [s.id, s.levels, s.version])).toEqual([
       ['emcm1-regles-en-ligne', 5, 3],
       ['emcm1-chercher-information', 5, 3],
-      ['emcm1-respect-en-ligne', 5, 3],
+      ['emcm1-respect-en-ligne', 5, 4],
       ['emcm1-signaler', 5, 3],
       ['emcm1-sobriete-numerique', 5, 3],
     ]);
@@ -120,6 +120,7 @@ describe('emc cm1 — Civisme numérique', () => {
   it.each([
     ['emcm1-regles-en-ligne', 4, 'Adam ramasse', 'commence par « civ » et finit par « isme »'],
     ['emcm1-respect-en-ligne', 5, 'Un seul message', 'commence par « cyber »'],
+    ['emcm1-respect-en-ligne', 5, 'rappelle la règle', 'le mot qui désigne l’ensemble des lois du pays'],
   ] as const)('%s niveau %i « %s » : l’énoncé borne la réponse', (id, level, mark, bound) => {
     expect(questions(id, level, 300).find((x) => x.prompt.includes(mark))!.prompt).toContain(bound);
   });
