@@ -25,7 +25,7 @@ const refuses = (q: Question, ...answers: string[]) => {
 const STOP = new Set(
   (
     'a an and are at be before by can do does for from has have here i in is it its me my no not now of on or our ' +
-    'please put some take that the their them these this to today tonight was we will with you your what when how ' +
+    'put some take that the their them these this to today tonight was we will with you your what when how ' +
     'did all after also first then next finally who she he her his'
   ).split(' '),
 );

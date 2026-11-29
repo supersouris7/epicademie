@@ -81,14 +81,14 @@ function genre(rng: Rng): QuestionDraft {
     d.genre,
     wrong.map((o) => ({
       label: o.genre,
-      why: `Pour ${o.genre}, tu entendrais plutôt « ${o.clue} ». Réécoute le début et la fin.`,
+      why: `Pour ${o.genre}, tu entendrais plutôt « ${o.clue} ». Reprends le début et la fin.`,
     })),
   );
   return {
     ...heardDoc(d, d.lines, rng, 'Trouve la nature du document.'),
     answer,
     traps,
-    hint: 'Écoute le ton : donne-t-on un conseil, un score, un horaire ?',
+    hint: 'Remarque le ton : y a-t-il un conseil, un score, un horaire ?',
     steps: [WHO, `Repère ces mots : « ${d.clue} » (${d.clueFr}).`, `Retiens la réponse : **${d.genre}**`],
   };
 }
@@ -146,7 +146,7 @@ function natures(rng: Rng): QuestionDraft {
       rows.map(([en]) => en),
     ),
     answer: pairs(rng, rows),
-    hint: 'Dans chaque extrait, entoure le mot qui montre la situation : lieu, appel, quai, ingrédient.',
+    hint: 'Dans chaque extrait, repère le mot qui montre la situation : lieu, appel, quai, ingrédient.',
     steps: [
       'Cherche pour chaque extrait qui parle et à qui.',
       `Relie « ${first.clue} » à : ${first.genre}.`,
@@ -326,8 +326,8 @@ function writeFact(rng: Rng): QuestionDraft {
       [e.day.fr, 'C’est un jour. On demande un lieu.'],
     ],
     tickets: [
-      [`${e.tickets + 10}`, 'Réécoute le nombre : il est plus petit.'],
-      [`${e.tickets - 5}`, 'Réécoute le nombre : il est plus grand.'],
+      [`${e.tickets + 10}`, 'Vérifie le nombre : il est plus petit.'],
+      [`${e.tickets - 5}`, 'Vérifie le nombre : il est plus grand.'],
     ],
   };
   return {
@@ -340,7 +340,7 @@ function writeFact(rng: Rng): QuestionDraft {
     hint: {
       day: 'Deux jours sont cités : lequel concerne cette année ?',
       spot: 'Le lieu vient après « Come to ».',
-      tickets: 'Attends « tickets » : le nombre vient juste avant.',
+      tickets: 'Cherche « tickets » : le nombre vient juste avant.',
     }[field],
     steps: [
       'Écarte le souvenir de l’an dernier.',
@@ -358,7 +358,7 @@ function updated(rng: Rng): QuestionDraft {
       ['Jour (en français) : ', ' · Lieu (en français) : ', ' · Nombre de billets : ', ''],
       FIELDS.map((f) => ({ mode: 'text' as const, accepted: [...forms[f](e)] })),
     ),
-    hint: 'Une information annoncée peut avoir changé : écoute « now » et « Do not go ».',
+    hint: 'Une information annoncée peut avoir changé : repère « now » et « Do not go ».',
     steps: [
       'Écarte l’ancien jour et l’ancien lieu.',
       `Relève le jour : ${cited(`but now it is on ${e.day.en}`)}.`,
@@ -375,7 +375,7 @@ function timeline(rng: Rng): QuestionDraft {
     ...heard(
       rng,
       s.lines,
-      `${s.listener} écoute le récit ${de(s.teller)}.`,
+      `${s.listener} découvre le récit ${de(s.teller)}.`,
       'Range les actions dans l’ordre où elles se sont passées.',
     ),
     answer: { kind: 'order', items, correct: s.actions.map((a) => items.indexOf(a)) },
@@ -425,6 +425,9 @@ const NAME = 'Repère un nom propre ou un mot clé.';
 const about = (l: Landmark) => `${l.listener} suit une présentation culturelle.`;
 const heardMark = (rng: Rng, l: Landmark, task: string) => heard(rng, l.lines, about(l), task, l.readOnly);
 
+/** Les deux phrases : chaque mot traduit ensuite y figure. */
+const retrieve = (l: Landmark) => `Retrouve les phrases : ${l.lines.map(cited).join(' puis ')}`;
+
 function aboutWhat(rng: Rng): QuestionDraft {
   const l = rng.pick(LANDMARKS);
   const wrong: Landmark[] = [];
@@ -433,14 +436,17 @@ function aboutWhat(rng: Rng): QuestionDraft {
   const { answer, traps } = choice(
     rng,
     l.topic,
-    wrong.map((o) => ({ label: o.topic, why: `Le sujet « ${o.topic} » n’est pas celui du document.` })),
+    wrong.map((o) => ({
+      label: o.topic,
+      why: `Rien dans le document ne parle de « ${o.topic} ». Cherche le nom propre.`,
+    })),
   );
   return {
     ...heardMark(rng, l, 'Trouve de quoi parle le document.'),
     answer,
     traps,
     hint: 'Repère les noms propres et les mots proches du français.',
-    steps: [NAME, `Retrouve la phrase : ${cited(l.key)}`, l.help, `Retiens la réponse : **${l.topic}**`],
+    steps: [NAME, retrieve(l), l.help, `Retiens la réponse : **${l.topic}**`],
   };
 }
 
@@ -456,12 +462,7 @@ function culturalDetail(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'La réponse est dans une phrase : cherche les mots qui ressemblent au français.',
-    steps: [
-      NAME,
-      `Retrouve les phrases : ${l.lines.map(cited).join(' puis ')}`,
-      l.help,
-      `Retiens la réponse : **${l.good}**`,
-    ],
+    steps: [NAME, retrieve(l), l.help, `Retiens la réponse : **${l.good}**`],
   };
 }
 
@@ -539,7 +540,7 @@ const landmarks: Skill = {
   sens: [
     sens(
       'savais-tu',
-      'L’Irlande est la troisième plus grande île d’Europe.',
+      'L’île d’Irlande est la troisième plus grande île d’Europe.',
       'bc-teens-ireland-facts',
       'Ireland is the third largest island in Europe',
     ),
