@@ -458,6 +458,27 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'Un citoyen éligible peut être candidat.',
   ),
   t(
+    'tricolore',
+    'tricolore',
+    ['tricolores'],
+    'Qui a trois couleurs.',
+    'Le drapeau tricolore est bleu, blanc et rouge.',
+  ),
+  t(
+    'election',
+    'élection',
+    ['élections', 'election', 'elections'],
+    'Un vote pour choisir une ou plusieurs personnes.',
+    'La classe organise l’élection de ses délégués.',
+  ),
+  t(
+    'majorite-age',
+    'majorité',
+    ['majeur', 'majeure', 'majorite'],
+    'L’âge où la loi te considère comme un adulte : 18 ans en France.',
+    'À la majorité, on peut voter.',
+  ),
+  t(
     'liberte-expression',
     'liberté d’expression',
     ['liberte d’expression'],

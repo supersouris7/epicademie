@@ -206,6 +206,17 @@ export const SOURCES: readonly Source[] = [
       ['sous-tension', 'sous-tension', 'sous-tension'],
     ] as const
   ).map(([id, mot, chemin]) => ({ ...tlfi(id, mot, chemin), consultedOn: '2026-11-26' })),
+  // Lot pc-4e-04 : signaux (propagation, son, ultrason, infrason, sonar : sources déjà au registre).
+  ...(
+    [
+      ['lumiere', 'lumière'],
+      ['frequence', 'fréquence'],
+      ['hertz', 'hertz'],
+      ['diapason', 'diapason'],
+      ['decibel', 'décibel'],
+      ['echographie', 'échographie'],
+    ] as const
+  ).map(([id, mot]) => ({ ...academie(id, mot), consultedOn: '2026-11-29' })),
   {
     id: 'college-pc-2008',
     title:

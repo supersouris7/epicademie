@@ -1,5 +1,5 @@
 /**
- * Faits du chapitre « Signaux et unités » (5e). Chaque fait cite son identifiant de source (registre `sources.ts`) et
+ * Faits des chapitres « Signaux et unités » (5e) et « Signaux » (4e). Chaque fait cite son identifiant de source (registre `sources.ts`) et
  * la citation exacte : programmes des cycles 3 et 4, Dictionnaire de l’Académie française et Trésor de la langue
  * française informatisé (CNRTL), Bureau international des poids et mesures, Inserm et ministère chargé de
  * l’écologie. Les situations et les valeurs des exercices (distances, durées, mesures) sont inventées et annoncées
@@ -108,6 +108,54 @@ export const FAITS_SIGNAUX: readonly Fait[] = [
     'cellules-ciliees',
     'inserm-audition',
     'Des niveaux sonores élevés détruisent de façon irréversible les cellules ciliées et altèrent les fibres nerveuses auditives.',
+  ),
+  // Lot pc-4e-04 : signaux (4e).
+  prog('signaux-attendus', 'Caractériser différents types de signaux (lumineux, sonores, radio…).'),
+  prog('vitesse-programme', 'Vitesse de propagation.'),
+  prog('relation-programme', 'C’est aussi l’occasion d’utiliser la relation entre distance, vitesse et durée'),
+  prog('maitrise-frequence', 'La maîtrise de la notion de fréquence est un objectif de fin de cycle.'),
+  fait(
+    'lumiere-vide',
+    'academie-lumiere',
+    'La vitesse de propagation de la lumière dans le vide est voisine de 300 000 km/s.',
+  ),
+  fait(
+    'frequence-definition',
+    'academie-frequence',
+    'Nombre d’oscillations ou de vibrations identiques d’un phénomène périodique, dans une unité de temps donnée.',
+  ),
+  fait('frequence-unite', 'academie-frequence', 'L’unité de fréquence est le hertz.'),
+  fait(
+    'hertz',
+    'academie-hertz',
+    'Unité de fréquence du Système international, égale à une période par seconde (symb. Hz).',
+  ),
+  fait('hertz-nom', 'academie-hertz', 'Du nom du physicien allemand Heinrich Hertz (1857-1894).'),
+  bipm('kilo', '10 1 déca da 10−1 déci d 10 2 hecto h 10−2 centi c 10 3 kilo k 10−3 milli m'),
+  fait(
+    'diapason',
+    'academie-diapason',
+    'Son de référence conventionnel choisi pour déterminer l’accord des instruments.',
+  ),
+  fait(
+    'decibel-definition',
+    'academie-decibel',
+    'Unité logarithmique acoustique qui définit l’intensité du son par rapport à une unité de référence (symb. dB).',
+  ),
+  fait(
+    'seuil-85',
+    'inserm-audition',
+    'À partir 85 dB les structures de l’oreille interne peuvent être irréversiblement détruites.',
+  ),
+  fait(
+    'echographie',
+    'academie-echographie',
+    'Technique permettant l’exploration d’un organe par un dispositif émettant des ultrasons et enregistrant les ondes réfléchies par cet organe.',
+  ),
+  fait(
+    'ultrason-animaux',
+    'cnrtl-ultrason',
+    'De nombreux animaux émettent des ultra-sons notamment les dauphins et les chauves-souris',
   ),
   // Unités et préfixes.
   fait('unites-c3', PROGRAMME_C3, 'une bonne connaissance des unités du système international de mesure étant visée.'),

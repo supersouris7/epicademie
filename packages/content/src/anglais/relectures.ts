@@ -226,4 +226,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a3-if-preterit', version: 1, lot: 'an-3e-02', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a3-wish-preterit', version: 1, lot: 'an-3e-02', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a3-wish-past-perfect', version: 1, lot: 'an-3e-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-might', version: 1, lot: 'an-3e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-ought-to', version: 1, lot: 'an-3e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-be-able-to', version: 1, lot: 'an-3e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-be-allowed-to', version: 1, lot: 'an-3e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-must-have-to', version: 1, lot: 'an-3e-03', date: '2026-11-29', verdict: 'ok' },
 ];

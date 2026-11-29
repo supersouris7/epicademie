@@ -332,6 +332,9 @@ export const SOURCES: readonly Source[] = [
   tlfi('signal', 'signal', 'signal'),
   tlfi('sirene', 'sirène', 'sir%C3%A8ne'),
   tlfi('voyant', 'voyant', 'voyant'),
+  // « Sens » des notions « Séparer un mélange » et « La dissolution » (repasse rp-st-cm2-01).
+  { ...tlfi('orpailleur', 'orpailleur', 'orpailleur'), consultedOn: '2026-11-29' },
+  { ...tlfi('paludier', 'paludier', 'paludier'), consultedOn: '2026-11-29' },
   // Le corps humain (lot st-cm2-03).
   tlfi('aliment', 'aliment', 'aliment'),
   tlfi('croissance', 'croissance', 'croissance'),
