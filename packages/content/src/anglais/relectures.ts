@@ -205,4 +205,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'acm2-heure', version: 2, lot: 'rp-an-cm2-03', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'acm2-routine', version: 2, lot: 'rp-an-cm2-03', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'acm2-frequence', version: 2, lot: 'rp-an-cm2-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-present-perfect', version: 2, lot: 'an-3e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-past-perfect', version: 1, lot: 'an-3e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-preterit-be-ing', version: 1, lot: 'an-3e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-choisir-temps', version: 1, lot: 'an-3e-01', date: '2026-11-29', verdict: 'ok' },
 ];

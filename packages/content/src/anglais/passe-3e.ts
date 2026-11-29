@@ -296,7 +296,13 @@ function ppTransform(rng: Rng): QuestionDraft {
   return coin(rng) ? ppQuestion(rng, c) : ppNegative(c);
 }
 
-const CITIES = ['Dublin', 'Cardiff', 'Glasgow', 'London'] as const;
+/** Nom anglais, puis nom français. */
+const CITIES = [
+  ['Dublin', 'Dublin'],
+  ['Cardiff', 'Cardiff'],
+  ['Glasgow', 'Glasgow'],
+  ['London', 'Londres'],
+] as const;
 const COUNTRIES = [
   ['Scotland', 'l’Écosse'],
   ['Wales', 'le pays de Galles'],
@@ -310,10 +316,10 @@ const NUMBERS = [
   ['five', 5],
 ] as const;
 /** Évènement daté d’une année : verbe, complément, ligne de la fiche. */
-const dated = (city: string) =>
+const dated = ([city, cityFr]: (typeof CITIES)[number]) =>
   [
-    ['move', `to ${city}`, `Installation à ${city}`],
-    ['visit', city, `Visite de ${city}`],
+    ['move', `to ${city}`, `Installation à ${cityFr}`],
+    ['visit', city, `Visite de ${cityFr}`],
     ['buy', 'a bike', 'Achat d’un vélo'],
     ['choose', 'a new club', 'Choix d’un nouveau club'],
   ] as const;
@@ -395,7 +401,7 @@ function ppDocument(rng: Rng): QuestionDraft {
     blanks: [...told.map((g) => blank(...g.accepted)), blank('Have'), blank(askedForm)],
   };
   return {
-    prompt: `Lis la fiche ${de(writer.name)}, puis complète son message au prétérit simple ou au present perfect.`,
+    prompt: `Lis la fiche ${de(writer.name)}, puis complète son message en anglais britannique, au prétérit simple ou au present perfect.`,
     figure: {
       kind: 'document',
       title: `${writer.name}’s card (now: June 2026)`,
@@ -684,13 +690,7 @@ function plupDocument(rng: Rng): QuestionDraft {
   const gaps = [
     gap(`When ${s.name} `, ` (${arrive.base}) ${o.arrive[1]} at ${at},`, arrive.past),
     gap(`${friend.name} `, ` (${prep.base}) ${o.prep[1]}.`, ...hadForms(prep)),
-    gap(
-      `At that moment, ${thing} `,
-      ` (not / ${event.base}) yet.`,
-      ...not('had', event.participle),
-      `had not yet ${event.participle}`,
-      `hadn’t yet ${event.participle}`,
-    ),
+    gap(`At that moment, ${thing} `, ` (not / ${event.base}) yet.`, ...not('had', event.participle)),
     gap(`At ${o.hour + 1}.30, ${s.name} `, ` (${last.base}) ${o.last[1]}.`, last.past),
   ];
   const lines = rng.shuffle([
@@ -735,9 +735,9 @@ const pastPerfect: Skill = {
   sens: [
     sens(
       'usage',
-      'Avec ce temps, tu repars d’un moment passé pour regarder encore plus tôt.',
-      'bc-talking-about-past',
-      'We use the past perfect when we are looking back from a point in the past to something earlier in the past:',
+      'Ce temps te sert à dire un fait plus ancien qui compte à un autre moment du passé.',
+      'bc-past-perfect-ref',
+      'for something that happened in the past and is important at a later time in the past:',
     ),
   ],
   generate: (rng, level: Level): QuestionDraft => {
@@ -900,7 +900,7 @@ const breaks = (who: string, base: Base, tail: string, fr: string): Break => ({ 
 const BREAKS: readonly Break[] = [
   breaks('the lights', 'go', ' out', 'la lumière s’éteint'),
   breaks('the dog', 'bark', '', 'le chien aboie'),
-  breaks('the alarm', 'start', '', 'l’alarme se déclenche'),
+  breaks('the alarm', 'start', ' ringing', 'l’alarme se déclenche'),
   breaks('the music', 'stop', '', 'la musique s’arrête'),
   breaks('the rain', 'start', '', 'la pluie se met à tomber'),
   breaks('a neighbour', 'arrive', '', 'un voisin arrive'),
@@ -1016,7 +1016,7 @@ const SHAPE: Record<Tense, string> = {
 const CUE: Record<Tense, string> = {
   present: 'habitude d’aujourd’hui',
   presentIng: 'en ce moment même',
-  past: 'fait terminé, vu comme un tout',
+  past: 'fait terminé, daté dans le passé',
   pastIng: 'action déjà en cours à ce moment passé',
   perfect: 'bilan jusqu’à maintenant',
   pastPerfect: 'bilan avant un moment passé',
@@ -1094,10 +1094,10 @@ function frame(t: Tense, s: Subject, h: Hobby): readonly [string, string] {
 }
 function negativeFrame(t: Tense, s: Subject, h: Hobby): readonly [string, string] {
   const frames: Record<Tense, readonly [string, string]> = {
-    present: [`${s.name} `, ` ${h.noun} on Saturdays: ${s.pronoun} has no time.`],
-    presentIng: [`Look! ${s.name} `, ` ${h.noun} right now: ${s.pronoun} is reading.`],
+    present: [`${s.name} `, ` ${h.noun} on Saturdays.`],
+    presentIng: [`Look! ${s.name} `, ` ${h.noun} right now.`],
     past: [`${s.name} `, ` any ${h.noun} even once last week.`],
-    pastIng: [`When the phone rang, ${s.name} `, ` ${h.noun}: ${s.pronoun} was reading.`],
+    pastIng: [`When the phone rang, ${s.name} `, ` ${h.noun}.`],
     perfect: [`${s.name} `, ` any ${h.noun} so far.`],
     pastPerfect: [`By the time the club closed, ${s.name} `, ` any ${h.noun}.`],
   };

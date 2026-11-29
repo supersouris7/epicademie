@@ -189,11 +189,11 @@ describe('anglais 3e : les temps du passé', () => {
       find(
         'a3-choisir-temps',
         3,
-        `« to play » au bon temps (présent simple ou be + ing, prétérit simple ou be + ing, present perfect, past perfect). Situation : ${cue}. « ${cue === 'bilan avant un moment passé' ? 'By the time the club closed, ' : cue === 'en ce moment même' ? 'Look! ' : cue === 'fait terminé, vu comme un tout' ? 'Yesterday, ' : ''}Tom `,
+        `« to play » au bon temps (présent simple ou be + ing, prétérit simple ou be + ing, present perfect, past perfect). Situation : ${cue}. « ${cue === 'bilan avant un moment passé' ? 'By the time the club closed, ' : cue === 'en ce moment même' ? 'Look! ' : cue === 'fait terminé, daté dans le passé' ? 'Yesterday, ' : ''}Tom `,
       );
     accepts(play('habitude d’aujourd’hui'), 'plays');
     accepts(play('en ce moment même'), 'is playing', '’s playing');
-    accepts(play('fait terminé, vu comme un tout'), 'played');
+    accepts(play('fait terminé, daté dans le passé'), 'played');
     accepts(play('action déjà en cours à ce moment passé'), 'was playing');
     accepts(play('bilan jusqu’à maintenant'), 'has played');
     accepts(play('bilan avant un moment passé'), 'had played', '’d played');

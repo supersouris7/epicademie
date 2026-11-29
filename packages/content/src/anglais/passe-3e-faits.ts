@@ -81,6 +81,12 @@ export const FAITS: readonly Fait[] = [
     'Past perfect : had puis le participe passé.',
   ),
   fait(
+    'plup-importance',
+    REF,
+    'for something that happened in the past and is important at a later time in the past:',
+    'Past perfect : un fait passé qui compte à un moment passé plus tardif.',
+  ),
+  fait(
     'plup-ordre',
     PLUP,
     'We can use the past perfect to show the order of two past events. The past perfect shows the earlier action and the past simple shows the later action.',

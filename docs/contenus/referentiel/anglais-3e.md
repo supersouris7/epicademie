@@ -11,16 +11,16 @@
 
 ## Chapitres et notions
 
-| Lot        | Chapitre                 | Notions                                                                                                         | État actuel            |
-| ---------- | ------------------------ | --------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `an-3e-01` | Les temps du passé       | present perfect ou prétérit ; past perfect ; prétérit be + ing ; choisir le temps                               | couverte, en relecture |
-| `an-3e-02` | Hypothèse et regret      | if + présent, will ; if + prétérit, would ; I wish + prétérit ; I wish I had                                    | absente                |
-| `an-3e-03` | Modalité                 | might ; ought to ; be able to ; be allowed to ; must ou have to                                                 | absente                |
-| `an-3e-04` | La voix passive          | formation au présent ; au prétérit ; by + agent ; passif ou actif                                               | absente                |
-| `an-3e-05` | Groupe nominal           | phrasal verbs fréquents ; both, either, every, each ; adjectifs composés ; synonymes et antonymes               | absente                |
-| `an-3e-06` | Questions et connecteurs | How often / How long / How tall ; yet, on the other hand ; while, as soon as ; anglais britannique et américain | absente                |
-| `an-3e-07` | Écouter et comprendre    | document audio ; opinion et arguments ; repères culturels de 3e                                                 | absente                |
-| `an-3e-08` | Vocabulaire thématique   | engagement ; médias ; sciences ; arts ; repères des axes culturels                                              | absente                |
+| Lot        | Chapitre                 | Notions                                                                                                         | État actuel |
+| ---------- | ------------------------ | --------------------------------------------------------------------------------------------------------------- | ----------- |
+| `an-3e-01` | Les temps du passé       | present perfect ou prétérit ; past perfect ; prétérit be + ing ; choisir le temps                               | couverte    |
+| `an-3e-02` | Hypothèse et regret      | if + présent, will ; if + prétérit, would ; I wish + prétérit ; I wish I had                                    | absente     |
+| `an-3e-03` | Modalité                 | might ; ought to ; be able to ; be allowed to ; must ou have to                                                 | absente     |
+| `an-3e-04` | La voix passive          | formation au présent ; au prétérit ; by + agent ; passif ou actif                                               | absente     |
+| `an-3e-05` | Groupe nominal           | phrasal verbs fréquents ; both, either, every, each ; adjectifs composés ; synonymes et antonymes               | absente     |
+| `an-3e-06` | Questions et connecteurs | How often / How long / How tall ; yet, on the other hand ; while, as soon as ; anglais britannique et américain | absente     |
+| `an-3e-07` | Écouter et comprendre    | document audio ; opinion et arguments ; repères culturels de 3e                                                 | absente     |
+| `an-3e-08` | Vocabulaire thématique   | engagement ; médias ; sciences ; arts ; repères des axes culturels                                              | absente     |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).
