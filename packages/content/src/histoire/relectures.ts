@@ -113,4 +113,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'h6-debuts-humanite', version: 2, lot: 'rp-hi-6e-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'h6-revolution-neolithique', version: 2, lot: 'rp-hi-6e-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'h6-premiers-etats-ecritures', version: 2, lot: 'rp-hi-6e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'h6-cites-grecques', version: 2, lot: 'rp-hi-6e-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'h6-rome-mythe-histoire', version: 2, lot: 'rp-hi-6e-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'h6-monotheisme-juif', version: 2, lot: 'rp-hi-6e-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'h6-citoyennete-athenes', version: 2, lot: 'rp-hi-6e-02', date: '2026-11-29', verdict: 'ok' },
 ];

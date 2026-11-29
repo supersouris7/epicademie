@@ -247,4 +247,12 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a6-have', version: 2, lot: 'rp-an-6e-02', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a6-be-preterit', version: 3, lot: 'rp-an-6e-02', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a6-there-was-were', version: 2, lot: 'rp-an-6e-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-questions-how', version: 1, lot: 'an-3e-06', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-opposition', version: 1, lot: 'an-3e-06', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-while-as-soon-as', version: 1, lot: 'an-3e-06', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-britannique-americain', version: 1, lot: 'an-3e-06', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a6-can', version: 2, lot: 'rp-an-6e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a6-must', version: 2, lot: 'rp-an-6e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a6-imperatif-affirmatif', version: 2, lot: 'rp-an-6e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a6-imperatif-negatif', version: 2, lot: 'rp-an-6e-03', date: '2026-11-29', verdict: 'ok' },
 ];

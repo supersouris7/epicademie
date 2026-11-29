@@ -80,6 +80,10 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'f6-pronom-fonction',
+  'f6-pronom-antecedent',
+  'f6-groupe-nominal',
+  'f6-epithete-complement-nom',
   'h6-debuts-humanite',
   'h6-revolution-neolithique',
   'h6-premiers-etats-ecritures',
@@ -331,6 +335,14 @@ const REPRISES = [
   'fcm2-poesie',
   'fcm2-fable-morale',
   'fcm2-conte-merveilleux',
+  'g6-metropoles-monde',
+  'g6-ville-peripheries',
+  'g6-mobilites',
+  'g6-vocabulaire-urbain',
+  'h6-cites-grecques',
+  'h6-rome-mythe-histoire',
+  'h6-monotheisme-juif',
+  'h6-citoyennete-athenes',
   'vcm2-peuplement',
   'vcm2-relations',
   'vcm2-chaines-alimentaires',
