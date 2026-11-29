@@ -94,6 +94,10 @@ const REPRISES = [
   'acm2-articles',
   'acm2-this-that',
   'acm2-adjectif',
+  'acm2-there-is',
+  'acm2-prepositions',
+  'acm2-maison',
+  'acm2-ville',
   'm5-euclide',
   'm6-fraction-quotient',
   'm6-boss-fractions-gateau',
@@ -168,6 +172,11 @@ const REPRISES = [
   'fcm1-on-ont',
   'fcm1-ces-ses',
   'fcm1-mots-invariables',
+  'fcm1-lire-qui-quoi',
+  'fcm1-inferences',
+  'fcm1-sens-mot-texte',
+  'fcm1-ordre-recit',
+  'fcm1-consigne-document',
 ];
 
 describe('détecteur : catalogue', () => {

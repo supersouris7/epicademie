@@ -185,4 +185,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a4-as-as', version: 1, lot: 'an-4e-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a4-degres', version: 1, lot: 'an-4e-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a4-partitifs', version: 1, lot: 'an-4e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-there-is', version: 2, lot: 'rp-an-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-prepositions', version: 2, lot: 'rp-an-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-maison', version: 2, lot: 'rp-an-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'acm2-ville', version: 2, lot: 'rp-an-cm2-02', date: '2026-11-29', verdict: 'ok' },
 ];

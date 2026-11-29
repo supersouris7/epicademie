@@ -216,4 +216,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'fcm1-on-ont', version: 2, lot: 'rp-fr-cm1-10', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm1-ces-ses', version: 2, lot: 'rp-fr-cm1-10', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm1-mots-invariables', version: 2, lot: 'rp-fr-cm1-10', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm1-lire-qui-quoi', version: 2, lot: 'rp-fr-cm1-11', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm1-inferences', version: 2, lot: 'rp-fr-cm1-11', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm1-sens-mot-texte', version: 2, lot: 'rp-fr-cm1-11', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm1-ordre-recit', version: 2, lot: 'rp-fr-cm1-11', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm1-consigne-document', version: 2, lot: 'rp-fr-cm1-11', date: '2026-11-29', verdict: 'ok' },
 ];
