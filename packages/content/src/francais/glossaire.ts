@@ -2048,4 +2048,18 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Conjonction de subordination formée de plusieurs mots.',
     example: 'parce que, bien que',
   },
+  {
+    id: 'facultatif',
+    word: 'facultatif',
+    forms: ['facultatifs', 'facultative', 'facultatives'],
+    definition: 'Qu’on peut enlever : la phrase reste correcte.',
+    example: 'Dans « Il lit le soir. », « le soir » est facultatif.',
+  },
+  {
+    id: 'groupe-prepositionnel',
+    word: 'groupe prépositionnel',
+    forms: ['groupes prépositionnels'],
+    definition: 'Groupe de mots qui commence par une préposition.',
+    example: '« près du ruisseau » dans « Ils campent près du ruisseau. »',
+  },
 ];
