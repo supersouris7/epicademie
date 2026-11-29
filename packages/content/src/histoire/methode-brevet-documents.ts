@@ -258,7 +258,7 @@ const document: NotionBrevet = {
   libres: [
     libre(
       P.identifier,
-      'Une règle votée que tous doivent respecter : écris la nature de ce document.',
+      'Une règle votée que tous doivent respecter : écris la nature (le type) de ce document.',
       nom('f', 'loi'),
       [
         ['lettre', 'Une lettre s’adresse à un destinataire.'],
@@ -271,7 +271,7 @@ const document: NotionBrevet = {
     ),
     libre(
       P.identifier,
-      'Une personne écrit à un ami pour donner des nouvelles : écris la nature de ce document.',
+      'Une personne écrit à un ami pour donner des nouvelles : écris la nature (le type) de ce document.',
       nom('f', 'lettre'),
       [
         ['loi', 'Une loi s’impose à tous.'],
@@ -284,8 +284,8 @@ const document: NotionBrevet = {
     ),
     libre(
       P.identifier,
-      'Un député parle longuement devant les autres députés : écris la nature de ce document.',
-      nom('m', 'discours'),
+      'Un député parle longuement devant les autres députés : écris la nature (le type) de ce document.',
+      [...nom('m', 'discours'), ...nom('f', 'intervention')],
       [
         ['lettre', 'Une lettre s’envoie à un destinataire.'],
         ['loi', 'Une loi est une règle votée.'],
@@ -297,7 +297,7 @@ const document: NotionBrevet = {
     ),
     libre(
       P.identifier,
-      'Un dessin représente un territoire vu d’en haut : écris la nature de ce document.',
+      'Un dessin représente un territoire vu d’en haut : écris la nature (le type) de ce document.',
       nom('f', 'carte', 'carte géographique'),
       [
         ['frise', 'Une frise représente le temps.'],
@@ -310,7 +310,7 @@ const document: NotionBrevet = {
     ),
     libre(
       P.identifier,
-      'Une image est prise avec un appareil pendant un événement : écris la nature de ce document.',
+      'Une image est prise avec un appareil pendant un événement : écris la nature (le type) de ce document.',
       nom('f', 'photographie', 'photo'),
       [
         ['carte', 'Une carte est le dessin d’un territoire.'],
@@ -463,7 +463,10 @@ const document: NotionBrevet = {
             ['Première Guerre mondiale', 'Une autre guerre mondiale a eu lieu après elle, avant ce texte.'],
             ['guerre froide', 'La guerre froide commence après la guerre cherchée.'],
           ],
-          ['Utilise la date du titre.', ['Repère la date du titre.', 'Cherche le conflit terminé en 1945.']],
+          [
+            'Utilise la date du titre.',
+            ['Repère la date du titre.', 'Cherche le conflit terminé juste avant cette date.'],
+          ],
         ),
         libre(
           P.femmes,
@@ -767,10 +770,10 @@ const vocabulaire: NotionBrevet = {
         ['le vote réservé aux riches', 'C’est le suffrage censitaire.'],
         ['la religion d’État', 'Le mot concerne l’esclavage.'],
       ],
-      ['La doctrine favorable à la suppression de l’esclavage est l’', '.', ['abolitionnisme']],
+      ['La doctrine (ensemble d’idées) favorable à la suppression de l’esclavage est l’', '.', ['abolitionnisme']],
       [
-        'Cette doctrine veut supprimer une servitude.',
-        ['Pense au combat contre l’esclavage.', 'Nomme la doctrine de ce combat.'],
+        'Ces idées veulent rendre libres les esclaves.',
+        ['Pense au combat contre l’esclavage.', 'Nomme les idées de ce combat.'],
       ],
     ),
   ],
@@ -1041,15 +1044,15 @@ const vocabulaire: NotionBrevet = {
       qs: [
         libre(
           P.colonie,
-          'Écris le mot qui désigne le territoire de la première ligne.',
+          'Écris le nom en « c » que la leçon donne à la terre conquise à la première ligne.',
           nom('f', 'colonie'),
           [
             ['métropole', 'La métropole est le pays qui domine.'],
             ['protectorat', 'Le protectorat apparaît à la dernière ligne.'],
           ],
           [
-            'Ce territoire est dominé par un pays d’Europe.',
-            ['Relis la première ligne.', 'Nomme le territoire conquis.'],
+            'Cette terre lointaine est dominée par un pays d’Europe.',
+            ['Relis la première ligne.', 'Cherche le mot de la leçon sur les empires.'],
           ],
         ),
         libre(
@@ -1089,14 +1092,14 @@ const vocabulaire: NotionBrevet = {
       qs: [
         libre(
           P.abolitionnisme,
-          'Écris le nom de la doctrine que défend l’orateur.',
+          'Écris le nom du courant d’idées que défend l’orateur.',
           nom('m', 'abolitionnisme'),
           [
             ['féminisme', 'Ce combat concerne les droits des femmes (2e ligne), pas l’esclavage.'],
             ['laïcité', 'C’est la demande du député.'],
           ],
           [
-            'Cette doctrine veut supprimer une servitude.',
+            'Ces idées veulent rendre libres les esclaves.',
             ['Relis la première ligne.', 'Cherche le nom de ce combat contre l’esclavage.'],
           ],
         ),
