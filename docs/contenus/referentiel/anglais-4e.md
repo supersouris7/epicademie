@@ -19,7 +19,7 @@
 | `an-4e-05` | Comparer               | comparatif ; superlatif ; as … as ; adverbes de degré ; structures partitives               | couverte               |
 | `an-4e-06` | Situer dans le temps   | for, since, ago ; dates et périodes ; when I was ten ; the following year                   | couverte, en relecture |
 | `an-4e-07` | Écouter et comprendre  | document audio authentique simplifié ; informations essentielles ; repères culturels de 4e  | couverte               |
-| `an-4e-08` | Vocabulaire thématique | ville ; technologie ; environnement ; métiers ; repères des axes culturels                  | absente                |
+| `an-4e-08` | Vocabulaire thématique | ville ; technologie ; environnement ; métiers ; repères des axes culturels                  | couverte, en relecture |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
@@ -80,7 +82,7 @@ describe('banques et réponses du groupe nominal enrichi', () => {
     for (const q of tirages('fcm2-gn-expansions', 3)) {
       const g = GROUPES_ENRICHIS.find((x) => q.prompt.includes(`« ${texteGroupe(x)} »`));
       if (!g || q.answer.kind !== 'text') throw new Error('forme inattendue');
-      expect(q.answer.accepted).toEqual([`${g.det} ${g.nom}`]);
+      expect(q.answer.accepted).toEqual([`${g.det} ${g.nom}`, `${g.det} ${g.nom}.`]);
     }
   });
 
@@ -135,7 +137,7 @@ describe('banques et réponses du groupe nominal enrichi', () => {
     expect(accorder('bleu', 'm', 'pl')).toBe('bleus');
     for (const q of tirages('fcm2-chaine-accord-expansions', 4)) {
       const [, avant = '', apres = '', nom = ''] =
-        /^Accorde « (.+) » et « (.+) » avec le nom « (.+) »\.$/.exec(q.prompt) ?? [];
+        /^Écris « (.+) » et « (.+) » accordés avec le nom « (.+) »\.$/.exec(q.prompt) ?? [];
       const a = ACCORDS_GN.find((x) => x.avant === avant && x.apres === apres && nom.replace(/s$/, '') === x.nom);
       if (!a) throw new Error(`question inconnue : ${q.prompt}`);
       const n = nom === a.nom ? 'sg' : 'pl';
@@ -178,6 +180,56 @@ describe('banques et réponses du groupe nominal enrichi', () => {
       });
       expect(changementsDeGenre).toBeGreaterThanOrEqual(1);
       expect([...nombres].sort()).toEqual(['pl', 'sg']);
+    }
+  });
+});
+
+describe('repasse : explications, mémos et sens', () => {
+  it.each(skills.map((s) => [s.id, s] as const))('%s : le détecteur ne signale plus rien', (_, s) => {
+    const { counts, words } = analyzeSkill(s, { id: 'fcm2-groupe-nominal', subject: 'francais', grade: 'cm2' });
+    expect({ counts, words }).toEqual({ counts: {}, words: [] });
+  });
+
+  it('la dernière bulle donne la réponse en gras', () => {
+    for (const s of skills) {
+      for (const level of LEVELS) {
+        for (const q of tirages(s.id, level)) {
+          const derniere = q.steps.at(-1) ?? '';
+          const a = q.answer;
+          const reponses =
+            a.kind === 'text'
+              ? [a.accepted[0] ?? '']
+              : a.kind === 'choice'
+                ? [a.options[a.correct] ?? '']
+                : a.kind === 'cloze'
+                  ? trous(q)
+                  : [];
+          expect(derniere, q.prompt).toContain('**');
+          for (const r of reponses) expect(derniere, q.prompt).toContain(r);
+        }
+      }
+    }
+  });
+
+  it('le mémo ne reprend aucun groupe ni aucune phrase des banques', () => {
+    const memos = skills
+      .flatMap((s) => s.lesson.memo)
+      .join(' ')
+      .toLowerCase();
+    const banques = [
+      ...GROUPES_ENRICHIS.flatMap((g) => [texteGroupe(g, true, false), g.complement]),
+      ...PHRASES_COMPLEMENT.map((p) => p.complement),
+      ...ADJECTIFS.map((a) => `${a.nom} ${a.adjectif}`),
+      ...ACCORDS_GN.map((a) => a.complement),
+    ];
+    for (const extrait of banques) expect(memos).not.toContain(extrait.toLowerCase());
+  });
+
+  it('chaque notion est en version 2 avec un sens conforme', () => {
+    for (const s of skills) {
+      expect(s.version).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
     }
   });
 });

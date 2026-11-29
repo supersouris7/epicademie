@@ -2,6 +2,7 @@
  * Données du chapitre « Phrase simple et phrase complexe » (CM2) : faits cités et banques de phrases écrites
  * pour l'exercice. Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et sa citation exacte.
  */
+import type { Sens } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 
 const PROGRAMME = 'francais-cycle3-2025';
@@ -53,6 +54,32 @@ export const faitPhraseComplexe = (id: string): Fait => {
 export const sourcesPhraseComplexe = (...ids: readonly string[]): string[] => [
   ...new Set([PROGRAMME, ...ids.map((id) => faitPhraseComplexe(id).source)]),
 ];
+
+// ───────────────────────── Sens des notions (docs/contenus/README.md §9) ─────────────────────────
+
+export const SENS_PHRASE_COMPLEXE = {
+  verbes: {
+    type: 'usage',
+    text: 'Écrire souvent de petits textes t’entraîne à accorder le verbe avec son sujet.',
+    source: PROGRAMME,
+    citation:
+      'Une pratique régulière de l’écrit court favorise un entraînement systématique et indispensable à l’application des règles d’accord entre sujet et verbe',
+  },
+  phrases: {
+    type: 'usage',
+    text: 'Étudier la langue t’aide aussi à comprendre les textes que tu lis.',
+    source: PROGRAMME,
+    citation:
+      'L’étude de la langue s’intègre aux activités de productions d’écrits : par exemple lors de gammes d’écriture, mais aussi lors des phases d’amélioration des textes. Elle est aussi convoquée à l’occasion des lectures, notamment pour favoriser la compréhension des textes.',
+  },
+  liens: {
+    type: 'usage',
+    text: 'L’étude de la langue te sert aussi quand tu améliores un texte que tu as écrit.',
+    source: PROGRAMME,
+    citation:
+      'L’étude de la langue s’intègre aux activités de productions d’écrits : par exemple lors de gammes d’écriture, mais aussi lors des phases d’amélioration des textes.',
+  },
+} as const satisfies Readonly<Record<string, Sens>>;
 
 // Aucun prénom dans les phrases.
 

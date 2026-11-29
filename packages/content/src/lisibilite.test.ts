@@ -80,11 +80,19 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'a4-voc-ville',
+  'a4-voc-technologie',
+  'a4-voc-environnement',
+  'a4-voc-metiers',
+  'a4-reperes-axes',
   'fcm2-prepositions',
   'fcm2-conjonctions-subordination',
   'fcm2-pronoms-complements',
   'fcm2-variations-pronom',
   'fcm2-mots-variables',
+  'fcm2-verbes-conjugues',
+  'fcm2-phrase-simple-complexe',
+  'fcm2-mots-qui-relient',
   'a4-comparatif',
   'a4-superlatif',
   'a4-as-as',
@@ -107,6 +115,11 @@ const REPRISES = [
   'acm2-heure',
   'acm2-routine',
   'acm2-frequence',
+  'acm2-ecole',
+  'acm2-nourriture',
+  'acm2-some',
+  'acm2-animaux',
+  'acm2-id-like',
   'm5-euclide',
   'm6-fraction-quotient',
   'm6-boss-fractions-gateau',
@@ -137,6 +150,10 @@ const REPRISES = [
   'hcm1-heritages',
   'hcm1-mouvements',
   'hcm1-clovis-charlemagne',
+  'hcm2-energies-machines',
+  'hcm2-travail',
+  'hcm2-ville-industrielle',
+  'hcm2-monde-rural',
   'acm1-couleurs',
   'acm1-jours',
   'acm1-mois',
@@ -205,6 +222,10 @@ const REPRISES = [
   'mcm1-comparer-fractions',
   'mcm1-additionner-fractions',
   'mcm1-fraction-quantite',
+  'fcm2-gn-expansions',
+  'fcm2-complement-du-nom',
+  'fcm2-epithete-attribut',
+  'fcm2-chaine-accord-expansions',
 ];
 
 describe('détecteur : catalogue', () => {

@@ -319,4 +319,11 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f5-premier-arriere-plan', version: 1, lot: 'fr-5e-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f5-accord-sujet-eloigne', version: 1, lot: 'fr-5e-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f5-participe-passe', version: 1, lot: 'fr-5e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-gn-expansions', version: 2, lot: 'rp-fr-cm2-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-complement-du-nom', version: 2, lot: 'rp-fr-cm2-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-epithete-attribut', version: 2, lot: 'rp-fr-cm2-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-chaine-accord-expansions', version: 2, lot: 'rp-fr-cm2-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-verbes-conjugues', version: 2, lot: 'rp-fr-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-phrase-simple-complexe', version: 2, lot: 'rp-fr-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-mots-qui-relient', version: 2, lot: 'rp-fr-cm2-04', date: '2026-11-29', verdict: 'ok' },
 ];
