@@ -83,4 +83,11 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'gcm2-ville-en-ville', version: 2, lot: 'rp-ge-cm2-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'gcm2-europe-monde', version: 2, lot: 'rp-ge-cm2-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'gcm2-modes-transport', version: 2, lot: 'rp-ge-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g3-amenager-inegalites', version: 1, lot: 'ge-3e-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g3-territoires-ultramarins', version: 1, lot: 'ge-3e-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g3-acteurs-amenagement', version: 1, lot: 'ge-3e-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g3-ue-territoire', version: 1, lot: 'ge-3e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g3-ue-capitales', version: 2, lot: 'ge-3e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g3-ue-euro', version: 2, lot: 'ge-3e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g3-france-europe-monde', version: 1, lot: 'ge-3e-03', date: '2026-11-29', verdict: 'ok' },
 ];

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import { skillLevels, type Level, type Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -77,6 +79,35 @@ describe('anglais cm2 : poser des questions', () => {
         }
       expect(reasons.size, s.id).toBeGreaterThanOrEqual(2);
     }
+  });
+
+  it('repasse : version 2, sens sourcé, détecteur muet, réponse en gras à la fin', () => {
+    for (const s of skills) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens?.length, s.id).toBeGreaterThan(0);
+      expect(sensIssues(s), s.id).toEqual([]);
+      for (const x of s.sens ?? [])
+        expect(
+          FAITS.some((f) => f.sourceId === x.source && f.quote === x.citation),
+          s.id,
+        ).toBe(true);
+      expect(analyzeSkill(s, ENGLISH_QUESTIONS_CHAPTER).counts, s.id).toEqual({});
+      for (const l of LEVELS) for (const q of questions(s.id, l)) expect(q.steps.at(-1), q.prompt).toContain('**');
+    }
+  });
+
+  it('écritures justes : « What age », « love », le prénom répété', () => {
+    for (const q of questions('acm2-how-old-many', 3)) {
+      if (q.answer.kind !== 'text') throw new Error('saisie attendue');
+      expect(text(q, 'what age'), q.prompt).toBe(q.answer.accepted[0] === 'How old');
+    }
+    const like = questions('acm2-do-you', 4).find((q) => q.prompt.endsWith('« Aimes-tu le chocolat ? »'))!;
+    expect(text(like, 'Do you love chocolate?')).toBe(true);
+    const pair = questions('acm2-do-you', 4).find((q) => /^Réponds oui.*« Do (?!you)/.test(q.prompt))!;
+    const [, a, b] = /« Do (\w+) and (\w+) /.exec(pair.prompt)!;
+    expect(text(pair, `Yes, ${a} and ${b} do.`)).toBe(true);
+    const named = questions('acm2-can-you', 4).find((q) => q.prompt.includes('Réponds oui'))!;
+    expect(text(named, `Yes, ${/« Can (\w+) /.exec(named.prompt)![1]} can.`)).toBe(true);
   });
 
   it('l’écoute ne montre pas la question entendue', () => {
