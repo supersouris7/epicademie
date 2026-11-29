@@ -130,7 +130,7 @@ const WHY_BASE = 'Après be, le passif demande le participe passé, pas le verbe
 const WHY_ACTIVE = 'Cette forme est active : le sujet ferait l’action.';
 const WHY_TENSE_NOW = 'La phrase est au présent : be doit rester au présent.';
 const WHY_TENSE_PAST = 'La phrase est au passé : be passe au prétérit.';
-const WHY_PARTICIPLE = 'Ce n’est pas le participe passé : vérifie le tableau des verbes irréguliers.';
+const WHY_PARTICIPLE = 'Ce verbe est irrégulier : prends son participe passé, la troisième forme (go, went, gone).';
 
 const ingOf = (base: string) => (base.endsWith('e') && !base.endsWith('ee') ? `${base.slice(0, -1)}ing` : `${base}ing`);
 
@@ -274,8 +274,8 @@ const PRESENT_DOC: readonly (readonly Line[])[] = [
 ];
 
 const HOW_PRESENT: readonly [string, string] = [
-  'Repère le sujet : choisis **am**, is ou are.',
-  'Ajoute le participe passé du verbe donné.',
+  'Choisis be : am avec I, is pour un seul, are pour plusieurs.',
+  'Ajoute le participe passé : ici, le verbe suivi de -ed.',
 ];
 
 const presentSkill: Skill = {
@@ -308,14 +308,14 @@ const presentSkill: Skill = {
           'Cherche un sujet qui **subit** l’action, avec am, is ou are.',
         ]),
       (r) =>
-        choose(r, PRESENT_PICKS, 'Compte les choses du sujet, puis regarde la fin du verbe.', [
-          'Repère si le sujet désigne une chose ou plusieurs.',
-          'Choisis is ou are, suivi du **participe passé**.',
+        choose(r, PRESENT_PICKS, 'Le sujet : un seul ou plusieurs ? Puis regarde la fin du verbe.', [
+          'Regarde le sujet : un seul ou plusieurs ?',
+          'Prends is pour un seul, are pour plusieurs, puis le **participe passé**.',
         ]),
       (r) => write(r, PRESENT_WRITES, 'Deux mots : un petit verbe accordé, puis la forme en -ed.', HOW_PRESENT),
       (r) =>
-        write(r, PRESENT_HARD, 'Ce verbe est irrégulier : pense à sa troisième forme.', [
-          'Choisis **am**, is ou are selon le sujet.',
+        write(r, PRESENT_HARD, 'Ce verbe est irrégulier : pense à sa troisième forme, son participe passé.', [
+          'Choisis be : am avec I, is pour un seul, are pour plusieurs.',
           'Cherche le participe passé irrégulier du verbe.',
         ]),
       (r) =>
@@ -324,7 +324,7 @@ const presentSkill: Skill = {
           prompt: 'Entraînement brevet. Complète au passif, au présent simple, avec be : ajoute not si la note dit no.',
           hint: 'Pour chaque note : un ou plusieurs ? Puis yes ou no ?',
           how: [
-            'Choisis **is** ou are selon le sujet, avec not si la note dit no.',
+            'Écris is pour un seul, are pour plusieurs ; si la note dit no, ajoute not après.',
             'Ajoute le participe passé du verbe de la note.',
           ],
         }),
@@ -441,18 +441,18 @@ const preteritSkill: Skill = {
           'Cherche un sujet qui **subit** l’action, avec was ou were.',
         ]),
       (r) =>
-        choose(r, PAST_PICKS, 'Repère le moment, puis compte les choses du sujet.', [
+        choose(r, PAST_PICKS, 'Repère le moment, puis demande-toi : un seul sujet ou plusieurs ?', [
           'Repère le moment passé et le nombre du sujet.',
-          'Choisis was ou were, suivi du **participe passé**.',
+          'Prends was pour un seul, were pour plusieurs, puis le **participe passé**.',
         ]),
       (r) =>
         write(r, PAST_WRITES, 'Le moment est passé : accorde le petit verbe, puis ajoute la terminaison.', [
-          'Choisis **was** ou were selon le sujet.',
-          'Ajoute le participe passé du verbe donné.',
+          'Choisis was pour un seul, were pour plusieurs.',
+          'Ajoute le participe passé : ici, le verbe suivi de -ed ou -d.',
         ]),
       (r) =>
         write(r, PAST_HARD, 'Ce verbe est irrégulier : cherche sa troisième forme.', [
-          'Choisis **was** ou were selon le sujet.',
+          'Choisis was pour un seul, were pour plusieurs.',
           'Cherche le participe passé irrégulier du verbe.',
         ]),
       (r) =>
@@ -462,7 +462,7 @@ const preteritSkill: Skill = {
             'Entraînement brevet. Complète au passif, au prétérit simple, avec be : ajoute not si la note dit no.',
           hint: 'Pour chaque note : un ou plusieurs ? Puis yes ou no ?',
           how: [
-            'Choisis **was** ou were selon le sujet, avec not si la note dit no.',
+            'Écris was pour un seul, were pour plusieurs ; si la note dit no, ajoute not après.',
             'Ajoute le participe passé du verbe de la note.',
           ],
         }),
@@ -653,7 +653,7 @@ const bySkill: Skill = {
         ]),
       (r) =>
         write(r, BY_PRONOUNS, 'Pense à la forme du pronom utilisée après un petit mot comme with.', [
-          'Cherche le **pronom complément** qui remplace l’auteur.',
+          'Remplace l’auteur par un **pronom complément** : me, him, her, us ou them.',
           'Écris by devant ce pronom.',
         ]),
       (r) =>
@@ -663,7 +663,7 @@ const bySkill: Skill = {
             'Entraînement brevet. Complète au passif, au prétérit simple : be, participe passé, by et l’auteur (garde les noms).',
           hint: 'Garde le nom de l’auteur. Un pronom sujet change de forme après le mot qui l’annonce.',
           how: [
-            'Choisis **was** ou were, puis le participe passé du verbe de la note.',
+            'Choisis was ou were, puis le participe passé du verbe de la note.',
             'Ajoute by et l’auteur ; transforme un pronom sujet en pronom complément.',
           ],
         }),
@@ -840,7 +840,7 @@ const VOICE_TRANSFORMS: readonly Write[] = TRANSFORM_ROWS.map(([active, subject,
     say(f).replace(' ’', '’'),
   );
   return {
-    prompt: `Transforme à la voix passive avec be et by, sans changer de temps : « ${active} »`,
+    prompt: `Transforme à la voix passive avec be et by, sans changer de temps. Écris toute la phrase : « ${active} »`,
     accepted,
     traps: [
       wrong(`${subject} ${BE[tense][who]} ${participle} ${agent}`, 'Il manque by devant l’auteur.'),
@@ -860,7 +860,7 @@ const town = (title: string, base: string, before: string, after: string, ...acc
 const VOICE_DOC: readonly (readonly Line[])[] = [
   [
     town('Town news: a new pool', 'build', 'Last year, the town ', ' a new pool.', 'built'),
-    town('Town news: the new park', 'open', 'In June, the mayor ', ' the new park.', 'opened'),
+    town('Town news: the new park', 'open', 'Last month, the mayor ', ' the new park.', 'opened'),
     town('School news: a funny poem', 'write', 'Yesterday, Maya ', ' a funny poem.', 'wrote'),
   ],
   [
@@ -871,10 +871,10 @@ const VOICE_DOC: readonly (readonly Line[])[] = [
   [
     town('Daily life: the water', 'check', 'Every morning, a guard ', ' the water.', 'checks'),
     town('Daily life: fish soup', 'make', 'Every Friday, our cook ', ' fish soup.', 'makes'),
-    town('Daily life: the plants', 'water', 'On Mondays, the pupils ', ' the plants.', 'water'),
+    town('Daily life: the plants', 'water', 'Every Monday, the pupils ', ' the plants.', 'water'),
   ],
   [
-    town('Notice: tickets', 'sell', 'Every day, the tickets ', ' at the door.', 'are sold', '’re sold'),
+    town('Notice: tickets', 'sell', 'Every day, the tickets ', ' at the door.', 'are sold'),
     town('Notice: the hall', 'clean', 'Every week, the hall ', ' by volunteers.', 'is cleaned', '’s cleaned'),
     town('Notice: a letter', 'send', 'Every month, a letter ', ' to parents.', 'is sent', '’s sent'),
   ],
@@ -912,7 +912,7 @@ const voiceSkill: Skill = {
       (r) =>
         choose(r, VOICE_PICKS, 'Le sujet fait-il l’action ? Un by après le trou aide.', [
           'Demande-toi si le sujet fait l’action ou la **subit**.',
-          'Vérifie ensuite l’accord avec le sujet.',
+          'S’il subit, prends be et le participe passé ; vérifie ensuite l’accord.',
         ]),
       (r) =>
         write(r, VOICE_WRITES, 'Regarde ce qui suit le trou : une chose touchée, ou by ?', [
@@ -928,7 +928,7 @@ const voiceSkill: Skill = {
         documentTask(r, VOICE_DOC, {
           title: 'The local paper',
           prompt:
-            'Entraînement brevet. Complète au présent simple ou au prétérit simple, à la voix active ou passive avec be.',
+            'Entraînement brevet. Complète à l’actif ou au passif avec be : présent simple pour une habitude actuelle, prétérit pour un fait passé.',
           hint: 'Pour chaque phrase, cherche le moment, puis si le sujet agit.',
           how: [
             'Trouve le temps grâce aux mots comme **last year** ou every day.',

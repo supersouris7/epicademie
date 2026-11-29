@@ -1254,7 +1254,8 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'participe-passe',
     word: 'participe passé',
     forms: ['participe passé', 'participes passés'],
-    definition: 'La forme du verbe qui suit have, ou be au passif. Chez les réguliers, elle finit par -ed ou -d.',
+    definition:
+      'La forme du verbe qui suit have ou has, et aussi be au passif. Chez les réguliers, elle finit par -ed ou -d.',
     example: 'see → seen ; play → played',
   },
   {
