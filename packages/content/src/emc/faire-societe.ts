@@ -69,7 +69,7 @@ const ecritures = (...mots: readonly string[]): string[] => [
 const reglesLois: Notion = {
   id: 'emcm1-regles-lois',
   title: 'Règles et lois',
-  version: 2,
+  version: 3,
   guide: true,
   hint: 'Pense à ta classe. Qui décide, et comment ? Pour qui vaut la règle ?',
   memo: [
@@ -95,11 +95,7 @@ const reglesLois: Notion = {
         { label: 'de l’avis du plus fort', why: 'Le civisme ne dépend pas du plus fort : il vise le bien de tous.' },
         { label: 'de ce que font ses amis', why: 'Imiter ses amis ne suffit pas. Le civisme vise le bien public.' },
       ],
-      gap: [
-        'Le civisme, c’est agir en fonction du ',
-        ' et dans le respect des règles.',
-        ['bien public', 'bien commun', 'bien de tous'],
-      ],
+      gap: ['Le civisme, c’est agir en fonction du ', ' et dans le respect des règles.', ['bien public']],
       quote: CIVISME,
       explain: 'Être civique, c’est agir pour le bien de tous, en respectant les règles.',
       etapes: [
@@ -141,7 +137,7 @@ const reglesLois: Notion = {
           why: 'Le hasard ne remplace pas le choix des citoyens : ils votent.',
         },
       ],
-      gap: ['En démocratie, les citoyens choisissent leurs représentants par le ', '.', ['vote', 'suffrage']],
+      gap: ['En démocratie, les citoyens choisissent leurs représentants par le ', '.', ['vote']],
       quote: VOTE,
       explain: 'En démocratie, les citoyens choisissent des représentants par le vote.',
       etapes: [
@@ -208,7 +204,7 @@ const reglesLois: Notion = {
         { label: 'la réunion de parents', why: 'Cette réunion est celle des parents, pas celle des élèves.' },
         { label: 'la récréation', why: 'La récréation est un temps de jeu, pas une réunion d’élèves.' },
       ],
-      gap: ['Leur réunion porte un autre nom des écoliers : c’est le conseil d’', '.', ['élèves', 'eleves']],
+      gap: ['La réunion des écoliers s’appelle le conseil d’', '.', ['élèves', 'eleves']],
       quote: SCOLAIRE,
       explain: 'Le conseil d’élèves est un exemple de démocratie à l’école.',
       etapes: [
@@ -275,14 +271,11 @@ const reglesLois: Notion = {
       ],
       quote: CIVISME,
       explain: 'Agir pour le bien public, dans le respect des règles, s’appelle le civisme.',
-      etapes: [
-        'Pense à un élève qui prend soin de la cour pour tous.',
-        'Trouve le mot qui commence comme « civique ».',
-      ],
+      etapes: ['Pense à un élève qui prend soin du parc pour tous.', 'Trouve le mot qui commence comme « civique ».'],
     },
     {
-      q: 'Des adultes glissent un bulletin dans une urne pour choisir leurs élus. Écris le nom de ce geste.',
-      accepted: ['vote', 'le vote', 'suffrage'],
+      q: 'Des adultes glissent un bulletin dans une urne pour choisir leurs élus. Écris le mot de la leçon pour ce geste.',
+      accepted: ['vote', 'le vote'],
       traps: [
         { text: 'sondage', why: 'Un sondage demande un avis mais ne décide rien. Le vote, lui, décide.' },
         { text: 'tirage au sort', why: 'Le tirage au sort laisse le hasard décider. Ici, les citoyens choisissent.' },
@@ -358,23 +351,18 @@ const reglesLois: Notion = {
       ],
       qs: [
         {
-          q: 'Les élèves lèvent la main pour choisir. Écris le nom de ce geste.',
-          accepted: ecritures(
-            'vote',
-            'le vote',
-            'un vote',
-            'vote à main levée',
-            'un vote à main levée',
-            'suffrage',
-            'le suffrage',
-          ),
+          q: 'Les élèves lèvent la main pour choisir. Écris le mot de la leçon pour ce geste.',
+          accepted: ecritures('vote', 'le vote', 'un vote', 'vote à main levée', 'un vote à main levée'),
           traps: [
             { text: 'sondage', why: 'Un sondage demande un avis mais ne décide rien. Ici, la classe décide.' },
             { text: 'tirage au sort', why: 'Le hasard ne choisit pas ici : les élèves lèvent la main.' },
           ],
           quote: VOTE,
           explain: 'Lever la main pour décider ensemble, c’est un vote.',
-          etapes: ['Cherche ce que fait la classe après les idées.', 'Écris le nom de cette façon de choisir.'],
+          etapes: [
+            'Cherche ce que fait la classe après les idées.',
+            'Écris le mot de la leçon pour cette façon de choisir.',
+          ],
         },
         {
           q: 'La réunion de Mila est un exemple de démocratie à l’école. Écris son nom, qui commence par « conseil ».',
@@ -453,8 +441,8 @@ const reglesLois: Notion = {
           etapes: ['Regarde pour qui Sami agit et ce qu’il respecte.', 'Trouve le mot qui ressemble à « civique ».'],
         },
         {
-          q: 'Sami agit pour tout le monde. Complète : « Il agit pour le bien… ».',
-          accepted: ecritures('public', 'commun', 'de tous', 'bien public', 'bien commun', 'le bien commun'),
+          q: 'Sami agit pour tout le monde. Complète avec le mot de la leçon : « Il agit pour le bien… ».',
+          accepted: ecritures('public', 'bien public', 'le bien public'),
           traps: [
             { text: 'personnel', why: 'Un bien personnel sert à une seule personne. Sami pense à tous.' },
             { text: 'privé', why: 'Ce qui est privé sert à quelques personnes. Le jardin sert à tous.' },
@@ -477,16 +465,8 @@ const reglesLois: Notion = {
       ],
       qs: [
         {
-          q: 'En glissant un nom dans la boîte, que fait chaque élève ? Écris le nom de ce geste.',
-          accepted: ecritures(
-            'vote',
-            'le vote',
-            'un vote',
-            'vote à main levée',
-            'un vote à main levée',
-            'suffrage',
-            'le suffrage',
-          ),
+          q: 'En glissant un nom dans la boîte, que fait chaque élève ? Écris le mot de la leçon pour ce geste.',
+          accepted: ecritures('vote', 'le vote', 'un vote', 'vote à main levée', 'un vote à main levée'),
           traps: [
             { text: 'sondage', why: 'Un sondage demande un avis mais ne décide rien.' },
             { text: 'tirage au sort', why: 'La maîtresse compte les papiers : le hasard ne décide pas.' },
@@ -516,7 +496,7 @@ const reglesLois: Notion = {
 const respectAutrui: Notion = {
   id: 'emcm1-respect-autrui',
   title: 'Respect d’autrui',
-  version: 2,
+  version: 3,
   guide: true,
   hint: 'Imagine que ce geste te touche. Que ressentent les autres ?',
   memo: [
@@ -543,9 +523,9 @@ const respectAutrui: Notion = {
         { label: 'des discriminations', why: 'Discriminer, c’est traiter moins bien quelqu’un pour ce qu’il est.' },
       ],
       gap: [
-        'Doubler dans une file est une ',
-        ' : ce geste impoli gêne les autres.',
-        ['incivilité', 'incivilite', 'impolitesse'],
+        'Doubler dans une file est une impolitesse qui gêne les autres : on l’appelle aussi une ',
+        '.',
+        ['incivilité', 'incivilite'],
       ],
       quote: INCIVILITE_DEF,
       from: TLFI_INCIVILITE,
@@ -567,9 +547,9 @@ const respectAutrui: Notion = {
         },
       ],
       gap: [
-        'Les gestes impolis qui abîment la vie en commun sont des ',
+        'Les impolitesses qui abîment la vie en commun s’appellent aussi des ',
         '.',
-        ['incivilités', 'incivilites', 'impolitesses'],
+        ['incivilités', 'incivilites'],
       ],
       quote: NUIRE,
       explain: 'Les incivilités nuisent à la vie en commun : elles la rendent plus difficile.',
@@ -600,9 +580,9 @@ const respectAutrui: Notion = {
         { label: 'les règles entre amis seulement', why: 'On salue aussi les personnes qui ne sont pas des amis.' },
       ],
       gap: [
-        'Dire bonjour et merci, c’est suivre les règles de ',
-        ' en société.',
-        ['civilité', 'civilite', 'politesse', 'savoir-vivre', 'bienséance', 'bienseance'],
+        'Les règles de politesse et de savoir-vivre en société s’appellent aussi les règles de ',
+        '.',
+        ['civilité', 'civilite'],
       ],
       quote: CIVILITE_DEF,
       from: TLFI_CIVILITE,
@@ -624,9 +604,9 @@ const respectAutrui: Notion = {
         { label: 'les idées de ses amis seulement', why: 'Le respect vaut aussi pour ceux qui ne sont pas tes amis.' },
       ],
       gap: [
-        'Dans un groupe, on respecte les autres dans leur ',
+        'Dans un groupe, les croyances et les idées sont variées. Le mot de la leçon pour cela est la ',
         '.',
-        ecritures('diversité', 'différence', 'différences'),
+        ecritures('diversité'),
       ],
       quote: DIVERSITE,
       explain: 'On respecte les autres dans leur diversité : croyances, idées, convictions.',
@@ -666,18 +646,8 @@ const respectAutrui: Notion = {
   ],
   libres: [
     {
-      q: 'Dans le bus, Max met ses pieds sur le siège et gêne ses voisins. Écris le nom de ce geste.',
-      accepted: [
-        'incivilité',
-        'une incivilité',
-        'incivilités',
-        'des incivilités',
-        'impolitesse',
-        'une impolitesse',
-        'incivilite',
-        'une incivilite',
-        'incivilites',
-      ],
+      q: 'Dans le bus, Max met ses pieds sur le siège et gêne ses voisins. Écris le mot de la leçon pour ce geste.',
+      accepted: ecritures('incivilité', 'une incivilité', 'incivilités', 'des incivilités'),
       traps: [
         { text: 'civisme', why: 'Le civisme, c’est le contraire : agir pour le bien public.' },
         { text: 'politesse', why: 'La politesse respecte les autres. Ici, le geste les gêne.' },
@@ -685,28 +655,19 @@ const respectAutrui: Notion = {
       quote: INCIVILITE_DEF,
       from: TLFI_INCIVILITE,
       explain: 'Un geste impoli qui gêne les autres est une incivilité.',
-      etapes: ['Pense à un geste qui gêne quelqu’un dans le bus.', 'Écris le nom de ce genre de geste.'],
+      etapes: ['Pense à un geste qui gêne quelqu’un dans le bus.', 'Écris le mot de la leçon pour ce genre de geste.'],
     },
     {
-      q: 'Aya tient la porte et salue la gardienne. Écris le nom de ces bonnes manières, en un seul mot.',
-      accepted: [
-        'politesse',
-        'la politesse',
-        'civilité',
-        'la civilité',
-        'civilite',
-        'la civilite',
-        'savoir-vivre',
-        'le savoir-vivre',
-      ],
+      q: 'Aya est polie : elle tient la porte et salue la gardienne. Écris le nom qui vient du mot « poli ».',
+      accepted: ['politesse', 'la politesse'],
       traps: [
         { text: 'violence', why: 'La violence est le contraire du respect.' },
         { text: 'incivilité', why: 'Une incivilité gêne les autres. Ici, on cherche ce qui les respecte.' },
       ],
       quote: POLITESSE_DEF,
       from: TLFI_POLITESSE,
-      explain: 'La politesse, ou la civilité, ce sont les bonnes manières envers les autres.',
-      etapes: ['Pense aux mots magiques que l’on dit aux autres.', 'Écris le nom de ces bonnes manières.'],
+      explain: 'La politesse, ce sont les bonnes manières envers les autres.',
+      etapes: ['Pense aux mots magiques que l’on dit aux autres.', 'Écris le nom qui ressemble à « poli ».'],
     },
     {
       q: 'Au centre de loisirs, les enfants ont des croyances variées. Écris le mot de la leçon pour cette variété.',
@@ -766,7 +727,7 @@ const respectAutrui: Notion = {
       ],
       qs: [
         {
-          q: 'Comment appelle-t-on ces deux gestes qui gênent les autres ? Écris le nom.',
+          q: 'Deux gestes gênent les autres. Écris le mot de la leçon pour ces gestes.',
           accepted: ecritures(
             'incivilité',
             'une incivilité',
@@ -774,9 +735,6 @@ const respectAutrui: Notion = {
             'incivilités',
             'des incivilités',
             'les incivilités',
-            'impolitesse',
-            'une impolitesse',
-            'des impolitesses',
           ),
           traps: [
             { text: 'civisme', why: 'Le civisme sert le bien de tous. Ces gestes gênent.' },
@@ -785,7 +743,10 @@ const respectAutrui: Notion = {
           quote: INCIVILITE_DEF,
           from: TLFI_INCIVILITE,
           explain: 'Doubler et jeter un emballage sont des incivilités.',
-          etapes: ['Repère les gestes qui gênent les autres élèves.', 'Écris le nom de ce genre de gestes.'],
+          etapes: [
+            'Repère les gestes qui gênent les autres élèves.',
+            'Écris le mot de la leçon pour ce genre de gestes.',
+          ],
         },
         {
           q: 'Un élève attend son tour et ramasse, pour le bien de tous. Écris le nom de cette façon d’agir.',
@@ -842,16 +803,8 @@ const respectAutrui: Notion = {
       ],
       qs: [
         {
-          q: 'Un seul des deux garçons a de bonnes manières. Écris le nom de ces bonnes manières, en un mot.',
-          accepted: ecritures(
-            'politesse',
-            'la politesse',
-            'de la politesse',
-            'civilité',
-            'la civilité',
-            'savoir-vivre',
-            'le savoir-vivre',
-          ),
+          q: 'Un seul des deux garçons est poli. Écris le nom qui vient du mot « poli ».',
+          accepted: ecritures('politesse', 'la politesse', 'de la politesse'),
           traps: [
             { text: 'incivilité', why: 'Une incivilité gêne les autres. Malo, lui, les respecte.' },
             { text: 'timidité', why: 'La timidité gêne pour parler. Malo salue sa voisine.' },
@@ -859,10 +812,10 @@ const respectAutrui: Notion = {
           quote: POLITESSE_DEF,
           from: TLFI_POLITESSE,
           explain: 'Saluer, aider et remercier, c’est la politesse.',
-          etapes: ['Repère les mots et les gestes de Malo.', 'Écris le nom de ces bonnes manières.'],
+          etapes: ['Repère les mots et les gestes de Malo.', 'Écris le nom qui ressemble à « poli ».'],
         },
         {
-          q: 'Un autre jour, Malo claque exprès la porte au nez de sa voisine. Écris le nom de ce genre de geste.',
+          q: 'Un autre jour, Malo claque exprès la porte au nez de sa voisine. Écris le mot de la leçon pour ce genre de geste.',
           accepted: ecritures(
             'incivilité',
             'une incivilité',
@@ -870,9 +823,6 @@ const respectAutrui: Notion = {
             'incivilités',
             'des incivilités',
             'les incivilités',
-            'impolitesse',
-            'une impolitesse',
-            'des impolitesses',
           ),
           traps: [
             { text: 'politesse', why: 'La politesse respecte les autres. Ce geste fait le contraire.' },
@@ -881,7 +831,7 @@ const respectAutrui: Notion = {
           quote: INCIVILITE_DEF,
           from: TLFI_INCIVILITE,
           explain: 'Un geste impoli qui gêne les autres est une incivilité.',
-          etapes: ['Imagine ce que ressent la voisine.', 'Écris le nom de ce geste impoli.'],
+          etapes: ['Imagine ce que ressent la voisine.', 'Écris le mot de la leçon pour ce geste impoli.'],
         },
       ],
     },
@@ -928,7 +878,7 @@ const respectAutrui: Notion = {
 const egaliteDignite: Notion = {
   id: 'emcm1-egalite-dignite',
   title: 'Égalité dans la dignité',
-  version: 2,
+  version: 3,
   guide: true,
   hint: 'Compare les personnes. Chacune est-elle traitée aussi bien que les autres ?',
   memo: [
@@ -1076,7 +1026,7 @@ const egaliteDignite: Notion = {
     },
     {
       q: 'Omar a un autre avis que toi, et tu l’admets sans te moquer. Écris le mot de la leçon pour cette attitude.',
-      accepted: ecritures('tolérance', 'la tolérance', 'de la tolérance', 'respect', 'le respect', 'du respect'),
+      accepted: ecritures('tolérance', 'la tolérance', 'de la tolérance'),
       traps: [
         { text: 'indifférence', why: 'L’indifférence ignore l’autre.' },
         { text: 'discrimination', why: 'La discrimination rejette l’autre. C’est le contraire.' },
@@ -1223,11 +1173,6 @@ const egaliteDignite: Notion = {
             'une atteinte à sa personne',
             'atteinte à la personne d’autrui',
             'une atteinte à la personne d’autrui',
-            'atteinte',
-            'une atteinte',
-            'l’atteinte',
-            'atteinte à la dignité',
-            'une atteinte à la dignité',
           ),
           traps: [
             { text: 'discrimination', why: 'Max n’écarte pas Lou d’une activité : il la blesse par des moqueries.' },
@@ -1292,7 +1237,7 @@ const egaliteDignite: Notion = {
 const fraternite: Notion = {
   id: 'emcm1-fraternite-empathie',
   title: 'Fraternité et empathie',
-  version: 2,
+  version: 3,
   guide: true,
   hint: 'Pense à ce que ressent l’autre. Que peux-tu faire pour lui ?',
   memo: [
@@ -1382,9 +1327,9 @@ const fraternite: Notion = {
         { label: 'je me tais toujours', why: 'Tu peux donner ton avis, avec des mots mesurés.' },
       ],
       gap: [
-        'En débat, je ',
+        'En débat, je modère mon attitude et je ',
         ' mon propos : je ne juge pas tout d’un bloc.',
-        ecritures('nuance', 'modère', 'tempère', 'mesure'),
+        ecritures('nuance'),
       ],
       quote: NUANCE,
       explain: 'On donne son avis en nuançant son propos et en modérant son attitude.',
