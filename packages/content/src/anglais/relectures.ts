@@ -243,4 +243,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a3-distributifs', version: 1, lot: 'an-3e-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a3-adjectifs-composes', version: 1, lot: 'an-3e-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a3-synonymes-antonymes', version: 1, lot: 'an-3e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-questions-how', version: 1, lot: 'an-3e-06', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-opposition', version: 1, lot: 'an-3e-06', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-while-as-soon-as', version: 1, lot: 'an-3e-06', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-britannique-americain', version: 1, lot: 'an-3e-06', date: '2026-11-29', verdict: 'ok' },
 ];

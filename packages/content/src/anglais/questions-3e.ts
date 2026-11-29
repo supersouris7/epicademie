@@ -89,14 +89,14 @@ const HOW_L2 = asking([
 
 /** [question à trou après How, réponse, saisies justes, expression expliquée]. */
 export const HOW_GAPS: readonly (readonly [string, string, readonly string[], Asks])[] = [
-  ['do you go to the library?', 'Every Saturday.', ['often'], 'often'],
-  ['do you train?', 'Three times a week.', ['often', 'many times'], 'often'],
-  ['does the bus come?', 'Every ten minutes.', ['often'], 'often'],
+  ['do you go to the library?', 'Every Saturday.', ['often', 'frequently', 'regularly'], 'often'],
+  ['do you train?', 'Three times a week.', ['often', 'many times', 'frequently', 'regularly'], 'often'],
+  ['does the bus come?', 'Every ten minutes.', ['often', 'frequently', 'regularly'], 'often'],
   ['did you stay in Dublin?', 'For a week.', ['long', 'many days'], 'long'],
   ['does it take to fly to Miami?', 'About nine hours.', ['long', 'much time', 'many hours'], 'long'],
   ['is your sister?', 'She is one metre sixty.', ['tall'], 'tall'],
   ['is this tree?', 'Twelve metres from the ground to the top.', ['tall', 'high'], 'tall'],
-  ['is the Grand Canyon here?', 'About sixteen kilometres from side to side.', ['wide', 'broad'], 'wide'],
+  ['is the Grand Canyon here?', 'About sixteen kilometres from side to side.', ['wide', 'broad', 'big'], 'wide'],
   ['is this rope?', 'Five metres from one end to the other.', ['long'], 'long'],
   ['does this T-shirt cost?', 'Ten pounds.', ['much'], 'much'],
   ['can Emir cook?', 'Like a real chef: he helps in a restaurant.', ['well'], 'well'],
@@ -134,22 +134,36 @@ const times = (subject: string, verb: string, aux: 'does' | 'do', period: string
     `How many times ${aux} ${subject} ${verb} ${a} ${period}`,
   ]);
 
+/** Synonymes de « how often » devant la même fin de question. */
+const asOften = (end: string) => ['frequently', 'regularly'].map((w) => `How ${w} ${end}`);
+
 export const HOW_REWRITES: readonly Rewrite[] = [
-  rw('Tom swims [twice a week].', 'How often', 'does', ['Tom', 'swim'], times('Tom', 'swim', 'does', 'week')),
-  rw('They play chess [every Friday].', 'How often', 'do', ['they', 'play chess']),
+  rw(
+    'Tom swims [twice a week].',
+    'How often',
+    'does',
+    ['Tom', 'swim'],
+    [...times('Tom', 'swim', 'does', 'week'), ...asOften('does Tom swim')],
+  ),
+  rw('They play chess [every Friday].', 'How often', 'do', ['they', 'play chess'], asOften('do they play chess')),
   rw(
     'Lisa calls her grandmother [once a month].',
     'How often',
     'does',
     ['Lisa', 'call her grandmother'],
-    [...times('Lisa', 'call her grandmother', 'does', 'month')],
+    [...times('Lisa', 'call her grandmother', 'does', 'month'), ...asOften('does Lisa call her grandmother')],
   ),
   rw(
     'The film lasts [two hours].',
     'How long',
     'does',
     ['the film', 'last'],
-    ['How long does the film last for', 'How many hours does the film last', 'How much time does the film last'],
+    [
+      'How long does the film last for',
+      'How many hours does the film last',
+      'How much time does the film last',
+      'How long is the film',
+    ],
   ),
   rw(
     'Maya stayed in Dublin [for ten days].',
@@ -167,7 +181,12 @@ export const HOW_REWRITES: readonly Rewrite[] = [
     'How long',
     'did',
     ['the visit', 'last'],
-    ['How long did the visit last for', 'How many hours did the visit last', 'How much time did the visit last'],
+    [
+      'How long did the visit last for',
+      'How many hours did the visit last',
+      'How much time did the visit last',
+      'How long was the visit',
+    ],
   ),
   rw('The ticket costs [five pounds].', 'How much', 'does', ['the ticket', 'cost'], ['How much is the ticket']),
   rw('Emir is [one metre seventy] tall.', 'How tall', 'is', ['Emir', '']),
@@ -182,6 +201,12 @@ export const HOW_REWRITES: readonly Rewrite[] = [
       'How long does Tom sleep at night',
       'How long does Tom sleep each night',
       'How long does Tom sleep every night',
+      'How long does Tom sleep per night',
+      'How many hours does Tom sleep every night',
+      'How many hours per night does Tom sleep',
+      'How many hours each night does Tom sleep',
+      'How much does Tom sleep each night',
+      'How much does Tom sleep per night',
       'How many hours does Tom sleep',
       'How many hours does Tom sleep a night',
       'How many hours does Tom sleep at night',
@@ -224,7 +249,7 @@ function howRewrite(rng: Rng): QuestionDraft {
     hint: 'Choisis d’abord le mot après How, puis pense à l’ordre d’une question.',
     steps: [
       'Lis la partie entre crochets : que faut-il demander ?',
-      `Commence par « ${r.how} ».`,
+      `Commence par « ${r.how} » : on demande ${ASKS[r.how.slice(4) as Asks]}.`,
       helper,
       `Écris : **${right}?**`,
     ],
@@ -236,8 +261,8 @@ const interview = (reply: string, end: string, ...accepted: string[]): Line =>
   line(`Réponse de Maya : « ${reply} »`, '', ` ${end}`, ...accepted);
 export const HOW_DOC: readonly (readonly Line[])[] = [
   [
-    interview('Three times a week.', 'do you train?', 'How often', 'How many times'),
-    interview('Every other Saturday.', 'do you have a match?', 'How often'),
+    interview('Three times a week.', 'do you train?', 'How often', 'How many times', 'How frequently', 'How regularly'),
+    interview('Every other Saturday.', 'do you have a match?', 'How often', 'How frequently', 'How regularly'),
   ],
   [
     interview('For four years.', 'have you been in the club?', 'How long', 'How many years'),
@@ -245,7 +270,7 @@ export const HOW_DOC: readonly (readonly Line[])[] = [
   ],
   [
     interview('One metre eighty-five.', 'is your captain?', 'How tall'),
-    interview('Only sixty metres across.', 'is your pitch?', 'How wide', 'How broad', 'How big'),
+    interview('Only sixty metres across.', 'is your pitch?', 'How wide', 'How broad', 'How big', 'How large'),
   ],
   [
     interview('Six pounds.', 'does a match ticket cost?', 'How much'),
@@ -263,7 +288,7 @@ const howSkill: Skill = {
     memo: [
       'How ouvre la question comme un **mot interrogatif**, et le mot suivant la précise : How old porte sur l’âge.',
       'Lis la réponse : elle montre quelle information la question cherche.',
-      'Après ce début, garde l’ordre d’une question : do, does, did ou be avant le sujet.',
+      'Après ce début, place do, does, did, can, have ou be avant le sujet.',
     ],
     source: reference('les interrogatifs de fréquence, de degré et de mesure'),
     sources: [PROG, OFTEN, LONG, FORMS],
@@ -289,7 +314,7 @@ const howSkill: Skill = {
           'Repère l’information qu’elle donne.',
         ]),
       (r) =>
-        write(r, HOW_WRITES, 'Relis la réponse : parle-t-elle de rythme, de temps, de taille, de prix ?', [
+        write(r, HOW_WRITES, 'Relis la réponse : rythme, durée, taille, largeur, prix, nombre ou niveau ?', [
           'Repère l’information donnée par la réponse.',
           'Écris seulement ce qui manque après How.',
         ]),
@@ -337,7 +362,7 @@ const LINK_L1: readonly Choose[] = MEANINGS.map(([text, right, a, b]) => ({
   prompt: `Choisis le sens de « ${right} » dans : « ${text} »`,
   right: capital(LINK_FR[right]),
   wrong: [a, b].map((x) => wrong(capital(LINK_FR[x]), `« ${capital(LINK_FR[x])} » se dit « ${x} » en anglais.`)),
-  how: ['Lis la phrase entière et compare les deux idées.', `Retiens ceci : ${LINK_USE[right]}`],
+  how: ['Lis la phrase entière et repère le rôle de l’expression.', `Retiens ceci : ${LINK_USE[right]}`],
 }));
 
 const OTHER_WHY: Record<string, string> = {
@@ -352,6 +377,7 @@ const OTHER_WHY: Record<string, string> = {
   'On the contrary': LINK_USE['on the contrary'],
   Yet: LINK_USE.yet,
   'On the other hand': LINK_USE['on the other hand'],
+  or: '« or » propose un choix : « ou ». Ici, les idées s’opposent.',
 };
 /** [phrase à trou, connecteur juste tel qu’écrit, lien, distracteurs]. */
 const PICKS: readonly (readonly [string, string, Link, readonly string[]])[] = [
@@ -405,11 +431,12 @@ const LINK_L2: readonly Choose[] = PICKS.map(([text, right, link, others]) => ({
 const BUT = wrong('but', '« but » veut dire « mais ». La consigne demande un autre mot.');
 const SO = wrong('so', OTHER_WHY.so ?? '');
 const CAUSE = wrong('because', OTHER_WHY.because ?? '');
+const HOWEVER = wrong('however', '« however » se place plutôt après un point. Cherche un autre mot.');
 const yetWrite = (text: string): Write => ({
   prompt: `Complète avec un seul mot qui veut dire « et pourtant » (pas « but ») : « ${text} »`,
   accepted: ['yet', 'still', 'nevertheless', 'nonetheless'],
-  traps: [BUT, SO, CAUSE],
-  how: [`Retiens ceci : ${LINK_USE.yet}`, 'Choisis le mot court qui suit la virgule.'],
+  traps: [BUT, SO, CAUSE, HOWEVER],
+  how: [`Retiens ceci : ${LINK_USE.yet}`, 'Écris un mot court, placé juste après la virgule.'],
 });
 const handWrite = (text: string, accepted: readonly string[], link: Link, traps: readonly string[]): Write => ({
   prompt: `Complète l’expression (sens : « ${LINK_FR[link]} ») : « ${text} »`,
@@ -439,8 +466,8 @@ const LINK_L3: readonly Write[] = [
 
 /** Autres connecteurs justes à la même place, acceptés dès qu’aucun mot français n’impose le sens. */
 export const ALIKE: Record<Link, readonly string[]> = {
-  yet: ['yet', 'and yet', 'still', 'and still', 'even so', 'nevertheless', 'nonetheless'],
-  'on the one hand': ['On the one hand', 'On one hand', 'On the plus side', 'Admittedly'],
+  yet: ['yet', 'and yet', 'still', 'and still', 'even so', 'nevertheless', 'nonetheless', 'though', 'although'],
+  'on the one hand': ['On the one hand', 'On one hand', 'On the plus side', 'Admittedly', 'Granted', 'Of course'],
   'on the other hand': [
     'On the other hand',
     'On the other',
@@ -462,6 +489,8 @@ export const ALIKE: Record<Link, readonly string[]> = {
     'Far from it',
     'In fact',
     'Actually',
+    'Instead',
+    'Rather',
   ],
 };
 const FREE_TRAPS: Record<Link, readonly string[]> = {
@@ -499,23 +528,36 @@ export const TOPICS: readonly Topic[] = [
   { title: 'Social networks', pro: 'they help you stay in touch', con: 'they can waste your evenings' },
 ];
 const SURPRISES = [
-  'I was very tired last week, (3) I helped at the food bank.',
-  'The weather was awful, (3) many people came to our charity sale.',
-  'Emir is the youngest in the team, (3) he is our captain.',
+  'I was very tired last week, (#) I helped at the food bank.',
+  'The weather was awful, (#) many people came to our charity sale.',
+  'Emir is the youngest in the team, (#) he is our captain.',
 ] as const;
 const DENIALS = [
-  'Some people say teenagers are lazy. That is not true. (4), many of us work hard!',
-  'People think volunteering is boring. It isn’t. (4), it is great fun!',
-  'My friends thought I would give up. I did not. (4), I carried on!',
+  'Some people say teenagers are lazy. That is not true. (#), many of us work hard!',
+  'People think volunteering is boring. It isn’t. (#), it is great fun!',
+  'My friends thought I would give up. I did not. (#), I carried on!',
 ] as const;
-const DOC_LINKS: readonly Link[] = ['on the one hand', 'on the other hand', 'yet', 'on the contrary'];
+interface Hole {
+  /** Phrase où « (#) » marque le trou. */
+  readonly text: string;
+  readonly link: Link;
+}
+const hole = (sentence: string, link: Link): Hole => ({ text: sentence, link });
 
 function linkDocument(rng: Rng): QuestionDraft {
   const topic = rng.pick(TOPICS);
-  const sentences = [`(1), ${topic.pro}.`, `(2), ${topic.con}.`, rng.pick(SURPRISES), rng.pick(DENIALS)];
-  const gaps = sentences.map((s, i) => {
-    const [before = '', after = ''] = s.split(`(${i + 1})`);
-    return gap(`${before}(${i + 1}) `, after, ...ALIKE[at(DOC_LINKS, i)]);
+  // Les trois blocs changent de place ; les deux côtés d’une question restent ensemble et dans cet ordre.
+  const holes = rng
+    .shuffle([
+      [hole(`(#), ${topic.pro}.`, 'on the one hand'), hole(`(#), ${topic.con}.`, 'on the other hand')],
+      [hole(rng.pick(SURPRISES), 'yet')],
+      [hole(rng.pick(DENIALS), 'on the contrary')],
+    ])
+    .flat();
+  const sentences = holes.map((h, i) => h.text.replace('(#)', `(${i + 1})`));
+  const gaps = holes.map((h, i) => {
+    const [before = '', after = ''] = h.text.split('(#)');
+    return gap(`${before}(${i + 1}) `, after, ...ALIKE[h.link]);
   });
   return {
     prompt:
@@ -523,11 +565,11 @@ function linkDocument(rng: Rng): QuestionDraft {
     figure: { kind: 'document', title: `Class blog: ${topic.title}`, lines: sentences, credit: WRITTEN },
     answer: story(gaps),
     traps: [],
-    hint: 'Cherche, pour chaque trou : premier côté, second côté, surprise ou idée niée ?',
+    hint: 'Pour chaque trou, lis la phrase d’avant : quel lien unit les deux idées ?',
     steps: [
       'Lis le billet en entier avant de répondre.',
-      'Repère la comparaison en (1) et (2), puis le fait surprenant en (3).',
-      'Regarde la phrase niée avant (4) : le dernier connecteur la corrige.',
+      'Repère les deux côtés d’une même question, puis le fait surprenant.',
+      'Trouve la phrase niée : le connecteur qui la suit la corrige.',
       `Écris dans l’ordre : **${solutions(gaps)}**`,
     ],
   };
@@ -558,7 +600,7 @@ const linkSkill: Skill = {
   generate: (rng, level: Level) =>
     pickLevel(level, rng, [
       (r) =>
-        choose(r, LINK_L1, 'Compare l’idée du début et celle de la fin.', [
+        choose(r, LINK_L1, 'L’expression ouvre-t-elle, poursuit-elle, surprend-elle ou corrige-t-elle ?', [
           'Lis la phrase entière.',
           'Repère le lien entre les idées.',
         ]),
@@ -595,7 +637,7 @@ const means = (m: Marker) => `« ${m} » veut dire « ${MARKER_FR[m]} »`;
 /** [phrase d’exemple, marqueur, autres sens proposés]. */
 const MARKERS: readonly (readonly [string, Marker, Marker, Marker])[] = [
   ['I listen to music while I tidy my room.', 'while', 'as soon as', 'in a couple of days'],
-  ['Don’t talk while the film is on.', 'while', 'when', 'over the past years'],
+  ['Don’t talk while the film is on.', 'while', 'in the meantime', 'over the past years'],
   ['Call me as soon as you arrive.', 'as soon as', 'while', 'over the past years'],
   ['I’ll show you the photos when you come.', 'when', 'while', 'in the meantime'],
   ['Dinner is at eight. In the meantime, let’s play.', 'in the meantime', 'as soon as', 'in a couple of days'],
@@ -682,6 +724,7 @@ const MEANWHILE = [
   'In the mean time',
   'Meanwhile',
   'In the meanwhile',
+  'Meantime',
   'At the same time',
   'During this time',
   'During that time',
@@ -725,9 +768,10 @@ const WHY_ING = 'L’action est en cours dans le passé : emploie was ou were, p
 const later = (
   [before, after]: readonly [string, string],
   [base, s, participle]: readonly [string, string, string],
+  also: readonly string[] = [],
 ): Doing => ({
   prompt: `Mets le verbe entre parenthèses au temps qui convient (on parle du futur) : « ${before} … (${base}) ${after} »`,
-  accepted: [s, `has ${participle}`, `’s ${participle}`],
+  accepted: [s, `has ${participle}`, `’s ${participle}`, ...also],
   traps: [
     [`will ${base}`, WHY_WILL],
     [`’ll ${base}`, WHY_WILL],
@@ -755,7 +799,7 @@ const FINISH = ['finish', 'finishes', 'finished'] as const;
 export const TIME_L4: readonly Doing[] = [
   later(['I will text you as soon as my train', 'at the station.'], ARRIVE),
   later(['We will start as soon as Maya', 'here.'], ARRIVE),
-  later(['Call me as soon as your lesson', 'today.'], FINISH),
+  later(['Call me as soon as your lesson', 'today.'], FINISH, ['is finished']),
   later(['He will help us when he', 'his own work.'], FINISH),
   during(['While Tom', 'dinner, the phone rang.'], ['cook', 'cooking', 'cooked'], false),
   during(['While Lisa', 'the wall, a bird flew in.'], ['paint', 'painting', 'painted'], false),
@@ -793,6 +837,8 @@ export const TIME_DOC: readonly (readonly Line[])[] = [
       'gets',
       'has got',
       '’s got',
+      'has gotten',
+      '’s gotten',
     ),
     line(
       'Verbe « come » : on parle du futur',
@@ -817,7 +863,7 @@ const timeSkill: Skill = {
   lesson: {
     memo: [
       'Un **connecteur** de temps montre quand une action a lieu, comme before dans : Wash before you eat.',
-      'Après when ou un mot proche, le présent parle du futur, sans will.',
+      'Après when ou as soon as, le présent parle du futur, sans will.',
       'Une action qui dure dans le passé se dit avec was ou were et un verbe en -ing.',
     ],
     source: reference('marqueurs temporels plus étendus et subordonnées de temps'),
@@ -826,7 +872,7 @@ const timeSkill: Skill = {
   sens: [
     sens(
       'usage',
-      'Pour annoncer un projet, le présent suit souvent when : I’ll come home when I finish work.',
+      'Après when, after ou until, l’anglais emploie souvent le présent pour parler du futur.',
       CLAUSES,
       'In time clauses with words like when, after and until, we often use present tense forms to talk about the future:',
     ),
@@ -960,14 +1006,14 @@ const US_WRITES: readonly Write[] = PAIRS.map((p) => ({
 }));
 const BR_WRITES: readonly Write[] = [
   ...PAIRS.map((p) => ({
-    prompt: `Écris le mot britannique qui correspond à l’américain « ${p.us} ».`,
+    prompt: `Écris le mot britannique qui correspond à l’américain « ${p.us} » (${p.fr}).`,
     accepted: brForms(p),
     traps: [wrong(p.us, WHY_AMERICAN)],
-    how: [`Retrouve le sens : « ${p.us} » veut dire « ${p.fr} ».`, 'Écris le mot employé au Royaume-Uni.'] as const,
+    how: [`Retiens le sens : « ${p.us} » veut dire ici « ${p.fr} ».`, 'Écris le mot employé au Royaume-Uni.'] as const,
   })),
   ...SPELLINGS.flatMap(([br, us]) => [
     {
-      prompt: `Écris ce mot américain avec l’orthographe britannique : « ${us} »`,
+      prompt: `Écris ce mot américain avec l’orthographe britannique : « ${us} »${us === 'program' ? ' (à la télé)' : ''}`,
       accepted: [br],
       traps: [wrong(us, 'C’est l’orthographe américaine.')],
       how: ['Regarde la fin du mot.', 'Applique la fin britannique : -tre, -our, -ogue ou -mme.'] as const,
