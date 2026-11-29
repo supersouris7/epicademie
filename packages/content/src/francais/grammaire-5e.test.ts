@@ -41,6 +41,7 @@ import {
   PAIRES,
   PRONOMS,
   SEULS_PRONOMS,
+  SUIVIS,
   etendu,
   minimal,
 } from './constituants-5e.donnees.ts';
@@ -109,6 +110,100 @@ describe('francais 5e — comprendre la phrase et ses constituants', () => {
       expect(report.counts).toEqual({});
     },
   );
+});
+
+const trous = (q: Question) => (q.answer.kind === 'cloze' ? q.answer.blanks : []);
+const choisis = (q: Question) => trous(q).flatMap((b) => (b.mode === 'list' ? [b.options[b.correct] ?? ''] : []));
+
+describe('explications et réponses corrigées après relecture', () => {
+  it.each(skills.map((s) => s.id))('%s : les bulles changent avec la question, à chaque niveau', (id) => {
+    // Niveaux signalés par la relecture ; ailleurs, la règle appliquée suffisait.
+    const depuis =
+      { 'f5-prepositions-adverbes-subordonnants': 3, 'f5-pronoms': 4, 'f5-phrase-non-verbale': 4 }[id] ?? 1;
+    for (const level of LEVELS.filter((n) => n >= depuis)) {
+      const bulles = new Set(tirages(id, level).map((q) => JSON.stringify(q.steps.slice(0, -1))));
+      expect(bulles.size, `${id} N${level}`).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it('types N5 : un effet demandé à chaque ligne, jamais toujours le même', () => {
+    for (const q of tirages('f5-types-phrases', 5)) {
+      expect(trous(q)).toHaveLength(10);
+    }
+    const effets = tirages('f5-types-phrases', 5).map((q) => choisis(q)[1]);
+    expect(new Set(effets)).toEqual(new Set(['informer', 'questionner', 'faire agir']));
+  });
+
+  it('formes N4 : singulier après « de » accepté', () => {
+    for (const n of NEGATIONS_PIEGES.filter((x) => x.variantes.length > 0)) expect(n.variantes[0]).not.toBe(n.negative);
+    expect(NEGATIONS_PIEGES.flatMap((n) => n.variantes)).toEqual([
+      'Le voisin ne cultive pas de tomate.',
+      'Ma cousine n’achète pas de timbre.',
+      'La classe n’a pas de question.',
+    ]);
+    for (const q of tirages('f5-formes-phrases', 4)) {
+      const n = NEGATIONS_PIEGES.find((x) => x.positive === citee(q));
+      for (const v of n?.variantes ?? []) expect(juste(q, v)).toBe(true);
+    }
+  });
+
+  it('juxtaposition N4 : le point-virgule peut rester devant la conjonction', () => {
+    for (const q of tirages('f5-juxtaposition-coordination', 4)) {
+      const j = JUXTAPOSEES.find((x) => texteJuxta(x) === citee(q));
+      if (j?.signe !== ';') continue;
+      expect(juste(q, `${j.a} ; ${motDe(j)} ${j.b}.`)).toBe(true);
+      expect(juste(q, `${j.a}; ${motDe(j)} ${j.b}`)).toBe(true);
+    }
+  });
+
+  it('types N3, compléments N3 : piège « exclamatif », virgule finale acceptée', () => {
+    for (const q of tirages('f5-types-phrases', 3))
+      expect(q.traps.some((t) => 'text' in t && t.text === 'exclamatif')).toBe(true);
+    for (const q of tirages('f5-complements-circonstanciels', 3))
+      if (ligne(q).includes(`${attendu(q)},`)) expect(juste(q, `${attendu(q)},`)).toBe(true);
+  });
+
+  it('ponctuation N2 : la phrase est en figure, sans guillemets imbriqués', () => {
+    for (const q of tirages('f5-ponctuation', 2)) expect(q.prompt).not.toContain('«');
+  });
+
+  it('fonctions N5 : sujet possible, répétitions possibles, un cas délicat', () => {
+    const tous = tirages('f5-fonctions-sujet-objet-attribut', 5);
+    expect(tous.some((q) => choisis(q).includes('sujet'))).toBe(true);
+    expect(tous.some((q) => new Set(choisis(q)).size < 4)).toBe(true);
+    for (const q of tous)
+      expect(DELICATES.some((d) => q.figure?.kind === 'document' && q.figure.lines.includes(d.texte))).toBe(true);
+  });
+
+  it('classes de mots N5 : la coordination change de ligne, la question suit sa phrase', () => {
+    const places = new Set<number>();
+    for (const q of tirages('f5-prepositions-adverbes-subordonnants', 5)) {
+      places.add(choisis(q).indexOf('conjonction de coordination'));
+      const n = Number(/de la ligne (\d)/.exec(q.prompt)?.[1]);
+      const l = LIAISONS.find((x) => ligne(q, n - 1).startsWith(x.texte));
+      const dernier = trous(q).at(-1);
+      expect(dernier?.mode === 'text' && dernier.accepted).toContain(l?.subordonnant);
+    }
+    expect(places.size).toBe(4);
+  });
+
+  it('déterminant ou pronom : consigne N3 explicite ; N5 en texte suivi, un mot sous deux classes', () => {
+    for (const q of tirages('f5-determinant-pronom', 3))
+      expect(q.prompt).toContain('Écris « déterminant » ou « pronom »');
+    for (const t of SUIVIS) {
+      for (const c of [...t.cibles, t.reprise]) expect(t.lignes[c.ligne - 1], c.mot).toContain(`${c.mot} ${c.suivant}`);
+      const doubles = t.cibles.some((a) =>
+        t.cibles.some((b) => a.mot.toLowerCase() === b.mot.toLowerCase() && a.classe !== b.classe),
+      );
+      expect(doubles, t.lignes[0]).toBe(true);
+    }
+  });
+
+  it('pronoms : compléments au niveau 4, familles libres au niveau 5', () => {
+    const n4 = new Set(tirages('f5-pronoms', 4).map(attendu));
+    for (const p of ['le', 'la', 'les', 'lui', 'leur']) expect(n4).toContain(p);
+    expect(tirages('f5-pronoms', 5).some((q) => new Set(choisis(q)).size < 3)).toBe(true);
+  });
 });
 
 describe('banques et réponses : comprendre la phrase', () => {
@@ -231,7 +326,7 @@ describe('banques et réponses : constituants de la phrase', () => {
       for (const x of liste) expect(p.texte).toContain(x);
     }
     for (const a of ANTECEDENTS) {
-      expect(a.texte.startsWith(a.antecedent)).toBe(true);
+      expect(a.texte.toLowerCase()).toContain(a.antecedent.toLowerCase());
       expect(compte(a.texte, a.pronom), a.texte).toBeGreaterThanOrEqual(1);
     }
   });

@@ -6,6 +6,7 @@ import {
   COMPLEXES_PIEGES,
   COORDONNEES,
   EMPLOIS,
+  EXEMPLES,
   EXCLAMATIONS,
   FORMEES,
   FORMES,
@@ -35,7 +36,8 @@ import {
   type Analyse,
   type Emploi,
   type Forme,
-  type GroupeActe,
+  type Juxta,
+  type Lien,
   type Phrase,
   type Relation,
   type Signe,
@@ -43,7 +45,18 @@ import {
   type TypePhrase,
   type Usage,
 } from './comprendre-phrase-5e.donnees.ts';
-import { aChoisir, aEcrire, completer, ecritures, notion, qcm, relier, saisie, texte } from './grammaire-5e-outils.ts';
+import {
+  aChoisir,
+  aEcrire,
+  bullesLignes,
+  completer,
+  ecritures,
+  notion,
+  qcm,
+  relier,
+  saisie,
+  texte,
+} from './grammaire-5e-outils.ts';
 import { at, avecOuSansAccents, pickN } from './outils.ts';
 
 /**
@@ -98,8 +111,19 @@ const sertA = (s: Signe): string => {
   return `${nom.charAt(0).toUpperCase()}${nom.slice(1)} ${nom.startsWith('les ') ? 'servent' : 'sert'} à ${role}.`;
 };
 
-const METHODE_SIGNE = 'Regarde ce qui se trouve avant et après le signe.';
-const QUESTION_SIGNE = 'Demande-toi s’il termine, sépare, encadre ou annonce quelque chose.';
+/** Ce qu’on cherche dans la phrase pour trouver le signe qui joue un rôle. */
+const CHERCHE: Readonly<Record<Emploi, string>> = {
+  liste: 'des éléments cités à la suite',
+  tete: 'un complément placé au début',
+  insertion: 'un groupe ajouté au milieu',
+  explication: 'une partie qui explique l’autre',
+  enumeration: 'une liste annoncée',
+  citation: 'des paroles annoncées',
+  paroles: 'des mots cités',
+  precision: 'un ajout qui précise',
+  inachevee: 'une phrase qui s’interrompt',
+  liees: 'deux propositions complètes',
+};
 
 function ponctuationDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -116,7 +140,7 @@ function ponctuationDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: `Quel est le rôle ${duNom(info.nom)} « ${info.symbole} » ?`,
           hint: 'Imagine une phrase écrite avec ce signe.',
-          etapes: ['Imagine une phrase qui contient ce signe.', QUESTION_SIGNE],
+          etapes: [`Lis cet exemple : « ${EXEMPLES[s].texte} »`, `Observe : ${EXEMPLES[s].preuve}.`],
         },
       );
     }
@@ -133,9 +157,10 @@ function ponctuationDraft(rng: Rng, level: Level): QuestionDraft {
         EMPLOIS[x.emploi],
         faux.map((e) => [EMPLOIS[e], CONDITIONS[e]] as const),
         {
-          prompt: `Dans « ${x.texte} », quel est le rôle ${nom} ?`,
+          prompt: `Quel est le rôle ${nom} dans cette phrase ?`,
+          figure: texte([x.texte]),
           hint: 'Lis la phrase à voix haute et arrête-toi sur le signe.',
-          etapes: [METHODE_SIGNE, QUESTION_SIGNE],
+          etapes: [`Regarde ce qui entoure ${SIGNES[x.signe].nom} dans la phrase.`, `Observe : ${x.preuve}.`],
         },
       );
     }
@@ -154,7 +179,7 @@ function ponctuationDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: `Lis la phrase. Écris le nom du signe qui sert ici à ${EMPLOIS[q.emploi]}.`,
           figure: texte([m.texte]),
           hint: 'Passe les signes de la phrase en revue, un par un.',
-          etapes: ['Repère chaque signe de la phrase.', 'Cherche celui qui joue le rôle demandé.'],
+          etapes: [`Cherche dans la phrase ${CHERCHE[q.emploi]}.`, `Observe : ${q.preuve}.`],
         },
       );
     }
@@ -184,7 +209,10 @@ function ponctuationDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: 'Lis le texte. Associe chaque ligne au rôle du signe nommé.',
           figure: texte(usages.map((x) => x.texte)),
           hint: 'Commence par les phrases dont tu es sûr, puis élimine.',
-          etapes: [METHODE_SIGNE, 'Associe d’abord les rôles faciles, puis compare les autres.'],
+          etapes: bullesLignes(
+            usages.map((x) => x.preuve),
+            2,
+          ),
         },
       );
     }
@@ -204,7 +232,10 @@ function ponctuationDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: `Lis le texte. Choisis le rôle des signes nommés, puis écris le complément détaché de la ligne ${n + 1}.`,
           figure: texte(lignes.map((x) => x.texte)),
           hint: 'Un complément détaché au début précise le lieu, le temps ou la cause.',
-          etapes: [METHODE_SIGNE, `À la ligne ${n + 1}, relève les mots placés avant la virgule.`],
+          etapes: bullesLignes(
+            lignes.map((x) => x.preuve),
+            2,
+          ),
         },
       );
     }
@@ -214,7 +245,7 @@ function ponctuationDraft(rng: Rng, level: Level): QuestionDraft {
 // ───────────────────────── 2. Les types de phrases ─────────────────────────
 
 /** Bulle qui dit quoi faire avant de donner l’explication. */
-const observer = (preuve: string) => `Observe ceci : ${preuve.charAt(0).toLowerCase()}${preuve.slice(1)}`;
+const observer = (preuve: string) => `Observe : ${preuve}.`;
 const DEF_TYPES = 'Demande-toi si la phrase affirme, pose une question ou donne un ordre.';
 /** Masculin (avec « type ») et féminin (avec « phrase »). */
 const ECRITURES_TYPE: Readonly<Record<TypePhrase, readonly (readonly [string, string])[]>> = {
@@ -238,6 +269,10 @@ const WHY_TYPE: Readonly<Record<TypePhrase, string>> = {
   impératif: 'Une phrase de ce type donne un ordre ou invite à agir.',
 };
 const TOUTES_PHRASES: readonly Phrase[] = [...PHRASES_TYPEES, ...PHRASES_PIEGES];
+const PIEGE_EXCLAMATIF = 'L’exclamation est une forme, pas un type.';
+const EFFETS = ['informer', 'questionner', 'faire agir'] as const;
+const TOUS_ACTES = Object.values(ACTES).flat();
+const INDIRECTS = [...ACTES.demandeParQuestion, ...ACTES.ordreParAffirmation];
 
 function typesDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -265,7 +300,7 @@ function typesDraft(rng: Rng, level: Level): QuestionDraft {
       return qcm(
         rng,
         bon.texte,
-        faux.map((p) => [p.texte, p.preuve] as const),
+        faux.map((p) => [p.texte, observer(p.preuve)] as const),
         {
           prompt: `Quelle phrase est de type ${t} ?`,
           hint: 'Ne te fie pas au seul signe final : regarde ce que fait la phrase.',
@@ -277,7 +312,11 @@ function typesDraft(rng: Rng, level: Level): QuestionDraft {
       const p = rng.pick(PHRASES_PIEGES);
       return saisie(
         typeAccepte(p.type),
-        TYPES_PHRASE.filter((t) => t !== p.type).map((t) => [t, p.preuve] as const),
+        [
+          ...TYPES_PHRASE.filter((t) => t !== p.type).map((t) => [t, observer(p.preuve)] as const),
+          ['exclamatif', PIEGE_EXCLAMATIF] as const,
+          ['exclamative', PIEGE_EXCLAMATIF] as const,
+        ],
         {
           prompt: 'Écris le type de cette phrase.',
           figure: texte([p.texte]),
@@ -300,32 +339,37 @@ function typesDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: 'Lis le texte. Associe chaque ligne à son type et à l’effet recherché.',
           figure: texte(actes.map((a) => a.texte)),
           hint: 'Une question peut demander une action au lieu d’une réponse.',
-          etapes: [
-            'Observe d’abord la construction de la phrase pour trouver son type.',
-            'Demande-toi ensuite si on attend une réponse ou une action.',
-          ],
+          etapes: bullesLignes(
+            actes.map((a) => a.preuve),
+            2,
+          ),
         },
       );
     }
     default: {
-      const indirect = rng.pick<GroupeActe>(['demandeParQuestion', 'ordreParAffirmation']);
-      const autres = (Object.keys(ACTES) as GroupeActe[]).filter((g) => g !== indirect);
-      const noms = rng.shuffle([indirect, ...pickN(rng, autres, 3)]);
-      const lignes = noms.map((g) => rng.pick(ACTES[g]));
-      const n = noms.indexOf(indirect);
+      // Effets tirés librement, avec au moins une phrase dont l’effet ne suit pas le type.
+      const indirect = rng.pick(INDIRECTS);
+      const lignes = rng.shuffle([
+        indirect,
+        ...pickN(
+          rng,
+          TOUS_ACTES.filter((a) => a !== indirect),
+          4,
+        ),
+      ]);
       return completer(
-        [
-          ...lignes.map((a, i) => aChoisir(`Ligne ${i + 1}, type :`, TYPES_PHRASE, a.type)),
-          aChoisir(`Effet de la ligne ${n + 1} :`, ['informer', 'questionner', 'faire agir'], at(lignes, n).effet),
-        ],
+        lignes.flatMap((a, i) => [
+          aChoisir(`Ligne ${i + 1}, type :`, TYPES_PHRASE, a.type),
+          aChoisir(`Ligne ${i + 1}, effet :`, EFFETS, a.effet),
+        ]),
         {
-          prompt: `Lis le texte. Indique le type de chaque phrase, puis l’effet cherché à la ligne ${n + 1}.`,
+          prompt: 'Lis le texte. Pour chaque ligne, choisis le type de la phrase et l’effet recherché.',
           figure: texte(lignes.map((a) => a.texte)),
           hint: 'Le type se voit dans la construction ; l’effet dépend de ce qu’on attend du lecteur.',
-          etapes: [
-            'Observe la construction de chaque phrase pour trouver son type.',
-            `Pour la ligne ${n + 1}, demande-toi quelle réaction la phrase attend.`,
-          ],
+          etapes: bullesLignes(
+            lignes.map((a) => a.preuve),
+            2,
+          ),
         },
       );
     }
@@ -334,14 +378,12 @@ function typesDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 3. Les formes de phrases ─────────────────────────
 
-const DEF_FORMES = 'Cherche les mots de négation, puis le point d’exclamation.';
-const preuveForme = (f: Forme): string =>
-  ({
-    négative: 'Des mots de négation encadrent ou entourent le verbe.',
-    exclamative: 'Le point d’exclamation exprime une émotion, sans négation.',
-    'négative et exclamative': 'La phrase a une négation et un point d’exclamation.',
-    'aucune des deux': 'La phrase n’a ni négation ni point d’exclamation.',
-  })[f];
+const DEF_FORMES = 'Cherche les mots de négation, puis regarde le signe final.';
+const PREUVE_TYPE: Readonly<Record<string, string>> = {
+  déclaratif: 'elle affirme',
+  interrogatif: 'elle pose une question',
+  impératif: 'elle donne un ordre',
+};
 
 const CONDITIONS_FORME: Readonly<Record<Forme, string>> = {
   négative: 'Cette réponse demande une négation, sans point d’exclamation.',
@@ -367,22 +409,17 @@ function formesDraft(rng: Rng, level: Level): QuestionDraft {
               ? `Choisis la forme de cette phrase : « ${p.texte} »`
               : `Une phrase peut cumuler deux formes. Choisis la forme de cette phrase : « ${p.texte} »`,
           hint: 'Regarde les mots autour du verbe, puis le signe final.',
-          etapes: [DEF_FORMES, observer(preuveForme(forme))],
+          etapes: [DEF_FORMES, observer(p.preuve)],
         },
       );
     }
     case 3:
     case 4: {
       const n = rng.pick(level === 3 ? NEGATIONS : NEGATIONS_PIEGES);
-      return saisie(ecritures(n.negative), n.pieges, {
+      return saisie(ecritures(n.negative, ...n.variantes), n.pieges, {
         prompt: `Transforme à la forme négative avec « ${n.mots} » : « ${n.positive} »`,
-        hint:
-          level === 3
-            ? 'La négation écrite compte deux mots, placés autour du verbe.'
-            : n.mots === 'ne … pas'
-              ? 'Surveille le petit mot placé devant le nom, et la place de « pas ».'
-              : 'Un des mots demandés peut remplacer un mot de la phrase de départ.',
-        etapes: ['Repère le verbe conjugué.', 'Place les mots de négation, sans oublier le premier.'],
+        hint: n.indice,
+        etapes: n.etapes,
       });
     }
     default: {
@@ -392,7 +429,13 @@ function formesDraft(rng: Rng, level: Level): QuestionDraft {
         FORMEES.filter((x) => x.texte !== e.texte),
         3,
       );
-      const lignes = rng.shuffle([{ texte: e.texte, forme: 'exclamative' as Forme, type: 'déclaratif' }, ...autres]);
+      const exclamative = {
+        texte: e.texte,
+        forme: 'exclamative' as Forme,
+        type: 'déclaratif',
+        preuve: `« ${e.mot} » ouvre une exclamation, sans négation`,
+      };
+      const lignes = rng.shuffle([exclamative, ...autres]);
       const n = lignes.findIndex((x) => x.texte === e.texte);
       const k = rng.pick(lignes.map((_, i) => i).filter((i) => i !== n));
       return completer(
@@ -405,7 +448,13 @@ function formesDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: `Lis le texte. Indique la forme de chaque phrase, le type de la ligne ${k + 1} et le mot exclamatif de la ligne ${n + 1}.`,
           figure: texte(lignes.map((x) => x.texte)),
           hint: 'La forme s’ajoute au type. Un mot exclamatif se place en tête de phrase.',
-          etapes: [DEF_FORMES, `À la ligne ${n + 1}, observe le premier mot de la phrase.`],
+          etapes: [
+            ...bullesLignes(
+              lignes.map((x) => x.preuve),
+              2,
+            ),
+            `Relis la ligne ${k + 1} : ${PREUVE_TYPE[at(lignes, k).type]}. Relève le premier mot de la ligne ${n + 1}.`,
+          ],
         },
       );
     }
@@ -436,6 +485,16 @@ const preuveSorte = (a: Analyse): string =>
       : `Compte les verbes conjugués ${enumerer(a.verbes)}.`;
 const NOMBRES = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit'] as const;
 const nombre = (n: number): [string, string] => [String(n), at(NOMBRES, n)];
+const compose = (v: string) => /^(?:a|ont|sont) /.test(v);
+const bulleVerbe = (a: Analyse, i: number): string => {
+  const v = at(a.verbes, i);
+  const suite = compose(v) ? ' : un temps composé forme un seul verbe' : '';
+  return `Cherche ce que fait « ${at(a.sujets, i)} » : « ${v} »${suite}.`;
+};
+const resumeSorte = (a: Analyse): string => {
+  if (a.verbes.length === 0) return 'aucun verbe conjugué';
+  return `${a.verbes.length === 1 ? 'un verbe' : 'deux verbes'}, ${enumerer(a.verbes)}`;
+};
 const verbeAccepte = (v: string): string[] => [...new Set([v, v.replace(/^(?:se |s’)/, '')])];
 
 function sortesDraft(rng: Rng, level: Level): QuestionDraft {
@@ -495,10 +554,7 @@ function sortesDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: `Cette phrase complexe a deux verbes conjugués. Écris-les dans l’ordre : « ${a.texte} »`,
           hint: 'Un temps composé forme un seul verbe, avec son auxiliaire.',
-          etapes: [
-            'Essaie de changer le temps : seuls les verbes conjugués changent.',
-            'Relève-les dans l’ordre de lecture.',
-          ],
+          etapes: [bulleVerbe(a, 0), bulleVerbe(a, 1)],
         },
       );
     }
@@ -519,7 +575,10 @@ function sortesDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: 'Lis le texte. Indique la nature de chaque phrase, puis le total des verbes conjugués.',
           figure: texte(lignes.map((a) => a.texte)),
           hint: 'Traite les lignes une par une avant d’additionner.',
-          etapes: [DEF_SORTES, 'Additionne les verbes trouvés ligne par ligne.'],
+          etapes: [
+            ...bullesLignes(lignes.map(resumeSorte), 2),
+            `Additionne les verbes : ${lignes.map((a) => a.verbes.length).join(' + ')}.`,
+          ],
         },
       );
     }
@@ -538,22 +597,46 @@ type Mode = 'juxtaposition' | 'coordination';
 const MODES: readonly Mode[] = ['juxtaposition', 'coordination'];
 const autreMode = (m: Mode): Mode => (m === 'juxtaposition' ? 'coordination' : 'juxtaposition');
 const libelleLien = (m: Mode, r: Relation) => `${m} : ${r}`;
-interface Ligne {
+interface Ligne extends Lien {
   readonly texte: string;
   readonly mode: Mode;
-  readonly relation: Relation;
+  /** Ce qu’on voit entre les deux propositions. */
+  readonly repere: string;
 }
+const SIGNES_LIEN: Readonly<Record<Juxta['signe'], string>> = {
+  ':': 'les deux-points',
+  ';': 'le point-virgule',
+  ',': 'la virgule',
+};
+const minuscule = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+/** Le lien entre les deux idées, montré sur leurs mots. */
+const montrerLien = (l: Lien): string => {
+  const [a, b] = [`« ${minuscule(l.a)} »`, `« ${l.b} »`];
+  return {
+    'une cause': `Pose « pourquoi » après ${a} : ${b} répond.`,
+    'une opposition': `Compare ${a} et ${b} : la seconde idée contraste avec la première.`,
+    'une addition': `Compare ${a} et ${b} : le second fait s’ajoute au premier.`,
+    'un choix': `Compare ${a} et ${b} : on retient l’une ou l’autre action.`,
+  }[l.relation];
+};
+const RESUME_LIEN: Readonly<Record<Relation, string>> = {
+  'une cause': 'la fin explique le début',
+  'une opposition': 'les deux idées s’opposent',
+  'une addition': 'un fait s’ajoute à l’autre',
+  'un choix': 'on retient l’une des deux actions',
+};
 const juxtaLignes: readonly Ligne[] = JUXTAPOSEES.map((j) => ({
+  ...j,
   texte: texteJuxta(j),
   mode: 'juxtaposition',
-  relation: j.relation,
+  repere: `seulement ${SIGNES_LIEN[j.signe]}, sans mot de liaison`,
 }));
 const coordLignes: readonly Ligne[] = COORDONNEES.map((c) => ({
+  ...c,
   texte: texteCoord(c),
   mode: 'coordination',
-  relation: c.relation,
+  repere: `« ${c.mot} » relie les propositions`,
 }));
-const METHODE_LIEN = 'Cherche un mot de liaison entre les deux propositions.';
 
 function liensDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -570,17 +653,14 @@ function liensDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: `Dans « ${texteCoord(c)} », quel lien exprime « ${c.mot} » ?`,
           hint: 'Reformule la phrase avec tes propres mots.',
-          etapes: ['Repère le mot qui relie les deux propositions.', `Retiens ceci : ${WHY_MOT[c.relation]}`],
+          etapes: [montrerLien(c), `Retiens ceci : ${WHY_MOT[c.relation]}`],
         },
       );
     }
     case 2: {
       const x = rng.pick(rng.pick([juxtaLignes, coordLignes]));
       const r2 = rng.pick((['une cause', 'une opposition'] as const).filter((r) => r !== x.relation));
-      const preuve =
-        x.mode === 'juxtaposition'
-          ? 'Observe : seul un signe sépare les propositions, le lien reste caché.'
-          : 'Observe le mot de liaison : il exprime lui-même le lien.';
+      const preuve = `Observe : ${x.repere}.`;
       return qcm(
         rng,
         libelleLien(x.mode, x.relation),
@@ -592,7 +672,7 @@ function liensDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: `Dans « ${x.texte} », comment les propositions sont-elles liées, et pour quel effet ?`,
           hint: 'Regarde s’il y a un mot de liaison, puis compare les deux idées.',
-          etapes: [METHODE_LIEN, preuve],
+          etapes: [preuve, montrerLien(x)],
         },
       );
     }
@@ -611,10 +691,7 @@ function liensDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: `Écris la conjonction de coordination qui exprime ${c.relation} : « ${c.a} … ${c.b}. »`,
           hint: 'Pense à la liste des conjonctions de coordination, puis essaie-les.',
-          etapes: [
-            'Retrouve la liste : mais, ou, et, or, ni, car.',
-            `Choisis celle qui exprime ${c.relation} entre les deux idées.`,
-          ],
+          etapes: [montrerLien(c), `Essaie les mots mais, ou, et, car : un seul exprime ${c.relation}.`],
         },
       );
     }
@@ -623,8 +700,10 @@ function liensDraft(rng: Rng, level: Level): QuestionDraft {
       const mot = motDe(j);
       const phrase = (m: string, virgule = ',') => `${j.a}${virgule} ${m} ${j.b}.`;
       const autre = mot === 'car' ? 'mais' : 'car';
+      // Le point-virgule d’origine peut rester devant la conjonction.
+      const gardes = j.signe === ';' ? [phrase(mot, ' ;'), phrase(mot, ';')] : [];
       return saisie(
-        ecritures(phrase(mot), phrase(mot, '')),
+        ecritures(phrase(mot), phrase(mot, ''), ...gardes),
         [
           [phrase(autre), 'Relis les deux idées : ce mot n’exprime pas leur lien.'],
           [phrase('donc'), '« donc » n’est pas une conjonction de coordination.'],
@@ -633,10 +712,7 @@ function liensDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: `Transforme la phrase avec « car » ou « mais », selon le lien caché : « ${texteJuxta(j)} »`,
           hint: 'La seconde idée explique-t-elle la première, ou la contredit-elle ?',
-          etapes: [
-            'Compare les deux idées de la phrase.',
-            `Choisis « ${mot} », qui exprime ${j.relation}, et enlève le signe.`,
-          ],
+          etapes: [montrerLien(j), `Remplace ${SIGNES_LIEN[j.signe]} par « ${mot} », qui exprime ${j.relation}.`],
         },
       );
     }
@@ -655,7 +731,10 @@ function liensDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: 'Lis le texte. Pour chaque ligne, choisis la construction et le lien exprimé.',
           figure: texte(lignes.map((l) => l.texte)),
           hint: 'Sans mot de liaison, tu dois deviner le lien en comparant les idées.',
-          etapes: [METHODE_LIEN, 'Compare ensuite les deux idées de chaque ligne.'],
+          etapes: bullesLignes(
+            lignes.map((l) => `${l.repere} ; ${RESUME_LIEN[l.relation]}`),
+            1,
+          ),
         },
       );
     }
@@ -675,19 +754,19 @@ export const F5_PHRASE: readonly Skill[] = [
     ],
     faits: faitsComprendre5e(
       'ponctuation-programme',
-      'mieux-programme',
       'phrase-graphique',
       'point-final',
       'point-exclamation',
       'point-interrogation',
       'virgule',
+      'virgule-detachement',
       'point-virgule',
       'deux-points',
       'suspension',
       'guillemets',
       'parentheses',
-      'cc-deplace',
       'ponctuation-forte',
+      'guillemets-lecteur',
     ),
     sens: SENS_COMPRENDRE_5E.ponctuation,
     generate: ponctuationDraft,
@@ -764,6 +843,7 @@ export const F5_PHRASE: readonly Skill[] = [
       'juxta-programme',
       'coordonnants-programme',
       'juxtaposition',
+      'juxta-cause',
       'coordination',
       'parataxe',
       'mais',

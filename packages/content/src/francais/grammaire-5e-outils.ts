@@ -23,6 +23,15 @@ const base = (c: Cadre, reponse: string) => ({
 
 export const sansPoint = (t: string): string => t.replace(/\.$/, '');
 
+const VERBES_LIGNES = ['Observe', 'Compare', 'Vérifie'] as const;
+
+/** Bulles « une raison par ligne » : `taille` lignes par bulle, trois bulles au plus. */
+export const bullesLignes = (raisons: readonly string[], taille: number): string[] =>
+  Array.from({ length: Math.ceil(raisons.length / taille) }, (_, b) => {
+    const lignes = raisons.slice(b * taille, (b + 1) * taille).map((r, j) => `ligne ${b * taille + j + 1} : ${r}`);
+    return `${at(VERBES_LIGNES, b)} la ${lignes.join(' ; ')}.`;
+  });
+
 /** Un texte à lire, une phrase par ligne. */
 export const texte = (lignes: readonly string[], titre = 'Le texte') => document(titre, lignes);
 

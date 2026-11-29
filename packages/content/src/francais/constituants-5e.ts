@@ -25,18 +25,34 @@ import {
   REPRISES_PRONOMS,
   SENS_CONSTITUANTS_5E,
   SEULS_PRONOMS,
+  SUIVIS,
   etendu,
   faitsConstituants5e,
   minimal,
   texteConstruction,
   type Circonstance,
   type ClasseMot,
+  type Complement,
   type Construction,
   type DetPro,
   type Famille,
   type Fonction,
+  type Liaisons,
+  type GroupeNominal,
+  type Insere,
+  type Pronom,
 } from './constituants-5e.donnees.ts';
-import { aChoisir, aEcrire, completer, ecritures, notion, qcm, saisie, texte } from './grammaire-5e-outils.ts';
+import {
+  aChoisir,
+  aEcrire,
+  bullesLignes,
+  completer,
+  ecritures,
+  notion,
+  qcm,
+  saisie,
+  texte,
+} from './grammaire-5e-outils.ts';
 import { at, avecOuSansAccents, pickN } from './outils.ts';
 
 /**
@@ -46,6 +62,7 @@ import { at, avecOuSansAccents, pickN } from './outils.ts';
 
 /** Bulle qui dit quoi faire avec la règle. */
 const appliquer = (regle: string) => `Applique la règle : ${regle.charAt(0).toLowerCase()}${regle.slice(1)}`;
+const minuscule = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 
 // ───────────────────────── 1. Sujet, COD, COI, attribut ─────────────────────────
 
@@ -55,14 +72,6 @@ const WHY_FONCTION: Readonly<Record<Fonction, string>> = {
   COI: 'Le COI complète le verbe avec une préposition.',
   'attribut du sujet': 'L’attribut suit un verbe attributif, comme « être », et parle du sujet.',
 };
-const PREUVE_FONCTION: Readonly<Record<Fonction, string>> = {
-  sujet: 'Cherche qui commande l’accord du verbe.',
-  COD: 'Vérifie : le groupe complète le verbe sans préposition.',
-  COI: 'Observe la préposition placée au début du complément.',
-  'attribut du sujet': 'Repère le verbe attributif : le groupe parle du sujet.',
-};
-const METHODE_FONCTION = 'Repère d’abord le verbe conjugué.';
-
 interface Cible {
   readonly c: Construction;
   readonly groupe: string;
@@ -70,6 +79,53 @@ interface Cible {
 }
 const cibleDe = (rng: Rng, c: Construction): Cible =>
   rng.int(0, 2) === 0 ? { c, groupe: c.sujet, fonction: 'sujet' } : { c, groupe: c.groupe, fonction: c.fonction };
+
+/** La manipulation qui prouve la fonction, montrée sur les mots de la phrase. */
+function manipulation({ c, groupe, fonction }: Cible): [string, string] {
+  const repere = `Repère le verbe conjugué : « ${c.verbe} ».`;
+  switch (fonction) {
+    case 'sujet':
+      return [
+        c.il === groupe
+          ? `${repere} Cherche qui commande son accord : « ${groupe} ».`
+          : `Remplace « ${groupe} » par « ${minuscule(c.il)} » : « ${c.il} ${c.verbe} ${c.groupe} ».`,
+        `Vérifie : « ${groupe} » commande l’accord de « ${c.verbe} ».`,
+      ];
+    case 'COD': {
+      const pronom = COD.find((x) => x === c)?.pronom;
+      return [
+        repere,
+        pronom
+          ? `Remplace « ${groupe} » par « ${pronom} » : « ${c.sujet} ${pronom} ${c.verbe} », sans préposition.`
+          : `Pose « ${c.verbe} quoi » : « ${groupe} » répond, sans préposition.`,
+      ];
+    }
+    case 'COI':
+      return [
+        `Pose « ${c.verbe} ${c.question ?? ''} » : « ${groupe} » répond.`,
+        `Repère la préposition dans « ${c.preposition ?? ''} » : le verbe en a besoin.`,
+      ];
+    default:
+      return [
+        `Repère le verbe attributif : « ${c.verbe} » relie deux éléments.`,
+        `Vérifie : « ${groupe} » parle de « ${minuscule(c.sujet)} », le sujet.`,
+      ];
+  }
+}
+
+/** La même preuve en quelques mots, pour une ligne d’un texte. */
+function raisonFonction({ c, groupe, fonction }: Cible): string {
+  switch (fonction) {
+    case 'sujet':
+      return `« ${groupe} » commande l’accord de « ${c.verbe} »`;
+    case 'COD':
+      return `« ${groupe} » complète « ${c.verbe} » sans préposition`;
+    case 'COI':
+      return `« ${c.verbe} ${c.question ?? ''} » : la réponse contient une préposition`;
+    default:
+      return `après « ${c.verbe} », « ${groupe} » parle du sujet`;
+  }
+}
 
 const NOM_FONCTION: Readonly<Record<Fonction, string>> = {
   sujet: 'le sujet',
@@ -92,7 +148,7 @@ function fonctionsDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: `Dans « ${texteConstruction(x.c)} », quelle est la fonction de « ${x.groupe} » ?`,
           hint: 'Essaie de déplacer, de supprimer ou de remplacer le groupe.',
-          etapes: [METHODE_FONCTION, PREUVE_FONCTION[x.fonction]],
+          etapes: manipulation(x),
         },
       );
     }
@@ -113,7 +169,7 @@ function fonctionsDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: `Écris ${NOM_FONCTION[x.fonction]} de cette phrase.`,
           figure: texte([texteConstruction(x.c)]),
           hint: 'Écris le groupe en entier, avec sa préposition s’il en a une.',
-          etapes: [METHODE_FONCTION, PREUVE_FONCTION[x.fonction]],
+          etapes: manipulation(x),
         },
       );
     }
@@ -129,24 +185,31 @@ function fonctionsDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: `Écris le ${d.fonction} du verbe « ${d.verbe} ».`,
           figure: texte([d.texte]),
           hint: 'Le sujet peut suivre le verbe ; un pronom complément peut le précéder.',
-          etapes: ['Pose la question au verbe, sans te fier à la place des mots.', PREUVE_FONCTION[d.fonction]],
+          etapes: d.etapes,
         },
       );
     }
     default: {
-      const objet = rng.pick(COD.filter((c) => c.pronom !== undefined));
-      const direct = rng.pick(COD.filter((c) => c !== objet));
-      const lignes = rng.shuffle([direct, rng.pick(COI), rng.pick(ATTRIBUTS)]);
+      // Fonctions tirées librement (sujet compris, répétitions possibles) et un cas délicat.
+      const delicat = rng.pick(DELICATES);
+      const ordinaires = pickN(rng, [...COD, ...COI, ...ATTRIBUTS], 3).map((c) => {
+        const x = cibleDe(rng, c);
+        return { texte: texteConstruction(c), groupe: x.groupe, fonction: x.fonction, raison: raisonFonction(x) };
+      });
+      const lignes = rng.shuffle([
+        ...ordinaires,
+        { texte: delicat.texte, groupe: delicat.reponse, fonction: delicat.fonction, raison: delicat.raison },
+      ]);
       return completer(
-        [
-          ...lignes.map((c, i) => aChoisir(`Ligne ${i + 1}, « ${c.groupe} » :`, FONCTIONS, c.fonction)),
-          aEcrire(`Pronom qui remplace « ${objet.groupe} » à la ligne 4 :`, objet.pronom ?? ''),
-        ],
+        lignes.map((l, i) => aChoisir(`Ligne ${i + 1}, « ${l.groupe} » :`, FONCTIONS, l.fonction)),
         {
-          prompt: 'Lis le texte. Choisis la fonction des groupes cités, puis écris le pronom demandé.',
-          figure: texte([...lignes, objet].map(texteConstruction)),
-          hint: 'Pour le pronom, regarde le genre et le nombre du nom à remplacer.',
-          etapes: [METHODE_FONCTION, 'Remplace le COD de la dernière ligne par un pronom placé avant le verbe.'],
+          prompt: 'Lis le texte. Choisis la fonction du groupe cité à chaque ligne.',
+          figure: texte(lignes.map((l) => l.texte)),
+          hint: 'Une même fonction peut revenir. La place d’un mot peut tromper.',
+          etapes: bullesLignes(
+            lignes.map((l) => l.raison),
+            2,
+          ),
         },
       );
     }
@@ -155,19 +218,37 @@ function fonctionsDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 2. Compléments circonstanciels ─────────────────────────
 
-const QUESTION_CC: Readonly<Record<Circonstance, string>> = {
-  lieu: 'Demande-toi où se passe l’action.',
-  temps: 'Demande-toi quand se passe l’action.',
-  cause: 'Demande-toi pourquoi l’action se produit.',
-  manière: 'Demande-toi comment l’action se fait.',
-};
 const REPOND: Readonly<Record<Circonstance, string>> = {
   lieu: 'Un complément de lieu répondrait à la question « où ? ».',
   temps: 'Un complément de temps répondrait à la question « quand ? ».',
   cause: 'Un complément de cause répondrait à la question « pourquoi ? ».',
   manière: 'Un complément de manière répondrait à la question « comment ? ».',
 };
-const METHODE_CC = 'Enlève le groupe : la phrase reste correcte.';
+const poser = (c: Complement) => `Pose la question « ${c.question} » : « ${c.groupe} » répond.`;
+const enlever = (c: Complement) => `Enlève « ${c.groupe} » : la phrase reste correcte.`;
+const MOT_QUESTION: Readonly<Record<Circonstance, string>> = {
+  lieu: 'où',
+  temps: 'quand',
+  cause: 'pourquoi',
+  manière: 'comment',
+};
+/** Ce que le premier mot du groupe dit de sa nature. */
+function indiceNature({ groupe, nature }: Complement): string {
+  const premier = groupe.split(' ')[0] ?? groupe;
+  switch (nature) {
+    case 'groupe nominal':
+      return `« ${premier} » est un déterminant devant un nom`;
+    case 'groupe prépositionnel':
+      return `la préposition « ${/^à cause de /i.test(groupe) ? groupe.slice(0, 10) : premier} » ouvre le groupe`;
+    case 'adverbe':
+      return 'un seul mot, invariable';
+    default:
+      return `« ${groupe.startsWith('parce que') ? 'parce que' : premier} » introduit un verbe conjugué`;
+  }
+}
+/** Le groupe, avec la virgule qui le suit dans la phrase s’il y en a une. */
+const avecVirgule = (phrase: string, groupe: string) =>
+  ecritures(groupe, ...(phrase.includes(`${groupe},`) ? [`${groupe},`] : []));
 
 function circonstanciensDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -182,7 +263,7 @@ function circonstanciensDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: `Dans « ${p.texte} », quel complément est « ${c.groupe} » ?`,
           hint: 'Pose une question sur l’action avec ce groupe pour réponse.',
-          etapes: [METHODE_CC, QUESTION_CC[c.type]],
+          etapes: [enlever(c), poser(c)],
         },
       );
     }
@@ -200,7 +281,10 @@ function circonstanciensDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: `Quel groupe peut être un complément circonstanciel de ${type} ?`,
           hint: 'Place chaque groupe dans une courte phrase, puis pose la question.',
-          etapes: ['Pose la même question à chaque groupe.', QUESTION_CC[type]],
+          etapes: [
+            `Pose « ${MOT_QUESTION[type]} » à chaque groupe : seul « ${bon.groupe} » répond.`,
+            `Compare les autres : ${faux.map((c) => `« ${c.groupe} » répond à « ${MOT_QUESTION[c.type]} »`).join(' ; ')}.`,
+          ],
         },
       );
     }
@@ -209,7 +293,7 @@ function circonstanciensDraft(rng: Rng, level: Level): QuestionDraft {
       const [c, autre] = rng.shuffle(p.complements);
       if (!c || !autre) throw new Error('phrase sans complément');
       return saisie(
-        ecritures(c.groupe),
+        avecVirgule(p.texte, c.groupe),
         [
           [
             autre.groupe,
@@ -221,19 +305,22 @@ function circonstanciensDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: `Écris le complément circonstanciel de ${c.type} de cette phrase.`,
           figure: texte([p.texte]),
           hint: 'Un complément circonstanciel peut se déplacer ou disparaître.',
-          etapes: [QUESTION_CC[c.type], METHODE_CC],
+          etapes: [poser(c), enlever(c)],
         },
       );
     }
     case 4: {
       const p = rng.pick(CIRCONSTANCIEES);
       return completer(
-        p.complements.map((c) => aEcrire(`Complément de ${c.type} :`, c.groupe)),
+        p.complements.map((c) => ({
+          libelle: `Complément de ${c.type} :`,
+          blank: { mode: 'text' as const, accepted: avecVirgule(p.texte, c.groupe) },
+        })),
         {
           prompt: 'Écris les deux compléments circonstanciels de cette phrase, selon leur sens.',
           figure: texte([p.texte]),
           hint: 'Un mot seul ou une proposition entière peuvent être compléments.',
-          etapes: ['Cherche les groupes que tu peux enlever sans casser la phrase.', 'Pose une question à chacun.'],
+          etapes: p.complements.map(poser),
         },
       );
     }
@@ -247,8 +334,11 @@ function circonstanciensDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: 'Lis le texte. Pour chaque groupe cité, choisis son sens et sa nature.',
           figure: texte(lignes.map((x) => `${x.p.texte} À étudier : « ${x.c.groupe} ».`)),
-          hint: 'La nature dépend du premier mot : préposition, nom, adverbe ou mot qui introduit un verbe.',
-          etapes: ['Pose une question sur l’action pour trouver le sens.', 'Observe ensuite le premier mot du groupe.'],
+          hint: 'Regarde le premier mot : déterminant, préposition, adverbe ou mot qui introduit un verbe.',
+          etapes: bullesLignes(
+            lignes.map(({ c }) => `il répond à « ${MOT_QUESTION[c.type]} » ; ${indiceNature(c)}`),
+            1,
+          ),
         },
       );
     }
@@ -257,7 +347,13 @@ function circonstanciensDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 3. Le groupe nominal ─────────────────────────
 
-const METHODE_GN = 'Cherche le nom noyau, celui que les autres mots précisent.';
+const expansions = (g: GroupeNominal) => `Enlève l’adjectif « ${g.adjectif} » puis le complément « ${g.complement} ».`;
+const preposition = (g: GroupeNominal) => g.complement.split(' ')[0] ?? '';
+/** Le lien du groupe entier avec le verbe. */
+const lienVerbe = ({ groupe, fonction, verbe, il }: Insere) =>
+  fonction === 'sujet'
+    ? `Remplace tout le groupe par « ${il ?? ''} » : il commande l’accord de « ${verbe} ».`
+    : `Pose « ${verbe} quoi » : tout le groupe de « ${groupe.nom} » répond, sans préposition.`;
 
 function groupeNominalDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -271,7 +367,10 @@ function groupeNominalDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: 'Quel groupe est un groupe nominal minimal ?',
           hint: 'Le groupe minimal est le plus court : rien ne précise le nom.',
-          etapes: ['Compte les mots qui accompagnent le nom.', 'Garde le groupe réduit au déterminant et au nom.'],
+          etapes: [
+            `Observe « ${minimal(a)} » : un déterminant et un nom, rien de plus.`,
+            `Compare avec « ${etendu(b)} » : « ${b.adjectif} » et « ${b.complement} » s’ajoutent au nom.`,
+          ],
         },
       );
     }
@@ -288,7 +387,10 @@ function groupeNominalDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: `Quel est le nom noyau du groupe « ${etendu(g)} » ?`,
           hint: 'Enlève les mots un par un : le noyau doit rester.',
-          etapes: [METHODE_GN, 'Vérifie que le déterminant et ce nom suffisent.'],
+          etapes: [
+            expansions(g),
+            `Vérifie : « ${g.nom} » donne son nom au groupe, « ${g.det} » ne fait que l’annoncer.`,
+          ],
         },
       );
     }
@@ -305,7 +407,7 @@ function groupeNominalDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: 'Écris le groupe nominal minimal contenu dans ce groupe étendu.',
           figure: texte([etendu(g)]),
           hint: 'Supprime tout ce qui peut disparaître sans perdre le groupe.',
-          etapes: [METHODE_GN, 'Garde seulement le déterminant et le noyau.'],
+          etapes: [expansions(g), `Garde ce qui reste : le déterminant « ${g.det} » et son nom.`],
         },
       );
     }
@@ -321,7 +423,11 @@ function groupeNominalDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: 'Analyse ce groupe nominal étendu : écris chaque élément demandé.',
           figure: texte([etendu(g)]),
           hint: 'Le complément du nom commence par une préposition.',
-          etapes: [METHODE_GN, 'Sépare ensuite l’adjectif et le groupe introduit par une préposition.'],
+          etapes: [
+            `Garde « ${g.det} » et « ${g.nom} » : « ${g.nom} » est le noyau.`,
+            `Observe « ${g.adjectif} » : un adjectif relié au nom sans préposition.`,
+            `Repère « ${g.complement} » : ce groupe commence par la préposition « ${preposition(g)} ».`,
+          ],
         },
       );
     }
@@ -340,7 +446,11 @@ function groupeNominalDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: `Lis la phrase. Analyse le groupe nominal dont le noyau est « ${g.nom} ».`,
           figure: texte([x.texte]),
           hint: 'Regarde d’abord à l’intérieur du groupe, puis son lien avec le verbe.',
-          etapes: [METHODE_GN, 'Cherche ensuite le lien entre le groupe entier et le verbe.'],
+          etapes: [
+            expansions(g),
+            `Compare : « ${g.adjectif} » s’attache sans préposition ; « ${g.complement} » commence par « ${preposition(g)} ».`,
+            lienVerbe(x),
+          ],
         },
       );
     }
@@ -361,11 +471,23 @@ interface MotVu {
   readonly texte: string;
   readonly mot: string;
   readonly classe: ClasseMot;
+  /** Ce que le mot fait dans la phrase. */
+  readonly preuve: string;
 }
 const MOTS_VUS: readonly MotVu[] = LIAISONS.flatMap((l): MotVu[] => [
-  { texte: l.texte, mot: l.preposition, classe: 'préposition' },
-  { texte: l.texte, mot: l.adverbe, classe: 'adverbe' },
-  { texte: l.texte, mot: l.subordonnant, classe: 'conjonction de subordination' },
+  {
+    texte: l.texte,
+    mot: l.preposition,
+    classe: 'préposition',
+    preuve: `« ${l.preposition} » introduit le groupe « ${l.groupe} »`,
+  },
+  { texte: l.texte, mot: l.adverbe, classe: 'adverbe', preuve: `« ${l.adverbe} » précise le verbe « ${l.verbe} »` },
+  {
+    texte: l.texte,
+    mot: l.subordonnant,
+    classe: 'conjonction de subordination',
+    preuve: `« ${l.subordonnant} » ouvre la proposition « ${l.subordonnee} »`,
+  },
 ]);
 const COORD_VUS: readonly MotVu[] = COORDONNANTS.map((c) => ({ ...c, classe: 'conjonction de coordination' }));
 
@@ -375,6 +497,12 @@ const NOMS_MOTS = {
   subordonnant: ['la conjonction de subordination', 'conjonction de subordination'],
 } as const;
 const CLES = Object.keys(NOMS_MOTS) as (keyof typeof NOMS_MOTS)[];
+const motVu = (l: Liaisons, cle: (typeof CLES)[number]): MotVu => {
+  const x = MOTS_VUS.find((m) => m.texte === l.texte && m.mot === l[cle]);
+  if (!x) throw new Error(`mot inconnu : ${l[cle]}`);
+  return x;
+};
+const preuveDe = (l: Liaisons, cle: (typeof CLES)[number]) => motVu(l, cle).preuve;
 const sansAccentsOk = (mot: string) => avecOuSansAccents(mot).filter((m) => mot !== 'à' || m === 'à');
 
 function motsDraft(rng: Rng, level: Level): QuestionDraft {
@@ -407,8 +535,10 @@ function motsDraft(rng: Rng, level: Level): QuestionDraft {
           figure: texte([l.texte]),
           hint: 'La phrase contient un seul mot de cette classe.',
           etapes: [
-            METHODE_MOT,
-            `Cherche le mot qui joue le rôle ${cle === 'adverbe' ? 'd’un adverbe' : `de ${NOMS_MOTS[cle][1]}`}.`,
+            `Observe : ${preuveDe(l, cle)}.`,
+            `Écarte les autres : ${CLES.filter((c) => c !== cle)
+              .map((c) => preuveDe(l, c))
+              .join(' ; ')}.`,
           ],
         },
       );
@@ -424,34 +554,37 @@ function motsDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: 'Écris la préposition, l’adverbe et la conjonction de subordination de cette phrase.',
           figure: texte([l.texte]),
           hint: 'La phrase contient un seul mot de chaque classe.',
-          etapes: [
-            'Cherche le mot qui introduit un groupe nominal ou un pronom.',
-            'Cherche le mot qui précise le verbe, puis celui qui ouvre la subordonnée.',
-          ],
+          etapes: CLES.map((c) => `Observe : ${preuveDe(l, c)}.`),
         },
       );
     }
     default: {
       const phrases = pickN(rng, LIAISONS, 3);
-      const coord = rng.pick(COORD_VUS);
+      const cible = at(phrases, 0);
       const vus: MotVu[] = phrases.map((l, i) => {
+        // La ligne de la question écrite ne montre pas sa conjonction de subordination.
         const cle = rng.pick(i === 0 ? (['preposition', 'adverbe'] as const) : CLES);
-        const classe = NOMS_MOTS[cle][1] as ClasseMot;
-        return { texte: l.texte, mot: l[cle], classe };
+        return motVu(l, cle);
       });
-      const lignes = [...vus, coord];
-      const premiere = at(phrases, 0);
+      const premier = at(vus, 0);
+      const lignes = rng.shuffle([...vus, rng.pick(COORD_VUS)]);
+      const n = lignes.indexOf(premier) + 1;
       return completer(
         [
           ...lignes.map((x, i) => aChoisir(`Ligne ${i + 1}, « ${x.mot} » :`, CLASSES_MOTS, x.classe)),
-          aEcrire('Conjonction de subordination de la ligne 1 :', premiere.subordonnant),
+          aEcrire(`Conjonction de subordination de la ligne ${n} :`, cible.subordonnant),
         ],
         {
-          prompt:
-            'Lis le texte. Choisis la classe des mots cités, puis écris la conjonction de subordination de la ligne 1.',
+          prompt: `Lis le texte. Choisis la classe des mots cités, puis écris la conjonction de subordination de la ligne ${n}.`,
           figure: texte(lignes.map((x) => `${x.texte} À étudier : « ${x.mot} ».`)),
           hint: 'Distingue les mots qui relient sur le même plan de ceux qui subordonnent.',
-          etapes: [METHODE_MOT, 'Cherche à la ligne 1 le mot qui ouvre la proposition subordonnée.'],
+          etapes: [
+            ...bullesLignes(
+              lignes.map((x) => x.preuve),
+              2,
+            ),
+            `Cherche à la ligne ${n} le mot placé juste avant « ${cible.subordonnee} ».`,
+          ],
         },
       );
     }
@@ -465,7 +598,12 @@ const WHY_DETPRO: Readonly<Record<DetPro, string>> = {
   pronom: 'Un pronom tient la place d’un groupe nominal.',
   préposition: 'Une préposition introduit un groupe et ne tient la place d’aucun nom.',
 };
-const METHODE_DET = 'Regarde le mot qui suit : est-ce un nom ou un verbe ?';
+const CHOIX_DETPRO = ['déterminant', 'pronom', 'préposition'] as const;
+/** Mot placé juste après la première occurrence du mot visé. */
+const suivantDe = (phrase: string, mot: string): string => {
+  const mots = phrase.replace(/[.,:]/g, '').split(' ');
+  return mots[mots.findIndex((m) => m.toLowerCase() === mot) + 1] ?? '';
+};
 const ECRITURES_DETPRO = {
   déterminant: ['déterminant', 'un déterminant', 'determinant', 'un determinant'],
   pronom: ['pronom', 'un pronom'],
@@ -484,23 +622,26 @@ function detProDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: `Dans « ${x.texte} », quelle est la classe de « ${x.mot} » ?`,
           hint: 'Demande-toi si le mot annonce un nom ou le remplace.',
-          etapes: [METHODE_DET, appliquer(WHY_DETPRO[x.classe])],
+          etapes: [`Regarde après « ${x.mot} » : tu lis « ${x.suivant} ».`, `Observe : ${x.preuve}.`],
         },
       );
     }
     case 2: {
       const d = rng.pick(DOUBLES);
       const bon = rng.pick(d.pronom);
+      const faux = pickN(rng, d.determinant, 3);
+      const noms = faux.map((p) => `« ${suivantDe(p, d.mot)} »`).join(', ');
       return qcm(
         rng,
         bon,
-        pickN(rng, d.determinant, 3).map(
-          (p) => [p, `Ici, « ${d.mot} » introduit un nom : c’est un déterminant.`] as const,
-        ),
+        faux.map((p) => [p, `Ici, « ${d.mot} » introduit un nom : c’est un déterminant.`] as const),
         {
           prompt: `Dans quelle phrase le mot « ${d.mot} » est-il un pronom ?`,
           hint: 'Dans trois phrases, un nom suit le mot.',
-          etapes: [METHODE_DET, 'Retiens la phrase où le mot précède un verbe et remplace un groupe.'],
+          etapes: [
+            `Écarte les phrases où « ${d.mot} » annonce un nom : ${noms}.`,
+            `Regarde la phrase restante : « ${suivantDe(bon, d.mot)} » est un verbe, « ${d.mot} » remplace un groupe.`,
+          ],
         },
       );
     }
@@ -511,9 +652,9 @@ function detProDraft(rng: Rng, level: Level): QuestionDraft {
           aEcrire(`« ${mot} » devant « ${suivant} » est un`, ...ECRITURES_DETPRO[classe]),
         ),
         {
-          prompt: `Écris la classe de chaque mot cité : « ${p.texte} »`,
+          prompt: `Écris « déterminant » ou « pronom » pour chaque mot cité : « ${p.texte} »`,
           hint: 'Deux classes sont possibles : le mot annonce un nom, ou il le remplace.',
-          etapes: [METHODE_DET, 'Remplace le groupe par un nom pour vérifier ta réponse.'],
+          etapes: p.preuves,
         },
       );
     }
@@ -523,31 +664,38 @@ function detProDraft(rng: Rng, level: Level): QuestionDraft {
         prompt: 'Cette phrase contient un seul pronom. Écris-le.',
         figure: texte([s.texte]),
         hint: 'Un pronom n’introduit pas de nom : il tient la place d’un groupe.',
-        etapes: [METHODE_DET, 'Écarte les mots placés devant un nom, puis garde celui qui reste.'],
+        etapes: s.etapes,
       });
     }
     default: {
-      const det = rng.pick(EMPLOIS_MOTS.filter((x) => x.classe === 'déterminant'));
-      const pro = rng.pick(EMPLOIS_MOTS.filter((x) => x.classe === 'pronom'));
-      const autres = pickN(
-        rng,
-        EMPLOIS_MOTS.filter((x) => x !== det && x !== pro),
-        2,
-      );
-      const lignes = rng.shuffle([det, pro, ...autres]);
-      const n = lignes.indexOf(det) + 1;
+      const t = rng.pick(SUIVIS);
+      const cibles = t.cibles;
+      const r = t.reprise;
       return completer(
         [
-          ...lignes.map((x, i) =>
-            aChoisir(`Ligne ${i + 1}, « ${x.mot} » :`, ['déterminant', 'pronom', 'préposition'], x.classe),
+          ...cibles.map((x) =>
+            aChoisir(`Ligne ${x.ligne}, « ${x.mot} » devant « ${x.suivant} » :`, CHOIX_DETPRO, x.classe),
           ),
-          aEcrire(`À la ligne ${n}, « ${det.mot} » introduit le nom`, det.suivant),
+          aEcrire(
+            `Nom remplacé par « ${r.mot} » devant « ${r.suivant} » (ligne ${r.ligne}) :`,
+            r.nom,
+            ...['le', 'la', 'les'].map((d) => `${d} ${r.nom}`),
+          ),
         ],
         {
-          prompt: `Lis le texte. Choisis la classe des mots cités, puis écris le nom introduit à la ligne ${n}.`,
-          figure: texte(lignes.map((x) => x.texte)),
+          prompt: 'Lis le texte. Choisis la classe de chaque mot cité, puis écris le nom que le pronom remplace.',
+          figure: texte(t.lignes),
           hint: 'Un même mot peut changer de classe selon ce qui le suit.',
-          etapes: [METHODE_DET, `Cherche à la ligne ${n} le nom que le déterminant accompagne.`],
+          etapes: [
+            ...[0, 2].map(
+              (i, b) =>
+                `${b === 0 ? 'Observe' : 'Compare'} : ${cibles
+                  .slice(i, i + 2)
+                  .map((x) => x.preuve)
+                  .join(' ; ')}.`,
+            ),
+            `Cherche avant « ${r.suivant} » le nom que « ${r.mot} » évite de répéter.`,
+          ],
         },
       );
     }
@@ -561,6 +709,12 @@ const WHY_FAMILLE: Readonly<Record<Famille, string>> = {
   démonstratif: 'Un pronom démonstratif montre ou reprend, comme « celui » ou « cela ».',
   indéfini: 'Un pronom indéfini désigne sans identifier, comme « personne » ou « plusieurs ».',
 };
+const FAIT_FAMILLE: Readonly<Record<Famille, string>> = {
+  personnel: 'indique une personne grammaticale',
+  démonstratif: 'montre en reprenant un nom',
+  indéfini: 'ne dit pas précisément qui',
+};
+const raisonPronom = (p: Pick<Pronom, 'pronom' | 'famille'>) => `« ${p.pronom} » ${FAIT_FAMILLE[p.famille]}`;
 const METHODE_PRONOM = 'Cherche les mots qui tiennent la place d’un groupe nominal.';
 const familleAccent = (f: Famille) => `pronom ${f}`;
 
@@ -610,24 +764,25 @@ function pronomsDraft(rng: Rng, level: Level): QuestionDraft {
       const r = rng.pick(REPRISES_PRONOMS);
       return saisie(
         [r.pronom],
-        r.faux.map((f) => [f, 'Ce pronom n’a pas le même genre ou le même nombre que le groupe.'] as const),
+        r.faux.map((f) => [f, r.pourquoiFaux] as const),
         {
           prompt: `Écris le pronom ${r.famille} qui évite de répéter « ${r.remplace} ».`,
           figure: texte([r.texte]),
-          hint: 'Cherche le genre et le nombre du groupe à remplacer.',
-          etapes: [
-            `Trouve le genre et le nombre du groupe « ${r.remplace} ».`,
-            'Choisis la forme qui leur correspond.',
-          ],
+          hint: 'Cherche le genre, le nombre et la façon dont le groupe complète le verbe.',
+          etapes: r.etapes,
         },
       );
     }
     default: {
-      const cible = rng.pick(ANTECEDENTS.filter((a) => a.famille === 'personnel'));
+      // Familles tirées librement, avec une reprise moins évidente à retrouver.
+      const cible = rng.pick(ANTECEDENTS.filter((a) => a.delicat));
       const lignes = rng.shuffle([
         cible,
-        rng.pick(ANTECEDENTS.filter((a) => a.famille === 'démonstratif')),
-        rng.pick(ANTECEDENTS.filter((a) => a.famille === 'indéfini')),
+        ...pickN(
+          rng,
+          ANTECEDENTS.filter((a) => a !== cible),
+          3,
+        ),
       ]);
       const n = lignes.indexOf(cible) + 1;
       const noyau = cible.antecedent.split(' ').at(-1) ?? '';
@@ -639,8 +794,11 @@ function pronomsDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: `Lis le texte. Choisis la famille de chaque pronom cité, puis écris le groupe repris à la ligne ${n}.`,
           figure: texte(lignes.map((a) => a.texte)),
-          hint: 'Le groupe repris se trouve dans la première phrase de la ligne.',
-          etapes: [METHODE_PRONOM, `Relis la première phrase de la ligne ${n} pour trouver le groupe repris.`],
+          hint: 'Une même famille peut revenir. Le groupe repris se trouve dans la première phrase de la ligne.',
+          etapes: [
+            ...bullesLignes(lignes.map(raisonPronom), 2),
+            `Relis la ligne ${n} : cherche le groupe de même nombre que « ${cible.pronom} » remplace.`,
+          ],
         },
       );
     }
@@ -655,7 +813,7 @@ export const F5_CONSTITUANTS: readonly Skill[] = [
     title: 'Sujet, COD, COI et attribut',
     memo: [
       'Le **sujet** commande l’accord du verbe.',
-      'Le **COD** suit le verbe sans préposition ; le **COI** en emploie une.',
+      'Le **COD** n’a pas de préposition ; le **COI** en demande une, parfois cachée : « il lui parle ».',
       'L’**attribut du sujet** suit un **verbe attributif** comme être ou sembler.',
     ],
     faits: faitsConstituants5e(
@@ -665,6 +823,7 @@ export const F5_CONSTITUANTS: readonly Skill[] = [
       'sujet-pronom',
       'cod',
       'coi',
+      'coi-pronom',
       'pronominalisation',
       'attribut',
       'verbe-etre',
