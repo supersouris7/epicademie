@@ -92,7 +92,7 @@ function paireDraft(paire: Paire, avant: Paire | undefined) {
           hint: paire.indice,
           steps: [
             paire.methode,
-            'Fais cet essai sur chaque phrase proposée. Écarte celles qui ne le respectent pas.',
+            'Vérifie chaque phrase proposée. Écarte celles où le mot est mal choisi.',
             `Choisis : **${bon}**`,
           ],
         };
@@ -152,7 +152,7 @@ function paireDraft(paire: Paire, avant: Paire | undefined) {
           steps: [
             ...(avant ? [avant.methode] : []),
             paire.methode,
-            ...(avant ? [] : ['Relis chaque ligne avec tes mots. Vérifie les six trous un par un.']),
+            ...(avant ? [] : ['Relis chaque ligne avec les mots choisis. Vérifie les six trous un par un.']),
             `Écris : **${attendus.join(', ')}**.`,
           ],
         };
@@ -361,7 +361,7 @@ export const FCM1_ORTHOGRAPHE_MOTS: readonly Skill[] = [
     memo: [
       '« ces » est un **déterminant démonstratif** : on montre, comme dans « ces roues-là ».',
       '« ses » est un **déterminant possessif** : c’est à quelqu’un, comme « ses propres clés ».',
-      'Cherche « -là » pour montrer, ou « propres » pour dire « à soi ».',
+      'Cherche l’indice : « -là » (on montre) ou « propres » (à soi).',
     ],
     sens: SENS_ORTHOGRAPHE.cesSes,
     factId: 'determinants',

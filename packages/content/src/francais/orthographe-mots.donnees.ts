@@ -101,7 +101,7 @@ export const SENS_ORTHOGRAPHE = {
     'construit progressivement leur autonomie dans la maîtrise de la grammaire et de l’orthographe grammaticale. Il s’appuie sur les divers types de productions écrites et orales pratiquées dans toutes les disciplines (copies, dictées, prises de notes, productions personnelles)',
   ),
   etEst: sens(
-    'T’entraîner souvent à écrire complète le travail des dictées.',
+    'Écrire souvent complète les dictées que tu fais.',
     'Cet entraînement régulier et fréquent à l’écriture complète les différentes formes de dictées qui sont également pratiquées régulièrement.',
   ),
   sonSont: sens(
@@ -113,7 +113,7 @@ export const SENS_ORTHOGRAPHE = {
     'Elle est aussi convoquée à l’occasion des lectures, notamment pour favoriser la compréhension des textes.',
   ),
   cesSes: sens(
-    'Parler, lire et écrire demandent de respecter des règles et des normes.',
+    'Pour parler, lire et écrire, il faut respecter des règles.',
     'Les élèves comprennent que communiquer oralement, lire et écrire impliquent de respecter des règles et des normes',
   ),
   invariables: sens(
@@ -245,7 +245,7 @@ export const ET_EST: Paire = {
     p('Le lion … grand … il rugit fort.', 'est', 'et'),
     p('Mon père … ma mère disent que la mer … calme.', 'et', 'est'),
     p('La classe … prête … le car arrive.', 'est', 'et'),
-    p('Le jardin … fleuri … parfumé.', 'est', 'et'),
+    p('Le jardin … joli … parfumé.', 'est', 'et'),
     p('Il prend le pain … le fromage avec un couteau qui … propre.', 'et', 'est'),
     p('Son vélo … neuf … très rapide.', 'est', 'et'),
     p('Les crayons … les gommes sont là, mais la règle … cassée.', 'et', 'est'),
@@ -259,8 +259,8 @@ export const SON_SONT: Paire = {
       role: '« son » est un déterminant possessif : « son frère », c’est le frère de quelqu’un.',
       essai: 'On peut dire « mon » à la place.',
       substitut: 'mon',
-      conclusion: 'Retiens : « son » dit à qui, c’est un déterminant possessif.',
-      trou: 'essaie « mon ». Il convient : garde « son », qui dit à qui.',
+      conclusion: 'Retiens : « son » dit à qui c’est. C’est un déterminant possessif.',
+      trou: 'essaie « mon ». Il convient : garde « son », qui dit à qui c’est.',
     },
     {
       mot: 'sont',
@@ -305,7 +305,7 @@ export const ON_ONT: Paire = {
       essai: 'On peut dire « il » à la place.',
       substitut: 'il',
       conclusion: 'Retiens : « on » est un pronom personnel sujet, comme « il ».',
-      trou: 'essaie « il ». Il convient : garde « on », un sujet.',
+      trou: 'essaie « il ». La phrase reste correcte : écris « on », un sujet.',
     },
     {
       mot: 'ont',
@@ -427,7 +427,7 @@ const REPERES: Readonly<Record<string, string>> = {
   assez: 'les deux « s » et la fin « ez »',
   demain: 'la fin « ain »',
   chez: 'le « z » à la fin',
-  sans: 'le début « an » et le « s » final',
+  sans: 'le groupe « an » et le « s » final',
   sous: 'le « s » à la fin',
   pour: 'la fin « our »',
   entre: 'le début « en » et le « e » final',
@@ -494,10 +494,10 @@ export const MOTS_INVARIABLES: readonly MotInvariable[] = LISTE.map((x) => {
 
 /** Mots qui changent d'écriture, avec une autre de leurs formes (intrus du niveau 2). */
 export const MOTS_VARIABLES: readonly (readonly [string, string])[] = [
-  ['petit', 'des petites'],
+  ['petit', 'une petite'],
   ['cheval', 'des chevaux'],
   ['chanter', 'nous chantons'],
-  ['joli', 'des jolies'],
+  ['joli', 'une jolie'],
   ['table', 'des tables'],
   ['finir', 'ils finissent'],
   ['vert', 'des feuilles vertes'],
