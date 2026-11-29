@@ -35,7 +35,7 @@ const figureBande = (n: number, d: number): Figure => ({ kind: 'table', header: 
 /** La correction affiche la fraction réduite : on dit pourquoi c'est la même quantité. */
 const memeQuantite = (n: number, d: number) => {
   const q = r(n, d);
-  return q.d === d ? [] : [`${rawFrac(n, d)}, c’est la même quantité que ${frac(q)}.`];
+  return q.d === d ? '' : ` Remarque : c’est autant que ${frac(q)}.`;
 };
 
 // ——— Lire et représenter ———
@@ -51,7 +51,11 @@ const lireNiveau1 = (rng: Rng): QuestionDraft => {
       { label: rawFrac(d, n), why: 'C’est à l’envers : les parts prises vont en haut.' },
     ]),
     hint: 'Compte toutes les cases, puis les cases pleines.',
-    steps: [`${d} parts égales en tout, ${n} pleine${s(n)}.`, `La fraction est **${rawFrac(n, d)}**.`],
+    steps: [
+      `Compte toutes les parts : il y en a ${d}.`,
+      `Compte les parts pleines : il y en a ${n}.`,
+      `Écris ${n} en haut et ${d} en bas : **${rawFrac(n, d)}**.`,
+    ],
     targetSeconds: 15,
   };
 };
@@ -67,7 +71,11 @@ const lireNiveau2 = (rng: Rng): QuestionDraft => {
       { label: rawFrac(n - 1, d), why: `On a pris ${MOTS[n]} parts : le nombre du haut est ${n}.` },
     ]),
     hint: 'Le premier mot donne le nombre du haut, le second le nombre du bas.',
-    steps: [`« ${MOTS[n]} » : ${n} en haut. « ${PARTS[d]} » : ${d} en bas.`, `C’est **${rawFrac(n, d)}**.`],
+    steps: [
+      `Lis le premier mot : « ${MOTS[n]} ». Écris ${n} en haut.`,
+      `Lis le second mot : « ${PARTS[d]} ». Écris ${d} en bas.`,
+      `Choisis la fraction **${rawFrac(n, d)}**.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -85,9 +93,9 @@ const lireNiveau3 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'En bas : les parts en tout. En haut : les parts prises.',
     steps: [
-      `${d} parts égales : dénominateur ${d}. ${n} prise${s(n)} : numérateur ${n}.`,
-      `**${rawFrac(n, d)}**.`,
-      ...memeQuantite(n, d),
+      `Compte les parts en tout : ${d}. Mets ce nombre en bas.`,
+      `Compte les parts prises : ${n}. Mets ce nombre en haut.`,
+      `Écris la fraction : **${rawFrac(n, d)}**.${memeQuantite(n, d)}`,
     ],
     targetSeconds: 25,
   };
@@ -106,9 +114,9 @@ const lireNiveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Commence par compter les carreaux non peints.',
     steps: [
-      `Non peints : ${d} − ${n} = ${rest} carreaux sur ${d}.`,
-      `**${rawFrac(rest, d)}**.`,
-      ...memeQuantite(rest, d),
+      `Calcule les carreaux non peints : ${d} − ${n} = ${rest}.`,
+      `Compte tous les carreaux du mur : ${d}.`,
+      `Écris la fraction : **${rawFrac(rest, d)}**.${memeQuantite(rest, d)}`,
     ],
     targetSeconds: 35,
   };
@@ -131,9 +139,9 @@ const lireNiveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Combien de carrés en tout ? Combien en reste-t-il ?',
     steps: [
-      `En tout : ${rows} × ${cols} = ${d} carrés.`,
-      `Il reste ${d} − ${a} − ${b} = ${rest} carré${s(rest)} : **${rawFrac(rest, d)}**.`,
-      ...memeQuantite(rest, d),
+      `Calcule tous les carrés : ${rows} × ${cols} = ${d}.`,
+      `Enlève les carrés mangés : ${d} − ${a} − ${b} = ${rest}.`,
+      `Écris la fraction qui reste : **${rawFrac(rest, d)}**.${memeQuantite(rest, d)}`,
     ],
     targetSeconds: 70,
   };
@@ -150,8 +158,12 @@ const grandeNiveau1 = (rng: Rng): QuestionDraft => {
       { label: rawFrac(rng.int(1, d - 1), d), why: 'Le nombre du haut est plus petit que celui du bas : moins de 1.' },
       { label: rawFrac(d, d), why: `Avec ${d} parts sur ${d}, on a exactement 1, pas plus.` },
     ]),
-    hint: `1, c’est toutes les parts : ${rawFrac(d, d)}. Qui en prend davantage ?`,
-    steps: [`${rawFrac(d, d)} = 1.`, `**${good}** a plus de ${d} parts : elle dépasse 1.`],
+    hint: `Rappelle-toi : 1, c’est ${rawFrac(d, d)}. Cherche une fraction avec plus de parts.`,
+    steps: [
+      `Rappelle-toi : ${rawFrac(d, d)} = 1.`,
+      `Cherche une fraction avec plus de ${d} parts.`,
+      `Choisis **${good}** : elle dépasse 1.`,
+    ],
     targetSeconds: 15,
   };
 };
@@ -164,14 +176,18 @@ const grandeNiveau2 = (rng: Rng): QuestionDraft => {
   const other = rest === 1 ? 2 : rest - 1;
   const good = `${e} + ${rawFrac(rest, d)}`;
   return {
-    prompt: `${rawFrac(n, d)} est égale à…`,
+    prompt: `Quelle écriture est égale à ${rawFrac(n, d)} ?`,
     ...choice(rng, good, [
       { label: `${e + 1} + ${rawFrac(rest, d)}`, why: `${e + 1} unités demandent ${(e + 1) * d} parts : trop.` },
       { label: `${e} + ${rawFrac(other, d)}`, why: `Après ${e * d} parts, il en reste ${rest}, pas ${other}.` },
       { label: `${rest} + ${rawFrac(e, d)}`, why: 'Tu as échangé le nombre d’unités et les parts qui restent.' },
     ]),
     hint: `Combien de fois ${d} tient dans ${n} ?`,
-    steps: [`${n} = ${e} × ${d} + ${rest}.`, `${rawFrac(n, d)} = **${good}**.`],
+    steps: [
+      `Cherche combien de fois ${d} tient dans ${n} : ${e} fois.`,
+      `Calcule ce qui reste : ${n} − ${e * d} = ${rest}.`,
+      `Choisis **${good}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -190,7 +206,11 @@ const grandeNiveau3 = (rng: Rng): QuestionDraft => {
         [n, `${n} est le numérateur, pas le nombre d’unités.`],
       ]),
       hint: `Combien de fois ${d} tient dans ${n} ?`,
-      steps: [`${n} = ${d} × ${e} + ${rest}.`, `${rawFrac(n, d)} = **${e}** + ${rawFrac(rest, d)}.`],
+      steps: [
+        `Cherche combien de fois ${d} tient dans ${n}.`,
+        `Calcule : ${d} × ${e} = ${d * e}, et il reste ${rest}.`,
+        `Écris l’entier : **${e}**.`,
+      ],
       targetSeconds: 25,
     };
   }
@@ -203,9 +223,9 @@ const grandeNiveau3 = (rng: Rng): QuestionDraft => {
     ]),
     hint: `Transforme ${e} en parts : combien de parts dans ${e} unités ?`,
     steps: [
-      `${e} = ${rawFrac(e * d, d)}.`,
-      `${rawFrac(e * d, d)} + ${rawFrac(rest, d)} = **${rawFrac(n, d)}**.`,
-      ...memeQuantite(n, d),
+      `Transforme ${e} en parts : ${e} = ${rawFrac(e * d, d)}.`,
+      `Ajoute les parts : ${e * d} + ${rest} = ${n}.`,
+      `Écris la fraction : **${rawFrac(n, d)}**.${memeQuantite(n, d)}`,
     ],
     targetSeconds: 30,
   };
@@ -225,7 +245,12 @@ const grandeNiveau4 = (rng: Rng): QuestionDraft => {
       blanks: [trou(e), trou(rest)],
     },
     hint: `Combien de paquets de ${d} parts peux-tu faire avec ${n} parts ?`,
-    steps: [`${n} = ${d} × ${e} + ${rest}.`, `${rawFrac(n, d)} = **${e} + ${rawFrac(rest, d)}**.`],
+    steps: [
+      `Cherche combien de fois ${d} tient dans ${n}.`,
+      `Calcule : ${d} × ${e} = ${d * e}.`,
+      `Trouve le reste : ${n} − ${d * e} = ${rest}.`,
+      `Écris le résultat : **${e} + ${rawFrac(rest, d)}**.`,
+    ],
     targetSeconds: 50,
   };
 };
@@ -238,7 +263,7 @@ const grandeNiveau5 = (rng: Rng): QuestionDraft => {
   const who = rng.pick(NAMES);
   if (rng.int(0, 1) === 0) {
     return {
-      prompt: `Au goûter ${/^[AEI]/.test(who) ? 'd’' : 'de '}${who}, chaque tarte est coupée en ${d} parts égales. On mange ${e} tartes entières et ${rest} part${s(rest)}. Une tarte est l’unité : écris avec une seule fraction la quantité mangée.`,
+      prompt: `Au goûter ${/^[AEI]/.test(who) ? 'd’' : 'de '}${who}, chaque tarte est coupée en ${d} parts égales. On mange ${e} tartes entières et ${rest} part${s(rest)}. Une tarte compte pour 1. Écris avec une seule fraction la quantité mangée.`,
       answer: fraction(r(n, d)),
       traps: traps(r(n, d), [
         [r(e + rest, d), `Une tarte entière compte ${d} parts, pas 1.`],
@@ -246,15 +271,15 @@ const grandeNiveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: `Compte toutes les parts mangées. Une tarte entière, c’est ${d} parts.`,
       steps: [
-        `${e} tartes = ${e} × ${d} = ${e * d} parts. Avec ${rest} de plus : ${n} parts.`,
-        `Chaque part est ${rawFrac(1, d)} de tarte : **${rawFrac(n, d)}**.`,
-        ...memeQuantite(n, d),
+        `Calcule les parts des tartes entières : ${e} × ${d} = ${e * d}.`,
+        `Ajoute les autres parts : ${e * d} + ${rest} = ${n}.`,
+        `Écris la quantité mangée : **${rawFrac(n, d)}**.${memeQuantite(n, d)}`,
       ],
       targetSeconds: 60,
     };
   }
   return {
-    prompt: `${who} verse ${rawFrac(n, d)} L de sirop dans des bouteilles de 1 L, en remplissant chaque bouteille avant de passer à la suivante. Combien de bouteilles sont remplies à ras bord ?`,
+    prompt: `${who} verse ${rawFrac(n, d)} L de sirop dans des bouteilles de 1 L, en remplissant une bouteille avant de passer à la suivante. Combien de bouteilles sont pleines ?`,
     answer: num(e),
     traps: traps(r(e), [
       [e + 1, 'La dernière bouteille n’est pas pleine.'],
@@ -262,8 +287,9 @@ const grandeNiveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: `Combien de ${rawFrac(1, d)} L faut-il pour remplir 1 L ?`,
     steps: [
-      `1 L = ${rawFrac(d, d)} L. ${rawFrac(n, d)} = ${e} + ${rawFrac(rest, d)}.`,
-      `Les bouteilles pleines : **${e}**.`,
+      `Rappelle-toi : ${rawFrac(d, d)} L, c’est 1 L.`,
+      `Écris la quantité autrement : ${rawFrac(n, d)} = ${e} + ${rawFrac(rest, d)}.`,
+      `Compte les litres entiers : **${e}** bouteilles sont pleines.`,
     ],
     targetSeconds: 60,
   };
@@ -288,7 +314,11 @@ const comparerNiveau1 = (rng: Rng): QuestionDraft => {
     },
     ...signes(sign, why, 'Les deux bandes n’ont pas le même nombre de cases pleines.'),
     hint: 'Quelle bande a le plus de cases pleines ?',
-    steps: [why, `${rawFrac(a, d)} **${sign}** ${rawFrac(b, d)}.`],
+    steps: [
+      'Regarde les deux bandes : leurs parts ont la même taille.',
+      `Compte les cases pleines : ${a} pour A, ${b} pour B.`,
+      `Conclus : ${rawFrac(a, d)} **${sign}** ${rawFrac(b, d)}.`,
+    ],
     targetSeconds: 15,
   };
 };
@@ -310,7 +340,11 @@ const comparerNiveau2 = (rng: Rng): QuestionDraft => {
         })),
     ),
     hint: 'Même nombre de parts : lesquelles sont les plus grosses ?',
-    steps: ['Plus on partage l’unité, plus les parts sont petites.', `La plus grande est **${rawFrac(n, min)}**.`],
+    steps: [
+      `Regarde le haut : chaque fraction prend ${n} part${s(n)}.`,
+      'Compare les parts : moins on coupe, plus elles sont grandes.',
+      `Choisis le plus petit nombre du bas : **${rawFrac(n, min)}**.`,
+    ],
     targetSeconds: 30,
   };
 };
@@ -327,8 +361,9 @@ const comparerNiveau3 = (rng: Rng): QuestionDraft => {
     answer: { kind: 'order', items, correct },
     hint: 'Même dénominateur : compare les numérateurs.',
     steps: [
-      `Toutes les parts sont des ${rawFrac(1, d)} : on compare leur nombre.`,
-      `**${correct.map((i) => rawFrac(nums[i] ?? 0, d)).join(' < ')}**.`,
+      `Regarde le bas : toutes les parts sont des ${rawFrac(1, d)}.`,
+      'Compare les nombres du haut.',
+      `Range les fractions : **${correct.map((i) => rawFrac(nums[i] ?? 0, d)).join(' < ')}**.`,
     ],
     targetSeconds: 35,
   };
@@ -353,8 +388,9 @@ const comparerNiveau4 = (rng: Rng): QuestionDraft => {
     answer: { kind: 'order', items: labels, correct },
     hint: `Écris 1 et 2 avec le même dénominateur : ${rawFrac(d, d)} et ${rawFrac(2 * d, d)}.`,
     steps: [
-      `1 = ${rawFrac(d, d)} et 2 = ${rawFrac(2 * d, d)}.`,
-      `**${correct.map((i) => shown[i]?.label).join(' < ')}**.`,
+      `Écris les entiers en fractions : 1 = ${rawFrac(d, d)} et 2 = ${rawFrac(2 * d, d)}.`,
+      'Compare ensuite les nombres du haut.',
+      `Range les nombres : **${correct.map((i) => shown[i]?.label).join(' < ')}**.`,
     ],
     targetSeconds: 60,
   };
@@ -378,18 +414,16 @@ const comparerNiveau5 = (rng: Rng): QuestionDraft => {
   while (shown.every((x, i) => x.rank === 3 - i)) shown = rng.shuffle(portions);
   // De la plus grande part à la plus petite.
   const correct = shown.map((_, i) => i).sort((i, j) => (shown[j]?.rank ?? 0) - (shown[i]?.rank ?? 0));
-  const phrases = shown
-    .map((x, i) => `${names[i]} mange ${x.rank === 3 ? 'toute la sienne' : `${x.part} de la sienne`}`)
-    .join(', ');
+  const phrases = shown.map((x, i) => `${names[i]} mange ${x.rank === 3 ? 'toute la sienne' : x.part}`).join(', ');
   return {
-    prompt: `Chacun a sa tablette de chocolat, toutes identiques. ${phrases}. Range les enfants, de celui qui mange le plus à celui qui mange le moins.`,
+    prompt: `Chacun a une tablette de chocolat identique. ${phrases}. Range les enfants, de la plus grande part mangée à la plus petite.`,
     answer: { kind: 'order', items: [...names], correct },
     hint: 'La tablette entière vaut 1. Compare d’abord les fractions de même dénominateur, puis celles de même numérateur.',
     steps: [
-      `La tablette entière vaut 1 = ${rawFrac(d, d)} : c’est la plus grande part.`,
-      `Même dénominateur : le plus grand numérateur donne la plus grande part, donc ${grande} > ${moyenne}.`,
-      `Même numérateur : le plus petit dénominateur donne la plus grande part, donc ${moyenne} > ${petite}.`,
-      `**${correct.map((i) => `${names[i]} (${shown[i]?.part})`).join(', puis ')}**.`,
+      `Compare ${grande} et ${moyenne} : même dénominateur, donc ${grande} > ${moyenne}.`,
+      `Compare ${moyenne} et ${petite} : les parts en ${d} sont plus grosses.`,
+      'Place la tablette entière en premier : elle vaut 1.',
+      `Range les enfants : **${correct.map((i) => `${names[i]} (${shown[i]?.part})`).join(' ; ')}**.`,
     ],
     targetSeconds: 70,
   };
@@ -408,7 +442,11 @@ const addNiveau1 = (rng: Rng): QuestionDraft => {
       { label: rawFrac(a + b + 1, d), why: `Recompte les parts : ${a} + ${b} = ${a + b}.` },
     ]),
     hint: `Ajoute les parts : des ${rawFrac(1, d)} plus des ${rawFrac(1, d)}.`,
-    steps: [`${a} + ${b} = ${a + b} parts, de même taille.`, `**${rawFrac(a + b, d)}**.`],
+    steps: [
+      `Regarde le bas : les deux fractions ont ${d}.`,
+      `Ajoute les nombres du haut : ${a} + ${b} = ${a + b}.`,
+      `Garde ${d} en bas : **${rawFrac(a + b, d)}**.`,
+    ],
     targetSeconds: 15,
   };
 };
@@ -417,7 +455,8 @@ const addNiveau2 = (rng: Rng): QuestionDraft => {
   const d = rng.int(5, 12);
   const minus = rng.int(0, 1) === 0;
   const a = rng.int(3, d - 1);
-  const b = rng.int(1, a - 1);
+  // a = 3 × b donnerait deux propositions de même valeur dans une addition.
+  const b = rng.pick(Array.from({ length: a - 1 }, (_, i) => i + 1).filter((x) => a !== 3 * x));
   const res = minus ? a - b : a + b;
   const other = minus ? a + b : a - b;
   const op = minus ? '−' : '+';
@@ -432,7 +471,11 @@ const addNiveau2 = (rng: Rng): QuestionDraft => {
       { label: rawFrac(res + 1, d), why: 'Recompte les parts avec les numérateurs.' },
     ]),
     hint: 'Calcule avec les numérateurs et garde le dénominateur.',
-    steps: [`${a} ${op} ${b} = ${res}, et on garde ${d}.`, `**${rawFrac(res, d)}**.`],
+    steps: [
+      `Regarde le signe : c’est une ${minus ? 'soustraction' : 'addition'}.`,
+      `Calcule en haut : ${a} ${op} ${b} = ${res}.`,
+      `Garde ${d} en bas : **${rawFrac(res, d)}**.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -452,7 +495,11 @@ const addNiveau3 = (rng: Rng): QuestionDraft => {
       [r(Math.abs(minus ? a + b : a - b), d), `Regarde bien le signe ${op}.`],
     ]),
     hint: 'Même dénominateur : calcule avec les numérateurs.',
-    steps: [`${a} ${op} ${b} = ${res}, et on garde ${d}.`, `**${rawFrac(res, d)}**.`, ...memeQuantite(res, d)],
+    steps: [
+      `Regarde le signe : c’est une ${minus ? 'soustraction' : 'addition'}.`,
+      `Calcule en haut : ${a} ${op} ${b} = ${res}.`,
+      `Garde ${d} en bas : **${rawFrac(res, d)}**.${memeQuantite(res, d)}`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -471,7 +518,11 @@ const addNiveau4 = (rng: Rng): QuestionDraft => {
         [c, `${c} est le numérateur du total : une partie est déjà là.`],
       ]),
       hint: `De ${a} à ${c}, combien de parts faut-il ajouter ?`,
-      steps: [`On cherche ce qui manque : ${c} − ${a} = ${res}.`, `Le numérateur est **${res}**.`],
+      steps: [
+        `Pars de ${a} parts. Cherche comment arriver à ${c} parts.`,
+        `Soustrais : ${c} − ${a} = ${res}.`,
+        `Écris le numérateur qui manque : **${res}**.`,
+      ],
       targetSeconds: 35,
     };
   }
@@ -485,9 +536,9 @@ const addNiveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: `Écris 1 sous la forme d’une fraction de dénominateur ${d}.`,
     steps: [
-      `1 = ${rawFrac(d, d)}.`,
-      `${rawFrac(d, d)} − ${rawFrac(a, d)} = **${rawFrac(res, d)}**.`,
-      ...memeQuantite(res, d),
+      `Écris 1 autrement : 1 = ${rawFrac(d, d)}.`,
+      `Soustrais en haut : ${d} − ${a} = ${res}.`,
+      `Garde ${d} en bas : **${rawFrac(res, d)}**.${memeQuantite(res, d)}`,
     ],
     targetSeconds: 35,
   };
@@ -509,10 +560,9 @@ const addNiveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: `Écris ${litres} L avec le dénominateur ${d}, puis retire ce qui est bu.`,
     steps: [
-      `Bu : ${rawFrac(a, d)} + ${rawFrac(b, d)} = ${rawFrac(a + b, d)} L.`,
-      `${litres} L = ${rawFrac(litres * d, d)} L.`,
-      `${rawFrac(litres * d, d)} − ${rawFrac(a + b, d)} = **${rawFrac(res, d)} L**.`,
-      ...memeQuantite(res, d),
+      `Ajoute le jus bu : ${rawFrac(a, d)} + ${rawFrac(b, d)} = ${rawFrac(a + b, d)} L.`,
+      `Écris le jus du départ : ${litres} L = ${rawFrac(litres * d, d)} L.`,
+      `Soustrais : ${rawFrac(litres * d, d)} − ${rawFrac(a + b, d)} = **${rawFrac(res, d)} L**.${memeQuantite(res, d)}`,
     ],
     targetSeconds: 70,
   };
@@ -521,11 +571,11 @@ const addNiveau5 = (rng: Rng): QuestionDraft => {
 // ——— Fraction d'une quantité (fractions unitaires) ———
 
 const NOMS_UNITAIRES: Readonly<Record<number, string>> = {
-  2: 'La moitié',
-  3: 'Un tiers',
-  4: 'Un quart',
-  5: 'Un cinquième',
-  10: 'Un dixième',
+  2: 'la moitié',
+  3: 'un tiers',
+  4: 'un quart',
+  5: 'un cinquième',
+  10: 'un dixième',
 };
 
 const quantiteQcm = (rng: Rng, level: 1 | 2): QuestionDraft => {
@@ -542,10 +592,14 @@ const quantiteQcm = (rng: Rng, level: 1 | 2): QuestionDraft => {
   ].filter((w, i, all) => w.label !== String(part) && all.findIndex((x) => x.label === w.label) === i);
   const nom = NOMS_UNITAIRES[d] ?? rawFrac(1, d);
   return {
-    prompt: `${nom} de ${total} ${what}, ça fait combien ${what.startsWith('i') ? 'd’' : 'de '}${what} ?`,
+    prompt: `Combien ${what.startsWith('i') ? 'd’' : 'de '}${what} y a-t-il dans ${nom} de ${total} ${what} ?`,
     ...choice(rng, String(part), wrong.slice(0, level + 1)),
     hint: `Partage les ${total} ${what} en ${d} tas égaux.`,
-    steps: [`On partage en ${d} : ${total} ÷ ${d} = ${part}.`, `**${part}** ${what}.`],
+    steps: [
+      `Partage les ${total} ${what} en ${d} tas égaux.`,
+      `Calcule un tas : ${total} ÷ ${d} = ${part}.`,
+      `Prends un seul tas : **${part}** ${what}.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -563,15 +617,19 @@ const quantiteNiveau3 = (rng: Rng): QuestionDraft => {
       [total - d, `Prendre ${rawFrac(1, d)}, ce n’est pas retirer ${d}.`],
     ]),
     hint: `Partage ${total} en ${d} parts égales.`,
-    steps: [`${total} ÷ ${d} = ${part}, car ${d} × ${part} = ${total}.`, `**${part}**.`],
+    steps: [
+      `Regarde le nombre du bas. Partage ${total} en ${d} parts égales.`,
+      `Calcule : ${total} ÷ ${d} = ${part}.`,
+      `Vérifie : ${d} × ${part} = ${total}. La réponse est **${part}**.`,
+    ],
     targetSeconds: 20,
   };
 };
 
 const GRANDEURS = [
-  { quoi: 'Un parcours mesure', unit: 'm', mot: 'mètres' },
-  { quoi: 'Un paquet de farine pèse', unit: 'g', mot: 'grammes' },
-  { quoi: 'Une cuve contient', unit: 'L', mot: 'litres' },
+  { quoi: 'Un parcours mesure', unit: 'm', mot: 'mètres', de: 'ce parcours' },
+  { quoi: 'Un sac de farine pèse', unit: 'g', mot: 'grammes', de: 'cette farine' },
+  { quoi: 'Une cuve contient', unit: 'L', mot: 'litres', de: 'cette eau' },
 ] as const;
 
 const quantiteNiveau4 = (rng: Rng): QuestionDraft => {
@@ -580,14 +638,18 @@ const quantiteNiveau4 = (rng: Rng): QuestionDraft => {
   const total = d * part;
   const g = rng.pick(GRANDEURS);
   return {
-    prompt: `${g.quoi} ${total} ${g.unit}. Combien vaut ${rawFrac(1, d)} de cette quantité, en ${g.mot} ?`,
+    prompt: `${g.quoi} ${total} ${g.unit}${g.unit === 'L' ? ' d’eau' : ''}. Calcule ${rawFrac(1, d)} de ${g.de}, en ${g.mot}.`,
     answer: num(part, g.unit),
     traps: traps(r(part), [
       [total - part, 'Tu as trouvé tout le reste, pas une seule part.'],
       [total - d, `On ne retire pas ${d} : on partage en ${d}.`],
     ]),
     hint: `Partage ${total} en ${d} parts égales.`,
-    steps: [`${total} ÷ ${d} = ${part}.`, `**${part} ${g.unit}**.`],
+    steps: [
+      `Partage ${total} ${g.unit} en ${d} parts égales.`,
+      `Calcule une part : ${total} ÷ ${d} = ${part}.`,
+      `Écris la réponse avec l’unité : **${part} ${g.unit}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -599,7 +661,7 @@ const quantiteNiveau5 = (rng: Rng): QuestionDraft => {
   const [a, b] = [total / d, total / e];
   const res = total - a - b;
   return {
-    prompt: `${x} a ${total} images et en donne ${rawFrac(1, d)} à ${y}, puis ${rawFrac(1, e)} à ${z}. Les deux fractions portent sur les ${total} images. Combien d’images garde ${x} ?`,
+    prompt: `${x} a ${total} images et en donne ${rawFrac(1, d)} à ${y}, puis ${rawFrac(1, e)} à ${z}. Chaque fraction se calcule sur les ${total} images du départ. Combien d’images garde ${x} ?`,
     answer: num(res),
     traps: traps(r(res), [
       [a + b, 'Ça, ce sont les images données.'],
@@ -607,8 +669,9 @@ const quantiteNiveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Calcule chaque cadeau, puis retire les deux du total.',
     steps: [
-      `${rawFrac(1, d)} de ${total} = ${a} et ${rawFrac(1, e)} de ${total} = ${b}.`,
-      `${total} − ${a} − ${b} = **${res}**.`,
+      `Calcule le premier cadeau : ${total} ÷ ${d} = ${a}.`,
+      `Calcule le second cadeau : ${total} ÷ ${e} = ${b}.`,
+      `Soustrais les cadeaux : ${total} − ${a} − ${b} = **${res}**.`,
     ],
     targetSeconds: 70,
   };
@@ -617,57 +680,64 @@ const quantiteNiveau5 = (rng: Rng): QuestionDraft => {
 /** Les cinq notions du chapitre, avec les identifiants d'origine. */
 export function fractionsCm1({ S, id }: Contexte): readonly Skill[] {
   const N = cinqNiveaux(S);
+  // Énoncés ou propositions revus lors de la repasse.
+  const revue: typeof N = (...args) => ({ ...N(...args), version: 3 });
   return [
     N(
       id('lire-fraction'),
       'Lire et représenter une fraction',
       'Savoir interpréter, représenter, écrire et lire des fractions',
       [
-        'Dans la **fraction** {3/8}, le **dénominateur** 8 dit en combien de parts égales on coupe.',
-        'Le **numérateur** 3 dit combien on en prend : on lit « trois huitièmes ».',
+        'Dans la **fraction** {3/8}, le **dénominateur** est 8.',
+        'Il dit en combien de parts égales on coupe.',
+        'Le **numérateur** 3 dit combien on en prend : « trois huitièmes ».',
       ],
       parNiveau([lireNiveau1, lireNiveau2, lireNiveau3, lireNiveau4, lireNiveau5]),
       { mental: true },
     ),
-    N(
+    revue(
       id('fraction-entier'),
       'Fraction plus grande que 1',
       'Savoir écrire une fraction supérieure à 1 comme la somme d’un entier et d’une fraction inférieure à 1 » ; « Savoir écrire la somme d’un entier et d’une fraction inférieure à 1 comme une unique fraction',
       [
         'Si le **numérateur** dépasse le **dénominateur**, la **fraction** dépasse 1.',
-        '{7/4} = {4/4} + {3/4} = 1 + {3/4}.',
+        'Prends {7/4} : avec {4/4}, tu as déjà 1.',
+        'Ainsi, {7/4} = 1 + {3/4}.',
       ],
       parNiveau([grandeNiveau1, grandeNiveau2, grandeNiveau3, grandeNiveau4, grandeNiveau5]),
       { mental: true },
     ),
-    N(
+    revue(
       id('comparer-fractions'),
       'Comparer des fractions',
       'Comparer des fractions',
       [
-        'Même **dénominateur** : le plus grand **numérateur** gagne ({5/8} > {3/8}).',
-        'Même numérateur : le plus petit dénominateur gagne ({1/3} > {1/5}, des parts plus grosses).',
+        'Avec le même **dénominateur**, le plus grand **numérateur** gagne : {5/8} > {3/8}.',
+        'Avec le même numérateur, le plus petit dénominateur gagne.',
+        'Ainsi, {1/3} > {1/5} : les tiers sont plus gros.',
       ],
       parNiveau([comparerNiveau1, comparerNiveau2, comparerNiveau3, comparerNiveau4, comparerNiveau5]),
       { mental: true },
     ),
-    N(
+    revue(
       id('additionner-fractions'),
       'Additionner et soustraire des fractions',
       'Additionner et soustraire des fractions',
       [
-        'Même **dénominateur** : calcule avec les **numérateurs** et garde le dénominateur.',
-        '{2/7} + {3/7} = {5/7} : des septièmes plus des septièmes.',
+        'Avec le même **dénominateur**, calcule seulement les **numérateurs**.',
+        'Garde ensuite le dénominateur.',
+        'Ainsi, {2/7} + {3/7} = {5/7}.',
       ],
       parNiveau([addNiveau1, addNiveau2, addNiveau3, addNiveau4, addNiveau5]),
       { mental: true },
     ),
-    N(
+    revue(
       id('fraction-quantite'),
       'Fraction d’une quantité',
       'Déterminer une fraction d’une quantité ou d’une grandeur',
       [
-        'Un tiers de 12 billes : on partage 12 en 3 tas égaux, 12 ÷ 3 = 4 billes.',
+        'Pour un tiers de 12 billes, fais 3 tas égaux.',
+        'Calcule 12 ÷ 3 = 4 : un tas contient 4 billes.',
         'Le **dénominateur** de la **fraction** donne le nombre de tas.',
       ],
       parNiveau([
