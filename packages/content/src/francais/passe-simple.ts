@@ -1,6 +1,6 @@
 import { choice } from '../build.ts';
 import type { Rng } from '../rng.ts';
-import type { Level, QuestionDraft, Rich, Skill } from '../types.ts';
+import type { Level, QuestionDraft, Rich, Sens, Skill } from '../types.ts';
 import { appariement, at, document, lowerFirst, pickN, textTraps } from './outils.ts';
 import { PERSONNES, SUJETS, SUJETS_GROUPES, avecSujet, type Personne, type Sujet } from './present.donnees.ts';
 import { conjugue, type VerbeTemps } from './temps.donnees.ts';
@@ -14,6 +14,7 @@ import {
   FINS_PS,
   HUIT_IRREGULIERS,
   IR_DEUXIEME,
+  SENS_PASSE_SIMPLE,
   VERBES_IMPARFAIT,
   VOYELLE_FAUTIVE,
   faitPasseSimple,
@@ -69,11 +70,19 @@ const NOM_MODELE: Record<Modele, string> = {
 const regle = (v: VerbePs, p: Personne): string =>
   `Avec « ${PRONOMS[p]} », le passé simple du verbe « ${v} » finit par -${FINALES[modele(v)][p]}.`;
 
-/** Sujet groupe nominal : le pronom qui le remplace. */
-const remplacer = (s: Sujet): readonly Rich[] => {
+/** Le radical d'une forme du passé simple : ce qui reste quand on enlève la terminaison. */
+const radical = (v: VerbePs, p: Personne): string => passeSimple(v, p).slice(0, -FINALES[modele(v)][p].length);
+
+/** Bulle « trouve le sujet » : un nom ou un groupe de noms se remplace par un pronom. */
+const bulleSujet = (s: Sujet): Rich => {
+  const trouve = `Trouve le sujet, « ${s.texte} ».`;
+  if (s.texte.toLowerCase() === s.personne) return trouve;
   const groupe = SUJETS_GROUPES.find((x) => x.texte === s.texte);
-  return groupe ? [`« ${s.texte} », c’est comme « ${groupe.pronom} ».`] : [];
+  return `${trouve} Pense à « ${groupe?.pronom ?? PRONOMS[s.personne]} ».`;
 };
+
+const bulleForme = (v: VerbePs, p: Personne): Rich =>
+  `Ajoute « -${FINALES[modele(v)][p]} » au radical « ${radical(v, p)} » du verbe « ${v} ».`;
 
 const voyelle = /^[aàâeéèêiîoôuûh]/;
 /** « Je … » devant une forme qui commence par une voyelle s'écrirait « J’ » : on évite le trou ambigu. */
@@ -141,15 +150,16 @@ function fausses(bon: string, list: readonly Piege[]) {
   return list.filter(([f]) => !vues.has(f) && vues.add(f)).map(([label, why]) => ({ label, why }));
 }
 
-const etapesForme = (v: VerbePs, s: Sujet, bon: string, debut: readonly Rich[] = []): Rich[] => [
-  ...debut,
-  ...remplacer(s),
-  regle(v, s.personne),
-  `On écrit **${phrase(s, v, bon)}**`,
+/** Trois ou quatre bulles : le sujet, un conseil éventuel, la terminaison, puis la réponse. */
+const etapesForme = (v: VerbePs, s: Sujet, bon: string, conseil: readonly Rich[] = []): Rich[] => [
+  bulleSujet(s),
+  ...conseil,
+  bulleForme(v, s.personne),
+  `Écris : **${phrase(s, v, bon)}**`,
 ];
 
 /** QCM : compléter une phrase au passé simple (trois propositions fausses). */
-function completer(rng: Rng, v: VerbePs, s: Sujet, hint: string, debut: readonly Rich[] = []) {
+function completer(rng: Rng, v: VerbePs, s: Sujet, hint: string) {
   const bon = passeSimple(v, s.personne);
   const { forts, autres } = pieges(v, s.personne);
   const { answer, traps } = choice(rng, bon, fausses(bon, [...forts, ...rng.shuffle(autres)]).slice(0, 3));
@@ -158,12 +168,12 @@ function completer(rng: Rng, v: VerbePs, s: Sujet, hint: string, debut: readonly
     answer,
     traps,
     hint,
-    steps: etapesForme(v, s, bon, debut),
+    steps: etapesForme(v, s, bon),
   } satisfies QuestionDraft;
 }
 
 /** Saisie : écrire le verbe au passé simple (seul ou avec son sujet). */
-function ecrire(v: VerbePs, s: Sujet, hint: string, debut: readonly Rich[] = []): QuestionDraft {
+function ecrire(v: VerbePs, s: Sujet, hint: string, conseil: readonly Rich[] = []): QuestionDraft {
   const bon = passeSimple(v, s.personne);
   const accepted = [bon, avecSujet(s.texte, bon)];
   const { forts, autres } = pieges(v, s.personne);
@@ -172,12 +182,12 @@ function ecrire(v: VerbePs, s: Sujet, hint: string, debut: readonly Rich[] = [])
     answer: { kind: 'text', accepted },
     traps: textTraps(accepted, [...forts, ...autres]),
     hint,
-    steps: etapesForme(v, s, bon, debut),
+    steps: etapesForme(v, s, bon, conseil),
   };
 }
 
 /** QCM à trois phrases très différentes : passé simple, présent ou futur. */
-function quellePhrase(rng: Rng, v: VerbePs & VerbeTemps, s: Sujet, hint: string, debut: Rich): QuestionDraft {
+function quellePhrase(rng: Rng, v: VerbePs & VerbeTemps, s: Sujet, hint: string): QuestionDraft {
   const p = s.personne;
   const bon = phrase(s, v, passeSimple(v, p));
   const { answer, traps } = choice(rng, bon, [
@@ -189,12 +199,16 @@ function quellePhrase(rng: Rng, v: VerbePs & VerbeTemps, s: Sujet, hint: string,
     answer,
     traps,
     hint,
-    steps: [debut, regle(v, p), `La phrase au passé simple : **${bon}**`],
+    steps: [
+      'Cherche un temps du passé écrit en un seul mot.',
+      `Repère la terminaison « -${FINALES[modele(v)][p]} » du verbe « ${v} ».`,
+      `Choisis cette phrase : **${bon}**`,
+    ],
   };
 }
 
 /** QCM à trois formes : passé simple, imparfait ou futur du même verbe. */
-function quelleForme(rng: Rng, v: VerbePs & VerbeTemps, s: Sujet, hint: string, debut: Rich): QuestionDraft {
+function quelleForme(rng: Rng, v: VerbePs & VerbeTemps, s: Sujet, hint: string): QuestionDraft {
   const p = s.personne;
   const bon = passeSimple(v, p);
   const imp = imparfait(v, p);
@@ -208,9 +222,17 @@ function quelleForme(rng: Rng, v: VerbePs & VerbeTemps, s: Sujet, hint: string, 
     answer,
     traps,
     hint,
-    steps: etapesForme(v, s, bon, [debut]),
+    steps: [
+      'Écarte la forme de l’imparfait et la forme du futur.',
+      bulleForme(v, p),
+      `Choisis : **${phrase(s, v, bon)}**`,
+    ],
   };
 }
+
+/** Les sujets d'un récit, ligne par ligne, chacun ramené à son pronom. */
+const sujetsDesLignes = (personnes: readonly Personne[]): Rich =>
+  `Trouve chaque sujet : ${personnes.map((p, i) => `ligne ${i + 1}, « ${PRONOMS[p]} »`).join(' ; ')}.`;
 
 /** Texte à trous : un verbe à l'infinitif entre parenthèses par ligne. */
 function recit(
@@ -218,10 +240,11 @@ function recit(
   titre: string,
   lignes: readonly { readonly s: Sujet; readonly v: VerbePs }[],
   hint: string,
-  debut: Rich,
+  conseil: readonly Rich[] = [],
 ): QuestionDraft {
   const debuts = pickN(rng, DEBUTS_RECIT, lignes.length);
   const bonnes = lignes.map(({ s, v }) => passeSimple(v, s.personne));
+  const formes = lignes.map(({ s, v }) => `${radical(v, s.personne)} + -${FINALES[modele(v)][s.personne]}`);
   return {
     prompt: 'Lis le récit. Écris au passé simple le verbe entre parenthèses, ligne par ligne.',
     figure: document(
@@ -235,9 +258,10 @@ function recit(
     },
     hint,
     steps: [
-      debut,
-      ...lignes.map(({ s, v }, i) => `Ligne ${i + 1} : ${[...remplacer(s), regle(v, s.personne)].join(' ')}`),
-      `Réponses : **${bonnes.join(', ')}**.`,
+      sujetsDesLignes(lignes.map(({ s }) => s.personne)),
+      `Ajoute la terminaison au radical : ${formes.join(' ; ')}.`,
+      ...conseil,
+      `Écris dans l’ordre : **${bonnes.join(', ')}**.`,
     ],
   };
 }
@@ -252,31 +276,30 @@ const pluriel = (s: Sujet) => s.personne === 'nous' || s.personne === 'vous' || 
 
 // ───────────────────────── 1. Premier groupe ─────────────────────────
 
-const DEF_1 = 'Au passé simple, les verbes en -er finissent par -ai, -as, -a, -âmes, -âtes, -èrent.';
-const INDICE_1 = 'Repère le sujet. Quelle fin du modèle « je chantai » va avec lui ?';
+const INDICE_1 = 'Trouve le sujet. Quelle terminaison des verbes en -er va avec lui ?';
 
 function premierGroupeDraft(rng: Rng, level: Level): QuestionDraft {
   const regulier = () => rng.pick(ER_REGULIERS);
   switch (level) {
     case 1: {
       const v = rng.pick(ER_REGULIERS.filter(imparfaitOk));
-      return quellePhrase(rng, v, rng.pick(SUJETS), 'Le passé simple raconte au passé, en un seul mot.', DEF_1);
+      return quellePhrase(rng, v, rng.pick(SUJETS), 'Cherche un passé écrit en un seul mot.');
     }
     case 2: {
       const v = regulier();
-      return completer(rng, v, rng.pick(SUJETS.filter(sansElision(v))), INDICE_1, [DEF_1]);
+      return completer(rng, v, rng.pick(SUJETS.filter(sansElision(v))), INDICE_1);
     }
     case 3: {
       const v = regulier();
-      return ecrire(v, rng.pick(SUJETS.filter(sansElision(v))), INDICE_1, [DEF_1]);
+      return ecrire(v, rng.pick(SUJETS.filter(sansElision(v))), INDICE_1);
     }
     case 4: {
       const v = rng.pick(ER_VARIANTES);
       const s = rng.pick([...SUJETS_GROUPES, ...SUJETS.filter(sansElision(v))]);
       const son = ER_GER.includes(v)
-        ? 'Devant a ou â, on garde un e après le g ; devant è, non.'
-        : 'Devant a ou â, le c prend une cédille ; devant è, non.';
-      return ecrire(v, s, 'Dis le verbe à voix haute : le son du g ou du c doit rester le même.', [DEF_1, son]);
+        ? 'Garde le son du g. Ajoute un e devant a ou â seulement.'
+        : 'Garde le son du c. Ajoute une cédille devant a ou â seulement.';
+      return ecrire(v, s, 'Dis le verbe à voix haute : le son du g ou du c reste le même.', [son]);
     }
     default: {
       const verbes = rng.shuffle([...pickN(rng, ER_REGULIERS, 2), ...pickN(rng, ER_VARIANTES, 2)]);
@@ -285,8 +308,8 @@ function premierGroupeDraft(rng: Rng, level: Level): QuestionDraft {
         rng,
         'Journal de la colonie',
         verbes.map((v, i) => ({ v, s: at(sujets, i) })),
-        'Sur chaque ligne, trouve le sujet, puis la bonne fin. Attention au g et au c !',
-        `${DEF_1} Devant a ou â, garde le son : un e après le g, une cédille sous le c. Devant è, non.`,
+        'Sur chaque ligne, trouve le sujet, puis la terminaison. Attention au g et au c !',
+        ['Vérifie que le g et le c gardent le même son.'],
       );
     }
   }
@@ -294,8 +317,7 @@ function premierGroupeDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 2. Deuxième groupe ─────────────────────────
 
-const DEF_2 = 'Au passé simple, les verbes en -ir du 2e groupe finissent par -is, -is, -it, -îmes, -îtes, -irent.';
-const INDICE_2 = 'Pense à « ils finirent » : pas de -iss- au passé simple.';
+const INDICE_2 = 'Trouve le sujet, puis sa terminaison. N’ajoute pas -iss-.';
 
 function deuxiemeGroupeDraft(rng: Rng, level: Level): QuestionDraft {
   const plurielsPronoms = SUJETS.filter(pluriel);
@@ -306,17 +328,16 @@ function deuxiemeGroupeDraft(rng: Rng, level: Level): QuestionDraft {
         rng,
         v,
         rng.pick(plurielsPronoms),
-        'Écarte la forme avec -iss- (présent) et celle qui parle de plus tard (futur).',
-        DEF_2,
+        'Écarte la forme avec -iss- (présent). Écarte aussi celle qui parle de plus tard.',
       );
     }
     case 2: {
       const v = rng.pick(IR_DEUXIEME);
-      return completer(rng, v, rng.pick(plurielsPronoms.filter(sansElision(v))), INDICE_2, [DEF_2]);
+      return completer(rng, v, rng.pick(plurielsPronoms.filter(sansElision(v))), INDICE_2);
     }
     case 3: {
       const v = rng.pick(IR_DEUXIEME);
-      return ecrire(v, rng.pick(SUJETS.filter(sansElision(v))), INDICE_2, [DEF_2]);
+      return ecrire(v, rng.pick(SUJETS.filter(sansElision(v))), INDICE_2);
     }
     case 4: {
       const v = rng.pick(IR_DEUXIEME);
@@ -324,7 +345,6 @@ function deuxiemeGroupeDraft(rng: Rng, level: Level): QuestionDraft {
         v,
         rng.pick(SUJETS_GROUPES),
         'Remplace le sujet par un pronom. Avec nous et vous, pense à l’accent !',
-        [DEF_2, 'Avec nous et vous, un accent circonflexe sur le i.'],
       );
     }
     default: {
@@ -334,8 +354,7 @@ function deuxiemeGroupeDraft(rng: Rng, level: Level): QuestionDraft {
         rng,
         'La grande course',
         verbes.map((v, i) => ({ v, s: at(sujets, i) })),
-        'Regarde d’abord l’infinitif : -er ou -ir ? Les fins ne sont pas les mêmes.',
-        `${DEF_1} ${DEF_2}`,
+        'Regarde d’abord l’infinitif : -er ou -ir ? Les terminaisons changent.',
       );
     }
   }
@@ -343,8 +362,7 @@ function deuxiemeGroupeDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 3. Être et avoir ─────────────────────────
 
-const DEF_3 = 'Être : je fus, il fut, ils furent. Avoir : j’eus, il eut, ils eurent.';
-const INDICE_3 = 'Être fait « fu- », avoir fait « eu- ». Ajoute la fin qui va avec le sujet.';
+const INDICE_3 = 'Pense aux terminaisons avec un u. Laquelle va avec ce sujet ?';
 
 function etreAvoirDraft(rng: Rng, level: Level): QuestionDraft {
   const v = rng.pick(ETRE_AVOIR) as VerbePs & VerbeTemps;
@@ -354,13 +372,12 @@ function etreAvoirDraft(rng: Rng, level: Level): QuestionDraft {
         rng,
         v,
         rng.pick(SANS_JE),
-        'Écarte la forme en -ais, -ait, -ions (imparfait) et celle qui parle de plus tard (futur).',
-        DEF_3,
+        'Écarte la forme de l’imparfait. Écarte aussi celle qui parle de plus tard.',
       );
     case 2:
-      return completer(rng, v, rng.pick(SUJETS.filter(sansElision(v))), INDICE_3, [DEF_3]);
+      return completer(rng, v, rng.pick(SUJETS.filter(sansElision(v))), INDICE_3);
     case 3:
-      return ecrire(v, rng.pick(SUJETS.filter(sansElision(v))), INDICE_3, [DEF_3]);
+      return ecrire(v, rng.pick(SUJETS.filter(sansElision(v))), INDICE_3);
     case 4: {
       // « je » et « tu » ont la même forme : un seul des deux. Pas de « Je » devant « eus » (on écrit « J’eus »).
       const premier: Personne = v === 'avoir' ? 'tu' : rng.pick(['je', 'tu'] as const);
@@ -373,10 +390,9 @@ function etreAvoirDraft(rng: Rng, level: Level): QuestionDraft {
         answer: { kind: 'match', left: sujets.map((s) => s.texte), right, pairs },
         hint: 'Commence par « nous » et « vous » : ils ont un accent circonflexe.',
         steps: [
-          DEF_3,
-          ...sujets.flatMap(remplacer),
-          'Avec nous et vous, un accent circonflexe sur le u.',
-          `Réponses : **${sujets.map((s, i) => `${s.texte} ${at(formes, i)}`).join(', ')}**.`,
+          `Prends le radical « ${radical(v, 'il')} » du verbe « ${v} ». Remplace chaque groupe de noms par un pronom.`,
+          `Ajoute la terminaison : ${personnes.map((p) => `${PRONOMS[p]}, -${FINALES.u[p]}`).join(' ; ')}.`,
+          `Associe ainsi : **${sujets.map((s, i) => `${s.texte} ${at(formes, i)}`).join(' ; ')}**.`,
         ],
       };
     }
@@ -388,7 +404,6 @@ function etreAvoirDraft(rng: Rng, level: Level): QuestionDraft {
         'Une nuit dans la tempête',
         verbes.map((x, i) => ({ v: x, s: at(sujets, i) })),
         'Être ou avoir ? Lis l’infinitif. Puis trouve le sujet.',
-        DEF_3,
       );
     }
   }
@@ -396,15 +411,14 @@ function etreAvoirDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 4. Les huit verbes irréguliers ─────────────────────────
 
-const DEF_4 = 'Faire, aller, dire, venir, pouvoir, voir, vouloir, prendre : leur passé simple s’apprend par cœur.';
-const INDICE_4 = 'Ce verbe change de radical. Pense à sa forme avec « il », puis change la fin.';
+const INDICE_4 = 'Ce verbe change souvent de radical. Sa terminaison a un a, un i ou un u ?';
 
 function irreguliersDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
     case 1: {
       const v = rng.pick(HUIT_IRREGULIERS) as VerbePs & VerbeTemps;
       const s = rng.pick(SANS_JE.filter((x) => x.personne === 'il' || x.personne === 'ils'));
-      return quelleForme(rng, v, s, 'Le passé simple ne finit pas comme l’imparfait (-ais, -ait, -aient).', DEF_4);
+      return quelleForme(rng, v, s, 'Le passé simple ne finit pas comme l’imparfait (-ais, -ait, -aient).');
     }
     case 2: {
       const verbes = pickN(rng, HUIT_IRREGULIERS, 3);
@@ -415,23 +429,22 @@ function irreguliersDraft(rng: Rng, level: Level): QuestionDraft {
         answer: { kind: 'match', left: verbes, right, pairs },
         hint: 'Cherche le verbe dont tu es le plus sûr, puis élimine.',
         steps: [
-          DEF_4,
-          ...verbes.map((v) => `« ${v} » fait son passé simple ${NOM_MODELE[modele(v)]}.`),
-          `Réponses : **${verbes.map((v, i) => `${v} → ${at(formes, i)}`).join(', ')}**.`,
+          'Commence par le verbe que tu connais le mieux.',
+          `Compare les terminaisons : ${verbes.map((v) => `${v}, -${FINALES[modele(v)].il}`).join(' ; ')}.`,
+          `Associe ainsi : **${verbes.map((v, i) => `${v} → ${at(formes, i)}`).join(' ; ')}**.`,
         ],
       };
     }
     case 3: {
       const v = rng.pick(HUIT_IRREGULIERS);
       const s = rng.pick(SUJETS.filter((x) => !pluriel(x) || x.personne === 'ils').filter(sansElision(v)));
-      return ecrire(v, s, INDICE_4, [DEF_4]);
+      return ecrire(v, s, INDICE_4);
     }
     case 4: {
       const v = rng.pick(HUIT_IRREGULIERS);
       const s = rng.pick([...SUJETS, ...SUJETS_GROUPES].filter((x) => x.personne === 'nous' || x.personne === 'vous'));
-      return ecrire(v, s, 'Trouve le radical du passé simple, puis la fin. N’oublie pas l’accent !', [
-        DEF_4,
-        `Avec nous et vous, un accent circonflexe : nous ${passeSimple(v, 'nous')}, vous ${passeSimple(v, 'vous')}.`,
+      return ecrire(v, s, 'Trouve le radical du passé simple, puis la terminaison. N’oublie pas l’accent !', [
+        'Pense à l’accent circonflexe, obligatoire avec nous et vous.',
       ]);
     }
     default: {
@@ -441,8 +454,7 @@ function irreguliersDraft(rng: Rng, level: Level): QuestionDraft {
         rng,
         'Le voyage du capitaine',
         verbes.map((v, i) => ({ v, s: at(sujets, i) })),
-        'Ces verbes changent de radical. Dis d’abord la forme avec « il ».',
-        `${DEF_4} ${DEF_3}`,
+        'Ces verbes changent souvent de radical. Trouve chaque sujet, puis la terminaison.',
       );
     }
   }
@@ -462,13 +474,25 @@ const formeAu = (t: Temps, v: VerbePs & VerbeTemps, p: Personne) =>
   t === 'imparfait' ? imparfait(v, p) : passeSimple(v, p);
 
 const FINS_IMPARFAIT = '-ais, -ais, -ait, -ions, -iez, -aient';
-const DEF_5 = `Imparfait : toujours ${FINS_IMPARFAIT}. La marque de temps est -ai- ou -i-.`;
-const DEF_5B = 'Passé simple : je chantai, il chanta, ils chantèrent ; il finit, ils finirent ; il fut, il prit.';
+const FINALES_IMPARFAIT: Record<Personne, string> = {
+  je: 'ais',
+  tu: 'ais',
+  il: 'ait',
+  nous: 'ions',
+  vous: 'iez',
+  ils: 'aient',
+};
 
 const pourquoiTemps = (t: Temps, f: string) =>
   t === 'imparfait'
     ? `« ${f} » finit comme l’imparfait (${FINS_IMPARFAIT}) : c’est l’imparfait.`
     : `« ${f} » ne finit pas comme l’imparfait (${FINS_IMPARFAIT}) : entre les deux temps, c’est le passé simple.`;
+
+/** « radical + terminaison » d'une forme, au temps demandé. */
+const decoupe = (t: Temps, v: VerbePs & VerbeTemps, p: Personne) => {
+  const fin = t === 'imparfait' ? FINALES_IMPARFAIT[p] : FINALES[modele(v)][p];
+  return { fin, base: formeAu(t, v, p).slice(0, -fin.length) };
+};
 
 const REGULIERS_5 = [...ER_REGULIERS, ...IR_DEUXIEME].filter(imparfaitOk);
 const DIFFICILES_5 = [...ETRE_AVOIR, ...HUIT_IRREGULIERS].filter(imparfaitOk);
@@ -486,7 +510,7 @@ function transformer(rng: Rng, verbes: readonly (VerbePs & VerbeTemps)[], sujets
     `« ${formeAu(t, v, q)} » est bien ${AU[t]}, mais ne va pas avec ce sujet.`,
   ]);
   return {
-    prompt: `Récris le verbe ${AU[t]} : « ${phrase(s, v, depart)} »`,
+    prompt: `Écris le verbe « ${v} » ${AU[t]} : « ${phrase(s, v, depart)} »`,
     answer: { kind: 'text', accepted },
     traps: textTraps(accepted, [
       [depart, `C’est la phrase de départ, ${AU[autre(t)]}. Il faut changer de temps.`],
@@ -498,13 +522,12 @@ function transformer(rng: Rng, verbes: readonly (VerbePs & VerbeTemps)[], sujets
     ]),
     hint:
       t === 'imparfait'
-        ? `L’imparfait finit toujours par ${FINS_IMPARFAIT}. Choisis la fin qui va avec le sujet.`
-        : 'Pense au modèle du verbe : il chanta, il finit, il fut ou il vint ?',
+        ? `Les terminaisons de l’imparfait : ${FINS_IMPARFAIT}. Choisis la tienne.`
+        : 'Au passé simple, la terminaison de ce verbe a un a, un i ou un u ?',
     steps: [
-      DEF_5,
-      DEF_5B,
-      t === 'imparfait' ? `« ${v} » à l’imparfait avec « ${PRONOMS[p]} » : ${bon}.` : regle(v, p),
-      `On écrit **${phrase(s, v, bon)}**`,
+      `Lis le temps demandé : ${t}. Trouve le sujet, « ${s.texte} ».`,
+      `Ajoute « -${decoupe(t, v, p).fin} » au radical « ${decoupe(t, v, p).base} » du verbe « ${v} ».`,
+      `Écris : **${phrase(s, v, bon)}**`,
     ],
   };
 }
@@ -596,7 +619,14 @@ function passeSimpleImparfaitDraft(rng: Rng, level: Level): QuestionDraft {
           { option: 2, why: `Au futur, on écrirait « ${fut} ». Ici, ça s’est passé avant.` },
         ],
         hint: 'Regarde la fin du verbe : finit-elle comme l’imparfait ?',
-        steps: [DEF_5, DEF_5B, `« ${f} » est **${t}**.`],
+        steps: [
+          `Regarde la fin du verbe « ${f} ».`,
+          t === 'imparfait'
+            ? `Repère « -${FINALES_IMPARFAIT[s.personne]} », une terminaison de l’imparfait.`
+            : `Compare avec ${FINS_IMPARFAIT}. Remarque qu’elle est différente.`,
+          'Écarte le futur : l’action n’est pas pour plus tard.',
+          `Choisis : **${t}**.`,
+        ],
       };
     }
     case 2: {
@@ -623,7 +653,13 @@ function passeSimpleImparfaitDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Compare les fins des verbes : une seule lettre peut tout changer.',
-        steps: [DEF_5, DEF_5B, `La forme ${AU[t]} : **${bon}**.`],
+        steps: [
+          'Compare la fin de chaque forme.',
+          t === 'imparfait'
+            ? `Cherche une terminaison de l’imparfait : ${FINS_IMPARFAIT}.`
+            : `Écarte les terminaisons de l’imparfait : ${FINS_IMPARFAIT}.`,
+          `Choisis la forme ${AU[t]} : **${bon}**.`,
+        ],
       };
     }
     case 3:
@@ -645,17 +681,13 @@ function passeSimpleImparfaitDraft(rng: Rng, level: Level): QuestionDraft {
           parts: [...lignes.map((_, i) => `${i === 0 ? '' : '. '}Ligne ${i + 1} : `), '.'],
           blanks: bonnes.map((b) => ({ mode: 'text' as const, accepted: [b] })),
         },
-        hint: 'Imparfait : -ais, -ait, -ions, -iez, -aient. Passé simple : pense au modèle (il chanta, il finit, il fut).',
+        hint: 'Imparfait : -ais, -ait, -ions, -iez, -aient. Passé simple : une autre terminaison.',
         steps: [
-          DEF_5,
-          DEF_5B,
-          ...lignes.map(
-            (l, i) =>
-              `Ligne ${i + 1} : le sujet va avec « ${PRONOMS[l.p]} ». ${
-                l.t === 'imparfait' ? `« ${l.v} » à l’imparfait : ${imparfait(l.v, l.p)}.` : regle(l.v, l.p)
-              }`,
-          ),
-          `Réponses : **${bonnes.join(', ')}**.`,
+          sujetsDesLignes(lignes.map((l) => l.p)),
+          `Lis le temps demandé, puis ajoute la terminaison : ${lignes
+            .map((l) => `${decoupe(l.t, l.v, l.p).base} + -${decoupe(l.t, l.v, l.p).fin}`)
+            .join(' ; ')}.`,
+          `Écris dans l’ordre : **${bonnes.join(', ')}**.`,
         ],
       };
     }
@@ -672,13 +704,17 @@ interface Notion {
   readonly faits: readonly string[];
   readonly verbes: readonly VerbePs[];
   readonly generate: Skill['generate'];
+  readonly sens: Sens;
+  /** Augmente seulement quand un énoncé ou une réponse change. */
+  readonly version?: number;
 }
 
 const skill = (n: Notion): Skill => ({
   id: n.id,
   title: n.title,
   levels: 5,
-  version: 1,
+  version: n.version ?? 1,
+  sens: [n.sens],
   lesson: {
     memo: n.memo,
     source: programme(n.factId),
@@ -692,10 +728,11 @@ export const FCM2_PASSE_SIMPLE: readonly Skill[] = [
     id: 'fcm2-passe-simple-1er-groupe',
     title: 'Le passé simple du 1er groupe',
     memo: [
-      'Le **passé simple** est un temps du passé en un seul mot. On le lit surtout dans les **récits**.',
-      'Verbes en -er : je chantai, tu chantas, il chanta, nous chantâmes, vous chantâtes, ils chantèrent.',
-      'Garde le son du g et du c : il mangea, il avança. Mais : ils mangèrent, ils avancèrent.',
+      'Le **passé simple** raconte au passé en un seul mot, souvent dans les **récits**.',
+      'Verbes en -er : ajoute -ai, -as, -a, -âmes, -âtes ou -èrent, comme je chantai.',
+      'Devant a ou â, garde le son : écris « ge » ou « ç ».',
     ],
+    sens: SENS_PASSE_SIMPLE.premierGroupe,
     factId: 'ps-a-memoriser',
     faits: ['ps-temps-simples', 'ps-chantai', 'ps-groupe-1', 'ps-recit', 'ps-cedille', 'ps-g-doux', 'ps-marques'],
     verbes: [...ER_REGULIERS, ...ER_VARIANTES],
@@ -705,10 +742,11 @@ export const FCM2_PASSE_SIMPLE: readonly Skill[] = [
     id: 'fcm2-passe-simple-2e-groupe',
     title: 'Le passé simple du 2e groupe',
     memo: [
-      'Verbes comme finir : je finis, tu finis, il finit, nous finîmes, vous finîtes, ils finirent.',
-      'Pas de -iss- au **passé simple** : « ils finirent », jamais « ils finissirent ».',
-      'Avec je, tu, il, la forme est la même qu’au **présent** : le récit t’aide à choisir.',
+      'Au **passé simple**, les verbes comme finir prennent : -is, -is, -it, -îmes, -îtes, -irent.',
+      'N’ajoute pas -iss- : on le trouve au présent et à l’imparfait.',
+      'Avec je, tu, il, la forme ressemble au **présent** : lis bien le récit.',
     ],
+    sens: SENS_PASSE_SIMPLE.deuxiemeGroupe,
     factId: 'ps-a-memoriser',
     faits: ['ps-groupe-2', 'ps-parlai-sortis', 'ps-groupe-1'],
     verbes: [...IR_DEUXIEME, ...ER_REGULIERS],
@@ -718,10 +756,11 @@ export const FCM2_PASSE_SIMPLE: readonly Skill[] = [
     id: 'fcm2-passe-simple-etre-avoir',
     title: 'Être et avoir au passé simple',
     memo: [
-      'Être : je fus, tu fus, il fut, nous fûmes, vous fûtes, ils furent.',
-      'Avoir : j’eus, tu eus, il eut, nous eûmes, vous eûtes, ils eurent.',
-      'Avec nous et vous, un **accent circonflexe** : nous fûmes, vous eûtes.',
+      'Au passé simple, le radical d’être est « f », celui d’avoir « e ».',
+      'Ajoute à ce radical : -us, -us, -ut, -ûmes, -ûtes ou -urent.',
+      'Avec nous et vous, pose un **accent circonflexe** sur le u.',
     ],
+    sens: SENS_PASSE_SIMPLE.etreAvoir,
     factId: 'ps-a-memoriser',
     faits: ['ps-plusieurs-radicaux', 'ps-temps-simples'],
     verbes: ETRE_AVOIR,
@@ -731,10 +770,11 @@ export const FCM2_PASSE_SIMPLE: readonly Skill[] = [
     id: 'fcm2-passe-simple-irreguliers',
     title: 'Les 8 verbes irréguliers au passé simple',
     memo: [
-      'Huit **verbes irréguliers** à savoir par cœur. Avec « il » : il fit, il alla, il dit, il vint.',
-      'Et aussi : il put, il vit, il voulut, il prit. Au pluriel : ils firent, ils vinrent, ils prirent.',
-      'Au passé simple, aller finit comme chanter : il alla, ils allèrent.',
+      'Apprends huit **verbes irréguliers** : leur radical change souvent.',
+      'Repère quatre terminaisons possibles avec « il » : -a, -it, -ut, -int.',
+      'Garde la même voyelle à chaque personne, sauf pour aller.',
     ],
+    sens: SENS_PASSE_SIMPLE.irreguliers,
     factId: 'ps-a-memoriser',
     faits: ['ps-aller', 'ps-plusieurs-radicaux'],
     verbes: [...HUIT_IRREGULIERS, ...ETRE_AVOIR],
@@ -744,10 +784,12 @@ export const FCM2_PASSE_SIMPLE: readonly Skill[] = [
     id: 'fcm2-passe-simple-ou-imparfait',
     title: 'Passé simple ou imparfait ?',
     memo: [
-      'Ici, on choisit entre deux temps. -ais, -ait, -ions, -iez, -aient ? C’est l’**imparfait** : il chantait.',
-      'Sinon, c’est le **passé simple** : il chanta, ils finirent, il prit, nous fûmes.',
-      'Attention : je chantai (passé simple), je chantais (imparfait). Une seule lettre change !',
+      'Les terminaisons -ais, -ais, -ait, -ions, -iez, -aient montrent l’**imparfait**.',
+      'Entre ces deux temps, une autre terminaison montre le **passé simple**.',
+      'Compare : je chantai est au passé simple, je chantais à l’imparfait.',
     ],
+    sens: SENS_PASSE_SIMPLE.ouImparfait,
+    version: 2,
     factId: 'ps-marques',
     faits: ['ps-indicatif-passe', 'ps-chantai', 'ps-imparfait-chantais', 'ps-marque-ai', 'ps-radicaux', 'ps-recit'],
     verbes: [...ER_REGULIERS, ...IR_DEUXIEME, ...ETRE_AVOIR, ...HUIT_IRREGULIERS].filter(imparfaitOk),
