@@ -205,6 +205,10 @@ const REPRISES = [
   'mcm1-comparer-fractions',
   'mcm1-additionner-fractions',
   'mcm1-fraction-quantite',
+  'fcm2-gn-expansions',
+  'fcm2-complement-du-nom',
+  'fcm2-epithete-attribut',
+  'fcm2-chaine-accord-expansions',
 ];
 
 describe('détecteur : catalogue', () => {

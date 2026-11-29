@@ -63,7 +63,7 @@ export const sourcesGnCm2 = (...ids: readonly string[]): string[] => [
 export const SENS_GN_CM2 = {
   expansions: {
     type: 'savais-tu',
-    text: 'L’expansion du nom n’est pas obligatoire : adjectif épithète ou complément du nom.',
+    text: 'Dans un groupe nominal, l’adjectif épithète et le complément du nom ne sont pas obligatoires.',
     source: GRAMMAIRE,
     citation: faitGnCm2('facultative').citation,
   },

@@ -731,7 +731,7 @@ export const FCM2_GROUPE_NOMINAL: readonly Skill[] = [
     memo: [
       'Le **complément du nom** complète un nom, le plus souvent avec une **préposition**.',
       'Exemples : un moulin à vent, un collier de perles.',
-      'Dans « Ce soir, la lune brille », « Ce soir » dit quand, sans compléter un nom.',
+      'Piège : dans « Sur le toit, un chat dort », « Sur le toit » dit où ; il ne complète pas « chat ».',
     ],
     sens: SENS_GN_CM2.complement,
     factId: 'complement-programme',
@@ -743,7 +743,7 @@ export const FCM2_GROUPE_NOMINAL: readonly Skill[] = [
     title: 'Épithète ou attribut du sujet',
     memo: [
       '**Épithète** : l’adjectif touche le nom, sans verbe, comme dans « un vent froid ».',
-      '**Attribut du sujet** : un **verbe attributif** le relie au sujet, comme « le vent est froid ».',
+      '**Attribut du sujet** : un **verbe attributif** relie l’adjectif au sujet, comme dans « le vent est froid ».',
       'Ces verbes : être, sembler, paraître, rester, devenir…',
     ],
     sens: SENS_GN_CM2.epithete,
