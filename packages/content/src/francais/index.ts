@@ -43,6 +43,8 @@ import { F5_LECTURE } from './lecture-5e.ts';
 import { F5_CULTURE } from './culture-5e.ts';
 import { F4_SUBORDINATION } from './subordination-4e.ts';
 import { F4_FONCTIONS } from './fonctions-4e.ts';
+import { F4_PAROLES } from './paroles-4e.ts';
+import { F4_TEMPS_PASSIF } from './temps-passif-4e.ts';
 
 /** Français : chapitres publiés (ADR 0034). Le lot de contenu ajoute ses chapitres ici, sans toucher à catalog.ts. */
 export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
@@ -397,5 +399,21 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'grammaire',
     title: 'Fonctions',
     skills: F4_FONCTIONS,
+  },
+  {
+    id: 'f4-paroles-registres',
+    subject: 'francais',
+    grade: '4e',
+    domain: 'grammaire',
+    title: 'Paroles rapportées et registres',
+    skills: F4_PAROLES,
+  },
+  {
+    id: 'f4-temps-passif',
+    subject: 'francais',
+    grade: '4e',
+    domain: 'conjugaison',
+    title: 'Temps composés et voix passive',
+    skills: F4_TEMPS_PASSIF,
   },
 ];

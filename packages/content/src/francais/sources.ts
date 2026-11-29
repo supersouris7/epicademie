@@ -13,6 +13,13 @@ const conjugaison = (verbe: string): Source => {
   };
 };
 
+/** Pages de conjugaison relevées pour le lot fr-4e-04 (copies d’archive, consultées le 29/11/2026). */
+const conjugaisonF4 = (verbe: string): Source => ({
+  ...conjugaison(verbe),
+  id: `cnrtl-conj-${verbe.normalize('NFD').replace(/\p{M}/gu, '')}`,
+  consultedOn: '2026-11-29',
+});
+
 /** Article de l'Académie (9e édition) relevé pour le lot fr-cm2-09 (`page` : fin de l'adresse). */
 const academieOm2 = (id: string, word: string, page: string): Source => ({
   ...academie(`om2-${id}`, word),
@@ -1130,4 +1137,43 @@ export const SOURCES: readonly Source[] = [
   academie5e('f4-concession', 'concession'),
   academie5e('f4-alors', 'alors'),
   tlfi5e('f4-relative', 'relative', 'relative'),
+  // Lots fr-4e-03 et fr-4e-04 : paroles rapportées, registres, temps composés, voix passive.
+  ...[
+    'naître',
+    'servir',
+    'sentir',
+    'cueillir',
+    'tenir',
+    'courir',
+    'savoir',
+    'recevoir',
+    'croire',
+    'attendre',
+    'perdre',
+    'rendre',
+    'apprendre',
+    'comprendre',
+    'mettre',
+    'promettre',
+    'permettre',
+    'asseoir',
+    'inclure',
+    'écrire',
+    'conduire',
+    'construire',
+    'peindre',
+    'craindre',
+    'éteindre',
+    'joindre',
+    'ouvrir',
+    'offrir',
+    'couvrir',
+    'découvrir',
+  ].map(conjugaisonF4),
+  academie5e('passif', 'passif'),
+  academie5e('concordance', 'concordance'),
+  tlfi5e('imparfait', 'imparfait', 'imparfait//1'),
+  tlfi5e('lendemain', 'lendemain', 'lendemain'),
+  tlfi5e('veille', 'veille', 'veille/substantif'),
+  tlfi5e('style', 'style', 'style//0'),
 ];
