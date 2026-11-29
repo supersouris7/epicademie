@@ -1,4 +1,4 @@
-import type { ClozeBlank, Figure, Level, QuestionDraft, Skill, Trap } from '../types.ts';
+import type { ClozeBlank, Figure, Level, QuestionDraft, Sens, Skill, Trap } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
 
@@ -8,7 +8,13 @@ export const PROGRAMME = 'cycle3-2020';
 export const PROGRAMME_C4 = 'cycle4-2020';
 
 /** Fait cité : question à choix, texte à trous, citation exacte de la source `src`. */
-export interface Fait {
+/** Explication guidée propre à une question : deux bulles « quoi faire » (la réponse suit) et un indice ciblé. */
+export interface Guide {
+  readonly bulles?: readonly [string, string];
+  readonly indice?: string;
+}
+
+export interface Fait extends Guide {
   readonly q: string;
   readonly a: string;
   /** Erreurs typiques : les deux premières sont très différentes (niveau 1), toutes servent au niveau 2. */
@@ -25,7 +31,7 @@ export interface Fait {
   readonly montre?: string;
 }
 
-export interface Libre {
+export interface Libre extends Guide {
   readonly q: string;
   readonly accepted: readonly string[];
   readonly traps: readonly { readonly text: string; readonly why: string }[];
@@ -35,7 +41,7 @@ export interface Libre {
   readonly montre?: string;
 }
 
-export interface DocQuestion {
+export interface DocQuestion extends Guide {
   readonly q: string;
   readonly a: string;
   readonly wrong: readonly { readonly label: string; readonly why: string }[];
@@ -51,6 +57,10 @@ export interface Notion {
   readonly id: string;
   readonly title: string;
   readonly hint: string;
+  /** Sens de la notion (docs/contenus/README.md §9). */
+  readonly sens?: readonly Sens[];
+  /** Explications en 3 ou 4 bulles guidées aussi pour les associations et les remises en ordre. */
+  readonly guide?: boolean;
   readonly memo: readonly string[];
   readonly faits: readonly Fait[];
   readonly paires3: readonly (readonly [string, string])[];
@@ -66,6 +76,7 @@ export interface Notion {
     readonly quote: string;
     readonly src: string;
     readonly montre?: string;
+    readonly bulles?: readonly [string, string];
   };
   readonly libres: readonly Libre[];
   readonly docs: readonly {
@@ -125,11 +136,33 @@ const firstStep = (f: { readonly quote: string; readonly src?: string; readonly 
   f.montre ?? `${lookup(f.src ?? PROGRAMME)} : « ${f.quote} ».`;
 
 const steps = (
-  f: { readonly quote: string; readonly explain: string; readonly src?: string; readonly montre?: string },
+  f: Guide & { readonly quote: string; readonly explain: string; readonly src?: string; readonly montre?: string },
   answer: string,
-) => [firstStep(f), f.explain, `La réponse est donc **${answer}**.`];
+) =>
+  f.bulles
+    ? [...f.bulles, `Retiens la réponse : **${answer}**.`]
+    : [firstStep(f), f.explain, `La réponse est donc **${answer}**.`];
 
-function match(rng: Rng, prompt: string, pairs: readonly (readonly [string, string])[], hint: string): QuestionDraft {
+/** Bulles guidées d’une association : au plus trois associations par bulle. */
+function matchSteps(pairs: readonly (readonly [string, string])[]): string[] {
+  const link = (list: readonly (readonly [string, string])[]) =>
+    `Relie ${list.map((p) => `**${p[0]}** → ${p[1]}`).join(' ; ')}.`;
+  const rest = pairs.slice(3);
+  return [
+    'Lis les deux colonnes, puis commence par le mot que tu connais le mieux.',
+    link(pairs.slice(0, 3)),
+    ...(rest.length > 0 ? [link(rest)] : []),
+    'Vérifie que chaque définition sert **une seule fois**.',
+  ];
+}
+
+function match(
+  rng: Rng,
+  prompt: string,
+  pairs: readonly (readonly [string, string])[],
+  hint: string,
+  guide = false,
+): QuestionDraft {
   const left = pairs.map((p) => p[0]);
   const right = shuffled(
     rng,
@@ -139,11 +172,13 @@ function match(rng: Rng, prompt: string, pairs: readonly (readonly [string, stri
     prompt,
     answer: { kind: 'match', left, right, pairs: pairs.map((p) => right.indexOf(p[1])) },
     hint,
-    steps: [
-      'Regarde chaque mot, puis cherche ce qui lui correspond.',
-      ...pairs.map((p) => `**${p[0]}** : ${p[1]}.`),
-      'Vérifie que chaque définition n’est utilisée qu’une fois.',
-    ],
+    steps: guide
+      ? matchSteps(pairs)
+      : [
+          'Regarde chaque mot, puis cherche ce qui lui correspond.',
+          ...pairs.map((p) => `**${p[0]}** : ${p[1]}.`),
+          'Vérifie que chaque définition n’est utilisée qu’une fois.',
+        ],
     targetSeconds: 40,
   };
 }
@@ -153,7 +188,7 @@ function level1(rng: Rng, n: Notion): QuestionDraft {
   return {
     prompt: f.q,
     ...choice(rng, f.a, f.wrong.slice(0, 2)),
-    hint: n.hint,
+    hint: f.indice ?? n.hint,
     steps: steps(f, f.a),
     targetSeconds: 20,
   };
@@ -161,13 +196,13 @@ function level1(rng: Rng, n: Notion): QuestionDraft {
 
 function level2(rng: Rng, n: Notion): QuestionDraft {
   if (rng.int(0, 1) === 0) {
-    return match(rng, 'Associe chaque mot à ce qui lui correspond.', n.paires3, n.hint);
+    return match(rng, 'Associe chaque mot à ce qui lui correspond.', n.paires3, n.hint, n.guide);
   }
   const f = rng.pick(n.faits);
   return {
     prompt: `Attention aux pièges ! ${f.q}`,
     ...choice(rng, f.a, f.wrong),
-    hint: n.hint,
+    hint: f.indice ?? n.hint,
     steps: steps(f, f.a),
     targetSeconds: 25,
   };
@@ -187,12 +222,14 @@ function level3(rng: Rng, n: Notion): QuestionDraft {
       prompt: c?.prompt ?? 'Remets ces repères dans l’ordre, du plus petit au plus grand.',
       answer: { kind: 'order', items, correct: n.ordre.map((o) => items.indexOf(o)) },
       hint: c?.hint ?? 'Commence par le lieu où tu habites : il est le plus petit.',
-      steps: [
-        ...(c ? [firstStep(c)] : []),
-        c?.why ?? 'On range du plus petit au plus grand territoire, comme dans le programme.',
-        ...n.ordre.map((o, i) => `${i + 1}. ${o}.`),
-        `${c?.fin ?? 'Le plus petit est'} **${n.ordre[0]}**.`,
-      ],
+      steps: c?.bulles
+        ? [...c.bulles, `${c.fin} **${n.ordre[0]}**.`]
+        : [
+            ...(c ? [firstStep(c)] : []),
+            c?.why ?? 'On range du plus petit au plus grand territoire, comme dans le programme.',
+            ...n.ordre.map((o, i) => `${i + 1}. ${o}.`),
+            `${c?.fin ?? 'Le plus petit est'} **${n.ordre[0]}**.`,
+          ],
       targetSeconds: 40,
     };
   }
@@ -201,7 +238,7 @@ function level3(rng: Rng, n: Notion): QuestionDraft {
   return {
     prompt: `Complète la phrase : « ${before}…${after} »`,
     answer: { kind: 'cloze', parts: [before, after], blanks: [blank(rng, accepted, f.choix)] },
-    hint: n.hint,
+    hint: f.indice ?? n.hint,
     steps: steps(f, accepted[0] ?? ''),
     targetSeconds: 30,
   };
@@ -214,6 +251,7 @@ function level4(rng: Rng, n: Notion): QuestionDraft {
       'Sans aide : associe chaque mot à ce qui lui correspond.',
       n.paires5,
       'Commence par les associations dont tu es sûr.',
+      n.guide,
     );
   }
   const l = rng.pick(n.libres);
@@ -222,7 +260,7 @@ function level4(rng: Rng, n: Notion): QuestionDraft {
     prompt: `Sans proposition : ${l.q}`,
     answer: { kind: 'text', accepted: l.accepted },
     traps,
-    hint: n.hint,
+    hint: l.indice ?? n.hint,
     steps: steps(l, l.accepted[0] ?? ''),
     targetSeconds: 30,
   };
@@ -241,7 +279,7 @@ function level5(rng: Rng, n: Notion): QuestionDraft {
     prompt: `Lis le texte, puis réponds. ${dq.q}`,
     figure,
     ...choice(rng, dq.a, dq.wrong),
-    hint: 'Relis le texte ligne par ligne : la réponse s’y appuie.',
+    hint: dq.indice ?? 'Relis le texte ligne par ligne : la réponse s’y appuie.',
     steps: steps(dq, dq.a),
     targetSeconds: 60,
   };
@@ -252,7 +290,7 @@ export function sourcesOf(n: Notion): string[] {
   const programme = programmeOf(n.classe ?? 'CM1');
   const all = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.qs)].map((f) => f.src ?? programme);
   if (n.consigne) all.push(n.consigne.src);
-  return [...new Set([programme, ...all, ...(n.sources ?? [])])];
+  return [...new Set([programme, ...all, ...(n.sens?.map((s) => s.source) ?? []), ...(n.sources ?? [])])];
 }
 
 /** Notion à 5 niveaux (grille de docs/contenus/README.md §1). */
@@ -262,6 +300,7 @@ export function notion(n: Notion): Skill {
     title: n.title,
     levels: 5,
     version: 1,
+    ...(n.sens ? { sens: n.sens } : {}),
     lesson: { memo: n.memo, source: prog(n.classe ?? 'CM1'), sources: sourcesOf(n) },
     generate: (rng: Rng, level: Level): QuestionDraft => {
       const carte = n.carte && rng.int(0, 1) === 0 ? n.carte(rng, level) : undefined;
