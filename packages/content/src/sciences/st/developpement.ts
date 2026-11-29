@@ -2,61 +2,76 @@ import { choice, num, traps } from '../../build.ts';
 import { r } from '../../rational.ts';
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Skill } from '../../types.ts';
-import { PROGRAMME } from './donnees.ts';
+import { PROGRAMME_2026 } from './donnees.ts';
 import { association, maj, ordre, saisie } from './outils.ts';
 
-// ——— Développement et croissance : étapes d’un cycle de vie et formes associées (programme du cycle 3) ———
+// ——— Développement et croissance : de la fécondation à la naissance, ovipare et vivipare (programme du CM1, 2026) ———
 
 interface Mot {
   readonly mot: string;
   readonly accepte: readonly string[];
   readonly sens: string;
+  /** Sens en quelques mots, pour le corrigé des associations. */
+  readonly court: string;
   readonly scene: string;
-  readonly question: string;
 }
 
 const MOTS: readonly Mot[] = [
   {
-    mot: 'la germination',
-    accepte: ['germination', 'la germination'],
-    sens: 'le moment où la graine développe sa jeune plante',
-    scene: 'Dans le coton humide, une graine de haricot se réveille et développe une nouvelle plante.',
-    question: 'Comment s’appelle ce moment ?',
+    mot: 'la fécondation',
+    accepte: ['fécondation', 'la fécondation', 'une fécondation', 'fecondation', 'la fecondation'],
+    sens: 'l’union d’une cellule du mâle et d’une cellule de la femelle',
+    court: 'union',
+    scene: 'Une cellule du mâle et une cellule de la femelle s’unissent.',
   },
   {
-    mot: 'la plantule',
-    accepte: ['plantule', 'la plantule', 'une plantule'],
-    sens: 'la jeune plante qui sort de la graine',
-    scene: 'Une toute jeune plante, avec ses premières feuilles, est sortie de la graine.',
-    question: 'Comment s’appelle cette jeune plante ?',
+    mot: 'l’embryon',
+    accepte: ['embryon', 'l’embryon', 'un embryon'],
+    sens: 'le petit être qui se forme après la fécondation',
+    court: 'petit qui se forme',
+    scene: 'Après la fécondation, un tout petit être se forme peu à peu.',
   },
   {
-    mot: 'le têtard',
-    accepte: ['têtard', 'le têtard', 'un têtard', 'tetard', 'le tetard'],
-    sens: 'la larve de la grenouille',
-    scene: 'Dans la mare, un petit de grenouille nage avec une grosse tête et ne vit que dans l’eau.',
-    question: 'Comment s’appelle ce petit ?',
+    mot: 'l’éclosion',
+    accepte: ['éclosion', 'l’éclosion', 'une éclosion', 'eclosion', 'l’eclosion'],
+    sens: 'le moment où le petit sort de son œuf',
+    court: 'sortie de l’œuf',
+    scene: 'La coquille se casse : le petit sort de l’œuf.',
   },
   {
-    mot: 'la chenille',
-    accepte: ['chenille', 'la chenille', 'une chenille'],
-    sens: 'la larve du papillon',
-    scene: 'Sur une feuille, une larve de papillon au corps allongé, formé d’anneaux, grignote.',
-    question: 'Comment s’appelle cette larve ?',
+    mot: 'la naissance',
+    accepte: ['naissance', 'la naissance', 'une naissance'],
+    sens: 'le moment où le petit sort du corps de sa mère',
+    court: 'sortie de la mère',
+    scene: 'Le petit sort du corps de sa mère.',
   },
   {
-    mot: 'la chrysalide',
-    accepte: ['chrysalide', 'la chrysalide', 'une chrysalide'],
-    sens: 'l’état entre la chenille et le papillon',
-    scene: 'Avant de devenir un papillon, la chenille passe par un état intermédiaire.',
-    question: 'Comment s’appelle cet état ?',
+    mot: 'la larve',
+    accepte: ['larve', 'la larve', 'une larve'],
+    sens: 'la première forme de certains animaux, avant l’adulte',
+    court: 'forme avant l’adulte',
+    scene: 'Le têtard est la première forme de la grenouille, avant l’adulte.',
   },
   {
-    mot: 'le fruit',
-    accepte: ['fruit', 'le fruit', 'un fruit'],
-    sens: 'ce que la plante produit après la fleur',
-    scene: 'La fleur du pommier a disparu. À sa place, la plante a produit quelque chose qui grossit.',
-    question: 'Comment s’appelle ce qui grossit ?',
+    mot: 'la croissance',
+    accepte: ['croissance', 'la croissance', 'une croissance'],
+    sens: 'le fait de grandir peu à peu',
+    court: 'grandir',
+    scene: 'Mois après mois, le jeune animal grandit.',
+  },
+  {
+    mot: 'un ovipare',
+    accepte: ['ovipare', 'un ovipare', 'une ovipare', 'ovipares'],
+    sens: 'un animal qui pond des œufs, qui éclosent après la ponte',
+    court: 'pond des œufs',
+    scene: 'On parle d’un animal qui pond des œufs.',
+  },
+  {
+    mot: 'un vivipare',
+    accepte: ['vivipare', 'un vivipare', 'une vivipare', 'vivipares'],
+    sens: 'un animal dont l’embryon grandit dans le corps de la mère',
+    court: 'grandit dans la mère',
+    scene: 'On parle d’un animal dont l’embryon grandit dans la mère.',
   },
 ];
 
@@ -66,24 +81,26 @@ function motDe(nom: string): Mot {
   return m;
 }
 
+const estMode = (m: Mot) => m.mot.startsWith('un ');
+
 const faux = (m: Mot) => ({ label: m.mot, why: `${maj(m.mot)}, c’est ${m.sens}. Relis la scène.` });
 
 const niveau1 = (rng: Rng): QuestionDraft => {
   const m = rng.pick(MOTS);
-  const { answer, traps: tr } = choice(
-    rng,
-    m.mot,
-    rng
-      .shuffle(MOTS.filter((x) => x !== m))
-      .slice(0, 2)
-      .map(faux),
-  );
+  // Les deux modes de reproduction vont ensemble : la forme du mot ne trahit pas la réponse.
+  const pair = estMode(m) ? MOTS.filter((x) => x !== m && estMode(x)) : [];
+  const autres = rng.shuffle(MOTS.filter((x) => x !== m && !pair.includes(x)));
+  const { answer, traps: tr } = choice(rng, m.mot, [...pair, ...autres].slice(0, 2).map(faux));
   return {
-    prompt: `${m.scene} ${m.question}`,
+    prompt: `${m.scene} Choisis le mot qui convient.`,
     answer,
     traps: tr,
-    hint: 'Plante ou animal ? Élimine d’abord les mots qui ne conviennent pas.',
-    steps: ['Chaque forme du cycle de vie porte un nom.', `La scène montre ${m.sens}.`, `C’est **${m.mot}**.`],
+    hint: 'Élimine d’abord les mots qui ne vont pas.',
+    steps: [
+      'Lis bien la scène.',
+      'Cherche ce qui arrive : écarte les mots qui ne vont pas.',
+      `Choisis : **${m.mot}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -98,7 +115,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
         trois.map((m) => [m.mot, maj(m.sens)] as const),
       ),
       hint: 'Commence par le mot que tu connais le mieux.',
-      steps: [...trois.map((m) => `${maj(m.mot)} : ${m.sens}.`), 'Chaque mot est relié à **son** sens.'],
+      steps: [
+        'Commence par le mot que tu connais le mieux.',
+        'Cherche son sens, puis passe au mot suivant.',
+        `Relie : ${trois.map((m) => `**${m.mot}** → ${m.court}`).join(' ; ')}.`,
+      ],
       targetSeconds: 45,
     };
   }
@@ -112,22 +133,27 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       .map((x) => ({ label: maj(x.sens), why: `Cela décrit ${x.mot}, pas ${m.mot}.` })),
   );
   return {
-    prompt: `Dans un cycle de vie, qu’est-ce que ${m.mot} ?`,
+    prompt: `Choisis le sens de « ${m.mot} ».`,
     answer,
     traps: tr,
-    hint: 'Pense à l’être vivant concerné : plante, grenouille ou papillon ?',
-    steps: ['Chaque mot désigne un moment ou une forme précise.', `${maj(m.mot)}, c’est **${m.sens}**.`],
+    hint: 'Pense au moment où l’on emploie ce mot.',
+    steps: ['Relis le mot demandé.', 'Cherche le sens qui parle de la même chose.', `Choisis : **${m.sens}**.`],
     targetSeconds: 35,
   };
 };
 
 const CYCLES: readonly { de: string; etapes: readonly string[] }[] = [
-  { de: 'du haricot, en partant de la graine', etapes: ['graine', 'plantule', 'plante fleurie', 'fruit'] },
-  { de: 'de la grenouille, en partant de l’œuf', etapes: ['œuf', 'têtard', 'grenouille adulte'] },
-  { de: 'du papillon, en partant de l’œuf', etapes: ['œuf', 'chenille', 'chrysalide', 'papillon adulte'] },
   {
-    de: 'd’un animal, en partant de la naissance',
-    etapes: ['naissance', 'croissance', 'reproduction', 'vieillissement', 'mort'],
+    de: 'un animal qui pond des œufs',
+    etapes: ['fécondation', 'l’embryon se forme dans l’œuf', 'éclosion', 'le jeune grandit'],
+  },
+  {
+    de: 'un animal vivipare',
+    etapes: ['fécondation', 'l’embryon se forme dans le corps de la mère', 'naissance', 'le jeune grandit'],
+  },
+  {
+    de: 'la grenouille',
+    etapes: ['fécondation', 'l’embryon se forme dans l’œuf', 'éclosion du têtard', 'le têtard devient grenouille'],
   },
 ];
 
@@ -135,10 +161,14 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
     const c = rng.pick(CYCLES);
     return {
-      prompt: `Remets dans l’ordre le cycle de vie ${c.de}.`,
+      prompt: `Range les étapes du développement pour ${c.de}.`,
       answer: ordre(rng, c.etapes),
-      hint: 'Imagine l’être vivant tout petit, puis fais-le grandir.',
-      steps: ['Un cycle de vie suit toujours le même ordre.', `Ordre : **${c.etapes.join(' → ')}**.`],
+      hint: 'Au tout début, il y a la rencontre de deux cellules.',
+      steps: [
+        'Cherche l’étape qui lance tout : l’union de deux cellules.',
+        'Place ensuite le petit qui se forme, puis sa sortie.',
+        `Vérifie : **${c.etapes.join(' → ')}**.`,
+      ],
       targetSeconds: 45,
     };
   }
@@ -148,146 +178,179 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     MOTS.filter((x) => x !== m).map((x) => [x.accepte[0] ?? '', faux(x).why] as const),
   );
   return {
-    prompt: `${m.scene} ${m.question} Écris le mot.`,
+    prompt: `${m.scene} Écris le mot qui convient.`,
     answer,
     traps: tr,
     hint: `Le mot commence par « ${(m.accepte[0] ?? '').slice(0, 2)} ».`,
-    steps: [`La scène montre ${m.sens}.`, `Le mot est **${m.mot}**.`],
+    steps: ['Lis bien la scène.', 'Cherche le mot du mémo qui la nomme.', `Écris : **${m.mot}**.`],
     targetSeconds: 35,
   };
 };
 
+/** Fiches vraies : les oiseaux sont ovipares, les mammifères cités vivipares (CNRTL). */
+const MODES: readonly { fiche: string; mode: 'ovipare' | 'vivipare' }[] = [
+  { fiche: 'La femelle du pigeon pond des œufs.', mode: 'ovipare' },
+  { fiche: 'La femelle du manchot pond des œufs.', mode: 'ovipare' },
+  { fiche: 'Les petits du chat grandissent d’abord dans le corps de la mère.', mode: 'vivipare' },
+  { fiche: 'Le petit de la baleine grandit d’abord dans le corps de sa mère.', mode: 'vivipare' },
+  { fiche: 'Le petit de la chauve-souris grandit d’abord dans le corps de sa mère.', mode: 'vivipare' },
+];
+
+/** Étape à retrouver entre deux autres (le mot attendu ne figure pas dans l’énoncé). */
+const MANQUES: readonly { texte: string; mot: string; pieges: readonly string[] }[] = [
+  {
+    texte: 'Deux cellules s’unissent, puis un embryon se forme. Comment s’appelle cette union ?',
+    mot: 'fécondation',
+    pieges: ['naissance', 'croissance'],
+  },
+  {
+    texte: 'La fécondation a eu lieu. Quel être se forme alors, avant la sortie du petit ?',
+    mot: 'embryon',
+    pieges: ['larve', 'fécondation'],
+  },
+  {
+    texte: 'Chez un ovipare, l’embryon est formé dans l’œuf. Quel moment suit, quand le petit sort ?',
+    mot: 'éclosion',
+    pieges: ['naissance', 'fécondation'],
+  },
+  {
+    texte: 'Chez un vivipare, l’embryon est formé dans la mère. Quel moment suit, quand le petit sort ?',
+    mot: 'naissance',
+    pieges: ['éclosion', 'fécondation'],
+  },
+];
+
 const niveau4 = (rng: Rng): QuestionDraft => {
-  if (rng.int(0, 1) === 0) {
+  const t = rng.int(0, 2);
+  if (t === 0) {
     const cinq = rng.shuffle(MOTS).slice(0, 5);
     return {
-      prompt: `Défi sans aide ! Relie chaque sens à son mot : ${cinq.map((m) => m.mot).join(', ')}.`,
+      prompt: `Relie sans aide chaque sens à son mot : ${cinq.map((m) => m.mot).join(', ')}.`,
       answer: association(
         rng,
         cinq.map((m) => [maj(m.sens), m.mot] as const),
       ),
-      hint: 'Sépare d’abord ce qui concerne les plantes de ce qui concerne les animaux.',
-      steps: [...cinq.map((m) => `${maj(m.sens)} : ${m.mot}.`), 'Chaque sens est relié à **son** mot.'],
+      hint: 'Sépare les étapes et les modes de reproduction.',
+      steps: [
+        'Lis un sens à la fois.',
+        'Cherche d’abord les mots que tu connais le mieux.',
+        `Vérifie : ${cinq.map((m) => `**${m.mot}** → ${m.court}`).join(' ; ')}.`,
+      ],
       targetSeconds: 70,
     };
   }
-  const cas = rng.pick([
-    {
-      avant: 'la chenille',
-      apres: 'le papillon adulte',
-      quoi: 'forme',
-      bon: 'chrysalide',
-      pieges: ['têtard', 'plantule'] as const,
-    },
-    {
-      avant: 'l’œuf',
-      apres: 'la grenouille adulte',
-      quoi: 'larve',
-      bon: 'têtard',
-      pieges: ['chenille', 'chrysalide'] as const,
-    },
-    {
-      avant: 'la graine',
-      apres: 'la plante fleurie',
-      quoi: 'forme',
-      bon: 'plantule',
-      pieges: ['fruit', 'chrysalide'] as const,
-    },
-    {
-      avant: 'l’œuf de papillon',
-      apres: 'la chrysalide',
-      quoi: 'larve',
-      bon: 'chenille',
-      pieges: ['têtard', 'plantule'] as const,
-    },
-  ]);
-  const juste = motDe(cas.bon);
+  if (t === 1) {
+    const c = rng.pick(MODES);
+    const autre = c.mode === 'ovipare' ? 'vivipare' : 'ovipare';
+    const { answer, traps: tr } = saisie(motDe(c.mode).accepte, [
+      [autre, `Pas encore. ${maj(autre)}, c’est ${motDe(autre).sens}.`],
+      ['larve', 'Une larve est une forme de l’animal, pas un mode de reproduction.'],
+    ]);
+    return {
+      prompt: `${c.fiche} Écris le mot qui nomme ce mode de reproduction.`,
+      answer,
+      traps: tr,
+      hint: 'Le petit se forme-t-il dans un œuf pondu ?',
+      steps: [
+        'Lis où le petit se forme.',
+        'Demande-toi : dans un œuf pondu, ou dans la mère ?',
+        `Écris : **${c.mode}**.`,
+      ],
+      targetSeconds: 40,
+    };
+  }
+  const c = rng.pick(MANQUES);
+  const juste = motDe(c.mot);
   const { answer, traps: tr } = saisie(
     juste.accepte,
-    cas.pieges.map((p) => [p, `Cette forme ne se place pas entre ${cas.avant} et ${cas.apres}.`] as const),
+    c.pieges.map((p) => [p, `${maj(motDe(p).mot)}, c’est ${motDe(p).sens}.`] as const),
   );
   return {
-    prompt: `Quelle ${cas.quoi} manque entre ${cas.avant} et ${cas.apres} ? Écris son nom.`,
+    prompt: `${c.texte} Écris son nom.`,
     answer,
     traps: tr,
-    hint: 'Récite le cycle de vie dans ta tête, sans sauter d’étape.',
-    steps: ['On reconstruit le cycle de vie.', `Entre ${cas.avant} et ${cas.apres}, il y a **${juste.mot}**.`],
+    hint: 'Récite les étapes dans l’ordre, sans en sauter.',
+    steps: [
+      'Redis les étapes : commence par le début.',
+      'Repère celle que décrit la question.',
+      `Écris : **${juste.mot}**.`,
+    ],
     targetSeconds: 40,
   };
 };
 
 const niveau5 = (rng: Rng): QuestionDraft => {
-  const plante = rng.pick(['haricot', 'pois']);
-  const h1 = rng.pick([2, 3, 4]);
-  const h2 = h1 + rng.pick([5, 6, 7]);
-  const h3 = h2 + rng.pick([9, 11, 13]);
+  const nom = rng.pick(['Zibou', 'Lumo', 'Tipi']);
+  const oeuf = rng.int(0, 1) === 0;
+  const mode = oeuf ? 'ovipare' : 'vivipare';
+  const debut = rng.pick([2, 3, 4]);
+  const sortie = debut + rng.pick([15, 18, 21]);
+  const t1 = rng.pick([4, 5, 6]);
+  const t2 = t1 + rng.pick([3, 4, 5]);
+  const t3 = t2 + rng.pick([6, 7, 8]);
   const figure = {
     kind: 'document' as const,
-    title: `Journal d’une graine de ${plante} (exemple inventé)`,
+    title: `Carnet d’élevage de ${nom}, animal imaginaire`,
     lines: [
-      'Jour 1 : la graine est posée sur du coton humide.',
-      `Jour 6 : une jeune plante est sortie de la graine. Elle mesure ${h1} cm.`,
-      `Jour 10 : la jeune plante, plantée en terre, mesure ${h2} cm.`,
-      `Jour 20 : elle mesure ${h3} cm et porte plus de feuilles.`,
+      `Jour ${debut} : fécondation.${oeuf ? ' La femelle pond ensuite un œuf.' : ' L’embryon grandit dans le corps de la mère.'}`,
+      `Jour ${sortie} : le petit sort ${oeuf ? 'de l’œuf' : 'du corps de la mère'}. Il mesure ${t1} cm.`,
+      `Jour ${sortie + 10} : le petit mesure ${t2} cm.`,
+      `Jour ${sortie + 20} : le petit mesure ${t3} cm.`,
     ],
   };
-  const sujet = `Lis le journal du ${plante} (${h1} cm, ${h2} cm, ${h3} cm).`;
+  const sujet = `Lis le carnet de ${nom} (jours ${debut} et ${sortie} ; ${t1}, ${t2}, ${t3} cm).`;
   const t = rng.int(0, 2);
   if (t === 0) {
     return {
-      prompt: `${sujet} De combien de centimètres la plante a-t-elle grandi entre le jour 10 et le jour 20 ?`,
+      prompt: `${sujet} Calcule la durée entre la fécondation et la sortie du petit, en jours.`,
       figure,
-      answer: num(h3 - h2, 'cm'),
-      traps: traps(r(h3 - h2), [
-        [h3, 'C’est la hauteur au jour 20. La croissance est l’écart entre les deux jours.'],
-        [h3 - h1, 'Tu es parti du jour 6. La question commence au jour 10.'],
-        [h3 + h2, 'On cherche un écart : il faut soustraire.'],
+      answer: num(sortie - debut, 'jours'),
+      traps: traps(r(sortie - debut), [
+        [sortie, 'C’est le jour de la sortie. Enlève le jour de la fécondation.'],
+        [sortie + debut, 'On cherche une durée : il faut soustraire.'],
       ]),
-      hint: 'Repère les deux hauteurs demandées, puis soustrais.',
-      steps: ['La croissance se voit à l’écart de taille.', `${h3} − ${h2}.`, `Elle a grandi de **${h3 - h2} cm**.`],
+      hint: 'Repère les deux jours, puis soustrais.',
+      steps: [
+        'Repère le jour de la fécondation et celui de la sortie.',
+        `Calcule ${sortie} − ${debut}.`,
+        `Écris la durée : **${sortie - debut} jours**.`,
+      ],
       targetSeconds: 60,
     };
   }
   if (t === 1) {
-    const { answer, traps: tr } = saisie(
-      ['plantule', 'la plantule', 'une plantule'],
-      [
-        ['graine', 'La graine était là au jour 1. Au jour 6, une jeune plante en est sortie.'],
-        ['fruit', 'Le fruit vient après la fleur : le journal n’en parle pas.'],
-      ],
-    );
     return {
-      prompt: `${sujet} Quel nom donne-t-on à la jeune plante sortie de la graine au jour 6 ?`,
+      prompt: `${sujet} De combien de centimètres le petit grandit-il après sa sortie, jusqu’au dernier jour ?`,
       figure,
-      answer,
-      traps: tr,
-      hint: 'Le mot ressemble au mot « plante ».',
-      steps: ['La graine a germé.', 'La jeune plante issue de la germination s’appelle la **plantule**.'],
-      targetSeconds: 45,
+      answer: num(t3 - t1, 'cm'),
+      traps: traps(r(t3 - t1), [
+        [t3, 'C’est la taille au dernier jour. Enlève la taille de départ.'],
+        [t3 - t2, 'Tu es parti de la deuxième mesure. Pars de la sortie.'],
+        [t3 + t1, 'On cherche un écart : il faut soustraire.'],
+      ]),
+      hint: 'Prends la première et la dernière taille.',
+      steps: [
+        'Repère la taille à la sortie et la dernière taille.',
+        `Calcule ${t3} − ${t1}.`,
+        `Écris la croissance : **${t3 - t1} cm**.`,
+      ],
+      targetSeconds: 60,
     };
   }
-  const bon = 'Elle a eu besoin de matière pour fabriquer ses nouvelles parties';
-  const { answer, traps: tr } = choice(rng, bon, [
-    {
-      label: 'Elle a grandi sans fabriquer de matière',
-      why: 'Plus grande et avec plus de feuilles : il y a plus de matière.',
-    },
-    {
-      label: 'Elle a mangé des petits animaux pour grandir',
-      why: 'Ce sont les animaux qui se nourrissent d’autres êtres vivants.',
-    },
-    { label: 'Elle est devenue un autre être vivant', why: 'Elle reste la même plante : elle a seulement grandi.' },
+  const autre = oeuf ? 'vivipare' : 'ovipare';
+  const { answer, traps: tr } = saisie(motDe(mode).accepte, [
+    [autre, `Pas encore. ${maj(autre)}, c’est ${motDe(autre).sens}.`],
   ]);
   return {
-    prompt: `${sujet} Entre le jour 6 et le jour 20, la plante grandit. Quelle explication est juste ?`,
+    prompt: `${sujet} Écris le mot qui nomme son mode de reproduction.`,
     figure,
     answer,
     traps: tr,
-    hint: 'Pour grandir, un être vivant a besoin de quelque chose pour se construire.',
+    hint: 'Relis la première ligne : où le petit se forme-t-il ?',
     steps: [
-      'Grandir, c’est la croissance.',
-      'La croissance et le développement demandent de la matière.',
-      `Explication : **${bon}**.`,
+      'Lis la première ligne du carnet.',
+      'Cherche où le petit se forme : œuf pondu ou mère.',
+      `Écris : **${mode}**.`,
     ],
     targetSeconds: 50,
   };
@@ -299,24 +362,39 @@ export const developpement: Skill = {
   id: 'vcm1-developpement',
   title: 'Développement et croissance',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Un **cycle de vie** passe par la naissance, la **croissance** (on grandit), la reproduction, le vieillissement et la mort. Pour grandir, un être vivant a besoin de matière.',
-      'La forme change parfois ! Graine → **germination** → **plantule** → plante fleurie. Œuf → **embryon** (il se forme dans l’œuf) → **larve** (têtard, chenille) ou jeune → adulte.',
+      'Chez les animaux, tout commence par la **fécondation** : puis un **embryon** se forme.',
+      'Un **ovipare** pond des œufs ; chez un **vivipare**, l’embryon grandit dans la mère.',
+      'Après l’**éclosion** ou la naissance, le jeune ou la **larve** grandit : c’est la **croissance**.',
     ],
-    source: `${PROGRAMME} : « les différentes étapes d’un cycle de vie (naissance, croissance, reproduction, vieillissement, mort) et les formes associées (graine-plantule-plante fleurie, œuf-embryon-larve ou jeune-adulte) » ; « le besoin de matière pour la croissance et le développement des êtres vivants » ; définitions : Trésor de la langue française (CNRTL).`,
+    source: `${PROGRAMME_2026} : « Décrire les étapes du développement des animaux de la fécondation à la naissance » ; « fécondation, développement de l’embryon (dans l’œuf ou les voies génitales de la femelle), éclosion ou naissance de la larve ou du jeune » ; définitions : Trésor de la langue française (CNRTL).`,
     sources: [
-      PROGRAMME,
-      'cnrtl-germination',
+      PROGRAMME_2026,
+      'cnrtl-fecondation',
       'cnrtl-embryon',
-      'cnrtl-plantule',
-      'cnrtl-fruit',
+      'cnrtl-ovipare',
+      'cnrtl-vivipare',
       'cnrtl-larve',
       'cnrtl-tetard',
-      'cnrtl-chenille',
-      'cnrtl-chrysalide',
+      'cnrtl-croissance',
+      'cnrtl-oiseau',
+      'cnrtl-mammifere',
+      'cnrtl-chat',
+      'cnrtl-baleine',
+      'cnrtl-chauve-souris',
+      'cnrtl-pigeon',
+      'cnrtl-manchot',
     ],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Chez les vivipares, le petit se développe d’abord dans le corps de sa mère.',
+      source: 'cnrtl-vivipare',
+      citation: 'dont les petits accomplissent leur évolution embryonnaire dans le corps de la mère',
+    },
+  ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
 };

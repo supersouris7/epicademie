@@ -393,6 +393,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'La plantule a ses premières feuilles.',
   },
   {
+    id: 'st-eclosion',
+    word: 'éclosion',
+    forms: ['éclosion', 'éclore', 'éclot'],
+    definition: 'Moment où le petit sort de son œuf.',
+    example: 'À l’éclosion, le poussin casse sa coquille.',
+  },
+  {
     id: 'st-larve',
     word: 'larve',
     forms: ['larve', 'larves'],

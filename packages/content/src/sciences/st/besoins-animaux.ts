@@ -2,316 +2,335 @@ import { choice, num, traps } from '../../build.ts';
 import { r } from '../../rational.ts';
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Skill } from '../../types.ts';
-import { PROGRAMME } from './donnees.ts';
+import { PROGRAMME_2026 } from './donnees.ts';
 import { association, maj, ordre, saisie } from './outils.ts';
 
-// ——— Les besoins des animaux : nourriture, régimes, chaînes alimentaires, besoins qui varient ———
+// ——— Les besoins des animaux : nourriture et matière, chaînes et réseaux alimentaires (programme du CM1, 2026) ———
 
-type Regime = 'herbivore' | 'carnivore' | 'omnivore';
-
-const REGIMES: Record<Regime, { sens: string; accepte: readonly string[] }> = {
-  herbivore: { sens: 'des végétaux', accepte: ['herbivore', 'un herbivore', 'herbivores'] },
-  carnivore: { sens: 'la chair d’autres animaux', accepte: ['carnivore', 'un carnivore', 'carnivores'] },
-  omnivore: { sens: 'des végétaux et des animaux', accepte: ['omnivore', 'un omnivore', 'omnivores'] },
-};
-const CLES = Object.keys(REGIMES) as Regime[];
-
-interface Repas {
-  readonly qui: string;
-  readonly menu: string;
-  readonly regime: Regime;
-  readonly dur?: true;
+interface Bete {
+  readonly nom: string;
+  /** Réponses écrites acceptées. */
+  readonly accepte: readonly string[];
 }
 
-/** Menus donnés par l’énoncé (exemples d’élevage ou de balade) : le régime se déduit du menu. */
-const REPAS: readonly Repas[] = [
-  { qui: 'Le lapin de Noé', menu: 'de l’herbe, des carottes et des feuilles', regime: 'herbivore' },
-  { qui: 'La chenille du jardin', menu: 'des feuilles de chou', regime: 'herbivore' },
-  { qui: 'Le mouton du pré', menu: 'de l’herbe et du foin', regime: 'herbivore' },
-  { qui: 'Le renard de l’histoire', menu: 'des lapins et des mulots', regime: 'carnivore' },
-  { qui: 'La chouette de l’histoire', menu: 'des mulots', regime: 'carnivore' },
-  { qui: 'La coccinelle du rosier', menu: 'des pucerons', regime: 'carnivore', dur: true },
-  { qui: 'La grenouille de la mare', menu: 'des mouches et des vers', regime: 'carnivore', dur: true },
-  { qui: 'Le sanglier de la forêt', menu: 'des glands, des racines et des vers', regime: 'omnivore', dur: true },
-  { qui: 'L’ours du film', menu: 'des baies et des poissons', regime: 'omnivore' },
-  { qui: 'La poule de la ferme', menu: 'des graines et des vers', regime: 'omnivore', dur: true },
+const bete = (nom: string, ...autres: readonly string[]): Bete => {
+  const nu = nom.replace(/^(le |la |les |l’)/, '');
+  return { nom, accepte: [nu, nom, ...autres] };
+};
+
+const HERBE = bete('l’herbe', 'de l’herbe');
+const SAUTERELLE = bete('la sauterelle', 'une sauterelle', 'sauterelles', 'les sauterelles');
+const GRENOUILLE = bete('la grenouille', 'une grenouille', 'grenouilles', 'les grenouilles');
+const HERON = bete('le héron', 'un héron', 'heron', 'le heron', 'un heron');
+const SALADE = bete('la salade', 'une salade', 'de la salade');
+const ESCARGOT = bete('l’escargot', 'un escargot', 'escargots', 'les escargots');
+const HERISSON = bete('le hérisson', 'un hérisson', 'herisson', 'le herisson', 'un herisson');
+const GLANDS = bete('les glands', 'gland', 'le gland', 'des glands');
+const MULOT = bete('le mulot', 'un mulot', 'mulots', 'les mulots');
+const CHOUETTE = bete('la chouette', 'une chouette');
+const ROSIER = bete('le rosier', 'un rosier');
+const PUCERON = bete('le puceron', 'un puceron', 'pucerons', 'les pucerons');
+const COCCINELLE = bete('la coccinelle', 'une coccinelle', 'coccinelles', 'les coccinelles');
+const MESANGE = bete('la mésange', 'une mésange', 'mesange', 'la mesange', 'une mesange');
+const LAPIN = bete('le lapin', 'un lapin', 'lapins', 'les lapins');
+const RENARD = bete('le renard', 'un renard');
+
+/** Chaînes : le premier maillon est un végétal, chacun est mangé par le suivant. */
+const CHAINES: readonly (readonly Bete[])[] = [
+  [HERBE, SAUTERELLE, GRENOUILLE, HERON],
+  [SALADE, ESCARGOT, HERISSON],
+  [GLANDS, MULOT, CHOUETTE],
+  [ROSIER, PUCERON, COCCINELLE, MESANGE],
+  [HERBE, LAPIN, RENARD],
 ];
 
-const faux = (x: Regime) => ({
-  label: x,
-  why: `Un ${x} mange ${REGIMES[x].sens}. Compare avec le menu de l’animal.`,
-});
-const explique = (m: Repas) => [
-  `Menu : ${m.menu}.`,
-  `Un ${m.regime} mange ${REGIMES[m.regime].sens}.`,
-  `Régime : **${m.regime}**.`,
+const maillon = (c: readonly Bete[], i: number): Bete => {
+  const b = c[i];
+  if (!b) throw new Error(`Maillon absent : ${i}`);
+  return b;
+};
+
+/** Toutes les paires « mangé, mangeur » des chaînes. */
+const PAIRES = CHAINES.flatMap((c) => c.slice(1).map((mangeur, i) => ({ mange: maillon(c, i), mangeur, chaine: c })));
+
+const phrase = (mange: Bete, mangeur: Bete) => `${maj(mangeur.nom)} mange ${mange.nom}.`;
+
+const JEUNES = [
+  'un chiot',
+  'un poussin',
+  'un jeune lapin',
+  'un chaton',
+  'un petit hérisson',
+  'un jeune renard',
+  'un jeune mulot',
 ];
 
 const niveau1 = (rng: Rng): QuestionDraft => {
-  const m = rng.pick(REPAS.filter((x) => !x.dur));
-  const { answer, traps: tr } = choice(rng, m.regime, CLES.filter((x) => x !== m.regime).map(faux));
+  const bebe = rng.pick(JEUNES);
+  const bon = 'de nourriture venant d’autres êtres vivants';
+  const { answer, traps: tr } = choice(rng, bon, [
+    { label: 'de lumière seulement', why: 'Un animal ne grandit pas avec la lumière seule. Il doit manger.' },
+    {
+      label: 'de sels minéraux pris par des racines',
+      why: 'Un animal n’a pas de racines : il mange d’autres êtres vivants.',
+    },
+  ]);
   return {
-    prompt: `${m.qui} mange seulement ${m.menu}. Quel est son régime ?`,
+    prompt: `Voici ${bebe} qui grandit. Choisis ce qu’il lui faut pour fabriquer sa matière.`,
     answer,
     traps: tr,
-    hint: 'Son repas vient-il de plantes, d’animaux, ou des deux ?',
-    steps: explique(m),
+    hint: 'Pense à ce que tu mets dans une gamelle.',
+    steps: [
+      'Observe : grandir, c’est fabriquer de la matière.',
+      'Pense au repas de l’animal : d’où vient-il ?',
+      `Choisis : **${bon}**.`,
+    ],
     targetSeconds: 25,
   };
 };
 
+const fleche = (a: Bete, b: Bete) => `${a.nom} → ${b.nom}`;
+
 const niveau2 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
-    const trois = CLES.map((k) => rng.pick(REPAS.filter((m) => m.regime === k)));
+    const longues = CHAINES.filter((c) => c.length >= 4);
+    const c = rng.pick(longues);
+    const trois = [0, 1, 2].map((i) => [maj(maillon(c, i + 1).nom), maillon(c, i).nom] as const);
     return {
-      prompt: `Associe chaque menu au bon régime : ${trois.map((m) => m.menu).join(' ; ')}.`,
-      answer: association(
-        rng,
-        trois.map((m) => [maj(m.menu), m.regime] as const),
-      ),
-      hint: 'Trie d’abord le menu qui mélange plantes et animaux.',
-      steps: [...trois.map((m) => `${maj(m.menu)} : ${m.regime}.`), 'Chaque menu est relié à **son** régime.'],
+      prompt: `${[0, 1, 2].map((i) => phrase(maillon(c, i), maillon(c, i + 1))).join(' ')} Associe chaque mangeur à son repas.`,
+      answer: association(rng, trois),
+      hint: 'Relis chaque phrase : qui mange quoi ?',
+      steps: [
+        'Prends un mangeur à la fois.',
+        'Cherche sa phrase et lis ce qu’il mange.',
+        `Relie : ${trois.map(([m, repas]) => `**${m}** → ${repas}`).join(' ; ')}.`,
+      ],
       targetSeconds: 45,
     };
   }
-  const bebe = rng.pick(['Un chiot', 'Un poussin', 'Un jeune lapin', 'Un chaton']);
-  const bon = 'de nourriture venant d’autres êtres vivants';
+  const p = rng.pick(PAIRES);
+  // Être vivant d’une autre chaîne : aucune flèche proposée avec lui ne raconte la phrase.
+  const autre = rng.pick(CHAINES.flat().filter((x) => !p.chaine.includes(x)));
+  const bon = fleche(p.mange, p.mangeur);
   const { answer, traps: tr } = choice(rng, bon, [
-    {
-      label: 'de lumière seulement',
-      why: 'La lumière sert aux végétaux pour fabriquer leur matière. Un animal doit manger.',
-    },
-    {
-      label: 'de sels minéraux pris par des racines',
-      why: 'Un animal n’a pas de racines : ce sont les végétaux qui en ont.',
-    },
-    { label: 'de rien du tout, il grandit tout seul', why: 'Pour fabriquer de la matière et grandir, il faut manger.' },
+    { label: fleche(p.mangeur, p.mange), why: 'La flèche est à l’envers : elle part de celui qui est mangé.' },
+    { label: fleche(autre, p.mangeur), why: 'Relis la phrase : ce n’est pas ce repas.' },
+    { label: fleche(p.mange, autre), why: 'Relis la phrase : elle ne parle pas de cet être vivant.' },
   ]);
   return {
-    prompt: `${bebe} grandit. Pour fabriquer sa matière, de quoi a-t-il besoin ?`,
+    prompt: `${phrase(p.mange, p.mangeur)} La flèche veut dire « est mangé par ». Choisis la bonne flèche.`,
     answer,
     traps: tr,
-    hint: 'Pense à ce que tu vois dans sa gamelle ou son bec : d’où cela vient-il ?',
-    steps: [
-      'Grandir, c’est fabriquer de la matière.',
-      'Un animal fabrique sa matière grâce à ce qu’il mange.',
-      `Il a besoin **${bon}**.`,
-    ],
-    targetSeconds: 30,
+    hint: 'La flèche part de celui qui est mangé.',
+    steps: ['Trouve qui est mangé dans la phrase.', 'Trouve ensuite qui mange.', `Choisis : **${bon}**.`],
+    targetSeconds: 35,
   };
 };
-
-interface Chaine {
-  readonly maillons: readonly string[];
-  readonly texte: string;
-}
-
-const CHAINES: readonly Chaine[] = [
-  {
-    maillons: ['l’herbe', 'la sauterelle', 'la grenouille', 'le héron'],
-    texte: 'La grenouille mange la sauterelle. Le héron mange la grenouille. La sauterelle mange l’herbe.',
-  },
-  {
-    maillons: ['la salade', 'l’escargot', 'le hérisson'],
-    texte: 'Le hérisson mange l’escargot. L’escargot mange la salade.',
-  },
-  {
-    maillons: ['les glands', 'le mulot', 'la chouette'],
-    texte: 'La chouette mange le mulot. Le mulot mange les glands.',
-  },
-  {
-    maillons: ['le rosier', 'le puceron', 'la coccinelle', 'la mésange'],
-    texte: 'La mésange mange la coccinelle. Le puceron se nourrit du rosier. La coccinelle mange le puceron.',
-  },
-];
 
 const niveau3 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
     const c = rng.pick(CHAINES);
+    const noms = c.map((x) => x.nom);
+    const phrases = rng.shuffle(c.slice(1).map((m, i) => phrase(maillon(c, i), m)));
     return {
-      prompt: `${c.texte} Construis la chaîne alimentaire : commence par le végétal, puis ajoute celui qui le mange, et ainsi de suite.`,
-      answer: ordre(rng, c.maillons),
-      hint: 'Au début de la chaîne, il y a toujours un végétal.',
+      prompt: `${phrases.join(' ')} Range la chaîne : d’abord le végétal, puis chaque mangeur.`,
+      answer: ordre(rng, noms),
+      hint: 'Au début de la chaîne, place le végétal.',
       steps: [
-        'Le végétal est à la base de la chaîne.',
-        'On ajoute ensuite celui qui mange le maillon d’avant.',
-        `Chaîne : **${c.maillons.join(' → ')}**.`,
+        'Cherche le végétal et place-le en premier.',
+        'Ajoute celui qui mange le maillon d’avant.',
+        `Vérifie : **${noms.join(' → ')}**.`,
       ],
       targetSeconds: 50,
     };
   }
-  const m = rng.pick(REPAS);
-  const { answer, traps: tr } = saisie(
-    REGIMES[m.regime].accepte,
-    CLES.filter((x) => x !== m.regime).map((x) => [x, faux(x).why] as const),
-  );
+  const p = rng.pick(PAIRES);
   return {
-    prompt: `${m.qui} mange seulement ${m.menu}. Écris le nom de son régime.`,
-    answer,
-    traps: tr,
-    hint: 'Les trois mots finissent par « -vore ».',
-    steps: explique(m),
-    targetSeconds: 30,
+    prompt: `${phrase(p.mange, p.mangeur)} Complète la flèche, du mangé vers le mangeur.`,
+    answer: {
+      kind: 'cloze',
+      parts: ['', ' → ', ''],
+      blanks: [
+        { mode: 'text', accepted: p.mange.accepte },
+        { mode: 'text', accepted: p.mangeur.accepte },
+      ],
+    },
+    hint: 'Commence par celui qui est mangé.',
+    steps: [
+      'Trouve qui est mangé dans la phrase.',
+      'Écris-le avant la flèche, puis écris le mangeur.',
+      `Vérifie : **${fleche(p.mange, p.mangeur)}**.`,
+    ],
+    targetSeconds: 40,
   };
 };
 
-const RESEAUX: readonly { texte: string; base: string; variantes: readonly string[]; pieges: readonly string[] }[] = [
+interface Reseau {
+  readonly texte: string;
+  readonly base: Bete;
+  readonly pieges: readonly Bete[];
+  /** Animal qui mange les deux êtres vivants cités. */
+  readonly deux?: { readonly a: string; readonly b: string; readonly mangeur: Bete };
+  /** Retrait d’une espèce : le seul animal qui n’a alors plus de nourriture dans ce réseau. */
+  readonly retrait: { readonly espece: string; readonly prive: Bete };
+}
+
+const BUSE = bete('la buse', 'une buse');
+const LEZARD = bete('le lézard', 'un lézard', 'lezard', 'le lezard', 'un lezard');
+const BLE = bete('le blé', 'du blé', 'ble', 'le ble', 'du ble', 'les feuilles de blé', 'le blé en graines');
+const CHENE = bete('le chêne', 'un chêne', 'du chêne', 'chene', 'le chene');
+const CHENILLE = bete('la chenille', 'une chenille', 'chenilles', 'les chenilles');
+const EPERVIER = bete('l’épervier', 'un épervier', 'epervier', 'l’epervier');
+const ALGUES = bete('les algues', 'des algues', 'algue', 'une algue', 'l’algue');
+const BROCHET = bete('le brochet', 'un brochet');
+const GARDON = bete('le gardon', 'un gardon', 'gardons', 'les gardons');
+const PETITS = bete('les petits animaux de la mare', 'petits animaux');
+
+const RESEAUX: readonly Reseau[] = [
   {
     texte:
       'La buse mange le mulot et le lézard. Le mulot mange des graines de blé. Le lézard mange des sauterelles. La sauterelle mange des feuilles de blé.',
-    base: 'le blé',
-    variantes: ['blé', 'du blé', 'ble', 'le ble'],
-    pieges: ['la buse', 'le mulot', 'la sauterelle'],
+    base: BLE,
+    pieges: [BUSE, MULOT, SAUTERELLE],
+    deux: { a: 'le mulot', b: 'le lézard', mangeur: BUSE },
+    retrait: { espece: 'les sauterelles', prive: LEZARD },
   },
   {
     texte:
       'La mésange mange des chenilles. La chenille mange les feuilles du chêne. L’épervier mange la mésange. L’écureuil mange les glands du chêne.',
-    base: 'le chêne',
-    variantes: ['chêne', 'un chêne', 'du chêne', 'chene', 'le chene'],
-    pieges: ['l’épervier', 'la chenille', 'la mésange'],
+    base: CHENE,
+    pieges: [EPERVIER, CHENILLE, MESANGE],
+    retrait: { espece: 'les mésanges', prive: EPERVIER },
   },
   {
     texte:
       'Le brochet mange le gardon. Le gardon mange de petits animaux de la mare. Ces petits animaux mangent des algues.',
-    base: 'les algues',
-    variantes: ['algues', 'des algues', 'algue', 'une algue'],
-    pieges: ['le brochet', 'le gardon'],
+    base: ALGUES,
+    pieges: [BROCHET, GARDON, PETITS],
+    retrait: { espece: 'les gardons', prive: BROCHET },
+  },
+  {
+    texte: 'Le renard mange le lapin et le mulot. La chouette mange le mulot. Le lapin et le mulot mangent de l’herbe.',
+    base: HERBE,
+    pieges: [RENARD, LAPIN, MULOT],
+    deux: { a: 'le lapin', b: 'le mulot', mangeur: RENARD },
+    retrait: { espece: 'les mulots', prive: CHOUETTE },
+  },
+  {
+    texte: 'La mésange mange la coccinelle. La coccinelle mange le puceron. Le puceron se nourrit du rosier.',
+    base: ROSIER,
+    pieges: [MESANGE, COCCINELLE, PUCERON],
+    retrait: { espece: 'les pucerons', prive: COCCINELLE },
   },
 ];
 
 const niveau4 = (rng: Rng): QuestionDraft => {
-  const t = rng.int(0, 2);
-  if (t === 0) {
+  if (rng.int(0, 2) > 0) {
     const n = rng.pick(RESEAUX);
     const { answer, traps: tr } = saisie(
-      [n.base, ...n.variantes],
+      n.base.accepte,
       n.pieges.map(
-        (p) => [p, `${maj(p)} mange un autre être vivant : la base, c’est le végétal, en début de chaîne.`] as const,
+        (p) => [p.accepte[0] ?? '', `${maj(p.nom)} mange un autre être vivant : cherche le végétal.`] as const,
       ),
     );
     return {
-      prompt: `${n.texte} Quel végétal est à la base de ce réseau ? Écris-le.`,
+      prompt: `${n.texte} Écris le végétal à la base de ce réseau.`,
       answer,
       traps: tr,
-      hint: 'Remonte chaque chaîne : qui est mangé sans manger un autre être vivant ?',
+      hint: 'Remonte les chaînes : qui ne mange aucun autre être vivant ?',
       steps: [
-        'Un réseau alimentaire réunit plusieurs chaînes.',
-        'Les végétaux sont à la base de ces chaînes.',
-        `À la base : **${n.base}**.`,
+        'Pars d’un mangeur et cherche ce qu’il mange.',
+        'Continue ainsi : trouve le végétal.',
+        `Écris : **${n.base.nom}**.`,
       ],
       targetSeconds: 60,
     };
   }
-  if (t === 1) {
-    const m = rng.pick(REPAS.filter((x) => x.dur));
-    const { answer, traps: tr } = saisie(
-      REGIMES[m.regime].accepte,
-      CLES.filter((x) => x !== m.regime).map(
-        (x) => [x, `Attention à la taille ou à l’allure de l’animal : seul le menu compte. ${faux(x).why}`] as const,
-      ),
-    );
-    return {
-      prompt: `Piège possible ! ${m.qui} mange ${m.menu}. Quel est son régime ? Écris un mot.`,
-      answer,
-      traps: tr,
-      hint: 'Les petites bêtes, comme les vers, sont aussi des animaux.',
-      steps: explique(m),
-      targetSeconds: 35,
-    };
-  }
-  const animal = rng.pick(['chiens', 'lapins', 'chats']);
+  const { n, deux } = rng.pick(RESEAUX.flatMap((x) => (x.deux ? [{ n: x, deux: x.deux }] : [])));
+  const { answer, traps: tr } = saisie(deux.mangeur.accepte, [
+    [n.base.accepte[0] ?? '', 'Le végétal ne mange pas d’autre être vivant.'],
+  ]);
   return {
-    prompt: `Deux ${animal} adultes se ressemblent. Moka court toute la journée, Filou dort presque tout le temps. Complète.`,
-    answer: {
-      kind: 'cloze',
-      parts: [
-        'Les besoins en nourriture les plus grands sont ceux de ',
-        ', parce que son ',
-        ' physique est plus forte.',
-      ],
-      blanks: [
-        { mode: 'list', options: ['Filou', 'Moka'], correct: 1 },
-        { mode: 'text', accepted: ['activité', 'activite'] },
-      ],
-    },
-    hint: 'Qui dépense le plus en bougeant ? Le second mot commence par « ac ».',
-    steps: [
-      'Les besoins alimentaires changent avec la croissance et avec l’activité physique.',
-      'Moka bouge beaucoup plus.',
-      'Réponses : **Moka** et **activité**.',
-    ],
-    targetSeconds: 45,
+    prompt: `${n.texte} Écris le nom de l’animal qui mange ${deux.a} et ${deux.b}.`,
+    answer,
+    traps: tr,
+    hint: 'Relis les phrases : qui apparaît avant « mange » pour les deux ?',
+    steps: [`Cherche qui mange ${deux.a}.`, `Vérifie qu’il mange aussi ${deux.b}.`, `Écris : **${deux.mangeur.nom}**.`],
+    targetSeconds: 50,
   };
 };
 
 const niveau5 = (rng: Rng): QuestionDraft => {
-  const nom = rng.pick(['Pixel', 'Nougat', 'Réglisse']);
-  const petit = rng.pick([120, 140, 150]);
-  const grand = petit + rng.pick([90, 110, 130]);
-  const course = grand + rng.pick([60, 80]);
-  const figure = {
-    kind: 'document' as const,
-    title: `Le carnet de ${nom}, chien (exemple inventé)`,
-    lines: [
-      `À 2 mois, ${nom} reçoit ${petit} g de nourriture par jour.`,
-      `Adulte et au repos, ${nom} reçoit ${grand} g par jour.`,
-      `Adulte, les jours de grande randonnée, ${nom} reçoit ${course} g par jour.`,
-      'Sa pâtée contient de la viande, des carottes et du riz.',
-    ],
-  };
-  const sujet = `Lis le carnet de ${nom} (${petit} g, ${grand} g, ${course} g).`;
   const t = rng.int(0, 2);
   if (t === 0) {
+    const nom = rng.pick(['Pixel', 'Nougat', 'Réglisse', 'Biscotte']);
+    const debut = rng.pick([2, 3, 4]);
+    const milieu = debut + rng.pick([3, 4]);
+    const fin = milieu + rng.pick([5, 6, 7]);
     return {
-      prompt: `${sujet} Combien de grammes en plus reçoit-il un jour de randonnée qu’un jour de repos, une fois adulte ?`,
-      figure,
-      answer: num(course - grand, 'g'),
-      traps: traps(r(course - grand), [
-        [course - petit, 'Tu as comparé avec le chiot de 2 mois. Compare les deux jours de l’adulte.'],
-        [course + grand, 'On cherche un écart : il faut soustraire.'],
+      prompt: `Lis le carnet de ${nom} (${debut} kg, ${milieu} kg, ${fin} kg). Calcule la masse gagnée entre le mois 4 et le mois 6.`,
+      figure: {
+        kind: 'document',
+        title: `Le carnet de ${nom}, jeune chien (exemple inventé)`,
+        lines: [
+          `Mois 2 : ${nom} mange chaque jour et pèse ${debut} kg.`,
+          `Mois 4 : ${nom} mange chaque jour et pèse ${milieu} kg.`,
+          `Mois 6 : ${nom} mange chaque jour et pèse ${fin} kg.`,
+        ],
+      },
+      answer: num(fin - milieu, 'kg'),
+      traps: traps(r(fin - milieu), [
+        [fin, 'C’est la masse au mois 6. On cherche ce qui a été gagné.'],
+        [fin - debut, 'Tu es parti du mois 2. La question commence au mois 4.'],
+        [fin + milieu, 'On cherche un écart : il faut soustraire.'],
       ]),
-      hint: 'Soustrais la ration du repos de celle de la randonnée.',
-      steps: ['On compare deux jours de l’adulte.', `${course} − ${grand}.`, `En plus : **${course - grand} g**.`],
+      hint: 'Repère les deux masses demandées, puis soustrais.',
+      steps: [
+        'Repère la masse au mois 4 et au mois 6.',
+        `Calcule ${fin} − ${milieu}.`,
+        `Écris la masse gagnée : **${fin - milieu} kg**.`,
+      ],
       targetSeconds: 60,
     };
   }
+  const n = rng.pick(RESEAUX);
+  const figure = { kind: 'document' as const, title: 'Un réseau (exemple inventé)', lines: [n.texte] };
+  const sujet = `Lis le réseau avec ${n.base.nom}. Des humains retirent ${n.retrait.espece}.`;
   if (t === 1) {
-    const bon = 'Son activité physique est plus grande';
-    const { answer, traps: tr } = choice(rng, bon, [
-      { label: 'Il est redevenu un chiot', why: 'Un adulte ne redevient pas jeune : c’est l’effort qui change.' },
-      { label: 'Il n’a plus besoin de manger', why: 'Au contraire, sa ration augmente.' },
-      { label: 'La pâtée remplace la lumière', why: 'Un animal a besoin de nourriture pour fabriquer sa matière.' },
+    const { answer, traps: tr } = saisie(n.retrait.prive.accepte, [
+      [n.base.accepte[0] ?? '', 'Le végétal ne se nourrit pas d’un autre être vivant.'],
     ]);
     return {
-      prompt: `${sujet} Pourquoi reçoit-il plus à manger les jours de randonnée ?`,
+      prompt: `${sujet} Écris quel animal n’a plus rien à manger ici.`,
       figure,
       answer,
       traps: tr,
-      hint: 'Qu’est-ce qui est différent ce jour-là ?',
+      hint: 'Cherche l’animal qui mangeait seulement cette espèce.',
       steps: [
-        'Les besoins alimentaires changent avec l’activité physique.',
-        'Pendant la randonnée, il bouge beaucoup.',
-        `Explication : **${bon}**.`,
+        `Repère qui mange ${n.retrait.espece}.`,
+        'Vérifie s’il mange autre chose dans le document.',
+        `Écris : **${n.retrait.prive.nom}**.`,
       ],
-      targetSeconds: 50,
+      targetSeconds: 70,
     };
   }
-  const { answer, traps: tr } = saisie(REGIMES.omnivore.accepte, [
-    ['carnivore', 'La pâtée contient de la viande, mais aussi des carottes et du riz.'],
-    ['herbivore', 'La pâtée contient des végétaux, mais aussi de la viande.'],
+  const bon = `${maj(n.retrait.prive.nom)} perd sa nourriture`;
+  const { answer, traps: tr } = choice(rng, bon, [
+    { label: 'Rien ne change dans le réseau', why: 'Les êtres vivants sont liés : retirer un maillon a un effet.' },
+    { label: `${maj(n.base.nom)} se met à manger des animaux`, why: 'Un végétal ne se met pas à manger des animaux.' },
+    {
+      label: `${maj(n.retrait.prive.nom)} a plus de nourriture`,
+      why: 'On a enlevé ce qu’il mangeait : il a moins de nourriture.',
+    },
   ]);
   return {
-    prompt: `${sujet} Un animal qui mange tout ce qu’il y a dans cette pâtée est-il herbivore, carnivore ou omnivore ?`,
+    prompt: `${sujet} Choisis la conséquence la plus juste.`,
     figure,
     answer,
     traps: tr,
-    hint: 'Relis la dernière ligne : d’où viennent les aliments ?',
-    steps: [
-      'La viande vient d’un animal ; les carottes et le riz viennent de végétaux.',
-      'Un animal qui mange les deux est omnivore.',
-      'Réponse : **omnivore**.',
-    ],
-    targetSeconds: 50,
+    hint: 'Cherche qui mangeait l’espèce retirée.',
+    steps: [`Repère qui mange ${n.retrait.espece}.`, 'Imagine son repas disparu.', `Choisis : **${bon}**.`],
+    targetSeconds: 60,
   };
 };
 
@@ -321,14 +340,24 @@ export const besoinsAnimaux: Skill = {
   id: 'vcm1-besoins-animaux',
   title: 'Les besoins des animaux',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Un animal fabrique sa matière grâce à sa nourriture, prise à d’autres êtres vivants. Il est **herbivore** (végétaux), **carnivore** (animaux) ou **omnivore** (les deux).',
-      'Les liens « qui mange qui » forment des **chaînes alimentaires**, avec un végétal à la base. Plusieurs chaînes reliées forment un **réseau alimentaire**. Et les besoins changent avec la **croissance** et l’activité physique : qui court beaucoup a besoin de manger plus !',
+      'Un animal fabrique sa matière avec sa nourriture : d’autres êtres vivants.',
+      'Dans une **chaîne alimentaire**, la flèche va du mangé vers le mangeur.',
+      'Plusieurs chaînes reliées forment un **réseau alimentaire**, avec des végétaux à la base.',
     ],
-    source: `${PROGRAMME} : « Relier la production de matière par les animaux à leur consommation de nourriture provenant d’autres êtres vivants » ; « Représenter les liens alimentaires entre les êtres vivants par des chaînes formant un réseau » ; « Exploiter des données pour expliquer la variation des besoins alimentaires au cours de la croissance et selon l’activité physique » ; régimes : CNRTL et Académie française.`,
-    sources: [PROGRAMME, 'cnrtl-herbivore', 'cnrtl-carnivore', 'cnrtl-omnivore'],
+    source: `${PROGRAMME_2026} : « Relier la production de matière par les animaux à leur consommation de nourriture provenant d’autres êtres vivants » ; « Représenter par un réseau les liens alimentaires entre les êtres vivants » ; « Envisager les conséquences d’une action humaine sur un réseau alimentaire ».`,
+    sources: [PROGRAMME_2026],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Des actions humaines peuvent abîmer la nature, d’autres aident à protéger les milieux.',
+      source: PROGRAMME_2026,
+      citation:
+        'Si certaines actions humaines peuvent dégrader la biodiversité, d’autres sont conduites afin de préserver et de restaurer les milieux.',
+    },
+  ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
 };
