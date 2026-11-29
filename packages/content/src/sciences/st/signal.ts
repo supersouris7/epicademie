@@ -16,9 +16,16 @@ const PERCOIT: Record<Nature, string> = {
 };
 
 const ACCEPTE: Record<Nature, readonly string[]> = {
-  lumineux: ['lumineux', 'lumineuse', 'signal lumineux'],
-  sonore: ['sonore', 'signal sonore'],
-  électrique: ['électrique', 'electrique', 'signal électrique', 'signal electrique'],
+  lumineux: ['lumineux', 'lumineuse', 'signal lumineux', 'un signal lumineux'],
+  sonore: ['sonore', 'signal sonore', 'un signal sonore'],
+  électrique: [
+    'électrique',
+    'electrique',
+    'signal électrique',
+    'signal electrique',
+    'un signal électrique',
+    'un signal electrique',
+  ],
 };
 
 const SCENES: readonly { scene: string; court: string; n: Nature }[] = [
@@ -66,19 +73,27 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     NATURES.filter((n) => n !== c.n).map((n) => ({ label: n, why: pas(n) })),
   );
   return {
-    prompt: `${c.scene} De quelle nature est ce signal ?`,
+    prompt: `${c.scene} Choisis la nature de ce signal.`,
     answer,
     traps,
     hint: 'Le voit-on, l’entend-on, ou passe-t-il dans un fil ?',
-    steps: ['On cherche comment le signal voyage.', `Ici, ${PERCOIT[c.n]}.`, `C’est un signal **${c.n}**.`],
+    steps: ['Cherche comment le signal voyage.', `Observe : ${PERCOIT[c.n]}.`, `Choisis **${c.n}**.`],
     targetSeconds: 20,
   };
 };
 
-const SITUATIONS: readonly { scene: string; signal: string; info: string; source: string; recepteur: string }[] = [
+const SITUATIONS: readonly {
+  scene: string;
+  signal: string;
+  nature: Nature;
+  info: string;
+  source: string;
+  recepteur: string;
+}[] = [
   {
     scene: 'La sirène de l’école retentit : les élèves comprennent qu’il faut sortir.',
     signal: 'le son de la sirène',
+    nature: 'sonore',
     info: 'il faut sortir',
     source: 'la sirène',
     recepteur: 'les élèves',
@@ -86,6 +101,7 @@ const SITUATIONS: readonly { scene: string; signal: string; info: string; source
   {
     scene: 'Le voyant de la tablette s’allume : l’élève comprend que la tablette se charge.',
     signal: 'la lumière du voyant',
+    nature: 'lumineux',
     info: 'la tablette se charge',
     source: 'le voyant',
     recepteur: 'l’élève',
@@ -93,6 +109,7 @@ const SITUATIONS: readonly { scene: string; signal: string; info: string; source
   {
     scene: 'La lampe du phare clignote : le marin comprend qu’il approche de la côte.',
     signal: 'la lumière qui clignote',
+    nature: 'lumineux',
     info: 'la côte est proche',
     source: 'la lampe du phare',
     recepteur: 'le marin',
@@ -100,6 +117,7 @@ const SITUATIONS: readonly { scene: string; signal: string; info: string; source
   {
     scene: 'La sonnette retentit : la famille comprend qu’un visiteur est à la porte.',
     signal: 'le son de la sonnette',
+    nature: 'sonore',
     info: 'un visiteur est à la porte',
     source: 'la sonnette',
     recepteur: 'la famille',
@@ -117,8 +135,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       ),
       hint: 'Pour chaque situation : voit-on, entend-on, ou est-ce un courant dans un fil ?',
       steps: [
-        'On cherche comment chaque signal voyage.',
-        `Réponse : **${trois.map((t) => `${t.court} → ${t.n}`).join(' ; ')}**.`,
+        'Repère d’abord les signaux qu’on voit ou qu’on entend.',
+        'Puis cherche le courant qui passe dans un fil.',
+        `Associe : **${trois.map((t) => `${t.court} → ${t.n}`).join(' ; ')}**.`,
       ],
       targetSeconds: 50,
     };
@@ -128,8 +147,8 @@ const niveau2 = (rng: Rng): QuestionDraft => {
   const roles = {
     signal: { label: s.signal, why: `« ${maj(s.signal)} » est le signal : ce qu’on voit ou entend.` },
     info: { label: s.info, why: `« ${maj(s.info)} » est l’information : ce qu’on comprend.` },
-    source: { label: s.source, why: `« ${maj(s.source)} » est l’objet qui émet le signal.` },
-    recepteur: { label: s.recepteur, why: `« ${maj(s.recepteur)} » : c’est le côté qui reçoit le signal.` },
+    source: { label: s.source, why: `« ${maj(s.source)} » est l’objet qui envoie le signal.` },
+    recepteur: { label: s.recepteur, why: `« ${maj(s.recepteur)} » désigne qui reçoit le signal.` },
   };
   const bon = roles[demande].label;
   const { answer, traps } = choice(
@@ -143,9 +162,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Le signal, on le voit ou on l’entend. L’information, c’est ce qu’on comprend.',
     steps: [
-      'Il y a un émetteur, un signal, un récepteur et une information.',
-      roles[demande].why,
-      `La bonne réponse est **${bon}**.`,
+      'Repère ce qu’on voit ou entend : c’est le signal.',
+      'Cherche ce qu’on comprend : c’est l’information.',
+      `Choisis **${bon}**.`,
     ],
     targetSeconds: 35,
   };
@@ -160,15 +179,16 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         kind: 'cloze',
         parts: [`${maj(s.signal)} est le `, `. Ce qu’on comprend, « ${s.info} », s’appelle : `, '.'],
         blanks: [
-          { mode: 'text', accepted: ['signal'] },
+          // « signal sonore » ou « signal lumineux » est juste aussi, selon la situation.
+          { mode: 'text', accepted: ['signal', `signal ${s.nature}`] },
           { mode: 'text', accepted: ['information', 'l’information', 'une information'] },
         ],
       },
       hint: 'L’un des mots désigne ce qu’on voit ou entend, l’autre ce qu’on comprend.',
       steps: [
-        'Un signal transporte quelque chose qu’on comprend.',
-        'Ce qu’on voit ou entend est le signal.',
-        'Réponse : **signal**, puis **information**.',
+        'Repère ce qu’on voit ou entend.',
+        'Puis cherche le nom de ce qu’on comprend.',
+        'Écris **signal**, puis **information**.',
       ],
       targetSeconds: 45,
     };
@@ -183,7 +203,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Comment le message arrive-t-il : par les yeux, les oreilles ou un fil ?',
-    steps: ['On cherche comment le signal voyage.', `Ici, ${PERCOIT[c.n]}.`, `C’est un signal **${c.n}**.`],
+    steps: ['Cherche comment le signal voyage.', `Observe : ${PERCOIT[c.n]}.`, `Écris **${c.n}**.`],
     targetSeconds: 30,
   };
 };
@@ -210,6 +230,16 @@ const CHAINES: readonly { texte: string; question: string; n: Nature }[] = [
     question: 'Quel est le signal qui passe dans le fil ?',
     n: 'électrique',
   },
+  {
+    texte: 'Un courant passe dans un fil jusqu’à un haut-parleur qui dit « le car arrive ».',
+    question: 'Quel est le signal qui arrive à tes oreilles ?',
+    n: 'sonore',
+  },
+  {
+    texte: 'Un courant passe dans un fil jusqu’à un haut-parleur qui dit « le car arrive ».',
+    question: 'Quel est le signal qui passe dans le fil ?',
+    n: 'électrique',
+  },
 ];
 
 const APPLICATIONS: readonly (readonly [string, string])[] = [
@@ -227,8 +257,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, APPLICATIONS),
       hint: 'Commence par les appareils que tu connais bien.',
       steps: [
-        'Chacune de ces applications sert à transmettre une information.',
-        `Réponse : **${APPLICATIONS.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Commence par les objets que tu connais bien.',
+        'Puis relie chaque autre objet à son rôle.',
+        'Associe : **feu → carrefour ; voyant → charge ; alarme → problème**.',
+        'Termine : **sonnette → visiteur ; câble → sous la mer**.',
       ],
       targetSeconds: 70,
     };
@@ -246,22 +278,22 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Il y a deux signaux dans cette histoire : ne confonds pas le fil et ce que tu perçois.',
     steps: [
-      'Un même message peut changer de forme en route.',
-      `La question porte sur un moment précis : ${PERCOIT[c.n]}.`,
-      `C’est un signal **${c.n}**.`,
+      'Lis bien : le message change de forme en route.',
+      `Repère le moment demandé : ${PERCOIT[c.n]}.`,
+      `Écris **${c.n}**.`,
     ],
     targetSeconds: 45,
   };
 };
 
-const SENS = ['tout va bien', 'viens me voir', 'attention, danger'] as const;
+const MESSAGES = ['tout va bien', 'viens me voir', 'attention, danger'] as const;
 
 const niveau5 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
-    const ordreSens = rng.shuffle(SENS);
+    const ordreSens = rng.shuffle(MESSAGES);
     const codes = ['1 éclair de lampe', '2 éclairs de lampe', '3 coups de sifflet'];
     const i = rng.int(0, 2);
-    const bon = ordreSens[i] ?? SENS[0];
+    const bon = ordreSens[i] ?? MESSAGES[0];
     const { answer, traps } = choice(rng, bon, [
       ...ordreSens
         .filter((x) => x !== bon)
@@ -285,9 +317,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       traps,
       hint: 'Trouve dans le code la ligne qui correspond exactement au signal reçu.',
       steps: [
-        'Un signal n’a de sens que si l’on connaît le code convenu.',
-        `Dans le code, « ${codes[i]} » veut dire « ${bon} ».`,
-        `Tu comprends : **${bon}**.`,
+        'Lis le code : il dit le sens de chaque signal.',
+        `Cherche la ligne « ${codes[i]} ».`,
+        `Choisis **${bon}**.`,
       ],
       targetSeconds: 60,
     };
@@ -298,6 +330,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       bon: 'donner un coup de sifflet',
       faux: ['agiter les bras', 'allumer ta lampe de poche derrière la planche', 'montrer un dessin'],
       why: 'La planche est opaque : la lumière ne passe pas, donc elle ne verrait rien. Elle peut entendre.',
+      indice: 'la planche arrête la lumière, mais ta camarade entend.',
       nature: 'sonore',
     },
     {
@@ -305,6 +338,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       bon: 'faire clignoter une lampe',
       faux: ['l’appeler en criant', 'donner un coup de sifflet', 'chuchoter son prénom'],
       why: 'Avec tout ce bruit, un son se perd. Il te voit : un signal lumineux passe.',
+      indice: 'le bruit couvre les sons, mais ton ami te voit.',
       nature: 'lumineux',
     },
   ]);
@@ -319,9 +353,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Quel sens la personne peut-elle encore utiliser ?',
     steps: [
-      'On cherche ce qui empêche de recevoir le message.',
-      cas.why,
-      `Il faut **${cas.bon}** : un signal ${cas.nature}.`,
+      'Cherche ce qui empêche de recevoir le message.',
+      `Observe : ${cas.indice}`,
+      `Choisis **${cas.bon}** : un signal ${cas.nature}.`,
     ],
     targetSeconds: 60,
   };
@@ -333,11 +367,21 @@ export const signal: Skill = {
   id: 'p6-signal',
   title: 'Signal et information',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Des câbles posés sous la mer servent à communiquer grâce à des signaux !',
+      source: PROGRAMME,
+      citation:
+        'L’utilisation des signaux lumineux, électriques ou sonores pour transmettre de l’information est illustrée grâce à des applications concrètes (feux de signalisation, voyant de charge d’un appareil, alarme sonore, câbles de communication sous-marins, etc.)',
+    },
+  ],
   lesson: {
     memo: [
-      'Un **signal** sert à transmettre une **information**. Il peut être **lumineux** (un feu), sonore (une sirène) ou **électrique** (un courant dans un fil).',
-      'Exemple : le voyant de charge s’allume (signal) et tu comprends que l’appareil se charge (information). Il faut connaître le code !',
+      'Un **signal** sert à transmettre une **information**.',
+      'Il peut être **lumineux** (un feu), **sonore** (une sirène) ou **électrique** (un courant).',
+      'Exemple : un voyant s’allume (signal) et indique que l’appareil se charge (information).',
     ],
     source: `${PROGRAMME} : « Identifier différents signaux pour transmettre de l’information (signal sonore, lumineux, électrique, etc.) » ; « Citer quelques applications des signaux pour transmettre de l’information » ; « Au cycle 3, le travail concerne les signaux lumineux et électriques ».`,
     sources: [PROGRAMME, 'cnrtl-signal', 'cnrtl-sirene', 'cnrtl-voyant'],
