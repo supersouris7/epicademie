@@ -1139,21 +1139,4 @@ export const SOURCES: readonly Source[] = [
     textDate: '2026',
     consultedOn: '2026-11-29',
   },
-  // Repasse rp-fr-6e-02 (pronoms et groupe nominal) : notices étymologiques du « sens ».
-  {
-    id: 'cnrtl-etym-antecedent',
-    title: 'Portail lexical, étymologie de « antécédent »',
-    publisher: 'CNRTL (CNRS, ATILF)',
-    url: 'https://www.cnrtl.fr/etymologie/ant%C3%A9c%C3%A9dent',
-    textDate: '2026',
-    consultedOn: '2026-11-29',
-  },
-  {
-    id: 'cnrtl-etym-expansion',
-    title: 'Portail lexical, étymologie de « expansion »',
-    publisher: 'CNRTL (CNRS, ATILF)',
-    url: 'https://www.cnrtl.fr/etymologie/expansion',
-    textDate: '2026',
-    consultedOn: '2026-11-29',
-  },
 ];

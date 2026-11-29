@@ -80,6 +80,10 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'f6-pronom-fonction',
+  'f6-pronom-antecedent',
+  'f6-groupe-nominal',
+  'f6-epithete-complement-nom',
   'h6-debuts-humanite',
   'h6-revolution-neolithique',
   'h6-premiers-etats-ecritures',

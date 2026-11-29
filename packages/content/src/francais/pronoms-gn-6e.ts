@@ -48,6 +48,11 @@ const whyFonction = (p: PronomPhrase, choisie: string): string =>
     ? `« ${p.verbe} » n’est pas un verbe attributif : « ${p.pronom} » ne dit pas ce qu’est le sujet. ${p.preuve}`
     : `Ici, « ${p.pronom} » n’est pas ${choisie}. ${p.preuve}`;
 
+const CHOIX_PRONOM: Readonly<Record<FonctionPronom, string>> = {
+  sujet: 'Choisis parmi « il », « elle », « ils » et « elles ».',
+  'complément d’objet direct': 'Choisis parmi « le », « la » et « les ».',
+  'complément d’objet indirect': 'Choisis « lui » au singulier ou « leur » au pluriel.',
+};
 const TESTS_FONCTION: Readonly<Record<FonctionPronom, string>> = {
   sujet: 'ce groupe commande le verbe',
   'complément d’objet direct': 'ce groupe complète le verbe sans préposition',
@@ -128,7 +133,7 @@ function pronomFonctionDraft(rng: Rng, level: Level): QuestionDraft {
         steps: [
           `Observe « ${r.groupe} » : ${TESTS_FONCTION[r.fonction]}.`,
           `Retiens sa fonction, ${r.fonction}, et son accord : ${r.accord}.`,
-          'Cherche un pronom qui garde cette fonction et cet accord.',
+          CHOIX_PRONOM[r.fonction],
           `Écris ce pronom : **${r.pronom}**.`,
         ],
       };
@@ -324,7 +329,7 @@ const FONCTIONS_GN: readonly FonctionGn[] = [
 ];
 const PREUVES_GN: Readonly<Record<FonctionGn, string>> = {
   sujet: 'il commande l’accord du verbe',
-  'complément d’objet direct': 'il complète le verbe sans préposition',
+  'complément d’objet direct': 'il complète le verbe sans préposition et ne se déplace pas',
   'attribut du sujet': 'il suit un verbe attributif et décrit le sujet',
   'complément circonstanciel': 'il précise une circonstance et peut se supprimer',
 };
@@ -346,7 +351,7 @@ function groupeNominalDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'Cherche un groupe construit autour d’un nom, qui ne contient pas le verbe conjugué.',
         steps: [
           'Cherche un nom accompagné des mots qui vont avec lui.',
-          `Écarte les propositions qui contiennent le verbe « ${g.verbe} ».`,
+          `Écarte les choix qui contiennent le verbe « ${g.verbe} ».`,
           `Vérifie que le groupe restant a pour noyau le nom « ${g.noyau} ».`,
           `Choisis le groupe nominal : **${g.gn}**.`,
         ],
@@ -452,7 +457,7 @@ function groupeNominalDraft(rng: Rng, level: Level): QuestionDraft {
 const EXPANSIONS: readonly Expansion[] = ['épithète', 'complément du nom'];
 const preuveExp = (e: AvecExpansion, f: Expansion) =>
   f === 'épithète'
-    ? `Vérifie que « ${e.expansion} » complète « ${e.noyau} » sans préposition, en s’accordant avec lui.${e.gn.startsWith('de ') ? ' Ici, « de » est un déterminant devant l’adjectif, pas une préposition.' : ''}`
+    ? `Vérifie que « ${e.expansion} » complète le nom « ${e.noyau} » sans préposition et s’accorde avec lui.${e.gn.startsWith('de ') ? ' Ici, « de » est un déterminant devant l’adjectif, pas une préposition.' : ''}`
     : `Observe « ${e.expansion} » : une préposition le relie au nom « ${e.noyau} ».`;
 const phraseExp = (e: AvecExpansion) => `${e.avant} ${e.gn}.`;
 const banque = (f: Expansion) => (f === 'épithète' ? EPITHETES : COMPLEMENTS_DU_NOM);
@@ -465,6 +470,12 @@ const citer = (lignes: readonly (AvecExpansion & { readonly fonction: Expansion 
     .filter((l) => l.fonction === f)
     .map((l) => `« ${l.expansion} »`)
     .join(' et ');
+
+/** « de hautes falaises » : ce « de » ne doit pas passer pour une préposition. */
+const noteDe = (lignes: readonly AvecExpansion[]): string => {
+  const l = lignes.find((x) => x.gn.startsWith('de '));
+  return l ? ` Devant « ${l.expansion} », « de » est un déterminant.` : '';
+};
 
 function expansionDraft(rng: Rng, level: Level): QuestionDraft {
   const cible = rng.pick(EXPANSIONS);
@@ -500,7 +511,10 @@ function expansionDraft(rng: Rng, level: Level): QuestionDraft {
       const { answer, traps } = choice(
         rng,
         bonne.gn,
-        autres.map((e) => ({ label: e.gn, why: preuveExp(e, autreFonction(cible)) })),
+        autres.map((e) => ({
+          label: e.gn,
+          why: `Ici, « ${e.expansion} » est ${autreFonction(cible)}. ${preuveExp(e, autreFonction(cible))}`,
+        })),
       );
       return {
         prompt: `Choisis le groupe nominal qui contient ${cible === 'épithète' ? 'une épithète' : 'un complément du nom'}.`,
@@ -587,7 +601,7 @@ function expansionDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'Pour chaque ligne, repère le nom complété et la présence ou non d’une préposition.',
         steps: [
           `Cherche les expansions qui commencent par une préposition : ${citer(lignes, 'complément du nom')}.`,
-          `Vérifie que ${citer(lignes, 'épithète')} complètent leur nom sans préposition.`,
+          `Vérifie que ${citer(lignes, 'épithète')} complètent leur nom sans préposition.${noteDe(lignes)}`,
           `Repère à la ligne ${rang + 1} le nom que précise « ${vise.expansion} ».`,
           `Réponds : **${lignes.map((l) => l.fonction).join(' ; ')}** ; **${vise.noyau}**.`,
         ],

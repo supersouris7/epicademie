@@ -84,22 +84,23 @@ export const SENS_PRONOMS_GN_6E = {
     citation: 'Empr. au lat. pronomen «pronom»',
   },
   antecedent: {
-    type: 'histoire',
-    text: 'En grammaire, le mot « antécédent » figure dans un dictionnaire dès 1694.',
-    source: 'cnrtl-etym-antecedent',
-    citation: 'Première attestation lexicographique : 1694 (Ac1 : Antecedent. s. m. En termes de Grammaire',
+    type: 'usage',
+    text: 'En lecture, les pronoms qui reprennent d’autres mots demandent ton attention.',
+    source: PROGRAMME,
+    citation:
+      'Dans cette perspective, les reprises pronominales et le choix des temps verbaux constituent notamment un point d’attention.',
   },
   groupeNominal: {
     type: 'usage',
-    text: 'L’analyse grammaticale accompagne le travail sur les accords dans le groupe nominal.',
+    text: 'Analyser le groupe nominal t’aide à travailler ses accords quand tu écris.',
     source: PROGRAMME,
     citation: 'Maîtriser la chaîne d’accords dans le groupe nominal, en lien avec l’analyse grammaticale',
   },
   expansions: {
     type: 'savais-tu',
-    text: '« Expansion » vient d’un mot latin qui veut dire « action d’étendre ».',
-    source: 'cnrtl-etym-expansion',
-    citation: "Empr. au b. lat. expansio « action d'étendre, extension »",
+    text: 'L’épithète et le complément du nom jouent le même rôle auprès du nom.',
+    source: GRAMMAIRE,
+    citation: 'les fonctions épithète et complément du nom, qui jouent le même rôle par rapport au nom',
   },
 } as const satisfies Record<string, Sens>;
 
