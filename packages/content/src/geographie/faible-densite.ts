@@ -67,8 +67,11 @@ const I_SECONDAIRES = 'La part des résidences secondaires y est la plus forte';
 const I_GRILLE =
   'La grille communale permet de distinguer trois types de communes : les communes densément peuplées ; les communes de densité intermédiaire ; les communes rurales. Les communes densément peuplées et les communes de densité intermédiaire constituent l’espace urbain';
 
+// Géoconfluences, glossaire, article « Densité ».
+const G_DENSITE =
+  'La densité de population, ou densité démographique, habituellement exprimées en habitants par kilomètre carré (hab./km²)';
+
 // Trésor de la langue française informatisé (CNRTL).
-const C_DENSITE = 'Nombre d’habitants par unité de surface, généralement le kilomètre carré';
 const C_ARIDE = 'Dépourvu d’humidité, sec. Roche, sable aride';
 const C_STEPPE =
   'Formation végétale constituée de plantes xérophiles herbacées ou ligneuses, le plus souvent en touffes espacées, qui croissent sous un climat continental sec en été ou un climat tropical semi-aride';
@@ -1389,9 +1392,9 @@ const habiterRural: Notion = {
             'Relis la dernière ligne : repère ce que l’on compte, et sur quoi.',
             'Cherche le nom du nombre d’habitants par unité de surface.',
           ],
-          quote: C_DENSITE,
+          quote: G_DENSITE,
           explain: 'Ce nombre d’habitants sur une surface est la densité.',
-          src: 'cnrtl-densite',
+          src: 'geoconfluences-densite',
         },
         {
           q: 'Ces deux communes ne sont ni denses ni intermédiaires. Quel adjectif l’Insee leur donne-t-il ?',
