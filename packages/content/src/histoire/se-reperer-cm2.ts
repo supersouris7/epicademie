@@ -43,6 +43,9 @@ const reponse = (a: string) => `Retiens la réponse : **${a}**${a.endsWith('.') 
 /** Écritures acceptées d'une année. */
 const an = (year: number) => ['', 'en ', 'l’an ', 'l’année '].map((a) => `${a}${year}`);
 
+/** Écritures acceptées d'une durée en années. */
+const enAnnees = (n: number) => [String(n), `${n} ans`, `${n} années`];
+
 /** « 1 an », « 12 ans ». */
 const ans = (n: number) => `${n} ${n > 1 ? 'ans' : 'an'}`;
 
@@ -741,10 +744,7 @@ const FAITS_DUREE: readonly Fait[] = [
       { label: '10 ans', why: '10 ans, c’est dix fois moins qu’un siècle.' },
       { label: '1 000 ans', why: '1 000 ans, c’est un millénaire.' },
     ],
-    etapes: [
-      'Pense au siècle actuel : il va de 2001 à 2100.',
-      'Compte les années, de la première à la dernière incluse.',
-    ],
+    etapes: ['Pense au siècle actuel : il va de 2001 à 2100.', 'Compte toutes les années, 2001 et 2100 comprises.'],
     hint: 'Pense au siècle actuel, commencé en 2001.',
   },
   {
@@ -841,7 +841,7 @@ const durees3: Generator = (rng) => {
   const gap = b - a;
   return saisie(
     `Combien d’années s’écoulent de ${a} à ${b} ?`,
-    [String(gap), `${gap} ans`],
+    enAnnees(gap),
     piegesDuree(a, b),
     'Soustrais les unités, puis les dizaines, puis les centaines.',
     [
@@ -864,8 +864,8 @@ const durees4: Generator = (rng) => {
     const sansRetenue = [1000, 100, 10, 1].reduce((n, r) => n + r * Math.abs(chiffre(b, r) - chiffre(a, r)), 0);
     return saisie(
       `Sans proposition : combien d’années séparent ${a} et ${b} ?`,
-      [String(gap), `${gap} ans`],
-      [[String(sansRetenue), 'Ne soustrais pas chaque chiffre à part. Avance plutôt par bonds.'], ...piegesDuree(a, b)],
+      enAnnees(gap),
+      [[String(sansRetenue), 'Attention à la retenue. Avance plutôt par bonds.'], ...piegesDuree(a, b)],
       'Avance d’abord jusqu’au siècle suivant, puis continue.',
       [
         `Avance jusqu’à ${siecleSuivant} : depuis ${a}, il y a ${ans(siecleSuivant - a)}.`,
@@ -922,7 +922,7 @@ const durees5: Generator = (rng) => {
     const gap = avant + apres;
     const q = saisie(
       `Lis le texte, puis réponds. Combien d’années séparent les deux constructions : ${x} et ${y} ?`,
-      [String(gap), `${gap} ans`],
+      enAnnees(gap),
       [
         [String(Math.abs(apres - avant)), 'Les deux faits sont de part et d’autre de la fête : on ajoute les écarts.'],
         [String(avant), `C’est l’écart entre la fête et une seule construction.`],
@@ -1026,7 +1026,7 @@ const reperes3: Generator = (rng) => {
       },
       hint: 'C’est un roi du Moyen Âge. Écris son siècle en chiffres romains.',
       steps: [
-        'Pense au roi surnommé le « roi chrétien ».',
+        'Pense à Louis IX, le « roi chrétien ».',
         'Écris son siècle en chiffres romains.',
         reponse('XIIIe siècle'),
       ],
@@ -1079,7 +1079,7 @@ const reperes5: Generator = (rng) => {
   );
   const hint = 'Vérifie les phrases une par une avec ta frise.';
   const verifier = `Vérifie la date de ce fait : ${faux.mini}.`;
-  const corriger = `Retiens la vraie date. ${faux.label} ${faux.date}.`;
+  const corriger = `Compare avec la vraie date. ${faux.label} ${faux.date}.`;
   if (rng.int(0, 1) === 0) {
     const q = saisie(
       'Lis l’exposé : une date est fausse. Écris la bonne année.',
@@ -1118,7 +1118,7 @@ export const SKILLS: readonly Skill[] = [
     {
       sens: {
         type: 'usage',
-        text: 'Une frise chronologique te permet de voir une représentation du temps.',
+        text: 'La frise chronologique est un document qui te fait voir le temps.',
         source: PREUVES.frise.source,
         citation: PREUVES.frise.quote,
       },
@@ -1144,7 +1144,7 @@ export const SKILLS: readonly Skill[] = [
       memo: [
         'La **chronologie** range les faits dans l’ordre du temps.',
         'Après J.-C., la plus petite année est la plus ancienne.',
-        'Sans date, calcule avec un **repère** : 3 ans après 1789, c’est 1792.',
+        'Pour un fait sans date, pars d’un **repère** : 3 ans après 1789, c’est 1792.',
       ],
     },
     [PREUVES.ordonner, PREUVES.chronologie, PREUVES.bornes, ...A_ORDONNER.map((r) => r.preuve)],
@@ -1163,7 +1163,7 @@ export const SKILLS: readonly Skill[] = [
       memo: [
         'Une **durée** va d’un début à une fin, comme un **siècle**.',
         'Soustrais la petite année de la grande : 1892 − 1789 = 103 ans.',
-        'De 1789 à 1892, avance par bonds : 11 ans, puis 92.',
+        'De 1789 à 1892 : 11 ans jusqu’à 1800, puis 92.',
       ],
     },
     [PREUVES.duree, PREUVES.siecle, PREUVES.millenaire, PREUVES.bornes, ...DATES.map((r) => r.preuve)],
@@ -1175,7 +1175,7 @@ export const SKILLS: readonly Skill[] = [
     {
       sens: {
         type: 'usage',
-        text: 'Les repères d’histoire que tu mémorises peuvent te servir dans différents contextes.',
+        text: 'Les repères d’histoire que tu mémorises peuvent te servir dans différentes situations.',
         source: PREUVES.memoriser.source,
         citation: PREUVES.memoriser.quote,
       },
