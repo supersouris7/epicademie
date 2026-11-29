@@ -205,6 +205,7 @@ export const SIGNES: Readonly<Record<Signe, InfoSigne>> = {
       '?',
       'terminer une question',
       ...avecArticle('le', 'point d’interrogation', 'point interrogation'),
+      'un point d’interrogation',
     ),
     aussi: FIN,
   },
@@ -214,6 +215,7 @@ export const SIGNES: Readonly<Record<Signe, InfoSigne>> = {
       '!',
       'terminer une phrase exclamative',
       ...avecArticle('le', 'point d’exclamation', 'point exclamation'),
+      'un point d’exclamation',
     ),
     aussi: FIN,
   },
@@ -400,9 +402,9 @@ export const MULTIPLES: readonly Multiple[] = [
     ['suspension', 'fin', 'un signe arrive après « l’eau », au bout de la phrase'],
   ),
   mu(
-    'Quel « léger » retard : le car arrive à midi !',
+    'Quel « léger » retard nous avons : le car arrive à midi !',
     ['guillemets', 'mot', 'le mot « léger » est placé entre deux signes'],
-    ['deux-points', 'liees', 'un signe sépare les deux parties de la phrase'],
+    ['deux-points', 'liees', 'un signe vient après « nous avons », avant « le car arrive à midi »'],
     ['exclamation', 'exclamation', 'un signe termine cette phrase pleine d’émotion'],
   ),
   mu(
@@ -411,7 +413,7 @@ export const MULTIPLES: readonly Multiple[] = [
     ['point-virgule', 'liees', 'un signe sépare « les élèves jouent » et « le concierge balaie »'],
   ),
   mu(
-    'Les semis lèvent : quel beau résultat, après ces pluies !',
+    'Les semis lèvent : quel beau résultat nous obtenons, après ces pluies !',
     ['deux-points', 'liees', 'un signe sépare « Les semis lèvent » de la suite'],
     ['virgule', 'queue', '« après ces pluies » termine la phrase, précédé d’un signe'],
     ['exclamation', 'exclamation', 'un signe termine cette phrase pleine d’émotion'],

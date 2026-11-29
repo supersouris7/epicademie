@@ -220,4 +220,5 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f5-prepositions-adverbes-subordonnants', version: 1, lot: 'fr-5e-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f5-determinant-pronom', version: 1, lot: 'fr-5e-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f5-pronoms', version: 1, lot: 'fr-5e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f5-ponctuation', version: 1, lot: 'fr-5e-01', date: '2026-11-29', verdict: 'ok' },
 ];

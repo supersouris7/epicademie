@@ -110,7 +110,7 @@ const PAS_UN_POINT_SEUL = 'Regarde bien le bout de la phrase : ce n’est pas un
 
 /** Ce qu’on cherche dans la phrase pour trouver le signe qui joue un rôle. */
 const CHERCHE: Readonly<Record<Emploi, string>> = {
-  fin: 'le bout de la phrase',
+  fin: 'ce qui la termine',
   question: 'une question',
   exclamation: 'une émotion exprimée',
   tete: 'un complément placé au début',
@@ -221,7 +221,8 @@ function ponctuationDraft(rng: Rng, level: Level): QuestionDraft {
       const lignes = rng.shuffle(emplois).map((e) => usageDe(rng, e));
       const n = lignes.findIndex((x) => x.emploi === 'tete');
       const groupe = at(lignes, n).groupe ?? '';
-      const options = emploisDistincts(rng, 6, emplois).map((e) => EMPLOIS[e]);
+      // Mélange : la place d’un rôle dans la liste ne doit rien révéler.
+      const options = rng.shuffle(emploisDistincts(rng, 6, emplois)).map((e) => EMPLOIS[e]);
       return completer(
         lignes.map((x, i) =>
           i === n
