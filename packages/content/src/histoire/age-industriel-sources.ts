@@ -16,7 +16,6 @@ export const PREUVES = {
   ),
   papin: bnf('bnf-papin', 'En 1687, Denis Papin donne la première description d’une machine à vapeur'),
   watt: bnf('bnf-watt', 'En 1765, il finalise une chambre de condensation pour la vapeur et dépose un brevet en 1769'),
-  pilier: bnf('bnf-watt', 'la machine à vapeur est le pilier de la révolution industrielle jusqu’au 20e siècle'),
   lenoir: bnf(
     'bnf-automobile',
     'les expérimentations s’accélèrent à partir de 1860, notamment grâce aux progrès de la machine à vapeur, liée au train. Cette année-là, Jean-Joseph Étienne Lenoir invente un moteur à combustion interne',
@@ -25,7 +24,6 @@ export const PREUVES = {
     'bnf-automobile',
     'En 1884, la première automobile à essence est construite par un ingénieur textile, Édouard Delamare-Debouteville',
   ),
-  ecossais: bnf('bnf-watt', 'l’ingénieur écossais James Watt'),
 
   // Le travail à la mine, à l'usine, à l'atelier, au grand magasin
   lieux: programme('Le travail à la mine, à l’usine, à l’atelier, au grand magasin'),
@@ -42,33 +40,20 @@ export const PREUVES = {
     who: 'Émile Zola, cité par la Bibliothèque nationale de France,',
     quote: 'On entend brusquement un roulement lointain, c’est un train de berlines qui arrive',
   },
-  enfant: {
-    source: 'bnf-germinal',
-    who: 'Émile Zola, cité par la Bibliothèque nationale de France,',
-    quote: 'Un enfant est assis sur la première berline, c’est le conducteur',
-  },
-  cheval: {
-    source: 'bnf-germinal',
-    who: 'Émile Zola, cité par la Bibliothèque nationale de France,',
-    quote: 'on aperçoit vaguement le cheval blanc qui traîne',
-  },
   anzin: bnf(
     'bnf-germinal',
     "Il s'est notamment livré à une enquête sociale de terrain en se rendant dans les mines d'Anzin",
   ),
   montsou: bnf('bnf-germinal', 'Il a pour cadre la petite ville de Montsou'),
-  germinal: bnf('bnf-germinal', 'le roman est publié en librairie chez Charpentier, le 2 mars 1885'),
-  courrieres: bnf('bnf-mineur', 'Les catastrophes minières, comme celle de Courrières (1906), la plus meurtrière'),
-  jardiniere: bnf(
+  zolaMine: bnf(
+    'bnf-germinal',
+    'Zola consacre un roman à la mine, Germinal. Pour se documenter sur le sujet, il s’est rendu dans les mines d’Anzin.',
+  ),
+  bonMarche: bnf(
     'bnf-grands-magasins',
-    'ce type de commerce ne se développe qu’après 1820 avec La Belle Jardinière (1824)',
+    'donnent au grand magasin une dimension nouvelle. Deux géants émergent alors : Au Bon Marché et Au Louvre',
   ),
-  louvre: bnf('bnf-grands-magasins', 'En 1855 ouvre un grand magasin, les Galeries du Louvre'),
   repas: bnf('bnf-grands-magasins', 'Chaque employé a droit à deux repas [gratuits] complets par jour'),
-  pratiques: bnf(
-    'bnf-zola',
-    'prix fixes et affichés, grandes « expositions » de blanc ou de nouveautés, publicité dans la presse ou sur affiches',
-  ),
 
   // La ville industrielle
   ville: programme('La ville industrielle'),
@@ -84,22 +69,13 @@ export const PREUVES = {
     'bnf-paris-travaux',
     'De 1853 à 1870, le préfet de la Seine, Georges Eugène Haussmann, remodèle la ville de Paris',
   ),
-  reseaux: bnf(
-    'bnf-paris-travaux',
-    "Percement de rues, édification de nouveaux monuments, création des réseaux d'eau et de gaz, plantation de parcs et jardins",
-  ),
   expulsion: bnf(
     'bnf-paris-travaux',
     'pour les petites gens, le prix à payer est l’expulsion : la misère s’installe alors dans les banlieues des faubourgs',
   ),
-  electricite: bnf(
-    'bnf-paris-travaux',
-    'Grâce au nouvel éclairage électrique, les travaux se poursuivent désormais la nuit',
-  ),
-  loyers: bnf('bnf-metro', 'les logements populaires étaient devenus trop rares, les loyers trop élevés'),
   abonnements: bnf(
     'bnf-metro',
-    'la création d’abonnements ouvriers pour que les mal-logés puissent s’installer en banlieue',
+    'On réfléchissait donc, en parallèle de l’ouverture du métropolitain, à la création d’abonnements ouvriers pour que les mal-logés puissent s’installer en banlieue',
   ),
   cites: bnf(
     'bnf-logement',
@@ -138,7 +114,4 @@ export const PREUVES = {
     'bnf-richesses',
     "Ces accumulations de déjections aviaires remontant à des milliers d'années ont contribué à la révolution agricole nord-américaine et européenne en permettant une énorme augmentation des rendements",
   ),
-  scotteVapeur: bnf('bnf-train-scotte', 'Le train Scotte est un moyen de transport fonctionnant à la vapeur'),
-  sansRail: bnf('bnf-train-scotte', 'une sorte de tramway sans rails'),
-  scotte: bnf('bnf-train-scotte', 'Conçu notamment pour les zones rurales, d’abord comme transport de marchandises'),
 } satisfies Record<string, Preuve & { readonly source: string }>;

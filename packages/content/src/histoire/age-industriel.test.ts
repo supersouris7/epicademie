@@ -93,6 +93,10 @@ describe('histoire cm2 — L’âge industriel en France', () => {
     expect(calcul('Le trajet de Rose', 'travaux')).toBe(String(1900 - 2));
     expect(PREUVES.metroTravaux.quote).toContain(String(1900 - 2));
     expect(calcul('La cité près de l’usine', 'séparent')).toBe(String(1900 - 1894));
+    expect(calcul('Le quartier de Gaspard', 'combien')).toBe(String(1860 - 1853));
+    expect(PREUVES.haussmann.quote).toContain('1853');
+    expect(calcul('Au rayon des tissus', 'combien')).toBe(String(2 * 3));
+    expect(PREUVES.repas.quote).toContain('deux repas');
   });
 
   it('saisie : ni la consigne, ni le document, ni l’indice ne contiennent une réponse acceptée', () => {
@@ -132,6 +136,23 @@ describe('histoire cm2 — L’âge industriel en France', () => {
     for (const s of SKILLS) {
       const report = analyzeSkill(s, { id: 'hcm2-age-industriel', subject: 'histoire', grade: 'cm2' });
       expect({ id: s.id, counts: report.counts, words: report.words }).toEqual({ id: s.id, counts: {}, words: [] });
+    }
+  });
+
+  it('explique sans renvoyer au mémo', () => {
+    for (const n of NOTIONS) {
+      const aides = [...n.faits, ...ecrites(n)].flatMap((f) => [f.indice, ...f.etapes]);
+      const pieges = [...n.faits.flatMap((f) => f.wrong), ...ecrites(n).flatMap((l) => l.traps)].map((t) => t.why);
+      for (const t of [...aides, ...pieges, ...(n.ordre?.etapes ?? [])]) expect(t, n.id).not.toMatch(/mémo/i);
+    }
+  });
+
+  it('choix : l’indice, commun au choix, ne contient pas la réponse', () => {
+    for (const n of NOTIONS) {
+      for (const f of n.faits) {
+        expect(f.indice, f.q).not.toMatch(/commence par|prénom est/i);
+        expect(contient(f.indice, f.a), f.q).toBe(false);
+      }
     }
   });
 
