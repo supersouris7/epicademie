@@ -128,7 +128,7 @@ describe('anglais 6e : be + ing', () => {
   it('repasse : phrase recopiée avec son indice et « going to » acceptés', () => {
     accepts(find('a6-be-ing-present', 3, '« Look! Tom … in the pool. »'), 'Look! Tom is swimming in the pool.');
     const habit = find('a6-be-ing-reconnaitre', 3, '« Tom … a red cap every week. »');
-    accepts(habit, 'Tom wears a red cap every week.');
+    accepts(habit, 'Tom wears a red cap every week.', 'wears a red cap every week.');
     refuses(habit, 'Tom is wearing a red cap every week.');
     const moment = (q: Question) => /(tomorrow|tonight|this weekend|next week) »/.exec(q.prompt)![1]!;
     const no = find('a6-be-ing-futur', 4, 'négative sur ce projet (présent be + ing) : « Tom / visit / ');

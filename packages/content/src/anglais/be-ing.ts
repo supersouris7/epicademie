@@ -123,8 +123,8 @@ const WHY_S = 'La fin en -s appartient au présent simple : ici, il faut be puis
 const whyTypo = (a: Action) => `L’orthographe change : on écrit « ${a.ing} ».`;
 /** Bulle qui fait choisir la forme de be, avec la raison. */
 const pickBe = (s: Subject) => {
-  if (s.be === 'am') return 'Choisis « am » : « I » veut dire « je ».';
-  if (s.mid === 'you') return 'Choisis « are » : « you » veut dire « tu » ou « vous ».';
+  if (s.be === 'am') return 'Choisis « am » : avec « I » (je), be devient « am ».';
+  if (s.mid === 'you') return 'Choisis « are » : avec « you » (tu, vous), be devient « are ».';
   return `Choisis « ${s.be} » : « ${s.mid} » désigne ${s.be === 'is' ? 'une seule personne' : 'plusieurs personnes'}.`;
 };
 const ingStep = (base: string, ing: string) => `Écris la forme en -ing de « ${base} » : « ${ing} ».`;
@@ -494,9 +494,9 @@ function nowChoose(rng: Rng): QuestionDraft {
   const clue = rng.pick(current ? NOW_CLUES : HABIT_CLUES);
   const sentence = clue === 'Look!' ? `${clue} ${s.text} … ${a.end}.` : `${s.text} … ${a.end} ${clue}.`;
   const forms = current ? affirmative(s, a) : [a.s, `${a.s} ${a.end}`, `${s.text} ${a.s}`, `${s.text} ${a.s} ${a.end}`];
-  /** La phrase entière, recopiée avec son indice de temps, est juste aussi. */
+  /** La phrase recopiée avec son indice de temps est juste aussi (« Look! » précède toujours le sujet). */
   const copied = forms
-    .filter((f) => f.startsWith(s.text) && f.endsWith(a.end))
+    .filter((f) => f.endsWith(a.end) && (clue !== 'Look!' || f.startsWith(s.text)))
     .map((f) => (clue === 'Look!' ? `${clue} ${f}` : `${f} ${clue}`));
   const accepted = [...forms, ...copied];
   const why = current
@@ -561,7 +561,7 @@ function nowContrast(rng: Rng): QuestionDraft {
     steps: [
       `Lis « ${day} » : écris « ${at(habitForms, 0)} » au présent simple.`,
       `Lis « at the moment » : écris « is ${current.ing} », une action en cours.`,
-      `Repère « ${state.base} » : goût, envie ou savoir, donc présent simple.`,
+      `Écris « ${state.s} » : goût, envie ou savoir, donc présent simple.`,
       `Complète dans l’ordre : **${at(habitForms, 0)}, is ${current.ing}, ${state.s}**`,
     ],
   };
@@ -627,7 +627,7 @@ const recognise: Skill = {
   ],
   lesson: {
     memo: [
-      'Une **action en cours** se dit avec **be + ing** : repère now, at the moment ou look.',
+      'Une **action en cours** se dit avec **be + ing** : repère now, at the moment ou Look.',
       'Une habitude se dit au **présent simple** (He goes to school every day).',
       'En général, like, want et know ne prennent pas be + ing.',
     ],
@@ -1023,7 +1023,7 @@ function wishMatch(rng: Rng): QuestionDraft {
     steps: [
       'Compare le début des phrases : l’action reste la même.',
       'Repère « don’t » : cette phrase dit non.',
-      'Sépare « want » (je veux) et « would like » (j’aimerais).',
+      'Sépare « I want » (je veux) et « I’d like » (j’aimerais).',
       'Associe : **I want to = je veux ; I’d like to = j’aimerais ; I don’t want to = je ne veux pas**',
     ],
   };
@@ -1204,7 +1204,7 @@ const wishes: Skill = {
   lesson: {
     memo: [
       'Pour une **intention**, choisis **I want to** (je veux) ou **I would like to** (j’aimerais).',
-      'Ajoute ensuite la **base verbale** (I’d like to dance) ; « I like » veut dire « j’aime ».',
+      'Ajoute la **base verbale** : I’d like (= I would like) to dance ; « I like » signifie « j’aime ».',
       'Retiens aussi : I don’t want to, he wants to, et la proposition Would you like to…',
     ],
     source: source(
