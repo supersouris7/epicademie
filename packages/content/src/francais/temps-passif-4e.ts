@@ -448,13 +448,11 @@ function passiveDraft(rng: Rng, level: Level): QuestionDraft {
     default: {
       const texteChoisi = rng.pick(TEXTES_PASSIFS);
       return aTrous(
-        texteChoisi.phrases.map(({ repere, temps, action }) =>
-          segment(
-            `${repere}, `,
-            aEcrire('', `${action.patient} ${verbePassif(action, temps)} par ${action.agent}`).blank,
-            '.',
-          ),
-        ),
+        texteChoisi.phrases.map(({ repere, temps, action }) => {
+          const juste = `${action.patient} ${verbePassif(action, temps)} par ${action.agent}`;
+          // L’orthographe rectifiée de 1990 (« goutés ») est acceptée elle aussi.
+          return segment(`${repere}, `, aEcrire('', juste, juste.replace('goût', 'gout')).blank, '.');
+        }),
         {
           prompt: 'Mets ce texte à la voix passive. Pour chaque phrase, écris le sujet, le verbe, puis « par … ».',
           figure: texte(

@@ -323,6 +323,8 @@ export const EXPOSES: readonly { readonly titre: string; readonly lignes: readon
         'La fin n’est pas amusante.',
         'La fin n’est pas drôle.',
         'La fin n’est pas comique.',
+        'La fin n’est pas plaisante.',
+        'La fin n’est pas divertissante.',
       ),
       ref(
         'Pourquoi il quitte son village ?',

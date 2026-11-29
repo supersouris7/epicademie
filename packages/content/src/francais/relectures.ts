@@ -404,4 +404,7 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f4-futur-anterieur', version: 1, lot: 'fr-4e-03', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f4-conditionnel-passe', version: 1, lot: 'fr-4e-03', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f4-participes-passes', version: 1, lot: 'fr-4e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f4-registre-oral-scolaire', version: 1, lot: 'fr-4e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f4-alternance-direct-indirect', version: 1, lot: 'fr-4e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f4-voix-passive', version: 1, lot: 'fr-4e-03', date: '2026-11-29', verdict: 'ok' },
 ];
