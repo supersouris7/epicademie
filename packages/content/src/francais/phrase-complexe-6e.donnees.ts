@@ -2,6 +2,7 @@
  * Données du chapitre « La phrase complexe » (6e) : faits cités et banques de phrases écrites pour l'exercice.
  * Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et sa citation exacte. Aucun prénom.
  */
+import type { Sens } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 import { maj } from './phrase-simple.donnees.ts';
 import { lowerFirst } from './outils.ts';
@@ -90,6 +91,47 @@ export const faitPhraseComplexe6e = (id: string): Fait => {
 export const sourcesPhraseComplexe6e = (...ids: readonly string[]): string[] => [
   ...new Set([PROGRAMME, ...ids.map((id) => faitPhraseComplexe6e(id).source)]),
 ];
+
+/** « Pourquoi apprendre ça ? » (README §9) : une phrase par notion, citation exacte. */
+export const SENS_PHRASE_COMPLEXE_6E = {
+  proposition: {
+    type: 'savais-tu',
+    text: 'Un sujet commun à des propositions juxtaposées ou coordonnées est très souvent écrit une seule fois.',
+    source: GRAMMAIRE,
+    citation:
+      'très souvent, lorsqu’il est le même dans plusieurs propositions juxtaposées ou coordonnées, le groupe sujet n’est exprimé que dans la première proposition',
+  },
+  simpleComplexe: {
+    type: 'histoire',
+    text: 'En 1546, le mot « phrase » désignait un arrangement des mots, une façon de parler.',
+    source: 'cnrtl-etym-phrase',
+    citation: '1546 «arrangement des mots, façon de parler»',
+  },
+  juxtaposition: {
+    type: 'savais-tu',
+    text: 'La juxtaposition peut s’établir entre plus de deux propositions.',
+    source: GRAMMAIRE,
+    citation: 'Les relations de coordination et de juxtaposition peuvent s’établir entre plus de deux propositions.',
+  },
+  coordination: {
+    type: 'histoire',
+    text: '« Coordination » vient d’un mot latin qui veut dire « arrangement, coordination ».',
+    source: 'cnrtl-etym-coordination',
+    citation: 'Empr. au b. lat. coordinatio « arrangement, coordination »',
+  },
+  subordination: {
+    type: 'histoire',
+    text: 'En 1610, « subordination » désignait la dépendance envers ce qui a un rang supérieur.',
+    source: 'cnrtl-etym-subordination',
+    citation: '1610 « dépendance par rapport à ce qui a un rang supérieur »',
+  },
+  conjonctions: {
+    type: 'histoire',
+    text: 'Vers 1160, le mot « conjonction » voulait dire « réunion ».',
+    source: 'cnrtl-etym-conjonction',
+    citation: 'Ca 1160 conjoncïon « réunion »',
+  },
+} as const satisfies Record<string, Sens>;
 
 export const COORDINATION_6E = ['mais', 'ou', 'et', 'or', 'ni', 'car'] as const;
 export const SUBORDINATION_6E = [
