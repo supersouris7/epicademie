@@ -45,6 +45,8 @@ import { F4_SUBORDINATION } from './subordination-4e.ts';
 import { F4_FONCTIONS } from './fonctions-4e.ts';
 import { F4_PAROLES } from './paroles-4e.ts';
 import { F4_TEMPS_PASSIF } from './temps-passif-4e.ts';
+import { F4_MODES } from './modes-4e.ts';
+import { F4_ACCORDS } from './accords-4e.ts';
 
 /** Français : chapitres publiés (ADR 0034). Le lot de contenu ajoute ses chapitres ici, sans toucher à catalog.ts. */
 export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
@@ -415,5 +417,21 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'conjugaison',
     title: 'Temps composés et voix passive',
     skills: F4_TEMPS_PASSIF,
+  },
+  {
+    id: 'f4-modes-valeurs',
+    subject: 'francais',
+    grade: '4e',
+    domain: 'conjugaison',
+    title: 'Modes et valeurs',
+    skills: F4_MODES,
+  },
+  {
+    id: 'f4-accords',
+    subject: 'francais',
+    grade: '4e',
+    domain: 'orthographe',
+    title: 'Les accords',
+    skills: F4_ACCORDS,
   },
 ];
