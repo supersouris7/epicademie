@@ -102,7 +102,7 @@ describe('histoire cm2 — Des guerres mondiales à l’Union européenne', () =
   it('couvre ce que demande le programme : Résistance, collaboration, génocide et autres persécutions', () => {
     const seconde = NOTIONS[1]!;
     const answers = seconde.faits.map((f) => f.a);
-    for (const a of ['la collaboration', 'la Shoah', 'les Roms']) expect(answers).toContain(a);
+    for (const a of ['la France combattante', 'la collaboration', 'la Shoah', 'les Roms']) expect(answers).toContain(a);
     expect(seconde.libres.flatMap((l) => l.accepted)).toContain('Résistance');
   });
 

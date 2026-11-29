@@ -31,10 +31,19 @@ const avec = (articles: readonly string[], ...mots: string[]) => [
 /** Écritures acceptées d'une année. */
 const an = (annee: string) => avec(['en ', 'l’an ', 'l’année '], annee);
 
-const ETATS_UNIS = avec(['les ', 'aux '], 'États-Unis', 'Etats-Unis', 'États Unis', 'Etats Unis').concat('USA');
+const ETATS_UNIS = avec(
+  ['les ', 'aux '],
+  'États-Unis',
+  'Etats-Unis',
+  'États Unis',
+  'Etats Unis',
+  'États-Unis d’Amérique',
+  'Etats-Unis d’Amérique',
+).concat('USA');
 const RESISTANCE = avec(['la ', 'La '], 'Résistance', 'Resistance');
 const SHOAH = avec(['la '], 'Shoah').concat(avec(['l’'], 'Holocauste'));
 const ARC = avec(['l’', 'L’'], 'Arc de Triomphe');
+const ONZE = avec(['le '], '11', '11 novembre', 'onze', 'onze novembre', '11 novembre 1918');
 
 const FRISE_PREMIERE: readonly Repere[] = [
   { ...P.dates1418, label: 'Le début de la Grande Guerre', date: '1914' },
@@ -48,13 +57,13 @@ const premiere: NotionCm2 = {
   id: 'hcm2-premiere-guerre',
   title: 'La Première Guerre mondiale',
   memo: [
-    'La **Première Guerre mondiale** dure de 1914 à 1918, avec la bataille de Verdun en 1916.',
-    'Les États-Unis entrent en guerre en 1917, puis l’**armistice** arrête les combats en 1918.',
-    'En 1919, la paix est signée à Versailles : les **poilus** et les **civils** ont souffert.',
+    'La **Première Guerre mondiale** fait souffrir les soldats, les **poilus**, et les **civils**.',
+    'Elle commence en 1914 ; Verdun a lieu en 1916, les États-Unis entrent en guerre en 1917.',
+    'L’**armistice** arrête les combats en 1918, puis la paix est signée à Versailles en 1919.',
   ],
   sens: {
     type: 'savais-tu',
-    text: 'Le surnom familier « poilu », donné aux soldats, remonte aux premiers jours de 1915.',
+    text: 'Dès le début de 1915, les soldats ont un surnom familier et chaleureux : « poilu ».',
     source: P.poilus.source,
     citation:
       'Les statues de soldats ("poilus", dont la familiarité chaleureuse qui remonte aux premiers jours de 1915 est significative)',
@@ -236,7 +245,7 @@ const premiere: NotionCm2 = {
         { text: 'résistants', why: 'On parle de résistants pendant la Seconde Guerre mondiale.' },
       ],
       indice: 'Le mot commence par « po ».',
-      etapes: ['Pense aux soldats qui vivent dans les tranchées.', 'Cherche leur surnom familier, né dès 1915.'],
+      etapes: ['Pense aux soldats qui vivent dans les tranchées.', 'Cherche leur surnom familier, connu dès 1915.'],
     },
     {
       ...P.cessez,
@@ -301,8 +310,19 @@ const premiere: NotionCm2 = {
         },
         {
           ...P.civils,
-          q: 'Jeanne n’est pas soldat. Écris le mot qui désigne les personnes comme elle.',
-          accepted: ['civils', 'civil', 'les civils', 'un civil', 'une civile', 'civile', 'des civils'],
+          q: 'Jeanne n’est pas soldat. Écris le nom donné aux gens qui ne combattent pas.',
+          accepted: [
+            'civils',
+            'civil',
+            'les civils',
+            'un civil',
+            'une civile',
+            'civile',
+            'des civils',
+            'civiles',
+            'les civiles',
+            'des civiles',
+          ],
           traps: [
             { text: 'poilus', why: 'Les poilus sont des soldats.' },
             { text: 'combattants', why: 'Jeanne ne combat pas.' },
@@ -356,7 +376,7 @@ const premiere: NotionCm2 = {
             { text: '1918', why: 'En 1918, on signe seulement l’armistice.' },
             { text: '1920', why: 'La paix est signée avant cette année.' },
           ],
-          indice: 'C’est juste après la date de la ligne 2.',
+          indice: 'La paix vient après l’arrêt des combats.',
           etapes: ['Relis la ligne 2 et note l’année.', 'Ajoute un an pour trouver la signature de la paix.'],
         },
       ],
@@ -364,7 +384,7 @@ const premiere: NotionCm2 = {
     {
       title: 'Le wagon',
       lines: [
-        'La classe de Nora observe un wagon, dans une forêt.',
+        'La classe de Nora regarde la photo d’un wagon, dans une forêt.',
         'C’est là, en novembre 1918, que l’on signe un accord.',
         'Les combats s’arrêtent le même jour.',
       ],
@@ -372,7 +392,7 @@ const premiere: NotionCm2 = {
         {
           ...P.cessez,
           q: 'Écris le jour de novembre dont parle la ligne 3.',
-          accepted: ['11', 'le 11', '11 novembre', 'le 11 novembre'],
+          accepted: ONZE,
           traps: [
             { text: '8', why: 'Le 8 est lié au mois de mai.' },
             { text: '14', why: 'Le 14 juillet est la fête nationale.' },
@@ -409,9 +429,9 @@ const seconde: NotionCm2 = {
   id: 'hcm2-seconde-guerre',
   title: 'La Seconde Guerre mondiale',
   memo: [
-    'La **Seconde Guerre mondiale** commence en 1939 : l’Allemagne envahit la Pologne.',
-    'En 1940, la France est battue : **Résistance** et **collaboration** vont s’opposer.',
-    'Cette guerre voit la **Shoah**, le génocide des Juifs, et finit en 1945.',
+    'La **Seconde Guerre mondiale** (1939-1945) commence quand l’Allemagne envahit la Pologne.',
+    'Après 1940, la **France combattante** et la **Résistance** refusent la **collaboration**.',
+    'Pendant cette guerre, les nazis commettent la **Shoah**, le génocide des Juifs.',
   ],
   sens: {
     type: 'histoire',
@@ -452,6 +472,22 @@ const seconde: NotionCm2 = {
       etapes: [
         'Pense au chef qui refuse la défaite et part en Angleterre.',
         'Retiens qu’il demande aux soldats de le rejoindre.',
+      ],
+    },
+    {
+      ...P.combattante,
+      q: 'En 1942, quel nouveau nom prend la France libre ?',
+      a: 'la France combattante',
+      wrong: [
+        { label: 'la collaboration', why: 'La collaboration aide l’occupant : la France libre le combat.' },
+        { label: 'le régime de Vichy', why: 'Le régime de Vichy est dirigé par le maréchal Pétain.' },
+        { label: 'l’Occupation', why: 'L’Occupation est la présence de l’armée ennemie.' },
+      ],
+      gap: ['En 1942, la France libre devient la France ', '.', ['combattante']],
+      indice: 'Son nouveau nom montre qu’elle continue la lutte.',
+      etapes: [
+        'Pense à la France libre, créée par le général de Gaulle.',
+        'Retiens qu’elle change de nom en juillet 1942.',
       ],
     },
     {
@@ -608,7 +644,10 @@ const seconde: NotionCm2 = {
         { text: 'Vichy', why: 'Vichy est la ville du régime de Pétain.' },
       ],
       indice: 'Son nom commence par « Lon ».',
-      etapes: ['Pense au pays où de Gaulle part en 1940.', 'Cherche la ville d’où la BBC diffuse son appel.'],
+      etapes: [
+        'Pense au pays où de Gaulle part en 1940.',
+        'Cherche la ville d’où la radio anglaise diffuse son appel.',
+      ],
     },
     {
       ...P.clandestins,
@@ -619,7 +658,7 @@ const seconde: NotionCm2 = {
         { text: 'Occupation', why: 'L’Occupation est la présence de l’armée ennemie.' },
       ],
       indice: 'Le mot commence par « Ré ».',
-      etapes: ['Pense aux journaux interdits publiés en secret.', 'Cherche le nom de ceux qui refusent l’Occupation.'],
+      etapes: ['Pense aux journaux interdits publiés en secret.', 'Cherche le nom donné à cette lutte cachée.'],
     },
     {
       ...P.debarquement,
@@ -674,7 +713,15 @@ const seconde: NotionCm2 = {
         {
           ...P.appel,
           q: 'Écris le nom du général de la ligne 3.',
-          accepted: ['de Gaulle', 'Gaulle', 'le général de Gaulle', 'général de Gaulle'],
+          accepted: [
+            'de Gaulle',
+            'Gaulle',
+            'le général de Gaulle',
+            'général de Gaulle',
+            'Charles de Gaulle',
+            'le général Charles de Gaulle',
+            'général Charles de Gaulle',
+          ],
           traps: [
             { text: 'Pétain', why: 'Pétain annonce au contraire la fin des combats.' },
             { text: 'Moulin', why: 'Jean Moulin n’est pas général.' },
@@ -684,7 +731,7 @@ const seconde: NotionCm2 = {
         },
         {
           ...P.clandestins,
-          q: 'En ligne 4, Louis rejoint une lutte secrète. Écris son nom.',
+          q: 'En ligne 4, Louis agit en secret. Écris le nom de cette lutte.',
           accepted: RESISTANCE,
           traps: [
             { text: 'collaboration', why: 'Un journal interdit lutte contre l’occupant.' },
@@ -706,7 +753,7 @@ const seconde: NotionCm2 = {
       qs: [
         {
           ...P.livrer,
-          q: 'Cette police sert un régime qui aide l’occupant. Écris la ville qui le nomme.',
+          q: 'Cette police sert un régime qui aide l’occupant. Écris la ville qui lui donne son nom.',
           accepted: ['Vichy', 'de Vichy', 'le régime de Vichy', 'régime de Vichy'],
           traps: [
             { text: 'Londres', why: 'À Londres, de Gaulle continue le combat.' },
@@ -715,7 +762,7 @@ const seconde: NotionCm2 = {
           indice: 'Ce régime est dirigé par le maréchal Pétain.',
           etapes: [
             'Relis les lignes 1 à 3 : la police est française.',
-            'Souviens-toi : ce gouvernement accepte de livrer des Juifs.',
+            'Pense à la ville où s’installe le gouvernement de Pétain.',
           ],
         },
         {
@@ -740,7 +787,7 @@ const seconde: NotionCm2 = {
       qs: [
         {
           ...P.victoire,
-          q: 'Calcule combien d’années séparent les lignes 1 et 2.',
+          q: 'Calcule combien d’années séparent les dates des lignes 1 et 2.',
           accepted: ['6', 'six', '6 ans', 'six ans'],
           traps: [
             { text: '5', why: 'Calcule 1945 moins 1939, sans oublier une année.' },
@@ -801,7 +848,7 @@ const europe: NotionCm2 = {
           why: 'C’est le contraire : ils veulent éviter un nouveau conflit.',
         },
       ],
-      gap: ['Ces pays s’unissent pour mettre fin aux guerres et vivre en ', '.', ['paix']],
+      gap: ['Après 1945, des pays d’Europe s’unissent pour arrêter les guerres et vivre en ', '.', ['paix']],
       indice: 'Pense à ce que l’Europe vient de vivre.',
       etapes: [
         'Pense aux deux guerres mondiales qui viennent de ravager l’Europe.',
@@ -961,7 +1008,7 @@ const europe: NotionCm2 = {
     },
     {
       ...P.francoAllemand,
-      q: 'En 1950, Schuman réunit le charbon français et celui d’un voisin. Écris ce pays.',
+      q: 'En 1950, Schuman veut réunir le charbon français et celui d’un voisin. Écris ce pays.',
       accepted: ['Allemagne', 'l’Allemagne'],
       traps: [
         { text: 'Italie', why: 'L’Italie rejoint le projet, mais la proposition nomme un autre voisin.' },
@@ -1055,7 +1102,7 @@ const europe: NotionCm2 = {
         {
           ...P.hymne,
           q: 'Écris le nom du compositeur de la musique de la ligne 3.',
-          accepted: ['Beethoven', 'Ludwig van Beethoven'],
+          accepted: ['Beethoven', 'Ludwig van Beethoven', 'van Beethoven'],
           traps: [
             { text: 'Mozart', why: 'La musique vient d’un autre compositeur.' },
             { text: 'Hugo', why: 'Victor Hugo est un écrivain.' },
@@ -1075,7 +1122,7 @@ const europe: NotionCm2 = {
       qs: [
         {
           ...P.rome,
-          q: 'Calcule combien d’années séparent les lignes 1 et 2.',
+          q: 'Calcule combien d’années séparent les dates des lignes 1 et 2.',
           accepted: ['6', 'six', '6 ans', 'six ans'],
           traps: [
             { text: '7', why: 'Calcule 1957 moins 1951, sans année en plus.' },
@@ -1113,9 +1160,9 @@ const memoire: NotionCm2 = {
   id: 'hcm2-lieux-memoire',
   title: 'Les lieux de mémoire des deux guerres',
   memo: [
-    'Un **lieu de mémoire**, comme le camp d’**Auschwitz**, garde le souvenir du passé.',
-    'Retiens : armistice en 1918, **Soldat inconnu** enterré en 1921, victoire en 1945.',
-    'On commémore le 11 novembre, le 8 mai, le 27 mai et le 27 janvier.',
+    'Un **lieu de mémoire**, comme la tombe du **Soldat inconnu** (1921), garde le souvenir.',
+    'Le 11 novembre rappelle l’armistice de 1918, le 8 mai la victoire de 1945.',
+    'Le 27 mai honore la Résistance ; le 27 janvier rappelle **Auschwitz** et les génocides.',
   ],
   sens: {
     type: 'usage',
@@ -1303,7 +1350,7 @@ const memoire: NotionCm2 = {
     {
       ...P.rethondes,
       q: 'Écris le jour de novembre où l’on se souvient de l’armistice.',
-      accepted: ['11', 'le 11', '11 novembre', 'le 11 novembre'],
+      accepted: ONZE,
       traps: [
         { text: '8', why: 'Le 8 est lié au mois de mai.' },
         { text: '14', why: 'Le 14 juillet est la fête nationale.' },
@@ -1314,7 +1361,7 @@ const memoire: NotionCm2 = {
     {
       ...P.victoire,
       q: 'Écris le jour de mai où l’on se souvient de la victoire de 1945.',
-      accepted: ['8', 'le 8', '8 mai', 'le 8 mai'],
+      accepted: avec(['le '], '8', '8 mai', 'huit', 'huit mai', '8 mai 1945'),
       traps: [
         { text: '9', why: 'Le 9 mai est la Journée de l’Europe.' },
         { text: '27', why: 'Le 27 mai rappelle la Résistance.' },
@@ -1325,7 +1372,19 @@ const memoire: NotionCm2 = {
     {
       ...P.noms,
       q: 'Écris ce que l’on grave sur un monument aux morts pour chaque disparu.',
-      accepted: ['nom', 'noms', 'le nom', 'les noms', 'son nom', 'leur nom', 'leurs noms', 'des noms'],
+      accepted: [
+        'nom',
+        'noms',
+        'le nom',
+        'les noms',
+        'son nom',
+        'leur nom',
+        'leurs noms',
+        'des noms',
+        'nom et prénom',
+        'le nom et le prénom',
+        'son nom et son prénom',
+      ],
       traps: [
         { text: 'dessin', why: 'Pour reconnaître chaque personne, on écrit en lettres.' },
         { text: 'portrait', why: 'Les monuments portent surtout des listes écrites.' },
@@ -1336,7 +1395,7 @@ const memoire: NotionCm2 = {
     {
       ...P.janvier27,
       q: 'Écris le nom du camp découvert le 27 janvier 1945.',
-      accepted: ['Auschwitz', 'le camp d’Auschwitz', 'camp d’Auschwitz'],
+      accepted: ['Auschwitz', 'le camp d’Auschwitz', 'camp d’Auschwitz', 'Auschwitz-Birkenau'],
       traps: [
         { text: 'Verdun', why: 'Verdun est une bataille de 1916.' },
         { text: 'Rethondes', why: 'À Rethondes, on signe l’armistice.' },
@@ -1397,6 +1456,8 @@ const memoire: NotionCm2 = {
             'le debarquement',
             'un débarquement',
             'un debarquement',
+            'débarquement de Normandie',
+            'le débarquement de Normandie',
           ],
           traps: [
             { text: 'armistice', why: 'Un armistice arrête les combats.' },
@@ -1410,7 +1471,7 @@ const memoire: NotionCm2 = {
         },
         {
           ...P.definition,
-          q: 'Complète : un endroit qui garde le passé en tête est un lieu de …',
+          q: 'Cette plage rappelle le passé. Complète : c’est un lieu de …',
           accepted: [
             'mémoire',
             'memoire',
@@ -1419,6 +1480,8 @@ const memoire: NotionCm2 = {
             'un lieu de mémoire',
             'lieu de memoire',
             'lieu de souvenir',
+            'recueillement',
+            'lieu de recueillement',
           ],
           traps: [
             { text: 'vacances', why: 'On y vient pour se souvenir d’un événement.' },
