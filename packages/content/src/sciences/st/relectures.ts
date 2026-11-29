@@ -77,4 +77,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 't6-besoin-fonction-solution', version: 1, lot: 'st-6e-06', date: '2026-11-29', verdict: 'ok' },
   { skillId: 't6-representer-objet', version: 1, lot: 'st-6e-06', date: '2026-11-29', verdict: 'ok' },
   { skillId: 't6-objets-environnement', version: 1, lot: 'st-6e-06', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'vcm2-peuplement', version: 2, lot: 'rp-st-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'vcm2-relations', version: 2, lot: 'rp-st-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'vcm2-chaines-alimentaires', version: 2, lot: 'rp-st-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'vcm2-actions-humaines', version: 2, lot: 'rp-st-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'v6-decomposeurs', version: 2, lot: 'rp-st-cm2-04', date: '2026-11-29', verdict: 'ok' },
 ];
