@@ -109,13 +109,7 @@ const COMPARER: readonly Cas[] = [
 
 const niveau2 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0)
-    return relier(
-      rng,
-      REPERES,
-      3,
-      'Associe chaque élément à son constat',
-      'Commence par l’activité qui rejette un gaz.',
-    );
+    return relier(rng, REPERES, 3, 'Associe chaque élément à son constat', 'Commence par la ligne dont tu es sûr.');
   return choisir(rng, rng.pick(COMPARER));
 };
 
@@ -151,7 +145,7 @@ const MOTS: readonly Mot[] = [
     pourquoi: ['Pense à un abri vitré qui garde la chaleur.', 'Écris le nom de cet abri.'],
   },
   {
-    q: 'Comment appelle-t-on les grandes masses de glace des montagnes qui perdent de la masse ? Écris le nom.',
+    q: 'Comment appelle-t-on les grandes masses de glace des montagnes ? Écris le nom.',
     mots: ['glaciers', 'glacier'],
     articles: ['les', 'des', 'un', 'le'],
     faux: [
@@ -217,8 +211,7 @@ const PIEGES: readonly Cas[] = [
 
 const niveau4 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 3);
-  if (t === 0)
-    return relier(rng, REPERES, 5, 'Sans aide, associe chaque élément à son constat', 'Procède par élimination.');
+  if (t === 0) return relier(rng, REPERES, 5, 'Associe chaque élément à son constat', 'Procède par élimination.');
   if (t === 1) {
     const a = rng.pick([
       {
@@ -262,11 +255,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   const e2 = rng.int(2, 4);
   const e3 = e2 - 1;
   const e4 = e2 + rng.int(5, 8);
-  const ecarts = [0, e2, e3, e4].map((d) => (d / 10).toFixed(1).replace('.', ','));
+  const ecarts = [0, e2, e3, e4].map((d) => `${d > 0 ? '+' : ''}${(d / 10).toFixed(1).replace('.', ',')}`);
   const periodes = ['1', '2', '3', '4'];
   const figure = document(
-    'Relevé mondial (données inventées pour l’exercice)',
-    periodes.map((p, i) => `Période ${p} : écart de température +${ecarts[i]} °C ; dioxyde de carbone ${co2[i]} ppm.`),
+    'Relevé mondial inventé : températures comparées à la période 1',
+    periodes.map((p, i) => `Période ${p} : écart de température ${ecarts[i]} °C ; dioxyde de carbone ${co2[i]} ppm.`),
   );
   const t = rng.int(0, 2);
   if (t === 0) {
@@ -316,7 +309,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       faux: [
         ['le réchauffement est définitivement arrêté', 'La période 4 est la plus chaude du relevé.'],
         ['le relevé ne montre aucune tendance', 'La période 4 dépasse largement la période 1.'],
-        ['le dioxyde de carbone a donc baissé', 'Relis la colonne du gaz : il a augmenté.'],
+        ['le dioxyde de carbone a donc baissé', 'Relis les valeurs du gaz : il a augmenté.'],
       ],
       hint: 'Regarde aussi la dernière période.',
       pourquoi: ['Regarde les quatre périodes, pas seulement deux.', 'Compare la dernière période avec la première.'],
@@ -335,7 +328,7 @@ export const rechauffement = notionTerre({
   sens: [
     {
       type: 'savais-tu',
-      text: 'En moyenne, cinq glaciers suivis en France ont perdu l’équivalent de 39 mètres d’eau depuis 2001.',
+      text: 'En moyenne, cinq glaciers suivis ont perdu l’équivalent de 39 mètres d’eau depuis 2001.',
       source: 'ecologie-impacts-glaciers',
       citation: 'En moyenne, les 5 glaciers observés ont perdu 39 mètres équivalent eau depuis 2001.',
     },

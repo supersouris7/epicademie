@@ -81,7 +81,7 @@ const SENS_ETAPE: Readonly<Record<Etape, string>> = {
   'éviter le déchet': 'Éviter le déchet, c’est ne pas le produire.',
   'préparer la réutilisation': 'Préparer la réutilisation remet l’objet en état de servir.',
   recycler: 'Recycler retraite les déchets pour en refaire de la matière ou des objets.',
-  éliminer: 'Éliminer, c’est stocker ou brûler sans valorisation.',
+  éliminer: 'Éliminer, c’est enfouir ou brûler un déchet sans rien en tirer d’utile.',
 };
 
 const PAIRES: readonly (readonly [string, string])[] = [
@@ -105,7 +105,7 @@ const classer = (rng: Rng): QuestionDraft => {
 
 const niveau2 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0)
-    return relier(rng, PAIRES, 3, 'Associe chaque expression à son exemple', 'Commence par la décharge.');
+    return relier(rng, PAIRES, 3, 'Associe chaque expression à son exemple', 'Commence par la ligne dont tu es sûr.');
   return classer(rng);
 };
 
@@ -119,7 +119,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       pourquoi: ['Cherche l’étape qui fournit la matière.', 'Suis ensuite la vie de l’objet.'],
     });
   return classerSuite(rng, ETAPES, rng.int(3, 4), {
-    consigne: 'Range ces choix, de la priorité à la solution à éviter le plus',
+    consigne: 'Range ces choix, de la première priorité au choix à éviter le plus',
     indice: 'Le mieux est que le déchet n’existe pas.',
     pourquoi: ['Cherche d’abord ce qui évite le déchet.', 'Place en dernier ce qui ne récupère rien.'],
   });
@@ -150,7 +150,7 @@ const MOTS: readonly Mot[] = [
   },
   {
     q: 'Répondre aux besoins du présent sans priver les générations futures : écris le nom de cette démarche.',
-    mots: ['développement durable'],
+    mots: ['développement durable', 'développement soutenable'],
     articles: ['le', 'un'],
     faux: [
       ['économie linéaire', 'L’économie linéaire extrait, fabrique, consomme et jette.'],
@@ -160,14 +160,14 @@ const MOTS: readonly Mot[] = [
     pourquoi: ['Pense aux besoins d’aujourd’hui et à ceux de demain.', 'Écris l’expression en deux mots.'],
   },
   {
-    q: 'Complète : l’économie qui limite le gaspillage et les déchets est dite « économie … ». Écris l’adjectif.',
+    q: 'L’économie « linéaire » suit une ligne. Celle qui forme une boucle est l’économie « … ». Écris l’adjectif.',
     mots: ['circulaire'],
     articles: ['économie'],
     faux: [
       ['linéaire', 'L’économie linéaire va d’extraire à jeter.'],
       ['jetable', 'La société du tout jetable est ce qu’on veut quitter.'],
     ],
-    indice: 'Pense à la forme d’une boucle.',
+    indice: 'Pense à la figure ronde tracée au compas : l’adjectif vient de son nom.',
     pourquoi: ['Pense à des matières qui reviennent dans la boucle.', 'Écris l’adjectif qui désigne cette forme.'],
   },
 ];
@@ -185,7 +185,7 @@ const PIEGES: readonly Cas[] = [
     pourquoi: ['Regarde si le déchet existe dans chaque cas.', 'Compare ce qu’il faut faire ensuite.'],
   },
   {
-    q: 'Que veut dire exploiter les poissons de façon raisonnée, d’après la règle du rendement maximal durable ?',
+    q: 'Que veut dire exploiter les poissons d’une façon raisonnée, qui peut durer ?',
     bon: 'prélever sans empêcher le stock de se reproduire',
     faux: [
       ['prélever tous les poissons disponibles', 'Sans reproducteurs, le stock ne se renouvelle plus.'],
@@ -227,7 +227,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   const plans = lettres.map((l, i) => ({ l, n: prelevements[i] ?? 0 })).sort((a, b) => a.l.localeCompare(b.l));
   const figure = document(`Modèle simplifié (données inventées) : ${r.nom}`, [
     `Réserve de départ : ${stock} ${r.unite}.`,
-    `Chaque année, naissances et croissance ajoutent ${gain} ${r.unite}.`,
+    `Chaque année, la nature ajoute ${gain} ${r.unite}.`,
     ...plans.map((p) => `Plan ${p.l} : ${r.action} ${p.n} ${r.unite} par an.`),
   ]);
   if (rng.int(0, 1) === 0) {
@@ -267,7 +267,7 @@ export const exploitationRessources = notionTerre({
   title: 'Exploiter les ressources de façon raisonnée',
   memo: [
     'Le **développement durable** répond à nos besoins sans priver les générations futures.',
-    'Pour les déchets : d’abord les éviter, puis réutiliser, puis **recyclage** ; éliminer en dernier.',
+    'Économie circulaire : la prévention (éviter les déchets), réutiliser, **recycler**, éliminer en dernier.',
     'Pêcher de façon raisonnée, c’est préserver la reproduction des poissons.',
   ],
   sens: [

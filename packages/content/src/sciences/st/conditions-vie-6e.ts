@@ -21,7 +21,7 @@ const DECOUVRIR: readonly Cas[] = [
     bon: 'l’eau',
     faux: [
       ['la lave', 'La lave sort des volcans : elle ne couvre pas la planète.'],
-      ['le métal fondu', 'Le métal fondu est au centre de la Terre, pas en surface.'],
+      ['le métal fondu', 'Le métal fondu est très loin sous nos pieds, pas en surface.'],
     ],
     indice: 'On la voit dans les océans et les rivières.',
     pourquoi: [
@@ -79,7 +79,7 @@ const DECOUVRIR: readonly Cas[] = [
     pourquoi: ['Pense à ce qui vient de l’espace vers la planète.', 'Cherche ce que le Soleil envoie de dangereux.'],
   },
   {
-    q: 'Quelle condition permet à des êtres vivants de trouver de l’eau pour vivre ?',
+    q: 'De quoi la vie telle qu’on la connaît a-t-elle besoin sur une planète ?',
     bon: 'de l’eau à l’état liquide',
     faux: [
       ['de l’eau seulement sous forme de glace', 'La glace est solide : la vie a besoin d’eau liquide.'],
@@ -112,8 +112,8 @@ const COMPARER: readonly Cas[] = [
     ],
     indice: 'Pense à sa distance au Soleil et à son atmosphère.',
     pourquoi: [
-      'Compare sa distance au Soleil avec celle de la Terre.',
-      'Ajoute son atmosphère, riche en dioxyde de carbone.',
+      'Compare les distances au Soleil : Vénus 108, la Terre 150 millions de km.',
+      'Ajoute son atmosphère, riche en dioxyde de carbone : elle retient la chaleur.',
     ],
   },
   {
@@ -126,8 +126,8 @@ const COMPARER: readonly Cas[] = [
     ],
     indice: 'Pense à sa distance au Soleil et à son atmosphère.',
     pourquoi: [
-      'Compare sa distance au Soleil avec celle de la Terre.',
-      'Ajoute ce que son atmosphère retient de la chaleur.',
+      'Compare les distances au Soleil : Mars 228, la Terre 150 millions de km.',
+      'Regarde son atmosphère : très fine, elle retient mal la chaleur.',
     ],
   },
   {
@@ -153,19 +153,13 @@ const COMPARER: readonly Cas[] = [
       ['la vapeur d’eau et le dioxyde de carbone', 'Ces gaz sont présents, mais en petite quantité.'],
     ],
     indice: 'L’un des deux est utilisé pour respirer.',
-    pourquoi: ['Rappelle-toi de quoi est fait l’air.', 'Cherche le gaz le plus abondant, puis le deuxième.'],
+    pourquoi: ['Rappelle-toi de quoi est fait l’air.', 'Retiens : le diazote domine, puis vient le dioxygène.'],
   },
 ];
 
 const niveau2 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0)
-    return relier(
-      rng,
-      REPERES,
-      3,
-      'Associe chaque élément à sa description',
-      'Commence par les températures des planètes.',
-    );
+    return relier(rng, REPERES, 3, 'Associe chaque élément à sa description', 'Commence par la ligne dont tu es sûr.');
   return choisir(rng, rng.pick(COMPARER));
 };
 
@@ -177,20 +171,26 @@ const ORDRES = [
     suite: DISTANCES,
     consigne: 'Range ces planètes de la plus proche à la plus éloignée du Soleil',
     indice: 'La Terre est entre les deux autres.',
-    pourquoi: ['Rappelle-toi les distances au Soleil, en millions de km.', 'Place d’abord la plus petite distance.'],
+    pourquoi: [
+      'Rappelle-toi les distances : Vénus 108, la Terre 150, Mars 228 millions de km.',
+      'Place d’abord la plus petite distance.',
+    ],
   },
   {
     suite: [...DISTANCES].reverse(),
     consigne: 'Range ces planètes de la plus éloignée à la plus proche du Soleil',
     indice: 'La Terre est entre les deux autres.',
-    pourquoi: ['Rappelle-toi les distances au Soleil, en millions de km.', 'Place d’abord la plus grande distance.'],
+    pourquoi: [
+      'Rappelle-toi les distances : Vénus 108, la Terre 150, Mars 228 millions de km.',
+      'Place d’abord la plus grande distance.',
+    ],
   },
   {
     suite: CHALEUR,
     consigne: 'Range ces planètes de la surface la plus froide à la plus chaude',
     indice: 'La Terre a une température intermédiaire.',
     pourquoi: [
-      'Rappelle-toi la température de surface de chaque planète.',
+      'Rappelle-toi : Mars -60 °C, la Terre 15 °C, Vénus +470 °C.',
       'Place d’abord la température la plus basse.',
     ],
   },
@@ -199,7 +199,7 @@ const ORDRES = [
     consigne: 'Range ces planètes de la surface la plus chaude à la plus froide',
     indice: 'La Terre a une température intermédiaire.',
     pourquoi: [
-      'Rappelle-toi la température de surface de chaque planète.',
+      'Rappelle-toi : Mars -60 °C, la Terre 15 °C, Vénus +470 °C.',
       'Place d’abord la température la plus haute.',
     ],
   },
@@ -209,7 +209,7 @@ const MOTS: readonly Mot[] = [
   {
     q: 'La vie a besoin d’eau. Dans quel état doit-elle être présente ? Écris l’adjectif.',
     mots: ['liquide'],
-    articles: ['état'],
+    articles: ['état', 'l’état', 'à l’état'],
     faux: [
       ['solide', 'La glace est solide : l’eau doit pouvoir couler.'],
       ['gazeux', 'La vapeur ne suffit pas : on attend l’état de l’eau des océans.'],
@@ -231,7 +231,7 @@ const MOTS: readonly Mot[] = [
   {
     q: 'Complète : l’atmosphère retient une partie de la chaleur, c’est l’effet de … Écris le mot.',
     mots: ['serre'],
-    articles: ['de'],
+    articles: ['de', 'effet de'],
     faux: [
       ['chaleur', 'On attend le mot qui vient du jardinage.'],
       ['soleil', 'Le Soleil fournit l’énergie, mais ce n’est pas le nom de l’effet.'],
@@ -242,24 +242,30 @@ const MOTS: readonly Mot[] = [
   {
     q: 'Écris le nom du gaz qui représente environ 78 % de l’atmosphère terrestre.',
     mots: ['diazote', 'azote', 'N2', 'N₂'],
-    articles: ['le', 'du'],
+    articles: ['le', 'du', 'l’', 'de l’'],
     faux: [
       ['dioxygène', 'Le dioxygène représente environ 21 %.'],
       ['dioxyde de carbone', 'Ce gaz domine sur Vénus et Mars, pas sur Terre.'],
     ],
     indice: 'Ce n’est pas le gaz que l’on utilise pour respirer.',
-    pourquoi: ['Rappelle-toi les deux gaz principaux de l’air.', 'Choisis le plus abondant des deux.'],
+    pourquoi: [
+      'Rappelle-toi les deux gaz principaux de l’air.',
+      'Choisis le plus abondant : il fait environ 78 % de l’air.',
+    ],
   },
   {
     q: 'Écris le nom du gaz qui représente environ 21 % de l’atmosphère terrestre.',
     mots: ['dioxygène', 'oxygène', 'O2', 'O₂'],
-    articles: ['le', 'l’', 'du'],
+    articles: ['le', 'l’', 'du', 'de l’'],
     faux: [
       ['diazote', 'Le diazote représente environ 78 %.'],
       ['dioxyde de carbone', 'Ce gaz est présent en très petite quantité dans notre air.'],
     ],
     indice: 'Tu l’utilises quand tu respires.',
-    pourquoi: ['Rappelle-toi les deux gaz principaux de l’air.', 'Choisis le deuxième, utile à la respiration.'],
+    pourquoi: [
+      'Rappelle-toi les deux gaz principaux de l’air.',
+      'Choisis le deuxième, environ 21 %, utile à la respiration.',
+    ],
   },
 ];
 
@@ -323,7 +329,7 @@ const PIEGES: readonly Cas[] = [
     indice: 'Une seule condition ne suffit pas.',
     pourquoi: [
       'Compte les conditions nécessaires, pas une seule.',
-      'Compare la température de Vénus avec celle de la Terre.',
+      'Compare les températures : environ +470 °C sur Vénus, 15 °C sur Terre.',
     ],
   },
   {
@@ -352,8 +358,7 @@ const PIEGES: readonly Cas[] = [
 
 const niveau4 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 2);
-  if (t === 0)
-    return relier(rng, PLUS, 5, 'Sans aide, associe chaque élément à sa description', 'Procède par élimination.');
+  if (t === 0) return relier(rng, PLUS, 5, 'Associe chaque élément à sa description', 'Procède par élimination.');
   if (t === 1) {
     const e = rng.pick(ECARTS);
     return retenir(
@@ -462,7 +467,7 @@ export const conditionsVie = notionTerre({
     },
     {
       type: 'metier',
-      text: 'Des missions spatiales s’intéressent aux planètes habitables, hors du Système solaire.',
+      text: 'Des missions spatiales s’intéressent aux planètes habitables.',
       source: 'cnes-exoplanetes',
       citation: 'Plusieurs missions spatiales s’intéressent ainsi aux planètes habitables',
     },

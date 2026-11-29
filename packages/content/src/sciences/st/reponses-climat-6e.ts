@@ -37,12 +37,13 @@ const PEUPLEMENT: readonly (readonly [string, string])[] = [
   ['l’adaptation', 'limite les conséquences du changement'],
 ];
 
-const observation = (q: string, bon: string): Cas => ({
+/** Les deux faux portent sur le même être vivant que la question : seule la durée les distingue. */
+const observation = (q: string, bon: string, instant: string, isole: string): Cas => ({
   q,
   bon,
   faux: [
-    ['un oiseau se pose sur une branche', 'Un geste d’un instant ne dit rien sur la durée.'],
-    ['une feuille tombe d’un arbre un jour de vent', 'Un événement isolé ne montre pas de changement durable.'],
+    [instant, 'Un geste d’un instant ne dit rien sur la durée.'],
+    [isole, 'Un événement isolé ne montre pas de changement durable.'],
   ],
   indice: 'Cherche un changement suivi sur plusieurs années.',
   pourquoi: ['Cherche un changement observé pendant des années.', 'Écarte les événements d’un seul instant.'],
@@ -60,18 +61,26 @@ const DECOUVRIR: readonly Cas[] = [
   observation(
     'Quel changement chez un insecte est lié au réchauffement ?',
     'une chenille du pin progresse vers le nord depuis des années',
+    'une chenille du pin mange une aiguille ce matin',
+    'une chenille tombe d’un pin un jour de vent',
   ),
   observation(
     'Quel changement en montagne chez un insecte est lié au réchauffement ?',
     'une chenille du pin s’installe plus haut qu’avant',
+    'un promeneur voit une chenille sur un sentier aujourd’hui',
+    'une chenille tombe d’un rocher un jour de vent',
   ),
   observation(
     'Quel changement chez des oiseaux est lié au réchauffement ?',
     'des oiseaux migrateurs reviennent plus tôt au printemps',
+    'un oiseau se pose sur une branche',
+    'un oiseau s’envole quand un chien aboie',
   ),
   observation(
     'Quel changement chez une plante cultivée est lié au réchauffement ?',
     'des vignes sont vendangées plus tôt qu’avant',
+    'une personne cueille une grappe de raisin ce matin',
+    'une grappe de raisin tombe un jour de vent',
   ),
   reduit(
     'Quelle action de transport réduit les rejets de gaz à effet de serre ?',
@@ -163,7 +172,7 @@ const SANS_AIDE: readonly Mot[] = [
   {
     q: 'La chenille processionnaire du pin progresse en France à cause du réchauffement. Écris le point cardinal vers lequel elle avance.',
     mots: ['nord'],
-    articles: ['le', 'vers le'],
+    articles: ['le', 'vers le', 'au'],
     faux: [
       ['sud', 'En France, son expansion se fait vers des régions auparavant plus froides.'],
       ['est', 'Ce n’est pas la direction décrite pour son expansion.'],
@@ -179,7 +188,7 @@ const SANS_AIDE: readonly Mot[] = [
       ['latitude', 'La latitude situe un lieu entre l’équateur et un pôle.'],
       ['profondeur', 'La profondeur mesure vers le bas.'],
     ],
-    indice: 'Ce mot se mesure en mètres sur une carte de montagne.',
+    indice: 'Cette hauteur se compte en mètres, par exemple au sommet d’un col.',
     pourquoi: ['Pense à la hauteur d’un col sur une carte.', 'Écris le nom de cette hauteur.'],
   },
 ];
@@ -240,9 +249,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       compter({
         prompt: `Lis le relevé sur ${espece}. Calcule de combien de km sa limite nord a avancé entre le premier et le dernier relevé.`,
         figure: document('Suivi d’une limite nord (données inventées pour l’exercice)', [
-          `Relevé de 1990 : limite nord à ${depart} km du point de repère.`,
-          `Relevé de 2005 : limite nord à ${depart + saut1} km du point de repère.`,
-          `Relevé de 2020 : limite nord à ${fin} km du point de repère.`,
+          `Relevé de 1990 : limite nord à ${depart} km au nord du point de repère.`,
+          `Relevé de 2005 : limite nord à ${depart + saut1} km au nord du point de repère.`,
+          `Relevé de 2020 : limite nord à ${fin} km au nord du point de repère.`,
         ]),
         valeur: saut1 + saut2,
         unite: 'km',
@@ -297,7 +306,7 @@ export const reponsesClimat = notionTerre({
     },
     {
       type: 'usage',
-      text: 'S’adapter sert à anticiper les impacts du climat, par exemple dans les zones à risques.',
+      text: 'S’adapter sert à anticiper et limiter les dégâts du changement climatique, comme dans les zones à risques.',
       source: 'ecologie-changement-climatique',
       citation:
         'L’adaptation a pour objectifs d’anticiper les impacts du changement climatique, de limiter leurs dégâts éventuels en intervenant sur les facteurs qui contrôlent leur ampleur (par exemple, l’urbanisation des zones à risques)',

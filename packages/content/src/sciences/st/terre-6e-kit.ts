@@ -53,7 +53,6 @@ export const relier = (
   indice: string,
 ): QuestionDraft => {
   const choisies = rng.shuffle(banque).slice(0, n);
-  const [premiere = ['', '']] = choisies;
   const q = associer(rng, {
     prompt: `${consigne} : ${choisies
       .map((p) => p[0])
@@ -65,10 +64,15 @@ export const relier = (
   });
   return {
     ...q,
+    // Toutes les paires sont données, deux au plus par bulle.
     steps: [
-      'Commence par la ligne dont tu es sûr.',
-      'Relie ensuite les autres lignes, puis vérifie chaque paire.',
-      `Vérifie par exemple cette paire : **${premiere[0]} → ${premiere[1]}**.`,
+      'Commence par la ligne dont tu es sûr, puis relie les autres.',
+      ...Array.from({ length: Math.ceil(choisies.length / 2) }, (_, i) =>
+        choisies
+          .slice(2 * i, 2 * i + 2)
+          .map(([a, b]) => `Retiens : **${a} → ${b}**.`)
+          .join(' '),
+      ),
     ],
   };
 };

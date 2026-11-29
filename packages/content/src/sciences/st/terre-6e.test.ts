@@ -197,7 +197,7 @@ describe('sciences 6e : « La planète Terre »', () => {
     for (const q of tirages('v6-exploitation-ressources', 5)) {
       const doc = lignes(q).join(' ');
       const depart = Number(/départ : (\d+)/.exec(doc)?.[1]);
-      const gain = Number(/ajoutent (\d+)/.exec(doc)?.[1]);
+      const gain = Number(/ajoute (\d+)/.exec(doc)?.[1]);
       const plans = [...doc.matchAll(/Plan (\w) : \S+ (\d+)/g)].map((m) => ({ l: m[1] ?? '', n: Number(m[2]) }));
       expect(plans).toHaveLength(3);
       if (q.answer.kind === 'number') {
