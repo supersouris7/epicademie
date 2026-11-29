@@ -387,4 +387,5 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f5-voyage-poesie', version: 1, lot: 'fr-5e-09', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f5-theatre-societe', version: 1, lot: 'fr-5e-09', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'f5-recits-plaire-instruire', version: 1, lot: 'fr-5e-09', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-recit-narrateur', version: 2, lot: 'rp-fr-cm2-11', date: '2026-11-29', verdict: 'ok' },
 ];

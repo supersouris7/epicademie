@@ -160,7 +160,7 @@ export const FCM2_CULTURE: readonly Skill[] = [
     memo: [
       'Au théâtre, un personnage dit sa **réplique** ; la **didascalie** guide le jeu.',
       'Exemple : dans « LÉA (en riant) — Bravo », on dit seulement « Bravo ».',
-      'Une **tirade** est longue ; un **aparté** est caché ; un **acte** contient des **scènes**.',
+      'Une **tirade** est longue ; un **aparté** est caché aux autres ; un **acte** contient des **scènes**.',
     ],
     factId: 'cl2-prog-forme',
     faits: DEFINITIONS_CULTURE.theatre,
@@ -176,7 +176,7 @@ export const FCM2_CULTURE: readonly Skill[] = [
     id: 'fcm2-poesie',
     title: 'La poésie : vers, strophe, rime',
     memo: [
-      'Un **vers** est une ligne ; une **strophe** groupe des vers ; un **quatrain** en a quatre.',
+      'En poésie, un **vers** est une ligne ; une **strophe** groupe des vers ; un **quatrain** en a quatre.',
       'Une **rime** est un son répété en fin de vers : « lune » et « prune ».',
       'Rimes plates : AABB ; croisées : ABAB ; embrassées : ABBA.',
     ],
@@ -215,7 +215,7 @@ export const FCM2_CULTURE: readonly Skill[] = [
     memo: [
       'Un **conte** est un court récit d’aventures imaginaires.',
       'Le **merveilleux** y fait entrer des **fées**, des **ogres** ou des **métamorphoses**.',
-      'La plupart des anciens contes commencent par « Il était une fois ».',
+      'Perrault a écrit des contes ; la plupart des anciens contes commencent par « Il était une fois ».',
     ],
     factId: 'cl2-prog-merveilleux',
     faits: DEFINITIONS_CULTURE.conte,

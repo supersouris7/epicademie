@@ -71,11 +71,6 @@ espagnol	4e	e4-irreguliers	e4-present-irreguliers	entrainement	2.00	etapes-nombr
 espagnol	4e	e4-passe	e4-preterito-indefinido	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
 espagnol	3e	e3-futur	e3-futur	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
 espagnol	3e	e3-passe-compose	e3-preterito-perfecto	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
-francais	cm2	fcm2-culture-litteraire	fcm2-poesie	entrainement	2.51	bulle-sans-action=150, phrase-longue=150, etapes-nombre=54, consigne-sans-verbe=8, peu-de-variantes=1, bulle-chargee=12, enonce-long=1, memo-long=1	
-francais	cm2	fcm2-culture-litteraire	fcm2-fable-morale	entrainement	1.71	bulle-sans-action=150, etapes-nombre=54, bulle-chargee=36, enonce-long=12, consigne-sans-verbe=4	
-francais	cm2	fcm2-culture-litteraire	fcm2-theatre	entrainement	1.61	bulle-sans-action=150, etapes-nombre=54, consigne-sans-verbe=12, peu-de-variantes=1, bulle-chargee=12, enonce-long=11, memo-long=1	
-francais	cm2	fcm2-culture-litteraire	fcm2-conte-merveilleux	entrainement	1.55	bulle-sans-action=150, etapes-nombre=54, bulle-chargee=24, consigne-sans-verbe=4, memo-long=1	
-francais	cm2	fcm2-culture-litteraire	fcm2-recit-narrateur	entrainement	1.55	bulle-sans-action=150, etapes-nombre=54, consigne-sans-verbe=4, bulle-chargee=24, memo-long=1	
 francais	6e	f6-phrase-complexe	f6-juxtaposition	entrainement	2.61	bulle-sans-action=150, phrase-longue=150, consigne-sans-verbe=60, bulle-chargee=30, memo-long=1	
 francais	6e	f6-phrase-simple	f6-attribut-ou-cod	entrainement	2.60	bulle-sans-action=150, phrase-longue=150, consigne-sans-verbe=30, bulle-chargee=60	
 francais	6e	f6-accords	f6-chaine-accord-gn	entrainement	2.60	bulle-sans-action=150, phrase-longue=150, consigne-sans-verbe=60, etapes-nombre=30	

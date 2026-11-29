@@ -399,7 +399,7 @@ const BANQUE_RECIT: Banque = {
       ],
       'Dans un récit, comment s’appelle celui qui raconte ? (un mot qui commence par « n »)',
       ['le narrateur', 'narrateur', 'la narratrice', 'narratrice', 'un narrateur'],
-      ['Repère le rôle de la voix : raconter.', 'Souviens-toi : celui qui raconte porte un nom proche de « narrer ».'],
+      ['Repère le rôle de la voix : raconter.', 'Souviens-toi : « narrer » veut dire raconter.'],
       ['l’auteur', 'L’auteur écrit le livre. La voix qui raconte porte un autre nom.'],
       ['le héros', 'Le héros est le chat : il vit l’aventure.'],
     ),
@@ -522,8 +522,8 @@ const BANQUE_RECIT: Banque = {
     ['un être inventé qui agit', 'le personnage', 'agit'],
     ['le personnage principal', 'le héros', 'principal'],
     ['ce qui termine l’histoire', 'le dénouement', 'termine'],
-    ['un narrateur qui dit « je »', 'la première personne', 'je'],
-    ['un narrateur qui dit « il » ou « elle »', 'la troisième personne', 'il ou elle'],
+    ['raconter avec « je »', 'la première personne', 'je'],
+    ['raconter avec « il » ou « elle »', 'la troisième personne', 'il ou elle'],
   ],
   longs: [
     long(
@@ -1543,7 +1543,7 @@ const BANQUE_CONTE: Banque = {
     ),
     qc(
       ['Réel ou merveilleux', 'Une reine possède un miroir.'],
-      'Laquelle est merveilleuse ?',
+      'Quelle phrase est merveilleuse ?',
       'Le miroir répondit à la reine.',
       [
         'Vérifie chaque phrase : est-ce possible dans la vraie vie ?',
