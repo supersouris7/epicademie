@@ -299,6 +299,11 @@ const REPRISES = [
   'p4-vitesses-signaux',
   'p4-frequence',
   'p4-sons-audibles',
+  'fcm2-texte-narratif',
+  'fcm2-texte-documentaire',
+  'fcm2-inferences',
+  'fcm2-sens-mot',
+  'fcm2-personnages-narrateur',
 ];
 
 describe('détecteur : catalogue', () => {
