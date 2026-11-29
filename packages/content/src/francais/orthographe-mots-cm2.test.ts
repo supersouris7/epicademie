@@ -2,10 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill, sentences, wordCount } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
-import { FAITS_ORTHOGRAPHE_CM2, MOTS_MUETS, SERIES_CM2, faitOrthographeCm2 } from './orthographe-mots-cm2.donnees.ts';
+import {
+  FAITS_ORTHOGRAPHE_CM2,
+  MOTS_MUETS,
+  SENS_ORTHOGRAPHE_CM2,
+  SERIES_CM2,
+  faitOrthographeCm2,
+} from './orthographe-mots-cm2.donnees.ts';
 import { FCM2_ORTHOGRAPHE_MOTS, ecritures, motsDe, phraseComplete } from './orthographe-mots-cm2.ts';
 
 const skills = FCM2_ORTHOGRAPHE_MOTS;
@@ -145,5 +153,80 @@ describe('lettres muettes finales', () => {
       expect(trous(q)).toHaveLength(4);
       expect(check(q, { kind: 'cloze', answers: trous(q) }).correct).toBe(true);
     }
+  });
+});
+
+describe('repasse : explications, sens et saisies', () => {
+  const chapitre = { id: 'fcm2-orthographe-mots', subject: 'francais', grade: 'cm2' } as const;
+
+  it.each(skills.map((s) => [s.id, s] as const))('%s : le détecteur ne signale plus rien', (_, skill) => {
+    const rapport = analyzeSkill(skill, chapitre);
+    expect({ counts: rapport.counts, words: rapport.words }).toEqual({ counts: {}, words: [] });
+  });
+
+  it('chaque notion est en version 2 et dit pourquoi l’apprendre, avec sa source', () => {
+    const phrases = Object.values(SENS_ORTHOGRAPHE_CM2);
+    expect(new Set(phrases.map((x) => x.text)).size).toBe(skills.length);
+    for (const s of skills) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      expect(s.lesson.sources, s.id).toContain(s.sens?.[0]?.source);
+    }
+  });
+
+  it('3 ou 4 bulles courtes ; la dernière donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) {
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+          for (const bulle of q.steps) {
+            expect(sentences(bulle, /(?<=[.!?…])\s+/).length, bulle).toBeLessThanOrEqual(2);
+            expect(wordCount(bulle), bulle).toBeLessThanOrEqual(30);
+            expect(bulle).not.toContain('{}');
+          }
+          const fin = q.steps.at(-1) ?? '';
+          expect(fin, q.prompt).toMatch(/\*\*.+\*\*/);
+          if (q.answer.kind === 'text') expect(fin.toLowerCase()).toContain(q.answer.accepted[0]);
+          if (q.answer.kind === 'choice')
+            expect(fin.toLowerCase()).toContain(q.answer.options[q.answer.correct]?.toLowerCase());
+          if (q.answer.kind === 'cloze' && level === 5) expect(fin).toContain(trous(q).join(', '));
+        }
+  });
+
+  it('chaque trou simple a son essai ; chaque aide demandée par une explication est fournie', () => {
+    for (const serie of SERIES_CM2) {
+      const trousDe = (phrases: typeof serie.simples) =>
+        phrases.flatMap((x) => x.cles.map((c, i) => ({ x, i, e: serie.emplois[c] })));
+      for (const { x, i, e } of trousDe(serie.simples)) {
+        expect(e?.substitut ?? e?.geste, x.texte).toBeDefined();
+        if (`${e?.geste ?? ''}${e?.conclusion}`.includes('{}')) expect(x.aides?.[i], x.texte).toBeTruthy();
+      }
+      for (const { x, i, e } of trousDe(serie.doubles))
+        if (e?.trou.includes('{}')) expect(x.aides?.[i], x.texte).toBeTruthy();
+    }
+  });
+
+  it('le mémo ne recopie aucune phrase des exercices', () => {
+    for (const s of skills.slice(0, 5)) {
+      const memo = s.lesson.memo.join(' ').toLowerCase();
+      for (const serie of SERIES_CM2)
+        for (const x of [...serie.simples, ...serie.doubles])
+          expect(memo, s.id).not.toContain(
+            phraseComplete(x.texte, motsDe(serie, x))
+              .toLowerCase()
+              .replace(/[.!?]$/, ''),
+          );
+    }
+  });
+
+  it('lettres muettes : l’accent n’est pas exigé, la lettre muette l’est', () => {
+    const q = tirages('fcm2-lettres-muettes', 4).find(
+      (x) => x.answer.kind === 'text' && x.answer.accepted[0] === 'début',
+    );
+    if (!q) throw new Error('forme inattendue');
+    expect(check(q, { kind: 'text', text: 'debut' }).correct).toBe(true);
+    expect(check(q, { kind: 'text', text: 'debu' }).correct).toBe(false);
   });
 });

@@ -3,6 +3,8 @@
  * Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et sa citation exacte.
  * Dans les phrases, « … » marque la place d'un mot à écrire. Aucun prénom dans les phrases.
  */
+import type { Sens } from '../types.ts';
+import type { Emploi } from './orthographe-mots.donnees.ts';
 import type { Fait } from './phrases.donnees.ts';
 
 const PROGRAMME = 'francais-cycle3-2025';
@@ -115,19 +117,18 @@ export const sourcesOrthographeCm2 = (...ids: readonly string[]): string[] => [
 
 // ───────────────────────── Mots qui se prononcent pareil ─────────────────────────
 
-/** Un emploi précis d'un mot : un même mot écrit peut avoir deux emplois (« leur » pronom ou déterminant). */
-export interface EmploiCm2 {
-  readonly mot: string;
-  /** Qui est ce mot, en une phrase courte. */
-  readonly role: string;
-  /** Comment vérifier que c'est bien lui. */
-  readonly essai: string;
-}
+/**
+ * Un emploi précis d'un mot : un même mot écrit peut avoir deux emplois (« leur » pronom ou déterminant).
+ * Comme au CM1 ; dans `conclusion` et `trou`, « {} » est remplacé par l'aide propre au trou (`PhraseCm2.aides`).
+ */
+export type EmploiCm2 = Emploi;
 
 /** Une phrase à un ou plusieurs trous, avec l'emploi attendu dans chaque trou (clé de `emplois`). */
 export interface PhraseCm2 {
   readonly texte: string;
   readonly cles: readonly string[];
+  /** Aide propre à chaque trou : le verbe redit avec « je » (se), le nom à regarder (quel, quelle). */
+  readonly aides?: readonly string[];
 }
 
 export interface Serie {
@@ -136,6 +137,8 @@ export interface Serie {
   readonly intrus?: { readonly mot: string; readonly why: string };
   /** Indice commun (ne donne pas la réponse). */
   readonly indice: string;
+  /** La méthode pour choisir (niveaux 2 et 5). */
+  readonly methode: string;
   /** Un seul trou : niveaux 1 à 3. */
   readonly simples: readonly PhraseCm2[];
   /** Plusieurs trous, cas piégeux : niveaux 4 et 5. */
@@ -143,22 +146,31 @@ export interface Serie {
 }
 
 const p = (texte: string, ...cles: string[]): PhraseCm2 => ({ texte, cles });
+/** Une phrase avec l'aide de chacun de ses trous (vide quand l'emploi n'en demande pas). */
+const pa = (texte: string, cles: readonly string[], aides: readonly string[]): PhraseCm2 => ({ texte, cles, aides });
 
 export const OU_OU: Serie = {
   emplois: {
     ou: {
       mot: 'ou',
       role: '« ou » sert à choisir entre deux choses.',
-      essai: 'On peut dire « ou bien » à la place.',
+      essai: 'Ici, « ou bien » marche.',
+      substitut: 'ou bien',
+      conclusion: 'Retiens : « ou bien » marche, donc écris « ou ».',
+      trou: 'essaie « ou bien ». Il marche : garde « ou ».',
     },
     où: {
       mot: 'où',
       role: '« où » parle d’un lieu ou d’un moment.',
-      essai: 'On ne peut pas dire « ou bien » à la place.',
+      essai: 'Ici, « ou bien » ne marche pas.',
+      geste: 'Essaie « ou bien » dans le trou. Remarque que la phrase sonne faux.',
+      conclusion: 'Retiens : pour un lieu ou un moment, écris « où ».',
+      trou: 'essaie « ou bien ». Il sonne faux : garde « où ».',
     },
   },
   intrus: { mot: 'ont', why: '« ont » vient du verbe avoir : ils ont.' },
   indice: 'Essaie de dire « ou bien » à la place du mot qui manque.',
+  methode: 'Pour « ou » et « où », essaie « ou bien ». S’il marche, écris « ou », sinon « où ».',
   simples: [
     p('Tu préfères la mer … la montagne ?', 'ou'),
     p('Prends une pomme … une poire.', 'ou'),
@@ -177,7 +189,7 @@ export const OU_OU: Serie = {
     p('Le village … je dors est-il près d’une rivière … d’un étang ?', 'où', 'ou'),
     p('Pomme … banane ? Choisis, puis dis-moi … tu la manges.', 'ou', 'où'),
     p('Tu pars à vélo … à pied jusqu’au lieu … on se retrouve ?', 'ou', 'où'),
-    p('Le soir … la lune est ronde, on voit des chouettes … des hiboux.', 'où', 'ou'),
+    p('Le soir … la lune brille, on voit des chouettes … des hiboux.', 'où', 'ou'),
     p('Je ne sais pas … poser ce vase : sur la table … sur l’étagère.', 'où', 'ou'),
   ],
 };
@@ -187,30 +199,42 @@ export const LA_LA_LA: Serie = {
     article: {
       mot: 'la',
       role: '« la » est un article défini : il accompagne un nom.',
-      essai: 'On peut dire « une » à la place.',
+      essai: 'Ici, « une » marche aussi.',
+      substitut: 'une',
+      conclusion: 'Retiens : « une » marche devant le nom, donc écris « la ».',
+      trou: 'essaie « une ». Il marche : garde « la ».',
     },
     pronom: {
       mot: 'la',
-      role: '« la » est un pronom : il remplace un nom féminin, juste avant le verbe.',
-      essai: 'On peut penser à « le » pour un nom masculin : « je le vois », « je la vois ».',
+      role: '« la » est un pronom : devant un verbe, il remplace un nom féminin.',
+      essai: 'Ici, « l’avait » ne marche pas.',
+      geste: 'Essaie « l’avait » dans le trou. Remarque que la phrase sonne faux.',
+      conclusion: 'Regarde le verbe qui suit : « la » remplace un nom féminin.',
+      trou: 'repère le verbe qui suit. Garde « la », qui remplace un nom.',
     },
     'l’a': {
       mot: 'l’a',
-      role: '« l’a » réunit « le » ou « la » (devenu « l’ ») et le verbe avoir.',
-      essai: 'On peut dire « l’avait » à la place.',
+      role: '« l’a » contient le verbe avoir.',
+      essai: 'Ici, « l’avait » marche.',
+      substitut: 'l’avait',
+      conclusion: 'Retiens : « l’avait » marche, donc écris « l’a ».',
+      trou: 'essaie « l’avait ». Il marche : garde « l’a ».',
     },
     là: {
       mot: 'là',
-      role: '« là » indique un lieu, un endroit.',
-      essai: 'On peut dire « ici » à la place.',
+      role: '« là » indique un lieu.',
+      essai: 'Ici, « ici » marche.',
+      substitut: 'ici',
+      conclusion: 'Retiens : « ici » marche, donc écris « là » avec son accent.',
+      trou: 'essaie « ici ». Il marche : garde « là ».',
     },
   },
-  indice:
-    'Essaie « une », « l’avait » ou « ici » à la place du trou. Aucun ne marche ? Regarde si le mot précède un verbe.',
+  indice: 'Essaie « une », « l’avait » ou « ici ». Aucun ne marche ? Regarde le verbe qui suit.',
+  methode: 'Essaie « l’avait » pour « l’a », puis « ici » pour « là ». Sinon, écris « la ».',
   simples: [
     p('Ferme … porte, s’il te plaît.', 'article'),
     p('Le facteur sonne à … grille.', 'article'),
-    p('Nous regardons … lune.', 'article'),
+    p('Nous longeons … rivière.', 'article'),
     p('Cette chanson, je … connais par cœur.', 'pronom'),
     p('La balle roule, le chien … suit.', 'pronom'),
     p('Ta lettre, tu … postes demain.', 'pronom'),
@@ -237,21 +261,31 @@ export const CE_SE: Serie = {
     ce: {
       mot: 'ce',
       role: '« ce » est un déterminant démonstratif : il montre un nom.',
-      essai: 'On peut mettre le nom au pluriel avec « ces ».',
+      essai: 'Cherche le nom qui suit.',
+      geste: 'Cherche après le trou le nom que l’on montre.',
+      conclusion: 'Retiens : pour montrer un nom, écris « ce ».',
+      trou: 'repère le nom que l’on montre. Écris « ce ».',
     },
     pronom: {
       mot: 'ce',
-      role: '« ce » est un pronom : il désigne la chose dont on parle, devant « qui » ou « que ».',
-      essai: 'On peut dire « la chose » à la place : « la chose qui brille ».',
+      role: '« ce » est un pronom : il désigne une chose, devant « qui » ou « que ».',
+      essai: 'Regarde le mot qui suit.',
+      geste: 'Regarde le mot juste après le trou : « qui » ou « que ».',
+      conclusion: 'Retiens : devant « qui » ou « que », écris « ce ».',
+      trou: 'regarde la suite : « qui » ou « que ». Garde « ce ».',
     },
     se: {
       mot: 'se',
-      role: '« se » est un pronom personnel : il va avec le verbe et renvoie au sujet.',
-      essai: 'On peut dire « me » avec « je » : « je me lave », « il se lave ».',
+      role: '« se » est un pronom : il va avec le verbe et renvoie au sujet.',
+      essai: 'Avec « je », on dit « me » : « je me lave ».',
+      geste: 'Remplace le sujet par « je » : « {} ».',
+      conclusion: 'Retiens : « me » apparaît avec « je », donc écris « se ».',
+      trou: 'essaie « je me » avec le verbe. Garde « se ».',
     },
   },
   intrus: { mot: 'ces', why: '« ces » montre plusieurs choses : ces livres.' },
-  indice: 'Regarde ce qui suit : un nom, « qui » ou « que », ou un verbe ? Avec un verbe, essaie « je me … ».',
+  indice: 'Regarde ce qui suit : un nom, « qui », « que » ou un verbe ?',
+  methode: 'Devant un verbe, essaie « je me » : écris « se ». Sinon, écris « ce ».',
   simples: [
     p('J’aime beaucoup … dessin.', 'ce'),
     p('Nous partons … matin.', 'ce'),
@@ -259,10 +293,10 @@ export const CE_SE: Serie = {
     p('Raconte-moi … que tu as vu.', 'pronom'),
     p('Voici … qui me fait rire.', 'pronom'),
     p('Il choisit … qui lui plaît.', 'pronom'),
-    p('Mon frère … lave les mains.', 'se'),
-    p('Le chat … cache sous le lit.', 'se'),
-    p('Les enfants … lèvent tôt.', 'se'),
-    p('La nuit, le hérisson … promène.', 'se'),
+    pa('Mon frère … lave les mains.', ['se'], ['je me lave les mains']),
+    pa('Le chat … cache sous le lit.', ['se'], ['je me cache sous le lit']),
+    pa('Les enfants … lèvent tôt.', ['se'], ['je me lève tôt']),
+    pa('La nuit, le hérisson … promène.', ['se'], ['je me promène']),
   ],
   doubles: [
     p('Dans … jardin, le merle … cache.', 'ce', 'se'),
@@ -279,22 +313,32 @@ export const LEUR_LEURS: Serie = {
   emplois: {
     pronom: {
       mot: 'leur',
-      role: '« leur » est un pronom : il veut dire « à eux » ou « à elles », devant le verbe. Il ne prend jamais de s.',
-      essai: 'On peut dire « lui » à la place.',
+      role: '« leur » est un pronom devant le verbe : jamais de s.',
+      essai: 'Il veut dire « à eux » ou « à elles ».',
+      substitut: 'lui',
+      conclusion: 'Retiens : « lui » marche, donc écris « leur », sans s.',
+      trou: 'essaie « lui ». Il marche : garde « leur », sans s.',
     },
     un: {
       mot: 'leur',
-      role: '« leur » est un déterminant possessif : ils sont plusieurs, et le nom désigne une seule chose ou un seul être.',
-      essai: 'Le nom qui suit est au singulier, comme avec « son » ou « sa ».',
+      role: '« leur » est un déterminant possessif : ici, le nom est au singulier.',
+      essai: 'Pense à « son » ou « sa ».',
+      geste: 'Regarde le nom après le trou : il y en a un seul.',
+      conclusion: 'Retiens : le nom est au singulier, donc écris « leur ».',
+      trou: 'regarde le nom au singulier. Écris « leur ».',
     },
     plusieurs: {
       mot: 'leurs',
-      role: '« leurs » est un déterminant possessif : ils sont plusieurs, et le nom désigne plusieurs choses ou êtres.',
-      essai: 'Le nom qui suit est au pluriel, comme avec « ses ».',
+      role: '« leurs » est un déterminant possessif : ici, le nom est au pluriel.',
+      essai: 'Pense à « ses ».',
+      geste: 'Regarde le nom après le trou : il y en a plusieurs.',
+      conclusion: 'Retiens : le nom est au pluriel, donc écris « leurs ».',
+      trou: 'regarde le nom au pluriel. Écris « leurs ».',
     },
   },
   intrus: { mot: 'l’heure', why: '« l’heure » parle du temps : lire l’heure.' },
-  indice: 'Regarde le mot qui suit : un verbe, ou un nom au singulier ou au pluriel ?',
+  indice: 'Regarde le mot qui suit : un verbe ou un nom ? Un seul ou plusieurs ?',
+  methode: 'Devant un verbe, écris « leur ». Devant un nom, regarde s’il est au pluriel.',
   simples: [
     p('Le maître … donne un livre.', 'pronom'),
     p('Je … parle de mon voyage.', 'pronom'),
@@ -323,41 +367,51 @@ export const QUEL_QUELLE: Serie = {
   emplois: {
     quel: {
       mot: 'quel',
-      role: '« quel » accompagne un nom masculin : il sert à demander ou à s’exclamer.',
-      essai: 'On ne peut pas dire « qu’il » à la place, et le nom est masculin.',
+      role: '« quel » va avec un nom masculin.',
+      essai: 'Ici, « qu’il » ne marche pas.',
+      geste: 'Essaie « qu’il » dans le trou. Remarque que la phrase sonne faux.',
+      conclusion: 'Cherche le nom : « {} » est masculin. Écris donc « quel ».',
+      trou: 'repère le nom masculin « {} ». Écris « quel ».',
     },
     quelle: {
       mot: 'quelle',
-      role: '« quelle » accompagne un nom féminin : il sert à demander ou à s’exclamer.',
-      essai: 'On ne peut pas dire « qu’il » à la place, et le nom est féminin.',
+      role: '« quelle » va avec un nom féminin.',
+      essai: 'Ici, « qu’il » ne marche pas.',
+      geste: 'Essaie « qu’il » dans le trou. Remarque que la phrase sonne faux.',
+      conclusion: 'Cherche le nom : « {} » est féminin. Écris donc « quelle ».',
+      trou: 'repère le nom féminin « {} ». Écris « quelle ».',
     },
     'qu’elle': {
       mot: 'qu’elle',
-      role: '« qu’elle » réunit « que » (devenu « qu’ ») et le pronom « elle », sujet du verbe.',
-      essai: 'On peut dire « qu’il » à la place.',
+      role: '« qu’elle » veut dire « que » et « elle ».',
+      essai: 'Ici, « qu’il » marche.',
+      substitut: 'qu’il',
+      conclusion: 'Retiens : « qu’il » marche, donc écris « qu’elle ».',
+      trou: 'essaie « qu’il ». Il marche : garde « qu’elle ».',
     },
   },
-  indice: 'Essaie de dire « qu’il ». Si ça ne marche pas, cherche le nom : masculin ou féminin ?',
+  indice: 'Essaie de dire « qu’il ». Si ça ne marche pas, cherche le nom.',
+  methode: 'Essaie « qu’il » : s’il marche, écris « qu’elle ». Sinon, regarde le nom.',
   simples: [
-    p('… beau soleil !', 'quel'),
-    p('… âge as-tu ?', 'quel'),
-    p('Dis-moi … roman tu lis.', 'quel'),
-    p('… belle journée !', 'quelle'),
-    p('… heure est-il ?', 'quelle'),
-    p('Je me demande … couleur choisir.', 'quelle'),
+    pa('… beau soleil !', ['quel'], ['soleil']),
+    pa('… âge as-tu ?', ['quel'], ['âge']),
+    pa('Dis-moi … roman tu lis.', ['quel'], ['roman']),
+    pa('… belle journée !', ['quelle'], ['journée']),
+    pa('… heure est-il ?', ['quelle'], ['heure']),
+    pa('Je me demande … couleur choisir.', ['quelle'], ['couleur']),
     p('Je crois … dort.', 'qu’elle'),
     p('Il faut … vienne ce soir.', 'qu’elle'),
     p('Ma sœur dit … a faim.', 'qu’elle'),
     p('Je vois … court très vite.', 'qu’elle'),
   ],
   doubles: [
-    p('… joie quand on apprend … arrive demain !', 'quelle', 'qu’elle'),
-    p('Je ne sais pas … jour il faut … revienne.', 'quel', 'qu’elle'),
-    p('Elle demande … heure il est et dit … est pressée.', 'quelle', 'qu’elle'),
-    p('… courage ! On voit … n’a pas peur.', 'quel', 'qu’elle'),
-    p('Sais-tu … plat je veux … prépare ?', 'quel', 'qu’elle'),
-    p('… chance ! Je crois … a gagné.', 'quelle', 'qu’elle'),
-    p('Dis-moi … route il faut … prenne, et à … moment.', 'quelle', 'qu’elle', 'quel'),
+    pa('… joie quand on apprend … arrive demain !', ['quelle', 'qu’elle'], ['joie', '']),
+    pa('Je ne sais pas … jour il faut … revienne.', ['quel', 'qu’elle'], ['jour', '']),
+    pa('Elle demande … heure il est et dit … est pressée.', ['quelle', 'qu’elle'], ['heure', '']),
+    pa('… courage ! On voit … n’a pas peur.', ['quel', 'qu’elle'], ['courage', '']),
+    pa('Sais-tu … plat je veux … prépare ?', ['quel', 'qu’elle'], ['plat', '']),
+    pa('… chance ! Je crois … a gagné.', ['quelle', 'qu’elle'], ['chance', '']),
+    pa('Dis-moi … route il faut … prenne, et à … moment.', ['quelle', 'qu’elle', 'quel'], ['route', '', 'moment']),
   ],
 };
 
@@ -410,3 +464,35 @@ export const MOTS_MUETS: readonly MotMuet[] = [
   m('difficile', ['accord', 'accorder', 'accord'], 'Nous sommes tous d’… pour jouer.'),
   m('difficile', ['repos', 'reposer', 'repos'], 'Après la course, il faut du … pour récupérer.'),
 ];
+
+// ───────────────────────── Sens des notions ─────────────────────────
+
+const sens = (text: string, citation: string): Sens => ({ type: 'usage', text, source: PROGRAMME, citation });
+
+/** « Pourquoi apprendre ça ? » : une phrase par notion. */
+export const SENS_ORTHOGRAPHE_CM2 = {
+  ouOu: sens(
+    'Tu travailles l’orthographe avec tes copies, tes dictées et tes prises de notes.',
+    'construit progressivement leur autonomie dans la maîtrise de la grammaire et de l’orthographe grammaticale. Il s’appuie sur les divers types de productions écrites et orales pratiquées dans toutes les disciplines (copies, dictées, prises de notes, productions personnelles)',
+  ),
+  laLa: sens(
+    'Écrire souvent complète les dictées que tu fais.',
+    'Cet entraînement régulier et fréquent à l’écriture complète les différentes formes de dictées qui sont également pratiquées régulièrement.',
+  ),
+  ceSe: sens(
+    'Ce que tu apprends sur la langue t’aide aussi à comprendre les textes que tu lis.',
+    'Elle est aussi convoquée à l’occasion des lectures, notamment pour favoriser la compréhension des textes.',
+  ),
+  leur: sens(
+    'La grammaire t’aide à écouter, à parler, à lire et à écrire.',
+    'la grammaire demeure un enseignement au service des cinq activités langagières (comprendre un énoncé oral, parler en continu, parler en interaction, écrire et lire)',
+  ),
+  quel: sens(
+    'Ce que tu apprends sur la langue te sert aussi quand tu améliores un texte.',
+    'L’étude de la langue s’intègre aux activités de productions d’écrits : par exemple lors de gammes d’écriture, mais aussi lors des phases d’amélioration des textes.',
+  ),
+  muettes: sens(
+    'Voir comment un mot est formé t’aide à écrire correctement des mots fréquents.',
+    'Écrire correctement les mots fréquents en s’appuyant sur les régularités et la formation.',
+  ),
+} as const satisfies Record<string, Sens>;
