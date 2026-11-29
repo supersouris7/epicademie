@@ -2,6 +2,7 @@
  * Données du chapitre « Lire et comprendre » (CM1). Faits cités : identifiant de source (registre `sources.ts`) et
  * citation exacte. Tous les textes à lire sont écrits pour l'exercice.
  */
+import type { Sens } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 
 const PROGRAMME = 'francais-cycle3-2025';
@@ -60,6 +61,48 @@ acad(
   'Notice, liste placée dans un coin ou aux marges d’une carte géographique, d’un plan, etc., et fournissant l’explication des signes conventionnels utilisés.',
 );
 
+// ───────────────────────── Sens des notions ─────────────────────────
+
+const sens = (type: Sens['type'], text: string, source: string, citation: string): Sens => ({
+  type,
+  text,
+  source,
+  citation,
+});
+
+export const SENS_LECTURE = {
+  quiQuoi: sens(
+    'usage',
+    'Bien lire des textes t’aide à apprendre dans toutes les matières.',
+    PROGRAMME,
+    'Lire et comprendre des textes, des documents et des images pour apprendre dans toutes les disciplines',
+  ),
+  inferences: sens(
+    'usage',
+    'Apprendre à bien comprendre t’aide à devenir un lecteur qui se débrouille seul.',
+    PROGRAMME,
+    'un enseignement des stratégies de compréhension afin que l’élève puisse devenir un lecteur autonome',
+  ),
+  motTexte: sens(
+    'usage',
+    'Le dictionnaire peut t’aider à vérifier ce que tu as deviné en lisant.',
+    PROGRAMME,
+    'l’usage du dictionnaire n’est pas systématique, mais peut constituer une aide à la vérification d’hypothèses',
+  ),
+  ordre: sens(
+    'usage',
+    'Les textes que tu lis peuvent aussi nourrir ceux que tu écris.',
+    PROGRAMME,
+    'la lecture doit nourrir l’imitation des textes et stimuler le réinvestissement dans l’écriture',
+  ),
+  consigne: sens(
+    'usage',
+    'La légende t’aide à comprendre les signes d’une carte ou d’un plan.',
+    'academie-legende',
+    'Notice, liste placée dans un coin ou aux marges d’une carte géographique, d’un plan, etc., et fournissant l’explication des signes conventionnels utilisés.',
+  ),
+} as const satisfies Record<string, Sens>;
+
 // ───────────────────────── 1. Qui, quoi, où, quand ─────────────────────────
 
 export type Cle = 'qui' | 'quoi' | 'ou' | 'quand';
@@ -113,7 +156,16 @@ export const HISTOIRES: readonly Histoire[] = [
     lignes: ['Samedi, Noé fait voler un cerf-volant', 'sur la plage.'],
     infos: {
       qui: info('Qui fait voler le cerf-volant ?', 'Noé', 'un pêcheur'),
-      quoi: info('Que fait voler Noé ?', 'un cerf-volant', 'un ballon', 'cerf-volant', 'le cerf-volant'),
+      quoi: info(
+        'Que fait voler Noé ?',
+        'un cerf-volant',
+        'un ballon',
+        'cerf-volant',
+        'le cerf-volant',
+        'cerf volant',
+        'un cerf volant',
+        'le cerf volant',
+      ),
       ou: info(
         'Où Noé fait-il voler son cerf-volant ?',
         'sur la plage',
@@ -139,7 +191,16 @@ export const HISTOIRES: readonly Histoire[] = [
         'cuisine',
         'à la cuisine',
       ),
-      quand: info('Quand Papi prépare-t-il la tarte ?', 'dimanche midi', 'mardi soir', 'dimanche', 'le dimanche midi'),
+      quand: info(
+        'Quand Papi prépare-t-il la tarte ?',
+        'dimanche midi',
+        'mardi soir',
+        'dimanche',
+        'le dimanche midi',
+        'le dimanche',
+        'midi',
+        'à midi',
+      ),
     },
   },
   {
@@ -218,7 +279,14 @@ export const HISTOIRES: readonly Histoire[] = [
         'gymnase',
         'dans le gymnase',
       ),
-      quand: info('Quand notre équipe gagne-t-elle le match ?', 'vendredi soir', 'lundi matin', 'vendredi'),
+      quand: info(
+        'Quand notre équipe gagne-t-elle le match ?',
+        'vendredi soir',
+        'lundi matin',
+        'vendredi',
+        'le vendredi',
+        'le vendredi soir',
+      ),
     },
   },
 ];
@@ -255,13 +323,13 @@ export const TEXTES_PIEGES: readonly TextePiege[] = [
         question: 'Quand Inès est-elle allée au musée ?',
         accepted: ['jeudi', 'le jeudi'],
         pieges: [['lundi', autreMoment('lundi')]],
-        preuve: 'La ligne 2 dit : « Jeudi, elle est allée au musée ».',
+        preuve: 'Lis la ligne 2 : « Jeudi, elle est allée au musée ».',
       },
       {
         question: 'Qui a perdu son écharpe ?',
         accepted: ['Paul', 'son oncle', 'son oncle Paul', 'l’oncle', 'l’oncle Paul', 'oncle Paul'],
         pieges: [['Inès', autrePersonne('Inès')]],
-        preuve: 'La ligne 3 dit : « Paul a perdu son écharpe ».',
+        preuve: 'Lis la ligne 3 : « Paul a perdu son écharpe ».',
       },
     ],
   },
@@ -280,13 +348,13 @@ export const TEXTES_PIEGES: readonly TextePiege[] = [
           ['sur le fauteuil', autreLieu('sur le fauteuil')],
           ['dans le couloir', autreLieu('dans le couloir')],
         ],
-        preuve: 'La ligne 2 dit : « Le soir, il se cache sous le lit ».',
+        preuve: 'Lis la ligne 2 : « Le soir, il se cache sous le lit ».',
       },
       {
         question: 'Qui reste dans le couloir ?',
         accepted: ['Boule', 'le chien', 'le chien Boule', 'chien'],
         pieges: [['Pistache', autrePersonne('Pistache')]],
-        preuve: 'La ligne 3 dit : « Le chien Boule, lui, reste dans le couloir ».',
+        preuve: 'Lis la ligne 3 : « Le chien Boule, lui, reste dans le couloir ».',
       },
     ],
   },
@@ -305,13 +373,13 @@ export const TEXTES_PIEGES: readonly TextePiege[] = [
           ['dans la cour', autreLieu('dans la cour')],
           ['la salle de classe', autreLieu('la salle de classe')],
         ],
-        preuve: 'La ligne 2 dit : « Zoé vend des gâteaux près du portail ».',
+        preuve: 'Lis la ligne 2 : « Zoé vend des gâteaux près du portail ».',
       },
       {
         question: 'Qui installe les tables ?',
         accepted: ['Tom'],
         pieges: [['Zoé', autrePersonne('Zoé')]],
-        preuve: 'La ligne 1 dit : « Tom installe les tables ».',
+        preuve: 'Lis la ligne 1 : « Tom installe les tables ».',
       },
     ],
   },
@@ -330,13 +398,13 @@ export const TEXTES_PIEGES: readonly TextePiege[] = [
           ['juillet', autreMoment('juillet')],
           ['septembre', autreMoment('septembre')],
         ],
-        preuve: 'La ligne 2 dit : « En août, sa cousine Jade visite un phare ».',
+        preuve: 'Lis la ligne 2 : « En août, sa cousine Jade visite un phare ».',
       },
       {
         question: 'Où les deux cousins se retrouvent-ils ?',
         accepted: ['chez Mamie', 'Mamie', 'la maison de Mamie', 'chez leur Mamie'],
         pieges: [['à la montagne', autreLieu('à la montagne')]],
-        preuve: 'La ligne 3 dit : « les deux cousins se retrouvent chez Mamie ».',
+        preuve: 'Lis la ligne 3 : « les deux cousins se retrouvent chez Mamie ».',
       },
     ],
   },
@@ -355,7 +423,7 @@ export const TEXTES_PIEGES: readonly TextePiege[] = [
           ['madame Roux', autrePersonne('madame Roux')],
           ['un client', autrePersonne('un client')],
         ],
-        preuve: 'La ligne 2 dit : « son fils Léo ouvre la boutique ».',
+        preuve: 'Lis la ligne 2 : « son fils Léo ouvre la boutique ».',
       },
       {
         question: 'Quand un client emporte-t-il la dernière brioche ?',
@@ -364,7 +432,7 @@ export const TEXTES_PIEGES: readonly TextePiege[] = [
           ['à huit heures', autreMoment('à huit heures')],
           ['avant l’aube', autreMoment('avant l’aube')],
         ],
-        preuve: 'La ligne 3 dit : « À midi, un client emporte la dernière brioche ».',
+        preuve: 'Lis la ligne 3 : « À midi, un client emporte la dernière brioche ».',
       },
     ],
   },
@@ -406,26 +474,16 @@ export const LONGS_QUI: readonly TexteLong[] = [
         'Qui trouve le message ?',
         'Yanis',
         ['monsieur Petit', 'sa sœur'],
-        'Yanis ramasse la bouteille et trouve le message.',
+        'repère « Yanis aperçoit » puis « il trouve un message ».',
       ),
-      trou(
-        'Qu’aperçoit-il ?',
-        'une bouteille',
-        ['un grand bâton', 'un poisson'],
-        'La ligne 3 parle d’une bouteille coincée.',
-      ),
+      trou('Qu’aperçoit-il ?', 'une bouteille', ['un grand bâton', 'un poisson'], 'lis « une bouteille coincée ».'),
       trou(
         'Où est la bouteille ?',
         'près du vieux pont',
         ['dans un jardin', 'chez monsieur Petit'],
-        'La ligne 3 dit : « Près du vieux pont ».',
+        'lis « Près du vieux pont ».',
       ),
-      trou(
-        'Quand lit-il le message ?',
-        'le soir',
-        ['avant l’orage', 'le matin'],
-        'La ligne 6 dit : « Le soir, il le lit ».',
-      ),
+      trou('Quand lit-il le message ?', 'le soir', ['avant l’orage', 'le matin'], 'lis « Le soir, il le lit ».'),
     ],
   },
   {
@@ -438,29 +496,19 @@ export const LONGS_QUI: readonly TexteLong[] = [
       'À la fin, le public applaudit très fort.',
     ],
     trous: [
-      trou(
-        'Qui fabrique les décors ?',
-        'Adam',
-        ['Nina', 'madame Diallo'],
-        'La ligne 3 dit : « Adam fabrique les décors ».',
-      ),
-      trou(
-        'Que répète la classe ?',
-        'une pièce',
-        ['une chanson', 'une danse'],
-        'La ligne 1 dit : « la classe répète une pièce ».',
-      ),
+      trou('Qui fabrique les décors ?', 'Adam', ['Nina', 'madame Diallo'], 'lis « Adam fabrique les décors ».'),
+      trou('Que répète la classe ?', 'une pièce', ['une chanson', 'une danse'], 'lis « répète une pièce ».'),
       trou(
         'Où les élèves répètent-ils le vendredi ?',
         'à la mairie',
         ['au gymnase', 'à la bibliothèque'],
-        'La ligne 2 parle de la scène de la mairie.',
+        'lis « la scène de la mairie ».',
       ),
       trou(
         'Quand jouent-ils devant les familles ?',
         'en juin',
         ['en janvier', 'un vendredi'],
-        'La ligne 4 dit : « En juin, ils jouent enfin ».',
+        'lis « En juin, ils jouent enfin ».',
       ),
     ],
   },
@@ -474,19 +522,19 @@ export const LONGS_QUI: readonly TexteLong[] = [
       'Elio les croque au déjeuner.',
     ],
     trous: [
-      trou('Qui sème les radis ?', 'Elio', ['Mamie Rose', 'un voisin'], 'La ligne 2 dit : « Elio sème des radis ».'),
-      trou('Que sème-t-il ?', 'des radis', ['des carottes', 'des fleurs'], 'La ligne 2 dit : « sème des radis ».'),
+      trou('Qui sème les radis ?', 'Elio', ['Mamie Rose', 'un voisin'], 'lis « Elio sème des radis ».'),
+      trou('Que sème-t-il ?', 'des radis', ['des carottes', 'des fleurs'], 'lis « sème des radis ».'),
       trou(
         'Où se trouve le potager ?',
         'derrière la maison',
         ['devant l’école', 'sur le balcon'],
-        'La ligne 1 dit : « derrière la maison ».',
+        'lis « derrière la maison ».',
       ),
       trou(
         'Quand Elio arrose-t-il ?',
         'tous les soirs',
         ['tous les matins', 'une fois par mois'],
-        'La ligne 3 dit : « tous les soirs ».',
+        'lis « tous les soirs ».',
       ),
     ],
   },
@@ -500,20 +548,15 @@ export const LONGS_QUI: readonly TexteLong[] = [
       'Puis ils rentrent avant la nuit.',
     ],
     trous: [
-      trou('Qui accompagne Clara ?', 'son père', ['sa mère', 'son maître'], 'La ligne 1 dit : « Clara et son père ».'),
-      trou(
-        'Que partage Clara ?',
-        'son pain',
-        ['sa gourde', 'son manteau'],
-        'La ligne 4 dit : « Clara partage son pain ».',
-      ),
+      trou('Qui accompagne Clara ?', 'son père', ['sa mère', 'son maître'], 'lis « Clara et son père ».'),
+      trou('Que partage Clara ?', 'son pain', ['sa gourde', 'son manteau'], 'lis « Clara partage son pain ».'),
       trou(
         'Où s’assoient-ils vers midi ?',
         'au bord d’un lac',
         ['au sommet d’une tour', 'dans la voiture'],
-        'La ligne 3 dit : « au bord d’un lac ».',
+        'lis « au bord d’un lac ».',
       ),
-      trou('Quand partent-ils ?', 'dimanche', ['samedi', 'pendant la nuit'], 'La ligne 1 dit : « Dimanche ».'),
+      trou('Quand partent-ils ?', 'dimanche', ['samedi', 'pendant la nuit'], 'lis « Dimanche ».'),
     ],
   },
 ];
@@ -527,6 +570,8 @@ export interface Devinette {
   readonly faux: readonly [readonly [string, string], readonly [string, string], readonly [string, string]];
   /** Les indices du texte. */
   readonly indices: string;
+  /** Ce que l'enfant sait déjà et qui relie les indices à la réponse. */
+  readonly lien: string;
 }
 
 const nonIndice = (r: string, i: string): readonly [string, string] => [
@@ -538,13 +583,14 @@ const devinette = (
   lignes: readonly string[],
   question: string,
   bon: string,
-  indices: string,
+  [indices, lien]: readonly [string, string],
   [a, b, c]: readonly [string, string, string],
 ): Devinette => ({
   lignes,
   question,
   bon,
   indices,
+  lien,
   faux: [nonIndice(a, indices), nonIndice(b, indices), nonIndice(c, indices)],
 });
 
@@ -553,57 +599,57 @@ export const DEVINETTES: readonly Devinette[] = [
     ['Léa enfile ses bottes.', 'Elle ouvre son parapluie avant de sortir.'],
     'Quel temps fait-il ?',
     'Il pleut.',
-    '« bottes » et « parapluie »',
+    ['« bottes » et « parapluie »', 'On les prend pour se protéger de la pluie.'],
     ['Il fait très chaud.', 'Il y a du brouillard.', 'Le ciel est sans un nuage.'],
   ),
   devinette(
     ['Malo souffle les huit bougies.', 'Tout le monde chante autour du gâteau.'],
     'Que fête-t-on ?',
     'un anniversaire',
-    '« bougies » et « gâteau »',
+    ['« bougies » et « gâteau »', 'On souffle des bougies le jour où l’on gagne un an.'],
     ['la rentrée des classes', 'un match de basket', 'un déménagement'],
   ),
   devinette(
     ['Rémi met son pyjama.', 'Il se brosse les dents et éteint la lumière.'],
     'Que va faire Rémi ?',
     'aller dormir',
-    '« pyjama » et « éteint la lumière »',
+    ['« pyjama » et « éteint la lumière »', 'Le soir, on fait cela juste avant le lit.'],
     ['partir à l’école', 'jouer au football', 'préparer le déjeuner'],
   ),
   devinette(
     ['Sur le quai, le contrôleur siffle.', 'Les voyageurs montent vite avec leurs valises.'],
     'Où sommes-nous ?',
     'dans une gare',
-    '« quai », « voyageurs » et « valises »',
+    ['« quai », « voyageurs » et « valises »', 'Les trains s’arrêtent au bord d’un quai.'],
     ['dans une cuisine', 'dans une forêt', 'dans une salle de classe'],
   ),
   devinette(
     ['La dame en blouse regarde la gorge de Tim.', 'Elle écrit une ordonnance.'],
     'Qui est la dame ?',
     'un médecin',
-    '« gorge » et « ordonnance »',
+    ['« gorge » et « ordonnance »', 'La personne qui soigne écrit les ordonnances.'],
     ['une boulangère', 'une factrice', 'une chanteuse'],
   ),
   devinette(
     ['Les feuilles tombent des arbres.', 'Papa ramasse des châtaignes dans l’allée.'],
     'En quelle saison sommes-nous ?',
     'en automne',
-    '« les feuilles tombent » et « châtaignes »',
+    ['« les feuilles tombent » et « châtaignes »', 'Ces deux choses arrivent après l’été.'],
     ['au printemps', 'en été', 'en hiver, sous la neige'],
   ),
   devinette(
     ['Julie a les larmes aux yeux.', 'Elle fait un dernier signe à son amie qui déménage.'],
     'Que ressent Julie ?',
     'de la tristesse',
-    '« larmes » et « dernier signe »',
-    ['de la joie', 'de la fierté', 'de l’ennui devant la télévision'],
+    ['« larmes » et « dernier signe »', 'Quitter une amie peut faire pleurer.'],
+    ['de la joie', 'de la fierté', 'de la colère'],
   ),
   devinette(
     ['Il ajoute la farine, casse les œufs', 'puis allume le four.'],
     'Que prépare-t-il ?',
     'un gâteau',
-    '« farine », « œufs » et « four »',
-    ['un lit', 'un jardin', 'un dessin'],
+    ['« farine », « œufs » et « four »', 'Ces ingrédients cuits au four font une pâtisserie.'],
+    ['une salade', 'un jus de fruits', 'une glace'],
   ),
 ];
 
@@ -625,6 +671,7 @@ export interface Enigme {
   readonly accepted: readonly string[];
   readonly pieges: readonly (readonly [string, string])[];
   readonly indices: string;
+  readonly lien: string;
 }
 
 /** Niveau 3 : on écrit la réponse. */
@@ -638,6 +685,7 @@ export const ENIGMES: readonly Enigme[] = [
       ['automne', 'La neige et la luge font penser à une saison plus froide.'],
     ],
     indices: '« neige », « luge » et « moufles »',
+    lien: 'On fait de la luge quand il neige et qu’il fait froid.',
   },
   {
     lignes: ['Sacha pose sa serviette au bord du bassin.', 'Il met son bonnet de bain, puis plonge.'],
@@ -648,6 +696,7 @@ export const ENIGMES: readonly Enigme[] = [
       ['maison', 'Le bonnet de bain et le plongeon montrent un autre lieu.'],
     ],
     indices: '« bassin », « bonnet de bain » et « plonge »',
+    lien: 'On plonge dans l’eau d’un grand bassin pour nager.',
   },
   {
     lignes: ['Monsieur Benali coupe des mèches avec ses ciseaux.', 'Puis il montre le résultat dans un miroir.'],
@@ -658,6 +707,7 @@ export const ENIGMES: readonly Enigme[] = [
       ['couturier', 'Les mèches sont des cheveux, pas du tissu.'],
     ],
     indices: '« mèches », « ciseaux » et « miroir »',
+    lien: 'Des mèches sont des cheveux : quelqu’un les coupe.',
   },
   {
     lignes: ['Inaya a les mains qui tremblent.', 'Dans le noir, elle n’ose pas avancer.'],
@@ -668,8 +718,10 @@ export const ENIGMES: readonly Enigme[] = [
       'de la peur',
       'frayeur',
       'la frayeur',
+      'de la frayeur',
       'crainte',
       'la crainte',
+      'de la crainte',
       'angoisse',
       'de l’angoisse',
       'l’angoisse',
@@ -682,6 +734,7 @@ export const ENIGMES: readonly Enigme[] = [
       ['colère', 'Rien ne montre qu’elle est fâchée. Pense au « noir ».'],
     ],
     indices: '« tremblent », « noir » et « n’ose pas »',
+    lien: 'Le corps tremble et hésite quand quelque chose inquiète.',
   },
   {
     lignes: ['Les élèves rangent leurs cahiers.', 'La cloche sonne : les parents attendent au portail.'],
@@ -692,6 +745,29 @@ export const ENIGMES: readonly Enigme[] = [
       ['récréation', 'À la récréation, les parents n’attendent pas au portail.'],
     ],
     indices: '« rangent » et « les parents attendent »',
+    lien: 'On range et les parents viennent quand l’école se termine.',
+  },
+  {
+    lignes: ['Nadia met son maillot et sa crème solaire.', 'Les pieds dans le sable, elle regarde les vagues.'],
+    question: 'Dans quel lieu Nadia se trouve-t-elle ? Écris-le.',
+    accepted: [
+      'plage',
+      'la plage',
+      'à la plage',
+      'sur la plage',
+      'une plage',
+      'sur une plage',
+      'au bord de la mer',
+      'bord de la mer',
+      'à la mer',
+      'la mer',
+    ],
+    pieges: [
+      ['piscine', 'Dans une piscine, il n’y a pas de vagues sur le sable.'],
+      ['forêt', 'Le maillot et les vagues font penser à un lieu avec de l’eau.'],
+    ],
+    indices: '« sable » et « vagues »',
+    lien: 'Le sable et les vagues se trouvent au bord de la mer.',
   },
 ];
 
@@ -710,6 +786,7 @@ export const ENIGMES_PIEGES: readonly Enigme[] = [
       ['coiffeur', 'On attend aussi chez le coiffeur, mais la dent fait mal.'],
     ],
     indices: '« patients » et « sa dent lui fait mal »',
+    lien: 'On va voir la personne qui soigne les dents.',
   },
   {
     lignes: [
@@ -724,6 +801,7 @@ export const ENIGMES_PIEGES: readonly Enigme[] = [
       ['hiver', 'En hiver, on ne voit pas les jonquilles fleurir ainsi.'],
     ],
     indices: '« Aujourd’hui » et « les jonquilles viennent de fleurir »',
+    lien: 'Les jonquilles fleurissent quand l’hiver se termine.',
   },
   {
     lignes: [
@@ -735,10 +813,15 @@ export const ENIGMES_PIEGES: readonly Enigme[] = [
       'peur',
       'la peur',
       'de la peur',
+      'frayeur',
+      'la frayeur',
+      'de la frayeur',
       'crainte',
       'la crainte',
+      'de la crainte',
       'inquiétude',
       'de l’inquiétude',
+      'l’inquiétude',
       'angoisse',
       'de l’angoisse',
       'l’angoisse',
@@ -748,6 +831,7 @@ export const ENIGMES_PIEGES: readonly Enigme[] = [
       ['colère', 'Elle ne crie pas et ne se fâche pas. Regarde ses larmes.'],
     ],
     indices: '« se cache » et « retient ses larmes »',
+    lien: 'Les gestes montrent ce que les paroles cachent.',
   },
   {
     lignes: [
@@ -761,6 +845,7 @@ export const ENIGMES_PIEGES: readonly Enigme[] = [
       ['cuisinière', 'Elle vend des pains : il existe un métier plus précis.'],
     ],
     indices: '« pâte », « four » et « pains »',
+    lien: 'Une personne fait cuire et vend le pain.',
   },
 ];
 
@@ -774,15 +859,20 @@ export const LONGS_INFERENCE: readonly TexteLong[] = [
       'Sur le quai, près des rails, un haut-parleur annonce le départ.',
     ],
     trous: [
-      trou('Louise va', 'partir en voyage', ['aller à la piscine', 'rester au lit'], '« valise » et « billet ».'),
-      trou('Louise se sent', 'heureuse', ['triste', 'fâchée'], '« Elle saute de joie ».'),
+      trou(
+        'Louise va',
+        'partir en voyage',
+        ['aller à la piscine', 'rester au lit'],
+        'repère « valise » et « billet ».',
+      ),
+      trou('Louise se sent', 'heureuse', ['triste', 'fâchée'], 'repère « Elle saute de joie ».'),
       trou(
         'Elle est',
         'dans une gare',
         ['dans un parc', 'dans une cuisine'],
-        '« quai », « rails » et « haut-parleur ».',
+        'repère « quai », « rails » et « haut-parleur ».',
       ),
-      trou('Elle voyage', 'en train', ['à cheval', 'en bateau'], '« quai » et « rails ».'),
+      trou('Elle voyage', 'en train', ['à cheval', 'en bateau'], 'repère « près des rails ».'),
     ],
   },
   {
@@ -794,10 +884,15 @@ export const LONGS_INFERENCE: readonly TexteLong[] = [
       'Quand il a fini, il bombe le torse et appelle ses amis.',
     ],
     trous: [
-      trou('Marius', 'construit une cabane', ['lave une voiture', 'prépare un repas'], '« planches » et « clous ».'),
-      trou('Il travaille', 'dehors', ['à la piscine', 'dans une cave'], '« Au pied du grand chêne ».'),
-      trou('Pendant son travail, il a', 'faim', ['sommeil', 'très froid'], '« Son ventre gargouille ».'),
-      trou('À la fin, il est', 'fier', ['inquiet', 'déçu'], '« il bombe le torse et appelle ses amis ».'),
+      trou(
+        'Marius',
+        'construit une cabane',
+        ['lave une voiture', 'prépare un repas'],
+        'repère « planches » et « clous ».',
+      ),
+      trou('Il travaille', 'dehors', ['à la piscine', 'dans une cave'], 'repère « Au pied du grand chêne ».'),
+      trou('Pendant son travail, il a', 'faim', ['sommeil', 'très froid'], 'repère « Son ventre gargouille ».'),
+      trou('À la fin, il est', 'fier', ['inquiet', 'déçu'], 'repère « il bombe le torse et appelle ses amis ».'),
     ],
   },
   {
@@ -809,15 +904,15 @@ export const LONGS_INFERENCE: readonly TexteLong[] = [
       'Fanny ferme les volets et allume une lampe.',
     ],
     trous: [
-      trou('Dehors,', 'un orage arrive', ['la neige fond', 'le soleil brille'], '« tout noir » et « grondement ».'),
-      trou('Le chien a', 'peur', ['faim', 'envie de jouer'], '« il tremble » et « se glisse sous la table ».'),
       trou(
-        'Il se cache',
-        'sous la table',
-        ['dans le jardin', 'sur le toit'],
-        'La ligne 2 dit : « se glisse sous la table ».',
+        'Dehors,',
+        'un orage arrive',
+        ['la neige fond', 'le soleil brille'],
+        'repère « tout noir » et « grondement ».',
       ),
-      trou('Fanny allume la lampe car', 'il fait sombre', ['elle va dormir', 'il fait chaud'], '« tout noir ».'),
+      trou('Le chien a', 'peur', ['faim', 'envie de jouer'], 'repère « Il tremble » et « se glisse sous la table ».'),
+      trou('Il se cache', 'sous la table', ['dans le jardin', 'sur le toit'], 'lis « se glisse sous la table ».'),
+      trou('Fanny allume la lampe car', 'il fait sombre', ['elle va dormir', 'il fait chaud'], 'repère « tout noir ».'),
     ],
   },
   {
@@ -829,10 +924,20 @@ export const LONGS_INFERENCE: readonly TexteLong[] = [
       'Rayan respire et sourit à son tour.',
     ],
     trous: [
-      trou('Rayan est', 'un nouvel élève', ['le directeur', 'un facteur'], '« une école qu’il ne connaît pas ».'),
-      trou('Au début, il se sent', 'intimidé', ['très à l’aise', 'en colère'], '« Il reste près de la porte ».'),
-      trou('La fille veut', 'l’accueillir', ['le chasser', 'le gronder'], '« lui sourit et lui montre une place ».'),
-      trou('À la fin, Rayan se sent', 'rassuré', ['encore plus perdu', 'furieux'], '« respire et sourit ».'),
+      trou(
+        'Rayan est',
+        'un nouvel élève',
+        ['le directeur', 'un facteur'],
+        'repère « une école qu’il ne connaît pas ».',
+      ),
+      trou('Au début, il se sent', 'timide', ['très à l’aise', 'en colère'], 'repère « Il reste près de la porte ».'),
+      trou(
+        'La fille veut',
+        'l’accueillir',
+        ['le chasser', 'le gronder'],
+        'repère « lui sourit et lui montre une place ».',
+      ),
+      trou('À la fin, Rayan se sent', 'rassuré', ['encore plus perdu', 'furieux'], 'repère « respire et sourit ».'),
     ],
   },
 ];
@@ -1058,12 +1163,12 @@ export const MOTS_CHERCHES: readonly MotCherche[] = [
   {
     mot: 'baguette',
     lignes: [
-      'La fée pose son chapeau près d’un vieux grimoire.',
+      'La fée pose son chapeau près d’un vieux livre.',
       'Elle prend sa baguette, fine et légère,',
       'puis l’agite pour dessiner un cercle dans l’air.',
     ],
     indice: '« fine et légère » et « l’agite »',
-    rivaux: ['grimoire', 'chapeau', 'cercle'],
+    rivaux: ['livre', 'chapeau', 'cercle'],
   },
   {
     mot: 'addition',
@@ -1078,7 +1183,7 @@ export const MOTS_CHERCHES: readonly MotCherche[] = [
   {
     mot: 'mine',
     lignes: [
-      'Ce matin, Théo parle d’une petite voix et garde les yeux mi-clos.',
+      'Ce matin, Théo parle d’une petite voix et garde les yeux à moitié fermés.',
       'Son père observe son visage pâle :',
       '« Tu as mauvaise mine, reste au chaud. »',
     ],
@@ -1177,25 +1282,25 @@ export const RECITS_COURTS: readonly Recit[] = [
     titre: 'Le goûter',
     lignes: ['D’abord, Nino se lave les mains.', 'Puis il coupe une pomme.', 'Enfin, il la croque.'],
     evenements: ['Nino se lave les mains', 'Nino coupe une pomme', 'Nino croque la pomme'],
-    preuve: '« D’abord », « Puis » et « Enfin » donnent l’ordre.',
+    preuve: 'Repère « D’abord », « Puis » et « Enfin ».',
   },
   {
     titre: 'La plante',
     lignes: ['D’abord, Sara sème la graine.', 'Ensuite, elle l’arrose.', 'Enfin, une pousse sort de terre.'],
     evenements: ['Sara sème la graine', 'Sara arrose la graine', 'une pousse sort de terre'],
-    preuve: '« D’abord », « Ensuite » et « Enfin » donnent l’ordre.',
+    preuve: 'Repère « D’abord », « Ensuite » et « Enfin ».',
   },
   {
     titre: 'Le courrier',
     lignes: ['D’abord, Yann écrit une carte.', 'Puis il colle un timbre.', 'Enfin, il la glisse dans la boîte.'],
     evenements: ['Yann écrit une carte', 'Yann colle un timbre', 'Yann glisse la carte dans la boîte'],
-    preuve: '« D’abord », « Puis » et « Enfin » donnent l’ordre.',
+    preuve: 'Repère « D’abord », « Puis » et « Enfin ».',
   },
   {
     titre: 'Le réveil',
     lignes: ['D’abord, le réveil sonne.', 'Puis Maya ouvre les volets.', 'Enfin, elle descend déjeuner.'],
     evenements: ['le réveil sonne', 'Maya ouvre les volets', 'Maya descend déjeuner'],
-    preuve: '« D’abord », « Puis » et « Enfin » donnent l’ordre.',
+    preuve: 'Repère « D’abord », « Puis » et « Enfin ».',
   },
 ];
 
@@ -1215,7 +1320,7 @@ export const RECITS_QUATRE: readonly Recit[] = [
       'Elsa cloue les planches',
       'Elsa accroche la cabane',
     ],
-    preuve: '« Au début », « Après cela », « Puis », « Pour finir » donnent l’ordre.',
+    preuve: 'Repère « Au début », « Après cela », « Puis » et « Pour finir ».',
   },
   {
     titre: 'La sortie au musée',
@@ -1231,7 +1336,7 @@ export const RECITS_QUATRE: readonly Recit[] = [
       'un guide présente un squelette',
       'les élèves chantent au retour',
     ],
-    preuve: '« Le matin », « Une heure plus tard », « Ensuite », « Au retour » donnent l’ordre.',
+    preuve: 'Repère « Le matin », « Une heure plus tard », « Ensuite » et « Au retour ».',
   },
   {
     titre: 'La soupe',
@@ -1247,7 +1352,7 @@ export const RECITS_QUATRE: readonly Recit[] = [
       'Karim ajoute de l’eau',
       'Karim allume le feu',
     ],
-    preuve: '« D’abord », « Puis », « Ensuite », « Enfin » donnent l’ordre.',
+    preuve: 'Repère « D’abord », « Puis », « Ensuite » et « Enfin ».',
   },
   {
     titre: 'Le chaton',
@@ -1263,7 +1368,7 @@ export const RECITS_QUATRE: readonly Recit[] = [
       'Nora achète un panier',
       'le chaton s’endort dans le panier',
     ],
-    preuve: 'Les jours se suivent : lundi, mardi, mercredi, jeudi.',
+    preuve: 'Suis les jours : lundi, mardi, mercredi, jeudi.',
   },
 ];
 
@@ -1285,7 +1390,7 @@ export const RECITS_DESORDRE: readonly Recit[] = [
       'Hugo a mal aux jambes',
       'Hugo montre sa médaille à la classe',
     ],
-    preuve: 'Suis les indices : « avant cet achat », « la veille », « dimanche », « lundi, avant la classe ».',
+    preuve: 'Repère « Avant cet achat », « La veille », « dimanche » et « Lundi ».',
   },
   {
     titre: 'Le gâteau raté',
@@ -1302,7 +1407,7 @@ export const RECITS_DESORDRE: readonly Recit[] = [
       'la cuisine se remplit de fumée',
       'Zia ouvre la fenêtre',
     ],
-    preuve: 'Le mot « avant » fait remonter le temps. La fumée vient du gâteau oublié, puis Zia ouvre.',
+    preuve: 'Repère « Avant » : ce mot fait remonter le temps. La fumée vient du gâteau oublié.',
   },
   {
     titre: 'Le trésor',
@@ -1320,7 +1425,7 @@ export const RECITS_DESORDRE: readonly Recit[] = [
       'Sami ouvre le coffre',
       'Sami appelle sa sœur',
     ],
-    preuve: 'On remonte le temps : la carte est trouvée avant d’être lue, puis on creuse.',
+    preuve: 'Repère « Avant de creuser » : Sami lit la carte avant. Il l’a d’abord trouvée.',
   },
   {
     titre: 'La fête des voisins',
@@ -1336,7 +1441,7 @@ export const RECITS_DESORDRE: readonly Recit[] = [
       'les voisins dansent',
       'les voisins rangent les chaises',
     ],
-    preuve: '« Au début », « Après le repas » et « À la fin » donnent l’ordre.',
+    preuve: 'Repère « Au début », « Après le repas » et « À la fin ».',
   },
 ];
 
@@ -1361,30 +1466,30 @@ export const RECITS_LONGS: readonly RecitLong[] = [
       'Mais avant de le coudre, elle avait choisi un tissu rouge au marché.',
     ],
     evenements: [
-      { fait: 'Lila choisit un tissu', raison: '« avant de le coudre » : le tissu est choisi avant tout le reste.' },
+      { fait: 'Lila choisit un tissu', raison: '« avant de le coudre » : le tissu vient en premier.' },
       {
         fait: 'Lila coud son costume',
-        raison: '« Auparavant » : le costume est cousu avant la répétition, une fois le tissu choisi.',
+        raison: '« Auparavant » : couture après le tissu, avant la répétition.',
       },
       {
         fait: 'Lila répète une dernière fois',
-        raison: '« La veille du spectacle » : la répétition a lieu le vendredi, après la couture.',
+        raison: '« La veille du spectacle » : répétition après la couture.',
       },
       {
         fait: 'Lila se maquille',
-        raison: '« Avant de monter sur scène, ce samedi » : le maquillage vient après la répétition de la veille.',
+        raison: '« Avant de monter sur scène » : maquillage après la répétition.',
       },
       {
         fait: 'Lila salue le public',
-        raison: '« Samedi soir » : Lila salue après être montée sur scène, donc après le maquillage.',
+        raison: '« Samedi soir » : le salut suit le maquillage.',
       },
       {
         fait: 'Lila range son costume',
-        raison: '« Le lendemain » : le costume est rangé le jour qui suit le spectacle.',
+        raison: '« Le lendemain » : rangement après le salut, avant le prêt.',
       },
       {
         fait: 'Lila prête la malle',
-        raison: '« Une semaine après » : le prêt vient bien après le rangement du costume.',
+        raison: '« Une semaine après » : le prêt suit le rangement.',
       },
     ],
   },
@@ -1402,32 +1507,31 @@ export const RECITS_LONGS: readonly RecitLong[] = [
     evenements: [
       {
         fait: 'Adam achète des graines',
-        raison: '« Tout cela avait commencé en mars » : l’achat des graines est le premier fait.',
+        raison: '« Tout cela avait commencé en mars » : c’est le début.',
       },
       {
         fait: 'les plants poussent dans des pots',
-        raison: '« Auparavant » : les plants poussent en pots avant d’aller dehors, une fois les graines achetées.',
+        raison: '« Auparavant » : pots après l’achat, avant le jardin.',
       },
       {
         fait: 'Adam plante les pieds de tomate dehors',
-        raison: '« En mai » : la plantation dehors vient après les pots.',
+        raison: '« En mai » : plantation dehors après les pots.',
       },
       {
         fait: 'Adam cueille la tomate',
-        raison:
-          '« la veille » : la tomate est cueillie un jour avant d’être croquée, en juillet, après la plantation de mai.',
+        raison: '« la veille » : cueillette après mai, avant de croquer.',
       },
       {
         fait: 'Adam croque la tomate',
-        raison: '« En juillet, Adam croque » : il croque la tomate le lendemain de sa cueillette.',
+        raison: '« En juillet, Adam croque » : après la cueillette.',
       },
       {
         fait: 'Adam offre un panier',
-        raison: '« Le lendemain » : le panier est offert le jour qui suit la première tomate.',
+        raison: '« Le lendemain » : panier après la tomate, avant la tarte.',
       },
       {
         fait: 'la voisine apporte une tarte',
-        raison: '« Une semaine après » : la tarte arrive bien après le panier offert.',
+        raison: '« Une semaine après » : la tarte suit le panier.',
       },
     ],
   },
@@ -1445,23 +1549,23 @@ export const RECITS_LONGS: readonly RecitLong[] = [
     evenements: [
       {
         fait: 'le grand-père achète un livre',
-        raison: '« la semaine précédente » : l’achat du livre vient avant tout le reste.',
+        raison: '« la semaine précédente » : l’achat est le début.',
       },
       {
         fait: 'le grand-père emballe le livre',
-        raison: '« Auparavant » : le livre est emballé avant d’être porté à la poste.',
+        raison: '« Auparavant » : emballage après l’achat, avant la poste.',
       },
-      { fait: 'le grand-père va à la poste', raison: '« Lundi » : le colis part à la poste une fois emballé.' },
+      { fait: 'le grand-père va à la poste', raison: '« Lundi » : la poste après l’emballage.' },
       {
         fait: 'le facteur dépose le colis',
-        raison: '« La veille de l’ouverture » : le facteur passe le mercredi, après l’envoi de lundi.',
+        raison: '« La veille de l’ouverture » : le facteur après la poste.',
       },
       {
         fait: 'Inès ouvre le colis',
-        raison: '« Jeudi » : Inès ouvre le colis le jour qui suit le passage du facteur.',
+        raison: '« Jeudi » : ouverture après le passage du facteur.',
       },
-      { fait: 'Inès téléphone', raison: '« Le lendemain » : l’appel a lieu après l’ouverture du colis.' },
-      { fait: 'Inès envoie un dessin', raison: '« Une semaine après » : le dessin part bien après l’appel.' },
+      { fait: 'Inès téléphone', raison: '« Le lendemain » : appel après l’ouverture, avant le dessin.' },
+      { fait: 'Inès envoie un dessin', raison: '« Une semaine après » : le dessin suit l’appel.' },
     ],
   },
   {
@@ -1478,26 +1582,26 @@ export const RECITS_LONGS: readonly RecitLong[] = [
     evenements: [
       {
         fait: 'Noé dessine le bateau',
-        raison: '« tout au départ » : le dessin est le premier fait, même s’il est raconté en dernier.',
+        raison: '« tout au départ » : le dessin est le début.',
       },
       {
         fait: 'Noé colle les planches',
-        raison: '« Avant de peindre » : les planches sont collées avant la peinture, après le dessin.',
+        raison: '« Avant de peindre » : collage après le dessin.',
       },
-      { fait: 'Noé peint la coque', raison: '« Auparavant » : la coque est peinte avant la pose de la voile.' },
+      { fait: 'Noé peint la coque', raison: '« Auparavant » : peinture après le collage, avant la voile.' },
       {
         fait: 'Noé fixe la voile',
-        raison: '« La veille de sa sortie sur l’étang » : la voile est fixée le samedi, après la peinture.',
+        raison: '« La veille de sa sortie sur l’étang » : voile après peinture.',
       },
       {
         fait: 'le bateau flotte sur l’étang',
-        raison: '« Dimanche » : le bateau flotte le jour qui suit la pose de la voile.',
+        raison: '« Dimanche » : le bateau flotte après la voile.',
       },
       {
         fait: 'Noé fait sécher le bateau',
-        raison: '« Le lendemain » : le bateau sèche le lundi, après l’essai sur l’eau.',
+        raison: '« Le lendemain » : séchage après la sortie, avant le cadeau.',
       },
-      { fait: 'Noé offre le bateau', raison: '« Une semaine après » : le cadeau vient bien après le séchage.' },
+      { fait: 'Noé offre le bateau', raison: '« Une semaine après » : le cadeau suit le séchage.' },
     ],
   },
 ];
@@ -1648,30 +1752,36 @@ export interface Suite {
   readonly consigne: string;
   /** Actions dans l'ordre à suivre. */
   readonly actions: readonly string[];
+  /** Ce qu'il faut remarquer dans la consigne. */
+  readonly indice: string;
 }
 
 /** Consignes à plusieurs étapes, écrites dans le désordre (niveau 4). */
 export const SUITES: readonly Suite[] = [
   {
     titre: 'Exercice de grammaire',
+    indice: 'Repère « Avant de souligner » : il faut d’abord lire.',
     consigne:
       'Avant de souligner les verbes, lis tout le texte. Après les avoir soulignés, recopie-les. Pour finir, écris leur infinitif.',
     actions: ['lire le texte', 'souligner les verbes', 'recopier les verbes', 'écrire les infinitifs'],
   },
   {
     titre: 'Fiche de calcul',
+    indice: 'Repère « après avoir sorti ton crayon » : le crayon d’abord.',
     consigne:
       'Écris ton prénom après avoir sorti ton crayon. Ensuite, fais les calculs. Relis-les juste avant de rendre la fiche.',
     actions: ['sortir le crayon', 'écrire le prénom', 'faire les calculs', 'relire les calculs', 'rendre la fiche'],
   },
   {
     titre: 'Arts plastiques',
+    indice: 'Repère « Avant de découper » : le contour vient d’abord.',
     consigne:
       'Colorie le dessin après l’avoir découpé. Avant de découper, trace le contour. Enfin, colle-le sur la feuille.',
     actions: ['tracer le contour', 'découper le dessin', 'colorier le dessin', 'coller le dessin'],
   },
   {
     titre: 'Lecture',
+    indice: 'Repère « lis d’abord le texte » : tout commence par là.',
     consigne:
       'Avant de répondre, lis la question. Mais lis d’abord le texte, avant la question. Après avoir répondu, vérifie ta phrase.',
     actions: ['lire le texte', 'lire la question', 'répondre', 'vérifier la phrase'],
@@ -1683,6 +1793,8 @@ export interface DocumentSource {
   readonly lignes: readonly string[];
   readonly source: string;
   readonly nature: string;
+  /** Natures trop proches pour servir de fausses propositions (un horaire affiché est aussi une affiche). */
+  readonly proches?: readonly string[];
   readonly trous: readonly Trou[];
 }
 
@@ -1700,8 +1812,8 @@ export const DOCUMENTS: readonly DocumentSource[] = [
     source: 'La classe de CM1',
     nature: 'une recette',
     trous: [
-      trou('L’étape marquée ★ est :', 'couper', ['laver', 'mélanger'], 'La légende dit : étape 2.'),
-      trou('Il faut', '2 pommes', ['3 pommes', '1 pomme'], 'Les ingrédients disent : « 2 pommes ».'),
+      trou('L’étape marquée ★ est :', 'couper', ['laver', 'mélanger'], 'lis la légende : ★ marque l’étape 2.'),
+      trou('Il faut', '2 pommes', ['3 pommes', '1 pomme'], 'lis les ingrédients : « 2 pommes ».'),
     ],
   },
   {
@@ -1713,14 +1825,10 @@ export const DOCUMENTS: readonly DocumentSource[] = [
     ],
     source: 'La bibliothèque municipale',
     nature: 'une affiche',
+    proches: ['un horaire'],
     trous: [
-      trou(
-        'L’atelier pour les enfants a lieu à',
-        '14 h',
-        ['10 h', '17 h'],
-        'La légende dit que ● est l’atelier : ● à 14 h.',
-      ),
-      trou('L’entrée est', 'gratuite', ['à 2 euros', 'à 5 euros'], 'La ligne 2 dit : « Entrée gratuite ».'),
+      trou('L’atelier pour les enfants a lieu à', '14 h', ['10 h', '17 h'], 'lis la légende, puis « ● à 14 h ».'),
+      trou('L’entrée est', 'gratuite', ['à 2 euros', 'à 5 euros'], 'lis « Entrée gratuite ».'),
     ],
   },
   {
@@ -1732,9 +1840,15 @@ export const DOCUMENTS: readonly DocumentSource[] = [
     ],
     source: 'La société de transport',
     nature: 'un horaire',
+    proches: ['une affiche'],
     trous: [
-      trou('Le bus passe à la gare à', '8 h 25', ['8 h 10', '8 h 40'], 'La ligne 1 dit : « Gare : 8 h 25 ».'),
-      trou('Le jour sans bus est', 'le dimanche', ['le lundi', 'le samedi'], 'Le signe ★ veut dire « aucun bus ».'),
+      trou('Le bus passe à la gare à', '8 h 25', ['8 h 10', '8 h 40'], 'lis « Gare : 8 h 25 ».'),
+      trou(
+        'Le jour sans bus est',
+        'le dimanche',
+        ['le lundi', 'le samedi'],
+        'lis la légende : ★ veut dire « aucun bus ».',
+      ),
     ],
   },
   {
@@ -1751,14 +1865,9 @@ export const DOCUMENTS: readonly DocumentSource[] = [
         'Le joueur ■ se trouve d’abord',
         'au centre',
         ['dans un coin', 'hors du jeu'],
-        'La ligne 1 dit : « Un cinquième est au centre ».',
+        'lis « Un cinquième est au centre ».',
       ),
-      trou(
-        'Les joueurs changent de coin',
-        'au signal',
-        ['quand ils veulent', 'jamais'],
-        'La ligne 2 dit : « Au signal ».',
-      ),
+      trou('Les joueurs changent de coin', 'au signal', ['quand ils veulent', 'jamais'], 'lis « Au signal ».'),
     ],
   },
 ];

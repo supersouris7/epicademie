@@ -26,6 +26,25 @@ import { F6_PRONOMS_GN } from './pronoms-gn-6e.ts';
 import { F6_PHRASE_COMPLEXE } from './phrase-complexe-6e.ts';
 import { F6_CONJUGAISON } from './conjugaison-6e.ts';
 import { F6_ACCORDS } from './accords-6e.ts';
+import { F6_VOCABULAIRE } from './vocabulaire-6e.ts';
+import { F6_ORTHOGRAPHE } from './orthographe-6e.ts';
+import { F6_VALEURS_TEMPS } from './temps-valeurs-6e.ts';
+import { F6_LECTURE } from './lecture-6e.ts';
+import { F6_CULTURE } from './culture-6e.ts';
+import { F5_PHRASE } from './comprendre-phrase-5e.ts';
+import { F5_CONSTITUANTS } from './constituants-5e.ts';
+import { F5_PAROLES } from './paroles-5e.ts';
+import { F5_FORMES } from './formes-5e.ts';
+import { F5_TEMPS_MODES } from './temps-modes-5e.ts';
+import { F5_ACCORDS } from './accords-5e.ts';
+import { F5_VOCABULAIRE } from './vocabulaire-5e.ts';
+import { F5_ORTHOGRAPHE } from './orthographe-5e.ts';
+import { F5_LECTURE } from './lecture-5e.ts';
+import { F5_CULTURE } from './culture-5e.ts';
+import { F4_SUBORDINATION } from './subordination-4e.ts';
+import { F4_FONCTIONS } from './fonctions-4e.ts';
+import { F4_PAROLES } from './paroles-4e.ts';
+import { F4_TEMPS_PASSIF } from './temps-passif-4e.ts';
 
 /** Français : chapitres publiés (ADR 0034). Le lot de contenu ajoute ses chapitres ici, sans toucher à catalog.ts. */
 export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
@@ -244,5 +263,157 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'orthographe',
     title: 'Les accords',
     skills: F6_ACCORDS,
+  },
+  {
+    id: 'f6-vocabulaire',
+    subject: 'francais',
+    grade: '6e',
+    domain: 'vocabulaire',
+    title: 'Vocabulaire',
+    skills: F6_VOCABULAIRE,
+  },
+  {
+    id: 'f6-orthographe',
+    subject: 'francais',
+    grade: '6e',
+    domain: 'orthographe',
+    title: 'Orthographe',
+    skills: F6_ORTHOGRAPHE,
+  },
+  {
+    id: 'f6-valeurs-temps',
+    subject: 'francais',
+    grade: '6e',
+    domain: 'conjugaison',
+    title: 'Valeurs des temps',
+    skills: F6_VALEURS_TEMPS,
+  },
+  {
+    id: 'f6-lecture',
+    subject: 'francais',
+    grade: '6e',
+    domain: 'lecture',
+    title: 'Lire et comprendre',
+    skills: F6_LECTURE,
+  },
+  {
+    id: 'f6-culture-litteraire',
+    subject: 'francais',
+    grade: '6e',
+    domain: 'litterature',
+    title: 'Culture littéraire',
+    skills: F6_CULTURE,
+  },
+  {
+    id: 'f5-phrase',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'grammaire',
+    title: 'Comprendre la phrase',
+    skills: F5_PHRASE,
+  },
+  {
+    id: 'f5-constituants',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'grammaire',
+    title: 'Les constituants de la phrase',
+    skills: F5_CONSTITUANTS,
+  },
+  {
+    id: 'f5-paroles-registres',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'grammaire',
+    title: 'Paroles rapportées et registres',
+    skills: F5_PAROLES,
+  },
+  {
+    id: 'f5-formes-verbales',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'conjugaison',
+    title: 'Formes verbales',
+    skills: F5_FORMES,
+  },
+  {
+    id: 'f5-temps-modes',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'conjugaison',
+    title: 'Emploi des temps et des modes',
+    skills: F5_TEMPS_MODES,
+  },
+  {
+    id: 'f5-accords',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'orthographe',
+    title: 'Les accords',
+    skills: F5_ACCORDS,
+  },
+  {
+    id: 'f5-vocabulaire',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'vocabulaire',
+    title: 'Vocabulaire',
+    skills: F5_VOCABULAIRE,
+  },
+  {
+    id: 'f5-orthographe',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'orthographe',
+    title: 'Orthographe',
+    skills: F5_ORTHOGRAPHE,
+  },
+  {
+    id: 'f5-lecture',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'lecture',
+    title: 'Lire et comprendre',
+    skills: F5_LECTURE,
+  },
+  {
+    id: 'f5-culture-litteraire',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'litterature',
+    title: 'Culture littéraire',
+    skills: F5_CULTURE,
+  },
+  {
+    id: 'f4-subordination',
+    subject: 'francais',
+    grade: '4e',
+    domain: 'grammaire',
+    title: 'La subordination',
+    skills: F4_SUBORDINATION,
+  },
+  {
+    id: 'f4-fonctions',
+    subject: 'francais',
+    grade: '4e',
+    domain: 'grammaire',
+    title: 'Fonctions',
+    skills: F4_FONCTIONS,
+  },
+  {
+    id: 'f4-paroles-registres',
+    subject: 'francais',
+    grade: '4e',
+    domain: 'grammaire',
+    title: 'Paroles rapportées et registres',
+    skills: F4_PAROLES,
+  },
+  {
+    id: 'f4-temps-passif',
+    subject: 'francais',
+    grade: '4e',
+    domain: 'conjugaison',
+    title: 'Temps composés et voix passive',
+    skills: F4_TEMPS_PASSIF,
   },
 ];

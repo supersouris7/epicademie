@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { generate } from '../catalog.ts';
+import { generate, getChapter } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
@@ -96,6 +98,69 @@ describe('francais cm1 — imparfait, futur et passé composé', () => {
         expect(q.answer.blanks).toHaveLength(4);
       }
     }
+  });
+});
+
+describe('repasse : explications, sens, questions', () => {
+  it('le détecteur de lisibilité ne signale plus rien', () => {
+    const chapter = getChapter('fcm1-temps');
+    if (!chapter) throw new Error('chapitre absent');
+    for (const s of skills) {
+      const { counts, words } = analyzeSkill(s, chapter);
+      expect({ counts, words }, s.id).toEqual({ counts: {}, words: [] });
+    }
+  });
+
+  it('3 ou 4 bulles, la dernière donne la réponse en gras', () => {
+    for (const s of skills) {
+      for (const level of LEVELS) {
+        for (const q of tirages(s.id, level)) {
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+          expect(String(q.steps.at(-1)), q.prompt).toMatch(/\*\*[^*]+\*\*/);
+        }
+      }
+    }
+  });
+
+  it('chaque notion a un sens conforme, dont la source est citée ; version 2', () => {
+    for (const s of skills) {
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      for (const x of s.sens ?? []) expect(s.lesson.sources, s.id).toContain(x.source);
+      expect(s.version, s.id).toBe(2);
+    }
+  });
+
+  it('chaque consigne commence par un verbe d’action', () => {
+    const debut = /^(Attention[^!]*! )?(Choisis|Trouve|Associe|Complète|Écris|Lis|Mets) /;
+    for (const s of skills) {
+      for (const level of LEVELS) for (const q of tirages(s.id, level)) expect(q.prompt).toMatch(debut);
+    }
+  });
+
+  it('imparfait et futur niveau 4 : le verbe est la seule difficulté nouvelle (sujet pronom)', () => {
+    for (const id of ['fcm1-imparfait', 'fcm1-futur']) {
+      for (const q of tirages(id, 4)) expect(q.prompt).toMatch(/: « (Tu|Il|Elle|Nous|Vous|Ils|Elles) … /);
+    }
+  });
+
+  it('un sujet qui n’est pas un pronom est d’abord remplacé, avec le bon pronom', () => {
+    const qs = ([2, 4] as const).flatMap((l) => tirages('fcm1-passe-compose', l));
+    const avecEtre = qs.filter((x) => /« La (fille|sœur de mes copains) … à la (piscine|fête)\./.test(x.prompt));
+    expect(avecEtre.length).toBeGreaterThan(0);
+    for (const q of avecEtre) {
+      expect(q.steps[0]).toMatch(/^Remplace « La (fille|sœur de mes copains) » par « elle »\.$/);
+      expect(String(q.steps[1])).toContain('« elle est »');
+    }
+  });
+
+  it('passé composé : le pluriel mixte est expliqué au masculin', () => {
+    const q = tirages('fcm1-passe-compose', 4).find(
+      (x) => x.prompt.includes('« Le garçon et la fille …') && /« (aller|venir) »/.test(x.prompt),
+    );
+    if (!q) throw new Error('aucune question au sujet mixte');
+    expect(q.steps.join(' ')).toContain('masculin pluriel');
   });
 });
 

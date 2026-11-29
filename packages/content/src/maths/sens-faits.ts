@@ -43,6 +43,10 @@ export const NOMBRES = {
     'Dans plusieurs pays, on a inventé ses façons de calculer, comme la multiplication « par jalousies ».',
     'algorithmes opératoires, développés dans plusieurs traditions mathématiques, comme la multiplication par jalousies',
   ),
+  multiples: usage(
+    'Les multiples et les diviseurs servent ensuite à comparer et à additionner des fractions.',
+    'La connaissance des notions de diviseur et de multiple est renforcée en vue de leur utilisation lors de travaux sur les fractions (comparaison de fractions, additions et soustractions)',
+  ),
   partDivision: usage(
     'La division sert à trouver la taille d’une part, ou le nombre de parts égales.',
     'division partition pour calculer la valeur d’une part et division quotition',
@@ -77,18 +81,21 @@ export const FRACTIONS = {
 } as const;
 
 export const DECIMAUX = {
-  monnaie: usage('La virgule sert tous les jours avec la monnaie, pour écrire les prix.', 'problèmes sur la monnaie'),
+  monnaie: usage(
+    'Avec la monnaie, tu rencontres des nombres à virgule.',
+    'Des nombres décimaux exprimés avec une écriture à virgule sont rencontrés dès la période 1 dans le cadre de problèmes sur la monnaie',
+  ),
   mesure: usage(
     'Longueurs, masses, contenances : les décimaux mesurent quand les entiers ne suffisent plus.',
     'nombres permettent en effet de mesurer des grandeurs quand les entiers ne suffisent plus',
   ),
   stevin: histoire(
     'Simon Stevin, de Bruges, a écrit les décimaux d’une façon qui montre leur lien avec les fractions.',
-    'l’écriture des nombres décimaux utilisée par Simon Stevin de Bruges',
+    'l’écriture des nombres décimaux utilisée par Simon Stevin de Bruges pour illustrer le lien entre numération décimale et fractions décimales',
   ),
   codage: saisTu(
     'La virgule est un code pour écrire plus court une somme de fractions : dixièmes, centièmes…',
-    'un codage destiné à simplifier l’écriture du nombre',
+    'un codage conventionnel de la décomposition canonique d’un nombre écrit sous la forme d’une somme de fractions décimales : ainsi l’écriture décimale 35,78 est présentée comme un codage destiné à simplifier l’écriture du nombre',
   ),
 } as const;
 
@@ -161,7 +168,7 @@ export const MESURES = {
   ),
   prefixes: bipm(
     'savais-tu',
-    'Les préfixes, ces petits mots devant l’unité comme « kilo » ou « milli », vont avec toutes les unités.',
+    'Les préfixes comme « kilo » ou « milli » vont avec toutes les unités du Système international.',
     'Les préfixes peuvent être utilisés avec toutes les unités SI',
   ),
   estimer: usage(

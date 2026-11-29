@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
-import { PERSONNES, forme } from './present.donnees.ts';
+import { PERSONNES, avecSujet, forme } from './present.donnees.ts';
 import { IRREGULIERS_CITES, REGULIERS, conjugue, participe } from './temps.donnees.ts';
 import {
   FAITS_TEMPS_COMPOSES,
@@ -177,5 +179,62 @@ describe('banques et réponses des temps composés', () => {
     if (q.answer.kind !== 'cloze') throw new Error('forme inattendue');
     const vus = new Set(q.answer.blanks.flatMap((b) => (b.mode === 'text' ? b.accepted : [])));
     for (const m of ['-r-', '-ai-', '-i-']) if (vus.has(m.replace(/-/g, ''))) expect(vus.has(m)).toBe(true);
+  });
+});
+
+describe('repasse des temps composés : explications, sens et écritures', () => {
+  const chapitre = { id: 'francais-cm2-temps-composes', subject: 'francais', grade: 'cm2' } as const;
+
+  it.each(skills.map((s) => [s.id, s] as const))('%s : le détecteur ne signale plus rien', (_, skill) => {
+    const rapport = analyzeSkill(skill, chapitre);
+    expect({ counts: rapport.counts, words: rapport.words }).toEqual({ counts: {}, words: [] });
+  });
+
+  it('chaque notion est en version 2 et dit pourquoi l’apprendre, citation à l’appui', () => {
+    for (const s of skills) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      for (const sens of s.sens ?? []) expect(FAITS_TEMPS_COMPOSES.map((f) => f.citation)).toContain(sens.citation);
+    }
+  });
+
+  it('3 ou 4 bulles, la dernière donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) {
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+          const fin = q.steps.at(-1) ?? '';
+          expect(fin, q.prompt).toMatch(/\*\*.+\*\*/);
+          if (q.answer.kind === 'text') expect(fin).toContain(saisie(q));
+          if (q.answer.kind === 'cloze')
+            for (const b of q.answer.blanks) if (b.mode === 'text') expect(fin).toContain(b.accepted[0] ?? '');
+        }
+  });
+
+  it('saisie d’un verbe : la phrase entière est acceptée, avec ou sans point', () => {
+    for (const id of ['fcm2-plus-que-parfait', 'fcm2-temps-composes-negatifs', 'fcm2-variations-radical'])
+      for (const q of tirages(id, 3)) {
+        const [, sujet = '', fin = ''] = /« ([^«»]+) … ([^«»]+)\. »$/.exec(q.prompt) ?? [];
+        const phrase = `${avecSujet(sujet, saisie(q))} ${fin}`;
+        for (const text of [phrase, `${phrase}.`])
+          expect(check(q, { kind: 'text', text }).correct, `${q.prompt} → ${text}`).toBe(true);
+      }
+  });
+
+  it('un trou précédé de « Je » n’attend jamais une forme qui demande l’élision', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) expect(q.prompt).not.toMatch(/Complète : « Je …/);
+  });
+
+  it('pouvoir au présent avec « je » : « peux » et « puis » sont justes', () => {
+    const qs = Array.from({ length: 4000 }, (_, seed) => generate('fcm2-variations-radical', 4, seed)).filter((q) =>
+      q.prompt.startsWith('Écris le verbe « pouvoir » au présent : « Je …'),
+    );
+    expect(qs.length).toBeGreaterThan(0);
+    for (const q of qs)
+      for (const text of ['peux', 'puis', 'Je puis']) expect(check(q, { kind: 'text', text }).correct).toBe(true);
   });
 });

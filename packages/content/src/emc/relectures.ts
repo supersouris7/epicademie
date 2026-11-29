@@ -52,4 +52,12 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'em3-sondages', version: 1, lot: 'em-3e-02', date: '2026-11-26', verdict: 'ok' },
   { skillId: 'em3-opinion-publique', version: 1, lot: 'em-3e-02', date: '2026-11-26', verdict: 'ok' },
   { skillId: 'em3-esprit-critique', version: 1, lot: 'em-3e-02', date: '2026-11-26', verdict: 'ok' },
+  { skillId: 'emcm2-valeurs-symboles', version: 2, lot: 'rp-em-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'emcm2-droits-de-tous', version: 2, lot: 'rp-em-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'emcm2-commune-elus', version: 2, lot: 'rp-em-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'emcm2-vote', version: 2, lot: 'rp-em-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'emcm2-liberte-expression', version: 2, lot: 'rp-em-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'emcm2-liberte-information', version: 2, lot: 'rp-em-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'emcm2-verifier-information', version: 2, lot: 'rp-em-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'emcm2-sources', version: 2, lot: 'rp-em-cm2-02', date: '2026-11-29', verdict: 'ok' },
 ];

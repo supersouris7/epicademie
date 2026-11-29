@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
+import { analyzeSkill } from '../lisibilite.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
 import { getSource } from '../sources.ts';
+import { sensIssues } from '../sens.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
 import {
@@ -22,6 +24,7 @@ import {
   RECITS_LONGS,
   RECITS_MOTS,
   RECITS_QUATRE,
+  SENS_LECTURE,
   TEXTES_PIEGES,
 } from './lecture.donnees.ts';
 import { FCM1_LECTURE } from './lecture.ts';
@@ -240,8 +243,74 @@ describe('relecture fr-cm1-11', () => {
       // La preuve relie la réponse à son voisin : « juste avant » s’explique par la place de l’événement suivant.
       const preuves = [bons[0], (bons[1] ?? 0) + 1, bons[2], bons[3]];
       for (const [i, p] of preuves.entries())
-        expect(q.steps.find((s) => s.startsWith(`Trou ${i + 1} :`))).toContain(r.evenements[p ?? -1]?.raison);
+        expect(q.steps.join(' ')).toContain(`Trou ${i + 1} : repère ${r.evenements[p ?? -1]?.raison}`);
     }
+  });
+});
+
+describe('repasse rp-fr-cm1-11', () => {
+  it.each(skills.map((s) => [s.id, s] as const))('%s : version 2, sens conforme, rien au détecteur', (_, s) => {
+    expect(s.version).toBe(2);
+    expect(s.sens).toHaveLength(1);
+    expect(sensIssues(s)).toEqual([]);
+    expect(Object.values(SENS_LECTURE)).toContain(s.sens?.[0]);
+    expect(s.lesson.sources).toContain(s.sens?.[0]?.source);
+    const report = analyzeSkill(s, { id: 'fcm1-lecture', subject: 'francais', grade: 'cm1' });
+    expect({ counts: report.counts, words: report.words }).toEqual({ counts: {}, words: [] });
+  });
+
+  it('explications : la dernière bulle donne chaque réponse en gras', () => {
+    for (const s of skills) {
+      for (const level of LEVELS) {
+        for (const q of tirages(s.id, level)) {
+          const gras = (q.answer.kind === 'match' ? q.steps.slice(1) : q.steps.slice(-1)).flatMap(boldTerms).join(' ');
+          const a = q.answer;
+          const attendus =
+            a.kind === 'choice'
+              ? [a.options[a.correct] ?? '']
+              : a.kind === 'text'
+                ? [a.accepted[0] ?? '']
+                : a.kind === 'order'
+                  ? a.correct.map((i) => a.items[i] ?? '')
+                  : a.kind === 'match'
+                    ? a.pairs.map((i) => a.right[i] ?? '')
+                    : a.kind === 'cloze'
+                      ? a.blanks.map((b) => (b.mode === 'list' ? (b.options[b.correct] ?? '') : ''))
+                      : [];
+          for (const r of attendus) expect(gras, q.prompt).toContain(r.replace(/\.$/, ''));
+        }
+      }
+    }
+  });
+
+  it('niveau 5 : chaque expression citée dans les explications figure dans le document', () => {
+    for (const s of skills) {
+      for (const q of tirages(s.id, 5)) {
+        // « Source » désigne la ligne ajoutée sous le document ; les autres citations viennent de l’énoncé ou du texte.
+        const texte = `${lignes(q)} ${q.prompt} ${q.answer.kind === 'cloze' ? q.answer.parts.join(' ') : ''} Source`;
+        for (const c of q.steps.flatMap(citations))
+          if (!['la veille', 'le lendemain', 'auparavant'].includes(c.toLowerCase())) dansLeTexte(c, texte);
+      }
+    }
+  });
+
+  it('document : un horaire et une affiche ne sont jamais proposés l’un contre l’autre', () => {
+    for (const q of tirages('fcm1-consigne-document', 5)) {
+      if (q.answer.kind !== 'cloze') throw new Error('forme inattendue');
+      const [nature] = q.answer.blanks;
+      if (nature?.mode !== 'list') throw new Error('liste attendue');
+      const bon = nature.options[nature.correct];
+      if (bon === 'un horaire') expect(nature.options).not.toContain('une affiche');
+      if (bon === 'une affiche') expect(nature.options).not.toContain('un horaire');
+    }
+  });
+
+  it('saisies : accents facultatifs, nouvelles écritures acceptées', () => {
+    expect(check(trouve('fcm1-lire-qui-quoi', 3, 'Que fait voler'), saisie('un cerf volant')).correct).toBe(true);
+    expect(check(trouve('fcm1-sens-mot-texte', 3, 'à bout de forces'), saisie('epuise')).correct).toBe(true);
+    const plage = trouve('fcm1-inferences', 3, 'Nadia');
+    for (const t of ['la plage', 'à la mer']) expect(check(plage, saisie(t)).correct).toBe(true);
+    expect(check(plage, saisie('piscine')).why).toContain('vagues');
   });
 });
 
