@@ -220,6 +220,14 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     example: 'Le nombre 305 s’écrit avec 3 chiffres : 3, 0 et 5.',
     family: 'operations',
   },
+  {
+    id: 'rang',
+    word: 'rang',
+    forms: ['rang', 'rangs'],
+    definition: 'La place d’un chiffre dans un nombre : unités, dizaines, centaines, milliers…',
+    example: 'Dans 352, le 5 est au rang des dizaines.',
+    family: 'operations',
+  },
   // ——— Les nombres décimaux ———
   {
     id: 'nombre-decimal',

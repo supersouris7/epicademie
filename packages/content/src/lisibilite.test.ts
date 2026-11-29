@@ -182,6 +182,16 @@ const REPRISES = [
   'fcm2-cod-coi',
   'fcm2-attribut-ou-objet',
   'fcm2-circonstanciels-temps-lieu-cause',
+  'mcm1-lire-nombres',
+  'mcm1-valeur-chiffre',
+  'mcm1-comparer-entiers',
+  'mcm1-demi-droite',
+  'mcm1-multiples',
+  'mcm1-lire-fraction',
+  'mcm1-fraction-entier',
+  'mcm1-comparer-fractions',
+  'mcm1-additionner-fractions',
+  'mcm1-fraction-quantite',
 ];
 
 describe('détecteur : catalogue', () => {
