@@ -140,13 +140,13 @@ const centenaire: NotionCm2 = {
       q: 'Quel chant devient l’hymne national ?',
       a: 'la Marseillaise',
       wrong: [
-        { label: 'le Chant du départ', why: 'C’est un autre chant : l’hymne porte le nom d’une ville.' },
-        { label: 'la Parisienne', why: 'Pense à une autre ville, au bord de la mer.' },
+        { label: 'le Chant du départ', why: 'C’est un autre chant : ce n’est pas l’hymne national.' },
+        { label: 'la Parisienne', why: 'La République a choisi un autre chant comme hymne national.' },
         { label: 'Marianne', why: 'Marianne est un symbole de la République, pas un chant.' },
       ],
       gap: ['L’hymne national de la France est la ', '.', ['Marseillaise']],
-      indice: 'Son nom rappelle une ville du Sud.',
-      etapes: ['Pense au chant des cérémonies en France.', 'Cherche un nom formé sur une grande ville.'],
+      indice: 'Pense au chant joué lors des cérémonies.',
+      etapes: ['Repère le symbole de la République qui se chante.', 'Cherche le chant devenu l’hymne national.'],
     },
     {
       ...P.hymne,
@@ -230,11 +230,11 @@ const centenaire: NotionCm2 = {
       q: 'Écris le nom de l’hymne national français.',
       accepted: MARSEILLAISE,
       traps: [
-        { text: 'la Parisienne', why: 'Pense à une autre ville.' },
+        { text: 'la Parisienne', why: 'La République a choisi un autre chant comme hymne national.' },
         { text: 'Marianne', why: 'Marianne est un autre symbole, pas un chant.' },
       ],
-      indice: 'Son nom vient d’une ville du Sud.',
-      etapes: ['Pense au chant des cérémonies.', 'Trouve le nom formé sur celui de cette ville.'],
+      indice: 'Pense au chant joué lors des cérémonies.',
+      etapes: ['Repère le symbole de la République qui se chante.', 'Écris le titre du chant devenu l’hymne national.'],
     },
     {
       ...P.hymne,
@@ -284,7 +284,7 @@ const centenaire: NotionCm2 = {
           q: 'Écris le nom du chant joué par la fanfare.',
           accepted: MARSEILLAISE,
           traps: [
-            { text: 'la Parisienne', why: 'Pense à une autre ville.' },
+            { text: 'la Parisienne', why: 'La République a choisi un autre chant comme hymne national.' },
             { text: 'Marianne', why: 'Marianne est un autre symbole, pas un chant.' },
           ],
           indice: 'Relis la ligne 2.',
@@ -1007,7 +1007,10 @@ const vote: NotionCm2 = {
       ],
       gap: ['Les femmes obtiennent le droit de vote en ', ' (écris l’année).', ['1944']],
       indice: 'C’est au XXe siècle, pendant une guerre.',
-      etapes: ['Pense à la fin de la Seconde Guerre mondiale.', 'Élimine les dates où le droit est refusé.'],
+      etapes: [
+        'Pense à la Libération de la France, pendant la Seconde Guerre mondiale.',
+        'Élimine les dates où le droit est refusé.',
+      ],
     },
     {
       ...P.ordonnance,
@@ -1212,14 +1215,14 @@ const vote: NotionCm2 = {
       qs: [
         {
           ...P.auclert,
-          q: 'Écris le nom de famille de cette militante.',
+          q: 'Souviens-toi du mémo : écris le nom de famille de cette militante.',
           accepted: AUCLERT,
           traps: [
             { text: 'Weiss', why: 'Ce n’est pas la même militante.' },
             { text: 'Ferry', why: 'Jules Ferry n’a pas créé ce journal.' },
           ],
-          indice: 'Relis la ligne 1.',
-          etapes: ['Relis la ligne 1 : prénom et journal.', 'Retrouve son nom de famille.'],
+          indice: 'Dans le mémo, son nom commence par « Au ».',
+          etapes: ['Relis la ligne 1 : prénom et journal.', 'Retrouve dans le mémo qui lance ce journal.'],
         },
         {
           ...P.auclert,
