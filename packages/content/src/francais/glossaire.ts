@@ -1430,4 +1430,33 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Paroles ou texte liés au moment où quelqu’un parle ou écrit.',
     example: 'Hier, j’ai vu ton frère.',
   },
+  // Lot fr-5e-01 : comprendre la phrase, les constituants.
+  {
+    id: 'enumeration',
+    word: 'énumération',
+    forms: ['énumérations'],
+    definition: 'Suite d’éléments cités les uns après les autres.',
+    example: 'Une gourde, une carte et une lampe.',
+  },
+  {
+    id: 'phrase-non-verbale',
+    word: 'phrase non verbale',
+    forms: ['phrases non verbales', 'non verbale'],
+    definition: 'Phrase sans verbe conjugué.',
+    example: 'Entrée interdite aux visiteurs.',
+  },
+  {
+    id: 'pronom-demonstratif',
+    word: 'pronom démonstratif',
+    forms: ['pronoms démonstratifs'],
+    definition: 'Pronom qui montre ou reprend, sans répéter le nom.',
+    example: 'Je préfère celle de droite.',
+  },
+  {
+    id: 'pronom-indefini',
+    word: 'pronom indéfini',
+    forms: ['pronoms indéfinis'],
+    definition: 'Pronom qui désigne des êtres ou des choses sans les identifier.',
+    example: 'Chacun apporte un plat.',
+  },
 ];

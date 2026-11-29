@@ -60,6 +60,14 @@ const tlfiF609 = (id: string, word: string, path: string): Source => ({
   consultedOn: CONSULTED_F609,
 });
 
+/** Articles relevés pour le lot fr-5e-01 (consultés le 29/11/2026). */
+const CONSULTED_5E = '2026-11-29';
+const academie5e = (id: string, word: string): Source => ({ ...academie(id, word), consultedOn: CONSULTED_5E });
+const tlfi5e = (id: string, word: string, path: string): Source => ({
+  ...tlfi(id, word, path),
+  consultedOn: CONSULTED_5E,
+});
+
 /** Sources de français (registre : `sources.ts` à la racine du paquet). */
 export const SOURCES: readonly Source[] = [
   {
@@ -838,4 +846,22 @@ export const SOURCES: readonly Source[] = [
   tlfiF609('volume', 'volume', 'volume'),
   tlfiF609('figure', 'figure', 'figure'),
   tlfiF609('echelle', 'échelle', '%C3%A9chelle'),
+  // Lot fr-5e-01 : comprendre la phrase, les constituants (cycle 4).
+  {
+    id: 'francais-cycle4-2026',
+    title: 'Programme de français du cycle 4 (arrêté du 18 février 2026, BO n° 10 de 2026)',
+    publisher: 'Ministère de l’Éducation nationale',
+    url: 'https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A',
+    textDate: '2026-02-18',
+    consultedOn: CONSULTED_5E,
+  },
+  tlfi5e('virgule', 'virgule', 'virgule'),
+  tlfi5e('point', 'point', 'point'),
+  academie5e('ponctuation', 'ponctuation'),
+  academie5e('deux-points', 'deux-points'),
+  academie5e('guillemet', 'guillemet'),
+  academie5e('parenthese', 'parenthèse'),
+  academie5e('parataxe', 'parataxe'),
+  academie5e('mais', 'mais'),
+  academie5e('point', 'point'),
 ];
