@@ -3588,4 +3588,11 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'La hausse de la part des personnes âgées dans une population.',
     example: 'Le vieillissement de la population change la société.',
   },
+  {
+    id: 'historien',
+    word: 'historien',
+    forms: ['historien', 'historiens', 'historienne', 'historiennes'],
+    definition: 'Une personne qui fait des recherches sur l’histoire et écrit des livres d’histoire.',
+    example: 'Des historiens choisissent 1453 pour la fin du Moyen Âge.',
+  },
 ];

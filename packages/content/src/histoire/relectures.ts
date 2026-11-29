@@ -106,4 +106,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'h3-refonder-republique', version: 1, lot: 'hi-3e-04', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'h3-ve-republique', version: 1, lot: 'hi-3e-04', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'h3-femmes-hommes', version: 1, lot: 'hi-3e-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'hcm2-frise-periodes', version: 2, lot: 'rp-hi-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'hcm2-ordonner', version: 2, lot: 'rp-hi-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'hcm2-durees', version: 2, lot: 'rp-hi-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'hcm2-reperes-cycle3', version: 2, lot: 'rp-hi-cm2-04', date: '2026-11-29', verdict: 'ok' },
 ];
