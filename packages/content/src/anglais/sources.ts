@@ -1589,4 +1589,37 @@ export const SOURCES: readonly Source[] = [
     textDate: '2026',
     consultedOn: '2026-11-29',
   },
+  // Lot an-3e-05 : groupe nominal.
+  {
+    id: 'bc-phrasal-verbs',
+    title: 'LearnEnglish, Grammar B1-B2 : Phrasal verbs',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/phrasal-verbs',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'bc-multi-word-verbs',
+    title: 'LearnEnglish, English grammar reference : Multi-word verbs',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/multi-word-verbs',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'bc-c1-noun-modifiers',
+    title: 'LearnEnglish, Grammar C1 : Possession and noun modifiers',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/free-resources/grammar/c1/possession-noun-modifiers',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'bc-adjectives',
+    title: 'LearnEnglish, English grammar reference : Adjectives (réponses de l’équipe LearnEnglish)',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/adjectives',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
 ];

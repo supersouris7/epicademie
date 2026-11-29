@@ -73,4 +73,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'v6-rechauffement', version: 1, lot: 'st-6e-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'v6-reponses-climat', version: 1, lot: 'st-6e-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'v6-exploitation-ressources', version: 1, lot: 'st-6e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'vcm2-peuplement', version: 2, lot: 'rp-st-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'vcm2-relations', version: 2, lot: 'rp-st-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'vcm2-chaines-alimentaires', version: 2, lot: 'rp-st-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'vcm2-actions-humaines', version: 2, lot: 'rp-st-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'v6-decomposeurs', version: 2, lot: 'rp-st-cm2-04', date: '2026-11-29', verdict: 'ok' },
 ];

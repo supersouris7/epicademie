@@ -16,7 +16,7 @@ interface Reseau {
   readonly vegetaux: readonly string[];
 }
 
-const RESEAUX: readonly Reseau[] = [
+export const RESEAUX_ALIMENTAIRES: readonly Reseau[] = [
   {
     chaines: [
       ['l’herbe', 'la sauterelle', 'la grenouille', 'le héron'],
@@ -80,12 +80,46 @@ const nourritures = (n: Reseau, qui: string) =>
 const verbe = (sujet: string) => (sujet.startsWith('les ') ? 'mangent' : 'mange');
 const animaux = (n: Reseau) => [...new Set(liens(n).map((l) => l[1]))];
 const sansArticle = (s: string) => s.replace(/^(l’|la |le |les )/, '');
-const variantes = (s: string) => {
-  const nu = sansArticle(s);
-  const sansAccents = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '');
+/** Autres écritures justes d’un même être vivant (indéfini, singulier). */
+const AUTRES_ECRITURES: Readonly<Record<string, readonly string[]>> = {
+  'l’herbe': ['une herbe', 'de l’herbe'],
+  'les glands': ['des glands', 'gland', 'le gland', 'un gland'],
   // « les feuilles du chêne » : le végétal est le chêne.
-  const aussi = nu === 'feuilles du chêne' ? ['le chêne', 'chêne', 'feuilles de chêne', 'les feuilles de chêne'] : [];
-  return [...new Set([s, nu, ...aussi].flatMap((x) => [x, sansAccents(x)]))];
+  'les feuilles du chêne': [
+    'le chêne',
+    'chêne',
+    'un chêne',
+    'feuilles',
+    'les feuilles',
+    'des feuilles',
+    'feuilles de chêne',
+    'les feuilles de chêne',
+    'des feuilles de chêne',
+    'des feuilles du chêne',
+    'feuille de chêne',
+    'la feuille de chêne',
+  ],
+  'la salade': ['une salade', 'de la salade'],
+  'le rosier': ['un rosier'],
+  'la sauterelle': ['une sauterelle'],
+  'la grenouille': ['une grenouille'],
+  'le héron': ['un héron'],
+  'le lapin': ['un lapin'],
+  'le renard': ['un renard'],
+  'la mésange': ['une mésange'],
+  'l’épervier': ['un épervier'],
+  'la chenille': ['une chenille'],
+  'le mulot': ['un mulot'],
+  'la chouette': ['une chouette'],
+  'l’escargot': ['un escargot'],
+  'le hérisson': ['un hérisson'],
+  'le puceron': ['un puceron'],
+  'la coccinelle': ['une coccinelle'],
+  'la limace': ['une limace'],
+};
+const variantes = (s: string) => {
+  const sansAccents = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '');
+  return [...new Set([s, sansArticle(s), ...(AUTRES_ECRITURES[s] ?? [])].flatMap((x) => [x, sansAccents(x)]))];
 };
 const fleches = (c: readonly string[]) => c.join(' → ');
 const enDocument = (n: Reseau, titre: string) => ({
@@ -95,24 +129,28 @@ const enDocument = (n: Reseau, titre: string) => ({
 });
 
 const niveau1 = (rng: Rng): QuestionDraft => {
-  const c = rng.pick(rng.pick(RESEAUX).chaines.filter((x) => x.length === 3));
+  const c = rng.pick(rng.pick(RESEAUX_ALIMENTAIRES).chaines.filter((x) => x.length === 3));
   const [a = '', b = '', fin = ''] = c;
   const { answer, traps: tr } = choice(rng, a, [
     { label: b, why: `${maj(b)} mange un autre être vivant : il n’est pas au début.` },
     { label: fin, why: `${maj(fin)} est au bout de la chaîne.` },
   ]);
   return {
-    prompt: `Voici une chaîne alimentaire : ${fleches(c)}. Qui est au tout début ?`,
+    prompt: `${FLECHE} Voici une chaîne : ${fleches(c)}. Choisis l’être vivant du tout début.`,
     answer,
     traps: tr,
     hint: 'Cherche celui qui ne mange aucun autre dans cette chaîne.',
-    steps: ['Une chaîne alimentaire commence par un végétal.', `Au début : **${a}**.`],
+    steps: [
+      'Lis les flèches : elles vont vers celui qui mange.',
+      'Cherche le végétal : il commence la chaîne.',
+      `Choisis **${a}**.`,
+    ],
     targetSeconds: 25,
   };
 };
 
 const niveau2 = (rng: Rng): QuestionDraft => {
-  const n = rng.pick(RESEAUX);
+  const n = rng.pick(RESEAUX_ALIMENTAIRES);
   if (rng.int(0, 1) === 0) {
     const c = rng.pick(n.chaines.filter((x) => x.length === 4));
     const trois = c.slice(0, -1).map((x, i) => [maj(x), maj(c[i + 1] ?? '')] as const);
@@ -120,15 +158,19 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       prompt: `${FLECHE} Voici une chaîne : ${fleches(c)}. Associe chaque être vivant à celui qui le mange.`,
       answer: association(rng, trois),
       hint: 'Suis chaque flèche : elle pointe vers celui qui mange.',
-      steps: ['La flèche va vers le mangeur.', 'Chaque proie est reliée à **son** mangeur.'],
+      steps: [
+        'Suis la flèche : elle va vers celui qui mange.',
+        'Pars de chaque être vivant et regarde le suivant.',
+        `Relie : ${trois.map(([x, y]) => `**${x} → ${y.toLowerCase()}**`).join(' ; ')}.`,
+      ],
       targetSeconds: 50,
     };
   }
   const [a, b] = rng.pick(liens(n));
-  const autres = liens(n)
-    .flat()
-    .filter((x) => x !== a && x !== b);
-  const [x = '', y = ''] = rng.shuffle([...new Set(autres)]);
+  // Aucune proposition fausse ne doit être vraie ailleurs dans le réseau.
+  const autres = [...new Set(liens(n).flat())].filter((v) => v !== a && v !== b);
+  const x = rng.pick(autres.filter((v) => !nourritures(n, a).includes(v)));
+  const y = rng.pick(autres.filter((v) => v !== x && !mange(n, a).includes(v)));
   const { answer, traps: tr } = choice(rng, `${b} ${verbe(b)} ${a}`, [
     { label: `${a} ${verbe(a)} ${b}`, why: 'La flèche part de celui qui est mangé et va vers celui qui mange.' },
     { label: `${a} ${verbe(a)} ${x}`, why: 'Cet être vivant n’est pas dans la flèche.' },
@@ -139,21 +181,29 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Lis la flèche avec les mots « est mangé par ».',
-    steps: [`La flèche « ${a} → ${b} » pointe vers celui qui mange.`, `Donc **${b} ${verbe(b)} ${a}**.`],
+    steps: [
+      `Regarde la flèche : ${a} → ${b}.`,
+      'Lis-la avec les mots « est mangé par ».',
+      `Choisis **${b} ${verbe(b)} ${a}**.`,
+    ],
     targetSeconds: 35,
   };
 };
 
 const niveau3 = (rng: Rng): QuestionDraft => {
-  const n = rng.pick(RESEAUX);
+  const n = rng.pick(RESEAUX_ALIMENTAIRES);
   const c = rng.pick(n.chaines.filter((x) => x.length >= 3));
   if (rng.int(0, 1) === 0) {
     const phrases = rng.shuffle(c.slice(1).map((x, i) => `${maj(x)} mange ${c[i]}.`));
     return {
       prompt: `${phrases.join(' ')} Range la chaîne : du végétal jusqu’au dernier mangeur.`,
       answer: ordre(rng, c.map(maj)),
-      hint: 'Commence par celui que personne ne cite comme mangeur.',
-      steps: ['La chaîne commence par un végétal.', `Chaîne : **${fleches(c)}**.`],
+      hint: 'Cherche celui qui ne mange personne : place-le en premier.',
+      steps: [
+        'Place d’abord le végétal.',
+        'Cherche ensuite qui le mange, puis continue.',
+        `Range : **${fleches(c)}**.`,
+      ],
       targetSeconds: 55,
     };
   }
@@ -168,13 +218,13 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Cherche celui qui ne mange aucun autre dans cette chaîne.',
-    steps: ['Les végétaux sont à la base des chaînes et réseaux alimentaires.', `À la base : **${base}**.`],
+    steps: ['Cherche le début de la chaîne.', 'Vérifie que c’est un végétal.', `Écris **${base}**.`],
     targetSeconds: 35,
   };
 };
 
 const niveau4 = (rng: Rng): QuestionDraft => {
-  const n = rng.pick(RESEAUX);
+  const n = rng.pick(RESEAUX_ALIMENTAIRES);
   const t = rng.int(0, 2);
   if (t === 0) {
     const milieux = liens(n)
@@ -199,7 +249,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Il est au milieu : une flèche arrive vers lui, une autre en part.',
-      steps: [`On cherche : ${avant} → ? → ${apres}.`, `C’est **${m}**.`],
+      steps: [
+        `Repère dans le réseau : ${avant}, puis ${apres}.`,
+        'Cherche l’être vivant placé entre les deux.',
+        `Écris **${m}**.`,
+      ],
       targetSeconds: 60,
     };
   }
@@ -222,7 +276,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
           cinq.map((p) => [maj(p[0]), maj(p[1])] as const),
         ),
         hint: 'Chaque proie ne va qu’avec un mangeur de la liste proposée.',
-        steps: ['On suit les flèches du réseau.', 'Chaque proie est reliée à **un** mangeur.'],
+        steps: [
+          'Suis les flèches du réseau, une par une.',
+          'Commence par celui qui n’a qu’un mangeur proposé.',
+          `Relie : ${cinq.map(([a, b]) => `**${maj(a)} → ${b}**`).join(' ; ')}.`,
+        ],
         targetSeconds: 80,
       };
   }
@@ -241,16 +299,13 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Cherche la seule flèche qui arrive vers cet animal.',
-    steps: [
-      'On regarde les flèches qui arrivent vers cet animal.',
-      `${maj(x)} a une seule nourriture ici : **${aliment}**.`,
-    ],
+    steps: [`Repère dans le réseau : ${x}.`, 'Cherche la flèche qui arrive vers cet animal.', `Écris **${aliment}**.`],
     targetSeconds: 60,
   };
 };
 
 const niveau5 = (rng: Rng): QuestionDraft => {
-  const n = rng.pick(RESEAUX);
+  const n = rng.pick(RESEAUX_ALIMENTAIRES);
   const figure = enDocument(n, 'Enquête sur un réseau (exemple inventé)');
   const t = rng.int(0, 2);
   if (t === 0) {
@@ -266,7 +321,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [fleche, 'Tu as compté toutes les flèches. Ne garde que celles qui partent de cet être.'],
       ]),
       hint: 'Compte les flèches qui partent de cet être vivant.',
-      steps: [`On cherche les flèches qui partent de : ${proie}.`, `Il y en a **${total}**.`],
+      steps: [`Repère dans le réseau : ${proie}.`, 'Compte les flèches qui partent de là.', `Écris **${total}**.`],
       targetSeconds: 60,
     };
   }
@@ -292,7 +347,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Cherche une flèche qui part du disparu.',
-      steps: [`On regarde qui mange ${disparu}.`, `Sans autre nourriture ici : **${victimes.join(' et ')}**.`],
+      steps: [
+        `Cherche qui mange : ${disparu}.`,
+        'Vérifie que ce mangeur n’a pas d’autre nourriture.',
+        `Écris ${victimes.map((v) => `**${v}**`).join(' ou ')}.`,
+      ],
       targetSeconds: 60,
     };
   }
@@ -317,7 +376,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Regarde les flèches qui partent du disparu.',
-    steps: [`${maj(victime)} se nourrit seulement de ${disparu} ici.`, `Conséquence : **${bon}**.`],
+    steps: [
+      `Cherche qui mange : ${disparu}.`,
+      `Regarde ${victime} : une seule flèche arrive vers cet animal.`,
+      `Choisis : **${bon}**.`,
+    ],
     targetSeconds: 70,
   };
 };
@@ -328,11 +391,21 @@ export const chainesAlimentaires: Skill = {
   id: 'vcm2-chaines-alimentaires',
   title: 'Les chaînes et réseaux alimentaires',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Étudier les liens entre les êtres vivants montre que le monde vivant est complexe.',
+      source: PROGRAMME,
+      citation:
+        'Ce thème permet d’installer progressivement une vision du monde vivant dans sa complexité à travers l’étude des relations que les êtres vivants entretiennent entre eux et avec leur milieu de vie.',
+    },
+  ],
   lesson: {
     memo: [
-      'Une **chaîne alimentaire** montre qui est mangé par qui : herbe → sauterelle → grenouille. Elle commence par un **végétal**.',
-      'Plusieurs chaînes reliées forment un **réseau alimentaire**. Si un être vivant disparaît, d’autres peuvent manquer de nourriture !',
+      'Une **chaîne alimentaire** montre qui est mangé par qui.',
+      'Elle commence par un **végétal** : dans herbe → lapin, le lapin mange l’herbe.',
+      'Des chaînes reliées forment un **réseau alimentaire** !',
     ],
     source: `${PROGRAMME} : « Représenter les liens alimentaires entre les êtres vivants par des chaînes formant un réseau » ; « Repérer la place singulière des végétaux positionnés à la base des réseaux alimentaires ».`,
     sources: [PROGRAMME],

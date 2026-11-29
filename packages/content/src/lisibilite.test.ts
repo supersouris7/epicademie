@@ -328,6 +328,11 @@ const REPRISES = [
   'h6-rome-mythe-histoire',
   'h6-monotheisme-juif',
   'h6-citoyennete-athenes',
+  'vcm2-peuplement',
+  'vcm2-relations',
+  'vcm2-chaines-alimentaires',
+  'vcm2-actions-humaines',
+  'v6-decomposeurs',
 ];
 
 describe('détecteur : catalogue', () => {
