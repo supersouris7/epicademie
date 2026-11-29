@@ -323,4 +323,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'fcm2-verbes-conjugues', version: 2, lot: 'rp-fr-cm2-04', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm2-phrase-simple-complexe', version: 2, lot: 'rp-fr-cm2-04', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm2-mots-qui-relient', version: 2, lot: 'rp-fr-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-accord-sujet-verbe', version: 2, lot: 'rp-fr-cm2-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-accord-attribut', version: 2, lot: 'rp-fr-cm2-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-participe-etre', version: 2, lot: 'rp-fr-cm2-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-participe-avoir-cod', version: 2, lot: 'rp-fr-cm2-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-pluriels-feminins', version: 2, lot: 'rp-fr-cm2-05', date: '2026-11-29', verdict: 'ok' },
 ];
