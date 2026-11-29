@@ -286,6 +286,9 @@ const REPRISES = [
   'fcm2-temps-composes-negatifs',
   'fcm2-marques-temps-personne',
   'fcm2-variations-radical',
+  'gcm2-departements',
+  'gcm2-europe-capitales',
+  'gcm2-continents-oceans',
 ];
 
 describe('détecteur : catalogue', () => {

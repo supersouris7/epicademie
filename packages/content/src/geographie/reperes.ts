@@ -154,13 +154,17 @@ const indiceNumero = (c: string): string => {
 };
 
 /** Fait « numéro → nom » ; les erreurs sont d’autres départements, avec leur vrai numéro. */
-const numero = (code: string, autres: readonly string[]): Fait => {
+const numero = (code: string, article: string, autres: readonly string[]): Fait => {
   const d = dep(code);
   return {
     q: `Quel département porte le numéro ${code} ?`,
     a: d.name,
     wrong: autres.map((o) => ({ label: dep(o).name, why: `${dep(o).name} porte le numéro ${o}.` })),
-    gap: [`Le département numéro ${code} s’appelle : `, '.', ecritures(d.name)],
+    gap: [
+      `Le département numéro ${code} s’appelle : `,
+      '.',
+      ecritures(d.name).flatMap((n) => (article ? [n, `${article}${n}`] : [n])),
+    ],
     indice: indiceNumero(code),
     bulles: [`Repère le numéro demandé : ${code}.`, astuce(code)],
     quote: d.ligne,
@@ -303,13 +307,13 @@ const departements: Notion = {
       explain: 'La France est divisée en départements pour être administrée, c’est-à-dire organisée et gérée.',
       src: 'academie-departement',
     },
-    numero('75', ['13', '59', '33']),
-    numero('29', ['35', '56', '22']),
-    numero('33', ['31', '34', '30']),
-    numero('59', ['62', '69', '57']),
-    numero('13', ['83', '31', '06']),
-    numero('2A', ['2B', '06', '66']),
-    numero('971', ['972', '973', '974']),
+    numero('75', '', ['13', '59', '33']),
+    numero('29', 'le ', ['35', '56', '22']),
+    numero('33', 'la ', ['31', '34', '30']),
+    numero('59', 'le ', ['62', '69', '57']),
+    numero('13', 'les ', ['83', '31', '06']),
+    numero('2A', 'la ', ['2B', '06', '66']),
+    numero('971', 'la ', ['972', '973', '974']),
     {
       q: 'Quelle ville est la préfecture du département du Rhône ?',
       indice: 'Élimine les villes qui sont dans un autre département.',
@@ -343,7 +347,10 @@ const departements: Notion = {
     prompt: 'Range ces départements selon leur numéro, du plus petit au plus grand.',
     hint: 'Pour ces départements, l’ordre alphabétique des noms t’aide.',
     why: 'Leurs numéros sont 01, 02, 03 et 04 : ils suivent ici l’ordre alphabétique.',
-    bulles: ['Compare les premières lettres des noms.', 'Range les noms comme dans un dictionnaire.'],
+    bulles: [
+      'Compare les noms lettre par lettre : tous commencent par A.',
+      'Range-les comme dans un dictionnaire : Ain, Aisne, Allier, puis Alpes-de-Haute-Provence.',
+    ],
     fin: 'Retiens : le premier est',
     quote: dep('01').ligne,
     src: INSEE,
@@ -548,7 +555,7 @@ const carteEurope = (rng: Rng, level: Level): QuestionDraft => {
       (l) => `Touche ${l.cible} sur la carte de l’Europe.`,
       hint,
     );
-    return guider(q, 'Lis le nom du pays demandé.', 'Pars de la France et cherche ce pays autour.');
+    return guider(q, 'Lis le nom du pays demandé.', 'Repère d’abord la France, puis cherche ce pays.');
   }
   const autres = PAYS.map((p) => p.zone).filter((z) => z !== 'fra');
   if (level === 4) {
@@ -571,7 +578,7 @@ function voyage(rng: Rng, zones: readonly string[]): QuestionDraft {
     .slice(0, 2)
     .map(paysDe) as [Pays, Pays];
   return {
-    prompt: `Léo visite d’abord ${depart.capitale}. Ensuite, il part à ${arrivee.capitale}. Touche le pays où il arrive.`,
+    prompt: `Léo visite d’abord ${depart.capitale}. Ensuite, il va à ${arrivee.capitale}. Touche le pays où il arrive.`,
     figure: { kind: 'map', map: 'europe' },
     answer: { kind: 'zone', map: 'europe', zone: arrivee.zone },
     traps: [{ zone: depart.zone, why: `Tu as touché le pays de départ. ${pourquoi(depart)}` }],
@@ -597,9 +604,10 @@ const capitales: Notion = {
   sens: [
     {
       type: 'savais-tu',
-      text: 'Bruxelles, Strasbourg et Luxembourg sont appelées des capitales internationales.',
+      text: 'Strasbourg, en France, est appelée une capitale internationale : des organismes internationaux y siègent.',
       source: 'academie-capitale',
-      citation: 'Bruxelles, Strasbourg, Luxembourg sont des capitales internationales.',
+      citation:
+        'Capitale internationale, où siègent des organismes politiques et administratifs internationaux. Bruxelles, Strasbourg, Luxembourg sont des capitales internationales.',
     },
   ],
   hint: 'Pense à chaque pays avec sa propre capitale.',
@@ -820,18 +828,18 @@ const DEVINETTES: readonly { readonly zone: string; readonly quoi: string }[] = 
   { zone: 'antarctique', quoi: 'le continent de l’extrême sud' },
   { zone: 'pacifique', quoi: 'l’océan nommé par Magellan' },
   { zone: 'europe', quoi: 'le continent de la France métropolitaine' },
-  { zone: 'oceanie', quoi: 'le dernier nom de la liste traditionnelle des cinq continents' },
+  { zone: 'oceanie', quoi: 'le continent qui complète la liste traditionnelle : Europe, Asie, Afrique, Amérique' },
 ];
 
-/** Niveau 5 : un lieu déjà colorié sert de piège, un autre est à deviner puis à toucher. */
+/** Niveau 5 : un lieu déjà montré sert de piège, un autre est à deviner puis à toucher. */
 function coloriage(rng: Rng): QuestionDraft {
   const cible = rng.pick(DEVINETTES);
   const autre = rng.pick([...CONTINENTS, ...OCEANS].filter((z) => z !== cible.zone));
   return {
-    prompt: `Mila a déjà colorié la zone « ${nom('monde', autre)} ». Touche maintenant ${cible.quoi}.`,
+    prompt: `Mila vient de montrer la zone « ${nom('monde', autre)} ». Touche maintenant ${cible.quoi}.`,
     figure: { kind: 'map', map: 'monde' },
     answer: { kind: 'zone', map: 'monde', zone: cible.zone },
-    traps: [{ zone: autre, why: 'C’est la zone que Mila a déjà coloriée.' }],
+    traps: [{ zone: autre, why: 'C’est la zone que Mila vient de montrer.' }],
     hint: 'Trouve d’abord le nom caché derrière la devinette.',
     steps: [
       'Relis la fin de la consigne : c’est une devinette.',
@@ -861,7 +869,7 @@ const continents: Notion = {
   hint: 'Demande-toi d’abord : est-ce de la terre ou de l’eau salée ?',
   memo: [
     'Un **continent** est une très grande terre, comme l’Afrique.',
-    'Un **océan** est une immense étendue d’eau salée, comme l’Atlantique.',
+    'Un **océan** est de l’eau salée : Atlantique, Pacifique, Indien, Arctique.',
     'Liste **traditionnelle** : Europe, Asie, Afrique, Amérique, Océanie ; l’Antarctique est aussi un continent.',
   ],
   faits: [
@@ -903,7 +911,7 @@ const continents: Notion = {
       indice: 'Pense à un globe : vois-tu surtout du bleu ?',
       bulles: [
         'Imagine la surface de la Terre coupée en quatre parts.',
-        'Compte les parts d’eau : l’eau domine largement.',
+        'Regarde un globe : l’eau domine largement la terre.',
       ],
       a: 'les trois quarts',
       wrong: faux(
@@ -924,7 +932,7 @@ const continents: Notion = {
       a: 'l’Océanie',
       wrong: faux(
         ['l’océan Indien', 'C’est un océan : de l’eau salée, pas un continent.'],
-        ['l’océan Pacifique', 'C’est un océan, malgré un nom qui ressemble un peu à Océanie.'],
+        ['l’océan Pacifique', 'C’est un océan. Le mot « océan » ressemble à « Océanie » : attention.'],
         ['la France', 'La France est un pays, situé en Europe.'],
       ),
       gap: ['Les cinq continents traditionnels : Europe, Asie, Afrique, Amérique et ', '.', ['Océanie']],
@@ -1010,7 +1018,7 @@ const continents: Notion = {
       bulles: ['Regarde tout en bas du globe.', 'Écris le nom du continent placé là.'],
       accepted: ['l’Antarctique', 'Antarctique'],
       traps: [
-        { text: 'Arctique', why: 'L’Arctique est au nord. Le préfixe « ant » veut dire à l’opposé.' },
+        { text: 'Arctique', why: 'L’Arctique est au nord. « Ant » veut dire : à l’opposé.' },
         { text: 'Afrique', why: 'L’Afrique n’est pas à l’extrême sud de la Terre.' },
       ],
       quote: Q_AUSTRAL,

@@ -107,7 +107,7 @@ describe('géographie cm2 — Repères : France et Europe', () => {
     for (const q of questions('gcm2-europe-capitales', 5)) {
       if (q.answer.kind !== 'zone') continue;
       const zone = q.answer.zone;
-      expect(q.prompt).toContain(`il part à ${PAYS.find((p) => p.zone === zone)?.capitale}.`);
+      expect(q.prompt).toContain(`il va à ${PAYS.find((p) => p.zone === zone)?.capitale}.`);
     }
   });
 
