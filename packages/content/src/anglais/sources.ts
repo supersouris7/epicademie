@@ -1547,4 +1547,29 @@ export const SOURCES: readonly Source[] = [
     textDate: '2026',
     consultedOn: '2026-11-29',
   },
+  // Lot an-3e-03 : modalité.
+  {
+    id: 'bc-may-might',
+    title: 'LearnEnglish, English grammar reference : ‘may’ and ‘might’',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/may-might',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'bc-past-ability',
+    title: 'LearnEnglish, Grammar B1-B2 : Past ability',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/past-ability',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'bc-teens-obligation-advice',
+    title: 'LearnEnglish Teens, Grammar videos : Have to, must and should for obligation and advice (version de 2017)',
+    publisher: 'British Council',
+    url: 'https://learnenglishteens.britishcouncil.org/grammar-and-vocabulary/grammar-videos/have-must-and-should-obligation-and-advice',
+    textDate: '2017',
+    consultedOn: '2026-11-29',
+  },
 ];
