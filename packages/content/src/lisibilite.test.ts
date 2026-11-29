@@ -175,6 +175,10 @@ const REPRISES = [
   'hcm2-seconde-guerre',
   'hcm2-construction-europeenne',
   'hcm2-lieux-memoire',
+  'hcm2-frise-periodes',
+  'hcm2-ordonner',
+  'hcm2-durees',
+  'hcm2-reperes-cycle3',
   'acm1-couleurs',
   'acm1-jours',
   'acm1-mois',
@@ -260,6 +264,11 @@ const REPRISES = [
   'gcm2-recycler',
   'gcm2-ecoquartier',
   'gcm2-transition',
+  'fcm2-plus-que-parfait',
+  'fcm2-passe-compose-ou-plus-que-parfait',
+  'fcm2-temps-composes-negatifs',
+  'fcm2-marques-temps-personne',
+  'fcm2-variations-radical',
 ];
 
 describe('détecteur : catalogue', () => {
