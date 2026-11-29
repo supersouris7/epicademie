@@ -24,6 +24,9 @@
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).
 
+Reste à traiter dans `st-cm1-08` : le lien entre fécondation interne ou externe et espèce vivipare ou ovipare
+(`vcm1-developpement`).
+
 ## En ligne mais hors du programme du CM1 2026-2027
 
 - `pcm1-mouvement-energie` : les sources et formes d’énergie ne figurent pas au CM1.

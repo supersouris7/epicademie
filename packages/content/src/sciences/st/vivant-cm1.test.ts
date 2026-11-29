@@ -8,13 +8,14 @@ import { ST_CHAPTERS } from './index.ts';
 
 const chapitre = ST_CHAPTERS.find((c) => c.id === 'vcm1-vivant');
 if (!chapitre) throw new Error('chapitre absent');
-const tirages = (id: string, level: Level): QuestionDraft[] => {
+const NIVEAUX = [1, 2, 3, 4, 5] as const;
+const skillDe = (id: string) => {
   const skill = chapitre.skills.find((s) => s.id === id);
   if (!skill) throw new Error(id);
-  return Array.from({ length: 200 }, (_, seed) => skill.generate(createRng(seed), level));
+  return skill;
 };
-const NIVEAUX = [1, 2, 3, 4, 5] as const;
-
+const tirages = (id: string, level: Level): QuestionDraft[] =>
+  Array.from({ length: 200 }, (_, seed) => skillDe(id).generate(createRng(seed), level));
 describe('sciences CM1 « Le vivant » : repasse', () => {
   it.each(chapitre.skills)('$id : détecteur muet, sens sourcé, version 2', (skill) => {
     expect(analyzeSkill(skill, chapitre).counts).toEqual({});
@@ -45,23 +46,28 @@ describe('sciences CM1 « Le vivant » : repasse', () => {
   });
 
   it('les calculs du niveau 5 sont justes', () => {
-    for (const id of ['vcm1-besoins-animaux', 'vcm1-developpement'])
+    for (const id of ['vcm1-besoins-vegetaux', 'vcm1-besoins-animaux', 'vcm1-developpement'])
       for (const q of tirages(id, 5)) {
         if (q.answer.kind !== 'number') continue;
-        const calcul = /(\d+) − (\d+)/.exec(q.steps.join(' '));
+        // La dernière soustraction du corrigé donne la réponse ; chaque donnée vient du carnet.
+        const calculs = [...q.steps.join(' ').matchAll(/(\d+) − (\d+)/g)];
+        const [, a, b] = calculs.at(-1) ?? [];
         expect(q.answer.value.d).toBe(1);
-        expect(q.answer.value.n).toBe(Number(calcul?.[1]) - Number(calcul?.[2]));
-        const document = JSON.stringify(q.figure);
-        for (const n of [calcul?.[1], calcul?.[2]]) expect(document).toContain(n);
+        expect(q.answer.value.n, q.prompt).toBe(Number(a) - Number(b));
+        const carnet = JSON.stringify(q.figure);
+        const donnees = calculs.length > 1 ? calculs.slice(0, -1) : calculs;
+        for (const [, x, y] of donnees) for (const n of [x, y]) expect(carnet).toMatch(new RegExp(`\\b${n}\\b`));
       }
   });
 
-  it('un mode de reproduction demandé n’est jamais écrit dans l’énoncé ni l’indice', () => {
+  it('un mode de reproduction demandé : les deux mots sont proposés, jamais un seul', () => {
     for (const level of [4, 5] as const)
       for (const q of tirages('vcm1-developpement', level)) {
         if (q.answer.kind !== 'text') continue;
         const mot = q.answer.accepted[0] ?? '';
-        expect(`${q.prompt} ${q.hint}`.toLowerCase()).not.toContain(mot);
+        const texte = `${q.prompt} ${q.hint}`.toLowerCase();
+        if (mot.endsWith('ipare')) expect(texte).toContain('ovipare ou vivipare');
+        else expect(texte).not.toContain(mot);
       }
   });
 
@@ -108,16 +114,12 @@ describe('sciences CM1 « Le vivant » : repasse', () => {
     }
   });
 
-  it('les animaux : au niveau 2, hors flèche à l’envers, un piège relie un chasseur et un végétal', () => {
+  it('les animaux : au niveau 2, chaque flèche proposée parle d’êtres cités dans l’énoncé', () => {
     for (const q of tirages('vcm1-besoins-animaux', 2)) {
       if (q.answer.kind !== 'choice') continue;
-      const { options, correct } = q.answer;
-      const envers = options[correct]?.split(' → ').reverse().join(' → ');
-      for (const [i, piege] of options.entries())
-        if (i !== correct && piege !== envers) {
-          expect(piege, q.prompt).toMatch(/héron|chouette/);
-          expect(piege, q.prompt).toMatch(/herbe|salade|glands|rosier/);
-        }
+      for (const option of q.answer.options)
+        for (const nom of option.split(' → '))
+          expect(q.prompt.toLowerCase(), option).toContain(nom.replace(/^(le |la |les |l’)/, ''));
     }
   });
 
@@ -129,6 +131,81 @@ describe('sciences CM1 « Le vivant » : repasse', () => {
       if (q.answer.kind !== 'choice') continue;
       const { options, correct } = q.answer;
       for (const [i, piege] of options.entries()) if (i !== correct) expect(repas, q.prompt).not.toContain(piege);
+    }
+  });
+
+  it('aucun article non contracté dans les textes montrés à l’élève', () => {
+    for (const skill of chapitre.skills)
+      for (const level of NIVEAUX)
+        for (const q of tirages(skill.id, level))
+          expect(JSON.stringify(q)).not.toMatch(/(?<![\p{L}])(de|à) (le|les) /u);
+  });
+
+  it('classer : le mémo garde les deux conditions et distingue le poisson de la baleine', () => {
+    const memo = JSON.stringify(skillDe('vcm1-classer').lesson.memo);
+    expect(memo).toContain('peau nue et petits têtards');
+    expect(memo).toContain('corps mou sans squelette');
+    expect(memo).toContain('écailles et **branchies**');
+    for (const level of NIVEAUX)
+      for (const q of tirages('vcm1-classer', level))
+        expect(JSON.stringify(q)).not.toContain('nageoires et des vertèbres');
+  });
+
+  it('classer : au niveau 5, les comptages n’ont pas toujours la même réponse', () => {
+    for (const boite of ['vertébrés', 'mammifères']) {
+      const reponses = new Set<number>();
+      for (const q of tirages('vcm1-classer', 5))
+        if (q.answer.kind === 'number' && q.prompt.includes(`boîte des ${boite}`)) {
+          const n = q.answer.value.n;
+          reponses.add(n);
+          const lignes = q.figure?.kind === 'document' ? q.figure.lines : [];
+          expect(lignes).toHaveLength(6);
+          const compte = lignes.filter((l) =>
+            boite === 'mammifères' ? l.includes('mamelles') : /mamelles|plumes|branchies|têtard/.test(l),
+          );
+          expect(compte).toHaveLength(n);
+        }
+      expect(reponses.size).toBeGreaterThan(1);
+    }
+  });
+
+  it('végétaux : l’eau n’est jamais testée sur du sable, où l’arrosage apporte les sels', () => {
+    for (const level of NIVEAUX)
+      for (const q of tirages('vcm1-besoins-vegetaux', level)) {
+        const montre = JSON.stringify([q.prompt, q.figure, q.answer]);
+        if (montre.includes('sable') && q.answer.kind !== 'match') expect(montre).not.toContain('jamais arrosé');
+      }
+  });
+
+  it('végétaux : au niveau 5, une seule paire de pots diffère par deux choses', () => {
+    const paires = tirages('vcm1-besoins-vegetaux', 5).filter((q) => q.prompt.includes('deux choses'));
+    expect(paires.length).toBeGreaterThan(0);
+    for (const q of paires) {
+      if (q.answer.kind !== 'choice') throw new Error(q.prompt);
+      expect(q.answer.options[q.answer.correct]).toBe('A et C');
+      expect(JSON.stringify(q.figure)).toMatch(/Pot C[^"]*le reste comme A/);
+    }
+  });
+
+  it('les animaux : au niveau 1, on demande de quoi l’animal a besoin', () => {
+    for (const q of tirages('vcm1-besoins-animaux', 1)) expect(q.prompt).toContain('de quoi a-t-il besoin ?');
+  });
+
+  it('les animaux : tout repas décrit est annoncé comme concernant des animaux inventés', () => {
+    for (const level of [2, 3, 4, 5] as const)
+      for (const q of tirages('vcm1-besoins-animaux', level)) {
+        const montre = `${q.prompt} ${q.figure?.kind === 'document' ? q.figure.title : ''}`;
+        expect(montre).toMatch(/animaux( \S+)? inventés|animaux inventés/);
+        expect(JSON.stringify(q)).not.toMatch(/mésange|coccinelle|héron|renard|brochet|puceron|chouette/i);
+      }
+  });
+
+  it('les animaux : au niveau 4, le nombre de chaînes suit les embranchements du réseau', () => {
+    const attendu: Record<string, number> = { blé: 3, chêne: 3, plantes: 2, herbe: 3, rosier: 2 };
+    for (const q of tirages('vcm1-besoins-animaux', 4)) {
+      if (q.answer.kind !== 'number') continue;
+      const base = Object.keys(attendu).find((b) => q.prompt.includes(b)) ?? '';
+      expect(q.answer.value.n, q.prompt).toBe(attendu[base]);
     }
   });
 });

@@ -393,6 +393,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'La plantule a ses premières feuilles.',
   },
   {
+    id: 'st-proches-parents',
+    word: 'proches parents',
+    forms: ['proches parents', 'proche parent'],
+    definition: 'Êtres vivants rangés ensemble dans la même petite boîte de la classification.',
+    example: 'Le chat et la baleine sont proches parents : ce sont deux mammifères.',
+  },
+  {
     id: 'st-eclosion',
     word: 'éclosion',
     forms: ['éclosion', 'éclore', 'éclot'],

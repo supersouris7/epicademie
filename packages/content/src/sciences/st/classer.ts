@@ -32,7 +32,7 @@ const GROUPES: Record<Groupe, { nom: string; accepte: readonly string[]; attribu
   poisson: {
     nom: 'les poissons',
     accepte: ['poisson', 'poissons', 'les poissons', 'un poisson'],
-    attribut: 'des nageoires et des vertèbres',
+    attribut: 'des écailles et des branchies pour respirer dans l’eau',
   },
   batracien: {
     nom: 'les batraciens',
@@ -95,7 +95,7 @@ const ANIMAUX: readonly Animal[] = [
     fiche: 'Il nage très bien, ne vole pas, et son corps est couvert de plumes.',
     leurre: 'poisson',
   },
-  { nom: 'la truite', groupe: 'poisson', fiche: 'Elle a des vertèbres, des nageoires et des écailles.' },
+  { nom: 'la truite', groupe: 'poisson', fiche: 'Elle a des écailles et des branchies pour respirer dans l’eau.' },
   { nom: 'la grenouille', groupe: 'batracien', fiche: 'Elle a la peau nue et humide. Son petit est un têtard.' },
   { nom: 'la mouche', groupe: 'insecte', fiche: 'Elle a six pattes.', leurre: 'oiseau' },
   { nom: 'la coccinelle', groupe: 'insecte', fiche: 'Elle a six pattes.', leurre: 'mollusque' },
@@ -103,6 +103,9 @@ const ANIMAUX: readonly Animal[] = [
   { nom: 'l’araignée', groupe: 'arachnide', fiche: 'Elle a huit pattes et pas d’antennes.', leurre: 'insecte' },
   { nom: 'l’escargot', groupe: 'mollusque', fiche: 'Il a un corps mou et une coquille.', leurre: 'insecte' },
 ];
+
+/** « de » + nom avec article : « le chat » devient « du chat ». */
+const de = (nom: string) => nom.replace(/^le /, 'du ').replace(/^(la |l’)/, 'de $1');
 
 /** Pluriel sans article : « les » est déjà écrit devant la case, qui refuse aussi le singulier. */
 const pluriels = (g: Groupe) => GROUPES[g].accepte.filter((m) => !/^(une?|les) /.test(m) && /[sx]$/.test(m));
@@ -141,6 +144,30 @@ const qcm = (rng: Rng, a: Animal, taille: 3 | 4, prompt: string): QuestionDraft 
 };
 
 const niveau1 = (rng: Rng): QuestionDraft => {
+  if (rng.int(0, 1) === 0) {
+    const g = rng.pick(CLES);
+    const bon = maj(GROUPES[g].attribut);
+    const { answer, traps: tr } = choice(
+      rng,
+      bon,
+      rng
+        .shuffle(CLES.filter((x) => x !== g))
+        .slice(0, 2)
+        .map((x) => ({ label: maj(GROUPES[x].attribut), why: `Cela décrit ${GROUPES[x].nom}.` })),
+    );
+    return {
+      prompt: `Choisis ce que possèdent ${GROUPES[g].nom}.`,
+      answer,
+      traps: tr,
+      hint: 'Pense à un animal de ce groupe.',
+      steps: [
+        'Pense à un animal de ce groupe.',
+        'Cherche ce qu’il a de particulier.',
+        `Choisis : **${GROUPES[g].attribut}**.`,
+      ],
+      targetSeconds: 30,
+    };
+  }
   const a = rng.pick(ANIMAUX.filter((x) => !x.leurre));
   return qcm(rng, a, 3, `Voici ${a.nom}. ${a.fiche} Choisis son groupe.`);
 };
@@ -160,7 +187,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     hint: 'Commence par le groupe que tu connais le mieux.',
     steps: [
       'Choisis le groupe que tu connais le mieux.',
-      'Pense à un animal de ce groupe : que porte-t-il ?',
+      'Pense à un animal de ce groupe : qu’a-t-il de particulier ?',
       `Relie ainsi : ${trois.map((g) => `**${GROUPES[g].nom}** → ${GROUPES[g].attribut}`).join(' ; ')}.`,
     ],
     targetSeconds: 50,
@@ -190,19 +217,20 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     };
   }
   const a = rng.pick(ANIMAUX);
+  const exemple = (['mollusque', 'arachnide', 'insecte'] as const).find((g) => g !== a.groupe && g !== a.leurre);
   const { answer, traps: tr } = saisie(GROUPES[a.groupe].accepte, [
     ...CLES.filter((g) => g !== a.groupe).map((g) => [GROUPES[g].accepte[0] ?? '', faux(a, g).why] as const),
     ['vertébré', 'C’est une très grande boîte. Écris le groupe plus petit, rangé dedans.'],
     ['invertébré', 'C’est une très grande boîte. Écris le groupe plus petit, rangé dedans.'],
   ]);
   return {
-    prompt: `${a.fiche} C’est ${a.nom}. Écris son groupe (ni vertébré, ni invertébré).`,
+    prompt: `${a.fiche} C’est ${a.nom}. Écris son petit groupe, comme « ${GROUPES[exemple ?? 'insecte'].accepte[0]} ».`,
     answer,
     traps: tr,
-    hint: `Dans ce groupe, les animaux ont ${GROUPES[a.groupe].attribut}.`,
+    hint: 'Regarde ce que l’animal possède, pas son lieu de vie.',
     steps: [
       'Repère dans la fiche ce que l’animal possède.',
-      `Cherche le groupe des animaux qui ont ${GROUPES[a.groupe].attribut}.`,
+      `Pense au groupe qui a ceci : ${GROUPES[a.groupe].attribut}.`,
       `Écris son nom : **${GROUPES[a.groupe].nom}**.`,
     ],
     targetSeconds: 35,
@@ -216,7 +244,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       .slice(0, 5)
       .map((g) => rng.pick(ANIMAUX.filter((a) => a.groupe === g)));
     return {
-      prompt: `Relie sans fiche chaque animal à son groupe : ${cinq.map((a) => a.nom).join(', ')}.`,
+      prompt: `Relie chaque animal à son groupe : ${cinq.map((a) => a.nom).join(', ')}.`,
       answer: association(
         rng,
         cinq.map((a) => [maj(a.nom), GROUPES[a.groupe].nom] as const),
@@ -253,35 +281,41 @@ const niveau4 = (rng: Rng): QuestionDraft => {
 };
 
 const niveau5 = (rng: Rng): QuestionDraft => {
-  const par = (g: Groupe) => rng.pick(ANIMAUX.filter((a) => a.groupe === g));
-  const m1 = par('mammifere');
-  const m2 = rng.pick(ANIMAUX.filter((a) => a.groupe === 'mammifere' && a !== m1));
-  const oiseau = par('oiseau');
-  const autre = rng.pick([par('poisson'), par('batracien')]);
-  const insecte = par('insecte');
-  const mou = par('mollusque');
-  const cartes = rng.shuffle([m1, m2, oiseau, autre, insecte, mou]);
+  const t = rng.int(0, 3);
+  const du = (g: Groupe) => ANIMAUX.filter((a) => a.groupe === g);
+  // La composition des fiches change pour les comptages ; deux mammifères quand on cherche un parent.
+  const nbM = t === 1 || t === 2 ? 2 : rng.int(1, 3);
+  const mammiferes = rng.shuffle(du('mammifere')).slice(0, nbM);
+  const oiseau = rng.pick(du('oiseau'));
+  const autre = rng.pick([...du('poisson'), ...du('batracien')]);
+  const vertebres = [...mammiferes, oiseau, ...(t === 1 || t === 2 || rng.int(0, 1) === 0 ? [autre] : [])];
+  const insecte = rng.pick(du('insecte'));
+  const mou = rng.pick(du('mollusque'));
+  const restants = rng.shuffle([...du('insecte').filter((a) => a !== insecte), ...du('arachnide')]);
+  const invertebres = [insecte, mou, ...restants].slice(0, 6 - vertebres.length);
+  const cartes = rng.shuffle([...vertebres, ...invertebres]);
+  const [m1, m2] = mammiferes as [Animal, Animal];
   const figure = {
     kind: 'document' as const,
     title: 'Les fiches de la classe',
     lines: cartes.map((a) => `${maj(a.nom)}. ${a.fiche}`),
   };
   const noms = cartes.map((a) => a.nom).join(', ');
-  const t = rng.int(0, 3);
   if (t === 0) {
+    const n = vertebres.length;
     return {
       prompt: `Lis les fiches (${noms}). Combien d’animaux entrent dans la boîte des vertébrés ?`,
       figure,
-      answer: num(4),
-      traps: traps(r(4), [
-        [6, 'Tous les animaux ne sont pas des vertébrés : cherche ceux qui n’ont pas de vertèbres.'],
-        [2, 'La boîte des vertébrés ne contient pas que les mammifères.'],
+      answer: num(n),
+      traps: traps(r(n), [
+        [cartes.length, 'Tous les animaux ne sont pas des vertébrés : cherche ceux qui n’ont pas de vertèbres.'],
+        [nbM, 'La boîte des vertébrés ne contient pas que les mammifères.'],
       ]),
       hint: 'Les mammifères, oiseaux, poissons et batraciens ont des vertèbres.',
       steps: [
         'Trouve le groupe de chaque animal.',
-        `Écarte ${insecte.nom} et ${mou.nom} : ce sont des invertébrés.`,
-        'Compte ceux qui restent : **4** vertébrés.',
+        `Écarte les invertébrés, comme ${insecte.nom} et ${mou.nom}.`,
+        `Compte ceux qui restent : **${n}** en tout.`,
       ],
       targetSeconds: 70,
     };
@@ -319,7 +353,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       },
     ]);
     return {
-      prompt: `Lis les fiches (${noms}). Qui est le plus proche parent de ${m1.nom} ?`,
+      prompt: `Lis les fiches (${noms}). Qui est le plus proche parent ${de(m1.nom)} ?`,
       figure,
       answer,
       traps: tr,
@@ -335,16 +369,16 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   return {
     prompt: `Lis les fiches (${noms}). Combien d’animaux entrent dans la boîte des mammifères ?`,
     figure,
-    answer: num(2),
-    traps: traps(r(2), [
-      [4, 'Tu as compté tous les vertébrés. Les mammifères ont des mamelles.'],
-      [1, 'Cherche bien : un mammifère peut voler ou vivre dans la mer.'],
+    answer: num(nbM),
+    traps: traps(r(nbM), [
+      [vertebres.length, 'Tu as compté tous les vertébrés. Les mammifères ont des mamelles.'],
+      [nbM > 1 ? nbM - 1 : nbM + 1, 'Relis chaque fiche et cherche le mot « mamelles ».'],
     ]),
     hint: 'Compte les fiches qui parlent de mamelles.',
     steps: [
       'Cherche les fiches qui parlent de mamelles.',
-      `Repère ${m1.nom} et ${m2.nom}.`,
-      'Compte-les : **2** mammifères.',
+      `Repère : ${mammiferes.map((a) => a.nom).join(', ')}.`,
+      `Compte les mammifères : **${nbM}** en tout.`,
     ],
     targetSeconds: 60,
   };
@@ -359,9 +393,9 @@ export const classer: Skill = {
   version: 2,
   lesson: {
     memo: [
-      'Pour **classer**, regarde ce que l’animal **possède** : plumes → oiseau ; **mamelles** → mammifère.',
-      'Six pattes → insecte ; huit pattes sans antennes → **arachnide** ; corps mou → **mollusque** ; peau nue → **batracien** ; nageoires et vertèbres → poisson.',
+      'Pour **classer**, regarde ce que l’animal **possède** : plumes → oiseau ; **mamelles** → mammifère ; six pattes → insecte ; huit pattes sans antennes → **arachnide** ; corps mou sans squelette → **mollusque** ; peau nue et petits têtards → **batracien** ; écailles et **branchies** (pour respirer dans l’eau) → poisson.',
       'Les **groupes emboîtés** sont comme des boîtes : les **vertébrés** contiennent mammifères, oiseaux, poissons et batraciens.',
+      'Les **proches parents** partagent la plus petite boîte : le chat et la baleine, deux mammifères.',
     ],
     source: `${PROGRAMME_2026} : « Réaliser une classification en groupes emboités à partir d’un petit nombre d’espèces possédant des attributs identifiés, puis en déduire les liens de parenté » ; attributs des groupes et des espèces : Trésor de la langue française (CNRTL).`,
     sources: [

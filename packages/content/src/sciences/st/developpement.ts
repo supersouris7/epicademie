@@ -14,6 +14,8 @@ interface Mot {
   /** Sens en quelques mots, pour le corrigé des associations. */
   readonly court: string;
   readonly scene: string;
+  /** Aide qui ne donne pas le mot. */
+  readonly indice: string;
 }
 
 const MOTS: readonly Mot[] = [
@@ -23,13 +25,15 @@ const MOTS: readonly Mot[] = [
     sens: 'l’union d’une cellule du mâle et d’une cellule de la femelle',
     court: 'union',
     scene: 'Une cellule du mâle et une cellule de la femelle s’unissent.',
+    indice: 'Cela se passe au tout début, avec deux cellules.',
   },
   {
     mot: 'l’embryon',
     accepte: ['embryon', 'l’embryon', 'un embryon'],
     sens: 'le petit être qui se forme après la fécondation',
     court: 'petit qui se forme',
-    scene: 'Après la fécondation, un tout petit être se forme peu à peu.',
+    scene: 'Après la fécondation, un tout petit être se forme peu à peu. Comment s’appelle ce petit être ?',
+    indice: 'On cherche le nom d’un être, pas d’un moment.',
   },
   {
     mot: 'l’éclosion',
@@ -37,13 +41,15 @@ const MOTS: readonly Mot[] = [
     sens: 'le moment où le petit sort de son œuf',
     court: 'sortie de l’œuf',
     scene: 'La coquille se casse : le petit sort de l’œuf.',
+    indice: 'Pense à ce qui arrive à la coquille.',
   },
   {
     mot: 'la naissance',
-    accepte: ['naissance', 'la naissance', 'une naissance'],
+    accepte: ['naissance', 'la naissance', 'une naissance', 'mise bas', 'la mise bas'],
     sens: 'le moment où le petit sort du corps de sa mère',
     court: 'sortie de la mère',
     scene: 'Le petit sort du corps de sa mère.',
+    indice: 'Ici, il n’y a pas de coquille à casser.',
   },
   {
     mot: 'la larve',
@@ -51,6 +57,7 @@ const MOTS: readonly Mot[] = [
     sens: 'la première forme de certains animaux, avant l’adulte',
     court: 'forme avant l’adulte',
     scene: 'Qu’est-ce que le têtard, qui n’est pas encore une grenouille adulte ?',
+    indice: 'C’est une forme que l’animal a avant d’être adulte.',
   },
   {
     mot: 'la croissance',
@@ -58,6 +65,7 @@ const MOTS: readonly Mot[] = [
     sens: 'le fait de grandir peu à peu',
     court: 'grandir',
     scene: 'Mois après mois, le jeune animal gagne des centimètres.',
+    indice: 'Pense à la taille qui augmente.',
   },
   {
     mot: 'un ovipare',
@@ -65,6 +73,7 @@ const MOTS: readonly Mot[] = [
     sens: 'un animal qui pond des œufs',
     court: 'pond des œufs',
     scene: 'Le petit du pigeon se forme dans un œuf, hors de sa mère. Le pigeon est donc…',
+    indice: 'Regarde où le petit se forme.',
   },
   {
     mot: 'un vivipare',
@@ -72,6 +81,7 @@ const MOTS: readonly Mot[] = [
     sens: 'un animal dont l’embryon grandit dans le corps de la mère',
     court: 'grandit dans la mère',
     scene: 'Les chatons se forment dans le corps de la chatte. Le chat est donc…',
+    indice: 'Regarde où les petits se forment.',
   },
 ];
 
@@ -95,10 +105,10 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     prompt: `${m.scene} Choisis le mot qui convient.`,
     answer,
     traps: tr,
-    hint: 'Élimine d’abord les mots qui ne vont pas.',
+    hint: m.indice,
     steps: [
-      'Lis bien la scène.',
-      'Cherche ce qui arrive : écarte les mots qui ne vont pas.',
+      'Cherche ce qui arrive, et à qui.',
+      `Compare avec le mémo : ${m.mot}, c’est ${m.sens}.`,
       `Choisis : **${m.mot}**.`,
     ],
     targetSeconds: 25,
@@ -181,8 +191,12 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     prompt: `${m.scene} Écris le mot qui convient.`,
     answer,
     traps: tr,
-    hint: `Le mot commence par « ${(m.accepte[0] ?? '').slice(0, 2)} ».`,
-    steps: ['Lis bien la scène.', 'Cherche le mot du mémo qui la nomme.', `Écris : **${m.mot}**.`],
+    hint: m.indice,
+    steps: [
+      'Cherche ce qui arrive, et à qui.',
+      `Compare avec le mémo : ${m.mot}, c’est ${m.sens}.`,
+      `Écris : **${m.mot}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -225,7 +239,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   if (t === 0) {
     const cinq = rng.shuffle(MOTS).slice(0, 5);
     return {
-      prompt: `Relie sans aide chaque sens à son mot : ${cinq.map((m) => m.mot).join(', ')}.`,
+      prompt: `Relie chaque sens à son mot : ${cinq.map((m) => m.mot).join(', ')}.`,
       answer: association(
         rng,
         cinq.map((m) => [maj(m.sens), m.mot] as const),
@@ -247,7 +261,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ['larve', 'Une larve est une forme de l’animal. Elle ne dit pas où le petit se forme.'],
     ]);
     return {
-      prompt: `${c.fiche} Écris comment on appelle un animal qui fait ses petits ainsi.`,
+      prompt: `${c.fiche} Cet animal est-il ovipare ou vivipare ? Écris le mot.`,
       answer,
       traps: tr,
       hint: 'Le petit se forme-t-il dans un œuf pondu ?',
@@ -261,10 +275,14 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   }
   const c = rng.pick(MANQUES);
   const juste = motDe(c.mot);
-  const { answer, traps: tr } = saisie(
-    juste.accepte,
-    c.pieges.map((p) => [p, `${maj(motDe(p).mot)}, c’est ${motDe(p).sens}.`] as const),
-  );
+  const { answer, traps: tr } = saisie(juste.accepte, [
+    ...c.pieges.map((p) => [p, `${maj(motDe(p).mot)}, c’est ${motDe(p).sens}.`] as const),
+    ...(c.mot === 'embryon'
+      ? ['fœtus', 'le fœtus'].map(
+          (f) => [f, 'Ici, on attend le mot du mémo pour le petit qui se forme juste après la fécondation.'] as const,
+        )
+      : []),
+  ]);
   return {
     prompt: `${c.texte} Écris son nom.`,
     answer,
@@ -298,7 +316,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       `Jour ${sortie + 20} : le petit mesure ${t3} cm.`,
     ],
   };
-  const sujet = `Lis le carnet de ${nom} (jours ${debut} et ${sortie} ; ${t1}, ${t2}, ${t3} cm).`;
+  const sujet = `Lis le carnet de ${nom}.`;
   const t = rng.int(0, 2);
   if (t === 0) {
     return {
@@ -320,7 +338,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   }
   if (t === 1) {
     return {
-      prompt: `${sujet} De combien de centimètres le petit grandit-il après sa sortie, jusqu’au dernier jour ?`,
+      prompt: `${sujet} De combien de centimètres le petit grandit-il, de sa sortie à la dernière mesure ?`,
       figure,
       answer: num(t3 - t1, 'cm'),
       traps: traps(r(t3 - t1), [
@@ -342,7 +360,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     [autre, `Pas encore. ${maj(autre)}, c’est ${motDe(autre).sens}.`],
   ]);
   return {
-    prompt: `${sujet} Écris comment on appelle un animal comme lui.`,
+    prompt: `${sujet} Cet animal est-il ovipare ou vivipare ? Écris le mot.`,
     figure,
     answer,
     traps: tr,
@@ -366,7 +384,7 @@ export const developpement: Skill = {
   lesson: {
     memo: [
       'Chez les animaux, tout commence par la **fécondation** : puis un **embryon** se forme.',
-      'Un **ovipare** pond des œufs ; chez un **vivipare**, l’embryon grandit dans la mère.',
+      'Un **ovipare**, comme le pigeon, pond des œufs ; chez un **vivipare**, comme le chat, l’embryon grandit dans la mère.',
       'Après l’**éclosion** ou la naissance, le jeune ou la **larve** grandit : c’est la **croissance**.',
     ],
     source: `${PROGRAMME_2026} : « Décrire les étapes du développement des animaux de la fécondation à la naissance » ; « fécondation, développement de l’embryon (dans l’œuf ou les voies génitales de la femelle), éclosion ou naissance de la larve ou du jeune » ; définitions : Trésor de la langue française (CNRTL).`,
