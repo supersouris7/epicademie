@@ -35,7 +35,8 @@ interface Montage {
   readonly arrivee: Forme;
   /** Étapes de la chaîne, dans l'ordre. */
   readonly chaine: readonly string[];
-  readonly why: string;
+  /** Deux bulles d'explication : le départ, puis ce que l'énergie devient. */
+  readonly etapes: readonly [string, string];
 }
 
 const MONTAGES: readonly Montage[] = [
@@ -50,15 +51,21 @@ const MONTAGES: readonly Montage[] = [
       'le moteur',
       'la voiture : énergie cinétique',
     ],
-    why: 'La pile fournit de l’énergie électrique à partir de l’énergie chimique ; le moteur produit du mouvement.',
+    etapes: [
+      'Pars de la pile : elle stocke de l’énergie chimique.',
+      'Suis les fils jusqu’au moteur : le mouvement, c’est l’énergie cinétique.',
+    ],
   },
   {
     titre: 'd’une lampe à pile',
-    situation: 'Une pile alimente la lampe d’une lampe de poche, qui éclaire.',
+    situation: 'Dans une lampe de poche, une pile alimente l’ampoule, qui éclaire.',
     depart: 'chimique',
     arrivee: 'lumineuse',
     chaine: ['la pile : énergie chimique', 'les fils : énergie électrique', 'la lampe', 'la pièce : énergie lumineuse'],
-    why: 'La pile fournit de l’énergie électrique ; la lampe la convertit en lumière.',
+    etapes: [
+      'Pars de la pile : elle stocke de l’énergie chimique.',
+      'Suis les fils jusqu’à la lampe : sa lumière, c’est l’énergie lumineuse.',
+    ],
   },
   {
     titre: 'de la chute d’une pomme',
@@ -70,7 +77,26 @@ const MONTAGES: readonly Montage[] = [
       'la chute',
       'la pomme qui tombe vite : énergie cinétique',
     ],
-    why: 'Pendant la chute, l’énergie de pesanteur est convertie en énergie cinétique.',
+    etapes: [
+      'Regarde la pomme en haut : elle a de l’énergie de pesanteur.',
+      'Suis sa chute : elle gagne de l’énergie cinétique.',
+    ],
+  },
+  {
+    titre: 'd’un petit ventilateur à pile',
+    situation: 'Une pile alimente le moteur d’un petit ventilateur, qui tourne.',
+    depart: 'chimique',
+    arrivee: 'cinetique',
+    chaine: [
+      'la pile : énergie chimique',
+      'les fils : énergie électrique',
+      'le moteur',
+      'les pales : énergie cinétique',
+    ],
+    etapes: [
+      'Pars de la pile : elle stocke de l’énergie chimique.',
+      'Regarde les pales tourner : ce mouvement, c’est l’énergie cinétique.',
+    ],
   },
 ];
 const FORMES = Object.keys(NOM) as Forme[];
@@ -82,14 +108,14 @@ const niveau1 = (rng: Rng): QuestionDraft => {
   const faux = rng
     .shuffle(autres(m.arrivee).filter((f) => f !== 'electrique'))
     .slice(0, 2)
-    .map((f) => ({ label: NOM[f], why: `${maj(NOM[f])} n’est pas ce que l’on obtient à la fin. ${m.why}` }));
+    .map((f) => ({ label: NOM[f], why: `${maj(NOM[f])} n’est pas ce que l’on obtient à la fin. ${m.etapes[1]}` }));
   const { answer, traps: tr } = choice(rng, bon, faux);
   return {
     prompt: `${m.situation} Quelle forme d’énergie obtient-on à la fin ?`,
     answer,
     traps: tr,
     hint: 'Observe l’effet : de la lumière, ou un mouvement ?',
-    steps: ['On regarde le bout de la chaîne.', m.why, `Réponse : **${bon}**.`],
+    steps: [...m.etapes, `Choisis la fin de la chaîne : **${bon}**.`],
     targetSeconds: 25,
   };
 };
@@ -108,17 +134,17 @@ const niveau2 = (rng: Rng): QuestionDraft => {
   const { answer, traps: tr } = choice(rng, NOM[bon], faux);
   return {
     prompt: transfert
-      ? 'Laquelle de ces énergies correspond à un transfert d’énergie ?'
+      ? 'Laquelle de ces énergies est un transfert d’énergie ?'
       : 'Laquelle de ces énergies peut être stockée ?',
     answer,
     traps: tr,
-    hint: 'Une énergie de transfert passe d’un objet à un autre, par un fil ou par la lumière.',
+    hint: 'Un transfert passe d’un objet à un autre : par un fil, par exemple.',
     steps: [
-      'On sépare les énergies stockées et les transferts.',
+      'Sépare en deux groupes : les énergies stockées et les transferts.',
       transfert
-        ? 'Les énergies électrique et lumineuse correspondent à des transferts.'
-        : 'Les énergies de pesanteur, cinétique et chimique peuvent être stockées.',
-      `Réponse : **${NOM[bon]}**.`,
+        ? 'Place l’électrique et la lumineuse dans les transferts, comme la lumière d’une lampe.'
+        : 'Place la pesanteur, la cinétique et la chimique dans les stocks.',
+      `Choisis : **${NOM[bon]}**.`,
     ],
     targetSeconds: 30,
   };
@@ -131,7 +157,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       prompt: `Remets dans l’ordre la chaîne d’énergie ${m.titre}.`,
       answer: ordre(rng, m.chaine),
       hint: 'Pars de l’énergie du début, avant que quelque chose se produise.',
-      steps: [m.why, `Ordre : **${m.chaine.join(' → ')}**.`],
+      steps: [...m.etapes, `Range ainsi : **${m.chaine.join(' → ')}**.`],
       targetSeconds: 50,
     };
   }
@@ -147,7 +173,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       ],
     },
     hint: 'Le premier trou décrit la réserve de départ, le second l’effet obtenu.',
-    steps: [m.why, `**Début : ${NOM[m.depart]} ; fin : ${NOM[m.arrivee]}**.`],
+    steps: [...m.etapes, `Complète : **début : ${NOM[m.depart]} ; fin : ${NOM[m.arrivee]}**.`],
     targetSeconds: 40,
   };
 };
@@ -167,8 +193,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, ROLES),
       hint: 'Commence par les deux objets qui fournissent de l’électricité.',
       steps: [
-        'La pile part de l’énergie chimique, la photopile de l’énergie du Soleil.',
-        'Chaque élément est relié à **son** rôle.',
+        'Relie d’abord la pile : elle part de l’énergie chimique.',
+        'Relie la photopile au Soleil, puis le moteur au mouvement.',
+        'Termine : **la lampe éclaire ; la pomme haute a de l’énergie de pesanteur**.',
       ],
       targetSeconds: 60,
     };
@@ -176,18 +203,27 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   const m = rng.pick(MONTAGES);
   const debut = rng.int(0, 1) === 0;
   const bon = debut ? m.depart : m.arrivee;
-  const { answer, traps: tr } = saisie(
-    variantes(bon),
-    autres(bon).flatMap((f) =>
-      variantes(f).map((v) => [v, `${maj(NOM[f])} ? Non. Relis le montage : ${m.why}`] as const),
+  // Le programme parle aussi d’« énergie potentielle » pour l’énergie de pesanteur.
+  const potentielle = [
+    'potentielle',
+    'énergie potentielle',
+    'l’énergie potentielle',
+    'énergie potentielle de pesanteur',
+  ];
+  const accepted = bon === 'pesanteur' ? [...variantes(bon), ...potentielle] : variantes(bon);
+  const { answer, traps: tr } = saisie(accepted, [
+    ...autres(bon).flatMap((f) =>
+      variantes(f).map((v) => [v, `${maj(NOM[f])} ? Pas encore. ${m.etapes[debut ? 0 : 1]}`] as const),
     ),
-  );
+    ['lumière', 'Tu as vu l’effet ! Écris maintenant le nom de cette forme d’énergie.'],
+    ['mouvement', 'Tu as vu l’effet ! Écris maintenant le nom de cette forme d’énergie.'],
+  ]);
   return {
     prompt: `${m.situation} Quelle forme d’énergie y a-t-il ${debut ? 'au départ' : 'à la fin'} ? Écris son nom.`,
     answer,
     traps: tr,
     hint: debut ? 'Qu’est-ce qui est stocké avant que l’effet commence ?' : 'Qu’observe-t-on au bout de la chaîne ?',
-    steps: [m.why, `C’est l’**${NOM[bon]}**.`],
+    steps: [...m.etapes, `Écris : **${NOM[bon]}**.`],
     targetSeconds: 40,
   };
 };
@@ -218,9 +254,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Cherche tout ce que les piles alimentent.',
       steps: [
-        'Les piles alimentent le moteur.',
-        `Elles alimentent aussi ${lampes === 1 ? 'la lampe' : 'les deux lampes'}.`,
-        `Il y a **${n}** appareils.`,
+        'Repère d’abord le moteur, alimenté par les piles.',
+        `Ajoute ${lampes === 1 ? 'la lampe' : 'les deux lampes'}, alimentée${lampes === 1 ? '' : 's'} aussi.`,
+        `Compte les appareils : la réponse est **${n}**.`,
       ],
       targetSeconds: 60,
     };
@@ -238,8 +274,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer: ordre(rng, chaine),
       hint: 'Commence par la réserve d’énergie du robot.',
       steps: [
-        'La réserve est dans les piles ; l’électricité circule vers le moteur.',
-        `Ordre : **${chaine.join(' → ')}**.`,
+        'Pars de la réserve : les piles.',
+        'Suis les fils jusqu’au moteur, puis regarde les roues.',
+        `Range ainsi : **${chaine.join(' → ')}**.`,
       ],
       targetSeconds: 60,
     };
@@ -260,7 +297,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Cette énergie correspond à un transfert, le long des fils.',
-    steps: ['Les piles envoient de l’énergie dans les fils.', 'C’est l’**énergie électrique**.'],
+    steps: [
+      'Repère le trajet : des piles vers le moteur.',
+      'Pense au courant qui passe dans les fils.',
+      'Écris : **énergie électrique**.',
+    ],
     targetSeconds: 45,
   };
 };
@@ -271,11 +312,21 @@ export const chaineEnergie: Skill = {
   id: 'p6-chaine-energie',
   title: 'La chaîne d’énergie',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'usage',
+      text: 'On étudie l’énergie avec les transports, l’électricité et les appareils de la maison.',
+      source: PROGRAMME,
+      citation:
+        'par le biais de leurs conversions et de leurs transferts dans des contextes concrets : moyens de transport, production d’électricité, applications domestiques',
+    },
+  ],
   lesson: {
     memo: [
-      'Une **chaîne d’énergie** montre, dans l’ordre, d’où vient l’énergie et ce qu’elle devient : pile (**énergie chimique**) → fils (énergie électrique) → moteur → roues (énergie cinétique).',
-      'On distingue l’énergie qui peut être stockée (chimique, pesanteur, cinétique) des **transferts d’énergie** (électrique, lumineuse). Cherche le départ, puis l’arrivée !',
+      'Une **chaîne d’énergie** montre d’où vient l’énergie, puis ce qu’elle devient.',
+      'Exemple : pile (**énergie chimique**) → fils (énergie électrique) → moteur → roues (énergie cinétique).',
+      '**Transferts d’énergie** : électrique et lumineuse ; énergies stockées : pesanteur, cinétique, chimique.',
     ],
     source: `${PROGRAMME} : « en rendre compte par la représentation d’une chaîne énergétique » ; « distinguer les énergies qui peuvent être stockées (énergies de pesanteur, cinétique, chimique, nucléaire et thermique) de celles qui correspondent à des transferts énergétiques (énergies électrique et lumineuse) » ; « conversion d’énergie chimique en énergie cinétique dans un dispositif constitué d’un moteur alimenté par une pile électrique » ; « transfert d’énergie électrique vers une lampe » ; « au cours de la chute d’un objet, son énergie de pesanteur est convertie en énergie cinétique ». Académie française : pile, « fournit de l’énergie électrique à partir de l’énergie chimique » ; récepteur, « convertissent l’énergie électrique […] en une autre forme d’énergie, lumineuse, thermique, mécanique ou chimique » ; photopile, « produire de l’électricité à partir de l’énergie solaire » ; moteur, « produire de l’énergie mécanique, du mouvement ».`,
     sources: [PROGRAMME, 'academie-pile', 'academie-recepteur', 'academie-photopile', 'academie-moteur'],

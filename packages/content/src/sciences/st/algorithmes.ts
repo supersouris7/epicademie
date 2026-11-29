@@ -3,7 +3,7 @@ import { r } from '../../rational.ts';
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees.ts';
-import { association, maj, ordre, saisie } from './outils.ts';
+import { association, ordre, saisie } from './outils.ts';
 
 // ——— Algorithme et programme : consignes à un robot (cours moyen) ———
 
@@ -84,7 +84,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Cherche ce qui donne des consignes.',
-      steps: ['Un robot suit des consignes.', `**${maj(d.bon)}**.`],
+      steps: [
+        'Cherche la réponse qui parle de consignes.',
+        'Pense à un robot : « avance », puis « tourne ».',
+        `Choisis : **${d.bon}**.`,
+      ],
       targetSeconds: 25,
     };
   }
@@ -108,7 +112,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Relis chaque consigne : avancer, ce n’est pas tourner.',
-    steps: [why[x.bon], `Réponse : **${TEXTE[x.bon]}**.`],
+    steps: ['Lis chaque consigne et imagine le robot.', `Retiens : ${why[x.bon]}`, `Choisis : **${TEXTE[x.bon]}**.`],
     targetSeconds: 20,
   };
 };
@@ -123,6 +127,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
         ['un actionneur', 'Un actionneur est un élément qui agit, comme un moteur.'],
         ['un programme', 'Le programme est la suite entière des consignes.'],
       ],
+      etapes: ['Cherche le nom d’une consigne seule.', 'Pense à « avance d’une case » : c’est une seule consigne.'],
     },
     {
       q: 'Comment s’appelle la suite d’instructions que l’on donne à un robot dans un langage de programmation ?',
@@ -132,15 +137,20 @@ const niveau2 = (rng: Rng): QuestionDraft => {
         ['un capteur', 'Un capteur recueille une information.'],
         ['un moteur', 'Un moteur fait bouger ; il n’est pas une suite de consignes.'],
       ],
+      etapes: [
+        'Cherche le nom de toute la suite de consignes.',
+        'Pense à « avance, tourne, avance », écrit pour le robot.',
+      ],
     },
     {
       q: 'À l’école, on programme souvent un robot avec des morceaux à assembler. Comment s’appelle ce type de langage ?',
       bon: 'un langage par blocs',
       faux: [
-        ['un langage des signes', 'La langue des signes sert à communiquer entre personnes.'],
-        ['un langage par dessins animés', 'Un dessin animé raconte une histoire ; il ne programme pas.'],
-        ['un langage musical', 'La musique ne sert pas ici à donner des consignes au robot.'],
+        ['un langage parlé', 'Ici, on ne parle pas au robot : on assemble des morceaux.'],
+        ['un langage par dessins', 'On ne dessine pas : on assemble des morceaux tout prêts.'],
+        ['un langage par phrases libres', 'Ici, tu n’inventes pas tes phrases : tu assembles des morceaux.'],
       ],
+      etapes: ['Repère le mot « morceaux » dans la question.', 'Imagine chaque consigne comme une pièce à emboîter.'],
     },
   ] as const);
   const { answer, traps: tr } = choice(
@@ -152,8 +162,8 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     prompt: x.q,
     answer,
     traps: tr,
-    hint: 'Repense aux mots du mémo et à la façon dont on donne des consignes au robot.',
-    steps: ['On cherche le mot exact.', `C’est **${x.bon}**.`],
+    hint: 'Repense aux mots du mémo. Comment donne-t-on des consignes au robot ?',
+    steps: [...x.etapes, `Choisis : **${x.bon}**.`],
     targetSeconds: 30,
   };
 };
@@ -165,10 +175,14 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     const sens = rng.pick(['droite', 'gauche'] as const);
     const etapes = [`avancer de ${n} cases`, `tourner à ${sens}`, `avancer de ${m + 3} cases`, 's’arrêter'];
     return {
-      prompt: `Le robot doit : d’abord avancer de ${n} cases, puis tourner à ${sens}, puis avancer de ${m + 3} cases, et enfin s’arrêter. Remets les blocs dans l’ordre.`,
+      prompt: `Avant de tourner à ${sens}, le robot avance de ${n} cases. Après ce virage, il avance de ${m + 3} cases. Il s’arrête à la fin. Range les blocs dans l’ordre.`,
       answer: ordre(rng, etapes),
-      hint: 'Suis les mots « d’abord », « puis », « enfin ».',
-      steps: ['Un algorithme s’applique dans un ordre précis.', `Ordre : **${etapes.join(' → ')}**.`],
+      hint: 'Cherche les mots « avant », « après » et « à la fin ».',
+      steps: [
+        `Cherche le début : avant le virage, le robot avance de ${n} cases.`,
+        'Place ensuite le virage, puis la deuxième avancée.',
+        `Range ainsi : **${etapes.join(' → ')}**.`,
+      ],
       targetSeconds: 45,
     };
   }
@@ -183,7 +197,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       [toujours.length - cases, 'C’est le nombre de virages. Compte les « avance ».'],
     ]),
     hint: 'Seules certaines consignes font changer de case.',
-    steps: ['On compte les blocs « avance d’une case ».', `Le robot parcourt **${cases} cases**.`],
+    steps: [
+      'Lis les blocs un par un.',
+      'Compte seulement les blocs « avance d’une case ».',
+      `Écris le total : **${cases} cases**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -203,8 +221,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, TRADUCTIONS),
       hint: 'Commence par les blocs les plus simples.',
       steps: [
-        'Traduire un programme, c’est dire avec des mots ce que fait chaque bloc.',
-        'Chaque bloc est relié à **sa** phrase.',
+        'Lis un bloc, puis imagine le geste du robot.',
+        'Relie d’abord « avance » et « arrête-toi ».',
+        'Vérifie les virages : **à droite, vers sa droite ; à gauche, vers sa gauche**.',
       ],
       targetSeconds: 60,
     };
@@ -227,18 +246,26 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ] as const,
   );
   const { answer, traps: tr } = saisie(
-    [cap, le(cap), `vers ${le(cap)}`, cap === 'est' || cap === 'ouest' ? `à l’${cap}` : `au ${cap}`],
+    [
+      cap,
+      le(cap),
+      `vers ${le(cap)}`,
+      cap === 'est' || cap === 'ouest' ? `à l’${cap}` : `au ${cap}`,
+      `vers ${cap}`,
+      `direction ${cap}`,
+    ],
     faux,
   );
   return {
     prompt: `Le robot regarde vers ${le(depart)}. Il exécute : ${liste(blocs).join(', ')}. Vers où regarde-t-il à la fin ? Écris nord, sud, est ou ouest.`,
     answer,
     traps: tr,
-    hint: 'Fais tourner ta feuille. Seuls les virages changent la direction. Ordre en tournant à droite : nord, est, sud, ouest.',
+    hint: 'Fais tourner ta feuille comme le robot. Seuls les virages changent sa direction.',
     steps: [
-      'En tournant à droite : nord, puis est, puis sud, puis ouest.',
-      'Avancer ne change pas la direction.',
-      `Il regarde vers **${le(cap)}**.`,
+      `Pars de la direction du début : ${le(depart)}.`,
+      'Pour chaque virage à droite, suis : nord, est, sud, ouest, nord.',
+      'Fais l’inverse à gauche, et garde la direction quand il avance.',
+      `Écris la direction finale : **${cap}**.`,
     ],
     targetSeconds: 55,
   };
@@ -298,9 +325,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       traps: tr,
       hint: 'Vérifie d’abord où arrive chaque programme, puis compte ses blocs.',
       steps: [
-        `Le programme ${lettre('faux')} va à l’ouest : il rate la balise.`,
-        `Le programme ${lettre('long')} arrive, mais il compte ${p.long.length} blocs contre ${p.court.length}.`,
-        `C’est le programme **${bon}**.`,
+        `Écarte le programme ${lettre('faux')} : il part à l’ouest.`,
+        `Compte les blocs : ${p.long.length} pour ${lettre('long')}, ${p.court.length} pour ${bon}.`,
+        `Garde le plus court : le programme **${bon}**.`,
       ],
       targetSeconds: 70,
     };
@@ -316,9 +343,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Vérifie où arrive chaque programme. Ensuite : un bloc, une seconde.',
     steps: [
-      `Le programme ${lettre('court')} atteint la balise avec le moins de blocs.`,
-      'On compte tous ses blocs, virages compris.',
-      `Il dure **${bon} secondes**.`,
+      `Cherche le programme qui arrive avec le moins de blocs : ${lettre('court')}.`,
+      'Compte tous ses blocs, virage compris.',
+      `Écris la durée : **${bon} secondes**.`,
     ],
     targetSeconds: 50,
   };
@@ -330,11 +357,21 @@ export const algorithmes: Skill = {
   id: 'tcm2-algorithme-programme',
   title: 'Algorithme et programme',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Des drones livrent des colis en partie seuls : des programmes sont au cœur de ces systèmes.',
+      source: PROGRAMME,
+      citation:
+        'des drones parviennent à livrer des colis de façon semi-autonome. Les programmes informatiques sont au cœur de ces systèmes techniques « augmentés »',
+    },
+  ],
   lesson: {
     memo: [
-      'Un **algorithme**, c’est une suite de règles à appliquer dans un ordre précis. Un **programme** l’écrit dans un langage que la machine exécute ; chaque consigne est une **instruction**.',
-      'Pour un robot : « avance », « tourne à droite », « arrête-toi ». Lis les blocs un par un, comme si tu étais le robot !',
+      'Un **algorithme** est une suite de règles à appliquer dans un ordre précis.',
+      'Un **programme** l’écrit pour la machine, une **instruction** après l’autre.',
+      'Pour un robot : « avance d’une case », « tourne à droite », puis « arrête-toi » !',
     ],
     source: `${PROGRAMME} : « organiser un ensemble de consignes (par exemple, pour un robot : avancer, tourner, s’arrêter) » ; « langages de programmation par blocs » ; « Coder un algorithme simple agissant sur le comportement d’un objet technique » ; « Comprendre un programme simple et le traduire en langage naturel » ; « Critiquer un programme au regard du comportement de l’objet programmé ». Académie française : algorithme, « en appliquant dans un ordre précis une suite finie de règles » ; programme, « Suite d’instructions rédigées dans un langage spécifique, qui commande à un dispositif […] d’exécuter une tâche donnée » ; instruction, « Consigne formulée dans un langage de programmation ».`,
     sources: [PROGRAMME, 'academie-algorithme', 'academie-programme', 'academie-instruction'],

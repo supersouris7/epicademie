@@ -28,7 +28,7 @@ export const DANGERS: readonly Geste[] = [
   {
     texte: 'enfoncer un clou dans une prise',
     recit: 'Il enfonce un clou dans une prise.',
-    why: 'La prise est reliée au réseau électrique et le métal conduit le courant.',
+    why: 'La prise est reliée au réseau électrique. Le métal conduit le courant.',
   },
   {
     texte: 'toucher un fil dont la gaine est abîmée',
@@ -40,22 +40,22 @@ export const BONS_GESTES: readonly Geste[] = [
   {
     texte: 'te sécher les mains avant de toucher un appareil',
     recit: 'Il se sèche les mains avant de toucher un appareil.',
-    why: 'Une peau humide augmente le risque : les mains sèches, c’est mieux.',
+    why: 'Une peau humide augmente le risque. Garde les mains sèches.',
   },
   {
     texte: 'prévenir un adulte quand un fil est abîmé',
     recit: 'Il voit un fil abîmé et prévient un adulte.',
-    why: 'Une installation en mauvais état est dangereuse : un adulte doit agir.',
+    why: 'Une installation en mauvais état est dangereuse. Un adulte doit agir.',
   },
   {
     texte: 'faire tes expériences de circuit avec une pile',
     recit: 'Pour son expérience de circuit, il prend une pile.',
-    why: 'En classe, le circuit se fait avec une pile, jamais avec la prise.',
+    why: 'Un circuit de classe se fait avec une pile, jamais avec la prise.',
   },
   {
     texte: 'laisser la prise tranquille quand tu joues',
     recit: 'Il joue et laisse la prise tranquille.',
-    why: 'La prise est reliée au réseau électrique : ce n’est pas un jouet.',
+    why: 'La prise est reliée au réseau électrique. Ce n’est pas un jouet.',
   },
 ];
 
@@ -72,7 +72,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Écarte ce qui mélange l’eau, le métal ou un fil abîmé avec l’électricité.',
-    steps: ['On cherche le geste qui protège.', bon.why, `Le bon réflexe : **${bon.texte}**.`],
+    steps: ['Cherche le geste qui te protège.', `Retiens : ${bon.why}`, `Choisis : **${bon.texte}**.`],
     targetSeconds: 25,
   };
 };
@@ -90,49 +90,72 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Cherche un geste où le courant pourrait passer par ton corps.',
-    steps: ['Trois gestes protègent, un seul met en danger.', danger.why, `Le danger : **${danger.texte}**.`],
+    steps: [
+      'Lis les quatre gestes : un seul met en danger.',
+      `Retiens : ${danger.why}`,
+      `Choisis le danger : **${danger.texte}**.`,
+    ],
     targetSeconds: 30,
   };
 };
 
 const PHRASES = [
   {
-    debut: 'En classe, pour faire une expérience de circuit électrique, tu utilises une',
-    fin: '.',
+    phrase: 'En classe, pour ton circuit électrique, tu utilises une … .',
     bon: 'pile',
-    faux: [['prise', 'La prise délivre le courant de la maison, qui peut tuer. En classe, on prend une pile.']],
-    why: 'Le programme prévoit un circuit avec une pile.',
+    accepted: ['pile', 'une pile', 'la pile', 'pile électrique', 'batterie', 'une batterie'],
+    faux: [['prise', 'La prise donne le courant de la maison, qui peut tuer.']],
+    etapes: [
+      'Cherche la source d’électricité sans danger de la classe.',
+      'Pense à l’objet qu’on glisse dans un jouet.',
+    ],
   },
   {
-    debut: 'L’enveloppe isolante qui entoure un fil électrique s’appelle la',
-    fin: '.',
+    phrase: 'L’enveloppe isolante qui entoure un fil électrique s’appelle la … .',
     bon: 'gaine',
-    faux: [['prise', 'La prise est le dispositif au mur relié au réseau ; l’enveloppe du fil est la gaine.']],
-    why: 'La gaine isole le fil.',
+    accepted: ['gaine', 'la gaine', 'une gaine', 'gaine isolante'],
+    faux: [['prise', 'La prise est au mur. L’enveloppe du fil porte un autre nom.']],
+    etapes: ['Imagine un fil électrique.', 'Regarde ce qui couvre le métal et l’isole.'],
   },
   {
-    debut: 'Si le courant traverse le corps, cela peut être',
-    fin: ' : on parle d’électrocution.',
-    bon: 'mortel',
-    faux: [['sans danger', 'Non, au contraire : le courant sur le corps peut tuer.']],
-    why: 'L’électrocution est l’action, qui peut être mortelle, du courant sur le corps.',
+    phrase: 'Pour ton expérience, tu ne branches jamais tes fils dans la … du mur.',
+    bon: 'prise',
+    accepted: ['prise', 'la prise', 'une prise', 'prise électrique', 'prise de courant'],
+    faux: [['pile', 'La pile, elle, sert à tes expériences. On cherche ce qui est au mur.']],
+    etapes: ['Cherche au mur ce qui est relié au réseau électrique.', 'Pense à l’endroit où se branche une lampe.'],
+  },
+  {
+    phrase: 'Avant de toucher un appareil électrique, tes mains doivent être bien … .',
+    bon: 'sèches',
+    accepted: ['sèches', 'sèche', 'seches', 'seche', 'essuyées', 'essuyés', 'séchées', 'séchés'],
+    faux: [['mouillées', 'Une peau humide augmente le risque d’électrocution.']],
+    etapes: ['Pense à tes mains après les avoir lavées.', 'Rappelle-toi : la peau humide augmente le risque.'],
+  },
+  {
+    phrase: 'Dans la baignoire, ta peau est mouillée par l’… : pas d’appareil branché !',
+    bon: 'eau',
+    accepted: ['eau', 'l’eau'],
+    faux: [['air', 'L’air est partout. Cherche ce qui remplit la baignoire.']],
+    etapes: ['Imagine la salle de bain.', 'Cherche ce qui remplit la baignoire et mouille la peau.'],
+  },
+  {
+    phrase: 'Tu vois un fil abîmé : ne le touche pas et préviens un … .',
+    bon: 'adulte',
+    accepted: ['adulte', 'un adulte', 'grand', 'parent', 'un parent', 'professeur', 'maître'],
+    faux: [['copain', 'Un copain ne peut pas réparer. Cherche une grande personne.']],
+    etapes: ['Cherche qui peut agir sans danger.', 'Pense à une grande personne près de toi.'],
   },
 ] as const;
 
 const niveau3 = (rng: Rng): QuestionDraft => {
   const p = rng.pick(PHRASES);
-  const { answer, traps: tr } = saisie(
-    p.bon === 'mortel'
-      ? [p.bon, 'mortelle', 'dangereux', 'dangereuse', 'très dangereux', 'grave', 'très grave']
-      : [p.bon, `une ${p.bon}`, `la ${p.bon}`, ...(p.bon === 'pile' ? ['pile électrique'] : [])],
-    p.faux,
-  );
+  const { answer, traps: tr } = saisie(p.accepted, p.faux);
   return {
-    prompt: `Complète : ${p.debut} …${p.fin}`,
+    prompt: `Complète : ${p.phrase}`,
     answer,
     traps: tr,
     hint: 'Pense aux règles de sécurité vues avec l’électricité.',
-    steps: [p.why, `Réponse : **${p.bon}**.`],
+    steps: [...p.etapes, `Écris : **${p.bon}**.`],
     targetSeconds: 30,
   };
 };
@@ -153,8 +176,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, PAIRES),
       hint: 'Commence par les mots qui désignent un objet de la maison.',
       steps: [
-        'Disjoncteur, gaine et prise sont des objets ; court-circuit et électrocution sont des dangers.',
-        'Chaque mot est relié à **sa** description.',
+        'Commence par les objets : disjoncteur, gaine et prise.',
+        'Relie ensuite les dangers : court-circuit et électrocution.',
+        'Vérifie : **le disjoncteur coupe, la gaine isole, le court-circuit chauffe**.',
       ],
       targetSeconds: 60,
     };
@@ -174,8 +198,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       },
       hint: 'L’eau, le métal dans une prise et un fil abîmé sont des alertes.',
       steps: [
-        'Un geste est dangereux s’il laisse le courant atteindre ton corps.',
-        `**${gestes.map((g, i) => `${i + 1} : ${DANGERS.includes(g) ? 'dangereux' : 'bon réflexe'}`).join(' ; ')}**.`,
+        'Cherche les gestes avec de l’eau, un clou ou un fil abîmé.',
+        'Classe les autres gestes comme des bons réflexes.',
+        `Vérifie : **${gestes.map((g, i) => `${i + 1} : ${DANGERS.includes(g) ? 'dangereux' : 'bon réflexe'}`).join(' ; ')}**.`,
       ],
       targetSeconds: 60,
     };
@@ -183,16 +208,35 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   const x = rng.pick([
     {
       q: 'Quel interrupteur de sécurité coupe un circuit électrique en cas d’anomalie ?',
-      bon: ['disjoncteur', 'le disjoncteur', 'un disjoncteur'],
+      bon: [
+        'disjoncteur',
+        'le disjoncteur',
+        'un disjoncteur',
+        'disjoncteur différentiel',
+        'le disjoncteur différentiel',
+      ],
       faux: [
         ['prise', 'La prise permet de brancher un appareil ; elle ne coupe pas tout seule.'],
         ['gaine', 'La gaine isole le fil ; elle ne coupe pas le circuit.'],
+      ],
+      etapes: [
+        'Cherche l’appareil qui coupe le courant en cas d’anomalie.',
+        'Rappelle-toi : il coupe le courant quand quelque chose ne va pas.',
       ],
       reponse: 'le disjoncteur',
     },
     {
       q: 'Comment appelle-t-on l’action, parfois mortelle, du courant électrique sur le corps ?',
-      bon: ['électrocution', 'une électrocution', 'l’électrocution', 'electrocution'],
+      bon: [
+        'électrocution',
+        'une électrocution',
+        'l’électrocution',
+        'electrocution',
+        'l’electrocution',
+        'électrisation',
+        'une électrisation',
+        'l’électrisation',
+      ],
       faux: [
         [
           'court-circuit',
@@ -200,15 +244,24 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         ],
         ['disjoncteur', 'Le disjoncteur est un appareil qui protège le circuit.'],
       ],
+      etapes: ['Imagine le courant qui traverse un corps.', 'Cherche un mot qui commence comme « électricité ».'],
       reponse: 'l’électrocution',
     },
     {
       q: 'Un contact entre deux fils fait chauffer dangereusement un circuit. Comment l’appelle-t-on ?',
-      bon: ['court-circuit', 'un court-circuit', 'le court-circuit', 'court circuit'],
+      bon: [
+        'court-circuit',
+        'un court-circuit',
+        'le court-circuit',
+        'court circuit',
+        'un court circuit',
+        'le court circuit',
+      ],
       faux: [
         ['disjoncteur', 'Le disjoncteur coupe le circuit en cas d’anomalie ; ce n’est pas le contact lui-même.'],
         ['électrocution', 'L’électrocution est l’action du courant sur un corps.'],
       ],
+      etapes: ['Imagine deux fils abîmés qui se touchent.', 'Cherche le nom de ce contact, en deux mots liés.'],
       reponse: 'le court-circuit',
     },
   ] as const);
@@ -218,7 +271,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Pense aux mots du mémo : un appareil qui protège, un effet sur le corps, un contact entre fils.',
-    steps: ['On cherche le mot exact.', `C’est **${x.reponse}**.`],
+    steps: [...x.etapes, `Écris : **${x.reponse}**.`],
     targetSeconds: 35,
   };
 };
@@ -242,11 +295,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Vérifie ligne par ligne : eau, métal dans une prise, fil abîmé.',
       steps: [
-        `Les dangers : ${gestes
-          .filter((g) => DANGERS.includes(g))
-          .map((g) => g.texte)
-          .join(' ; ')}.`,
-        `Il y en a **${nb}**.`,
+        'Lis chaque ligne et cherche l’eau, le clou ou le fil abîmé.',
+        `Garde les lignes dangereuses : ${gestes.flatMap((g, i) => (DANGERS.includes(g) ? [i + 1] : [])).join(', ')}.`,
+        `Compte-les : la réponse est **${nb}**.`,
       ],
       targetSeconds: 60,
     };
@@ -262,7 +313,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       [ligne === 4 ? 3 : 4, 'Cette ligne décrit un bon réflexe. Cherche l’eau, le métal ou le fil abîmé.'],
     ]),
     hint: 'Les lignes sont numérotées : cherche celle qui met l’enfant en danger.',
-    steps: [danger.why, `C’est la ligne **${ligne}**.`],
+    steps: ['Lis les lignes une par une.', `Retiens : ${danger.why}`, `Écris le numéro de la ligne : **${ligne}**.`],
     targetSeconds: 55,
   };
 };
@@ -273,11 +324,21 @@ export const securiteElectrique: Skill = {
   id: 'tcm2-securite-electrique',
   title: 'La sécurité électrique',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Cette leçon te rend attentif aux risques électriques de la maison.',
+      source: PROGRAMME,
+      citation:
+        'L’étude des phénomènes électriques s’accompagne d’une sensibilisation des élèves aux risques électriques domestiques.',
+    },
+  ],
   lesson: {
     memo: [
-      'Le courant de la maison peut tuer : c’est l’**électrocution**. Mains mouillées, bain, objet dans une prise, fil à la **gaine** abîmée : stop, et préviens un adulte !',
-      'Un **court-circuit** peut faire chauffer les fils ; le **disjoncteur** coupe le circuit en cas d’anomalie. Pour tes expériences, prends une pile, jamais la prise.',
+      'Le courant de la maison peut tuer (**électrocution**) : pour tes circuits, prends une pile.',
+      'Mains mouillées, bain, clou dans une prise, fil abîmé : stop, préviens un adulte !',
+      'Retiens : la **gaine** isole, le **disjoncteur** coupe, un **court-circuit** chauffe.',
     ],
     source: `${PROGRAMME} : « Rechercher des informations sur les règles de sécurité électrique et les prendre en compte dans son activité » ; « sensibilisation des élèves aux risques électriques domestiques » ; circuit « associant un générateur (pile) ». Académie française : électrocution, « Action, qui peut être mortelle, du courant électrique sur un organisme » ; disjoncteur, « Interrupteur qui assure en cas d’anomalie la coupure d’un circuit électrique » ; prise, « relié de façon permanente au réseau électrique » ; métal, « généralement bon conducteur de la chaleur et de l’électricité ». CNRTL : électrocution, « Les courants domestiques : 120 et 240 volts peuvent provoquer l’électrocution si la peau du sujet est humide […] (sujet dans une baignoire) » ; court-circuit, « une élévation dangereuse de la température des conducteurs » ; gaine, « Enveloppe isolante d’un fil, d’un câble ». Ministère de la Transition écologique : « Une installation électrique défaillante représente un risque important d’électrisation ».`,
     sources: [

@@ -17,16 +17,16 @@ const conducteur = (nom: string, why: string): Objet => ({ nom, conducteur: true
 const isolant = (nom: string, why: string): Objet => ({ nom, conducteur: false, why });
 
 const CONDUCTEURS: readonly Objet[] = [
-  conducteur('un fil de cuivre', 'Le cuivre est un métal bon conducteur de l’électricité.'),
-  conducteur('une cuillère en argent', 'L’argent est un métal bon conducteur de l’électricité.'),
-  conducteur('un clou en fer', 'Le fer est un métal : les métaux sont généralement bons conducteurs.'),
-  conducteur('une plaque d’aluminium', 'L’aluminium est un métal : les métaux sont généralement bons conducteurs.'),
+  conducteur('un fil de cuivre', 'Le cuivre est un métal. Il conduit bien le courant.'),
+  conducteur('une cuillère en argent', 'L’argent est un métal. Il conduit bien le courant.'),
+  conducteur('un clou en fer', 'Le fer est un métal. Les métaux conduisent généralement bien.'),
+  conducteur('une plaque d’aluminium', 'L’aluminium est un métal. Les métaux conduisent généralement bien.'),
 ];
 const ISOLANTS: readonly Objet[] = [
-  isolant('une tige de verre', 'Le verre s’oppose au passage du courant : c’est un isolant.'),
-  isolant('une pièce en porcelaine', 'La porcelaine sert à faire des isolateurs : elle isole.'),
-  isolant('une feuille de mica', 'Le mica est un minéral isolant.'),
-  isolant('une pièce en bakélite', 'La bakélite est une matière plastique utilisée comme isolant.'),
+  isolant('une tige de verre', 'Le verre bloque le courant. C’est un isolant.'),
+  isolant('une pièce en porcelaine', 'La porcelaine sert à faire des isolateurs. Elle isole.'),
+  isolant('une feuille de mica', 'Le mica est un minéral. C’est un isolant.'),
+  isolant('une pièce en bakélite', 'La bakélite est un plastique. On l’utilise comme isolant.'),
 ];
 const TOUS = [...CONDUCTEURS, ...ISOLANTS];
 const MOT = (o: Objet) => (o.conducteur ? 'conducteur' : 'isolant');
@@ -48,7 +48,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     hint: cherche
       ? 'Le courant passe facilement dans une certaine famille de matériaux.'
       : 'Pense au matériau de chaque objet : lequel empêche le courant de passer ?',
-    steps: ['Un conducteur laisse passer le courant ; un isolant s’y oppose.', bon.why, `Réponse : **${bon.nom}**.`],
+    steps: [
+      'Cherche la matière de chaque objet.',
+      `Retiens : ${bon.why}`,
+      `Choisis **${bon.nom}** : cet objet est ${MOT(bon)}.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -91,9 +95,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       traps: tr,
       hint: 'Pense à ce que fait le courant quand il rencontre ce matériau.',
       steps: [
-        'On cherche le rôle du matériau face au courant.',
-        'Conducteur : il passe. Isolant : il bloque.',
-        `**${maj(d.bon)}**.`,
+        'Cherche ce que fait le courant face à ce matériau.',
+        'Pense à un fil : le métal laisse passer, la gaine bloque.',
+        `Choisis : **${d.bon}**.`,
       ],
       targetSeconds: 30,
     };
@@ -111,7 +115,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Regarde le matériau de chaque objet, pas sa forme.',
-    steps: ['On examine le matériau de chaque objet.', bon.why, `L’intrus est **${bon.nom}**.`],
+    steps: [
+      'Regarde la matière de chaque objet, un par un.',
+      `Retiens : ${bon.why}`,
+      `Choisis l’intrus : **${bon.nom}**.`,
+    ],
     targetSeconds: 30,
   };
 };
@@ -125,30 +133,41 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Demande-toi de quel matériau est fait l’objet.',
-      steps: ['On repère le matériau.', o.why, `C’est un objet **${MOT(o)}**.`],
+      steps: [
+        `Repère la matière : ${o.nom}.`,
+        `Retiens : ${o.why}`,
+        `Écris ta réponse : c’est un objet **${MOT(o)}**.`,
+      ],
       targetSeconds: 25,
     };
   }
   const allume = o.conducteur ? 's’allume' : 'reste éteinte';
-  const { answer, traps: tr } = choice(rng, `la lampe ${allume}`, [
-    { label: `la lampe ${o.conducteur ? 'reste éteinte' : 's’allume'}`, why: o.why },
-  ]);
   return {
-    prompt: `Dans un circuit avec une pile et une lampe, on place ${o.nom} entre les deux pinces. Que se passe-t-il ?`,
-    answer,
-    traps: tr,
+    prompt: `Dans un circuit avec une pile et une lampe, on place ${o.nom} entre les deux pinces. Complète ce qui se passe.`,
+    answer: {
+      kind: 'cloze',
+      parts: ['La lampe ', ', car cet objet est ', '.'],
+      blanks: [
+        { mode: 'list', options: ['s’allume', 'reste éteinte'], correct: o.conducteur ? 0 : 1 },
+        { mode: 'list', options: ['conducteur', 'isolant'], correct: o.conducteur ? 0 : 1 },
+      ],
+    },
     hint: 'La lampe brille seulement si le courant traverse l’objet.',
-    steps: [o.why, `Le circuit est ${o.conducteur ? 'fermé' : 'coupé'} : **la lampe ${allume}**.`],
-    targetSeconds: 30,
+    steps: [
+      `Cherche la matière : ${o.nom}.`,
+      `Retiens : ${o.why}`,
+      `Conclus : **la lampe ${allume}, car l’objet est ${MOT(o)}**.`,
+    ],
+    targetSeconds: 35,
   };
 };
 
 const PAIRES: readonly (readonly [string, string])[] = [
-  ['un conducteur', 'il peut être parcouru par le courant'],
+  ['un conducteur', 'le courant peut le parcourir'],
   ['un isolant', 'il s’oppose au passage du courant'],
-  ['la gaine d’un fil', 'l’enveloppe isolante qui entoure le fil'],
-  ['le cuivre', 'un métal bon conducteur'],
-  ['la porcelaine', 'un matériau des isolateurs'],
+  ['la gaine', 'l’enveloppe qui entoure un fil'],
+  ['la pile', 'elle fournit l’énergie électrique'],
+  ['la lampe', 'elle transforme l’électricité en lumière'],
 ];
 
 const niveau4 = (rng: Rng): QuestionDraft => {
@@ -159,8 +178,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, PAIRES),
       hint: 'Commence par les deux familles : celle qui laisse passer et celle qui bloque.',
       steps: [
-        'La gaine enveloppe le fil ; le cuivre est un métal ; la porcelaine isole.',
-        'Chaque mot est relié à **sa** description.',
+        'Relie d’abord le conducteur et l’isolant.',
+        'Place ensuite la gaine, la pile et la lampe.',
+        'Vérifie : **le conducteur laisse passer ; l’isolant bloque ; la gaine entoure le fil**.',
       ],
       targetSeconds: 60,
     };
@@ -180,9 +200,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       },
       hint: 'Repère d’abord les métaux.',
       steps: [
-        'Les métaux sont généralement conducteurs.',
-        'Verre, porcelaine, mica et bakélite sont isolants.',
-        `Classement : **${objets.map((o) => `${o.nom} (${MOT(o)})`).join(', ')}**.`,
+        'Repère les métaux : ils sont généralement conducteurs.',
+        'Place le verre, la porcelaine, le mica et la bakélite chez les isolants.',
+        `Vérifie : **${objets.map((o) => `${o.nom} : ${MOT(o)}`).join(' ; ')}**.`,
       ],
       targetSeconds: 60,
     };
@@ -195,7 +215,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         ['conducteur', 'Un conducteur fait le contraire : le courant le parcourt.'],
         ['un conducteur', 'Un conducteur fait le contraire : le courant le parcourt.'],
       ],
-      why: 'Un isolant bloque le courant.',
+      etapes: ['Cherche le matériau qui bloque le courant.', 'Pense au verre : le courant ne le traverse pas.'],
       reponse: 'un isolant',
     },
     {
@@ -205,17 +225,22 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         ['isolant', 'Un isolant fait le contraire : il bloque le courant.'],
         ['un isolant', 'Un isolant fait le contraire : il bloque le courant.'],
       ],
-      why: 'Un conducteur laisse passer le courant.',
+      etapes: ['Cherche le matériau qui laisse passer le courant.', 'Pense au cuivre d’un fil électrique.'],
       reponse: 'un conducteur',
     },
     {
       prompt: 'Comment s’appelle l’enveloppe isolante qui entoure un fil électrique ?',
       bon: ['gaine', 'la gaine', 'une gaine', 'gaine isolante', 'la gaine isolante', 'une gaine isolante'],
       faux: [
-        ['isolateur', 'Un isolateur est une pièce qui soutient un conducteur ; l’enveloppe du fil est la gaine.'],
+        ['isolateur', 'Un isolateur est une pièce qui isole un conducteur. L’enveloppe du fil porte un autre nom.'],
+        ['isolant', 'Oui, elle isole ! Cherche maintenant le nom précis de cette enveloppe.'],
+        ['un isolant', 'Oui, elle isole ! Cherche maintenant le nom précis de cette enveloppe.'],
         ['pile', 'La pile fournit l’énergie électrique ; ce n’est pas une enveloppe.'],
       ],
-      why: 'La gaine empêche de toucher directement le métal du fil.',
+      etapes: [
+        'Imagine un fil électrique : regarde ce qui couvre le métal.',
+        'Retiens que cette enveloppe est isolante.',
+      ],
       reponse: 'la gaine',
     },
   ] as const);
@@ -225,7 +250,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Pense à ce que le courant peut, ou ne peut pas, traverser.',
-    steps: [q.why, `C’est **${q.reponse}**.`],
+    steps: [...q.etapes, `Écris : **${q.reponse}**.`],
     targetSeconds: 30,
   };
 };
@@ -245,7 +270,8 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ...objets.map((o, i) => `Essai ${i + 1} : ${o.nom}.`),
     ],
   };
-  if (rng.int(0, 1) === 0) {
+  const essais = (conduit: boolean) => objets.flatMap((o, i) => (o.conducteur === conduit ? [i + 1] : []));
+  if (rng.int(0, 1) === 0 || nbOui === 2) {
     return {
       prompt: 'Lis le compte rendu. Dans combien d’essais la lampe s’allume-t-elle ?',
       figure,
@@ -256,37 +282,34 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'La lampe brille quand l’objet est conducteur. Cherche les métaux.',
       steps: [
-        'La lampe s’allume si le courant traverse l’objet : il faut un conducteur.',
-        `Conducteurs : ${objets
-          .filter((o) => o.conducteur)
-          .map((o) => o.nom)
-          .join(', ')}.`,
-        `Elle s’allume dans **${nbOui}** ${nbOui > 1 ? 'essais' : 'essai'}.`,
+        'Cherche les objets conducteurs dans le compte rendu.',
+        `Garde les essais avec un métal : ${essais(true).join(', ')}.`,
+        `Compte-les : la réponse est **${nbOui}**.`,
       ],
       targetSeconds: 60,
     };
   }
-  const cible = rng.int(0, objets.length - 1);
-  const o = objets[cible] ?? rng.pick(TOUS);
-  const bon = `la lampe ${o.conducteur ? 's’allume' : 'reste éteinte'}, car l’objet est ${MOT(o)}`;
-  const { answer, traps: tr } = choice(rng, bon, [
-    {
-      label: `la lampe ${o.conducteur ? 'reste éteinte' : 's’allume'}, car l’objet est ${AUTRE(o)}`,
-      why: o.why,
-    },
-    {
-      label: `la lampe ${o.conducteur ? 'reste éteinte' : 's’allume'}, car l’objet est ${MOT(o)}`,
-      why: `La conclusion ne suit pas : un objet ${MOT(o)} ${o.conducteur ? 'laisse passer' : 'bloque'} le courant.`,
-    },
-  ]);
+  // Un seul essai diffère des trois autres : le trouver.
+  const conduit = nbOui === 1;
+  const numero = essais(conduit)[0] ?? 1;
+  const intrus = objets[numero - 1] ?? rng.pick(TOUS);
+  const etat = conduit ? 's’allume' : 'reste éteinte';
+  const autreEtat = conduit ? 'la lampe reste éteinte' : 'la lampe s’allume';
   return {
-    prompt: `Lis le compte rendu. Que prévois-tu à l’essai ${cible + 1} ?`,
+    prompt: `Lis le compte rendu. Dans un seul essai, la lampe ${etat}. Écris le numéro de cet essai.`,
     figure,
-    answer,
-    traps: tr,
-    hint: 'Retrouve l’objet de cet essai, puis son matériau.',
-    steps: [`À cet essai, on place ${o.nom}.`, o.why, `**${maj(bon)}**.`],
-    targetSeconds: 55,
+    answer: num(numero),
+    traps: traps(r(numero), [
+      [numero === 1 ? 2 : 1, `Dans cet essai, ${autreEtat}. Regarde la matière de l’objet.`],
+      [numero === 4 ? 3 : 4, `Dans cet essai, ${autreEtat}. Compare les quatre matières.`],
+    ]),
+    hint: 'Trie les objets : métal ou isolant ? Un seul est différent.',
+    steps: [
+      'Regarde la matière de chaque essai.',
+      `Trouve le seul objet ${MOT(intrus)} : ${intrus.nom}.`,
+      `Écris son numéro d’essai : **${numero}**.`,
+    ],
+    targetSeconds: 60,
   };
 };
 
@@ -296,13 +319,22 @@ export const conducteurs: Skill = {
   id: 'p6-conducteurs-isolants',
   title: 'Conducteurs et isolants',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Il existe des isolateurs en porcelaine, qui servent à isoler du sol.',
+      source: 'cnrtl-isolateur',
+      citation: 'isolé du sol par des isolateurs en porcelaine',
+    },
+  ],
   lesson: {
     memo: [
-      'Un **conducteur** peut être parcouru par le courant électrique : le cuivre, le fer, l’aluminium et l’argent sont des métaux, généralement bons conducteurs.',
-      'Un **isolant** s’oppose au passage du courant : le verre, la porcelaine ou la **gaine** en plastique d’un fil. Dans un circuit, la lampe ne brille que si l’objet testé conduit.',
+      'Un **conducteur** laisse passer le courant, comme le cuivre ou le fer.',
+      'Un **isolant** le bloque, comme le verre ou la **gaine** d’un fil.',
+      'Dans un circuit, la lampe brille seulement si l’objet testé est conducteur.',
     ],
-    source: `${PROGRAMME} : « comparer et trier différents matériaux sur la base de leurs propriétés physiques (conductivité thermique ou électrique, capacité à interagir avec un aimant) ». Académie française : conducteur, « Susceptible d’être parcouru par le courant électrique ou de transférer la chaleur » ; métal, « généralement bon conducteur de la chaleur et de l’électricité. Le fer, le cuivre […] sont des métaux » ; isoler, « séparer par un isolant des conducteurs ». CNRTL : isolant, « Corps, matériau qui s’oppose au passage du courant électrique » ; « Le verre est considéré depuis longtemps comme un bon diélectrique » ; isolateurs « en porcelaine » ; mica, « isolantes » ; bakélite, « matière plastique, utilisée comme isolant » ; gaine, « Enveloppe isolante d’un fil, d’un câble » ; aluminium, « Métal blanc, très léger ».`,
+    source: `${PROGRAMME} : « comparer et trier différents matériaux sur la base de leurs propriétés physiques (conductivité thermique ou électrique, capacité à interagir avec un aimant) ». Académie française : conducteur, « Susceptible d’être parcouru par le courant électrique ou de transférer la chaleur » ; métal, « généralement bon conducteur de la chaleur et de l’électricité. Le fer, le cuivre […] sont des métaux » ; isoler, « séparer par un isolant des conducteurs ». CNRTL : isolant, « Corps, matériau qui s’oppose au passage du courant électrique » ; « Le verre est considéré depuis longtemps comme un bon diélectrique » ; isolateurs « en porcelaine » ; mica, « isolantes » ; bakélite, « matière plastique, utilisée comme isolant » ; gaine, « Enveloppe isolante d’un fil, d’un câble » ; aluminium, « Métal blanc, très léger » ; pile, « fournit de l’énergie électrique à partir de l’énergie chimique » ; récepteur, « convertissent l’énergie électrique […] en une autre forme d’énergie, lumineuse, thermique, mécanique ou chimique ».`,
     sources: [
       PROGRAMME,
       'academie-conducteur',
@@ -316,6 +348,8 @@ export const conducteurs: Skill = {
       'cnrtl-bakelite',
       'cnrtl-gaine',
       'cnrtl-aluminium',
+      'academie-pile',
+      'academie-recepteur',
     ],
   },
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
