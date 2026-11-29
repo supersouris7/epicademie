@@ -516,7 +516,6 @@ export const SOURCES: readonly Source[] = [
   // Définitions relevées pour la repasse du lot em-cm1-02.
   academie('charte', 'charte'),
   academie('civilite', 'civilité'),
-  tlfi('source', 'source', 'source'),
   tlfi('emetteur', 'émetteur', '%C3%A9metteur'),
   tlfi('recepteur', 'récepteur', 'r%C3%A9cepteur'),
   tlfi('alerter', 'alerter', 'alerter'),
