@@ -1803,6 +1803,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: '« long » donne « longueur ».',
   },
   {
+    id: 'schema',
+    word: 'schéma',
+    forms: ['schémas'],
+    definition: 'Un dessin simple qui montre comment une chose est faite ou fonctionne.',
+    example: 'Un schéma montre les parties d’un volcan.',
+  },
+  {
     id: 'interpreter',
     word: 'interpréter',
     forms: ['interprétation', 'interprétations'],
