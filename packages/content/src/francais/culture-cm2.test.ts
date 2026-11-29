@@ -150,6 +150,21 @@ describe('données', () => {
       }
   });
 
+  it('aucune réponse acceptée n’apparaît dans le titre du document', () => {
+    // Mots sans accents ni marque du pluriel : « humain » dans le titre trahit « humains ».
+    const mots = (t: string) =>
+      ` ${t
+        .normalize('NFD')
+        .replace(/\p{M}/gu, '')
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter(Boolean)
+        .map((m) => m.replace(/s$/, ''))
+        .join(' ')} `;
+    for (const s of banques.flatMap((b) => [...b.ecrire, ...b.pieges]))
+      for (const reponse of s.accepted) expect(mots(s.titre), `${s.titre} : ${reponse}`).not.toContain(mots(reponse));
+  });
+
   it('textes longs : trois propositions distinctes ; expressions citées présentes dans le texte', () => {
     for (const t of banques.flatMap((b) => b.longs))
       for (const x of t.trous) {

@@ -733,10 +733,13 @@ const BANQUE_THEATRE: Banque = {
       ['le narrateur', 'Ici, chaque personnage parle lui-même.'],
     ),
     sa(
-      ['Le découpage', 'ACTE II', 'Scène 1', 'Scène 2', 'Scène 3'],
-      'Comment appelle-t-on les trois parties de cet acte ? (un mot)',
+      ['Le découpage', 'ACTE II', 'Il est découpé en trois petites parties.'],
+      'Comment appelle-t-on les trois parties de cet acte ? (un mot qui commence par « s »)',
       ['scènes', 'des scènes', 'les scènes', 'scène'],
-      ['Lis les titres rangés sous « ACTE II ».', 'Retiens qu’un acte est découpé en scènes.'],
+      [
+        'Lis la phrase sous « ACTE II » : cet acte a trois petites parties.',
+        'Retiens qu’un acte est découpé en scènes.',
+      ],
       ['actes', 'L’acte est la grande partie qui contient les trois autres.'],
       ['répliques', 'Une réplique est une prise de parole.'],
     ),
@@ -1020,7 +1023,7 @@ const BANQUE_POESIE: Banque = {
   pieges: [
     sa(
       [
-        'Rimes suivies',
+        'Au bord de la mer',
         'Le vent siffle sur la mer (A)',
         'Il fait froid, c’est l’hiver (A)',
         'Un marin tient la barre (B)',
@@ -1034,7 +1037,7 @@ const BANQUE_POESIE: Banque = {
     ),
     sa(
       [
-        'Rimes alternées',
+        'La rivière',
         'La rivière court au matin (A)',
         'Sous le grand pont de pierre (B)',
         'Elle salue le vieux moulin (A)',
@@ -1051,7 +1054,7 @@ const BANQUE_POESIE: Banque = {
     ),
     sa(
       [
-        'Rimes qui entourent',
+        'Le hibou',
         'Le hibou veille dans le soir (A)',
         'Il fixe la lune ronde (B)',
         'Qui doucement luit sur le monde (B)',
@@ -1336,17 +1339,17 @@ const BANQUE_FABLE: Banque = {
         'Une nuit, la neige cache sa réserve.',
         'Ses voisins, qu’il avait ignorés, ne viennent pas l’aider.',
       ],
-      'Complète la morale avec « aide », « neige » ou « noisettes » : « Qui ne partage rien ne reçoit pas d’… »',
-      ['aide', 'l’aide', 'd’aide'],
+      'Complète la morale avec « aide », « neige » ou « nuit » : « Qui ne partage rien reste sans … »',
+      ['aide', 'sans aide'],
       [
         'Regarde ce que les voisins refusent à la fin.',
         'Remarque « ne viennent pas l’aider » : il ne reçoit aucun secours.',
       ],
-      ['noisettes', 'L’écureuil avait déjà des noisettes. La leçon parle de ce qu’on lui refuse.'],
+      ['nuit', 'La nuit dit seulement quand la neige arrive. La leçon parle de ce que les voisins refusent.'],
       ['neige', 'La neige tombe pour tous : ce n’est pas la conséquence de son égoïsme.'],
     ),
     sa(
-      ['Animal ou humain ?', 'Dans une fable, un loup parle, raisonne et ruse.'],
+      ['Le loup rusé', 'Dans une fable, un loup parle, raisonne et ruse.'],
       'Les animaux des fables se comportent comme des… (un mot)',
       [
         'humains',
@@ -1592,7 +1595,7 @@ const BANQUE_CONTE: Banque = {
       ['reine', 'Une reine règne : le texte parle d’un pouvoir magique.'],
     ),
     sa(
-      ['La transformation', 'La citrouille se change en carrosse.'],
+      ['La citrouille', 'La citrouille se change en carrosse.'],
       'Comment s’appelle ce changement magique ? (un mot)',
       ['métamorphose', 'une métamorphose', 'la métamorphose', 'transformation', 'une transformation'],
       ['Regarde la citrouille avant et après.', 'Retiens qu’un changement de forme magique est une métamorphose.'],
@@ -1668,15 +1671,15 @@ const BANQUE_CONTE: Banque = {
       ['ogre', 'L’ogre est un géant de conte.'],
     ),
     sa(
-      ['Le sort', 'Depuis le sortilège, le roi est devenu un chêne.', 'Seule une larme pourra lui rendre sa forme.'],
-      'Comment appelle-t-on ce que subit le roi ? (un mot)',
+      ['Le roi', 'Depuis le sortilège, le roi est devenu un chêne.', 'Seule une larme pourra lui rendre sa forme.'],
+      'Le roi change de forme. Comment s’appelle ce changement magique ? (un mot)',
       ['métamorphose', 'une métamorphose', 'la métamorphose', 'transformation', 'une transformation'],
       ['Regarde ce que le sortilège fait au roi.', 'Retiens qu’un changement de forme magique est une métamorphose.'],
       ['rime', 'La rime concerne les sons des vers.'],
       ['morale', 'La morale est une leçon.'],
     ),
     sa(
-      ['Le merveilleux', 'Dans un conte, des fées, des sorts et des animaux parlants surgissent.'],
+      ['Les indices', 'Dans un conte, des fées, des sorts et des animaux parlants surgissent.'],
       'Tous ces éléments surnaturels forment le… (un mot qui commence par « m »)',
       ['merveilleux', 'le merveilleux'],
       [
