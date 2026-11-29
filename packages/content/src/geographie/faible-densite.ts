@@ -440,7 +440,7 @@ const fortesContraintes: Notion = {
           src: EDUSCOL,
         },
         {
-          q: 'Les visiteurs voient un paysage à admirer. Comment appelle-t-on l’image qu’une personne se fait d’un lieu ?',
+          q: 'Les visiteurs voient un paysage à admirer. Quel nom, commençant par « r », désigne l’image qu’on se fait d’un lieu ?',
           accepted: ecritures('une représentation', 'la représentation', 'des représentations', 'les représentations'),
           traps: [
             { text: 'adaptation', why: 'L’adaptation est une réponse à une gêne, pas une image.' },
@@ -493,6 +493,11 @@ const fortesContraintes: Notion = {
             'à protéger',
             'la protéger',
             'la préserver',
+            'à préserver',
+            'à conserver',
+            'garder',
+            'la garder',
+            'la conserver',
           ),
           traps: [
             { text: 'exploiter', why: 'Exploiter, c’est ce que veut faire l’entreprise avec le bois.' },
@@ -501,7 +506,7 @@ const fortesContraintes: Notion = {
           indice: 'Pense à ce que veut éviter l’association.',
           bulles: [
             'Relis la deuxième ligne : oppose les deux projets.',
-            'Écris le verbe qui veut dire garder la forêt à l’abri.',
+            'Écris le verbe qui veut dire mettre la forêt à l’abri.',
           ],
           quote: E_BIODIVERSITE,
           explain: 'Réserves et parcs naturels servent à protéger.',
@@ -514,6 +519,7 @@ const fortesContraintes: Notion = {
             'une biodiversité',
             'la diversité biologique',
             'la diversité du vivant',
+            'la diversité des espèces',
           ),
           traps: [
             { text: 'densité', why: 'La densité compte des habitants sur une surface.' },
@@ -539,6 +545,8 @@ const fortesContraintes: Notion = {
             'un conflit d’acteurs',
             'un conflit d’usages et d’acteurs',
             'des conflits',
+            'une confrontation',
+            'la confrontation',
           ),
           traps: [
             { text: 'accord', why: 'Ils ne sont pas d’accord : leurs projets s’opposent.' },
@@ -587,6 +595,8 @@ const fortesContraintes: Notion = {
             'les matières premières',
             'une matière première',
             'la matière première',
+            'des ressources minières',
+            'les ressources minières',
           ),
           traps: [
             { text: 'produits agricoles', why: 'Les produits agricoles viennent des champs et des élevages.' },
@@ -877,6 +887,10 @@ const espacesAgricoles: Notion = {
         'la céréalière',
         'un agriculteur céréalier',
         'une agricultrice céréalière',
+        'un céréaliculteur',
+        'le céréaliculteur',
+        'une céréalicultrice',
+        'la céréalicultrice',
       ),
       traps: [
         { text: 'éleveur', why: 'L’éleveur élève des animaux.' },
@@ -904,6 +918,8 @@ const espacesAgricoles: Notion = {
         'un herbage',
         'un alpage',
         'l’alpage',
+        'un pacage',
+        'le pacage',
       ),
       traps: [
         { text: 'oasis', why: 'Une oasis est un lieu de végétation dans un désert.' },
@@ -930,7 +946,7 @@ const espacesAgricoles: Notion = {
       qs: [],
       ecrire: [
         {
-          q: 'Le blé part par le train vers un port. Quel mot de géographie désigne ces circulations de marchandises ?',
+          q: 'Le blé part par le train vers un port. Quel mot de géographie, commençant par « f », désigne ces circulations de marchandises ?',
           accepted: ecritures('les flux', 'un flux', 'le flux', 'des flux'),
           traps: [
             { text: 'densité', why: 'La densité compte des habitants sur une surface.' },
@@ -953,6 +969,10 @@ const espacesAgricoles: Notion = {
             'un céréalier',
             'le céréalier',
             'une agricultrice céréalière',
+            'un céréaliculteur',
+            'le céréaliculteur',
+            'une céréalicultrice',
+            'la céréalicultrice',
           ),
           traps: [
             { text: 'éleveuse', why: 'Une éleveuse élève des animaux.' },
@@ -995,7 +1015,7 @@ const espacesAgricoles: Notion = {
       qs: [],
       ecrire: [
         {
-          q: 'Les familles cultivent d’abord pour manger. Quel adjectif qualifie cette agriculture ?',
+          q: 'Les familles cultivent d’abord pour manger. Quel adjectif, commençant par « v », qualifie cette agriculture ?',
           accepted: ecritures('vivrière', 'vivrier'),
           traps: [
             { text: 'céréalière', why: 'Le mil est une céréale. La question porte sur le but : se nourrir.' },
@@ -1119,6 +1139,7 @@ const habiterRural: Notion = {
         '.',
         ['intermédiaire', 'intermediaire'],
       ],
+      choix: ['intermédiaire', 'maximale', 'nulle', 'inconnue'],
       indice: 'L’Insee range les communes selon leur peuplement.',
       bulles: [
         'Compte les trois sortes de communes, de la plus peuplée à la moins peuplée.',
@@ -1333,7 +1354,17 @@ const habiterRural: Notion = {
       ecrire: [
         {
           q: 'Le village B perd des habitants et son école. Quel nom désigne ce recul d’un espace rural ?',
-          accepted: ecritures('la déprise', 'une déprise', 'en déprise', 'le déclin', 'un déclin'),
+          accepted: ecritures(
+            'la déprise',
+            'une déprise',
+            'en déprise',
+            'le déclin',
+            'un déclin',
+            'la désertification',
+            'une désertification',
+            'le dépeuplement',
+            'un dépeuplement',
+          ),
           traps: [
             { text: 'croissance', why: 'La croissance est une hausse. Le village B perd des habitants.' },
             { text: 'étalement urbain', why: 'L’étalement urbain est l’extension d’une ville.' },
@@ -1416,6 +1447,10 @@ const habiterRural: Notion = {
             'une maison secondaire',
             'des maisons de vacances',
             'une maison de vacances',
+            'des logements secondaires',
+            'les logements secondaires',
+            'un logement secondaire',
+            'le logement secondaire',
           ),
           traps: [
             { text: 'résidences principales', why: 'La résidence principale sert toute l’année.' },
@@ -1482,7 +1517,7 @@ const vocabulaire: Notion = {
         { label: 'une forêt de climat froid', why: 'Une végétation froide a un autre nom, comme la toundra.' },
         { label: 'le nombre d’habitants par km²', why: 'Ce nombre est la densité.' },
       ],
-      gap: ['L’', ' est l’espace habité par l’humanité.', ['écoumène', 'ecoumene']],
+      gap: ['L’', ' est l’espace habité par l’humanité.', ['écoumène', 'ecoumene', 'œkoumène', 'oekoumène']],
       indice: 'Pense à toutes les terres où vivent des personnes.',
       bulles: [
         'Regarde une carte du monde : repère où vivent des personnes.',
@@ -1665,7 +1700,7 @@ const vocabulaire: Notion = {
           src: 'cnrtl-oasis',
         },
         {
-          q: 'Les éleveurs de passage n’ont pas de maison fixe. Quel adjectif les qualifie ?',
+          q: 'Les éleveurs de passage n’ont pas de maison fixe. Quel adjectif, commençant par « n », les qualifie ?',
           accepted: ecritures('nomades', 'nomade'),
           traps: [
             { text: 'sédentaires', why: 'Les sédentaires restent au même endroit.' },

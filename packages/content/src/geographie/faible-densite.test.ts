@@ -153,6 +153,41 @@ describe('géographie 6e — Habiter un espace de faible densité', () => {
       );
     });
 
+    it('accepte les synonymes justes et impose l’initiale quand plusieurs mots conviennent', () => {
+      const question = (debut: string) => {
+        const trouvees = NOTIONS.flatMap(ecrites).filter((l) => l.q.includes(debut));
+        expect(trouvees.length, debut).toBeGreaterThan(0);
+        return trouvees;
+      };
+      const attendues: readonly (readonly [string, readonly string[]])[] = [
+        ['à quoi sert cette réserve', ['à préserver', 'à conserver', 'garder', 'la garder', 'la conserver']],
+        ['cette variété des êtres vivants', ['la diversité des espèces']],
+        ['désigne cette opposition', ['une confrontation']],
+        ['ces produits à transformer', ['ressources minières']],
+        ['produit des céréales', ['un céréaliculteur', 'une céréalicultrice', 'cerealiculteur']],
+        ['qui produit des céréales', ['la céréalicultrice']],
+        ['nourrit le bétail sur place', ['pacage']],
+        ['ce recul d’un espace rural', ['la désertification', 'le dépeuplement', 'depeuplement']],
+        ['appelle-t-on ces logements', ['logements secondaires']],
+      ];
+      for (const [debut, reponses] of attendues) {
+        for (const l of question(debut)) {
+          for (const r of reponses) expect(juge(l.accepted, r), `${l.q} ${r}`).toBe(true);
+        }
+      }
+      const initiales = [
+        ['l’image qu’on se fait', 'r'],
+        ['qualifie cette agriculture', 'v'],
+        ['ces circulations de marchandises', 'f'],
+        ['Les éleveurs de passage', 'n'],
+      ] as const;
+      for (const [debut, lettre] of initiales) {
+        for (const l of question(debut)) expect(l.q).toContain(`commençant par « ${lettre} »`);
+      }
+      const trou = NOTIONS.flatMap((n) => n.faits).find((f) => f.gap[1] === ' est l’espace habité par l’humanité.');
+      expect(trou?.gap[2]).toEqual(expect.arrayContaining(['œkoumène', 'oekoumène']));
+    });
+
     it('propose au moins quatre mots dans chaque trou à liste, dont la réponse', () => {
       for (const n of NOTIONS) {
         for (const f of n.faits) {
