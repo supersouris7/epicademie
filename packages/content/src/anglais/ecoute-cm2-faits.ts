@@ -38,7 +38,7 @@ export const FESTIVALS: readonly Festival[] = [
   },
   {
     en: 'Bonfire Night',
-    alt: ['Guy Fawkes Night', 'Fireworks Night'],
+    alt: ['Guy Fawkes Night', 'Fireworks Night', 'Firework Night'],
     date: '5 novembre',
     day: 5,
     month: 'November',

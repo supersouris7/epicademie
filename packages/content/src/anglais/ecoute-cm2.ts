@@ -154,8 +154,13 @@ function readTime(t: Time): string[] {
   if (t.m === 0) return ['Retiens : « o’clock » veut dire heure pile.'];
   if (t.m === 30)
     return ['Retiens : « half past » veut dire « et demie ».', `Pars de ${t.h} h, puis ajoute 30 minutes.`];
-  if (t.m < 30) return ['Retiens : « past » veut dire « après ».', `Pars de ${t.h} h, puis ajoute ${t.m} minutes.`];
-  return ['Retiens : « to » veut dire « avant ».', `Pars de ${next(t.h)} h, puis recule de ${60 - t.m} minutes.`];
+  const quarter = t.m === 15 || t.m === 45 ? ' « quarter » veut dire 15.' : '';
+  if (t.m < 30)
+    return [`Retiens : « past » veut dire « après ».${quarter}`, `Pars de ${t.h} h, puis ajoute ${t.m} minutes.`];
+  return [
+    `Retiens : « to » veut dire « avant ».${quarter}`,
+    `Pars de ${next(t.h)} h, puis recule de ${60 - t.m} minutes.`,
+  ];
 }
 
 /** Niveaux 1 et 2 : entendre l'heure, la choisir parmi 3 ou 4 horloges. */
@@ -244,7 +249,7 @@ function timeSay(rng: Rng): QuestionDraft {
           },
         ];
   return {
-    prompt: `L’horloge affiche ${digital(t)}. Écris cette heure en anglais, avec « past » ou « to ».`,
+    prompt: `L’horloge affiche ${digital(t)}. Écris cette heure en anglais, en lettres, avec « past » ou « to ».`,
     answer: { kind: 'text', accepted: timeForms(t) },
     traps: wrong.filter((w) => !timeForms(t).includes(w.text)),
     hint: 'Les minutes sont-elles avant ou après la demie ? Avant : « past ». Après : « to » et l’heure suivante.',
@@ -252,12 +257,13 @@ function timeSay(rng: Rng): QuestionDraft {
       t.m < 30
         ? [
             `Regarde les minutes : ${t.m}, c’est avant la demie.`,
-            `Choisis « past », puis l’heure : ${hourWord(t.h)}.`,
+            `Trouve les minutes en anglais : « ${minuteWord(t.m)} ».`,
+            `Ajoute « past », puis l’heure : ${hourWord(t.h)}.`,
             `Écris **${said}**.`,
           ]
         : [
             `Regarde les minutes : ${t.m}, c’est après la demie.`,
-            `Compte les minutes avant ${next(t.h)} h : ${60 - t.m}.`,
+            `Compte les minutes avant ${next(t.h)} h : ${60 - t.m}, « ${minuteWord(60 - t.m)} ».`,
             `Ajoute « to », puis l’heure qui arrive : ${hourWord(next(t.h))}.`,
             `Écris **${said}**.`,
           ],
@@ -286,7 +292,7 @@ function timeDialogue(rng: Rng): QuestionDraft {
   const question =
     kind === 'start' ? `À quelle heure commence ${s.event} ?` : 'À quelle heure les amis se retrouvent-ils ?';
   const near = timeTraps(good)[0];
-  const { answer, traps } = choice(rng, digital(good), [
+  const wrong = [
     {
       label: digital(other),
       why:
@@ -296,7 +302,13 @@ function timeDialogue(rng: Rng): QuestionDraft {
     },
     ...(near ? [{ label: digital(near.t), why: near.why }] : []),
     { label: digital({ h: next(good.h), m: good.m }), why: 'Repère bien le nombre de l’heure.' },
-  ]);
+    { label: digital({ h: prev(good.h), m: good.m }), why: 'Repère bien le nombre de l’heure.' },
+  ];
+  // Trois pièges différents : deux calculs peuvent donner la même heure.
+  const distinct = wrong.filter(
+    (w, k) => w.label !== digital(good) && wrong.findIndex((x) => x.label === w.label) === k,
+  );
+  const { answer, traps } = choice(rng, digital(good), distinct.slice(0, 3));
   const read = rng.int(0, 2) === 0;
   return {
     prompt: read
@@ -355,7 +367,12 @@ const priceForms = (p: Price): string[] => {
   const d = p.pence === 0 ? [`${p.pounds}`, `${p.pounds}.00`, `${p.pounds},00`] : [];
   const n = [`${p.pounds}.${pad(p.pence)}`, `${p.pounds},${pad(p.pence)}`, ...d];
   const split =
-    p.pence === 0 ? [] : ['£', ' £ ', ' pounds ', ' livres '].map((unit) => `${p.pounds}${unit}${pad(p.pence)}`);
+    p.pence === 0
+      ? []
+      : [
+          ...['£', ' £ ', ' pounds ', ' livres '].map((unit) => `${p.pounds}${unit}${pad(p.pence)}`),
+          ...['pounds', 'pounds and', 'livres', 'livres et'].map((u) => `${p.pounds} ${u} ${pad(p.pence)} pence`),
+        ];
   return [...n.flatMap((x) => [x, `£${x}`, `£ ${x}`, `${x}£`, `${x} £`, `${x} pounds`, `${x} livres`]), ...split];
 };
 /** Le prix dit en toutes lettres (version lue : la réponse en chiffres n'est pas à recopier). */
@@ -382,7 +399,7 @@ function priceTraps(p: Price): { p: Price; why: string }[] {
     },
     {
       p: { pounds: p.pounds + 10, pence: p.pence },
-      why: `« ${hourWord(p.pounds)} » = ${p.pounds}. Treize, quatorze… finissent par -teen.`,
+      why: `« ${hourWord(p.pounds)} » = ${p.pounds}. Les nombres de 13 à 19 finissent par -teen.`,
     },
     {
       p: { pounds: p.pence / 10, pence: p.pounds * 10 },
@@ -557,7 +574,7 @@ function priceDateRecognise(rng: Rng): QuestionDraft {
   const { answer, traps } = choice(rng, dateFr(d, m), [
     { label: dateFr(twinD, m), why: `${ord(d)} et ${ord(twinD)} se ressemblent : repère bien tout le nombre.` },
     { label: dateFr(d, twinM), why: `« ${twinM} » = ${monthFr(twinM)} : ce n’est pas le mois de la phrase.` },
-    { label: dateFr(twinD, twinM), why: 'Le jour et le mois sont faux.' },
+    { label: dateFr(twinD, twinM), why: 'Vérifie le jour, puis le mois.' },
   ]);
   const said = `The ${eventEn(s.event)} is on the ${ord(d)} of ${m}.`;
   return {
@@ -662,7 +679,7 @@ function dateWrite(rng: Rng): QuestionDraft {
   );
   const wrongSuffix = d >= 11 && d <= 13 ? `${d}${['st', 'nd', 'rd'][d - 11]}` : `${d}th`;
   return {
-    prompt: `Écris en anglais la date du ${dateFr(d, m)}, comme on la dit : « the … of … » (le jour en chiffres).`,
+    prompt: `Écris en anglais la date du ${dateFr(d, m)}, sous la forme « the … of … ». Garde le jour en chiffres, avec sa fin.`,
     answer: { kind: 'text', accepted },
     traps: [
       {
@@ -677,7 +694,9 @@ function dateWrite(rng: Rng): QuestionDraft {
     ],
     hint: 'Pense à la fin du nombre. Attention à 11, 12 et 13.',
     steps: [
-      `Regarde le jour : ${d}. Ajoute la bonne fin : ${o}.`,
+      d >= 11 && d <= 13
+        ? `Regarde le jour : ${d}. Les jours 11, 12 et 13 finissent par « th » : ${o}.`
+        : `Regarde le jour : ${d}. Il finit par ${d % 10} : écris ${o}.`,
       `Traduis le mois : « ${monthFr(m)} » devient « ${m} ».`,
       `Écris **the ${o} of ${m}**.`,
     ],
@@ -826,10 +845,10 @@ function dialogueQuestion(rng: Rng): QuestionDraft {
 
 /** Questions et réponses du dialogue (transcriptions du British Council) ; `say` : la réponse sans ponctuation. */
 const REPLIES = [
-  { q: 'How much is that?', a: 'That’s £8.37, please.', say: 'That’s £8.37' },
-  { q: 'What time is the film?', a: 'At eight o’clock.', say: 'At eight o’clock' },
-  { q: 'What’s your table number?', a: 'Table 3.', say: 'Table 3' },
-  { q: 'Would you like a drink?', a: 'Yes, an apple juice, please.', say: 'Yes, an apple juice' },
+  { q: 'How much is that?', a: 'That’s £8.37, please.', say: 'That’s £8.37', find: 'un prix' },
+  { q: 'What time is the film?', a: 'At eight o’clock.', say: 'At eight o’clock', find: 'une heure' },
+  { q: 'What’s your table number?', a: 'Table 3.', say: 'Table 3', find: 'un numéro de table' },
+  { q: 'Would you like a drink?', a: 'Yes, an apple juice, please.', say: 'Yes, an apple juice', find: 'une boisson' },
 ] as const;
 
 /** Niveau 2 : associer 3 questions et leurs réponses. */
@@ -845,8 +864,7 @@ function dialogueMatch(rng: Rng): QuestionDraft {
     answer: { kind: 'match', left, right, pairs: rows.map((r) => right.indexOf(r.a)) },
     hint: 'Cherche la réponse qui parle de la même chose que la question.',
     steps: [
-      'Lis chaque question jusqu’au bout.',
-      `Repère les mots importants : ${rows.map((r) => `« ${CUES[r.q]} »`).join(', ')}.`,
+      ...rows.map((r) => `Repère « ${CUES[r.q]} », puis cherche ${r.find}.`),
       `Associe **${rows.map((r) => `${CUES[r.q]} → ${r.say}`).join(' ; ')}**.`,
     ],
   };
@@ -909,7 +927,7 @@ function dialogueCloze(rng: Rng): QuestionDraft {
     },
     {
       before: 'Customer: Can I ',
-      words: ['have', 'get', 'order'],
+      words: ['have', 'get', 'order', 'buy'],
       after: ' a burger, please?',
       topic: 'commander',
       means: '« Can I… » sert à commander poliment au café.',
@@ -1056,7 +1074,11 @@ const shortDialogue: Skill = {
     sources: [...PROGRAMMES, 'bc-teens-cafe', 'bc-teens-cinema'],
   },
   sens: [
-    sens('usage', 'Écouter un court message t’aide à trouver l’information essentielle.', 'programme-c3-information'),
+    sens(
+      'usage',
+      'Dans un court message entendu en anglais, tu apprends à trouver l’essentiel.',
+      'programme-c3-information',
+    ),
   ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) return dialogueQuestion(rng);
@@ -1127,7 +1149,7 @@ function cultureRecognise(rng: Rng): QuestionDraft {
       prompt: `Que voit-on pour ${f.en} (${f.date}) ?`,
       answer,
       traps,
-      hint: 'Lis le nom de la fête. Écarte les images des autres fêtes.',
+      hint: 'Lis le nom de la fête. Écarte ce qui va avec les autres fêtes.',
       steps: [
         `Lis le nom de la fête : ${f.en}.`,
         `Retiens : pour cette fête, on voit ${f.custom}.`,
@@ -1205,10 +1227,14 @@ function cultureLetter(rng: Rng): QuestionDraft {
   ];
   const [fa, fb] = some(rng, FESTIVALS, 2) as [Festival, Festival];
   const [na, nb] = some(rng, ['Amy', 'Jack', 'Ella', 'Noah'], 2) as [string, string];
-  const lines = [
-    `${na}: I live in ${a.en}. My favourite festival is ${fa.en}.`,
-    `${nb}: I live in ${b.en}. I love ${fb.en}!`,
+  // La source cite Bonfire Night au Royaume-Uni : qui aime cette fête y habite.
+  const home = (f: Festival, own: string) => (f.en === 'Bonfire Night' ? 'the UK' : own);
+  const messages = [
+    `${na}: I live in ${home(fa, a.en)}. My favourite festival is ${fa.en}.`,
+    `${nb}: I live in ${home(fb, b.en)}. I love ${fb.en}!`,
   ];
+  // La personne demandée n'est pas toujours sur la première ligne.
+  const lines = rng.int(0, 1) === 0 ? messages : [...messages].reverse();
   const { answer, traps } = choice(rng, fa.date, [
     { label: fb.date, why: `C’est la date ${ofFestival(fb)}, la fête préférée ${de(nb)}.` },
     ...FESTIVALS.filter((x) => x !== fa && x !== fb).map((x) => ({
@@ -1238,7 +1264,7 @@ const culture: Skill = {
   version: 2,
   lesson: {
     memo: [
-      '**Pays anglophones** : Royaume-Uni, Irlande, Australie, Canada.',
+      '**Pays anglophones** : par exemple Royaume-Uni, Irlande, Australie, Canada.',
       'Retiens : Halloween, 31 octobre ; Bonfire Night, 5 novembre ; Christmas, 25 décembre.',
       'Pancake Day, jour des crêpes, tombe un mardi de février ou de mars.',
     ],

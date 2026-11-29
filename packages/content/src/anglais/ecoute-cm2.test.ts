@@ -118,7 +118,7 @@ describe('anglais cm2 : écouter et comprendre', () => {
   it('dialogue : « get » et « want » sont aussi acceptés', () => {
     const all = questions('acm2-dialogue', 4).flatMap((q) => (q.answer.kind === 'cloze' ? q.answer.blanks : []));
     const accepted = all.map((b) => (b.mode === 'text' ? b.accepted.join('/') : ''));
-    expect(accepted).toContain('have/get/order');
+    expect(accepted).toContain('have/get/order/buy');
     expect(accepted).toContain('like/want');
   });
 
