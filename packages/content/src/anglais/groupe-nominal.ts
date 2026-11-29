@@ -12,6 +12,7 @@ import {
   SIZES,
   THINGS,
   type Adjective,
+  type ArticleWord,
   type Noun,
   type PluralRule,
   type Thing,
@@ -44,10 +45,24 @@ const byRule = (...rules: PluralRule[]) => NOUNS.filter((n) => rules.includes(n.
 /** Noms demandés en saisie : « person » est écarté (voir les données). */
 const WRITABLE = NOUNS.filter((n) => n.one !== 'person');
 
-const pluralSteps = (n: Noun) => [
-  'Il y en a plusieurs : on cherche le pluriel.',
-  RULES[n.rule],
-  `Réponse : **${n.many}**`,
+/** Ce qu’il faut faire à la fin du mot, selon la règle. */
+const ending = (n: Noun) => {
+  if (n.rule === 'es') return `ajoute -es après -${/(ss|ch|sh|x|o)$/.exec(n.one)?.[1] ?? ''}`;
+  if (n.rule === 'ies') return 'remplace le y par -ies';
+  if (n.rule === 'irregulier') return 'ce mot change, retiens-le';
+  return /[aeiou]y$/.test(n.one) ? 'garde le y et ajoute -s' : 'ajoute -s à la fin';
+};
+const LOOK: Readonly<Record<Exclude<PluralRule, 'irregulier'>, string>> = {
+  s: 'Regarde la fin du mot.',
+  es: 'Repère les dernières lettres du mot.',
+  ies: 'Repère la consonne juste devant le y.',
+};
+const pluralSteps = (n: Noun, verb: 'Choisis' | 'Écris') => [
+  `Lis « ${n.one} » (${n.fr}). Imagine-en plusieurs.`,
+  n.rule === 'irregulier'
+    ? 'Cherche ce mot parmi les irréguliers. Il change au pluriel.'
+    : `${LOOK[n.rule]} Ensuite, ${ending(n)}.`,
+  `${verb} **${n.many}**.`,
 ];
 
 const pluralTraps = (n: Noun) => [
@@ -66,7 +81,7 @@ function pluralChoice(rng: Rng, n: Noun, count: 3 | 4): QuestionDraft {
     answer,
     traps,
     hint: 'Regarde les dernières lettres du mot. Que faut-il ajouter ?',
-    steps: pluralSteps(n),
+    steps: pluralSteps(n, 'Choisis'),
   };
 }
 
@@ -84,7 +99,7 @@ function pluralLevel5(rng: Rng): QuestionDraft {
     [4, 'four'],
   ] as const);
   return {
-    prompt: `${kid} décrit un dessin. Dans un 2e dessin, il y en a ${n} de chaque. Écris les mots au pluriel.`,
+    prompt: `${kid} décrit un dessin. Dans un 2e dessin, il y en a ${n} de chaque. Écris les mots au pluriel, dans l’ordre de la liste.`,
     figure: {
       kind: 'document',
       title: 'My picture',
@@ -98,8 +113,8 @@ function pluralLevel5(rng: Rng): QuestionDraft {
     },
     hint: 'Un mot après l’autre : regarde sa fin. Certains mots changent complètement.',
     steps: [
-      ...list.map((x) => `${x.one} → ${x.many} : ${RULES[x.rule]}`),
-      `Réponse : **${list.map((x) => x.many).join(', ')}**`,
+      ...list.map((x) => `Regarde « ${x.one} » : ${ending(x)}.`),
+      `Écris **${list.map((x) => x.many).join(', ')}**.`,
     ],
   };
 }
@@ -108,16 +123,24 @@ const plural: Skill = {
   id: 'acm2-pluriel',
   title: 'Le pluriel des noms',
   levels: 5,
-  version: 2,
+  version: 3,
   lesson: {
     memo: [
-      'Le **pluriel** : en général, ajoute -s (book → books). Après -s, -ch, -sh, -x, -o : -es (box → boxes).',
-      '**Consonne** + y : -ies (party → parties). **Voyelle** + y : juste -s (boy → boys).',
-      'Les **irréguliers** changent : man → men, woman → women, child → children, person → people, foot → feet.',
+      'Au **pluriel**, ajoute en général -s, même après **voyelle** + y (boy → boys).',
+      'Après -s, -ch, -sh, -x ou -o, ajoute -es (gas → gases).',
+      '**Consonne** + y donne -ies (country → countries) ; les **irréguliers** changent (foot → feet).',
     ],
     source: source('Règles : British Council, LearnEnglish, « Count nouns ».'),
     sources: ['cycle3-2020', 'bc-count-nouns'],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'En anglais, certains pluriels changent le mot : « foot » (pied) devient « feet ».',
+      source: 'bc-count-nouns',
+      citation: 'Some common nouns have irregular plurals: man>men woman>women child>children person>people foot>feet',
+    },
+  ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) return pluralChoice(rng, rng.pick(byRule('s')), 3);
     if (level === 2) return pluralChoice(rng, rng.pick(byRule('es', 'ies')), 4);
@@ -127,19 +150,18 @@ const plural: Skill = {
         prompt: `Écris le pluriel de « ${n.one} » (${n.fr}).`,
         answer: { kind: 'text', accepted: [n.many] },
         traps: pluralTraps(n),
-        hint: 'Regarde la fin du mot : un y ? un x, un ch, un sh, un o ?',
-        steps: pluralSteps(n),
+        hint: 'Regarde la fin du mot : un y, un s, un x, un o ?',
+        steps: pluralSteps(n, 'Écris'),
       };
     }
     if (level === 4) {
       if (rng.int(0, 2) === 0) {
         // Au moins deux irréguliers parmi les cinq paires.
-        const rows = rng.shuffle([
-          ...some(rng, byRule('irregulier'), 2),
-          rng.pick(byRule('s')),
-          rng.pick(byRule('es')),
-          rng.pick(byRule('ies')),
-        ]);
+        const irregulars = some(rng, byRule('irregulier'), 2);
+        const simple = rng.pick(byRule('s'));
+        const withEs = rng.pick(byRule('es'));
+        const withIes = rng.pick(byRule('ies'));
+        const rows = rng.shuffle([...irregulars, simple, withEs, withIes]);
         const left = rows.map((n) => n.one);
         const right = shuffledOther(
           rng,
@@ -150,19 +172,20 @@ const plural: Skill = {
           answer: { kind: 'match', left, right, pairs: rows.map((n) => right.indexOf(n.many)) },
           hint: 'Commence par les mots qui gardent presque la même forme. Les autres suivront.',
           steps: [
-            'Chaque nom a son pluriel.',
-            ...rows.map((n) => `${n.one} → ${n.many}`),
-            `Réponse : **${rows.map((n) => `${n.one} = ${n.many}`).join(' ; ')}**`,
+            `Commence par « ${simple.one} » et « ${withEs.one} » : cherche -s ou -es.`,
+            `Remplace le y de « ${withIes.one} » par -ies.`,
+            `Retiens les mots qui changent : ${irregulars.map((n) => `${n.one} → ${n.many}`).join(', ')}.`,
+            `Associe **${rows.map((n) => `${n.one} = ${n.many}`).join(' ; ')}**.`,
           ],
         };
       }
-      const n = rng.pick(WRITABLE.filter((x) => x.rule === 'irregulier' || x.rule === 'ies'));
+      const n = rng.pick(WRITABLE.filter((x) => x.rule === 'irregulier'));
       return {
         prompt: `Complète au pluriel : « I can see three … » (${n.one}).`,
         answer: { kind: 'text', accepted: [n.many] },
         traps: pluralTraps(n),
         hint: 'Ce mot suit-il la règle du -s ? Cherche s’il change de forme.',
-        steps: pluralSteps(n),
+        steps: pluralSteps(n, 'Écris'),
       };
     }
     return pluralLevel5(rng);
@@ -175,23 +198,39 @@ const SOUND: Readonly<Record<'a' | 'an', string>> = {
   an: '« an » va devant un son de voyelle.',
 };
 const otherArticle = (x: 'a' | 'an') => (x === 'a' ? 'an' : 'a');
+const soundOf = (x: 'a' | 'an') => (x === 'an' ? 'voyelle' : 'consonne');
+const listen = (w: ArticleWord) => `Écoute le début de « ${w.word} » : son de ${soundOf(w.article)}.`;
+/** Ce que l’élève écoute dans un cas qui piège. */
+const trickyListen = (w: ArticleWord) => {
+  if (w.word === 'hour') return 'Écoute : le h reste muet. Retiens un son de voyelle.';
+  if (w.word === 'university') return 'Écoute le début, comme « you ». Retiens un son de consonne.';
+  return `Écoute son premier son : une ${soundOf(w.article)}.`;
+};
 
 const articles: Skill = {
   id: 'acm2-articles',
   title: 'a, an et the',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Un **article** se place avant le nom. **a** et **an** veulent dire « un » ou « une », pour une seule chose.',
-      'Écoute le son qui suit : a pencil (son de **consonne**), an eraser (son de **voyelle**).',
-      'La première fois : a ou an. Quand tu en reparles : **the**. Exemple : I’ve got a car. The car is blue.',
+      'Un **article** précède le nom : la première fois, **a** ou **an** (« un », « une »).',
+      'Écoute le son qui suit : a teacher (son de **consonne**), an idea (son de **voyelle**).',
+      'Quand tu reparles de la chose, écris **the** : a bird → the bird.',
     ],
     source: source(
       'Règles : British Council, LearnEnglish Kids, « Articles » ; LearnEnglish, « The indefinite article ».',
     ),
-    sources: ['cycle3-2020', 'bck-articles', 'bc-indefinite-article'],
+    sources: ['cycle3-2020', 'bck-articles', 'bc-indefinite-article', 'bc-count-nouns'],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'En anglais, on choisit « a » ou « an » selon le son, pas selon l’écriture.',
+      source: 'bc-indefinite-article',
+      citation: 'Note that the choice of a or an depends on sound, not spelling.',
+    },
+  ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) {
       const w = rng.pick(ARTICLE_WORDS);
@@ -204,7 +243,7 @@ const articles: Skill = {
         answer,
         traps,
         hint: 'Dis le mot à voix haute. Quel est le tout premier son ?',
-        steps: [`« ${w.word} » : ${SOUND[w.article]}`, `Réponse : **${w.article} ${w.word}**`],
+        steps: [listen(w), `Retiens : ${SOUND[w.article]}`, `Choisis **${w.article} ${w.word}**.`],
       };
     }
     if (level === 2) {
@@ -221,11 +260,7 @@ const articles: Skill = {
         answer,
         traps,
         hint: 'Une seule chose : le nom a-t-il un s ? Puis écoute son premier son.',
-        steps: [
-          'Une seule chose : le nom reste au singulier.',
-          `« ${w.word} » : ${SOUND[w.article]}`,
-          `Réponse : **${w.article} ${w.word}**`,
-        ],
+        steps: ['Compte : une seule chose. Garde le nom sans s.', listen(w), `Choisis **${w.article} ${w.word}**.`],
       };
     }
     if (level === 3) {
@@ -241,9 +276,9 @@ const articles: Skill = {
         },
         hint: 'Pour chaque trou, dis le mot qui suit. Commence-t-il par un son de voyelle ?',
         steps: [
-          `« ${first.word} » : ${SOUND[first.article]}`,
-          `« ${second.word} » : ${SOUND[second.article]}`,
-          `Réponse : **${first.article} ${first.word}, ${second.article} ${second.word}**`,
+          listen(first),
+          listen(second),
+          `Écris **${first.article}** devant « ${first.word} », **${second.article}** devant « ${second.word} ».`,
         ],
       };
     }
@@ -258,7 +293,11 @@ const articles: Skill = {
           { text: 'the', why: '« the » veut dire « le » ou « la ». Ici, on demande « a » ou « an ».' },
         ],
         hint: 'Écoute le premier son juste après le trou. La première lettre peut te tromper.',
-        steps: [w.why, `Réponse : **${w.article} ${w.word}**`],
+        steps: [
+          `Regarde le mot juste après le trou : « ${w.word.split(' ')[0] ?? ''} ».`,
+          trickyListen(w),
+          `Écris **${w.article}** : « ${w.article} ${w.word} ».`,
+        ],
       };
     }
     const x = rng.pick(ARTICLE_WORDS.filter((w) => w.article === 'a'));
@@ -280,10 +319,10 @@ const articles: Skill = {
       },
       hint: 'La première fois ou la deuxième fois ? Regarde si le mot a déjà été dit.',
       steps: [
-        `La première fois : « ${first.article} ${first.word} » et « ${second.article} ${second.word} ».`,
-        `« ${first.word} » : ${SOUND[first.article]} « ${second.word} » : ${SOUND[second.article]}`,
-        `« ${back.word} » revient : on en a déjà parlé, donc « the ».`,
-        `Réponse : **${first.article}, ${second.article}, The**`,
+        'Repère les choses dites la première fois : utilise « a » ou « an ».',
+        `Écoute le début : « ${first.word} », ${soundOf(first.article)} ; « ${second.word} », ${soundOf(second.article)}.`,
+        `Repère « ${back.word} » : on en reparle, donc utilise « the ».`,
+        `Écris **${first.article}, ${second.article}, The**.`,
       ],
     };
   },
@@ -329,9 +368,9 @@ function demonstrativeChoice(rng: Rng, level: 1 | 2): QuestionDraft {
     traps,
     hint: 'Pose-toi deux questions : près ou loin ? Une seule chose ou plusieurs ?',
     steps: [
-      `« ${where} » : c’est ${near ? 'près' : 'loin'}. « ${thing} » : ${one ? 'une seule chose' : 'plusieurs choses'}.`,
-      MEANING[right],
-      `Réponse : **${cap(right)} ${thing}**`,
+      `Repère « ${where} » : c’est ${near ? 'près' : 'loin'}.`,
+      `Compte avec « ${thing} » : ${one ? 'une seule chose' : 'plusieurs choses'}.`,
+      `Choisis **${cap(right)}** : « ${cap(right)} ${thing} ».`,
     ],
   };
 }
@@ -353,8 +392,9 @@ function demonstrativeCloze(rng: Rng): QuestionDraft {
     },
     hint: '« here » veut dire « ici ». « over there » veut dire « là-bas ».',
     steps: [
-      '« here » (ici) va avec « this ». « over there » (là-bas) va avec « that ».',
-      `Réponse : **${cap(x ?? '')} ${a.one}, ${cap(y ?? '')} ${b.one}**`,
+      `Repère « ${place(nearFirst)} » après « ${a.one} » : utilise « ${x ?? ''} ».`,
+      `Repère « ${place(!nearFirst)} » après « ${b.one} » : utilise « ${y ?? ''} ».`,
+      `Écris **${cap(x ?? '')}, ${cap(y ?? '')}**.`,
     ],
   };
 }
@@ -371,12 +411,14 @@ function demonstrativeWrite(rng: Rng): QuestionDraft {
     traps: demonstrativeTraps(right),
     hint: 'Le nom est-il au singulier ou au pluriel ? Attention aux pluriels sans s. Puis : près ou loin ?',
     steps: [
-      `« ${thing} » : ${one ? 'un seul (singulier)' : 'plusieurs (pluriel)'}. C’est ${near ? 'près' : 'loin'}.`,
-      MEANING[right],
-      `Réponse : **${right} ${thing}**`,
+      `Regarde « ${thing} » : le nom est au ${one ? 'singulier' : 'pluriel'}.`,
+      `Repère « ${near ? 'here' : 'over there'} » : c’est ${near ? 'près' : 'loin'}.`,
+      `Écris **${right}** : « ${right} ${thing} ».`,
     ],
   };
 }
+
+const amount = (one: boolean) => (one ? 'une seule chose' : 'deux choses');
 
 function demonstrativeScene(rng: Rng): QuestionDraft {
   const [held, far] = some(rng, SHOWN.slice(0, 6), 2) as [(typeof SHOWN)[number], (typeof SHOWN)[number]];
@@ -412,9 +454,9 @@ function demonstrativeScene(rng: Rng): QuestionDraft {
     },
     hint: '« next to » = à côté de, « far from » = loin de. Pour chaque trou : près ou loin ? une ou plusieurs ?',
     steps: [
-      `« ${heldWord} » : juste à côté, tout près. ${MEANING[x]}`,
-      `« ${farWord} » : au fond du jardin, loin. ${MEANING[y]}`,
-      `Réponse : **${cap(x)} ${heldWord}, ${y} ${farWord}**`,
+      `Repère « ${heldWord} » : tout près, ${amount(heldOne)}. Utilise « ${x} ».`,
+      `Repère « ${farWord} » : loin, ${amount(farOne)}. Utilise « ${y} ».`,
+      `Écris **${cap(x)}, ${y}**.`,
     ],
   };
 }
@@ -423,18 +465,26 @@ const thisThat: Skill = {
   id: 'acm2-this-that',
   title: 'this et that',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Un **démonstratif** sert à montrer. **This** : une chose près de toi. **That** : une chose loin de toi.',
-      'Au pluriel, ils changent : **these** (près) et **those** (loin).',
-      'Exemple : This book here is mine. Those pens over there are yours.',
+      'Un **démonstratif** montre : **this** pour une chose près, **that** pour une chose loin.',
+      'Au pluriel, utilise **these** (près) et **those** (loin).',
+      'Regarde : that house over there (cette maison là-bas).',
     ],
     source: source(
       'Règles : British Council, LearnEnglish Kids, « This, that, these, those » ; LearnEnglish, « Demonstratives ».',
     ),
     sources: ['cycle3-2020', 'bck-this-that', 'bc-demonstratives'],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: '« This » et « these » t’aident à parler de ce qui est près de toi.',
+      source: 'bck-this-that',
+      citation: 'We can use this and these to talk about things near us.',
+    },
+  ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1 || level === 2) return demonstrativeChoice(rng, level);
     if (level === 3) return demonstrativeCloze(rng);
@@ -454,6 +504,14 @@ const drawGroup = (rng: Rng): Group => {
   return { thing, size: rng.pick(SIZES), colour: rng.pick(thing.animal ? NATURAL_COLOURS : ALL_COLOURS) };
 };
 const frForm = (a: Adjective, t: Thing, many: boolean) => a.fr[(many ? 2 : 0) + (t.feminine ? 1 : 0)] ?? a.fr[0];
+/** « un grand sac », « 3 chats noirs » : en français, la taille précède le nom et la couleur le suit. */
+const frGroup = (a: Adjective, t: Thing, count?: number) => {
+  const many = count !== undefined;
+  const det = many ? String(count) : t.feminine ? 'une' : 'un';
+  const noun = many ? t.frMany : t.fr;
+  const form = frForm(a, t, many);
+  return SIZES.includes(a) ? `${det} ${form} ${noun}` : `${det} ${noun} ${form}`;
+};
 const NUMBERS = [
   [2, 'two'],
   [3, 'three'],
@@ -468,14 +526,16 @@ const colourForms = (c: Adjective) => [c.en, ...(c.alt ? [c.alt] : [])];
 const sizeForms = (s: Adjective) => (s.en === 'small' ? [s.en, 'little'] : [s.en]);
 /** En traduction depuis le français, « grand » peut aussi se dire « large ». */
 const translatedSizeForms = (s: Adjective) => (s.en === 'big' ? [s.en, 'large'] : sizeForms(s));
-/** « two small black cats », avec la virgule et l'orthographe américaine acceptées. */
-const bigForms = (number: string, g: Group, sizes: readonly string[] = sizeForms(g.size)) =>
+/** « two small black cats » (ou « 2 … »), avec la virgule et l'orthographe américaine acceptées. */
+const bigForms = ([n, word]: (typeof NUMBERS)[number], g: Group, sizes: readonly string[] = sizeForms(g.size)) =>
   full(
-    sizes.flatMap((s) =>
-      colourForms(g.colour).flatMap((c) => [
-        `${number} ${s} ${c} ${g.thing.many}`,
-        `${number} ${s}, ${c} ${g.thing.many}`,
-      ]),
+    [word, String(n)].flatMap((number) =>
+      sizes.flatMap((s) =>
+        colourForms(g.colour).flatMap((c) => [
+          `${number} ${s} ${c} ${g.thing.many}`,
+          `${number} ${s}, ${c} ${g.thing.many}`,
+        ]),
+      ),
     ),
   );
 const groupTraps = (number: string, g: Group) => {
@@ -499,13 +559,17 @@ function adjectiveLevel1(rng: Rng): QuestionDraft {
     { label: `a ${thing.one} ${colour.en}`, why: BEFORE },
     { label: `${colour.en} a ${thing.one}`, why: '« a » se place tout au début du groupe.' },
   ]);
-  const fr = `${thing.feminine ? 'une' : 'un'} ${thing.fr} ${frForm(colour, thing, false)}`;
+  const fr = frGroup(colour, thing);
   return {
     prompt: `Comment dit-on « ${fr} » en anglais ?`,
     answer,
     traps,
-    hint: 'En anglais, la couleur et le nom ne sont pas dans le même ordre qu’en français.',
-    steps: [BEFORE, `Réponse : **${good}**`],
+    hint: 'Regarde la place de la couleur. En anglais, l’ordre change.',
+    steps: [
+      `Lis le groupe français : « ${fr} ».`,
+      'Place « a » au début, puis la couleur avant le nom.',
+      `Choisis **${good}**.`,
+    ],
   };
 }
 
@@ -519,11 +583,11 @@ function adjectiveLevel2(rng: Rng): QuestionDraft {
     { label: `${number} ${colour.en} ${thing.one}`, why: 'Il y en a plusieurs : le nom prend la marque du pluriel.' },
   ]);
   return {
-    prompt: `Quel groupe est juste pour « ${n} ${thing.frMany} ${frForm(colour, thing, true)} » ?`,
+    prompt: `Quel groupe est juste pour « ${frGroup(colour, thing, n)} » ?`,
     answer,
     traps,
     hint: 'Vérifie la place de la couleur. Puis regarde quel mot prend un s.',
-    steps: [BEFORE, `${NO_S} Seul le nom passe au pluriel.`, `Réponse : **${good}**`],
+    steps: ['Place la couleur avant le nom.', 'Vérifie les s : seul le nom en prend un.', `Choisis **${good}**.`],
   };
 }
 
@@ -534,29 +598,37 @@ function adjectiveLevel3(rng: Rng): QuestionDraft {
   const [n, number] = rng.pick(NUMBERS);
   const words = many ? [number, adjective.en, thing.many] : ['a', adjective.en, thing.one];
   const items = shuffledOther(rng, words);
-  const fr = many
-    ? `${n} ${thing.frMany} (${frForm(adjective, thing, true)})`
-    : `${thing.feminine ? 'une' : 'un'} ${thing.fr} (${frForm(adjective, thing, false)})`;
+  const fr = frGroup(adjective, thing, many ? n : undefined);
   return {
     prompt: `Remets les mots dans l’ordre pour dire « ${fr} » : ${items.join(', ')}.`,
     answer: { kind: 'order', items, correct: words.map((w) => items.indexOf(w)) },
     hint: 'Commence par le petit mot ou le nombre. Où se place le mot qui décrit ?',
-    steps: ['D’abord « a » ou le nombre, puis l’adjectif, puis le nom.', `Réponse : **${words.join(' ')}**`],
+    steps: [
+      `Place d’abord « ${at(words, 0)} » : ce mot ouvre le groupe.`,
+      `Mets ensuite le mot qui décrit : « ${adjective.en} ».`,
+      `Termine par le nom : **${words.join(' ')}**.`,
+    ],
   };
 }
 
 function adjectiveLevel4(rng: Rng): QuestionDraft {
   const g = drawGroup(rng);
-  const [n, number] = rng.pick(NUMBERS);
+  const count = rng.pick(NUMBERS);
+  const [n, number] = count;
   const good = `${number} ${g.size.en} ${g.colour.en} ${g.thing.many}`;
   // Taille avant le nom en français, couleur après.
   const fr = `${n} ${frForm(g.size, g.thing, true)} ${g.thing.frMany} ${frForm(g.colour, g.thing, true)}`;
   return {
-    prompt: `Écris en anglais, avec le nombre en lettres : « ${fr} ».`,
-    answer: { kind: 'text', accepted: bigForms(number, g, translatedSizeForms(g.size)) },
+    prompt: `Écris en anglais : « ${fr} ».`,
+    answer: { kind: 'text', accepted: bigForms(count, g, translatedSizeForms(g.size)) },
     traps: groupTraps(number, g),
     hint: 'Quatre mots : le nombre, deux adjectifs, puis le nom. Quel adjectif passe en premier ?',
-    steps: [BEFORE, `${SIZE_FIRST} ${NO_S}`, `Réponse : **${good}**`],
+    steps: [
+      `Commence par le nombre : « ${number} ».`,
+      'Place la taille puis la couleur, sans ajouter de s.',
+      `Ajoute le nom au pluriel : « ${g.thing.many} ».`,
+      `Écris **${good}**.`,
+    ],
   };
 }
 
@@ -572,7 +644,8 @@ function adjectiveLevel5(rng: Rng): QuestionDraft {
   const i = rng.int(0, 2);
   const g = at(groups, i);
   const kid = at(kids, i);
-  const [, number] = at(counts, i);
+  const count = at(counts, i);
+  const [, number] = count;
   const good = `${number} ${g.size.en} ${g.colour.en} ${g.thing.many}`;
   const lines = kids.map((k, j) => {
     const x = at(groups, j);
@@ -582,15 +655,16 @@ function adjectiveLevel5(rng: Rng): QuestionDraft {
   const who = elided ? `qu’${kid}` : `que ${kid}`;
   const of = elided ? `d’${kid}` : `de ${kid}`;
   return {
-    prompt: `Lis les messages. Résume en un seul groupe de mots anglais ce ${who} possède, avec le nombre en lettres.`,
+    prompt: `Lis les messages. Écris en un seul groupe de mots anglais ce ${who} possède.`,
     figure: { kind: 'document', title: 'What have you got?', lines, credit: 'Écrit pour l’exercice.' },
-    answer: { kind: 'text', accepted: bigForms(number, g) },
+    answer: { kind: 'text', accepted: bigForms(count, g) },
     traps: groupTraps(number, g),
     hint: `Cherche la ligne ${of}. Les deux mots qui décrivent doivent passer devant le nom.`,
     steps: [
-      `Sur la ligne ${of} : ${number}, ${g.size.en}, ${g.colour.en}, ${g.thing.many}.`,
-      `${BEFORE} ${SIZE_FIRST}`,
-      `Réponse : **${good}**`,
+      `Cherche la ligne ${of} dans les messages.`,
+      `Relève les mots : ${number}, ${g.size.en}, ${g.colour.en}, ${g.thing.many}.`,
+      'Place la taille puis la couleur avant le nom.',
+      `Écris **${good}**.`,
     ],
   };
 }
@@ -599,16 +673,24 @@ const adjective: Skill = {
   id: 'acm2-adjectif',
   title: 'L’adjectif avant le nom',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'L’**adjectif** décrit. En anglais, il se place avant le nom : a small car (une petite voiture).',
-      'Il ne prend jamais de s : three black cats. La taille passe avant la couleur : a big blue ball.',
-      'Après le verbe **be**, il vient après le verbe : The car is small.',
+      'L’**adjectif** décrit et se place avant le nom : old films (de vieux films).',
+      'Il ne prend jamais de s, et la taille passe avant la couleur.',
+      'Après le verbe **be**, il suit le verbe : That building is tall.',
     ],
     source: source('Règles : British Council, LearnEnglish Kids, « Adjectives » ; LearnEnglish, « Noun phrases ».'),
     sources: ['cycle3-2020', 'bck-adjectives', 'bc-noun-phrases'],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Les adjectifs t’aident à décrire des personnes, des lieux et des choses.',
+      source: 'bck-adjectives',
+      citation: 'We can use adjectives to describe people, places and things.',
+    },
+  ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) return adjectiveLevel1(rng);
     if (level === 2) return adjectiveLevel2(rng);

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import { skillLevels, type Level, type Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -16,7 +18,7 @@ const text = (q: Question, t: string) => check(q, { kind: 'text', text: t }).cor
 describe('anglais cm2 : le groupe nominal', () => {
   it('4 notions à 5 niveaux, identifiant historique conservé, sources et mots en gras définis', () => {
     expect(skills.map((s) => s.id)).toEqual(['acm2-pluriel', 'acm2-articles', 'acm2-this-that', 'acm2-adjectif']);
-    expect(skills[0]?.version).toBe(2);
+    expect(skills.map((s) => s.version)).toEqual([3, 2, 2, 2]);
     for (const s of skills) {
       expect(skillLevels(s)).toBe(5);
       expect(s.lesson.sources).toContain('cycle3-2020');
@@ -153,5 +155,75 @@ describe('anglais cm2 : le groupe nominal', () => {
       const [number, size, colour, noun] = (q.answer.accepted[0] ?? '').split(' ');
       expect(line).toBe(`${kid}: I’ve got ${number} ${noun}. They are ${size}. They are ${colour}.`);
     }
+  });
+
+  it('repasse : aucun signal du détecteur, un sens sourcé par notion', () => {
+    for (const s of skills) {
+      expect(analyzeSkill(s, ENGLISH_NOUN_GROUP_CHAPTER).counts, s.id).toEqual({});
+      expect(s.sens?.length, s.id).toBe(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      for (const x of s.sens ?? [])
+        expect(
+          FAITS.some((f) => f.sourceId === x.source && f.quote.includes(x.citation)),
+          s.id,
+        ).toBe(true);
+    }
+  });
+
+  it('la dernière bulle donne en gras la réponse calculée', () => {
+    for (const s of skills)
+      for (const l of LEVELS)
+        for (const q of questions(s.id, l)) {
+          const last = q.steps.at(-1) ?? '';
+          const bold = [...last.matchAll(/\*\*(.+?)\*\*/g)].map((m) => m[1]).join(', ');
+          expect(bold, q.prompt).not.toBe('');
+          const a = q.answer;
+          const wanted =
+            a.kind === 'choice'
+              ? [a.options[a.correct]!]
+              : a.kind === 'text'
+                ? [a.accepted[0] ?? '']
+                : a.kind === 'cloze'
+                  ? a.blanks.map((b) => (b.mode === 'text' ? (b.accepted[0] ?? '') : ''))
+                  : a.kind === 'order'
+                    ? [a.correct.map((i) => a.items[i]).join(' ')]
+                    : a.kind === 'match'
+                      ? a.left.map((w, i) => `${w} = ${a.right[a.pairs[i] ?? 0] ?? ''}`)
+                      : [];
+          expect(wanted.length, q.prompt).toBeGreaterThan(0);
+          for (const w of wanted) expect(bold.toLowerCase(), `${q.prompt} ${last}`).toContain(w.toLowerCase());
+        }
+  });
+
+  it('pluriel : écrit au niveau 4, seul un irrégulier ; au niveau 5, l’ordre de la liste est demandé', () => {
+    const irregular = NOUNS.filter((n) => n.rule === 'irregulier').map((n) => n.many);
+    for (const q of questions('acm2-pluriel', 4))
+      if (q.answer.kind === 'text') expect(irregular).toContain(q.answer.accepted[0]);
+    for (const q of questions('acm2-pluriel', 5)) {
+      if (q.figure?.kind !== 'document' || q.answer.kind !== 'cloze') throw new Error('document attendu');
+      expect(q.prompt).toContain('dans l’ordre de la liste');
+      const listed = q.figure.lines.slice(1).map((l) => NOUNS.find((n) => `one ${n.one}` === l)?.many);
+      expect(q.answer.blanks.map((b) => (b.mode === 'text' ? b.accepted[0] : ''))).toEqual(listed);
+      // Le mémo ne souffle aucun pluriel demandé au niveau le plus difficile.
+      const memo = skills[0]?.lesson.memo.join(' ') ?? '';
+      for (const many of listed) expect(memo).not.toMatch(new RegExp(`\\b${many ?? ''}\\b`));
+    }
+  });
+
+  it('articles : le mémo n’emploie aucun mot demandé', () => {
+    const memo = skills[1]?.lesson.memo.join(' ') ?? '';
+    for (const w of [...ARTICLE_WORDS, ...ARTICLE_TRICKY]) expect(memo).not.toMatch(new RegExp(`\\b${w.word}\\b`));
+  });
+
+  it('adjectif : nombre en chiffres accepté, français naturel et sans « ballon » ambigu', () => {
+    const digits: Record<string, string> = { two: '2', three: '3', four: '4', five: '5' };
+    for (const l of [4, 5] as const)
+      for (const q of questions('acm2-adjectif', l)) {
+        if (q.answer.kind !== 'text') throw new Error('saisie attendue');
+        const [number = '', ...rest] = (q.answer.accepted[0] ?? '').split(' ');
+        expect(text(q, `${digits[number] ?? ''} ${rest.join(' ')}`), q.prompt).toBe(true);
+      }
+    for (const l of [1, 2, 3, 4] as const)
+      for (const q of questions('acm2-adjectif', l)) expect(q.prompt).not.toMatch(/ballon|\((grand|petit)/);
   });
 });
