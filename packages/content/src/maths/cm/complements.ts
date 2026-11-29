@@ -1,5 +1,5 @@
 import { choice, distinct, fraction, num, traps } from '../../build.ts';
-import { dec, fmt, mul, r, rawFrac, sub, toNumber, type Rational } from '../../rational.ts';
+import { add, dec, fmt, mul, r, rawFrac, sub, toNumber, type Rational } from '../../rational.ts';
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Skill } from '../../types.ts';
 import { big } from '../kit.ts';
@@ -31,6 +31,9 @@ const une = (x: (typeof RANGS)[number]) => `${x.un === 'millier' ? 'Un' : 'Une'}
 /** « de dizaines » / « d’unités ». */
 const de = (w: string) => (/^[aeiouyéè]/.test(w) ? `d’${w}` : `de ${w}`);
 
+/** Nom des paquets quand on multiplie par un nombre entier de dizaines ou de centaines. */
+const paquets = (unit: number) => (unit === 10 ? 'dizaines' : 'centaines');
+
 export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string, readonly Skill[]>> {
   if (g !== 'cm1') return {};
 
@@ -47,8 +50,9 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
     'Les unités de numération',
     'Connaître et utiliser les relations entre les unités de numération',
     [
-      'Dans notre numération, 10 unités d’un rang font 1 unité du rang d’après : 10 dizaines = 1 centaine, 10 centaines = 1 millier.',
-      'Dans 3 400, il y a 34 centaines : 3 milliers, c’est 30 centaines, et 4 centaines de plus.',
+      'Regroupe 10 unités d’un rang : tu obtiens 1 unité du rang suivant.',
+      'Par exemple, 10 dizaines font 1 centaine.',
+      'Dans 3 400, compte 34 centaines : 30 dans les milliers, et 4 de plus.',
     ],
     (rng, level) => {
       if (level === 1) {
@@ -60,10 +64,11 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             { label: `100 ${low.plus}`, why: 'Entre deux rangs voisins, on passe de 1 à 10 : pas à 100.' },
             { label: `2 ${low.plus}`, why: 'Dans notre numération, on regroupe par 10, pas par 2.' },
           ]),
-          hint: 'On regroupe toujours par paquets de 10 pour passer au rang suivant.',
+          hint: 'Pense aux cubes : combien faut-il de petits pour en faire un grand ?',
           steps: [
-            `On regroupe par 10 : 10 ${low.plus} font 1 ${rang(i).un}.`,
-            `${une(rang(i))}, c’est **10 ${low.plus}**.`,
+            `Regarde les deux rangs : les ${low.plus}, puis les ${rang(i).plus}.`,
+            'Rappelle-toi la règle : on regroupe toujours par 10.',
+            `Conclus : ${une(rang(i)).toLowerCase()}, c’est **10 ${low.plus}**.`,
           ],
           targetSeconds: 15,
         };
@@ -88,10 +93,11 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
                     : `On descend de ${down} rangs et chaque rang multiplie par 10 : ça fait ${big(good)}, pas ${big(v)}.`,
               })),
           ),
-          hint: 'Descends rang par rang : chaque rang vaut 10 fois le rang d’en dessous. Combien de rangs ici ?',
+          hint: 'Descends rang par rang. Chaque rang vaut 10 fois celui d’en dessous.',
           steps: [
-            `Du rang des ${rang(i).plus} à celui des ${low.plus}, on descend de ${down} rangs.`,
-            `Chaque rang vaut 10 fois le suivant : **${big(good)} ${low.plus}**.`,
+            `Pars du rang des ${rang(i).plus}. Descends de ${down} rangs.`,
+            `Multiplie par 10 à chaque rang : ${Array<number>(down).fill(10).join(' × ')} = ${big(good)}.`,
+            `Écris la réponse : **${big(good)} ${low.plus}**.`,
           ],
           targetSeconds: 25,
         };
@@ -109,10 +115,11 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             [digit, `Ce chiffre n’est que le rang des ${rang(j).plus} : on te demande combien il y en a EN TOUT.`],
             [Math.floor(n / (v * 10)), `Tu as compté des ${rang(j + 1).plus}, pas des ${rang(j).plus}.`],
           ]),
-          hint: `Combien de fois ${big(v)} tient dans ${big(n)} ? Coupe le nombre à droite du rang des ${rang(j).plus}.`,
+          hint: `Repère le rang des ${rang(j).plus}. Cache les chiffres à sa droite.`,
           steps: [
-            `1 ${rang(j).un} = ${big(v)}. On cherche combien de fois ${big(v)} tient dans ${big(n)}.`,
-            `On garde les chiffres à gauche du rang des ${rang(j).plus} : **${big(total)}**.`,
+            `Rappelle-toi : 1 ${rang(j).un} vaut ${big(v)} unités.`,
+            `Repère le rang des ${rang(j).plus} dans ${big(n)}. Cache les chiffres à sa droite.`,
+            `Lis le nombre qui reste : **${big(total)}** ${rang(j).plus}.`,
           ],
           targetSeconds: 25,
         };
@@ -129,10 +136,11 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             [a * 1000 + b * 10 + c, `${b} centaines, c’est ${big(b * 100)} (pas ${b * 10}).`],
             [a + b + c, 'Chaque rang a sa valeur : un millier vaut 1 000, une centaine vaut 100.'],
           ]),
-          hint: `Calcule chaque paquet : ${a} × 1 000, puis ${b} × 100, puis ajoute.`,
+          hint: 'Calcule la valeur de chaque paquet, puis ajoute.',
           steps: [
-            `${a} milliers = ${big(a * 1000)} ; ${b} centaines = ${big(b * 100)} ; ${c} unités = ${c}.`,
-            `${big(a * 1000)} + ${big(b * 100)} + ${c} = **${big(good)}**.`,
+            `Calcule les milliers : ${a} × 1 000 = ${big(a * 1000)}.`,
+            `Calcule les centaines : ${b} × 100 = ${big(b * 100)}.`,
+            `Ajoute le tout : ${big(a * 1000)} + ${big(b * 100)} + ${c} = **${big(good)}**.`,
           ],
           targetSeconds: 35,
         };
@@ -147,10 +155,11 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             [Math.floor(n / 1000), 'Ça, ce sont des paquets de 1 000 vis. Un carton en contient 100.'],
             [Math.floor(n / 10), 'Ça, ce sont les boîtes de 10 vis : il faut ensuite les regrouper par 10.'],
           ]),
-          hint: 'Un carton = 10 boîtes de 10 vis = combien de vis ? Combien de fois ce nombre tient dans le total ?',
+          hint: 'Trouve d’abord combien de vis contient un carton.',
           steps: [
-            'Un carton contient 10 × 10 = 100 vis.',
-            `${big(n)} vis, c’est ${big(n)} ÷ 100 : on garde les chiffres à gauche des dizaines → **${big(good)} cartons**.`,
+            'Calcule le contenu d’un carton : 10 × 10 = 100 vis.',
+            `Cherche les centaines dans ${big(n)}. Cache les 2 chiffres de droite.`,
+            `Réponds : l’usine remplit **${big(good)} cartons** complets.`,
           ],
           targetSeconds: 45,
         };
@@ -163,10 +172,11 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
           [Math.floor(n / 1000), 'Ça, c’est le nombre de palettes complètes, pas les vis qui restent.'],
           [n % 100, 'Une palette contient 1 000 vis : le reste peut aller jusqu’à 999.'],
         ]),
-        hint: 'Combien de palettes complètes ? Retire-les du total : que reste-t-il ?',
+        hint: 'Cherche les palettes complètes, puis retire-les du total.',
         steps: [
-          `${big(n)} = ${big(Math.floor(n / 1000))} milliers + le reste.`,
-          `Le reste, c’est ce qui dépasse les milliers : **${good} vis**.`,
+          `Repère les milliers dans ${big(n)} : il y en a ${Math.floor(n / 1000)}.`,
+          `Enlève ces palettes : ${big(n)} − ${big(n - good)}.`,
+          `Lis ce qui reste : **${good} vis**.`,
         ],
         targetSeconds: 45,
       };
@@ -181,12 +191,20 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
     'Encadrer une fraction',
     'Savoir encadrer une fraction par deux nombres entiers consécutifs',
     [
-      'Pour encadrer {7/4}, compte combien de fois le **dénominateur** 4 tient dans le **numérateur** 7 : une fois, et il reste 3.',
-      'Donc {7/4} est entre 1 et 2.',
+      'Pour **encadrer** {7/4}, regarde le **dénominateur** : 4 quarts font 1 unité.',
+      '7 quarts, c’est 1 unité et 3 quarts : {7/4} est entre 1 et 2.',
     ],
     (rng, level) => {
-      const d = level <= 2 ? rng.int(2, 6) : level === 3 ? rng.int(3, 12) : rng.int(11, 20);
-      const k = level === 1 ? rng.int(1, 2) : level === 2 ? rng.int(1, 4) : rng.int(1, 9);
+      // Niveau 5 : une recette, donc des parts et des quantités réalistes (demis à dixièmes, 4 L au plus).
+      const d =
+        level <= 2
+          ? rng.int(2, 6)
+          : level === 3
+            ? rng.int(3, 12)
+            : level === 4
+              ? rng.int(11, 20)
+              : rng.pick([2, 3, 4, 5, 10]);
+      const k = level === 1 ? rng.int(1, 2) : level === 2 ? rng.int(1, 4) : level === 5 ? rng.int(1, 3) : rng.int(1, 9);
       const rest = rng.int(1, d - 1);
       const n = k * d + rest;
       const f = rawFrac(n, d);
@@ -207,10 +225,12 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
         return {
           prompt: `${f} est compris entre quels deux entiers consécutifs ?`,
           ...choice(rng, `entre ${k} et ${k + 1}`, level === 1 ? wrong.slice(0, 2) : wrong),
-          hint: `Combien de fois ${d} tient dans ${n} ?`,
+          hint: `Cherche combien de fois ${d} tient dans ${n}.`,
           steps: [
-            `${k} = ${rawFrac(k * d, d)} et ${k + 1} = ${rawFrac((k + 1) * d, d)}.`,
-            `${k * d} < ${n} < ${(k + 1) * d} : ${f} est **entre ${k} et ${k + 1}**.`,
+            `Regarde le nombre du bas : 1 unité, c’est ${rawFrac(d, d)}.`,
+            `Écris les deux entiers : ${k} = ${rawFrac(k * d, d)} et ${k + 1} = ${rawFrac((k + 1) * d, d)}.`,
+            `Compare les nombres du haut : ${k * d} < ${n} < ${(k + 1) * d}.`,
+            `Conclus : ${f} est **entre ${k} et ${k + 1}**.`,
           ],
           targetSeconds: 20,
         };
@@ -223,10 +243,12 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             [k + 1, `${k + 1} = ${rawFrac((k + 1) * d, d)} est plus GRAND que ${f}.`],
             [rest, `${rest} est le reste de la division de ${n} par ${d}, pas l’entier cherché.`],
           ]),
-          hint: `Combien de fois ${d} tient dans ${n} ? Tu cherches l’entier juste en dessous.`,
+          hint: `Cherche combien de fois ${d} tient dans ${n}.`,
           steps: [
-            `${n} = ${d} × ${k} + ${rest} : ${f} = ${k} + ${rawFrac(rest, d)}.`,
-            `L’entier juste en dessous : **${k}**.`,
+            `Cherche combien de fois ${d} tient dans ${n}.`,
+            `Calcule : ${d} × ${k} = ${d * k}, et il reste ${rest}.`,
+            `Écris la fraction autrement : ${f} = ${k} + ${rawFrac(rest, d)}.`,
+            `Garde l’entier juste en dessous : **${k}**.`,
           ],
           targetSeconds: 25,
         };
@@ -239,17 +261,19 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             [k, `${k} = ${rawFrac(k * d, d)} est plus PETIT que ${f}.`],
             [k + 2, `${k + 2} est trop grand : ${k + 1} suffit déjà pour dépasser ${f}.`],
           ]),
-          hint: `Cherche d’abord combien de fois ${d} tient dans ${n}, puis passe à l’entier suivant.`,
+          hint: `Cherche combien de fois ${d} tient dans ${n}. Regarde ensuite ce qui reste.`,
           steps: [
-            `${n} = ${d} × ${k} + ${rest} : ${f} est entre ${k} et ${k + 1}.`,
-            `Le plus petit entier plus grand : **${k + 1}**.`,
+            `Cherche combien de fois ${d} tient dans ${n}.`,
+            `Calcule : ${d} × ${k} = ${d * k}, et il reste ${rest}.`,
+            `Place la fraction : ${f} est entre ${k} et ${k + 1}.`,
+            `Prends l’entier juste au-dessus : **${k + 1}**.`,
           ],
           targetSeconds: 30,
         };
       }
       const what = rng.pick(['de lait', 'de jus de pomme', 'd’eau']);
       return {
-        prompt: `Une recette demande ${f} L ${what}. Les bouteilles contiennent 1 L chacune. Combien de bouteilles faut-il ouvrir, au minimum ?`,
+        prompt: `Pour une recette, il faut ${f} L ${what}. Chaque bouteille contient 1 L. Combien de bouteilles faut-il ouvrir, au minimum ?`,
         answer: num(k + 1),
         traps: traps(r(k + 1), [
           [
@@ -258,10 +282,12 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
           ],
           [n, `${n} est le numérateur : on ne compte pas ${n} L, mais ${n} parts de ${rawFrac(1, d)} L.`],
         ]),
-        hint: 'Entre quels entiers est la fraction ? Il faut assez de litres entiers pour la dépasser.',
+        hint: 'Cherche entre quels entiers se trouve la fraction.',
         steps: [
-          `${f} = ${k} + ${rawFrac(rest, d)} : c’est entre ${k} et ${k + 1} L.`,
-          `Avec ${k} bouteille${k > 1 ? 's' : ''}, il manque un peu : il en faut **${k + 1}**.`,
+          `Cherche combien de fois ${d} tient dans ${n}.`,
+          `Écris la quantité autrement : ${f} = ${k} + ${rawFrac(rest, d)}.`,
+          `Compare : avec ${k} L, il en manque encore un peu.`,
+          `Prends une bouteille de plus : **${k + 1} bouteilles**.`,
         ],
         targetSeconds: 45,
       };
@@ -274,8 +300,9 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
     'Repérer une fraction sur une demi-droite graduée',
     'Savoir repérer un point d’une demi-droite graduée par une fraction ou par la somme d’un nombre entier et d’une fraction',
     [
-      'Sur une demi-droite, l’unité est coupée en parts égales : le nombre de parts par unité est le **dénominateur**.',
-      'Le **numérateur**, c’est le nombre de graduations depuis 0. Avec des quarts, le point à 7 graduations est {7/4}.',
+      'Compte les parts égales dans une unité : c’est le **dénominateur**.',
+      'Compte les **graduations** depuis 0 : c’est le **numérateur**.',
+      'Avec des quarts, place {7/4} à la 7e graduation.',
     ],
     (rng, level) => {
       const d = level <= 2 ? rng.int(2, 5) : rng.int(3, 8);
@@ -313,10 +340,12 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
               : `Quelle fraction repère le point A ?`,
           figure: line([{ name: 'A', at: n / d }]),
           ...choice(rng, rawFrac(n, d), level === 1 ? wrong.slice(0, 2) : wrong),
-          hint: `Entre 0 et 1, combien de parts ? Puis compte les graduations depuis 0 jusqu’à A.`,
+          hint: 'Compte les parts entre 0 et 1. Compte ensuite les graduations jusqu’à A.',
           steps: [
-            `Chaque unité est coupée en ${d} parts : le dénominateur est ${d}.`,
-            `A est à ${n} graduation${n > 1 ? 's' : ''} de 0 : **${rawFrac(n, d)}**.`,
+            `Compte les parts entre 0 et 1 : il y en a ${d}.`,
+            `Écris ${d} en bas de la fraction.`,
+            `Compte les graduations de 0 jusqu’à A : ${n}.`,
+            `Écris ${n} en haut : **${rawFrac(n, d)}**.`,
           ],
           targetSeconds: 25,
         };
@@ -332,28 +361,32 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
           ]),
           hint: 'Compte toutes les graduations depuis 0 jusqu’à A.',
           steps: [
-            `Depuis 0, il y a ${k} unité${k > 1 ? 's' : ''} entière${k > 1 ? 's' : ''} de ${d} parts, puis ${n - k * d} part${n - k * d > 1 ? 's' : ''}.`,
-            `${k} × ${d} + ${n - k * d} = **${n}**.`,
+            `Compte les parts dans une unité : il y en a ${d}.`,
+            k === 0
+              ? 'Pars de 0 : le point A est placé avant le 1.'
+              : `Avance de 0 jusqu’au ${k} : cela fait ${k} × ${d} = ${k * d} graduations.`,
+            `Ajoute les graduations jusqu’à A : ${k * d} + ${n - k * d} = **${n}**.`,
           ],
           targetSeconds: 30,
         };
       }
       if (level === 4) {
         return {
-          prompt: `Écris la fraction (numérateur et dénominateur) qui repère le point A, sans propositions.`,
+          prompt: 'Écris la fraction qui repère le point A.',
           figure: line([{ name: 'A', at: n / d }]),
           answer: fraction(r(n, d)),
           traps: traps(r(n, d), [
             [r(d, n), 'Tu as inversé : en haut, les graduations depuis 0 ; en bas, les parts par unité.'],
             [
               r(n - k * d, d),
-              `Il manque les ${k} unité${k > 1 ? 's' : ''} entière${k > 1 ? 's' : ''} avant le dernier entier.`,
+              k === 1 ? 'Compte aussi l’unité entière depuis 0.' : `Compte aussi les ${k} unités entières depuis 0.`,
             ],
           ]),
-          hint: 'Combien de parts dans une unité ? Combien de graduations de 0 à A ?',
+          hint: 'Compte les parts d’une unité, puis les graduations de 0 à A.',
           steps: [
-            `Dénominateur : ${d} parts par unité.`,
-            `Numérateur : ${n} graduation${n > 1 ? 's' : ''} depuis 0. **${rawFrac(n, d)}**.`,
+            `Compte les parts dans une unité : ${d}, le nombre du bas.`,
+            `Compte les graduations de 0 à A : ${n}, le nombre du haut.`,
+            `Écris la fraction : **${rawFrac(n, d)}**.`,
           ],
           targetSeconds: 35,
         };
@@ -372,10 +405,12 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
           [r(m, d), 'C’est la distance de 0 à B. Pour AB, retire la partie de 0 à A.'],
           [r(m + n, d), 'On soustrait les deux positions, on ne les additionne pas.'],
         ]),
-        hint: 'Lis la fraction de A et celle de B, puis cherche l’écart entre les deux.',
+        hint: 'Lis la fraction de A et celle de B. Cherche ensuite l’écart.',
         steps: [
-          `A = ${rawFrac(n, d)} et B = ${rawFrac(m, d)}.`,
-          `${m} − ${n} = ${m - n} graduations de ${rawFrac(1, d)} : **${rawFrac(m - n, d)}**.`,
+          `Lis le point A : ${rawFrac(n, d)}.`,
+          `Lis le point B : ${rawFrac(m, d)}.`,
+          `Soustrais les graduations : ${m} − ${n} = ${m - n}.`,
+          `Écris la distance : **${rawFrac(m - n, d)}**.`,
         ],
         targetSeconds: 60,
       };
@@ -389,8 +424,9 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
     'Multiplier par des dizaines et des centaines',
     'Multiplier un nombre entier inférieur à 10 par un nombre entier de dizaines ou de centaines',
     [
-      'Pour calculer 6 × 40, pense « 6 × 4 dizaines » : 6 × 4 = 24, donc 24 dizaines = 240.',
-      'Pour 6 × 400, c’est 24 centaines : 2 400. Le **produit** garde tous les zéros du calcul.',
+      'Pour calculer 6 × 40, pense à 4 dizaines : 6 × 4 = 24.',
+      'Lis 24 dizaines : le **produit** est 240.',
+      'Avec 400, lis 24 centaines : tu trouves 2 400.',
     ],
     (rng, level) => {
       const a = rng.int(2, 9);
@@ -405,17 +441,18 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
           },
           {
             label: big(a * b * unit * 10),
-            why: `Trop de zéros : ${b * unit} a ${unit === 10 ? 'un zéro' : 'deux zéros'}, à retrouver dans le résultat (pas un de plus).`,
+            why: `C’est trop grand : ${a} × ${b} ${paquets(unit)} font ${a * b} ${paquets(unit)}.`,
           },
           { label: big(a * b * (unit === 10 ? 1000 : 10)), why: `Compte bien les zéros de ${b * unit}.` },
         ];
         return {
           prompt: `Combien font ${a} × ${big(b * unit)} ?`,
           ...choice(rng, big(good), level === 1 ? wrong.slice(0, 2) : wrong),
-          hint: `Calcule ${a} × ${b}, puis pense aux ${unit === 10 ? 'dizaines' : 'centaines'}.`,
+          hint: `Calcule ${a} × ${b}, puis pense aux ${paquets(unit)}.`,
           steps: [
-            `${big(b * unit)} = ${b} ${unit === 10 ? 'dizaines' : 'centaines'}. ${a} × ${b} = ${a * b}.`,
-            `${a * b} ${unit === 10 ? 'dizaines' : 'centaines'} = **${big(good)}**.`,
+            `Lis ${big(b * unit)} comme ${b} ${paquets(unit)}.`,
+            `Calcule avec la table : ${a} × ${b} = ${a * b}.`,
+            `Transforme ${a * b} ${paquets(unit)} en nombre : **${big(good)}**.`,
           ],
           targetSeconds: 15,
         };
@@ -429,10 +466,11 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             [a * b, 'Tu as oublié les zéros.'],
             [a * b * unit * 10, 'Un zéro de trop.'],
           ]),
-          hint: `${a} × ${b} d’abord, puis on remet les zéros.`,
+          hint: `Calcule ${a} × ${b}, puis pense aux ${paquets(unit)}.`,
           steps: [
-            `${a} × ${b} = ${a * b}.`,
-            `Avec ${unit === 10 ? 'un zéro' : 'deux zéros'} : **${big(a * b * unit)}**.`,
+            `Lis ${big(b * unit)} comme ${b} ${paquets(unit)}.`,
+            `Calcule avec la table : ${a} × ${b} = ${a * b}.`,
+            `Transforme ${a * b} ${paquets(unit)} en nombre : **${big(a * b * unit)}**.`,
           ],
           targetSeconds: 12,
         };
@@ -447,8 +485,12 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
               [b, `${a} × ${b} = ${a * b}, il manque les zéros.`],
               [b * unit * 10, 'Trop de zéros.'],
             ]),
-            hint: `${a} fois combien donne ${a * b} ? Puis il reste des zéros.`,
-            steps: [`${a} × ${b} = ${a * b}.`, `Il faut remettre les zéros : **${big(b * unit)}**.`],
+            hint: `Cherche d’abord le résultat en ${paquets(unit)}.`,
+            steps: [
+              `Lis ${big(a * b * unit)} comme ${a * b} ${paquets(unit)}.`,
+              `Cherche dans la table de ${a} : ${a} × ${b} = ${a * b}.`,
+              `Écris ${b} ${paquets(unit)} en nombre : **${big(b * unit)}**.`,
+            ],
             targetSeconds: 25,
           };
         }
@@ -460,10 +502,12 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             [a * (b * 100 + c), `Le ${c} est au rang des dizaines : ${c} dizaines, pas ${c} unités.`],
             [a * b * 100, `Il faut aussi compter les ${c} dizaines.`],
           ]),
-          hint: `Sépare : ${a} × ${b * 100}, puis ${a} × ${c * 10}, et ajoute.`,
+          hint: 'Sépare les centaines et les dizaines, puis ajoute.',
           steps: [
-            `${a} × ${b * 100} = ${big(a * b * 100)} et ${a} × ${c * 10} = ${a * c * 10}.`,
-            `${big(a * b * 100)} + ${a * c * 10} = **${big(a * (b * 100 + c * 10))}**.`,
+            `Sépare ${big(b * 100 + c * 10)} en ${b * 100} + ${c * 10}.`,
+            `Calcule les centaines : ${a} × ${b * 100} = ${big(a * b * 100)}.`,
+            `Calcule les dizaines : ${a} × ${c * 10} = ${a * c * 10}.`,
+            `Ajoute : ${big(a * b * 100)} + ${a * c * 10} = **${big(a * (b * 100 + c * 10))}**.`,
           ],
           targetSeconds: 25,
         };
@@ -481,7 +525,11 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
           [(x + y) * (p + q), 'Il ne faut pas mélanger : chaque sorte de sachet a sa multiplication.'],
         ]),
         hint: 'Calcule les billes de chaque sorte de sachets, puis ajoute.',
-        steps: [`${x} × ${p} = ${x * p} et ${y} × ${q} = ${y * q}.`, `${x * p} + ${y * q} = **${total} billes**.`],
+        steps: [
+          `Calcule les billes des sachets de ${p} : ${x} × ${p} = ${x * p}.`,
+          `Calcule les billes des sachets de ${q} : ${y} × ${q} = ${y * q}.`,
+          `Ajoute : ${x * p} + ${y * q} = **${total} billes**.`,
+        ],
         targetSeconds: 50,
       };
     },
@@ -503,10 +551,11 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
           `Tu as refait la même opération : ici, il faut faire l’opération inverse.`,
         ],
       ]),
-      hint: `Pour trouver le nombre de départ, fais l’opération inverse de ${op} 10.`,
+      hint: 'Pour trouver le nombre de départ, fais l’opération inverse.',
       steps: [
-        `L’inverse de ${op} 10 est ${times ? '÷' : '×'} 10.`,
-        `${fmt(y)} ${times ? '÷' : '×'} 10 = **${fmt(start)}**.`,
+        `Cherche le nombre de départ : après ${op} 10, il donne ${fmt(y)}.`,
+        `Fais l’opération inverse : ${fmt(y)} ${times ? '÷' : '×'} 10.`,
+        `Écris le nombre trouvé : **${fmt(start)}**.`,
       ],
       targetSeconds: 25,
     };
@@ -523,8 +572,12 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
           [mul(p, r(1, 10)), 'Il y a 10 rubans : la longueur est plus grande, pas plus petite.'],
           [mul(p, r(100)), 'Dix rubans, pas cent : un seul rang de décalage.'],
         ]),
-        hint: '10 rubans identiques : on multiplie la longueur d’un ruban par 10.',
-        steps: [`${fmt(p)} × 10 : les chiffres montent d’un rang.`, `**${fmt(mul(p, r(10)))} m**.`],
+        hint: 'Pense à la longueur de 10 rubans identiques.',
+        steps: [
+          'Compte les rubans : il y en a 10, donc multiplie par 10.',
+          `Fais monter chaque chiffre d’un rang : ${fmt(p)} × 10.`,
+          `Écris la longueur : **${fmt(mul(p, r(10)))} m**.`,
+        ],
         targetSeconds: 35,
       };
     }
@@ -537,7 +590,11 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
         [mul(total, r(1, 100)), 'Il y a 10 stylos : un seul rang de décalage.'],
       ]),
       hint: 'Pour le prix d’un seul stylo, divise par 10.',
-      steps: [`${euros(total)} ÷ 10 : les chiffres descendent d’un rang.`, `**${euros(mul(total, r(1, 10)))} €**.`],
+      steps: [
+        'Cherche le prix d’un seul stylo : divise par 10.',
+        `Fais descendre chaque chiffre d’un rang : ${euros(total)} ÷ 10.`,
+        `Écris le prix : **${euros(mul(total, r(1, 10)))} €**.`,
+      ],
       targetSeconds: 35,
     };
   };
@@ -547,8 +604,9 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
     'Multiplier ou diviser un décimal par 10',
     'Multiplier un nombre décimal par 10 ; diviser un nombre décimal par 10',
     [
-      'Quand tu multiplies un nombre décimal par 10, chaque chiffre vaut 10 fois plus : 3,4 × 10 = 34.',
-      'Quand tu divises par 10, chaque chiffre vaut 10 fois moins : 34 ÷ 10 = 3,4. La virgule ne bouge pas : ce sont les chiffres qui changent de rang.',
+      'Pour multiplier par 10, fais monter chaque chiffre d’un rang : 3,4 × 10 = 34.',
+      'Pour diviser par 10, fais-le descendre : 34 ÷ 10 = 3,4.',
+      'La virgule reste à sa place : ce sont les chiffres qui bougent.',
     ],
     (rng, level) => {
       const times = level === 1 || rng.int(0, 1) === 0;
@@ -559,26 +617,31 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
       const res = times ? mul(x, r(10)) : mul(x, r(1, 10));
       const wrongSame = times ? mul(x, r(1, 10)) : mul(x, r(10));
       const op = times ? '×' : '÷';
+      const bouge = [
+        `Regarde le signe : ${op} 10.`,
+        times
+          ? 'Fais monter chaque chiffre d’un rang : les unités deviennent des dizaines.'
+          : 'Fais descendre chaque chiffre d’un rang : les unités deviennent des dixièmes.',
+      ];
       if (level <= 2) {
-        const trapA = {
-          label: fmt(wrongSame),
-          why: times
-            ? 'Multiplier rend plus grand : les chiffres montent d’un rang.'
-            : 'Diviser rend plus petit : les chiffres descendent d’un rang.',
-        };
-        const trapB = {
-          label: fmt(times ? mul(x, r(100)) : mul(x, r(1, 100))),
-          why: `Un seul rang de décalage pour ${op} 10, pas deux.`,
-        };
-        const trapC = { label: fmt(x), why: `Avec ${op} 10, le nombre change : chaque chiffre change de rang.` };
+        // Propositions au centième au plus (programme du CM1) : on écarte celles qui iraient au millième.
+        const candidats: readonly (readonly [Rational, string])[] = [
+          [wrongSame, times ? 'Multiplier par 10 rend plus grand.' : 'Diviser par 10 rend plus petit.'],
+          [times ? mul(x, r(100)) : mul(x, r(1, 100)), `Un seul rang de décalage pour ${op} 10, pas deux.`],
+          [x, `Avec ${op} 10, le nombre change : chaque chiffre change de rang.`],
+          times
+            ? [add(x, r(10)), 'Tu as ajouté 10. Ici, il faut multiplier par 10.']
+            : [mul(x, r(100)), 'Diviser rend plus petit : ce nombre est bien trop grand.'],
+        ];
+        const wrong = candidats
+          .filter(([v]) => 100 % v.d === 0)
+          .slice(0, level === 1 ? 2 : 3)
+          .map(([v, why]) => ({ label: fmt(v), why }));
         return {
           prompt: `Combien font ${fmt(x)} ${op} 10 ?`,
-          ...choice(rng, fmt(res), level === 1 ? [trapA, trapB] : [trapA, trapB, trapC]),
+          ...choice(rng, fmt(res), wrong),
           hint: `Chaque chiffre ${times ? 'monte' : 'descend'} d’un rang.`,
-          steps: [
-            `${op} 10 : chaque chiffre ${times ? 'vaut 10 fois plus' : 'vaut 10 fois moins'}.`,
-            `${fmt(x)} ${op} 10 = **${fmt(res)}**.`,
-          ],
+          steps: [...bouge, `Écris le résultat : ${fmt(x)} ${op} 10 = **${fmt(res)}**.`],
           targetSeconds: 15,
         };
       }
@@ -591,7 +654,7 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             [times ? mul(x, r(100)) : mul(x, r(1, 100)), `Un seul rang de décalage pour ${op} 10.`],
           ]),
           hint: `Les chiffres ${times ? 'montent' : 'descendent'} d’un rang.`,
-          steps: [`${op} 10 : un rang ${times ? 'vers la gauche' : 'vers la droite'}.`, `**${fmt(res)}**.`],
+          steps: [...bouge, `Écris le résultat : **${fmt(res)}**.`],
           targetSeconds: 12,
         };
       }
@@ -606,8 +669,9 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
     'Calculer avec la distributivité',
     'Utiliser la distributivité de la multiplication par rapport à l’addition dans des cas simples',
     [
-      'Pour calculer 7 × 13, découpe 13 en 10 + 3 : 7 × 13 = 7 × 10 + 7 × 3 = 70 + 21 = 91.',
-      'Chaque morceau de 13 est multiplié par 7 : n’oublie aucun morceau. La **somme** des deux produits donne le résultat.',
+      'Avec la **distributivité**, pour calculer 7 × 13, découpe 13 en 10 + 3.',
+      'Multiplie chaque morceau par 7 : 70 et 21.',
+      'La **somme** des deux **produits** donne 91.',
     ],
     (rng, level) => {
       const a = rng.int(3, 9);
@@ -616,13 +680,17 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
       const b = t * 10 + u;
       if (level === 1) {
         return {
-          prompt: `${a} × ${b} = ${a} × ${t * 10} + ${a} × …`,
+          prompt: `Complète : ${a} × ${b} = ${a} × ${t * 10} + ${a} × …`,
           ...choice(rng, String(u), [
             { label: String(b), why: `${b} est le nombre en entier : on a déjà pris ${t * 10}, il reste ${u}.` },
             { label: String(t * 10), why: `${t * 10} est le morceau déjà utilisé : il reste ${u} à multiplier.` },
           ]),
-          hint: `${b} = ${t * 10} + ?`,
-          steps: [`${b} = ${t * 10} + ${u}.`, `Il manque ${a} × **${u}**.`],
+          hint: `Découpe ${b} : un morceau est ${t * 10}, trouve l’autre.`,
+          steps: [
+            `Sépare ${b} : ${b} = ${t * 10} + ${u}.`,
+            `Regarde l’écriture : le morceau ${t * 10} est déjà placé.`,
+            `Écris le morceau qui manque : **${u}**.`,
+          ],
           targetSeconds: 15,
         };
       }
@@ -638,8 +706,12 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
               why: 'Les deux morceaux s’ajoutent, ils ne se multiplient pas.',
             },
           ]),
-          hint: `Chaque morceau de ${b} doit être multiplié par ${a}, puis on ajoute.`,
-          steps: [`${b} = ${t * 10} + ${u}.`, `On multiplie chaque morceau par ${a} puis on ajoute : **${good}**.`],
+          hint: `Multiplie chaque morceau de ${b} par ${a}.`,
+          steps: [
+            `Sépare ${b} en ${t * 10} + ${u}.`,
+            `Multiplie chaque morceau par ${a}.`,
+            `Ajoute les deux résultats : **${good}**.`,
+          ],
           targetSeconds: 25,
         };
       }
@@ -651,10 +723,11 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             [a * t * 10 + u, `Il faut multiplier le ${u} par ${a} aussi.`],
             [a * t * 10, `Il manque le produit ${a} × ${u}.`],
           ]),
-          hint: `Calcule ${a} × ${t * 10} d’un côté, ${a} × ${u} de l’autre, puis ajoute.`,
+          hint: 'Calcule les deux multiplications, puis ajoute.',
           steps: [
-            `${a} × ${t * 10} = ${a * t * 10} ; ${a} × ${u} = ${a * u}.`,
-            `${a * t * 10} + ${a * u} = **${a * b}**.`,
+            `Calcule le premier morceau : ${a} × ${t * 10} = ${a * t * 10}.`,
+            `Calcule le deuxième morceau : ${a} × ${u} = ${a * u}.`,
+            `Ajoute : ${a * t * 10} + ${a * u} = **${a * b}**.`,
           ],
           targetSeconds: 25,
         };
@@ -669,10 +742,12 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             [a * Math.floor(pick / 10) * 10 + (pick % 10), `Le ${pick % 10} aussi doit être multiplié par ${a}.`],
             [a * Math.floor(pick / 10) * 10, `Il manque ${a} × ${pick % 10}.`],
           ]),
-          hint: `Découpe ${pick} en dizaines et unités, multiplie chaque morceau, puis ajoute.`,
+          hint: `Découpe ${pick} en dizaines et unités.`,
           steps: [
-            `${pick} = ${Math.floor(pick / 10) * 10} + ${pick % 10}.`,
-            `${a * Math.floor(pick / 10) * 10} + ${a * (pick % 10)} = **${a * pick}**.`,
+            `Sépare ${pick} en ${Math.floor(pick / 10) * 10} + ${pick % 10}.`,
+            `Calcule ${a} × ${Math.floor(pick / 10) * 10} = ${a * Math.floor(pick / 10) * 10}.`,
+            `Calcule ${a} × ${pick % 10} = ${a * (pick % 10)}.`,
+            `Ajoute : ${a * Math.floor(pick / 10) * 10} + ${a * (pick % 10)} = **${a * pick}**.`,
           ],
           targetSeconds: 25,
         };
@@ -687,10 +762,11 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
           [rows * p, 'Il manque les chaises de la deuxième salle.'],
           [rows + p + q, 'Chaque rangée compte plusieurs chaises : il faut multiplier.'],
         ]),
-        hint: `Chaque salle a ${rows} rangées. Tu peux calculer chaque salle, ou regrouper : ${rows} rangées de (${p} + ${q}).`,
+        hint: 'Calcule les chaises de chaque salle, puis ajoute.',
         steps: [
-          `${rows} × ${p} = ${rows * p} et ${rows} × ${q} = ${rows * q}.`,
-          `${rows * p} + ${rows * q} = **${rows * (p + q)} chaises**.`,
+          `Calcule la première salle : ${rows} × ${p} = ${rows * p}.`,
+          `Calcule la deuxième salle : ${rows} × ${q} = ${rows * q}.`,
+          `Ajoute : ${rows * p} + ${rows * q} = **${rows * (p + q)} chaises**.`,
         ],
         targetSeconds: 50,
       };
@@ -705,8 +781,9 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
     'Multiplier un décimal par un entier inférieur à 10',
     'Poser et effectuer des multiplications d’un nombre décimal par un nombre entier inférieur à 10',
     [
-      'Pour multiplier 2,35 par 4, pose l’opération sans te soucier de la virgule : 235 × 4 = 940.',
-      'Puis remets la virgule : il y a autant de chiffres après la virgule dans le **produit** que dans le nombre décimal de départ : 9,40.',
+      'Pour calculer 2,35 × 4, lis 235 centièmes.',
+      'Calcule 235 × 4 = 940 : tu obtiens 940 centièmes.',
+      'Place la virgule : le **produit** est 9,40, soit 9,4.',
     ],
     (rng, level) => {
       const k = rng.int(2, 9);
@@ -716,28 +793,38 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
       const rawDigits = Math.round(toNumber(x) * 10 ** d);
       const digits = rawDigits * k;
       const approx = Math.round(toNumber(x));
+      const unites = d === 1 ? 'dixièmes' : 'centièmes';
+      const poser = [
+        `Lis ${fmt(x)} comme ${rawDigits} ${unites}.`,
+        `Calcule sans la virgule : ${rawDigits} × ${k} = ${digits}.`,
+        `Place la virgule : ${digits} ${unites}, c’est **${fmt(res)}**.`,
+      ];
       const wrongPos = mul(res, r(10));
       const wrongPos2 = mul(res, r(1, 10));
       if (level <= 2) {
-        const wrong = [
-          {
-            label: fmt(wrongPos),
-            why: 'La virgule n’est pas au bon endroit : compte les chiffres après la virgule du nombre de départ.',
-          },
-          {
-            label: fmt(wrongPos2),
-            why: `Le résultat est trop petit : estime-le avec des entiers. ${fmt(x)} est proche de ${approx}, et ${approx} × ${k} = ${approx * k} : le résultat doit être de cet ordre.`,
-          },
-          { label: fmt(mul(res, r(100))), why: 'Beaucoup trop grand : compare avec une estimation en entiers.' },
+        // Propositions au centième au plus ; sinon, l'erreur « seule la partie entière est multipliée ».
+        const entier = Math.floor(toNumber(x));
+        const candidats: readonly (readonly [Rational, string])[] = [
+          [wrongPos, 'La virgule n’est pas au bon endroit : compte les chiffres après la virgule du nombre de départ.'],
+          [
+            wrongPos2,
+            `Le résultat est trop petit : estime-le avec des entiers. ${fmt(x)} est proche de ${approx}, et ${approx} × ${k} = ${approx * k} : le résultat doit être de cet ordre.`,
+          ],
+          [mul(res, r(100)), 'Beaucoup trop grand : compare avec une estimation en entiers.'],
+          [
+            add(r(entier * k), sub(x, r(entier))),
+            'Tu n’as multiplié que la partie entière : multiplie tout le nombre.',
+          ],
         ];
+        const wrong = candidats
+          .filter(([v]) => 100 % v.d === 0)
+          .slice(0, level === 1 ? 2 : 3)
+          .map(([v, why]) => ({ label: fmt(v), why }));
         return {
           prompt: `Combien font ${fmt(x)} × ${k} ?`,
-          ...choice(rng, fmt(res), level === 1 ? wrong.slice(0, 2) : wrong),
-          hint: `Multiplie ${rawDigits} par ${k} comme des entiers, puis place la virgule.`,
-          steps: [
-            `${rawDigits} × ${k} = ${digits}.`,
-            `Il y a ${d} chiffre${d > 1 ? 's' : ''} après la virgule : ${fmt(x)} × ${k} = **${fmt(res)}**.`,
-          ],
+          ...choice(rng, fmt(res), wrong),
+          hint: `Lis ${fmt(x)} en ${unites}, puis multiplie par ${k}.`,
+          steps: poser,
           targetSeconds: 25,
         };
       }
@@ -749,32 +836,39 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
             [wrongPos, 'La virgule n’est pas au bon endroit : compte les chiffres après la virgule de départ.'],
             [wrongPos2, 'La virgule est trop à gauche.'],
           ]),
-          hint: `Calcule ${rawDigits} × ${k}, puis place la virgule pour qu’il y ait ${d} chiffres après.`,
-          steps: [`${rawDigits} × ${k} = ${digits}.`, `Avec ${d} décimales : **${fmt(res)}**.`],
+          hint: `Lis ${fmt(x)} en ${unites}, puis multiplie par ${k}.`,
+          steps: poser,
           targetSeconds: 40,
         };
       }
       if (level === 4) {
-        const unit = exactDecimal(rng, 1, 9, 2);
+        // Plus grand qu'au niveau 3 : de 50 à 199, avec des centièmes.
+        const unit = exactDecimal(rng, 50, 199, 2);
         const total = mul(unit, r(k));
         const unitDigits = Math.round(toNumber(unit) * 100);
-        const unitApprox = Math.round(toNumber(unit));
+        // Estimation à la dizaine près : un calcul qui se fait de tête.
+        const unitApprox = Math.round(toNumber(unit) / 10) * 10;
         return {
           prompt: `Estime d’abord, puis calcule : ${fmt(unit)} × ${k}. (Réponds avec le résultat exact.)`,
           answer: num(total),
           traps: traps(total, [
             [
               mul(total, r(10)),
-              `Estime : ${fmt(unit)} est proche de ${unitApprox}, et ${unitApprox} × ${k} fait environ ${unitApprox * k}. Le résultat doit être de cet ordre.`,
+              `Estime : ${fmt(unit)} est proche de ${unitApprox}, et ${unitApprox} × ${k} fait environ ${big(unitApprox * k)}. Le résultat doit être de cet ordre.`,
             ],
             [mul(total, r(1, 10)), 'Trop petit : compare avec l’estimation.'],
           ]),
-          hint: `Pose ${unitDigits} × ${k} sans virgule, puis place-la : 2 chiffres après.`,
-          steps: [`${unitDigits} × ${k} = ${unitDigits * k}.`, `Avec 2 décimales : **${fmt(total)}**.`],
+          hint: `Lis ${fmt(unit)} en centièmes, puis multiplie par ${k}.`,
+          steps: [
+            `Calcule d’abord une estimation : ${unitApprox} × ${k} = ${big(unitApprox * k)}.`,
+            `Calcule sans la virgule : ${big(unitDigits)} × ${k} = ${big(unitDigits * k)}.`,
+            `Place la virgule : ${big(unitDigits * k)} centièmes, c’est **${fmt(total)}**.`,
+          ],
           targetSeconds: 40,
         };
       }
-      const price = exactDecimal(rng, 1, 3, 2);
+      // 1,99 € au plus : 9 cahiers coûtent toujours moins que le billet.
+      const price = exactDecimal(rng, 1, 2, 2);
       const paid = 20;
       const cost = mul(price, r(k));
       const change = sub(r(paid), cost);
@@ -785,22 +879,25 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
           [cost, `${euros(cost)} € est le prix des cahiers. On demande ce qu’on lui REND : ${paid} − ${euros(cost)}.`],
           [sub(r(paid), price), 'Il achète plusieurs cahiers : il faut d’abord multiplier le prix.'],
         ]),
-        hint: `D’abord le prix des ${k} cahiers (une multiplication), puis ce qu’on rend (une soustraction).`,
+        hint: `Cherche d’abord le prix des ${k} cahiers.`,
         steps: [
-          `${k} cahiers : ${euros(price)} × ${k} = ${euros(cost)} €.`,
-          `${paid} − ${euros(cost)} = **${euros(change)} €**.`,
+          `Calcule le prix des ${k} cahiers : ${euros(price)} × ${k} = ${euros(cost)} €.`,
+          `Regarde le billet donné : il vaut ${paid} €.`,
+          `Soustrais : ${paid} − ${euros(cost)} = **${euros(change)} €**.`,
         ],
         targetSeconds: 60,
       };
     },
     { mental: true },
   );
-  const multiplierDecimalV2 = { ...multiplierDecimal, version: 2 };
+
+  /** Version à incrémenter quand les énoncés ou les réponses changent (nouvelle relecture). */
+  const version = (skill: Skill, n: number): Skill => ({ ...skill, version: n });
 
   return {
     nombres: [unitesNumeration],
-    fractions: [encadrerFraction, fractionDroite],
-    'calcul-mental': [foisDizaines, decimalFois10, distributivite],
-    operations: [multiplierDecimalV2],
+    fractions: [version(encadrerFraction, 2), version(fractionDroite, 2)],
+    'calcul-mental': [foisDizaines, version(decimalFois10, 2), version(distributivite, 2)],
+    operations: [version(multiplierDecimal, 3)],
   };
 }
