@@ -79,4 +79,6 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'g3-espaces-productifs', version: 1, lot: 'ge-3e-01', date: '2026-11-26', verdict: 'ok' },
   { skillId: 'g3-faible-densite', version: 1, lot: 'ge-3e-01', date: '2026-11-26', verdict: 'ok' },
   { skillId: 'g3-vocabulaire-territoires', version: 1, lot: 'ge-3e-01', date: '2026-11-26', verdict: 'ok' },
+  { skillId: 'g3-amenager-inegalites', version: 1, lot: 'ge-3e-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g3-territoires-ultramarins', version: 1, lot: 'ge-3e-02', date: '2026-11-29', verdict: 'ok' },
 ];
