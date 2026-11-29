@@ -1,8 +1,8 @@
 import { choice, num, traps as numTraps } from '../build.ts';
 import { r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
-import type { Level, QuestionDraft, Rich, Skill } from '../types.ts';
-import { at, avecOuSansPoint, document, pickN, textTraps } from './outils.ts';
+import type { Level, QuestionDraft, Rich, Sens, Skill } from '../types.ts';
+import { at, avecOuSansAccents, avecOuSansPoint, document, pickN, textTraps } from './outils.ts';
 import {
   CLASSES,
   COMPLEXES_PIEGES,
@@ -12,6 +12,7 @@ import {
   LIENS_MILIEU,
   PHRASES_TYPIQUES,
   REUNIONS,
+  SENS_PHRASE_COMPLEXE,
   SIMPLES_PIEGES,
   estComplexe,
   estCompose,
@@ -30,29 +31,27 @@ import {
 const programme = (id: string) =>
   `Programme de français du cycle 3 (BO du 17 avril 2025), CM2 — « ${faitPhraseComplexe(id).citation} »`;
 
-const DEF_CONJUGUE = 'Un verbe conjugué change quand le sujet change : je chante, nous chantons.';
-const DEF_INFINITIF = 'Un verbe à l’infinitif, comme « chanter », ne change pas avec le sujet : on ne le compte pas.';
-const DEF_COMPOSE = 'Un temps composé a deux parties (« a chanté ») : il compte pour un seul verbe.';
-const DEF_SIMPLE = 'Un seul verbe conjugué : phrase simple. Plusieurs verbes conjugués : phrase complexe.';
-const DEF_LIEN: Record<Classe, string> = {
-  'conjonction de coordination': 'Les conjonctions de coordination sont : mais, ou, et, or, ni, car.',
-  'conjonction de subordination':
-    'Quand, lorsque, si, parce que, puisque, dès que sont des conjonctions de subordination.',
-};
+const ESSAIE_SUJET = 'Essaie un autre sujet : repère les mots qui changent.';
+const LISTE = COORDINATION.join(', ');
 
 const cite = (mots: readonly string[]) => mots.map((m) => `« ${m} »`).join(' et ');
-const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
-const verbesDe = (p: PhraseVerbes) =>
-  `${pluriel(p.verbes.length, 'verbe conjugué').replace('verbe conjugués', 'verbes conjugués')} : ${cite(p.verbes)}.`;
+
+/** Une réponse écrite avec ou sans point final. */
+const avecPoint = (mot: string): string[] => [mot, `${mot}.`];
+/** Écritures acceptées d’un mot qui relie : point final et accent oublié (la notion ne porte pas sur lui). */
+const ecritures = (mot: string): string[] => avecOuSansAccents(mot).flatMap(avecPoint);
 
 const PIEGES: readonly PhraseVerbes[] = [...SIMPLES_PIEGES, ...COMPLEXES_PIEGES];
 const TOUTES: readonly PhraseVerbes[] = [...PHRASES_TYPIQUES, ...PIEGES];
 
-/** Rappels utiles à une phrase : infinitif ou temps composé. */
-const rappels = (p: PhraseVerbes): Rich[] => [
-  ...(p.infinitifs.length ? [`${cite(p.infinitifs)} : infinitif, on ne le compte pas.`] : []),
-  ...(p.verbes.some(estCompose) ? [DEF_COMPOSE] : []),
-];
+/** Ce qu’il faut écarter ou regrouper dans une phrase avant de compter. */
+function rappel(p: PhraseVerbes): Rich {
+  const out = [
+    ...(p.infinitifs.length ? [`Écarte ${cite(p.infinitifs)} : un infinitif ne compte pas.`] : []),
+    ...p.verbes.filter(estCompose).map((v) => `Compte « ${v} » pour un seul verbe.`),
+  ];
+  return out.length ? out.slice(0, 2).join(' ') : 'Lis jusqu’au bout : un sujet peut avoir plusieurs verbes.';
+}
 
 // ───────────────────────── 1. Compter les verbes conjugués ─────────────────────────
 
@@ -95,7 +94,11 @@ function compterDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Cherche les mots qui changent si tu changes le sujet.',
-        steps: [DEF_CONJUGUE, verbesDe(p), `La réponse est **${n}**.`],
+        steps: [
+          ESSAIE_SUJET,
+          `Garde-les : ${cite(p.verbes)}. Ce sont les verbes conjugués.`,
+          `Compte-les. La réponse est **${n}**.`,
+        ],
       };
     }
     case 2: {
@@ -116,7 +119,11 @@ function compterDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Change le sujet dans ta tête. Quels mots changent ? Lesquels restent pareils ?',
-        steps: [DEF_CONJUGUE, DEF_INFINITIF, `La réponse est **${bon}**.`],
+        steps: [
+          ESSAIE_SUJET,
+          `Écarte ${cite(p.infinitifs)} : à l’infinitif, rien ne change.`,
+          `Choisis la liste complète : **${bon}**.`,
+        ],
       };
     }
     case 3: {
@@ -127,14 +134,19 @@ function compterDraft(rng: Rng, level: Level): QuestionDraft {
         answer: num(n),
         traps: piegesDeCompte(n, p.infinitifs.length, 0),
         hint: 'Souligne dans ta tête chaque verbe qui change avec son sujet.',
-        steps: [DEF_CONJUGUE, ...rappels(p), verbesDe(p), `La réponse est **${n}**.`],
+        steps: [
+          ESSAIE_SUJET,
+          rappel(p),
+          `Compte les verbes gardés : ${cite(p.verbes)}.`,
+          `Écris **${n}** en chiffres.`,
+        ],
       };
     }
     case 4: {
       const p = rng.pick(SIMPLES_PIEGES.filter((x) => x.infinitifs.length === 1 || x.verbes.some(estCompose)));
       const verbe = at(p.verbes, 0);
       const compose = estCompose(verbe);
-      const accepted = [verbe];
+      const accepted = avecPoint(verbe);
       const [aux = '', participe = ''] = verbe.split(' ');
       return {
         prompt: `Cette phrase a un seul verbe conjugué. Écris-le (avec son auxiliaire s’il en a un) : « ${p.texte} »`,
@@ -154,7 +166,13 @@ function compterDraft(rng: Rng, level: Level): QuestionDraft {
               ],
         ),
         hint: 'Mets la phrase avec un autre sujet. Regarde tout ce qui change, même en deux mots.',
-        steps: [DEF_CONJUGUE, compose ? DEF_COMPOSE : DEF_INFINITIF, `La réponse est **${verbe}**.`],
+        steps: [
+          'Essaie un autre sujet : regarde tout ce qui change.',
+          compose
+            ? `Repère « ${aux} », puis « ${participe} » : c’est un seul temps composé.`
+            : `Écarte ${cite(p.infinitifs)} : à l’infinitif, rien ne change.`,
+          `Écris **${verbe}**.`,
+        ],
       };
     }
     default: {
@@ -177,10 +195,10 @@ function compterDraft(rng: Rng, level: Level): QuestionDraft {
         traps: piegesDeCompte(n, inf, comp),
         hint: 'Avance ligne par ligne. Méfie-toi des infinitifs et des verbes en deux mots.',
         steps: [
-          DEF_INFINITIF,
-          DEF_COMPOSE,
-          `Ligne par ligne : ${lignes.map((p) => cite(p.verbes)).join(' ; ')}.`,
-          `En tout : **${n}**.`,
+          'Lis le texte ligne par ligne.',
+          'Écarte les infinitifs. Compte un temps composé pour un seul verbe.',
+          `Relève les verbes : ${lignes.map((p) => cite(p.verbes)).join(' ; ')}.`,
+          `Additionne-les. Il y en a **${n}**.`,
         ],
       };
     }
@@ -221,14 +239,19 @@ function sorteDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Ne regarde pas la longueur : compte les verbes conjugués de chaque phrase.',
-        steps: [DEF_SIMPLE, verbesDe(bon), `La réponse est **${bon.texte}**`],
+        steps: [
+          'Cherche les verbes conjugués de chaque phrase.',
+          'Retiens : un seul verbe, phrase simple ; plusieurs verbes, phrase complexe.',
+          `Vérifie la bonne phrase. Tu y trouves ${cite(bon.verbes)}.`,
+          `Choisis **${bon.texte}**`,
+        ],
       };
     }
     case 3: {
       const p = rng.pick(TOUTES);
       const n = p.verbes.length;
       return {
-        prompt: `Analyse la phrase : « ${p.texte} »`,
+        prompt: `Compte les verbes conjugués, puis choisis la sorte de phrase : « ${p.texte} »`,
         answer: {
           kind: 'cloze',
           parts: ['Nombre de verbes conjugués (en chiffres) : ', '. C’est une phrase ', '.'],
@@ -239,14 +262,20 @@ function sorteDraft(rng: Rng, level: Level): QuestionDraft {
         },
         traps: [],
         hint: 'Compte d’abord les verbes qui changent avec le sujet. Le nombre te donne la réponse.',
-        steps: [DEF_SIMPLE, ...rappels(p), verbesDe(p), `Réponses : **${n}**, **${sorteDe(p)}**.`],
+        steps: [
+          ESSAIE_SUJET,
+          rappel(p),
+          `Compte les verbes : ${cite(p.verbes)}.`,
+          `Écris **${n}**, puis choisis **${sorteDe(p)}**.`,
+        ],
       };
     }
     case 4: {
       const x = rng.pick(REUNIONS);
       const bon = texteReunion(x);
       const accepted = [...avecOuSansPoint(bon)];
-      if (x.mot === 'mais' || x.mot === 'car') accepted.push(...avecOuSansPoint(`${x.a}, ${x.mot} ${x.b}.`));
+      // Une virgule avant le mot qui relie reste une écriture correcte.
+      accepted.push(...avecOuSansPoint(`${x.a}, ${x.mot} ${x.b}.`));
       // Le « œ » est difficile à taper : l’écriture « oe » est aussi acceptée.
       accepted.push(...accepted.filter((t) => t.includes('œ')).map((t) => t.replaceAll('œ', 'oe')));
       return {
@@ -258,7 +287,12 @@ function sorteDraft(rng: Rng, level: Level): QuestionDraft {
           [`${x.a}.`, 'Tu as recopié une phrase simple : elle n’a qu’un verbe conjugué.'],
         ]),
         hint: 'Un seul point, tout à la fin. La seconde partie ne prend plus de majuscule.',
-        steps: [DEF_SIMPLE, 'La nouvelle phrase garde les deux verbes conjugués.', `La phrase est **${bon}**`],
+        steps: [
+          'Écris la première phrase sans son point.',
+          `Ajoute « ${x.mot} », puis la seconde sans majuscule.`,
+          'Vérifie : deux verbes conjugués, donc une phrase complexe.',
+          `Termine par un seul point : **${bon}**`,
+        ],
       };
     }
     default: {
@@ -283,9 +317,10 @@ function sorteDraft(rng: Rng, level: Level): QuestionDraft {
         traps: [],
         hint: 'La longueur et le mot « et » peuvent te tromper. Seuls les verbes conjugués comptent.',
         steps: [
-          DEF_SIMPLE,
-          `Ligne par ligne : ${lignes.map((p) => cite(p.verbes)).join(' ; ')}.`,
-          `Réponses : **${lignes.map(sorteDe).join(', ')}**.`,
+          'Lis chaque ligne et cherche ses verbes conjugués.',
+          `Relève-les : ${lignes.map((p) => cite(p.verbes)).join(' ; ')}.`,
+          'Compte par ligne : un verbe, simple ; plusieurs verbes, complexe.',
+          `Choisis dans l’ordre : **${lignes.map(sorteDe).join(', ')}**.`,
         ],
       };
     }
@@ -297,8 +332,8 @@ function sorteDraft(rng: Rng, level: Level): QuestionDraft {
 const autreClasse = (c: Classe): Classe => (c === CLASSES[0] ? at(CLASSES, 1) : at(CLASSES, 0));
 const whyClasse = (l: Lien): Rich =>
   l.classe === 'conjonction de coordination'
-    ? `« ${l.mot} » fait partie de la liste : mais, ou, et, or, ni, car. C’est une conjonction de coordination.`
-    : `« ${l.mot} » n’est pas dans la liste mais, ou, et, or, ni, car. C’est une conjonction de subordination.`;
+    ? `« ${l.mot} » fait partie de la liste : ${LISTE}. C’est une conjonction de coordination.`
+    : `« ${l.mot} » n’est pas dans la liste ${LISTE}. C’est une conjonction de subordination.`;
 
 const whyAutres = (l: Lien) => [
   { label: l.verbe, why: `« ${l.verbe} » est un verbe conjugué : le mot cherché relie les verbes entre eux.` },
@@ -323,9 +358,9 @@ function liensDraft(rng: Rng, level: Level): QuestionDraft {
         traps,
         hint: 'Trouve les deux verbes conjugués. Quel mot fait le pont entre leurs deux parties ?',
         steps: [
-          'Dans cette phrase, chaque partie a son verbe conjugué.',
-          'Le mot qui relie fait le pont entre ces deux parties.',
-          `La réponse est **${l.mot}**.`,
+          'Cherche les deux verbes conjugués de la phrase.',
+          'Repère le mot placé entre leurs deux parties.',
+          `Choisis **${l.mot}** : ce mot les relie.`,
         ],
       };
     }
@@ -337,16 +372,23 @@ function liensDraft(rng: Rng, level: Level): QuestionDraft {
         { label: 'déterminant', why: 'Un déterminant se place devant un nom.' },
       ]);
       return {
-        prompt: `Dans « ${l.texte} », le mot « ${l.mot} » est…`,
+        prompt: `Choisis la classe grammaticale du mot « ${l.mot} » : « ${l.texte} »`,
         answer,
         traps,
         hint: 'Récite la petite liste des mots de coordination. Ce mot y est-il ?',
-        steps: [DEF_LIEN[l.classe], `« ${l.mot} » est une **${l.classe}**.`],
+        steps: [
+          `Regarde « ${l.mot} » : il relie deux parties avec leurs verbes.`,
+          `Relis la liste de coordination : ${LISTE}.`,
+          l.classe === 'conjonction de coordination'
+            ? `Vérifie : « ${l.mot} » est dans cette liste.`
+            : `Vérifie : « ${l.mot} » manque dans cette liste.`,
+          `Choisis **${l.classe}**.`,
+        ],
       };
     }
     case 3: {
       const l = rng.pick(LIENS_MILIEU);
-      const accepted = [l.mot];
+      const accepted = ecritures(l.mot);
       const [debut = ''] = l.mot.split(' ');
       return {
         prompt: `Écris le mot qui relie les deux verbes conjugués : « ${l.texte} »`,
@@ -356,7 +398,11 @@ function liensDraft(rng: Rng, level: Level): QuestionDraft {
           ...whyAutres(l).map((o) => [o.label, o.why] as const),
         ]),
         hint: 'Cherche entre la première partie et la seconde. Il peut s’écrire en deux mots.',
-        steps: [DEF_LIEN[l.classe], `La réponse est **${l.mot}**.`],
+        steps: [
+          'Repère les deux verbes conjugués de la phrase.',
+          'Cherche entre leurs deux parties le mot qui les relie.',
+          `Écris **${l.mot}**.`,
+        ],
       };
     }
     case 4: {
@@ -366,14 +412,17 @@ function liensDraft(rng: Rng, level: Level): QuestionDraft {
         answer: {
           kind: 'cloze',
           parts: ['Ce mot est : ', '. C’est une ', '.'],
-          blanks: [{ mode: 'text', accepted: [l.mot] }, blancClasse(l)],
+          blanks: [{ mode: 'text', accepted: ecritures(l.mot) }, blancClasse(l)],
         },
         traps: [],
         hint: 'Il n’est pas toujours au milieu. Et un petit mot peut relier seulement deux noms.',
         steps: [
-          'Je repère les deux verbes conjugués, puis le mot qui relie leurs deux parties.',
-          DEF_LIEN[l.classe],
-          `Réponses : **${l.mot}**, **${l.classe}**.`,
+          'Repère les deux verbes conjugués, même en début de phrase.',
+          LIENS_DEBUT.includes(l)
+            ? 'Regarde le début : ici, le mot cherché ouvre la phrase.'
+            : 'Écarte le « et » ou le « ou » placé entre deux noms.',
+          `Relis la liste de coordination : ${LISTE}.`,
+          `Écris **${l.mot}**, puis choisis **${l.classe}**.`,
         ],
       };
     }
@@ -389,14 +438,15 @@ function liensDraft(rng: Rng, level: Level): QuestionDraft {
         answer: {
           kind: 'cloze',
           parts: ['Ligne 1 : ', ', ', '. Ligne 2 : ', ', ', '. Ligne 3 : ', ', ', '.'],
-          blanks: lignes.flatMap((l) => [{ mode: 'text' as const, accepted: [l.mot] }, blancClasse(l)]),
+          blanks: lignes.flatMap((l) => [{ mode: 'text' as const, accepted: ecritures(l.mot) }, blancClasse(l)]),
         },
         traps: [],
         hint: 'Dans chaque ligne, pars des deux verbes conjugués. Le mot cherché peut ouvrir la phrase.',
         steps: [
-          `Coordination : ${COORDINATION.join(', ')}.`,
-          'Les autres mots qui relient ici sont des conjonctions de subordination.',
-          `Réponses : **${lignes.map((l) => `${l.mot} (${l.classe})`).join(', ')}**.`,
+          'Repère les deux verbes conjugués de chaque ligne.',
+          'Trouve le mot qui relie leurs parties. Il peut ouvrir la phrase.',
+          `Relis la liste ${LISTE}. Les autres mots ici sont de subordination.`,
+          `Écris : **${lignes.map((l) => `${l.mot} (${l.classe})`).join(' ; ')}**.`,
         ],
       };
     }
@@ -411,6 +461,7 @@ interface Notion {
   readonly memo: readonly string[];
   readonly factId: string;
   readonly faits: readonly string[];
+  readonly sens: Sens;
   readonly generate: Skill['generate'];
 }
 
@@ -418,7 +469,8 @@ const skill = (n: Notion): Skill => ({
   id: n.id,
   title: n.title,
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [n.sens],
   lesson: { memo: n.memo, source: programme(n.factId), sources: sourcesPhraseComplexe(n.factId, ...n.faits) },
   generate: n.generate,
 });
@@ -428,10 +480,11 @@ export const FCM2_PHRASE_COMPLEXE: readonly Skill[] = [
     id: 'fcm2-verbes-conjugues',
     title: 'Compter les verbes conjugués',
     memo: [
-      'Mission : traque chaque **verbe conjugué** ! Il change avec le sujet : je saute, nous sautons.',
-      'L’**infinitif** (sauter) ne se compte pas.',
-      'Un **temps composé** compte pour un : « Tu as sauté. »',
+      'Traque le **verbe conjugué** : il change avec le sujet (je saute, nous sautons).',
+      'Ne compte pas l’**infinitif**, comme « sauter ».',
+      'Compte un **temps composé** pour un seul verbe : « tu as sauté ».',
     ],
+    sens: SENS_PHRASE_COMPLEXE.verbes,
     factId: 'reperage',
     faits: ['modes-personnels', 'modes-non-personnels', 'composes', 'temps-composes'],
     generate: compterDraft,
@@ -440,10 +493,11 @@ export const FCM2_PHRASE_COMPLEXE: readonly Skill[] = [
     id: 'fcm2-phrase-simple-complexe',
     title: 'Phrase simple ou phrase complexe',
     memo: [
-      '**Phrase simple** : un seul **verbe conjugué**. « Le chat et le chien dorment. »',
-      '**Phrase complexe** : au moins deux. « Le chat dort et le chien joue. »',
-      'La longueur ne compte pas : compte les verbes !',
+      'Une **phrase simple** a un seul **verbe conjugué** : « Le lion rugit. »',
+      'Une **phrase complexe** en a au moins deux : « Le lion rugit et bâille. »',
+      'Compte les verbes, pas les mots !',
     ],
+    sens: SENS_PHRASE_COMPLEXE.phrases,
     factId: 'reperage',
     faits: ['simple-complexe', 'sujet-une-fois', 'modes-non-personnels', 'composes'],
     generate: sorteDraft,
@@ -452,10 +506,11 @@ export const FCM2_PHRASE_COMPLEXE: readonly Skill[] = [
     id: 'fcm2-mots-qui-relient',
     title: 'Les mots qui relient dans la phrase complexe',
     memo: [
-      '**Conjonction de coordination** : mais, ou, et, or, ni, car. « Il pleut, mais je sors. »',
-      '**Conjonction de subordination** : quand, lorsque, si, parce que, dès que, puisque, pendant que…',
-      'Elle peut ouvrir la phrase : « Quand il pleut, je lis. »',
+      'Cherche le mot qui relie les parties avec leurs **verbes conjugués**.',
+      '**Conjonction de coordination** : mais, ou, et, or, ni, car.',
+      '**Conjonction de subordination**, par exemple quand ou si : « Quand il neige, je skie. »',
     ],
+    sens: SENS_PHRASE_COMPLEXE.liens,
     factId: 'subordination-programme',
     faits: [
       'coordination-programme',
