@@ -1,16 +1,27 @@
-import type { Chapter, Level, QuestionDraft, Skill, Trap } from '../types.ts';
+import type { Chapter, Level, QuestionDraft, Sens, Skill, Trap } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
 import { at, de, shuffledOther, some } from './temps.ts';
+import { FAITS } from './be-ing-faits.ts';
 
 /**
  * Anglais 6e — « Be + ing » (lot an-6e-04, docs/adr/0034). Programme d'anglais du collège (arrêté du
  * 5 mai 2025) ; règles et formes : British Council (voir be-ing-faits.ts : chaque fait y porte sa source
  * et sa citation).
+ * Repasse rp-an-6e-04 : explications guidées (README §3) et « sens » (README §9).
  */
 const PROGRAMME = 'Programme d’anglais du collège (arrêté du 5 mai 2025), classe de 6e';
 const source = (detail: string, pages: string) => `${PROGRAMME} — ${detail}. Règles : British Council, ${pages}.`;
 const ABOUT = 'Écrit pour l’exercice.';
+
+/** Phrase « sens » appuyée sur la citation d’un fait déjà vérifié. */
+const sens = (type: Sens['type'], text: string, factId: string): Sens => {
+  const fact = FAITS.find((x) => x.id === factId);
+  if (!fact) throw new Error(`fait inconnu : ${factId}`);
+  return { type, text, source: fact.sourceId, citation: fact.quote };
+};
+/** Texte cité dans une bulle, sans ponctuation finale. */
+const bare = (t: string) => t.replace(/ ?[.!?]$/, '');
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const coin = (rng: Rng) => rng.int(0, 1) === 0;
@@ -108,8 +119,15 @@ const WHY_NO_BE = 'Il manque be : le présent be + ing se construit avec am, is 
 const whyBe = (s: Subject) => `Avec « ${s.text} », be prend la forme « ${s.be} ».`;
 const WHY_NO_ING = 'Après am, is ou are, le verbe prend -ing.';
 const WHY_SIMPLE = 'C’est le présent simple : il dit une habitude, pas une action en cours.';
+const WHY_S = 'La fin en -s appartient au présent simple : ici, il faut be puis le verbe en -ing.';
 const whyTypo = (a: Action) => `L’orthographe change : on écrit « ${a.ing} ».`;
-const FORM = 'Le présent be + ing : am, is ou are (selon le sujet), puis le verbe terminé par -ing.';
+/** Bulle qui fait choisir la forme de be, avec la raison. */
+const pickBe = (s: Subject) => {
+  if (s.be === 'am') return 'Choisis « am » : « I » veut dire « je ».';
+  if (s.mid === 'you') return 'Choisis « are » : « you » veut dire « tu » ou « vous ».';
+  return `Choisis « ${s.be} » : « ${s.mid} » désigne ${s.be === 'is' ? 'une seule personne' : 'plusieurs personnes'}.`;
+};
+const ingStep = (base: string, ing: string) => `Écris la forme en -ing de « ${base} » : « ${ing} ».`;
 
 // ——— 1. La forme du présent be + ing ———
 function formSpot(rng: Rng): QuestionDraft {
@@ -125,7 +143,7 @@ function formSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Regarde le sujet : quelle forme du verbe be va avec lui ?',
-    steps: [whyBe(s), `Réponse : **${full(s, a)}**`],
+    steps: [`Repère le sujet : « ${s.text} ».`, pickBe(s), `Complète la phrase : **${full(s, a)}**`],
   };
 }
 
@@ -144,7 +162,12 @@ function formSentence(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Vérifie deux choses : la forme de be avec ce sujet, puis la fin du verbe.',
-    steps: [FORM, whyBe(s), `Réponse : **${good}**`],
+    steps: [
+      'Cherche une phrase avec be, puis un verbe en -ing.',
+      pickBe(s),
+      `Vérifie la fin du verbe : « ${a.ing} ».`,
+      `Choisis : **${good}**`,
+    ],
   };
 }
 
@@ -163,8 +186,10 @@ function formMatch(rng: Rng): QuestionDraft {
     answer,
     hint: 'Chaque fin de phrase commence par une forme de be : trouve le sujet qui va avec.',
     steps: [
-      'I va avec am ; he, she (une seule personne) vont avec is ; we, they (plusieurs personnes) vont avec are.',
-      `Réponse : **${rows.map(([s, end]) => `${s} ${end}`).join(' ')}**`,
+      'Associe « I » avec la fin qui commence par « am ».',
+      `Associe « ${at(subjects, 1).text} » avec « is » : une seule personne.`,
+      `Associe « ${at(subjects, 2).text} » avec « are » : plusieurs personnes.`,
+      `Vérifie tes paires : **${rows.map(([who, end]) => `${who} ${bare(end)}`).join(' ; ')}**`,
     ],
   };
 }
@@ -178,10 +203,16 @@ const affirmative = (s: Subject, a: Action): string[] => {
   return [...verbs, ...sentences].flatMap((f) => [f, `${f} ${a.end}`]);
 };
 
+/** La phrase entière recopiée avec « Look! » est juste aussi. */
+const withLook = (forms: readonly string[], s: Subject): string[] => [
+  ...forms,
+  ...forms.filter((f) => f.startsWith(s.text)).map((f) => `Look! ${f}`),
+];
+
 function formWrite(rng: Rng): QuestionDraft {
   const s = rng.pick(SUBJECTS);
   const a = rng.pick(ACTIONS);
-  const accepted = affirmative(s, a);
+  const accepted = withLook(affirmative(s, a), s);
   const badBe = s.be === 'is' ? 'are' : 'is';
   return {
     prompt: `Mets le verbe au présent be + ing : « Look! ${s.text} … ${a.end}. » (to ${a.base})`,
@@ -190,14 +221,19 @@ function formWrite(rng: Rng): QuestionDraft {
       [
         [a.ing, WHY_NO_BE],
         [`${s.be} ${a.base}`, WHY_NO_ING],
-        [a.s, WHY_SIMPLE],
+        [a.s, WHY_S],
         [`${badBe} ${a.ing}`, whyBe(s)],
         ...(a.typo ? [[`${s.be} ${a.typo}`, whyTypo(a)] as const] : []),
       ],
       accepted,
     ),
     hint: 'Il faut écrire deux mots : le verbe be accordé au sujet, puis le verbe avec sa terminaison.',
-    steps: [FORM, whyBe(s), `La forme en -ing de « ${a.base} » est « ${a.ing} ».`, `Réponse : **${full(s, a)}**`],
+    steps: [
+      'Repère le mot « Look » : l’action se passe maintenant.',
+      pickBe(s),
+      ingStep(a.base, a.ing),
+      `Écris les deux mots à leur place : **${full(s, a)}**`,
+    ],
   };
 }
 
@@ -229,9 +265,10 @@ function formNegative(rng: Rng): QuestionDraft {
     ),
     hint: 'Aucun do ici : la négation se place juste après le verbe be.',
     steps: [
-      FORM,
-      'À la forme négative, not (ou n’t) se place après am, is ou are.',
-      `Réponse : **${at(accepted, 0)}.**`,
+      pickBe(s),
+      `Place « not » juste après « ${s.be} », sans do ni does.`,
+      ingStep(a.base, a.ing),
+      `Écris : **${at(accepted, 0)}.**`,
     ],
   };
 }
@@ -261,7 +298,12 @@ function formQuestion(rng: Rng): QuestionDraft {
       '?',
     ),
     hint: 'Quel mot vient avant le sujet dans une question avec be ?',
-    steps: [FORM, 'Dans la question, am, is ou are passe devant le sujet.', `Réponse : **${at(accepted, 0)}?**`],
+    steps: [
+      pickBe(s),
+      `Place « ${cap(s.be)} » devant le sujet « ${s.mid} ».`,
+      `Ajoute « ${a.ing} » après le sujet, puis le complément.`,
+      `Écris avec un point d’interrogation : **${at(accepted, 0)}?**`,
+    ],
   };
 }
 
@@ -313,9 +355,10 @@ function formDocument(rng: Rng): QuestionDraft {
     answer: { kind: 'cloze', parts, blanks: accepted.map((list) => ({ mode: 'text' as const, accepted: list })) },
     hint: 'Pour chaque trou, retrouve la ligne : « Every Saturday » ou « Now » ? Puis compte les personnes.',
     steps: [
-      `Une habitude se dit au présent simple : avec ${k.pronoun}, le verbe prend la terminaison de la 3e personne.`,
-      'Ce qui se passe maintenant se dit avec be + ing : is pour une personne, are pour plusieurs.',
-      `Réponse : **${accepted.map((list) => at(list, 0)).join(', ')}**`,
+      'Cherche dans les notes les lignes « Every Saturday » et « Now ».',
+      `Écris « ${habit.s} » pour l’habitude : présent simple, une seule personne.`,
+      'Utilise be + ing pour « Now » : « is » pour une personne, « are » pour plusieurs.',
+      `Complète dans l’ordre des trous : **${accepted.map((list) => at(list, 0)).join(', ')}**`,
     ],
   };
 }
@@ -324,12 +367,13 @@ const present: Skill = {
   id: 'a6-be-ing-present',
   title: 'Le présent be + ing',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [sens('usage', 'Avec be + ing, tu peux dire ce qui se passe au moment où tu parles.', 'en-cours')],
   lesson: {
     memo: [
-      'Le **présent be + ing** : **am**, **is** ou **are**, puis la **forme en -ing** du verbe. I’m playing. She is reading.',
-      'Négation : not après be (He isn’t sleeping). Question : be passe devant le sujet (Are you listening?).',
-      'Attention à l’écriture de certains verbes : make → making, swim → swimming, sit → sitting.',
+      'Le **présent be + ing** : **am**, **is** ou **are**, puis la **forme en -ing** (He is going).',
+      'Pour nier, ajoute not après be ; pour questionner, place be devant le sujet.',
+      'Observe l’écriture : make devient making, swim devient swimming, sit devient sitting.',
     ],
     source: source('présent be + ing, formes courantes', '« Present continuous »'),
     sources: [
@@ -355,7 +399,6 @@ const present: Skill = {
 const THIRD: readonly Subject[] = SUBJECTS.filter((s) => s.be === 'is');
 const habit = (s: Subject, a: Action, when = 'every day') => `${s.text} ${a.s} ${a.end} ${when}.`;
 const WHY_HABIT = 'Cette phrase est au présent simple : elle dit une habitude.';
-const RECOGNISE = 'Une action en cours se dit avec be + ing ; une habitude, avec le présent simple.';
 /** « can » au sens de « savoir faire » : seulement avec des actions qui s'apprennent. */
 const SKILLED = ACTIONS.filter((a) => ['play', 'swim', 'cook', 'make'].includes(a.base));
 
@@ -377,7 +420,12 @@ function nowSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Observe la forme du verbe dans chaque phrase : laquelle montre ce qui se passe en ce moment ?',
-    steps: [RECOGNISE, `Réponse : **${good}**`],
+    steps: [
+      'Cherche be suivi d’un verbe en -ing : c’est une action en cours.',
+      'Écarte « every day » : ces mots disent une habitude.',
+      'Écarte « can » : ce mot dit ce qu’on sait faire.',
+      `Choisis : **${good}**`,
+    ],
   };
 }
 
@@ -399,7 +447,11 @@ function nowMeaning(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Que montre la construction be + verbe en -ing ?',
-    steps: ['be + ing dit ce qui se passe au moment où l’on parle : « en train de ».', `Réponse : **${good}**`],
+    steps: [
+      `Repère « is » suivi de « ${a.ing} » : c’est be + ing.`,
+      'Pense « en train de » : l’action se passe maintenant.',
+      `Choisis : **${good}**`,
+    ],
   };
 }
 
@@ -420,7 +472,12 @@ function nowMatch(rng: Rng): QuestionDraft {
     prompt: `Associe chaque phrase à ce qu’elle dit : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
     hint: 'Regarde le verbe : be + ing, can, ou un présent simple avec « every day » ?',
-    steps: [RECOGNISE, `Réponse : **${rows.map(([line, use]) => `${line} = ${use}`).join(' ; ')}**`],
+    steps: [
+      'Repère be + ing : c’est une action en cours.',
+      'Repère « every day » : c’est une habitude.',
+      'Repère « can » : c’est ce qu’on sait faire.',
+      `Associe : **${rows.map(([line, use]) => `${bare(line)} = ${use}`).join(' ; ')}**`,
+    ],
   };
 }
 
@@ -428,7 +485,7 @@ const nowRecognise = (rng: Rng) => (coin(rng) ? nowMeaning(rng) : nowMatch(rng))
 
 /** « Look! » ouvre la phrase ; les autres indices la terminent. */
 const NOW_CLUES = ['Look!', 'right now', 'at the moment'] as const;
-const HABIT_CLUES = ['every day', 'every Saturday', 'every morning'] as const;
+const HABIT_CLUES = ['every day', 'every Saturday', 'every week'] as const;
 
 function nowChoose(rng: Rng): QuestionDraft {
   const s = rng.pick(THIRD);
@@ -436,9 +493,12 @@ function nowChoose(rng: Rng): QuestionDraft {
   const current = coin(rng);
   const clue = rng.pick(current ? NOW_CLUES : HABIT_CLUES);
   const sentence = clue === 'Look!' ? `${clue} ${s.text} … ${a.end}.` : `${s.text} … ${a.end} ${clue}.`;
-  const accepted = current
-    ? affirmative(s, a)
-    : [a.s, `${a.s} ${a.end}`, `${s.text} ${a.s}`, `${s.text} ${a.s} ${a.end}`];
+  const forms = current ? affirmative(s, a) : [a.s, `${a.s} ${a.end}`, `${s.text} ${a.s}`, `${s.text} ${a.s} ${a.end}`];
+  /** La phrase entière, recopiée avec son indice de temps, est juste aussi. */
+  const copied = forms
+    .filter((f) => f.startsWith(s.text) && f.endsWith(a.end))
+    .map((f) => (clue === 'Look!' ? `${clue} ${f}` : `${f} ${clue}`));
+  const accepted = [...forms, ...copied];
   const why = current
     ? `« ${clue} » montre que l’action se passe maintenant : be + ing.`
     : `« ${clue} » montre une habitude : présent simple.`;
@@ -460,7 +520,14 @@ function nowChoose(rng: Rng): QuestionDraft {
       accepted,
     ),
     hint: 'Cherche le mot ou l’expression qui dit « maintenant » ou « d’habitude ».',
-    steps: [RECOGNISE, why, `Réponse : **${at(accepted, 0)}**`],
+    steps: [
+      `Repère l’indice de temps : « ${bare(clue)} ».`,
+      current ? 'Choisis be + ing : l’action se passe maintenant.' : 'Choisis le présent simple : c’est une habitude.',
+      current
+        ? `Écris « is », puis la forme en -ing : « ${a.ing} ».`
+        : `Écris « ${a.s} » : le sujet désigne une seule personne.`,
+      `Complète : **${at(accepted, 0)}**`,
+    ],
   };
 }
 
@@ -469,7 +536,6 @@ const STATES = [
   { base: 'want', s: 'wants', ing: 'wanting', end: 'a glass of water' },
   { base: 'know', s: 'knows', ing: 'knowing', end: 'the answer' },
 ] as const;
-const WHY_STATE = 'like, want et know disent un goût, une envie ou un savoir : en général, pas de be + ing.';
 
 function nowContrast(rng: Rng): QuestionDraft {
   const k = pickKid(rng);
@@ -493,10 +559,10 @@ function nowContrast(rng: Rng): QuestionDraft {
     },
     hint: 'Trois verbes, trois questions : habitude ? en train de se faire ? ou goût, envie, savoir ?',
     steps: [
-      `« ${cap(day)} » annonce une habitude : présent simple.`,
-      '« at the moment » annonce une action en cours : be + ing.',
-      WHY_STATE,
-      `Réponse : **${at(habitForms, 0)}, is ${current.ing}, ${state.s}**`,
+      `Lis « ${day} » : écris « ${at(habitForms, 0)} » au présent simple.`,
+      `Lis « at the moment » : écris « is ${current.ing} », une action en cours.`,
+      `Repère « ${state.base} » : goût, envie ou savoir, donc présent simple.`,
+      `Complète dans l’ordre : **${at(habitForms, 0)}, is ${current.ing}, ${state.s}**`,
     ],
   };
 }
@@ -539,9 +605,10 @@ function nowDocument(rng: Rng): QuestionDraft {
     },
     hint: 'Dans le message, trie ce qui se passe maintenant et ce qui revient souvent. Change la personne du verbe.',
     steps: [
-      '« today », « now » et be + ing annoncent l’action en cours ; « every Saturday » et « usually » annoncent l’habitude.',
-      'À la 3e personne : is + verbe en -ing pour l’action en cours, terminaison de la 3e personne pour l’habitude.',
-      `Réponse : **is ${first.a.ing}, is ${second.a.ing}, ${asked.a.s}**`,
+      'Repère « today » et « now » : ces deux actions sont en cours.',
+      'Écris « is », puis le verbe en -ing, pour chacune.',
+      `Repère « every Saturday » : avec ${writer.name}, écris « ${mine.s} ».`,
+      `Complète dans l’ordre : **is ${first.a.ing}, is ${second.a.ing}, ${asked.a.s}**`,
     ],
   };
 }
@@ -550,12 +617,19 @@ const recognise: Skill = {
   id: 'a6-be-ing-reconnaitre',
   title: 'Reconnaître une action en cours',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    sens(
+      'usage',
+      'Repérer be + ing t’aide à distinguer une action de maintenant d’une action régulière.',
+      'simple-ou-be-ing',
+    ),
+  ],
   lesson: {
     memo: [
-      'Une **action en cours** se passe au moment où l’on parle : **be + ing**. Indices : now, at the moment, Look!',
-      'Une habitude se dit au **présent simple** : She plays hockey every Saturday. But now she is reading.',
-      'En général, like, want et know ne se mettent pas en be + ing : I like this song.',
+      'Une **action en cours** se dit avec **be + ing** : repère now, at the moment ou look.',
+      'Une habitude se dit au **présent simple** (He goes to school every day).',
+      'En général, like, want et know ne prennent pas be + ing.',
     ],
     source: source(
       'reconnaître le présent be + ing',
@@ -611,7 +685,6 @@ type Later = (typeof LATER)[number];
 const PEOPLE: readonly Subject[] = SUBJECTS.filter((s) => ['Tom', 'Lisa'].includes(s.text));
 const planned = (s: Subject, p: Plan, w: Later) => `${s.text} ${s.be} ${p.ing} ${p.end} ${w.en}.`;
 const frPlan = (s: Subject, p: Plan, w: Later) => `${w.fr}, ${s.text} ${p.frHe}.`;
-const FUTURE = 'be + ing avec un moment à venir (tomorrow, tonight, next week…) dit un projet déjà prévu.';
 
 function planSpot(rng: Rng): QuestionDraft {
   const [s, t] = some(rng, THIRD, 2) as [Subject, Subject];
@@ -627,7 +700,12 @@ function planSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Regarde le moment indiqué à la fin de chaque phrase.',
-    steps: [FUTURE, `Réponse : **${good}**`],
+    steps: [
+      'Lis le moment à la fin de chaque phrase.',
+      'Écarte « now » (maintenant) et « every week » (habitude).',
+      `Cherche un moment à venir : « ${w.en} ».`,
+      `Choisis : **${good}**`,
+    ],
   };
 }
 
@@ -646,21 +724,27 @@ function planSentence(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Vérifie la construction avec be, puis le moment.',
-    steps: [FUTURE, `Réponse : **${good}**`],
+    steps: [
+      'Cherche « is » suivi d’un verbe en -ing.',
+      `Vérifie le moment : « ${w.en} » veut dire « ${w.fr.toLowerCase()} ».`,
+      `Choisis : **${good}**`,
+    ],
   };
 }
 
 function planMatch(rng: Rng): QuestionDraft {
   const s = rng.pick(PEOPLE);
   const p = rng.pick(PLANS);
-  const rows = some(rng, LATER, 3).map((w) => [planned(s, p, w), frPlan(s, p, w)] as const);
+  const moments = some(rng, LATER, 3);
+  const rows = moments.map((w) => [planned(s, p, w), frPlan(s, p, w)] as const);
   return {
     prompt: `Associe chaque projet à sa traduction : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
     hint: 'Les actions se ressemblent : compare le moment.',
     steps: [
-      'tomorrow = demain ; tonight = ce soir ; this weekend = ce week-end ; next week = la semaine prochaine.',
-      `Réponse : **${rows.map(([en, fr]) => `${en} = ${fr}`).join(' ; ')}**`,
+      'Compare les phrases anglaises : seul le moment change.',
+      'Cherche ensuite ce moment au début de chaque phrase française.',
+      `Associe les moments : **${moments.map((w) => `${w.en} = ${w.fr.toLowerCase()}`).join(' ; ')}**`,
     ],
   };
 }
@@ -690,7 +774,12 @@ function planWrite(rng: Rng): QuestionDraft {
       accepted,
     ),
     hint: 'Même construction que pour une action en cours : be accordé au sujet, puis le verbe.',
-    steps: [FUTURE, whyBe(s), `Réponse : **${planned(s, p, w)}**`],
+    steps: [
+      `Repère « ${w.en} » : le projet est pour plus tard.`,
+      pickBe(s),
+      ingStep(p.base, p.ing),
+      `Complète : **${planned(s, p, w)}**`,
+    ],
   };
 }
 
@@ -706,7 +795,8 @@ function planAsk(rng: Rng): QuestionDraft {
   const p = rng.pick(PLANS);
   const w = rng.pick(LATER);
   if (coin(rng)) {
-    const base = mids(s).map((m) => `${cap(s.be)} ${m} ${p.ing} ${p.end}`);
+    // « be going to » exprime aussi un projet : accepté, comme aux niveaux 3 et 5.
+    const base = [p.ing, `going to ${p.base}`].flatMap((v) => mids(s).map((m) => `${cap(s.be)} ${m} ${v} ${p.end}`));
     const accepted = base.flatMap((x) => [`${x} ${w.en}`, `${cap(w.en)}, ${x.charAt(0).toLowerCase()}${x.slice(1)}`]);
     return {
       prompt: `Pose la question sur un projet (présent be + ing) : « ${s.mid} / ${p.base} / ${p.end} / ${w.en} »`,
@@ -724,12 +814,17 @@ function planAsk(rng: Rng): QuestionDraft {
         '?',
       ),
       hint: 'Pour une question avec be, quel mot ouvre la phrase ?',
-      steps: [FUTURE, 'Pour la question, am, is ou are passe devant le sujet.', `Réponse : **${at(accepted, 0)}?**`],
+      steps: [
+        pickBe(s),
+        `Place « ${cap(s.be)} » devant « ${s.mid} » pour poser la question.`,
+        `Ajoute « ${p.ing} » après le sujet, puis le reste.`,
+        `Écris : **${at(accepted, 0)}?**`,
+      ],
     };
   }
   const accepted = midTimed(
     s,
-    negated(s).map((n) => `${n} ${p.ing} ${p.end}`),
+    [p.ing, `going to ${p.base}`].flatMap((v) => negated(s).map((n) => `${n} ${v} ${p.end}`)),
     w,
   );
   return {
@@ -748,7 +843,12 @@ function planAsk(rng: Rng): QuestionDraft {
       accepted,
     ),
     hint: 'La négation se place juste après be.',
-    steps: [FUTURE, 'Négation : not (ou n’t) après am, is ou are.', `Réponse : **${at(accepted, 0)}.**`],
+    steps: [
+      pickBe(s),
+      `Place « not » juste après « ${s.be} », sans do ni will.`,
+      `Ajoute « ${p.ing} », puis le reste et le moment.`,
+      `Écris : **${at(accepted, 0)}.**`,
+    ],
   };
 }
 
@@ -792,9 +892,10 @@ function planDocument(rng: Rng): QuestionDraft {
     },
     hint: 'Pour chaque trou, regarde qui est le sujet. L’agenda signale aussi ce qui n’aura pas lieu.',
     steps: [
-      FUTURE,
-      'I va avec am ; « my parents and I » (= nous) avec are ; « my brother » avec is. La ligne NOT donne une négation.',
-      `Réponse : **${accepted.map((list) => at(list, 0)).join(', ')}**`,
+      'Lis l’agenda et repère qui fait chaque projet.',
+      'Choisis « am » avec « I », et « are » avec « my parents and I ».',
+      'Choisis « is » pour « my brother », avec « not » pour la ligne NOT.',
+      `Ajoute chaque verbe en -ing : **${accepted.map((list) => at(list, 0)).join(', ')}**`,
     ],
   };
 }
@@ -803,12 +904,19 @@ const future: Skill = {
   id: 'a6-be-ing-futur',
   title: 'Be + ing pour un projet proche',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    sens(
+      'savais-tu',
+      'Le présent be + ing peut aussi annoncer un projet déjà organisé pour plus tard.',
+      'futur-projet',
+    ),
+  ],
   lesson: {
     memo: [
-      'Pour un **projet proche** déjà prévu, on emploie aussi **be + ing** : I’m playing badminton tomorrow.',
-      'Le moment montre que c’est pour plus tard : tonight, tomorrow, this weekend, next week.',
-      'Question : Are you coming tonight? Négation : We aren’t going to school next week.',
+      'Un **projet proche** déjà prévu se dit aussi avec **be + ing** (I’m doing my homework tonight).',
+      'Repère le moment à venir : tonight, tomorrow, this weekend ou next week.',
+      'Pour questionner, place be devant le sujet ; pour nier, ajoute not après be.',
     ],
     source: source(
       'présent be + ing exprimant un futur proche',
@@ -857,7 +965,6 @@ const SAY: Readonly<Record<Mood, { readonly en: (w: Wish) => string; readonly fr
   would: { en: (w) => `I’d like to ${w.base} ${w.end}.`, fr: (w) => `J’aimerais ${w.fr}.` },
   refuse: { en: (w) => `I don’t want to ${w.base} ${w.end}.`, fr: (w) => `Je ne veux pas ${w.fr}.` },
 };
-const WANT_RULE = 'Après want et would like, on met to puis la base verbale.';
 const WHY_NO_TO = 'Il manque to entre les deux verbes.';
 const WHY_ING_AFTER = 'Après to, le verbe reste à la base verbale, sans -ing.';
 const WHY_LIKE = '« I like » dit un goût (j’aime) ; « I’d like » dit un souhait (j’aimerais).';
@@ -875,7 +982,11 @@ function wishSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Quel petit mot relie les deux verbes ?',
-    steps: [WANT_RULE, `Réponse : **${SAY[mood].en(w)}**`],
+    steps: [
+      `Repère les deux verbes : « ${mood === 'want' ? 'want' : 'like'} » et « ${w.base} ».`,
+      'Relie ces deux verbes avec le petit mot « to ».',
+      `Complète : **${SAY[mood].en(w)}**`,
+    ],
   };
 }
 
@@ -892,7 +1003,12 @@ function wishSentence(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Distingue le goût et le souhait, puis contrôle la forme après le premier verbe.',
-    steps: [WHY_LIKE, WANT_RULE, `Réponse : **${good}**`],
+    steps: [
+      'Cherche « I’d like » : cette forme dit un souhait, « j’aimerais ».',
+      'Écarte « I like » : cette forme veut dire « j’aime ».',
+      'Vérifie la suite : « to », puis la base verbale.',
+      `Choisis : **${good}**`,
+    ],
   };
 }
 
@@ -905,8 +1021,10 @@ function wishMatch(rng: Rng): QuestionDraft {
     answer: pairs(rng, rows),
     hint: 'Les actions sont identiques : compare le début des phrases.',
     steps: [
-      'I want to : je veux ; I’d like to : j’aimerais ; I don’t want to : je ne veux pas.',
-      `Réponse : **${rows.map(([en, fr]) => `${en} = ${fr}`).join(' ; ')}**`,
+      'Compare le début des phrases : l’action reste la même.',
+      'Repère « don’t » : cette phrase dit non.',
+      'Sépare « want » (je veux) et « would like » (j’aimerais).',
+      'Associe : **I want to = je veux ; I’d like to = j’aimerais ; I don’t want to = je ne veux pas**',
     ],
   };
 }
@@ -937,7 +1055,12 @@ function wishWrite(rng: Rng): QuestionDraft {
       accepted,
     ),
     hint: 'Il manque un petit mot entre les deux verbes proposés.',
-    steps: [WANT_RULE, `Réponse : **${start} to ${w.base}**`],
+    steps: [
+      would ? 'Garde « would like » : tu exprimes un souhait.' : 'Garde « want » : avec « I », il ne change pas.',
+      `Ajoute « to » juste après « ${would ? 'like' : 'want'} ».`,
+      `Écris ensuite la base verbale « ${w.base} ».`,
+      `Complète : **${start} to ${w.base}**`,
+    ],
   };
 }
 
@@ -949,9 +1072,23 @@ function wishTranslate(rng: Rng): QuestionDraft {
   const k = pickKid(rng);
   const tail = `${w.base} ${w.end}`;
   const spec: Readonly<
-    Record<Turn, { readonly fr: string; readonly right: readonly string[]; readonly wrong: [string, string][] }>
+    Record<
+      Turn,
+      {
+        readonly fr: string;
+        readonly right: readonly string[];
+        readonly wrong: [string, string][];
+        /** Les premières bulles de l’explication. */
+        readonly how: readonly string[];
+      }
+    >
   > = {
     refuse: {
+      how: [
+        'Repère « ne veux pas » : la phrase dit non.',
+        'Place « don’t » devant « want ».',
+        `Ajoute « to », puis la base verbale « ${w.base} ».`,
+      ],
       fr: `Je ne veux pas ${w.fr}.`,
       right: [`I don’t want to ${tail}`, `I do not want to ${tail}`],
       wrong: [
@@ -961,6 +1098,11 @@ function wishTranslate(rng: Rng): QuestionDraft {
       ],
     },
     third: {
+      how: [
+        `Repère le sujet « ${k.name} » : une seule personne.`,
+        'Écris « wants », avec un -s.',
+        `Ajoute « to », puis la base verbale « ${w.base} ».`,
+      ],
       fr: `${k.name} veut ${w.fr}.`,
       right: [`${k.name} wants to ${tail}`],
       wrong: [
@@ -970,6 +1112,11 @@ function wishTranslate(rng: Rng): QuestionDraft {
       ],
     },
     invite: {
+      how: [
+        'Repère la question : on propose quelque chose à « you ».',
+        'Place « Would » devant « you », puis ajoute « like ».',
+        `Ajoute « to », puis la base verbale « ${w.base} ».`,
+      ],
       fr: `Aimerais-tu ${w.fr} ?`,
       right: [`Would you like to ${tail}`],
       wrong: [
@@ -979,6 +1126,11 @@ function wishTranslate(rng: Rng): QuestionDraft {
       ],
     },
     wouldThird: {
+      how: [
+        `Repère le sujet « ${k.name} » : une seule personne.`,
+        'Écris « would like » : would ne prend jamais de -s.',
+        `Ajoute « to », puis la base verbale « ${w.base} ».`,
+      ],
       fr: `${k.name} aimerait ${w.fr}.`,
       right: [`${k.name} would like to ${tail}`, `${k.name}’d like to ${tail}`],
       wrong: [
@@ -989,7 +1141,7 @@ function wishTranslate(rng: Rng): QuestionDraft {
       ],
     },
   };
-  const { fr, right, wrong } = spec[turn];
+  const { fr, right, wrong, how } = spec[turn];
   const mark = turn === 'invite' ? '?' : '.';
   const verb = turn === 'invite' || turn === 'wouldThird' ? 'would like' : 'want';
   return {
@@ -997,7 +1149,7 @@ function wishTranslate(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted: ended(right, mark) },
     traps: wrongs(wrong, right, mark),
     hint: 'Repère le sujet et le type de phrase ; n’oublie pas ce qui relie les deux verbes.',
-    steps: [WANT_RULE, `Réponse : **${at(right, 0)}${mark}**`],
+    steps: [...how, `Écris : **${at(right, 0)}${mark}**`],
   };
 }
 
@@ -1035,9 +1187,10 @@ function wishDocument(rng: Rng): QuestionDraft {
     },
     hint: 'Pour chaque trou : rêve, refus ou envie du frère ? Attention au sujet et au petit mot avant le verbe.',
     steps: [
-      WANT_RULE,
-      'Le rêve : would like to. Le refus : don’t want to. Le frère (une seule personne) : wants to.',
-      `Réponse : **${order.map((r) => at(r.accepted, 0)).join(', ')}**`,
+      'Lis la fiche et associe chaque trou à une ligne.',
+      'Écris « would like to » devant le verbe du rêve.',
+      'Écris « don’t want to » pour le refus, et « wants to » pour le frère.',
+      `Complète dans l’ordre : **${order.map((r) => at(r.accepted, 0)).join(', ')}**`,
     ],
   };
 }
@@ -1046,12 +1199,13 @@ const wishes: Skill = {
   id: 'a6-want-would-like',
   title: 'I want to et I would like to',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [sens('usage', 'Avec I’d like to, tu peux dire ce que tu veux ou ce que tu aimerais faire.', 'would-like')],
   lesson: {
     memo: [
-      'Pour dire une **intention**, emploie **I want to** (je veux) ou **I would like to** (j’aimerais), souvent écrit I’d like to.',
-      'Ensuite vient la **base verbale** : I’d like to visit London. Attention : I like (j’aime) n’a pas ce sens.',
-      'Négation : I don’t want to go. Avec he ou she : She wants to go. Proposer : Would you like to come?',
+      'Pour une **intention**, choisis **I want to** (je veux) ou **I would like to** (j’aimerais).',
+      'Ajoute ensuite la **base verbale** (I’d like to dance) ; « I like » veut dire « j’aime ».',
+      'Retiens aussi : I don’t want to, he wants to, et la proposition Would you like to…',
     ],
     source: source(
       'exprimer une intention : I want to, I would like to',
