@@ -317,6 +317,12 @@ describe('repasse du vocabulaire : explications, sens et difficulté', () => {
     for (const q of tirages('fcm2-expressions-locutions', 4)) expect(q.prompt).not.toContain('tomber dans les ___');
   });
 
+  it('niveau 4 : préfixes et suffixes en saisie, jamais une définition qui montre la réponse', () => {
+    for (const id of ['fcm2-prefixes', 'fcm2-suffixes'])
+      for (const q of tirages(id, 4)) expect(q.answer.kind, q.prompt).toBe('text');
+    expect(check(trouve('fcm2-prefixes', 3, '« coiffer »'), saisie('decoiffer')).correct).toBe(true);
+  });
+
   it('les écritures sans accent ou au féminin sont acceptées', () => {
     expect(check(trouve('fcm2-suffixes', 4, 'petit garçon'), saisie('garconnet')).correct).toBe(true);
     expect(check(trouve('fcm2-suffixes', 4, 'met en danger'), saisie('dangereuse')).correct).toBe(true);

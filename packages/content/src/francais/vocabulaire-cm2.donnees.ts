@@ -310,14 +310,14 @@ export const PREFIXES: readonly Prefixe_[] = [
     'in-',
     ['utile', 'inutile'],
     "Qui n'est d'aucune utilité, qui ne sert à rien.",
-    'le contraire de « utile »',
+    'le contraire d’« utile »',
     'Il fait beau : le parapluie est {}.',
   ),
   prefixe(
     'in-',
     ['exact', 'inexact'],
     "Dérivé d'exact.",
-    'le contraire de « exact »',
+    'le contraire d’« exact »',
     'Le résultat est faux : le calcul est {}.',
   ),
   prefixe(
@@ -434,7 +434,7 @@ export const SUFFIXES: readonly Suffixe[] = [
     'Petit jardin.',
     [PETIT, 'nom'],
     'un petit jardin',
-    'Devant la porte, il y a un {}.',
+    'Ce carré de fleurs, grand comme un tapis, est un {}.',
   ),
   suf(
     ['-et', 'garçon', 'garçonnet'],

@@ -123,7 +123,9 @@ function trouverParent(rng: Rng, n: 3 | 4): QuestionDraft {
     hint: 'Cherche un mot dont le sens est lié. Se ressembler ne suffit pas.',
     steps: [
       `Cherche un mot de la **famille de mots** de « ${famille.base} ».`,
-      `Retiens ceci : ${lien({ famille, membre })}`,
+      membre.mot.includes(famille.base)
+        ? `Repère « ${famille.base} » dans « ${membre.mot} » : leurs sens sont liés.`
+        : `Observe « ${membre.mot} » : le **radical** de « ${famille.base} » change un peu.`,
       n === 4 ? `Retiens aussi : ${intrusDe(famille).pourquoi}` : 'Écarte les mots qui ont un autre sens.',
       `Choisis donc **${membre.mot}**.`,
     ],
@@ -306,15 +308,12 @@ function fauxPrefixe(rng: Rng): QuestionDraft {
 }
 
 /** Une définition par sens de préfixe : trois mots aux préfixes bien différents. */
-function associerPrefixes(rng: Rng, n: 3 | 5): QuestionDraft {
-  const choisis =
-    n === 3
-      ? sansDoublon(rng, PREFIXES, 3, (a, b) => SENS_PREFIXE[a.prefixe] === SENS_PREFIXE[b.prefixe])
-      : pickN(rng, PREFIXES, 5);
+function associerPrefixes(rng: Rng): QuestionDraft {
+  const choisis = sansDoublon(rng, PREFIXES, 3, (a, b) => SENS_PREFIXE[a.prefixe] === SENS_PREFIXE[b.prefixe]);
   return associerParBulles(
     rng,
-    `Associe chaque mot (${choisis.map((p) => p.mot).join(', ')}) à ${n === 3 ? 'ce que veut dire son préfixe' : 'sa définition'}.`,
-    choisis.map((p) => [p.mot, n === 3 ? SENS_PREFIXE[p.prefixe] : p.definition]),
+    `Associe chaque mot (${choisis.map((p) => p.mot).join(', ')}) à ce que veut dire son préfixe.`,
+    choisis.map((p) => [p.mot, SENS_PREFIXE[p.prefixe]]),
     'Repère le préfixe, puis le mot simple.',
     'Repère dans chaque mot le **préfixe**, puis le **mot simple**.',
   );
@@ -334,12 +333,12 @@ function construirePrefixe(p: Prefixe_, guide: boolean): QuestionDraft {
   const prompt = guide
     ? `Avec « ${p.base} » et le préfixe « ${p.prefixe} », écris un seul mot.`
     : negatif(p.prefixe)
-      ? `Écris le contraire de « ${p.base} » en ajoutant le préfixe « in- » ou « im- ».`
+      ? `Écris le contraire du mot « ${p.base} » en ajoutant le préfixe « in- » ou « im- ».`
       : `Avec « ${p.base} » et un préfixe, écris un seul mot qui veut dire : ${p.definition}.`;
   const mal: [string, string][] = negatif(p.prefixe)
     ? [[`mal${p.base}`, 'Ici, on demande le préfixe « in- » ou « im- ».']]
     : [];
-  return ecrire([p.mot], [...piegesPrefixe(p), ...mal], {
+  return ecrire(ecritures([p.mot]), [...piegesPrefixe(p), ...mal], {
     prompt,
     hint: guide
       ? 'Colle les deux morceaux, sans espace.'
@@ -362,12 +361,12 @@ function prefixeDraft(rng: Rng, level: Level): QuestionDraft {
     case 2: {
       const forme = rng.int(0, 2);
       if (forme === 0) return choisirPrefixe(rng);
-      return forme === 1 ? fauxPrefixe(rng) : associerPrefixes(rng, 3);
+      return forme === 1 ? fauxPrefixe(rng) : associerPrefixes(rng);
     }
     case 3:
       return construirePrefixe(rng.pick(PREFIXES), true);
     case 4:
-      return rng.int(0, 1) === 0 ? construirePrefixe(rng.pick(PREFIXES), false) : associerPrefixes(rng, 5);
+      return construirePrefixe(rng.pick(PREFIXES), false);
     default:
       return texteAEcrire(
         {
@@ -378,7 +377,7 @@ function prefixeDraft(rng: Rng, level: Level): QuestionDraft {
           steps: [
             'Lis chaque ligne avec le mot entre parenthèses.',
             'Retiens : « re- » veut dire « de nouveau », « dé- » dit le contraire.',
-            'Pense à « in- » ou « im- » pour dire non.',
+            'Pour dire non, mets « in- », ou « im- » devant m, b, p.',
           ],
         },
         pickN(rng, PREFIXES, 4).map((p) => ({ texte: p.phrase.replace('{}', `… (${p.base})`), bon: p.mot })),
@@ -454,13 +453,12 @@ function repererSuffixe(rng: Rng): QuestionDraft {
   };
 }
 
-function associerSuffixes(rng: Rng, n: 3 | 5): QuestionDraft {
-  const choisis =
-    n === 3 ? sansDoublon(rng, SUFFIXES, 3, (a, b) => SENS_VOISINS(a.sens, b.sens)) : pickN(rng, SUFFIXES, 5);
+function associerSuffixes(rng: Rng): QuestionDraft {
+  const choisis = sansDoublon(rng, SUFFIXES, 3, (a, b) => SENS_VOISINS(a.sens, b.sens));
   return associerParBulles(
     rng,
-    `Associe chaque mot (${choisis.map((s) => s.mot).join(', ')}) à ${n === 3 ? 'ce qu’indique son suffixe' : 'sa définition'}.`,
-    choisis.map((s) => [s.mot, n === 3 ? s.sens : s.definition]),
+    `Associe chaque mot (${choisis.map((s) => s.mot).join(', ')}) à ce qu’indique son suffixe.`,
+    choisis.map((s) => [s.mot, s.sens]),
     'Repère le suffixe, puis le mot simple.',
     'Repère le **suffixe** à la fin de chaque mot.',
   );
@@ -498,11 +496,11 @@ function suffixeDraft(rng: Rng, level: Level): QuestionDraft {
     case 1:
       return sensSuffixe(rng);
     case 2:
-      return rng.int(0, 1) === 0 ? repererSuffixe(rng) : associerSuffixes(rng, 3);
+      return rng.int(0, 1) === 0 ? repererSuffixe(rng) : associerSuffixes(rng);
     case 3:
       return construireSuffixe(rng.pick(SUFFIXES), true);
     case 4:
-      return rng.int(0, 1) === 0 ? construireSuffixe(rng.pick(SANS_AIDE), false) : associerSuffixes(rng, 5);
+      return construireSuffixe(rng.pick(SANS_AIDE), false);
     default: {
       const choisis = pickN(rng, SANS_AIDE, 4);
       const premier = at(choisis, 0);
@@ -529,7 +527,7 @@ const DEF_RELATION = {
   synonyme: 'Cherche un **synonyme** : un mot de sens proche.',
   antonyme: 'Cherche un **antonyme** : un mot de sens contraire.',
 } as const;
-const unDe = { synonyme: 'veut dire presque la même chose que', antonyme: 'est le contraire de' } as const;
+const unDe = { synonyme: 'veut dire presque la même chose que', antonyme: 'est le contraire du mot' } as const;
 /** Mots rares donnés en réponse : leur sens est rappelé dans l'explication. */
 const GLOSES: Readonly<Record<string, string>> = {
   prévoyant: ' « Prévoyant » veut dire qui pense à l’avance à ce qui peut arriver.',
@@ -936,7 +934,6 @@ function completer(rng: Rng, e: Expression, aide: boolean): QuestionDraft {
 
 function phrasesImagees(rng: Rng): QuestionDraft {
   const choisies = sansDoublon(rng, EXPRESSIONS, 4, memeSens);
-  const premiere = at(choisies, 0);
   return parLignes(
     rng,
     {
@@ -951,7 +948,7 @@ function phrasesImagees(rng: Rng): QuestionDraft {
     })),
     [
       'Lis chaque phrase et oublie le sens mot à mot.',
-      `Commence par la ligne 1 : pense à « ${premiere.texte} ».`,
+      'Commence par la ligne 1 : lis toute la phrase autour des mots.',
       ...deuxParDeux(choisies.map((e) => e.sens)),
     ],
   );
@@ -1047,7 +1044,7 @@ export const FCM2_VOCABULAIRE: readonly Skill[] = [
     id: 'fcm2-synonymes-antonymes',
     title: 'Synonymes et antonymes de même classe',
     memo: [
-      'Un **synonyme** a un sens proche, un **antonyme** un sens contraire : victoire, triomphe, défaite.',
+      'Pour « victoire », le **synonyme** « triomphe » est proche et l’**antonyme** « défaite » contraire.',
       'Garde la même **classe grammaticale** : un nom avec un nom, un verbe avec un verbe.',
     ],
     sens: SENS_VOCABULAIRE_CM2.paires,
