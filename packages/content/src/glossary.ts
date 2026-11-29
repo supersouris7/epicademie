@@ -155,6 +155,23 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     family: 'operations',
   },
   {
+    id: 'entiers-consecutifs',
+    word: 'entiers consécutifs',
+    forms: ['entiers consécutifs', 'nombres entiers consécutifs'],
+    definition: 'Des nombres entiers qui se **suivent** : on passe de l’un à l’autre en ajoutant 1.',
+    example: '3 et 4 sont deux entiers consécutifs.',
+    family: 'operations',
+  },
+  {
+    id: 'distributivite',
+    word: 'distributivité',
+    forms: ['distributivité'],
+    definition:
+      'Pour multiplier une addition par un nombre, on multiplie **chaque** morceau, puis on ajoute les résultats.',
+    example: '7 × 13 = 7 × 10 + 7 × 3 = 70 + 21 = 91.',
+    family: 'operations',
+  },
+  {
     id: 'somme',
     word: 'somme',
     forms: ['somme', 'sommes'],
@@ -201,6 +218,14 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     definition:
       'Un des dix signes 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 qui servent à écrire les nombres (comme les lettres servent à écrire les mots).',
     example: 'Le nombre 305 s’écrit avec 3 chiffres : 3, 0 et 5.',
+    family: 'operations',
+  },
+  {
+    id: 'rang',
+    word: 'rang',
+    forms: ['rang', 'rangs'],
+    definition: 'La place d’un chiffre dans un nombre : unités, dizaines, centaines, milliers…',
+    example: 'Dans 352, le 5 est au rang des dizaines.',
     family: 'operations',
   },
   // ——— Les nombres décimaux ———

@@ -26,6 +26,15 @@ import { F6_PRONOMS_GN } from './pronoms-gn-6e.ts';
 import { F6_PHRASE_COMPLEXE } from './phrase-complexe-6e.ts';
 import { F6_CONJUGAISON } from './conjugaison-6e.ts';
 import { F6_ACCORDS } from './accords-6e.ts';
+import { F6_VOCABULAIRE } from './vocabulaire-6e.ts';
+import { F6_ORTHOGRAPHE } from './orthographe-6e.ts';
+import { F6_VALEURS_TEMPS } from './temps-valeurs-6e.ts';
+import { F6_LECTURE } from './lecture-6e.ts';
+import { F6_CULTURE } from './culture-6e.ts';
+import { F5_PHRASE } from './comprendre-phrase-5e.ts';
+import { F5_CONSTITUANTS } from './constituants-5e.ts';
+import { F5_PAROLES } from './paroles-5e.ts';
+import { F5_FORMES } from './formes-5e.ts';
 
 /** Français : chapitres publiés (ADR 0034). Le lot de contenu ajoute ses chapitres ici, sans toucher à catalog.ts. */
 export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
@@ -244,5 +253,77 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'orthographe',
     title: 'Les accords',
     skills: F6_ACCORDS,
+  },
+  {
+    id: 'f6-vocabulaire',
+    subject: 'francais',
+    grade: '6e',
+    domain: 'vocabulaire',
+    title: 'Vocabulaire',
+    skills: F6_VOCABULAIRE,
+  },
+  {
+    id: 'f6-orthographe',
+    subject: 'francais',
+    grade: '6e',
+    domain: 'orthographe',
+    title: 'Orthographe',
+    skills: F6_ORTHOGRAPHE,
+  },
+  {
+    id: 'f6-valeurs-temps',
+    subject: 'francais',
+    grade: '6e',
+    domain: 'conjugaison',
+    title: 'Valeurs des temps',
+    skills: F6_VALEURS_TEMPS,
+  },
+  {
+    id: 'f6-lecture',
+    subject: 'francais',
+    grade: '6e',
+    domain: 'lecture',
+    title: 'Lire et comprendre',
+    skills: F6_LECTURE,
+  },
+  {
+    id: 'f6-culture-litteraire',
+    subject: 'francais',
+    grade: '6e',
+    domain: 'litterature',
+    title: 'Culture littéraire',
+    skills: F6_CULTURE,
+  },
+  {
+    id: 'f5-phrase',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'grammaire',
+    title: 'Comprendre la phrase',
+    skills: F5_PHRASE,
+  },
+  {
+    id: 'f5-constituants',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'grammaire',
+    title: 'Les constituants de la phrase',
+    skills: F5_CONSTITUANTS,
+  },
+  {
+    id: 'f5-paroles-registres',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'grammaire',
+    title: 'Paroles rapportées et registres',
+    skills: F5_PAROLES,
+  },
+  {
+    id: 'f5-formes-verbales',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'conjugaison',
+    title: 'Formes verbales',
+    skills: F5_FORMES,
   },
 ];

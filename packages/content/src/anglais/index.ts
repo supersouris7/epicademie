@@ -25,8 +25,18 @@ import { ENGLISH_LISTENING_6E_CHAPTER } from './ecoute-6e.ts';
 import { ENGLISH_VOCABULARY_6E_CHAPTER } from './vocabulaire-6e.ts';
 import { ENGLISH_FUTURE_CHAPTER } from './futur.ts';
 import { ENGLISH_ADVICE_CHAPTER } from './modaux-souhait.ts';
+import { ENGLISH_PRONOUNS_5E_CHAPTER } from './groupe-nominal-5e.ts';
+import { ENGLISH_LINKING_5E_CHAPTER } from './relier-situer.ts';
 import { ENGLISH_LISTENING_5E_CHAPTER } from './ecoute-5e.ts';
 import { ENGLISH_VOCABULARY_5E_CHAPTER } from './vocabulaire-5e.ts';
+import { ENGLISH_PAST_4E_CHAPTER } from './passe-4e.ts';
+import { ENGLISH_PERFECT_4E_CHAPTER } from './parfait-4e.ts';
+import { ENGLISH_FUTURE_4E_CHAPTER } from './futur-4e.ts';
+import { ENGLISH_MODALS_PRONOUNS_4E_CHAPTER } from './modaux-pronoms-4e.ts';
+import { ENGLISH_COMPARE_4E_CHAPTER } from './comparer-4e.ts';
+import { ENGLISH_TIME_4E_CHAPTER } from './situer-4e.ts';
+import { ENGLISH_LISTENING_4E_CHAPTER } from './ecoute-4e.ts';
+import { ENGLISH_VOCABULARY_4E_CHAPTER } from './vocabulaire-4e.ts';
 
 export const ANGLAIS_CHAPTERS: readonly Chapter[] = [
   ENGLISH_PRESENT_SIMPLE_CHAPTER,
@@ -54,7 +64,17 @@ export const ANGLAIS_CHAPTERS: readonly Chapter[] = [
   ENGLISH_PAST_5E_CHAPTER,
   ENGLISH_FUTURE_CHAPTER,
   ENGLISH_ADVICE_CHAPTER,
+  ENGLISH_PRONOUNS_5E_CHAPTER,
+  ENGLISH_LINKING_5E_CHAPTER,
   ENGLISH_LISTENING_5E_CHAPTER,
   ENGLISH_VOCABULARY_5E_CHAPTER,
-  ...ENGLISH_GRAMMAR_CHAPTERS.filter((c) => ['4e', '3e'].includes(c.grade)),
+  ENGLISH_PAST_4E_CHAPTER,
+  ENGLISH_PERFECT_4E_CHAPTER,
+  ENGLISH_FUTURE_4E_CHAPTER,
+  ENGLISH_MODALS_PRONOUNS_4E_CHAPTER,
+  ENGLISH_COMPARE_4E_CHAPTER,
+  ENGLISH_TIME_4E_CHAPTER,
+  ENGLISH_LISTENING_4E_CHAPTER,
+  ENGLISH_VOCABULARY_4E_CHAPTER,
+  ...ENGLISH_GRAMMAR_CHAPTERS,
 ];
