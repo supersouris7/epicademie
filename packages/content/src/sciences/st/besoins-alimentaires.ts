@@ -247,29 +247,8 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     };
   }
   if (t === 1) {
-    // La sortie citée dans l’énoncé est aussi une réponse juste.
-    const sortie = rng.pick([
-      {
-        fait: 'fait une longue randonnée',
-        noms: [
-          'randonnée',
-          'la randonnée',
-          'une randonnée',
-          'sa randonnée',
-          'longue randonnée',
-          'la longue randonnée',
-          'une longue randonnée',
-          'sa longue randonnée',
-          'randonnee',
-          'la randonnee',
-        ],
-      },
-      { fait: 'nage toute la matinée', noms: ['nage', 'la nage', 'natation', 'la natation'] },
-      { fait: 'joue au foot tout l’après-midi', noms: ['foot', 'le foot', 'football', 'le football'] },
-    ]);
     const { answer, traps } = saisie(
       [
-        ...sortie.noms,
         'activité',
         'activité physique',
         'activite',
@@ -302,8 +281,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         ['âge', 'Ils ont le même âge. Cherche ce qui change entre eux.'],
       ],
     );
+    const sport = rng.pick(['fait une longue randonnée', 'nage toute la matinée', 'joue au foot tout l’après-midi']);
     return {
-      prompt: `Deux élèves ont le même âge et la même taille. Aujourd’hui, Tom ${sortie.fait}, Lou lit. Qu’est-ce qui explique que leurs besoins diffèrent ? Écris un ou deux mots.`,
+      prompt: `Deux élèves ont le même âge et la même taille. Aujourd’hui, Tom ${sport}, Lou lit. Quel mot du mémo explique que leurs besoins diffèrent ? Écris un ou deux mots.`,
       answer,
       traps,
       hint: 'Compare ce que chacun fait de sa journée.',
