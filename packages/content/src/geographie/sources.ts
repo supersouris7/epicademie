@@ -381,15 +381,6 @@ export const SOURCES: readonly Source[] = [
   tlfiLe6e('periurbain', 'périurbain', 'p%C3%A9riurbain'),
   tlfiLe6e('rocade', 'rocade', 'rocade'),
   tlfiLe6e('densite', 'densité', 'densit%C3%A9'),
-  // Repasse du lot ge-6e-01 : sens de la notion « vocabulaire urbain ».
-  {
-    id: 'cnrtl-etymologie-gratte-ciel',
-    title: 'Trésor de la langue française informatisé, « gratte-ciel », étymologie et histoire',
-    publisher: 'CNRTL (CNRS)',
-    url: 'https://www.cnrtl.fr/etymologie/gratte-ciel',
-    textDate: '2012',
-    consultedOn: '2026-11-29',
-  },
   // Lot ge-cm2-04 : repères sur la France, l’Europe et le monde.
   {
     id: 'insee-cog-2025-departements',

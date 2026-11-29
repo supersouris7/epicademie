@@ -393,7 +393,7 @@ const metropoles: Notion = {
   paires5: [
     ['Métropole', 'Très grande ville qui exerce une influence'],
     ['Résident', 'Personne qui habite durablement dans la métropole'],
-    ['Migrant pendulaire', 'Personne qui va et revient chaque jour du travail'],
+    ['Migrant pendulaire', 'Personne qui fait chaque jour l’aller-retour vers son travail'],
     ['Métropolisation', 'Concentration dans les grandes villes'],
     ['Fonction de commandement', 'Rôle de décision'],
   ],
@@ -524,7 +524,7 @@ const metropoles: Notion = {
       ecrire: [
         {
           q: 'Les décisions prises pour les usines lointaines montrent une fonction de … Écris le mot qui manque.',
-          accepted: ecritures('de commandement', 'de décision', 'de direction'),
+          accepted: ecritures('de commandement', 'de décision', 'de direction', 'de pouvoir'),
           traps: [
             { text: 'production', why: 'Les usines produisent ailleurs : en ville, on décide.' },
             { text: 'tourisme', why: 'Le tourisme concerne les visiteurs, pas les entreprises.' },
@@ -648,7 +648,7 @@ const metropoles: Notion = {
         },
         {
           q: 'Quel adjectif qualifie la fonction montrée par les ministres de Solaville ?',
-          accepted: ecritures('politique'),
+          accepted: ecritures('politique', 'politiques'),
           traps: [
             { text: 'économique', why: 'Les ministres gouvernent : ils ne dirigent pas une entreprise.' },
             { text: 'culturelle', why: 'Gouverner n’est pas une activité artistique.' },
@@ -744,7 +744,7 @@ const peripheries: Notion = {
       src: VILLE_CENTRE,
     },
     {
-      q: 'Comment appelle-t-on les communes, plus loin autour du pôle, d’où des habitants partent y travailler ?',
+      q: 'Plus loin autour du pôle, des communes y envoient travailler des habitants. Comment les appelle-t-on ensemble ?',
       a: 'la couronne',
       wrong: [
         { label: 'la ville-centre', why: 'La ville-centre est au cœur, pas autour.' },
@@ -899,7 +899,7 @@ const peripheries: Notion = {
     },
     {
       q: 'Quel adjectif qualifie une métropole composée de plusieurs centres ?',
-      accepted: ecritures('multipolaire'),
+      accepted: ecritures('multipolaire', 'polycentrique'),
       traps: [
         { text: 'mondiale', why: 'Cet adjectif parle de l’influence dans le monde, pas du nombre de centres.' },
         { text: 'périurbaine', why: 'Cet adjectif désigne les environs d’une ville.' },
@@ -941,8 +941,15 @@ const peripheries: Notion = {
           src: BANLIEUE,
         },
         {
-          q: 'Quel mot désigne l’espace formé par les villages de la dernière ligne, autour du pôle ?',
-          accepted: ecritures('une couronne', 'la couronne', 'une couronne du pôle', 'la couronne du pôle'),
+          q: 'Les villages de la dernière ligne forment un anneau autour du pôle. Quel nom lui donne-t-on ?',
+          accepted: ecritures(
+            'une couronne',
+            'la couronne',
+            'une couronne du pôle',
+            'la couronne du pôle',
+            'une couronne périurbaine',
+            'la couronne périurbaine',
+          ),
           traps: [
             { text: 'banlieue', why: 'La banlieue touche la ville-centre : ces villages sont plus loin.' },
             { text: 'ville-centre', why: 'La ville-centre est au cœur.' },
@@ -957,7 +964,7 @@ const peripheries: Notion = {
           src: AIRE,
         },
         {
-          q: 'Quel nom composé désigne le rôle de Vertcoteau dans son agglomération ?',
+          q: 'Quel nom composé désigne Vertcoteau dans son agglomération ?',
           accepted: ecritures('une ville-centre', 'la ville-centre', 'une ville centre', 'la ville centre'),
           traps: [
             { text: 'banlieue', why: 'La banlieue entoure Vertcoteau.' },
@@ -1007,7 +1014,7 @@ const peripheries: Notion = {
         },
         {
           q: 'Quel adjectif qualifie cette métropole qui possède plusieurs centres ?',
-          accepted: ecritures('multipolaire'),
+          accepted: ecritures('multipolaire', 'polycentrique'),
           traps: [
             { text: 'mondiale', why: 'Le texte ne parle pas de son influence dans le monde.' },
             { text: 'compacte', why: 'Une ville compacte reste resserrée : celle-ci s’avance sur les champs.' },
@@ -1028,6 +1035,8 @@ const peripheries: Notion = {
             'le centre secondaire',
             'un pôle secondaire',
             'le pôle secondaire',
+            'un second centre',
+            'le second centre',
           ),
           traps: [
             { text: 'centre ancien', why: 'Le texte distingue le centre ancien de celui de l’aéroport.' },
@@ -1154,7 +1163,10 @@ const mobilites: Notion = {
       a: 'pour de petites distances',
       wrong: [
         { label: 'pour les très longues distances', why: 'Les modes doux conviennent surtout aux trajets courts.' },
-        { label: 'pour traverser un océan', why: 'Ni la marche ni le vélo ne le permettent.' },
+        {
+          label: 'pour aller dans une autre région',
+          why: 'Ce trajet est long : la marche et le vélo conviennent peu.',
+        },
         { label: 'uniquement la nuit', why: 'L’heure n’est pas le critère : c’est la distance.' },
       ],
       gap: ['Les modes de transport doux sont surtout utilisés pour de ', ' distances.', ['petites']],
@@ -1169,7 +1181,7 @@ const mobilites: Notion = {
       src: TRAVAIL,
     },
     {
-      q: 'Dans quelle aire d’attraction les actifs recouraient-ils massivement aux transports en commun en 2017 ?',
+      q: 'En 2017, dans quelle aire d’attraction les actifs prenaient-ils massivement les transports en commun ?',
       a: 'celle de Paris',
       wrong: [
         { label: 'aucune aire d’attraction de France', why: 'L’aire de Paris se distingue justement.' },
@@ -1256,7 +1268,10 @@ const mobilites: Notion = {
         'le co voiturage',
       ),
       traps: [
-        { text: 'autopartage', why: 'L’ADEME cite l’autopartage à côté : ce sont deux pratiques différentes.' },
+        {
+          text: 'autopartage',
+          why: 'Avec l’autopartage, on utilise une voiture à tour de rôle. Ici, on voyage ensemble.',
+        },
         { text: 'taxi', why: 'Un taxi est un transport payant avec un conducteur professionnel.' },
       ],
       indice: 'Pense à des voisins qui font la route ensemble.',
@@ -1285,7 +1300,7 @@ const mobilites: Notion = {
         'Compare le métro et le bus : beaucoup de personnes voyagent ensemble.',
         'Cherche l’expression qui dit que ces transports sont partagés.',
       ],
-      quote: I_VOITURE,
+      quote: I_PARIS,
       explain: 'Métro, bus et tramway transportent ensemble de nombreux voyageurs.',
       src: TRAVAIL,
     },
@@ -1342,7 +1357,7 @@ const mobilites: Notion = {
             'Relis la deuxième ligne et observe les trois véhicules.',
             'Cherche l’expression qui dit qu’ils sont partagés.',
           ],
-          quote: I_VOITURE,
+          quote: I_PARIS,
           explain: 'Ces véhicules transportent ensemble de nombreux voyageurs.',
           src: TRAVAIL,
         },
@@ -1397,7 +1412,7 @@ const mobilites: Notion = {
           traps: [
             {
               text: 'autopartage',
-              why: 'L’ADEME cite l’autopartage à côté : le texte décrit un trajet fait ensemble.',
+              why: 'Avec l’autopartage, on utilise une voiture à tour de rôle. Ici, on voyage ensemble.',
             },
             { text: 'stationnement', why: 'Le stationnement consiste à laisser un véhicule à l’arrêt.' },
           ],
@@ -1426,7 +1441,7 @@ const mobilites: Notion = {
           ],
           indice: 'Cette route évite le centre.',
           bulles: [
-            'Observe le dessin de cette voie : elle tourne autour de Rivolac.',
+            'Relis la dernière ligne : observe le trajet de cette voie.',
             'Nomme la route rapide qui contourne une agglomération.',
           ],
           quote: C_ROCADE,
@@ -1471,7 +1486,7 @@ const vocabulaire: Notion = {
     {
       type: 'histoire',
       text: '« Gratte-ciel » copie l’anglo-américain « sky-scraper » : sky veut dire ciel, et scraper, qui gratte.',
-      source: 'cnrtl-etymologie-gratte-ciel',
+      source: 'cnrtl-gratte-ciel',
       citation: S_GRATTE_CIEL,
     },
   ],
@@ -1618,7 +1633,13 @@ const vocabulaire: Notion = {
   libres: [
     {
       q: 'Quel mot désigne le nombre d’habitants par kilomètre carré ?',
-      accepted: ecritures('une densité', 'la densité', 'une densité de population', 'la densité de population'),
+      accepted: ecritures(
+        'une densité',
+        'la densité',
+        'une densité de population',
+        'la densité de population',
+        'la densité de peuplement',
+      ),
       traps: [
         { text: 'population', why: 'La population est le nombre d’habitants, sans la surface.' },
         { text: 'superficie', why: 'La superficie est la taille d’un territoire.' },
@@ -1716,14 +1737,14 @@ const vocabulaire: Notion = {
         { text: 'touriste', why: 'Un touriste visite : il n’habite pas forcément la ville.' },
       ],
       indice: 'Pense au mot « cité ».',
-      bulles: ['Pense à un ancien nom de la ville : la cité.', 'Cherche le nom de personne formé sur ce mot.'],
+      bulles: ['Pense à un autre mot pour la ville : la cité.', 'Cherche le nom de personne formé sur ce mot.'],
       quote: C_CITADIN,
       explain: 'Cette personne vit à la ville.',
       src: 'cnrtl-citadin',
     },
     {
       q: 'Quel adjectif qualifie un espace situé dans les environs immédiats d’une ville ?',
-      accepted: ecritures('périurbain', 'péri-urbain', 'périurbaine', 'suburbain'),
+      accepted: ecritures('périurbain', 'péri-urbain', 'périurbaine', 'péri-urbaine', 'périurbains', 'suburbain'),
       traps: [
         { text: 'urbain', why: 'Cet adjectif désigne la ville en général, pas ses environs.' },
         { text: 'rural', why: 'Cet adjectif désigne la campagne.' },
@@ -1839,7 +1860,7 @@ const vocabulaire: Notion = {
           src: 'cnrtl-urbanisation',
         },
         {
-          q: 'Quel nom précis désigne les anciens habitants des campagnes, maintenant installés en ville ?',
+          q: 'Les nouveaux venus vivent maintenant en ville. Quel nom désigne les personnes qui y vivent ?',
           accepted: ecritures(
             'les citadins',
             'des citadins',
@@ -1865,7 +1886,13 @@ const vocabulaire: Notion = {
         },
         {
           q: 'On compare les habitants de Belmonde à sa surface. Quel mot désigne cette mesure ?',
-          accepted: ecritures('une densité', 'la densité', 'une densité de population', 'la densité de population'),
+          accepted: ecritures(
+            'une densité',
+            'la densité',
+            'une densité de population',
+            'la densité de population',
+            'la densité de peuplement',
+          ),
           traps: [
             { text: 'superficie', why: 'La superficie est la surface seule : le texte dit qu’elle ne change pas.' },
             { text: 'population', why: 'La population est le nombre d’habitants, sans la surface.' },

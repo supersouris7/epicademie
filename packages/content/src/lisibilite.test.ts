@@ -324,6 +324,10 @@ const REPRISES = [
   'fcm2-poesie',
   'fcm2-fable-morale',
   'fcm2-conte-merveilleux',
+  'g6-metropoles-monde',
+  'g6-ville-peripheries',
+  'g6-mobilites',
+  'g6-vocabulaire-urbain',
 ];
 
 describe('détecteur : catalogue', () => {
