@@ -36,6 +36,14 @@ const libre = (
   traps: erreurs.map(([text, why]) => ({ text, why })),
 });
 
+/** Les écritures d’une année après J.-C. */
+const annee = (n: string) =>
+  [n, `en ${n}`, `l’an ${n}`, `en l’an ${n}`].flatMap((s) => [
+    s,
+    ...sansPointFinal(`${s} après J.-C.`),
+    `${s} ap. J.-C.`,
+  ]);
+
 /** Chaque écriture avec et sans « le », « la »… : `avec('forum', 'le', 'au')`. */
 const avec = (mot: string, ...articles: readonly string[]) => [mot, ...articles.map((a) => `${a} ${mot}`)];
 
@@ -45,6 +53,7 @@ const siecle = (romain: string, rang: number, lettres: string) =>
     ...avec(s, 'le', 'au'),
     ...avec(`${s} siècle`, 'le', 'au'),
     ...avec(`${s} siècle après J.-C.`, 'le', 'au'),
+    ...avec(`${s} siècle ap. J.-C.`, 'le', 'au'),
   ]);
 
 /** Repère daté d'une remise en ordre : `annee` négative avant J.-C. (début de la période citée), vérifiée par un test. */
@@ -122,7 +131,7 @@ const romanisation: NotionGuidee = {
       indice: 'Il porte le nom d’un empereur du début du IIIe siècle.',
       etapes: [
         'Repère la date : en 212, la citoyenneté s’étend encore.',
-        'Cherche l’édit qui l’accorde à tous les hommes libres, et non aux seuls Italiens.',
+        'Cherche l’édit qui l’accorde à tous les hommes libres de l’empire.',
       ],
     }),
     fait(P.armee, {
@@ -231,7 +240,7 @@ const romanisation: NotionGuidee = {
   libres: [
     libre(P.caracalla, {
       q: 'En quelle année l’édit de Caracalla accorde-t-il la citoyenneté romaine à tous les hommes libres ?',
-      accepted: ['212', 'en 212', 'l’an 212', 'en l’an 212'],
+      accepted: annee('212'),
       erreurs: [
         ['380', '380 est l’année de l’édit de Thessalonique, sur la religion.'],
         ['325', '325 est l’année du concile de Nicée.'],
@@ -240,7 +249,7 @@ const romanisation: NotionGuidee = {
       etapes: ['Rappelle-toi que cet édit vient après la paix romaine.', 'Cherche une année juste après l’an 200.'],
     }),
     libre(P.auguste, {
-      q: 'Quel nom Octave porte-t-il à partir de 27 avant J.-C. ?',
+      q: 'Quel nouveau nom Octave reçoit-il en 27 avant J.-C. ?',
       accepted: ['Auguste', 'Augustus', 'Octave Auguste', 'l’empereur Auguste', 'César Auguste', 'Cesar Auguste'],
       erreurs: [
         ['César', 'Jules César est son père adoptif ; Octave reçoit un autre nom.'],
@@ -282,6 +291,9 @@ const romanisation: NotionGuidee = {
         'les légions',
         'les legions',
         'légions',
+        'les armées',
+        'sur les soldats',
+        'sur les légions',
       ],
       erreurs: [
         ['le Sénat', 'Le Sénat est une assemblée : il ne garde pas les frontières.'],
@@ -297,7 +309,7 @@ const romanisation: NotionGuidee = {
         ['Auguste', 'Auguste est le premier empereur, mais pas le premier non italien.'],
         ['Constantin', 'Constantin règne plus tard, au IVe siècle.'],
       ],
-      indice: 'Il est aussi le dernier grand empereur conquérant.',
+      indice: 'Il est aussi le dernier empereur conquérant.',
       etapes: [
         'Rappelle-toi qu’il vient après Auguste, parmi ses successeurs.',
         'Cherche l’empereur conquérant qui n’est pas né en Italie.',
@@ -353,6 +365,8 @@ const romanisation: NotionGuidee = {
             'le culte de l’empereur',
             'culte de Rome et de l’empereur',
             'le culte de Rome et de l’empereur',
+            'culte de l’empereur et de Rome',
+            'le culte de l’empereur et de Rome',
           ],
           erreurs: [
             ['christianisme', 'Les chrétiens refusent justement ces honneurs religieux.'],
@@ -370,8 +384,8 @@ const romanisation: NotionGuidee = {
       title: 'Un nouveau titre',
       lines: [
         'En 27 avant J.-C., le Sénat accorde un nouveau titre à Octave.',
-        'Ce titre s’écrit en latin : Imperator Caesar Augustus.',
-        'Le deuxième mot rappelle l’héritage de son père adoptif.',
+        'Dans ce titre écrit en latin, on lit le mot Caesar.',
+        'Ce mot rappelle l’héritage de son père adoptif.',
       ],
       qs: [
         libre(P.titre, {
@@ -381,21 +395,24 @@ const romanisation: NotionGuidee = {
             ['Octave', 'Octave est le fils adoptif, pas le père.'],
             ['Trajan', 'Trajan est un empereur plus tardif.'],
           ],
-          indice: 'Son nom ressemble au deuxième mot latin.',
+          indice: 'Son nom ressemble au mot latin de la ligne 2.',
           etapes: [
-            'Repère le deuxième mot latin du titre à la ligne 2.',
+            'Repère le mot latin cité à la ligne 2.',
             'Cherche le Romain célèbre dont Octave est le fils adoptif.',
           ],
         }),
         libre(P.auguste, {
           q: 'Sous quel nom français connaît-on Octave après cette décision ?',
-          accepted: avec('Auguste', 'l’empereur'),
+          accepted: [...avec('Auguste', 'l’empereur'), 'Octave Auguste', 'César Auguste', 'Cesar Auguste'],
           erreurs: [
             ['César', 'C’est le nom hérité de son père adoptif, pas son nouveau nom.'],
-            ['Imperator', 'Imperator est un mot latin du titre, pas le nom français d’Octave.'],
+            ['Octave', 'Octave est son nom avant cette décision du Sénat.'],
           ],
-          indice: 'Traduis en français le dernier mot latin.',
-          etapes: ['Relis la ligne 2 et repère le dernier mot du titre.', 'Pense au nom français du premier empereur.'],
+          indice: 'Ce nom évoque une autorité sacrée.',
+          etapes: [
+            'Relis la ligne 1 : repère la date et le Sénat.',
+            'Pense au nom porté ensuite par le premier empereur.',
+          ],
         }),
       ],
     },
@@ -457,7 +474,7 @@ const chretiens: NotionGuidee = {
   sens: SENS_CHRETIENS,
   memo: [
     'Le **christianisme** est issu du **judaïsme** ; ce **monothéisme** se réclame de Jésus, appelé Christ.',
-    'Les chrétiens refusent le **culte impérial** ; ils subissent des **persécutions**, par exemple sous Néron.',
+    'Les chrétiens refusent le **culte impérial**, une **idolâtrie** pour eux ; ils subissent des **persécutions**.',
     'En 325, un **concile** réunit des **évêques** ; en 380, un **édit** rend cette religion officielle en Orient.',
   ],
   faits: [
@@ -547,7 +564,7 @@ const chretiens: NotionGuidee = {
       gap: [
         'En 380, l’édit de Thessalonique fait du christianisme la religion ',
         ' de l’empire d’Orient.',
-        ['officielle', 'unique', 'officielle et unique'],
+        ['officielle', 'unique', 'officielle et unique', 'd’État', 'd’Etat'],
       ],
       indice: 'Pense à la place du christianisme à la fin du IVe siècle.',
       etapes: [
@@ -582,7 +599,11 @@ const chretiens: NotionGuidee = {
         ['les décisions du concile de Nicée', 'Le concile de Nicée a lieu en 325, bien plus tard.'],
         ['le Nouveau Testament terminé', 'Le Nouveau Testament se forme au IIe siècle, après Paul.'],
       ),
-      gap: ['Les plus anciens écrits sur ces communautés sont les ', ' de Paul.', ['lettres', 'épîtres', 'epitres']],
+      gap: [
+        'Les plus anciens écrits sur les communautés qui suivent Jésus sont les ',
+        ' de Paul.',
+        ['lettres', 'épîtres', 'epitres'],
+      ],
       indice: 'Un voyageur envoie ces textes aux communautés.',
       etapes: [
         'Pense à Paul, un Juif de culture grecque, au Ier siècle.',
@@ -623,7 +644,7 @@ const chretiens: NotionGuidee = {
   libres: [
     libre(P.thessalonique, {
       q: 'En quelle année le christianisme devient-il la religion officielle de l’empire d’Orient ?',
-      accepted: ['380', 'en 380', 'l’an 380', 'en l’an 380'],
+      accepted: annee('380'),
       erreurs: [
         ['325', '325 est l’année du concile de Nicée.'],
         ['212', '212 est l’année de l’édit de Caracalla, sur la citoyenneté.'],
@@ -699,7 +720,7 @@ const chretiens: NotionGuidee = {
         'Au Ier siècle, un Juif de culture grecque voyage autour de la Méditerranée.',
         'Il écrit aux communautés qui suivent Jésus, appelé Christ.',
         'Il parle aussi à des personnes qui ne sont pas juives.',
-        'Il n’hésite pas à faire valoir ses droits d’homme de Rome.',
+        'Il n’hésite pas à utiliser les droits que Rome lui reconnaît.',
       ],
       qs: [
         libre(P.paul, {
@@ -728,6 +749,8 @@ const chretiens: NotionGuidee = {
             'citoyennete',
             'citoyennete romaine',
             'la citoyennete romaine',
+            'citoyen de Rome',
+            'un citoyen de Rome',
           ],
           erreurs: [
             ['empereur', 'Cet homme ne dirige pas l’empire.'],
@@ -764,7 +787,7 @@ const chretiens: NotionGuidee = {
         }),
         libre(P.thessalonique, {
           q: 'En quelle année l’empereur prend-il la décision de la ligne 3 ?',
-          accepted: ['380', 'en 380', 'l’an 380', 'en l’an 380'],
+          accepted: annee('380'),
           erreurs: [
             ['325', '325 est l’année du concile de Nicée, sous Constantin.'],
             ['70', '70 est l’année de la prise de Jérusalem.'],
@@ -824,7 +847,7 @@ export const REPERES_SOIE: readonly Repere[] = [
 
 const SENS_SOIE: Sens = {
   type: 'savais-tu',
-  text: 'C’est l’essor du grand commerce qui a mis en contact l’empire romain et la Chine.',
+  text: 'C’est le développement du grand commerce qui a mis en contact l’empire romain et la Chine.',
   source: 'eduscol-6e-empire-romain',
   citation: P.grandCommerce.quote,
 };
@@ -855,7 +878,7 @@ const soie: NotionGuidee = {
       ],
     }),
     fait(P.echanges, {
-      q: 'Quels produits de l’empire romain sont échangés contre la soie chinoise ?',
+      q: 'Quels produits de l’empire romain circulent dans les échanges avec la Chine ?',
       a: 'des verreries, des tissus et des tapis',
       wrong: wrong(
         ['du papier et de la soie', 'Le papier et la soie sont liés à la Chine.'],
@@ -863,9 +886,9 @@ const soie: NotionGuidee = {
         ['des fauves pour les jeux', 'Les fauves sont transportés vers Rome pour les jeux.'],
       ),
       gap: [
-        'Contre la soie chinoise, l’empire romain échange des tissus, des tapis et des ',
+        'Dans les échanges avec la Chine, l’empire romain fournit des tissus, des tapis et des ',
         ', des objets en verre.',
-        ['verreries', 'verrerie'],
+        ['verreries', 'verrerie', 'verres'],
       ],
       indice: 'Pense à des objets fabriqués par des artisans romains.',
       etapes: [
@@ -993,7 +1016,7 @@ const soie: NotionGuidee = {
     'Range : 202, 87 et 5 avant J.-C., puis 220.',
   ]),
   libres: [
-    libre(P.wudiHan, {
+    libre(P.wudi, {
       q: 'Quel empereur han, au pouvoir au IIe siècle avant J.-C., agrandit le territoire chinois ?',
       accepted: [...avec('Wudi', 'l’empereur'), 'Wu-Ti', 'Wu Ti', 'Wuti'],
       erreurs: [
@@ -1038,7 +1061,7 @@ const soie: NotionGuidee = {
     }),
     libre(P.dynastie, {
       q: 'En quelle année se termine la dynastie des Han ?',
-      accepted: ['220', 'en 220', 'l’an 220', 'en l’an 220', '220 après J.-C.', 'en 220 après J.-C.'],
+      accepted: annee('220'),
       erreurs: [
         ['202', '202 avant J.-C. est le début de la dynastie, pas sa fin.'],
         ['212', '212 est l’année de l’édit de Caracalla, à Rome.'],
@@ -1060,7 +1083,7 @@ const soie: NotionGuidee = {
       ],
       qs: [
         libre(P.intermediaires, {
-          q: 'Quel mot désigne le rôle des peuples de la ligne 2 ?',
+          q: 'Les peuples de la ligne 2 relient deux mondes. Quel nom leur donne le cours ?',
           accepted: [
             ...avec('intermédiaires', 'les', 'des', 'd’'),
             ...avec('intermédiaire', 'un', 'le'),
@@ -1161,12 +1184,13 @@ const soie: NotionGuidee = {
         }),
         libre(P.wudi, {
           q: 'En quel siècle avant J.-C. ce règne se termine-t-il ? Écris par exemple « Ve siècle ».',
-          accepted: ['I', '1', 'Ier', '1er', 'premier'].flatMap((rang) =>
+          accepted: ['Ier', 'I', '1', '1er', 'premier'].flatMap((rang) =>
             [rang, `${rang} siècle`, `le ${rang} siècle`, `au ${rang} siècle`].flatMap((s) => [
               s,
               `${s} avant J.-C.`,
               `${s} av. J.-C.`,
               `${s} avant JC`,
+              `${s} av JC`,
             ]),
           ),
           erreurs: [
