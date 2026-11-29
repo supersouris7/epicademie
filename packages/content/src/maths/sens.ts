@@ -26,7 +26,7 @@ const CM: Table = {
   'valeur-chiffre': [N.boulier],
   'comparer-entiers': [N.distances],
   'demi-droite': [F.nombre, N.distances],
-  multiples: [N.partDivision],
+  multiples: [N.multiples, N.partDivision],
   'unites-numeration': [N.boulier, M.prefixes],
   'lire-fraction': [F.partage, F.rompu],
   'fraction-entier': [F.mesure],

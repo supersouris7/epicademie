@@ -30,6 +30,7 @@ import { F6_VOCABULAIRE } from './vocabulaire-6e.ts';
 import { F6_ORTHOGRAPHE } from './orthographe-6e.ts';
 import { F6_VALEURS_TEMPS } from './temps-valeurs-6e.ts';
 import { F6_LECTURE } from './lecture-6e.ts';
+import { F6_CULTURE } from './culture-6e.ts';
 import { F5_PHRASE } from './comprendre-phrase-5e.ts';
 import { F5_CONSTITUANTS } from './constituants-5e.ts';
 
@@ -282,6 +283,14 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'lecture',
     title: 'Lire et comprendre',
     skills: F6_LECTURE,
+  },
+  {
+    id: 'f6-culture-litteraire',
+    subject: 'francais',
+    grade: '6e',
+    domain: 'litterature',
+    title: 'Culture littéraire',
+    skills: F6_CULTURE,
   },
   {
     id: 'f5-phrase',
