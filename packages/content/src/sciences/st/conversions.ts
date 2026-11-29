@@ -24,6 +24,7 @@ const ADJ: Record<Forme, readonly string[]> = {
     'énergie potentielle',
     'l’énergie potentielle',
     'énergie potentielle de pesanteur',
+    'energie potentielle',
   ],
   cinetique: [
     'cinétique',
@@ -51,6 +52,13 @@ const INDICE: Record<Forme, string> = {
   electrique: 'c’est celle du courant qui circule dans les fils',
 };
 const FORMES = Object.keys(NOM) as Forme[];
+/** Ce qui permet de reconnaître chaque forme, pour dire pourquoi dans les explications. */
+const SIGNE: Record<Forme, string> = {
+  pesanteur: 'la hauteur',
+  cinetique: 'le mouvement',
+  electrique: 'le courant',
+};
+const lien = (f: Forme) => `${SIGNE[f]} va avec l’${NOM[f]}`;
 
 interface Dispositif {
   readonly texte: string;
@@ -106,7 +114,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Regarde ce qui se passe à la fin : ça bouge, ou un courant circule ?',
-    steps: ['Lis l’expérience jusqu’à la fin.', `Observe ce qui se passe. ${d.why}`, `Choisis **${NOM[d.vers]}**.`],
+    steps: [`Lis l’expérience jusqu’à la fin. ${d.why}`, `Retiens : ${lien(d.vers)}.`, `Choisis **${NOM[d.vers]}**.`],
     targetSeconds: 25,
   };
 };
@@ -157,6 +165,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     steps: [
       'Repère l’énergie du début, puis celle de la fin.',
       `Observe ce qui se passe. ${d.why}`,
+      `Retiens : ${lien(d.de)} ; ${lien(d.vers)}.`,
       `Choisis **${bon}**.`,
     ],
     targetSeconds: 35,
@@ -223,6 +232,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     steps: [
       'Repère l’énergie du début, puis celle de la fin.',
       `Observe ce qui se passe. ${d.why}`,
+      `Retiens : ${lien(d.de)} ; ${lien(d.vers)}.`,
       `Complète : **${conv(d.de, d.vers)}**.`,
     ],
     targetSeconds: 35,
@@ -247,6 +257,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     steps: [
       `Regarde ${entree ? 'le début' : 'la fin'} de l’expérience.`,
       `Observe ce qui se passe. ${d.why}`,
+      `Retiens : ${lien(bon)}.`,
       `Écris **${NOM[bon]}**.`,
     ],
     targetSeconds: 40,

@@ -119,6 +119,12 @@ const WHY_MOT: Record<string, string> = {
   'la distance': 'La distance est une longueur, pas la référence choisie.',
 };
 
+/** Bulle d’explication : le sens du mot cherché. */
+const RETIENS: Record<(typeof DEFINITIONS)[number]['bon'], string> = {
+  'sa trajectoire': 'Retiens : la trajectoire, c’est la ligne suivie.',
+  'le point de vue': 'Retiens : le point de vue dit d’où l’on observe.',
+};
+
 const niveau2 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
     const trio = FORMES.map((f) => rng.pick(SCENES.filter((x) => x.forme === f)));
@@ -152,11 +158,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Demande-toi : cherche-t-on un trait, un temps, une longueur ou une référence ?',
-    steps: [
-      'Lis la question et repère ce qu’elle décrit.',
-      'Compare : une ligne, un temps, une longueur ou une référence ?',
-      `Choisis **${d.bon}**.`,
-    ],
+    steps: ['Lis la question et repère ce qu’elle décrit.', RETIENS[d.bon], `Choisis **${d.bon}**.`],
     targetSeconds: 25,
   };
 };
@@ -180,7 +182,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       hint: 'Ce n’est ni la durée ni la distance : on cherche le nom du trait que dessine l’objet.',
       steps: [
         'Lis la phrase : on parle d’une ligne.',
-        'Écarte les mots qui disent un temps ou une longueur.',
+        'Rappelle-toi le mot de la leçon pour cette ligne.',
         'Écris **trajectoire**.',
       ],
       targetSeconds: 25,
@@ -296,7 +298,7 @@ interface Recit {
   readonly vues: readonly { q: string; bon: string; why: string }[];
 }
 
-const FIXE = 'il ne bouge pas';
+const FIXE = 'pas de mouvement';
 const REPONSES = [NOM.droite, NOM.cercle, NOM.courbe, FIXE];
 
 const RECITS: readonly Recit[] = [
@@ -347,7 +349,7 @@ const RECITS: readonly Recit[] = [
     titre: 'Sur le manège',
     lignes: [
       'Un manège tourne dans le parc.',
-      'Sami est assis sur un cheval de bois.',
+      'Sami est assis sur un cheval de bois fixé au plancher.',
       'Sa sœur est assise juste à côté, sur un autre cheval.',
       'Leur père les regarde, debout sur le sol du parc.',
     ],
@@ -355,7 +357,7 @@ const RECITS: readonly Recit[] = [
       {
         q: 'Quelle est la trajectoire de Sami par rapport à son père ?',
         bon: NOM.cercle,
-        why: 'Par rapport au sol, Sami tourne avec le manège.',
+        why: 'Ligne 4 : le père est au sol. Pour lui, Sami tourne en rond.',
       },
       {
         q: 'Comment Sami se déplace-t-il par rapport à sa sœur ?',

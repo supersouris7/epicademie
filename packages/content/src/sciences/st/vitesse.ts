@@ -71,7 +71,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       `Regarde la distance : ${d} m pour les trois robots.`,
       `Compare les temps : ${durees.join(' s, ')} s.`,
       veutRapide ? 'Cherche le temps le plus court.' : 'Cherche le temps le plus long.',
-      `Choisis **${robot(bon)}**.`,
+      `Choisis **${robot(bon)}** : il met ${veutRapide ? durees[0] : durees[2]} s.`,
     ],
     targetSeconds: 35,
   };
@@ -206,7 +206,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     title: 'La course des robots A, B et C',
     lines: ['Chaque robot avance toujours à la même allure.', ...lignes],
   };
-  const classement = `${y} < ${x} < ${z}`;
+  const classement = `${y}, puis ${x}, puis ${z}`;
   const etapes = [
     `Compare ${x} et ${y}, sur la même distance : ${x} met moins de temps.`,
     `Compare ${z} et ${x}, pendant la même durée : ${z} va plus loin.`,

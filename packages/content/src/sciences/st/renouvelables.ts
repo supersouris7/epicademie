@@ -32,6 +32,8 @@ const pourquoi = (x: Ressource) => {
   return x.nom === 'le bois' ? POURQUOI_BOIS : POURQUOI_OUI;
 };
 const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Nom écrit dans un énoncé : le bois n’est renouvelable qu’à une condition, toujours dite. */
+const enonce = (x: Ressource) => (x.nom === 'le bois' ? 'le bois d’une forêt gérée de façon durable' : x.nom);
 /** Bulle d’explication : la famille de la ressource, en une phrase courte. */
 const observe = (x: Ressource) => {
   if (!x.renouvelable) return `Observe ${x.nom} : c’est un combustible fossile.`;
@@ -97,7 +99,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     const { answer, traps: tr } = choice(
       rng,
       bon.nom,
-      autres.map((f) => ({ label: f.nom, why: `${maj(f.nom)} : ${pourquoi(f)}` })),
+      autres.map((f) => ({ label: f.nom, why: `${maj(f.nom)} ? ${pourquoi(f)}` })),
     );
     return {
       prompt: 'Parmi ces quatre ressources, laquelle est un combustible fossile ?',
@@ -134,7 +136,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     const bon = x.renouvelable ? 'oui' : 'non';
     const { answer, traps: tr } = saisie([bon], [[x.renouvelable ? 'non' : 'oui', pourquoi(x)]]);
     return {
-      prompt: `Voici une ressource : ${x.nom}. Est-elle renouvelable ? Réponds par oui ou non.`,
+      prompt: `Voici une ressource : ${enonce(x)}. Est-elle renouvelable ? Réponds par oui ou non.`,
       answer,
       traps: tr,
       hint: 'Pense à ce qui se passe à l’échelle d’une vie humaine.',
@@ -147,7 +149,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     [x.renouvelable ? 'fossile' : 'renouvelable', pourquoi(x)],
   ]);
   return {
-    prompt: `Complète avec « renouvelable » ou « fossile » : ${x.nom}, c’est une ressource …`,
+    prompt: `Complète avec « renouvelable » ou « fossile » : ${enonce(x)}, c’est une ressource …`,
     answer,
     traps: tr,
     hint: 'Les énergies fossiles viennent de matières enfouies sous terre.',
@@ -182,7 +184,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   }
   const choix = rng.shuffle([...rng.shuffle(OUI).slice(0, 2), rng.pick(deuxFossiles(rng)), rng.pick(OUI.slice(4))]);
   const uniques = [...new Map(choix.map((c) => [c.nom, c])).values()].sort((a, b) => a.nom.localeCompare(b.nom));
-  const noms = uniques.map((c) => c.nom);
+  const noms = uniques.map(enonce);
   return {
     prompt: `Classe chaque ressource, renouvelable ou non : ${noms.join(', ')}.`,
     answer: {
@@ -207,7 +209,7 @@ const USAGES: Record<string, string> = {
   'une chute d’eau': 'Au barrage, une turbine utilise une chute d’eau.',
   'les marées': 'Au bord de la mer, une usine utilise les marées.',
   'la chaleur de la Terre': 'Un réseau chauffe des maisons avec la chaleur de la Terre.',
-  'le bois': 'Au chalet, un poêle brûle le bois.',
+  'le bois': 'Au chalet, un poêle brûle le bois d’une forêt gérée de façon durable.',
   'le charbon': 'Une ancienne chaudière brûle le charbon.',
   'le pétrole': 'Le bus du village roule avec un carburant tiré du pétrole.',
   'la houille': 'Au musée, une vieille machine à vapeur brûle encore de la houille.',
