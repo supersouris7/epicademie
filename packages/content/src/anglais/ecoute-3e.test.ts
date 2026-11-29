@@ -119,14 +119,26 @@ describe('anglais 3e : écouter et comprendre', () => {
     for (const q of questions('a3-document-audio', 4)) {
       const b = byListener(BULLETINS, q);
       if (q.answer.kind !== 'cloze') throw new Error('classement attendu');
-      const { parts } = q.answer;
+      const { parts, blanks } = q.answer;
+      expect(blanks).toHaveLength(4);
+      expect(parts.join(' ')).not.toContain('La personne qui parle');
       const level = (part: string) =>
         part.includes(b.main.fr.slice(0, -1))
           ? 'l’essentiel'
           : part.includes(b.detail.fr.slice(0, -1))
             ? 'un détail utile'
-            : 'hors sujet';
-      expect(filled(q, parts.slice(0, 3).map(level)), q.prompt).toBe(true);
+            : 'pas dit';
+      const expected = parts.slice(0, 4).map(level);
+      expect([...expected].sort()).toEqual(['l’essentiel', 'pas dit', 'pas dit', 'un détail utile']);
+      expect(filled(q, expected), q.prompt).toBe(true);
+      expect(content(q)).toContain(b.main.en);
+      expect(content(q)).toContain(b.detail.en);
+      for (const [lure, why] of [b.unsaid.main, b.unsaid.detail]) {
+        expect(q.steps.join(' ')).toContain(why);
+        // La preuve citée dans l’explication fait partie du texte entendu.
+        const proof = /« ([^»]+) »/.exec(why)![1]!;
+        expect(content(q), `${b.id} ${lure}`).toContain(proof);
+      }
     }
     for (const q of questions('a3-document-audio', 5)) {
       const b = byListener(BULLETINS, q);
@@ -136,6 +148,59 @@ describe('anglais 3e : écouter et comprendre', () => {
       expect(filled(q, [b.topic, b.action.fr, `${b.count.current}`, DAYS[b.oldDay]!.fr])).toBe(false);
     }
   }, 60_000);
+
+  it('bulletins, niveau 1 : chaque piège ne s’appuie que sur le texte entendu', () => {
+    // Mot entendu qui justifie l’explication d’un piège évoquant une remarque ou un détail.
+    const evidence: Readonly<Record<string, readonly string[]>> = {
+      library: ['read to young children'],
+      beach: ['swimming', 'storm'],
+      shelter: ['cat', 'shelter'],
+      food: ['soup', 'collecting food'],
+      garden: ['creating a garden', 'tired'],
+      run: ['bus', 'river'],
+      museum: ['colour is blue', 'painting'],
+      coats: ['collecting warm coats', 'scarf'],
+    };
+    const seen = new Set<string>();
+    for (const q of questions('a3-document-audio', 1)) {
+      const b = byListener(BULLETINS, q);
+      seen.add(b.id);
+      expect(content(q)).toContain([b.main.en, b.detail.en, b.aside.en].join(' '));
+      for (const word of evidence[b.id]!) expect(content(q), `${b.id} ${word}`).toContain(word);
+      // L’action à faire (« bring tools »…) n’est pas dite à ce niveau : aucune explication ne la cite.
+      expect(content(q)).not.toContain(b.action.en);
+      expect(q.traps.map((t) => t.why).join(' ')).not.toContain('outils');
+    }
+    expect(seen.size).toBe(BULLETINS.length);
+  }, 30_000);
+
+  it('réponses justes acceptées : réactions sans « I », dates et noms de pays', () => {
+    const extra: Readonly<Record<string, readonly string[]>> = {
+      'I quite agree': ['agree', 'quite agree'],
+      'I disagree': ['disagree', 'disagree with you'],
+      'I don’t share your point of view': ['don’t share your point of view', 'do not share your point of view'],
+    };
+    const reactions = new Set<string>();
+    for (const q of questions('a3-opinion-arguments', 3)) {
+      if (q.prompt.includes('annoncent')) continue;
+      const d = byListener(DEBATES, q);
+      reactions.add(d.reply);
+      accepts(q, ...(extra[d.reply] ?? []));
+    }
+    for (const reply of Object.keys(extra)) expect(reactions).toContain(reply);
+    const forms: Readonly<Record<string, readonly string[]>> = {
+      'australia-day': ['26th January', 'January 26', 'January 26th', '26th of January', '26 of January'],
+      'sun-belt': ['United States of America', 'the United States of America', 'U.S.A.', 'U.S.'],
+      bridges: ['November 1960', 'in November 1960', 'novembre 1960'],
+    };
+    const marks = new Set<string>();
+    for (const q of questions('a3-ecoute-reperes', 3)) {
+      const l = byListener(LANDMARKS, q);
+      marks.add(l.id);
+      accepts(q, ...(forms[l.id] ?? []));
+    }
+    for (const id of Object.keys(forms)) expect(marks).toContain(id);
+  }, 30_000);
 
   it('avis courts : positions variées, une personne et un auditeur par avis', () => {
     expect(new Set(VIEWS.map((v) => v.listener)).size).toBe(VIEWS.length);

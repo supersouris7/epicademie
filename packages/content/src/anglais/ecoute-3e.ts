@@ -43,7 +43,18 @@ const fixed = (options: readonly string[], right: string) => ({
 // ——— 1. Comprendre un document audio : le bulletin d'information ———
 
 const INTRO = 'Here is the local news.';
-const LEVELS_OF_NEWS = ['l’essentiel', 'un détail utile', 'hors sujet'] as const;
+const LEVELS_OF_NEWS = ['l’essentiel', 'un détail utile', 'pas dit'] as const;
+/** Ordre des quatre phrases du niveau 4, propre à chaque bulletin : essentiel, détail, puis les deux jamais dites. */
+const ORDERS = [
+  [2, 0, 3, 1],
+  [0, 3, 1, 2],
+  [3, 1, 2, 0],
+  [1, 2, 0, 3],
+  [0, 2, 3, 1],
+  [3, 0, 1, 2],
+  [1, 3, 2, 0],
+  [2, 1, 0, 3],
+] as const;
 /** La remarque personnelle passe avant ou après la nouvelle : sa place ne dit rien. */
 function news(rng: Rng, b: Bulletin): string[] {
   const core = [b.main.en, b.detail.en];
@@ -60,7 +71,8 @@ function topic(rng: Rng): QuestionDraft {
     b.topicLures.map(([label, why]) => ({ label, why })),
   );
   return {
-    ...bulletinHeard(rng, b, [INTRO, b.main.en, b.detail.en], 'Choisis le sujet.'),
+    // La remarque vient toujours après la nouvelle : certains pièges la citent.
+    ...bulletinHeard(rng, b, [INTRO, b.main.en, b.detail.en, b.aside.en], 'Choisis le sujet.'),
     answer,
     traps,
     hint: 'La nouvelle est annoncée juste après la présentation : cherche qui a besoin de quoi.',
@@ -123,24 +135,28 @@ function figureNow(rng: Rng): QuestionDraft {
 
 function ranking(rng: Rng): QuestionDraft {
   const b = rng.pick(BULLETINS);
-  // Ordre propre à chaque bulletin : un même énoncé attend toujours la même suite de réponses.
-  const turn = BULLETINS.indexOf(b) % 3;
-  const ranked = [b.main.fr, b.detail.fr, b.aside.fr].map((fr, i) => ({
-    fr: bare(fr),
-    level: LEVELS_OF_NEWS[i] ?? 'hors sujet',
-  }));
-  const rows = [...ranked.slice(turn), ...ranked.slice(0, turn)].reverse();
+  const [essential, useful, unsaid] = LEVELS_OF_NEWS;
+  const [mainLure, mainWhy] = b.unsaid.main;
+  const [detailLure, detailWhy] = b.unsaid.detail;
+  const statements = [
+    { fr: b.main.fr, level: essential },
+    { fr: b.detail.fr, level: useful },
+    { fr: mainLure, level: unsaid },
+    { fr: detailLure, level: unsaid },
+  ];
+  // Ordre fixe par bulletin : un même énoncé attend toujours la même suite de réponses.
+  const rows = (ORDERS[BULLETINS.indexOf(b)] ?? ORDERS[0]).flatMap((i) => statements[i] ?? []);
   return {
-    ...bulletinHeard(rng, b, news(rng, b), 'Classe chaque information selon son importance.'),
+    ...bulletinHeard(rng, b, news(rng, b), 'Classe chaque phrase : l’essentiel, un détail utile ou pas dit.'),
     answer: cloze(
-      [...rows.map((r, i) => `${i === 0 ? '' : ' · '}« ${r.fr} » : `), ''],
+      [...rows.map((r, i) => `${i === 0 ? '' : ' · '}« ${bare(r.fr)} » : `), ''],
       rows.map((r) => fixed(LEVELS_OF_NEWS, r.level)),
     ),
-    hint: 'Une information peut être vraie sans compter : demande-toi si elle sert à comprendre la nouvelle.',
+    hint: 'Une phrase peut ressembler au document sans y être : compare chaque mot important.',
     steps: [
-      'Cherche d’abord la nouvelle qui justifie le bulletin.',
-      'Repère ensuite la précision qui aide à la comprendre.',
-      'Écarte ce qui parle seulement de la personne qui présente.',
+      `Repère la nouvelle : ${cited(b.main.en)}. Repère sa précision : ${cited(b.detail.en)}.`,
+      `Écarte « ${bare(mainLure)} ». ${mainWhy}`,
+      `Écarte « ${bare(detailLure)} ». ${detailWhy}`,
       `Vérifie la réponse : **${rows.map((r) => r.level).join(' ; ')}**`,
     ],
   };
@@ -313,10 +329,24 @@ function argument(rng: Rng): QuestionDraft {
 
 /** Autres écritures justes d’une expression d’accord ou de désaccord. */
 const REPLY_FORMS: Readonly<Record<Debate['reply'], readonly string[]>> = {
-  'I quite agree': ['I quite agree', 'I agree', 'I quite agree with you', 'I agree with you', 'quite agree'],
-  'I disagree': ['I disagree', 'I disagree with you'],
+  'I quite agree': [
+    'I quite agree',
+    'I agree',
+    'I quite agree with you',
+    'I agree with you',
+    'quite agree',
+    'quite agree with you',
+    'agree',
+    'agree with you',
+  ],
+  'I disagree': ['I disagree', 'I disagree with you', 'disagree', 'disagree with you'],
   'I beg to differ': ['I beg to differ', 'beg to differ'],
-  'I don’t share your point of view': ['I don’t share your point of view', 'I do not share your point of view'],
+  'I don’t share your point of view': [
+    'I don’t share your point of view',
+    'I do not share your point of view',
+    'don’t share your point of view',
+    'do not share your point of view',
+  ],
 };
 /** Sens français des expressions d’avis et de réaction. */
 const MEANINGS: Readonly<Record<Debate['reply'] | Debate['marker'], string>> = {

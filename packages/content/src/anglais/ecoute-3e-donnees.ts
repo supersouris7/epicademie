@@ -36,6 +36,11 @@ export interface Bulletin {
   readonly aside: Said;
   /** Information principale déformée. */
   readonly distorted: readonly [string, string];
+  /** Phrases proches jamais dites (niveau 4), avec leur explication. */
+  readonly unsaid: {
+    readonly main: readonly [string, string];
+    readonly detail: readonly [string, string];
+  };
   readonly count: {
     /** Phrase avec l'ancien nombre. */
     readonly before: string;
@@ -75,6 +80,16 @@ export const BULLETINS: readonly Bulletin[] = [
       'La bibliothèque cherche de jeunes enfants pour écrire des livres.',
       'Les enfants écoutent les lectures : ils n’écrivent pas de livres.',
     ],
+    unsaid: {
+      main: [
+        'La bibliothèque cherche des bénévoles pour lire à des personnes âgées.',
+        'On entend « young children » : il s’agit de jeunes enfants.',
+      ],
+      detail: [
+        'Les lectures ont lieu le samedi matin.',
+        'On entend « Wednesday afternoons » : le mercredi après-midi.',
+      ],
+    },
     count: {
       before: 'Last month, there were 4 volunteers.',
       now: 'Now the library needs 12 volunteers.',
@@ -102,6 +117,10 @@ export const BULLETINS: readonly Bulletin[] = [
     detail: { en: 'Gloves and bags are free.', fr: 'Les gants et les sacs sont gratuits.' },
     aside: { en: 'I went swimming there last summer.', fr: 'La personne qui parle s’y est baignée l’été dernier.' },
     distorted: ['La plage sera fermée à cause d’une tempête.', 'On ne ferme pas la plage : on demande de l’aide.'],
+    unsaid: {
+      main: ['La plage a besoin d’aide avant la fête.', 'On entend « after the storm » : après la tempête.'],
+      detail: ['Les boissons et les repas sont gratuits.', 'On entend « Gloves and bags » : les gants et les sacs.'],
+    },
     count: {
       before: 'Last year, 30 people came.',
       now: 'This year, we need 50 people.',
@@ -135,6 +154,16 @@ export const BULLETINS: readonly Bulletin[] = [
       'Le refuge cherche des chiens perdus dans la ville.',
       'Les chiens ne sont pas perdus : le refuge leur cherche une famille.',
     ],
+    unsaid: {
+      main: [
+        'Le refuge cherche des personnes pour garder ses chiens cet été.',
+        'On entend « new homes » : de nouvelles familles.',
+      ],
+      detail: [
+        'Les visiteurs peuvent photographier un chien avant de décider.',
+        'On entend « walk a dog » : promener un chien.',
+      ],
+    },
     count: {
       before: 'In June, 9 dogs were waiting.',
       now: 'Today, 15 dogs are waiting.',
@@ -162,6 +191,16 @@ export const BULLETINS: readonly Bulletin[] = [
     detail: { en: 'Rice and pasta are the most useful.', fr: 'Le riz et les pâtes sont les plus utiles.' },
     aside: { en: 'I cooked a terrible soup yesterday.', fr: 'La personne qui parle a raté sa soupe hier.' },
     distorted: ['La banque alimentaire vend du riz à bas prix.', 'Rien n’est vendu : on collecte des dons.'],
+    unsaid: {
+      main: [
+        'La banque alimentaire collecte de la nourriture pour des étudiants.',
+        'On entend « for families » : pour des familles.',
+      ],
+      detail: [
+        'Les fruits et les légumes sont les plus utiles.',
+        'On entend « Rice and pasta » : le riz et les pâtes.',
+      ],
+    },
     count: {
       before: 'Last week, they collected 80 boxes.',
       now: 'This week, they want 120 boxes.',
@@ -179,7 +218,7 @@ export const BULLETINS: readonly Bulletin[] = [
     listener: 'Manon',
     topic: 'la création d’un potager à l’école',
     topicLures: [
-      ['un magasin d’outils', 'Les outils servent à aider : rien n’est vendu.'],
+      ['un magasin d’outils', 'Aucun magasin n’est cité : une école crée un jardin.'],
       ['la fatigue des élèves', 'La fatigue concerne seulement la personne qui parle.'],
     ],
     main: {
@@ -189,6 +228,13 @@ export const BULLETINS: readonly Bulletin[] = [
     detail: { en: 'The pupils will grow vegetables.', fr: 'Les élèves feront pousser des légumes.' },
     aside: { en: 'Gardening always makes me tired.', fr: 'Le jardinage fatigue toujours la personne qui parle.' },
     distorted: ['Une école ferme son jardin aux élèves.', 'Le jardin est en cours de création, il ne ferme pas.'],
+    unsaid: {
+      main: [
+        'Une école agrandit son jardin pour ses élèves.',
+        'On entend « is creating » : le jardin est en création.',
+      ],
+      detail: ['Les élèves feront pousser des fleurs.', 'On entend « vegetables » : des légumes.'],
+    },
     count: {
       before: 'At first, they planned 6 flower beds.',
       now: 'Now they want 10 flower beds.',
@@ -219,6 +265,13 @@ export const BULLETINS: readonly Bulletin[] = [
       'L’hôpital organise une course réservée à ses patients.',
       'La course aide l’hôpital : on ne dit pas qu’elle est réservée aux patients.',
     ],
+    unsaid: {
+      main: [
+        'Une course solidaire récoltera de l’argent pour une école.',
+        'On entend « for the hospital » : pour l’hôpital.',
+      ],
+      detail: ['Le parcours traverse la forêt.', 'On entend « along the river » : le long de la rivière.'],
+    },
     count: {
       before: 'Last year, 200 runners took part.',
       now: 'This year, they expect 350 runners.',
@@ -246,6 +299,13 @@ export const BULLETINS: readonly Bulletin[] = [
     detail: { en: 'Each guide will present one painting.', fr: 'Chaque guide présentera un tableau.' },
     aside: { en: 'My favourite colour is blue.', fr: 'La couleur préférée de la personne qui parle est le bleu.' },
     distorted: ['Le musée cherche de jeunes peintres pour une soirée.', 'On cherche des guides, pas des peintres.'],
+    unsaid: {
+      main: [
+        'Le musée cherche de jeunes guides pour les vacances d’été.',
+        'On entend « a special night » : une soirée spéciale.',
+      ],
+      detail: ['Chaque guide présentera une statue.', 'On entend « one painting » : un tableau.'],
+    },
     count: {
       before: 'Last year, 8 guides helped.',
       now: 'This year, the museum needs 14 guides.',
@@ -273,6 +333,13 @@ export const BULLETINS: readonly Bulletin[] = [
     detail: { en: 'The coats must be clean.', fr: 'Les manteaux doivent être propres.' },
     aside: { en: 'I always lose my scarf.', fr: 'La personne qui parle perd toujours son écharpe.' },
     distorted: ['Un club de jeunes vend des manteaux neufs.', 'Le club collecte des manteaux, il n’en vend pas.'],
+    unsaid: {
+      main: [
+        'Un club de jeunes répare des manteaux chauds pour l’hiver.',
+        'On entend « is collecting » : le club collecte.',
+      ],
+      detail: ['Les manteaux doivent être neufs.', 'On entend « clean » : les manteaux doivent être propres.'],
+    },
     count: {
       before: 'Last winter, they received 40 coats.',
       now: 'This winter, they need 70 coats.',
@@ -618,7 +685,15 @@ export const LANDMARKS: readonly Landmark[] = [
     ],
     typed: {
       ask: 'Écris en chiffres l’année de la scène.',
-      accepted: ['1960', 'en 1960', 'in 1960'],
+      accepted: [
+        '1960',
+        'en 1960',
+        'in 1960',
+        'November 1960',
+        'in November 1960',
+        'novembre 1960',
+        'en novembre 1960',
+      ],
       trap: ['1916', '« sixty » veut dire soixante : ne le confonds pas avec « sixteen ».'],
     },
     key: 'November 1960',
@@ -668,7 +743,19 @@ export const LANDMARKS: readonly Landmark[] = [
     ],
     typed: {
       ask: 'Écris en anglais le nom du pays où se trouve cette région.',
-      accepted: ['USA', 'the USA', 'US', 'the US', 'United States', 'the United States', 'America'],
+      accepted: [
+        'USA',
+        'the USA',
+        'US',
+        'the US',
+        'United States',
+        'the United States',
+        'America',
+        'United States of America',
+        'the United States of America',
+        'U.S.A.',
+        'U.S.',
+      ],
       trap: ['Mexico', 'Le Mexique est le pays voisin, de l’autre côté de la frontière.'],
     },
     key: 'The Sun Belt is in the USA',
@@ -696,7 +783,18 @@ export const LANDMARKS: readonly Landmark[] = [
     ],
     typed: {
       ask: 'Écris en chiffres le jour de janvier de cette fête.',
-      accepted: ['26', '26th', 'le 26', '26 janvier', '26 January'],
+      accepted: [
+        '26',
+        '26th',
+        'le 26',
+        '26 janvier',
+        '26 January',
+        '26th January',
+        'January 26',
+        'January 26th',
+        '26th of January',
+        '26 of January',
+      ],
       trap: ['20', '« twenty » n’est que le début : le nombre complet est plus grand.'],
     },
     key: 'On 26th January',
