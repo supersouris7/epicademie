@@ -41,8 +41,6 @@ const INSULARITE = 'geoconfluences-insularite';
 const P_COMPENSER =
   'l’aménagement du territoire considéré comme une tentative des pouvoirs publics de compenser les inégalités entre territoires';
 const P_INEGALITES = 'qu’elles soient économiques, sociales, d’accès aux équipements publics';
-const P_ECHELLES =
-  'Aménager pour répondre aux inégalités croissantes entre territoires français, à toutes les échelles';
 
 // Aménagement et inégalités.
 const G_AMENAGEMENT =
@@ -96,7 +94,7 @@ const V_PETIT = 'La commune est la collectivité qui agit sur le plus petit terr
 const V_COLLEGES = 'la construction, l’entretien et l’équipement des collèges';
 const V_REGION_ECO =
   'La loi fait clairement de la région l’échelon du développement de l’économie et lui confie la charge de l’aménagement durable du territoire';
-const V_LYCEES = 'la formation professionnelle, la gestion des lycées';
+const V_LYCEES = 'la formation professionnelle, la gestion des lycées et celle des transports hors agglomération';
 const G_ANCT = 'aider les collectivités à mettre en œuvre leurs projets';
 const G_FEDER = 'Le FEDER apparaît comme le principal instrument financier de la politique de cohésion';
 const G_PRIVE =
@@ -141,13 +139,13 @@ const inegalites: Notion = {
     },
     {
       type: 'metier',
-      text: 'La prospective est une démarche utilisée en géographie, en aménagement et en urbanisme.',
+      text: 'La prospective peut être utilisée en géographie, en aménagement et en urbanisme.',
       source: PROSPECTIVE,
       citation: G_PROSPECTIVE_METIER,
     },
     {
       type: 'histoire',
-      text: 'En France, la DATAR a été pendant des décennies le chef d’orchestre de l’aménagement du territoire.',
+      text: 'En France, la DATAR a été le chef d’orchestre de l’aménagement du territoire.',
       source: AMENAGEMENT,
       citation: G_DATAR,
     },
@@ -175,7 +173,7 @@ const inegalites: Notion = {
         ' qui orientent les évolutions d’un territoire.',
         ['politiques'],
       ],
-      choix: ['politiques', 'légendes', 'frontières', 'météos'],
+      choix: ['politiques', 'entreprises', 'infrastructures', 'disparités'],
       quote: G_AMENAGEMENT,
       src: AMENAGEMENT,
       explain: 'L’aménagement agit sur un territoire grâce à des politiques.',
@@ -203,7 +201,7 @@ const inegalites: Notion = {
         },
       ],
       gap: ['Les pouvoirs publics tentent de compenser les ', ' entre territoires.', ['inégalités']],
-      choix: ['inégalités', 'ressemblances', 'frontières', 'légendes'],
+      choix: ['inégalités', 'distances', 'densités', 'mobilités'],
       quote: P_COMPENSER,
       explain: 'Le programme présente l’aménagement comme une tentative de compensation.',
       indice: 'Compare deux territoires : l’un a moins que l’autre.',
@@ -230,11 +228,11 @@ const inegalites: Notion = {
         },
       ],
       gap: [
-        'Les inégalités peuvent être économiques, sociales ou d’accès aux ',
+        'Le programme cite des inégalités économiques, sociales ou d’accès aux ',
         ' publics.',
         ['équipements', 'equipements'],
       ],
-      choix: ['équipements', 'horaires', 'drapeaux', 'paysages'],
+      choix: ['équipements', 'emplois', 'marchés', 'financements'],
       quote: P_INEGALITES,
       explain: 'Trois familles d’écarts sont citées : argent, conditions de vie, accès aux équipements.',
       indice: 'Pense à l’argent, à la vie en société et aux lieux utiles à tous.',
@@ -252,7 +250,7 @@ const inegalites: Notion = {
         { label: 'la mondialisation', why: 'La mondialisation désigne des échanges à l’échelle de la planète.' },
       ],
       gap: ['Un territoire qui manque d’accessibilité souffre d’', '.', ['enclavement']],
-      choix: ['enclavement', 'urbanisation', 'industrialisation', 'abondance'],
+      choix: ['enclavement', 'étalement urbain', 'insularité', 'urbanisation'],
       quote: G_ENCLAVEMENT,
       src: ENCLAVEMENT,
       explain: 'Le manque d’accès isole le territoire.',
@@ -277,7 +275,7 @@ const inegalites: Notion = {
         },
       ],
       gap: ['Le désenclavement passe par des infrastructures de ', ' qui relient un lieu aux réseaux.', ['transport']],
-      choix: ['transport', 'frontière', 'décoration', 'censure'],
+      choix: ['transport', 'santé', 'production', 'tourisme'],
       quote: G_DESENCLAVEMENT,
       src: ENCLAVEMENT,
       explain: 'Routes, voies ferrées ou ports sortent le territoire de son isolement.',
@@ -305,7 +303,7 @@ const inegalites: Notion = {
         },
       ],
       gap: ['L’équité territoriale suppose de faire plus pour les territoires qui ont ', '.', ['moins']],
-      choix: ['moins', 'tout', 'gagné', 'voté'],
+      choix: ['moins', 'plus', 'autant', 'peu d’habitants'],
       quote: G_EQUITE,
       src: EQUITE,
       explain: 'On compense : l’aide va davantage là où les moyens manquent.',
@@ -330,7 +328,7 @@ const inegalites: Notion = {
         },
       ],
       gap: ['Les quartiers prioritaires concentrent des habitants à bas ', '.', ['revenus']],
-      choix: ['revenus', 'immeubles', 'diplômes', 'loisirs'],
+      choix: ['revenus', 'loyers', 'impôts', 'prix'],
       quote: G_QPV,
       src: QPV,
       explain: 'Les revenus des habitants servent à repérer ces quartiers.',
@@ -352,7 +350,7 @@ const inegalites: Notion = {
         },
       ],
       gap: ['Le zonage FRR veut renforcer l’attractivité d’espaces ', ' fragiles.', ['ruraux']],
-      choix: ['ruraux', 'maritimes', 'bancaires', 'polaires'],
+      choix: ['ruraux', 'urbains', 'périurbains', 'littoraux'],
       quote: G_FRR,
       src: FRR,
       explain: 'Ce zonage soutient des campagnes en difficulté économique et sociale.',
@@ -379,8 +377,8 @@ const inegalites: Notion = {
           why: 'Les grandes villes desservies sont au contraire mieux reliées.',
         },
       ],
-      gap: ['Avec l’effet tunnel, un espace est traversé par la ligne sans y avoir ', '.', ['accès', 'acces']],
-      choix: ['accès', 'intérêt', 'ombre', 'droit de vote'],
+      gap: ['Avec l’effet tunnel, un espace est ', ' par la ligne sans y avoir accès.', ['traversé']],
+      choix: ['traversé', 'desservi', 'relié', 'désenclavé'],
       quote: G_TUNNEL,
       src: LGV,
       explain: 'Sans gare proche, les habitants voient passer le train sans pouvoir le prendre.',
@@ -512,7 +510,7 @@ const inegalites: Notion = {
       lines: [
         'Roche-Haute est un village de montagne fictif.',
         'Une seule route étroite le relie à la ville, coupée par la neige en hiver.',
-        'La région propose d’élargir la route et d’installer le très haut débit.',
+        'La région propose d’élargir la route et d’installer un internet très rapide.',
         'Des habitants espèrent attirer des familles et des entreprises.',
       ],
       qs: [
@@ -538,7 +536,7 @@ const inegalites: Notion = {
           wrong: [
             {
               label: 'isoler le village davantage',
-              why: 'Route élargie et haut débit rapprochent le village du reste.',
+              why: 'Route élargie et internet rapide rapprochent le village du reste.',
             },
             { label: 'déplacer le village dans la vallée', why: 'Le texte ne propose pas de déménager les habitants.' },
             { label: 'fermer la route en hiver', why: 'Le projet élargit la route au lieu de la fermer.' },
@@ -601,18 +599,19 @@ const inegalites: Notion = {
           ],
         },
         {
-          q: 'À quelle échelle cette action agit-elle d’abord ?',
-          a: 'à l’échelle locale, celle d’un quartier',
+          q: 'Quel est le lieu concerné par le projet ?',
+          a: 'un quartier d’une grande ville',
           wrong: [
-            { label: 'à l’échelle de la planète', why: 'Le projet concerne un quartier, pas le monde.' },
-            { label: 'à l’échelle d’un continent', why: 'Aucun pays voisin n’est concerné.' },
-            { label: 'à l’échelle de toutes les mers', why: 'Le texte ne parle pas des mers.' },
+            { label: 'un village de montagne', why: 'La ligne 1 parle d’une grande ville.' },
+            { label: 'une région entière', why: 'Le projet porte sur les Tilleuls, qui sont un quartier.' },
+            { label: 'une campagne isolée', why: 'Les Tilleuls sont en ville.' },
           ],
-          quote: P_ECHELLES,
-          explain: 'Les inégalités se combattent à toutes les échelles ; ici, c’est un quartier.',
+          quote: G_QPV,
+          src: QPV,
+          explain: 'Les logements rénovés et le bus concernent le quartier des Tilleuls.',
           bulles: [
             'Repère le lieu concerné par les travaux et le bus.',
-            'Choisis l’échelle la plus proche de la taille de ce lieu.',
+            'Relis la ligne 1 : elle dit ce que sont les Tilleuls.',
           ],
         },
         {
@@ -790,8 +789,8 @@ const ultramarins: Notion = {
           why: 'Les DROM sont français : aucun État voisin ne fait leurs lois.',
         },
       ],
-      gap: ['Dans un DROM, les lois nationales s’appliquent, avec des ', ' possibles.', ['adaptations']],
-      choix: ['adaptations', 'interdictions', 'frontières', 'élections étrangères'],
+      gap: ['Dans un DROM, les lois ', ' s’appliquent, avec des adaptations possibles.', ['nationales']],
+      choix: ['nationales', 'locales', 'régionales', 'étrangères'],
       quote: G_LOIS,
       src: DROM,
       explain: 'La règle est la même, mais elle peut tenir compte des particularités locales.',
@@ -815,8 +814,8 @@ const ultramarins: Notion = {
           why: 'C’est un statut dans l’Union européenne, pas un degré d’autonomie.',
         },
       ],
-      gap: ['Une collectivité d’outre-mer (COM) a plus d’', ' qu’un DROM.', ['autonomie']],
-      choix: ['autonomie', 'altitude', 'impôts', 'habitants'],
+      gap: ['Le statut d’outre-mer qui laisse en général le plus d’autonomie est celui de ', '.', ['COM']],
+      choix: ['COM', 'DROM', 'RUP', 'ZEE'],
       quote: G_AUTONOMIE,
       src: COM,
       explain: 'L’autonomie d’une COM est bien plus élevée que celle d’un DROM.',
@@ -838,7 +837,7 @@ const ultramarins: Notion = {
         },
       ],
       gap: ['Les DROM sont des régions ', ' de l’Union européenne.', ['ultrapériphériques']],
-      choix: ['ultrapériphériques', 'frontalières', 'indépendantes', 'candidates'],
+      choix: ['ultrapériphériques', 'transfrontalières', 'métropolitaines', 'périurbaines'],
       quote: G_RUP,
       src: DROM,
       explain: 'Éloignés de l’Europe, ils en font pourtant partie.',
@@ -864,7 +863,7 @@ const ultramarins: Notion = {
         ', c’est-à-dire la grande distance.',
         ['éloignement', 'eloignement'],
       ],
-      choix: ['éloignement', 'abondance de métros', 'urbanisme', 'enseignement'],
+      choix: ['éloignement', 'insularité', 'enclavement', 'étalement'],
       quote: G_CONTRAINTES,
       src: RUP,
       explain: 'Distance, caractère d’île ou isolement compliquent les échanges.',
@@ -886,7 +885,7 @@ const ultramarins: Notion = {
         },
       ],
       gap: ['Les territoires ultramarins offrent un vaste territoire ', '.', ['maritime']],
-      choix: ['maritime', 'montagnard', 'minier', 'voisin de Paris'],
+      choix: ['maritime', 'agricole', 'industriel', 'urbain'],
       quote: G_ATOUT_MER,
       src: RUP,
       explain: 'Autour des îles, la France contrôle de grandes étendues de mer.',
@@ -922,9 +921,8 @@ const ultramarins: Notion = {
       gap: [
         'En 2022, les prix à la consommation sont plus ',
         ' dans les DOM qu’en France métropolitaine.',
-        ['élevés', 'eleves'],
+        ['élevés', 'eleves', 'élevé', 'chers', 'hauts', 'forts', 'importants'],
       ],
-      choix: ['élevés', 'bas', 'stables', 'rares'],
       quote: I_PRIX,
       src: PRIX_DOM,
       explain: 'La vie chère est une difficulté importante de ces territoires.',
@@ -946,7 +944,7 @@ const ultramarins: Notion = {
         { label: 'les livres scolaires', why: 'L’INSEE met en avant une autre famille de produits.' },
       ],
       gap: ['L’écart de prix avec la métropole vient surtout des produits ', '.', ['alimentaires']],
-      choix: ['alimentaires', 'culturels', 'scolaires', 'sportifs'],
+      choix: ['alimentaires', 'pétroliers', 'industriels', 'électroniques'],
       quote: I_ALIMENTS,
       src: PRIX_DOM,
       explain: 'Les courses de nourriture pèsent lourd dans le budget des familles.',
@@ -1175,8 +1173,8 @@ const ultramarins: Notion = {
           ],
         },
         {
-          q: 'Quelle démarche d’avenir la ligne 4 annonce-t-elle ?',
-          a: 'trouver un équilibre entre protection et activités',
+          q: 'Quel équilibre les habitants veulent-ils à la ligne 4 ?',
+          a: 'protéger la nature et accueillir des touristes',
           wrong: [
             {
               label: 'supprimer toute activité sur les îles',
@@ -1185,9 +1183,10 @@ const ultramarins: Notion = {
             { label: 'détruire les récifs pour bâtir', why: 'Le texte dit qu’on veut les protéger.' },
             { label: 'interdire à jamais la pêche', why: 'Le texte ne parle pas d’une interdiction.' },
           ],
-          quote: 'préoccupations dites de « développement durable »',
-          src: AMENAGEMENT,
-          explain: 'Concilier protection de la nature et activités relève du développement durable.',
+          quote:
+            'l’utilisation d’un plan d’eau pour la conservation et l’observation de la nature à des fins touristiques',
+          src: CONFLIT,
+          explain: 'Un même espace d’eau peut servir à protéger la nature et au tourisme.',
           bulles: [
             'Relis la ligne 4 : repère les deux souhaits des habitants.',
             'Cherche la réponse qui garde ces deux souhaits ensemble.',
@@ -1276,7 +1275,7 @@ const acteurs: Notion = {
   sens: [
     {
       type: 'usage',
-      text: 'Pendant une enquête d’utilité publique, le public peut donner son avis sur un projet.',
+      text: 'Pendant une enquête d’utilité publique, le public peut faire des observations sur un projet.',
       source: DUP,
       citation: G_ENQUETE,
     },
@@ -1308,8 +1307,8 @@ const acteurs: Notion = {
         { label: 'une montagne ou un fleuve', why: 'Un élément naturel ne décide pas d’une action.' },
         { label: 'une carte accrochée au mur', why: 'Une carte représente un territoire : elle n’y agit pas.' },
       ],
-      gap: ['Un acteur est un agent qui peut avoir une action sur les ', '.', ['territoires']],
-      choix: ['territoires', 'saisons', 'chansons', 'galaxies'],
+      gap: ['Un acteur peut être une personne, un groupe ou une ', ' qui agit sur un territoire.', ['organisation']],
+      choix: ['organisation', 'infrastructure', 'ressource', 'frontière'],
       quote: G_ACTEURS,
       src: ACTEURS,
       explain: 'Individus, groupes et organisations peuvent tous être des acteurs.',
@@ -1328,7 +1327,7 @@ const acteurs: Notion = {
         { label: 'le programme scolaire', why: 'Il fixe ce qu’on apprend, pas l’usage des sols.' },
       ],
       gap: ['La commune organise l’usage des sols avec un ', ' local d’urbanisme.', ['plan']],
-      choix: ['plan', 'traité', 'tribunal', 'musée'],
+      choix: ['plan', 'schéma', 'contrat', 'programme'],
       quote: V_PLU,
       src: VP_COMMUNE,
       explain: 'Le PLU dit comment les sols d’une commune peuvent être utilisés.',
@@ -1350,7 +1349,7 @@ const acteurs: Notion = {
         },
       ],
       gap: ['Le département construit, entretient et équipe les ', '.', ['collèges', 'colleges']],
-      choix: ['collèges', 'lycées', 'universités', 'tribunaux'],
+      choix: ['collèges', 'lycées', 'écoles', 'universités'],
       quote: V_COLLEGES,
       src: VP_DEPARTEMENT,
       explain: 'C’est une compétence du département.',
@@ -1369,7 +1368,7 @@ const acteurs: Notion = {
         { label: 'le département', why: 'Le département agit surtout pour les solidarités et les collèges.' },
       ],
       gap: ['La loi confie l’aménagement durable du territoire à la ', '.', ['région', 'region']],
-      choix: ['région', 'commune', 'paroisse', 'famille'],
+      choix: ['région', 'commune', 'département', 'préfecture'],
       quote: V_REGION_ECO,
       src: VP_REGION,
       explain: 'La région est l’échelon du développement économique et de l’aménagement.',
@@ -1395,7 +1394,7 @@ const acteurs: Notion = {
         ' aide les collectivités à mener leurs projets.',
         ['territoires'],
       ],
-      choix: ['territoires', 'océans', 'planètes', 'langues'],
+      choix: ['territoires', 'régions', 'communes', 'collectivités'],
       quote: G_ANCT,
       src: ANCT,
       explain: 'L’ANCT est un établissement public de l’État.',
@@ -1413,8 +1412,17 @@ const acteurs: Notion = {
         { label: 'le livret d’épargne des élèves', why: 'Ce n’est pas un fonds de l’Union européenne.' },
         { label: 'la dotation d’une seule commune', why: 'La cohésion européenne agit à l’échelle de l’Union.' },
       ],
-      gap: ['Le principal fonds de la politique de cohésion de l’Union est le ', '.', ['FEDER']],
-      choix: ['FEDER', 'ANCT', 'PLU', 'ZEE'],
+      gap: [
+        'Le principal fonds de la politique de cohésion de l’Union est le ',
+        '.',
+        [
+          'FEDER',
+          'F.E.D.E.R.',
+          'F.E.D.E.R',
+          'fonds européen de développement régional',
+          'fonds europeen de developpement regional',
+        ],
+      ],
       quote: G_FEDER,
       src: FONDS,
       explain: 'Il aide notamment les régions les moins riches à se développer.',
@@ -1425,7 +1433,7 @@ const acteurs: Notion = {
       ],
     },
     {
-      q: 'Dans un partenariat public-privé, qui réalise souvent l’opération d’aménagement ?',
+      q: 'Après un appel d’offres des pouvoirs publics, qui réalise l’opération d’aménagement ?',
       a: 'des acteurs privés, comme de grandes entreprises',
       wrong: [
         {
@@ -1443,13 +1451,13 @@ const acteurs: Notion = {
         ' réalisent l’opération.',
         ['privés', 'prives'],
       ],
-      choix: ['privés', 'scolaires', 'religieux', 'étrangers'],
+      choix: ['privés', 'publics', 'associatifs', 'européens'],
       quote: G_PRIVE,
       src: AMENAGEMENT,
       explain: 'Les pouvoirs publics définissent le besoin ; des entreprises réalisent.',
-      indice: 'Le nom du partenariat donne la deuxième catégorie d’acteurs.',
+      indice: 'Pense à ceux qui répondent à la demande des pouvoirs publics.',
       bulles: [
-        'Observe le nom : « public » et « privé » désignent deux types d’acteurs.',
+        'Distingue deux types d’acteurs : les acteurs publics et les acteurs privés.',
         'Retiens que le public demande et que l’autre type réalise.',
       ],
     },
@@ -1462,7 +1470,7 @@ const acteurs: Notion = {
         { label: 'le départ des habitants des villes', why: 'Elle concerne des pouvoirs, pas des habitants.' },
       ],
       gap: ['La décentralisation transfère des compétences de l’État aux ', ' territoriales.', ['collectivités']],
-      choix: ['collectivités', 'entreprises', 'ambassades', 'frontières'],
+      choix: ['collectivités', 'préfectures', 'entreprises', 'associations'],
       quote: G_DECENTRALISATION,
       src: DECENTRALISATION,
       explain: 'Des décisions se prennent plus près des habitants.',
@@ -1484,7 +1492,7 @@ const acteurs: Notion = {
         { label: 'supprimer la loi', why: 'Une enquête ne modifie pas les lois.' },
       ],
       gap: ['Lors de l’enquête publique, le projet est soumis aux ', ' du public.', ['observations']],
-      choix: ['observations', 'travaux', 'impôts', 'frontières'],
+      choix: ['observations', 'votes', 'décisions', 'signatures'],
       quote: G_ENQUETE,
       src: DUP,
       explain: 'Les avis recueillis informent la décision finale.',
@@ -1506,7 +1514,7 @@ const acteurs: Notion = {
         { label: 'les montagnes contre les fleuves', why: 'Les éléments naturels ne sont pas des acteurs.' },
       ],
       gap: ['Un conflit oppose souvent des partisans de l’emploi à des défenseurs de l’', '.', ['environnement']],
-      choix: ['environnement', 'histoire', 'orthographe', 'astronomie'],
+      choix: ['environnement', 'industrie', 'urbanisation', 'économie'],
       quote: G_CONFLIT,
       src: CONFLIT,
       explain: 'Les intérêts s’opposent : développer ou protéger.',
@@ -1620,21 +1628,21 @@ const acteurs: Notion = {
   ],
   docs: [
     {
-      title: 'La rocade de Valmont',
+      title: 'La route de Valmont',
       lines: [
-        'La ville fictive de Valmont veut construire une rocade pour détourner les camions.',
+        'La ville fictive de Valmont veut construire une route pour détourner les camions.',
         'La région finance une partie du projet avec un fonds européen.',
         'Une entreprise de travaux publics doit réaliser le chantier.',
-        'Une association craint pour une zone humide et demande une autre route.',
+        'Une association craint pour un marais et demande un autre tracé.',
       ],
       qs: [
         {
-          q: 'Quel acteur privé le texte cite-t-il ?',
+          q: 'Quel acteur doit réaliser le chantier ?',
           a: 'l’entreprise de travaux publics',
           wrong: [
             { label: 'la région', why: 'La région est une collectivité publique.' },
             { label: 'la ville de Valmont', why: 'La ville est une commune, acteur public.' },
-            { label: 'le fonds européen', why: 'Ce fonds est un moyen public de financement.' },
+            { label: 'l’association', why: 'L’association demande un autre tracé : elle ne construit pas.' },
           ],
           quote: G_PRIVE,
           src: AMENAGEMENT,
@@ -1682,8 +1690,8 @@ const acteurs: Notion = {
       title: 'L’enquête à Brisolles',
       lines: [
         'À Brisolles (ville fictive), un projet de nouvelle ligne de tramway est présenté.',
-        'Pendant un mois, les habitants écrivent leurs remarques dans un registre.',
-        'Des commerçants approuvent le projet, des riverains le contestent.',
+        'Pendant un mois, les habitants écrivent leurs remarques dans un cahier.',
+        'Des commerçants approuvent le projet, des habitants voisins le contestent.',
         'La décision finale revient aux pouvoirs publics.',
       ],
       qs: [
@@ -1699,37 +1707,37 @@ const acteurs: Notion = {
           src: DUP,
           explain: 'Pendant un mois, le public présente ses observations sur le projet.',
           bulles: [
-            'Observe la durée et le registre des lignes 2 et 4.',
+            'Observe la ligne 2 : sa durée et les remarques écrites.',
             'Nomme la procédure qui recueille l’avis du public avant une décision.',
           ],
         },
         {
           q: 'Que montre la ligne 3 ?',
-          a: 'des acteurs aux intérêts différents',
+          a: 'un groupe favorable et un groupe opposé au projet',
           wrong: [
             { label: 'un accord unanime', why: 'Une partie conteste le projet.' },
-            { label: 'l’absence d’acteurs locaux', why: 'Commerçants et riverains sont des acteurs locaux.' },
+            { label: 'l’absence d’acteurs locaux', why: 'Commerçants et voisins sont des acteurs locaux.' },
             { label: 'la fin du projet', why: 'La décision finale n’est pas encore prise.' },
           ],
-          quote: G_ACTEURS,
-          src: ACTEURS,
-          explain: 'Chaque groupe agit selon ses intérêts sur le même territoire.',
+          quote: G_CONFLIT,
+          src: CONFLIT,
+          explain: 'Un même projet oppose ici ceux qui l’approuvent et ceux qui le contestent.',
           bulles: [
             'Relis la ligne 3 : compare les deux positions.',
             'Déduis ce que cela montre sur les groupes concernés.',
           ],
         },
         {
-          q: 'Pourquoi un habitant a-t-il intérêt à écrire dans le registre ?',
-          a: 'son avis peut informer la décision, même s’il ne décide pas seul',
+          q: 'D’après la ligne 4, qui prend la décision finale ?',
+          a: 'les pouvoirs publics, et non les habitants',
           wrong: [
-            { label: 'son avis remplace toujours la décision', why: 'La décision revient aux pouvoirs publics.' },
-            { label: 'il devient ainsi maire de la ville', why: 'Un registre ne donne aucun mandat.' },
-            { label: 'il doit alors réaliser les travaux', why: 'Écrire un avis n’engage pas à construire.' },
+            { label: 'les habitants qui ont écrit une remarque', why: 'Ils font des observations, sans décider.' },
+            { label: 'les commerçants qui approuvent le projet', why: 'Leur soutien ne remplace pas la décision.' },
+            { label: 'les voisins qui contestent le projet', why: 'Leur désaccord ne remplace pas la décision.' },
           ],
           quote: 'La déclaration d’utilité publique est donc prise par les pouvoirs publics',
           src: DUP,
-          explain: 'La participation informe la décision, qui reste publique.',
+          explain: 'Le public fait des remarques, mais la décision reste publique.',
           bulles: [
             'Compare les lignes 2 et 4 : qui écrit et qui décide ?',
             'Cherche la réponse qui respecte ces deux rôles.',

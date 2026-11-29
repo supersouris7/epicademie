@@ -93,4 +93,21 @@ describe('géographie 3e — Aménager le territoire', () => {
       for (const d of n.docs) for (const q of d.qs) expect(q.wrong.length, n.id).toBeGreaterThanOrEqual(2);
     }
   });
+
+  it('propose au niveau 3 quatre propositions dont la bonne dans les trous à liste', () => {
+    for (const n of NOTIONS) {
+      for (const f of n.faits) {
+        if (!f.choix) continue;
+        expect(new Set(f.choix).size, f.q).toBe(4);
+        expect(f.choix, f.q).toContain(f.gap[2][0]);
+      }
+    }
+  });
+
+  it('appuie les réponses de l’enquête à Brisolles sur la source qui les soutient', () => {
+    const doc = NOTIONS.flatMap((n) => n.docs).find((d) => d.title === 'L’enquête à Brisolles');
+    const quoteOf = (q: string) => doc?.qs.find((x) => x.q === q)?.quote;
+    expect(quoteOf('Que montre la ligne 3 ?')).toContain('un groupe opposé');
+    expect(quoteOf('D’après la ligne 4, qui prend la décision finale ?')).toContain('par les pouvoirs publics');
+  });
 });
