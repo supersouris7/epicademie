@@ -7,59 +7,18 @@ import { IRREGULAR_VERBS, verbsFor } from './verbs.ts';
  * - Choix et place des notions : Éduscol, « Repères de progressivité linguistique — Anglais »
  *   (Ministère de l'Éducation nationale, mars 2016) : impératif, déterminants, possessifs,
  *   présent simple (1re et 3e personne), pronoms sujets, prétérit (5e : voir preterit.ts).
+ * - La 4e « Comparer » (à 5 niveaux) est dans comparer-4e.ts.
  * - Le CM2 « Le groupe nominal » (à 5 niveaux) est dans groupe-nominal.ts ; le présent simple de 6e (à 5
  *   niveaux) dans present-simple.ts ; « Be et have » de 6e dans be-have.ts.
  * - Formes et règles : British Council, LearnEnglish, English grammar reference (pages
- *   personal-pronouns, possessives-adjectives, present-simple, past-simple,
- *   comparative-superlative-adjectives, present-perfect), relues le 21/11/2026. On n'emploie
+ *   personal-pronouns, possessives-adjectives, present-simple, past-simple, present-perfect),
+ *   relues le 21/11/2026. On n'emploie
  *   que ce que ces pages disent explicitement (règles et exemples cités).
  */
 
 const BC = 'British Council, LearnEnglish, English grammar reference';
 const src = (page: string, notion: string) =>
   `Anglais : ${notion} (Éduscol, repères de progressivité). Formes : ${BC} (${page}).`;
-
-// ——— 4e : comparatif et superlatif ———
-/** Exemples et adjectifs irréguliers de la page comparative-superlative-adjectives. */
-const ADJECTIVES: readonly {
-  readonly base: string;
-  readonly more: string;
-  readonly most: string;
-  readonly why: string;
-  readonly tier: 1 | 2 | 3;
-}[] = [
-  { base: 'old', more: 'older', most: 'oldest', why: 'Une syllabe : -er / -est.', tier: 1 },
-  { base: 'nice', more: 'nicer', most: 'nicest', why: 'Finit par -e : -r / -st.', tier: 1 },
-  { base: 'big', more: 'bigger', most: 'biggest', why: 'Voyelle + consonne : on double la consonne.', tier: 2 },
-  { base: 'happy', more: 'happier', most: 'happiest', why: 'Consonne + y : -y devient -i, puis -er / -est.', tier: 2 },
-  { base: 'good', more: 'better', most: 'best', why: 'Irrégulier : good, better, best.', tier: 3 },
-  { base: 'bad', more: 'worse', most: 'worst', why: 'Irrégulier : bad, worse, worst.', tier: 3 },
-];
-
-const comparative: Skill = {
-  id: 'a4-comparatif',
-  title: 'Le comparatif et le superlatif',
-  lesson: {
-    memo: [
-      'Adjectif court : **-er** (comparatif), **the … -est** (superlatif) : old, older, the oldest.',
-      'Big → bigger (consonne doublée), happy → happier (-y → -i). Irréguliers : good, better, best ; bad, worse, worst.',
-    ],
-    source: src('comparative-superlative-adjectives', 'comparatif et superlatif'),
-  },
-  generate: (rng, level) => {
-    const a = rng.pick(ADJECTIVES.filter((x) => x.tier <= level));
-    const sup = rng.pick([false, true]);
-    const right = sup ? a.most : a.more;
-    const naive = sup ? `${a.base}est` : `${a.base}er`;
-    return {
-      prompt: sup ? `Le superlatif de **${a.base}** : the … ?` : `Le comparatif de **${a.base}** : … than ?`,
-      answer: { kind: 'text', accepted: [right, sup ? `the ${right}` : right] },
-      traps: naive === right ? [] : [{ text: naive, why: a.why }],
-      hint: 'Regarde la fin de l’adjectif, ou souviens-toi des irréguliers.',
-      steps: [a.why, `${a.base} → **${right}**.`],
-    };
-  },
-};
 
 // ——— 3e : present perfect ———
 /**
@@ -135,6 +94,5 @@ const chapter = (id: string, grade: Chapter['grade'], title: string, skills: rea
 });
 
 export const ENGLISH_GRAMMAR_CHAPTERS: readonly Chapter[] = [
-  chapter('a4-comparatif', '4e', 'Comparer', [comparative]),
   chapter('a3-present-perfect', '3e', 'Le present perfect', [presentPerfect]),
 ];

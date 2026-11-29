@@ -1213,7 +1213,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     word: 'comparatif',
     forms: ['comparatif', 'comparatifs'],
     definition: 'Forme d’un adjectif qui compare deux choses.',
-    example: 'old → older : plus vieux.',
+    example: 'young → younger : plus jeune.',
   },
   {
     id: 'portrait',
@@ -1361,5 +1361,19 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['a friend of mine'],
     definition: '« Un de mes amis ».',
     example: 'Emir is a friend of mine.',
+  },
+  {
+    id: 'superlatif',
+    word: 'superlatif',
+    forms: ['superlatif', 'superlatifs'],
+    definition: 'Forme d’un adjectif qui désigne le numéro un d’un groupe.',
+    example: 'the youngest : le plus jeune.',
+  },
+  {
+    id: 'structure-partitive',
+    word: 'structure partitive',
+    forms: ['structure partitive', 'structures partitives'],
+    definition: 'Groupe de mots qui désigne une partie d’un ensemble.',
+    example: 'some of them : certains d’entre eux.',
   },
 ];
