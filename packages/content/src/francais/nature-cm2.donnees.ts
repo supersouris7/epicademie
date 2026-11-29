@@ -2,6 +2,7 @@
  * Données du chapitre « Nature des mots » (CM2) : faits cités et banques de phrases écrites pour l'exercice.
  * Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et sa citation exacte.
  */
+import type { Sens } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 
 const PROGRAMME = 'francais-cycle3-2025';
@@ -19,6 +20,11 @@ export const FAITS_NATURE_CM2: readonly Fait[] = [
   ),
   guide('preposition-frequentes', 'de, à, en, dans, pour, sur, avec, par, sans'),
   guide('preposition-locution', 'Les prépositions peuvent être constituées d’un seul mot (sur)'),
+  guide(
+    'preposition-locution-plusieurs',
+    'Lorsqu’elles sont constituées de deux voire plusieurs mots (au-dessus de), on les nomme locutions prépositionnelles',
+  ),
+  guide('preposition-locution-exemples', 'les locutions prépositionnelles (à côté de, à cause de)'),
   guide('preposition-temps', 'Temps : avant l’orage, après l’été, depuis cette époque'),
   guide('preposition-cause', 'Cause : à cause de ces intempéries, grâce à votre intervention'),
   guide('preposition-but', 'But : pour toi'),
@@ -32,6 +38,7 @@ export const FAITS_NATURE_CM2: readonly Fait[] = [
     'subordination-definition',
     'Les conjonctions de subordination sont des mots invariables qui introduisent une proposition subordonnée',
   ),
+  guide('subordination-exemple', 'Elle travaille quand il fait jour'),
   guide('subordination-incluse', 'la proposition subordonnée inclut le mot subordonnant'),
   guide('subordination-temps', 'quand, lorsque, dès que, pendant que, avant que'),
   guide('subordination-cause', 'comme, parce que, puisque'),
@@ -43,6 +50,8 @@ export const FAITS_NATURE_CM2: readonly Fait[] = [
   prog('pronoms-objet', 'Identifier les pronoms personnels compléments d’objet'),
   guide('cod', 'pronoms personnels de fonction complément d’objet direct : le, la, les'),
   guide('coi', 'pronoms personnels de fonction complément d’objet indirect : lui'),
+  guide('cod-exemple', 'Alice le/la/les voit'),
+  guide('coi-exemple', 'Alice lui/leur parle'),
   guide('antecedent', 'le pronom la a pour antécédent le GN une maison'),
   guide(
     'leur-invariable',
@@ -52,6 +61,8 @@ export const FAITS_NATURE_CM2: readonly Fait[] = [
   guide('formes-variables', 'varient selon la personne, le genre, le nombre et la fonction'),
   guide('sujets', 'pronoms personnels de fonction sujet : je, tu, il(s), elle(s)'),
   guide('nous-vous', 'pronoms personnels de fonction sujet ou complément (direct ou indirect) : nous, vous'),
+  guide('sujet-exemple', 'sujet : Nous parlons'),
+  guide('complement-exemple', 'COD : Alice nous dérange'),
   guide('me-te', 'pronoms personnels de fonction complément d’objet (direct ou indirect) : me, te, se'),
   prog(
     'classes-variables',
@@ -73,6 +84,52 @@ export const faitNatureCm2 = (id: string): Fait => {
 export const sourcesDeCm2 = (...ids: readonly string[]): string[] => [
   ...new Set([PROGRAMME, ...ids.map((id) => faitNatureCm2(id).source)]),
 ];
+
+/** « Pourquoi apprendre ça ? » (README §9) : une phrase par notion, citation exacte. */
+export const SENS_NATURE_CM2 = {
+  prepositions: {
+    type: 'savais-tu',
+    text: 'Les prépositions « de » et « à » sont de très loin les plus fréquentes.',
+    source: GUIDE,
+    citation: 'Les prépositions de et à sont de très loin les plus fréquentes.',
+  },
+  subordination: {
+    type: 'savais-tu',
+    text: 'Une conjonction de subordination peut dire le temps, comme « quand », ou la cause, comme « parce que ».',
+    source: GUIDE,
+    citation:
+      'Les conjonctions de subordination peuvent exprimer le temps (quand, lorsque, dès que), la cause (parce que, sous prétexte que), etc.',
+  },
+  pronomsComplements: {
+    type: 'usage',
+    text: 'Quand tu lis, les pronoms qui reprennent des mots méritent toute ton attention.',
+    source: PROGRAMME,
+    citation:
+      'Enfin, lecture et étude de la langue doivent être constamment articulées, tant pour ce qui concerne l’appropriation du lexique que l’observation du fonctionnement des phrases et des textes. Dans cette perspective, les reprises pronominales et le choix des temps verbaux constituent notamment un point d’attention.',
+  },
+  variations: {
+    type: 'histoire',
+    text: 'Le pronom « on » et le nom « homme » viennent du même mot latin.',
+    source: GUIDE,
+    citation: 'Le pronom indéfini on et le nom commun homme tirent leur origine du même nom latin.',
+  },
+  motsVariables: {
+    type: 'usage',
+    text: 'Repérer les mots qui varient t’aide à apprendre l’orthographe grammaticale.',
+    source: PROGRAMME,
+    citation: 'Acquérir l’orthographe grammaticale Identifier les classes de mots subissant des variations',
+  },
+} as const satisfies Readonly<Record<string, Sens>>;
+
+/** Exemples montrés dans les mémos : aucun ne figure dans les banques de questions. */
+export const EXEMPLES_MEMO_NATURE_CM2 = [
+  'à côté de',
+  'Elle travaille quand il fait jour',
+  'Alice la voit',
+  'Alice leur parle',
+  'Nous parlons',
+  'Alice nous dérange',
+] as const;
 
 // ───────────────────────── Prépositions ─────────────────────────
 
@@ -130,14 +187,31 @@ export const PHRASES_PREP: readonly PhrasePrep[] = [
 export const PREPS_RARES: readonly {
   readonly texte: string;
   readonly prep: string;
+  /** Le groupe placé juste après la préposition. */
+  readonly suite: string;
   readonly faux: readonly string[];
 }[] = [
-  { texte: 'Nous habitons ici depuis cet été.', prep: 'depuis', faux: ['ici', 'cet', 'habitons'] },
-  { texte: 'Le match continue malgré le vent.', prep: 'malgré', faux: ['le', 'continue', 'vent'] },
-  { texte: 'Le bateau tourne autour de cette île.', prep: 'autour de', faux: ['autour', 'cette', 'tourne'] },
-  { texte: 'L’avion vole au-dessus de la ville.', prep: 'au-dessus de', faux: ['au-dessus', 'vole', 'ville'] },
-  { texte: 'La course est annulée à cause de la neige.', prep: 'à cause de', faux: ['cause', 'annulée', 'neige'] },
-  { texte: 'Il gagne grâce à son équipe.', prep: 'grâce à', faux: ['grâce', 'son', 'équipe'] },
+  { texte: 'Nous habitons ici depuis cet été.', prep: 'depuis', suite: 'cet été', faux: ['ici', 'cet', 'habitons'] },
+  { texte: 'Le match continue malgré le vent.', prep: 'malgré', suite: 'le vent', faux: ['le', 'continue', 'vent'] },
+  {
+    texte: 'Le bateau tourne autour de cette île.',
+    prep: 'autour de',
+    suite: 'cette île',
+    faux: ['autour', 'cette', 'tourne'],
+  },
+  {
+    texte: 'L’avion vole au-dessus de la ville.',
+    prep: 'au-dessus de',
+    suite: 'la ville',
+    faux: ['au-dessus', 'vole', 'ville'],
+  },
+  {
+    texte: 'La course est annulée à cause de la neige.',
+    prep: 'à cause de',
+    suite: 'la neige',
+    faux: ['cause', 'annulée', 'neige'],
+  },
+  { texte: 'Il gagne grâce à son équipe.', prep: 'grâce à', suite: 'son équipe', faux: ['grâce', 'son', 'équipe'] },
 ];
 
 export type Relation = 'le lieu' | 'le temps' | 'la cause' | 'le but' | 'l’opposition';
@@ -172,7 +246,7 @@ export const LIGNES_PREP: readonly LignePrep[] = [
 
 // ───────────────────────── Conjonctions de subordination ─────────────────────────
 
-export type Sens = 'le temps' | 'la cause' | 'le but' | 'la condition' | 'la concession';
+export type SensConjonction = 'le temps' | 'la cause' | 'le but' | 'la condition' | 'la concession';
 
 export interface PhraseSub {
   /** Phrase avec une seule conjonction de subordination et aucune autre conjonction ni préposition piège. */
@@ -180,7 +254,7 @@ export interface PhraseSub {
   /** La proposition subordonnée, conjonction comprise, sans point. */
   readonly sub: string;
   readonly conj: string;
-  readonly sens: Sens;
+  readonly sens: SensConjonction;
   /** Un nom et un verbe de la phrase. */
   readonly nom: string;
   readonly verbe: string;
@@ -189,7 +263,7 @@ export interface PhraseSub {
 const ps = (
   [principale, sub]: readonly [string, string],
   conj: string,
-  sens: Sens,
+  sens: SensConjonction,
   nom: string,
   verbe: string,
 ): PhraseSub => ({ principale, sub, conj, sens, nom, verbe });
@@ -210,24 +284,27 @@ export const PHRASES_SUB: readonly PhraseSub[] = [
 /** Phrases où la subordonnée commence la phrase ou la conjonction s'élide. */
 export interface PhraseSubRare {
   readonly texte: string;
+  /** La proposition subordonnée, conjonction comprise. */
+  readonly sub: string;
   readonly conj: string;
   readonly accepted: readonly string[];
 }
 
-const rare = (texte: string, conj: string, ...accepted: readonly string[]): PhraseSubRare => ({
+const rare = (texte: string, sub: string, conj: string, ...accepted: readonly string[]): PhraseSubRare => ({
   texte,
+  sub,
   conj,
   accepted: [conj, ...accepted],
 });
 
 export const SUBS_RARES: readonly PhraseSubRare[] = [
-  rare('Comme il neige, nous restons dedans.', 'comme'),
-  rare('Dès que le feu passe au vert, les voitures avancent.', 'dès que'),
-  rare('Je chante lorsqu’il fait beau.', 'lorsque', 'lorsqu’', 'lorsqu'),
-  rare('Reste assis puisqu’elle arrive.', 'puisque', 'puisqu’', 'puisqu'),
-  rare('Quand le film commence, tout le monde se tait.', 'quand'),
-  rare('Lave tes mains avant que nous mangions.', 'avant que'),
-  rare('Il sourit parce qu’on le félicite.', 'parce que', 'parce qu’', 'parce qu'),
+  rare('Comme il neige, nous restons dedans.', 'Comme il neige', 'comme'),
+  rare('Dès que le feu passe au vert, les voitures avancent.', 'Dès que le feu passe au vert', 'dès que'),
+  rare('Je chante lorsqu’il fait beau.', 'lorsqu’il fait beau', 'lorsque', 'lorsqu’', 'lorsqu'),
+  rare('Reste assis puisqu’elle arrive.', 'puisqu’elle arrive', 'puisque', 'puisqu’', 'puisqu'),
+  rare('Quand le film commence, tout le monde se tait.', 'Quand le film commence', 'quand'),
+  rare('Lave tes mains avant que nous mangions.', 'avant que nous mangions', 'avant que'),
+  rare('Il sourit parce qu’on le félicite.', 'parce qu’on le félicite', 'parce que', 'parce qu’', 'parce qu'),
 ];
 
 /** Phrases sans conjonction de subordination : coordination ou préposition (une seule par phrase). */
@@ -392,6 +469,13 @@ export const TRANSFORMATIONS: readonly Transformation[] = [
     'Elles lui sourient.',
   ),
   tr('Le guide attend la visiteuse.', 'Il la cherche.', 'Ils les cherchent.', 'Ils les cherche.', 'Ils la cherchent.'),
+  tr(
+    'La fermière a un lapin.',
+    'Elle le nourrit.',
+    'Elles les nourrissent.',
+    'Elles les nourrit.',
+    'Elles le nourrissent.',
+  ),
 ];
 
 // ───────────────────────── Mots variables et invariables ─────────────────────────
@@ -480,6 +564,26 @@ export const ACCORDS: readonly Accord[] = [
       ['toujours', 'toujours'],
     ],
   },
+  {
+    singulier: 'La grande voiture roule sans bruit.',
+    parts: ['Les ', ' ', ' ', ' ', ' bruit.'],
+    trous: [
+      ['grande', 'grandes'],
+      ['voiture', 'voitures'],
+      ['roule', 'roulent'],
+      ['sans', 'sans'],
+    ],
+  },
+  {
+    singulier: 'Le jeune élève travaille beaucoup à la maison.',
+    parts: ['Les ', ' ', ' ', ' ', ' à la maison.'],
+    trous: [
+      ['jeune', 'jeunes'],
+      ['élève', 'élèves'],
+      ['travaille', 'travaillent'],
+      ['beaucoup', 'beaucoup'],
+    ],
+  },
 ];
 
 /** Phrases avec un seul mot invariable. */
@@ -493,7 +597,7 @@ export const UN_INVARIABLE: readonly {
   { texte: 'Ces élèves restent toujours calmes.', mot: 'toujours', autres: ['Ces', 'restent', 'calmes'] },
   { texte: 'Ta cousine arrive demain.', mot: 'demain', autres: ['Ta', 'arrive', 'cousine'] },
   { texte: 'Nos voisines chantent avec joie.', mot: 'avec', autres: ['Nos', 'chantent', 'joie'] },
-  { texte: 'Le vieux chien dort depuis midi.', mot: 'depuis', autres: ['vieux', 'dort', 'midi'] },
+  { texte: 'Le petit chien dort depuis midi.', mot: 'depuis', autres: ['petit', 'dort', 'midi'] },
   { texte: 'Les filles marchent sans bruit.', mot: 'sans', autres: ['filles', 'marchent', 'bruit'] },
 ];
 
