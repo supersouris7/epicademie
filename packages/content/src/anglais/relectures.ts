@@ -239,4 +239,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a3-passif-preterit', version: 1, lot: 'an-3e-04', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a3-passif-by', version: 1, lot: 'an-3e-04', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a3-passif-actif', version: 1, lot: 'an-3e-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-phrasal-verbs', version: 1, lot: 'an-3e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-distributifs', version: 1, lot: 'an-3e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-adjectifs-composes', version: 1, lot: 'an-3e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-synonymes-antonymes', version: 1, lot: 'an-3e-05', date: '2026-11-29', verdict: 'ok' },
 ];

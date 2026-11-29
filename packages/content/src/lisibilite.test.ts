@@ -80,6 +80,9 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'h6-debuts-humanite',
+  'h6-revolution-neolithique',
+  'h6-premiers-etats-ecritures',
   'emcm2-valeurs-symboles',
   'emcm2-droits-de-tous',
   'emcm2-commune-elus',
@@ -328,6 +331,11 @@ const REPRISES = [
   'g6-ville-peripheries',
   'g6-mobilites',
   'g6-vocabulaire-urbain',
+  'vcm2-peuplement',
+  'vcm2-relations',
+  'vcm2-chaines-alimentaires',
+  'vcm2-actions-humaines',
+  'v6-decomposeurs',
 ];
 
 describe('détecteur : catalogue', () => {
