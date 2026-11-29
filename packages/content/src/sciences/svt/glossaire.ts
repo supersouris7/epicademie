@@ -1174,4 +1174,18 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Replanter des arbres sur un terrain qui a perdu les siens.',
     example: 'On reboise une colline.',
   },
+  {
+    id: 'sv-nitrates',
+    word: 'nitrates',
+    forms: ['nitrate', 'nitrates'],
+    definition: 'Sels qui nourrissent les végétaux ; en excès, ils polluent l’eau.',
+    example: 'Des engrais peuvent en apporter.',
+  },
+  {
+    id: 'sv-continuite-ecologique',
+    word: 'continuités écologiques',
+    forms: ['continuité écologique', 'continuités écologiques'],
+    definition: 'Milieux reliés entre eux, où les êtres vivants peuvent circuler.',
+    example: 'Une rivière et ses berges.',
+  },
 ];

@@ -216,13 +216,13 @@ const NIVEAU3: readonly Modele[] = [
   ),
   guide(
     ecrire(
-      'Le pétrole vient d’êtres vivants anciens. Écris l’adjectif de ce combustible, aussi utilisé pour des restes conservés dans les roches.',
+      'Le pétrole vient d’êtres vivants anciens. Écris l’adjectif qui manque : « un combustible … ».',
       [...variantes('fossile', 'un combustible'), 'fossiles'],
       [
         ['renouvelable', 'Il ne se reforme pas assez vite pour être renouvelable.'],
         ['solaire', 'L’énergie solaire arrive du Soleil, pas du sous-sol.'],
       ],
-      'On l’emploie devant un musée de coquillages pris dans la pierre.',
+      'Le même mot désigne la trace d’un être vivant gardée dans la roche.',
       'Rappelle-toi le nom des traces d’êtres vivants dans les roches.',
     ),
     'Pense à l’origine : des êtres vivants très anciens.',
@@ -273,7 +273,7 @@ const NIVEAU3: readonly Modele[] = [
   ),
   guide(
     ranger(
-      'Une forêt est exploitée de façon durable. Range les étapes.',
+      'Une forêt est exploitée de façon durable. Range les étapes, à partir de la première coupe.',
       [
         'On coupe des arbres adultes',
         'On replante de jeunes arbres',
