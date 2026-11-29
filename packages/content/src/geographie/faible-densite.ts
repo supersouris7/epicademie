@@ -157,7 +157,7 @@ const fortesContraintes: Notion = {
       src: EDUSCOL,
     },
     {
-      q: 'Comment l’intensité des contraintes d’un espace s’explique-t-elle ?',
+      q: 'De quoi dépend la force d’une contrainte dans un espace ?',
       a: 'elle dépend aussi de la société qui y est confrontée et de son développement',
       wrong: [
         {
@@ -166,14 +166,14 @@ const fortesContraintes: Notion = {
         },
         {
           label: 'elle ne dépend que du climat',
-          why: 'C’est l’idée du « milieu qui décide de tout », à éviter : la société et ses moyens comptent.',
+          why: 'Le climat n’est pas seul en cause : la société et ses moyens comptent aussi.',
         },
         {
           label: 'elle disparaît partout quand le temps passe',
           why: 'La perception change dans le temps, mais les contraintes ne disparaissent pas partout.',
         },
       ],
-      gap: ['L’intensité des contraintes dépend de la ', ' qui y est confrontée.', ['société', 'societe']],
+      gap: ['La force d’une contrainte dépend de la ', ' qui y est confrontée.', ['société', 'societe']],
       choix: ['société', 'pente', 'saison', 'distance'],
       indice: 'Compare un village équipé et un village sans machines sous la même neige.',
       bulles: [
@@ -256,7 +256,7 @@ const fortesContraintes: Notion = {
           why: 'Les sociétés ne choisissent pas leur climat : elles choisissent comment utiliser les ressources.',
         },
       ],
-      gap: ['Les sociétés oscillent entre préservation et ', ' des ressources de leur territoire.', ['exploitation']],
+      gap: ['Les sociétés hésitent entre préservation et ', ' des ressources de leur territoire.', ['exploitation']],
       choix: ['exploitation', 'disparition', 'invention', 'densité'],
       indice: 'Pense à une forêt : certains veulent couper, d’autres veulent la garder.',
       bulles: [
@@ -343,7 +343,7 @@ const fortesContraintes: Notion = {
         { text: 'contrainte', why: 'La contrainte est le facteur qui limite, pas la réponse.' },
         { text: 'densité', why: 'La densité est le nombre d’habitants par kilomètre carré.' },
       ],
-      indice: 'Ce mot vient du verbe « s’adapter ».',
+      indice: 'Pense à un village sous la neige qui change ses habitudes.',
       bulles: ['Pense au verbe qui veut dire changer ses habitudes selon le milieu.', 'Transforme ce verbe en nom.'],
       quote: E_REPONSE,
       explain: 'S’adapter, c’est répondre à la contrainte.',
@@ -356,7 +356,7 @@ const fortesContraintes: Notion = {
         { text: 'enclavement', why: 'L’enclavement désigne un espace mal relié, pas un territoire formé d’îles.' },
         { text: 'altitude', why: 'L’altitude est une hauteur par rapport à la mer.' },
       ],
-      indice: 'Pense au mot « insulaire », qui concerne les îles.',
+      indice: 'Pense à un pays entouré par la mer de tous les côtés.',
       bulles: [
         'Imagine un territoire entouré d’eau de tous les côtés.',
         'Cherche le nom formé sur l’adjectif qui concerne les îles.',
@@ -623,7 +623,7 @@ const espacesAgricoles: Notion = {
   sens: [
     {
       type: 'usage',
-      text: 'Pour ton repas : le travail humain est à l’origine des produits que tu trouves dans ton assiette.',
+      text: 'À table : le travail humain est à l’origine des produits de ton assiette.',
       source: EDUSCOL,
       citation: E_TRAVAIL,
     },
@@ -678,11 +678,11 @@ const espacesAgricoles: Notion = {
         },
       ],
       gap: [
-        'Dans une grande région céréalière compétitive, la faible densité va de pair avec l’',
+        'Dans une grande région céréalière compétitive, la faible densité s’accompagne de l’',
         ' agricole.',
         ['efficacité', 'efficacite'],
       ],
-      choix: ['efficacité', 'absence', 'interdiction', 'faiblesse'],
+      choix: ['efficacité', 'absence', 'interdiction', 'abandon'],
       indice: 'Imagine de grosses machines conduites par peu de personnes.',
       bulles: [
         'Imagine un immense champ de blé travaillé par une seule famille.',
@@ -719,7 +719,7 @@ const espacesAgricoles: Notion = {
       src: EDUSCOL,
     },
     {
-      q: 'Qu’est-ce qui caractérise l’agriculture d’un espace rural fragile ?',
+      q: 'Dans un pays du « Sud », comment est l’agriculture d’un espace rural fragile ?',
       a: 'une agriculture peu productive qui sert d’abord à nourrir sur place',
       wrong: [
         {
@@ -736,7 +736,7 @@ const espacesAgricoles: Notion = {
         },
       ],
       gap: [
-        'Dans un espace rural fragile, l’agriculture, peu productive, est principalement ',
+        'Dans un espace rural fragile d’un pays du « Sud », l’agriculture est principalement ',
         '.',
         ['vivrière', 'vivriere'],
       ],
@@ -780,7 +780,7 @@ const espacesAgricoles: Notion = {
     },
     {
       q: 'Qui peut suivre les cours mondiaux (les prix sur les marchés) des produits agricoles ?',
-      a: 'des agriculteurs, comme le céréalier nord-américain ou d’autres avec l’internet mobile',
+      a: 'des agriculteurs, en Amérique du Nord comme ailleurs',
       wrong: [
         {
           label: 'seulement les habitants des métropoles',
@@ -800,7 +800,7 @@ const espacesAgricoles: Notion = {
         ' mondiaux, c’est-à-dire les prix des produits agricoles.',
         ['cours'],
       ],
-      choix: ['cours', 'récits', 'climats', 'villages'],
+      choix: ['cours', 'flux', 'ports', 'greniers'],
       indice: 'Un téléphone avec internet donne des nouvelles des marchés.',
       bulles: [
         'Imagine un agriculteur loin des villes avec un téléphone connecté.',
@@ -828,7 +828,7 @@ const espacesAgricoles: Notion = {
         },
       ],
       gap: ['Les greniers agricoles sont des espaces intensément mis en ', '.', ['valeur']],
-      choix: ['valeur', 'sommeil', 'réserve', 'location'],
+      choix: ['valeur', 'sommeil', 'danger', 'location'],
       indice: 'Un grenier sert à garder beaucoup de grain.',
       bulles: [
         'Pense au mot « grenier » : on y entasse de grandes récoltes.',
@@ -1169,7 +1169,7 @@ const habiterRural: Notion = {
           why: 'Ils sont au contraire faiblement artificialisés.',
         },
       ],
-      gap: ['Les espaces ruraux ne sont pas pour autant des espaces ', '.', ['naturels']],
+      gap: ['Même peu peuplés, les espaces ruraux ne sont pas pour autant des espaces ', '.', ['naturels']],
       choix: ['naturels', 'habités', 'français', 'cultivés'],
       indice: 'Observe les champs, les routes et les haies.',
       bulles: [
@@ -1282,7 +1282,7 @@ const habiterRural: Notion = {
         { text: 'urbain', why: 'L’espace urbain réunit les communes densément peuplées ou de densité intermédiaire.' },
         { text: 'littoral', why: 'Littoral signifie « du bord de mer » : ce n’est pas la densité.' },
       ],
-      indice: 'Cet adjectif est le contraire de « urbain ».',
+      indice: 'Pense à un paysage de champs et de villages.',
       bulles: ['Écarte les communes qui forment les villes.', 'Cherche l’adjectif qui qualifie la campagne.'],
       quote: I_GRILLE,
       explain: 'Ces communes sont les communes rurales : elles forment l’espace rural.',
@@ -1631,7 +1631,7 @@ const vocabulaire: Notion = {
         { text: 'tourisme', why: 'Le tourisme est un voyage de loisir, pas un mode de vie sans habitation fixe.' },
         { text: 'sédentarisme', why: 'Être sédentaire, c’est au contraire rester au même endroit.' },
       ],
-      indice: 'Le mot est formé sur « nomade ».',
+      indice: 'Pense à des familles qui déplacent leur campement.',
       bulles: ['Pense à l’adjectif qui qualifie ces peuples.', 'Transforme cet adjectif en nom de mode de vie.'],
       quote: E_NOMADISME,
       explain: 'Le nomadisme peut être une réponse à de très fortes contraintes.',
