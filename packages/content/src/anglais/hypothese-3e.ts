@@ -265,7 +265,7 @@ const SECOND_TRICKY: readonly Tricky[] = [
   tricky('cond', no('we', 'have', 'homework'), half('we', 'go', 'out')),
   tricky('result', half('Lisa', 'be', 'famous'), no('she', 'forget', 'her friends')),
   tricky('cond', half('they', 'speak', 'Spanish'), half('they', 'help', 'the visitors')),
-  tricky('cond', half('I', 'find', 'a wallet'), half('I', 'take', 'it to the police')),
+  tricky('cond', half('I', 'find', 'a wallet'), half('I', 'go', 'to the police')),
   tricky('cond', no('Maya', 'live', 'so far away'), half('she', 'come', 'every day')),
   tricky('cond', no('it', 'be', 'so cold'), half('we', 'swim', 'in the lake')),
   tricky('result', half('we', 'be', 'on the moon'), no('we', 'need', 'umbrellas')),
@@ -290,6 +290,7 @@ const WHY_TENSE: Readonly<Record<Kind, string>> = {
 };
 const WHY_BARE = 'Après will ou would, le verbe reste à la base verbale : sans to, sans -s.';
 const WHY_S = 'Au présent, -s ou does vont seulement avec he, she, it ou un seul nom.';
+const WHY_S_MISSING = 'Avec he, she, it ou un seul nom, le présent prend -s ou doesn’t.';
 
 /** Erreurs typiques d’une moitié de phrase. */
 function mistakes(kind: Kind, side: Side, h: Half): { text: string; why: string }[] {
@@ -309,8 +310,8 @@ function mistakes(kind: Kind, side: Side, h: Half): { text: string; why: string 
     w(at(forms(other, 'cond', h), 0), WHY_TENSE[kind]),
   ];
   if (kind === 'first') {
-    if (h.neg) wrong.push(w(third(h.who) ? `don’t ${h.base}` : `doesn’t ${h.base}`, WHY_S));
-    else if (third(h.who)) wrong.push(w(h.base, WHY_S));
+    if (h.neg) wrong.push(third(h.who) ? w(`don’t ${h.base}`, WHY_S_MISSING) : w(`doesn’t ${h.base}`, WHY_S));
+    else if (third(h.who)) wrong.push(w(h.base, WHY_S_MISSING));
   }
   return wrong;
 }
@@ -319,11 +320,28 @@ const RULE: Readonly<Record<Kind, string>> = {
   first: 'Regarde la place du trou : après **if**, présent simple ; dans l’autre partie, **will**.',
   second: 'Regarde la place du trou : après **if**, prétérit ; dans l’autre partie, **would**.',
 };
-const CHECK: Readonly<Record<Kind, string>> = {
-  first: 'Vérifie le sujet, puis la fin du verbe.',
-  second: 'Vérifie la forme du verbe avant d’écrire.',
+/** Dernière aide avant la réponse : comment former le verbe, sans négation puis avec. */
+const CHECK: Readonly<Record<Kind, Readonly<Record<Side, string>>>> = {
+  first: {
+    cond: 'Regarde le sujet : avec he, she, it ou un seul nom, mets -s, -es ou -ies.',
+    result: 'Écris **will**, puis le verbe sans rien changer.',
+  },
+  second: {
+    cond: 'Mets le verbe au prétérit : -ed ou forme irrégulière ; be devient were.',
+    result: 'Écris **would**, puis le verbe sans rien changer.',
+  },
 };
-const PLACE_HINT = 'Regarde si le trou suit directement if. Chaque partie de la phrase a son temps.';
+const NEGATE: Readonly<Record<Kind, Readonly<Record<Side, string>>>> = {
+  first: {
+    cond: 'Pour dire non, écris don’t ou doesn’t selon le sujet, puis le verbe.',
+    result: 'Pour dire non, écris won’t, puis le verbe.',
+  },
+  second: {
+    cond: 'Pour dire non, écris didn’t puis le verbe ; avec be, écris weren’t.',
+    result: 'Pour dire non, écris wouldn’t, puis le verbe.',
+  },
+};
+const PLACE_HINT = 'Regarde si le trou est dans la partie qui commence par if. Chaque partie a son temps.';
 
 /** Phrase avec un trou à la place du verbe demandé ; `swap` met la conséquence en premier. */
 function gapped(kind: Kind, i: Idea, ask: Side, swap: boolean): string {
@@ -416,7 +434,7 @@ function writeForm(rng: Rng, kind: Kind, i: Idea, ask: Side, swap: boolean): Que
     [
       'Repère le mot **if** et la partie qu’il commence.',
       RULE[kind],
-      h.neg ? 'Ajoute la négation demandée, sans oublier le verbe.' : CHECK[kind],
+      h.neg ? NEGATE[kind][ask] : CHECK[kind][ask],
       `Écris : **${at(accepted, 0)}**`,
     ],
   );
@@ -618,7 +636,7 @@ function secondDocument(rng: Rng): QuestionDraft {
     lines,
     'Entraînement brevet. Plans possibles et rêves sont mêlés. Complète : présent simple, prétérit, will ou would.',
     'La partie déjà écrite te montre si la phrase est un plan possible ou un rêve.',
-    'Lis le temps déjà écrit : il décide du temps à mettre dans le trou.',
+    'Lis le verbe déjà écrit : will ou présent, plan possible ; would ou prétérit, rêve. Après if, jamais will ni would.',
   );
 }
 
@@ -639,7 +657,7 @@ const firstConditional: Skill = {
   sens: [
     sens(
       'usage',
-      'Avec cette phrase, tu parles d’une situation future qui te paraît réelle ou possible.',
+      'Avec if et will, tu parles d’une situation future qui te paraît réelle ou possible.',
       'bc-conditionals-first-second',
       'We use the first conditional when we talk about future situations we believe are real or possible.',
     ),
@@ -670,7 +688,7 @@ const secondConditional: Skill = {
   sens: [
     sens(
       'usage',
-      'Cette phrase t’aide à imaginer une situation impossible ou peu probable, maintenant ou plus tard.',
+      'Avec if et would, tu imagines une situation impossible ou peu probable, maintenant ou plus tard.',
       'bc-conditionals-first-second',
       'The second conditional is used to imagine present or future situations that are impossible or unlikely in reality.',
     ),
@@ -793,7 +811,7 @@ export const BEFORE_TRICKY: readonly Wish[] = [
 const MIXED_NOW: readonly Wish[] = [
   wish('Right now, Emir can’t drive.', ['Emir', 'he'], 'can', 'drive'),
   wish('These days, Tom has to share his desk.', ['Tom', 'he'], 'have to', 'share his desk', true),
-  wish('Lisa doesn’t speak Italian today.', ['Lisa', 'she'], 'speak', 'Italian'),
+  wish('At the moment, Lisa doesn’t speak Italian.', ['Lisa', 'she'], 'speak', 'Italian'),
   wish('Maya lives far from her school now.', ['Maya', 'she'], 'live', 'far from her school', true),
   wish('Sam is very shy at the moment.', ['Sam', 'he'], 'be', 'so shy', true),
   wish('Nina doesn’t have a quiet room now.', ['Nina', 'she'], 'have', 'a quiet room'),
@@ -896,8 +914,8 @@ const WISH_RULE: Readonly<Record<Time, string>> = {
   before: 'Pour regretter un fait passé, mets **had** + **participe passé** après wish.',
 };
 const WISH_HINT: Readonly<Record<Time, string>> = {
-  now: 'Le souhait contredit la situation. Le verbe recule d’un temps par rapport au présent.',
-  before: 'Le fait est déjà fini. Le verbe recule d’un temps par rapport à ce passé.',
+  now: 'Le souhait contredit la situation. Après wish, le verbe ne reste pas au présent.',
+  before: 'Le fait est déjà fini. Quel temps de ta leçon sert à regretter un fait passé ?',
 };
 
 function wishMeaning(rng: Rng, time: Time): QuestionDraft {
@@ -920,8 +938,14 @@ function wishMeaning(rng: Rng, time: Time): QuestionDraft {
   );
 }
 
-const WHY_REAL = 'Cette forme reste trop près du présent : après wish, le verbe recule.';
-const WHY_MODAL = 'Ici, après wish, la leçon n’attend ni will ni would.';
+const WHY_REAL: Readonly<Record<Time, string>> = {
+  now: 'Après wish, ne garde pas le présent : mets le prétérit.',
+  before: 'have reste lié au présent : après wish, ce regret demande had.',
+};
+const WHY_MODAL: Readonly<Record<Time, string>> = {
+  now: 'Ici, on attend le prétérit après wish : ni will ni would.',
+  before: 'Ici, on attend had et le participe passé : ni will ni would.',
+};
 const WHY_TIME_NOW = 'had + participe passé regrette le passé ; la situation est ici présente.';
 const WHY_TIME_BEFORE = 'Le prétérit seul vise le présent ; ce fait est déjà passé.';
 const WHY_OPPOSITE = 'Ce souhait répète la situation : on veut le contraire.';
@@ -937,13 +961,13 @@ function wishPick(rng: Rng, time: Time): QuestionDraft {
   const wrong =
     time === 'now'
       ? [
-          { label: say(f.base), why: WHY_REAL },
-          { label: say(`will ${able(f.base)}`), why: WHY_MODAL },
+          { label: say(f.base), why: WHY_REAL.now },
+          { label: say(`will ${able(f.base)}`), why: WHY_MODAL.now },
           { label: opposite, why: WHY_OPPOSITE },
         ]
       : [
           { label: say(f.past), why: WHY_TIME_BEFORE },
-          { label: say(`have ${f.participle}`), why: WHY_REAL },
+          { label: say(`have ${f.participle}`), why: WHY_REAL.before },
           { label: opposite, why: WHY_OPPOSITE },
         ];
   return qcm(
@@ -979,8 +1003,8 @@ function wishMistakes(time: Time, w: Wish): { text: string; why: string }[] {
     const real =
       w.neg && w.base !== 'be' && w.base !== 'can' ? `${third(w.who) ? 'doesn’t' : 'don’t'} ${w.base}` : present;
     return [
-      e(real, WHY_REAL),
-      e(`${w.neg ? 'wouldn’t' : 'will'} ${able(w.base)}`, WHY_MODAL),
+      e(real, WHY_REAL.now),
+      e(`${w.neg ? 'wouldn’t' : 'will'} ${able(w.base)}`, WHY_MODAL.now),
       ...(w.base === 'can' ? [] : [e(at(wishForms('before', w), 0), WHY_TIME_NOW)]),
       opposite,
     ];
@@ -988,8 +1012,8 @@ function wishMistakes(time: Time, w: Wish): { text: string; why: string }[] {
   const not = w.neg ? 'hadn’t' : 'had';
   return [
     e(at(wishForms('now', w), 0), WHY_TIME_BEFORE),
-    e(`${w.neg ? 'haven’t' : 'have'} ${f.participle}`, WHY_REAL),
-    e(`${w.neg ? 'wouldn’t' : 'would'} have ${f.participle}`, WHY_MODAL),
+    e(`${w.neg ? 'haven’t' : 'have'} ${f.participle}`, WHY_REAL.before),
+    e(`${w.neg ? 'wouldn’t' : 'would'} have ${f.participle}`, WHY_MODAL.before),
     ...(f.past === f.participle ? [] : [e(`${not} ${f.past}`, WHY_PARTICIPLE)]),
     e(`${not} ${w.base}`, WHY_PARTICIPLE),
     opposite,
@@ -999,6 +1023,15 @@ function wishMistakes(time: Time, w: Wish): { text: string; why: string }[] {
 const WISH_ASK: Readonly<Record<Time, string>> = {
   now: 'Écris le verbe au prétérit',
   before: 'Écris le verbe avec had et le participe passé',
+};
+
+const WISH_CHECK: Readonly<Record<Time, string>> = {
+  now: 'Cherche le prétérit du verbe ; be devient were et can devient could.',
+  before: 'Écris had, puis la troisième forme du verbe.',
+};
+const WISH_NEGATE: Readonly<Record<Time, string>> = {
+  now: 'Pour dire non, écris didn’t, puis le verbe.',
+  before: 'Pour dire non, écris hadn’t, puis la troisième forme du verbe.',
 };
 
 /** Niveaux 3 et 4 : écrire la forme. */
@@ -1014,7 +1047,7 @@ function wishWrite(rng: Rng, time: Time, list: readonly Wish[]): QuestionDraft {
     [
       'Lis le fait. Cherche ce qu’on voudrait à la place.',
       WISH_RULE[time],
-      w.neg ? 'Ajoute la négation demandée, puis le verbe.' : 'Vérifie la forme du verbe demandé.',
+      w.neg ? WISH_NEGATE[time] : WISH_CHECK[time],
       `Écris : **${at(accepted, 0)}**`,
     ],
   );
@@ -1073,7 +1106,7 @@ const mixedDocument = (rng: Rng) =>
     rng.shuffle([...timed('now', some(rng, MIXED_NOW, 2)), ...timed('before', some(rng, MIXED_BEFORE, 2))]),
     'Entraînement brevet. Chacun voudrait l’inverse des faits. Complète au prétérit ou au past perfect, négation comprise.',
     'Cherche pour chaque fait s’il dure encore ou s’il est terminé.',
-    'Choisis le **prétérit** pour aujourd’hui, le **past perfect** pour un fait passé.',
+    'Choisis le **prétérit** pour aujourd’hui, le **past perfect** pour un fait passé. Puis inverse chaque fait.',
   );
 
 const wishPresent: Skill = {
@@ -1116,7 +1149,7 @@ const wishPast: Skill = {
     memo: [
       '**I wish** + **past perfect** exprime un **regret** sur un fait passé : I wish I had slept more.',
       'Forme-le avec had + **participe passé**, pour toutes les personnes.',
-      'Pour regretter une action faite, ajoute la négation : hadn’t.',
+      'Pour regretter ce que tu as fait, emploie hadn’t : I wish I hadn’t shouted.',
     ],
     source: reference('le past perfect, pour le regret', '« Wishes: wish and if only », « Past perfect »'),
     sources: [PROG, 'bc-wish-if-only', 'bc-past-perfect', 'british-council-irregular-verbs'],
@@ -1124,7 +1157,7 @@ const wishPast: Skill = {
   sens: [
     sens(
       'usage',
-      'Cette forme sert à dire ce que tu aimerais pouvoir changer dans le passé.',
+      'Avec I wish et had, tu peux dire ce que tu aimerais changer dans le passé.',
       'bc-wish-if-only',
       'We can use wish/if only + a past perfect form to talk about something we would like to change about the past.',
     ),
