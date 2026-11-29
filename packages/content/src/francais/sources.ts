@@ -60,6 +60,14 @@ const tlfiF609 = (id: string, word: string, path: string): Source => ({
   consultedOn: CONSULTED_F609,
 });
 
+/** Articles relevés pour le lot fr-6e-10 : culture littéraire (consultés le 28/11/2026). */
+const CONSULTED_F610 = '2026-11-28';
+const academieF610 = (id: string, word: string): Source => ({ ...academie(id, word), consultedOn: CONSULTED_F610 });
+const tlfiF610 = (id: string, word: string, path: string): Source => ({
+  ...tlfi(id, word, path),
+  consultedOn: CONSULTED_F610,
+});
+
 /** Sources de français (registre : `sources.ts` à la racine du paquet). */
 export const SOURCES: readonly Source[] = [
   {
@@ -838,4 +846,39 @@ export const SOURCES: readonly Source[] = [
   tlfiF609('volume', 'volume', 'volume'),
   tlfiF609('figure', 'figure', 'figure'),
   tlfiF609('echelle', 'échelle', '%C3%A9chelle'),
+  // Lot fr-6e-10 : culture littéraire.
+  academieF610('mythologie', 'mythologie'),
+  academieF610('deluge', 'déluge'),
+  academieF610('genese', 'genèse'),
+  academieF610('arche', 'arche'),
+  academieF610('monotheisme', 'monothéisme'),
+  academieF610('comparaison', 'comparaison'),
+  academieF610('personnification', 'personnification'),
+  academieF610('enchanter', 'enchanter'),
+  academieF610('ruse', 'ruse'),
+  academieF610('dupe', 'dupe'),
+  academieF610('quiproquo', 'quiproquo'),
+  academieF610('deguisement', 'déguisement'),
+  academieF610('deguiser', 'déguiser'),
+  academieF610('aventure', 'aventure'),
+  academieF610('peripetie', 'péripétie'),
+  academieF610('rebondissement', 'rebondissement'),
+  academieF610('obstacle', 'obstacle'),
+  academieF610('peril', 'péril'),
+  academieF610('epopee', 'épopée'),
+  academieF610('exploit', 'exploit'),
+  academieF610('monstre', 'monstre'),
+  academieF610('compassion', 'compassion'),
+  academieF610('cyclope', 'cyclope'),
+  academieF610('centaure', 'centaure'),
+  academieF610('chimere', 'chimère'),
+  academieF610('sirene', 'sirène'),
+  academieF610('hydre', 'hydre'),
+  academieF610('dragon', 'dragon'),
+  tlfiF610('etiologie', 'étiologie', '%C3%A9tiologie'),
+  tlfiF610('etiologique', 'étiologique', '%C3%A9tiologique'),
+  tlfiF610('comparaison', 'comparaison', 'comparaison'),
+  tlfiF610('metaphore', 'métaphore', 'm%C3%A9taphore'),
+  tlfiF610('valet', 'valet', 'valet'),
+  tlfiF610('minotaure', 'minotaure', 'minotaure'),
 ];

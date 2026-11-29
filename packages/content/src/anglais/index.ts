@@ -33,7 +33,9 @@ import { ENGLISH_PAST_4E_CHAPTER } from './passe-4e.ts';
 import { ENGLISH_PERFECT_4E_CHAPTER } from './parfait-4e.ts';
 import { ENGLISH_FUTURE_4E_CHAPTER } from './futur-4e.ts';
 import { ENGLISH_MODALS_PRONOUNS_4E_CHAPTER } from './modaux-pronoms-4e.ts';
+import { ENGLISH_COMPARE_4E_CHAPTER } from './comparer-4e.ts';
 import { ENGLISH_TIME_4E_CHAPTER } from './situer-4e.ts';
+import { ENGLISH_LISTENING_4E_CHAPTER } from './ecoute-4e.ts';
 
 export const ANGLAIS_CHAPTERS: readonly Chapter[] = [
   ENGLISH_PRESENT_SIMPLE_CHAPTER,
@@ -69,6 +71,8 @@ export const ANGLAIS_CHAPTERS: readonly Chapter[] = [
   ENGLISH_PERFECT_4E_CHAPTER,
   ENGLISH_FUTURE_4E_CHAPTER,
   ENGLISH_MODALS_PRONOUNS_4E_CHAPTER,
+  ENGLISH_COMPARE_4E_CHAPTER,
   ENGLISH_TIME_4E_CHAPTER,
-  ...ENGLISH_GRAMMAR_CHAPTERS.filter((c) => ['4e', '3e'].includes(c.grade)),
+  ENGLISH_LISTENING_4E_CHAPTER,
+  ...ENGLISH_GRAMMAR_CHAPTERS,
 ];

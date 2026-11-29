@@ -51,7 +51,7 @@ const unSur = (rng: Rng, n: number) => rng.int(1, n) === 1;
 // ───────────────────────── Formes communes ─────────────────────────
 
 /** QCM sur un texte : `n` distracteurs ; la dernière bulle donne la réponse. */
-function qcm(
+export function qcm(
   rng: Rng,
   c: Choix,
   n: 2 | 3,
@@ -74,7 +74,7 @@ function qcm(
 }
 
 /** Association : colonne de droite mélangée ; les réponses tiennent en une ou deux bulles. */
-function relier(
+export function relier(
   rng: Rng,
   prompt: string,
   paires: readonly (readonly [string, string])[],
@@ -107,7 +107,7 @@ function relier(
 }
 
 /** Saisie : écritures justes (accents facultatifs) et erreurs typiques expliquées. */
-function saisie(s: Saisie, consigne: string, methode: Rich, hint: string): QuestionDraft {
+export function saisie(s: Saisie, consigne: string, methode: Rich, hint: string): QuestionDraft {
   return ecrire(tolerer(s.accepted), avecSansArticle(s.pieges), {
     prompt: `${consigne} ${s.question}`,
     figure: document(s.titre, s.lignes),
@@ -116,7 +116,7 @@ function saisie(s: Saisie, consigne: string, methode: Rich, hint: string): Quest
   });
 }
 
-function ordonner(rng: Rng, c: Chronologie, consigne: string, methode: Rich): QuestionDraft {
+export function ordonner(rng: Rng, c: Chronologie, consigne: string, methode: Rich): QuestionDraft {
   const moitie = Math.ceil(c.ordre.length / 2);
   return ranger(rng, c.ordre, {
     prompt: `${consigne} (${c.titre})`,
@@ -132,7 +132,7 @@ function ordonner(rng: Rng, c: Chronologie, consigne: string, methode: Rich): Qu
 }
 
 /** Document long : trois listes puis un mot à écrire. */
-function longue(rng: Rng, l: Long, prompt: string, methode: Rich, hint: string): QuestionDraft {
+export function longue(rng: Rng, l: Long, prompt: string, methode: Rich, hint: string): QuestionDraft {
   const listes = l.trous.map((t) => {
     const options = rng.shuffle([t.bon, ...t.faux]);
     return { mode: 'list' as const, options, correct: options.indexOf(t.bon) };

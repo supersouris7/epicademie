@@ -43,6 +43,10 @@ export const NOMBRES = {
     'Dans plusieurs pays, on a inventé ses façons de calculer, comme la multiplication « par jalousies ».',
     'algorithmes opératoires, développés dans plusieurs traditions mathématiques, comme la multiplication par jalousies',
   ),
+  multiples: usage(
+    'Les multiples et les diviseurs servent ensuite à comparer et à additionner des fractions.',
+    'La connaissance des notions de diviseur et de multiple est renforcée en vue de leur utilisation lors de travaux sur les fractions (comparaison de fractions, additions et soustractions)',
+  ),
   partDivision: usage(
     'La division sert à trouver la taille d’une part, ou le nombre de parts égales.',
     'division partition pour calculer la valeur d’une part et division quotition',
