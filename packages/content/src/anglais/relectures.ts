@@ -189,4 +189,7 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'acm2-prepositions', version: 2, lot: 'rp-an-cm2-02', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'acm2-maison', version: 2, lot: 'rp-an-cm2-02', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'acm2-ville', version: 2, lot: 'rp-an-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a4-document-audio', version: 1, lot: 'an-4e-07', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a4-informations-essentielles', version: 1, lot: 'an-4e-07', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a4-ecoute-reperes', version: 1, lot: 'an-4e-07', date: '2026-11-29', verdict: 'ok' },
 ];
