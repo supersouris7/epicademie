@@ -1333,6 +1333,23 @@ export const SOURCES: readonly Source[] = [
     textDate: '2026',
     consultedOn: '2026-11-28',
   },
+  // Lot an-4e-06 : situer dans le temps.
+  {
+    id: 'bc-when-time-dates',
+    title: 'LearnEnglish, English grammar reference : When (time and dates)',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/when-time-dates',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'bc-reported-speech-statements',
+    title: 'LearnEnglish, Grammar B1-B2 : Reported speech, statements',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/grammar/b1-b2-grammar/reported-speech-statements',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
   // Lot an-4e-05 : comparer.
   {
     id: 'bc-comparative-superlative',
@@ -1389,5 +1406,22 @@ export const SOURCES: readonly Source[] = [
     url: 'https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/intensifiers-so-such',
     textDate: '2026',
     consultedOn: '2026-11-28',
+  },
+  // Lot an-4e-07 : écouter et comprendre (Irlande).
+  {
+    id: 'ue-irlande',
+    title: 'Union européenne, Les pays de l’UE : Ireland',
+    publisher: 'Union européenne',
+    url: 'https://european-union.europa.eu/principles-countries-history/eu-countries/ireland_en',
+    textDate: '2026-10-16',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'bc-teens-ireland-facts',
+    title: 'LearnEnglish Teens, Life around the world : Ireland, the facts... and myths!',
+    publisher: 'British Council',
+    url: 'https://learnenglishteens.britishcouncil.org/archive/magazine/life-around-world/ireland-facts-myths',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
   },
 ];

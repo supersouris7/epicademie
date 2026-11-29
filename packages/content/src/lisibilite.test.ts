@@ -80,6 +80,11 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'fcm2-prepositions',
+  'fcm2-conjonctions-subordination',
+  'fcm2-pronoms-complements',
+  'fcm2-variations-pronom',
+  'fcm2-mots-variables',
   'a4-comparatif',
   'a4-superlatif',
   'a4-as-as',
@@ -146,6 +151,10 @@ const REPRISES = [
   'a4-pp-for-since',
   'a4-pp-ou-preterit',
   'a4-pp-ever-yet',
+  'a4-for-since-ago',
+  'a4-dates-periodes',
+  'a4-when-i-was',
+  'a4-following-year',
   'acm1-like',
   'acm1-can',
   'acm1-sports-loisirs',
