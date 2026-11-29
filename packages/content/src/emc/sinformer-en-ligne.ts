@@ -178,7 +178,7 @@ const libreExpression: Notion = {
       gap: [
         'La liberté d’expression a des ',
         ' pour protéger la liberté d’autrui.',
-        ecritures('limites', 'limite', 'bornes', 'règles', 'lois'),
+        ecritures('limites', 'limite', 'bornes', 'règles', 'lois', 'restrictions'),
       ],
       quote: LIMITES,
       ...guide(
@@ -191,7 +191,7 @@ const libreExpression: Notion = {
       ),
     },
     {
-      q: 'Sur un réseau social, que vaut la loi ?',
+      q: 'Sur un réseau social, que devient la loi ?',
       a: 'elle s’applique aussi',
       wrong: [
         w('elle disparaît derrière l’écran', 'Un écran ne supprime pas la loi.'),
@@ -202,11 +202,11 @@ const libreExpression: Notion = {
       quote: RESEAUX,
       ...guide(
         'Compare avec la cour de récréation : les règles disparaissent-elles derrière un écran ?',
-        'Retiens : les réseaux sociaux ne sont pas un lieu sans loi.',
+        'Rappelle-toi : un réseau social n’est pas un lieu sans loi.',
       ),
       trou: trou(
         'Cherche l’expression qui veut dire « sans aucune loi ».',
-        'Écris « non », puis le nom de ce que la loi permet.',
+        'Écris « non », puis un mot qui commence par « dr ».',
       ),
     },
     {
@@ -295,10 +295,7 @@ const libreExpression: Notion = {
         piege('secret', 'Le mot cherché dit précisément que l’on ne sait pas qui parle.'),
       ],
       quote: PSEUDO,
-      ...guide(
-        'Cherche le mot de la famille d’« anonyme ».',
-        'Compare : avec un faux nom, on signe. Sans aucun nom, on reste inconnu.',
-      ),
+      ...guide('Pense au cas où aucun nom n’est donné.', 'Cherche le mot de la famille d’« anonyme ».'),
     },
     {
       q: 'Écris le numéro de l’article de la DDHC qui dit que la liberté ne doit pas nuire à autrui.',
@@ -340,8 +337,17 @@ const libreExpression: Notion = {
           ),
         },
         {
-          q: 'La maîtresse refuse la moquerie. Complète : cette liberté a des…',
-          accepted: ecritures('limites', 'des limites', 'bornes', 'des bornes', 'règles', 'des règles'),
+          q: 'La maîtresse refuse la moquerie. Complète : la liberté d’expression a des…',
+          accepted: ecritures(
+            'limites',
+            'des limites',
+            'bornes',
+            'des bornes',
+            'règles',
+            'des règles',
+            'restrictions',
+            'des restrictions',
+          ),
           traps: [
             piege('avis', 'La maîtresse accepte les avis : elle refuse la moquerie.'),
             piege('droits', 'La question porte sur ce qu’il ne faut pas dépasser.'),
@@ -457,7 +463,7 @@ const libreInformation: Notion = {
   sens: [
     {
       type: 'metier',
-      text: 'Le journaliste a un métier : recueillir des informations et les diffuser au public.',
+      text: 'Journaliste, c’est un métier : on recueille des informations et on les diffuse au public.',
       source: LOI_1881.id,
       citation: METIER,
     },
@@ -517,9 +523,9 @@ const libreInformation: Notion = {
       q: 'Quel métier consiste à recueillir des informations et à les diffuser au public ?',
       a: 'journaliste',
       wrong: [
-        w('boulanger', 'Le boulanger fabrique du pain : ce n’est pas son métier d’informer.'),
-        w('pompier', 'Le pompier secourt les personnes.'),
-        w('jardinier', 'Le jardinier s’occupe des plantes.'),
+        w('imprimeur', 'L’imprimeur imprime le journal : il n’enquête pas.'),
+        w('libraire', 'Le libraire vend des livres : il n’enquête pas.'),
+        w('facteur', 'Le facteur distribue le courrier : il n’enquête pas.'),
       ],
       gap: [
         'La personne dont le métier est de recueillir et diffuser des informations s’appelle un ou une ',
@@ -538,9 +544,9 @@ const libreInformation: Notion = {
       q: 'D’après le premier article de la loi de 1881, qu’est-ce qui est libre ?',
       a: 'l’imprimerie et la librairie',
       wrong: [
-        w('le vol et la triche', 'Aucune loi ne rend le vol libre.'),
-        w('la vitesse sur les routes', 'Cette loi parle de la presse, pas de la route.'),
-        w('le prix du pain', 'Cette loi parle d’imprimer et de diffuser des écrits.'),
+        w('la radio et la télévision', 'En 1881, la télévision n’existait pas encore.'),
+        w('la poste et le téléphone', 'Cet article parle des écrits qu’on imprime et vend.'),
+        w('l’école et la mairie', 'Cet article ne parle ni d’école ni de mairie.'),
       ],
       gap: ['La loi de 1881 dit : l’imprimerie et la ', ' (la vente des livres) sont libres.', ['librairie']],
       quote: IMPRIMERIE,
@@ -565,7 +571,7 @@ const libreInformation: Notion = {
       gap: [
         'En démocratie, il est essentiel d’accéder à une information ',
         ' et vérifiée.',
-        ecritures('fiable', 'sûre', 'vraie', 'juste', 'exacte'),
+        ecritures('fiable', 'sûre', 'vraie', 'juste', 'exacte', 'correcte'),
       ],
       quote: FIABLE,
       ...guide(
@@ -704,7 +710,7 @@ const libreInformation: Notion = {
           ),
         },
         {
-          q: 'Dans quel système cette liberté est-elle un principe fondamental ? Écris-le.',
+          q: 'La presse est libre. Dans quel système est-ce un principe fondamental ? Écris-le.',
           accepted: ecritures('démocratie', 'la démocratie', 'une démocratie'),
           traps: [
             piege('royaume', 'Un royaume a un roi : cela ne dit pas que la presse est libre.'),
@@ -954,7 +960,7 @@ const verifierInformation: Notion = {
   ],
   libres: [
     {
-      q: 'Un message annonce que l’école fermera demain. C’est faux. Écris le mot court pour cette nouvelle.',
+      q: 'Un message annonce que l’école fermera demain. C’est faux. Écris le mot court de la leçon pour cette nouvelle.',
       accepted: ['infox', 'une infox', 'intox', 'une intox', 'fake news', 'une fake news'],
       traps: [
         piege('information', 'Une information peut être vraie. Le mot cherché dit qu’elle est fausse.'),
@@ -989,7 +995,7 @@ const verifierInformation: Notion = {
       ...guide('Regarde ce que fait Lila avant de croire.', 'Pense aux verbes de la leçon qui servent à contrôler.'),
     },
     {
-      q: 'Un message n’apporte rien qui permette de le contrôler. Écris ce qui lui manque.',
+      q: 'Un message n’apporte rien pour le contrôler. Écris le mot de la leçon pour ce manque.',
       accepted: ecritures(
         'preuve',
         'preuves',
@@ -1092,6 +1098,7 @@ const verifierInformation: Notion = {
           traps: [
             piege('insecte', 'L’insecte est le sujet du message, pas le nom de la fausse nouvelle.'),
             piege('information', 'Le mot cherché dit que la nouvelle est fausse.'),
+            piege('rumeur', 'Une rumeur circule sans preuve. La leçon a un mot pour une fausse nouvelle.'),
           ],
           quote: CIRCULENT,
           from: VP_INFOX,
@@ -1104,7 +1111,8 @@ const verifierInformation: Notion = {
             piege('répéter', 'Les élèves répètent. Robin, lui, contrôle.'),
             piege('voter', 'Voter, c’est choisir : cela ne montre pas si c’est vrai.'),
           ],
-          quote: BONNES,
+          quote: RECOUPEMENT,
+          from: CYCLE4,
           ...guide(
             'Observe : Robin cherche le menu et pose une question.',
             'Pense au verbe qui veut dire « contrôler que c’est vrai ».',
@@ -1262,7 +1270,7 @@ const lesSources: Notion = {
       gap: [
         'Diffuser exprès de fausses nouvelles qui troublent la paix publique est ',
         ' par la loi.',
-        ecritures('puni', 'interdit', 'sanctionné'),
+        ecritures('puni', 'interdit', 'sanctionné', 'condamné', 'réprimé'),
       ],
       quote: NOUVELLES_FAUSSES,
       from: LOI_1881,
@@ -1312,7 +1320,7 @@ const lesSources: Notion = {
   libres: [
     {
       q: 'Tu te demandes d’où vient une photo. Complète : tu cherches son…',
-      accepted: ['origine', 'source', 'provenance'],
+      accepted: ['origine', 'source', 'provenance', 'auteur'],
       traps: [
         piege('auteur de la légende', 'La légende accompagne la photo : on cherche son point de départ.'),
         piege('titre', 'Le titre annonce le sujet, pas d’où vient la photo.'),
@@ -1364,8 +1372,8 @@ const lesSources: Notion = {
       q: 'Léo n’a lu qu’un site. Complète avec un mot qui veut dire « plus d’une » : il lui faut … sources.',
       accepted: ['plusieurs'],
       traps: [
-        piege('pleines', 'On ne parle pas de remplir une source, mais de leur nombre.'),
-        piege('plates', 'La forme ne compte pas : on parle du nombre de sources.'),
+        piege('une', 'Une seule source ne suffit pas pour comparer.'),
+        piege('aucune', 'Sans source, on ne peut rien vérifier.'),
       ],
       quote: DOCUMENTS,
       from: CYCLE3,
