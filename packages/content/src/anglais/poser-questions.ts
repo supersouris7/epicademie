@@ -1,12 +1,12 @@
-import type { Chapter, QuestionDraft, Skill } from '../types.ts';
+import type { Chapter, QuestionDraft, Sens, Skill } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
-import { WH_WORDS } from './poser-questions-faits.ts';
+import { FAITS, WH_WORDS } from './poser-questions-faits.ts';
 import { wordOf } from './presentation-faits.ts';
 import { at, de, shuffledOther, some } from './temps.ts';
 
 /**
- * Anglais CM2 — « Poser des questions » (lot an-cm2-05, docs/adr/0034). Programme : cycle 3, langues vivantes
+ * Anglais CM2 — « Poser des questions » (lot an-cm2-05, repris par rp-an-cm2-05, docs/adr/0034). Programme : cycle 3, langues vivantes
  * (poser des questions simples et y répondre), en vigueur au CM2 jusqu'à la rentrée 2027. Règles : British
  * Council (voir poser-questions-faits.ts : chaque fait y porte sa source et sa citation).
  */
@@ -35,6 +35,15 @@ const KIDS: readonly Kid[] = [
 ];
 const gender = (k: Kid) => `${k.name} est ${k.he === 'he' ? 'un garçon' : 'une fille'}.`;
 const coin = (rng: Rng) => rng.int(0, 1) === 0;
+/** Phrase « sens » appuyée sur la citation d’un fait déjà vérifié. */
+const sens = (type: Sens['type'], text: string, factId: string): Sens => {
+  const found = FAITS.find((x) => x.id === factId);
+  if (!found) throw new Error(`fait inconnu : ${factId}`);
+  return { type, text, source: found.sourceId, citation: found.quote };
+};
+/** Bulle qui dit comment commencer puis finir une réponse courte. */
+const yesNo = (yes: boolean, verb: string, negated: string) =>
+  yes ? `Commence par « Yes » et termine par « ${verb} ».` : `Commence par « No » et termine par « ${negated} ».`;
 
 // ——— 1. who, what, where, when ———
 type Wh = (typeof WH_WORDS)[number]['en'];
@@ -57,7 +66,7 @@ interface Pair {
 const pair = (w: Wh, rest: string, a: string, fr: string): Pair => ({ wh: w, q: `${w} ${rest}`, a, fr });
 const PAIRS: readonly Pair[] = [
   pair('Who', 'is she?', 'She’s my sister.', 'Qui est-elle ?'),
-  pair('Who', 'is that boy?', 'It’s my brother.', 'Qui est ce garçon ?'),
+  pair('Who', 'is that boy?', 'He’s my brother.', 'Qui est ce garçon ?'),
   pair('Who', 'is your teacher?', 'Mrs Brown.', 'Qui est ta maîtresse ?'),
   pair('What', 'is it?', 'It’s a ruler.', 'Qu’est-ce que c’est ?'),
   pair('What', 'is in your bag?', 'A pencil case.', 'Qu’y a-t-il dans ton sac ?'),
@@ -84,8 +93,8 @@ function whMeaning(rng: Rng): QuestionDraft {
       prompt: `Que veut dire « ${w.en} » ?`,
       answer,
       traps,
-      hint: 'Pense à une question entendue en classe qui commence par ce mot. Que répond-on ?',
-      steps: [whyWh(w.en), `Réponse : **${w.fr}**`],
+      hint: 'Pense à une question de classe avec ce mot. Que répond-on ?',
+      steps: [`Lis le mot anglais : « ${w.en} ».`, `Retiens : ce mot demande ${w.asks}.`, `Choisis **${w.fr}**.`],
     };
   }
   const { answer, traps } = choice(
@@ -98,7 +107,11 @@ function whMeaning(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Traduis chaque mot proposé en français. Lequel demande cela ?',
-    steps: [whyWh(w.en), `Réponse : **${w.en}**`],
+    steps: [
+      `Repère ce que tu cherches : ${w.asks}.`,
+      `Retiens : « ${w.en} » veut dire « ${w.fr} ».`,
+      `Choisis **${w.en}**.`,
+    ],
   };
 }
 
@@ -122,10 +135,11 @@ function whRecognise(rng: Rng): QuestionDraft {
     return {
       prompt: `Associe chaque question à sa réponse : ${left.join(' ')}`,
       answer: { kind: 'match', left, right, pairs: rows.map((p) => right.indexOf(p.a)) },
-      hint: 'Regarde le premier mot de chaque question : demande-t-il qui, quoi, où ou quand ?',
+      hint: 'Regarde le premier mot de chaque question. Demande-t-il qui, quoi, où, quand ?',
       steps: [
-        ...rows.map((p) => `${p.q} → ${p.a} (${wh(p.wh).asks})`),
-        `Réponse : **${rows.map((p) => `${p.q} ${p.a}`).join(' ; ')}**`,
+        'Lis le premier mot de chaque question.',
+        `Retiens ce qu’il demande : ${rows.map((p) => `${p.wh}, ${wh(p.wh).asks}`).join(' ; ')}.`,
+        `Relie : **${rows.map((p) => `${p.wh} → ${p.a.replace(/\.$/, '')}`).join(' ; ')}**.`,
       ],
     };
   }
@@ -136,8 +150,12 @@ function whRecognise(rng: Rng): QuestionDraft {
       prompt: `On te demande : « ${p.q} » Quelle réponse va avec cette question ?`,
       answer,
       traps,
-      hint: 'Le premier mot de la question dit quelle sorte de réponse chercher.',
-      steps: [whyWh(p.wh), `Réponse : **${p.a}**`],
+      hint: 'Le premier mot de la question dit quelle réponse chercher.',
+      steps: [
+        `Lis le premier mot de la question : « ${p.wh} ».`,
+        `Retiens : ce mot demande ${wh(p.wh).asks}.`,
+        `Choisis la réponse qui dit cela : **${p.a}**`,
+      ],
     };
   }
   // Les autres propositions suivent la question entendue : deux sons n’ont jamais les mêmes choix.
@@ -154,7 +172,12 @@ function whRecognise(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Écoute surtout le tout premier mot, puis le dernier.',
-    steps: [`On entend « ${p.q} »`, whyWh(p.wh), `Réponse : **${p.fr}**`],
+    steps: [
+      `Écoute le premier mot : « ${p.wh} ».`,
+      `Retiens : ce mot demande ${wh(p.wh).asks}.`,
+      `Repère la fin de la question : « ${p.q} »`,
+      `Choisis **${p.fr}**`,
+    ],
   };
 }
 
@@ -168,8 +191,12 @@ function whWrite(rng: Rng): QuestionDraft {
     prompt: `Complète la question (${p.fr}) : « … ${rest} »`,
     answer: { kind: 'text', accepted: [p.wh] },
     traps: whTraps(p.wh),
-    hint: 'En français, que demande la question ? Une personne, une chose, un lieu ou un moment ?',
-    steps: [whyWh(p.wh), `Réponse : **${p.q}**`],
+    hint: 'Que demande la phrase française ? Une personne, une chose, un lieu, un moment ?',
+    steps: [
+      `Lis la question en français : « ${p.fr} »`,
+      `Repère ce qu’on demande : ${wh(p.wh).asks}.`,
+      `Écris **${p.wh}** : « ${p.q} »`,
+    ],
   };
 }
 
@@ -185,7 +212,11 @@ function whFromAnswer(rng: Rng): QuestionDraft {
       { text: 'How', why: '« How » veut dire « comment » : la réponse donnée ne dit pas une manière.' },
     ],
     hint: 'La réponse dit-elle une personne, une chose, un lieu ou un moment ?',
-    steps: [`« ${p.a} » dit ${wh(p.wh).asks}.`, whyWh(p.wh), `Réponse : **${p.q}**`],
+    steps: [
+      `Lis la réponse : « ${p.a} »`,
+      `Trouve ce qu’elle dit : ${wh(p.wh).asks}.`,
+      `Écris **${p.wh}** : « ${p.q} »`,
+    ],
   };
 }
 
@@ -261,10 +292,11 @@ function whInterview(rng: Rng): QuestionDraft {
         { mode: 'text' as const, accepted: [f.mine] },
       ]),
     },
-    hint: `Pour le mot de chaque question, regarde ce que dit la réponse. Pour finir la réponse, lis seulement la ligne ${de(kid.name)}.`,
+    hint: `Regarde ce que dit chaque réponse. Puis lis seulement la ligne ${de(kid.name)}.`,
     steps: [
-      ...rows.map((f) => `${whyWh(f.t.wh)} ${kid.name} écrit : « ${f.t.said(f.mine)} »`),
-      `Réponse : **${rows.map((f) => `${f.t.wh}, ${f.mine}`).join(', ')}**`,
+      `Cherche la ligne ${de(kid.name)}.`,
+      ...rows.map((f) => `Lis « ${f.t.said(f.mine)} » : cette phrase répond à « ${f.t.wh} ».`),
+      `Écris **${rows.map((f) => `${f.t.wh}, ${f.mine}`).join(', ')}**.`,
     ],
   };
 }
@@ -273,16 +305,19 @@ const whQuestions: Skill = {
   id: 'acm2-mots-interrogatifs',
   title: 'Who, what, where, when',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Un **mot interrogatif** ouvre la question : **who** (qui), **what** (quoi, quel).',
-      '**Where** demande un lieu (où) ; **when** demande un moment (quand).',
-      'Exemple : Where is my bag? Under the desk.',
+      'Un **mot interrogatif** ouvre la question : **who** (qui), **what** (quoi).',
+      '**Where** demande un lieu et **when** un moment.',
+      'Exemple : « Where is my bag? »',
     ],
     source: source('Règles : British Council, LearnEnglish, « Questions and negatives » et « Present simple ».'),
     sources: ['cycle3-2020', 'bc-questions-negatives', 'bc-present-simple', 'bc-question-forms'],
   },
+  sens: [
+    sens('usage', 'Poser des questions en anglais t’aide à obtenir un horaire ou un prix.', 'programme-renseignements'),
+  ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) return whMeaning(rng);
     if (level === 2) return whRecognise(rng);
@@ -313,6 +348,9 @@ const PETS = THINGS.filter((t) => ['cat', 'dog', 'rabbit'].includes(t.one)).conc
 const WHY_OLD = '« How old » demande l’âge : « How old are you? » = « Quel âge as-tu ? »';
 const WHY_MANY = '« How many » demande un nombre de choses : « combien de ».';
 
+/** « How old », ou « What age », correct aussi. */
+const ASK_AGE = ['How old', 'What age'];
+
 const AGE_QUESTIONS: readonly { readonly fr: string; readonly rest: string }[] = [
   { fr: 'Quel âge as-tu ?', rest: 'are you?' },
   { fr: 'Quel âge a-t-il ?', rest: 'is he?' },
@@ -330,11 +368,15 @@ function howMeaning(rng: Rng): QuestionDraft {
       { label: 'Comment t’appelles-tu ?', why: '« Comment t’appelles-tu ? » se dit « What’s your name? ».' },
     ]);
     return {
-      prompt: 'Que veut dire « How old are you? » ?',
+      prompt: 'Choisis ce que veut dire la question : « How old are you? »',
       answer,
       traps,
-      hint: 'Souviens-toi de ce qu’on répond en classe quand on entend cette question.',
-      steps: [WHY_OLD, 'Réponse : **Quel âge as-tu ?**'],
+      hint: 'Souviens-toi de la réponse donnée en classe à cette question.',
+      steps: [
+        'Lis la question : « How old are you? »',
+        'Retiens : avec « How », le mot « old » demande l’âge.',
+        'Choisis **Quel âge as-tu ?**',
+      ],
     };
   }
   const good = form === 1 ? 'How many' : 'How old';
@@ -349,8 +391,12 @@ function howMeaning(rng: Rng): QuestionDraft {
         : `Tu veux demander l’âge ${rng.pick(['d’un copain', 'd’une copine', 'de ton correspondant'])}. Par quels mots commences-tu ta question ?`,
     answer,
     traps,
-    hint: 'Un des choix parle des années qu’on a, un autre d’un nombre de choses.',
-    steps: [form === 1 ? WHY_MANY : WHY_OLD, `Réponse : **${good}**`],
+    hint: 'Un choix parle des années, un autre d’un nombre de choses.',
+    steps: [
+      `Repère ce que tu veux savoir : ${form === 1 ? 'un nombre de choses' : 'un âge'}.`,
+      form === 1 ? 'Retiens : « How many » veut dire « combien de ».' : 'Retiens : « How old » sert à demander l’âge.',
+      `Choisis **${good}**.`,
+    ],
   };
 }
 
@@ -371,7 +417,12 @@ function howRecognise(rng: Rng): QuestionDraft {
       answer,
       traps,
       hint: 'Écoute les deux premiers mots, puis le nom de la chose.',
-      steps: [`On entend « How many ${a.many} have you got? »`, WHY_MANY, `Réponse : **${good}**`],
+      steps: [
+        'Écoute les deux premiers mots : « How many ».',
+        'Retiens : ils veulent dire « combien de ».',
+        `Repère la chose : « ${a.many} » veut dire « ${a.fr} ».`,
+        `Choisis **${good}**`,
+      ],
     };
   }
   const [t, u] = some(rng, PETS, 2) as [Counted, Counted];
@@ -390,11 +441,16 @@ function howRecognise(rng: Rng): QuestionDraft {
     { label: 'Where do you live?', why: '« Where » demande un lieu.' },
   ]);
   return {
-    prompt: `Quelle question va avec cette réponse : « ${reply} » ?`,
+    prompt: `Choisis la question qui va avec cette réponse : « ${reply} »`,
     answer,
     traps,
     hint: 'La réponse dit-elle un âge ou un nombre de choses ?',
-    steps: [isAge ? WHY_OLD : WHY_MANY, `Réponse : **${good}**`],
+    steps: [
+      `Lis la réponse : « ${reply} »`,
+      `Remarque : elle donne ${isAge ? 'un âge' : `un nombre de ${t.fr}`}.`,
+      isAge ? 'Retiens : « How old » demande l’âge.' : 'Retiens : « How many » veut dire « combien de ».',
+      `Choisis **${good}**`,
+    ],
   };
 }
 
@@ -402,7 +458,7 @@ const howTraps = (old: boolean) => [
   { text: old ? 'How many' : 'How old', why: old ? WHY_MANY : WHY_OLD },
   { text: 'How', why: 'Il faut deux mots : « How » puis un deuxième mot.' },
   old
-    ? { text: 'What age', why: 'En anglais courant, on demande l’âge avec « How old ».' }
+    ? { text: 'How are', why: '« How are you? » demande comment ça va, pas l’âge.' }
     : { text: 'How much', why: 'Devant des choses qu’on compte, on dit « How many », pas « How much ».' },
 ];
 
@@ -415,10 +471,14 @@ function howWrite(rng: Rng): QuestionDraft {
   const good = old ? 'How old' : 'How many';
   return {
     prompt: `Complète avec deux mots (${fr}) : « … … ${rest} »`,
-    answer: { kind: 'text', accepted: [good] },
+    answer: { kind: 'text', accepted: old ? ASK_AGE : [good] },
     traps: howTraps(old),
-    hint: 'Le premier mot est le même pour l’âge et pour « combien ». Le second change.',
-    steps: [old ? WHY_OLD : WHY_MANY, `Réponse : **${good} ${rest}**`],
+    hint: 'Le premier mot est le même pour l’âge et « combien ». Trouve le second.',
+    steps: [
+      `Lis le français : « ${fr} »`,
+      old ? 'Retiens : pour l’âge, on dit « How old ».' : 'Retiens : pour « combien de », on dit « How many ».',
+      `Écris **${good}** : « ${good} ${rest} »`,
+    ],
   };
 }
 
@@ -431,14 +491,22 @@ function howSentence(rng: Rng): QuestionDraft {
     const subject = a.rest.slice(0, -1).slice((verb ?? '').length + 1);
     return {
       prompt: `Écris la question en anglais : « ${a.fr} »`,
-      answer: { kind: 'text', accepted: asked([good]) },
+      answer: {
+        kind: 'text',
+        accepted: asked([good, `What age ${a.rest.slice(0, -1)}`, ...(verb === 'is' ? [`How old’s ${subject}`] : [])]),
+      },
       traps: [
         { text: `How old ${subject} ${verb}?`, why: `Dans une question, « ${verb} » passe avant la personne.` },
         { text: `How many ${a.rest}`, why: WHY_MANY },
         { text: `How ${a.rest}`, why: 'Il manque « old » : sans lui, on ne demande pas l’âge.' },
       ],
       hint: 'Les deux mots de l’âge, puis le verbe « être », puis la personne.',
-      steps: [WHY_OLD, `Puis le verbe avant la personne : « ${verb} ${subject} ».`, `Réponse : **${good}?**`],
+      steps: [
+        `Lis la question : « ${a.fr} »`,
+        'Commence par « How old » pour demander l’âge.',
+        `Place « ${verb} » avant « ${subject} » : c’est une question.`,
+        `Écris **${good}?**`,
+      ],
     };
   }
   const t = rng.pick(THINGS);
@@ -451,8 +519,13 @@ function howSentence(rng: Rng): QuestionDraft {
       { text: `How much ${t.many} have you got?`, why: 'Devant des choses qu’on compte, on dit « How many ».' },
       { text: `How many ${t.many} you have got?`, why: 'Dans une question, « have » passe avant « you ».' },
     ],
-    hint: 'Les deux mots pour « combien de », la chose au pluriel, puis « as-tu » : l’ordre change dans la question.',
-    steps: [WHY_MANY, `La chose est au pluriel : « ${t.many} ». Puis « have you got ».`, `Réponse : **${good}?**`],
+    hint: 'Trouve « combien de », puis la chose au pluriel. Termine par « as-tu ».',
+    steps: [
+      'Commence par « How many » : « combien de ».',
+      `Mets la chose au pluriel : « ${t.many} ».`,
+      'Ajoute « have you got » : « have » passe avant « you ».',
+      `Écris **${good}?**`,
+    ],
   };
 }
 
@@ -475,13 +548,15 @@ function howProfile(rng: Rng): QuestionDraft {
   const rows = [
     {
       mid: ` is ${kid.name}? » — « ${he === 'he' ? 'He' : 'She'}’s `,
-      ask: 'How old',
+      asks: ASK_AGE,
       n: age,
+      clue: 'I’m',
     },
     {
       mid: ` ${wanted.pet.many} has ${he} got? » — « `,
-      ask: 'How many',
+      asks: ['How many'],
       n: wanted.n,
+      clue: wanted.pet.many,
     },
   ];
   const [p, q] = (ageFirst ? rows : [...rows].reverse()) as [(typeof rows)[number], (typeof rows)[number]];
@@ -492,15 +567,15 @@ function howProfile(rng: Rng): QuestionDraft {
       kind: 'cloze',
       parts: ['1. « ', p.mid, '. » 2. « ', q.mid, '. »'],
       blanks: [p, q].flatMap((row) => [
-        { mode: 'text' as const, accepted: [row.ask] },
+        { mode: 'text' as const, accepted: row.asks },
         { mode: 'text' as const, accepted: numberAnswers(row.n) },
       ]),
     },
-    hint: `Une question demande l’âge, l’autre un nombre d’animaux. Lis seulement la carte ${de(kid.name)}.`,
+    hint: `Une question demande l’âge, l’autre un nombre. Lis la carte ${de(kid.name)}.`,
     steps: [
-      `${WHY_OLD} La carte ${de(kid.name)} dit « I’m ${wordOf(age)}. »`,
-      `${WHY_MANY} Elle dit aussi « ${wordOf(wanted.n)} ${wanted.pet.many} ».`,
-      `Réponse : **${p.ask}, ${wordOf(p.n)}, ${q.ask}, ${wordOf(q.n)}**`,
+      `Lis seulement la carte ${de(kid.name)}.`,
+      ...[p, q].map((row) => `Cherche « ${row.clue} » : écris « ${row.asks[0]} » et « ${wordOf(row.n)} ».`),
+      `Écris **${[p, q].map((row) => `${row.asks[0]}, ${wordOf(row.n)}`).join(', ')}**.`,
     ],
   };
 }
@@ -509,16 +584,17 @@ const howOldMany: Skill = {
   id: 'acm2-how-old-many',
   title: 'How old, how many',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      '**How old** demande l’âge : How old are you? I’m ten.',
-      '**How many** demande un nombre de choses. Le nom prend le **pluriel** : How many pens have you got?',
-      'Question : le verbe passe avant la personne (are you, have you got).',
+      '**How old** demande l’âge : « How old are you? »',
+      '**How many** demande un nombre de choses, au **pluriel** : « How many pens? »',
+      'Dans la question, « are » passe avant « you ».',
     ],
     source: source('Règles : British Council, LearnEnglish, « Questions and negatives » et « Quantifiers ».'),
     sources: ['cycle3-2020', 'bc-questions-negatives', 'bc-quantifiers', 'bck-have-got', 'bck-flashcards-1-12'],
   },
+  sens: [sens('usage', 'En anglais, « how many » sert à parler du nombre de quelque chose.', 'how-many-nombre')],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) return howMeaning(rng);
     if (level === 2) return howRecognise(rng);
@@ -537,11 +613,11 @@ interface Habit {
   readonly alt?: readonly string[];
 }
 const HABITS: readonly Habit[] = [
-  { en: 'like apples', fr: 'Aimes-tu les pommes ?' },
-  { en: 'like bananas', fr: 'Aimes-tu les bananes ?' },
-  { en: 'like chocolate', fr: 'Aimes-tu le chocolat ?' },
-  { en: 'like cats', fr: 'Aimes-tu les chats ?' },
-  { en: 'like music', fr: 'Aimes-tu la musique ?' },
+  { en: 'like apples', fr: 'Aimes-tu les pommes ?', alt: ['love apples'] },
+  { en: 'like bananas', fr: 'Aimes-tu les bananes ?', alt: ['love bananas'] },
+  { en: 'like chocolate', fr: 'Aimes-tu le chocolat ?', alt: ['love chocolate'] },
+  { en: 'like cats', fr: 'Aimes-tu les chats ?', alt: ['love cats'] },
+  { en: 'like music', fr: 'Aimes-tu la musique ?', alt: ['love music'] },
   { en: 'play football', fr: 'Joues-tu au foot ?', alt: ['play soccer'] },
   { en: 'play tennis', fr: 'Joues-tu au tennis ?' },
   { en: 'play the piano', fr: 'Joues-tu du piano ?', alt: ['play piano'] },
@@ -559,11 +635,11 @@ function doQuestionChoice(rng: Rng): QuestionDraft {
     { label: `Do they ${h.en}?`, why: '« they » veut dire « ils » ou « elles » : on ne parle pas à ton ami.' },
   ]);
   return {
-    prompt: `Quelle phrase demande à un ami : « ${h.fr} » ?`,
+    prompt: `Choisis la question anglaise à poser à un ami : « ${h.fr} »`,
     answer,
     traps,
-    hint: 'Cherche une question, pas une phrase qui dit quelque chose. Puis vérifie à qui elle s’adresse : « tu ».',
-    steps: [WHY_DO, `Réponse : **${good}**`],
+    hint: 'Cherche une vraie question. Vérifie qu’elle parle bien à « tu ».',
+    steps: [`Lis le français : « ${h.fr} »`, 'Cherche la question qui commence par « Do you ».', `Choisis **${good}**`],
   };
 }
 
@@ -584,7 +660,7 @@ function doShortChoice(rng: Rng): QuestionDraft {
       answer,
       traps,
       hint: 'Après « Do you », écoute le verbe puis le dernier mot.',
-      steps: [`On entend « Do you ${h.en}? »`, `Réponse : **${h.fr}**`],
+      steps: ['Écoute le début : « Do you ».', `Repère la suite : « ${h.en} ».`, `Choisis **${h.fr}**`],
     };
   }
   const word = yes ? 'Yes, I do.' : 'No, I don’t.';
@@ -603,8 +679,13 @@ function doShortChoice(rng: Rng): QuestionDraft {
     prompt: `« Do you ${h.en}? » Tu veux répondre ${yes ? 'oui' : 'non'}. Que dis-tu ?`,
     answer,
     traps,
-    hint: 'Regarde le premier mot de la question : la réponse le reprend.',
-    steps: [WHY_SHORT, `Réponse : **${word}**`],
+    hint: 'Regarde le premier mot de la question : la réponse le répète.',
+    steps: [
+      'Lis le premier mot de la question : « Do ».',
+      'Garde ce petit mot dans ta réponse.',
+      yesNo(yes, 'do', 'don’t'),
+      `Choisis **${word}**`,
+    ],
   };
 }
 
@@ -632,7 +713,11 @@ function doShortWrite(rng: Rng): QuestionDraft {
         { text: 'Can', why: '« Can » demande si on sait faire quelque chose.' },
       ],
       hint: 'Au présent, un petit mot ouvre la question.',
-      steps: [WHY_DO, `Réponse : **Do you ${h.en}?**`],
+      steps: [
+        `Lis le français : « ${h.fr} »`,
+        'Retiens : avec « you », la question commence par « Do ».',
+        `Écris **Do** : « Do you ${h.en}? »`,
+      ],
     };
   }
   const yes = coin(rng);
@@ -641,8 +726,13 @@ function doShortWrite(rng: Rng): QuestionDraft {
     prompt: `Réponds ${yes ? 'oui' : 'non'} par une réponse courte : « Do you ${h.en}? »`,
     answer: { kind: 'text', accepted: short(yes, 'I', yes ? ['do'] : ['don’t', 'do not']) },
     traps: shortTraps(yes, 'I'),
-    hint: 'Yes ou No, puis « je » en anglais, puis le premier mot de la question (avec « ne… pas » si c’est non).',
-    steps: [WHY_SHORT, `Réponse : **${good}.**`],
+    hint: 'Commence par oui ou non, puis « je ». Termine avec le mot de la question.',
+    steps: [
+      'Lis la question et repère son premier mot : « Do ».',
+      'Mets « I » au milieu : il veut dire « je ».',
+      yesNo(yes, 'do', 'don’t'),
+      `Écris **${good}.**`,
+    ],
   };
 }
 
@@ -682,7 +772,12 @@ function doProduce(rng: Rng): QuestionDraft {
         { text: `Does you ${h.en}?`, why: 'Avec « you », on dit « Do ».' },
       ],
       hint: 'Trois blocs : le petit mot de la question, « tu », puis le verbe et la suite.',
-      steps: [WHY_DO, `Réponse : **${good}?**`],
+      steps: [
+        'Commence par « Do » : c’est une question.',
+        'Ajoute « you », qui veut dire « tu ».',
+        `Termine par l’action : « ${h.en} ».`,
+        `Écris **${good}?**`,
+      ],
     };
   }
   if (form === 1) {
@@ -700,7 +795,12 @@ function doProduce(rng: Rng): QuestionDraft {
         { text: `Do you ${rest.slice(4)} ${x.wh.toLowerCase()}?`, why: 'Le mot interrogatif se place au début.' },
       ],
       hint: 'Le mot interrogatif d’abord, puis la question habituelle avec « you ».',
-      steps: [`On commence par « ${x.wh} », puis « do you ».`, `Réponse : **${x.en}?**`],
+      steps: [
+        `Commence par « ${x.wh} » : ce mot demande ${wh(x.wh).asks}.`,
+        'Ajoute « do you » juste après.',
+        `Termine par « ${rest.slice(4)} ».`,
+        `Écris **${x.en}?**`,
+      ],
     };
   }
   const h = rng.pick(HABITS);
@@ -710,9 +810,12 @@ function doProduce(rng: Rng): QuestionDraft {
   const who = we ? 'we' : 'they';
   const question = we ? `Do you and ${mate.name} ${h.en}?` : `Do ${kid.name} and ${mate.name} ${h.en}?`;
   const good = `${yes ? 'Yes' : 'No'}, ${who} ${yes ? 'do' : 'don’t'}`;
+  const verbs = yes ? ['do'] : ['don’t', 'do not'];
+  // Répéter les deux personnes au lieu du pronom reste correct.
+  const named = we ? `${mate.name} and I` : `${kid.name} and ${mate.name}`;
   return {
     prompt: `Réponds ${yes ? 'oui' : 'non'} par une réponse courte : « ${question} »`,
-    answer: { kind: 'text', accepted: short(yes, who, yes ? ['do'] : ['don’t', 'do not']) },
+    answer: { kind: 'text', accepted: [...short(yes, who, verbs), ...short(yes, named, verbs)] },
     traps: [
       {
         text: `${yes ? 'Yes' : 'No'}, I ${yes ? 'do' : 'don’t'}.`,
@@ -722,8 +825,12 @@ function doProduce(rng: Rng): QuestionDraft {
     ],
     hint: 'Combien de personnes ? Es-tu l’une d’elles ? Choisis le bon pronom, puis reprends « do ».',
     steps: [
-      we ? `« you and ${mate.name} » : toi et un ami, c’est « we ».` : 'Deux autres personnes : « they ».',
-      `Réponse : **${good}.**`,
+      we
+        ? `Compte les personnes : toi et ${mate.name}.`
+        : `Compte les personnes : ${kid.name} et ${mate.name}, sans toi.`,
+      we ? 'Prends « we », qui veut dire « nous ».' : 'Prends « they », qui veut dire « ils » ou « elles ».',
+      yesNo(yes, 'do', 'don’t'),
+      `Écris **${good}.**`,
     ],
   };
 }
@@ -769,17 +876,15 @@ function doInterview(rng: Rng): QuestionDraft {
         verb(b.yes),
         { mode: 'text', accepted: ['Do'] },
         { mode: 'text', accepted: ['you'] },
-        { mode: 'text', accepted: [sport] },
+        { mode: 'text', accepted: sport === 'football' ? [sport, 'soccer'] : [sport] },
       ],
     },
-    hint: `Lis seulement la ligne ${de(kid.name)}. Cherche « don’t », puis « play ». Qui interroges-tu à la fin ?`,
+    hint: `Lis la ligne ${de(kid.name)}. Cherche « don’t », puis « play ».`,
     steps: [
-      ...answers.map(
-        (x) =>
-          `${kid.name} écrit « I ${x.yes ? 'like' : 'don’t like'} ${x.thing}. » → ${x.yes ? 'Yes, I do' : 'No, I don’t'}.`,
-      ),
-      `${kid.name} écrit « I play ${sport}. » Ta question : « Do you play ${sport}? »`,
-      `Réponse : **${answers.map((x) => (x.yes ? 'Yes, do' : 'No, don’t')).join(', ')}, Do, you, ${sport}**`,
+      `Lis seulement la ligne ${de(kid.name)}.`,
+      `Réponds ${answers.map((x) => `« ${x.yes ? 'Yes, I do' : 'No, I don’t'} » pour « ${x.thing} »`).join(', puis ')}.`,
+      `Pose ta question avec « Do you » et « play ${sport} ».`,
+      `Écris **${answers.map((x) => (x.yes ? 'Yes, do' : 'No, don’t')).join(', ')}, Do, you, ${sport}**.`,
     ],
   };
 }
@@ -788,18 +893,21 @@ const doYou: Skill = {
   id: 'acm2-do-you',
   title: 'Do you…? Yes, I do',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Au présent, ta question commence par **Do** : Do you like bananas?',
-      '**Réponse courte** : Yes, I do. / No, I don’t. On ne répète pas le verbe.',
-      'Pour toi et un ami : Yes, we do. Pour deux autres personnes : Yes, they do.',
+      'Au présent, ta question commence par **Do** : « Do you like bananas? »',
+      '**Réponse courte** : Yes, I do ou No, I don’t.',
+      'Pour toi et un ami, dis « we » ; pour d’autres, « they ».',
     ],
     source: source(
       'Règles : British Council, LearnEnglish Kids, « Like and don’t like » ; LearnEnglish, « Present simple ».',
     ),
     sources: ['cycle3-2020', 'bck-like', 'bc-present-simple', 'bc-present-simple-a1', 'bc-question-forms'],
   },
+  sens: [
+    sens('usage', 'En anglais, tu apprends à dialoguer sur l’école, les loisirs ou la maison.', 'programme-familiers'),
+  ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) return doQuestionChoice(rng);
     if (level === 2) return doShortChoice(rng);
@@ -838,11 +946,15 @@ function canChoice(rng: Rng): QuestionDraft {
     { label: `Can I ${a.en}?`, why: '« I » veut dire « je » : cette question parle de toi, pas de ton ami.' },
   ]);
   return {
-    prompt: `Quelle phrase demande à un ami : « Sais-tu ${a.fr} ? » ?`,
+    prompt: `Choisis la question anglaise à poser à un ami : « Sais-tu ${a.fr} ? »`,
     answer,
     traps,
-    hint: 'Dans une vraie question, l’ordre des mots change. Vérifie aussi à qui elle s’adresse : « tu ».',
-    steps: [WHY_CAN, `Réponse : **${good}**`],
+    hint: 'Dans une question, l’ordre des mots change. Vérifie qu’elle dit « tu ».',
+    steps: [
+      `Lis le français : « Sais-tu ${a.fr} ? »`,
+      'Cherche la question qui commence par « Can you ».',
+      `Choisis **${good}**`,
+    ],
   };
 }
 
@@ -863,7 +975,11 @@ function canShortChoice(rng: Rng): QuestionDraft {
       answer,
       traps,
       hint: 'Après « Can you », écoute bien l’action.',
-      steps: [`On entend « Can you ${a.en}? »`, `Réponse : **${good}**`],
+      steps: [
+        'Écoute le début : « Can you ».',
+        `Repère l’action : « ${a.en} » veut dire « ${a.fr} ».`,
+        `Choisis **${good}**`,
+      ],
     };
   }
   const yes = coin(rng);
@@ -880,8 +996,8 @@ function canShortChoice(rng: Rng): QuestionDraft {
     prompt: `« Can you ${a.en}? » Tu veux répondre ${yes ? 'oui' : 'non'}. Que dis-tu ?`,
     answer,
     traps,
-    hint: 'La réponse reprend le premier mot de la question.',
-    steps: [WHY_CAN_SHORT, `Réponse : **${good}**`],
+    hint: 'La réponse répète le premier mot de la question.',
+    steps: ['Lis le premier mot de la question : « Can ».', yesNo(yes, 'can', 'can’t'), `Choisis **${good}**`],
   };
 }
 
@@ -909,7 +1025,11 @@ function canWrite(rng: Rng): QuestionDraft {
         { text: 'Cans', why: '« can » ne prend jamais de s.' },
       ],
       hint: 'Quel petit mot veut dire « savoir faire » ?',
-      steps: [WHY_CAN, `Réponse : **Can you ${a.en}?**`],
+      steps: [
+        `Lis le français : « Sais-tu ${a.fr} ? »`,
+        'Retiens : « Can » sert ici à dire « savoir faire ».',
+        `Écris **Can** : « Can you ${a.en}? »`,
+      ],
     };
   }
   const yes = coin(rng);
@@ -917,8 +1037,13 @@ function canWrite(rng: Rng): QuestionDraft {
     prompt: `Réponds ${yes ? 'oui' : 'non'} par une réponse courte : « Can you ${a.en}? »`,
     answer: { kind: 'text', accepted: short(yes, 'I', yes ? ['can'] : NOT_CAN) },
     traps: canShortTraps(yes, 'I'),
-    hint: 'Yes ou No, puis « je » en anglais, puis le premier mot de la question (avec « ne… pas » si c’est non).',
-    steps: [WHY_CAN_SHORT, `Réponse : **${yes ? 'Yes, I can' : 'No, I can’t'}.**`],
+    hint: 'Commence par oui ou non, puis « je ». Termine avec le mot de la question.',
+    steps: [
+      'Lis la question et repère son premier mot : « Can ».',
+      'Mets « I » au milieu : il veut dire « je ».',
+      yesNo(yes, 'can', 'can’t'),
+      `Écris **${yes ? 'Yes, I can' : 'No, I can’t'}.**`,
+    ],
   };
 }
 
@@ -933,6 +1058,7 @@ function canProduce(rng: Rng): QuestionDraft {
       ['they', `Savent-ils ${a.fr} ?`],
     ] as const);
     const good = `Can ${who} ${a.en}`;
+    const meaning = { you: 'tu', he: 'il', she: 'elle', they: 'ils' }[who];
     const forms = [a.en, ...(a.alt ?? [])].map((x) => `Can ${who} ${x}`);
     return {
       prompt: `Écris la question en anglais : « ${fr} »`,
@@ -943,7 +1069,12 @@ function canProduce(rng: Rng): QuestionDraft {
         { text: `Do ${who} can ${a.en}?`, why: 'Pas de « do » avec « can ».' },
       ],
       hint: 'Le petit mot de « savoir faire » d’abord, puis la personne, puis l’action seule.',
-      steps: [WHY_CAN, WHY_BARE, `Réponse : **${good}?**`],
+      steps: [
+        'Commence par « Can » : c’est une question.',
+        `Ajoute « ${who} », qui veut dire « ${meaning} ».`,
+        `Termine par « ${a.en} », sans « to » devant.`,
+        `Écris **${good}?**`,
+      ],
     };
   }
   const kid = rng.pick(KIDS);
@@ -952,7 +1083,11 @@ function canProduce(rng: Rng): QuestionDraft {
   const other = kid.he === 'he' ? 'she' : 'he';
   return {
     prompt: `${gender(kid)} Réponds ${yes ? 'oui' : 'non'} par une réponse courte : « Can ${kid.name} ${a.en}? »`,
-    answer: { kind: 'text', accepted: short(yes, kid.he, yes ? ['can'] : NOT_CAN) },
+    // Répéter le prénom au lieu de « he » ou « she » reste correct.
+    answer: {
+      kind: 'text',
+      accepted: [kid.he, kid.name].flatMap((x) => short(yes, x, yes ? ['can'] : NOT_CAN)),
+    },
     traps: [
       {
         text: yes ? `Yes, ${other} can.` : `No, ${other} can’t.`,
@@ -961,7 +1096,7 @@ function canProduce(rng: Rng): QuestionDraft {
       ...canShortTraps(yes, kid.he),
     ],
     hint: `Remplace ${kid.name} par « he » (garçon) ou « she » (fille). Puis reprends le premier mot de la question.`,
-    steps: [`Pour ${kid.name}, on dit « ${kid.he} ».`, `Réponse : **${good}.**`],
+    steps: [`Remplace « ${kid.name} » par « ${kid.he} ».`, yesNo(yes, 'can', 'can’t'), `Écris **${good}.**`],
   };
 }
 
@@ -979,7 +1114,7 @@ function canInterview(rng: Rng): QuestionDraft {
   const [p, q] = rows as [(typeof rows)[number], (typeof rows)[number]];
   const say = (y: boolean) => ({ mode: 'text' as const, accepted: [y ? 'Yes' : 'No'] });
   const modal = (y: boolean) => ({ mode: 'text' as const, accepted: y ? ['can'] : NOT_CAN });
-  const pronoun = { mode: 'text' as const, accepted: [kid.he] };
+  const pronoun = { mode: 'text' as const, accepted: [kid.he, kid.name] };
   return {
     prompt: `Lis les messages. ${gender(kid)} Complète les réponses sur ${kid.name}, puis ta question à ${mate.name} : « Sais-tu ${ask.fr} ? »`,
     figure: { kind: 'document', title: 'What can you do?', lines, credit: 'Écrit pour l’exercice.' },
@@ -1009,14 +1144,12 @@ function canInterview(rng: Rng): QuestionDraft {
         { mode: 'text', accepted: [ask.en, ...(ask.alt ?? [])] },
       ],
     },
-    hint: `Lis seulement la ligne ${de(kid.name)}. Pour la dernière question, commence par le mot de « savoir faire ».`,
+    hint: `Lis la ligne ${de(kid.name)}. Pense au mot qui dit « savoir faire ».`,
     steps: [
-      ...rows.map(
-        (r) =>
-          `${kid.name} écrit « I ${r.yes ? 'can' : 'can’t'} ${r.a.en}. » → ${r.yes ? 'Yes' : 'No'}, ${kid.he} ${r.yes ? 'can' : 'can’t'}.`,
-      ),
-      `Ta question : « Can you ${ask.en}? »`,
-      `Réponse : **${rows.map((r) => `${r.yes ? 'Yes' : 'No'}, ${kid.he}, ${r.yes ? 'can' : 'can’t'}`).join(', ')}, Can, you, ${ask.en}**`,
+      `Lis seulement la ligne ${de(kid.name)}.`,
+      'Réponds « Yes » pour « I can », « No » pour « I can’t ».',
+      `Pose ta question avec « Can you », puis « ${ask.en} ».`,
+      `Écris **${rows.map((r) => `${r.yes ? 'Yes' : 'No'}, ${kid.he}, ${r.yes ? 'can' : 'can’t'}`).join(', ')}, Can, you, ${ask.en}**.`,
     ],
   };
 }
@@ -1025,16 +1158,17 @@ const canYou: Skill = {
   id: 'acm2-can-you',
   title: 'Can you…?',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      '**Can** demande si on sait faire : Can you swim? Le verbe reste seul, sans « to ».',
-      'Dans la question, Can passe devant la personne : Can she play the piano?',
-      '**Réponse courte** : Yes, I can. / No, she can’t.',
+      '**Can** dit qu’on sait faire ; le verbe reste seul, sans « to ».',
+      'Dans la question, Can passe devant la personne : « Can she swim? »',
+      '**Réponse courte** : Yes, I can ou No, she can’t.',
     ],
     source: source('Règles : British Council, LearnEnglish Kids, « Can and can’t ».'),
     sources: ['cycle3-2020', 'bck-can', 'bc-can-could', 'bc-question-forms'],
   },
+  sens: [sens('usage', 'Avec « can » et « can’t », tu parles de ce qu’on sait faire aujourd’hui.', 'can-capacites')],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) return canChoice(rng);
     if (level === 2) return canShortChoice(rng);
