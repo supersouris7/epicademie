@@ -2,7 +2,8 @@
  * Anglais CM2, « Poser des questions » (lot an-cm2-05) : données citées.
  * Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et une citation exacte du texte consulté
  * le 25/11/2026 (copies d'archive web.archive.org des pages du British Council ; programme du cycle 3).
- * Les espaces et retours à la ligne sont réduits à une espace.
+ * Les espaces et retours à la ligne sont réduits à une espace. Citations ajoutées par la repasse rp-an-cm2-05
+ * (programme et « can, can’t ») relues le 29/11/2026 sur les copies locales.
  *
  * Programme : le cycle 3 demande de poser des questions simples et d'y répondre. « who, what, where, when »,
  * « how old, how many » et « Can you…? » n'y sont pas nommés : ce sont les moyens anglais de cette compétence.
@@ -39,6 +40,18 @@ export const FAITS: readonly Fait[] = [
     'cycle3-2020',
     "L'élève peut répondre à des questions dans un premier temps, puis il peut en poser grâce à des modèles.",
     'Au niveau A1, on répond puis on pose des questions avec des modèles.',
+  ),
+  fait(
+    'programme-renseignements',
+    'cycle3-2020',
+    'Dialoguer pour échanger / obtenir des renseignements (itinéraire, horaire, prix, etc.).',
+    'Dialoguer sert à obtenir des renseignements.',
+  ),
+  fait(
+    'programme-familiers',
+    'cycle3-2020',
+    'Dialoguer sur des sujets familiers (école, loisirs, maison, etc.).',
+    'Le dialogue porte sur des sujets familiers.',
   ),
   fait(
     'wh-liste',
@@ -143,6 +156,12 @@ export const FAITS: readonly Fait[] = [
     'bck-can',
     'For questions, change the order of can and the person.',
     'Question : Can passe devant la personne.',
+  ),
+  fait(
+    'can-capacites',
+    'bck-can',
+    "We can use can and can't to talk about abilities in the present.",
+    'can et can’t parlent de ce qu’on sait faire au présent.',
   ),
   fait('can-oui', 'bck-can', 'Can you swim? Yes, I can.', 'Réponse courte : Yes, I can.'),
   fait('can-non', 'bck-can', "Can she play the piano? No, she can't.", 'Réponse courte : No, she can’t.'),

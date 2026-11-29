@@ -357,20 +357,16 @@ histoire	cm2	hcm2-temps-republique	hcm2-ecole-ferry	entrainement	2.01	bulle-sans
 histoire	cm2	emcm2-vivre-republique	emcm2-droits-de-tous	entrainement	2.00	bulle-sans-action=150, bulle-chargee=50, phrase-longue=56, etapes-nombre=24, peu-de-variantes=1, consigne-sans-verbe=18, memo-long=1	
 histoire	cm2	emcm2-vivre-republique	emcm2-vote	entrainement	2.00	bulle-sans-action=150, phrase-longue=86, bulle-chargee=20, etapes-nombre=24, peu-de-variantes=1, consigne-sans-verbe=18, memo-long=1	
 histoire	cm2	hcm2-temps-republique	hcm2-vote-femmes	entrainement	1.97	bulle-sans-action=150, phrase-longue=65, bulle-chargee=31, consigne-sans-verbe=12, etapes-nombre=36, memo-long=1	
-histoire	cm2	hcm2-age-industriel	hcm2-monde-rural	entrainement	1.91	bulle-sans-action=150, phrase-longue=86, bulle-chargee=17, etapes-nombre=24, consigne-sans-verbe=8, memo-long=1	
-histoire	cm2	hcm2-age-industriel	hcm2-ville-industrielle	entrainement	1.89	bulle-chargee=21, bulle-sans-action=150, phrase-longue=71, etapes-nombre=36, consigne-sans-verbe=4, memo-long=1	
 histoire	cm2	hcm2-guerres-europe	hcm2-premiere-guerre	entrainement	1.87	bulle-sans-action=150, phrase-longue=56, bulle-chargee=38, etapes-nombre=36, memo-long=1	
 histoire	cm2	hcm2-guerres-europe	hcm2-seconde-guerre	entrainement	1.87	bulle-sans-action=150, phrase-longue=68, bulle-chargee=25, etapes-nombre=36, memo-long=1	
 histoire	cm2	emcm2-sinformer-en-ligne	emcm2-sources	entrainement	1.83	bulle-sans-action=150, phrase-longue=75, bulle-chargee=12, etapes-nombre=24, peu-de-variantes=1, consigne-sans-verbe=11, memo-long=1	
 histoire	cm2	emcm2-sinformer-en-ligne	emcm2-liberte-expression	entrainement	1.75	bulle-sans-action=150, phrase-longue=72, consigne-sans-verbe=15, etapes-nombre=24, peu-de-variantes=1, memo-long=1	
 histoire	cm2	hcm2-guerres-europe	hcm2-construction-europeenne	entrainement	1.67	bulle-sans-action=150, phrase-longue=64, etapes-nombre=36, memo-long=1	
 histoire	cm2	hcm2-se-reperer	hcm2-durees	entrainement	1.56	bulle-sans-action=150, phrase-longue=32, bulle-chargee=4, etapes-nombre=47, memo-long=1	
-histoire	cm2	hcm2-age-industriel	hcm2-travail	entrainement	1.55	bulle-sans-action=150, phrase-longue=46, etapes-nombre=36, memo-long=1	
 histoire	cm2	emcm2-vivre-republique	emcm2-valeurs-symboles	entrainement	1.54	bulle-sans-action=150, phrase-longue=45, bulle-chargee=10, etapes-nombre=24, peu-de-variantes=1, memo-long=1	
 histoire	cm2	emcm2-sinformer-en-ligne	emcm2-liberte-information	entrainement	1.44	bulle-sans-action=150, consigne-sans-verbe=33, etapes-nombre=24, peu-de-variantes=1, phrase-longue=7, memo-long=1	
 histoire	cm2	hcm2-temps-republique	hcm2-1892	entrainement	1.44	bulle-sans-action=150, phrase-longue=25, etapes-nombre=36, consigne-sans-verbe=4, memo-long=1	
 histoire	cm2	emcm2-sinformer-en-ligne	emcm2-verifier-information	entrainement	1.41	bulle-sans-action=150, phrase-longue=23, etapes-nombre=24, peu-de-variantes=1, consigne-sans-verbe=12, memo-long=1	
-histoire	cm2	hcm2-age-industriel	hcm2-energies-machines	entrainement	1.41	bulle-sans-action=150, phrase-longue=21, etapes-nombre=36, consigne-sans-verbe=4, memo-long=1	
 histoire	cm2	hcm2-se-reperer	hcm2-reperes-cycle3	entrainement	1.32	bulle-sans-action=150, phrase-longue=31, etapes-nombre=13, bulle-chargee=3, memo-long=1	
 histoire	6e	h6-reperes	h6-reperes	entrainement	2.54	etapes-nombre=90, bulle-sans-action=90, phrase-longue=49	
 histoire	6e	em6-vie-privee	em6-vie-privee-en-ligne	entrainement	2.33	bulle-sans-action=150, phrase-longue=133, bulle-chargee=42, etapes-nombre=24, memo-long=1	
