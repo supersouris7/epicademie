@@ -2,6 +2,7 @@
  * Preuves du chapitre de 3e « Une République repensée » : chacune cite un identifiant du registre (`sources.ts`) et la
  * citation exacte du texte. La ressource d’Éduscol du thème date de 2016 ; le programme en vigueur est celui de 2020.
  */
+import { PREUVES as GUERRES } from './guerres-totales-sources.ts';
 import type { Preuve } from './kit.ts';
 
 const de = (source: string) => (quote: string) => ({ source, quote });
@@ -27,6 +28,7 @@ const insee = de('insee-immigres');
 
 export const PREUVES = {
   // ——— Refonder la République (1944-1947) ———
+  frontPopulaire: GUERRES.victoire,
   reformesCnr: programme(
     'L’important programme de réformes du Conseil national de la Résistance prolonge et complète celui du Front Populaire, il élargit la démocratie dans un sens social.',
   ),

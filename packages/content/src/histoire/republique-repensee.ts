@@ -97,7 +97,7 @@ const MLF = [
   ),
 ];
 const IMMIGRATION = avec(['l’', 'une '], 'immigration').concat('immigration de travail', 'l’immigration de travail');
-const CHOMAGE = avec(['le ', 'un ', 'du '], 'chômage', 'chomage');
+const CHOMAGE = avec(['le '], 'chômage', 'chomage');
 const DIX_HUIT = ['18', '18 ans', 'à 18 ans', 'dix-huit', 'dix-huit ans', 'dix huit', 'dix huit ans'];
 const MUNICIPALES = [
   'municipales',
@@ -239,7 +239,7 @@ const refonder: NotionGuidee = {
         w('des droits réservés aux femmes mariées', 'La garantie vise la femme, sans cette limite.'),
         w('des droits inférieurs à ceux de l’homme', 'Le texte affirme au contraire l’égalité des droits.'),
       ],
-      gap: ['En 1946, la loi garantit à la femme des droits ', ' à ceux de l’homme.', ['égaux', 'egaux', 'identiques']],
+      gap: ['En 1946, la loi garantit à la femme des droits ', ' à ceux de l’homme.', ['égaux', 'egaux']],
       indice: 'Pense au principe d’égalité.',
       etapes: [
         'Pense au principe qui compare les droits des femmes et des hommes.',
@@ -314,7 +314,7 @@ const refonder: NotionGuidee = {
     },
     {
       ...P.ordonnanceVote,
-      q: 'En quelle année les femmes deviennent-elles électrices et éligibles en France ?',
+      q: 'En quelle année les femmes obtiennent-elles le droit de voter et d’être élues en France ?',
       accepted: annee('1944'),
       traps: [
         t('1945', '1945 est l’année de leur premier vote : le droit est accordé avant.'),
@@ -358,7 +358,7 @@ const refonder: NotionGuidee = {
     {
       title: 'La France libérée',
       lines: [
-        'En août 1944, la République est réinstallée à Paris.',
+        'Paris vient d’être libéré de l’occupant.',
         'Un gouvernement qui attend de nouvelles institutions rétablit les libertés.',
         'Il met en œuvre un programme de réformes écrit par des résistants.',
         'En octobre 1945, une institution nouvelle élargit la protection des habitants.',
@@ -418,7 +418,7 @@ const refonder: NotionGuidee = {
       qs: [
         {
           ...P.ordonnanceVote,
-          q: 'Écris l’année du texte de la ligne 1.',
+          q: 'D’après tes connaissances, écris l’année du texte de la ligne 1.',
           accepted: annee('1944'),
           traps: [
             t('1945', '1945 est l’année du premier vote.'),
@@ -455,26 +455,26 @@ const refonder: NotionGuidee = {
       title: 'Un programme de réformes',
       lines: [
         'Pendant l’Occupation, des résistants préparent un important programme de réformes.',
-        'Il prolonge et complète le programme de l’alliance au pouvoir en 1936.',
+        'Il prolonge et complète le programme de partis de gauche unis en 1936.',
         'Il élargit la démocratie en pensant à la vie des habitants dans la société.',
         'En 1946, une Constitution donne aux femmes les mêmes droits qu’aux hommes.',
       ],
       qs: [
         {
-          ...P.reformesCnr,
-          q: 'D’après tes connaissances, quel est le nom de l’alliance de la ligne 2 ?',
-          accepted: avec(['le ', 'du '], 'Front populaire'),
+          ...P.frontPopulaire,
+          q: 'D’après tes connaissances, quel nom porte l’union de la ligne 2 ?',
+          accepted: avec(['le '], 'Front populaire'),
           traps: [
             t('CNR', 'Le CNR date de la Résistance, après 1936.'),
             t('GPRF', 'Le GPRF gouverne à la Libération.'),
           ],
-          indice: 'Cette alliance de gauche gagne les élections de 1936.',
-          etapes: ['Relis la ligne 2 : repère l’année 1936.', 'Écris le nom de l’alliance de gauche de cette année.'],
+          indice: 'Cette union de partis gagne les élections de 1936.',
+          etapes: ['Relis la ligne 2 : repère l’année 1936.', 'Écris le nom de l’union de gauche de cette année.'],
         },
         {
           ...P.reformesCnr,
           q: 'Complète : à la ligne 3, la démocratie est élargie dans un sens …',
-          accepted: ['social', 'sens social', 'un sens social', 'dans un sens social'],
+          accepted: ['social'],
           traps: [
             t('présidentiel', 'Le renforcement du président marque la Ve République.'),
             t('local', 'La ligne 3 parle de toute la société, pas des communes.'),
@@ -485,7 +485,7 @@ const refonder: NotionGuidee = {
         {
           ...P.preambule,
           q: 'Complète : à la ligne 4, la femme et l’homme ont des droits …',
-          accepted: ['égaux', 'egaux', 'des droits égaux', 'identiques'],
+          accepted: ['égaux', 'egaux'],
           traps: [
             t('inférieurs', 'La ligne 4 donne les mêmes droits à chacun.'),
             t('réservés', 'Aucun droit n’est réservé à un seul groupe.'),
@@ -525,7 +525,7 @@ const cinquieme: NotionGuidee = {
       wrong: [
         w('la crise de mai 1968', 'Mai 1968 arrive dix ans après le retour de De Gaulle.'),
         w('la crise de Cuba', 'La crise de Cuba de 1962 concerne la guerre froide.'),
-        w('la crise économique de 1929', 'Elle date de l’entre-deux-guerres.'),
+        w('la crise économique de 1929', 'Elle a lieu avant la Seconde Guerre mondiale.'),
       ],
       gap: ['La crise ', ' amène le retour au pouvoir de De Gaulle.', ['algérienne', 'algerienne']],
       indice: 'Pense à un territoire où une guerre est en cours.',
@@ -638,7 +638,10 @@ const cinquieme: NotionGuidee = {
         ['référendum', 'referendum'],
       ],
       indice: 'Les électeurs répondent directement à une question.',
-      etapes: ['Pense au vote où l’on répond oui ou non.', 'Retiens que le « non » l’emporte en 1969.'],
+      etapes: [
+        'Pense au vote où l’on répond oui ou non.',
+        'Retiens que le résultat de ce vote est contraire à de Gaulle.',
+      ],
     },
     {
       ...P.dix,
@@ -762,8 +765,8 @@ const cinquieme: NotionGuidee = {
         t('Pétain', 'Pétain dirige le régime de Vichy, de 1940 à 1944.'),
         t('Debré', 'Debré prépare la Constitution à la demande du général.'),
       ],
-      indice: 'Il a appelé à la résistance en juin 1940.',
-      etapes: ['Pense à l’homme de l’appel du 18 juin 1940.', 'Écris son nom.'],
+      indice: 'Il a dirigé le gouvernement provisoire à la Libération.',
+      etapes: ['Pense au général qui dirige le GPRF à la Libération.', 'Écris son nom.'],
     },
     {
       ...P.alternance,
@@ -806,7 +809,7 @@ const cinquieme: NotionGuidee = {
             t('Pétain', 'Pétain dirige Vichy pendant la guerre.'),
             t('Mitterrand', 'Mitterrand est élu en 1981.'),
           ],
-          indice: 'Il a lancé l’appel du 18 juin 1940.',
+          indice: 'Il a dirigé le gouvernement provisoire à la Libération.',
           etapes: ['Relis la ligne 2 : repère la crise en Algérie.', 'Écris le nom du général appelé alors.'],
         },
         {
@@ -830,7 +833,7 @@ const cinquieme: NotionGuidee = {
           ],
           indice: 'Pars de l’année de la nouvelle Constitution.',
           etapes: [
-            'Rappelle-toi : la nouvelle Constitution de la ligne 3 date de 1958.',
+            'Rappelle-toi l’année de la nouvelle Constitution : 1958.',
             'Ajoute les quatre ans indiqués à la ligne 4.',
           ],
         },
@@ -839,7 +842,7 @@ const cinquieme: NotionGuidee = {
     {
       title: 'Le pouvoir change de mains',
       lines: [
-        'En mai, un candidat de gauche remporte l’élection présidentielle.',
+        'En mai 1981, un candidat de gauche remporte l’élection présidentielle.',
         'C’est la première fois que ce camp gagne depuis la naissance du régime.',
         'Cinq ans plus tard, la droite gagne les élections des députés.',
         'Le président nomme alors un Premier ministre du camp opposé.',
@@ -847,7 +850,7 @@ const cinquieme: NotionGuidee = {
       qs: [
         {
           ...P.gauche,
-          q: 'Écris le nom du candidat élu à la présidence en 1981.',
+          q: 'Écris le nom du candidat élu à la présidence à la ligne 1.',
           accepted: MITTERRAND,
           traps: [
             t('Giscard d’Estaing', 'Il est le président sortant, battu à cette élection.'),
@@ -890,14 +893,14 @@ const cinquieme: NotionGuidee = {
       title: 'Des décisions importantes',
       lines: [
         'Depuis une réforme de 1962, les citoyens choisissent eux-mêmes le chef de l’État.',
-        'En 1969, les Français répondent non à une question posée par le général de Gaulle.',
+        'En 1969, la réponse des électeurs à une question du général de Gaulle lui est contraire.',
         'En octobre 1981, une loi supprime la sanction la plus lourde de la justice.',
       ],
       qs: [
         {
           ...P.suffrageDirect,
           q: 'Complète : depuis la réforme de la ligne 1, le président est élu au suffrage universel …',
-          accepted: ['direct', 'universel direct', 'suffrage universel direct', 'au suffrage universel direct'],
+          accepted: ['direct'],
           traps: [
             t('indirect', 'Un vote indirect passe par des intermédiaires.'),
             t('censitaire', 'Ce vote réservé aux plus riches n’existe plus.'),
@@ -922,7 +925,7 @@ const cinquieme: NotionGuidee = {
         {
           ...P.peine,
           q: 'Quelle sanction la loi de la ligne 3 supprime-t-elle ?',
-          accepted: avec(['la '], 'peine de mort', 'mort'),
+          accepted: avec(['la '], 'peine de mort'),
           traps: [t('la prison', 'La prison existe toujours.'), t('l’amende', 'L’amende existe toujours.')],
           indice: 'Cette sanction retire la vie à la personne condamnée.',
           etapes: ['Relis la ligne 3 : il s’agit de la sanction la plus lourde.', 'Écris le nom de cette peine.'],
@@ -1027,9 +1030,9 @@ const societe: NotionGuidee = {
         w('elle abolit la peine de mort', 'La peine de mort est abolie en 1981.'),
         w('elle rend le divorce impossible', 'Une autre loi de 1975 facilite au contraire le divorce.'),
       ],
-      gap: ['La loi de 1975 sur l’IVG est appelée la loi ', '.', ['Veil']],
+      gap: ['La loi de 1975 sur l’IVG est appelée la loi ', '.', VEIL],
       indice: 'Cette loi porte le nom d’une femme.',
-      etapes: ['Pense à la femme qui a donné son nom à la loi sur l’IVG.', 'Écris seulement son nom de famille.'],
+      etapes: ['Pense à la femme qui a donné son nom à la loi sur l’IVG.', 'Écris son nom.'],
     },
     {
       ...P.divorce,
@@ -1151,7 +1154,7 @@ const societe: NotionGuidee = {
   paires3: [
     ['Loi Neuwirth', 'Contraception autorisée'],
     ['Loi Veil', 'IVG dépénalisée'],
-    ['MLF', 'Mouvement de femmes'],
+    ['MLF', 'Libération des femmes'],
   ],
   paires5: [
     ['1965', 'Femme mariée libre de travailler'],
@@ -1323,7 +1326,7 @@ const societe: NotionGuidee = {
             t('21', '21 ans est l’ancien âge de la majorité.'),
             t('16', '16 ans est la fin de la scolarité obligatoire.'),
           ],
-          indice: 'Cet âge est resté le même depuis.',
+          indice: 'Il est plus bas que l’ancien âge de la majorité.',
           etapes: ['Pense à la réforme de la majorité de 1974.', 'Compare avec l’ancien âge de 21 ans.'],
         },
       ],
@@ -1333,7 +1336,7 @@ const societe: NotionGuidee = {
       lines: [
         'En août 1970 naît un grand mouvement féministe.',
         'En 1972, une loi veut qu’hommes et femmes soient payés de façon égale.',
-        'En juillet 1975, une loi permet à deux époux d’accord de mettre fin à leur mariage.',
+        'En juillet 1975, une loi permet à deux époux, s’ils sont d’accord, de mettre fin à leur mariage.',
       ],
       qs: [
         {
@@ -1366,7 +1369,7 @@ const societe: NotionGuidee = {
             t('veuvage', 'Le veuvage suit la mort d’un époux.'),
             t('autorité parentale', 'L’autorité parentale concerne les enfants.'),
           ],
-          indice: 'La loi de juillet 1975 le rend possible par accord des deux époux.',
+          indice: 'Ce mot désigne la rupture d’un mariage devant la loi.',
           etapes: ['Relis la ligne 3 : deux époux mettent fin à leur mariage.', 'Écris le nom de cette séparation.'],
         },
       ],

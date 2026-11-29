@@ -246,5 +246,5 @@ export const HISTOIRE_CHAPTERS: readonly Chapter[] = [
   chapter('h3-guerres-totales', '3e', 'La Première Guerre mondiale et les totalitarismes', GUERRES_TOTALES),
   chapter('h3-seconde-guerre', '3e', 'La Seconde Guerre mondiale', SECONDE_GUERRE),
   chapter('h3-monde-depuis-1945', '3e', 'Le monde depuis 1945', MONDE_1945),
-  chapter('h3-republique-repensee', '3e', 'Une République repensée', REPUBLIQUE_REPENSEE),
+  chapter('h3-republique-repensee', '3e', 'Françaises et Français dans une République repensée', REPUBLIQUE_REPENSEE),
 ];

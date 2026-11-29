@@ -2714,7 +2714,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
   {
     id: 'feminisme',
     word: 'féminisme',
-    forms: ['féminisme', 'feminisme'],
+    forms: ['féminisme', 'feminisme', 'féministe', 'féministes'],
     definition: 'Le mouvement qui réclame la reconnaissance ou l’extension des droits des femmes.',
     example: 'Le féminisme revendique le droit de vote.',
   },
@@ -3328,6 +3328,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['suffrage universel direct'],
     definition: 'Un vote où tous les électeurs choisissent eux-mêmes la personne élue.',
     example: 'Le président est élu au suffrage universel direct.',
+  },
+  {
+    id: 'grands-electeurs',
+    word: 'grands électeurs',
+    forms: ['grands électeurs', 'grand électeur'],
+    definition: 'Un nombre limité de personnes qui votent pour choisir un élu, à la place de tous les citoyens.',
+    example: 'Avant 1962, des grands électeurs élisent le président.',
   },
   {
     id: 'alternance',
