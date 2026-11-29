@@ -121,7 +121,7 @@ const DENREES = [
   'des denrées',
   'des denrees',
 ];
-const PAYSANNE = ['paysanne', 'rurale', 'agricole'];
+const PAYSANNE = ['paysanne', 'rurale', 'agricole', 'campagnarde'];
 const MAIN_D_OEUVRE = avec(['la ', 'une '], 'main-d’œuvre', 'main-d’oeuvre', 'main d’œuvre', 'main d’oeuvre');
 
 // ——— Notion 1 : énergies et machines ———
@@ -226,7 +226,7 @@ const energies: NotionCm2 = {
         { label: 'la machine à coudre', why: 'En 1860, Lenoir invente un moteur, pas une machine à coudre.' },
       ],
       gap: ['En 1860, Lenoir invente un ', '.', ['moteur', 'moteur à combustion interne']],
-      indice: 'C’est la partie qui fait avancer un engin.',
+      indice: 'Cette invention arrive avant l’auto à essence.',
       etapes: [
         'Imagine ce qu’il faut pour faire avancer un véhicule.',
         'Retiens que Lenoir place son invention sur un véhicule.',
@@ -502,8 +502,8 @@ const travail: NotionCm2 = {
         { label: 'à l’atelier', why: 'À l’atelier, on fabrique ou on répare des objets.' },
         { label: 'à l’usine', why: 'À l’usine, on fabrique des objets avec des machines.' },
       ],
-      gap: ['Pour tirer du charbon, le mineur descend à la ', '.', ['mine']],
-      indice: 'Le nom du métier ressemble au nom du lieu.',
+      gap: ['Pour tirer du charbon, le mineur descend à la ', '.', ['mine', 'fosse']],
+      indice: 'C’est de là qu’on sort le charbon.',
       etapes: ['Pense que le charbon se trouve sous terre.', 'Cherche le mot de la même famille que « mineur ».'],
     },
     {
@@ -814,7 +814,7 @@ const ville: NotionCm2 = {
   id: 'hcm2-ville-industrielle',
   title: 'La ville industrielle',
   memo: [
-    'Les **villes** grandissent, des patrons logent des ouvriers, d’autres vivent en **banlieue**.',
+    'Les **villes** grandissent, des patrons logent des ouvriers, d’autres ouvriers vivent en **banlieue**.',
     'Dès 1853, le **préfet** Haussmann transforme Paris, d’où l’**expulsion** de familles pauvres.',
     'La loi **HBM** (habitations à bon marché) date de 1894, le **métro** ouvre en 1900.',
   ],
@@ -851,7 +851,7 @@ const ville: NotionCm2 = {
         { label: 'elles restent petites', why: 'Les activités nouvelles font grandir les villes.' },
         { label: 'elles perdent leurs commerces', why: 'Les villes réunissent de plus en plus de commerces.' },
       ],
-      gap: ['Les usines et le commerce font ', ' les villes (mot en g).', ['grandir', 'grossir']],
+      gap: ['Les usines et le commerce font ', ' les villes (mot en g).', ['grandir', 'grossir', 'gonfler']],
       indice: 'Pense à la taille des villes.',
       etapes: [
         'Imagine de nouvelles usines et de nouveaux magasins en ville.',
@@ -997,8 +997,8 @@ const ville: NotionCm2 = {
       q: 'Complète et écris le mot : « habitations à bon … ».',
       accepted: MARCHE,
       traps: [
-        { text: 'prix', why: 'Le sigle est HBM : le dernier mot commence par M.' },
-        { text: 'compte', why: 'Le sigle est HBM : le dernier mot commence par M.' },
+        { text: 'prix', why: 'Dans HBM, la dernière lettre est M.' },
+        { text: 'compte', why: 'Dans HBM, la dernière lettre est M.' },
       ],
       indice: 'C’est la lettre M de HBM.',
       etapes: ['Pense aux trois lettres HBM.', 'Cherche un mot en « m » qui, avec « bon », veut dire pas cher.'],
@@ -1221,7 +1221,7 @@ const rural: NotionCm2 = {
         { label: 'Claude Monet', why: 'L’État a commandé ce tableau à Rosa Bonheur en 1848.' },
       ],
       gap: ['Le tableau « Labourage nivernais » est peint par Rosa ', '.', ['Bonheur']],
-      indice: 'L’État commande ce tableau à une femme peintre.',
+      indice: 'L’État commande ce tableau en 1848.',
       etapes: [
         'Pense à la peintre qui représente souvent des animaux.',
         'Retiens que Rosa Bonheur achève ce tableau en 1849.',
@@ -1341,7 +1341,7 @@ const rural: NotionCm2 = {
     {
       ...P.engrais,
       q: 'Écris ce que le guano fait augmenter.',
-      accepted: [...RENDEMENT, ...RECOLTE],
+      accepted: [...RENDEMENT, ...RECOLTE, ...avec(['la ', 'les '], 'production')],
       traps: [
         { text: 'seuil', why: 'Un seuil est une limite.' },
         { text: 'engrais', why: 'Le guano est lui-même un engrais.' },
