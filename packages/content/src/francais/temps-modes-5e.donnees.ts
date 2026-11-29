@@ -106,11 +106,7 @@ const sensDe = (type: Sens['type'], text: string, id: string, citation?: string)
 };
 
 export const SENS_TEMPS_MODES = {
-  valeurs: sensDe(
-    'savais-tu',
-    'Le présent sert aussi à énoncer des vérités atemporelles, valables à toute époque.',
-    't5-verite',
-  ),
+  valeurs: sensDe('savais-tu', 'Le présent sert aussi à dire des vérités valables à toute époque.', 't5-verite'),
   plans: sensDe('savais-tu', 'Le passé simple et l’imparfait sont deux temps du récit.', 't5-recit'),
   modes: sensDe('usage', 'L’impératif sert à exprimer un ordre, une défense ou un souhait.', 't5-souhait'),
   aspect: sensDe(
@@ -449,7 +445,8 @@ const sc = (
   formesFond: [...formesVerbe(verbeFond), ...autres],
   action,
   verbeAction,
-  formesAction: formesVerbe(verbeAction),
+  // Le verbe écrit avec le pronom sujet qui le précède reste juste.
+  formesAction: [...formesVerbe(verbeAction), ...(action.includes(`il ${verbeAction}`) ? [`il ${verbeAction}`] : [])],
 });
 
 export const SCENES: readonly Scene[] = [
@@ -458,7 +455,7 @@ export const SCENES: readonly Scene[] = [
   sc('Le village dormait sous la lune', 'dormait', 'brusquement, un cri retentit', 'retentit'),
   sc('Le vieux pêcheur réparait son filet', 'réparait', 'soudain, une vague renversa sa barque', 'renversa'),
   sc('La salle était plongée dans le noir', 'était', 'tout à coup, une lumière jaillit', 'jaillit', ['était plongée']),
-  sc('Nous marchions le long de la rivière', 'marchions', 'soudain, un héron s’envola', 's’envola'),
+  sc('Nous marchions le long de la rivière', 'marchions', 'soudain, un héron s’envola', 's’envola', ['nous marchions']),
   sc('Le feu crépitait dans la cheminée', 'crépitait', 'à minuit, quelqu’un frappa trois coups', 'frappa'),
   sc('Les voyageurs somnolaient dans le train', 'somnolaient', 'soudain, le convoi s’arrêta', 's’arrêta'),
   sc('Un brouillard épais couvrait la lande', 'couvrait', 'tout à coup, un cavalier surgit', 'surgit'),

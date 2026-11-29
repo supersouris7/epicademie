@@ -60,6 +60,12 @@ const etapesGn = (noyau: string) => [
   `Cherche le nom noyau du groupe : « ${noyau} ».`,
   'Vérifie le genre et le nombre de chaque mot qui l’accompagne.',
 ];
+/** Orthographe de 1990 : les écritures rectifiées sont justes elles aussi. */
+const RECTIFIEES: Readonly<Record<string, string>> = { fraîches: 'fraiches', ruisselle: 'ruissèle' };
+const rectifiees = (forme: string): string[] => {
+  const autre = RECTIFIEES[forme];
+  return autre ? [forme, autre] : [forme];
+};
 /** Le nom que précise l’adjectif termine le début de la phrase. */
 const dernierMot = (t: string) => t.slice(t.lastIndexOf(' ') + 1);
 
@@ -102,7 +108,7 @@ function gnDraft(rng: Rng, level: Level): QuestionDraft {
     case 3: {
       const x = rng.pick(A_ACCORDER);
       return saisie(
-        ecritures(x.forme),
+        ecritures(...rectifiees(x.forme)),
         x.fautes.map((f) => [f, WHY_ADJ] as const),
         {
           prompt: `Écris l’adjectif « ${x.base} » correctement accordé.`,
@@ -249,7 +255,7 @@ const secondePersonne = (x: Accord) =>
 
 const saisieVerbe = (x: Accord): QuestionDraft =>
   saisie(
-    ecritures(juste(x)),
+    ecritures(...rectifiees(juste(x))),
     [
       [faux(x), WHY_SUJET],
       [x.infinitif, 'Ici, le verbe doit être conjugué avec son sujet.'],
@@ -292,7 +298,7 @@ function sujetDraft(rng: Rng, level: Level): QuestionDraft {
         trois.map((x, i) =>
           segment(
             `(${at(LETTRES, i)}) ${x.avant} (${x.infinitif}, ${x.temps}) `,
-            aEcrire('', juste(x)).blank,
+            aEcrire('', ...rectifiees(juste(x))).blank,
             ` ${x.apres}`,
           ),
         ),

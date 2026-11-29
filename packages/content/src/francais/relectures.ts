@@ -316,4 +316,7 @@ export const RELECTURES: readonly Relecture[] = [
     date: '2026-11-29',
     verdict: 'ok',
   },
+  { skillId: 'f5-premier-arriere-plan', version: 1, lot: 'fr-5e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f5-accord-sujet-eloigne', version: 1, lot: 'fr-5e-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'f5-participe-passe', version: 1, lot: 'fr-5e-05', date: '2026-11-29', verdict: 'ok' },
 ];

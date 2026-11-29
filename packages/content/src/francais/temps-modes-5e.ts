@@ -71,6 +71,9 @@ export const avecPronom = (phrase: string, verbe: string): string[] => {
   return ecritures(verbe, `${complement}${verbe}`, `${sujet}${complement}${verbe}`);
 };
 
+/** La raison d’une valeur, sans « Ici, » ni point final. */
+const repereCourt = (v: Valeur) => REPERE_VALEUR[v].replace('Ici, ', '').replace(/\.$/, '');
+
 const choisirValeur = (rng: Rng, x: Emploi, choix: readonly Valeur[], prompt: string) =>
   qcm(
     rng,
@@ -79,10 +82,7 @@ const choisirValeur = (rng: Rng, x: Emploi, choix: readonly Valeur[], prompt: st
       rng,
       choix.filter((v) => v !== x.valeur),
       choix === PRESENT3 ? 2 : 3,
-    ).map(
-      (v) =>
-        [nom(v), `Cette valeur ne convient pas. Elle vaudrait si ${REPERE_VALEUR[v].replace('Ici, ', '')}`] as const,
-    ),
+    ).map((v) => [nom(v), `Cette valeur ne convient pas. On la choisit quand ${repereCourt(v)}.`] as const),
     {
       prompt,
       figure: texte([x.phrase], 'La phrase'),
@@ -125,6 +125,7 @@ function valeursDraft(rng: Rng, level: Level): QuestionDraft {
     case 4: {
       const cinq = pickN(rng, VALEURS, 5).map((v) => rng.pick(EMPLOIS.filter((e) => e.valeur === v)));
       const reperes = ['A', 'B', 'C', 'D', 'E'];
+      const raison = (i: number) => `${at(reperes, i)} : ${repereCourt(at(cinq, i).valeur)}`;
       return relier(
         rng,
         cinq.map((e, i) => ({
@@ -140,7 +141,11 @@ function valeursDraft(rng: Rng, level: Level): QuestionDraft {
           ),
           prompt: 'Associe chaque verbe indiqué à la valeur de son temps.',
           hint: 'Commence par les verbes dont le moment est clair, puis procède par élimination.',
-          etapes: ['Repère le temps de chaque verbe indiqué.', 'Cherche ce qu’il apporte : moment, durée ou ordre.'],
+          etapes: [
+            `Observe ${raison(0)} ; ${raison(1)}.`,
+            `Compare ${raison(2)} ; ${raison(3)}.`,
+            `Vérifie ${raison(4)}.`,
+          ],
         },
       );
     }
@@ -148,23 +153,25 @@ function valeursDraft(rng: Rng, level: Level): QuestionDraft {
       const t = rng.pick(TEXTES_VALEURS);
       const options = VALEURS.map(nom);
       const lettres = ['A', 'B', 'C'];
+      const raison = (i: number) => `${at(lettres, i)} : ${repereCourt(at(t.cibles, i)[1])}`;
       return aTrous(
         [
           ...t.cibles.map(([, v], i) => segment(`(${at(lettres, i)}) `, aChoisir('', options, nom(v)).blank, '.')),
           segment(
-            'Verbe de l’action antérieure : ',
+            'Verbe de l’action finie avant : ',
             aEcrire('', ...avecPronom(t.lignes.join(' '), t.anterieur)).blank,
             '.',
           ),
         ],
         {
           prompt:
-            'Lis le texte. Choisis la valeur des verbes A, B, C. Puis écris le verbe sans lettre qui marque une action antérieure.',
+            'Lis le texte. Choisis la valeur des verbes A, B, C. Puis écris le verbe sans lettre dont l’action est finie avant.',
           figure: texte(t.lignes, t.titre),
           hint: 'Traite un verbe à la fois, puis cherche la forme composée qui précède une autre action.',
           etapes: [
-            'Relis la phrase de chaque verbe signalé par une lettre.',
-            'Cherche enfin l’action terminée avant les autres : son temps est composé.',
+            `Observe ${raison(0)} ; ${raison(1)}.`,
+            `Compare ${raison(2)}.`,
+            'Cherche le verbe sans lettre écrit en deux mots : son action est finie avant.',
           ],
         },
       );
@@ -174,7 +181,8 @@ function valeursDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 2. Premier plan et arrière-plan ─────────────────────────
 
-const AIDE_PLAN = 'L’arrière-plan peint le décor ; le premier plan fait avancer le récit.';
+const AIDE_PLAN =
+  'L’imparfait peint le décor, à l’arrière-plan ; le passé simple fait avancer le récit, au premier plan.';
 const WHY_FOND = 'Ce verbe à l’imparfait décrit le décor : il est à l’arrière-plan.';
 const WHY_ACTION = 'Ce verbe au passé simple raconte un évènement : il est au premier plan.';
 const sceneTexte = (s: (typeof SCENES)[number]) => `${s.fond} ; ${s.action}.`;
@@ -260,8 +268,8 @@ function plansDraft(rng: Rng, level: Level): QuestionDraft {
         figure: texte(p.lignes, p.titre),
         hint: 'Garde l’ordre du texte, et sépare les évènements de ce qui dure.',
         etapes: [
-          'Cherche les deux évènements qui font avancer le récit.',
-          'Relève ensuite les trois verbes qui peignent le décor.',
+          'Cherche les deux évènements qui font avancer le récit : ils sont au passé simple.',
+          'Relève ensuite les trois verbes à l’imparfait : ils peignent le décor.',
         ],
       });
     }
@@ -375,7 +383,7 @@ function modesDraft(rng: Rng, level: Level): QuestionDraft {
           ),
         ],
         {
-          prompt: 'Lis le règlement. Choisis le mode de chaque ligne, puis réécris la consigne à l’impératif.',
+          prompt: 'Lis le règlement. Choisis le mode de chaque ligne, puis réécris la consigne à l’impératif présent.',
           figure: texte(
             lignes.map((l, i) => `(${at(lettres, i)}) ${l.texte}`),
             'Le règlement',
@@ -383,7 +391,7 @@ function modesDraft(rng: Rng, level: Level): QuestionDraft {
           hint: 'Un ordre peut aussi se dire à l’indicatif : regarde le sujet.',
           etapes: [
             'Cherche un sujet exprimé dans chaque ligne.',
-            'Pour réécrire, enlève le sujet et garde la même personne.',
+            'Pour réécrire, enlève le sujet et mets le verbe à l’impératif présent.',
           ],
         },
       );
@@ -466,7 +474,9 @@ const saisieAccompli = (x: Tirage, autres: readonly Simple[], prompt: string): Q
       hint: 'Prends l’auxiliaire au temps du verbe donné, puis ajoute le participe passé.',
       etapes: [
         `Repère le temps du verbe : ${x.t}.`,
-        `Mets l’auxiliaire à ce temps, puis ajoute le participe passé : tu obtiens le ${CORRESPOND[x.t]}.`,
+        x.v === 'aller' || x.v === 'venir'
+          ? `Mets « être » à ce temps, puis accorde le participe passé avec le sujet : tu obtiens le ${CORRESPOND[x.t]}.`
+          : `Mets l’auxiliaire à ce temps, puis ajoute le participe passé : tu obtiens le ${CORRESPOND[x.t]}.`,
       ],
     },
   );
@@ -588,7 +598,7 @@ export const F5_TEMPS_MODES: readonly Skill[] = [
     memo: [
       'La **valeur d’un temps** est le sens que ce temps prend dans la phrase.',
       'Le présent peut dire le moment où l’on parle, une vérité générale, un récit ou un futur proche.',
-      'Un temps composé comme le **plus-que-parfait** place une action avant une autre.',
+      'L’imparfait peut décrire ou répéter ; le **plus-que-parfait** place une action avant une autre, dans le passé.',
     ],
     faits: [
       f('t5-valeurs'),

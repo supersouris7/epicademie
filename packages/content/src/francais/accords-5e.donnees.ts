@@ -122,7 +122,7 @@ export const SENS_ACCORDS = {
   ),
   attributifs: sensDe(
     'savais-tu',
-    'Un verbe comme « être » n’est pas toujours attributif : il a aussi d’autres emplois.',
+    'Le verbe « être » n’est pas toujours attributif : il a aussi d’autres emplois.',
     'k5-emplois-etre',
   ),
 };
@@ -163,7 +163,7 @@ export const GNS: readonly Gn[] = [
   gn(['des', 'valises', 'lourdes'], ['une', 'valise', 'lourds'], 'du voyageur', 'lourd'),
   gn(['les', 'chevaux', 'nerveux'], ['le', 'cheval', 'nerveuses'], 'de la cavalière', 'nerveuse'),
   gn(['des', 'fenêtres', 'ouvertes'], ['une', 'fenêtre', 'ouverts'], 'du château', 'ouvert'),
-  gn(['les', 'marches', 'glissantes'], ['la', 'marche', 'glissants'], 'de l’escalier', 'glissant'),
+  gn(['les', 'marches', 'usées'], ['la', 'marche', 'usés'], 'de l’escalier', 'usé'),
 ];
 
 export interface Accorder {
@@ -216,8 +216,8 @@ const et = (noyau: string, morceaux: Etendu['morceaux'], trous: Etendu['trous'])
 
 export const ETENDUS: readonly Etendu[] = [
   et(
-    'voiles',
-    ['Les', 'voiles', 'de ces navires,', ', claquent au vent.'],
+    'bannières',
+    ['Les', 'bannières', 'de ces navires,', ', claquent au vent.'],
     [
       ['grand', 'grandes'],
       ['blanc', 'blanches'],
@@ -748,7 +748,7 @@ export const EMPLOIS_ATTRIBUTIFS: readonly Emploi[] = [
   oui('La boutique reste ouverte.', 'reste', 'ouverte'),
   non('Mon frère reste à la maison.', 'reste', 'la suite indique un lieu'),
   oui('Les voyageurs demeurent silencieux.', 'demeurent', 'silencieux'),
-  non('Les voyageurs demeurent près de la gare.', 'demeurent', 'le verbe veut dire « habiter »'),
+  non('Les voyageurs demeurent près de la gare.', 'demeurent', 'la suite indique un lieu'),
   oui('Cette chaise paraît solide.', 'paraît', 'solide'),
   non('La lune paraît derrière la colline.', 'paraît', 'le verbe veut dire « apparaître »'),
   oui('La grange est vide.', 'est', 'vide'),
