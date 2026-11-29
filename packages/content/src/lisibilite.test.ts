@@ -153,6 +153,12 @@ const REPRISES = [
   'fcm1-passe-compose',
   'fcm1-infinitif-participe',
   'fcm1-passe-compose-negatif',
+  'fcm1-a-a',
+  'fcm1-et-est',
+  'fcm1-son-sont',
+  'fcm1-on-ont',
+  'fcm1-ces-ses',
+  'fcm1-mots-invariables',
 ];
 
 describe('détecteur : catalogue', () => {
