@@ -12,6 +12,8 @@ import { BuySchema, EquipmentSchema, PurchaseSchema } from '../items.ts';
 import {
   AnswerResultSchema,
   AnswerSubmitSchema,
+  HintRequestSchema,
+  HintResultSchema,
   ConfusedSchema,
   FeelingSchema,
   SessionCreatedSchema,
@@ -628,6 +630,17 @@ export const api = {
     params: IdParamsSchema,
     body: AnswerSubmitSchema,
     response: AnswerResultSchema,
+  }),
+  takeHint: endpoint({
+    method: 'POST',
+    path: '/sessions/:id/hints',
+    tag: 'entrainement',
+    summary: 'Demande un indice (3 par série d’entraînement, aucun à l’Épreuve du chapitre)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: HintRequestSchema,
+    response: HintResultSchema,
   }),
   markConfused: endpoint({
     method: 'POST',

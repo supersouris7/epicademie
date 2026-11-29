@@ -240,6 +240,27 @@ describe('équipement et objets en combat', () => {
     expect(rows.map((r) => [r.correct, r.hinted])).toEqual([[true, true]]);
   });
 
+  it('3 indices gratuits par combat : le 4e est refusé, l’objet donne encore un indice renforcé', async () => {
+    await stock({ indice: 1 });
+    await equip(['indice']);
+    let b = (await startBattle()).json<BattleView>();
+    const ask = () => app.inject({ method: 'POST', url: `/api/v1/battles/${b.id}/hint` });
+    for (let i = 1; i <= 3; i++) {
+      const hinted = (await ask()).json<BattleView>();
+      expect(hinted.hintsAsked).toBe(i);
+      b = (await reply(hinted, true)).battle;
+    }
+    const refused = await ask();
+    expect(refused.statusCode).toBe(409);
+    expect(refused.body).toContain('tu peux y arriver');
+    const item = await app.inject({
+      method: 'POST',
+      url: `/api/v1/battles/${b.id}/items`,
+      payload: { item: 'indice' },
+    });
+    expect(item.json<BattleView>()).toMatchObject({ hintShown: true, strongHint: true, weakAttack: false });
+  });
+
   it('indice sans objet : gratuit, jamais une erreur, réussite avec aide et un peu moins d’XP', async () => {
     const b = (await startBattle()).json<BattleView>();
     const ask = () => app.inject({ method: 'POST', url: `/api/v1/battles/${b.id}/hint` });

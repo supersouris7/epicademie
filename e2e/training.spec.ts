@@ -29,9 +29,10 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
 
   // 1re réponse fausse : Questy donne un indice et on réessaie la même question.
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
-  // Aide à tout moment, sans coût : explication complète puis retour à la même question.
-  await page.getByRole('button', { name: 'Explique-moi' }).click();
-  await page.getByRole('dialog', { name: 'Explication complète' }).getByRole('button', { name: 'J’essaie' }).click();
+  // L'indice a un coût annoncé ; l'explication ne vient qu'après la réponse.
+  await expect(page.getByText(/moitié moins d’XP, sans bonus/)).toBeVisible();
+  await expect(page.getByText('Indices : 3 restants')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Explique-moi' })).toHaveCount(0);
   const wrong = async () => {
     await page.getByRole('button', { name: 'Moins' }).click();
     await page.getByRole('button', { name: '1', exact: true }).click();

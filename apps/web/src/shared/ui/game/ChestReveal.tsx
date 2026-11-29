@@ -110,8 +110,8 @@ export function ChestReveal({ chest }: { readonly chest: Chest | null }) {
     return (
       <p className="cartoon bg-surface-2 flex items-center justify-center gap-2 p-3 text-center font-bold">
         <GameIcon id={chestIcon('commun')} size="sm" className="grayscale" />
-        Pas de coffre cette fois : trouve toutes les réponses de la série (même avec l’indice) pour en gagner un. Sans
-        faute du premier coup, le coffre est souvent meilleur !
+        Pas de coffre cette fois : trouve toutes les réponses de la série, avec 1 question aidée au maximum. Sans faute
+        du premier coup, le coffre est souvent meilleur !
       </p>
     );
   }

@@ -75,6 +75,8 @@ const view = (id: string, chapterId: string, s: BattleState, inventory: Inventor
   turn: s.turn,
   shield: s.shield,
   hintShown: s.hintShown,
+  strongHint: s.strongHint,
+  hintsAsked: s.hintsAsked,
   weakAttack: s.weakAttack,
   itemsUsed: s.itemsUsed,
   equipped: s.equipped,
@@ -264,7 +266,7 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
       });
     },
 
-    /** Indice sans objet : gratuit en réserve, l'attaque de la question est un peu moins forte. */
+    /** Indice sans objet (3 par combat) : l'attaque de la question est un peu moins forte. */
     hint(id: string): Promise<BattleView> {
       return withBattle(id, async ({ tx, session, state }) => {
         if (session.finishedAt) throw conflict('Combat terminé');

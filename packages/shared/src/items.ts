@@ -25,7 +25,7 @@ export const ITEM_INFO: Record<ItemId, { readonly name: string; readonly effect:
   soin: { name: 'Soin', effect: 'Rend 1 cœur', earn: 'Dans les coffres de l’entraînement' },
   indice: {
     name: 'Indice',
-    effect: 'Affiche l’indice de la question',
+    effect: 'Affiche un indice renforcé',
     earn: 'Dans les coffres, ou avec des pièces',
   },
 };

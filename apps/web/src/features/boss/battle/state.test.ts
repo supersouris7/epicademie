@@ -30,6 +30,8 @@ const view = (over: Partial<BattleView> = {}): BattleView => ({
   turn: 0,
   shield: false,
   hintShown: false,
+  strongHint: false,
+  hintsAsked: 0,
   weakAttack: false,
   itemsUsed: 0,
   equipped: [],

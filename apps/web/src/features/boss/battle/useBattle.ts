@@ -202,7 +202,7 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
     }
   };
 
-  /** Indice sans objet : jamais une erreur, l'attaque de la question est un peu moins forte. */
+  /** Indice gratuit : jamais une erreur, l'attaque de la question est un peu moins forte. */
   const askHint = async () => {
     const { battle, busy, missed } = latest.current;
     if (!battle || busy || missed || battle.hintShown) return;

@@ -1,6 +1,8 @@
+import { MAX_AIDED_QUESTIONS } from './help.ts';
+
 /**
  * Médaille d'une notion : sa meilleure série de 5 questions (tout réussi sans aide : Diamant ;
- * tout réussi avec aide : Or ; 4/5 Argent, 3/5 Bronze). Une médaille gagnée n'est jamais perdue.
+ * tout réussi avec au plus 1 indice : Or ; 4/5 ou davantage d'indices : Argent ; 3/5 Bronze). Une médaille gagnée n'est jamais perdue.
  * En arrière-plan, la répétition espacée (J0, J+2, J+7, puis mensuel) propose les notions
  * « à revoir » ; une série pas encore réussie remet la notion à revoir le lendemain.
  */
@@ -20,8 +22,8 @@ export interface SkillState {
   readonly maintained: number;
   /**
    * Meilleure série sur cette notion, quelle que soit sa longueur (4 questions, ou 5 en calcul de
-   * tête) : 6 = tout réussi sans aide (Diamant), 5 = tout réussi avec aide (Or), 4 = une question
-   * pas encore réussie (Argent), 3 = deux (Bronze).
+   * tête) : 6 = tout réussi sans aide (Diamant), 5 = tout réussi avec au plus 1 question aidée
+   * (Or), 4 = une question pas encore réussie ou plusieurs aidées (Argent), 3 = deux (Bronze).
    */
   readonly best: number;
 }
@@ -70,10 +72,14 @@ export const UNAIDED_SERIES = SERIES_LENGTH + 1;
 /**
  * Note d'une série complète : 5 − questions pas encore réussies (une série de 4 toute réussie vaut
  * 5, comme une de 5). `solved` compte les réussites avec ou sans aide ; `unaided` (toutes justes
- * du premier coup, sans indice ni explication) donne la note Diamant.
+ * du premier coup, sans indice) donne la note Diamant. Au-delà de `MAX_AIDED_QUESTIONS` questions
+ * réussies avec un indice demandé (`hinted`), l'Or n'est pas atteint.
  */
-export const seriesScore = (solved: number, length: number, unaided = false) =>
-  unaided && solved >= length ? UNAIDED_SERIES : Math.max(0, SERIES_LENGTH - (length - solved));
+export function seriesScore(solved: number, length: number, unaided = false, hinted = 0): number {
+  if (unaided && solved >= length) return UNAIDED_SERIES;
+  const score = Math.max(0, SERIES_LENGTH - (length - solved));
+  return hinted > MAX_AIDED_QUESTIONS ? Math.min(score, SERIES_LENGTH - 1) : score;
+}
 
 /**
  * Détails facultatifs du bilan d'une série sur une notion (voir `applySession`).

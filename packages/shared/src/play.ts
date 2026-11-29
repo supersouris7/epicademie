@@ -57,10 +57,20 @@ export const AnswerSubmitSchema = z.object({
    * l'indice (enregistré comme « réussite avec aide », sans XP ; compte pour la médaille d'or).
    */
   attempt: z.union([z.literal(1), z.literal(2)]).default(1),
-  /** L'élève a demandé un indice ou l'explication avant de répondre : jamais une erreur, pas de Diamant. */
-  helped: z.boolean().default(false),
 });
 export type AnswerSubmit = z.infer<typeof AnswerSubmitSchema>;
+
+/** Indice demandé avant de répondre à cette question (compté par le serveur). */
+export const HintRequestSchema = z.object({
+  skillId: ContentIdSchema,
+  level: LevelSchema,
+  seed: z.number().int().nonnegative(),
+});
+export type HintRequest = z.infer<typeof HintRequestSchema>;
+
+/** Indices encore disponibles dans la série. */
+export const HintResultSchema = z.object({ remaining: z.number().int().nonnegative() });
+export type HintResult = z.infer<typeof HintResultSchema>;
 
 export const ConfusedSchema = z.object({ skillId: ContentIdSchema });
 
