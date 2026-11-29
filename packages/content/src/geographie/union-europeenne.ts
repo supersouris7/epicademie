@@ -46,7 +46,7 @@ const U_HORS_SCHENGEN =
   'Tous les États membres de l’UE, à l’exception de Chypre et de l’Irlande, sont membres de l’espace Schengen.';
 const U_MARCHE = 'Cela signifie que les biens, les services, les capitaux et les personnes peuvent circuler librement';
 const U_ULTRAPERIPH =
-  'Les 5 régions d’outre-mer, ainsi que Saint-Martin (territoire français situé dans les Caraïbes), sont considérées comme faisant partie de l’Union européenne';
+  'Les 5 régions d’outre-mer, ainsi que Saint-Martin (territoire français situé dans les Caraïbes), sont considérées comme faisant partie de l’Union européenne (elles disposent du statut de régions ultrapériphériques)';
 const U_REGIONALE =
   'les populations des régions moins développées peuvent profiter des possibilités offertes par le plus grand marché du monde';
 const U_LANGUES = 'L’UE compte 24 langues officielles';
@@ -1412,14 +1412,22 @@ const monde: Notion = {
       q: 'Quel pays possède une zone économique exclusive plus vaste que celle de la France ?',
       a: 'les États-Unis',
       wrong: [
-        { label: 'la Chine', why: 'La Chine n’a pas la première ZEE du monde.' },
-        { label: 'l’Allemagne', why: 'L’Allemagne n’a pas la première ZEE du monde.' },
-        { label: 'le Brésil', why: 'Le Brésil n’a pas la première ZEE du monde.' },
+        { label: 'la Chine', why: 'La ZEE de la Chine est moins vaste que celle de la France.' },
+        { label: 'l’Allemagne', why: 'La ZEE de l’Allemagne est moins vaste que celle de la France.' },
+        { label: 'le Brésil', why: 'La ZEE du Brésil est moins vaste que celle de la France.' },
       ],
       gap: [
         'La France possède la deuxième zone économique exclusive du monde, derrière les ',
         '.',
-        ['États-Unis', 'Etats-Unis', 'États Unis', 'Etats Unis', 'USA'],
+        [
+          'États-Unis',
+          'Etats-Unis',
+          'États Unis',
+          'Etats Unis',
+          'États-Unis d’Amérique',
+          'Etats-Unis d’Amérique',
+          'USA',
+        ],
       ],
       quote: G_ZEE_RANG,
       montre: 'Pense à la plus vaste zone de mer réservée à un seul État.',
@@ -1586,7 +1594,7 @@ const monde: Notion = {
       lines: [
         'Un navire de recherche français travaille autour d’une île du Pacifique.',
         'La zone de mer entourant l’île est réservée à la France pour ses ressources.',
-        'Des scientifiques de plusieurs pays y montent à bord.',
+        'Des scientifiques étrangers demandent à monter à bord, attirés par la réputation de cette recherche.',
       ],
       qs: [],
       ecrire: [
@@ -1612,7 +1620,7 @@ const monde: Notion = {
           explain: 'Retiens que la ZEE réserve à la France ces ressources.',
         },
         {
-          q: 'La venue de scientifiques, attirés sans contrainte, illustre quelle forme d’influence ? Écris son nom, en anglais ou en français.',
+          q: 'Quelle forme de puissance la France exerce-t-elle en attirant ainsi ces scientifiques ? Écris son nom, en anglais ou en français.',
           accepted: [
             'soft power',
             'le soft power',
@@ -1620,6 +1628,8 @@ const monde: Notion = {
             'soft-power',
             'puissance douce',
             'la puissance douce',
+            'une puissance douce',
+            'un soft power',
             'influence douce',
           ],
           traps: [
