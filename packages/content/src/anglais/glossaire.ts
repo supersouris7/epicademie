@@ -1244,6 +1244,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'I have finished my homework.',
   },
   {
+    id: 'past-perfect',
+    word: 'past perfect',
+    forms: ['past perfect'],
+    definition: 'Temps formé avec had et le participe passé : il remonte avant un moment du passé.',
+    example: 'When you rang, I had finished.',
+  },
+  {
     id: 'participe-passe',
     word: 'participe passé',
     forms: ['participe passé', 'participes passés'],
@@ -1452,13 +1459,6 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['I wish'],
     definition: 'Formule qui dit ce qu’on voudrait différent de la réalité.',
     example: 'I wish I had more time.',
-  },
-  {
-    id: 'past-perfect',
-    word: 'past perfect',
-    forms: ['past perfect'],
-    definition: 'Temps anglais formé de had et du participe passé.',
-    example: 'I had finished before dinner.',
   },
   {
     id: 'regret',

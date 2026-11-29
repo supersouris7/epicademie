@@ -35,6 +35,8 @@ import { F5_PHRASE } from './comprendre-phrase-5e.ts';
 import { F5_CONSTITUANTS } from './constituants-5e.ts';
 import { F5_PAROLES } from './paroles-5e.ts';
 import { F5_FORMES } from './formes-5e.ts';
+import { F5_TEMPS_MODES } from './temps-modes-5e.ts';
+import { F5_ACCORDS } from './accords-5e.ts';
 
 /** Français : chapitres publiés (ADR 0034). Le lot de contenu ajoute ses chapitres ici, sans toucher à catalog.ts. */
 export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
@@ -325,5 +327,21 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'conjugaison',
     title: 'Formes verbales',
     skills: F5_FORMES,
+  },
+  {
+    id: 'f5-temps-modes',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'conjugaison',
+    title: 'Emploi des temps et des modes',
+    skills: F5_TEMPS_MODES,
+  },
+  {
+    id: 'f5-accords',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'orthographe',
+    title: 'Les accords',
+    skills: F5_ACCORDS,
   },
 ];

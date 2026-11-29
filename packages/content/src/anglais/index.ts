@@ -1,5 +1,5 @@
 import type { Chapter } from '../types.ts';
-import { ENGLISH_GRAMMAR_CHAPTERS } from './grammaire.ts';
+import { ENGLISH_PAST_3E_CHAPTER } from './passe-3e.ts';
 import { ENGLISH_PRESENT_5E_CHAPTER } from './present-5e.ts';
 import { ENGLISH_PAST_5E_CHAPTER } from './preterit.ts';
 import { ENGLISH_PRESENT_SIMPLE_CHAPTER } from './present-simple.ts';
@@ -77,6 +77,6 @@ export const ANGLAIS_CHAPTERS: readonly Chapter[] = [
   ENGLISH_TIME_4E_CHAPTER,
   ENGLISH_LISTENING_4E_CHAPTER,
   ENGLISH_VOCABULARY_4E_CHAPTER,
+  ENGLISH_PAST_3E_CHAPTER,
   ENGLISH_HYPOTHESIS_3E_CHAPTER,
-  ...ENGLISH_GRAMMAR_CHAPTERS,
 ];

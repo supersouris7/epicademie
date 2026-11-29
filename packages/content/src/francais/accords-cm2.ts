@@ -1,6 +1,6 @@
 import { choice } from '../build.ts';
 import type { Rng } from '../rng.ts';
-import type { Level, QuestionDraft, Rich, Skill } from '../types.ts';
+import type { Level, QuestionDraft, Rich, Sens, Skill } from '../types.ts';
 import {
   SUJETS_PARTICIPE,
   SUJETS_PARTICIPE_PIEGES,
@@ -15,6 +15,7 @@ import {
   ATTRIBUTS_ELOIGNES,
   AUTEURS,
   ELOIGNES,
+  FAITS_MEMO_FORMES,
   FEMININS_COURANTS,
   FEMININS_RARES,
   INVERSES_PIEGES,
@@ -24,6 +25,7 @@ import {
   PHRASES_FORMES,
   PLURIELS_COURANTS,
   PLURIELS_RARES,
+  SENS_ACCORDS_CM2,
   SUJETS_APRES,
   VERBES_APRES,
   VERBES_ATTRIBUTIFS,
@@ -76,9 +78,9 @@ const parLignes = (groupes: readonly (readonly (string | readonly string[])[])[]
 
 // ───────────────────────── 1. Accord sujet-verbe ─────────────────────────
 
-const DEF_VERBE = 'Le sujet commande le verbe, même s’il est placé après ou loin de lui.';
-const trouver = (p: PhraseVerbe) =>
-  `Demande « qui est-ce qui ${p.formes[0]} ? ». Le nom noyau du sujet est « ${p.noyau} » : ${NOMBRES[p.nombre]}.`;
+const chercher = (p: PhraseVerbe) =>
+  `Trouve le sujet du verbe « ${p.infinitif} ». Demande-toi « qui est-ce qui ${p.formes[0]} ? ».`;
+const trouver = (p: PhraseVerbe) => `Repère le nom noyau du sujet, « ${p.noyau} ». Il est au ${NOMBRES[p.nombre]}.`;
 const motifVerbe = (p: PhraseVerbe) =>
   `C’est « ${p.noyau} » qui commande : il est ${NOMBRES[p.nombre]}. Le verbe s’écrit « ${verbeJuste(p)} ».`;
 
@@ -94,7 +96,7 @@ function ecrireVerbe(p: PhraseVerbe, hint: string): QuestionDraft {
     answer: { kind: 'text', accepted: [bon] },
     traps: textTraps([bon], piegesVerbe(p)),
     hint,
-    steps: [DEF_VERBE, trouver(p), `On écrit **${textePhrase(p, bon)}**`],
+    steps: [chercher(p), trouver(p), `Écris le verbe au ${NOMBRES[p.nombre]} : **${textePhrase(p, bon)}**`],
   };
 }
 
@@ -113,7 +115,7 @@ function sujetVerbeDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Regarde après le verbe : un seul ou plusieurs ?',
-        steps: [DEF_VERBE, trouver(p), `On écrit **${textePhrase(p, bon)}**`],
+        steps: [chercher(p), trouver(p), `Choisis la forme au ${NOMBRES[p.nombre]} : **${textePhrase(p, bon)}**`],
       };
     }
     case 2: {
@@ -132,11 +134,15 @@ function sujetVerbeDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Pose la question « qui est-ce qui… ? » avec le verbe.',
-        steps: [DEF_VERBE, trouver(p), `C’est **${p.noyau}**.`],
+        steps: [
+          chercher(p),
+          'Écarte les autres mots, même placés tout près du verbe.',
+          `Choisis le nom noyau, qui commande le verbe : **${p.noyau}**.`,
+        ],
       };
     }
     case 3:
-      return ecrireVerbe(rng.pick(INVERSES_SIMPLES), 'Cherche le sujet après le verbe. Compte-les.');
+      return ecrireVerbe(rng.pick(INVERSES_SIMPLES), 'Cherche le sujet après le verbe. Un seul ou plusieurs ?');
     case 4:
       return ecrireVerbe(
         rng.pick([...INVERSES_PIEGES, ...ELOIGNES]),
@@ -152,7 +158,11 @@ function sujetVerbeDraft(rng: Rng, level: Level): QuestionDraft {
         ),
         answer: parLignes(lignes.map((p) => [verbeJuste(p)])),
         hint: 'Sur chaque ligne, trouve d’abord le sujet. Il peut être après le verbe.',
-        steps: [DEF_VERBE, ...lignes.map(trouver), `Les verbes corrigés : **${lignes.map(verbeJuste).join(', ')}**.`],
+        steps: [
+          'Trouve le sujet de chaque ligne. Demande-toi « qui est-ce qui ? ».',
+          `Repère chaque nom noyau : ${lignes.map((p) => `« ${p.noyau} », ${NOMBRES[p.nombre]}`).join(' ; ')}.`,
+          `Écris les verbes accordés : **${lignes.map(verbeJuste).join(', ')}**.`,
+        ],
       };
     }
   }
@@ -160,7 +170,7 @@ function sujetVerbeDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 2. Accord de l'attribut du sujet ─────────────────────────
 
-const DEF_ATTRIBUT = 'L’attribut du sujet s’accorde en genre et en nombre avec le sujet.';
+const donner = (noyau: string, g: Genre, n: Nombre) => `Regarde le nom « ${noyau} » : il est ${categorie(g, n)}.`;
 
 const verbeAu = (formes: readonly [string, string], n: Nombre) => formes[n === 'sg' ? 0 : 1];
 
@@ -198,9 +208,9 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
         traps,
         hint: 'Regarde le sujet : masculin ou féminin ? Un seul ou plusieurs ?',
         steps: [
-          DEF_ATTRIBUT,
-          `« ${s.noyau} » est ${categorie(s.genre, s.nombre)}.`,
-          `On écrit **${s.texte} ${v} ${bon}**.`,
+          `Trouve le sujet, « ${s.texte} ». Son nom noyau est « ${s.noyau} ».`,
+          donner(s.noyau, s.genre, s.nombre),
+          `Choisis l’adjectif du même genre et du même nombre : **${s.texte} ${v} ${bon}**.`,
         ],
       };
     }
@@ -216,10 +226,9 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
         answer: { kind: 'match', left: gauche, ...appariement(rng, droite) },
         hint: 'Pour chaque sujet, cherche son genre puis son nombre.',
         steps: [
-          DEF_ATTRIBUT,
-          'Le verbe « rester » relie l’adjectif au sujet.',
-          ...sujets.map((s) => `« ${s.noyau} » est ${categorie(s.genre, s.nombre)}.`),
-          `Réponses : **${gauche.map((x, i) => `${x} ${at(droite, i)}`).join(', ')}**.`,
+          'Trouve le sujet de chaque début. Le verbe « rester » le relie à l’adjectif.',
+          `Observe chaque nom : ${sujets.map((s) => `« ${s.noyau} », ${categorie(s.genre, s.nombre)}`).join(' ; ')}.`,
+          `Associe ainsi : **${gauche.map((x, i) => `${x} ${at(droite, i)}`).join(' ; ')}**.`,
         ],
       };
     }
@@ -230,14 +239,14 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
       const verbe = verbeAu(v.formes, s.nombre);
       const bon = forme(a, s.genre, s.nombre);
       return {
-        prompt: `Accorde l’adjectif « ${a.base} » : « ${s.texte} ${verbe} … . »`,
+        prompt: `Écris l’adjectif « ${a.base} » bien accordé : « ${s.texte} ${verbe} … . »`,
         answer: { kind: 'text', accepted: [bon] },
         traps: textTraps([bon], piegesAttribut(a, s.noyau, s.genre, s.nombre)),
         hint: `Le verbe « ${v.infinitif} » relie l’adjectif au sujet. Quel est le genre et le nombre du sujet ?`,
         steps: [
-          DEF_ATTRIBUT,
-          `« ${s.noyau} » est ${categorie(s.genre, s.nombre)}.`,
-          `On écrit **${s.texte} ${verbe} ${bon}**.`,
+          `Cherche le verbe « ${v.infinitif} » : il relie l’adjectif au sujet.`,
+          donner(s.noyau, s.genre, s.nombre),
+          `Écris l’adjectif avec ces marques : **${s.texte} ${verbe} ${bon}**.`,
         ],
       };
     }
@@ -246,14 +255,14 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
       const verbe = verbeAu(x.verbe.formes, x.nombre);
       const bon = forme(x.adjectif, x.genre, x.nombre);
       return {
-        prompt: `Attention, piège ! Accorde « ${x.adjectif.base} » : « ${x.texte} ${verbe} … . »`,
+        prompt: `Attention, piège ! Écris « ${x.adjectif.base} » bien accordé : « ${x.texte} ${verbe} … . »`,
         answer: { kind: 'text', accepted: [bon] },
         traps: textTraps([bon], piegesAttribut(x.adjectif, x.noyau, x.genre, x.nombre)),
         hint: 'Le nom juste avant le verbe n’est pas toujours le chef. Cherche le nom noyau.',
         steps: [
-          DEF_ATTRIBUT,
-          `Le nom noyau est « ${x.noyau} » : ${categorie(x.genre, x.nombre)}.`,
-          `On écrit **${x.texte} ${verbe} ${bon}**.`,
+          `Cherche le nom principal du sujet « ${x.texte} » : c’est « ${x.noyau} ».`,
+          donner(x.noyau, x.genre, x.nombre),
+          `Écris l’adjectif avec ces marques : **${x.texte} ${verbe} ${bon}**.`,
         ],
       };
     }
@@ -270,10 +279,10 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
         answer: parLignes(lignes.map((x) => [verbesAdmis(x.verbe, x.nombre), forme(x.adjectif, x.genre, x.nombre)])),
         hint: 'Un même sujet commande deux accords : le verbe et l’attribut.',
         steps: [
-          'Le sujet commande le verbe.',
-          DEF_ATTRIBUT,
-          ...lignes.map((x) => `Le nom noyau « ${x.noyau} » est ${categorie(x.genre, x.nombre)}.`),
-          `Réponses : **${reponses.map((r) => r.join(' ')).join(', ')}**.`,
+          'Trouve le nom noyau de chaque sujet.',
+          `Observe chaque nom : ${lignes.map((x) => `« ${x.noyau} », ${categorie(x.genre, x.nombre)}`).join(' ; ')}.`,
+          'Mets le verbe au bon nombre. Puis mets l’adjectif au bon genre et au bon nombre.',
+          `Écris : **${reponses.map((r) => r.map((m) => [m].flat()[0]).join(' ')).join(', ')}**.`,
         ],
       };
     }
@@ -282,8 +291,12 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 3. Participe passé avec être ─────────────────────────
 
-const DEF_ETRE = 'Avec l’auxiliaire être, le participe passé s’accorde avec le sujet.';
-
+/** Première bulle : où est le sujet. */
+const chercherSujet = (s: SujetAccorde) => {
+  if (s.noyau) return `Cherche le sujet. ${s.raison}`;
+  return s.raison ? `Cherche le sujet, placé après : « ${s.texte} ».` : `Trouve le sujet : « ${s.texte} ».`;
+};
+const marques = (s: SujetAccorde) => `Regarde son genre et son nombre : il est ${categorie(s.genre, s.nombre)}.`;
 const analyse = (s: SujetAccorde) => `${s.raison ? `${s.raison} ` : ''}Le sujet est ${categorie(s.genre, s.nombre)}.`;
 const auPresent = (n: Nombre) => (n === 'sg' ? 'est' : 'sont');
 const auPlusQueParfait = (n: Nombre) => (n === 'sg' ? 'était' : 'étaient');
@@ -307,11 +320,11 @@ function qcmEtre(rng: Rng, s: SujetAccorde, v: VerbeEtre, aux: string, nbFaux: n
     choisis.map(([label, why]) => ({ label, why })),
   );
   return {
-    prompt: `${nbFaux === 2 ? 'Choisis la bonne écriture' : 'Quatre écritures, une seule juste'} : « ${s.texte} ${aux} … ${v.fin}. » (${v.infinitif})`,
+    prompt: `${nbFaux === 2 ? 'Choisis la bonne écriture' : 'Choisis parmi ces quatre écritures'} : « ${s.texte} ${aux} … ${v.fin}. » (${v.infinitif})`,
     answer,
     traps,
     hint: 'Regarde le sujet : masculin ou féminin ? Un seul ou plusieurs ?',
-    steps: [DEF_ETRE, analyse(s), `On écrit **${s.texte} ${aux} ${bon}**.`],
+    steps: [chercherSujet(s), marques(s), `Choisis le participe avec ces marques : **${s.texte} ${aux} ${bon}**.`],
   };
 }
 
@@ -322,7 +335,7 @@ function ecrireEtre(s: SujetAccorde, v: VerbeEtre, phrase: (trou: string) => str
     answer: { kind: 'text', accepted: [bon] },
     traps: textTraps([bon], piegesParticipeEtre(v, s)),
     hint,
-    steps: [DEF_ETRE, analyse(s), `On écrit **${phrase(bon)}**`],
+    steps: [chercherSujet(s), marques(s), `Écris le participe avec ces marques : **${phrase(bon)}**`],
   };
 }
 
@@ -395,10 +408,10 @@ function participeEtreDraft(rng: Rng, level: Level): QuestionDraft {
         answer: parLignes(reponses),
         hint: 'Le sujet commande l’auxiliaire et le participe. Sur une ligne, il est placé à la fin.',
         steps: [
-          'Au plus-que-parfait : l’auxiliaire à l’imparfait, puis le participe passé.',
-          DEF_ETRE,
-          ...lignes.map((l) => analyse(l.s)),
-          `Réponses : **${reponses.map((r) => r.join(' ')).join(', ')}**.`,
+          'Trouve le sujet de chaque ligne. Il peut être à la fin.',
+          `Observe chaque sujet : ${lignes.map((l) => `${l.s.noyau ?? `« ${l.s.texte} »`}, ${categorie(l.s.genre, l.s.nombre)}`).join(' ; ')}.`,
+          'Choisis « était » ou « étaient », puis ajoute les marques au participe.',
+          `Écris : **${reponses.map((r) => r.join(' ')).join(', ')}**.`,
         ],
       };
     }
@@ -407,13 +420,12 @@ function participeEtreDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 4. Participe passé avec avoir ─────────────────────────
 
-const DEF_AVOIR = 'Avec avoir, le participe passé s’accorde avec le COD seulement si le COD est placé avant.';
-
 const accordCod = (x: Objet) => accorderParticipe(x.participe, x);
 const formesDe = (x: Objet) => CATEGORIES.map(([genre, nombre]) => accorderParticipe(x.participe, { genre, nombre }));
 const avant = (x: Objet) =>
   `Le COD « ${x.nombre === 'pl' ? 'les' : 'l’'} » est placé avant : il reprend « ${x.cod} » (${categorie(x.genre, x.nombre)}).`;
 const apres = (x: Objet) => `Le COD « ${x.cod} » est placé après : le participe passé reste « ${x.participe} ».`;
+const pronomCod = (x: Objet) => (x.nombre === 'pl' ? 'les' : 'l’');
 
 /** « La tarte, je l’ai [mangée]. » */
 const phraseAvant = (x: Objet, a: Auteur, mot: string) => `${maj(x.cod)}, ${avecPronom(a, x)} ${mot}.`;
@@ -428,6 +440,18 @@ interface Cas {
 const attendu = (c: Cas) => (c.placeAvant ? accordCod(c.x) : c.x.participe);
 const phraseCas = (c: Cas, mot: string) => (c.placeAvant ? phraseAvant(c.x, c.a, mot) : phraseApres(c.x, c.a, mot));
 const raisonCas = (c: Cas) => (c.placeAvant ? avant(c.x) : apres(c.x));
+
+/** Les deux premières bulles : trouver le COD, puis regarder ce qu’il commande. */
+const etapesCas = (c: Cas): readonly [string, string] =>
+  c.placeAvant
+    ? [
+        `Cherche le COD avant « avoir » : « ${pronomCod(c.x)} » remplace « ${c.x.cod} ».`,
+        `Regarde « ${c.x.cod} » : ${categorie(c.x.genre, c.x.nombre)}. Le participe prend ces marques.`,
+      ]
+    : [
+        `Cherche le COD, ce qu’on a « ${c.x.participe} » : « ${c.x.cod} ».`,
+        'Regarde sa place : il est après le verbe. Le participe ne s’accorde pas.',
+      ];
 
 const piegesAvoir = (c: Cas): (readonly [string, Rich])[] => [
   ...formesDe(c.x).map((mot) => [mot, `${raisonCas(c)} Le sujet, lui, ne commande pas le participe.`] as const),
@@ -446,7 +470,7 @@ function ecrireAvoir(c: Cas, trou: string, hint: string): QuestionDraft {
     answer: { kind: 'text', accepted: [bon] },
     traps: textTraps([bon], piegesAvoir(c)),
     hint,
-    steps: [DEF_AVOIR, raisonCas(c), `On écrit **${bon}**.`],
+    steps: [...etapesCas(c), `Écris : **${bon}**.`],
   };
 }
 
@@ -466,7 +490,7 @@ function participeAvoirDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Que remplace le petit pronom avant « avoir » ? Regarde son genre et son nombre.',
-        steps: [DEF_AVOIR, raisonCas(c), `On écrit **${phraseCas(c, bon)}**`],
+        steps: [...etapesCas(c), `Choisis : **${phraseCas(c, bon)}**`],
       };
     }
     case 2: {
@@ -493,12 +517,12 @@ function participeAvoirDraft(rng: Rng, level: Level): QuestionDraft {
       );
       return {
         prompt: c.placeAvant
-          ? `Mot à reprendre : « ${c.x.cod} ». Quelle phrase avec un pronom avant « avoir » est bien écrite ?`
+          ? `Le pronom reprend « ${c.x.cod} ». Quelle phrase est bien écrite ?`
           : `Le groupe « ${c.x.cod} » termine la phrase. Quelle phrase est bien écrite ?`,
         answer,
         traps,
         hint: 'Cherche le COD. Est-il avant ou après le verbe ?',
-        steps: [DEF_AVOIR, raisonCas(c), `La bonne phrase : **${phraseCas(c, bon)}**`],
+        steps: [...etapesCas(c), `Choisis la phrase : **${phraseCas(c, bon)}**`],
       };
     }
     case 3: {
@@ -534,10 +558,10 @@ function participeAvoirDraft(rng: Rng, level: Level): QuestionDraft {
         answer: parLignes([...cas.map((c) => [attendu(c)]), [depart]]),
         hint: 'Regarde d’abord l’auxiliaire : avoir ou être ? Avec avoir, cherche la place du COD.',
         steps: [
-          DEF_AVOIR,
-          ...cas.map(raisonCas),
-          `Dernière ligne : avec être, on accorde avec le sujet « ${partants.texte} ».`,
-          `Réponses : **${[...cas.map(attendu), depart].join(', ')}**.`,
+          'Regarde l’auxiliaire de chaque ligne : avoir ou être ?',
+          `Avec avoir, repère le COD : ${cas.map((c) => `« ${c.x.cod} », ${c.placeAvant ? `avant, ${categorie(c.x.genre, c.x.nombre)}` : 'après, sans accord'}`).join(' ; ')}.`,
+          `Observe la dernière ligne, avec être : accorde avec « ${partants.texte} ».`,
+          `Écris : **${[...cas.map(attendu), depart].join(', ')}**.`,
         ],
       };
     }
@@ -547,8 +571,14 @@ function participeAvoirDraft(rng: Rng, level: Level): QuestionDraft {
 // ───────────────────────── 5. Pluriels et féminins particuliers ─────────────────────────
 
 const consigne = (f: Forme) => (f.genreOuNombre === 'pluriel' ? 'au pluriel' : 'au féminin');
-const article = (f: Forme) => (f.genreOuNombre === 'pluriel' ? 'des' : 'une');
+/** Devant une voyelle ou un h muet, « la » s’écrit « l’ » : « l’heureuse », jamais « la heureuse ». */
+const avecPetitMot = (f: Forme, mot: string): string[] => {
+  if (f.genreOuNombre === 'pluriel') return [`des ${mot}`, `les ${mot}`];
+  return [`une ${mot}`, /^[aàâeéèêiîoôuûh]/.test(mot) ? `l’${mot}` : `la ${mot}`];
+};
 const accepte = (f: Forme) => [f.forme, ...(f.variante ? [f.variante] : [])];
+
+const regarder = (f: Forme) => `Regarde la fin du mot « ${f.base} ». On le veut ${consigne(f)}.`;
 
 const piegesForme = (f: Forme): (readonly [string, Rich])[] => [
   [f.faux, f.regle],
@@ -556,14 +586,14 @@ const piegesForme = (f: Forme): (readonly [string, Rich])[] => [
 ];
 
 function ecrireForme(f: Forme, hint: string): QuestionDraft {
-  // L'élève peut recopier le petit mot : « des chevaux », « une louve ».
-  const accepted = accepte(f).flatMap((x) => [x, `${article(f)} ${x}`]);
+  // L'élève peut recopier un petit mot : « des chevaux », « les chevaux », « une louve », « la louve ».
+  const accepted = accepte(f).flatMap((x) => [x, ...avecPetitMot(f, x)]);
   return {
     prompt: `Écris ${consigne(f)} le mot « ${f.base} ».`,
     answer: { kind: 'text', accepted },
     traps: textTraps(accepted, piegesForme(f)),
     hint,
-    steps: ['Regarde la fin du mot de départ.', f.regle, `On écrit **${f.forme}**.`],
+    steps: [regarder(f), `Retiens la règle. ${f.regle}`, `Écris : **${f.forme}**.`],
   };
 }
 
@@ -580,7 +610,7 @@ function particuliersDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Regarde la fin du mot : -al, -eau ou -eu ?',
-        steps: ['Certaines fins de mots changent au pluriel.', f.regle, `C’est **${f.forme}**.`],
+        steps: [regarder(f), `Retiens la règle. ${f.regle}`, `Choisis : **${f.forme}**.`],
       };
     }
     case 2: {
@@ -594,13 +624,13 @@ function particuliersDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Dis le mot avec « une » devant, puis compare bien la fin de chaque écriture.',
-        steps: ['Le féminin ne s’écrit pas toujours avec un simple e.', f.regle, `C’est **${f.forme}**.`],
+        steps: [regarder(f), `Retiens la règle. ${f.regle}`, `Choisis : **${f.forme}**.`],
       };
     }
     case 3:
       return ecrireForme(
         rng.pick(rng.pick([PLURIELS_COURANTS, FEMININS_COURANTS])),
-        'Dis le mot dans un petit groupe (« des… » ou « une… »), puis regarde bien sa fin.',
+        'Dis « des… » ou « une… » devant le mot. Regarde bien sa fin.',
       );
     case 4:
       return ecrireForme(
@@ -622,9 +652,9 @@ function particuliersDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Lis les petits mots autour : « les », « des », « deux » ou « la », « une ».',
         steps: [
-          'Le sens de la phrase dit s’il faut un pluriel ou un féminin.',
-          ...lignes.map(({ f }) => `« ${f.base} » ${consigne(f)} : ${f.regle}`),
-          `Réponses : **${lignes.map(({ f }) => f.forme).join(', ')}**.`,
+          'Lis chaque phrase. Cherche s’il faut un pluriel ou un féminin.',
+          `Regarde comment chaque mot change : ${lignes.map(({ f }) => `« ${f.base} », ${f.fin}`).join(' ; ')}.`,
+          `Écris : **${lignes.map(({ f }) => f.forme).join(', ')}**.`,
         ],
       };
     }
@@ -639,6 +669,7 @@ interface Notion {
   readonly memo: readonly string[];
   readonly factId: string;
   readonly faits: readonly string[];
+  readonly sens: Sens;
   readonly generate: Skill['generate'];
 }
 
@@ -646,7 +677,8 @@ const skill = (n: Notion): Skill => ({
   id: n.id,
   title: n.title,
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [n.sens],
   lesson: { memo: n.memo, source: programme(n.factId), sources: sourcesAccordsCm2(n.factId, ...n.faits) },
   generate: n.generate,
 });
@@ -658,21 +690,22 @@ export const FCM2_ACCORDS: readonly Skill[] = [
     id: 'fcm2-accord-sujet-verbe',
     title: 'Sujet inversé ou éloigné : accorder le verbe',
     memo: [
-      'Le verbe s’accorde avec son sujet. Cherche-le avec « qui est-ce qui ? ».',
-      '**Sujet inversé** : il est après le verbe. « Dans le ciel volent les hirondelles. »',
-      'Sujet éloigné : trouve le **nom noyau**. « Les lampes de la salle brillent. »',
+      'Pour accorder le verbe, cherche son sujet avec « qui est-ce qui ? ».',
+      'Un **sujet inversé** suit le verbe : « au bout du quai siffle le train ».',
+      'Si le sujet est loin du verbe, trouve son **nom noyau** : « la grille des garages grince ».',
     ],
     factId: 'sujet-inverse-programme',
     faits: ['accord-verbe-gs'],
+    sens: SENS_ACCORDS_CM2.sujetVerbe,
     generate: sujetVerbeDraft,
   }),
   skill({
     id: 'fcm2-accord-attribut',
     title: 'L’accord de l’attribut du sujet',
     memo: [
-      'Un **verbe attributif** (être, sembler, paraître, rester, devenir) relie un adjectif au sujet.',
+      'Un **verbe attributif**, comme être ou sembler, relie un adjectif au sujet.',
       'Cet adjectif est **attribut du sujet** : il prend le genre et le nombre du sujet.',
-      '« La valise semble lourde. Les cartons semblent lourds. »',
+      'Observe : « la soupe semble chaude, les plats semblent chauds ».',
     ],
     factId: 'chaine-attribut',
     faits: [
@@ -683,6 +716,7 @@ export const FCM2_ACCORDS: readonly Skill[] = [
       ...faitsDe(Object.values(ADJ_REGULIERS)),
       ...faitsDe(ATTRIBUTS_ELOIGNES.map((x) => x.adjectif)),
     ],
+    sens: SENS_ACCORDS_CM2.attribut,
     generate: attributDraft,
   }),
   skill({
@@ -690,38 +724,42 @@ export const FCM2_ACCORDS: readonly Skill[] = [
     title: 'Le participe passé avec être (CM2)',
     memo: [
       'Avec l’**auxiliaire** être, le **participe passé** s’accorde avec le sujet.',
-      'Pareil au **plus-que-parfait** : « Elles étaient parties. »',
-      'Même quand le sujet est après : « Ce matin sont arrivées les nageuses. »',
+      'Au **plus-que-parfait** aussi : « les chattes étaient nées ».',
+      'Cherche le sujet, même après le verbe : « cette nuit sont nés les chatons ».',
     ],
     factId: 'pp-etre-programme',
     faits: ['pp-etre-regle', 'temps-composes-programme'],
+    sens: SENS_ACCORDS_CM2.etre,
     generate: participeEtreDraft,
   }),
   skill({
     id: 'fcm2-participe-avoir-cod',
     title: 'Avoir : le COD placé avant',
     memo: [
-      'Avec avoir, le **participe passé** ne s’accorde pas avec le sujet.',
-      'Il s’accorde avec le **COD** placé avant : « La tarte, je l’ai mangée. »',
-      'COD après : pas d’accord. « J’ai mangé la tarte. »',
+      'Avec avoir, le **participe passé** ne s’accorde jamais avec le sujet.',
+      'Il s’accorde avec le **COD** placé avant : « la soupe, je l’ai bue ».',
+      'Avec le COD après, pas d’accord : « j’ai bu la soupe ».',
     ],
     factId: 'pp-avoir-programme',
     faits: ['pp-avoir-regle', 'pp-etre-regle'],
+    sens: SENS_ACCORDS_CM2.avoir,
     generate: participeAvoirDraft,
   }),
   skill({
     id: 'fcm2-pluriels-feminins',
     title: 'Pluriels et féminins particuliers',
     memo: [
-      'Au **pluriel**, -al devient souvent -aux (des chevaux). Mais : des bals, des festivals.',
-      'Les noms en -eau prennent un x : des bateaux. Autres cas à retenir : des travaux, des bijoux, des pneus, des bleus.',
-      'Au **féminin**, certains mots changent : nouveau → nouvelle, public → publique, loup → louve.',
+      'Au **pluriel**, « -al » donne souvent « -aux », et « -eau » prend un x.',
+      'Au **féminin** aussi, la fin change : « une lionne, une actrice ».',
+      'Retiens à part les **exceptions**, comme « des choux ».',
     ],
     factId: 'pluriels-irreguliers',
     faits: [
       'variations-particulieres',
+      ...FAITS_MEMO_FORMES,
       ...faitsDe([...PLURIELS_COURANTS, ...PLURIELS_RARES, ...FEMININS_COURANTS, ...FEMININS_RARES]),
     ],
+    sens: SENS_ACCORDS_CM2.formes,
     generate: particuliersDraft,
   }),
 ];
