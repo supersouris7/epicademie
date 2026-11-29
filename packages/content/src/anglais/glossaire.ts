@@ -1566,4 +1566,11 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Mot de même sens ou de sens voisin.',
     example: 'huge et enormous veulent dire « très grand ».',
   },
+  {
+    id: 'variete-langue',
+    word: 'variété',
+    forms: ['variété', 'variétés'],
+    definition: 'Une façon de parler une même langue, propre à un pays.',
+    example: 'L’anglais britannique et l’anglais américain sont deux variétés.',
+  },
 ];
