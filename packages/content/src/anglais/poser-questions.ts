@@ -879,7 +879,7 @@ function doInterview(rng: Rng): QuestionDraft {
         { mode: 'text', accepted: sport === 'football' ? [sport, 'soccer'] : [sport] },
       ],
     },
-    hint: `Lis la ligne ${de(kid.name)}. Cherche « don’t », puis « play ».`,
+    hint: `Lis la ligne ${de(kid.name)}. Cherche les phrases avec « like » et « play ».`,
     steps: [
       `Lis seulement la ligne ${de(kid.name)}.`,
       `Réponds ${answers.map((x) => `« ${x.yes ? 'Yes, I do' : 'No, I don’t'} » pour « ${x.thing} »`).join(', puis ')}.`,
