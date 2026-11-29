@@ -16,6 +16,7 @@ import {
   type VerbeEtre,
 } from './accords.donnees.ts';
 import type { Fait } from './phrases.donnees.ts';
+import type { Sens } from '../types.ts';
 
 const PROGRAMME = 'francais-cycle3-2025';
 
@@ -124,9 +125,27 @@ export const INVERSES_SIMPLES: readonly PhraseVerbe[] = [
 
 /** Sujet inversé, avec un autre nom, d'un autre nombre, placé avant le verbe. */
 export const INVERSES_PIEGES: readonly PhraseVerbe[] = [
-  pv(['Au sommet des arbres', 'un écureuil'], 'sauter', SAUTER, ['sg', 'écureuil'], ['sommet', 'arbres', 'Au']),
-  pv(['Au-dessus de la ville', 'des cerfs-volants'], 'voler', VOLER, ['pl', 'cerfs-volants'], ['ville', 'la', 'de']),
-  pv(['Entre les rochers', 'une petite source'], 'jaillir', JAILLIR, ['sg', 'source'], ['rochers', 'Entre', 'petite']),
+  pv(
+    ['Au sommet des grands arbres', 'un écureuil'],
+    'sauter',
+    SAUTER,
+    ['sg', 'écureuil'],
+    ['sommet', 'arbres', 'grands'],
+  ),
+  pv(
+    ['Près des toits de la vieille ville', 'des cerfs-volants'],
+    'voler',
+    VOLER,
+    ['pl', 'cerfs-volants'],
+    ['toits', 'ville', 'vieille'],
+  ),
+  pv(
+    ['Entre les gros rochers', 'une petite source'],
+    'jaillir',
+    JAILLIR,
+    ['sg', 'source'],
+    ['rochers', 'gros', 'petite'],
+  ),
   pv(
     ['Au bord de la rivière', 'de hauts roseaux'],
     'pousser',
@@ -147,21 +166,45 @@ export const INVERSES_PIEGES: readonly PhraseVerbe[] = [
 /** Sujet éloigné du verbe : le mot le plus proche n'est pas celui qui commande. */
 export const ELOIGNES: readonly PhraseVerbe[] = [
   pv(['Les lampes de la grande salle', 'fort'], 'briller', BRILLER, ['pl', 'lampes'], ['salle', 'grande', 'fort']),
-  pv(['Le chien de mes voisins', 'sur le canapé'], 'dormir', DORMIR, ['sg', 'chien'], ['voisins', 'canapé', 'mes']),
-  pv(['La cage des oiseaux', 'au soleil'], 'briller', BRILLER, ['sg', 'cage'], ['oiseaux', 'soleil', 'des']),
-  pv(['Les fleurs de ce massif', 'très vite'], 'pousser', POUSSER, ['pl', 'fleurs'], ['massif', 'vite', 'ce']),
   pv(
-    ['Le capitaine des pompiers', 'vers la sortie'],
+    ['Le chien de mes gentils voisins', 'sur le canapé'],
+    'dormir',
+    DORMIR,
+    ['sg', 'chien'],
+    ['voisins', 'gentils', 'canapé'],
+  ),
+  pv(['La cage des oiseaux', 'au soleil'], 'briller', BRILLER, ['sg', 'cage'], ['oiseaux', 'soleil', 'des']),
+  pv(['Les fleurs de ce grand massif', 'très vite'], 'pousser', POUSSER, ['pl', 'fleurs'], ['massif', 'grand', 'vite']),
+  pv(
+    ['Le capitaine des jeunes pompiers', 'vers la sortie'],
     'courir',
     COURIR,
     ['sg', 'capitaine'],
-    ['pompiers', 'sortie', 'vers'],
+    ['pompiers', 'jeunes', 'sortie'],
   ),
   pv(['Les wagons du petit train', 'lentement'], 'rouler', ROULER, ['pl', 'wagons'], ['train', 'petit', 'lentement']),
-  pv(['La voix des enfants', 'dans le couloir'], 'chanter', CHANTER, ['sg', 'voix'], ['enfants', 'couloir', 'des']),
+  pv(
+    ['La voix des petits enfants', 'dans le couloir'],
+    'chanter',
+    CHANTER,
+    ['sg', 'voix'],
+    ['enfants', 'petits', 'couloir'],
+  ),
   pv(['Les feuilles du vieux chêne', 'sur l’eau'], 'flotter', FLOTTER, ['pl', 'feuilles'], ['chêne', 'vieux', 'eau']),
-  pv(['Les enfants de ma tante', 'chaque année'], 'grandir', GRANDIR, ['pl', 'enfants'], ['tante', 'année', 'ma']),
-  pv(['Le ballon des petits', 'par-dessus le mur'], 'passer', PASSER, ['sg', 'ballon'], ['petits', 'mur', 'des']),
+  pv(
+    ['Les enfants de ma jeune tante', 'chaque année'],
+    'grandir',
+    GRANDIR,
+    ['pl', 'enfants'],
+    ['tante', 'jeune', 'année'],
+  ),
+  pv(
+    ['Le ballon des petits', 'par-dessus le grand mur'],
+    'passer',
+    PASSER,
+    ['sg', 'ballon'],
+    ['petits', 'grand', 'mur'],
+  ),
 ];
 
 export const textePhrase = (p: PhraseVerbe, verbe: string): string => `${p.avant} ${verbe} ${p.apres}.`;
@@ -271,7 +314,7 @@ export const ATTRIBUTS_ELOIGNES: readonly AttributEloigne[] = [
   ae(g('La laine de ces moutons', 'f', 'sg', 'laine'), 'sembler', ADJ_PARTICULIERS.doux),
   ae(g('Les plumes de l’oiseau', 'f', 'pl', 'plumes'), 'être', ADJ_PARTICULIERS.léger),
   ae(g('Le père des jumelles', 'm', 'sg', 'père'), 'sembler', ADJ_PARTICULIERS.content),
-  ae(g('Les fleurs du talus', 'f', 'pl', 'fleurs'), 'devenir', ADJ_PARTICULIERS.beau),
+  ae(g('Les fleurs du pré', 'f', 'pl', 'fleurs'), 'devenir', ADJ_PARTICULIERS.beau),
   ae(g('Le toit des cabanes', 'm', 'sg', 'toit'), 'devenir', ADJ_PARTICULIERS.blanc),
   ae(g('La sœur de mes voisins', 'f', 'sg', 'sœur'), 'paraître', ADJ_PARTICULIERS.content),
   ae(g('Les gestes de la danseuse', 'm', 'pl', 'gestes'), 'rester', ADJ_PARTICULIERS.léger),
@@ -391,6 +434,8 @@ export interface Forme {
   readonly variante?: string;
   readonly genreOuNombre: 'pluriel' | 'féminin';
   readonly regle: string;
+  /** La même règle en quelques signes (explication de plusieurs mots à la fois). */
+  readonly fin: string;
   /** L'erreur la plus tentante. */
   readonly faux: string;
   readonly fait: string;
@@ -398,13 +443,17 @@ export interface Forme {
 
 const FAITS_FORMES: Fait[] = [];
 
+/** La règle en une phrase, puis en quelques signes. */
+type Regle = readonly [string, string];
+
 const atteste = (source: string, mot: string, citation: string): string => {
   const id = `forme-${mot}`;
   FAITS_FORMES.push({ id, source, citation });
   return id;
 };
 
-const plur = (base: string, formePlurielle: string, faux: string, regle: string, faitId: string): Forme => ({
+const plur = (base: string, formePlurielle: string, faux: string, [regle, fin]: Regle, faitId: string): Forme => ({
+  fin,
   base,
   forme: formePlurielle,
   genreOuNombre: 'pluriel',
@@ -413,7 +462,8 @@ const plur = (base: string, formePlurielle: string, faux: string, regle: string,
   fait: faitId,
 });
 
-const fem = (base: string, formeFeminine: string, faux: string, regle: string, faitId: string): Forme => ({
+const fem = (base: string, formeFeminine: string, faux: string, [regle, fin]: Regle, faitId: string): Forme => ({
+  fin,
   base,
   forme: formeFeminine,
   genreOuNombre: 'féminin',
@@ -430,11 +480,11 @@ const pluriel = (liste: typeof PLURIELS_AUX, base: string) => {
 
 const enAux = (base: string): Forme => {
   const x = pluriel(PLURIELS_AUX, base);
-  return plur(base, x.p, `${base}s`, 'Ici, -al devient **-aux**.', x.fait);
+  return plur(base, x.p, `${base}s`, ['Ici, -al devient **-aux**.', '-al → -aux'], x.fait);
 };
 const enX = (base: string): Forme => {
   const x = pluriel(PLURIELS_EAU, base);
-  return plur(base, x.p, `${base}s`, 'Ce nom en -eau ou -eu prend un **x**.', x.fait);
+  return plur(base, x.p, `${base}s`, ['Ce nom en -eau ou -eu prend un **x**.', 'ajoute x'], x.fait);
 };
 const enAls = (base: string): Forme => {
   const x = pluriel(PLURIELS_ALS, base);
@@ -442,15 +492,21 @@ const enAls = (base: string): Forme => {
     base,
     x.p,
     `${base.slice(0, -2)}aux`,
-    `« ${base} » est une exception en -al : il prend un **s**.`,
+    [`« ${base} » est une exception en -al : il prend un **s**.`, 'exception, ajoute s'],
     x.fait,
   );
 };
 const serieOu = (base: string): Forme => {
   const x = pluriel(PLURIELS_OU_X, base);
-  return plur(base, x.p, `${base}s`, `« ${base} » fait partie des sept noms en -ou qui prennent un **x**.`, x.fait);
+  return plur(
+    base,
+    x.p,
+    `${base}s`,
+    [`« ${base} » fait partie des sept noms en -ou qui prennent un **x**.`, 'ajoute x'],
+    x.fait,
+  );
 };
-const duCm1 = (base: string, faux: string, regle: string): Forme => {
+const duCm1 = (base: string, faux: string, regle: Regle): Forme => {
   const x = feminin(base);
   return fem(base, x.f, faux, regle, x.fait);
 };
@@ -467,50 +523,50 @@ export const PLURIELS_RARES: readonly Forme[] = [
     'travail',
     'travaux',
     'travails',
-    'Ici, -ail devient **-aux**.',
+    ['Ici, -ail devient **-aux**.', '-ail → -aux'],
     atteste('cnrtl-travail', 'travaux', 'Travaux d’aiguille, de dame.'),
   ),
   plur(
     'pneu',
     'pneus',
     'pneux',
-    '« pneu » est une exception en -eu : il prend un **s**.',
+    ['« pneu » est une exception en -eu : il prend un **s**.', 'exception, ajoute s'],
     atteste('cnrtl-pneu', 'pneus', 'train de pneus; métro à pneus'),
   ),
   plur(
     'bleu',
     'bleus',
     'bleux',
-    '« bleu » est une exception en -eu : il prend un **s**.',
+    ['« bleu » est une exception en -eu : il prend un **s**.', 'exception, ajoute s'],
     atteste('academie-bleu', 'bleus', 'Des yeux bleus.'),
   ),
 ];
 
 export const FEMININS_COURANTS: readonly Forme[] = [
-  duCm1('sportif', 'sportife', 'Ici, le -f devient **-ve**.'),
-  duCm1('vif', 'vife', 'Ici, le -f devient **-ve**.'),
-  duCm1('heureux', 'heureuxe', 'Ici, -eux devient **-euse**.'),
-  duCm1('léger', 'légere', 'Ici, -er devient **-ère**, avec un accent grave.'),
-  duCm1('directeur', 'directeuse', 'Ici, -teur devient **-trice**.'),
+  duCm1('sportif', 'sportife', ['Ici, le -f devient **-ve**.', '-f → -ve']),
+  duCm1('vif', 'vife', ['Ici, le -f devient **-ve**.', '-f → -ve']),
+  duCm1('heureux', 'heureuxe', ['Ici, -eux devient **-euse**.', '-eux → -euse']),
+  duCm1('léger', 'légere', ['Ici, -er devient **-ère**, avec un accent grave.', '-er → -ère']),
+  duCm1('directeur', 'directeuse', ['Ici, -teur devient **-trice**.', '-teur → -trice']),
   fem(
     'gros',
     'grosse',
     'grose',
-    'On double le s avant le e : **-sse**.',
+    ['On double le s avant le e : **-sse**.', '-s → -sse'],
     atteste('academie-gros', 'grosse', 'GROS, GROSSE'),
   ),
   fem(
     'long',
     'longue',
     'longe',
-    'On ajoute **-ue** pour garder le son du g.',
+    ['On ajoute **-ue** pour garder le son du g.', 'ajoute -ue'],
     atteste('academie-long', 'longue', 'LONG, LONGUE'),
   ),
   fem(
     'nouveau',
     'nouvelle',
     'nouveaue',
-    '-eau devient **-elle**.',
+    ['-eau devient **-elle**.', '-eau → -elle'],
     atteste(
       'academie-nouveau',
       'nouvelle',
@@ -520,34 +576,40 @@ export const FEMININS_COURANTS: readonly Forme[] = [
 ];
 
 export const FEMININS_RARES: readonly Forme[] = [
-  duCm1('blanc', 'blance', 'Ici, le féminin se termine par **-che**.'),
-  duCm1('doux', 'douse', '« doux » devient **douce**, avec un c.'),
-  duCm1('beau', 'beaue', '-eau devient **-elle**.'),
-  duCm1('vieux', 'vieuse', '« vieux » devient **vieille** : c’est à retenir.'),
+  duCm1('blanc', 'blance', ['Ici, le féminin se termine par **-che**.', '-c → -che']),
+  duCm1('doux', 'douse', ['« doux » devient **douce**, avec un c.', '-x → -ce']),
+  duCm1('beau', 'beaue', ['-eau devient **-elle**.', '-eau → -elle']),
+  duCm1('vieux', 'vieuse', ['« vieux » devient **vieille** : c’est à retenir.', 'à retenir']),
   {
     ...fem(
       'frais',
       'fraîche',
       'fraise',
-      '« frais » devient **fraîche** : c’est à retenir.',
+      ['« frais » devient **fraîche** : c’est à retenir.', 'à retenir'],
       atteste('academie-frais', 'fraîche', 'FRAIS, FRAÎCHE'),
     ),
     // Orthographe rectifiée de 1990.
     variante: 'fraiche',
   },
-  fem('sec', 'sèche', 'sèc', '« sec » devient **sèche**.', atteste('cnrtl-sec', 'seche', 'SEC, SÈCHE')),
+  fem(
+    'sec',
+    'sèche',
+    'sèc',
+    ['« sec » devient **sèche**.', '-ec → -èche'],
+    atteste('cnrtl-sec', 'seche', 'SEC, SÈCHE'),
+  ),
   fem(
     'public',
     'publique',
     'publice',
-    '-ic devient ici **-ique**.',
+    ['-ic devient ici **-ique**.', '-ic → -ique'],
     atteste('academie-public', 'publique', 'Soulager la misère publique.'),
   ),
   fem(
     'fou',
     'folle',
     'foue',
-    '« fou » devient **folle** : c’est à retenir.',
+    ['« fou » devient **folle** : c’est à retenir.', 'à retenir'],
     atteste(
       'academie-fou',
       'folle',
@@ -558,14 +620,14 @@ export const FEMININS_RARES: readonly Forme[] = [
     'jumeau',
     'jumelle',
     'jumeaue',
-    '-eau devient **-elle**.',
+    ['-eau devient **-elle**.', '-eau → -elle'],
     atteste('academie-jumeau', 'jumelle', 'C’est sa sœur jumelle.'),
   ),
   fem(
     'loup',
     'louve',
     'loupe',
-    '« loup » devient **louve** : c’est à retenir.',
+    ['« loup » devient **louve** : c’est à retenir.', 'à retenir'],
     atteste('academie-loup', 'louve', 'Le loup, la louve, les louveteaux.'),
   ),
 ];
@@ -603,7 +665,51 @@ export const formeParticuliere = (base: string): Forme => {
   return x;
 };
 
+// ───────────────────────── Sens des notions ─────────────────────────
+
+/** « Pourquoi l’apprendre ? » (docs/contenus/README.md §9) : une phrase par notion, avec sa citation. */
+export const SENS_ACCORDS_CM2 = {
+  sujetVerbe: {
+    type: 'usage',
+    text: 'Écrire souvent de petits textes t’entraîne à accorder le sujet et le verbe.',
+    source: PROGRAMME,
+    citation:
+      'Une pratique régulière de l’écrit court favorise un entraînement systématique et indispensable à l’application des règles d’accord entre sujet et verbe',
+  },
+  attribut: {
+    type: 'usage',
+    text: 'Quand tu corriges ton texte, tu vérifies surtout les accords, comme celui de l’attribut du sujet.',
+    source: PROGRAMME,
+    citation:
+      'Au cycle 3, la normalisation de son texte porte essentiellement sur l’accord dans le groupe nominal, l’accord du sujet avec le verbe et l’attribut du sujet.',
+  },
+  etre: {
+    type: 'savais-tu',
+    text: 'Le passé composé et le plus-que-parfait ont deux parties : un auxiliaire et un participe passé.',
+    source: PROGRAMME,
+    citation:
+      'Connaître la composition en deux parties (auxiliaire + participe passé) des temps composés (passé composé et plus-que-parfait)',
+  },
+  avoir: {
+    type: 'usage',
+    text: 'Tu étudies aussi la langue quand tu améliores les textes que tu écris.',
+    source: PROGRAMME,
+    citation:
+      'L’étude de la langue s’intègre aux activités de productions d’écrits : par exemple lors de gammes d’écriture, mais aussi lors des phases d’amélioration des textes.',
+  },
+  formes: {
+    type: 'usage',
+    text: 'Les marques du féminin te servent en orthographe, mais aussi pour étudier le vocabulaire.',
+    source: PROGRAMME,
+    citation:
+      'La connaissance et l’utilisation des marques du féminin sont consolidées dans le cadre de l’orthographe grammaticale, mais aussi dans l’étude du vocabulaire.',
+  },
+} as const satisfies Readonly<Record<string, Sens>>;
+
 // ───────────────────────── Faits et sources ─────────────────────────
+
+/** Faits du CM1 qui attestent les exemples du mémo des pluriels et féminins (jamais demandés ensuite). */
+export const FAITS_MEMO_FORMES: readonly string[] = ['serie-ou', 'feminin-lion', 'feminin-acteur'];
 
 /** Faits propres au CM2, plus ceux du CM1 qui attestent les formes reprises. */
 export const FAITS_ACCORDS_CM2: readonly Fait[] = [
@@ -613,6 +719,7 @@ export const FAITS_ACCORDS_CM2: readonly Fait[] = [
     [
       ...[...PLURIELS_COURANTS, ...PLURIELS_RARES, ...FEMININS_COURANTS, ...FEMININS_RARES].map((x) => x.fait),
       ...Object.values({ ...ADJ_REGULIERS, ...ADJ_PARTICULIERS }).map((a) => a.fait),
+      ...FAITS_MEMO_FORMES,
     ]
       .filter((id) => !FAITS_FORMES.some((f) => f.id === id))
       .map(faitAccord),

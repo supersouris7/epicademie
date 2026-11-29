@@ -80,11 +80,20 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'a3-if-present',
+  'a3-if-preterit',
+  'a3-wish-preterit',
+  'a3-wish-past-perfect',
   'a4-voc-ville',
   'a4-voc-technologie',
   'a4-voc-environnement',
   'a4-voc-metiers',
   'a4-reperes-axes',
+  'fcm2-accord-sujet-verbe',
+  'fcm2-accord-attribut',
+  'fcm2-participe-etre',
+  'fcm2-participe-avoir-cod',
+  'fcm2-pluriels-feminins',
   'fcm2-prepositions',
   'fcm2-conjonctions-subordination',
   'fcm2-pronoms-complements',
