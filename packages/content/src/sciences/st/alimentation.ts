@@ -18,16 +18,24 @@ const LEGUMES_SECS = ['des lentilles', 'des pois chiches', 'des haricots secs'];
 const niveau1 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 2);
   if (t === 0) {
-    const { answer, traps } = choice(rng, 'de l’eau', [
-      { label: rng.pick(SUCREES), why: 'C’est une boisson sucrée : on la limite. L’eau est la boisson recommandée.' },
-      { label: 'de la sauce', why: 'La sauce n’est pas une boisson. La boisson recommandée est l’eau.' },
-    ]);
+    const { answer, traps } = choice(
+      rng,
+      'de l’eau',
+      rng
+        .shuffle(SUCREES)
+        .slice(0, 2)
+        .map((label) => ({ label, why: 'C’est une boisson sucrée : on la limite. L’eau est la boisson recommandée.' })),
+    );
     return {
       prompt: 'Tu as soif. Quelle est la boisson recommandée ?',
       answer,
       traps,
       hint: 'Elle n’a ni sucre ni goût ajouté.',
-      steps: ['On cherche la boisson recommandée.', 'La réponse est **de l’eau**.'],
+      steps: [
+        'Pense à ce que tu bois quand tu as soif.',
+        'Écarte les boissons au goût sucré, comme le soda.',
+        'Choisis **de l’eau**.',
+      ],
       targetSeconds: 15,
     };
   }
@@ -42,36 +50,59 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'Cherche ce qui pousse sur une plante et se mange tel quel.',
-      steps: ['Les fruits et les légumes viennent de plantes.', `La réponse est **${bon}**.`],
+      steps: [
+        'Pense au potager et au verger.',
+        'Écarte les bonbons, les biscuits salés et la charcuterie.',
+        `Choisis **${bon}**.`,
+      ],
       targetSeconds: 15,
     };
   }
   const bon = 'se brosser les dents';
   const { answer, traps } = choice(rng, bon, [
-    { label: 'grignoter toute la nuit', why: 'La nuit sert à dormir. Se brosser les dents protège ta santé.' },
-    { label: 'boire du soda au lit', why: 'Le soda est une boisson sucrée : on la limite.' },
+    {
+      label: 'se coucher sans se brosser les dents',
+      why: 'Le brossage des dents est une règle d’hygiène. On ne le saute pas le soir.',
+    },
+    { label: 'boire un soda juste avant de dormir', why: 'Le soda est une boisson sucrée : on la limite.' },
   ]);
   return {
     prompt: 'Quel geste d’hygiène est bon pour ta santé ?',
     answer,
     traps,
     hint: 'Pense à ce que tu fais devant le lavabo.',
-    steps: ['On cherche un geste d’hygiène.', `La réponse est **${bon}**.`],
+    steps: [
+      'Pense aux gestes qui gardent ton corps propre.',
+      'Cherche celui qui s’occupe de tes dents, devant le lavabo.',
+      `Choisis **${bon}**.`,
+    ],
     targetSeconds: 15,
   };
 };
 
 const GROUPES = [
-  { nom: 'boisson sucrée', exemples: SUCREES, why: 'Cette boisson a un goût sucré : on la limite.' },
+  {
+    nom: 'boisson sucrée',
+    exemples: SUCREES,
+    court: 'Une boisson au goût sucré est une boisson sucrée.',
+    why: 'Cette boisson a un goût sucré : on la limite.',
+  },
   {
     nom: 'légume sec',
     exemples: LEGUMES_SECS,
+    court: 'Les lentilles sont des graines : des légumes secs.',
     why: 'Les légumes secs sont des graines comme les lentilles. Les repères les comptent à part des fruits et légumes.',
   },
-  { nom: 'produit salé', exemples: SALES, why: 'C’est un produit à limiter, comme les autres produits salés.' },
+  {
+    nom: 'produit salé',
+    exemples: SALES,
+    court: 'La charcuterie et les biscuits apéritifs sont salés.',
+    why: 'C’est un produit à limiter, comme les autres produits salés.',
+  },
   {
     nom: 'fruit ou légume',
     exemples: FRUITS_LEGUMES,
+    court: 'La pomme et la carotte sont des fruits ou légumes.',
     why: 'C’est un fruit ou un légume, comme la pomme ou la carotte.',
   },
 ] as const;
@@ -87,7 +118,12 @@ const niveau2 = (rng: Rng): QuestionDraft => {
         .join(', ')}.`,
       answer: association(rng, paires),
       hint: 'Pose-toi la question : est-ce que ça se boit ? Est-ce salé ? Est-ce une graine ?',
-      steps: ['On regarde chaque exemple.', trois.map((g) => g.why).join(' '), 'Chaque exemple a **sa** famille.'],
+      steps: [
+        'Regarde chaque exemple, un par un.',
+        'Demande-toi : est-ce que ça se boit, est-ce salé, est-ce une graine ?',
+        'Commence par l’exemple le plus facile à classer.',
+        `Associe : **${paires.map((p) => `${p[0]} → ${p[1]}`).join(' ; ')}**.`,
+      ],
       targetSeconds: 50,
     };
   }
@@ -104,7 +140,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Élimine d’abord ce que tu reconnais dans une autre famille.',
-    steps: ['On cherche l’exemple de la bonne famille.', g.why, `La réponse est **${bon}**.`],
+    steps: [`Pense à la famille « ${g.nom} ».`, `Retiens ceci. ${g.court}`, `Choisis **${bon}**.`],
     targetSeconds: 30,
   };
 };
@@ -114,6 +150,7 @@ const REPERES = [
     q: `${ADULTES} combien de fruits et légumes faut-il manger au moins par jour ? Écris le nombre.`,
     bon: ['5', 'cinq'],
     mot: '5',
+    bulle: 'Compte fruits et légumes ensemble, sur toute une journée.',
     pieges: [
       ['1', 'Un seul ne suffit pas : le repère est d’au moins 5 par jour.'],
       ['2', 'Deux fruits ne suffisent pas : on compte aussi les légumes, au moins 5 en tout.'],
@@ -123,6 +160,7 @@ const REPERES = [
     q: 'De 6 à 17 ans, combien d’heures d’activité physique faut-il faire au moins par jour ? Écris le nombre.',
     bon: ['1', 'une', 'un', '1 heure', 'une heure', '1h', '1 h'],
     mot: '1',
+    bulle: 'Cherche le temps pour bouger chaque jour, en heures.',
     pieges: [
       ['0', 'Il faut bouger chaque jour.'],
       ['30', 'Attention à l’unité : on demande des heures, pas des minutes.'],
@@ -133,6 +171,7 @@ const REPERES = [
     q: 'De 6 à 17 ans, le temps d’écran pour les loisirs se limite à combien d’heures par jour ? Écris le nombre.',
     bon: ['2', 'deux', '2 heures', 'deux heures', '2h', '2 h'],
     mot: '2',
+    bulle: 'Cherche la limite d’écran pour les loisirs, en heures.',
     pieges: [
       ['5', 'C’est trop. La limite de loisir est de 2 heures par jour.'],
       ['10', 'C’est beaucoup trop. La limite de loisir est de 2 heures par jour.'],
@@ -142,6 +181,7 @@ const REPERES = [
     q: `${ADULTES} combien de fois par semaine, au moins, faut-il manger des légumes secs ? Écris le nombre.`,
     bon: ['2', 'deux', '2 fois', 'deux fois'],
     mot: '2',
+    bulle: 'Pense aux lentilles : compte les fois par semaine.',
     pieges: [
       ['0', 'Les légumes secs sont à mettre au menu chaque semaine.'],
       ['5', 'Le repère de 5 concerne les fruits et légumes, chaque jour.'],
@@ -159,7 +199,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'Rappelle-toi les nombres du mémo. Vérifie l’unité demandée.',
-      steps: ['On cherche le repère chiffré.', `La réponse est **${r.mot}**.`],
+      steps: ['Repère le sujet de la question.', `Rappelle-toi le mémo. ${r.bulle}`, `Écris **${r.mot}**.`],
       targetSeconds: 35,
     };
   }
@@ -179,9 +219,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     },
     hint: 'Le premier mot est la boisson recommandée. Ensuite : changer souvent d’aliments.',
     steps: [
-      'L’eau est la boisson recommandée.',
-      'Changer souvent d’aliments, c’est la variété.',
-      'Réponses : **eau** et **variété**.',
+      'Pense à la boisson recommandée : l’eau.',
+      'Retiens que changer souvent d’aliments, c’est la variété.',
+      'Complète avec **eau** et **variété**.',
     ],
     targetSeconds: 40,
   };
@@ -201,29 +241,46 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         ['bouger, de 6 à 17 ans', 'au moins 1 heure par jour'],
       ]),
       hint: 'Commence par la boisson, puis repère les mots « jour » et « semaine ».',
-      steps: ['Chaque repère a un conseil précis.', 'Chaque repère est relié à **son** conseil.'],
+      steps: [
+        'Commence par les boissons : l’eau et les boissons sucrées.',
+        'Compare ensuite les mots « jour » et « semaine ».',
+        'Associe : **fruits et légumes → 5 par jour ; légumes secs → 2 par semaine ; bouger → 1 heure**.',
+        'Termine : **l’eau → seule recommandée ; boissons sucrées → à limiter**.',
+      ],
       targetSeconds: 60,
     };
   }
   if (t === 1) {
     const jus = rng.pick(SUCREES.filter((x) => x !== 'un soda'));
-    const bon = 'une boisson sucrée';
-    const { answer, traps } = choice(rng, bon, [
-      {
-        label: 'de l’eau, à volonté',
-        why: 'Santé publique France compte cette boisson parmi les boissons sucrées : ce n’est pas de l’eau.',
-      },
-      { label: 'un fruit entier', why: 'Boire n’est pas croquer un fruit entier.' },
-      { label: 'un légume sec', why: 'Un légume sec est une graine, comme la lentille.' },
-    ]);
+    const { answer, traps } = saisie(
+      [
+        'boisson sucrée',
+        'boissons sucrées',
+        'une boisson sucrée',
+        'des boissons sucrées',
+        'les boissons sucrées',
+        'la boisson sucrée',
+        'boisson sucree',
+        'boissons sucrees',
+        'sucrée',
+        'sucrées',
+        'sucree',
+      ],
+      [
+        ['eau', 'Pour Santé publique France, ce n’est pas de l’eau : cette boisson a un goût sucré.'],
+        ['fruit', 'Boire n’est pas croquer un fruit entier. Pense au goût de ce que tu bois.'],
+        ['boisson', 'Précise la famille : quel goût a cette boisson ?'],
+      ],
+    );
     return {
-      prompt: `Piège possible ! Dans quelle famille faut-il ranger ${jus} ?`,
+      prompt: `Piège possible ! Pour Santé publique France, dans quelle famille ranger ${jus} ? Écris deux mots.`,
       answer,
       traps,
-      hint: 'Pense au goût de cette boisson, pas à son nom.',
+      hint: 'Quel goût a ce que tu bois ? Dis la famille en deux mots.',
       steps: [
-        'Jus de fruits, sirops, eaux aromatisées et boissons énergisantes sont des boissons sucrées.',
-        `La réponse est **${bon}**.`,
+        'Pense au goût de cette boisson, pas à son nom.',
+        'Compare avec le soda : jus et sirops sont rangés avec lui.',
+        'Écris **boisson sucrée**.',
       ],
       targetSeconds: 35,
     };
@@ -236,7 +293,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       q: `${ADULTES} il faut au moins 5 fruits et légumes par jour. Un adulte en a déjà mangé ${fruits}. Combien lui en manque-t-il au minimum ? Écris le nombre.`,
       accepte: [String(5 - fruits)],
       mot: String(5 - fruits),
-      explication: `Le repère est 5. On calcule 5 − ${fruits}.`,
+      bulle: `Calcule 5 − ${fruits} avec le repère de 5.`,
       pieges: [
         ['5', 'C’est le repère entier. Retire ce qui est déjà mangé.'],
         [String(fruits), 'C’est ce qui est déjà mangé. On cherche ce qui manque.'],
@@ -246,7 +303,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       q: `Zoé a 10 ans. Aujourd’hui, elle a fait ${velo} minutes de vélo et ${jeu} minutes de jeu de ballon. Combien de minutes lui manque-t-il pour atteindre le repère d’activité physique ? Écris le nombre.`,
       accepte: [String(60 - velo - jeu), `${60 - velo - jeu} minutes`, `${60 - velo - jeu} min`],
       mot: `${60 - velo - jeu} minutes`,
-      explication: `Le repère est 1 heure, soit 60 minutes. On calcule 60 − ${velo} − ${jeu}.`,
+      bulle: `Calcule 60 − ${velo} − ${jeu}, car 1 heure fait 60 minutes.`,
       pieges: [
         [String(velo + jeu), 'C’est ce qu’elle a déjà fait. On cherche ce qui manque pour 60 minutes.'],
         [String(60 - velo), 'Tu as oublié le jeu de ballon : il compte aussi.'],
@@ -254,7 +311,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ],
     },
     {
-      q: 'Les lentilles, les pois chiches et les haricots secs forment quelle famille d’aliments ? Écris deux mots.',
+      q: 'Quel nom en deux mots réunit les lentilles et les pois chiches ? Écris-le.',
       accepte: [
         'légumes secs',
         'les légumes secs',
@@ -267,10 +324,12 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         'legumineuses',
       ],
       mot: 'les légumes secs',
-      explication: 'Les repères les citent à part des fruits et légumes.',
+      bulle: 'Pense aux graines que les repères comptent à part.',
       pieges: [
         ['fruits', 'Ce sont des graines sèches, pas des fruits du verger.'],
         ['légumes verts', 'Les lentilles sont des graines sèches : on les range à part.'],
+        ['graines sèches', 'Ce sont bien des graines. Cherche le nom écrit dans les repères du mémo.'],
+        ['féculents', 'Cherche le nom en deux mots écrit dans les repères du mémo.'],
       ],
     },
   ]);
@@ -283,7 +342,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Rappelle-toi le repère du mémo, puis compare-le avec ce qui est écrit.',
-    steps: ['On cherche le repère utile.', r.explication, `La réponse est **${r.mot}**.`],
+    steps: ['Repère ce que l’on te demande.', `Utilise le repère du mémo. ${r.bulle}`, `Écris **${r.mot}**.`],
     targetSeconds: 45,
   };
 };
@@ -382,9 +441,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         traps,
         hint: 'Convertis d’abord le repère en minutes, puis compare avec la journée.',
         steps: [
-          'Le repère : au moins 1 heure par jour, soit 60 minutes.',
-          `On calcule 60 − ${j.activite}.`,
-          `Il manque **${manque}** minutes.`,
+          'Retiens le repère : au moins 1 heure par jour, soit 60 minutes.',
+          `Calcule 60 − ${j.activite} avec le temps à vélo.`,
+          `Écris **${manque}** : ce sont les minutes qui manquent.`,
         ],
         targetSeconds: 70,
       };
@@ -411,9 +470,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       traps,
       hint: 'Vérifie les deux repères, un par un, pour chaque proposition.',
       steps: [
-        'Repères : au moins 1 heure d’activité, au plus 2 heures d’écran de loisir.',
-        `Il manque ${manque} minutes, et ${j.ecran} heures dépassent 2 heures.`,
-        `Réponse : **${bon}**.`,
+        'Retiens : au moins 1 heure d’activité, au plus 2 heures d’écran.',
+        `Compare : il manque ${manque} minutes, et ${j.ecran} heures dépassent 2.`,
+        `Choisis : **${bon}**.`,
       ],
       targetSeconds: 75,
     };
@@ -448,9 +507,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       traps,
       hint: 'Compte les fruits et légumes écrits, sans les légumes secs ni les boissons.',
       steps: [
-        `On trouve ${a.fruits} fruits et légumes dans la journée.`,
-        `Il en faut au moins 5 : il en manque ${manque}.`,
-        `Réponse : **${bon}**.`,
+        `Compte les fruits et légumes écrits : tu en trouves ${a.fruits}.`,
+        `Calcule : il en faut au moins 5, il en manque ${manque}.`,
+        `Choisis : **${bon}**.`,
       ],
       targetSeconds: 80,
     };
@@ -464,9 +523,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Repère chaque boisson sucrée de la journée, du matin au soir.',
     steps: [
-      'On repère chaque boisson de la journée, puis celles qui sont sucrées.',
-      'On remplace toutes les boissons sucrées par de l’eau.',
-      `Réponse : **${bon}**.`,
+      'Repère chaque boisson de la journée, puis celles qui sont sucrées.',
+      'Remplace toutes les boissons sucrées par de l’eau.',
+      `Choisis : **${bon}**.`,
     ],
     targetSeconds: 70,
   };
@@ -478,11 +537,21 @@ export const alimentation: Skill = {
   id: 'vcm2-alimentation',
   title: 'Bien manger et bouger',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'usage',
+      text: 'L’équilibre alimentaire et le brossage des dents sont de bons réflexes pour ta santé.',
+      source: PROGRAMME,
+      citation:
+        'comportements alimentaires et règles d’hygiène favorables à la santé (équilibre alimentaire, qualité sanitaire des aliments, brossage des dents, etc.)',
+    },
+  ],
   lesson: {
     memo: [
-      'Une **alimentation variée** aide ta santé. Repères pour les adultes : au moins 5 fruits et légumes par jour, des **légumes secs** 2 fois par semaine. Bois de l’eau et limite chaque **boisson sucrée**.',
-      'De 6 à 17 ans : au moins 1 heure d’**activité physique** par jour, et 2 heures d’écran de loisir au plus. Et brosse-toi les dents !',
+      'Pour les adultes : au moins 5 fruits et légumes par jour, des **légumes secs** 2 fois par semaine.',
+      'Vise une **alimentation variée**, bois de l’eau et limite chaque **boisson sucrée**.',
+      'De 6 à 17 ans : 1 heure d’**activité physique** au moins, 2 heures d’écran de loisir au plus ; brosse-toi les dents.',
     ],
     source: `${PROGRAMME} : « Citer quelques comportements alimentaires et règles d’hygiène favorables à la santé (équilibre alimentaire, qualité sanitaire des aliments, brossage des dents, etc.) ». Santé publique France (repères pour les adultes) : « L’eau est la seule boisson recommandée » ; (6 à 17 ans) : « pratiquer au moins une heure par jour d’activité physique ».`,
     sources: [PROGRAMME, 'spf-alimentation-2019', 'spf-activite-physique-2017'],

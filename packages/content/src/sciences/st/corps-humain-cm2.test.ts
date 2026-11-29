@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../../glossaires.ts';
+import { analyzeSkill } from '../../lisibilite.ts';
 import { createRng } from '../../rng.ts';
+import { sensIssues } from '../../sens.ts';
 import { getSource } from '../../sources.ts';
 import type { Level, Question, Skill } from '../../types.ts';
 import { validateVariants } from '../../validate.ts';
@@ -150,5 +152,60 @@ describe('sciences CM2 : « Le corps humain »', () => {
     const alimentation = notions.find((s) => s.id === 'vcm2-alimentation')!;
     for (const q of tirages(alimentation, 2))
       if (q.prompt.includes('« fruit ou légume »')) expect(JSON.stringify(q.answer)).not.toContain('jus de fruits');
+  });
+
+  it('repasse : aucun indice du détecteur, un sens cité et la version 2', () => {
+    for (const s of notions) {
+      expect(analyzeSkill(s, chapitre!).counts, s.id).toEqual({});
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens?.length, s.id).toBe(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      for (const sens of s.sens ?? [])
+        expect(
+          FAITS.some((f) => f.citation.includes(sens.citation)),
+          s.id,
+        ).toBe(true);
+    }
+  });
+
+  it('repasse : la dernière bulle donne en gras la réponse écrite ou choisie', () => {
+    for (const s of notions)
+      for (const q of toutes(s)) {
+        const fin = q.steps.at(-1) ?? '';
+        expect(fin, q.prompt).toMatch(/\*\*.+\*\*/);
+        if (q.answer.kind === 'choice') expect(fin, q.prompt).toContain(q.answer.options[q.answer.correct]!);
+      }
+  });
+
+  it('repasse : les bulles d’une association donnent chaque paire en gras', () => {
+    for (const s of notions)
+      for (const q of toutes(s)) {
+        if (q.answer.kind !== 'match') continue;
+        const gras = q.steps.flatMap((b) => b.match(/\*\*.+?\*\*/g) ?? []).join(' ');
+        expect(gras.split('→').length - 1, q.prompt).toBe(q.answer.left.length);
+      }
+  });
+
+  it('repasse : l’indice ne souffle ni la réponse écrite ni ses premières lettres', () => {
+    for (const s of notions)
+      for (const q of toutes(s)) {
+        expect(q.hint, q.prompt).not.toMatch(/commence par (la lettre )?«/);
+        if (q.answer.kind !== 'text') continue;
+        for (const mot of q.answer.accepted.filter((m) => m.length > 3))
+          expect(q.hint.toLowerCase(), `${q.prompt} ${mot}`).not.toContain(mot.toLowerCase());
+      }
+  });
+
+  it('repasse : circulation, les niveaux 4 et 5 demandent d’écrire un vaisseau', () => {
+    const circulation = notion('vcm2-circulation');
+    expect(tirages(circulation, 4).every((q) => q.answer.kind !== 'choice')).toBe(true);
+    for (const q of tirages(circulation, 5))
+      expect(q.answer.kind, q.prompt).toBe(/ligne [2-5] \?/.test(q.prompt) ? 'text' : 'choice');
+  });
+
+  it('repasse : alimentation niveau 4, la famille des boissons sucrées s’écrit', () => {
+    const familles = tirages(notion('vcm2-alimentation'), 4).filter((q) => q.prompt.includes('quelle famille ranger'));
+    expect(familles.length).toBeGreaterThan(0);
+    for (const q of familles) expect(accepte(q)).toContain('boisson sucrée');
   });
 });
