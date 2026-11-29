@@ -11,6 +11,11 @@ const assemblee = (quote: string) => ({ source: 'an-vote-femmes', who: 'L’Asse
 
 export const PREUVES = {
   // 1892 : la République fête ses cent ans
+  republique1792: {
+    source: 'eduscol-cm1-revolution-empire',
+    who: 'La ressource d’Éduscol sur la Révolution et l’Empire',
+    quote: 'La Première République est mise en place en septembre 1792',
+  },
   revolution: programme('De l’année 1789 à l’exécution du roi : Louis XVI, la Révolution, la Nation'),
   cent: programme('1892 : la République fête ses cent ans'),
   experiences: programme(
@@ -92,5 +97,9 @@ export const PREUVES = {
   ),
   municipales1945: assemblee('29 avril -13 mai 1945 Premier vote des femmes aux élections municipales'),
   national1945: assemblee('21 octobre 1945 Premier vote des femmes dans un scrutin national'),
+  campagnes: senat(
+    'senat-femmes-expression',
+    'Elle mène des campagnes très énergiques en faveur du vote des femmes : pétitions, articles de presse',
+  ),
   combats: emc('montrer que l’égalité des droits entre les femmes et les hommes est le résultat de combats'),
 } satisfies Record<string, Preuve & { readonly source: string }>;
