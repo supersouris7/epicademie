@@ -240,6 +240,10 @@ describe('anglais 6e : le présent simple', () => {
     expect(columns.size).toBe(2);
   });
 
+  it('questions à ranger : jamais « phone », dont sujet et complément s’échangent', () => {
+    for (const q of questions('a6-present-questions', 3)) expect(q.prompt).not.toContain('« phone »');
+  });
+
   it('have got et variantes d’écriture acceptées', () => {
     const no = find('a6-present-negation', 4, '« Tom has a music lesson');
     for (const t of ['Tom hasn’t got a music lesson on Mondays.', 'Tom has not got a music lesson on Mondays'])

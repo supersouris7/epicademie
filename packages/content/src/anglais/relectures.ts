@@ -231,4 +231,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a3-be-able-to', version: 1, lot: 'an-3e-03', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a3-be-allowed-to', version: 1, lot: 'an-3e-03', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a3-must-have-to', version: 1, lot: 'an-3e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a6-present-affirmatif', version: 2, lot: 'rp-an-6e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a6-present-3e-personne', version: 3, lot: 'rp-an-6e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a6-present-negation', version: 2, lot: 'rp-an-6e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a6-present-questions', version: 2, lot: 'rp-an-6e-01', date: '2026-11-29', verdict: 'ok' },
 ];

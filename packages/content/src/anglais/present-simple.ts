@@ -280,7 +280,7 @@ function affirmativeMessages(rng: Rng): QuestionDraft {
       `Cherche la phrase écrite dans les deux messages : « I ${shared.base} ${rest(shared)} ».`,
       `Remplace les deux prénoms par they : garde la base **${shared.base}**.`,
       `Passe à ${a.pronoun} pour la phrase écrite par ${a.text} seulement : ${change(onlyA)}.`,
-      `Écris : **${shared.base} ${rest(shared)}**, puis **${onlyA.s}**.`,
+      `Complète : **${shared.base}**, puis **${rest(shared)}**, puis **${onlyA.s}**.`,
     ],
   };
 }
@@ -427,7 +427,11 @@ const thirdPerson: Skill = {
     sources: ['anglais-college-2025', 'bc-present-simple', 'bc-present-simple-a1'],
   },
   sens: [
-    sens('usage', 'Pour parler d’une autre personne, on ajoute -s au verbe : She works in London.', 'troisieme-s'),
+    sens(
+      'usage',
+      'Pour dire ce que fait quelqu’un avec he ou she, on ajoute -s au verbe : She works in London.',
+      'troisieme-s',
+    ),
   ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return thirdSpot(rng);
@@ -644,7 +648,7 @@ function questionRecognise(rng: Rng): QuestionDraft {
       hint: 'Qui répond, ou de qui parle-t-on ? La réponse reprend ce sujet sous forme de pronom.',
       steps: [
         'Regarde le sujet de chaque question.',
-        'Cherche le pronom de la réponse : à « you » correspond I.',
+        `Trouve le pronom de réponse : ${people.map((p) => `${p.s.mid} → ${p.reply.split(' ')[1]}`).join(', ')}.`,
         'Garde ensuite do ou does, comme dans la question.',
         `Associe : **${people.map((p) => `${p.s.mid} → ${p.reply.replace(/\.$/, '')}`).join(' ; ')}**`,
       ],
@@ -670,7 +674,8 @@ function questionRecognise(rng: Rng): QuestionDraft {
 function questionOrder(rng: Rng): QuestionDraft {
   const s = rng.pick(ASKABLE);
   // « do » est écarté : il ferait doublon avec « Do » parmi les mots à ranger.
-  const v = rng.pick(DIRECT.filter((x) => x.base !== 'do'));
+  // « phone » aussi : « Does Grandma phone my sister…? » serait une seconde question juste.
+  const v = rng.pick(DIRECT.filter((x) => x.base !== 'do' && x.base !== 'phone'));
   const words = [cap(doFor(s)), s.mid, v.base, v.obj, v.time];
   const items = shuffledOther(rng, words);
   return {
@@ -816,7 +821,7 @@ function questionInterview(rng: Rng): QuestionDraft {
     steps: [
       `Commence chaque question par **Does** : tu parles d’une seule personne.`,
       `Écris ensuite la base du verbe : « ${second.v.fr} » se dit **${second.v.base}**.`,
-      `Cherche les deux activités chez ${kid.text} : avec « don’t », réponds No, sinon Yes.`,
+      `Cherche chez ${kid.text} : « don’t » donne No, doesn’t ; sinon Yes, does.`,
       `Complète : **Does, ${word(first.does)}, ${reply(first.does)[0]} ; Does, ${second.v.base}, ${word(second.does)}, ${reply(second.does)[0]}**`,
     ],
   };
