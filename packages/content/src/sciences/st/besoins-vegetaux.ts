@@ -72,7 +72,9 @@ const SABLE = 'le même sable lavé, sans sels minéraux';
 const support = (b: Besoin, ...autres: readonly Besoin[]) => {
   if (b === 'sels') return ` Chaque pot contient ${SABLE}.`;
   // Sels changés dans un autre pot seulement : le témoin doit en recevoir.
-  return autres.includes('sels') ? ` Chaque pot contient ${SABLE}. Sinon, l’eau contient des sels minéraux.` : '';
+  return autres.includes('sels')
+    ? ` Chaque pot contient ${SABLE}. Dans les autres pots, l’eau contient des sels minéraux.`
+    : '';
 };
 
 /** « Soleil » au lieu de « lumière » : erreur fréquente, expliquée. */
@@ -109,6 +111,9 @@ const qcmBesoin = (rng: Rng, b: Besoin, prompt: string, avecIntrus: boolean): Qu
   };
 };
 
+/** Scènes qui ne nomment pas le manque : pour les questions qui demandent de le trouver. */
+const scenesMuettes = (b: Besoin) => BESOINS[b].scenes.filter((s) => b !== 'sels' || !s.includes('sels minéraux'));
+
 const niveau1 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 3) === 0) {
     const { answer, traps: tr } = choice(rng, 'les racines', [
@@ -135,7 +140,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     };
   }
   const b = rng.pick(CLES);
-  return qcmBesoin(rng, b, `${rng.pick(BESOINS[b].scenes)} De quoi la plante manque-t-elle ?`, false);
+  return qcmBesoin(rng, b, `${rng.pick(scenesMuettes(b))} De quoi la plante manque-t-elle ?`, false);
 };
 
 const experience = (b: Besoin) =>
@@ -212,8 +217,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     ...soleil(b),
   ]);
   return {
-    // En saisie, la scène ne doit pas écrire la réponse.
-    prompt: `${rng.pick(BESOINS[b].scenes.filter((s) => !s.includes('sels minéraux') || b !== 'sels'))} Écris ce qui manque à la plante.`,
+    prompt: `${rng.pick(scenesMuettes(b))} Écris ce qui manque à la plante.`,
     answer,
     traps: tr,
     hint: 'Pense aux trois besoins du mémo.',

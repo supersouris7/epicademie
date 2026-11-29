@@ -71,4 +71,36 @@ describe('sciences CM1 « Le vivant » : repasse', () => {
         for (const mot of q.answer.accepted) expect(q.prompt.toLowerCase()).not.toMatch(new RegExp(`\\b${mot}\\b`));
       }
   });
+
+  it('classer : une case demandée « au pluriel » refuse le singulier', () => {
+    for (const q of tirages('vcm1-classer', 4)) {
+      if (q.answer.kind !== 'cloze') continue;
+      const blank = q.answer.blanks[0];
+      if (blank?.mode !== 'text') throw new Error(q.prompt);
+      expect(blank.accepted.length).toBeGreaterThan(0);
+      for (const mot of blank.accepted) expect(mot).toMatch(/^(?!une? ).*[sx]$/);
+    }
+  });
+
+  it('besoins des végétaux : au niveau 1, l’énoncé ne nomme pas le manque en sels', () => {
+    for (const q of tirages('vcm1-besoins-vegetaux', 1)) expect(q.prompt).not.toContain('sans sels minéraux');
+  });
+
+  it('les animaux : au niveau 4, aucune réponse à recopier dans l’énoncé', () => {
+    for (const q of tirages('vcm1-besoins-animaux', 4)) {
+      expect(['number', 'order']).toContain(q.answer.kind);
+      if (q.answer.kind === 'number') expect(q.prompt).not.toMatch(/\d/);
+    }
+  });
+
+  it('les animaux : au niveau 2, aucune flèche piège n’est vraie dans une autre chaîne', () => {
+    const repas = new Set<string>();
+    for (const q of tirages('vcm1-besoins-animaux', 2))
+      if (q.answer.kind === 'choice') repas.add(q.answer.options[q.answer.correct] ?? '');
+    for (const q of tirages('vcm1-besoins-animaux', 2)) {
+      if (q.answer.kind !== 'choice') continue;
+      const { options, correct } = q.answer;
+      for (const [i, piege] of options.entries()) if (i !== correct) expect(repas, q.prompt).not.toContain(piege);
+    }
+  });
 });

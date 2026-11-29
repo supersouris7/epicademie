@@ -104,6 +104,9 @@ const ANIMAUX: readonly Animal[] = [
   { nom: 'l’escargot', groupe: 'mollusque', fiche: 'Il a un corps mou et une coquille.', leurre: 'insecte' },
 ];
 
+/** Formes au pluriel seulement : la case dont la consigne dit « au pluriel » refuse le singulier. */
+const pluriels = (g: Groupe) => GROUPES[g].accepte.filter((m) => !/^une? /.test(m) && /[sx]$/.test(m));
+
 const pourquoi = (a: Animal) =>
   `${maj(a.nom)} se range dans ${GROUPES[a.groupe].nom} : on regarde ce que l’animal possède (${GROUPES[a.groupe].attribut}).`;
 
@@ -218,7 +221,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         rng,
         cinq.map((a) => [maj(a.nom), GROUPES[a.groupe].nom] as const),
       ),
-      hint: 'Imagine le corps de chaque animal et compte ses pattes.',
+      hint: 'Pense à ce que chaque animal possède sur son corps ou dedans.',
       steps: [
         'Prends un animal à la fois.',
         'Imagine ce qu’il porte sur son corps, pas son lieu de vie.',
@@ -235,7 +238,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       kind: 'cloze',
       parts: ['Son groupe (au pluriel) : les ', '. C’est un animal ', ' (vertébré ou invertébré).'],
       blanks: [
-        { mode: 'text', accepted: [GROUPES[a.groupe].nom.replace('les ', ''), ...GROUPES[a.groupe].accepte] },
+        { mode: 'text', accepted: pluriels(a.groupe) },
         { mode: 'text', accepted: vertebre ? ['vertébré', 'vertebre'] : ['invertébré', 'invertebre'] },
       ],
     },
@@ -306,8 +309,14 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   if (t === 2) {
     const { answer, traps: tr } = choice(rng, m2.nom, [
       { label: oiseau.nom, why: `${maj(oiseau.nom)} partage la boîte des vertébrés, mais pas celle des mammifères.` },
-      { label: insecte.nom, why: `${maj(insecte.nom)} est un invertébré : peu de boîtes en commun.` },
-      { label: mou.nom, why: `${maj(mou.nom)} est un invertébré : peu de boîtes en commun.` },
+      {
+        label: insecte.nom,
+        why: `${maj(insecte.nom)} est un invertébré : avec ${m1.nom}, il ne partage que la grande boîte des animaux.`,
+      },
+      {
+        label: mou.nom,
+        why: `${maj(mou.nom)} est un invertébré : avec ${m1.nom}, il ne partage que la grande boîte des animaux.`,
+      },
     ]);
     return {
       prompt: `Lis les fiches (${noms}). Qui est le plus proche parent de ${m1.nom} ?`,
@@ -352,7 +361,7 @@ export const classer: Skill = {
     memo: [
       'Pour **classer**, regarde ce que l’animal **possède** : plumes → oiseau ; **mamelles** → mammifère.',
       'Six pattes → insecte ; huit pattes sans antennes → **arachnide** ; corps mou → **mollusque** ; peau nue → **batracien** ; nageoires et vertèbres → poisson.',
-      'Les **groupes emboîtés** sont comme des boîtes : les **vertébrés** contiennent les mammifères.',
+      'Les **groupes emboîtés** sont comme des boîtes : les **vertébrés** contiennent mammifères, oiseaux, poissons et batraciens.',
     ],
     source: `${PROGRAMME_2026} : « Réaliser une classification en groupes emboités à partir d’un petit nombre d’espèces possédant des attributs identifiés, puis en déduire les liens de parenté » ; attributs des groupes et des espèces : Trésor de la langue française (CNRTL).`,
     sources: [
@@ -383,10 +392,10 @@ export const classer: Skill = {
   sens: [
     {
       type: 'usage',
-      text: 'Classer permet de ranger en groupes l’immense diversité des êtres vivants de la Terre.',
+      text: 'Devant plusieurs animaux, les groupes emboîtés t’aident à trouver qui est plus proche parent de qui.',
       source: PROGRAMME_2026,
       citation:
-        'La classification des êtres vivants permet d’organiser sous forme de groupes la grande diversité des formes de vie sur Terre',
+        'À partir d’une classification en groupes emboités, l’élève déduit des liens de parenté (« qui est plus proche de qui ? »)',
     },
   ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),

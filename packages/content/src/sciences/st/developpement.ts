@@ -50,28 +50,28 @@ const MOTS: readonly Mot[] = [
     accepte: ['larve', 'la larve', 'une larve'],
     sens: 'la première forme de certains animaux, avant l’adulte',
     court: 'forme avant l’adulte',
-    scene: 'Le têtard est la première forme de la grenouille, avant l’adulte.',
+    scene: 'Qu’est-ce que le têtard, qui n’est pas encore une grenouille adulte ?',
   },
   {
     mot: 'la croissance',
     accepte: ['croissance', 'la croissance', 'une croissance'],
     sens: 'le fait de grandir peu à peu',
     court: 'grandir',
-    scene: 'Mois après mois, le jeune animal grandit.',
+    scene: 'Mois après mois, le jeune animal gagne des centimètres.',
   },
   {
     mot: 'un ovipare',
     accepte: ['ovipare', 'un ovipare', 'une ovipare', 'ovipares'],
-    sens: 'un animal qui pond des œufs, qui éclosent après la ponte',
+    sens: 'un animal qui pond des œufs',
     court: 'pond des œufs',
-    scene: 'On parle d’un animal qui pond des œufs.',
+    scene: 'Le petit du pigeon se forme dans un œuf, hors de sa mère. Le pigeon est donc…',
   },
   {
     mot: 'un vivipare',
     accepte: ['vivipare', 'un vivipare', 'une vivipare', 'vivipares'],
     sens: 'un animal dont l’embryon grandit dans le corps de la mère',
     court: 'grandit dans la mère',
-    scene: 'On parle d’un animal dont l’embryon grandit dans la mère.',
+    scene: 'Les chatons se forment dans le corps de la chatte. Le chat est donc…',
   },
 ];
 

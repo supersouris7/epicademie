@@ -53,6 +53,8 @@ const maillon = (c: readonly Bete[], i: number): Bete => {
 /** Toutes les paires « mangé, mangeur » des chaînes. */
 const PAIRES = CHAINES.flatMap((c) => c.slice(1).map((mangeur, i) => ({ mange: maillon(c, i), mangeur, chaine: c })));
 
+const mangePar = (mange: Bete, mangeur: Bete) => PAIRES.some((q) => q.mange === mange && q.mangeur === mangeur);
+
 const phrase = (mange: Bete, mangeur: Bete) => `${maj(mangeur.nom)} mange ${mange.nom}.`;
 
 const JEUNES = [
@@ -109,8 +111,10 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     };
   }
   const p = rng.pick(PAIRES);
-  // Être vivant d’une autre chaîne : aucune flèche proposée avec lui ne raconte la phrase.
-  const autre = rng.pick(CHAINES.flat().filter((x) => !p.chaine.includes(x)));
+  // Être vivant d’une autre chaîne, sans lien alimentaire avec la paire : aucune flèche proposée avec lui n’est vraie.
+  const autre = rng.pick(
+    CHAINES.flat().filter((x) => !p.chaine.includes(x) && !mangePar(p.mange, x) && !mangePar(x, p.mangeur)),
+  );
   const bon = fleche(p.mange, p.mangeur);
   const { answer, traps: tr } = choice(rng, bon, [
     { label: fleche(p.mangeur, p.mange), why: 'La flèche est à l’envers : elle part de celui qui est mangé.' },
@@ -168,20 +172,22 @@ const niveau3 = (rng: Rng): QuestionDraft => {
 interface Reseau {
   readonly texte: string;
   readonly base: Bete;
-  readonly pieges: readonly Bete[];
-  /** Animal qui mange les deux êtres vivants cités. */
-  readonly deux?: { readonly a: string; readonly b: string; readonly mangeur: Bete };
+  /** Une flèche par repas du texte : [mangé, mangeur]. */
+  readonly fleches: readonly (readonly [Bete, Bete])[];
+  /** Une chaîne du réseau, du végétal au dernier mangeur ; « par » la distingue des autres. */
+  readonly chaine: { readonly par: Bete; readonly maillons: readonly Bete[] };
   /** Retrait d’une espèce : le seul animal qui n’a alors plus de nourriture dans ce réseau. */
   readonly retrait: { readonly espece: string; readonly prive: Bete };
 }
 
 const BUSE = bete('la buse', 'une buse');
 const LEZARD = bete('le lézard', 'un lézard', 'lezard', 'le lezard', 'un lezard');
-const BLE = bete('le blé', 'du blé', 'ble', 'le ble', 'du ble', 'les feuilles de blé', 'le blé en graines');
+const BLE = bete('le blé', 'du blé', 'ble', 'le ble', 'du ble');
 const CHENE = bete('le chêne', 'un chêne', 'du chêne', 'chene', 'le chene');
 const CHENILLE = bete('la chenille', 'une chenille', 'chenilles', 'les chenilles');
 const EPERVIER = bete('l’épervier', 'un épervier', 'epervier', 'l’epervier');
-const ALGUES = bete('les algues', 'des algues', 'algue', 'une algue', 'l’algue');
+const ECUREUIL = bete('l’écureuil');
+const PLANTES = bete('les plantes de la mare');
 const BROCHET = bete('le brochet', 'un brochet');
 const GARDON = bete('le gardon', 'un gardon', 'gardons', 'les gardons');
 const PETITS = bete('les petits animaux de la mare', 'petits animaux');
@@ -191,72 +197,99 @@ const RESEAUX: readonly Reseau[] = [
     texte:
       'La buse mange le mulot et le lézard. Le mulot mange des graines de blé. Le lézard mange des sauterelles. La sauterelle mange des feuilles de blé.',
     base: BLE,
-    pieges: [BUSE, MULOT, SAUTERELLE],
-    deux: { a: 'le mulot', b: 'le lézard', mangeur: BUSE },
+    fleches: [
+      [MULOT, BUSE],
+      [LEZARD, BUSE],
+      [BLE, MULOT],
+      [SAUTERELLE, LEZARD],
+      [BLE, SAUTERELLE],
+    ],
+    chaine: { par: LEZARD, maillons: [BLE, SAUTERELLE, LEZARD, BUSE] },
     retrait: { espece: 'les sauterelles', prive: LEZARD },
   },
   {
     texte:
       'La mésange mange des chenilles. La chenille mange les feuilles du chêne. L’épervier mange la mésange. L’écureuil mange les glands du chêne.',
     base: CHENE,
-    pieges: [EPERVIER, CHENILLE, MESANGE],
+    fleches: [
+      [CHENILLE, MESANGE],
+      [CHENE, CHENILLE],
+      [MESANGE, EPERVIER],
+      [CHENE, ECUREUIL],
+    ],
+    chaine: { par: CHENILLE, maillons: [CHENE, CHENILLE, MESANGE, EPERVIER] },
     retrait: { espece: 'les mésanges', prive: EPERVIER },
   },
   {
     texte:
-      'Le brochet mange le gardon. Le gardon mange de petits animaux de la mare. Ces petits animaux mangent des algues.',
-    base: ALGUES,
-    pieges: [BROCHET, GARDON, PETITS],
+      'Le brochet mange le gardon. Le gardon mange de petits animaux de la mare. Ces petits animaux mangent des plantes de la mare.',
+    base: PLANTES,
+    fleches: [
+      [GARDON, BROCHET],
+      [PETITS, GARDON],
+      [PLANTES, PETITS],
+    ],
+    chaine: { par: GARDON, maillons: [PLANTES, PETITS, GARDON, BROCHET] },
     retrait: { espece: 'les gardons', prive: BROCHET },
   },
   {
     texte: 'Le renard mange le lapin et le mulot. La chouette mange le mulot. Le lapin et le mulot mangent de l’herbe.',
     base: HERBE,
-    pieges: [RENARD, LAPIN, MULOT],
-    deux: { a: 'le lapin', b: 'le mulot', mangeur: RENARD },
+    fleches: [
+      [LAPIN, RENARD],
+      [MULOT, RENARD],
+      [MULOT, CHOUETTE],
+      [HERBE, LAPIN],
+      [HERBE, MULOT],
+    ],
+    chaine: { par: LAPIN, maillons: [HERBE, LAPIN, RENARD] },
     retrait: { espece: 'les mulots', prive: CHOUETTE },
   },
   {
     texte: 'La mésange mange la coccinelle. La coccinelle mange le puceron. Le puceron se nourrit du rosier.',
     base: ROSIER,
-    pieges: [MESANGE, COCCINELLE, PUCERON],
+    fleches: [
+      [COCCINELLE, MESANGE],
+      [PUCERON, COCCINELLE],
+      [ROSIER, PUCERON],
+    ],
+    chaine: { par: PUCERON, maillons: [ROSIER, PUCERON, COCCINELLE, MESANGE] },
     retrait: { espece: 'les pucerons', prive: COCCINELLE },
   },
 ];
 
 const niveau4 = (rng: Rng): QuestionDraft => {
-  if (rng.int(0, 2) > 0) {
-    const n = rng.pick(RESEAUX);
-    const { answer, traps: tr } = saisie(
-      n.base.accepte,
-      n.pieges.map(
-        (p) => [p.accepte[0] ?? '', `${maj(p.nom)} mange un autre être vivant : cherche le végétal.`] as const,
-      ),
-    );
+  const n = rng.pick(RESEAUX);
+  if (rng.int(0, 1) === 0) {
+    const noms = n.chaine.maillons.map((x) => x.nom);
+    const dernier = noms.at(-1) ?? '';
     return {
-      prompt: `${n.texte} Écris le végétal à la base de ce réseau.`,
-      answer,
-      traps: tr,
-      hint: 'Remonte les chaînes : qui ne mange aucun autre être vivant ?',
+      prompt: `${n.texte} Range la chaîne avec ${n.chaine.par.nom}, finissant par ${dernier}.`,
+      answer: ordre(rng, noms),
+      hint: 'Pars du dernier mangeur et remonte jusqu’au végétal.',
       steps: [
-        'Pars d’un mangeur et cherche ce qu’il mange.',
-        'Continue ainsi : trouve le végétal.',
-        `Écris : **${n.base.nom}**.`,
+        `Cherche d’abord ce que mange ${dernier}.`,
+        'Continue ainsi, repas après repas, jusqu’au végétal.',
+        `Vérifie : **${noms.join(' → ')}**.`,
       ],
       targetSeconds: 60,
     };
   }
-  const { n, deux } = rng.pick(RESEAUX.flatMap((x) => (x.deux ? [{ n: x, deux: x.deux }] : [])));
-  const { answer, traps: tr } = saisie(deux.mangeur.accepte, [
-    [n.base.accepte[0] ?? '', 'Le végétal ne mange pas d’autre être vivant.'],
-  ]);
+  const total = n.fleches.length;
   return {
-    prompt: `${n.texte} Écris le nom de l’animal qui mange ${deux.a} et ${deux.b}.`,
-    answer,
-    traps: tr,
-    hint: 'Relis les phrases : qui apparaît avant « mange » pour les deux ?',
-    steps: [`Cherche qui mange ${deux.a}.`, `Vérifie qu’il mange aussi ${deux.b}.`, `Écris : **${deux.mangeur.nom}**.`],
-    targetSeconds: 50,
+    prompt: `${n.texte} Combien de flèches faut-il pour dessiner ce réseau ?`,
+    answer: num(total),
+    traps: traps(r(total), [
+      [total - 1, 'Il manque un repas : relis chaque phrase, une seule peut en raconter deux.'],
+      [total + 1, 'Tu as une flèche de trop : trace une seule flèche par repas.'],
+    ]),
+    hint: 'Trace une flèche pour chaque mangé et son mangeur.',
+    steps: [
+      'Lis une phrase à la fois et cherche qui mange quoi.',
+      `Trace : ${n.fleches.map(([a, b]) => fleche(a, b)).join(' ; ')}.`,
+      `Compte les flèches : **${total}**.`,
+    ],
+    targetSeconds: 60,
   };
 };
 
@@ -353,10 +386,10 @@ export const besoinsAnimaux: Skill = {
   sens: [
     {
       type: 'usage',
-      text: 'Des actions humaines peuvent abîmer la nature, d’autres aident à protéger les milieux.',
+      text: 'Si l’on pêche beaucoup trop un poisson, tu pourras étudier l’effet sur le réseau alimentaire.',
       source: PROGRAMME_2026,
       citation:
-        'Si certaines actions humaines peuvent dégrader la biodiversité, d’autres sont conduites afin de préserver et de restaurer les milieux.',
+        'L’élève analyse l’effet d’une forte variation du nombre d’individus d’une espèce (surpêche, introduction d’espèces invasives) sur le réseau alimentaire.',
     },
   ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
