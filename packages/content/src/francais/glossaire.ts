@@ -606,6 +606,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'dent, dentiste, dentier',
   },
   {
+    id: 'mot-simple',
+    word: 'mot simple',
+    forms: ['mots simples'],
+    definition: 'Le mot de départ d’une famille de mots. Les autres mots sont formés à partir de lui.',
+    example: '« Dent » est le mot simple de « dentiste ».',
+  },
+  {
     id: 'prefixe',
     word: 'préfixe',
     forms: ['préfixes'],

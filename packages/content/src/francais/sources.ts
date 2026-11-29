@@ -267,6 +267,7 @@ export const SOURCES: readonly Source[] = [
   { ...academie('en', 'en'), url: 'https://www.cnrtl.fr/definition/academie9/en/pronom', consultedOn: '2026-11-26' },
   // Lot fr-cm1-09 : vocabulaire.
   tlfi('synonyme', 'synonyme', 'synonyme'),
+  { ...tlfi('antonyme', 'antonyme', 'antonyme'), consultedOn: '2026-11-28' },
   tlfi('famille', 'famille', 'famille'),
   tlfi('radical', 'radical', 'radical'),
   tlfi('suffixe', 'suffixe', 'suffixe'),
