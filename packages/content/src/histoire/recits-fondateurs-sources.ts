@@ -54,6 +54,10 @@ export const PREUVES = {
     'c’est l’alphabet phénicien, mieux adapté à leur langue, qu’ils adoptent en définitive, vraisemblablement vers 800 av. J.-C.',
   ),
   voyelles: bnf('bnf-alphabet-grec', 'Cet emprunt se double d’une innovation révolutionnaire : les voyelles'),
+  latin: bnf(
+    'bnf-alphabet-grec',
+    'Cette innovation explique sans doute la postérité de ce système d’écriture, qui donna naissance à l’alphabet latin',
+  ),
   lois: bnf('bnf-ecriture-grecque', 'Vers 650 av. J.-C., l’écrit fait son entrée dans la cité'),
   aede: tlfi(
     'cnrtl-aede',
