@@ -14,7 +14,7 @@
 | `st-6e-01` | La matière                     | états et changements d'état ; masse et volume ; mélanges et corps purs ; dissolution et conservation de la masse | couverte, en relecture |
 | `st-6e-02` | Mouvements et énergie          | types de mouvements ; vitesse ; sources et conversions d'énergie ; circuit électrique                            | couverte, en relecture |
 | `st-6e-03` | Le vivant                      | la cellule ; classification par groupes emboîtés ; reproduction ; développement                                  | couverte, en relecture |
-| `st-6e-04` | Nutrition                      | besoins des végétaux ; origine de la matière des êtres vivants ; transformation des aliments ; micro-organismes  | absente                |
+| `st-6e-04` | Nutrition                      | besoins des végétaux ; origine de la matière des êtres vivants ; transformation des aliments ; micro-organismes  | couverte, en relecture |
 | `st-6e-05` | La planète Terre               | séismes et volcans ; phénomènes météorologiques ; ressources ; impact des activités humaines                     | absente                |
 | `st-6e-06` | Matériaux et objets techniques | familles de matériaux ; besoin, fonction, solution ; représenter un objet ; objets et environnement              | absente                |
 
@@ -47,6 +47,13 @@ la partie « Panorama du monde vivant », dans aucun lot), est ajoutée. « La r
 l’appareil reproducteur humain, la fécondation et la distinction avec la sexualité ; « le développement » couvre les
 cycles de vie, le développement vivipare et la puberté. La réalisation d’observations microscopiques et l’usage de bases
 de données numériques ne sont pas évaluables dans le jeu.
+
+Écart au plan (`st-6e-04`) : « besoins des végétaux » et « origine de la matière » suivent la colonne « fin de sixième »
+de « Place des êtres vivants dans les chaînes alimentaires » ; « transformation des aliments » porte sur les
+fermentations et leurs paramètres (la digestion relève du cours moyen) et la conservation des aliments est traitée avec
+les micro-organismes. Non couvert, à planifier : colonne « fin de sixième » de « Besoins alimentaires et nutrition
+humaine » (composition des aliments, apports et besoins, diversité des aliments selon les cultures et les modes de
+production). Les manipulations en classe et les mesures par capteurs ne sont pas évaluables dans le jeu.
 
 ## À anticiper
 
