@@ -84,6 +84,10 @@ const REPRISES = [
   'emcm2-droits-de-tous',
   'emcm2-commune-elus',
   'emcm2-vote',
+  'emcm2-liberte-expression',
+  'emcm2-liberte-information',
+  'emcm2-verifier-information',
+  'emcm2-sources',
   'a3-if-present',
   'a3-if-preterit',
   'a3-wish-preterit',
@@ -306,6 +310,11 @@ const REPRISES = [
   'p4-vitesses-signaux',
   'p4-frequence',
   'p4-sons-audibles',
+  'fcm2-texte-narratif',
+  'fcm2-texte-documentaire',
+  'fcm2-inferences',
+  'fcm2-sens-mot',
+  'fcm2-personnages-narrateur',
 ];
 
 describe('détecteur : catalogue', () => {
