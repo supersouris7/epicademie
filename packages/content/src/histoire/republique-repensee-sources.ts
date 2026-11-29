@@ -15,6 +15,7 @@ const tourmente = de('an-republique-tourmente');
 const secu = de('vie-publique-protection-sociale');
 const femmesAn = de('an-vote-femmes');
 const femmesVp = de('vie-publique-vote-femmes');
+const emc = de('emc-2024');
 const innovations = de('vie-publique-innovations-ve');
 const election = de('vie-publique-president-election');
 const premier = de('vie-publique-premier-ministre');
@@ -55,7 +56,7 @@ export const PREUVES = {
     '21 avril 1944 L’article 17 de l’ordonnance portant organisation des pouvoirs publics en France après la Libération dispose que « les femmes sont électrices et éligibles dans les mêmes conditions que les hommes »',
   ),
   premierVote: femmesAn('29 avril -13 mai 1945 Premier vote des femmes aux élections municipales'),
-  preambule: femmesVp("la loi garantit à la femme, dans tous les domaines, des droits égaux à ceux de l'homme"),
+  preambule: emc('La loi garantit à la femme, dans tous les domaines, des droits égaux à ceux de l’homme.'),
 
   quatrieme: femmesVp('Rédigé et adopté en 1946, le préambule de la Constitution de la IVe République'),
 

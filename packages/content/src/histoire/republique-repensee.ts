@@ -239,7 +239,7 @@ const refonder: NotionGuidee = {
         w('des droits réservés aux femmes mariées', 'La garantie vise la femme, sans cette limite.'),
         w('des droits inférieurs à ceux de l’homme', 'Le texte affirme au contraire l’égalité des droits.'),
       ],
-      gap: ['En 1946, la loi garantit à la femme des droits ', ' à ceux de l’homme.', ['égaux', 'egaux']],
+      gap: ['En 1946, la loi garantit à la femme des droits ', ' à ceux de l’homme.', ['égaux', 'egaux', 'identiques']],
       indice: 'Pense au principe d’égalité.',
       etapes: [
         'Pense au principe qui compare les droits des femmes et des hommes.',
@@ -485,7 +485,7 @@ const refonder: NotionGuidee = {
         {
           ...P.preambule,
           q: 'Complète : à la ligne 4, la femme et l’homme ont des droits …',
-          accepted: ['égaux', 'egaux'],
+          accepted: ['égaux', 'egaux', 'identiques'],
           traps: [
             t('inférieurs', 'La ligne 4 donne les mêmes droits à chacun.'),
             t('réservés', 'Aucun droit n’est réservé à un seul groupe.'),
@@ -540,7 +540,7 @@ const cinquieme: NotionGuidee = {
       a: 'des gouvernements qui changent très souvent',
       wrong: [
         w('un président élu directement par le peuple', 'Sous la IVe République, le peuple n’élit pas le président.'),
-        w('l’absence de Parlement', 'La IVe République a un Parlement très puissant.'),
+        w('des gouvernements qui restent longtemps en place', 'On en compte 24 entre 1947 et 1958 : ils durent peu.'),
         w('un pouvoir exécutif trop fort', 'La Constitution de 1958 renforce au contraire le pouvoir exécutif.'),
       ],
       gap: [
@@ -1030,7 +1030,7 @@ const societe: NotionGuidee = {
         w('elle abolit la peine de mort', 'La peine de mort est abolie en 1981.'),
         w('elle rend le divorce impossible', 'Une autre loi de 1975 facilite au contraire le divorce.'),
       ],
-      gap: ['La loi de 1975 sur l’IVG est appelée la loi ', '.', VEIL],
+      gap: ['La loi de 1975 sur l’IVG est appelée la loi ', '.', ['Veil', 'Simone Veil']],
       indice: 'Cette loi porte le nom d’une femme.',
       etapes: ['Pense à la femme qui a donné son nom à la loi sur l’IVG.', 'Écris son nom.'],
     },
@@ -1334,7 +1334,7 @@ const societe: NotionGuidee = {
     {
       title: 'Des femmes et des lois',
       lines: [
-        'En août 1970 naît un grand mouvement féministe.',
+        'En 1970 naît un grand mouvement féministe.',
         'En 1972, une loi veut qu’hommes et femmes soient payés de façon égale.',
         'En juillet 1975, une loi permet à deux époux, s’ils sont d’accord, de mettre fin à leur mariage.',
       ],
@@ -1349,10 +1349,11 @@ const societe: NotionGuidee = {
         },
         {
           ...P.salaire,
-          q: 'La loi de la ligne 2 pose le principe de l’égalité de quoi ?',
+          q: 'D’après la ligne 2, qu’est-ce qui doit être égal entre les femmes et les hommes ?',
           accepted: [
-            ...avec(['la ', 'de '], 'rémunération', 'remuneration', 'paie', 'paye'),
-            ...avec(['le ', 'des '], 'salaire', 'salaires'),
+            ...avec(['la '], 'rémunération', 'remuneration', 'paie', 'paye'),
+            ...avec(['le '], 'salaire'),
+            ...avec(['les '], 'salaires'),
           ],
           traps: [
             t('vote', 'Le droit de vote des femmes date de 1944.'),
