@@ -131,6 +131,18 @@ describe('anglais 6e : be et have', () => {
     }
   });
 
+  it('niveau 5 : la forme courte ’s est acceptée là où is est attendu', () => {
+    for (const [id, blank] of [
+      ['a6-be-present', 0],
+      ['a6-be-preterit', 3],
+      ['a6-there-was-were', 3],
+    ] as const)
+      for (const q of questions(id, 5)) {
+        const b = q.answer.kind === 'cloze' ? q.answer.blanks[blank] : undefined;
+        expect(b?.mode === 'text' && b.accepted, id).toEqual(['is', '’s']);
+      }
+  });
+
   it('was / were : le moment en tête de la phrase négative est accepté', () => {
     const q = find('a6-be-preterit', 4, 'négative : « Lisa was ');
     const m = /« Lisa was (.+) (yesterday|last week|last Saturday)\. »/.exec(q.prompt)!;

@@ -256,7 +256,7 @@ function bePresentDocument(rng: Rng): QuestionDraft {
       kind: 'cloze',
       parts: [`${k.name} `, ` ${age}. ${He} `, ` ${feeling}. ${his} friends `, ` funny. ${He} `, ` in ${town}.`],
       blanks: [
-        { mode: 'text', accepted: ['is'] },
+        { mode: 'text', accepted: ['is', '’s'] },
         { mode: 'text', accepted: NEGATED_BE },
         { mode: 'text', accepted: ['are'] },
         { mode: 'text', accepted: ['lives'] },
@@ -416,7 +416,7 @@ function haveNegative(rng: Rng): QuestionDraft {
     hint: 'Deux constructions sont possibles : avec un auxiliaire devant le verbe, ou avec got.',
     steps: [
       spot(s),
-      `Ajoute ${aux} devant la base verbale « have ».`,
+      `Remplace « ${has} » par « ${aux} have » : utilise la base verbale.`,
       `Autre choix : place not après ${has}, avant got.`,
       `Écris : **${at(accepted, 0)}.**`,
     ],
@@ -699,7 +699,7 @@ function pastDocument(rng: Rng): QuestionDraft {
         { mode: 'text', accepted: ['was'] },
         { mode: 'text', accepted: ['were'] },
         { mode: 'text', accepted: ['wasn’t', 'was not'] },
-        { mode: 'text', accepted: ['is'] },
+        { mode: 'text', accepted: ['is', '’s'] },
       ],
     },
     hint: 'Pour chaque trou : quel jour ? puis quel sujet ? Un des trous reprend une phrase avec « not ».',
@@ -936,7 +936,7 @@ function thereDocument(rng: Rng): QuestionDraft {
         { mode: 'text', accepted: ['was'] },
         { mode: 'text', accepted: ['were'] },
         { mode: 'text', accepted: ['wasn’t', 'was not'] },
-        { mode: 'text', accepted: ['is'] },
+        { mode: 'text', accepted: ['is', '’s'] },
       ],
     },
     hint: 'Pour chaque trou : quelle année ? combien ? Le mot « no » du dépliant devient une négation du verbe.',
@@ -967,7 +967,11 @@ const thereWas: Skill = {
     sources: ['anglais-college-2025', 'bc-there-is', 'bc-there-dummy', 'bck-past-be'],
   },
   sens: [
-    sens('usage', 'Avec there, tu peux dire un nombre, comme les vingt personnes d’une réunion.', 'there-quantite'),
+    sens(
+      'usage',
+      'Avec there, tu peux dire un nombre, par exemple combien de personnes étaient à une réunion.',
+      'there-quantite',
+    ),
   ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return thereSpot(rng);

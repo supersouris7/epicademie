@@ -28,12 +28,8 @@ anglais	6e	a6-groupe-nominal	a6-demonstratifs	entrainement	1.45	bulle-sans-actio
 anglais	6e	a6-groupe-nominal	a6-pluriels-irreguliers	entrainement	1.45	bulle-sans-action=150, etapes-nombre=66, memo-long=1	
 anglais	6e	a6-groupe-nominal	a6-genitif	entrainement	1.41	etapes-nombre=60, bulle-sans-action=150, memo-long=1	
 anglais	6e	a6-ecouter-comprendre	a6-nombres-dates-heures	entrainement	1.35	bulle-sans-action=150, etapes-nombre=22, bulle-chargee=30	
-anglais	6e	a6-be-preterit	a6-be-present	entrainement	1.33	bulle-sans-action=150, etapes-nombre=48, memo-long=1	
-anglais	6e	a6-be-preterit	a6-be-preterit	entrainement	1.32	bulle-sans-action=150, etapes-nombre=48	
 anglais	6e	a6-pronoms	a6-pronoms-complements	entrainement	1.32	bulle-sans-action=150, etapes-nombre=48	
 anglais	6e	a6-ecouter-comprendre	a6-message-court	entrainement	1.30	bulle-sans-action=150, bulle-chargee=44, memo-long=1	
-anglais	6e	a6-be-preterit	a6-there-was-were	entrainement	1.21	bulle-sans-action=150, bulle-chargee=30, memo-long=1	
-anglais	6e	a6-be-preterit	a6-have	entrainement	1.01	bulle-sans-action=150, memo-long=1	
 anglais	5e	a5-futur	a5-choisir-futur	entrainement	2.23	etapes-nombre=150, bulle-sans-action=150, bulle-chargee=30, enonce-long=4	
 anglais	5e	a5-present	a5-adverbes-frequence	entrainement	2.20	etapes-nombre=150, bulle-sans-action=150, consigne-sans-verbe=30	
 anglais	5e	a5-modaux-souhait-opinion	a5-opinion	entrainement	2.00	etapes-nombre=150, bulle-sans-action=150	
@@ -864,13 +860,9 @@ sciences	cm2	vcm2-ecosystemes	vcm2-peuplement	entrainement	2.23	etapes-nombre=15
 sciences	cm2	vcm2-ecosystemes	vcm2-relations	entrainement	2.07	etapes-nombre=150, bulle-sans-action=150, enonce-long=9, phrase-longue=1	
 sciences	cm2	vcm2-ecosystemes	vcm2-chaines-alimentaires	entrainement	2.01	etapes-nombre=150, bulle-sans-action=150, memo-long=1	
 sciences	cm2	tcm2-objets-programmation	tcm2-algorithme-programme	entrainement	1.83	etapes-nombre=99, bulle-sans-action=144, phrase-longue=30, memo-long=1	
-sciences	cm2	vcm2-corps-humain	vcm2-besoins-alimentaires	entrainement	1.73	etapes-nombre=107, bulle-sans-action=150, memo-long=1, phrase-longue=1	
 sciences	cm2	tcm2-objets-programmation	tcm2-chaine-information	entrainement	1.70	bulle-sans-action=150, etapes-nombre=90, phrase-longue=14, memo-long=1	
-sciences	cm2	vcm2-corps-humain	vcm2-digestion	entrainement	1.70	bulle-sans-action=150, bulle-chargee=47, phrase-longue=26, etapes-nombre=31, memo-long=1	
 sciences	cm2	tcm2-objets-programmation	tcm2-securite-electrique	entrainement	1.61	bulle-sans-action=150, etapes-nombre=90, peu-de-variantes=1, memo-long=1	
 sciences	cm2	vcm2-ecosystemes	vcm2-actions-humaines	entrainement	1.53	bulle-sans-action=150, etapes-nombre=78, memo-long=1	
-sciences	cm2	vcm2-corps-humain	vcm2-alimentation	entrainement	1.51	etapes-nombre=59, bulle-sans-action=150, bulle-chargee=16, memo-long=1	
-sciences	cm2	vcm2-corps-humain	vcm2-circulation	entrainement	1.43	bulle-sans-action=150, bulle-chargee=12, phrase-longue=26, etapes-nombre=26, memo-long=1	
 sciences	6e	p6-matiere	p6-melanges	entrainement	2.15	etapes-nombre=150, bulle-sans-action=150, phrase-longue=13, bulle-chargee=8, memo-long=1	
 sciences	6e	v6-decomposition	v6-decomposeurs	entrainement	2.01	etapes-nombre=150, bulle-sans-action=150, phrase-longue=1	
 sciences	6e	v6-vivant	v6-reproduction	entrainement	2.01	etapes-nombre=109, bulle-sans-action=150, phrase-longue=36, bulle-chargee=5, memo-long=1	
