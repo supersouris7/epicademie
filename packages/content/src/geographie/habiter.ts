@@ -95,8 +95,8 @@ const natureVille: Notion = {
   ],
   memo: [
     'En ville, les parcs et les arbres aident la **biodiversité**.',
-    'La **trame verte et bleue** relie terre et eau par un **corridor écologique**.',
-    'Exemple : une allée d’arbres relie un parc à une rivière.',
+    'La **trame verte** (terre) et la **trame bleue** (eau) relient des milieux naturels.',
+    'Exemple : une allée d’arbres, un **corridor écologique**, relie deux parcs.',
   ],
   faits: [
     {
@@ -484,8 +484,8 @@ const recycler: Notion = {
     },
     {
       q: 'Depuis le 1er janvier 2024 en France, qui est concerné par le tri des biodéchets ?',
-      indice: 'Cherche la réponse qui concerne le plus de monde.',
-      bulles: ['Remarque la date : une nouvelle règle commence en 2024.', 'Cherche la réponse qui n’oublie personne.'],
+      indice: 'Pense à tous les endroits où l’on prépare des repas.',
+      bulles: ['Remarque la date : une nouvelle règle commence en 2024.', 'Retiens que la loi demande ce tri à tous.'],
       a: 'les particuliers comme les professionnels',
       wrong: [
         { label: 'seulement les restaurants', why: 'Les particuliers sont concernés aussi.' },
@@ -623,7 +623,7 @@ const recycler: Notion = {
       ecrire: [
         {
           q: 'Écris le mot, en « bio », qui désigne les épluchures et les restes triés.',
-          indice: 'Ce mot réunit « bio » et un mot pour ce qu’on jette.',
+          indice: 'Cherche dans le mémo le nom donné aux épluchures.',
           bulles: [
             'Relis la première ligne : repère ce que trient les élèves.',
             'Rappelle-toi le nom des déchets de cuisine ou de jardin.',
@@ -681,8 +681,8 @@ const recycler: Notion = {
       ],
       ecrire: [
         {
-          q: 'Écris le mot, en « rée », qui nomme ce nouvel usage du vélo donné.',
-          indice: 'Ce mot contient « emploi ».',
+          q: 'Écris le mot, en « rée », qui dit que le vélo donné sert encore.',
+          indice: 'Pense au mot du mémo qui évite un déchet.',
           bulles: [
             'Remarque que le vélo sert encore, sans être transformé.',
             'Rappelle-toi le nom de ce second service d’un objet.',
@@ -770,7 +770,7 @@ const ecoquartier: Notion = {
       src: QUARTIER,
     },
     {
-      q: 'Que distingue le label ÉcoQuartier ?',
+      q: 'Quels quartiers le label ÉcoQuartier met-il en valeur ?',
       indice: 'Pense à un développement qui tient compte de demain.',
       bulles: [
         'Pense à ce qu’un label récompense : de bons principes.',
@@ -821,7 +821,7 @@ const ecoquartier: Notion = {
     },
     {
       q: 'Qui peut préparer et mener un projet d’écoquartier ?',
-      indice: 'Plusieurs sortes de personnes ou de groupes peuvent agir.',
+      indice: 'Pense à ceux qui habitent, construisent ou dirigent près de chez toi.',
       bulles: [
         'Pense à tous ceux qui peuvent préparer des travaux près de chez toi.',
         'Cherche qui, avec les communes et les entreprises, peut agir.',
@@ -1171,7 +1171,7 @@ const transition: Notion = {
         },
         {
           label: 'une voiture pour chaque trajet, toujours seul',
-          why: 'Le partage et le vélo sont les nouveautés citées.',
+          why: 'Rouler seul en voiture à chaque trajet n’est pas une façon nouvelle.',
         },
         { label: 'une station-service de plus', why: 'Elle sert au carburant des véhicules, pas à bouger autrement.' },
       ],
@@ -1232,9 +1232,20 @@ const transition: Notion = {
     },
     {
       q: 'Écris le mot, en « act », pour les personnes ou groupes qui choisissent pour un territoire.',
-      indice: 'Au théâtre, ce mot désigne ceux qui jouent.',
+      indice: 'Ce mot ressemble au verbe « agir ».',
       bulles: ['Pense à la mairie, aux habitants et aux entreprises.', 'Rappelle-toi le nom de ceux qui agissent.'],
-      accepted: ['acteurs', 'les acteurs', 'des acteurs', 'acteur', 'un acteur'],
+      accepted: [
+        'acteurs',
+        'les acteurs',
+        'des acteurs',
+        'acteur',
+        'un acteur',
+        'actrices',
+        'les actrices',
+        'des actrices',
+        'actrice',
+        'une actrice',
+      ],
       traps: [
         { text: 'actions', why: 'Une action est ce que l’on fait. On demande qui agit.' },
         { text: 'actualités', why: 'Les actualités sont les nouvelles du moment.' },
@@ -1283,12 +1294,12 @@ const transition: Notion = {
       ecrire: [
         {
           q: 'Écris le mot, en « act », qui réunit les habitants, les commerçants et la mairie.',
-          indice: 'Au théâtre, ce mot désigne ceux qui jouent.',
+          indice: 'Ce mot ressemble au verbe « agir ».',
           bulles: [
             'Relis le texte : repère tous ceux qui donnent un avis.',
             'Rappelle-toi le nom de ceux qui agissent sur un territoire.',
           ],
-          accepted: ['acteurs', 'les acteurs', 'des acteurs', 'acteur'],
+          accepted: ['acteurs', 'les acteurs', 'des acteurs', 'acteur', 'actrices', 'les actrices', 'des actrices'],
           traps: [
             { text: 'actions', why: 'Une action est ce que l’on fait. On demande qui agit.' },
             { text: 'actualités', why: 'Les actualités sont les nouvelles du moment.' },

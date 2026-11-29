@@ -256,6 +256,10 @@ const REPRISES = [
   'fcm2-passe-simple-etre-avoir',
   'fcm2-passe-simple-irreguliers',
   'fcm2-passe-simple-ou-imparfait',
+  'gcm2-nature-ville',
+  'gcm2-recycler',
+  'gcm2-ecoquartier',
+  'gcm2-transition',
 ];
 
 describe('détecteur : catalogue', () => {
