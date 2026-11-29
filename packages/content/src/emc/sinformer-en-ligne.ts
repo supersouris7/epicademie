@@ -934,7 +934,7 @@ const verifierInformation: Notion = {
       ],
       gap: [
         'Un réseau indépendant de ',
-        ' de faits (nom formé sur « vérifier ») aide à contrôler les nouvelles.',
+        ' de faits aide à contrôler les nouvelles. (Des personnes : mot formé sur « vérifier ».)',
         ecritures('vérificateurs', 'vérificatrices'),
       ],
       quote: VERIFICATEURS,
