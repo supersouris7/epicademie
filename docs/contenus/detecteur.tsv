@@ -67,11 +67,6 @@ espagnol	4e	e4-irreguliers	e4-present-irreguliers	entrainement	2.00	etapes-nombr
 espagnol	4e	e4-passe	e4-preterito-indefinido	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
 espagnol	3e	e3-futur	e3-futur	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
 espagnol	3e	e3-passe-compose	e3-preterito-perfecto	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
-francais	cm2	fcm2-culture-litteraire	fcm2-poesie	entrainement	2.51	bulle-sans-action=150, phrase-longue=150, etapes-nombre=54, consigne-sans-verbe=8, peu-de-variantes=1, bulle-chargee=12, enonce-long=1, memo-long=1	
-francais	cm2	fcm2-culture-litteraire	fcm2-fable-morale	entrainement	1.71	bulle-sans-action=150, etapes-nombre=54, bulle-chargee=36, enonce-long=12, consigne-sans-verbe=4	
-francais	cm2	fcm2-culture-litteraire	fcm2-theatre	entrainement	1.61	bulle-sans-action=150, etapes-nombre=54, consigne-sans-verbe=12, peu-de-variantes=1, bulle-chargee=12, enonce-long=11, memo-long=1	
-francais	cm2	fcm2-culture-litteraire	fcm2-conte-merveilleux	entrainement	1.55	bulle-sans-action=150, etapes-nombre=54, bulle-chargee=24, consigne-sans-verbe=4, memo-long=1	
-francais	cm2	fcm2-culture-litteraire	fcm2-recit-narrateur	entrainement	1.55	bulle-sans-action=150, etapes-nombre=54, consigne-sans-verbe=4, bulle-chargee=24, memo-long=1	
 francais	6e	f6-phrase-complexe	f6-juxtaposition	entrainement	2.61	bulle-sans-action=150, phrase-longue=150, consigne-sans-verbe=60, bulle-chargee=30, memo-long=1	
 francais	6e	f6-phrase-simple	f6-attribut-ou-cod	entrainement	2.60	bulle-sans-action=150, phrase-longue=150, consigne-sans-verbe=30, bulle-chargee=60	
 francais	6e	f6-accords	f6-chaine-accord-gn	entrainement	2.60	bulle-sans-action=150, phrase-longue=150, consigne-sans-verbe=60, etapes-nombre=30	
@@ -864,13 +859,9 @@ sciences	cm2	vcm2-ecosystemes	vcm2-peuplement	entrainement	2.23	etapes-nombre=15
 sciences	cm2	vcm2-ecosystemes	vcm2-relations	entrainement	2.07	etapes-nombre=150, bulle-sans-action=150, enonce-long=9, phrase-longue=1	
 sciences	cm2	vcm2-ecosystemes	vcm2-chaines-alimentaires	entrainement	2.01	etapes-nombre=150, bulle-sans-action=150, memo-long=1	
 sciences	cm2	tcm2-objets-programmation	tcm2-algorithme-programme	entrainement	1.83	etapes-nombre=99, bulle-sans-action=144, phrase-longue=30, memo-long=1	
-sciences	cm2	vcm2-corps-humain	vcm2-besoins-alimentaires	entrainement	1.73	etapes-nombre=107, bulle-sans-action=150, memo-long=1, phrase-longue=1	
 sciences	cm2	tcm2-objets-programmation	tcm2-chaine-information	entrainement	1.70	bulle-sans-action=150, etapes-nombre=90, phrase-longue=14, memo-long=1	
-sciences	cm2	vcm2-corps-humain	vcm2-digestion	entrainement	1.70	bulle-sans-action=150, bulle-chargee=47, phrase-longue=26, etapes-nombre=31, memo-long=1	
 sciences	cm2	tcm2-objets-programmation	tcm2-securite-electrique	entrainement	1.61	bulle-sans-action=150, etapes-nombre=90, peu-de-variantes=1, memo-long=1	
 sciences	cm2	vcm2-ecosystemes	vcm2-actions-humaines	entrainement	1.53	bulle-sans-action=150, etapes-nombre=78, memo-long=1	
-sciences	cm2	vcm2-corps-humain	vcm2-alimentation	entrainement	1.51	etapes-nombre=59, bulle-sans-action=150, bulle-chargee=16, memo-long=1	
-sciences	cm2	vcm2-corps-humain	vcm2-circulation	entrainement	1.43	bulle-sans-action=150, bulle-chargee=12, phrase-longue=26, etapes-nombre=26, memo-long=1	
 sciences	6e	p6-matiere	p6-melanges	entrainement	2.15	etapes-nombre=150, bulle-sans-action=150, phrase-longue=13, bulle-chargee=8, memo-long=1	
 sciences	6e	v6-decomposition	v6-decomposeurs	entrainement	2.01	etapes-nombre=150, bulle-sans-action=150, phrase-longue=1	
 sciences	6e	v6-vivant	v6-reproduction	entrainement	2.01	etapes-nombre=109, bulle-sans-action=150, phrase-longue=36, bulle-chargee=5, memo-long=1	
