@@ -58,7 +58,7 @@ describe('géographie 3e — La France et l’Union européenne', () => {
 
   it('cite une source du registre et une citation pour chaque fait', () => {
     for (const n of NOTIONS) {
-      for (const f of [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.qs)]) {
+      for (const f of [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.ecrire ?? [])]) {
         expect(getSource(f.src ?? PROGRAMME_C4), `${n.id} ${f.src}`).toBeDefined();
         expect(f.quote.trim().length, n.id).toBeGreaterThan(10);
       }
@@ -67,7 +67,9 @@ describe('géographie 3e — La France et l’Union européenne', () => {
 
   it('cite toutes les sources employées par les questions, quel que soit le tirage', () => {
     for (const [i, n] of NOTIONS.entries()) {
-      const used = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.qs)].map((f) => f.src ?? PROGRAMME_C4);
+      const used = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.ecrire ?? [])].map(
+        (f) => f.src ?? PROGRAMME_C4,
+      );
       for (const id of used) expect(SKILLS[i]!.lesson.sources, n.id).toContain(id);
     }
   });
@@ -112,7 +114,8 @@ describe('géographie 3e — La France et l’Union européenne', () => {
       ).toBe(true);
       for (const q of questions(s.id, 5)) {
         expect(q.figure?.kind, s.id).toBe('document');
-        expect(q.answer.kind === 'choice' && q.answer.options.length, s.id).toBe(4);
+        // Pas plus de choix ni d’aide qu’au niveau 4 : saisie sans proposition.
+        expect(q.answer.kind, s.id).toBe('text');
       }
     }
   });
@@ -127,7 +130,11 @@ describe('géographie 3e — La France et l’Union européenne', () => {
         if (f.choix) expect(f.choix, f.q).toContain(f.gap[2][0]);
       }
       for (const l of n.libres) expect(l.traps.length, l.q).toBeGreaterThanOrEqual(2);
-      for (const d of n.docs) for (const q of d.qs) expect(q.wrong.length, q.q).toBe(3);
+      for (const d of n.docs) {
+        expect(d.qs, d.title).toEqual([]);
+        expect(d.ecrire?.length, d.title).toBeGreaterThanOrEqual(2);
+        for (const q of d.ecrire ?? []) expect(q.traps.length, q.q).toBeGreaterThanOrEqual(2);
+      }
     }
   });
 });
