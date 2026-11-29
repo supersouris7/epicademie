@@ -139,4 +139,26 @@ describe('géographie cm2 — Mieux habiter', () => {
       }
     }
   });
+
+  it('fait écrire les trous du niveau 3, sauf listes d’au moins quatre propositions proches', () => {
+    for (const n of NOTIONS) {
+      const listes = n.faits.flatMap((f) => (f.choix ? [f.choix] : []));
+      expect(listes.length, n.id).toBeLessThanOrEqual(1);
+      for (const choix of listes) expect(choix.length, n.id).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it('ne donne aucune aide au niveau 4 : ni début de mot, ni titre de la notion, ni redite d’une couleur', () => {
+    for (const n of NOTIONS) {
+      for (const l of n.libres) {
+        expect(l.q).not.toMatch(/(commence par|en) « \p{L}+ »/u);
+        expect(l.q).not.toMatch(/couleur de la trame/);
+        expect(l.accepted).not.toContain('transition');
+      }
+    }
+  });
+
+  it('n’emploie plus « berge », que la source citée ne définit pas', () => {
+    expect(JSON.stringify(NOTIONS)).not.toMatch(/berge/i);
+  });
 });
