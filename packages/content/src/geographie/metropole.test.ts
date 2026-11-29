@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { getSource } from '../sources.ts';
 import { zoneIds } from '../cartes.ts';
 import { createRng } from '../rng.ts';
+import { check } from '../check.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
+import type { Level } from '../types.ts';
 import { PROGRAMME } from './kit.ts';
 import { METROPOLES, NOTIONS, SKILLS } from './metropole.ts';
 
@@ -19,7 +23,7 @@ describe('géographie 6e — Habiter une métropole', () => {
 
   it('cite une source du registre et une citation non vide pour chaque fait', () => {
     for (const n of NOTIONS) {
-      const all = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.qs)];
+      const all = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => [...d.qs, ...(d.ecrire ?? [])])];
       for (const f of all) {
         expect(getSource(f.src ?? PROGRAMME), n.id).toBeDefined();
         expect(f.quote.trim().length, n.id).toBeGreaterThan(20);
@@ -36,7 +40,10 @@ describe('géographie 6e — Habiter une métropole', () => {
         if (f.choix) expect(f.choix, n.id).toContain(f.gap[2][0]);
       }
       for (const l of n.libres) expect(l.traps.length, n.id).toBeGreaterThanOrEqual(2);
-      for (const d of n.docs) for (const q of d.qs) expect(q.wrong.length, n.id).toBeGreaterThanOrEqual(2);
+      for (const d of n.docs) {
+        for (const q of d.qs) expect(q.wrong.length, n.id).toBeGreaterThanOrEqual(2);
+        for (const q of d.ecrire ?? []) expect(q.traps.length, n.id).toBeGreaterThanOrEqual(2);
+      }
       expect(n.faits.length, n.id).toBeGreaterThanOrEqual(5);
       expect(n.paires3.length, n.id).toBe(3);
       expect(n.paires5.length, n.id).toBe(5);
@@ -46,12 +53,16 @@ describe('géographie 6e — Habiter une métropole', () => {
   });
 
   it('propose au moins six questions différentes au niveau 5', () => {
-    for (const n of NOTIONS) expect(n.docs.flatMap((d) => d.qs).length, n.id).toBeGreaterThanOrEqual(6);
+    for (const n of NOTIONS) {
+      expect(n.docs.flatMap((d) => [...d.qs, ...(d.ecrire ?? [])]).length, n.id).toBeGreaterThanOrEqual(6);
+    }
   });
 
   it('n’interroge ni sur les consignes de classe ni sur des seuils statistiques', () => {
     for (const n of NOTIONS) {
-      const enonces = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.qs)].map((f) => f.q).join(' ');
+      const enonces = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => [...d.qs, ...(d.ecrire ?? [])])]
+        .map((f) => f.q)
+        .join(' ');
       expect(enonces, n.id).not.toMatch(/Éduscol|programme|en classe|%|PIB/);
     }
   });
@@ -93,5 +104,77 @@ describe('géographie 6e — Habiter une métropole', () => {
     for (const a of orders) {
       expect(a.correct.map((i) => a.items[i])).toEqual(['la ville-centre', 'la banlieue', 'la couronne']);
     }
+  });
+
+  describe('repasse des quatre premières notions', () => {
+    const repassees = SKILLS.slice(0, 4);
+    const chapitre = { id: 'g6-habiter-metropole', subject: 'geographie', grade: '6e' } as const;
+    const tirages = (skill: (typeof SKILLS)[number], level: Level) =>
+      Array.from({ length: 60 }, (_, seed) => skill.generate(createRng(seed), level));
+
+    it('porte la version 2 et un sens conforme', () => {
+      for (const s of repassees) {
+        expect(s.version, s.id).toBe(2);
+        expect(s.sens, s.id).toHaveLength(1);
+        expect(sensIssues(s), s.id).toEqual([]);
+      }
+    });
+
+    it('ne déclenche plus rien au détecteur', () => {
+      for (const s of repassees) expect(analyzeSkill(s, chapitre).counts, s.id).toEqual({});
+    });
+
+    it('explique en 3 ou 4 bulles dont la dernière donne la réponse en gras', () => {
+      for (const s of repassees) {
+        for (const level of [1, 2, 3, 4, 5] as const) {
+          for (const q of tirages(s, level)) {
+            expect(q.steps.length, s.id).toBeGreaterThanOrEqual(3);
+            expect(q.steps.length, s.id).toBeLessThanOrEqual(4);
+            expect(q.steps.at(-1), s.id).toMatch(/\*\*.+\*\*/);
+          }
+        }
+      }
+    });
+
+    it('demande d’écrire la réponse au niveau 5, sans la donner dans l’indice', () => {
+      for (const s of repassees) {
+        for (const q of tirages(s, 5)) {
+          expect(q.answer.kind, s.id).toBe('text');
+          if (q.answer.kind !== 'text') continue;
+          const indice = q.hint.toLowerCase();
+          for (const a of q.answer.accepted) expect(indice, `${s.id} ${q.prompt}`).not.toContain(a.toLowerCase());
+        }
+      }
+    });
+
+    it('accepte article et absence d’accents, et refuse chaque piège', () => {
+      for (const n of NOTIONS.slice(0, 4)) {
+        for (const l of [...n.libres, ...n.docs.flatMap((d) => d.ecrire ?? [])]) {
+          const answer = { kind: 'text', accepted: l.accepted } as const;
+          for (const t of l.traps) {
+            expect(
+              check({ answer, traps: [] } as unknown as Parameters<typeof check>[0], { kind: 'text', text: t.text })
+                .correct,
+              `${n.id} ${t.text}`,
+            ).toBe(false);
+          }
+          for (const a of l.accepted) expect(a, n.id).not.toMatch(/^(la|le) [aeéiou]|^une (habitant|urbain)$/i);
+        }
+      }
+      const accepted = NOTIONS[0]!.libres.flatMap((l) => l.accepted);
+      expect(accepted).toEqual(expect.arrayContaining(['metropole', 'une métropole', 'l’habitant', 'visiteur']));
+    });
+
+    it('réserve la carte aux trois premiers niveaux', () => {
+      for (const level of [4, 5] as const) {
+        expect(tirages(SKILLS[0]!, level).some((q) => q.figure?.kind === 'map')).toBe(false);
+      }
+    });
+
+    it('propose au moins quatre mots dans chaque trou à liste', () => {
+      for (const n of NOTIONS.slice(0, 4)) {
+        for (const f of n.faits) if (f.choix) expect(f.choix.length, f.q).toBeGreaterThanOrEqual(4);
+      }
+    });
   });
 });
