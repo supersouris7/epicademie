@@ -22,6 +22,8 @@ import { SKILLS as REPERES_4E } from './reperes-4e.ts';
 import { SKILLS as DYNAMIQUES_TERRITORIALES } from './dynamiques-territoriales.ts';
 import { SKILLS as UNION_EUROPEENNE } from './union-europeenne.ts';
 import { SKILLS as AMENAGEMENT } from './amenagement.ts';
+import { SKILLS as REPERES_BREVET } from './reperes-brevet.ts';
+import { SKILLS as METHODE_BREVET } from './methode-brevet.ts';
 import { GEO_FETCHED_ON, REGIONS } from './donnees.generated.ts';
 
 /**
@@ -103,4 +105,5 @@ export const GEOGRAPHIE_CHAPTERS: readonly Chapter[] = [
   chapter('g3-dynamiques-territoriales', '3e', 'Dynamiques territoriales de la France', DYNAMIQUES_TERRITORIALES),
   chapter('g3-amenager-territoire', '3e', 'Aménager le territoire', AMENAGEMENT),
   chapter('g3-union-europeenne', '3e', 'La France et l’Union européenne', UNION_EUROPEENNE),
+  chapter('g3-reperes-brevet', '3e', 'Repères et méthode (brevet)', [...REPERES_BREVET, ...METHODE_BREVET]),
 ];

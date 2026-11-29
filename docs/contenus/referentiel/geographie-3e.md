@@ -14,7 +14,7 @@
 | `ge-3e-01` | Dynamiques territoriales de la France | aires urbaines ; espaces productifs ; espaces de faible densité ; vocabulaire                                | couverte               |
 | `ge-3e-02` | Aménager le territoire                | aménager pour réduire les inégalités ; territoires ultramarins ; acteurs de l'aménagement                    | couverte, en relecture |
 | `ge-3e-03` | La France et l'Union européenne       | l'Union européenne, un territoire ; capitales et monnaie ; la France et l'Europe dans le monde               | couverte, en relecture |
-| `ge-3e-04` | Repères et méthode (brevet)           | repères de la France (aires urbaines, ultramarins) ; repères de l'UE ; lire une carte ; compléter un croquis | absente                |
+| `ge-3e-04` | Repères et méthode (brevet)           | repères de la France (aires urbaines, ultramarins) ; repères de l'UE ; lire une carte ; compléter un croquis | couverte, en relecture |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).
