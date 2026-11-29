@@ -1622,4 +1622,21 @@ export const SOURCES: readonly Source[] = [
     textDate: '2026',
     consultedOn: '2026-11-29',
   },
+  // Lot an-3e-06 : questions et connecteurs.
+  {
+    id: 'bc-how-often',
+    title: 'LearnEnglish, English grammar reference : How often',
+    publisher: 'British Council',
+    url: 'https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/how-often',
+    textDate: '2022',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'bct-for-against-essay',
+    title: 'LearnEnglish Teens, B1 writing : A for and against essay (fiche d’exercices et corrigé)',
+    publisher: 'British Council',
+    url: 'https://learnenglishteens.britishcouncil.org/sites/teens/files/a_for_and_against_essay_-_answers_0.pdf',
+    textDate: '2023',
+    consultedOn: '2026-11-29',
+  },
 ];
