@@ -267,6 +267,15 @@ export const SOURCES: readonly Source[] = [
   tlfi('telepherique', 'téléphérique', 't%C3%A9l%C3%A9ph%C3%A9rique'),
   tlfi('long-courrier', 'long-courrier', 'long-courrier'),
   tlfi('transatlantique', 'transatlantique', 'transatlantique'),
+  tlfi('cheminot', 'cheminot', 'cheminot'),
+  {
+    id: 'ecologie-covoiturage',
+    title: '« Le covoiturage en France, ses avantages et la réglementation en vigueur »',
+    publisher: 'Ministère chargé des transports (ecologie.gouv.fr)',
+    url: 'https://www.ecologie.gouv.fr/politiques-publiques/covoiturage-france-ses-avantages-reglementation-vigueur',
+    textDate: '2025-06-26',
+    consultedOn: '2026-11-29',
+  },
   {
     id: 'ecologie-trame-verte',
     title: '« Trame verte et bleue »',
