@@ -1341,7 +1341,7 @@ const rural: NotionCm2 = {
     {
       ...P.engrais,
       q: 'Écris ce que le guano fait augmenter.',
-      accepted: [...RENDEMENT, ...RECOLTE, ...avec(['la ', 'les '], 'production')],
+      accepted: [...RENDEMENT, ...RECOLTE, 'production', 'la production', 'les productions'],
       traps: [
         { text: 'seuil', why: 'Un seuil est une limite.' },
         { text: 'engrais', why: 'Le guano est lui-même un engrais.' },
