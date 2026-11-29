@@ -221,4 +221,15 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'fcm1-sens-mot-texte', version: 2, lot: 'rp-fr-cm1-11', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm1-ordre-recit', version: 2, lot: 'rp-fr-cm1-11', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'fcm1-consigne-document', version: 2, lot: 'rp-fr-cm1-11', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-constituants-phrase', version: 2, lot: 'rp-fr-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-sujet-inverse', version: 2, lot: 'rp-fr-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-cod-coi', version: 2, lot: 'rp-fr-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'fcm2-attribut-ou-objet', version: 2, lot: 'rp-fr-cm2-01', date: '2026-11-29', verdict: 'ok' },
+  {
+    skillId: 'fcm2-circonstanciels-temps-lieu-cause',
+    version: 2,
+    lot: 'rp-fr-cm2-01',
+    date: '2026-11-29',
+    verdict: 'ok',
+  },
 ];
