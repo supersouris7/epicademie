@@ -68,6 +68,10 @@ const tlfiF610 = (id: string, word: string, path: string): Source => ({
   consultedOn: CONSULTED_F610,
 });
 
+/** Articles relevés pour le lot fr-5e-01 (consultés le 29/11/2026). */
+const CONSULTED_5E = '2026-11-29';
+const academie5e = (id: string, word: string): Source => ({ ...academie(id, word), consultedOn: CONSULTED_5E });
+
 /** Sources de français (registre : `sources.ts` à la racine du paquet). */
 export const SOURCES: readonly Source[] = [
   {
@@ -881,4 +885,14 @@ export const SOURCES: readonly Source[] = [
   tlfiF610('metaphore', 'métaphore', 'm%C3%A9taphore'),
   tlfiF610('valet', 'valet', 'valet'),
   tlfiF610('minotaure', 'minotaure', 'minotaure'),
+  // Lot fr-5e-01 : comprendre la phrase, les constituants (cycle 4).
+  {
+    id: 'francais-cycle4-2026',
+    title: 'Programme de français du cycle 4 (arrêté du 18 février 2026, BO n° 10 de 2026)',
+    publisher: 'Ministère de l’Éducation nationale',
+    url: 'https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A',
+    textDate: '2026-02-18',
+    consultedOn: CONSULTED_5E,
+  },
+  academie5e('mais', 'mais'),
 ];

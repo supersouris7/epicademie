@@ -31,6 +31,8 @@ import { F6_ORTHOGRAPHE } from './orthographe-6e.ts';
 import { F6_VALEURS_TEMPS } from './temps-valeurs-6e.ts';
 import { F6_LECTURE } from './lecture-6e.ts';
 import { F6_CULTURE } from './culture-6e.ts';
+import { F5_PHRASE } from './comprendre-phrase-5e.ts';
+import { F5_CONSTITUANTS } from './constituants-5e.ts';
 
 /** Français : chapitres publiés (ADR 0034). Le lot de contenu ajoute ses chapitres ici, sans toucher à catalog.ts. */
 export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
@@ -289,5 +291,21 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'litterature',
     title: 'Culture littéraire',
     skills: F6_CULTURE,
+  },
+  {
+    id: 'f5-phrase',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'grammaire',
+    title: 'Comprendre la phrase',
+    skills: F5_PHRASE,
+  },
+  {
+    id: 'f5-constituants',
+    subject: 'francais',
+    grade: '5e',
+    domain: 'grammaire',
+    title: 'Les constituants de la phrase',
+    skills: F5_CONSTITUANTS,
   },
 ];
