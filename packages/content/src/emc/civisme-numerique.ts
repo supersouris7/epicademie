@@ -829,7 +829,7 @@ const EMPATHIES = ecritures(...nom('empathie', 'l’', 'de l’'));
 const respectEnLigne: Notion = {
   id: 'emcm1-respect-en-ligne',
   title: 'Le respect en ligne',
-  version: 4,
+  version: 5,
   guide: true,
   hint: 'Imagine ce que tu ressentirais en recevant le message.',
   memo: [
@@ -935,7 +935,7 @@ const respectEnLigne: Notion = {
         ['il ne concerne aucun texte', 'Le Code pénal parle du harcèlement commis en ligne.'],
         ['il dépend des règles d’un jeu', 'Les règles d’un jeu ne remplacent pas la loi.'],
       ],
-      ['Le harcèlement en ligne est puni par la ', '.', ['loi', 'justice']],
+      ['Le harcèlement en ligne est puni par la ', '.', ['loi']],
       {
         explain: 'La loi punit le harcèlement commis en ligne.',
         etapes: [
@@ -974,7 +974,7 @@ const respectEnLigne: Notion = {
     libre(
       prog(CYBER),
       [
-        'Un message méchant arrive sur un écran. Écris le nom de cette violence, qui commence par « cyber ».',
+        'Un message méchant arrive sur un écran. Dans la leçon, quel nom porte une violence faite avec un écran ?',
         CYBERVIOLENCES,
       ],
       [
@@ -983,7 +983,7 @@ const respectEnLigne: Notion = {
       ],
       {
         explain: 'C’est une cyberviolence.',
-        etapes: ['Pense à une violence qui passe par un écran.', 'Écris un seul mot, avec « cyber » devant.'],
+        etapes: ['Pense à une violence qui passe par un écran.', 'Retrouve dans la leçon le nom de cette violence.'],
       },
     ),
     libre(
@@ -1027,7 +1027,7 @@ const respectEnLigne: Notion = {
     ),
     libre(
       cite(PENAL, PENAL_EN_LIGNE),
-      ['Un élève harcèle un autre avec son téléphone. Complète : « La … punit cet acte. »', ['loi', 'justice']],
+      ['Un élève harcèle un autre avec son téléphone. Complète : « La … punit cet acte. »', ['loi']],
       [
         ['charte', 'La charte rappelle des règles. Elle ne donne pas de peine.'],
         ['classe', 'La classe peut aider, mais ce n’est pas elle qui punit.'],
@@ -1062,7 +1062,7 @@ const respectEnLigne: Notion = {
         libre(
           prog(CYBER),
           [
-            'Un seul message blessant passe par un écran. Écris le nom de cette violence, qui commence par « cyber ».',
+            'Un seul message blessant passe par un écran. Dans la leçon, quel nom porte une violence faite avec un écran ?',
             CYBERVIOLENCES,
           ],
           [
@@ -1071,7 +1071,7 @@ const respectEnLigne: Notion = {
           ],
           {
             explain: 'Ce message est une cyberviolence.',
-            etapes: ['Observe par où passe ce message.', 'Écris un seul mot qui commence par « cyber ».'],
+            etapes: ['Observe par où passe ce message.', 'Retrouve dans la leçon le nom de cette violence.'],
           },
         ),
       ],
@@ -1087,16 +1087,16 @@ const respectEnLigne: Notion = {
         libre(
           cite(ACADEMIE_CIVILITE, CIVILITE_DEF),
           [
-            'Lina donne son avis sans blesser. Écris le nom de son attitude : il commence par « civ » et finit par « ité ».',
+            'La leçon cite deux aides pour respecter les autres : l’empathie et une autre. Lina montre cette autre aide. Écris son nom.',
             CIVILITES,
           ],
           [
-            ['rivalité', 'Lina ne cherche pas à gagner contre quelqu’un.'],
-            ['méchanceté', 'Lina reste polie : elle n’est pas méchante.'],
+            ['empathie', 'L’empathie est déjà citée. Il faut trouver la deuxième aide.'],
+            ['politesse', 'Lina est polie, c’est vrai. La leçon donne un autre nom à cette aide.'],
           ],
           {
             explain: 'Lina fait preuve de civilité.',
-            etapes: ['Compare les mots de Lina et ceux de Yanis.', 'Cherche un mot de la famille de « civil ».'],
+            etapes: ['Compare les mots de Lina et ceux de Yanis.', 'Retrouve les deux aides citées dans la leçon.'],
           },
         ),
         libre(
