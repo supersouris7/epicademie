@@ -165,8 +165,18 @@ function associerGenres(rng: Rng): QuestionDraft {
 }
 
 const SAISIE_GENRE: Readonly<Record<'recit' | 'documentaire', readonly string[]>> = {
-  recit: ['récit', 'un récit', 'recit', 'un recit', 'texte narratif', 'un texte narratif', 'narratif'],
-  documentaire: ['documentaire', 'un documentaire', 'texte documentaire', 'un texte documentaire'],
+  recit: [
+    'récit',
+    'un récit',
+    'le récit',
+    'recit',
+    'un recit',
+    'le recit',
+    'texte narratif',
+    'un texte narratif',
+    'narratif',
+  ],
+  documentaire: ['documentaire', 'un documentaire', 'le documentaire', 'texte documentaire', 'un texte documentaire'],
 };
 
 function genreTrompeur(rng: Rng): QuestionDraft {
@@ -175,7 +185,7 @@ function genreTrompeur(rng: Rng): QuestionDraft {
   return ecrire(
     tolerer(SAISIE_GENRE[t.genre]),
     avecSansArticle([
-      [GENRES[autre].nom, `Non : relis la fin. Un seul événement vécu, ou des faits qui valent toujours ?`],
+      [GENRES[autre].nom, `Pas encore : relis la fin. Un seul événement vécu, ou des faits toujours vrais ?`],
       ['un poème', 'Le texte n’est pas écrit en vers.'],
       ['une pièce de théâtre', 'Aucun nom de personnage ne précède des paroles.'],
     ]),
@@ -293,7 +303,7 @@ function documentaireDraft(rng: Rng, level: Level): QuestionDraft {
         rng.pick(DEUX_DOCUMENTS),
         'Rapproche les deux documents.',
         LIRE_DOCS,
-        'Quel mot est commun aux deux documents ?',
+        'Quelle information relie les deux documents ?',
       );
     }
     default:
@@ -523,10 +533,11 @@ function sensDraft(rng: Rng, level: Level): QuestionDraft {
         trous(
           rng,
           t,
-          mots.map((m) => ({
+          mots.map((m, i) => ({
             etiquette: `« ${m.mot} » veut dire`,
             bon: m.sens,
-            faux: [m.faux[0][0], m.faux[1][0]],
+            // Un des pièges est le sens d'un autre mot du récit : il faut relier chaque mot à sa ligne.
+            faux: [at(mots, (i + 1) % mots.length).sens, m.faux[0][0]],
             preuve: m.indice,
           })),
           {
@@ -596,7 +607,7 @@ function personnagesDraft(rng: Rng, level: Level): QuestionDraft {
           {
             ...associer(
               rng,
-              'Pourquoi agit-il ou elle ainsi ? Associe chaque action à sa raison.',
+              'Pourquoi agissent-ils ainsi ? Associe chaque action à sa raison.',
               paires.map(([a, r]) => [a, r]),
               'Imagine ce que le personnage veut obtenir ou éviter.',
               [],
