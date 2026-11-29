@@ -1,17 +1,7 @@
 import type { Skill } from '../../types.ts';
 import { guide } from './action-kit.ts';
 import { PROGRAMME } from './donnees.ts';
-import {
-  associer,
-  choisir,
-  completer,
-  ecart,
-  ecrire,
-  generer,
-  ranger,
-  surDocument,
-  type Modele,
-} from './nutrition-kit.ts';
+import { associer, choisir, completer, ecrire, generer, ranger, surDocument, type Modele } from './nutrition-kit.ts';
 import { variantes } from './terre-kit.ts';
 
 // ——— Préserver et restaurer : aires protégées, continuités écologiques, choix individuels et collectifs ———
@@ -26,7 +16,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Bétonner toute une prairie', 'Le béton détruit le milieu de vie.'],
       ],
       'Cherche une action qui protège la nature.',
-      'Retiens qu’une réserve naturelle est une aire protégée.',
+      'Remarque que ses règles mettent la nature à l’abri.',
     ),
     'Cherche ce qui protège.',
   ),
@@ -39,7 +29,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Arroser le trottoir', 'L’eau ne sert à rien sur un trottoir.'],
       ],
       'Cherche le geste qui évite de gaspiller.',
-      'Retiens que l’eau est une ressource à ne pas gaspiller.',
+      'Compare : robinet fermé, aucune eau ne part pour rien.',
     ),
     'Demande-toi quel geste utilise moins d’eau.',
   ),
@@ -52,7 +42,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Un panneau publicitaire', 'Un panneau ne permet pas de traverser.'],
       ],
       'Cherche un chemin prévu pour les animaux.',
-      'Retiens que cet aménagement relie les deux côtés de la route.',
+      'Remarque que l’animal passe sans croiser les voitures.',
     ),
     'Imagine un animal devant la route.',
   ),
@@ -65,7 +55,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Les enfermer dans un sac plastique', 'Le sac empêche le retour au sol.'],
       ],
       'Cherche un geste qui fait revenir la matière au sol.',
-      'Retiens que le compostage fait retourner la matière au sol.',
+      'Suis la matière : dans le compost, elle se transforme puis retourne au sol.',
     ),
     'Suis les épluchures jusqu’au sol.',
   ),
@@ -78,7 +68,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Le bétonnage', 'Le béton empêche les arbres de pousser.'],
       ],
       'Compare ce que chaque action fait aux arbres.',
-      'Retiens que reboiser, c’est replanter des arbres.',
+      'Observe le mot : « re » veut dire de nouveau.',
     ),
     'Observe le terrain sans arbres.',
   ),
@@ -91,7 +81,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Une autoroute', 'Une route sépare souvent les milieux naturels.'],
       ],
       'Cherche un grand espace dédié à la nature.',
-      'Retiens que les parcs nationaux sont des aires protégées.',
+      'Remarque que ce lieu a des règles pour protéger la nature.',
     ),
     'Imagine un lieu avec des règles pour la nature.',
   ),
@@ -108,7 +98,7 @@ const NIVEAU2: readonly Modele[] = [
         ['Une clôture qui isole une forêt', 'Une clôture bloque les passages.'],
       ],
       'Pense à un couloir entre deux pièces.',
-      'Retiens que ce milieu relie deux habitats.',
+      'Imagine un couloir : l’animal l’emprunte pour changer d’habitat.',
     ),
     'Cherche l’idée de déplacement.',
   ),
@@ -122,7 +112,7 @@ const NIVEAU2: readonly Modele[] = [
         ['À empêcher les animaux de circuler', 'Elle vise au contraire à faciliter la circulation.'],
       ],
       'Pense aux animaux qui doivent se déplacer.',
-      'Retiens que cette trame relie des milieux naturels entre eux.',
+      'Remarque que des milieux reliés laissent les êtres vivants circuler.',
     ),
     'Cherche l’idée de lien entre les milieux.',
   ),
@@ -141,15 +131,18 @@ const NIVEAU2: readonly Modele[] = [
   ),
   guide(
     choisir(
-      'Un marais retient et filtre l’eau. Choisis un service qu’il rend.',
+      'Un marais borde un village. Choisis un service qu’il rend.',
       'Il aide à épurer l’eau et à limiter les inondations',
       [
         ['Il rend le sol imperméable', 'Un sol imperméable n’absorbe pas l’eau.'],
         ['Il augmente toujours les crues', 'Les milieux humides atténuent les crues.'],
-        ['Il fabrique du pétrole en un an', 'Le pétrole se forme pendant des temps géologiques.'],
+        [
+          'Il fait couler l’eau plus vite vers les maisons',
+          'Un milieu humide atténue les crues au lieu de les accélérer.',
+        ],
       ],
-      'Pense à l’eau après de fortes pluies.',
-      'Retiens que les milieux humides rendent des services pour l’eau.',
+      'Pense à ce que devient la pluie dans un milieu humide.',
+      'Suis l’eau : le marais en garde une partie et ses plantes l’épurent.',
     ),
     'Suis l’eau dans le marais.',
   ),
@@ -163,7 +156,7 @@ const NIVEAU2: readonly Modele[] = [
         ['Le maintien d’un corridor écologique', 'Un corridor aide les espèces à circuler.'],
       ],
       'Cherche ce qui retire un lieu de vie.',
-      'Retiens que détruire les milieux menace les espèces.',
+      'Remarque qu’une espèce privée de son milieu perd son lieu de vie.',
     ),
     'Demande-toi quelle action nuit aux habitats.',
   ),
@@ -185,12 +178,15 @@ const NIVEAU2: readonly Modele[] = [
       'Que suit la Liste rouge de l’Union internationale pour la conservation de la nature ?',
       'L’état des espèces menacées dans le monde',
       [
-        ['La vitesse des voitures', 'Cette liste concerne les êtres vivants.'],
-        ['Le prix des engrais', 'Elle ne suit pas les prix.'],
-        ['La quantité de pétrole vendue', 'Elle porte sur la biodiversité.'],
+        [
+          'La liste des aires protégées du monde',
+          'Une aire protégée est un lieu : cette liste suit des êtres vivants.',
+        ],
+        ['Le nombre de parcs nationaux de chaque pays', 'Elle ne compte pas les parcs.'],
+        ['Les espèces introduites hors de leur territoire', 'Elle suit le risque de disparition des espèces.'],
       ],
       'Pense aux animaux et aux plantes en danger.',
-      'Retiens que cette liste suit les espèces menacées.',
+      'Relie la couleur d’alerte aux êtres vivants en danger.',
     ),
     'Cherche le sujet de la conservation.',
   ),
@@ -246,13 +242,17 @@ const NIVEAU3: readonly Modele[] = [
   ),
   guide(
     ecrire(
-      'Écris le nom du procédé qui transforme des épluchures en un apport pour le sol.',
-      [...variantes('compostage', 'le', 'un'), ...variantes('compost', 'le', 'un')],
+      'Écris le nom du procédé qui transforme, dans un bac au jardin, des épluchures en apport pour le sol.',
+      [
+        ...variantes('compostage', 'le', 'un'),
+        ...variantes('compost', 'le', 'un'),
+        ...variantes('lombricompostage', 'le', 'un'),
+      ],
       [
         ['incinération', 'L’incinération brûle les déchets.'],
         ['décharge', 'La décharge entasse les déchets.'],
       ],
-      'On le fait dans un bac au jardin.',
+      'Les épluchures s’y décomposent peu à peu.',
       'Pense au bac où les restes de cuisine se transforment.',
     ),
     'Suis les épluchures jusqu’au bac.',
@@ -290,9 +290,13 @@ const NIVEAU3: readonly Modele[] = [
 const NIVEAU4: readonly Modele[] = [
   guide(
     completer(
-      'Complète l’expression utilisée pour les parcs nationaux et les réserves naturelles.',
-      ['Ce sont des aires ', ' par des règles.'],
-      [['protégées', 'protegees', 'préservées', 'preservees']],
+      'Complète la phrase sur les parcs nationaux et les réserves naturelles.',
+      ['Un parc national et une réserve naturelle sont des aires ', ' : la nature y est mise à l’abri.'],
+      [
+        ['protégé', 'préservé', 'réglementé', 'encadré', 'géré'].flatMap((mot) =>
+          [`${mot}es`, `${mot}e`, `${mot}s`, mot].flatMap((forme) => variantes(forme)),
+        ),
+      ],
       'L’adjectif vient d’un verbe qui signifie défendre contre un danger.',
       'Pense au verbe qui indique qu’on met la nature à l’abri.',
     ),
@@ -309,11 +313,11 @@ const NIVEAU4: readonly Modele[] = [
     'Cherche le nom des zones reliées.',
   ),
   guide(
-    completer(
-      'Complète le nom de la liste qui suit les espèces menacées.',
-      ['L’Union internationale pour la conservation de la nature publie la Liste ', ' mondiale.'],
-      [['rouge']],
-      'Pense à la couleur qui signale souvent un danger.',
+    ecrire(
+      'L’Union internationale pour la conservation de la nature suit les espèces menacées. Écris le nom de sa liste.',
+      [...variantes('Liste rouge', 'la'), 'rouge', 'liste rouge mondiale', 'la liste rouge mondiale'],
+      [['liste verte', 'Pense à la couleur qui signale un danger.']],
+      'Le nom contient la couleur qui signale souvent un danger.',
       'Relie les espèces menacées à une couleur d’alerte.',
     ),
     'Repère le sujet de cette liste : le danger de disparition.',
@@ -397,16 +401,23 @@ const MARAIS = [
   'Un projet propose de le combler puis de le bétonner.',
 ];
 
-const cantine = (avant: number, apres: number) => [
-  'Carnet d’une cantine (inventé).',
-  `Avant la campagne contre le gaspillage : ${avant} kilogrammes de restes par jour.`,
-  `Après la campagne : ${apres} kilogrammes par jour.`,
-  'Les restes sont ensuite mis dans un composteur.',
+const FOSSE = [
+  'Autre projet près du village (inventé).',
+  'Un marais reçoit l’eau de pluie en amont des maisons.',
+  'Lors d’un gros orage, il garde une partie de cette eau pendant plusieurs jours.',
+  'Le projet : combler le marais et creuser un fossé droit vers la rivière.',
 ];
 
-const mesuresCantine = (rng: Parameters<Modele>[0]) => {
+const cantine = (avant: number, apres: number) => [
+  'Carnet d’une cantine (inventé).',
+  `Avant la campagne contre le gaspillage : ${avant} kilogrammes de restes par jour, jetés à la poubelle.`,
+  `Après la campagne : ${apres} kilogrammes par jour.`,
+  'Ces restes sont maintenant mis dans un composteur.',
+];
+
+const documentCantine = (rng: Parameters<Modele>[0], question: Modele) => {
   const avant = rng.pick([30, 35, 40]);
-  return { avant, apres: avant - rng.pick([8, 12, 14]) };
+  return surDocument('La cantine', cantine(avant, avant - rng.pick([8, 12, 14])), question(rng));
 };
 
 const NIVEAU5: readonly Modele[] = [
@@ -417,11 +428,20 @@ const NIVEAU5: readonly Modele[] = [
       guide(
         choisir(
           'Étudie le projet. Choisis l’aménagement qui protège le trajet des grenouilles, avec sa raison.',
-          'Un passage sous la route, car il relie le bois et la mare',
+          'Un passage sous la route, sur leur trajet, car il relie le bois et la mare',
           [
-            ['Un panneau, car les grenouilles savent le lire', 'Un panneau ne crée aucun passage pour les animaux.'],
-            ['Un mur le long de la route, car il isole le bois', 'Un mur coupe le trajet jusqu’à la mare.'],
-            ['Aucun aménagement, car la route ne change rien', 'La route sépare le bois et la mare.'],
+            [
+              'Un passage sous la route, loin de leur trajet, car tout passage convient',
+              'Un passage placé loin du trajet risque de ne pas être emprunté.',
+            ],
+            [
+              'Un ramassage des grenouilles écrasées, car la route restera propre',
+              'Cette action vient après les dégâts et ne relie pas les deux milieux.',
+            ],
+            [
+              'Une réserve dans le bois seul, car les grenouilles y seront protégées',
+              'Les grenouilles doivent aussi atteindre la mare pour pondre.',
+            ],
           ],
           'Les grenouilles doivent atteindre la mare.',
           'Compare chaque proposition avec le trajet du printemps.',
@@ -469,65 +489,76 @@ const NIVEAU5: readonly Modele[] = [
     ),
   (rng) =>
     surDocument(
-      'Le marais',
-      MARAIS,
+      'Le marais et le fossé',
+      FOSSE,
       guide(
         choisir(
-          'Étudie le projet. Choisis l’argument scientifique pour garder le marais.',
-          'Les milieux humides atténuent les inondations et épurent l’eau',
+          'Étudie le projet. Choisis la critique la plus complète.',
+          'L’eau ne serait plus retenue ni épurée par le marais avant d’aller plus loin',
           [
             [
-              'Le marais est joli, donc il ne faut rien dire d’autre',
-              'Une préférence n’est pas un argument scientifique.',
+              'Le fossé rend le même service, car il éloigne l’eau plus vite',
+              'Envoyer l’eau plus vite ne la retient pas : le risque peut se déplacer en aval.',
             ],
-            ['Le béton absorbe mieux la pluie', 'Un sol imperméabilisé n’absorbe pas la pluie.'],
-            ['Le marais fabrique du charbon en un an', 'Le charbon se forme sur des temps géologiques.'],
+            [
+              'Le seul problème est la perte d’un beau paysage',
+              'Cette réponse oublie ce que le marais fait pour l’eau.',
+            ],
+            [
+              'Il suffit de nettoyer les maisons après chaque inondation',
+              'Cette action traite les dégâts, pas leur cause.',
+            ],
           ],
-          'Distingue une opinion et un savoir vérifié.',
-          'Cherche un rôle du milieu que la science a observé.',
+          'Compare ce que font le marais et le fossé avec l’eau.',
+          'Pense aux deux services d’un milieu humide pour l’eau.',
         ),
-        'Repère ce que fait un milieu humide.',
+        'Repère ce que fait le marais lors d’un orage.',
       )(rng),
     ),
-  (rng) => {
-    const m = mesuresCantine(rng);
-    return surDocument(
-      'La cantine',
-      cantine(m.avant, m.apres),
+  (rng) =>
+    documentCantine(
+      rng,
       guide(
-        () =>
-          ecart(
-            'Calcule la quantité de restes évitée chaque jour, en kilogrammes.',
-            m.avant,
-            m.apres,
-            'Compare les quantités avant et après la campagne.',
-            'Retiens que la quantité évitée est la différence entre les deux.',
-          ),
-        'Relève les deux quantités dans le carnet.',
-      )(rng),
-    );
-  },
-  (rng) => {
-    const m = mesuresCantine(rng);
-    return surDocument(
-      'La cantine',
-      cantine(m.avant, m.apres),
+        associer(
+          'Étudie le carnet. Relie chaque constat à ce qu’il montre',
+          [
+            ['Les restes pèsent moins après la campagne', 'moins de nourriture gaspillée'],
+            ['Les restes vont au composteur', 'de la matière peut retourner au sol'],
+            ['Il reste des restes chaque jour', 'le gaspillage n’a pas disparu'],
+          ],
+          'Sépare la quantité jetée et le devenir des restes.',
+          'Demande-toi ce que chaque observation prouve, et rien de plus.',
+        ),
+        'Compare les lignes avant et après la campagne.',
+      ),
+    ),
+  (rng) =>
+    documentCantine(
+      rng,
       guide(
         choisir(
-          'Étudie le carnet. Choisis le bilan complet de l’action de la cantine.',
-          'Moins de nourriture est jetée, et la matière restante peut retourner au sol',
+          'Un élève dit : « Avec le composteur, gaspiller n’est plus un problème. » Choisis la bonne réponse.',
+          'Non : éviter les restes agit sur la cause, le compost traite ce qui reste',
           [
-            ['La cantine jette davantage qu’avant', 'La quantité quotidienne a diminué.'],
-            ['Les restes ne servent plus à rien', 'Le compostage fait retourner la matière au sol.'],
-            ['La campagne produit du pétrole en un jour', 'Le pétrole se forme sur des temps géologiques.'],
+            [
+              'Oui : le composteur a fait baisser la quantité de restes',
+              'Le composteur reçoit des restes déjà produits : c’est la campagne qui visait leur quantité.',
+            ],
+            [
+              'Oui : un repas composté vaut un repas mangé',
+              'Le compost rend de la matière au sol, mais le repas n’a nourri personne.',
+            ],
+            [
+              'Non : le compost est aussi inutile que la poubelle',
+              'Le compostage fait retourner de la matière au sol.',
+            ],
           ],
-          'Compare les quantités, puis suis les restes.',
-          'Observe deux choses : la quantité jetée et le devenir des restes.',
+          'Distingue réduire les restes et traiter les restes.',
+          'Cherche à quel moment agit la campagne, puis le composteur.',
         ),
         'Lis le carnet jusqu’à la dernière ligne.',
-      )(rng),
-    );
-  },
+      ),
+    ),
 ];
 
 export const preserver: Skill = {

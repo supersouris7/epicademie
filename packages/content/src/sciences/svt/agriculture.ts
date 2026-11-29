@@ -1,20 +1,14 @@
 import type { Skill } from '../../types.ts';
 import { guide } from './action-kit.ts';
 import { PROGRAMME } from './donnees.ts';
-import {
-  associer,
-  choisir,
-  completer,
-  ecart,
-  ecrire,
-  generer,
-  ranger,
-  surDocument,
-  type Modele,
-} from './nutrition-kit.ts';
+import { associer, choisir, completer, ecrire, generer, ranger, surDocument, type Modele } from './nutrition-kit.ts';
 import { variantes } from './terre-kit.ts';
 
 // ——— Agriculture : des pratiques qui modifient les écosystèmes, avec des bénéfices et des nuisances ———
+
+// Mots acceptés pour « auxiliaire » : les mêmes aux niveaux 4 et 5, au singulier comme au pluriel.
+const AUXILIAIRE = ['auxiliaire', 'allié', 'allie', 'ami', 'protecteur'];
+const AUXILIAIRES = ['auxiliaires', 'alliés', 'allies', 'amis', 'protecteurs'];
 
 const NIVEAU1: readonly Modele[] = [
   guide(
@@ -26,7 +20,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Construire un pont', 'Un pont est un aménagement, pas une culture.'],
       ],
       'Cherche une activité qui produit de la nourriture à partir de la terre.',
-      'Retiens que l’agriculture cultive la terre et élève des animaux.',
+      'Remarque que le blé est une plante cultivée pour nourrir.',
     ),
     'Cherche ce qui pousse.',
   ),
@@ -39,7 +33,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Du béton', 'Le béton recouvre le sol et empêche la culture.'],
       ],
       'Cherche une matière qui nourrit le sol.',
-      'Retiens qu’une matière mêlée à la terre la fertilise.',
+      'Observe que cette matière apporte à la terre de quoi la rendre fertile.',
     ),
     'Repère le mot « fertiliser » : rendre plus productif.',
   ),
@@ -52,7 +46,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Une graine', 'La graine donne une nouvelle plante.'],
       ],
       'Regarde le début du mot qui parle de la cible.',
-      'Retiens que la fin « -cide » veut dire tuer.',
+      'Observe le mot : sa fin, « -cide », veut dire tuer.',
     ),
     'Cherche le nom qui contient la cible.',
   ),
@@ -65,7 +59,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Une jachère', 'Une jachère est une terre laissée au repos.'],
       ],
       'Imagine la bordure d’un champ vert.',
-      'Retiens que cette bordure d’arbres protège aussi le sol.',
+      'Imagine la bordure : des arbres et des arbustes alignés.',
     ),
     'Imagine la limite d’une parcelle.',
   ),
@@ -78,7 +72,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Peser la récolte', 'Peser sert à mesurer, pas à arroser.'],
       ],
       'Pense à ce que fait un arrosage.',
-      'Retiens qu’irriguer, c’est apporter de l’eau aux cultures.',
+      'Relie le verbe à l’eau, dont les cultures ont besoin.',
     ),
     'Cherche une action liée à l’eau.',
   ),
@@ -91,7 +85,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Une prairie aux fleurs variées', 'Elle compte plusieurs espèces de plantes.'],
       ],
       'Le début du mot veut dire « un seul ».',
-      'Retiens qu’une monoculture n’a qu’une espèce cultivée.',
+      'Compte : un seul type de plante occupe tout le domaine.',
     ),
     'Compte les espèces dans chaque proposition.',
   ),
@@ -107,8 +101,8 @@ const NIVEAU2: readonly Modele[] = [
         ['La récolte vendue au marché', 'La récolte sort de la parcelle, elle n’y entre pas.'],
         ['Une haie qui borde un champ', 'La haie est un élément du paysage.'],
       ],
-      'Le mot vient d’« entrer » : quelque chose arrive sur la parcelle.',
-      'Retiens que les intrants sont ce qu’on apporte au champ.',
+      'Pense au travail de l’agriculteur sur sa parcelle.',
+      'Remarque que ces apports servent à augmenter la récolte.',
     ),
     'Cherche ce qui est ajouté.',
   ),
@@ -122,7 +116,7 @@ const NIVEAU2: readonly Modele[] = [
         ['La hauteur d’une haie', 'La hauteur d’une haie ne mesure pas la production.'],
       ],
       'Pense à la récolte obtenue pour une surface.',
-      'Retiens que le rendement se mesure souvent en tonnes par hectare.',
+      'Pense à la production : on compare la récolte à la surface du champ.',
     ),
     'Demande-toi ce que le champ fournit.',
   ),
@@ -149,7 +143,7 @@ const NIVEAU2: readonly Modele[] = [
         ['Une haie', 'La haie borde un champ.'],
       ],
       'Pense à une pause pour le sol.',
-      'Retiens que ce repos aide le sol à retrouver ses qualités.',
+      'Remarque que ce repos laisse le sol retrouver ses qualités.',
     ),
     'Repère l’idée de repos.',
   ),
@@ -163,7 +157,7 @@ const NIVEAU2: readonly Modele[] = [
         ['Elle imperméabilise le sol', 'Une haie ne recouvre pas le sol de béton.'],
       ],
       'Pense aux racines des arbres.',
-      'Retiens que la haie protège le sol, l’eau et la biodiversité.',
+      'Imagine les racines : elles retiennent la terre et l’eau.',
     ),
     'Imagine les racines après une grosse pluie.',
   ),
@@ -182,7 +176,7 @@ const NIVEAU2: readonly Modele[] = [
   ),
   guide(
     choisir(
-      'Choisis la pratique qui interdit les intrants d’origine chimique ou industrielle.',
+      'Choisis l’agriculture pratiquée sans intrants d’origine chimique ou industrielle.',
       'L’agriculture biologique',
       [
         ['La monoculture', 'Une seule espèce cultivée peut recevoir des produits chimiques.'],
@@ -190,7 +184,7 @@ const NIVEAU2: readonly Modele[] = [
         ['L’usage d’herbicides', 'Un herbicide chimique est justement un intrant.'],
       ],
       'Cherche une agriculture certifiée.',
-      'Retiens que ce mode de culture est certifié et refuse ces produits.',
+      'Observe que cette agriculture suit des règles et se fait certifier.',
     ),
     'Repère l’idée d’un cahier de règles.',
   ),
@@ -312,7 +306,7 @@ const NIVEAU4: readonly Modele[] = [
         ['récoltes', 'La récolte sort du champ au lieu d’y entrer.'],
       ],
       'Engrais et produits de protection en font partie.',
-      'Pense à ce qui « entre » dans la parcelle.',
+      'Pense à tout ce que l’agriculteur apporte à son champ.',
     ),
     'Cherche le mot le plus général.',
   ),
@@ -320,7 +314,7 @@ const NIVEAU4: readonly Modele[] = [
     completer(
       'Un oiseau d’un champ inventé mange les chenilles qui abîment les choux. Complète.',
       ['Cet oiseau est un ', ' des cultures.'],
-      [['auxiliaire', 'allié', 'allie', 'ami', 'protecteur']],
+      [AUXILIAIRE],
       'Le mot désigne aussi une personne qui apporte son aide.',
       'Pense à un être vivant qui aide l’agriculteur contre les ravageurs.',
     ),
@@ -399,15 +393,15 @@ const mesuresFermes = (rng: Parameters<Modele>[0]) => {
 const CHOUX = [
   'Champ de choux (inventé).',
   'Des mésanges mangent les chenilles qui abîment les choux.',
-  'On pulvérise un insecticide sur tout le champ.',
-  'Les chenilles diminuent, puis les mésanges viennent moins souvent.',
+  'Semaine 1 : un insecticide est pulvérisé sur tout le champ.',
+  'Semaine 2 : très peu de chenilles ; 2 mésanges vues par jour au lieu de 8.',
 ];
 
-const ROTATION = [
-  'Carnet d’une parcelle (inventé).',
-  'Année 1 : du blé est cultivé.',
-  'Année 2 : la parcelle est laissée au repos, sans culture à récolter.',
-  'Année 3 : des betteraves sont cultivées.',
+const PARCELLES = [
+  'Carnet de deux parcelles voisines (inventé).',
+  'Parcelle 1 : du blé chaque année depuis cinq ans ; la récolte baisse.',
+  'Parcelle 2 : du blé, puis une année sans culture, puis des betteraves.',
+  'Sur la parcelle 2, la récolte reste stable.',
 ];
 
 const NIVEAU5: readonly Modele[] = [
@@ -417,15 +411,18 @@ const NIVEAU5: readonly Modele[] = [
       'Deux fermes',
       fermes(m.nord, m.sud),
       guide(
-        () =>
-          ecart(
-            'Calcule l’écart de rendement entre les deux fermes, en quintaux par hectare.',
-            m.nord,
-            m.sud,
-            'Relève les deux récoltes de blé.',
-            'Retiens qu’un écart se calcule en soustrayant la plus petite valeur.',
-          ),
-        'Lis les deux rendements dans le document.',
+        associer(
+          'Étudie les deux fermes. Relie chaque choix à ce qu’il peut entraîner',
+          [
+            ['Haies arrachées au Nord', 'sol moins protégé lors des pluies'],
+            ['Pesticides au Nord', 'risques pour des êtres vivants non visés'],
+            ['Engrais au Nord', 'nitrates possibles dans les eaux'],
+            ['Haies présentes au Sud', 'abris pour la biodiversité'],
+          ],
+          'Pense au sol, à l’eau et aux êtres vivants.',
+          'Suis chaque pratique jusqu’au milieu qu’elle touche.',
+        ),
+        'Relève les pratiques de chaque ferme.',
       )(rng),
     );
   },
@@ -460,15 +457,24 @@ const NIVEAU5: readonly Modele[] = [
       fermes(m.nord, m.sud),
       guide(
         choisir(
-          'La ferme du Nord veut mieux protéger sol et biodiversité. Choisis le changement adapté.',
-          'Replanter des haies et varier les cultures',
+          'La ferme du Nord veut moins abîmer le milieu et produire encore. Choisis le projet qui agit sur les causes.',
+          'Replanter des haies, varier les cultures et réduire les pesticides',
           [
-            ['Arracher les dernières haies voisines', 'Les haies protègent le sol et la biodiversité.'],
-            ['Ajouter davantage de pesticides', 'Ces produits peuvent toucher des êtres vivants du milieu.'],
-            ['Arroser sans aucune limite', 'Un excès d’eau peut saler le sol.'],
+            [
+              'Garder les mêmes pratiques et nettoyer la rivière quand elle verdit',
+              'Cette action agit sur un effet : les pratiques en cause continuent.',
+            ],
+            [
+              'Remplacer les pesticides par beaucoup plus d’engrais',
+              'Un excès d’engrais peut apporter des nitrates dans les eaux.',
+            ],
+            [
+              'Replanter des haies, mais doubler les pesticides',
+              'Les haies aident, mais davantage de pesticides menace des êtres vivants.',
+            ],
           ],
-          'Cherche des pratiques vues à la ferme du Sud.',
-          'Compare chaque changement à ses effets sur le sol et le vivant.',
+          'Cherche ce qui, au Nord, touche le sol et le vivant.',
+          'Vérifie que chaque pratique nuisible est corrigée à sa source.',
         ),
         'Relève les différences entre les deux fermes.',
       )(rng),
@@ -479,18 +485,27 @@ const NIVEAU5: readonly Modele[] = [
       'Les choux',
       CHOUX,
       guide(
-        ranger(
-          'Range la suite des événements du champ de choux.',
+        choisir(
+          'Étudie le champ. Choisis la raison la plus probable de la baisse des mésanges.',
+          'Elles trouvent moins de proies, car l’insecticide a réduit les chenilles',
           [
-            'L’insecticide est pulvérisé',
-            'Le nombre de chenilles diminue',
-            'Les mésanges trouvent moins de nourriture',
-            'Les mésanges viennent moins souvent',
+            [
+              'Les mésanges sont parties d’abord, ce qui a fait disparaître les chenilles',
+              'Avec moins de mangeurs, les chenilles ne seraient pas moins nombreuses pour cette raison.',
+            ],
+            [
+              'Le produit vise des insectes, donc il ne peut pas toucher la chaîne alimentaire',
+              'Quand des proies disparaissent, leurs mangeurs sont touchés aussi.',
+            ],
+            [
+              'Les mésanges abîmaient les choux et l’insecticide les a remplacées',
+              'Le carnet dit que ce sont les chenilles qui abîment les choux.',
+            ],
           ],
-          'Pars de l’action humaine.',
-          'Suis la chaîne alimentaire : produit, proies, puis mangeurs.',
+          'Demande-toi ce que mangent les mésanges.',
+          'Suis la chaîne : le produit, les proies, puis les mangeurs.',
         ),
-        'Repère l’ordre des phrases du document.',
+        'Compare les observations avant et après le produit.',
       )(rng),
     ),
   (rng) =>
@@ -501,12 +516,12 @@ const NIVEAU5: readonly Modele[] = [
         completer(
           'Étudie le champ et complète avec les mots du chapitre.',
           [
-            'Les mésanges sont des alliées appelées ',
+            'Les mésanges sont des ',
             ' des cultures. Un insecticide fait partie des ',
             ', produits destinés à éliminer des organismes indésirables.',
           ],
           [
-            ['auxiliaires', 'auxiliaire'],
+            [...AUXILIAIRES, ...AUXILIAIRE],
             ['pesticides', 'pesticide', 'produits phytosanitaires'],
           ],
           'Le premier mot désigne une aide ; le second regroupe des produits.',
@@ -517,21 +532,30 @@ const NIVEAU5: readonly Modele[] = [
     ),
   (rng) =>
     surDocument(
-      'La parcelle',
-      ROTATION,
+      'Deux parcelles',
+      PARCELLES,
       guide(
         choisir(
-          'Étudie le carnet. Choisis l’interprétation juste de ces trois années.',
-          'Le sol se repose une année, entre deux cultures différentes',
+          'Compare les deux parcelles. Choisis la conclusion prudente.',
+          'La jachère de la parcelle 2 peut avoir aidé son sol à retrouver ses qualités',
           [
-            ['Le champ est abandonné pour toujours', 'Des betteraves sont cultivées dès l’année suivante.'],
-            ['La parcelle reste en monoculture', 'Le carnet montre du blé, puis des betteraves.'],
-            ['Le sol est recouvert de béton en année 2', 'La parcelle est au repos, pas bétonnée.'],
+            [
+              'La récolte stable est la cause du repos du sol de la parcelle 2',
+              'Le repos vient avant : il ne peut pas être causé par une récolte plus tardive.',
+            ],
+            [
+              'Une jachère abandonne un champ : la parcelle 2 ne produira plus',
+              'La jachère est temporaire : des betteraves sont cultivées ensuite.',
+            ],
+            [
+              'La parcelle 2 est en monoculture, ce qui explique sa récolte stable',
+              'La parcelle 2 porte du blé puis des betteraves ; la parcelle 1 ne porte que du blé.',
+            ],
           ],
-          'Compare ce qui se passe chaque année.',
-          'Relie le repos provisoire à ses effets sur les qualités du sol.',
+          'Cherche ce que fait seulement la parcelle 2.',
+          'Relie le repos temporaire à son but : reconstituer les qualités du sol.',
         ),
-        'Lis les trois années dans l’ordre.',
+        'Compare les années des deux parcelles.',
       )(rng),
     ),
 ];
@@ -560,7 +584,7 @@ export const agriculture: Skill = {
   lesson: {
     memo: [
       'Les **intrants**, comme les **engrais** ou les **pesticides**, augmentent les récoltes mais peuvent atteindre les eaux.',
-      'Une **monoculture** n’a qu’une espèce ; une **jachère** laisse le sol se reposer.',
+      'Une **monoculture** n’a qu’une espèce ; une **jachère** repose le sol ; un **auxiliaire** limite les **ravageurs**.',
       'Une **haie** protège le sol, retient l’eau et abrite la biodiversité : juge chaque pratique sur ses effets.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Analyser les impacts engendrés par […] la nature (bénéfices/nuisances) […] des actions de l’être humain sur l’environnement ».`,

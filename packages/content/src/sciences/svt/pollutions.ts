@@ -1,17 +1,7 @@
 import type { Skill } from '../../types.ts';
 import { guide } from './action-kit.ts';
 import { PROGRAMME } from './donnees.ts';
-import {
-  associer,
-  choisir,
-  completer,
-  ecart,
-  ecrire,
-  generer,
-  ranger,
-  surDocument,
-  type Modele,
-} from './nutrition-kit.ts';
+import { associer, choisir, completer, ecrire, generer, ranger, surDocument, type Modele } from './nutrition-kit.ts';
 import { variantes } from './terre-kit.ts';
 
 // ——— Pollutions de l’air, de l’eau, des sols et de la nuit : causes et effets sur les écosystèmes ———
@@ -26,7 +16,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Un héron y pêche', 'Le héron est un habitant du milieu, il ne le souille pas.'],
       ],
       'Cherche ce qui salit l’eau.',
-      'Retiens que polluer, c’est souiller un milieu avec des produits ou des déchets.',
+      'Remarque que ces produits salissent l’eau et nuisent à ses habitants.',
     ),
     'Cherche une action humaine qui abîme l’eau.',
   ),
@@ -39,7 +29,7 @@ const NIVEAU1: readonly Modele[] = [
         ['La rosée mouille l’herbe', 'La rosée est de l’eau déposée sur les plantes.'],
       ],
       'Cherche des fumées venues d’une activité humaine.',
-      'Retiens que des fumées industrielles peuvent polluer l’air.',
+      'Observe que ces fumées ajoutent à l’air des substances nuisibles.',
     ),
     'Observe ce qui part dans l’air.',
   ),
@@ -52,7 +42,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Une luciole brille dans l’herbe', 'La luciole produit une lueur naturelle.'],
       ],
       'Cherche un excès de lumière fabriqué par les humains.',
-      'Retiens qu’un éclairage excessif trouble la nuit.',
+      'Remarque que cette lumière en trop change l’obscurité normale de la nuit.',
     ),
     'Repère la lumière en trop.',
   ),
@@ -65,7 +55,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Une algue vivante', 'Une algue est un être vivant du milieu.'],
       ],
       'Cherche un déchet laissé par une personne.',
-      'Retiens que des déchets souillent un milieu naturel.',
+      'Observe que cet objet vient des humains et salit le milieu.',
     ),
     'Trouve l’objet jeté.',
   ),
@@ -78,7 +68,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Une personne lit en silence', 'Le silence n’est pas une nuisance.'],
       ],
       'Cherche un bruit qui gêne.',
-      'Retiens que le bruit excessif est aussi une pollution.',
+      'Remarque que ce bruit gêne les êtres vivants autour de lui.',
     ),
     'Écoute la situation en pensée : où est le bruit ?',
   ),
@@ -91,7 +81,7 @@ const NIVEAU1: readonly Modele[] = [
         ['Un ver de terre', 'Le ver de terre est un habitant utile du sol.'],
       ],
       'Cherche un produit apporté par les humains, en excès.',
-      'Retiens que des produits en excès peuvent contaminer le sol.',
+      'Observe que l’excès reste dans la terre et peut la contaminer.',
     ),
     'Repère ce qui ne vient pas de la nature.',
   ),
@@ -108,7 +98,7 @@ const NIVEAU2: readonly Modele[] = [
         ['Il agit seulement sur les roches', 'Un polluant touche les êtres vivants.'],
       ],
       'Pense au sens du verbe « polluer » : salir.',
-      'Retiens qu’un polluant a un effet nocif sur les organismes vivants.',
+      'Pense au dommage : un polluant contamine, donc il nuit aux êtres vivants.',
     ),
     'Cherche l’idée de dommage.',
   ),
@@ -122,7 +112,7 @@ const NIVEAU2: readonly Modele[] = [
         ['Rien ne change, car les nitrates sont invisibles', 'Un produit invisible peut agir sur le milieu.'],
       ],
       'Les nitrates sont des sels qui nourrissent les végétaux.',
-      'Retiens que ces sels nourrissent les plantes aquatiques, qui prolifèrent.',
+      'Remarque que les plantes se servent de ces sels pour grandir.',
     ),
     'Demande-toi qui profite des nitrates.',
   ),
@@ -136,7 +126,7 @@ const NIVEAU2: readonly Modele[] = [
         ['La nuit devient plus sombre', 'Les projecteurs rendent la nuit moins sombre.'],
       ],
       'Pense aux animaux qui se déplacent la nuit.',
-      'Retiens que l’excès de lumière perturbe la biodiversité.',
+      'Observe que des animaux se repèrent grâce à l’obscurité.',
     ),
     'Imagine un animal nocturne.',
   ),
@@ -150,7 +140,7 @@ const NIVEAU2: readonly Modele[] = [
         ['Les vers de terre d’un jardin', 'Ils vivent dans le sol, pas en mer.'],
       ],
       'Cherche des êtres marins avec une partie dure.',
-      'Retiens que l’eau acide abîme les coquilles et les récifs coralliens.',
+      'Remarque qu’une eau plus acide gêne la construction des parties calcaires.',
     ),
     'Cherche qui vit dans l’océan.',
   ),
@@ -190,7 +180,7 @@ const NIVEAU2: readonly Modele[] = [
         ['Une feuille qui tombe', 'La feuille se décompose naturellement.'],
       ],
       'Cherche une matière qui nuit aux êtres vivants.',
-      'Retiens que les métaux lourds comptent parmi les polluants.',
+      'Observe que ce métal contamine l’eau et nuit à ses habitants.',
     ),
     'Cherche ce qui contamine.',
   ),
@@ -200,7 +190,12 @@ const NIVEAU3: readonly Modele[] = [
   guide(
     ecrire(
       'Écris le nom d’une substance qui contamine un milieu et nuit aux êtres vivants.',
-      [...variantes('polluant', 'un', 'le'), 'polluants', 'des polluants'],
+      [
+        ...variantes('polluant', 'un', 'le'),
+        ...variantes('polluants', 'des', 'les'),
+        ...variantes('contaminant', 'un', 'le'),
+        ...variantes('contaminants', 'des', 'les'),
+      ],
       [
         ['nutriment', 'Un nutriment sert à nourrir un être vivant.'],
         ['déchet', 'Un déchet est un reste jeté : on cherche le nom de ce qui contamine.'],
@@ -215,7 +210,7 @@ const NIVEAU3: readonly Modele[] = [
       'Complète la suite des effets dans un lac.',
       ['Les nitrates en excès font proliférer les ', ' aquatiques, puis le ', ' dissous dans l’eau diminue.'],
       [
-        ['plantes', 'algues'],
+        ['plantes', 'algues', 'végétaux', 'vegetaux'],
         ['dioxygène', 'dioxygene', 'oxygène', 'oxygene'],
       ],
       'Pense d’abord à des végétaux, puis au gaz que respirent les poissons.',
@@ -298,7 +293,7 @@ const NIVEAU4: readonly Modele[] = [
         ['érosion', 'L’érosion use les sols et les roches.'],
         ['évaporation', 'L’évaporation transforme de l’eau liquide en vapeur.'],
       ],
-      'Il contient un mot grec qui parle de nourriture.',
+      'C’est le mot savant du mémo pour un lac trop enrichi.',
       'Rappelle-toi le mot savant pour un milieu aquatique trop enrichi.',
     ),
     'Relie les trois indices : sels, plantes, manque de gaz.',
@@ -376,7 +371,12 @@ const NIVEAU4: readonly Modele[] = [
   guide(
     ecrire(
       'Un champ reçoit des produits contre les insectes. Écris le nom d’un produit qui détruit les insectes.',
-      [...variantes('insecticide', 'un', 'l’'), 'insecticides', 'pesticide', 'un pesticide'],
+      [
+        ...variantes('insecticide', 'un', 'l’'),
+        ...variantes('insecticides', 'des', 'les'),
+        ...variantes('pesticide', 'un', 'le'),
+        ...variantes('pesticides', 'des', 'les'),
+      ],
       [
         ['herbicide', 'Un herbicide détruit les mauvaises herbes.'],
         ['engrais', 'Un engrais sert à fertiliser la terre.'],
@@ -388,110 +388,135 @@ const NIVEAU4: readonly Modele[] = [
   ),
 ];
 
-const lac = (avant: number, apres: number) => [
+const lac = (nitrates: number, avant: number, apres: number) => [
   'Enquête autour d’un lac (inventée).',
-  'Au printemps, beaucoup d’engrais est répandu sur les champs voisins, puis il pleut fort.',
-  'Ensuite, l’eau devient verte : les plantes aquatiques envahissent le lac.',
-  `Le dioxygène mesuré passe de ${avant} à ${apres} milligrammes par litre.`,
+  `Mars : ${nitrates} milligrammes de nitrates par litre, eau claire.`,
+  `Mars : ${avant} milligrammes de dioxygène par litre.`,
+  'Avril : engrais répandu sur les champs voisins, puis fortes pluies.',
+  `Juin : ${nitrates * 4} milligrammes de nitrates par litre, eau verte de plantes.`,
+  `Juin : ${apres} milligrammes de dioxygène par litre.`,
 ];
 
-const mesuresLac = (rng: Parameters<Modele>[0]) => {
+const documentLac = (rng: Parameters<Modele>[0], question: Modele) => {
   const avant = rng.pick([8, 9, 10]);
-  return { avant, apres: avant - rng.pick([4, 5, 6]) };
+  const apres = avant - rng.pick([4, 5, 6]);
+  return surDocument('Le lac', lac(rng.pick([5, 6, 8]), avant, apres), question(rng));
 };
 
 const ZONE = [
   'Zone d’activité (inventée).',
-  'De puissants projecteurs restent allumés toute la nuit près d’un bois.',
   'Les bâtiments ferment à 20 heures.',
-  'Un naturaliste observe que des animaux nocturnes ont changé leurs trajets.',
+  'De puissants projecteurs restent allumés jusqu’au matin près d’un bois.',
+  'Près de ce bois : 4 chauves-souris comptées par soir.',
+  'Près d’un bois voisin resté sombre : 15 chauves-souris par soir.',
 ];
 
 const PARKINGS = [
-  'Deux parkings (inventés).',
-  'Parking A : le sol est entièrement bétonné.',
-  'Parking B : le sol garde de la terre et de l’herbe.',
-  'Après la même forte pluie, l’eau ruisselle et s’accumule sur le parking A.',
+  'Deux parkings au-dessus d’une rivière (inventés).',
+  'Parking A : sol entièrement bétonné. Parking B : sol de terre et d’herbe.',
+  'Des traces d’huile de moteur sont visibles sur les deux.',
+  'Une heure après la même pluie : grandes flaques et eau qui coule sur A, presque rien sur B.',
 ];
 
 const NIVEAU5: readonly Modele[] = [
-  (rng) => {
-    const m = mesuresLac(rng);
-    return surDocument(
-      'Le lac',
-      lac(m.avant, m.apres),
-      guide(
-        ranger(
-          'Étudie l’enquête. Range la suite des causes et des effets.',
-          [
-            'De l’engrais est répandu sur les champs',
-            'La pluie en entraîne une partie vers le lac',
-            'Les plantes aquatiques envahissent le lac',
-            'La mesure du dioxygène baisse',
-          ],
-          'Le champ vient avant le lac.',
-          'Suis le trajet de l’engrais, puis les changements dans l’eau.',
-        ),
-        'Repère l’ordre des événements dans le document.',
-      )(rng),
-    );
-  },
-  (rng) => {
-    const m = mesuresLac(rng);
-    return surDocument(
-      'Le lac',
-      lac(m.avant, m.apres),
-      guide(
-        () =>
-          ecart(
-            'Calcule la baisse du dioxygène mesuré dans le lac, en milligrammes par litre.',
-            m.avant,
-            m.apres,
-            'Cherche les deux mesures dans la dernière ligne.',
-            'Retiens qu’une baisse se calcule en soustrayant la fin du début.',
-          ),
-        'Lis la mesure de départ et la mesure finale.',
-      )(rng),
-    );
-  },
-  (rng) => {
-    const m = mesuresLac(rng);
-    return surDocument(
-      'Le lac',
-      lac(m.avant, m.apres),
+  (rng) =>
+    documentLac(
+      rng,
       guide(
         choisir(
-          'Étudie l’enquête. Choisis l’action qui agit sur la cause.',
-          'Réduire les engrais répandus près du lac',
+          'Étudie les relevés. Choisis la conclusion qui explique la baisse du dioxygène.',
+          'Des sels venus des champs ont fait proliférer les plantes, puis le dioxygène a chuté',
           [
-            ['Verser des nitrates pour nourrir les poissons', 'Ajouter ces sels aggrave le phénomène.'],
-            ['Couper les plantes sans changer les épandages', 'La cause resterait : les plantes reviendraient.'],
-            ['Éclairer le lac pendant la nuit', 'L’éclairage n’agit pas sur les sels apportés.'],
+            [
+              'La baisse du dioxygène a fait monter les nitrates, puis pousser les plantes',
+              'Les nitrates arrivent après la pluie sur l’engrais : ils nourrissent d’abord les plantes.',
+            ],
+            [
+              'La pluie a chassé le dioxygène : les plantes n’y sont pour rien',
+              'Les nitrates et les plantes ont augmenté : la pluie a surtout transporté l’engrais.',
+            ],
+            [
+              'Plus de plantes donne toujours plus de dioxygène, donc la mesure est fausse',
+              'Quand les plantes prolifèrent à l’excès, le dioxygène de l’eau peut chuter.',
+            ],
           ],
-          'Remonte au tout début de l’histoire.',
+          'Compare les relevés de mars et de juin.',
+          'Relie les nitrates, les plantes et le gaz dissous, dans cet ordre.',
+        ),
+        'Repère tout ce qui a changé entre mars et juin.',
+      ),
+    ),
+  (rng) =>
+    documentLac(
+      rng,
+      guide(
+        associer(
+          'Étudie les relevés. Relie chaque observation à son rôle dans la pollution',
+          [
+            ['Fortes pluies après l’épandage', 'transport des sels vers le lac'],
+            ['Nitrates en hausse', 'excès de sels nutritifs dans l’eau'],
+            ['Eau verte', 'prolifération des plantes aquatiques'],
+            ['Dioxygène en baisse', 'danger pour la respiration des poissons'],
+          ],
+          'Suis le trajet depuis le champ jusqu’aux poissons.',
+          'Distingue le transport, la cause, puis les effets dans le lac.',
+        ),
+        'Repère chaque observation dans les relevés.',
+      ),
+    ),
+  (rng) =>
+    documentLac(
+      rng,
+      guide(
+        choisir(
+          'Étudie les relevés. Choisis l’action qui agit sur la cause.',
+          'Réduire les engrais qui rejoignent le lac',
+          [
+            [
+              'Faucher les plantes chaque été sans changer les épandages',
+              'Cette action agit sur un effet : les sels continuent d’arriver.',
+            ],
+            [
+              'Ajouter de l’air dans le lac sans changer les épandages',
+              'Cette action agit sur le manque de gaz, pas sur son origine.',
+            ],
+            [
+              'Répandre l’engrais juste avant les grosses pluies',
+              'La pluie entraînerait alors davantage d’engrais vers le lac.',
+            ],
+          ],
+          'Remonte au tout début de l’enchaînement.',
           'Compare une action sur la cause et une action sur les effets.',
         ),
         'Cherche d’où viennent les sels.',
-      )(rng),
-    );
-  },
+      ),
+    ),
   (rng) =>
     surDocument(
       'La nuit près du bois',
       ZONE,
       guide(
-        ranger(
-          'Étudie la situation. Range ce qui s’est passé, de la fermeture à l’effet sur la faune.',
+        choisir(
+          'Compare les deux bois. Choisis la conclusion la mieux appuyée par le document.',
+          'L’éclairage artificiel est une cause probable de la différence observée',
           [
-            'Les bâtiments ferment à 20 heures',
-            'Les projecteurs restent pourtant allumés',
-            'Les abords du bois restent éclairés dans la nuit',
-            'Des animaux nocturnes changent leurs trajets',
+            [
+              'Le départ des chauves-souris a fait allumer les projecteurs',
+              'Les projecteurs sont une action humaine : leur allumage ne dépend pas des animaux.',
+            ],
+            [
+              'La fermeture des bâtiments suffit à expliquer la différence',
+              'Après la fermeture, c’est la lumière restée allumée qui change la nuit près du bois.',
+            ],
+            [
+              'La lumière n’agit pas sur la faune, car des chauves-souris restent près du bois éclairé',
+              'Une perturbation peut réduire un nombre sans faire disparaître tous les animaux.',
+            ],
           ],
-          'Commence par l’heure indiquée.',
-          'Suis les faits : horaire, éclairage, milieu, puis animaux.',
+          'Cherche ce qui distingue les deux bois.',
+          'Compare les deux comptages, puis la différence d’éclairage.',
         ),
-        'Relis les phrases du document.',
+        'Lis les deux comptages de chauves-souris.',
       )(rng),
     ),
   (rng) =>
@@ -500,17 +525,26 @@ const NIVEAU5: readonly Modele[] = [
       ZONE,
       guide(
         choisir(
-          'Étudie la situation. Choisis la mesure qui réduit la nuisance sans fermer la zone.',
+          'Étudie la situation. Choisis la mesure qui agit sur la cause sans fermer la zone.',
           'Éteindre les projecteurs après la fermeture des bâtiments',
           [
-            ['Ajouter des projecteurs dans le bois', 'Cela augmente l’excès de lumière.'],
-            ['Remplacer le bois par un parking', 'On détruirait le milieu au lieu de le protéger.'],
-            ['Allumer plus tôt le soir', 'La durée d’éclairage augmenterait.'],
+            [
+              'Installer des abris dans le bois et garder les projecteurs allumés',
+              'Cette mesure ne réduit pas la lumière qui perturbe la nuit.',
+            ],
+            [
+              'Éteindre les projecteurs le jour et les garder toute la nuit',
+              'La nuit près du bois resterait aussi éclairée.',
+            ],
+            [
+              'Allumer les projecteurs seulement de minuit au matin',
+              'Ils éclaireraient encore le bois quand les bâtiments sont fermés.',
+            ],
           ],
           'La zone n’est plus utilisée après 20 heures.',
-          'Compare la durée d’éclairage avec l’horaire de fermeture.',
+          'Compare les heures d’éclairage avec l’horaire de fermeture.',
         ),
-        'Repère à quelle heure la lumière devient inutile.',
+        'Repère à partir de quand la lumière devient inutile.',
       )(rng),
     ),
   (rng) =>
@@ -519,17 +553,26 @@ const NIVEAU5: readonly Modele[] = [
       PARKINGS,
       guide(
         choisir(
-          'Compare les deux parkings. Choisis l’explication.',
-          'Le sol bétonné n’absorbe pas l’eau de pluie',
+          'Compare les parkings. Lequel risque le plus de polluer la rivière, et pourquoi ?',
+          'Le A : l’eau qui coule sur le béton peut entraîner l’huile vers la rivière',
           [
-            ['La pluie tombe seulement sur le parking A', 'Le document dit que la pluie est la même.'],
-            ['L’herbe fabrique de l’eau sur le parking B', 'L’eau vient de la pluie, pas de l’herbe.'],
-            ['Le béton attire les nuages', 'Aucun sol n’attire la pluie.'],
+            [
+              'Le B : l’eau entre dans le sol, donc elle coule plus vite en surface',
+              'L’eau absorbée par le sol ne coule plus en surface.',
+            ],
+            [
+              'Les deux pareil, car les deux portent des traces d’huile',
+              'La source est présente des deux côtés, mais le transport par l’eau diffère.',
+            ],
+            [
+              'Aucun, car l’huile reste toujours là où elle est tombée',
+              'L’eau qui coule peut déplacer un polluant jusqu’à un autre milieu.',
+            ],
           ],
-          'Observe ce qui différencie les deux sols.',
-          'Relie la nature du sol au trajet de l’eau.',
+          'Observe ce que devient l’eau sur chaque sol.',
+          'Relie la nature du sol au trajet de l’eau, puis à celui de l’huile.',
         ),
-        'Compare les deux sols ligne par ligne.',
+        'Compare les deux sols après la pluie.',
       )(rng),
     ),
 ];

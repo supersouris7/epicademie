@@ -1188,4 +1188,25 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Milieux reliés entre eux, où les êtres vivants peuvent circuler.',
     example: 'Une rivière et ses berges.',
   },
+  {
+    id: 'sv-halieutique',
+    word: 'halieutiques',
+    forms: ['halieutique', 'halieutiques'],
+    definition: 'Qui concerne la pêche.',
+    example: 'Les poissons pêchés sont des ressources halieutiques.',
+  },
+  {
+    id: 'sv-auxiliaire',
+    word: 'auxiliaire',
+    forms: ['auxiliaire', 'auxiliaires'],
+    definition: 'Être vivant qui aide l’agriculteur en limitant les ravageurs des cultures.',
+    example: 'Un oiseau qui mange des chenilles sur des choux.',
+  },
+  {
+    id: 'sv-ravageur',
+    word: 'ravageurs',
+    forms: ['ravageur', 'ravageurs'],
+    definition: 'Animaux qui abîment les cultures.',
+    example: 'Des chenilles qui mangent des choux.',
+  },
 ];

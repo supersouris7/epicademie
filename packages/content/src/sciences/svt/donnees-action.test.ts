@@ -85,7 +85,8 @@ describe('sciences 4e, SVT : écosystèmes et action humaine', () => {
         expect(check(q, { kind: 'number', text: String(a + b) }).correct, q.prompt).toBe(false);
         vus++;
       }
-    expect(vus).toBeGreaterThan(20);
+    // Un seul calcul reste au niveau 5 (la nappe) : les soustractions sans interprétation ont été retirées.
+    expect(vus).toBeGreaterThan(5);
   });
 
   it('chaque niveau propose plusieurs situations différentes', () => {
