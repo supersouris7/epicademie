@@ -1196,7 +1196,8 @@ export const SOURCES: readonly Source[] = [
     consultedOn: '2026-11-29',
   },
   // Lots fr-4e-05 et fr-4e-06 : modes, valeurs et accords (4e).
-  ...['savoir', 'devoir', 'tenir', 'mettre', 'recevoir', 'courir', 'mourir'].map((v) => ({
+  // « savoir », « tenir », « mettre », « recevoir » et « courir » sont déjà inscrits ci-dessus (fr-4e-04).
+  ...['devoir', 'mourir'].map((v) => ({
     ...conjugaison(v),
     consultedOn: CONSULTED_5E,
   })),

@@ -284,6 +284,8 @@ const PERSONNES_DITES = [
   'la 3e personne du pluriel',
 ] as const;
 
+const NOM_TEMPS_REL = { present: 'présent', futur: 'futur simple' } as const;
+
 const etapesRelatif = (a: Antecedent) => [
   `Cherche le mot que « qui » remplace : « ${a.mot} ».`,
   `Donne au verbe la même personne : ${at(PERSONNES_DITES, a.personne)}.`,
@@ -321,7 +323,7 @@ function relatifDraft(rng: Rng, level: Level): QuestionDraft {
       const v = rng.pick(verbesPour([a]));
       const faux = fauxRelatif(v, 'present', a.personne);
       return qcm(rng, at(v.present, a.personne), level === 1 ? faux.slice(0, 2) : faux.slice(0, 3), {
-        prompt: `Choisis le verbe : « ${a.debut} … ${v.suite}. »`,
+        prompt: `Choisis le verbe au présent : « ${a.debut} … ${v.suite}. »`,
         hint: 'Regarde le mot placé juste avant « qui ».',
         etapes: etapesRelatif(a),
       });
@@ -334,20 +336,22 @@ function relatifDraft(rng: Rng, level: Level): QuestionDraft {
       return saisieRelatif(rng.pick(ANTECEDENTS_DIFFICILES), rng.pick(VERBES_RELATIF), 'futur');
     default: {
       const choisis: Antecedent[] = [];
-      for (const a of rng.shuffle([...ANTECEDENTS_DIFFICILES, ...ANTECEDENTS])) {
+      for (const a of rng.shuffle(ANTECEDENTS_DIFFICILES)) {
         if (choisis.length < 3 && !choisis.some((c) => c.personne === a.personne)) choisis.push(a);
       }
       const verbes = pickN(rng, verbesPour(choisis), 3);
+      // Les deux temps sont toujours présents dans le texte.
+      const temps = rng.shuffle(['present', 'futur', rng.pick(['present', 'futur'] as const)] as const);
+      const lignes = choisis.map((a, i) => ({ a, v: at(verbes, i), t: at(temps, i) }));
       return completer(
-        choisis.map((a, i) => {
-          const v = at(verbes, i);
-          return aEcrire(`Ligne ${i + 1}, « ${v.inf} » :`, at(v.present, a.personne));
-        }),
+        lignes.map(({ a, v, t }, i) => aEcrire(`Ligne ${i + 1}, « ${v.inf} » :`, at(v[t], a.personne))),
         {
-          prompt: 'Lis le texte. Écris le verbe de chaque ligne au présent.',
-          figure: texte(choisis.map((a, i) => `${a.debut} … (${at(verbes, i).inf}) ${at(verbes, i).suite}.`)),
+          prompt: 'Lis le texte. Écris le verbe de chaque ligne au temps indiqué.',
+          figure: texte(lignes.map(({ a, v, t }) => `${a.debut} … (${v.inf}, ${NOM_TEMPS_REL[t]}) ${v.suite}.`)),
           hint: 'Pour chaque « qui », trouve le mot remplacé avant d’accorder.',
-          etapes: choisis.map((a) => `Cherche la personne de « ${a.mot} », que « qui » remplace.`),
+          etapes: lignes.map(
+            ({ a, t }) => `Cherche la personne de « ${a.mot} », puis conjugue au ${NOM_TEMPS_REL[t]}.`,
+          ),
         },
       );
     }

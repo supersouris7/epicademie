@@ -348,7 +348,6 @@ export const PARTICIPES_PRON = {
   évanouir: ['évanoui', 'évanouie', 'évanouis', 'évanouies'],
   écrouler: ['écroulé', 'écroulée', 'écroulés', 'écroulées'],
   abstenir: ['abstenu', 'abstenue', 'abstenus', 'abstenues'],
-  égarer: ['égaré', 'égarée', 'égarés', 'égarées'],
   vendre: ['vendu', 'vendue', 'vendus', 'vendues'],
   jouer: ['joué', 'jouée', 'joués', 'jouées'],
   laver: ['lavé', 'lavée', 'lavés', 'lavées'],
@@ -396,7 +395,6 @@ const coi = p('coi');
 
 export const PRONOMINALES: readonly Pronominale[] = [
   ess('Ma sœur s’est', 'évanouir', 1, ' de peur.'),
-  ess('Les deux randonneuses se sont', 'égarer', 3, ' dans le bois.'),
   ess('Mes frères se sont', 'souvenir', 2, ' de ce voyage.'),
   ess('La directrice s’est', 'absenter', 1, ' une heure.'),
   ess('Les élèves, ravis, se sont', 'écrier', 2, ' : « Bravo ! »'),

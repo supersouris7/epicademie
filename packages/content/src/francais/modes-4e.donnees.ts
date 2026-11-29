@@ -449,27 +449,61 @@ export const NON_BORNEES: readonly Action[] = [
   action('Les voyageurs bavardaient au coin du feu.', 'bavardaient'),
 ];
 
+export interface VerbeMelange {
+  /** La forme écrite dans la phrase. */
+  readonly forme: string;
+  readonly infinitif: string;
+  /** La forme du même sujet à l'autre temps (erreur typique). */
+  readonly autre: string;
+}
+
 export interface Melange {
   readonly phrase: string;
   /** Verbe à l'imparfait (non borné). */
-  readonly cours: string;
+  readonly cours: VerbeMelange;
   /** Verbe au passé simple (borné). */
-  readonly entier: string;
+  readonly entier: VerbeMelange;
 }
 
-const melange = (phrase: string, cours: string, entier: string): Melange => ({ phrase, cours, entier });
+type Triplet = readonly [forme: string, infinitif: string, autre: string];
+const verbeMelange = ([forme, infinitif, autre]: Triplet): VerbeMelange => ({ forme, infinitif, autre });
+const melange = (phrase: string, cours: Triplet, entier: Triplet): Melange => ({
+  phrase,
+  cours: verbeMelange(cours),
+  entier: verbeMelange(entier),
+});
 
 export const MELANGES: readonly Melange[] = [
-  melange('La pluie tombait quand le car arriva.', 'tombait', 'arriva'),
-  melange('Il lisait quand la cloche sonna.', 'lisait', 'sonna'),
-  melange('Nous marchions lorsque le loup apparut.', 'marchions', 'apparut'),
-  melange('Le roi dormait quand le messager entra.', 'dormait', 'entra'),
-  melange('Les enfants jouaient lorsque l’orage éclata.', 'jouaient', 'éclata'),
-  melange('Elle chantait quand un verre tomba.', 'chantait', 'tomba'),
-  melange('Le marin observait la mer quand une voile parut.', 'observait', 'parut'),
-  melange('Le soleil brillait quand ils partirent.', 'brillait', 'partirent'),
-  melange('Le garde sommeillait lorsque la porte grinça.', 'sommeillait', 'grinça'),
-  melange('Nous dînions quand le facteur frappa.', 'dînions', 'frappa'),
+  melange('La pluie tombait quand le car arriva.', ['tombait', 'tomber', 'tomba'], ['arriva', 'arriver', 'arrivait']),
+  melange('Il lisait quand la cloche sonna.', ['lisait', 'lire', 'lut'], ['sonna', 'sonner', 'sonnait']),
+  melange(
+    'Nous marchions lorsque le loup hurla.',
+    ['marchions', 'marcher', 'marchâmes'],
+    ['hurla', 'hurler', 'hurlait'],
+  ),
+  melange('Le roi dormait quand le messager entra.', ['dormait', 'dormir', 'dormit'], ['entra', 'entrer', 'entrait']),
+  melange(
+    'Les enfants jouaient lorsque l’orage éclata.',
+    ['jouaient', 'jouer', 'jouèrent'],
+    ['éclata', 'éclater', 'éclatait'],
+  ),
+  melange('Elle chantait quand un verre tomba.', ['chantait', 'chanter', 'chanta'], ['tomba', 'tomber', 'tombait']),
+  melange(
+    'Le marin observait la mer quand le vent tourna.',
+    ['observait', 'observer', 'observa'],
+    ['tourna', 'tourner', 'tournait'],
+  ),
+  melange(
+    'Le soleil brillait quand ils partirent.',
+    ['brillait', 'briller', 'brilla'],
+    ['partirent', 'partir', 'partaient'],
+  ),
+  melange(
+    'Le garde sommeillait lorsque la porte grinça.',
+    ['sommeillait', 'sommeiller', 'sommeilla'],
+    ['grinça', 'grincer', 'grinçait'],
+  ),
+  melange('Nous dînions quand le facteur frappa.', ['dînions', 'dîner', 'dînâmes'], ['frappa', 'frapper', 'frappait']),
 ];
 
 export interface Accompli {
@@ -526,12 +560,25 @@ export const NOMS_SUBJ: Readonly<Record<ValeurSubj, string>> = {
   anticipation: 'une anticipation',
 };
 
+/** Chaque valeur s'écrit aussi avec les mots que les explications emploient (« espoir », « déception »…). */
 export const ECRITURES_SUBJ: Readonly<Record<ValeurSubj, readonly string[]>> = {
-  souhait: ['souhait', 'un souhait', 'le souhait', 'vœu', 'un vœu', 'le vœu', 'désir', 'un désir', 'le désir'],
-  regret: ['regret', 'un regret', 'le regret'],
-  doute: ['doute', 'un doute', 'le doute', 'incertitude', 'une incertitude', 'l’incertitude'],
-  ordre: ['ordre', 'un ordre', 'l’ordre', 'commandement', 'un commandement', 'exigence', 'une exigence'],
-  anticipation: ['anticipation', 'une anticipation', 'l’anticipation', 'antériorité', 'l’antériorité'],
+  souhait: [
+    ...['souhait', 'un souhait', 'le souhait', 'vœu', 'un vœu', 'le vœu', 'désir', 'un désir', 'le désir'],
+    ...['espoir', 'un espoir', 'l’espoir'],
+  ],
+  regret: ['regret', 'un regret', 'le regret', 'déception', 'une déception', 'la déception'],
+  doute: [
+    ...['doute', 'un doute', 'le doute', 'incertitude', 'une incertitude', 'l’incertitude'],
+    ...['hésitation', 'une hésitation', 'l’hésitation'],
+  ],
+  ordre: [
+    ...['ordre', 'un ordre', 'l’ordre', 'commandement', 'un commandement', 'exigence', 'une exigence'],
+    ...['commande', 'une commande', 'la commande', 'injonction', 'une injonction', 'l’injonction'],
+  ],
+  anticipation: [
+    ...['anticipation', 'une anticipation', 'l’anticipation', 'antériorité', 'l’antériorité'],
+    ...['attente', 'une attente', 'l’attente'],
+  ],
 };
 
 export interface PhraseSubj {

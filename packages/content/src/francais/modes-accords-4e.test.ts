@@ -24,11 +24,13 @@ import {
 } from './modes-4e.donnees.ts';
 import {
   ANTECEDENTS,
+  ANTECEDENTS_DIFFICILES,
   FAITS_ACCORDS_4E,
   GROUPES,
   PRONOMINALES,
   SUJETS,
   VERBES_ACCORD,
+  VERBES_RELATIF,
   groupeAccorde,
   participeAttendu,
 } from './accords-4e.donnees.ts';
@@ -102,8 +104,8 @@ describe('banques : modes et valeurs', () => {
     for (const x of [...CONDITIONNELS, ...FUTURS, ...BORNEES, ...NON_BORNEES, ...SUBJONCTIFS, ...INDICATIFS])
       expect(x.phrase, x.verbe).toContain(x.verbe);
     for (const m of MELANGES) {
-      expect(m.phrase).toContain(m.cours);
-      expect(m.phrase).toContain(m.entier);
+      expect(m.phrase).toContain(m.cours.forme);
+      expect(m.phrase).toContain(m.entier.forme);
     }
     for (const a of ACCOMPLIS) expect(a.simple).toContain(a.verbeSimple);
   });
@@ -115,7 +117,10 @@ describe('banques : modes et valeurs', () => {
       expect(p.present).toContain(p.futur);
     }
     for (const a of NON_BORNEES) expect(a.verbe).toMatch(/(ait|aient|ions)$/);
-    for (const m of MELANGES) expect(m.cours).toMatch(/(ait|aient|ions)$/);
+    for (const m of MELANGES) {
+      expect(m.cours.forme).toMatch(/(ait|aient|ions)$/);
+      expect(m.entier.autre).toMatch(/(ait|aient|ions)$/);
+    }
   });
 
   it('formes irrégulières : un échantillon écrit à part', () => {
@@ -149,11 +154,53 @@ describe('banques : modes et valeurs', () => {
     }
   });
 
+  it('subjonctif N3 : les mots des explications sont acceptés, avec ou sans article', () => {
+    const mots: Readonly<Record<string, readonly string[]>> = {
+      souhait: ['espoir', 'un espoir', 'l’espoir'],
+      regret: ['déception', 'une déception', 'la déception'],
+      doute: ['hésitation', 'une hésitation', 'l’hésitation'],
+      ordre: ['commande', 'une commande', 'la commande', 'injonction', 'une injonction', 'l’injonction'],
+      anticipation: ['attente', 'une attente', 'l’attente'],
+    };
+    const vues = new Set<string>();
+    for (const q of tirages('f4-valeurs-subjonctif', 3)) {
+      const x = SUBJONCTIFS.find((y) => y.phrase === ligne(q));
+      if (!x) throw new Error('phrase inconnue');
+      vues.add(x.valeur);
+      for (const [valeur, liste] of Object.entries(mots))
+        for (const mot of liste) expect(juste(q, mot), `${x.valeur} : ${mot}`).toBe(valeur === x.valeur);
+    }
+    expect(vues.size).toBe(5);
+  });
+
   it('conditionnel N3 : le futur de la phrase de départ est refusé', () => {
     for (const q of tirages('f4-valeurs-conditionnel', 3)) {
       const p = PASSAGES_COND.find((x) => ligne(q).endsWith(x.present));
       expect(attendu(q)).toBe(p?.forme);
       expect(juste(q, p?.futur ?? '')).toBe(false);
+    }
+  });
+
+  it('aspect N3 : écrire la forme ; l’autre temps est refusé', () => {
+    for (const q of tirages('f4-aspect', 3)) {
+      const verbes = MELANGES.flatMap((m) => [
+        { v: m.cours, aspect: 'non borné', phrase: m.phrase },
+        { v: m.entier, aspect: 'borné', phrase: m.phrase },
+      ]);
+      const x = verbes.find((y) => ligne(q) === y.phrase.replace(y.v.forme, `… (${y.v.infinitif})`));
+      if (!x) throw new Error('phrase inconnue');
+      expect(q.prompt).toContain(`à l’aspect ${x.aspect}.`);
+      expect(attendu(q)).toBe(x.v.forme);
+      expect(juste(q, x.v.autre)).toBe(false);
+    }
+  });
+
+  it('aspect N5 : trois formes à écrire en contexte, une par aspect', () => {
+    for (const q of tirages('f4-aspect', 5)) {
+      if (q.answer.kind !== 'cloze' || q.figure?.kind !== 'document') throw new Error('forme inattendue');
+      expect(q.answer.blanks.map((b) => b.mode)).toEqual(['text', 'text', 'text']);
+      const lu = q.figure.lines.join(' ');
+      for (const aspect of ['aspect borné', 'aspect non borné', 'aspect accompli']) expect(lu).toContain(aspect);
     }
   });
 
@@ -190,6 +237,42 @@ describe('banques : les accords', () => {
 
   it('relatif sujet : le mot cité figure avant « qui »', () => {
     for (const a of ANTECEDENTS) expect(a.debut.toLowerCase()).toContain(a.mot.toLowerCase());
+  });
+
+  it('relatif sujet : une consigne dont les propositions mêlent deux temps nomme le temps', () => {
+    let melanges = 0;
+    for (const id of ['f4-accord-relatif-sujet', 'f4-accord-sujet-personnes'] as const) {
+      for (const level of LEVELS) {
+        for (const q of tirages(id, level)) {
+          if (q.answer.kind !== 'choice') continue;
+          const choix = q.answer.options;
+          const temps = (['present', 'futur'] as const).filter((t) =>
+            [...VERBES_RELATIF, ...VERBES_ACCORD].some((v) => v[t].some((f) => choix.includes(f))),
+          );
+          if (temps.length < 2) continue;
+          melanges++;
+          expect(q.prompt, q.prompt).toMatch(/au (présent|futur)/);
+        }
+      }
+    }
+    expect(melanges).toBeGreaterThan(0);
+  });
+
+  it('relatif sujet N5 : antécédents difficiles, personnes distinctes, présent et futur indiqués', () => {
+    for (const q of tirages('f4-accord-relatif-sujet', 5)) {
+      if (q.figure?.kind !== 'document') throw new Error('forme inattendue');
+      const antecedents = q.figure.lines.map((l) => ANTECEDENTS_DIFFICILES.find((a) => l.startsWith(`${a.debut} …`)));
+      expect(antecedents.every((a) => a !== undefined)).toBe(true);
+      expect(new Set(antecedents.map((a) => a?.personne)).size).toBe(3);
+      const lu = q.figure.lines.join(' ');
+      expect(lu).toContain(', présent)');
+      expect(lu).toContain(', futur simple)');
+    }
+  });
+
+  it('participe passé : « essentiel » réservé aux verbes qui n’existent qu’avec « se »', () => {
+    const essentiels = new Set(['absenter', 'écrier', 'souvenir', 'repentir', 'évanouir', 'écrouler', 'abstenir']);
+    for (const x of PRONOMINALES.filter((p) => p.regle === 'essentiel')) expect(essentiels, x.debut).toContain(x.verbe);
   });
 
   it('participe passé : invariable si le COD suit ou si « se » est COI', () => {

@@ -1,16 +1,6 @@
 import type { Rng } from '../rng.ts';
 import type { Level, QuestionDraft, Skill } from '../types.ts';
-import {
-  aChoisir,
-  aEcrire,
-  bullesLignes,
-  completer,
-  ecritures,
-  qcm,
-  relier,
-  saisie,
-  texte,
-} from './grammaire-5e-outils.ts';
+import { aChoisir, aEcrire, completer, ecritures, qcm, relier, saisie, texte } from './grammaire-5e-outils.ts';
 import { notion4e } from './grammaire-4e-outils.ts';
 import { at, pickN } from './outils.ts';
 import {
@@ -34,6 +24,7 @@ import {
   faitsModes4e,
   formeDe,
   type Irregulier,
+  type Melange,
   type PhraseCond,
   type PhraseSubj,
   type Temps,
@@ -192,8 +183,15 @@ function conditionnelDraft(rng: Rng, level: Level): QuestionDraft {
 
 const BORNE = 'aspect borné';
 const NON_BORNE = 'aspect non borné';
-const ACCOMPLI = 'aspect accompli';
-const NON_ACCOMPLI = 'aspect non accompli';
+
+type Cote = 'cours' | 'entier';
+const ASPECT_DE: Readonly<Record<Cote, string>> = { cours: NON_BORNE, entier: BORNE };
+const POURQUOI: Readonly<Record<Cote, string>> = {
+  cours: 'Pour « non borné », prends l’imparfait, car il montre l’action en cours.',
+  entier: 'Pour « borné », prends le passé simple, car il montre l’action en entier.',
+};
+/** La phrase avec un trou à la place d'un verbe, suivi de ce qui est demandé. */
+const trouer = (m: Melange, cote: Cote, demande: string): string => m.phrase.replace(m[cote].forme, `… (${demande})`);
 
 function aspectDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -248,27 +246,24 @@ function aspectDraft(rng: Rng, level: Level): QuestionDraft {
     }
     case 3: {
       const m = rng.pick(MELANGES);
-      const enCours = rng.next() < 0.5;
-      const bon = enCours ? m.cours : m.entier;
-      const autre = enCours ? m.entier : m.cours;
+      const cote: Cote = rng.next() < 0.5 ? 'cours' : 'entier';
+      const v = m[cote];
       return saisie(
-        ecritures(bon),
+        ecritures(v.forme),
         [
-          [autre, enCours ? 'Ce verbe montre l’action en entier.' : 'Ce verbe montre l’action en cours.'],
-          [m.phrase, 'Écris un seul verbe, pas toute la phrase.'],
+          [
+            v.autre,
+            cote === 'cours'
+              ? 'Le passé simple montre l’action en entier, pas en cours.'
+              : 'L’imparfait montre l’action en cours, sans ses limites.',
+          ],
+          [v.infinitif, 'Conjugue le verbe : l’infinitif ne montre pas ce temps.'],
         ],
         {
-          prompt: enCours
-            ? 'Recopie le verbe dont l’aspect est non borné.'
-            : 'Recopie le verbe dont l’aspect est borné.',
-          figure: texte([m.phrase]),
-          hint: 'La phrase mélange deux temps : l’imparfait et le passé simple.',
-          etapes: [
-            'Repère les deux verbes conjugués de la phrase.',
-            enCours
-              ? 'Cherche celui à l’imparfait : ses limites ne sont pas montrées.'
-              : 'Cherche celui au passé simple : l’action est complète.',
-          ],
+          prompt: `Écris « ${v.infinitif} » à un temps simple du passé, à l’${ASPECT_DE[cote]}.`,
+          figure: texte([trouer(m, cote, v.infinitif)]),
+          hint: 'Demande-toi si l’action doit être montrée en entier ou en cours.',
+          etapes: [POURQUOI[cote], `Conjugue « ${v.infinitif} » à ce temps, avec son sujet.`],
         },
       );
     }
@@ -294,51 +289,34 @@ function aspectDraft(rng: Rng, level: Level): QuestionDraft {
       );
     }
     default: {
-      const bornee = rng.pick(BORNEES);
-      const cours = rng.pick(NON_BORNEES);
-      const accomplis = pickN(rng, ACCOMPLIS, 2);
-      const compose = at(accomplis, 0);
-      const simple = at(accomplis, 1);
+      const [m1, m2] = pickN(rng, MELANGES, 2) as [Melange, Melange];
+      const a = rng.pick(ACCOMPLIS);
+      const passe = (m: Melange, cote: Cote) => ({
+        phrase: trouer(m, cote, `${m[cote].infinitif}, ${ASPECT_DE[cote]}`),
+        infinitif: m[cote].infinitif,
+        justes: [m[cote].forme],
+      });
       const lignes = rng.shuffle([
+        passe(m1, 'cours'),
+        passe(m2, 'entier'),
         {
-          phrase: bornee.phrase,
-          verbe: bornee.verbe,
-          options: [BORNE, NON_BORNE],
-          bon: BORNE,
-          raison: 'cherche ses limites',
-        },
-        {
-          phrase: cours.phrase,
-          verbe: cours.verbe,
-          options: [BORNE, NON_BORNE],
-          bon: NON_BORNE,
-          raison: 'vois s’il se déroule encore',
-        },
-        {
-          phrase: `${compose.sujet} ${compose.compose}${compose.suite}.`,
-          verbe: compose.compose,
-          options: [ACCOMPLI, NON_ACCOMPLI],
-          bon: ACCOMPLI,
-          raison: 'remarque l’auxiliaire',
-        },
-        {
-          phrase: simple.simple,
-          verbe: simple.verbeSimple,
-          options: [ACCOMPLI, NON_ACCOMPLI],
-          bon: NON_ACCOMPLI,
-          raison: 'remarque le temps simple',
+          phrase: `${a.simple} Action achevée à la même époque : ${a.sujet.toLowerCase()} … (${a.infinitif}, aspect accompli)${a.suite}.`,
+          infinitif: a.infinitif,
+          justes: [a.compose, `${a.sujet.toLowerCase()} ${a.compose}`],
         },
       ]);
       return completer(
-        lignes.map((l, i) => aChoisir(`Ligne ${i + 1}, « ${l.verbe} » :`, l.options, l.bon)),
+        lignes.map((l, i) => aEcrire(`Ligne ${i + 1}, « ${l.infinitif} » :`, ...l.justes)),
         {
-          prompt: 'Lis le texte. Choisis l’aspect du verbe cité à chaque ligne.',
+          prompt:
+            'Lis le texte. Écris chaque verbe à l’aspect demandé. Pour « borné » ou « non borné », emploie un temps simple du passé.',
           figure: texte(lignes.map((l) => l.phrase)),
-          hint: 'Imparfait, passé simple ou temps composé : nomme le temps d’abord.',
-          etapes: bullesLignes(
-            lignes.map((l) => l.raison),
-            2,
-          ),
+          hint: 'Pour chaque ligne, demande-toi : action en entier, en cours ou achevée ?',
+          etapes: [
+            POURQUOI.entier,
+            POURQUOI.cours,
+            'Pour « accompli », prends le temps composé de la même époque, car l’action est achevée.',
+          ],
         },
       );
     }
