@@ -105,4 +105,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'gcm2-departements', version: 3, lot: 'rp-ge-cm2-04', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'gcm2-europe-capitales', version: 2, lot: 'rp-ge-cm2-04', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'gcm2-continents-oceans', version: 2, lot: 'rp-ge-cm2-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g6-metropoles-monde', version: 2, lot: 'rp-ge-6e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g6-ville-peripheries', version: 2, lot: 'rp-ge-6e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g6-mobilites', version: 2, lot: 'rp-ge-6e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g6-vocabulaire-urbain', version: 2, lot: 'rp-ge-6e-01', date: '2026-11-29', verdict: 'ok' },
 ];

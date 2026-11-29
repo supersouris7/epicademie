@@ -80,6 +80,9 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'h6-debuts-humanite',
+  'h6-revolution-neolithique',
+  'h6-premiers-etats-ecritures',
   'emcm2-valeurs-symboles',
   'emcm2-droits-de-tous',
   'emcm2-commune-elus',
@@ -151,6 +154,10 @@ const REPRISES = [
   'a6-present-3e-personne',
   'a6-present-negation',
   'a6-present-questions',
+  'a6-be-present',
+  'a6-have',
+  'a6-be-preterit',
+  'a6-there-was-were',
   'm5-euclide',
   'm6-fraction-quotient',
   'm6-boss-fractions-gateau',
@@ -324,6 +331,10 @@ const REPRISES = [
   'fcm2-poesie',
   'fcm2-fable-morale',
   'fcm2-conte-merveilleux',
+  'g6-metropoles-monde',
+  'g6-ville-peripheries',
+  'g6-mobilites',
+  'g6-vocabulaire-urbain',
   'h6-cites-grecques',
   'h6-rome-mythe-histoire',
   'h6-monotheisme-juif',
