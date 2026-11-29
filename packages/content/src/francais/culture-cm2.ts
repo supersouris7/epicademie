@@ -1,7 +1,16 @@
 import type { Rng } from '../rng.ts';
-import type { Level, QuestionDraft, Rich, Skill } from '../types.ts';
-import { BANQUES, DEFINITIONS_CULTURE, faitCultureCm2, sourcesCultureCm2, type Banque } from './culture-cm2.donnees.ts';
-import type { Saisie } from './lecture-cm2.donnees.ts';
+import type { Level, QuestionDraft, Rich, Sens, Skill } from '../types.ts';
+import {
+  BANQUES,
+  DEFINITIONS_CULTURE,
+  SENS_CULTURE_CM2,
+  faitCultureCm2,
+  sourcesCultureCm2,
+  type Banque,
+  type ChoixGuide,
+  type Paire,
+  type SaisieGuidee,
+} from './culture-cm2.donnees.ts';
 import { associer, qcm, ranger, saisir, trous } from './lecture-outils.ts';
 import { pickN } from './outils.ts';
 
@@ -10,29 +19,51 @@ import { pickN } from './outils.ts';
  * (récit, théâtre, poésie, fable, conte), morale et merveilleux.
  */
 
-/** Textes d'accompagnement d'une notion : la définition ouvre les étapes, les indices ne donnent pas la réponse. */
+/** Textes d'accompagnement d'une notion : les indices ne donnent pas la réponse. */
 interface Guide {
-  readonly definition: Rich;
   /** Consigne d’association, si les paires ne sont pas « description → nom ». */
   readonly consigne?: string;
+  /** Première bulle d'une association : quoi se demander. */
   readonly association: string;
   readonly indice: string;
   readonly indiceLong: string;
 }
 
-const apparier = (rng: Rng, paires: Banque['paires'], n: 3 | 5, consigne: string, g: Guide): QuestionDraft => {
+const sansPoint = (t: string) => t.replace(/\.$/, '');
+/** Les bulles d'une réponse : quoi faire, pourquoi, puis la réponse en gras. */
+const bulles = (q: QuestionDraft, ...steps: Rich[]): QuestionDraft => ({ ...q, steps });
+const enGras = (verbe: string, reponses: readonly string[]): Rich =>
+  `${verbe} : **${reponses.map(sansPoint).join(' ; ')}**.`;
+
+const apparier = (rng: Rng, paires: readonly Paire[], n: 3 | 5, g: Guide): QuestionDraft => {
   const choisies = pickN(rng, paires, n);
-  return associer(
-    rng,
-    `${consigne} ${g.consigne ?? 'Associe chaque description à son nom.'} À classer : ${choisies.map(([a]) => `« ${a} »`).join(' ')}`,
-    choisies,
+  const cartes = choisies.map(([, , cle]) => `« ${cle} »`).join(', ');
+  return bulles(
+    associer(
+      rng,
+      `${g.consigne ?? 'Associe chaque description à son nom.'} Mots-clés : ${cartes}.`,
+      choisies.map(([a, b]) => [a, b] as const),
+      'Commence par la paire dont tu es sûr.',
+      [],
+    ),
     g.association,
-    [g.definition, ...choisies.map(([a, b]) => `« ${a} » → ${b}.`)],
+    'Relie d’abord les paires sûres, puis vérifie les autres.',
+    enGras(
+      'Associe',
+      choisies.map(([, nom, cle]) => `${cle} → ${sansPoint(nom)}`),
+    ),
   );
 };
 
-const repondre = (s: Saisie, consigne: string, g: Guide): QuestionDraft =>
-  saisir(s, consigne, [g.definition], g.indice);
+const choisir = (rng: Rng, c: ChoixGuide, n: 2 | 3, consigne: string, g: Guide): QuestionDraft =>
+  bulles(
+    qcm(rng, { ...c, preuve: '' }, n, { consigne, definition: '', hint: g.indice }),
+    ...c.etapes,
+    enGras('Choisis', [c.bon]),
+  );
+
+const repondre = (s: SaisieGuidee, consigne: string, g: Guide): QuestionDraft =>
+  bulles(saisir({ ...s, preuve: '' }, consigne, [], g.indice), ...s.etapes, enGras('Écris', s.accepted.slice(0, 1)));
 
 const draft =
   (banque: Banque, g: Guide) =>
@@ -40,40 +71,41 @@ const draft =
     const unSurDeux = () => rng.int(1, 2) === 1;
     switch (level) {
       case 1:
-        return qcm(rng, rng.pick(banque.decouvrir), 2, {
-          consigne: 'Lis le texte.',
-          definition: g.definition,
-          hint: g.indice,
-        });
+        return choisir(rng, rng.pick(banque.decouvrir), 2, 'Lis le texte.', g);
       case 2:
         return unSurDeux()
-          ? apparier(rng, banque.paires, 3, 'Observe bien.', g)
-          : qcm(rng, rng.pick(banque.reconnaitre), 3, {
-              consigne: 'Observe bien.',
-              definition: g.definition,
-              hint: g.indice,
-            });
+          ? apparier(rng, banque.paires, 3, g)
+          : choisir(rng, rng.pick(banque.reconnaitre), 3, 'Observe bien.', g);
       case 3:
         if (banque.suites.length > 0 && unSurDeux()) {
           const s = rng.pick(banque.suites);
           return ranger(rng, s.ordre, {
             prompt: `Remets l’histoire dans l’ordre. (${s.titre})`,
             hint: 'Cherche d’abord le tout premier fait. Les mots de temps t’aident.',
-            steps: [g.definition, s.preuve, `L’ordre juste : **${s.ordre.join(' ')}**`],
+            steps: [...s.etapes, enGras('Range', s.resume)],
           });
         }
-        return repondre(rng.pick(banque.ecrire), 'À toi d’écrire !', g);
+        return repondre(rng.pick(banque.ecrire), 'Lis, puis écris.', g);
       case 4:
         return unSurDeux()
-          ? apparier(rng, banque.cinq, 5, 'Défi des cinq paires !', g)
-          : repondre(rng.pick(banque.pieges), 'Attention au piège !', g);
+          ? apparier(rng, banque.cinq, 5, g)
+          : repondre(rng.pick(banque.pieges), 'Attention au piège ! Lis, puis écris.', g);
       default: {
         const t = rng.pick(banque.longs);
-        return trous(rng, t, t.trous, {
-          prompt: `Lis « ${t.titre} » en entier. Complète chaque phrase.`,
-          hint: g.indiceLong,
-          etapes: [g.definition],
-        });
+        const preuves = t.trous.map((x) => x.preuve);
+        return bulles(
+          trous(rng, t, t.trous, {
+            prompt: `Lis « ${t.titre} » en entier. Complète chaque phrase.`,
+            hint: g.indiceLong,
+            etapes: [],
+          }),
+          preuves.slice(0, 2).join(' '),
+          preuves.slice(2).join(' '),
+          enGras(
+            'Choisis dans l’ordre',
+            t.trous.map((x) => x.bon),
+          ),
+        );
       }
     }
   };
@@ -86,13 +118,15 @@ interface Notion {
   readonly faits: readonly string[];
   readonly banque: Banque;
   readonly guide: Guide;
+  readonly sens: Sens;
 }
 
 const skill = (n: Notion): Skill => ({
   id: n.id,
   title: n.title,
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [n.sens],
   lesson: {
     memo: n.memo,
     source: `Programme de français du cycle 3 (BO du 17 avril 2025), cours moyen — « ${faitCultureCm2(n.factId).citation} »`,
@@ -106,15 +140,15 @@ export const FCM2_CULTURE: readonly Skill[] = [
     id: 'fcm2-recit-narrateur',
     title: 'Le récit : personnage et narrateur',
     memo: [
-      'Dans un **récit**, l’**auteur** écrit le livre. Le **narrateur** raconte, et le **personnage** agit.',
-      'Le **héros** est le personnage principal. Exemple : « Je courus » (narrateur dans l’histoire).',
-      'Le **dénouement** termine l’histoire.',
+      'L’**auteur** écrit, le **narrateur** raconte et le **personnage** agit.',
+      'Le **héros** est le personnage principal ; le **dénouement** termine l’histoire.',
+      'Exemple : avec « Je courus », le narrateur est dans l’histoire.',
     ],
     factId: 'cl2-prog-genres',
     faits: DEFINITIONS_CULTURE.recit,
     banque: BANQUES.recit,
+    sens: SENS_CULTURE_CM2.recit,
     guide: {
-      definition: 'Un **récit** raconte des événements : l’**auteur** l’écrit, le **narrateur** le raconte.',
       association: 'Demande-toi : qui écrit, qui raconte, qui agit ?',
       indice: 'Demande-toi qui écrit, qui raconte et qui agit.',
       indiceLong: 'Repère le nom de la personne qui écrit, puis celui qui agit.',
@@ -124,18 +158,17 @@ export const FCM2_CULTURE: readonly Skill[] = [
     id: 'fcm2-theatre',
     title: 'Le théâtre : réplique et didascalie',
     memo: [
-      'Au **théâtre**, un personnage dit sa **réplique** ; la **didascalie** dit comment jouer. Dans « LÉA (en riant). — Bravo ! », on ne dit que « Bravo ! ».',
-      'Une **tirade** est une longue réplique. Un **aparté** est caché aux autres personnages.',
-      'La pièce se découpe en **actes**, et chaque acte en **scènes**. La **comédie** veut divertir.',
+      'Au théâtre, un personnage dit sa **réplique** ; la **didascalie** guide le jeu.',
+      'Exemple : dans « LÉA (en riant) — Bravo », on dit seulement « Bravo ».',
+      'Une **tirade** est longue ; un **aparté** est caché aux autres ; un **acte** contient des **scènes**.',
     ],
     factId: 'cl2-prog-forme',
     faits: DEFINITIONS_CULTURE.theatre,
     banque: BANQUES.theatre,
+    sens: SENS_CULTURE_CM2.theatre,
     guide: {
-      definition:
-        'Une **pièce de théâtre** se joue : des **répliques** sont dites, des **didascalies** guident le jeu.',
       association: 'Demande-toi : est-ce dit, joué, ou une partie de la pièce ?',
-      indice: 'Regarde les parenthèses, les noms et qui peut entendre.',
+      indice: 'Regarde les parenthèses et les noms. Cherche qui peut entendre.',
       indiceLong: 'Les parenthèses guident le jeu ; le nom indique qui parle.',
     },
   }),
@@ -143,16 +176,15 @@ export const FCM2_CULTURE: readonly Skill[] = [
     id: 'fcm2-poesie',
     title: 'La poésie : vers, strophe, rime',
     memo: [
-      'Un **vers** est une ligne d’un **poème**. Une **strophe** est un groupe de vers.',
-      'Une **rime** est un son qui revient à la fin des vers : « lune » et « prune ».',
-      'Un **quatrain** a quatre vers. Rimes plates : AABB. Croisées : ABAB. Embrassées : ABBA.',
+      'En poésie, un **vers** est une ligne ; une **strophe** groupe des vers ; un **quatrain** en a quatre.',
+      'Une **rime** est un son répété en fin de vers : « lune » et « prune ».',
+      'Rimes plates : AABB ; croisées : ABAB ; embrassées : ABBA.',
     ],
     factId: 'cl2-prog-poesie',
     faits: DEFINITIONS_CULTURE.poesie,
     banque: BANQUES.poesie,
+    sens: SENS_CULTURE_CM2.poesie,
     guide: {
-      definition:
-        'Dans un **poème**, les lignes sont des **vers**, groupés en **strophes**, souvent avec des **rimes**.',
       association: 'Pense à la ligne, au groupe de lignes et au son.',
       indice: 'Dis les derniers mots de chaque ligne à voix haute et compte les lignes.',
       indiceLong: 'Compare le dernier son de chaque ligne.',
@@ -163,13 +195,14 @@ export const FCM2_CULTURE: readonly Skill[] = [
     title: 'La fable et la morale',
     memo: [
       'Une **fable** est un court récit qui porte une leçon : la **morale**.',
-      'La morale peut ouvrir ou fermer le texte. Exemple : « Rien ne sert de courir, il faut partir à point. »',
+      'La morale peut ouvrir ou fermer le texte.',
+      'Exemple : « Rien ne sert de courir, il faut partir à point ».',
     ],
     factId: 'cl2-prog-morale',
     faits: DEFINITIONS_CULTURE.fable,
     banque: BANQUES.fable,
+    sens: SENS_CULTURE_CM2.fable,
     guide: {
-      definition: 'Une **fable** est un court récit qui exprime une leçon, souvent une **morale**.',
       consigne: 'Associe chaque histoire à sa morale.',
       association: 'Pour chaque histoire, demande-toi : qu’est-ce qu’elle apprend ?',
       indice: 'Qui réussit, qui échoue, et pourquoi ?',
@@ -180,16 +213,15 @@ export const FCM2_CULTURE: readonly Skill[] = [
     id: 'fcm2-conte-merveilleux',
     title: 'Le conte merveilleux',
     memo: [
-      'Un **conte** est un court récit d’aventures imaginaires. Le **merveilleux** y fait entrer la magie.',
-      'Une **fée**, un **ogre** ou une **métamorphose** : voilà des indices ! Début : « Il était une fois ».',
-      'Perrault a publié des contes célèbres.',
+      'Un **conte** est un court récit d’aventures imaginaires.',
+      'Le **merveilleux** y fait entrer des **fées**, des **ogres** ou des **métamorphoses**.',
+      'Perrault a écrit des contes ; la plupart des anciens contes commencent par « Il était une fois ».',
     ],
     factId: 'cl2-prog-merveilleux',
     faits: DEFINITIONS_CULTURE.conte,
     banque: BANQUES.conte,
+    sens: SENS_CULTURE_CM2.conte,
     guide: {
-      definition:
-        'Un **conte** merveilleux mêle des êtres ou des faits impossibles dans la réalité : c’est le **merveilleux**.',
       association: 'Imagine chaque mot dans un conte que tu connais.',
       indice: 'Demande-toi : est-ce possible dans la vraie vie ?',
       indiceLong: 'Cherche ce qui est impossible dans la vraie vie, puis la fin.',

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
 import { getSource } from '../sources.ts';
@@ -71,6 +73,40 @@ describe('francais 6e — la phrase simple', () => {
       for (const id of s.lesson.sources ?? []) expect(getSource(id), id).toBeDefined();
       for (const term of s.lesson.memo.flatMap(boldTerms))
         expect(isDefined(term, SUBJECT_GLOSSARIES.francais ?? []), term).toBe(true);
+    }
+  });
+
+  it('repasse : version 2, un sens sourcé par notion, rien à signaler au détecteur', () => {
+    for (const s of skills) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      expect(s.lesson.sources, s.id).toContain(s.sens?.[0]?.source);
+      const report = analyzeSkill(s, { id: 'f6-phrase-simple', subject: 'francais', grade: '6e' });
+      expect({ counts: report.counts, words: report.words }, s.id).toEqual({ counts: {}, words: [] });
+    }
+  });
+
+  it('explications : 3 ou 4 bulles, la dernière donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) {
+          expect(q.steps.length, s.id).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, s.id).toBeLessThanOrEqual(4);
+          const fin = q.steps.at(-1) ?? '';
+          expect(fin, s.id).toContain('**');
+          if (q.answer.kind === 'text') expect(fin).toContain(`**${q.answer.accepted[0]}**`);
+          if (q.answer.kind === 'cloze') for (const mot of trous(q)) expect(fin, `${s.id} N${level}`).toContain(mot);
+        }
+  });
+
+  it('attribut : un groupe écrit à moitié est un piège expliqué', () => {
+    for (const a of ATTRIBUTS_6E) expect(a.att.includes(a.noyau), a.att).toBe(true);
+    for (const q of tirages('f6-attribut-ou-cod', 3)) {
+      const a = trouve(ATTRIBUTS_6E, (x) => q.prompt.includes(` ${x.verbe} ${x.att}.`));
+      if (a.noyau === a.att) continue;
+      expect(q.traps.map((t) => ('text' in t ? t.text : ''))).toContain(a.noyau);
+      expect(check(q, { kind: 'text', text: a.noyau }).correct).toBe(false);
     }
   });
 

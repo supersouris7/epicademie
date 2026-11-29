@@ -1176,4 +1176,13 @@ export const SOURCES: readonly Source[] = [
   tlfi5e('lendemain', 'lendemain', 'lendemain'),
   tlfi5e('veille', 'veille', 'veille/substantif'),
   tlfi5e('style', 'style', 'style//0'),
+  // Repasse rp-fr-6e-01 (la phrase simple) : notices étymologiques du « sens ».
+  {
+    id: 'cnrtl-etym-preposition',
+    title: 'Portail lexical, étymologie de « préposition »',
+    publisher: 'CNRTL (CNRS, ATILF)',
+    url: 'https://www.cnrtl.fr/etymologie/pr%C3%A9position',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
 ];
