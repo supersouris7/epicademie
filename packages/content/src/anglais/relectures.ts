@@ -251,4 +251,7 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a3-opposition', version: 1, lot: 'an-3e-06', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a3-while-as-soon-as', version: 1, lot: 'an-3e-06', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a3-britannique-americain', version: 1, lot: 'an-3e-06', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a3-document-audio', version: 1, lot: 'an-3e-07', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'a3-opinion-arguments', version: 1, lot: 'an-3e-07', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'a3-ecoute-reperes', version: 1, lot: 'an-3e-07', date: '2026-11-30', verdict: 'ok' },
 ];

@@ -190,7 +190,7 @@ describe('anglais 3e : écouter et comprendre', () => {
     for (const reply of Object.keys(extra)) expect(reactions).toContain(reply);
     const forms: Readonly<Record<string, readonly string[]>> = {
       'australia-day': ['26th January', 'January 26', 'January 26th', '26th of January', '26 of January'],
-      'sun-belt': ['United States of America', 'the United States of America', 'U.S.A.', 'U.S.'],
+      'sun-belt': ['United States of America', 'the United States of America', 'U.S.A.', 'U.S.', 'U.S.A', 'U.S'],
       bridges: ['November 1960', 'in November 1960', 'novembre 1960'],
     };
     const marks = new Set<string>();
