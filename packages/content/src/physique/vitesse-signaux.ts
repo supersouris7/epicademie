@@ -324,7 +324,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   };
 };
 
-const LIEUX = ['au stade', 'près d’un lac', 'sur une plaine', 'au bord d’une piste'] as const;
+const LIEUX = ['dans une vallée', 'près d’un lac', 'sur une plaine', 'sur une longue plage'] as const;
 
 const niveau5 = (rng: Rng): QuestionDraft => {
   const type = rng.int(0, 2);
@@ -392,13 +392,14 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   const k = rng.int(1, 6);
   const d = 170 * k;
   const t = r(k, 2);
+  const km = r(d, 1000);
   return {
     prompt: 'Lis le compte rendu. Combien de secondes après avoir vu la fumée le juge entend-il le signal ?',
     figure: {
       kind: 'document',
       title: `Départ d’une course ${rng.pick(LIEUX)} (données de l’exercice)`,
       lines: [
-        `Le starter est à ${fmt(r(d))} m du juge.`,
+        `La personne qui donne le départ est à ${fmt(km)} km du juge.`,
         'Son pistolet produit au même instant un bruit et une fumée.',
         'La lumière venue de la fumée atteint le juge presque aussitôt.',
         DONNEE_SON,
@@ -406,13 +407,15 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     },
     answer: num(t, 's'),
     traps: traps(t, [
+      [r(t.n, t.d * 1000), 'Convertis d’abord les kilomètres en mètres : la vitesse est en m/s.'],
       [r(d * SON_M_S), 'Pour une durée, divise la distance par la vitesse.'],
       [r(d, LUMIERE_KM_S), 'Le retard vient du son : prends sa vitesse, pas celle de la lumière.'],
-      [r(k), 'Le son va seulement du starter au juge : ne compte pas de trajet retour.'],
+      [r(k), 'Le son va seulement du pistolet au juge : ne compte pas de trajet retour.'],
     ]),
     hint: 'La fumée se voit presque aussitôt : seul le son prend du temps.',
     steps: [
       'Repère le signal en retard : c’est le son.',
+      `Convertis la distance : ${fmt(km)} km = ${fmt(r(d))} m.`,
       `Divise la distance par la vitesse : ${fmt(r(d))} ÷ ${SON_M_S}.`,
       `Écris la durée : **${fmt(t)} s**.`,
     ],

@@ -89,7 +89,7 @@ const CAS_N1: readonly Cas[] = [
 
 const niveau1 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) return qcm(rng, rng.pick(CAS_N1), 25);
-  const n = rng.int(3, 90) * 10;
+  const n = rng.int(10, 90) * 10;
   return qcm(
     rng,
     {
@@ -136,7 +136,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
               ] as const,
           ),
         etapes: [
-          'Relie la hauteur à la fréquence : plus elle est élevée, plus le son est aigu.',
+          'Retiens ceci : plus la fréquence est élevée, plus le son est aigu.',
           `Cherche la fréquence la plus ${aigu ? 'élevée' : 'faible'} de la liste.`,
         ],
         indice: 'Compare les nombres : la hauteur du son suit la fréquence.',
@@ -151,7 +151,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     [hz(c), 'le son le plus aigu'],
   ] as const;
   return {
-    prompt: `Compare ${rng.shuffle([a, b, c]).map(hz).join(' ; ')}. Associe chaque fréquence à la hauteur du son.`,
+    prompt: `Compare ${rng.shuffle([a, b, c]).map(hz).join(' ; ')}. Associe chaque fréquence au son entendu, du plus grave au plus aigu.`,
     answer: association(rng, paires),
     hint: 'Range les trois nombres du plus petit au plus grand.',
     steps: [
@@ -165,7 +165,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
 
 const niveau3 = (rng: Rng): QuestionDraft => {
   const t = rng.int(2, 6);
-  const f = rng.int(4, 80) * 10;
+  const f = rng.int(10, 80) * 10;
   const n = f * t;
   return {
     prompt: `${rng.pick(OBJETS)} effectue ${fmt(r(n))} vibrations en ${t} s, à un rythme régulier. Calcule sa fréquence, en hertz.`,
@@ -187,7 +187,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
 const niveau4 = (rng: Rng): QuestionDraft => {
   const type = rng.int(0, 3);
   if (type === 0) {
-    const f = rng.int(4, 80) * 10;
+    const f = rng.int(10, 80) * 10;
     const t = rng.int(2, 9);
     const n = f * t;
     return {
@@ -207,7 +207,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     };
   }
   if (type === 1) {
-    const f = rng.int(4, 90) * 10;
+    const f = rng.int(10, 90) * 10;
     const t = rng.int(2, 9);
     const n = f * t;
     return {
@@ -378,7 +378,7 @@ export const frequenceNotion: Skill = {
   ],
   lesson: {
     memo: [
-      'La **fréquence** d’un son compte ses vibrations par seconde ; son unité est le **hertz** (Hz).',
+      'La **fréquence** d’un son compte ses vibrations par seconde ; son unité est le **hertz** (Hz), et 1 kHz vaut 1 000 Hz.',
       'Divise le nombre de vibrations par la durée en secondes : 200 vibrations en 2 s donnent 100 Hz.',
       'Une fréquence élevée donne un **son aigu** ; une fréquence faible, un **son grave**.',
     ],

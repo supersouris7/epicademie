@@ -29,4 +29,4 @@
 
 Écart au programme (`pc-4e-04`) : « lumière blanche et couleurs » ne figure pas dans les connaissances du cycle 4 (seulement un
 exemple facultatif de croisement entre enseignements) ; le programme de seconde (BO spécial n° 1 du 22 janvier 2019) l’inscrit
-parmi ses notions. La notion est retirée du lot. « Signal et information » est traitée par le lot `pc-3e-04`.
+parmi ses notions. La notion est retirée du lot. « Signal et information » est prévue dans le lot `pc-3e-04`.

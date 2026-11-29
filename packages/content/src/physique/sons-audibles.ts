@@ -17,6 +17,12 @@ const WHY: Record<Domaine, string> = {
   ultrason: 'Un ultrason dépasse environ 20 000 Hz : l’oreille humaine ne le perçoit pas.',
 };
 const REPERES = 'Rappelle-toi les repères : environ 20 Hz et 20 000 Hz.';
+/** Étape qui situe la fréquence par rapport aux deux repères : elle dit pourquoi la catégorie convient. */
+const PLACE: Record<Domaine, (f: number) => string> = {
+  infrason: (f) => `Compare : ${hz(f)} est en dessous de 20 Hz.`,
+  'son audible': (f) => `Compare : ${hz(f)} est entre 20 Hz et 20 000 Hz.`,
+  ultrason: (f) => `Compare : ${hz(f)} dépasse 20 000 Hz.`,
+};
 /** Explication de l'erreur : pourquoi la catégorie choisie ne convient pas à cette fréquence. */
 const REFUS: Record<Domaine, (f: number) => string> = {
   infrason: (f) => `Un infrason est sous environ 20 Hz : ce n’est pas le cas de ${hz(f)}.`,
@@ -113,7 +119,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       question: `Classe une vibration de ${hz(f)} : pour l’oreille humaine, qu’est-ce que c’est ?`,
       bon: d,
       faux: DOMAINES.filter((x) => x !== d).map((x) => [x, REFUS[x](f)] as const),
-      etapes: [REPERES, `Place ${hz(f)} par rapport à ces repères.`],
+      etapes: [REPERES, PLACE[d](f)],
       indice: 'Compare la fréquence aux deux repères.',
     },
     30,
@@ -158,9 +164,37 @@ const niveau2 = (rng: Rng): QuestionDraft => {
 };
 
 const ECRITURES: Record<Domaine, readonly string[]> = {
-  infrason: ['infrason', 'un infrason', 'infrasons', 'des infrasons', 'infra-son', 'un infra-son', 'infra-sons'],
-  'son audible': ['son audible', 'un son audible', 'audible', 'sons audibles', 'des sons audibles'],
-  ultrason: ['ultrason', 'un ultrason', 'ultrasons', 'des ultrasons', 'ultra-son', 'un ultra-son', 'ultra-sons'],
+  infrason: [
+    'infrason',
+    'un infrason',
+    'infrasons',
+    'des infrasons',
+    'les infrasons',
+    'infra-son',
+    'un infra-son',
+    'infra-sons',
+    'des infra-sons',
+  ],
+  'son audible': [
+    'son audible',
+    'un son audible',
+    'audible',
+    'audibles',
+    'sons audibles',
+    'des sons audibles',
+    'les sons audibles',
+  ],
+  ultrason: [
+    'ultrason',
+    'un ultrason',
+    'ultrasons',
+    'des ultrasons',
+    'les ultrasons',
+    'ultra-son',
+    'un ultra-son',
+    'ultra-sons',
+    'des ultra-sons',
+  ],
 };
 const SOURCES_SONORES = ['Un émetteur', 'Un petit appareil', 'Une machine', 'Un capteur relié à une source'] as const;
 
@@ -176,7 +210,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Trois catégories existent : sous la zone entendue, dedans ou au-dessus.',
-    steps: [REPERES, `Place ${hz(f)} par rapport à ces repères.`, `Écris la catégorie : **${d}**.`],
+    steps: [REPERES, PLACE[d](f), `Écris la catégorie : **${d}**.`],
     targetSeconds: 45,
   };
 };
@@ -226,11 +260,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Les repères sont en hertz : mets la valeur dans la même unité.',
-    steps: [
-      `Convertis : ${fmt(khz)} × 1 000 = ${hz(f)}.`,
-      `Compare ${hz(f)} aux repères : 20 Hz et 20 000 Hz.`,
-      `Écris la catégorie : **${d}**.`,
-    ],
+    steps: [`Convertis : ${fmt(khz)} × 1 000 = ${hz(f)}.`, PLACE[d](f), `Écris la catégorie : **${d}**.`],
     targetSeconds: 70,
   };
 };

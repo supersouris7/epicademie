@@ -108,7 +108,7 @@ describe('physique-chimie 4e : « Signaux »', () => {
         ? (un(t, 'm/s') * un(t, 's')) / 1000
         : q.prompt.includes('l’écart')
           ? un(t, 'm') / tous(t, 'm/s')[1]! - un(t, 'm') / tous(t, 'm/s')[0]!
-          : un(t, 'm') / un(t, 'm/s');
+          : (un(t, 'km') * 1000) / un(t, 'm/s');
       expect(valeur(q), t).toBeCloseTo(attendu, 8);
     }
   });

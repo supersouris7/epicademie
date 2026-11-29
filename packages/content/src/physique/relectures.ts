@@ -32,4 +32,7 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'p4-intensite', version: 1, lot: 'pc-4e-03', date: '2026-11-26', verdict: 'ok' },
   { skillId: 'p4-lois-circuits', version: 1, lot: 'pc-4e-03', date: '2026-11-26', verdict: 'ok' },
   { skillId: 'p4-loi-ohm', version: 2, lot: 'pc-4e-03', date: '2026-11-26', verdict: 'ok' },
+  { skillId: 'p4-vitesses-signaux', version: 1, lot: 'pc-4e-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'p4-frequence', version: 1, lot: 'pc-4e-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'p4-sons-audibles', version: 1, lot: 'pc-4e-04', date: '2026-11-29', verdict: 'ok' },
 ];
