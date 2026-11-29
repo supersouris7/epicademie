@@ -110,7 +110,7 @@ export const initiale = (mot: string) => `Il commence par « ${mot.charAt(0)} »
 /** Mots rares donnés en réponse : leur sens est rappelé dans l'explication. */
 const GLOSES: Readonly<Record<string, string>> = {
   ardu: 'Retiens : « ardu » veut dire très difficile.',
-  hardi: 'Retiens : « hardi » veut dire qui ose.',
+  hardi: 'Retiens : « hardi » veut dire « qui ose ».',
 };
 /** Dernière bulle : la réponse, précédée du sens d'un mot rare. */
 const conclure = (verbe: string, mot: string) => `${GLOSES[mot] ? `${GLOSES[mot]} ` : ''}${verbe} **${mot}**.`;
@@ -179,7 +179,8 @@ const SYN_RARES = SYNONYMES.filter((s) => !SYN_COURANTS.includes(s));
 const optionsFausses = (s: Synonyme, n: number): Option[] => s.faux.slice(0, n).map(([label, why]) => ({ label, why }));
 
 const chercherSynonyme = (s: Synonyme) => `Pense au mot « ${s.mot} ». Cherche un **synonyme** : un mot de sens proche.`;
-const essayer = (s: Synonyme) => `Remplace « ${s.mot} » par « ${s.syn} ». Relis : « ${dans(s.phrase, s.syn)} ».`;
+const essayer = (s: Synonyme) =>
+  `Remplace « ${s.mot} » par « ${s.syn} » : « ${dans(s.phrase, s.syn)} ». Le sens reste proche.`;
 
 function synonymeSimple(rng: Rng, s: Synonyme, n: 2 | 3, prompt: string): QuestionDraft {
   const { answer, traps } = choice(rng, s.syn, optionsFausses(s, n));
@@ -229,7 +230,7 @@ const tirerSynonymes = (rng: Rng, n: number) => {
 function synonymeDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
     case 1: {
-      const s = rng.pick(SYNONYMES);
+      const s = rng.pick(SYN_COURANTS);
       return synonymeSimple(rng, s, 2, `Quel mot veut dire presque la même chose que « ${s.mot} » ?`);
     }
     case 2: {
@@ -409,7 +410,10 @@ function antonymeDraft(rng: Rng, level: Level): QuestionDraft {
     case 3:
       return ecrireContraire(rng.pick(ANT_COURANTS));
     case 4:
-      return rng.int(0, 1) === 0 ? ecrirePrefixe(rng.pick(CONTRAIRES_PREFIXES)) : ecrireContraire(rng.pick(ANT_RARES));
+      // « possible » est l'exemple du mémo : sa réponse y est écrite.
+      return rng.int(0, 1) === 0
+        ? ecrirePrefixe(rng.pick(CONTRAIRES_PREFIXES.filter((c) => c.mot !== 'possible')))
+        : ecrireContraire(rng.pick(ANT_RARES));
     default: {
       // Les exemples du mémo ne servent pas au niveau le plus difficile.
       const choisis = pickN(
@@ -844,6 +848,9 @@ const SENS_PROCHES: readonly (readonly [string, string])[] = [
   ['un carton illustré qu’on envoie', 'un morceau de papier pour écrire'],
   ['une plaque très mince', 'une plaque de verre, comme un miroir'],
   ['un petit rond cousu qui ferme un habit', 'une partie d’un objet monté'],
+  ['de l’eau gelée', 'une plaque très mince'],
+  ['un petit objet qui donne de l’électricité', 'une partie d’un objet monté'],
+  ['un instrument droit pour tracer', 'un objet pointu pour écrire à l’encre'],
 ];
 const proches = (a: string, b: string) => SENS_PROCHES.some((paire) => paire.includes(a) && paire.includes(b));
 
@@ -1210,6 +1217,7 @@ export const FCM1_VOCABULAIRE: readonly Skill[] = [
     factId: 'prog-inconnus',
     faits: [
       'def-contexte',
+      'fam-dentier',
       ...faitsDes(INCONNUS),
       ...CACHES_EN_CONTEXTE.map((c) => PARENTS.find((p) => p.membre.mot === c.membre)?.membre.faitId ?? ''),
     ],

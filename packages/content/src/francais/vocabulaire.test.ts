@@ -172,9 +172,9 @@ describe('correction des réponses', () => {
   it('antonyme : « sombre » et « obscur » acceptés ; mauvais préfixe expliqué', () => {
     const clair = trouve('fcm1-antonymes', 4, '« clair »');
     for (const mot of ['obscur', 'sombre']) expect(check(clair, saisie(mot)).correct).toBe(true);
-    const q = trouve('fcm1-antonymes', 4, '« possible »');
-    expect(check(q, saisie('impossible')).correct).toBe(true);
-    expect(check(q, saisie('inpossible')).why).toContain('im-');
+    const q = trouve('fcm1-antonymes', 4, '« visible »');
+    expect(check(q, saisie('invisible')).correct).toBe(true);
+    expect(check(q, saisie('imvisible')).why).toContain('in-');
   });
 
   it('famille : « rang » accepté pour « déranger », recopie refusée', () => {
@@ -280,6 +280,7 @@ describe('repasse : explications, sens et écritures', () => {
 
   it('niveau 4 : les exemples du mémo ne sont pas la réponse attendue', () => {
     for (const [id, mots] of [
+      ['fcm1-antonymes', ['impossible']],
       ['fcm1-prefixes-suffixes', ['refaire', 'maisonnette']],
       ['fcm1-sens-contexte', ['dent']],
     ] as const) {

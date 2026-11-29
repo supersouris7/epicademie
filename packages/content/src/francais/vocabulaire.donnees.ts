@@ -555,7 +555,7 @@ export const FAMILLES: readonly Famille[] = [
     ],
     intrus: {
       mot: 'terrible',
-      pourquoi: 'Regarde : « Terrible » vient d’un mot latin qui veut dire « effrayant ». Rien à voir avec la terre.',
+      pourquoi: 'Regarde : « terrible » vient d’un mot latin qui veut dire « effrayant ». Rien à voir avec la terre.',
       faitId: tlf('intrus-terrible', 'terrible', 'Empr. au lat. terribilis « effrayant, épouvantable »'),
     },
   },
@@ -576,7 +576,7 @@ export const FAMILLES: readonly Famille[] = [
     ],
     intrus: {
       mot: 'orange',
-      pourquoi: 'Regarde : « Orange » contient « range », mais ce mot vient de l’arabe et du persan.',
+      pourquoi: 'Regarde : « orange » contient « range », mais ce mot vient de l’arabe et du persan.',
       faitId: acad('intrus-orange', 'orange', "de l'arabe narang(a), lui-même emprunté du persan narang"),
     },
   },
@@ -589,8 +589,7 @@ export const FAMILLES: readonly Famille[] = [
     ],
     intrus: {
       mot: 'lentille',
-      pourquoi:
-        'Regarde : « Lentille » vient d’un mot latin qui désignait déjà la lentille. Elle ne vient pas de « lent ».',
+      pourquoi: 'Regarde : « lentille » vient d’un mot latin qui voulait déjà dire « lentille ». Pas de « lent » !',
       faitId: acad('intrus-lentille', 'lentille', 'Issu du latin lenticula, de même sens.'),
     },
   },
@@ -725,7 +724,7 @@ export const CONSTRUITS: readonly Construit[] = [
     affixe: AFFIXES.in,
     faitId: 'inconnu',
     definition: 'qui n’est pas connu',
-    phrase: 'Ce mot m’est {}.',
+    phrase: 'Je n’ai jamais vu ce mot : il m’est {}.',
   },
   {
     mot: 'maisonnette',
@@ -1246,7 +1245,7 @@ export const SENS_VOCABULAIRE = {
   },
   affixes: {
     type: 'histoire',
-    text: 'Le mot « suffixe » vient du latin, d’un verbe qui veut dire « fixer par dessous ».',
+    text: 'Le mot « suffixe » vient du latin, d’un verbe qui veut dire « fixer par-dessous ».',
     source: 'cnrtl-suffixe',
     citation: 'Empr. au lat. suffixus, part. passé de suffigere « fixer par dessous ».',
   },
