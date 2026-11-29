@@ -87,11 +87,11 @@ export const DECIMAUX = {
   ),
   stevin: histoire(
     'Simon Stevin, de Bruges, a écrit les décimaux d’une façon qui montre leur lien avec les fractions.',
-    'l’écriture des nombres décimaux utilisée par Simon Stevin de Bruges',
+    'l’écriture des nombres décimaux utilisée par Simon Stevin de Bruges pour illustrer le lien entre numération décimale et fractions décimales',
   ),
   codage: saisTu(
     'La virgule est un code pour écrire plus court une somme de fractions : dixièmes, centièmes…',
-    'un codage destiné à simplifier l’écriture du nombre',
+    'un codage conventionnel de la décomposition canonique d’un nombre écrit sous la forme d’une somme de fractions décimales : ainsi l’écriture décimale 35,78 est présentée comme un codage destiné à simplifier l’écriture du nombre',
   ),
 } as const;
 
