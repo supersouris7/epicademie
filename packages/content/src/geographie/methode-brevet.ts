@@ -825,7 +825,7 @@ const croquis: Notion = {
           'Pense à des figurés plus ou moins visibles, rangés par importance.',
           'Retiens que la cartographie demande proportionnalité et hiérarchisation.',
         ],
-        'On classe les informations par importance.',
+        'Sur une bonne carte, tous les signes ne se remarquent pas autant les uns que les autres.',
         ['hiérarchisation', 'discrétisation', 'projection', 'orientation'],
       ),
     ),
