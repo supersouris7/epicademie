@@ -95,4 +95,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'hcm1-francois-ier', version: 2, lot: 'rp-hi-cm1-02', date: '2026-11-27', verdict: 'ok' },
   { skillId: 'hcm1-henri-iv', version: 2, lot: 'rp-hi-cm1-02', date: '2026-11-27', verdict: 'ok' },
   { skillId: 'hcm1-louis-xiv', version: 2, lot: 'rp-hi-cm1-02', date: '2026-11-27', verdict: 'ok' },
+  { skillId: 'hcm2-energies-machines', version: 2, lot: 'rp-hi-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'hcm2-travail', version: 2, lot: 'rp-hi-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'hcm2-ville-industrielle', version: 2, lot: 'rp-hi-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'hcm2-monde-rural', version: 2, lot: 'rp-hi-cm2-02', date: '2026-11-29', verdict: 'ok' },
 ];

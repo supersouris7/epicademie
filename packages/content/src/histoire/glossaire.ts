@@ -766,7 +766,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
   {
     id: 'monde-rural',
     word: 'monde rural',
-    forms: ['monde rural'],
+    forms: ['monde rural', 'rural', 'rurale', 'rurales'],
     definition: 'La campagne et les personnes qui y vivent.',
     example: 'Les champs font partie du monde rural.',
   },
@@ -825,6 +825,34 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['main-d’œuvre', 'main-d’oeuvre'],
     definition: 'L’ensemble des personnes qui travaillent.',
     example: 'L’usine cherche de la main-d’œuvre.',
+  },
+  {
+    id: 'abonnement',
+    word: 'abonnement',
+    forms: ['abonnement', 'abonnements'],
+    definition: 'Un accord qui permet d’utiliser un service pendant un certain temps, après avoir payé.',
+    example: 'Avec un abonnement, on prend souvent le même train.',
+  },
+  {
+    id: 'loyer',
+    word: 'loyer',
+    forms: ['loyer', 'loyers'],
+    definition: 'L’argent que l’on paie pour habiter un logement qui appartient à une autre personne.',
+    example: 'La famille paie son loyer chaque mois.',
+  },
+  {
+    id: 'galerie-de-mine',
+    word: 'galerie',
+    forms: ['galerie', 'galeries'],
+    definition: 'Un couloir. Dans une mine, il est creusé sous terre.',
+    example: 'Les berlines roulent dans la galerie.',
+  },
+  {
+    id: 'urbain',
+    word: 'urbain',
+    forms: ['urbain', 'urbaine', 'urbains', 'urbaines'],
+    definition: 'Qui concerne la ville.',
+    example: 'Le métro est un transport urbain.',
   },
   {
     id: 'premiere-guerre-mondiale',
