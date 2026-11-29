@@ -104,6 +104,16 @@ describe('géographie 3e — Aménager le territoire', () => {
     }
   });
 
+  it('n’offre au niveau 3 aucune réponse défendable en plus de la bonne', () => {
+    const faits = NOTIONS.flatMap((n) => n.faits);
+    const choixDe = (reponse: string) => faits.find((f) => f.gap[2][0] === reponse)?.choix;
+    expect(choixDe('inégalités')).toEqual(['inégalités', 'saisons', 'couleurs', 'langues']);
+    expect(choixDe('enclavement')).toEqual(['enclavement', 'étalement urbain', 'surpopulation', 'urbanisation']);
+    expect(choixDe('moins')).toEqual(['moins', 'plus', 'autant', 'des salaires élevés']);
+    expect(choixDe('élevés')).toBeUndefined();
+    expect(faits.find((f) => f.gap[2][0] === 'élevés')?.gap[2]).toEqual(['élevés', 'eleves', 'chers', 'hauts']);
+  });
+
   it('appuie les réponses de l’enquête à Brisolles sur la source qui les soutient', () => {
     const doc = NOTIONS.flatMap((n) => n.docs).find((d) => d.title === 'L’enquête à Brisolles');
     const quoteOf = (q: string) => doc?.qs.find((x) => x.q === q)?.quote;
