@@ -1,16 +1,13 @@
-import type { Level, QuestionDraft, Skill } from '../types.ts';
+import type { QuestionDraft, Skill } from '../types.ts';
 import type { Rng } from '../rng.ts';
-import { choice } from '../build.ts';
-import { zoneName } from '../cartes.ts';
 import { notion, PROGRAMME_C4, type Notion } from './kit.ts';
-import { carteLieux, ecritures, fait, libre, preuve, texte, type Lieu } from './brevet-kit.ts';
-import { LIGNES_REGIONS } from './reperes-brevet.ts';
+import { ecritures, fait, libre, preuve, texte } from './brevet-kit.ts';
 
 /**
  * Troisième, « Repères et méthode (brevet) » (lot ge-3e-04), méthode : lire une carte et compléter un croquis. Chaque
  * fait cite une source du registre avec sa citation exacte : programme du cycle 4 et glossaire de Géoconfluences (ENS de
- * Lyon, DGESCO) ; régions du Code officiel géographique (INSEE). Les textes à lire du niveau 5 sont écrits pour
- * l’exercice. Les distances calculées découlent de la définition de l’échelle (vérifiées par le test).
+ * Lyon, DGESCO). Les textes à lire du niveau 5 sont écrits pour l’exercice. Les distances calculées découlent de la
+ * définition de l’échelle (vérifiées par le test). Les questions ne portent que sur la méthode, pas sur les repères.
  */
 
 const CLASSE = '3e';
@@ -22,7 +19,6 @@ const PROJECTION = 'geoconfluences-projection';
 const CHOROPLETHE = 'geoconfluences-choroplethe';
 const DISCRETISATION = 'geoconfluences-discretisation';
 const FLUX = 'geoconfluences-flux';
-const REGIONS = 'insee-cog-2025-regions';
 
 // Programme du cycle 4.
 const P_PRODUCTIONS = 'Réaliser des productions graphiques et cartographiques';
@@ -34,7 +30,8 @@ const G_LEGENDE =
 const G_TYPES = 'Ils sont classés en trois grands types : figurés ponctuels, linéaires et surfaciques';
 const G_CHOIX =
   "Le choix de l’un ou l’autre de ces trois types dépend de la nature de l'information représentée et de l’échelle de la carte";
-const G_AEROPORTS = 'à l’échelle nationale, les aéroports sont représentés par un figuré ponctuel';
+const G_AEROPORTS =
+  'à l’échelle nationale, les aéroports sont représentés par un figuré ponctuel, tandis qu’à l’échelle locale, leur emprise peut être représentée par un figuré de surface, éventuellement complété par un figuré linéaire pour représenter les pistes';
 const G_ABSOLUE =
   'une donnée absolue (population, PIB, volumes, etc.) est représentée par un figuré ponctuel (cercles proportionnels, carrés proportionnels…)';
 const G_RELATIVE =
@@ -49,7 +46,8 @@ const G_ECHELLE =
   "l'échelle désigne le rapport entre une distance réelle, mesurée dans l'espace terrestre et celle de sa représentation sur une carte";
 const G_PETITE =
   'pour étudier un phénomène géographique sur une grande échelle (mondiale par exemple), il faut une carte à petite échelle';
-const G_ACCOMPAGNEE = 'toute carte ou croquis doivent être accompagnés d’une échelle graphique';
+const G_ACCOMPAGNEE =
+  'toute carte ou croquis doivent être accompagnés d’une échelle graphique, accessible visuellement, ou d’une échelle numérique';
 const G_NORD = "L'orientation au Nord n'est donc qu'une convention";
 const G_PROJECTION = 'Aucune projection ne permet la représentation d’une sphère sur un plan sans déformation';
 const G_CHOROPLETHE = 'Elle représente des données par des plages de valeur discrétisées';
@@ -57,24 +55,34 @@ const G_DISCRETISATION = 'La discrétisation est une opération de simplificatio
 const G_NEUTRE = "une carte statistique n'est jamais une représentation neutre de la réalité";
 const G_FLUX = "c'est une quantité, qu'on représente par une ligne géométrique sur la carte";
 const G_CROQUIS = "Le croquis est une carte réalisée à la main à partir d'un fond de carte";
-const G_FOND = "Ce dernier est pourvu d'une échelle et, si nécessaire, d'une orientation";
 const G_SCHEMA =
   'Le schéma désigne une production cartographique donnant des ordres de grandeur et de localisation, sans fond de carte';
 const G_SEMIOLOGIE = 'les règles de la cartographie, notamment la proportionnalité et la hiérarchisation';
 
-const ARTICLES = ['un ', 'une ', 'le ', 'la ', 'des '];
-const PONCTUEL = ecritures(
-  ['ponctuel', 'figuré ponctuel', 'ponctuels', 'figurés ponctuels', 'point', 'points'],
-  ARTICLES,
-);
-const LINEAIRE = ecritures(
-  ['linéaire', 'figuré linéaire', 'linéaires', 'figurés linéaires', 'ligne', 'trait'],
-  ARTICLES,
-);
-const SURFACIQUE = ecritures(
-  ['surfacique', 'figuré surfacique', 'surfaciques', 'figurés surfaciques', 'figuré de surface', 'surface', 'aplat'],
-  [...ARTICLES, 'de '],
-);
+/** Formes d’un type de figuré, chaque article accordé avec sa forme. */
+const figures = (adjectif: string): string[] => [
+  ...ecritures([adjectif, `${adjectif}s`]),
+  ...ecritures([`figuré ${adjectif}`], ['un ', 'le ']),
+  ...ecritures([`figurés ${adjectif}s`], ['des ', 'les ']),
+];
+const PONCTUEL = [
+  ...figures('ponctuel'),
+  ...ecritures(['point'], ['un ', 'le ']),
+  ...ecritures(['points'], ['des ', 'les ']),
+];
+const LINEAIRE = [
+  ...figures('linéaire'),
+  ...ecritures(['ligne'], ['une ', 'la ']),
+  ...ecritures(['trait'], ['un ', 'le ']),
+  ...ecritures(['lignes', 'traits'], ['des ', 'les ']),
+];
+const SURFACIQUE = [
+  ...figures('surfacique'),
+  ...ecritures(['figuré de surface'], ['un ', 'le ']),
+  ...ecritures(['de surface']),
+  ...ecritures(['surface'], ['une ', 'la ']),
+  ...ecritures(['aplat'], ['un ', 'l’', "l'"]),
+];
 const LEGENDE = ecritures(['légende'], ['la ', 'une ', 'de la ']);
 const ECHELLE_MOT = ecritures(['échelle'], ['l’', "l'", 'une ']);
 
@@ -83,12 +91,20 @@ const ECHELLE_MOT = ecritures(['échelle'], ['l’', "l'", 'une ']);
 /** Distance réelle (km) pour `cm` centimètres quand 1 cm représente `km` kilomètres. */
 export const distanceReelle = (cm: number, km: number): number => cm * km;
 
+/** Trajets et échelles (kilomètres pour 1 cm) qui donnent des distances vraisemblables. */
+const TRAJETS = [
+  { lieux: 'deux villes', echelles: [10, 20, 25, 50, 100] },
+  { lieux: 'deux ports', echelles: [50, 100, 200] },
+  { lieux: 'une gare et un aéroport', echelles: [3, 4, 5] },
+  { lieux: 'deux chefs-lieux', echelles: [10, 20, 25, 50] },
+] as const;
+
 /** Question d’échelle : distance réelle à trouver, ou, sans aide (`inverse`), longueur à mesurer sur la carte. */
 export const questionEchelle = (rng: Rng, inverse = false): QuestionDraft => {
-  const km = rng.pick([10, 20, 25, 50, 100, 200]);
+  const { lieux, echelles } = rng.pick(TRAJETS);
+  const km = rng.pick(echelles);
   const cm = rng.int(2, 9);
   const reel = distanceReelle(cm, km);
-  const lieux = rng.pick(['deux villes', 'deux ports', 'une gare et un aéroport', 'deux chefs-lieux']);
   if (inverse) {
     return {
       prompt: `Sans aide : 1 cm représente ${km} km et ${lieux} sont à ${reel} km. Écris la longueur sur la carte, en centimètres.`,
@@ -129,121 +145,6 @@ export const questionEchelle = (rng: Rng, inverse = false): QuestionDraft => {
   };
 };
 
-// ——— Cartes : identifier des régions et compléter un croquis ———
-
-const region = (zone: string) => zoneName('france-regions', zone) ?? zone;
-const CHEFS_LIEUX: Readonly<Record<string, string>> = {
-  '11': 'Paris',
-  '84': 'Lyon',
-  '93': 'Marseille',
-  '76': 'Toulouse',
-  '32': 'Lille',
-  '75': 'Bordeaux',
-  '52': 'Nantes',
-  '44': 'Strasbourg',
-  '53': 'Rennes',
-};
-
-/** Variantes d’écriture d’un nom de région (accents, tirets). */
-const nomsRegion = (zone: string): string[] => {
-  const n = region(zone);
-  const sigle = zone === '93' ? ['PACA'] : [];
-  return ecritures([n, n.replace(/-/g, ' '), n.replace(/'/g, '’'), ...sigle], ['la ', 'l’', "l'", 'les ', 'le ']);
-};
-
-/** Lire une carte : nommer la région repérée (choix puis saisie). */
-const lectureRegion = (rng: Rng, level: Level): QuestionDraft | undefined => {
-  if (level === 5) return undefined;
-  const pool =
-    level <= 2
-      ? ['53', '11', '93', '76', '32', '75', '84', '44', '52']
-      : level === 3
-        ? ['53', '93', '76', '11']
-        : ['32', '75', '84', '44', '52'];
-  const zone = rng.pick(pool);
-  const steps = [
-    'Lis la légende : la couleur désigne la région à nommer.',
-    `Retiens que c’est la région dont le chef-lieu est ${CHEFS_LIEUX[zone] ?? ''}.`,
-    `Retiens la réponse : **${region(zone)}**.`,
-  ];
-  const base = {
-    figure: { kind: 'map' as const, map: 'france-regions' as const, highlight: [zone] },
-    hint: 'Repère la place de la zone colorée par rapport aux bords du pays.',
-    steps,
-    targetSeconds: 30,
-  };
-  const faux = rng.shuffle(pool.filter((z) => z !== zone));
-  const why = 'Ce n’est pas la région coloriée : compare sa place sur la carte.';
-  if (level <= 2) {
-    return {
-      prompt: `${level === 1 ? '' : 'Attention aux pièges ! '}Légende : en couleur, la région étudiée. Quel est son nom ?`,
-      ...base,
-      ...choice(
-        rng,
-        region(zone),
-        faux.slice(0, level === 1 ? 2 : 3).map((z) => ({ label: region(z), why })),
-      ),
-    };
-  }
-  return {
-    prompt: `${level === 4 ? 'Sans aide : écris' : 'Écris'} le nom de la région coloriée sur la carte de France.`,
-    ...base,
-    answer: { kind: 'text', accepted: nomsRegion(zone) },
-    traps: faux.slice(0, 2).map((z) => ({ text: region(z), why })),
-  };
-};
-
-/** Compléter un croquis : placer le nom d’une ville (à toucher) ou le retrouver à partir du repère A. */
-const croquisLieu = (ville: string, zone: string): Lieu => ({
-  zone,
-  cible: `la région où placer le point « ${ville} » sur ton croquis`,
-  question: `Tu complètes un croquis : dans quelle région places-tu le point « ${ville} » ?`,
-  quote: LIGNES_REGIONS[ville] ?? '',
-  bulles: [`Cherche la région dont ${ville} est le chef-lieu.`, `Retiens que c’est la région ${region(zone)}.`],
-});
-const croquisPlacer = carteLieux(
-  'france-regions',
-  [
-    [
-      croquisLieu('Paris', '11'),
-      croquisLieu('Marseille', '93'),
-      croquisLieu('Toulouse', '76'),
-      croquisLieu('Rennes', '53'),
-    ],
-    [
-      croquisLieu('Lyon', '84'),
-      croquisLieu('Lille', '32'),
-      croquisLieu('Strasbourg', '44'),
-      croquisLieu('Bordeaux', '75'),
-      croquisLieu('Nantes', '52'),
-    ],
-  ],
-  Object.keys(CHEFS_LIEUX),
-  'Pense à la place de la ville : nord, sud, est ou ouest.',
-);
-
-const croquisNommer = (rng: Rng, level: Level): QuestionDraft | undefined => {
-  if (level < 3 || level === 5) return undefined;
-  const zone = rng.pick(level === 3 ? ['11', '93', '76', '53'] : ['84', '32', '44', '75', '52']);
-  const ville = CHEFS_LIEUX[zone] ?? '';
-  return {
-    prompt: `${level === 3 ? 'Complète' : 'Sans aide, complète'} le croquis : écris le nom du chef-lieu de la région marquée A.`,
-    figure: { kind: 'map', map: 'france-regions', highlight: [zone], marks: [{ zone, label: 'A' }] },
-    answer: { kind: 'text', accepted: ecritures([ville]) },
-    traps: Object.entries(CHEFS_LIEUX)
-      .filter(([z]) => z !== zone)
-      .slice(0, 2)
-      .map(([, v]) => ({ text: v, why: `${v} est le chef-lieu d’une autre région.` })),
-    hint: 'Retrouve d’abord le nom de la région, puis sa plus grande ville de pouvoir.',
-    steps: [
-      `Repère la région marquée A : c’est la région ${region(zone)}.`,
-      `Retiens que ${ville} est son chef-lieu.`,
-      `Retiens la réponse : **${ville}**.`,
-    ],
-    targetSeconds: 35,
-  };
-};
-
 // ——— Notion 3 : lire une carte ———
 
 const lire: Notion = {
@@ -252,7 +153,7 @@ const lire: Notion = {
   id: 'g3-lire-carte',
   title: 'Lire une carte (brevet)',
   hint: 'Commence par la légende, puis regarde l’échelle.',
-  sources: [PROGRAMME_C4, REGIONS],
+  sources: [PROGRAMME_C4],
   memo: [
     'La **légende** explique chaque **figuré** : un point, une ligne ou une surface.',
     'L’**échelle** relie la distance sur la carte à la distance réelle.',
@@ -285,9 +186,9 @@ const lire: Notion = {
       'À quoi sert la légende d’une carte ?',
       'à expliquer ce que signifie chaque figuré',
       [
-        ['à donner l’heure de la mesure', 'Une carte n’indique pas l’heure.'],
-        ['à décorer le bas de la page', 'La légende est utile : elle donne la clé de lecture.'],
-        ['à compter les habitants du lecteur', 'La légende ne compte personne.'],
+        ['à annoncer le sujet de la carte', 'C’est le rôle du titre.'],
+        ['à mesurer les distances réelles', 'C’est le rôle de l’échelle.'],
+        ['à écrire le nom des lieux montrés', 'Les noms des lieux forment la nomenclature.'],
       ],
       ['La ', ' donne la clé de compréhension de chaque figuré.', ['légende', 'legende']],
       preuve(
@@ -305,7 +206,7 @@ const lire: Notion = {
         ['anciens, récents et futurs', 'L’époque ne définit pas un type de figuré.'],
         ['rouges, bleus et verts', 'La couleur seule ne définit pas un type de figuré.'],
       ],
-      ['Les figurés sont ponctuels, linéaires ou ', '.', ['surfaciques', 'surfacique']],
+      ['Les figurés sont ponctuels, linéaires ou ', '.', ['surfaciques', 'surfacique', 'de surface']],
       preuve(
         FIGURE,
         G_TYPES,
@@ -327,7 +228,7 @@ const lire: Notion = {
       [
         'L’échelle est le rapport entre une distance ',
         ' et sa représentation sur la carte.',
-        ['réelle', 'reelle', 'terrestre'],
+        ['réelle', 'reelle', 'terrestre', 'vraie'],
       ],
       preuve(
         ECHELLE,
@@ -344,7 +245,7 @@ const lire: Notion = {
       'une carte à petite échelle',
       [
         ['une carte à grande échelle', 'La grande échelle montre un espace restreint avec beaucoup de détails.'],
-        ['un plan de classe', 'Un plan de classe représente une pièce.'],
+        ['un plan de ville', 'Un plan de ville ne montre qu’un petit espace.'],
         ['le plan d’un seul quartier', 'Un quartier est bien plus petit que le monde.'],
       ],
       ['Pour le monde entier, on choisit une carte à ', ' échelle.', ['petite']],
@@ -400,14 +301,14 @@ const lire: Notion = {
       ),
     ),
     fait(
-      'Que représente une carte choroplèthe ?',
+      'Que représente une carte choroplèthe, coloriée zone par zone ?',
       'des données par plages de valeurs',
       [
-        ['des routes en relief', 'Une choroplèthe colorie des espaces selon des nombres.'],
-        ['des photos des villes', 'Une carte n’est pas un album.'],
-        ['les noms des habitants', 'On ne cartographie pas de noms de personnes.'],
+        ['des quantités par des cercles proportionnels', 'Les cercles sont des figurés ponctuels, posés en des lieux.'],
+        ['des déplacements par des flèches', 'Les flèches montrent des flux.'],
+        ['des lieux précis par des points', 'Les points situent des lieux, ils ne colorient pas des zones.'],
       ],
-      ['Une carte choroplèthe représente des données par ', ' de valeurs.', ['plages', 'plage', 'classes', 'classe']],
+      ['Une carte choroplèthe représente des données par ', ' de valeurs.', ['plages']],
       preuve(
         CHOROPLETHE,
         G_CHOROPLETHE,
@@ -415,7 +316,8 @@ const lire: Notion = {
           'Observe des surfaces coloriées du clair au foncé.',
           'Retiens que chaque teinte correspond à une plage de valeurs.',
         ],
-        'Pense à des couleurs qui correspondent à des intervalles.',
+        'Chaque couleur correspond à un groupe de nombres voisins.',
+        ['plages', 'flèches', 'lignes', 'dates'],
       ),
     ),
     fait(
@@ -435,6 +337,7 @@ const lire: Notion = {
           'Retiens que cette simplification s’appelle la discrétisation.',
         ],
         'Pense au passage de nombreuses valeurs à quelques classes.',
+        ['discrétisation', 'projection', 'orientation', 'légende'],
       ),
     ),
     fait(
@@ -445,11 +348,7 @@ const lire: Notion = {
         ['oui, car des machines la dessinent', 'Les choix restent humains.'],
         ['non, car elle n’a pas de légende', 'Une carte statistique a une légende.'],
       ],
-      [
-        'Une carte statistique n’est jamais une représentation ',
-        ' de la réalité.',
-        ['neutre', 'objective', 'impartiale'],
-      ],
+      ['Une carte statistique n’est jamais une représentation ', ' de la réalité.', ['neutre']],
       preuve(
         DISCRETISATION,
         G_NEUTRE,
@@ -458,6 +357,7 @@ const lire: Notion = {
           'Retiens qu’une carte statistique n’est jamais neutre.',
         ],
         'Les mêmes données peuvent donner deux images.',
+        ['neutre', 'simplifiée', 'partielle', 'discutable'],
       ),
     ),
     fait(
@@ -468,7 +368,7 @@ const lire: Notion = {
         ['une obligation de la nature', 'La nature n’impose aucun sens de lecture.'],
         ['une erreur', 'C’est un choix courant, pas une erreur.'],
       ],
-      ['L’orientation au Nord n’est qu’une ', '.', ['convention', 'habitude']],
+      ['L’orientation au Nord n’est qu’une ', '.', ['convention']],
       preuve(
         ORIENTATION,
         G_NORD,
@@ -477,6 +377,7 @@ const lire: Notion = {
           'Retiens que placer le Nord en haut est un choix d’usage.',
         ],
         'Pense à une règle choisie par habitude.',
+        ['convention', 'loi physique', 'obligation', 'erreur'],
       ),
     ),
   ],
@@ -571,57 +472,57 @@ const lire: Notion = {
     texte(
       'Carte à lire : les villes d’un pays',
       [
-        'Titre : la population des grandes villes d’un pays fictif.',
-        'Légende : des cercles dont la taille grandit avec le nombre d’habitants.',
-        'En bas : une barre indique que 1 cm représente 50 km.',
+        'Titre : les habitants des grandes villes d’un pays fictif.',
+        'Chaque ville porte un rond, d’autant plus gros qu’elle compte d’habitants.',
+        'En bas, une barre indique que 1 cm représente 50 km.',
       ],
       [
         libre(
-          'Quel type de figuré montrent les cercles ? Écris un mot.',
-          PONCTUEL,
+          'Comment qualifie-t-on des cercles dont la taille suit un total ? Complète en un mot : des cercles…',
+          ecritures(['proportionnels', 'cercles proportionnels', 'des cercles proportionnels']),
           [
-            ['surfacique', 'Un figuré surfacique remplit une zone.'],
-            ['linéaire', 'Un figuré linéaire est un trait.'],
+            ['surfaciques', 'Un cercle placé sur une ville est un figuré ponctuel.'],
+            ['identiques', 'Leur taille change d’une ville à l’autre.'],
           ],
           preuve(
             FIGURE,
             G_ABSOLUE,
             [
-              'Relis la ligne de la légende : des cercles de tailles différentes.',
-              'Retiens qu’un total, comme une population, se montre par un figuré ponctuel.',
+              'Relis la deuxième ligne : la taille grandit avec un total.',
+              'Retiens qu’un total se montre par des cercles proportionnels.',
             ],
-            'Chaque cercle marque une ville.',
+            'La taille suit la quantité.',
           ),
         ),
         libre(
-          'Deux villes sont à 3 cm sur la carte. Quelle est la distance réelle en kilomètres ? Écris un nombre.',
-          ['150', '150 km', '150km'],
+          'Deux de ces villes sont à 200 km l’une de l’autre. Quelle longueur les sépare sur la carte, en centimètres ?',
+          ['4', '4 cm', '4cm', '4 centimètres', '4 centimetres'],
           [
-            ['53', 'Tu as additionné : il faut multiplier.'],
-            ['50', '50 km vaut pour un seul centimètre.'],
+            ['150', 'Tu as soustrait : cherche combien de fois 50 km tiennent dans 200 km.'],
+            ['200', '200 est la distance réelle en kilomètres.'],
           ],
           preuve(
             ECHELLE,
             G_ECHELLE,
-            ['Lis la dernière ligne : 1 cm vaut 50 km.', 'Multiplie 50 km par 3 centimètres.'],
-            'Un centimètre vaut cinquante kilomètres.',
+            ['Lis la dernière ligne : 1 cm vaut 50 km.', 'Divise 200 par 50.'],
+            'Combien de fois 50 km tiennent-ils dans la distance réelle ?',
           ),
         ),
         libre(
-          'Quelle partie de la carte explique la taille des cercles ? Écris son nom.',
-          LEGENDE,
+          'Sur le plan local d’une seule de ces villes, quel type de figuré peut montrer le terrain occupé par son aéroport ? Écris un mot.',
+          SURFACIQUE,
           [
-            ['échelle', 'La barre ne concerne que les distances.'],
-            ['titre', 'Le titre annonce le sujet.'],
+            ['ponctuel', 'Le point convient à l’échelle d’un pays, pas à celle d’une ville.'],
+            ['linéaire', 'La ligne peut montrer les pistes, pas tout le terrain.'],
           ],
           preuve(
             FIGURE,
-            G_LEGENDE,
+            G_AEROPORTS,
             [
-              'Relis la deuxième ligne : elle commence par un mot clé.',
-              'Retiens que la légende explique la taille des cercles.',
+              'Compare les échelles : ici, on regarde une seule ville de près.',
+              'Retiens qu’à l’échelle locale, le terrain occupé se montre par une surface.',
             ],
-            'La ligne commence par ce mot.',
+            'De près, un aéroport couvre un vaste terrain.',
           ),
         ),
       ],
@@ -629,34 +530,37 @@ const lire: Notion = {
     texte(
       'Carte à lire : un territoire fictif',
       [
-        'Légende : les zones les plus foncées ont la plus forte densité de population.',
+        'Trois teintes colorient les zones : chacune vaut pour une tranche d’habitants par kilomètre carré.',
         'Un trait bleu sinueux traverse le territoire du nord au sud.',
         'Une flèche montre des marchandises allant du port vers la capitale.',
       ],
       [
         libre(
-          'Quel type de figuré montre les zones foncées ? Écris un mot.',
-          SURFACIQUE,
+          'Quel nom porte ce type de carte, coloriée par tranches de valeurs ? Écris un mot.',
+          [...ecritures(['choroplèthe']), ...ecritures(['carte choroplèthe'], ['une ', 'la '])],
           [
-            ['ponctuel', 'Un point ne remplit pas une zone.'],
-            ['linéaire', 'Un trait ne remplit pas une zone.'],
+            ['croquis', 'Un croquis désigne une carte faite à la main, quel que soit son coloriage.'],
+            ['schéma', 'Un schéma se fait sans fond de carte.'],
           ],
           preuve(
-            FIGURE,
-            G_RELATIVE,
+            CHOROPLETHE,
+            G_CHOROPLETHE,
             [
-              'Relis la première ligne : la couleur remplit des zones.',
-              'Retiens qu’une densité se montre par un figuré de surface.',
+              'Relis la première ligne : des teintes pour des tranches de valeurs.',
+              'Retiens que ce type de carte est une carte choroplèthe.',
             ],
-            'La couleur couvre des espaces entiers.',
+            'Ce mot savant commence par « choro ».',
           ),
         ),
         libre(
           'Que représente le plus probablement le trait bleu sinueux ? Écris un mot.',
-          ecritures(['fleuve', 'rivière', "cours d'eau", 'cours d’eau'], ['un ', 'une ', 'le ', 'la ', 'du ']),
           [
-            ['frontière', 'La convention du chevelu bleu désigne l’eau, pas une limite.'],
-            ['route', 'Le bleu linéaire sert à l’hydrographie.'],
+            ...ecritures(['fleuve', 'ruisseau', "cours d'eau", 'cours d’eau'], ['un ', 'le ']),
+            ...ecritures(['rivière'], ['une ', 'la ']),
+          ],
+          [
+            ['frontière', 'La convention du trait bleu désigne l’eau, pas une limite.'],
+            ['route', 'Le trait bleu sert à l’eau.'],
           ],
           preuve(
             FIGURE,
@@ -669,19 +573,16 @@ const lire: Notion = {
           ),
         ),
         libre(
-          'La flèche montre une quantité de marchandises qui se déplace. Quel mot de géographie désigne ce transfert ? Écris un mot.',
-          ecritures(['flux'], ['un ', 'le ', 'des ']),
+          'Quel mot de géographie désigne le déplacement de marchandises que montre la flèche ? Écris un mot.',
+          ecritures(['flux'], ['un ', 'le ', 'des ', 'les ']),
           [
-            ['frontière', 'Une frontière est une limite, pas un transfert.'],
+            ['frontière', 'Une frontière est une limite, pas un déplacement.'],
             ['densité', 'La densité compare habitants et surface.'],
           ],
           preuve(
             FLUX,
             G_FLUX,
-            [
-              'Relis la dernière ligne : une quantité se déplace le long d’un axe.',
-              'Retiens que ce transfert s’appelle un flux.',
-            ],
+            ['Relis la dernière ligne : une quantité se déplace.', 'Retiens que ce déplacement s’appelle un flux.'],
             'Pense à des personnes ou des marchandises qui circulent.',
           ),
         ),
@@ -690,54 +591,43 @@ const lire: Notion = {
     texte(
       'Carte à lire : deux échelles',
       [
-        'La carte A montre le monde entier sur une feuille.',
-        'La carte B montre le plan d’une seule commune sur la même feuille.',
-        'Les deux cartes ont le nord en haut.',
+        'Carte A : 1 cm représente 500 km.',
+        'Carte B : 1 cm représente 2 km.',
+        'Sur la carte A, deux ports sont à 4 cm l’un de l’autre.',
       ],
       [
         libre(
-          'Laquelle des deux cartes est à petite échelle ? Écris A ou B.',
-          ['A', 'carte A', 'la carte A', 'la A'],
+          'Quelle distance réelle sépare les deux ports ? Écris le nombre de kilomètres.',
+          ['2000', '2 000', '2000 km', '2 000 km', '2000km'],
           [
-            ['B', 'La carte B montre un petit espace avec beaucoup de détails : c’est une grande échelle.'],
-            ['les deux', 'La taille des espaces montrés est très différente.'],
+            ['8', 'Tu as pris l’échelle de la carte B : les ports sont sur la carte A.'],
+            ['504', 'Tu as additionné : il faut multiplier.'],
           ],
           preuve(
             ECHELLE,
-            G_PETITE,
-            [
-              'Compare les espaces montrés : le monde ou une commune.',
-              'Retiens que le monde entier demande une carte à petite échelle, la carte A.',
-            ],
-            'Pour le monde, les objets sont tout petits.',
+            G_ECHELLE,
+            ['Choisis la bonne échelle : celle de la carte A, 500 km par centimètre.', 'Multiplie 500 par 4.'],
+            'Repère la carte sur laquelle on mesure.',
           ),
         ),
         libre(
-          'Comment appelle-t-on un choix d’usage, comme placer le nord en haut ? Écris un mot.',
-          ecritures(['convention'], ['une ', 'la ']),
+          'Sur la carte à plus grande échelle, deux gares sont à 12 km. Quelle longueur les sépare, en centimètres ?',
+          ['6', '6 cm', '6cm', '6 centimètres', '6 centimetres'],
           [
-            ['loi', 'Une carte peut être tournée autrement.'],
-            ['nature', 'La nature n’impose pas ce sens.'],
+            ['24', 'Tu as multiplié : cherche combien de fois 2 km tiennent dans 12 km.'],
+            ['0,024', 'Tu as pris la carte A, qui est à plus petite échelle.'],
           ],
           preuve(
-            ORIENTATION,
-            G_NORD,
-            [
-              'Rappelle-toi que d’autres cartes ont placé le Sud en haut.',
-              'Retiens que le Nord en haut est une convention.',
-            ],
-            'Des cartes anciennes mettaient le Sud en haut.',
+            ECHELLE,
+            G_ECHELLE,
+            ['Cherche la plus grande échelle, la plus détaillée : c’est la carte B.', 'Divise 12 par 2.'],
+            'Trouve d’abord la carte qui montre les lieux de plus près.',
           ),
         ),
       ],
     ),
   ],
-  carte: (rng, level) =>
-    level === 3 || level === 4
-      ? rng.int(0, 1) === 0
-        ? questionEchelle(rng, level === 4)
-        : lectureRegion(rng, level)
-      : lectureRegion(rng, level),
+  carte: (rng, level) => (level === 3 || level === 4 ? questionEchelle(rng, level === 4) : undefined),
 };
 
 // ——— Notion 4 : compléter un croquis ———
@@ -753,7 +643,7 @@ const croquis: Notion = {
     'Pour chaque information, choisis un figuré adapté : point, ligne ou surface.',
     'Complète la légende, la **nomenclature** et vérifie que tout figuré s’y trouve.',
   ],
-  sources: [PROGRAMME_C4, REGIONS],
+  sources: [PROGRAMME_C4],
   sens: [
     {
       type: 'usage',
@@ -855,9 +745,12 @@ const croquis: Notion = {
       'Que fait-on de chaque figuré placé sur le croquis ?',
       'on le reprend dans la légende',
       [
-        ['on le cache sous la nomenclature', 'La légende doit le montrer.'],
-        ['on l’efface après la remise', 'Il reste sur le croquis.'],
-        ['on le garde secret', 'Le lecteur doit le comprendre.'],
+        ['on le nomme seulement dans le titre', 'Le titre annonce le sujet : il n’explique pas les figurés.'],
+        [
+          'on le remplace par un nom dans la nomenclature',
+          'La nomenclature nomme les lieux : elle n’explique pas les signes.',
+        ],
+        ['on indique seulement sa taille avec l’échelle', 'L’échelle sert aux distances, pas au sens des figurés.'],
       ],
       ['Chaque figuré du croquis est repris dans la ', '.', ['légende', 'legende']],
       preuve(
@@ -874,9 +767,9 @@ const croquis: Notion = {
       'De quoi dépend le choix entre point, ligne et surface ?',
       'de la nature de l’information et de l’échelle',
       [
-        ['de la couleur préférée de l’élève', 'Le goût ne guide pas ce choix.'],
-        ['de la taille de la règle', 'La règle n’y change rien.'],
-        ['de la date de l’examen', 'La date ne change pas l’information.'],
+        ['du titre et de la place libre sur la feuille', 'La place libre ne dit pas ce que tu représentes.'],
+        ['seulement de l’orientation de la carte', 'L’orientation indique une direction, pas une forme de figuré.'],
+        ['seulement de la couleur choisie pour la légende', 'La couleur se choisit après le type de figuré.'],
       ],
       ['Le choix du figuré dépend de la nature de l’information et de l’', ' de la carte.', ['échelle', 'echelle']],
       preuve(
@@ -907,15 +800,21 @@ const croquis: Notion = {
       ),
     ),
     fait(
-      'Quelles règles de cartographie la proportionnalité accompagne-t-elle ?',
-      'la hiérarchisation des figurés',
+      'Avec la proportionnalité, quelle autre règle la cartographie suit-elle ?',
+      'la hiérarchisation, qui classe les informations par importance',
       [
-        ['la ponctuation du titre', 'La ponctuation n’est pas une règle de cartographie.'],
-        ['le tri alphabétique des couleurs', 'On ne trie pas les couleurs par alphabet.'],
-        ['la numérotation des pages', 'La numérotation concerne un livre.'],
+        [
+          'l’uniformité, qui donne le même aspect à tous les figurés',
+          'Des figurés tous pareils cachent les différences.',
+        ],
+        [
+          'l’ordre alphabétique, qui range les figurés par leur nom',
+          'Le nom ne dit pas quelle information compte le plus.',
+        ],
+        ['l’accumulation, qui ajoute le plus de figurés possible', 'Trop de figurés rendent la carte illisible.'],
       ],
       [
-        'Les règles de la cartographie portent sur la proportionnalité et la ',
+        'Avec la proportionnalité, la règle qui classe les informations par importance est la ',
         '.',
         ['hiérarchisation', 'hierarchisation'],
       ],
@@ -923,20 +822,20 @@ const croquis: Notion = {
         CARTE,
         G_SEMIOLOGIE,
         [
-          'Pense à des figurés plus ou moins gros, rangés par importance.',
+          'Pense à des figurés plus ou moins visibles, rangés par importance.',
           'Retiens que la cartographie demande proportionnalité et hiérarchisation.',
         ],
         'On classe les informations par importance.',
-        ['hiérarchisation', 'ponctuation', 'numérotation', 'rotation'],
+        ['hiérarchisation', 'discrétisation', 'projection', 'orientation'],
       ),
     ),
     fait(
       'Quelles formes est-il recommandé de privilégier pour les figurés ponctuels ?',
       'des formes géométriques simples',
       [
-        ['des dessins très détaillés', 'Les pictogrammes détaillés sont à limiter.'],
-        ['des photos collées', 'Une photo n’est pas un figuré.'],
-        ['des mots écrits en entier', 'La légende explique les signes.'],
+        ['des pictogrammes variés et détaillés', 'Il est conseillé de limiter les pictogrammes.'],
+        ['une forme différente pour chaque lieu', 'Trop de formes rendent la carte difficile à lire.'],
+        ['des dessins réalistes des bâtiments', 'Un dessin réaliste devient illisible en petit.'],
       ],
       ['Pour les figurés ponctuels, privilégie des formes géométriques ', '.', ['simples']],
       preuve(
@@ -950,14 +849,14 @@ const croquis: Notion = {
       ),
     ),
     fait(
-      'Qu’accompagne-t-on obligatoirement toute carte ou croquis ?',
-      'une échelle',
+      'De quoi toute carte ou tout croquis doit-il être accompagné ?',
+      'd’une échelle',
       [
-        ['une photo', 'La photo n’est pas obligatoire.'],
-        ['une signature', 'La signature n’est pas une règle de cartographie.'],
-        ['un poème', 'Un poème ne mesure pas les distances.'],
+        ['d’une flèche vers le Nord', 'L’orientation s’ajoute seulement si elle est nécessaire.'],
+        ['d’une photographie aérienne', 'Une photo peut aider, mais elle n’est pas demandée.'],
+        ['d’un tableau de statistiques', 'Un tableau peut fournir des données, sans être obligatoire.'],
       ],
-      ['Toute carte ou croquis doit être accompagné d’une ', ' graphique ou numérique.', ['échelle', 'echelle']],
+      ['Toute carte ou tout croquis doit être accompagné d’une ', ' graphique ou numérique.', ['échelle', 'echelle']],
       preuve(
         ECHELLE,
         G_ACCOMPAGNEE,
@@ -1058,120 +957,107 @@ const croquis: Notion = {
   ],
   docs: [
     texte(
-      'Croquis à compléter : l’organisation d’un pays fictif',
+      'Croquis à compléter : un pays entier',
       [
-        'Information 1 : la capitale et les grandes villes.',
-        'Information 2 : une autoroute qui relie deux villes.',
-        'Information 3 : une région rurale peu peuplée.',
+        'Le croquis montre tout un pays sur une seule feuille.',
+        'Information 1 : l’aéroport principal du pays.',
+        'Information 2 : le trajet d’un train entre deux villes.',
+        'Information 3 : le nombre d’habitants au kilomètre carré dans chaque région.',
       ],
       [
         libre(
-          'Quel figuré choisis-tu pour l’information 1 ? Écris un mot.',
+          'Quel type de figuré choisis-tu pour l’information 1, à cette échelle ? Écris un mot.',
           PONCTUEL,
           [
-            ['linéaire', 'Une ligne suit un tracé.'],
-            ['surfacique', 'Une surface remplit un espace.'],
+            ['surfacique', 'Une surface convient au plan local, pas au pays entier.'],
+            ['linéaire', 'La ligne montrerait des pistes vues de près.'],
           ],
           preuve(
             FIGURE,
-            G_VILLES,
+            G_AEROPORTS,
             [
-              'Relis la première ligne : des villes, donc des lieux précis.',
-              'Retiens qu’un lieu se montre par un figuré ponctuel.',
+              'Relis la première ligne : le croquis montre tout un pays.',
+              'Retiens qu’à cette échelle, un aéroport se montre par un point.',
             ],
-            'Chaque ville est un lieu.',
+            'Vu de très loin, quelle place prend un aéroport ?',
           ),
         ),
         libre(
-          'Quel figuré choisis-tu pour l’information 2 ? Écris un mot.',
+          'Quel type de figuré choisis-tu pour l’information 2 ? Écris un mot.',
           LINEAIRE,
           [
-            ['ponctuel', 'Un point ne montre pas un trajet.'],
+            ['ponctuel', 'Des points montreraient les gares, pas le trajet.'],
             ['surfacique', 'Une surface ne montre pas un trajet.'],
           ],
           preuve(
             FIGURE,
             G_TYPES,
             [
-              'Relis la deuxième ligne : une autoroute suit un tracé.',
+              'Relis la troisième ligne : un trajet suit un tracé.',
               'Retiens qu’un tracé se montre par un figuré linéaire.',
             ],
-            'Une autoroute a une longueur.',
+            'Un trajet a une longueur.',
           ),
         ),
         libre(
-          'Quel figuré choisis-tu pour l’information 3 ? Écris un mot.',
+          'Quel type de figuré choisis-tu pour l’information 3 ? Écris un mot.',
           SURFACIQUE,
           [
-            ['ponctuel', 'Un point ne couvre pas une région.'],
-            ['linéaire', 'Un trait ne couvre pas une région.'],
+            ['ponctuel', 'Un point montre un lieu ou un total, pas un nombre par kilomètre carré.'],
+            ['linéaire', 'Une ligne ne remplit pas une région.'],
           ],
           preuve(
             FIGURE,
-            G_TYPES,
+            G_RELATIVE,
             [
-              'Relis la dernière ligne : une région couvre un espace.',
-              'Retiens qu’un espace se montre par un figuré surfacique.',
+              'Repère un nombre au kilomètre carré : c’est une donnée relative.',
+              'Retiens qu’une donnée relative se montre par une surface plus ou moins foncée.',
             ],
-            'La région occupe un espace entier.',
+            'S’agit-il d’un total ou d’un nombre rapporté à la surface ?',
           ),
         ),
       ],
     ),
     texte(
-      'Croquis à compléter : la vérification',
+      'Croquis à compléter : de près',
       [
-        'Un élève a dessiné un port, un fleuve et une zone de montagne.',
-        'Il n’a rien écrit dans le cadre qui explique ses signes.',
-        'Il n’a pas non plus tracé la barre qui mesure les distances.',
+        'Un élève a marqué un aéroport d’un point sur le croquis de son pays.',
+        'Il dessine ensuite le plan de la seule commune de cet aéroport.',
+        'Il veut montrer le terrain occupé par l’aéroport, puis ses pistes.',
       ],
       [
         libre(
-          'Quel cadre doit-il compléter ? Écris son nom.',
-          LEGENDE,
+          'Sur ce plan local, quel type de figuré choisit-il pour le terrain occupé ? Écris un mot.',
+          SURFACIQUE,
           [
-            ['échelle', 'L’échelle est un autre élément manquant.'],
-            ['fond de carte', 'Le fond de carte est déjà là.'],
+            ['ponctuel', 'Le point convenait au pays entier, plus au plan local.'],
+            ['linéaire', 'Une ligne ne couvre pas un terrain.'],
           ],
           preuve(
             FIGURE,
-            G_LEGENDE,
+            G_AEROPORTS,
             [
-              'Relis la deuxième ligne : le cadre explicatif est vide.',
-              'Retiens que la légende explique chaque figuré.',
+              'Relis la deuxième ligne : l’échelle est devenue locale.',
+              'Retiens que le terrain occupé se montre alors par un figuré de surface.',
             ],
-            'Il explique chaque figuré.',
+            'L’échelle a changé : le figuré aussi.',
           ),
         ),
         libre(
-          'Quel élément doit-il ajouter pour mesurer les distances ? Écris un mot.',
-          ECHELLE_MOT,
-          [
-            ['légende', 'La légende explique les signes.'],
-            ['titre', 'Le titre annonce le sujet.'],
-          ],
-          preuve(
-            ECHELLE,
-            G_ACCOMPAGNEE,
-            ['Relis la dernière ligne : il manque la barre graduée.', 'Retiens que cette barre représente l’échelle.'],
-            'Une barre graduée.',
-          ),
-        ),
-        libre(
-          'Quel type de figuré convient pour son fleuve ? Écris un mot.',
+          'Quel type de figuré peut-il ajouter pour les pistes ? Écris un mot.',
           LINEAIRE,
           [
-            ['ponctuel', 'Un fleuve n’est pas un point.'],
-            ['surfacique', 'À petite échelle, un fleuve se dessine comme un trait.'],
+            ['ponctuel', 'Un point ne montre pas la longueur d’une piste.'],
+            ['surfacique', 'La surface montre ici tout le terrain ; les pistes sont des tracés.'],
           ],
           preuve(
             FIGURE,
-            G_HYDRO,
+            G_AEROPORTS,
             [
-              'Relis la première ligne : un fleuve suit un long tracé.',
-              'Retiens qu’on le dessine comme une ligne bleue.',
+              'Observe qu’une piste est longue et étroite.',
+              'Retiens que les pistes se montrent par un figuré linéaire.',
             ],
-            'Le fleuve suit un long tracé.',
+            'Pense à la forme d’une piste.',
           ),
         ),
       ],
@@ -1179,66 +1065,48 @@ const croquis: Notion = {
     texte(
       'Croquis à compléter : des données',
       [
-        'Un élève doit montrer le nombre d’habitants de chaque grande ville.',
-        'Il doit aussi montrer la densité de population de chaque région.',
-        'Il s’appuie sur un support déjà tracé qu’on lui distribue.',
+        'Pour chaque ville, un élève veut montrer le total de ses habitants.',
+        'Pour chaque région, il veut montrer la richesse produite par habitant.',
+        'Plus un total est grand, plus son signe doit être grand.',
       ],
       [
         libre(
-          'Quel figuré choisit-il pour le nombre d’habitants des villes ? Écris un mot.',
-          PONCTUEL,
-          [
-            ['surfacique', 'Le surfacique sert aux taux d’une zone.'],
-            ['linéaire', 'La ligne sert aux tracés.'],
-          ],
-          preuve(
-            FIGURE,
-            G_ABSOLUE,
-            [
-              'Relis la première ligne : un nombre d’habitants est un total.',
-              'Retiens qu’un total se montre par des cercles proportionnels, figurés ponctuels.',
-            ],
-            'C’est un total pour chaque ville.',
-          ),
-        ),
-        libre(
-          'Quel figuré choisit-il pour la densité des régions ? Écris un mot.',
+          'Quel type de figuré choisit-il pour la richesse par habitant ? Écris un mot.',
           SURFACIQUE,
           [
-            ['ponctuel', 'Un point montre un total en un lieu.'],
+            ['ponctuel', 'Le point sert aux totaux ; ici, la richesse est rapportée à chaque habitant.'],
             ['linéaire', 'La ligne sert aux tracés.'],
           ],
           preuve(
             FIGURE,
             G_RELATIVE,
             [
-              'Relis la deuxième ligne : la densité est un taux.',
-              'Retiens qu’un taux se montre par une surface colorée.',
+              'Repère « par habitant » : c’est une donnée relative.',
+              'Retiens qu’une donnée relative se montre par une surface plus ou moins foncée.',
             ],
-            'Un taux se montre par une couleur sur chaque zone.',
+            'S’agit-il d’un total ou d’une moyenne ?',
           ),
         ),
         libre(
-          'Comment s’appelle le support distribué à l’élève ? Écris trois mots.',
-          ecritures(['fond de carte', 'un fond de carte', 'le fond de carte']),
+          'Quels signes choisit-il pour les villes ? Écris deux mots.',
+          [...ecritures(['cercles proportionnels', 'carrés proportionnels', 'ronds proportionnels'], ['des ', 'les '])],
           [
-            ['légende', 'La légende explique les figurés.'],
-            ['échelle', 'L’échelle mesure les distances.'],
+            ['surfaces colorées', 'Les surfaces servent ici aux données par habitant.'],
+            ['traits épais', 'Un trait montre un tracé, pas le total d’une ville.'],
           ],
           preuve(
-            CARTE,
-            G_FOND,
+            FIGURE,
+            G_ABSOLUE,
             [
-              'Relis la dernière ligne : un support déjà tracé.',
-              'Retiens que le croquis se construit sur un fond de carte.',
+              'Repère un total d’habitants : c’est une donnée absolue.',
+              'Retiens qu’on la montre par des cercles proportionnels.',
             ],
-            'Il montre déjà des contours avant que l’élève dessine.',
+            'La forme est simple et sa taille suit le total.',
           ),
         ),
       ],
     ),
   ],
-  carte: (rng, level) => (rng.int(0, 1) === 0 ? croquisNommer(rng, level) : undefined) ?? croquisPlacer(rng, level),
 };
 
 export const NOTIONS: readonly Notion[] = [lire, croquis];

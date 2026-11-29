@@ -76,6 +76,8 @@ export interface Lieu {
   readonly question: string;
   readonly quote: string;
   readonly bulles: readonly [string, string];
+  /** Zones proposées en erreur pour ce lieu, à la place de la liste commune. */
+  readonly autres?: readonly string[];
   /** La zone est coloriée dans les questions à choix (« quel est le pays colorié ? »). */
   readonly surligne?: boolean;
 }
@@ -95,7 +97,7 @@ export function carteLieux(
     if (level === 5) return undefined;
     const pool = level <= 2 ? [...pools[0], ...pools[1]] : level === 4 ? pools[1] : pools[0];
     const l = rng.pick(pool);
-    const faux = rng.shuffle(autres.filter((z) => z !== l.zone));
+    const faux = rng.shuffle((l.autres ?? autres).filter((z) => z !== l.zone));
     const why = (z: string) => `Tu as choisi ${nom(z)} : ce n’est pas là. Cherche de nouveau sur la carte.`;
     const steps = [...l.bulles, `Retiens la réponse : **${nom(l.zone)}**.`];
     if (level <= 2) {

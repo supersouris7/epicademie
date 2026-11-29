@@ -14,7 +14,6 @@ import { PAYS_3E } from './union-europeenne-pays.ts';
 const CLASSE = '3e';
 const AAV = 'insee-aires-attraction-2020';
 const REGIONS = 'insee-cog-2025-regions';
-const COMMUNES = 'insee-cog-2025-communes';
 const DROM = 'geoconfluences-drom';
 const OUTRE_MER = 'geoconfluences-outre-mer';
 const RUP_UE = 'ue-pays-fra';
@@ -29,8 +28,8 @@ const P_REPERES = 'Nommer et localiser les grands repères géographiques';
 const P_POSITION = 'en insistant sur la position du territoire français dans cette géographie';
 
 // INSEE, Insee Focus n° 211.
-const I_DOM = 'dont 682 aires en France métropolitaine et 17 aires dans les DOM';
-const I_PARIS = 'Avec 13 millions d’habitants, l’aire d’attraction de Paris concentre';
+const I_PARIS =
+  'Avec 13 millions d’habitants, l’aire d’attraction de Paris concentre, à elle seule, près d’un habitant sur cinq';
 const I_GRANDES =
   'Treize autres aires comptent plus de 700 000 habitants : Lyon, Marseille-Aix-en-Provence, Lille, Toulouse, Bordeaux, Genève-Annemasse, Nantes, Luxembourg, Strasbourg, Sarrebruck, Montpellier, Rennes et Grenoble';
 const I_SUCCEDE = 'Le zonage en aires d’attraction des villes succède au zonage en aires urbaines de 2010';
@@ -46,7 +45,7 @@ const B_REUNION = 'Au Sud-Ouest de l’Océan Indien, La Réunion est la seule r
 const B_MAYOTTE = 'Sur cette île de petite taille (374 km2) de l’océan Indien';
 const B_MAYOTTE_101 = 'Mayotte est le 101e département français';
 
-// Lignes exactes du Code officiel géographique 2025 (fichiers « Régions » et « Communes »).
+// Lignes exactes du Code officiel géographique 2025 (fichier « Régions » : code, commune chef-lieu, noms).
 export const LIGNES_REGIONS: Readonly<Record<string, string>> = {
   Paris: '"11","75056","1","ILE DE FRANCE","Île-de-France","Île-de-France"',
   Lyon: '"84","69123","1","AUVERGNE RHONE ALPES","Auvergne-Rhône-Alpes","Auvergne-Rhône-Alpes"',
@@ -59,9 +58,11 @@ export const LIGNES_REGIONS: Readonly<Record<string, string>> = {
   Strasbourg: '"44","67482","2","GRAND EST","Grand Est","Grand Est"',
   Rennes: '"53","35238","0","BRETAGNE","Bretagne","Bretagne"',
 };
-const C_CAYENNE = '"COM","97302","03","973","973R","9731","0","CAYENNE","Cayenne","Cayenne","",""';
-const C_FORT = '"COM","97209","02","972","972R","9721","0","FORT DE FRANCE","Fort-de-France","Fort-de-France","",""';
-const C_MAMOUDZOU = '"COM","97611","06","976","976D","","0","MAMOUDZOU","Mamoudzou","Mamoudzou","97699",""';
+export const LIGNES_OUTRE_MER = {
+  Cayenne: '"03","97302","3","GUYANE","Guyane","Guyane"',
+  'Fort-de-France': '"02","97209","3","MARTINIQUE","Martinique","Martinique"',
+  Mamoudzou: '"06","97611","0","MAYOTTE","Mayotte","Mayotte"',
+} as const;
 
 // ——— Carte : grandes villes et territoires ultramarins ———
 
@@ -90,15 +91,26 @@ const VILLES_4: readonly Lieu[] = [
   ville('Rennes', '53', 'en Bretagne, à l’ouest'),
 ];
 
-const outreMer = (nom: string, zone: string, quote: string, repere: string): Lieu => ({
-  zone,
-  cible: `la zone du planisphère qui permet de situer ${nom}`,
-  question: `Quelle zone du planisphère faut-il choisir pour situer ${nom} ?`,
+const CONTINENTS = ['amerique-sud', 'afrique', 'amerique-nord', 'asie', 'europe', 'oceanie'] as const;
+/** Une île se situe par son océan : aucun continent proposé ni piégé (La Réunion et Mayotte sont rattachées à l’Afrique). */
+const OCEANS = ['atlantique', 'pacifique', 'indien', 'arctique'] as const;
+
+const guyane: Lieu = {
+  zone: 'amerique-sud',
+  cible: 'le continent où se trouve la Guyane',
+  question: 'Sur quel continent se trouve la Guyane ?',
+  quote: B_GUYANE,
+  bulles: ['Retiens que la Guyane est en Amérique du Sud.', 'Cherche ensuite ce continent sur le planisphère.'],
+};
+const ile = (nom: string, quote: string): Lieu => ({
+  zone: 'indien',
+  autres: OCEANS,
+  cible: `l’océan où se trouve ${nom}`,
+  question: `Dans quel océan se trouve ${nom} ?`,
   quote,
-  bulles: [`Retiens que ${nom} ${repere}.`, 'Cherche ensuite cette zone sur le planisphère.'],
+  bulles: [`Retiens que ${nom} est une île de l’océan Indien.`, 'Cherche ensuite cet océan sur le planisphère.'],
 });
 
-const PLANISPHERE = ['atlantique', 'pacifique', 'indien', 'arctique', 'amerique-sud', 'afrique'] as const;
 const carteVilles = carteLieux(
   'france-regions',
   [VILLES_3, VILLES_4],
@@ -107,15 +119,9 @@ const carteVilles = carteLieux(
 );
 const carteOutreMer = carteLieux(
   'monde',
-  [
-    [outreMer('la Guyane', 'amerique-sud', B_GUYANE, 'est en Amérique du Sud')],
-    [
-      outreMer('La Réunion', 'indien', B_REUNION, 'est une île de l’océan Indien'),
-      outreMer('Mayotte', 'indien', B_MAYOTTE, 'est une île de l’océan Indien'),
-    ],
-  ],
-  PLANISPHERE,
-  'Demande-toi si ce territoire se trouve sur un continent ou dans un océan.',
+  [[guyane], [ile('La Réunion', B_REUNION), ile('Mayotte', B_MAYOTTE)]],
+  CONTINENTS,
+  'Repère les continents, puis les océans qui les séparent.',
 );
 
 const france: Notion = {
@@ -123,7 +129,7 @@ const france: Notion = {
   guide: true,
   id: 'g3-reperes-france',
   title: 'Repères de la France : grandes aires urbaines et outre-mer',
-  hint: 'Pense aux très grandes villes, puis aux territoires situés loin de l’Hexagone.',
+  hint: 'Pense à la place de chaque territoire : sur un continent ou dans un océan.',
   memo: [
     'Les **aires d’attraction des villes** ont succédé aux aires urbaines : Paris est de loin la plus peuplée.',
     'Les cinq **DROM** sont la Guadeloupe, la Martinique, la Guyane, La Réunion et Mayotte.',
@@ -133,7 +139,7 @@ const france: Notion = {
   sens: [
     {
       type: 'usage',
-      text: 'Au cycle 4, tu apprends à nommer et à localiser les grands repères géographiques.',
+      text: 'Ces repères te servent à nommer et à localiser un lieu dont tu entends parler, en métropole ou outre-mer.',
       source: PROGRAMME_C4,
       citation: P_REPERES,
     },
@@ -155,7 +161,7 @@ const france: Notion = {
       'Combien la France compte-t-elle de départements et régions d’outre-mer (DROM) ?',
       '5',
       [
-        ['3', 'Trois DROM ont une seule assemblée, mais ils ne sont pas les seuls.'],
+        ['3', 'Il y en a davantage : compte chaque territoire.'],
         ['13', '13 est le nombre de régions de France métropolitaine.'],
         ['18', '18 est le nombre total de régions, métropole comprise.'],
       ],
@@ -181,7 +187,7 @@ const france: Notion = {
           'La Nouvelle-Calédonie a un statut particulier.',
         ],
       ],
-      ['Les cinq DROM sont la Guadeloupe, la Guyane, la Martinique, La Réunion et ', '.', ['Mayotte']],
+      ['Avec la Guadeloupe, la Guyane, la Martinique et La Réunion, le cinquième DROM a pour nom : ', '.', ['Mayotte']],
       preuve(
         DROM,
         G_CINQ,
@@ -220,7 +226,7 @@ const france: Notion = {
         ['la Guyane', 'La Guyane est en Amérique du Sud.'],
         ['la Guadeloupe', 'La Guadeloupe se trouve sur l’arc antillais.'],
       ],
-      ['L’île de ', ', dans l’océan Indien, est un DROM depuis 2011.', ['Mayotte']],
+      ['Le DROM de l’océan Indien devenu département en 2011 a pour nom : ', '.', ['Mayotte']],
       preuve(
         BRGM_MAYOTTE,
         B_MAYOTTE_101,
@@ -240,7 +246,7 @@ const france: Notion = {
         ['La Réunion', 'La Réunion est dans l’océan Indien.'],
         ['Mayotte', 'Mayotte est dans l’océan Indien.'],
       ],
-      ['La seule région européenne d’Amérique du Sud est la ', '.', ['Guyane']],
+      ['La seule région européenne d’Amérique du Sud a pour nom : ', '.', ['Guyane']],
       preuve(
         BRGM_GUYANE,
         B_GUYANE,
@@ -257,7 +263,7 @@ const france: Notion = {
         ['Mayotte', 'Mayotte se trouve dans l’océan Indien.'],
         ['la Guyane', 'La Guyane est un territoire continental.'],
       ],
-      ['La Grande-Terre et la Basse-Terre sont les deux grandes îles de la ', '.', ['Guadeloupe']],
+      ['Le DROM formé de la Grande-Terre et de la Basse-Terre a pour nom : ', '.', ['Guadeloupe']],
       preuve(
         BRGM_GUADELOUPE,
         B_GUADELOUPE,
@@ -277,7 +283,7 @@ const france: Notion = {
         ['la Guyane', 'La Guyane n’est pas une île.'],
         ['Mayotte', 'Mayotte se trouve dans l’océan Indien.'],
       ],
-      ['Au cœur des Petites Antilles se trouve la ', '.', ['Martinique']],
+      ['Le DROM situé au cœur des Petites Antilles a pour nom : ', '.', ['Martinique']],
       preuve(
         BRGM_MARTINIQUE,
         B_MARTINIQUE,
@@ -360,8 +366,8 @@ const france: Notion = {
       ],
       ['Le chef-lieu de la Guyane est ', '.', ['Cayenne']],
       preuve(
-        COMMUNES,
-        C_CAYENNE,
+        REGIONS,
+        LIGNES_OUTRE_MER.Cayenne,
         [
           'Associe chaque chef-lieu à son territoire.',
           'Retiens que Cayenne dirige la Guyane, Fort-de-France la Martinique et Mamoudzou Mayotte.',
@@ -380,8 +386,8 @@ const france: Notion = {
       ],
       ['Le chef-lieu de la Martinique est ', '.', ['Fort-de-France']],
       preuve(
-        COMMUNES,
-        C_FORT,
+        REGIONS,
+        LIGNES_OUTRE_MER['Fort-de-France'],
         [
           'Associe chaque chef-lieu à son territoire.',
           'Retiens que Fort-de-France dirige la Martinique et Basse-Terre la Guadeloupe.',
@@ -429,8 +435,8 @@ const france: Notion = {
         ['Cayenne', 'Cayenne est le chef-lieu de la Guyane.'],
       ],
       preuve(
-        COMMUNES,
-        C_MAMOUDZOU,
+        REGIONS,
+        LIGNES_OUTRE_MER.Mamoudzou,
         ['Place Mayotte dans l’océan Indien.', 'Retiens que son chef-lieu est Mamoudzou.'],
         'Pense à la ville principale de cette île de l’océan Indien.',
       ),
@@ -451,7 +457,10 @@ const france: Notion = {
     ),
     libre(
       'comment appelle-t-on les habitants de l’outre-mer ? Écris un mot.',
-      ecritures(['ultramarins', 'ultramarin', 'ultra-marins', 'ultra-marin'], ['les ', 'des ']),
+      [
+        ...ecritures(['ultramarins', 'ultra-marins'], ['les ', 'des ']),
+        ...ecritures(['ultramarin', 'ultra-marin'], ['un ', 'l’', "l'"]),
+      ],
       [
         ['insulaires', 'Insulaire désigne un habitant d’une île, quel que soit son pays.'],
         ['métropolitains', 'Métropolitain désigne un habitant de la métropole.'],
@@ -485,115 +494,119 @@ const france: Notion = {
     texte(
       'Un reportage dans l’outre-mer',
       [
-        'Une journaliste visite d’abord une île de l’océan Indien dont le chef-lieu est Saint-Denis.',
-        'Elle s’envole ensuite vers un territoire d’Amérique du Sud couvert de forêt.',
-        'Elle termine sur l’île des Petites Antilles dont le chef-lieu est Fort-de-France.',
+        'Première étape : le DROM situé sur un continent.',
+        'Deuxième étape : le DROM de l’océan Indien devenu département en 2011.',
+        'Dernière étape : le DROM situé au cœur des Petites Antilles.',
       ],
       [
         libre(
-          'Quel territoire visite-t-elle en premier ? Écris son nom.',
-          ecritures(['La Réunion', 'Réunion', 'la Réunion'], []),
+          'Quel est le chef-lieu du territoire de la première étape ? Écris son nom.',
+          ecritures(['Cayenne']),
           [
-            ['Mayotte', 'Le chef-lieu de Mayotte est Mamoudzou.'],
-            ['Guadeloupe', 'La Guadeloupe est dans les Antilles.'],
+            ['Fort-de-France', 'Fort-de-France dirige une île des Antilles.'],
+            ['Guyane', 'La Guyane est le territoire : on demande sa ville chef-lieu.'],
           ],
           preuve(
-            BRGM_REUNION,
-            B_REUNION,
-            [
-              'Relis la première ligne : île de l’océan Indien, chef-lieu Saint-Denis.',
-              'Retiens que Saint-Denis est le chef-lieu de La Réunion.',
-            ],
-            'Cherche le territoire dont Saint-Denis est la ville principale.',
+            REGIONS,
+            LIGNES_OUTRE_MER.Cayenne,
+            ['Trouve d’abord le DROM qui n’est pas une île : la Guyane.', 'Retiens que son chef-lieu est Cayenne.'],
+            'Nomme le territoire, puis sa ville principale.',
           ),
         ),
         libre(
-          'Quel territoire visite-t-elle en deuxième ? Écris son nom.',
-          ecritures(['Guyane', 'Guyane française'], ['la ']),
+          'Quel est le chef-lieu du territoire de la deuxième étape ? Écris son nom.',
+          ecritures(['Mamoudzou']),
           [
-            ['Guadeloupe', 'La Guadeloupe est un archipel, pas un territoire continental.'],
-            ['Martinique', 'La Martinique est une île.'],
+            ['Saint-Denis', 'Saint-Denis dirige l’autre île de l’océan Indien.'],
+            ['Mayotte', 'Mayotte est le territoire : on demande sa ville chef-lieu.'],
           ],
           preuve(
-            BRGM_GUYANE,
-            B_GUYANE,
+            REGIONS,
+            LIGNES_OUTRE_MER.Mamoudzou,
             [
-              'Relis la deuxième ligne : territoire d’Amérique du Sud.',
-              'Retiens que la Guyane est la seule région européenne de ce continent.',
+              'Trouve d’abord le DROM devenu département en 2011 : Mayotte.',
+              'Retiens que son chef-lieu est Mamoudzou.',
             ],
-            'Ce territoire n’est pas une île.',
+            'Deux DROM sont dans cet océan : un seul a changé en 2011.',
           ),
         ),
         libre(
-          'Sur quelle île termine-t-elle son reportage ? Écris son nom.',
-          ecritures(['Martinique'], ['la ']),
+          'Quel est le chef-lieu du territoire de la dernière étape ? Écris son nom.',
+          ecritures(['Fort-de-France', 'Fort de France']),
           [
-            ['Guadeloupe', 'Le chef-lieu de la Guadeloupe est Basse-Terre.'],
-            ['Mayotte', 'Mayotte n’est pas dans les Antilles.'],
+            ['Basse-Terre', 'Basse-Terre dirige la Guadeloupe.'],
+            ['Martinique', 'La Martinique est le territoire : on demande sa ville chef-lieu.'],
           ],
           preuve(
-            BRGM_MARTINIQUE,
-            B_MARTINIQUE,
+            REGIONS,
+            LIGNES_OUTRE_MER['Fort-de-France'],
             [
-              'Relis la dernière ligne : Petites Antilles, chef-lieu Fort-de-France.',
-              'Retiens que cette île est la Martinique.',
+              'Trouve d’abord l’île au cœur des Petites Antilles : la Martinique.',
+              'Retiens que son chef-lieu est Fort-de-France.',
             ],
-            'Cette île est au cœur des Petites Antilles.',
+            'Nomme l’île, puis sa ville principale.',
           ),
         ),
       ],
     ),
     texte(
-      'Les trois premiers de la classe',
+      'Trois grandes aires à situer',
       [
-        'Sur une carte de France, un élève montre l’aire d’attraction la plus peuplée, celle de la capitale.',
-        'Il place ensuite une aire de plus de 700 000 habitants dont la ville-centre est le chef-lieu de l’Occitanie.',
-        'Il termine par l’aire du chef-lieu de la Bretagne, elle aussi de plus de 700 000 habitants.',
+        'Un élève situe des aires d’attraction de plus de 700 000 habitants.',
+        'La première entoure le chef-lieu de la région Hauts-de-France.',
+        'La deuxième entoure le chef-lieu de la région Grand Est.',
+        'La troisième entoure le chef-lieu de la région Nouvelle-Aquitaine.',
       ],
       [
         libre(
-          'Quelle ville est au centre de l’aire la plus peuplée ? Écris son nom.',
-          ['Paris'],
+          'Quelle ville est au centre de la première aire ? Écris son nom.',
+          ['Lille'],
           [
-            ['Lyon', 'Lyon vient après Paris.'],
-            ['Marseille', 'Marseille vient après Paris.'],
+            ['Amiens', 'Amiens est dans la région, mais n’en est pas le chef-lieu.'],
+            ['Strasbourg', 'Strasbourg dirige la région Grand Est.'],
           ],
           preuve(
-            AAV,
-            I_PARIS,
+            REGIONS,
+            LIGNES_REGIONS.Lille ?? '',
             [
-              'Relis la première ligne : la plus peuplée, celle de la capitale.',
-              'Retiens que la capitale, Paris, est au centre de la plus grande aire.',
+              'Relis la ligne qui nomme la région Hauts-de-France.',
+              'Retiens que Lille est le chef-lieu de cette région.',
             ],
-            'Relis le mot qui désigne la ville de cette aire.',
+            'Cherche la région la plus au nord de la carte.',
           ),
         ),
         libre(
-          'Quelle ville l’élève place-t-il en Occitanie ? Écris son nom.',
-          ['Toulouse'],
+          'Quelle ville est au centre de la deuxième aire ? Écris son nom.',
+          ['Strasbourg'],
           [
-            ['Montpellier', 'Montpellier est en Occitanie, mais le chef-lieu est une autre ville.'],
-            ['Bordeaux', 'Bordeaux est le chef-lieu de la Nouvelle-Aquitaine.'],
+            ['Metz', 'Metz est dans la région, mais n’en est pas le chef-lieu.'],
+            ['Lille', 'Lille dirige les Hauts-de-France.'],
           ],
           preuve(
             REGIONS,
-            LIGNES_REGIONS.Toulouse ?? '',
-            ['Relis la deuxième ligne et repère l’Occitanie.', 'Retiens que Toulouse est le chef-lieu de l’Occitanie.'],
-            'Cette ville est dans le sud-ouest.',
+            LIGNES_REGIONS.Strasbourg ?? '',
+            [
+              'Relis la ligne qui nomme la région Grand Est.',
+              'Retiens que Strasbourg est le chef-lieu de cette région.',
+            ],
+            'Cherche la région située à l’est du pays.',
           ),
         ),
         libre(
-          'Quelle ville l’élève place-t-il en dernier ? Écris son nom.',
-          ['Rennes'],
+          'Quelle ville est au centre de la troisième aire ? Écris son nom.',
+          ['Bordeaux'],
           [
-            ['Nantes', 'Nantes est le chef-lieu des Pays de la Loire.'],
-            ['Brest', 'Brest n’est pas le chef-lieu de la Bretagne.'],
+            ['Limoges', 'Limoges est dans la région, mais n’en est pas le chef-lieu.'],
+            ['Toulouse', 'Toulouse dirige la région Occitanie.'],
           ],
           preuve(
             REGIONS,
-            LIGNES_REGIONS.Rennes ?? '',
-            ['Relis la dernière ligne et repère la Bretagne.', 'Retiens que Rennes est le chef-lieu de la Bretagne.'],
-            'Cette ville est à l’est de la Bretagne.',
+            LIGNES_REGIONS.Bordeaux ?? '',
+            [
+              'Relis la ligne qui nomme la région Nouvelle-Aquitaine.',
+              'Retiens que Bordeaux est le chef-lieu de cette région.',
+            ],
+            'Cherche la grande région du sud-ouest.',
           ),
         ),
       ],
@@ -601,28 +614,31 @@ const france: Notion = {
     texte(
       'Préparer le brevet',
       [
-        'En métropole, un élève compte 682 aires d’attraction des villes.',
-        'Il en ajoute 17, situées dans les départements d’outre-mer.',
-        'Puis il écrit le nom du zonage que celui-ci a remplacé en 2020.',
+        'La France compte cinq DROM.',
+        'Sur son planisphère, un élève a déjà placé la Guadeloupe, la Martinique et La Réunion.',
+        'Sur sa fiche, il a noté « aires d’attraction des villes », zonage publié en 2020.',
       ],
       [
         libre(
-          'Combien d’aires d’attraction des villes la France compte-t-elle au total ? Écris un nombre.',
-          ['699'],
+          'Quel DROM encore à placer se trouve dans le même océan que La Réunion ? Écris son nom.',
+          ecritures(['Mayotte']),
           [
-            ['682', '682 ne compte que la France métropolitaine.'],
-            ['17', '17 ne compte que les départements d’outre-mer.'],
+            ['Guyane', 'La Guyane manque aussi, mais elle est sur un continent.'],
+            ['Guadeloupe', 'La Guadeloupe est déjà placée.'],
           ],
           preuve(
-            AAV,
-            I_DOM,
-            ['Relis les deux premières lignes : métropole, puis outre-mer.', 'Additionne 682 et 17.'],
-            'Ajoute les deux nombres du texte.',
+            DROM,
+            G_CINQ,
+            [
+              'Cherche les deux DROM qui manquent : la Guyane et Mayotte.',
+              'Garde celui de l’océan Indien, comme La Réunion : Mayotte.',
+            ],
+            'Cherche d’abord les deux noms qui manquent.',
           ),
         ),
         libre(
-          'Quel était le nom de l’ancien zonage remplacé ? Écris deux mots.',
-          ecritures(['aires urbaines', 'aire urbaine'], ['les ', 'l’', "l'", 'des ']),
+          'Comment s’appelait le zonage que celui de sa fiche a remplacé ? Écris deux mots.',
+          [...ecritures(['aires urbaines'], ['les ', 'des ']), ...ecritures(['aire urbaine'], ['l’', "l'", 'une '])],
           [
             ['unités urbaines', 'Les unités urbaines n’ont pas été remplacées par ce zonage.'],
             ['aires d’attraction', 'C’est le nouveau nom.'],
@@ -631,10 +647,10 @@ const france: Notion = {
             AAV,
             I_SUCCEDE,
             [
-              'Relis la dernière ligne : on cherche le nom d’avant.',
+              'Relis la dernière ligne : on cherche le nom d’avant 2020.',
               'Retiens que les aires d’attraction des villes succèdent aux aires urbaines de 2010.',
             ],
-            'Le programme de 3e emploie encore ce nom.',
+            'Ce nom ancien parle de la ville.',
           ),
         ),
       ],
@@ -757,14 +773,22 @@ const ue: Notion = {
     },
   ],
   faits: [
-    depuis('bel', ['esp', 'pol', 'hrv'], 'Ce voisin de la France est là depuis le premier groupe.'),
+    depuis(
+      'bel',
+      ['esp', 'pol', 'hrv'],
+      'Compare ce voisin de la France avec les Pays-Bas : leur histoire d’entrée est la même.',
+    ),
     depuis('dnk', ['fra', 'esp', 'pol'], 'Ce pays du nord arrive à la première vague après le début.'),
     depuis('grc', ['ita', 'pol', 'hrv'], 'Ce pays méditerranéen entre avant l’Espagne.'),
     depuis('esp', ['fra', 'dnk', 'aut'], 'Ce voisin de la France entre en même temps que le Portugal.'),
     depuis('aut', ['deu', 'grc', 'hrv'], 'Ce pays entre avant la grande vague vers l’est.'),
     depuis('pol', ['nld', 'prt', 'bgr'], 'Ce grand pays de l’est entre avec la Hongrie.'),
     depuis('bgr', ['ita', 'irl', 'aut'], 'Ce pays de la mer Noire entre quelques années après la grande vague.'),
-    depuis('hrv', ['lux', 'esp', 'hun'], 'Ce pays de l’Adriatique est le plus récent de la liste.'),
+    depuis(
+      'hrv',
+      ['lux', 'esp', 'hun'],
+      'Ce pays de l’Adriatique a rejoint l’Union bien après la grande vague vers l’est.',
+    ),
     fait(
       'Les cinq régions d’outre-mer françaises font-elles partie de l’Union européenne ?',
       'oui, ce sont des régions ultrapériphériques',
@@ -776,7 +800,7 @@ const ue: Notion = {
       ['Les cinq régions d’outre-mer sont des régions ', ' de l’Union.', ['ultrapériphériques', 'ultraperipheriques']],
       preuve(
         RUP_UE,
-        'Les 5 régions d’outre-mer, ainsi que Saint-Martin (territoire français situé dans les Caraïbes), sont considérées comme faisant partie de l’Union européenne',
+        'Les 5 régions d’outre-mer, ainsi que Saint-Martin (territoire français situé dans les Caraïbes), sont considérées comme faisant partie de l’Union européenne (elles disposent du statut de régions ultrapériphériques)',
         [
           'Distingue la distance et l’appartenance : un territoire lointain peut être dans l’Union.',
           'Retiens que les régions d’outre-mer françaises ont le statut de régions ultrapériphériques.',

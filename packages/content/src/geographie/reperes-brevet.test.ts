@@ -10,7 +10,13 @@ import { LIGNES_COMMUNES } from './communes-insee.ts';
 import { PAYS_UE, REGIONS } from './donnees.generated.ts';
 import { GEOGRAPHIE_CHAPTERS } from './index.ts';
 import { PROGRAMME_C4 } from './kit.ts';
-import { ENTREES, LIGNES_REGIONS, NOTIONS as REPERES, SKILLS as SKILLS_REPERES } from './reperes-brevet.ts';
+import {
+  ENTREES,
+  LIGNES_OUTRE_MER,
+  LIGNES_REGIONS,
+  NOTIONS as REPERES,
+  SKILLS as SKILLS_REPERES,
+} from './reperes-brevet.ts';
 import { NOTIONS as METHODE, SKILLS as SKILLS_METHODE, questionEchelle } from './methode-brevet.ts';
 
 const LEVELS = [1, 2, 3, 4, 5] as const;
@@ -113,7 +119,7 @@ describe('géographie 3e — Repères et méthode (brevet)', () => {
   });
 
   it('interroge sur la carte : zones à toucher aux niveaux 3 et 4, différentes d’un niveau à l’autre', () => {
-    for (const id of ['g3-reperes-france', 'g3-reperes-ue', 'g3-croquis']) {
+    for (const id of ['g3-reperes-france', 'g3-reperes-ue']) {
       const cibles = (level: Level) =>
         new Set(
           questions(id, level, 300)
@@ -135,9 +141,16 @@ describe('géographie 3e — Repères et méthode (brevet)', () => {
         ville,
       ).toBe(true);
     }
-    // Les lignes « Communes » citées pour l’outre-mer sont des lignes exactes du fichier.
-    for (const f of citees(REPERES[0]!).filter((x) => x.src === 'insee-cog-2025-communes')) {
-      expect(LIGNES_COMMUNES).toContain(f.quote);
+    // Outre-mer : la ligne « Régions » citée nomme la commune chef-lieu par son code.
+    for (const [ville, ligne] of Object.entries(LIGNES_OUTRE_MER)) {
+      const commune = ligne.split(',')[1]!;
+      expect(
+        LIGNES_COMMUNES.some((l) => l.includes(commune) && l.includes(`"${ville}"`)),
+        ville,
+      ).toBe(true);
+      const cites = citees(REPERES[0]!).filter((f) => f.quote === ligne);
+      expect(cites.length, ville).toBeGreaterThan(0);
+      for (const f of cites) expect(f.src, ville).toBe('insee-cog-2025-regions');
     }
   });
 
@@ -175,8 +188,67 @@ describe('géographie 3e — Repères et méthode (brevet)', () => {
       expect(q.answer.kind === 'text' && q.answer.accepted[0], q.prompt).toBe(attendu);
       for (const t of q.traps ?? []) expect('text' in t && t.text, q.prompt).not.toBe(attendu);
     }
-    // Texte à lire : 1 cm = 50 km, 3 cm.
-    const doc = METHODE[0]!.docs[0]!.ecrire!.find((q) => q.q.includes('3 cm'))!;
-    expect(doc.accepted[0]).toBe(String(50 * 3));
+    // Distances vraisemblables : une gare et un aéroport restent proches.
+    for (let seed = 0; seed < 300; seed++) {
+      const q = questionEchelle(createRng(seed));
+      if (!q.prompt.includes('une gare')) continue;
+      expect(Number(q.answer.kind === 'text' && q.answer.accepted[0]), q.prompt).toBeLessThanOrEqual(45);
+    }
+    // Textes à lire : calcul inverse (200 km, 1 cm pour 50 km) et choix de la bonne échelle.
+    const reponse = (doc: number, extrait: string) =>
+      METHODE[0]!.docs[doc]!.ecrire!.find((q) => q.q.includes(extrait))!.accepted[0];
+    expect(reponse(0, '200 km')).toBe(String(200 / 50));
+    expect(reponse(2, 'les deux ports')).toBe(String(500 * 4));
+    expect(reponse(2, '12 km')).toBe(String(12 / 2));
+  });
+
+  it('limite les cartes de méthode à la méthode : aucune région à identifier ni à placer', () => {
+    for (const id of ['g3-lire-carte', 'g3-croquis']) {
+      for (const level of LEVELS) {
+        for (const q of questions(id, level, 200)) expect(q.figure?.kind, id).not.toBe('map');
+      }
+    }
+  });
+
+  it('situe les îles par leur océan, sans proposer ni piéger l’Afrique', () => {
+    let vues = 0;
+    for (const level of [1, 2, 3, 4] as const) {
+      for (const q of questions('g3-reperes-france', level, 600)) {
+        if (!/La Réunion|Mayotte/.test(q.prompt) || q.figure?.kind !== 'map') continue;
+        vues++;
+        expect(q.prompt).toContain('océan');
+        if (q.answer.kind === 'choice') expect(q.answer.options).not.toContain('Afrique');
+        for (const t of q.traps) expect('zone' in t && t.zone).not.toBe('afrique');
+      }
+    }
+    expect(vues).toBeGreaterThan(0);
+  });
+
+  it('n’écrit pas la réponse d’un texte à lire dans ce texte', () => {
+    for (const n of NOTIONS) {
+      for (const d of n.docs) {
+        const texteLu = d.lines.join(' ').toLowerCase();
+        for (const q of d.ecrire ?? []) {
+          // « aires d’attraction » nomme le nouveau zonage ; la réponse attendue est l’ancien.
+          expect(texteLu.split(/[^\p{L}\p{N}]+/u), `${d.title} : ${q.q}`).not.toContain(q.accepted[0]!.toLowerCase());
+        }
+      }
+    }
+  });
+
+  it('propose une liste aux trous qui admettraient des synonymes', () => {
+    const lire = METHODE[0]!.faits;
+    for (const extrait of ['choroplèthe', 'simplifier des nombres', 'neutre', 'nord en haut']) {
+      const f = lire.find((x) => x.q.includes(extrait))!;
+      expect(f.choix?.[0], extrait).toBe(f.gap[2][0]);
+    }
+  });
+
+  it('cite le statut de région ultrapériphérique et écarte les écritures fautives', () => {
+    const rup = REPERES[1]!.faits.find((f) => f.src === 'ue-pays-fra' && f.q.includes('outre-mer'))!;
+    expect(rup.quote).toContain('régions ultrapériphériques');
+    const acceptees = METHODE.flatMap((n) => citees(n).flatMap((f) => ('accepted' in f ? f.accepted : [])));
+    expect(acceptees).toEqual(expect.arrayContaining(['ruisseau', 'de surface', 'lignes', 'traits']));
+    for (const faute of ['la ponctuel', 'des figuré ponctuel', 'une fleuve']) expect(acceptees).not.toContain(faute);
   });
 });

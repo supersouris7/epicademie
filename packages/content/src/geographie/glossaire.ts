@@ -2909,4 +2909,11 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Une couleur ou des hachures qui remplissent un espace.',
     example: 'Une région coloriée en vert.',
   },
+  {
+    id: 'hierarchisation-carto',
+    word: 'hiérarchisation',
+    forms: ['hiérarchisation'],
+    definition: 'Le classement des informations par importance : la plus importante se voit le mieux.',
+    example: 'Un trait plus épais pour l’axe principal.',
+  },
 ];
