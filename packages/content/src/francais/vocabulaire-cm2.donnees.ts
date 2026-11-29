@@ -2,6 +2,7 @@
  * Données du chapitre « Vocabulaire » (CM2) : faits cités et phrases écrites pour l'exercice. Chaque fait porte
  * l'identifiant de sa source (registre `sources.ts`) et sa citation exacte.
  */
+import type { Sens } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 
 const PROGRAMME = 'francais-cycle3-2025';
@@ -360,13 +361,13 @@ export const FAUX_PREFIXES: readonly Intrus[] = [
   intrus(
     'image',
     'Emprunté du latin imaginem',
-    '« Image » vient d’un mot latin qui désignait déjà une image. « im » n’y veut pas dire « ne… pas ».',
+    '« Image » vient d’un mot latin qui désignait déjà une image. « im » n’y veut pas dire le contraire.',
     'Je colle une « image ».',
   ),
   intrus(
     'indigo',
     "parce que l'indigo provenait de l'Inde.",
-    '« Indigo » vient d’un mot qui parlait de l’Inde. « in » n’y veut pas dire « ne… pas ».',
+    '« Indigo » vient d’un mot qui parlait de l’Inde. « in » n’y veut pas dire le contraire.',
     'Elle porte un pull « indigo ».',
   ),
 ];
@@ -395,11 +396,14 @@ const QUALITE = 'comment est quelqu’un ou quelque chose';
 const ARBRE = 'l’arbre qui donne un fruit';
 const LIEU = 'le lieu où l’on vend ou fabrique';
 
-/** Féminins des noms de personnes : acceptés quand la consigne ne dit pas le genre. */
+/** Féminins (noms de personnes, adjectifs) : acceptés quand la consigne ne dit pas le genre. */
 export const FEMININS: Readonly<Record<string, string>> = {
   coiffeur: 'coiffeuse',
   chercheur: 'chercheuse',
   patineur: 'patineuse',
+  dangereux: 'dangereuse',
+  honteux: 'honteuse',
+  laiteux: 'laiteuse',
 };
 
 const suf = (
@@ -837,7 +841,7 @@ export const GROUPES: readonly Groupe[] = [
       ['autobus', 'Grand véhicule automobile qui sert à transporter des personnes'],
       ['bicyclette', "Véhicule à deux roues d'égale dimension"],
     ],
-    ['transport', 'transports', 'moyen de transport', 'moyens de transport', 'engin', 'engins'],
+    ['engin', 'engins', 'transport', 'transports', 'moyen de transport', 'moyens de transport'],
   ),
   groupe(
     'outil',
@@ -875,6 +879,8 @@ export interface Expression {
   readonly piege: readonly [string, string];
   /** Mot à retrouver (il figure dans `texte`). */
   readonly trou: string;
+  /** Une autre expression remplit le même trou (« tomber dans les vapes ») : la première lettre est toujours donnée. */
+  readonly lettreObligatoire?: boolean;
   /** Phrase avec l'expression entre guillemets. */
   readonly phrase: string;
   readonly faitId: string;
@@ -918,7 +924,7 @@ export const EXPRESSIONS: readonly Expression[] = [
       sorte: 'expression',
       sens: 'l’embêter',
       piege: ['le blesser à la jambe', 'C’est le sens mot à mot. Personne n’est blessé.'],
-      trou: 'pieds',
+      trou: 'casser',
       phrase: 'Arrête de me « casser les pieds » avec ta chanson !',
       article: 'pied',
       citation: "Casser les pieds à quelqu'un, l'importuner.",
@@ -932,6 +938,7 @@ export const EXPRESSIONS: readonly Expression[] = [
       sens: 's’évanouir',
       piege: ['chuter dans un panier de fruits', 'C’est le sens mot à mot. Il n’y a aucun fruit ici.'],
       trou: 'pommes',
+      lettreObligatoire: true,
       phrase: 'Il faisait si chaud qu’elle a failli « tomber dans les pommes ».',
       article: 'pomme',
       citation: "Tomber dans les pommes, perdre connaissance, s'évanouir.",
@@ -1095,6 +1102,66 @@ export const EXPRESSIONS: readonly Expression[] = [
     'heure',
   ),
 ];
+
+// ───────────────────────── Sens des notions ─────────────────────────
+
+fait(
+  'v2-sens-contexte',
+  PROGRAMME,
+  'Se servir du contexte et de la morphologie pour comprendre les mots inconnus rencontrés au cours de sa lecture',
+);
+fait(
+  'v2-sens-orthographe',
+  PROGRAMME,
+  'Écrire correctement les mots fréquents en s’appuyant sur les régularités et la formation.',
+);
+fait(
+  'v2-sens-reseaux',
+  PROGRAMME,
+  'Il continue à prendre conscience que les mots s’inscrivent dans différents réseaux (sémantiques et morphologiques). Ces réseaux sont des points d’appui essentiels pour ses progrès en lecture (compréhension) et écriture.',
+);
+fait(
+  'v2-sens-precision',
+  PROGRAMME,
+  'À l’oral et à l’écrit, utiliser précisément le vocabulaire de différents univers de référence et se l’approprier durablement',
+);
+fait(
+  'v2-sens-memoire',
+  PROGRAMME,
+  'l’étude régulière et systématique du lexique (structuration, catégorisation) pour mieux en comprendre le fonctionnement et donc mieux le mémoriser',
+);
+
+const sens = (type: Sens['type'], text: string, factId: string): Sens => {
+  const x = faits.get(factId);
+  if (!x) throw new RangeError(`fait inconnu : ${factId}`);
+  return { type, text, source: x.source, citation: x.citation };
+};
+
+/** « Pourquoi apprendre ça ? » : une phrase par notion. */
+export const SENS_VOCABULAIRE_CM2 = {
+  familles: sens(
+    'usage',
+    'Voir comment un mot est formé t’aide à comprendre un mot inconnu quand tu lis.',
+    'v2-sens-contexte',
+  ),
+  prefixes: sens(
+    'usage',
+    'Savoir comment un mot est formé t’aide à écrire correctement des mots fréquents.',
+    'v2-sens-orthographe',
+  ),
+  suffixes: sens(
+    'usage',
+    'Voir les liens entre les mots t’aide à progresser en lecture et en écriture.',
+    'v2-sens-reseaux',
+  ),
+  paires: sens('usage', 'À l’oral comme à l’écrit, tu apprends à employer des mots précis.', 'v2-sens-precision'),
+  generique: sens('usage', 'Ranger les mots par groupes t’aide à mieux les mémoriser.', 'v2-sens-memoire'),
+  expressions: sens(
+    'savais-tu',
+    'Le vocabulaire compte aussi des groupes de mots, comme « sur un pied d’égalité ».',
+    'v2-prog-expressions',
+  ),
+} as const;
 
 export const FAITS_VOCABULAIRE_CM2: readonly Fait[] = [...faits.values()];
 

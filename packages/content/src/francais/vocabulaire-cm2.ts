@@ -1,8 +1,8 @@
 import { choice, type Option } from '../build.ts';
 import type { Rng } from '../rng.ts';
-import type { Level, QuestionDraft, Skill, Trap } from '../types.ts';
-import { document, pickN, textTraps } from './outils.ts';
-import { associer, ecrire, initiale, texteAChoix } from './vocabulaire.ts';
+import type { Level, QuestionDraft, Rich, Sens, Skill } from '../types.ts';
+import { at, avecOuSansAccents, document, pickN } from './outils.ts';
+import { dansLOrdre, deuxParDeux, ecrire, initiale, parLignes, relier } from './vocabulaire.ts';
 import {
   EXPRESSIONS,
   FAMILLES,
@@ -14,6 +14,7 @@ import {
   PAIRES,
   PREFIXES,
   SENS_PREFIXE,
+  SENS_VOCABULAIRE_CM2,
   SUFFIXES,
   faitVocabulaireCm2,
   sourcesVocabulaireCm2,
@@ -46,10 +47,13 @@ function sansDoublon<T>(rng: Rng, items: readonly T[], n: number, confondus: (a:
   return choisis;
 }
 
+/** Les accents et la cédille ne sont pas la notion travaillée : l'écriture sans eux est acceptée. */
+const ecritures = (mots: readonly string[]) => [...new Set(mots.flatMap(avecOuSansAccents))];
+
 /** Texte à compléter : un mot à écrire sur chaque ligne. */
 function texteAEcrire(
-  q: { prompt: string; titre: string; hint: string; etape: string },
-  lignes: readonly { readonly texte: string; readonly bon: string; readonly pourquoi: string }[],
+  q: { prompt: string; titre: string; hint: string; steps: readonly Rich[] },
+  lignes: readonly { readonly texte: string; readonly bon: string }[],
 ): QuestionDraft {
   return {
     prompt: q.prompt,
@@ -60,21 +64,31 @@ function texteAEcrire(
     answer: {
       kind: 'cloze',
       parts: [...lignes.map((_, i) => `${i === 0 ? '' : '. '}Ligne ${i + 1} : `), '.'],
-      blanks: lignes.map((l) => ({ mode: 'text' as const, accepted: [l.bon] })),
+      blanks: lignes.map((l) => ({ mode: 'text' as const, accepted: ecritures([l.bon]) })),
     },
     hint: q.hint,
-    steps: [
-      q.etape,
-      ...lignes.map((l, i) => `Ligne ${i + 1} : ${l.pourquoi}`),
-      `Réponses : **${lignes.map((l) => l.bon).join(', ')}**.`,
-    ],
+    steps: [...q.steps, `Écris dans l’ordre : **${lignes.map((l) => l.bon).join(', ')}**.`],
   };
 }
 
-// ───────────────────────── 1. Familles de mots ─────────────────────────
+/** Association : la méthode, puis les paires données deux par deux (3 ou 4 bulles au total). */
+function associerParBulles(
+  rng: Rng,
+  prompt: string,
+  paires: readonly (readonly [string, string])[],
+  hint: string,
+  methode: Rich,
+): QuestionDraft {
+  const bulles: Rich[] = [];
+  for (let i = 0; i < paires.length; i += 2) {
+    const debut = i === 0 ? 'Relie d’abord' : i + 2 >= paires.length ? 'Relie enfin' : 'Relie ensuite';
+    const lot = paires.slice(i, i + 2).map(([a, b]) => `${a} → ${b}`);
+    bulles.push(`${debut} : **${lot.join(' ; ')}**.`);
+  }
+  return relier(rng, prompt, paires, hint, [methode, ...bulles]);
+}
 
-const DEF_FAMILLE =
-  'Une **famille de mots** réunit des mots formés sur le même **radical** : leur sens est lié à un mot simple.';
+// ───────────────────────── 1. Familles de mots ─────────────────────────
 
 interface Parent {
   readonly famille: Famille;
@@ -107,7 +121,12 @@ function trouverParent(rng: Rng, n: 3 | 4): QuestionDraft {
     answer,
     traps,
     hint: 'Cherche un mot dont le sens est lié. Se ressembler ne suffit pas.',
-    steps: [DEF_FAMILLE, lien({ famille, membre }), `La bonne réponse est **${membre.mot}**.`],
+    steps: [
+      `Cherche un mot de la **famille de mots** de « ${famille.base} ».`,
+      `Retiens ceci : ${lien({ famille, membre })}`,
+      n === 4 ? `Retiens aussi : ${intrusDe(famille).pourquoi}` : 'Écarte les mots qui ont un autre sens.',
+      `Choisis donc **${membre.mot}**.`,
+    ],
   };
 }
 
@@ -126,48 +145,46 @@ function ecrireBase({ famille, membre }: Parent): QuestionDraft {
     pieges.push(['déboiser', 'Va plus loin : quel mot encore plus court reconnais-tu ?']);
   if (membre.mot === 'floral') pieges.push(['flore', '« Flore » est un autre mot. Le mot simple ici est « fleur ».']);
   const aussi = membre.aussi ?? [];
+  const autreReponse = aussi.map((mot) => ` Le verbe « ${mot} » est aussi accepté.`).join('');
   return ecrire([famille.base, ...aussi], pieges, {
     prompt: `Écris le mot simple de la famille de « ${membre.mot} ».`,
     hint: 'Enlève ce qui est ajouté au début ou à la fin. Le radical peut changer un peu.',
     steps: [
-      DEF_FAMILLE,
-      lien({ famille, membre }),
-      ...aussi.map((mot) => `Le verbe « ${mot} » est aussi accepté.`),
-      `Le mot simple est **${famille.base}**.`,
+      `Cherche le **mot simple** caché dans « ${membre.mot} ».`,
+      'Enlève ce qui est ajouté au début ou à la fin.',
+      membre.visible
+        ? 'Vérifie que les deux mots ont un sens lié.'
+        : 'Pense au sens, car le **radical** peut changer un peu.',
+      `Écris donc **${famille.base}**.${autreReponse}`,
     ],
   });
 }
 
 function associerFamilles(rng: Rng, n: 3 | 5): QuestionDraft {
   const choisis = pickN(rng, FAMILLES, n).map((famille) => ({ famille, membre: rng.pick(famille.membres) }));
-  return associer(
+  return associerParBulles(
     rng,
     `Associe chaque mot (${choisis.map((p) => p.membre.mot).join(', ')}) au mot simple de sa famille.`,
     choisis.map((p) => [p.membre.mot, p.famille.base]),
     'Commence par les mots où le mot simple se voit bien.',
-    [DEF_FAMILLE, ...choisis.map(lien)],
+    'Cherche dans chaque mot le **mot simple** qui a un sens lié.',
   );
 }
 
 function enqueteFamilles(rng: Rng): QuestionDraft {
   const [a, b] = pickN(rng, AVEC_INTRUS, 2) as [Famille, Famille];
   const options = [`famille de « ${a.base} »`, `famille de « ${b.base} »`, 'aucune des deux'];
-  const bonne = (f: Famille) => (f === a ? 0 : 1);
+  const deA = pickN(rng, a.membres, 2);
+  const deB = pickN(rng, b.membres, 1);
   const lignes = rng.shuffle([
-    ...pickN(rng, a.membres, 2).map((membre) => ({
-      phrase: membre.phrase,
-      correct: bonne(a),
-      pourquoi: lien({ famille: a, membre }),
-    })),
-    ...pickN(rng, b.membres, 1).map((membre) => ({
-      phrase: membre.phrase,
-      correct: bonne(b),
-      pourquoi: lien({ famille: b, membre }),
-    })),
-    { phrase: intrusDe(a).phrase, correct: 2, pourquoi: intrusDe(a).pourquoi },
+    ...deA.map((membre) => ({ phrase: membre.phrase, correct: 0 })),
+    ...deB.map((membre) => ({ phrase: membre.phrase, correct: 1 })),
+    { phrase: intrusDe(a).phrase, correct: 2 },
   ]);
+  const ranger = (f: Famille, membres: readonly Membre[]) =>
+    `Range avec « ${f.base} » : ${membres.map((m) => m.mot).join(', ')}.`;
   return {
-    prompt: `Lis le texte. À quelle famille appartient chaque mot entre guillemets : « ${a.base} », « ${b.base} » ou aucune ?`,
+    prompt: `Lis le texte. Choisis la famille de chaque mot entre guillemets : « ${a.base} », « ${b.base} » ou aucune.`,
     figure: document(
       'L’enquête des familles',
       lignes.map((l) => l.phrase),
@@ -179,9 +196,10 @@ function enqueteFamilles(rng: Rng): QuestionDraft {
     },
     hint: 'Pour chaque mot, demande-toi si son sens est lié au mot simple.',
     steps: [
-      DEF_FAMILLE,
-      ...lignes.map((l, i) => `Ligne ${i + 1} : ${l.pourquoi}`),
-      `Réponses : **${lignes.map((l) => options[l.correct]).join(' ; ')}**.`,
+      `${ranger(a, deA)} ${ranger(b, deB)}`,
+      'Vérifie à chaque fois que le sens est bien lié.',
+      `Retiens ceci : ${intrusDe(a).pourquoi}`,
+      dansLOrdre(lignes.map((l) => options[l.correct] ?? '')),
     ],
   };
 }
@@ -205,21 +223,21 @@ function familleDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 2. Préfixes ─────────────────────────
 
-const DEF_PREFIXE = 'Un **préfixe** s’ajoute au début d’un mot. Il change son sens.';
 const decoupePrefixe = (p: Prefixe_) => `« ${p.mot} », c’est « ${p.prefixe} » + « ${p.base} » : ${p.definition}.`;
+const retenirSens = (mot: string, definition: string) => `Retiens : « ${mot} » veut dire : ${definition}.`;
 const lettresDe = (forme: string) => forme.replace('-', '');
 const negatif = (p: Prefixe) => p === 'in-' || p === 'im-';
 const TOUS_PREFIXES: readonly Prefixe[] = ['re-', 'dé-', 'in-', 'im-'];
 const regleDe = (p: Prefixe) =>
   p === 'im-'
-    ? 'Devant « m », « b » ou « p », le préfixe « in- » s’écrit « im- ».'
-    : `« ${p} » veut dire : ${SENS_PREFIXE[p]}.`;
+    ? 'Regarde la première lettre : devant « m », « b » ou « p », « in- » devient « im- ».'
+    : `Retiens : « ${p} » veut dire : ${SENS_PREFIXE[p]}.`;
 
 function sensPrefixe(rng: Rng): QuestionDraft {
   const p = rng.pick(PREFIXES);
   const autre = p.prefixe === 're-' ? SENS_PREFIXE['dé-'] : SENS_PREFIXE['re-'];
   const { answer, traps } = choice(rng, SENS_PREFIXE[p.prefixe], [
-    { label: 'avant', why: `« Avant » est le sens de « pré- », pas de « ${p.prefixe} ».` },
+    { label: 'avant', why: `« ${p.prefixe} » ne veut pas dire « avant ». Compare les deux mots.` },
     { label: autre, why: `Ce n’est pas le sens de « ${p.prefixe} » dans « ${p.mot} ».` },
   ]);
   return {
@@ -227,7 +245,12 @@ function sensPrefixe(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: `Compare « ${p.base} » et « ${p.mot} ». Qu’est-ce qui change dans le sens ?`,
-    steps: [DEF_PREFIXE, decoupePrefixe(p), `Ici, « ${p.prefixe} » veut dire **${SENS_PREFIXE[p.prefixe]}**.`],
+    steps: [
+      `Compare « ${p.base} » et « ${p.mot} ».`,
+      `Repère le **préfixe** « ${p.prefixe} », placé au début.`,
+      retenirSens(p.mot, p.definition),
+      `Choisis donc **${SENS_PREFIXE[p.prefixe]}**.`,
+    ],
   };
 }
 
@@ -246,7 +269,12 @@ function choisirPrefixe(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Essaie chaque préfixe à voix haute. Lequel donne un vrai mot avec ce sens ?',
-    steps: [DEF_PREFIXE, regleDe(p.prefixe), decoupePrefixe(p), `La bonne réponse est **${p.prefixe}**.`],
+    steps: [
+      `Lis le sens demandé : ${p.definition}.`,
+      regleDe(p.prefixe),
+      `Essaie : « ${p.prefixe} » + « ${p.base} » donne « ${p.mot} ».`,
+      `Choisis donc **${p.prefixe}**.`,
+    ],
   };
 }
 
@@ -268,7 +296,12 @@ function fauxPrefixe(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Enlève le début du mot. Reste-t-il un mot dont le sens est lié ?',
-    steps: [DEF_PREFIXE, faux.pourquoi, `L’intrus est **${faux.mot}**.`],
+    steps: [
+      `Enlève « ${lettresDe(prefixe)} » au début de chaque mot.`,
+      'Vérifie si le mot qui reste garde un sens lié.',
+      `Retiens ceci : ${faux.pourquoi}`,
+      `Choisis donc l’intrus : **${faux.mot}**.`,
+    ],
   };
 }
 
@@ -278,12 +311,12 @@ function associerPrefixes(rng: Rng, n: 3 | 5): QuestionDraft {
     n === 3
       ? sansDoublon(rng, PREFIXES, 3, (a, b) => SENS_PREFIXE[a.prefixe] === SENS_PREFIXE[b.prefixe])
       : pickN(rng, PREFIXES, 5);
-  return associer(
+  return associerParBulles(
     rng,
     `Associe chaque mot (${choisis.map((p) => p.mot).join(', ')}) à ${n === 3 ? 'ce que veut dire son préfixe' : 'sa définition'}.`,
     choisis.map((p) => [p.mot, n === 3 ? SENS_PREFIXE[p.prefixe] : p.definition]),
     'Repère le préfixe, puis le mot simple.',
-    [DEF_PREFIXE, ...choisis.map(decoupePrefixe)],
+    'Repère dans chaque mot le **préfixe**, puis le **mot simple**.',
   );
 }
 
@@ -313,7 +346,12 @@ function construirePrefixe(p: Prefixe_, guide: boolean): QuestionDraft {
       : negatif(p.prefixe)
         ? 'Regarde la première lettre du mot simple.'
         : 'Faut-il dire « de nouveau » ou l’action contraire ?',
-    steps: [DEF_PREFIXE, regleDe(p.prefixe), decoupePrefixe(p), `On écrit **${p.mot}**.`],
+    steps: [
+      `Pars du **mot simple** « ${p.base} ».`,
+      regleDe(p.prefixe),
+      guide ? `Place « ${p.prefixe} » devant « ${p.base} », sans espace.` : `Vérifie ce sens : ${p.definition}.`,
+      `Écris donc **${p.mot}**.`,
+    ],
   });
 }
 
@@ -337,23 +375,19 @@ function prefixeDraft(rng: Rng, level: Level): QuestionDraft {
             'Lis le texte. Complète chaque ligne avec le mot entre parenthèses et un préfixe : re-, dé-, in- ou im-.',
           titre: 'L’atelier des préfixes',
           hint: 'Sur chaque ligne, faut-il « de nouveau », l’action contraire ou « ne… pas » ?',
-          etape: DEF_PREFIXE,
+          steps: [
+            'Lis chaque ligne avec le mot entre parenthèses.',
+            'Retiens : « re- » veut dire « de nouveau », « dé- » dit le contraire.',
+            'Pense à « in- » ou « im- » pour dire non.',
+          ],
         },
-        pickN(rng, PREFIXES, 4).map((p) => ({
-          texte: p.phrase.replace('{}', `… (${p.base})`),
-          bon: p.mot,
-          pourquoi: decoupePrefixe(p),
-        })),
+        pickN(rng, PREFIXES, 4).map((p) => ({ texte: p.phrase.replace('{}', `… (${p.base})`), bon: p.mot })),
       );
   }
 }
 
 // ───────────────────────── 3. Suffixes ─────────────────────────
 
-const DEF_SUFFIXE =
-  'Un **suffixe** s’ajoute à la fin d’un mot. Il change son sens, et parfois sa **classe grammaticale**.';
-const decoupeSuffixe = (s: Suffixe) =>
-  `« ${s.mot} » vient de « ${s.base} » avec le suffixe « ${s.suffixe} » : ${s.definition}.`;
 const TOUS_SUFFIXES: readonly string[] = [...new Set(SUFFIXES.map((s) => s.suffixe))];
 /** Les noms en « -age » ont d'autres formes possibles (nettoiement) : pas de saisie sans suffixe donné. */
 const SANS_AIDE = SUFFIXES.filter((s) => s.mot !== 'nettoyage');
@@ -387,7 +421,12 @@ function sensSuffixe(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: `Compare « ${s.base} » et « ${s.mot} ». Qu’est-ce qui change dans le sens ?`,
-    steps: [DEF_SUFFIXE, decoupeSuffixe(s), `La bonne réponse est **${s.sens}**.`],
+    steps: [
+      `Compare « ${s.base} » et « ${s.mot} ».`,
+      `Repère le **suffixe** « ${s.suffixe} », placé à la fin.`,
+      retenirSens(s.mot, s.definition),
+      `Choisis donc **${s.sens}**.`,
+    ],
   };
 }
 
@@ -407,39 +446,50 @@ function repererSuffixe(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Regarde la fin du mot.',
-    steps: [DEF_SUFFIXE, decoupeSuffixe(s), `Le suffixe est **${s.suffixe}**.`],
+    steps: [
+      `Compare « ${s.base} » et « ${s.mot} ».`,
+      'Regarde ce qui est ajouté à la fin.',
+      `Choisis donc **${s.suffixe}**.`,
+    ],
   };
 }
 
 function associerSuffixes(rng: Rng, n: 3 | 5): QuestionDraft {
   const choisis =
     n === 3 ? sansDoublon(rng, SUFFIXES, 3, (a, b) => SENS_VOISINS(a.sens, b.sens)) : pickN(rng, SUFFIXES, 5);
-  return associer(
+  return associerParBulles(
     rng,
     `Associe chaque mot (${choisis.map((s) => s.mot).join(', ')}) à ${n === 3 ? 'ce qu’indique son suffixe' : 'sa définition'}.`,
     choisis.map((s) => [s.mot, n === 3 ? s.sens : s.definition]),
     'Repère le suffixe, puis le mot simple.',
-    [DEF_SUFFIXE, ...choisis.map(decoupeSuffixe)],
+    'Repère le **suffixe** à la fin de chaque mot.',
   );
 }
 
 function piegesSuffixe(s: Suffixe): [string, string][] {
-  const colle = `${s.base}${lettresDe(s.suffixe)}`;
   return [
     [s.base, `« ${s.base} » est le mot simple. Ajoute un suffixe à la fin.`],
-    [colle, 'Attention à la jonction : le mot simple change un peu devant le suffixe.'],
-    [s.definition, 'On demande un seul mot.'],
+    [`${s.base}${lettresDe(s.suffixe)}`, 'Attention à la jonction : le mot simple change un peu devant le suffixe.'],
   ];
 }
 
 function construireSuffixe(s: Suffixe, guide: boolean): QuestionDraft {
   const feminin = guide ? undefined : FEMININS[s.mot];
-  return ecrire(feminin ? [s.mot, feminin] : [s.mot], piegesSuffixe(s), {
+  return ecrire(ecritures(feminin ? [s.mot, feminin] : [s.mot]), piegesSuffixe(s), {
     prompt: guide
       ? `Avec « ${s.base} » et le suffixe « ${s.suffixe} », écris : ${s.definition}.`
       : `Écris un seul mot (un ${s.classe}), formé sur « ${s.base} », qui veut dire : ${s.definition}.`,
     hint: guide ? 'Colle les deux morceaux, puis vérifie l’orthographe.' : 'Quel morceau mettre à la fin ?',
-    steps: [DEF_SUFFIXE, decoupeSuffixe(s), `On écrit **${s.mot}**${feminin ? ` ou **${feminin}**` : ''}.`],
+    steps: [
+      `Pars du **mot simple** « ${s.base} ».`,
+      guide
+        ? `Ajoute le **suffixe** « ${s.suffixe} » à la fin.`
+        : `Pense au **suffixe** « ${s.suffixe} » pour dire : ${s.definition}.`,
+      `${s.base}${lettresDe(s.suffixe)}` === s.mot
+        ? 'Garde les deux morceaux entiers, sans rien changer.'
+        : 'Vérifie la jonction, car le mot simple change un peu.',
+      `Écris donc **${s.mot}**${feminin ? ` ou **${feminin}**` : ''}.`,
+    ],
   });
 }
 
@@ -453,28 +503,31 @@ function suffixeDraft(rng: Rng, level: Level): QuestionDraft {
       return construireSuffixe(rng.pick(SUFFIXES), true);
     case 4:
       return rng.int(0, 1) === 0 ? construireSuffixe(rng.pick(SANS_AIDE), false) : associerSuffixes(rng, 5);
-    default:
+    default: {
+      const choisis = pickN(rng, SANS_AIDE, 4);
+      const premier = at(choisis, 0);
       return texteAEcrire(
         {
           prompt: 'Lis le texte. Complète chaque ligne avec un mot à suffixe, formé sur le mot entre parenthèses.',
           titre: 'La fabrique des mots',
           hint: 'Sur chaque ligne, cherche le sens : petit, personne, manière, lieu, arbre… ?',
-          etape: DEF_SUFFIXE,
+          steps: [
+            'Cherche à chaque ligne le sens que donne la phrase.',
+            `Commence : à la ligne 1, ajoute « ${premier.suffixe} » à « ${premier.base} ».`,
+            'Vérifie l’orthographe à la jonction des deux morceaux.',
+          ],
         },
-        pickN(rng, SANS_AIDE, 4).map((s) => ({
-          texte: s.phrase.replace('{}', `… (${s.base})`),
-          bon: s.mot,
-          pourquoi: decoupeSuffixe(s),
-        })),
+        choisis.map((s) => ({ texte: s.phrase.replace('{}', `… (${s.base})`), bon: s.mot })),
       );
+    }
   }
 }
 
 // ───────────────────────── 4. Synonymes et antonymes ─────────────────────────
 
 const DEF_RELATION = {
-  synonyme: 'Un **synonyme** a un sens proche. Il garde la même **classe grammaticale**.',
-  antonyme: 'Un **antonyme** a un sens contraire. Il garde la même **classe grammaticale**.',
+  synonyme: 'Cherche un **synonyme** : un mot de sens proche.',
+  antonyme: 'Cherche un **antonyme** : un mot de sens contraire.',
 } as const;
 const unDe = { synonyme: 'veut dire presque la même chose que', antonyme: 'est le contraire de' } as const;
 /** Mots rares donnés en réponse : leur sens est rappelé dans l'explication. */
@@ -485,8 +538,14 @@ const GLOSES: Readonly<Record<string, string>> = {
   stimuler: ' « Stimuler » veut dire donner de l’élan.',
   audacieux: ' « Audacieux » veut dire qui ose beaucoup.',
 };
-const juste = (p: Paire) =>
-  `« ${p.reponse} » ${unDe[p.relation]} « ${p.mot} » (deux ${p.classe}s).${GLOSES[p.reponse] ?? ''}`;
+const juste = (p: Paire) => `Retiens : « ${p.reponse} » ${unDe[p.relation]} « ${p.mot} ».${GLOSES[p.reponse] ?? ''}`;
+const memeClasse = (p: Paire) => `Garde la même **classe grammaticale** : ici, un ${p.classe}.`;
+const etapesPaire = (p: Paire, verbe: 'Choisis' | 'Écris') => [
+  DEF_RELATION[p.relation],
+  memeClasse(p),
+  juste(p),
+  `${verbe} donc **${p.reponse}**.`,
+];
 /** « du nom », « du verbe », « de l’adjectif ». */
 const deLaClasse = (p: Paire) => (p.classe === 'adjectif' ? 'de l’adjectif' : `du ${p.classe}`);
 /** Mots sans rapport avec les paires du chapitre, par classe. */
@@ -515,12 +574,15 @@ const AUSSI: Readonly<Record<string, readonly string[]>> = {
   'fragile antonyme': ['stable'],
 };
 
+/** Le mot en relation inverse avec le même mot de départ, s'il est cité. */
+const opposeeDe = (p: Paire) => PAIRES.find((x) => x.mot === p.mot && x.relation !== p.relation);
+
 function optionsDe(rng: Rng, p: Paire, n: 2 | 3): Option[] {
   const hors = rng.shuffle(HORS_SUJET[p.classe]).map((label) => ({
     label,
     why: `« ${label} » n’a pas de rapport avec « ${p.mot} ».`,
   }));
-  const opposee = PAIRES.find((x) => x.mot === p.mot && x.relation !== p.relation);
+  const opposee = opposeeDe(p);
   const contresens: Option[] = opposee
     ? [
         {
@@ -545,7 +607,7 @@ function choisirMot(rng: Rng, n: 2 | 3): QuestionDraft {
     answer,
     traps,
     hint: 'Cherche un mot de la même classe, puis vérifie le sens.',
-    steps: [DEF_RELATION[p.relation], juste(p), `La bonne réponse est **${p.reponse}**.`],
+    steps: etapesPaire(p, 'Choisis'),
   };
 }
 
@@ -557,19 +619,19 @@ function associerPaires(rng: Rng, n: 3 | 5): QuestionDraft {
     n,
     confondues,
   );
-  return associer(
+  return associerParBulles(
     rng,
     `Associe chaque mot (${choisis.map((p) => p.mot).join(', ')}) à son ${relation}.`,
     choisis.map((p) => [p.mot, p.reponse]),
     'Les deux mots d’une paire ont la même classe.',
-    [DEF_RELATION[relation], ...choisis.map(juste)],
+    DEF_RELATION[relation],
   );
 }
 
 function ecrirePaire(p: Paire): QuestionDraft {
-  const accepted = [p.reponse, ...(AUSSI[`${p.mot} ${p.relation}`] ?? [])];
+  const accepted = ecritures([p.reponse, ...(AUSSI[`${p.mot} ${p.relation}`] ?? [])]);
   const [autre, classe] = p.autreClasse;
-  const opposee = PAIRES.find((x) => x.mot === p.mot && x.relation !== p.relation);
+  const opposee = opposeeDe(p);
   const pieges: (readonly [string, string])[] = [
     [p.mot, 'Tu as recopié le mot de départ.'],
     [autre, `« ${autre} » est un ${classe}. Il faut un ${p.classe}.`],
@@ -578,7 +640,7 @@ function ecrirePaire(p: Paire): QuestionDraft {
   return ecrire(accepted, pieges, {
     prompt: `Écris un ${p.relation} ${deLaClasse(p)} « ${p.mot} ». ${initiale(p.reponse)}`,
     hint: 'Garde la même classe de mot. Teste ta réponse dans une phrase.',
-    steps: [DEF_RELATION[p.relation], juste(p), `On écrit **${p.reponse}**.`],
+    steps: etapesPaire(p, 'Écris'),
   });
 }
 
@@ -594,25 +656,32 @@ function paireDraft(rng: Rng, level: Level): QuestionDraft {
       return rng.int(0, 1) === 0 ? ecrirePaire(rng.pick(DIFFICILES)) : associerPaires(rng, 5);
     default: {
       const relation = rng.pick(['synonyme', 'antonyme'] as const);
-      return texteAChoix(
+      const choisies = sansDoublon(
+        rng,
+        PAIRES.filter((p) => p.relation === relation),
+        4,
+        confondues,
+      );
+      const premiere = at(choisies, 0);
+      return parLignes(
         rng,
         {
           prompt: `Lis le texte. Pour chaque ligne, choisis un ${relation} du mot entre guillemets.`,
           titre: relation === 'synonyme' ? 'Les mots voisins' : 'Le monde à l’envers',
           hint: 'La réponse a la même classe que le mot entre guillemets.',
-          etapes: [DEF_RELATION[relation]],
         },
-        sansDoublon(
-          rng,
-          PAIRES.filter((p) => p.relation === relation),
-          4,
-          confondues,
-        ).map((p) => ({
+        choisies.map((p) => ({
           texte: p.phrase.replace('{}', `« ${p.mot} »`),
           bon: p.reponse,
-          autres: [p.autreClasse[0], rng.pick(HORS_SUJET[p.classe])],
-          pourquoi: juste(p),
+          // Le mot de relation inverse, quand il existe, est le distracteur le plus tentant.
+          autres: [p.autreClasse[0], opposeeDe(p)?.reponse ?? rng.pick(HORS_SUJET[p.classe])],
         })),
+        [
+          DEF_RELATION[relation],
+          `Garde la **classe grammaticale** : à la ligne 1, un ${premiere.classe}.`,
+          'Écarte les mots d’une autre classe ou d’un autre sens.',
+          dansLOrdre(choisies.map((p) => p.reponse)),
+        ],
       );
     }
   }
@@ -620,8 +689,6 @@ function paireDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 5. Mot générique et mots particuliers ─────────────────────────
 
-const DEF_GENERIQUE =
-  'Un **mot générique** rassemble une catégorie. Les **mots particuliers** sont les mots précis rangés dedans.';
 const mots = (g: Groupe) => g.particuliers.map((p) => p.mot);
 const voisins = (a: Groupe, b: Groupe) => a === b || (a.voisins ?? []).includes(b.generique);
 const autresGroupes = (rng: Rng, g: Groupe, n: number) =>
@@ -633,6 +700,8 @@ const autresGroupes = (rng: Rng, g: Groupe, n: number) =>
   );
 const appartient = (mot: string, g: Groupe) => `« ${mot} » est un mot particulier de « ${g.generique} ».`;
 const liste = (xs: readonly string[]) => xs.map((x) => `« ${x} »`).join(', ');
+/** Un mot juste mais trop large (« meuble » pour des sièges). */
+const tropLarge = (g: Groupe) => at(g.larges, 0);
 
 function nommerGroupe(rng: Rng): QuestionDraft {
   const g = rng.pick(GROUPES);
@@ -650,7 +719,12 @@ function nommerGroupe(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Demande-toi : ce sont tous des… ?',
-    steps: [DEF_GENERIQUE, ...trois.map((m) => appartient(m, g)), `La bonne réponse est **${g.generique}**.`],
+    steps: [
+      `Lis les trois mots : ${trois.join(', ')}.`,
+      'Cherche le **mot générique** : il rassemble tout le groupe.',
+      `Vérifie : ${appartient(at(trois, 0), g)}`,
+      `Choisis donc **${g.generique}**.`,
+    ],
   };
 }
 
@@ -666,21 +740,29 @@ function choisirParticulier(rng: Rng): QuestionDraft {
     prompt: `Quel mot est rangé avec « ${modele} » sous le mot générique « ${g.generique} » ?`,
     answer,
     traps,
-    hint: `Pour chaque mot, demande-toi : est-ce un mot de la catégorie « ${g.generique} » ?`,
-    steps: [DEF_GENERIQUE, appartient(bon, g), `La bonne réponse est **${bon}**.`],
+    hint: `Pour chaque mot, demande-toi : est-ce un mot du groupe « ${g.generique} » ?`,
+    steps: [
+      `Regarde le **mot générique** : « ${g.generique} ».`,
+      'Cherche un autre **mot particulier** de ce groupe.',
+      `Retiens ceci : ${appartient(bon, g)}`,
+      `Choisis donc **${bon}**.`,
+    ],
   };
 }
 
 function associerGroupes(rng: Rng, n: 3 | 5): QuestionDraft {
   const choisis = sansDoublon(rng, GROUPES, n, voisins).map((g) => ({ g, mot: rng.pick(mots(g)) }));
-  return associer(
+  return associerParBulles(
     rng,
     `Associe chaque mot particulier (${choisis.map((c) => c.mot).join(', ')}) à son mot générique.`,
     choisis.map((c) => [c.mot, c.g.generique]),
     'Pour chaque mot, complète : « c’est une sorte de… ».',
-    [DEF_GENERIQUE, ...choisis.map((c) => appartient(c.mot, c.g))],
+    'Demande-toi, pour chaque mot : quel **mot générique** le contient ?',
   );
 }
+
+const piegesLarges = (g: Groupe) =>
+  g.larges.map((m) => [m, `« ${m} » est trop large. Cherche le mot générique le plus précis.`] as const);
 
 function ecrireGenerique(rng: Rng): QuestionDraft {
   const g = rng.pick(GROUPES);
@@ -689,35 +771,40 @@ function ecrireGenerique(rng: Rng): QuestionDraft {
     m,
     `« ${m} » est un mot particulier. Cherche le mot qui rassemble les trois.`,
   ]);
-  const larges = g.larges.map((m) => [m, `« ${m} » est trop large. Cherche le mot générique le plus précis.`] as const);
-  return ecrire(g.accepte, [...pieges, ...larges], {
+  return ecrire(ecritures(g.accepte), [...pieges, ...piegesLarges(g)], {
     prompt: `Écris le mot générique le plus précis qui rassemble ${liste(trois)}.`,
     hint: 'Complète : « ce sont des… ».',
-    steps: [DEF_GENERIQUE, ...trois.map((m) => appartient(m, g)), `Le mot générique est **${g.generique}**.`],
+    steps: [
+      `Lis les trois mots : ${trois.join(', ')}.`,
+      'Cherche le **mot générique** qui les contient tous.',
+      `Écarte un mot trop large, comme « ${tropLarge(g)} ».`,
+      `Écris donc **${g.generique}**.`,
+    ],
   });
 }
 
-function intrusGroupe(rng: Rng): QuestionDraft {
+/** Trois mots d'un groupe et un intrus : repérer l'intrus, puis nommer le groupe des autres. */
+function nommerSansIntrus(rng: Rng): QuestionDraft {
   const g = rng.pick(GROUPES);
   const trois = pickN(rng, mots(g), 3);
   const [x] = autresGroupes(rng, g, 1) as [Groupe];
   const intrus = rng.pick(mots(x));
-  const pieges: Trap[] = textTraps(
-    [intrus],
-    trois.map((m) => [m, `${appartient(m, g)} Ce n’est pas l’intrus.`]),
-  );
-  return {
-    prompt: `Écris l’intrus : ${liste(rng.shuffle([...trois, intrus]))}.`,
-    answer: { kind: 'text', accepted: [intrus] },
-    traps: pieges,
-    hint: 'Trois mots ont le même mot générique. Lequel n’en fait pas partie ?',
+  const pieges: (readonly [string, string])[] = [
+    [intrus, `${appartient(intrus, x)} C’est l’intrus.`],
+    [x.generique, `« ${x.generique} » est le groupe de l’intrus. Regarde les trois autres mots.`],
+    ...trois.map((m) => [m, `« ${m} » est un mot particulier. Cherche le mot qui rassemble.`] as const),
+    ...piegesLarges(g),
+  ];
+  return ecrire(ecritures(g.accepte), pieges, {
+    prompt: `Un intrus s’est glissé ici : ${liste(rng.shuffle([...trois, intrus]))}. Écris le mot générique le plus précis des trois autres.`,
+    hint: 'Trois mots vont ensemble. Trouve-les avant de les nommer.',
     steps: [
-      DEF_GENERIQUE,
-      `Trois mots sont rangés sous « ${g.generique} ».`,
-      appartient(intrus, x),
-      `L’intrus est **${intrus}**.`,
+      'Cherche les trois mots qui vont ensemble.',
+      `Écarte l’intrus : ${appartient(intrus, x)}`,
+      `Nomme le groupe de : ${trois.join(', ')}.`,
+      `Écris donc le **mot générique** : **${g.generique}**.`,
     ],
-  };
+  });
 }
 
 const PHRASES_GENERIQUES = [
@@ -726,6 +813,37 @@ const PHRASES_GENERIQUES = [
   (a: string, b: string) => `Le guide montre « ${a} », puis « ${b} ».`,
   (a: string, b: string) => `Sur son dessin, Noé écrit « ${a} » et « ${b} ».`,
 ];
+
+function rangementGeneriques(rng: Rng): QuestionDraft {
+  const lignes = sansDoublon(rng, GROUPES, 4, voisins).map((g) => ({
+    g,
+    deux: pickN(rng, mots(g), 2) as [string, string],
+  }));
+  const premiere = at(lignes, 0);
+  return parLignes(
+    rng,
+    {
+      prompt:
+        'Lis le texte. Pour chaque ligne, choisis le mot générique le plus précis des deux mots entre guillemets.',
+      titre: 'Le grand rangement',
+      hint: 'Sur chaque ligne, complète : « ce sont des… ».',
+    },
+    lignes.map(({ g, deux: [a, b] }, i) => {
+      const phrase = PHRASES_GENERIQUES[i % PHRASES_GENERIQUES.length];
+      return {
+        texte: phrase ? phrase(a, b) : `${a}, ${b}`,
+        bon: g.generique,
+        autres: [tropLarge(g), ...autresGroupes(rng, g, 1).map((x) => x.generique)],
+      };
+    }),
+    [
+      'Lis les deux mots entre guillemets, ligne par ligne.',
+      `Commence : « ${premiere.deux[0]} » et « ${premiere.deux[1]} » vont sous « ${premiere.g.generique} ».`,
+      'Écarte à chaque ligne le mot trop large.',
+      dansLOrdre(lignes.map((l) => l.g.generique)),
+    ],
+  );
+}
 
 function generiqueDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -736,42 +854,23 @@ function generiqueDraft(rng: Rng, level: Level): QuestionDraft {
     case 3:
       return ecrireGenerique(rng);
     case 4:
-      return rng.int(0, 1) === 0 ? intrusGroupe(rng) : associerGroupes(rng, 5);
-    default: {
-      const choisis = sansDoublon(rng, GROUPES, 4, voisins);
-      return texteAChoix(
-        rng,
-        {
-          prompt:
-            'Lis le texte. Pour chaque ligne, choisis le mot générique le plus précis des deux mots entre guillemets.',
-          titre: 'Le grand rangement',
-          hint: 'Sur chaque ligne, complète : « ce sont des… ».',
-          etapes: [DEF_GENERIQUE],
-        },
-        choisis.map((g, i) => {
-          const [a, b] = pickN(rng, mots(g), 2) as [string, string];
-          const phrase = PHRASES_GENERIQUES[i % PHRASES_GENERIQUES.length];
-          return {
-            texte: phrase ? phrase(a, b) : `${a}, ${b}`,
-            bon: g.generique,
-            autres: autresGroupes(rng, g, 2).map((x) => x.generique),
-            pourquoi: `${appartient(a, g)} « ${b} » aussi.`,
-          };
-        }),
-      );
-    }
+      return rng.int(0, 1) === 0 ? nommerSansIntrus(rng) : associerGroupes(rng, 5);
+    default:
+      return rangementGeneriques(rng);
   }
 }
 
 // ───────────────────────── 6. Expressions et locutions ─────────────────────────
 
-const DEF_EXPRESSION =
-  'Une **expression** ou une **locution** est un groupe de mots. On comprend le groupe entier, pas chaque mot seul.';
-const signifie = (e: Expression) => `« ${e.texte} » veut dire : ${e.sens}.`;
+const LIRE_ENTIER = 'Lis le groupe de mots en entier, comme un bloc.';
+const signifie = (e: Expression) => `Retiens : « ${e.texte} » veut dire : ${e.sens}.`;
+const nommee = (e: Expression) => (e.sorte === 'expression' ? 'l’**expression**' : 'la **locution**');
 /** Deux expressions de sens voisin ne sont jamais proposées ensemble. */
 const SENS_VOISINS_EXPRESSIONS: readonly (readonly string[])[] = [['tout à coup', 'sur-le-champ']];
 const memeSens = (a: Expression, b: Expression) =>
   a === b || SENS_VOISINS_EXPRESSIONS.some((v) => v.includes(a.texte) && v.includes(b.texte));
+/** Au niveau 4, aucune lettre n'est donnée : seulement les trous à une seule réponse. */
+const SANS_LETTRE = EXPRESSIONS.filter((e) => !e.lettreObligatoire);
 
 const autresSensExpression = (rng: Rng, e: Expression, n: number): Option[] => [
   { label: e.piege[0], why: e.piege[1] },
@@ -794,36 +893,68 @@ function choisirSensExpression(rng: Rng, n: 2 | 3): QuestionDraft {
     answer,
     traps,
     hint: 'Oublie le sens mot à mot. Pense à la situation.',
-    steps: [DEF_EXPRESSION, signifie(e), `La bonne réponse est **${e.sens}**.`],
+    steps: [
+      `Lis en entier ${nommee(e)} « ${e.texte} ».`,
+      'Oublie le sens mot à mot et pense à la situation.',
+      signifie(e),
+      `Choisis donc **${e.sens}**.`,
+    ],
   };
 }
 
 function associerExpressions(rng: Rng, n: 3 | 5): QuestionDraft {
   const choisis = sansDoublon(rng, EXPRESSIONS, n, memeSens);
-  return associer(
+  return associerParBulles(
     rng,
     `Associe chaque groupe de mots (${choisis.map((e) => e.texte).join(' ; ')}) à son sens.`,
     choisis.map((e) => [e.texte, e.sens]),
     'Commence par celles que tu as déjà entendues.',
-    [DEF_EXPRESSION, ...choisis.map(signifie)],
+    LIRE_ENTIER,
   );
 }
 
 const trouee = (e: Expression) => e.texte.replace(e.trou, '___');
 
 function completer(rng: Rng, e: Expression, aide: boolean): QuestionDraft {
-  const accepted = e.trou === 'cœur' ? ['cœur', 'coeur'] : [e.trou];
   const pieges = pickN(
     rng,
     EXPRESSIONS.filter((x) => x.trou !== e.trou),
     2,
   ).map((x) => [x.trou, `« ${x.trou} » appartient à « ${x.texte} ».`] as const);
   const lettre = aide ? ` Le mot commence par « ${e.trou.charAt(0)} ».` : '';
-  return ecrire(accepted, pieges, {
+  return ecrire(e.trou === 'cœur' ? ['cœur', 'coeur'] : [e.trou], pieges, {
     prompt: `Complète : « ${trouee(e)} » veut dire : ${e.sens}.${lettre}`,
     hint: 'Récite le groupe de mots dans ta tête.',
-    steps: [DEF_EXPRESSION, signifie(e), `Le mot manquant est **${e.trou}**.`],
+    steps: [
+      `Lis le sens demandé : ${e.sens}.`,
+      'Essaie de réciter le groupe de mots en entier.',
+      signifie(e),
+      `Écris donc **${e.trou}**.`,
+    ],
   });
+}
+
+function phrasesImagees(rng: Rng): QuestionDraft {
+  const choisies = sansDoublon(rng, EXPRESSIONS, 4, memeSens);
+  const premiere = at(choisies, 0);
+  return parLignes(
+    rng,
+    {
+      prompt: 'Lis le texte. Pour chaque ligne, choisis le sens des mots entre guillemets.',
+      titre: 'Parler en images',
+      hint: 'La phrase autour t’aide à comprendre.',
+    },
+    choisies.map((e) => ({
+      texte: e.phrase,
+      bon: e.sens,
+      autres: autresSensExpression(rng, e, 3).map((o) => o.label),
+    })),
+    [
+      'Lis chaque phrase et oublie le sens mot à mot.',
+      `Commence par la ligne 1 : pense à « ${premiere.texte} ».`,
+      ...deuxParDeux(choisies.map((e) => e.sens)),
+    ],
+  );
 }
 
 function expressionDraft(rng: Rng, level: Level): QuestionDraft {
@@ -835,23 +966,9 @@ function expressionDraft(rng: Rng, level: Level): QuestionDraft {
     case 3:
       return completer(rng, rng.pick(EXPRESSIONS), true);
     case 4:
-      return rng.int(0, 1) === 0 ? completer(rng, rng.pick(EXPRESSIONS), false) : associerExpressions(rng, 5);
+      return rng.int(0, 1) === 0 ? completer(rng, rng.pick(SANS_LETTRE), false) : associerExpressions(rng, 5);
     default:
-      return texteAChoix(
-        rng,
-        {
-          prompt: 'Lis le texte. Pour chaque ligne, choisis le sens des mots entre guillemets.',
-          titre: 'Parler en images',
-          hint: 'La phrase autour t’aide à comprendre.',
-          etapes: [DEF_EXPRESSION],
-        },
-        sansDoublon(rng, EXPRESSIONS, 4, memeSens).map((e) => ({
-          texte: e.phrase,
-          bon: e.sens,
-          autres: autresSensExpression(rng, e, 2).map((o) => o.label),
-          pourquoi: signifie(e),
-        })),
-      );
+      return phrasesImagees(rng);
   }
 }
 
@@ -863,6 +980,7 @@ interface Notion {
   readonly memo: readonly string[];
   readonly factId: string;
   readonly faits: readonly string[];
+  readonly sens: Sens;
   readonly generate: Skill['generate'];
 }
 
@@ -870,7 +988,8 @@ const skill = (n: Notion): Skill => ({
   id: n.id,
   title: n.title,
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [n.sens],
   lesson: {
     memo: n.memo,
     source: programme(n.factId),
@@ -887,8 +1006,9 @@ export const FCM2_VOCABULAIRE: readonly Skill[] = [
     title: 'Les familles de mots',
     memo: [
       'Une **famille de mots** partage un **radical** : grand, grandir, agrandir.',
-      'Le radical peut changer un peu : fleur donne « floral ». Piège : « grange » ne vient pas de « grand » !',
+      'Le radical peut changer un peu : fleur donne « floral ».',
     ],
+    sens: SENS_VOCABULAIRE_CM2.familles,
     factId: 'v2-prog-relations',
     faits: [
       'v2-def-famille',
@@ -902,9 +1022,11 @@ export const FCM2_VOCABULAIRE: readonly Skill[] = [
     id: 'fcm2-prefixes',
     title: 'Les préfixes in-, im-, dé-, re-',
     memo: [
-      'Un **préfixe** se met devant : « re- » = de nouveau, « dé- » = l’action contraire.',
-      '« in- » dit « ne… pas ». Devant m, b ou p, il devient « im- » : impoli.',
+      'Un **préfixe** se met devant : dans « refaire », « re- » dit « de nouveau ».',
+      '« dé- » dit l’action contraire, et « in- » dit le contraire.',
+      'Devant m, b ou p, « in- » devient « im- ».',
     ],
+    sens: SENS_VOCABULAIRE_CM2.prefixes,
     factId: 'v2-prog-morphologie',
     faits: ['v2-def-prefixe', ...FAITS_PREFIXES, ...faitsDes(PREFIXES), ...faitsDes(FAUX_PREFIXES)],
     generate: prefixeDraft,
@@ -913,9 +1035,10 @@ export const FCM2_VOCABULAIRE: readonly Skill[] = [
     id: 'fcm2-suffixes',
     title: 'Les suffixes',
     memo: [
-      'Un **suffixe** se met derrière : cloche + « -ette » = clochette, une petite cloche.',
-      'Il peut changer la **classe grammaticale** : « doux » (adjectif) donne « doucement » (adverbe).',
+      'Un **suffixe** se met derrière : « fillette », c’est « fille » + « -ette ».',
+      'Il peut changer la **classe grammaticale** du mot.',
     ],
+    sens: SENS_VOCABULAIRE_CM2.suffixes,
     factId: 'v2-prog-morphologie',
     faits: ['v2-def-suffixe', ...faitsDes(SUFFIXES)],
     generate: suffixeDraft,
@@ -927,6 +1050,7 @@ export const FCM2_VOCABULAIRE: readonly Skill[] = [
       'Un **synonyme** a un sens proche, un **antonyme** un sens contraire : victoire, triomphe, défaite.',
       'Garde la même **classe grammaticale** : un nom avec un nom, un verbe avec un verbe.',
     ],
+    sens: SENS_VOCABULAIRE_CM2.paires,
     factId: 'v2-prog-relations',
     faits: ['v2-def-synonyme', 'v2-def-antonyme', ...FAITS_AUTRES_REPONSES, ...faitsDes(PAIRES)],
     generate: paireDraft,
@@ -938,6 +1062,7 @@ export const FCM2_VOCABULAIRE: readonly Skill[] = [
       'Un **mot générique** rassemble : « siège » pour chaise, banc, fauteuil.',
       'Les **mots particuliers** sont précis. Astuce : « une chaise est une sorte de siège ».',
     ],
+    sens: SENS_VOCABULAIRE_CM2.generique,
     factId: 'v2-prog-generique',
     faits: ['v2-prog-relations', ...faitsDes(GROUPES.flatMap((g) => g.particuliers))],
     generate: generiqueDraft,
@@ -949,6 +1074,7 @@ export const FCM2_VOCABULAIRE: readonly Skill[] = [
       'Une **expression** fait image : « poser un lapin », c’est ne pas venir à un rendez-vous.',
       'Une **locution** agit comme un seul mot : « tout à coup » veut dire « soudain ».',
     ],
+    sens: SENS_VOCABULAIRE_CM2.expressions,
     factId: 'v2-prog-expressions',
     faits: ['v2-def-expression', 'v2-def-locution', ...faitsDes(EXPRESSIONS)],
     generate: expressionDraft,

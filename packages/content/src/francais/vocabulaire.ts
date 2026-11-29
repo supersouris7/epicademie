@@ -132,7 +132,7 @@ const debut = (mot: string) => `Il commence par « ${DEBUTS[mot] ?? mot.charAt(0
 const enPaires = (paires: readonly (readonly [string, string])[]) =>
   `Associe : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`;
 /** Association du CM1 : réponse de `associer`, explication écrite pour la notion. */
-const relier = (
+export const relier = (
   rng: Rng,
   prompt: string,
   paires: readonly (readonly [string, string])[],
@@ -140,7 +140,7 @@ const relier = (
   steps: readonly Rich[],
 ): QuestionDraft => ({ ...associer(rng, prompt, paires, hint, []), steps });
 /** Texte à choisir ligne par ligne : réponse de `texteAChoix`, explication écrite pour la notion. */
-const parLignes = (
+export const parLignes = (
   rng: Rng,
   entete: { prompt: string; titre: string; hint: string },
   lignes: readonly Omit<LigneAChoix, 'pourquoi'>[],
@@ -153,9 +153,9 @@ const parLignes = (
   ),
   steps,
 });
-const dansLOrdre = (reponses: readonly string[]) => `Choisis dans l’ordre : **${reponses.join(' ; ')}**.`;
+export const dansLOrdre = (reponses: readonly string[]) => `Choisis dans l’ordre : **${reponses.join(' ; ')}**.`;
 /** Réponses longues : deux lignes par bulle. */
-const deuxParDeux = (reponses: readonly string[]) => [
+export const deuxParDeux = (reponses: readonly string[]) => [
   `Choisis aux lignes 1 et 2 : **${reponses.slice(0, 2).join(' ; ')}**.`,
   `Choisis aux lignes 3 et 4 : **${reponses.slice(2).join(' ; ')}**.`,
 ];
