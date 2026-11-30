@@ -4,6 +4,5 @@
 export * from './Chapters.tsx';
 export * from './Notions.tsx';
 export * from './TrainingPlay.tsx';
-export * from './TrainingShortcuts.tsx';
 export * from './api.ts';
 export * from './GameRecap.tsx';

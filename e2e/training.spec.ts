@@ -16,11 +16,8 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await expect(page.getByText('Entraîne-toi, gagne des médailles et des coffres !')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toBeVisible();
   await expect(page.getByRole('note')).toContainText(/Chaque nouvelle médaille t’offre un coffre/);
-  // « Surprends-moi » : 2 touches depuis l'accueil, et la partie est lancée.
-  await page.getByRole('button', { name: /Surprends-moi/ }).click();
-  await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
-  await quitFromPause(page, 'Quitter la série');
-  await page.getByRole('button', { name: /Entraînement/ }).click();
+  // On choisit sa matière : aucun raccourci au-dessus.
+  await expect(page.getByRole('button', { name: /Surprends-moi|Révisions du jour/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await expect(page.getByRole('heading', { name: /Entraînement · Maths/ })).toBeVisible();
   // On peut s'entraîner sur le programme d'une autre classe ; la sienne (5e) est cochée par défaut.
