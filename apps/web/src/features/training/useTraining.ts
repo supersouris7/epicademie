@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { check, getChapter, getChapterOfSkill, getSkill, maxLevelOf, type Response } from '@epicademie/content';
+import { check, getChapter, getSkill, maxLevelOf, type Response } from '@epicademie/content';
 import {
   EPREUVE_LENGTH,
   isFinished,
@@ -49,9 +49,9 @@ export interface TrainingSetup {
   readonly chapterId: string;
   /** Notions de la série (une seule, ou tout le chapitre). */
   readonly skills: readonly string[];
-  /** Progression du joueur par notion (niveau de départ, notions à revoir, dernière pratique). */
+  /** Progression du joueur par notion (niveau de départ, échéances, dernière pratique). */
   readonly states: ReadonlyMap<string, SkillProgress>;
-  /** Page où revenir en quittant la série (liste des notions, ou matière pour les révisions). */
+  /** Page où revenir en quittant la série (liste des notions). */
   readonly exitTo: string;
   /** Épreuve du chapitre : série mélangée plus longue, validée côté serveur à 80 %. */
   readonly epreuve?: boolean;
@@ -62,10 +62,8 @@ export function useTraining(
   notify: (message: string) => void,
 ) {
   const qc = useQueryClient();
-  const chapter = getChapter(chapterId);
   const today = localToday();
-  // Révisions : plusieurs chapitres ; la matière est celle de la 1re notion.
-  const subject = (chapter ?? getChapterOfSkill(skills[0] ?? ''))?.subject ?? 'maths';
+  const subject = getChapter(chapterId)?.subject ?? 'maths';
   // Dernier jour de pratique de chaque notion : le moteur espace les répétitions.
   const lastPracticed = useMemo(() => new Map([...states.values()].map((s) => [s.skillId, s.lastPracticed])), [states]);
   const reducer = useMemo(() => createTrainingReducer((moment) => heroSays(profile.hero, moment)), [profile.hero]);
@@ -135,7 +133,6 @@ export function useTraining(
     startSession({
       profileId: profile.id,
       mode: 'entrainement',
-      // Révisions : plusieurs chapitres ; la matière est celle de la 1re notion.
       subject,
       chapterId,
       skillId: !epreuve && skills.length === 1 ? (skills[0] ?? null) : null,
@@ -252,7 +249,7 @@ export function useTraining(
     if (epreuve && state.answered) void advance.current(true);
   }, [epreuve, state.answered]);
 
-  /** « Je n'ai pas compris » : signalé une fois par notion (la notion repassera à revoir). */
+  /** « Je n'ai pas compris » : signalé une fois par notion (la notion sera reprise plus tôt). */
   const reportConfused = () => {
     const { current, sessionId } = latest.current;
     if (!current || !sessionId) return;

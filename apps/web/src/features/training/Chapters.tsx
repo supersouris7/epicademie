@@ -5,7 +5,6 @@ import { gradeInfo, SUBJECTS, subjectLabel, type Profile } from '@epicademie/sha
 import { useSkills } from './api.ts';
 import { GradeTabs } from '../../shared/ui/GradeTabs.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
-import { localToday } from '../../shared/lib/dates.ts';
 import { useGradeChoice } from '../../shared/lib/grades.ts';
 import { chapterProgress, suggestChapter } from '../../shared/lib/progress.ts';
 import { useEntrance } from '../../shared/lib/entrance.ts';
@@ -29,8 +28,7 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
   const [toast, showToast] = useToast(3000);
   if (!info || chapters.length === 0) return <Navigate to="/jouer/entrainement" replace />;
   const states = new Map((data ?? []).map((s) => [s.skillId, s]));
-  const today = localToday();
-  const suggestion = suggestChapter(chapters, states, today);
+  const suggestion = suggestChapter(chapters, states);
   const why = suggestion?.why ?? '';
   return (
     <PageShell title={`Entraînement · ${subjectLabel(info.id, grade)}`} back="/jouer/entrainement">
@@ -58,7 +56,6 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
           const p = chapterProgress(
             c.skills.map((s) => s.id),
             states,
-            today,
           );
           return (
             <motion.li
@@ -66,7 +63,6 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
               initial={enter ? { y: 20, opacity: 0 } : false}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: i * 0.03 }}
-              className="relative"
             >
               <button
                 type="button"
@@ -84,14 +80,6 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
                   <span className="bg-success block h-full" style={{ width: `${(p.acquired / p.total) * 100}%` }} />
                 </span>
               </button>
-              {p.due > 0 && (
-                <span
-                  className="cartoon bg-danger font-display absolute -top-3 -right-2 px-2 text-base text-white"
-                  style={{ borderRadius: '9999px' }}
-                >
-                  {p.due} à revoir
-                </span>
-              )}
             </motion.li>
           );
         })}

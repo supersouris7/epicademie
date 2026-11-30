@@ -11,14 +11,13 @@ import { useEntrance } from '../lib/entrance.ts';
 interface ModeTileProps {
   readonly mode: ModeInfo;
   readonly index?: number;
-  readonly badge?: number;
   /** Mode pas encore débloqué : ce qu'affiche la tuile et ce qu'annonce le lecteur d'écran. */
   readonly lock?: { readonly label: string; readonly content: ReactNode };
   readonly onClick: () => void;
 }
 
-/** Tuile d'un mode de jeu (accueil) : illustration, nom, badge « À venir » ou nouveauté. */
-export function ModeTile({ mode, index = 0, badge, lock, onClick }: ModeTileProps) {
+/** Tuile d'un mode de jeu (accueil) : illustration, nom, badge « À venir ». */
+export function ModeTile({ mode, index = 0, lock, onClick }: ModeTileProps) {
   const enter = useEntrance();
   const label = mode.available ? lock && `${mode.name} : ${lock.label}` : `${mode.name}, à venir`;
   return (
@@ -48,15 +47,6 @@ export function ModeTile({ mode, index = 0, badge, lock, onClick }: ModeTileProp
         </span>
       </button>
       {!mode.available && <SoonBadge />}
-      {badge !== undefined && badge > 0 && (
-        <span
-          className="cartoon bg-danger font-display absolute -top-3 -right-2 flex h-10 min-w-10 items-center justify-center px-2 text-lg text-white"
-          style={{ borderRadius: '9999px' }}
-          aria-label={`${badge} à revoir`}
-        >
-          {badge}
-        </span>
-      )}
     </motion.li>
   );
 }

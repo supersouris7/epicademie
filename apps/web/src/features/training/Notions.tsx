@@ -7,7 +7,6 @@ import { useDisabledSkills, useSkills } from './api.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { medal } from '@epicademie/engine';
-import { localToday } from '../../shared/lib/dates.ts';
 import { masteryOf } from '../../shared/lib/progress.ts';
 import { EPREUVE_SKILL } from './epreuve.ts';
 import { useEntrance } from '../../shared/lib/entrance.ts';
@@ -24,7 +23,6 @@ export function Notions({ profile }: { readonly profile: Profile }) {
   const { data: disabled } = useDisabledSkills();
   if (chapter?.subject !== subject) return <Navigate to={`/jouer/entrainement/${subject}`} replace />;
   const states = new Map((data ?? []).map((s) => [s.skillId, s]));
-  const today = localToday();
   const open = (skillId: string) => void navigate(skillPath({ chapterId: chapter.id, skillId }));
   return (
     <PageShell title={chapter.title} back={`/jouer/entrainement/${subject}?classe=${chapter.grade}`}>
@@ -34,7 +32,6 @@ export function Notions({ profile }: { readonly profile: Profile }) {
         {chapter.skills.map((s, i) => {
           const st = states.get(s.id);
           const m = masteryOf(st, profile.gender);
-          const due = st?.due != null && st.due <= today;
           const off = disabled?.has(s.id) === true;
           return (
             <motion.li
@@ -64,11 +61,7 @@ export function Notions({ profile }: { readonly profile: Profile }) {
                   </span>
                   <NextChest best={st?.best ?? 0} />
                 </span>
-                {off ? (
-                  <span className="bg-surface-2 rounded-full px-3 py-1 text-sm font-bold">en maintenance</span>
-                ) : (
-                  due && <span className="bg-danger rounded-full px-3 py-1 text-sm font-bold text-white">à revoir</span>
-                )}
+                {off && <span className="bg-surface-2 rounded-full px-3 py-1 text-sm font-bold">en maintenance</span>}
               </button>
             </motion.li>
           );

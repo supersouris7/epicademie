@@ -5,8 +5,8 @@ import { isDue, type SkillState, daysBetween } from './srs.ts';
 /**
  * Moteur adaptatif de l'entraînement (docs/adr/0017-moteur-adaptatif.md) : déterministe,
  * sans IA, testé règle par règle. Il lit l'état de chaque notion (répétition espacée et
- * dernières premières réponses), puis choisit le niveau de départ, la notion suivante et les
- * révisions recommandées. Le nombre de questions d'une série ne change pas.
+ * dernières premières réponses), puis choisit le niveau de départ et la notion suivante.
+ * Le nombre de questions d'une série ne change pas.
  *
  * Les premières réponses de l'entraînement sont données sans aide (l'indice n'arrive qu'au
  * second essai, qui n'entre pas dans `recent`) : l'état calculé ici est celui du suivi.
@@ -72,37 +72,4 @@ export function skillWeight(state: SkillState | undefined, today: string, lastPr
     w = Math.max(0.5, w / 2);
   }
   return w;
-}
-
-/** Révision recommandée : notion déjà étudiée, avec sa priorité. */
-export interface ReviewSuggestion {
-  readonly skillId: string;
-  readonly status: SkillStatus;
-  /** Plus grand = plus urgent (retard en jours et fragilité). */
-  readonly priority: number;
-  readonly due: string | null;
-}
-
-/**
- * Révisions du jour : notions déjà étudiées dont la révision est due, et notions « à
- * travailler » pas revues depuis au moins un jour. Priorité = jours de retard + fragilité ;
- * jamais de pénalité liée aux jours sans connexion (le retard ne fait que remonter la notion).
- */
-export function recommendedReviews(
-  states: Iterable<SkillState>,
-  today: string,
-  { limit = 5, lastPracticed = new Map<string, string | null>() } = {},
-): ReviewSuggestion[] {
-  const out: ReviewSuggestion[] = [];
-  for (const s of states) {
-    if (s.recent.length === 0) continue;
-    const status = planningStatus(s);
-    const due = s.due !== null && s.due <= today && s.stage > 0;
-    const last = lastPracticed.get(s.skillId);
-    const weak = status === 'a-travailler' && last !== today;
-    if (!due && !weak) continue;
-    const late = s.due ? Math.max(0, daysBetween(s.due, today)) : 0;
-    out.push({ skillId: s.skillId, status, due: s.due, priority: late + 2 * STATUS_WEIGHT[status] });
-  }
-  return out.sort((a, b) => b.priority - a.priority || a.skillId.localeCompare(b.skillId)).slice(0, limit);
 }

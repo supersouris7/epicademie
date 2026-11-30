@@ -33,7 +33,7 @@ export const ResponseSchema = z.discriminatedUnion('kind', [
 /** Borne d'un score de défi (record repris de l'appareil). */
 export const MAX_DEFI_POINTS = 1_000_000;
 
-/** « Chapitre » des séries de révision : leurs notions viennent de plusieurs chapitres, voire matières. */
+/** « Chapitre » des anciennes séries de révision (historique) : notions de plusieurs chapitres, voire matières. */
 export const REVIEW_CHAPTER = 'revisions';
 
 export const SessionCreateSchema = z.object({
