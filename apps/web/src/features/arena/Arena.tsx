@@ -331,7 +331,7 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
           </section>
           {myTurn ? (
             <section
-              className={`side:h-[min(100%,520px)]! side:self-center flex ${dockSize(question)} min-h-0 min-w-0 flex-col`}
+              className={`side:h-[min(100%,520px)]! side:self-center flex ${dockSize()} min-h-0 min-w-0 flex-col`}
             >
               <QuestionTools
                 key={`${q.seed}-${arena.turn}`}

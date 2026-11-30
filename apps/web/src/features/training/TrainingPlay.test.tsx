@@ -8,8 +8,8 @@ import { passDelay } from '../../testing/passDelay.ts';
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
 const PATH = '/partie/entrainement/m5-calcul/m5-tables';
-/** Touche de validation : « OK », ou « ? » (« Je ne sais pas : un indice ») tant que rien n'est saisi. */
-const ANSWER_KEY = /^(OK|Je ne sais pas : un indice)$/;
+/** Touche de validation : « OK » (grisée tant que rien n'est saisi). */
+const ANSWER_KEY = 'OK';
 
 /** Saisit un nombre au pavé et valide. */
 async function answer(user: ReturnType<typeof renderApp>['user'], text: string) {
@@ -116,8 +116,13 @@ describe('partie d’entraînement', () => {
     expect(bubble()).not.toBeNull();
     await user.keyboard('{Escape}');
     expect(bubble()).toBeNull();
-    // « ? » : la même action, la bulle revient sans rien consommer.
-    await user.click(screen.getByRole('button', { name: 'Je ne sais pas : un indice' }));
+    // L'Indice est un équipement du HUD ; le bouton OK ne donne plus d'indice.
+    expect(screen.queryByRole('button', { name: /Je ne sais pas/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'OK' })).toBeDisabled();
+    await user.keyboard('?');
+    expect(bubble()).toBeNull();
+    const equipment = document.querySelector<HTMLElement>('[data-hud] [aria-label="Objets équipés"]')!;
+    await user.click(within(equipment).getByRole('button', { name: 'Revoir l’indice' }));
     expect(bubble()).not.toBeNull();
     expect(hints()).toHaveLength(1);
     await user.click(screen.getByRole('button', { name: 'Utiliser un autre Indice, il t’en reste 2' }));
@@ -142,7 +147,7 @@ describe('partie d’entraînement', () => {
     await screen.findByRole('button', { name: 'OK' });
     expect(screen.getByText(/Pas d’aide pendant l’épreuve/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Indice/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Je ne sais pas : un indice' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Je ne sais pas/ })).not.toBeInTheDocument();
     // Répond (quel que soit le type de question tiré au pavé) : on passe à la suite sans correction.
     await user.keyboard('-1{Enter}');
     await waitFor(() => expect(server.calls.filter((c) => c.path.endsWith('/answers'))).toHaveLength(1));

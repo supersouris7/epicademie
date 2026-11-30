@@ -229,9 +229,7 @@ export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
             </h1>
             {generated.figure && <Figure figure={generated.figure} maxHeight="var(--figure-max)" />}
           </section>
-          <section
-            className={`side:h-[min(100%,520px)]! side:self-center flex ${dockSize(generated)} min-h-0 min-w-0 flex-col`}
-          >
+          <section className={`side:h-[min(100%,520px)]! side:self-center flex ${dockSize()} min-h-0 min-w-0 flex-col`}>
             <QuestionTools
               key={`${current.skillId}-${current.seed}`}
               question={generated}

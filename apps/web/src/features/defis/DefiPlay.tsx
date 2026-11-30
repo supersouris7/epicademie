@@ -157,7 +157,7 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
               {d.question.figure && <Figure figure={d.question.figure} maxHeight="var(--figure-max)" />}
             </section>
             <section
-              className={`side:h-[min(100%,520px)]! side:self-center flex ${dockSize(d.question)} min-h-0 min-w-0 flex-col`}
+              className={`side:h-[min(100%,520px)]! side:self-center flex ${dockSize()} min-h-0 min-w-0 flex-col`}
             >
               <QuestionTools
                 key={`${d.question.skillId}-${d.question.seed}`}

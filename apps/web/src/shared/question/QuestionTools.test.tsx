@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHAPTERS, generate, getAnySkill, getSkill, type Question } from '@epicademie/content';
+import { PHONE_PORTRAIT_QUERY } from './usePhonePortrait.ts';
 import { QuestionTools } from './QuestionTools.tsx';
 
 /**
@@ -188,5 +189,92 @@ describe('outils de réponse', () => {
     expect(options[0]).toBeDisabled();
     await userEvent.setup().click(options[1]!);
     expect(onSubmit).toHaveBeenCalledWith({ kind: 'choice', index: 1 });
+  });
+});
+
+describe('téléphone : barre d’outils, un seul outil ouvert', () => {
+  beforeEach(() =>
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === PHONE_PORTRAIT_QUERY,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    })),
+  );
+
+  const tab = (name: string) => screen.getByRole('tab', { name });
+  const opened = () => screen.queryAllByRole('tab', { selected: true }).map((t) => t.getAttribute('aria-label'));
+  const keypad = () => screen.queryByRole('button', { name: '7' });
+
+  it('au repos : saisie repliée ; l’icône Réponse l’ouvre et la referme', async () => {
+    const { user } = tools(generate('m5-disque', 1, 1));
+    expect(opened()).toEqual([]);
+    expect(keypad()).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'OK' })).not.toBeInTheDocument();
+    await user.click(tab('Répondre'));
+    expect(opened()).toEqual(['Répondre']);
+    expect(keypad()).toBeInTheDocument();
+    await user.click(tab('Répondre'));
+    expect(opened()).toEqual([]);
+    expect(keypad()).not.toBeInTheDocument();
+  });
+
+  it('le champ ouvre le pavé ; la saisie est gardée quand il se replie', async () => {
+    const { user, onSubmit } = tools(generate('m5-tables', 1, 1));
+    await user.click(screen.getByRole('button', { name: 'Ta réponse : toucher pour répondre' }));
+    await user.click(screen.getByRole('button', { name: '4' }));
+    await user.click(tab('Brouillon'));
+    expect(opened()).toEqual(['Brouillon']);
+    expect(keypad()?.closest('.hidden')).not.toBeNull();
+    await user.click(tab('Brouillon'));
+    await user.click(screen.getByRole('button', { name: 'Ta réponse : 4' }));
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'number', text: '4' });
+  });
+
+  it('un seul outil à la fois ; envoyer un résultat referme la calculatrice', async () => {
+    const { user } = tools(generate('m5-disque', 1, 1));
+    await user.click(tab('Brouillon'));
+    await user.click(tab('Calculatrice'));
+    expect(opened()).toEqual(['Calculatrice']);
+    expect(screen.queryByRole('img', { name: /Zone de brouillon/ })).not.toBeInTheDocument();
+    for (const name of ['2', '×', '3', '=']) await user.click(screen.getAllByRole('button', { name }).at(-1)!);
+    await user.click(screen.getByRole('button', { name: /Envoyer 6 dans ma réponse/ }));
+    expect(opened()).toEqual([]);
+    expect(screen.queryByRole('button', { name: /Envoyer/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ta réponse : 6' })).toBeInTheDocument();
+  });
+
+  it('QCM : les choix restent affichés, outil ouvert compris ; pas d’icône Réponse', async () => {
+    const q = find((x) => x.answer.kind === 'choice' && /\d/.test(x.prompt) && x.skillId.startsWith('m'));
+    const { user, onSubmit } = tools(q);
+    expect(screen.queryByRole('tab', { name: 'Répondre' })).not.toBeInTheDocument();
+    const choices = () => within(screen.getByRole('tabpanel')).getAllByRole('button');
+    const first = choices()[0]!;
+    await user.click(tab('Brouillon'));
+    expect(first).toBeVisible();
+    expect(screen.getByRole('img', { name: /Zone de brouillon/ })).toBeInTheDocument();
+    await user.click(first);
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'choice', index: 0 });
+  });
+
+  it('QCM sans outil de calcul : aucune barre', () => {
+    tools(find((x) => x.answer.kind === 'choice' && x.skillId.startsWith('a')));
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+  });
+
+  it('réponse écrite : clavier replié, icône Réponse seule', async () => {
+    const { user } = tools(find((x) => x.answer.kind === 'text' && x.skillId.startsWith('a')));
+    expect(screen.queryByRole('group', { name: 'Clavier' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('tab')).toHaveLength(1);
+    await user.click(tab('Répondre'));
+    expect(screen.getByRole('group', { name: 'Clavier' })).toBeInTheDocument();
+  });
+
+  it('fraction repliée : ce qui est saisi reste affiché', async () => {
+    const { user } = tools(find((x) => x.answer.kind === 'fraction'));
+    await user.click(tab('Répondre'));
+    await user.keyboard('3');
+    await user.click(tab('Répondre'));
+    expect(screen.getByRole('button', { name: 'Ta réponse : 3 / ?' })).toBeInTheDocument();
   });
 });

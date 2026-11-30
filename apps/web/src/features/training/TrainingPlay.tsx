@@ -20,6 +20,8 @@ import { Results } from './TrainingResults.tsx';
 import { TrainingQuestion } from './TrainingQuestion.tsx';
 import { EPREUVE_SKILL } from './epreuve.ts';
 import { useTraining, type TrainingSetup } from './useTraining.ts';
+import { useTrainingHint } from './useTrainingHint.ts';
+import { HintButton } from '../../shared/question/HintAid.tsx';
 import { useBilling, useChapterAccess } from '../parent/index.ts';
 import { ALL_SUBJECTS, dueReviews } from './picks.ts';
 
@@ -101,6 +103,7 @@ function Game(setup: TrainingSetup) {
   const [memo, setMemo] = useState(false);
   const [paused, setPaused] = useState(false);
   const { state: s, ...act } = useTraining(setup, showToast);
+  const hint = useTrainingHint(s, act.askHint);
 
   const pause = () => setPaused(true);
   // Sorties : la partie est remplacée dans l'historique (« précédent » ne la relance pas).
@@ -140,7 +143,17 @@ function Game(setup: TrainingSetup) {
   const skill = s.current ? getSkill(s.current.plan.skillId) : undefined;
   return (
     <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-3 px-3 pt-3 pb-3 sm:px-4">
-      <GameHud onPause={pause} report={s.current && <ReportButton question={s.current.question} />}>
+      <GameHud
+        onPause={pause}
+        equipment={
+          hint.control && (
+            <div className="flex gap-1.5" aria-label="Objets équipés">
+              <HintButton control={hint.control} />
+            </div>
+          )
+        }
+        report={s.current && <ReportButton question={s.current.question} />}
+      >
         <header className="flex min-h-14 shrink-0 items-center gap-3">
           <HeroBubble hero={profile.hero} face={s.hero.face} text={s.hero.text} nonce={s.hero.nonce} />
           <ProgressBar
@@ -167,7 +180,7 @@ function Game(setup: TrainingSetup) {
         onPick={act.pick}
         onSubmit={act.submit}
         onNext={act.next}
-        onHint={act.askHint}
+        bubble={hint.bubble}
         onMemo={() => {
           setMemo(true);
           act.reportConfused();

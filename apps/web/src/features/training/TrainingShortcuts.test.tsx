@@ -78,7 +78,7 @@ describe('écran Entraînement', () => {
 
   it('révisions : le bilan reste affiché quand plus rien n’est à revoir', { timeout: 90_000 }, async () => {
     const { user, server } = renderApp('/partie/entrainement/revisions/toutes', { skills: [due('m5-tables')] });
-    const key = /^(OK|Je ne sais pas : un indice)$/;
+    const key = 'OK';
     await screen.findByRole('button', { name: key });
     // Après la partie, la notion n'est plus à revoir.
     server.override('listSkills', () => []);

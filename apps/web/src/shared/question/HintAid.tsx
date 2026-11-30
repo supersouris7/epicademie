@@ -6,11 +6,11 @@ import { Questy } from '../ui/mascot/Questy.tsx';
 import { MathText } from './MathText.tsx';
 
 /**
- * Bouton et bulle de l'objet Indice (le déroulé est dans `useHintAid`).
+ * Équipement et bulle de l'objet Indice (le déroulé est dans `useHintAid`).
  *
- * L'aide par l'objet Indice (docs/adr/0043-aide-par-objet.md) : un bouton (objet + quantité) dans la
- * barre d'outils et une bulle de Questy posée sur la zone de réponse, jamais sur l'énoncé. Un
- * toucher utilise l'objet ; la bulle se ferme et se rouvre sans rien utiliser de plus.
+ * L'aide par l'objet Indice (docs/adr/0043-aide-par-objet.md) : un objet parmi les équipements du
+ * HUD et une bulle de Questy posée sur la zone de réponse, jamais sur l'énoncé. Un toucher utilise
+ * l'objet ; la bulle se ferme et se rouvre sans rien utiliser de plus.
  */
 export interface HintAid {
   /** Objets Indice disponibles (sac à l'Entraînement, équipement au Mode Histoire). */
@@ -24,29 +24,28 @@ export interface HintAid {
   readonly onUse: () => void;
 }
 
-export function HintButton({
-  aid,
-  hasText,
-  open,
-  onPress,
-}: {
-  readonly aid: HintAid;
-  readonly hasText: boolean;
-  readonly open: boolean;
-  readonly onPress: () => void;
-}) {
-  const empty = !hasText && aid.count <= 0;
-  const use = `Utiliser un Indice, il t’en reste ${aid.count}`;
-  const label = hasText ? (open ? 'Fermer l’indice' : 'Revoir l’indice') : empty ? 'Indice : tu n’en as plus' : use;
+/** Ce que l'équipement du HUD affiche et fait. */
+export interface HintControl {
+  readonly count: number;
+  /** Plus d'objet et rien à relire. */
+  readonly empty: boolean;
+  /** Un indice a déjà été pris pour la question. */
+  readonly taken: boolean;
+  readonly label: string;
+  readonly press: () => void;
+}
+
+/** Indice du sac, dans les équipements du HUD (objet et quantité). */
+export function HintButton({ control }: { readonly control: HintControl }) {
   return (
     <button
       type="button"
-      onClick={onPress}
-      aria-label={label}
-      className={`cartoon cartoon-press bg-surface-2 font-display flex h-12 min-w-16 shrink-0 items-center justify-center gap-1 px-2 text-base [@media(max-height:500px)]:h-10 ${empty ? 'opacity-45' : ''}`}
+      onClick={control.press}
+      aria-label={control.label}
+      className={`cartoon cartoon-press bg-surface-2 font-display flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 px-2 text-base ${control.empty ? 'opacity-45' : ''}`}
     >
-      <GameIcon id={ITEM_ICONS.indice} size="xs" />
-      <span aria-hidden>×{aid.count}</span>
+      <GameIcon id={ITEM_ICONS.indice} size="sm" />
+      <span aria-hidden>×{control.count}</span>
     </button>
   );
 }

@@ -167,7 +167,12 @@ describe('combat de boss', () => {
     const { user, server } = renderApp(PATH, { fakeTimers: true, inventory: { bouclier: 0, soin: 0, indice: 2 } });
     server.overview.equipped = ['indice', 'indice'];
     await skipIntro(user);
-    await user.click(screen.getByRole('button', { name: USE(2) }));
+    // Équipement du HUD, pas dans la zone de réponse.
+    const equipment = () => within(document.querySelector<HTMLElement>('[data-hud] [aria-label="Objets équipés"]')!);
+    expect(
+      within(screen.getByRole('region', { name: 'Réponse et outils' })).queryByRole('button', { name: /Indice/ }),
+    ).not.toBeInTheDocument();
+    await user.click(equipment().getAllByRole('button', { name: USE(2) })[0]!);
     expect(await screen.findByText('Indice :')).toBeInTheDocument();
     const bubble = document.querySelector<HTMLElement>('[data-hint-bubble]');
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
@@ -186,12 +191,22 @@ describe('combat de boss', () => {
     expect(interfaceText()).not.toMatch(/XP|moitié|coût|restant|moins forte|diamant/i);
   });
 
-  it('sans Indice équipé : même avec un stock, rien n’est consommé et Questy le dit', async () => {
+  it('dernier Indice pris : sa case permet de le relire, sans rien consommer', async () => {
+    const { user, server } = renderApp(PATH, { fakeTimers: true, inventory: { bouclier: 0, soin: 0, indice: 1 } });
+    server.overview.equipped = ['indice'];
+    await skipIntro(user);
+    await user.click(screen.getByRole('button', { name: USE(1) }));
+    expect(await screen.findByText('Indice :')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Fermer' }));
+    await user.click(screen.getByRole('button', { name: 'Revoir l’indice' }));
+    expect(screen.getByText('Indice :')).toBeInTheDocument();
+    expect(items(server)).toHaveLength(1);
+  });
+
+  it('sans Indice équipé : même avec un stock, aucune aide à toucher', async () => {
     const { user, server } = renderApp(PATH, { fakeTimers: true, inventory: { bouclier: 0, soin: 0, indice: 3 } });
     await skipIntro(user);
-    await user.click(screen.getByRole('button', { name: 'Indice : tu n’en as plus' }));
-    expect(screen.getByText(/Plus d’Indice équipé/)).toBeInTheDocument();
-    expect(screen.queryByText('Indice :')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Indice|Je ne sais pas/ })).not.toBeInTheDocument();
     expect(items(server)).toHaveLength(0);
   });
 

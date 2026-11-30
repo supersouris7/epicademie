@@ -72,3 +72,8 @@ export function choiceColumns(options: readonly string[]): string {
   const longest = Math.max(0, ...options.flatMap((o) => o.split(/\s+/).map((word) => word.length)));
   return `repeat(auto-fit, minmax(min(100%, max(calc(50% - 0.375rem), calc(${longest}ch + 2.5rem))), 1fr))`;
 }
+
+export type TypedAnswer = Extract<Question['answer'], { kind: 'number' | 'fraction' | 'text' }>;
+
+/** Réponse à saisir (pavé ou clavier) : repliable sur téléphone. Les choix, eux, restent affichés. */
+export const isTyped = (a: Question['answer']): a is TypedAnswer => ['number', 'fraction', 'text'].includes(a.kind);
