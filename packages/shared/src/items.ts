@@ -31,13 +31,15 @@ export const ITEM_INFO: Record<ItemId, { readonly name: string; readonly effect:
 };
 
 /**
- * Coffre d'équipement : après une série d'entraînement entièrement juste, ou après une victoire
- * contre un boss. Quatre raretés, de la moins à la plus précieuse.
+ * Coffre d'équipement : pour une nouvelle médaille de notion, après une victoire contre un boss,
+ * un record de défi… Quatre raretés, de la moins à la plus précieuse.
  */
 export const CHEST_RARITIES = ['commun', 'rare', 'epique', 'legendaire'] as const;
 export type ChestRarity = (typeof CHEST_RARITIES)[number];
 export const ChestSchema = z.object({
   rarity: z.enum(CHEST_RARITIES),
+  /** Coffre de médaille de l'Entraînement : la médaille qu'il récompense. */
+  medal: z.enum(['bronze', 'argent', 'or', 'diamant']).optional(),
   items: PartialInventorySchema,
   coins: count,
   rubies: count,

@@ -54,9 +54,9 @@ export function medalMessage(
   if (s.bestAfter >= 6)
     return s.bestBefore >= 6 ? 'Toujours en diamant : bravo !' : `Médaille de diamant ! ${unaidedMessage(gender)} !`;
   if (s.bestAfter === 5)
-    return `${s.bestBefore >= 5 ? 'Toujours en or : bravo !' : 'Médaille d’or : notion réussie !'} Pour le diamant : réussis tout du premier coup, sans aucun indice !`;
+    return `${s.bestBefore >= 5 ? 'Toujours en or : bravo !' : 'Médaille d’or : notion réussie !'} Le Diamant t’attend : tout seul, du premier coup !`;
   if (s.answered < 4) return 'Fais une série complète sur cette notion pour gagner sa médaille.';
-  if (s.bestAfter === 4) return 'Argent, bravo ! Pour l’or : réussis tout, avec 1 question aidée au maximum.';
+  if (s.bestAfter === 4) return 'Argent, bravo ! L’or t’attend : trouve tout, presque sans aide.';
   if (s.bestAfter === 3) return 'Bronze : encore deux questions à réussir pour l’or !';
   return `Pas encore de médaille : réessaie ${when ? `dès ${when}` : 'bientôt'}, ça vient !`;
 }

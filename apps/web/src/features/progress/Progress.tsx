@@ -209,10 +209,10 @@ function MedalLegend() {
     <div className="text-muted text-sm font-bold">
       <p>Ta médaille sur une notion, c’est ta meilleure série :</p>
       <ul className="list-disc pl-5" aria-label="Légende des médailles">
-        <li>Diamant : tout réussi du premier coup, sans aucun indice</li>
-        <li>Or : tout réussi, avec 1 question aidée au maximum (notion acquise)</li>
-        <li>Argent : encore 1 question à réussir, ou plus d’une question avec indice</li>
-        <li>Bronze : il t’en reste 2</li>
+        <li>Diamant : tout trouvé seul, du premier coup</li>
+        <li>Or : tout trouvé, presque sans aide (notion acquise)</li>
+        <li>Argent : presque tout trouvé, ou trouvé avec de l’aide</li>
+        <li>Bronze : il reste deux questions à trouver</li>
       </ul>
       <p>Une médaille gagnée reste à toi.</p>
     </div>

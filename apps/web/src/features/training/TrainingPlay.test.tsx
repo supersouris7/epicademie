@@ -247,6 +247,7 @@ describe('fin de séance : sens et « Je me sens capable ? »', () => {
         levelBefore: 1,
         levelAfter: 1,
         chest: null,
+        chests: [],
         skills: ['m6-rang', 'm6-arrondir'].map((skillId, i) => ({
           skillId,
           answered: 4,

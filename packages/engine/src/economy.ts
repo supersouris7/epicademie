@@ -1,4 +1,4 @@
-import type { ChestRarity } from '@epicademie/shared';
+import type { BossMedal, ChestRarity } from '@epicademie/shared';
 
 /**
  * Paramètres d'équilibrage de l'économie, réunis ici (docs/adr/0019-economie.md) : un seul
@@ -18,20 +18,24 @@ export const ECONOMY = {
       epique: { items: 2, coins: 40, rubies: 1 },
       legendaire: { items: 3, coins: 80, rubies: 2 },
     } satisfies Record<ChestRarity, { items: number; coins: number; rubies: number }>,
-    /** Tirage de rareté (entraînement) : 55 % commun, 30 % rare, 12 % épique, 3 % légendaire. */
-    rareFrom: 0.55,
-    epicFrom: 0.85,
-    legendaryFrom: 0.97,
-    /** Sans-faute du premier coup : tirage décalé vers le haut (≈ 36 / 43 / 17 / 4 %). */
-    perfectBoost: 0.3,
     /** Boss : la médaille fixe la rareté, avec une chance de monter d'un cran (jamais de descendre). */
     bossUpgradeChance: 0.25,
   },
   /**
-   * On récompense la progression (docs/adr/0042) : rejouer ce qui est déjà acquis, sans mieux
-   * faire, rapporte une part seulement de l'XP (et donc des pièces) et aucun coffre.
+   * Coffres de médaille de l'Entraînement (docs/adr/0044) : le Diamant vaut le coffre entier, les
+   * autres médailles ¼, ½ et ¾ (un objet = 20 pièces, le prix d'un Indice). Chaque coffre n'est
+   * donné qu'une fois par médaille et par notion : 150 pièces et 5 objets au total.
    */
-  replayXpFactor: 0.5,
+  medalChest: {
+    content: {
+      bronze: { rarity: 'commun', items: 0, coins: 25 },
+      argent: { rarity: 'rare', items: 1, coins: 30 },
+      or: { rarity: 'epique', items: 2, coins: 35 },
+      diamant: { rarity: 'legendaire', items: 2, coins: 60 },
+    } satisfies Record<BossMedal, { rarity: ChestRarity; items: number; coins: number }>,
+    /** Diamant : une chance sur 4 d'un Acad-Héros qui manque, sinon des pièces en plus. */
+    diamondHero: { chance: 0.25, otherwiseCoins: 20 },
+  },
   /** Défis : XP au plus par partie, bonus de fin compris. */
   defiXpCap: 100,
   /**

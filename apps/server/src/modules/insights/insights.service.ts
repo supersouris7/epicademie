@@ -32,7 +32,7 @@ import {
 
 /** Seuils des anomalies, volontairement larges : on signale l'impossible, pas l'excellent. */
 export const ANOMALY_THRESHOLDS = {
-  /** Une série rapporte au plus ≈ 110 pièces (XP + coffre épique + doublon de héros). */
+  /** Une série rapporte au plus 170 pièces (les 4 coffres de médaille d'une notion). */
   sessionCoins: 300,
   seriesPerDay: 40,
   /** Réponses en moins de 1,5 s : au moins 60 % sur au moins 20 réponses en 7 jours. */

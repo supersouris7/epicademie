@@ -191,10 +191,12 @@ export const SessionSummarySchema = z.object({
   levelAfter: z.number().int().positive(),
   skills: z.array(SessionSkillSummarySchema).readonly(),
   /**
-   * Coffre d'équipement, ou null : il récompense une progression (nouvelle médaille, nouveau
+   * Plus beau coffre gagné, ou null : il récompense une progression (nouvelle médaille, nouveau
    * record de défi, épreuve réussie pour la première fois).
    */
   chest: ChestSchema.nullable(),
+  /** Tous les coffres gagnés, le plus beau en dernier (égal à `chest`) : un par médaille nouvelle. */
+  chests: z.array(ChestSchema).readonly(),
   /** Présent seulement pour une Épreuve du chapitre. */
   epreuve: EpreuveResultSchema.optional(),
   /** Présent seulement pour un défi (Contre-la-montre, Survie). */

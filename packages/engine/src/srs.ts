@@ -73,17 +73,13 @@ export const UNAIDED_SERIES = SERIES_LENGTH + 1;
  * Note d'une série complète : 5 − questions pas encore réussies (une série de 4 toute réussie vaut
  * 5, comme une de 5). `solved` compte les réussites avec ou sans aide ; `unaided` (toutes justes
  * du premier coup, sans indice) donne la note Diamant. Au-delà de `MAX_AIDED_QUESTIONS` questions
- * réussies avec un indice demandé (`hinted`), l'Or n'est pas atteint.
+ * aidées (`aided` : indice demandé ou rattrapage au 2e essai), l'Or n'est pas atteint.
  */
-export function seriesScore(solved: number, length: number, unaided = false, hinted = 0): number {
+export function seriesScore(solved: number, length: number, unaided = false, aided = 0): number {
   if (unaided && solved >= length) return UNAIDED_SERIES;
   const score = Math.max(0, SERIES_LENGTH - (length - solved));
-  return hinted > MAX_AIDED_QUESTIONS ? Math.min(score, SERIES_LENGTH - 1) : score;
+  return aided > MAX_AIDED_QUESTIONS ? Math.min(score, SERIES_LENGTH - 1) : score;
 }
-
-/** La série a-t-elle fait gagner une médaille nouvelle ou meilleure (bronze → diamant) ? */
-export const medalImproved = (before: number, after: number) =>
-  Math.max(after, SERIES_LENGTH - 3) > Math.max(before, SERIES_LENGTH - 3);
 
 /**
  * Détails facultatifs du bilan d'une série sur une notion (voir `applySession`).

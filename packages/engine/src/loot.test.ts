@@ -6,8 +6,8 @@ import {
   defiChest,
   defiRarity,
   fillChest,
-  rollRarity,
-  trainingChest,
+  medalChest,
+  medalsUpTo,
 } from './loot.ts';
 
 const seq = (...values: number[]) => {
@@ -16,27 +16,35 @@ const seq = (...values: number[]) => {
 };
 
 describe('coffres d’équipement', () => {
-  it('entraînement : coffre seulement si toute la série est juste (2e essai compris)', () => {
-    for (const solved of [0, 1, 2, 3])
-      expect(trainingChest({ total: 4, solved, firstTry: 0, aided: 0 }, seq(0.3))).toBeNull();
-    expect(trainingChest({ total: 0, solved: 0, firstTry: 0, aided: 0 }, seq(0.3))).toBeNull();
-    expect(trainingChest({ total: 4, solved: 4, firstTry: 2, aided: 0 }, seq(0.3, 0.5))).not.toBeNull();
-    // Au plus 1 question aidée par un indice pour gagner le coffre.
-    expect(trainingChest({ total: 4, solved: 4, firstTry: 3, aided: 1 }, seq(0.3, 0.5))).not.toBeNull();
-    expect(trainingChest({ total: 4, solved: 4, firstTry: 2, aided: 2 }, seq(0.3, 0.5))).toBeNull();
+  it('entraînement : les médailles d’une série, sautées comprises, de la moins à la plus belle', () => {
+    expect(medalsUpTo(2)).toEqual([]);
+    expect(medalsUpTo(3)).toEqual(['bronze']);
+    expect(medalsUpTo(5)).toEqual(['bronze', 'argent', 'or']);
+    expect(medalsUpTo(6)).toEqual(['bronze', 'argent', 'or', 'diamant']);
   });
 
-  it('rareté : commun, rare, épique, légendaire ; le sans-faute du 1er coup améliore le tirage', () => {
-    expect(rollRarity(0.1, false)).toBe('commun');
-    expect(rollRarity(0.7, false)).toBe('rare');
-    expect(rollRarity(0.9, false)).toBe('epique');
-    expect(rollRarity(0.98, false)).toBe('legendaire');
-    expect(rollRarity(0.4, true)).toBe('rare');
-    // Sans-faute : jamais pire que sans.
-    for (const r of [0, 0.3, 0.6, 0.9, 0.99]) {
-      const order = ['commun', 'rare', 'epique', 'legendaire'];
-      expect(order.indexOf(rollRarity(r, true))).toBeGreaterThanOrEqual(order.indexOf(rollRarity(r, false)));
-    }
+  it('barème : ¼, ½, ¾ puis le coffre de diamant ; 150 pièces et 5 objets en tout (hors héros)', () => {
+    // Tirage 0,99 : pas de héros, les pièces de remplacement s’ajoutent au Diamant.
+    const chests = medalsUpTo(6).map((m) => medalChest(m, seq(0.99)));
+    expect(chests.map((c) => [c.medal, c.coins, Object.values(c.items).reduce((a, b) => a + b, 0)])).toEqual([
+      ['bronze', 25, 0],
+      ['argent', 30, 1],
+      ['or', 35, 2],
+      ['diamant', 80, 2],
+    ]);
+    expect(chests.reduce((s, c) => s + c.coins, 0) - 20).toBe(150);
+    expect(chests.every((c) => c.rubies === 0)).toBe(true);
+  });
+
+  it('Diamant : une chance sur 4 d’un Acad-Héros manquant, sinon des pièces en plus', () => {
+    expect(medalChest('diamant', seq(0, 0, 0.1, 0), ['lina'])).toMatchObject({
+      hero: { id: 'lina', duplicate: false },
+      coins: 60,
+    });
+    expect(medalChest('diamant', seq(0, 0, 0.25), ['lina'])).toMatchObject({ hero: null, coins: 80 });
+    // Aucun héros à trouver : les pièces.
+    expect(medalChest('diamant', seq(0, 0, 0.1, 0))).toMatchObject({ hero: null, coins: 80 });
+    expect(medalChest('or', seq(0, 0, 0), ['lina'])).toMatchObject({ hero: null, coins: 35 });
   });
 
   it('boss : la médaille fixe la rareté, parfois un cran au-dessus, jamais en dessous', () => {

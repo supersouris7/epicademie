@@ -15,7 +15,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   // C'est ici qu'on gagne son équipement (dès le choix de la matière).
   await expect(page.getByText('Entraîne-toi, gagne des médailles et des coffres !')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toBeVisible();
-  await expect(page.getByRole('note')).toContainText(/Une nouvelle médaille d’or ou de diamant t’offre un coffre/);
+  await expect(page.getByRole('note')).toContainText(/Chaque nouvelle médaille t’offre un coffre/);
   // « Surprends-moi » : 2 touches depuis l'accueil, et la partie est lancée.
   await page.getByRole('button', { name: /Surprends-moi/ }).click();
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
@@ -69,7 +69,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
     const json = (await res.json()) as Record<string, unknown>;
     await route.fulfill({
       response: res,
-      json: { ...json, chest: { rarity: 'rare', items: { bouclier: 1 }, coins: 10, rubies: 0 } },
+      json: { ...json, chests: [{ rarity: 'rare', items: { bouclier: 1 }, coins: 10, rubies: 0, hero: null }] },
     });
   });
 

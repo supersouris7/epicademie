@@ -10,7 +10,7 @@ import { ChestReveal } from '../../../shared/ui/game/ChestReveal.tsx';
 import { RecapScreen } from '../../training/index.ts';
 import { GameButton } from '../../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../../shared/ui/game/GameIcon.tsx';
-import { RewardBadge } from '../../../shared/ui/game/RewardBadge.tsx';
+import { GainBadges } from '../../../shared/ui/game/RewardBadge.tsx';
 import { QuestyPose } from '../../../shared/ui/mascot/QuestyPose.tsx';
 import { characterSrc } from '../../../design/assets.ts';
 import { HeroFace } from '../../../shared/battle/HeroFace.tsx';
@@ -186,10 +186,7 @@ export function BattleResults({
         </motion.section>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        <RewardBadge tone="gold" icon="icons-resources-xp" value={`+${summary.xpGained}`} label="XP" />
-        <RewardBadge icon="icons-resources-coin" value={`+${summary.coinsGained}`} label="pièces" />
-      </div>
+      <GainBadges xp={summary.xpGained} coins={summary.coinsGained} />
 
       {summary.firstWin && (
         <motion.section

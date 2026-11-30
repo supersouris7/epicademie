@@ -51,15 +51,15 @@ const answer = (sessionId: string, seed: number, right: boolean, attempt: 1 | 2 
 const report = async () => (await t.http.inject(`/api/v1/profiles/${profileId}/learning`)).json<LearningReport>();
 
 describe('enregistrement des réponses', () => {
-  it('second essai après l’indice : enregistré « avec aide », sans XP ni effet sur le score', async () => {
+  it('second essai après l’indice : enregistré « avec aide », 5 XP, sans effet sur le score', async () => {
     const id = await start();
     expect((await answer(id, 1, false)).statusCode).toBe(200);
     const retry = await answer(id, 1, true, 2);
-    expect(retry.json()).toMatchObject({ correct: true, xp: 0 });
+    expect(retry.json()).toMatchObject({ correct: true, xp: 5 });
     const rows = await t.database.db.select().from(attempts).where(eq(attempts.sessionId, id));
     expect(rows.map((r) => [r.attempt, r.correct, r.hinted, r.xp])).toEqual([
       [1, false, false, 0],
-      [2, true, true, 0],
+      [2, true, true, 5],
     ]);
     expect(rows[0]?.skillVersion).toBe(1);
     // Score de la partie : la 1re réponse seulement (fausse).
@@ -75,7 +75,7 @@ describe('enregistrement des réponses', () => {
     expect((await answer(id, 2, true, 2)).statusCode).toBe(409);
     await answer(id, 3, false);
     expect((await answer(id, 3, true, 2)).json()).toMatchObject({ correct: true });
-    expect((await answer(id, 3, true, 2)).json()).toMatchObject({ correct: true, xp: 0 });
+    expect((await answer(id, 3, true, 2)).json()).toMatchObject({ correct: true, xp: 5 });
     const rows = await t.database.db.select().from(attempts).where(eq(attempts.sessionId, id));
     expect(rows.filter((r) => r.attempt === 2)).toHaveLength(1);
   });

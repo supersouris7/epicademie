@@ -118,13 +118,12 @@ describe('réponses', () => {
     expect(s).toMatchObject({ retry: null, answered: { correct: false, xp: 0, streak: 0 } });
   });
 
-  it('2e essai réussi : pas d’XP, pas de question similaire', () => {
+  it('2e essai réussi : 5 XP, pas de question similaire', () => {
     const retrying = reducer(playing(), answer(ko));
     expect(retrying.training.pendingVariant).not.toBeNull();
     const s = reducer(retrying, answer(ok));
-    expect(s.answered).toMatchObject({ correct: true, retried: true, xp: 0 });
+    expect(s.answered).toMatchObject({ correct: true, retried: true, xp: 5 });
     expect(s.training.pendingVariant).toBeNull();
-    expect(s.answered?.xp).toBe(0);
     expect(s.training.answers).toHaveLength(1);
     expect(s.hero.text).toBe('retried');
   });

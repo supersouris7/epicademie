@@ -111,9 +111,9 @@ describe('combat de boss', () => {
     let b2 = (await startBattle()).json<BattleView>();
     while (b2.status === 'fighting') b2 = (await reply(b2, true)).battle;
     const sum2 = (await app.inject({ method: 'POST', url: `/api/v1/battles/${b2.id}/finish` })).json<BattleSummary>();
-    // Rejoué sans faire mieux : pas de coffre, la moitié de l'XP, aucune perte.
-    expect(sum2).toMatchObject({ firstWin: false, medal: 'diamant', newBest: false, chest: null, xpGained: 60 });
-    expect(sum2.coinsGained).toBe(6);
+    // Rejoué sans faire mieux : ni coffre ni pièce, l'XP entière, aucune perte.
+    expect(sum2).toMatchObject({ firstWin: false, medal: 'diamant', newBest: false, chest: null, xpGained: 120 });
+    expect(sum2.coinsGained).toBe(0);
     expect((await overview()).records[0]?.wins).toBe(2);
   });
 
@@ -129,7 +129,7 @@ describe('combat de boss', () => {
     expect(bronze.chest).not.toBeNull();
     const again = await fight(2);
     expect(again).toMatchObject({ medal: 'bronze', newBest: false, chest: null });
-    expect(again.xpGained).toBe(Math.round(bronze.xpGained / 2));
+    expect(again).toMatchObject({ xpGained: bronze.xpGained, coinsGained: 0 });
     const better = await fight(1);
     expect(better).toMatchObject({ medal: 'argent', newBest: true, xpGained: bronze.xpGained });
     expect(better.chest).not.toBeNull();
@@ -164,7 +164,7 @@ describe('combat de boss', () => {
   });
 
   it('objets : gagnés à l’entraînement (sans-faute), achetés en pièces, utilisés en combat', async () => {
-    // Série d'entraînement : un coffre au hasard (ici commun : 1 bouclier, 10 pièces).
+    // Série d'entraînement sans faute : les 4 coffres de médaille.
     const chapter = chaptersOf('maths')[0];
     const s = await app.inject({
       method: 'POST',
@@ -190,13 +190,14 @@ describe('combat de boss', () => {
       await app.inject({ method: 'POST', url: `/api/v1/sessions/${sid}/finish` })
     ).json<SessionSummary>();
     expect(summary.perfect).toBe(true);
-    expect(summary.chest).toEqual({ rarity: 'commun', items: {}, coins: 25, rubies: 0, hero: null });
+    expect(summary.chests.map((c) => c.medal)).toEqual(['bronze', 'argent', 'or', 'diamant']);
+    const indices = summary.chests.reduce((n, c) => n + (c.items.indice ?? 0), 0);
 
-    // Pièces du sans-faute et du coffre : de quoi acheter un indice.
+    // Pièces des coffres : de quoi acheter un indice.
     const buy = await app.inject({ method: 'POST', url: '/api/v1/shop', payload: { profileId, item: 'indice' } });
     expect(buy.statusCode).toBe(200);
-    // 5 du kit de départ + 1 acheté.
-    expect(buy.json<{ inventory: { indice: number } }>().inventory.indice).toBe(6);
+    // Kit de départ, coffres et achat (stock plafonné à 9).
+    expect(buy.json<{ inventory: { indice: number } }>().inventory.indice).toBe(Math.min(9, 5 + indices) + 1);
 
     const b = (await startBattle()).json<BattleView>();
     expect(b.equipped).toEqual([]);

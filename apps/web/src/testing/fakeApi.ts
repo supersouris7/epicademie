@@ -675,6 +675,9 @@ function hintHandlers(overview: { inventory: Inventory }): Partial<Record<keyof 
   };
 }
 
+/** Bilan sans coffre. */
+const NO_CHEST = { chest: null, chests: [] };
+
 export function createFakeApi(options: FakeApiOptions = {}) {
   const profiles = new Map((options.profiles ?? [makeProfile()]).map((p) => [p.id, p]));
   const sessions = new Map<string, { answered: number; correct: number }>();
@@ -764,7 +767,7 @@ export function createFakeApi(options: FakeApiOptions = {}) {
         levelBefore: 1,
         levelAfter: 1,
         skills: [],
-        chest: null,
+        ...NO_CHEST,
         ...(options.epreuve && {
           epreuve: {
             chapterId: 'm5-calcul',

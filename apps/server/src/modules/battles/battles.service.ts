@@ -8,7 +8,6 @@ import {
   bossChest,
   coinsForXp,
   createBattle,
-  ECONOMY,
   itemRefusal,
   levelFromXp,
   weakestSkill,
@@ -94,8 +93,8 @@ function tallyBySkill(rows: readonly { readonly skillId: string; readonly correc
 }
 
 /**
- * Bilan d'un combat fini face au record du boss : médaille, progression et XP (une part seulement
- * pour un boss déjà vaincu rejoué sans faire mieux).
+ * Bilan d'un combat fini face au record du boss : médaille, progression et XP. `replay` : boss déjà
+ * vaincu rejoué sans faire mieux (aucune pièce).
  */
 function outcomeOf(state: BattleState, record: BossRecord | undefined) {
   const won = state.status === 'won';
@@ -103,8 +102,7 @@ function outcomeOf(state: BattleState, record: BossRecord | undefined) {
   const best = bestMedal(record?.bestMedal ?? null, medal) ?? 'bronze';
   const newBest = medal !== null && best !== record?.bestMedal;
   const replay = record !== undefined && !newBest;
-  const xpGained = Math.round(battleXp(state) * (replay ? ECONOMY.replayXpFactor : 1));
-  return { won, firstWin: won && !record, medal, best, newBest, xpGained };
+  return { won, firstWin: won && !record, medal, best, newBest, replay, xpGained: battleXp(state) };
 }
 
 /** Réserves de questions du chapitre, avec l'énoncé (pour éviter les doublons). */
@@ -282,7 +280,8 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
 
     /**
      * Fin du combat : XP et pièces ; coffre à la 1re victoire et à chaque médaille améliorée
-     * (docs/adr/0042). Boss déjà vaincu rejoué sans faire mieux : une part de l'XP seulement.
+     * (docs/adr/0042). Boss déjà vaincu rejoué sans faire mieux : XP seulement, ni pièce ni coffre
+     * (docs/adr/0044).
      */
     async finish(id: string): Promise<BattleSummary> {
       const summary = await withBattle(id, async ({ tx, session, state }): Promise<BattleSummary> => {
@@ -294,12 +293,12 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
 
         const records = battlesRepo(tx);
         const record = await records.record(profile.id, session.chapterId);
-        const { won, firstWin, medal, best, newBest, xpGained } = outcomeOf(state, record);
+        const { won, firstWin, medal, best, newBest, replay, xpGained } = outcomeOf(state, record);
         if (won) await records.saveWin(profile.id, session.chapterId, state.hearts, best, clock.now());
 
         // Coffre selon la médaille (parfois un cran au-dessus), seulement si elle progresse.
         const chest = medal && newBest ? await grantChest(tx, profile.id, bossChest(medal, random.float)) : null;
-        const coinsGained = coinsForXp(xpGained) + (firstWin ? BATTLE_FIRST_WIN_COINS : 0);
+        const coinsGained = (replay ? 0 : coinsForXp(xpGained)) + (firstWin ? BATTLE_FIRST_WIN_COINS : 0);
         await profiles.credit(profile.id, {
           xp: xpGained,
           coins: coinsGained + (chest?.coins ?? 0),

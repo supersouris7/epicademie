@@ -290,6 +290,31 @@ describe('migrations', () => {
     }
   });
 
+  it('médailles déjà obtenues : inscrites sans coffre ; progression intacte ; retour arrière', async () => {
+    const dir = migrationsUpTo(35); // jusqu'à 0034
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('dddddddd-1111-4111-8111-dddddddddddd', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex', 40)`);
+      await db.execute(sql`insert into skill_states (profile_id, skill_id, recent, best_series) values
+        ('dddddddd-1111-4111-8111-dddddddddddd', 'm5-tables', '[]', 5),
+        ('dddddddd-1111-4111-8111-dddddddddddd', 'm5-disque', '[]', 2)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      const paid = sql`select skill_id, medal from medal_rewards order by medal`;
+      expect(rows(await db.execute(paid))).toEqual(
+        ['argent', 'bronze', 'or'].map((medal) => ({ skill_id: 'm5-tables', medal })),
+      );
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+      await db.execute(sql`drop table "medal_rewards"`);
+      await expect(db.execute(paid)).rejects.toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('récompenses de duel : depuis une base en 0031 ; une ligne par jour, cascade et retour arrière', async () => {
     const dir = migrationsUpTo(32); // jusqu'à 0031
     try {

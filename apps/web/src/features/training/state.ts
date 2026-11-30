@@ -1,5 +1,5 @@
 import type { CheckResult, Question, Response } from '@epicademie/content';
-import { recordAnswer, xpForAnswer, type PlannedQuestion, type TrainingState } from '@epicademie/engine';
+import { recordAnswer, trainingXp, type PlannedQuestion, type TrainingState } from '@epicademie/engine';
 import type { SessionSummary } from '@epicademie/shared';
 import type { HeroLine, HeroMoment } from '../../shared/lib/dialogue.ts';
 import type { SoundName } from '../../shared/lib/sound.ts';
@@ -135,7 +135,14 @@ export function createTrainingReducer(heroSays: (moment: HeroMoment) => HeroLine
   /** 2e essai : il ne compte pas dans le score (la 1re réponse est déjà enregistrée), il sert à apprendre. */
   const secondAttempt = (s: TrainingScreen, result: CheckResult, given: Response): TrainingScreen => ({
     ...react(s, result.correct ? 'retried' : 'wrong'),
-    answered: { correct: result.correct, retried: true, why: result.why, given, xp: 0, streak: 0 },
+    answered: {
+      correct: result.correct,
+      retried: true,
+      why: result.why,
+      given,
+      xp: trainingXp({ correct: result.correct, variant: s.current?.plan.variant ?? false, attempt: 2 }),
+      streak: 0,
+    },
     // Erreur corrigée seul avec l'indice : pas besoin d'une question similaire.
     training: result.correct ? { ...s.training, pendingVariant: null } : s.training,
   });
@@ -143,17 +150,11 @@ export function createTrainingReducer(heroSays: (moment: HeroMoment) => HeroLine
   const firstAttempt = (
     s: TrainingScreen,
     current: Current,
-    { result, response, durationMs }: Extract<TrainingEvent, { type: 'answered' }>,
+    { result, response }: Extract<TrainingEvent, { type: 'answered' }>,
   ): TrainingScreen => {
     const { correct, why } = result;
     const streak = streakAfter(s, correct);
-    const xp = xpForAnswer({
-      correct,
-      variant: current.plan.variant,
-      durationMs,
-      targetSeconds: current.question.targetSeconds,
-      streak,
-    });
+    const xp = trainingXp({ correct, variant: current.plan.variant, attempt: 1 });
     // À l'Épreuve, le héros ne dit pas si c'est juste : la correction vient à la fin.
     const reacted = s.exam ? s : react(s, correct ? (streak >= 3 ? 'streak' : 'correct') : 'wrong');
     const scored: TrainingScreen = {
