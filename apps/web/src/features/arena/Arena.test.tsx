@@ -171,6 +171,7 @@ describe('arène', () => {
       arena({
         phase: 'playing',
         turnId: tom.id,
+        question: { skillId: 'm5-relatifs-comparer', level: 1, seed: 3 },
         players: [
           { id: me.id, name: me.name, hero: me.hero, hearts, ready: true },
           { id: tom.id, name: tom.name, hero: tom.hero, hearts: 3, ready: true },
