@@ -132,7 +132,7 @@ Chaque compte garde son avatar DiceBear et choisit un héros (Alex, Zoé, Léo, 
   - `StatementPanel` (tous les modes) : la figure et les aides défilent à part de l'énoncé ; elles sont la
     variable d'ajustement. En paysage, l'ensemble est centré dans la colonne.
 - **Onglets de la zone** :
-  - Pavé (ou Clavier, ou Réponse pour les QCM et les points) ;
+  - Répondre (pavé, champ de texte, choix ou point) ;
   - Calculatrice, si la notion la permet ;
   - Brouillon ;
   - Conversion, si la notion la permet.
@@ -141,7 +141,13 @@ Chaque compte garde son avatar DiceBear et choisit un héros (Alex, Zoé, Léo, 
   - touche π, multiplication implicite (`25π`) ;
   - 6 décimales au plus, comme la saisie des réponses ;
   - « Envoyer ➜ réponse » remplit le pavé et y revient : l'élève arrondit puis valide.
-- **Clavier AZERTY** (`Keyboard`) : lettres accentuées (français, espagnol), majuscule, apostrophe. Il sert aux réponses écrites (`answer.kind = 'text'`).
+- **Réponses écrites** (`answer.kind = 'text'`, trous à écrire ; ADR 0045) :
+  - en chiffres (nombre, année, heure) : le pavé de l'application, avec la touche utile (`,`, `.`, `:` ou `h`) ;
+    la forme de la première réponse acceptée décide (`padSeparator`) ;
+  - sinon : un champ (`TextField`) et le clavier de l'appareil, sans correction, suggestion, majuscule ni saisie
+    automatiques ; ordinateur (souris) : le champ est prêt à la frappe ;
+  - clavier de l'appareil ouvert (`data-typing`, `useDeviceKeyboard`) : l'écran de partie prend la hauteur visible,
+    la figure et la scène se réduisent ; HUD, énoncé et champ restent à l'écran.
 - **Conseils** : Questy affiche « Tu peux t'aider de la calculatrice » ou « Je te conseille de faire un brouillon ».
   - L'onglet conseillé brille tant qu'il n'a pas été ouvert.
   - Le conseil vient de `skill.advice`, ou à défaut de la calculatrice quand elle est permise.
@@ -153,12 +159,12 @@ Chaque compte garde son avatar DiceBear et choisit un héros (Alex, Zoé, Léo, 
 - **Téléphone tenu droit** (variante CSS `phone`) :
   - la figure vient juste sous l'énoncé, avant les aides ; toucher un dessin ou une carte (sauf figure à toucher
     pour répondre) l'agrandit à partir de sa place, sans cacher l'énoncé (`FigureZoom`) ;
-  - **barre d'outils fine en bas** (icônes : Réponse pour une saisie, Calculatrice, Brouillon, Conversion si
+  - **barre d'outils fine en bas** (icônes : Réponse pour une saisie au pavé, Calculatrice, Brouillon, Conversion si
     prévue). Au repos aucun outil n'est ouvert ; un seul à la fois ; retoucher son icône le referme ; envoyer un
     résultat dans la réponse ouvre la saisie avec la valeur, OK prêt ;
-  - pavé et clavier sont repliés au repos derrière un champ de réponse (le toucher, ou l'icône Réponse, les ouvre) ;
-    QCM et réponses à toucher (ordre, paires, zone, point) restent toujours affichés, resserrés quand un outil est
-    ouvert ;
+  - le pavé est replié au repos derrière un champ de réponse (le toucher, ou l'icône Réponse, l'ouvre) ;
+    champ de texte, QCM et réponses à toucher (ordre, paires, zone, point) restent toujours affichés, resserrés quand
+    un outil est ouvert ;
   - l'énoncé prend la place libre et n'est jamais masqué (`statementSize`, `dockSize`) ; la hauteur des figures suit
     l'état de la zone (`data-dock`, `index.css`) ; touches de 44 px au moins ;
   - si la place manque, un dessin se réduit jusqu'à 110 px (`SHRINKABLE_FIGURES`) ; tableaux, textes, cartes et blocs
@@ -170,7 +176,7 @@ Chaque compte garde son avatar DiceBear et choisit un héros (Alex, Zoé, Léo, 
 - **Équipements du HUD sur téléphone** (`HUD_ITEM_PHONE`) : objets et cases vides de même gabarit (44 px de haut,
   contour fin, sans ombre portée), sur une seule ligne et régulièrement espacés.
 - **Jamais de mot coupé ni de défilement horizontal** : un QCM passe sur une colonne quand un mot ne tient pas
-  dans la moitié de la largeur ; les lettres accentuées du clavier tiennent sur des rangées de huit (touches de 44 px). Contrôle :
+  dans la moitié de la largeur. Contrôle :
   `e2e/lisibilite.spec.ts`.
 - **Tableau de conversion** :
   - proposé sur toute question numérique qui parle de longueurs, d'aires, de volumes ou de contenances (`measureKind`) ;

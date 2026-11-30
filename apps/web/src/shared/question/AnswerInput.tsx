@@ -3,8 +3,8 @@ import { keyIsForGame } from '../lib/keys.ts';
 import type { Question, Response } from '@epicademie/content';
 import { MathText } from './MathText.tsx';
 import { applyKey } from './numpad.ts';
-import { typeKey } from './keyboard.ts';
-import { Keyboard } from './tools/Keyboard.tsx';
+import { padSeparator, usesPad } from './entry.ts';
+import { TextField } from './TextField.tsx';
 import { NumPad, SubmitKey } from './NumPad.tsx';
 import { choiceColumns, isStructured, isTyped, type TypedAnswer } from './answers.ts';
 import { StructuredAnswer } from './StructuredAnswers.tsx';
@@ -52,16 +52,8 @@ export function AnswerInput({
   const [num, setNum] = useState('');
   const [den, setDen] = useState('');
   const [focus, setFocus] = useState<'num' | 'den'>('num');
-  const [upper, setUpper] = useState(false);
 
   const onNumberKey = useCallback((k: string) => setText((v) => applyKey(v, k)), []);
-  const onLetter = useCallback(
-    (k: string) => {
-      setText((v) => typeKey(v, k, upper));
-      if (k !== '⌫') setUpper(false);
-    },
-    [upper],
-  );
   const onFractionKey = useCallback(
     (k: string) => {
       if (k === ',') return;
@@ -84,7 +76,7 @@ export function AnswerInput({
       />
     );
 
-  if (onExpand) return <AnswerField answer={a} text={text} num={num} den={den} onExpand={onExpand} />;
+  if (onExpand && usesPad(a)) return <AnswerField answer={a} text={text} num={num} den={den} onExpand={onExpand} />;
 
   if (a.kind === 'fraction') {
     const box = (which: 'num' | 'den', value: string) => (
@@ -121,29 +113,23 @@ export function AnswerInput({
     );
   }
 
-  if (a.kind === 'text') {
+  const separator = a.kind === 'text' ? padSeparator(a.accepted) : ',';
+  if (separator === null) {
     return (
-      <div className="flex h-full min-h-0 w-full flex-col items-center gap-2">
-        <div
-          className="cartoon bg-surface font-display flex min-h-12 w-full shrink-0 items-center px-4 text-3xl break-all"
-          aria-label="Ta réponse"
-          aria-live="polite"
-        >
-          {text || <span className="text-muted">?</span>}
-          <span aria-hidden className="bg-primary ml-0.5 inline-block h-8 w-1 animate-pulse rounded" />
-        </div>
-        <Keyboard
-          onKey={onLetter}
+      <div className="side:justify-center flex h-full min-h-0 w-full flex-col items-center">
+        <TextField
+          label="Ta réponse"
+          value={text}
+          onChange={setText}
           onSubmit={() => onSubmit({ kind: 'text', text })}
           canSubmit={!disabled && text.trim() !== ''}
           onUnknown={helpIf(text.trim() === '')}
-          upper={upper}
-          onShift={() => setUpper((u) => !u)}
         />
       </div>
     );
   }
 
+  // Nombre, ou réponse écrite en chiffres (année, heure) : le pavé de l'application.
   return (
     <div className="flex h-full min-h-0 flex-col items-center gap-2">
       <div className="flex shrink-0 items-center gap-3" aria-live="polite">
@@ -153,13 +139,15 @@ export function AnswerInput({
         >
           {text || <span className="text-muted">?</span>}
         </div>
-        {unitLabel(a.unit)}
+        {unitLabel(a.kind === 'number' ? a.unit : undefined)}
       </div>
       <NumPad
         onKey={onNumberKey}
-        onSubmit={() => onSubmit({ kind: 'number', text })}
+        onSubmit={() => onSubmit({ kind: a.kind, text })}
         canSubmit={!disabled && text !== '' && text !== '−'}
         onUnknown={helpIf(text === '')}
+        separator={separator}
+        allowMinus={a.kind === 'number'}
       />
     </div>
   );

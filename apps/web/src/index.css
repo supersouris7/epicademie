@@ -12,6 +12,8 @@
 @custom-variant side (@media (orientation: landscape) and (min-width: 640px));
 /* Téléphone tenu droit : la place manque en hauteur. */
 @custom-variant phone (@media (orientation: portrait) and (max-width: 640px));
+/* Clavier de l'appareil ouvert sur un champ de réponse (voir useDeviceKeyboard). */
+@custom-variant typing (html[data-typing] &);
 
 @theme inline {
   --color-bg: var(--bg);
@@ -132,6 +134,23 @@ button {
   main:has([data-dock='open']) [data-figure] {
     min-height: 64px;
   }
+}
+/* Clavier de l'appareil ouvert : l'écran de partie tient dans la hauteur visible, figure et scène réduites. */
+html[data-typing] .h-dvh:has([data-native-answer]) {
+  position: relative;
+  top: var(--visible-top);
+  height: var(--visible-height);
+}
+html[data-typing] main {
+  --figure-max: calc(var(--visible-height) * 0.18);
+}
+@media (orientation: portrait) and (max-width: 640px) {
+  html[data-typing] main h1 {
+    font-size: 1.25rem;
+  }
+}
+html[data-typing] {
+  --arena-h: calc(var(--visible-height) * 0.18);
 }
 @media (max-height: 500px) {
   :root {

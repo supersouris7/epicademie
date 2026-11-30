@@ -94,6 +94,32 @@ test('QCM : les choix restent affichés, outil ouvert compris', async ({ page })
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
 });
 
+test('clavier de l’appareil ouvert : HUD, énoncé et champ dans la hauteur visible', async ({ page }) => {
+  await newPlayer(page);
+  await page.goto('/partie/entrainement/a5-verbes-irreguliers/a5-participe');
+  const answer = page.getByRole('textbox', { name: 'Ta réponse' });
+  await expect(answer).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('tab', { name: 'Répondre' })).toHaveCount(0);
+  await answer.click();
+  // Aucun navigateur de test n'ouvre de clavier : la zone visible est réduite comme il le ferait.
+  const visible = Math.round(page.viewportSize()!.height * 0.55);
+  await page.evaluate((height) => {
+    Object.defineProperty(window.visualViewport, 'height', { configurable: true, get: () => height });
+    window.visualViewport!.dispatchEvent(new Event('resize'));
+  }, visible);
+  await expect(page.locator('html')).toHaveAttribute('data-typing', '');
+  for (const target of [page.locator('[data-hud]'), page.getByRole('heading', { level: 1 }), answer]) {
+    await expect
+      .poll(async () => {
+        const box = (await target.boundingBox())!;
+        return box.y >= 0 && box.y + box.height <= visible + 1;
+      })
+      .toBe(true);
+  }
+  await answer.blur();
+  await expect(page.locator('html')).not.toHaveAttribute('data-typing');
+});
+
 test('combat : objets et case vide alignés sur la ligne du HUD', async ({ page }) => {
   await newPlayer(page);
   // Deux objets et une case vide : l'équipement est fixé dans la réponse du serveur (affichage seul).

@@ -12,7 +12,7 @@ import { PlayDock, type DockTab } from './PlayDock.tsx';
 import { toolTabs } from './tools.ts';
 import { useHelpConfirm } from './useHelpConfirm.tsx';
 import { usePhonePortrait } from './usePhonePortrait.ts';
-import { isTyped } from './answers.ts';
+import { usesPad } from './entry.ts';
 
 const NO_UNITS: ReadonlySet<string> = new Set();
 
@@ -45,7 +45,7 @@ interface QuestionToolsProps {
 }
 
 /**
- * Zone « Répondre » (pavé, clavier ou choix) et outils d'une question : calculatrice, brouillon (agrandissable en pleine page),
+ * Zone « Répondre » (pavé, champ de texte ou choix) et outils d'une question : calculatrice, brouillon (agrandissable en pleine page),
  * tableau de conversion. À monter avec une `key` propre à la question pour repartir de zéro.
  */
 export function QuestionTools({
@@ -80,7 +80,7 @@ export function QuestionTools({
     setFill(null);
   }
 
-  const dock = useDockTabs(toolTabs(question, skill), isTyped(question.answer), tab);
+  const dock = useDockTabs(toolTabs(question, skill), usesPad(question.answer), tab);
   const selectTab = (t: DockTab) => {
     // Sur téléphone, retoucher l'icône de l'outil ouvert le referme.
     setTab(dock.phone && dock.active === t ? null : t);
@@ -176,7 +176,8 @@ const PHONE_TOOL_HEIGHT: Record<DockTab, string> = {
 
 /**
  * Barre et onglet ouvert. Ailleurs que sur téléphone, la réponse est ouverte par défaut. Sur
- * téléphone, rien n'est ouvert au repos et « Réponse » n'existe que pour une réponse à saisir.
+ * téléphone, rien n'est ouvert au repos et « Réponse » n'existe que pour une réponse au pavé ; le
+ * champ de texte, comme les choix, reste affiché.
  */
 function useDockTabs(tabs: readonly DockTab[], typed: boolean, tab: DockTab | null) {
   const phone = usePhonePortrait();
@@ -189,13 +190,13 @@ function useDockTabs(tabs: readonly DockTab[], typed: boolean, tab: DockTab | nu
   return { phone, typed, active, bar, collapsed: typed && active === null };
 }
 
-/** Place de la réponse : cachée quand un outil la remplace ; les choix, eux, restent visibles. */
+/** Place de la réponse : un pavé est caché quand un outil le remplace ; choix et champ de texte restent visibles. */
 function answerClass({ answer }: Question, dock: ReturnType<typeof useDockTabs>): string {
   if (!dock.phone) return dock.active === 'reponse' ? 'flex min-h-0 flex-1 flex-col' : 'hidden';
   if (dock.typed) {
     if (dock.active === null) return 'flex shrink-0 flex-col';
     if (dock.active !== 'reponse') return 'hidden';
-    const height = answer.kind === 'number' ? 'h-[clamp(300px,44dvh,400px)]' : 'h-[clamp(376px,48dvh,440px)]';
+    const height = answer.kind === 'fraction' ? 'h-[clamp(376px,48dvh,440px)]' : 'h-[clamp(300px,44dvh,400px)]';
     return `flex min-h-0 flex-col ${height}`;
   }
   // Un outil ouvert : les choix gardent leur place, les réponses longues défilent.

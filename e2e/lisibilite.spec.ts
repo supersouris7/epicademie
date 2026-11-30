@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { fmt, generate } from '../packages/content/src/index.ts';
 import type { BattleAnswerResult, BattleView } from '../packages/shared/src/index.ts';
 import { openAnswer } from './answer.ts';
@@ -9,7 +9,7 @@ import { expectSceneUnderHud, hiddenStatement } from './hudChecks.ts';
 /**
  * Lisibilité des questions sur les 3 profils (en portrait sur téléphone) : figure entière sans
  * défilement, aucun débordement horizontal (question à figure et explication), aucun mot coupé
- * dans les réponses, clavier entier.
+ * dans les réponses, champ de réponse entier.
  */
 async function newPlayer(page: Page): Promise<void> {
   await signupFamily(page);
@@ -71,8 +71,6 @@ const cutWords = (page: Page) =>
     }
     return out;
   });
-
-const heightOf = async (key: Locator) => (await key.boundingBox())?.height ?? 0;
 
 async function openQuestion(page: Page, path: string): Promise<void> {
   await page.goto(`/partie/entrainement/${path}`);
@@ -150,18 +148,18 @@ test('symétrie : on touche le quadrillage puis on valide', async ({ page }) => 
   await expect(page.getByRole('button', { name: 'OK' })).toBeEnabled();
 });
 
-test('clavier : toutes les touches, accents compris, sont entières', async ({ page }, info) => {
+test('réponse écrite : champ de l’appareil entier, sans correction ni suggestion', async ({ page }) => {
   await newPlayer(page);
   await openQuestion(page, 'a5-verbes-irreguliers/a5-participe');
-  await openAnswer(page);
-  const keys = page.getByRole('group', { name: 'Clavier' }).getByRole('button');
-  await expect(page.getByRole('button', { name: 'î', exact: true })).toBeInViewport({ ratio: 1 });
-  for (const key of await keys.all()) await expect(key).toBeInViewport({ ratio: 0.99 });
-  if (info.project.name === 'smartphone') {
-    await expect
-      .poll(async () => Math.min(...(await keys.all().then((all) => Promise.all(all.map(heightOf))))))
-      .toBeGreaterThanOrEqual(43.5);
-  }
+  const field = page.getByRole('textbox', { name: 'Ta réponse' });
+  await expect(field).toBeInViewport({ ratio: 1 });
+  await expect(field).toHaveAttribute('autocomplete', 'off');
+  await expect(field).toHaveAttribute('autocorrect', 'off');
+  await expect(field).toHaveAttribute('autocapitalize', 'none');
+  await expect(field).toHaveAttribute('spellcheck', 'false');
+  await expect(page.getByRole('group', { name: 'Clavier' })).toHaveCount(0);
+  await field.fill('été');
+  await expect(page.getByRole('button', { name: 'OK', exact: true })).toBeInViewport({ ratio: 1 });
 });
 
 test('explication après erreur : rien ne déborde, « Le truc à retenir » et « Pause » entiers', async ({ page }) => {
@@ -214,10 +212,9 @@ test('libellés de 14 px, cibles de 44 px, grand écran occupé', async ({ page 
     expect(parseFloat(size)).toBeGreaterThanOrEqual(18);
     expect((await page.locator('main').boundingBox())!.width).toBeGreaterThan(1300);
   }
-  // Accents : 44 px de large dès que le clavier a la place (téléphone compris).
+  // Réponse écrite : le champ et sa touche de validation se touchent sans viser.
   await openQuestion(page, 'a5-verbes-irreguliers/a5-participe');
-  await openAnswer(page);
-  await expect.poll(() => tooSmall(page, '[aria-label="Lettres accentuées"] button')).toEqual([]);
+  await expect.poll(() => tooSmall(page, '[data-native-answer] :is(input, button)')).toEqual([]);
   await page.goto('/parent');
   await expect.poll(() => tooSmall(page, 'header button, header a, main > a')).toEqual([]);
   await page.goto('/parent/profils');

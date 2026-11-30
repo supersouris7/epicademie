@@ -78,5 +78,5 @@ export function choiceColumns(options: readonly string[]): string {
 
 export type TypedAnswer = Extract<Question['answer'], { kind: 'number' | 'fraction' | 'text' }>;
 
-/** Réponse à saisir (pavé ou clavier) : repliable sur téléphone. Les choix, eux, restent affichés. */
+/** Réponse à saisir (pavé ou champ de texte), à la différence des réponses données en touchant. */
 export const isTyped = (a: Question['answer']): a is TypedAnswer => ['number', 'fraction', 'text'].includes(a.kind);

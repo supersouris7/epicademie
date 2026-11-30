@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { keyIsForGame } from '../lib/keys.ts';
+import type { Separator } from './entry.ts';
 
 interface NumPadProps {
   readonly onKey: (key: string) => void;
@@ -9,6 +10,8 @@ interface NumPadProps {
   readonly canSubmit: boolean;
   readonly allowComma?: boolean;
   readonly allowMinus?: boolean;
+  /** Touche à la place de la virgule (réponse écrite en chiffres : point, « : » ou « h »). */
+  readonly separator?: Separator;
   /** Touche spéciale à la place de la virgule (ex. passer au dénominateur). */
   readonly extraKey?: { readonly label: string; readonly ariaLabel: string; readonly onPress: () => void };
 }
@@ -24,6 +27,7 @@ export function NumPad({
   canSubmit,
   allowComma = true,
   allowMinus = true,
+  separator = ',',
   extraKey,
   onUnknown,
 }: NumPadProps) {
@@ -32,7 +36,8 @@ export function NumPad({
       if (!keyIsForGame(e)) return;
       if (document.body.dataset.keyboard) return;
       if (/^\d$/.test(e.key)) onKey(e.key);
-      else if ((e.key === ',' || e.key === '.') && allowComma) onKey(',');
+      else if (allowComma && [separator, ...(separator === ',' || separator === '.' ? [',', '.'] : [])].includes(e.key))
+        onKey(separator);
       else if (e.key === '-' && allowMinus) onKey('−');
       else if (e.key === 'Backspace') onKey('⌫');
       else if (e.key === 'Enter' && canSubmit) onSubmit();
@@ -45,7 +50,7 @@ export function NumPad({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onKey, onSubmit, canSubmit, allowComma, allowMinus, onUnknown, extraKey]);
+  }, [onKey, onSubmit, canSubmit, allowComma, allowMinus, separator, onUnknown, extraKey]);
 
   // Les touches remplissent la hauteur de la zone de saisie (même taille quel que soit l'onglet).
   const keyClass =
@@ -69,7 +74,7 @@ export function NumPad({
         {allowMinus && key('−')}
         {key('0', '0', ZERO_SPAN[3 - (allowMinus ? 1 : 0) - (allowComma || extraKey ? 1 : 0)])}
         {allowComma
-          ? key(',')
+          ? key(separator)
           : extraKey && (
               <button
                 type="button"

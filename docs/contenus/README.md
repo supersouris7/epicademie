@@ -99,6 +99,9 @@ plusieurs variantes sans audio ou avec une autre langue. Au CM1 et CM2, le bouto
   les limites des océans sont des conventions simplifiées (pas d'océan Austral).
 - Saisie : toucher (numéros, OK), clavier physique (chiffres, lettres, Retour arrière, Entrée) et télécommande
   (flèches pour passer d'un bouton à l'autre, OK pour valider).
+- Réponse écrite : la **première** réponse acceptée est la référence. Écrite en chiffres (« 300 », « 14 h 05 »,
+  « 4:30 », « 3.60 »), elle se saisit au pavé numérique ; sinon au clavier de l'appareil (ADR 0045). Un test
+  (`entry.test.ts`) vérifie que chaque générateur reste saisissable.
 
 ## 3. Explications, indices, corrections
 

@@ -1,8 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 
 /**
- * Téléphone : la saisie est repliée au repos ; touche le champ de réponse pour ouvrir le pavé ou le
- * clavier. Sans effet ailleurs. Réservé aux réponses à saisir : attend le champ replié ou la touche OK.
+ * Téléphone : le pavé est replié au repos ; touche le champ de réponse pour l'ouvrir. Sans effet
+ * ailleurs. Réservé aux réponses à saisir au pavé : attend le champ replié ou la touche OK.
  */
 export async function openAnswer(page: Page): Promise<void> {
   const field = page.getByRole('button', { name: /^Ta réponse/ });
