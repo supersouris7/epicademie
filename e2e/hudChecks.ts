@@ -54,6 +54,42 @@ export const hiddenStatement = (page: Page) =>
   });
 
 /**
+ * Téléphone : tous les équipements sur une ligne, même hauteur (≥ 44 px), même ligne de base, espacés
+ * régulièrement ; ni contour épais ni ombre portée qui dépasserait de la ligne du HUD.
+ */
+async function expectAlignedItems(page: Page): Promise<void> {
+  const items = await page.locator('[data-hud] [aria-label="Objets équipés"] > *').evaluateAll((slots) =>
+    slots.map((slot) => {
+      const r = slot.getBoundingClientRect();
+      const css = getComputedStyle(slot);
+      return {
+        left: r.left,
+        right: r.right,
+        top: r.top,
+        width: r.width,
+        height: r.height,
+        style: `${css.borderTopWidth} ${css.borderTopLeftRadius}`,
+        // Ombre portée : non interne et décalée vers le bas.
+        drop: css.boxShadow.split(/,(?![^(]*\))/).some((s) => !s.includes('inset') && /\) 0px [1-9]/.test(s)),
+      };
+    }),
+  );
+  const first = items[0]!;
+  for (const [i, item] of items.entries()) {
+    expect(item.height).toBeGreaterThanOrEqual(43.5);
+    expect(item.width).toBeGreaterThanOrEqual(43.5);
+    expect(Math.abs(item.height - first.height)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(item.top - first.top)).toBeLessThanOrEqual(0.5);
+    expect(item.style).toBe(first.style);
+    expect(item.drop).toBe(false);
+    if (i > 1) {
+      const gap = item.left - items[i - 1]!.right;
+      expect(Math.abs(gap - (items[1]!.left - first.right))).toBeLessThanOrEqual(0.5);
+    }
+  }
+}
+
+/**
  * Règles du HUD, sur tous les appareils : en haut de l'écran ; aucun bouton « Quitter » ; Pause (cible
  * ≥ 44 px) en bas à droite du HUD, le drapeau de signalement à sa gauche ; équipements en bas à gauche.
  */
@@ -90,5 +126,6 @@ export async function expectHud(
     expect(Math.abs(items.x - frame.x)).toBeLessThanOrEqual(1);
     expect(items.x + items.width).toBeLessThan(box.x);
     expect(Math.abs(items.y + items.height / 2 - (box.y + box.height / 2))).toBeLessThanOrEqual(2);
+    if (width <= 640) await expectAlignedItems(page);
   }
 }
