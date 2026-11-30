@@ -58,7 +58,7 @@ export function Heroes({ profile }: { readonly profile: Profile }) {
                 onClick={() => setFace(e)}
                 aria-label={e}
                 aria-pressed={face === e}
-                className={`rounded-full p-0.5 ${face === e ? 'ring-gold ring-2' : ''}`}
+                className={`flex min-h-11 min-w-11 items-center justify-center rounded-full p-0.5 ${face === e ? 'ring-gold ring-2' : ''}`}
               >
                 <HeroFace hero={hero} expression={e} size={36} />
               </button>

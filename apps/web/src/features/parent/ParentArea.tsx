@@ -28,7 +28,10 @@ export function ParentHome() {
       {profiles?.length === 0 && (
         <p>
           Aucun profil enfant pour l’instant.{' '}
-          <Link to="/parent/profils/nouveau" className="text-accent font-bold underline">
+          <Link
+            to="/parent/profils/nouveau"
+            className="text-ink inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+          >
             Ajouter un enfant
           </Link>
         </p>

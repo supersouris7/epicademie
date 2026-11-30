@@ -76,6 +76,10 @@ function phoneMinHeight({ answer, figure }: Question): string {
 
 /** Hauteur de la zone de réponse, complément de `statementSize`. */
 export function dockSize(question: Question): string {
-  if (!question.figure) return `shrink-0 ${DOCK_HEIGHT}`;
+  if (!question.figure) {
+    // Clavier sur téléphone : plus haut, pour des touches de 44 px de haut sous le bouton Indice.
+    const keyboard = question.answer.kind === 'text' ? ' phone:h-[clamp(360px,56dvh,480px)]' : '';
+    return `shrink-0 ${DOCK_HEIGHT}${keyboard}`;
+  }
   return `shrink-0 ${DOCK_HEIGHT} phone:h-auto! phone:flex-1! ${phoneMinHeight(question)}`;
 }

@@ -72,9 +72,9 @@ export function Keyboard({ onKey, onSubmit, canSubmit, upper, onShift, onUnknown
   );
 
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col gap-1.5" role="group" aria-label="Clavier">
-      {/* Deux rangées : toutes les lettres tiennent dans la largeur, sans défilement caché. */}
-      <div className="grid min-h-0 flex-[2] grid-cols-10 gap-1" role="group" aria-label="Lettres accentuées">
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-1" role="group" aria-label="Clavier">
+      {/* Huit par rangée : des touches de 44 px, toutes dans la largeur, sans défilement caché. */}
+      <div className="grid min-h-34 flex-[3] grid-cols-8 gap-0.5" role="group" aria-label="Lettres accentuées">
         {ACCENTS.map((k) => key(k, 'bg-surface-2 text-lg'))}
       </div>
       {ROWS.map((row) => (
