@@ -31,6 +31,17 @@ describe('écran Entraînement', () => {
     expect(screen.queryByRole('button', { name: /Révisions du jour/ })).not.toBeInTheDocument();
   });
 
+  it('sous-titre de « Surprends-moi » : texte foncé (contraste AA)', async () => {
+    renderApp('/jouer/entrainement');
+    const subtitle = await screen.findByText('Je choisis pour toi, et c’est parti !');
+    expect(subtitle).toHaveClass('text-[color:var(--text-on-light)]');
+  });
+
+  it('proposition de chapitre : texte foncé (contraste AA)', async () => {
+    renderApp('/jouer/entrainement/maths');
+    expect(await screen.findByText(/^Je te propose ·/)).toHaveClass('text-[color:var(--text-on-light)]');
+  });
+
   it('« Surprends-moi » : partie lancée en 2 touches depuis l’accueil', async () => {
     const { user, server } = renderApp('/hub');
     await user.click(await screen.findByRole('button', { name: /Entraînement/ }));

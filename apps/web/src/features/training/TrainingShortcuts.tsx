@@ -39,7 +39,9 @@ export function TrainingShortcuts({ profile }: { readonly profile: Profile }) {
       >
         <span className="flex flex-col">
           <span className="font-display text-toon text-2xl tracking-wide">Surprends-moi</span>
-          <span className="text-sm font-bold text-white">Je choisis pour toi, et c’est parti !</span>
+          <span className="text-sm font-bold text-[color:var(--text-on-light)]">
+            Je choisis pour toi, et c’est parti !
+          </span>
         </span>
         <span className="font-display text-toon text-3xl" aria-hidden>
           ▶

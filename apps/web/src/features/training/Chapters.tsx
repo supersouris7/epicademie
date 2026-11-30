@@ -57,7 +57,7 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
           className="cartoon cartoon-press bg-primary flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
         >
           <span className="flex flex-col">
-            <span className="text-sm font-bold text-white">Je te propose · {why}</span>
+            <span className="text-sm font-bold text-[color:var(--text-on-light)]">Je te propose · {why}</span>
             <span className="font-display text-toon text-2xl tracking-wide">{suggestion.chapter.title}</span>
           </span>
           <span className="font-display text-toon text-3xl" aria-hidden>
