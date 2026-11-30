@@ -3,12 +3,10 @@ import { strongHint, type Question, type Response, type Skill } from '@epicademi
 import type { BattleView, ItemId } from '@epicademie/shared';
 import { Figure } from '../../../shared/question/figures/Figure.tsx';
 import { MathText } from '../../../shared/question/MathText.tsx';
-import { ReportButton } from '../../../shared/question/ReportButton.tsx';
 import { QuestionTools } from '../../../shared/question/QuestionTools.tsx';
 import { DOCK_HEIGHT } from '../../../shared/question/tools.ts';
 import { GameIcon } from '../../../shared/ui/game/GameIcon.tsx';
 import { HELP_MEDAL_NOTE, hintWarning, STAGE_LABEL, type Missed } from './constants.ts';
-import { ItemBar } from './ItemBar.tsx';
 import { itemRefusal, MAX_BATTLE_HINTS, NO_HINT_LEFT } from '@epicademie/engine';
 import { ITEM_ICONS } from '../../../design/items.ts';
 import { MissedPanel } from './MissedPanel.tsx';
@@ -65,19 +63,14 @@ export function BattleQuestion({
         className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] xl:side:grid-cols-[minmax(0,1fr)_minmax(420px,520px)] flex min-h-0 flex-1 flex-col gap-3"
       >
         <section className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-1 [&>*]:shrink-0">
-          <div className="flex items-center gap-2">
-            {/* Étape du boss seulement (pas de « Mob », pas de titre de notion pendant le combat). */}
-            {q.stage !== 'mob' && (
-              <span
-                className={`rounded-full px-2 py-0.5 text-xs font-bold text-white ${q.stage === 'piege' ? 'bg-danger' : 'bg-accent'}`}
-              >
-                {STAGE_LABEL[q.stage]}
-              </span>
-            )}
-            <span className="flex-1" />
-            <ItemBar battle={battle} disabled={busy || missed !== null} onUse={onUseItem} />
-            <ReportButton question={question} />
-          </div>
+          {/* Étape du boss seulement (pas de « Mob », pas de titre de notion pendant le combat). */}
+          {q.stage !== 'mob' && (
+            <span
+              className={`self-start rounded-full px-2 py-0.5 text-xs font-bold text-white ${q.stage === 'piege' ? 'bg-danger' : 'bg-accent'}`}
+            >
+              {STAGE_LABEL[q.stage]}
+            </span>
+          )}
           <h1 className="text-2xl leading-snug font-bold sm:text-3xl xl:text-4xl">
             <MathText text={question.prompt} terms />
           </h1>

@@ -77,10 +77,13 @@ describe('Arène d’évaluation', () => {
 
   it('quitter garde l’épreuve : retour à l’accueil sans la clore', async () => {
     const { user, server } = renderApp(`/partie/evaluation/${FAKE_EVALUATION_ID}`, { setup: setup() });
-    await user.click(await screen.findByRole('button', { name: 'Quitter' }));
-    const dialog = await screen.findByRole('alertdialog');
+    await user.click(await screen.findByRole('button', { name: 'Pause' }));
+    expect(screen.queryByRole('button', { name: 'Quitter' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Signaler cette question' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Quitter l’épreuve' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Quitter l’épreuve ?' });
     expect(dialog).toHaveTextContent('gardée');
-    await user.click(within(dialog).getByRole('button', { name: 'Quitter' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Quitter l’épreuve' }));
     expect(await screen.findByRole('heading', { name: 'Défis' })).toBeInTheDocument();
     expect(server.calls.some((c) => c.path.endsWith('/finish'))).toBe(false);
   });

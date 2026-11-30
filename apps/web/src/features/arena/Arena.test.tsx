@@ -63,7 +63,8 @@ describe('arène', () => {
     expect(emitted('arena:create')).toHaveLength(1);
 
     serverSays('arena', arena());
-    expect(await screen.findByRole('button', { name: 'Quitter' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Quitter le salon' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Lancer le combat' }));
     expect(emitted('arena:start')).toHaveLength(1);
   });
@@ -182,7 +183,10 @@ describe('arène', () => {
     expect(play).toHaveBeenCalledExactlyOnceWith('hurt');
     expect(container.querySelector('[data-alert-symbol]')).not.toBeNull();
 
-    await user.click(screen.getByRole('button', { name: 'Quitter' }));
+    expect(screen.queryByRole('button', { name: 'Quitter' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(screen.getByRole('alertdialog', { name: 'Pause' })).toHaveTextContent('Le duel continue');
+    await user.click(screen.getByRole('button', { name: 'Quitter le duel' }));
     expect(emitted('arena:leave')).toHaveLength(0);
     await user.click(screen.getByRole('button', { name: 'Quitter le duel' }));
     expect(emitted('arena:leave')).toHaveLength(1);

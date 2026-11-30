@@ -4,16 +4,16 @@ import { type Chapter, type Question, getOpenChapter } from '@epicademie/content
 import type { BattleView, Profile } from '@epicademie/shared';
 import { RageScene, RetryCountdown } from '../../shared/battle/BattleScenes.tsx';
 import { useBackGuard, useGameExit } from '../../shared/lib/gameExit.ts';
-import { ConfirmDialog } from '../../shared/ui/ConfirmDialog.tsx';
-import { GameControls } from '../../shared/ui/game/GameControls.tsx';
+import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
 import { Memo } from '../../shared/question/Memo.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { bossOf, randomArena } from '../../design/bosses.ts';
 import { BattleIntro } from './battle/BattleIntro.tsx';
+import { BossHud } from './battle/BossHud.tsx';
 import { BattleQuestion } from './battle/BattleQuestion.tsx';
 import { BattleResults } from './battle/BattleResults.tsx';
 import { FROM_BATTLE } from './battle/constants.ts';
-import { ActionScene, BattleFailure, BattleHud, BattleWaiting } from './battle/BattleStage.tsx';
+import { ActionScene, BattleFailure, BattleWaiting } from './battle/BattleStage.tsx';
 import { stagedEnemy } from './battle/enemy.ts';
 import { useFaceOff } from './battle/useFaceOff.ts';
 import { useBattle } from './battle/useBattle.ts';
@@ -48,8 +48,7 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
   // Arène tirée une fois par combat, en rotation par profil.
   const [arena] = useState(() => randomArena(profile.id));
   const [memo, setMemo] = useState(false);
-  /** Fenêtre ouverte : menu Pause, ou confirmation du bouton « Quitter ». */
-  const [dialog, setDialog] = useState<'pause' | 'quit' | null>(null);
+  const [paused, setPaused] = useState(false);
   const { state: s, question, skill, ...act } = useBattle(profile, chapter, showToast);
   const exchange = useFaceOff(profile, chapter);
 
@@ -58,7 +57,7 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
   // Quitter la partie ramène au menu principal.
   const leave = () => exit('/hub');
   // « Précédent » pendant le combat : même confirmation que la Pause.
-  const { rearm } = useBackGuard(!s.summary && !s.error, () => setDialog('pause'));
+  const { rearm } = useBackGuard(!s.summary && !s.error, () => setPaused(true));
   const replay = () => void navigate(location.pathname, { replace: true, state: { replay: Date.now() } });
 
   if (s.error) return <BattleFailure error={s.error} onReplay={replay} onLeave={leave} />;
@@ -79,8 +78,8 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
   const staging = s.intro || s.arrival;
   const asked = askedQuestion(s.battle, question);
   return (
-    <div className={`mx-auto flex h-dvh max-w-6xl flex-col gap-3 px-3 pt-16 pb-3 sm:px-4 ${staging ? '' : 'sm:pt-3'}`}>
-      <GameControls onPause={() => setDialog('pause')} onQuit={() => setDialog('quit')} />
+    <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-3 px-3 pt-3 pb-3 sm:px-4">
+      <BossHud stage={stage} question={asked?.question} onPause={() => setPaused(true)} onUseItem={act.spendItem} />
       {s.rage && (
         <RageScene bossId={boss.id} name={boss.name} stage={s.rage} lines={s.rageLines} onNext={act.nextRage} />
       )}
@@ -100,9 +99,7 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
           arrivalLines={s.arrivalLines}
           onContinue={act.continueIntro}
         />
-      ) : (
-        <BattleHud {...stage} />
-      )}
+      ) : null}
 
       {staging ? null : s.scene ? (
         <ActionScene {...stage} />
@@ -125,39 +122,19 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
         <BattleWaiting started={s.battle !== null} bossName={boss.name} />
       )}
       {memo && skill && <Memo skill={skill} onClose={() => setMemo(false)} />}
-      {dialog && (
-        <QuitDialog
-          paused={dialog === 'pause'}
+      {paused && (
+        <PauseMenu
+          message="Si tu quittes, le boss garde ses vies : tu pourras revenir l’affronter."
+          quit="Quitter le combat"
           onRestart={restart}
           onQuit={leave}
           onResume={() => {
-            setDialog(null);
+            setPaused(false);
             rearm();
           }}
         />
       )}
       {toast}
     </div>
-  );
-}
-
-/** Menu Pause (ou confirmation du bouton « Quitter ») du combat. */
-function QuitDialog(p: {
-  readonly paused: boolean;
-  readonly onRestart: () => void;
-  readonly onQuit: () => void;
-  readonly onResume: () => void;
-}) {
-  return (
-    <ConfirmDialog
-      title={p.paused ? 'Pause' : 'Quitter le combat ?'}
-      message="Si tu quittes, le boss garde ses vies : tu pourras revenir l’affronter."
-      confirm="Quitter le combat"
-      mood="ok"
-      cancel="Reprendre"
-      extra={{ label: 'Recommencer', onClick: p.onRestart }}
-      onConfirm={p.onQuit}
-      onCancel={p.onResume}
-    />
   );
 }

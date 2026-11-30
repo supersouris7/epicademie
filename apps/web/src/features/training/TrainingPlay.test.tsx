@@ -43,10 +43,12 @@ describe('partie d’entraînement', () => {
     expect(server.calls.some((c) => c.path.endsWith('/finish'))).toBe(false);
   });
 
-  it('« Quitter » : confirmation, puis retour au menu principal', async () => {
+  it('quitter par la Pause : confirmation, puis retour au menu principal', async () => {
     const { user } = renderApp(PATH);
     await screen.findByRole('button', { name: ANSWER_KEY });
-    await user.click(screen.getByRole('button', { name: 'Quitter' }));
+    expect(screen.queryByRole('button', { name: 'Quitter' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Pause' }));
+    await user.click(screen.getByRole('button', { name: 'Quitter la série' }));
     const dialog = screen.getByRole('alertdialog', { name: 'Quitter la série ?' });
     await user.click(within(dialog).getByRole('button', { name: 'Quitter la série' }));
     expect(await screen.findByRole('group', { name: 'Mon joueur' })).toBeInTheDocument();

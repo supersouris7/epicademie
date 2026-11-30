@@ -13,9 +13,10 @@ import { ScreenSkeleton } from '../../shared/ui/Skeleton.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { Memo } from '../../shared/question/Memo.tsx';
 import { useBackGuard, useGameExit } from '../../shared/lib/gameExit.ts';
-import { ConfirmDialog } from '../../shared/ui/ConfirmDialog.tsx';
 import { HeroBubble } from '../../shared/battle/HeroBubble.tsx';
-import { GameControls } from '../../shared/ui/game/GameControls.tsx';
+import { GameHud } from '../../shared/ui/game/GameHud.tsx';
+import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
+import { ReportButton } from '../../shared/question/ReportButton.tsx';
 import { Results } from './TrainingResults.tsx';
 import { TrainingQuestion } from './TrainingQuestion.tsx';
 import { EPREUVE_SKILL } from './epreuve.ts';
@@ -99,11 +100,10 @@ function Game(setup: TrainingSetup) {
   const location = useLocation();
   const [toast, showToast] = useToast(2500);
   const [memo, setMemo] = useState(false);
-  /** Fenêtre ouverte : menu Pause, ou confirmation du bouton « Quitter ». */
-  const [dialog, setDialog] = useState<'pause' | 'quit' | null>(null);
+  const [paused, setPaused] = useState(false);
   const { state: s, ...act } = useTraining(setup, showToast);
 
-  const pause = () => setDialog('pause');
+  const pause = () => setPaused(true);
   // Sorties : la partie est remplacée dans l'historique (« précédent » ne la relance pas).
   const { exit, restart } = useGameExit(exitTo);
   // Quitter la partie ramène au menu principal.
@@ -140,23 +140,23 @@ function Game(setup: TrainingSetup) {
 
   const skill = s.current ? getSkill(s.current.plan.skillId) : undefined;
   return (
-    <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-3 px-3 pt-16 pb-3 sm:px-4 sm:pt-3">
-      <GameControls onPause={pause} onQuit={() => setDialog('quit')} />
-      {/* Tablette et ordinateur : une ligne avec les boutons ; téléphone : boutons au-dessus (trop étroit). */}
-      <header className="flex shrink-0 items-center gap-3 sm:min-h-14 sm:pr-28">
-        <HeroBubble hero={profile.hero} face={s.hero.face} text={s.hero.text} nonce={s.hero.nonce} />
-        <ProgressBar
-          className="flex-1"
-          value={regularCount(s.training)}
-          max={s.training.length}
-          label="Progression de la série"
-          segments={s.training.length}
-        />
-        {/* À l'Épreuve, l'XP ne s'affiche qu'au bilan (il dirait si c'est juste). */}
-        {!s.exam && (
-          <ResourceCounter icon="icons-resources-xp" value={`+${s.xpTotal} XP`} label={`${s.xpTotal} XP gagnés`} />
-        )}
-      </header>
+    <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-3 px-3 pt-3 pb-3 sm:px-4">
+      <GameHud onPause={pause} report={s.current && <ReportButton question={s.current.question} />}>
+        <header className="flex min-h-14 shrink-0 items-center gap-3">
+          <HeroBubble hero={profile.hero} face={s.hero.face} text={s.hero.text} nonce={s.hero.nonce} />
+          <ProgressBar
+            className="flex-1"
+            value={regularCount(s.training)}
+            max={s.training.length}
+            label="Progression de la série"
+            segments={s.training.length}
+          />
+          {/* À l'Épreuve, l'XP ne s'affiche qu'au bilan (il dirait si c'est juste). */}
+          {!s.exam && (
+            <ResourceCounter icon="icons-resources-xp" value={`+${s.xpTotal} XP`} label={`${s.xpTotal} XP gagnés`} />
+          )}
+        </header>
+      </GameHud>
 
       {!s.current && (
         <div className="flex flex-1 flex-col items-center justify-center gap-4">
@@ -179,17 +179,14 @@ function Game(setup: TrainingSetup) {
         }}
       />
       {memo && skill && <Memo skill={skill} onClose={() => setMemo(false)} />}
-      {dialog && (
-        <ConfirmDialog
-          title={dialog === 'pause' ? 'Pause' : 'Quitter la série ?'}
+      {paused && (
+        <PauseMenu
           message="Si tu quittes, cette série ne sera pas comptée."
-          confirm="Quitter la série"
-          mood="ok"
-          cancel="Reprendre"
-          extra={{ label: 'Recommencer', onClick: restart }}
-          onConfirm={leave}
-          onCancel={() => {
-            setDialog(null);
+          quit="Quitter la série"
+          onRestart={restart}
+          onQuit={leave}
+          onResume={() => {
+            setPaused(false);
             rearm();
           }}
         />

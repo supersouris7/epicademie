@@ -4,6 +4,7 @@ import { chaptersOf, check, generate, maxLevelOf, type Question, type Response }
 import { acquired } from '@epicademie/engine';
 import { playedGrade, type Profile, type SessionSummary, type SubjectId } from '@epicademie/shared';
 import { playSound, setSoundEnabled } from '../../shared/lib/sound.ts';
+import { useGameClock } from '../../shared/lib/gameClock.ts';
 import { formatAnswer, formatResponse } from '../../shared/question/answers.ts';
 import { useChapterAccess } from '../parent/index.ts';
 import { defiRecordsKey } from '../../shared/api/queries.ts';
@@ -77,6 +78,8 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
   const grade = playedGrade(profile.grade);
   const [previousBest, setPreviousBest] = useState(0);
   const bestOf = useBestScores(profile);
+  // Temps de jeu : figé pendant la Pause (chronomètre et temps de réponse).
+  const { now: clock, paused, setPaused } = useGameClock();
   const feedbackId = useRef(0);
   const session = useRef<string | null>(null);
   const shownAt = useRef(0);
@@ -93,7 +96,7 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
     setQuestion(
       generate(skillId, levelFor(kind, correct, Math.random(), maxLevelOf(skillId)), Math.floor(Math.random() * 1e9)),
     );
-    shownAt.current = performance.now();
+    shownAt.current = clock();
   };
 
   const finish = async () => {
@@ -119,9 +122,9 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
   // Contre-la-montre : l'horloge tourne pendant la partie, et la termine à 60 s.
   useEffect(() => {
     if (phase !== 'playing' || kind !== 'chrono') return;
-    const t = window.setInterval(() => setNow(performance.now()), 100);
+    const t = window.setInterval(() => setNow(clock()), 100);
     return () => window.clearInterval(t);
-  }, [phase, kind]);
+  }, [phase, kind, clock]);
   const elapsed = phase === 'playing' ? now - startedAt : 0;
   const leftMs = remainingMs(score, elapsed);
   useEffect(() => {
@@ -149,7 +152,7 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
         forgetLegacyBest(kind, profile.id, subject, grade);
         void qc.invalidateQueries({ queryKey: defiRecordsKey(profile.id) });
       }
-      const t = performance.now();
+      const t = clock();
       setStartedAt(t);
       setNow(t);
       setPhase('playing');
@@ -167,7 +170,7 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
       return;
     }
     // Même durée pour l'affichage et pour le serveur, qui recompte les points.
-    const duration = Math.round(performance.now() - shownAt.current);
+    const duration = Math.round(clock() - shownAt.current);
     pending.current.push(
       submitAnswer(session.current, {
         skillId: question.skillId,
@@ -185,7 +188,7 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
     const gainMs = result.correct ? timeGainMs(question) : 0;
     const next = scoreAfter(kind, score, result.correct, gained, gainMs);
     setScore(next);
-    setNow(performance.now());
+    setNow(clock());
     feedbackId.current += 1;
     setFlash({
       id: feedbackId.current,
@@ -211,7 +214,7 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
     }
     window.setTimeout(() => {
       setFlash(null);
-      if (isOver(kind, next, performance.now() - startedAt)) void finish();
+      if (isOver(kind, next, clock() - startedAt)) void finish();
       else draw(next.correct);
     }, FEEDBACK_MS);
   };
@@ -232,5 +235,7 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
     start,
     submit,
     stop: () => void finish(),
+    paused,
+    setPaused,
   };
 }

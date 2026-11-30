@@ -164,15 +164,26 @@ describe('combat de boss', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
-  it('« Quitter » à côté de « Pause » dès l’entrée en scène : confirmation avant de sortir', async () => {
+  it('Pause dès l’entrée en scène, sans autre bouton : quitter est confirmé avant de sortir', async () => {
     const { user } = renderApp(PATH, { fakeTimers: true });
-    expect(await screen.findByRole('button', { name: 'Pause' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Quitter' }));
+    await user.click(await screen.findByRole('button', { name: 'Pause' }));
+    expect(screen.queryByRole('button', { name: 'Quitter' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Quitter le combat' }));
     const dialog = screen.getByRole('alertdialog', { name: 'Quitter le combat ?' });
     await user.click(within(dialog).getByRole('button', { name: 'Quitter le combat' }));
     expect(await screen.findByRole('group', { name: 'Mon joueur' })).toBeInTheDocument();
     // La partie quittée est marquée pour cet onglet : les tests suivants repartent à neuf.
     sessionStorage.clear();
+  });
+
+  it('HUD : équipements en bas à gauche, signalement puis Pause en bas à droite', async () => {
+    const { user } = renderApp(PATH, { fakeTimers: true });
+    await skipIntro(user);
+    const row = screen.getByRole('button', { name: 'Pause' }).parentElement!;
+    expect(row.firstElementChild).toContainElement(screen.getByLabelText('Objets équipés'));
+    expect(row.lastElementChild).toHaveAccessibleName('Pause');
+    expect(row.lastElementChild!.previousElementSibling).toHaveAccessibleName('Signaler cette question');
+    expect(row.parentElement).toContainElement(screen.getByRole('banner', { name: 'Combat' }));
   });
 
   it('pause : Recommencer relance un combat identique', async () => {
