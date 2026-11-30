@@ -3,6 +3,7 @@ import type { DuelClientEvents, DuelServerEvents } from './duel.ts';
 import { GuestAuthSchema, type QuizClientEvents, type QuizServerEvents } from './party.ts';
 import { ContentIdSchema, ResponseSchema, type Level } from './play.ts';
 import type { AvatarConfig, HeroId } from './profile.ts';
+import type { Chest } from './items.ts';
 
 /**
  * Contrats du temps réel (socket.io) : présence, messages prédéfinis, arène.
@@ -148,6 +149,15 @@ export interface ArenaView {
   readonly winnerId: string | null;
 }
 
+/** Récompense de participation d'un joueur, calculée et créditée par le serveur en fin de duel. */
+export interface ArenaReward {
+  readonly arenaId: string;
+  /** 0 : plafond quotidien de duels récompensés atteint. */
+  readonly xp: number;
+  /** Coffre du jour ; null s'il a déjà été ouvert aujourd'hui. */
+  readonly chest: Chest | null;
+}
+
 /** Invitation reçue. */
 export interface ArenaInvite {
   readonly arenaId: string;
@@ -192,6 +202,7 @@ export interface ServerToClientEvents extends DuelServerEvents, QuizServerEvents
   arena: (view: ArenaView) => void;
   'arena:invite': (invite: ArenaInvite) => void;
   'arena:closed': (arenaId: string) => void;
+  'arena:reward': (reward: ArenaReward) => void;
   /** Ce profil vient d'être ouvert sur un autre appareil : cette connexion est fermée. */
   replaced: () => void;
 }

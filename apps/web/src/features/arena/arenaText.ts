@@ -13,6 +13,7 @@ export function eventText(arena: ArenaView, last: ArenaEvent): string {
 
 /** Titre de fin de partie (vu par `me`, ou par l'écran TV si `me` est null). */
 export function overTitle(arena: ArenaView, me: string | null): string {
+  if (arena.winnerId === null) return 'Égalité !';
   if (me !== null && arena.winnerId === me) return 'Victoire !';
   return `${nameIn(arena, arena.winnerId)} a gagné !`;
 }

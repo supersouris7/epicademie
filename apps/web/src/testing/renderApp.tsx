@@ -53,7 +53,7 @@ export function renderApp(
   setup?.(server);
   // État temps réel global (arène, notifications) : repart de zéro à chaque test.
   useRealtime.getState().connect(null);
-  useRealtime.setState({ notices: [], refused: null, arena: null });
+  useRealtime.setState({ notices: [], refused: null, arena: null, reward: null });
   vi.stubGlobal('fetch', server.fetch);
   const chosen = profileId === undefined ? [...server.profiles.keys()][0] : profileId;
   useSession.setState({ profileId: chosen ?? null });
