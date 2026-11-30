@@ -98,10 +98,8 @@ test('Anglais : chapitre du prétérit jouable', async ({ page }) => {
     .getByRole('button', { name: /Le prétérit/ })
     .last()
     .click();
-  await page
-    .getByRole('button', { name: /Épreuve du chapitre|prétérit/i })
-    .first()
-    .click();
+  // Au bout du chemin des notions.
+  await page.getByRole('button', { name: /Épreuve du chapitre/ }).click();
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
   // La question est tirée au hasard : on vérifie le chapitre joué, pas les mots de l’énoncé.
   await expect(page).toHaveURL(/\/partie\/entrainement\/a5-verbes-irreguliers\//);

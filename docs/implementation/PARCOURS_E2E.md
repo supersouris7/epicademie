@@ -1,6 +1,6 @@
 # Parcours de bout en bout
 
-16 parcours Playwright sur le build de production (base PostgreSQL embarquée jetable, aucune
+Les parcours Playwright sur le build de production (base PostgreSQL embarquée jetable, aucune
 donnée réelle), joués sur **trois formats** :
 
 - `tablette` : iPad paysage ;
@@ -16,6 +16,7 @@ Commande : `pnpm e2e`. Elle est bloquante en CI.
 | 2   | `profiles.spec.ts` | Inscription, création de profil (classe déduite de l'âge), hub, thème sombre, suppression     |
 | 3   | `training.spec.ts` | Série d'entraînement : objet Indice, erreur, 2e essai, explication, leçon, résultats, coffre  |
 | 4   | `training.spec.ts` | Outils : calculatrice, brouillon, tableau de conversion                                       |
+| 17  | `training.spec.ts` | Une partie démarre en 3 touchers depuis l'accueil, médaille visée affichée                    |
 | 18  | `defis.spec.ts`    | Défis : matière verrouillée (cadenas, médailles restantes) puis débloquée                     |
 | 5   | `boss.spec.ts`     | Combat de boss : mobs, riposte, victoire, coffre                                              |
 | 6   | `boss.spec.ts`     | Défaite : 5 secondes pour recommencer, puis l'entraînement                                    |

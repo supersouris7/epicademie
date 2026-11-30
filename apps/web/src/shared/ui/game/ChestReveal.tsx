@@ -4,6 +4,7 @@ import { ITEMS, ITEM_INFO, type Chest, type ChestRarity, HERO_NAMES } from '@epi
 import { chestIcon, ITEM_ICONS } from '../../../design/items.ts';
 import { playSound } from '../../lib/sound.ts';
 import { BlinkText } from './BlinkText.tsx';
+import { MEDAL_CHESTS } from './chestNames.ts';
 import { GameIcon } from './GameIcon.tsx';
 
 const NO_CHEST = 'Un coffre t’attend à ta prochaine nouvelle médaille !';
@@ -17,12 +18,6 @@ const RARITY: Record<ChestRarity, { readonly name: string; readonly glow: string
 };
 /** Nom d'un coffre : celui de la médaille qu'il récompense, sinon sa rareté. */
 const chestName = ({ medal, rarity }: Chest) => (medal ? MEDAL_CHESTS[medal] : RARITY[rarity].name);
-const MEDAL_CHESTS: Record<NonNullable<Chest['medal']>, string> = {
-  bronze: 'Coffre de bronze',
-  argent: 'Coffre d’argent',
-  or: 'Coffre d’or',
-  diamant: 'Coffre de diamant',
-};
 
 /** Éclairs autour du coffre fermé (dessinés en code, couleur de la rareté). */
 function Bolts({ color }: { readonly color: string }) {
