@@ -589,8 +589,8 @@ export const SOURCES: readonly Source[] = [
     id: 'spf-listeriose',
     title: '« Listériose » (mesures de prévention)',
     publisher: 'Santé publique France',
-    url: 'https://www.santepubliquefrance.fr/maladies-et-traumatismes/maladies-infectieuses-d-origine-alimentaire/listeriose/la-maladie',
+    url: 'https://www.santepubliquefrance.fr/listeriose/la-maladie',
     textDate: '2025-09-19',
-    consultedOn: '2026-11-29',
+    consultedOn: '2026-11-30',
   },
 ];
