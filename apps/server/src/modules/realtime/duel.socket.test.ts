@@ -1,7 +1,7 @@
 import type { AddressInfo } from 'node:net';
 import { sql } from 'drizzle-orm';
 import { io as connect, type Socket } from 'socket.io-client';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chaptersOf } from '@epicademie/content';
 import { DEFI_MIN_MEDALS } from '@epicademie/engine';
 import {
@@ -9,6 +9,7 @@ import {
   type ArenaInvite,
   type DuelInvite,
   type DuelLocked,
+  type DuelServerEvents,
   type DuelView,
   type OnlinePlayer,
   type Profile,
@@ -17,19 +18,6 @@ import { ALL_TABLES, skillStates } from '../../db/schema.ts';
 import { startRealtime } from '../../realtime.ts';
 import { rightResponse } from '../../testing/answers.ts';
 import { createTestApp, profileInput } from '../../testing/harness.ts';
-import type * as Gateway from './gateway.ts';
-import type { DuelAccessDeps } from './duel-access.ts';
-import { medalsReader } from './medals.ts';
-
-// `startRealtime` ne fournit pas encore la lecture des médailles : elle est branchée ici.
-const wiring = vi.hoisted(() => ({ medalsOf: undefined as DuelAccessDeps['medalsOf'] | undefined }));
-vi.mock('./gateway.ts', async (original) => {
-  const gateway = await original<typeof Gateway>();
-  return {
-    attachRealtime: (...[io, deps]: Parameters<typeof gateway.attachRealtime>) =>
-      gateway.attachRealtime(io, { ...deps, medalsOf: wiring.medalsOf }),
-  };
-});
 
 /** Duel de bout en bout : vraie application, vraie base, deux appareils connectés. */
 let t: Awaited<ReturnType<typeof createTestApp>>;
@@ -76,7 +64,6 @@ const snapshot = async () => {
 
 beforeAll(async () => {
   t = await createTestApp();
-  wiring.medalsOf = medalsReader(t.database.db);
   realtime = startRealtime(t.app, null, 0);
   await t.raw.listen({ port: 0, host: '127.0.0.1' });
   url = `http://127.0.0.1:${(t.raw.server.address() as AddressInfo).port}`;
@@ -88,6 +75,48 @@ afterAll(async () => {
 });
 
 describe('duel en temps réel', () => {
+  it('refusé tant que la matière n’est pas débloquée pour les deux, accepté ensuite', async () => {
+    const { cookie } = await t.signup('verrou-duel@famille.test');
+    const nina = await profile('Nina', '6e', cookie);
+    const sam = await profile('Sam', '5e', cookie);
+    const a = join(nina.id, cookie);
+    await connected(a, nina.id);
+    const b = join(sam.id, cookie);
+    await connected(b, sam.id);
+    const invites: DuelInvite[] = [];
+    for (const s of [a, b]) s.on('duel:invite', (m: DuelInvite) => invites.push(m));
+    const refusal = (from: Socket, to: Profile) => {
+      const locked = once<DuelLocked>(from, 'duel:locked');
+      from.emit('duel:challenge', { to: to.id, subject: 'maths' });
+      return locked;
+    };
+    const subjects = () => {
+      const answer = once<Parameters<DuelServerEvents['duel:subjects']>[0]>(a, 'duel:subjects');
+      a.emit('duel:subjects', { to: sam.id });
+      return answer;
+    };
+    const cooldown = () => new Promise((r) => setTimeout(r, DUEL_INVITE_COOLDOWN_MS));
+
+    // Seule Nina a débloqué les maths : refus dans les deux sens.
+    await earnMedals(nina.id, '6e');
+    expect(await refusal(a, sam)).toMatchObject({ to: sam.id, missing: 0 });
+    expect(await refusal(b, nina)).toMatchObject({ to: nina.id, missing: DEFI_MIN_MEDALS });
+    expect((await subjects()).subjects).toEqual([]);
+    expect(invites).toEqual([]);
+
+    // Les deux ont débloqué : l'invitation part, et l'accepter lance la partie.
+    await earnMedals(sam.id, '5e');
+    expect((await subjects()).subjects).toEqual(['maths']);
+    await cooldown();
+    const invited = once<DuelInvite>(b, 'duel:invite');
+    a.emit('duel:challenge', { to: sam.id, subject: 'maths' });
+    const { duelId } = await invited;
+    const playing = [a, b].map((s) => once<DuelView>(s, 'duel', (v) => v.phase === 'playing'));
+    b.emit('duel:respond', { duelId, accept: true });
+    expect((await Promise.all(playing)).map((v) => v.question?.skillId)).not.toContain(undefined);
+    a.emit('duel:leave');
+  }, 30_000);
+
   it('verrou lu en base ; partie sur les notions médaillées, sans rien écrire (ni médaille ni gain)', async () => {
     const lea = await profile('Léa', 'cm1');
     const tom = await profile('Tom', '4e');
