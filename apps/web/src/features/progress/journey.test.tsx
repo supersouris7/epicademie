@@ -89,7 +89,7 @@ describe('ouverture d’un chapitre', () => {
 
   it('rien pour un chapitre sans sens', async () => {
     renderApp('/jouer/entrainement/maths/m5-calcul');
-    expect(await screen.findByRole('button', { name: /Épreuve du chapitre/ })).toBeInTheDocument();
+    expect(await screen.findByRole('list', { name: 'Chemin des notions' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Pourquoi apprendre ça ?' })).not.toBeInTheDocument();
   });
 });

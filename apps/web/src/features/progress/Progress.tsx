@@ -23,7 +23,7 @@ import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { ITEM_ICONS } from '../../design/items.ts';
 import { RELICS } from '../../design/relics.ts';
-import { useSkills } from '../training/index.ts';
+import { bestRewards, PendingRewards, PlayerTitles, titleOf, useMasteryRewards, useSkills } from '../training/index.ts';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { GradeTabs } from '../../shared/ui/GradeTabs.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
@@ -91,6 +91,7 @@ function subjectTotals(subject: SubjectId, grade: Grade | undefined, states: Rea
 export function Progress({ profile }: { readonly profile: Profile }) {
   const navigate = useNavigate();
   const { data } = useSkills(profile.id);
+  const { data: rewards = [] } = useMasteryRewards(profile.id);
   const relicOf = useRelicProgress(profile);
   const states = new Map((data ?? []).map((s) => [s.skillId, s]));
   const grade = playedGrade(profile.grade);
@@ -100,6 +101,8 @@ export function Progress({ profile }: { readonly profile: Profile }) {
   const medaled = all.reduce((n, a) => n + a.ids.length - a.counts.aucune, 0);
   return (
     <PageShell title="Mes progrès" nav={profile}>
+      <PendingRewards profileId={profile.id} />
+      <PlayerTitles profile={profile} titles={bestRewards(rewards, 'matiere').map((r) => titleOf(r.tier, r.target))} />
       <section className="cartoon bg-surface flex flex-wrap items-center gap-4 p-4">
         <Questy mood={medaled > 0 ? 'proud' : 'happy'} size={90} />
         <p className="font-display min-w-0 flex-1 text-2xl tracking-wide">

@@ -19,7 +19,6 @@ export function GameRecap({
   rows,
   table = true,
   missed = [],
-  detailed = false,
 }: {
   readonly profileId: string;
   readonly rows: readonly RecapRow[];
@@ -27,8 +26,6 @@ export function GameRecap({
   readonly table?: boolean;
   /** Questions à revoir de la partie, avec la bonne réponse. */
   readonly missed?: readonly Missed[];
-  /** Correction pas à pas de chaque question à revoir (après l'Épreuve du chapitre). */
-  readonly detailed?: boolean;
 }) {
   const navigate = useNavigate();
   const { data: history } = useSkills(profileId);
@@ -70,15 +67,6 @@ export function GameRecap({
                 <span className="text-muted mt-1 block font-bold">
                   Bonne réponse : <MathText text={m.answer} className="text-ink" />
                 </span>
-                {detailed && m.steps && (
-                  <ol className="mt-2 list-decimal pl-6 text-base" aria-label="Correction pas à pas">
-                    {m.steps.map((step, n) => (
-                      <li key={n}>
-                        <MathText text={step} terms />
-                      </li>
-                    ))}
-                  </ol>
-                )}
               </li>
             ))}
           </ul>
@@ -142,7 +130,6 @@ export function RecapScreen({
   readonly rows: readonly RecapRow[];
   readonly table?: boolean;
   readonly missed?: readonly Missed[];
-  readonly detailed?: boolean;
   readonly title?: string;
   readonly children: ReactNode;
 }) {

@@ -235,7 +235,9 @@ describe('export des données', () => {
     const body = res.json<FamilyExport>();
     expect(body.account).toEqual([expect.objectContaining({ email: mine.email, role: 'parent' })]);
     expect(body.profiles).toEqual([expect.objectContaining({ name: 'Léa' })]);
-    expect(Object.keys(body.progression)).toEqual(expect.arrayContaining(['skillStates', 'attempts', 'inventory']));
+    expect(Object.keys(body.progression)).toEqual(
+      expect.arrayContaining(['skillStates', 'attempts', 'inventory', 'masteryRewards']),
+    );
     expect(body.subscriptions).toHaveLength(1);
     expect(res.body).not.toMatch(/password|pin_?hash|passwordHash|parentPinHash/i);
   });

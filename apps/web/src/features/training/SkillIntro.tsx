@@ -14,7 +14,6 @@ import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { ScreenSkeleton } from '../../shared/ui/Skeleton.tsx';
 import { useChapterAccess } from '../parent/index.ts';
 import { useDisabledSkills, useSkills } from './api.ts';
-import { NextChest } from './NextChest.tsx';
 
 /** Graine de départ de l'exemple résolu : le même exemple à chaque visite de la fiche. */
 const EXAMPLE_SEED = 1;
@@ -31,7 +30,9 @@ export function SkillIntro({ profile }: { readonly profile: Profile }) {
   const { data: disabled } = useDisabledSkills();
   const canPlay = useChapterAccess();
   const list = `/jouer/entrainement/${subject}/${chapterId}`;
-  if (chapter?.subject !== subject || !skill) return <Navigate to={`/jouer/entrainement/${subject}`} replace />;
+  if (chapter?.subject !== subject) return <Navigate to={`/jouer/entrainement/${subject}`} replace />;
+  // Notion inconnue (ancienne adresse de l'Épreuve comprise) : retour au chemin du chapitre.
+  if (!skill) return <Navigate to={list} replace />;
   if (!canPlay(chapter.id)) return <Navigate to={`/jouer/entrainement/${subject}`} replace />;
   if (!progress || !disabled) return <ScreenSkeleton />;
   if (disabled.has(skill.id)) return <Navigate to={list} replace />;
@@ -40,10 +41,7 @@ export function SkillIntro({ profile }: { readonly profile: Profile }) {
     <PageShell title={skill.title} back={list}>
       <div className="flex items-center gap-3">
         <MedalBadge medal={medal(state)} size={56} />
-        <div className="flex flex-col">
-          <span className="font-bold">{masteryOf(state, profile.gender).label}</span>
-          <NextChest best={state?.best ?? 0} />
-        </div>
+        <span className="font-bold">{masteryOf(state, profile.gender).label}</span>
       </div>
       <section aria-label="Le truc à retenir" className="cartoon bg-surface flex flex-col gap-3 p-4">
         <MemoContent skill={skill} />

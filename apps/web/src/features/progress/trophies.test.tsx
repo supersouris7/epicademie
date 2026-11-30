@@ -54,8 +54,8 @@ describe('Mes progrès : trophées et badges', () => {
     });
     const bosses = await screen.findByRole('list', { name: 'Boss vaincus' });
     expect(within(bosses).getByLabelText('Se loger, travailler, avoir des loisirs : médaille Or')).toBeInTheDocument();
-    const list = await screen.findByRole('list', { name: 'Trophées de chapitre' });
-    expect(await within(list).findByLabelText(/Se loger, travailler, avoir des loisirs : obtenu/)).toBeInTheDocument();
+    const list = await screen.findByRole('list', { name: 'Anciennes épreuves réussies' });
+    expect(within(list).getByText('Se loger, travailler, avoir des loisirs')).toBeInTheDocument();
   });
 
   it('aucun boss vaincu : message d’encouragement', async () => {
@@ -64,13 +64,30 @@ describe('Mes progrès : trophées et badges', () => {
     expect(within(trophies).getByText(/Bats un boss de chapitre/)).toBeInTheDocument();
   });
 
-  it('trophées de chapitre : obtenu en couleur, les autres grisés', async () => {
-    renderApp('/progres/trophees', { trophies: ['m5-calcul'] });
-    const list = await screen.findByRole('list', { name: 'Trophées de chapitre' });
-    expect(await within(list).findByLabelText(/Calcul mental : obtenu/)).toHaveTextContent('Validé');
-    const other = within(list)
-      .getAllByRole('listitem')
-      .find((li) => (li.getAttribute('aria-label') ?? '').includes('pas encore gagné'));
-    expect(other).toHaveTextContent('Épreuve à réussir');
+  it('coupes de chapitre : la plus haute gagnée, les autres grisées', async () => {
+    renderApp('/progres/trophees', {
+      rewards: [
+        { kind: 'chapitre', target: 'm5-calcul', tier: 'bronze' },
+        { kind: 'chapitre', target: 'm5-calcul', tier: 'argent' },
+      ],
+    });
+    const list = await screen.findByRole('list', { name: 'Coupes de chapitre' });
+    expect(await within(list).findByLabelText('Calcul mental : Coupe d’argent')).toBeInTheDocument();
+    expect(within(list).getAllByLabelText(/Pas encore gagnée/).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('list', { name: 'Anciennes épreuves réussies' })).not.toBeInTheDocument();
+  });
+
+  it('trophée de matière et titre gagnés', async () => {
+    renderApp('/progres/trophees', { rewards: [{ kind: 'matiere', target: 'maths:5e', tier: 'or' }] });
+    const list = await screen.findByRole('list', { name: 'Trophées de matière' });
+    expect(list).toHaveTextContent('Trophée d’or : Maths · 5e');
+    expect(list).toHaveTextContent('Virtuose en Maths · 5e');
+  });
+
+  it('Mes progrès : le titre s’affiche sous le pseudo', async () => {
+    renderApp('/progres', { rewards: [{ kind: 'matiere', target: 'maths:5e', tier: 'bronze' }] });
+    const mine = await screen.findByRole('region', { name: 'Mon titre' });
+    expect(mine).toHaveTextContent('Léa');
+    expect(mine).toHaveTextContent('Espoir en Maths · 5e');
   });
 });

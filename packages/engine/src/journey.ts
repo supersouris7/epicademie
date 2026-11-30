@@ -1,6 +1,5 @@
 import type { Journey, JourneyPoint } from '@epicademie/shared';
 import type { AnswerFact } from './learning.ts';
-import { EPREUVE_PASS_RATE } from './session.ts';
 import { daysBetween } from './srs.ts';
 
 /**
@@ -92,17 +91,5 @@ export function journey({
       reworked: skills.filter(([, list]) => wasReworked(list, recent)).map(([skillId]) => skillId),
       pauseDays: pauseOf(days, recent),
     },
-  };
-}
-
-/** Étapes avant les 80 % d'une Épreuve : la part de réussite déjà atteinte, et ce qu'il reste. */
-export function epreuveStep(
-  correct: number,
-  answered: number,
-): { step: 'depart' | 'mi-chemin' | 'proche'; missing: number } {
-  const share = answered === 0 ? 0 : correct / answered;
-  return {
-    step: share >= 0.6 ? 'proche' : share >= 0.4 ? 'mi-chemin' : 'depart',
-    missing: Math.max(0, Math.ceil(EPREUVE_PASS_RATE * answered - correct)),
   };
 }

@@ -1,16 +1,8 @@
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { toStage, type SkillState } from '@epicademie/engine';
-import type { AnswerSubmit, BossMedal, DefiRecord, ModeId, SkillProgress, SubjectId } from '@epicademie/shared';
+import type { AnswerSubmit, DefiRecord, ModeId, SkillProgress, SubjectId } from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
-import {
-  attempts,
-  chapterRewards,
-  defiRecords,
-  medalRewards,
-  sessions,
-  skillStates,
-  type SkillStateRow,
-} from '../../db/schema.ts';
+import { attempts, chapterRewards, defiRecords, sessions, skillStates, type SkillStateRow } from '../../db/schema.ts';
 import type { DeviceCategory } from '../usage/index.ts';
 
 /** Accès aux parties, réponses et états de répétition espacée. */
@@ -32,8 +24,6 @@ export interface NewSession {
   readonly subject: SubjectId;
   readonly chapterId: string;
   readonly skillId: string | null;
-  /** Épreuve du chapitre. */
-  readonly epreuve?: boolean;
   /** État d'un combat de boss, déjà mis au format stocké par le module « combats ». */
   readonly battle?: unknown;
   /** Catégorie d'appareil (absente : la famille s'oppose aux statistiques d'usage). */
@@ -114,39 +104,6 @@ export function trainingRepo(db: Executor) {
         .from(attempts)
         .where(and(eq(attempts.sessionId, sessionId), eq(attempts.attempt, 1)))
         .orderBy(asc(attempts.id));
-    },
-
-    /**
-     * Enregistre la validation du chapitre ; false si le profil l'avait déjà validé (la clé
-     * primaire garantit une seule récompense, même avec deux requêtes simultanées).
-     */
-    async insertChapterReward(profileId: string, chapterId: string, sessionId: string): Promise<boolean> {
-      const rows = await db
-        .insert(chapterRewards)
-        .values({ profileId, chapterId, sessionId })
-        .onConflictDoNothing()
-        .returning({ chapterId: chapterRewards.chapterId });
-      return rows.length > 0;
-    },
-
-    /**
-     * Marque les médailles d'une notion comme récompensées et renvoie celles qui ne l'étaient pas
-     * (clé primaire : jamais deux coffres, même avec deux requêtes simultanées).
-     */
-    async claimMedals(
-      profileId: string,
-      skillId: string,
-      medals: readonly BossMedal[],
-      sessionId: string,
-    ): Promise<BossMedal[]> {
-      if (medals.length === 0) return [];
-      const rows = await db
-        .insert(medalRewards)
-        .values(medals.map((medal) => ({ profileId, skillId, medal, sessionId })))
-        .onConflictDoNothing()
-        .returning({ medal: medalRewards.medal });
-      const claimed = new Set(rows.map((r) => r.medal));
-      return medals.filter((m) => claimed.has(m));
     },
 
     async chapterTrophies(profileId: string) {

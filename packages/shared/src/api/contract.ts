@@ -1,3 +1,4 @@
+import { MasteryClaimSchema, MasteryRewardSchema } from '../mastery.ts';
 import { z } from 'zod';
 import {
   BattleAnswerResultSchema,
@@ -656,7 +657,7 @@ export const api = {
     method: 'POST',
     path: '/sessions/:id/hints',
     tag: 'entrainement',
-    summary: 'Utilise un objet Indice du sac (2 par question au plus, aucun à l’Épreuve du chapitre)',
+    summary: 'Utilise un objet Indice du sac (2 par question au plus, aucun dans les défis)',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
@@ -711,11 +712,32 @@ export const api = {
     method: 'GET',
     path: '/profiles/:id/chapter-trophies',
     tag: 'entrainement',
-    summary: 'Trophées de chapitre (Épreuves du chapitre réussies) du profil',
+    summary: 'Trophées des anciennes Épreuves du chapitre réussies',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
     response: z.array(ChapterTrophySchema),
+  }),
+
+  masteryRewards: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/mastery-rewards',
+    tag: 'entrainement',
+    summary: 'Paliers de chapitre (coupes) et de matière (trophées, titres) gagnés par le profil',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: z.array(MasteryRewardSchema),
+  }),
+  claimMasteryRewards: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/mastery-rewards/claim',
+    tag: 'entrainement',
+    summary: 'Attribue les paliers mérités et renvoie les coffres pas encore montrés (une fois)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: MasteryClaimSchema,
   }),
 
   // ——— Combats de boss ———

@@ -31,8 +31,11 @@ const summary = (bestBefore: number, bestAfter: number): SessionSummary => ({
   chests: [],
 });
 
+/** Libellés retirés de l'Entraînement. */
+const BANNED = /à gagner|médaille visée|prochaine médaille|nouvelle médaille t’offre|médaille suivante/i;
+
 const NEXT = '/jouer/entrainement/maths/m5-calcul/suivante';
-const training = (s: SessionSummary, onExit: (to: string) => void = () => undefined) =>
+const training = (s: SessionSummary, onExit: (to: string) => void = () => undefined, next: string | null = NEXT) =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { enabled: false } } })}>
       <MemoryRouter>
@@ -44,7 +47,7 @@ const training = (s: SessionSummary, onExit: (to: string) => void = () => undefi
           gender={null}
           adult={false}
           chapterId="m5-calcul"
-          path={{ found: { alone: 3, total: 4 }, next: NEXT }}
+          path={{ found: { alone: 3, total: 4 }, next }}
           onExit={onExit}
           onReplay={() => undefined}
         />
@@ -52,27 +55,31 @@ const training = (s: SessionSummary, onExit: (to: string) => void = () => undefi
     </QueryClientProvider>,
   );
 
-describe('fin de partie sans coffre : message positif', () => {
-  it.each([
-    [6, 'Notion maîtrisée au Diamant !'],
-    [5, 'Ta médaille ici : Or. Le Diamant t’attend : tout seul, du premier coup.'],
-    [4, 'Ta médaille ici : Argent. La médaille suivante t’offre un coffre !'],
-    [0, 'Un coffre t’attend à ta prochaine nouvelle médaille !'],
-  ])('meilleure série %i', (best, message) => {
+describe('fin de partie : coffres seulement quand un palier est atteint', () => {
+  it.each([6, 5, 4, 0])('meilleure série %i sans palier : ni coffre ni annonce', (best) => {
     training(summary(best, best));
-    expect(screen.getByText(message)).toBeInTheDocument();
-    expect(screen.queryByText(/pas (de|gagné)|aucun coffre/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(BANNED);
     expect(screen.queryByText('pièces')).not.toBeInTheDocument();
   });
 
-  it('médailles sautées : les coffres s’ouvrent l’un après l’autre, le plus beau en dernier', async () => {
+  it('paliers franchis d’un coup : les coffres s’ouvrent à la suite, puis la coupe est annoncée', async () => {
     const user = userEvent.setup();
     const chest = (medal: 'bronze' | 'argent', coins: number) =>
-      ({ rarity: 'commun', medal, items: {}, coins, rubies: 0, hero: null }) as const;
-    training({ ...summary(0, 4), chests: [chest('bronze', 25), chest('argent', 30)] });
-    for (const name of ['Coffre de bronze', 'Coffre d’argent']) {
+      ({ rarity: 'commun', medal, from: 'Calcul mental', items: {}, coins, rubies: 0, hero: null }) as const;
+    training({
+      ...summary(0, 4),
+      chests: [chest('bronze', 25), chest('argent', 30)],
+      rewards: ['bronze', 'argent'].map((tier) => ({
+        kind: 'chapitre' as const,
+        target: 'm5-calcul',
+        tier: tier as 'bronze' | 'argent',
+      })),
+    });
+    for (const [i, name] of ['Coffre de bronze', 'Coffre d’argent'].entries()) {
       expect(screen.getAllByRole('dialog')).toHaveLength(1);
-      expect(screen.getByRole('dialog', { name: `Un ${name.toLowerCase()} !` })).toBeInTheDocument();
+      const closed = screen.getByRole('dialog', { name: `Un ${name.toLowerCase()} !` });
+      expect(closed).toHaveTextContent(`Calcul mental · Coffre ${i + 1} sur 2`);
       await user.click(screen.getByRole('button', { name: 'Ouvrir le coffre' }));
       expect(screen.getByRole('dialog', { name })).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Continuer' }));
@@ -80,6 +87,9 @@ describe('fin de partie sans coffre : message positif', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Coffre de bronze' })).toBeInTheDocument();
     expect(screen.getByText('+30 pièces')).toBeInTheDocument();
+    const news = screen.getByRole('list', { name: 'Coupes et trophées gagnés' });
+    expect(news).toHaveTextContent('Coupe d’argent : Calcul mental');
+    expect(news).not.toHaveTextContent('Coupe de bronze');
   });
 });
 
@@ -92,9 +102,9 @@ describe('bilan d’une notion en 2 écrans', () => {
     training(summary(4, 5), onExit);
     expect(screen.getByRole('heading', { name: 'Nouvelle médaille : Or !' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Médaille Or' })).toBeInTheDocument();
-    expect(screen.getByText('Le Diamant t’attend : tout seul, du premier coup.')).toBeInTheDocument();
     expect(screen.queryByText(/Note :/)).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(NEGATIVE);
+    expect(document.body.textContent).not.toMatch(BANNED);
     await user.click(screen.getByRole('button', { name: 'Suite' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Trouvé seul : 3/4' })).toBeInTheDocument();
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
@@ -107,8 +117,18 @@ describe('bilan d’une notion en 2 écrans', () => {
     expect(onExit).toHaveBeenCalledWith(NEXT);
   });
 
+  it('dernière notion du chemin : on revient au chapitre', async () => {
+    const user = userEvent.setup();
+    const onExit = vi.fn();
+    training(summary(4, 5), onExit, null);
+    await user.click(screen.getByRole('button', { name: 'Suite' }));
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Mon chemin', 'Rejouer']);
+    await user.click(screen.getByRole('button', { name: 'Mon chemin' }));
+    expect(onExit).toHaveBeenCalledWith('/jouer/entrainement/maths/m5-calcul');
+  });
+
   it('série sans médaille : message encourageant, aucun message négatif', () => {
-    training({ ...summary(0, 0), regular: { answered: 4, correct: 0 }, scoreOn20: 0, perfect: false });
+    training({ ...summary(0, 0), regular: { answered: 4, correct: 0 }, scoreOn20: 0, perfect: false, skills: [] });
     expect(screen.getByText('On s’accroche, ça va venir !')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /Nouvelle médaille/ })).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(NEGATIVE);

@@ -1,6 +1,6 @@
 # ADR 0044 — Coffres de médaille et Or honnête
 
-- Statut : Acceptée (remplace en partie 0019 et 0042 : tirage de coffre à l'Entraînement, pièces tirées de l'XP,
+- Statut : Acceptée, coffres de médaille remplacés par 0048 (remplace en partie 0019 et 0042 : tirage de coffre à l'Entraînement, pièces tirées de l'XP,
   XP réduite au rejeu ; complète 0043 : définition d'une question aidée)
 - Date : 2026-11-30
 - Ticket de pilotage : 150

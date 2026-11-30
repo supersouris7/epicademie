@@ -7,6 +7,7 @@ export * from './profile.ts';
 export * from './account.ts';
 export * from './modes.ts';
 export * from './items.ts';
+export * from './mastery.ts';
 export * from './play.ts';
 export * from './subjects.ts';
 export * from './grades.ts';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { epreuveStep, journey } from './journey.ts';
+import { journey } from './journey.ts';
 import type { AnswerFact } from './learning.ts';
 
 const TODAY = '2026-11-27';
@@ -74,15 +74,5 @@ describe('efforts de la semaine', () => {
     expect(of([fact('2026-11-10', true), fact('2026-11-25', true), fact(TODAY, true)]).effort.pauseDays).toBe(15);
     expect(of([fact('2026-11-21', true), fact(TODAY, true)]).effort.pauseDays).toBeNull();
     expect(of([fact('2026-10-01', true), fact('2026-11-01', true)]).effort.pauseDays).toBeNull();
-  });
-});
-
-describe('étapes avant les 80 % de l’épreuve', () => {
-  it('départ, mi-chemin, tout près, avec ce qu’il reste', () => {
-    expect(epreuveStep(2, 10)).toEqual({ step: 'depart', missing: 6 });
-    expect(epreuveStep(4, 10)).toEqual({ step: 'mi-chemin', missing: 4 });
-    expect(epreuveStep(7, 10)).toEqual({ step: 'proche', missing: 1 });
-    expect(epreuveStep(8, 10)).toEqual({ step: 'proche', missing: 0 });
-    expect(epreuveStep(0, 0)).toEqual({ step: 'depart', missing: 0 });
   });
 });

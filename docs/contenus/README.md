@@ -128,7 +128,7 @@ plusieurs variantes sans audio ou avec une autre langue. Au CM1 et CM2, le bouto
   « points faibles ». On dit « notion à renforcer », « pas encore », « Oups ! » et on invite à réessayer.
 - Après une erreur : explication ciblée, puis « Tu veux réessayer une question du même type ? ».
 - Demander un indice n'est **jamais** une erreur. Entraînement et boss : avec un objet Indice (ADR 0043),
-  explication après la réponse. Épreuve du chapitre : aucune aide.
+  explication après la réponse.
 - Médailles de notion : réussite avec aide = or ; sans aide = diamant (« Reviens sans indice pour le
   diamant ! »). Une médaille gagnée n'est jamais perdue.
 - Accord selon le profil avec `accord()` (« seul » / « seule ») ; genre non renseigné : tournure neutre

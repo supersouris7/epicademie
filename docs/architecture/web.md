@@ -25,11 +25,11 @@ Aucun rappel de révision n'est montré à l'enfant (ni pastille, ni mode dédi�
 partie). L'ancienne adresse `/partie/entrainement/revisions/…` renvoie à l'Entraînement. La répétition
 espacée reste active dans le moteur (médailles, tirage des questions).
 
-Parcours d'une notion : matières (carte « Aujourd'hui », `TodayCard`) → chemin du chapitre (`Notions`) →
-fiche `/jouer/entrainement/<matière>/<chapitre>/<notion>` (`SkillIntro`) → série `/partie/entrainement/…` → bilan en
-deux écrans. L'Épreuve du chapitre se lance sans fiche (`training/path.ts`). Le prochain coffre affiché
-(`NextChest`) vient du moteur (`nextMedalChest`) et la médaille visée pendant la série (`targetMedal`,
-`training/state.ts`) suit la même règle que le serveur (`seriesScore`).
+Parcours d'une notion : matières → chemin des chapitres (`Chapters` : coupes, grand coffre, trophée, titre) →
+chemin du chapitre (`Notions` : médailles, coffre, coupe) → fiche
+`/jouer/entrainement/<matière>/<chapitre>/<notion>` (`SkillIntro`) → série `/partie/entrainement/…` → bilan en deux
+écrans. Les paliers viennent du serveur (ADR 0048) ; `PendingRewards` ouvre les coffres pas encore montrés sur les
+chemins et dans Mes progrès.
 
 ## Chargement à la demande
 
