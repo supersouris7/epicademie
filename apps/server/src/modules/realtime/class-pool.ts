@@ -9,7 +9,7 @@ import {
 } from '@epicademie/shared';
 
 /**
- * « Questions de sa classe » (Duel et Quiz TV, docs/adr/0040) : pour une matière et une classe,
+ * « Questions de sa classe » (Quiz TV, docs/adr/0040 ; le Duel n'en reprend que le tirage) : pour une matière et une classe,
  * les notions des chapitres que la famille qui paie peut jouer, puis un tirage reproductible par
  * graine. Fonctions pures : le droit d'accès (abonnement) est fourni par l'appelant.
  */

@@ -13,7 +13,7 @@ Deux modes s'ajoutent à l'arène tour par tour :
 - **Quiz TV** : un écran partagé ouvert par une famille inscrite affiche un QR code et un code de
   salle ; des téléphones servent de manettes, y compris pour des **invités sans compte**.
 
-Contraintes : chacun reçoit des questions **de sa classe** ; reconnexion de 30 s ; aucune
+Contraintes : chacun reçoit des questions **à sa portée** ; reconnexion de 30 s ; aucune
 discussion libre ; aucune donnée d'invité conservée ; une seule instance serveur (ADR 0006).
 
 ## Décision
@@ -32,13 +32,21 @@ discussion libre ; aucune donnée d'invité conservée ; une seule instance serv
   message entrant est validé et limité en débit (`tokenBucket`), comme aujourd'hui. Aucun
   événement de discussion n'est ouvert dans ces modes ; les invités n'ont accès à aucun
   gestionnaire existant (`chat`, `arena:*`).
-- **Équité « questions de sa classe »** : l'hôte choisit une **matière** (parmi celles proposées à
+- **Équité du Duel** (remplace « questions de sa classe » pour le Duel, règle des
+  [Défis verrouillés](0048-defis-verrouilles.md)) : un défi ne part, une invitation ou une revanche
+  ne se lance, que dans une matière débloquée pour **chacun** (`defiAccess` : 5 notions médaillées,
+  bronze ou mieux, toutes classes, chapitres jouables par sa famille, hors notions désactivées).
+  Chacun tire ses questions parmi **ses** notions médaillées. Contrôle serveur au défi puis au
+  lancement ; refus `duel:locked` (« pas encore »), sans le compte de médailles de l'adversaire.
+  Aucune médaille n'est gagnée en Duel. `duel:subjects` liste les matières débloquées pour les deux.
+- **Équité « questions de sa classe »** (Quiz TV) : l'hôte choisit une **matière** (parmi celles proposées à
   toutes les classes présentes). Chaque joueur tire dans les chapitres de cette matière à
   `playedGrade(sa classe)`, limités aux chapitres que la **famille qui paie** peut jouer
   (`canPlayChapter`) : sa propre famille pour un joueur inscrit, la famille hôte pour un invité.
-  Le chapitre gratuit garantit une réserve non vide. Fonction pure partagée par les deux modes
-  (`classPool(subject, grade, allowed)` puis tirage par graine). Pas de handicap d'âge (`duelHandicaps`)
-  dans ces modes : la classe suffit.
+  Le chapitre gratuit garantit une réserve non vide. Fonction pure
+  (`classPool(subject, grade, allowed)`), puis tirage par graine (`drawFromPool`, aussi utilisé
+  par le Duel). Pas de handicap d'âge (`duelHandicaps`)
+  dans ces modes.
 - **Reconnexion (ADR 0016)** : `MATCH_GRACE_MS = 30 000`. Le joueur garde sa place, marqué
   « Déconnecté… » ; le temps continue de s'écouler (aucun avantage à couper le réseau). Au-delà :
   Duel = fin propre ; Quiz = la place est libérée, le score reste affiché jusqu'à la fin.
@@ -55,7 +63,8 @@ discussion libre ; aucune donnée d'invité conservée ; une seule instance serv
   (réponse, revanche, reconnexion, retrait) : s'il n'existe plus, le duel est effacé, bilan compris.
 - Questions **simultanées et indépendantes** : chaque joueur a sa file, une question chassant
   l'autre. Bonne réponse : tir immédiat (plus rapide = plus de tirs). Mauvaise réponse ou temps
-  écoulé : tir dévié, sans perte de vie, et 2,5 s avant la question suivante. 3 bonnes réponses
+  écoulé : tir dévié, sans perte de vie, et 2,5 s avant la question suivante. Tir juste et rapide
+  (temps serveur dans la durée de référence) : « critique » visuel ([ADR 0046](0046-sensation-de-combat.md)). 3 bonnes réponses
   d'affilée : un **bouclier** (un seul à la fois) qui bloque le tir suivant reçu.
 - 5 vies par manche, manche de 150 s, 2 manches gagnantes. Fin de manche : plus de vies, puis plus
   de tirs réussis (arrêtés par un bouclier compris) ; égalité parfaite : la manche compte pour les

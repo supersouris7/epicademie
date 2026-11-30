@@ -39,6 +39,7 @@ export interface Shootout {
     readonly n: number;
     readonly by: ShootoutSide;
     readonly outcome: DuelShot['outcome'];
+    readonly critical: boolean;
   } | null;
 }
 
@@ -106,8 +107,11 @@ export function endShootoutRound(s: Shootout): Shootout {
   return { ...s, fighters, roundWinner, winner, phase: over ? 'over' : 'round-over' };
 }
 
-/** Réponse d'un joueur, corrigée par l'appelant (temps écoulé : `correct` faux). */
-export function shoot(s: Shootout, by: ShootoutSide, correct: boolean): Shootout {
+/**
+ * Réponse d'un joueur, corrigée par l'appelant (temps écoulé : `correct` faux). `fast` : réponse
+ * rapide ; juste et rapide, le tir est montré comme un critique, sans rien changer aux vies.
+ */
+export function shoot(s: Shootout, by: ShootoutSide, correct: boolean, fast = false): Shootout {
   if (s.phase !== 'playing') return s;
   let shooter = s.fighters[by];
   let target = s.fighters[other(by)];
@@ -127,7 +131,7 @@ export function shoot(s: Shootout, by: ShootoutSide, correct: boolean): Shootout
   const next: Shootout = {
     ...s,
     fighters: pair(by, shooter, target),
-    lastShot: { n: (s.lastShot?.n ?? 0) + 1, by, outcome },
+    lastShot: { n: (s.lastShot?.n ?? 0) + 1, by, outcome, critical: correct && fast },
   };
   return target.lives > 0 ? next : endShootoutRound(next);
 }

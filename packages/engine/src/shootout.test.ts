@@ -20,10 +20,17 @@ describe('duel : tirs et boucliers', () => {
   it('bonne réponse : une vie en moins chez l’autre ; mauvaise réponse : aucune vie perdue', () => {
     const hit = shoot(startShootout(), 0, true);
     expect(hit.fighters.map((f) => f.lives)).toEqual([DUEL_LIVES, DUEL_LIVES - 1]);
-    expect(hit.lastShot).toEqual({ n: 1, by: 0, outcome: 'hit' });
+    expect(hit.lastShot).toEqual({ n: 1, by: 0, outcome: 'hit', critical: false });
     const missed = shoot(hit, 1, false);
     expect(missed.fighters.map((f) => f.lives)).toEqual([DUEL_LIVES, DUEL_LIVES - 1]);
-    expect(missed.lastShot).toEqual({ n: 2, by: 1, outcome: 'missed' });
+    expect(missed.lastShot).toEqual({ n: 2, by: 1, outcome: 'missed', critical: false });
+  });
+
+  it('critique : juste et rapide seulement, mêmes vies et boucliers qu’un tir ordinaire', () => {
+    const quick = shoot(startShootout(), 0, true, true);
+    expect(quick.lastShot).toMatchObject({ outcome: 'hit', critical: true });
+    expect(quick.fighters).toEqual(shoot(startShootout(), 0, true).fighters);
+    expect(shoot(startShootout(), 0, false, true).lastShot?.critical).toBe(false);
   });
 
   it('3 bonnes réponses d’affilée : un bouclier, qui arrête le tir suivant reçu puis disparaît', () => {

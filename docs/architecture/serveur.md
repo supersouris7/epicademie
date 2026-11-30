@@ -42,9 +42,14 @@ src/
 Dans `modules/realtime` ([ADR 0040](../adr/0040-duel-et-quiz-tv.md)) ; règles pures dans
 `@epicademie/engine` (`shootout.ts`), contrat dans `packages/shared/src/duel.ts`.
 
-- `duel.ts` : défi d'un joueur lié, en ligne et libre ; questions de chacun (`class-pool.ts`, sa
-  classe, sa famille), correction et minuteurs côté serveur, reconnexion, revanche. Rien n'est
-  écrit en base ;
+- `duel.ts` : défi d'un joueur lié, en ligne et libre ; correction et minuteurs côté serveur,
+  reconnexion, revanche. Rien n'est écrit en base (ni médaille ni gain) ;
+- `duel-access.ts` : matière débloquée pour les deux (`defiAccess`,
+  [ADR 0048](../adr/0048-defis-verrouilles.md)), contrôlée au défi puis au lancement (refus
+  `duel:locked`) ; chacun tire ses questions parmi ses notions médaillées, dans les chapitres de sa
+  famille. La lecture en base (`medals.ts`, lecture seule) est
+  construite par `app.ts` et fournie à la passerelle (`medalsOf`) par `realtime.ts` ; sans elle,
+  tout duel est refusé ;
 - `duel-view.ts` : état en mémoire et vue de chaque joueur (jamais la question ni le bilan de
   l'autre) ;
 - un joueur n'est occupé que par un mode à la fois : démarrer un duel fait quitter les salons

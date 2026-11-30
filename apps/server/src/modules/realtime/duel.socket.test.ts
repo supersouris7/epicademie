@@ -2,9 +2,19 @@ import type { AddressInfo } from 'node:net';
 import { sql } from 'drizzle-orm';
 import { io as connect, type Socket } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { getChapterOfSkill } from '@epicademie/content';
-import type { ArenaInvite, DuelInvite, DuelView, OnlinePlayer, Profile } from '@epicademie/shared';
-import { ALL_TABLES } from '../../db/schema.ts';
+import { chaptersOf } from '@epicademie/content';
+import { DEFI_MIN_MEDALS } from '@epicademie/engine';
+import {
+  DUEL_INVITE_COOLDOWN_MS,
+  type ArenaInvite,
+  type DuelInvite,
+  type DuelLocked,
+  type DuelServerEvents,
+  type DuelView,
+  type OnlinePlayer,
+  type Profile,
+} from '@epicademie/shared';
+import { ALL_TABLES, skillStates } from '../../db/schema.ts';
 import { startRealtime } from '../../realtime.ts';
 import { rightResponse } from '../../testing/answers.ts';
 import { createTestApp, profileInput } from '../../testing/harness.ts';
@@ -35,6 +45,16 @@ function join(profileId: string, cookie = t.family().cookie) {
   sockets.push(s);
   return s;
 }
+/** Cinq notions de maths en bronze, toutes d'une même classe. */
+async function earnMedals(profileId: string, grade: '6e' | '5e') {
+  const ids = chaptersOf('maths', grade)
+    .flatMap((c) => c.skills.map((s) => s.id))
+    .slice(0, DEFI_MIN_MEDALS);
+  await t.database.db
+    .insert(skillStates)
+    .values(ids.map((skillId) => ({ profileId, skillId, recent: [], bestSeries: 3 })));
+  return ids;
+}
 const connected = (s: Socket, id: string) => once<OnlinePlayer[]>(s, 'presence', (l) => l.some((p) => p.id === id));
 /** Contenu de toute la base. */
 const snapshot = async () => {
@@ -55,7 +75,49 @@ afterAll(async () => {
 });
 
 describe('duel en temps réel', () => {
-  it('profil non lié sans effet ; partie jouée entre deux classes, sans rien écrire en base', async () => {
+  it('refusé tant que la matière n’est pas débloquée pour les deux, accepté ensuite', async () => {
+    const { cookie } = await t.signup('verrou-duel@famille.test');
+    const nina = await profile('Nina', '6e', cookie);
+    const sam = await profile('Sam', '5e', cookie);
+    const a = join(nina.id, cookie);
+    await connected(a, nina.id);
+    const b = join(sam.id, cookie);
+    await connected(b, sam.id);
+    const invites: DuelInvite[] = [];
+    for (const s of [a, b]) s.on('duel:invite', (m: DuelInvite) => invites.push(m));
+    const refusal = (from: Socket, to: Profile) => {
+      const locked = once<DuelLocked>(from, 'duel:locked');
+      from.emit('duel:challenge', { to: to.id, subject: 'maths' });
+      return locked;
+    };
+    const subjects = () => {
+      const answer = once<Parameters<DuelServerEvents['duel:subjects']>[0]>(a, 'duel:subjects');
+      a.emit('duel:subjects', { to: sam.id });
+      return answer;
+    };
+    const cooldown = () => new Promise((r) => setTimeout(r, DUEL_INVITE_COOLDOWN_MS));
+
+    // Seule Nina a débloqué les maths : refus dans les deux sens.
+    await earnMedals(nina.id, '6e');
+    expect(await refusal(a, sam)).toMatchObject({ to: sam.id, missing: 0 });
+    expect(await refusal(b, nina)).toMatchObject({ to: nina.id, missing: DEFI_MIN_MEDALS });
+    expect((await subjects()).subjects).toEqual([]);
+    expect(invites).toEqual([]);
+
+    // Les deux ont débloqué : l'invitation part, et l'accepter lance la partie.
+    await earnMedals(sam.id, '5e');
+    expect((await subjects()).subjects).toEqual(['maths']);
+    await cooldown();
+    const invited = once<DuelInvite>(b, 'duel:invite');
+    a.emit('duel:challenge', { to: sam.id, subject: 'maths' });
+    const { duelId } = await invited;
+    const playing = [a, b].map((s) => once<DuelView>(s, 'duel', (v) => v.phase === 'playing'));
+    b.emit('duel:respond', { duelId, accept: true });
+    expect((await Promise.all(playing)).map((v) => v.question?.skillId)).not.toContain(undefined);
+    a.emit('duel:leave');
+  }, 30_000);
+
+  it('verrou lu en base ; partie sur les notions médaillées, sans rien écrire (ni médaille ni gain)', async () => {
     const lea = await profile('Léa', 'cm1');
     const tom = await profile('Tom', '4e');
     const other = await t.signup('voisins-duel@famille.test');
@@ -70,7 +132,15 @@ describe('duel en temps réel', () => {
     z.onAny((event: string, msg: unknown) => {
       if (event.startsWith('duel')) strangers.push(msg);
     });
+    // Sans médaille, le défi est refusé « pas encore » et Tom n'est pas sollicité.
+    const refused = once<DuelLocked>(a, 'duel:locked');
+    a.emit('duel:challenge', { to: tom.id, subject: 'maths' });
+    expect(await refused).toMatchObject({ to: tom.id, missing: DEFI_MIN_MEDALS });
+    const mySkills = await earnMedals(lea.id, '6e');
+    const theirSkills = await earnMedals(tom.id, '5e');
     const before = await snapshot();
+    // Délai minimal entre deux invitations.
+    await new Promise((r) => setTimeout(r, DUEL_INVITE_COOLDOWN_MS));
 
     // Tom est invité dans un salon d'arène : accepter le duel l'en fera sortir.
     const lobby = once<ArenaInvite>(b, 'arena:invite');
@@ -95,8 +165,8 @@ describe('duel en temps réel', () => {
     const [started, theirs] = await Promise.all([mineStart, theirStart]);
     let view = started;
     await busy;
-    expect(getChapterOfSkill(view.question?.skillId ?? '')?.grade).toBe('cm1');
-    expect(getChapterOfSkill(theirs.question?.skillId ?? '')?.grade).toBe('4e');
+    expect(mySkills).toContain(view.question?.skillId);
+    expect(theirSkills).toContain(theirs.question?.skillId);
 
     // Un joueur en duel n'est pas invitable dans l'arène.
     const arenaInvites: unknown[] = [];
@@ -116,5 +186,5 @@ describe('duel en temps réel', () => {
     expect(arenaInvites).toEqual([]);
     expect(strangers).toEqual([]);
     expect(await snapshot()).toBe(before);
-  });
+  }, 30_000);
 });

@@ -17,7 +17,7 @@ export interface DuelPlayer {
   readonly profile: Profile;
   /** Sa famille : elle décide des chapitres joués. */
   readonly familyId: string;
-  /** Notions de sa classe (remplies au lancement). */
+  /** Ses notions médaillées dans la matière (remplies au lancement). */
   pool: readonly string[];
   /** Numéro de sa question en cours. */
   seq: number;

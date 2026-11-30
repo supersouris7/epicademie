@@ -43,7 +43,7 @@ import {
   createOidc,
 } from './modules/admin/index.ts';
 import { createInsightsService, insightsRoutes } from './modules/insights/index.ts';
-import { createPresence, type Presence } from './modules/realtime/index.ts';
+import { createPresence, medalsReader, type Presence } from './modules/realtime/index.ts';
 import { opsRoutes, systemRoutes } from './modules/system/index.ts';
 import { createFriendsService, friendsRoutes, type FriendsService } from './modules/friends/index.ts';
 import { createTelemetryService, telemetryRoutes } from './modules/telemetry/index.ts';
@@ -117,6 +117,8 @@ export interface App {
   readonly mailIdle: () => Promise<void>;
   readonly billing: BillingService;
   readonly duelRewards: DuelRewards;
+  /** Médailles d'un joueur, pour le verrou du Duel. */
+  readonly medalsOf: ReturnType<typeof medalsReader>;
   readonly friends: FriendsService;
 }
 
@@ -348,6 +350,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     accounts,
     billing,
     duelRewards,
+    medalsOf: medalsReader(db),
     friends,
     mailIdle: mailer.idle,
   };
