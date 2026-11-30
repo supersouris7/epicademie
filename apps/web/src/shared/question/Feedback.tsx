@@ -83,7 +83,7 @@ function Success({ question, retried, xp, streak, gender, onNext }: FeedbackProp
           </h2>
           <p className="text-lg font-bold">
             {retried
-              ? 'Tu as trouvé avec l’indice. Tu progresses !'
+              ? `Tu as trouvé avec l’indice. Tu progresses !${xp > 0 ? ` +${xp} XP` : ''}`
               : `+${xp} XP${streak >= 3 ? ` · série de ${streak} !` : ''}`}
           </p>
         </div>

@@ -1,8 +1,16 @@
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { toStage, type SkillState } from '@epicademie/engine';
-import type { AnswerSubmit, DefiRecord, ModeId, SkillProgress, SubjectId } from '@epicademie/shared';
+import type { AnswerSubmit, BossMedal, DefiRecord, ModeId, SkillProgress, SubjectId } from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
-import { attempts, chapterRewards, defiRecords, sessions, skillStates, type SkillStateRow } from '../../db/schema.ts';
+import {
+  attempts,
+  chapterRewards,
+  defiRecords,
+  medalRewards,
+  sessions,
+  skillStates,
+  type SkillStateRow,
+} from '../../db/schema.ts';
 
 /** Accès aux parties, réponses et états de répétition espacée. */
 
@@ -112,6 +120,26 @@ export function trainingRepo(db: Executor) {
         .onConflictDoNothing()
         .returning({ chapterId: chapterRewards.chapterId });
       return rows.length > 0;
+    },
+
+    /**
+     * Marque les médailles d'une notion comme récompensées et renvoie celles qui ne l'étaient pas
+     * (clé primaire : jamais deux coffres, même avec deux requêtes simultanées).
+     */
+    async claimMedals(
+      profileId: string,
+      skillId: string,
+      medals: readonly BossMedal[],
+      sessionId: string,
+    ): Promise<BossMedal[]> {
+      if (medals.length === 0) return [];
+      const rows = await db
+        .insert(medalRewards)
+        .values(medals.map((medal) => ({ profileId, skillId, medal, sessionId })))
+        .onConflictDoNothing()
+        .returning({ medal: medalRewards.medal });
+      const claimed = new Set(rows.map((r) => r.medal));
+      return medals.filter((m) => claimed.has(m));
     },
 
     async chapterTrophies(profileId: string) {

@@ -175,7 +175,7 @@ describe('API profils', () => {
   });
 
   it('série entièrement juste : un coffre (sans Acad-Héros : ils se choisissent librement)', async () => {
-    // Sans-faute : coffre légendaire (0,99 décalé), 3 objets, héros tiré (0,1 < 50 %) : doublon.
+    // Sans-faute : 4 coffres de médaille, le dernier au Diamant ; aucun héros à trouver.
     const lucky = await createTestApp({ random: sequenceRandom([0.99, 0, 0, 0, 0.1, 0]) });
     try {
       const p = (

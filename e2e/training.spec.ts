@@ -16,7 +16,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   // C'est ici qu'on gagne son équipement (dès le choix de la matière).
   await expect(page.getByText('Entraîne-toi, gagne des médailles et des coffres !')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toBeVisible();
-  await expect(page.getByRole('note')).toContainText(/Une nouvelle médaille d’or ou de diamant t’offre un coffre/);
+  await expect(page.getByRole('note')).toContainText(/Chaque nouvelle médaille t’offre un coffre/);
   // On choisit sa matière : aucun raccourci au-dessus.
   await expect(page.getByRole('button', { name: /Surprends-moi|Révisions du jour/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
@@ -69,7 +69,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
     const json = (await res.json()) as Record<string, unknown>;
     await route.fulfill({
       response: res,
-      json: { ...json, chest: { rarity: 'rare', items: { bouclier: 1 }, coins: 10, rubies: 0 } },
+      json: { ...json, chests: [{ rarity: 'rare', items: { bouclier: 1 }, coins: 10, rubies: 0, hero: null }] },
     });
   });
 

@@ -53,6 +53,7 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0041](0041-indices-avec-cout.md)                | Indices avec coût, comptés par le serveur                                                     | Acceptée            |
 | [0042](0042-economie-medailles.md)               | Récompenser la progression : coffres aux nouvelles médailles et aux records                   | Acceptée            |
 | [0043](0043-aide-par-objet.md)                   | L’aide passe par l’objet Indice                                                               | Acceptée            |
+| [0044](0044-coffres-de-medaille.md)              | Coffres de médaille et Or honnête                                                             | Acceptée            |
 
 ## Modèle
 

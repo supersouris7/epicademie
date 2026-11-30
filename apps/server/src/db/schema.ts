@@ -583,6 +583,25 @@ export const chapterRewards = pgTable(
   (t) => [primaryKey({ columns: [t.profileId, t.chapterId] })],
 );
 
+/**
+ * Médailles de notion déjà récompensées, tous modes (docs/adr/0044) : la clé primaire garantit
+ * un seul coffre par médaille et par notion. Supprimée avec le profil.
+ */
+export const medalRewards = pgTable(
+  'medal_rewards',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    skillId: text('skill_id').notNull(),
+    medal: text('medal').$type<BossMedal>().notNull(),
+    /** Partie qui a donné le coffre ; nul pour les médailles obtenues avant la table. */
+    sessionId: uuid('session_id'),
+    obtainedAt: timestamp('obtained_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.skillId, t.medal] })],
+);
+
 /** Record personnel aux défis, en points, par matière et par classe (docs/adr/0042). */
 export const defiRecords = pgTable(
   'defi_records',
@@ -657,6 +676,7 @@ export const ALL_TABLES = [
   'inventory',
   'boss_records',
   'defi_records',
+  'medal_rewards',
   'sessions',
   'profiles',
   'password_resets',

@@ -5,35 +5,25 @@ import {
   type BossMedal,
   type Chest,
   type ChestRarity,
+  type HeroId,
   type Inventory,
 } from '@epicademie/shared';
 import { ECONOMY } from './economy.ts';
-import { MAX_AIDED_QUESTIONS } from './help.ts';
+import { medal } from './srs.ts';
 
 /**
- * Coffres d'équipement (docs/SPEC.md §6.2 bis). Un coffre récompense une progression
- * (docs/adr/0042) : médaille nouvelle ou meilleure, ou nouveau record de défi ; le serveur le
- * vérifie, puis applique ces conditions :
- * - entraînement : un coffre seulement quand toute la série est juste (au 2e essai compris),
- *   avec au plus 1 question aidée par un indice ;
- *   un sans-faute du premier coup améliore le tirage ;
- * - boss : un coffre à la 1re victoire et à chaque médaille améliorée, de la rareté de la médaille (bronze → commun … diamant →
- *   légendaire), avec une chance de monter d'un cran.
- * Le coffre contient des objets tirés au hasard, des pièces et parfois des rubis. Jamais achetable. Paramètres : `ECONOMY.chest` (economy.ts).
+ * Coffres d'équipement (docs/SPEC.md §6.2 bis). Un coffre récompense une progression ; le serveur
+ * la vérifie, puis applique ces conditions :
+ * - notions (Entraînement, Épreuve, défis) : un coffre par médaille nouvelle, médailles sautées
+ *   comprises, une seule fois chacune ; son contenu dépend de la médaille (docs/adr/0044) ;
+ * - boss : un coffre à la 1re victoire et à chaque médaille améliorée, de la rareté de la médaille
+ *   (bronze → commun … diamant → légendaire), avec une chance de monter d'un cran.
+ * Le coffre contient des objets tirés au hasard, des pièces et parfois des rubis. Jamais achetable.
+ * Paramètres : `ECONOMY` (economy.ts).
  */
 
 /** Pièces, objets et rubis selon la rareté. */
 export const CHEST_CONTENT = ECONOMY.chest.content;
-
-/** Rareté d'un coffre d'entraînement ; un sans-faute du premier coup améliore le tirage. */
-export function rollRarity(random: number, perfect: boolean): ChestRarity {
-  const { perfectBoost, legendaryFrom, epicFrom, rareFrom } = ECONOMY.chest;
-  const r = perfect ? random * (1 - perfectBoost) + perfectBoost : random;
-  if (r >= legendaryFrom) return 'legendaire';
-  if (r >= epicFrom) return 'epique';
-  if (r >= rareFrom) return 'rare';
-  return 'commun';
-}
 
 /** Rareté d'un coffre de boss : celle de la médaille, parfois un cran au-dessus. */
 export function bossRarity(medal: BossMedal, random: number): ChestRarity {
@@ -42,33 +32,41 @@ export function bossRarity(medal: BossMedal, random: number): ChestRarity {
   return CHEST_RARITIES[Math.min(CHEST_RARITIES.length - 1, base + up)] ?? 'commun';
 }
 
-/** Remplit un coffre de la rareté donnée. `random` renvoie un nombre dans [0, 1). */
-export function fillChest(rarity: ChestRarity, random: () => number): Chest {
-  const { items: count, coins, rubies } = CHEST_CONTENT[rarity];
+/** `count` objets tirés au hasard. */
+function drawItems(count: number, random: () => number): Partial<Inventory> {
   const items: Partial<Inventory> = {};
   for (let i = 0; i < count; i++) {
     const item = ITEMS[Math.floor(random() * ITEMS.length)] ?? 'indice';
     items[item] = (items[item] ?? 0) + 1;
   }
-  // Plus d'Acad-Héros dans les coffres (21/11/2026) : les héros se choisissent librement.
-  return { rarity, items, coins, rubies, hero: null };
+  return items;
+}
+
+/** Remplit un coffre de la rareté donnée. `random` renvoie un nombre dans [0, 1). */
+export function fillChest(rarity: ChestRarity, random: () => number): Chest {
+  const { items, coins, rubies } = CHEST_CONTENT[rarity];
+  // Pas d'Acad-Héros dans ces coffres : seul le coffre de médaille Diamant peut en donner un.
+  return { rarity, items: drawItems(items, random), coins, rubies, hero: null };
+}
+
+/** Médailles obtenues par une série notée `score` (voir `seriesScore`), de la moins à la plus belle. */
+export function medalsUpTo(score: number): BossMedal[] {
+  const reached = medal({ best: score });
+  return BOSS_MEDALS.slice(0, BOSS_MEDALS.findIndex((m) => m === reached) + 1);
 }
 
 /**
- * Série d'entraînement : `solved` questions trouvées (1er ou 2e essai), dont `firstTry` du premier
- * coup et `aided` avec un indice demandé.
+ * Coffre d'une médaille de notion. `missingHeroes` : Acad-Héros jouables que le profil n'a pas
+ * encore ; au Diamant, un tirage peut en donner un, sinon des pièces en plus.
  */
-export interface SeriesResult {
-  readonly total: number;
-  readonly solved: number;
-  readonly firstTry: number;
-  readonly aided: number;
-}
-
-/** Coffre de fin de série : toute la série juste et au plus 1 question aidée (sinon null). */
-export function trainingChest(series: SeriesResult, random: () => number): Chest | null {
-  if (series.total === 0 || series.solved < series.total || series.aided > MAX_AIDED_QUESTIONS) return null;
-  return fillChest(rollRarity(random(), series.firstTry === series.total), random);
+export function medalChest(earned: BossMedal, random: () => number, missingHeroes: readonly HeroId[] = []): Chest {
+  const { rarity, items, coins } = ECONOMY.medalChest.content[earned];
+  const chest = { rarity, medal: earned, items: drawItems(items, random), coins, rubies: 0, hero: null };
+  if (earned !== 'diamant') return chest;
+  const { chance, otherwiseCoins } = ECONOMY.medalChest.diamondHero;
+  const found = random() < chance ? missingHeroes[Math.floor(random() * missingHeroes.length)] : undefined;
+  if (found) return { ...chest, hero: { id: found, duplicate: false } };
+  return { ...chest, coins: coins + otherwiseCoins };
 }
 
 /** Coffre de victoire contre un boss, selon la médaille. */

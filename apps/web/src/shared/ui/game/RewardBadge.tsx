@@ -52,3 +52,21 @@ export function RewardBadge({ icon, value, label, tone = 'surface' }: RewardBadg
     </div>
   );
 }
+
+/** Gains d'une partie : XP, et pièces seulement quand la partie en rapporte (hors coffres). */
+export function GainBadges({
+  xp,
+  coins,
+  xpLabel = 'XP',
+}: {
+  readonly xp: number;
+  readonly coins: number;
+  readonly xpLabel?: string;
+}) {
+  return (
+    <div className={`grid gap-3 ${coins > 0 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+      <RewardBadge tone="gold" icon="icons-resources-xp" value={`+${xp}`} label={xpLabel} />
+      {coins > 0 && <RewardBadge icon="icons-resources-coin" value={`+${coins}`} label="pièces" />}
+    </div>
+  );
+}

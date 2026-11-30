@@ -9,7 +9,6 @@ import {
   newSkillState,
   scoreOn20,
   seriesScore,
-  medalImproved,
 } from './srs.ts';
 
 const ok = { answered: 5, correct: 5 };
@@ -126,16 +125,6 @@ describe('médailles', () => {
 });
 
 describe('récompenser la progression', () => {
-  it('médaille nouvelle ou meilleure seulement (bronze → argent → or → diamant)', () => {
-    expect(medalImproved(0, 2)).toBe(false);
-    expect(medalImproved(0, 3)).toBe(true);
-    expect(medalImproved(3, 4)).toBe(true);
-    expect(medalImproved(4, 5)).toBe(true);
-    expect(medalImproved(5, 6)).toBe(true);
-    expect(medalImproved(5, 5)).toBe(false);
-    expect(medalImproved(6, 6)).toBe(false);
-  });
-
   it('défi : une erreur ne fait pas redescendre une notion acquise (palier, médaille, date)', () => {
     const gold = { ...newSkillState('m5-tables'), stage: 3 as const, best: 5, due: '2026-12-01', maintained: 2 };
     const result = { answered: 2, correct: 1 };

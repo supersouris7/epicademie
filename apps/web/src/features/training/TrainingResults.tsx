@@ -5,15 +5,15 @@ import { getChapter, getSkill, pickSens } from '@epicademie/content';
 import { accord, type Gender, type SessionSummary } from '@epicademie/shared';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { Confetti } from '../../shared/ui/Confetti.tsx';
-import { MedalBadge, RewardBadge } from '../../shared/ui/game/RewardBadge.tsx';
-import { acquired, epreuveStep, medal, medalImproved } from '@epicademie/engine';
+import { GainBadges, MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
+import { epreuveStep, medal, MEDAL_LABELS } from '@epicademie/engine';
 import { SensNote } from '../../shared/ui/SensNote.tsx';
 import { FeelingQuestion } from './FeelingQuestion.tsx';
 import { QuestyPose } from '../../shared/ui/mascot/QuestyPose.tsx';
 import type { QuestyPoseId } from '../../shared/ui/mascot/poses.ts';
 import type { MoodId } from '../../shared/ui/mascot/moods.ts';
 import { medalMessage } from '../../shared/question/answers.ts';
-import { ChestReveal } from '../../shared/ui/game/ChestReveal.tsx';
+import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
 
 import type { Missed } from './types.ts';
 
@@ -115,15 +115,11 @@ export function Results({
         <p className="text-muted text-xl font-bold">Note : {String(summary.scoreOn20).replace('.', ',')}/20</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <RewardBadge
-          tone="gold"
-          icon="icons-resources-xp"
-          value={`+${summary.xpGained}`}
-          label={`XP${summary.perfect ? ' (bonus sans-faute)' : ''}`}
-        />
-        <RewardBadge icon="icons-resources-coin" value={`+${summary.coinsGained}`} label="pièces" />
-      </div>
+      <GainBadges
+        xp={summary.xpGained}
+        coins={summary.coinsGained}
+        xpLabel={`XP${summary.perfect ? ' (bonus sans-faute)' : ''}`}
+      />
 
       {levelUp && (
         <motion.div
@@ -208,16 +204,19 @@ function tone(
   return { mood, pose, message };
 }
 
-/** Partie sur des notions déjà acquises, sans nouvelle médaille : un message positif (sinon rien). */
-function masteredMessage(skills: SessionSummary['skills']): string | undefined {
-  const mastered = skills.length > 0 && skills.every((s) => acquired({ best: s.bestBefore }));
-  if (!mastered || skills.some((s) => medalImproved(s.bestBefore, s.bestAfter))) return undefined;
-  return skills.some((s) => medal({ best: s.bestAfter }) === 'or')
-    ? 'Déjà maîtrisé ! Vise le diamant ou essaie une nouvelle notion pour gagner un coffre.'
-    : 'Déjà maîtrisé ! Essaie une nouvelle notion pour gagner un coffre.';
+/** Bilan sans coffre : la médaille de la notion et la suite à viser (jamais « pas de coffre »). */
+function noChestMessage(skills: SessionSummary['skills']): string | undefined {
+  const [only, ...others] = skills;
+  if (!only || others.length > 0) return undefined;
+  const best = medal({ best: only.bestAfter });
+  if (best === 'aucune') return undefined;
+  if (best === 'diamant') return 'Notion maîtrisée au Diamant ! Une révision viendra plus tard.';
+  const next =
+    best === 'or' ? 'Le Diamant t’attend : tout seul, du premier coup.' : 'La médaille suivante t’offre un coffre !';
+  return `Ta médaille ici : ${MEDAL_LABELS[best]}. ${next}`;
 }
 
-/** Coffre de fin de série ; pour une Épreuve du chapitre, sa validation (ou le « pas encore ») en plus. */
+/** Coffres de fin de série ; pour une Épreuve du chapitre, sa validation (ou le « pas encore ») en plus. */
 function ChestOutcome({ summary, chapterTitle }: { summary: SessionSummary; chapterTitle: string | undefined }) {
   const result = summary.epreuve;
   if (result && !result.passed) {
@@ -238,7 +237,7 @@ function ChestOutcome({ summary, chapterTitle }: { summary: SessionSummary; chap
             : 'Épreuve réussie ! Ce chapitre était déjà validé : pas de nouveau coffre « chapitre ».'}
         </p>
       )}
-      <ChestReveal chest={summary.chest} empty={masteredMessage(summary.skills)} />
+      <ChestCascade chests={summary.chests} empty={noChestMessage(summary.skills)} />
     </>
   );
 }

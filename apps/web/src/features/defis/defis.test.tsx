@@ -156,6 +156,36 @@ describe('défis', () => {
     expect(await screen.findByText(/Un coffre t’attend quand tu bats ton record/)).toBeInTheDocument();
   });
 
+  it('médaille atteinte en défi : ses coffres s’ouvrent tout de suite, leurs pièces sont comptées', async () => {
+    const chest = (medal: 'diamant' | undefined, coins: number) =>
+      ({ rarity: 'commun', medal, items: {}, coins, rubies: 0, hero: null }) as const;
+    const { user } = renderApp('/partie/defi/survie/maths', {
+      ...GOLD,
+      setup: (s) =>
+        s.override('finishSession', () => ({
+          regular: { answered: 6, correct: 6 },
+          variants: { answered: 0, correct: 0 },
+          scoreOn20: 20,
+          xpGained: 60,
+          coinsGained: 6,
+          perfect: false,
+          levelBefore: 1,
+          levelAfter: 1,
+          skills: [],
+          chest: chest('diamant', 40),
+          chests: [chest(undefined, 25), chest('diamant', 40)],
+        })),
+    });
+    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await quit(user);
+    expect(await screen.findByText(/\+60 XP · \+71/)).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Un coffre d’équipement !' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ouvrir le coffre' }));
+    await user.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(screen.getByRole('dialog', { name: 'Un coffre de diamant !' })).toBeInTheDocument();
+    expect(screen.queryByText(/quand tu bats ton record/)).not.toBeInTheDocument();
+  });
+
   it('sans notion en or ou diamant : pas de défi, on propose de s’entraîner', async () => {
     renderApp('/partie/defi/chrono/maths', { skills: [{ ...GOLD.skills[0], best: 4 }] });
     expect(await screen.findByText(/gagne une médaille d’or ou de diamant/)).toBeInTheDocument();

@@ -6,8 +6,7 @@ import { playSound } from '../../lib/sound.ts';
 import { BlinkText } from './BlinkText.tsx';
 import { GameIcon } from './GameIcon.tsx';
 
-const NO_CHEST =
-  'Un coffre t’attend à ta prochaine nouvelle médaille : réussis toute une série sur une notion, avec 1 question aidée au maximum.';
+const NO_CHEST = 'Un coffre t’attend à ta prochaine nouvelle médaille !';
 /** Coffre générique (icônes, notes) : le coffre rare. */
 export const CHEST_ICON = 'rewards-chests-rare';
 const RARITY: Record<ChestRarity, { readonly name: string; readonly glow: string }> = {
@@ -15,6 +14,14 @@ const RARITY: Record<ChestRarity, { readonly name: string; readonly glow: string
   rare: { name: 'Coffre rare', glow: '#3fa9ff' },
   epique: { name: 'Coffre épique', glow: '#b26bff' },
   legendaire: { name: 'Coffre légendaire', glow: '#ffd23f' },
+};
+/** Nom d'un coffre : celui de la médaille qu'il récompense, sinon sa rareté. */
+const chestName = ({ medal, rarity }: Chest) => (medal ? MEDAL_CHESTS[medal] : RARITY[rarity].name);
+const MEDAL_CHESTS: Record<NonNullable<Chest['medal']>, string> = {
+  bronze: 'Coffre de bronze',
+  argent: 'Coffre d’argent',
+  or: 'Coffre d’or',
+  diamant: 'Coffre de diamant',
 };
 
 /** Éclairs autour du coffre fermé (dessinés en code, couleur de la rareté). */
@@ -100,7 +107,16 @@ function ChestLight({ color }: { readonly color: string }) {
  * (Entrée et Espace aussi : un bouton invisible couvre l'écran).
  * Pas de coffre cette fois : un mot pour dire comment en gagner un (`empty`).
  */
-export function ChestReveal({ chest, empty = NO_CHEST }: { readonly chest: Chest | null; readonly empty?: string }) {
+export function ChestReveal({
+  chest,
+  empty = NO_CHEST,
+  onDone,
+}: {
+  readonly chest: Chest | null;
+  readonly empty?: string;
+  /** Butin vu : le coffre est refermé (le suivant peut s'ouvrir). */
+  readonly onDone?: () => void;
+}) {
   const reduce = useReducedMotion();
   const [stage, setStage] = useState<'closed' | 'open' | 'done'>('closed');
   const target = useRef<HTMLButtonElement>(null);
@@ -117,6 +133,8 @@ export function ChestReveal({ chest, empty = NO_CHEST }: { readonly chest: Chest
     );
   }
   const r = RARITY[chest.rarity];
+  // Un coffre de médaille s'annonce par son nom (le bronze ne contient pas d'équipement).
+  const title = chest.medal ? `Un ${chestName(chest).toLowerCase()} !` : 'Un coffre d’équipement !';
   const items = ITEMS.filter((i) => (chest.items[i] ?? 0) > 0);
   const loot = [
     ...items.map((i) => ({ id: i, icon: ITEM_ICONS[i], label: `${ITEM_INFO[i].name} +${chest.items[i] ?? 0}` })),
@@ -141,7 +159,7 @@ export function ChestReveal({ chest, empty = NO_CHEST }: { readonly chest: Chest
       <section className="cartoon bevel bg-accent flex flex-col items-center gap-2 p-3 text-center">
         <h2 className="font-display text-toon flex items-center gap-2 text-xl">
           <GameIcon id={chestIcon(chest.rarity, true)} size={44} />
-          {r.name}
+          {chestName(chest)}
         </h2>
         <div className="flex flex-wrap justify-center gap-4">
           {loot.map((l) => (
@@ -161,6 +179,7 @@ export function ChestReveal({ chest, empty = NO_CHEST }: { readonly chest: Chest
       playSound('chest');
     } else {
       setStage('done');
+      onDone?.();
     }
   };
 
@@ -168,7 +187,7 @@ export function ChestReveal({ chest, empty = NO_CHEST }: { readonly chest: Chest
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={stage === 'closed' ? 'Un coffre d’équipement !' : r.name}
+      aria-label={stage === 'closed' ? title : chestName(chest)}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 overflow-hidden bg-[radial-gradient(circle_at_50%_45%,#3b1d6e_0%,#160b2e_60%,#08040f_100%)] px-4 text-center"
     >
       {/* Cible de tout l'écran : toucher, clic, Entrée ou Espace font avancer. */}
@@ -183,9 +202,9 @@ export function ChestReveal({ chest, empty = NO_CHEST }: { readonly chest: Chest
         key={stage}
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="font-display text-toon pointer-events-none relative z-10 text-4xl tracking-wide sm:text-5xl"
+        className="font-display text-toon pointer-events-none relative z-10 text-4xl tracking-wide text-balance sm:text-5xl"
       >
-        {stage === 'closed' ? 'Un coffre d’équipement !' : r.name}
+        {stage === 'closed' ? title : chestName(chest)}
       </motion.h2>
 
       <div className="pointer-events-none relative z-10 flex h-[min(52vw,300px)] w-[min(80vw,420px)] items-center justify-center">
@@ -261,7 +280,9 @@ export function ChestReveal({ chest, empty = NO_CHEST }: { readonly chest: Chest
             transition={{ delay: 0.6 + 0.3 * loot.length }}
             className="pointer-events-none relative z-10 flex flex-col items-center gap-2"
           >
-            <p className="font-bold text-white">Ton équipement t’attend pour les combats de boss !</p>
+            {items.length > 0 && (
+              <p className="font-bold text-white">Ton équipement t’attend pour les combats de boss !</p>
+            )}
             <BlinkText delay={0} className="text-sm font-bold text-white/70">
               Touche l’écran pour continuer
             </BlinkText>
@@ -270,4 +291,14 @@ export function ChestReveal({ chest, empty = NO_CHEST }: { readonly chest: Chest
       )}
     </div>
   );
+}
+
+/**
+ * Plusieurs coffres gagnés d'un coup (médailles sautées) : ils s'ouvrent l'un après l'autre, le
+ * plus beau en dernier ; le butin de chacun reste résumé. Aucun : le mot `empty`.
+ */
+export function ChestCascade({ chests, empty }: { readonly chests: readonly Chest[]; readonly empty?: string }) {
+  const [shown, setShown] = useState(1);
+  if (chests.length === 0) return <ChestReveal chest={null} empty={empty} />;
+  return chests.slice(0, shown).map((chest, i) => <ChestReveal key={i} chest={chest} onDone={() => setShown(i + 2)} />);
 }

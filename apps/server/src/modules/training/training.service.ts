@@ -8,32 +8,32 @@ import {
   skillVersion,
 } from '@epicademie/content';
 import {
-  acquired,
   applySession,
   coinsForXp,
+  medalChest,
+  medalsUpTo,
+  trainingXp,
   EPREUVE_LENGTH,
   epreuvePassed,
   fillChest,
-  isDue,
   NO_HINT_ITEM,
   levelFromXp,
   newSkillState,
   PERFECT_BONUS,
-  trainingChest,
   defiBonusXp,
   defiChest,
   defiScore,
   ECONOMY,
-  medalImproved,
   referenceSecondsOf,
   type DefiKind,
-  type SeriesResult,
   scoreOn20,
   seriesLength,
   seriesScore,
   xpForAnswer,
 } from '@epicademie/engine';
 import {
+  AVAILABLE_HEROES,
+  CHEST_RARITIES,
   playedGrade,
   type AnswerResult,
   type Chest,
@@ -68,8 +68,9 @@ import { disabledSkills } from '../pedagogy/index.ts';
  * serveur régénère la question (générateurs déterministes de @epicademie/content), corrige et
  * enregistre. À la fin de la partie : répétition espacée par notion, médailles, XP, pièces et
  * coffre, le tout dans UNE transaction (pas de gain partiel en cas d'erreur).
- * On récompense la progression (docs/adr/0042) : coffre pour une nouvelle médaille ou un nouveau
- * record ; rejouer l'acquis sans mieux faire rapporte moins d'XP.
+ * On récompense la progression (docs/adr/0042 et 0044) : un coffre par médaille nouvelle (une seule
+ * fois chacune, quel que soit le mode) ou par nouveau record ; l'Entraînement (Épreuve comprise) ne
+ * rapporte des pièces que par ses coffres.
  */
 
 export const SESSION_NOT_FOUND = 'Partie introuvable';
@@ -104,8 +105,17 @@ const isSolved = (first: FirstAttempt, all: readonly FirstAttempt[]) =>
   first.correct ||
   all.some((a) => a.attempt === 2 && a.correct && a.skillId === first.skillId && a.seed === first.seed);
 
-/** Question trouvée avec un indice demandé avant de répondre. */
-const isAided = (first: FirstAttempt, all: readonly FirstAttempt[]) => isSolved(first, all) && first.hinted;
+/** Question trouvée avec aide : indice demandé avant de répondre, ou rattrapée au 2e essai. */
+const isAided = (first: FirstAttempt, all: readonly FirstAttempt[]) =>
+  isSolved(first, all) && (first.hinted || !first.correct);
+
+/** Premières réponses justes consécutives en fin de partie. */
+function currentStreak(previous: readonly FirstAttempt[]): number {
+  const firsts = previous.filter((p) => p.attempt === 1);
+  let streak = 0;
+  for (let i = firsts.length - 1; i >= 0 && firsts[i]?.correct; i--) streak++;
+  return streak;
+}
 
 interface SeriesInput {
   /** Toutes les réponses, seconds essais compris. */
@@ -118,17 +128,17 @@ interface SeriesInput {
 
 /**
  * Répétition espacée : met à jour l'état de chaque notion jouée et en résume le bilan.
- * `replayed` : notions déjà acquises rejouées sans progresser (ni médaille, ni révision due).
+ * `series` : note de la série de chaque notion jouée en entier (elle fixe la médaille).
  */
 async function updateSkills(
   repo: ReturnType<typeof trainingRepo>,
   session: { readonly profileId: string; readonly mode: string; readonly confused: readonly string[] },
   { all, rows, regular, length, day }: SeriesInput,
-): Promise<{ skills: SessionSkillSummary[]; replayed: ReadonlySet<string> }> {
+): Promise<{ skills: SessionSkillSummary[]; series: ReadonlyMap<string, number> }> {
   const bySkill = new Map<string, boolean[]>();
   for (const r of rows) bySkill.set(r.skillId, [...(bySkill.get(r.skillId) ?? []), r.correct]);
   const skills: SessionSkillSummary[] = [];
-  const replayed = new Set<string>();
+  const scores = new Map<string, number>();
   const states = await repo.skillStatesOf(session.profileId, [...bySkill.keys()]);
   for (const [skillId, answers] of bySkill) {
     const before = states.get(skillId) ?? newSkillState(skillId);
@@ -150,9 +160,7 @@ async function updateSkills(
       series,
       protectAcquired: defiOf(session.mode) !== null,
     });
-    // Révision à échéance (jugée sur la date, pas sur le palier : après un échec, une réussite le
-    // même jour ferait remonter le palier et rendrait toute l'XP).
-    if (acquired(before) && !medalImproved(before.best, after.best) && !isDue(before, day)) replayed.add(skillId);
+    if (series !== undefined) scores.set(skillId, series);
     await repo.saveSkillState(session.profileId, after);
     skills.push({
       skillId,
@@ -165,19 +173,13 @@ async function updateSkills(
       due: after.due,
     });
   }
-  return { skills, replayed };
+  return { skills, series: scores };
 }
 
-/**
- * XP d'une partie. Défi : plafonné. Sinon, les questions d'une notion rejouée sans progresser
- * (et le bonus de fin, si toute la partie est dans ce cas) ne rapportent qu'une part de l'XP.
- */
-function gainedXp(rows: readonly FirstAttempt[], bonus: number, defi: boolean, replayed: ReadonlySet<string>): number {
-  if (defi) return Math.min(ECONOMY.defiXpCap, rows.reduce((s, r) => s + r.xp, 0) + bonus);
-  const share = (isReplay: boolean) => (isReplay ? ECONOMY.replayXpFactor : 1);
-  const answers = rows.reduce((s, r) => s + r.xp * share(replayed.has(r.skillId)), 0);
-  const allReplayed = rows.length > 0 && rows.every((r) => replayed.has(r.skillId));
-  return Math.round(answers + bonus * share(allReplayed));
+/** XP d'une partie : réponses (2es essais compris) et bonus de fin ; plafonnée pour un défi. */
+function gainedXp(rows: readonly FirstAttempt[], bonus: number, defi: boolean): number {
+  const total = rows.reduce((s, r) => s + r.xp, bonus);
+  return defi ? Math.min(ECONOMY.defiXpCap, total) : total;
 }
 
 /**
@@ -275,26 +277,32 @@ async function takeHint(tx: Tx, sessionId: string, q: HintRequest): Promise<Hint
   return { remaining: await stock(), level: q.rank };
 }
 
-interface FinishedSeries {
-  readonly all: readonly FirstAttempt[];
-  readonly regular: readonly FirstAttempt[];
-  readonly correct: number;
-  readonly complete: boolean;
-  readonly skills: readonly SessionSkillSummary[];
-}
+/** Pièces et rubis contenus dans plusieurs coffres. */
+const chestTotals = (chests: readonly Chest[]) => ({
+  coins: chests.reduce((s, c) => s + c.coins, 0),
+  rubies: chests.reduce((s, c) => s + c.rubies, 0),
+});
 
 /**
- * Coffre de fin d'entraînement : série complète entièrement juste (au 2e essai compris), avec au
- * plus 1 question aidée, ET qui fait gagner une médaille nouvelle ou meilleure ; un sans-faute
- * du premier coup améliore le tirage.
+ * Coffres de médaille, dans tous les modes (Entraînement, Épreuve du chapitre, défis) : un par
+ * médaille atteinte par la série d'une notion et jamais encore récompensée (médailles sautées
+ * comprises).
  */
-async function trainingReward(tx: Tx, random: Random, profileId: string, p: FinishedSeries): Promise<Chest | null> {
-  if (!p.complete || !p.skills.some((s) => medalImproved(s.bestBefore, s.bestAfter))) return null;
-  const solved = p.regular.filter((r) => isSolved(r, p.all)).length;
-  const aided = p.regular.filter((r) => isAided(r, p.all)).length;
-  const series: SeriesResult = { total: p.regular.length, solved, firstTry: p.correct, aided };
-  const rolled = trainingChest(series, random.float);
-  return rolled && grantChest(tx, profileId, rolled);
+async function medalRewardChests(
+  tx: Tx,
+  random: Random,
+  p: { readonly profileId: string; readonly sessionId: string; readonly series: ReadonlyMap<string, number> },
+): Promise<Chest[]> {
+  const chests: Chest[] = [];
+  for (const [skillId, score] of p.series) {
+    const medals = await trainingRepo(tx).claimMedals(p.profileId, skillId, medalsUpTo(score), p.sessionId);
+    for (const earned of medals) {
+      const owned = await profilesRepo(tx).heroes(p.profileId);
+      const missing = AVAILABLE_HEROES.filter((h) => !owned.includes(h));
+      chests.push(await grantChest(tx, p.profileId, medalChest(earned, random.float, missing)));
+    }
+  }
+  return chests;
 }
 
 /** Coffre de fin de défi : nouveau record seulement, de la rareté du score (null sous le minimum). */
@@ -308,7 +316,14 @@ async function defiReward(
   return rolled && grantChest(tx, profileId, rolled);
 }
 
-/** Récompenses de fin de partie : Épreuve du chapitre, record de défi et coffre. */
+/** Du moins beau au plus beau ; à rareté égale, l'ordre d'arrivée est gardé. */
+const byRarity = (chests: readonly Chest[]) =>
+  chests.toSorted((a, b) => CHEST_RARITIES.indexOf(a.rarity) - CHEST_RARITIES.indexOf(b.rarity));
+
+/**
+ * Récompenses de fin de partie : coffres des nouvelles médailles, puis celui de l'Épreuve du
+ * chapitre ou du record de défi.
+ */
 async function settleRewards(
   tx: Tx,
   random: Random,
@@ -316,27 +331,27 @@ async function settleRewards(
   session: { readonly mode: string; readonly epreuve: boolean; readonly chapterId: string } & Parameters<
     typeof settleDefi
   >[2],
-  p: { readonly sessionId: string; readonly rows: readonly FirstAttempt[]; readonly series: FinishedSeries },
-) {
-  const { correct, regular, skills } = p.series;
-  const settled = session.epreuve
-    ? await settleEpreuve(tx, random, {
-        profileId: profile.id,
-        chapterId: session.chapterId,
-        sessionId: p.sessionId,
-        correct,
-        answered: regular.length,
-        skills,
-      })
-    : null;
-  const kind = defiOf(session.mode);
-  if (!kind) {
-    const chest = settled?.chest ?? (await trainingReward(tx, random, profile.id, p.series));
-    return { settled, defiResult: undefined, chest };
+  p: {
+    readonly sessionId: string;
+    readonly rows: readonly FirstAttempt[];
+    readonly series: ReadonlyMap<string, number>;
+    readonly correct: number;
+    readonly answered: number;
+    readonly skills: readonly SessionSkillSummary[];
+  },
+): Promise<{ epreuve?: EpreuveResult; defi?: DefiResult; chests: readonly Chest[] }> {
+  const profileId = profile.id;
+  const medals = await medalRewardChests(tx, random, { ...p, profileId });
+  const withMedals = (chest: Chest | null) => byRarity(chest ? [...medals, chest] : medals);
+  if (session.epreuve) {
+    const { epreuve, chest } = await settleEpreuve(tx, random, { ...p, profileId, chapterId: session.chapterId });
+    return { epreuve, chests: withMedals(chest) };
   }
-  const defiResult = await settleDefi(trainingRepo(tx), profile, session, kind, p.rows);
-  const chest = await defiReward(tx, random, profile.id, { kind, result: defiResult, correct });
-  return { settled, defiResult, chest };
+  const kind = defiOf(session.mode);
+  if (!kind) return { chests: withMedals(null) };
+  const defi = await settleDefi(trainingRepo(tx), profile, session, kind, p.rows);
+  const chest = await defiReward(tx, random, profileId, { kind, result: defi, correct: p.correct });
+  return { defi, chests: withMedals(chest) };
 }
 
 export interface TrainingDeps {
@@ -430,27 +445,27 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
         if (a.attempt === 2) {
           if (session.epreuve) throw conflict(NO_HELP_IN_EPREUVE);
           // Second essai après l'indice : seulement après une 1re réponse fausse à CETTE question,
-          // une seule fois ; enregistré « avec aide », sans XP.
+          // une seule fois ; enregistré « avec aide ». Seul l'Entraînement le récompense.
           const same = previous.filter((p) => p.skillId === a.skillId && p.level === a.level && p.seed === a.seed);
           if (!same.some((p) => p.attempt === 1 && !p.correct)) {
             throw conflict('Pas de second essai pour cette question');
           }
-          await repo.insertAttempt({ ...recorded, xp: 0, attempt: 2, hinted: true });
-          return { correct: result.correct, invalid: false, xp: 0 };
+          const caughtUp = defiOf(session.mode) ? 0 : trainingXp({ ...recorded, attempt: 2 });
+          await repo.insertAttempt({ ...recorded, xp: caughtUp, attempt: 2, hinted: true });
+          return { correct: result.correct, invalid: false, xp: caughtUp };
         }
         // L'aide est celle que le serveur a comptée, jamais celle que le client déclare.
         const hinted = session.hints.includes(questionKey(a));
-        // Série en cours (premières réponses justes consécutives) : bonus d'XP.
-        const firsts = previous.filter((p) => p.attempt === 1);
-        let streak = 0;
-        for (let i = firsts.length - 1; i >= 0 && firsts[i]?.correct; i--) streak++;
-        const xp = xpForAnswer({
-          correct: result.correct,
-          variant: a.variant,
-          durationMs: a.durationMs,
-          targetSeconds: question.targetSeconds,
-          streak: result.correct ? streak + 1 : 0,
-        });
+        const xp = defiOf(session.mode)
+          ? xpForAnswer({
+              correct: result.correct,
+              variant: a.variant,
+              durationMs: a.durationMs,
+              targetSeconds: question.targetSeconds,
+              // Série en cours (premières réponses justes consécutives) : bonus d'XP des défis.
+              streak: result.correct ? currentStreak(previous) + 1 : 0,
+            })
+          : trainingXp({ ...recorded, attempt: 1 });
         await repo.insertAttempt({ ...recorded, xp, attempt: 1, hinted });
         return { correct: result.correct, invalid: false, xp };
       });
@@ -482,7 +497,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
       });
     },
 
-    /** Clôture : répétition espacée par notion, XP, pièces et coffre. */
+    /** Clôture : répétition espacée par notion, XP, pièces et coffres. */
     async finish(sessionId: string): Promise<SessionSummary> {
       const summary = await db.transaction(async (tx) => {
         const repo = trainingRepo(tx);
@@ -514,21 +529,22 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
         if (!profile) throw notFound(PROFILE_NOT_FOUND);
         // Répétition espacée : une mise à jour par notion jouée.
         const day = clock.today();
-        const { skills, replayed } = await updateSkills(repo, session, { all, rows, regular, length, day });
-        const { settled, defiResult, chest } = await settleRewards(tx, random, profile, session, {
+        const { skills, series } = await updateSkills(repo, session, { all, rows, regular, length, day });
+        const rewards = await settleRewards(tx, random, profile, session, {
           sessionId,
           rows,
-          series: { all, regular, correct: regularCorrect, complete: regular.length >= length, skills },
+          series,
+          correct: regularCorrect,
+          answered: regular.length,
+          skills,
         });
-        // Une épreuve validée pour la première fois est une progression : XP entière.
-        const unchanged = settled?.epreuve.rewarded ? new Set<string>() : replayed;
-        const xpGained = gainedXp(rows, bonus, defi !== null, unchanged);
-        const coinsGained = coinsForXp(xpGained);
-        await profiles.credit(profile.id, {
-          xp: xpGained,
-          coins: coinsGained + (chest?.coins ?? 0),
-          rubies: chest?.rubies ?? 0,
-        });
+        const xpGained = gainedXp(all, bonus, defi !== null);
+        // Entraînement : les pièces viennent des coffres seulement (rien à « farmer » en rejouant).
+        const coinsGained = defi ? coinsForXp(xpGained) : 0;
+        const total = chestTotals(rewards.chests);
+        await profiles.credit(profile.id, { xp: xpGained, coins: coinsGained + total.coins, rubies: total.rubies });
+        // Le plus beau coffre est le dernier.
+        const chest = rewards.chests.at(-1) ?? null;
         await repo.updateSession(sessionId, {
           finishedAt: clock.now(),
           answered: rows.length,
@@ -548,12 +564,12 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
           levelBefore: levelFromXp(profile.xp).level,
           levelAfter: levelFromXp(profile.xp + xpGained).level,
           skills,
+          ...rewards,
           chest,
-          ...(settled && { epreuve: settled.epreuve }),
-          ...(defiResult && { defi: defiResult }),
         };
       });
-      onFinished?.({ coins: summary.coinsGained + (summary.chest?.coins ?? 0), rubies: summary.chest?.rubies ?? 0 });
+      const total = chestTotals(summary.chests);
+      onFinished?.({ coins: summary.coinsGained + total.coins, rubies: total.rubies });
       return summary;
     },
   };

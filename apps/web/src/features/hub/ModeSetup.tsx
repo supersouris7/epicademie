@@ -160,7 +160,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
       </ul>
       {isTraining && (
         // Entraînement : c'est ici qu'on gagne son équipement (coffres et médailles).
-        <ModeNote icon={CHEST_ICON}>Une nouvelle médaille d’or ou de diamant t’offre un coffre !</ModeNote>
+        <ModeNote icon={CHEST_ICON}>Chaque nouvelle médaille t’offre un coffre !</ModeNote>
       )}
       {toast}
     </PageShell>
