@@ -69,8 +69,9 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
     bossLeft.current = true;
     dispatch({ type: 'bossLeft' });
     playSound('appear');
-    later(1400, () => dispatch({ type: 'mobEntered' }));
-    later(2700, () => dispatch({ type: 'introEnded' }));
+    // Un toucher passe vite au combat (demande produit) : sortie du boss et entrée du mob raccourcies.
+    later(500, () => dispatch({ type: 'mobEntered' }));
+    later(1000, () => dispatch({ type: 'introEnded' }));
   }, [later]);
 
   useEffect(() => {

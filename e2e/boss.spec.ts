@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fmt, generate, type Question } from '../packages/content/src/index.ts';
 import type { BattleAnswerResult, BattleView } from '../packages/shared/src/index.ts';
+import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 
 type Answer = { kind: 'choice'; index: number } | { kind: 'number'; text: string };
@@ -79,9 +80,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await expect(page.getByRole('status', { name: /^Sorcier π : .*relatifs/ })).toBeVisible();
   // Échange de vannes : boss, héros, boss, héros.
   await expect(page.getByTestId('battle-intro').getByRole('status')).toHaveCount(4, { timeout: 10_000 });
-  await page.getByRole('button', { name: 'Passer' }).waitFor();
-  await page.waitForTimeout(700); // anti double-toucher
-  await page.getByRole('button', { name: 'Passer' }).click();
+  await skipDialogue(page);
   // Bandeau : mobs restants en barre segmentée, comme des vies.
   await expect(page.getByRole('progressbar', { name: 'Mobs restants' })).toBeVisible({ timeout: 5000 });
   await expect(page.getByRole('img', { name: '3 cœurs sur 3' })).toBeVisible();
@@ -117,13 +116,12 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
       sawRage = true;
     }
     if (view.mobsDefeated === 4 && !sawBoss) {
-      // Arrivée du boss en grand : Questy félicite, sans bouton, un toucher passe.
+      // Arrivée du boss en grand : Questy félicite, sans bouton ni message, un toucher passe.
       const arrival = page.getByTestId('boss-arrival');
       await expect(arrival.getByRole('status')).toHaveCount(3, { timeout: 8000 }); // boss, héros, Questy
       await expect(arrival).not.toContainText('3 vies');
-      await expect(arrival.getByText('Touche l’écran pour continuer')).toBeVisible({ timeout: 8000 });
-      await page.waitForTimeout(700); // anti double-toucher (le texte est dans le DOM dès l'arrivée)
-      await arrival.getByRole('button', { name: 'Passer' }).click();
+      await expect(arrival).not.toContainText('Touche l’écran');
+      await arrival.getByRole('button', { name: 'Passer' }).click(); // tout est dit : le combat reprend
       await expect(page.getByRole('progressbar', { name: /Vies de/ })).toBeVisible();
       sawBoss = true;
     }
@@ -186,9 +184,7 @@ test('Défaite : 5 secondes pour recommencer, puis l’entraînement', async ({ 
     .getByRole('button', { name: 'Combattre' })
     .click();
   let view = (await (await started).json()) as BattleView;
-  await page.getByRole('button', { name: 'Passer' }).waitFor();
-  await page.waitForTimeout(700); // anti double-toucher
-  await page.getByRole('button', { name: 'Passer' }).click();
+  await skipDialogue(page);
   while (view.status === 'fighting') {
     view = await answer(page, view, false);
     await page.getByRole('button', { name: /^(Continuer|Voir le résultat)$/ }).click();

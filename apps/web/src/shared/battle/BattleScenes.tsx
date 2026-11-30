@@ -3,7 +3,6 @@ import { Sprite } from '../ui/game/Sprite.tsx';
 import { motion, useReducedMotion } from 'motion/react';
 import type { HeroId } from '@epicademie/shared';
 import type { HeroExpression } from '../../design/assets.ts';
-import { BlinkText } from '../ui/game/BlinkText.tsx';
 import { PassZone } from '../ui/game/PassZone.tsx';
 import { GameButton } from '../ui/game/GameButton.tsx';
 import { QuestyPose } from '../ui/mascot/QuestyPose.tsx';
@@ -230,7 +229,6 @@ export function BossCloseUp({
           {text}
         </Bubble>
       </motion.p>
-      <BlinkText>Touche l’écran pour continuer</BlinkText>
     </div>
   );
 }
@@ -269,7 +267,7 @@ export function RageScene({
       aria-label={`${name} passe en rage`}
       className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 overflow-hidden px-4 py-6 text-center transition-colors duration-1000 ${bg}`}
     >
-      <PassZone step={stage} onPass={onNext} className="absolute inset-0" />
+      <PassZone onPass={onNext} className="absolute inset-0" />
       <motion.div
         className="pointer-events-none relative"
         animate={
@@ -337,7 +335,6 @@ export function RageScene({
           {lines[stage]}
         </Bubble>
       </motion.p>
-      <BlinkText key={`touche-${stage}`}>Touche l’écran pour continuer</BlinkText>
     </div>
   );
 }
