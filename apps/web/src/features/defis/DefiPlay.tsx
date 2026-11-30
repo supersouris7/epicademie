@@ -6,6 +6,7 @@ import { getAnySkill, getChapterOfSkill } from '@epicademie/content';
 import { SUBJECT_IDS, type Profile, type SessionSummary, type SubjectId } from '@epicademie/shared';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { playSound } from '../../shared/lib/sound.ts';
+import { CriticalLabel } from '../../shared/battle/Strike.tsx';
 import type { HeroExpression } from '../../design/assets.ts';
 import { Figure } from '../../shared/question/figures/Figure.tsx';
 import { MathText } from '../../shared/question/MathText.tsx';
@@ -18,7 +19,7 @@ import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
-import { comboOf, DEFI_CHEST_HINT, PRESSURE_S, type DefiId } from './rules.ts';
+import { DEFI_CHEST_HINT, PRESSURE_S, type DefiId } from './rules.ts';
 import { DefiHud } from './DefiHud.tsx';
 import { GameHud } from '../../shared/ui/game/GameHud.tsx';
 import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
@@ -29,9 +30,9 @@ import { RecapScreen } from '../training/index.ts';
 const TITLES: Record<DefiId, string> = { chrono: 'Contre-la-montre', survie: 'Survie' };
 const RULES: Record<DefiId, string> = {
   chrono:
-    '60 secondes, et chaque bonne réponse te rend du temps : un peu pour une question rapide, jusqu’à +10 s pour un problème long. Pas encore la bonne réponse ? Tu perds 5 s et la série repart. Plus la question est difficile et plus tu réponds vite, plus tu marques de points ; enchaîne les bonnes réponses pour un COMBO jusqu’à ×5.',
+    '60 secondes, et chaque bonne réponse te rend du temps : un peu pour une question rapide, jusqu’à +10 s pour un problème long. Pas encore la bonne réponse ? Tu perds 5 s et la série repart. Plus la question est difficile et plus tu réponds vite, plus tu marques de points ; chaque bonne réponse est un coup CRITIQUE, et enchaîner les bonnes réponses fait monter ta flamme COMBO et multiplie tes points (jusqu’à ×5).',
   survie:
-    '3 cœurs. Pas encore la bonne réponse ? Tu perds un cœur et la série repart. Ça devient plus dur toutes les 5 bonnes réponses. Plus la question est difficile et plus tu réponds vite, plus tu marques de points ; enchaîne les bonnes réponses pour un COMBO jusqu’à ×5.',
+    '3 cœurs. Pas encore la bonne réponse ? Tu perds un cœur et la série repart. Ça devient plus dur toutes les 5 bonnes réponses. Plus la question est difficile et plus tu réponds vite, plus tu marques de points ; chaque bonne réponse est un coup CRITIQUE, et enchaîner les bonnes réponses fait monter ta flamme COMBO et multiplie tes points (jusqu’à ×5).',
 };
 
 const countPoints = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`;
@@ -109,7 +110,6 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
     );
   }
   const urgent = pressure || (kind === 'survie' && d.score.hearts === 1);
-  const combo = comboOf(d.score.streak);
   const expression = heroExpression(kind, d, urgent);
   const shake = !d.paused && shakes(reduce, pressure, d.flash);
   return (
@@ -125,7 +125,7 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
           totalPoints={d.score.points}
           correct={d.score.correct}
           best={Math.max(d.previousBest, d.score.points)}
-          combo={combo}
+          streak={d.score.streak}
           hearts={d.score.hearts}
           leftMs={d.leftMs}
           seconds={d.secondsLeft}
@@ -244,7 +244,14 @@ function FeedbackLine(p: { readonly kind: DefiId; readonly flash: Feedback | nul
           animate={{ y: 0, opacity: 1 }}
           className={`font-display text-center text-xl tracking-wide ${f.correct ? 'text-success' : 'text-danger'}`}
         >
-          {f.correct ? `Bonne réponse ! +${f.gained}` : wrong}
+          {f.correct ? (
+            <>
+              <CriticalLabel /> +{f.gained}
+              {f.combo > 1 && ` (points ×${f.combo})`}
+            </>
+          ) : (
+            wrong
+          )}
         </motion.p>
       )}
     </div>
@@ -285,7 +292,11 @@ function Intro(p: {
         <Questy mood={p.kind === 'chrono' ? 'wow' : 'cool'} size={100} />
         <SpeechBubble>{RULES[p.kind]}</SpeechBubble>
       </div>
-      {p.best > 0 && <p className="font-bold">Record à battre : {countPoints(p.best)}.</p>}
+      {p.best > 0 && (
+        <p className="cartoon font-display self-center bg-[var(--gold)] px-4 py-2 text-center text-2xl tracking-wide text-[#2a1650]">
+          Record à battre : {countPoints(p.best)}.
+        </p>
+      )}
       {p.loading ? (
         <p>Chargement…</p>
       ) : p.available ? (

@@ -2,27 +2,13 @@ import { AnimatePresence, motion } from 'motion/react';
 import { HERO_NAMES, type HeroId } from '@epicademie/shared';
 import type { HeroExpression } from '../../design/assets.ts';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
+import { ComboFlame } from '../../shared/battle/Strike.tsx';
 import { HUD_FRAME, HudBar, HudPortrait } from '../../shared/ui/game/Hud.tsx';
 import { CHRONO_MS, SURVIE_HEARTS, type DefiId } from './rules.ts';
 import type { Feedback } from './useDefi.ts';
 
 /** Gain de temps en secondes, au dixième près, virgule française (« 2 », « 4,5 »). */
 const formatGain = (ms: number) => String(Math.round(ms / 100) / 10).replace('.', ',');
-
-/** Gros « COMBO ×n » dès ×2. */
-function ComboBadge({ combo, reduce }: { readonly combo: number; readonly reduce: boolean | null }) {
-  if (combo <= 1) return null;
-  return (
-    <motion.span
-      key={combo}
-      initial={reduce ? false : { scale: 1.8, rotate: -8 }}
-      animate={{ scale: 1, rotate: 0 }}
-      className="font-display text-toon bg-primary-strong rounded-xl px-2 py-0.5 text-lg tracking-wider whitespace-nowrap text-white sm:px-3 sm:text-2xl"
-    >
-      COMBO ×{combo}
-    </motion.span>
-  );
-}
 
 interface DefiHudProps {
   readonly kind: DefiId;
@@ -33,7 +19,8 @@ interface DefiHudProps {
   readonly totalPoints: number;
   readonly correct: number;
   readonly best: number;
-  readonly combo: number;
+  /** Bonnes réponses d'affilée (flamme dès 2). */
+  readonly streak: number;
   readonly hearts: number;
   readonly leftMs: number;
   readonly seconds: number;
@@ -134,7 +121,7 @@ export function DefiHud(p: DefiHudProps) {
             hit={p.flash && !p.flash.correct ? p.flash.id : 0}
           />
         )}
-        <ComboBadge combo={p.combo} reduce={p.reduce} />
+        <ComboFlame combo={p.streak} className="text-lg sm:text-2xl" />
       </div>
     </header>
   );

@@ -2,10 +2,12 @@ import { BATTLE_MOBS, BOSS_LIVES, type HeroId } from '@epicademie/shared';
 import { BattleArena } from '../../../shared/battle/BattleArena.tsx';
 import { BattleBar } from '../../../shared/battle/BattleBar.tsx';
 import { QuipRow } from '../../../shared/battle/BattleScenes.tsx';
+import { StrikeOverlay } from '../../../shared/battle/Strike.tsx';
 import { GameButton } from '../../../shared/ui/game/GameButton.tsx';
 import { Questy } from '../../../shared/ui/mascot/Questy.tsx';
 import type { BossIdentity } from '../../../design/bosses.ts';
 import { currentEnemy, enemyHead } from './enemy.ts';
+import { HIT_MS } from './constants.ts';
 import { onBoss, type BattleError, type BattleScreen } from './state.ts';
 
 /** Morceaux d'affichage de l'écran de combat (sans état propre). */
@@ -53,19 +55,23 @@ export function ActionScene({ screen: s, hero, boss, arena }: StageProps) {
     <div data-testid="battle-scene" className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden pb-2">
       <QuipRow hero={s.heroQuip} enemy={s.enemyQuip} />
       <div className="flex min-h-0 flex-1 flex-col justify-center">
-        <BattleArena
-          hero={hero}
-          heroState={s.heroState}
-          enemy={currentEnemy(boss, s.battle)}
-          enemyState={s.enemyState}
-          // Seul le dernier coup se rejoue (sinon l'ancien tir repart avec la riposte).
-          shot={s.lastHit === 'shot' ? s.shot : 0}
-          riposte={s.lastHit === 'riposte' ? s.riposte : 0}
-          shield={s.battle?.shield ?? false}
-          arena={arena}
-          sky={boss.sky}
-          entrance={false}
-        />
+        <div className="relative shrink-0">
+          <BattleArena
+            hero={hero}
+            heroState={s.heroState}
+            enemy={currentEnemy(boss, s.battle)}
+            enemyState={s.enemyState}
+            // Seul le dernier coup se rejoue (sinon l'ancien tir repart avec la riposte).
+            shot={s.lastHit === 'shot' ? s.shot : 0}
+            riposte={s.lastHit === 'riposte' ? s.riposte : 0}
+            shield={s.battle?.shield ?? false}
+            critical={s.strike?.critical}
+            arena={arena}
+            sky={boss.sky}
+            entrance={false}
+          />
+          {s.strike && <StrikeOverlay key={s.shot} strike={s.strike} delay={HIT_MS / 1000} />}
+        </div>
       </div>
     </div>
   );

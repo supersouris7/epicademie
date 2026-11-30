@@ -110,6 +110,8 @@ export interface ArenaPlayer {
   readonly hearts: number;
   /** A accepté l'invitation (l'hôte : d'emblée). */
   readonly ready: boolean;
+  /** Bonnes réponses d'affilée à ses tours (absent ou 0 : aucune). */
+  readonly combo?: number;
   /** Connexion perdue : sa place est gardée quelques secondes (reconnexion possible). */
   readonly away?: boolean;
 }
@@ -127,6 +129,8 @@ export interface ArenaEvent {
   /** Joueur attaqué (bonne réponse). */
   readonly targetId: string | null;
   readonly timeout: boolean;
+  /** Réponse juste et rapide : effet visuel seulement (aucun effet sur les cœurs ni l'XP). */
+  readonly critical: boolean;
 }
 
 export type ArenaPhase = 'lobby' | 'playing' | 'over';

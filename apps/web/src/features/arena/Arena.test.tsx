@@ -150,7 +150,7 @@ describe('arène', () => {
         turnId: tom.id,
         turn: 2,
         question,
-        last: { playerId: me.id, correct: true, targetId: tom.id, timeout: false },
+        last: { playerId: me.id, correct: true, targetId: tom.id, timeout: false, critical: false },
       }),
     );
     expect(await screen.findByText(/Au tour de Tom/)).toBeInTheDocument();
@@ -161,6 +161,42 @@ describe('arène', () => {
     // Bouton du bilan (le dernier ; le premier est la flèche retour de la page).
     await user.click(screen.getAllByRole('button', { name: 'Retour' }).at(-1)!);
     expect(emitted('arena:leave').length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    [true, true],
+    [true, false],
+    [false, true],
+  ])('dernier tour : critique %s (effets sonores : %s), dégâts et flamme', async (critical, soundOn) => {
+    const play = vi.spyOn(sound, 'playSound');
+    const enable = vi.spyOn(sound, 'setSoundEnabled');
+    renderApp('/arene', { profiles: [makeProfile({ soundOn })] });
+    await screen.findByText(/Le chapitre/);
+    serverSays('arena', arena({ phase: 'playing', turnId: me.id, turn: 1 }));
+    await screen.findByText('À toi de jouer !');
+    serverSays(
+      'arena',
+      arena({
+        phase: 'playing',
+        turnId: tom.id,
+        turn: 2,
+        players: [
+          { id: me.id, name: me.name, hero: me.hero, hearts: 3, ready: true, combo: 2 },
+          { id: tom.id, name: tom.name, hero: tom.hero, hearts: 2, ready: true },
+        ],
+        last: { playerId: me.id, correct: true, targetId: tom.id, timeout: false, critical },
+      }),
+    );
+    const banner = (await screen.findByText(/a trouvé et attaque Tom/)).parentElement!;
+    expect(banner).toHaveTextContent('−1 cœur');
+    expect(banner).toHaveTextContent('COMBO ×2');
+    expect(banner.textContent.includes('CRITIQUE')).toBe(critical);
+    if (critical) {
+      expect(play).toHaveBeenCalledExactlyOnceWith('combo');
+      expect(enable).toHaveBeenLastCalledWith(soundOn);
+    } else expect(play).not.toHaveBeenCalled();
+    play.mockRestore();
+    enable.mockRestore();
   });
 
   it('vie perdue : son de dégât ; dernière vie doublée d’un symbole ; quitter demande confirmation', async () => {

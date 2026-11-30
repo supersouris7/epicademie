@@ -88,6 +88,25 @@ function BattleRecap({
   );
 }
 
+/** Bilan de combat : dégâts infligés, coups critiques et plus longue série. */
+function BattleStats({ summary }: { readonly summary: BattleSummary }) {
+  const stats = [
+    { label: 'Dégâts', value: String(summary.damage) },
+    { label: '★ Critiques', value: String(summary.criticals) },
+    { label: '🔥 Combo max', value: `×${summary.maxCombo}` },
+  ];
+  return (
+    <dl aria-label="Bilan du combat" className="cartoon bg-surface grid grid-cols-3 gap-2 p-3 text-center">
+      {stats.map((s) => (
+        <div key={s.label} className="flex flex-col-reverse justify-end">
+          <dt className="text-muted text-sm font-bold sm:text-base">{s.label}</dt>
+          <dd className="font-display text-3xl tabular-nums sm:text-4xl">{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** Coffre d'une médaille nouvelle ou meilleure (de sa rareté) ; victoire sans mieux : un mot positif. */
 function BattleChest({ summary }: { readonly summary: BattleSummary }) {
   if (summary.chest) return <ChestReveal chest={summary.chest} />;
@@ -185,6 +204,8 @@ export function BattleResults({
           </div>
         </motion.section>
       )}
+
+      <BattleStats summary={summary} />
 
       <GainBadges xp={summary.xpGained} coins={summary.coinsGained} />
 

@@ -220,6 +220,7 @@ const view = (id: string, b: Battle, inventory: Inventory): BattleView => ({
   hintsAsked: 0,
   weakAttack: false,
   itemsUsed: b.state.itemsUsed,
+  combo: b.state.combo,
   equipped: b.state.equipped,
   question: b.state.question,
   inventory,
@@ -643,13 +644,20 @@ function battleHandlers(ctx: {
         (body as { response: Parameters<typeof check>[1] }).response,
       );
       if (result.invalid)
-        return { correct: false, invalid: true, outcome: null, battle: view(params.id ?? '', b, overview.inventory) };
+        return {
+          correct: false,
+          invalid: true,
+          outcome: null,
+          strike: null,
+          battle: view(params.id ?? '', b, overview.inventory),
+        };
       const correct = options.battleAnswers ?? result.correct;
       const pools = battlePools(b.chapterId);
       if (!pools) throw new Error('réserves introuvables');
       const next = answerBattle(b.state, pools, correct, dice);
       b.state = next.state;
-      return { correct, invalid: false, outcome: next.outcome, battle: view(params.id ?? '', b, overview.inventory) };
+      const { outcome, strike } = next;
+      return { correct, invalid: false, outcome, strike, battle: view(params.id ?? '', b, overview.inventory) };
     },
     useBattleItem: ({ params, body }) => {
       const b = battleOf(params.id);
@@ -673,6 +681,9 @@ function battleHandlers(ctx: {
         xpGained: gained,
         coinsGained: Math.floor(gained / 10),
         hearts: b.state.hearts,
+        damage: b.state.damage,
+        criticals: b.state.criticals,
+        maxCombo: b.state.maxCombo,
         medal: won ? 'or' : null,
         newBest: won,
         chest: won ? { rarity: 'epique', items: { soin: 1 }, coins: 40, rubies: 1, hero: null } : null,

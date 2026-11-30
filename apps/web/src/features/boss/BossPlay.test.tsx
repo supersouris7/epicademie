@@ -208,6 +208,63 @@ describe('combat de boss', () => {
     expect(items(server)).toHaveLength(1);
   });
 
+  it('critique dès le 1er coup, combo visible dès 2, bilan de combat', async () => {
+    const play = vi.spyOn(sound, 'playSound');
+    const { user, server } = renderApp(PATH, { fakeTimers: true, battleAnswers: true });
+    await skipIntro(user);
+    await answer(user, server);
+    await wait(600);
+    const scene = screen.getByTestId('battle-scene');
+    expect(scene).toHaveTextContent('CRITIQUE !');
+    expect(scene).toHaveTextContent('−15');
+    expect(scene).not.toHaveTextContent('COMBO');
+    expect(scene.querySelector('[data-shot="critical"]')).not.toBeNull();
+    expect(play).toHaveBeenCalledWith('combo');
+    await wait(1500);
+    await answer(user, server);
+    await wait(600);
+    expect(screen.getByTestId('battle-scene')).toHaveTextContent('COMBO ×2');
+    await wait(1500);
+    // Fin du combat gagnée d'avance : le bilan reprend les compteurs du serveur.
+    const battle = [...server.battles.values()].at(-1)!;
+    const question = { ...battle.state.question!, stage: 'piege' as const };
+    battle.state = { ...battle.state, question, mobsDefeated: 4, bossLives: 1, damage: 110, criticals: 6 };
+    await answer(user, server);
+    await wait(30_000);
+    const stats = await screen.findByLabelText('Bilan du combat');
+    expect(stats).toHaveTextContent(`Dégâts${battle.state.damage}`);
+    expect(stats).toHaveTextContent('Critiques');
+    expect(stats).toHaveTextContent('Combo max');
+  });
+
+  it('après un Indice : tir normal, sans « CRITIQUE »', async () => {
+    const play = vi.spyOn(sound, 'playSound');
+    const { user, server } = renderApp(PATH, {
+      fakeTimers: true,
+      battleAnswers: true,
+      inventory: { bouclier: 0, soin: 0, indice: 1 },
+    });
+    server.overview.equipped = ['indice'];
+    await skipIntro(user);
+    await user.click(screen.getByRole('button', { name: USE(1) }));
+    await screen.findByText('Indice :');
+    await user.click(screen.getByRole('button', { name: 'Fermer' }));
+    await answer(user, server);
+    await wait(600);
+    const scene = screen.getByTestId('battle-scene');
+    expect(scene).toHaveTextContent('−10');
+    expect(scene).not.toHaveTextContent('CRITIQUE');
+    expect(scene.querySelector('[data-shot="critical"]')).toBeNull();
+    expect(play).not.toHaveBeenCalledWith('combo');
+  });
+
+  it.each([true, false])('réglage « Effets sonores » transmis au combat (%s)', async (soundOn) => {
+    const enable = vi.spyOn(sound, 'setSoundEnabled');
+    const { user } = renderApp(PATH, { fakeTimers: true, profiles: [makeProfile({ soundOn })] });
+    await skipIntro(user);
+    expect(enable).toHaveBeenLastCalledWith(soundOn);
+  });
+
   it('sans Indice équipé : même avec un stock, aucune aide à toucher', async () => {
     const { user, server } = renderApp(PATH, { fakeTimers: true, inventory: { bouclier: 0, soin: 0, indice: 3 } });
     await skipIntro(user);

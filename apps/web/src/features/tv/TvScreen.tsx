@@ -7,7 +7,7 @@ import { Figure } from '../../shared/question/figures/Figure.tsx';
 import { MathText } from '../../shared/question/MathText.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
-import { Countdown, eventText, overTitle, PlayerChip } from '../arena/index.ts';
+import { Countdown, ArenaEventBanner, overTitle, PlayerChip } from '../arena/index.ts';
 
 /**
  * Mode TV (docs/adr/0023-raid-et-tv.md) : un écran partagé (télévision, ordinateur branché)
@@ -61,11 +61,7 @@ export function TvScreen() {
         <h1 className="font-display text-toon text-center text-6xl tracking-wide">{overTitle(arena, null)}</h1>
       ) : (
         <>
-          {arena.last && (
-            <p role="status" className="cartoon bg-surface p-3 text-center font-bold">
-              {eventText(arena, arena.last)}
-            </p>
-          )}
+          <ArenaEventBanner arena={arena} />
           <div className="flex items-center gap-3">
             <span className="font-display flex-1 text-4xl tracking-wide">
               {arena.waitingFor ? `En attente de ${turnName} (déconnecté)…` : `Au tour de ${turnName} !`}
