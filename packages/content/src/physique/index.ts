@@ -1,6 +1,7 @@
 import type { Chapter, Level, Skill } from '../types.ts';
 import { num, traps } from '../build.ts';
 import { div, fmt, mul, r } from '../rational.ts';
+import { structureAtome } from './atome-structure.ts';
 import { atomesMolecules } from './atomes.ts';
 import { circuitsSerieDerivation } from './circuits.ts';
 import { combustions } from './combustions.ts';
@@ -8,6 +9,7 @@ import { conducteursIsolants } from './conducteurs.ts';
 import { conservationTransformation } from './conservation-transformation.ts';
 import { conservationMasse } from './conservation.ts';
 import { conversionsEnergie } from './conversions-energie.ts';
+import { elementsUnivers } from './elements-univers.ts';
 import { etats } from './etats.ts';
 import { forcesNotion } from './forces.ts';
 import { sourcesFormesEnergie } from './formes-energie.ts';
@@ -15,12 +17,14 @@ import { formulesChimiques } from './formules.ts';
 import { frequenceNotion } from './frequence.ts';
 import { intensiteNotion } from './intensite.ts';
 import { interactionsNotion } from './interactions.ts';
+import { ions } from './ions.ts';
 import { loiOhm } from './loi-ohm.ts';
 import { loisCircuits } from './lois-circuits.ts';
 import { masseVolumique } from './masse-volumique.ts';
 import { corpsPurs } from './melanges.ts';
 import { mouvementForce } from './mouvement-force.ts';
 import { mouvementUniforme } from './mouvement-uniforme.ts';
+import { phAcidesBases } from './ph.ts';
 import { prefixesSi } from './prefixes.ts';
 import { propagationLumiere } from './propagation-lumiere.ts';
 import { propagationSon } from './propagation-son.ts';
@@ -49,7 +53,8 @@ import { vitessesSignaux } from './vitesse-signaux.ts';
  * `p5-unites`).
  * Les chapitres 4e « Atomes et transformations » (`donnees-atomes.ts`) et « Mouvement et interactions »
  * (`donnees-interactions.ts`) suivent le même modèle, comme le chapitre 4e « Électricité »
- * (`donnees-electricite.ts`). Le chapitre 4e « Signaux » partage les faits de `donnees-signaux.ts`.
+ * (`donnees-electricite.ts`). Le chapitre 4e « Signaux » partage les faits de `donnees-signaux.ts`, et le chapitre 3e
+ * « Constitution de la matière » a ses faits dans `donnees-constitution.ts`.
  */
 
 const PROG = 'Physique-chimie, cycle 4 (BOEN n° 31 du 30 juillet 2020)';
@@ -178,5 +183,11 @@ export const PHYSIQUE_CHAPTERS: readonly Chapter[] = [
   ]),
   chapter('p4-electricite', '4e', 'Électricité', [tensionNotion, intensiteNotion, loisCircuits, loiOhm]),
   chapter('p4-signaux', '4e', 'Signaux', [vitessesSignaux, frequenceNotion, sonsAudibles]),
+  chapter('p3-constitution', '3e', 'Constitution de la matière', [
+    structureAtome,
+    ions,
+    phAcidesBases,
+    elementsUnivers,
+  ]),
   chapter('p3-energie', '3e', 'Puissance et énergie', [power, energy]),
 ];
