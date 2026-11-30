@@ -1,17 +1,44 @@
+import { useCallback, useEffect, useState } from 'react';
 import type { HeroId } from '@epicademie/shared';
 import { BattleArena, type ArenaEnemy, type EnemyState } from '../../../shared/battle/BattleArena.tsx';
 import { BossSays, HeroSays, QuestySays, Shake } from '../../../shared/battle/BattleScenes.tsx';
 import type { ArrivalLines, IntroStage } from './state.ts';
 import type { Exchange } from '../../../shared/lib/dialogue.ts';
-import { BlinkText } from '../../../shared/ui/game/BlinkText.tsx';
 import { PassZone } from '../../../shared/ui/game/PassZone.tsx';
 import type { AnimationState } from '../../../design/assets.ts';
 import { bossOf } from '../../../design/bosses.ts';
 
+/** Apparition automatique des répliques (ms) : la première une fois les personnages entrés. */
+const FACE_OFF_AT_MS = { first: 1000, then: 1900 };
+const ARRIVAL_AT_MS = { first: 2200, then: 1300 };
+
+/** Répliques affichées : une de plus à chaque toucher, ou toute seule au rythme prévu. */
+function useReplies(total: number, pace: { readonly first: number; readonly then: number }) {
+  const [shown, setShown] = useState(0);
+  const showNext = useCallback(() => setShown((n) => n + 1), []);
+  useEffect(() => {
+    if (shown >= total) return;
+    // Un toucher relance le minuteur : la réplique suivante garde son temps de lecture.
+    const t = window.setTimeout(showNext, shown === 0 ? pace.first : pace.then);
+    return () => window.clearTimeout(t);
+  }, [shown, total, pace, showNext]);
+  return { shown, showNext };
+}
+
+/** Garde sa place tant qu'elle n'est pas dite (rien ne bouge), puis joue son entrée. */
+function Reply({ shown, children }: { readonly shown: boolean; readonly children: React.ReactNode }) {
+  return (
+    <div key={String(shown)} style={shown ? undefined : { visibility: 'hidden' }}>
+      {children}
+    </div>
+  );
+}
+
 /**
  * Mise en scène en grand, personnages entiers : entrée en scène (face-à-face boss ↔ héros,
  * vannes aller-retour) ou arrivée du boss après le dernier mob (il se présente, le héros réagit,
- * Questy encourage). Sans bouton : un toucher sur l'écran (ou Entrée/Espace) fait avancer.
+ * Questy encourage). Sans bouton ni message : chaque toucher
+ * (ou Entrée/Espace) affiche la réplique suivante ; après la dernière, il lance la suite.
  */
 export function BattleIntro({
   hero,
@@ -40,6 +67,29 @@ export function BattleIntro({
   readonly arrivalLines: ArrivalLines | null;
   readonly onContinue: () => void;
 }) {
+  // Arrivée du boss : il se présente, le héros réagit, Questy encourage.
+  const replies = arrival
+    ? arrivalLines
+      ? [
+          <BossSays
+            bossId={boss.id}
+            name={boss.name}
+            expression={arrivalLines.boss.face}
+            text={arrivalLines.boss.text}
+            delay={0}
+          />,
+          <HeroSays hero={hero} face={arrivalLines.hero.face} text={arrivalLines.hero.text} delay={0} />,
+          <QuestySays text={arrivalLines.questy} pose="bravo" mood="proud" delay={0} />,
+        ]
+      : []
+    : exchange.map((e) =>
+        e.speaker === 'boss' ? (
+          <BossSays bossId={boss.id} name={boss.name} expression={e.line.face} text={e.line.text} delay={0} />
+        ) : (
+          <HeroSays hero={hero} face={e.line.face} text={e.line.text} delay={0} />
+        ),
+      );
+  const { shown, showNext } = useReplies(replies.length, arrival ? ARRIVAL_AT_MS : FACE_OFF_AT_MS);
   return (
     <div
       className="relative flex flex-1 flex-col justify-center gap-3"
@@ -61,44 +111,13 @@ export function BattleIntro({
           entranceSeconds={arrival ? 1.8 : 0.9}
         />
       </Shake>
-      {/* Face-à-face : 4 répliques qui arrivent l'une après l'autre (vannes aller-retour). */}
-      {!arrival &&
-        exchange.map((e, i) =>
-          e.speaker === 'boss' ? (
-            <BossSays
-              key={i}
-              bossId={boss.id}
-              name={boss.name}
-              expression={e.line.face}
-              text={e.line.text}
-              delay={1 + i * 1.9}
-            />
-          ) : (
-            <HeroSays key={i} hero={hero} face={e.line.face} text={e.line.text} delay={1 + i * 1.9} />
-          ),
-        )}
-      {/* Arrivée du boss : il se présente, le héros réagit, Questy encourage. */}
-      {arrival && arrivalLines && (
-        <>
-          <BossSays
-            bossId={boss.id}
-            name={boss.name}
-            expression={arrivalLines.boss.face}
-            text={arrivalLines.boss.text}
-            delay={2.2}
-          />
-          <HeroSays hero={hero} face={arrivalLines.hero.face} text={arrivalLines.hero.text} delay={3.6} />
-        </>
-      )}
-      {arrival && arrivalLines && <QuestySays text={arrivalLines.questy} pose="bravo" mood="proud" delay={4.8} />}
-      {(arrival || introStage === 'boss') && (
-        <>
-          <PassZone onPass={onContinue} />
-          <BlinkText className="font-display text-toon pointer-events-none self-center text-xl" delay={1}>
-            Touche l’écran pour passer
-          </BlinkText>
-        </>
-      )}
+      {/* Face-à-face (vannes aller-retour) ou arrivée du boss. */}
+      {replies.map((reply, i) => (
+        <Reply key={i} shown={i < shown}>
+          {reply}
+        </Reply>
+      ))}
+      {(arrival || introStage === 'boss') && <PassZone onPass={shown < replies.length ? showNext : onContinue} />}
     </div>
   );
 }

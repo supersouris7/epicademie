@@ -28,11 +28,20 @@ async function answer(user: User, server: FakeApi) {
   }
 }
 
+/** Touche l'écran jusqu'à la fin des dialogues (une réplique par toucher). */
+async function tapThrough(user: User) {
+  await wait(700); // anti double-toucher, au début seulement
+  for (let k = 0; k < 6; k++) {
+    const pass = screen.queryByRole('button', { name: 'Passer' });
+    if (pass) await user.click(pass);
+  }
+  expect(screen.queryByRole('button', { name: 'Passer' })).not.toBeInTheDocument();
+}
+
 /** Passe l'entrée en scène : face-à-face, invocation des mobs, 1re question. */
 async function skipIntro(user: User) {
-  const pass = await screen.findByRole('button', { name: 'Passer' });
-  await wait(700); // anti double-toucher
-  await user.click(pass);
+  await screen.findByRole('button', { name: 'Passer' });
+  await tapThrough(user);
   await wait(3000);
   expect(await screen.findByRole('progressbar', { name: 'Mobs restants' })).toBeInTheDocument();
 }
@@ -55,17 +64,20 @@ describe('combat de boss', () => {
         sawArrival = true;
         expect(arrival).not.toHaveTextContent('3 vies');
         expect(within(arrival).queryByRole('button', { name: /Au combat/ })).not.toBeInTheDocument();
-        await wait(6500); // répliques, puis « Touche l’écran pour passer »
-        expect(within(arrival).getByText(/Touche l’écran pour passer/)).toBeInTheDocument();
+        // Les répliques arrivent toutes seules, une à une (un minuteur par réplique).
+        for (const ms of [2300, 1400, 1400]) await wait(ms);
+        expect(within(arrival).getAllByRole('status')).toHaveLength(3);
+        expect(arrival).not.toHaveTextContent(/Touche l’écran/);
         await user.click(within(arrival).getByRole('button', { name: 'Passer' }));
+        expect(screen.queryByTestId('boss-arrival')).not.toBeInTheDocument();
       }
       const rage = screen.queryByRole('dialog', { name: /passe en rage/ });
       if (rage) {
         sawRage = true;
-        for (let k = 0; k < 3; k++) {
-          await wait(700); // anti double-toucher
-          await user.click(within(rage).getByRole('button', { name: 'Passer' }));
-        }
+        expect(rage).not.toHaveTextContent(/Touche l’écran/);
+        await wait(700); // anti double-toucher, au début seulement
+        for (let k = 0; k < 3; k++) await user.click(within(rage).getByRole('button', { name: 'Passer' }));
+        expect(rage).not.toBeInTheDocument();
         await wait(10_000); // réplique du héros, fin des minuteurs de la rage
       }
     }
@@ -74,6 +86,40 @@ describe('combat de boss', () => {
     await wait(4000); // pose finale avant le bilan
     expect(await screen.findByRole('heading', { name: /est vaincu/ })).toBeInTheDocument();
     expect(server.calls.some((c) => c.path.endsWith('/finish'))).toBe(true);
+  });
+
+  it('dialogues : un toucher affiche la réplique suivante sans attendre, le dernier lance le combat', async () => {
+    const { user } = renderApp(PATH, { fakeTimers: true, battleAnswers: true });
+    const pass = await screen.findByRole('button', { name: 'Passer' });
+    const intro = screen.getByTestId('battle-intro');
+    const replies = () => within(intro).queryAllByRole('status');
+    await user.click(pass); // anti double-toucher : ignoré au tout début
+    expect(replies()).toHaveLength(0);
+    await wait(650); // avant la 1re apparition automatique
+    expect(replies()).toHaveLength(0);
+    for (let n = 1; n <= 4; n++) {
+      await user.click(pass);
+      expect(replies()).toHaveLength(n);
+      expect(intro).not.toHaveTextContent(/Touche l’écran/);
+    }
+    await user.click(pass);
+    expect(screen.queryByRole('button', { name: 'Passer' })).not.toBeInTheDocument();
+    await wait(1100);
+    expect(await screen.findByRole('progressbar', { name: 'Mobs restants' })).toBeInTheDocument();
+  });
+
+  it('dialogues : sans toucher, les répliques arrivent l’une après l’autre ; Entrée avance aussi', async () => {
+    const { user } = renderApp(PATH, { fakeTimers: true, battleAnswers: true });
+    await screen.findByRole('button', { name: 'Passer' });
+    const replies = () => within(screen.getByTestId('battle-intro')).queryAllByRole('status');
+    await wait(1100);
+    expect(replies()).toHaveLength(1);
+    await wait(1900);
+    expect(replies()).toHaveLength(2);
+    await user.keyboard('{Enter}');
+    expect(replies()).toHaveLength(3);
+    await user.keyboard(' ');
+    expect(replies()).toHaveLength(4);
   });
 
   it('défaite : riposte, explication, puis « On recommence ? »', async () => {

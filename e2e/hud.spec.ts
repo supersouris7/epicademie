@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { generate } from '../packages/content/src/index.ts';
 import type { BattleView } from '../packages/shared/src/index.ts';
+import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { expectHud, expectQuipsUnderHud, quitFromPause } from './hudChecks.ts';
 
@@ -32,8 +33,7 @@ test('HUD commun : entraînement, combat, défis, épreuve', async ({ page }) =>
   const pass = page.getByRole('button', { name: 'Passer' });
   await pass.waitFor({ timeout: 15_000 });
   await expect(page.getByRole('button', { name: 'Pause' })).toHaveCount(0);
-  await page.waitForTimeout(700); // anti double-toucher
-  await pass.click();
+  await skipDialogue(page);
   await expect(page.locator('main[data-turn]')).toBeVisible({ timeout: 10_000 });
   await expectHud(page, { equipment: true });
   // Après un coup (juste ou faux), les répliques restent sous le HUD.

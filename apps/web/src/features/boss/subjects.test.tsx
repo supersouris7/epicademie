@@ -9,7 +9,7 @@ describe('boss des autres matières', () => {
     const { user } = renderApp('/jouer/boss/anglais');
     const closeUp = await screen.findByRole('dialog', { name: 'Lord Blablabla te provoque' });
     expect(within(closeUp).getByRole('heading', { name: 'Lord Blablabla' })).toBeInTheDocument();
-    expect(within(closeUp).getByText(/Touche l’écran pour continuer/)).toBeInTheDocument();
+    expect(closeUp).not.toHaveTextContent(/Touche l’écran/);
     await new Promise((r) => setTimeout(r, 700)); // anti double-toucher
     await user.click(within(closeUp).getByRole('button', { name: 'Passer' }));
     expect((await screen.findAllByRole('button', { name: /Combattre/ })).length).toBeGreaterThan(0);
