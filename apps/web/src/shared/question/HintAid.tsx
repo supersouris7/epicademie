@@ -36,11 +36,10 @@ export interface HintControl {
 }
 
 /**
- * Objet des équipements du HUD sur téléphone : même gabarit que la case vide (contour fin, sans ombre
- * portée), pour que rien ne dépasse de la ligne du HUD. L'appui réduit l'objet au lieu de le décaler.
+ * Objet des équipements du HUD (tous les appareils) : même gabarit que la case vide (contour fin, sans
+ * ombre portée), pour que les objets restent alignés sur la ligne du HUD. L'appui réduit l'objet au lieu de le décaler.
  */
-export const HUD_ITEM_PHONE =
-  'phone:rounded-xl phone:border-2 phone:shadow-none phone:active:transform-none! phone:active:shadow-none! phone:active:scale-95';
+export const HUD_ITEM = 'rounded-xl border-2 shadow-none active:transform-none! active:shadow-none! active:scale-95';
 
 /** Indice du sac, dans les équipements du HUD (objet et quantité). */
 export function HintButton({ control }: { readonly control: HintControl }) {
@@ -49,7 +48,7 @@ export function HintButton({ control }: { readonly control: HintControl }) {
       type="button"
       onClick={control.press}
       aria-label={control.label}
-      className={`cartoon cartoon-press bg-surface-2 font-display flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 px-2 text-base ${HUD_ITEM_PHONE} ${control.empty ? 'opacity-45' : ''}`}
+      className={`cartoon cartoon-press bg-surface-2 font-display flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 px-2 text-base ${HUD_ITEM} ${control.empty ? 'opacity-45' : ''}`}
     >
       <GameIcon id={ITEM_ICONS.indice} size="sm" />
       <span aria-hidden>×{control.count}</span>
