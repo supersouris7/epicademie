@@ -20,8 +20,9 @@ export function HudButton({
       // Au-dessus des mises en scène (z-40) ; posé sur le bouton seul pour ne pas enfermer sa fenêtre.
       className="group relative z-40 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full focus-visible:outline-4 focus-visible:outline-offset-0"
     >
-      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1b0f33]/70 text-white ring-1 ring-white/40 group-hover:bg-[#1b0f33]">
-        <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+      {/* Icône seule, sans contour ni fond (demande client) : une ombre la garde lisible sur tous les décors. */}
+      <span className="flex h-8 w-8 items-center justify-center text-white opacity-90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] group-hover:opacity-100">
+        <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
           {children}
         </svg>
       </span>
