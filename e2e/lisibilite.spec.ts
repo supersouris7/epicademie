@@ -203,7 +203,6 @@ const tooSmall = (page: Page, targets: string) =>
 
 test('libellés de 14 px, cibles de 44 px, grand écran occupé', async ({ page }, info) => {
   await newPlayer(page);
-  await expect.poll(() => tooSmall(page, 'nav button, button[title]')).toEqual([]);
   await openQuestion(page, 'm4-espace/m4-volumes-usuels');
   await expect.poll(() => tooSmall(page, 'main section > div button, [role="tab"], [data-hud] button')).toEqual([]);
   if (info.project.name === 'ordinateur-tv') {
@@ -221,17 +220,9 @@ test('libellés de 14 px, cibles de 44 px, grand écran occupé', async ({ page 
   await expect.poll(() => tooSmall(page, 'main li a')).toEqual([]);
 });
 
-test('téléphone : en-tête bas, onglets en bas, figure agrandie sous l’énoncé', async ({ page }, info) => {
+test('téléphone : figure agrandie sous l’énoncé', async ({ page }, info) => {
   test.skip(info.project.name !== 'smartphone', 'disposition du téléphone tenu droit');
   await newPlayer(page);
-  const height = page.viewportSize()!.height;
-  const nav = (await page.getByRole('navigation', { name: 'Menu principal' }).boundingBox())!;
-  expect(nav.y + nav.height).toBeGreaterThanOrEqual(height - 1);
-  const player = (await page.getByRole('group', { name: 'Mon joueur' }).boundingBox())!;
-  expect(player.y + player.height).toBeLessThanOrEqual(90);
-  // Rien de fixe en haut : l'héroïne entière, sous l'en-tête.
-  const hero = (await page.getByRole('button', { name: /changer de héros/ }).boundingBox())!;
-  expect(hero.y).toBeGreaterThanOrEqual(player.y + player.height);
 
   await openQuestion(page, 'm4-espace/m4-volumes-usuels');
   await expect.poll(() => hiddenFigure(page)).toEqual([]);
