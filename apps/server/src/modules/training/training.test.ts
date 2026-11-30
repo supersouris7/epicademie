@@ -231,9 +231,10 @@ describe('parties d’entraînement', () => {
     const gold = await series({ hints: 1 });
     expect(gold.skills[0]).toMatchObject({ bestAfter: 5 });
     expect(medalsOf(gold)).toEqual(['bronze', 'argent', 'or']);
-    expect(gold.chest).toMatchObject({ medal: 'or', rarity: 'epique', coins: 35 });
+    expect(gold.chest).toMatchObject({ medal: 'or', rarity: 'epique', coins: 4 });
     const coins = (await me()).coins;
-    expect(coins).toBe(90);
+    expect(coins).toBe(8 + 16 + 4);
+    expect(itemsIn(gold)).toBe(1);
 
     for (const again of [await series({ missed: [2], retry: true }), await series({ missed: [1, 2] })]) {
       expect(again).toMatchObject({ chest: null, chests: [], coinsGained: 0 });
@@ -242,16 +243,16 @@ describe('parties d’entraînement', () => {
     expect((await me()).coins).toBe(coins);
   });
 
-  it('Diamant direct : 4 coffres, 150 pièces et 5 objets (hors héros)', async () => {
+  it('Diamant direct : 4 coffres, 60 pièces (8 de plus sans héros à trouver) et 1 objet', async () => {
     await setHints(0);
     const diamond = await series();
     expect(medalsOf(diamond)).toEqual(['bronze', 'argent', 'or', 'diamant']);
-    // Aucun Acad-Héros à trouver (ils sont déjà là) : le Diamant ajoute 20 pièces à la place.
+    // Aucun Acad-Héros à trouver (ils sont déjà là) : le Diamant ajoute 8 pièces à la place.
     expect(diamond.chest).toMatchObject({ medal: 'diamant', hero: null });
-    expect(coinsIn(diamond) - 20).toBe(150);
-    expect(itemsIn(diamond)).toBe(5);
-    expect((await me()).coins).toBe(170);
-    expect(Object.values(await bag()).reduce((a, b) => a + b, 0)).toBe(5);
+    expect(coinsIn(diamond) - 8).toBe(60);
+    expect(itemsIn(diamond)).toBe(1);
+    expect((await me()).coins).toBe(68);
+    expect(Object.values(await bag()).reduce((a, b) => a + b, 0)).toBe(1);
     expect(await series()).toMatchObject({ chests: [] });
   });
 
@@ -261,9 +262,9 @@ describe('parties d’entraînement', () => {
     expect(medalsOf(bronze)).toEqual(['bronze']);
     const diamond = await series();
     expect(medalsOf(diamond)).toEqual(['argent', 'or', 'diamant']);
-    expect(coinsIn(bronze) + coinsIn(diamond) - 20).toBe(150);
-    expect(itemsIn(bronze) + itemsIn(diamond)).toBe(5);
-    expect((await me()).coins).toBe(170);
+    expect(coinsIn(bronze) + coinsIn(diamond) - 8).toBe(60);
+    expect(itemsIn(bronze) + itemsIn(diamond)).toBe(1);
+    expect((await me()).coins).toBe(68);
   });
 
   it('4 erreurs rattrapées : jamais l’Or ; 1 seule : l’Or ; 5 XP par question rattrapée', async () => {
@@ -326,7 +327,7 @@ describe('parties d’entraînement', () => {
     for (let seed = 1; seed <= 6; seed++) perAnswer += (await answer(id, seed, true)).xp;
     await answer(id, 7, false);
     const got = (await app.inject({ method: 'POST', url: `/api/v1/sessions/${id}/finish` })).json<SessionSummary>();
-    expect(got.chest?.rarity).toBe('commun');
+    expect(got.chests.find((c) => !c.medal)?.rarity).toBe('commun');
     expect(got.xpGained).toBe(Math.min(100, perAnswer + 12));
   });
 
@@ -366,9 +367,36 @@ describe('parties d’entraînement', () => {
   it('défis : l’ancien record de l’appareil sert de point de départ et ne fait jamais baisser', async () => {
     const got = await survive(6, { localBest: 5000 });
     expect(got.defi).toMatchObject({ previousBest: 5000, record: false });
-    expect(got.chest).toBeNull();
+    // Pas de coffre de record ; les médailles de la notion, elles, sont payées.
+    expect(got.chests.filter((c) => !c.medal)).toEqual([]);
     await survive(1, { localBest: 10 });
     expect((await records())[0]?.points).toBe(5000);
+  });
+
+  it('médaille atteinte en défi : coffres tout de suite, jamais repayés à l’Entraînement', async () => {
+    await setHints(0);
+    const defi = await survive(6);
+    // Les 4 médailles, puis le coffre du record (commun), rangés du moins beau au plus beau.
+    expect(defi.chests.map((c) => [c.medal, c.rarity])).toEqual([
+      ['bronze', 'commun'],
+      [undefined, 'commun'],
+      ['argent', 'rare'],
+      ['or', 'epique'],
+      ['diamant', 'legendaire'],
+    ]);
+    expect(defi.chest).toMatchObject({ medal: 'diamant' });
+    expect((await me()).coins).toBe(defi.coinsGained + coinsIn(defi));
+    const coins = (await me()).coins;
+    expect(await series()).toMatchObject({ chests: [], coinsGained: 0 });
+    // Rejoué en défi sans record : ni coffre de médaille ni coffre de record.
+    expect((await survive(6)).chests).toEqual([]);
+    expect((await me()).coins).toBeGreaterThanOrEqual(coins);
+  });
+
+  it('médaille gagnée à l’Entraînement : le défi ne la repaie pas', async () => {
+    await series();
+    const defi = await survive(6);
+    expect(defi.chests.map((c) => c.medal)).toEqual([undefined]);
   });
 
   it('les erreurs en défi ne font pas redescendre une notion acquise', async () => {
@@ -540,9 +568,22 @@ describe('Épreuve du chapitre', () => {
     const summary = await play(profileId, 8);
     expect(summary.epreuve).toMatchObject({ chapterId: 'm5-calcul', passed: true, rewarded: true });
     expect(summary.chest?.rarity).toBe('legendaire');
+    // 2 erreurs sur la notion : sa médaille de bronze, puis le coffre « chapitre ».
+    expect(summary.chests.map((c) => c.medal)).toEqual(['bronze', undefined]);
     expect(await trophies()).toHaveLength(1);
     const profile = (await app.inject(`/api/v1/profiles/${profileId}`)).json<Profile>();
-    expect(profile.coins).toBe(summary.coinsGained + (summary.chest?.coins ?? 0));
+    expect(profile.coins).toBe(summary.chests.reduce((sum, c) => sum + c.coins, summary.coinsGained));
+  });
+
+  it('médailles atteintes à l’épreuve : payées tout de suite, jamais repayées à l’Entraînement', async () => {
+    const summary = await play(profileId, 10);
+    expect(summary.chests.map((c) => c.medal)).toEqual(['bronze', 'argent', 'or', 'diamant', undefined]);
+    // Le coffre « chapitre » (le plus beau) s'ouvre en dernier.
+    expect(summary.chest).toEqual(summary.chests.at(-1));
+    const id = await start();
+    for (let seed = 1; seed <= 5; seed++) await answer(id, seed, true);
+    const training = await app.inject({ method: 'POST', url: `/api/v1/sessions/${id}/finish` });
+    expect(training.json<SessionSummary>().chests).toEqual([]);
   });
 
   it('moins de 80 % (7 sur 10) : pas de récompense, notion à travailler indiquée', async () => {
@@ -587,8 +628,7 @@ describe('Épreuve du chapitre', () => {
 
   it('double validation : un seul coffre « chapitre », un seul trophée', async () => {
     const first = await play(profileId, 10);
-    // 9 sur 10 : validé (≥ 80 %) mais pas de sans-faute, donc aucun coffre d'entraînement aléatoire
-    // (un sans-faute peut tirer « légendaire » au hasard et rendre le test instable).
+    // Médailles déjà payées à la 1re épreuve : plus aucun coffre.
     const second = await play(profileId, 9);
     expect(first.epreuve?.rewarded).toBe(true);
     expect(second.epreuve).toMatchObject({ passed: true, rewarded: false, alreadyValidated: true });

@@ -22,19 +22,21 @@ export const ECONOMY = {
     bossUpgradeChance: 0.25,
   },
   /**
-   * Coffres de médaille de l'Entraînement (docs/adr/0044) : le Diamant vaut le coffre entier, les
-   * autres médailles ¼, ½ et ¾ (un objet = 20 pièces, le prix d'un Indice). Chaque coffre n'est
-   * donné qu'une fois par médaille et par notion : 150 pièces et 5 objets au total.
+   * Coffres de médaille (docs/adr/0044), quel que soit le mode où la médaille est atteinte : le
+   * Diamant vaut le coffre entier (32 pièces), les autres médailles ¼, ½ et ¾ (un objet = 20
+   * pièces, le prix d'un Indice). Chaque coffre n'est donné qu'une fois par médaille et par notion :
+   * 68 pièces et 1 objet au total, calibrés sur les gains des règles précédentes
+   * (`economy.test.ts`).
    */
   medalChest: {
     content: {
-      bronze: { rarity: 'commun', items: 0, coins: 25 },
-      argent: { rarity: 'rare', items: 1, coins: 30 },
-      or: { rarity: 'epique', items: 2, coins: 35 },
-      diamant: { rarity: 'legendaire', items: 2, coins: 60 },
+      bronze: { rarity: 'commun', items: 0, coins: 8 },
+      argent: { rarity: 'rare', items: 0, coins: 16 },
+      or: { rarity: 'epique', items: 1, coins: 4 },
+      diamant: { rarity: 'legendaire', items: 0, coins: 32 },
     } satisfies Record<BossMedal, { rarity: ChestRarity; items: number; coins: number }>,
     /** Diamant : une chance sur 4 d'un Acad-Héros qui manque, sinon des pièces en plus. */
-    diamondHero: { chance: 0.25, otherwiseCoins: 20 },
+    diamondHero: { chance: 0.25, otherwiseCoins: 8 },
   },
   /** Défis : XP au plus par partie, bonus de fin compris. */
   defiXpCap: 100,

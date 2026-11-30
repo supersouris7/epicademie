@@ -584,7 +584,7 @@ export const chapterRewards = pgTable(
 );
 
 /**
- * Médailles de notion déjà récompensées à l'Entraînement (docs/adr/0044) : la clé primaire garantit
+ * Médailles de notion déjà récompensées, tous modes (docs/adr/0044) : la clé primaire garantit
  * un seul coffre par médaille et par notion. Supprimée avec le profil.
  */
 export const medalRewards = pgTable(

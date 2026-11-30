@@ -9,6 +9,7 @@ import {
   medalChest,
   medalsUpTo,
 } from './loot.ts';
+import { ECONOMY } from './economy.ts';
 
 const seq = (...values: number[]) => {
   let i = 0;
@@ -23,28 +24,31 @@ describe('coffres d’équipement', () => {
     expect(medalsUpTo(6)).toEqual(['bronze', 'argent', 'or', 'diamant']);
   });
 
-  it('barème : ¼, ½, ¾ puis le coffre de diamant ; 150 pièces et 5 objets en tout (hors héros)', () => {
+  it('barème : valeurs ¼, ½, ¾ et 1 (un objet = 20 pièces) ; 68 pièces et 1 objet en tout', () => {
     // Tirage 0,99 : pas de héros, les pièces de remplacement s’ajoutent au Diamant.
     const chests = medalsUpTo(6).map((m) => medalChest(m, seq(0.99)));
     expect(chests.map((c) => [c.medal, c.coins, Object.values(c.items).reduce((a, b) => a + b, 0)])).toEqual([
-      ['bronze', 25, 0],
-      ['argent', 30, 1],
-      ['or', 35, 2],
-      ['diamant', 80, 2],
+      ['bronze', 8, 0],
+      ['argent', 16, 0],
+      ['or', 4, 1],
+      ['diamant', 40, 0],
     ]);
-    expect(chests.reduce((s, c) => s + c.coins, 0) - 20).toBe(150);
+    // Hors pièces de remplacement du héros : chaque médaille vaut sa part du coffre de diamant.
+    const values = Object.values(ECONOMY.medalChest.content).map((c) => c.coins + 20 * c.items);
+    expect(values.map((v) => v / 32)).toEqual([0.25, 0.5, 0.75, 1]);
+    expect(chests.reduce((s, c) => s + c.coins, 0)).toBe(68);
     expect(chests.every((c) => c.rubies === 0)).toBe(true);
   });
 
   it('Diamant : une chance sur 4 d’un Acad-Héros manquant, sinon des pièces en plus', () => {
-    expect(medalChest('diamant', seq(0, 0, 0.1, 0), ['lina'])).toMatchObject({
+    expect(medalChest('diamant', seq(0.1, 0), ['lina'])).toMatchObject({
       hero: { id: 'lina', duplicate: false },
-      coins: 60,
+      coins: 32,
     });
-    expect(medalChest('diamant', seq(0, 0, 0.25), ['lina'])).toMatchObject({ hero: null, coins: 80 });
+    expect(medalChest('diamant', seq(0.25), ['lina'])).toMatchObject({ hero: null, coins: 40 });
     // Aucun héros à trouver : les pièces.
-    expect(medalChest('diamant', seq(0, 0, 0.1, 0))).toMatchObject({ hero: null, coins: 80 });
-    expect(medalChest('or', seq(0, 0, 0), ['lina'])).toMatchObject({ hero: null, coins: 35 });
+    expect(medalChest('diamant', seq(0.1, 0))).toMatchObject({ hero: null, coins: 40 });
+    expect(medalChest('or', seq(0, 0, 0), ['lina'])).toMatchObject({ hero: null, coins: 4 });
   });
 
   it('boss : la médaille fixe la rareté, parfois un cran au-dessus, jamais en dessous', () => {

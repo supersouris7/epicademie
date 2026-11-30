@@ -16,21 +16,27 @@ Le serveur décide ; rien de déjà gagné n'est retiré.
 
 - **Un coffre par médaille et par notion, une seule fois** (`ECONOMY.medalChest`) :
 
-  | Médaille | Part | Pièces | Objets au hasard                                                        |
-  | -------- | ---- | ------ | ----------------------------------------------------------------------- |
-  | Bronze   | ¼    | 25     | 0                                                                       |
-  | Argent   | ½    | 30     | 1                                                                       |
-  | Or       | ¾    | 35     | 2                                                                       |
-  | Diamant  | 1    | 60     | 2, et 1 chance sur 4 d'un Acad-Héros manquant (sinon 20 pièces de plus) |
+  | Médaille | Valeur | Pièces | Objets au hasard                                   |
+  | -------- | ------ | ------ | -------------------------------------------------- |
+  | Bronze   | ¼      | 8      | 0                                                  |
+  | Argent   | ½      | 16     | 0                                                  |
+  | Or       | ¾      | 4      | 1                                                  |
+  | Diamant  | 1      | 32     | 0 ; 1 chance sur 4 d'un Acad-Héros manquant, sinon |
+  |          |        |        | 8 pièces de plus                                   |
 
-  Les médailles sautées sont données avec la nouvelle (du bronze à la plus belle) : 150 pièces et 5 objets par
-  notion quelle que soit la route. Les deux héros jouables étant acquis dès la création, le Diamant donne
-  aujourd'hui toujours les 20 pièces.
+  La valeur compte un objet pour 20 pièces (le prix d'un Indice) ; le coffre de diamant vaut 32. Les
+  médailles sautées sont données avec la nouvelle (du bronze à la plus belle) : 68 pièces et 1 objet
+  par notion quelle que soit la route (60 pièces si le Diamant donne un héros). Les deux héros
+  jouables étant acquis dès la création, le Diamant donne aujourd'hui toujours les 8 pièces. L'objet
+  reste rare : l'Indice garde sa valeur.
 
 - Table `medal_rewards` (profil, notion, médaille ; clé primaire) : deux fins de partie simultanées ne paient
   qu'une fois. La migration 0035 y inscrit les médailles déjà obtenues, sans coffre.
-- Coffres de médaille à l'**Entraînement seulement** (hors Épreuve), pour les séries complètes sur une notion. Une
-  médaille atteinte en défi ou à l'Épreuve n'est payée que lorsqu'une série d'entraînement l'atteint.
+- **Tous les modes** : une médaille de notion atteinte à l'Entraînement, à l'Épreuve du chapitre ou en
+  défi est récompensée à la fin de la partie, avec le même barème, une seule fois. La règle qui donne la
+  médaille ne change pas (série complète sur la notion : 4 ou 5 questions, 10 à l'Épreuve). Les
+  coffres de l'Épreuve et du record de défi s'ajoutent ; ils sont rangés par rareté, le plus beau en
+  dernier.
 - **Pièces** : plus de pièces tirées de l'XP à l'Entraînement (Épreuve comprise) ; les défis et l'évaluation sont
   inchangés. Boss rejoué sans meilleure médaille : aucune pièce.
 - **XP** : Entraînement, 10 par question trouvée du premier coup (avec ou sans Indice), 5 rattrapée ou question
@@ -41,19 +47,27 @@ Le serveur décide ; rien de déjà gagné n'est retiré.
 
 ## Équilibrage
 
-`economy.test.ts` compare les gains par série à ceux de la simulation précédente (0019 : 27,9 pièces et 0,65 objet,
-joueur à 75 % de réussite), avec l'hypothèse qu'une notion occupe en moyenne **6 séries** : environ 0,97 fois les
-pièces et 1,23 fois les objets (cible ±25 %).
+`economy.test.ts` rejoue le même parcours (joueur à 75 % de réussite, 2 séries par jour, 150 jours, une
+notion occupant en moyenne **6 séries**) avec les règles précédentes (0042) et les nouvelles, et exige des
+gains médians par série à **±25 %**. Les règles précédentes réduisaient l'XP, donc les pièces, au rejeu hors
+révision ; les deux cas extrêmes sont vérifiés.
+
+| Réussite, séries par notion | Pièces (nouvelles / précédentes) | Objets |
+| --------------------------- | -------------------------------- | ------ |
+| 75 %, 6 (référence)         | 0,93 à 1,09                      | 0,82   |
+| 75 %, 4                     | 1,06 à 1,18                      | 0,90   |
+| 75 %, 8                     | 0,83 à 1,03                      | 0,81   |
+| 35 %, 6                     | 0,93 à 1,03                      | 0,69   |
+| 90 %, 6                     | 0,93 à 1,17                      | 0,91   |
 
 Limites de cette mesure :
 
-- elle dépend de l'hypothèse : avec 4 séries par notion, environ ×1,4 en pièces et ×1,75 en objets ; avec 8,
-  environ ×0,75 et ×0,95 ;
-- par rapport aux règles de 0042 appliquées au même parcours (coffre aux seules médailles Or ou Diamant gagnées),
-  les gains sont nettement supérieurs (environ ×2,6 en pièces et ×3,8 en objets à 6 séries) ;
+- elle dépend du parcours simulé ; un élève en difficulté reçoit environ 30 % d'objets en moins ;
+- elle ne simule que l'Entraînement : les coffres d'Épreuve et de record, inchangés, n'y sont pas, et les
+  médailles atteintes dans ces modes ne changent pas le total par notion ;
 - les coffres de médaille ne contiennent pas de rubis : hors Épreuve, l'Entraînement n'en donne plus.
 
 ## Conséquences
 
-- Les gains d'Entraînement d'un profil sont bornés par le nombre de notions.
+- Les gains de médailles d'un profil sont bornés par le nombre de notions.
 - Retour arrière : image précédente ; la table `medal_rewards` est ignorée (`DROP TABLE` pour la retirer).

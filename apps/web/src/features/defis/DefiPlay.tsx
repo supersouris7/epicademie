@@ -17,7 +17,7 @@ import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
-import { ChestReveal } from '../../shared/ui/game/ChestReveal.tsx';
+import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
 import { comboOf, DEFI_CHEST_HINT, PRESSURE_S, type DefiId } from './rules.ts';
 import { DefiHud } from './DefiHud.tsx';
 import { GameHud } from '../../shared/ui/game/GameHud.tsx';
@@ -338,12 +338,12 @@ function Results(p: {
       <PersonalRecord points={p.points} best={p.best} record={p.record} />
       {p.summary && (
         <p className="flex items-center gap-2 text-lg font-bold">
-          +{p.summary.xpGained} XP · +{p.summary.coinsGained + (p.summary.chest?.coins ?? 0)}
+          +{p.summary.xpGained} XP · +{p.summary.chests.reduce((sum, c) => sum + c.coins, p.summary.coinsGained)}
           <GameIcon id="icons-resources-coin" size={22} label="pièces" />
         </p>
       )}
       {p.saving && <p>Enregistrement…</p>}
-      {p.summary && <DefiChest chest={p.summary.chest} />}
+      {p.summary && <DefiChests chests={p.summary.chests} />}
       {p.misses.length > 0 && (
         <GameButton variant="surface" onClick={() => setReview((r) => !r)} aria-expanded={review}>
           Questions à revoir ({p.misses.length})
@@ -368,10 +368,10 @@ function Results(p: {
   );
 }
 
-/** Coffre d'un nouveau record, sinon comment gagner le prochain. */
-function DefiChest({ chest }: { readonly chest: SessionSummary['chest'] }) {
-  return chest ? (
-    <ChestReveal chest={chest} />
+/** Coffres des nouvelles médailles et du nouveau record ; aucun : comment gagner le prochain. */
+function DefiChests({ chests }: { readonly chests: SessionSummary['chests'] }) {
+  return chests.length > 0 ? (
+    <ChestCascade chests={chests} />
   ) : (
     <p className="cartoon bg-surface-2 p-3 font-bold">{DEFI_CHEST_HINT}</p>
   );

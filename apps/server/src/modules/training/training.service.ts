@@ -33,6 +33,7 @@ import {
 } from '@epicademie/engine';
 import {
   AVAILABLE_HEROES,
+  CHEST_RARITIES,
   playedGrade,
   type AnswerResult,
   type Chest,
@@ -68,7 +69,8 @@ import { disabledSkills } from '../pedagogy/index.ts';
  * enregistre. À la fin de la partie : répétition espacée par notion, médailles, XP, pièces et
  * coffre, le tout dans UNE transaction (pas de gain partiel en cas d'erreur).
  * On récompense la progression (docs/adr/0042 et 0044) : un coffre par médaille nouvelle (une seule
- * fois chacune) ou par nouveau record ; l'Entraînement ne rapporte des pièces que par ses coffres.
+ * fois chacune, quel que soit le mode) ou par nouveau record ; l'Entraînement (Épreuve comprise) ne
+ * rapporte des pièces que par ses coffres.
  */
 
 export const SESSION_NOT_FOUND = 'Partie introuvable';
@@ -282,8 +284,9 @@ const chestTotals = (chests: readonly Chest[]) => ({
 });
 
 /**
- * Coffres de l'Entraînement : un par médaille atteinte par la série d'une notion et jamais encore
- * récompensée (médailles sautées comprises), de la moins à la plus belle.
+ * Coffres de médaille, dans tous les modes (Entraînement, Épreuve du chapitre, défis) : un par
+ * médaille atteinte par la série d'une notion et jamais encore récompensée (médailles sautées
+ * comprises).
  */
 async function medalRewardChests(
   tx: Tx,
@@ -313,7 +316,14 @@ async function defiReward(
   return rolled && grantChest(tx, profileId, rolled);
 }
 
-/** Récompenses de fin de partie : Épreuve du chapitre, record de défi et coffres. */
+/** Du moins beau au plus beau ; à rareté égale, l'ordre d'arrivée est gardé. */
+const byRarity = (chests: readonly Chest[]) =>
+  chests.toSorted((a, b) => CHEST_RARITIES.indexOf(a.rarity) - CHEST_RARITIES.indexOf(b.rarity));
+
+/**
+ * Récompenses de fin de partie : coffres des nouvelles médailles, puis celui de l'Épreuve du
+ * chapitre ou du record de défi.
+ */
 async function settleRewards(
   tx: Tx,
   random: Random,
@@ -330,17 +340,18 @@ async function settleRewards(
     readonly skills: readonly SessionSkillSummary[];
   },
 ): Promise<{ epreuve?: EpreuveResult; defi?: DefiResult; chests: readonly Chest[] }> {
-  const only = (chest: Chest | null) => (chest ? [chest] : []);
   const profileId = profile.id;
+  const medals = await medalRewardChests(tx, random, { ...p, profileId });
+  const withMedals = (chest: Chest | null) => byRarity(chest ? [...medals, chest] : medals);
   if (session.epreuve) {
     const { epreuve, chest } = await settleEpreuve(tx, random, { ...p, profileId, chapterId: session.chapterId });
-    return { epreuve, chests: only(chest) };
+    return { epreuve, chests: withMedals(chest) };
   }
   const kind = defiOf(session.mode);
-  if (!kind) return { chests: await medalRewardChests(tx, random, { ...p, profileId }) };
+  if (!kind) return { chests: withMedals(null) };
   const defi = await settleDefi(trainingRepo(tx), profile, session, kind, p.rows);
   const chest = await defiReward(tx, random, profileId, { kind, result: defi, correct: p.correct });
-  return { defi, chests: only(chest) };
+  return { defi, chests: withMedals(chest) };
 }
 
 export interface TrainingDeps {
