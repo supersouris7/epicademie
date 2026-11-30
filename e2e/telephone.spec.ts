@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { expectHud } from './hudChecks.ts';
 
@@ -117,4 +118,21 @@ test('clavier de l’appareil ouvert : HUD, énoncé et champ dans la hauteur vi
   }
   await answer.blur();
   await expect(page.locator('html')).not.toHaveAttribute('data-typing');
+});
+
+test('combat : objets et case vide alignés sur la ligne du HUD', async ({ page }) => {
+  await newPlayer(page);
+  // Deux objets et une case vide : l'équipement est fixé dans la réponse du serveur (affichage seul).
+  await page.route('**/api/v1/battles', async (route) => {
+    const response = await route.fetch();
+    const view = (await response.json()) as object;
+    await route.fulfill({ response, json: { ...view, equipped: ['bouclier', 'indice'] } });
+  });
+  await page.goto('/partie/boss/m5-relatifs');
+  await skipDialogue(page);
+  await expect(page.locator('main[data-turn]')).toBeVisible({ timeout: 10_000 });
+  const slots = page.locator('[data-hud] [aria-label="Objets équipés"] > *');
+  await expect(slots).toHaveCount(3);
+  await expect(page.locator('[data-hud] [aria-label="Objets équipés"] > button')).toHaveCount(2);
+  await expectHud(page, { equipment: true });
 });

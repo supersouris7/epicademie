@@ -173,6 +173,8 @@ Chaque compte garde son avatar DiceBear et choisit un héros (Alex, Zoé, Léo, 
 - **Objet Indice** (tous les appareils) : dans les équipements du HUD (en bas à gauche), jamais dans la barre
   d'outils ; bulle de Questy sur la zone de réponse (`HintAid`), jamais dans le bloc de l'énoncé ; aucun coût écrit,
   aucune confirmation. Le « ? » du bouton OK ne sert qu'au « je ne sais pas » de l'évaluation.
+- **Équipements du HUD sur téléphone** (`HUD_ITEM_PHONE`) : objets et cases vides de même gabarit (44 px de haut,
+  contour fin, sans ombre portée), sur une seule ligne et régulièrement espacés.
 - **Jamais de mot coupé ni de défilement horizontal** : un QCM passe sur une colonne quand un mot ne tient pas
   dans la moitié de la largeur. Contrôle :
   `e2e/lisibilite.spec.ts`.
