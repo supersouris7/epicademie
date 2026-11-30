@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { chapterSens, getChapter, type Sens } from '@epicademie/content';
+import { chapterSens, type Sens, getOpenChapter } from '@epicademie/content';
 import { SensNote } from '../../shared/ui/SensNote.tsx';
 import type { Profile } from '@epicademie/shared';
 import { useDisabledSkills, useSkills } from './api.ts';
@@ -17,7 +17,7 @@ export function Notions({ profile }: { readonly profile: Profile }) {
   const enter = useEntrance();
   const { subject = '', chapterId = '' } = useParams();
   const navigate = useNavigate();
-  const chapter = getChapter(chapterId);
+  const chapter = getOpenChapter(chapterId);
   const { data } = useSkills(profile.id);
   const { data: disabled } = useDisabledSkills();
   if (chapter?.subject !== subject) return <Navigate to={`/jouer/entrainement/${subject}`} replace />;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
-import { getChapter, type Chapter, type Question } from '@epicademie/content';
+import { type Chapter, type Question, getOpenChapter } from '@epicademie/content';
 import type { BattleView, Profile } from '@epicademie/shared';
 import { RageScene, RetryCountdown } from '../../shared/battle/BattleScenes.tsx';
 import { useBackGuard, useGameExit } from '../../shared/lib/gameExit.ts';
@@ -22,7 +22,7 @@ import { useBattle } from './battle/useBattle.ts';
 export function BossPlay({ profile }: { readonly profile: Profile }) {
   const { chapterId = '' } = useParams();
   const location = useLocation();
-  const chapter = getChapter(chapterId);
+  const chapter = getOpenChapter(chapterId);
   const back = `/jouer/boss/${chapter?.subject ?? 'maths'}?classe=${chapter?.grade ?? ''}`;
   const { left } = useGameExit(back, FROM_BATTLE);
   if (!chapter?.boss) return <Navigate to="/jouer/boss/maths" replace />;

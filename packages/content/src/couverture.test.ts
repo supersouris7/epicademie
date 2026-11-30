@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAPTERS, allSkillEntries, generate } from './catalog.ts';
+import { CHAPTERS, allSkillEntries, generate, RETIRED_CHAPTERS } from './catalog.ts';
 import { auditSkill, glossaryIssues, isStrict, reviewIssues, sourceIssues } from './couverture.ts';
 import { previewOf, previewSkill } from './apercu.ts';
 import { RELECTURES, isReviewed } from './relectures.ts';
@@ -98,7 +98,8 @@ describe('couverture du catalogue', () => {
   });
 
   it('les relectures visent des notions existantes', () => {
-    const known = new Set(entries.map((e) => e.skill.id));
+    const retired = RETIRED_CHAPTERS.flatMap((c) => c.skills.map((s) => s.id));
+    const known = new Set([...entries.map((e) => e.skill.id), ...retired]);
     for (const r of RELECTURES) expect(known.has(r.skillId), r.skillId).toBe(true);
   });
 

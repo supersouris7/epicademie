@@ -84,7 +84,6 @@ const chapter = (id: string, grade: Chapter['grade'], title: string, skills: rea
 export const GEOGRAPHIE_CHAPTERS: readonly Chapter[] = [
   chapter('gcm1-regions', 'cm1', 'Les régions de France', [regions]),
   chapter('gcm1-lieux', 'cm1', 'Les lieux où j’habite', LIEUX),
-  chapter('gcm1-se-loger', 'cm1', 'Se loger, travailler, avoir des loisirs', VIE),
   chapter('gcm2-se-deplacer', 'cm2', 'Se déplacer', TRANSPORTS),
   chapter('gcm2-internet', 'cm2', 'Communiquer grâce à Internet', INTERNET),
   chapter('gcm2-mieux-habiter', 'cm2', 'Mieux habiter', MIEUX_HABITER),
@@ -106,4 +105,9 @@ export const GEOGRAPHIE_CHAPTERS: readonly Chapter[] = [
   chapter('g3-amenager-territoire', '3e', 'Aménager le territoire', AMENAGEMENT),
   chapter('g3-union-europeenne', '3e', 'La France et l’Union européenne', UNION_EUROPEENNE),
   chapter('g3-reperes-brevet', '3e', 'Repères et méthode (brevet)', [...REPERES_BREVET, ...METHODE_BREVET]),
+];
+
+/** Retirés des programmes (arrêté du 22 avril 2026) : plus proposés, gardés pour la progression des enfants. */
+export const GEOGRAPHIE_RETIRED_CHAPTERS: readonly Chapter[] = [
+  { ...chapter('gcm1-se-loger', 'cm1', 'Se loger, travailler, avoir des loisirs', VIE), retired: true },
 ];

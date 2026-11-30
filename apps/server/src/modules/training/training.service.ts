@@ -1,4 +1,12 @@
-import { check, formatAnswer, generate, getChapter, getSkill, skillVersion } from '@epicademie/content';
+import {
+  check,
+  formatAnswer,
+  generate,
+  getChapter,
+  getChapterOfSkill,
+  getSkill,
+  skillVersion,
+} from '@epicademie/content';
 import {
   acquired,
   applySession,
@@ -71,6 +79,7 @@ const defiOf = (mode: string): DefiKind | null => (mode === 'chrono' || mode ===
 /** Bonus d'XP de fin : selon le score pour un défi, sinon le bonus du sans-faute. */
 const finishBonus = (defi: DefiKind | null, perfect: boolean, correct: number) =>
   defi ? defiBonusXp(correct) : perfect ? PERFECT_BONUS : 0;
+const RETIRED_CHAPTER = 'Ce chapitre n’est plus au programme';
 const UNKNOWN_SKILL = 'Notion inconnue';
 const BOSS_ELSEWHERE = 'Mode Histoire : utiliser /battles';
 const EVALUATION_ELSEWHERE = 'Arène d’évaluation : utiliser /evaluations';
@@ -353,6 +362,9 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
       if (input.mode === 'boss') throw badRequest('Le Mode Histoire se lance par /battles');
       if (input.mode === 'evaluation') throw badRequest(EVALUATION_ELSEWHERE);
       if (input.skillId && !getSkill(input.skillId)) throw badRequest(UNKNOWN_SKILL);
+      if (getChapter(input.chapterId)?.retired || getChapterOfSkill(input.skillId ?? '')?.retired) {
+        throw badRequest(RETIRED_CHAPTER);
+      }
       if (input.skillId && (await disabledSkills(db)).includes(input.skillId)) {
         throw conflict('Cette notion est en maintenance : choisis-en une autre.');
       }

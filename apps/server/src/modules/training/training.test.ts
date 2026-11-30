@@ -373,6 +373,24 @@ describe('parties d’entraînement', () => {
     expect(late.statusCode).toBe(409);
   });
 
+  it('chapitre retiré du programme : plus aucune partie ni combat', async () => {
+    const chapterId = 'gcm1-se-loger';
+    for (const [chapter, skillId] of [
+      [chapterId, null],
+      [chapterId, 'gcm1-logement'],
+      ['revisions', 'gcm1-logement'],
+    ]) {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/v1/sessions',
+        payload: { profileId, mode: 'entrainement', subject: 'geographie', chapterId: chapter, skillId },
+      });
+      expect(res.statusCode).toBe(400);
+    }
+    const battle = await app.inject({ method: 'POST', url: '/api/v1/battles', payload: { profileId, chapterId } });
+    expect(battle.statusCode).toBe(400);
+  });
+
   it('valide les entrées', async () => {
     const bad = await app.inject({
       method: 'POST',
