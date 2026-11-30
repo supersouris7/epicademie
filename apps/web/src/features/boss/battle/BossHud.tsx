@@ -28,18 +28,19 @@ export function BossHud({
   const s = stage.screen;
   const staging = s.intro || s.arrival;
   const asked = !s.scene && !s.rage && question;
+  // Dialogues avant combat : aucun HUD (il serait vide), la scène monte tout en haut.
+  if (staging) return null;
   return (
     <GameHud
-      onPause={staging ? undefined : onPause}
+      onPause={onPause}
       equipment={
-        !staging &&
         s.battle && (
           <ItemBar battle={s.battle} disabled={s.busy || s.missed !== null || !asked} hint={hint} onUse={onUseItem} />
         )
       }
-      report={!staging && asked && <ReportButton question={asked} />}
+      report={asked && <ReportButton question={asked} />}
     >
-      {!staging && <BattleHud {...stage} />}
+      <BattleHud {...stage} />
     </GameHud>
   );
 }
