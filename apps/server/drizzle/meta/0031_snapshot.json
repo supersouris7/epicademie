@@ -1,5 +1,5 @@
 {
-  "id": "1e639c1a-96ea-461f-9bc9-46cc603365a1",
+  "id": "9942a241-d642-4a5a-a1e3-baea02734bef",
   "prevId": "5d9bf4ab-de7d-4b28-857a-c5c38cf6a9e7",
   "version": "7",
   "dialect": "postgresql",
@@ -1128,60 +1128,6 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.duel_daily_chests": {
-      "name": "duel_daily_chests",
-      "schema": "",
-      "columns": {
-        "profile_id": {
-          "name": "profile_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "day": {
-          "name": "day",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "obtained_at": {
-          "name": "obtained_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "duel_daily_chests_profile_id_profiles_id_fk": {
-          "name": "duel_daily_chests_profile_id_profiles_id_fk",
-          "tableFrom": "duel_daily_chests",
-          "tableTo": "profiles",
-          "columnsFrom": [
-            "profile_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "duel_daily_chests_profile_id_day_pk": {
-          "name": "duel_daily_chests_profile_id_day_pk",
-          "columns": [
-            "profile_id",
-            "day"
-          ]
-        }
-      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -2599,6 +2545,13 @@
         },
         "confused": {
           "name": "confused",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "hints": {
+          "name": "hints",
           "type": "jsonb",
           "primaryKey": false,
           "notNull": true,

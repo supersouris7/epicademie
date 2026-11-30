@@ -25,11 +25,15 @@ export interface AnswerXpInput {
   readonly targetSeconds: number;
   /** Nombre de bonnes réponses consécutives, celle-ci comprise. */
   readonly streak: number;
+  /** Indice pris avant de répondre : moitié de l'XP, sans combo ni bonus de vitesse. */
+  readonly hinted?: boolean;
 }
 
 export function xpForAnswer(a: AnswerXpInput): number {
   if (!a.correct) return 0;
-  if (a.variant) return XP_PER_VARIANT;
+  const base = a.variant ? XP_PER_VARIANT : XP_PER_CORRECT;
+  if (a.hinted) return Math.round(base / 2);
+  if (a.variant) return base;
   return Math.round((XP_PER_CORRECT + speedBonus(a.durationMs, a.targetSeconds)) * comboMultiplier(a.streak));
 }
 

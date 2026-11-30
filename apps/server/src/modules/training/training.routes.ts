@@ -31,6 +31,11 @@ export function trainingRoutes(service: TrainingService, owns: Ownership, billin
       await billing.requireSkill(actor().familyId, body.skillId);
       return service.answer(params.id, body);
     });
+    route(app, api.takeHint, async ({ params, body, actor }) => {
+      await owns.game(actor(), params.id);
+      await billing.requireSkill(actor().familyId, body.skillId);
+      return service.hint(params.id, body);
+    });
     route(app, api.markConfused, async ({ params, body, actor }) => {
       await owns.game(actor(), params.id);
       await service.confused(params.id, body.skillId);

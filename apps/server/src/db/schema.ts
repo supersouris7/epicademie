@@ -232,6 +232,8 @@ export const sessions = pgTable(
     coins: integer('coins').notNull().default(0),
     /** Notions signalées « Je n'ai pas compris » pendant la partie. */
     confused: jsonb('confused').$type<string[]>().notNull().default([]),
+    /** Questions pour lesquelles un indice a été demandé (`notion:niveau:graine`), comptées par le serveur. */
+    hints: jsonb('hints').$type<string[]>().notNull().default([]),
     /** État du combat de boss (mode « boss »), tenu par le serveur. Voir modules/battles. */
     battle: jsonb('battle').$type<unknown>(),
     /** Rareté du coffre reçu à la fin de la partie (null : pas de coffre). */
@@ -581,17 +583,19 @@ export const chapterRewards = pgTable(
 );
 
 /**
- * Coffre du jour des Duels : la clé primaire (profil + jour « famille ») garantit un seul coffre
- * par jour, même si deux parties se terminent en même temps. Supprimé avec le profil.
+ * Duels récompensés par profil et par jour « famille » : la clé primaire et le compteur garantissent
+ * un seul coffre et le plafond d'XP, même si deux parties se terminent en même temps. Supprimé avec
+ * le profil.
  */
-export const duelDailyChests = pgTable(
-  'duel_daily_chests',
+export const duelDailyRewards = pgTable(
+  'duel_daily_rewards',
   {
     profileId: uuid('profile_id')
       .notNull()
       .references(() => profiles.id, { onDelete: 'cascade' }),
     day: date('day', { mode: 'string' }).notNull(),
-    obtainedAt: timestamp('obtained_at', { withTimezone: true }).notNull().defaultNow(),
+    rewarded: integer('rewarded').notNull().default(1),
+    firstAt: timestamp('first_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.profileId, t.day] })],
 );
@@ -617,7 +621,7 @@ export const idempotentRequests = pgTable(
 /** Toutes les tables, de la plus dépendante à la moins dépendante (remise à zéro des tests). */
 export const ALL_TABLES = [
   'subscriptions',
-  'duel_daily_chests',
+  'duel_daily_rewards',
   'email_verifications',
   'evaluation_competences',
   'evaluations',

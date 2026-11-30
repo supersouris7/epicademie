@@ -264,6 +264,9 @@ export function createArenas(deps: ArenaDeps) {
     a.question = null;
     a.deadline = null;
     push(a);
+    // Partie finie : un retrait différé ne doit pas sortir le joueur de sa partie suivante.
+    for (const t of a.away.values()) clearTimeout(t);
+    a.away.clear();
     onBusyChange();
     deps.onOver?.(a.id, participantsOf(a));
     a.timer = setTimeout(() => remove(a), FINISHED_ARENA_TTL_MS);
@@ -273,6 +276,9 @@ export function createArenas(deps: ArenaDeps) {
     /** Le joueur est-il en partie (non invitable) ? */
     isBusy: (profileId: string) => arenaOf(profileId)?.state != null,
     count: () => arenas.size,
+
+    /** Le joueur part dans un autre mode : il quitte ses salons et ses parties finies. */
+    withdraw: (profileId: string) => detach(profileId),
 
     /** Vue de l'arène du joueur (reconnexion). */
     viewOf(profileId: string): ArenaView | null {

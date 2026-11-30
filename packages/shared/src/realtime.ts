@@ -149,15 +149,16 @@ export interface ArenaView {
   readonly winnerId: string | null;
 }
 
-/** Invitation reçue. */
 /** Récompense de participation d'un joueur, calculée et créditée par le serveur en fin de duel. */
 export interface ArenaReward {
   readonly arenaId: string;
+  /** 0 : plafond quotidien de duels récompensés atteint. */
   readonly xp: number;
   /** Coffre du jour ; null s'il a déjà été ouvert aujourd'hui. */
   readonly chest: Chest | null;
 }
 
+/** Invitation reçue. */
 export interface ArenaInvite {
   readonly arenaId: string;
   readonly from: Pick<OnlinePlayer, 'id' | 'name' | 'hero'>;

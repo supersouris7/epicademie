@@ -203,6 +203,17 @@ describe('arène', () => {
       expect(arenas.viewOf(tom.id)).toMatchObject({ phase: 'over', winnerId: tom.id });
     });
 
+    it('déconnecté à la fin d’une partie : le retrait différé ne touche pas la partie suivante', () => {
+      playing();
+      arenas.disconnected(tom.id);
+      arenas.leave(lea.id);
+      playing();
+      over.mockClear();
+      vi.advanceTimersByTime(ARENA_GRACE_MS);
+      expect(over).not.toHaveBeenCalled();
+      expect(arenas.viewOf(tom.id)?.phase).toBe('playing');
+    });
+
     it('départ immédiat ou temps écoulé sans jamais répondre : personne n’est compté pour rien', () => {
       playing();
       arenas.leave(tom.id);

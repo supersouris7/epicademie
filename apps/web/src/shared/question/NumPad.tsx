@@ -4,7 +4,7 @@ import { keyIsForGame } from '../lib/keys.ts';
 interface NumPadProps {
   readonly onKey: (key: string) => void;
   readonly onSubmit: () => void;
-  /** Rien de saisi : le bouton OK devient « ? » (indice, puis explication). */
+  /** Rien de saisi : le bouton OK devient « ? » (indice). */
   readonly onUnknown?: () => void;
   readonly canSubmit: boolean;
   readonly allowComma?: boolean;

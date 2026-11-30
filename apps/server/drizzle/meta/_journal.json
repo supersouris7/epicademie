@@ -223,7 +223,14 @@
       "idx": 31,
       "version": "7",
       "when": 1796400000000,
-      "tag": "0031_coffre_duel_du_jour",
+      "tag": "0031_indices_de_serie",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796500000000,
+      "tag": "0032_recompenses_de_duel",
       "breakpoints": true
     }
   ]

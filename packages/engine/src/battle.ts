@@ -12,6 +12,7 @@ import {
   type ItemId,
   type Level,
 } from '@epicademie/shared';
+import { MAX_BATTLE_HINTS, NO_HINT_LEFT } from './help.ts';
 
 /**
  * Combat de boss (docs/SPEC.md §6.2 bis) : 4 mobs (questions du chapitre, niveau 1 puis 2), puis le boss
@@ -40,6 +41,8 @@ export interface BattleState {
   readonly order: readonly string[];
   readonly shield: boolean;
   readonly hintShown: boolean;
+  /** Indice renforcé (objet) affiché pour la question en cours. */
+  readonly strongHint: boolean;
   /** Indice demandé sans objet pour la question en cours : l'attaque sera un peu moins forte. */
   readonly weakAttack: boolean;
   /** Indices demandés sans objet (une aide : pas de médaille Diamant). */
@@ -135,6 +138,7 @@ export function createBattle(
     order: shuffleWith(pools.mobs, dice.random),
     shield: false,
     hintShown: false,
+    strongHint: false,
     weakAttack: false,
     hintsAsked: 0,
     weakHits: 0,
@@ -188,6 +192,7 @@ export function answerBattle(
     bossLives,
     turn: s.turn + 1,
     hintShown: false,
+    strongHint: false,
     weakAttack: false,
     weakHits: s.weakHits + (correct && s.weakAttack ? 1 : 0),
     answered: s.answered + 1,
@@ -200,14 +205,14 @@ export function answerBattle(
 
 /** Raison du refus d'un objet, ou null s'il peut servir maintenant. */
 export function itemRefusal(
-  s: Pick<BattleState, 'status' | 'equipped' | 'hearts' | 'maxHearts' | 'shield' | 'hintShown'>,
+  s: Pick<BattleState, 'status' | 'equipped' | 'hearts' | 'maxHearts' | 'shield' | 'strongHint'>,
   item: ItemId,
 ): string | null {
   if (s.status !== 'fighting') return 'Le combat est terminé';
   if (!s.equipped.includes(item)) return `${ITEM_INFO[item].name} : pas équipé pour ce combat`;
   if (item === 'soin' && s.hearts >= s.maxHearts) return 'Tes cœurs sont déjà pleins';
   if (item === 'bouclier' && s.shield) return 'Ton bouclier est déjà levé';
-  if (item === 'indice' && s.hintShown) return 'L’indice est déjà affiché';
+  if (item === 'indice' && s.strongHint) return 'L’indice est déjà affiché';
   return null;
 }
 
@@ -218,13 +223,15 @@ export function applyItem(s: BattleState, item: ItemId): BattleState {
   const used = { ...s, itemsUsed: s.itemsUsed + 1, equipped: s.equipped.filter((_, i) => i !== slot) };
   if (item === 'soin') return { ...used, hearts: s.hearts + 1 };
   if (item === 'bouclier') return { ...used, shield: true };
-  return { ...used, hintShown: true };
+  // L'objet renforce aussi un indice gratuit déjà affiché.
+  return { ...used, hintShown: true, strongHint: true };
 }
 
 /** Raison du refus d'un indice sans objet, ou null s'il peut être demandé. */
-export function hintRefusal(s: Pick<BattleState, 'status' | 'hintShown'>): string | null {
+export function hintRefusal(s: Pick<BattleState, 'status' | 'hintShown' | 'hintsAsked'>): string | null {
   if (s.status !== 'fighting') return 'Le combat est terminé';
-  return s.hintShown ? 'L’indice est déjà affiché' : null;
+  if (s.hintShown) return 'L’indice est déjà affiché';
+  return s.hintsAsked >= MAX_BATTLE_HINTS ? NO_HINT_LEFT : null;
 }
 
 /** Indice demandé sans objet : jamais une erreur, seule l'attaque de cette question est moins forte. */

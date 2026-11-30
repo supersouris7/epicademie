@@ -47,6 +47,10 @@ describe('combat de boss', () => {
     const s = askHint(createBattle(pools, d));
     expect(s).toMatchObject({ hintShown: true, weakAttack: true, hearts: 3, answered: 0, misses: [] });
     expect(() => askHint(s)).toThrow(/déjà affiché/);
+    // 3 indices gratuits par combat : le 4e est refusé, l'objet reste possible.
+    expect(() => askHint({ ...s, hintShown: false, hintsAsked: 3 })).toThrow(/tes 3 indices/);
+    const item = applyItem({ ...s, hintsAsked: 3, equipped: ['indice'] }, 'indice');
+    expect(item).toMatchObject({ hintShown: true, strongHint: true, itemsUsed: 1 });
     const hit = answerBattle(s, pools, true, d);
     expect(hit.outcome).toBe('hit');
     expect(hit.state).toMatchObject({ hearts: 3, mobsDefeated: 1, weakAttack: false, weakHits: 1, hintsAsked: 1 });

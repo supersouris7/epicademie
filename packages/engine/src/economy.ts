@@ -29,11 +29,12 @@ export const ECONOMY = {
   },
   /**
    * Duels : la même récompense pour chaque participant, gagnant ou non ; un coffre seulement au
-   * premier duel du jour.
+   * premier duel du jour. Au-delà de `rewardedPerDay` duels dans la journée, on joue sans XP.
    */
-  duel: { participationXp: 20, dailyChest: 'commun' } as const satisfies {
+  duel: { participationXp: 20, dailyChest: 'commun', rewardedPerDay: 5 } as const satisfies {
     participationXp: number;
     dailyChest: ChestRarity;
+    rewardedPerDay: number;
   },
   /**
    * Arène d'évaluation (docs/adr/0030) : récompenses forfaitaires, jamais liées aux bonnes

@@ -162,7 +162,6 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
         response,
         durationMs: Math.round(performance.now() - shownAt.current),
         attempt: 1,
-        helped: false,
       }).catch(() => undefined),
     );
     const duration = performance.now() - shownAt.current;

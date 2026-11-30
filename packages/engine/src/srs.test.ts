@@ -100,6 +100,11 @@ describe('médailles', () => {
     expect(seriesScore(4, 4, true)).toBe(6);
     // « Sans aide » ne vaut que pour une série entièrement réussie.
     expect(seriesScore(4, 5, true)).toBe(4);
+    // Plus d'une question aidée par un indice : jamais l'Or (Argent au mieux, même toutes aidées).
+    expect(seriesScore(4, 4, false, 1)).toBe(5);
+    expect(seriesScore(4, 4, false, 2)).toBe(4);
+    expect(seriesScore(4, 4, false, 4)).toBe(4);
+    expect(seriesScore(3, 5, false, 3)).toBe(3);
     const day = '2026-11-16';
     let s = applySession(newSkillState('x'), ok, day, { series: seriesScore(5, 5) });
     expect(medal(s)).toBe('or');

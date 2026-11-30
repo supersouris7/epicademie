@@ -265,8 +265,8 @@ describe('migrations', () => {
     }
   });
 
-  it('coffre des duels : depuis une base en 0030 ; un par jour, cascade et retour arrière', async () => {
-    const dir = migrationsUpTo(31); // jusqu'à 0030
+  it('récompenses de duel : depuis une base en 0031 ; une ligne par jour, cascade et retour arrière', async () => {
+    const dir = migrationsUpTo(32); // jusqu'à 0031
     try {
       database = await openDatabase('pglite://memory');
       await runMigrations(database, dir);
@@ -276,16 +276,18 @@ describe('migrations', () => {
       await runMigrations(database, MIGRATIONS_DIR);
       expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
       const claim = (day: string) =>
-        db.execute(sql`insert into duel_daily_chests (profile_id, day)
+        db.execute(sql`insert into duel_daily_rewards (profile_id, day)
           values ('aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa', ${day})`);
       await claim('2026-11-30');
       await expect(claim('2026-11-30')).rejects.toThrow();
       await claim('2026-12-01');
+      const first = await db.execute(sql`select min(rewarded)::int as r from duel_daily_rewards`);
+      expect(JSON.stringify(first)).toContain('"r":1');
       await db.execute(sql`delete from profiles`);
-      const left = await db.execute(sql`select count(*)::int as n from duel_daily_chests`);
+      const left = await db.execute(sql`select count(*)::int as n from duel_daily_rewards`);
       expect(JSON.stringify(left)).toContain('"n":0');
       // Retour arrière documenté dans la migration.
-      await db.execute(sql`drop table "duel_daily_chests"`);
+      await db.execute(sql`drop table "duel_daily_rewards"`);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

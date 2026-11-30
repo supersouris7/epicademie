@@ -5,6 +5,8 @@ import {
   EPREUVE_LENGTH,
   epreuvePassed,
   fillChest,
+  MAX_HINTS_PER_SERIES,
+  NO_HINT_LEFT,
   levelFromXp,
   newSkillState,
   PERFECT_BONUS,
@@ -24,6 +26,8 @@ import type {
   ChapterTrophy,
   EpreuveResult,
   Feeling,
+  HintRequest,
+  HintResult,
   AnswerSubmit,
   SessionCreate,
   SessionSkillSummary,
@@ -58,6 +62,11 @@ const finishBonus = (defi: DefiKind | null, perfect: boolean, correct: number) =
 const UNKNOWN_SKILL = 'Notion inconnue';
 const BOSS_ELSEWHERE = 'Mode Histoire : utiliser /battles';
 const EVALUATION_ELSEWHERE = 'Arène d’évaluation : utiliser /evaluations';
+const NO_HELP_IN_EPREUVE = 'Pas d’aide pendant l’épreuve : la correction vient à la fin !';
+
+/** Question désignée dans la liste des indices d'une partie. */
+const questionKey = (q: { readonly skillId: string; readonly level: number; readonly seed: number }) =>
+  `${q.skillId}:${q.level}:${q.seed}`;
 
 /** Notion à renforcer (part de réponses pas encore réussies la plus forte, puis leur nombre), ou null. */
 const weakestSkill = (skills: readonly SessionSkillSummary[]): string | null => {
@@ -73,6 +82,9 @@ type FirstAttempt = Awaited<ReturnType<ReturnType<typeof trainingRepo>['firstAtt
 const isSolved = (first: FirstAttempt, all: readonly FirstAttempt[]) =>
   first.correct ||
   all.some((a) => a.attempt === 2 && a.correct && a.skillId === first.skillId && a.seed === first.seed);
+
+/** Question trouvée avec un indice demandé avant de répondre. */
+const isAided = (first: FirstAttempt, all: readonly FirstAttempt[]) => isSolved(first, all) && first.hinted;
 
 interface SeriesInput {
   /** Toutes les réponses, seconds essais compris. */
@@ -96,7 +108,7 @@ async function updateSkills(
   for (const [skillId, answers] of bySkill) {
     const before = states.get(skillId) ?? newSkillState(skillId);
     const correct = answers.filter(Boolean).length;
-    // Série complète sur cette seule notion : toute réussite compte (Or) ; sans aucune aide, Diamant.
+    // Série complète sur cette seule notion : sans aide, Diamant ; au plus 1 question aidée, Or.
     const firsts = regular.filter((r) => r.skillId === skillId);
     const series =
       firsts.length >= length
@@ -104,6 +116,7 @@ async function updateSkills(
             firsts.filter((r) => isSolved(r, all)).length,
             firsts.length,
             firsts.every((r) => r.correct && !r.hinted),
+            firsts.filter((r) => isAided(r, all)).length,
           )
         : undefined;
     const after = applySession(before, { answered: answers.length, correct }, day, {
@@ -163,6 +176,27 @@ async function settleEpreuve(
   return { epreuve, chest };
 }
 
+/**
+ * Indice avant de répondre : compté ici (3 par série d'entraînement). Redemandé pour la même
+ * question, il n'est pas recompté. Aucun à l'Épreuve du chapitre ni dans les défis.
+ */
+async function takeHint(tx: Tx, sessionId: string, q: HintRequest): Promise<HintResult> {
+  if (!getSkill(q.skillId)) throw badRequest(UNKNOWN_SKILL);
+  const repo = trainingRepo(tx);
+  const session = await repo.findSessionForUpdate(sessionId);
+  if (!session) throw notFound(SESSION_NOT_FOUND);
+  if (session.finishedAt) throw conflict('Partie terminée');
+  if (session.mode !== 'entrainement') throw conflict('Pas d’indice dans ce mode');
+  if (session.epreuve) throw conflict(NO_HELP_IN_EPREUVE);
+  const key = questionKey(q);
+  const answered = await repo.attemptsOf(sessionId);
+  if (answered.some((a) => questionKey(a) === key)) throw conflict('Question déjà répondue');
+  const taken = session.hints.includes(key) ? session.hints : [...session.hints, key];
+  if (taken.length > MAX_HINTS_PER_SERIES) throw conflict(NO_HINT_LEFT);
+  if (taken !== session.hints) await repo.updateSession(sessionId, { hints: taken });
+  return { remaining: MAX_HINTS_PER_SERIES - taken.length };
+}
+
 export interface TrainingDeps {
   readonly db: Db;
   readonly clock: Clock;
@@ -176,8 +210,8 @@ export interface TrainingDeps {
 
 export function createTrainingService({ db, clock, random, timeZone, onFinished }: TrainingDeps) {
   /**
-   * Coffre de fin de série, seulement si toute la série est juste (au 2e essai compris) ; un
-   * sans-faute du premier coup améliore le tirage.
+   * Coffre de fin de série, seulement si toute la série est juste (au 2e essai compris) avec au
+   * plus 1 question aidée ; un sans-faute du premier coup améliore le tirage.
    */
   const openChest = async (tx: Tx, profileId: string, series: SeriesResult): Promise<Chest | null> => {
     const rolled = trainingChest(series, random.float);
@@ -192,7 +226,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
 
   /**
    * Coffre de fin de partie : défi → selon le score ; entraînement → seulement une série complète
-   * entièrement juste (une question rattrapée au 2e essai compte comme trouvée).
+   * entièrement juste, avec au plus 1 question aidée par un indice.
    */
   const chestOf = async (
     tx: Tx,
@@ -208,7 +242,8 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
     if (p.defi) return openDefiChest(tx, profileId, p.defi, p.correct);
     if (!p.complete) return null;
     const solved = p.regular.filter((r) => isSolved(r, p.all)).length;
-    return openChest(tx, profileId, { total: p.regular.length, solved, firstTry: p.correct });
+    const aided = p.regular.filter((r) => isAided(r, p.all)).length;
+    return openChest(tx, profileId, { total: p.regular.length, solved, firstTry: p.correct, aided });
   };
 
   return {
@@ -269,6 +304,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
           diagnosis: result.correct ? null : (result.why ?? null),
         };
         if (a.attempt === 2) {
+          if (session.epreuve) throw conflict(NO_HELP_IN_EPREUVE);
           // Second essai après l'indice : seulement après une 1re réponse fausse à CETTE question,
           // une seule fois ; enregistré « avec aide », sans XP.
           const same = previous.filter((p) => p.skillId === a.skillId && p.level === a.level && p.seed === a.seed);
@@ -278,21 +314,26 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
           await repo.insertAttempt({ ...recorded, xp: 0, attempt: 2, hinted: true });
           return { correct: result.correct, invalid: false, xp: 0 };
         }
-        // Série en cours (premières réponses justes consécutives) : bonus d'XP.
+        // L'aide est celle que le serveur a comptée, jamais celle que le client déclare.
+        const hinted = session.hints.includes(questionKey(a));
+        // Série en cours (premières réponses justes et sans indice consécutives) : bonus d'XP.
         const firsts = previous.filter((p) => p.attempt === 1);
         let streak = 0;
-        for (let i = firsts.length - 1; i >= 0 && firsts[i]?.correct; i--) streak++;
+        for (let i = firsts.length - 1; i >= 0 && firsts[i]?.correct && !firsts[i]?.hinted; i--) streak++;
         const xp = xpForAnswer({
           correct: result.correct,
           variant: a.variant,
           durationMs: a.durationMs,
           targetSeconds: question.targetSeconds,
           streak: result.correct ? streak + 1 : 0,
+          hinted,
         });
-        await repo.insertAttempt({ ...recorded, xp, attempt: 1, hinted: a.helped });
+        await repo.insertAttempt({ ...recorded, xp, attempt: 1, hinted });
         return { correct: result.correct, invalid: false, xp };
       });
     },
+
+    hint: (sessionId: string, q: HintRequest) => db.transaction((tx) => takeHint(tx, sessionId, q)),
 
     /** « Je n'ai pas compris » : la notion repassera « à revoir » à la fin de la partie. */
     async confused(sessionId: string, skillId: string): Promise<void> {
@@ -348,8 +389,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
         // Répétition espacée : une mise à jour par notion jouée.
         const skills = await updateSkills(repo, session, { all, rows, regular, length, day: clock.today() });
 
-        // Coffre d'équipement : seulement pour une série complète entièrement juste (une question
-        // ratée puis trouvée avec l'indice compte comme trouvée).
+        // Coffre d'équipement : série complète entièrement juste, avec au plus 1 question aidée.
         const profiles = profilesRepo(tx);
         const profile = await profiles.findForUpdate(session.profileId);
         if (!profile) throw notFound(PROFILE_NOT_FOUND);

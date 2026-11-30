@@ -112,6 +112,10 @@ describe('arène', () => {
     expect(screen.getByText('+25 pièces')).toBeInTheDocument();
     serverSays('arena:reward', { arenaId: 'a1', xp: 20, chest: null });
     expect(await screen.findByText(/Coffre du jour déjà ouvert/)).toBeInTheDocument();
+    // Plafond quotidien : message positif, ni « +0 XP » ni coffre.
+    serverSays('arena:reward', { arenaId: 'a1', xp: 0, chest: null });
+    expect(await screen.findByText(/joue pour le plaisir/)).toBeInTheDocument();
+    expect(screen.queryByText(/XP pour avoir joué|Coffre du jour/)).toBeNull();
   });
 
   it('égalité : annoncée sans gagnant', async () => {

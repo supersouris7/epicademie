@@ -83,6 +83,16 @@ const tlfi5e = (id: string, word: string, path: string): Source => ({
   consultedOn: CONSULTED_5E,
 });
 
+/** Article du Littré, publié par le CNRTL. */
+const littre = (word: string): Source => ({
+  id: `littre-${word}`,
+  title: `Dictionnaire de la langue française (Littré), article « ${word} »`,
+  publisher: 'Émile Littré, publié par le CNRTL',
+  url: `https://www.cnrtl.fr/definition/littre/${word}`,
+  textDate: '1878',
+  consultedOn: CONSULTED_5E,
+});
+
 /** Articles relevés pour les lots fr-5e-03 et fr-5e-04 (consultés le 29/11/2026). */
 const CONSULTED_F5 = '2026-11-29';
 const academieF5 = (id: string, word: string): Source => ({ ...academie(id, word), consultedOn: CONSULTED_F5 });
@@ -1184,5 +1194,25 @@ export const SOURCES: readonly Source[] = [
     url: 'https://www.cnrtl.fr/etymologie/pr%C3%A9position',
     textDate: '2026',
     consultedOn: '2026-11-29',
+  },
+  // Lots fr-4e-05 et fr-4e-06 : modes, valeurs et accords (4e).
+  // « savoir », « tenir », « mettre », « recevoir » et « courir » sont déjà inscrits ci-dessus (fr-4e-04).
+  ...['devoir', 'mourir'].map((v) => ({
+    ...conjugaison(v),
+    consultedOn: CONSULTED_5E,
+  })),
+  tlfi5e('f4-conditionnel', 'conditionnel', 'conditionnel'),
+  tlfi5e('f4-toi', 'toi', 'toi'),
+  academie5e('f4-moi', 'moi'),
+  littre('qui'),
+  littre('moi'),
+  littre('vous'),
+  {
+    id: 'academie-questions-pronominaux',
+    title: 'Questions de langue, « Pronominaux (Verbes, accord du participe passé) »',
+    publisher: 'Académie française',
+    url: 'https://www.academie-francaise.fr/questions-de-langue',
+    textDate: '2026',
+    consultedOn: CONSULTED_5E,
   },
 ];

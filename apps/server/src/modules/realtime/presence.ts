@@ -50,6 +50,12 @@ export function createPresence() {
     familyOf: (profileId: string) => online.get(profileId)?.familyId,
     /** Les deux joueurs connectés peuvent se voir : même famille, ou amis actifs. */
     linked: (a: string, b: string) => online.has(a) && online.has(b) && (sameFamily(a, b) || isFriend(a, b)),
+    /**
+     * Le lien vu d'un joueur connecté, même si l'autre est hors ligne (coupure) : même famille,
+     * ou ami actif.
+     */
+    reaches: (viewerId: string, otherId: string, otherFamilyId: string) =>
+      online.get(viewerId)?.familyId === otherFamilyId || isFriend(viewerId, otherId),
 
     join(socket: PlayerSocket, profile: Profile, familyId: string, friendIds: readonly string[] = []): void {
       online.set(profile.id, { socket, profile, familyId });

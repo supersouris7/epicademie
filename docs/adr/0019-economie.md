@@ -31,7 +31,9 @@
 
 - **Duels** (30/11/2026, `ECONOMY.duel`) : chaque participant (au moins une réponse, sans abandon)
   reçoit la même XP fixe, gagnant ou non, et un coffre commun au premier duel du jour (table
-  `duel_daily_chests`). Le serveur seul calcule et crédite. Aucun classement.
+  `duel_daily_rewards`). Au-delà de 5 duels récompensés par jour et par profil
+  (`ECONOMY.duel.rewardedPerDay`), le duel reste jouable, sans XP. Le serveur seul calcule et
+  crédite. Aucun classement.
 
 ## Conséquences
 

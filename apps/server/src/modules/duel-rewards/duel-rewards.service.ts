@@ -17,7 +17,8 @@ export interface DuelRewardsDeps {
 
 /**
  * Récompense d'un participant à la fin d'un duel : XP fixe (gagnant ou non) et, au premier duel du
- * jour, un petit coffre. Le tout dans une transaction (pas de gain partiel).
+ * jour, un petit coffre. Au-delà du plafond quotidien, le duel ne rapporte rien (XP 0). Le tout dans
+ * une transaction (pas de gain partiel).
  */
 export function createDuelRewards({ db, clock, random, onFinished }: DuelRewardsDeps) {
   return {
@@ -25,9 +26,11 @@ export function createDuelRewards({ db, clock, random, onFinished }: DuelRewards
       const reward = await db.transaction(async (tx) => {
         const profiles = profilesRepo(tx);
         if (!(await profiles.findForUpdate(profileId))) return null;
-        const first = await duelRewardsRepo(tx).claimDailyChest(profileId, clock.today());
-        const chest = first ? await grantChest(tx, profileId, fillChest(ECONOMY.duel.dailyChest, random.float)) : null;
-        const xp = ECONOMY.duel.participationXp;
+        const { dailyChest, participationXp, rewardedPerDay } = ECONOMY.duel;
+        const rank = await duelRewardsRepo(tx).claimDailyReward(profileId, clock.today(), rewardedPerDay);
+        if (rank === null) return { xp: 0, chest: null };
+        const chest = rank === 1 ? await grantChest(tx, profileId, fillChest(dailyChest, random.float)) : null;
+        const xp = participationXp;
         await profiles.credit(profileId, { xp, coins: chest?.coins ?? 0, rubies: chest?.rubies ?? 0 });
         return { xp, chest };
       });
