@@ -22,7 +22,8 @@ export function Figure(props: FigureProps) {
   const f = props.figure;
   const box = (child: ReactNode, wide = false) => (
     <div
-      className={`bg-surface-2 mx-auto w-full overflow-auto rounded-2xl p-3 [&_svg]:max-h-[var(--fig-h)] ${wide ? 'max-w-3xl' : 'max-w-xl'}`}
+      data-figure={f.kind}
+      className={`bg-surface-2 phone:p-2 mx-auto w-full overflow-auto rounded-2xl p-3 [&_svg]:max-h-[var(--fig-h)] ${wide ? 'max-w-3xl' : 'max-w-xl'}`}
       style={{ '--fig-h': props.maxHeight ?? '9999px' } as CSSProperties}
     >
       {child}

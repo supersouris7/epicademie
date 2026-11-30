@@ -63,3 +63,12 @@ export function medalMessage(
 
 /** Réponses saisies par les composants structurés (ordre, association, texte à trous). */
 export const isStructured = (a: Question['answer']) => a.kind === 'order' || a.kind === 'match' || a.kind === 'cloze';
+
+/**
+ * Deux colonnes au plus ; une seule quand le plus long mot ne tient pas dans une demi-largeur :
+ * le texte passe à la ligne entre les mots, jamais au milieu d'un mot.
+ */
+export function choiceColumns(options: readonly string[]): string {
+  const longest = Math.max(0, ...options.flatMap((o) => o.split(/\s+/).map((word) => word.length)));
+  return `repeat(auto-fit, minmax(min(100%, max(calc(50% - 0.375rem), calc(${longest}ch + 2.5rem))), 1fr))`;
+}

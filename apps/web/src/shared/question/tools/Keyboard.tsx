@@ -73,8 +73,9 @@ export function Keyboard({ onKey, onSubmit, canSubmit, upper, onShift, onUnknown
 
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col gap-1.5" role="group" aria-label="Clavier">
-      <div className="flex min-h-0 flex-1 gap-1 overflow-x-auto" aria-label="Lettres accentuées">
-        {ACCENTS.map((k) => key(k, 'bg-surface-2 min-w-9 text-lg'))}
+      {/* Deux rangées : toutes les lettres tiennent dans la largeur, sans défilement caché. */}
+      <div className="grid min-h-0 flex-[2] grid-cols-10 gap-1" role="group" aria-label="Lettres accentuées">
+        {ACCENTS.map((k) => key(k, 'bg-surface-2 text-lg'))}
       </div>
       {ROWS.map((row) => (
         <div key={row[0]} className="flex min-h-0 flex-1 gap-1">

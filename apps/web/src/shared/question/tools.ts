@@ -31,5 +31,31 @@ export function toolTabs(question: Question, skill: Skill | undefined): DockTab[
  * Hauteur de la zone « Répondre » et outils en portrait (téléphone) : assez pour le pavé entier
  * (4 rangées et l'affichage), davantage quand la calculatrice est ouverte (touches de fonction).
  */
-export const DOCK_HEIGHT =
+const DOCK_HEIGHT =
   'h-[clamp(300px,46dvh,420px)] md:h-[clamp(360px,50dvh,560px)] has-[[data-tool=calc]]:h-[clamp(360px,58dvh,520px)] md:has-[[data-tool=calc]]:h-[clamp(420px,60dvh,640px)]';
+
+/** Téléphone tenu droit : la place manque en hauteur (variante CSS `phone` d'index.css). */
+export const PHONE_PORTRAIT = '(orientation: portrait) and (max-width: 640px)';
+
+/** Réponse en quelques boutons (choix, point) : le pavé peut être bas. */
+const isCompact = ({ answer }: Question) => answer.kind === 'choice' || answer.kind === 'point';
+
+/**
+ * Hauteur de l'énoncé et de sa figure. Sur téléphone, avec une figure, l'énoncé prend sa hauteur
+ * naturelle (la figure reste entière à l'écran) et la zone de réponse se contente du reste. La
+ * figure qu'on touche pour répondre y est plus grande.
+ */
+export function statementSize(question: Question): string {
+  if (!question.figure) return 'flex-1';
+  const size = 'flex-1 phone:flex-[0_1_auto]';
+  return question.answer.kind === 'point' ? `${size} phone:[--figure-max:28dvh]` : size;
+}
+
+/** Hauteur de la zone de réponse, complément de `statementSize`. */
+export function dockSize(question: Question): string {
+  if (!question.figure) return `shrink-0 ${DOCK_HEIGHT}`;
+  const min = isCompact(question)
+    ? 'phone:min-h-[190px]'
+    : 'phone:min-h-[310px] phone:has-[[data-tool=calc]]:min-h-[360px]';
+  return `shrink-0 ${DOCK_HEIGHT} phone:h-auto! phone:flex-1! ${min}`;
+}

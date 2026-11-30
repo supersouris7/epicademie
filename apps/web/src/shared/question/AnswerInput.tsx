@@ -6,7 +6,7 @@ import { applyKey } from './numpad.ts';
 import { typeKey } from './keyboard.ts';
 import { Keyboard } from './tools/Keyboard.tsx';
 import { NumPad, SubmitKey } from './NumPad.tsx';
-import { isStructured } from './answers.ts';
+import { choiceColumns, isStructured } from './answers.ts';
 import { StructuredAnswer } from './StructuredAnswers.tsx';
 import { ZoneAnswer } from './ZoneAnswer.tsx';
 
@@ -175,7 +175,8 @@ function ChoiceAnswer(p: {
   }, [options, disabled, excluded, onSubmit]);
   return (
     <div
-      className={`grid h-full auto-rows-[minmax(3.5rem,auto)] gap-3 overflow-y-auto [align-content:safe_center] ${p.options.length > 2 ? 'sm:grid-cols-2' : 'grid-cols-2'}`}
+      className={`grid h-full auto-rows-[minmax(3.5rem,auto)] gap-3 overflow-y-auto text-lg font-bold [align-content:safe_center] sm:text-2xl ${p.options.length > 2 ? 'max-sm:grid-cols-1!' : ''}`}
+      style={{ gridTemplateColumns: choiceColumns(options) }}
     >
       {p.options.map((o, i) => (
         <button
@@ -183,7 +184,7 @@ function ChoiceAnswer(p: {
           type="button"
           disabled={p.disabled || p.excluded === i}
           onClick={() => p.onSubmit({ kind: 'choice', index: i })}
-          className={`cartoon cartoon-press bg-surface min-h-14 min-w-0 px-3 py-2 text-lg font-bold break-words sm:px-4 sm:text-2xl disabled:opacity-40 ${p.excluded === i ? 'line-through' : ''}`}
+          className={`cartoon cartoon-press bg-surface min-h-14 min-w-0 px-3 py-2 break-words sm:px-4 disabled:opacity-40 ${p.excluded === i ? 'line-through' : ''}`}
         >
           <MathText text={o} />
         </button>

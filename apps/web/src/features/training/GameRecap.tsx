@@ -119,7 +119,11 @@ export function GameRecap({
           </GameButton>
         </div>
       ) : (
-        <p className="font-bold">Rien à retravailler pour l’instant : bravo !</p>
+        <p className="font-bold">
+          {missed.length === 0 && rows.every((r) => r.correct >= r.answered)
+            ? 'Rien à retravailler pour l’instant : bravo !'
+            : 'Chaque erreur t’apprend quelque chose : tu feras mieux la prochaine fois !'}
+        </p>
       )}
     </section>
   );

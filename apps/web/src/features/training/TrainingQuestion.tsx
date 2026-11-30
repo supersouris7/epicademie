@@ -8,8 +8,9 @@ import { ListenButton } from '../../shared/question/ListenButton.tsx';
 import { READ_ALOUD_GRADES } from '../../shared/lib/speech.ts';
 import { MathText } from '../../shared/question/MathText.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
+import { useHelpConfirm } from '../../shared/question/useHelpConfirm.tsx';
 import { ReportButton } from '../../shared/question/ReportButton.tsx';
-import { DOCK_HEIGHT, toolTabs } from '../../shared/question/tools.ts';
+import { dockSize, PHONE_PORTRAIT, statementSize, toolTabs } from '../../shared/question/tools.ts';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import type { Current, Retry, TrainingScreen } from './state.ts';
@@ -59,7 +60,7 @@ export function TrainingQuestion({
         >
           {/* Énoncé et figure : jamais recouverts par les outils. */}
           <section
-            className={`flex min-h-0 flex-col gap-3 overflow-y-auto pb-1 [&>*]:shrink-0 ${explaining ? 'side:max-h-none max-h-[38dvh] flex-none' : 'flex-1'}`}
+            className={`phone:gap-2 flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto pb-1.5 [&>*]:shrink-0 ${explaining ? 'side:max-h-none max-h-[38dvh] flex-none' : statementSize(current.question)}`}
           >
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
@@ -70,14 +71,6 @@ export function TrainingQuestion({
             <h1 className="text-2xl leading-snug font-bold sm:text-3xl xl:text-4xl">
               <MathText text={current.question.prompt} terms />
             </h1>
-            <ListenButton
-              question={current.question}
-              readPrompt={READ_ALOUD_GRADES.includes(getChapterOfSkill(current.question.skillId)?.grade ?? '')}
-            />
-            <StatementHelp screen={screen} question={current.question} onHint={onHint} />
-            {advice && !answered && !screen.retry && toolTabs(current.question, skill).includes(advice) && (
-              <AdviceNote advice={advice} />
-            )}
             {current.question.figure && (
               <Figure
                 figure={current.question.figure}
@@ -88,6 +81,17 @@ export function TrainingQuestion({
               />
             )}
             <ZoneReveal question={current.question} explaining={explaining} />
+            {/* Les aides viennent après la figure : elle ne doit jamais être poussée hors de l’écran. */}
+            <div className="flex flex-wrap items-start gap-x-3 gap-y-2 empty:hidden">
+              <ListenButton
+                question={current.question}
+                readPrompt={READ_ALOUD_GRADES.includes(getChapterOfSkill(current.question.skillId)?.grade ?? '')}
+              />
+              <StatementHelp screen={screen} question={current.question} onHint={onHint} />
+            </div>
+            {advice && !answered && !screen.retry && toolTabs(current.question, skill).includes(advice) && (
+              <AdviceNote advice={advice} compact={current.question.figure !== undefined} />
+            )}
           </section>
 
           {/* Écran coupé : pavé et outils en bas (portrait) ou sur le côté (paysage). */}
@@ -122,13 +126,13 @@ function RetryHint({ retry, hint }: { readonly retry: Retry; readonly hint: stri
       key={retry.nonce}
       initial={{ x: -8 }}
       animate={{ x: [0, -8, 8, -4, 4, 0] }}
-      className="flex items-start gap-2 text-base font-bold"
+      className="phone:text-sm flex basis-full items-start gap-2 text-base font-bold"
       role="status"
     >
-      <span className="shrink-0">
+      <span className="phone:hidden shrink-0">
         <Questy mood="wink" size={72} />
       </span>
-      <span className="cartoon bg-[color-mix(in_srgb,var(--danger)_14%,var(--surface))] px-3 py-2">
+      <span className="cartoon phone:py-1 bg-[color-mix(in_srgb,var(--danger)_14%,var(--surface))] px-3 py-2">
         {retry.why ? <MathText text={retry.why} /> : 'Pas encore…'}
         <span className="mt-1 flex items-start gap-1.5">
           <GameIcon id="icons-navigation-hint" size="xs" />
@@ -136,7 +140,9 @@ function RetryHint({ retry, hint }: { readonly retry: Retry; readonly hint: stri
             <strong>Indice :</strong> <MathText text={hint} />
           </span>
         </span>
-        <span className="text-muted mt-1 block">Relis l’indice et réfléchis avant de répondre. Essaie encore !</span>
+        <span className="text-muted phone:sr-only mt-1 block">
+          Relis l’indice et réfléchis avant de répondre. Essaie encore !
+        </span>
       </span>
     </motion.p>
   );
@@ -159,7 +165,7 @@ function StatementHelp({
   if (answered) return null;
   if (exam) {
     return (
-      <p className="text-muted text-sm font-bold" role="note">
+      <p className="text-muted basis-full text-sm font-bold" role="note">
         Pas d’aide pendant l’épreuve : montre ce que tu sais faire ! La correction vient à la fin.
       </p>
     );
@@ -168,7 +174,11 @@ function StatementHelp({
   return (
     <>
       {hinted ? <HintNote hint={question.hint} /> : <HintButton left={hintsLeft} onHint={onHint} />}
-      <p className="text-muted text-sm font-bold" aria-live="polite">
+      {/* Téléphone, figure et indice affichés : le décompte reste lu, sans ligne rognée. */}
+      <p
+        className={`text-muted self-center text-sm font-bold ${hinted && question.figure ? 'phone:sr-only' : ''}`}
+        aria-live="polite"
+      >
         {hintsLeft === 0 ? NO_HINT_LEFT : `Indices : ${hintsLeft} restant${hintsLeft > 1 ? 's' : ''}`}
       </p>
     </>
@@ -178,7 +188,10 @@ function StatementHelp({
 /** Indice demandé avant de répondre. */
 function HintNote({ hint }: { readonly hint: string }) {
   return (
-    <p className="cartoon bg-surface-2 flex items-start gap-2 px-3 py-2 font-bold" role="status">
+    <p
+      className="cartoon bg-surface-2 phone:py-1 phone:text-sm flex basis-full items-start gap-2 px-3 py-2 font-bold"
+      role="status"
+    >
       <GameIcon id="icons-navigation-hint" size="xs" />
       <span>
         <strong>Indice :</strong> <MathText text={hint} />
@@ -187,13 +200,17 @@ function HintNote({ hint }: { readonly hint: string }) {
   );
 }
 
-/** Bouton d'indice : son coût est écrit avant qu'on le prenne. */
+/**
+ * Bouton d'indice : son coût est annoncé avant qu'on le prenne, écrit dessous ; sur téléphone,
+ * faute de place, dans la fenêtre « Besoin d'aide ? » ouverte par le bouton.
+ */
 function HintButton({ left, onHint }: { readonly left: number; readonly onHint: () => void }) {
+  const help = useHelpConfirm(onHint, HINT_COST);
   return (
-    <div className="flex flex-col items-start gap-1">
+    <div className="phone:contents flex basis-full flex-col items-start gap-1">
       <button
         type="button"
-        onClick={onHint}
+        onClick={() => (window.matchMedia(PHONE_PORTRAIT).matches ? help.ask?.() : onHint())}
         disabled={left === 0}
         aria-describedby="cout-indice"
         className="cartoon cartoon-press bg-surface-2 flex items-center gap-1.5 px-3 py-1.5 text-sm font-bold disabled:opacity-45"
@@ -202,18 +219,22 @@ function HintButton({ left, onHint }: { readonly left: number; readonly onHint: 
         Un indice
       </button>
       {left > 0 && (
-        <p id="cout-indice" className="text-muted text-sm font-bold">
+        <p id="cout-indice" className="text-muted phone:sr-only text-sm font-bold">
           {HINT_COST}
         </p>
       )}
+      {help.dialog}
     </div>
   );
 }
 
-/** Conseil d'outil de Questy (1re question de chaque notion). */
-function AdviceNote({ advice }: { readonly advice: NonNullable<Skill['advice']> }) {
+/**
+ * Conseil d'outil de Questy (1re question de chaque notion). Sur téléphone, avec une figure, seul
+ * l'onglet de l'outil brille (le conseil reste lu par les lecteurs d'écran) : pas de texte rogné.
+ */
+function AdviceNote({ advice, compact }: { readonly advice: NonNullable<Skill['advice']>; readonly compact: boolean }) {
   return (
-    <p className="flex items-center gap-2 text-base font-bold" role="note">
+    <p className={`flex items-center gap-2 text-base font-bold ${compact ? 'phone:sr-only' : ''}`} role="note">
       <Questy mood={advice === 'calculatrice' ? 'happy' : 'wink'} size={64} />
       <span className="cartoon bg-surface-2 px-3 py-1.5">
         {advice === 'calculatrice'
@@ -272,7 +293,7 @@ function AnswerDock({
   const canHint = !exam && !retry && !hinted && hintsLeft > 0;
   return (
     <section
-      className={`flex min-h-0 shrink-0 flex-col ${explaining ? 'side:h-full min-h-[clamp(280px,40dvh,390px)] flex-1' : `side:h-[min(100%,560px)] xl:side:h-[min(100%,680px)] side:self-center ${DOCK_HEIGHT}`}`}
+      className={`flex min-h-0 min-w-0 flex-col ${explaining ? 'side:h-full min-h-[clamp(280px,40dvh,390px)] flex-1 shrink-0' : `side:h-[min(100%,560px)]! xl:side:h-[min(100%,680px)]! side:self-center ${dockSize(current.question)}`}`}
     >
       {answered && exam ? (
         <p className="font-display self-center text-2xl" role="status">

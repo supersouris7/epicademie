@@ -1,0 +1,76 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it, vi } from 'vitest';
+import { generate } from '@epicademie/content';
+import { choiceColumns } from '../../shared/question/answers.ts';
+import { dockSize, PHONE_PORTRAIT, statementSize } from '../../shared/question/tools.ts';
+import { renderApp } from '../../testing/renderApp.tsx';
+import { GameRecap } from './GameRecap.tsx';
+
+vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
+
+const PRAISE = /Rien à retravailler/;
+
+const recap = (correct: number, missed: readonly { prompt: string; answer: string }[]) =>
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { enabled: false } } })}>
+      <MemoryRouter>
+        <GameRecap profileId="p1" rows={[{ skillId: 'm5-tables', answered: 2, correct }]} missed={missed} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+
+describe('récap de fin de partie', () => {
+  it('sans aucune erreur : bravo', () => {
+    recap(2, []);
+    expect(screen.getByText(PRAISE)).toBeInTheDocument();
+  });
+  it('avec des erreurs listées : jamais « Rien à retravailler »', () => {
+    recap(2, [{ prompt: 'Calcule 2 × 3.', answer: '6' }]);
+    expect(screen.queryByText(PRAISE)).not.toBeInTheDocument();
+    expect(screen.getByText(/Chaque erreur t’apprend quelque chose/)).toBeInTheDocument();
+  });
+  it('notion pas toute réussie, sans liste : pas de « Rien à retravailler » non plus', () => {
+    recap(1, []);
+    expect(screen.queryByText(PRAISE)).not.toBeInTheDocument();
+  });
+});
+
+describe('boutons de réponse', () => {
+  it('la colonne est au moins aussi large que le plus long mot', () => {
+    expect(choiceColumns(['alternes-internes', 'correspondants'])).toContain('calc(17ch + 2.5rem)');
+    expect(choiceColumns(['opposés par le sommet'])).toContain('calc(7ch + 2.5rem)');
+  });
+});
+
+describe('téléphone : hauteur de la figure et de la zone de réponse', () => {
+  it('avec une figure, l’énoncé prend sa hauteur et le pavé le reste', () => {
+    const q = generate('mcm1-symetrie', 1, 1);
+    expect(statementSize(q)).toContain('phone:flex-[0_1_auto]');
+    expect(dockSize(q)).toContain('phone:flex-1!');
+  });
+  it('sans figure, rien ne change', () => {
+    const q = generate('m5-tables', 1, 1);
+    expect(statementSize(q)).toBe('flex-1');
+    expect(dockSize(q)).not.toContain('phone:');
+  });
+});
+
+describe('téléphone : coût de l’indice', () => {
+  it('le bouton « Un indice » annonce le coût dans une fenêtre avant de le prendre', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === PHONE_PORTRAIT,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    const { user, server } = renderApp('/partie/entrainement/m5-calcul/m5-tables');
+    await user.click(await screen.findByRole('button', { name: 'Un indice' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Besoin d’aide ?' });
+    expect(dialog).toHaveTextContent('moitié moins d’XP');
+    expect(server.calls.some((c) => c.path.endsWith('/hints'))).toBe(false);
+    await user.click(within(dialog).getByRole('button', { name: 'Oui, aide-moi' }));
+    expect(await screen.findByText('Indice :')).toBeInTheDocument();
+    sessionStorage.clear();
+  });
+});

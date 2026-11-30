@@ -113,23 +113,25 @@ function Explanation({ question, why, given, similar = false, onMemo, onNext, on
     <motion.section
       initial={{ y: 30, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="cartoon flex min-h-0 flex-1 flex-col gap-2 bg-[color-mix(in_srgb,var(--danger)_12%,var(--surface))] p-3 sm:p-4"
+      className="cartoon flex min-h-0 min-w-0 flex-1 flex-col gap-2 bg-[color-mix(in_srgb,var(--danger)_12%,var(--surface))] p-3 sm:p-4"
       aria-live="polite"
       aria-label="Explication de Questy"
     >
       <div className="flex shrink-0 items-center gap-3">
         <Questy mood={why ? 'wink' : 'ok'} size={short ? 56 : 80} />
         <h2 className="sr-only">On regarde ensemble</h2>
-        <span className="flex-1" />
-        <ExplanationDraft question={question} steps={steps.slice(0, shown)} />
-        <button
-          type="button"
-          onClick={onMemo}
-          className="cartoon cartoon-press bg-surface-2 flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-sm font-bold whitespace-nowrap"
-        >
-          <GameIcon id="icons-navigation-hint" size="xs" />
-          Le truc à retenir
-        </button>
+        {/* Panneau étroit (téléphone, colonne de tablette) : les boutons passent l'un sous l'autre. */}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2">
+          <ExplanationDraft question={question} steps={steps.slice(0, shown)} />
+          <button
+            type="button"
+            onClick={onMemo}
+            className="cartoon cartoon-press bg-surface-2 flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-sm font-bold whitespace-nowrap"
+          >
+            <GameIcon id="icons-navigation-hint" size="xs" />
+            Le truc à retenir
+          </button>
+        </div>
       </div>
 
       <div ref={box} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto scroll-smooth pr-1 [&>*]:shrink-0">

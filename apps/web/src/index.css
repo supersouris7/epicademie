@@ -10,6 +10,8 @@
 @custom-variant land (@media (orientation: landscape) and (min-width: 900px));
 /* Écran coupé en deux colonnes (outils sur le côté) dès qu'il y a la place en largeur, téléphone couché compris. */
 @custom-variant side (@media (orientation: landscape) and (min-width: 640px));
+/* Téléphone tenu droit (même requête que PHONE_PORTRAIT dans shared/question/tools.ts). */
+@custom-variant phone (@media (orientation: portrait) and (max-width: 640px));
 
 @theme inline {
   --color-bg: var(--bg);

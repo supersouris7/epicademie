@@ -11,7 +11,7 @@ import { bossHeadId, bossOfSubject } from '../../design/bosses.ts';
 import { Figure } from '../../shared/question/figures/Figure.tsx';
 import { MathText } from '../../shared/question/MathText.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
-import { DOCK_HEIGHT } from '../../shared/question/tools.ts';
+import { dockSize, statementSize } from '../../shared/question/tools.ts';
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { HUD_FRAME, HudBar, HudPortrait } from '../../shared/ui/game/Hud.tsx';
@@ -204,7 +204,9 @@ export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
           transition={{ duration: 0.15 }}
           className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] flex min-h-0 flex-1 flex-col gap-3"
         >
-          <section className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+          <section
+            className={`flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto [&>*]:shrink-0 ${statementSize(generated)}`}
+          >
             <p className="text-muted font-bold" aria-live="polite">
               {ENCOURAGEMENTS[answered % ENCOURAGEMENTS.length]}
             </p>
@@ -214,7 +216,7 @@ export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
             {generated.figure && <Figure figure={generated.figure} maxHeight="var(--figure-max)" />}
           </section>
           <section
-            className={`side:h-[min(100%,520px)] side:self-center flex ${DOCK_HEIGHT} min-h-0 shrink-0 flex-col`}
+            className={`side:h-[min(100%,520px)]! side:self-center flex ${dockSize(generated)} min-h-0 min-w-0 flex-col`}
           >
             <QuestionTools
               key={`${current.skillId}-${current.seed}`}
