@@ -168,8 +168,17 @@ describe('physique-chimie 3e : « Constitution de la matière »', () => {
       );
       const neutre = mesures.find(([, v]) => v === 7)![0];
       const acide = [...mesures].sort((a, b) => a[1] - b[1])[0]![0];
-      expect(trous(q, [neutre, acide, 'OH-']), lignes(q)).toBe(true);
+      if (q.answer.kind !== 'cloze') throw new Error('texte à trous attendu');
+      const cible = nombre(/solution de pH (\d+(?:,\d+)?)/, q.answer.parts[2] ?? '');
+      expect(cible).not.toBe(7);
+      expect(trous(q, [neutre, acide, cible < 7 ? 'H+' : 'OH-']), lignes(q)).toBe(true);
+      expect(trous(q, [neutre, acide, cible < 7 ? 'OH-' : 'H+']), lignes(q)).toBe(false);
     }
+    // Les deux ions sont demandés : la dernière réponse n’est pas toujours la même.
+    const ionsDemandes = tirages('p3-ph', 5).map((q) =>
+      q.answer.kind === 'cloze' && nombre(/solution de pH (\d+(?:,\d+)?)/, q.answer.parts[2] ?? '') < 7 ? 'H+' : 'OH-',
+    );
+    expect(new Set(ionsDemandes).size).toBe(2);
     for (const [, ph] of ECHANTILLONS) expect(ph).toBeGreaterThan(0);
   });
 

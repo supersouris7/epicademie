@@ -89,7 +89,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     prompt: q.question,
     answer,
     traps: t,
-    hint: 'Imagine le schéma : un centre, et des particules qui l’entourent.',
+    hint: 'Dessine l’atome dans ta tête : qu’y a-t-il au centre, autour, et avec quelle charge ?',
     steps: [
       'Imagine l’atome : un noyau au centre, des électrons autour.',
       `Rappelle-toi ce repère : ${q.repere}`,
@@ -235,7 +235,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     },
     hint: 'Commence par les électrons : que sait-on d’un atome entier ?',
     steps: [
-      `Compte les protons : l’atome est neutre, donc **${e.z}**.`,
+      `Trouve les protons : l’atome est neutre, il en a autant que d’électrons, donc **${e.z}**.`,
       `Soustrais pour les neutrons : ${e.a} − ${e.z} = **${neutrons}**.`,
       `Cherche le numéro atomique ${e.z} dans le tableau : c’est **${e.symbole}** (${e.nom}).`,
     ],

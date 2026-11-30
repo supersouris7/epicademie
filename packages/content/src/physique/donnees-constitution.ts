@@ -150,11 +150,6 @@ export const FAITS: readonly Fait[] = [
   fait('helium-etoiles', 'academie-helium', 'abondant dans l’atmosphère solaire et les étoiles'),
   fait('aluminium-croute', 'academie-aluminium', 'Le métal le plus abondant de la croûte terrestre'),
   fait('silicium-croute', 'academie-silicium', 'très présent dans la croûte terrestre sous la forme de composés'),
-  fait(
-    'terres-rares',
-    'cnrtl-lanthanide',
-    'Nom générique des éléments contenus dans les minerais dits « terres rares »',
-  ),
 ];
 
 export const references = referencesDe(FAITS);

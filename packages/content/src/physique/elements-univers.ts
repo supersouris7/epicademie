@@ -87,15 +87,6 @@ const DECOUVRIR: readonly Qcm[] = [
     ],
     repere: 'La matière observable est partout de même nature et obéit aux mêmes lois.',
   },
-  {
-    question: 'Choisis ce que désigne l’expression « terres rares ».',
-    bon: 'Des minerais qui contiennent certains éléments',
-    faux: [
-      ['Des sols où rien ne pousse', 'Ce nom ne désigne pas des champs, mais des minerais.'],
-      ['Des planètes très lointaines', 'Ce nom ne désigne pas des planètes, mais des minerais.'],
-    ],
-    repere: 'Les « terres rares » sont des minerais qui contiennent des éléments appelés lanthanides.',
-  },
 ];
 
 const niveau1 = (rng: Rng): QuestionDraft => {
@@ -192,7 +183,7 @@ const ECRIRE: readonly Ecrire[] = [
   {
     question: 'Écris le nom de l’élément le plus abondant de l’Univers.',
     symbole: 'H',
-    repere: 'Le plus abondant est aussi le plus simple : un seul proton.',
+    repere: 'L’hydrogène est le plus abondant des éléments de l’Univers.',
   },
   {
     question: 'La matière connue de l’Univers est surtout faite d’hydrogène et d’un autre élément. Écris son nom.',
@@ -202,7 +193,7 @@ const ECRIRE: readonly Ecrire[] = [
   {
     question: 'Écris le nom du métal le plus abondant de la croûte terrestre.',
     symbole: 'Al',
-    repere: 'Ce métal léger a le numéro atomique 13.',
+    repere: 'Dans la croûte terrestre, la couche en surface, le métal le plus abondant est l’aluminium.',
   },
   dernier('terre', 'Fe'),
   dernier('terre', 'Si'),
@@ -216,8 +207,9 @@ const ECRIRE: readonly Ecrire[] = [
 const reponseElement = (symbole: string, erreurs: readonly string[]) => {
   const e = elementDe(symbole);
   const article = /^[aeiouyhé]/.test(e.nom) ? `l’${e.nom}` : `le ${e.nom}`;
+  const sansAccent = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '');
   return saisie(
-    [...new Set([e.nom, e.symbole, article, article.replace('’', "'"), e.nom.normalize('NFD').replace(/\p{M}/gu, '')])],
+    [...new Set([e.nom, e.symbole, article, article.replace('’', "'"), sansAccent(e.nom), sansAccent(article)])],
     erreurs
       .filter((s) => s !== symbole)
       .map((s) => [elementDe(s).nom, 'Ce n’est pas l’élément cherché : relis la liste du milieu demandé.'] as const),
@@ -232,10 +224,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     prompt: q.question,
     answer,
     traps: t,
-    hint: 'Redis dans ta tête la liste des éléments de ce milieu.',
+    hint: 'Repère le milieu cité, puis redis dans ta tête ce que tu sais de lui.',
     steps: [
       'Repère le milieu dont parle la question.',
-      'Cherche la liste de ses principaux éléments.',
+      `Rappelle-toi : ${q.repere}`,
       `Écris : **${e.nom}** (${e.symbole}).`,
     ],
     targetSeconds: 45,
@@ -275,7 +267,11 @@ const niveau4Commun = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Écris au brouillon les listes des milieux, puis compare-les.',
-    steps: ['Écris au brouillon la liste de chaque milieu.', q.methode, `Écris : **${e.nom}** (${e.symbole}).`],
+    steps: [
+      `Relis les listes. Univers : ${COMPOSITION.univers.join(', ')} ; Terre : ${COMPOSITION.terre.join(', ')} ; êtres vivants : ${COMPOSITION.vivants.join(', ')}.`,
+      q.methode,
+      `Écris : **${e.nom}** (${e.symbole}).`,
+    ],
     targetSeconds: 60,
   };
 };
@@ -324,27 +320,25 @@ const LETTRES = ['A', 'B', 'C'] as const;
 
 interface Comparaison {
   readonly symbole: string;
-  /** Milieux comparés, désignés par leur lettre. */
-  readonly phrase: (lettres: Readonly<Record<Milieu, string>>) => string;
+  /** Milieux désignés par leur nom, jamais par leur lettre : la phrase ne doit pas donner la première réponse. */
+  readonly phrase: string;
   readonly methode: string;
 }
-
-const trier = (...lettres: string[]) => lettres.sort().join(' et ');
 
 const COMPARAISONS: readonly Comparaison[] = [
   {
     symbole: 'O',
-    phrase: (l) => `Hormis H, l’élément commun aux milieux ${trier(l.terre, l.vivants)} a pour symbole `,
-    methode: 'Compare ces deux listes et écarte H.',
+    phrase: 'Hormis H, l’élément commun à la Terre et aux êtres vivants a pour symbole ',
+    methode: 'Trouve ces deux listes, compare-les et écarte H.',
   },
   {
     symbole: 'He',
-    phrase: (l) => `L’élément du milieu ${l.univers} absent des milieux ${trier(l.terre, l.vivants)} a pour symbole `,
-    methode: 'Élimine les symboles présents dans les deux autres listes.',
+    phrase: 'L’élément de l’Univers absent de la Terre et des êtres vivants a pour symbole ',
+    methode: 'Dans la liste de l’Univers, élimine les symboles présents ailleurs.',
   },
   {
     symbole: 'H',
-    phrase: () => 'L’élément présent dans les trois milieux a pour symbole ',
+    phrase: 'L’élément présent dans les trois milieux a pour symbole ',
     methode: 'Cherche le symbole écrit dans les trois listes.',
   },
 ];
@@ -352,7 +346,6 @@ const COMPARAISONS: readonly Comparaison[] = [
 const niveau5 = (rng: Rng): QuestionDraft => {
   const ordreMilieux = rng.shuffle(MILIEUX);
   const lettreDe = (m: Milieu) => LETTRES[ordreMilieux.indexOf(m)] ?? 'A';
-  const lettres = { univers: lettreDe('univers'), terre: lettreDe('terre'), vivants: lettreDe('vivants') };
   const cherche = rng.pick(MILIEUX);
   const comparaison = rng.pick(COMPARAISONS);
   const e = elementDe(rng.pick(['C', 'N', 'O', 'Mg', 'Si', 'Fe'] as const));
@@ -371,7 +364,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       kind: 'cloze',
       parts: [
         `${NOM[cherche]} : c’est le milieu `,
-        `. ${comparaison.phrase(lettres)}`,
+        `. ${comparaison.phrase}`,
         `. Un atome ${e.de} possède `,
         ' électrons.',
       ],
@@ -383,7 +376,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     },
     hint: 'Identifie chaque liste, compare les symboles, puis pense à l’atome neutre.',
     steps: [
-      `Repère la liste demandée : c’est le milieu **${lettreDe(cherche)}**.`,
+      `Repère la liste ${COMPOSITION[cherche].join(', ')} : ${MILIEU_COURT[cherche]}, donc le milieu **${lettreDe(cherche)}**.`,
       `${comparaison.methode} Tu trouves **${comparaison.symbole}**.`,
       `Lis le numéro atomique : ${e.z}. L’atome neutre a donc **${e.z}** électrons.`,
     ],
@@ -425,7 +418,6 @@ export const elementsUnivers: Skill = {
       'helium-etoiles',
       'aluminium-croute',
       'silicium-croute',
-      'terres-rares',
       ...['H', 'He', 'C', 'N', 'O', 'Mg', 'Al', 'Si', 'Fe'].map((x) => `element-${x}`),
     ),
   },

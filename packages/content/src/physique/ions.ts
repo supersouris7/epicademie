@@ -91,7 +91,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     hint: 'Un ion naît quand le nombre d’une seule sorte de particules change.',
     steps: [
       'Rappelle-toi : seuls les électrons, négatifs, sont gagnés ou perdus.',
-      `Observe ${formule(i)} : cet ion porte ${pluriel(i.charge, 'charge')} ${i.signe === '+' ? 'positive' : 'négative'}${i.charge > 1 ? 's' : ''}.`,
+      `Observe ${formule(i)} : il porte ${pluriel(i.charge, 'charge')} ${i.signe === '+' ? 'positive' : 'négative'}${i.charge > 1 ? 's' : ''}, car des électrons ${i.signe === '+' ? 'sont partis' : 'sont arrivés'}.`,
       `Conclus : **${bon}**.`,
     ],
     targetSeconds: 40,
@@ -115,7 +115,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Le signe de la charge dit s’il faut ajouter ou retirer des électrons.',
     steps: [
-      `Lis la charge de ${formule(i)} : l’atome a ${verbe(i)} ${pluriel(i.charge, 'électron')}.`,
+      `Lis le signe ${i.signe === '+' ? 'plus' : 'moins'} de ${formule(i)} : l’atome a ${verbe(i)} ${pluriel(i.charge, 'électron')}.`,
       `Calcule : ${z} ${i.signe === '+' ? '−' : '+'} ${i.charge} = ${n}.`,
       `Conclus : l’ion ${formule(i)} possède **${n}** électron${n > 1 ? 's' : ''}.`,
     ],
@@ -203,7 +203,7 @@ export const ions: Skill = {
     },
     {
       type: 'histoire',
-      text: '« Ion » vient du grec « aller » : les ions se portent vers l’anode ou la cathode.',
+      text: '« Ion » vient du verbe grec « aller » : les ions se portent vers l’anode ou la cathode.',
       source: 'academie-ion',
       citation:
         'du grec ion, participe présent neutre de ienai, « aller », parce que les ions se portent vers l’anode ou la cathode',

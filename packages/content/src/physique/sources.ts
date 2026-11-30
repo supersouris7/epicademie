@@ -269,7 +269,6 @@ export const SOURCES: readonly Source[] = [
       ['basique', 'basique', 'basique'],
       ['acidite', 'acidité', 'acidit%C3%A9'],
       ['helium', 'hélium', 'h%C3%A9lium'],
-      ['lanthanide', 'lanthanide', 'lanthanide'],
     ] as const
   ).map(([id, mot, chemin]) => ({ ...tlfi(id, mot, chemin), consultedOn: '2026-11-30' })),
   {

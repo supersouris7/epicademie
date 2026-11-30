@@ -187,6 +187,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   const lettre = (v: number) => valeurs.indexOf(v);
   const mini = Math.min(...valeurs);
   const maxi = Math.max(...valeurs);
+  // L’ion demandé est tantôt H⁺, tantôt OH⁻ : la réponse ne se devine pas d’une question à l’autre.
+  const cible = rng.pick([maxi, rng.pick(valeurs.filter((v) => v < 7))]);
+  const acide = cible < 7;
+  const ion = acide ? 'H⁺' : 'OH⁻';
   return {
     prompt: 'Lis le compte rendu de mesures. Complète les phrases.',
     figure: {
@@ -202,21 +206,26 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       parts: [
         'La solution neutre est la solution ',
         '. La plus acide est la solution ',
-        `. Au caractère de la solution de pH ${fr(maxi)}, on associe l’ion `,
+        `. Au caractère de la solution de pH ${fr(cible)}, on associe l’ion `,
         '.',
       ],
       blanks: [
         { mode: 'list', options: [...LETTRES], correct: lettre(7) },
         { mode: 'list', options: [...LETTRES], correct: lettre(mini) },
-        { mode: 'text', accepted: [...formulesAcceptees('OH', 1, '-'), ...formulesAcceptees('HO', 1, '-')] },
+        {
+          mode: 'text',
+          accepted: acide
+            ? formulesAcceptees('H', 1, '+')
+            : [...formulesAcceptees('OH', 1, '-'), ...formulesAcceptees('HO', 1, '-')],
+        },
       ],
     },
     hint: 'Commence par la valeur 7, puis cherche la plus petite et la plus grande valeur.',
     steps: [
       `Repère le pH 7 : c’est la solution **${LETTRES[lettre(7)] ?? ''}**, neutre.`,
       `Cherche le plus petit pH, ${fr(mini)} : c’est la solution **${LETTRES[lettre(mini)] ?? ''}**.`,
-      `Observe ${fr(maxi)} : plus grand que 7, donc basique.`,
-      'Associe au caractère basique l’ion **OH⁻**.',
+      `Compare ${fr(cible)} avec 7 : c’est ${COMPARAISON[natureDe(cible)]}, donc ${natureDe(cible)}.`,
+      `Associe au caractère ${natureDe(cible)} l’ion **${ion}**.`,
     ],
     targetSeconds: 100,
   };
@@ -229,8 +238,8 @@ export const phAcidesBases: Skill = {
   version: 1,
   sens: [
     {
-      type: 'usage',
-      text: 'En aquarium, l’acidité de l’eau compte : les poissons y sont très sensibles.',
+      type: 'savais-tu',
+      text: 'Les poissons sont très sensibles à l’acidité de l’eau.',
       source: 'cnrtl-ph',
       citation: 'Les poissons sont très sensibles au degré d’acidité ou d’alcalinité de l’eau',
     },
@@ -243,7 +252,7 @@ export const phAcidesBases: Skill = {
   ],
   lesson: {
     memo: [
-      'Le **pH** indique le caractère : **solution acide** sous 7, **solution neutre** à 7, **solution basique** au-dessus.',
+      'Le **pH** donne le caractère : **solution acide** sous 7, **solution neutre** à 7, **solution basique** au-dessus.',
       'Au caractère acide on associe les **ions hydrogène** H⁺, au caractère basique les **ions hydroxyde** OH⁻.',
       'Plus les ions H⁺ sont concentrés, plus le pH est petit : pH 2 est plus acide que pH 5.',
     ],

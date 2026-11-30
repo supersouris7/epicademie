@@ -17,7 +17,8 @@ const SIGNES: Readonly<Record<Signe, readonly string[]>> = { '+': ['+', '⁺'], 
 export function formulesAcceptees(symbole: string, charge: number, signe: Signe): string[] {
   const chiffres = charge > 1 ? [String(charge), EXPOSANTS[charge] ?? ''] : [''];
   const formes = [symbole, `${symbole} `, `${symbole}^`].flatMap((debut) =>
-    chiffres.flatMap((n) => SIGNES[signe].map((s) => `${debut}${n}${s}`)),
+    // Avec un nombre de charges, une espace avant le signe est tolérée (« Ca 2 + »).
+    chiffres.flatMap((n) => SIGNES[signe].flatMap((s) => [`${debut}${n}${s}`, ...(n ? [`${debut}${n} ${s}`] : [])])),
   );
   return [...new Set([formuleIon(symbole, charge, signe), ...formes])];
 }
