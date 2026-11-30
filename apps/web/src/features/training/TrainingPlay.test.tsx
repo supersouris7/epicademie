@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { generate, type Question } from '@epicademie/content';
+import { interfaceText } from '../../testing/interfaceText.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
 import { passDelay } from '../../testing/passDelay.ts';
 
@@ -98,7 +99,7 @@ describe('partie d’entraînement', () => {
   it('Indice du sac : un toucher, bulle hors de l’énoncé, aucun coût ; rouvrir est gratuit', async () => {
     const { user, server } = renderApp(PATH, { inventory: STOCK });
     const hints = () => server.calls.filter((c) => c.path.endsWith('/hints'));
-    const noCost = () => expect(document.body).not.toHaveTextContent(/XP|moitié|coût|restant/i);
+    const noCost = () => expect(interfaceText()).not.toMatch(/XP|moitié|coût|restant/i);
     await screen.findByRole('button', { name: USE(3) });
     noCost();
     // Bouclier et Soin n'ont pas de sens sans combat.

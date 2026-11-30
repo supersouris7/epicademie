@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { generate } from '@epicademie/content';
+import { interfaceText } from '../../testing/interfaceText.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
 import { FakeError, makeProfile, type FakeApi } from '../../testing/fakeApi.ts';
 import * as sound from '../../shared/lib/sound.ts';
@@ -136,7 +137,7 @@ describe('combat de boss', () => {
     expect(await screen.findByText('Indice renforcé :')).toBeInTheDocument();
     expect(items(server)).toHaveLength(2);
     expect(server.calls.some((c) => c.path.endsWith('/answers'))).toBe(false);
-    expect(document.body).not.toHaveTextContent(/XP|moitié|coût|restant|moins forte|diamant/i);
+    expect(interfaceText()).not.toMatch(/XP|moitié|coût|restant|moins forte|diamant/i);
   });
 
   it('sans Indice équipé : même avec un stock, rien n’est consommé et Questy le dit', async () => {
