@@ -98,12 +98,85 @@ test('Anglais : chapitre du prétérit jouable', async ({ page }) => {
     .getByRole('button', { name: /Le prétérit/ })
     .last()
     .click();
-  // Au bout du chemin des notions.
-  await page.getByRole('button', { name: /Épreuve du chapitre/ }).click();
+  // Première notion du chemin, puis sa fiche.
+  await page.getByRole('list', { name: 'Chemin des notions' }).getByRole('button').first().click();
+  await page.getByRole('button', { name: 'C’est parti' }).click();
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
   // La question est tirée au hasard : on vérifie le chapitre joué, pas les mots de l’énoncé.
   await expect(page).toHaveURL(/\/partie\/entrainement\/a5-verbes-irreguliers\//);
   await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+test('Entraînement : coffres à la suite sur le même écran, coupe et chemin de la matière', async ({ page }) => {
+  await signupFamily(page);
+  await createProfile(page, `Cof${Date.now() % 10000}`);
+  // Paliers fournis ici (leur attribution est testée côté serveur) : bronze et argent d’un coup.
+  const rewards = ['bronze', 'argent'].map((tier) => ({ kind: 'chapitre', target: 'm5-calcul', tier }));
+  const chests = rewards.map(({ tier }) => ({
+    rarity: tier === 'bronze' ? 'commun' : 'rare',
+    medal: tier,
+    grand: false,
+    from: 'Calcul mental',
+    items: {},
+    coins: 40,
+    rubies: 0,
+    hero: null,
+  }));
+  let given = false;
+  await page.route('**/api/v1/profiles/*/mastery-rewards', (route) => route.fulfill({ json: rewards }));
+  await page.route('**/api/v1/profiles/*/mastery-rewards/claim', async (route) => {
+    await route.fulfill({ json: given ? { rewards: [], chests: [] } : { rewards, chests } });
+    given = true;
+  });
+
+  await page.goto('/jouer/entrainement/maths/m5-calcul');
+  for (const name of ['Coffre de bronze', 'Coffre d’argent']) {
+    await page.getByRole('button', { name: 'Ouvrir le coffre' }).click();
+    await page.getByRole('dialog', { name }).getByRole('button', { name: 'Continuer' }).click();
+  }
+  await expect(page).toHaveURL(/m5-calcul$/);
+  await expect(page.getByRole('list', { name: 'Coupes et trophées gagnés' })).toContainText('Coupe d’argent');
+  await page.getByRole('button', { name: 'Ranger mes récompenses' }).click();
+  const notions = page.getByRole('list', { name: 'Chemin des notions' });
+  await expect(notions).toContainText('Coffre d’or');
+  await expect(notions).toContainText('en or');
+  await expect(notions).toContainText('Coupe d’argent');
+  await expect(page.getByText(/À gagner|médaille visée|prochaine médaille/i)).toHaveCount(0);
+
+  await page.goto('/jouer/entrainement/maths?classe=5e');
+  const chapters = page.getByRole('list', { name: 'Chemin des chapitres' });
+  await expect(chapters).toContainText('Coupe d’argent');
+  await expect(chapters).toContainText('Grand coffre de bronze');
+  await expect(chapters).toContainText('Trophée de la matière');
+  await expect(chapters).toContainText('Titre de la matière');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test('Smartphone 360 px : le titre de matière le plus long passe à la ligne sans déborder', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'smartphone', 'largeur de téléphone');
+  await page.setViewportSize({ width: 360, height: 740 });
+  await signupFamily(page);
+  await createProfile(page, `Tit${Date.now() % 10000}`);
+  const rewards = [{ kind: 'matiere', target: 'sciences:6e', tier: 'argent' }];
+  await page.route('**/api/v1/profiles/*/mastery-rewards', (route) => route.fulfill({ json: rewards }));
+  await page.route('**/api/v1/profiles/*/mastery-rewards/claim', (route) =>
+    route.fulfill({ json: { rewards: [], chests: [] } }),
+  );
+  const title = 'Spécialiste en Sciences et technologie · 6e';
+  for (const url of ['/jouer/entrainement/sciences?classe=6e', '/progres']) {
+    await page.goto(url);
+    const shown = page.getByRole('region', { name: 'Mon titre' }).getByText(title);
+    await expect(shown).toBeVisible();
+    // Ni la page ni le titre ne dépassent l'écran, et aucun texte n'est coupé.
+    const box = (await shown.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+    expect(await shown.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  }
 });
 
 test('Mes progrès : trophées et badges visibles dès le départ', async ({ page }) => {

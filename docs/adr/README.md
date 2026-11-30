@@ -39,7 +39,7 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0026](0026-eleve-autonome.md)                   | Élève de moins de 15 ans : compte autonome sans donnée personnelle                            | Acceptée            |
 | [0027](0027-signalements-et-export.md)           | Signalements généraux, erreurs agrégées, anonymisation et export                              | Acceptée            |
 | [0028](0028-recommandation-parent.md)            | Recommandation de travail d'un parent à son enfant (une notion + un mot)                      | Remplacée (#94)     |
-| [0029](0029-epreuve-du-chapitre.md)              | Épreuve du chapitre : validation à 80 %, coffre « chapitre » et trophée (récompense unique)   | Acceptée            |
+| [0029](0029-epreuve-du-chapitre.md)              | Épreuve du chapitre : validation à 80 %, coffre « chapitre » et trophée (récompense unique)   | Remplacée par 0050  |
 | [0030](0030-arene-evaluation.md)                 | Arène d'évaluation : compétence = chapitre, moteur déterministe, bilans figés                 | Proposée            |
 | [0031](0031-matiere-sciences.md)                 | Matière unique « Sciences » : trois domaines, libellé selon la classe                         | Acceptée            |
 | [0032](0032-ouverture-de-compte-email-google.md) | Ouverture de compte : e-mail validé par lien ou Google                                        | Proposée            |
@@ -59,6 +59,7 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0047](0047-statistiques-d-usage.md)             | Statistiques d’usage : catégorie d’appareil et agrégats                                       | Acceptée            |
 | [0048](0048-defis-verrouilles.md)                | Défis débloqués par matière                                                                   | Acceptée            |
 | [0049](0049-rendez-vous-du-jour.md)              | Rendez-vous du jour : quêtes, coffre du jour, feu de la semaine                               | Acceptée            |
+| [0050](0050-coffres-de-chapitre.md)              | Coffres, coupes et titres de maîtrise ; fin de l’Épreuve du chapitre                          | Acceptée            |
 
 ## Modèle
 

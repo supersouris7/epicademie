@@ -1,8 +1,14 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Chest } from '@epicademie/shared';
-import { ChestReveal } from './ChestReveal.tsx';
+import { ChestCascade, ChestReveal } from './ChestReveal.tsx';
+
+const motionPreference = vi.hoisted(() => ({ reduce: false }));
+vi.mock('motion/react', async (original) => ({
+  ...(await original<typeof import('motion/react')>()),
+  useReducedMotion: () => motionPreference.reduce,
+}));
 
 const chest: Chest = { rarity: 'rare', items: { bouclier: 1 }, coins: 10, rubies: 0, hero: null };
 
@@ -39,5 +45,79 @@ describe('ChestReveal', () => {
     expect(screen.getByRole('button', { name: 'Continuer' })).toHaveFocus();
     await user.keyboard(' ');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('ChestCascade', () => {
+  afterEach(() => {
+    motionPreference.reduce = false;
+  });
+
+  const win = (n: number, extra: Partial<Chest> = {}): Chest => ({ ...chest, coins: n, ...extra });
+  /** 12 coffres : les 3 plus beaux au milieu de la liste, pour vérifier le choix. */
+  const twelve: Chest[] = [
+    win(1),
+    win(2),
+    win(100, { rarity: 'legendaire', medal: 'diamant', from: 'Fractions' }),
+    win(3),
+    win(80, { rarity: 'epique', medal: 'or', from: 'Calcul' }),
+    win(4, { hero: { id: 'lina', duplicate: false } }),
+    win(90, { rarity: 'epique', medal: 'or', grand: true, from: 'Maths' }),
+    ...[5, 6, 7, 8, 9].map((n) => win(n, { rubies: 1 })),
+  ];
+
+  const openAndContinue = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(screen.getByRole('button', { name: 'Ouvrir le coffre' }));
+    await user.click(screen.getByRole('button', { name: 'Continuer' }));
+  };
+
+  it('12 coffres : les 3 plus beaux en détail, puis « + 9 autres coffres » au butin cumulé', async () => {
+    const user = userEvent.setup();
+    render(<ChestCascade chests={twelve} />);
+    for (const [i, from] of ['Calcul', 'Maths', 'Fractions'].entries()) {
+      expect(screen.getAllByRole('dialog')).toHaveLength(1);
+      expect(screen.getByRole('dialog')).toHaveTextContent(`${from} · Coffre ${i + 1} sur 3`);
+      expect(screen.queryByRole('heading', { name: /autres coffres/ })).not.toBeInTheDocument();
+      expect(screen.queryAllByRole('button', { name: 'Tout ouvrir' })).toHaveLength(i === 0 ? 0 : 1);
+      await openAndContinue(user);
+    }
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const recap = screen.getByRole('heading', { name: '+ 9 autres coffres' }).closest('section');
+    expect(recap).toHaveTextContent('Bouclier +9');
+    expect(recap).toHaveTextContent('+45 pièces');
+    expect(recap).toHaveTextContent('+5 rubis');
+    expect(recap).toHaveTextContent('Nouvel Acad-Héros');
+  });
+
+  it('« Tout ouvrir » au 2e coffre : le reste est réuni dans le récapitulatif', async () => {
+    const user = userEvent.setup();
+    render(<ChestCascade chests={twelve} />);
+    await openAndContinue(user);
+    await user.click(screen.getByRole('button', { name: 'Tout ouvrir' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const recap = screen.getByRole('heading', { name: '+ 11 autres coffres' }).closest('section');
+    // 315 pièces en tout, dont les 80 du coffre vu en détail.
+    expect(recap).toHaveTextContent('+235 pièces');
+  });
+
+  it('5 coffres ou moins : tous en détail, « Tout ouvrir » dès le 2e', async () => {
+    const user = userEvent.setup();
+    render(<ChestCascade chests={[win(1), win(2)]} />);
+    expect(screen.queryByRole('button', { name: 'Tout ouvrir' })).not.toBeInTheDocument();
+    await openAndContinue(user);
+    await user.click(screen.getByRole('button', { name: 'Tout ouvrir' }));
+    expect(screen.getByRole('heading', { name: '+ 1 autre coffre' })).toBeInTheDocument();
+  });
+
+  it('réduire les animations : le butin est affiché d’emblée, sans flash ni chute', async () => {
+    motionPreference.reduce = true;
+    const user = userEvent.setup();
+    const { container } = render(<ChestCascade chests={twelve} />);
+    await user.click(screen.getByRole('button', { name: 'Ouvrir le coffre' }));
+    expect(screen.getByText('+80 pièces').style.opacity).not.toBe('0');
+    expect(container.querySelector('.bg-white')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Continuer' }));
+    await user.click(screen.getByRole('button', { name: 'Tout ouvrir' }));
+    expect(screen.getByRole('heading', { name: '+ 11 autres coffres' })).toBeInTheDocument();
   });
 });

@@ -16,7 +16,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   // C'est ici qu'on gagne son équipement (dès le choix de la matière).
   await expect(page.getByText('Entraîne-toi, gagne des médailles et des coffres !')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toBeVisible();
-  await expect(page.getByRole('note')).toContainText(/Chaque nouvelle médaille t’offre un coffre/);
+  await expect(page.getByRole('note')).toContainText(/Complète un chapitre pour gagner son coffre/);
   // On choisit sa matière : aucun raccourci au-dessus.
   await expect(page.getByRole('button', { name: /Surprends-moi|Révisions du jour/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
@@ -122,7 +122,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await expect(page.getByRole('button', { name: /Tables de multiplication/ })).toContainText('À renforcer');
 });
 
-test('Entraînement : une partie démarre en 3 touchers depuis l’accueil', async ({ page }) => {
+test('Entraînement : du menu à la série par le chemin, sans annonce de médaille', async ({ page }) => {
   await signupFamily(page);
   await page.getByPlaceholder('Ex. Léa').fill(`Trois${Date.now() % 10000}`);
   await page.getByRole('button', { name: 'Une fille' }).click();
@@ -130,13 +130,16 @@ test('Entraînement : une partie démarre en 3 touchers depuis l’accueil', asy
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
   await createFirstProfile(page);
   await page.getByRole('button', { name: /^Entraînement/ }).click();
-  await page.getByRole('button', { name: /Pour commencer/ }).click();
+  await expect(page.getByText(/Pour commencer|Aujourd’hui/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Maths', exact: true }).click();
+  await page.getByRole('button', { name: /^Calcul mental \d/ }).click();
+  await page.getByRole('button', { name: /Tables de multiplication/ }).click();
   // « C’est parti » reste à l’écran sans défiler.
   const go = page.getByRole('button', { name: 'C’est parti' });
   await expect(go).toBeInViewport({ ratio: 1 });
   await go.click();
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
-  await expect(page.getByText('Médaille visée : Diamant')).toBeVisible();
+  await expect(page.getByText(/Médaille visée|prochaine médaille|À gagner/)).toHaveCount(0);
 });
 
 test('outils : calculatrice, brouillon, tableau de conversion', async ({ page }) => {
@@ -151,9 +154,10 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
   // Toutes les classes du CM1 à la 3e ont leur programme : plus de message « arrive bientôt ».
   await expect(page.getByText(/arrive bientôt/)).toHaveCount(0);
 
-  // Aire du disque : Questy conseille la calculatrice ; elle remplace le pavé dans la zone d'outils.
+  // Aire du disque : la calculatrice (sans bulle de conseil) remplace le pavé dans la zone d'outils.
   await page.goto('/partie/entrainement/m5-espace/m5-disque');
-  await expect(page.getByText('Tu peux t’aider de la calculatrice.')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Calculatrice' })).toBeVisible();
+  await expect(page.getByText(/Tu peux t’aider|Je te conseille/)).toHaveCount(0);
   await page.getByRole('tab', { name: 'Calculatrice' }).click();
   const panel = page.getByRole('tabpanel');
   for (const k of ['Pi', '×', '2', '5', '=']) await panel.getByRole('button', { name: k, exact: true }).click();
@@ -228,7 +232,7 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
   await expect(page).toHaveURL(/\/jouer\/entrainement\/maths\/m4-relatifs/, { timeout: 10_000 });
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toHaveCount(0);
 
-  // Tables : brouillon disponible, pas de calculatrice ni de conseil.
+  // Tables : brouillon disponible, pas de calculatrice.
   await page.goto('/partie/entrainement/m5-calcul/m5-tables');
   await expect(page.getByRole('tab', { name: 'Brouillon' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Calculatrice' })).toHaveCount(0);
@@ -238,9 +242,10 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
   await page.goto('/partie/entrainement/m5-puissances/m5-puissances-expressions');
   await expect(page.getByRole('tab', { name: 'Calculatrice' })).toBeVisible();
 
-  // Priorités opératoires : le brouillon est conseillé.
+  // Priorités opératoires : l’onglet du brouillon, sans bulle de conseil.
   await page.goto('/partie/entrainement/m5-operations/m5-priorites');
-  await expect(page.getByText('Je te conseille de faire un brouillon pour cette question.')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Brouillon' })).toBeVisible();
+  await expect(page.getByText(/Tu peux t’aider|Je te conseille/)).toHaveCount(0);
 });
 
 test('Entraînement : l’ancienne adresse des révisions mène à l’Entraînement', async ({ page }) => {

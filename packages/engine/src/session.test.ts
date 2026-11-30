@@ -7,8 +7,6 @@ import {
   regularCount,
   startTraining,
   TRAINING_LENGTH,
-  EPREUVE_LENGTH,
-  epreuvePassed,
 } from './session.ts';
 import { newSkillState, type SkillState } from './srs.ts';
 
@@ -109,15 +107,5 @@ describe('niveaux 1 à 5', () => {
     for (let i = 0; i < 20; i++) s = recordAnswer(s, nextQuestion(s, none, today, { random: 0, seed: i }), true);
     for (let i = 0; i < 2; i++) s = recordAnswer(s, nextQuestion(s, none, today, { random: 0, seed: 99 + i }), false);
     expect(s.levels.a).toBe(4);
-  });
-});
-
-describe('épreuve du chapitre', () => {
-  it('réussie à 80 % ou plus, série complète seulement', () => {
-    expect(EPREUVE_LENGTH).toBe(10);
-    expect(epreuvePassed(8, 10)).toBe(true);
-    expect(epreuvePassed(10, 10)).toBe(true);
-    expect(epreuvePassed(7, 10)).toBe(false);
-    expect(epreuvePassed(4, 4)).toBe(false);
   });
 });

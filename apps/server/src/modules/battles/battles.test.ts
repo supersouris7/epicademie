@@ -9,7 +9,7 @@ import type {
   SessionSummary,
 } from '@epicademie/shared';
 import { eq } from 'drizzle-orm';
-import { attempts, inventory, profiles, sessions } from '../../db/schema.ts';
+import { attempts, inventory, profiles, sessions, skillStates } from '../../db/schema.ts';
 import { createTestApp, fixedRandom } from '../../testing/harness.ts';
 
 let t: Awaited<ReturnType<typeof createTestApp>>;
@@ -164,9 +164,16 @@ describe('combat de boss', () => {
     expect((await app.inject({ method: 'POST', url: `/api/v1/battles/${b.id}/finish` })).statusCode).toBe(409);
   });
 
-  it('objets : gagnés à l’entraînement (sans-faute), achetés en pièces, utilisés en combat', async () => {
-    // Série d'entraînement sans faute : les 4 coffres de médaille.
-    const chapter = chaptersOf('maths')[0];
+  it('objets : gagnés à l’entraînement (coffres de chapitre), achetés en pièces, utilisés en combat', async () => {
+    // Tout le chapitre au Diamant sauf les tables, jouées sans faute : les 4 coffres du chapitre.
+    const chapter = chaptersOf('maths').find((c) => c.id === 'm5-calcul');
+    await t.database.db
+      .insert(skillStates)
+      .values(
+        (chapter?.skills ?? [])
+          .filter((k) => k.id !== 'm5-tables')
+          .map((k) => ({ profileId, skillId: k.id, recent: [], bestSeries: 6 })),
+      );
     const s = await app.inject({
       method: 'POST',
       url: '/api/v1/sessions',

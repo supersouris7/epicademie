@@ -56,6 +56,9 @@ const Chapters = lazyScreen(async () => (await import('../features/training/Chap
 const Notions = lazyScreen(async () => (await import('../features/training/Notions.tsx')).Notions);
 const SkillIntro = lazyScreen(async () => (await import('../features/training/SkillIntro.tsx')).SkillIntro);
 const TrainingPlay = lazyScreen(async () => (await import('../features/training/TrainingPlay.tsx')).TrainingPlay);
+const ChapterRedirect = lazyScreen(
+  async () => (await import('../features/training/ChapterRedirect.tsx')).ChapterRedirect,
+);
 const BossChapters = lazyScreen(async () => (await import('../features/boss/BossChapters.tsx')).BossChapters);
 const BossPlay = lazyScreen(async () => (await import('../features/boss/BossPlay.tsx')).BossPlay);
 const Shop = lazyScreen(async () => (await import('../features/boss/Shop.tsx')).Shop);
@@ -250,6 +253,8 @@ export function GameApp() {
             />
             {/* Ancien mode retiré : les adresses gardées en favori mènent à l’Entraînement. */}
             <Route path="/partie/entrainement/revisions/*" element={<Navigate to="/jouer/entrainement" replace />} />
+            {/* Épreuve du chapitre retirée : son ancienne adresse mène au chapitre. */}
+            <Route path="/partie/entrainement/:chapterId/epreuve" element={<ChapterRedirect />} />
             <Route
               path="/partie/entrainement/:chapterId/:skillId"
               element={<WithProfile>{(p) => <TrainingPlay profile={p} />}</WithProfile>}

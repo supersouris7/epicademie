@@ -1,6 +1,7 @@
-import { generate } from '@epicademie/content';
+import { generate, getChapter } from '@epicademie/content';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Profile, SessionSummary } from '@epicademie/shared';
+import { skillStates } from '../../db/schema.ts';
 import { createTestApp, profileInput, sequenceRandom } from '../../testing/harness.ts';
 
 const avatar = { style: 'portrait', seed: '07' } as const;
@@ -187,7 +188,7 @@ describe('API profils', () => {
     expect(res.json<Profile>().hero).toBe('lina');
   });
 
-  it('série entièrement juste : un coffre (sans Acad-Héros : ils se choisissent librement)', async () => {
+  it('chapitre terminé au Diamant : coffre légendaire (sans Acad-Héros : ils se choisissent librement)', async () => {
     // Sans-faute : 4 coffres de médaille, le dernier au Diamant ; aucun héros à trouver.
     const lucky = await createTestApp({ random: sequenceRandom([0.99, 0, 0, 0, 0.1, 0]) });
     try {
@@ -207,6 +208,14 @@ describe('API profils', () => {
           },
         })
       ).json<{ id: string }>();
+      // Le reste du chapitre est déjà au Diamant.
+      await lucky.database.db
+        .insert(skillStates)
+        .values(
+          (getChapter('m5-calcul')?.skills ?? [])
+            .filter((k) => k.id !== 'm5-tables')
+            .map((k) => ({ profileId: p.id, skillId: k.id, recent: [], bestSeries: 6 })),
+        );
       // Série complète de calcul mental (5 questions), toutes justes du premier coup.
       for (let seed = 1; seed <= 5; seed++) {
         const q = generate('m5-tables', 1, seed);

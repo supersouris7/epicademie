@@ -31,15 +31,19 @@ export const ITEM_INFO: Record<ItemId, { readonly name: string; readonly effect:
 };
 
 /**
- * Coffre d'équipement : pour une nouvelle médaille de notion, après une victoire contre un boss,
+ * Coffre d'équipement : palier de chapitre ou de matière, victoire contre un boss,
  * un record de défi… Quatre raretés, de la moins à la plus précieuse.
  */
 export const CHEST_RARITIES = ['commun', 'rare', 'epique', 'legendaire'] as const;
 export type ChestRarity = (typeof CHEST_RARITIES)[number];
 export const ChestSchema = z.object({
   rarity: z.enum(CHEST_RARITIES),
-  /** Coffre de médaille de l'Entraînement : la médaille qu'il récompense. */
+  /** Coffre de chapitre ou de matière : son palier. */
   medal: z.enum(['bronze', 'argent', 'or', 'diamant']).optional(),
+  /** Grand coffre : celui d'une matière. */
+  grand: z.boolean().optional(),
+  /** Ce que le coffre récompense (titre du chapitre ou de la matière), affiché à son ouverture. */
+  from: z.string().optional(),
   items: PartialInventorySchema,
   coins: count,
   rubies: count,

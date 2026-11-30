@@ -52,16 +52,13 @@ describe('signaler une question', () => {
 });
 
 describe('notions en maintenance', () => {
-  it('affichées « en maintenance », non jouables, absentes de l’« Épreuve du chapitre »', async () => {
-    const { user } = renderApp('/jouer/entrainement/maths/m5-calcul', { disabled: ['m5-tables'] });
+  it('affichées « en maintenance », non jouables, hors du compte du coffre de chapitre', async () => {
+    renderApp('/jouer/entrainement/maths/m5-calcul', { disabled: ['m5-tables'] });
     const tables = await screen.findByRole('button', { name: /Tables de multiplication/ });
     await waitFor(() => expect(tables).toBeDisabled());
     expect(tables).toHaveTextContent('en maintenance');
-    // L'épreuve couvre les notions du chapitre sauf celle en maintenance.
-    const exam = screen.getByRole('button', { name: /Épreuve du chapitre/ });
-    await user.click(exam);
-    await screen.findByRole('progressbar', { name: 'Progression de la série' });
-    expect(getChapter('m5-calcul')?.skills.length).toBeGreaterThan(1);
+    const skills = getChapter('m5-calcul')?.skills.length ?? 0;
+    expect(await screen.findByText(`0/${skills - 1} en bronze`)).toBeInTheDocument();
   });
 });
 

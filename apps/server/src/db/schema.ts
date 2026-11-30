@@ -26,6 +26,7 @@ import type {
   AvatarConfig,
   BossMedal,
   ChestRarity,
+  MasteryKind,
   Feeling,
   CompetenceState,
   DeviceSystem,
@@ -246,7 +247,7 @@ export const sessions = pgTable(
     battle: jsonb('battle').$type<unknown>(),
     /** Rareté du coffre reçu à la fin de la partie (null : pas de coffre). */
     chest: text('chest').$type<ChestRarity>(),
-    /** Épreuve du chapitre (série mélangée de toutes ses notions, validée à 80 %). */
+    /** Épreuve du chapitre (mode retiré) : parties passées seulement. */
     epreuve: boolean('epreuve').notNull().default(false),
     /** « Je me sens capable ? » en fin de séance : 1 pas encore, 2 un peu, 3 oui (null : sans réponse). */
     feeling: smallint('feeling').$type<Feeling>(),
@@ -578,8 +579,8 @@ export const friendships = pgTable(
 );
 
 /**
- * Chapitres validés par l'Épreuve du chapitre (80 % ou plus) : une seule récompense (coffre et
- * trophée) par chapitre et par profil, garantie par la clé primaire. Supprimée avec le profil.
+ * Chapitres validés par l'ancienne Épreuve du chapitre (mode retiré, docs/adr/0050) : plus
+ * alimentée, les trophées déjà gagnés restent affichés. Supprimée avec le profil.
  */
 export const chapterRewards = pgTable(
   'chapter_rewards',
@@ -596,8 +597,8 @@ export const chapterRewards = pgTable(
 );
 
 /**
- * Médailles de notion déjà récompensées, tous modes (docs/adr/0044) : la clé primaire garantit
- * un seul coffre par médaille et par notion. Supprimée avec le profil.
+ * Médailles de notion gagnées, une ligne par notion et par palier (rendez-vous du jour, historique
+ * des anciens coffres de médaille). Supprimée avec le profil.
  */
 export const medalRewards = pgTable(
   'medal_rewards',
@@ -607,11 +608,33 @@ export const medalRewards = pgTable(
       .references(() => profiles.id, { onDelete: 'cascade' }),
     skillId: text('skill_id').notNull(),
     medal: text('medal').$type<BossMedal>().notNull(),
-    /** Partie qui a donné le coffre ; nul pour les médailles obtenues avant la table. */
+    /** Partie qui a gagné la médaille ; nul pour les médailles obtenues avant la table. */
     sessionId: uuid('session_id'),
     obtainedAt: timestamp('obtained_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.profileId, t.skillId, t.medal] })],
+);
+
+/**
+ * Paliers de chapitre et de matière gagnés (docs/adr/0050) : la clé primaire garantit un seul coffre
+ * par palier. `shownAt` nul : coffre pas encore montré au joueur. Supprimée avec le profil.
+ */
+export const masteryRewards = pgTable(
+  'mastery_rewards',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    kind: text('kind').$type<MasteryKind>().notNull(),
+    /** Chapitre, ou matière d'une classe (`maths:5e`). */
+    target: text('target').notNull(),
+    tier: text('tier').$type<BossMedal>().notNull(),
+    /** Coffre remis, relu par `ChestSchema`. */
+    chest: jsonb('chest').notNull(),
+    obtainedAt: timestamp('obtained_at', { withTimezone: true }).notNull().defaultNow(),
+    shownAt: timestamp('shown_at', { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.kind, t.target, t.tier] })],
 );
 
 /** Record personnel aux défis, en points, par matière et par classe (docs/adr/0042). */
@@ -685,6 +708,7 @@ export const idempotentRequests = pgTable(
 
 /** Toutes les tables, de la plus dépendante à la moins dépendante (remise à zéro des tests). */
 export const ALL_TABLES = [
+  'mastery_rewards',
   'subscriptions',
   'daily_quests',
   'duel_daily_rewards',

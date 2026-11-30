@@ -1,4 +1,11 @@
-import type { BossMedal, ChestRarity } from '@epicademie/shared';
+import type { BossMedal, ChestRarity, MasteryKind } from '@epicademie/shared';
+
+interface ChestContent {
+  readonly rarity: ChestRarity;
+  readonly items: number;
+  readonly coins: number;
+  readonly rubies: number;
+}
 
 /**
  * Paramètres d'équilibrage de l'économie, réunis ici (docs/adr/0019-economie.md) : un seul
@@ -22,21 +29,27 @@ export const ECONOMY = {
     bossUpgradeChance: 0.25,
   },
   /**
-   * Coffres de médaille (docs/adr/0044), quel que soit le mode où la médaille est atteinte : le
-   * Diamant vaut le coffre entier (32 pièces), les autres médailles ¼, ½ et ¾ (un objet = 20
-   * pièces, le prix d'un Indice). Chaque coffre n'est donné qu'une fois par médaille et par notion :
-   * 68 pièces et 1 objet au total, calibrés sur les gains des règles précédentes
-   * (`economy.test.ts`).
+   * Coffres de maîtrise (docs/adr/0050), chacun donné une seule fois : un par palier et par chapitre,
+   * et un grand coffre, plus riche, par palier et par matière d'une classe. Un chapitre entier vaut
+   * à peu près ce que ses notions rapportaient avec les règles précédentes (`economy.test.ts`).
    */
-  medalChest: {
-    content: {
-      bronze: { rarity: 'commun', items: 0, coins: 8 },
-      argent: { rarity: 'rare', items: 0, coins: 16 },
-      or: { rarity: 'epique', items: 1, coins: 4 },
-      diamant: { rarity: 'legendaire', items: 0, coins: 32 },
-    } satisfies Record<BossMedal, { rarity: ChestRarity; items: number; coins: number }>,
+  masteryChest: {
+    chapitre: {
+      bronze: { rarity: 'commun', items: 1, coins: 40, rubies: 0 },
+      argent: { rarity: 'rare', items: 1, coins: 60, rubies: 0 },
+      or: { rarity: 'epique', items: 1, coins: 70, rubies: 1 },
+      diamant: { rarity: 'legendaire', items: 2, coins: 90, rubies: 1 },
+    },
+    matiere: {
+      bronze: { rarity: 'commun', items: 2, coins: 150, rubies: 1 },
+      argent: { rarity: 'rare', items: 3, coins: 200, rubies: 2 },
+      or: { rarity: 'epique', items: 3, coins: 300, rubies: 3 },
+      diamant: { rarity: 'legendaire', items: 4, coins: 400, rubies: 4 },
+    },
     /** Diamant : une chance sur 4 d'un Acad-Héros qui manque, sinon des pièces en plus. */
-    diamondHero: { chance: 0.25, otherwiseCoins: 8 },
+    diamondHero: { chance: 0.25, otherwiseCoins: 10 },
+  } satisfies Record<MasteryKind, Record<BossMedal, ChestContent>> & {
+    diamondHero: { chance: number; otherwiseCoins: number };
   },
   /**
    * Coffre du jour (docs/adr/0049), une fois par jour quand les quêtes sont faites : des pièces,

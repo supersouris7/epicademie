@@ -4,7 +4,29 @@ import { request } from '../../shared/api/client.ts';
 import { LONG_FRESH_MS } from '../../shared/api/queryClient.ts';
 
 /** Appels au serveur pour l'entraînement : progression par notion, partie, réponses, bilan. */
-export { bossesKey, chapterTrophiesKey, journeyKey, skillsKey, useSkills } from '../../shared/api/queries.ts';
+export { bossesKey, journeyKey, skillsKey, useSkills } from '../../shared/api/queries.ts';
+
+export const masteryKey = (profileId: string) => ['mastery-rewards', profileId] as const;
+
+/** Paliers de chapitre et de matière gagnés, relus à chaque visite (une partie a pu en ajouter). */
+export const useMasteryRewards = (profileId: string) =>
+  useQuery({
+    queryKey: masteryKey(profileId),
+    queryFn: () => request(api.masteryRewards, { params: { id: profileId } }),
+    staleTime: 0,
+  });
+
+/** Coffres pas encore montrés : demandés une fois par visite (le serveur ne les redonne pas). */
+export const useMasteryClaim = (profileId: string) =>
+  useQuery({
+    queryKey: ['mastery-claim', profileId],
+    queryFn: () => request(api.claimMasteryRewards, { params: { id: profileId } }),
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
+  });
 
 export const startSession = (input: SessionCreate) => request(api.startSession, { body: input });
 

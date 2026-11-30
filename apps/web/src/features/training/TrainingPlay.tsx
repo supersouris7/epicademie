@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { getSkill, getOpenChapter } from '@epicademie/content';
 import { regularCount } from '@epicademie/engine';
@@ -16,29 +16,15 @@ import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
 import { ReportButton } from '../../shared/question/ReportButton.tsx';
 import { Results } from './TrainingResults.tsx';
 import { TrainingQuestion } from './TrainingQuestion.tsx';
-import { EPREUVE_SKILL } from './epreuve.ts';
 import { useTraining, type TrainingSetup } from './useTraining.ts';
 import { useTrainingHint } from './useTrainingHint.ts';
 import { HintButton } from '../../shared/question/HintAid.tsx';
-import { nextOnPath, rememberLastSkill, skillPath } from './path.ts';
-import { SeriesTrack } from './SeriesTrack.tsx';
-import { targetMedal } from './state.ts';
-
-/** Notions de la série à composer : Épreuve du chapitre ou notion choisie. */
-function useSeriesSkills(chapterId: string, skillId: string) {
-  const { data: disabled, isPending } = useDisabledSkills();
-  const skills = useMemo(() => {
-    const chapter = getOpenChapter(chapterId);
-    if (!chapter) return [];
-    // Épreuve du chapitre : toutes ses notions, sans celles en maintenance.
-    return skillId === EPREUVE_SKILL ? chapter.skills.map((s) => s.id).filter((id) => !disabled?.has(id)) : [skillId];
-  }, [chapterId, skillId, disabled]);
-  return { skills, pending: isPending };
-}
+import { nextOnPath, skillPath } from './path.ts';
+import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 
 /**
  * Partie d’Entraînement : 4 questions (5 en calcul de tête) + variantes, correction après chaque
- * réponse. `/partie/entrainement/<chapitre>/<notion | epreuve>`.
+ * réponse. `/partie/entrainement/<chapitre>/<notion>`.
  */
 export function TrainingPlay({ profile }: { readonly profile: Profile }) {
   const { chapterId = '', skillId = '' } = useParams();
@@ -47,25 +33,15 @@ export function TrainingPlay({ profile }: { readonly profile: Profile }) {
   const location = useLocation();
   const exitTo = `/jouer/entrainement/${chapter?.subject ?? 'maths'}/${chapterId}`;
   const { left } = useGameExit(exitTo);
-  const { skills, pending } = useSeriesSkills(chapterId, skillId);
+  const skills = useMemo(() => [skillId], [skillId]);
   // Partie déjà quittée, revenue par « précédent » : on ne la relance pas (redirection en cours).
   if (left) return null;
-  // La série se compose une fois la progression et les notions en maintenance connues.
-  if (isPending || !progress || pending) return <ScreenSkeleton />;
-  const valid =
-    chapter !== undefined && skills.length > 0 && skills.every((id) => chapter.skills.some((s) => s.id === id));
-  if (!valid) return <Navigate to="/jouer/entrainement" replace />;
+  // La série se compose une fois la progression connue.
+  if (isPending || !progress) return <ScreenSkeleton />;
+  if (!chapter?.skills.some((s) => s.id === skillId)) return <Navigate to="/jouer/entrainement" replace />;
   const states = new Map(progress.map((p) => [p.skillId, p]));
   return (
-    <Game
-      key={location.key}
-      profile={profile}
-      chapterId={chapterId}
-      skills={skills}
-      states={states}
-      exitTo={exitTo}
-      epreuve={skillId === EPREUVE_SKILL}
-    />
+    <Game key={location.key} profile={profile} chapterId={chapterId} skills={skills} states={states} exitTo={exitTo} />
   );
 }
 
@@ -83,13 +59,7 @@ function Game(setup: TrainingSetup) {
   const { state: s, ...act } = useTraining(setup, showToast);
   const hint = useTrainingHint(s, act.askHint);
   const { data: disabled } = useDisabledSkills();
-  // Série sur une seule notion du chemin (hors Épreuve).
-  const notion = !setup.epreuve ? setup.skills[0] : undefined;
-  // Médaille d'avant la partie : la progression relue après la fin ne doit pas la changer.
-  const [bestBefore] = useState(() => setup.states.get(notion ?? '')?.best ?? 0);
-  useEffect(() => {
-    if (notion) rememberLastSkill(profile.id, notion);
-  }, [notion, profile.id]);
+  const notion = setup.skills[0] ?? '';
 
   const pause = () => setPaused(true);
   // Sorties : la partie est remplacée dans l'historique (« précédent » ne la relance pas).
@@ -109,7 +79,8 @@ function Game(setup: TrainingSetup) {
     );
   }
 
-  if (s.summary)
+  if (s.summary) {
+    const next = nextOnPath(chapterId, notion, disabled ?? new Set());
     return (
       <Results
         profileId={profile.id}
@@ -119,19 +90,15 @@ function Game(setup: TrainingSetup) {
         gender={profile.gender}
         adult={profile.grade === 'adulte'}
         chapterId={chapterId}
-        epreuve={setup.epreuve === true}
-        path={
-          notion
-            ? {
-                found: { alone: s.marks.filter((m) => m === 'seul').length, total: s.training.length },
-                next: skillPath(nextOnPath(chapterId, notion, disabled ?? new Set())),
-              }
-            : undefined
-        }
+        path={{
+          found: { alone: s.marks.filter((m) => m === 'seul').length, total: s.training.length },
+          next: next && skillPath(next),
+        }}
         onExit={exit}
         onReplay={() => void navigate(location.pathname, { replace: true, state: { replay: Date.now() } })}
       />
     );
+  }
 
   const skill = s.current ? getSkill(s.current.plan.skillId) : undefined;
   return (
@@ -149,11 +116,12 @@ function Game(setup: TrainingSetup) {
       >
         <header className="flex min-h-14 shrink-0 items-center gap-3">
           <HeroBubble hero={profile.hero} face={s.hero.face} text={s.hero.text} nonce={s.hero.nonce} />
-          <SeriesTrack
-            marks={s.marks}
-            done={regularCount(s.training)}
-            length={s.training.length}
-            target={notion ? targetMedal(s, bestBefore) : undefined}
+          <ProgressBar
+            className="flex-1"
+            value={regularCount(s.training)}
+            max={s.training.length}
+            label="Progression de la série"
+            segments={s.training.length}
           />
         </header>
       </GameHud>
