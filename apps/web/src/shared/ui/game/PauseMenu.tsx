@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from '../ConfirmDialog.tsx';
+import { PASS_DELAY_MS } from './PassZone.tsx';
 
 /**
  * Menu Pause d'une partie en cours : reprendre, recommencer (si le mode le permet) ou quitter.
- * Quitter demande toujours une confirmation.
+ * Quitter demande toujours une confirmation, qui ignore les touchers des premiers instants.
+ * « Reprendre » a le focus à l'ouverture.
  */
 export function PauseMenu({
   message,
@@ -21,6 +23,14 @@ export function PauseMenu({
   readonly onRestart?: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
+  const ready = useRef(false);
+  useEffect(() => {
+    if (!confirming) return;
+    const t = window.setTimeout(() => {
+      ready.current = true;
+    }, PASS_DELAY_MS);
+    return () => window.clearTimeout(t);
+  }, [confirming]);
   return confirming ? (
     // Autre fenêtre (clé) : un double toucher ne confirme pas par mégarde.
     <ConfirmDialog
@@ -29,8 +39,9 @@ export function PauseMenu({
       message={message}
       confirm={quit}
       cancel="Reprendre"
-      onConfirm={onQuit}
-      onCancel={onResume}
+      focusCancel
+      onConfirm={() => ready.current && onQuit()}
+      onCancel={() => ready.current && onResume()}
     />
   ) : (
     <ConfirmDialog
@@ -40,6 +51,7 @@ export function PauseMenu({
       confirm={quit}
       mood="ok"
       cancel="Reprendre"
+      focusCancel
       extra={onRestart && { label: 'Recommencer', onClick: onRestart }}
       onConfirm={() => setConfirming(true)}
       onCancel={onResume}

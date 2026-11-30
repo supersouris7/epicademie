@@ -1,7 +1,6 @@
 import { BATTLE_MOBS, BOSS_LIVES, type HeroId } from '@epicademie/shared';
 import { BattleArena } from '../../../shared/battle/BattleArena.tsx';
 import { BattleBar } from '../../../shared/battle/BattleBar.tsx';
-import { QuipRow } from '../../../shared/battle/BattleScenes.tsx';
 import { GameButton } from '../../../shared/ui/game/GameButton.tsx';
 import { Questy } from '../../../shared/ui/mascot/Questy.tsx';
 import type { BossIdentity } from '../../../design/bosses.ts';
@@ -17,32 +16,29 @@ export interface StageProps {
   readonly arena: string;
 }
 
-/** HUD de combat (portraits, barres de vie, VS et manches) et répliques dessous. */
+/** HUD de combat : portraits, barres de vie, VS et manches. */
 export function BattleHud({ screen: s, hero, boss }: StageProps) {
   const battle = s.battle;
   const enemy = currentEnemy(boss, battle);
   const mobsDefeated = Math.min(battle?.mobsDefeated ?? 0, BATTLE_MOBS);
   return (
-    <>
-      <BattleBar
-        hero={hero}
-        face={s.heroFace}
-        hearts={battle?.hearts ?? 3}
-        maxHearts={battle?.maxHearts ?? 3}
-        shield={battle?.shield ?? false}
-        enemyName={enemy?.name ?? boss.name}
-        enemyImage={enemyHead(boss, battle, enemy, { boss: s.bossFace, mob: s.mobFace })}
-        enemyFilter={enemy?.filter}
-        enemyKey={enemy?.key ?? 'boss'}
-        bossLives={battle && onBoss(battle) ? battle.bossLives : null}
-        bossMax={BOSS_LIVES}
-        mobsLeft={BATTLE_MOBS - mobsDefeated}
-        mobsMax={BATTLE_MOBS}
-        shot={s.shot}
-        riposte={s.riposte}
-      />
-      <QuipRow hero={s.heroQuip} enemy={s.enemyQuip} />
-    </>
+    <BattleBar
+      hero={hero}
+      face={s.heroFace}
+      hearts={battle?.hearts ?? 3}
+      maxHearts={battle?.maxHearts ?? 3}
+      shield={battle?.shield ?? false}
+      enemyName={enemy?.name ?? boss.name}
+      enemyImage={enemyHead(boss, battle, enemy, { boss: s.bossFace, mob: s.mobFace })}
+      enemyFilter={enemy?.filter}
+      enemyKey={enemy?.key ?? 'boss'}
+      bossLives={battle && onBoss(battle) ? battle.bossLives : null}
+      bossMax={BOSS_LIVES}
+      mobsLeft={BATTLE_MOBS - mobsDefeated}
+      mobsMax={BATTLE_MOBS}
+      shot={s.shot}
+      riposte={s.riposte}
+    />
   );
 }
 

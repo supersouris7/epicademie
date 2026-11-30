@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { generate, type Question } from '@epicademie/content';
 import { renderApp } from '../../testing/renderApp.tsx';
+import { passDelay } from '../../testing/passDelay.ts';
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
@@ -50,6 +51,7 @@ describe('partie d’entraînement', () => {
     await user.click(screen.getByRole('button', { name: 'Pause' }));
     await user.click(screen.getByRole('button', { name: 'Quitter la série' }));
     const dialog = screen.getByRole('alertdialog', { name: 'Quitter la série ?' });
+    await passDelay();
     await user.click(within(dialog).getByRole('button', { name: 'Quitter la série' }));
     expect(await screen.findByRole('group', { name: 'Mon joueur' })).toBeInTheDocument();
     // La partie quittée est marquée pour cet onglet : les tests suivants repartent à neuf.

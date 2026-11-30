@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { api } from '@epicademie/shared';
 import { renderApp } from '../../testing/renderApp.tsx';
+import { passDelay } from '../../testing/passDelay.ts';
 import { evaluationHandlers, FAKE_EVALUATION_ID } from '../../testing/fakeEvaluation.ts';
 import type { FakeApi } from '../../testing/fakeApi.ts';
 
@@ -83,6 +84,7 @@ describe('Arène d’évaluation', () => {
     await user.click(screen.getByRole('button', { name: 'Quitter l’épreuve' }));
     const dialog = screen.getByRole('alertdialog', { name: 'Quitter l’épreuve ?' });
     expect(dialog).toHaveTextContent('gardée');
+    await passDelay();
     await user.click(within(dialog).getByRole('button', { name: 'Quitter l’épreuve' }));
     expect(await screen.findByRole('heading', { name: 'Défis' })).toBeInTheDocument();
     expect(server.calls.some((c) => c.path.endsWith('/finish'))).toBe(false);

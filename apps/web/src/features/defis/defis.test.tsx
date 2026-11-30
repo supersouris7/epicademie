@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeProfile } from '../../testing/fakeApi.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
+import { passDelay } from '../../testing/passDelay.ts';
 import * as sound from '../../shared/lib/sound.ts';
 import { PersonalRecord } from './DefiPlay.tsx';
 
@@ -15,6 +16,7 @@ const answer = async (user: ReturnType<typeof renderApp>['user'], digit: string)
 const quit = async (user: ReturnType<typeof renderApp>['user']) => {
   await user.click(await screen.findByRole('button', { name: 'Pause' }));
   await user.click(screen.getByRole('button', { name: 'Quitter le défi' }));
+  await passDelay();
   await user.click(screen.getByRole('button', { name: 'Quitter le défi' }));
 };
 

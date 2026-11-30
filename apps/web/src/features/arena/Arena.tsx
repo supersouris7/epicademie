@@ -197,7 +197,10 @@ function ArenaHud(p: {
   readonly onPause: () => void;
 }) {
   return (
-    <GameHud onPause={p.onPause} report={p.question && <ReportButton question={p.question} />}>
+    <GameHud
+      onPause={p.onPause}
+      report={p.question && <ReportButton question={p.question} notice="Le duel continue pendant que tu écris." />}
+    >
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {p.arena.players.map((player) => (
           <PlayerChip key={player.id} arena={p.arena} id={player.id} me={p.me} />

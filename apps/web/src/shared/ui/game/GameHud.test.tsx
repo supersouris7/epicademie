@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { GameHud } from './GameHud.tsx';
 import { HudBar } from './Hud.tsx';
 import { PauseMenu } from './PauseMenu.tsx';
+import { passDelay } from '../../../testing/passDelay.ts';
 
 const names = (root: HTMLElement) =>
   within(root)
@@ -40,9 +41,17 @@ describe('HUD commun des parties', () => {
     const user = userEvent.setup();
     render(<PauseMenu message="Perdu." quit="Quitter la partie" onQuit={onQuit} onResume={onResume} />);
     expect(names(screen.getByRole('alertdialog', { name: 'Pause' }))).toEqual(['Reprendre', 'Quitter la partie']);
+    expect(screen.getByRole('button', { name: 'Reprendre' })).toHaveFocus();
     await user.click(screen.getByRole('button', { name: 'Quitter la partie' }));
     expect(onQuit).not.toHaveBeenCalled();
     const confirm = screen.getByRole('alertdialog', { name: 'Quitter la partie ?' });
+    expect(within(confirm).getByRole('button', { name: 'Reprendre' })).toHaveFocus();
+    // Double toucher : les premiers instants sont ignorés.
+    await user.click(within(confirm).getByRole('button', { name: 'Quitter la partie' }));
+    await user.click(within(confirm).getByRole('button', { name: 'Reprendre' }));
+    expect(onQuit).not.toHaveBeenCalled();
+    expect(onResume).not.toHaveBeenCalled();
+    await passDelay();
     await user.click(within(confirm).getByRole('button', { name: 'Reprendre' }));
     expect(onResume).toHaveBeenCalledOnce();
     await user.click(within(confirm).getByRole('button', { name: 'Quitter la partie' }));

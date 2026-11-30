@@ -4,10 +4,24 @@ import { expect, type Page } from '@playwright/test';
 export async function quitFromPause(page: Page, quit: string): Promise<void> {
   await page.getByRole('button', { name: 'Pause' }).click();
   await page.getByRole('alertdialog', { name: 'Pause' }).getByRole('button', { name: quit }).click();
+  await page.waitForTimeout(700); // anti double-toucher
   await page
     .getByRole('alertdialog', { name: `${quit} ?` })
     .getByRole('button', { name: quit })
     .click();
+}
+
+/** Les répliques de combat s'affichent sous le HUD : ni ses boutons ni les objets ne sont couverts. */
+export async function expectQuipsUnderHud(page: Page): Promise<void> {
+  const quips = page.locator('[data-quips] > div');
+  await expect(quips.first()).toBeVisible();
+  const frame = (await page.locator('[data-hud]').boundingBox())!;
+  // Elles glissent à leur place en arrivant : on attend la position finale.
+  for (const quip of await quips.all()) {
+    await expect
+      .poll(async () => (await quip.boundingBox())?.y ?? 0)
+      .toBeGreaterThanOrEqual(frame.y + frame.height - 1);
+  }
 }
 
 /**
