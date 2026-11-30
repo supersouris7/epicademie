@@ -19,6 +19,7 @@ export const toProfile = (row: ProfileRow): Profile => ({
   gender: row.gender,
   birthDate: row.birthDate,
   hero: row.hero,
+  heroChosen: row.heroChosen,
   grade: row.grade,
   xp: row.xp,
   coins: row.coins,
@@ -95,7 +96,10 @@ export function profilesRepo(db: Executor) {
       return row;
     },
 
-    async update(id: string, patch: ProfileUpdate): Promise<ProfileRow | undefined> {
+    async update(
+      id: string,
+      patch: ProfileUpdate & { readonly heroChosen?: boolean },
+    ): Promise<ProfileRow | undefined> {
       const [row] = await db.update(profiles).set(patch).where(eq(profiles.id, id)).returning();
       return row;
     },

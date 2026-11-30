@@ -195,6 +195,8 @@ export const profiles = pgTable(
     gender: text('gender').$type<Gender>(),
     birthDate: date('birth_date', { mode: 'string' }),
     hero: text('hero').$type<HeroId>().notNull().default('alex'),
+    /** Héros choisi par le joueur (au moins une fois) : sinon le Mode Histoire propose le choix. */
+    heroChosen: boolean('hero_chosen').notNull().default(false),
     grade: text('grade').$type<Grade>(),
     xp: integer('xp').notNull().default(0),
     coins: integer('coins').notNull().default(0),

@@ -14,6 +14,7 @@ const people = ['lea', 'tom', 'ines'].map((name, i): Profile => ({
   gender: 'fille',
   birthDate: i === 2 ? '2010-01-01' : '2014-03-09',
   hero: 'alex',
+  heroChosen: true,
   grade: '5e',
   xp: 0,
   coins: 0,

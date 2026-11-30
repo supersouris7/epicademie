@@ -96,6 +96,7 @@ export function makeProfile(over: Partial<Profile> = {}): Profile {
     gender: 'fille',
     birthDate: '2014-03-09',
     hero: 'lina',
+    heroChosen: true,
     grade: '5e',
     xp: 120,
     coins: 40,
@@ -105,6 +106,16 @@ export function makeProfile(over: Partial<Profile> = {}): Profile {
     createdAt: '2026-11-01T10:00:00.000Z',
     ...over,
   };
+}
+
+/** Profil créé : rien de gagné, héros pas encore choisi (comme le serveur). */
+const newProfile = (body: unknown, id: string): Profile =>
+  makeProfile({ ...(body as Partial<Profile>), heroChosen: false, id, xp: 0, coins: 0, rubies: 0 });
+
+/** Profil modifié : envoyer un héros, c'est l'avoir choisi. */
+function patchedProfile(before: Profile, body: unknown): Profile {
+  const patch = body as Partial<Profile>;
+  return { ...before, ...patch, ...(patch.hero && { heroChosen: true }) };
 }
 
 interface Battle {
@@ -822,12 +833,12 @@ export function createFakeApi(options: FakeApiOptions = {}) {
     getProfile: ({ params }) => profile(params.id),
     createProfile: ({ body }) => {
       requireParent();
-      const p = makeProfile({ ...(body as Partial<Profile>), id: uuid(), xp: 0, coins: 0, rubies: 0 });
+      const p = newProfile(body, uuid());
       profiles.set(p.id, p);
       return p;
     },
     updateProfile: ({ params, body }) => {
-      const p = { ...profile(params.id), ...(body as Partial<Profile>) };
+      const p = patchedProfile(profile(params.id), body);
       profiles.set(p.id, p);
       return p;
     },

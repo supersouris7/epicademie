@@ -1,5 +1,5 @@
 {
-  "id": "39ef10fe-5412-4668-ae81-81529a75e4ea",
+  "id": "fe7c194a-def6-4555-a160-e71e39581d9b",
   "prevId": "d4600767-c143-4b1c-ab2f-5576344c1896",
   "version": "7",
   "dialect": "postgresql",
@@ -2145,86 +2145,6 @@
       },
       "isRLSEnabled": false
     },
-    "public.mastery_rewards": {
-      "name": "mastery_rewards",
-      "schema": "",
-      "columns": {
-        "profile_id": {
-          "name": "profile_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "target": {
-          "name": "target",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "tier": {
-          "name": "tier",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "chest": {
-          "name": "chest",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "obtained_at": {
-          "name": "obtained_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "shown_at": {
-          "name": "shown_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "mastery_rewards_profile_id_profiles_id_fk": {
-          "name": "mastery_rewards_profile_id_profiles_id_fk",
-          "tableFrom": "mastery_rewards",
-          "tableTo": "profiles",
-          "columnsFrom": [
-            "profile_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "mastery_rewards_profile_id_kind_target_tier_pk": {
-          "name": "mastery_rewards_profile_id_kind_target_tier_pk",
-          "columns": [
-            "profile_id",
-            "kind",
-            "target",
-            "tier"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.medal_rewards": {
       "name": "medal_rewards",
       "schema": "",
@@ -2473,6 +2393,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'alex'"
+        },
+        "hero_chosen": {
+          "name": "hero_chosen",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "grade": {
           "name": "grade",

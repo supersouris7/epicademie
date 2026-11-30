@@ -15,7 +15,7 @@ React 19, Vite, Tailwind 4, motion (animations), React Query (données serveur),
 | `hub`      | menu principal, choix du mode et de la matière, modes multijoueur                                                                                                           |
 | `daily`    | carte du jour de l’accueil : quêtes, coffre du jour, feu de la semaine                                                                                                      |
 | `training` | chapitres, notions, partie d'entraînement et bilan                                                                                                                          |
-| `boss`     | chapitres de boss, combat, Empereur du Savoir, boutique                                                                                                                     |
+| `boss`     | chapitres de boss, combat, choix du héros, Empereur du Savoir, boutique                                                                                                     |
 | `arena`    | arène multijoueur (salon, tour par tour)                                                                                                                                    |
 | `realtime` | connexion temps réel, joueurs connectés, notifications, messages                                                                                                            |
 | `progress` | progression par notion, médailles, reliques                                                                                                                                 |
