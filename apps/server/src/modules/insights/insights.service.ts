@@ -1,4 +1,5 @@
-import { and, count, desc, eq, gt, gte, isNotNull, or, sql, sum } from 'drizzle-orm';
+import { and, count, desc, eq, gt, gte, isNotNull, or, sql, sum, type SQL } from 'drizzle-orm';
+import { getChapterOfSkill } from '@epicademie/content';
 import {
   OFFERS,
   REPORT_STATUSES,
@@ -9,6 +10,7 @@ import {
   type Anomaly,
   type SubjectId,
   type WeakSkillStat,
+  REVIEW_CHAPTER,
 } from '@epicademie/shared';
 import type { Db } from '../../db/client.ts';
 import type { Clock } from '../../core/clock.ts';
@@ -30,7 +32,7 @@ import {
 
 /** Seuils des anomalies, volontairement larges : on signale l'impossible, pas l'excellent. */
 export const ANOMALY_THRESHOLDS = {
-  /** Une série rapporte au plus ≈ 110 pièces (XP + coffre épique + doublon de héros). */
+  /** Pièces enregistrées sur la partie, hors coffres (aucune à l'Entraînement). */
   sessionCoins: 300,
   seriesPerDay: 40,
   /** Réponses en moins de 1,5 s : au moins 60 % sur au moins 20 réponses en 7 jours. */
@@ -50,6 +52,28 @@ function addDays(day: string, delta: number): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + delta * DAY_MS).toISOString().slice(0, 10);
 }
 
+/**
+ * Réponses par matière. Révisions toutes matières : la partie n'en annonce qu'une, la notion dit
+ * la bonne.
+ */
+async function answersBySubject(db: Db, filter: SQL | undefined) {
+  const reviewed = sql<
+    string | null
+  >`case when ${sessions.chapterId} = ${sql.raw(`'${REVIEW_CHAPTER}'`)} then ${attempts.skillId} end`;
+  const rows = await db
+    .select({ subject: sessions.subject, skillId: reviewed, answers: count() })
+    .from(attempts)
+    .innerJoin(sessions, eq(sessions.id, attempts.sessionId))
+    .where(filter)
+    .groupBy(sessions.subject, reviewed);
+  const totals = new Map<string, number>();
+  for (const r of rows) {
+    const subject = getChapterOfSkill(r.skillId ?? '')?.subject ?? r.subject;
+    totals.set(subject, (totals.get(subject) ?? 0) + r.answers);
+  }
+  return [...totals].map(([subject, answers]) => ({ subject, answers }));
+}
+
 export function createInsightsService({ db, clock }: { db: Db; clock: Clock }) {
   const since = (days: number) => new Date(clock.now().getTime() - days * DAY_MS);
   const num = (v: unknown) => Number(v ?? 0);
@@ -63,12 +87,7 @@ export function createInsightsService({ db, clock }: { db: Db; clock: Clock }) {
       })
       .from(attempts)
       .where(firstIndividual);
-    const bySubject = await db
-      .select({ subject: sessions.subject, answers: count() })
-      .from(attempts)
-      .innerJoin(sessions, eq(sessions.id, attempts.sessionId))
-      .where(firstIndividual)
-      .groupBy(sessions.subject);
+    const bySubject = await answersBySubject(db, firstIndividual);
     return { answers: num(tot?.answers), autonomous: num(tot?.autonomous), bySubject };
   }
 

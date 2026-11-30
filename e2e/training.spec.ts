@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { openAnswer } from './answer.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
+import { quitFromPause } from './hudChecks.ts';
 
 test('Entraînement : série complète de tables, correction, leçon et résultats', async ({ page }) => {
   test.setTimeout(60_000); // série complète : 5 questions + variantes
@@ -13,7 +15,10 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await page.getByRole('button', { name: /Entraînement/ }).click();
   // C'est ici qu'on gagne son équipement (dès le choix de la matière).
   await expect(page.getByText('Entraîne-toi, gagne des médailles et des coffres !')).toBeVisible();
-  await expect(page.getByRole('note')).toContainText(/Une série sans faute t’offre un coffre/);
+  await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toBeVisible();
+  await expect(page.getByRole('note')).toContainText(/Chaque nouvelle médaille t’offre un coffre/);
+  // On choisit sa matière : aucun raccourci au-dessus.
+  await expect(page.getByRole('button', { name: /Surprends-moi|Révisions du jour/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await expect(page.getByRole('heading', { name: /Entraînement · Maths/ })).toBeVisible();
   // On peut s'entraîner sur le programme d'une autre classe ; la sienne (5e) est cochée par défaut.
@@ -26,19 +31,26 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   // Nouveau joueur : l'appli propose par où commencer.
   await page.getByRole('button', { name: /Je te propose · par où commencer Calcul mental/ }).click();
   await page.getByRole('button', { name: /Tables de multiplication/ }).click();
+  // La fiche « Le truc à retenir » et son exemple, passables d’un toucher.
+  await expect(page.getByRole('region', { name: 'Un exemple' })).toBeVisible();
+  await page.getByRole('button', { name: 'C’est parti' }).click();
 
   // 1re réponse fausse : Questy donne un indice et on réessaie la même question.
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
-  // Aide à tout moment, sans coût : explication complète puis retour à la même question.
-  await page.getByRole('button', { name: 'Explique-moi' }).click();
-  await page.getByRole('dialog', { name: 'Explication complète' }).getByRole('button', { name: 'J’essaie' }).click();
+  // L'aide passe par l'objet Indice du sac (kit de départ) ; l'explication ne vient qu'après la réponse.
+  await expect(page.getByRole('button', { name: 'Utiliser un Indice, il t’en reste 5' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Explique-moi' })).toHaveCount(0);
   const wrong = async () => {
+    await expect(page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ })).toBeVisible();
+    await openAnswer(page);
     await page.getByRole('button', { name: 'Moins' }).click();
     await page.getByRole('button', { name: '1', exact: true }).click();
     await page.getByRole('button', { name: 'OK' }).click();
   };
   await wrong();
   await expect(page.getByText(/Essaie encore !/)).toBeVisible();
+  // La bulle de Questy couvre le pavé : un toucher la ferme.
+  await page.getByRole('button', { name: 'Fermer', exact: true }).click();
   // 2e erreur : explication de Questy, bulle par bulle, et mémo à la demande.
   await wrong();
   const explanation = page.getByRole('region', { name: 'Explication de Questy' });
@@ -60,13 +72,13 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
     const json = (await res.json()) as Record<string, unknown>;
     await route.fulfill({
       response: res,
-      json: { ...json, chest: { rarity: 'rare', items: { bouclier: 1 }, coins: 10, rubies: 0 } },
+      json: { ...json, chests: [{ rarity: 'rare', items: { bouclier: 1 }, coins: 10, rubies: 0, hero: null }] },
     });
   });
 
   // On répond « −1 » (toujours faux) jusqu'à la fin de la série : 5 questions + 3 variantes au plus.
-  // Touche de validation : « OK », ou « ? » tant que rien n'est saisi.
-  const ok = page.getByRole('button', { name: /^(OK|Je ne sais pas : un indice)$/ });
+  // Question en attente : la touche « OK », ou le champ de réponse replié (téléphone).
+  const ok = page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ });
   const next = page.getByRole('button', { name: /^Suivant|^Continuer$|^Oui, j’essaie$/ });
   const end = page.getByText(/On s’accroche/);
   for (let i = 0; i < 80; i++) {
@@ -75,6 +87,8 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
     if (await ok.isVisible()) {
       await wrong();
       await expect(next.or(page.getByText(/Essaie encore !/))).toBeVisible();
+      const close = page.getByRole('button', { name: 'Fermer', exact: true });
+      if (await close.isVisible()) await close.click();
       continue;
     }
     const last = /Continuer|essaie/.test((await next.textContent()) ?? '');
@@ -90,8 +104,6 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await opened.getByRole('button', { name: 'Continuer' }).click();
   await expect(opened).toHaveCount(0);
   await expect(page.getByText(/On s’accroche/)).toBeVisible();
-  await expect(page.getByText('0/5')).toBeVisible();
-  await expect(page.getByText(/réessaie dès/)).toBeVisible();
   // Écran suivant : récapitulatif des erreurs avec la bonne réponse.
   await page.getByRole('button', { name: 'Suite' }).click();
   await expect(page.getByText(/Pas encore réussies \(\d+\)/)).toBeVisible();
@@ -104,9 +116,27 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await some.click();
   await expect(feeling.getByRole('status')).toHaveText('Merci, c’est noté !');
 
-  // La notion apparaît « à revoir » demain : pas encore échue aujourd'hui, mais évaluée.
-  await page.getByRole('button', { name: 'Autre notion' }).click();
+  // De retour sur le chemin, la notion est évaluée.
+  await expect(page.getByRole('button', { name: 'Notion suivante' })).toBeVisible();
+  await page.getByRole('button', { name: 'Mon chemin' }).click();
   await expect(page.getByRole('button', { name: /Tables de multiplication/ })).toContainText('À renforcer');
+});
+
+test('Entraînement : une partie démarre en 3 touchers depuis l’accueil', async ({ page }) => {
+  await signupFamily(page);
+  await page.getByPlaceholder('Ex. Léa').fill(`Trois${Date.now() % 10000}`);
+  await page.getByRole('button', { name: 'Une fille' }).click();
+  await page.getByLabel('Date de naissance').fill('2014-03-09');
+  await page.getByRole('button', { name: 'Oui', exact: true }).click();
+  await createFirstProfile(page);
+  await page.getByRole('button', { name: /^Entraînement/ }).click();
+  await page.getByRole('button', { name: /Pour commencer/ }).click();
+  // « C’est parti » reste à l’écran sans défiler.
+  const go = page.getByRole('button', { name: 'C’est parti' });
+  await expect(go).toBeInViewport({ ratio: 1 });
+  await go.click();
+  await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
+  await expect(page.getByText('Médaille visée : Diamant')).toBeVisible();
 });
 
 test('outils : calculatrice, brouillon, tableau de conversion', async ({ page }) => {
@@ -129,9 +159,10 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
   for (const k of ['Pi', '×', '2', '5', '=']) await panel.getByRole('button', { name: k, exact: true }).click();
   await expect(panel).toContainText('78,539816');
   await page.getByRole('button', { name: 'Envoyer 78,539816 dans ma réponse' }).click();
+  // La réponse s'ouvre avec la valeur envoyée, OK prêt (tous les appareils).
   await expect(page.getByRole('tab', { name: 'Répondre' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByLabel('Ta réponse')).toHaveText('78,539816');
-  await expect(page.getByRole('button', { name: /^(OK|Je ne sais pas : un indice)$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'OK' })).toBeVisible();
 
   // Brouillon : on dessine, on change d'onglet, le dessin est conservé.
   await page.getByRole('tab', { name: 'Brouillon' }).click();
@@ -166,18 +197,18 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
   await expect(page.getByRole('button', { name: 'Case 4' })).toHaveText('2');
   await page.getByRole('button', { name: 'Envoyer 2 dans ma réponse' }).click();
   await expect(page.getByLabel('Ta réponse')).toHaveText('2');
+  await expect(page.getByRole('button', { name: 'OK', exact: true })).toBeEnabled();
 
   // Pause aux couleurs de l'appli.
-  // Pause : même bouton qu'au combat, menu Reprendre / Quitter.
+  // Pause : même bouton qu'au combat, menu Reprendre / Quitter (confirmé).
   await page.getByRole('button', { name: 'Pause' }).click();
   await expect(page.getByRole('alertdialog', { name: 'Pause' })).toContainText('cette série ne sera pas comptée');
   await page.getByRole('button', { name: 'Reprendre' }).click();
-  await page.getByRole('button', { name: 'Pause' }).click();
-  await page.getByRole('button', { name: 'Quitter la série' }).click();
+  await quitFromPause(page, 'Quitter la série');
   await expect(page).toHaveURL(/\/hub$/);
 
   // Parcours dans l'appli : « précédent » pendant la série demande confirmation ;
-  // après « Quitter », « précédent » ramène à la liste des notions, pas dans la partie.
+  // après « Quitter », « précédent » ramène à la fiche de la notion, pas dans la partie.
   await page.getByRole('button', { name: /^Entraînement/ }).click();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await page.getByRole('button', { name: /^Multiplier et diviser des relatifs \d/ }).click();
@@ -185,13 +216,13 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
     .getByRole('button', { name: /Produit de deux relatifs|Multiplier/ })
     .first()
     .click();
+  await page.getByRole('button', { name: 'C’est parti' }).click();
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('alertdialog', { name: 'Pause' })).toBeVisible();
   await page.getByRole('button', { name: 'Reprendre' }).click();
   await expect(page.getByRole('alertdialog', { name: 'Pause' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Pause' }).click();
-  await page.getByRole('button', { name: 'Quitter la série' }).click();
+  await quitFromPause(page, 'Quitter la série');
   await expect(page).toHaveURL(/\/hub$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/jouer\/entrainement\/maths\/m4-relatifs/, { timeout: 10_000 });
@@ -210,4 +241,18 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
   // Priorités opératoires : le brouillon est conseillé.
   await page.goto('/partie/entrainement/m5-operations/m5-priorites');
   await expect(page.getByText('Je te conseille de faire un brouillon pour cette question.')).toBeVisible();
+});
+
+test('Entraînement : l’ancienne adresse des révisions mène à l’Entraînement', async ({ page }) => {
+  await signupFamily(page);
+  await page.getByPlaceholder('Ex. Léa').fill(`Ancien${Date.now() % 10000}`);
+  await page.getByRole('button', { name: 'Une fille' }).click();
+  await page.getByLabel('Date de naissance').fill('2014-03-09');
+  await page.getByRole('button', { name: 'Oui', exact: true }).click();
+  await createFirstProfile(page);
+  await expect(page.getByRole('button', { name: /^Entraînement/ })).toBeVisible();
+  await page.goto('/partie/entrainement/revisions/toutes');
+  await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toBeVisible();
+  await expect(page).toHaveURL(/\/jouer\/entrainement$/);
+  await expect(page.getByText(/à revoir|(?<!\p{L})révision/iu)).toHaveCount(0);
 });

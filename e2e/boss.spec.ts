@@ -1,7 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fmt, generate, type Question } from '../packages/content/src/index.ts';
 import type { BattleAnswerResult, BattleView } from '../packages/shared/src/index.ts';
+import { openAnswer } from './answer.ts';
+import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
+import { chooseHero, skipEmperor } from './heroSelect.ts';
 
 type Answer = { kind: 'choice'; index: number } | { kind: 'number'; text: string };
 
@@ -24,21 +27,11 @@ async function answer(page: Page, view: BattleView, right: boolean) {
   if (r.kind === 'choice') {
     await main.getByRole('tabpanel').getByRole('button').nth(r.index).click();
   } else {
+    await openAnswer(page);
     await page.keyboard.type(r.text.replace('−', '-'));
     await page.keyboard.press('Enter');
   }
   return ((await (await sent).json()) as BattleAnswerResult).battle;
-}
-
-/** L'Empereur du Savoir se présente (une fois par jour) à l'entrée du Mode Histoire : deux touchers. */
-async function skipEmperor(page: Page) {
-  const emperor = page.getByRole('dialog', { name: 'L’Empereur du Savoir' });
-  await expect(emperor).toBeVisible();
-  for (let k = 0; k < 2 && (await emperor.isVisible()); k++) {
-    await page.waitForTimeout(700); // anti double-toucher
-    await emperor.getByRole('button', { name: 'Passer' }).click();
-  }
-  await expect(emperor).toHaveCount(0);
 }
 
 test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', async ({ page }) => {
@@ -52,6 +45,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await createFirstProfile(page);
 
   await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await chooseHero(page);
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   // Gros plan du boss de la matière qui provoque, puis choix du chapitre.
@@ -79,9 +73,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await expect(page.getByRole('status', { name: /^Sorcier π : .*relatifs/ })).toBeVisible();
   // Échange de vannes : boss, héros, boss, héros.
   await expect(page.getByTestId('battle-intro').getByRole('status')).toHaveCount(4, { timeout: 10_000 });
-  await page.getByRole('button', { name: 'Passer' }).waitFor();
-  await page.waitForTimeout(700); // anti double-toucher
-  await page.getByRole('button', { name: 'Passer' }).click();
+  await skipDialogue(page);
   // Bandeau : mobs restants en barre segmentée, comme des vies.
   await expect(page.getByRole('progressbar', { name: 'Mobs restants' })).toBeVisible({ timeout: 5000 });
   await expect(page.getByRole('img', { name: '3 cœurs sur 3' })).toBeVisible();
@@ -117,13 +109,12 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
       sawRage = true;
     }
     if (view.mobsDefeated === 4 && !sawBoss) {
-      // Arrivée du boss en grand : Questy félicite, sans bouton, un toucher passe.
+      // Arrivée du boss en grand : Questy félicite, sans bouton ni message, un toucher passe.
       const arrival = page.getByTestId('boss-arrival');
       await expect(arrival.getByRole('status')).toHaveCount(3, { timeout: 8000 }); // boss, héros, Questy
       await expect(arrival).not.toContainText('3 vies');
-      await expect(arrival.getByText('Touche l’écran pour continuer')).toBeVisible({ timeout: 8000 });
-      await page.waitForTimeout(700); // anti double-toucher (le texte est dans le DOM dès l'arrivée)
-      await arrival.getByRole('button', { name: 'Passer' }).click();
+      await expect(arrival).not.toContainText('Touche l’écran');
+      await arrival.getByRole('button', { name: 'Passer' }).click(); // tout est dit : le combat reprend
       await expect(page.getByRole('progressbar', { name: /Vies de/ })).toBeVisible();
       sawBoss = true;
     }
@@ -172,6 +163,7 @@ test('Défaite : 5 secondes pour recommencer, puis l’entraînement', async ({ 
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
   await createFirstProfile(page);
   await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await chooseHero(page);
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   const provoke = page.getByRole('dialog', { name: /te provoque/ });
@@ -186,9 +178,7 @@ test('Défaite : 5 secondes pour recommencer, puis l’entraînement', async ({ 
     .getByRole('button', { name: 'Combattre' })
     .click();
   let view = (await (await started).json()) as BattleView;
-  await page.getByRole('button', { name: 'Passer' }).waitFor();
-  await page.waitForTimeout(700); // anti double-toucher
-  await page.getByRole('button', { name: 'Passer' }).click();
+  await skipDialogue(page);
   while (view.status === 'fighting') {
     view = await answer(page, view, false);
     await page.getByRole('button', { name: /^(Continuer|Voir le résultat)$/ }).click();

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ChestSchema } from './items.ts';
 import { MODE_IDS } from './modes.ts';
-import { SubjectInputSchema } from './subjects.ts';
+import { SUBJECT_IDS, SubjectInputSchema } from './subjects.ts';
 
 /** Contrats de l'entraînement (parties hors boss) : création, réponses, bilan, progression. */
 
@@ -30,6 +30,12 @@ export const ResponseSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('unknown') }),
 ]);
 
+/** Borne d'un score de défi (record repris de l'appareil). */
+export const MAX_DEFI_POINTS = 1_000_000;
+
+/** « Chapitre » des anciennes séries de révision (historique) : notions de plusieurs chapitres, voire matières. */
+export const REVIEW_CHAPTER = 'revisions';
+
 export const SessionCreateSchema = z.object({
   profileId: z.uuid(),
   mode: z.enum(MODE_IDS),
@@ -39,10 +45,20 @@ export const SessionCreateSchema = z.object({
   skillId: ContentIdSchema.nullable(),
   /** Épreuve du chapitre : série mélangée de toutes ses notions (mode entraînement, skillId null). */
   epreuve: z.boolean().optional(),
+  /**
+   * Défis : record resté sur l'appareil, point de départ du record tenu par le serveur (il ne
+   * peut que le relever).
+   */
+  localBest: z.number().int().nonnegative().max(MAX_DEFI_POINTS).optional(),
 });
 export type SessionCreate = z.infer<typeof SessionCreateSchema>;
 
-export const SessionCreatedSchema = z.object({ id: z.uuid() });
+export const SessionCreatedSchema = z.object({
+  id: z.uuid(),
+  /** Objets Indice dans le sac au début de la partie. */
+  hints: z.number().int().nonnegative(),
+});
+export type SessionCreated = z.infer<typeof SessionCreatedSchema>;
 
 export const AnswerSubmitSchema = z.object({
   skillId: ContentIdSchema,
@@ -57,10 +73,28 @@ export const AnswerSubmitSchema = z.object({
    * l'indice (enregistré comme « réussite avec aide », sans XP ; compte pour la médaille d'or).
    */
   attempt: z.union([z.literal(1), z.literal(2)]).default(1),
-  /** L'élève a demandé un indice ou l'explication avant de répondre : jamais une erreur, pas de Diamant. */
-  helped: z.boolean().default(false),
 });
 export type AnswerSubmit = z.infer<typeof AnswerSubmitSchema>;
+
+/** Objet Indice utilisé avant de répondre à cette question (consommé par le serveur). */
+export const HintRequestSchema = z.object({
+  skillId: ContentIdSchema,
+  level: LevelSchema,
+  seed: z.number().int().nonnegative(),
+  /**
+   * 1 : l'indice ; 2 : l'indice renforcé. Redemander un rang déjà pris ne consomme rien (double
+   * appui, réseau qui renvoie).
+   */
+  rank: z.union([z.literal(1), z.literal(2)]).default(1),
+});
+export type HintRequest = z.infer<typeof HintRequestSchema>;
+
+/** `remaining` : objets Indice restant dans le sac ; `level` : indices pris pour la question. */
+export const HintResultSchema = z.object({
+  remaining: z.number().int().nonnegative(),
+  level: z.number().int().min(1).max(2),
+});
+export type HintResult = z.infer<typeof HintResultSchema>;
 
 export const ConfusedSchema = z.object({ skillId: ContentIdSchema });
 
@@ -128,6 +162,24 @@ export type EpreuveResult = z.infer<typeof EpreuveResultSchema>;
 export const ChapterTrophySchema = z.object({ chapterId: z.string(), obtainedAt: z.iso.datetime() });
 export type ChapterTrophy = z.infer<typeof ChapterTrophySchema>;
 
+/** Record personnel d'un défi (par matière et par classe), tenu par le serveur. */
+export const DefiRecordSchema = z.object({
+  mode: z.enum(['chrono', 'survie']),
+  subject: z.enum(SUBJECT_IDS),
+  grade: z.string(),
+  points: z.number().int().nonnegative(),
+});
+export type DefiRecord = z.infer<typeof DefiRecordSchema>;
+
+/** Issue d'un défi : points comptés par le serveur et record personnel. */
+export const DefiResultSchema = z.object({
+  points: z.number().int().nonnegative(),
+  /** Record avant cette partie (0 : aucun). */
+  previousBest: z.number().int().nonnegative(),
+  record: z.boolean(),
+});
+export type DefiResult = z.infer<typeof DefiResultSchema>;
+
 export const SessionSummarySchema = z.object({
   regular: Tally,
   variants: Tally,
@@ -138,9 +190,16 @@ export const SessionSummarySchema = z.object({
   levelBefore: z.number().int().positive(),
   levelAfter: z.number().int().positive(),
   skills: z.array(SessionSkillSummarySchema).readonly(),
-  /** Coffre d'équipement tiré au hasard (plus probable avec un bon score), ou null. */
+  /**
+   * Plus beau coffre gagné, ou null : il récompense une progression (nouvelle médaille, nouveau
+   * record de défi, épreuve réussie pour la première fois).
+   */
   chest: ChestSchema.nullable(),
+  /** Tous les coffres gagnés, le plus beau en dernier (égal à `chest`) : un par médaille nouvelle. */
+  chests: z.array(ChestSchema).readonly(),
   /** Présent seulement pour une Épreuve du chapitre. */
   epreuve: EpreuveResultSchema.optional(),
+  /** Présent seulement pour un défi (Contre-la-montre, Survie). */
+  defi: DefiResultSchema.optional(),
 });
 export type SessionSummary = z.infer<typeof SessionSummarySchema>;

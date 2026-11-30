@@ -29,7 +29,6 @@ import { GradeTabs } from '../../shared/ui/GradeTabs.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { SkillRadar } from '../../shared/ui/game/SkillRadar.tsx';
-import { localToday } from '../../shared/lib/dates.ts';
 import { useGradeChoice } from '../../shared/lib/grades.ts';
 import { masteryOf } from '../../shared/lib/progress.ts';
 import { useEntrance } from '../../shared/lib/entrance.ts';
@@ -209,10 +208,10 @@ function MedalLegend() {
     <div className="text-muted text-sm font-bold">
       <p>Ta médaille sur une notion, c’est ta meilleure série :</p>
       <ul className="list-disc pl-5" aria-label="Légende des médailles">
-        <li>Diamant : tout réussi du premier coup, sans indice ni explication</li>
-        <li>Or : tout réussi, avec de l’aide (notion acquise)</li>
-        <li>Argent : il te reste 1 question à réussir</li>
-        <li>Bronze : il t’en reste 2</li>
+        <li>Diamant : tout trouvé seul, du premier coup</li>
+        <li>Or : tout trouvé, presque sans aide (notion acquise)</li>
+        <li>Argent : presque tout trouvé, ou trouvé avec de l’aide</li>
+        <li>Bronze : il reste deux questions à trouver</li>
       </ul>
       <p>Une médaille gagnée reste à toi.</p>
     </div>
@@ -237,16 +236,11 @@ export function SubjectProgress({ profile }: { readonly profile: Profile }) {
       return n;
     });
   const states = new Map((data ?? []).map((s) => [s.skillId, s]));
-  const today = localToday();
   const { grade, grades, own, setGrade } = useGradeChoice(profile, subject);
   const chapters = chaptersOf(subject, grade);
   const allIds = chapters.flatMap((c) => c.skills.map((s) => s.id));
   const total = countMedals(allIds, states);
   const domains = (Object.keys(DOMAINS) as DomainId[]).filter((d) => chapters.some((c) => c.domain === d));
-  const due = allIds.filter((id) => {
-    const st = states.get(id);
-    return st?.due != null && st.due <= today;
-  }).length;
   const name = subjectLabel(subject, grade);
 
   return (
@@ -259,9 +253,6 @@ export function SubjectProgress({ profile }: { readonly profile: Profile }) {
           </p>
           <MedalCounts counts={total} />
         </div>
-        {due > 0 && (
-          <span className="bg-danger font-display rounded-full px-3 py-1 text-lg text-white">{due} à revoir</span>
-        )}
       </section>
       <MedalLegend />
       <GradeTabs grades={grades} value={grade} own={own} onChange={setGrade} />
@@ -324,7 +315,6 @@ export function SubjectProgress({ profile }: { readonly profile: Profile }) {
                       const st = states.get(s.id);
                       const m = medal(st);
                       const mastery = masteryOf(st, profile.gender);
-                      const isDue = st?.due != null && st.due <= today;
                       return (
                         <li key={s.id}>
                           <button
@@ -334,9 +324,6 @@ export function SubjectProgress({ profile }: { readonly profile: Profile }) {
                           >
                             <MedalBadge medal={m} size={30} label={MEDAL_LABELS[m]} />
                             <span className="min-w-0 flex-1 font-bold">{s.title}</span>
-                            {isDue && (
-                              <span className="bg-danger rounded-full px-2 text-xs font-bold text-white">à revoir</span>
-                            )}
                             <span className="hidden text-xs font-bold sm:inline" style={{ color: mastery.color }}>
                               {mastery.label}
                             </span>

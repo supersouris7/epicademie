@@ -60,13 +60,10 @@ describe('profils', () => {
     expect(screen.getByText(/joindre le serveur/)).toBeInTheDocument();
   });
 
-  it('mon héros : Alex et Lina débloqués dès le début, on peut changer', async () => {
+  it('ancienne adresse « Mon héros » : redirigée vers le Mode Histoire', async () => {
     renderApp('/heros');
-    expect(await screen.findByRole('heading', { name: 'Mon héros' })).toBeInTheDocument();
-    expect(await screen.findByRole('radio', { name: /Lina/ })).toBeChecked();
-    expect(screen.getByRole('radio', { name: /Alex/ })).not.toBeChecked();
-    // Plus de « collection » : un simple choix entre les héros.
-    expect(screen.getByRole('heading', { name: 'Choisis ton héros' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Sélectionner un héros' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Mon héros' })).not.toBeInTheDocument();
   });
 });
 
@@ -78,7 +75,7 @@ describe('accueil et choix du jeu', () => {
     await user.click(screen.getByRole('button', { name: /Entraînement/ }));
     // Même présentation que le Mode Histoire : accroche sur la bannière, encart d'information, plus de Questy.
     expect(await screen.findByText('Entraîne-toi, gagne des médailles et des coffres !')).toBeInTheDocument();
-    expect(screen.getByRole('note')).toHaveTextContent(/Une série sans faute t’offre un coffre/);
+    expect(screen.getByRole('note')).toHaveTextContent(/Chaque nouvelle médaille t’offre un coffre/);
     expect(screen.getByRole('button', { name: /Notions acquises en Maths|Maths/ })).toBeInTheDocument();
   });
 
@@ -169,9 +166,20 @@ describe('suivi et réglages', () => {
     await waitFor(() => expect(server.calls.some((c) => c.method === 'PATCH')).toBe(true));
   });
 
-  it('à propos', async () => {
+  it('à propos : statistiques d’usage expliquées (finalité, traceurs, durée, opposition)', async () => {
     renderApp('/a-propos');
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+    const text = screen.getByText('Statistiques d’usage').closest('p');
+    for (const part of [
+      /uniquement pour améliorer le service/,
+      /Aucun cookie, aucune empreinte d’appareil, et rien n’est transmis à un tiers/,
+      /sous forme de totaux/,
+      /13 mois/,
+      /Espace parent > Réglages > Statistiques d’usage/,
+      /déjà notées sur les parties passées sont effacées/,
+    ]) {
+      expect(text).toHaveTextContent(part);
+    }
   });
 
   it('adresse inconnue : retour à l’accueil', async () => {

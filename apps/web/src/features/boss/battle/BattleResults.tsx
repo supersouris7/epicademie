@@ -10,7 +10,7 @@ import { ChestReveal } from '../../../shared/ui/game/ChestReveal.tsx';
 import { RecapScreen } from '../../training/index.ts';
 import { GameButton } from '../../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../../shared/ui/game/GameIcon.tsx';
-import { RewardBadge } from '../../../shared/ui/game/RewardBadge.tsx';
+import { GainBadges } from '../../../shared/ui/game/RewardBadge.tsx';
 import { QuestyPose } from '../../../shared/ui/mascot/QuestyPose.tsx';
 import { characterSrc } from '../../../design/assets.ts';
 import { HeroFace } from '../../../shared/battle/HeroFace.tsx';
@@ -85,6 +85,36 @@ function BattleRecap({
         Accueil
       </GameButton>
     </RecapScreen>
+  );
+}
+
+/** Bilan de combat : dégâts infligés, coups critiques et plus longue série. */
+export function BattleStats({ summary }: { readonly summary: BattleSummary }) {
+  const stats = [
+    { label: 'Dégâts', value: String(summary.damage) },
+    { label: '★ Critiques', value: String(summary.criticals) },
+    { label: '🔥 Combo max', value: summary.maxCombo > 0 ? `×${summary.maxCombo}` : '—' },
+  ];
+  return (
+    <dl aria-label="Bilan du combat" className="cartoon bg-surface grid grid-cols-3 gap-2 p-3 text-center">
+      {stats.map((s) => (
+        <div key={s.label} className="flex flex-col-reverse justify-end">
+          <dt className="text-muted text-sm font-bold sm:text-base">{s.label}</dt>
+          <dd className="font-display text-3xl tabular-nums sm:text-4xl">{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Coffre d'une médaille nouvelle ou meilleure (de sa rareté) ; victoire sans mieux : un mot positif. */
+function BattleChest({ summary }: { readonly summary: BattleSummary }) {
+  if (summary.chest) return <ChestReveal chest={summary.chest} />;
+  if (!summary.won) return null;
+  return (
+    <p className="cartoon bg-surface-2 p-3 text-center font-bold">
+      Déjà maîtrisé ! Défie un autre boss pour gagner un coffre.
+    </p>
   );
 }
 
@@ -175,10 +205,9 @@ export function BattleResults({
         </motion.section>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        <RewardBadge tone="gold" icon="icons-resources-xp" value={`+${summary.xpGained}`} label="XP" />
-        <RewardBadge icon="icons-resources-coin" value={`+${summary.coinsGained}`} label="pièces" />
-      </div>
+      <BattleStats summary={summary} />
+
+      <GainBadges xp={summary.xpGained} coins={summary.coinsGained} />
 
       {summary.firstWin && (
         <motion.section
@@ -195,8 +224,7 @@ export function BattleResults({
         </motion.section>
       )}
 
-      {/* Coffre de victoire, de la rareté de la médaille (parfois mieux). */}
-      {summary.chest && <ChestReveal chest={summary.chest} />}
+      <BattleChest summary={summary} />
 
       {summary.levelAfter > summary.levelBefore && (
         <div className="cartoon bevel bg-accent font-display text-toon p-4 text-center text-3xl">

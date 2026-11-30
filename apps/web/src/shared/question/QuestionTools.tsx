@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { gradeOfSkill, type Advice, type Question, type Response, type Skill } from '@epicademie/content';
 import { MathText } from './MathText.tsx';
 import { Figure } from './figures/Figure.tsx';
@@ -10,7 +10,9 @@ import { conversionNeeded, emptyConversion, unitsIn, type ConversionKind, type C
 import { AnswerInput } from './AnswerInput.tsx';
 import { PlayDock, type DockTab } from './PlayDock.tsx';
 import { toolTabs } from './tools.ts';
-import { ConfirmDialog } from '../ui/ConfirmDialog.tsx';
+import { useHelpConfirm } from './useHelpConfirm.tsx';
+import { usePhonePortrait } from './usePhonePortrait.ts';
+import { usesPad } from './entry.ts';
 
 const NO_UNITS: ReadonlySet<string> = new Set();
 
@@ -34,14 +36,16 @@ interface QuestionToolsProps {
   readonly attempt?: number;
   readonly picked: { x: number; y: number } | null;
   readonly onSubmit: (r: Response) => void;
-  /** Rien de saisi : le bouton OK devient « ? » (indice ; « je ne sais pas » à l'évaluation). */
+  /** Rien de saisi : le bouton OK devient « ? », « je ne sais pas » (évaluation seulement). */
   readonly onUnknown?: () => void;
   /** Message à confirmer avant le « ? » ; absent : l'aide est donnée tout de suite. */
   readonly unknownWarning?: string;
+  /** Bulle de Questy (objet Indice, équipé dans le HUD), posée sur la zone de réponse. */
+  readonly bubble?: ReactNode;
 }
 
 /**
- * Zone « Répondre » (pavé, clavier ou choix) et outils d'une question : calculatrice, brouillon (agrandissable en pleine page),
+ * Zone « Répondre » (pavé, champ de texte ou choix) et outils d'une question : calculatrice, brouillon (agrandissable en pleine page),
  * tableau de conversion. À monter avec une `key` propre à la question pour repartir de zéro.
  */
 export function QuestionTools({
@@ -54,10 +58,13 @@ export function QuestionTools({
   onSubmit,
   onUnknown,
   unknownWarning,
+  bubble,
 }: QuestionToolsProps) {
   // « ? » : confirmation seulement quand il consomme ou change quelque chose.
   const help = useHelpConfirm(onUnknown, unknownWarning);
-  const [tab, setTab] = useState<DockTab>('reponse');
+  const unknown = help.ask;
+  // null : l'onglet par défaut (la réponse ; sur téléphone, rien d'ouvert).
+  const [tab, setTab] = useState<DockTab | null>(null);
   const [opened, setOpened] = useState<ReadonlySet<DockTab>>(new Set());
   const [bigDraft, setBigDraft] = useState(false);
   const [strokes, setStrokes] = useState<readonly Stroke[]>([]);
@@ -69,14 +76,14 @@ export function QuestionTools({
   const [seenAttempt, setSeenAttempt] = useState(attempt);
   if (attempt !== seenAttempt) {
     setSeenAttempt(attempt);
-    setTab('reponse');
+    setTab(null);
     setFill(null);
   }
 
-  const tabs = toolTabs(question, skill);
-  const activeTab = tabs.includes(tab) ? tab : 'reponse';
+  const dock = useDockTabs(toolTabs(question, skill), usesPad(question.answer), tab);
   const selectTab = (t: DockTab) => {
-    setTab(t);
+    // Sur téléphone, retoucher l'icône de l'outil ouvert le referme.
+    setTab(dock.phone && dock.active === t ? null : t);
     setOpened((o) => new Set(o).add(t));
   };
   const kind = tableKind(question);
@@ -84,19 +91,25 @@ export function QuestionTools({
     question.answer.kind === 'number'
       ? (value: string) => {
           setFill({ value, nonce: Date.now() });
+          // La réponse s'ouvre avec la valeur : il ne reste qu'à toucher OK.
           setTab('reponse');
         }
       : undefined;
+  // Le brouillon et les outils occupent la hauteur utile sur téléphone, où la zone suit son contenu.
+  const sized = (t: DockTab, child: ReactNode) =>
+    dock.phone ? <div className={`flex min-h-0 flex-col ${PHONE_TOOL_HEIGHT[t]}`}>{child}</div> : child;
 
   return (
     <>
       <PlayDock
-        tabs={tabs}
-        active={activeTab}
-        glow={advice && tabs.includes(advice) && !opened.has(advice) ? advice : undefined}
+        tabs={dock.bar}
+        active={dock.active}
+        glow={advice && dock.bar.includes(advice) && !opened.has(advice) ? advice : undefined}
         onSelect={selectTab}
+        overlay={bubble}
+        overlayInFlow={dock.phone && dock.active === null}
       >
-        <div className={activeTab === 'reponse' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
+        <div className={answerClass(question, dock)}>
           <AnswerInput
             key={`${fill?.nonce ?? 0}-${attempt}`}
             excluded={excluded}
@@ -105,29 +118,38 @@ export function QuestionTools({
             onSubmit={onSubmit}
             picked={picked}
             initialText={fill?.value}
-            onUnknown={help.ask}
+            onUnknown={unknown}
+            compact={dock.phone && dock.active !== null}
+            onExpand={dock.collapsed ? () => selectTab('reponse') : undefined}
           />
           {/* Sur ordinateur (souris) : rappel que le clavier marche aussi. */}
           <p className="text-muted mt-1 hidden shrink-0 text-center text-xs font-bold [@media(pointer:fine)]:block">
-            {keyboardTip(question)}
+            {keyboardTip(question, unknown !== undefined)}
           </p>
         </div>
-        {activeTab === 'calculatrice' && (
-          <Calculator state={calc} onChange={setCalc} grade={gradeOfSkill(question.skillId)} onUse={sendToAnswer} />
-        )}
-        {activeTab === 'brouillon' && !bigDraft && (
-          <Brouillon strokes={strokes} onChange={setStrokes} onToggleExpand={() => setBigDraft(true)} />
-        )}
-        {activeTab === 'conversion' && (
-          <ConversionTable
-            kind={kind}
-            state={conv ?? emptyConversion(kind)}
-            onChange={setConv}
-            // Au-delà du niveau 1, repérer les unités fait partie de l’exercice.
-            highlight={question.level === 1 ? unitsIn(question.prompt) : NO_UNITS}
-            onUse={sendToAnswer}
-          />
-        )}
+        {dock.active === 'calculatrice' &&
+          sized(
+            'calculatrice',
+            <Calculator state={calc} onChange={setCalc} grade={gradeOfSkill(question.skillId)} onUse={sendToAnswer} />,
+          )}
+        {dock.active === 'brouillon' &&
+          !bigDraft &&
+          sized(
+            'brouillon',
+            <Brouillon strokes={strokes} onChange={setStrokes} onToggleExpand={() => setBigDraft(true)} />,
+          )}
+        {dock.active === 'conversion' &&
+          sized(
+            'conversion',
+            <ConversionTable
+              kind={kind}
+              state={conv ?? emptyConversion(kind)}
+              onChange={setConv}
+              // Au-delà du niveau 1, repérer les unités fait partie de l’exercice.
+              highlight={question.level === 1 ? unitsIn(question.prompt) : NO_UNITS}
+              onUse={sendToAnswer}
+            />,
+          )}
       </PlayDock>
       {help.dialog}
       {/* Brouillon pleine page : l'énoncé reste en haut, la feuille prend tout le reste. */}
@@ -142,6 +164,43 @@ export function QuestionTools({
       )}
     </>
   );
+}
+
+/** Hauteur d'un outil ouvert sur téléphone (il se réduit si la place manque). */
+const PHONE_TOOL_HEIGHT: Record<DockTab, string> = {
+  reponse: '',
+  calculatrice: 'h-[clamp(340px,45dvh,440px)]',
+  brouillon: 'h-[clamp(300px,42dvh,520px)]',
+  conversion: 'h-[clamp(300px,46dvh,420px)]',
+};
+
+/**
+ * Barre et onglet ouvert. Ailleurs que sur téléphone, la réponse est ouverte par défaut. Sur
+ * téléphone, rien n'est ouvert au repos et « Réponse » n'existe que pour une réponse au pavé ; le
+ * champ de texte, comme les choix, reste affiché.
+ */
+function useDockTabs(tabs: readonly DockTab[], typed: boolean, tab: DockTab | null) {
+  const phone = usePhonePortrait();
+  if (!phone) {
+    const active = tab && tabs.includes(tab) ? tab : 'reponse';
+    return { phone, typed, active, bar: tabs.length > 1 ? tabs : [], collapsed: false };
+  }
+  const bar = typed ? tabs : tabs.filter((t) => t !== 'reponse');
+  const active = tab && bar.includes(tab) ? tab : null;
+  return { phone, typed, active, bar, collapsed: typed && active === null };
+}
+
+/** Place de la réponse : un pavé est caché quand un outil le remplace ; choix et champ de texte restent visibles. */
+function answerClass({ answer }: Question, dock: ReturnType<typeof useDockTabs>): string {
+  if (!dock.phone) return dock.active === 'reponse' ? 'flex min-h-0 flex-1 flex-col' : 'hidden';
+  if (dock.typed) {
+    if (dock.active === null) return 'flex shrink-0 flex-col';
+    if (dock.active !== 'reponse') return 'hidden';
+    const height = answer.kind === 'fraction' ? 'h-[clamp(376px,48dvh,440px)]' : 'h-[clamp(300px,44dvh,400px)]';
+    return `flex min-h-0 flex-col ${height}`;
+  }
+  // Un outil ouvert : les choix gardent leur place, les réponses longues défilent.
+  return dock.active === null ? 'flex min-h-0 flex-col' : 'mb-1.5 flex max-h-[24dvh] shrink-0 flex-col overflow-y-auto';
 }
 
 /** Tableau de conversion à proposer : celui de l'unité demandée, sinon celui des unités de l'énoncé. */
@@ -183,7 +242,7 @@ function BigDraft({
 }
 
 /** Rappel du clavier physique, selon le type de réponse. */
-function keyboardTip(question: Question): string {
+function keyboardTip(question: Question, canAsk: boolean): string {
   switch (question.answer.kind) {
     case 'choice':
       return 'Au clavier : 1, 2, 3… (ou A, B, C…) pour choisir.';
@@ -194,45 +253,6 @@ function keyboardTip(question: Question): string {
     case 'zone':
       return 'Au clavier : flèches pour passer d’une zone à l’autre, Entrée pour choisir, Entrée encore pour valider.';
     default:
-      return 'Au clavier : tape ta réponse puis Entrée (« ? » pour un indice).';
+      return `Au clavier : tape ta réponse puis Entrée${canAsk ? ' (« ? » : je ne sais pas)' : ''}.`;
   }
-}
-
-/** « ? » avec confirmation : `ask` ouvre la fenêtre, `dialog` est à afficher. */
-function useHelpConfirm(onUnknown: (() => void) | undefined, message: string | undefined) {
-  const [asking, setAsking] = useState(false);
-  return {
-    ask: onUnknown && message !== undefined ? () => setAsking(true) : onUnknown,
-    dialog:
-      asking && onUnknown && message !== undefined ? (
-        <UnknownConfirm
-          message={message}
-          onConfirm={() => {
-            setAsking(false);
-            onUnknown();
-          }}
-          onCancel={() => setAsking(false)}
-        />
-      ) : null,
-  };
-}
-
-/** Confirmation du « ? » : ce qu'il va faire (objet Indice, attaque moins forte…). */
-function UnknownConfirm(p: {
-  readonly message: string;
-  readonly onConfirm: () => void;
-  readonly onCancel: () => void;
-}) {
-  return (
-    <ConfirmDialog
-      title="Besoin d’aide ?"
-      message={p.message}
-      confirm="Oui, aide-moi"
-      cancel="Je cherche encore"
-      mood="ok"
-      positive
-      onConfirm={p.onConfirm}
-      onCancel={p.onCancel}
-    />
-  );
 }

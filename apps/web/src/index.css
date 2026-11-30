@@ -10,6 +10,10 @@
 @custom-variant land (@media (orientation: landscape) and (min-width: 900px));
 /* Écran coupé en deux colonnes (outils sur le côté) dès qu'il y a la place en largeur, téléphone couché compris. */
 @custom-variant side (@media (orientation: landscape) and (min-width: 640px));
+/* Téléphone tenu droit : la place manque en hauteur. */
+@custom-variant phone (@media (orientation: portrait) and (max-width: 640px));
+/* Clavier de l'appareil ouvert sur un champ de réponse (voir useDeviceKeyboard). */
+@custom-variant typing (html[data-typing] &);
 
 @theme inline {
   --color-bg: var(--bg);
@@ -43,6 +47,18 @@
   --radius-game-sm: var(--radius-sm);
   --radius-game: var(--radius-md);
   --radius-game-lg: var(--radius-lg);
+  /* Aucun libellé sous 14 px. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+}
+
+/* Grand écran (ordinateur, télévision) : tout ce qui est en rem grandit d'environ 1,3 (textes dès 18 px). */
+@media (min-width: 1600px) and (min-height: 850px) {
+  :root {
+    font-size: 21px;
+    /* Le texte plus grand laisse moins de hauteur au dessin. */
+    --figure-max: 26dvh;
+  }
 }
 
 html,
@@ -102,6 +118,39 @@ button {
     --figure-max: 20dvh;
     --arena-h: 22dvh;
   }
+}
+/* Téléphone : la figure grandit au repos et se réduit quand un outil est ouvert. */
+@media (orientation: portrait) and (max-width: 640px) {
+  main:has([data-dock='rest']) {
+    --figure-max: 34dvh;
+  }
+  main:has([data-dock='rest'] [role='tabpanel'] button:nth-of-type(3)):has([data-figure]) {
+    --figure-max: 24dvh;
+  }
+  main:has([data-dock='open']) {
+    --figure-max: 12dvh;
+  }
+  /* Outil ouvert : la figure se réduit à la place restante plutôt que d'être coupée. */
+  main:has([data-dock='open']) [data-figure] {
+    min-height: 64px;
+  }
+}
+/* Clavier de l'appareil ouvert : l'écran de partie tient dans la hauteur visible, figure et scène réduites. */
+html[data-typing] .h-dvh:has([data-native-answer]) {
+  position: relative;
+  top: var(--visible-top);
+  height: var(--visible-height);
+}
+html[data-typing] main {
+  --figure-max: calc(var(--visible-height) * 0.18);
+}
+@media (orientation: portrait) and (max-width: 640px) {
+  html[data-typing] main h1 {
+    font-size: 1.25rem;
+  }
+}
+html[data-typing] {
+  --arena-h: calc(var(--visible-height) * 0.18);
 }
 @media (max-height: 500px) {
   :root {

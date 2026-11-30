@@ -1,8 +1,17 @@
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { toStage, type SkillState } from '@epicademie/engine';
-import type { AnswerSubmit, ModeId, SkillProgress, SubjectId } from '@epicademie/shared';
+import type { AnswerSubmit, BossMedal, DefiRecord, ModeId, SkillProgress, SubjectId } from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
-import { attempts, chapterRewards, sessions, skillStates, type SkillStateRow } from '../../db/schema.ts';
+import {
+  attempts,
+  chapterRewards,
+  defiRecords,
+  medalRewards,
+  sessions,
+  skillStates,
+  type SkillStateRow,
+} from '../../db/schema.ts';
+import type { DeviceCategory } from '../usage/index.ts';
 
 /** Accès aux parties, réponses et états de répétition espacée. */
 
@@ -27,9 +36,11 @@ export interface NewSession {
   readonly epreuve?: boolean;
   /** État d'un combat de boss, déjà mis au format stocké par le module « combats ». */
   readonly battle?: unknown;
+  /** Catégorie d'appareil (absente : la famille s'oppose aux statistiques d'usage). */
+  readonly device?: DeviceCategory | null;
 }
 
-export interface NewAttempt extends Omit<AnswerSubmit, 'response' | 'attempt' | 'helped'> {
+export interface NewAttempt extends Omit<AnswerSubmit, 'response' | 'attempt'> {
   readonly sessionId: string;
   readonly profileId: string;
   readonly response: unknown;
@@ -45,7 +56,11 @@ export interface NewAttempt extends Omit<AnswerSubmit, 'response' | 'attempt' | 
 export function trainingRepo(db: Executor) {
   return {
     async insertSession(s: NewSession): Promise<string> {
-      const [row] = await db.insert(sessions).values(s).returning({ id: sessions.id });
+      const { device, ...session } = s;
+      const [row] = await db
+        .insert(sessions)
+        .values({ ...session, ...device })
+        .returning({ id: sessions.id });
       if (!row) throw new Error('insertion de partie sans retour');
       return row.id;
     },
@@ -114,6 +129,26 @@ export function trainingRepo(db: Executor) {
       return rows.length > 0;
     },
 
+    /**
+     * Marque les médailles d'une notion comme récompensées et renvoie celles qui ne l'étaient pas
+     * (clé primaire : jamais deux coffres, même avec deux requêtes simultanées).
+     */
+    async claimMedals(
+      profileId: string,
+      skillId: string,
+      medals: readonly BossMedal[],
+      sessionId: string,
+    ): Promise<BossMedal[]> {
+      if (medals.length === 0) return [];
+      const rows = await db
+        .insert(medalRewards)
+        .values(medals.map((medal) => ({ profileId, skillId, medal, sessionId })))
+        .onConflictDoNothing()
+        .returning({ medal: medalRewards.medal });
+      const claimed = new Set(rows.map((r) => r.medal));
+      return medals.filter((m) => claimed.has(m));
+    },
+
     async chapterTrophies(profileId: string) {
       const rows = await db
         .select({ chapterId: chapterRewards.chapterId, obtainedAt: chapterRewards.obtainedAt })
@@ -121,6 +156,44 @@ export function trainingRepo(db: Executor) {
         .where(eq(chapterRewards.profileId, profileId))
         .orderBy(asc(chapterRewards.obtainedAt));
       return rows.map((r) => ({ chapterId: r.chapterId, obtainedAt: r.obtainedAt.toISOString() }));
+    },
+
+    async defiRecords(profileId: string): Promise<DefiRecord[]> {
+      return db
+        .select({
+          mode: defiRecords.mode,
+          subject: defiRecords.subject,
+          grade: defiRecords.grade,
+          points: defiRecords.points,
+        })
+        .from(defiRecords)
+        .where(eq(defiRecords.profileId, profileId));
+    },
+
+    async defiBest(profileId: string, k: Omit<DefiRecord, 'points'>): Promise<number> {
+      const [row] = await db
+        .select({ points: defiRecords.points })
+        .from(defiRecords)
+        .where(
+          and(
+            eq(defiRecords.profileId, profileId),
+            eq(defiRecords.mode, k.mode),
+            eq(defiRecords.subject, k.subject),
+            eq(defiRecords.grade, k.grade),
+          ),
+        );
+      return row?.points ?? 0;
+    },
+
+    /** Enregistre un score : le record ne peut que monter. */
+    async raiseDefiBest(profileId: string, record: DefiRecord): Promise<void> {
+      await db
+        .insert(defiRecords)
+        .values({ profileId, ...record })
+        .onConflictDoUpdate({
+          target: [defiRecords.profileId, defiRecords.mode, defiRecords.subject, defiRecords.grade],
+          set: { points: sql`greatest(${defiRecords.points}, ${record.points})`, updatedAt: new Date() },
+        });
     },
 
     /** Progression par notion, avec le jour de dernière pratique (fuseau de la famille). */

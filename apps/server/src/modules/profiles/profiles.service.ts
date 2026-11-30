@@ -1,4 +1,4 @@
-import { STARTING_HEROES, type Profile, type ProfileCreate, type ProfileUpdate } from '@epicademie/shared';
+import { STARTER_KIT, STARTING_HEROES, type Profile, type ProfileCreate, type ProfileUpdate } from '@epicademie/shared';
 import type { Actor } from '../../core/http/auth.ts';
 import type { Db } from '../../db/client.ts';
 import { AppError, conflict, notFound } from '../../core/errors.ts';
@@ -23,6 +23,7 @@ export function createProfilesService(db: Db) {
       const r = profilesRepo(tx);
       const row = await r.insert({ ...input, rubies: STARTING_RUBIES, familyId });
       for (const hero of new Set([row.hero, ...STARTING_HEROES])) await r.addHero(row.id, hero, 'depart');
+      await r.addStarterItem(row.id, 'indice', STARTER_KIT.indice);
       return toProfile(row);
     });
   return {
@@ -61,8 +62,10 @@ export function createProfilesService(db: Db) {
       if (patch.hero !== undefined && !(await repo.heroes(id)).includes(patch.hero)) {
         throw conflict('Ce héros n’est pas encore dans ta collection : trouve-le dans un coffre !');
       }
+      // Envoyer un héros, même celui déjà porté, c'est l'avoir choisi.
+      const changes = patch.hero === undefined ? patch : { ...patch, heroChosen: true };
       // Corps vide : rien à changer, on renvoie le profil tel quel.
-      const row = Object.keys(patch).length === 0 ? await repo.find(id) : await repo.update(id, patch);
+      const row = Object.keys(changes).length === 0 ? await repo.find(id) : await repo.update(id, changes);
       if (!row) throw notFound(PROFILE_NOT_FOUND);
       return toProfile(row);
     },

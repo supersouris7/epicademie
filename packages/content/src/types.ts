@@ -370,6 +370,8 @@ export interface BossContent {
 }
 
 export interface Chapter {
+  /** Retiré du programme : plus proposé, seulement affiché dans l'historique. */
+  readonly retired?: boolean;
   readonly id: string;
   readonly subject: SubjectId;
   readonly grade: Grade;

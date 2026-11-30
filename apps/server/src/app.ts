@@ -27,10 +27,12 @@ import {
 } from './modules/accounts/index.ts';
 import { createProfilesService, profilesRoutes, type ProfilesService } from './modules/profiles/index.ts';
 import { createLearningService, learningRoutes } from './modules/learning/index.ts';
+import { dailyRoutes } from './modules/daily/index.ts';
 import { createPedagogyService, pedagogyRoutes } from './modules/pedagogy/index.ts';
 import { billingRoutes, createBillingService, type BillingService } from './modules/billing/index.ts';
 import { createEvaluationService, evaluationRoutes } from './modules/evaluation/index.ts';
 import { createTrainingService, trainingRoutes } from './modules/training/index.ts';
+import { createDuelRewards, type DuelRewards } from './modules/duel-rewards/index.ts';
 import { battlesRoutes, createBattlesService } from './modules/battles/index.ts';
 import { createShopService, inventoryRoutes } from './modules/inventory/index.ts';
 import {
@@ -45,6 +47,7 @@ import { createPresence, type Presence } from './modules/realtime/index.ts';
 import { opsRoutes, systemRoutes } from './modules/system/index.ts';
 import { createFriendsService, friendsRoutes, type FriendsService } from './modules/friends/index.ts';
 import { createTelemetryService, telemetryRoutes } from './modules/telemetry/index.ts';
+import { createUsageService, usageRoutes } from './modules/usage/index.ts';
 
 /**
  * Racine de composition : construit l'application HTTP à partir de ses dépendances.
@@ -113,6 +116,7 @@ export interface App {
   /** Résolu quand les e-mails détachés en cours sont partis (tests, arrêt propre). */
   readonly mailIdle: () => Promise<void>;
   readonly billing: BillingService;
+  readonly duelRewards: DuelRewards;
   readonly friends: FriendsService;
 }
 
@@ -168,6 +172,11 @@ export async function buildApp(deps: AppDeps): Promise<App> {
   const rewarded = ({ coins, rubies }: { coins: number; rubies: number }) => {
     metrics.rewards.inc({ currency: 'pieces' }, coins);
     metrics.rewards.inc({ currency: 'rubis' }, rubies);
+  };
+  /** Partie terminée : comptée par mode, avec la monnaie distribuée. */
+  const finished = (kind: string) => (r: Parameters<typeof rewarded>[0]) => {
+    metrics.finishedGames.inc({ kind });
+    rewarded(r);
   };
 
   registerErrorHandling(http, reporter);
@@ -247,31 +256,24 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     clock,
     random,
     timeZone: config.timeZone,
-    onFinished: (r) => {
-      metrics.finishedGames.inc({ kind: 'entrainement' });
-      rewarded(r);
-    },
+    onFinished: finished('entrainement'),
   });
   const evaluation = createEvaluationService({
     db,
     clock,
     random,
     timeZone: config.timeZone,
-    onFinished: (r) => {
-      metrics.finishedGames.inc({ kind: 'evaluation' });
-      rewarded(r);
-    },
+    onFinished: finished('evaluation'),
   });
+  const duelRewards = createDuelRewards({ db, clock, random, onFinished: finished('arene') });
   const battles = createBattlesService({
     db,
     clock,
     random,
-    onFinished: (r) => {
-      metrics.finishedGames.inc({ kind: 'boss' });
-      rewarded(r);
-    },
+    onFinished: finished('boss'),
   });
   const shop = createShopService(db);
+  const usage = createUsageService({ db, clock });
   const learning = createLearningService({ db, clock, timeZone: config.timeZone });
   const pedagogy = createPedagogyService({ db, clock });
   const billing = createBillingService({
@@ -316,17 +318,19 @@ export async function buildApp(deps: AppDeps): Promise<App> {
         ),
       );
       await v1.register(profilesRoutes(profiles, owns));
-      await v1.register(trainingRoutes(training, owns, billing));
-      await v1.register(evaluationRoutes(evaluation, owns));
+      await v1.register(trainingRoutes(training, owns, billing, usage));
+      await v1.register(evaluationRoutes(evaluation, owns, usage));
       await v1.register(learningRoutes(learning, owns));
+      await v1.register(dailyRoutes({ db, clock, random, config, billing, onChest: rewarded }, owns));
       await v1.register(pedagogyRoutes(pedagogy, owns));
-      await v1.register(battlesRoutes(battles, owns, billing));
+      await v1.register(battlesRoutes(battles, owns, billing, usage));
       await v1.register(billingRoutes(billing, config.billing.stripeWebhookSecret));
       await v1.register(inventoryRoutes(shop, owns));
       await v1.register(friendsRoutes(friends, owns));
       await v1.register(adminRoutes(createAdminService({ db, clock })));
       await v1.register(adminAuthRoutes(adminAuth, sso));
       await v1.register(insightsRoutes(createInsightsService({ db, clock }), () => reporter.recent()));
+      await v1.register(usageRoutes(usage));
       await v1.register(telemetryRoutes(reporter, createTelemetryService({ db, clock })));
     },
     { prefix: API_PREFIX },
@@ -343,6 +347,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     profiles,
     accounts,
     billing,
+    duelRewards,
     friends,
     mailIdle: mailer.idle,
   };

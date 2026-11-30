@@ -15,6 +15,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import type {
+  DefiRecord,
   AccessAction,
   AdminRole,
   AccountRole,
@@ -27,6 +28,8 @@ import type {
   ChestRarity,
   Feeling,
   CompetenceState,
+  DeviceSystem,
+  DeviceType,
   EvaluationKind,
   EvaluationRole,
   Gender,
@@ -34,6 +37,7 @@ import type {
   HeroId,
   ItemId,
   ModeId,
+  QuestId,
   StudiedStatus,
   SubjectId,
 } from '@epicademie/shared';
@@ -60,6 +64,8 @@ export const families = pgTable('families', {
    * compte n'a ni e-mail ni mot de passe ; elle disparaît quand un parent rattache le profil.
    */
   autonomous: boolean('autonomous').notNull().default(false),
+  /** Les parties comptent dans les statistiques d'usage (le parent peut s'y opposer). */
+  usageStats: boolean('usage_stats').notNull().default(true),
   createdAt: createdAt(),
 });
 
@@ -188,6 +194,8 @@ export const profiles = pgTable(
     gender: text('gender').$type<Gender>(),
     birthDate: date('birth_date', { mode: 'string' }),
     hero: text('hero').$type<HeroId>().notNull().default('alex'),
+    /** Héros choisi par le joueur (au moins une fois) : sinon le Mode Histoire propose le choix. */
+    heroChosen: boolean('hero_chosen').notNull().default(false),
     grade: text('grade').$type<Grade>(),
     xp: integer('xp').notNull().default(0),
     coins: integer('coins').notNull().default(0),
@@ -232,6 +240,8 @@ export const sessions = pgTable(
     coins: integer('coins').notNull().default(0),
     /** Notions signalées « Je n'ai pas compris » pendant la partie. */
     confused: jsonb('confused').$type<string[]>().notNull().default([]),
+    /** Objets Indice consommés : une entrée `notion:niveau:graine` par indice pris sur une question. */
+    hints: jsonb('hints').$type<string[]>().notNull().default([]),
     /** État du combat de boss (mode « boss »), tenu par le serveur. Voir modules/battles. */
     battle: jsonb('battle').$type<unknown>(),
     /** Rareté du coffre reçu à la fin de la partie (null : pas de coffre). */
@@ -240,9 +250,14 @@ export const sessions = pgTable(
     epreuve: boolean('epreuve').notNull().default(false),
     /** « Je me sens capable ? » en fin de séance : 1 pas encore, 2 un peu, 3 oui (null : sans réponse). */
     feeling: smallint('feeling').$type<Feeling>(),
+    /** Catégorie d'appareil (jamais l'en-tête brut) ; nulle : refus, ancienne partie ou effacée. */
+    deviceType: text('device_type').$type<DeviceType>(),
+    deviceSystem: text('device_system').$type<DeviceSystem>(),
+    deviceInstalled: boolean('device_installed'),
   },
   (t) => [
     index('sessions_profile_mode_chapter_idx').on(t.profileId, t.mode, t.chapterId),
+    index('sessions_started_at_idx').on(t.startedAt),
     check('sessions_feeling_range', sql`${t.feeling} between 1 and 3`),
   ],
 );
@@ -581,6 +596,76 @@ export const chapterRewards = pgTable(
 );
 
 /**
+ * Médailles de notion déjà récompensées, tous modes (docs/adr/0044) : la clé primaire garantit
+ * un seul coffre par médaille et par notion. Supprimée avec le profil.
+ */
+export const medalRewards = pgTable(
+  'medal_rewards',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    skillId: text('skill_id').notNull(),
+    medal: text('medal').$type<BossMedal>().notNull(),
+    /** Partie qui a donné le coffre ; nul pour les médailles obtenues avant la table. */
+    sessionId: uuid('session_id'),
+    obtainedAt: timestamp('obtained_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.skillId, t.medal] })],
+);
+
+/** Record personnel aux défis, en points, par matière et par classe (docs/adr/0042). */
+export const defiRecords = pgTable(
+  'defi_records',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    mode: text('mode').$type<DefiRecord['mode']>().notNull(),
+    subject: text('subject').$type<SubjectId>().notNull(),
+    grade: text('grade').notNull(),
+    points: integer('points').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.mode, t.subject, t.grade] })],
+);
+
+/**
+ * Duels récompensés par profil et par jour « famille » : la clé primaire et le compteur garantissent
+ * un seul coffre et le plafond d'XP, même si deux parties se terminent en même temps. Supprimé avec
+ * le profil.
+ */
+export const duelDailyRewards = pgTable(
+  'duel_daily_rewards',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    day: date('day', { mode: 'string' }).notNull(),
+    rewarded: integer('rewarded').notNull().default(1),
+    firstAt: timestamp('first_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.day] })],
+);
+
+/**
+ * Quêtes du jour d'un profil (docs/adr/0049), une ligne par jour « famille » : la clé primaire fige
+ * le tirage, `chestOpenedAt` garantit un seul coffre du jour. Supprimée avec le profil.
+ */
+export const dailyQuests = pgTable(
+  'daily_quests',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    day: date('day', { mode: 'string' }).notNull(),
+    quests: jsonb('quests').$type<QuestId[]>().notNull(),
+    chestOpenedAt: timestamp('chest_opened_at', { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.day] })],
+);
+
+/**
  * Requêtes idempotentes (achats) : la même clé, rejouée par un double clic ou un réseau qui
  * renvoie la requête, rend la réponse déjà donnée au lieu de recommencer l'opération.
  */
@@ -601,6 +686,8 @@ export const idempotentRequests = pgTable(
 /** Toutes les tables, de la plus dépendante à la moins dépendante (remise à zéro des tests). */
 export const ALL_TABLES = [
   'subscriptions',
+  'daily_quests',
+  'duel_daily_rewards',
   'email_verifications',
   'evaluation_competences',
   'evaluations',
@@ -618,6 +705,8 @@ export const ALL_TABLES = [
   'skill_states',
   'inventory',
   'boss_records',
+  'defi_records',
+  'medal_rewards',
   'sessions',
   'profiles',
   'password_resets',

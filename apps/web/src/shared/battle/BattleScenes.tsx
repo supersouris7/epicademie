@@ -3,7 +3,6 @@ import { Sprite } from '../ui/game/Sprite.tsx';
 import { motion, useReducedMotion } from 'motion/react';
 import type { HeroId } from '@epicademie/shared';
 import type { HeroExpression } from '../../design/assets.ts';
-import { BlinkText } from '../ui/game/BlinkText.tsx';
 import { PassZone } from '../ui/game/PassZone.tsx';
 import { GameButton } from '../ui/game/GameButton.tsx';
 import { QuestyPose } from '../ui/mascot/QuestyPose.tsx';
@@ -230,13 +229,12 @@ export function BossCloseUp({
           {text}
         </Bubble>
       </motion.p>
-      <BlinkText>Touche l’écran pour continuer</BlinkText>
     </div>
   );
 }
 
 /**
- * Passage en rage du boss (dernière vie), plein écran, en trois paliers (≈ 3 s chacun, un toucher avance) :
+ * Passage en rage du boss (dernière vie), en grand sous le HUD, en trois paliers (≈ 3 s chacun, un toucher avance) :
  * « début » (il s'énerve), « montée » (l'image de rage remplace peu à peu la 1re, flashs blancs, le fond
  * rougit), puis « rage » qui éclate (secousse).
  */
@@ -265,11 +263,10 @@ export function RageScene({
   return (
     <div
       role="dialog"
-      aria-modal="true"
       aria-label={`${name} passe en rage`}
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 overflow-hidden px-4 py-6 text-center transition-colors duration-1000 ${bg}`}
+      className={`cartoon relative flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-hidden px-4 py-6 text-center transition-colors duration-1000 ${bg}`}
     >
-      <PassZone step={stage} onPass={onNext} className="absolute inset-0" />
+      <PassZone onPass={onNext} className="absolute inset-0" />
       <motion.div
         className="pointer-events-none relative"
         animate={
@@ -310,7 +307,7 @@ export function RageScene({
         <motion.div
           key={`flash-${stage}`}
           aria-hidden
-          className="pointer-events-none fixed inset-0 bg-white"
+          className="pointer-events-none absolute inset-0 bg-white"
           initial={{ opacity: 0 }}
           animate={{
             opacity: stage === 'montee' ? [0, 0.25, 0, 0, 0.45, 0, 0, 0.7, 0] : [0.95, 0, 0.6, 0],
@@ -337,7 +334,6 @@ export function RageScene({
           {lines[stage]}
         </Bubble>
       </motion.p>
-      <BlinkText key={`touche-${stage}`}>Touche l’écran pour continuer</BlinkText>
     </div>
   );
 }
@@ -370,7 +366,10 @@ export function HeroSays({
   );
 }
 
-/** Petites répliques pendant le combat, sous le bandeau : le héros à gauche, l'adversaire à droite. */
+/**
+ * Petites répliques des scènes de combat, sous le HUD : le héros à gauche, l'adversaire à droite.
+ * Leur hauteur est réservée : rien ne bouge à leur arrivée.
+ */
 export function QuipRow({
   hero,
   enemy,
@@ -390,7 +389,11 @@ export function QuipRow({
     return () => window.clearTimeout(t);
   }, [enemy]);
   return (
-    <div className="pointer-events-none relative z-30 -mt-1 flex h-0 justify-between gap-2" aria-live="polite">
+    <div
+      data-quips
+      className="pointer-events-none flex min-h-16 shrink-0 justify-between gap-2 pb-1.5"
+      aria-live="polite"
+    >
       {hero && hidden.hero !== hero.nonce ? (
         <motion.div
           key={`h-${hero.nonce}`}

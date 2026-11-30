@@ -7,6 +7,7 @@ import { FamilyFriends } from './FamilyFriends.tsx';
 import { JoinStudent } from './JoinStudent.tsx';
 import { ParentCard, ParentPage } from './ParentShell.tsx';
 import { PinSettings } from './PinSettings.tsx';
+import { UsageStatsSetting } from './UsageStatsSetting.tsx';
 
 const PROFILES = '/parent/profils';
 
@@ -29,7 +30,7 @@ export function ParentProfiles() {
             <Link
               to={`${PROFILES}/${p.id}/modifier`}
               aria-label={`Modifier le profil de ${p.name}`}
-              className="font-bold underline"
+              className="flex min-h-11 min-w-11 items-center justify-center font-bold underline"
             >
               Modifier
             </Link>
@@ -64,16 +65,22 @@ export function ParentProfileEditor() {
   );
 }
 
-/** Rubrique Réglages : code PIN de l'Espace parent. */
+/** Rubrique Réglages : code PIN, statistiques d'usage, suppression du compte. */
 export function ParentSettings() {
   return (
     <ParentPage title="Réglages">
       <ParentCard title="Code PIN parent" id="pin">
         <PinSettings />
       </ParentCard>
+      <ParentCard title="Statistiques d’usage" id="usages">
+        <UsageStatsSetting />
+      </ParentCard>
       <ParentCard title="Supprimer le compte famille" id="suppression">
         <p>Efface définitivement le compte, les profils et toute la progression.</p>
-        <Link to="/parent/reglages/supprimer" className="text-danger min-h-11 self-start py-2 font-bold underline">
+        <Link
+          to="/parent/reglages/supprimer"
+          className="text-ink decoration-danger min-h-11 self-start py-2 font-bold underline"
+        >
           Supprimer le compte famille
         </Link>
       </ParentCard>

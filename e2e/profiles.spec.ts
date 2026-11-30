@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { openAnswer } from './answer.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
+import { quitFromPause } from './hudChecks.ts';
+import { mockMedals, unmockMedals } from './medals.ts';
 
-test('création d’un profil, hub, thème sombre puis suppression', async ({ page }) => {
+test('création d’un profil, hub, thème sombre puis suppression', async ({ page }, info) => {
   const name = `E2E${Date.now() % 100000}`;
   // Le parent crée le compte familial, puis le 1er profil enfant.
   await signupFamily(page);
@@ -26,7 +29,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await page.getByRole('radio', { name: '5e', exact: true }).click();
   await page.getByRole('button', { name: 'Avatar 05' }).click();
   await expect(page.getByRole('button', { name: 'Avatar 05' })).toHaveAttribute('aria-pressed', 'true');
-  // Le héros ne se choisit plus dans le profil : il a son propre menu.
+  // Le héros ne se choisit pas dans le profil, mais dans le Mode Histoire.
   await expect(page.getByRole('radiogroup', { name: 'Ton héros' })).toHaveCount(0);
   await createFirstProfile(page);
 
@@ -34,15 +37,13 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await expect(page.getByRole('group', { name: 'Mon joueur' })).toContainText(name);
   await expect(page.getByRole('progressbar', { name: /^Niveau 1/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Plein écran' })).toHaveCount(0);
-  // Une fille : Lina est proposée par défaut.
-  await expect(page.getByRole('button', { name: /Lina.*changer de héros/ })).toBeVisible();
-  // Menu « Mon héros » : Alex et Lina débloqués dès le début.
-  await page.getByRole('button', { name: /Lina.*changer de héros/ }).click();
-  await expect(page.getByRole('heading', { name: 'Mon héros' })).toBeVisible();
-  await expect(page.getByRole('radio', { name: /Lina/ })).toBeChecked();
-  await expect(page.getByRole('heading', { name: 'Choisis ton héros' })).toBeVisible();
-  await page.getByRole('radio', { name: /Alex/ }).click();
-  await expect(page.getByRole('radio', { name: /Alex/ })).toBeChecked();
+  // Drapeau de signalement du menu : pas sur téléphone.
+  await expect(page.getByRole('button', { name: 'Signaler un problème sur cet écran' })).toHaveCount(
+    info.project.name === 'smartphone' ? 0 : 1,
+  );
+  // Une fille : Lina est proposée par défaut (son choix se fait dans le Mode Histoire).
+  await expect(page.locator('[data-sprite="characters/lina/anim-idle"]')).toBeVisible();
+  await expect(page.getByRole('button', { name: /changer de héros/ })).toHaveCount(0);
   // Barre de navigation du bas sur les écrans principaux.
   const nav = page.getByRole('navigation', { name: 'Menu principal' });
   await nav.getByRole('button', { name: 'Progrès' }).click();
@@ -69,36 +70,20 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   for (const gone of ['Révisions du jour', 'Atelier des erreurs', 'Défi du jour', 'Bilan']) {
     await expect(page.getByRole('button', { name: new RegExp(gone) })).toHaveCount(0);
   }
-  // Les défis se jouent sur les notions réussies : les tables sont données « en or » à ce profil neuf.
-  await page.route('**/api/v1/profiles/*/skills', (route) =>
-    route.fulfill({
-      json: [
-        {
-          skillId: 'm5-tables',
-          stage: 1,
-          due: null,
-          attempts: 5,
-          correct: 5,
-          recent: [true],
-          maintained: 0,
-          best: 5,
-          lastPracticed: null,
-        },
-      ],
-    }),
-  );
+  // Les défis se débloquent avec des médailles : maths débloquées pour ce profil neuf.
+  await mockMedals(page);
   await page.reload(); // la progression est gardée en cache
-  await page.getByRole('button', { name: /^Survie/ }).click();
+  await page.getByRole('button', { name: 'Survie', exact: true }).click();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await expect(page.getByText(/Tu perds un cœur et la série repart/)).toBeVisible();
   await page.getByRole('button', { name: /C’est parti|Créer son profil/ }).click();
   await expect(page.getByRole('img', { name: '3 cœurs sur 3' })).toBeVisible();
-  await page.getByRole('button', { name: 'Quitter' }).click();
+  await quitFromPause(page, 'Quitter le défi');
   await expect(page.getByRole('heading', { name: /points/ })).toBeVisible();
 
   // Contre-la-montre : tirage figé (toujours « Calcule 3 × 2. ») et horloge simulée pour ne pas attendre 60 s.
   await page.goto('/hub');
-  await page.getByRole('button', { name: /^Contre-la-montre/ }).click();
+  await page.getByRole('button', { name: 'Contre-la-montre', exact: true }).click();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await expect(page.getByText(/chaque bonne réponse te rend du temps/)).toBeVisible();
   await page.evaluate(() => {
@@ -109,20 +94,21 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await expect(page.getByText('Calcule 3 × 2.')).toBeVisible();
   await expect(page.getByRole('progressbar', { name: 'Temps restant' })).toBeVisible();
   const answer = async (digit: string) => {
+    await openAnswer(page);
     await page.getByRole('button', { name: digit, exact: true }).click();
     await page.getByRole('button', { name: 'OK' }).click();
   };
   // Bonne réponse : des points et du temps gagné (selon la durée de référence de la question).
   await answer('6');
   await expect(page.getByText(/^\+\d+(,\d)? s$/)).toBeVisible();
-  await expect(page.getByRole('status')).toContainText(/Bonne réponse ! \+\d+/);
+  await expect(page.getByRole('status')).toContainText(/CRITIQUE ! \+\d+/);
   await expect(page.getByLabel(/^[1-9]\d* points$/)).toBeVisible();
   await expect(page.getByRole('timer')).toHaveText(/⏱ 6\d s/);
   await expect(page.getByRole('status')).toBeHidden();
   // Pas encore : −5 s, la série repart.
   await answer('1');
   await expect(page.getByText('−5 s', { exact: true })).toBeVisible();
-  await expect(page.getByRole('status')).toContainText('Oups ! −5 s, la série repart');
+  await expect(page.getByRole('status')).toContainText('Pas encore ! −5 s, la série repart');
   await expect(page.getByRole('timer')).toHaveText(/⏱ [56]\d s/);
   // Fin de partie : l'horloge saute au-delà du temps restant.
   await page.clock.fastForward(70_000);
@@ -130,7 +116,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await page.getByRole('button', { name: /Questions à revoir \(1\)/ }).click();
   await expect(page.getByRole('list', { name: 'Questions à revoir' })).toContainText('Calcule 3 × 2.');
   await expect(page.getByRole('list', { name: 'Questions à revoir' })).toContainText('Bonne réponse : 6');
-  await page.unroute('**/api/v1/profiles/*/skills');
+  await unmockMedals(page);
   await page.goto('/hub');
   // Mode d'abord, matière ensuite.
   await page.getByRole('button', { name: /^Entraînement/ }).click();
@@ -149,7 +135,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await expect(page.getByRole('list', { name: 'Modes multijoueur' }).getByRole('listitem')).toHaveCount(1);
 
   await nav.getByRole('button', { name: 'Paramètres' }).click();
-  await expect(page.getByRole('button', { name: 'Mon héros' })).toHaveCount(0); // le héros se choisit dans l'onglet Héros
+  await expect(page.getByRole('button', { name: 'Mon héros' })).toHaveCount(0); // le héros se choisit dans le Mode Histoire
   await expect(page.getByText('Plein écran')).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Sombre' })).toHaveCount(0); // thème sombre unique
 

@@ -89,12 +89,27 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 
 ### HUD et écrans de jeu
 
-- `GameControls` : seul composant des boutons « Pause » et « Quitter », en icônes (libellé accessible,
-  44 px), en haut à droite de la zone de jeu dans tous les modes ; « Pause » seulement quand le mode
-  peut se mettre en pause. La première ligne de l'écran réserve la place (`pr-14` ou `pr-28`).
+- `GameHud` : HUD commun à tous les modes, toujours en haut de l'écran. Contenu propre au mode, puis
+  une dernière ligne : équipements en bas à gauche, signalement et « Pause » en bas à droite
+  (`HudButton` : pastille discrète de 32 px, cible de 44 px). Aucun bouton « Quitter » à l'écran.
+- `PauseMenu` : reprendre, recommencer (si le mode le permet) ou quitter, toujours avec confirmation.
+  « Reprendre » a le focus à l'ouverture ; la confirmation ignore les touchers des premiers instants.
+  La pause fige le temps des défis (question masquée) ; un duel, lui, continue (le menu et la
+  fenêtre de signalement le disent).
+- Animations de combat (tir, riposte, bouclier, rage) : la scène prend la place de l'énoncé et de la zone de
+  réponse, sous le HUD, le temps de l'animation seulement ; aucune saisie pendant ce temps. Les répliques
+  (`QuipRow`) ne s'affichent que dans la scène : elles ne recouvrent jamais un énoncé.
 - Barres (`HudBar`) : jamais de texte ; une alerte (dernière vie, temps qui presse) ajoute
   `AlertSymbol` à la couleur.
-- Menu principal : icônes seules sur téléphone ; une seconde ligne seulement quand la place manque.
+- Menu principal : sur téléphone tenu droit, le joueur en haut sur un bandeau bas (il défile avec la page) et les
+  onglets en icônes, fixés en bas ; ailleurs, une barre fixe en haut.
+
+### Lisibilité
+
+- Aucun libellé sous 14 px (`--text-xs` vaut 14 px) ; cibles tactiles d'au moins 44 px.
+- Grand écran (1600 × 850 et plus, ordinateur ou télévision) : la taille de base passe à 21 px, tout ce qui est en
+  `rem` grandit d'environ 1,3. Les largeurs de mise en page s'écrivent donc en `rem`.
+- Texte foncé sur les couleurs claires (blocs de programmation) ; cartes aux terres claires sur mer foncée.
 
 ## Animations
 
@@ -105,17 +120,21 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 
 ## Profil et héros
 
-Chaque compte garde son avatar DiceBear et choisit un héros (Alex, Zoé, Léo, Mia), modifiable dans le profil
-(colonne `hero`, migration 0005).
+Chaque profil a un avatar et un héros (Alex ou Lina, colonne `hero`). Le héros se choisit dans le Mode
+Histoire seulement : écran de choix façon arcade (`HeroSelect`) au premier lancement (`heroChosen` faux,
+migration 0038), puis bouton « Sélectionner un héros ». L'accueil l'affiche sans l'ouvrir ; l'ancienne
+adresse `/heros` redirige vers `/jouer/boss`.
 
 ## Écran de jeu : écran coupé
 
 - **Disposition** : énoncé et figure d'un côté ; zone de réponse et d'outils (`PlayDock`) de l'autre.
   - En portrait, la zone est en bas, à portée de pouce.
   - En paysage (dès 640 px de large, téléphone couché compris), elle est sur le côté.
-  - Aucune fenêtre ne recouvre l'énoncé.
+  - Aucune fenêtre ne recouvre l'énoncé (seule exception : l'animation d'un combat, le temps qu'elle dure).
+  - `StatementPanel` (tous les modes) : la figure et les aides défilent à part de l'énoncé ; elles sont la
+    variable d'ajustement. En paysage, l'ensemble est centré dans la colonne.
 - **Onglets de la zone** :
-  - Pavé (ou Clavier, ou Réponse pour les QCM et les points) ;
+  - Répondre (pavé, champ de texte, choix ou point) ;
   - Calculatrice, si la notion la permet ;
   - Brouillon ;
   - Conversion, si la notion la permet.
@@ -124,15 +143,43 @@ Chaque compte garde son avatar DiceBear et choisit un héros (Alex, Zoé, Léo, 
   - touche π, multiplication implicite (`25π`) ;
   - 6 décimales au plus, comme la saisie des réponses ;
   - « Envoyer ➜ réponse » remplit le pavé et y revient : l'élève arrondit puis valide.
-- **Clavier AZERTY** (`Keyboard`) : lettres accentuées (français, espagnol), majuscule, apostrophe. Il sert aux réponses écrites (`answer.kind = 'text'`).
+- **Réponses écrites** (`answer.kind = 'text'`, trous à écrire ; ADR 0045) :
+  - en chiffres (nombre, année, heure) : le pavé de l'application, avec la touche utile (`,`, `.`, `:` ou `h`) ;
+    la forme de la première réponse acceptée décide (`padSeparator`) ;
+  - sinon : un champ (`TextField`) et le clavier de l'appareil, sans correction, suggestion, majuscule ni saisie
+    automatiques ; ordinateur (souris) : le champ est prêt à la frappe ;
+  - clavier de l'appareil ouvert (`data-typing`, `useDeviceKeyboard`) : l'écran de partie prend la hauteur visible,
+    la figure et la scène se réduisent ; HUD, énoncé et champ restent à l'écran.
 - **Conseils** : Questy affiche « Tu peux t'aider de la calculatrice » ou « Je te conseille de faire un brouillon ».
   - L'onglet conseillé brille tant qu'il n'a pas été ouvert.
   - Le conseil vient de `skill.advice`, ou à défaut de la calculatrice quand elle est permise.
 - **Écrans bas** (hauteur 500 px ou moins) : touches et marges réduites. Les figures sont limitées par `--figure-max`.
-- **Hauteur fixe de la zone**, la même pour tous les onglets ; chaque mode remplit cet espace.
+- **Hauteur fixe de la zone** (hors téléphone tenu droit), la même pour tous les onglets ; chaque mode remplit cet espace.
   - En portrait : entre 280 et 390 px, soit 40 % de l'écran.
   - Sur le côté : 560 px au plus.
   - L'énoncé garde tout le reste.
+- **Téléphone tenu droit** (variante CSS `phone`) :
+  - la figure vient juste sous l'énoncé, avant les aides ; toucher un dessin ou une carte (sauf figure à toucher
+    pour répondre) l'agrandit à partir de sa place, sans cacher l'énoncé (`FigureZoom`) ;
+  - **barre d'outils fine en bas** (icônes : Réponse pour une saisie au pavé, Calculatrice, Brouillon, Conversion si
+    prévue). Au repos aucun outil n'est ouvert ; un seul à la fois ; retoucher son icône le referme ; envoyer un
+    résultat dans la réponse ouvre la saisie avec la valeur, OK prêt ;
+  - le pavé est replié au repos derrière un champ de réponse (le toucher, ou l'icône Réponse, l'ouvre) ;
+    champ de texte, QCM et réponses à toucher (ordre, paires, zone, point) restent toujours affichés, resserrés quand
+    un outil est ouvert ;
+  - l'énoncé prend la place libre et n'est jamais masqué (`statementSize`, `dockSize`) ; la hauteur des figures suit
+    l'état de la zone (`data-dock`, `index.css`) ; touches de 44 px au moins ;
+  - si la place manque, un dessin se réduit jusqu'à 110 px (`SHRINKABLE_FIGURES`) ; tableaux, textes, cartes et blocs
+    gardent leur taille ;
+  - au repos, la bulle de l'Indice prend sa place au-dessus du champ de réponse ; un outil ouvert, elle le couvre.
+- **Objet Indice** (tous les appareils) : dans les équipements du HUD (en bas à gauche), jamais dans la barre
+  d'outils ; bulle de Questy sur la zone de réponse (`HintAid`), jamais dans le bloc de l'énoncé ; aucun coût écrit,
+  aucune confirmation. Le « ? » du bouton OK ne sert qu'au « je ne sais pas » de l'évaluation.
+- **Équipements du HUD sur téléphone** (`HUD_ITEM_PHONE`) : objets et cases vides de même gabarit (44 px de haut,
+  contour fin, sans ombre portée), sur une seule ligne et régulièrement espacés.
+- **Jamais de mot coupé ni de défilement horizontal** : un QCM passe sur une colonne quand un mot ne tient pas
+  dans la moitié de la largeur. Contrôle :
+  `e2e/lisibilite.spec.ts`.
 - **Tableau de conversion** :
   - proposé sur toute question numérique qui parle de longueurs, d'aires, de volumes ou de contenances (`measureKind`) ;
   - « Envoyer ➜ réponse » lit le nombre comme sur le cahier (`readConversion`) ;

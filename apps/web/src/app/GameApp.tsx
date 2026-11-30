@@ -42,7 +42,6 @@ const ModeSetup = lazyScreen(async () => (await import('../features/hub/ModeSetu
 const MultiModes = lazyScreen(async () => (await import('../features/hub/MultiModes.tsx')).MultiModes);
 const ProfilePicker = lazyScreen(async () => (await import('../features/profiles/ProfilePicker.tsx')).ProfilePicker);
 const ProfileEditor = lazyScreen(async () => (await import('../features/profiles/ProfileEditor.tsx')).ProfileEditor);
-const Heroes = lazyScreen(async () => (await import('../features/profiles/Heroes.tsx')).Heroes);
 const ParentHome = lazyScreen(async () => (await import('../features/parent/ParentArea.tsx')).ParentHome);
 const ChildReport = lazyScreen(async () => (await import('../features/parent/ParentArea.tsx')).ChildReport);
 const ParentProfiles = lazyScreen(async () => (await import('../features/parent/ParentAccount.tsx')).ParentProfiles);
@@ -55,6 +54,7 @@ const Subscription = lazyScreen(async () => (await import('../features/parent/Su
 const PaymentSimulator = lazyScreen(async () => (await import('../features/parent/Subscription.tsx')).PaymentSimulator);
 const Chapters = lazyScreen(async () => (await import('../features/training/Chapters.tsx')).Chapters);
 const Notions = lazyScreen(async () => (await import('../features/training/Notions.tsx')).Notions);
+const SkillIntro = lazyScreen(async () => (await import('../features/training/SkillIntro.tsx')).SkillIntro);
 const TrainingPlay = lazyScreen(async () => (await import('../features/training/TrainingPlay.tsx')).TrainingPlay);
 const BossChapters = lazyScreen(async () => (await import('../features/boss/BossChapters.tsx')).BossChapters);
 const BossPlay = lazyScreen(async () => (await import('../features/boss/BossPlay.tsx')).BossPlay);
@@ -88,7 +88,7 @@ const AssetPreview = import.meta.env.DEV
 /** Code téléchargé d'avance après la 1re ouverture : les voisins de l'accueil, puis tout le reste. */
 const PRELOAD = [
   [Hub, ProfilePicker, ModeSetup, Chapters, Notions, BossChapters, Progress, ParentHome],
-  [TrainingPlay, BossPlay, SubjectProgress, TrophiesPage, Shop, Heroes, MultiModes, Settings, Dictionary],
+  [SkillIntro, TrainingPlay, BossPlay, SubjectProgress, TrophiesPage, Shop, MultiModes, Settings, Dictionary],
   [DefiPlay, EvaluationHome, EvaluationPlay, EvaluationResults, Arena, Online, Friends, TvScreen],
   [ChildReport, ParentProfiles, ParentProfileEditor, ParentSettings, Subscription, PaymentSimulator],
   [ProfileEditor, DeleteFamily, About],
@@ -204,7 +204,8 @@ export function GameApp() {
             <Route path="/profils/:id/modifier" element={<ProfileEditor />} />
             <Route path="/hub" element={<WithProfile>{(p) => <Hub profile={p} />}</WithProfile>} />
             <Route path="/shop" element={<WithProfile>{(p) => <Shop profile={p} />}</WithProfile>} />
-            <Route path="/heros" element={<WithProfile>{(p) => <Heroes profile={p} />}</WithProfile>} />
+            {/* Ancienne page « Mon héros » : le héros se choisit à l’entrée du Mode Histoire. */}
+            <Route path="/heros" element={<Navigate to="/jouer/boss" replace />} />
             <Route path="/dictionnaire" element={<WithProfile>{(p) => <Dictionary profile={p} />}</WithProfile>} />
             <Route path="/multi" element={<WithProfile>{(p) => <MultiModes profile={p} />}</WithProfile>} />
             <Route path="/arene" element={<WithProfile>{(p) => <Arena profile={p} />}</WithProfile>} />
@@ -243,6 +244,12 @@ export function GameApp() {
               path="/jouer/entrainement/:subject/:chapterId"
               element={<WithProfile>{(p) => <Notions profile={p} />}</WithProfile>}
             />
+            <Route
+              path="/jouer/entrainement/:subject/:chapterId/:skillId"
+              element={<WithProfile>{(p) => <SkillIntro profile={p} />}</WithProfile>}
+            />
+            {/* Ancien mode retiré : les adresses gardées en favori mènent à l’Entraînement. */}
+            <Route path="/partie/entrainement/revisions/*" element={<Navigate to="/jouer/entrainement" replace />} />
             <Route
               path="/partie/entrainement/:chapterId/:skillId"
               element={<WithProfile>{(p) => <TrainingPlay profile={p} />}</WithProfile>}

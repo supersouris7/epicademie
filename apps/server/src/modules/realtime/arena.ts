@@ -1,6 +1,14 @@
 import { randomUUID } from 'node:crypto';
-import { check, generate, getChapter, maxLevelOf, type Level } from '@epicademie/content';
-import { duelHandicaps, duelLevel, playArenaTurn, startArena, type ArenaState } from '@epicademie/engine';
+import { check, formatAnswer, generate, getChapter, getOpenChapter, maxLevelOf, type Level } from '@epicademie/content';
+import {
+  duelHandicaps,
+  duelLevel,
+  endArena,
+  playArenaTurn,
+  referenceSecondsOf,
+  startArena,
+  type ArenaState,
+} from '@epicademie/engine';
 import {
   ageOn,
   ARENA_TURN_SECONDS,
@@ -33,6 +41,8 @@ interface Arena {
   state: ArenaState | null;
   question: ArenaQuestion | null;
   deadline: number | null;
+  /** Temps accordé à la question en cours (ms) : sert à mesurer la rapidité de la réponse. */
+  allowed: number;
   timer: NodeJS.Timeout | null;
   /** Âges des joueurs (handicap des plus grands). */
   readonly ages: Map<string, number | null>;
@@ -42,6 +52,9 @@ interface Arena {
   pausedLeft: number | null;
   /** Fermeture du salon s'il n'est jamais lancé. */
   lobbyTimer: NodeJS.Timeout | null;
+  /** Joueurs ayant répondu au moins une fois, et joueurs partis avant d'être éliminés (récompense). */
+  readonly answered: Set<string>;
+  readonly quit: Set<string>;
 }
 
 /** Durée pendant laquelle une arène terminée reste consultable. */
@@ -63,6 +76,8 @@ export interface ArenaDeps {
   readonly onCountChange?: (open: number) => void;
   /** Nouvel état diffusé (écran TV de la famille). */
   readonly onView?: (view: ArenaView, playerIds: readonly string[]) => void;
+  /** Partie terminée : les joueurs qui ont vraiment participé (à récompenser). */
+  readonly onOver?: (arenaId: string, participantIds: readonly string[]) => void;
 }
 
 type Emit = <E extends keyof ServerToClientEvents>(
@@ -124,13 +139,19 @@ function newArena(host: Profile, chapterId: string, invite: readonly string[], p
     state: null,
     question: null,
     deadline: null,
+    allowed: 0,
     timer: null,
     ages: new Map(),
     away: new Map(),
     pausedLeft: null,
     lobbyTimer: null,
+    answered: new Set(),
+    quit: new Set(),
   };
 }
+
+/** Ont participé : au moins une réponse, sans avoir abandonné. */
+const participantsOf = (a: Arena) => [...a.answered].filter((id) => !a.quit.has(id));
 
 const has = (a: Arena, profileId: string) => a.players.some((p) => p.id === profileId);
 /** Le joueur dont c'est le tour (partie en cours). */
@@ -221,6 +242,7 @@ export function createArenas(deps: ArenaDeps) {
     if (!s || s.over || !skill) return;
     const { question, ms } = drawQuestion(a, s, skill.id, random.seed());
     a.question = question;
+    a.allowed = ms;
     a.pausedLeft = null;
     a.deadline = clock.now().getTime() + ms;
     if (a.timer) clearTimeout(a.timer);
@@ -233,22 +255,33 @@ export function createArenas(deps: ArenaDeps) {
     a.timer = setTimeout(() => play(a, false, true), ms);
   };
 
-  const play = (a: Arena, correct: boolean, timeout = false) => {
+  const play = (a: Arena, correct: boolean, timeout = false, fast = false) => {
     if (!a.state || a.state.over) return;
     if (a.timer) clearTimeout(a.timer);
     a.timer = null;
     a.pausedLeft = null;
-    a.state = playArenaTurn(a.state, correct, timeout);
+    a.state = playArenaTurn(a.state, correct, timeout, fast);
     if (a.state.over) {
-      a.question = null;
-      a.deadline = null;
-      push(a);
-      onBusyChange();
-      a.timer = setTimeout(() => remove(a), FINISHED_ARENA_TTL_MS);
+      finish(a);
       return;
     }
     nextQuestion(a);
     push(a);
+  };
+
+  /** Partie terminée : bilan diffusé, récompenses, puis arène effacée après un délai. */
+  const finish = (a: Arena) => {
+    if (a.timer) clearTimeout(a.timer);
+    a.pausedLeft = null;
+    a.question = null;
+    a.deadline = null;
+    push(a);
+    // Partie finie : un retrait différé ne doit pas sortir le joueur de sa partie suivante.
+    for (const t of a.away.values()) clearTimeout(t);
+    a.away.clear();
+    onBusyChange();
+    deps.onOver?.(a.id, participantsOf(a));
+    a.timer = setTimeout(() => remove(a), FINISHED_ARENA_TTL_MS);
   };
 
   return {
@@ -267,7 +300,7 @@ export function createArenas(deps: ArenaDeps) {
 
     create(host: Profile, msg: ArenaCreate): void {
       // Hôte en pleine partie : pas de nouveau salon. Sinon, il quitte son salon ou sa partie finie.
-      if (!getChapter(msg.chapterId) || arenaOf(host.id)?.state) return;
+      if (!getOpenChapter(msg.chapterId) || arenaOf(host.id)?.state) return;
       // Invités : connectés et pas en pleine partie (un salon en attente ou une partie finie ne bloque pas).
       const invite = [...new Set(msg.invite)].filter(
         (id) => id !== host.id && presence.isOnline(id) && !arenaOf(id)?.state,
@@ -334,9 +367,14 @@ export function createArenas(deps: ArenaDeps) {
       // Seul le joueur dont c'est le tour répond.
       if (s.players[s.current]?.id !== profileId) return;
       const q = a.question;
-      const result = check(generate(q.skillId, q.level, q.seed), response);
+      const question = generate(q.skillId, q.level, q.seed);
+      const result = check(question, response);
       if (result.invalid) return;
-      play(a, result.correct);
+      a.answered.add(profileId);
+      // Temps écoulé sur sa question, pauses de déconnexion exclues.
+      const left = a.deadline === null ? (a.pausedLeft ?? 0) : a.deadline - clock.now().getTime();
+      const fast = a.allowed - left <= referenceSecondsOf(question, formatAnswer(question)) * 1000;
+      play(a, result.correct, false, fast);
     },
 
     /** Le joueur quitte (ou se déconnecte). */
@@ -355,9 +393,13 @@ export function createArenas(deps: ArenaDeps) {
         // En partie : le joueur qui part est éliminé (s'il jouait, son tour compte comme raté).
         const s = a.state;
         const idx = s.players.findIndex((p) => p.id === profileId);
+        if ((s.players[idx]?.hearts ?? 0) > 0) a.quit.add(profileId);
         const players = s.players.map((p) => (p.id === profileId ? { ...p, hearts: 0 } : p));
         a.state = { ...s, players };
-        if (idx === s.current || players.filter((p) => p.hearts > 0).length <= 1) play(a, false, true);
+        if (players.filter((p) => p.hearts > 0).length <= 1) {
+          a.state = endArena(a.state);
+          finish(a);
+        } else if (idx === s.current) play(a, false, true);
         else push(a);
       }
       onBusyChange();

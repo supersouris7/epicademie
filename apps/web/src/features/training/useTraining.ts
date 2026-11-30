@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { check, getChapter, getChapterOfSkill, getSkill, maxLevelOf, type Response } from '@epicademie/content';
+import { check, getChapter, getSkill, maxLevelOf, type Response } from '@epicademie/content';
 import {
   EPREUVE_LENGTH,
   isFinished,
+  MAX_HINTS_PER_QUESTION,
   nextQuestion,
   regularCount,
   seriesLength,
@@ -13,6 +14,7 @@ import {
 import type { Profile, SkillProgress } from '@epicademie/shared';
 import { ApiError } from '../../shared/api/client.ts';
 import {
+  bossesKey,
   chapterTrophiesKey,
   finishSession,
   journeyKey,
@@ -20,6 +22,7 @@ import {
   skillsKey,
   startSession,
   submitAnswer,
+  takeHint,
 } from './api.ts';
 import { localToday, randomSeed } from '../../shared/lib/dates.ts';
 import { heroSays } from '../../shared/lib/dialogue.ts';
@@ -30,7 +33,6 @@ import {
   createTrainingReducer,
   initialTrainingScreen,
   isFirstAttempt,
-  type Help,
   type TrainingScreen,
 } from './state.ts';
 
@@ -47,9 +49,9 @@ export interface TrainingSetup {
   readonly chapterId: string;
   /** Notions de la série (une seule, ou tout le chapitre). */
   readonly skills: readonly string[];
-  /** Progression du joueur par notion (niveau de départ, notions à revoir, dernière pratique). */
+  /** Progression du joueur par notion (niveau de départ, échéances, dernière pratique). */
   readonly states: ReadonlyMap<string, SkillProgress>;
-  /** Page où revenir en quittant la série (liste des notions, ou matière pour les révisions). */
+  /** Page où revenir en quittant la série (liste des notions). */
   readonly exitTo: string;
   /** Épreuve du chapitre : série mélangée plus longue, validée côté serveur à 80 %. */
   readonly epreuve?: boolean;
@@ -60,10 +62,8 @@ export function useTraining(
   notify: (message: string) => void,
 ) {
   const qc = useQueryClient();
-  const chapter = getChapter(chapterId);
   const today = localToday();
-  // Révisions : plusieurs chapitres ; la matière est celle de la 1re notion.
-  const subject = (chapter ?? getChapterOfSkill(skills[0] ?? ''))?.subject ?? 'maths';
+  const subject = getChapter(chapterId)?.subject ?? 'maths';
   // Dernier jour de pratique de chaque notion : le moteur espace les répétitions.
   const lastPracticed = useMemo(() => new Map([...states.values()].map((s) => [s.skillId, s.lastPracticed])), [states]);
   const reducer = useMemo(() => createTrainingReducer((moment) => heroSays(profile.hero, moment)), [profile.hero]);
@@ -76,6 +76,7 @@ export function useTraining(
         maxLevelOf,
       ),
       heroSays(profile.hero, 'start'),
+      epreuve,
     ),
   );
   // Dernier état affiché, lu par les actions (qui suivent un rendu).
@@ -132,14 +133,13 @@ export function useTraining(
     startSession({
       profileId: profile.id,
       mode: 'entrainement',
-      // Révisions : plusieurs chapitres ; la matière est celle de la 1re notion.
       subject,
       chapterId,
       skillId: !epreuve && skills.length === 1 ? (skills[0] ?? null) : null,
       ...(epreuve && { epreuve: true }),
     })
-      .then(({ id }) => {
-        dispatch({ type: 'started', sessionId: id });
+      .then(({ id, hints }) => {
+        dispatch({ type: 'started', sessionId: id, hints });
         draw(latest.current.training);
       })
       .catch((err: unknown) =>
@@ -154,17 +154,21 @@ export function useTraining(
       );
   }, [subject, chapterId, draw, profile.id, skills, epreuve]);
 
+  /** Indice demandé au serveur, pas encore accordé : la réponse attend. */
+  const hinting = useRef(false);
+
   const submit = (response: Response) => {
     const s = latest.current;
     const { current, sessionId } = s;
-    if (!current || s.answered || !sessionId) return;
+    if (!current || s.answered || !sessionId || hinting.current) return;
     const result = check(current.question, response);
     if (result.invalid) {
       notify('Écris un nombre valide (ex. 3,5 ou −2).');
       return;
     }
     const durationMs = Math.round(performance.now() - shownAt.current);
-    playSound(answerSound(s, result.correct));
+    // À l'Épreuve, le son ne dit pas si c'est juste.
+    playSound(epreuve ? 'click' : answerSound(s, result.correct));
     dispatch({ type: 'answered', result, response, durationMs });
     // Le second essai (après l'indice) est aussi enregistré : « réussite avec aide » au suivi.
     const attempt = isFirstAttempt(s) ? 1 : 2;
@@ -178,20 +182,30 @@ export function useTraining(
         response,
         durationMs,
         attempt,
-        helped: s.help.length > 0,
       }).catch(() => notify('Réponse non enregistrée (problème de connexion).')),
     );
   };
 
-  /** Moment où l'explication complète a été ouverte (son temps de lecture ne compte pas). */
-  const explainedAt = useRef<number | null>(null);
-  const askHelp = (help: Help) => {
-    if (help === 'explanation') explainedAt.current = performance.now();
-    dispatch({ type: 'helpAsked', help });
-  };
-  const closeExplanation = () => {
-    if (explainedAt.current !== null) shownAt.current += performance.now() - explainedAt.current;
-    explainedAt.current = null;
+  /** Objet Indice : consommé par le serveur, affiché seulement une fois accordé. */
+  const askHint = async () => {
+    const { current, sessionId, answered, retry, hintLevel, hints } = latest.current;
+    const full = hintLevel >= MAX_HINTS_PER_QUESTION || hints <= 0;
+    if (!current || !sessionId || answered || retry || full || hinting.current) return;
+    hinting.current = true;
+    const { skillId, level, seed } = current.plan;
+    try {
+      const rank = hintLevel === 0 ? 1 : 2;
+      const taken = await takeHint(sessionId, { skillId, level, seed, rank });
+      dispatch({ type: 'hinted', level: taken.level, remaining: taken.remaining });
+      // Le stock a baissé : équipement et boutique le relisent.
+      void qc.invalidateQueries({ queryKey: bossesKey(profile.id) });
+    } catch (err) {
+      notify(
+        err instanceof ApiError && err.status !== 0 ? err.message : 'Indice indisponible (problème de connexion).',
+      );
+    } finally {
+      hinting.current = false;
+    }
   };
 
   /**
@@ -226,7 +240,16 @@ export function useTraining(
     }
   };
 
-  /** « Je n'ai pas compris » : signalé une fois par notion (la notion repassera à revoir). */
+  // Épreuve : pas de correction entre les questions, on enchaîne (sans question similaire).
+  const advance = useRef(next);
+  useLayoutEffect(() => {
+    advance.current = next;
+  });
+  useEffect(() => {
+    if (epreuve && state.answered) void advance.current(true);
+  }, [epreuve, state.answered]);
+
+  /** « Je n'ai pas compris » : signalé une fois par notion (la notion sera reprise plus tôt). */
   const reportConfused = () => {
     const { current, sessionId } = latest.current;
     if (!current || !sessionId) return;
@@ -240,8 +263,7 @@ export function useTraining(
     state,
     submit,
     next: (skipSimilar?: boolean) => void next(skipSimilar),
-    askHelp,
-    closeExplanation,
+    askHint: () => void askHint(),
     reportConfused,
     pick: (point: { readonly x: number; readonly y: number } | null) => dispatch({ type: 'picked', point }),
   };

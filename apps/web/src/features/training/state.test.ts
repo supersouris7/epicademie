@@ -8,6 +8,7 @@ import {
   createTrainingReducer,
   initialTrainingScreen,
   isFirstAttempt,
+  targetMedal,
   type Current,
   type TrainingEvent,
   type TrainingScreen,
@@ -33,7 +34,7 @@ const current = (question: Question = numberQuestion, variant = false): Current 
 const playing = (question?: Question, variant?: boolean) =>
   run(
     [
-      { type: 'started', sessionId: 's1' },
+      { type: 'started', sessionId: 's1', hints: 3 },
       { type: 'drawn', current: current(question, variant), lastOne: false },
     ],
     fresh(),
@@ -46,7 +47,7 @@ const ko: CheckResult = { correct: false, why: 'Tu as additionné' };
 describe('début de partie', () => {
   it('le héros salue, aucune question avant le serveur', () => {
     const s = fresh();
-    expect(s).toMatchObject({ sessionId: null, current: null, hero: { text: 'start', nonce: 1 }, xpTotal: 0 });
+    expect(s).toMatchObject({ sessionId: null, current: null, hero: { text: 'start', nonce: 1 } });
   });
 
   it('question tirée : correction, essai et point effacés ; le héros annonce la dernière', () => {
@@ -65,8 +66,8 @@ describe('réponses', () => {
   it('bonne réponse : XP, série, correction, réponse enregistrée dans la série', () => {
     const s = reducer(playing(), answer(ok));
     expect(s.streak).toBe(1);
-    expect(s.xpTotal).toBeGreaterThan(0);
-    expect(s.answered).toMatchObject({ correct: true, xp: s.xpTotal, streak: 1 });
+    expect(s.answered).toMatchObject({ correct: true, streak: 1 });
+    expect(s.answered?.xp).toBeGreaterThan(0);
     expect(s.training.answers).toHaveLength(1);
     expect(s.hero.text).toBe('correct');
     expect(s.missed).toEqual([]);
@@ -82,9 +83,27 @@ describe('réponses', () => {
   it('1re erreur : 2e essai avec indice (pas de correction), série remise à zéro', () => {
     const s = reducer({ ...playing(), streak: 2, picked: { x: 0, y: 0 } }, answer(ko));
     expect(s).toMatchObject({ answered: null, streak: 0, picked: null, retry: { why: ko.why, nonce: 1 } });
-    expect(s.missed).toEqual([{ prompt: numberQuestion.prompt, answer: expect.any(String) as string }]);
+    expect(s.missed).toMatchObject([{ prompt: numberQuestion.prompt, answer: expect.any(String) as string }]);
     expect(s.training.answers).toEqual([expect.objectContaining({ correct: false })]);
     expect(isFirstAttempt(s)).toBe(false);
+  });
+
+  it('indice : rang et stock suivent le serveur, sans réduire l’XP ; effacé à la question suivante', () => {
+    const hinted = reducer({ ...playing(), streak: 6 }, { type: 'hinted', level: 1, remaining: 2 });
+    expect(hinted).toMatchObject({ hintLevel: 1, hints: 2 });
+    const s = reducer(hinted, answer(ok));
+    expect(s.answered?.xp).toBe(reducer({ ...playing(), streak: 6 }, answer(ok)).answered?.xp);
+    const next = reducer(s, { type: 'drawn', current: playing().current!, lastOne: false });
+    expect(next).toMatchObject({ hintLevel: 0, hints: 2 });
+  });
+
+  it('Épreuve : pas de 2e essai, le héros ne dit pas si c’est juste', () => {
+    const exam = { ...playing(), exam: true };
+    const s = reducer(exam, answer(ko));
+    expect(s.retry).toBeNull();
+    expect(s.answered).toMatchObject({ correct: false });
+    expect(s.hero).toEqual(exam.hero);
+    expect(s.missed[0]?.steps).toEqual(numberQuestion.steps);
   });
 
   it('QCM : l’option essayée est grisée au 2e essai', () => {
@@ -100,21 +119,23 @@ describe('réponses', () => {
     expect(s).toMatchObject({ retry: null, answered: { correct: false, xp: 0, streak: 0 } });
   });
 
-  it('2e essai réussi : pas d’XP, pas de question similaire', () => {
+  it('2e essai réussi : 5 XP, pas de question similaire', () => {
     const retrying = reducer(playing(), answer(ko));
     expect(retrying.training.pendingVariant).not.toBeNull();
     const s = reducer(retrying, answer(ok));
-    expect(s.answered).toMatchObject({ correct: true, retried: true, xp: 0 });
+    expect(s.answered).toMatchObject({ correct: true, retried: true, xp: 5 });
     expect(s.training.pendingVariant).toBeNull();
-    expect(s.xpTotal).toBe(retrying.xpTotal);
     expect(s.training.answers).toHaveLength(1);
     expect(s.hero.text).toBe('retried');
+    expect(retrying.missed).toHaveLength(1);
+    expect(s.missed).toEqual([]);
   });
 
   it('2e essai raté : correction, la question similaire reste prévue', () => {
     const s = run([answer(ko), answer(ko, { kind: 'number', text: '1' })], playing());
     expect(s.answered).toMatchObject({ correct: false, retried: true, given: { kind: 'number', text: '1' } });
     expect(s.training.pendingVariant).not.toBeNull();
+    expect(s.missed).toHaveLength(1);
   });
 
   it('réponse ignorée sans question ou une fois la correction affichée', () => {
@@ -149,5 +170,52 @@ describe('fin de partie', () => {
     const summary = { xpGained: 30 } as unknown as SessionSummary;
     const s = run([{ type: 'finishing' }, { type: 'finished', summary }], playing());
     expect(s).toMatchObject({ current: null, summary: { xpGained: 30 } });
+  });
+});
+
+describe('cases de progression et médaille visée', () => {
+  const hinted = { type: 'hinted', level: 1, remaining: 2 } as const;
+  const drawn = (variant = false) => ({ type: 'drawn', current: current(undefined, variant), lastOne: false }) as const;
+
+  it('Diamant au départ ; Or dès le 1er Indice, puis case verte sans étoile', () => {
+    expect(targetMedal(playing(), 0)).toBe('diamant');
+    const aided = reducer(playing(), hinted);
+    expect(targetMedal(aided, 0)).toBe('or');
+    const done = reducer(aided, answer(ok));
+    expect(done.marks).toEqual(['indice']);
+    expect(targetMedal(done, 0)).toBe('or');
+  });
+
+  it('Or dès la 1re erreur à rattraper ; rattrapée : toujours Or ; 2e aide : Argent', () => {
+    const missed = reducer(playing(), answer(ko));
+    expect(missed.marks).toEqual([]);
+    expect(targetMedal(missed, 0)).toBe('or');
+    const caught = reducer(missed, answer(ok));
+    expect(caught.marks).toEqual(['rattrape']);
+    expect(targetMedal(caught, 0)).toBe('or');
+    expect(targetMedal(run([drawn(), hinted], caught), 0)).toBe('argent');
+  });
+
+  it('pas trouvée : Argent, puis Bronze, puis plus rien à annoncer', () => {
+    let s = playing();
+    const seen: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      s = run([drawn(), answer(ko), answer(ko)], s);
+      seen.push(targetMedal(s, 0));
+    }
+    expect(seen).toEqual(['argent', 'bronze', 'aucune']);
+    expect(s.marks).toEqual(['rate', 'rate', 'rate']);
+  });
+
+  it('Diamant déjà acquis : on vise l’Or', () => {
+    expect(targetMedal(playing(), 6)).toBe('or');
+  });
+
+  it('question similaire : ni case ni effet sur la médaille ; Épreuve : « répondue » seulement', () => {
+    const variant = run([hinted, answer(ok)], playing(undefined, true));
+    expect(variant.marks).toEqual([]);
+    expect(targetMedal(variant, 0)).toBe('diamant');
+    const exam = { ...playing(), exam: true };
+    expect(reducer(exam, answer(ko)).marks).toEqual(['repondue']);
   });
 });

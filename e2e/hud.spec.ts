@@ -1,8 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
+import { generate } from '../packages/content/src/index.ts';
+import type { BattleView } from '../packages/shared/src/index.ts';
+import { openAnswer } from './answer.ts';
+import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
+import { expectHud, expectSceneUnderHud, quitFromPause } from './hudChecks.ts';
+import { mockMedals, unmockMedals } from './medals.ts';
 
 /**
- * HUD sur tous les appareils : « Quitter » au même endroit dans chaque mode (cible ≥ 44 px), menu
+ * HUD sur tous les appareils : mêmes règles dans chaque mode (voir `hudChecks.ts`), menu
  * lisible, déconnexion refusée sans code parent. Le duel à plusieurs est contrôlé dans multi.spec.ts.
  */
 async function newPlayer(page: Page): Promise<void> {
@@ -14,65 +20,56 @@ async function newPlayer(page: Page): Promise<void> {
   await createFirstProfile(page);
 }
 
-/** Coin haut droit du bouton « Quitter » ; il doit être entier à l'écran et assez grand au doigt. */
-async function quitPlace(page: Page): Promise<{ right: number; top: number }> {
-  const quit = page.getByRole('button', { name: 'Quitter', exact: true });
-  await expect(quit).toBeVisible();
-  await expect(quit).toHaveText('');
-  const width = page.viewportSize()!.width;
-  // Rien ne dépasse en largeur (sinon le téléphone dézoome et les boutons se déplacent).
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-  const box = (await quit.boundingBox())!;
-  expect(box.width).toBeGreaterThanOrEqual(44);
-  expect(box.height).toBeGreaterThanOrEqual(44);
-  expect(box.x + box.width).toBeLessThanOrEqual(width);
-  // Rien ne le recouvre.
-  await quit.click({ trial: true });
-  return { right: Math.round(box.x + box.width), top: Math.round(box.y) };
-}
-
-test('« Quitter » et « Pause » au même endroit : entraînement, combat, défi, épreuve', async ({ page }) => {
+test('HUD commun : entraînement, combat, défis, épreuve', async ({ page }) => {
   test.setTimeout(120_000);
   await newPlayer(page);
 
   await page.goto('/partie/entrainement/m5-calcul/m5-tables');
-  const place = await quitPlace(page);
-  const pause = page.getByRole('button', { name: 'Pause' });
-  const training = (await pause.boundingBox())!;
-  await pause.click({ trial: true });
+  // L'objet Indice du sac est dans les équipements du HUD.
+  await expect(page.locator('[data-hud]').getByLabel('Objets équipés')).toBeVisible();
+  await expectHud(page, { equipment: true });
+  await quitFromPause(page, 'Quitter la série');
+  await expect(page).toHaveURL(/\/hub$/);
 
+  // Combat : aucune Pause pendant les dialogues avant combat, puis HUD complet avec la 1re question.
+  const started = page.waitForResponse((r) => r.url().endsWith('/api/v1/battles'));
   await page.goto('/partie/boss/m5-relatifs');
-  expect(await quitPlace(page)).toEqual(place);
-  expect(await pause.boundingBox()).toEqual(training);
+  const pass = page.getByRole('button', { name: 'Passer' });
+  await pass.waitFor({ timeout: 15_000 });
+  await expect(page.getByRole('button', { name: 'Pause' })).toHaveCount(0);
+  await skipDialogue(page);
+  await expect(page.locator('main[data-turn]')).toBeVisible({ timeout: 10_000 });
+  await expectHud(page, { equipment: true });
+  // Pendant un coup (juste ou faux), la scène et ses répliques restent sous le HUD.
+  const asked = ((await (await started).json()) as BattleView).question!;
+  if (generate(asked.skillId, asked.level, asked.seed).answer.kind === 'choice') {
+    await page.locator('main[data-turn]').getByRole('tabpanel').getByRole('button').first().click();
+  } else {
+    await openAnswer(page);
+    await page.keyboard.type('987654');
+    await page.keyboard.press('Enter');
+  }
+  await expectSceneUnderHud(page);
 
-  // Les défis se jouent sur les notions réussies : les tables sont données « en or » à ce profil neuf.
-  await page.route('**/api/v1/profiles/*/skills', (route) =>
-    route.fulfill({
-      json: [
-        {
-          skillId: 'm5-tables',
-          stage: 1,
-          due: null,
-          attempts: 5,
-          correct: 5,
-          recent: [true],
-          maintained: 0,
-          best: 5,
-          lastPracticed: null,
-        },
-      ],
-    }),
-  );
-  await page.goto('/partie/defi/survie/maths');
-  await page.getByRole('button', { name: /C’est parti/ }).click();
-  await expect(page.getByRole('img', { name: '3 cœurs sur 3' })).toBeVisible();
-  expect(await quitPlace(page)).toEqual(place);
-  await page.unroute('**/api/v1/profiles/*/skills');
+  // Les défis se débloquent avec des médailles : maths débloquées pour ce profil neuf.
+  await mockMedals(page);
+  for (const defi of ['survie', 'chrono']) {
+    await page.goto(`/partie/defi/${defi}/maths`);
+    await page.getByRole('button', { name: /C’est parti/ }).click();
+    await expect(page.locator('main')).toBeVisible();
+    await expectHud(page);
+  }
+  await quitFromPause(page, 'Quitter le défi');
+  await expect(page.getByRole('heading', { name: /points/ })).toBeVisible();
+  await unmockMedals(page);
 
   await page.goto('/jouer/evaluation/maths');
   await page.getByRole('button', { name: 'Lancer l’Épreuve des Origines' }).click();
   await expect(page).toHaveURL(/\/partie\/evaluation\//);
-  expect(await quitPlace(page)).toEqual(place);
+  await expect(page.locator('main')).toBeVisible();
+  await expectHud(page);
+  await quitFromPause(page, 'Quitter l’épreuve');
+  await expect(page).toHaveURL(/\/hub$/);
 });
 
 test('menu : icônes seules sur téléphone ; déconnexion refusée sans code parent', async ({ page }, testInfo) => {

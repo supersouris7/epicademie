@@ -3,10 +3,10 @@ import { keyIsForGame } from '../lib/keys.ts';
 import type { Question, Response } from '@epicademie/content';
 import { MathText } from './MathText.tsx';
 import { applyKey } from './numpad.ts';
-import { typeKey } from './keyboard.ts';
-import { Keyboard } from './tools/Keyboard.tsx';
+import { padSeparator, usesPad } from './entry.ts';
+import { TextField } from './TextField.tsx';
 import { NumPad, SubmitKey } from './NumPad.tsx';
-import { isStructured } from './answers.ts';
+import { choiceColumns, isStructured, isTyped, type TypedAnswer } from './answers.ts';
 import { StructuredAnswer } from './StructuredAnswers.tsx';
 import { ZoneAnswer } from './ZoneAnswer.tsx';
 
@@ -20,8 +20,12 @@ interface AnswerInputProps {
   readonly initialText?: string;
   /** Option de QCM déjà essayée : grisée au 2e essai. */
   readonly excluded?: number;
-  /** Rien de saisi : le bouton OK devient « ? » (aide au lieu d'une réponse au hasard). */
+  /** Rien de saisi : le bouton OK devient « ? » (« je ne sais pas » au lieu d'une réponse au hasard). */
   readonly onUnknown?: () => void;
+  /** Téléphone, outil ouvert : choix resserrés pour garder l'énoncé visible. */
+  readonly compact?: boolean;
+  /** Saisie repliée (téléphone) : seul le champ de réponse est affiché ; le toucher ouvre la saisie. */
+  readonly onExpand?: () => void;
 }
 
 function unitLabel(unit?: string) {
@@ -37,6 +41,8 @@ export function AnswerInput({
   initialText,
   excluded,
   onUnknown,
+  compact,
+  onExpand,
 }: AnswerInputProps) {
   const help = disabled ? undefined : onUnknown;
   /** « ? » seulement tant que rien n'est saisi. */
@@ -46,16 +52,8 @@ export function AnswerInput({
   const [num, setNum] = useState('');
   const [den, setDen] = useState('');
   const [focus, setFocus] = useState<'num' | 'den'>('num');
-  const [upper, setUpper] = useState(false);
 
   const onNumberKey = useCallback((k: string) => setText((v) => applyKey(v, k)), []);
-  const onLetter = useCallback(
-    (k: string) => {
-      setText((v) => typeKey(v, k, upper));
-      if (k !== '⌫') setUpper(false);
-    },
-    [upper],
-  );
   const onFractionKey = useCallback(
     (k: string) => {
       if (k === ',') return;
@@ -65,14 +63,20 @@ export function AnswerInput({
     [focus],
   );
 
-  if (a.kind === 'choice')
-    return <ChoiceAnswer options={a.options} disabled={disabled} excluded={excluded} onSubmit={onSubmit} />;
-  if (isStructured(a))
-    return <StructuredAnswer question={question} disabled={disabled} onSubmit={onSubmit} onUnknown={help} />;
-  if (a.kind === 'zone')
-    return <ZoneAnswer key={question.seed} spec={a} disabled={disabled} onSubmit={onSubmit} onUnknown={help} />;
-  if (a.kind === 'point')
-    return <PointAnswer picked={picked} disabled={disabled} onSubmit={onSubmit} onUnknown={help} />;
+  if (!isTyped(a))
+    return (
+      <PickedAnswer
+        question={question}
+        disabled={disabled}
+        onSubmit={onSubmit}
+        picked={picked}
+        excluded={excluded}
+        compact={compact}
+        onUnknown={help}
+      />
+    );
+
+  if (onExpand && usesPad(a)) return <AnswerField answer={a} text={text} num={num} den={den} onExpand={onExpand} />;
 
   if (a.kind === 'fraction') {
     const box = (which: 'num' | 'den', value: string) => (
@@ -109,29 +113,23 @@ export function AnswerInput({
     );
   }
 
-  if (a.kind === 'text') {
+  const separator = a.kind === 'text' ? padSeparator(a.accepted) : ',';
+  if (separator === null) {
     return (
-      <div className="flex h-full min-h-0 w-full flex-col items-center gap-2">
-        <div
-          className="cartoon bg-surface font-display flex min-h-12 w-full shrink-0 items-center px-4 text-3xl break-all"
-          aria-label="Ta réponse"
-          aria-live="polite"
-        >
-          {text || <span className="text-muted">?</span>}
-          <span aria-hidden className="bg-primary ml-0.5 inline-block h-8 w-1 animate-pulse rounded" />
-        </div>
-        <Keyboard
-          onKey={onLetter}
+      <div className="side:justify-center flex h-full min-h-0 w-full flex-col items-center">
+        <TextField
+          label="Ta réponse"
+          value={text}
+          onChange={setText}
           onSubmit={() => onSubmit({ kind: 'text', text })}
           canSubmit={!disabled && text.trim() !== ''}
           onUnknown={helpIf(text.trim() === '')}
-          upper={upper}
-          onShift={() => setUpper((u) => !u)}
         />
       </div>
     );
   }
 
+  // Nombre, ou réponse écrite en chiffres (année, heure) : le pavé de l'application.
   return (
     <div className="flex h-full min-h-0 flex-col items-center gap-2">
       <div className="flex shrink-0 items-center gap-3" aria-live="polite">
@@ -141,14 +139,63 @@ export function AnswerInput({
         >
           {text || <span className="text-muted">?</span>}
         </div>
-        {unitLabel(a.unit)}
+        {unitLabel(a.kind === 'number' ? a.unit : undefined)}
       </div>
       <NumPad
         onKey={onNumberKey}
-        onSubmit={() => onSubmit({ kind: 'number', text })}
+        onSubmit={() => onSubmit({ kind: a.kind, text })}
         canSubmit={!disabled && text !== '' && text !== '−'}
         onUnknown={helpIf(text === '')}
+        separator={separator}
+        allowMinus={a.kind === 'number'}
       />
+    </div>
+  );
+}
+
+/** Réponses données en touchant (choix, ordre, paires, zone, point) : jamais repliées. */
+function PickedAnswer(p: Omit<AnswerInputProps, 'initialText' | 'onExpand'>) {
+  const { question, disabled, onSubmit, onUnknown } = p;
+  const a = question.answer;
+  if (a.kind === 'choice')
+    return (
+      <ChoiceAnswer
+        options={a.options}
+        disabled={disabled}
+        excluded={p.excluded}
+        compact={p.compact}
+        onSubmit={onSubmit}
+      />
+    );
+  if (isStructured(a))
+    return <StructuredAnswer question={question} disabled={disabled} onSubmit={onSubmit} onUnknown={onUnknown} />;
+  if (a.kind === 'zone')
+    return <ZoneAnswer key={question.seed} spec={a} disabled={disabled} onSubmit={onSubmit} onUnknown={onUnknown} />;
+  return <PointAnswer picked={p.picked} disabled={disabled} onSubmit={onSubmit} onUnknown={onUnknown} />;
+}
+
+/** Champ de réponse replié : ce qui est déjà saisi, ou l'invitation à répondre. */
+function AnswerField(p: {
+  readonly answer: TypedAnswer;
+  readonly text: string;
+  readonly num: string;
+  readonly den: string;
+  readonly onExpand: () => void;
+}) {
+  // Fraction : « 3 / ? » dès qu'une case est remplie.
+  const fraction = p.num || p.den ? `${p.num || '?'} / ${p.den || '?'}` : '';
+  const value = p.answer.kind === 'fraction' ? fraction : p.text;
+  return (
+    <div className="flex items-center gap-3 pb-1.5">
+      <button
+        type="button"
+        onClick={p.onExpand}
+        aria-label={value ? `Ta réponse : ${value}` : 'Ta réponse : toucher pour répondre'}
+        className="cartoon cartoon-press bg-surface font-display flex min-h-12 min-w-0 flex-1 items-center justify-center px-4 text-3xl break-all"
+      >
+        {value || <span className="text-muted text-lg">Touche ici pour répondre</span>}
+      </button>
+      {unitLabel(p.answer.kind === 'number' ? p.answer.unit : undefined)}
     </div>
   );
 }
@@ -158,9 +205,13 @@ function ChoiceAnswer(p: {
   readonly options: readonly string[];
   readonly disabled: boolean;
   readonly excluded?: number;
+  readonly compact?: boolean;
   readonly onSubmit: (r: Response) => void;
 }) {
-  const { options, disabled, excluded, onSubmit } = p;
+  const { options, disabled, excluded, compact, onSubmit } = p;
+  const layout = compact
+    ? 'auto-rows-[minmax(2.75rem,auto)] gap-2 text-base'
+    : `auto-rows-[minmax(3.5rem,auto)] gap-3 text-lg sm:text-2xl ${options.length > 2 ? 'max-sm:grid-cols-1!' : ''}`;
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!keyIsForGame(e) || disabled || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -175,7 +226,8 @@ function ChoiceAnswer(p: {
   }, [options, disabled, excluded, onSubmit]);
   return (
     <div
-      className={`grid h-full auto-rows-[minmax(3.5rem,auto)] gap-3 overflow-y-auto [align-content:safe_center] ${p.options.length > 2 ? 'sm:grid-cols-2' : 'grid-cols-2'}`}
+      className={`phone:pb-2 grid h-full overflow-y-auto font-bold [align-content:safe_center] ${layout}`}
+      style={{ gridTemplateColumns: compact ? 'repeat(2, minmax(0, 1fr))' : choiceColumns(options) }}
     >
       {p.options.map((o, i) => (
         <button
@@ -183,7 +235,7 @@ function ChoiceAnswer(p: {
           type="button"
           disabled={p.disabled || p.excluded === i}
           onClick={() => p.onSubmit({ kind: 'choice', index: i })}
-          className={`cartoon cartoon-press bg-surface min-h-14 min-w-0 px-3 py-2 text-lg font-bold break-words sm:px-4 sm:text-2xl disabled:opacity-40 ${p.excluded === i ? 'line-through' : ''}`}
+          className={`cartoon cartoon-press bg-surface min-w-0 break-words disabled:opacity-40 ${compact ? 'min-h-11 px-2 py-1' : 'min-h-14 px-3 py-2 sm:px-4'} ${p.excluded === i ? 'line-through' : ''}`}
         >
           <MathText text={o} />
         </button>

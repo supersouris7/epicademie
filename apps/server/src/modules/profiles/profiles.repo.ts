@@ -1,7 +1,14 @@
 import { asc, eq, gte, and, sql } from 'drizzle-orm';
-import { defaultHero, type HeroId, type Profile, type ProfileCreate, type ProfileUpdate } from '@epicademie/shared';
+import {
+  defaultHero,
+  type HeroId,
+  type ItemId,
+  type Profile,
+  type ProfileCreate,
+  type ProfileUpdate,
+} from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
-import { ownedHeroes, profiles, type ProfileRow } from '../../db/schema.ts';
+import { inventory, ownedHeroes, profiles, type ProfileRow } from '../../db/schema.ts';
 
 /** Accès aux données des profils (aucune règle métier ici : voir profiles.service.ts). */
 
@@ -12,6 +19,7 @@ export const toProfile = (row: ProfileRow): Profile => ({
   gender: row.gender,
   birthDate: row.birthDate,
   hero: row.hero,
+  heroChosen: row.heroChosen,
   grade: row.grade,
   xp: row.xp,
   coins: row.coins,
@@ -43,6 +51,11 @@ export function profilesRepo(db: Executor) {
     /** Ajoute un héros à la collection (sans effet s'il y est déjà). */
     async addHero(profileId: string, hero: HeroId, source: 'depart' | 'coffre'): Promise<void> {
       await db.insert(ownedHeroes).values({ profileId, hero, source }).onConflictDoNothing();
+    },
+
+    /** Objet du kit de départ, à la création du profil (l'inventaire est encore vide). */
+    async addStarterItem(profileId: string, item: ItemId, count: number): Promise<void> {
+      await db.insert(inventory).values({ profileId, item, count });
     },
 
     /** Profils d'une famille, du plus ancien au plus récent. */
@@ -83,7 +96,10 @@ export function profilesRepo(db: Executor) {
       return row;
     },
 
-    async update(id: string, patch: ProfileUpdate): Promise<ProfileRow | undefined> {
+    async update(
+      id: string,
+      patch: ProfileUpdate & { readonly heroChosen?: boolean },
+    ): Promise<ProfileRow | undefined> {
       const [row] = await db.update(profiles).set(patch).where(eq(profiles.id, id)).returning();
       return row;
     },

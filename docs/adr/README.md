@@ -50,6 +50,15 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0038](0038-progres-personnel-et-sens.md)        | Progrès personnel, sens des matières, ressenti de fin de séance                               | Acceptée            |
 | [0039](0039-espace-parent-effort.md)             | Espace parent : la semaine d’abord, ressenti agrégé, conseil par règles                       | Acceptée            |
 | [0040](0040-duel-et-quiz-tv.md)                  | Duel à distance et Quiz TV : salles temps réel, invités sans compte                           | Proposée            |
+| [0041](0041-indices-avec-cout.md)                | Indices avec coût, comptés par le serveur                                                     | Acceptée            |
+| [0042](0042-economie-medailles.md)               | Récompenser la progression : coffres aux nouvelles médailles et aux records                   | Acceptée            |
+| [0043](0043-aide-par-objet.md)                   | L’aide passe par l’objet Indice                                                               | Acceptée            |
+| [0044](0044-coffres-de-medaille.md)              | Coffres de médaille et Or honnête                                                             | Acceptée            |
+| [0045](0045-clavier-de-l-appareil.md)            | Réponses écrites : clavier de l’appareil et pavé numérique                                    | Essai               |
+| [0046](0046-sensation-de-combat.md)              | Sensation de combat : dégâts, critiques, combo                                                | Acceptée            |
+| [0047](0047-statistiques-d-usage.md)             | Statistiques d’usage : catégorie d’appareil et agrégats                                       | Acceptée            |
+| [0048](0048-defis-verrouilles.md)                | Défis débloqués par matière                                                                   | Acceptée            |
+| [0049](0049-rendez-vous-du-jour.md)              | Rendez-vous du jour : quêtes, coffre du jour, feu de la semaine                               | Acceptée            |
 
 ## Modèle
 

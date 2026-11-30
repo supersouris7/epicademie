@@ -1,15 +1,18 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
-import { api, type AnswerSubmit, type Feeling, type SessionCreate } from '@epicademie/shared';
+import { api, type AnswerSubmit, type Feeling, type HintRequest, type SessionCreate } from '@epicademie/shared';
 import { request } from '../../shared/api/client.ts';
 import { LONG_FRESH_MS } from '../../shared/api/queryClient.ts';
 
 /** Appels au serveur pour l'entraînement : progression par notion, partie, réponses, bilan. */
-export { chapterTrophiesKey, journeyKey, skillsKey, useSkills } from '../../shared/api/queries.ts';
+export { bossesKey, chapterTrophiesKey, journeyKey, skillsKey, useSkills } from '../../shared/api/queries.ts';
 
 export const startSession = (input: SessionCreate) => request(api.startSession, { body: input });
 
 export const submitAnswer = (sessionId: string, answer: AnswerSubmit) =>
   request(api.answerSession, { params: { id: sessionId }, body: answer });
+
+export const takeHint = (sessionId: string, question: HintRequest) =>
+  request(api.takeHint, { params: { id: sessionId }, body: question });
 
 export const finishSession = (sessionId: string) => request(api.finishSession, { params: { id: sessionId } });
 

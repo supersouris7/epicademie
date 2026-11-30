@@ -1,0 +1,18 @@
+import type { SkillProgress } from '@epicademie/shared';
+
+/** Cinq notions de maths (5e) : de quoi débloquer les défis ; la 1re est tirée quand le hasard vaut 0. */
+const DEFI_SKILLS = ['m5-tables', 'm5-euclide', 'm5-decomposer', 'm5-produits-decimaux', 'm5-fois-10'];
+
+/** Progression avec les `count` premières notions médaillées (`best` : 3 bronze, 5 or). */
+export const medalled = (count = DEFI_SKILLS.length, best = 3): SkillProgress[] =>
+  DEFI_SKILLS.slice(0, count).map((skillId) => ({
+    skillId,
+    stage: 1,
+    due: null,
+    attempts: 5,
+    correct: best,
+    recent: [true],
+    maintained: 0,
+    best,
+    lastPracticed: null,
+  }));

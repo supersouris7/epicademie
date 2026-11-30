@@ -28,8 +28,38 @@ export function toolTabs(question: Question, skill: Skill | undefined): DockTab[
 }
 
 /**
- * Hauteur de la zone « Répondre » et outils en portrait (téléphone) : assez pour le pavé entier
+ * Hauteur de la zone « Répondre » et outils en portrait (hors téléphone) : assez pour le pavé entier
  * (4 rangées et l'affichage), davantage quand la calculatrice est ouverte (touches de fonction).
  */
-export const DOCK_HEIGHT =
+const DOCK_HEIGHT =
   'h-[clamp(300px,46dvh,420px)] md:h-[clamp(360px,50dvh,560px)] has-[[data-tool=calc]]:h-[clamp(360px,58dvh,520px)] md:has-[[data-tool=calc]]:h-[clamp(420px,60dvh,640px)]';
+
+/** Dessins qui se réduisent sur téléphone sans devenir illisibles (voir `Figure`). */
+export const SHRINKABLE_FIGURES: ReadonlySet<string> = new Set([
+  'bars',
+  'chart',
+  'disk',
+  'grid',
+  'parallels',
+  'polygon',
+  'solid',
+]);
+
+/** Avec une figure, sur téléphone, l'énoncé est écrit un peu plus petit (explication comprise). */
+export const promptSize = ({ figure }: Question) => (figure ? 'phone:[&_h1]:text-xl' : '');
+
+/**
+ * Hauteur de l'énoncé et de sa figure : il prend toute la place libre. Sur téléphone, il garde
+ * toujours une part de l'écran, même quand un outil est ouvert (la hauteur des figures suit l'état
+ * de la zone de réponse : voir index.css).
+ */
+export const statementSize = (question: Question): string =>
+  `flex-1 phone:min-h-[20dvh] typing:min-h-[calc(var(--visible-height)*0.3)]! ${promptSize(question)}`;
+
+/**
+ * Hauteur de la zone de réponse, complément de `statementSize`. Sur téléphone, elle suit son
+ * contenu : une barre fine au repos, davantage quand un outil est ouvert. Clavier de l'appareil
+ * ouvert, elle se limite aussi à son contenu.
+ */
+export const dockSize = (): string =>
+  `shrink-0 ${DOCK_HEIGHT} phone:h-auto! phone:min-h-0 phone:shrink! typing:h-auto! typing:min-h-0!`;

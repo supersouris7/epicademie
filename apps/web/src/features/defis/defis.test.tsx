@@ -1,7 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeProfile } from '../../testing/fakeApi.ts';
+import { medalled } from '../../testing/medals.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
+import { passDelay } from '../../testing/passDelay.ts';
 import * as sound from '../../shared/lib/sound.ts';
 import { PersonalRecord } from './DefiPlay.tsx';
 
@@ -11,24 +13,18 @@ const answer = async (user: ReturnType<typeof renderApp>['user'], digit: string)
   await user.click(screen.getByRole('button', { name: 'OK' }));
 };
 
+/** Sortie d'un défi : Pause, « Quitter le défi », puis confirmation. */
+const quit = async (user: ReturnType<typeof renderApp>['user']) => {
+  await user.click(await screen.findByRole('button', { name: 'Pause' }));
+  await user.click(screen.getByRole('button', { name: 'Quitter le défi' }));
+  await passDelay();
+  await user.click(screen.getByRole('button', { name: 'Quitter le défi' }));
+};
+
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
-/** Notion réussie (or) : les défis se jouent sur elle seule. */
-const GOLD = {
-  skills: [
-    {
-      skillId: 'm5-tables',
-      stage: 1,
-      due: null,
-      attempts: 5,
-      correct: 5,
-      recent: [true],
-      maintained: 0,
-      best: 5,
-      lastPracticed: null,
-    },
-  ],
-} as const;
+/** Maths débloquées en défi : cinq notions en or. */
+const GOLD = { skills: medalled(5, 5) };
 
 describe('défis', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -43,8 +39,35 @@ describe('défis', () => {
     // HUD de combat réutilisé : cadre, portrait et jauge segmentée (10 cases) ; record lisible.
     expect(screen.getByRole('progressbar', { name: 'Temps restant' })).toHaveAttribute('aria-valuenow', '100');
     expect(screen.getByText(/^Record \d+$/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Quitter' }));
+    await quit(user);
     expect(await screen.findByRole('heading', { name: /0 points/ })).toBeInTheDocument();
+  });
+
+  it('Pause : le chronomètre et la question sont figés, puis reprennent', async () => {
+    // Instant entier : avec des décimales, les soustractions peuvent laisser 50,000…1 s, affichées 51 s.
+    const start = Math.round(performance.now());
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(start);
+    const { user } = renderApp('/partie/defi/chrono/maths', GOLD);
+    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await user.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(screen.getByRole('main', { hidden: true }).parentElement).toHaveClass('invisible');
+    // 100 s de pause : plus que la durée du défi, qui ne se termine pas.
+    clock.mockReturnValue(start + 100_000);
+    await act(() => new Promise((r) => setTimeout(r, 250)));
+    expect(screen.getByRole('timer', { hidden: true })).toHaveTextContent('⏱ 60 s');
+    await user.click(screen.getByRole('button', { name: 'Reprendre' }));
+    expect(screen.getByRole('main').parentElement).not.toHaveClass('invisible');
+    clock.mockReturnValue(start + 110_000);
+    await waitFor(() => expect(screen.getByRole('timer')).toHaveTextContent('⏱ 50 s'));
+  });
+
+  it('Signalement pendant un défi : le temps est figé le temps de la saisie', async () => {
+    const { user } = renderApp('/partie/defi/chrono/maths', GOLD);
+    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await user.click(screen.getByRole('button', { name: 'Signaler cette question' }));
+    expect(screen.getByRole('main', { hidden: true }).parentElement).toHaveClass('invisible');
+    await user.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(screen.getByRole('main').parentElement).not.toHaveClass('invisible');
   });
 
   it('Survie : trois cœurs au départ', async () => {
@@ -55,10 +78,49 @@ describe('défis', () => {
   });
 
   it('depuis l’accueil : les défis sont jouables', async () => {
-    const { user } = renderApp('/hub');
+    const { user } = renderApp('/hub', GOLD);
     await user.click(await screen.findByRole('button', { name: /Survie/ }));
     await user.click(await screen.findByRole('button', { name: 'Maths' }));
     expect(await screen.findByText(/Tu perds un cœur et la série repart/)).toBeInTheDocument();
+  });
+
+  it('bonne réponse : « CRITIQUE ! » ; flamme à partir de 2 d’affilée, éteinte par une erreur', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const play = vi.spyOn(sound, 'playSound');
+    const { user } = renderApp('/partie/defi/survie/maths', GOLD);
+    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await answer(user, '6');
+    expect(await screen.findByRole('status')).toHaveTextContent(/CRITIQUE ! \+\d+/);
+    expect(screen.queryByText(/COMBO/)).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+    // Tirage figé : même question, le champ garde la saisie précédente.
+    await user.click(screen.getByRole('button', { name: 'Effacer' }));
+    await answer(user, '6');
+    expect(await screen.findByText(/COMBO ×2/)).toBeInTheDocument();
+    expect(play).toHaveBeenLastCalledWith('combo');
+    await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+    // Tirage figé : même question, le champ garde la saisie précédente.
+    await user.click(screen.getByRole('button', { name: 'Effacer' }));
+    await answer(user, '5');
+    await waitFor(() => expect(screen.queryByText(/COMBO/)).not.toBeInTheDocument());
+  });
+
+  it('bonne réponse lente (sans bonus de rapidité) : des points, pas de « CRITIQUE ! »', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const start = Math.round(performance.now());
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(start);
+    const { user } = renderApp('/partie/defi/survie/maths', GOLD);
+    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    clock.mockReturnValue(start + 60_000);
+    await answer(user, '6');
+    expect(await screen.findByRole('status')).toHaveTextContent(/^Juste ! \+\d+$/);
+    expect(screen.queryByText(/CRITIQUE/)).not.toBeInTheDocument();
+  });
+
+  it('règles : la série COMBO et le multiplicateur de points sont expliqués séparément', async () => {
+    renderApp('/partie/defi/chrono/maths', GOLD);
+    expect(await screen.findByText('🔥 COMBO : tes bonnes réponses d’affilée.')).toBeInTheDocument();
+    expect(screen.getByText('Points ×m : +1 toutes les 3 d’affilée, jusqu’à ×5.')).toBeInTheDocument();
   });
 
   it('Questions à revoir : question, réponse donnée, bonne réponse et explication', async () => {
@@ -67,8 +129,8 @@ describe('défis', () => {
     await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
     expect(await screen.findByText('Calcule 3 × 2.')).toBeInTheDocument();
     await answer(user, '5');
-    expect(await screen.findByRole('status')).toHaveTextContent('Oups ! −1 cœur, la série repart');
-    await user.click(screen.getByRole('button', { name: 'Quitter' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Pas encore ! −1 cœur, la série repart');
+    await quit(user);
     await user.click(await screen.findByRole('button', { name: /Questions à revoir \(1\)/ }));
     const list = screen.getByRole('list', { name: 'Questions à revoir' });
     expect(list).toHaveTextContent('Calcule 3 × 2.');
@@ -96,10 +158,57 @@ describe('défis', () => {
     expect(screen.getByText(expected)).toBeInTheDocument();
   });
 
-  it('sans notion en or ou diamant : pas de défi, on propose de s’entraîner', async () => {
-    renderApp('/partie/defi/chrono/maths', { skills: [{ ...GOLD.skills[0], best: 4 }] });
-    expect(await screen.findByText(/gagne une médaille d’or ou de diamant/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /C’est parti/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'M’entraîner' })).toBeInTheDocument();
+  it('record : celui du serveur ; l’ancien record de l’appareil lui est transmis puis effacé', async () => {
+    const { id } = makeProfile();
+    const key = `af:defi-pts:survie:${id}:5e:maths`;
+    localStorage.setItem(key, '90');
+    const { user, server } = renderApp('/partie/defi/survie/maths', {
+      ...GOLD,
+      defiRecords: [{ mode: 'survie', subject: 'maths', grade: '5e', points: 40 }],
+    });
+    expect(await screen.findByText('Record à battre : 90 points.')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    expect(await screen.findByRole('img', { name: '3 cœurs sur 3' })).toBeInTheDocument();
+    expect(server.calls.find((c) => c.method === 'POST' && c.path.endsWith('/sessions'))?.body).toMatchObject({
+      localBest: 90,
+    });
+    expect(localStorage.getItem(key)).toBeNull();
+  });
+
+  it('fin de défi sans nouveau record : pas de coffre, un mot encourageant', async () => {
+    const { user } = renderApp('/partie/defi/survie/maths', GOLD);
+    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await quit(user);
+    expect(await screen.findByText(/Un coffre t’attend quand tu bats ton record/)).toBeInTheDocument();
+  });
+
+  it('médaille atteinte en défi : ses coffres s’ouvrent tout de suite, leurs pièces sont comptées', async () => {
+    const chest = (medal: 'diamant' | undefined, coins: number) =>
+      ({ rarity: 'commun', medal, items: {}, coins, rubies: 0, hero: null }) as const;
+    const { user } = renderApp('/partie/defi/survie/maths', {
+      ...GOLD,
+      setup: (s) =>
+        s.override('finishSession', () => ({
+          regular: { answered: 6, correct: 6 },
+          variants: { answered: 0, correct: 0 },
+          scoreOn20: 20,
+          xpGained: 60,
+          coinsGained: 6,
+          perfect: false,
+          levelBefore: 1,
+          levelAfter: 1,
+          skills: [],
+          chest: chest('diamant', 40),
+          chests: [chest(undefined, 25), chest('diamant', 40)],
+        })),
+    });
+    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await quit(user);
+    expect(await screen.findByText(/\+60 XP · \+71/)).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Un coffre d’équipement !' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ouvrir le coffre' }));
+    await user.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(screen.getByRole('dialog', { name: 'Un coffre de diamant !' })).toBeInTheDocument();
+    expect(screen.queryByText(/quand tu bats ton record/)).not.toBeInTheDocument();
   });
 });

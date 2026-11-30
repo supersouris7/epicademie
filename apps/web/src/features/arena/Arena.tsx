@@ -1,9 +1,10 @@
+import { StatementPanel } from '../../shared/question/StatementPanel.tsx';
 import { RecapScreen } from '../training/index.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { chaptersOf, generate, getAnySkill, getChapter } from '@epicademie/content';
-import { eventText, overTitle } from './arenaText.ts';
+import { generate, getAnySkill, getChapter, type Question } from '@epicademie/content';
+import { overTitle } from './arenaText.ts';
+import { ArenaEventBanner } from './ArenaEventBanner.tsx';
 import { ARENA_HEARTS, ARENA_MAX_PLAYERS, type ArenaView, type Profile } from '@epicademie/shared';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { HeroSays } from '../../shared/battle/BattleScenes.tsx';
@@ -12,20 +13,20 @@ import { ListenButton } from '../../shared/question/ListenButton.tsx';
 import { Figure } from '../../shared/question/figures/Figure.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
-import { GradeTabs } from '../../shared/ui/GradeTabs.tsx';
-import { MathText } from '../../shared/question/MathText.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
 import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { heroSays } from '../../shared/lib/dialogue.ts';
-import { useGradeChoice } from '../../shared/lib/grades.ts';
-import { DOCK_HEIGHT } from '../../shared/question/tools.ts';
+import { dockSize, statementSize } from '../../shared/question/tools.ts';
 import { AlertSymbol } from '../../shared/ui/game/AlertSymbol.tsx';
-import { GameControls } from '../../shared/ui/game/GameControls.tsx';
-import { ConfirmDialog } from '../../shared/ui/ConfirmDialog.tsx';
+import { GameHud } from '../../shared/ui/game/GameHud.tsx';
+import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
+import { ReportButton } from '../../shared/question/ReportButton.tsx';
 import { playSound, setSoundEnabled } from '../../shared/lib/sound.ts';
 import { useRealtime } from '../realtime/index.ts';
+import { ArenaRewardNote } from './ArenaReward.tsx';
+import { ChapterChoice } from './ChapterChoice.tsx';
 
 /**
  * Arène : 2 à 4 joueurs connectés, chacun sur son appareil. À son tour, on répond à une question du
@@ -44,8 +45,6 @@ function ArenaSetup({ profile }: { readonly profile: Profile }) {
   const online = useRealtime((s) => s.online);
   const others = online.filter((p) => p.id !== profile.id && !p.busy);
   const create = useRealtime((s) => s.createArena);
-  const { grade, grades, own, setGrade } = useGradeChoice(profile, 'maths');
-  const chapters = chaptersOf('maths', grade);
   const [chapterId, setChapterId] = useState<string | null>(null);
   const [invite, setInvite] = useState<readonly string[]>(() => {
     const id = params.get('invite');
@@ -53,33 +52,15 @@ function ArenaSetup({ profile }: { readonly profile: Profile }) {
   });
   const toggle = (id: string) =>
     setInvite((l) => (l.includes(id) ? l.filter((x) => x !== id) : l.length < ARENA_MAX_PLAYERS - 1 ? [...l, id] : l));
-  const chosen = chapters.find((c) => c.id === chapterId) ?? chapters[0];
   return (
     <PageShell title="Duels" back="/multi">
       <div className="flex items-center gap-3">
         <Questy mood="angry" size={80} />
         <SpeechBubble>Chacun son tour : bonne réponse, tu attaques ! Le dernier debout gagne.</SpeechBubble>
       </div>
+      <ChapterChoice profile={profile} onChange={setChapterId} />
       <section className="flex flex-col gap-2">
-        <h2 className="font-display text-2xl tracking-wide">1. Le chapitre</h2>
-        <GradeTabs grades={grades} value={grade} own={own} onChange={setGrade} />
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Chapitre">
-          {chapters.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              role="radio"
-              aria-checked={chosen?.id === c.id}
-              onClick={() => setChapterId(c.id)}
-              className={`cartoon cartoon-press px-3 py-2 font-bold ${chosen?.id === c.id ? 'bg-accent gloss text-white' : 'bg-surface'}`}
-            >
-              {c.title}
-            </button>
-          ))}
-        </div>
-      </section>
-      <section className="flex flex-col gap-2">
-        <h2 className="font-display text-2xl tracking-wide">2. Tes adversaires (1 à 3)</h2>
+        <h2 className="font-display text-2xl tracking-wide">3. Tes adversaires (1 à 3)</h2>
         {others.length === 0 && (
           <p className="text-muted font-bold">Personne n’est disponible : attends qu’un ami se connecte.</p>
         )}
@@ -102,8 +83,8 @@ function ArenaSetup({ profile }: { readonly profile: Profile }) {
         size="lg"
         variant="danger"
         icon="icons-navigation-play"
-        disabled={!chosen || invite.length === 0}
-        onClick={() => chosen && create(chosen.id, invite)}
+        disabled={!chapterId || invite.length === 0}
+        onClick={() => chapterId && create(chapterId, invite)}
       >
         Envoyer les invitations
       </GameButton>
@@ -150,8 +131,7 @@ function ArenaLobby({ profile, arena }: { readonly profile: Profile; readonly ar
   const host = arena.hostId === profile.id;
   const ready = arena.players.filter((p) => p.ready).length;
   return (
-    <PageShell title="Duels · salon" back="/multi" actions={<span aria-hidden className="w-12 shrink-0" />}>
-      <GameControls onQuit={leave} />
+    <PageShell title="Duels · salon" back="/multi">
       <p className="font-display text-xl tracking-wide">{getChapter(arena.chapterId)?.title}</p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {arena.players.map((p) => (
@@ -174,6 +154,9 @@ function ArenaLobby({ profile, arena }: { readonly profile: Profile; readonly ar
             Lancer le combat
           </GameButton>
         )}
+        <GameButton size="lg" variant="surface" icon="icons-navigation-close" onClick={leave}>
+          Quitter le salon
+        </GameButton>
       </div>
     </PageShell>
   );
@@ -206,6 +189,57 @@ function useLifeLossSound(hearts: number, soundOn: boolean) {
   }, [hearts, soundOn]);
 }
 
+/** Son d'un critique du joueur de cet appareil (réglage « Effets sonores » respecté). */
+function useCriticalSound(arena: ArenaView, me: string, soundOn: boolean) {
+  const critical = arena.last?.critical === true && arena.last.playerId === me;
+  const { turn } = arena;
+  const heard = useRef(turn);
+  useEffect(() => {
+    if (heard.current === turn) return;
+    heard.current = turn;
+    setSoundEnabled(soundOn);
+    if (critical) playSound('combo');
+  }, [turn, critical, soundOn]);
+}
+
+/** HUD du duel : les joueurs et leurs cœurs, signalement et Pause. */
+function ArenaHud(p: {
+  readonly arena: ArenaView;
+  readonly me: string;
+  readonly question: Question | null;
+  readonly onPause: () => void;
+}) {
+  return (
+    <GameHud
+      onPause={p.onPause}
+      report={p.question && <ReportButton question={p.question} notice="Le duel continue pendant que tu écris." />}
+    >
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {p.arena.players.map((player) => (
+          <PlayerChip key={player.id} arena={p.arena} id={player.id} me={p.me} />
+        ))}
+      </div>
+    </GameHud>
+  );
+}
+
+/** Réplique de mon héros ; sur téléphone, à mon tour, la place revient à l'énoncé. */
+function MyReply({
+  hero,
+  line,
+  myTurn,
+}: {
+  readonly hero: Profile['hero'];
+  readonly line: ReturnType<typeof heroSays>;
+  readonly myTurn: boolean;
+}) {
+  return (
+    <div className={myTurn ? 'phone:hidden' : ''}>
+      <HeroSays hero={hero} face={line.face} text={line.text} delay={0.2} />
+    </div>
+  );
+}
+
 function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly arena: ArenaView }) {
   const navigate = useNavigate();
   const answer = useRealtime((s) => s.answerArena);
@@ -215,8 +249,9 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
   const q = arena.question;
   const question = useMemo(() => (q ? generate(q.skillId, q.level, q.seed) : null), [q]);
   const [recap, setRecap] = useState(false);
-  const [confirmQuit, setConfirmQuit] = useState(false);
+  const [menu, setMenu] = useState(false);
   useLifeLossSound(arena.players.find((p) => p.id === profile.id)?.hearts ?? ARENA_HEARTS, profile.soundOn);
+  useCriticalSound(arena, profile.id, profile.soundOn);
   const myTurn = arena.turnId === profile.id;
   const name = (id: string | null) => arena.players.find((p) => p.id === id)?.name ?? '?';
   const turnName = name(arena.turnId);
@@ -231,7 +266,8 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
 
   if (arena.phase === 'over') {
     const won = arena.winnerId === profile.id;
-    const line = heroSays(profile.hero, won ? 'victory' : 'defeat');
+    // Égalité : ni réplique de victoire ni de défaite.
+    const line = arena.winnerId === null ? null : heroSays(profile.hero, won ? 'victory' : 'defeat');
     if (recap) {
       return (
         <RecapScreen profileId={profile.id} rows={tally}>
@@ -271,8 +307,13 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
             ))}
           </div>
           <div className="w-full max-w-lg text-left">
-            <HeroSays hero={profile.hero} face={line.face} text={line.text} delay={0.3} />
+            {line ? (
+              <HeroSays hero={profile.hero} face={line.face} text={line.text} delay={0.3} />
+            ) : (
+              <SpeechBubble>Bien joué, personne ne lâche ! On remet ça ?</SpeechBubble>
+            )}
           </div>
+          <ArenaRewardNote arenaId={arena.id} />
           <GameButton size="lg" icon="icons-navigation-next" onClick={() => setRecap(true)}>
             Suite
           </GameButton>
@@ -282,28 +323,10 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
   }
 
   return (
-    <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-3 px-3 pt-16 pb-3 sm:px-4 sm:pt-3">
-      <GameControls onQuit={() => setConfirmQuit(true)} />
-      {/* Tablette et ordinateur : une ligne avec le bouton ; téléphone : bouton au-dessus. */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:pr-14">
-        {arena.players.map((p) => (
-          <PlayerChip key={p.id} arena={arena} id={p.id} me={profile.id} />
-        ))}
-      </div>
-      {last && (
-        <motion.p
-          key={arena.turn}
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className={`cartoon px-3 py-2 text-center font-bold ${last.correct ? 'bg-success text-white' : 'bg-[#ffdcdc] text-on-light'}`}
-          role="status"
-        >
-          {eventText(arena, last)}
-        </motion.p>
-      )}
-      {myLine && (
-        <HeroSays key={`l-${arena.turn}`} hero={profile.hero} face={myLine.face} text={myLine.text} delay={0.2} />
-      )}
+    <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-3 px-3 pt-3 pb-3 sm:px-4">
+      <ArenaHud arena={arena} me={profile.id} question={question} onPause={() => setMenu(true)} />
+      <ArenaEventBanner arena={arena} />
+      {myLine && <MyReply key={`l-${arena.turn}`} hero={profile.hero} line={myLine} myTurn={myTurn} />}
       <div className="flex items-center gap-2">
         <span className="font-display flex-1 text-xl tracking-wide">
           {arena.waitingFor
@@ -315,17 +338,14 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
         {arena.deadline && <Countdown deadline={arena.deadline} />}
       </div>
       {question && q && (
-        <main className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] flex min-h-0 flex-1 flex-col gap-3">
-          <section className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
-            <h1 className="text-2xl leading-snug font-bold sm:text-3xl">
-              <MathText text={question.prompt} terms />
-            </h1>
+        <main className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,23.75rem)] xl:side:grid-cols-[minmax(0,1fr)_minmax(26.25rem,32.5rem)] flex min-h-0 flex-1 flex-col gap-3">
+          <StatementPanel question={question} className={statementSize(question)}>
             <ListenButton question={question} />
             {question.figure && <Figure figure={question.figure} maxHeight="var(--figure-max)" />}
-          </section>
+          </StatementPanel>
           {myTurn ? (
             <section
-              className={`side:h-[min(100%,520px)] side:self-center flex ${DOCK_HEIGHT} min-h-0 shrink-0 flex-col`}
+              className={`side:h-[min(100%,32.5rem)]! side:self-center flex ${dockSize()} min-h-0 min-w-0 flex-col`}
             >
               <QuestionTools
                 key={`${q.seed}-${arena.turn}`}
@@ -343,14 +363,12 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
           )}
         </main>
       )}
-      {confirmQuit && (
-        <ConfirmDialog
-          title="Quitter le duel ?"
-          message="Tu abandonnes la partie en cours."
-          confirm="Quitter le duel"
-          cancel="Continuer"
-          onConfirm={leave}
-          onCancel={() => setConfirmQuit(false)}
+      {menu && (
+        <PauseMenu
+          message="Le duel continue pendant la pause. Si tu quittes, tu abandonnes la partie en cours."
+          quit="Quitter le duel"
+          onQuit={leave}
+          onResume={() => setMenu(false)}
         />
       )}
     </div>

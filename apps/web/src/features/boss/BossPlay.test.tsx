@@ -1,8 +1,8 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { generate } from '@epicademie/content';
+import { interfaceText } from '../../testing/interfaceText.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
-import { hintWarning } from './battle/constants.ts';
 import { FakeError, makeProfile, type FakeApi } from '../../testing/fakeApi.ts';
 import * as sound from '../../shared/lib/sound.ts';
 
@@ -28,11 +28,20 @@ async function answer(user: User, server: FakeApi) {
   }
 }
 
+/** Touche l'écran jusqu'à la fin des dialogues (une réplique par toucher). */
+async function tapThrough(user: User) {
+  await wait(700); // anti double-toucher, au début seulement
+  for (let k = 0; k < 6; k++) {
+    const pass = screen.queryByRole('button', { name: 'Passer' });
+    if (pass) await user.click(pass);
+  }
+  expect(screen.queryByRole('button', { name: 'Passer' })).not.toBeInTheDocument();
+}
+
 /** Passe l'entrée en scène : face-à-face, invocation des mobs, 1re question. */
 async function skipIntro(user: User) {
-  const pass = await screen.findByRole('button', { name: 'Passer' });
-  await wait(700); // anti double-toucher
-  await user.click(pass);
+  await screen.findByRole('button', { name: 'Passer' });
+  await tapThrough(user);
   await wait(3000);
   expect(await screen.findByRole('progressbar', { name: 'Mobs restants' })).toBeInTheDocument();
 }
@@ -55,18 +64,26 @@ describe('combat de boss', () => {
         sawArrival = true;
         expect(arrival).not.toHaveTextContent('3 vies');
         expect(within(arrival).queryByRole('button', { name: /Au combat/ })).not.toBeInTheDocument();
-        await wait(6500); // répliques, puis « Touche l’écran pour continuer »
-        expect(within(arrival).getByText(/Touche l’écran pour continuer/)).toBeInTheDocument();
+        // Les répliques arrivent toutes seules, une à une (un minuteur par réplique).
+        for (const ms of [2300, 1400, 1400]) await wait(ms);
+        expect(within(arrival).getAllByRole('status')).toHaveLength(3);
+        expect(arrival).not.toHaveTextContent(/Touche l’écran/);
         await user.click(within(arrival).getByRole('button', { name: 'Passer' }));
+        expect(screen.queryByTestId('boss-arrival')).not.toBeInTheDocument();
       }
       const rage = screen.queryByRole('dialog', { name: /passe en rage/ });
       if (rage) {
         sawRage = true;
-        for (let k = 0; k < 3; k++) {
-          await wait(700); // anti double-toucher
-          await user.click(within(rage).getByRole('button', { name: 'Passer' }));
-        }
-        await wait(10_000); // réplique du héros, fin des minuteurs de la rage
+        // En grand sous le HUD, sans question ni saisie dessous.
+        expect(document.querySelector('[data-hud]')!.nextElementSibling).toBe(rage);
+        expect(screen.queryByRole('tabpanel')).not.toBeInTheDocument();
+        expect(rage).not.toHaveTextContent(/Touche l’écran/);
+        await wait(700); // anti double-toucher, au début seulement
+        for (let k = 0; k < 3; k++) await user.click(within(rage).getByRole('button', { name: 'Passer' }));
+        expect(rage).not.toBeInTheDocument();
+        expect(screen.getByTestId('battle-scene')).toBeInTheDocument(); // le héros réagit en scène
+        await wait(10_000); // retour à la question, fin des minuteurs de la rage
+        expect(screen.queryByTestId('battle-scene')).not.toBeInTheDocument();
       }
     }
     expect(sawArrival).toBe(true);
@@ -74,6 +91,40 @@ describe('combat de boss', () => {
     await wait(4000); // pose finale avant le bilan
     expect(await screen.findByRole('heading', { name: /est vaincu/ })).toBeInTheDocument();
     expect(server.calls.some((c) => c.path.endsWith('/finish'))).toBe(true);
+  });
+
+  it('dialogues : un toucher affiche la réplique suivante sans attendre, le dernier lance le combat', async () => {
+    const { user } = renderApp(PATH, { fakeTimers: true, battleAnswers: true });
+    const pass = await screen.findByRole('button', { name: 'Passer' });
+    const intro = screen.getByTestId('battle-intro');
+    const replies = () => within(intro).queryAllByRole('status');
+    await user.click(pass); // anti double-toucher : ignoré au tout début
+    expect(replies()).toHaveLength(0);
+    await wait(650); // avant la 1re apparition automatique
+    expect(replies()).toHaveLength(0);
+    for (let n = 1; n <= 4; n++) {
+      await user.click(pass);
+      expect(replies()).toHaveLength(n);
+      expect(intro).not.toHaveTextContent(/Touche l’écran/);
+    }
+    await user.click(pass);
+    expect(screen.queryByRole('button', { name: 'Passer' })).not.toBeInTheDocument();
+    await wait(1100);
+    expect(await screen.findByRole('progressbar', { name: 'Mobs restants' })).toBeInTheDocument();
+  });
+
+  it('dialogues : sans toucher, les répliques arrivent l’une après l’autre ; Entrée avance aussi', async () => {
+    const { user } = renderApp(PATH, { fakeTimers: true, battleAnswers: true });
+    await screen.findByRole('button', { name: 'Passer' });
+    const replies = () => within(screen.getByTestId('battle-intro')).queryAllByRole('status');
+    await wait(1100);
+    expect(replies()).toHaveLength(1);
+    await wait(1900);
+    expect(replies()).toHaveLength(2);
+    await user.keyboard('{Enter}');
+    expect(replies()).toHaveLength(3);
+    await user.keyboard(' ');
+    expect(replies()).toHaveLength(4);
   });
 
   it('défaite : riposte, explication, puis « On recommence ? »', async () => {
@@ -113,44 +164,112 @@ describe('combat de boss', () => {
     enable.mockRestore();
   });
 
-  it('objets : l’indice s’affiche, un objet épuisé est refusé', async () => {
+  const USE = (n: number) => `Utiliser un Indice, il t’en reste ${n}`;
+  const items = (server: ReturnType<typeof renderApp>['server']) =>
+    server.calls.filter((c) => c.path.endsWith('/items'));
+
+  it('Indice équipé : un toucher, sans confirmation ; rouvrir est gratuit ; le 2e est renforcé', async () => {
+    const { user, server } = renderApp(PATH, { fakeTimers: true, inventory: { bouclier: 0, soin: 0, indice: 2 } });
+    server.overview.equipped = ['indice', 'indice'];
+    await skipIntro(user);
+    // Équipement du HUD, pas dans la zone de réponse.
+    const equipment = () => within(document.querySelector<HTMLElement>('[data-hud] [aria-label="Objets équipés"]')!);
+    expect(
+      within(screen.getByRole('region', { name: 'Réponse et outils' })).queryByRole('button', { name: /Indice/ }),
+    ).not.toBeInTheDocument();
+    await user.click(equipment().getAllByRole('button', { name: USE(2) })[0]!);
+    expect(await screen.findByText('Indice :')).toBeInTheDocument();
+    const bubble = document.querySelector<HTMLElement>('[data-hint-bubble]');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(bubble).toHaveTextContent('Indice :');
+    expect(bubble).not.toHaveTextContent('Indice renforcé');
+    // Hors du bloc de l'énoncé.
+    expect(screen.getByRole('heading', { level: 1 }).closest('section')).not.toContainElement(bubble);
+    expect(items(server)).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Fermer' }));
+    await user.click(screen.getByRole('button', { name: 'Revoir l’indice' }));
+    expect(items(server)).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Utiliser un autre Indice, il t’en reste 1' }));
+    expect(await screen.findByText('Indice renforcé :')).toBeInTheDocument();
+    expect(items(server)).toHaveLength(2);
+    expect(server.calls.some((c) => c.path.endsWith('/answers'))).toBe(false);
+    expect(interfaceText()).not.toMatch(/XP|moitié|coût|restant|moins forte|diamant/i);
+  });
+
+  it('dernier Indice pris : sa case permet de le relire, sans rien consommer', async () => {
+    const { user, server } = renderApp(PATH, { fakeTimers: true, inventory: { bouclier: 0, soin: 0, indice: 1 } });
+    server.overview.equipped = ['indice'];
+    await skipIntro(user);
+    await user.click(screen.getByRole('button', { name: USE(1) }));
+    expect(await screen.findByText('Indice :')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Fermer' }));
+    await user.click(screen.getByRole('button', { name: 'Revoir l’indice' }));
+    expect(screen.getByText('Indice :')).toBeInTheDocument();
+    expect(items(server)).toHaveLength(1);
+  });
+
+  it('critique dès le 1er coup, combo visible dès 2, bilan de combat', async () => {
+    const play = vi.spyOn(sound, 'playSound');
+    const { user, server } = renderApp(PATH, { fakeTimers: true, battleAnswers: true });
+    await skipIntro(user);
+    await answer(user, server);
+    await wait(600);
+    const scene = screen.getByTestId('battle-scene');
+    expect(scene).toHaveTextContent('CRITIQUE !');
+    expect(scene).toHaveTextContent('−15');
+    expect(scene).not.toHaveTextContent('COMBO');
+    expect(scene.querySelector('[data-shot="critical"]')).not.toBeNull();
+    expect(play).toHaveBeenCalledWith('combo');
+    await wait(1500);
+    await answer(user, server);
+    await wait(600);
+    expect(screen.getByTestId('battle-scene')).toHaveTextContent('COMBO ×2');
+    await wait(1500);
+    // Fin du combat gagnée d'avance : le bilan reprend les compteurs du serveur.
+    const battle = [...server.battles.values()].at(-1)!;
+    const question = { ...battle.state.question!, stage: 'piege' as const };
+    battle.state = { ...battle.state, question, mobsDefeated: 4, bossLives: 1, damage: 110, criticals: 6 };
+    await answer(user, server);
+    await wait(30_000);
+    const stats = await screen.findByLabelText('Bilan du combat');
+    expect(stats).toHaveTextContent(`Dégâts${battle.state.damage}`);
+    expect(stats).toHaveTextContent('Critiques');
+    expect(stats).toHaveTextContent('Combo max');
+  });
+
+  it('après un Indice : tir normal, sans « CRITIQUE »', async () => {
+    const play = vi.spyOn(sound, 'playSound');
     const { user, server } = renderApp(PATH, {
       fakeTimers: true,
+      battleAnswers: true,
       inventory: { bouclier: 0, soin: 0, indice: 1 },
     });
     server.overview.equipped = ['indice'];
     await skipIntro(user);
-    await user.click(screen.getByRole('button', { name: /Indice/ }));
-    expect(await screen.findByText('Indice :')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: USE(1) }));
+    await screen.findByText('Indice :');
+    await user.click(screen.getByRole('button', { name: 'Fermer' }));
+    await answer(user, server);
+    await wait(600);
+    const scene = screen.getByTestId('battle-scene');
+    expect(scene).toHaveTextContent('−10');
+    expect(scene).not.toHaveTextContent('CRITIQUE');
+    expect(scene.querySelector('[data-shot="critical"]')).toBeNull();
+    expect(play).not.toHaveBeenCalledWith('combo');
   });
 
-  it('indice sans objet : « ? » le donne, sans réponse envoyée ni erreur', async () => {
-    const { user, server } = renderApp(PATH, { fakeTimers: true });
+  it.each([true, false])('réglage « Effets sonores » transmis au combat (%s)', async (soundOn) => {
+    const enable = vi.spyOn(sound, 'setSoundEnabled');
+    const { user } = renderApp(PATH, { fakeTimers: true, profiles: [makeProfile({ soundOn })] });
     await skipIntro(user);
-    // Annoncé avant l'aide : le diamant se gagne sans elle, l'or reste possible.
-    const note = 'Avec un indice ou un objet, l’or reste possible ; le diamant se gagne sans aide.';
-    expect(screen.getByText(note)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Un indice (attaque un peu moins forte)' }));
-    expect(await screen.findByText('Indice :')).toBeInTheDocument();
-    expect(screen.getByText(/ton attaque sera un peu moins forte/)).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: '3 cœurs sur 3' })).toBeInTheDocument();
-    expect(server.calls.some((c) => c.path.endsWith('/hint'))).toBe(true);
-    expect(server.calls.some((c) => c.path.endsWith('/answers'))).toBe(false);
+    expect(enable).toHaveBeenLastCalledWith(soundOn);
   });
 
-  it('indice « objet » : la même annonce avant de le consommer', async () => {
-    const { user, server } = renderApp(PATH, { fakeTimers: true, inventory: { bouclier: 0, soin: 0, indice: 1 } });
-    server.overview.equipped = ['indice'];
+  it('sans Indice équipé : même avec un stock, aucune aide à toucher', async () => {
+    const { user, server } = renderApp(PATH, { fakeTimers: true, inventory: { bouclier: 0, soin: 0, indice: 3 } });
     await skipIntro(user);
-    expect(screen.getByRole('button', { name: 'Un indice (objet)' })).toBeInTheDocument();
-    expect(screen.getByText(/l’or reste possible ; le diamant se gagne sans aide/)).toBeInTheDocument();
-    expect(server.calls.some((c) => c.path.endsWith('/items'))).toBe(false);
-  });
-
-  it('confirmation du « ? » : annonce le diamant tant qu’il est en jeu', () => {
-    expect(hintWarning(true, true)).toMatch(/objet Indice.*le diamant se gagne sans aide/);
-    expect(hintWarning(false, true)).toMatch(/moins forte.*l’or reste possible/);
-    expect(hintWarning(false, false)).not.toMatch(/diamant|l’or/);
+    expect(screen.queryByRole('button', { name: /Indice|Je ne sais pas/ })).not.toBeInTheDocument();
+    expect(items(server)).toHaveLength(0);
   });
 
   it('pause : le boss garde ses vies, on peut reprendre', async () => {
@@ -162,15 +281,58 @@ describe('combat de boss', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
-  it('« Quitter » à côté de « Pause » dès l’entrée en scène : confirmation avant de sortir', async () => {
+  it('pas de Pause pendant les dialogues avant combat ; ensuite, quitter est confirmé avant de sortir', async () => {
     const { user } = renderApp(PATH, { fakeTimers: true });
-    expect(await screen.findByRole('button', { name: 'Pause' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Quitter' }));
+    await screen.findByTestId('battle-intro');
+    expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeInTheDocument();
+    await skipIntro(user);
+    await user.click(await screen.findByRole('button', { name: 'Pause' }));
+    expect(screen.queryByRole('button', { name: 'Quitter' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Quitter le combat' }));
     const dialog = screen.getByRole('alertdialog', { name: 'Quitter le combat ?' });
+    await wait(700); // anti double-toucher
     await user.click(within(dialog).getByRole('button', { name: 'Quitter le combat' }));
     expect(await screen.findByRole('group', { name: 'Mon joueur' })).toBeInTheDocument();
     // La partie quittée est marquée pour cet onglet : les tests suivants repartent à neuf.
     sessionStorage.clear();
+  });
+
+  it('HUD : équipements en bas à gauche, signalement puis Pause en bas à droite', async () => {
+    const { user } = renderApp(PATH, { fakeTimers: true });
+    await skipIntro(user);
+    const row = screen.getByRole('button', { name: 'Pause' }).parentElement!;
+    expect(row.firstElementChild).toContainElement(screen.getByLabelText('Objets équipés'));
+    expect(row.lastElementChild).toHaveAccessibleName('Pause');
+    expect(row.lastElementChild!.previousElementSibling).toHaveAccessibleName('Signaler cette question');
+    expect(row.parentElement).toContainElement(screen.getByRole('banner', { name: 'Combat' }));
+  });
+
+  it.each([
+    ['tir', true],
+    ['riposte', false],
+  ])('animation (%s) : sous le HUD, à la place de l’énoncé et des réponses, puis retour', async (_, right) => {
+    const { user, server, container } = renderApp(PATH, { fakeTimers: true, battleAnswers: right });
+    await skipIntro(user);
+    await answer(user, server);
+    await wait(600); // au milieu de l'animation
+    const hud = container.querySelector('[data-hud]')!;
+    const scene = screen.getByTestId('battle-scene');
+    // La scène suit le HUD (jamais par-dessus) ; ni énoncé ni saisie pendant ce temps.
+    expect(hud.nextElementSibling).toBe(scene);
+    expect(within(hud as HTMLElement).getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tabpanel')).not.toBeInTheDocument();
+    // Les répliques ne s'affichent que dans la scène.
+    const quips = container.querySelector('[data-quips]')!;
+    expect(scene).toContainElement(quips as HTMLElement);
+    expect(quips).not.toBeEmptyDOMElement();
+    await wait(1500);
+    expect(screen.queryByTestId('battle-scene')).not.toBeInTheDocument();
+    expect(container.querySelector('[data-quips]')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(
+      right ? screen.getByRole('tabpanel') : screen.getByRole('button', { name: 'Continuer' }),
+    ).toBeInTheDocument();
   });
 
   it('pause : Recommencer relance un combat identique', async () => {

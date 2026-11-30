@@ -5,9 +5,12 @@ import {
   badgeProgress,
   battleXp,
   createBattle,
+  addDays,
+  questProgress,
+  weekDays,
+  weekOf,
   itemRefusal,
-  askHint,
-  hintRefusal,
+  NO_HINT_ITEM,
   levelFromXp,
   type BattleDice,
   type BattleState,
@@ -16,9 +19,14 @@ import {
   API_PREFIX,
   api,
   type AdminRole,
+  type AdminUsage,
+  type UsagePeriod,
   type AnyEndpoint,
   type BattleView,
   type BossOverview,
+  type Daily,
+  type PlayedDays,
+  type DefiRecord,
   type Inventory,
   type Journey,
   type LearningReport,
@@ -55,6 +63,29 @@ export class FakeError extends Error {
 
 const EMPTY_INVENTORY: Inventory = { bouclier: 0, soin: 0, indice: 0 };
 
+/** Usages : des lignes lisibles, une ligne « autres » et un chiffre masqué. */
+function usageReport(days: UsagePeriod): AdminUsage {
+  const row = (key: string, games: number | null) => ({
+    key,
+    games,
+    playSeconds: games && games * 120,
+    medianSeconds: games && 95,
+    abandonRate: games && 0.25,
+    successRate: games && 0.8,
+  });
+  const games = Number(days);
+  return {
+    days,
+    byDevice: [row('tablette', games), row('autres', null)],
+    bySystem: [row('android', games)],
+    byInstall: [row('navigateur', games)],
+    byGrade: [row('5e', games)],
+    byMode: [row('entrainement', games), row('boss', null)],
+    bySubject: [row('maths', games)],
+    deviceMode: [{ device: 'tablette', mode: 'entrainement', games }],
+  };
+}
+
 export function makeProfile(over: Partial<Profile> = {}): Profile {
   return {
     id: '11111111-1111-4111-8111-111111111111',
@@ -63,6 +94,7 @@ export function makeProfile(over: Partial<Profile> = {}): Profile {
     gender: 'fille',
     birthDate: '2014-03-09',
     hero: 'lina',
+    heroChosen: true,
     grade: '5e',
     xp: 120,
     coins: 40,
@@ -72,6 +104,16 @@ export function makeProfile(over: Partial<Profile> = {}): Profile {
     createdAt: '2026-11-01T10:00:00.000Z',
     ...over,
   };
+}
+
+/** Profil créé : rien de gagné, héros pas encore choisi (comme le serveur). */
+const newProfile = (body: unknown, id: string): Profile =>
+  makeProfile({ ...(body as Partial<Profile>), heroChosen: false, id, xp: 0, coins: 0, rubies: 0 });
+
+/** Profil modifié : envoyer un héros, c'est l'avoir choisi. */
+function patchedProfile(before: Profile, body: unknown): Profile {
+  const patch = body as Partial<Profile>;
+  return { ...before, ...patch, ...(patch.hero && { heroChosen: true }) };
 }
 
 interface Battle {
@@ -109,6 +151,8 @@ export interface FakeApiOptions {
   readonly disabled?: readonly string[];
   /** Chapitres déjà validés par l'Épreuve du chapitre. */
   readonly trophies?: readonly string[];
+  /** Records des défis tenus par le serveur. */
+  readonly defiRecords?: readonly DefiRecord[];
   /** Résultat d'épreuve renvoyé en fin de partie d'une Épreuve du chapitre. */
   readonly epreuve?: { readonly passed: boolean; readonly weakestSkillId: string | null };
   /** La requête vient de l'opérateur de la page de pilotage (sinon l'administration répond 403). */
@@ -122,6 +166,10 @@ export interface FakeApiOptions {
   readonly journey?: Journey;
   /** Semaine vue par le parent, par profil (par défaut : aucune séance). */
   readonly parentWeeks?: Readonly<Record<string, ParentWeek>>;
+  /** Rendez-vous du jour (défaut : trois quêtes à faire). */
+  readonly daily?: Daily;
+  /** Jours joués vus par le parent. */
+  readonly playedDays?: PlayedDays;
   /** Abonnement familial en cours (par défaut : oui, tous les chapitres jouables). */
   readonly premium?: boolean;
 }
@@ -189,8 +237,11 @@ const view = (id: string, b: Battle, inventory: Inventory): BattleView => ({
   turn: b.state.turn,
   shield: b.state.shield,
   hintShown: b.state.hintShown,
-  weakAttack: b.state.weakAttack,
+  strongHint: b.state.strongHint,
+  hintsAsked: 0,
+  weakAttack: false,
   itemsUsed: b.state.itemsUsed,
+  combo: b.state.combo,
   equipped: b.state.equipped,
   question: b.state.question,
   inventory,
@@ -229,6 +280,7 @@ function authHandlers(options: FakeApiOptions) {
   };
   const credentials = (body: unknown) => body as { email: string; password: string };
 
+  let usageStats = true;
   const handlers: Partial<Record<keyof typeof api, Handler>> = {
     // Production : compte non vérifié, aucune session (le lien reçu par e-mail ouvre `verifyEmail`).
     // Recette : compte actif et connecté.
@@ -290,6 +342,15 @@ function authHandlers(options: FakeApiOptions) {
       progression: { skillStates: [] },
       subscriptions: [],
     }),
+    usageSetting: () => {
+      requireParent();
+      return { enabled: usageStats };
+    },
+    setUsageSetting: ({ body }) => {
+      requireParent();
+      usageStats = (body as { enabled: boolean }).enabled;
+      return { enabled: usageStats };
+    },
     deleteFamily: ({ body }) => {
       const b = body as { password?: string; pin?: string };
       if (b.password !== undefined && b.password !== FAKE_PASSWORD) {
@@ -506,6 +567,7 @@ function adminHandlers(
         at: null,
       },
     ],
+    adminUsage: ({ params }) => usageReport(params.days as UsagePeriod),
     adminErrors: () => [
       {
         source: 'client',
@@ -603,20 +665,20 @@ function battleHandlers(ctx: {
         (body as { response: Parameters<typeof check>[1] }).response,
       );
       if (result.invalid)
-        return { correct: false, invalid: true, outcome: null, battle: view(params.id ?? '', b, overview.inventory) };
+        return {
+          correct: false,
+          invalid: true,
+          outcome: null,
+          strike: null,
+          battle: view(params.id ?? '', b, overview.inventory),
+        };
       const correct = options.battleAnswers ?? result.correct;
       const pools = battlePools(b.chapterId);
       if (!pools) throw new Error('réserves introuvables');
       const next = answerBattle(b.state, pools, correct, dice);
       b.state = next.state;
-      return { correct, invalid: false, outcome: next.outcome, battle: view(params.id ?? '', b, overview.inventory) };
-    },
-    battleHint: ({ params }) => {
-      const b = battleOf(params.id);
-      const refusal = hintRefusal(b.state);
-      if (refusal) throw new FakeError(409, 'CONFLICT', refusal);
-      b.state = askHint(b.state);
-      return view(params.id ?? '', b, overview.inventory);
+      const { outcome, strike } = next;
+      return { correct, invalid: false, outcome, strike, battle: view(params.id ?? '', b, overview.inventory) };
     },
     useBattleItem: ({ params, body }) => {
       const b = battleOf(params.id);
@@ -640,6 +702,9 @@ function battleHandlers(ctx: {
         xpGained: gained,
         coinsGained: Math.floor(gained / 10),
         hearts: b.state.hearts,
+        damage: b.state.damage,
+        criticals: b.state.criticals,
+        maxCombo: b.state.maxCombo,
         medal: won ? 'or' : null,
         newBest: won,
         chest: won ? { rarity: 'epique', items: { soin: 1 }, coins: 40, rubies: 1, hero: null } : null,
@@ -651,6 +716,63 @@ function battleHandlers(ctx: {
     },
   };
 }
+
+/** Lectures de la progression d'un joueur. */
+const progressHandlers = (options: FakeApiOptions): Partial<Record<keyof typeof api, Handler>> => ({
+  listSkills: () => options.skills ?? [],
+  defiRecords: () => options.defiRecords ?? [],
+  ...dailyHandlers(options, '2026-11-30'),
+});
+
+/** Rendez-vous du jour du faux serveur : des quêtes données, un coffre ouvrable une fois. */
+function dailyHandlers(options: FakeApiOptions, today: string): Partial<Record<keyof typeof api, Handler>> {
+  let daily = options.daily ?? makeDaily(today);
+  return {
+    daily: () => daily,
+    openDailyChest: () => {
+      if (!daily.chest.ready || daily.chest.opened) throw new FakeError(409, 'CONFLICT', 'Coffre du jour fermé');
+      daily = { ...daily, chest: { ready: true, opened: true } };
+      return { chest: { rarity: 'rare', items: { indice: 1, soin: 1 }, coins: 20, rubies: 0, hero: null }, daily };
+    },
+    playedDays: () =>
+      options.playedDays ?? { today, week: daily.week, previousWeek: makeDaily(addDays(today, -7)).week, goal: 4 },
+  };
+}
+
+/** Jour sans partie : trois quêtes à faire, feu éteint. */
+export function makeDaily(today = '2026-11-30', over: Partial<Daily> = {}): Daily {
+  return {
+    day: today,
+    quests: (['medaille', 'seul', 'boss'] as const).map((id) => questProgress(id, 0)),
+    chest: { ready: false, opened: false },
+    fire: { logs: 0, goal: 4, complete: false },
+    week: weekDays(weekOf(today), new Set()),
+    ...over,
+  };
+}
+
+/** Indices d'entraînement du faux serveur : l'objet est pris dans le sac, comme sur le vrai. */
+function hintHandlers(overview: { inventory: Inventory }): Partial<Record<keyof typeof api, Handler>> {
+  /** Rang obtenu par question. */
+  const taken = new Map<string, number>();
+  return {
+    takeHint: ({ params, body }) => {
+      const q = body as { skillId: string; level: Level; seed: number; rank?: number };
+      const key = `${params.id ?? ''}:${q.skillId}:${q.level}:${q.seed}`;
+      const level = taken.get(key) ?? 0;
+      const rank = q.rank ?? 1;
+      const stock = overview.inventory.indice;
+      if (rank <= level) return { remaining: stock, level };
+      if (stock <= 0) throw new FakeError(409, 'CONFLICT', NO_HINT_ITEM);
+      taken.set(key, rank);
+      overview.inventory = { ...overview.inventory, indice: stock - 1 };
+      return { remaining: stock - 1, level: rank };
+    },
+  };
+}
+
+/** Bilan sans coffre. */
+const NO_CHEST = { chest: null, chests: [] };
 
 export function createFakeApi(options: FakeApiOptions = {}) {
   const profiles = new Map((options.profiles ?? [makeProfile()]).map((p) => [p.id, p]));
@@ -694,12 +816,12 @@ export function createFakeApi(options: FakeApiOptions = {}) {
     getProfile: ({ params }) => profile(params.id),
     createProfile: ({ body }) => {
       requireParent();
-      const p = makeProfile({ ...(body as Partial<Profile>), id: uuid(), xp: 0, coins: 0, rubies: 0 });
+      const p = newProfile(body, uuid());
       profiles.set(p.id, p);
       return p;
     },
     updateProfile: ({ params, body }) => {
-      const p = { ...profile(params.id), ...(body as Partial<Profile>) };
+      const p = patchedProfile(profile(params.id), body);
       profiles.set(p.id, p);
       return p;
     },
@@ -708,12 +830,13 @@ export function createFakeApi(options: FakeApiOptions = {}) {
       profiles.delete(profile(params.id).id);
       return null;
     },
-    listSkills: () => options.skills ?? [],
+    ...progressHandlers(options),
     startSession: () => {
       const id = uuid();
       sessions.set(id, { answered: 0, correct: 0 });
-      return { id };
+      return { id, hints: overview.inventory.indice };
     },
+    ...hintHandlers(overview),
     answerSession: ({ params, body }) => {
       const a = body as { skillId: string; level: Level; seed: number; response: Parameters<typeof check>[1] };
       const result = check(generate(a.skillId, a.level, a.seed), a.response);
@@ -740,7 +863,7 @@ export function createFakeApi(options: FakeApiOptions = {}) {
         levelBefore: 1,
         levelAfter: 1,
         skills: [],
-        chest: null,
+        ...NO_CHEST,
         ...(options.epreuve && {
           epreuve: {
             chapterId: 'm5-calcul',

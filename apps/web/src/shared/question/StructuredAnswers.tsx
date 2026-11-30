@@ -9,9 +9,11 @@ import {
 import type { ClozeBlank, Question, Response } from '@epicademie/content';
 import { keyIsForGame } from '../lib/keys.ts';
 import { MathText } from './MathText.tsx';
-import { SubmitKey } from './NumPad.tsx';
-import { typeKey } from './keyboard.ts';
-import { Keyboard } from './tools/Keyboard.tsx';
+import { padSeparator } from './entry.ts';
+import { showInView } from './showInView.ts';
+import { NumPad, SubmitKey } from './NumPad.tsx';
+import { applyKey } from './numpad.ts';
+import { TextField } from './TextField.tsx';
 
 /**
  * Réponses structurées (ADR 0034) : ordre, association, texte à trous.
@@ -291,12 +293,11 @@ const firstEmpty = (answers: readonly string[], from = 0) => {
   return after >= 0 ? after : answers.findIndex((a) => a.trim() === '');
 };
 
-/** Texte à trous : on touche un trou, puis on écrit (clavier) ou on choisit (liste). OK passe au trou suivant. */
+/** Texte à trous : on touche un trou, puis on écrit (clavier, pavé) ou on choisit (liste). OK passe au trou suivant. */
 function ClozeAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { readonly spec: Spec<'cloze'> }) {
   const { blanks, parts } = spec;
   const [answers, setAnswers] = useState<readonly string[]>(() => blanks.map(() => ''));
   const [active, setActive] = useState(0);
-  const [upper, setUpper] = useState(false);
   const blank: ClozeBlank | undefined = blanks[active];
   const complete = answers.every((a) => a.trim() !== '');
   const setAnswer = useCallback((i: number, v: string) => setAnswers((a) => a.map((x, k) => (k === i ? v : x))), []);
@@ -309,12 +310,9 @@ function ClozeAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
     },
     [active, answers],
   );
-  const onLetter = useCallback(
-    (k: string) => {
-      setAnswer(active, typeKey(answers[active] ?? '', k, upper));
-      if (k !== '⌫') setUpper(false);
-    },
-    [active, answers, setAnswer, upper],
+  const onNumberKey = useCallback(
+    (k: string) => setAnswer(active, applyKey(answers[active] ?? '', k)),
+    [active, answers, setAnswer],
   );
   const advance = () => {
     if (complete) onSubmit({ kind: 'cloze', answers });
@@ -324,6 +322,8 @@ function ClozeAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
     }
   };
   const nothing = answers.every((a) => a === '');
+  const separator = blank?.mode === 'text' ? padSeparator(blank.accepted) : null;
+  const canAdvance = !disabled && (complete || (answers[active] ?? '').trim() !== '');
   useGameKeys(
     (e) => {
       if (disabled || blank?.mode !== 'list') return false;
@@ -337,9 +337,9 @@ function ClozeAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
     [disabled, blank, choose, complete, answers, onSubmit, nothing, onUnknown],
   );
   return (
-    <div className="flex h-full min-h-0 w-full flex-col items-center gap-2">
+    <div className="side:justify-center flex h-full min-h-0 w-full flex-col items-center gap-2">
       <p
-        className="cartoon bg-surface w-full shrink-0 px-4 py-2 text-xl leading-loose font-bold"
+        className="cartoon bg-surface typing:min-h-0 typing:shrink typing:overflow-y-auto typing:py-0 typing:text-base typing:leading-10 w-full shrink-0 px-4 py-2 text-xl leading-loose font-bold"
         aria-label="Texte à compléter"
       >
         {parts.map((p, i) => (
@@ -351,8 +351,13 @@ function ClozeAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
                 disabled={disabled}
                 aria-label={`Trou ${i + 1}${answers[i] ? ` : ${answers[i]}` : ' (vide)'}`}
                 aria-pressed={active === i}
+                // Trou en cours : amené à l'écran quand la phrase défile (clavier de l'appareil ouvert).
+                ref={active === i ? showInView : undefined}
+                data-active-blank={active === i ? '' : undefined}
+                // Le champ actif le reste : le clavier de l'appareil ne se referme pas d'un trou à l'autre.
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setActive(i)}
-                className={`font-display mx-1 inline-block min-h-11 min-w-20 rounded-xl border-4 px-2 align-middle ${active === i ? 'border-primary bg-surface' : 'border-outline/40 bg-surface-2'}`}
+                className={`font-display typing:min-h-9 mx-1 inline-block min-h-11 min-w-20 rounded-xl border-4 px-2 align-middle ${active === i ? 'border-primary bg-surface' : 'border-outline/40 bg-surface-2'}`}
               >
                 {(answers[i] ?? '') === '' ? <span className="text-muted">…</span> : answers[i]}
               </button>
@@ -389,14 +394,26 @@ function ClozeAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
             onUnknown={nothing ? onUnknown : undefined}
           />
         </div>
+      ) : separator ? (
+        // Sur téléphone, la zone suit son contenu : le pavé a besoin d'une hauteur.
+        <div className="phone:h-72 phone:flex-none flex min-h-0 w-full flex-1 flex-col">
+          <NumPad
+            onKey={onNumberKey}
+            onSubmit={advance}
+            canSubmit={canAdvance}
+            onUnknown={nothing ? onUnknown : undefined}
+            separator={separator}
+            allowMinus={false}
+          />
+        </div>
       ) : (
-        <Keyboard
-          onKey={onLetter}
+        <TextField
+          label={`Réponse du trou ${active + 1}`}
+          value={answers[active] ?? ''}
+          onChange={(v) => setAnswer(active, v)}
           onSubmit={advance}
-          canSubmit={!disabled && (complete || (answers[active] ?? '').trim() !== '')}
+          canSubmit={canAdvance}
           onUnknown={nothing ? onUnknown : undefined}
-          upper={upper}
-          onShift={() => setUpper((u) => !u)}
         />
       )}
     </div>

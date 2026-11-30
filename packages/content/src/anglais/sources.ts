@@ -1639,4 +1639,21 @@ export const SOURCES: readonly Source[] = [
     textDate: '2023',
     consultedOn: '2026-11-29',
   },
+  // Lot an-3e-07 : écouter et comprendre (repères culturels).
+  {
+    id: 'un-udhr-history',
+    title: 'Nations unies, History of the Declaration (Universal Declaration of Human Rights)',
+    publisher: 'Organisation des Nations unies',
+    url: 'https://www.un.org/en/about-us/udhr/history-of-the-declaration',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'bc-teens-mandela',
+    title: 'LearnEnglish Teens, Life around the world : Who was Nelson Mandela?',
+    publisher: 'British Council',
+    url: 'https://learnenglishteens.britishcouncil.org/archive/magazine/life-around-world/who-was-nelson-mandela',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
 ];

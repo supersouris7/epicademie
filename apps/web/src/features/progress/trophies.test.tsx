@@ -13,10 +13,10 @@ describe('Mes progrès : détail d’une matière', () => {
         .getAllByRole('listitem')
         .map((li) => li.textContent),
     ).toEqual([
-      'Diamant : tout réussi du premier coup, sans indice ni explication',
-      'Or : tout réussi, avec de l’aide (notion acquise)',
-      'Argent : il te reste 1 question à réussir',
-      'Bronze : il t’en reste 2',
+      'Diamant : tout trouvé seul, du premier coup',
+      'Or : tout trouvé, presque sans aide (notion acquise)',
+      'Argent : presque tout trouvé, ou trouvé avec de l’aide',
+      'Bronze : il reste deux questions à trouver',
     ]);
   });
 });
@@ -35,6 +35,27 @@ describe('Mes progrès : trophées et badges', () => {
     expect(within(bosses).getByLabelText('Calcul mental : médaille Or')).toHaveTextContent('× 2');
     expect(within(trophies).queryByText(/Acad-Héros/)).not.toBeInTheDocument();
     expect(await within(trophies).findByRole('heading', { name: 'Badges' })).toBeInTheDocument();
+  });
+
+  it('historique d’un chapitre retiré du programme : le titre reste affiché', async () => {
+    renderApp('/progres/trophees', {
+      trophies: ['gcm1-se-loger'],
+      setup: (server) => {
+        server.overview.records = [
+          {
+            chapterId: 'gcm1-se-loger',
+            wins: 1,
+            bestHearts: 3,
+            bestMedal: 'or',
+            firstWonAt: '2026-11-19T10:00:00.000Z',
+          },
+        ];
+      },
+    });
+    const bosses = await screen.findByRole('list', { name: 'Boss vaincus' });
+    expect(within(bosses).getByLabelText('Se loger, travailler, avoir des loisirs : médaille Or')).toBeInTheDocument();
+    const list = await screen.findByRole('list', { name: 'Trophées de chapitre' });
+    expect(await within(list).findByLabelText(/Se loger, travailler, avoir des loisirs : obtenu/)).toBeInTheDocument();
   });
 
   it('aucun boss vaincu : message d’encouragement', async () => {

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createFirstProfile, signupFamily } from './family.ts';
+import { markHeroChosen } from './heroSelect.ts';
 
 /**
  * Fluidité, sur tablette avec 50 ms de latence réseau : après la première ouverture, chaque écran
@@ -53,6 +54,9 @@ test('Parcours clés utilisables en moins de 300 ms avec 50 ms de latence', asyn
   await page.getByLabel('Date de naissance').fill('2014-03-09');
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
   await createFirstProfile(page);
+
+  // Joueur déjà équipé de son héros : le choix du premier lancement n’est pas un parcours clé.
+  await markHeroChosen(page);
 
   const network = await page.context().newCDPSession(page);
   await network.send('Network.enable');

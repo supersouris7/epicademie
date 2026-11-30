@@ -19,6 +19,7 @@ export function GameRecap({
   rows,
   table = true,
   missed = [],
+  detailed = false,
 }: {
   readonly profileId: string;
   readonly rows: readonly RecapRow[];
@@ -26,6 +27,8 @@ export function GameRecap({
   readonly table?: boolean;
   /** Questions à revoir de la partie, avec la bonne réponse. */
   readonly missed?: readonly Missed[];
+  /** Correction pas à pas de chaque question à revoir (après l'Épreuve du chapitre). */
+  readonly detailed?: boolean;
 }) {
   const navigate = useNavigate();
   const { data: history } = useSkills(profileId);
@@ -67,6 +70,15 @@ export function GameRecap({
                 <span className="text-muted mt-1 block font-bold">
                   Bonne réponse : <MathText text={m.answer} className="text-ink" />
                 </span>
+                {detailed && m.steps && (
+                  <ol className="mt-2 list-decimal pl-6 text-base" aria-label="Correction pas à pas">
+                    {m.steps.map((step, n) => (
+                      <li key={n}>
+                        <MathText text={step} terms />
+                      </li>
+                    ))}
+                  </ol>
+                )}
               </li>
             ))}
           </ul>
@@ -95,7 +107,7 @@ export function GameRecap({
       {advice ? (
         <div className="bg-surface-2 flex flex-wrap items-center gap-3 rounded-2xl p-3">
           <Questy mood="wink" size={56} />
-          <p className="min-w-0 flex-1 font-bold">
+          <p className="min-w-48 flex-1 font-bold">
             Notion à renforcer : <span className="font-display tracking-wide">{title(advice.skillId)}</span>. Un
             entraînement et tu vas la réussir !
           </p>
@@ -107,7 +119,11 @@ export function GameRecap({
           </GameButton>
         </div>
       ) : (
-        <p className="font-bold">Rien à retravailler pour l’instant : bravo !</p>
+        <p className="font-bold">
+          {missed.length === 0 && rows.every((r) => r.correct >= r.answered)
+            ? 'Rien à retravailler pour l’instant : bravo !'
+            : 'Chaque erreur t’apprend quelque chose : tu feras mieux la prochaine fois !'}
+        </p>
       )}
     </section>
   );
@@ -126,6 +142,7 @@ export function RecapScreen({
   readonly rows: readonly RecapRow[];
   readonly table?: boolean;
   readonly missed?: readonly Missed[];
+  readonly detailed?: boolean;
   readonly title?: string;
   readonly children: ReactNode;
 }) {

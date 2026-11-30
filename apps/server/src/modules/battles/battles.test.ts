@@ -86,7 +86,7 @@ describe('combat de boss', () => {
     expect((await startBattle('m5-inconnu')).statusCode).toBe(400);
   });
 
-  it('victoire sans faute : médaille diamant et coffre légendaire, à chaque victoire', async () => {
+  it('victoire sans faute : médaille diamant et coffre légendaire à la 1re victoire seulement', async () => {
     const res = await startBattle();
     expect(res.statusCode).toBe(201);
     let b = res.json<BattleView>();
@@ -101,7 +101,8 @@ describe('combat de boss', () => {
     expect(turns).toBe(7);
     expect(b.status).toBe('won');
     const sum = (await app.inject({ method: 'POST', url: `/api/v1/battles/${b.id}/finish` })).json<BattleSummary>();
-    expect(sum).toMatchObject({ won: true, firstWin: true, hearts: 3, xpGained: 120, medal: 'diamant', newBest: true });
+    expect(sum).toMatchObject({ won: true, firstWin: true, hearts: 3, xpGained: 130, medal: 'diamant', newBest: true });
+    expect(sum).toMatchObject({ damage: 130, criticals: 7, maxCombo: 7 });
     // Diamant : coffre légendaire (le cran au-dessus est déjà le plus haut).
     expect(sum.chest).toMatchObject({ rarity: 'legendaire', rubies: 2 });
     expect((await overview()).records).toMatchObject([
@@ -111,9 +112,31 @@ describe('combat de boss', () => {
     let b2 = (await startBattle()).json<BattleView>();
     while (b2.status === 'fighting') b2 = (await reply(b2, true)).battle;
     const sum2 = (await app.inject({ method: 'POST', url: `/api/v1/battles/${b2.id}/finish` })).json<BattleSummary>();
-    expect(sum2).toMatchObject({ firstWin: false, medal: 'diamant', newBest: false });
-    expect(sum2.chest?.rarity).toBe('legendaire');
+    // Rejoué sans faire mieux : ni coffre ni pièce, l'XP entière, aucune perte.
+    expect(sum2).toMatchObject({ firstWin: false, medal: 'diamant', newBest: false, chest: null, xpGained: 130 });
+    expect(sum2.coinsGained).toBe(0);
     expect((await overview()).records[0]?.wins).toBe(2);
+  });
+
+  it('coffre à la 1re victoire puis à chaque médaille améliorée seulement', async () => {
+    const fight = async (errors: number) => {
+      let b = (await startBattle()).json<BattleView>();
+      for (let i = 0; i < errors; i++) b = (await reply(b, false)).battle;
+      while (b.status === 'fighting') b = (await reply(b, true)).battle;
+      return (await app.inject({ method: 'POST', url: `/api/v1/battles/${b.id}/finish` })).json<BattleSummary>();
+    };
+    const bronze = await fight(2);
+    expect(bronze).toMatchObject({ medal: 'bronze', firstWin: true, newBest: true });
+    expect(bronze.chest).not.toBeNull();
+    const again = await fight(2);
+    expect(again).toMatchObject({ medal: 'bronze', newBest: false, chest: null });
+    expect(again).toMatchObject({ xpGained: bronze.xpGained, coinsGained: 0 });
+    const better = await fight(1);
+    expect(better).toMatchObject({ medal: 'argent', newBest: true, xpGained: bronze.xpGained });
+    expect(better.chest).not.toBeNull();
+    // Une victoire moins bonne ne retire rien : la médaille d'argent reste, sans nouveau coffre.
+    expect(await fight(2)).toMatchObject({ newBest: false, chest: null });
+    expect((await overview()).records[0]).toMatchObject({ wins: 4, bestMedal: 'argent' });
   });
 
   it('3 erreurs : défaite, notion à retravailler, pas de médaille', async () => {
@@ -142,7 +165,7 @@ describe('combat de boss', () => {
   });
 
   it('objets : gagnés à l’entraînement (sans-faute), achetés en pièces, utilisés en combat', async () => {
-    // Série d'entraînement : un coffre au hasard (ici commun : 1 bouclier, 10 pièces).
+    // Série d'entraînement sans faute : les 4 coffres de médaille.
     const chapter = chaptersOf('maths')[0];
     const s = await app.inject({
       method: 'POST',
@@ -168,12 +191,14 @@ describe('combat de boss', () => {
       await app.inject({ method: 'POST', url: `/api/v1/sessions/${sid}/finish` })
     ).json<SessionSummary>();
     expect(summary.perfect).toBe(true);
-    expect(summary.chest).toEqual({ rarity: 'commun', items: {}, coins: 25, rubies: 0, hero: null });
+    expect(summary.chests.map((c) => c.medal)).toEqual(['bronze', 'argent', 'or', 'diamant']);
+    const indices = summary.chests.reduce((n, c) => n + (c.items.indice ?? 0), 0);
 
-    // Pièces du sans-faute et du coffre : de quoi acheter un indice.
+    // Pièces des coffres : de quoi acheter un indice.
     const buy = await app.inject({ method: 'POST', url: '/api/v1/shop', payload: { profileId, item: 'indice' } });
     expect(buy.statusCode).toBe(200);
-    expect(buy.json<{ inventory: { indice: number } }>().inventory.indice).toBe(1);
+    // Kit de départ, coffres et achat (stock plafonné à 9).
+    expect(buy.json<{ inventory: { indice: number } }>().inventory.indice).toBe(Math.min(9, 5 + indices) + 1);
 
     const b = (await startBattle()).json<BattleView>();
     expect(b.equipped).toEqual([]);
@@ -197,7 +222,10 @@ describe('équipement et objets en combat', () => {
   /** Donne des objets au profil (comme un coffre) sans passer par l'entraînement. */
   const stock = async (items: Partial<Record<'bouclier' | 'soin' | 'indice', number>>) => {
     for (const [item, count] of Object.entries(items)) {
-      await t.database.db.insert(inventory).values({ profileId, item: item as 'soin', count });
+      await t.database.db
+        .insert(inventory)
+        .values({ profileId, item: item as 'soin', count })
+        .onConflictDoUpdate({ target: [inventory.profileId, inventory.item], set: { count } });
     }
   };
   const equip = (items: string[]) =>
@@ -219,7 +247,7 @@ describe('équipement et objets en combat', () => {
     expect(unknown.statusCode).toBe(404);
   });
 
-  it('utilise un objet équipé : consommé de la réserve et de l’équipement, pas deux fois l’indice', async () => {
+  it('utilise un objet équipé : consommé de la réserve et de l’équipement', async () => {
     await stock({ indice: 2, soin: 1 });
     await equip(['indice', 'indice', 'soin']);
     const b = (await startBattle()).json<BattleView>();
@@ -229,8 +257,6 @@ describe('équipement et objets en combat', () => {
     const first = await use('indice');
     expect(first.statusCode).toBe(200);
     expect(first.json<BattleView>()).toMatchObject({ hintShown: true, inventory: { indice: 1 } });
-    // Indice déjà affiché pour cette question : refusé.
-    expect((await use('indice')).statusCode).toBe(409);
     // Soin à cœurs pleins : refusé (rien n'est consommé).
     expect((await use('soin')).statusCode).toBe(409);
     expect((await overview()).inventory.soin).toBe(1);
@@ -240,15 +266,34 @@ describe('équipement et objets en combat', () => {
     expect(rows.map((r) => [r.correct, r.hinted])).toEqual([[true, true]]);
   });
 
-  it('indice sans objet : gratuit, jamais une erreur, réussite avec aide et un peu moins d’XP', async () => {
-    const b = (await startBattle()).json<BattleView>();
-    const ask = () => app.inject({ method: 'POST', url: `/api/v1/battles/${b.id}/hint` });
-    const hinted = await ask();
-    expect(hinted.json<BattleView>()).toMatchObject({ hintShown: true, weakAttack: true, hearts: 3, turn: 0 });
-    expect((await ask()).statusCode).toBe(409);
-    await reply(hinted.json<BattleView>(), true);
+  it('Indice équipé : le 1er donne l’indice, le 2e le renforce ; chacun coûte un objet', async () => {
+    await stock({ indice: 3 });
+    await equip(['indice', 'indice', 'indice']);
+    let b = (await startBattle()).json<BattleView>();
+    const use = () => app.inject({ method: 'POST', url: `/api/v1/battles/${b.id}/items`, payload: { item: 'indice' } });
+    const first = (await use()).json<BattleView>();
+    expect(first).toMatchObject({ hintShown: true, strongHint: false, inventory: { indice: 2 } });
+    const second = (await use()).json<BattleView>();
+    expect(second).toMatchObject({ hintShown: true, strongHint: true, inventory: { indice: 1 } });
+    expect((await use()).statusCode).toBe(409);
+    expect((await overview()).inventory.indice).toBe(1);
+    // Réponse avec indice : un tir normal, enregistré comme réussite avec aide.
+    b = (await reply(second, true)).battle;
     const rows = await t.database.db.select().from(attempts).where(eq(attempts.sessionId, b.id));
-    expect(rows.map((r) => [r.correct, r.hinted, r.xp])).toEqual([[true, true, 7]]);
+    expect(rows.map((r) => [r.correct, r.hinted, r.xp])).toEqual([[true, true, 10]]);
+  });
+
+  it('sans Indice équipé : aucun indice, même avec un stock ; l’ancien indice gratuit est refusé', async () => {
+    const b = (await startBattle()).json<BattleView>();
+    const item = await app.inject({
+      method: 'POST',
+      url: `/api/v1/battles/${b.id}/items`,
+      payload: { item: 'indice' },
+    });
+    expect(item.statusCode).toBe(409);
+    const free = await app.inject({ method: 'POST', url: `/api/v1/battles/${b.id}/hint` });
+    expect(free.statusCode).toBe(409);
+    expect((await overview()).inventory.indice).toBe(5);
   });
 
   it('combat inconnu ou terminé : 404 / 409', async () => {

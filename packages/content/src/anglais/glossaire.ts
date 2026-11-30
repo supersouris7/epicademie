@@ -1573,4 +1573,32 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Une façon de parler une même langue, propre à un pays.',
     example: 'L’anglais britannique et l’anglais américain sont deux variétés.',
   },
+  {
+    id: 'bulletin-information',
+    word: 'bulletin d’information',
+    forms: ['bulletin d’information', 'bulletins d’information'],
+    definition: 'Court programme de radio ou de télévision qui annonce des nouvelles.',
+    example: 'Un bulletin d’information annonce qu’une plage a besoin d’aide.',
+  },
+  {
+    id: 'detail-utile',
+    word: 'détail utile',
+    forms: ['détail utile', 'détails utiles'],
+    definition: 'Précision qui aide à comprendre la nouvelle, sans en être le cœur.',
+    example: 'Pour une collecte, « les manteaux doivent être propres » est un détail utile.',
+  },
+  {
+    id: 'argument',
+    word: 'argument',
+    forms: ['argument', 'arguments'],
+    definition: 'Raison donnée pour défendre ou refuser une idée.',
+    example: '« It saves time » est un argument pour l’uniforme.',
+  },
+  {
+    id: 'concession',
+    word: 'concession',
+    forms: ['concession', 'concessions'],
+    definition: 'Moment où l’on admet un point qui va contre son propre avis.',
+    example: '« Of course, it is expensive » est une concession.',
+  },
 ];

@@ -30,8 +30,11 @@ const view = (over: Partial<BattleView> = {}): BattleView => ({
   turn: 0,
   shield: false,
   hintShown: false,
+  strongHint: false,
+  hintsAsked: 0,
   weakAttack: false,
   itemsUsed: 0,
+  combo: 0,
   equipped: [],
   question: { skillId: 'm5-relatifs-somme', level: 1, seed: 1, stage: 'mob' },
   inventory: { bouclier: 1, soin: 1, indice: 1 },
@@ -41,6 +44,7 @@ const result = (battle: BattleView, over: Partial<BattleAnswerResult> = {}): Bat
   correct: false,
   invalid: false,
   outcome: 'riposte',
+  strike: null,
   battle,
   ...over,
 });
@@ -50,6 +54,9 @@ const summary = (won: boolean): BattleSummary => ({
   xpGained: 50,
   coinsGained: 5,
   hearts: won ? 2 : 0,
+  damage: 50,
+  criticals: 2,
+  maxCombo: 2,
   medal: won ? 'or' : null,
   newBest: won,
   chest: null,
@@ -108,9 +115,20 @@ describe('entrée en scène', () => {
 
 describe('bonne réponse', () => {
   it('le héros tire : scène en grand, réplique, tir compté', () => {
-    const s = reducer(fighting(), { type: 'shot' });
+    const s = reducer(fighting(), { type: 'shot', strike: null });
     expect(s).toMatchObject({ scene: true, heroState: 'shoot', heroFace: 'joie', shot: 1, lastHit: 'shot' });
     expect(s.heroQuip).toEqual({ text: 'héros:shoot', nonce: 1 });
+  });
+
+  it('dégâts du coup : gardés pendant le tir, effacés ensuite, gardés sur la pose de victoire', () => {
+    const strike = { damage: 20, critical: true, combo: 3 };
+    const s = reducer(fighting(), { type: 'shot', strike });
+    expect(s.strike).toBe(strike);
+    expect(reducer(s, { type: 'advanced', next: view({ mobsDefeated: 1 }) }).strike).toBeNull();
+    expect(
+      reducer(s, { type: 'missed', result: result(view()), given: { kind: 'text', text: 'x' } }).strike,
+    ).toBeNull();
+    expect(reducer(s, { type: 'advanced', next: view({ status: 'won' }) }).strike).toBe(strike);
   });
 
   it('un mob touché fait la tête', () => {
@@ -128,7 +146,14 @@ describe('bonne réponse', () => {
   });
 
   it('les répliques ont chacune leur identifiant d’animation', () => {
-    const s = run([{ type: 'shot' }, { type: 'shotLanded', next: view() }, { type: 'shot' }], fighting());
+    const s = run(
+      [
+        { type: 'shot', strike: null },
+        { type: 'shotLanded', next: view() },
+        { type: 'shot', strike: null },
+      ],
+      fighting(),
+    );
     expect(s.heroQuip?.nonce).toBe(3);
     expect(s.enemyQuip?.nonce).toBe(2);
   });
@@ -169,7 +194,7 @@ describe('mauvaise réponse', () => {
   });
 
   it('la scène en grand se referme', () => {
-    expect(reducer({ ...fighting(), scene: true }, { type: 'missSceneEnded' }).scene).toBe(false);
+    expect(reducer({ ...fighting(), scene: true }, { type: 'sceneEnded' }).scene).toBe(false);
   });
 
   it('riposte sans combat chargé : pas de plantage', () => {
@@ -234,7 +259,8 @@ describe('suite du combat', () => {
     );
     expect(end.rage).toBeNull();
     expect(reducer(end, { type: 'rageTapped' })).toBe(end);
-    expect(reducer(end, { type: 'rageAnswered' }).heroQuip?.text).toBe('héros:rage');
+    const answered = reducer(end, { type: 'rageAnswered' });
+    expect(answered).toMatchObject({ scene: true, heroQuip: { text: 'héros:rage' } });
   });
 
   it('victoire : boss KO, héros en pose de victoire, scène en grand', () => {

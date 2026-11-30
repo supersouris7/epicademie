@@ -37,6 +37,15 @@ const bossesQuery = (profileId: string) =>
 
 export const useBosses = (profileId: string) => useQuery(bossesQuery(profileId));
 
+export const defiRecordsKey = (profileId: string) => ['defi-records', profileId] as const;
+
+/** Records personnels aux défis, tenus par le serveur. */
+export const useDefiRecords = (profileId: string) =>
+  useQuery({
+    queryKey: defiRecordsKey(profileId),
+    queryFn: () => request(api.defiRecords, { params: { id: profileId } }),
+  });
+
 /** Demande d'avance ce que les menus d'un joueur affichent (sans effet si les données sont fraîches). */
 export function prefetchPlayerData(qc: QueryClient, profileId: string) {
   void qc.query(skillsQuery(profileId)).catch(noop);

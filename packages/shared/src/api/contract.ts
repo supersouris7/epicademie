@@ -9,9 +9,12 @@ import {
   BossOverviewSchema,
 } from '../battle.ts';
 import { BuySchema, EquipmentSchema, PurchaseSchema } from '../items.ts';
+import { DailyChestResultSchema, DailySchema, PlayedDaysSchema } from '../daily.ts';
 import {
   AnswerResultSchema,
   AnswerSubmitSchema,
+  HintRequestSchema,
+  HintResultSchema,
   ConfusedSchema,
   FeelingSchema,
   SessionCreatedSchema,
@@ -19,6 +22,7 @@ import {
   SessionSummarySchema,
   ChapterTrophySchema,
   SkillProgressSchema,
+  DefiRecordSchema,
 } from '../play.ts';
 import { HEROES, ProfileCreateSchema, ProfileSchema, ProfileUpdateSchema } from '../profile.ts';
 import {
@@ -94,6 +98,7 @@ import {
   ReportSchema,
   ReportUpdateSchema,
 } from '../pedagogy.ts';
+import { AdminUsageSchema, UsageParamsSchema, UsageSettingSchema } from '../usage.ts';
 
 /**
  * Contrat de l'API HTTP v1 — source unique de vérité, partagée par le serveur et le client.
@@ -318,6 +323,25 @@ export const api = {
     status: 204,
     body: FamilyDeleteSchema,
     response: null,
+  }),
+  usageSetting: endpoint({
+    method: 'GET',
+    path: '/family/usage-stats',
+    tag: 'comptes',
+    summary: 'Espace parent : les parties de la famille comptent-elles dans les statistiques d’usage ?',
+    access: 'parent',
+    status: 200,
+    response: UsageSettingSchema,
+  }),
+  setUsageSetting: endpoint({
+    method: 'PUT',
+    path: '/family/usage-stats',
+    tag: 'comptes',
+    summary: 'Espace parent : accepte ou refuse les statistiques d’usage (le refus efface les catégories d’appareil)',
+    access: 'parent',
+    status: 200,
+    body: UsageSettingSchema,
+    response: UsageSettingSchema,
   }),
   joinFamily: endpoint({
     method: 'POST',
@@ -597,6 +621,38 @@ export const api = {
     response: z.array(BadgeProgressSchema),
   }),
 
+  // ——— Rendez-vous du jour ———
+  daily: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/daily',
+    tag: 'suivi',
+    summary: 'Quêtes du jour (tirées au premier appel du jour), coffre du jour et feu de la semaine',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: DailySchema,
+  }),
+  openDailyChest: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/daily/chest',
+    tag: 'suivi',
+    summary: 'Ouvre le coffre du jour : quêtes faites, une seule fois par jour',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: DailyChestResultSchema,
+  }),
+  playedDays: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/played-days',
+    tag: 'suivi',
+    summary: 'Espace parent : jours joués cette semaine et la semaine d’avant',
+    access: 'parent',
+    status: 200,
+    params: IdParamsSchema,
+    response: PlayedDaysSchema,
+  }),
+
   // ——— Entraînement ———
   listSkills: endpoint({
     method: 'GET',
@@ -629,6 +685,17 @@ export const api = {
     body: AnswerSubmitSchema,
     response: AnswerResultSchema,
   }),
+  takeHint: endpoint({
+    method: 'POST',
+    path: '/sessions/:id/hints',
+    tag: 'entrainement',
+    summary: 'Utilise un objet Indice du sac (2 par question au plus, aucun à l’Épreuve du chapitre)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: HintRequestSchema,
+    response: HintResultSchema,
+  }),
   markConfused: endpoint({
     method: 'POST',
     path: '/sessions/:id/confused',
@@ -660,6 +727,17 @@ export const api = {
     status: 200,
     params: IdParamsSchema,
     response: SessionSummarySchema,
+  }),
+
+  defiRecords: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/defi-records',
+    tag: 'entrainement',
+    summary: 'Records personnels du profil aux défis (en points)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: z.array(DefiRecordSchema),
   }),
 
   chapterTrophies: endpoint({
@@ -720,7 +798,7 @@ export const api = {
     method: 'POST',
     path: '/battles/:id/hint',
     tag: 'combats',
-    summary: 'Demande un indice sans objet (attaque de la question un peu moins forte)',
+    summary: 'Retiré (anciens indices gratuits) : répond toujours 409 ; utiliser l’objet Indice',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
@@ -1049,6 +1127,17 @@ export const api = {
     permission: 'stats:lire',
     status: 200,
     response: z.array(WeakSkillStatSchema),
+  }),
+  adminUsage: endpoint({
+    method: 'GET',
+    path: '/admin/usage/:days',
+    tag: 'admin',
+    summary: 'Usages sur 7, 30 ou 90 jours : appareils, classes, modes (agrégats, petites valeurs masquées)',
+    access: 'admin',
+    permission: 'stats:lire',
+    status: 200,
+    params: UsageParamsSchema,
+    response: AdminUsageSchema,
   }),
   adminErrors: endpoint({
     method: 'GET',

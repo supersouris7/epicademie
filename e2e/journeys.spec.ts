@@ -98,10 +98,8 @@ test('Anglais : chapitre du prétérit jouable', async ({ page }) => {
     .getByRole('button', { name: /Le prétérit/ })
     .last()
     .click();
-  await page
-    .getByRole('button', { name: /Épreuve du chapitre|prétérit/i })
-    .first()
-    .click();
+  // Au bout du chemin des notions.
+  await page.getByRole('button', { name: /Épreuve du chapitre/ }).click();
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
   // La question est tirée au hasard : on vérifie le chapitre joué, pas les mots de l’énoncé.
   await expect(page).toHaveURL(/\/partie\/entrainement\/a5-verbes-irreguliers\//);
@@ -138,7 +136,6 @@ test('Mise en page : aucun défilement horizontal sur les écrans principaux', a
   for (const path of [
     '/hub',
     '/progres',
-    '/heros',
     '/multi',
     '/jouer/entrainement/maths',
     '/parent/abonnement',
@@ -166,4 +163,45 @@ test('Vocabulaire : le dictionnaire explique « quotient » avec la division pos
   await dialog.getByRole('button', { name: 'J’ai compris' }).click();
   await page.getByRole('button', { name: /cm² \(centimètre carré\)/ }).click();
   await expect(page.getByRole('dialog').getByLabel(/le lien entre cm, cm² et cm³/)).toBeVisible();
+});
+
+test('Accueil : quêtes et feu de la semaine ; après une série, jour joué côté parent', async ({ page }) => {
+  await signupFamily(page);
+  const name = `Jou${Date.now() % 10000}`;
+  await createProfile(page, name);
+
+  const card = page.getByRole('region', { name: 'Quêtes du jour' });
+  await expect(card.getByRole('listitem')).toHaveCount(3);
+  await expect(card).toContainText('Feu de la semaine : 0/4');
+  await expect(card).toContainText('Fais les quêtes pour ouvrir le coffre du jour.');
+
+  // Une série d'une réponse, posée directement par l'API (le jeu est couvert par training.spec).
+  const headers = { origin: new URL(page.url()).origin };
+  const profiles = (await (await page.request.get('/api/v1/profiles')).json()) as { id: string; name: string }[];
+  const profileId = profiles.find((p) => p.name === name)?.id;
+  const created = await page.request.post('/api/v1/sessions', {
+    headers,
+    data: { profileId, mode: 'entrainement', subject: 'maths', chapterId: 'm5-calcul', skillId: 'm5-tables' },
+  });
+  const { id } = (await created.json()) as { id: string };
+  const answered = await page.request.post(`/api/v1/sessions/${id}/answers`, {
+    headers,
+    data: {
+      skillId: 'm5-tables',
+      level: 1,
+      seed: 1,
+      variant: false,
+      response: { kind: 'number', text: '1' },
+      durationMs: 4000,
+      attempt: 1,
+    },
+  });
+  expect(answered.status()).toBe(200);
+  expect((await page.request.post(`/api/v1/sessions/${id}/finish`, { headers })).status()).toBe(200);
+
+  await page.reload();
+  await expect(card).toContainText('Feu de la semaine : 1/4');
+  await page.goto('/parent');
+  await page.getByRole('link', { name: /Voir les progrès de/ }).click();
+  await expect(page.getByRole('region', { name: 'Jours joués' })).toContainText('Cette semaine : 1 jour joué');
 });

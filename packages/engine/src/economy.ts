@@ -1,4 +1,4 @@
-import type { ChestRarity } from '@epicademie/shared';
+import type { BossMedal, ChestRarity } from '@epicademie/shared';
 
 /**
  * Paramètres d'équilibrage de l'économie, réunis ici (docs/adr/0019-economie.md) : un seul
@@ -18,14 +18,45 @@ export const ECONOMY = {
       epique: { items: 2, coins: 40, rubies: 1 },
       legendaire: { items: 3, coins: 80, rubies: 2 },
     } satisfies Record<ChestRarity, { items: number; coins: number; rubies: number }>,
-    /** Tirage de rareté (entraînement) : 55 % commun, 30 % rare, 12 % épique, 3 % légendaire. */
-    rareFrom: 0.55,
-    epicFrom: 0.85,
-    legendaryFrom: 0.97,
-    /** Sans-faute du premier coup : tirage décalé vers le haut (≈ 36 / 43 / 17 / 4 %). */
-    perfectBoost: 0.3,
     /** Boss : la médaille fixe la rareté, avec une chance de monter d'un cran (jamais de descendre). */
     bossUpgradeChance: 0.25,
+  },
+  /**
+   * Coffres de médaille (docs/adr/0044), quel que soit le mode où la médaille est atteinte : le
+   * Diamant vaut le coffre entier (32 pièces), les autres médailles ¼, ½ et ¾ (un objet = 20
+   * pièces, le prix d'un Indice). Chaque coffre n'est donné qu'une fois par médaille et par notion :
+   * 68 pièces et 1 objet au total, calibrés sur les gains des règles précédentes
+   * (`economy.test.ts`).
+   */
+  medalChest: {
+    content: {
+      bronze: { rarity: 'commun', items: 0, coins: 8 },
+      argent: { rarity: 'rare', items: 0, coins: 16 },
+      or: { rarity: 'epique', items: 1, coins: 4 },
+      diamant: { rarity: 'legendaire', items: 0, coins: 32 },
+    } satisfies Record<BossMedal, { rarity: ChestRarity; items: number; coins: number }>,
+    /** Diamant : une chance sur 4 d'un Acad-Héros qui manque, sinon des pièces en plus. */
+    diamondHero: { chance: 0.25, otherwiseCoins: 8 },
+  },
+  /**
+   * Coffre du jour (docs/adr/0049), une fois par jour quand les quêtes sont faites : des pièces,
+   * un Indice garanti et des objets au hasard.
+   */
+  dailyChest: { rarity: 'rare', coins: 20, randomItems: 1 } as const satisfies {
+    rarity: ChestRarity;
+    coins: number;
+    randomItems: number;
+  },
+  /** Défis : XP au plus par partie, bonus de fin compris. */
+  defiXpCap: 100,
+  /**
+   * Duels : la même récompense pour chaque participant, gagnant ou non ; un coffre seulement au
+   * premier duel du jour. Au-delà de `rewardedPerDay` duels dans la journée, on joue sans XP.
+   */
+  duel: { participationXp: 20, dailyChest: 'commun', rewardedPerDay: 5 } as const satisfies {
+    participationXp: number;
+    dailyChest: ChestRarity;
+    rewardedPerDay: number;
   },
   /**
    * Arène d'évaluation (docs/adr/0030) : récompenses forfaitaires, jamais liées aux bonnes

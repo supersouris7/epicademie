@@ -31,12 +31,15 @@ const ARIA: Record<string, string> = {
   'tan⁻¹': 'Arc tangente (angle dont la tangente vaut)',
 };
 
-/** Pavé principal (4 colonnes) : le 0 sous le 1, comme sur une vraie calculatrice. */
+/**
+ * Pavé principal (4 colonnes) : le 0 sous le 1, comme sur une vraie calculatrice. Dernière ligne :
+ * 0, « = » et, pour une réponse en nombre, « Envoyer ➜ réponse » juste à côté du « = ».
+ */
 const PAD = [
   ['C', '⌫', '÷', '×'],
   ['7', '8', '9', '−'],
   ['4', '5', '6', '+'],
-  ['1', '2', '3', '='],
+  ['1', '2', '3', ','],
 ] as const;
 
 const OPS = new Set(['÷', '×', '−', '+']);
@@ -134,7 +137,7 @@ export function Calculator({ state, onChange, grade, onUse }: CalculatorProps) {
       <div className="grid min-h-0 flex-1 grid-cols-4 grid-rows-5 gap-1.5">
         {PAD.flat().map((k) => key(k))}
         {key('0', onUse ? '' : 'col-span-3')}
-        {key(',')}
+        {key('=')}
         {onUse && (
           <button
             type="button"
@@ -143,7 +146,7 @@ export function Calculator({ state, onChange, grade, onUse }: CalculatorProps) {
             aria-label={value ? `Envoyer ${value} dans ma réponse` : 'Envoyer le résultat dans ma réponse'}
             className={`${base} bg-primary col-span-2 truncate px-2 text-base text-white disabled:opacity-40`}
           >
-            Envoyer ➜ réponse
+            Envoyer ➜
           </button>
         )}
       </div>

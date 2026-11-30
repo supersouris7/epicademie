@@ -3,6 +3,7 @@ import type { DuelClientEvents, DuelServerEvents } from './duel.ts';
 import { GuestAuthSchema, type QuizClientEvents, type QuizServerEvents } from './party.ts';
 import { ContentIdSchema, ResponseSchema, type Level } from './play.ts';
 import type { AvatarConfig, HeroId } from './profile.ts';
+import type { Chest } from './items.ts';
 
 /**
  * Contrats du temps réel (socket.io) : présence, messages prédéfinis, arène.
@@ -109,6 +110,8 @@ export interface ArenaPlayer {
   readonly hearts: number;
   /** A accepté l'invitation (l'hôte : d'emblée). */
   readonly ready: boolean;
+  /** Bonnes réponses d'affilée à ses tours (absent ou 0 : aucune). */
+  readonly combo?: number;
   /** Connexion perdue : sa place est gardée quelques secondes (reconnexion possible). */
   readonly away?: boolean;
 }
@@ -126,6 +129,8 @@ export interface ArenaEvent {
   /** Joueur attaqué (bonne réponse). */
   readonly targetId: string | null;
   readonly timeout: boolean;
+  /** Réponse juste et rapide : effet visuel seulement (aucun effet sur les cœurs ni l'XP). */
+  readonly critical: boolean;
 }
 
 export type ArenaPhase = 'lobby' | 'playing' | 'over';
@@ -146,6 +151,15 @@ export interface ArenaView {
   readonly waitingFor?: string | null;
   readonly last: ArenaEvent | null;
   readonly winnerId: string | null;
+}
+
+/** Récompense de participation d'un joueur, calculée et créditée par le serveur en fin de duel. */
+export interface ArenaReward {
+  readonly arenaId: string;
+  /** 0 : plafond quotidien de duels récompensés atteint. */
+  readonly xp: number;
+  /** Coffre du jour ; null s'il a déjà été ouvert aujourd'hui. */
+  readonly chest: Chest | null;
 }
 
 /** Invitation reçue. */
@@ -192,6 +206,7 @@ export interface ServerToClientEvents extends DuelServerEvents, QuizServerEvents
   arena: (view: ArenaView) => void;
   'arena:invite': (invite: ArenaInvite) => void;
   'arena:closed': (arenaId: string) => void;
+  'arena:reward': (reward: ArenaReward) => void;
   /** Ce profil vient d'être ouvert sur un autre appareil : cette connexion est fermée. */
   replaced: () => void;
 }
