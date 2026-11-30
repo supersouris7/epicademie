@@ -28,4 +28,30 @@ describe('indice renforcé', () => {
     } as const;
     expect(strongHint(choice)).toMatch(/écarter ce choix : (non|peut-être)$/);
   });
+
+  it('réponse composée : un seul élément, jamais la correction entière', () => {
+    const base = { ...generate('m5-tables', 1, 1), steps: ['a, b, c', 'Fin.'] };
+    const order = { kind: 'order', items: ['c', 'a', 'b'], correct: [1, 2, 0] } as const;
+    expect(strongHint({ ...base, answer: order })).toBe('Place en premier : a');
+    const match = { kind: 'match', left: ['I', 'He', 'We'], right: ['is', 'are', 'am'], pairs: [2, 0, 1] } as const;
+    expect(strongHint({ ...base, answer: match })).toBe('Voici une paire : I → am');
+    const cloze = { kind: 'cloze', parts: ['', ''], blanks: [{ mode: 'text', accepted: ['a'] }] } as const;
+    expect(strongHint({ ...base, answer: cloze })).toMatch(/^Repère/);
+  });
+
+  it('mot très court ou autre réponse acceptée dans l’étape : rien n’est dévoilé', () => {
+    const base = generate('m5-tables', 1, 1);
+    const short = {
+      ...base,
+      steps: ['Ici, on écrit is.', 'Fin.'],
+      answer: { kind: 'text', accepted: ['is'] },
+    } as const;
+    expect(strongHint(short)).toMatch(/^Repère/);
+    const other = {
+      ...base,
+      steps: ['Pense à color.', 'Fin.'],
+      answer: { kind: 'text', accepted: ['colour', 'color'] },
+    } as const;
+    expect(strongHint(other)).toBe('La réponse commence par « c ».');
+  });
 });

@@ -23,7 +23,7 @@ Constantes et messages dans `packages/engine/src/help.ts`.
 - Épreuve du chapitre : ni indice ni second essai (refusés par le serveur), aucune correction entre les questions ;
   correction pas à pas au bilan.
 - Mode Histoire : 3 indices gratuits par combat (tir moins fort) ; l'objet Indice donne un indice renforcé
-  (`strongHint`, début de la méthode), même après un indice gratuit. État de combat en version 3 (ADR 0009 : les
+  (`strongHint` : début de la méthode, ou un seul élément d'une réponse composée), même après un indice gratuit. État de combat en version 3 (ADR 0009 : les
   combats en cours sont clos).
 
 ## Conséquences
