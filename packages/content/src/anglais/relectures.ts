@@ -255,4 +255,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a6-must', version: 2, lot: 'rp-an-6e-03', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a6-imperatif-affirmatif', version: 2, lot: 'rp-an-6e-03', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'a6-imperatif-negatif', version: 2, lot: 'rp-an-6e-03', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'a6-be-ing-present', version: 2, lot: 'rp-an-6e-04', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'a6-be-ing-reconnaitre', version: 2, lot: 'rp-an-6e-04', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'a6-be-ing-futur', version: 2, lot: 'rp-an-6e-04', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'a6-want-would-like', version: 2, lot: 'rp-an-6e-04', date: '2026-11-30', verdict: 'ok' },
 ];
