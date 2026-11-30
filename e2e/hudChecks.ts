@@ -37,6 +37,22 @@ export async function expectSceneUnderHud(page: Page): Promise<void> {
   await expect(page.locator('[data-quips]')).toHaveCount(0);
 }
 
+/** L'énoncé entier à l'écran, sans rien par-dessus. */
+export const hiddenStatement = (page: Page) =>
+  page.locator('main h1').evaluate((title) => {
+    const r = title.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) return 'hors de l’écran';
+    for (const [x, y] of [
+      [r.left + 4, r.top + 4],
+      [r.right - 4, r.top + 4],
+      [r.left + 4, r.bottom - 4],
+      [r.left + r.width / 2, r.top + r.height / 2],
+    ] as const) {
+      if (!title.contains(document.elementFromPoint(x, y))) return 'recouvert';
+    }
+    return '';
+  });
+
 /**
  * Règles du HUD, sur tous les appareils : en haut de l'écran ; aucun bouton « Quitter » ; Pause (cible
  * ≥ 44 px) en bas à droite du HUD, le drapeau de signalement à sa gauche ; équipements en bas à gauche.

@@ -3,9 +3,10 @@ import type { Question } from '@epicademie/content';
 import { MathText } from './MathText.tsx';
 
 /**
- * Énoncé d'une question et ce qui l'accompagne (figure, aides), commun à tous les modes. L'énoncé
- * est hors de la partie qui défile : ni la figure, ni un indice, ni la zone de réponse ne peuvent
- * le pousser hors de l'écran. En paysage, le tout est centré dans la colonne de gauche.
+ * Énoncé d'une question et ce qui l'accompagne (figure, aides), commun à tous les modes. La figure
+ * et les aides se réduisent et défilent dans leur propre partie : elles ne poussent jamais l'énoncé
+ * hors de l'écran (le bloc entier ne défile que si l'énoncé seul n'y tient pas, plutôt que de passer
+ * sous la zone de réponse). En paysage, le tout est centré dans la colonne de gauche.
  */
 export function StatementPanel({
   question,
@@ -24,7 +25,9 @@ export function StatementPanel({
   readonly children?: ReactNode;
 }) {
   return (
-    <section className={`side:justify-center-safe phone:gap-2 flex min-h-0 min-w-0 flex-col gap-3 ${className}`}>
+    <section
+      className={`side:justify-center-safe phone:gap-2 flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto ${className}`}
+    >
       {head && <div className="flex shrink-0 flex-col">{head}</div>}
       <h1 className={`shrink-0 text-2xl leading-snug font-bold sm:text-3xl ${large ? 'xl:text-4xl' : ''}`}>
         <MathText text={question.prompt} terms />

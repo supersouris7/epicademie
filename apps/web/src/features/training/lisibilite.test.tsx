@@ -75,15 +75,16 @@ describe('énoncé et figure sur téléphone', () => {
   const phone = (matches: boolean) => vi.spyOn(window, 'matchMedia').mockReturnValue({ matches } as MediaQueryList);
   const polygon = { kind: 'disk', radiusLabel: '4 cm' } as const;
 
-  it('l’énoncé reste hors de la partie qui défile', () => {
+  it('la figure et les aides défilent à part de l’énoncé', () => {
     render(
       <StatementPanel question={question} className="">
         <p>aide</p>
       </StatementPanel>,
     );
     const title = screen.getByRole('heading', { level: 1 });
-    expect(title.closest('.overflow-y-auto')).toBeNull();
-    expect(screen.getByText('aide').closest('.overflow-y-auto')).not.toBeNull();
+    const aside = screen.getByText('aide').closest('.overflow-y-auto')!;
+    expect(aside).not.toContainElement(title);
+    expect(aside).toHaveClass('min-h-0');
   });
 
   it('toucher la figure l’agrandit sous l’énoncé, puis la réduit', async () => {

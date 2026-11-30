@@ -210,6 +210,23 @@ function ArenaHud(p: {
   );
 }
 
+/** Réplique de mon héros ; sur téléphone, à mon tour, la place revient à l'énoncé. */
+function MyReply({
+  hero,
+  line,
+  myTurn,
+}: {
+  readonly hero: Profile['hero'];
+  readonly line: ReturnType<typeof heroSays>;
+  readonly myTurn: boolean;
+}) {
+  return (
+    <div className={myTurn ? 'phone:hidden' : ''}>
+      <HeroSays hero={hero} face={line.face} text={line.text} delay={0.2} />
+    </div>
+  );
+}
+
 function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly arena: ArenaView }) {
   const navigate = useNavigate();
   const answer = useRealtime((s) => s.answerArena);
@@ -305,9 +322,7 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
           {eventText(arena, last)}
         </motion.p>
       )}
-      {myLine && (
-        <HeroSays key={`l-${arena.turn}`} hero={profile.hero} face={myLine.face} text={myLine.text} delay={0.2} />
-      )}
+      {myLine && <MyReply key={`l-${arena.turn}`} hero={profile.hero} line={myLine} myTurn={myTurn} />}
       <div className="flex items-center gap-2">
         <span className="font-display flex-1 text-xl tracking-wide">
           {arena.waitingFor

@@ -129,7 +129,7 @@ Chaque compte garde son avatar DiceBear et choisit un héros (Alex, Zoé, Léo, 
   - En portrait, la zone est en bas, à portée de pouce.
   - En paysage (dès 640 px de large, téléphone couché compris), elle est sur le côté.
   - Aucune fenêtre ne recouvre l'énoncé (seule exception : l'animation d'un combat, le temps qu'elle dure).
-  - `StatementPanel` (tous les modes) : l'énoncé est hors de la partie qui défile ; la figure et les aides sont la
+  - `StatementPanel` (tous les modes) : la figure et les aides défilent à part de l'énoncé ; elles sont la
     variable d'ajustement. En paysage, l'ensemble est centré dans la colonne.
 - **Onglets de la zone** :
   - Pavé (ou Clavier, ou Réponse pour les QCM et les points) ;

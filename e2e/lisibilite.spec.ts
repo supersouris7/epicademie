@@ -3,7 +3,7 @@ import { fmt, generate } from '../packages/content/src/index.ts';
 import type { BattleAnswerResult, BattleView } from '../packages/shared/src/index.ts';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
-import { expectSceneUnderHud } from './hudChecks.ts';
+import { expectSceneUnderHud, hiddenStatement } from './hudChecks.ts';
 
 /**
  * Lisibilité des questions sur les 3 profils (en portrait sur téléphone) : figure entière sans
@@ -232,22 +232,6 @@ test('téléphone : en-tête bas, onglets en bas, figure agrandie sous l’énon
   await zoom.getByRole('button', { name: 'Réduire la figure' }).click();
   await expect(zoom).toHaveCount(0);
 });
-
-/** L'énoncé entier à l'écran, sans rien par-dessus. */
-const hiddenStatement = (page: Page) =>
-  page.locator('main h1').evaluate((title) => {
-    const r = title.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > window.innerHeight) return 'hors de l’écran';
-    for (const [x, y] of [
-      [r.left + 4, r.top + 4],
-      [r.right - 4, r.top + 4],
-      [r.left + 4, r.bottom - 4],
-      [r.left + r.width / 2, r.top + r.height / 2],
-    ] as const) {
-      if (!title.contains(document.elementFromPoint(x, y))) return 'recouvert';
-    }
-    return '';
-  });
 
 test('combat : tir et riposte sous le HUD, énoncé jamais recouvert, boss entier', async ({ page }) => {
   test.setTimeout(120_000);
