@@ -2,7 +2,7 @@ import { itemRefusal } from '@epicademie/engine';
 import { ITEM_INFO, MAX_ITEMS_PER_BATTLE, type BattleView, type ItemId } from '@epicademie/shared';
 import { GameIcon } from '../../../shared/ui/game/GameIcon.tsx';
 import { ITEM_ICONS } from '../../../design/items.ts';
-import type { HintControl } from '../../../shared/question/HintAid.tsx';
+import { HUD_ITEM_PHONE, type HintControl } from '../../../shared/question/HintAid.tsx';
 
 /**
  * Les 3 emplacements d'équipement du combat : un objet équipé par case, case vide une fois utilisé.
@@ -43,7 +43,7 @@ export function ItemBar({
             onClick={aid ? aid.press : () => onUse(item)}
             aria-label={aid ? aid.label : `${ITEM_INFO[item].name} : ${ITEM_INFO[item].effect}`}
             title={ITEM_INFO[item].effect}
-            className={`cartoon cartoon-press bg-surface-2 relative flex h-11 w-11 items-center justify-center ${off ? 'opacity-45' : ''}`}
+            className={`cartoon cartoon-press bg-surface-2 relative flex h-11 w-11 items-center justify-center ${HUD_ITEM_PHONE} ${off ? 'opacity-45' : ''}`}
           >
             <GameIcon id={ITEM_ICONS[item]} size="sm" />
           </button>
