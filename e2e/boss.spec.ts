@@ -4,6 +4,7 @@ import type { BattleAnswerResult, BattleView } from '../packages/shared/src/inde
 import { openAnswer } from './answer.ts';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
+import { chooseHero, skipEmperor } from './heroSelect.ts';
 
 type Answer = { kind: 'choice'; index: number } | { kind: 'number'; text: string };
 
@@ -33,17 +34,6 @@ async function answer(page: Page, view: BattleView, right: boolean) {
   return ((await (await sent).json()) as BattleAnswerResult).battle;
 }
 
-/** L'Empereur du Savoir se présente (une fois par jour) à l'entrée du Mode Histoire : deux touchers. */
-async function skipEmperor(page: Page) {
-  const emperor = page.getByRole('dialog', { name: 'L’Empereur du Savoir' });
-  await expect(emperor).toBeVisible();
-  for (let k = 0; k < 2 && (await emperor.isVisible()); k++) {
-    await page.waitForTimeout(700); // anti double-toucher
-    await emperor.getByRole('button', { name: 'Passer' }).click();
-  }
-  await expect(emperor).toHaveCount(0);
-}
-
 test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', async ({ page }) => {
   test.setTimeout(90_000);
   const name = `Boss${Date.now() % 10000}`;
@@ -55,6 +45,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await createFirstProfile(page);
 
   await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await chooseHero(page);
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   // Gros plan du boss de la matière qui provoque, puis choix du chapitre.
@@ -172,6 +163,7 @@ test('Défaite : 5 secondes pour recommencer, puis l’entraînement', async ({ 
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
   await createFirstProfile(page);
   await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await chooseHero(page);
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   const provoke = page.getByRole('dialog', { name: /te provoque/ });

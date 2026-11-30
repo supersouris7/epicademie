@@ -8,13 +8,14 @@ import { evaluationHomeQuery } from '../evaluation/index.ts';
 import { onIntent } from '../../shared/lib/intent.ts';
 import { acquired } from '@epicademie/engine';
 import { TodayCard, useSkills } from '../training/index.ts';
-import { EmperorScene, emperorDue } from '../boss/index.ts';
+import { EmperorScene, emperorDue, useHeroSelect } from '../boss/index.ts';
 import { useRelicProgress } from '../../shared/lib/relicProgress.ts';
 import { assetSrc } from '../../design/assets.ts';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { RELICS } from '../../design/relics.ts';
 import { MODE_MOODS, setupBubble } from '../../shared/lib/modes.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
+import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
@@ -41,8 +42,11 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
   const [explain, setExplain] = useState<SubjectId | null>(null);
   // L'Empereur du Savoir se présente en plein écran une fois par jour, à l'entrée du Mode Histoire.
   const [emperor, setEmperor] = useState(() => modeId === 'boss' && emperorDue(profile.id));
+  // Choix du héros du Mode Histoire : il passe avant l'Empereur et les matières.
+  const heroSelect = useHeroSelect(profile, modeId === 'boss');
   if (!mode) return <Navigate to="/hub" replace />;
   const isBoss = mode.id === 'boss';
+  if (heroSelect.screen) return heroSelect.screen;
   const isTraining = mode.id === 'entrainement';
   const bannerSrc = assetSrc(isBoss ? 'bosses-empereur-banniere' : 'environments-entrainement-banniere');
   const isDefi = mode.id === 'chrono' || mode.id === 'survie';
@@ -105,6 +109,12 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
           Chaque boss vaincu te donne un <strong>éclat de relique</strong> de sa matière. Retrouve tes reliques dans{' '}
           <strong>Mes progrès</strong> !
         </ModeNote>
+      )}
+
+      {isBoss && (
+        <GameButton variant="accent" className="self-center" onClick={heroSelect.open}>
+          Sélectionner un héros
+        </GameButton>
       )}
 
       {isTraining && (

@@ -235,6 +235,35 @@ describe('migrations', () => {
     }
   });
 
+  it('choix du héros : profils existants considérés comme ayant choisi, pas les nouveaux ; retour arrière', async () => {
+    const dir = migrationsUpTo(37); // jusqu'à 0036
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero) values
+        ('dddddddd-1111-4111-8111-dddddddddddd', 'Ana', '{"style":"portrait","seed":"03"}', 'alex')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      await db.execute(sql`insert into profiles (id, name, avatar, hero) values
+        ('eeeeeeee-1111-4111-8111-eeeeeeeeeeee', 'Zoé', '{"style":"portrait","seed":"04"}', 'lina')`);
+      const chosen = sql`select name, hero_chosen from profiles order by name`;
+      expect(rows(await db.execute(chosen))).toEqual([
+        { name: 'Ana', hero_chosen: true },
+        { name: 'Zoé', hero_chosen: false },
+      ]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0037_choix_heros.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(chosen)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select name from profiles`))).toHaveLength(2);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('connexion par le portail : depuis une base en 0029, comptes intacts ; retour arrière', async () => {
     const dir = migrationsUpTo(30); // jusqu'à 0029
     try {

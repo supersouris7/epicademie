@@ -44,6 +44,18 @@ describe('API profils', () => {
     expect(list.json<Profile[]>()).toHaveLength(1);
   });
 
+  it('héros « choisi » : faux à la création, vrai dès qu’un héros est envoyé, même le même', async () => {
+    const { profile } = await create('Léa');
+    expect(profile.heroChosen).toBe(false);
+    const patch = async (payload: Record<string, unknown>) =>
+      (await app.inject({ method: 'PATCH', url: `/api/v1/profiles/${profile.id}`, payload })).json<Profile>();
+    // Un autre réglage ne vaut pas choix, et le marqueur ne se force pas de l'extérieur.
+    expect((await patch({ soundOn: false, heroChosen: true })).heroChosen).toBe(false);
+    expect(await patch({ hero: 'lina' })).toMatchObject({ hero: 'lina', heroChosen: true });
+    const read = await app.inject(`/api/v1/profiles/${profile.id}`);
+    expect(read.json<Profile>().heroChosen).toBe(true);
+  });
+
   it('rejette un prénom vide ou un avatar inconnu', async () => {
     expect((await create('   ')).res.statusCode).toBe(400);
     const bad = await app.inject({
@@ -148,6 +160,7 @@ describe('API profils', () => {
         'gender',
         'grade',
         'hero',
+        'heroChosen',
         'id',
         'musicOn',
         'name',

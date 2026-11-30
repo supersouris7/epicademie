@@ -42,6 +42,15 @@ describe('accueil : deux grands modes, Défis et En famille dessous', () => {
     expect(await screen.findByRole('heading', { name: 'Arène d’évaluation' })).toBeInTheDocument();
   });
 
+  it('le héros est affiché en pied mais n’ouvre plus aucun choix', async () => {
+    renderApp('/hub');
+    const play = await screen.findByRole('list', { name: 'Jouer' });
+    const scene = play.parentElement!;
+    expect(scene.querySelector('[data-sprite="characters/lina/anim-idle"]')).not.toBeNull();
+    expect(within(scene).getByText('Lina').closest('button')).toBeNull();
+    expect(screen.queryByRole('button', { name: /changer de héros/ })).not.toBeInTheDocument();
+  });
+
   it('Duels mène à l’écran des duels', async () => {
     const { user } = renderApp('/hub');
     await user.click(await screen.findByRole('button', { name: /Duels/ }));

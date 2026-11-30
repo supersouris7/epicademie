@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createFirstProfile, signupFamily } from './family.ts';
+import { chooseHero } from './heroSelect.ts';
 
 /**
  * Non-débordement sur les écrans principaux, en tablette portrait (768 × 1024) et paysage
@@ -132,7 +133,11 @@ test.describe('tablette : aucun débordement', () => {
       await page.getByLabel('Date de naissance').fill('2014-03-09');
       await page.getByRole('button', { name: 'Oui', exact: true }).click();
       await createFirstProfile(page);
+      // « /jouer/boss » montre d’abord le choix du héros ; une fois choisi, les matières.
       for (const path of FAMILY_SCREENS) await audit(page, path);
+      await audit(page, '/jouer/boss');
+      await chooseHero(page);
+      expect(await overflows(page), 'matières du Mode Histoire').toEqual([]);
     });
   }
 });
