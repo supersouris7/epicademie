@@ -121,7 +121,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
       const arrival = page.getByTestId('boss-arrival');
       await expect(arrival.getByRole('status')).toHaveCount(3, { timeout: 8000 }); // boss, héros, Questy
       await expect(arrival).not.toContainText('3 vies');
-      await expect(arrival.getByText('Touche l’écran pour continuer')).toBeVisible({ timeout: 8000 });
+      await expect(arrival.getByText('Touche l’écran pour passer')).toBeVisible({ timeout: 8000 });
       await page.waitForTimeout(700); // anti double-toucher (le texte est dans le DOM dès l'arrivée)
       await arrival.getByRole('button', { name: 'Passer' }).click();
       await expect(page.getByRole('progressbar', { name: /Vies de/ })).toBeVisible();

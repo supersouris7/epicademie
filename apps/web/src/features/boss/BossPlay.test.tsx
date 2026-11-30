@@ -55,8 +55,8 @@ describe('combat de boss', () => {
         sawArrival = true;
         expect(arrival).not.toHaveTextContent('3 vies');
         expect(within(arrival).queryByRole('button', { name: /Au combat/ })).not.toBeInTheDocument();
-        await wait(6500); // répliques, puis « Touche l’écran pour continuer »
-        expect(within(arrival).getByText(/Touche l’écran pour continuer/)).toBeInTheDocument();
+        await wait(6500); // répliques, puis « Touche l’écran pour passer »
+        expect(within(arrival).getByText(/Touche l’écran pour passer/)).toBeInTheDocument();
         await user.click(within(arrival).getByRole('button', { name: 'Passer' }));
       }
       const rage = screen.queryByRole('dialog', { name: /passe en rage/ });

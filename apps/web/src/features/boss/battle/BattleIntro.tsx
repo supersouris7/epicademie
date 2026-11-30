@@ -94,11 +94,8 @@ export function BattleIntro({
       {(arrival || introStage === 'boss') && (
         <>
           <PassZone onPass={onContinue} />
-          <BlinkText
-            className="font-display text-toon pointer-events-none self-center text-xl"
-            delay={arrival ? 5.6 : 1 + exchange.length * 1.9}
-          >
-            Touche l’écran pour continuer
+          <BlinkText className="font-display text-toon pointer-events-none self-center text-xl" delay={1}>
+            Touche l’écran pour passer
           </BlinkText>
         </>
       )}
