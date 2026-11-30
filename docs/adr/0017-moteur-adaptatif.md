@@ -30,7 +30,7 @@ répétition espacée : `srs.ts`) :
 6. **Répétition espacée** : réussite d'une série (≥ 80 %) → palier suivant, prochaine révision à
    J+2, J+5, puis tous les 30 jours une fois acquise (au plus une progression par jour) ; échec ou
    « je n'ai pas compris » → retour au palier 0, révision le lendemain.
-7. **Révisions du jour** (page de la matière) : notions déjà étudiées dont la révision est due,
+7. **Révisions du jour** (plus proposées à l'écran ; série toujours accessible par son adresse) : notions déjà étudiées dont la révision est due,
    et notions « à travailler » pas revues aujourd'hui ; priorité = jours de retard + 2 × poids de
    l'état ; 5 au plus. Aucune pénalité liée aux jours sans connexion : le retard fait seulement
    remonter la notion.

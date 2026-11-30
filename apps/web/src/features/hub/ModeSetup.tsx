@@ -7,7 +7,7 @@ import { SUBJECTS, getMode, playedGrade, subjectLabel, type Profile, type Subjec
 import { evaluationHomeQuery } from '../evaluation/index.ts';
 import { onIntent } from '../../shared/lib/intent.ts';
 import { acquired } from '@epicademie/engine';
-import { TrainingShortcuts, useSkills } from '../training/index.ts';
+import { useSkills } from '../training/index.ts';
 import { EmperorScene, emperorDue } from '../boss/index.ts';
 import { useRelicProgress } from '../../shared/lib/relicProgress.ts';
 import { assetSrc } from '../../design/assets.ts';
@@ -95,7 +95,6 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
           <strong>Mes progrès</strong> !
         </ModeNote>
       )}
-      {isTraining && <TrainingShortcuts profile={profile} />}
 
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {SUBJECTS.map((s, i) => (
