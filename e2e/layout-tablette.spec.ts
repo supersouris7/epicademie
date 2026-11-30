@@ -15,6 +15,8 @@ const FAMILY_SCREENS = [
   '/hub',
   '/jouer/entrainement',
   '/jouer/entrainement/maths',
+  '/jouer/entrainement/maths/m5-calcul',
+  '/jouer/entrainement/maths/m5-calcul/m5-tables',
   '/jouer/boss',
   '/jouer/chrono',
   '/jouer/survie',

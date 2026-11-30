@@ -11,8 +11,10 @@ import { localToday } from '../../shared/lib/dates.ts';
 import { masteryOf } from '../../shared/lib/progress.ts';
 import { EPREUVE_SKILL } from './epreuve.ts';
 import { useEntrance } from '../../shared/lib/entrance.ts';
+import { NextChest } from './NextChest.tsx';
+import { skillPath } from './path.ts';
 
-/** Entraînement : « Épreuve du chapitre » ou une notion précise. */
+/** Entraînement : le chemin des notions d'un chapitre, jusqu'à son Épreuve. */
 export function Notions({ profile }: { readonly profile: Profile }) {
   const enter = useEntrance();
   const { subject = '', chapterId = '' } = useParams();
@@ -23,21 +25,12 @@ export function Notions({ profile }: { readonly profile: Profile }) {
   if (chapter?.subject !== subject) return <Navigate to={`/jouer/entrainement/${subject}`} replace />;
   const states = new Map((data ?? []).map((s) => [s.skillId, s]));
   const today = localToday();
-  const play = (skill: string) => void navigate(`/partie/entrainement/${chapter.id}/${skill}`);
+  const open = (skillId: string) => void navigate(skillPath({ chapterId: chapter.id, skillId }));
   return (
     <PageShell title={chapter.title} back={`/jouer/entrainement/${subject}?classe=${chapter.grade}`}>
       <WhyLearn sens={chapterSens(chapter)} />
-      <button
-        type="button"
-        onClick={() => play(EPREUVE_SKILL)}
-        className="cartoon cartoon-press bg-primary font-display flex min-h-20 flex-col items-center justify-center gap-1 p-2 text-2xl tracking-wide text-white"
-      >
-        <span>Épreuve du chapitre</span>
-        <span className="font-body text-base font-bold tracking-normal">
-          Réussis 80 % pour valider le chapitre et gagner son coffre
-        </span>
-      </button>
-      <ul className="flex flex-col gap-3">
+      {/* Chemin de notions : chacune avec sa médaille et son prochain coffre ; au bout, l’Épreuve. */}
+      <ol aria-label="Chemin des notions" className="flex flex-col gap-4">
         {chapter.skills.map((s, i) => {
           const st = states.get(s.id);
           const m = masteryOf(st, profile.gender);
@@ -49,10 +42,13 @@ export function Notions({ profile }: { readonly profile: Profile }) {
               initial={enter ? { x: -20, opacity: 0 } : false}
               animate={{ x: 0, opacity: 1 }}
               transition={{ delay: i * 0.03 }}
+              className="relative"
             >
+              {/* Trait du chemin vers l’étape suivante. */}
+              <span aria-hidden className="bg-outline/60 absolute top-full left-11 h-4 w-1.5 rounded-full" />
               <button
                 type="button"
-                onClick={() => play(s.id)}
+                onClick={() => open(s.id)}
                 disabled={off}
                 className="cartoon cartoon-press bg-surface flex w-full flex-wrap items-center gap-3 p-4 text-left disabled:opacity-60"
               >
@@ -66,6 +62,7 @@ export function Notions({ profile }: { readonly profile: Profile }) {
                   <span className="text-sm font-bold" style={{ color: m.color }}>
                     {m.label}
                   </span>
+                  <NextChest best={st?.best ?? 0} />
                 </span>
                 {off ? (
                   <span className="bg-surface-2 rounded-full px-3 py-1 text-sm font-bold">en maintenance</span>
@@ -76,7 +73,19 @@ export function Notions({ profile }: { readonly profile: Profile }) {
             </motion.li>
           );
         })}
-      </ul>
+        <li className="flex flex-col">
+          <button
+            type="button"
+            onClick={() => open(EPREUVE_SKILL)}
+            className="cartoon cartoon-press bg-primary font-display flex min-h-20 flex-col items-center justify-center gap-1 p-2 text-2xl tracking-wide text-white"
+          >
+            <span>Épreuve du chapitre</span>
+            <span className="font-body text-base font-bold tracking-normal">
+              Réussis 80 % pour valider le chapitre et gagner son coffre
+            </span>
+          </button>
+        </li>
+      </ol>
     </PageShell>
   );
 }

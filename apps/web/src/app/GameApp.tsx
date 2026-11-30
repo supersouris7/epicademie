@@ -55,6 +55,7 @@ const Subscription = lazyScreen(async () => (await import('../features/parent/Su
 const PaymentSimulator = lazyScreen(async () => (await import('../features/parent/Subscription.tsx')).PaymentSimulator);
 const Chapters = lazyScreen(async () => (await import('../features/training/Chapters.tsx')).Chapters);
 const Notions = lazyScreen(async () => (await import('../features/training/Notions.tsx')).Notions);
+const SkillIntro = lazyScreen(async () => (await import('../features/training/SkillIntro.tsx')).SkillIntro);
 const TrainingPlay = lazyScreen(async () => (await import('../features/training/TrainingPlay.tsx')).TrainingPlay);
 const BossChapters = lazyScreen(async () => (await import('../features/boss/BossChapters.tsx')).BossChapters);
 const BossPlay = lazyScreen(async () => (await import('../features/boss/BossPlay.tsx')).BossPlay);
@@ -88,7 +89,7 @@ const AssetPreview = import.meta.env.DEV
 /** Code téléchargé d'avance après la 1re ouverture : les voisins de l'accueil, puis tout le reste. */
 const PRELOAD = [
   [Hub, ProfilePicker, ModeSetup, Chapters, Notions, BossChapters, Progress, ParentHome],
-  [TrainingPlay, BossPlay, SubjectProgress, TrophiesPage, Shop, Heroes, MultiModes, Settings, Dictionary],
+  [SkillIntro, TrainingPlay, BossPlay, SubjectProgress, TrophiesPage, Shop, Heroes, MultiModes, Settings, Dictionary],
   [DefiPlay, EvaluationHome, EvaluationPlay, EvaluationResults, Arena, Online, Friends, TvScreen],
   [ChildReport, ParentProfiles, ParentProfileEditor, ParentSettings, Subscription, PaymentSimulator],
   [ProfileEditor, DeleteFamily, About],
@@ -242,6 +243,10 @@ export function GameApp() {
             <Route
               path="/jouer/entrainement/:subject/:chapterId"
               element={<WithProfile>{(p) => <Notions profile={p} />}</WithProfile>}
+            />
+            <Route
+              path="/jouer/entrainement/:subject/:chapterId/:skillId"
+              element={<WithProfile>{(p) => <SkillIntro profile={p} />}</WithProfile>}
             />
             <Route
               path="/partie/entrainement/:chapterId/:skillId"

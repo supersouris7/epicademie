@@ -8,6 +8,7 @@ import {
   createTrainingReducer,
   initialTrainingScreen,
   isFirstAttempt,
+  targetMedal,
   type Current,
   type TrainingEvent,
   type TrainingScreen,
@@ -166,5 +167,52 @@ describe('fin de partie', () => {
     const summary = { xpGained: 30 } as unknown as SessionSummary;
     const s = run([{ type: 'finishing' }, { type: 'finished', summary }], playing());
     expect(s).toMatchObject({ current: null, summary: { xpGained: 30 } });
+  });
+});
+
+describe('cases de progression et médaille visée', () => {
+  const hinted = { type: 'hinted', level: 1, remaining: 2 } as const;
+  const drawn = (variant = false) => ({ type: 'drawn', current: current(undefined, variant), lastOne: false }) as const;
+
+  it('Diamant au départ ; Or dès le 1er Indice, puis case verte sans étoile', () => {
+    expect(targetMedal(playing(), 0)).toBe('diamant');
+    const aided = reducer(playing(), hinted);
+    expect(targetMedal(aided, 0)).toBe('or');
+    const done = reducer(aided, answer(ok));
+    expect(done.marks).toEqual(['indice']);
+    expect(targetMedal(done, 0)).toBe('or');
+  });
+
+  it('Or dès la 1re erreur à rattraper ; rattrapée : toujours Or ; 2e aide : Argent', () => {
+    const missed = reducer(playing(), answer(ko));
+    expect(missed.marks).toEqual([]);
+    expect(targetMedal(missed, 0)).toBe('or');
+    const caught = reducer(missed, answer(ok));
+    expect(caught.marks).toEqual(['rattrape']);
+    expect(targetMedal(caught, 0)).toBe('or');
+    expect(targetMedal(run([drawn(), hinted], caught), 0)).toBe('argent');
+  });
+
+  it('pas trouvée : Argent, puis Bronze, puis plus rien à annoncer', () => {
+    let s = playing();
+    const seen: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      s = run([drawn(), answer(ko), answer(ko)], s);
+      seen.push(targetMedal(s, 0));
+    }
+    expect(seen).toEqual(['argent', 'bronze', 'aucune']);
+    expect(s.marks).toEqual(['rate', 'rate', 'rate']);
+  });
+
+  it('Diamant déjà acquis : on vise l’Or', () => {
+    expect(targetMedal(playing(), 6)).toBe('or');
+  });
+
+  it('question similaire : ni case ni effet sur la médaille ; Épreuve : « répondue » seulement', () => {
+    const variant = run([hinted, answer(ok)], playing(undefined, true));
+    expect(variant.marks).toEqual([]);
+    expect(targetMedal(variant, 0)).toBe('diamant');
+    const exam = { ...playing(), exam: true };
+    expect(reducer(exam, answer(ko)).marks).toEqual(['repondue']);
   });
 });

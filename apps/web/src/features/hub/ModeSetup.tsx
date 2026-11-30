@@ -7,7 +7,7 @@ import { SUBJECTS, getMode, playedGrade, subjectLabel, type Profile, type Subjec
 import { evaluationHomeQuery } from '../evaluation/index.ts';
 import { onIntent } from '../../shared/lib/intent.ts';
 import { acquired } from '@epicademie/engine';
-import { useSkills } from '../training/index.ts';
+import { TodayCard, useSkills } from '../training/index.ts';
 import { EmperorScene, emperorDue } from '../boss/index.ts';
 import { useRelicProgress } from '../../shared/lib/relicProgress.ts';
 import { assetSrc } from '../../design/assets.ts';
@@ -72,6 +72,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
 
   return (
     <PageShell title={isTraining ? `${mode.name} : choisis ta matière` : mode.name} back={back}>
+      {isTraining && <TodayCard profile={profile} />}
       {bannerSrc && (isBoss || isTraining) ? (
         <ModeBanner
           src={bannerSrc}

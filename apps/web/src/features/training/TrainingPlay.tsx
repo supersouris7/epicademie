@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { getSkill, getOpenChapter } from '@epicademie/content';
 import { regularCount } from '@epicademie/engine';
@@ -6,7 +6,6 @@ import { localToday } from '../../shared/lib/dates.ts';
 import { REVIEW_CHAPTER, type Profile, type SkillProgress } from '@epicademie/shared';
 import { useDisabledSkills, useSkills } from './api.ts';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
-import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { ScreenSkeleton } from '../../shared/ui/Skeleton.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
@@ -24,6 +23,9 @@ import { useTrainingHint } from './useTrainingHint.ts';
 import { HintButton } from '../../shared/question/HintAid.tsx';
 import { useBilling, useChapterAccess } from '../parent/index.ts';
 import { ALL_SUBJECTS, dueReviews } from './picks.ts';
+import { nextOnPath, rememberLastSkill, skillPath } from './path.ts';
+import { SeriesTrack } from './SeriesTrack.tsx';
+import { targetMedal } from './state.ts';
 
 /** Notions de la série à composer : révisions du jour, Épreuve du chapitre ou notion choisie. */
 function useSeriesSkills(chapterId: string, skillId: string, progress: readonly SkillProgress[] | undefined) {
@@ -104,6 +106,14 @@ function Game(setup: TrainingSetup) {
   const [paused, setPaused] = useState(false);
   const { state: s, ...act } = useTraining(setup, showToast);
   const hint = useTrainingHint(s, act.askHint);
+  const { data: disabled } = useDisabledSkills();
+  // Série sur une seule notion du chemin (ni Épreuve, ni révisions).
+  const notion = chapterId !== REVIEW_CHAPTER && !setup.epreuve ? setup.skills[0] : undefined;
+  // Médaille d'avant la partie : la progression relue après la fin ne doit pas la changer.
+  const [bestBefore] = useState(() => setup.states.get(notion ?? '')?.best ?? 0);
+  useEffect(() => {
+    if (notion) rememberLastSkill(profile.id, notion);
+  }, [notion, profile.id]);
 
   const pause = () => setPaused(true);
   // Sorties : la partie est remplacée dans l'historique (« précédent » ne la relance pas).
@@ -135,6 +145,14 @@ function Game(setup: TrainingSetup) {
         chapterId={chapterId}
         epreuve={setup.epreuve === true}
         exitTo={exitTo}
+        path={
+          notion
+            ? {
+                found: { alone: s.marks.filter((m) => m === 'seul').length, total: s.training.length },
+                next: skillPath(nextOnPath(chapterId, notion, disabled ?? new Set())),
+              }
+            : undefined
+        }
         onExit={exit}
         onReplay={() => void navigate(location.pathname, { replace: true, state: { replay: Date.now() } })}
       />
@@ -156,12 +174,11 @@ function Game(setup: TrainingSetup) {
       >
         <header className="flex min-h-14 shrink-0 items-center gap-3">
           <HeroBubble hero={profile.hero} face={s.hero.face} text={s.hero.text} nonce={s.hero.nonce} />
-          <ProgressBar
-            className="flex-1"
-            value={regularCount(s.training)}
-            max={s.training.length}
-            label="Progression de la série"
-            segments={s.training.length}
+          <SeriesTrack
+            marks={s.marks}
+            done={regularCount(s.training)}
+            length={s.training.length}
+            target={notion ? targetMedal(s, bestBefore) : undefined}
           />
         </header>
       </GameHud>

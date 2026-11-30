@@ -56,6 +56,15 @@ export function medalsUpTo(score: number): BossMedal[] {
 }
 
 /**
+ * Prochain coffre de médaille à gagner sur une notion dont la meilleure série est notée `best`,
+ * ou null une fois le Diamant obtenu.
+ */
+export function nextMedalChest(best: number): { readonly medal: BossMedal; readonly rarity: ChestRarity } | null {
+  const medal = BOSS_MEDALS[medalsUpTo(best).length];
+  return medal ? { medal, rarity: ECONOMY.medalChest.content[medal].rarity } : null;
+}
+
+/**
  * Coffre d'une médaille de notion. `missingHeroes` : Acad-Héros jouables que le profil n'a pas
  * encore ; au Diamant, un tirage peut en donner un, sinon des pièces en plus.
  */

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq, sql } from 'drizzle-orm';
 import { fmt, generate } from '@epicademie/content';
+import { nextMedalChest } from '@epicademie/engine';
 import type {
   AnswerResult,
   BossOverview,
@@ -254,6 +255,21 @@ describe('parties d’entraînement', () => {
     expect((await me()).coins).toBe(68);
     expect(Object.values(await bag()).reduce((a, b) => a + b, 0)).toBe(1);
     expect(await series()).toMatchObject({ chests: [] });
+  });
+
+  it('le coffre annoncé sur la carte d’une notion est le premier coffre reçu à la médaille suivante', async () => {
+    await setHints(0);
+    const card = async () => {
+      const skills = (await app.inject(`/api/v1/profiles/${profileId}/skills`)).json<SkillProgress[]>();
+      return nextMedalChest(skills.find((s) => s.skillId === 'm5-tables')?.best ?? 0);
+    };
+    for (const missed of [[1, 2], [1], []]) {
+      const shown = await card();
+      const won = await series({ missed });
+      expect(won.chests[0]).toMatchObject({ ...shown });
+    }
+    // Au Diamant, plus rien à annoncer.
+    expect(await card()).toBeNull();
   });
 
   it('Bronze puis Diamant : même total, chaque médaille une seule fois', async () => {
