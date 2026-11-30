@@ -236,7 +236,7 @@ export function BossCloseUp({
 }
 
 /**
- * Passage en rage du boss (dernière vie), plein écran, en trois paliers (≈ 3 s chacun, un toucher avance) :
+ * Passage en rage du boss (dernière vie), en grand sous le HUD, en trois paliers (≈ 3 s chacun, un toucher avance) :
  * « début » (il s'énerve), « montée » (l'image de rage remplace peu à peu la 1re, flashs blancs, le fond
  * rougit), puis « rage » qui éclate (secousse).
  */
@@ -265,9 +265,8 @@ export function RageScene({
   return (
     <div
       role="dialog"
-      aria-modal="true"
       aria-label={`${name} passe en rage`}
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 overflow-hidden px-4 py-6 text-center transition-colors duration-1000 ${bg}`}
+      className={`cartoon relative flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-hidden px-4 py-6 text-center transition-colors duration-1000 ${bg}`}
     >
       <PassZone step={stage} onPass={onNext} className="absolute inset-0" />
       <motion.div
@@ -310,7 +309,7 @@ export function RageScene({
         <motion.div
           key={`flash-${stage}`}
           aria-hidden
-          className="pointer-events-none fixed inset-0 bg-white"
+          className="pointer-events-none absolute inset-0 bg-white"
           initial={{ opacity: 0 }}
           animate={{
             opacity: stage === 'montee' ? [0, 0.25, 0, 0, 0.45, 0, 0, 0.7, 0] : [0.95, 0, 0.6, 0],
@@ -371,8 +370,8 @@ export function HeroSays({
 }
 
 /**
- * Petites répliques pendant le combat, sous le HUD : le héros à gauche, l'adversaire à droite.
- * Hauteur nulle, et la marge annule l'espacement de la colonne : rien ne bouge à leur arrivée.
+ * Petites répliques des scènes de combat, sous le HUD : le héros à gauche, l'adversaire à droite.
+ * Leur hauteur est réservée : rien ne bouge à leur arrivée.
  */
 export function QuipRow({
   hero,
@@ -395,7 +394,7 @@ export function QuipRow({
   return (
     <div
       data-quips
-      className="pointer-events-none relative z-30 -mt-3 flex h-0 justify-between gap-2"
+      className="pointer-events-none flex min-h-16 shrink-0 justify-between gap-2 pb-1.5"
       aria-live="polite"
     >
       {hero && hidden.hero !== hero.nonce ? (

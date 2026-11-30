@@ -3,10 +3,11 @@ import { strongHint, type Question, type Response, type Skill } from '@epicademi
 import type { BattleView, ItemId } from '@epicademie/shared';
 import { Figure } from '../../../shared/question/figures/Figure.tsx';
 import { MathText } from '../../../shared/question/MathText.tsx';
+import { StatementPanel } from '../../../shared/question/StatementPanel.tsx';
 import { QuestionTools } from '../../../shared/question/QuestionTools.tsx';
 import { showInView } from '../../../shared/question/showInView.ts';
 import { useHelpConfirm } from '../../../shared/question/useHelpConfirm.tsx';
-import { dockSize, PHONE_PORTRAIT, statementSize } from '../../../shared/question/tools.ts';
+import { dockSize, PHONE_PORTRAIT, promptSize, statementSize } from '../../../shared/question/tools.ts';
 import { GameIcon } from '../../../shared/ui/game/GameIcon.tsx';
 import { HELP_MEDAL_NOTE, hintWarning, STAGE_LABEL, type Missed } from './constants.ts';
 import { itemRefusal, MAX_BATTLE_HINTS, NO_HINT_LEFT } from '@epicademie/engine';
@@ -62,22 +63,24 @@ export function BattleQuestion({
         initial={{ x: 30, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: -30, opacity: 0 }}
-        className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] xl:side:grid-cols-[minmax(0,1fr)_minmax(420px,520px)] flex min-h-0 flex-1 flex-col gap-3"
+        className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,23.75rem)] xl:side:grid-cols-[minmax(0,1fr)_minmax(26.25rem,32.5rem)] flex min-h-0 flex-1 flex-col gap-3"
       >
-        <section
-          className={`flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto pb-1 [&>*]:shrink-0 ${statementSize(question)}`}
+        <StatementPanel
+          question={question}
+          large
+          // Après une erreur, sur téléphone, l'énoncé prend sa hauteur et l'explication le reste.
+          className={missed ? `phone:flex-none flex-1 ${promptSize(question)}` : statementSize(question)}
+          head={
+            // Étape du boss seulement (pas de « Mob », pas de titre de notion pendant le combat).
+            q.stage !== 'mob' && (
+              <span
+                className={`self-start rounded-full px-2 py-0.5 text-xs font-bold text-white ${q.stage === 'piege' ? 'bg-danger' : 'bg-accent'}`}
+              >
+                {STAGE_LABEL[q.stage]}
+              </span>
+            )
+          }
         >
-          {/* Étape du boss seulement (pas de « Mob », pas de titre de notion pendant le combat). */}
-          {q.stage !== 'mob' && (
-            <span
-              className={`self-start rounded-full px-2 py-0.5 text-xs font-bold text-white ${q.stage === 'piege' ? 'bg-danger' : 'bg-accent'}`}
-            >
-              {STAGE_LABEL[q.stage]}
-            </span>
-          )}
-          <h1 className="text-2xl leading-snug font-bold sm:text-3xl xl:text-4xl">
-            <MathText text={question.prompt} terms />
-          </h1>
           {question.figure && (
             <Figure
               figure={question.figure}
@@ -91,12 +94,14 @@ export function BattleQuestion({
           {battle.hintShown && <HintText question={question} strong={battle.strongHint} />}
           {!missed && <HintActions battle={battle} busy={busy} onAskHint={onAskHint} onUseItem={onUseItem} />}
           {battle.weakAttack && (
-            <p className="text-muted text-sm font-bold">Avec l’indice, ton attaque sera un peu moins forte.</p>
+            <p className="text-muted phone:sr-only text-sm font-bold">
+              Avec l’indice, ton attaque sera un peu moins forte.
+            </p>
           )}
-        </section>
+        </StatementPanel>
 
         <section
-          className={`side:h-[min(100%,520px)]! xl:side:h-[min(100%,680px)]! side:self-center flex ${dockSize(question)} min-h-0 min-w-0 flex-col`}
+          className={`side:h-[min(100%,32.5rem)]! xl:side:h-[min(100%,42.5rem)]! side:self-center flex ${missed ? 'phone:flex-1 shrink-0' : dockSize(question)} min-h-0 min-w-0 flex-col`}
         >
           {missed ? (
             <MissedPanel
@@ -128,7 +133,7 @@ export function BattleQuestion({
 const isDiamondOpen = (b: BattleView) => b.hearts >= b.maxHearts;
 
 const HELP_BUTTON =
-  'cartoon cartoon-press bg-surface-2 flex items-center gap-1.5 self-start px-3 py-1.5 text-sm font-bold';
+  'cartoon cartoon-press bg-surface-2 flex min-h-11 items-center gap-1.5 self-start px-3 py-1.5 text-sm font-bold';
 
 /** Aides proposées : indice gratuit (compté), objet Indice, et ce qu'elles changent à la médaille. */
 function HintActions({

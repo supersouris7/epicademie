@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { generate } from '@epicademie/content';
@@ -8,6 +9,8 @@ import { choiceColumns } from '../../shared/question/answers.ts';
 import { dockSize, PHONE_PORTRAIT, statementSize } from '../../shared/question/tools.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
 import { GameRecap } from './GameRecap.tsx';
+import { Figure } from '../../shared/question/figures/Figure.tsx';
+import { StatementPanel } from '../../shared/question/StatementPanel.tsx';
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
@@ -83,5 +86,44 @@ describe('téléphone : coût de l’indice', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Oui, aide-moi' }));
     expect(await screen.findByText('Indice :')).toBeInTheDocument();
     sessionStorage.clear();
+  });
+});
+
+describe('énoncé et figure sur téléphone', () => {
+  const question = generate('mcm1-symetrie', 1, 1);
+  const phone = (matches: boolean) => vi.spyOn(window, 'matchMedia').mockReturnValue({ matches } as MediaQueryList);
+  const polygon = { kind: 'disk', radiusLabel: '4 cm' } as const;
+
+  it('l’énoncé reste hors de la partie qui défile', () => {
+    render(
+      <StatementPanel question={question} className="">
+        <p>aide</p>
+      </StatementPanel>,
+    );
+    const title = screen.getByRole('heading', { level: 1 });
+    expect(title.closest('.overflow-y-auto')).toBeNull();
+    expect(screen.getByText('aide').closest('.overflow-y-auto')).not.toBeNull();
+  });
+
+  it('toucher la figure l’agrandit sous l’énoncé, puis la réduit', async () => {
+    const spy = phone(true);
+    const user = userEvent.setup();
+    render(<Figure figure={polygon} />);
+    await user.click(screen.getByRole('button', { name: 'Agrandir la figure' }));
+    expect(screen.getByRole('dialog', { name: 'Figure agrandie' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Réduire la figure' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    spy.mockRestore();
+  });
+
+  it('tablette et ordinateur : pas d’agrandissement ; une figure à toucher ne s’agrandit pas', async () => {
+    const spy = phone(false);
+    const user = userEvent.setup();
+    const view = render(<Figure figure={polygon} />);
+    await user.click(screen.getByRole('button', { name: 'Agrandir la figure' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    view.rerender(<Figure figure={question.figure!} onPick={() => undefined} />);
+    expect(screen.queryByRole('button', { name: 'Agrandir la figure' })).not.toBeInTheDocument();
+    spy.mockRestore();
   });
 });

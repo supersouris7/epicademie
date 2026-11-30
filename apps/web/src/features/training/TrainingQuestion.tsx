@@ -7,6 +7,7 @@ import { Figure } from '../../shared/question/figures/Figure.tsx';
 import { ListenButton } from '../../shared/question/ListenButton.tsx';
 import { READ_ALOUD_GRADES } from '../../shared/lib/speech.ts';
 import { MathText } from '../../shared/question/MathText.tsx';
+import { StatementPanel } from '../../shared/question/StatementPanel.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
 import { useHelpConfirm } from '../../shared/question/useHelpConfirm.tsx';
 import { showInView } from '../../shared/question/showInView.ts';
@@ -56,16 +57,19 @@ export function TrainingQuestion({
           initial={{ x: 40, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: -40, opacity: 0 }}
-          className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] xl:side:grid-cols-[minmax(0,1fr)_minmax(420px,520px)] flex min-h-0 flex-1 flex-col gap-3"
+          className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,23.75rem)] xl:side:grid-cols-[minmax(0,1fr)_minmax(26.25rem,32.5rem)] flex min-h-0 flex-1 flex-col gap-3"
         >
           {/* Énoncé et figure : jamais recouverts par les outils. */}
-          <section
-            className={`phone:gap-2 flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto pb-1.5 [&>*]:shrink-0 ${explaining ? `side:max-h-none max-h-[38dvh] flex-none ${promptSize(current.question)}` : statementSize(current.question)}`}
+          <StatementPanel
+            question={current.question}
+            large
+            className={
+              explaining
+                ? `side:max-h-none max-h-[38dvh] flex-none ${promptSize(current.question)}`
+                : statementSize(current.question)
+            }
+            head={<QuestionMeta title={skill?.title} variant={current.plan.variant} level={current.plan.level} />}
           >
-            <QuestionMeta title={skill?.title} variant={current.plan.variant} level={current.plan.level} />
-            <h1 className="text-2xl leading-snug font-bold sm:text-3xl xl:text-4xl">
-              <MathText text={current.question.prompt} terms />
-            </h1>
             {current.question.figure && (
               <Figure
                 figure={current.question.figure}
@@ -87,7 +91,7 @@ export function TrainingQuestion({
             {advice && !answered && !screen.retry && toolTabs(current.question, skill).includes(advice) && (
               <AdviceNote advice={advice} compact={current.question.figure !== undefined} />
             )}
-          </section>
+          </StatementPanel>
 
           {/* Écran coupé : pavé et outils en bas (portrait) ou sur le côté (paysage). */}
           <AnswerDock
@@ -210,7 +214,7 @@ function HintButton({ left, onHint }: { readonly left: number; readonly onHint: 
         onClick={() => (window.matchMedia(PHONE_PORTRAIT).matches ? help.ask?.() : onHint())}
         disabled={left === 0}
         aria-describedby="cout-indice"
-        className="cartoon cartoon-press bg-surface-2 flex items-center gap-1.5 px-3 py-1.5 text-sm font-bold disabled:opacity-45"
+        className="cartoon cartoon-press bg-surface-2 flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-sm font-bold disabled:opacity-45"
       >
         <GameIcon id="icons-navigation-hint" size="xs" />
         Un indice
@@ -290,7 +294,7 @@ function AnswerDock({
   const canHint = !exam && !retry && !hinted && hintsLeft > 0;
   return (
     <section
-      className={`flex min-h-0 min-w-0 flex-col ${explaining ? 'side:h-full min-h-[clamp(280px,40dvh,390px)] flex-1 shrink-0' : `side:h-[min(100%,560px)]! xl:side:h-[min(100%,680px)]! side:self-center ${dockSize(current.question)}`}`}
+      className={`flex min-h-0 min-w-0 flex-col ${explaining ? 'side:h-full min-h-[clamp(280px,40dvh,390px)] flex-1 shrink-0' : `side:h-[min(100%,35rem)]! xl:side:h-[min(100%,42.5rem)]! side:self-center ${dockSize(current.question)}`}`}
     >
       {answered && exam ? (
         <p className="font-display self-center text-2xl" role="status">

@@ -97,10 +97,23 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
       );
   }, [chapter.id, profile.id, later, sendMobs]);
 
-  // Le temps de réponse de la question repart à la fin de la scène de rage.
+  const raged = useRef(false);
+  // Fin de la scène de rage (minuteur ou toucher) : le héros réagit en scène, puis la question
+  // revient et son temps de réponse repart.
   useEffect(() => {
-    if (state.rage === null) shownAt.current = performance.now();
-  }, [state.rage]);
+    if (state.rage !== null) {
+      raged.current = true;
+      return;
+    }
+    shownAt.current = performance.now();
+    if (!raged.current) return;
+    raged.current = false;
+    dispatch({ type: 'rageAnswered' });
+    later(NEXT_MS, () => {
+      shownAt.current = performance.now();
+      dispatch({ type: 'sceneEnded' });
+    });
+  }, [state.rage, later]);
 
   const finish = async (b: BattleView) => {
     try {
@@ -122,8 +135,6 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
       later(RAGE_STEP_MS, () => dispatch({ type: 'rageTimer', from: 'debut' }));
       later(RAGE_STEP_MS * 2, () => dispatch({ type: 'rageTimer', from: 'montee' }));
       later(RAGE_STEP_MS * 3, () => dispatch({ type: 'rageTimer', from: 'rage' }));
-      // Après la scène, le héros réagit.
-      later(RAGE_STEP_MS * 3 + 300, () => dispatch({ type: 'rageAnswered' }));
     }
     if (bossArrives(prev, next)) {
       playSound('appear');
@@ -165,7 +176,7 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
       } else {
         playSound('wrong');
         dispatch({ type: 'missed', result, given: response, why: local.why });
-        later(MISS_SCENE_MS, () => dispatch({ type: 'missSceneEnded' }));
+        later(MISS_SCENE_MS, () => dispatch({ type: 'sceneEnded' }));
         later(HIT_MS, () => {
           playSound('hurt');
           dispatch({ type: 'riposteLanded', result });

@@ -11,17 +11,30 @@ export async function quitFromPause(page: Page, quit: string): Promise<void> {
     .click();
 }
 
-/** Les répliques de combat s'affichent sous le HUD : ni ses boutons ni les objets ne sont couverts. */
-export async function expectQuipsUnderHud(page: Page): Promise<void> {
-  const quips = page.locator('[data-quips] > div');
-  await expect(quips.first()).toBeVisible();
-  const frame = (await page.locator('[data-hud]').boundingBox())!;
-  // Elles glissent à leur place en arrivant : on attend la position finale.
-  for (const quip of await quips.all()) {
-    await expect
-      .poll(async () => (await quip.boundingBox())?.y ?? 0)
-      .toBeGreaterThanOrEqual(frame.y + frame.height - 1);
-  }
+/**
+ * Animation d'un coup : la scène (répliques comprises) prend la place de l'énoncé, sous le HUD
+ * dont la Pause reste à l'écran, sans saisie possible ; puis l'énoncé revient.
+ */
+export async function expectSceneUnderHud(page: Page): Promise<void> {
+  const scene = page.getByTestId('battle-scene');
+  await expect(scene).toBeVisible();
+  // Mesures prises d'un seul coup : la scène ne dure qu'un instant.
+  const during = await page.evaluate(() => {
+    const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect();
+    return {
+      hud: box('[data-hud]')!.bottom,
+      scene: box('[data-testid="battle-scene"]')?.top,
+      quips: box('[data-testid="battle-scene"] [data-quips]')?.top,
+      inputs: document.querySelectorAll('main h1, [role="tabpanel"]').length,
+    };
+  });
+  expect(during.scene).toBeGreaterThanOrEqual(during.hud - 1);
+  expect(during.quips).toBeGreaterThanOrEqual(during.hud - 1);
+  expect(during.inputs).toBe(0);
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeInViewport({ ratio: 1 });
+  await expect(scene).toHaveCount(0);
+  await expect(page.locator('main[data-turn] h1')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('[data-quips]')).toHaveCount(0);
 }
 
 /**

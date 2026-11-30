@@ -45,6 +45,18 @@
   --radius-game-sm: var(--radius-sm);
   --radius-game: var(--radius-md);
   --radius-game-lg: var(--radius-lg);
+  /* Aucun libellé sous 14 px. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+}
+
+/* Grand écran (ordinateur, télévision) : tout ce qui est en rem grandit d'environ 1,3 (textes dès 18 px). */
+@media (min-width: 1600px) and (min-height: 850px) {
+  :root {
+    font-size: 21px;
+    /* Le texte plus grand laisse moins de hauteur au dessin. */
+    --figure-max: 26dvh;
+  }
 }
 
 html,

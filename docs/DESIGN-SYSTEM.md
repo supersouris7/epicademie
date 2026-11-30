@@ -96,10 +96,20 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
   « Reprendre » a le focus à l'ouverture ; la confirmation ignore les touchers des premiers instants.
   La pause fige le temps des défis (question masquée) ; un duel, lui, continue (le menu et la
   fenêtre de signalement le disent).
-- Répliques de combat (`QuipRow`) : sous le HUD, jamais sur ses boutons ni sur les équipements.
+- Animations de combat (tir, riposte, bouclier, rage) : la scène prend la place de l'énoncé et de la zone de
+  réponse, sous le HUD, le temps de l'animation seulement ; aucune saisie pendant ce temps. Les répliques
+  (`QuipRow`) ne s'affichent que dans la scène : elles ne recouvrent jamais un énoncé.
 - Barres (`HudBar`) : jamais de texte ; une alerte (dernière vie, temps qui presse) ajoute
   `AlertSymbol` à la couleur.
-- Menu principal : icônes seules sur téléphone ; une seconde ligne seulement quand la place manque.
+- Menu principal : sur téléphone tenu droit, le joueur en haut sur un bandeau bas (il défile avec la page) et les
+  onglets en icônes, fixés en bas ; ailleurs, une barre fixe en haut.
+
+### Lisibilité
+
+- Aucun libellé sous 14 px (`--text-xs` vaut 14 px) ; cibles tactiles d'au moins 44 px.
+- Grand écran (1600 × 850 et plus, ordinateur ou télévision) : la taille de base passe à 21 px, tout ce qui est en
+  `rem` grandit d'environ 1,3. Les largeurs de mise en page s'écrivent donc en `rem`.
+- Texte foncé sur les couleurs claires (blocs de programmation) ; cartes aux terres claires sur mer foncée.
 
 ## Animations
 
@@ -118,7 +128,9 @@ Chaque compte garde son avatar DiceBear et choisit un héros (Alex, Zoé, Léo, 
 - **Disposition** : énoncé et figure d'un côté ; zone de réponse et d'outils (`PlayDock`) de l'autre.
   - En portrait, la zone est en bas, à portée de pouce.
   - En paysage (dès 640 px de large, téléphone couché compris), elle est sur le côté.
-  - Aucune fenêtre ne recouvre l'énoncé.
+  - Aucune fenêtre ne recouvre l'énoncé (seule exception : l'animation d'un combat, le temps qu'elle dure).
+  - `StatementPanel` (tous les modes) : l'énoncé est hors de la partie qui défile ; la figure et les aides sont la
+    variable d'ajustement. En paysage, l'ensemble est centré dans la colonne.
 - **Onglets de la zone** :
   - Pavé (ou Clavier, ou Réponse pour les QCM et les points) ;
   - Calculatrice, si la notion la permet ;
@@ -139,15 +151,16 @@ Chaque compte garde son avatar DiceBear et choisit un héros (Alex, Zoé, Léo, 
   - Sur le côté : 560 px au plus.
   - L'énoncé garde tout le reste.
 - **Téléphone tenu droit** (variante CSS `phone`, `PHONE_PORTRAIT`) :
-  - la figure vient juste sous l'énoncé, avant les aides ;
+  - la figure vient juste sous l'énoncé, avant les aides ; toucher un dessin ou une carte (sauf figure à toucher
+    pour répondre) l'agrandit à partir de sa place, sans cacher l'énoncé (`FigureZoom`) ;
   - avec une figure, l'énoncé (écrit un peu plus petit) prend sa hauteur naturelle et la zone de réponse le reste
     (`statementSize`, `dockSize`) ; les touches du pavé gardent 44 px au moins ;
-  - si la place manque, un dessin se réduit jusqu'à 140 px (`SHRINKABLE_FIGURES`) ; tableaux, textes, cartes et blocs
+  - si la place manque, un dessin se réduit jusqu'à 110 px (`SHRINKABLE_FIGURES`) ; tableaux, textes, cartes et blocs
     gardent leur taille ;
   - un indice qui apparaît est amené à l'écran (`showInView`) ;
   - le coût d'un indice s'affiche dans la fenêtre « Besoin d'aide ? », ouverte par le bouton « Un indice ».
 - **Jamais de mot coupé ni de défilement horizontal** : un QCM passe sur une colonne quand un mot ne tient pas
-  dans la moitié de la largeur ; les lettres accentuées du clavier tiennent sur deux rangées. Contrôle :
+  dans la moitié de la largeur ; les lettres accentuées du clavier tiennent sur des rangées de huit (touches de 44 px). Contrôle :
   `e2e/lisibilite.spec.ts`.
 - **Tableau de conversion** :
   - proposé sur toute question numérique qui parle de longueurs, d'aires, de volumes ou de contenances (`measureKind`) ;

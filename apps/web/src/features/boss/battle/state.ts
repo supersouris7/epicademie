@@ -64,7 +64,7 @@ export interface BattleScreen {
   readonly missed: Missed | null;
   /** Nœud choisi sur une figure (réponse « point »). */
   readonly picked: { readonly x: number; readonly y: number } | null;
-  /** Scène d'action en grand (tir, riposte, victoire, défaite) à la place de l'énoncé. */
+  /** Scène d'action en grand (tir, riposte, rage, victoire, défaite) à la place de l'énoncé. */
   readonly scene: boolean;
   /** Entrée en scène en grand, puis bandeau compact pour laisser la place aux énoncés. */
   readonly intro: boolean;
@@ -144,7 +144,7 @@ export type BattleEvent =
   | { readonly type: 'shot' }
   | { readonly type: 'shotLanded'; readonly next: BattleView }
   | { readonly type: 'missed'; readonly result: BattleAnswerResult; readonly given: Response; readonly why?: string }
-  | { readonly type: 'missSceneEnded' }
+  | { readonly type: 'sceneEnded' }
   | { readonly type: 'riposteLanded'; readonly result: BattleAnswerResult }
   | { readonly type: 'advanced'; readonly next: BattleView }
   | { readonly type: 'rageTimer'; readonly from: RageStage }
@@ -289,7 +289,7 @@ export function createBattleReducer(voices: BattleVoices) {
           ...enemyRiposte({ ...s, scene: true }, e.result),
           missed: { given: e.given, why: e.why, next: e.result.battle },
         };
-      case 'missSceneEnded':
+      case 'sceneEnded':
         return { ...s, scene: false };
       case 'riposteLanded': {
         const blocked = e.result.outcome === 'blocked';
@@ -307,7 +307,7 @@ export function createBattleReducer(voices: BattleVoices) {
         return s.rage ? { ...s, rage: NEXT_RAGE[s.rage] } : s;
       case 'rageAnswered': {
         const l = voices.hero('rage');
-        return quip({ ...s, heroFace: l.face }, 'hero', l.text);
+        return quip({ ...s, scene: true, heroFace: l.face }, 'hero', l.text);
       }
       case 'arrivalSkipped':
         return { ...s, arrival: false };

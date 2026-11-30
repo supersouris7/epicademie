@@ -1,3 +1,4 @@
+import { StatementPanel } from '../../shared/question/StatementPanel.tsx';
 import { RecapScreen } from '../training/index.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
@@ -12,7 +13,6 @@ import { ListenButton } from '../../shared/question/ListenButton.tsx';
 import { Figure } from '../../shared/question/figures/Figure.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
-import { MathText } from '../../shared/question/MathText.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
@@ -319,19 +319,14 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
         {arena.deadline && <Countdown deadline={arena.deadline} />}
       </div>
       {question && q && (
-        <main className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] flex min-h-0 flex-1 flex-col gap-3">
-          <section
-            className={`flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto [&>*]:shrink-0 ${statementSize(question)}`}
-          >
-            <h1 className="text-2xl leading-snug font-bold sm:text-3xl">
-              <MathText text={question.prompt} terms />
-            </h1>
+        <main className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,23.75rem)] xl:side:grid-cols-[minmax(0,1fr)_minmax(26.25rem,32.5rem)] flex min-h-0 flex-1 flex-col gap-3">
+          <StatementPanel question={question} className={statementSize(question)}>
             <ListenButton question={question} />
             {question.figure && <Figure figure={question.figure} maxHeight="var(--figure-max)" />}
-          </section>
+          </StatementPanel>
           {myTurn ? (
             <section
-              className={`side:h-[min(100%,520px)]! side:self-center flex ${dockSize(question)} min-h-0 min-w-0 flex-col`}
+              className={`side:h-[min(100%,32.5rem)]! side:self-center flex ${dockSize(question)} min-h-0 min-w-0 flex-col`}
             >
               <QuestionTools
                 key={`${q.seed}-${arena.turn}`}

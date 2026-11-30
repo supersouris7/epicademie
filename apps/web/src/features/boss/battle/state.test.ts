@@ -171,7 +171,7 @@ describe('mauvaise réponse', () => {
   });
 
   it('la scène en grand se referme', () => {
-    expect(reducer({ ...fighting(), scene: true }, { type: 'missSceneEnded' }).scene).toBe(false);
+    expect(reducer({ ...fighting(), scene: true }, { type: 'sceneEnded' }).scene).toBe(false);
   });
 
   it('riposte sans combat chargé : pas de plantage', () => {
@@ -236,7 +236,8 @@ describe('suite du combat', () => {
     );
     expect(end.rage).toBeNull();
     expect(reducer(end, { type: 'rageTapped' })).toBe(end);
-    expect(reducer(end, { type: 'rageAnswered' }).heroQuip?.text).toBe('héros:rage');
+    const answered = reducer(end, { type: 'rageAnswered' });
+    expect(answered).toMatchObject({ scene: true, heroQuip: { text: 'héros:rage' } });
   });
 
   it('victoire : boss KO, héros en pose de victoire, scène en grand', () => {
