@@ -86,7 +86,7 @@ describe('combat de boss', () => {
     expect((await startBattle('m5-inconnu')).statusCode).toBe(400);
   });
 
-  it('victoire sans faute : médaille diamant et coffre légendaire, à chaque victoire', async () => {
+  it('victoire sans faute : médaille diamant et coffre légendaire à la 1re victoire seulement', async () => {
     const res = await startBattle();
     expect(res.statusCode).toBe(201);
     let b = res.json<BattleView>();
