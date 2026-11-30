@@ -19,6 +19,7 @@ const view = (over: Partial<BattleView>): BattleView => ({
   hintsAsked: 0,
   weakAttack: false,
   itemsUsed: 0,
+  combo: 0,
   equipped: [],
   question: null,
   inventory: { bouclier: 0, soin: 0, indice: 0 },

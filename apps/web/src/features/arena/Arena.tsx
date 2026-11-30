@@ -1,10 +1,10 @@
 import { StatementPanel } from '../../shared/question/StatementPanel.tsx';
 import { RecapScreen } from '../training/index.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { generate, getAnySkill, getChapter, type Question } from '@epicademie/content';
-import { eventText, overTitle } from './arenaText.ts';
+import { overTitle } from './arenaText.ts';
+import { ArenaEventBanner } from './ArenaEventBanner.tsx';
 import { ARENA_HEARTS, ARENA_MAX_PLAYERS, type ArenaView, type Profile } from '@epicademie/shared';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { HeroSays } from '../../shared/battle/BattleScenes.tsx';
@@ -189,6 +189,19 @@ function useLifeLossSound(hearts: number, soundOn: boolean) {
   }, [hearts, soundOn]);
 }
 
+/** Son d'un critique du joueur de cet appareil (réglage « Effets sonores » respecté). */
+function useCriticalSound(arena: ArenaView, me: string, soundOn: boolean) {
+  const critical = arena.last?.critical === true && arena.last.playerId === me;
+  const { turn } = arena;
+  const heard = useRef(turn);
+  useEffect(() => {
+    if (heard.current === turn) return;
+    heard.current = turn;
+    setSoundEnabled(soundOn);
+    if (critical) playSound('combo');
+  }, [turn, critical, soundOn]);
+}
+
 /** HUD du duel : les joueurs et leurs cœurs, signalement et Pause. */
 function ArenaHud(p: {
   readonly arena: ArenaView;
@@ -238,6 +251,7 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
   const [recap, setRecap] = useState(false);
   const [menu, setMenu] = useState(false);
   useLifeLossSound(arena.players.find((p) => p.id === profile.id)?.hearts ?? ARENA_HEARTS, profile.soundOn);
+  useCriticalSound(arena, profile.id, profile.soundOn);
   const myTurn = arena.turnId === profile.id;
   const name = (id: string | null) => arena.players.find((p) => p.id === id)?.name ?? '?';
   const turnName = name(arena.turnId);
@@ -311,17 +325,7 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
   return (
     <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-3 px-3 pt-3 pb-3 sm:px-4">
       <ArenaHud arena={arena} me={profile.id} question={question} onPause={() => setMenu(true)} />
-      {last && (
-        <motion.p
-          key={arena.turn}
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className={`cartoon px-3 py-2 text-center font-bold ${last.correct ? 'bg-success text-white' : 'bg-[#ffdcdc] text-on-light'}`}
-          role="status"
-        >
-          {eventText(arena, last)}
-        </motion.p>
-      )}
+      <ArenaEventBanner arena={arena} />
       {myLine && <MyReply key={`l-${arena.turn}`} hero={profile.hero} line={myLine} myTurn={myTurn} />}
       <div className="flex items-center gap-2">
         <span className="font-display flex-1 text-xl tracking-wide">

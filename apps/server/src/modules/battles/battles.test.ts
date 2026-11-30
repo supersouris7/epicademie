@@ -101,7 +101,8 @@ describe('combat de boss', () => {
     expect(turns).toBe(7);
     expect(b.status).toBe('won');
     const sum = (await app.inject({ method: 'POST', url: `/api/v1/battles/${b.id}/finish` })).json<BattleSummary>();
-    expect(sum).toMatchObject({ won: true, firstWin: true, hearts: 3, xpGained: 120, medal: 'diamant', newBest: true });
+    expect(sum).toMatchObject({ won: true, firstWin: true, hearts: 3, xpGained: 130, medal: 'diamant', newBest: true });
+    expect(sum).toMatchObject({ damage: 130, criticals: 7, maxCombo: 7 });
     // Diamant : coffre légendaire (le cran au-dessus est déjà le plus haut).
     expect(sum.chest).toMatchObject({ rarity: 'legendaire', rubies: 2 });
     expect((await overview()).records).toMatchObject([
@@ -112,7 +113,7 @@ describe('combat de boss', () => {
     while (b2.status === 'fighting') b2 = (await reply(b2, true)).battle;
     const sum2 = (await app.inject({ method: 'POST', url: `/api/v1/battles/${b2.id}/finish` })).json<BattleSummary>();
     // Rejoué sans faire mieux : ni coffre ni pièce, l'XP entière, aucune perte.
-    expect(sum2).toMatchObject({ firstWin: false, medal: 'diamant', newBest: false, chest: null, xpGained: 120 });
+    expect(sum2).toMatchObject({ firstWin: false, medal: 'diamant', newBest: false, chest: null, xpGained: 130 });
     expect(sum2.coinsGained).toBe(0);
     expect((await overview()).records[0]?.wins).toBe(2);
   });

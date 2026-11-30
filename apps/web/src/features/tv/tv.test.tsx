@@ -19,7 +19,7 @@ const duel: ArenaView = {
   turn: 3,
   question: { skillId: 'm5-tables', level: 1, seed: 7 },
   deadline: Date.now() + 30_000,
-  last: { playerId: 'p1', correct: true, targetId: 'p2', timeout: false },
+  last: { playerId: 'p1', correct: true, targetId: 'p2', timeout: false, critical: false },
   winnerId: null,
 };
 

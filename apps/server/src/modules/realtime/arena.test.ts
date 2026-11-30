@@ -35,12 +35,19 @@ const last = (id: string, event: string) =>
 let arenas: Arenas;
 const busy = vi.fn();
 const over = vi.fn();
+/** Temps écoulé ajouté à l'horloge de test (ms). */
+let now = 0;
+const base = fixedClock('2026-11-19');
 beforeEach(() => {
+  now = 0;
   vi.useFakeTimers();
   inbox = new Map(people.map((p) => [p.id, []]));
   arenas = createArenas({
     presence,
-    clock: fixedClock('2026-11-19'),
+    clock: {
+      ...base,
+      now: () => new Date(base.now().getTime() + now),
+    },
     random: systemRandom,
     onBusyChange: busy,
     onOver: over,
@@ -173,6 +180,24 @@ describe('arène', () => {
     const next = arenas.viewOf(lea.id);
     expect(next?.turn).toBe(v.turn + 1);
     expect(next?.last).toMatchObject({ correct: true, targetId: other });
+  });
+
+  it.each([
+    [1000, true],
+    [30_000, false],
+  ])('réponse juste en %i ms : critique visuel %s, mêmes cœurs', (elapsed, critical) => {
+    arenas.create(lea, { chapterId: 'm5-calcul', invite: [tom.id] });
+    arenas.respond(tom.id, arenas.viewOf(lea.id)?.id ?? '', true);
+    arenas.start(lea.id);
+    const v = arenas.viewOf(lea.id);
+    if (!v) throw new Error('arène');
+    vi.advanceTimersByTime(elapsed);
+    // L'horloge de test est fixe : le temps restant se lit sur l'échéance.
+    now = elapsed;
+    arenas.answer(v.turnId ?? '', rightAnswer(v));
+    const next = arenas.viewOf(lea.id);
+    expect(next?.last).toMatchObject({ correct: true, critical });
+    expect(next?.players.map((p) => p.hearts).sort()).toEqual([2, 3]);
   });
 
   describe('participation (récompenses)', () => {

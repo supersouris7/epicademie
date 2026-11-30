@@ -97,6 +97,27 @@ describe('défis', () => {
     expect(await screen.findByText(/Tu perds un cœur et la série repart/)).toBeInTheDocument();
   });
 
+  it('bonne réponse : « CRITIQUE ! » ; flamme à partir de 2 d’affilée, éteinte par une erreur', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const play = vi.spyOn(sound, 'playSound');
+    const { user } = renderApp('/partie/defi/survie/maths', GOLD);
+    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await answer(user, '6');
+    expect(await screen.findByRole('status')).toHaveTextContent(/CRITIQUE ! \+\d+/);
+    expect(screen.queryByText(/COMBO/)).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+    // Tirage figé : même question, le champ garde la saisie précédente.
+    await user.click(screen.getByRole('button', { name: 'Effacer' }));
+    await answer(user, '6');
+    expect(await screen.findByText(/COMBO ×2/)).toBeInTheDocument();
+    expect(play).toHaveBeenLastCalledWith('combo');
+    await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+    // Tirage figé : même question, le champ garde la saisie précédente.
+    await user.click(screen.getByRole('button', { name: 'Effacer' }));
+    await answer(user, '5');
+    await waitFor(() => expect(screen.queryByText(/COMBO/)).not.toBeInTheDocument());
+  });
+
   it('Questions à revoir : question, réponse donnée, bonne réponse et explication', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const { user } = renderApp('/partie/defi/survie/maths', GOLD);

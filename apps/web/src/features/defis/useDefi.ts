@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { chaptersOf, check, generate, maxLevelOf, type Question, type Response } from '@epicademie/content';
 import { acquired } from '@epicademie/engine';
-import { playedGrade, type Profile, type SessionSummary, type SubjectId } from '@epicademie/shared';
+import { COMBO_SHOWN_FROM, playedGrade, type Profile, type SessionSummary, type SubjectId } from '@epicademie/shared';
 import { playSound, setSoundEnabled } from '../../shared/lib/sound.ts';
 import { useGameClock } from '../../shared/lib/gameClock.ts';
 import { formatAnswer, formatResponse } from '../../shared/question/answers.ts';
@@ -197,7 +197,7 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
       timeGainMs: gainMs,
       combo: comboOf(next.streak),
     });
-    if (result.correct) playSound(next.streak >= 3 ? 'combo' : 'correct');
+    if (result.correct) playSound(next.streak >= COMBO_SHOWN_FROM ? 'combo' : 'correct');
     else {
       // Survie : l'erreur coûte une vie, le son le dit.
       playSound(kind === 'survie' ? 'hurt' : 'wrong');

@@ -16,7 +16,7 @@ import { BATTLE_STATUSES, BattleQuestionSchema, ItemIdSchema } from '@epicademie
  */
 
 /** Version du format stocké. À incrémenter à chaque changement de `BattleState`. */
-export const BATTLE_STATE_VERSION = 4;
+export const BATTLE_STATE_VERSION = 5;
 
 const count = z.number().int().nonnegative();
 
@@ -32,6 +32,10 @@ const BattleStateSchema = z.object({
   hintShown: z.boolean(),
   strongHint: z.boolean(),
   itemsUsed: count,
+  combo: count,
+  maxCombo: count,
+  criticals: count,
+  damage: count,
   equipped: z.array(ItemIdSchema).readonly(),
   question: BattleQuestionSchema.nullable(),
   answered: count,

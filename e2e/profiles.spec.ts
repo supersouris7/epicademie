@@ -122,7 +122,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   // Bonne réponse : des points et du temps gagné (selon la durée de référence de la question).
   await answer('6');
   await expect(page.getByText(/^\+\d+(,\d)? s$/)).toBeVisible();
-  await expect(page.getByRole('status')).toContainText(/Bonne réponse ! \+\d+/);
+  await expect(page.getByRole('status')).toContainText(/CRITIQUE ! \+\d+/);
   await expect(page.getByLabel(/^[1-9]\d* points$/)).toBeVisible();
   await expect(page.getByRole('timer')).toHaveText(/⏱ 6\d s/);
   await expect(page.getByRole('status')).toBeHidden();
