@@ -25,7 +25,7 @@ export const ITEM_INFO: Record<ItemId, { readonly name: string; readonly effect:
   soin: { name: 'Soin', effect: 'Rend 1 cœur', earn: 'Dans les coffres de l’entraînement' },
   indice: {
     name: 'Indice',
-    effect: 'Affiche un indice renforcé',
+    effect: 'Donne un indice ; un 2e sur la même question, encore plus fort',
     earn: 'Dans les coffres, ou avec des pièces',
   },
 };
@@ -48,6 +48,9 @@ export const ChestSchema = z.object({
   hero: z.object({ id: z.enum(HEROES), duplicate: z.boolean() }).nullable(),
 });
 export type Chest = z.infer<typeof ChestSchema>;
+
+/** Kit de départ d'un nouveau profil. */
+export const STARTER_KIT = { indice: 5 } as const satisfies Partial<Inventory>;
 
 /** Stock maximal par objet, emplacements d'équipement (objets utilisables par combat), prix. */
 export const MAX_ITEM_STOCK = 9;

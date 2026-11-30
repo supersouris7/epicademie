@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { PHONE_PORTRAIT } from '../tools.ts';
+
+/** Téléphone tenu droit (même requête que la variante CSS `phone` d'index.css). */
+const PHONE_PORTRAIT = '(orientation: portrait) and (max-width: 640px)';
 
 /**
  * Téléphone tenu droit : toucher le dessin l'agrandit à partir de sa place, sur la zone de réponse ;

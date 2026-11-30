@@ -4,7 +4,7 @@ import { request } from '../../shared/api/client.ts';
 import { LONG_FRESH_MS } from '../../shared/api/queryClient.ts';
 
 /** Appels au serveur pour l'entraînement : progression par notion, partie, réponses, bilan. */
-export { chapterTrophiesKey, journeyKey, skillsKey, useSkills } from '../../shared/api/queries.ts';
+export { bossesKey, chapterTrophiesKey, journeyKey, skillsKey, useSkills } from '../../shared/api/queries.ts';
 
 export const startSession = (input: SessionCreate) => request(api.startSession, { body: input });
 

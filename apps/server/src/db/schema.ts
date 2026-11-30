@@ -233,7 +233,7 @@ export const sessions = pgTable(
     coins: integer('coins').notNull().default(0),
     /** Notions signalées « Je n'ai pas compris » pendant la partie. */
     confused: jsonb('confused').$type<string[]>().notNull().default([]),
-    /** Questions pour lesquelles un indice a été demandé (`notion:niveau:graine`), comptées par le serveur. */
+    /** Objets Indice consommés : une entrée `notion:niveau:graine` par indice pris sur une question. */
     hints: jsonb('hints').$type<string[]>().notNull().default([]),
     /** État du combat de boss (mode « boss »), tenu par le serveur. Voir modules/battles. */
     battle: jsonb('battle').$type<unknown>(),

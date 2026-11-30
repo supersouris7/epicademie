@@ -26,12 +26,15 @@ export function ItemBar({
               className="border-outline/60 h-11 w-11 rounded-xl border-2 border-dashed"
             />
           );
-        const off = disabled || itemRefusal(battle, item) !== null;
+        // Indice déjà pris : la bulle de Questy propose le suivant (jamais un 2e par mégarde ici).
+        const taken = item === 'indice' && battle.hintShown;
+        const off = disabled || taken || itemRefusal(battle, item) !== null;
         return (
           <button
             key={`${item}-${i}`}
             type="button"
             onClick={() => onUse(item)}
+            disabled={taken}
             aria-label={`${ITEM_INFO[item].name} : ${ITEM_INFO[item].effect}`}
             title={ITEM_INFO[item].effect}
             className={`cartoon cartoon-press bg-surface-2 relative flex h-11 w-11 items-center justify-center ${off ? 'opacity-45' : ''}`}

@@ -195,7 +195,8 @@ describe('combat de boss', () => {
     // Pièces du sans-faute et du coffre : de quoi acheter un indice.
     const buy = await app.inject({ method: 'POST', url: '/api/v1/shop', payload: { profileId, item: 'indice' } });
     expect(buy.statusCode).toBe(200);
-    expect(buy.json<{ inventory: { indice: number } }>().inventory.indice).toBe(1);
+    // 5 du kit de départ + 1 acheté.
+    expect(buy.json<{ inventory: { indice: number } }>().inventory.indice).toBe(6);
 
     const b = (await startBattle()).json<BattleView>();
     expect(b.equipped).toEqual([]);
@@ -219,7 +220,10 @@ describe('équipement et objets en combat', () => {
   /** Donne des objets au profil (comme un coffre) sans passer par l'entraînement. */
   const stock = async (items: Partial<Record<'bouclier' | 'soin' | 'indice', number>>) => {
     for (const [item, count] of Object.entries(items)) {
-      await t.database.db.insert(inventory).values({ profileId, item: item as 'soin', count });
+      await t.database.db
+        .insert(inventory)
+        .values({ profileId, item: item as 'soin', count })
+        .onConflictDoUpdate({ target: [inventory.profileId, inventory.item], set: { count } });
     }
   };
   const equip = (items: string[]) =>
@@ -241,7 +245,7 @@ describe('équipement et objets en combat', () => {
     expect(unknown.statusCode).toBe(404);
   });
 
-  it('utilise un objet équipé : consommé de la réserve et de l’équipement, pas deux fois l’indice', async () => {
+  it('utilise un objet équipé : consommé de la réserve et de l’équipement', async () => {
     await stock({ indice: 2, soin: 1 });
     await equip(['indice', 'indice', 'soin']);
     const b = (await startBattle()).json<BattleView>();
@@ -251,8 +255,6 @@ describe('équipement et objets en combat', () => {
     const first = await use('indice');
     expect(first.statusCode).toBe(200);
     expect(first.json<BattleView>()).toMatchObject({ hintShown: true, inventory: { indice: 1 } });
-    // Indice déjà affiché pour cette question : refusé.
-    expect((await use('indice')).statusCode).toBe(409);
     // Soin à cœurs pleins : refusé (rien n'est consommé).
     expect((await use('soin')).statusCode).toBe(409);
     expect((await overview()).inventory.soin).toBe(1);
@@ -262,36 +264,34 @@ describe('équipement et objets en combat', () => {
     expect(rows.map((r) => [r.correct, r.hinted])).toEqual([[true, true]]);
   });
 
-  it('3 indices gratuits par combat : le 4e est refusé, l’objet donne encore un indice renforcé', async () => {
-    await stock({ indice: 1 });
-    await equip(['indice']);
+  it('Indice équipé : le 1er donne l’indice, le 2e le renforce ; chacun coûte un objet', async () => {
+    await stock({ indice: 3 });
+    await equip(['indice', 'indice', 'indice']);
     let b = (await startBattle()).json<BattleView>();
-    const ask = () => app.inject({ method: 'POST', url: `/api/v1/battles/${b.id}/hint` });
-    for (let i = 1; i <= 3; i++) {
-      const hinted = (await ask()).json<BattleView>();
-      expect(hinted.hintsAsked).toBe(i);
-      b = (await reply(hinted, true)).battle;
-    }
-    const refused = await ask();
-    expect(refused.statusCode).toBe(409);
-    expect(refused.body).toContain('tu peux y arriver');
+    const use = () => app.inject({ method: 'POST', url: `/api/v1/battles/${b.id}/items`, payload: { item: 'indice' } });
+    const first = (await use()).json<BattleView>();
+    expect(first).toMatchObject({ hintShown: true, strongHint: false, inventory: { indice: 2 } });
+    const second = (await use()).json<BattleView>();
+    expect(second).toMatchObject({ hintShown: true, strongHint: true, inventory: { indice: 1 } });
+    expect((await use()).statusCode).toBe(409);
+    expect((await overview()).inventory.indice).toBe(1);
+    // Réponse avec indice : un tir normal, enregistré comme réussite avec aide.
+    b = (await reply(second, true)).battle;
+    const rows = await t.database.db.select().from(attempts).where(eq(attempts.sessionId, b.id));
+    expect(rows.map((r) => [r.correct, r.hinted, r.xp])).toEqual([[true, true, 10]]);
+  });
+
+  it('sans Indice équipé : aucun indice, même avec un stock ; l’ancien indice gratuit est refusé', async () => {
+    const b = (await startBattle()).json<BattleView>();
     const item = await app.inject({
       method: 'POST',
       url: `/api/v1/battles/${b.id}/items`,
       payload: { item: 'indice' },
     });
-    expect(item.json<BattleView>()).toMatchObject({ hintShown: true, strongHint: true, weakAttack: false });
-  });
-
-  it('indice sans objet : gratuit, jamais une erreur, réussite avec aide et un peu moins d’XP', async () => {
-    const b = (await startBattle()).json<BattleView>();
-    const ask = () => app.inject({ method: 'POST', url: `/api/v1/battles/${b.id}/hint` });
-    const hinted = await ask();
-    expect(hinted.json<BattleView>()).toMatchObject({ hintShown: true, weakAttack: true, hearts: 3, turn: 0 });
-    expect((await ask()).statusCode).toBe(409);
-    await reply(hinted.json<BattleView>(), true);
-    const rows = await t.database.db.select().from(attempts).where(eq(attempts.sessionId, b.id));
-    expect(rows.map((r) => [r.correct, r.hinted, r.xp])).toEqual([[true, true, 7]]);
+    expect(item.statusCode).toBe(409);
+    const free = await app.inject({ method: 'POST', url: `/api/v1/battles/${b.id}/hint` });
+    expect(free.statusCode).toBe(409);
+    expect((await overview()).inventory.indice).toBe(5);
   });
 
   it('combat inconnu ou terminé : 404 / 409', async () => {

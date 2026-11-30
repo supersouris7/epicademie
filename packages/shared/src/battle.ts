@@ -37,11 +37,10 @@ export const BattleViewSchema = z.object({
   turn: int,
   shield: z.boolean(),
   hintShown: z.boolean(),
-  /** Indice renforcé (objet) affiché pour cette question. */
+  /** Indice renforcé (2e objet Indice) affiché pour cette question. */
   strongHint: z.boolean(),
-  /** Indices gratuits déjà demandés dans ce combat. */
+  /** Obsolètes (anciens indices gratuits) : toujours 0 et false, gardés pour l'API v1 (ADR 0004). */
   hintsAsked: int,
-  /** Indice demandé sans objet : l'attaque de cette question est un peu moins forte. */
   weakAttack: z.boolean(),
   itemsUsed: int,
   /** Objets équipés encore disponibles dans ce combat (3 emplacements au plus). */
@@ -62,7 +61,7 @@ export const BOSS_MEDAL_LABELS: Record<BossMedal, string> = {
   diamant: 'Diamant',
 };
 
-/** `helps` : objets utilisés et indices demandés. */
+/** `helps` : objets utilisés. */
 export function bossMedal(hearts: number, maxHearts: number, helps: number): BossMedal | null {
   if (hearts <= 0) return null;
   if (hearts >= maxHearts) return helps === 0 ? 'diamant' : 'or';

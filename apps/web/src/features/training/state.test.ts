@@ -33,7 +33,7 @@ const current = (question: Question = numberQuestion, variant = false): Current 
 const playing = (question?: Question, variant?: boolean) =>
   run(
     [
-      { type: 'started', sessionId: 's1' },
+      { type: 'started', sessionId: 's1', hints: 3 },
       { type: 'drawn', current: current(question, variant), lastOne: false },
     ],
     fresh(),
@@ -46,7 +46,7 @@ const ko: CheckResult = { correct: false, why: 'Tu as additionné' };
 describe('début de partie', () => {
   it('le héros salue, aucune question avant le serveur', () => {
     const s = fresh();
-    expect(s).toMatchObject({ sessionId: null, current: null, hero: { text: 'start', nonce: 1 }, xpTotal: 0 });
+    expect(s).toMatchObject({ sessionId: null, current: null, hero: { text: 'start', nonce: 1 } });
   });
 
   it('question tirée : correction, essai et point effacés ; le héros annonce la dernière', () => {
@@ -65,8 +65,8 @@ describe('réponses', () => {
   it('bonne réponse : XP, série, correction, réponse enregistrée dans la série', () => {
     const s = reducer(playing(), answer(ok));
     expect(s.streak).toBe(1);
-    expect(s.xpTotal).toBeGreaterThan(0);
-    expect(s.answered).toMatchObject({ correct: true, xp: s.xpTotal, streak: 1 });
+    expect(s.answered).toMatchObject({ correct: true, streak: 1 });
+    expect(s.answered?.xp).toBeGreaterThan(0);
     expect(s.training.answers).toHaveLength(1);
     expect(s.hero.text).toBe('correct');
     expect(s.missed).toEqual([]);
@@ -87,14 +87,13 @@ describe('réponses', () => {
     expect(isFirstAttempt(s)).toBe(false);
   });
 
-  it('indice : moitié de l’XP, série coupée, effacé à la question suivante', () => {
-    const hinted = reducer({ ...playing(), streak: 6 }, { type: 'hinted', remaining: 2 });
-    expect(hinted).toMatchObject({ hinted: true, hintsLeft: 2 });
+  it('indice : rang et stock suivent le serveur, sans réduire l’XP ; effacé à la question suivante', () => {
+    const hinted = reducer({ ...playing(), streak: 6 }, { type: 'hinted', level: 1, remaining: 2 });
+    expect(hinted).toMatchObject({ hintLevel: 1, hints: 2 });
     const s = reducer(hinted, answer(ok));
-    expect(s.answered).toMatchObject({ xp: 5, streak: 0 });
-    expect(answerSound(hinted, true)).toBe('correct');
-    const next = reducer(s, { type: 'drawn', current: current(), lastOne: false });
-    expect(next).toMatchObject({ hinted: false, hintsLeft: 2 });
+    expect(s.answered?.xp).toBe(reducer({ ...playing(), streak: 6 }, answer(ok)).answered?.xp);
+    const next = reducer(s, { type: 'drawn', current: playing().current!, lastOne: false });
+    expect(next).toMatchObject({ hintLevel: 0, hints: 2 });
   });
 
   it('Épreuve : pas de 2e essai, le héros ne dit pas si c’est juste', () => {
@@ -125,7 +124,7 @@ describe('réponses', () => {
     const s = reducer(retrying, answer(ok));
     expect(s.answered).toMatchObject({ correct: true, retried: true, xp: 0 });
     expect(s.training.pendingVariant).toBeNull();
-    expect(s.xpTotal).toBe(retrying.xpTotal);
+    expect(s.answered?.xp).toBe(0);
     expect(s.training.answers).toHaveLength(1);
     expect(s.hero.text).toBe('retried');
   });

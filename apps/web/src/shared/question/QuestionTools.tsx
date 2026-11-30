@@ -11,6 +11,8 @@ import { AnswerInput } from './AnswerInput.tsx';
 import { PlayDock, type DockTab } from './PlayDock.tsx';
 import { toolTabs } from './tools.ts';
 import { useHelpConfirm } from './useHelpConfirm.tsx';
+import type { HintAid } from './HintAid.tsx';
+import { useHintAid } from './useHintAid.tsx';
 
 const NO_UNITS: ReadonlySet<string> = new Set();
 
@@ -38,6 +40,8 @@ interface QuestionToolsProps {
   readonly onUnknown?: () => void;
   /** Message à confirmer avant le « ? » ; absent : l'aide est donnée tout de suite. */
   readonly unknownWarning?: string;
+  /** Objet Indice : bouton, bulle de Questy, et le « ? » fait la même chose. */
+  readonly hint?: HintAid;
 }
 
 /**
@@ -54,9 +58,12 @@ export function QuestionTools({
   onSubmit,
   onUnknown,
   unknownWarning,
+  hint,
 }: QuestionToolsProps) {
   // « ? » : confirmation seulement quand il consomme ou change quelque chose.
   const help = useHelpConfirm(onUnknown, unknownWarning);
+  const aid = useHintAid(hint, question);
+  const unknown = aid.ask ?? help.ask;
   const [tab, setTab] = useState<DockTab>('reponse');
   const [opened, setOpened] = useState<ReadonlySet<DockTab>>(new Set());
   const [bigDraft, setBigDraft] = useState(false);
@@ -95,6 +102,8 @@ export function QuestionTools({
         active={activeTab}
         glow={advice && tabs.includes(advice) && !opened.has(advice) ? advice : undefined}
         onSelect={selectTab}
+        tool={aid.tool}
+        overlay={aid.bubble}
       >
         <div className={activeTab === 'reponse' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
           <AnswerInput
@@ -105,11 +114,11 @@ export function QuestionTools({
             onSubmit={onSubmit}
             picked={picked}
             initialText={fill?.value}
-            onUnknown={help.ask}
+            onUnknown={unknown}
           />
           {/* Sur ordinateur (souris) : rappel que le clavier marche aussi. */}
           <p className="text-muted mt-1 hidden shrink-0 text-center text-xs font-bold [@media(pointer:fine)]:block">
-            {keyboardTip(question, help.ask !== undefined)}
+            {keyboardTip(question, unknown !== undefined)}
           </p>
         </div>
         {activeTab === 'calculatrice' && (

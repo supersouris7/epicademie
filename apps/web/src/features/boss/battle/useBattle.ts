@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { check, generate, getAnySkill, type Chapter, type Response } from '@epicademie/content';
 import { itemRefusal } from '@epicademie/engine';
 import type { BattleView, ItemId, Profile } from '@epicademie/shared';
-import { answerBattle, askBattleHint, bossesKey, finishBattle, sendBattleItem, startBattle } from '../api.ts';
+import { answerBattle, bossesKey, finishBattle, sendBattleItem, startBattle } from '../api.ts';
 import { ApiError } from '../../../shared/api/client.ts';
 import { bossSays, heroSays, mobSays, questySays } from '../../../shared/lib/dialogue.ts';
 import { playSound, preloadSounds, setSoundEnabled } from '../../../shared/lib/sound.ts';
@@ -58,6 +58,8 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
   /** Moment où la question en cours est apparue (temps de réponse envoyé au serveur). */
   const shownAt = useRef(0);
   const started = useRef(false);
+  /** Objet envoyé au serveur, pas encore accordé : un double toucher n'en consomme pas deux. */
+  const using = useRef(false);
 
   const q = state.battle?.question ?? null;
   const question = useMemo(() => (q ? generate(q.skillId, q.level, q.seed) : null), [q]);
@@ -148,7 +150,7 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
 
   const submit = async (response: Response) => {
     const { battle, busy, missed } = latest.current;
-    if (!battle || !q || !question || busy || missed) return;
+    if (!battle || !q || !question || busy || missed || using.current) return;
     const local = check(question, response);
     if (local.invalid) {
       notify(INVALID_NUMBER);
@@ -194,12 +196,13 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
 
   const spendItem = async (item: ItemId) => {
     const { battle, busy, missed } = latest.current;
-    if (!battle || busy || missed) return;
+    if (!battle || busy || missed || using.current) return;
     const refusal = battle.inventory[item] <= 0 ? 'Tu n’en as plus' : itemRefusal(battle, item);
     if (refusal) {
       notify(refusal);
       return;
     }
+    using.current = true;
     try {
       const next = await sendBattleItem(battle.id, item);
       playSound('reveal');
@@ -211,20 +214,8 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
     } catch (err) {
       if (err instanceof ApiError && err.code === 'GONE') dispatch({ type: 'failed', error: blocking(err, '') });
       else notify(err instanceof ApiError ? err.message : 'Problème de connexion');
-    }
-  };
-
-  /** Indice gratuit : jamais une erreur, l'attaque de la question est un peu moins forte. */
-  const askHint = async () => {
-    const { battle, busy, missed } = latest.current;
-    if (!battle || busy || missed || battle.hintShown) return;
-    try {
-      const next = await askBattleHint(battle.id);
-      playSound('reveal');
-      dispatch({ type: 'hinted', battle: next });
-    } catch (err) {
-      if (err instanceof ApiError && err.code === 'GONE') dispatch({ type: 'failed', error: blocking(err, '') });
-      else notify(err instanceof ApiError ? err.message : 'Problème de connexion');
+    } finally {
+      using.current = false;
     }
   };
 
@@ -235,7 +226,6 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
     sendMobs,
     submit: (response: Response) => void submit(response),
     spendItem: (item: ItemId) => void spendItem(item),
-    askHint: () => void askHint(),
     /** Après le panneau d'erreur : la suite du combat. */
     next: (battle: BattleView) => advance(battle),
     pick: (point: { readonly x: number; readonly y: number } | null) => dispatch({ type: 'picked', point }),

@@ -115,6 +115,28 @@ test('téléphone, figure haute : figure entière, touches de 44 px, indice du 2
   await expect.poll(() => hiddenFigure(page)).toEqual([]);
 });
 
+test('téléphone, bulle de l’Indice ouverte : figure entière, hors de l’énoncé, rouvrable sans frais', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'smartphone', 'disposition du téléphone tenu droit');
+  await newPlayer(page);
+  for (const path of ['m4-espace/m4-volumes-usuels', 'mcm1-geometrie/mcm1-symetrie']) {
+    await openQuestion(page, path);
+    await page.getByRole('button', { name: /^Utiliser un Indice/ }).click();
+    await expect(page.getByText('Indice :')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'Fermer', exact: true })).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => hiddenFigure(page), { message: path }).toEqual([]);
+    // La bulle reste sous la figure : elle ne la recouvre pas.
+    const figure = (await page.locator('[data-figure]').boundingBox())!;
+    const bubble = (await page.locator('[data-hint-bubble]').boundingBox())!;
+    expect(bubble.y).toBeGreaterThanOrEqual(figure.y + figure.height - 1);
+    await page.getByRole('button', { name: 'Fermer', exact: true }).click();
+    await page.getByRole('button', { name: 'Revoir l’indice' }).click();
+    await expect(page.getByText('Indice :')).toBeVisible();
+    await expect.poll(() => horizontalOverflow(page), { message: path }).toEqual([]);
+  }
+});
+
 test('symétrie : on touche le quadrillage puis on valide', async ({ page }) => {
   await newPlayer(page);
   await openQuestion(page, 'mcm1-geometrie/mcm1-symetrie');
@@ -142,6 +164,7 @@ test('explication après erreur : rien ne déborde, « Le truc à retenir » et 
   };
   await wrong();
   await expect(page.getByText(/Essaie encore !/)).toBeVisible();
+  await page.getByRole('button', { name: 'Fermer', exact: true }).click();
   await wrong();
   await expect(page.getByRole('region', { name: 'Explication de Questy' })).toBeVisible();
   for (const name of ['Le truc à retenir', 'Pause']) {

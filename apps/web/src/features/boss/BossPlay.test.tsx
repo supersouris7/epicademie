@@ -1,8 +1,8 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { generate } from '@epicademie/content';
+import { interfaceText } from '../../testing/interfaceText.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
-import { hintWarning } from './battle/constants.ts';
 import { FakeError, makeProfile, type FakeApi } from '../../testing/fakeApi.ts';
 import * as sound from '../../shared/lib/sound.ts';
 
@@ -164,46 +164,40 @@ describe('combat de boss', () => {
     enable.mockRestore();
   });
 
-  it('objets : l’indice s’affiche, un objet épuisé est refusé', async () => {
-    const { user, server } = renderApp(PATH, {
-      fakeTimers: true,
-      inventory: { bouclier: 0, soin: 0, indice: 1 },
-    });
-    server.overview.equipped = ['indice'];
-    await skipIntro(user);
-    await user.click(screen.getByRole('button', { name: 'Indice renforcé (objet)' }));
-    expect(await screen.findByText('Indice :')).toBeInTheDocument();
-    expect(screen.getByText('Indice renforcé :')).toBeInTheDocument();
-  });
+  const USE = (n: number) => `Utiliser un Indice, il t’en reste ${n}`;
+  const items = (server: ReturnType<typeof renderApp>['server']) =>
+    server.calls.filter((c) => c.path.endsWith('/items'));
 
-  it('indice sans objet : « ? » le donne, sans réponse envoyée ni erreur', async () => {
-    const { user, server } = renderApp(PATH, { fakeTimers: true });
+  it('Indice équipé : un toucher, sans confirmation ; rouvrir est gratuit ; le 2e est renforcé', async () => {
+    const { user, server } = renderApp(PATH, { fakeTimers: true, inventory: { bouclier: 0, soin: 0, indice: 2 } });
+    server.overview.equipped = ['indice', 'indice'];
     await skipIntro(user);
-    // Annoncé avant l'aide : le diamant se gagne sans elle, l'or reste possible.
-    const note = 'Avec un indice ou un objet, l’or reste possible ; le diamant se gagne sans aide.';
-    expect(screen.getByText(note)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Un indice (attaque un peu moins forte)' }));
+    await user.click(screen.getByRole('button', { name: USE(2) }));
     expect(await screen.findByText('Indice :')).toBeInTheDocument();
-    expect(screen.getByText(/ton attaque sera un peu moins forte/)).toBeInTheDocument();
-    expect(screen.getByText('Indices : 2 restants')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: '3 cœurs sur 3' })).toBeInTheDocument();
-    expect(server.calls.some((c) => c.path.endsWith('/hint'))).toBe(true);
+    const bubble = document.querySelector<HTMLElement>('[data-hint-bubble]');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(bubble).toHaveTextContent('Indice :');
+    expect(bubble).not.toHaveTextContent('Indice renforcé');
+    // Hors du bloc de l'énoncé.
+    expect(screen.getByRole('heading', { level: 1 }).closest('section')).not.toContainElement(bubble);
+    expect(items(server)).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Fermer' }));
+    await user.click(screen.getByRole('button', { name: 'Revoir l’indice' }));
+    expect(items(server)).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Utiliser un autre Indice, il t’en reste 1' }));
+    expect(await screen.findByText('Indice renforcé :')).toBeInTheDocument();
+    expect(items(server)).toHaveLength(2);
     expect(server.calls.some((c) => c.path.endsWith('/answers'))).toBe(false);
+    expect(interfaceText()).not.toMatch(/XP|moitié|coût|restant|moins forte|diamant/i);
   });
 
-  it('indice « objet » : la même annonce avant de le consommer', async () => {
-    const { user, server } = renderApp(PATH, { fakeTimers: true, inventory: { bouclier: 0, soin: 0, indice: 1 } });
-    server.overview.equipped = ['indice'];
+  it('sans Indice équipé : même avec un stock, rien n’est consommé et Questy le dit', async () => {
+    const { user, server } = renderApp(PATH, { fakeTimers: true, inventory: { bouclier: 0, soin: 0, indice: 3 } });
     await skipIntro(user);
-    expect(screen.getByRole('button', { name: 'Indice renforcé (objet)' })).toBeInTheDocument();
-    expect(screen.getByText(/l’or reste possible ; le diamant se gagne sans aide/)).toBeInTheDocument();
-    expect(server.calls.some((c) => c.path.endsWith('/items'))).toBe(false);
-  });
-
-  it('confirmation du « ? » : annonce le diamant tant qu’il est en jeu', () => {
-    expect(hintWarning(true, true)).toMatch(/objet Indice.*le diamant se gagne sans aide/);
-    expect(hintWarning(false, true)).toMatch(/moins forte.*l’or reste possible/);
-    expect(hintWarning(false, false)).not.toMatch(/diamant|l’or/);
+    await user.click(screen.getByRole('button', { name: 'Indice : tu n’en as plus' }));
+    expect(screen.getByText(/Plus d’Indice équipé/)).toBeInTheDocument();
+    expect(screen.queryByText('Indice :')).not.toBeInTheDocument();
+    expect(items(server)).toHaveLength(0);
   });
 
   it('pause : le boss garde ses vies, on peut reprendre', async () => {

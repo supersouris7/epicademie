@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { generate, type Question } from '@epicademie/content';
+import { interfaceText } from '../../testing/interfaceText.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
 import { passDelay } from '../../testing/passDelay.ts';
 
@@ -91,30 +92,56 @@ describe('partie d’entraînement', () => {
     expect(await screen.findByText(/On s’accroche/)).toBeInTheDocument();
   });
 
-  it('indice : coût annoncé, compteur lu, envoyé au serveur ; pas d’explication avant la réponse', async () => {
-    const { user, server } = renderApp(PATH);
-    await screen.findByRole('button', { name: ANSWER_KEY });
+  const STOCK = { bouclier: 2, soin: 2, indice: 3 };
+  const USE = (n: number) => `Utiliser un Indice, il t’en reste ${n}`;
+  const bubble = () => document.querySelector<HTMLElement>('[data-hint-bubble]');
+
+  it('Indice du sac : un toucher, bulle hors de l’énoncé, aucun coût ; rouvrir est gratuit', async () => {
+    const { user, server } = renderApp(PATH, { inventory: STOCK });
     const hints = () => server.calls.filter((c) => c.path.endsWith('/hints'));
-    expect(screen.queryByRole('button', { name: 'Explique-moi' })).not.toBeInTheDocument();
-    expect(screen.getByText(/moitié moins d’XP, sans bonus/)).toBeInTheDocument();
-    expect(screen.getByText('Indices : 3 restants')).toHaveAttribute('aria-live', 'polite');
-    // « ? » : le coût d'abord, puis l'indice, sans réponse envoyée.
-    await user.click(screen.getByRole('button', { name: 'Je ne sais pas : un indice' }));
-    const dialog = screen.getByRole('alertdialog', { name: 'Besoin d’aide ?' });
-    expect(dialog).toHaveTextContent('moitié moins d’XP');
-    expect(hints()).toHaveLength(0);
-    await user.click(within(dialog).getByRole('button', { name: 'Oui, aide-moi' }));
+    const noCost = () => expect(interfaceText()).not.toMatch(/XP|moitié|coût|restant/i);
+    await screen.findByRole('button', { name: USE(3) });
+    noCost();
+    // Bouclier et Soin n'ont pas de sens sans combat.
+    expect(screen.queryByRole('button', { name: /Bouclier|Soin/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: USE(3) }));
     expect(await screen.findByText('Indice :')).toBeInTheDocument();
-    expect(screen.getByText('Indices : 2 restants')).toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 }).closest('section')).not.toContainElement(bubble());
+    noCost();
     expect(hints()).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Fermer' }));
+    expect(bubble()).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Revoir l’indice' }));
+    expect(bubble()).not.toBeNull();
+    await user.keyboard('{Escape}');
+    expect(bubble()).toBeNull();
+    // « ? » : la même action, la bulle revient sans rien consommer.
+    await user.click(screen.getByRole('button', { name: 'Je ne sais pas : un indice' }));
+    expect(bubble()).not.toBeNull();
+    expect(hints()).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Utiliser un autre Indice, il t’en reste 2' }));
+    expect(await screen.findByText('Indice renforcé :')).toBeInTheDocument();
+    expect(hints().map((c) => (c.body as { rank: number }).rank)).toEqual([1, 2]);
+    expect(server.overview.inventory).toEqual({ ...STOCK, indice: 1 });
+    expect(screen.queryByRole('button', { name: /autre Indice/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Explique-moi' })).not.toBeInTheDocument();
     expect(server.calls.some((c) => c.path.endsWith('/answers'))).toBe(false);
+  });
+
+  it('sac vide : aucun indice, Questy dit où en gagner', async () => {
+    const { user, server } = renderApp(PATH);
+    await user.click(await screen.findByRole('button', { name: 'Indice : tu n’en as plus' }));
+    expect(screen.getByText(/Ton sac est vide/)).toBeInTheDocument();
+    expect(screen.queryByText('Indice :')).not.toBeInTheDocument();
+    expect(server.calls.some((c) => c.path.endsWith('/hints'))).toBe(false);
   });
 
   it('Épreuve du chapitre : aucune aide, pas de correction entre les questions', async () => {
     const { user, server } = renderApp('/partie/entrainement/m5-calcul/epreuve');
     await screen.findByRole('button', { name: 'OK' });
     expect(screen.getByText(/Pas d’aide pendant l’épreuve/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Un indice' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Indice/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Je ne sais pas : un indice' })).not.toBeInTheDocument();
     // Répond (quel que soit le type de question tiré au pavé) : on passe à la suite sans correction.
     await user.keyboard('-1{Enter}');

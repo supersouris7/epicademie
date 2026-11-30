@@ -107,12 +107,10 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
           question={asked.question}
           skill={skill}
           missed={s.missed}
-          busy={s.busy}
           picked={s.picked}
           onPick={act.pick}
           onSubmit={act.submit}
           onUseItem={act.spendItem}
-          onAskHint={act.askHint}
           onMemo={() => setMemo(true)}
           onNext={act.next}
         />

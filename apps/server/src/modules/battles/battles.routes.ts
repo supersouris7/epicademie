@@ -1,9 +1,12 @@
 import type { FastifyInstance } from 'fastify';
 import { api } from '@epicademie/shared';
 import { route } from '../../core/http/route.ts';
+import { conflict } from '../../core/errors.ts';
 import type { Ownership } from '../accounts/index.ts';
 import type { BillingService } from '../billing/index.ts';
 import { BATTLE_NOT_FOUND, type BattlesService } from './battles.service.ts';
+
+const NO_FREE_HINT = 'Utilise un objet Indice équipé (recharge le jeu pour la nouvelle version).';
 
 /**
  * Routes HTTP des combats de boss : vérifient que le profil ou le combat désignés appartiennent
@@ -32,9 +35,10 @@ export function battlesRoutes(service: BattlesService, owns: Ownership, billing:
       await owns.game(actor(), params.id, BATTLE_NOT_FOUND);
       return service.useItem(params.id, body.item);
     });
+    // Anciens indices gratuits retirés : un jeu resté en cache reçoit un refus clair.
     route(app, api.battleHint, async ({ params, actor }) => {
       await owns.game(actor(), params.id, BATTLE_NOT_FOUND);
-      return service.hint(params.id);
+      throw conflict(NO_FREE_HINT);
     });
     route(app, api.finishBattle, async ({ params, actor }) => {
       await owns.game(actor(), params.id, BATTLE_NOT_FOUND);

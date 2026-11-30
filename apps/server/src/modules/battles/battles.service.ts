@@ -2,10 +2,7 @@ import { battlePools, check, generate, getChapter, getSkill, skillVersion } from
 import {
   answerBattle,
   applyItem,
-  askHint,
   BATTLE_XP_PER_HIT,
-  BATTLE_XP_PER_WEAK_HIT,
-  hintRefusal,
   BATTLE_FIRST_WIN_COINS,
   battleXp,
   bossChest,
@@ -78,8 +75,8 @@ const view = (id: string, chapterId: string, s: BattleState, inventory: Inventor
   shield: s.shield,
   hintShown: s.hintShown,
   strongHint: s.strongHint,
-  hintsAsked: s.hintsAsked,
-  weakAttack: s.weakAttack,
+  hintsAsked: 0,
+  weakAttack: false,
   itemsUsed: s.itemsUsed,
   equipped: s.equipped,
   question: s.question,
@@ -102,7 +99,7 @@ function tallyBySkill(rows: readonly { readonly skillId: string; readonly correc
  */
 function outcomeOf(state: BattleState, record: BossRecord | undefined) {
   const won = state.status === 'won';
-  const medal = won ? bossMedal(state.hearts, state.maxHearts, state.itemsUsed + state.hintsAsked) : null;
+  const medal = won ? bossMedal(state.hearts, state.maxHearts, state.itemsUsed) : null;
   const best = bestMedal(record?.bestMedal ?? null, medal) ?? 'bronze';
   const newBest = medal !== null && best !== record?.bestMedal;
   const replay = record !== undefined && !newBest;
@@ -253,8 +250,8 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
           response: a.response,
           correct: result.correct,
           durationMs: a.durationMs,
-          xp: result.correct ? (state.weakAttack ? BATTLE_XP_PER_WEAK_HIT : BATTLE_XP_PER_HIT) : 0,
-          // Indice affiché pour cette question (objet ou demandé) : réussite avec aide.
+          xp: result.correct ? BATTLE_XP_PER_HIT : 0,
+          // Objet Indice utilisé sur cette question : réussite avec aide.
           hinted: state.hintShown,
           skillVersion: skillVersion(getSkill(q.skillId)),
           diagnosis: result.correct ? null : (result.why ?? null),
@@ -280,18 +277,6 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
         const next = applyItem(state, item);
         await trainingRepo(tx).updateSession(id, { battle: storeBattle(next) });
         return view(id, session.chapterId, next, await items.read(session.profileId));
-      });
-    },
-
-    /** Indice sans objet (3 par combat) : l'attaque de la question est un peu moins forte. */
-    hint(id: string): Promise<BattleView> {
-      return withBattle(id, async ({ tx, session, state }) => {
-        if (session.finishedAt) throw conflict('Combat terminé');
-        const refusal = hintRefusal(state);
-        if (refusal) throw conflict(refusal);
-        const next = askHint(state);
-        await trainingRepo(tx).updateSession(id, { battle: storeBattle(next) });
-        return view(id, session.chapterId, next, await inventoryRepo(tx).read(session.profileId));
       });
     },
 

@@ -1,13 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { generate } from '@epicademie/content';
 import { showInView } from '../../shared/question/showInView.ts';
 import { choiceColumns } from '../../shared/question/answers.ts';
-import { dockSize, PHONE_PORTRAIT, statementSize } from '../../shared/question/tools.ts';
-import { renderApp } from '../../testing/renderApp.tsx';
+import { dockSize, statementSize } from '../../shared/question/tools.ts';
 import { GameRecap } from './GameRecap.tsx';
 import { Figure } from '../../shared/question/figures/Figure.tsx';
 import { StatementPanel } from '../../shared/question/StatementPanel.tsx';
@@ -68,24 +67,6 @@ describe('téléphone : indice amené à l’écran', () => {
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
     expect(() => showInView({} as HTMLElement)).not.toThrow();
     expect(() => showInView(null)).not.toThrow();
-  });
-});
-
-describe('téléphone : coût de l’indice', () => {
-  it('le bouton « Un indice » annonce le coût dans une fenêtre avant de le prendre', async () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query === PHONE_PORTRAIT,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-    }));
-    const { user, server } = renderApp('/partie/entrainement/m5-calcul/m5-tables');
-    await user.click(await screen.findByRole('button', { name: 'Un indice' }));
-    const dialog = screen.getByRole('alertdialog', { name: 'Besoin d’aide ?' });
-    expect(dialog).toHaveTextContent('moitié moins d’XP');
-    expect(server.calls.some((c) => c.path.endsWith('/hints'))).toBe(false);
-    await user.click(within(dialog).getByRole('button', { name: 'Oui, aide-moi' }));
-    expect(await screen.findByText('Indice :')).toBeInTheDocument();
-    sessionStorage.clear();
   });
 });
 
