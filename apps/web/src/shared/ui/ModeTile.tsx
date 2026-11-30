@@ -10,12 +10,11 @@ import { useEntrance } from '../lib/entrance.ts';
 interface ModeTileProps {
   readonly mode: ModeInfo;
   readonly index?: number;
-  readonly badge?: number;
   readonly onClick: () => void;
 }
 
-/** Tuile d'un mode de jeu (accueil) : illustration, nom, badge « À venir » ou nouveauté. */
-export function ModeTile({ mode, index = 0, badge, onClick }: ModeTileProps) {
+/** Tuile d'un mode de jeu (accueil) : illustration, nom, badge « À venir ». */
+export function ModeTile({ mode, index = 0, onClick }: ModeTileProps) {
   const enter = useEntrance();
   return (
     <motion.li
@@ -43,15 +42,6 @@ export function ModeTile({ mode, index = 0, badge, onClick }: ModeTileProps) {
         </span>
       </button>
       {!mode.available && <SoonBadge />}
-      {badge !== undefined && badge > 0 && (
-        <span
-          className="cartoon bg-danger font-display absolute -top-3 -right-2 flex h-10 min-w-10 items-center justify-center px-2 text-lg text-white"
-          style={{ borderRadius: '9999px' }}
-          aria-label={`${badge} à revoir`}
-        >
-          {badge}
-        </span>
-      )}
     </motion.li>
   );
 }

@@ -44,13 +44,9 @@ export function medalMessage(
     readonly answered: number;
     readonly bestBefore: number;
     readonly bestAfter: number;
-    readonly due: string | null;
   },
   gender?: Gender | null,
 ): string {
-  const when = s.due
-    ? new Date(`${s.due}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
-    : '';
   if (s.bestAfter >= 6)
     return s.bestBefore >= 6 ? 'Toujours en diamant : bravo !' : `Médaille de diamant ! ${unaidedMessage(gender)} !`;
   // Déjà en or : la suite à viser est dite une seule fois, à la place du coffre (bilan).
@@ -61,7 +57,7 @@ export function medalMessage(
   if (s.answered < 4) return 'Fais une série complète sur cette notion pour gagner sa médaille.';
   if (s.bestAfter === 4) return 'Argent, bravo ! L’or t’attend : trouve tout, presque sans aide.';
   if (s.bestAfter === 3) return 'Bronze : encore deux questions à réussir pour l’or !';
-  return `Pas encore de médaille : réessaie ${when ? `dès ${when}` : 'bientôt'}, ça vient !`;
+  return 'Pas encore de médaille : réessaie, ça vient !';
 }
 
 /** Réponses saisies par les composants structurés (ordre, association, texte à trous). */

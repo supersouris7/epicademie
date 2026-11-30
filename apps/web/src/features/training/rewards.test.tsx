@@ -54,7 +54,7 @@ const training = (s: SessionSummary, onExit: (to: string) => void = () => undefi
 
 describe('fin de partie sans coffre : message positif', () => {
   it.each([
-    [6, 'Notion maîtrisée au Diamant ! Une révision viendra plus tard.'],
+    [6, 'Notion maîtrisée au Diamant !'],
     [5, 'Ta médaille ici : Or. Le Diamant t’attend : tout seul, du premier coup.'],
     [4, 'Ta médaille ici : Argent. La médaille suivante t’offre un coffre !'],
     [0, 'Un coffre t’attend à ta prochaine nouvelle médaille !'],

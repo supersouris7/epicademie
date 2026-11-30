@@ -21,7 +21,7 @@ import type { Missed } from './types.ts';
 /**
  * Bilan d'une partie d'entraînement en deux écrans. Série d'une notion : 1) la médaille en grand,
  * les coffres et l'XP ; 2) récap (« Trouvé seul », erreurs avec la bonne réponse, mot de Questy)
- * puis « Notion suivante », ou rejouer. Épreuve du chapitre et révisions : note et notions.
+ * puis « Notion suivante », ou rejouer. Épreuve du chapitre : note et notions.
  */
 export function Results({
   profileId,
@@ -32,7 +32,6 @@ export function Results({
   adult,
   chapterId,
   epreuve = false,
-  exitTo,
   path,
   onExit,
   onReplay,
@@ -48,8 +47,6 @@ export function Results({
   chapterId: string;
   /** Partie = Épreuve du chapitre. */
   epreuve?: boolean;
-  /** Page « Autre notion » (révisions : la matière) ; par défaut, la liste des notions du chapitre. */
-  exitTo?: string;
   /** Série d'une notion du chemin : questions trouvées seul, et adresse de la suite. */
   path?: NotionPath;
   onExit: (to: string) => void;
@@ -57,7 +54,7 @@ export function Results({
 }) {
   const chapter = getChapter(chapterId);
   const [screen, setScreen] = useState<'rewards' | 'recap'>('rewards');
-  const list = exitTo ?? `/jouer/entrainement/${chapter?.subject ?? 'maths'}/${chapterId}`;
+  const list = `/jouer/entrainement/${chapter?.subject ?? 'maths'}/${chapterId}`;
   const feeling = sessionId && <FeelingQuestion sessionId={sessionId} adult={adult} />;
   if (screen === 'rewards') {
     return (
@@ -302,7 +299,7 @@ function SkillSens({ summary }: { readonly summary: SessionSummary }) {
   return sens ? <SensNote sens={sens} /> : null;
 }
 
-/** Épreuve et révisions : le bilan notion par notion. */
+/** Épreuve du chapitre : le bilan notion par notion. */
 function SkillList({ summary, gender }: { readonly summary: SessionSummary; readonly gender: Gender | null }) {
   return (
     <section className="flex flex-col gap-3">
@@ -371,7 +368,7 @@ function tone(
 
 /** La suite à viser après une médaille. */
 function nextGoal(best: Medal): string {
-  if (best === 'diamant') return 'Notion maîtrisée au Diamant ! Une révision viendra plus tard.';
+  if (best === 'diamant') return 'Notion maîtrisée au Diamant !';
   return best === 'or'
     ? 'Le Diamant t’attend : tout seul, du premier coup.'
     : 'La médaille suivante t’offre un coffre !';

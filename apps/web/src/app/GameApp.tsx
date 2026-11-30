@@ -248,6 +248,8 @@ export function GameApp() {
               path="/jouer/entrainement/:subject/:chapterId/:skillId"
               element={<WithProfile>{(p) => <SkillIntro profile={p} />}</WithProfile>}
             />
+            {/* Ancien mode retiré : les adresses gardées en favori mènent à l’Entraînement. */}
+            <Route path="/partie/entrainement/revisions/*" element={<Navigate to="/jouer/entrainement" replace />} />
             <Route
               path="/partie/entrainement/:chapterId/:skillId"
               element={<WithProfile>{(p) => <TrainingPlay profile={p} />}</WithProfile>}

@@ -16,17 +16,12 @@ const state = (skillId: string, over: Partial<SkillProgress> = {}): SkillProgres
 });
 
 describe('progression', () => {
-  it('compte notions commencées, acquises (or) et à revoir', () => {
+  it('compte notions commencées et acquises (or)', () => {
     const states = new Map([
       ['a', state('a', { best: 5 })],
       ['b', state('b', { due: '2026-11-10' })],
     ]);
-    expect(chapterProgress(['a', 'b', 'c'], states, '2026-11-19')).toEqual({
-      total: 3,
-      acquired: 1,
-      started: 2,
-      due: 1,
-    });
+    expect(chapterProgress(['a', 'b', 'c'], states)).toEqual({ total: 3, acquired: 1, started: 2 });
   });
 
   it('niveau affiché tiré de la médaille', () => {
@@ -41,26 +36,26 @@ describe('progression', () => {
     expect(masteryOf(state('a', { best: 6 }), null).label).toBe('Maîtrisée sans aide');
   });
 
-  it('où reprendre : à revoir, puis commencé, puis premier non acquis', () => {
+  it('où reprendre : commencé, puis premier non acquis, quelle que soit l’échéance', () => {
     const chapters = [
       { id: 'c1', skills: [{ id: 'a' }] },
       { id: 'c2', skills: [{ id: 'b' }] },
       { id: 'c3', skills: [{ id: 'c' }] },
     ];
-    const today = '2026-11-19';
-    expect(suggestChapter(chapters, new Map(), today)).toMatchObject({
+    expect(suggestChapter(chapters, new Map())).toMatchObject({
       chapter: { id: 'c1' },
       why: 'par où commencer',
     });
-    expect(suggestChapter(chapters, new Map([['b', state('b')]]), today)).toMatchObject({
+    expect(suggestChapter(chapters, new Map([['b', state('b')]]))).toMatchObject({
       chapter: { id: 'c2' },
       why: 'tu l’as commencé',
     });
-    expect(suggestChapter(chapters, new Map([['c', state('c', { due: '2026-11-01' })]]), today)).toMatchObject({
-      chapter: { id: 'c3' },
-      why: '1 notion à revoir',
-    });
+    const overdue = new Map([
+      ['b', state('b')],
+      ['c', state('c', { due: '2026-11-01' })],
+    ]);
+    expect(suggestChapter(chapters, overdue)).toMatchObject({ chapter: { id: 'c2' }, why: 'tu l’as commencé' });
     const allGold = new Map(['a', 'b', 'c'].map((id) => [id, state(id, { best: 5 })]));
-    expect(suggestChapter(chapters, allGold, today)).toBeNull();
+    expect(suggestChapter(chapters, allGold)).toBeNull();
   });
 });

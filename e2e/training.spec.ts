@@ -116,7 +116,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await some.click();
   await expect(feeling.getByRole('status')).toHaveText('Merci, c’est noté !');
 
-  // La notion apparaît « à revoir » demain : pas encore échue aujourd'hui, mais évaluée.
+  // De retour sur le chemin, la notion est évaluée.
   await expect(page.getByRole('button', { name: 'Notion suivante' })).toBeVisible();
   await page.getByRole('button', { name: 'Mon chemin' }).click();
   await expect(page.getByRole('button', { name: /Tables de multiplication/ })).toContainText('À renforcer');
@@ -241,4 +241,18 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
   // Priorités opératoires : le brouillon est conseillé.
   await page.goto('/partie/entrainement/m5-operations/m5-priorites');
   await expect(page.getByText('Je te conseille de faire un brouillon pour cette question.')).toBeVisible();
+});
+
+test('Entraînement : l’ancienne adresse des révisions mène à l’Entraînement', async ({ page }) => {
+  await signupFamily(page);
+  await page.getByPlaceholder('Ex. Léa').fill(`Ancien${Date.now() % 10000}`);
+  await page.getByRole('button', { name: 'Une fille' }).click();
+  await page.getByLabel('Date de naissance').fill('2014-03-09');
+  await page.getByRole('button', { name: 'Oui', exact: true }).click();
+  await createFirstProfile(page);
+  await expect(page.getByRole('button', { name: /^Entraînement/ })).toBeVisible();
+  await page.goto('/partie/entrainement/revisions/toutes');
+  await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toBeVisible();
+  await expect(page).toHaveURL(/\/jouer\/entrainement$/);
+  await expect(page.getByText(/à revoir|(?<!\p{L})révision/iu)).toHaveCount(0);
 });
