@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { fmt, generate } from '../packages/content/src/index.ts';
 import type { BattleAnswerResult, BattleView } from '../packages/shared/src/index.ts';
 import { skipDialogue } from './dialogues.ts';
@@ -70,6 +70,8 @@ const cutWords = (page: Page) =>
     }
     return out;
   });
+
+const heightOf = async (key: Locator) => (await key.boundingBox())?.height ?? 0;
 
 async function openQuestion(page: Page, path: string): Promise<void> {
   await page.goto(`/partie/entrainement/${path}`);
@@ -146,12 +148,17 @@ test('symétrie : on touche le quadrillage puis on valide', async ({ page }) => 
   await expect(page.getByRole('button', { name: 'OK' })).toBeEnabled();
 });
 
-test('clavier : toutes les touches, accents compris, sont entières', async ({ page }) => {
+test('clavier : toutes les touches, accents compris, sont entières', async ({ page }, info) => {
   await newPlayer(page);
   await openQuestion(page, 'a5-verbes-irreguliers/a5-participe');
   const keys = page.getByRole('group', { name: 'Clavier' }).getByRole('button');
   await expect(page.getByRole('button', { name: 'î', exact: true })).toBeInViewport({ ratio: 1 });
   for (const key of await keys.all()) await expect(key).toBeInViewport({ ratio: 0.99 });
+  if (info.project.name === 'smartphone') {
+    await expect
+      .poll(async () => Math.min(...(await keys.all().then((all) => Promise.all(all.map(heightOf))))))
+      .toBeGreaterThanOrEqual(43.5);
+  }
 });
 
 test('explication après erreur : rien ne déborde, « Le truc à retenir » et « Pause » entiers', async ({ page }) => {
@@ -209,6 +216,9 @@ test('libellés de 14 px, cibles de 44 px, grand écran occupé', async ({ page 
   await expect.poll(() => tooSmall(page, '[aria-label="Lettres accentuées"] button')).toEqual([]);
   await page.goto('/parent');
   await expect.poll(() => tooSmall(page, 'header button, header a, main > a')).toEqual([]);
+  await page.goto('/parent/profils');
+  await expect(page.getByRole('link', { name: /^Modifier le profil/ })).toBeVisible();
+  await expect.poll(() => tooSmall(page, 'main li a')).toEqual([]);
 });
 
 test('téléphone : en-tête bas, onglets en bas, figure agrandie sous l’énoncé', async ({ page }, info) => {
@@ -229,6 +239,11 @@ test('téléphone : en-tête bas, onglets en bas, figure agrandie sous l’énon
   const zoom = page.getByRole('dialog', { name: 'Figure agrandie' });
   const title = (await page.locator('main h1').boundingBox())!;
   expect((await zoom.boundingBox())!.y).toBeGreaterThanOrEqual(title.y + title.height - 1);
+  // La Pause reste devant la figure agrandie : « Reprendre » se touche.
+  await page.getByRole('button', { name: 'Pause' }).click();
+  const pause = page.getByRole('alertdialog', { name: 'Pause' });
+  await pause.getByRole('button', { name: 'Reprendre' }).click();
+  await expect(pause).toHaveCount(0);
   await zoom.getByRole('button', { name: 'Réduire la figure' }).click();
   await expect(zoom).toHaveCount(0);
 });

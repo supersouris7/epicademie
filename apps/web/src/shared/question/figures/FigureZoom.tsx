@@ -6,7 +6,8 @@ const PHONE_PORTRAIT = '(orientation: portrait) and (max-width: 640px)';
 
 /**
  * Téléphone tenu droit : toucher le dessin l'agrandit à partir de sa place, sur la zone de réponse ;
- * l'énoncé, au-dessus, reste visible. « Réduire » le remet en place.
+ * l'énoncé, au-dessus, reste visible. « Réduire » le remet en place. Les fenêtres du jeu (Pause…)
+ * passent devant.
  */
 export function useFigureZoom(zoomed: ReactNode) {
   /** Haut de la figure à l'écran (rien d'agrandi : null). */
@@ -21,7 +22,7 @@ export function useFigureZoom(zoomed: ReactNode) {
       <div
         role="dialog"
         aria-label="Figure agrandie"
-        className="bg-bg fixed inset-x-0 bottom-0 z-50 flex flex-col gap-2 p-2"
+        className="bg-bg fixed inset-x-0 bottom-0 z-45 flex flex-col gap-2 p-2"
         style={{ top }}
       >
         <button

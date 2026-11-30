@@ -29,7 +29,7 @@ export function ParentProfiles() {
             <Link
               to={`${PROFILES}/${p.id}/modifier`}
               aria-label={`Modifier le profil de ${p.name}`}
-              className="font-bold underline"
+              className="flex min-h-11 min-w-11 items-center justify-center font-bold underline"
             >
               Modifier
             </Link>
