@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
-import { getChapter, getChapterOfSkill, getSkill } from '@epicademie/content';
-import { recommendedReviews, regularCount } from '@epicademie/engine';
+import { getSkill, getOpenChapter } from '@epicademie/content';
+import { regularCount } from '@epicademie/engine';
 import { localToday } from '../../shared/lib/dates.ts';
-import type { Profile } from '@epicademie/shared';
+import { REVIEW_CHAPTER, type Profile, type SkillProgress } from '@epicademie/shared';
 import { useDisabledSkills, useSkills } from './api.ts';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
@@ -20,43 +20,57 @@ import { Results } from './TrainingResults.tsx';
 import { TrainingQuestion } from './TrainingQuestion.tsx';
 import { EPREUVE_SKILL } from './epreuve.ts';
 import { useTraining, type TrainingSetup } from './useTraining.ts';
+import { useBilling, useChapterAccess } from '../parent/index.ts';
+import { ALL_SUBJECTS, dueReviews } from './picks.ts';
 
-/** Identifiant de « chapitre » des séries de révision (plusieurs chapitres d'une matière). */
-export const REVIEW_CHAPTER = 'revisions';
+/** Notions de la série à composer : révisions du jour, Épreuve du chapitre ou notion choisie. */
+function useSeriesSkills(chapterId: string, skillId: string, progress: readonly SkillProgress[] | undefined) {
+  const { data: disabled, isPending: disabledPending } = useDisabledSkills();
+  const canPlay = useChapterAccess();
+  const { isPending: billingPending } = useBilling();
+  const location = useLocation();
+  const reviews = chapterId === REVIEW_CHAPTER;
+  const composed = useMemo(() => {
+    if (reviews) {
+      // Révisions du jour (notions déjà étudiées, dues ou fragiles), d'une matière ou de toutes.
+      const subject = skillId === ALL_SUBJECTS ? undefined : skillId;
+      const playable = { canPlay, disabled: disabled ?? new Set<string>(), subject };
+      return dueReviews(progress ?? [], localToday(), playable).map((r) => r.skillId);
+    }
+    const chapter = getOpenChapter(chapterId);
+    if (!chapter) return [];
+    // Épreuve du chapitre : toutes ses notions, sans celles en maintenance.
+    return skillId === EPREUVE_SKILL ? chapter.skills.map((s) => s.id).filter((id) => !disabled?.has(id)) : [skillId];
+  }, [reviews, progress, chapterId, skillId, disabled, canPlay]);
+  // Les révisions se composent une fois par partie : à la fin, les notions revues ne sont plus
+  // « à revoir » et le bilan doit rester affiché.
+  const [frozen, setFrozen] = useState<{ readonly key: string; readonly skills: readonly string[] }>();
+  const kept = frozen?.key === location.key ? frozen.skills : null;
+  const pending = progress === undefined || disabledPending || (reviews && billingPending);
+  if (reviews && !pending && !kept && composed.length > 0) setFrozen({ key: location.key, skills: composed });
+  return { skills: kept ?? composed, pending };
+}
 
 /**
  * Partie d’Entraînement : 4 questions (5 en calcul de tête) + variantes, correction après chaque
  * réponse. `/partie/entrainement/<chapitre>/<notion | epreuve>`, ou
- * `/partie/entrainement/revisions/<matière>` pour les révisions du jour (moteur adaptatif).
+ * `/partie/entrainement/revisions/<matière | toutes>` pour les révisions du jour (moteur adaptatif).
  */
 export function TrainingPlay({ profile }: { readonly profile: Profile }) {
   const { chapterId = '', skillId = '' } = useParams();
   const reviews = chapterId === REVIEW_CHAPTER;
-  const chapter = getChapter(chapterId);
-  const { data: disabled, isPending: disabledPending } = useDisabledSkills();
+  const chapter = getOpenChapter(chapterId);
   const { data: progress, isPending } = useSkills(profile.id);
   const location = useLocation();
-  const exitTo = reviews
-    ? `/jouer/entrainement/${skillId}`
-    : `/jouer/entrainement/${chapter?.subject ?? 'maths'}/${chapterId}`;
+  // Révisions : retour à la matière demandée, ou à l'écran Entraînement (toutes matières).
+  const reviewsExit = skillId === ALL_SUBJECTS ? '/jouer/entrainement' : `/jouer/entrainement/${skillId}`;
+  const exitTo = reviews ? reviewsExit : `/jouer/entrainement/${chapter?.subject ?? 'maths'}/${chapterId}`;
   const { left } = useGameExit(exitTo);
-  const skills = useMemo(() => {
-    if (reviews) {
-      // Révisions du jour de la matière (notions déjà étudiées, dues ou fragiles).
-      const states = (progress ?? []).filter((p) => getChapterOfSkill(p.skillId)?.subject === skillId);
-      const lastPracticed = new Map(states.map((p) => [p.skillId, p.lastPracticed]));
-      return recommendedReviews(states, localToday(), { lastPracticed })
-        .map((r) => r.skillId)
-        .filter((id) => !disabled?.has(id));
-    }
-    if (!chapter) return [];
-    // Épreuve du chapitre : toutes ses notions, sans celles en maintenance.
-    return skillId === EPREUVE_SKILL ? chapter.skills.map((s) => s.id).filter((id) => !disabled?.has(id)) : [skillId];
-  }, [reviews, progress, chapter, skillId, disabled]);
+  const { skills, pending } = useSeriesSkills(chapterId, skillId, progress);
   // Partie déjà quittée, revenue par « précédent » : on ne la relance pas (redirection en cours).
   if (left) return null;
   // La série se compose une fois la progression et les notions en maintenance connues.
-  if (isPending || !progress || disabledPending) return <ScreenSkeleton />;
+  if (isPending || !progress || pending) return <ScreenSkeleton />;
   const valid = reviews
     ? skills.length > 0
     : chapter !== undefined && skills.length > 0 && skills.every((id) => chapter.skills.some((s) => s.id === id));
@@ -138,7 +152,10 @@ function Game(setup: TrainingSetup) {
           label="Progression de la série"
           segments={s.training.length}
         />
-        <ResourceCounter icon="icons-resources-xp" value={`+${s.xpTotal} XP`} label={`${s.xpTotal} XP gagnés`} />
+        {/* À l'Épreuve, l'XP ne s'affiche qu'au bilan (il dirait si c'est juste). */}
+        {!s.exam && (
+          <ResourceCounter icon="icons-resources-xp" value={`+${s.xpTotal} XP`} label={`${s.xpTotal} XP gagnés`} />
+        )}
       </header>
 
       {!s.current && (
@@ -152,12 +169,10 @@ function Game(setup: TrainingSetup) {
         screen={s}
         skill={skill}
         gender={profile.gender}
-        epreuve={setup.epreuve === true}
         onPick={act.pick}
         onSubmit={act.submit}
         onNext={act.next}
-        onHelp={act.askHelp}
-        onCloseExplanation={act.closeExplanation}
+        onHint={act.askHint}
         onMemo={() => {
           setMemo(true);
           act.reportConfused();

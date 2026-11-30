@@ -19,7 +19,7 @@ export const HELP_MEDAL_NOTE = 'Avec un indice ou un objet, l’or reste possibl
 /** Confirmation du « ? » : ce que l'indice utilise, et ce qu'il change à la médaille. */
 export function hintWarning(hintItem: boolean, diamondOpen: boolean) {
   const use = hintItem
-    ? 'Ça va utiliser ton objet Indice pour afficher l’indice.'
+    ? 'Ça va utiliser ton objet Indice pour un indice renforcé.'
     : 'Voici un indice. Ton attaque sera juste un peu moins forte.';
   return diamondOpen ? `${use} ${HELP_MEDAL_NOTE}` : use;
 }

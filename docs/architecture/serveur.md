@@ -33,9 +33,26 @@ src/
 | `training`  | parties hors boss, correction serveur, répétition espacée, coffres          |
 | `battles`   | combats de boss (état serveur), boss vaincus, médailles, équipement         |
 | `inventory` | objets possédés, équipement, boutique                                       |
-| `realtime`  | présence, messages prédéfinis, arène, salles à code (socket.io)             |
+| `realtime`  | présence, messages prédéfinis, arène, Duel, salles à code (socket.io)       |
 | `system`    | santé, disponibilité, métriques, réseau local, présence                     |
 | `telemetry` | erreurs remontées par le navigateur                                         |
+
+## Duel à distance (temps réel)
+
+Dans `modules/realtime` ([ADR 0040](../adr/0040-duel-et-quiz-tv.md)) ; règles pures dans
+`@epicademie/engine` (`shootout.ts`), contrat dans `packages/shared/src/duel.ts`.
+
+- `duel.ts` : défi d'un joueur lié, en ligne et libre ; questions de chacun (`class-pool.ts`, sa
+  classe, sa famille), correction et minuteurs côté serveur, reconnexion, revanche. Rien n'est
+  écrit en base ;
+- `duel-view.ts` : état en mémoire et vue de chaque joueur (jamais la question ni le bilan de
+  l'autre) ;
+- un joueur n'est occupé que par un mode à la fois : démarrer un duel fait quitter les salons
+  d'arène ; une partie d'arène annule les invitations en duel ;
+- seul l'invité reçoit `duel:invite`, seul l'auteur du défi voit la vue `lobby` ;
+- une revanche ferme le duel (`duel:closed`) puis en ouvre un nouveau ;
+- après plus de 30 s de coupure, le serveur n'envoie plus rien au joueur : le client efface son
+  duel à la reconnexion et n'affiche que l'état reçu.
 
 ## Salles à code (temps réel)
 
@@ -103,3 +120,11 @@ l'équipe, sans compte de jeu, dont le rôle a la `permission` de la route (modu
 qui désigne un profil, une partie ou un combat appelle d'abord `owns.profile()` / `owns.game()`
 (module `accounts`) : 404 si la donnée n'est pas à la famille connectée. Voir
 [ADR 0012](../adr/0012-comptes-familiaux.md).
+
+## Récompenses des duels (arène)
+
+À la fin d'une partie, `modules/realtime/arena.ts` désigne les participants (au moins une réponse,
+sans abandon) ; `modules/duel-rewards` crédite à chacun, dans une transaction, la même XP et, au
+premier duel du jour, un coffre, dans la limite quotidienne comptée par `duel_daily_rewards` (clé
+primaire profil + jour ; au-delà : XP 0), puis le joueur
+reçoit `arena:reward`. Barème : `ECONOMY.duel` ([ADR 0019](../adr/0019-economie.md)).

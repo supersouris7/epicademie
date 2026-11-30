@@ -15,6 +15,14 @@ import { algorithmes } from './algorithmes.ts';
 import { chaineEnergie } from './chaine-energie.ts';
 import { chimieSecurite } from './chimie-6e.ts';
 import { circuitElectrique } from './circuit-6e.ts';
+import { conditionsVie } from './conditions-vie-6e.ts';
+import { rechauffement } from './rechauffement-6e.ts';
+import { reponsesClimat } from './reponses-climat-6e.ts';
+import { exploitationRessources } from './ressources-6e.ts';
+import { famillesMateriaux } from './familles-materiaux-6e.ts';
+import { besoinFonctionSolution } from './fonctions-objets-6e.ts';
+import { representerObjet } from './representations-6e.ts';
+import { objetsEnvironnement } from './objets-environnement-6e.ts';
 import { sourcesConversions } from './energie-6e.ts';
 import { typesMouvements } from './types-mouvements-6e.ts';
 import { vitesseUniforme } from './vitesse-6e.ts';
@@ -177,5 +185,21 @@ export const ST_CHAPTERS: readonly Chapter[] = [
     domain: 'svt',
     title: 'Nutrition',
     skills: [productionVegetale, origineMatiere, transformationAliments, microOrganismes],
+  },
+  {
+    id: 'v6-terre',
+    subject: 'sciences',
+    grade: '6e',
+    domain: 'svt',
+    title: 'La planète Terre',
+    skills: [conditionsVie, rechauffement, reponsesClimat, exploitationRessources],
+  },
+  {
+    id: 't6-materiaux-objets',
+    subject: 'sciences',
+    grade: '6e',
+    domain: 'technologie',
+    title: 'Matériaux et objets techniques',
+    skills: [famillesMateriaux, besoinFonctionSolution, representerObjet, objetsEnvironnement],
   },
 ];

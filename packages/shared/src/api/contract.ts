@@ -12,6 +12,8 @@ import { BuySchema, EquipmentSchema, PurchaseSchema } from '../items.ts';
 import {
   AnswerResultSchema,
   AnswerSubmitSchema,
+  HintRequestSchema,
+  HintResultSchema,
   ConfusedSchema,
   FeelingSchema,
   SessionCreatedSchema,
@@ -19,6 +21,7 @@ import {
   SessionSummarySchema,
   ChapterTrophySchema,
   SkillProgressSchema,
+  DefiRecordSchema,
 } from '../play.ts';
 import { HEROES, ProfileCreateSchema, ProfileSchema, ProfileUpdateSchema } from '../profile.ts';
 import {
@@ -629,6 +632,17 @@ export const api = {
     body: AnswerSubmitSchema,
     response: AnswerResultSchema,
   }),
+  takeHint: endpoint({
+    method: 'POST',
+    path: '/sessions/:id/hints',
+    tag: 'entrainement',
+    summary: 'Demande un indice (3 par série d’entraînement, aucun à l’Épreuve du chapitre)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: HintRequestSchema,
+    response: HintResultSchema,
+  }),
   markConfused: endpoint({
     method: 'POST',
     path: '/sessions/:id/confused',
@@ -660,6 +674,17 @@ export const api = {
     status: 200,
     params: IdParamsSchema,
     response: SessionSummarySchema,
+  }),
+
+  defiRecords: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/defi-records',
+    tag: 'entrainement',
+    summary: 'Records personnels du profil aux défis (en points)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: z.array(DefiRecordSchema),
   }),
 
   chapterTrophies: endpoint({

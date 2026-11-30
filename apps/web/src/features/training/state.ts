@@ -1,5 +1,11 @@
 import type { CheckResult, Question, Response } from '@epicademie/content';
-import { recordAnswer, xpForAnswer, type PlannedQuestion, type TrainingState } from '@epicademie/engine';
+import {
+  MAX_HINTS_PER_SERIES,
+  recordAnswer,
+  xpForAnswer,
+  type PlannedQuestion,
+  type TrainingState,
+} from '@epicademie/engine';
 import type { SessionSummary } from '@epicademie/shared';
 import type { HeroLine, HeroMoment } from '../../shared/lib/dialogue.ts';
 import type { SoundName } from '../../shared/lib/sound.ts';
@@ -44,9 +50,6 @@ export interface Retry {
   readonly nonce: number;
 }
 
-/** Aide demandée avant de répondre : jamais une erreur, elle écarte seulement le Diamant. */
-export type Help = 'hint' | 'explanation';
-
 /** Réaction du héros en haut de l'écran ; `nonce` relance l'animation de la bulle. */
 export interface HeroReaction extends HeroLine {
   readonly nonce: number;
@@ -58,8 +61,12 @@ export interface TrainingScreen {
   readonly current: Current | null;
   readonly answered: Answered | null;
   readonly retry: Retry | null;
-  /** Aides demandées pour la question en cours. */
-  readonly help: readonly Help[];
+  /** Épreuve du chapitre : aucune aide ni correction avant la fin. */
+  readonly exam: boolean;
+  /** Indice pris pour la question en cours. */
+  readonly hinted: boolean;
+  /** Indices encore disponibles dans la série. */
+  readonly hintsLeft: number;
   /** Nœud choisi sur une figure (réponse « point »). */
   readonly picked: { readonly x: number; readonly y: number } | null;
   /** Questions à revoir (récapitulatif de fin). */
@@ -74,13 +81,15 @@ export interface TrainingScreen {
   readonly retries: number;
 }
 
-export const initialTrainingScreen = (training: TrainingState, hello: HeroLine): TrainingScreen => ({
+export const initialTrainingScreen = (training: TrainingState, hello: HeroLine, exam = false): TrainingScreen => ({
   training,
   sessionId: null,
   current: null,
   answered: null,
   retry: null,
-  help: [],
+  exam,
+  hinted: false,
+  hintsLeft: MAX_HINTS_PER_SERIES,
   picked: null,
   missed: [],
   streak: 0,
@@ -100,7 +109,8 @@ export type TrainingEvent =
       readonly response: Response;
       readonly durationMs: number;
     }
-  | { readonly type: 'helpAsked'; readonly help: Help }
+  /** Indice accordé par le serveur, avec ce qu'il en reste. */
+  | { readonly type: 'hinted'; readonly remaining: number }
   | { readonly type: 'variantDeclined' }
   | { readonly type: 'picked'; readonly point: { readonly x: number; readonly y: number } | null }
   | { readonly type: 'finishing' }
@@ -110,15 +120,15 @@ export type TrainingEvent =
 /** Un 2e essai n'a pas de sens quand il ne reste qu'une option (Vrai / Faux, < / >…). */
 export const canRetry = (q: Question) => q.answer.kind !== 'choice' || q.answer.options.length > 2;
 
-/** Série de bonnes réponses après cette réponse (inchangée pour un 2e essai, qui ne compte pas). */
-const streakAfter = (s: TrainingScreen, correct: boolean) => (correct ? s.streak + 1 : 0);
+/** Série de bonnes réponses après cette 1re réponse : une réponse avec indice la coupe. */
+const streakAfter = (s: TrainingScreen, correct: boolean) => (correct && !s.hinted ? s.streak + 1 : 0);
 
 /** Son de la réponse : combo toutes les 5 bonnes réponses d'affilée (hors 2e essai). */
 export function answerSound(s: TrainingScreen, correct: boolean): SoundName {
   if (!correct) return 'wrong';
   if (s.retry) return 'correct';
   const streak = streakAfter(s, true);
-  return streak % 5 === 0 ? 'combo' : 'correct';
+  return streak > 0 && streak % 5 === 0 ? 'combo' : 'correct';
 }
 
 /** La réponse est la 1re à cette question (elle compte et part au serveur) ; un 2e essai, non. */
@@ -151,18 +161,23 @@ export function createTrainingReducer(heroSays: (moment: HeroMoment) => HeroLine
       durationMs,
       targetSeconds: current.question.targetSeconds,
       streak,
+      hinted: s.hinted,
     });
-    const reacted = react(s, correct ? (streak >= 3 ? 'streak' : 'correct') : 'wrong');
+    // À l'Épreuve, le héros ne dit pas si c'est juste : la correction vient à la fin.
+    const reacted = s.exam ? s : react(s, correct ? (streak >= 3 ? 'streak' : 'correct') : 'wrong');
     const scored: TrainingScreen = {
       ...reacted,
       streak,
       xpTotal: s.xpTotal + xp,
       missed: correct
         ? s.missed
-        : [...s.missed, { prompt: current.question.prompt, answer: formatAnswer(current.question) }],
+        : [
+            ...s.missed,
+            { prompt: current.question.prompt, answer: formatAnswer(current.question), steps: current.question.steps },
+          ],
       training: recordAnswer(s.training, current.plan, correct),
     };
-    if (!correct && canRetry(current.question)) {
+    if (!correct && !s.exam && canRetry(current.question)) {
       const nonce = s.retries + 1;
       const excluded = response.kind === 'choice' ? response.index : undefined;
       return { ...scored, retry: { why, excluded, nonce }, retries: nonce, picked: null };
@@ -175,16 +190,16 @@ export function createTrainingReducer(heroSays: (moment: HeroMoment) => HeroLine
       case 'started':
         return { ...s, sessionId: e.sessionId };
       case 'drawn': {
-        const drawn = { ...s, current: e.current, answered: null, retry: null, help: [], picked: null };
+        const drawn = { ...s, current: e.current, answered: null, retry: null, hinted: false, picked: null };
         return e.lastOne ? react(drawn, 'lastOne') : drawn;
       }
       case 'answered':
         // Réponse ignorée sans question, ou une fois la correction affichée.
         if (!s.current || s.answered) return s;
         return s.retry ? secondAttempt(s, e.result, e.response) : firstAttempt(s, s.current, e);
-      case 'helpAsked':
-        if (!s.current || s.answered || s.help.includes(e.help)) return s;
-        return { ...s, help: [...s.help, e.help] };
+      case 'hinted':
+        if (!s.current || s.answered) return { ...s, hintsLeft: e.remaining };
+        return { ...s, hinted: true, hintsLeft: e.remaining };
       case 'variantDeclined':
         return { ...s, training: { ...s.training, pendingVariant: null } };
       case 'picked':

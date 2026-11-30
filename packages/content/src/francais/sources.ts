@@ -13,6 +13,13 @@ const conjugaison = (verbe: string): Source => {
   };
 };
 
+/** Pages de conjugaison relevées pour le lot fr-4e-04 (copies d’archive, consultées le 29/11/2026). */
+const conjugaisonF4 = (verbe: string): Source => ({
+  ...conjugaison(verbe),
+  id: `cnrtl-conj-${verbe.normalize('NFD').replace(/\p{M}/gu, '')}`,
+  consultedOn: '2026-11-29',
+});
+
 /** Article de l'Académie (9e édition) relevé pour le lot fr-cm2-09 (`page` : fin de l'adresse). */
 const academieOm2 = (id: string, word: string, page: string): Source => ({
   ...academie(`om2-${id}`, word),
@@ -71,6 +78,20 @@ const tlfiF610 = (id: string, word: string, path: string): Source => ({
 /** Articles relevés pour le lot fr-5e-01 (consultés le 29/11/2026). */
 const CONSULTED_5E = '2026-11-29';
 const academie5e = (id: string, word: string): Source => ({ ...academie(id, word), consultedOn: CONSULTED_5E });
+const tlfi5e = (id: string, word: string, path: string): Source => ({
+  ...tlfi(id, word, path),
+  consultedOn: CONSULTED_5E,
+});
+
+/** Article du Littré, publié par le CNRTL. */
+const littre = (word: string): Source => ({
+  id: `littre-${word}`,
+  title: `Dictionnaire de la langue française (Littré), article « ${word} »`,
+  publisher: 'Émile Littré, publié par le CNRTL',
+  url: `https://www.cnrtl.fr/definition/littre/${word}`,
+  textDate: '1878',
+  consultedOn: CONSULTED_5E,
+});
 
 /** Articles relevés pour les lots fr-5e-03 et fr-5e-04 (consultés le 29/11/2026). */
 const CONSULTED_F5 = '2026-11-29';
@@ -1093,4 +1114,105 @@ export const SOURCES: readonly Source[] = [
     url: 'https://www.cnrtl.fr/definition/academie9/champ%C3%AAtre/adjectif',
   },
   tlfi507('neologisme', 'néologisme', 'n%C3%A9ologisme'),
+  // Lots fr-5e-09 et fr-5e-10 : lire et comprendre, culture littéraire.
+  academie5e('interpreter', 'interpréter'),
+  academie5e('loyaute', 'loyauté'),
+  academie5e('justice', 'justice'),
+  academie5e('courage', 'courage'),
+  academie5e('generosite', 'générosité'),
+  academie5e('honnetete', 'honnêteté'),
+  academie5e('avarice', 'avarice'),
+  academie5e('orgueil', 'orgueil'),
+  academie5e('patience', 'patience'),
+  academie5e('monologue', 'monologue'),
+  academie5e('bravoure', 'bravoure'),
+  academie5e('roman', 'roman'),
+  academie5e('anaphore', 'anaphore'),
+  academie5e('calligramme', 'calligramme'),
+  academie5e('horizon', 'horizon'),
+  academie5e('laquais', 'laquais'),
+  academie5e('ridicule', 'ridicule'),
+  academie5e('caricature', 'caricature'),
+  academie5e('renversement', 'renversement'),
+  academie5e('fabuliste', 'fabuliste'),
+  academie5e('apologue', 'apologue'),
+  academie5e('allegorie', 'allégorie'),
+  tlfi5e('alliteration', 'allitération', 'allit%C3%A9ration'),
+  tlfi5e('tercet', 'tercet', 'tercet'),
+  tlfi5e('sonorite', 'sonorité', 'sonorit%C3%A9'),
+  // Lot fr-4e-01 : la subordination, les fonctions (4e).
+  academie5e('f4-point', 'point'),
+  academie5e('f4-proposition', 'proposition'),
+  academie5e('f4-condition', 'condition'),
+  academie5e('f4-concession', 'concession'),
+  academie5e('f4-alors', 'alors'),
+  tlfi5e('f4-relative', 'relative', 'relative'),
+  // Lots fr-4e-03 et fr-4e-04 : paroles rapportées, registres, temps composés, voix passive.
+  ...[
+    'naître',
+    'servir',
+    'sentir',
+    'cueillir',
+    'tenir',
+    'courir',
+    'savoir',
+    'recevoir',
+    'croire',
+    'attendre',
+    'perdre',
+    'rendre',
+    'apprendre',
+    'comprendre',
+    'mettre',
+    'promettre',
+    'permettre',
+    'asseoir',
+    'inclure',
+    'écrire',
+    'conduire',
+    'construire',
+    'peindre',
+    'craindre',
+    'éteindre',
+    'joindre',
+    'ouvrir',
+    'offrir',
+    'couvrir',
+    'découvrir',
+  ].map(conjugaisonF4),
+  academie5e('passif', 'passif'),
+  academie5e('concordance', 'concordance'),
+  tlfi5e('imparfait', 'imparfait', 'imparfait//1'),
+  tlfi5e('lendemain', 'lendemain', 'lendemain'),
+  tlfi5e('veille', 'veille', 'veille/substantif'),
+  tlfi5e('style', 'style', 'style//0'),
+  // Repasse rp-fr-6e-01 (la phrase simple) : notices étymologiques du « sens ».
+  {
+    id: 'cnrtl-etym-preposition',
+    title: 'Portail lexical, étymologie de « préposition »',
+    publisher: 'CNRTL (CNRS, ATILF)',
+    url: 'https://www.cnrtl.fr/etymologie/pr%C3%A9position',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
+  // Lots fr-4e-05 et fr-4e-06 : modes, valeurs et accords (4e).
+  // « savoir », « tenir », « mettre », « recevoir » et « courir » sont déjà inscrits ci-dessus (fr-4e-04).
+  ...['devoir', 'mourir'].map((v) => ({
+    ...conjugaison(v),
+    consultedOn: CONSULTED_5E,
+  })),
+  tlfi5e('f4-conditionnel', 'conditionnel', 'conditionnel'),
+  tlfi5e('f4-toi', 'toi', 'toi'),
+  academie5e('f4-moi', 'moi'),
+  littre('qui'),
+  littre('moi'),
+  littre('vous'),
+  {
+    id: 'academie-questions-pronominaux',
+    title: 'Questions de langue, « Pronominaux (Verbes, accord du participe passé) »',
+    publisher: 'Académie française',
+    url: 'https://www.academie-francaise.fr/questions-de-langue',
+    textDate: '2026',
+    consultedOn: CONSULTED_5E,
+  },
 ];

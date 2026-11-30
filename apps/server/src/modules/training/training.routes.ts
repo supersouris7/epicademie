@@ -15,6 +15,10 @@ export function trainingRoutes(service: TrainingService, owns: Ownership, billin
       await owns.profile(actor(), params.id);
       return service.skills(params.id);
     });
+    route(app, api.defiRecords, async ({ params, actor }) => {
+      await owns.profile(actor(), params.id);
+      return service.defiRecords(params.id);
+    });
     route(app, api.chapterTrophies, async ({ params, actor }) => {
       await owns.profile(actor(), params.id);
       return service.chapterTrophies(params.id);
@@ -30,6 +34,11 @@ export function trainingRoutes(service: TrainingService, owns: Ownership, billin
       // Révisions et séances ciblées mêlent des chapitres : contrôle notion par notion.
       await billing.requireSkill(actor().familyId, body.skillId);
       return service.answer(params.id, body);
+    });
+    route(app, api.takeHint, async ({ params, body, actor }) => {
+      await owns.game(actor(), params.id);
+      await billing.requireSkill(actor().familyId, body.skillId);
+      return service.hint(params.id, body);
     });
     route(app, api.markConfused, async ({ params, body, actor }) => {
       await owns.game(actor(), params.id);

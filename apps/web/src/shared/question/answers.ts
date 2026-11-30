@@ -1,37 +1,7 @@
-import { fmt, frac, zoneName, type Question, type Response } from '@epicademie/content';
+import { fmt, formatAnswer, zoneName, type Question, type Response } from '@epicademie/content';
 import { accord, type Gender } from '@epicademie/shared';
 
-/** Bonne réponse en texte enrichi (pour la correction). */
-export function formatAnswer(q: Question): string {
-  const a = q.answer;
-  switch (a.kind) {
-    case 'number':
-      return `${fmt(a.value)}${a.unit ? ` ${a.unit === '%' ? '%' : a.unit}` : ''}`;
-    case 'fraction':
-      return frac(a.value);
-    case 'choice':
-      return a.options[a.correct] ?? '';
-    case 'point':
-      return q.figure?.kind === 'grid' && q.figure.axes
-        ? `le point de coordonnées (${fmt(a.x)} ; ${fmt(a.y)}), entouré en vert`
-        : 'le nœud entouré en vert';
-    case 'zone':
-      return `**${zoneName(a.map, a.zone) ?? a.zone}**`;
-    case 'text':
-      return a.accepted[0] ?? '';
-    case 'order':
-      return a.correct.map((i) => a.items[i] ?? '').join(' → ');
-    case 'match':
-      return a.left.map((l, i) => `${l} ↔ ${a.right[a.pairs[i] ?? 0] ?? ''}`).join(' ; ');
-    case 'cloze':
-      return a.parts
-        .map((p, i) => {
-          const b = a.blanks[i];
-          return `${p}${b ? `**${b.mode === 'list' ? (b.options[b.correct] ?? '') : (b.accepted[0] ?? '')}**` : ''}`;
-        })
-        .join('');
-  }
-}
+export { formatAnswer };
 
 /** Réponse donnée par l'élève, en texte enrichi (« Tu as répondu … »). */
 export function formatResponse(q: Question, r: Response): string {
@@ -84,9 +54,9 @@ export function medalMessage(
   if (s.bestAfter >= 6)
     return s.bestBefore >= 6 ? 'Toujours en diamant : bravo !' : `Médaille de diamant ! ${unaidedMessage(gender)} !`;
   if (s.bestAfter === 5)
-    return `${s.bestBefore >= 5 ? 'Toujours en or : bravo !' : 'Médaille d’or : notion réussie !'} Pour le diamant : réussis tout du premier coup, sans indice ni explication !`;
+    return `${s.bestBefore >= 5 ? 'Toujours en or : bravo !' : 'Médaille d’or : notion réussie !'} Pour le diamant : réussis tout du premier coup, sans aucun indice !`;
   if (s.answered < 4) return 'Fais une série complète sur cette notion pour gagner sa médaille.';
-  if (s.bestAfter === 4) return 'Argent : plus qu’une question à réussir pour l’or !';
+  if (s.bestAfter === 4) return 'Argent, bravo ! Pour l’or : réussis tout, avec 1 question aidée au maximum.';
   if (s.bestAfter === 3) return 'Bronze : encore deux questions à réussir pour l’or !';
   return `Pas encore de médaille : réessaie ${when ? `dès ${when}` : 'bientôt'}, ça vient !`;
 }

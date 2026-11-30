@@ -17,9 +17,13 @@ const seq = (...values: number[]) => {
 
 describe('coffres d’équipement', () => {
   it('entraînement : coffre seulement si toute la série est juste (2e essai compris)', () => {
-    for (const solved of [0, 1, 2, 3]) expect(trainingChest({ total: 4, solved, firstTry: 0 }, seq(0.3))).toBeNull();
-    expect(trainingChest({ total: 0, solved: 0, firstTry: 0 }, seq(0.3))).toBeNull();
-    expect(trainingChest({ total: 4, solved: 4, firstTry: 2 }, seq(0.3, 0.5))).not.toBeNull();
+    for (const solved of [0, 1, 2, 3])
+      expect(trainingChest({ total: 4, solved, firstTry: 0, aided: 0 }, seq(0.3))).toBeNull();
+    expect(trainingChest({ total: 0, solved: 0, firstTry: 0, aided: 0 }, seq(0.3))).toBeNull();
+    expect(trainingChest({ total: 4, solved: 4, firstTry: 2, aided: 0 }, seq(0.3, 0.5))).not.toBeNull();
+    // Au plus 1 question aidée par un indice pour gagner le coffre.
+    expect(trainingChest({ total: 4, solved: 4, firstTry: 3, aided: 1 }, seq(0.3, 0.5))).not.toBeNull();
+    expect(trainingChest({ total: 4, solved: 4, firstTry: 2, aided: 2 }, seq(0.3, 0.5))).toBeNull();
   });
 
   it('rareté : commun, rare, épique, légendaire ; le sans-faute du 1er coup améliore le tirage', () => {

@@ -6,7 +6,9 @@ import { playedGrade, type Profile, type SessionSummary, type SubjectId } from '
 import { playSound, setSoundEnabled } from '../../shared/lib/sound.ts';
 import { formatAnswer, formatResponse } from '../../shared/question/answers.ts';
 import { useChapterAccess } from '../parent/index.ts';
+import { defiRecordsKey } from '../../shared/api/queries.ts';
 import { finishSession, startSession, submitAnswer, useDisabledSkills, useSkills } from '../training/index.ts';
+import { useBestScores } from './records.ts';
 import {
   comboOf,
   INITIAL_SCORE,
@@ -16,9 +18,9 @@ import {
   referenceSeconds,
   timeGainMs,
   remainingMs,
-  saveBest,
   scoreAfter,
-  bestScore,
+  forgetLegacyBest,
+  legacyBest,
   type DefiId,
   type DefiScore,
 } from './rules.ts';
@@ -70,11 +72,11 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
   const [flash, setFlash] = useState<Feedback | null>(null);
   const [misses, setMisses] = useState<readonly DefiMiss[]>([]);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
-  const [record, setRecord] = useState(false);
   const [startedAt, setStartedAt] = useState(0);
   const [now, setNow] = useState(0);
   const grade = playedGrade(profile.grade);
   const [previousBest, setPreviousBest] = useState(0);
+  const bestOf = useBestScores(profile);
   const feedbackId = useRef(0);
   const session = useRef<string | null>(null);
   const shownAt = useRef(0);
@@ -94,21 +96,24 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
     shownAt.current = performance.now();
   };
 
-  const finish = async (final: DefiScore) => {
+  const finish = async () => {
     if (!session.current || finishing.current) return;
     finishing.current = true;
     setPhase('finishing');
     await Promise.allSettled(pending.current);
+    let record = false;
     try {
-      setSummary(await finishSession(session.current));
+      const done = await finishSession(session.current);
+      setSummary(done);
+      // Le serveur recompte les points et tient le record.
+      record = done.defi?.record === true;
     } catch {
       notify('Fin de partie non enregistrée (problème de connexion).');
     }
-    const isRecord = saveBest(kind, profile.id, subject, grade, final.points);
-    setRecord(isRecord);
-    playSound(isRecord ? 'victory' : 'finish');
+    playSound(record ? 'victory' : 'finish');
     setPhase('done');
     void qc.invalidateQueries({ queryKey: ['profiles'] });
+    void qc.invalidateQueries({ queryKey: defiRecordsKey(profile.id) });
   };
 
   // Contre-la-montre : l'horloge tourne pendant la partie, et la termine à 60 s.
@@ -120,22 +125,30 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
   const elapsed = phase === 'playing' ? now - startedAt : 0;
   const leftMs = remainingMs(score, elapsed);
   useEffect(() => {
-    if (phase === 'playing' && kind === 'chrono' && isOver(kind, score, elapsed)) void finish(score);
+    if (phase === 'playing' && kind === 'chrono' && isOver(kind, score, elapsed)) void finish();
   });
 
   const start = async () => {
     const first = chapters.find((c) => c.skills.some((s) => pool.includes(s.id)));
     if (!first) return;
     try {
+      // Record resté sur l'appareil : envoyé une fois comme point de départ, puis effacé.
+      const legacy = legacyBest(kind, profile.id, subject, grade);
+      const best = bestOf(kind, subject);
       const { id } = await startSession({
         profileId: profile.id,
         mode: kind,
         subject,
         chapterId: first.id,
         skillId: null,
+        ...(legacy > 0 && { localBest: legacy }),
       });
       session.current = id;
-      setPreviousBest(bestScore(kind, profile.id, subject, grade));
+      setPreviousBest(best);
+      if (legacy > 0) {
+        forgetLegacyBest(kind, profile.id, subject, grade);
+        void qc.invalidateQueries({ queryKey: defiRecordsKey(profile.id) });
+      }
       const t = performance.now();
       setStartedAt(t);
       setNow(t);
@@ -153,6 +166,8 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
       notify('Écris un nombre valide (ex. 3,5 ou −2).');
       return;
     }
+    // Même durée pour l'affichage et pour le serveur, qui recompte les points.
+    const duration = Math.round(performance.now() - shownAt.current);
     pending.current.push(
       submitAnswer(session.current, {
         skillId: question.skillId,
@@ -160,12 +175,10 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
         seed: question.seed,
         variant: false,
         response,
-        durationMs: Math.round(performance.now() - shownAt.current),
+        durationMs: duration,
         attempt: 1,
-        helped: false,
       }).catch(() => undefined),
     );
-    const duration = performance.now() - shownAt.current;
     const gained = result.correct
       ? pointsFor(question.level, question.answer.kind, duration, score.streak + 1, referenceSeconds(question))
       : 0;
@@ -198,7 +211,7 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
     }
     window.setTimeout(() => {
       setFlash(null);
-      if (isOver(kind, next, performance.now() - startedAt)) void finish(next);
+      if (isOver(kind, next, performance.now() - startedAt)) void finish();
       else draw(next.correct);
     }, FEEDBACK_MS);
   };
@@ -209,7 +222,7 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
     question,
     flash,
     summary,
-    record,
+    best: bestOf(kind, subject),
     available: pool.length > 0,
     loading,
     misses,
@@ -218,6 +231,6 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
     secondsLeft: Math.ceil(leftMs / 1000),
     start,
     submit,
-    stop: () => void finish(score),
+    stop: () => void finish(),
   };
 }

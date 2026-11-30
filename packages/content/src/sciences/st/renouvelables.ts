@@ -32,6 +32,14 @@ const pourquoi = (x: Ressource) => {
   return x.nom === 'le bois' ? POURQUOI_BOIS : POURQUOI_OUI;
 };
 const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Nom écrit dans un énoncé : le bois n’est renouvelable qu’à une condition, toujours dite. */
+const enonce = (x: Ressource) => (x.nom === 'le bois' ? 'le bois d’une forêt gérée de façon durable' : x.nom);
+/** Bulle d’explication : la famille de la ressource, en une phrase courte. */
+const observe = (x: Ressource) => {
+  if (!x.renouvelable) return `Observe ${x.nom} : c’est un combustible fossile.`;
+  if (x.nom === 'le bois') return 'Observe le bois : renouvelable si la forêt est gérée de façon durable.';
+  return `Observe ${x.nom} : cette ressource est jugée inépuisable.`;
+};
 /** Le charbon et la houille désignent la même famille : jamais les deux dans une même question. */
 const deuxFossiles = (rng: Rng): Ressource[] => [rng.pick([NON[0], NON[2]]), NON[1]];
 
@@ -50,9 +58,9 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     traps: tr,
     hint: 'Demande-toi : peut-on en manquer un jour, à force de l’utiliser ?',
     steps: [
-      'Renouvelable : on la considère comme inépuisable à l’échelle d’une vie humaine.',
-      pourquoi(bon),
-      `Réponse : **${bon.nom}**.`,
+      'Retiens : renouvelable veut dire inépuisable à l’échelle d’une vie.',
+      observe(bon),
+      `Choisis **${bon.nom}**.`,
     ],
     targetSeconds: 20,
   };
@@ -67,7 +75,7 @@ const RAISONS = [
       ['il ne sert qu’à une seule personne', 'Le nombre d’utilisateurs ne rend pas une ressource renouvelable.'],
       ['ses stocks diminuent sous la terre', 'Des stocks qui diminuent, c’est le cas des énergies fossiles.'],
     ],
-    why: 'Une ressource est renouvelable quand on la considère comme inépuisable à l’échelle d’une vie humaine.',
+    why: 'renouvelable veut dire inépuisable à l’échelle d’une vie humaine.',
   },
   {
     q: 'Pourquoi dit-on que le pétrole n’est pas renouvelable ?',
@@ -80,7 +88,7 @@ const RAISONS = [
         'Le pétrole ne revient pas chaque jour : ses stocks diminuent.',
       ],
     ],
-    why: 'Le pétrole est une énergie fossile : ses stocks diminuent.',
+    why: 'le pétrole est fossile, donc ses stocks diminuent.',
   },
 ] as const;
 
@@ -91,7 +99,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     const { answer, traps: tr } = choice(
       rng,
       bon.nom,
-      autres.map((f) => ({ label: f.nom, why: `${maj(f.nom)} : ${pourquoi(f)}` })),
+      autres.map((f) => ({ label: f.nom, why: `${maj(f.nom)} ? ${pourquoi(f)}` })),
     );
     return {
       prompt: 'Parmi ces quatre ressources, laquelle est un combustible fossile ?',
@@ -99,9 +107,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       traps: tr,
       hint: 'Un combustible fossile s’est formé sous terre, il y a très longtemps.',
       steps: [
-        'Les combustibles fossiles viennent de matières enfouies dans la terre.',
-        POURQUOI_NON,
-        `C’est **${bon.nom}**.`,
+        'Retiens : un combustible fossile se forme sous terre.',
+        'Cherche la ressource dont les stocks diminuent.',
+        `Choisis **${bon.nom}**.`,
       ],
       targetSeconds: 30,
     };
@@ -110,14 +118,14 @@ const niveau2 = (rng: Rng): QuestionDraft => {
   const { answer, traps: tr } = choice(
     rng,
     x.bon,
-    x.faux.map(([label, erreur]) => ({ label, why: `${erreur} ${x.why}` })),
+    x.faux.map(([label, erreur]) => ({ label, why: `${erreur} Retiens : ${x.why}` })),
   );
   return {
     prompt: x.q,
     answer,
     traps: tr,
     hint: 'La bonne raison parle de la quantité disponible avec le temps.',
-    steps: ['On regarde si la ressource peut manquer à l’échelle d’une vie.', x.why, `Réponse : **${x.bon}**.`],
+    steps: ['Pense à la quantité disponible avec le temps.', `Retiens : ${x.why}`, `Choisis : **${x.bon}**.`],
     targetSeconds: 35,
   };
 };
@@ -128,11 +136,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     const bon = x.renouvelable ? 'oui' : 'non';
     const { answer, traps: tr } = saisie([bon], [[x.renouvelable ? 'non' : 'oui', pourquoi(x)]]);
     return {
-      prompt: `Voici une ressource : ${x.nom}. Est-elle renouvelable ? Réponds par oui ou non.`,
+      prompt: `Voici une ressource : ${enonce(x)}. Est-elle renouvelable ? Réponds par oui ou non.`,
       answer,
       traps: tr,
       hint: 'Pense à ce qui se passe à l’échelle d’une vie humaine.',
-      steps: ['On pense à la quantité disponible avec le temps.', pourquoi(x), `Réponse : **${bon}**.`],
+      steps: ['Demande-toi : la quantité de cette ressource diminue-t-elle ?', observe(x), `Réponds **${bon}**.`],
       targetSeconds: 25,
     };
   }
@@ -141,11 +149,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     [x.renouvelable ? 'fossile' : 'renouvelable', pourquoi(x)],
   ]);
   return {
-    prompt: `Complète avec « renouvelable » ou « fossile » : ${x.nom}, c’est une énergie …`,
+    prompt: `Complète avec « renouvelable » ou « fossile » : ${enonce(x)}, c’est une ressource …`,
     answer,
     traps: tr,
     hint: 'Les énergies fossiles viennent de matières enfouies sous terre.',
-    steps: ['On choisit entre les deux familles.', pourquoi(x), `C’est une énergie **${mot}**.`],
+    steps: ['Cherche d’abord : s’est-elle formée sous terre, il y a longtemps ?', observe(x), `Écris **${mot}**.`],
     targetSeconds: 30,
   };
 };
@@ -166,18 +174,19 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Commence par les deux combustibles fossiles : l’un est une roche, l’autre un liquide.',
       steps: [
-        'Chaque ressource a un indice précis.',
-        'Le charbon est une roche, le pétrole une huile.',
-        'Chaque ressource est reliée à **son** indice.',
+        'Cherche d’abord les deux combustibles fossiles.',
+        'Compare : le charbon est une roche, le pétrole une huile.',
+        'Associe ensuite le vent, les marées et la chaleur.',
+        'Vérifie : **vent → air ; marées → mer ; chaleur → intérieur ; charbon → roche ; pétrole → huile**.',
       ],
       targetSeconds: 60,
     };
   }
   const choix = rng.shuffle([...rng.shuffle(OUI).slice(0, 2), rng.pick(deuxFossiles(rng)), rng.pick(OUI.slice(4))]);
   const uniques = [...new Map(choix.map((c) => [c.nom, c])).values()].sort((a, b) => a.nom.localeCompare(b.nom));
-  const noms = uniques.map((c) => c.nom);
+  const noms = uniques.map(enonce);
   return {
-    prompt: `Classe chaque ressource : ${noms.join(', ')}.`,
+    prompt: `Classe chaque ressource, renouvelable ou non : ${noms.join(', ')}.`,
     answer: {
       kind: 'cloze',
       parts: [...uniques.map((c, i) => `${i === 0 ? '' : ' ; '}${maj(c.nom)} : `), '.'],
@@ -185,9 +194,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     },
     hint: 'Cherche d’abord les combustibles fossiles, formés sous terre. Les autres viennent ensuite.',
     steps: [
-      'Renouvelable : considérée comme inépuisable à l’échelle d’une vie humaine.',
-      'Charbon, houille et pétrole sont des combustibles fossiles : non renouvelables.',
-      `Classement : **${uniques.map((c) => `${c.nom} (${OPTIONS[c.renouvelable ? 0 : 1]})`).join(', ')}**.`,
+      'Cherche d’abord les combustibles fossiles : leurs stocks diminuent.',
+      'Retiens : les fossiles sont non renouvelables.',
+      'Classe les autres ressources comme renouvelables.',
+      `Vérifie : **${uniques.map((c) => `${c.nom} → ${OPTIONS[c.renouvelable ? 0 : 1]}`).join(' ; ')}**.`,
     ],
     targetSeconds: 60,
   };
@@ -199,7 +209,7 @@ const USAGES: Record<string, string> = {
   'une chute d’eau': 'Au barrage, une turbine utilise une chute d’eau.',
   'les marées': 'Au bord de la mer, une usine utilise les marées.',
   'la chaleur de la Terre': 'Un réseau chauffe des maisons avec la chaleur de la Terre.',
-  'le bois': 'Au chalet, un poêle brûle le bois.',
+  'le bois': 'Au chalet, un poêle brûle le bois d’une forêt gérée de façon durable.',
   'le charbon': 'Une ancienne chaudière brûle le charbon.',
   'le pétrole': 'Le bus du village roule avec un carburant tiré du pétrole.',
   'la houille': 'Au musée, une vieille machine à vapeur brûle encore de la houille.',
@@ -226,16 +236,19 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Repère d’abord le combustible fossile, puis compte les autres.',
       steps: [
-        `Le combustible fossile est ${fossile.nom} : il ne compte pas.`,
-        `Les renouvelables : ${renouv.map((x) => x.nom).join(', ')}.`,
-        `Il y en a **${n}**.`,
+        `Repère le combustible fossile : ${fossile.nom}.`,
+        `Compte les autres : ${renouv.map((x) => x.nom).join(', ')}.`,
+        `Écris **${n}**.`,
       ],
       targetSeconds: 55,
     };
   }
   const court = fossile.nom.replace(/^l[ea] /, '');
+  const formes = [court, fossile.nom, `du ${court}`];
+  if (court === 'houille') formes.splice(2, 1, 'de la houille', 'charbon', 'le charbon', 'du charbon');
+  if (court === 'pétrole') formes.push('petrole', 'le petrole');
   const { answer, traps: tr } = saisie(
-    court === 'houille' ? [court, fossile.nom, 'charbon', 'le charbon'] : [court, fossile.nom],
+    formes,
     renouv.flatMap((x) =>
       [x.nom, x.nom.replace(/^(le |la |les |une )/, '')].map((n) => [n, `${maj(x.nom)} : ${pourquoi(x)}`] as const),
     ),
@@ -246,7 +259,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Cherche la ressource formée sous terre, dont les stocks diminuent.',
-    steps: ['On cherche le combustible fossile dans le texte.', POURQUOI_NON, `C’est **${fossile.nom}**.`],
+    steps: [
+      'Lis chaque ligne et repère la ressource utilisée.',
+      'Cherche le combustible fossile : ses stocks diminuent.',
+      `Écris **${fossile.nom}**.`,
+    ],
     targetSeconds: 50,
   };
 };
@@ -257,11 +274,20 @@ export const renouvelables: Skill = {
   id: 'pcm2-renouvelables',
   title: 'Énergies renouvelables ou non',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'En France, la première source d’énergie renouvelable est le chauffage individuel au bois.',
+      source: 'ecologie-biomasse',
+      citation: 'Le chauffage individuel au bois représente la première source d’énergie renouvelable en France',
+    },
+  ],
   lesson: {
     memo: [
-      'Une ressource **renouvelable** est considérée comme inépuisable à l’échelle d’une vie humaine : le Soleil, le vent, les chutes d’eau, les **marées**, la chaleur de la Terre, le bois d’une forêt gérée de façon durable.',
-      'Le charbon et le pétrole sont des combustibles **fossiles** : leurs stocks diminuent. Ils ne sont pas renouvelables.',
+      'Une ressource **renouvelable** est vue comme **inépuisable** à l’échelle d’une vie humaine.',
+      'Exemples : le Soleil, le vent, les chutes d’eau, les **marées** ; la chaleur de la Terre ; le bois d’une forêt gérée de façon durable.',
+      'Le charbon et le pétrole sont **fossiles** : leurs **stocks** diminuent.',
     ],
     source: `${PROGRAMME} : « sensibilisés au caractère renouvelable ou non, à l’échelle temporelle de la vie humaine, des ressources en énergie ». Ministère de la Transition écologique : « alimentées par le soleil, le vent, la chaleur de la terre, les chutes d’eau, les marées » ; « considérées comme inépuisables à l’échelle du temps humain » ; « énergies fossiles […] dont les stocks diminuent » ; « Le chauffage individuel au bois représente la première source d’énergie renouvelable en France » ; bois : « considérée comme renouvelable, dans la mesure où la forêt est gérée de façon durable ». CNRTL : vent, « Déplacement d’air » ; marée, « Mouvement alternatif, périodique et journalier du niveau de la mer ». Ministère, géothermie : « exploitent toutes la chaleur de la croûte terrestre ». Académie française : « La houille, le pétrole sont des combustibles fossiles » ; « Le charbon est une roche fossile » ; « Huile minérale d’origine naturelle, issue de l’accumulation et de la transformation de matière organique » (pétrole).`,
     sources: [

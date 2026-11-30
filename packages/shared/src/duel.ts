@@ -16,12 +16,16 @@ export const DUEL_ROUNDS_TO_WIN = 2;
 export const DUEL_ROUND_SECONDS = 150;
 /** Temps par question ; écoulé : tir dévié. */
 export const DUEL_QUESTION_SECONDS = 30;
+/** Attente après un tir dévié (réponse fausse, « Je ne sais pas », temps écoulé). */
+export const DUEL_MISS_PAUSE_MS = 2500;
 /** Bonnes réponses d'affilée qui donnent un bouclier (un seul à la fois). */
 export const DUEL_SHIELD_STREAK = 3;
 /** Pause entre deux manches. */
 export const DUEL_ROUND_BREAK_SECONDS = 6;
 /** Invitation sans réponse : elle expire. */
 export const DUEL_INVITE_TTL_MS = 60_000;
+/** Délai minimal entre deux invitations d'un même joueur. */
+export const DUEL_INVITE_COOLDOWN_MS = 5000;
 /** « Revanche ? » reste proposée ce temps. */
 export const DUEL_REMATCH_TTL_MS = 60_000;
 

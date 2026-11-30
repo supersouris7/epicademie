@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { generate } from '@epicademie/content';
-import type { ArenaView, OnlinePlayer } from '@epicademie/shared';
+import { chaptersOf, generate } from '@epicademie/content';
+import { SUBJECTS, subjectLabel, type ArenaView, type OnlinePlayer } from '@epicademie/shared';
 import { makeProfile } from '../../testing/fakeApi.ts';
 import { sockets } from '../../testing/fakeSocket.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
@@ -66,6 +66,64 @@ describe('arène', () => {
     expect(await screen.findByRole('button', { name: 'Quitter' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Lancer le combat' }));
     expect(emitted('arena:start')).toHaveLength(1);
+  });
+
+  it('toutes les matières : Anglais montre ses chapitres, le Français est « à venir »', async () => {
+    const { user } = renderApp('/arene');
+    const subjects = await screen.findByRole('radiogroup', { name: 'Matière' });
+    expect(within(subjects).getAllByRole('radio')).toHaveLength(SUBJECTS.length);
+    expect(within(subjects).getByRole('radio', { name: 'Français, à venir' })).toBeDisabled();
+    expect(within(subjects).getByRole('radio', { name: 'Maths' })).toBeChecked();
+    serverSays('presence', [tom]);
+    for (const s of SUBJECTS.filter((x) => x.available)) {
+      await user.click(within(subjects).getByRole('radio', { name: subjectLabel(s.id, '5e') }));
+      const first = chaptersOf(s.id, '5e')[0]!;
+      const chapters = screen.getByRole('radiogroup', { name: 'Chapitre' });
+      expect(within(chapters).getByRole('radio', { name: first.title })).toBeChecked();
+    }
+    await user.click(within(subjects).getByRole('radio', { name: 'Anglais' }));
+    await user.click(within(screen.getByRole('group', { name: 'Adversaires' })).getByRole('checkbox'));
+    await user.click(screen.getByRole('button', { name: 'Envoyer les invitations' }));
+    expect(emitted('arena:create')).toEqual([
+      ['arena:create', { chapterId: chaptersOf('anglais', '5e')[0]!.id, invite: [tom.id] }],
+    ]);
+  });
+
+  it('sans abonnement : les chapitres réservés sont verrouillés, un chapitre gratuit est choisi', async () => {
+    renderApp('/arene', { premium: false });
+    const chapters = await screen.findByRole('radiogroup', { name: 'Chapitre' });
+    await waitFor(() => expect(within(chapters).getAllByText('Abonnement').length).toBeGreaterThan(0));
+    const checked = within(chapters).getByRole('radio', { checked: true });
+    expect(checked).toBeEnabled();
+  });
+
+  it('fin de duel : XP de participation et coffre du jour, puis seulement l’XP', async () => {
+    const { user } = renderApp('/arene');
+    await screen.findByText(/Le chapitre/);
+    serverSays('arena', arena({ phase: 'over', winnerId: tom.id }));
+    expect(screen.queryByText(/XP pour avoir joué/)).toBeNull();
+    serverSays('arena:reward', {
+      arenaId: 'a1',
+      xp: 20,
+      chest: { rarity: 'commun', items: {}, coins: 25, rubies: 0, hero: null },
+    });
+    expect(await screen.findByText('+20 XP pour avoir joué !')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ouvrir le coffre' }));
+    expect(screen.getByText('+25 pièces')).toBeInTheDocument();
+    serverSays('arena:reward', { arenaId: 'a1', xp: 20, chest: null });
+    expect(await screen.findByText(/Coffre du jour déjà ouvert/)).toBeInTheDocument();
+    // Plafond quotidien : message positif, ni « +0 XP » ni coffre.
+    serverSays('arena:reward', { arenaId: 'a1', xp: 0, chest: null });
+    expect(await screen.findByText(/joue pour le plaisir/)).toBeInTheDocument();
+    expect(screen.queryByText(/XP pour avoir joué|Coffre du jour/)).toBeNull();
+  });
+
+  it('égalité : annoncée sans gagnant', async () => {
+    renderApp('/arene');
+    await screen.findByText(/Le chapitre/);
+    serverSays('arena', arena({ phase: 'over', winnerId: null }));
+    expect(await screen.findByRole('heading', { name: 'Égalité !' })).toBeInTheDocument();
+    expect(screen.getByText(/personne ne lâche/)).toBeInTheDocument();
   });
 
   it('partie : à mon tour je réponds, puis la victoire s’affiche', async () => {

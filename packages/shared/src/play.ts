@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ChestSchema } from './items.ts';
 import { MODE_IDS } from './modes.ts';
-import { SubjectInputSchema } from './subjects.ts';
+import { SUBJECT_IDS, SubjectInputSchema } from './subjects.ts';
 
 /** Contrats de l'entraînement (parties hors boss) : création, réponses, bilan, progression. */
 
@@ -30,6 +30,12 @@ export const ResponseSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('unknown') }),
 ]);
 
+/** Borne d'un score de défi (record repris de l'appareil). */
+export const MAX_DEFI_POINTS = 1_000_000;
+
+/** « Chapitre » des séries de révision : leurs notions viennent de plusieurs chapitres, voire matières. */
+export const REVIEW_CHAPTER = 'revisions';
+
 export const SessionCreateSchema = z.object({
   profileId: z.uuid(),
   mode: z.enum(MODE_IDS),
@@ -39,6 +45,11 @@ export const SessionCreateSchema = z.object({
   skillId: ContentIdSchema.nullable(),
   /** Épreuve du chapitre : série mélangée de toutes ses notions (mode entraînement, skillId null). */
   epreuve: z.boolean().optional(),
+  /**
+   * Défis : record resté sur l'appareil, point de départ du record tenu par le serveur (il ne
+   * peut que le relever).
+   */
+  localBest: z.number().int().nonnegative().max(MAX_DEFI_POINTS).optional(),
 });
 export type SessionCreate = z.infer<typeof SessionCreateSchema>;
 
@@ -57,10 +68,20 @@ export const AnswerSubmitSchema = z.object({
    * l'indice (enregistré comme « réussite avec aide », sans XP ; compte pour la médaille d'or).
    */
   attempt: z.union([z.literal(1), z.literal(2)]).default(1),
-  /** L'élève a demandé un indice ou l'explication avant de répondre : jamais une erreur, pas de Diamant. */
-  helped: z.boolean().default(false),
 });
 export type AnswerSubmit = z.infer<typeof AnswerSubmitSchema>;
+
+/** Indice demandé avant de répondre à cette question (compté par le serveur). */
+export const HintRequestSchema = z.object({
+  skillId: ContentIdSchema,
+  level: LevelSchema,
+  seed: z.number().int().nonnegative(),
+});
+export type HintRequest = z.infer<typeof HintRequestSchema>;
+
+/** Indices encore disponibles dans la série. */
+export const HintResultSchema = z.object({ remaining: z.number().int().nonnegative() });
+export type HintResult = z.infer<typeof HintResultSchema>;
 
 export const ConfusedSchema = z.object({ skillId: ContentIdSchema });
 
@@ -128,6 +149,24 @@ export type EpreuveResult = z.infer<typeof EpreuveResultSchema>;
 export const ChapterTrophySchema = z.object({ chapterId: z.string(), obtainedAt: z.iso.datetime() });
 export type ChapterTrophy = z.infer<typeof ChapterTrophySchema>;
 
+/** Record personnel d'un défi (par matière et par classe), tenu par le serveur. */
+export const DefiRecordSchema = z.object({
+  mode: z.enum(['chrono', 'survie']),
+  subject: z.enum(SUBJECT_IDS),
+  grade: z.string(),
+  points: z.number().int().nonnegative(),
+});
+export type DefiRecord = z.infer<typeof DefiRecordSchema>;
+
+/** Issue d'un défi : points comptés par le serveur et record personnel. */
+export const DefiResultSchema = z.object({
+  points: z.number().int().nonnegative(),
+  /** Record avant cette partie (0 : aucun). */
+  previousBest: z.number().int().nonnegative(),
+  record: z.boolean(),
+});
+export type DefiResult = z.infer<typeof DefiResultSchema>;
+
 export const SessionSummarySchema = z.object({
   regular: Tally,
   variants: Tally,
@@ -138,9 +177,14 @@ export const SessionSummarySchema = z.object({
   levelBefore: z.number().int().positive(),
   levelAfter: z.number().int().positive(),
   skills: z.array(SessionSkillSummarySchema).readonly(),
-  /** Coffre d'équipement tiré au hasard (plus probable avec un bon score), ou null. */
+  /**
+   * Coffre d'équipement, ou null : il récompense une progression (nouvelle médaille, nouveau
+   * record de défi, épreuve réussie pour la première fois).
+   */
   chest: ChestSchema.nullable(),
   /** Présent seulement pour une Épreuve du chapitre. */
   epreuve: EpreuveResultSchema.optional(),
+  /** Présent seulement pour un défi (Contre-la-montre, Survie). */
+  defi: DefiResultSchema.optional(),
 });
 export type SessionSummary = z.infer<typeof SessionSummarySchema>;

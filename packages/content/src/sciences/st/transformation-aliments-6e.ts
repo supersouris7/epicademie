@@ -448,11 +448,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   }
   return qcm(rng, {
     prompt: `${rng.pick(['Un gâteau', 'Un biscuit', 'Un cake', 'Un quatre-quarts'])} gonfle avec de la levure chimique. Choisis la phrase juste.`,
-    bon: 'la levure chimique est une substance, pas un être vivant',
+    bon: 'la levure chimique est une poudre, pas un champignon vivant',
     faux: [
       [
         'la levure chimique est un champignon vivant',
-        'La levure chimique dégage un gaz à la chaleur : ce n’est pas un être vivant.',
+        'La levure chimique est une poudre : c’est la levure du boulanger qui est un champignon.',
       ],
       [
         'la levure chimique est la même chose qu’un ferment lactique',
@@ -462,7 +462,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ],
     hint: 'Compare les deux « levures » du boulanger et du pâtissier.',
     pas: [
-      'Retiens : la levure chimique est une substance qui dégage un gaz à la chaleur.',
+      'Retiens : la levure chimique est une poudre qui sert à faire lever la pâte.',
       'Compare : la levure du boulanger, elle, est un champignon vivant.',
     ],
   });
@@ -581,6 +581,7 @@ export const transformationAliments = notion({
     'levain',
     'yaourt',
     'ferments-lactiques',
+    'ferments-vivants',
     'choucroute',
     'saumure',
     'fromage',

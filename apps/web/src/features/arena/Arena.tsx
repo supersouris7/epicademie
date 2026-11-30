@@ -2,7 +2,7 @@ import { RecapScreen } from '../training/index.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { chaptersOf, generate, getAnySkill, getChapter } from '@epicademie/content';
+import { generate, getAnySkill, getChapter } from '@epicademie/content';
 import { eventText, overTitle } from './arenaText.ts';
 import { ARENA_HEARTS, ARENA_MAX_PLAYERS, type ArenaView, type Profile } from '@epicademie/shared';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
@@ -12,20 +12,20 @@ import { ListenButton } from '../../shared/question/ListenButton.tsx';
 import { Figure } from '../../shared/question/figures/Figure.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
-import { GradeTabs } from '../../shared/ui/GradeTabs.tsx';
 import { MathText } from '../../shared/question/MathText.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
 import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { heroSays } from '../../shared/lib/dialogue.ts';
-import { useGradeChoice } from '../../shared/lib/grades.ts';
 import { DOCK_HEIGHT } from '../../shared/question/tools.ts';
 import { AlertSymbol } from '../../shared/ui/game/AlertSymbol.tsx';
 import { GameControls } from '../../shared/ui/game/GameControls.tsx';
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog.tsx';
 import { playSound, setSoundEnabled } from '../../shared/lib/sound.ts';
 import { useRealtime } from '../realtime/index.ts';
+import { ArenaRewardNote } from './ArenaReward.tsx';
+import { ChapterChoice } from './ChapterChoice.tsx';
 
 /**
  * Arène : 2 à 4 joueurs connectés, chacun sur son appareil. À son tour, on répond à une question du
@@ -44,8 +44,6 @@ function ArenaSetup({ profile }: { readonly profile: Profile }) {
   const online = useRealtime((s) => s.online);
   const others = online.filter((p) => p.id !== profile.id && !p.busy);
   const create = useRealtime((s) => s.createArena);
-  const { grade, grades, own, setGrade } = useGradeChoice(profile, 'maths');
-  const chapters = chaptersOf('maths', grade);
   const [chapterId, setChapterId] = useState<string | null>(null);
   const [invite, setInvite] = useState<readonly string[]>(() => {
     const id = params.get('invite');
@@ -53,33 +51,15 @@ function ArenaSetup({ profile }: { readonly profile: Profile }) {
   });
   const toggle = (id: string) =>
     setInvite((l) => (l.includes(id) ? l.filter((x) => x !== id) : l.length < ARENA_MAX_PLAYERS - 1 ? [...l, id] : l));
-  const chosen = chapters.find((c) => c.id === chapterId) ?? chapters[0];
   return (
     <PageShell title="Duels" back="/multi">
       <div className="flex items-center gap-3">
         <Questy mood="angry" size={80} />
         <SpeechBubble>Chacun son tour : bonne réponse, tu attaques ! Le dernier debout gagne.</SpeechBubble>
       </div>
+      <ChapterChoice profile={profile} onChange={setChapterId} />
       <section className="flex flex-col gap-2">
-        <h2 className="font-display text-2xl tracking-wide">1. Le chapitre</h2>
-        <GradeTabs grades={grades} value={grade} own={own} onChange={setGrade} />
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Chapitre">
-          {chapters.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              role="radio"
-              aria-checked={chosen?.id === c.id}
-              onClick={() => setChapterId(c.id)}
-              className={`cartoon cartoon-press px-3 py-2 font-bold ${chosen?.id === c.id ? 'bg-accent gloss text-white' : 'bg-surface'}`}
-            >
-              {c.title}
-            </button>
-          ))}
-        </div>
-      </section>
-      <section className="flex flex-col gap-2">
-        <h2 className="font-display text-2xl tracking-wide">2. Tes adversaires (1 à 3)</h2>
+        <h2 className="font-display text-2xl tracking-wide">3. Tes adversaires (1 à 3)</h2>
         {others.length === 0 && (
           <p className="text-muted font-bold">Personne n’est disponible : attends qu’un ami se connecte.</p>
         )}
@@ -102,8 +82,8 @@ function ArenaSetup({ profile }: { readonly profile: Profile }) {
         size="lg"
         variant="danger"
         icon="icons-navigation-play"
-        disabled={!chosen || invite.length === 0}
-        onClick={() => chosen && create(chosen.id, invite)}
+        disabled={!chapterId || invite.length === 0}
+        onClick={() => chapterId && create(chapterId, invite)}
       >
         Envoyer les invitations
       </GameButton>
@@ -231,7 +211,8 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
 
   if (arena.phase === 'over') {
     const won = arena.winnerId === profile.id;
-    const line = heroSays(profile.hero, won ? 'victory' : 'defeat');
+    // Égalité : ni réplique de victoire ni de défaite.
+    const line = arena.winnerId === null ? null : heroSays(profile.hero, won ? 'victory' : 'defeat');
     if (recap) {
       return (
         <RecapScreen profileId={profile.id} rows={tally}>
@@ -271,8 +252,13 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
             ))}
           </div>
           <div className="w-full max-w-lg text-left">
-            <HeroSays hero={profile.hero} face={line.face} text={line.text} delay={0.3} />
+            {line ? (
+              <HeroSays hero={profile.hero} face={line.face} text={line.text} delay={0.3} />
+            ) : (
+              <SpeechBubble>Bien joué, personne ne lâche ! On remet ça ?</SpeechBubble>
+            )}
           </div>
+          <ArenaRewardNote arenaId={arena.id} />
           <GameButton size="lg" icon="icons-navigation-next" onClick={() => setRecap(true)}>
             Suite
           </GameButton>

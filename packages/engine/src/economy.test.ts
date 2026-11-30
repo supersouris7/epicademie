@@ -71,7 +71,7 @@ function simulate(player: Player, seed: number): Outcome {
       if (correct === SERIES) xp += PERFECT_BONUS;
       o.series++;
       o.coins += coinsForXp(xp);
-      const chest = trainingChest({ total: SERIES, solved, firstTry: correct }, random);
+      const chest = trainingChest({ total: SERIES, solved, firstTry: correct, aided: 0 }, random);
       if (!chest) continue;
       o.chests++;
       o.coins += chest.coins;

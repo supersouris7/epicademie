@@ -216,4 +216,12 @@ export const SOURCES: readonly Source[] = [
     consultedOn: '2026-11-26',
   },
   academie('generatrice', 'génératrice'),
+  // ——— Technologie 4e (lot te-4e-02) ; croquis, schéma, conducteur, isolant : sources de `../st/sources.ts` ———
+  // « diamètre » (academie-diametre) est défini dans `../../francais/sources.ts`.
+  { ...tlfi('graphique', 'graphique', 'graphique'), consultedOn: '2026-11-29' },
+  { ...tlfi('cote', 'cote', 'cote'), consultedOn: '2026-11-29' },
+  { ...tlfi('flexion', 'flexion', 'flexion'), consultedOn: '2026-11-29' },
+  { ...tlfi('torsion', 'torsion', 'torsion'), consultedOn: '2026-11-29' },
+  { ...academie('reglet', 'réglet'), consultedOn: '2026-11-29' },
+  { ...academie('fiabilite', 'fiabilité'), consultedOn: '2026-11-29' },
 ];

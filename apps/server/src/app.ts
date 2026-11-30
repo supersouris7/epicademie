@@ -31,6 +31,7 @@ import { createPedagogyService, pedagogyRoutes } from './modules/pedagogy/index.
 import { billingRoutes, createBillingService, type BillingService } from './modules/billing/index.ts';
 import { createEvaluationService, evaluationRoutes } from './modules/evaluation/index.ts';
 import { createTrainingService, trainingRoutes } from './modules/training/index.ts';
+import { createDuelRewards, type DuelRewards } from './modules/duel-rewards/index.ts';
 import { battlesRoutes, createBattlesService } from './modules/battles/index.ts';
 import { createShopService, inventoryRoutes } from './modules/inventory/index.ts';
 import {
@@ -113,6 +114,7 @@ export interface App {
   /** Résolu quand les e-mails détachés en cours sont partis (tests, arrêt propre). */
   readonly mailIdle: () => Promise<void>;
   readonly billing: BillingService;
+  readonly duelRewards: DuelRewards;
   readonly friends: FriendsService;
 }
 
@@ -168,6 +170,11 @@ export async function buildApp(deps: AppDeps): Promise<App> {
   const rewarded = ({ coins, rubies }: { coins: number; rubies: number }) => {
     metrics.rewards.inc({ currency: 'pieces' }, coins);
     metrics.rewards.inc({ currency: 'rubis' }, rubies);
+  };
+  /** Partie terminée : comptée par mode, avec la monnaie distribuée. */
+  const finished = (kind: string) => (r: Parameters<typeof rewarded>[0]) => {
+    metrics.finishedGames.inc({ kind });
+    rewarded(r);
   };
 
   registerErrorHandling(http, reporter);
@@ -247,29 +254,21 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     clock,
     random,
     timeZone: config.timeZone,
-    onFinished: (r) => {
-      metrics.finishedGames.inc({ kind: 'entrainement' });
-      rewarded(r);
-    },
+    onFinished: finished('entrainement'),
   });
   const evaluation = createEvaluationService({
     db,
     clock,
     random,
     timeZone: config.timeZone,
-    onFinished: (r) => {
-      metrics.finishedGames.inc({ kind: 'evaluation' });
-      rewarded(r);
-    },
+    onFinished: finished('evaluation'),
   });
+  const duelRewards = createDuelRewards({ db, clock, random, onFinished: finished('arene') });
   const battles = createBattlesService({
     db,
     clock,
     random,
-    onFinished: (r) => {
-      metrics.finishedGames.inc({ kind: 'boss' });
-      rewarded(r);
-    },
+    onFinished: finished('boss'),
   });
   const shop = createShopService(db);
   const learning = createLearningService({ db, clock, timeZone: config.timeZone });
@@ -343,6 +342,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     profiles,
     accounts,
     billing,
+    duelRewards,
     friends,
     mailIdle: mailer.idle,
   };

@@ -20,6 +20,7 @@ import {
   skillsKey,
   startSession,
   submitAnswer,
+  takeHint,
 } from './api.ts';
 import { localToday, randomSeed } from '../../shared/lib/dates.ts';
 import { heroSays } from '../../shared/lib/dialogue.ts';
@@ -30,7 +31,6 @@ import {
   createTrainingReducer,
   initialTrainingScreen,
   isFirstAttempt,
-  type Help,
   type TrainingScreen,
 } from './state.ts';
 
@@ -76,6 +76,7 @@ export function useTraining(
         maxLevelOf,
       ),
       heroSays(profile.hero, 'start'),
+      epreuve,
     ),
   );
   // Dernier état affiché, lu par les actions (qui suivent un rendu).
@@ -154,17 +155,21 @@ export function useTraining(
       );
   }, [subject, chapterId, draw, profile.id, skills, epreuve]);
 
+  /** Indice demandé au serveur, pas encore accordé : la réponse attend. */
+  const hinting = useRef(false);
+
   const submit = (response: Response) => {
     const s = latest.current;
     const { current, sessionId } = s;
-    if (!current || s.answered || !sessionId) return;
+    if (!current || s.answered || !sessionId || hinting.current) return;
     const result = check(current.question, response);
     if (result.invalid) {
       notify('Écris un nombre valide (ex. 3,5 ou −2).');
       return;
     }
     const durationMs = Math.round(performance.now() - shownAt.current);
-    playSound(answerSound(s, result.correct));
+    // À l'Épreuve, le son ne dit pas si c'est juste.
+    playSound(epreuve ? 'click' : answerSound(s, result.correct));
     dispatch({ type: 'answered', result, response, durationMs });
     // Le second essai (après l'indice) est aussi enregistré : « réussite avec aide » au suivi.
     const attempt = isFirstAttempt(s) ? 1 : 2;
@@ -178,20 +183,26 @@ export function useTraining(
         response,
         durationMs,
         attempt,
-        helped: s.help.length > 0,
       }).catch(() => notify('Réponse non enregistrée (problème de connexion).')),
     );
   };
 
-  /** Moment où l'explication complète a été ouverte (son temps de lecture ne compte pas). */
-  const explainedAt = useRef<number | null>(null);
-  const askHelp = (help: Help) => {
-    if (help === 'explanation') explainedAt.current = performance.now();
-    dispatch({ type: 'helpAsked', help });
-  };
-  const closeExplanation = () => {
-    if (explainedAt.current !== null) shownAt.current += performance.now() - explainedAt.current;
-    explainedAt.current = null;
+  /** Indice : compté par le serveur, affiché seulement une fois accordé. */
+  const askHint = async () => {
+    const { current, sessionId, answered, retry, hinted, hintsLeft } = latest.current;
+    if (!current || !sessionId || answered || retry || hinted || hintsLeft <= 0 || hinting.current) return;
+    hinting.current = true;
+    const { skillId, level, seed } = current.plan;
+    try {
+      const { remaining } = await takeHint(sessionId, { skillId, level, seed });
+      dispatch({ type: 'hinted', remaining });
+    } catch (err) {
+      notify(
+        err instanceof ApiError && err.status !== 0 ? err.message : 'Indice indisponible (problème de connexion).',
+      );
+    } finally {
+      hinting.current = false;
+    }
   };
 
   /**
@@ -226,6 +237,15 @@ export function useTraining(
     }
   };
 
+  // Épreuve : pas de correction entre les questions, on enchaîne (sans question similaire).
+  const advance = useRef(next);
+  useLayoutEffect(() => {
+    advance.current = next;
+  });
+  useEffect(() => {
+    if (epreuve && state.answered) void advance.current(true);
+  }, [epreuve, state.answered]);
+
   /** « Je n'ai pas compris » : signalé une fois par notion (la notion repassera à revoir). */
   const reportConfused = () => {
     const { current, sessionId } = latest.current;
@@ -240,8 +260,7 @@ export function useTraining(
     state,
     submit,
     next: (skipSimilar?: boolean) => void next(skipSimilar),
-    askHelp,
-    closeExplanation,
+    askHint: () => void askHint(),
     reportConfused,
     pick: (point: { readonly x: number; readonly y: number } | null) => dispatch({ type: 'picked', point }),
   };

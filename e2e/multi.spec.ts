@@ -46,6 +46,10 @@ test('Plusieurs joueurs : connectés, message, profil déjà ouvert refusé, ar�
 
   // Arène : Léa invite Tom ; Tom accepte depuis la notification ; Léa lance.
   await lea.goto(`/arene`);
+  // Un duel d'histoire, de bout en bout : la matière, puis le chapitre.
+  await lea.getByRole('radiogroup', { name: 'Matière' }).getByRole('radio', { name: 'Histoire' }).click();
+  await lea.getByRole('radiogroup', { name: 'Classe' }).getByRole('radio', { name: /^6e/ }).click();
+  await expect(lea.getByRole('radiogroup', { name: 'Chapitre' }).getByRole('radio', { checked: true })).toBeVisible();
   await lea.getByRole('checkbox').first().check();
   await lea.getByRole('button', { name: 'Envoyer les invitations' }).click();
   await tom.getByRole('alert').getByRole('button', { name: 'J’y vais !' }).click();
@@ -81,6 +85,12 @@ test('Plusieurs joueurs : connectés, message, profil déjà ouvert refusé, ar�
   }
   await expect(lea.getByRole('heading', { name: 'Victoire !' })).toBeVisible();
   await expect(tom.getByRole('heading', { name: new RegExp(`Léa${suffix} a gagné`) })).toBeVisible();
+  // Participation : même XP pour les deux, et le coffre du jour à ouvrir.
+  for (const page of [lea, tom]) {
+    await expect(page.getByText('+20 XP pour avoir joué !')).toBeVisible();
+    await page.getByRole('button', { name: 'Ouvrir le coffre' }).click();
+    await page.getByRole('button', { name: 'Continuer' }).click();
+  }
 
   // Rejouer tout de suite : Tom reçoit une nouvelle invitation (la partie finie ne bloque plus).
   await lea.getByRole('button', { name: 'Suite' }).click();

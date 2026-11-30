@@ -6,7 +6,7 @@ import { accord, type Gender, type SessionSummary } from '@epicademie/shared';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { Confetti } from '../../shared/ui/Confetti.tsx';
 import { MedalBadge, RewardBadge } from '../../shared/ui/game/RewardBadge.tsx';
-import { epreuveStep, medal } from '@epicademie/engine';
+import { acquired, epreuveStep, medal, medalImproved } from '@epicademie/engine';
 import { SensNote } from '../../shared/ui/SensNote.tsx';
 import { FeelingQuestion } from './FeelingQuestion.tsx';
 import { QuestyPose } from '../../shared/ui/mascot/QuestyPose.tsx';
@@ -60,7 +60,7 @@ export function Results({
   const { mood, pose, message } = tone(summary, result, gender);
   if (screen === 'recap') {
     return (
-      <RecapScreen profileId={profileId} rows={summary.skills} table={false} missed={missed}>
+      <RecapScreen profileId={profileId} rows={summary.skills} table={false} missed={missed} detailed={epreuve}>
         {summary.variants.answered > 0 && (
           <p className="w-full text-center text-lg font-bold">
             Questions similaires après erreur : {summary.variants.correct}/{summary.variants.answered} réussies.
@@ -208,6 +208,15 @@ function tone(
   return { mood, pose, message };
 }
 
+/** Partie sur des notions déjà acquises, sans nouvelle médaille : un message positif (sinon rien). */
+function masteredMessage(skills: SessionSummary['skills']): string | undefined {
+  const mastered = skills.length > 0 && skills.every((s) => acquired({ best: s.bestBefore }));
+  if (!mastered || skills.some((s) => medalImproved(s.bestBefore, s.bestAfter))) return undefined;
+  return skills.some((s) => medal({ best: s.bestAfter }) === 'or')
+    ? 'Déjà maîtrisé ! Vise le diamant ou essaie une nouvelle notion pour gagner un coffre.'
+    : 'Déjà maîtrisé ! Essaie une nouvelle notion pour gagner un coffre.';
+}
+
 /** Coffre de fin de série ; pour une Épreuve du chapitre, sa validation (ou le « pas encore ») en plus. */
 function ChestOutcome({ summary, chapterTitle }: { summary: SessionSummary; chapterTitle: string | undefined }) {
   const result = summary.epreuve;
@@ -229,7 +238,7 @@ function ChestOutcome({ summary, chapterTitle }: { summary: SessionSummary; chap
             : 'Épreuve réussie ! Ce chapitre était déjà validé : pas de nouveau coffre « chapitre ».'}
         </p>
       )}
-      <ChestReveal chest={summary.chest} />
+      <ChestReveal chest={summary.chest} empty={masteredMessage(summary.skills)} />
     </>
   );
 }

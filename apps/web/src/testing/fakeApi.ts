@@ -8,6 +8,8 @@ import {
   itemRefusal,
   askHint,
   hintRefusal,
+  MAX_HINTS_PER_SERIES,
+  NO_HINT_LEFT,
   levelFromXp,
   type BattleDice,
   type BattleState,
@@ -19,6 +21,7 @@ import {
   type AnyEndpoint,
   type BattleView,
   type BossOverview,
+  type DefiRecord,
   type Inventory,
   type Journey,
   type LearningReport,
@@ -109,6 +112,8 @@ export interface FakeApiOptions {
   readonly disabled?: readonly string[];
   /** Chapitres déjà validés par l'Épreuve du chapitre. */
   readonly trophies?: readonly string[];
+  /** Records des défis tenus par le serveur. */
+  readonly defiRecords?: readonly DefiRecord[];
   /** Résultat d'épreuve renvoyé en fin de partie d'une Épreuve du chapitre. */
   readonly epreuve?: { readonly passed: boolean; readonly weakestSkillId: string | null };
   /** La requête vient de l'opérateur de la page de pilotage (sinon l'administration répond 403). */
@@ -189,6 +194,8 @@ const view = (id: string, b: Battle, inventory: Inventory): BattleView => ({
   turn: b.state.turn,
   shield: b.state.shield,
   hintShown: b.state.hintShown,
+  strongHint: b.state.strongHint,
+  hintsAsked: b.state.hintsAsked,
   weakAttack: b.state.weakAttack,
   itemsUsed: b.state.itemsUsed,
   equipped: b.state.equipped,
@@ -652,6 +659,28 @@ function battleHandlers(ctx: {
   };
 }
 
+/** Lectures de la progression d'un joueur. */
+const progressHandlers = (options: FakeApiOptions): Partial<Record<keyof typeof api, Handler>> => ({
+  listSkills: () => options.skills ?? [],
+  defiRecords: () => options.defiRecords ?? [],
+});
+
+/** Indices d'entraînement du faux serveur : même quota par partie que le vrai. */
+function hintHandlers(): Partial<Record<keyof typeof api, Handler>> {
+  /** Questions aidées, par partie. */
+  const hints = new Map<string, Set<string>>();
+  return {
+    takeHint: ({ params, body }) => {
+      const q = body as { skillId: string; level: Level; seed: number };
+      const id = params.id ?? '';
+      const taken = new Set(hints.get(id)).add(`${q.skillId}:${q.level}:${q.seed}`);
+      if (taken.size > MAX_HINTS_PER_SERIES) throw new FakeError(409, 'CONFLICT', NO_HINT_LEFT);
+      hints.set(id, taken);
+      return { remaining: MAX_HINTS_PER_SERIES - taken.size };
+    },
+  };
+}
+
 export function createFakeApi(options: FakeApiOptions = {}) {
   const profiles = new Map((options.profiles ?? [makeProfile()]).map((p) => [p.id, p]));
   const sessions = new Map<string, { answered: number; correct: number }>();
@@ -708,12 +737,13 @@ export function createFakeApi(options: FakeApiOptions = {}) {
       profiles.delete(profile(params.id).id);
       return null;
     },
-    listSkills: () => options.skills ?? [],
+    ...progressHandlers(options),
     startSession: () => {
       const id = uuid();
       sessions.set(id, { answered: 0, correct: 0 });
       return { id };
     },
+    ...hintHandlers(),
     answerSession: ({ params, body }) => {
       const a = body as { skillId: string; level: Level; seed: number; response: Parameters<typeof check>[1] };
       const result = check(generate(a.skillId, a.level, a.seed), a.response);

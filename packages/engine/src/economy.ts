@@ -28,6 +28,22 @@ export const ECONOMY = {
     bossUpgradeChance: 0.25,
   },
   /**
+   * On récompense la progression (docs/adr/0042) : rejouer ce qui est déjà acquis, sans mieux
+   * faire, rapporte une part seulement de l'XP (et donc des pièces) et aucun coffre.
+   */
+  replayXpFactor: 0.5,
+  /** Défis : XP au plus par partie, bonus de fin compris. */
+  defiXpCap: 100,
+  /**
+   * Duels : la même récompense pour chaque participant, gagnant ou non ; un coffre seulement au
+   * premier duel du jour. Au-delà de `rewardedPerDay` duels dans la journée, on joue sans XP.
+   */
+  duel: { participationXp: 20, dailyChest: 'commun', rewardedPerDay: 5 } as const satisfies {
+    participationXp: number;
+    dailyChest: ChestRarity;
+    rewardedPerDay: number;
+  },
+  /**
    * Arène d'évaluation (docs/adr/0030) : récompenses forfaitaires, jamais liées aux bonnes
    * réponses ni à la vitesse. Origines et Maîtres : 1 fois par année scolaire et matière ;
    * Progression : tous les 14 jours.

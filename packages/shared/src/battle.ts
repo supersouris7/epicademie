@@ -37,6 +37,10 @@ export const BattleViewSchema = z.object({
   turn: int,
   shield: z.boolean(),
   hintShown: z.boolean(),
+  /** Indice renforcé (objet) affiché pour cette question. */
+  strongHint: z.boolean(),
+  /** Indices gratuits déjà demandés dans ce combat. */
+  hintsAsked: int,
   /** Indice demandé sans objet : l'attaque de cette question est un peu moins forte. */
   weakAttack: z.boolean(),
   itemsUsed: int,
@@ -98,7 +102,10 @@ export const BattleSummarySchema = z.object({
   /** Médaille de ce combat (null si défaite) et si elle bat le record du boss. */
   medal: BossMedalSchema.nullable(),
   newBest: z.boolean(),
-  /** Coffre de victoire, de la rareté de la médaille (parfois un cran au-dessus) ; null si défaite. */
+  /**
+   * Coffre de la 1re victoire et de chaque médaille améliorée, de la rareté de la médaille
+   * (parfois un cran au-dessus) ; sinon null.
+   */
   chest: ChestSchema.nullable(),
   /** Notion à renforcer en priorité : l'écran de défaite propose de s'y entraîner. */
   weakSkill: z.string().nullable(),

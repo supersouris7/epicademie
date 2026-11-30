@@ -67,10 +67,10 @@ export const FAITS_NUTRITION_6E: readonly Fait[] = [
     'pain-yaourt',
     'Réaliser une transformation alimentaire (pain ou yaourt par exemple) et identifier son origine biologique (levure ou ferment lactique).',
   ),
-  ac(
+  tl(
     'fermentation',
     'fermentation',
-    "Transformation chimique de substances organiques sous l'action de certaines enzymes.",
+    "Processus catabolique, généralement en l'absence d'oxygène, au cours duquel certains composés organiques sont dégradés sous l'action d'enzymes spécifiques produites par divers micro-organismes.",
   ),
   tl('pasteur', 'fermentation', "Pasteur (...) démontra que la fermentation est toujours le fait d'êtres vivants"),
   tl(
@@ -78,25 +78,26 @@ export const FAITS_NUTRITION_6E: readonly Fait[] = [
     'levure',
     'Champignon unicellulaire apte à la fermentation alcoolique des solutions sucrées, ou à faire lever la pâte du pain.',
   ),
-  ac(
+  tl(
     'levure-chimique',
     'levure',
-    'Levure chimique, substance dégageant du gaz carbonique à la chaleur et qui sert de levain en biscuiterie et en pâtisserie.',
+    'Levure chimique. Poudre dont on se sert en pâtisserie et en panification pour faire lever rapidement la pâte et la rendre très légère',
   ),
-  ac(
+  tl(
     'levain',
     'levain',
-    'Morceau de pâte ayant subi une fermentation et qui, mêlé à la pâte dont on veut faire le pain, les brioches, etc., sert à la faire lever.',
+    "Morceau de la pâte à faire le pain qu'on laisse fermenter et qu'on incorpore à la pâte fraîche pour la faire lever",
   ),
   tl(
     'yaourt',
     'yaourt',
     "Aliment lacté à base de lait de vache ou de brebis, obtenu par l'action de ferments lactiques d'origine bulgare et non égoutté.",
   ),
-  ac(
-    'ferments-lactiques',
+  tl('ferments-lactiques', 'lactique', 'Qui transforme les sucres en acide lactique.'),
+  tl(
+    'ferments-vivants',
     'lactique',
-    'Ferments lactiques, microorganismes qui se trouvent dans le lait non stérilisé et qui, transformant le lactose en acide lactique, provoquent la coagulation de la caséine.',
+    "il [Pasteur] étudie les ferments lactiques et alcooliques, et il y a gagné cette certitude que la fermentation, loin de n'être qu'une vague décomposition consécutive à un « mystérieux ébranlement », constitue un phénomène spécifique, lié à la présence et à l'activité d'un microorganisme vivant",
   ),
   tl('choucroute', 'choucroute', 'Chou émincé ayant fermenté dans une saumure aromatisée'),
   tl('saumure', 'saumure', 'Préparation liquide fortement salée'),
@@ -119,12 +120,12 @@ export const FAITS_NUTRITION_6E: readonly Fait[] = [
   tl(
     'refrigeration',
     'refrigeration',
-    "Opération consistant à abaisser la température (entre 0° et 4° ) d'une denrée, d'un local, afin de permettre la conservation.",
+    "Opération consistant à abaisser la température (entre 0° et 4°) d'une denrée, d'un local, afin de permettre la conservation.",
   ),
   tl(
     'congelateur',
     'congelateur',
-    "Appareil frigorifique permettant d'obtenir des températures inférieures à —20 ° C et de conserver des produits congelés.",
+    "Appareil frigorifique permettant d'obtenir des températures inférieures à −20 °C et de conserver des produits congelés.",
   ),
   ac(
     'pasteurisation',

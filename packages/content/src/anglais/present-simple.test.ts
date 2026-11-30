@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import { skillLevels, type Level, type Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -35,7 +37,7 @@ describe('anglais 6e : le présent simple', () => {
       'a6-present-negation',
       'a6-present-questions',
     ]);
-    expect(skills.map((s) => s.version)).toEqual([1, 2, 1, 1]);
+    expect(skills.map((s) => s.version)).toEqual([2, 3, 2, 2]);
     for (const s of skills) {
       expect(skillLevels(s)).toBe(5);
       expect(s.lesson.sources).toContain('anglais-college-2025');
@@ -81,6 +83,35 @@ describe('anglais 6e : le présent simple', () => {
     }
   });
 
+  it('détecteur : aucune notion ne déclenche d’indice', () => {
+    for (const s of skills) {
+      const report = analyzeSkill(s, ENGLISH_PRESENT_SIMPLE_CHAPTER);
+      expect({ id: s.id, counts: report.counts, words: report.words }).toEqual({ id: s.id, counts: {}, words: [] });
+    }
+  });
+
+  it('explications : 3 ou 4 bulles, la dernière donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const l of LEVELS)
+        for (const q of questions(s.id, l)) {
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+          expect(q.steps.at(-1), q.prompt).toMatch(/\*\*.+\*\*/);
+        }
+  });
+
+  it('sens : un par notion, conforme, appuyé mot pour mot sur un fait cité', () => {
+    for (const s of skills) {
+      expect(s.sens?.length, s.id).toBe(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      for (const x of s.sens ?? [])
+        expect(
+          FAITS.some((f) => f.sourceId === x.source && f.quote === x.citation),
+          s.id,
+        ).toBe(true);
+    }
+  });
+
   it('formes avec he, she, it : -s, -es, -ies et have → has', () => {
     const forms = Object.fromEntries(VERBS.map((v) => [v.base, v.s]));
     expect(forms).toMatchObject({
@@ -110,6 +141,9 @@ describe('anglais 6e : le présent simple', () => {
       const phrase = `I ${v.base}${q.answer.parts[3]}`;
       expect(mine).toContain(phrase);
       expect(other).not.toContain(phrase);
+      // Le complément affiché après « also » ne figure pas dans la liste.
+      const list = q.answer.blanks[1]!;
+      expect(list.mode === 'list' && list.options).not.toContain(q.answer.parts[3]!.trim().replace(/\.$/, ''));
       expect(filled(q)).toBe(true);
     }
     const typed = new Set(questions('a6-present-affirmatif', 5).map((q) => blanks(q)[2]));
@@ -174,19 +208,54 @@ describe('anglais 6e : le présent simple', () => {
       expect(text(ask, t), t).toBe(true);
   });
 
-  it('négation, niveau 5 : les trois trous suivent l’enquête', () => {
+  it('négation, niveau 5 : les trois trous suivent l’enquête, dans un ordre variable', () => {
+    const orders = new Set<string>();
+    const columns = new Set<boolean>();
     for (const q of questions('a6-present-negation', 5)) {
-      const [yes, no, both] = blanks(q);
       if (q.answer.kind !== 'cloze') throw new Error('texte à trous attendu');
-      const a = q.answer.parts[0]!.trim();
-      const row = (verb: string) => lines(q).find((l) => l.startsWith(`${verb} `))!;
-      const first = VERBS.find((v) => v.s === yes)!.base;
-      expect(row(first)).toContain(`${a}: yes`);
-      expect(row(first)).toMatch(/: yes — \w+: no$/);
-      expect(no).toBe(`doesn’t ${first}`);
-      expect(row(both!.replace('don’t ', '')).match(/: no/g)).toHaveLength(2);
+      const { parts } = q.answer;
+      const answers = blanks(q);
+      const order = answers.map((answer, i) => {
+        // Sujet : fin du segment qui précède le trou ; activité : début du segment qui le suit.
+        const subject = parts[i]!.split('. ').at(-1)!.trim();
+        const activity = parts[i + 1]!.split('.')[0]!.trim();
+        const row = lines(q).find((l) => l.includes(` ${activity} — `))!;
+        const v = VERBS.find((x) => row.startsWith(`${x.base} `))!;
+        const names = subject.split(' and ');
+        const said = names.map((n) => new RegExp(`${n}: (yes|no)`).exec(row)![1]);
+        if (names.length === 2) {
+          expect(said).toEqual(['no', 'no']);
+          expect(answer).toBe(`don’t ${v.base}`);
+          return 'deux';
+        }
+        expect(answer).toBe(said[0] === 'yes' ? v.s : `doesn’t ${v.base}`);
+        if (said[0] === 'yes') columns.add(row.indexOf(`${subject}:`) === row.indexOf('— ') + 2);
+        return said[0]!;
+      });
+      expect([...order].sort()).toEqual(['deux', 'no', 'yes']);
+      orders.add(order.join());
       expect(filled(q)).toBe(true);
     }
+    expect(orders.size).toBe(6);
+    expect(columns.size).toBe(2);
+  });
+
+  it('questions à ranger : jamais « phone », dont sujet et complément s’échangent', () => {
+    for (const q of questions('a6-present-questions', 3)) expect(q.prompt).not.toContain('« phone »');
+  });
+
+  it('have got et variantes d’écriture acceptées', () => {
+    const no = find('a6-present-negation', 4, '« Tom has a music lesson');
+    for (const t of ['Tom hasn’t got a music lesson on Mondays.', 'Tom has not got a music lesson on Mondays'])
+      expect(text(no, t), t).toBe(true);
+    const ask = find('a6-present-questions', 4, '« Tom has a music lesson');
+    expect(text(ask, 'Has Tom got a music lesson on Mondays?')).toBe(true);
+    const go = find('a6-present-questions', 4, 'pour demander le lieu : « Tom goes');
+    for (const t of ['Where does Tom go after school?', 'Where does Tom go?']) expect(text(go, t), t).toBe(true);
+    expect(text(go, 'Where does Tom goes?')).toBe(false);
+    const time = find('a6-present-questions', 4, 'pour demander l’heure : « Tom starts');
+    for (const t of ['What time does Tom start school?', 'At what time does Tom start school'])
+      expect(text(time, t), t).toBe(true);
   });
 
   it('questions : avec ou sans « ? » ; mot interrogatif devant do ou does', () => {
@@ -195,8 +264,8 @@ describe('anglais 6e : le présent simple', () => {
     for (const t of [good, `${good}?`, `${good} ?`, good.toLowerCase()]) expect(text(q, t), t).toBe(true);
     expect(text(q, 'Does Lisa tidies the kitchen on Sundays?')).toBe(false);
     expect(text(find('a6-present-questions', 4, '« Tom lives in London'), 'Where does Tom live?')).toBe(true);
-    const time = find('a6-present-questions', 4, '« My parents start work');
-    if (time.prompt.includes('What time')) expect(text(time, 'What time do my parents start work?')).toBe(true);
+    const time = find('a6-present-questions', 4, '« My parents start school');
+    if (time.prompt.includes('What time')) expect(text(time, 'What time do my parents start school?')).toBe(true);
   });
 
   it('questions, niveau 5 : les réponses suivent le message de l’enfant interrogé', () => {

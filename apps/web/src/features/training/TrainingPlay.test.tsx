@@ -87,31 +87,36 @@ describe('partie d’entraînement', () => {
     expect(await screen.findByText(/On s’accroche/)).toBeInTheDocument();
   });
 
-  it('indice et explication à tout moment : sans coût, jamais une erreur', async () => {
+  it('indice : coût annoncé, compteur lu, envoyé au serveur ; pas d’explication avant la réponse', async () => {
     const { user, server } = renderApp(PATH);
     await screen.findByRole('button', { name: ANSWER_KEY });
-    const sentAnswers = () => server.calls.filter((c) => c.path.endsWith('/answers'));
-    // « ? » : l'indice tout de suite, sans confirmation ni réponse envoyée.
+    const hints = () => server.calls.filter((c) => c.path.endsWith('/hints'));
+    expect(screen.queryByRole('button', { name: 'Explique-moi' })).not.toBeInTheDocument();
+    expect(screen.getByText(/moitié moins d’XP, sans bonus/)).toBeInTheDocument();
+    expect(screen.getByText('Indices : 3 restants')).toHaveAttribute('aria-live', 'polite');
+    // « ? » : le coût d'abord, puis l'indice, sans réponse envoyée.
     await user.click(screen.getByRole('button', { name: 'Je ne sais pas : un indice' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Besoin d’aide ?' });
+    expect(dialog).toHaveTextContent('moitié moins d’XP');
+    expect(hints()).toHaveLength(0);
+    await user.click(within(dialog).getByRole('button', { name: 'Oui, aide-moi' }));
     expect(await screen.findByText('Indice :')).toBeInTheDocument();
-    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Explique-moi' }));
-    await user.click(
-      within(screen.getByRole('dialog', { name: 'Explication complète' })).getByRole('button', { name: 'J’essaie' }),
-    );
-    expect(sentAnswers()).toHaveLength(0);
-    expect(screen.queryByText(/erreur/i)).not.toBeInTheDocument();
-    await answer(user, '-1');
-    expect(await screen.findByText(/Essaie encore !/)).toBeInTheDocument();
-    expect(sentAnswers().at(-1)?.body).toMatchObject({ helped: true, attempt: 1 });
+    expect(screen.getByText('Indices : 2 restants')).toBeInTheDocument();
+    expect(hints()).toHaveLength(1);
+    expect(server.calls.some((c) => c.path.endsWith('/answers'))).toBe(false);
   });
 
-  it('Épreuve du chapitre : indice seulement avant la réponse', async () => {
-    const { user } = renderApp('/partie/entrainement/m5-calcul/epreuve');
-    await screen.findByRole('button', { name: ANSWER_KEY });
-    expect(screen.queryByRole('button', { name: 'Explique-moi' })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Un indice' }));
-    expect(await screen.findByText('Indice :')).toBeInTheDocument();
+  it('Épreuve du chapitre : aucune aide, pas de correction entre les questions', async () => {
+    const { user, server } = renderApp('/partie/entrainement/m5-calcul/epreuve');
+    await screen.findByRole('button', { name: 'OK' });
+    expect(screen.getByText(/Pas d’aide pendant l’épreuve/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Un indice' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Je ne sais pas : un indice' })).not.toBeInTheDocument();
+    // Répond (quel que soit le type de question tiré au pavé) : on passe à la suite sans correction.
+    await user.keyboard('-1{Enter}');
+    await waitFor(() => expect(server.calls.filter((c) => c.path.endsWith('/answers'))).toHaveLength(1));
+    expect(screen.queryByText(/Essaie encore/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Explication de Questy' })).not.toBeInTheDocument();
   });
 
   it('serveur injoignable au démarrage : message et retour à l’accueil', async () => {
@@ -181,8 +186,8 @@ describe('partie d’entraînement', () => {
       const ok = await screen.findByRole('button', { name: ANSWER_KEY }, { timeout: 4000 }).catch(() => null);
       if (!ok) continue;
       await answer(user, '-1');
-      if (await screen.findByText(/Essaie encore !/).catch(() => null)) await answer(user, '-1');
-      await waitFor(() => expect(screen.queryByRole('button', { name: ANSWER_KEY })).not.toBeInTheDocument());
+      // Pas de correction : la question suivante (nouveau pavé) arrive toute seule.
+      await waitFor(() => expect(ok).not.toBeInTheDocument());
     }
     expect(finished()).toBe(true);
     // Étape valorisée avant le seuil, avec ce qu'il reste à faire.
@@ -190,6 +195,8 @@ describe('partie d’entraînement', () => {
     expect(screen.getByText(/son coffre est à toi\. Encore \d+ bonnes réponses et tu y es/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Suite' }));
     expect(await screen.findByText(/c’est ta notion à renforcer/)).toBeInTheDocument();
+    // La correction pas à pas vient après l'épreuve.
+    expect(screen.getAllByRole('list', { name: 'Correction pas à pas' }).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /S’entraîner sur cette notion/ })).toBeInTheDocument();
   });
 });

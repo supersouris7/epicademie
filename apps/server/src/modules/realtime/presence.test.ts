@@ -20,6 +20,11 @@ describe('présence : famille et amis', () => {
     expect(p.linked('lea', 'tom')).toBe(true);
     expect(p.linked('lea', 'max')).toBe(false);
     expect(p.linked('zoe', 'tom')).toBe(false);
+    // Vu d'un seul joueur connecté (l'autre peut être coupé).
+    expect(p.reaches('lea', 'absent', 'f1')).toBe(true);
+    expect(p.reaches('lea', 'tom', 'f2')).toBe(true);
+    expect(p.reaches('zoe', 'tom', 'f2')).toBe(false);
+    expect(p.reaches('absent', 'tom', 'f2')).toBe(false);
   });
 
   it('amitié retirée : plus visibles, et la passerelle est prévenue', () => {

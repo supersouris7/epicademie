@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import type { Question, Response, Skill } from '@epicademie/content';
+import { strongHint, type Question, type Response, type Skill } from '@epicademie/content';
 import type { BattleView, ItemId } from '@epicademie/shared';
 import { Figure } from '../../../shared/question/figures/Figure.tsx';
 import { MathText } from '../../../shared/question/MathText.tsx';
@@ -9,7 +9,8 @@ import { DOCK_HEIGHT } from '../../../shared/question/tools.ts';
 import { GameIcon } from '../../../shared/ui/game/GameIcon.tsx';
 import { HELP_MEDAL_NOTE, hintWarning, STAGE_LABEL, type Missed } from './constants.ts';
 import { ItemBar } from './ItemBar.tsx';
-import { itemRefusal } from '@epicademie/engine';
+import { itemRefusal, MAX_BATTLE_HINTS, NO_HINT_LEFT } from '@epicademie/engine';
+import { ITEM_ICONS } from '../../../design/items.ts';
 import { MissedPanel } from './MissedPanel.tsx';
 
 type Point = { readonly x: number; readonly y: number };
@@ -41,7 +42,7 @@ export function BattleQuestion({
   readonly onPick: (point: Point | null) => void;
   readonly onSubmit: (response: Response) => void;
   readonly onUseItem: (item: ItemId) => void;
-  /** Indice sans objet (attaque un peu moins forte). */
+  /** Indice gratuit (3 par combat, attaque un peu moins forte). */
   readonly onAskHint: () => void;
   readonly onMemo: () => void;
   readonly onNext: (battle: BattleView) => void;
@@ -49,9 +50,10 @@ export function BattleQuestion({
   const q = battle.question;
   const hintItem = itemRefusal(battle, 'indice') === null;
   const pointAnswer = question.answer.kind === 'point';
-  const diamondOpen = battle.hearts >= battle.maxHearts;
-  // Un objet Indice équipé s'il en reste (pleine puissance), sinon un indice avec une attaque moins forte.
-  const askHint = () => (hintItem ? onUseItem('indice') : onAskHint());
+  const diamondOpen = isDiamondOpen(battle);
+  const freeHint = !battle.hintShown && hintsLeftIn(battle) > 0;
+  // « ? » : un indice gratuit tant qu'il en reste, sinon l'objet Indice équipé.
+  const askHint = freeHint ? onAskHint : hintItem ? () => onUseItem('indice') : undefined;
   return (
     <AnimatePresence mode="wait">
       <motion.main
@@ -79,32 +81,11 @@ export function BattleQuestion({
           <h1 className="text-2xl leading-snug font-bold sm:text-3xl xl:text-4xl">
             <MathText text={question.prompt} terms />
           </h1>
-          {!battle.hintShown && !missed && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={askHint}
-              className="cartoon cartoon-press bg-surface-2 flex items-center gap-1.5 self-start px-3 py-1.5 text-sm font-bold"
-            >
-              <GameIcon id="icons-navigation-hint" size="xs" />
-              {hintItem ? 'Un indice (objet)' : 'Un indice (attaque un peu moins forte)'}
-            </button>
-          )}
-          {/* Annoncé avant l'aide, tant que le diamant est encore en jeu (aucun cœur perdu). */}
-          {!battle.hintShown && !missed && diamondOpen && (
-            <p className="text-muted text-sm font-bold">{HELP_MEDAL_NOTE}</p>
-          )}
+          {!missed && <HintActions battle={battle} busy={busy} onAskHint={onAskHint} onUseItem={onUseItem} />}
           {battle.weakAttack && (
             <p className="text-muted text-sm font-bold">Avec l’indice, ton attaque sera un peu moins forte.</p>
           )}
-          {battle.hintShown && (
-            <p className="cartoon bg-surface-2 flex items-start gap-2 px-3 py-2 font-bold" role="note">
-              <GameIcon id="icons-navigation-hint" size="xs" />
-              <span>
-                <strong>Indice :</strong> <MathText text={question.hint} />
-              </span>
-            </p>
-          )}
+          {battle.hintShown && <HintText question={question} strong={battle.strongHint} />}
           {question.figure && (
             <Figure
               figure={question.figure}
@@ -134,13 +115,79 @@ export function BattleQuestion({
               skill={skill}
               picked={picked}
               onSubmit={onSubmit}
-              // « ? » : le même indice que le bouton, après confirmation.
+              // Après confirmation de ce que l'indice change.
               onUnknown={battle.hintShown ? undefined : askHint}
-              unknownWarning={hintWarning(hintItem, diamondOpen)}
+              unknownWarning={hintWarning(!freeHint, diamondOpen)}
             />
           )}
         </section>
       </motion.main>
     </AnimatePresence>
+  );
+}
+
+/** Diamant encore en jeu : aucun cœur perdu. */
+const isDiamondOpen = (b: BattleView) => b.hearts >= b.maxHearts;
+
+const HELP_BUTTON =
+  'cartoon cartoon-press bg-surface-2 flex items-center gap-1.5 self-start px-3 py-1.5 text-sm font-bold';
+
+/** Aides proposées : indice gratuit (compté), objet Indice, et ce qu'elles changent à la médaille. */
+function HintActions({
+  battle,
+  busy,
+  onAskHint,
+  onUseItem,
+}: {
+  readonly battle: BattleView;
+  readonly busy: boolean;
+  readonly onAskHint: () => void;
+  readonly onUseItem: (item: ItemId) => void;
+}) {
+  const left = hintsLeftIn(battle);
+  return (
+    <>
+      {!battle.hintShown && (
+        <button
+          type="button"
+          disabled={busy || left === 0}
+          onClick={onAskHint}
+          className={`${HELP_BUTTON} disabled:opacity-45`}
+        >
+          <GameIcon id="icons-navigation-hint" size="xs" />
+          Un indice (attaque un peu moins forte)
+        </button>
+      )}
+      {itemRefusal(battle, 'indice') === null && (
+        <button type="button" disabled={busy} onClick={() => onUseItem('indice')} className={HELP_BUTTON}>
+          <GameIcon id={ITEM_ICONS.indice} size="xs" />
+          Indice renforcé (objet)
+        </button>
+      )}
+      <p className="text-muted text-sm font-bold" aria-live="polite">
+        {left === 0 ? NO_HINT_LEFT : `Indices : ${left} restant${left > 1 ? 's' : ''}`}
+      </p>
+      {/* Annoncé avant l'aide, tant que le diamant est encore en jeu (aucun cœur perdu). */}
+      {!battle.hintShown && isDiamondOpen(battle) && <p className="text-muted text-sm font-bold">{HELP_MEDAL_NOTE}</p>}
+    </>
+  );
+}
+
+const hintsLeftIn = (b: BattleView) => Math.max(0, MAX_BATTLE_HINTS - b.hintsAsked);
+
+/** Indice affiché, complété par l'indice renforcé de l'objet. */
+function HintText({ question, strong }: { readonly question: Question; readonly strong: boolean }) {
+  return (
+    <p className="cartoon bg-surface-2 flex items-start gap-2 px-3 py-2 font-bold" role="note">
+      <GameIcon id="icons-navigation-hint" size="xs" />
+      <span>
+        <strong>Indice :</strong> <MathText text={question.hint} />
+        {strong && (
+          <span className="mt-1 block">
+            <strong>Indice renforcé :</strong> <MathText text={strongHint(question)} />
+          </span>
+        )}
+      </span>
+    </p>
   );
 }
