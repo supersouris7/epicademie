@@ -25,15 +25,6 @@ function useReplies(total: number, pace: { readonly first: number; readonly then
   return { shown, showNext };
 }
 
-/** Garde sa place tant qu'elle n'est pas dite (rien ne bouge), puis joue son entrée. */
-function Reply({ shown, children }: { readonly shown: boolean; readonly children: React.ReactNode }) {
-  return (
-    <div key={String(shown)} style={shown ? undefined : { visibility: 'hidden' }}>
-      {children}
-    </div>
-  );
-}
-
 /**
  * Mise en scène en grand, personnages entiers : entrée en scène (face-à-face boss ↔ héros,
  * vannes aller-retour) ou arrivée du boss après le dernier mob (il se présente, le héros réagit,
@@ -92,7 +83,7 @@ export function BattleIntro({
   const { shown, showNext } = useReplies(replies.length, arrival ? ARRIVAL_AT_MS : FACE_OFF_AT_MS);
   return (
     <div
-      className="relative flex flex-1 flex-col justify-center gap-3"
+      className="relative flex min-h-0 flex-1 flex-col justify-start gap-3"
       data-testid={arrival ? 'boss-arrival' : 'battle-intro'}
     >
       <Shake delay={arrival ? 0.9 : 0} key={arrival ? 'arrival' : 'intro'}>
@@ -111,12 +102,17 @@ export function BattleIntro({
           entranceSeconds={arrival ? 1.8 : 0.9}
         />
       </Shake>
-      {/* Face-à-face (vannes aller-retour) ou arrivée du boss. */}
-      {replies.map((reply, i) => (
-        <Reply key={i} shown={i < shown}>
-          {reply}
-        </Reply>
-      ))}
+      {/*
+        Face-à-face (vannes aller-retour) ou arrivée du boss : scène en haut, répliques dessous dans
+        l'ordre ; sans place (téléphone), les plus anciennes remontent et sortent par le haut
+        (colonne inversée : le débordement part vers le haut, la dernière réplique reste visible).
+      */}
+      <div className="flex min-h-0 flex-1 flex-col-reverse justify-end gap-3 overflow-hidden">
+        {replies
+          .slice(0, shown)
+          .map((reply, i) => <div key={i}>{reply}</div>)
+          .reverse()}
+      </div>
       {(arrival || introStage === 'boss') && <PassZone onPass={shown < replies.length ? showNext : onContinue} />}
     </div>
   );
