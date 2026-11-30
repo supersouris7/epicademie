@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeProfile } from '../../testing/fakeApi.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
+import { passDelay } from '../../testing/passDelay.ts';
 import * as sound from '../../shared/lib/sound.ts';
 import { PersonalRecord } from './DefiPlay.tsx';
 
@@ -9,6 +10,14 @@ import { PersonalRecord } from './DefiPlay.tsx';
 const answer = async (user: ReturnType<typeof renderApp>['user'], digit: string) => {
   await user.click(screen.getByRole('button', { name: new RegExp(`^${digit}$`) }));
   await user.click(screen.getByRole('button', { name: 'OK' }));
+};
+
+/** Sortie d'un défi : Pause, « Quitter le défi », puis confirmation. */
+const quit = async (user: ReturnType<typeof renderApp>['user']) => {
+  await user.click(await screen.findByRole('button', { name: 'Pause' }));
+  await user.click(screen.getByRole('button', { name: 'Quitter le défi' }));
+  await passDelay();
+  await user.click(screen.getByRole('button', { name: 'Quitter le défi' }));
 };
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
@@ -43,8 +52,34 @@ describe('défis', () => {
     // HUD de combat réutilisé : cadre, portrait et jauge segmentée (10 cases) ; record lisible.
     expect(screen.getByRole('progressbar', { name: 'Temps restant' })).toHaveAttribute('aria-valuenow', '100');
     expect(screen.getByText(/^Record \d+$/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Quitter' }));
+    await quit(user);
     expect(await screen.findByRole('heading', { name: /0 points/ })).toBeInTheDocument();
+  });
+
+  it('Pause : le chronomètre et la question sont figés, puis reprennent', async () => {
+    const start = performance.now();
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(start);
+    const { user } = renderApp('/partie/defi/chrono/maths', GOLD);
+    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await user.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(screen.getByRole('main', { hidden: true }).parentElement).toHaveClass('invisible');
+    // 100 s de pause : plus que la durée du défi, qui ne se termine pas.
+    clock.mockReturnValue(start + 100_000);
+    await act(() => new Promise((r) => setTimeout(r, 250)));
+    expect(screen.getByRole('timer', { hidden: true })).toHaveTextContent('⏱ 60 s');
+    await user.click(screen.getByRole('button', { name: 'Reprendre' }));
+    expect(screen.getByRole('main').parentElement).not.toHaveClass('invisible');
+    clock.mockReturnValue(start + 110_000);
+    await waitFor(() => expect(screen.getByRole('timer')).toHaveTextContent('⏱ 50 s'));
+  });
+
+  it('Signalement pendant un défi : le temps est figé le temps de la saisie', async () => {
+    const { user } = renderApp('/partie/defi/chrono/maths', GOLD);
+    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await user.click(screen.getByRole('button', { name: 'Signaler cette question' }));
+    expect(screen.getByRole('main', { hidden: true }).parentElement).toHaveClass('invisible');
+    await user.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(screen.getByRole('main').parentElement).not.toHaveClass('invisible');
   });
 
   it('Survie : trois cœurs au départ', async () => {
@@ -68,7 +103,7 @@ describe('défis', () => {
     expect(await screen.findByText('Calcule 3 × 2.')).toBeInTheDocument();
     await answer(user, '5');
     expect(await screen.findByRole('status')).toHaveTextContent('Oups ! −1 cœur, la série repart');
-    await user.click(screen.getByRole('button', { name: 'Quitter' }));
+    await quit(user);
     await user.click(await screen.findByRole('button', { name: /Questions à revoir \(1\)/ }));
     const list = screen.getByRole('list', { name: 'Questions à revoir' });
     expect(list).toHaveTextContent('Calcule 3 × 2.');
@@ -116,7 +151,7 @@ describe('défis', () => {
   it('fin de défi sans nouveau record : pas de coffre, un mot encourageant', async () => {
     const { user } = renderApp('/partie/defi/survie/maths', GOLD);
     await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
-    await user.click(await screen.findByRole('button', { name: 'Quitter' }));
+    await quit(user);
     expect(await screen.findByText(/Un coffre t’attend quand tu bats ton record/)).toBeInTheDocument();
   });
 

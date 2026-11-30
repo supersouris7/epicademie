@@ -370,7 +370,10 @@ export function HeroSays({
   );
 }
 
-/** Petites répliques pendant le combat, sous le bandeau : le héros à gauche, l'adversaire à droite. */
+/**
+ * Petites répliques pendant le combat, sous le HUD : le héros à gauche, l'adversaire à droite.
+ * Hauteur nulle, et la marge annule l'espacement de la colonne : rien ne bouge à leur arrivée.
+ */
 export function QuipRow({
   hero,
   enemy,
@@ -390,7 +393,11 @@ export function QuipRow({
     return () => window.clearTimeout(t);
   }, [enemy]);
   return (
-    <div className="pointer-events-none relative z-30 -mt-1 flex h-0 justify-between gap-2" aria-live="polite">
+    <div
+      data-quips
+      className="pointer-events-none relative z-30 -mt-3 flex h-0 justify-between gap-2"
+      aria-live="polite"
+    >
       {hero && hidden.hero !== hero.nonce ? (
         <motion.div
           key={`h-${hero.nonce}`}

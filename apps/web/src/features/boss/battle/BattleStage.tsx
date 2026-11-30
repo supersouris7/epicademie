@@ -1,7 +1,6 @@
 import { BATTLE_MOBS, BOSS_LIVES, type HeroId } from '@epicademie/shared';
 import { BattleArena } from '../../../shared/battle/BattleArena.tsx';
 import { BattleBar } from '../../../shared/battle/BattleBar.tsx';
-import { QuipRow } from '../../../shared/battle/BattleScenes.tsx';
 import { GameButton } from '../../../shared/ui/game/GameButton.tsx';
 import { Questy } from '../../../shared/ui/mascot/Questy.tsx';
 import type { BossIdentity } from '../../../design/bosses.ts';
@@ -10,48 +9,43 @@ import { onBoss, type BattleError, type BattleScreen } from './state.ts';
 
 /** Morceaux d'affichage de l'écran de combat (sans état propre). */
 
-interface StageProps {
+export interface StageProps {
   readonly screen: BattleScreen;
   readonly hero: HeroId;
   readonly boss: BossIdentity;
   readonly arena: string;
 }
 
-/** HUD de combat (portraits, barres de vie, VS et manches) et répliques dessous. */
+/** HUD de combat : portraits, barres de vie, VS et manches. */
 export function BattleHud({ screen: s, hero, boss }: StageProps) {
   const battle = s.battle;
   const enemy = currentEnemy(boss, battle);
   const mobsDefeated = Math.min(battle?.mobsDefeated ?? 0, BATTLE_MOBS);
   return (
-    <>
-      <BattleBar
-        // Tablette et ordinateur : boutons sur la ligne du HUD ; téléphone : au-dessus (trop étroit).
-        className="sm:pr-28"
-        hero={hero}
-        face={s.heroFace}
-        hearts={battle?.hearts ?? 3}
-        maxHearts={battle?.maxHearts ?? 3}
-        shield={battle?.shield ?? false}
-        enemyName={enemy?.name ?? boss.name}
-        enemyImage={enemyHead(boss, battle, enemy, { boss: s.bossFace, mob: s.mobFace })}
-        enemyFilter={enemy?.filter}
-        enemyKey={enemy?.key ?? 'boss'}
-        bossLives={battle && onBoss(battle) ? battle.bossLives : null}
-        bossMax={BOSS_LIVES}
-        mobsLeft={BATTLE_MOBS - mobsDefeated}
-        mobsMax={BATTLE_MOBS}
-        shot={s.shot}
-        riposte={s.riposte}
-      />
-      <QuipRow hero={s.heroQuip} enemy={s.enemyQuip} />
-    </>
+    <BattleBar
+      hero={hero}
+      face={s.heroFace}
+      hearts={battle?.hearts ?? 3}
+      maxHearts={battle?.maxHearts ?? 3}
+      shield={battle?.shield ?? false}
+      enemyName={enemy?.name ?? boss.name}
+      enemyImage={enemyHead(boss, battle, enemy, { boss: s.bossFace, mob: s.mobFace })}
+      enemyFilter={enemy?.filter}
+      enemyKey={enemy?.key ?? 'boss'}
+      bossLives={battle && onBoss(battle) ? battle.bossLives : null}
+      bossMax={BOSS_LIVES}
+      mobsLeft={BATTLE_MOBS - mobsDefeated}
+      mobsMax={BATTLE_MOBS}
+      shot={s.shot}
+      riposte={s.riposte}
+    />
   );
 }
 
 /** Les coups se jouent en grand, personnages entiers, au milieu de l'écran (sur tout appareil). */
 export function ActionScene({ screen: s, hero, boss, arena }: StageProps) {
   return (
-    <div className="pointer-events-none fixed inset-0 z-20 mx-auto flex max-w-6xl flex-col justify-center px-3 pt-36 sm:px-4 sm:pt-24">
+    <div className="pointer-events-none fixed inset-0 z-20 mx-auto flex max-w-6xl flex-col justify-center px-3 pt-36 sm:px-4">
       <BattleArena
         hero={hero}
         heroState={s.heroState}

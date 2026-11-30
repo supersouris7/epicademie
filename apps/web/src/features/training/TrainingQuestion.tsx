@@ -9,7 +9,6 @@ import { READ_ALOUD_GRADES } from '../../shared/lib/speech.ts';
 import { MathText } from '../../shared/question/MathText.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
 import { useHelpConfirm } from '../../shared/question/useHelpConfirm.tsx';
-import { ReportButton } from '../../shared/question/ReportButton.tsx';
 import { showInView } from '../../shared/question/showInView.ts';
 import { dockSize, PHONE_PORTRAIT, promptSize, statementSize, toolTabs } from '../../shared/question/tools.ts';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
@@ -63,12 +62,7 @@ export function TrainingQuestion({
           <section
             className={`phone:gap-2 flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto pb-1.5 [&>*]:shrink-0 ${explaining ? `side:max-h-none max-h-[38dvh] flex-none ${promptSize(current.question)}` : statementSize(current.question)}`}
           >
-            <div className="flex items-start gap-2">
-              <div className="min-w-0 flex-1">
-                <QuestionMeta title={skill?.title} variant={current.plan.variant} level={current.plan.level} />
-              </div>
-              <ReportButton question={current.question} />
-            </div>
+            <QuestionMeta title={skill?.title} variant={current.plan.variant} level={current.plan.level} />
             <h1 className="text-2xl leading-snug font-bold sm:text-3xl xl:text-4xl">
               <MathText text={current.question.prompt} terms />
             </h1>

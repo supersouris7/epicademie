@@ -2,7 +2,7 @@ import { RecapScreen } from '../training/index.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { generate, getAnySkill, getChapter } from '@epicademie/content';
+import { generate, getAnySkill, getChapter, type Question } from '@epicademie/content';
 import { eventText, overTitle } from './arenaText.ts';
 import { ARENA_HEARTS, ARENA_MAX_PLAYERS, type ArenaView, type Profile } from '@epicademie/shared';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
@@ -20,8 +20,9 @@ import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { heroSays } from '../../shared/lib/dialogue.ts';
 import { dockSize, statementSize } from '../../shared/question/tools.ts';
 import { AlertSymbol } from '../../shared/ui/game/AlertSymbol.tsx';
-import { GameControls } from '../../shared/ui/game/GameControls.tsx';
-import { ConfirmDialog } from '../../shared/ui/ConfirmDialog.tsx';
+import { GameHud } from '../../shared/ui/game/GameHud.tsx';
+import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
+import { ReportButton } from '../../shared/question/ReportButton.tsx';
 import { playSound, setSoundEnabled } from '../../shared/lib/sound.ts';
 import { useRealtime } from '../realtime/index.ts';
 import { ArenaRewardNote } from './ArenaReward.tsx';
@@ -130,8 +131,7 @@ function ArenaLobby({ profile, arena }: { readonly profile: Profile; readonly ar
   const host = arena.hostId === profile.id;
   const ready = arena.players.filter((p) => p.ready).length;
   return (
-    <PageShell title="Duels · salon" back="/multi" actions={<span aria-hidden className="w-12 shrink-0" />}>
-      <GameControls onQuit={leave} />
+    <PageShell title="Duels · salon" back="/multi">
       <p className="font-display text-xl tracking-wide">{getChapter(arena.chapterId)?.title}</p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {arena.players.map((p) => (
@@ -154,6 +154,9 @@ function ArenaLobby({ profile, arena }: { readonly profile: Profile; readonly ar
             Lancer le combat
           </GameButton>
         )}
+        <GameButton size="lg" variant="surface" icon="icons-navigation-close" onClick={leave}>
+          Quitter le salon
+        </GameButton>
       </div>
     </PageShell>
   );
@@ -186,6 +189,27 @@ function useLifeLossSound(hearts: number, soundOn: boolean) {
   }, [hearts, soundOn]);
 }
 
+/** HUD du duel : les joueurs et leurs cœurs, signalement et Pause. */
+function ArenaHud(p: {
+  readonly arena: ArenaView;
+  readonly me: string;
+  readonly question: Question | null;
+  readonly onPause: () => void;
+}) {
+  return (
+    <GameHud
+      onPause={p.onPause}
+      report={p.question && <ReportButton question={p.question} notice="Le duel continue pendant que tu écris." />}
+    >
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {p.arena.players.map((player) => (
+          <PlayerChip key={player.id} arena={p.arena} id={player.id} me={p.me} />
+        ))}
+      </div>
+    </GameHud>
+  );
+}
+
 function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly arena: ArenaView }) {
   const navigate = useNavigate();
   const answer = useRealtime((s) => s.answerArena);
@@ -195,7 +219,7 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
   const q = arena.question;
   const question = useMemo(() => (q ? generate(q.skillId, q.level, q.seed) : null), [q]);
   const [recap, setRecap] = useState(false);
-  const [confirmQuit, setConfirmQuit] = useState(false);
+  const [menu, setMenu] = useState(false);
   useLifeLossSound(arena.players.find((p) => p.id === profile.id)?.hearts ?? ARENA_HEARTS, profile.soundOn);
   const myTurn = arena.turnId === profile.id;
   const name = (id: string | null) => arena.players.find((p) => p.id === id)?.name ?? '?';
@@ -268,14 +292,8 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
   }
 
   return (
-    <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-3 px-3 pt-16 pb-3 sm:px-4 sm:pt-3">
-      <GameControls onQuit={() => setConfirmQuit(true)} />
-      {/* Tablette et ordinateur : une ligne avec le bouton ; téléphone : bouton au-dessus. */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:pr-14">
-        {arena.players.map((p) => (
-          <PlayerChip key={p.id} arena={arena} id={p.id} me={profile.id} />
-        ))}
-      </div>
+    <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-3 px-3 pt-3 pb-3 sm:px-4">
+      <ArenaHud arena={arena} me={profile.id} question={question} onPause={() => setMenu(true)} />
       {last && (
         <motion.p
           key={arena.turn}
@@ -331,14 +349,12 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
           )}
         </main>
       )}
-      {confirmQuit && (
-        <ConfirmDialog
-          title="Quitter le duel ?"
-          message="Tu abandonnes la partie en cours."
-          confirm="Quitter le duel"
-          cancel="Continuer"
-          onConfirm={leave}
-          onCancel={() => setConfirmQuit(false)}
+      {menu && (
+        <PauseMenu
+          message="Le duel continue pendant la pause. Si tu quittes, tu abandonnes la partie en cours."
+          quit="Quitter le duel"
+          onQuit={leave}
+          onResume={() => setMenu(false)}
         />
       )}
     </div>

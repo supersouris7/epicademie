@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { createFirstProfile, signupFamily } from './family.ts';
+import { quitFromPause } from './hudChecks.ts';
 
 test('Entraînement : série complète de tables, correction, leçon et résultats', async ({ page }) => {
   test.setTimeout(60_000); // série complète : 5 questions + variantes
@@ -18,8 +19,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   // « Surprends-moi » : 2 touches depuis l'accueil, et la partie est lancée.
   await page.getByRole('button', { name: /Surprends-moi/ }).click();
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
-  await page.getByRole('button', { name: 'Quitter' }).click();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Quitter la série' }).click();
+  await quitFromPause(page, 'Quitter la série');
   await page.getByRole('button', { name: /Entraînement/ }).click();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await expect(page.getByRole('heading', { name: /Entraînement · Maths/ })).toBeVisible();
@@ -176,12 +176,11 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
   await expect(page.getByLabel('Ta réponse')).toHaveText('2');
 
   // Pause aux couleurs de l'appli.
-  // Pause : même bouton qu'au combat, menu Reprendre / Quitter.
+  // Pause : même bouton qu'au combat, menu Reprendre / Quitter (confirmé).
   await page.getByRole('button', { name: 'Pause' }).click();
   await expect(page.getByRole('alertdialog', { name: 'Pause' })).toContainText('cette série ne sera pas comptée');
   await page.getByRole('button', { name: 'Reprendre' }).click();
-  await page.getByRole('button', { name: 'Pause' }).click();
-  await page.getByRole('button', { name: 'Quitter la série' }).click();
+  await quitFromPause(page, 'Quitter la série');
   await expect(page).toHaveURL(/\/hub$/);
 
   // Parcours dans l'appli : « précédent » pendant la série demande confirmation ;
@@ -198,8 +197,7 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
   await expect(page.getByRole('alertdialog', { name: 'Pause' })).toBeVisible();
   await page.getByRole('button', { name: 'Reprendre' }).click();
   await expect(page.getByRole('alertdialog', { name: 'Pause' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Pause' }).click();
-  await page.getByRole('button', { name: 'Quitter la série' }).click();
+  await quitFromPause(page, 'Quitter la série');
   await expect(page).toHaveURL(/\/hub$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/jouer\/entrainement\/maths\/m4-relatifs/, { timeout: 10_000 });

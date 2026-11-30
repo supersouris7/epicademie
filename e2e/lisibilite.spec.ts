@@ -128,7 +128,7 @@ test('clavier : toutes les touches, accents compris, sont entières', async ({ p
   for (const key of await keys.all()) await expect(key).toBeInViewport({ ratio: 0.99 });
 });
 
-test('explication après erreur : rien ne déborde, « Le truc à retenir » et « Quitter » entiers', async ({ page }) => {
+test('explication après erreur : rien ne déborde, « Le truc à retenir » et « Pause » entiers', async ({ page }) => {
   await newPlayer(page);
   await openQuestion(page, 'm5-calcul/m5-tables');
   const wrong = async () => {
@@ -140,7 +140,7 @@ test('explication après erreur : rien ne déborde, « Le truc à retenir » et 
   await expect(page.getByText(/Essaie encore !/)).toBeVisible();
   await wrong();
   await expect(page.getByRole('region', { name: 'Explication de Questy' })).toBeVisible();
-  for (const name of ['Le truc à retenir', 'Quitter']) {
+  for (const name of ['Le truc à retenir', 'Pause']) {
     await expect(page.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 });
   }
   await expect.poll(() => horizontalOverflow(page)).toEqual([]);

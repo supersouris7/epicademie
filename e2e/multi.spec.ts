@@ -2,6 +2,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { fmt, generate } from '../packages/content/src/index.ts';
 import type { ArenaView } from '../packages/shared/src/index.ts';
 import { createFirstProfile, loginFamily, signupFamily } from './family.ts';
+import { expectHud } from './hudChecks.ts';
 
 /** Un appareil de la famille : le 1er crée le compte, les suivants s'y connectent. */
 async function newPlayer(browser: Browser, name: string, family: { email?: string }): Promise<Page> {
@@ -56,10 +57,8 @@ test('Plusieurs joueurs : connectés, message, profil déjà ouvert refusé, ar�
   await expect(tom).toHaveURL(/arene/);
   await lea.getByRole('button', { name: 'Lancer le combat' }).click();
   await expect(lea.getByText(/À toi de jouer !|Au tour de/)).toBeVisible();
-  // Duel : « Quitter » en icône, en haut à droite comme dans les autres modes.
-  const quit = (await lea.getByRole('button', { name: 'Quitter', exact: true }).boundingBox())!;
-  expect(quit.width).toBeGreaterThanOrEqual(44);
-  expect(Math.round(quit.y)).toBe(18);
+  // Duel : même HUD que les autres modes (le drapeau arrive avec la question).
+  await expectHud(lea);
 
   // Chacun répond à son tour : Léa juste, Tom faux ; Léa gagne.
   const view = async (page: Page) =>
