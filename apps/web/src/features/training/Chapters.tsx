@@ -1,10 +1,8 @@
 import { motion } from 'motion/react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { chaptersOf } from '@epicademie/content';
-import { gradeInfo, REVIEW_CHAPTER, SUBJECTS, subjectLabel, type Profile } from '@epicademie/shared';
-import { useDisabledSkills, useSkills } from './api.ts';
-import { dueReviews } from './picks.ts';
-import { ReviewButton } from './ReviewButton.tsx';
+import { gradeInfo, SUBJECTS, subjectLabel, type Profile } from '@epicademie/shared';
+import { useSkills } from './api.ts';
 import { GradeTabs } from '../../shared/ui/GradeTabs.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { localToday } from '../../shared/lib/dates.ts';
@@ -28,28 +26,15 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
   const chapters = chaptersOf(subject, grade);
   const { data } = useSkills(profile.id);
   const canPlay = useChapterAccess();
-  const { data: disabled } = useDisabledSkills();
   const [toast, showToast] = useToast(3000);
   if (!info || chapters.length === 0) return <Navigate to="/jouer/entrainement" replace />;
   const states = new Map((data ?? []).map((s) => [s.skillId, s]));
   const today = localToday();
   const suggestion = suggestChapter(chapters, states, today);
   const why = suggestion?.why ?? '';
-  // Révisions du jour de la matière (toutes classes).
-  const reviews = dueReviews([...states.values()], today, {
-    canPlay,
-    disabled: disabled ?? new Set(),
-    subject,
-  });
   return (
     <PageShell title={`Entraînement · ${subjectLabel(info.id, grade)}`} back="/jouer/entrainement">
       <GradeTabs grades={grades} value={grade} own={own} onChange={setGrade} />
-      {reviews.length > 0 && (
-        <ReviewButton
-          count={reviews.length}
-          onClick={() => void navigate(`/partie/entrainement/${REVIEW_CHAPTER}/${subject}`)}
-        />
-      )}
       {suggestion && (
         <button
           type="button"

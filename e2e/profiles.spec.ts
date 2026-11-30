@@ -3,7 +3,7 @@ import { openAnswer } from './answer.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { quitFromPause } from './hudChecks.ts';
 
-test('création d’un profil, hub, thème sombre puis suppression', async ({ page }) => {
+test('création d’un profil, hub, thème sombre puis suppression', async ({ page }, info) => {
   const name = `E2E${Date.now() % 100000}`;
   // Le parent crée le compte familial, puis le 1er profil enfant.
   await signupFamily(page);
@@ -36,6 +36,10 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await expect(page.getByRole('group', { name: 'Mon joueur' })).toContainText(name);
   await expect(page.getByRole('progressbar', { name: /^Niveau 1/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Plein écran' })).toHaveCount(0);
+  // Drapeau de signalement du menu : pas sur téléphone.
+  await expect(page.getByRole('button', { name: 'Signaler un problème sur cet écran' })).toHaveCount(
+    info.project.name === 'smartphone' ? 0 : 1,
+  );
   // Une fille : Lina est proposée par défaut.
   await expect(page.getByRole('button', { name: /Lina.*changer de héros/ })).toBeVisible();
   // Menu « Mon héros » : Alex et Lina débloqués dès le début.
