@@ -5,7 +5,7 @@ import { MATHS_CHAPTERS } from './maths/index.ts';
 import { ANGLAIS_CHAPTERS } from './anglais/index.ts';
 import { ESPAGNOL_CHAPTERS } from './espagnol/index.ts';
 import { PHYSIQUE_CHAPTERS } from './physique/index.ts';
-import { GEOGRAPHIE_CHAPTERS } from './geographie/index.ts';
+import { GEOGRAPHIE_CHAPTERS, GEOGRAPHIE_RETIRED_CHAPTERS } from './geographie/index.ts';
 import { HISTOIRE_CHAPTERS } from './histoire/index.ts';
 import { FRANCAIS_CHAPTERS } from './francais/index.ts';
 import { EMC_CHAPTERS } from './emc/index.ts';
@@ -35,8 +35,15 @@ export const CHAPTERS: readonly Chapter[] = [
   ...withBattle(TECHNO_CHAPTERS),
 ];
 
+/**
+ * Chapitres retirés : absents de toutes les listes (`CHAPTERS`, `chaptersOf`…), mais toujours connus
+ * par leur identifiant pour afficher l'historique et la progression déjà enregistrés.
+ */
+export const RETIRED_CHAPTERS: readonly Chapter[] = withBattle(GEOGRAPHIE_RETIRED_CHAPTERS);
+const KNOWN_CHAPTERS: readonly Chapter[] = [...CHAPTERS, ...RETIRED_CHAPTERS];
+
 const skills = new Map<string, { skill: Skill; chapter: Chapter }>();
-for (const chapter of CHAPTERS) {
+for (const chapter of KNOWN_CHAPTERS) {
   for (const skill of chapter.skills) {
     if (skills.has(skill.id)) throw new Error(`Identifiant de notion en double : ${skill.id}`);
     skills.set(skill.id, { skill, chapter });
@@ -44,7 +51,7 @@ for (const chapter of CHAPTERS) {
 }
 /** Problèmes et pièges des boss : générables, mais hors entraînement et hors répétition espacée. */
 const bossSkills = new Map<string, { skill: Skill; chapter: Chapter }>();
-for (const chapter of CHAPTERS) {
+for (const chapter of KNOWN_CHAPTERS) {
   for (const skill of [...(chapter.boss?.problems ?? []), ...(chapter.boss?.traps ?? [])]) {
     if (skills.has(skill.id) || bossSkills.has(skill.id)) throw new Error(`Identifiant en double : ${skill.id}`);
     bossSkills.set(skill.id, { skill, chapter });
@@ -53,7 +60,9 @@ for (const chapter of CHAPTERS) {
 
 export const getSkill = (id: string) => skills.get(id)?.skill;
 export const getChapterOfSkill = (id: string) => skills.get(id)?.chapter;
-export const getChapter = (id: string) => CHAPTERS.find((c) => c.id === id);
+export const getChapter = (id: string) => KNOWN_CHAPTERS.find((c) => c.id === id);
+/** Chapitre que l'on peut encore jouer (ni inconnu, ni retiré). */
+export const getOpenChapter = (id: string) => CHAPTERS.find((c) => c.id === id);
 /**
  * Parcours « Adulte » (remise à niveau, décision du 20/11/2026 : « pour les adultes pour qui
  * l'école c'est loin ») : une sélection ordonnée de chapitres déjà vérifiés, des bases utiles au
@@ -94,7 +103,7 @@ export const gradesOf = (subject: string): Grade[] => {
   const order: readonly Grade[] = ['cm1', 'cm2', '6e', '5e', '4e', '3e', 'adulte'];
   return order.filter((g) => chaptersOf(subject, g).length > 0);
 };
-export const allSkillIds = () => [...skills.keys()];
+export const allSkillIds = () => [...skills].filter(([, e]) => !e.chapter.retired).map(([id]) => id);
 
 /** Notion d'entraînement ou question de boss (pour l'affichage et la correction). */
 export const getAnySkill = (id: string) => skills.get(id)?.skill ?? bossSkills.get(id)?.skill;
@@ -114,10 +123,11 @@ export const isFreeChapter = (chapterId: string): boolean => {
 };
 
 /** Toutes les notions (entraînement et questions de boss), avec leur chapitre. */
-export const allSkillEntries = () => [
-  ...[...skills.values()].map((e) => ({ ...e, boss: false })),
-  ...[...bossSkills.values()].map((e) => ({ ...e, boss: true })),
-];
+export const allSkillEntries = () =>
+  [
+    ...[...skills.values()].map((e) => ({ ...e, boss: false })),
+    ...[...bossSkills.values()].map((e) => ({ ...e, boss: true })),
+  ].filter((e) => !e.chapter.retired);
 
 /** Chapitres qui ont un combat de boss. */
 export const bossChapters = () => CHAPTERS.filter((c) => c.boss);

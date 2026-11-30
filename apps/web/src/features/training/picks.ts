@@ -32,7 +32,7 @@ export function dueReviews(
   const states = progress.filter((p) => {
     const chapter = getChapterOfSkill(p.skillId);
     const wanted = chapter && (subject ? chapter.subject === subject : OPEN_SUBJECTS.includes(chapter.subject));
-    if (!wanted || disabled.has(p.skillId) || !canPlay(chapter.id)) return false;
+    if (!wanted || chapter.retired || disabled.has(p.skillId) || !canPlay(chapter.id)) return false;
     chapterOf.set(p.skillId, chapter.id);
     return true;
   });

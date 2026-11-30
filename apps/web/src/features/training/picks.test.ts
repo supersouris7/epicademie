@@ -33,6 +33,10 @@ describe('révisions du jour', () => {
     expect(dueReviews(states, TODAY, { ...open, subject: 'maths' }).map((r) => r.skillId)).toEqual([MATHS]);
   });
 
+  it('jamais une notion d’un chapitre retiré du programme', () => {
+    expect(dueReviews([progress('gcm1-logement')], TODAY, open)).toEqual([]);
+  });
+
   it('jamais une notion en maintenance, inconnue ou hors de l’accès', () => {
     expect(dueReviews(states, TODAY, { ...open, disabled: new Set([ENGLISH]) })).toHaveLength(1);
     expect(dueReviews(states, TODAY, { ...open, canPlay: () => false })).toEqual([]);

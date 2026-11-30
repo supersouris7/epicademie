@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CHAPTERS, getSkill, pickSens } from '@epicademie/content';
+import { CHAPTERS, RETIRED_CHAPTERS, getSkill, pickSens } from '@epicademie/content';
 import { acquired, medal, MEDAL_LABELS } from '@epicademie/engine';
 import type { Journey, JourneyPoint, Profile, SkillProgress } from '@epicademie/shared';
 import { useJourney } from './api.ts';
@@ -76,7 +76,7 @@ const SHOWN = 5;
 /** Notions acquises (or ou diamant) : celles maîtrisées sans aide d'abord, puis les dernières travaillées. */
 function KnowHow({ profile, states }: { readonly profile: Profile; readonly states: readonly SkillProgress[] }) {
   const [all, setAll] = useState(false);
-  const known = new Set(CHAPTERS.flatMap((c) => c.skills.map((s) => s.id)));
+  const known = new Set([...CHAPTERS, ...RETIRED_CHAPTERS].flatMap((c) => c.skills.map((s) => s.id)));
   const done = states
     .filter((s) => known.has(s.skillId) && acquired(s))
     .sort((a, b) => b.best - a.best || (b.lastPracticed ?? '').localeCompare(a.lastPracticed ?? ''));

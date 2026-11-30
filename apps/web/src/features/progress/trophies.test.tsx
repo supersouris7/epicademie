@@ -37,6 +37,27 @@ describe('Mes progrès : trophées et badges', () => {
     expect(await within(trophies).findByRole('heading', { name: 'Badges' })).toBeInTheDocument();
   });
 
+  it('historique d’un chapitre retiré du programme : le titre reste affiché', async () => {
+    renderApp('/progres/trophees', {
+      trophies: ['gcm1-se-loger'],
+      setup: (server) => {
+        server.overview.records = [
+          {
+            chapterId: 'gcm1-se-loger',
+            wins: 1,
+            bestHearts: 3,
+            bestMedal: 'or',
+            firstWonAt: '2026-11-19T10:00:00.000Z',
+          },
+        ];
+      },
+    });
+    const bosses = await screen.findByRole('list', { name: 'Boss vaincus' });
+    expect(within(bosses).getByLabelText('Se loger, travailler, avoir des loisirs : médaille Or')).toBeInTheDocument();
+    const list = await screen.findByRole('list', { name: 'Trophées de chapitre' });
+    expect(await within(list).findByLabelText(/Se loger, travailler, avoir des loisirs : obtenu/)).toBeInTheDocument();
+  });
+
   it('aucun boss vaincu : message d’encouragement', async () => {
     renderApp('/progres/trophees');
     const trophies = await screen.findByRole('region', { name: 'Trophées et badges' });

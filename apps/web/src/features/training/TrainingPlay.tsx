@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
-import { getChapter, getSkill } from '@epicademie/content';
+import { getSkill, getOpenChapter } from '@epicademie/content';
 import { regularCount } from '@epicademie/engine';
 import { localToday } from '../../shared/lib/dates.ts';
 import { REVIEW_CHAPTER, type Profile, type SkillProgress } from '@epicademie/shared';
@@ -37,7 +37,7 @@ function useSeriesSkills(chapterId: string, skillId: string, progress: readonly 
       const playable = { canPlay, disabled: disabled ?? new Set<string>(), subject };
       return dueReviews(progress ?? [], localToday(), playable).map((r) => r.skillId);
     }
-    const chapter = getChapter(chapterId);
+    const chapter = getOpenChapter(chapterId);
     if (!chapter) return [];
     // Épreuve du chapitre : toutes ses notions, sans celles en maintenance.
     return skillId === EPREUVE_SKILL ? chapter.skills.map((s) => s.id).filter((id) => !disabled?.has(id)) : [skillId];
@@ -59,7 +59,7 @@ function useSeriesSkills(chapterId: string, skillId: string, progress: readonly 
 export function TrainingPlay({ profile }: { readonly profile: Profile }) {
   const { chapterId = '', skillId = '' } = useParams();
   const reviews = chapterId === REVIEW_CHAPTER;
-  const chapter = getChapter(chapterId);
+  const chapter = getOpenChapter(chapterId);
   const { data: progress, isPending } = useSkills(profile.id);
   const location = useLocation();
   // Révisions : retour à la matière demandée, ou à l'écran Entraînement (toutes matières).

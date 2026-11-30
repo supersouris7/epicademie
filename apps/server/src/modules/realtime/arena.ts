@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { check, generate, getChapter, maxLevelOf, type Level } from '@epicademie/content';
+import { check, generate, getChapter, getOpenChapter, maxLevelOf, type Level } from '@epicademie/content';
 import { duelHandicaps, duelLevel, endArena, playArenaTurn, startArena, type ArenaState } from '@epicademie/engine';
 import {
   ageOn,
@@ -288,7 +288,7 @@ export function createArenas(deps: ArenaDeps) {
 
     create(host: Profile, msg: ArenaCreate): void {
       // Hôte en pleine partie : pas de nouveau salon. Sinon, il quitte son salon ou sa partie finie.
-      if (!getChapter(msg.chapterId) || arenaOf(host.id)?.state) return;
+      if (!getOpenChapter(msg.chapterId) || arenaOf(host.id)?.state) return;
       // Invités : connectés et pas en pleine partie (un salon en attente ou une partie finie ne bloque pas).
       const invite = [...new Set(msg.invite)].filter(
         (id) => id !== host.id && presence.isOnline(id) && !arenaOf(id)?.state,

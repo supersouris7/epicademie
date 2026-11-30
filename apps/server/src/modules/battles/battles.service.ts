@@ -192,6 +192,7 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
     },
 
     async start(profileId: string, chapterId: string): Promise<BattleView> {
+      if (getChapter(chapterId)?.retired) throw badRequest('Ce chapitre n’est plus au programme');
       const p = await livePools(db, chapterId);
       if (!(await profilesRepo(db).exists(profileId))) throw notFound(PROFILE_NOT_FOUND);
       const chapter = getChapter(chapterId);
