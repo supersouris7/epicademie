@@ -36,6 +36,7 @@ import { PROFILE_NOT_FOUND, profilesRepo } from '../profiles/index.ts';
 import { grantChest, inventoryRepo } from '../inventory/index.ts';
 import { trainingRepo } from '../training/index.ts';
 import { disabledSkills } from '../pedagogy/index.ts';
+import type { DeviceCategory } from '../usage/index.ts';
 import { readBattle, storeBattle } from './battle-state.ts';
 import { battlesRepo } from './battles.repo.ts';
 
@@ -186,7 +187,7 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
       });
     },
 
-    async start(profileId: string, chapterId: string): Promise<BattleView> {
+    async start(profileId: string, chapterId: string, device: DeviceCategory | null = null): Promise<BattleView> {
       if (getChapter(chapterId)?.retired) throw badRequest('Ce chapitre n’est plus au programme');
       const p = await livePools(db, chapterId);
       if (!(await profilesRepo(db).exists(profileId))) throw notFound(PROFILE_NOT_FOUND);
@@ -208,6 +209,7 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
         subject: chapter?.subject ?? 'maths',
         chapterId,
         skillId: null,
+        device,
         battle: storeBattle(state),
       });
       return view(id, chapterId, state, await items.read(profileId));

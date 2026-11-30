@@ -7,6 +7,7 @@ import { FamilyFriends } from './FamilyFriends.tsx';
 import { JoinStudent } from './JoinStudent.tsx';
 import { ParentCard, ParentPage } from './ParentShell.tsx';
 import { PinSettings } from './PinSettings.tsx';
+import { UsageStatsSetting } from './UsageStatsSetting.tsx';
 
 const PROFILES = '/parent/profils';
 
@@ -64,12 +65,15 @@ export function ParentProfileEditor() {
   );
 }
 
-/** Rubrique Réglages : code PIN de l'Espace parent. */
+/** Rubrique Réglages : code PIN, statistiques d'usage, suppression du compte. */
 export function ParentSettings() {
   return (
     <ParentPage title="Réglages">
       <ParentCard title="Code PIN parent" id="pin">
         <PinSettings />
+      </ParentCard>
+      <ParentCard title="Statistiques d’usage" id="usages">
+        <UsageStatsSetting />
       </ParentCard>
       <ParentCard title="Supprimer le compte famille" id="suppression">
         <p>Efface définitivement le compte, les profils et toute la progression.</p>

@@ -55,6 +55,7 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0043](0043-aide-par-objet.md)                   | L’aide passe par l’objet Indice                                                               | Acceptée            |
 | [0044](0044-coffres-de-medaille.md)              | Coffres de médaille et Or honnête                                                             | Acceptée            |
 | [0045](0045-clavier-de-l-appareil.md)            | Réponses écrites : clavier de l’appareil et pavé numérique                                    | Essai               |
+| [0046](0046-statistiques-d-usage.md)             | Statistiques d’usage : catégorie d’appareil et agrégats                                       | Acceptée            |
 
 ## Modèle
 

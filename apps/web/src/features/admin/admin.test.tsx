@@ -231,14 +231,14 @@ describe('pilotage', () => {
     expect(screen.getAllByLabelText('Signalement Tables de multiplication')).toHaveLength(2);
   });
 
-  it('six rubriques ; « Technique » réunit les outils et les erreurs ont un libellé français', async () => {
+  it('sept rubriques ; « Technique » réunit les outils et les erreurs ont un libellé français', async () => {
     const { user } = renderAdmin({ admin: true });
     const nav = await screen.findByRole('navigation', { name: 'Rubriques' });
     expect(
       within(nav)
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual(['Vue d’ensemble', 'Signalements', 'Familles', 'Notions', 'Points faibles', 'Technique']);
+    ).toEqual(['Vue d’ensemble', 'Usages', 'Signalements', 'Familles', 'Notions', 'Points faibles', 'Technique']);
     const technical = within(nav).getByRole('tab', { name: 'Technique' });
     await user.click(technical);
     expect(technical).toHaveAttribute('aria-selected', 'true');
@@ -371,6 +371,7 @@ describe('administration : connexion et rôles', () => {
     expect(await screen.findByText('Marie Dupont · Lecture seule')).toBeInTheDocument();
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Vue d’ensemble',
+      'Usages',
       'Signalements',
       'Notions',
       'Points faibles',
@@ -392,5 +393,23 @@ describe('administration : connexion et rôles', () => {
     expect(within(tools).queryByRole('button', { name: 'Journal d’audit' })).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Familles' })).toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: 'Notions' })).not.toBeInTheDocument();
+  });
+});
+
+describe('usages', () => {
+  it('onglet « Usages » : agrégats, petites valeurs masquées, période au choix', async () => {
+    const { user } = renderAdmin({ admin: true, loggedIn: false });
+    await user.click(await screen.findByRole('tab', { name: 'Usages' }));
+    const devices = await screen.findByRole('table', { name: 'Par appareil' });
+    expect(within(devices).getByRole('row', { name: /Tablette 30 1 h 0 min 25 % 80 %/ })).toBeInTheDocument();
+    expect(within(devices).getByRole('row', { name: /Télévision < 5 — — —/ })).toBeInTheDocument();
+    const cross = screen.getByRole('table', { name: 'Parties par appareil et par mode' });
+    expect(within(cross).getByRole('row', { name: /Tablette 30 < 5/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '7 jours' }));
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('table', { name: 'Par classe' })).getByRole('row', { name: /5e 7 14 min 2 min/ }),
+      ).toBeInTheDocument(),
+    );
   });
 });

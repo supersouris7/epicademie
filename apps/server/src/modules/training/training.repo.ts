@@ -11,6 +11,7 @@ import {
   skillStates,
   type SkillStateRow,
 } from '../../db/schema.ts';
+import type { DeviceCategory } from '../usage/index.ts';
 
 /** Accès aux parties, réponses et états de répétition espacée. */
 
@@ -35,6 +36,8 @@ export interface NewSession {
   readonly epreuve?: boolean;
   /** État d'un combat de boss, déjà mis au format stocké par le module « combats ». */
   readonly battle?: unknown;
+  /** Catégorie d'appareil (absente : la famille s'oppose aux statistiques d'usage). */
+  readonly device?: DeviceCategory | null;
 }
 
 export interface NewAttempt extends Omit<AnswerSubmit, 'response' | 'attempt'> {
@@ -53,7 +56,11 @@ export interface NewAttempt extends Omit<AnswerSubmit, 'response' | 'attempt'> {
 export function trainingRepo(db: Executor) {
   return {
     async insertSession(s: NewSession): Promise<string> {
-      const [row] = await db.insert(sessions).values(s).returning({ id: sessions.id });
+      const { device, ...session } = s;
+      const [row] = await db
+        .insert(sessions)
+        .values({ ...session, ...device })
+        .returning({ id: sessions.id });
       if (!row) throw new Error('insertion de partie sans retour');
       return row.id;
     },
