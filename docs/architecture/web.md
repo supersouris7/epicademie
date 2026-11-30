@@ -24,6 +24,12 @@ Révisions (`training/picks.ts`) : la série `/partie/entrainement/revisions/<ma
 notions dues ou fragiles et jouables (accès, hors maintenance), composée une fois par partie. Aucun écran n'y
 mène aujourd'hui.
 
+Parcours d'une notion : matières (carte « Aujourd'hui », `TodayCard`) → chemin du chapitre (`Notions`) →
+fiche `/jouer/entrainement/<matière>/<chapitre>/<notion>` (`SkillIntro`) → série `/partie/entrainement/…` → bilan en
+deux écrans. L'Épreuve du chapitre se lance sans fiche (`training/path.ts`). Le prochain coffre affiché
+(`NextChest`) vient du moteur (`nextMedalChest`) et la médaille visée pendant la série (`targetMedal`,
+`training/state.ts`) suit la même règle que le serveur (`seriesScore`).
+
 ## Chargement à la demande
 
 [ADR 0035](../adr/0035-chargement-a-la-demande.md). Deux pages (entrées Vite) : le jeu (`index.html`,

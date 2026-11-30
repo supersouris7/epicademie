@@ -31,6 +31,9 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   // Nouveau joueur : l'appli propose par où commencer.
   await page.getByRole('button', { name: /Je te propose · par où commencer Calcul mental/ }).click();
   await page.getByRole('button', { name: /Tables de multiplication/ }).click();
+  // La fiche « Le truc à retenir » et son exemple, passables d’un toucher.
+  await expect(page.getByRole('region', { name: 'Un exemple' })).toBeVisible();
+  await page.getByRole('button', { name: 'C’est parti' }).click();
 
   // 1re réponse fausse : Questy donne un indice et on réessaie la même question.
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
@@ -101,8 +104,6 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await opened.getByRole('button', { name: 'Continuer' }).click();
   await expect(opened).toHaveCount(0);
   await expect(page.getByText(/On s’accroche/)).toBeVisible();
-  await expect(page.getByText('0/5')).toBeVisible();
-  await expect(page.getByText(/réessaie dès/)).toBeVisible();
   // Écran suivant : récapitulatif des erreurs avec la bonne réponse.
   await page.getByRole('button', { name: 'Suite' }).click();
   await expect(page.getByText(/Pas encore réussies \(\d+\)/)).toBeVisible();
@@ -116,8 +117,26 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await expect(feeling.getByRole('status')).toHaveText('Merci, c’est noté !');
 
   // La notion apparaît « à revoir » demain : pas encore échue aujourd'hui, mais évaluée.
-  await page.getByRole('button', { name: 'Autre notion' }).click();
+  await expect(page.getByRole('button', { name: 'Notion suivante' })).toBeVisible();
+  await page.getByRole('button', { name: 'Mon chemin' }).click();
   await expect(page.getByRole('button', { name: /Tables de multiplication/ })).toContainText('À renforcer');
+});
+
+test('Entraînement : une partie démarre en 3 touchers depuis l’accueil', async ({ page }) => {
+  await signupFamily(page);
+  await page.getByPlaceholder('Ex. Léa').fill(`Trois${Date.now() % 10000}`);
+  await page.getByRole('button', { name: 'Une fille' }).click();
+  await page.getByLabel('Date de naissance').fill('2014-03-09');
+  await page.getByRole('button', { name: 'Oui', exact: true }).click();
+  await createFirstProfile(page);
+  await page.getByRole('button', { name: /^Entraînement/ }).click();
+  await page.getByRole('button', { name: /Pour commencer/ }).click();
+  // « C’est parti » reste à l’écran sans défiler.
+  const go = page.getByRole('button', { name: 'C’est parti' });
+  await expect(go).toBeInViewport({ ratio: 1 });
+  await go.click();
+  await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
+  await expect(page.getByText('Médaille visée : Diamant')).toBeVisible();
 });
 
 test('outils : calculatrice, brouillon, tableau de conversion', async ({ page }) => {
@@ -189,7 +208,7 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
   await expect(page).toHaveURL(/\/hub$/);
 
   // Parcours dans l'appli : « précédent » pendant la série demande confirmation ;
-  // après « Quitter », « précédent » ramène à la liste des notions, pas dans la partie.
+  // après « Quitter », « précédent » ramène à la fiche de la notion, pas dans la partie.
   await page.getByRole('button', { name: /^Entraînement/ }).click();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await page.getByRole('button', { name: /^Multiplier et diviser des relatifs \d/ }).click();
@@ -197,6 +216,7 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
     .getByRole('button', { name: /Produit de deux relatifs|Multiplier/ })
     .first()
     .click();
+  await page.getByRole('button', { name: 'C’est parti' }).click();
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('alertdialog', { name: 'Pause' })).toBeVisible();

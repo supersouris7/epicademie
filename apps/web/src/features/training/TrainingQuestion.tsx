@@ -193,7 +193,8 @@ function AnswerDock({
           why={answered.why}
           given={answered.given}
           xp={answered.xp}
-          streak={answered.streak}
+          // Pas de combo à l’Entraînement.
+          streak={0}
           gender={gender}
           onMemo={onMemo}
           similar={training.pendingVariant !== null}

@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it, vi } from 'vitest';
 import type { SessionSummary } from '@epicademie/shared';
 import { Results } from './TrainingResults.tsx';
 
@@ -29,19 +31,25 @@ const summary = (bestBefore: number, bestAfter: number): SessionSummary => ({
   chests: [],
 });
 
-const training = (s: SessionSummary) =>
+const NEXT = '/jouer/entrainement/maths/m5-calcul/suivante';
+const training = (s: SessionSummary, onExit: (to: string) => void = () => undefined) =>
   render(
-    <Results
-      profileId="p1"
-      summary={s}
-      sessionId={null}
-      missed={[]}
-      gender={null}
-      adult={false}
-      chapterId="m5-calcul"
-      onExit={() => undefined}
-      onReplay={() => undefined}
-    />,
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { enabled: false } } })}>
+      <MemoryRouter>
+        <Results
+          profileId="p1"
+          summary={s}
+          sessionId={null}
+          missed={[]}
+          gender={null}
+          adult={false}
+          chapterId="m5-calcul"
+          path={{ found: { alone: 3, total: 4 }, next: NEXT }}
+          onExit={onExit}
+          onReplay={() => undefined}
+        />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 
 describe('fin de partie sans coffre : message positif', () => {
@@ -72,5 +80,37 @@ describe('fin de partie sans coffre : message positif', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Coffre de bronze' })).toBeInTheDocument();
     expect(screen.getByText('+30 pièces')).toBeInTheDocument();
+  });
+});
+
+describe('bilan d’une notion en 2 écrans', () => {
+  const NEGATIVE = /raté|perdu|échec|dommage|insuffisant|nul|mauvais|pas (gagné|de coffre)|aucun/i;
+
+  it('1) la médaille nouvelle en grand ; 2) « Trouvé seul » puis « Notion suivante »', async () => {
+    const user = userEvent.setup();
+    const onExit = vi.fn();
+    training(summary(4, 5), onExit);
+    expect(screen.getByRole('heading', { name: 'Nouvelle médaille : Or !' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Médaille Or' })).toBeInTheDocument();
+    expect(screen.getByText('Le Diamant t’attend : tout seul, du premier coup.')).toBeInTheDocument();
+    expect(screen.queryByText(/Note :/)).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(NEGATIVE);
+    await user.click(screen.getByRole('button', { name: 'Suite' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Trouvé seul : 3/4' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Notion suivante',
+      'Rejouer',
+      'Mon chemin',
+    ]);
+    expect(document.body.textContent).not.toMatch(NEGATIVE);
+    await user.click(screen.getByRole('button', { name: 'Notion suivante' }));
+    expect(onExit).toHaveBeenCalledWith(NEXT);
+  });
+
+  it('série sans médaille : message encourageant, aucun message négatif', () => {
+    training({ ...summary(0, 0), regular: { answered: 4, correct: 0 }, scoreOn20: 0, perfect: false });
+    expect(screen.getByText('On s’accroche, ça va venir !')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Nouvelle médaille/ })).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(NEGATIVE);
   });
 });

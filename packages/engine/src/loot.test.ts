@@ -8,6 +8,7 @@ import {
   fillChest,
   medalChest,
   medalsUpTo,
+  nextMedalChest,
 } from './loot.ts';
 import { ECONOMY } from './economy.ts';
 
@@ -22,6 +23,18 @@ describe('coffres d’équipement', () => {
     expect(medalsUpTo(3)).toEqual(['bronze']);
     expect(medalsUpTo(5)).toEqual(['bronze', 'argent', 'or']);
     expect(medalsUpTo(6)).toEqual(['bronze', 'argent', 'or', 'diamant']);
+  });
+
+  it('prochain coffre d’une notion : la médaille qui suit, aucun après le Diamant', () => {
+    expect([0, 2, 3, 4, 5].map((best) => nextMedalChest(best)?.medal)).toEqual([
+      'bronze',
+      'bronze',
+      'argent',
+      'or',
+      'diamant',
+    ]);
+    expect(nextMedalChest(4)?.rarity).toBe(medalChest('or', seq(0.99)).rarity);
+    expect(nextMedalChest(6)).toBeNull();
   });
 
   it('barème : valeurs ¼, ½, ¾ et 1 (un objet = 20 pièces) ; 68 pièces et 1 objet en tout', () => {

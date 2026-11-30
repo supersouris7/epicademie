@@ -1,5 +1,14 @@
 import type { CheckResult, Question, Response } from '@epicademie/content';
-import { recordAnswer, trainingXp, type PlannedQuestion, type TrainingState } from '@epicademie/engine';
+import {
+  medal,
+  recordAnswer,
+  seriesScore,
+  trainingXp,
+  UNAIDED_SERIES,
+  type Medal,
+  type PlannedQuestion,
+  type TrainingState,
+} from '@epicademie/engine';
 import type { SessionSummary } from '@epicademie/shared';
 import type { HeroLine, HeroMoment } from '../../shared/lib/dialogue.ts';
 import type { SoundName } from '../../shared/lib/sound.ts';
@@ -44,6 +53,13 @@ export interface Retry {
   readonly nonce: number;
 }
 
+/**
+ * Issue d'une question prévue de la série (les questions similaires n'en ont pas) : trouvée seul du
+ * premier coup, avec un Indice, rattrapée au 2e essai, pas encore trouvée ; à l'Épreuve, seulement
+ * « répondue ».
+ */
+export type Mark = 'seul' | 'indice' | 'rattrape' | 'rate' | 'repondue';
+
 /** Réaction du héros en haut de l'écran ; `nonce` relance l'animation de la bulle. */
 export interface HeroReaction extends HeroLine {
   readonly nonce: number;
@@ -63,6 +79,8 @@ export interface TrainingScreen {
   readonly hints: number;
   /** Nœud choisi sur une figure (réponse « point »). */
   readonly picked: { readonly x: number; readonly y: number } | null;
+  /** Issues des questions prévues, dans l'ordre (cases de progression). */
+  readonly marks: readonly Mark[];
   /** Questions à revoir (récapitulatif de fin). */
   readonly missed: readonly Missed[];
   /** Bonnes réponses d'affilée (bonus d'XP). */
@@ -84,6 +102,7 @@ export const initialTrainingScreen = (training: TrainingState, hello: HeroLine, 
   hintLevel: 0,
   hints: 0,
   picked: null,
+  marks: [],
   missed: [],
   streak: 0,
   hero: { ...hello, nonce: 1 },
@@ -123,6 +142,25 @@ export function answerSound(s: TrainingScreen, correct: boolean): SoundName {
   return streak > 0 && streak % 5 === 0 ? 'combo' : 'correct';
 }
 
+/** Ajoute l'issue de la question en cours, si elle compte dans la série. */
+const marked = (s: TrainingScreen, mark: Mark): readonly Mark[] =>
+  s.current?.plan.variant === false ? [...s.marks, mark] : s.marks;
+
+/**
+ * Médaille encore accessible sur la série d'une notion, si tout le reste est trouvé seul : mêmes
+ * règles que le serveur (`seriesScore`). Diamant déjà acquis (`best`) : on vise l'Or.
+ */
+export function targetMedal(s: TrainingScreen, best: number): Medal {
+  const count = (mark: Mark) => s.marks.filter((m) => m === mark).length;
+  // Question en cours : un Indice pris ou une 1re erreur comptent dès maintenant.
+  const pending = s.current?.plan.variant === false && !s.answered && (s.hintLevel > 0 || s.retry !== null);
+  const aided = count('indice') + count('rattrape') + (pending ? 1 : 0);
+  const missed = count('rate');
+  const { length } = s.training;
+  const target = medal({ best: seriesScore(length - missed, length, missed + aided === 0, aided) });
+  return target === 'diamant' && best >= UNAIDED_SERIES ? 'or' : target;
+}
+
 /** La réponse est la 1re à cette question (elle compte et part au serveur) ; un 2e essai, non. */
 export const isFirstAttempt = (s: TrainingScreen) => s.retry === null;
 
@@ -143,8 +181,11 @@ export function createTrainingReducer(heroSays: (moment: HeroMoment) => HeroLine
       xp: trainingXp({ correct: result.correct, variant: s.current?.plan.variant ?? false, attempt: 2 }),
       streak: 0,
     },
+    // Rattrapée : elle sort des questions pas encore réussies (ajoutée à la 1re erreur).
+    missed: result.correct ? s.missed.slice(0, -1) : s.missed,
     // Erreur corrigée seul avec l'indice : pas besoin d'une question similaire.
     training: result.correct ? { ...s.training, pendingVariant: null } : s.training,
+    marks: marked(s, result.correct ? 'rattrape' : 'rate'),
   });
 
   const firstAttempt = (
@@ -173,7 +214,9 @@ export function createTrainingReducer(heroSays: (moment: HeroMoment) => HeroLine
       const excluded = response.kind === 'choice' ? response.index : undefined;
       return { ...scored, retry: { why, excluded, nonce }, retries: nonce, picked: null };
     }
-    return { ...scored, answered: { correct, why, given: response, xp, streak } };
+    const found = s.hintLevel > 0 ? 'indice' : 'seul';
+    const mark: Mark = s.exam ? 'repondue' : correct ? found : 'rate';
+    return { ...scored, marks: marked(s, mark), answered: { correct, why, given: response, xp, streak } };
   };
 
   return function reducer(s: TrainingScreen, e: TrainingEvent): TrainingScreen {
