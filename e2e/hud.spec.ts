@@ -26,12 +26,12 @@ test('HUD commun : entraînement, combat, défis, épreuve', async ({ page }) =>
   await quitFromPause(page, 'Quitter la série');
   await expect(page).toHaveURL(/\/hub$/);
 
-  // Combat : Pause dès la mise en scène, puis équipements et drapeau avec la 1re question.
+  // Combat : aucune Pause pendant les dialogues avant combat, puis HUD complet avec la 1re question.
   const started = page.waitForResponse((r) => r.url().endsWith('/api/v1/battles'));
   await page.goto('/partie/boss/m5-relatifs');
-  await expectHud(page, { flag: false });
   const pass = page.getByRole('button', { name: 'Passer' });
   await pass.waitFor({ timeout: 15_000 });
+  await expect(page.getByRole('button', { name: 'Pause' })).toHaveCount(0);
   await page.waitForTimeout(700); // anti double-toucher
   await pass.click();
   await expect(page.locator('main[data-turn]')).toBeVisible({ timeout: 10_000 });

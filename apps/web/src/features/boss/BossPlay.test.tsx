@@ -164,8 +164,11 @@ describe('combat de boss', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
-  it('Pause dès l’entrée en scène, sans autre bouton : quitter est confirmé avant de sortir', async () => {
+  it('pas de Pause pendant les dialogues avant combat ; ensuite, quitter est confirmé avant de sortir', async () => {
     const { user } = renderApp(PATH, { fakeTimers: true });
+    await screen.findByTestId('battle-intro');
+    expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeInTheDocument();
+    await skipIntro(user);
     await user.click(await screen.findByRole('button', { name: 'Pause' }));
     expect(screen.queryByRole('button', { name: 'Quitter' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Quitter le combat' }));

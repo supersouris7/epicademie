@@ -8,8 +8,8 @@ import { ItemBar } from './ItemBar.tsx';
 
 /**
  * HUD d'un combat : barre de combat, objets équipés, signalement et Pause, puis les répliques
- * sous le HUD (jamais sur ses boutons). Pendant la mise en scène, il se réduit à la Pause
- * (personnages en grand).
+ * sous le HUD (jamais sur ses boutons). Pendant la mise en scène (dialogues avant combat), il est
+ * vide : ni Pause ni objets (personnages en grand).
  */
 export function BossHud({
   stage,
@@ -29,7 +29,7 @@ export function BossHud({
   return (
     <>
       <GameHud
-        onPause={onPause}
+        onPause={staging ? undefined : onPause}
         equipment={
           !staging &&
           s.battle && <ItemBar battle={s.battle} disabled={s.busy || s.missed !== null || !asked} onUse={onUseItem} />

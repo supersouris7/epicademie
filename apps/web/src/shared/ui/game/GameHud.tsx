@@ -12,7 +12,8 @@ export function GameHud({
   report,
   children,
 }: {
-  readonly onPause: () => void;
+  /** Absent : pas de bouton Pause (ex. dialogues avant combat). */
+  readonly onPause?: () => void;
   readonly equipment?: React.ReactNode;
   readonly report?: React.ReactNode;
   readonly children?: React.ReactNode;
@@ -23,10 +24,12 @@ export function GameHud({
       <div data-hud-actions className="flex min-h-11 items-center">
         <div className="flex min-w-0 flex-1 items-center">{equipment}</div>
         {report}
-        <HudButton label="Pause" onClick={onPause}>
-          <rect x="4" y="3" width="6" height="18" rx="1.5" fill="currentColor" />
-          <rect x="14" y="3" width="6" height="18" rx="1.5" fill="currentColor" />
-        </HudButton>
+        {onPause && (
+          <HudButton label="Pause" onClick={onPause}>
+            <rect x="4" y="3" width="6" height="18" rx="1.5" fill="currentColor" />
+            <rect x="14" y="3" width="6" height="18" rx="1.5" fill="currentColor" />
+          </HudButton>
+        )}
       </div>
     </div>
   );
