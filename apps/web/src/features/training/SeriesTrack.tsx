@@ -7,7 +7,7 @@ const CASES: Record<Mark, { readonly sign: string; readonly name: string; readon
   seul: { sign: '★', name: 'trouvée seul', color: 'bg-success text-white' },
   indice: { sign: '✓', name: 'trouvée avec un Indice', color: 'bg-success text-white' },
   rattrape: { sign: '↻', name: 'rattrapée', color: 'bg-primary text-white' },
-  rate: { sign: '…', name: 'à revoir', color: 'bg-danger text-white' },
+  rate: { sign: '…', name: 'pas encore trouvée', color: 'bg-surface-2 text-ink' },
   repondue: { sign: '•', name: 'répondue', color: 'bg-accent text-white' },
 };
 

@@ -181,6 +181,8 @@ export function createTrainingReducer(heroSays: (moment: HeroMoment) => HeroLine
       xp: trainingXp({ correct: result.correct, variant: s.current?.plan.variant ?? false, attempt: 2 }),
       streak: 0,
     },
+    // Rattrapée : elle sort des questions pas encore réussies (ajoutée à la 1re erreur).
+    missed: result.correct ? s.missed.slice(0, -1) : s.missed,
     // Erreur corrigée seul avec l'indice : pas besoin d'une question similaire.
     training: result.correct ? { ...s.training, pendingVariant: null } : s.training,
     marks: marked(s, result.correct ? 'rattrape' : 'rate'),

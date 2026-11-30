@@ -94,7 +94,8 @@ function Example({
           Réponse : <MathText text={formatAnswer(question)} />
         </p>
       </section>
-      <div className="sticky bottom-3 z-10 flex justify-center">
+      {/* Barre opaque collée en bas : sa place est réservée, la fin de la fiche se lit au-dessus. */}
+      <div className="bg-bg border-outline sticky bottom-0 z-10 -mx-4 mt-auto -mb-6 flex justify-center border-t-2 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:-mx-6 sm:-mb-8">
         <GameButton size="lg" icon="icons-navigation-play" onClick={start}>
           C’est parti
         </GameButton>

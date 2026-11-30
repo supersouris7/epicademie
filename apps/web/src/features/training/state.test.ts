@@ -127,12 +127,15 @@ describe('réponses', () => {
     expect(s.training.pendingVariant).toBeNull();
     expect(s.training.answers).toHaveLength(1);
     expect(s.hero.text).toBe('retried');
+    expect(retrying.missed).toHaveLength(1);
+    expect(s.missed).toEqual([]);
   });
 
   it('2e essai raté : correction, la question similaire reste prévue', () => {
     const s = run([answer(ko), answer(ko, { kind: 'number', text: '1' })], playing());
     expect(s.answered).toMatchObject({ correct: false, retried: true, given: { kind: 'number', text: '1' } });
     expect(s.training.pendingVariant).not.toBeNull();
+    expect(s.missed).toHaveLength(1);
   });
 
   it('réponse ignorée sans question ou une fois la correction affichée', () => {

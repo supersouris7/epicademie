@@ -28,6 +28,13 @@ describe('Entraînement : de l’accueil à la série', () => {
     expect(server.calls.some((c) => c.path === '/sessions')).toBe(false);
   });
 
+  it('fiche : « C’est parti » dans une barre opaque en bas, avec la marge de sécurité', async () => {
+    renderApp(FICHE);
+    const bar = (await screen.findByRole('button', { name: 'C’est parti' })).parentElement;
+    expect(bar).toHaveClass('sticky', 'bottom-0', 'bg-bg', 'border-t-2', 'mt-auto');
+    expect(bar?.className).toContain('env(safe-area-inset-bottom)');
+  });
+
   it('chemin : chaque notion montre son prochain coffre, aucun au Diamant ; l’Épreuve est au bout', async () => {
     const { user } = renderApp('/jouer/entrainement/maths/m5-calcul', {
       skills: [
