@@ -6,6 +6,8 @@ import { playSound } from '../../lib/sound.ts';
 import { BlinkText } from './BlinkText.tsx';
 import { GameIcon } from './GameIcon.tsx';
 
+const NO_CHEST =
+  'Un coffre t’attend à ta prochaine nouvelle médaille : réussis toute une série sur une notion, avec 1 question aidée au maximum.';
 /** Coffre générique (icônes, notes) : le coffre rare. */
 export const CHEST_ICON = 'rewards-chests-rare';
 const RARITY: Record<ChestRarity, { readonly name: string; readonly glow: string }> = {
@@ -92,13 +94,13 @@ function ChestLight({ color }: { readonly color: string }) {
 }
 
 /**
- * Coffre d'équipement (fin de série entièrement juste, victoire contre un boss), en plein écran :
+ * Coffre d'équipement (nouvelle médaille, nouveau record de défi), en plein écran :
  * le coffre de sa rareté tremble entouré d'éclairs ; un toucher n'importe où l'ouvre dans un flash,
  * la lumière jaillit du coffre et le butin sort objet par objet ; un nouveau toucher continue
  * (Entrée et Espace aussi : un bouton invisible couvre l'écran).
- * Pas de coffre cette fois : un mot pour dire comment en gagner un.
+ * Pas de coffre cette fois : un mot pour dire comment en gagner un (`empty`).
  */
-export function ChestReveal({ chest }: { readonly chest: Chest | null }) {
+export function ChestReveal({ chest, empty = NO_CHEST }: { readonly chest: Chest | null; readonly empty?: string }) {
   const reduce = useReducedMotion();
   const [stage, setStage] = useState<'closed' | 'open' | 'done'>('closed');
   const target = useRef<HTMLButtonElement>(null);
@@ -110,8 +112,7 @@ export function ChestReveal({ chest }: { readonly chest: Chest | null }) {
     return (
       <p className="cartoon bg-surface-2 flex items-center justify-center gap-2 p-3 text-center font-bold">
         <GameIcon id={chestIcon('commun')} size="sm" className="grayscale" />
-        Pas de coffre cette fois : trouve toutes les réponses de la série, avec 1 question aidée au maximum. Sans faute
-        du premier coup, le coffre est souvent meilleur !
+        {empty}
       </p>
     );
   }

@@ -81,6 +81,10 @@ export function seriesScore(solved: number, length: number, unaided = false, hin
   return hinted > MAX_AIDED_QUESTIONS ? Math.min(score, SERIES_LENGTH - 1) : score;
 }
 
+/** La série a-t-elle fait gagner une médaille nouvelle ou meilleure (bronze → diamant) ? */
+export const medalImproved = (before: number, after: number) =>
+  Math.max(after, SERIES_LENGTH - 3) > Math.max(before, SERIES_LENGTH - 3);
+
 /**
  * Détails facultatifs du bilan d'une série sur une notion (voir `applySession`).
  */
@@ -97,6 +101,11 @@ export interface SessionDetails {
    * mêlait plusieurs notions ; la meilleure fixe la médaille.
    */
   readonly series?: number;
+  /**
+   * Défis : une erreur sous le chrono ne fait jamais redescendre une notion acquise (palier et
+   * date de révision inchangés ; les réponses restent comptées).
+   */
+  readonly protectAcquired?: boolean;
 }
 
 /** Applique le bilan d'une série sur une notion (au plus une progression par jour). */
@@ -104,7 +113,7 @@ export function applySession(
   state: SkillState,
   result: SkillSessionResult,
   today: string,
-  { answers = [], reviewSoon = false, series }: SessionDetails = {},
+  { answers = [], reviewSoon = false, series, protectAcquired = false }: SessionDetails = {},
 ): SkillState {
   const recent = [...state.recent, ...answers].slice(-RECENT_WINDOW);
   const base = {
@@ -115,6 +124,7 @@ export function applySession(
     best: Math.max(state.best, Math.min(UNAIDED_SERIES, series ?? 0)),
   };
   if (result.answered === 0) return state;
+  if (protectAcquired && acquired(state) && result.correct / result.answered < SUCCESS_RATE) return base;
   const next = schedule(state, base, result, today);
   // Explication demandée : la notion est reproposée dès demain, sans rien retirer à l'élève.
   return reviewSoon ? { ...next, due: addDays(today, GAP_AFTER_STAGE[0]) } : next;

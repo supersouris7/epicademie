@@ -19,7 +19,7 @@ import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
-import { bestScore } from '../defis/index.ts';
+import { useBestScores } from '../defis/index.ts';
 import { ModeBanner, ModeNote } from './ModeBanner.tsx';
 import { CHEST_ICON } from '../../shared/ui/game/ChestReveal.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
@@ -35,6 +35,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
   const qc = useQueryClient();
   const { data: skills } = useSkills(profile.id);
   const relicOf = useRelicProgress(profile);
+  const bestOf = useBestScores(profile);
   // L'Empereur du Savoir se présente en plein écran une fois par jour, à l'entrée du Mode Histoire.
   const [emperor, setEmperor] = useState(() => modeId === 'boss' && emperorDue(profile.id));
   if (!mode) return <Navigate to="/hub" replace />;
@@ -96,7 +97,9 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
       )}
       {isTraining && (
         // Entraînement : c'est ici qu'on gagne son équipement (coffres et médailles).
-        <ModeNote icon={CHEST_ICON}>Une série sans faute t’offre un coffre ! Choisis ta matière.</ModeNote>
+        <ModeNote icon={CHEST_ICON}>
+          Une nouvelle médaille d’or ou de diamant t’offre un coffre ! Choisis ta matière.
+        </ModeNote>
       )}
 
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -136,7 +139,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
                       // Défis : le record à battre plutôt qu'une barre.
                       <span className="font-display text-toon rounded-full bg-black/25 px-3 py-0.5 text-base">
                         {(() => {
-                          const best = bestScore(mode.id, profile.id, s.id, grade);
+                          const best = bestOf(mode.id, s.id);
                           return best > 0 ? `Record : ${best} pts` : 'Pas encore de record';
                         })()}
                       </span>

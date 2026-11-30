@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { allSkillIds, generate, type Level, type Question } from '@epicademie/content';
 import {
   basePoints,
-  bestScore,
+  forgetLegacyBest,
+  legacyBest,
   CHRONO_MS,
   GAIN_MAX_S,
   GAIN_MIN_S,
@@ -15,7 +16,6 @@ import {
   levelFor,
   pointsFor,
   remainingMs,
-  saveBest,
   scoreAfter,
   speedBonus,
   SPEED_BONUS_MAX,
@@ -82,21 +82,24 @@ describe('défis : déroulé', () => {
   });
 });
 
-describe('défis : records en points', () => {
+describe('défis : ancien record de l’appareil', () => {
   beforeEach(() => localStorage.clear());
 
-  it('garde le meilleur score, par matière et par classe', () => {
-    expect(saveBest('chrono', 'p1', 'maths', '6e', 120)).toBe(true);
-    expect(saveBest('chrono', 'p1', 'maths', '6e', 100)).toBe(false);
-    expect(bestScore('chrono', 'p1', 'maths', '6e')).toBe(120);
-    expect(bestScore('chrono', 'p1', 'maths', '5e')).toBe(0);
-    expect(bestScore('chrono', 'p1', 'anglais', '6e')).toBe(0);
-    expect(bestScore('survie', 'p1', 'maths', '6e')).toBe(0);
+  it('relu par matière et par classe, puis effacé une fois transmis au serveur', () => {
+    localStorage.setItem('af:defi-pts:chrono:p1:6e:maths', '120');
+    expect(legacyBest('chrono', 'p1', 'maths', '6e')).toBe(120);
+    expect(legacyBest('chrono', 'p1', 'maths', '5e')).toBe(0);
+    expect(legacyBest('chrono', 'p1', 'anglais', '6e')).toBe(0);
+    expect(legacyBest('survie', 'p1', 'maths', '6e')).toBe(0);
+    forgetLegacyBest('chrono', 'p1', 'maths', '6e');
+    expect(legacyBest('chrono', 'p1', 'maths', '6e')).toBe(0);
   });
 
-  it('ne reprend pas les anciens records en bonnes réponses', () => {
+  it('ne reprend ni les anciens records en bonnes réponses ni une valeur illisible', () => {
     localStorage.setItem('af:defi:chrono:p1:maths', '25');
-    expect(bestScore('chrono', 'p1', 'maths', '6e')).toBe(0);
+    expect(legacyBest('chrono', 'p1', 'maths', '6e')).toBe(0);
+    localStorage.setItem('af:defi-pts:chrono:p1:6e:maths', 'beaucoup');
+    expect(legacyBest('chrono', 'p1', 'maths', '6e')).toBe(0);
   });
 });
 

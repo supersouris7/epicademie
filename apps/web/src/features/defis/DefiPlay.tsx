@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useNavigate, useParams } from 'react-router';
 import { getAnySkill, getChapterOfSkill } from '@epicademie/content';
-import { playedGrade, SUBJECT_IDS, type Profile, type SessionSummary, type SubjectId } from '@epicademie/shared';
+import { SUBJECT_IDS, type Profile, type SessionSummary, type SubjectId } from '@epicademie/shared';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { playSound } from '../../shared/lib/sound.ts';
 import type { HeroExpression } from '../../design/assets.ts';
@@ -17,7 +17,7 @@ import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { ChestReveal } from '../../shared/ui/game/ChestReveal.tsx';
-import { bestScore, comboOf, PRESSURE_S, type DefiId } from './rules.ts';
+import { comboOf, DEFI_CHEST_HINT, PRESSURE_S, type DefiId } from './rules.ts';
 import { DefiHud } from './DefiHud.tsx';
 import { GameControls } from '../../shared/ui/game/GameControls.tsx';
 import { useDefi, type DefiMiss, type Feedback } from './useDefi.ts';
@@ -77,7 +77,6 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
   const subject: SubjectId = (SUBJECT_IDS as readonly string[]).includes(params.subject ?? '')
     ? (params.subject as SubjectId)
     : 'maths';
-  const grade = playedGrade(profile.grade);
   const [toast, showToast] = useToast(2500);
   const d = useDefi(profile, kind, subject, showToast);
   const reduce = useReducedMotion();
@@ -88,13 +87,7 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
   if (d.phase === 'intro') {
     return (
       <PageShell title={TITLES[kind]} back={`/jouer/${kind}`}>
-        <Intro
-          kind={kind}
-          best={bestScore(kind, profile.id, subject, grade)}
-          available={d.available}
-          loading={d.loading}
-          onStart={() => void d.start()}
-        />
+        <Intro kind={kind} best={d.best} available={d.available} loading={d.loading} onStart={() => void d.start()} />
         {toast}
       </PageShell>
     );
@@ -104,9 +97,7 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
       <PageShell title={TITLES[kind]} back={`/jouer/${kind}`}>
         <Results
           profile={profile}
-          points={d.score.points}
-          best={bestScore(kind, profile.id, subject, grade)}
-          record={d.record}
+          {...finalScore(d.summary, d.score.points, d.previousBest)}
           summary={d.summary}
           misses={d.misses}
           saving={d.phase === 'finishing'}
@@ -177,6 +168,14 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
     </>
   );
 }
+
+/** Score affiché en fin de défi : le serveur fait foi ; à défaut (connexion perdue), celui de l'écran. */
+const finalScore = (summary: SessionSummary | null, points: number, previousBest: number) => {
+  const server = summary?.defi;
+  return server
+    ? { points: server.points, best: server.previousBest, record: server.record }
+    : { points, best: previousBest, record: false };
+};
 
 /** Expression du héros selon la situation (concentré, content, surpris ou vexé, inquiet, fier d'un record). */
 function heroExpression(
@@ -309,7 +308,7 @@ function Results(p: {
         </p>
       )}
       {p.saving && <p>Enregistrement…</p>}
-      {p.summary?.chest && <ChestReveal chest={p.summary.chest} />}
+      {p.summary && <DefiChest chest={p.summary.chest} />}
       {p.misses.length > 0 && (
         <GameButton variant="surface" onClick={() => setReview((r) => !r)} aria-expanded={review}>
           Questions à revoir ({p.misses.length})
@@ -334,6 +333,15 @@ function Results(p: {
   );
 }
 
+/** Coffre d'un nouveau record, sinon comment gagner le prochain. */
+function DefiChest({ chest }: { readonly chest: SessionSummary['chest'] }) {
+  return chest ? (
+    <ChestReveal chest={chest} />
+  ) : (
+    <p className="cartoon bg-surface-2 p-3 font-bold">{DEFI_CHEST_HINT}</p>
+  );
+}
+
 /** Fin de défi : le record personnel d'abord, jamais une comparaison avec d'autres. */
 export function PersonalRecord(p: { readonly points: number; readonly best: number; readonly record: boolean }) {
   if (p.record) return <p className="font-display text-2xl tracking-wide">Nouveau record personnel !</p>;
@@ -341,7 +349,7 @@ export function PersonalRecord(p: { readonly points: number; readonly best: numb
   return (
     <div className="flex flex-col items-center">
       <p className="font-display text-2xl tracking-wide">Record à battre : {countPoints(p.best)}</p>
-      <p className="text-lg font-bold">Encore {countPoints(p.best - p.points + 1)} pour le battre !</p>
+      <p className="text-lg font-bold">Encore {countPoints(Math.max(1, p.best - p.points + 1))} pour le battre !</p>
     </div>
   );
 }

@@ -28,6 +28,13 @@ export const ECONOMY = {
     bossUpgradeChance: 0.25,
   },
   /**
+   * On récompense la progression (docs/adr/0042) : rejouer ce qui est déjà acquis, sans mieux
+   * faire, rapporte une part seulement de l'XP (et donc des pièces) et aucun coffre.
+   */
+  replayXpFactor: 0.5,
+  /** Défis : XP au plus par partie, bonus de fin compris. */
+  defiXpCap: 100,
+  /**
    * Arène d'évaluation (docs/adr/0030) : récompenses forfaitaires, jamais liées aux bonnes
    * réponses ni à la vitesse. Origines et Maîtres : 1 fois par année scolaire et matière ;
    * Progression : tous les 14 jours.

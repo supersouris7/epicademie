@@ -9,6 +9,7 @@ import {
   newSkillState,
   scoreOn20,
   seriesScore,
+  medalImproved,
 } from './srs.ts';
 
 const ok = { answered: 5, correct: 5 };
@@ -121,5 +122,29 @@ describe('médailles', () => {
     const plain = applySession(newSkillState('x'), ok, day, { series: 5 });
     const asked = applySession(newSkillState('x'), ok, day, { series: 5, reviewSoon: true });
     expect(asked).toEqual({ ...plain, due: '2026-11-17' });
+  });
+});
+
+describe('récompenser la progression', () => {
+  it('médaille nouvelle ou meilleure seulement (bronze → argent → or → diamant)', () => {
+    expect(medalImproved(0, 2)).toBe(false);
+    expect(medalImproved(0, 3)).toBe(true);
+    expect(medalImproved(3, 4)).toBe(true);
+    expect(medalImproved(4, 5)).toBe(true);
+    expect(medalImproved(5, 6)).toBe(true);
+    expect(medalImproved(5, 5)).toBe(false);
+    expect(medalImproved(6, 6)).toBe(false);
+  });
+
+  it('défi : une erreur ne fait pas redescendre une notion acquise (palier, médaille, date)', () => {
+    const gold = { ...newSkillState('m5-tables'), stage: 3 as const, best: 5, due: '2026-12-01', maintained: 2 };
+    const result = { answered: 2, correct: 1 };
+    const after = applySession(gold, result, '2026-11-20', { answers: [true, false], protectAcquired: true });
+    expect(after).toMatchObject({ stage: 3, best: 5, due: '2026-12-01', maintained: 2, attempts: 2, correct: 1 });
+    // Hors défi, la répétition espacée la remet à revoir.
+    expect(applySession(gold, result, '2026-11-20')).toMatchObject({ stage: 0, due: '2026-11-21' });
+    // Une notion pas encore acquise suit la règle ordinaire.
+    const silver = { ...gold, best: 4 };
+    expect(applySession(silver, result, '2026-11-20', { protectAcquired: true }).stage).toBe(0);
   });
 });

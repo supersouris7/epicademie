@@ -15,6 +15,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import type {
+  DefiRecord,
   AccessAction,
   AdminRole,
   AccountRole,
@@ -582,6 +583,22 @@ export const chapterRewards = pgTable(
   (t) => [primaryKey({ columns: [t.profileId, t.chapterId] })],
 );
 
+/** Record personnel aux défis, en points, par matière et par classe (docs/adr/0042). */
+export const defiRecords = pgTable(
+  'defi_records',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    mode: text('mode').$type<DefiRecord['mode']>().notNull(),
+    subject: text('subject').$type<SubjectId>().notNull(),
+    grade: text('grade').notNull(),
+    points: integer('points').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.mode, t.subject, t.grade] })],
+);
+
 /**
  * Requêtes idempotentes (achats) : la même clé, rejouée par un double clic ou un réseau qui
  * renvoie la requête, rend la réponse déjà donnée au lieu de recommencer l'opération.
@@ -620,6 +637,7 @@ export const ALL_TABLES = [
   'skill_states',
   'inventory',
   'boss_records',
+  'defi_records',
   'sessions',
   'profiles',
   'password_resets',

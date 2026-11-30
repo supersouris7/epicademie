@@ -225,6 +225,13 @@
       "when": 1796400000000,
       "tag": "0031_indices_de_serie",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796500000000,
+      "tag": "0032_records_des_defis",
+      "breakpoints": true
     }
   ]
 }

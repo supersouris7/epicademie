@@ -111,9 +111,31 @@ describe('combat de boss', () => {
     let b2 = (await startBattle()).json<BattleView>();
     while (b2.status === 'fighting') b2 = (await reply(b2, true)).battle;
     const sum2 = (await app.inject({ method: 'POST', url: `/api/v1/battles/${b2.id}/finish` })).json<BattleSummary>();
-    expect(sum2).toMatchObject({ firstWin: false, medal: 'diamant', newBest: false });
-    expect(sum2.chest?.rarity).toBe('legendaire');
+    // Rejoué sans faire mieux : pas de coffre, la moitié de l'XP, aucune perte.
+    expect(sum2).toMatchObject({ firstWin: false, medal: 'diamant', newBest: false, chest: null, xpGained: 60 });
+    expect(sum2.coinsGained).toBe(6);
     expect((await overview()).records[0]?.wins).toBe(2);
+  });
+
+  it('coffre à la 1re victoire puis à chaque médaille améliorée seulement', async () => {
+    const fight = async (errors: number) => {
+      let b = (await startBattle()).json<BattleView>();
+      for (let i = 0; i < errors; i++) b = (await reply(b, false)).battle;
+      while (b.status === 'fighting') b = (await reply(b, true)).battle;
+      return (await app.inject({ method: 'POST', url: `/api/v1/battles/${b.id}/finish` })).json<BattleSummary>();
+    };
+    const bronze = await fight(2);
+    expect(bronze).toMatchObject({ medal: 'bronze', firstWin: true, newBest: true });
+    expect(bronze.chest).not.toBeNull();
+    const again = await fight(2);
+    expect(again).toMatchObject({ medal: 'bronze', newBest: false, chest: null });
+    expect(again.xpGained).toBe(Math.round(bronze.xpGained / 2));
+    const better = await fight(1);
+    expect(better).toMatchObject({ medal: 'argent', newBest: true, xpGained: bronze.xpGained });
+    expect(better.chest).not.toBeNull();
+    // Une victoire moins bonne ne retire rien : la médaille d'argent reste, sans nouveau coffre.
+    expect(await fight(2)).toMatchObject({ newBest: false, chest: null });
+    expect((await overview()).records[0]).toMatchObject({ wins: 4, bestMedal: 'argent' });
   });
 
   it('3 erreurs : défaite, notion à retravailler, pas de médaille', async () => {

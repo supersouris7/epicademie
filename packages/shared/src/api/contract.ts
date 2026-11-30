@@ -21,6 +21,7 @@ import {
   SessionSummarySchema,
   ChapterTrophySchema,
   SkillProgressSchema,
+  DefiRecordSchema,
 } from '../play.ts';
 import { HEROES, ProfileCreateSchema, ProfileSchema, ProfileUpdateSchema } from '../profile.ts';
 import {
@@ -673,6 +674,17 @@ export const api = {
     status: 200,
     params: IdParamsSchema,
     response: SessionSummarySchema,
+  }),
+
+  defiRecords: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/defi-records',
+    tag: 'entrainement',
+    summary: 'Records personnels du profil aux défis (en points)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: z.array(DefiRecordSchema),
   }),
 
   chapterTrophies: endpoint({

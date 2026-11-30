@@ -88,6 +88,17 @@ function BattleRecap({
   );
 }
 
+/** Coffre d'une médaille nouvelle ou meilleure (de sa rareté) ; victoire sans mieux : un mot positif. */
+function BattleChest({ summary }: { readonly summary: BattleSummary }) {
+  if (summary.chest) return <ChestReveal chest={summary.chest} />;
+  if (!summary.won) return null;
+  return (
+    <p className="cartoon bg-surface-2 p-3 text-center font-bold">
+      Boss déjà maîtrisé à ce niveau ! Vise une meilleure médaille ou défie un autre boss pour gagner un coffre.
+    </p>
+  );
+}
+
 /** Bilan du combat : victoire ou défaite, médaille, gains, et la suite proposée. */
 export function BattleResults({
   profileId,
@@ -195,8 +206,7 @@ export function BattleResults({
         </motion.section>
       )}
 
-      {/* Coffre de victoire, de la rareté de la médaille (parfois mieux). */}
-      {summary.chest && <ChestReveal chest={summary.chest} />}
+      <BattleChest summary={summary} />
 
       {summary.levelAfter > summary.levelBefore && (
         <div className="cartoon bevel bg-accent font-display text-toon p-4 text-center text-3xl">

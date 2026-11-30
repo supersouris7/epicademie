@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'drizzle-orm';
 import { fmt, generate } from '@epicademie/content';
-import type { AnswerResult, Profile, SessionSummary, SkillProgress } from '@epicademie/shared';
+import type { AnswerResult, DefiRecord, Profile, SessionSummary, SkillProgress } from '@epicademie/shared';
 import { createTestApp } from '../../testing/harness.ts';
 
 let t: Awaited<ReturnType<typeof createTestApp>>;
@@ -227,7 +227,86 @@ describe('parties d’entraînement', () => {
     await answer(id, 7, false);
     const got = (await app.inject({ method: 'POST', url: `/api/v1/sessions/${id}/finish` })).json<SessionSummary>();
     expect(got.chest?.rarity).toBe('commun');
-    expect(got.xpGained).toBe(perAnswer + 12);
+    expect(got.xpGained).toBe(Math.min(100, perAnswer + 12));
+  });
+
+  const records = async () => (await app.inject(`/api/v1/profiles/${profileId}/defi-records`)).json<DefiRecord[]>();
+  const survive = async (right: number, extra: Record<string, unknown> = {}) => {
+    const id = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/v1/sessions',
+        payload: { profileId, mode: 'survie', subject: 'maths', chapterId: 'm5-calcul', skillId: null, ...extra },
+      })
+    ).json<{ id: string }>().id;
+    for (let seed = 1; seed <= right; seed++) await answer(id, seed, true);
+    return finish(id);
+  };
+
+  it('défis : XP plafonnée par partie ; coffre pour un nouveau record seulement, tenu par le serveur', async () => {
+    const first = await survive(12);
+    expect(first.xpGained).toBe(100);
+    expect(first.defi).toMatchObject({ previousBest: 0, record: true });
+    expect(first.chest).not.toBeNull();
+    const best = first.defi?.points ?? 0;
+    expect(best).toBeGreaterThan(0);
+    expect(await records()).toEqual([{ mode: 'survie', subject: 'maths', grade: '5e', points: best }]);
+
+    // Même score : pas un nouveau record, pas de coffre.
+    const same = await survive(12);
+    expect(same.defi).toEqual({ points: best, previousBest: best, record: false });
+    expect(same.chest).toBeNull();
+
+    const better = await survive(15);
+    expect(better.defi?.record).toBe(true);
+    expect(better.chest).not.toBeNull();
+    expect((await records())[0]?.points).toBe(better.defi?.points);
+  });
+
+  it('défis : l’ancien record de l’appareil sert de point de départ et ne fait jamais baisser', async () => {
+    const got = await survive(6, { localBest: 5000 });
+    expect(got.defi).toMatchObject({ previousBest: 5000, record: false });
+    expect(got.chest).toBeNull();
+    await survive(1, { localBest: 10 });
+    expect((await records())[0]?.points).toBe(5000);
+  });
+
+  it('rejouer l’acquis sans mieux faire : moitié de l’XP, pas de coffre ; Or → Diamant : coffre', async () => {
+    const series = async (aided: boolean) => {
+      const id = await start();
+      if (aided) await hint(id, 1);
+      for (let seed = 1; seed <= 5; seed++) await answer(id, seed, true);
+      return finish(id);
+    };
+    const gold = await series(true);
+    expect(gold.skills[0]).toMatchObject({ bestAfter: 5 });
+    expect(gold.chest).not.toBeNull();
+
+    const replayed = await series(true);
+    expect(replayed.chest).toBeNull();
+    expect(replayed.xpGained).toBe(Math.round(gold.xpGained / 2));
+    expect(replayed.coinsGained).toBe(Math.floor(replayed.xpGained / 10));
+
+    const diamond = await series(false);
+    expect(diamond.skills[0]).toMatchObject({ bestBefore: 5, bestAfter: 6 });
+    expect(diamond.chest).not.toBeNull();
+    expect(diamond.xpGained).toBeGreaterThan(gold.xpGained);
+
+    const profile = (await app.inject(`/api/v1/profiles/${profileId}`)).json<Profile>();
+    expect(profile.xp).toBe(gold.xpGained + replayed.xpGained + diamond.xpGained);
+  });
+
+  it('les erreurs en défi ne font pas redescendre une notion acquise', async () => {
+    const id = await start();
+    for (let seed = 1; seed <= 5; seed++) await answer(id, seed, true);
+    await finish(id);
+    const state = async () => (await app.inject(`/api/v1/profiles/${profileId}/skills`)).json<SkillProgress[]>()[0];
+    const before = await state();
+    const defi = await start('m5-tables', 'chrono');
+    await answer(defi, 11, true);
+    await answer(defi, 12, false);
+    await finish(defi);
+    expect(await state()).toMatchObject({ stage: before?.stage, best: before?.best, due: before?.due, attempts: 7 });
   });
 
   it('« Je ne sais pas » : compté comme une erreur', async () => {
