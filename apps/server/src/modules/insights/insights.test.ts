@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
+import { chaptersOf } from '@epicademie/content';
 import type { AdminTrends, WeakSkillStat, AdminError, AdminStats, Anomaly, Profile } from '@epicademie/shared';
 import { accounts, attempts, profiles, sessions, subscriptions } from '../../db/schema.ts';
 import { createTestApp, profileInput } from '../../testing/harness.ts';
@@ -91,6 +92,29 @@ describe('pilotage (administration)', () => {
     });
     expect(res.body).not.toContain(profile.name);
     expect(res.body).not.toContain('@');
+  });
+
+  it('révisions toutes matières : chaque réponse compte pour la matière de sa notion', async () => {
+    const [row] = await t.database.db
+      .insert(sessions)
+      .values({
+        profileId: profile.id,
+        mode: 'entrainement',
+        subject: 'maths',
+        chapterId: 'revisions',
+        startedAt: t.clock.now(),
+      })
+      .returning({ id: sessions.id });
+    const id = row?.id ?? '';
+    const english = chaptersOf('anglais', '5e')[0]?.skills[0]?.id ?? '';
+    await t.database.db
+      .insert(attempts)
+      .values([answer(id, 8000), answer(id, 9000, true, english), { ...answer(id, 9000, true, english), seed: 2 }]);
+    const stats = (await admin.inject('/api/v1/admin/stats')).json<AdminStats>();
+    expect(stats.answersBySubject7d).toEqual([
+      { subject: 'anglais', answers: 2 },
+      { subject: 'maths', answers: 1 },
+    ]);
   });
 
   it('courbes sur 30 jours : comptes créés et abonnements actifs, agrégés', async () => {

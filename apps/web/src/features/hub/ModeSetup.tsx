@@ -7,7 +7,7 @@ import { SUBJECTS, getMode, playedGrade, subjectLabel, type Profile, type Subjec
 import { evaluationHomeQuery } from '../evaluation/index.ts';
 import { onIntent } from '../../shared/lib/intent.ts';
 import { acquired } from '@epicademie/engine';
-import { useSkills } from '../training/index.ts';
+import { TrainingShortcuts, useSkills } from '../training/index.ts';
 import { EmperorScene, emperorDue } from '../boss/index.ts';
 import { useRelicProgress } from '../../shared/lib/relicProgress.ts';
 import { assetSrc } from '../../design/assets.ts';
@@ -71,7 +71,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
   };
 
   return (
-    <PageShell title={mode.name} back={back}>
+    <PageShell title={isTraining ? `${mode.name} : choisis ta matière` : mode.name} back={back}>
       {bannerSrc && (isBoss || isTraining) ? (
         <ModeBanner
           src={bannerSrc}
@@ -95,12 +95,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
           <strong>Mes progrès</strong> !
         </ModeNote>
       )}
-      {isTraining && (
-        // Entraînement : c'est ici qu'on gagne son équipement (coffres et médailles).
-        <ModeNote icon={CHEST_ICON}>
-          Une nouvelle médaille d’or ou de diamant t’offre un coffre ! Choisis ta matière.
-        </ModeNote>
-      )}
+      {isTraining && <TrainingShortcuts profile={profile} />}
 
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {SUBJECTS.map((s, i) => (
@@ -164,6 +159,10 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
           </motion.li>
         ))}
       </ul>
+      {isTraining && (
+        // Entraînement : c'est ici qu'on gagne son équipement (coffres et médailles).
+        <ModeNote icon={CHEST_ICON}>Une nouvelle médaille d’or ou de diamant t’offre un coffre !</ModeNote>
+      )}
       {toast}
     </PageShell>
   );
