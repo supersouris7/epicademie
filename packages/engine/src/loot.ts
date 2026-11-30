@@ -34,7 +34,7 @@ export function bossRarity(medal: BossMedal, random: number): ChestRarity {
 }
 
 /** `count` objets tirés au hasard. */
-function drawItems(count: number, random: () => number): Partial<Inventory> {
+export function drawItems(count: number, random: () => number): Partial<Inventory> {
   const items: Partial<Inventory> = {};
   for (let i = 0; i < count; i++) {
     const item = ITEMS[Math.floor(random() * ITEMS.length)] ?? 'indice';

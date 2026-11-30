@@ -1,5 +1,5 @@
 {
-  "id": "6f172dc5-61d3-4e16-a93a-8957c5edf976",
+  "id": "d4600767-c143-4b1c-ab2f-5576344c1896",
   "prevId": "44ff4b4a-bce0-4ae2-a11e-4b5b0faf5e66",
   "version": "7",
   "dialect": "postgresql",
@@ -1128,6 +1128,65 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.daily_quests": {
+      "name": "daily_quests",
+      "schema": "",
+      "columns": {
+        "profile_id": {
+          "name": "profile_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "day": {
+          "name": "day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quests": {
+          "name": "quests",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chest_opened_at": {
+          "name": "chest_opened_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "daily_quests_profile_id_profiles_id_fk": {
+          "name": "daily_quests_profile_id_profiles_id_fk",
+          "tableFrom": "daily_quests",
+          "tableTo": "profiles",
+          "columnsFrom": [
+            "profile_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "daily_quests_profile_id_day_pk": {
+          "name": "daily_quests_profile_id_day_pk",
+          "columns": [
+            "profile_id",
+            "day"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -2334,13 +2393,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'alex'"
-        },
-        "hero_chosen": {
-          "name": "hero_chosen",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         },
         "grade": {
           "name": "grade",

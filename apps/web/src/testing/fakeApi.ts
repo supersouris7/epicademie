@@ -5,6 +5,10 @@ import {
   badgeProgress,
   battleXp,
   createBattle,
+  addDays,
+  questProgress,
+  weekDays,
+  weekOf,
   itemRefusal,
   NO_HINT_ITEM,
   levelFromXp,
@@ -20,6 +24,8 @@ import {
   type AnyEndpoint,
   type BattleView,
   type BossOverview,
+  type Daily,
+  type PlayedDays,
   type DefiRecord,
   type Inventory,
   type Journey,
@@ -160,6 +166,10 @@ export interface FakeApiOptions {
   readonly journey?: Journey;
   /** Semaine vue par le parent, par profil (par défaut : aucune séance). */
   readonly parentWeeks?: Readonly<Record<string, ParentWeek>>;
+  /** Rendez-vous du jour (défaut : trois quêtes à faire). */
+  readonly daily?: Daily;
+  /** Jours joués vus par le parent. */
+  readonly playedDays?: PlayedDays;
   /** Abonnement familial en cours (par défaut : oui, tous les chapitres jouables). */
   readonly premium?: boolean;
 }
@@ -711,7 +721,35 @@ function battleHandlers(ctx: {
 const progressHandlers = (options: FakeApiOptions): Partial<Record<keyof typeof api, Handler>> => ({
   listSkills: () => options.skills ?? [],
   defiRecords: () => options.defiRecords ?? [],
+  ...dailyHandlers(options, '2026-11-30'),
 });
+
+/** Rendez-vous du jour du faux serveur : des quêtes données, un coffre ouvrable une fois. */
+function dailyHandlers(options: FakeApiOptions, today: string): Partial<Record<keyof typeof api, Handler>> {
+  let daily = options.daily ?? makeDaily(today);
+  return {
+    daily: () => daily,
+    openDailyChest: () => {
+      if (!daily.chest.ready || daily.chest.opened) throw new FakeError(409, 'CONFLICT', 'Coffre du jour fermé');
+      daily = { ...daily, chest: { ready: true, opened: true } };
+      return { chest: { rarity: 'rare', items: { indice: 1, soin: 1 }, coins: 20, rubies: 0, hero: null }, daily };
+    },
+    playedDays: () =>
+      options.playedDays ?? { today, week: daily.week, previousWeek: makeDaily(addDays(today, -7)).week, goal: 4 },
+  };
+}
+
+/** Jour sans partie : trois quêtes à faire, feu éteint. */
+export function makeDaily(today = '2026-11-30', over: Partial<Daily> = {}): Daily {
+  return {
+    day: today,
+    quests: (['medaille', 'seul', 'boss'] as const).map((id) => questProgress(id, 0)),
+    chest: { ready: false, opened: false },
+    fire: { logs: 0, goal: 4, complete: false },
+    week: weekDays(weekOf(today), new Set()),
+    ...over,
+  };
+}
 
 /** Indices d'entraînement du faux serveur : l'objet est pris dans le sac, comme sur le vrai. */
 function hintHandlers(overview: { inventory: Inventory }): Partial<Record<keyof typeof api, Handler>> {
