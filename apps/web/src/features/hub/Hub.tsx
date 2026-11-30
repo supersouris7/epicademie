@@ -21,6 +21,7 @@ import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { CharacterSprite } from '../../shared/ui/game/CharacterSprite.tsx';
 import { useEntrance } from '../../shared/lib/entrance.ts';
 import { DEFI_MIN_MEDALS } from '@epicademie/engine';
+import { DailyCard } from '../daily/index.ts';
 
 /** Les deux grands modes jouables, chacun sa couleur. */
 const MAIN_MODES: readonly { id: ModeId; color: string }[] = [
@@ -126,6 +127,8 @@ export function Hub({ profile }: { readonly profile: Profile }) {
           })}
         </ul>
       </div>
+
+      <DailyCard profile={profile} />
 
       {MODE_CATEGORIES.filter((cat) => cat.id !== 'apprendre').map((cat) => (
         <section key={cat.id} className="flex flex-col gap-3" aria-labelledby={`groupe-${cat.id}`}>

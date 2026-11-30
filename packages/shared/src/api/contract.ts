@@ -9,6 +9,7 @@ import {
   BossOverviewSchema,
 } from '../battle.ts';
 import { BuySchema, EquipmentSchema, PurchaseSchema } from '../items.ts';
+import { DailyChestResultSchema, DailySchema, PlayedDaysSchema } from '../daily.ts';
 import {
   AnswerResultSchema,
   AnswerSubmitSchema,
@@ -618,6 +619,38 @@ export const api = {
     status: 200,
     params: IdParamsSchema,
     response: z.array(BadgeProgressSchema),
+  }),
+
+  // ——— Rendez-vous du jour ———
+  daily: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/daily',
+    tag: 'suivi',
+    summary: 'Quêtes du jour (tirées au premier appel du jour), coffre du jour et feu de la semaine',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: DailySchema,
+  }),
+  openDailyChest: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/daily/chest',
+    tag: 'suivi',
+    summary: 'Ouvre le coffre du jour : quêtes faites, une seule fois par jour',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: DailyChestResultSchema,
+  }),
+  playedDays: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/played-days',
+    tag: 'suivi',
+    summary: 'Espace parent : jours joués cette semaine et la semaine d’avant',
+    access: 'parent',
+    status: 200,
+    params: IdParamsSchema,
+    response: PlayedDaysSchema,
   }),
 
   // ——— Entraînement ———
