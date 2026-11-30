@@ -17,7 +17,9 @@ réponses attendues en chiffres ne pouvaient pas être saisies à l'écran.
   désactivés. Le clavier à l'écran de l'application est retiré.
 - Clavier de l'appareil ouvert, l'écran de partie est ramené à la hauteur du viewport visuel (`visualViewport`),
   sans changer la balise `viewport` commune à tous les écrans.
-- La correction (`check`) et le contrat avec le serveur ne changent pas.
+- La correction (`check`) garde ses règles et le contrat avec le serveur ne change pas. Seule la normalisation du
+  texte s'élargit à ce que produit un clavier d'appareil : apostrophes courbes ou droites équivalentes, accents
+  composés (NFC).
 
 ## Conséquences
 
