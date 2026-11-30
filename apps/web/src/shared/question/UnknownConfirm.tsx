@@ -1,6 +1,6 @@
 import { ConfirmDialog } from '../ui/ConfirmDialog.tsx';
 
-/** Confirmation du « ? » : ce qu'il va faire (objet Indice, attaque moins forte…). */
+/** Confirmation du « ? » : ce qu'il va faire (« je ne sais pas » à l'évaluation). */
 export function UnknownConfirm(p: {
   readonly message: string;
   readonly onConfirm: () => void;

@@ -3,7 +3,6 @@ import { BATTLE_MOBS } from '@epicademie/shared';
 import {
   answerBattle,
   applyItem,
-  askHint,
   battleXp,
   bossStage,
   createBattle,
@@ -42,19 +41,17 @@ describe('combat de boss', () => {
     expect(battleXp(s)).toBe(10 * 7 + 50);
   });
 
-  it('indice demandé : jamais une erreur, seule l’attaque de la question est un peu moins forte', () => {
+  it('objet Indice : indice puis renforcé, un tir normal ensuite', () => {
     const d = dice();
-    const s = askHint(createBattle(pools, d));
-    expect(s).toMatchObject({ hintShown: true, weakAttack: true, hearts: 3, answered: 0, misses: [] });
-    expect(() => askHint(s)).toThrow(/déjà affiché/);
-    // 3 indices gratuits par combat : le 4e est refusé, l'objet reste possible.
-    expect(() => askHint({ ...s, hintShown: false, hintsAsked: 3 })).toThrow(/tes 3 indices/);
-    const item = applyItem({ ...s, hintsAsked: 3, equipped: ['indice'] }, 'indice');
-    expect(item).toMatchObject({ hintShown: true, strongHint: true, itemsUsed: 1 });
-    const hit = answerBattle(s, pools, true, d);
-    expect(hit.outcome).toBe('hit');
-    expect(hit.state).toMatchObject({ hearts: 3, mobsDefeated: 1, weakAttack: false, weakHits: 1, hintsAsked: 1 });
-    expect(battleXp(hit.state)).toBe(7);
+    const s = createBattle(pools, d, [], ['indice', 'indice', 'indice']);
+    const first = applyItem(s, 'indice');
+    expect(first).toMatchObject({ hintShown: true, strongHint: false, itemsUsed: 1 });
+    const second = applyItem(first, 'indice');
+    expect(second).toMatchObject({ hintShown: true, strongHint: true, itemsUsed: 2, equipped: ['indice'] });
+    expect(itemRefusal(second, 'indice')).toMatch(/déjà affiché/);
+    const hit = answerBattle(second, pools, true, d);
+    expect(hit.state).toMatchObject({ hintShown: false, strongHint: false, mobsDefeated: 1 });
+    expect(battleXp(hit.state)).toBe(10);
   });
 
   it('chaque notion du chapitre passe avant qu’une autre revienne', () => {

@@ -34,9 +34,6 @@ export function toolTabs(question: Question, skill: Skill | undefined): DockTab[
 const DOCK_HEIGHT =
   'h-[clamp(300px,46dvh,420px)] md:h-[clamp(360px,50dvh,560px)] has-[[data-tool=calc]]:h-[clamp(360px,58dvh,520px)] md:has-[[data-tool=calc]]:h-[clamp(420px,60dvh,640px)]';
 
-/** Téléphone tenu droit : la place manque en hauteur (variante CSS `phone` d'index.css). */
-export const PHONE_PORTRAIT = '(orientation: portrait) and (max-width: 640px)';
-
 /** Dessins qui se réduisent sur téléphone sans devenir illisibles (voir `Figure`). */
 export const SHRINKABLE_FIGURES: ReadonlySet<string> = new Set([
   'bars',

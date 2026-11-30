@@ -1,7 +1,15 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { fmt, generate } from '@epicademie/content';
-import type { AnswerResult, DefiRecord, Profile, SessionSummary, SkillProgress } from '@epicademie/shared';
+import type {
+  AnswerResult,
+  BossOverview,
+  DefiRecord,
+  Profile,
+  SessionSummary,
+  SkillProgress,
+} from '@epicademie/shared';
+import { inventory, sessions } from '../../db/schema.ts';
 import { createTestApp } from '../../testing/harness.ts';
 
 let t: Awaited<ReturnType<typeof createTestApp>>;
@@ -147,28 +155,76 @@ describe('parties d’entraînement', () => {
     expect(got.chest).not.toBeNull();
   });
 
-  const hint = (id: string, seed: number, skillId = 'm5-tables') =>
-    app.inject({ method: 'POST', url: `/api/v1/sessions/${id}/hints`, payload: { skillId, level: 1, seed } });
+  const hint = (id: string, seed: number, rank = 1, skillId = 'm5-tables') =>
+    app.inject({
+      method: 'POST',
+      url: `/api/v1/sessions/${id}/hints`,
+      payload: { skillId, level: 1, seed, rank },
+    });
   const finish = async (id: string) =>
     (await app.inject({ method: 'POST', url: `/api/v1/sessions/${id}/finish` })).json<SessionSummary>();
+  const bag = async () => (await app.inject(`/api/v1/profiles/${profileId}/bosses`)).json<BossOverview>().inventory;
+  const setHints = (count: number) =>
+    t.database.db.update(inventory).set({ count }).where(eq(inventory.profileId, profileId));
 
-  it('indice compté par le serveur : moitié de l’XP, combo coupé, 3 par série au plus', async () => {
+  it('indice : un objet du sac par rang ; redemandé, il ne coûte rien ; XP entière', async () => {
     const id = await start();
+    expect(await bag()).toEqual({ bouclier: 0, soin: 0, indice: 5 });
     for (let seed = 1; seed <= 5; seed++) await answer(id, seed, true);
-    expect((await hint(id, 6)).json()).toEqual({ remaining: 2 });
-    // Redemandé pour la même question : pas recompté.
-    expect((await hint(id, 6)).json()).toEqual({ remaining: 2 });
-    // 6e bonne réponse d'affilée, mais avec indice : 10 / 2, ni combo ni vitesse.
-    expect((await answer(id, 6, true)).xp).toBe(5);
-    // La série de bonnes réponses repart de zéro (pas de ×1,5).
-    expect((await answer(id, 7, true)).xp).toBe(15);
+    expect((await hint(id, 6)).json()).toEqual({ remaining: 4, level: 1 });
+    // Bulle rouverte, double appui : rien de plus.
+    expect((await hint(id, 6)).json()).toEqual({ remaining: 4, level: 1 });
+    expect((await hint(id, 6, 2)).json()).toEqual({ remaining: 3, level: 2 });
+    expect((await hint(id, 6, 2)).json()).toEqual({ remaining: 3, level: 2 });
+    // Le renforcé ne se prend pas avant le premier.
+    expect((await hint(id, 7, 2)).statusCode).toBe(409);
+    // 6e bonne réponse d'affilée, avec indice : combo et vitesse comme sans.
+    expect((await answer(id, 6, true)).xp).toBe(23);
     // Après la réponse, plus d'indice.
-    expect((await hint(id, 7)).statusCode).toBe(409);
-    expect((await hint(id, 8)).json()).toEqual({ remaining: 1 });
-    expect((await hint(id, 9)).json()).toEqual({ remaining: 0 });
-    const refused = await hint(id, 10);
+    expect((await hint(id, 6, 1)).statusCode).toBe(409);
+    expect((await bag()).indice).toBe(3);
+  });
+
+  it('sac vide : aucun indice, rien n’est enregistré', async () => {
+    const id = await start();
+    await setHints(0);
+    const refused = await hint(id, 1);
     expect(refused.statusCode).toBe(409);
-    expect(refused.body).toContain('tu peux y arriver');
+    expect(refused.body).toContain('plus d’Indice');
+    expect((await hint(id, 1, 2)).statusCode).toBe(409);
+    expect((await bag()).indice).toBe(0);
+    const [row] = await t.database.db.select().from(sessions).where(eq(sessions.id, id));
+    expect(row?.hints).toEqual([]);
+  });
+
+  it('la partie annonce le stock d’Indices du sac', async () => {
+    await setHints(2);
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/sessions',
+      payload: { profileId, mode: 'entrainement', subject: 'maths', chapterId: 'm5-calcul', skillId: null },
+    });
+    expect(res.json()).toMatchObject({ hints: 2 });
+  });
+
+  it('aucune aide à l’Épreuve ni dans les défis : 409, aucun objet consommé', async () => {
+    const epreuve = await app.inject({
+      method: 'POST',
+      url: '/api/v1/sessions',
+      payload: {
+        profileId,
+        mode: 'entrainement',
+        subject: 'maths',
+        chapterId: 'm5-calcul',
+        skillId: null,
+        epreuve: true,
+      },
+    });
+    expect((await hint(epreuve.json<{ id: string }>().id, 1)).statusCode).toBe(409);
+    for (const mode of ['survie', 'chrono'] as const) {
+      expect((await hint(await start('m5-tables', mode), 1)).statusCode).toBe(409);
+    }
+    expect((await bag()).indice).toBe(5);
   });
 
   it('1 question aidée : coffre et or ; 2 : ni coffre ni or ; l’aide déclarée par le client est ignorée', async () => {
@@ -195,10 +251,6 @@ describe('parties d’entraînement', () => {
     for (let seed = 1; seed <= 5; seed++) await answer(id, seed, true);
     await app.inject({ method: 'POST', url: `/api/v1/sessions/${id}/confused`, payload: { skillId: 'm5-tables' } });
     expect((await finish(id)).skills[0]).toMatchObject({ stageAfter: 1, due: '2026-11-17' });
-  });
-
-  it('pas d’indice dans un défi', async () => {
-    expect((await hint(await start('m5-tables', 'survie'), 1)).statusCode).toBe(409);
   });
 
   it('question rattrapée au 2e essai : série réussie avec aide (or) ; un diamant gagné reste', async () => {
@@ -290,7 +342,8 @@ describe('parties d’entraînement', () => {
     const diamond = await series(false);
     expect(diamond.skills[0]).toMatchObject({ bestBefore: 5, bestAfter: 6 });
     expect(diamond.chest).not.toBeNull();
-    expect(diamond.xpGained).toBeGreaterThan(gold.xpGained);
+    // Aucune XP retirée pour l’indice : même total que la série aidée.
+    expect(diamond.xpGained).toBe(gold.xpGained);
 
     const profile = (await app.inject(`/api/v1/profiles/${profileId}`)).json<Profile>();
     expect(profile.xp).toBe(gold.xpGained + replayed.xpGained + diamond.xpGained);

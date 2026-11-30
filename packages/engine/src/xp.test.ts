@@ -19,10 +19,4 @@ describe('XP', () => {
     expect(xpForAnswer({ correct: true, variant: true, durationMs: 1000, targetSeconds: 10, streak: 3 })).toBe(5);
     expect(coinsForXp(147)).toBe(14);
   });
-  it('avec un indice : moitié de l’XP, ni combo ni bonus de vitesse', () => {
-    const quick = { correct: true, durationMs: 1000, targetSeconds: 10, streak: 10, hinted: true } as const;
-    expect(xpForAnswer({ ...quick, variant: false })).toBe(5);
-    expect(xpForAnswer({ ...quick, variant: true })).toBe(3);
-    expect(xpForAnswer({ ...quick, variant: false, correct: false })).toBe(0);
-  });
 });

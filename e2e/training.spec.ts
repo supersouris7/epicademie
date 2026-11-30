@@ -36,9 +36,8 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
 
   // 1re réponse fausse : Questy donne un indice et on réessaie la même question.
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
-  // L'indice a un coût annoncé ; l'explication ne vient qu'après la réponse.
-  await expect(page.getByText(/moitié moins d’XP, sans bonus/)).toBeVisible();
-  await expect(page.getByText('Indices : 3 restants')).toBeVisible();
+  // L'aide passe par l'objet Indice du sac (kit de départ) ; l'explication ne vient qu'après la réponse.
+  await expect(page.getByRole('button', { name: 'Utiliser un Indice, il t’en reste 5' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Explique-moi' })).toHaveCount(0);
   const wrong = async () => {
     await page.getByRole('button', { name: 'Moins' }).click();
@@ -47,6 +46,8 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   };
   await wrong();
   await expect(page.getByText(/Essaie encore !/)).toBeVisible();
+  // La bulle de Questy couvre le pavé : un toucher la ferme.
+  await page.getByRole('button', { name: 'Fermer', exact: true }).click();
   // 2e erreur : explication de Questy, bulle par bulle, et mémo à la demande.
   await wrong();
   const explanation = page.getByRole('region', { name: 'Explication de Questy' });
@@ -83,6 +84,8 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
     if (await ok.isVisible()) {
       await wrong();
       await expect(next.or(page.getByText(/Essaie encore !/))).toBeVisible();
+      const close = page.getByRole('button', { name: 'Fermer', exact: true });
+      if (await close.isVisible()) await close.click();
       continue;
     }
     const last = /Continuer|essaie/.test((await next.textContent()) ?? '');

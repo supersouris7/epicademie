@@ -1,6 +1,6 @@
 # ADR 0041 — Indices avec coût, comptés par le serveur
 
-- Statut : Acceptée (remplace en partie 0037 : aides gratuites, `AnswerSubmit.helped`, indice à l'Épreuve)
+- Statut : Remplacée en partie par [0043](0043-aide-par-objet.md) (quotas, coût en XP, attaque moins forte) ; (remplace en partie 0037 : aides gratuites, `AnswerSubmit.helped`, indice à l'Épreuve)
 - Date : 2026-11-30
 - Ticket de pilotage : 138
 

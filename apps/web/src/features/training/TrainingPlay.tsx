@@ -7,7 +7,6 @@ import { REVIEW_CHAPTER, type Profile, type SkillProgress } from '@epicademie/sh
 import { useDisabledSkills, useSkills } from './api.ts';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
-import { ResourceCounter } from '../../shared/ui/game/ResourceCounter.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { ScreenSkeleton } from '../../shared/ui/Skeleton.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
@@ -91,7 +90,7 @@ export function TrainingPlay({ profile }: { readonly profile: Profile }) {
 }
 
 /**
- * Écran d'une partie : en-tête (héros, progression, XP), question en cours avec sa
+ * Écran d'une partie : en-tête (héros, progression), question en cours avec sa
  * correction, puis bilan. Le déroulé est dans `useTraining`, les règles dans `state.ts`.
  */
 function Game(setup: TrainingSetup) {
@@ -151,10 +150,6 @@ function Game(setup: TrainingSetup) {
             label="Progression de la série"
             segments={s.training.length}
           />
-          {/* À l'Épreuve, l'XP ne s'affiche qu'au bilan (il dirait si c'est juste). */}
-          {!s.exam && (
-            <ResourceCounter icon="icons-resources-xp" value={`+${s.xpTotal} XP`} label={`${s.xpTotal} XP gagnés`} />
-          )}
         </header>
       </GameHud>
 

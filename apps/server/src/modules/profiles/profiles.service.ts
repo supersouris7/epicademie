@@ -1,4 +1,4 @@
-import { STARTING_HEROES, type Profile, type ProfileCreate, type ProfileUpdate } from '@epicademie/shared';
+import { STARTER_KIT, STARTING_HEROES, type Profile, type ProfileCreate, type ProfileUpdate } from '@epicademie/shared';
 import type { Actor } from '../../core/http/auth.ts';
 import type { Db } from '../../db/client.ts';
 import { AppError, conflict, notFound } from '../../core/errors.ts';
@@ -23,6 +23,7 @@ export function createProfilesService(db: Db) {
       const r = profilesRepo(tx);
       const row = await r.insert({ ...input, rubies: STARTING_RUBIES, familyId });
       for (const hero of new Set([row.hero, ...STARTING_HEROES])) await r.addHero(row.id, hero, 'depart');
+      await r.addStarterItem(row.id, 'indice', STARTER_KIT.indice);
       return toProfile(row);
     });
   return {
