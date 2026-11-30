@@ -82,9 +82,28 @@ describe('réponses', () => {
   it('1re erreur : 2e essai avec indice (pas de correction), série remise à zéro', () => {
     const s = reducer({ ...playing(), streak: 2, picked: { x: 0, y: 0 } }, answer(ko));
     expect(s).toMatchObject({ answered: null, streak: 0, picked: null, retry: { why: ko.why, nonce: 1 } });
-    expect(s.missed).toEqual([{ prompt: numberQuestion.prompt, answer: expect.any(String) as string }]);
+    expect(s.missed).toMatchObject([{ prompt: numberQuestion.prompt, answer: expect.any(String) as string }]);
     expect(s.training.answers).toEqual([expect.objectContaining({ correct: false })]);
     expect(isFirstAttempt(s)).toBe(false);
+  });
+
+  it('indice : moitié de l’XP, série coupée, effacé à la question suivante', () => {
+    const hinted = reducer({ ...playing(), streak: 6 }, { type: 'hinted', remaining: 2 });
+    expect(hinted).toMatchObject({ hinted: true, hintsLeft: 2 });
+    const s = reducer(hinted, answer(ok));
+    expect(s.answered).toMatchObject({ xp: 5, streak: 0 });
+    expect(answerSound(hinted, true)).toBe('correct');
+    const next = reducer(s, { type: 'drawn', current: current(), lastOne: false });
+    expect(next).toMatchObject({ hinted: false, hintsLeft: 2 });
+  });
+
+  it('Épreuve : pas de 2e essai, le héros ne dit pas si c’est juste', () => {
+    const exam = { ...playing(), exam: true };
+    const s = reducer(exam, answer(ko));
+    expect(s.retry).toBeNull();
+    expect(s.answered).toMatchObject({ correct: false });
+    expect(s.hero).toEqual(exam.hero);
+    expect(s.missed[0]?.steps).toEqual(numberQuestion.steps);
   });
 
   it('QCM : l’option essayée est grisée au 2e essai', () => {

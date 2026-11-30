@@ -37,6 +37,10 @@ export const BattleViewSchema = z.object({
   turn: int,
   shield: z.boolean(),
   hintShown: z.boolean(),
+  /** Indice renforcé (objet) affiché pour cette question. */
+  strongHint: z.boolean(),
+  /** Indices gratuits déjà demandés dans ce combat. */
+  hintsAsked: int,
   /** Indice demandé sans objet : l'attaque de cette question est un peu moins forte. */
   weakAttack: z.boolean(),
   itemsUsed: int,

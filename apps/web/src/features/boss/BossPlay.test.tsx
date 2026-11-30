@@ -120,8 +120,9 @@ describe('combat de boss', () => {
     });
     server.overview.equipped = ['indice'];
     await skipIntro(user);
-    await user.click(screen.getByRole('button', { name: /Indice/ }));
+    await user.click(screen.getByRole('button', { name: 'Indice renforcé (objet)' }));
     expect(await screen.findByText('Indice :')).toBeInTheDocument();
+    expect(screen.getByText('Indice renforcé :')).toBeInTheDocument();
   });
 
   it('indice sans objet : « ? » le donne, sans réponse envoyée ni erreur', async () => {
@@ -133,6 +134,7 @@ describe('combat de boss', () => {
     await user.click(screen.getByRole('button', { name: 'Un indice (attaque un peu moins forte)' }));
     expect(await screen.findByText('Indice :')).toBeInTheDocument();
     expect(screen.getByText(/ton attaque sera un peu moins forte/)).toBeInTheDocument();
+    expect(screen.getByText('Indices : 2 restants')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: '3 cœurs sur 3' })).toBeInTheDocument();
     expect(server.calls.some((c) => c.path.endsWith('/hint'))).toBe(true);
     expect(server.calls.some((c) => c.path.endsWith('/answers'))).toBe(false);
@@ -142,7 +144,7 @@ describe('combat de boss', () => {
     const { user, server } = renderApp(PATH, { fakeTimers: true, inventory: { bouclier: 0, soin: 0, indice: 1 } });
     server.overview.equipped = ['indice'];
     await skipIntro(user);
-    expect(screen.getByRole('button', { name: 'Un indice (objet)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Indice renforcé (objet)' })).toBeInTheDocument();
     expect(screen.getByText(/l’or reste possible ; le diamant se gagne sans aide/)).toBeInTheDocument();
     expect(server.calls.some((c) => c.path.endsWith('/items'))).toBe(false);
   });

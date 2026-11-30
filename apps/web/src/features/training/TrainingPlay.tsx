@@ -138,7 +138,10 @@ function Game(setup: TrainingSetup) {
           label="Progression de la série"
           segments={s.training.length}
         />
-        <ResourceCounter icon="icons-resources-xp" value={`+${s.xpTotal} XP`} label={`${s.xpTotal} XP gagnés`} />
+        {/* À l'Épreuve, l'XP ne s'affiche qu'au bilan (il dirait si c'est juste). */}
+        {!s.exam && (
+          <ResourceCounter icon="icons-resources-xp" value={`+${s.xpTotal} XP`} label={`${s.xpTotal} XP gagnés`} />
+        )}
       </header>
 
       {!s.current && (
@@ -152,12 +155,10 @@ function Game(setup: TrainingSetup) {
         screen={s}
         skill={skill}
         gender={profile.gender}
-        epreuve={setup.epreuve === true}
         onPick={act.pick}
         onSubmit={act.submit}
         onNext={act.next}
-        onHelp={act.askHelp}
-        onCloseExplanation={act.closeExplanation}
+        onHint={act.askHint}
         onMemo={() => {
           setMemo(true);
           act.reportConfused();

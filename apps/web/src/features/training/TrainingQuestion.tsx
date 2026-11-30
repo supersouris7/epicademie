@@ -1,10 +1,8 @@
-import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { getChapterOfSkill, type Question, type Response, type Skill } from '@epicademie/content';
+import { NO_HINT_LEFT } from '@epicademie/engine';
 import type { Profile } from '@epicademie/shared';
 import { Feedback } from '../../shared/question/Feedback.tsx';
-import { DemoView } from '../../shared/question/demos/DemoView.tsx';
-import { ExplanationDraft } from '../../shared/question/ExplanationDraft.tsx';
 import { Figure } from '../../shared/question/figures/Figure.tsx';
 import { ListenButton } from '../../shared/question/ListenButton.tsx';
 import { READ_ALOUD_GRADES } from '../../shared/lib/speech.ts';
@@ -12,12 +10,15 @@ import { MathText } from '../../shared/question/MathText.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
 import { ReportButton } from '../../shared/question/ReportButton.tsx';
 import { DOCK_HEIGHT, toolTabs } from '../../shared/question/tools.ts';
-import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
-import type { Current, Help, Retry, TrainingScreen } from './state.ts';
+import type { Current, Retry, TrainingScreen } from './state.ts';
 
 type Point = { readonly x: number; readonly y: number };
+
+/** Ce que coûte un indice, annoncé avant de le prendre. */
+const HINT_COST =
+  'Avec un indice, la question donne moitié moins d’XP, sans bonus. Coffre et or : 1 question aidée au maximum.';
 
 /**
  * Question en cours : énoncé (notion, niveau, 2e essai, conseil d'outil, figure) et zone de
@@ -28,21 +29,16 @@ export function TrainingQuestion({
   screen,
   skill,
   gender,
-  epreuve,
   onPick,
   onSubmit,
   onNext,
-  onHelp,
-  onCloseExplanation,
+  onHint,
   onMemo,
 }: {
   readonly screen: TrainingScreen;
   readonly skill: Skill | undefined;
   readonly gender: Profile['gender'];
-  /** Épreuve du chapitre : indice seulement, l'explication vient après la réponse. */
-  readonly epreuve: boolean;
-  readonly onHelp: (help: Help) => void;
-  readonly onCloseExplanation: () => void;
+  readonly onHint: () => void;
   readonly onPick: (point: Point | null) => void;
   readonly onSubmit: (response: Response) => void;
   readonly onNext: (skipSimilar?: boolean) => void;
@@ -50,7 +46,7 @@ export function TrainingQuestion({
 }) {
   const { current, answered, picked } = screen;
   const advice = current?.advise ? skill?.advice : undefined;
-  const explaining = answered !== null && !answered.correct;
+  const explaining = isExplaining(screen);
   return (
     <AnimatePresence mode="wait">
       {current && (
@@ -78,13 +74,7 @@ export function TrainingQuestion({
               question={current.question}
               readPrompt={READ_ALOUD_GRADES.includes(getChapterOfSkill(current.question.skillId)?.grade ?? '')}
             />
-            <StatementHelp
-              screen={screen}
-              question={current.question}
-              epreuve={epreuve}
-              onHelp={onHelp}
-              onCloseExplanation={onCloseExplanation}
-            />
+            <StatementHelp screen={screen} question={current.question} onHint={onHint} />
             {advice && !answered && !screen.retry && toolTabs(current.question, skill).includes(advice) && (
               <AdviceNote advice={advice} />
             )}
@@ -109,7 +99,7 @@ export function TrainingQuestion({
             gender={gender}
             onSubmit={onSubmit}
             onNext={onNext}
-            onHint={() => onHelp('hint')}
+            onHint={onHint}
             onMemo={onMemo}
           />
         </motion.main>
@@ -117,6 +107,9 @@ export function TrainingQuestion({
     </AnimatePresence>
   );
 }
+
+/** Correction affichée : après une erreur, sauf à l'Épreuve (correction à la fin). */
+const isExplaining = ({ answered, exam }: TrainingScreen) => answered !== null && !answered.correct && !exam;
 
 /** Après une erreur sur un point : la bonne réponse apparaît sur la figure. */
 const revealedPoint = (question: Question, explaining: boolean) =>
@@ -150,48 +143,34 @@ function RetryHint({ retry, hint }: { readonly retry: Retry; readonly hint: stri
 }
 
 /**
- * Sous l'énoncé, tant qu'on n'a pas répondu : l'indice du 2e essai ou celui demandé, les boutons
- * d'aide, et l'explication complète quand elle est ouverte.
+ * Sous l'énoncé, tant qu'on n'a pas répondu : l'indice du 2e essai ou celui demandé, sinon le
+ * bouton d'indice avec son coût. À l'Épreuve : aucune aide. L'explication vient après la réponse.
  */
 function StatementHelp({
   screen,
   question,
-  epreuve,
-  onHelp,
-  onCloseExplanation,
+  onHint,
 }: {
   readonly screen: TrainingScreen;
   readonly question: Question;
-  readonly epreuve: boolean;
-  readonly onHelp: (help: Help) => void;
-  readonly onCloseExplanation: () => void;
+  readonly onHint: () => void;
 }) {
-  const [explanationOpen, setExplanationOpen] = useState(false);
-  const { answered, retry, help } = screen;
+  const { answered, retry, hinted, exam, hintsLeft } = screen;
   if (answered) return null;
-  const asked = help.includes('hint');
-  const explain = () => {
-    onHelp('explanation');
-    setExplanationOpen(true);
-  };
+  if (exam) {
+    return (
+      <p className="text-muted text-sm font-bold" role="note">
+        Pas d’aide pendant l’épreuve : montre ce que tu sais faire ! La correction vient à la fin.
+      </p>
+    );
+  }
+  if (retry) return <RetryHint retry={retry} hint={question.hint} />;
   return (
     <>
-      {retry && <RetryHint retry={retry} hint={question.hint} />}
-      {!retry && asked && <HintNote hint={question.hint} />}
-      <HelpButtons
-        hintShown={retry !== null || asked}
-        onHint={() => onHelp('hint')}
-        onExplain={epreuve ? undefined : explain}
-      />
-      {explanationOpen && (
-        <FullExplanation
-          question={question}
-          onClose={() => {
-            setExplanationOpen(false);
-            onCloseExplanation();
-          }}
-        />
-      )}
+      {hinted ? <HintNote hint={question.hint} /> : <HintButton left={hintsLeft} onHint={onHint} />}
+      <p className="text-muted text-sm font-bold" aria-live="polite">
+        {hintsLeft === 0 ? NO_HINT_LEFT : `Indices : ${hintsLeft} restant${hintsLeft > 1 ? 's' : ''}`}
+      </p>
     </>
   );
 }
@@ -208,68 +187,25 @@ function HintNote({ hint }: { readonly hint: string }) {
   );
 }
 
-/** Aides à tout moment, sans coût (à l'Épreuve : l'indice seulement). */
-function HelpButtons({
-  hintShown,
-  onHint,
-  onExplain,
-}: {
-  readonly hintShown: boolean;
-  readonly onHint: () => void;
-  readonly onExplain: (() => void) | undefined;
-}) {
-  const button = 'cartoon cartoon-press bg-surface-2 flex items-center gap-1.5 px-3 py-1.5 text-sm font-bold';
+/** Bouton d'indice : son coût est écrit avant qu'on le prenne. */
+function HintButton({ left, onHint }: { readonly left: number; readonly onHint: () => void }) {
   return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label="Aide">
-      {!hintShown && (
-        <button type="button" onClick={onHint} className={button}>
-          <GameIcon id="icons-navigation-hint" size="xs" />
-          Un indice
-        </button>
+    <div className="flex flex-col items-start gap-1">
+      <button
+        type="button"
+        onClick={onHint}
+        disabled={left === 0}
+        aria-describedby="cout-indice"
+        className="cartoon cartoon-press bg-surface-2 flex items-center gap-1.5 px-3 py-1.5 text-sm font-bold disabled:opacity-45"
+      >
+        <GameIcon id="icons-navigation-hint" size="xs" />
+        Un indice
+      </button>
+      {left > 0 && (
+        <p id="cout-indice" className="text-muted text-sm font-bold">
+          {HINT_COST}
+        </p>
       )}
-      {onExplain && (
-        <button type="button" onClick={onExplain} className={button}>
-          <GameIcon id="icons-navigation-lesson" size="xs" />
-          Explique-moi
-        </button>
-      )}
-    </div>
-  );
-}
-
-/** Explication complète demandée avant de répondre : ensuite, l'enfant répond à la même question. */
-function FullExplanation({ question, onClose }: { readonly question: Question; readonly onClose: () => void }) {
-  return (
-    <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 p-3 sm:items-center"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Explication complète"
-    >
-      <div className="cartoon bg-surface flex max-h-[85dvh] w-full max-w-xl flex-col gap-3 p-4">
-        <div className="flex items-center gap-3">
-          <Questy mood="wink" size={64} />
-          <h2 className="font-display text-2xl tracking-wide">On regarde ensemble</h2>
-        </div>
-        <ol className="flex min-h-0 flex-col gap-2 overflow-y-auto">
-          {question.steps.map((s, i) => (
-            <li key={i} className="bg-surface-2 rounded-2xl p-3 text-lg leading-snug">
-              <MathText text={s} />
-              {i === 0 && question.demo && (
-                <span className="mt-2 block">
-                  <DemoView demo={question.demo} />
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
-        <div className="flex items-center justify-end gap-2">
-          <ExplanationDraft question={question} steps={question.steps} />
-          <GameButton variant="success" onClick={onClose}>
-            J’essaie
-          </GameButton>
-        </div>
-      </div>
     </div>
   );
 }
@@ -331,13 +267,18 @@ function AnswerDock({
   readonly onHint: () => void;
   readonly onMemo: () => void;
 }) {
-  const { answered, retry, picked, help, training } = screen;
-  const explaining = answered !== null && !answered.correct;
+  const { answered, retry, picked, hinted, hintsLeft, exam, training } = screen;
+  const explaining = isExplaining(screen);
+  const canHint = !exam && !retry && !hinted && hintsLeft > 0;
   return (
     <section
       className={`flex min-h-0 shrink-0 flex-col ${explaining ? 'side:h-full min-h-[clamp(280px,40dvh,390px)] flex-1' : `side:h-[min(100%,560px)] xl:side:h-[min(100%,680px)] side:self-center ${DOCK_HEIGHT}`}`}
     >
-      {answered ? (
+      {answered && exam ? (
+        <p className="font-display self-center text-2xl" role="status">
+          Réponse enregistrée.
+        </p>
+      ) : answered ? (
         <Feedback
           question={current.question}
           correct={answered.correct}
@@ -362,8 +303,9 @@ function AnswerDock({
           attempt={retry?.nonce ?? 0}
           picked={picked}
           onSubmit={onSubmit}
-          // « ? » : l'indice, tout de suite et sans coût.
-          onUnknown={retry || help.includes('hint') ? undefined : onHint}
+          // « ? » : le même indice que le bouton, après confirmation de son coût.
+          onUnknown={canHint ? onHint : undefined}
+          unknownWarning={HINT_COST}
         />
       )}
     </section>

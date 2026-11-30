@@ -13,9 +13,9 @@ describe('Mes progrès : détail d’une matière', () => {
         .getAllByRole('listitem')
         .map((li) => li.textContent),
     ).toEqual([
-      'Diamant : tout réussi du premier coup, sans indice ni explication',
-      'Or : tout réussi, avec de l’aide (notion acquise)',
-      'Argent : il te reste 1 question à réussir',
+      'Diamant : tout réussi du premier coup, sans aucun indice',
+      'Or : tout réussi, avec 1 question aidée au maximum (notion acquise)',
+      'Argent : encore 1 question à réussir, ou plus d’une question avec indice',
       'Bronze : il t’en reste 2',
     ]);
   });

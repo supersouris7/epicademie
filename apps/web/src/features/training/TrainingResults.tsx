@@ -60,7 +60,7 @@ export function Results({
   const { mood, pose, message } = tone(summary, result, gender);
   if (screen === 'recap') {
     return (
-      <RecapScreen profileId={profileId} rows={summary.skills} table={false} missed={missed}>
+      <RecapScreen profileId={profileId} rows={summary.skills} table={false} missed={missed} detailed={epreuve}>
         {summary.variants.answered > 0 && (
           <p className="w-full text-center text-lg font-bold">
             Questions similaires après erreur : {summary.variants.correct}/{summary.variants.answered} réussies.

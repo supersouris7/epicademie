@@ -109,7 +109,7 @@ export function QuestionTools({
           />
           {/* Sur ordinateur (souris) : rappel que le clavier marche aussi. */}
           <p className="text-muted mt-1 hidden shrink-0 text-center text-xs font-bold [@media(pointer:fine)]:block">
-            {keyboardTip(question)}
+            {keyboardTip(question, help.ask !== undefined)}
           </p>
         </div>
         {activeTab === 'calculatrice' && (
@@ -183,7 +183,7 @@ function BigDraft({
 }
 
 /** Rappel du clavier physique, selon le type de réponse. */
-function keyboardTip(question: Question): string {
+function keyboardTip(question: Question, canAsk: boolean): string {
   switch (question.answer.kind) {
     case 'choice':
       return 'Au clavier : 1, 2, 3… (ou A, B, C…) pour choisir.';
@@ -194,7 +194,7 @@ function keyboardTip(question: Question): string {
     case 'zone':
       return 'Au clavier : flèches pour passer d’une zone à l’autre, Entrée pour choisir, Entrée encore pour valider.';
     default:
-      return 'Au clavier : tape ta réponse puis Entrée (« ? » pour un indice).';
+      return `Au clavier : tape ta réponse puis Entrée${canAsk ? ' (« ? » pour un indice)' : ''}.`;
   }
 }
 

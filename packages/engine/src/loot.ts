@@ -8,10 +8,12 @@ import {
   type Inventory,
 } from '@epicademie/shared';
 import { ECONOMY } from './economy.ts';
+import { MAX_AIDED_QUESTIONS } from './help.ts';
 
 /**
  * Coffres d'équipement (docs/SPEC.md §6.2 bis). Décision du 21/11/2026 :
- * - entraînement : un coffre seulement quand toute la série est juste (au 2e essai compris) ;
+ * - entraînement : un coffre seulement quand toute la série est juste (au 2e essai compris),
+ *   avec au plus 1 question aidée par un indice ;
  *   un sans-faute du premier coup améliore le tirage ;
  * - boss : un coffre à chaque victoire, de la rareté de la médaille (bronze → commun … diamant →
  *   légendaire), avec une chance de monter d'un cran.
@@ -50,16 +52,20 @@ export function fillChest(rarity: ChestRarity, random: () => number): Chest {
   return { rarity, items, coins, rubies, hero: null };
 }
 
-/** Série d'entraînement : `solved` questions trouvées (1er ou 2e essai), dont `firstTry` du premier coup. */
+/**
+ * Série d'entraînement : `solved` questions trouvées (1er ou 2e essai), dont `firstTry` du premier
+ * coup et `aided` avec un indice demandé.
+ */
 export interface SeriesResult {
   readonly total: number;
   readonly solved: number;
   readonly firstTry: number;
+  readonly aided: number;
 }
 
-/** Coffre de fin de série : seulement si toute la série est juste (sinon null). */
+/** Coffre de fin de série : toute la série juste et au plus 1 question aidée (sinon null). */
 export function trainingChest(series: SeriesResult, random: () => number): Chest | null {
-  if (series.total === 0 || series.solved < series.total) return null;
+  if (series.total === 0 || series.solved < series.total || series.aided > MAX_AIDED_QUESTIONS) return null;
   return fillChest(rollRarity(random(), series.firstTry === series.total), random);
 }
 
