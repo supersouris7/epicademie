@@ -32,20 +32,24 @@ const MAIN_MODES: readonly { id: ModeId; color: string }[] = [
 const ROUTES: Partial<Record<ModeId, string>> = { arene: '/arene' };
 
 /**
- * Défis de l'accueil : verrouillés tant qu'aucune matière n'est débloquée. L'explication porte sur
- * la matière la plus avancée.
+ * Défis de l'accueil : verrouillés tant qu'aucune matière n'est débloquée, et pendant le chargement
+ * (sans compteur). Le compteur et l'explication portent sur la matière la plus avancée.
  */
 function useHubDefiLock(profile: Profile) {
   const { loading, accessOf } = useDefiAccess(profile.id);
-  const locked = !loading && SUBJECTS.every((s) => !s.available || !accessOf(s.id).unlocked);
+  const locked = loading || SUBJECTS.every((s) => !s.available || !accessOf(s.id).unlocked);
   const closest = closestSubject(accessOf);
   const access = closest && accessOf(closest);
   const name = closest && subjectLabel(closest, playedGrade(profile.grade));
+  const medals = access ? access.medals : 0;
   return {
     locked,
     closest,
-    medals: access ? access.medals : 0,
-    message: lockMessage(access ? access.missing : DEFI_MIN_MEDALS, name),
+    tile: loading
+      ? { label: 'chargement', content: <LockProgress /> }
+      : { label: lockLabel(medals, name), content: <LockProgress medals={medals} subject={name} /> },
+    /** Pas d'explication tant que la progression n'est pas connue. */
+    message: loading ? null : lockMessage(access ? access.missing : DEFI_MIN_MEDALS, name),
   };
 }
 
@@ -53,7 +57,7 @@ function useHubDefiLock(profile: Profile) {
 export function Hub({ profile }: { readonly profile: Profile }) {
   const enter = useEntrance();
   const navigate = useNavigate();
-  const { locked, closest, medals, message } = useHubDefiLock(profile);
+  const { locked, closest, tile, message } = useHubDefiLock(profile);
   const [explain, setExplain] = useState(false);
   const isLocked = (id: ModeId) => locked && (id === 'chrono' || id === 'survie');
 
@@ -134,11 +138,7 @@ export function Hub({ profile }: { readonly profile: Profile }) {
                 key={mode.id}
                 mode={mode}
                 index={i}
-                lock={
-                  isLocked(mode.id)
-                    ? { label: lockLabel(medals), content: <LockProgress medals={medals} /> }
-                    : undefined
-                }
+                lock={isLocked(mode.id) ? tile : undefined}
                 onClick={() =>
                   isLocked(mode.id) ? setExplain(true) : void navigate(ROUTES[mode.id] ?? `/jouer/${mode.id}`)
                 }
@@ -147,7 +147,9 @@ export function Hub({ profile }: { readonly profile: Profile }) {
           </ul>
         </section>
       ))}
-      {explain && <DefiLockDialog message={message} subject={closest} onClose={() => setExplain(false)} />}
+      {explain && message !== null && (
+        <DefiLockDialog message={message} subject={closest} onClose={() => setExplain(false)} />
+      )}
     </PageShell>
   );
 }

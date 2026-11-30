@@ -13,9 +13,11 @@ test('défis : matière verrouillée puis débloquée', async ({ page }) => {
   await createFirstProfile(page);
 
   // Accueil : les deux défis portent un cadenas, annoncé au lecteur d'écran.
-  const tile = page.getByRole('button', { name: 'Survie : verrouillé, 3 médailles sur 5' });
-  await expect(tile).toContainText('3/5 médailles');
-  await expect(page.getByRole('button', { name: 'Contre-la-montre : verrouillé, 3 médailles sur 5' })).toBeVisible();
+  const tile = page.getByRole('button', { name: 'Survie : verrouillé, 3 médailles sur 5 en Maths' });
+  await expect(tile).toContainText('Maths : 3/5 médailles');
+  await expect(
+    page.getByRole('button', { name: 'Contre-la-montre : verrouillé, 3 médailles sur 5 en Maths' }),
+  ).toBeVisible();
   await tile.click();
   const dialog = page.getByRole('alertdialog', { name: 'Pas encore débloqué' });
   await expect(dialog).toContainText('Gagne encore 2 médailles en Maths');

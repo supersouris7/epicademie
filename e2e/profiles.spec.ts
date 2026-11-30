@@ -79,7 +79,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   // Les défis se débloquent avec des médailles : maths débloquées pour ce profil neuf.
   await mockMedals(page);
   await page.reload(); // la progression est gardée en cache
-  await page.getByRole('button', { name: /^Survie/ }).click();
+  await page.getByRole('button', { name: 'Survie', exact: true }).click();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await expect(page.getByText(/Tu perds un cœur et la série repart/)).toBeVisible();
   await page.getByRole('button', { name: /C’est parti|Créer son profil/ }).click();
@@ -89,7 +89,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
 
   // Contre-la-montre : tirage figé (toujours « Calcule 3 × 2. ») et horloge simulée pour ne pas attendre 60 s.
   await page.goto('/hub');
-  await page.getByRole('button', { name: /^Contre-la-montre/ }).click();
+  await page.getByRole('button', { name: 'Contre-la-montre', exact: true }).click();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await expect(page.getByText(/chaque bonne réponse te rend du temps/)).toBeVisible();
   await page.evaluate(() => {

@@ -4,12 +4,20 @@ import { ConfirmDialog } from '../../shared/ui/ConfirmDialog.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { lockCount, trainingPath } from './lockText.ts';
 
-/** Cadenas et progression « 3/5 médailles » d'un défi pas encore débloqué. */
-export function LockProgress({ medals }: { readonly medals: number }) {
+/**
+ * Cadenas et progression « 3/5 médailles » (précédée de la matière quand elle est donnée) d'un défi
+ * pas encore débloqué. Sans nombre de médailles (chargement), le cadenas seul.
+ */
+export function LockProgress(p: { readonly medals?: number; readonly subject?: string | null }) {
   return (
-    <span className="font-display text-toon flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-0.5 text-base whitespace-nowrap text-white">
+    <span className="font-display text-toon flex items-center gap-1.5 rounded-2xl bg-black/40 px-3 py-0.5 text-base text-white">
       <GameIcon id="icons-status-locked" size={22} />
-      {lockCount(medals)}
+      {p.medals !== undefined && (
+        <span>
+          {p.subject && `${p.subject} : `}
+          <span className="whitespace-nowrap">{lockCount(p.medals)}</span>
+        </span>
+      )}
     </span>
   );
 }
