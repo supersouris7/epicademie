@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeProfile } from '../../testing/fakeApi.ts';
+import { medalled } from '../../testing/medals.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
 import { passDelay } from '../../testing/passDelay.ts';
 import * as sound from '../../shared/lib/sound.ts';
@@ -22,22 +23,8 @@ const quit = async (user: ReturnType<typeof renderApp>['user']) => {
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
-/** Notion réussie (or) : les défis se jouent sur elle seule. */
-const GOLD = {
-  skills: [
-    {
-      skillId: 'm5-tables',
-      stage: 1,
-      due: null,
-      attempts: 5,
-      correct: 5,
-      recent: [true],
-      maintained: 0,
-      best: 5,
-      lastPracticed: null,
-    },
-  ],
-} as const;
+/** Maths débloquées en défi : cinq notions en or. */
+const GOLD = { skills: medalled(5, 5) };
 
 describe('défis', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -91,7 +78,7 @@ describe('défis', () => {
   });
 
   it('depuis l’accueil : les défis sont jouables', async () => {
-    const { user } = renderApp('/hub');
+    const { user } = renderApp('/hub', GOLD);
     await user.click(await screen.findByRole('button', { name: /Survie/ }));
     await user.click(await screen.findByRole('button', { name: 'Maths' }));
     expect(await screen.findByText(/Tu perds un cœur et la série repart/)).toBeInTheDocument();
@@ -118,13 +105,31 @@ describe('défis', () => {
     await waitFor(() => expect(screen.queryByText(/COMBO/)).not.toBeInTheDocument());
   });
 
+  it('bonne réponse lente (sans bonus de rapidité) : des points, pas de « CRITIQUE ! »', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const start = Math.round(performance.now());
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(start);
+    const { user } = renderApp('/partie/defi/survie/maths', GOLD);
+    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    clock.mockReturnValue(start + 60_000);
+    await answer(user, '6');
+    expect(await screen.findByRole('status')).toHaveTextContent(/^Juste ! \+\d+$/);
+    expect(screen.queryByText(/CRITIQUE/)).not.toBeInTheDocument();
+  });
+
+  it('règles : la série COMBO et le multiplicateur de points sont expliqués séparément', async () => {
+    renderApp('/partie/defi/chrono/maths', GOLD);
+    expect(await screen.findByText('🔥 COMBO : tes bonnes réponses d’affilée.')).toBeInTheDocument();
+    expect(screen.getByText('Points ×m : +1 toutes les 3 d’affilée, jusqu’à ×5.')).toBeInTheDocument();
+  });
+
   it('Questions à revoir : question, réponse donnée, bonne réponse et explication', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const { user } = renderApp('/partie/defi/survie/maths', GOLD);
     await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
     expect(await screen.findByText('Calcule 3 × 2.')).toBeInTheDocument();
     await answer(user, '5');
-    expect(await screen.findByRole('status')).toHaveTextContent('Oups ! −1 cœur, la série repart');
+    expect(await screen.findByRole('status')).toHaveTextContent('Pas encore ! −1 cœur, la série repart');
     await quit(user);
     await user.click(await screen.findByRole('button', { name: /Questions à revoir \(1\)/ }));
     const list = screen.getByRole('list', { name: 'Questions à revoir' });
@@ -205,12 +210,5 @@ describe('défis', () => {
     await user.click(screen.getByRole('button', { name: 'Continuer' }));
     expect(screen.getByRole('dialog', { name: 'Un coffre de diamant !' })).toBeInTheDocument();
     expect(screen.queryByText(/quand tu bats ton record/)).not.toBeInTheDocument();
-  });
-
-  it('sans notion en or ou diamant : pas de défi, on propose de s’entraîner', async () => {
-    renderApp('/partie/defi/chrono/maths', { skills: [{ ...GOLD.skills[0], best: 4 }] });
-    expect(await screen.findByText(/gagne une médaille d’or ou de diamant/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /C’est parti/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'M’entraîner' })).toBeInTheDocument();
   });
 });

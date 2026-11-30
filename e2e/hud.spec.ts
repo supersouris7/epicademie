@@ -5,6 +5,7 @@ import { openAnswer } from './answer.ts';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { expectHud, expectSceneUnderHud, quitFromPause } from './hudChecks.ts';
+import { mockMedals, unmockMedals } from './medals.ts';
 
 /**
  * HUD sur tous les appareils : mêmes règles dans chaque mode (voir `hudChecks.ts`), menu
@@ -50,24 +51,8 @@ test('HUD commun : entraînement, combat, défis, épreuve', async ({ page }) =>
   }
   await expectSceneUnderHud(page);
 
-  // Les défis se jouent sur les notions réussies : les tables sont données « en or » à ce profil neuf.
-  await page.route('**/api/v1/profiles/*/skills', (route) =>
-    route.fulfill({
-      json: [
-        {
-          skillId: 'm5-tables',
-          stage: 1,
-          due: null,
-          attempts: 5,
-          correct: 5,
-          recent: [true],
-          maintained: 0,
-          best: 5,
-          lastPracticed: null,
-        },
-      ],
-    }),
-  );
+  // Les défis se débloquent avec des médailles : maths débloquées pour ce profil neuf.
+  await mockMedals(page);
   for (const defi of ['survie', 'chrono']) {
     await page.goto(`/partie/defi/${defi}/maths`);
     await page.getByRole('button', { name: /C’est parti/ }).click();
@@ -76,7 +61,7 @@ test('HUD commun : entraînement, combat, défis, épreuve', async ({ page }) =>
   }
   await quitFromPause(page, 'Quitter le défi');
   await expect(page.getByRole('heading', { name: /points/ })).toBeVisible();
-  await page.unroute('**/api/v1/profiles/*/skills');
+  await unmockMedals(page);
 
   await page.goto('/jouer/evaluation/maths');
   await page.getByRole('button', { name: 'Lancer l’Épreuve des Origines' }).click();

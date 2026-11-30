@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { medalled } from '../../testing/medals.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
@@ -11,13 +12,15 @@ const GROUPS: readonly [string, readonly string[]][] = [
 
 describe('accueil : deux grands modes, Défis et En famille dessous', () => {
   it('affiche les deux gros boutons puis les groupes Défis et En famille, sans mode retiré', async () => {
-    renderApp('/hub');
+    renderApp('/hub', { skills: medalled() });
     const play = await screen.findByRole('list', { name: 'Jouer' });
     expect(
       within(play)
         .getAllByRole('button')
         .map((b) => b.textContent.trim()),
     ).toEqual(['Entraînement', 'Mode Histoire']);
+    // Défis débloqués une fois la progression chargée.
+    await screen.findByRole('button', { name: 'Survie' });
     for (const [group, names] of GROUPS) {
       const section = (await screen.findByRole('heading', { name: group })).closest('section')!;
       const labels = within(section)

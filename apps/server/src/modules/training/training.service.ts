@@ -13,6 +13,7 @@ import {
   medalChest,
   medalsUpTo,
   trainingXp,
+  acquired,
   EPREUVE_LENGTH,
   epreuvePassed,
   fillChest,
@@ -129,7 +130,9 @@ interface SeriesInput {
 
 /**
  * Répétition espacée : met à jour l'état de chaque notion jouée et en résume le bilan.
- * `series` : note de la série de chaque notion jouée en entier (elle fixe la médaille).
+ * `series` : note de la série de chaque notion jouée en entier (elle fixe la médaille). Les
+ * médailles se gagnent à l'Entraînement : en défi, la série ne compte que pour une notion déjà
+ * acquise avant la partie (docs/adr/0048-defis-verrouilles.md).
  */
 async function updateSkills(
   repo: ReturnType<typeof trainingRepo>,
@@ -146,8 +149,9 @@ async function updateSkills(
     const correct = answers.filter(Boolean).length;
     // Série complète sur cette seule notion : sans aide, Diamant ; au plus 1 question aidée, Or.
     const firsts = regular.filter((r) => r.skillId === skillId);
+    const defi = defiOf(session.mode) !== null;
     const series =
-      firsts.length >= length
+      firsts.length >= length && (!defi || acquired(before))
         ? seriesScore(
             firsts.filter((r) => isSolved(r, all)).length,
             firsts.length,
@@ -159,7 +163,7 @@ async function updateSkills(
       answers,
       reviewSoon: session.confused.includes(skillId),
       series,
-      protectAcquired: defiOf(session.mode) !== null,
+      protectAcquired: defi,
     });
     if (series !== undefined) scores.set(skillId, series);
     await repo.saveSkillState(session.profileId, after);
@@ -286,8 +290,8 @@ const chestTotals = (chests: readonly Chest[]) => ({
 
 /**
  * Coffres de médaille, dans tous les modes (Entraînement, Épreuve du chapitre, défis) : un par
- * médaille atteinte par la série d'une notion et jamais encore récompensée (médailles sautées
- * comprises).
+ * médaille atteinte par la série retenue d'une notion (en défi : notion déjà acquise seulement) et
+ * jamais encore récompensée (médailles sautées comprises).
  */
 async function medalRewardChests(
   tx: Tx,

@@ -23,6 +23,7 @@ export default defineConfig({
         'multi.spec.ts',
         'hud.spec.ts',
         'lisibilite.spec.ts',
+        'defis.spec.ts',
         'usages.spec.ts',
       ],
     },
