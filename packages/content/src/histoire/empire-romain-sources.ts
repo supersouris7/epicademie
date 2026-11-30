@@ -76,9 +76,6 @@ export const PREUVES = {
   wudi: eduscol(
     'Le règne de l’empereur Wudi (Wu-Ti) (-140 / -87) est celui du renforcement du pouvoir impérial et de l’expansion territoriale, assurant aux Chinois le contrôle de la route de la soie.',
   ),
-  wudiHan: eduscol(
-    'La civilisation han, à l’époque correspondant à la fin de la République et au début du Haut-Empire romain, connaît une culture brillante appuyée sur un État puissant. On privilégiera le règne d’un empereur comme Wudi (141-87 av. J.-C.).',
-  ),
   echanges: eduscol(
     'Les échanges concernaient la soie chinoise, mais aussi les verreries, tissus et tapis de l’empire romain.',
   ),
@@ -90,4 +87,14 @@ export const PREUVES = {
     'les institutions politiques et administratives, l’extension territoriale, le rôle des villes',
   ),
   versRome: eduscol('Vers elle, sont transportés produits de luxe, esclaves, fauves pour les jeux'),
+  // « Sens » des notions
+  legue: eduscol('c’est Rome qui nous a légué le mot, avec sa double signification territoriale et politique'),
+  coexister: eduscol(
+    'Le thème est en revanche l’occasion de discuter la façon dont peuvent ou pas coexister différentes religions et cultures, s’établir une tolérance et à quelles conditions.',
+  ),
+  grandCommerce: eduscol('C’est l’essor du grand commerce qui permet le contact entre les deux empires'),
+
+  // Compléments de la repasse
+  conquetes: eduscol('les conquêtes des IIe et Ier siècles avant notre ère'),
+  polemiques: eduscol('réunis en Concile à Nicée, tranchent les polémiques sur la nature du Christ'),
 } satisfies Record<string, Preuve & { readonly source: string }>;
