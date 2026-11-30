@@ -27,6 +27,7 @@ import {
 } from './modules/accounts/index.ts';
 import { createProfilesService, profilesRoutes, type ProfilesService } from './modules/profiles/index.ts';
 import { createLearningService, learningRoutes } from './modules/learning/index.ts';
+import { dailyRoutes } from './modules/daily/index.ts';
 import { createPedagogyService, pedagogyRoutes } from './modules/pedagogy/index.ts';
 import { billingRoutes, createBillingService, type BillingService } from './modules/billing/index.ts';
 import { createEvaluationService, evaluationRoutes } from './modules/evaluation/index.ts';
@@ -320,6 +321,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
       await v1.register(trainingRoutes(training, owns, billing, usage));
       await v1.register(evaluationRoutes(evaluation, owns, usage));
       await v1.register(learningRoutes(learning, owns));
+      await v1.register(dailyRoutes({ db, clock, random, config, billing, onChest: rewarded }, owns));
       await v1.register(pedagogyRoutes(pedagogy, owns));
       await v1.register(battlesRoutes(battles, owns, billing, usage));
       await v1.register(billingRoutes(billing, config.billing.stripeWebhookSecret));

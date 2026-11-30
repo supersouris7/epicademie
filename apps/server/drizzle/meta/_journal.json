@@ -260,6 +260,13 @@
       "when": 1796900000000,
       "tag": "0036_usages_appareil",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797000000000,
+      "tag": "0037_rendez_vous_du_jour",
+      "breakpoints": true
     }
   ]
 }

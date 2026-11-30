@@ -121,6 +121,13 @@ qui désigne un profil, une partie ou un combat appelle d'abord `owns.profile()`
 (module `accounts`) : 404 si la donnée n'est pas à la famille connectée. Voir
 [ADR 0012](../adr/0012-comptes-familiaux.md).
 
+## Rendez-vous du jour
+
+`modules/daily` tire les quêtes au premier appel du jour (`daily_quests`, clé profil + jour), les
+valide sur les réponses, parties et médailles enregistrées, ouvre le coffre du jour une seule fois
+et calcule le feu de la semaine et les jours joués (fuseau de la famille). Règles pures :
+`packages/engine/src/daily.ts` ([ADR 0048](../adr/0048-rendez-vous-du-jour.md)).
+
 ## Récompenses des duels (arène)
 
 À la fin d'une partie, `modules/realtime/arena.ts` désigne les participants (au moins une réponse,

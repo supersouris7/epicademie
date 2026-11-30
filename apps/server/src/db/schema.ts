@@ -37,6 +37,7 @@ import type {
   HeroId,
   ItemId,
   ModeId,
+  QuestId,
   StudiedStatus,
   SubjectId,
 } from '@epicademie/shared';
@@ -646,6 +647,23 @@ export const duelDailyRewards = pgTable(
 );
 
 /**
+ * Quêtes du jour d'un profil (docs/adr/0048), une ligne par jour « famille » : la clé primaire fige
+ * le tirage, `chestOpenedAt` garantit un seul coffre du jour. Supprimée avec le profil.
+ */
+export const dailyQuests = pgTable(
+  'daily_quests',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    day: date('day', { mode: 'string' }).notNull(),
+    quests: jsonb('quests').$type<QuestId[]>().notNull(),
+    chestOpenedAt: timestamp('chest_opened_at', { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.day] })],
+);
+
+/**
  * Requêtes idempotentes (achats) : la même clé, rejouée par un double clic ou un réseau qui
  * renvoie la requête, rend la réponse déjà donnée au lieu de recommencer l'opération.
  */
@@ -666,6 +684,7 @@ export const idempotentRequests = pgTable(
 /** Toutes les tables, de la plus dépendante à la moins dépendante (remise à zéro des tests). */
 export const ALL_TABLES = [
   'subscriptions',
+  'daily_quests',
   'duel_daily_rewards',
   'email_verifications',
   'evaluation_competences',

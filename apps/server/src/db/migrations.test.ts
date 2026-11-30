@@ -346,6 +346,35 @@ describe('migrations', () => {
     }
   });
 
+  it('rendez-vous du jour : depuis une base en 0036, rien de touché ; un tirage par jour, cascade, retour arrière', async () => {
+    const dir = migrationsUpTo(37); // jusqu'à 0036
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('ffffffff-1111-4111-8111-ffffffffffff', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex', 40)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+      const draw = sql`insert into daily_quests (profile_id, day, quests) values
+        ('ffffffff-1111-4111-8111-ffffffffffff', '2026-11-30', '["seul"]')`;
+      await db.execute(draw);
+      await expect(db.execute(draw)).rejects.toThrow();
+      await db.execute(sql`delete from profiles`);
+      const count = sql`select count(*)::int as n from daily_quests`;
+      expect(rows(await db.execute(count))).toEqual([{ n: 0 }]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0037_rendez_vous_du_jour.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(count)).rejects.toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('récompenses de duel : depuis une base en 0031 ; une ligne par jour, cascade et retour arrière', async () => {
     const dir = migrationsUpTo(32); // jusqu'à 0031
     try {
