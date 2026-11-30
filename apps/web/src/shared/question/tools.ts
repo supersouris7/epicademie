@@ -53,10 +53,13 @@ export const promptSize = ({ figure }: Question) => (figure ? 'phone:[&_h1]:text
  * toujours une part de l'écran, même quand un outil est ouvert (la hauteur des figures suit l'état
  * de la zone de réponse : voir index.css).
  */
-export const statementSize = (question: Question): string => `flex-1 phone:min-h-[20dvh] ${promptSize(question)}`;
+export const statementSize = (question: Question): string =>
+  `flex-1 phone:min-h-[20dvh] typing:min-h-[calc(var(--visible-height)*0.3)]! ${promptSize(question)}`;
 
 /**
  * Hauteur de la zone de réponse, complément de `statementSize`. Sur téléphone, elle suit son
- * contenu : une barre fine au repos, davantage quand un outil est ouvert.
+ * contenu : une barre fine au repos, davantage quand un outil est ouvert. Clavier de l'appareil
+ * ouvert, elle se limite aussi à son contenu.
  */
-export const dockSize = (): string => `shrink-0 ${DOCK_HEIGHT} phone:h-auto! phone:min-h-0 phone:shrink!`;
+export const dockSize = (): string =>
+  `shrink-0 ${DOCK_HEIGHT} phone:h-auto! phone:min-h-0 phone:shrink! typing:h-auto! typing:min-h-0!`;

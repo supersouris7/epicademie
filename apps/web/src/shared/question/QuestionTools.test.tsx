@@ -1,14 +1,24 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CHAPTERS, generate, getAnySkill, getSkill, type Question } from '@epicademie/content';
+import {
+  CHAPTERS,
+  check,
+  generate,
+  generateCe2,
+  getAnySkill,
+  getSkill,
+  type Level,
+  type Question,
+} from '@epicademie/content';
+import { usesPad } from './entry.ts';
 import { PHONE_PORTRAIT_QUERY } from './usePhonePortrait.ts';
 import { QuestionTools } from './QuestionTools.tsx';
 import { toolTabs } from './tools.ts';
 
 /**
  * Zone de réponse et outils d'une question : pavé, calculatrice (résultat envoyé dans la
- * réponse), brouillon (pleine page), tableau de conversion, clavier pour les réponses écrites.
+ * réponse), brouillon (pleine page), tableau de conversion, champ des réponses écrites.
  */
 
 /** 1re question générée d'une notion qui vérifie `test`. */
@@ -161,16 +171,54 @@ describe('outils de réponse', () => {
     expect(screen.queryByRole('tab', { name: 'Calculatrice' })).not.toBeInTheDocument();
   });
 
-  it('réponse écrite : clavier avec lettres accentuées', async () => {
-    const q = find((x) => x.answer.kind === 'text');
+  it('réponse écrite : champ du clavier de l’appareil, sans correction ni suggestion', async () => {
+    const q = find((x) => x.answer.kind === 'text' && !usesPad(x.answer));
     const { user, onSubmit } = tools(q);
-    const keyboard = screen.getByRole('group', { name: 'Clavier' });
-    await user.click(within(keyboard).getByRole('button', { name: 'Majuscule' }));
-    await user.click(within(keyboard).getByRole('button', { name: 'A' }));
-    await user.click(within(keyboard).getByRole('button', { name: 'Espace' }));
-    await user.click(within(keyboard).getByRole('button', { name: 'Effacer' }));
+    expect(screen.queryByRole('group', { name: 'Clavier' })).not.toBeInTheDocument();
+    const field = screen.getByRole('textbox', { name: 'Ta réponse' });
+    for (const [attribute, value] of [
+      ['autocomplete', 'off'],
+      ['autocorrect', 'off'],
+      ['autocapitalize', 'none'],
+      ['spellcheck', 'false'],
+      ['inputmode', 'text'],
+      ['enterkeyhint', 'send'],
+    ] as const)
+      expect(field).toHaveAttribute(attribute, value);
+    expect(screen.getByRole('button', { name: 'OK' })).toBeDisabled();
+    await user.type(field, 'Été ?{Enter}');
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'text', text: 'Été ?' });
+  });
+
+  it('réponse écrite : rien de saisi, « ? » au bouton et au clavier', async () => {
+    const q = find((x) => x.answer.kind === 'text' && !usesPad(x.answer));
+    const onUnknown = vi.fn();
+    render(
+      <QuestionTools question={q} skill={getSkill(q.skillId)} picked={null} onSubmit={vi.fn()} onUnknown={onUnknown} />,
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Je ne sais pas' }));
+    await user.type(screen.getByRole('textbox', { name: 'Ta réponse' }), '?');
+    expect(onUnknown).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['mce2-heure-finale', ['1', '4', 'h', '3', '0'], '14h30'],
+    ['hcm1-frise-chronologique', ['3', '0', '0'], '300'],
+  ] as const)('réponse écrite en chiffres (%s) : le pavé de l’application', async (id, keys, text) => {
+    const make = id.startsWith('mce2') ? generateCe2 : generate;
+    const q = Array.from({ length: 500 }, (_, i) => make(id, ((i % 3) + 1) as Level, i)).find(
+      (x) => x.answer.kind === 'text' && x.answer.accepted[0]?.replace(/\s/g, '') === text,
+    );
+    if (!q) throw new Error('question introuvable');
+    const onSubmit = vi.fn();
+    render(<QuestionTools question={q} skill={undefined} picked={null} onSubmit={onSubmit} />);
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    const user = userEvent.setup();
+    for (const name of keys) await user.click(screen.getByRole('button', { name }));
     await user.click(screen.getByRole('button', { name: 'OK' }));
-    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ kind: 'text' }));
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'text', text });
+    expect(check(q, { kind: 'text', text }).correct).toBe(true);
   });
 
   it('QCM : l’option déjà essayée est grisée', async () => {
@@ -276,12 +324,14 @@ describe('téléphone : barre d’outils, un seul outil ouvert', () => {
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
   });
 
-  it('réponse écrite : clavier replié, icône Réponse seule', async () => {
-    const { user } = tools(find((x) => x.answer.kind === 'text' && x.skillId.startsWith('a')));
-    expect(screen.queryByRole('group', { name: 'Clavier' })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('tab')).toHaveLength(1);
-    await user.click(tab('Répondre'));
-    expect(screen.getByRole('group', { name: 'Clavier' })).toBeInTheDocument();
+  it('réponse écrite : le champ reste affiché, outil ouvert compris ; pas d’icône Réponse', async () => {
+    const { user } = tools(find((x) => x.answer.kind === 'text' && !usesPad(x.answer) && x.skillId.startsWith('a')));
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    const field = screen.getByRole('textbox', { name: 'Ta réponse' });
+    // Écran tactile : le clavier de l'appareil ne s'ouvre qu'au toucher.
+    expect(field).not.toHaveFocus();
+    await user.click(field);
+    expect(field).toHaveFocus();
   });
 
   it('fraction repliée : ce qui est saisi reste affiché', async () => {
