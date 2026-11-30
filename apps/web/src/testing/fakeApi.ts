@@ -57,7 +57,7 @@ export class FakeError extends Error {
 
 const EMPTY_INVENTORY: Inventory = { bouclier: 0, soin: 0, indice: 0 };
 
-/** Usages : une ligne lisible et une ligne masquée (moins de 5 parties). */
+/** Usages : des lignes lisibles, une ligne « autres » et un chiffre masqué. */
 function usageReport(days: UsagePeriod): AdminUsage {
   const row = (key: string, games: number | null) => ({
     key,
@@ -70,7 +70,7 @@ function usageReport(days: UsagePeriod): AdminUsage {
   const games = Number(days);
   return {
     days,
-    byDevice: [row('tablette', games), row('tv', null)],
+    byDevice: [row('tablette', games), row('autres', null)],
     bySystem: [row('android', games)],
     byInstall: [row('navigateur', games)],
     byGrade: [row('5e', games)],

@@ -1,34 +1,63 @@
 import type { IncomingHttpHeaders } from 'node:http';
-import { SMALL_CELL, type AdminUsage, type UsagePeriod, type UsageRow, type UsageSetting } from '@epicademie/shared';
+import { OTHERS_KEY, type AdminUsage, type UsagePeriod, type UsageRow, type UsageSetting } from '@epicademie/shared';
 import type { Db } from '../../db/client.ts';
 import type { Clock } from '../../core/clock.ts';
 import { parseDevice, type DeviceCategory } from './device.ts';
+import { passes, publishable, publishableCross } from './masking.ts';
 import { usageRepo, type UsageAggregate, type UsageKey } from './usage.repo.ts';
 
 /**
- * Statistiques d'usage (docs/adr/0046-statistiques-d-usage.md) : catégorie d'appareil d'une
+ * Statistiques d'usage (docs/adr/0047-statistiques-d-usage.md) : catégorie d'appareil d'une
  * nouvelle partie, agrégats de l'administration et opposition de la famille.
  */
 
 const DAY_MS = 86_400_000;
 
-/** Valeur affichable seulement si elle porte sur au moins `SMALL_CELL` parties. */
-const unmasked = <T>(basis: number, value: () => T): T | null => (basis >= SMALL_CELL ? value() : null);
+/** Valeur affichable seulement si sa base atteint le seuil. */
+const unmasked = <T>(shown: boolean, value: () => T): T | null => (shown ? value() : null);
 
-/** Ligne publiée : chaque chiffre est masqué selon le nombre de parties sur lequel il porte. */
-export function toUsageRow(a: UsageAggregate): UsageRow {
-  const { games } = a;
-  const finished = unmasked(games, () => a.finished);
-  const done = finished ?? 0;
-  const answeredGames = games >= SMALL_CELL ? a.answeredGames : 0;
-  return {
-    key: a.key,
-    games: unmasked(games, () => games),
-    playSeconds: unmasked(done, () => Math.round(Number(a.playSeconds))),
-    medianSeconds: unmasked(done, () => Math.round(Number(a.medianSeconds))),
-    abandonRate: unmasked(games, () => (games - a.finished) / games),
-    successRate: unmasked(answeredGames, () => Number(a.succeeded) / Number(a.answered)),
-  };
+const finishedBasis = (a: UsageAggregate) => ({ games: a.finished, profiles: Number(a.finishedProfiles) });
+
+/**
+ * Lignes publiées d'un tableau. La durée et l'abandon (qui donnerait le nombre de parties
+ * terminées) sont masqués ensemble.
+ */
+function toUsageRows(aggregates: readonly UsageAggregate[]): UsageRow[] {
+  const bases = aggregates.map((a) => ({ a, ...finishedBasis(a) }));
+  const timed = new Set([...publishable(bases.filter((b) => passes(b.a)))].map((b) => b.a));
+  return aggregates.map((a) => {
+    const shown = passes(a);
+    const answered = shown && passes({ games: a.answeredGames, profiles: Number(a.answeredProfiles) });
+    return {
+      key: a.key,
+      games: unmasked(shown, () => a.games),
+      playSeconds: unmasked(timed.has(a), () => Math.round(Number(a.playSeconds))),
+      medianSeconds: unmasked(timed.has(a), () => Math.round(Number(a.medianSeconds))),
+      abandonRate: unmasked(timed.has(a), () => (a.games - a.finished) / a.games),
+      successRate: unmasked(answered, () => Number(a.succeeded) / Number(a.answered)),
+    };
+  });
+}
+
+/**
+ * Tableau d'un critère : les lignes sous le seuil forment la ligne « autres » ; tant qu'elle reste
+ * elle-même sous le seuil, la plus petite ligne affichée la rejoint (la base recompte les profils).
+ */
+async function table(repo: ReturnType<typeof usageRepo>, key: UsageKey, from: Date) {
+  const raw = await repo.breakdown(key, from);
+  const merged = raw.filter((a) => !passes(a)).map((a) => a.key);
+  if (merged.length === 0) return { merged, rows: toUsageRows(raw) };
+  for (;;) {
+    const aggregates = await repo.breakdown(key, from, merged);
+    const others = aggregates.find((a) => a.key === OTHERS_KEY);
+    // Lignes triées par nombre de parties décroissant : la plus petite affichée est la dernière.
+    const next = aggregates.findLast((a) => a.key !== OTHERS_KEY);
+    if (!next || !others || passes(others)) {
+      const last = aggregates.filter((a) => a.key === OTHERS_KEY);
+      return { merged, rows: toUsageRows([...aggregates.filter((a) => a.key !== OTHERS_KEY), ...last]) };
+    }
+    merged.push(next.key);
+  }
 }
 
 export function createUsageService({ db, clock }: { db: Db; clock: Clock }) {
@@ -54,22 +83,30 @@ export function createUsageService({ db, clock }: { db: Db; clock: Clock }) {
 
     async report(days: UsagePeriod): Promise<AdminUsage> {
       const from = new Date(clock.now().getTime() - Number(days) * DAY_MS);
-      const rows = async (key: UsageKey) => (await repo.breakdown(key, from)).map(toUsageRow);
-      const [byDevice, bySystem, byInstall, byGrade, byMode, bySubject, cross] = await Promise.all([
-        rows('device'),
-        rows('system'),
-        rows('install'),
-        rows('grade'),
-        rows('mode'),
-        rows('subject'),
-        repo.deviceByMode(from),
-      ]);
-      const deviceMode = cross.map((c) => ({
-        device: c.device,
-        mode: c.mode,
-        games: unmasked(c.games, () => c.games),
-      }));
-      return { days, byDevice, bySystem, byInstall, byGrade, byMode, bySubject, deviceMode };
+      // Une seule vue de la base : des tableaux décalés entre eux fausseraient le masquage.
+      return db.transaction(
+        async (tx) => {
+          const read = usageRepo(tx);
+          const byDevice = await table(read, 'device', from);
+          const bySystem = await table(read, 'system', from);
+          const byInstall = await table(read, 'install', from);
+          const byGrade = await table(read, 'grade', from);
+          const byMode = await table(read, 'mode', from);
+          const bySubject = await table(read, 'subject', from);
+          const cross = await read.deviceByMode(from, byDevice.merged, byMode.merged);
+          return {
+            days,
+            byDevice: byDevice.rows,
+            bySystem: bySystem.rows,
+            byInstall: byInstall.rows,
+            byGrade: byGrade.rows,
+            byMode: byMode.rows,
+            bySubject: bySubject.rows,
+            deviceMode: publishableCross(cross).map(({ device, mode, games }) => ({ device, mode, games })),
+          };
+        },
+        { isolationLevel: 'repeatable read', accessMode: 'read only' },
+      );
     },
   };
 }

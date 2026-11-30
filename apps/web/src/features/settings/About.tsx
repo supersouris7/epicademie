@@ -26,11 +26,13 @@ export function About() {
           connecter. Rien n’est envoyé à des tiers et aucune publicité n’est affichée.
         </p>
         <p>
-          <strong>Statistiques d’usage</strong> : pour améliorer le jeu, nous notons pour chaque partie le type
-          d’appareil (téléphone, tablette, ordinateur, télévision), son système et si le jeu est installé comme
-          application. Nous ne les consultons que sous forme de totaux, avec la classe, le mode de jeu, la matière, la
-          durée et la réussite. La catégorie d’appareil est effacée au bout de 13 mois. Un parent peut s’y opposer à
-          tout moment dans l’Espace parent, rubrique Réglages.
+          <strong>Statistiques d’usage</strong> : uniquement pour améliorer le service, jamais pour la publicité ni pour
+          suivre un enfant, nous notons pour chaque partie le type d’appareil (téléphone, tablette, ordinateur,
+          télévision), son système et si le jeu est installé comme application. Nous ne les consultons que sous forme de
+          totaux, avec la classe, le mode de jeu, la matière, la durée et la réussite. Aucun cookie, aucune empreinte
+          d’appareil, et rien n’est transmis à un tiers. La catégorie d’appareil est effacée au bout de 13 mois. Un
+          parent peut s’y opposer à tout moment dans Espace parent &gt; Réglages &gt; Statistiques d’usage : les parties
+          ne sont alors plus comptées, et les catégories déjà notées sur les parties passées sont effacées.
         </p>
         <p className="text-muted text-sm">
           Ton code de récupération et les codes d’invitation sont chiffrés chez nous : personne ne peut les relire. Tu

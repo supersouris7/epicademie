@@ -397,14 +397,14 @@ describe('administration : connexion et rôles', () => {
 });
 
 describe('usages', () => {
-  it('onglet « Usages » : agrégats, petites valeurs masquées, période au choix', async () => {
+  it('onglet « Usages » : agrégats, petites valeurs regroupées et masquées, période au choix', async () => {
     const { user } = renderAdmin({ admin: true, loggedIn: false });
     await user.click(await screen.findByRole('tab', { name: 'Usages' }));
     const devices = await screen.findByRole('table', { name: 'Par appareil' });
     expect(within(devices).getByRole('row', { name: /Tablette 30 1 h 0 min 25 % 80 %/ })).toBeInTheDocument();
-    expect(within(devices).getByRole('row', { name: /Télévision < 5 — — —/ })).toBeInTheDocument();
+    expect(within(devices).getByRole('row', { name: /Autres — — — —/ })).toBeInTheDocument();
     const cross = screen.getByRole('table', { name: 'Parties par appareil et par mode' });
-    expect(within(cross).getByRole('row', { name: /Tablette 30 < 5/ })).toBeInTheDocument();
+    expect(within(cross).getByRole('row', { name: /Tablette 30 —/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '7 jours' }));
     await waitFor(() =>
       expect(

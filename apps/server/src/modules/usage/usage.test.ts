@@ -1,12 +1,21 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { asc, eq } from 'drizzle-orm';
-import { INSTALLED_APP_HEADER, type AdminUsage, type Profile } from '@epicademie/shared';
+import {
+  INSTALLED_APP_HEADER,
+  type AdminUsage,
+  type DeviceType,
+  type ModeId,
+  type Profile,
+  type UsageRow,
+} from '@epicademie/shared';
 import { attempts, families, sessions } from '../../db/schema.ts';
 import { createTestApp, profileInput } from '../../testing/harness.ts';
 import { purgeDeviceCategories } from './purge.ts';
 
 let t: Awaited<ReturnType<typeof createTestApp>>;
 let profile: Profile;
+/** Profils fictifs de la famille : les parties fictives sont réparties entre eux. */
+let players: Profile[];
 
 beforeAll(async () => {
   t = await createTestApp({ today: '2026-11-20' });
@@ -14,7 +23,12 @@ beforeAll(async () => {
 afterAll(() => t.close());
 beforeEach(async () => {
   await t.reset();
-  profile = (await t.http.inject({ method: 'POST', url: '/api/v1/profiles', payload: profileInput() })).json<Profile>();
+  players = [];
+  for (const name of ['Léa', 'Nino', 'Sacha']) {
+    const payload = profileInput(name);
+    players.push((await t.http.inject({ method: 'POST', url: '/api/v1/profiles', payload })).json<Profile>());
+  }
+  profile = players[0]!;
 });
 
 const PHONE = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) Chrome/126 Mobile Safari/537.36 marque-unique';
@@ -44,14 +58,23 @@ const setting = (enabled: boolean) =>
 /** Parties fictives : `finished` d'entre elles terminées après `seconds` secondes. */
 async function games(
   n: number,
-  { finished = n, seconds = 100, daysAgo = 1, deviceType = 'tablette' as const, mode = 'entrainement' as const } = {},
+  options: {
+    finished?: number;
+    seconds?: number;
+    daysAgo?: number;
+    deviceType?: DeviceType;
+    mode?: ModeId;
+    by?: Profile[];
+  } = {},
 ) {
+  const { finished = n, seconds = 100, daysAgo = 1, deviceType = 'tablette', mode = 'entrainement' } = options;
+  const { by = players } = options;
   const startedAt = ago(daysAgo);
   return t.database.db
     .insert(sessions)
     .values(
       Array.from({ length: n }, (_, i) => ({
-        profileId: profile.id,
+        profileId: by[i % by.length]!.id,
         mode,
         subject: 'maths' as const,
         chapterId: 'm5-calcul',
@@ -64,6 +87,14 @@ async function games(
     )
     .returning({ id: sessions.id });
 }
+
+const MASKED = {
+  games: null,
+  playSeconds: null,
+  medianSeconds: null,
+  abandonRate: null,
+  successRate: null,
+};
 
 const report = async (days = '30') => (await t.operator().inject(`/api/v1/admin/usage/${days}`)).json<AdminUsage>();
 
@@ -125,11 +156,11 @@ describe('agrégats de l’administration', () => {
   it('parties, temps, médiane, abandon et réussite ; aucune ligne par enfant', async () => {
     const [first] = await games(6, { finished: 5, seconds: 100 });
     await games(1, { seconds: 10 * 3600 });
-    const rows = await t.database.db.select({ id: sessions.id }).from(sessions);
+    const rows = await t.database.db.select({ id: sessions.id, profileId: sessions.profileId }).from(sessions);
     await t.database.db.insert(attempts).values(
       rows.map((r) => ({
         sessionId: r.id,
-        profileId: profile.id,
+        profileId: r.profileId,
         skillId: 'm5-tables',
         level: 1,
         seed: 1,
@@ -160,28 +191,93 @@ describe('agrégats de l’administration', () => {
     expect(usage.byMode[0]).toMatchObject({ key: 'entrainement', games: 7 });
     expect(usage.bySubject[0]).toMatchObject({ key: 'maths', games: 7 });
     expect(usage.deviceMode).toEqual([{ device: 'tablette', mode: 'entrainement', games: 7 }]);
-    expect(res.body).not.toContain(profile.id);
-    expect(res.body).not.toContain(profile.name);
+    for (const player of players) {
+      expect(res.body).not.toContain(player.id);
+      expect(res.body).not.toContain(player.name);
+    }
   });
 
-  it('sous 5 parties, chaque chiffre est masqué (seuil appliqué par le serveur)', async () => {
+  it('sous 5 parties, tout est masqué (seuil appliqué par le serveur)', async () => {
     await games(4);
-    await games(6, { finished: 4, mode: 'entrainement', deviceType: 'tablette', daysAgo: 20 });
+    await games(6, { daysAgo: 20 });
     const week = await report('7');
-    expect(week.byDevice).toEqual([
-      { key: 'tablette', games: null, playSeconds: null, medianSeconds: null, abandonRate: null, successRate: null },
-    ]);
-    expect(week.deviceMode).toEqual([{ device: 'tablette', mode: 'entrainement', games: null }]);
-    expect((await report('30')).byDevice[0]).toMatchObject({ games: 10 });
-    await t.database.db.delete(sessions);
-    // Assez de parties mais pas assez de parties terminées : durées masquées.
+    expect(week.byDevice).toEqual([{ key: 'autres', ...MASKED }]);
+    expect(week.deviceMode).toEqual([]);
+    expect((await report('30')).byDevice[0]).toMatchObject({ key: 'tablette', games: 10 });
+  });
+
+  it('moins de 3 profils distincts : masqué, même avec beaucoup de parties', async () => {
+    await games(20, { by: players.slice(0, 2) });
+    const usage = await report();
+    expect(usage.byDevice).toEqual([{ key: 'autres', ...MASKED }]);
+    expect(usage.byGrade).toEqual([{ key: 'autres', ...MASKED }]);
+    expect(usage.deviceMode).toEqual([]);
+    await games(1, { by: players.slice(2) });
+    expect((await report()).byDevice[0]).toMatchObject({ key: 'tablette', games: 21 });
+  });
+
+  it('durée et abandon masqués ensemble', async () => {
+    // Assez de parties, pas assez de parties terminées.
     await games(6, { finished: 4 });
     expect((await report()).byDevice[0]).toMatchObject({
       games: 6,
       playSeconds: null,
       medianSeconds: null,
-      abandonRate: 2 / 6,
+      abandonRate: null,
     });
+    await t.database.db.delete(sessions);
+    // Assez de parties terminées, mais par deux profils seulement.
+    await games(6, { by: players.slice(0, 2) });
+    await games(3, { finished: 0, by: players.slice(2) });
+    expect((await report()).byDevice[0]).toMatchObject({
+      games: 9,
+      playSeconds: null,
+      medianSeconds: null,
+      abandonRate: null,
+    });
+  });
+
+  it('petites lignes regroupées dans « autres » quand leur somme atteint le seuil', async () => {
+    await games(20);
+    await games(3, { deviceType: 'tv', by: players.slice(0, 2) });
+    await games(4, { deviceType: 'telephone', by: players.slice(1) });
+    const { byDevice } = await report();
+    expect(byDevice.map((r) => [r.key, r.games])).toEqual([
+      ['tablette', 20],
+      ['autres', 7],
+    ]);
+  });
+
+  it('aucune ligne masquée ne se retrouve par soustraction des totaux', async () => {
+    await games(20);
+    await games(8, { deviceType: 'ordinateur', mode: 'boss' });
+    await games(2, { deviceType: 'tv', by: players.slice(0, 1) });
+    const usage = await report();
+    // La télévision seule se déduirait du total : la plus petite ligne affichée la rejoint.
+    expect(usage.byDevice.map((r) => [r.key, r.games, r.playSeconds])).toEqual([
+      ['tablette', 20, 2000],
+      ['autres', 10, 1000],
+    ]);
+    // Tous les tableaux donnent le même total, entièrement réparti entre des lignes publiables.
+    const tables: UsageRow[][] = [usage.byDevice, usage.bySystem, usage.byInstall, usage.byGrade, usage.byMode];
+    for (const rows of [...tables, usage.bySubject]) {
+      expect(rows.reduce((sum, r) => sum + (r.games ?? 0), 0)).toBe(30);
+      for (const r of rows) expect(r.games).toBeGreaterThanOrEqual(5);
+    }
+    // « autres » × entraînement (2 parties) se déduirait de sa ligne : tout ce qui la révèle est masqué.
+    expect(usage.deviceMode).toEqual([]);
+  });
+
+  it('une durée masquée seule entraîne le masquage d’une deuxième', async () => {
+    await games(20);
+    await games(10, { deviceType: 'ordinateur' });
+    await games(6, { finished: 2, deviceType: 'tv' });
+    const { byDevice } = await report();
+    expect(byDevice.map((r) => [r.key, r.games, r.playSeconds, r.abandonRate])).toEqual([
+      ['tablette', 20, 2000, 0],
+      ['ordinateur', 10, null, null],
+      ['tv', 6, null, null],
+    ]);
   });
 
   it('période respectée ; parties sans catégorie comptées « non renseigné »', async () => {

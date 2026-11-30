@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Statistiques d'usage (docs/adr/0046-statistiques-d-usage.md) : catégorie grossière d'appareil
+ * Statistiques d'usage (docs/adr/0047-statistiques-d-usage.md) : catégorie grossière d'appareil
  * d'une partie, agrégats de l'administration (jamais de ligne par enfant) et opposition parentale.
  */
 
@@ -23,15 +23,18 @@ export const USAGE_PERIODS = ['7', '30', '90'] as const;
 export type UsagePeriod = (typeof USAGE_PERIODS)[number];
 export const UsageParamsSchema = z.object({ days: z.enum(USAGE_PERIODS) });
 
-/** En dessous de ce nombre de parties, un chiffre est masqué. */
+/** En dessous de ce nombre de parties ou de profils distincts, un chiffre est masqué. */
 export const SMALL_CELL = 5;
+export const SMALL_PROFILES = 3;
+/** Ligne qui regroupe les valeurs trop petites pour être affichées seules. */
+export const OTHERS_KEY = 'autres';
 /** Durée comptée au plus pour une partie (écran laissé ouvert). */
 export const MAX_GAME_SECONDS = 3600;
 
 const count = z.number().int().nonnegative();
 const rate = z.number().min(0).max(1).nullable();
 
-/** Une ligne d'agrégat ; `null` : valeur masquée (moins de `SMALL_CELL` parties concernées). */
+/** Une ligne d'agrégat ; `null` : valeur masquée (sous le seuil, ou pour protéger une autre). */
 export const UsageRowSchema = z.object({
   key: z.string(),
   games: count.nullable(),
@@ -54,8 +57,8 @@ export const AdminUsageSchema = z.object({
   byGrade: rows,
   byMode: rows,
   bySubject: rows,
-  /** Croisé appareil × mode : une combinaison absente compte moins de `SMALL_CELL` parties. */
-  deviceMode: z.array(z.object({ device: z.string(), mode: z.string(), games: count.nullable() })),
+  /** Croisé appareil × mode, mêmes regroupements ; une combinaison absente est nulle ou masquée. */
+  deviceMode: z.array(z.object({ device: z.string(), mode: z.string(), games: count })),
 });
 export type AdminUsage = z.infer<typeof AdminUsageSchema>;
 

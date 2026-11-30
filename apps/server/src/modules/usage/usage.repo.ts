@@ -1,5 +1,5 @@
-import { and, count, eq, gte, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
-import { MAX_GAME_SECONDS, NO_DEVICE, NO_GRADE } from '@epicademie/shared';
+import { and, count, countDistinct, eq, gte, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
+import { MAX_GAME_SECONDS, NO_DEVICE, NO_GRADE, OTHERS_KEY } from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
 import { attempts, families, profiles, sessions } from '../../db/schema.ts';
 import { NO_CATEGORY } from './purge.ts';
@@ -21,6 +21,13 @@ const KEYS = {
   subject: sql<string>`${sessions.subject}`,
 };
 export type UsageKey = keyof typeof KEYS;
+
+/** Valeur du critère, remplacée par « autres » pour les valeurs à regrouper. */
+function grouped(key: UsageKey, merged: readonly string[]): SQL<string> {
+  const value = KEYS[key];
+  if (merged.length === 0) return value;
+  return sql<string>`case when ${inArray(value, [...merged])} then ${OTHERS_KEY} else ${value} end`;
+}
 
 /** Durée d'une partie terminée (nulle sinon), plafonnée. */
 const seconds = sql`case when ${sessions.finishedAt} is not null then least(extract(epoch from (${sessions.finishedAt} - ${sessions.startedAt})), ${sql.raw(String(MAX_GAME_SECONDS))}) end`;
@@ -45,8 +52,11 @@ export function usageRepo(db: Executor) {
       await db.update(sessions).set(NO_CATEGORY).where(inArray(sessions.profileId, ids));
     },
 
-    /** Agrégats des parties commencées depuis `from`, groupés selon `key`. */
-    breakdown(key: UsageKey, from: Date) {
+    /**
+     * Agrégats des parties commencées depuis `from`, groupés selon `key` ; les valeurs `merged`
+     * forment une seule ligne. Les profils distincts sont comptés par la base.
+     */
+    breakdown(key: UsageKey, from: Date, merged: readonly string[] = []) {
       // Premières réponses individuelles de chaque partie.
       const answers = db
         .select({
@@ -59,34 +69,51 @@ export function usageRepo(db: Executor) {
         .where(and(gte(attempts.createdAt, from), eq(attempts.attempt, 1), eq(attempts.collective, false)))
         .groupBy(attempts.sessionId)
         .as('answers');
+      return (
+        db
+          .select({
+            key: grouped(key, merged),
+            games: count(),
+            profiles: countDistinct(sessions.profileId),
+            finished: count(sessions.finishedAt),
+            finishedProfiles: sql<
+              string | number
+            >`count(distinct ${sessions.profileId}) filter (where ${sessions.finishedAt} is not null)`,
+            answeredProfiles: sql<
+              string | number
+            >`count(distinct ${sessions.profileId}) filter (where ${answers.sessionId} is not null)`,
+            playSeconds: sql<string | number | null>`sum(${seconds})`,
+            medianSeconds: sql<string | number | null>`percentile_cont(0.5) within group (order by ${seconds})`,
+            answeredGames: count(answers.sessionId),
+            answered: sql<string | number | null>`sum(${answers.answered})`,
+            succeeded: sql<string | number | null>`sum(${answers.succeeded})`,
+          })
+          .from(sessions)
+          .innerJoin(profiles, eq(profiles.id, sessions.profileId))
+          .leftJoin(families, eq(families.id, profiles.familyId))
+          .leftJoin(answers, eq(answers.sessionId, sessions.id))
+          .where(counted(from))
+          // Par position : l'expression de regroupement porte des paramètres.
+          .groupBy(sql`1`)
+          .orderBy(sql`count(*) desc`, sql`1`)
+      );
+    },
+
+    /** Croisé appareil × mode, avec les mêmes regroupements que les deux tableaux. */
+    deviceByMode(from: Date, devices: readonly string[], modes: readonly string[]) {
       return db
         .select({
-          key: KEYS[key],
+          device: grouped('device', devices),
+          mode: grouped('mode', modes),
           games: count(),
-          finished: count(sessions.finishedAt),
-          playSeconds: sql<string | number | null>`sum(${seconds})`,
-          medianSeconds: sql<string | number | null>`percentile_cont(0.5) within group (order by ${seconds})`,
-          answeredGames: count(answers.sessionId),
-          answered: sql<string | number | null>`sum(${answers.answered})`,
-          succeeded: sql<string | number | null>`sum(${answers.succeeded})`,
+          profiles: countDistinct(sessions.profileId),
         })
         .from(sessions)
         .innerJoin(profiles, eq(profiles.id, sessions.profileId))
         .leftJoin(families, eq(families.id, profiles.familyId))
-        .leftJoin(answers, eq(answers.sessionId, sessions.id))
         .where(counted(from))
-        .groupBy(KEYS[key])
-        .orderBy(sql`count(*) desc`, KEYS[key]);
-    },
-
-    deviceByMode(from: Date) {
-      return db
-        .select({ device: KEYS.device, mode: KEYS.mode, games: count() })
-        .from(sessions)
-        .innerJoin(profiles, eq(profiles.id, sessions.profileId))
-        .leftJoin(families, eq(families.id, profiles.familyId))
-        .where(counted(from))
-        .groupBy(KEYS.device, KEYS.mode);
+        .groupBy(sql`1`, sql`2`)
+        .orderBy(sql`1`, sql`2`);
     },
   };
 }

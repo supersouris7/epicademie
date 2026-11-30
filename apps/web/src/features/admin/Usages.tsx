@@ -5,7 +5,9 @@ import {
   GRADES,
   NO_DEVICE,
   NO_GRADE,
+  OTHERS_KEY,
   SMALL_CELL,
+  SMALL_PROFILES,
   SUBJECTS,
   USAGE_PERIODS,
   type AdminUsage,
@@ -19,7 +21,7 @@ import { DataTable, Loading, mutedClass, Panel, Segmented, type Column } from '.
 
 /** Usages : sur quels appareils, dans quelles classes et quels modes on joue (agrégats seulement). */
 
-const MASKED = `< ${SMALL_CELL}`;
+const MASKED = '—';
 
 const DEVICE_LABELS: Record<string, string> = {
   telephone: 'Téléphone',
@@ -55,13 +57,19 @@ const gradeLabel: Label = (key) => {
 const subjectLabel: Label = (key) => SUBJECTS.find((s) => s.id === key)?.name ?? key;
 
 const count = (n: number | null) => (n === null ? MASKED : nb(n));
-const percent = (r: number | null) => (r === null ? '—' : `${Math.round(r * 100)} %`);
+const percent = (r: number | null) => (r === null ? MASKED : `${Math.round(r * 100)} %`);
 const duration = (s: number | null) => {
-  if (s === null) return '—';
+  if (s === null) return MASKED;
   if (s < 60) return `${s} s`;
   const minutes = Math.round(s / 60);
   return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 };
+
+/** La ligne qui regroupe les valeurs masquées porte le même nom dans tous les tableaux. */
+const orOthers =
+  (label: Label): Label =>
+  (key) =>
+    key === OTHERS_KEY ? 'Autres' : label(key);
 
 type Measure = 'games' | 'playSeconds' | 'medianSeconds' | 'abandonRate' | 'successRate';
 const MEASURES: Record<Measure, { label: string; format: (v: number | null) => string }> = {
@@ -86,7 +94,7 @@ function UsageTable({
   readonly measures: readonly Measure[];
 }) {
   const columns: Column<UsageRow>[] = [
-    { key: 'nom', label: head, render: (r) => label(r.key), sort: (r) => label(r.key) },
+    { key: 'nom', label: head, render: (r) => orOthers(label)(r.key), sort: (r) => orOthers(label)(r.key) },
     ...measures.map((m): Column<UsageRow> => ({
       key: m,
       label: MEASURES[m].label,
@@ -113,10 +121,10 @@ function DeviceModeTable({ usage }: { readonly usage: AdminUsage }) {
         rowKey={(r) => r.key}
         empty="Aucune partie."
         columns={[
-          { key: 'appareil', label: 'Appareil', render: (r) => deviceLabel(r.key) },
+          { key: 'appareil', label: 'Appareil', render: (r) => orOthers(deviceLabel)(r.key) },
           ...usage.byMode.map((m): Column<UsageRow> => ({
             key: m.key,
-            label: modeLabel(m.key),
+            label: orOthers(modeLabel)(m.key),
             render: (r) => count(games(r.key, m.key)),
             align: 'right',
           })),
@@ -141,8 +149,9 @@ export function Usages() {
         onChange={setDays}
       />
       <p className={mutedClass}>
-        Chiffres agrégés, hors familles opposées. « {MASKED} » : moins de {SMALL_CELL} parties ; « — » : pas assez de
-        parties pour calculer. Durées des parties terminées, comptées une heure au plus.
+        Chiffres agrégés, hors familles opposées. « {MASKED} » : aucune partie ou chiffre masqué (moins de {SMALL_CELL}{' '}
+        parties ou de {SMALL_PROFILES} profils, ou protection d’un autre chiffre masqué). « Autres » regroupe les
+        petites valeurs. Durées des parties terminées, comptées une heure au plus.
       </p>
       {data ? <Report usage={data} /> : <Loading />}
     </div>
