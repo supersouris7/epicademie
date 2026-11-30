@@ -136,7 +136,6 @@ test('Mise en page : aucun défilement horizontal sur les écrans principaux', a
   for (const path of [
     '/hub',
     '/progres',
-    '/heros',
     '/multi',
     '/jouer/entrainement/maths',
     '/parent/abonnement',

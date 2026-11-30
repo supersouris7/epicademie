@@ -62,8 +62,10 @@ export function createProfilesService(db: Db) {
       if (patch.hero !== undefined && !(await repo.heroes(id)).includes(patch.hero)) {
         throw conflict('Ce héros n’est pas encore dans ta collection : trouve-le dans un coffre !');
       }
+      // Envoyer un héros, même celui déjà porté, c'est l'avoir choisi.
+      const changes = patch.hero === undefined ? patch : { ...patch, heroChosen: true };
       // Corps vide : rien à changer, on renvoie le profil tel quel.
-      const row = Object.keys(patch).length === 0 ? await repo.find(id) : await repo.update(id, patch);
+      const row = Object.keys(changes).length === 0 ? await repo.find(id) : await repo.update(id, changes);
       if (!row) throw notFound(PROFILE_NOT_FOUND);
       return toProfile(row);
     },

@@ -28,6 +28,7 @@ const person = (n: number, name: string, grade: Grade): Profile => ({
   gender: 'fille',
   birthDate: '2014-03-09',
   hero: 'alex',
+  heroChosen: true,
   grade,
   xp: 0,
   coins: 0,

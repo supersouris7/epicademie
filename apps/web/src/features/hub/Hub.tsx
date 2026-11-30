@@ -82,21 +82,17 @@ export function Hub({ profile }: { readonly profile: Profile }) {
       )}
 
       <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        {/* Le héros en pied : toucher pour ouvrir « Mon héros ». */}
-        <motion.button
-          type="button"
-          onClick={() => void navigate('/heros')}
-          aria-label={`${HERO_NAMES[profile.hero]} : changer de héros`}
-          whileTap={{ scale: 0.95 }}
+        {/* Le héros en pied, pour le plaisir des yeux : il se choisit dans le Mode Histoire. */}
+        <motion.div
           initial={enter ? { x: -40, opacity: 0 } : false}
           animate={{ x: 0, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 160, damping: 16 }}
-          className="focus-visible:outline-gold flex flex-col items-center rounded-lg focus-visible:outline-4 focus-visible:outline-offset-4"
+          className="flex flex-col items-center"
         >
           {/* Le héros en pied, animé sur place (bande de 8 images). */}
           <CharacterSprite hero={profile.hero} state="idle" height="min(18rem, 40vw)" />
           <span className="font-display text-toon text-2xl tracking-wide">{HERO_NAMES[profile.hero]}</span>
-        </motion.button>
+        </motion.div>
 
         <ul className="flex flex-col gap-4" aria-label="Jouer">
           {MAIN_MODES.map((m, i) => {

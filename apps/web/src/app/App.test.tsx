@@ -60,13 +60,10 @@ describe('profils', () => {
     expect(screen.getByText(/joindre le serveur/)).toBeInTheDocument();
   });
 
-  it('mon héros : Alex et Lina débloqués dès le début, on peut changer', async () => {
+  it('ancienne adresse « Mon héros » : redirigée vers le Mode Histoire', async () => {
     renderApp('/heros');
-    expect(await screen.findByRole('heading', { name: 'Mon héros' })).toBeInTheDocument();
-    expect(await screen.findByRole('radio', { name: /Lina/ })).toBeChecked();
-    expect(screen.getByRole('radio', { name: /Alex/ })).not.toBeChecked();
-    // Plus de « collection » : un simple choix entre les héros.
-    expect(screen.getByRole('heading', { name: 'Choisis ton héros' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Sélectionner un héros' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Mon héros' })).not.toBeInTheDocument();
   });
 });
 

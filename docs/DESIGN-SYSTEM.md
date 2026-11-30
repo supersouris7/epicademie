@@ -120,8 +120,10 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 
 ## Profil et héros
 
-Chaque compte garde son avatar DiceBear et choisit un héros (Alex, Zoé, Léo, Mia), modifiable dans le profil
-(colonne `hero`, migration 0005).
+Chaque profil a un avatar et un héros (Alex ou Lina, colonne `hero`). Le héros se choisit dans le Mode
+Histoire seulement : écran de choix façon arcade (`HeroSelect`) au premier lancement (`heroChosen` faux,
+migration 0038), puis bouton « Sélectionner un héros ». L'accueil l'affiche sans l'ouvrir ; l'ancienne
+adresse `/heros` redirige vers `/jouer/boss`.
 
 ## Écran de jeu : écran coupé
 

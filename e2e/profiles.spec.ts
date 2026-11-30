@@ -29,7 +29,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await page.getByRole('radio', { name: '5e', exact: true }).click();
   await page.getByRole('button', { name: 'Avatar 05' }).click();
   await expect(page.getByRole('button', { name: 'Avatar 05' })).toHaveAttribute('aria-pressed', 'true');
-  // Le héros ne se choisit plus dans le profil : il a son propre menu.
+  // Le héros ne se choisit pas dans le profil, mais dans le Mode Histoire.
   await expect(page.getByRole('radiogroup', { name: 'Ton héros' })).toHaveCount(0);
   await createFirstProfile(page);
 
@@ -41,15 +41,9 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await expect(page.getByRole('button', { name: 'Signaler un problème sur cet écran' })).toHaveCount(
     info.project.name === 'smartphone' ? 0 : 1,
   );
-  // Une fille : Lina est proposée par défaut.
-  await expect(page.getByRole('button', { name: /Lina.*changer de héros/ })).toBeVisible();
-  // Menu « Mon héros » : Alex et Lina débloqués dès le début.
-  await page.getByRole('button', { name: /Lina.*changer de héros/ }).click();
-  await expect(page.getByRole('heading', { name: 'Mon héros' })).toBeVisible();
-  await expect(page.getByRole('radio', { name: /Lina/ })).toBeChecked();
-  await expect(page.getByRole('heading', { name: 'Choisis ton héros' })).toBeVisible();
-  await page.getByRole('radio', { name: /Alex/ }).click();
-  await expect(page.getByRole('radio', { name: /Alex/ })).toBeChecked();
+  // Une fille : Lina est proposée par défaut (son choix se fait dans le Mode Histoire).
+  await expect(page.locator('[data-sprite="characters/lina/anim-idle"]')).toBeVisible();
+  await expect(page.getByRole('button', { name: /changer de héros/ })).toHaveCount(0);
   // Barre de navigation du bas sur les écrans principaux.
   const nav = page.getByRole('navigation', { name: 'Menu principal' });
   await nav.getByRole('button', { name: 'Progrès' }).click();
@@ -141,7 +135,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await expect(page.getByRole('list', { name: 'Modes multijoueur' }).getByRole('listitem')).toHaveCount(1);
 
   await nav.getByRole('button', { name: 'Paramètres' }).click();
-  await expect(page.getByRole('button', { name: 'Mon héros' })).toHaveCount(0); // le héros se choisit dans l'onglet Héros
+  await expect(page.getByRole('button', { name: 'Mon héros' })).toHaveCount(0); // le héros se choisit dans le Mode Histoire
   await expect(page.getByText('Plein écran')).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Sombre' })).toHaveCount(0); // thème sombre unique
 
