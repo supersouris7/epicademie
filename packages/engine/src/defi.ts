@@ -4,7 +4,7 @@ import { medal, type SkillState } from './srs.ts';
 /**
  * Règles des défis partagées. Barème en points (docs/adr/0042-economie-medailles.md) : l'écran
  * l'affiche en direct, le serveur le recalcule pour tenir le record personnel. Déblocage par matière
- * (docs/adr/0047-defis-verrouilles.md).
+ * (docs/adr/0048-defis-verrouilles.md).
  */
 
 /** Notions médaillées (bronze ou mieux) qu'il faut dans une matière pour y débloquer les défis. */

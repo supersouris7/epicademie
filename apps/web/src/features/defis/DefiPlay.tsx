@@ -95,7 +95,7 @@ function useHeartbeat(on: boolean, secondsLeft: number) {
 
 /**
  * Défis (Contre-la-montre, Survie) : questions des notions médaillées de la matière, une fois
- * celle-ci débloquée (docs/adr/0047-defis-verrouilles.md), sans indice ni second essai, enchaînées
+ * celle-ci débloquée (docs/adr/0048-defis-verrouilles.md), sans indice ni second essai, enchaînées
  * vite. Mode facultatif : rien ne l'exige pour progresser.
  */
 export function DefiPlay({ profile }: { readonly profile: Profile }) {

@@ -1,4 +1,4 @@
-# ADR 0047 — Défis débloqués par matière
+# ADR 0048 — Défis débloqués par matière
 
 - Statut : Acceptée
 - Date : 2026-11-30

@@ -15,6 +15,8 @@ import {
   API_PREFIX,
   api,
   type AdminRole,
+  type AdminUsage,
+  type UsagePeriod,
   type AnyEndpoint,
   type BattleView,
   type BossOverview,
@@ -54,6 +56,29 @@ export class FakeError extends Error {
 }
 
 const EMPTY_INVENTORY: Inventory = { bouclier: 0, soin: 0, indice: 0 };
+
+/** Usages : des lignes lisibles, une ligne « autres » et un chiffre masqué. */
+function usageReport(days: UsagePeriod): AdminUsage {
+  const row = (key: string, games: number | null) => ({
+    key,
+    games,
+    playSeconds: games && games * 120,
+    medianSeconds: games && 95,
+    abandonRate: games && 0.25,
+    successRate: games && 0.8,
+  });
+  const games = Number(days);
+  return {
+    days,
+    byDevice: [row('tablette', games), row('autres', null)],
+    bySystem: [row('android', games)],
+    byInstall: [row('navigateur', games)],
+    byGrade: [row('5e', games)],
+    byMode: [row('entrainement', games), row('boss', null)],
+    bySubject: [row('maths', games)],
+    deviceMode: [{ device: 'tablette', mode: 'entrainement', games }],
+  };
+}
 
 export function makeProfile(over: Partial<Profile> = {}): Profile {
   return {
@@ -234,6 +259,7 @@ function authHandlers(options: FakeApiOptions) {
   };
   const credentials = (body: unknown) => body as { email: string; password: string };
 
+  let usageStats = true;
   const handlers: Partial<Record<keyof typeof api, Handler>> = {
     // Production : compte non vérifié, aucune session (le lien reçu par e-mail ouvre `verifyEmail`).
     // Recette : compte actif et connecté.
@@ -295,6 +321,15 @@ function authHandlers(options: FakeApiOptions) {
       progression: { skillStates: [] },
       subscriptions: [],
     }),
+    usageSetting: () => {
+      requireParent();
+      return { enabled: usageStats };
+    },
+    setUsageSetting: ({ body }) => {
+      requireParent();
+      usageStats = (body as { enabled: boolean }).enabled;
+      return { enabled: usageStats };
+    },
     deleteFamily: ({ body }) => {
       const b = body as { password?: string; pin?: string };
       if (b.password !== undefined && b.password !== FAKE_PASSWORD) {
@@ -511,6 +546,7 @@ function adminHandlers(
         at: null,
       },
     ],
+    adminUsage: ({ params }) => usageReport(params.days as UsagePeriod),
     adminErrors: () => [
       {
         source: 'client',

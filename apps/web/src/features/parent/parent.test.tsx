@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { chaptersOf } from '@epicademie/content';
 import { SUBJECTS, type LearningReport } from '@epicademie/shared';
@@ -235,6 +235,15 @@ describe('espace parent', () => {
   it('réglages : le code PIN se choisit dans l’Espace parent', async () => {
     renderApp('/parent/reglages');
     expect(await screen.findByRole('button', { name: 'Choisir un code PIN' })).toBeInTheDocument();
+  });
+
+  it('réglages : statistiques d’usage acceptées par défaut, opposition enregistrée', async () => {
+    const { user, server } = renderApp('/parent/reglages');
+    const box = await screen.findByRole('checkbox', { name: 'Compter nos parties dans les statistiques d’usage' });
+    await waitFor(() => expect(box).toBeChecked());
+    await user.click(box);
+    await waitFor(() => expect(box).not.toBeChecked());
+    expect(server.calls.filter((c) => c.path === '/family/usage-stats').length).toBeGreaterThan(1);
   });
 
   describe('suppression du compte famille', () => {

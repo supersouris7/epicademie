@@ -58,6 +58,7 @@ import type { Random } from '../../core/random.ts';
 import { badRequest, conflict, notFound } from '../../core/errors.ts';
 import { PROFILE_NOT_FOUND, profilesRepo } from '../profiles/index.ts';
 import { grantChest, inventoryRepo } from '../inventory/index.ts';
+import type { DeviceCategory } from '../usage/index.ts';
 import { trainingRepo } from './training.repo.ts';
 import { disabledSkills } from '../pedagogy/index.ts';
 
@@ -379,7 +380,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
       return trainingRepo(db).chapterTrophies(profileId);
     },
 
-    async start(input: SessionCreate): Promise<SessionCreated> {
+    async start(input: SessionCreate, device: DeviceCategory | null = null): Promise<SessionCreated> {
       if (input.mode === 'boss') throw badRequest('Le Mode Histoire se lance par /battles');
       if (input.mode === 'evaluation') throw badRequest(EVALUATION_ELSEWHERE);
       if (input.skillId && !getSkill(input.skillId)) throw badRequest(UNKNOWN_SKILL);
@@ -408,7 +409,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
           await repo.raiseDefiBest(profile.id, { ...key, points: localBest });
         }
         const { indice } = await inventoryRepo(tx).read(profile.id);
-        return { id: await repo.insertSession(created), hints: indice };
+        return { id: await repo.insertSession({ ...created, device }), hints: indice };
       });
     },
 

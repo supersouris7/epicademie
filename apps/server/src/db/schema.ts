@@ -28,6 +28,8 @@ import type {
   ChestRarity,
   Feeling,
   CompetenceState,
+  DeviceSystem,
+  DeviceType,
   EvaluationKind,
   EvaluationRole,
   Gender,
@@ -61,6 +63,8 @@ export const families = pgTable('families', {
    * compte n'a ni e-mail ni mot de passe ; elle disparaît quand un parent rattache le profil.
    */
   autonomous: boolean('autonomous').notNull().default(false),
+  /** Les parties comptent dans les statistiques d'usage (le parent peut s'y opposer). */
+  usageStats: boolean('usage_stats').notNull().default(true),
   createdAt: createdAt(),
 });
 
@@ -243,9 +247,14 @@ export const sessions = pgTable(
     epreuve: boolean('epreuve').notNull().default(false),
     /** « Je me sens capable ? » en fin de séance : 1 pas encore, 2 un peu, 3 oui (null : sans réponse). */
     feeling: smallint('feeling').$type<Feeling>(),
+    /** Catégorie d'appareil (jamais l'en-tête brut) ; nulle : refus, ancienne partie ou effacée. */
+    deviceType: text('device_type').$type<DeviceType>(),
+    deviceSystem: text('device_system').$type<DeviceSystem>(),
+    deviceInstalled: boolean('device_installed'),
   },
   (t) => [
     index('sessions_profile_mode_chapter_idx').on(t.profileId, t.mode, t.chapterId),
+    index('sessions_started_at_idx').on(t.startedAt),
     check('sessions_feeling_range', sql`${t.feeling} between 1 and 3`),
   ],
 );

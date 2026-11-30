@@ -169,9 +169,20 @@ describe('suivi et réglages', () => {
     await waitFor(() => expect(server.calls.some((c) => c.method === 'PATCH')).toBe(true));
   });
 
-  it('à propos', async () => {
+  it('à propos : statistiques d’usage expliquées (finalité, traceurs, durée, opposition)', async () => {
     renderApp('/a-propos');
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+    const text = screen.getByText('Statistiques d’usage').closest('p');
+    for (const part of [
+      /uniquement pour améliorer le service/,
+      /Aucun cookie, aucune empreinte d’appareil, et rien n’est transmis à un tiers/,
+      /sous forme de totaux/,
+      /13 mois/,
+      /Espace parent > Réglages > Statistiques d’usage/,
+      /déjà notées sur les parties passées sont effacées/,
+    ]) {
+      expect(text).toHaveTextContent(part);
+    }
   });
 
   it('adresse inconnue : retour à l’accueil', async () => {
