@@ -29,7 +29,6 @@ import { GradeTabs } from '../../shared/ui/GradeTabs.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { SkillRadar } from '../../shared/ui/game/SkillRadar.tsx';
-import { localToday } from '../../shared/lib/dates.ts';
 import { useGradeChoice } from '../../shared/lib/grades.ts';
 import { masteryOf } from '../../shared/lib/progress.ts';
 import { useEntrance } from '../../shared/lib/entrance.ts';
@@ -237,16 +236,11 @@ export function SubjectProgress({ profile }: { readonly profile: Profile }) {
       return n;
     });
   const states = new Map((data ?? []).map((s) => [s.skillId, s]));
-  const today = localToday();
   const { grade, grades, own, setGrade } = useGradeChoice(profile, subject);
   const chapters = chaptersOf(subject, grade);
   const allIds = chapters.flatMap((c) => c.skills.map((s) => s.id));
   const total = countMedals(allIds, states);
   const domains = (Object.keys(DOMAINS) as DomainId[]).filter((d) => chapters.some((c) => c.domain === d));
-  const due = allIds.filter((id) => {
-    const st = states.get(id);
-    return st?.due != null && st.due <= today;
-  }).length;
   const name = subjectLabel(subject, grade);
 
   return (
@@ -259,9 +253,6 @@ export function SubjectProgress({ profile }: { readonly profile: Profile }) {
           </p>
           <MedalCounts counts={total} />
         </div>
-        {due > 0 && (
-          <span className="bg-danger font-display rounded-full px-3 py-1 text-lg text-white">{due} à revoir</span>
-        )}
       </section>
       <MedalLegend />
       <GradeTabs grades={grades} value={grade} own={own} onChange={setGrade} />
@@ -324,7 +315,6 @@ export function SubjectProgress({ profile }: { readonly profile: Profile }) {
                       const st = states.get(s.id);
                       const m = medal(st);
                       const mastery = masteryOf(st, profile.gender);
-                      const isDue = st?.due != null && st.due <= today;
                       return (
                         <li key={s.id}>
                           <button
@@ -334,9 +324,6 @@ export function SubjectProgress({ profile }: { readonly profile: Profile }) {
                           >
                             <MedalBadge medal={m} size={30} label={MEDAL_LABELS[m]} />
                             <span className="min-w-0 flex-1 font-bold">{s.title}</span>
-                            {isDue && (
-                              <span className="bg-danger rounded-full px-2 text-xs font-bold text-white">à revoir</span>
-                            )}
                             <span className="hidden text-xs font-bold sm:inline" style={{ color: mastery.color }}>
                               {mastery.label}
                             </span>

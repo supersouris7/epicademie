@@ -20,9 +20,10 @@ React 19, Vite, Tailwind 4, motion (animations), React Query (données serveur),
 | `progress` | progression par notion, médailles, reliques                                                                                                                    |
 | `settings` | paramètres, à propos, crédits                                                                                                                                  |
 
-Révisions (`training/picks.ts`) : la série `/partie/entrainement/revisions/<matière | toutes>` reprend les
-notions dues ou fragiles et jouables (accès, hors maintenance), composée une fois par partie. Aucun écran n'y
-mène aujourd'hui.
+Aucun rappel de révision n'est montré à l'enfant (ni pastille, ni mode dédié, ni message ; test
+`app/noReviewReminder.test.tsx`). Seule la fin d'un Défi propose « Questions à revoir » (correction de la
+partie). L'ancienne adresse `/partie/entrainement/revisions/…` renvoie à l'Entraînement. La répétition
+espacée reste active dans le moteur (médailles, tirage des questions).
 
 Parcours d'une notion : matières (carte « Aujourd'hui », `TodayCard`) → chemin du chapitre (`Notions`) →
 fiche `/jouer/entrainement/<matière>/<chapitre>/<notion>` (`SkillIntro`) → série `/partie/entrainement/…` → bilan en

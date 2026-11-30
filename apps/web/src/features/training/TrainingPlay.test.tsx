@@ -166,34 +166,6 @@ describe('partie d’entraînement', () => {
     expect(within(document.body).getByRole('button', { name: /Retour à l’accueil/ })).toBeInTheDocument();
   });
 
-  it('révisions d’une matière (adresse directe) : série sur les notions dues', async () => {
-    const recent = Array.from({ length: 10 }, () => true);
-    const { server } = renderApp('/partie/entrainement/revisions/maths', {
-      skills: [
-        // Due depuis une semaine : à réviser.
-        {
-          skillId: 'm5-tables',
-          stage: 2,
-          due: '2026-01-01',
-          attempts: 10,
-          correct: 10,
-          recent,
-          maintained: 0,
-          best: 5,
-          lastPracticed: '2025-12-25',
-        },
-      ],
-    });
-    await screen.findByRole('progressbar', { name: 'Progression de la série' });
-    const started = server.calls.find((c) => c.path === '/sessions');
-    expect(started?.body).toMatchObject({ chapterId: 'revisions', subject: 'maths', skillId: 'm5-tables' });
-  });
-
-  it('pas de révision due : l’adresse directe ramène à la matière', async () => {
-    renderApp('/partie/entrainement/revisions/maths', { skills: [] });
-    expect(await screen.findByRole('heading', { name: /Entraînement · Maths/ })).toBeInTheDocument();
-  });
-
   it('Épreuve du chapitre : bouton expliqué, série de 10 questions, démarrée comme épreuve', async () => {
     const { user, server } = renderApp('/jouer/entrainement/maths/m5-calcul');
     const exam = await screen.findByRole('button', { name: /Épreuve du chapitre/ });
