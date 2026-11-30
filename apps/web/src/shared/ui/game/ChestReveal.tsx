@@ -133,6 +133,8 @@ export function ChestReveal({
     );
   }
   const r = RARITY[chest.rarity];
+  // Un coffre de médaille s'annonce par son nom (le bronze ne contient pas d'équipement).
+  const title = chest.medal ? `Un ${chestName(chest).toLowerCase()} !` : 'Un coffre d’équipement !';
   const items = ITEMS.filter((i) => (chest.items[i] ?? 0) > 0);
   const loot = [
     ...items.map((i) => ({ id: i, icon: ITEM_ICONS[i], label: `${ITEM_INFO[i].name} +${chest.items[i] ?? 0}` })),
@@ -185,7 +187,7 @@ export function ChestReveal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={stage === 'closed' ? 'Un coffre d’équipement !' : chestName(chest)}
+      aria-label={stage === 'closed' ? title : chestName(chest)}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 overflow-hidden bg-[radial-gradient(circle_at_50%_45%,#3b1d6e_0%,#160b2e_60%,#08040f_100%)] px-4 text-center"
     >
       {/* Cible de tout l'écran : toucher, clic, Entrée ou Espace font avancer. */}
@@ -200,9 +202,9 @@ export function ChestReveal({
         key={stage}
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="font-display text-toon pointer-events-none relative z-10 text-4xl tracking-wide sm:text-5xl"
+        className="font-display text-toon pointer-events-none relative z-10 text-4xl tracking-wide text-balance sm:text-5xl"
       >
-        {stage === 'closed' ? 'Un coffre d’équipement !' : chestName(chest)}
+        {stage === 'closed' ? title : chestName(chest)}
       </motion.h2>
 
       <div className="pointer-events-none relative z-10 flex h-[min(52vw,300px)] w-[min(80vw,420px)] items-center justify-center">

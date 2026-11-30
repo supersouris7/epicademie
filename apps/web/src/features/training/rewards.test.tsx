@@ -64,6 +64,7 @@ describe('fin de partie sans coffre : message positif', () => {
     training({ ...summary(0, 4), chests: [chest('bronze', 25), chest('argent', 30)] });
     for (const name of ['Coffre de bronze', 'Coffre d’argent']) {
       expect(screen.getAllByRole('dialog')).toHaveLength(1);
+      expect(screen.getByRole('dialog', { name: `Un ${name.toLowerCase()} !` })).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Ouvrir le coffre' }));
       expect(screen.getByRole('dialog', { name })).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Continuer' }));

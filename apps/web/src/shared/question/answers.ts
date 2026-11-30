@@ -53,8 +53,11 @@ export function medalMessage(
     : '';
   if (s.bestAfter >= 6)
     return s.bestBefore >= 6 ? 'Toujours en diamant : bravo !' : `Médaille de diamant ! ${unaidedMessage(gender)} !`;
+  // Déjà en or : la suite à viser est dite une seule fois, à la place du coffre (bilan).
   if (s.bestAfter === 5)
-    return `${s.bestBefore >= 5 ? 'Toujours en or : bravo !' : 'Médaille d’or : notion réussie !'} Le Diamant t’attend : tout seul, du premier coup !`;
+    return s.bestBefore >= 5
+      ? 'Toujours en or : bravo !'
+      : 'Médaille d’or : notion réussie ! Le Diamant t’attend : tout seul, du premier coup !';
   if (s.answered < 4) return 'Fais une série complète sur cette notion pour gagner sa médaille.';
   if (s.bestAfter === 4) return 'Argent, bravo ! L’or t’attend : trouve tout, presque sans aide.';
   if (s.bestAfter === 3) return 'Bronze : encore deux questions à réussir pour l’or !';

@@ -51,7 +51,7 @@ Limites de cette mesure :
   environ ×0,75 et ×0,95 ;
 - par rapport aux règles de 0042 appliquées au même parcours (coffre aux seules médailles Or ou Diamant gagnées),
   les gains sont nettement supérieurs (environ ×2,6 en pièces et ×3,8 en objets à 6 séries) ;
-- les coffres de médaille ne contiennent pas de rubis : l'Entraînement n'en donne plus.
+- les coffres de médaille ne contiennent pas de rubis : hors Épreuve, l'Entraînement n'en donne plus.
 
 ## Conséquences
 
