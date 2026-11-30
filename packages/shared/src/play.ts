@@ -30,6 +30,9 @@ export const ResponseSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('unknown') }),
 ]);
 
+/** « Chapitre » des séries de révision : leurs notions viennent de plusieurs chapitres, voire matières. */
+export const REVIEW_CHAPTER = 'revisions';
+
 export const SessionCreateSchema = z.object({
   profileId: z.uuid(),
   mode: z.enum(MODE_IDS),

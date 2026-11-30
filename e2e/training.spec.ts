@@ -13,7 +13,14 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await page.getByRole('button', { name: /Entraînement/ }).click();
   // C'est ici qu'on gagne son équipement (dès le choix de la matière).
   await expect(page.getByText('Entraîne-toi, gagne des médailles et des coffres !')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toBeVisible();
   await expect(page.getByRole('note')).toContainText(/Une série sans faute t’offre un coffre/);
+  // « Surprends-moi » : 2 touches depuis l'accueil, et la partie est lancée.
+  await page.getByRole('button', { name: /Surprends-moi/ }).click();
+  await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
+  await page.getByRole('button', { name: 'Quitter' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Quitter la série' }).click();
+  await page.getByRole('button', { name: /Entraînement/ }).click();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await expect(page.getByRole('heading', { name: /Entraînement · Maths/ })).toBeVisible();
   // On peut s'entraîner sur le programme d'une autre classe ; la sienne (5e) est cochée par défaut.

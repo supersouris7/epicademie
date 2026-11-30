@@ -20,6 +20,11 @@ React 19, Vite, Tailwind 4, motion (animations), React Query (données serveur),
 | `progress` | progression par notion, médailles, reliques                                                                                                                    |
 | `settings` | paramètres, à propos, crédits                                                                                                                                  |
 
+Entraînement sans choisir (`training/picks.ts`, `TrainingShortcuts.tsx`, affichés par `hub/ModeSetup`) :
+« Surprends-moi » prend la notion à revoir la plus urgente, sinon une matière au hasard et le chapitre où
+reprendre ; « Révisions du jour » toutes matières (`/partie/entrainement/revisions/toutes`). Seules les notions
+jouables (accès, hors maintenance) sont proposées. La série de révisions est composée une fois par partie.
+
 ## Chargement à la demande
 
 [ADR 0035](../adr/0035-chargement-a-la-demande.md). Deux pages (entrées Vite) : le jeu (`index.html`,
