@@ -210,6 +210,31 @@ describe('migrations', () => {
     }
   });
 
+  it('records des défis : depuis une base en 0032, progression intacte ; retour arrière', async () => {
+    const dir = migrationsUpTo(33); // jusqu'à 0032
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('cccccccc-1111-4111-8111-cccccccccccc', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex', 40)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      await db.execute(sql`insert into defi_records (profile_id, mode, subject, grade, points)
+        values ('cccccccc-1111-4111-8111-cccccccccccc', 'chrono', 'maths', '5e', 120)`);
+      const file = readFileSync(path.join(MIGRATIONS_DIR, '0033_records_des_defis.sql'), 'utf8');
+      const rollback = file
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(sql`select 1 from defi_records`)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('connexion par le portail : depuis une base en 0029, comptes intacts ; retour arrière', async () => {
     const dir = migrationsUpTo(30); // jusqu'à 0029
     try {

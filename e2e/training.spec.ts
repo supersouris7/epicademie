@@ -14,7 +14,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   // C'est ici qu'on gagne son équipement (dès le choix de la matière).
   await expect(page.getByText('Entraîne-toi, gagne des médailles et des coffres !')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toBeVisible();
-  await expect(page.getByRole('note')).toContainText(/Une série sans faute t’offre un coffre/);
+  await expect(page.getByRole('note')).toContainText(/Une nouvelle médaille d’or ou de diamant t’offre un coffre/);
   // « Surprends-moi » : 2 touches depuis l'accueil, et la partie est lancée.
   await page.getByRole('button', { name: /Surprends-moi/ }).click();
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();

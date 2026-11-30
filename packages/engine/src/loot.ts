@@ -11,11 +11,13 @@ import { ECONOMY } from './economy.ts';
 import { MAX_AIDED_QUESTIONS } from './help.ts';
 
 /**
- * Coffres d'équipement (docs/SPEC.md §6.2 bis). Décision du 21/11/2026 :
+ * Coffres d'équipement (docs/SPEC.md §6.2 bis). Un coffre récompense une progression
+ * (docs/adr/0042) : médaille nouvelle ou meilleure, ou nouveau record de défi ; le serveur le
+ * vérifie, puis applique ces conditions :
  * - entraînement : un coffre seulement quand toute la série est juste (au 2e essai compris),
  *   avec au plus 1 question aidée par un indice ;
  *   un sans-faute du premier coup améliore le tirage ;
- * - boss : un coffre à chaque victoire, de la rareté de la médaille (bronze → commun … diamant →
+ * - boss : un coffre à la 1re victoire et à chaque médaille améliorée, de la rareté de la médaille (bronze → commun … diamant →
  *   légendaire), avec une chance de monter d'un cran.
  * Le coffre contient des objets tirés au hasard, des pièces et parfois des rubis. Jamais achetable. Paramètres : `ECONOMY.chest` (economy.ts).
  */

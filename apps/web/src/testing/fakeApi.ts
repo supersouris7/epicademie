@@ -21,6 +21,7 @@ import {
   type AnyEndpoint,
   type BattleView,
   type BossOverview,
+  type DefiRecord,
   type Inventory,
   type Journey,
   type LearningReport,
@@ -111,6 +112,8 @@ export interface FakeApiOptions {
   readonly disabled?: readonly string[];
   /** Chapitres déjà validés par l'Épreuve du chapitre. */
   readonly trophies?: readonly string[];
+  /** Records des défis tenus par le serveur. */
+  readonly defiRecords?: readonly DefiRecord[];
   /** Résultat d'épreuve renvoyé en fin de partie d'une Épreuve du chapitre. */
   readonly epreuve?: { readonly passed: boolean; readonly weakestSkillId: string | null };
   /** La requête vient de l'opérateur de la page de pilotage (sinon l'administration répond 403). */
@@ -656,6 +659,12 @@ function battleHandlers(ctx: {
   };
 }
 
+/** Lectures de la progression d'un joueur. */
+const progressHandlers = (options: FakeApiOptions): Partial<Record<keyof typeof api, Handler>> => ({
+  listSkills: () => options.skills ?? [],
+  defiRecords: () => options.defiRecords ?? [],
+});
+
 /** Indices d'entraînement du faux serveur : même quota par partie que le vrai. */
 function hintHandlers(): Partial<Record<keyof typeof api, Handler>> {
   /** Questions aidées, par partie. */
@@ -728,7 +737,7 @@ export function createFakeApi(options: FakeApiOptions = {}) {
       profiles.delete(profile(params.id).id);
       return null;
     },
-    listSkills: () => options.skills ?? [],
+    ...progressHandlers(options),
     startSession: () => {
       const id = uuid();
       sessions.set(id, { answered: 0, correct: 0 });

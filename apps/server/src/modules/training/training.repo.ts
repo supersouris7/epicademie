@@ -1,8 +1,8 @@
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { toStage, type SkillState } from '@epicademie/engine';
-import type { AnswerSubmit, ModeId, SkillProgress, SubjectId } from '@epicademie/shared';
+import type { AnswerSubmit, DefiRecord, ModeId, SkillProgress, SubjectId } from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
-import { attempts, chapterRewards, sessions, skillStates, type SkillStateRow } from '../../db/schema.ts';
+import { attempts, chapterRewards, defiRecords, sessions, skillStates, type SkillStateRow } from '../../db/schema.ts';
 
 /** Accès aux parties, réponses et états de répétition espacée. */
 
@@ -121,6 +121,44 @@ export function trainingRepo(db: Executor) {
         .where(eq(chapterRewards.profileId, profileId))
         .orderBy(asc(chapterRewards.obtainedAt));
       return rows.map((r) => ({ chapterId: r.chapterId, obtainedAt: r.obtainedAt.toISOString() }));
+    },
+
+    async defiRecords(profileId: string): Promise<DefiRecord[]> {
+      return db
+        .select({
+          mode: defiRecords.mode,
+          subject: defiRecords.subject,
+          grade: defiRecords.grade,
+          points: defiRecords.points,
+        })
+        .from(defiRecords)
+        .where(eq(defiRecords.profileId, profileId));
+    },
+
+    async defiBest(profileId: string, k: Omit<DefiRecord, 'points'>): Promise<number> {
+      const [row] = await db
+        .select({ points: defiRecords.points })
+        .from(defiRecords)
+        .where(
+          and(
+            eq(defiRecords.profileId, profileId),
+            eq(defiRecords.mode, k.mode),
+            eq(defiRecords.subject, k.subject),
+            eq(defiRecords.grade, k.grade),
+          ),
+        );
+      return row?.points ?? 0;
+    },
+
+    /** Enregistre un score : le record ne peut que monter. */
+    async raiseDefiBest(profileId: string, record: DefiRecord): Promise<void> {
+      await db
+        .insert(defiRecords)
+        .values({ profileId, ...record })
+        .onConflictDoUpdate({
+          target: [defiRecords.profileId, defiRecords.mode, defiRecords.subject, defiRecords.grade],
+          set: { points: sql`greatest(${defiRecords.points}, ${record.points})`, updatedAt: new Date() },
+        });
     },
 
     /** Progression par notion, avec le jour de dernière pratique (fuseau de la famille). */

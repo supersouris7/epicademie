@@ -96,6 +96,30 @@ describe('défis', () => {
     expect(screen.getByText(expected)).toBeInTheDocument();
   });
 
+  it('record : celui du serveur ; l’ancien record de l’appareil lui est transmis puis effacé', async () => {
+    const { id } = makeProfile();
+    const key = `af:defi-pts:survie:${id}:5e:maths`;
+    localStorage.setItem(key, '90');
+    const { user, server } = renderApp('/partie/defi/survie/maths', {
+      ...GOLD,
+      defiRecords: [{ mode: 'survie', subject: 'maths', grade: '5e', points: 40 }],
+    });
+    expect(await screen.findByText('Record à battre : 90 points.')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    expect(await screen.findByRole('img', { name: '3 cœurs sur 3' })).toBeInTheDocument();
+    expect(server.calls.find((c) => c.method === 'POST' && c.path.endsWith('/sessions'))?.body).toMatchObject({
+      localBest: 90,
+    });
+    expect(localStorage.getItem(key)).toBeNull();
+  });
+
+  it('fin de défi sans nouveau record : pas de coffre, un mot encourageant', async () => {
+    const { user } = renderApp('/partie/defi/survie/maths', GOLD);
+    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await user.click(await screen.findByRole('button', { name: 'Quitter' }));
+    expect(await screen.findByText(/Un coffre t’attend quand tu bats ton record/)).toBeInTheDocument();
+  });
+
   it('sans notion en or ou diamant : pas de défi, on propose de s’entraîner', async () => {
     renderApp('/partie/defi/chrono/maths', { skills: [{ ...GOLD.skills[0], best: 4 }] });
     expect(await screen.findByText(/gagne une médaille d’or ou de diamant/)).toBeInTheDocument();
