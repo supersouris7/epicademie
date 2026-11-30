@@ -1,3 +1,4 @@
+import { StatementPanel } from '../../shared/question/StatementPanel.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useNavigate, useParams } from 'react-router';
@@ -146,18 +147,13 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
             initial={reduce ? false : { x: 24, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             transition={{ duration: 0.15 }}
-            className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] flex min-h-0 flex-1 flex-col gap-3"
+            className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,23.75rem)] xl:side:grid-cols-[minmax(0,1fr)_minmax(26.25rem,32.5rem)] flex min-h-0 flex-1 flex-col gap-3"
           >
-            <section
-              className={`flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto [&>*]:shrink-0 ${statementSize(d.question)}`}
-            >
-              <h1 className="text-2xl leading-snug font-bold sm:text-3xl">
-                <MathText text={d.question.prompt} terms />
-              </h1>
+            <StatementPanel question={d.question} className={statementSize(d.question)}>
               {d.question.figure && <Figure figure={d.question.figure} maxHeight="var(--figure-max)" />}
-            </section>
+            </StatementPanel>
             <section
-              className={`side:h-[min(100%,520px)]! side:self-center flex ${dockSize(d.question)} min-h-0 min-w-0 flex-col`}
+              className={`side:h-[min(100%,32.5rem)]! side:self-center flex ${dockSize(d.question)} min-h-0 min-w-0 flex-col`}
             >
               <QuestionTools
                 key={`${d.question.skillId}-${d.question.seed}`}

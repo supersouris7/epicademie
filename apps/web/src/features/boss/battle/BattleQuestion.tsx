@@ -2,9 +2,9 @@ import { AnimatePresence, motion } from 'motion/react';
 import type { Question, Response, Skill } from '@epicademie/content';
 import type { BattleView, ItemId } from '@epicademie/shared';
 import { Figure } from '../../../shared/question/figures/Figure.tsx';
-import { MathText } from '../../../shared/question/MathText.tsx';
+import { StatementPanel } from '../../../shared/question/StatementPanel.tsx';
 import { QuestionTools } from '../../../shared/question/QuestionTools.tsx';
-import { dockSize, statementSize } from '../../../shared/question/tools.ts';
+import { dockSize, promptSize, statementSize } from '../../../shared/question/tools.ts';
 import { STAGE_LABEL, type Missed } from './constants.ts';
 import { MissedPanel } from './MissedPanel.tsx';
 
@@ -51,22 +51,24 @@ export function BattleQuestion({
         initial={{ x: 30, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: -30, opacity: 0 }}
-        className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] xl:side:grid-cols-[minmax(0,1fr)_minmax(420px,520px)] flex min-h-0 flex-1 flex-col gap-3"
+        className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,23.75rem)] xl:side:grid-cols-[minmax(0,1fr)_minmax(26.25rem,32.5rem)] flex min-h-0 flex-1 flex-col gap-3"
       >
-        <section
-          className={`flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto pb-1 [&>*]:shrink-0 ${statementSize(question)}`}
+        <StatementPanel
+          question={question}
+          large
+          // Après une erreur, sur téléphone, l'énoncé prend sa hauteur et l'explication le reste.
+          className={missed ? `phone:flex-none flex-1 ${promptSize(question)}` : statementSize(question)}
+          head={
+            // Étape du boss seulement (pas de « Mob », pas de titre de notion pendant le combat).
+            q.stage !== 'mob' && (
+              <span
+                className={`self-start rounded-full px-2 py-0.5 text-xs font-bold text-white ${q.stage === 'piege' ? 'bg-danger' : 'bg-accent'}`}
+              >
+                {STAGE_LABEL[q.stage]}
+              </span>
+            )
+          }
         >
-          {/* Étape du boss seulement (pas de « Mob », pas de titre de notion pendant le combat). */}
-          {q.stage !== 'mob' && (
-            <span
-              className={`self-start rounded-full px-2 py-0.5 text-xs font-bold text-white ${q.stage === 'piege' ? 'bg-danger' : 'bg-accent'}`}
-            >
-              {STAGE_LABEL[q.stage]}
-            </span>
-          )}
-          <h1 className="text-2xl leading-snug font-bold sm:text-3xl xl:text-4xl">
-            <MathText text={question.prompt} terms />
-          </h1>
           {question.figure && (
             <Figure
               figure={question.figure}
@@ -76,10 +78,10 @@ export function BattleQuestion({
               reveal={missed && question.answer.kind === 'point' ? question.answer : null}
             />
           )}
-        </section>
+        </StatementPanel>
 
         <section
-          className={`side:h-[min(100%,520px)]! xl:side:h-[min(100%,680px)]! side:self-center flex ${dockSize(question)} min-h-0 min-w-0 flex-col`}
+          className={`side:h-[min(100%,32.5rem)]! xl:side:h-[min(100%,42.5rem)]! side:self-center flex ${missed ? 'phone:flex-1 shrink-0' : dockSize(question)} min-h-0 min-w-0 flex-col`}
         >
           {missed ? (
             <MissedPanel

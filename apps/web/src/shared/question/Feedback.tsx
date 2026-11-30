@@ -126,7 +126,7 @@ function Explanation({ question, why, given, similar = false, onMemo, onNext, on
           <button
             type="button"
             onClick={onMemo}
-            className="cartoon cartoon-press bg-surface-2 flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-sm font-bold whitespace-nowrap"
+            className="cartoon cartoon-press bg-surface-2 flex min-h-11 shrink-0 items-center gap-1.5 px-3 py-1.5 text-sm font-bold whitespace-nowrap"
           >
             <GameIcon id="icons-navigation-hint" size="xs" />
             Le truc à retenir

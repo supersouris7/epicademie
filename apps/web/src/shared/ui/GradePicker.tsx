@@ -111,7 +111,7 @@ export function GradePicker({ birthDate, grade, onChange, parent = false }: Grad
           >
             {g.name}
             {!g.available && (
-              <span className="bg-gold text-on-light absolute -top-2 -right-1 rounded-full px-1.5 text-[0.65rem] font-bold">
+              <span className="bg-gold text-on-light absolute -top-2 -right-1 rounded-full px-1.5 text-xs font-bold">
                 À venir
               </span>
             )}

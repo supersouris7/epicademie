@@ -18,7 +18,7 @@ export function GeneralReportButton({ className = '' }: { readonly className?: s
         onClick={() => setOpen(true)}
         aria-label="Signaler un problème sur cet écran"
         title="Signaler un problème sur cet écran"
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-white/10 focus-visible:outline-4 focus-visible:outline-offset-2 ${className}`}
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10 focus-visible:outline-4 focus-visible:outline-offset-2 ${className}`}
       >
         <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
           <path d="M6 3v18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />

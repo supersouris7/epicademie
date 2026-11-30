@@ -74,11 +74,16 @@ describe('combat de boss', () => {
       const rage = screen.queryByRole('dialog', { name: /passe en rage/ });
       if (rage) {
         sawRage = true;
+        // En grand sous le HUD, sans question ni saisie dessous.
+        expect(document.querySelector('[data-hud]')!.nextElementSibling).toBe(rage);
+        expect(screen.queryByRole('tabpanel')).not.toBeInTheDocument();
         expect(rage).not.toHaveTextContent(/Touche l’écran/);
         await wait(700); // anti double-toucher, au début seulement
         for (let k = 0; k < 3; k++) await user.click(within(rage).getByRole('button', { name: 'Passer' }));
         expect(rage).not.toBeInTheDocument();
-        await wait(10_000); // réplique du héros, fin des minuteurs de la rage
+        expect(screen.getByTestId('battle-scene')).toBeInTheDocument(); // le héros réagit en scène
+        await wait(10_000); // retour à la question, fin des minuteurs de la rage
+        expect(screen.queryByTestId('battle-scene')).not.toBeInTheDocument();
       }
     }
     expect(sawArrival).toBe(true);
@@ -230,16 +235,32 @@ describe('combat de boss', () => {
     expect(row.parentElement).toContainElement(screen.getByRole('banner', { name: 'Combat' }));
   });
 
-  it('répliques sous le HUD, jamais sur ses boutons', async () => {
-    const { user, server, container } = renderApp(PATH, { fakeTimers: true, battleAnswers: false });
+  it.each([
+    ['tir', true],
+    ['riposte', false],
+  ])('animation (%s) : sous le HUD, à la place de l’énoncé et des réponses, puis retour', async (_, right) => {
+    const { user, server, container } = renderApp(PATH, { fakeTimers: true, battleAnswers: right });
     await skipIntro(user);
     await answer(user, server);
-    await wait(1500);
+    await wait(600); // au milieu de l'animation
     const hud = container.querySelector('[data-hud]')!;
+    const scene = screen.getByTestId('battle-scene');
+    // La scène suit le HUD (jamais par-dessus) ; ni énoncé ni saisie pendant ce temps.
+    expect(hud.nextElementSibling).toBe(scene);
+    expect(within(hud as HTMLElement).getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tabpanel')).not.toBeInTheDocument();
+    // Les répliques ne s'affichent que dans la scène.
     const quips = container.querySelector('[data-quips]')!;
+    expect(scene).toContainElement(quips as HTMLElement);
     expect(quips).not.toBeEmptyDOMElement();
-    expect(hud).not.toContainElement(quips as HTMLElement);
-    expect(hud.nextElementSibling).toBe(quips);
+    await wait(1500);
+    expect(screen.queryByTestId('battle-scene')).not.toBeInTheDocument();
+    expect(container.querySelector('[data-quips]')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(
+      right ? screen.getByRole('tabpanel') : screen.getByRole('button', { name: 'Continuer' }),
+    ).toBeInTheDocument();
   });
 
   it('pause : Recommencer relance un combat identique', async () => {
