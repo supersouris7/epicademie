@@ -6,6 +6,7 @@ import {
   EPREUVE_LENGTH,
   epreuvePassed,
   fillChest,
+  isDue,
   MAX_HINTS_PER_SERIES,
   NO_HINT_LEFT,
   levelFromXp,
@@ -140,8 +141,9 @@ async function updateSkills(
       series,
       protectAcquired: defiOf(session.mode) !== null,
     });
-    const reviewed = after.stage > before.stage || after.maintained > before.maintained;
-    if (acquired(before) && !medalImproved(before.best, after.best) && !reviewed) replayed.add(skillId);
+    // Révision à échéance (jugée sur la date, pas sur le palier : après un échec, une réussite le
+    // même jour ferait remonter le palier et rendrait toute l'XP).
+    if (acquired(before) && !medalImproved(before.best, after.best) && !isDue(before, day)) replayed.add(skillId);
     await repo.saveSkillState(session.profileId, after);
     skills.push({
       skillId,

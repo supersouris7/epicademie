@@ -94,7 +94,7 @@ function BattleChest({ summary }: { readonly summary: BattleSummary }) {
   if (!summary.won) return null;
   return (
     <p className="cartoon bg-surface-2 p-3 text-center font-bold">
-      Boss déjà maîtrisé à ce niveau ! Vise une meilleure médaille ou défie un autre boss pour gagner un coffre.
+      Déjà maîtrisé ! Défie un autre boss pour gagner un coffre.
     </p>
   );
 }

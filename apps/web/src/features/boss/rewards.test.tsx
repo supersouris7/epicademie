@@ -32,6 +32,6 @@ describe('victoire sans coffre', () => {
         onExit={() => undefined}
       />,
     );
-    expect(screen.getByText(/Boss déjà maîtrisé à ce niveau/)).toBeInTheDocument();
+    expect(screen.getByText(/Déjà maîtrisé ! Défie un autre boss/)).toBeInTheDocument();
   });
 });

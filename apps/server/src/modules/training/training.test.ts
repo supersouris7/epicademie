@@ -296,6 +296,20 @@ describe('parties d’entraînement', () => {
     expect(profile.xp).toBe(gold.xpGained + replayed.xpGained + diamond.xpGained);
   });
 
+  it('rejouer l’acquis : échouer puis réussir le même jour ne rend pas toute l’XP', async () => {
+    const series = async (right: boolean) => {
+      const id = await start();
+      for (let seed = 1; seed <= 5; seed++) await answer(id, seed, right);
+      return finish(id);
+    };
+    const first = await series(true);
+    await series(false);
+    const again = await series(true);
+    expect(again.skills[0]?.stageAfter).toBeGreaterThan(again.skills[0]?.stageBefore ?? 0);
+    expect(again.xpGained).toBe(Math.round(first.xpGained / 2));
+    expect(again.chest).toBeNull();
+  });
+
   it('les erreurs en défi ne font pas redescendre une notion acquise', async () => {
     const id = await start();
     for (let seed = 1; seed <= 5; seed++) await answer(id, seed, true);

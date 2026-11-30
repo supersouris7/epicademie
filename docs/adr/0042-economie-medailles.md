@@ -21,7 +21,8 @@ Le serveur décide ; rien de déjà gagné n'est retiré (aucune rétroactivité
 - **XP réduite** (`ECONOMY.replayXpFactor`, 50 %, donc moins de pièces) quand on rejoue sans mieux
   faire : notion déjà acquise (Or ou Diamant) sans nouvelle médaille ni révision à échéance ; boss
   déjà vaincu sans meilleure médaille. Une révision arrivée à échéance reste pleinement
-  récompensée : c'est une progression de la répétition espacée.
+  récompensée : c'est une progression de la répétition espacée (jugée sur sa date, pour qu'un échec
+  suivi d'une réussite le même jour ne rende pas toute l'XP).
 - **Défis** : XP plafonnée par partie (`ECONOMY.defiXpCap`, 100, bonus compris) ; une erreur ne
   fait jamais redescendre une notion acquise (palier et date de révision inchangés).
 - **Record des défis** : table `defi_records` (profil, mode, matière, classe), en points recomptés
