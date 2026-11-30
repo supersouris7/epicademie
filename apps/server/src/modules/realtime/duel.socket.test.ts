@@ -1,13 +1,35 @@
 import type { AddressInfo } from 'node:net';
 import { sql } from 'drizzle-orm';
 import { io as connect, type Socket } from 'socket.io-client';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { getChapterOfSkill } from '@epicademie/content';
-import type { ArenaInvite, DuelInvite, DuelView, OnlinePlayer, Profile } from '@epicademie/shared';
-import { ALL_TABLES } from '../../db/schema.ts';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { chaptersOf } from '@epicademie/content';
+import { DEFI_MIN_MEDALS } from '@epicademie/engine';
+import {
+  DUEL_INVITE_COOLDOWN_MS,
+  type ArenaInvite,
+  type DuelInvite,
+  type DuelLocked,
+  type DuelView,
+  type OnlinePlayer,
+  type Profile,
+} from '@epicademie/shared';
+import { ALL_TABLES, skillStates } from '../../db/schema.ts';
 import { startRealtime } from '../../realtime.ts';
 import { rightResponse } from '../../testing/answers.ts';
 import { createTestApp, profileInput } from '../../testing/harness.ts';
+import type * as Gateway from './gateway.ts';
+import type { DuelAccessDeps } from './duel-access.ts';
+import { medalsReader } from './medals.ts';
+
+// `startRealtime` ne fournit pas encore la lecture des médailles : elle est branchée ici.
+const wiring = vi.hoisted(() => ({ medalsOf: undefined as DuelAccessDeps['medalsOf'] | undefined }));
+vi.mock('./gateway.ts', async (original) => {
+  const gateway = await original<typeof Gateway>();
+  return {
+    attachRealtime: (...[io, deps]: Parameters<typeof gateway.attachRealtime>) =>
+      gateway.attachRealtime(io, { ...deps, medalsOf: wiring.medalsOf }),
+  };
+});
 
 /** Duel de bout en bout : vraie application, vraie base, deux appareils connectés. */
 let t: Awaited<ReturnType<typeof createTestApp>>;
@@ -35,6 +57,16 @@ function join(profileId: string, cookie = t.family().cookie) {
   sockets.push(s);
   return s;
 }
+/** Cinq notions de maths en bronze, toutes d'une même classe. */
+async function earnMedals(profileId: string, grade: '6e' | '5e') {
+  const ids = chaptersOf('maths', grade)
+    .flatMap((c) => c.skills.map((s) => s.id))
+    .slice(0, DEFI_MIN_MEDALS);
+  await t.database.db
+    .insert(skillStates)
+    .values(ids.map((skillId) => ({ profileId, skillId, recent: [], bestSeries: 3 })));
+  return ids;
+}
 const connected = (s: Socket, id: string) => once<OnlinePlayer[]>(s, 'presence', (l) => l.some((p) => p.id === id));
 /** Contenu de toute la base. */
 const snapshot = async () => {
@@ -44,6 +76,7 @@ const snapshot = async () => {
 
 beforeAll(async () => {
   t = await createTestApp();
+  wiring.medalsOf = medalsReader(t.database.db);
   realtime = startRealtime(t.app, null, 0);
   await t.raw.listen({ port: 0, host: '127.0.0.1' });
   url = `http://127.0.0.1:${(t.raw.server.address() as AddressInfo).port}`;
@@ -55,7 +88,7 @@ afterAll(async () => {
 });
 
 describe('duel en temps réel', () => {
-  it('profil non lié sans effet ; partie jouée entre deux classes, sans rien écrire en base', async () => {
+  it('verrou lu en base ; partie sur les notions médaillées, sans rien écrire (ni médaille ni gain)', async () => {
     const lea = await profile('Léa', 'cm1');
     const tom = await profile('Tom', '4e');
     const other = await t.signup('voisins-duel@famille.test');
@@ -70,7 +103,15 @@ describe('duel en temps réel', () => {
     z.onAny((event: string, msg: unknown) => {
       if (event.startsWith('duel')) strangers.push(msg);
     });
+    // Sans médaille, le défi est refusé « pas encore » et Tom n'est pas sollicité.
+    const refused = once<DuelLocked>(a, 'duel:locked');
+    a.emit('duel:challenge', { to: tom.id, subject: 'maths' });
+    expect(await refused).toMatchObject({ to: tom.id, missing: DEFI_MIN_MEDALS });
+    const mySkills = await earnMedals(lea.id, '6e');
+    const theirSkills = await earnMedals(tom.id, '5e');
     const before = await snapshot();
+    // Délai minimal entre deux invitations.
+    await new Promise((r) => setTimeout(r, DUEL_INVITE_COOLDOWN_MS));
 
     // Tom est invité dans un salon d'arène : accepter le duel l'en fera sortir.
     const lobby = once<ArenaInvite>(b, 'arena:invite');
@@ -95,8 +136,8 @@ describe('duel en temps réel', () => {
     const [started, theirs] = await Promise.all([mineStart, theirStart]);
     let view = started;
     await busy;
-    expect(getChapterOfSkill(view.question?.skillId ?? '')?.grade).toBe('cm1');
-    expect(getChapterOfSkill(theirs.question?.skillId ?? '')?.grade).toBe('4e');
+    expect(mySkills).toContain(view.question?.skillId);
+    expect(theirSkills).toContain(theirs.question?.skillId);
 
     // Un joueur en duel n'est pas invitable dans l'arène.
     const arenaInvites: unknown[] = [];
@@ -116,5 +157,5 @@ describe('duel en temps réel', () => {
     expect(arenaInvites).toEqual([]);
     expect(strangers).toEqual([]);
     expect(await snapshot()).toBe(before);
-  });
+  }, 30_000);
 });

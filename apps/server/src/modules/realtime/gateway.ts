@@ -27,6 +27,7 @@ import type { ErrorReporter } from '../../core/observability/error-reporter.ts';
 import type { Metrics } from '../../core/observability/metrics.ts';
 import { createArenas } from './arena.ts';
 import { clientIp } from './client-ip.ts';
+import type { DuelAccessDeps } from './duel-access.ts';
 import { createDuels, type Duels } from './duel.ts';
 import type { PlayerSocket, Presence, SocketData } from './presence.ts';
 import { tokenBucket } from './rate-limiter.ts';
@@ -62,6 +63,11 @@ export interface RealtimeDeps {
   readonly friendsOf: (profileId: string) => Promise<string[]>;
   /** La famille peut-elle jouer ce chapitre (gratuit, ou abonnement) ? */
   readonly canPlayChapter: (familyId: string, chapterId: string) => Promise<boolean>;
+  /**
+   * Médailles d'un joueur (verrou et questions du Duel). Non fourni : aucune matière n'est
+   * débloquée, tout duel est refusé.
+   */
+  readonly medalsOf?: DuelAccessDeps['medalsOf'];
   /** Crédite la récompense de participation à un duel (null : profil disparu). */
   readonly rewardDuel: (profileId: string) => Promise<Omit<ArenaReward, 'arenaId'> | null>;
   readonly logger: FastifyBaseLogger;
@@ -120,6 +126,8 @@ function welcomeGuest(io: RealtimeServer, socket: PlayerSocket, rooms: Rooms, me
     metrics?.realtimeDisconnects.inc();
   });
 }
+
+const NO_MEDALS: DuelAccessDeps['medalsOf'] = () => Promise.resolve({ progress: [], disabled: new Set() });
 
 const tvRoom = (familyId: string) => `tv:${familyId}`;
 
@@ -196,6 +204,7 @@ export function attachRealtime(io: RealtimeServer, deps: RealtimeDeps) {
     clock: deps.clock,
     random: deps.random,
     canPlayChapter: deps.canPlayChapter,
+    medalsOf: deps.medalsOf ?? NO_MEDALS,
     isBusyElsewhere: arenas.isBusy,
     onStart: (ids) => ids.forEach(arenas.withdraw),
     onBusyChange: () => broadcastPresence(),

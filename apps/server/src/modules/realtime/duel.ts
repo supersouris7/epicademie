@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { check, generate, type Level } from '@epicademie/content';
+import { check, formatAnswer, generate, type Level } from '@epicademie/content';
 import {
   endShootoutRound,
   nextShootoutRound,
+  referenceSecondsOf,
   shoot,
   startShootout,
   stopShootout,
@@ -26,24 +27,24 @@ import {
 } from '@epicademie/shared';
 import type { Clock } from '../../core/clock.ts';
 import type { Random } from '../../core/random.ts';
-import { classPool, commonSubjects, drawFromPool } from './class-pool.ts';
+import { drawFromPool } from './class-pool.ts';
+import { duelAccess, isOpenSubject, lockedNotice, sharedSubjects, type DuelAccessDeps } from './duel-access.ts';
 import { duelPlayer, duelView, type Duel, type DuelPlayer } from './duel-view.ts';
 import type { Presence } from './presence.ts';
 
 /**
  * Duel à distance (docs/adr/0040) : un joueur défie un joueur lié, en ligne et libre ; après
- * acceptation, chacun répond à sa propre file de questions (sa classe, les chapitres de sa
- * famille). Les règles (vies, boucliers, manches) sont dans @epicademie/engine ; ici,
- * l'orchestration, la correction et les minuteurs. État en mémoire : rien n'est écrit en base,
- * aucune récompense ni maîtrise enregistrée.
+ * acceptation, chacun répond à sa propre file de questions (ses notions médaillées, dans les
+ * chapitres de sa famille). La matière doit être débloquée pour les deux (docs/adr/0048). Les
+ * règles (vies, boucliers, manches) sont dans @epicademie/engine ; ici, l'orchestration, la
+ * correction et les minuteurs. État en mémoire : rien n'est écrit en base, aucune récompense ni
+ * maîtrise enregistrée.
  */
 
-export interface DuelDeps {
+export interface DuelDeps extends DuelAccessDeps {
   readonly presence: Presence;
   readonly clock: Pick<Clock, 'now'>;
   readonly random: Pick<Random, 'seed'>;
-  /** La famille peut-elle jouer ce chapitre (gratuit, ou abonnement) ? */
-  readonly canPlayChapter: (familyId: string, chapterId: string) => Promise<boolean>;
   /** Joueur déjà occupé par un autre mode (arène en cours). */
   readonly isBusyElsewhere: (profileId: string) => boolean;
   /** Un duel démarre : ses joueurs quittent les salons des autres modes. */
@@ -201,9 +202,9 @@ function createMatch({ clock, random, onBusyChange }: DuelDeps, { push, remove }
   };
 
   /** Réponse corrigée ou temps écoulé : le tir part, puis la question suivante du joueur. */
-  const resolve = (d: Duel, side: ShootoutSide, correct: boolean) => {
+  const resolve = (d: Duel, side: ShootoutSide, correct: boolean, fast = false) => {
     if (d.game?.phase !== 'playing') return;
-    d.game = shoot(d.game, side, correct);
+    d.game = shoot(d.game, side, correct, fast);
     if (d.game.phase !== 'playing') endRound(d);
     else if (correct) nextQuestion(d, side);
     else pause(d, side);
@@ -216,13 +217,25 @@ function createMatch({ clock, random, onBusyChange }: DuelDeps, { push, remove }
 
 /** Invitations : défi, lancement, revanche. */
 function createInvitations(deps: DuelDeps, registry: Registry, match: ReturnType<typeof createMatch>) {
-  const { presence, isBusyElsewhere, canPlayChapter, onBusyChange } = deps;
+  const { presence, isBusyElsewhere, onBusyChange } = deps;
   const { duels, emit, of, push, remove, closeAll } = registry;
 
   const isBusy = (profileId: string) => of(profileId).some((d) => d.end === null && (running(d) || d.starting));
   const free = (profileId: string) => presence.isOnline(profileId) && !isBusy(profileId) && !isBusyElsewhere(profileId);
-  const gradeOf = (profileId: string) => presence.profile(profileId)?.grade ?? null;
-  const subjectsFor = (a: string, b: string): SubjectId[] => commonSubjects([gradeOf(a), gradeOf(b)]);
+  const seat = (profileId: string) => ({ profileId, familyId: presence.familyOf(profileId) ?? '' });
+  const subjectsFor = (a: string, b: string) => sharedSubjects(deps, [seat(a), seat(b)]);
+  const accessesOf = ({ players, subject }: Duel) =>
+    Promise.all(players.map((p) => duelAccess(deps, { profileId: p.profile.id, familyId: p.familyId }, subject)));
+
+  /** Matière pas encore débloquée pour les deux : le refus est envoyé aux camps demandés. */
+  const refuseLocked = (d: Duel, accesses: Awaited<ReturnType<typeof accessesOf>>, sides = SIDES) => {
+    if (accesses.every((a) => a.unlocked)) return false;
+    for (const side of sides) {
+      const other = d.players[side === 0 ? 1 : 0].profile;
+      emit(d.players[side].profile.id, 'duel:locked', lockedNotice(d.subject, other, accesses[side]?.missing ?? 0));
+    }
+    return true;
+  };
 
   /** Le joueur quitte un bilan de fin de partie : plus de revanche pour l'autre. */
   const quitOver = (d: Duel, side: ShootoutSide) => {
@@ -266,7 +279,7 @@ function createInvitations(deps: DuelDeps, registry: Registry, match: ReturnType
   const canMeet = (a: string, b: string) =>
     presence.linked(a, b) && [a, b].every((id) => presence.isOnline(id) && !isBusyElsewhere(id));
 
-  /** Prépare les questions de chacun (sa classe, sa famille), puis lance la première manche. */
+  /** Revérifie le verrou et prépare les questions de chacun, puis lance la première manche. */
   const begin = async (d: Duel) => {
     const ids = idsOf(d);
     d.starting = true;
@@ -278,19 +291,15 @@ function createInvitations(deps: DuelDeps, registry: Registry, match: ReturnType
     deps.onStart?.(ids);
     onBusyChange();
     try {
-      const pools = await Promise.all(
-        d.players.map((p) =>
-          classPool(d.subject, p.profile.grade ?? null, (chapterId) => canPlayChapter(p.familyId, chapterId)),
-        ),
-      );
+      const accesses = await accessesOf(d);
       // Un départ ou un retrait de liaison a pu survenir pendant l'attente.
       if (duels.get(d.id) !== d) return;
       const [a = '', b = ''] = ids;
-      if (!canMeet(a, b) || pools.some((pool) => pool.length === 0)) {
+      if (!canMeet(a, b) || refuseLocked(d, accesses)) {
         closeAll(d);
         return;
       }
-      d.players.forEach((p, i) => (p.pool = pools[i] ?? []));
+      d.players.forEach((p, i) => (p.pool = accesses[i]?.skillIds ?? []));
       d.starting = false;
       d.game = startShootout();
       match.beginRound(d);
@@ -325,7 +334,7 @@ function createInvitations(deps: DuelDeps, registry: Registry, match: ReturnType
     });
   };
 
-  return { isBusy, free, subjectsFor, drop, leaveOver, begin, newDuel, invite };
+  return { isBusy, free, subjectsFor, accessesOf, refuseLocked, drop, leaveOver, begin, newDuel, invite };
 }
 
 export function createDuels(deps: DuelDeps) {
@@ -349,30 +358,38 @@ export function createDuels(deps: DuelDeps) {
     }
   };
   const match = createMatch(deps, registry);
-  const { isBusy, free, subjectsFor, drop, leaveOver, begin, newDuel, invite } = createInvitations(
-    deps,
-    registry,
-    match,
-  );
+  const invitations = createInvitations(deps, registry, match);
+  const { isBusy, free, subjectsFor, accessesOf, refuseLocked } = invitations;
+  const { drop, leaveOver, begin, newDuel, invite } = invitations;
+  /** Défis en cours de vérification, par auteur : un départ ou un défi plus récent les abandonne. */
+  const checking = new Map<string, Duel>();
+  const canChallenge = (from: string, to: string) => presence.linked(from, to) && free(from) && free(to);
+  /** Invitation en attente envoyée par ce joueur. */
+  const sentBy = (from: string) => of(from).find((d) => !d.game && d.players[0].profile.id === from);
 
   return {
     /** Le joueur est-il en duel (non invitable) ? */
     isBusy,
     count: () => duels.size,
 
-    /** Matières communes avec un joueur lié ; sinon aucune réponse. */
-    subjects(profileId: string, to: string): void {
+    /** Matières débloquées pour soi et pour un joueur lié ; sans liaison, aucune réponse. */
+    async subjects(profileId: string, to: string): Promise<void> {
       if (to === profileId || !presence.linked(profileId, to)) return;
-      emit(profileId, 'duel:subjects', { to, subjects: subjectsFor(profileId, to) });
+      const subjects = await subjectsFor(profileId, to);
+      // La liaison a pu être retirée pendant la lecture.
+      if (presence.linked(profileId, to)) emit(profileId, 'duel:subjects', { to, subjects });
     },
 
-    /** Défi vers un joueur lié, en ligne et libre ; il remplace l'invitation précédente. */
-    challenge(profile: Profile, { to, subject }: DuelChallenge): void {
+    /**
+     * Défi vers un joueur lié, en ligne et libre, dans une matière débloquée pour les deux ; il
+     * remplace l'invitation précédente.
+     */
+    async challenge(profile: Profile, { to, subject }: DuelChallenge): Promise<void> {
       const from = profile.id;
-      if (to === from || !presence.linked(from, to) || !free(from) || !free(to)) return;
+      if (to === from || !isOpenSubject(subject) || !canChallenge(from, to)) return;
       const target = presence.profile(to);
-      if (!target || !subjectsFor(from, to).includes(subject)) return;
-      const sent = of(from).find((d) => !d.game && d.players[0].profile.id === from);
+      if (!target) return;
+      const sent = sentBy(from);
       // Même défi déjà en attente : l'autre n'est pas sollicité une seconde fois.
       if (sent?.players[1].profile.id === to && sent.subject === subject) {
         push(sent);
@@ -384,9 +401,15 @@ export function createDuels(deps: DuelDeps) {
         return;
       }
       coolDown(from);
-      if (sent) closeAll(sent);
-      leaveOver(from);
       const d = newDuel(subject, profile, target);
+      checking.set(from, d);
+      const accesses = await accessesOf(d);
+      if (checking.get(from) !== d) return;
+      checking.delete(from);
+      if (!canChallenge(from, to) || refuseLocked(d, accesses, [0])) return;
+      const previous = sentBy(from);
+      if (previous) closeAll(previous);
+      leaveOver(from);
       d.timer = setTimeout(() => closeAll(d), DUEL_INVITE_TTL_MS);
       add(d);
       invite(d);
@@ -421,9 +444,13 @@ export function createDuels(deps: DuelDeps) {
       const side = sideOf(d, profileId);
       const q = d.players[side].question;
       if (q?.seq !== seq) return;
-      const result = check(generate(q.skillId, q.level, q.seed), response);
+      const question = generate(q.skillId, q.level, q.seed);
+      const result = check(question, response);
       if (result.invalid) return;
-      match.resolve(d, side, result.correct);
+      // Temps de réponse mesuré par le serveur ; rapide : dans la durée de référence de la question.
+      const elapsed = deps.clock.now().getTime() - (q.deadline - DUEL_QUESTION_SECONDS * 1000);
+      const fast = elapsed <= referenceSecondsOf(question, formatAnswer(question)) * 1000;
+      match.resolve(d, side, result.correct, fast);
     },
 
     /** « Revanche ? » : une nouvelle partie démarre quand les deux ont accepté. */
@@ -450,6 +477,7 @@ export function createDuels(deps: DuelDeps) {
 
     /** Départ volontaire : la partie en cours, sinon son invitation, sinon le bilan affiché. */
     leave(profileId: string): void {
+      checking.delete(profileId);
       const mine = of(profileId);
       const d =
         mine.find(running) ??
@@ -465,6 +493,7 @@ export function createDuels(deps: DuelDeps) {
      * « déconnecté ») ; le temps continue de s'écouler.
      */
     disconnected(profileId: string): void {
+      checking.delete(profileId);
       for (const d of of(profileId)) {
         const side = sideOf(d, profileId);
         const p = d.players[side];
@@ -500,6 +529,7 @@ export function createDuels(deps: DuelDeps) {
       for (const d of [...duels.values()]) remove(d);
       for (const timer of cooling.values()) clearTimeout(timer);
       cooling.clear();
+      checking.clear();
     },
   };
 }
