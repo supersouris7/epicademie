@@ -138,6 +138,17 @@ Chaque compte garde son avatar DiceBear et choisit un héros (Alex, Zoé, Léo, 
   - En portrait : entre 280 et 390 px, soit 40 % de l'écran.
   - Sur le côté : 560 px au plus.
   - L'énoncé garde tout le reste.
+- **Téléphone tenu droit** (variante CSS `phone`, `PHONE_PORTRAIT`) :
+  - la figure vient juste sous l'énoncé, avant les aides ;
+  - avec une figure, l'énoncé (écrit un peu plus petit) prend sa hauteur naturelle et la zone de réponse le reste
+    (`statementSize`, `dockSize`) ; les touches du pavé gardent 44 px au moins ;
+  - si la place manque, un dessin se réduit jusqu'à 140 px (`SHRINKABLE_FIGURES`) ; tableaux, textes, cartes et blocs
+    gardent leur taille ;
+  - un indice qui apparaît est amené à l'écran (`showInView`) ;
+  - le coût d'un indice s'affiche dans la fenêtre « Besoin d'aide ? », ouverte par le bouton « Un indice ».
+- **Jamais de mot coupé ni de défilement horizontal** : un QCM passe sur une colonne quand un mot ne tient pas
+  dans la moitié de la largeur ; les lettres accentuées du clavier tiennent sur deux rangées. Contrôle :
+  `e2e/lisibilite.spec.ts`.
 - **Tableau de conversion** :
   - proposé sur toute question numérique qui parle de longueurs, d'aires, de volumes ou de contenances (`measureKind`) ;
   - « Envoyer ➜ réponse » lit le nombre comme sur le cahier (`readConversion`) ;

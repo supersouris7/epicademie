@@ -59,7 +59,7 @@ export function PlayDock({ tabs, active, glow, onSelect, children }: PlayDockPro
           ))}
         </div>
       )}
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" role="tabpanel">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-1.5" role="tabpanel">
         {children}
       </div>
     </section>

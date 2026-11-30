@@ -18,7 +18,7 @@ import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
 import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { heroSays } from '../../shared/lib/dialogue.ts';
-import { DOCK_HEIGHT } from '../../shared/question/tools.ts';
+import { dockSize, statementSize } from '../../shared/question/tools.ts';
 import { AlertSymbol } from '../../shared/ui/game/AlertSymbol.tsx';
 import { GameHud } from '../../shared/ui/game/GameHud.tsx';
 import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
@@ -320,7 +320,9 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
       </div>
       {question && q && (
         <main className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] flex min-h-0 flex-1 flex-col gap-3">
-          <section className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+          <section
+            className={`flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto [&>*]:shrink-0 ${statementSize(question)}`}
+          >
             <h1 className="text-2xl leading-snug font-bold sm:text-3xl">
               <MathText text={question.prompt} terms />
             </h1>
@@ -329,7 +331,7 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
           </section>
           {myTurn ? (
             <section
-              className={`side:h-[min(100%,520px)] side:self-center flex ${DOCK_HEIGHT} min-h-0 shrink-0 flex-col`}
+              className={`side:h-[min(100%,520px)]! side:self-center flex ${dockSize(question)} min-h-0 min-w-0 flex-col`}
             >
               <QuestionTools
                 key={`${q.seed}-${arena.turn}`}

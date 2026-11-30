@@ -48,7 +48,8 @@ export function NumPad({
   }, [onKey, onSubmit, canSubmit, allowComma, allowMinus, onUnknown, extraKey]);
 
   // Les touches remplissent la hauteur de la zone de saisie (même taille quel que soit l'onglet).
-  const keyClass = 'cartoon cartoon-press font-display h-full min-h-10 text-3xl [@media(max-height:500px)]:text-2xl';
+  const keyClass =
+    'cartoon cartoon-press font-display h-full min-h-11 text-3xl [@media(max-height:500px)]:min-h-10 [@media(max-height:500px)]:text-2xl';
   const key = (k: string, label = k, span = '') => (
     <button
       key={k}

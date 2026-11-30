@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { SHRINKABLE_FIGURES } from '../tools.ts';
 import type { FigureProps } from './common.ts';
 import { Bars } from './Bars.tsx';
 import { Blocks } from './Blocks.tsx';
@@ -15,6 +16,12 @@ import { Solid } from './Solid.tsx';
 import { Table } from './Table.tsx';
 
 /**
+ * Téléphone tenu droit : un grand dessin se réduit (jusqu'à 140 px) quand l'énoncé est long, plutôt
+ * que d'être rogné. Les tableaux, textes et programmes en blocs gardent leur taille (lisibilité).
+ */
+const SHRINKS = 'phone:flex phone:min-h-[140px] phone:shrink! phone:flex-col phone:[&>svg]:min-h-0';
+
+/**
  * Figure d'une question (droite graduée, quadrillage, polygone, solide, diagramme, programme
  * par blocs…) : choisit le dessin selon le type et l'encadre. Un fichier par type de figure.
  */
@@ -22,7 +29,8 @@ export function Figure(props: FigureProps) {
   const f = props.figure;
   const box = (child: ReactNode, wide = false) => (
     <div
-      className={`bg-surface-2 mx-auto w-full overflow-auto rounded-2xl p-3 [&_svg]:max-h-[var(--fig-h)] ${wide ? 'max-w-3xl' : 'max-w-xl'}`}
+      data-figure={f.kind}
+      className={`bg-surface-2 phone:p-2 mx-auto w-full overflow-auto rounded-2xl p-3 [&_svg]:max-h-[var(--fig-h)] ${wide ? 'max-w-3xl' : 'max-w-xl'} ${SHRINKABLE_FIGURES.has(f.kind) ? SHRINKS : ''}`}
       style={{ '--fig-h': props.maxHeight ?? '9999px' } as CSSProperties}
     >
       {child}

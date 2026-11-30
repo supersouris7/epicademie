@@ -9,7 +9,7 @@ import type { HeroExpression } from '../../design/assets.ts';
 import { Figure } from '../../shared/question/figures/Figure.tsx';
 import { MathText } from '../../shared/question/MathText.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
-import { DOCK_HEIGHT } from '../../shared/question/tools.ts';
+import { dockSize, statementSize } from '../../shared/question/tools.ts';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
@@ -148,14 +148,16 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
             transition={{ duration: 0.15 }}
             className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] flex min-h-0 flex-1 flex-col gap-3"
           >
-            <section className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+            <section
+              className={`flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto [&>*]:shrink-0 ${statementSize(d.question)}`}
+            >
               <h1 className="text-2xl leading-snug font-bold sm:text-3xl">
                 <MathText text={d.question.prompt} terms />
               </h1>
               {d.question.figure && <Figure figure={d.question.figure} maxHeight="var(--figure-max)" />}
             </section>
             <section
-              className={`side:h-[min(100%,520px)] side:self-center flex ${DOCK_HEIGHT} min-h-0 shrink-0 flex-col`}
+              className={`side:h-[min(100%,520px)]! side:self-center flex ${dockSize(d.question)} min-h-0 min-w-0 flex-col`}
             >
               <QuestionTools
                 key={`${d.question.skillId}-${d.question.seed}`}

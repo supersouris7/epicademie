@@ -31,5 +31,54 @@ export function toolTabs(question: Question, skill: Skill | undefined): DockTab[
  * Hauteur de la zone « Répondre » et outils en portrait (téléphone) : assez pour le pavé entier
  * (4 rangées et l'affichage), davantage quand la calculatrice est ouverte (touches de fonction).
  */
-export const DOCK_HEIGHT =
+const DOCK_HEIGHT =
   'h-[clamp(300px,46dvh,420px)] md:h-[clamp(360px,50dvh,560px)] has-[[data-tool=calc]]:h-[clamp(360px,58dvh,520px)] md:has-[[data-tool=calc]]:h-[clamp(420px,60dvh,640px)]';
+
+/** Téléphone tenu droit : la place manque en hauteur (variante CSS `phone` d'index.css). */
+export const PHONE_PORTRAIT = '(orientation: portrait) and (max-width: 640px)';
+
+/** Dessins qui se réduisent sur téléphone sans devenir illisibles (voir `Figure`). */
+export const SHRINKABLE_FIGURES: ReadonlySet<string> = new Set([
+  'bars',
+  'chart',
+  'disk',
+  'grid',
+  'parallels',
+  'polygon',
+  'solid',
+]);
+
+/** Avec une figure, sur téléphone, l'énoncé est écrit un peu plus petit (explication comprise). */
+export const promptSize = ({ figure }: Question) => (figure ? 'phone:[&_h1]:text-xl' : '');
+
+/**
+ * Hauteur de l'énoncé et de sa figure. Sur téléphone, avec une figure, l'énoncé prend sa hauteur
+ * naturelle (la figure reste entière à l'écran), écrit un peu plus petit, et la zone de réponse se
+ * contente du reste. La figure qu'on touche pour répondre y est plus grande.
+ */
+export function statementSize(question: Question): string {
+  if (!question.figure) return 'flex-1';
+  const size = `flex-1 phone:flex-[0_1_auto] ${promptSize(question)}`;
+  return question.answer.kind === 'point' ? `${size} phone:[--figure-max:28dvh]` : size;
+}
+
+/**
+ * Hauteur minimale de la zone de réponse sur téléphone avec une figure. Pavé : touches d'au moins
+ * 44 px, même calculatrice fermée (la fraction empile deux cases au-dessus). QCM : tous les
+ * boutons quand le dessin peut se réduire ; sinon la figure passe avant et les réponses défilent.
+ */
+function phoneMinHeight({ answer, figure }: Question): string {
+  if (answer.kind === 'point') return 'phone:min-h-[190px]';
+  if (answer.kind === 'choice') {
+    if (answer.options.length <= 2 || !figure || !SHRINKABLE_FIGURES.has(figure.kind)) return 'phone:min-h-[190px]';
+    return answer.options.length === 3 ? 'phone:min-h-[260px]' : 'phone:min-h-[320px]';
+  }
+  const pad = answer.kind === 'fraction' ? 'phone:min-h-[376px]' : 'phone:min-h-[320px]';
+  return `${pad} phone:has-[[data-tool=calc]]:min-h-[376px]`;
+}
+
+/** Hauteur de la zone de réponse, complément de `statementSize`. */
+export function dockSize(question: Question): string {
+  if (!question.figure) return `shrink-0 ${DOCK_HEIGHT}`;
+  return `shrink-0 ${DOCK_HEIGHT} phone:h-auto! phone:flex-1! ${phoneMinHeight(question)}`;
+}

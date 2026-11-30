@@ -10,7 +10,7 @@ import { conversionNeeded, emptyConversion, unitsIn, type ConversionKind, type C
 import { AnswerInput } from './AnswerInput.tsx';
 import { PlayDock, type DockTab } from './PlayDock.tsx';
 import { toolTabs } from './tools.ts';
-import { ConfirmDialog } from '../ui/ConfirmDialog.tsx';
+import { useHelpConfirm } from './useHelpConfirm.tsx';
 
 const NO_UNITS: ReadonlySet<string> = new Set();
 
@@ -196,43 +196,4 @@ function keyboardTip(question: Question, canAsk: boolean): string {
     default:
       return `Au clavier : tape ta réponse puis Entrée${canAsk ? ' (« ? » pour un indice)' : ''}.`;
   }
-}
-
-/** « ? » avec confirmation : `ask` ouvre la fenêtre, `dialog` est à afficher. */
-function useHelpConfirm(onUnknown: (() => void) | undefined, message: string | undefined) {
-  const [asking, setAsking] = useState(false);
-  return {
-    ask: onUnknown && message !== undefined ? () => setAsking(true) : onUnknown,
-    dialog:
-      asking && onUnknown && message !== undefined ? (
-        <UnknownConfirm
-          message={message}
-          onConfirm={() => {
-            setAsking(false);
-            onUnknown();
-          }}
-          onCancel={() => setAsking(false)}
-        />
-      ) : null,
-  };
-}
-
-/** Confirmation du « ? » : ce qu'il va faire (objet Indice, attaque moins forte…). */
-function UnknownConfirm(p: {
-  readonly message: string;
-  readonly onConfirm: () => void;
-  readonly onCancel: () => void;
-}) {
-  return (
-    <ConfirmDialog
-      title="Besoin d’aide ?"
-      message={p.message}
-      confirm="Oui, aide-moi"
-      cancel="Je cherche encore"
-      mood="ok"
-      positive
-      onConfirm={p.onConfirm}
-      onCancel={p.onCancel}
-    />
-  );
 }
