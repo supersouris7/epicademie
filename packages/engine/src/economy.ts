@@ -39,7 +39,7 @@ export const ECONOMY = {
     diamondHero: { chance: 0.25, otherwiseCoins: 8 },
   },
   /**
-   * Coffre du jour (docs/adr/0048), une fois par jour quand les quêtes sont faites : des pièces,
+   * Coffre du jour (docs/adr/0049), une fois par jour quand les quêtes sont faites : des pièces,
    * un Indice garanti et des objets au hasard.
    */
   dailyChest: { rarity: 'rare', coins: 20, randomItems: 1 } as const satisfies {

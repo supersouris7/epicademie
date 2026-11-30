@@ -29,7 +29,7 @@ import { dailyRepo, type DayAnswer } from './daily.repo.ts';
 import { playableSkills, situationOf } from './daily.situation.ts';
 
 /**
- * Rendez-vous du jour (docs/adr/0048) : quêtes tirées par le serveur au premier appel du jour,
+ * Rendez-vous du jour (docs/adr/0049) : quêtes tirées par le serveur au premier appel du jour,
  * validées par les faits de jeu enregistrés (le client ne déclare rien), un seul coffre par jour
  * « famille », et feu de la semaine.
  */

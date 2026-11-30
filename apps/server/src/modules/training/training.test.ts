@@ -389,24 +389,34 @@ describe('parties d’entraînement', () => {
     expect((await records())[0]?.points).toBe(5000);
   });
 
-  it('médaille atteinte en défi : coffres tout de suite, jamais repayés à l’Entraînement', async () => {
-    await setHints(0);
+  it('notion en bronze en défi : médaille inchangée, aucun coffre de médaille', async () => {
+    const training = await start();
+    for (const seed of [1, 2, 3]) await answer(training, seed, true);
+    for (const seed of [4, 5]) await answer(training, seed, false);
+    expect((await finish(training)).skills[0]).toMatchObject({ bestAfter: 3 });
+    // Sans record à battre : tout coffre reçu viendrait d'une médaille.
+    const defi = await survive(6, { localBest: 5000 });
+    expect(defi.skills[0]).toMatchObject({ bestBefore: 3, bestAfter: 3 });
+    expect(defi.chests).toEqual([]);
+  });
+
+  it('notion sans médaille jouée en défi : ni médaille ni coffre de médaille', async () => {
     const defi = await survive(6);
-    // Les 4 médailles, puis le coffre du record (commun), rangés du moins beau au plus beau.
-    expect(defi.chests.map((c) => [c.medal, c.rarity])).toEqual([
-      ['bronze', 'commun'],
-      [undefined, 'commun'],
-      ['argent', 'rare'],
-      ['or', 'epique'],
-      ['diamant', 'legendaire'],
-    ]);
-    expect(defi.chest).toMatchObject({ medal: 'diamant' });
-    expect((await me()).coins).toBe(defi.coinsGained + coinsIn(defi));
-    const coins = (await me()).coins;
+    expect(defi.skills[0]).toMatchObject({ bestBefore: 0, bestAfter: 0 });
+    expect(defi.chests.map((c) => c.medal)).toEqual([undefined]);
+  });
+
+  it('notion en or en défi : entretien, Diamant et son coffre, jamais repayé', async () => {
+    await setHints(1);
+    await series({ hints: 1 });
+    const defi = await survive(6);
+    expect(defi.skills[0]).toMatchObject({ bestBefore: 5, bestAfter: 6 });
+    // Le Diamant, puis (au même passage) le coffre du record, du moins beau au plus beau.
+    expect(defi.chests.map((c) => c.medal)).toEqual([undefined, 'diamant']);
+    expect((await me()).coins).toBeGreaterThanOrEqual(coinsIn(defi));
     expect(await series()).toMatchObject({ chests: [], coinsGained: 0 });
     // Rejoué en défi sans record : ni coffre de médaille ni coffre de record.
     expect((await survive(6)).chests).toEqual([]);
-    expect((await me()).coins).toBeGreaterThanOrEqual(coins);
   });
 
   it('médaille gagnée à l’Entraînement : le défi ne la repaie pas', async () => {

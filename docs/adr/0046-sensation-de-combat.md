@@ -17,8 +17,8 @@ Le serveur décide ; l'écran n'affiche que le coup qu'il renvoie.
   série, une erreur (même arrêtée par le bouclier) l'éteint.
 - **XP = dégâts**, sans bonus de victoire (l'ancien +50 est supprimé) ni de vitesse. Le bonus de victoire gardé
   avec ce barème ferait monter une victoire sans faute de 120 à 180 XP (+50 %).
-- **Défis** : points et XP inchangés (rapidité comprise) ; chaque bonne réponse, trouvée seul du premier coup,
-  est annoncée « CRITIQUE ! », flamme dès 2 d'affilée.
+- **Défis** : points et XP inchangés (rapidité comprise) ; flamme dès 2 d'affilée. « CRITIQUE ! » est réservé aux
+  bonnes réponses rapides (ADR 0048).
 - **Duels** : critique si la réponse est juste et donnée dans la durée de référence de la question
   (`referenceSecondsOf`, mesurée par le serveur) ; purement visuel : cœurs et XP inchangés.
 - Combo affiché à partir de 2 (`COMBO_SHOWN_FROM`). Critique : étoile et mot, pas la couleur seule. Les animations

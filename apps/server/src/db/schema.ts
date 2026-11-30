@@ -647,7 +647,7 @@ export const duelDailyRewards = pgTable(
 );
 
 /**
- * Quêtes du jour d'un profil (docs/adr/0048), une ligne par jour « famille » : la clé primaire fige
+ * Quêtes du jour d'un profil (docs/adr/0049), une ligne par jour « famille » : la clé primaire fige
  * le tirage, `chestOpenedAt` garantit un seul coffre du jour. Supprimée avec le profil.
  */
 export const dailyQuests = pgTable(

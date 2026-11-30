@@ -57,7 +57,8 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0045](0045-clavier-de-l-appareil.md)            | Réponses écrites : clavier de l’appareil et pavé numérique                                    | Essai               |
 | [0046](0046-sensation-de-combat.md)              | Sensation de combat : dégâts, critiques, combo                                                | Acceptée            |
 | [0047](0047-statistiques-d-usage.md)             | Statistiques d’usage : catégorie d’appareil et agrégats                                       | Acceptée            |
-| [0048](0048-rendez-vous-du-jour.md)              | Rendez-vous du jour : quêtes, coffre du jour, feu de la semaine                               | Acceptée            |
+| [0048](0048-defis-verrouilles.md)                | Défis débloqués par matière                                                                   | Acceptée            |
+| [0049](0049-rendez-vous-du-jour.md)              | Rendez-vous du jour : quêtes, coffre du jour, feu de la semaine                               | Acceptée            |
 
 ## Modèle
 

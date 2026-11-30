@@ -1,4 +1,4 @@
-# 0048 — Rendez-vous du jour : quêtes, coffre du jour, feu de la semaine
+# 0049 — Rendez-vous du jour : quêtes, coffre du jour, feu de la semaine
 
 - Statut : Acceptée
 - Date : 2026-11-30

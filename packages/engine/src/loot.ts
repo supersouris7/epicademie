@@ -14,8 +14,9 @@ import { medal } from './srs.ts';
 /**
  * Coffres d'équipement (docs/SPEC.md §6.2 bis). Un coffre récompense une progression ; le serveur
  * la vérifie, puis applique ces conditions :
- * - notions (Entraînement, Épreuve, défis) : un coffre par médaille nouvelle, médailles sautées
- *   comprises, une seule fois chacune ; son contenu dépend de la médaille (docs/adr/0044) ;
+ * - notions (Entraînement, Épreuve ; défis : notion déjà acquise, docs/adr/0048) : un coffre par
+ *   médaille nouvelle, médailles sautées comprises, une seule fois chacune ; son contenu dépend de
+ *   la médaille (docs/adr/0044) ;
  * - boss : un coffre à la 1re victoire et à chaque médaille améliorée, de la rareté de la médaille
  *   (bronze → commun … diamant → légendaire), avec une chance de monter d'un cran.
  * Le coffre contient des objets tirés au hasard, des pièces et parfois des rubis. Jamais achetable.

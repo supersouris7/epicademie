@@ -4,7 +4,7 @@ import { addDays } from './srs.ts';
 import { drawItems } from './loot.ts';
 
 /**
- * Rendez-vous du jour (docs/adr/0048) : tirage des quêtes, feu de la semaine et coffre du jour.
+ * Rendez-vous du jour (docs/adr/0049) : tirage des quêtes, feu de la semaine et coffre du jour.
  * Fonctions pures ; le serveur fournit les faits et le hasard.
  */
 
