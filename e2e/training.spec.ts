@@ -123,8 +123,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await expect(page.getByRole('button', { name: /Tables de multiplication/ })).toContainText('À renforcer');
 });
 
-test('outils : calculatrice, brouillon, tableau de conversion', async ({ page }, info) => {
-  const phone = info.project.name === 'smartphone';
+test('outils : calculatrice, brouillon, tableau de conversion', async ({ page }) => {
   test.setTimeout(60_000); // inscription, profil et trois outils : dépassait 30 s sur machine chargée
   await signupFamily(page);
   await page.getByPlaceholder('Ex. Léa').fill(`Outil${Date.now() % 10000}`);
@@ -144,10 +143,9 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page },
   for (const k of ['Pi', '×', '2', '5', '=']) await panel.getByRole('button', { name: k, exact: true }).click();
   await expect(panel).toContainText('78,539816');
   await page.getByRole('button', { name: 'Envoyer 78,539816 dans ma réponse' }).click();
-  // La calculatrice se referme : le pavé revient (sur téléphone, replié sur son champ).
-  await expect(page.getByRole('tab', { name: 'Répondre' })).toHaveAttribute('aria-selected', String(!phone));
+  // La réponse s'ouvre avec la valeur envoyée, OK prêt (tous les appareils).
+  await expect(page.getByRole('tab', { name: 'Répondre' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByLabel('Ta réponse')).toHaveText('78,539816');
-  await openAnswer(page);
   await expect(page.getByRole('button', { name: 'OK' })).toBeVisible();
 
   // Brouillon : on dessine, on change d'onglet, le dessin est conservé.
@@ -183,6 +181,7 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page },
   await expect(page.getByRole('button', { name: 'Case 4' })).toHaveText('2');
   await page.getByRole('button', { name: 'Envoyer 2 dans ma réponse' }).click();
   await expect(page.getByLabel('Ta réponse')).toHaveText('2');
+  await expect(page.getByRole('button', { name: 'OK', exact: true })).toBeEnabled();
 
   // Pause aux couleurs de l'appli.
   // Pause : même bouton qu'au combat, menu Reprendre / Quitter (confirmé).

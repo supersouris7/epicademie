@@ -68,8 +68,15 @@ test('saisie : barre en bas, un seul outil, énoncé et HUD toujours visibles', 
   await tab('Calculatrice').click();
   for (const k of ['2', '×', '3', '=']) await panel.getByRole('button', { name: k, exact: true }).click();
   await page.getByRole('button', { name: 'Envoyer 6 dans ma réponse' }).click();
-  await expect(opened).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Ta réponse : 6' })).toBeVisible();
+  // La réponse s'ouvre avec la valeur : un seul toucher sur OK.
+  await expect(tab('Répondre')).toHaveAttribute('aria-selected', 'true');
+  await expect(opened).toHaveCount(1);
+  await expect(title).toBeInViewport({ ratio: 1 });
+  const ok = page.getByRole('button', { name: 'OK', exact: true });
+  await expect(ok).toBeInViewport({ ratio: 1 });
+  await expect(ok).toBeEnabled();
+  await ok.click();
+  await expect(ok).toHaveCount(0);
 });
 
 test('QCM : les choix restent affichés, outil ouvert compris', async ({ page }) => {

@@ -238,7 +238,7 @@ function ChoiceAnswer(p: {
   }, [options, disabled, excluded, onSubmit]);
   return (
     <div
-      className={`grid h-full overflow-y-auto pb-2 font-bold [align-content:safe_center] ${layout}`}
+      className={`phone:pb-2 grid h-full overflow-y-auto font-bold [align-content:safe_center] ${layout}`}
       style={{ gridTemplateColumns: compact ? 'repeat(2, minmax(0, 1fr))' : choiceColumns(options) }}
     >
       {p.options.map((o, i) => (

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHAPTERS, generate, getAnySkill, getSkill, type Question } from '@epicademie/content';
 import { PHONE_PORTRAIT_QUERY } from './usePhonePortrait.ts';
 import { QuestionTools } from './QuestionTools.tsx';
+import { toolTabs } from './tools.ts';
 
 /**
  * Zone de réponse et outils d'une question : pavé, calculatrice (résultat envoyé dans la
@@ -231,17 +232,30 @@ describe('téléphone : barre d’outils, un seul outil ouvert', () => {
     expect(onSubmit).toHaveBeenCalledWith({ kind: 'number', text: '4' });
   });
 
-  it('un seul outil à la fois ; envoyer un résultat referme la calculatrice', async () => {
-    const { user } = tools(generate('m5-disque', 1, 1));
+  it('un seul outil à la fois ; envoyer un résultat ouvre la réponse, OK en un toucher', async () => {
+    const { user, onSubmit } = tools(generate('m5-disque', 1, 1));
     await user.click(tab('Brouillon'));
     await user.click(tab('Calculatrice'));
     expect(opened()).toEqual(['Calculatrice']);
     expect(screen.queryByRole('img', { name: /Zone de brouillon/ })).not.toBeInTheDocument();
     for (const name of ['2', '×', '3', '=']) await user.click(screen.getAllByRole('button', { name }).at(-1)!);
     await user.click(screen.getByRole('button', { name: /Envoyer 6 dans ma réponse/ }));
-    expect(opened()).toEqual([]);
+    expect(opened()).toEqual(['Répondre']);
     expect(screen.queryByRole('button', { name: /Envoyer/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ta réponse : 6' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'number', text: '6' });
+  });
+
+  it('envoyer depuis le tableau de conversion ouvre aussi la réponse', async () => {
+    const q = find((x) => x.answer.kind === 'number' && toolTabs(x, getSkill(x.skillId)).includes('conversion'));
+    const { user, onSubmit } = tools(q);
+    await user.click(tab('Conversion'));
+    await user.click(screen.getByRole('button', { name: 'Case 4' }));
+    await user.click(screen.getAllByRole('button', { name: '2' }).at(-1)!);
+    await user.click(screen.getByRole('button', { name: /Envoyer .* dans ma réponse/ }));
+    expect(opened()).toEqual(['Répondre']);
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    expect(onSubmit).toHaveBeenCalledOnce();
   });
 
   it('QCM : les choix restent affichés, outil ouvert compris ; pas d’icône Réponse', async () => {

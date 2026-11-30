@@ -91,7 +91,8 @@ export function QuestionTools({
     question.answer.kind === 'number'
       ? (value: string) => {
           setFill({ value, nonce: Date.now() });
-          setTab(null);
+          // La réponse s'ouvre avec la valeur : il ne reste qu'à toucher OK.
+          setTab('reponse');
         }
       : undefined;
   // Le brouillon et les outils occupent la hauteur utile sur téléphone, où la zone suit son contenu.

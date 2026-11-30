@@ -154,8 +154,8 @@ Chaque compte garde son avatar DiceBear et choisit un héros (Alex, Zoé, Léo, 
   - la figure vient juste sous l'énoncé, avant les aides ; toucher un dessin ou une carte (sauf figure à toucher
     pour répondre) l'agrandit à partir de sa place, sans cacher l'énoncé (`FigureZoom`) ;
   - **barre d'outils fine en bas** (icônes : Réponse pour une saisie, Calculatrice, Brouillon, Conversion si
-    prévue). Au repos aucun outil n'est ouvert ; un seul à la fois ; retoucher son icône ou envoyer un résultat dans
-    la réponse le referme ;
+    prévue). Au repos aucun outil n'est ouvert ; un seul à la fois ; retoucher son icône le referme ; envoyer un
+    résultat dans la réponse ouvre la saisie avec la valeur, OK prêt ;
   - pavé et clavier sont repliés au repos derrière un champ de réponse (le toucher, ou l'icône Réponse, les ouvre) ;
     QCM et réponses à toucher (ordre, paires, zone, point) restent toujours affichés, resserrés quand un outil est
     ouvert ;
