@@ -5,12 +5,16 @@ import { capteurs } from './capteurs.ts';
 import { chaineInformation } from './chaine-information.ts';
 import { constituants } from './constituants.ts';
 import { contraintes } from './contraintes.ts';
+import { contraintesUtilisateurs } from './contraintes-utilisateurs.ts';
+import { croquisSchemas } from './croquis-schemas.ts';
 import { cycleVie } from './cycle-vie.ts';
 import { fonctionsEnergie } from './fonctions-energie.ts';
 import { donnees } from './fichiers.ts';
 import { flux } from './flux.ts';
 import { impacts } from './impacts.ts';
 import { materiaux } from './materiaux.ts';
+import { materiauxProcedes } from './materiaux-procedes.ts';
+import { modifierForme } from './modifier-forme.ts';
 import { reseaux } from './reseaux.ts';
 import { securite } from './securite.ts';
 import { sequenceBoucle } from './sequence-boucle.ts';
@@ -49,5 +53,13 @@ export const TECHNO_CHAPTERS: readonly Chapter[] = [
     domain: 'technologie',
     title: 'Chaînes d’énergie et d’information',
     skills: [fonctionsEnergie, chaineInformation, constituants, flux],
+  },
+  {
+    id: 't4-conception',
+    subject: 'sciences',
+    grade: '4e',
+    domain: 'technologie',
+    title: 'Concevoir et modéliser',
+    skills: [croquisSchemas, modifierForme, materiauxProcedes, contraintesUtilisateurs],
   },
 ];

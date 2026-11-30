@@ -80,6 +80,12 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'f6-proposition',
+  'f6-phrase-simple-complexe',
+  'f6-juxtaposition',
+  'f6-coordination',
+  'f6-subordination',
+  'f6-conjonctions',
   'f6-pronom-fonction',
   'f6-pronom-antecedent',
   'f6-groupe-nominal',
@@ -343,6 +349,9 @@ const REPRISES = [
   'h6-rome-mythe-histoire',
   'h6-monotheisme-juif',
   'h6-citoyennete-athenes',
+  'h6-romanisation',
+  'h6-chretiens-empire',
+  'h6-route-soie-han',
   'vcm2-peuplement',
   'vcm2-relations',
   'vcm2-chaines-alimentaires',

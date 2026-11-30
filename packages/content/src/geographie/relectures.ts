@@ -109,4 +109,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'g6-ville-peripheries', version: 2, lot: 'rp-ge-6e-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'g6-mobilites', version: 2, lot: 'rp-ge-6e-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'g6-vocabulaire-urbain', version: 2, lot: 'rp-ge-6e-01', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'g6-fortes-contraintes', version: 2, lot: 'rp-ge-6e-02', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'g6-espaces-agricoles', version: 2, lot: 'rp-ge-6e-02', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'g6-habiter-rural', version: 2, lot: 'rp-ge-6e-02', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'g6-vocabulaire-faible-densite', version: 2, lot: 'rp-ge-6e-02', date: '2026-11-30', verdict: 'ok' },
 ];
