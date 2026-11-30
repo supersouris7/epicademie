@@ -1,5 +1,6 @@
 import type { Question } from '@epicademie/content';
 import type { ItemId } from '@epicademie/shared';
+import type { HintControl } from '../../../shared/question/HintAid.tsx';
 import { ReportButton } from '../../../shared/question/ReportButton.tsx';
 import { GameHud } from '../../../shared/ui/game/GameHud.tsx';
 import { BattleHud, type StageProps } from './BattleStage.tsx';
@@ -13,12 +14,15 @@ export function BossHud({
   stage,
   question,
   onPause,
+  hint,
   onUseItem,
 }: {
   readonly stage: StageProps;
   /** Question à l'écran (absente pendant les transitions). */
   readonly question: Question | undefined;
   readonly onPause: () => void;
+  /** Objet Indice équipé : son emplacement ouvre aussi la bulle de Questy. */
+  readonly hint: HintControl | undefined;
   readonly onUseItem: (item: ItemId) => void;
 }) {
   const s = stage.screen;
@@ -30,7 +34,9 @@ export function BossHud({
     <GameHud
       onPause={onPause}
       equipment={
-        s.battle && <ItemBar battle={s.battle} disabled={s.busy || s.missed !== null || !asked} onUse={onUseItem} />
+        s.battle && (
+          <ItemBar battle={s.battle} disabled={s.busy || s.missed !== null || !asked} hint={hint} onUse={onUseItem} />
+        )
       }
       report={asked && <ReportButton question={asked} />}
     >

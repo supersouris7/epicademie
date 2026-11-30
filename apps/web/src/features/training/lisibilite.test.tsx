@@ -47,17 +47,14 @@ describe('boutons de réponse', () => {
   });
 });
 
-describe('téléphone : hauteur de la figure et de la zone de réponse', () => {
-  it('avec une figure, l’énoncé prend sa hauteur et le pavé le reste', () => {
-    const q = generate('mcm1-symetrie', 1, 1);
-    expect(statementSize(q)).toContain('phone:flex-[0_1_auto]');
-    expect(dockSize(q)).toContain('phone:flex-1!');
-  });
-  it('sans figure, rien ne change', () => {
-    const q = generate('m5-tables', 1, 1);
-    expect(statementSize(q)).toBe('flex-1');
-    expect(dockSize(q)).not.toContain('phone:');
-  });
+describe('téléphone : énoncé et zone de réponse', () => {
+  it.each(['mcm1-symetrie', 'm5-tables'])(
+    '%s : l’énoncé prend la place libre, la zone de réponse suit son contenu',
+    (id) => {
+      expect(statementSize(generate(id, 1, 1))).toContain('flex-1 phone:min-h-[20dvh]');
+      expect(dockSize()).toContain('phone:h-auto!');
+    },
+  );
 });
 
 describe('téléphone : indice amené à l’écran', () => {

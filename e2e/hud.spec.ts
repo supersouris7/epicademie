@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { generate } from '../packages/content/src/index.ts';
 import type { BattleView } from '../packages/shared/src/index.ts';
+import { openAnswer } from './answer.ts';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { expectHud, expectSceneUnderHud, quitFromPause } from './hudChecks.ts';
@@ -23,7 +24,9 @@ test('HUD commun : entraînement, combat, défis, épreuve', async ({ page }) =>
   await newPlayer(page);
 
   await page.goto('/partie/entrainement/m5-calcul/m5-tables');
-  await expectHud(page);
+  // L'objet Indice du sac est dans les équipements du HUD.
+  await expect(page.locator('[data-hud]').getByLabel('Objets équipés')).toBeVisible();
+  await expectHud(page, { equipment: true });
   await quitFromPause(page, 'Quitter la série');
   await expect(page).toHaveURL(/\/hub$/);
 
@@ -41,6 +44,7 @@ test('HUD commun : entraînement, combat, défis, épreuve', async ({ page }) =>
   if (generate(asked.skillId, asked.level, asked.seed).answer.kind === 'choice') {
     await page.locator('main[data-turn]').getByRole('tabpanel').getByRole('button').first().click();
   } else {
+    await openAnswer(page);
     await page.keyboard.type('987654');
     await page.keyboard.press('Enter');
   }

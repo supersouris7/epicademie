@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fmt, generate, type Question } from '../packages/content/src/index.ts';
 import type { BattleAnswerResult, BattleView } from '../packages/shared/src/index.ts';
+import { openAnswer } from './answer.ts';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 
@@ -25,6 +26,7 @@ async function answer(page: Page, view: BattleView, right: boolean) {
   if (r.kind === 'choice') {
     await main.getByRole('tabpanel').getByRole('button').nth(r.index).click();
   } else {
+    await openAnswer(page);
     await page.keyboard.type(r.text.replace('−', '-'));
     await page.keyboard.press('Enter');
   }

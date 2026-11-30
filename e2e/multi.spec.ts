@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { fmt, generate } from '../packages/content/src/index.ts';
 import type { ArenaView } from '../packages/shared/src/index.ts';
+import { openAnswer } from './answer.ts';
 import { createFirstProfile, loginFamily, signupFamily } from './family.ts';
 import { expectHud, hiddenStatement } from './hudChecks.ts';
 
@@ -79,6 +80,7 @@ test('Plusieurs joueurs : connectés, message, profil déjà ouvert refusé, ar�
       const idx = leaTurn ? q.answer.correct : q.answer.correct === 0 ? 1 : 0;
       await page.getByRole('tabpanel').getByRole('button').nth(idx).click();
     } else if (q.answer.kind === 'number') {
+      await openAnswer(page);
       await page.keyboard.type(leaTurn ? fmt(q.answer.value).replace('−', '-') : '987654');
       await page.keyboard.press('Enter');
     } else throw new Error(q.answer.kind);

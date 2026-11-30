@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Question, Response, Skill } from '@epicademie/content';
-import type { BattleView, ItemId } from '@epicademie/shared';
+import type { BattleView } from '@epicademie/shared';
 import { Figure } from '../../../shared/question/figures/Figure.tsx';
 import { StatementPanel } from '../../../shared/question/StatementPanel.tsx';
 import { QuestionTools } from '../../../shared/question/QuestionTools.tsx';
@@ -10,11 +11,9 @@ import { MissedPanel } from './MissedPanel.tsx';
 
 type Point = { readonly x: number; readonly y: number };
 
-const NO_EQUIPPED_HINT = 'Plus d’Indice équipé. Équipe-en avant ton prochain combat.';
-
 /**
- * Question du combat : énoncé (avec étape du boss et figure) et zone de réponse (avec l'objet
- * Indice équipé), remplacée après une erreur par le panneau d'explication.
+ * Question du combat : énoncé (avec étape du boss et figure) et zone de réponse (avec la bulle de
+ * l'objet Indice équipé), remplacée après une erreur par le panneau d'explication.
  */
 export function BattleQuestion({
   battle,
@@ -24,7 +23,7 @@ export function BattleQuestion({
   picked,
   onPick,
   onSubmit,
-  onUseItem,
+  bubble,
   onMemo,
   onNext,
 }: {
@@ -35,14 +34,12 @@ export function BattleQuestion({
   readonly picked: Point | null;
   readonly onPick: (point: Point | null) => void;
   readonly onSubmit: (response: Response) => void;
-  readonly onUseItem: (item: ItemId) => void;
+  readonly bubble: ReactNode;
   readonly onMemo: () => void;
   readonly onNext: (battle: BattleView) => void;
 }) {
   const q = battle.question;
   const pointAnswer = question.answer.kind === 'point';
-  // Indices équipés seulement, dans la limite de ce que l'inventaire couvre encore.
-  const equipped = Math.min(battle.equipped.filter((i) => i === 'indice').length, battle.inventory.indice);
   return (
     <AnimatePresence mode="wait">
       <motion.main
@@ -81,7 +78,7 @@ export function BattleQuestion({
         </StatementPanel>
 
         <section
-          className={`side:h-[min(100%,32.5rem)]! xl:side:h-[min(100%,42.5rem)]! side:self-center flex ${missed ? 'phone:flex-1 shrink-0' : dockSize(question)} min-h-0 min-w-0 flex-col`}
+          className={`side:h-[min(100%,32.5rem)]! xl:side:h-[min(100%,42.5rem)]! side:self-center flex ${missed ? 'phone:flex-1 shrink-0' : dockSize()} min-h-0 min-w-0 flex-col`}
         >
           {missed ? (
             <MissedPanel
@@ -98,12 +95,7 @@ export function BattleQuestion({
               skill={skill}
               picked={picked}
               onSubmit={onSubmit}
-              hint={{
-                count: equipped,
-                level: battle.strongHint ? 2 : battle.hintShown ? 1 : 0,
-                emptyMessage: NO_EQUIPPED_HINT,
-                onUse: () => onUseItem('indice'),
-              }}
+              bubble={bubble}
             />
           )}
         </section>

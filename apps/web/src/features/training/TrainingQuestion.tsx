@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { getChapterOfSkill, type Question, type Response, type Skill } from '@epicademie/content';
 import type { Profile } from '@epicademie/shared';
@@ -13,11 +14,9 @@ import type { Current, TrainingScreen } from './state.ts';
 
 type Point = { readonly x: number; readonly y: number };
 
-const EMPTY_BAG = 'Ton sac est vide. Tu gagnes des Indices dans les coffres et à la boutique.';
-
 /**
  * Question en cours : énoncé (notion, niveau, 2e essai, conseil d'outil, figure) et zone de
- * réponse (avec l'objet Indice), remplacée par la correction une fois la réponse donnée. Après une erreur,
+ * réponse (avec la bulle de l'objet Indice), remplacée par la correction une fois la réponse donnée. Après une erreur,
  * l'explication prend la place des outils et s'agrandit (l'énoncé reste en haut).
  */
 export function TrainingQuestion({
@@ -27,13 +26,14 @@ export function TrainingQuestion({
   onPick,
   onSubmit,
   onNext,
-  onHint,
+  bubble,
   onMemo,
 }: {
   readonly screen: TrainingScreen;
   readonly skill: Skill | undefined;
   readonly gender: Profile['gender'];
-  readonly onHint: () => void;
+  /** Bulle de Questy de l'objet Indice (équipé dans le HUD). */
+  readonly bubble: ReactNode;
   readonly onPick: (point: Point | null) => void;
   readonly onSubmit: (response: Response) => void;
   readonly onNext: (skipSimilar?: boolean) => void;
@@ -99,7 +99,7 @@ export function TrainingQuestion({
             gender={gender}
             onSubmit={onSubmit}
             onNext={onNext}
-            onHint={onHint}
+            bubble={bubble}
             onMemo={onMemo}
           />
         </motion.main>
@@ -162,7 +162,7 @@ function AnswerDock({
   gender,
   onSubmit,
   onNext,
-  onHint,
+  bubble,
   onMemo,
 }: {
   readonly screen: TrainingScreen;
@@ -172,14 +172,14 @@ function AnswerDock({
   readonly gender: Profile['gender'];
   readonly onSubmit: (response: Response) => void;
   readonly onNext: (skipSimilar?: boolean) => void;
-  readonly onHint: () => void;
+  readonly bubble: ReactNode;
   readonly onMemo: () => void;
 }) {
-  const { answered, retry, picked, hintLevel, hints, exam, training } = screen;
+  const { answered, retry, picked, exam, training } = screen;
   const explaining = isExplaining(screen);
   return (
     <section
-      className={`flex min-h-0 min-w-0 flex-col ${explaining ? 'side:h-full min-h-[clamp(280px,40dvh,390px)] flex-1 shrink-0' : `side:h-[min(100%,35rem)]! xl:side:h-[min(100%,42.5rem)]! side:self-center ${dockSize(current.question)}`}`}
+      className={`flex min-h-0 min-w-0 flex-col ${explaining ? 'side:h-full min-h-[clamp(280px,40dvh,390px)] flex-1 shrink-0' : `side:h-[min(100%,35rem)]! xl:side:h-[min(100%,42.5rem)]! side:self-center ${dockSize()}`}`}
     >
       {answered && exam ? (
         <p className="font-display self-center text-2xl" role="status">
@@ -210,7 +210,7 @@ function AnswerDock({
           attempt={retry?.nonce ?? 0}
           picked={picked}
           onSubmit={onSubmit}
-          hint={exam ? undefined : { count: hints, level: hintLevel, emptyMessage: EMPTY_BAG, retry, onUse: onHint }}
+          bubble={bubble}
         />
       )}
     </section>

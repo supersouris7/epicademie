@@ -117,6 +117,22 @@ button {
     --arena-h: 22dvh;
   }
 }
+/* Téléphone : la figure grandit au repos et se réduit quand un outil est ouvert. */
+@media (orientation: portrait) and (max-width: 640px) {
+  main:has([data-dock='rest']) {
+    --figure-max: 34dvh;
+  }
+  main:has([data-dock='rest'] [role='tabpanel'] button:nth-of-type(3)):has([data-figure]) {
+    --figure-max: 24dvh;
+  }
+  main:has([data-dock='open']) {
+    --figure-max: 12dvh;
+  }
+  /* Outil ouvert : la figure se réduit à la place restante plutôt que d'être coupée. */
+  main:has([data-dock='open']) [data-figure] {
+    min-height: 64px;
+  }
+}
 @media (max-height: 500px) {
   :root {
     --arena-h: 30dvh;

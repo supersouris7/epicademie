@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openAnswer } from './answer.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { quitFromPause } from './hudChecks.ts';
 
@@ -114,6 +115,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await expect(page.getByText('Calcule 3 × 2.')).toBeVisible();
   await expect(page.getByRole('progressbar', { name: 'Temps restant' })).toBeVisible();
   const answer = async (digit: string) => {
+    await openAnswer(page);
     await page.getByRole('button', { name: digit, exact: true }).click();
     await page.getByRole('button', { name: 'OK' }).click();
   };

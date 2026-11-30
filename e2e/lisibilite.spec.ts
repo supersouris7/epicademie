@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { fmt, generate } from '../packages/content/src/index.ts';
 import type { BattleAnswerResult, BattleView } from '../packages/shared/src/index.ts';
+import { openAnswer } from './answer.ts';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { expectSceneUnderHud, hiddenStatement } from './hudChecks.ts';
@@ -107,6 +108,7 @@ test('téléphone, figure haute : figure entière, touches de 44 px, indice du 2
   await openQuestion(page, 'm4-espace/m4-volumes-usuels');
   await expect.poll(() => hiddenFigure(page)).toEqual([]);
   const panel = page.getByRole('tabpanel');
+  await openAnswer(page);
   for (const key of await panel.getByRole('button').all()) {
     expect((await key.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   }
@@ -151,6 +153,7 @@ test('symétrie : on touche le quadrillage puis on valide', async ({ page }) => 
 test('clavier : toutes les touches, accents compris, sont entières', async ({ page }, info) => {
   await newPlayer(page);
   await openQuestion(page, 'a5-verbes-irreguliers/a5-participe');
+  await openAnswer(page);
   const keys = page.getByRole('group', { name: 'Clavier' }).getByRole('button');
   await expect(page.getByRole('button', { name: 'î', exact: true })).toBeInViewport({ ratio: 1 });
   for (const key of await keys.all()) await expect(key).toBeInViewport({ ratio: 0.99 });
@@ -165,6 +168,7 @@ test('explication après erreur : rien ne déborde, « Le truc à retenir » et 
   await newPlayer(page);
   await openQuestion(page, 'm5-calcul/m5-tables');
   const wrong = async () => {
+    await openAnswer(page);
     await page.getByRole('button', { name: 'Moins' }).click();
     await page.getByRole('button', { name: '1', exact: true }).click();
     await page.getByRole('button', { name: 'OK' }).click();
@@ -212,6 +216,7 @@ test('libellés de 14 px, cibles de 44 px, grand écran occupé', async ({ page 
   }
   // Accents : 44 px de large dès que le clavier a la place (téléphone compris).
   await openQuestion(page, 'a5-verbes-irreguliers/a5-participe');
+  await openAnswer(page);
   await expect.poll(() => tooSmall(page, '[aria-label="Lettres accentuées"] button')).toEqual([]);
   await page.goto('/parent');
   await expect.poll(() => tooSmall(page, 'header button, header a, main > a')).toEqual([]);
@@ -260,6 +265,7 @@ test('combat : tir et riposte sous le HUD, énoncé jamais recouvert, boss entie
       const index = right ? answer.correct : answer.correct === 0 ? 1 : 0;
       await main.getByRole('tabpanel').getByRole('button').nth(index).click();
     } else if (answer.kind === 'number') {
+      await openAnswer(page);
       await page.keyboard.type(right ? fmt(answer.value).replace('−', '-') : '987654');
       await page.keyboard.press('Enter');
     } else throw new Error(`réponse ${answer.kind} non gérée`);

@@ -146,19 +146,27 @@ Chaque compte garde son avatar DiceBear et choisit un héros (Alex, Zoé, Léo, 
   - L'onglet conseillé brille tant qu'il n'a pas été ouvert.
   - Le conseil vient de `skill.advice`, ou à défaut de la calculatrice quand elle est permise.
 - **Écrans bas** (hauteur 500 px ou moins) : touches et marges réduites. Les figures sont limitées par `--figure-max`.
-- **Hauteur fixe de la zone**, la même pour tous les onglets ; chaque mode remplit cet espace.
+- **Hauteur fixe de la zone** (hors téléphone tenu droit), la même pour tous les onglets ; chaque mode remplit cet espace.
   - En portrait : entre 280 et 390 px, soit 40 % de l'écran.
   - Sur le côté : 560 px au plus.
   - L'énoncé garde tout le reste.
 - **Téléphone tenu droit** (variante CSS `phone`) :
   - la figure vient juste sous l'énoncé, avant les aides ; toucher un dessin ou une carte (sauf figure à toucher
     pour répondre) l'agrandit à partir de sa place, sans cacher l'énoncé (`FigureZoom`) ;
-  - avec une figure, l'énoncé (écrit un peu plus petit) prend sa hauteur naturelle et la zone de réponse le reste
-    (`statementSize`, `dockSize`) ; les touches du pavé gardent 44 px au moins ;
+  - **barre d'outils fine en bas** (icônes : Réponse pour une saisie, Calculatrice, Brouillon, Conversion si
+    prévue). Au repos aucun outil n'est ouvert ; un seul à la fois ; retoucher son icône le referme ; envoyer un
+    résultat dans la réponse ouvre la saisie avec la valeur, OK prêt ;
+  - pavé et clavier sont repliés au repos derrière un champ de réponse (le toucher, ou l'icône Réponse, les ouvre) ;
+    QCM et réponses à toucher (ordre, paires, zone, point) restent toujours affichés, resserrés quand un outil est
+    ouvert ;
+  - l'énoncé prend la place libre et n'est jamais masqué (`statementSize`, `dockSize`) ; la hauteur des figures suit
+    l'état de la zone (`data-dock`, `index.css`) ; touches de 44 px au moins ;
   - si la place manque, un dessin se réduit jusqu'à 110 px (`SHRINKABLE_FIGURES`) ; tableaux, textes, cartes et blocs
     gardent leur taille ;
-  - l'indice s'affiche dans la bulle de Questy posée sur la zone de réponse (`HintAid`), jamais dans le bloc de
-    l'énoncé : la figure reste visible ; aucun coût écrit, aucune confirmation (bouton objet + quantité).
+  - au repos, la bulle de l'Indice prend sa place au-dessus du champ de réponse ; un outil ouvert, elle le couvre.
+- **Objet Indice** (tous les appareils) : dans les équipements du HUD (en bas à gauche), jamais dans la barre
+  d'outils ; bulle de Questy sur la zone de réponse (`HintAid`), jamais dans le bloc de l'énoncé ; aucun coût écrit,
+  aucune confirmation. Le « ? » du bouton OK ne sert qu'au « je ne sais pas » de l'évaluation.
 - **Jamais de mot coupé ni de défilement horizontal** : un QCM passe sur une colonne quand un mot ne tient pas
   dans la moitié de la largeur ; les lettres accentuées du clavier tiennent sur des rangées de huit (touches de 44 px). Contrôle :
   `e2e/lisibilite.spec.ts`.

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { gradeOfSkill, type Advice, type Question, type Response, type Skill } from '@epicademie/content';
 import { MathText } from './MathText.tsx';
 import { Figure } from './figures/Figure.tsx';
@@ -11,8 +11,8 @@ import { AnswerInput } from './AnswerInput.tsx';
 import { PlayDock, type DockTab } from './PlayDock.tsx';
 import { toolTabs } from './tools.ts';
 import { useHelpConfirm } from './useHelpConfirm.tsx';
-import type { HintAid } from './HintAid.tsx';
-import { useHintAid } from './useHintAid.tsx';
+import { usePhonePortrait } from './usePhonePortrait.ts';
+import { isTyped } from './answers.ts';
 
 const NO_UNITS: ReadonlySet<string> = new Set();
 
@@ -36,12 +36,12 @@ interface QuestionToolsProps {
   readonly attempt?: number;
   readonly picked: { x: number; y: number } | null;
   readonly onSubmit: (r: Response) => void;
-  /** Rien de saisi : le bouton OK devient « ? » (indice ; « je ne sais pas » à l'évaluation). */
+  /** Rien de saisi : le bouton OK devient « ? », « je ne sais pas » (évaluation seulement). */
   readonly onUnknown?: () => void;
   /** Message à confirmer avant le « ? » ; absent : l'aide est donnée tout de suite. */
   readonly unknownWarning?: string;
-  /** Objet Indice : bouton, bulle de Questy, et le « ? » fait la même chose. */
-  readonly hint?: HintAid;
+  /** Bulle de Questy (objet Indice, équipé dans le HUD), posée sur la zone de réponse. */
+  readonly bubble?: ReactNode;
 }
 
 /**
@@ -58,13 +58,13 @@ export function QuestionTools({
   onSubmit,
   onUnknown,
   unknownWarning,
-  hint,
+  bubble,
 }: QuestionToolsProps) {
   // « ? » : confirmation seulement quand il consomme ou change quelque chose.
   const help = useHelpConfirm(onUnknown, unknownWarning);
-  const aid = useHintAid(hint, question);
-  const unknown = aid.ask ?? help.ask;
-  const [tab, setTab] = useState<DockTab>('reponse');
+  const unknown = help.ask;
+  // null : l'onglet par défaut (la réponse ; sur téléphone, rien d'ouvert).
+  const [tab, setTab] = useState<DockTab | null>(null);
   const [opened, setOpened] = useState<ReadonlySet<DockTab>>(new Set());
   const [bigDraft, setBigDraft] = useState(false);
   const [strokes, setStrokes] = useState<readonly Stroke[]>([]);
@@ -76,14 +76,14 @@ export function QuestionTools({
   const [seenAttempt, setSeenAttempt] = useState(attempt);
   if (attempt !== seenAttempt) {
     setSeenAttempt(attempt);
-    setTab('reponse');
+    setTab(null);
     setFill(null);
   }
 
-  const tabs = toolTabs(question, skill);
-  const activeTab = tabs.includes(tab) ? tab : 'reponse';
+  const dock = useDockTabs(toolTabs(question, skill), isTyped(question.answer), tab);
   const selectTab = (t: DockTab) => {
-    setTab(t);
+    // Sur téléphone, retoucher l'icône de l'outil ouvert le referme.
+    setTab(dock.phone && dock.active === t ? null : t);
     setOpened((o) => new Set(o).add(t));
   };
   const kind = tableKind(question);
@@ -91,21 +91,25 @@ export function QuestionTools({
     question.answer.kind === 'number'
       ? (value: string) => {
           setFill({ value, nonce: Date.now() });
+          // La réponse s'ouvre avec la valeur : il ne reste qu'à toucher OK.
           setTab('reponse');
         }
       : undefined;
+  // Le brouillon et les outils occupent la hauteur utile sur téléphone, où la zone suit son contenu.
+  const sized = (t: DockTab, child: ReactNode) =>
+    dock.phone ? <div className={`flex min-h-0 flex-col ${PHONE_TOOL_HEIGHT[t]}`}>{child}</div> : child;
 
   return (
     <>
       <PlayDock
-        tabs={tabs}
-        active={activeTab}
-        glow={advice && tabs.includes(advice) && !opened.has(advice) ? advice : undefined}
+        tabs={dock.bar}
+        active={dock.active}
+        glow={advice && dock.bar.includes(advice) && !opened.has(advice) ? advice : undefined}
         onSelect={selectTab}
-        tool={aid.tool}
-        overlay={aid.bubble}
+        overlay={bubble}
+        overlayInFlow={dock.phone && dock.active === null}
       >
-        <div className={activeTab === 'reponse' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
+        <div className={answerClass(question, dock)}>
           <AnswerInput
             key={`${fill?.nonce ?? 0}-${attempt}`}
             excluded={excluded}
@@ -115,28 +119,37 @@ export function QuestionTools({
             picked={picked}
             initialText={fill?.value}
             onUnknown={unknown}
+            compact={dock.phone && dock.active !== null}
+            onExpand={dock.collapsed ? () => selectTab('reponse') : undefined}
           />
           {/* Sur ordinateur (souris) : rappel que le clavier marche aussi. */}
           <p className="text-muted mt-1 hidden shrink-0 text-center text-xs font-bold [@media(pointer:fine)]:block">
             {keyboardTip(question, unknown !== undefined)}
           </p>
         </div>
-        {activeTab === 'calculatrice' && (
-          <Calculator state={calc} onChange={setCalc} grade={gradeOfSkill(question.skillId)} onUse={sendToAnswer} />
-        )}
-        {activeTab === 'brouillon' && !bigDraft && (
-          <Brouillon strokes={strokes} onChange={setStrokes} onToggleExpand={() => setBigDraft(true)} />
-        )}
-        {activeTab === 'conversion' && (
-          <ConversionTable
-            kind={kind}
-            state={conv ?? emptyConversion(kind)}
-            onChange={setConv}
-            // Au-delà du niveau 1, repérer les unités fait partie de l’exercice.
-            highlight={question.level === 1 ? unitsIn(question.prompt) : NO_UNITS}
-            onUse={sendToAnswer}
-          />
-        )}
+        {dock.active === 'calculatrice' &&
+          sized(
+            'calculatrice',
+            <Calculator state={calc} onChange={setCalc} grade={gradeOfSkill(question.skillId)} onUse={sendToAnswer} />,
+          )}
+        {dock.active === 'brouillon' &&
+          !bigDraft &&
+          sized(
+            'brouillon',
+            <Brouillon strokes={strokes} onChange={setStrokes} onToggleExpand={() => setBigDraft(true)} />,
+          )}
+        {dock.active === 'conversion' &&
+          sized(
+            'conversion',
+            <ConversionTable
+              kind={kind}
+              state={conv ?? emptyConversion(kind)}
+              onChange={setConv}
+              // Au-delà du niveau 1, repérer les unités fait partie de l’exercice.
+              highlight={question.level === 1 ? unitsIn(question.prompt) : NO_UNITS}
+              onUse={sendToAnswer}
+            />,
+          )}
       </PlayDock>
       {help.dialog}
       {/* Brouillon pleine page : l'énoncé reste en haut, la feuille prend tout le reste. */}
@@ -151,6 +164,42 @@ export function QuestionTools({
       )}
     </>
   );
+}
+
+/** Hauteur d'un outil ouvert sur téléphone (il se réduit si la place manque). */
+const PHONE_TOOL_HEIGHT: Record<DockTab, string> = {
+  reponse: '',
+  calculatrice: 'h-[clamp(340px,45dvh,440px)]',
+  brouillon: 'h-[clamp(300px,42dvh,520px)]',
+  conversion: 'h-[clamp(300px,46dvh,420px)]',
+};
+
+/**
+ * Barre et onglet ouvert. Ailleurs que sur téléphone, la réponse est ouverte par défaut. Sur
+ * téléphone, rien n'est ouvert au repos et « Réponse » n'existe que pour une réponse à saisir.
+ */
+function useDockTabs(tabs: readonly DockTab[], typed: boolean, tab: DockTab | null) {
+  const phone = usePhonePortrait();
+  if (!phone) {
+    const active = tab && tabs.includes(tab) ? tab : 'reponse';
+    return { phone, typed, active, bar: tabs.length > 1 ? tabs : [], collapsed: false };
+  }
+  const bar = typed ? tabs : tabs.filter((t) => t !== 'reponse');
+  const active = tab && bar.includes(tab) ? tab : null;
+  return { phone, typed, active, bar, collapsed: typed && active === null };
+}
+
+/** Place de la réponse : cachée quand un outil la remplace ; les choix, eux, restent visibles. */
+function answerClass({ answer }: Question, dock: ReturnType<typeof useDockTabs>): string {
+  if (!dock.phone) return dock.active === 'reponse' ? 'flex min-h-0 flex-1 flex-col' : 'hidden';
+  if (dock.typed) {
+    if (dock.active === null) return 'flex shrink-0 flex-col';
+    if (dock.active !== 'reponse') return 'hidden';
+    const height = answer.kind === 'number' ? 'h-[clamp(300px,44dvh,400px)]' : 'h-[clamp(376px,48dvh,440px)]';
+    return `flex min-h-0 flex-col ${height}`;
+  }
+  // Un outil ouvert : les choix gardent leur place, les réponses longues défilent.
+  return dock.active === null ? 'flex min-h-0 flex-col' : 'mb-1.5 flex max-h-[24dvh] shrink-0 flex-col overflow-y-auto';
 }
 
 /** Tableau de conversion à proposer : celui de l'unité demandée, sinon celui des unités de l'énoncé. */
@@ -203,6 +252,6 @@ function keyboardTip(question: Question, canAsk: boolean): string {
     case 'zone':
       return 'Au clavier : flèches pour passer d’une zone à l’autre, Entrée pour choisir, Entrée encore pour valider.';
     default:
-      return `Au clavier : tape ta réponse puis Entrée${canAsk ? ' (« ? » pour un indice)' : ''}.`;
+      return `Au clavier : tape ta réponse puis Entrée${canAsk ? ' (« ? » : je ne sais pas)' : ''}.`;
   }
 }

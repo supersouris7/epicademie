@@ -4,7 +4,7 @@ import { keyIsForGame } from '../lib/keys.ts';
 interface NumPadProps {
   readonly onKey: (key: string) => void;
   readonly onSubmit: () => void;
-  /** Rien de saisi : le bouton OK devient « ? » (indice). */
+  /** Rien de saisi : le bouton OK devient « ? » (« je ne sais pas »). */
   readonly onUnknown?: () => void;
   readonly canSubmit: boolean;
   readonly allowComma?: boolean;
@@ -36,7 +36,7 @@ export function NumPad({
       else if (e.key === '-' && allowMinus) onKey('−');
       else if (e.key === 'Backspace') onKey('⌫');
       else if (e.key === 'Enter' && canSubmit) onSubmit();
-      // « ? » au clavier : l'aide, quand rien n'est saisi.
+      // « ? » au clavier : « je ne sais pas », quand rien n'est saisi.
       else if (e.key === '?' && !canSubmit && onUnknown) onUnknown();
       // Fraction : « / », Tab ou les flèches passent du numérateur au dénominateur.
       else if (extraKey && ['/', 'Tab', 'ArrowDown', 'ArrowUp'].includes(e.key)) extraKey.onPress();
@@ -91,7 +91,7 @@ export function NumPad({
 
 /**
  * Touche de validation : « OK » dès qu'une réponse est saisie ; sinon « ? » (si permis), qui
- * demande de l'aide au lieu d'une réponse au hasard.
+ * répond « je ne sais pas » au lieu d'une réponse au hasard.
  */
 export function SubmitKey({
   className,
@@ -110,7 +110,7 @@ export function SubmitKey({
       type="button"
       onClick={help ? onUnknown : onSubmit}
       disabled={!canSubmit && !help}
-      aria-label={help ? 'Je ne sais pas : un indice' : 'OK'}
+      aria-label={help ? 'Je ne sais pas' : 'OK'}
       className={`${className} ${help ? 'bg-accent' : 'bg-success'} text-white disabled:opacity-40`}
     >
       {help ? '?' : 'OK'}

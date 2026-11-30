@@ -15,6 +15,7 @@ import { BattleResults } from './battle/BattleResults.tsx';
 import { FROM_BATTLE } from './battle/constants.ts';
 import { ActionScene, BattleFailure, BattleWaiting } from './battle/BattleStage.tsx';
 import { stagedEnemy } from './battle/enemy.ts';
+import { useBattleHint } from './battle/useBattleHint.ts';
 import { useFaceOff } from './battle/useFaceOff.ts';
 import { useBattle } from './battle/useBattle.ts';
 
@@ -51,6 +52,8 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
   const [paused, setPaused] = useState(false);
   const { state: s, question, skill, ...act } = useBattle(profile, chapter, showToast);
   const exchange = useFaceOff(profile, chapter);
+  const asked = askedQuestion(s.battle, question);
+  const hint = useBattleHint(s.battle, asked?.question, act.spendItem);
 
   // Sorties : le combat est remplacé dans l'historique (« précédent » ne le relance pas).
   const { exit, restart } = useGameExit(`/jouer/boss/${chapter.subject}?classe=${chapter.grade}`, FROM_BATTLE);
@@ -76,10 +79,15 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
 
   const stage = { screen: s, hero: profile.hero, boss, arena };
   const staging = s.intro || s.arrival;
-  const asked = askedQuestion(s.battle, question);
   return (
     <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-3 px-3 pt-3 pb-3 sm:px-4">
-      <BossHud stage={stage} question={asked?.question} onPause={() => setPaused(true)} onUseItem={act.spendItem} />
+      <BossHud
+        stage={stage}
+        question={asked?.question}
+        hint={hint.control}
+        onPause={() => setPaused(true)}
+        onUseItem={act.spendItem}
+      />
       {/* Sous le HUD : scènes et questions se partagent la même zone, jamais l'une sur l'autre. */}
       {s.rage ? (
         <RageScene bossId={boss.id} name={boss.name} stage={s.rage} lines={s.rageLines} onNext={act.nextRage} />
@@ -110,7 +118,7 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
           picked={s.picked}
           onPick={act.pick}
           onSubmit={act.submit}
-          onUseItem={act.spendItem}
+          bubble={hint.bubble}
           onMemo={() => setMemo(true)}
           onNext={act.next}
         />
