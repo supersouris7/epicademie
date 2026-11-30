@@ -315,6 +315,37 @@ describe('migrations', () => {
     }
   });
 
+  it('usages : depuis une base en 0035, parties sans catégorie, familles acceptantes ; retour arrière', async () => {
+    const dir = migrationsUpTo(36); // jusqu'à 0035
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into families (id) values ('eeeeeeee-1111-4111-8111-eeeeeeeeeeee')`);
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, family_id) values
+        ('eeeeeeee-2222-4222-8222-eeeeeeeeeeee', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex',
+         'eeeeeeee-1111-4111-8111-eeeeeeeeeeee')`);
+      await db.execute(sql`insert into sessions (profile_id, mode, subject, chapter_id)
+        values ('eeeeeeee-2222-4222-8222-eeeeeeeeeeee', 'entrainement', 'maths', 'm5-calcul')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      const state = sql`select f.usage_stats, s.device_type, s.device_system, s.device_installed
+        from sessions s join profiles p on p.id = s.profile_id join families f on f.id = p.family_id`;
+      expect(rows(await db.execute(state))).toEqual([
+        { usage_stats: true, device_type: null, device_system: null, device_installed: null },
+      ]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0036_usages_appareil.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(state)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select count(*)::int as n from sessions`))).toEqual([{ n: 1 }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('récompenses de duel : depuis une base en 0031 ; une ligne par jour, cascade et retour arrière', async () => {
     const dir = migrationsUpTo(32); // jusqu'à 0031
     try {
