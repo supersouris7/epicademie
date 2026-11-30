@@ -15,7 +15,7 @@ import { medal } from './srs.ts';
 /**
  * Coffres d'équipement (docs/SPEC.md §6.2 bis). Un coffre récompense une progression ; le serveur
  * la vérifie, puis applique ces conditions :
- * - chapitre et matière : un coffre par palier, une seule fois chacun (`mastery.ts`, docs/adr/0048) ;
+ * - chapitre et matière : un coffre par palier, une seule fois chacun (`mastery.ts`, docs/adr/0050) ;
  *   une série seule ne rapporte que de l'XP ;
  * - boss : un coffre à la 1re victoire et à chaque médaille améliorée, de la rareté de la médaille
  *   (bronze → commun … diamant → légendaire), avec une chance de monter d'un cran.
@@ -34,7 +34,7 @@ export function bossRarity(medal: BossMedal, random: number): ChestRarity {
 }
 
 /** `count` objets tirés au hasard. */
-function drawItems(count: number, random: () => number): Partial<Inventory> {
+export function drawItems(count: number, random: () => number): Partial<Inventory> {
   const items: Partial<Inventory> = {};
   for (let i = 0; i < count; i++) {
     const item = ITEMS[Math.floor(random() * ITEMS.length)] ?? 'indice';

@@ -17,3 +17,4 @@ export * from './evaluation/index.ts';
 export * from './shootout.ts';
 export * from './help.ts';
 export * from './defi.ts';
+export * from './daily.ts';

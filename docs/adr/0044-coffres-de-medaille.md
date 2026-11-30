@@ -1,6 +1,6 @@
 # ADR 0044 — Coffres de médaille et Or honnête
 
-- Statut : Acceptée, coffres de médaille remplacés par 0048 (remplace en partie 0019 et 0042 : tirage de coffre à l'Entraînement, pièces tirées de l'XP,
+- Statut : Acceptée, coffres de médaille remplacés par 0050 (remplace en partie 0019 et 0042 : tirage de coffre à l'Entraînement, pièces tirées de l'XP,
   XP réduite au rejeu ; complète 0043 : définition d'une question aidée)
 - Date : 2026-11-30
 - Ticket de pilotage : 150
@@ -36,7 +36,7 @@ Le serveur décide ; rien de déjà gagné n'est retiré.
   défi est récompensée à la fin de la partie, avec le même barème, une seule fois. La règle qui donne la
   médaille ne change pas (série complète sur la notion : 4 ou 5 questions, 10 à l'Épreuve). Les
   coffres de l'Épreuve et du record de défi s'ajoutent ; ils sont rangés par rareté, le plus beau en
-  dernier.
+  dernier. En défi, seules les notions déjà acquises sont concernées depuis l'ADR 0048.
 - **Pièces** : plus de pièces tirées de l'XP à l'Entraînement (Épreuve comprise) ; les défis et l'évaluation sont
   inchangés. Boss rejoué sans meilleure médaille : aucune pièce.
 - **XP** : Entraînement, 10 par question trouvée du premier coup (avec ou sans Indice), 5 rattrapée ou question

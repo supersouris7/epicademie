@@ -2,7 +2,7 @@ import { BOSS_MEDALS, type BossMedal, type MasteryReward } from '@epicademie/sha
 import { medalsUpTo } from './loot.ts';
 
 /**
- * Maîtrise d'un chapitre et d'une matière (docs/adr/0048), en fonctions pures.
+ * Maîtrise d'un chapitre et d'une matière (docs/adr/0050), en fonctions pures.
  *
  * - Chapitre : quand toutes ses notions ont au moins un palier, il est gagné (coffre) ; la coupe est
  *   le plus haut palier gagné, soit la médaille la plus faible du chapitre.

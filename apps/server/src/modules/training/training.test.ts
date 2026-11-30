@@ -305,7 +305,35 @@ describe('parties d’entraînement', () => {
     expect((await records())[0]?.points).toBe(5000);
   });
 
-  it('défi : les médailles d’une notion ne donnent pas de coffre, seul le record en donne un', async () => {
+  it('notion en bronze en défi : médaille inchangée, aucun coffre', async () => {
+    const training = await start();
+    for (const seed of [1, 2, 3]) await answer(training, seed, true);
+    for (const seed of [4, 5]) await answer(training, seed, false);
+    expect((await finish(training)).skills[0]).toMatchObject({ bestAfter: 3 });
+    // Sans record à battre : tout coffre reçu viendrait d'une médaille.
+    const defi = await survive(6, { localBest: 5000 });
+    expect(defi.skills[0]).toMatchObject({ bestBefore: 3, bestAfter: 3 });
+    expect(defi.chests).toEqual([]);
+  });
+
+  it('notion sans médaille jouée en défi : pas de médaille, seul le coffre du record', async () => {
+    const defi = await survive(6);
+    expect(defi.skills[0]).toMatchObject({ bestBefore: 0, bestAfter: 0 });
+    expect(defi.chests.map((c) => c.medal)).toEqual([undefined]);
+  });
+
+  it('notion en or en défi : entretien jusqu’au Diamant, sans coffre de notion', async () => {
+    await setHints(1);
+    await series({ hints: 1 });
+    const defi = await survive(6);
+    expect(defi.skills[0]).toMatchObject({ bestBefore: 5, bestAfter: 6 });
+    // Seul le coffre du record.
+    expect(defi.chests.map((c) => c.medal)).toEqual([undefined]);
+    expect((await survive(6)).chests).toEqual([]);
+  });
+
+  it('médaille gagnée à l’Entraînement : le défi ne la repaie pas', async () => {
+    await series();
     const defi = await survive(6);
     expect(defi.skills[0]).toMatchObject({ bestAfter: 6 });
     expect(defi.chests.map((c) => c.medal)).toEqual([undefined]);

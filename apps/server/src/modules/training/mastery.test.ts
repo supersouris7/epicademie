@@ -5,7 +5,7 @@ import type { MasteryClaim, MasteryReward, Profile, SessionSummary } from '@epic
 import { masteryRewards, skillStates } from '../../db/schema.ts';
 import { createTestApp, fixedRandom } from '../../testing/harness.ts';
 
-/** Paliers de chapitre et de matière : attribution par le serveur, une seule fois (docs/adr/0048). */
+/** Paliers de chapitre et de matière : attribution par le serveur, une seule fois (docs/adr/0050). */
 let t: Awaited<ReturnType<typeof createTestApp>>;
 let profileId: string;
 

@@ -22,7 +22,7 @@ import { masteryRepo } from './mastery.repo.ts';
 import { trainingRepo } from './training.repo.ts';
 
 /**
- * Attribution des paliers de chapitre et de matière (docs/adr/0048). Le serveur est le seul à
+ * Attribution des paliers de chapitre et de matière (docs/adr/0050). Le serveur est le seul à
  * attribuer : à la fin d'une partie, et en rattrapage (progression relue à la connexion).
  */
 

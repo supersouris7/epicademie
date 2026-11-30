@@ -4,7 +4,7 @@ import type { Grade } from './grades.ts';
 import type { SubjectId } from './subjects.ts';
 
 /**
- * Récompenses de maîtrise (docs/adr/0048) : par chapitre (coffre et coupe) et par matière d'une
+ * Récompenses de maîtrise (docs/adr/0050) : par chapitre (coffre et coupe) et par matière d'une
  * classe (grand coffre, trophée et titre), à quatre paliers.
  */
 export const MASTERY_KINDS = ['chapitre', 'matiere'] as const;

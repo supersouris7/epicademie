@@ -38,6 +38,7 @@ import type {
   HeroId,
   ItemId,
   ModeId,
+  QuestId,
   StudiedStatus,
   SubjectId,
 } from '@epicademie/shared';
@@ -576,7 +577,7 @@ export const friendships = pgTable(
 );
 
 /**
- * Chapitres validés par l'ancienne Épreuve du chapitre (mode retiré, docs/adr/0048) : plus
+ * Chapitres validés par l'ancienne Épreuve du chapitre (mode retiré, docs/adr/0050) : plus
  * alimentée, les trophées déjà gagnés restent affichés. Supprimée avec le profil.
  */
 export const chapterRewards = pgTable(
@@ -594,8 +595,8 @@ export const chapterRewards = pgTable(
 );
 
 /**
- * Médailles de notion récompensées par les anciens coffres de médaille (docs/adr/0044) : plus
- * alimentée, gardée pour l'historique. Supprimée avec le profil.
+ * Médailles de notion gagnées, une ligne par notion et par palier (rendez-vous du jour, historique
+ * des anciens coffres de médaille). Supprimée avec le profil.
  */
 export const medalRewards = pgTable(
   'medal_rewards',
@@ -605,7 +606,7 @@ export const medalRewards = pgTable(
       .references(() => profiles.id, { onDelete: 'cascade' }),
     skillId: text('skill_id').notNull(),
     medal: text('medal').$type<BossMedal>().notNull(),
-    /** Partie qui a donné le coffre ; nul pour les médailles obtenues avant la table. */
+    /** Partie qui a gagné la médaille ; nul pour les médailles obtenues avant la table. */
     sessionId: uuid('session_id'),
     obtainedAt: timestamp('obtained_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -613,7 +614,7 @@ export const medalRewards = pgTable(
 );
 
 /**
- * Paliers de chapitre et de matière gagnés (docs/adr/0048) : la clé primaire garantit un seul coffre
+ * Paliers de chapitre et de matière gagnés (docs/adr/0050) : la clé primaire garantit un seul coffre
  * par palier. `shownAt` nul : coffre pas encore montré au joueur. Supprimée avec le profil.
  */
 export const masteryRewards = pgTable(
@@ -669,6 +670,23 @@ export const duelDailyRewards = pgTable(
 );
 
 /**
+ * Quêtes du jour d'un profil (docs/adr/0049), une ligne par jour « famille » : la clé primaire fige
+ * le tirage, `chestOpenedAt` garantit un seul coffre du jour. Supprimée avec le profil.
+ */
+export const dailyQuests = pgTable(
+  'daily_quests',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    day: date('day', { mode: 'string' }).notNull(),
+    quests: jsonb('quests').$type<QuestId[]>().notNull(),
+    chestOpenedAt: timestamp('chest_opened_at', { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.day] })],
+);
+
+/**
  * Requêtes idempotentes (achats) : la même clé, rejouée par un double clic ou un réseau qui
  * renvoie la requête, rend la réponse déjà donnée au lieu de recommencer l'opération.
  */
@@ -690,6 +708,7 @@ export const idempotentRequests = pgTable(
 export const ALL_TABLES = [
   'mastery_rewards',
   'subscriptions',
+  'daily_quests',
   'duel_daily_rewards',
   'email_verifications',
   'evaluation_competences',

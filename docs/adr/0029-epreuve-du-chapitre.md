@@ -1,6 +1,6 @@
 # 0029 — Épreuve du chapitre : validation du chapitre, coffre et trophée
 
-- Statut : Remplacée par 0048
+- Statut : Remplacée par 0050
 - Date : 2026-11-22
 - Ticket : #92
 

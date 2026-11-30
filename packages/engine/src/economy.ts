@@ -29,7 +29,7 @@ export const ECONOMY = {
     bossUpgradeChance: 0.25,
   },
   /**
-   * Coffres de maîtrise (docs/adr/0048), chacun donné une seule fois : un par palier et par chapitre,
+   * Coffres de maîtrise (docs/adr/0050), chacun donné une seule fois : un par palier et par chapitre,
    * et un grand coffre, plus riche, par palier et par matière d'une classe. Un chapitre entier vaut
    * à peu près ce que ses notions rapportaient avec les règles précédentes (`economy.test.ts`).
    */
@@ -50,6 +50,15 @@ export const ECONOMY = {
     diamondHero: { chance: 0.25, otherwiseCoins: 10 },
   } satisfies Record<MasteryKind, Record<BossMedal, ChestContent>> & {
     diamondHero: { chance: number; otherwiseCoins: number };
+  },
+  /**
+   * Coffre du jour (docs/adr/0049), une fois par jour quand les quêtes sont faites : des pièces,
+   * un Indice garanti et des objets au hasard.
+   */
+  dailyChest: { rarity: 'rare', coins: 20, randomItems: 1 } as const satisfies {
+    rarity: ChestRarity;
+    coins: number;
+    randomItems: number;
   },
   /** Défis : XP au plus par partie, bonus de fin compris. */
   defiXpCap: 100,

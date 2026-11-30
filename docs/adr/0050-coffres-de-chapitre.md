@@ -1,4 +1,4 @@
-# 0048 — Coffres, coupes et titres de maîtrise ; fin de l'Épreuve du chapitre
+# 0050 — Coffres, coupes et titres de maîtrise ; fin de l'Épreuve du chapitre
 
 - Statut : Acceptée (remplace 0029 ; remplace dans 0044 les coffres de médaille ; complète 0042 et 0043)
 - Date : 2026-11-30
@@ -13,7 +13,9 @@ faisait doublon avec le combat de boss.
 
 Le serveur est le seul à attribuer. Règles pures dans le moteur (`mastery.ts`).
 
-- **Une série ne rapporte que de l'XP** (les défis gardent leurs pièces et leur coffre de record).
+- **Une série ne rapporte que de l'XP** (les défis gardent leurs pièces et leur coffre de record). Les
+  médailles gagnées restent inscrites dans `medal_rewards`, sans coffre : le rendez-vous du jour (ADR 0049) s'en
+  sert. Les défis suivent 0048-defis-verrouilles pour les médailles.
 - **Chapitre** : quand toutes ses notions ont au moins la médaille d'un palier (bronze, argent, or, diamant),
   son coffre est donné, une seule fois. Plusieurs paliers d'un coup : tous les coffres. La **coupe** est le plus
   haut palier gagné.
@@ -27,7 +29,7 @@ Le serveur est le seul à attribuer. Règles pures dans le moteur (`mastery.ts`)
   (`GET /profiles/:id/skills`, faite à chaque connexion). Les coffres pas encore montrés sont rendus une seule
   fois, par le bilan ou par `POST /profiles/:id/mastery-rewards/claim` (écrans de l'Entraînement et Mes progrès).
 - **Épreuve du chapitre retirée** : `epreuve: true` est refusé (400), l'ancienne adresse renvoie au chapitre. Les
-  champs d'API et les tables (`chapter_rewards`, `medal_rewards`) restent (ADR 0004) ; les trophées déjà gagnés
+  champs d'API et la table `chapter_rewards` restent (ADR 0004) ; les trophées déjà gagnés
   s'affichent dans « Anciennes épreuves réussies ».
 
 ## Équilibrage

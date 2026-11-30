@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { openAnswer } from './answer.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { quitFromPause } from './hudChecks.ts';
+import { mockMedals, unmockMedals } from './medals.ts';
 
 test('création d’un profil, hub, thème sombre puis suppression', async ({ page }, info) => {
   const name = `E2E${Date.now() % 100000}`;
@@ -75,26 +76,10 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   for (const gone of ['Révisions du jour', 'Atelier des erreurs', 'Défi du jour', 'Bilan']) {
     await expect(page.getByRole('button', { name: new RegExp(gone) })).toHaveCount(0);
   }
-  // Les défis se jouent sur les notions réussies : les tables sont données « en or » à ce profil neuf.
-  await page.route('**/api/v1/profiles/*/skills', (route) =>
-    route.fulfill({
-      json: [
-        {
-          skillId: 'm5-tables',
-          stage: 1,
-          due: null,
-          attempts: 5,
-          correct: 5,
-          recent: [true],
-          maintained: 0,
-          best: 5,
-          lastPracticed: null,
-        },
-      ],
-    }),
-  );
+  // Les défis se débloquent avec des médailles : maths débloquées pour ce profil neuf.
+  await mockMedals(page);
   await page.reload(); // la progression est gardée en cache
-  await page.getByRole('button', { name: /^Survie/ }).click();
+  await page.getByRole('button', { name: 'Survie', exact: true }).click();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await expect(page.getByText(/Tu perds un cœur et la série repart/)).toBeVisible();
   await page.getByRole('button', { name: /C’est parti|Créer son profil/ }).click();
@@ -104,7 +89,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
 
   // Contre-la-montre : tirage figé (toujours « Calcule 3 × 2. ») et horloge simulée pour ne pas attendre 60 s.
   await page.goto('/hub');
-  await page.getByRole('button', { name: /^Contre-la-montre/ }).click();
+  await page.getByRole('button', { name: 'Contre-la-montre', exact: true }).click();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await expect(page.getByText(/chaque bonne réponse te rend du temps/)).toBeVisible();
   await page.evaluate(() => {
@@ -129,7 +114,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   // Pas encore : −5 s, la série repart.
   await answer('1');
   await expect(page.getByText('−5 s', { exact: true })).toBeVisible();
-  await expect(page.getByRole('status')).toContainText('Oups ! −5 s, la série repart');
+  await expect(page.getByRole('status')).toContainText('Pas encore ! −5 s, la série repart');
   await expect(page.getByRole('timer')).toHaveText(/⏱ [56]\d s/);
   // Fin de partie : l'horloge saute au-delà du temps restant.
   await page.clock.fastForward(70_000);
@@ -137,7 +122,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await page.getByRole('button', { name: /Questions à revoir \(1\)/ }).click();
   await expect(page.getByRole('list', { name: 'Questions à revoir' })).toContainText('Calcule 3 × 2.');
   await expect(page.getByRole('list', { name: 'Questions à revoir' })).toContainText('Bonne réponse : 6');
-  await page.unroute('**/api/v1/profiles/*/skills');
+  await unmockMedals(page);
   await page.goto('/hub');
   // Mode d'abord, matière ensuite.
   await page.getByRole('button', { name: /^Entraînement/ }).click();

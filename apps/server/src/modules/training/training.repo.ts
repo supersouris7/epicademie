@@ -1,8 +1,16 @@
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { toStage, type SkillState } from '@epicademie/engine';
-import type { AnswerSubmit, DefiRecord, ModeId, SkillProgress, SubjectId } from '@epicademie/shared';
+import type { AnswerSubmit, BossMedal, DefiRecord, ModeId, SkillProgress, SubjectId } from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
-import { attempts, chapterRewards, defiRecords, sessions, skillStates, type SkillStateRow } from '../../db/schema.ts';
+import {
+  attempts,
+  chapterRewards,
+  defiRecords,
+  medalRewards,
+  sessions,
+  skillStates,
+  type SkillStateRow,
+} from '../../db/schema.ts';
 import type { DeviceCategory } from '../usage/index.ts';
 
 /** Accès aux parties, réponses et états de répétition espacée. */
@@ -104,6 +112,20 @@ export function trainingRepo(db: Executor) {
         .from(attempts)
         .where(and(eq(attempts.sessionId, sessionId), eq(attempts.attempt, 1)))
         .orderBy(asc(attempts.id));
+    },
+
+    /** Inscrit les médailles d'une notion pas encore notées (clé primaire : une seule fois chacune). */
+    async recordMedals(
+      profileId: string,
+      skillId: string,
+      medals: readonly BossMedal[],
+      sessionId: string,
+    ): Promise<void> {
+      if (medals.length === 0) return;
+      await db
+        .insert(medalRewards)
+        .values(medals.map((medal) => ({ profileId, skillId, medal, sessionId })))
+        .onConflictDoNothing();
     },
 
     async chapterTrophies(profileId: string) {

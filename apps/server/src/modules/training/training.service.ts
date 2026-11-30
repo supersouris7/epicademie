@@ -11,6 +11,8 @@ import {
   applySession,
   coinsForXp,
   trainingXp,
+  acquired,
+  medalsUpTo,
   NO_HINT_ITEM,
   levelFromXp,
   newSkillState,
@@ -66,7 +68,7 @@ import { disabledSkills } from '../pedagogy/index.ts';
  * enregistre. À la fin de la partie : répétition espacée par notion, médailles, XP et coffres, le tout
  * dans UNE transaction (pas de gain partiel en cas d'erreur).
  * Une série ne rapporte que de l'XP : les coffres viennent des paliers de chapitre et de matière
- * (docs/adr/0048, une seule fois chacun) ou d'un record de défi.
+ * (docs/adr/0050, une seule fois chacun) ou d'un record de défi.
  */
 
 export const SESSION_NOT_FOUND = 'Partie introuvable';
@@ -116,24 +118,28 @@ interface SeriesInput {
 
 /**
  * Répétition espacée : met à jour l'état de chaque notion jouée et en résume le bilan.
- * La note d'une série jouée en entier sur la notion fixe sa médaille.
+ * La note d'une série jouée en entier sur la notion fixe sa médaille. Les médailles se gagnent à
+ * l'Entraînement : en défi, la série ne compte que pour une notion déjà acquise avant la partie
+ * (docs/adr/0048-defis-verrouilles.md). `series` : ces notes, par notion.
  */
 async function updateSkills(
   repo: ReturnType<typeof trainingRepo>,
   session: { readonly profileId: string; readonly mode: string; readonly confused: readonly string[] },
   { all, rows, regular, length, day }: SeriesInput,
-): Promise<SessionSkillSummary[]> {
+): Promise<{ skills: SessionSkillSummary[]; series: ReadonlyMap<string, number> }> {
   const bySkill = new Map<string, boolean[]>();
   for (const r of rows) bySkill.set(r.skillId, [...(bySkill.get(r.skillId) ?? []), r.correct]);
   const skills: SessionSkillSummary[] = [];
+  const scores = new Map<string, number>();
   const states = await repo.skillStatesOf(session.profileId, [...bySkill.keys()]);
   for (const [skillId, answers] of bySkill) {
     const before = states.get(skillId) ?? newSkillState(skillId);
     const correct = answers.filter(Boolean).length;
     // Série complète sur cette seule notion : sans aide, Diamant ; au plus 1 question aidée, Or.
     const firsts = regular.filter((r) => r.skillId === skillId);
+    const defi = defiOf(session.mode) !== null;
     const series =
-      firsts.length >= length
+      firsts.length >= length && (!defi || acquired(before))
         ? seriesScore(
             firsts.filter((r) => isSolved(r, all)).length,
             firsts.length,
@@ -145,8 +151,9 @@ async function updateSkills(
       answers,
       reviewSoon: session.confused.includes(skillId),
       series,
-      protectAcquired: defiOf(session.mode) !== null,
+      protectAcquired: defi,
     });
+    if (series !== undefined) scores.set(skillId, series);
     await repo.saveSkillState(session.profileId, after);
     skills.push({
       skillId,
@@ -159,7 +166,7 @@ async function updateSkills(
       due: after.due,
     });
   }
-  return skills;
+  return { skills, series: scores };
 }
 
 /** XP d'une partie : réponses (2es essais compris) et bonus de fin ; plafonnée pour un défi. */
@@ -457,7 +464,11 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
         if (!profile) throw notFound(PROFILE_NOT_FOUND);
         // Répétition espacée : une mise à jour par notion jouée.
         const day = clock.today();
-        const skills = await updateSkills(repo, session, { all, rows, regular, length, day });
+        const { skills, series } = await updateSkills(repo, session, { all, rows, regular, length, day });
+        // Médailles gagnées, notées sans coffre : le rendez-vous du jour les lit.
+        for (const [skillId, score] of series) {
+          await repo.recordMedals(profile.id, skillId, medalsUpTo(score), sessionId);
+        }
         const { earned, ...rewards } = await settleRewards(tx, random, profile, session, {
           rows,
           correct: regularCorrect,

@@ -44,7 +44,7 @@ export const SessionCreateSchema = z.object({
   chapterId: ContentIdSchema,
   /** null = tout le chapitre. */
   skillId: ContentIdSchema.nullable(),
-  /** Épreuve du chapitre, mode retiré (docs/adr/0048) : `true` est refusé. Gardé pour la v1. */
+  /** Épreuve du chapitre, mode retiré (docs/adr/0050) : `true` est refusé. Gardé pour la v1. */
   epreuve: z.boolean().optional(),
   /**
    * Défis : record resté sur l'appareil, point de départ du record tenu par le serveur (il ne

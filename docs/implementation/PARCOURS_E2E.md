@@ -17,6 +17,7 @@ Commande : `pnpm e2e`. Elle est bloquante en CI.
 | 3   | `training.spec.ts` | Série d'entraînement : objet Indice, erreur, 2e essai, explication, leçon, résultats, coffre  |
 | 4   | `training.spec.ts` | Outils : calculatrice, brouillon, tableau de conversion                                       |
 | 17  | `training.spec.ts` | Du menu à la série par le chemin des notions, sans annonce de médaille                        |
+| 18  | `defis.spec.ts`    | Défis : matière verrouillée (cadenas, médailles restantes) puis débloquée                     |
 | 5   | `boss.spec.ts`     | Combat de boss : mobs, riposte, victoire, coffre                                              |
 | 6   | `boss.spec.ts`     | Défaite : 5 secondes pour recommencer, puis l'entraînement                                    |
 | 7   | `multi.spec.ts`    | Plusieurs appareils : présence, message, profil déjà ouvert refusé, arène jusqu'à la victoire |
@@ -25,7 +26,7 @@ Commande : `pnpm e2e`. Elle est bloquante en CI.
 | 12  | `journeys.spec.ts` | Espace parent : enfant listé, abonnement familial                                             |
 | 13  | `journeys.spec.ts` | Adulte : parcours de remise à niveau                                                          |
 | 14  | `journeys.spec.ts` | Anglais : verbes irréguliers jouables                                                         |
-| 18  | `journeys.spec.ts` | Coffres de chapitre à la suite, coupe et chemin de la matière                                 |
+| 19  | `journeys.spec.ts` | Coffres de chapitre à la suite, coupe et chemin de la matière                                 |
 | 15  | `journeys.spec.ts` | Mes progrès : trophées et badges visibles                                                     |
 | 16  | `journeys.spec.ts` | Mise en page : aucun défilement horizontal sur 8 écrans principaux                            |
 

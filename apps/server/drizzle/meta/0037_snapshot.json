@@ -1,5 +1,5 @@
 {
-  "id": "69d9273a-8d18-4d0f-93b0-f62cb179d3cf",
+  "id": "d4600767-c143-4b1c-ab2f-5576344c1896",
   "prevId": "44ff4b4a-bce0-4ae2-a11e-4b5b0faf5e66",
   "version": "7",
   "dialect": "postgresql",
@@ -1133,6 +1133,65 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.daily_quests": {
+      "name": "daily_quests",
+      "schema": "",
+      "columns": {
+        "profile_id": {
+          "name": "profile_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "day": {
+          "name": "day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quests": {
+          "name": "quests",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chest_opened_at": {
+          "name": "chest_opened_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "daily_quests_profile_id_profiles_id_fk": {
+          "name": "daily_quests_profile_id_profiles_id_fk",
+          "tableFrom": "daily_quests",
+          "tableTo": "profiles",
+          "columnsFrom": [
+            "profile_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "daily_quests_profile_id_day_pk": {
+          "name": "daily_quests_profile_id_day_pk",
+          "columns": [
+            "profile_id",
+            "day"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.defi_records": {
       "name": "defi_records",
       "schema": "",
@@ -2084,86 +2143,6 @@
           "value": "\"inventory\".\"count\" between 0 and 9"
         }
       },
-      "isRLSEnabled": false
-    },
-    "public.mastery_rewards": {
-      "name": "mastery_rewards",
-      "schema": "",
-      "columns": {
-        "profile_id": {
-          "name": "profile_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "target": {
-          "name": "target",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "tier": {
-          "name": "tier",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "chest": {
-          "name": "chest",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "obtained_at": {
-          "name": "obtained_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "shown_at": {
-          "name": "shown_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "mastery_rewards_profile_id_profiles_id_fk": {
-          "name": "mastery_rewards_profile_id_profiles_id_fk",
-          "tableFrom": "mastery_rewards",
-          "tableTo": "profiles",
-          "columnsFrom": [
-            "profile_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "mastery_rewards_profile_id_kind_target_tier_pk": {
-          "name": "mastery_rewards_profile_id_kind_target_tier_pk",
-          "columns": [
-            "profile_id",
-            "kind",
-            "target",
-            "tier"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.medal_rewards": {
