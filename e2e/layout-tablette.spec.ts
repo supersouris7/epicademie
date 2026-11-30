@@ -24,7 +24,6 @@ const FAMILY_SCREENS = [
   '/arene',
   '/multi',
   '/amis',
-  '/heros',
   '/shop',
   '/progres',
   '/parametres',

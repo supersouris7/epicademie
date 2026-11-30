@@ -35,13 +35,7 @@ export {
   type PlannedAsset,
 } from './catalog/kinds.ts';
 export { QUESTY_LOOK } from './catalog/questy.ts';
-export {
-  CHARACTERS,
-  type AnimationState,
-  HERO_ANIMS,
-  HERO_EXPRESSIONS,
-  type HeroExpression,
-} from './catalog/heroes.ts';
+export { CHARACTERS, type AnimationState, HERO_ANIMS, type HeroExpression } from './catalog/heroes.ts';
 export { BOSS_FACE, type BossExpression, type PiBotHead, type SorcierPose } from './catalog/bosses.ts';
 export { ARENA_VARIANTS } from './catalog/arenas.ts';
 
