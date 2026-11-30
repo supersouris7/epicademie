@@ -187,7 +187,15 @@ test('Accueil : quêtes et feu de la semaine ; après une série, jour joué cô
   const { id } = (await created.json()) as { id: string };
   const answered = await page.request.post(`/api/v1/sessions/${id}/answers`, {
     headers,
-    data: { skillId: 'm5-tables', level: 1, seed: 1, variant: false, response: '1', durationMs: 4000, attempt: 1 },
+    data: {
+      skillId: 'm5-tables',
+      level: 1,
+      seed: 1,
+      variant: false,
+      response: { kind: 'number', text: '1' },
+      durationMs: 4000,
+      attempt: 1,
+    },
   });
   expect(answered.status()).toBe(200);
   expect((await page.request.post(`/api/v1/sessions/${id}/finish`, { headers })).status()).toBe(200);
