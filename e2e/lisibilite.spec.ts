@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fmt, generate } from '../packages/content/src/index.ts';
 import type { BattleAnswerResult, BattleView } from '../packages/shared/src/index.ts';
+import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { expectSceneUnderHud } from './hudChecks.ts';
 
@@ -231,10 +232,7 @@ test('combat : tir et riposte sous le HUD, énoncé jamais recouvert, boss entie
   const started = page.waitForResponse((r) => r.url().endsWith('/api/v1/battles'));
   await page.goto('/partie/boss/m5-relatifs');
   let view = (await (await started).json()) as BattleView;
-  const pass = page.getByRole('button', { name: 'Passer' });
-  await pass.waitFor({ timeout: 15_000 });
-  await page.waitForTimeout(700); // anti double-toucher
-  await pass.click();
+  await skipDialogue(page);
 
   // Une erreur puis des bonnes réponses, jusqu'à l'arrivée du boss.
   for (let turn = 0; view.mobsDefeated < 4 && turn < 8; turn++) {
@@ -264,7 +262,7 @@ test('combat : tir et riposte sous le HUD, énoncé jamais recouvert, boss entie
   }
   // Arrivée terminée (dernier mot affiché) : le boss tient tout entier dans la scène.
   const arrival = page.getByTestId('boss-arrival');
-  await expect(arrival.getByText('Touche l’écran pour continuer')).toBeVisible({ timeout: 15_000 });
+  await expect(arrival.getByRole('status')).toHaveCount(3, { timeout: 15_000 });
   const stage = arrival.getByRole('img', { name: / contre / });
   await expect
     .poll(() =>
