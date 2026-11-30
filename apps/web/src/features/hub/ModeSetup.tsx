@@ -96,6 +96,11 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
         </ModeNote>
       )}
 
+      {isTraining && (
+        // Entraînement : c'est ici qu'on gagne son équipement (coffres et médailles) : message au-dessus des matières.
+        <ModeNote icon={CHEST_ICON}>Chaque nouvelle médaille t’offre un coffre !</ModeNote>
+      )}
+
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {SUBJECTS.map((s, i) => (
           <motion.li
@@ -158,10 +163,6 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
           </motion.li>
         ))}
       </ul>
-      {isTraining && (
-        // Entraînement : c'est ici qu'on gagne son équipement (coffres et médailles).
-        <ModeNote icon={CHEST_ICON}>Chaque nouvelle médaille t’offre un coffre !</ModeNote>
-      )}
       {toast}
     </PageShell>
   );
