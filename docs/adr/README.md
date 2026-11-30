@@ -56,6 +56,7 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0044](0044-coffres-de-medaille.md)              | Coffres de médaille et Or honnête                                                             | Acceptée            |
 | [0045](0045-clavier-de-l-appareil.md)            | Réponses écrites : clavier de l’appareil et pavé numérique                                    | Essai               |
 | [0046](0046-sensation-de-combat.md)              | Sensation de combat : dégâts, critiques, combo                                                | Acceptée            |
+| [0047](0047-defis-verrouilles.md)                | Défis débloqués par matière                                                                   | Acceptée            |
 
 ## Modèle
 

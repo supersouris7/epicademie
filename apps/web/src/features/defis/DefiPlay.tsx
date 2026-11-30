@@ -3,7 +3,15 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useNavigate, useParams } from 'react-router';
 import { getAnySkill, getChapterOfSkill } from '@epicademie/content';
-import { SUBJECT_IDS, type Profile, type SessionSummary, type SubjectId } from '@epicademie/shared';
+import {
+  SUBJECT_IDS,
+  subjectLabel,
+  playedGrade,
+  type Profile,
+  type SessionSummary,
+  type SubjectId,
+} from '@epicademie/shared';
+import type { DefiAccess } from '@epicademie/engine';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { playSound } from '../../shared/lib/sound.ts';
 import { CriticalLabel } from '../../shared/battle/Strike.tsx';
@@ -25,14 +33,29 @@ import { GameHud } from '../../shared/ui/game/GameHud.tsx';
 import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
 import { ReportButton } from '../../shared/question/ReportButton.tsx';
 import { useDefi, type DefiMiss, type Feedback } from './useDefi.ts';
+import { LockProgress } from './DefiLock.tsx';
+import { lockLabel, lockMessage, trainingPath } from './lockText.ts';
 import { RecapScreen } from '../training/index.ts';
 
 const TITLES: Record<DefiId, string> = { chrono: 'Contre-la-montre', survie: 'Survie' };
-const RULES: Record<DefiId, string> = {
-  chrono:
-    '60 secondes, et chaque bonne réponse te rend du temps : un peu pour une question rapide, jusqu’à +10 s pour un problème long. Pas encore la bonne réponse ? Tu perds 5 s et la série repart. Plus la question est difficile et plus tu réponds vite, plus tu marques de points ; chaque bonne réponse est un coup CRITIQUE, et enchaîner les bonnes réponses fait monter ta flamme COMBO et multiplie tes points (jusqu’à ×5).',
-  survie:
-    '3 cœurs. Pas encore la bonne réponse ? Tu perds un cœur et la série repart. Ça devient plus dur toutes les 5 bonnes réponses. Plus la question est difficile et plus tu réponds vite, plus tu marques de points ; chaque bonne réponse est un coup CRITIQUE, et enchaîner les bonnes réponses fait monter ta flamme COMBO et multiplie tes points (jusqu’à ×5).',
+/** Ce que veulent dire la flamme, le multiplicateur et le critique : une idée par ligne. */
+const SCORING = [
+  'Plus c’est difficile et plus tu réponds vite, plus tu marques.',
+  '🔥 COMBO : tes bonnes réponses d’affilée.',
+  'Points ×m : +1 toutes les 3 d’affilée, jusqu’à ×5.',
+  'Juste et rapide : CRITIQUE !',
+];
+const RULES: Record<DefiId, readonly string[]> = {
+  chrono: [
+    '60 secondes, et chaque bonne réponse te rend du temps (jusqu’à +10 s).',
+    'Pas encore la bonne réponse ? −5 s et la série repart.',
+    ...SCORING,
+  ],
+  survie: [
+    '3 cœurs. Pas encore la bonne réponse ? Tu perds un cœur et la série repart.',
+    'Ça devient plus dur toutes les 5 bonnes réponses.',
+    ...SCORING,
+  ],
 };
 
 const countPoints = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`;
@@ -71,9 +94,9 @@ function useHeartbeat(on: boolean, secondsLeft: number) {
 }
 
 /**
- * Défis (Contre-la-montre, Survie) : questions des chapitres accessibles de sa classe dans la
- * matière déjà réussies (or ou diamant), sans indice ni second essai, enchaînées vite
- * (docs/adr/0026-defis.md). Mode facultatif : rien ne l'exige pour progresser.
+ * Défis (Contre-la-montre, Survie) : questions des notions médaillées de la matière, une fois
+ * celle-ci débloquée (docs/adr/0047-defis-verrouilles.md), sans indice ni second essai, enchaînées
+ * vite. Mode facultatif : rien ne l'exige pour progresser.
  */
 export function DefiPlay({ profile }: { readonly profile: Profile }) {
   const params = useParams();
@@ -91,7 +114,15 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
   if (d.phase === 'intro') {
     return (
       <PageShell title={TITLES[kind]} back={`/jouer/${kind}`}>
-        <Intro kind={kind} best={d.best} available={d.available} loading={d.loading} onStart={() => void d.start()} />
+        <Intro
+          kind={kind}
+          subject={subject}
+          subjectName={subjectLabel(subject, playedGrade(profile.grade))}
+          best={d.best}
+          access={d.access}
+          loading={d.loading}
+          onStart={() => void d.start()}
+        />
         {toast}
       </PageShell>
     );
@@ -233,7 +264,7 @@ const shakes = (reduce: boolean | null, pressure: boolean, flash: Feedback | nul
 /** Retour instantané : points gagnés, ou coût de l'erreur. */
 function FeedbackLine(p: { readonly kind: DefiId; readonly flash: Feedback | null; readonly reduce: boolean | null }) {
   const f = p.flash;
-  const wrong = p.kind === 'survie' ? 'Oups ! −1 cœur, la série repart' : 'Oups ! −5 s, la série repart';
+  const wrong = p.kind === 'survie' ? 'Pas encore ! −1 cœur, la série repart' : 'Pas encore ! −5 s, la série repart';
   return (
     <div className="h-8" aria-live="polite">
       {f && (
@@ -246,7 +277,7 @@ function FeedbackLine(p: { readonly kind: DefiId; readonly flash: Feedback | nul
         >
           {f.correct ? (
             <>
-              <CriticalLabel /> +{f.gained}
+              {f.critical ? <CriticalLabel /> : 'Juste !'} +{f.gained}
               {f.combo > 1 && ` (points ×${f.combo})`}
             </>
           ) : (
@@ -280,17 +311,24 @@ function FlashOverlay({ flash, reduce }: { readonly flash: Feedback | null; read
 
 function Intro(p: {
   readonly kind: DefiId;
+  readonly subject: SubjectId;
+  readonly subjectName: string;
   readonly best: number;
-  readonly available: boolean;
+  readonly access: DefiAccess;
   readonly loading: boolean;
   readonly onStart: () => void;
 }) {
-  const navigate = useNavigate();
   return (
     <>
       <div className="flex items-center gap-3">
-        <Questy mood={p.kind === 'chrono' ? 'wow' : 'cool'} size={100} />
-        <SpeechBubble>{RULES[p.kind]}</SpeechBubble>
+        <Questy mood={p.kind === 'chrono' ? 'wow' : 'cool'} size={80} />
+        <SpeechBubble>
+          <ul className="flex list-none flex-col gap-1.5 text-base leading-snug sm:text-xl">
+            {RULES[p.kind].map((rule) => (
+              <li key={rule}>{rule}</li>
+            ))}
+          </ul>
+        </SpeechBubble>
       </div>
       {p.best > 0 && (
         <p className="cartoon font-display self-center bg-[var(--gold)] px-4 py-2 text-center text-2xl tracking-wide text-[#2a1650]">
@@ -299,22 +337,35 @@ function Intro(p: {
       )}
       {p.loading ? (
         <p>Chargement…</p>
-      ) : p.available ? (
+      ) : p.access.unlocked ? (
         <GameButton size="lg" icon="icons-navigation-play" onClick={p.onStart} className="self-center">
           C’est parti !
         </GameButton>
       ) : (
-        <div className="flex flex-col items-center gap-3 text-center">
-          <p className="font-bold">
-            Les défis se jouent sur les notions que tu as réussies : gagne une médaille d’or ou de diamant à
-            l’Entraînement, puis reviens battre ton record !
-          </p>
-          <GameButton icon="icons-navigation-lesson" onClick={() => void navigate('/jouer/entrainement')}>
-            M’entraîner
-          </GameButton>
-        </div>
+        <Locked subject={p.subject} subjectName={p.subjectName} access={p.access} />
       )}
     </>
+  );
+}
+
+/** Matière pas encore débloquée : progression, ce qu'il reste à gagner et le chemin pour le faire. */
+function Locked(p: { readonly subject: SubjectId; readonly subjectName: string; readonly access: DefiAccess }) {
+  const navigate = useNavigate();
+  return (
+    <div className="flex flex-col items-center gap-3 text-center">
+      <p>
+        <span aria-hidden>
+          <LockProgress medals={p.access.medals} />
+        </span>
+        <span className="sr-only">
+          {p.subjectName} : {lockLabel(p.access.medals)}
+        </span>
+      </p>
+      <p className="font-bold">{lockMessage(p.access.missing, p.subjectName)}</p>
+      <GameButton icon="icons-navigation-lesson" onClick={() => void navigate(trainingPath(p.subject))}>
+        M’entraîner
+      </GameButton>
+    </div>
   );
 }
 

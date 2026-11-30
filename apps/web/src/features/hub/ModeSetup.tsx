@@ -19,7 +19,7 @@ import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
-import { useBestScores } from '../defis/index.ts';
+import { DefiLockDialog, lockLabel, lockMessage, LockProgress, useBestScores, useDefiAccess } from '../defis/index.ts';
 import { ModeBanner, ModeNote } from './ModeBanner.tsx';
 import { CHEST_ICON } from '../../shared/ui/game/ChestReveal.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
@@ -36,6 +36,9 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
   const { data: skills } = useSkills(profile.id);
   const relicOf = useRelicProgress(profile);
   const bestOf = useBestScores(profile);
+  const defis = useDefiAccess(profile.id);
+  // Matière pas encore débloquée dont l'explication est ouverte.
+  const [explain, setExplain] = useState<SubjectId | null>(null);
   // L'Empereur du Savoir se présente en plein écran une fois par jour, à l'entrée du Mode Histoire.
   const [emperor, setEmperor] = useState(() => modeId === 'boss' && emperorDue(profile.id));
   if (!mode) return <Navigate to="/hub" replace />;
@@ -59,8 +62,15 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
   };
   const back = mode.category === 'multi' ? '/multi' : '/hub';
   const playable = ['entrainement', 'boss', 'chrono', 'survie', 'evaluation'].includes(mode.id) && mode.available;
-  const pickSubject = (subject: string, name: string, available: boolean) => {
+  /** Défis : accès d'une matière encore verrouillée (rien pendant le chargement ni hors des défis). */
+  const lockOf = (subject: SubjectId) => {
+    if (!isDefi || defis.loading) return null;
+    const access = defis.accessOf(subject);
+    return access.unlocked ? null : access;
+  };
+  const pickSubject = (subject: SubjectId, name: string, available: boolean) => {
     if (!available || chaptersOf(subject).length === 0) showToast(`${name} arrive bientôt !`);
+    else if (lockOf(subject)) setExplain(subject);
     else if (mode.id === 'chrono' || mode.id === 'survie') void navigate(`/partie/defi/${mode.id}/${subject}`);
     else if (playable) void navigate(`/jouer/${mode.id}/${subject}`);
     else showToast(`${mode.name} arrive bientôt !`);
@@ -102,67 +112,82 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
       )}
 
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        {SUBJECTS.map((s, i) => (
-          <motion.li
-            key={s.id}
-            className="relative"
-            {...onIntent(() => prepare(s.id))}
-            initial={enter ? { scale: 0.8, opacity: 0 } : false}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.05 + i * 0.05, type: 'spring', stiffness: 220, damping: 15 }}
-          >
-            <button
-              type="button"
-              onClick={() => pickSubject(s.id, subjectLabel(s.id, grade), s.available)}
-              aria-label={s.available ? subjectLabel(s.id, grade) : `${s.name}, à venir`}
-              className={`cartoon bevel cartoon-press gloss relative flex min-h-36 w-full flex-col items-center justify-center gap-2 p-4 hover:brightness-110 ${s.available ? '' : 'opacity-60 grayscale'}`}
-              style={{ backgroundColor: `var(--subject-${s.color})` }}
+        {SUBJECTS.map((s, i) => {
+          const lock = s.available ? lockOf(s.id) : null;
+          const label = subjectLabel(s.id, grade);
+          return (
+            <motion.li
+              key={s.id}
+              className="relative"
+              {...onIntent(() => prepare(s.id))}
+              initial={enter ? { scale: 0.8, opacity: 0 } : false}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.05 + i * 0.05, type: 'spring', stiffness: 220, damping: 15 }}
             >
-              {(() => {
-                // Progression de la classe (0 pour une matière à venir) ; la relique se colore avec elle.
-                const p = s.available && chaptersOf(s.id).length > 0 ? progressOf(s.id) : { value: 0, max: 1 };
-                const relic = s.available ? relicOf(s.id) : { won: 0, max: 0 };
-                return (
-                  <>
-                    {/* Relique de la matière : grise, se remplit avec les boss vaincus (tous les modes). */}
-                    <SubjectIcon
-                      subject={s.id}
-                      name={subjectLabel(s.id, grade)}
-                      {...relic}
-                      size={isBoss || isTraining ? 80 : 72}
-                    />
-                    <span className="font-display text-toon text-xl tracking-wide sm:text-2xl">
-                      {subjectLabel(s.id, grade)}
-                    </span>
-                    {isDefi ? (
-                      // Défis : le record à battre plutôt qu'une barre.
-                      <span className="font-display text-toon rounded-full bg-black/25 px-3 py-0.5 text-base">
-                        {(() => {
-                          const best = bestOf(mode.id, s.id);
-                          return best > 0 ? `Record : ${best} pts` : 'Pas encore de record';
-                        })()}
+              <button
+                type="button"
+                onClick={() => pickSubject(s.id, subjectLabel(s.id, grade), s.available)}
+                aria-label={
+                  s.available ? (lock ? `${label} : ${lockLabel(lock.medals)}` : label) : `${s.name}, à venir`
+                }
+                className={`cartoon bevel cartoon-press gloss relative flex min-h-36 w-full flex-col items-center justify-center gap-2 p-4 hover:brightness-110 ${s.available ? '' : 'opacity-60 grayscale'}`}
+                style={{ backgroundColor: `var(--subject-${s.color})` }}
+              >
+                {(() => {
+                  // Progression de la classe (0 pour une matière à venir) ; la relique se colore avec elle.
+                  const p = s.available && chaptersOf(s.id).length > 0 ? progressOf(s.id) : { value: 0, max: 1 };
+                  const relic = s.available ? relicOf(s.id) : { won: 0, max: 0 };
+                  return (
+                    <>
+                      {/* Relique de la matière : grise, se remplit avec les boss vaincus (tous les modes). */}
+                      <SubjectIcon
+                        subject={s.id}
+                        name={subjectLabel(s.id, grade)}
+                        {...relic}
+                        size={isBoss || isTraining ? 80 : 72}
+                      />
+                      <span className="font-display text-toon text-xl tracking-wide sm:text-2xl">
+                        {subjectLabel(s.id, grade)}
                       </span>
-                    ) : (
-                      !isBoss &&
-                      !isEvaluation && (
-                        <ProgressBar
-                          className="w-full"
-                          value={p.value}
-                          max={Math.max(1, p.max)}
-                          color="var(--success)"
-                          label={`Notions acquises en ${s.name}`}
-                          size="sm"
-                        />
-                      )
-                    )}
-                  </>
-                );
-              })()}
-            </button>
-            {!s.available && <SoonBadge />}
-          </motion.li>
-        ))}
+                      {lock ? (
+                        <LockProgress medals={lock.medals} />
+                      ) : isDefi ? (
+                        // Défis : le record à battre plutôt qu'une barre.
+                        <span className="font-display text-toon rounded-full bg-black/25 px-3 py-0.5 text-base">
+                          {(() => {
+                            const best = bestOf(mode.id, s.id);
+                            return best > 0 ? `Record : ${best} pts` : 'Pas encore de record';
+                          })()}
+                        </span>
+                      ) : (
+                        !isBoss &&
+                        !isEvaluation && (
+                          <ProgressBar
+                            className="w-full"
+                            value={p.value}
+                            max={Math.max(1, p.max)}
+                            color="var(--success)"
+                            label={`Notions acquises en ${s.name}`}
+                            size="sm"
+                          />
+                        )
+                      )}
+                    </>
+                  );
+                })()}
+              </button>
+              {!s.available && <SoonBadge />}
+            </motion.li>
+          );
+        })}
       </ul>
+      {explain && (
+        <DefiLockDialog
+          message={lockMessage(defis.accessOf(explain).missing, subjectLabel(explain, grade))}
+          subject={explain}
+          onClose={() => setExplain(null)}
+        />
+      )}
       {toast}
     </PageShell>
   );

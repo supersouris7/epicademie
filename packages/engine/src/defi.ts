@@ -1,9 +1,40 @@
 import type { Level } from '@epicademie/shared';
+import { medal, type SkillState } from './srs.ts';
 
 /**
- * Barème en points des défis (docs/SPEC.md, Défis ; docs/adr/0026-defis.md). Partagé : l'écran
- * l'affiche en direct, le serveur le recalcule pour tenir le record personnel.
+ * Règles des défis partagées. Barème en points (docs/adr/0042-economie-medailles.md) : l'écran
+ * l'affiche en direct, le serveur le recalcule pour tenir le record personnel. Déblocage par matière
+ * (docs/adr/0047-defis-verrouilles.md).
  */
+
+/** Notions médaillées (bronze ou mieux) qu'il faut dans une matière pour y débloquer les défis. */
+export const DEFI_MIN_MEDALS = 5;
+
+/** Accès d'un joueur aux défis d'une matière. */
+export interface DefiAccess {
+  /** Notions où tirer les questions : médaillées et jouables. */
+  readonly skillIds: readonly string[];
+  readonly medals: number;
+  /** Médailles qu'il reste à gagner (0 : débloqué). */
+  readonly missing: number;
+  readonly unlocked: boolean;
+}
+
+/**
+ * Déblocage des défis d'une matière : au moins `DEFI_MIN_MEDALS` notions médaillées, toutes classes
+ * confondues. `subjectSkillIds` : les notions de la matière que le joueur peut ouvrir (filtrées par
+ * l'appelant) ; une notion désactivée (`disabled`) ne compte pas et n'est pas tirée.
+ */
+export function defiAccess(
+  subjectSkillIds: readonly string[],
+  progress: readonly Pick<SkillState, 'skillId' | 'best'>[],
+  disabled?: ReadonlySet<string>,
+): DefiAccess {
+  const medalled = new Set(progress.filter((s) => medal(s) !== 'aucune').map((s) => s.skillId));
+  const skillIds = [...new Set(subjectSkillIds)].filter((id) => medalled.has(id) && !disabled?.has(id));
+  const missing = Math.max(0, DEFI_MIN_MEDALS - skillIds.length);
+  return { skillIds, medals: skillIds.length, missing, unlocked: missing === 0 };
+}
 
 /** Points de base selon le niveau de la question. */
 export const BASE_BY_LEVEL: Readonly<Record<Level, number>> = { 1: 10, 2: 20, 3: 30, 4: 40, 5: 50 };
@@ -63,6 +94,9 @@ export function defiSpeedBonus(durationMs: number, referenceS: number): number {
   const t = (slow - durationMs) / (slow - fast);
   return Math.round(SPEED_BONUS_MAX * Math.min(1, Math.max(0, t)));
 }
+
+/** Coup critique d'un défi : réponse juste assez rapide pour rapporter un bonus de rapidité. */
+export const isDefiCritical = (durationMs: number, referenceS: number) => defiSpeedBonus(durationMs, referenceS) > 0;
 
 /** Points d'une bonne réponse : (base + rapidité) × multiplicateur de la série (qui compte cette réponse). */
 export function pointsFor(

@@ -1,12 +1,26 @@
+import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useNavigate } from 'react-router';
-import { getMode, gradeInfo, HERO_NAMES, MODE_CATEGORIES, MODES, type ModeId, type Profile } from '@epicademie/shared';
+import {
+  getMode,
+  gradeInfo,
+  HERO_NAMES,
+  MODE_CATEGORIES,
+  MODES,
+  playedGrade,
+  subjectLabel,
+  SUBJECTS,
+  type ModeId,
+  type Profile,
+} from '@epicademie/shared';
+import { closestSubject, DefiLockDialog, lockLabel, lockMessage, LockProgress, useDefiAccess } from '../defis/index.ts';
 import { comingSoon } from '../../shared/lib/comingSoon.ts';
 import { ModeTile } from '../../shared/ui/ModeTile.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { CharacterSprite } from '../../shared/ui/game/CharacterSprite.tsx';
 import { useEntrance } from '../../shared/lib/entrance.ts';
+import { DEFI_MIN_MEDALS } from '@epicademie/engine';
 
 /** Les deux grands modes jouables, chacun sa couleur. */
 const MAIN_MODES: readonly { id: ModeId; color: string }[] = [
@@ -17,10 +31,31 @@ const MAIN_MODES: readonly { id: ModeId; color: string }[] = [
 /** Écran des modes qui n'ouvrent pas l'écran générique de choix de matière. */
 const ROUTES: Partial<Record<ModeId, string>> = { arene: '/arene' };
 
+/**
+ * Défis de l'accueil : verrouillés tant qu'aucune matière n'est débloquée. L'explication porte sur
+ * la matière la plus avancée.
+ */
+function useHubDefiLock(profile: Profile) {
+  const { loading, accessOf } = useDefiAccess(profile.id);
+  const locked = !loading && SUBJECTS.every((s) => !s.available || !accessOf(s.id).unlocked);
+  const closest = closestSubject(accessOf);
+  const access = closest && accessOf(closest);
+  const name = closest && subjectLabel(closest, playedGrade(profile.grade));
+  return {
+    locked,
+    closest,
+    medals: access ? access.medals : 0,
+    message: lockMessage(access ? access.missing : DEFI_MIN_MEDALS, name),
+  };
+}
+
 /** Accueil : le héros en pied à côté des deux grands modes, puis les Défis et « En famille » en dessous. */
 export function Hub({ profile }: { readonly profile: Profile }) {
   const enter = useEntrance();
   const navigate = useNavigate();
+  const { locked, closest, medals, message } = useHubDefiLock(profile);
+  const [explain, setExplain] = useState(false);
+  const isLocked = (id: ModeId) => locked && (id === 'chrono' || id === 'survie');
 
   return (
     <PageShell nav={profile}>
@@ -99,12 +134,20 @@ export function Hub({ profile }: { readonly profile: Profile }) {
                 key={mode.id}
                 mode={mode}
                 index={i}
-                onClick={() => void navigate(ROUTES[mode.id] ?? `/jouer/${mode.id}`)}
+                lock={
+                  isLocked(mode.id)
+                    ? { label: lockLabel(medals), content: <LockProgress medals={medals} /> }
+                    : undefined
+                }
+                onClick={() =>
+                  isLocked(mode.id) ? setExplain(true) : void navigate(ROUTES[mode.id] ?? `/jouer/${mode.id}`)
+                }
               />
             ))}
           </ul>
         </section>
       ))}
+      {explain && <DefiLockDialog message={message} subject={closest} onClose={() => setExplain(false)} />}
     </PageShell>
   );
 }
