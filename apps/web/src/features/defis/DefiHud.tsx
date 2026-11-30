@@ -46,7 +46,7 @@ interface DefiHudProps {
  * HUD des défis, même langage que le HUD de combat (cadre, portrait, jauge segmentée) :
  * Survie = les cœurs sont la barre de vie ; Contre-la-montre = le temps restant est la jauge
  * (elle se vide, la traînée blanche marque les gains et pertes de temps).
- * Points et chrono en haut (place des boutons de la partie à droite), jauge en dessous ; sur
+ * Points et chrono en haut, jauge en dessous ; sur
  * téléphone la jauge prend toute la largeur et le détail passe sous les points.
  */
 export function DefiHud(p: DefiHudProps) {
@@ -61,7 +61,7 @@ export function DefiHud(p: DefiHudProps) {
           <HeroFace hero={p.hero} expression={p.expression} size={52} />
         </HudPortrait>
       </div>
-      <div className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-2 pr-14 sm:gap-x-3">
+      <div className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-2 sm:gap-x-3">
         <span className="font-display text-toon hidden truncate text-base tracking-wide sm:inline">
           {HERO_NAMES[p.hero]}
         </span>

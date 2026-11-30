@@ -19,7 +19,9 @@ import { useToast } from '../../shared/ui/Toast.tsx';
 import { ChestReveal } from '../../shared/ui/game/ChestReveal.tsx';
 import { comboOf, DEFI_CHEST_HINT, PRESSURE_S, type DefiId } from './rules.ts';
 import { DefiHud } from './DefiHud.tsx';
-import { GameControls } from '../../shared/ui/game/GameControls.tsx';
+import { GameHud } from '../../shared/ui/game/GameHud.tsx';
+import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
+import { ReportButton } from '../../shared/question/ReportButton.tsx';
 import { useDefi, type DefiMiss, type Feedback } from './useDefi.ts';
 import { RecapScreen } from '../training/index.ts';
 
@@ -82,7 +84,7 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
   const reduce = useReducedMotion();
   const points = useCountUp(d.score.points, reduce);
   const pressure = d.phase === 'playing' && kind === 'chrono' && d.secondsLeft <= PRESSURE_S;
-  useHeartbeat(pressure, d.secondsLeft);
+  useHeartbeat(pressure && !d.paused, d.secondsLeft);
 
   if (d.phase === 'intro') {
     return (
@@ -108,17 +110,12 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
   const urgent = pressure || (kind === 'survie' && d.score.hearts === 1);
   const combo = comboOf(d.score.streak);
   const expression = heroExpression(kind, d, urgent);
-  const shake = shakes(reduce, pressure, d.flash);
+  const shake = !d.paused && shakes(reduce, pressure, d.flash);
   return (
-    <>
-      {/* Hors du conteneur secoué : les boutons ne bougent pas. */}
-      <GameControls onQuit={d.stop} />
-      <motion.div
-        animate={shake ? { x: [0, -2, 2, -1, 1, 0] } : { x: 0 }}
-        transition={shake ? { duration: pressure ? 0.5 : 0.3, repeat: pressure ? Infinity : 0 } : { duration: 0 }}
-        className="mx-auto flex h-dvh max-w-6xl flex-col gap-2 px-3 py-3 sm:px-4"
-      >
-        <FlashOverlay flash={d.flash} reduce={reduce} />
+    <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-2 px-3 py-3 sm:px-4">
+      <FlashOverlay flash={d.flash} reduce={reduce} />
+      {/* Hors du conteneur secoué : le HUD ne bouge pas. */}
+      <DefiPausableHud game={d}>
         <DefiHud
           kind={kind}
           hero={profile.hero}
@@ -135,6 +132,13 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
           flash={d.flash}
           reduce={reduce}
         />
+      </DefiPausableHud>
+      <motion.div
+        animate={shake ? { x: [0, -2, 2, -1, 1, 0] } : { x: 0 }}
+        transition={shake ? { duration: pressure ? 0.5 : 0.3, repeat: pressure ? Infinity : 0 } : { duration: 0 }}
+        // En pause, la question est masquée : le temps figé ne sert pas à chercher la réponse.
+        className={`flex min-h-0 flex-1 flex-col gap-2 ${d.paused ? 'invisible' : ''}`}
+      >
         <FeedbackLine kind={kind} flash={d.flash} reduce={reduce} />
         {d.question && (
           <motion.main
@@ -163,8 +167,41 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
             </section>
           </motion.main>
         )}
-        {toast}
       </motion.div>
+      {toast}
+    </div>
+  );
+}
+
+/** HUD du défi avec son menu Pause : le temps est figé tant qu'une fenêtre est ouverte. */
+function DefiPausableHud({
+  game,
+  children,
+}: {
+  readonly game: ReturnType<typeof useDefi>;
+  readonly children: React.ReactNode;
+}) {
+  const [menu, setMenu] = useState(false);
+  const pause = (on: boolean) => {
+    setMenu(on);
+    game.setPaused(on);
+  };
+  return (
+    <>
+      <GameHud
+        onPause={() => pause(true)}
+        report={game.question && <ReportButton question={game.question} onOpenChange={game.setPaused} />}
+      >
+        {children}
+      </GameHud>
+      {menu && (
+        <PauseMenu
+          message="Le temps est arrêté pendant la pause. Si tu quittes, le défi s’arrête là : tes points sont comptés."
+          quit="Quitter le défi"
+          onQuit={game.stop}
+          onResume={() => pause(false)}
+        />
+      )}
     </>
   );
 }

@@ -6,6 +6,7 @@ import { makeProfile } from '../../testing/fakeApi.ts';
 import { sockets } from '../../testing/fakeSocket.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
 import * as sound from '../../shared/lib/sound.ts';
+import { passDelay } from '../../testing/passDelay.ts';
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
@@ -63,7 +64,8 @@ describe('arène', () => {
     expect(emitted('arena:create')).toHaveLength(1);
 
     serverSays('arena', arena());
-    expect(await screen.findByRole('button', { name: 'Quitter' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Quitter le salon' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Lancer le combat' }));
     expect(emitted('arena:start')).toHaveLength(1);
   });
@@ -169,6 +171,7 @@ describe('arène', () => {
       arena({
         phase: 'playing',
         turnId: tom.id,
+        question: { skillId: 'm5-relatifs-comparer', level: 1, seed: 3 },
         players: [
           { id: me.id, name: me.name, hero: me.hero, hearts, ready: true },
           { id: tom.id, name: tom.name, hero: tom.hero, hearts: 3, ready: true },
@@ -182,8 +185,17 @@ describe('arène', () => {
     expect(play).toHaveBeenCalledExactlyOnceWith('hurt');
     expect(container.querySelector('[data-alert-symbol]')).not.toBeNull();
 
-    await user.click(screen.getByRole('button', { name: 'Quitter' }));
+    await user.click(screen.getByRole('button', { name: 'Signaler cette question' }));
+    const report = screen.getByRole('dialog', { name: 'Signaler cette question' });
+    expect(report).toHaveTextContent('Le duel continue pendant que tu écris');
+    await user.click(within(report).getByRole('button', { name: 'Annuler' }));
+
+    expect(screen.queryByRole('button', { name: 'Quitter' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(screen.getByRole('alertdialog', { name: 'Pause' })).toHaveTextContent('Le duel continue');
+    await user.click(screen.getByRole('button', { name: 'Quitter le duel' }));
     expect(emitted('arena:leave')).toHaveLength(0);
+    await passDelay();
     await user.click(screen.getByRole('button', { name: 'Quitter le duel' }));
     expect(emitted('arena:leave')).toHaveLength(1);
     play.mockRestore();

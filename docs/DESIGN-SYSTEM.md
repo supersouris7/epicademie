@@ -89,9 +89,14 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 
 ### HUD et écrans de jeu
 
-- `GameControls` : seul composant des boutons « Pause » et « Quitter », en icônes (libellé accessible,
-  44 px), en haut à droite de la zone de jeu dans tous les modes ; « Pause » seulement quand le mode
-  peut se mettre en pause. La première ligne de l'écran réserve la place (`pr-14` ou `pr-28`).
+- `GameHud` : HUD commun à tous les modes, toujours en haut de l'écran. Contenu propre au mode, puis
+  une dernière ligne : équipements en bas à gauche, signalement et « Pause » en bas à droite
+  (`HudButton` : pastille discrète de 32 px, cible de 44 px). Aucun bouton « Quitter » à l'écran.
+- `PauseMenu` : reprendre, recommencer (si le mode le permet) ou quitter, toujours avec confirmation.
+  « Reprendre » a le focus à l'ouverture ; la confirmation ignore les touchers des premiers instants.
+  La pause fige le temps des défis (question masquée) ; un duel, lui, continue (le menu et la
+  fenêtre de signalement le disent).
+- Répliques de combat (`QuipRow`) : sous le HUD, jamais sur ses boutons ni sur les équipements.
 - Barres (`HudBar`) : jamais de texte ; une alerte (dernière vie, temps qui presse) ajoute
   `AlertSymbol` à la couleur.
 - Menu principal : icônes seules sur téléphone ; une seconde ligne seulement quand la place manque.

@@ -12,10 +12,12 @@ import { Figure } from '../../shared/question/figures/Figure.tsx';
 import { MathText } from '../../shared/question/MathText.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
 import { DOCK_HEIGHT } from '../../shared/question/tools.ts';
-import { ConfirmDialog } from '../../shared/ui/ConfirmDialog.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { HUD_FRAME, HudBar, HudPortrait } from '../../shared/ui/game/Hud.tsx';
-import { GameControls } from '../../shared/ui/game/GameControls.tsx';
+import { GameHud } from '../../shared/ui/game/GameHud.tsx';
+import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
+import { ReportButton } from '../../shared/question/ReportButton.tsx';
+import { useGameClock } from '../../shared/lib/gameClock.ts';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
@@ -57,7 +59,9 @@ export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
   const [progress, setProgress] = useState({ index: 1, planned: 1 });
   const [answered, setAnswered] = useState(0);
   const [sending, setSending] = useState(false);
-  const [confirmQuit, setConfirmQuit] = useState(false);
+  const [menu, setMenu] = useState(false);
+  // Le temps de réponse ne compte pas les pauses.
+  const { now, setPaused } = useGameClock();
   const shownAt = useRef(0);
   const closing = useRef(false);
 
@@ -93,14 +97,14 @@ export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
       const n = await nextQuestion(id);
       if (!n.done) {
         setProgress({ index: n.question.index, planned: n.question.planned });
-        shownAt.current = performance.now();
+        shownAt.current = now();
         setPhase({ step: 'question', question: n.question });
       } else if (n.canExploreAdvanced) setPhase({ step: 'bonus' });
       else await finish();
     } catch (e) {
       fail(e);
     }
-  }, [id, finish, fail]);
+  }, [id, finish, fail, now]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- chargement de la question en attente au montage
@@ -122,7 +126,7 @@ export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
         level: current.level,
         seed: current.seed,
         response,
-        durationMs: Math.min(3_600_000, Math.round(performance.now() - shownAt.current)),
+        durationMs: Math.min(3_600_000, Math.round(now() - shownAt.current)),
       });
       if (r.invalid) {
         showToast('Écris un nombre valide (ex. 3,5 ou −2).');
@@ -144,13 +148,23 @@ export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
 
   return (
     <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-2 px-3 py-3 sm:px-4">
-      <GameControls onQuit={() => setConfirmQuit(true)} />
-      <PlayHeader
-        hero={profile.hero}
-        index={progress.index}
-        total={progress.planned}
-        domain={current?.domain ?? null}
-      />
+      <GameHud
+        onPause={() => {
+          setMenu(true);
+          setPaused(true);
+        }}
+        // Les notions de CE2 ne se signalent pas question par question (inconnues du serveur).
+        report={
+          generated && getAnySkill(generated.skillId) && <ReportButton question={generated} onOpenChange={setPaused} />
+        }
+      >
+        <PlayHeader
+          hero={profile.hero}
+          index={progress.index}
+          total={progress.planned}
+          domain={current?.domain ?? null}
+        />
+      </GameHud>
       {phase.step === 'loading' && <BlockSkeleton />}
       {phase.step === 'closing' && (
         <div className="flex items-center gap-3" role="status">
@@ -228,14 +242,15 @@ export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
           </section>
         </motion.main>
       )}
-      {confirmQuit && (
-        <ConfirmDialog
-          title="Quitter l’épreuve ?"
+      {menu && (
+        <PauseMenu
           message="Ton épreuve est gardée : tu pourras la reprendre depuis l’Arène d’évaluation."
-          confirm="Quitter"
-          cancel="Continuer"
-          onConfirm={() => void navigate('/hub', { replace: true })}
-          onCancel={() => setConfirmQuit(false)}
+          quit="Quitter l’épreuve"
+          onQuit={() => void navigate('/hub', { replace: true })}
+          onResume={() => {
+            setMenu(false);
+            setPaused(false);
+          }}
         />
       )}
       {toast}
@@ -259,7 +274,7 @@ function PlayHeader(p: {
   const bossSrc = assetSrc(bossHeadId(bossOfSubject('maths').id, 'menace'));
   return (
     <header
-      className={`${HUD_FRAME} flex shrink-0 items-center gap-2 py-1.5 pr-14 pl-2 sm:gap-3 sm:pl-3`}
+      className={`${HUD_FRAME} flex shrink-0 items-center gap-2 px-2 py-1.5 sm:gap-3 sm:px-3`}
       aria-label="Épreuve des Origines"
     >
       <HudPortrait side="left">
