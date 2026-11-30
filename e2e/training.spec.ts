@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openAnswer } from './answer.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { quitFromPause } from './hudChecks.ts';
 
@@ -40,6 +41,8 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await expect(page.getByRole('button', { name: 'Utiliser un Indice, il t’en reste 5' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Explique-moi' })).toHaveCount(0);
   const wrong = async () => {
+    await expect(page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ })).toBeVisible();
+    await openAnswer(page);
     await page.getByRole('button', { name: 'Moins' }).click();
     await page.getByRole('button', { name: '1', exact: true }).click();
     await page.getByRole('button', { name: 'OK' }).click();
@@ -74,8 +77,8 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   });
 
   // On répond « −1 » (toujours faux) jusqu'à la fin de la série : 5 questions + 3 variantes au plus.
-  // Touche de validation : « OK », ou « ? » tant que rien n'est saisi.
-  const ok = page.getByRole('button', { name: /^(OK|Je ne sais pas : un indice)$/ });
+  // Question en attente : la touche « OK », ou le champ de réponse replié (téléphone).
+  const ok = page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ });
   const next = page.getByRole('button', { name: /^Suivant|^Continuer$|^Oui, j’essaie$/ });
   const end = page.getByText(/On s’accroche/);
   for (let i = 0; i < 80; i++) {
@@ -120,7 +123,8 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await expect(page.getByRole('button', { name: /Tables de multiplication/ })).toContainText('À renforcer');
 });
 
-test('outils : calculatrice, brouillon, tableau de conversion', async ({ page }) => {
+test('outils : calculatrice, brouillon, tableau de conversion', async ({ page }, info) => {
+  const phone = info.project.name === 'smartphone';
   test.setTimeout(60_000); // inscription, profil et trois outils : dépassait 30 s sur machine chargée
   await signupFamily(page);
   await page.getByPlaceholder('Ex. Léa').fill(`Outil${Date.now() % 10000}`);
@@ -140,9 +144,11 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
   for (const k of ['Pi', '×', '2', '5', '=']) await panel.getByRole('button', { name: k, exact: true }).click();
   await expect(panel).toContainText('78,539816');
   await page.getByRole('button', { name: 'Envoyer 78,539816 dans ma réponse' }).click();
-  await expect(page.getByRole('tab', { name: 'Répondre' })).toHaveAttribute('aria-selected', 'true');
+  // La calculatrice se referme : le pavé revient (sur téléphone, replié sur son champ).
+  await expect(page.getByRole('tab', { name: 'Répondre' })).toHaveAttribute('aria-selected', String(!phone));
   await expect(page.getByLabel('Ta réponse')).toHaveText('78,539816');
-  await expect(page.getByRole('button', { name: /^(OK|Je ne sais pas : un indice)$/ })).toBeVisible();
+  await openAnswer(page);
+  await expect(page.getByRole('button', { name: 'OK' })).toBeVisible();
 
   // Brouillon : on dessine, on change d'onglet, le dessin est conservé.
   await page.getByRole('tab', { name: 'Brouillon' }).click();

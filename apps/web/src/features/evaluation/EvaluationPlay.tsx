@@ -1,3 +1,4 @@
+import { StatementPanel } from '../../shared/question/StatementPanel.tsx';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
@@ -9,7 +10,6 @@ import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { assetSrc } from '../../design/assets.ts';
 import { bossHeadId, bossOfSubject } from '../../design/bosses.ts';
 import { Figure } from '../../shared/question/figures/Figure.tsx';
-import { MathText } from '../../shared/question/MathText.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
 import { dockSize, statementSize } from '../../shared/question/tools.ts';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
@@ -216,20 +216,22 @@ export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
           initial={reduce ? false : { x: 24, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={{ duration: 0.15 }}
-          className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] flex min-h-0 flex-1 flex-col gap-3"
+          className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,23.75rem)] xl:side:grid-cols-[minmax(0,1fr)_minmax(26.25rem,32.5rem)] flex min-h-0 flex-1 flex-col gap-3"
         >
-          <section
-            className={`flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto [&>*]:shrink-0 ${statementSize(generated)}`}
+          <StatementPanel
+            question={generated}
+            className={statementSize(generated)}
+            head={
+              <p className="text-muted font-bold" aria-live="polite">
+                {ENCOURAGEMENTS[answered % ENCOURAGEMENTS.length]}
+              </p>
+            }
           >
-            <p className="text-muted font-bold" aria-live="polite">
-              {ENCOURAGEMENTS[answered % ENCOURAGEMENTS.length]}
-            </p>
-            <h1 className="text-2xl leading-snug font-bold sm:text-3xl">
-              <MathText text={generated.prompt} terms />
-            </h1>
             {generated.figure && <Figure figure={generated.figure} maxHeight="var(--figure-max)" />}
-          </section>
-          <section className={`side:h-[min(100%,520px)]! side:self-center flex ${dockSize()} min-h-0 min-w-0 flex-col`}>
+          </StatementPanel>
+          <section
+            className={`side:h-[min(100%,32.5rem)]! side:self-center flex ${dockSize()} min-h-0 min-w-0 flex-col`}
+          >
             <QuestionTools
               key={`${current.skillId}-${current.seed}`}
               question={generated}

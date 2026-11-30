@@ -38,7 +38,7 @@ const askedQuestion = (battle: BattleView | null, question: Question | null) =>
 
 /**
  * Écran d'un combat : enchaîne entrée en scène, questions (bandeau + énoncé, ou scène d'action
- * en grand), arrivée et rage du boss, puis bilan. Le déroulé est dans `useBattle` (minuteurs,
+ * sous le bandeau), arrivée et rage du boss, puis bilan. Le déroulé est dans `useBattle` (minuteurs,
  * serveur) et `battle/state.ts` (mise en scène) ; ce composant ne fait qu'afficher.
  */
 function Battle({ profile, chapter }: { readonly profile: Profile; readonly chapter: Chapter }) {
@@ -88,10 +88,10 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
         onPause={() => setPaused(true)}
         onUseItem={act.spendItem}
       />
-      {s.rage && (
+      {/* Sous le HUD : scènes et questions se partagent la même zone, jamais l'une sur l'autre. */}
+      {s.rage ? (
         <RageScene bossId={boss.id} name={boss.name} stage={s.rage} lines={s.rageLines} onNext={act.nextRage} />
-      )}
-      {staging ? (
+      ) : staging ? (
         // Entrée en scène ou arrivée du boss : en grand, personnages entiers.
         <BattleIntro
           hero={profile.hero}
@@ -107,9 +107,7 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
           arrivalLines={s.arrivalLines}
           onContinue={act.continueIntro}
         />
-      ) : null}
-
-      {staging ? null : s.scene ? (
+      ) : s.scene ? (
         <ActionScene {...stage} />
       ) : asked ? (
         <BattleQuestion

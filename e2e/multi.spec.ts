@@ -1,8 +1,9 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { fmt, generate } from '../packages/content/src/index.ts';
 import type { ArenaView } from '../packages/shared/src/index.ts';
+import { openAnswer } from './answer.ts';
 import { createFirstProfile, loginFamily, signupFamily } from './family.ts';
-import { expectHud } from './hudChecks.ts';
+import { expectHud, hiddenStatement } from './hudChecks.ts';
 
 /** Un appareil de la famille : le 1er crée le compte, les suivants s'y connectent. */
 async function newPlayer(browser: Browser, name: string, family: { email?: string }): Promise<Page> {
@@ -73,10 +74,13 @@ test('Plusieurs joueurs : connectés, message, profil déjà ouvert refusé, ar�
     const page = leaTurn ? lea : tom;
     if (!leaTurn && (await tom.getByText('À toi de jouer !').count()) === 0) continue;
     const turn = v.turn;
+    // L'énoncé de celui qui joue reste entier à l'écran, sans rien par-dessus.
+    await expect.poll(() => hiddenStatement(page)).toBe('');
     if (q.answer.kind === 'choice') {
       const idx = leaTurn ? q.answer.correct : q.answer.correct === 0 ? 1 : 0;
       await page.getByRole('tabpanel').getByRole('button').nth(idx).click();
     } else if (q.answer.kind === 'number') {
+      await openAnswer(page);
       await page.keyboard.type(leaTurn ? fmt(q.answer.value).replace('−', '-') : '987654');
       await page.keyboard.press('Enter');
     } else throw new Error(q.answer.kind);

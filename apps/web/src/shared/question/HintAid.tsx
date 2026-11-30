@@ -104,7 +104,7 @@ export function HintBubble({
           <button
             type="button"
             onClick={onClose}
-            className="cartoon cartoon-press bg-accent text-toon font-display min-h-11 px-4 text-base"
+            className="cartoon cartoon-press bg-accent font-display min-h-11 px-4 text-base text-white"
           >
             Fermer
           </button>

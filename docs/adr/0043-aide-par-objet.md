@@ -13,9 +13,10 @@
   rang : un rang déjà pris est rendu sans rien consommer. `sessions.hints` contient une entrée par objet consommé.
 - Aucune XP retirée : une réponse aidée rapporte l'XP normale. La médaille (au plus 1 question aidée pour l'Or,
   aucune pour le Diamant) ne change pas.
-- À l'écran : un bouton (objet + quantité) dans la barre d'outils, sans confirmation ; bulle de Questy sur la zone
-  de réponse, jamais dans le bloc de l'énoncé, rouvrable sans frais. La correction d'une 1re erreur (ce qui cloche,
-  indice, 2e essai) reste gratuite et s'affiche dans la même bulle.
+- À l'écran : l'objet Indice (et sa quantité) est dans les équipements du HUD, sans confirmation (Mode Histoire :
+  emplacement équipé, qui reste à toucher pour relire l'indice) ; bulle de Questy sur la zone de réponse, jamais dans
+  le bloc de l'énoncé, rouvrable sans frais. Le « ? » du bouton OK ne donne pas d'indice (ticket de pilotage 154).
+  La correction d'une 1re erreur (ce qui cloche, indice, 2e essai) reste gratuite et s'affiche dans la même bulle.
 - Kit de départ de 5 Indices : à la création d'un profil, et par la migration 0034 pour les profils existants
   (ajout au stock, plafonné à 9).
 - Épreuve du chapitre, défis, duels, évaluation : aucune aide.

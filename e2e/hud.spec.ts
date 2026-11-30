@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { generate } from '../packages/content/src/index.ts';
 import type { BattleView } from '../packages/shared/src/index.ts';
+import { openAnswer } from './answer.ts';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
-import { expectHud, expectQuipsUnderHud, quitFromPause } from './hudChecks.ts';
+import { expectHud, expectSceneUnderHud, quitFromPause } from './hudChecks.ts';
 
 /**
  * HUD sur tous les appareils : mêmes règles dans chaque mode (voir `hudChecks.ts`), menu
@@ -23,7 +24,9 @@ test('HUD commun : entraînement, combat, défis, épreuve', async ({ page }) =>
   await newPlayer(page);
 
   await page.goto('/partie/entrainement/m5-calcul/m5-tables');
-  await expectHud(page);
+  // L'objet Indice du sac est dans les équipements du HUD.
+  await expect(page.locator('[data-hud]').getByLabel('Objets équipés')).toBeVisible();
+  await expectHud(page, { equipment: true });
   await quitFromPause(page, 'Quitter la série');
   await expect(page).toHaveURL(/\/hub$/);
 
@@ -36,15 +39,16 @@ test('HUD commun : entraînement, combat, défis, épreuve', async ({ page }) =>
   await skipDialogue(page);
   await expect(page.locator('main[data-turn]')).toBeVisible({ timeout: 10_000 });
   await expectHud(page, { equipment: true });
-  // Après un coup (juste ou faux), les répliques restent sous le HUD.
+  // Pendant un coup (juste ou faux), la scène et ses répliques restent sous le HUD.
   const asked = ((await (await started).json()) as BattleView).question!;
   if (generate(asked.skillId, asked.level, asked.seed).answer.kind === 'choice') {
     await page.locator('main[data-turn]').getByRole('tabpanel').getByRole('button').first().click();
   } else {
+    await openAnswer(page);
     await page.keyboard.type('987654');
     await page.keyboard.press('Enter');
   }
-  await expectQuipsUnderHud(page);
+  await expectSceneUnderHud(page);
 
   // Les défis se jouent sur les notions réussies : les tables sont données « en or » à ce profil neuf.
   await page.route('**/api/v1/profiles/*/skills', (route) =>
