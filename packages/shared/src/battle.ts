@@ -24,6 +24,13 @@ export type BattleQuestion = z.infer<typeof BattleQuestionSchema>;
 
 const int = z.number().int().nonnegative();
 
+/** Bonnes réponses d'affilée à partir desquelles la flamme de combo s'affiche (tous les modes de combat). */
+export const COMBO_SHOWN_FROM = 2;
+
+/** Coup porté par une bonne réponse : dégâts (= XP), critique, et réussites d'affilée (celle-ci comprise). */
+export const StrikeSchema = z.object({ damage: int, critical: z.boolean(), combo: int });
+export type Strike = z.infer<typeof StrikeSchema>;
+
 /** Ce que voit le joueur (l'état complet vit sur le serveur). */
 export const BattleViewSchema = z.object({
   id: z.uuid(),
@@ -43,6 +50,8 @@ export const BattleViewSchema = z.object({
   hintsAsked: int,
   weakAttack: z.boolean(),
   itemsUsed: int,
+  /** Bonnes réponses d'affilée (0 après une erreur). */
+  combo: int,
   /** Objets équipés encore disponibles dans ce combat (3 emplacements au plus). */
   equipped: z.array(ItemIdSchema).readonly(),
   question: BattleQuestionSchema.nullable(),
@@ -88,6 +97,8 @@ export const BattleAnswerResultSchema = z.object({
   correct: z.boolean(),
   invalid: z.boolean(),
   outcome: z.enum(BATTLE_OUTCOMES).nullable(),
+  /** Coup porté (null : erreur ou réponse illisible). */
+  strike: StrikeSchema.nullable(),
   battle: BattleViewSchema,
 });
 export type BattleAnswerResult = z.infer<typeof BattleAnswerResultSchema>;
@@ -98,6 +109,10 @@ export const BattleSummarySchema = z.object({
   xpGained: int,
   coinsGained: int,
   hearts: int,
+  /** Bilan du combat : dégâts infligés, coups critiques et plus longue série. */
+  damage: int,
+  criticals: int,
+  maxCombo: int,
   /** Médaille de ce combat (null si défaite) et si elle bat le record du boss. */
   medal: BossMedalSchema.nullable(),
   newBest: z.boolean(),

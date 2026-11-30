@@ -38,7 +38,8 @@ describe('combat de boss', () => {
     expect(stages).toEqual([...Array<string>(BATTLE_MOBS).fill('mob'), 'probleme', 'probleme', 'piege']);
     expect(levels.slice(0, 4)).toEqual([1, 1, 2, 2]);
     expect(s.hearts).toBe(3);
-    expect(battleXp(s)).toBe(10 * 7 + 50);
+    // 7 critiques (15), dont 5 à partir de la 3e d'affilée (+5).
+    expect(battleXp(s)).toBe(15 * 7 + 5 * 5);
   });
 
   it('objet Indice : indice puis renforcé, un tir normal ensuite', () => {
@@ -51,6 +52,7 @@ describe('combat de boss', () => {
     expect(itemRefusal(second, 'indice')).toMatch(/déjà affiché/);
     const hit = answerBattle(second, pools, true, d);
     expect(hit.state).toMatchObject({ hintShown: false, strongHint: false, mobsDefeated: 1 });
+    expect(hit.strike).toEqual({ damage: 10, critical: false, combo: 1 });
     expect(battleXp(hit.state)).toBe(10);
   });
 

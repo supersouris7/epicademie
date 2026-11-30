@@ -2,7 +2,6 @@ import { battlePools, check, generate, getChapter, getSkill, skillVersion } from
 import {
   answerBattle,
   applyItem,
-  BATTLE_XP_PER_HIT,
   BATTLE_FIRST_WIN_COINS,
   battleXp,
   bossChest,
@@ -77,6 +76,7 @@ const view = (id: string, chapterId: string, s: BattleState, inventory: Inventor
   hintsAsked: 0,
   weakAttack: false,
   itemsUsed: s.itemsUsed,
+  combo: s.combo,
   equipped: s.equipped,
   question: s.question,
   inventory,
@@ -228,15 +228,15 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
             correct: false,
             invalid: true,
             outcome: null,
+            strike: null,
             battle: view(id, session.chapterId, state, inventory),
           };
         }
-        const { state: next, outcome } = answerBattle(
-          state,
-          await livePools(tx, session.chapterId),
-          result.correct,
-          dice,
-        );
+        const {
+          state: next,
+          outcome,
+          strike,
+        } = answerBattle(state, await livePools(tx, session.chapterId), result.correct, dice);
         const repo = trainingRepo(tx);
         await repo.insertAttempt({
           sessionId: id,
@@ -248,7 +248,7 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
           response: a.response,
           correct: result.correct,
           durationMs: a.durationMs,
-          xp: result.correct ? BATTLE_XP_PER_HIT : 0,
+          xp: strike?.damage ?? 0,
           // Objet Indice utilisé sur cette question : réussite avec aide.
           hinted: state.hintShown,
           skillVersion: skillVersion(getSkill(q.skillId)),
@@ -259,6 +259,7 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
           correct: result.correct,
           invalid: false,
           outcome,
+          strike,
           battle: view(id, session.chapterId, next, inventory),
         };
       });
@@ -318,6 +319,9 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
           xpGained,
           coinsGained,
           hearts: state.hearts,
+          damage: state.damage,
+          criticals: state.criticals,
+          maxCombo: state.maxCombo,
           medal,
           newBest,
           chest,

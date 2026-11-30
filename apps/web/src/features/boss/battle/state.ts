@@ -5,6 +5,7 @@ import {
   type BattleSummary,
   type BattleView,
   type ItemId,
+  type Strike,
 } from '@epicademie/shared';
 import type { EnemyState } from '../../../shared/battle/BattleArena.tsx';
 import type {
@@ -90,6 +91,8 @@ export interface BattleScreen {
   readonly riposte: number;
   /** Dernier coup joué : la scène ne rejoue que lui (sinon tirs croisés). */
   readonly lastHit: 'shot' | 'riposte' | null;
+  /** Coup en cours d'animation (dégâts, critique, combo) ; null en dehors d'un tir réussi. */
+  readonly strike: Strike | null;
   /** Compteur des répliques (identifiant d'animation). */
   readonly quips: number;
 }
@@ -120,6 +123,7 @@ export const initialBattleScreen: BattleScreen = {
   shot: 0,
   riposte: 0,
   lastHit: null,
+  strike: null,
   quips: 0,
 };
 
@@ -141,7 +145,7 @@ export type BattleEvent =
   | { readonly type: 'sent' }
   | { readonly type: 'unsent' }
   | { readonly type: 'picked'; readonly point: { readonly x: number; readonly y: number } | null }
-  | { readonly type: 'shot' }
+  | { readonly type: 'shot'; readonly strike: Strike | null }
   | { readonly type: 'shotLanded'; readonly next: BattleView }
   | { readonly type: 'missed'; readonly result: BattleAnswerResult; readonly given: Response; readonly why?: string }
   | { readonly type: 'sceneEnded' }
@@ -207,6 +211,8 @@ export function createBattleReducer(voices: BattleVoices) {
       ...s,
       missed: null,
       picked: null,
+      // La pose finale garde le dernier coup à l'écran.
+      strike: next.status === 'won' ? s.strike : null,
       mobFace: 'menace',
       scene: next.status !== 'fighting',
       battle: next,
@@ -279,13 +285,14 @@ export function createBattleReducer(voices: BattleVoices) {
       case 'shot': {
         const shout = voices.hero('shoot');
         const firing = { ...s, scene: true, heroState: 'shoot' as const, heroFace: shout.face };
-        return quip({ ...firing, shot: s.shot + 1, lastHit: 'shot' }, 'hero', shout.text);
+        return quip({ ...firing, shot: s.shot + 1, lastHit: 'shot', strike: e.strike }, 'hero', shout.text);
       }
       case 'shotLanded':
         return enemyHit(s, e.next);
       case 'missed':
         return {
           ...enemyRiposte({ ...s, scene: true }, e.result),
+          strike: null,
           missed: { given: e.given, why: e.why, next: e.result.battle },
         };
       case 'sceneEnded':
