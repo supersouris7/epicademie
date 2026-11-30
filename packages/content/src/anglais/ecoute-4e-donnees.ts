@@ -2,6 +2,8 @@
  * Anglais 4e, « Écouter et comprendre » (lot an-4e-07) : documents audio simplifiés et récits inventés pour les
  * exercices, et repères culturels qui reprennent les faits cités dans `ecoute-4e-faits.ts`. Aucun prénom d'élève réel.
  */
+import type { Landmark } from './ecoute-outils.ts';
+
 export type Intent = 'informer' | 'vendre' | 'guider' | 'raconter' | 'inviter' | 'expliquer' | 'interroger';
 
 export const INTENTS: Readonly<Record<Intent, string>> = {
@@ -646,37 +648,6 @@ export const STORIES: readonly Story[] = [
 ];
 
 // ——— 3. Repères culturels ———
-
-export interface Landmark {
-  readonly id: string;
-  /** Fait cité (`ecoute-4e-faits.ts`) qui appuie le repère. */
-  readonly facts: readonly string[];
-  readonly listener: string;
-  /** Nom court, pour l'association. */
-  readonly name: string;
-  /** Nom dit dans un programme de cours (niveau 5) ; absent : jamais dans un programme. */
-  readonly say?: string;
-  readonly topic: string;
-  /** Repères proches : jamais proposés ensemble. */
-  readonly group: 'irlande' | 'sport' | 'voyage' | 'ville';
-  readonly lines: readonly string[];
-  /** Phrase en irlandais : lue à l'écran, jamais par la voix anglaise. */
-  readonly readOnly?: boolean;
-  readonly question: string;
-  readonly good: string;
-  readonly wrong: readonly (readonly [string, string])[];
-  readonly typed: {
-    readonly ask: string;
-    readonly accepted: readonly [string, ...string[]];
-    readonly trap: readonly [string, string];
-  };
-  /** Ligne qui contient la réponse. */
-  readonly key: string;
-  /** Mots traduits pour l'explication. */
-  readonly help: string;
-  /** Description unique pour l'association, sans le nom. */
-  readonly clue: string;
-}
 
 export const LANDMARKS: readonly Landmark[] = [
   {
