@@ -63,6 +63,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'pcm1-melanges', version: 2, lot: 'rp-st-cm1-01', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'v6-besoins-vegetaux', version: 1, lot: 'st-6e-04', date: '2026-11-30', verdict: 'ok' },
   { skillId: 'v6-origine-matiere', version: 1, lot: 'st-6e-04', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'v6-transformation-aliments', version: 1, lot: 'st-6e-04', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'v6-micro-organismes', version: 1, lot: 'st-6e-04', date: '2026-11-30', verdict: 'ok' },
   { skillId: 'pcm2-materiaux', version: 2, lot: 'rp-st-cm2-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'pcm2-separer', version: 2, lot: 'rp-st-cm2-01', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'pcm2-dissolution', version: 2, lot: 'rp-st-cm2-01', date: '2026-11-29', verdict: 'ok' },

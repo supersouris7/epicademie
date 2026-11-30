@@ -582,6 +582,7 @@ export const transformationAliments = notion({
     'yaourt',
     'ferments-lactiques',
     'ferments-vivants',
+    'ferments-caillage',
     'choucroute',
     'saumure',
     'fromage',

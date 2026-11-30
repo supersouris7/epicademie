@@ -99,6 +99,11 @@ export const FAITS_NUTRITION_6E: readonly Fait[] = [
     'lactique',
     "il [Pasteur] étudie les ferments lactiques et alcooliques, et il y a gagné cette certitude que la fermentation, loin de n'être qu'une vague décomposition consécutive à un « mystérieux ébranlement », constitue un phénomène spécifique, lié à la présence et à l'activité d'un microorganisme vivant",
   ),
+  tl(
+    'ferments-caillage',
+    'lactique',
+    "Lorsque l'acide lactique arrive au taux de 7 à 8 pour 1000, il coagule la caséine, et le lait prend un goût acide aigrelet",
+  ),
   tl('choucroute', 'choucroute', 'Chou émincé ayant fermenté dans une saumure aromatisée'),
   tl('saumure', 'saumure', 'Préparation liquide fortement salée'),
   tl(
