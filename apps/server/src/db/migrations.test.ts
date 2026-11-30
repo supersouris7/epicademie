@@ -210,8 +210,8 @@ describe('migrations', () => {
     }
   });
 
-  it('records des défis : depuis une base en 0031, progression intacte ; retour arrière', async () => {
-    const dir = migrationsUpTo(32); // jusqu'à 0031
+  it('records des défis : depuis une base en 0032, progression intacte ; retour arrière', async () => {
+    const dir = migrationsUpTo(33); // jusqu'à 0032
     try {
       database = await openDatabase('pglite://memory');
       await runMigrations(database, dir);
@@ -222,7 +222,7 @@ describe('migrations', () => {
       expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
       await db.execute(sql`insert into defi_records (profile_id, mode, subject, grade, points)
         values ('cccccccc-1111-4111-8111-cccccccccccc', 'chrono', 'maths', '5e', 120)`);
-      const file = readFileSync(path.join(MIGRATIONS_DIR, '0032_records_des_defis.sql'), 'utf8');
+      const file = readFileSync(path.join(MIGRATIONS_DIR, '0033_records_des_defis.sql'), 'utf8');
       const rollback = file
         .split('\n')
         .filter((l) => l.startsWith('--   '))
@@ -285,6 +285,34 @@ describe('migrations', () => {
       await db.execute(sql`drop table "chapter_rewards"`);
       await db.execute(sql`alter table "sessions" drop column "epreuve"`);
       expect(await db.select().from(profiles)).toHaveLength(1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('récompenses de duel : depuis une base en 0031 ; une ligne par jour, cascade et retour arrière', async () => {
+    const dir = migrationsUpTo(32); // jusqu'à 0031
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero) values
+        ('aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      const claim = (day: string) =>
+        db.execute(sql`insert into duel_daily_rewards (profile_id, day)
+          values ('aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa', ${day})`);
+      await claim('2026-11-30');
+      await expect(claim('2026-11-30')).rejects.toThrow();
+      await claim('2026-12-01');
+      const first = await db.execute(sql`select min(rewarded)::int as r from duel_daily_rewards`);
+      expect(JSON.stringify(first)).toContain('"r":1');
+      await db.execute(sql`delete from profiles`);
+      const left = await db.execute(sql`select count(*)::int as n from duel_daily_rewards`);
+      expect(JSON.stringify(left)).toContain('"n":0');
+      // Retour arrière documenté dans la migration.
+      await db.execute(sql`drop table "duel_daily_rewards"`);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

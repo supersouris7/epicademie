@@ -35,6 +35,15 @@ export const ECONOMY = {
   /** Défis : XP au plus par partie, bonus de fin compris. */
   defiXpCap: 100,
   /**
+   * Duels : la même récompense pour chaque participant, gagnant ou non ; un coffre seulement au
+   * premier duel du jour. Au-delà de `rewardedPerDay` duels dans la journée, on joue sans XP.
+   */
+  duel: { participationXp: 20, dailyChest: 'commun', rewardedPerDay: 5 } as const satisfies {
+    participationXp: number;
+    dailyChest: ChestRarity;
+    rewardedPerDay: number;
+  },
+  /**
    * Arène d'évaluation (docs/adr/0030) : récompenses forfaitaires, jamais liées aux bonnes
    * réponses ni à la vitesse. Origines et Maîtres : 1 fois par année scolaire et matière ;
    * Progression : tous les 14 jours.

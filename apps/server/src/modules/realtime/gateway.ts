@@ -13,6 +13,7 @@ import {
   DuelSubjectsRequestSchema,
   REALTIME_REFUSALS,
   RealtimeAuthSchema,
+  type ArenaReward,
   type ChatMessage,
   type ClientToServerEvents,
   type GuestAuth,
@@ -61,6 +62,8 @@ export interface RealtimeDeps {
   readonly friendsOf: (profileId: string) => Promise<string[]>;
   /** La famille peut-elle jouer ce chapitre (gratuit, ou abonnement) ? */
   readonly canPlayChapter: (familyId: string, chapterId: string) => Promise<boolean>;
+  /** Crédite la récompense de participation à un duel (null : profil disparu). */
+  readonly rewardDuel: (profileId: string) => Promise<Omit<ArenaReward, 'arenaId'> | null>;
   readonly logger: FastifyBaseLogger;
   readonly reporter: ErrorReporter;
   readonly metrics?: Metrics;
@@ -175,6 +178,16 @@ export function attachRealtime(io: RealtimeServer, deps: RealtimeDeps) {
       arenaFamily.set(view.id, family);
       io.to(tvRoom(family)).emit('arena', view);
       if (view.phase === 'over') arenaFamily.delete(view.id);
+    },
+    onOver: (arenaId, participantIds) => {
+      for (const id of participantIds) {
+        deps
+          .rewardDuel(id)
+          .then((reward) => {
+            if (reward) presence.emit(id, 'arena:reward', { arenaId, ...reward });
+          })
+          .catch((err: unknown) => reporter.capture(err, { source: 'realtime', event: 'arena:reward' }));
+      }
     },
   });
   const arenaFamily = new Map<string, string>();

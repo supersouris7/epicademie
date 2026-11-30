@@ -36,4 +36,4 @@ Le serveur décide ; rien de déjà gagné n'est retiré (aucune rétroactivité
   objets et rubis arrivent moins vite qu'avec la simulation de l'ADR 0019, qui ne porte que sur le
   contenu et la rareté des coffres.
 - La durée de réponse reste déclarée par l'écran : elle ne joue que sur le bonus de rapidité.
-- Retour arrière : image précédente, puis `DROP TABLE "defi_records"` (migration 0032).
+- Retour arrière : image précédente, puis `DROP TABLE "defi_records"` (migration 0033).

@@ -120,3 +120,11 @@ l'équipe, sans compte de jeu, dont le rôle a la `permission` de la route (modu
 qui désigne un profil, une partie ou un combat appelle d'abord `owns.profile()` / `owns.game()`
 (module `accounts`) : 404 si la donnée n'est pas à la famille connectée. Voir
 [ADR 0012](../adr/0012-comptes-familiaux.md).
+
+## Récompenses des duels (arène)
+
+À la fin d'une partie, `modules/realtime/arena.ts` désigne les participants (au moins une réponse,
+sans abandon) ; `modules/duel-rewards` crédite à chacun, dans une transaction, la même XP et, au
+premier duel du jour, un coffre, dans la limite quotidienne comptée par `duel_daily_rewards` (clé
+primaire profil + jour ; au-delà : XP 0), puis le joueur
+reçoit `arena:reward`. Barème : `ECONOMY.duel` ([ADR 0019](../adr/0019-economie.md)).

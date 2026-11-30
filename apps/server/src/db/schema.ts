@@ -600,6 +600,24 @@ export const defiRecords = pgTable(
 );
 
 /**
+ * Duels récompensés par profil et par jour « famille » : la clé primaire et le compteur garantissent
+ * un seul coffre et le plafond d'XP, même si deux parties se terminent en même temps. Supprimé avec
+ * le profil.
+ */
+export const duelDailyRewards = pgTable(
+  'duel_daily_rewards',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    day: date('day', { mode: 'string' }).notNull(),
+    rewarded: integer('rewarded').notNull().default(1),
+    firstAt: timestamp('first_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.day] })],
+);
+
+/**
  * Requêtes idempotentes (achats) : la même clé, rejouée par un double clic ou un réseau qui
  * renvoie la requête, rend la réponse déjà donnée au lieu de recommencer l'opération.
  */
@@ -620,6 +638,7 @@ export const idempotentRequests = pgTable(
 /** Toutes les tables, de la plus dépendante à la moins dépendante (remise à zéro des tests). */
 export const ALL_TABLES = [
   'subscriptions',
+  'duel_daily_rewards',
   'email_verifications',
   'evaluation_competences',
   'evaluations',

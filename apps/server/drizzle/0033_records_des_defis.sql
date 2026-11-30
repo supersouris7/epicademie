@@ -2,6 +2,7 @@
 -- existante n'est touchée, compatible avec le code précédent.
 -- Retour arrière :
 --   DROP TABLE "defi_records";
+--> statement-breakpoint
 CREATE TABLE "defi_records" (
 	"profile_id" uuid NOT NULL,
 	"mode" text NOT NULL,

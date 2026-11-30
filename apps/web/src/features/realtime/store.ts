@@ -3,6 +3,7 @@ import { io, type Socket } from 'socket.io-client';
 import type { Response } from '@epicademie/content';
 import type {
   ArenaInvite,
+  ArenaReward,
   ArenaView,
   ChatMessage,
   ChatPayload,
@@ -33,6 +34,8 @@ interface RealtimeState {
   readonly arena: ArenaView | null;
   /** Mes réponses dans l'arène en cours, par notion (récap de fin de partie). */
   readonly tally: readonly ArenaTally[];
+  /** Ma récompense du dernier duel terminé (envoyée par le serveur). */
+  readonly reward: ArenaReward | null;
   /** Refus du serveur (profil déjà ouvert ailleurs) : affiché sur l'écran des profils. */
   readonly refused: string | null;
   readonly connect: (profileId: string | null) => void;
@@ -88,12 +91,13 @@ export const useRealtime = create<RealtimeState>((set, get) => ({
   notices: [],
   arena: null,
   tally: [],
+  reward: null,
   refused: null,
   connect(profileId) {
     const cur = get();
     if (cur.profileId === profileId && (cur.socket || !profileId)) return;
     cur.socket?.disconnect();
-    set({ socket: null, profileId, online: [], notices: [], arena: null });
+    set({ socket: null, profileId, online: [], notices: [], arena: null, reward: null });
     if (!profileId || typeof window === 'undefined') return;
     const socket: RealtimeSocket = io({ auth: { profileId }, transports: ['websocket', 'polling'] });
     // La 1re liste après la connexion ne s'annonce pas ; ensuite, chaque arrivée : « X est connecté ».
@@ -132,6 +136,7 @@ export const useRealtime = create<RealtimeState>((set, get) => ({
       // Exposé pour les tests de bout en bout (lecture seule).
       (window as unknown as { __arena?: ArenaView }).__arena = arena;
     });
+    socket.on('arena:reward', (reward) => set({ reward }));
     socket.on('arena:closed', (id) => set((s) => (s.arena?.id === id ? { arena: null } : s)));
     set({ socket });
   },

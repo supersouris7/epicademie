@@ -1,5 +1,5 @@
 {
-  "id": "bcb29842-2ffc-478e-bd8a-4bd918e444fe",
+  "id": "3c8dc93a-4698-463b-94b5-f0c4100fc8da",
   "prevId": "9942a241-d642-4a5a-a1e3-baea02734bef",
   "version": "7",
   "dialect": "postgresql",
@@ -1133,8 +1133,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.defi_records": {
-      "name": "defi_records",
+    "public.duel_daily_rewards": {
+      "name": "duel_daily_rewards",
       "schema": "",
       "columns": {
         "profile_id": {
@@ -1143,32 +1143,21 @@
           "primaryKey": false,
           "notNull": true
         },
-        "mode": {
-          "name": "mode",
-          "type": "text",
+        "day": {
+          "name": "day",
+          "type": "date",
           "primaryKey": false,
           "notNull": true
         },
-        "subject": {
-          "name": "subject",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "grade": {
-          "name": "grade",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "points": {
-          "name": "points",
+        "rewarded": {
+          "name": "rewarded",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "default": 1
         },
-        "updated_at": {
-          "name": "updated_at",
+        "first_at": {
+          "name": "first_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
@@ -1177,9 +1166,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "defi_records_profile_id_profiles_id_fk": {
-          "name": "defi_records_profile_id_profiles_id_fk",
-          "tableFrom": "defi_records",
+        "duel_daily_rewards_profile_id_profiles_id_fk": {
+          "name": "duel_daily_rewards_profile_id_profiles_id_fk",
+          "tableFrom": "duel_daily_rewards",
           "tableTo": "profiles",
           "columnsFrom": [
             "profile_id"
@@ -1192,13 +1181,11 @@
         }
       },
       "compositePrimaryKeys": {
-        "defi_records_profile_id_mode_subject_grade_pk": {
-          "name": "defi_records_profile_id_mode_subject_grade_pk",
+        "duel_daily_rewards_profile_id_day_pk": {
+          "name": "duel_daily_rewards_profile_id_day_pk",
           "columns": [
             "profile_id",
-            "mode",
-            "subject",
-            "grade"
+            "day"
           ]
         }
       },
