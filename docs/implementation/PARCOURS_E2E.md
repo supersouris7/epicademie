@@ -27,6 +27,7 @@ Commande : `pnpm e2e`. Elle est bloquante en CI.
 | 13  | `journeys.spec.ts` | Adulte : parcours de remise à niveau                                                          |
 | 14  | `journeys.spec.ts` | Anglais : verbes irréguliers jouables                                                         |
 | 19  | `journeys.spec.ts` | Coffres de chapitre à la suite, coupe et chemin de la matière                                 |
+| 20  | `journeys.spec.ts` | Smartphone 360 px : le titre de matière le plus long ne déborde pas                           |
 | 15  | `journeys.spec.ts` | Mes progrès : trophées et badges visibles                                                     |
 | 16  | `journeys.spec.ts` | Mise en page : aucun défilement horizontal sur 8 écrans principaux                            |
 

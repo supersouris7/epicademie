@@ -153,6 +153,32 @@ test('Entraînement : coffres à la suite sur le même écran, coupe et chemin d
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
+test('Smartphone 360 px : le titre de matière le plus long passe à la ligne sans déborder', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'smartphone', 'largeur de téléphone');
+  await page.setViewportSize({ width: 360, height: 740 });
+  await signupFamily(page);
+  await createProfile(page, `Tit${Date.now() % 10000}`);
+  const rewards = [{ kind: 'matiere', target: 'sciences:6e', tier: 'argent' }];
+  await page.route('**/api/v1/profiles/*/mastery-rewards', (route) => route.fulfill({ json: rewards }));
+  await page.route('**/api/v1/profiles/*/mastery-rewards/claim', (route) =>
+    route.fulfill({ json: { rewards: [], chests: [] } }),
+  );
+  const title = 'Spécialiste en Sciences et technologie · 6e';
+  for (const url of ['/jouer/entrainement/sciences?classe=6e', '/progres']) {
+    await page.goto(url);
+    const shown = page.getByRole('region', { name: 'Mon titre' }).getByText(title);
+    await expect(shown).toBeVisible();
+    // Ni la page ni le titre ne dépassent l'écran, et aucun texte n'est coupé.
+    const box = (await shown.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+    expect(await shown.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  }
+});
+
 test('Mes progrès : trophées et badges visibles dès le départ', async ({ page }) => {
   await signupFamily(page);
   await createProfile(page, `Pro${Date.now() % 10000}`);

@@ -22,6 +22,6 @@ export const SETUP_BUBBLE_MAX = 90;
 
 /** Phrase de Questy au choix de la matière : courte, ton coach. */
 export function setupBubble(mode: Pick<ModeInfo, 'id' | 'pitch'>): string {
-  if (mode.id === 'entrainement') return 'Chaque nouvelle médaille t’offre un coffre ! Choisis ta matière.';
+  if (mode.id === 'entrainement') return 'Complète un chapitre pour gagner son coffre ! Choisis ta matière.';
   return `${mode.pitch}. Choisis ta matière !`;
 }
