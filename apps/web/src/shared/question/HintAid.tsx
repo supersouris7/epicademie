@@ -83,20 +83,20 @@ export function HintBubble({
   const stronger = !aid.retry && aid.level > 0 && aid.level < MAX_HINTS_PER_QUESTION && aid.count > 0;
   return (
     <div data-hint-bubble className="absolute inset-x-0 top-0 z-10 flex max-h-full items-start gap-2 p-0.5 pb-1.5">
-      <span className="phone:hidden shrink-0">
-        <Questy mood="wink" size={64} />
-      </span>
       <div className="cartoon bg-surface flex max-h-full min-w-0 flex-1 flex-col gap-2 px-3 py-2">
         <div className="phone:text-sm min-h-0 overflow-y-auto text-base font-bold" role="status">
           <HintLines aid={aid} question={question} />
         </div>
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+          <span className="mr-auto">
+            <Questy mood="wink" size={48} />
+          </span>
           {stronger && (
             <button
               type="button"
               onClick={aid.onUse}
               aria-label={`Utiliser un autre Indice, il t’en reste ${aid.count}`}
-              className="cartoon cartoon-press bg-surface-2 mr-auto flex min-h-11 items-center gap-1.5 px-3 text-sm font-bold"
+              className="cartoon cartoon-press bg-surface-2 flex min-h-11 items-center gap-1.5 px-3 text-sm font-bold"
             >
               <GameIcon id={ITEM_ICONS.indice} size="xs" />
               Plus fort ×{aid.count}
