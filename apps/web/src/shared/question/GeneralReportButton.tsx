@@ -6,7 +6,7 @@ import { GameButton } from '../ui/game/GameButton.tsx';
 
 /**
  * « Signaler un problème sur cet écran » (bug, affichage, son, trop difficile…), accessible depuis le menu
- * principal, l'Espace parent et, en mode debug, le drapeau de chaque écran. L'écran (route sans identifiant) et la version de
+ * principal (tablette et ordinateur), l'Espace parent et, en mode debug, le drapeau de chaque écran. L'écran (route sans identifiant) et la version de
  * l'appli sont ajoutés automatiquement ; seule la précision facultative est saisie.
  */
 export function GeneralReportButton({ className = '' }: { readonly className?: string }) {

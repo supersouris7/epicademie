@@ -67,7 +67,8 @@ export function MainNav({ profile }: { readonly profile: Profile }) {
               <GameIcon id="icons-resources-gem" size={24} />
               {profile.rubies.toLocaleString('fr-FR')}
             </span>
-            <GeneralReportButton />
+            {/* Pas de drapeau sur téléphone : tablette et ordinateur seulement. */}
+            <GeneralReportButton className="max-sm:hidden" />
           </div>
         </div>
 
