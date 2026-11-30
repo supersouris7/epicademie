@@ -145,6 +145,10 @@ jobs:
       # restent contrôlés par toute PR qui touche autre chose que le contenu.
       - if: needs.changements.outputs.tests_contenu == 'true'
         run: pnpm exec vitest run --project @epicademie/content
+      # Règles de ton appliquées au contenu (ton.test.ts lit les textes du paquet content) : sinon une phrase refusée
+      # passe en PR de contenu seul et casse la suite complète des PR suivantes.
+      - if: needs.changements.outputs.tests_contenu == 'true'
+        run: pnpm exec vitest run --project @epicademie/web src/shared/lib/ton.test.ts
 
   e2e:
     name: E2E (${{ matrix.appareil }})
