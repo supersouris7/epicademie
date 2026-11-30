@@ -10,7 +10,8 @@ import { MathText } from '../../shared/question/MathText.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
 import { useHelpConfirm } from '../../shared/question/useHelpConfirm.tsx';
 import { ReportButton } from '../../shared/question/ReportButton.tsx';
-import { dockSize, PHONE_PORTRAIT, statementSize, toolTabs } from '../../shared/question/tools.ts';
+import { showInView } from '../../shared/question/showInView.ts';
+import { dockSize, PHONE_PORTRAIT, promptSize, statementSize, toolTabs } from '../../shared/question/tools.ts';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import type { Current, Retry, TrainingScreen } from './state.ts';
@@ -60,7 +61,7 @@ export function TrainingQuestion({
         >
           {/* Énoncé et figure : jamais recouverts par les outils. */}
           <section
-            className={`phone:gap-2 flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto pb-1.5 [&>*]:shrink-0 ${explaining ? 'side:max-h-none max-h-[38dvh] flex-none' : statementSize(current.question)}`}
+            className={`phone:gap-2 flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto pb-1.5 [&>*]:shrink-0 ${explaining ? `side:max-h-none max-h-[38dvh] flex-none ${promptSize(current.question)}` : statementSize(current.question)}`}
           >
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
@@ -123,10 +124,11 @@ const revealedPoint = (question: Question, explaining: boolean) =>
 function RetryHint({ retry, hint }: { readonly retry: Retry; readonly hint: string }) {
   return (
     <motion.p
+      ref={showInView}
       key={retry.nonce}
       initial={{ x: -8 }}
       animate={{ x: [0, -8, 8, -4, 4, 0] }}
-      className="phone:text-sm flex basis-full items-start gap-2 text-base font-bold"
+      className="phone:text-sm phone:order-first flex basis-full items-start gap-2 text-base font-bold"
       role="status"
     >
       <span className="phone:hidden shrink-0">
@@ -189,7 +191,8 @@ function StatementHelp({
 function HintNote({ hint }: { readonly hint: string }) {
   return (
     <p
-      className="cartoon bg-surface-2 phone:py-1 phone:text-sm flex basis-full items-start gap-2 px-3 py-2 font-bold"
+      ref={showInView}
+      className="cartoon bg-surface-2 phone:py-1 phone:text-sm phone:order-first flex basis-full items-start gap-2 px-3 py-2 font-bold"
       role="status"
     >
       <GameIcon id="icons-navigation-hint" size="xs" />

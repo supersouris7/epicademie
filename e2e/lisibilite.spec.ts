@@ -93,6 +93,24 @@ test('questions à figure : figure entière, sans débordement ni mot coupé', a
   }
 });
 
+test('téléphone, figure haute : figure entière, touches de 44 px, indice du 2e essai visible', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'smartphone', 'disposition du téléphone tenu droit');
+  await newPlayer(page);
+  await openQuestion(page, 'm4-espace/m4-volumes-usuels');
+  await expect.poll(() => hiddenFigure(page)).toEqual([]);
+  const panel = page.getByRole('tabpanel');
+  for (const key of await panel.getByRole('button').all()) {
+    expect((await key.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  }
+  await panel.getByRole('button', { name: 'Moins' }).click();
+  await panel.getByRole('button', { name: '1', exact: true }).click();
+  await panel.getByRole('button', { name: 'OK' }).click();
+  await expect(page.getByText('Indice :')).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => hiddenFigure(page)).toEqual([]);
+});
+
 test('symétrie : on touche le quadrillage puis on valide', async ({ page }) => {
   await newPlayer(page);
   await openQuestion(page, 'mcm1-geometrie/mcm1-symetrie');

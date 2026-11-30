@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { generate } from '@epicademie/content';
+import { showInView } from '../../shared/question/showInView.ts';
 import { choiceColumns } from '../../shared/question/answers.ts';
 import { dockSize, PHONE_PORTRAIT, statementSize } from '../../shared/question/tools.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
@@ -54,6 +55,16 @@ describe('téléphone : hauteur de la figure et de la zone de réponse', () => {
     const q = generate('m5-tables', 1, 1);
     expect(statementSize(q)).toBe('flex-1');
     expect(dockSize(q)).not.toContain('phone:');
+  });
+});
+
+describe('téléphone : indice amené à l’écran', () => {
+  it('défile jusqu’à lui, sans erreur quand le navigateur ne sait pas défiler', () => {
+    const scrollIntoView = vi.fn();
+    showInView({ scrollIntoView } as unknown as HTMLElement);
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+    expect(() => showInView({} as HTMLElement)).not.toThrow();
+    expect(() => showInView(null)).not.toThrow();
   });
 });
 

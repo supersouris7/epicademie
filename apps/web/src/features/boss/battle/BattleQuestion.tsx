@@ -5,6 +5,7 @@ import { Figure } from '../../../shared/question/figures/Figure.tsx';
 import { MathText } from '../../../shared/question/MathText.tsx';
 import { ReportButton } from '../../../shared/question/ReportButton.tsx';
 import { QuestionTools } from '../../../shared/question/QuestionTools.tsx';
+import { showInView } from '../../../shared/question/showInView.ts';
 import { useHelpConfirm } from '../../../shared/question/useHelpConfirm.tsx';
 import { dockSize, PHONE_PORTRAIT, statementSize } from '../../../shared/question/tools.ts';
 import { GameIcon } from '../../../shared/ui/game/GameIcon.tsx';
@@ -187,7 +188,11 @@ const hintsLeftIn = (b: BattleView) => Math.max(0, MAX_BATTLE_HINTS - b.hintsAsk
 /** Indice affiché, complété par l'indice renforcé de l'objet. */
 function HintText({ question, strong }: { readonly question: Question; readonly strong: boolean }) {
   return (
-    <p className="cartoon bg-surface-2 phone:py-1 phone:text-sm flex items-start gap-2 px-3 py-2 font-bold" role="note">
+    <p
+      ref={showInView}
+      className="cartoon bg-surface-2 phone:py-1 phone:text-sm flex items-start gap-2 px-3 py-2 font-bold"
+      role="note"
+    >
       <GameIcon id="icons-navigation-hint" size="xs" />
       <span>
         <strong>Indice :</strong> <MathText text={question.hint} />
