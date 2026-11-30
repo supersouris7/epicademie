@@ -6,10 +6,7 @@ import {
   battleXp,
   createBattle,
   itemRefusal,
-  askHint,
-  hintRefusal,
-  MAX_HINTS_PER_SERIES,
-  NO_HINT_LEFT,
+  NO_HINT_ITEM,
   levelFromXp,
   type BattleDice,
   type BattleState,
@@ -195,8 +192,8 @@ const view = (id: string, b: Battle, inventory: Inventory): BattleView => ({
   shield: b.state.shield,
   hintShown: b.state.hintShown,
   strongHint: b.state.strongHint,
-  hintsAsked: b.state.hintsAsked,
-  weakAttack: b.state.weakAttack,
+  hintsAsked: 0,
+  weakAttack: false,
   itemsUsed: b.state.itemsUsed,
   equipped: b.state.equipped,
   question: b.state.question,
@@ -618,13 +615,6 @@ function battleHandlers(ctx: {
       b.state = next.state;
       return { correct, invalid: false, outcome: next.outcome, battle: view(params.id ?? '', b, overview.inventory) };
     },
-    battleHint: ({ params }) => {
-      const b = battleOf(params.id);
-      const refusal = hintRefusal(b.state);
-      if (refusal) throw new FakeError(409, 'CONFLICT', refusal);
-      b.state = askHint(b.state);
-      return view(params.id ?? '', b, overview.inventory);
-    },
     useBattleItem: ({ params, body }) => {
       const b = battleOf(params.id);
       const item = (body as { item: ItemId }).item;
@@ -665,18 +655,22 @@ const progressHandlers = (options: FakeApiOptions): Partial<Record<keyof typeof 
   defiRecords: () => options.defiRecords ?? [],
 });
 
-/** Indices d'entraînement du faux serveur : même quota par partie que le vrai. */
-function hintHandlers(): Partial<Record<keyof typeof api, Handler>> {
-  /** Questions aidées, par partie. */
-  const hints = new Map<string, Set<string>>();
+/** Indices d'entraînement du faux serveur : l'objet est pris dans le sac, comme sur le vrai. */
+function hintHandlers(overview: { inventory: Inventory }): Partial<Record<keyof typeof api, Handler>> {
+  /** Rang obtenu par question. */
+  const taken = new Map<string, number>();
   return {
     takeHint: ({ params, body }) => {
-      const q = body as { skillId: string; level: Level; seed: number };
-      const id = params.id ?? '';
-      const taken = new Set(hints.get(id)).add(`${q.skillId}:${q.level}:${q.seed}`);
-      if (taken.size > MAX_HINTS_PER_SERIES) throw new FakeError(409, 'CONFLICT', NO_HINT_LEFT);
-      hints.set(id, taken);
-      return { remaining: MAX_HINTS_PER_SERIES - taken.size };
+      const q = body as { skillId: string; level: Level; seed: number; rank?: number };
+      const key = `${params.id ?? ''}:${q.skillId}:${q.level}:${q.seed}`;
+      const level = taken.get(key) ?? 0;
+      const rank = q.rank ?? 1;
+      const stock = overview.inventory.indice;
+      if (rank <= level) return { remaining: stock, level };
+      if (stock <= 0) throw new FakeError(409, 'CONFLICT', NO_HINT_ITEM);
+      taken.set(key, rank);
+      overview.inventory = { ...overview.inventory, indice: stock - 1 };
+      return { remaining: stock - 1, level: rank };
     },
   };
 }
@@ -741,9 +735,9 @@ export function createFakeApi(options: FakeApiOptions = {}) {
     startSession: () => {
       const id = uuid();
       sessions.set(id, { answered: 0, correct: 0 });
-      return { id };
+      return { id, hints: overview.inventory.indice };
     },
-    ...hintHandlers(),
+    ...hintHandlers(overview),
     answerSession: ({ params, body }) => {
       const a = body as { skillId: string; level: Level; seed: number; response: Parameters<typeof check>[1] };
       const result = check(generate(a.skillId, a.level, a.seed), a.response);

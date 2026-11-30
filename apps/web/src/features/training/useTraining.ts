@@ -4,6 +4,7 @@ import { check, getChapter, getChapterOfSkill, getSkill, maxLevelOf, type Respon
 import {
   EPREUVE_LENGTH,
   isFinished,
+  MAX_HINTS_PER_QUESTION,
   nextQuestion,
   regularCount,
   seriesLength,
@@ -13,6 +14,7 @@ import {
 import type { Profile, SkillProgress } from '@epicademie/shared';
 import { ApiError } from '../../shared/api/client.ts';
 import {
+  bossesKey,
   chapterTrophiesKey,
   finishSession,
   journeyKey,
@@ -139,8 +141,8 @@ export function useTraining(
       skillId: !epreuve && skills.length === 1 ? (skills[0] ?? null) : null,
       ...(epreuve && { epreuve: true }),
     })
-      .then(({ id }) => {
-        dispatch({ type: 'started', sessionId: id });
+      .then(({ id, hints }) => {
+        dispatch({ type: 'started', sessionId: id, hints });
         draw(latest.current.training);
       })
       .catch((err: unknown) =>
@@ -187,15 +189,19 @@ export function useTraining(
     );
   };
 
-  /** Indice : compté par le serveur, affiché seulement une fois accordé. */
+  /** Objet Indice : consommé par le serveur, affiché seulement une fois accordé. */
   const askHint = async () => {
-    const { current, sessionId, answered, retry, hinted, hintsLeft } = latest.current;
-    if (!current || !sessionId || answered || retry || hinted || hintsLeft <= 0 || hinting.current) return;
+    const { current, sessionId, answered, retry, hintLevel, hints } = latest.current;
+    const full = hintLevel >= MAX_HINTS_PER_QUESTION || hints <= 0;
+    if (!current || !sessionId || answered || retry || full || hinting.current) return;
     hinting.current = true;
     const { skillId, level, seed } = current.plan;
     try {
-      const { remaining } = await takeHint(sessionId, { skillId, level, seed });
-      dispatch({ type: 'hinted', remaining });
+      const rank = hintLevel === 0 ? 1 : 2;
+      const taken = await takeHint(sessionId, { skillId, level, seed, rank });
+      dispatch({ type: 'hinted', level: taken.level, remaining: taken.remaining });
+      // Le stock a baissé : équipement et boutique le relisent.
+      void qc.invalidateQueries({ queryKey: bossesKey(profile.id) });
     } catch (err) {
       notify(
         err instanceof ApiError && err.status !== 0 ? err.message : 'Indice indisponible (problème de connexion).',

@@ -52,6 +52,7 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0040](0040-duel-et-quiz-tv.md)                  | Duel à distance et Quiz TV : salles temps réel, invités sans compte                           | Proposée            |
 | [0041](0041-indices-avec-cout.md)                | Indices avec coût, comptés par le serveur                                                     | Acceptée            |
 | [0042](0042-economie-medailles.md)               | Récompenser la progression : coffres aux nouvelles médailles et aux records                   | Acceptée            |
+| [0043](0043-aide-par-objet.md)                   | L’aide passe par l’objet Indice                                                               | Acceptée            |
 
 ## Modèle
 

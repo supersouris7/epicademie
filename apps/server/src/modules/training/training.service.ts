@@ -15,8 +15,7 @@ import {
   epreuvePassed,
   fillChest,
   isDue,
-  MAX_HINTS_PER_SERIES,
-  NO_HINT_LEFT,
+  NO_HINT_ITEM,
   levelFromXp,
   newSkillState,
   PERFECT_BONUS,
@@ -48,6 +47,7 @@ import {
   type AnswerSubmit,
   type Level,
   type SessionCreate,
+  type SessionCreated,
   type SessionSkillSummary,
   type SessionSummary,
   type SkillProgress,
@@ -57,7 +57,7 @@ import type { Clock } from '../../core/clock.ts';
 import type { Random } from '../../core/random.ts';
 import { badRequest, conflict, notFound } from '../../core/errors.ts';
 import { PROFILE_NOT_FOUND, profilesRepo } from '../profiles/index.ts';
-import { grantChest } from '../inventory/index.ts';
+import { grantChest, inventoryRepo } from '../inventory/index.ts';
 import { trainingRepo } from './training.repo.ts';
 import { disabledSkills } from '../pedagogy/index.ts';
 
@@ -249,8 +249,9 @@ async function settleEpreuve(
 }
 
 /**
- * Indice avant de répondre : compté ici (3 par série d'entraînement). Redemandé pour la même
- * question, il n'est pas recompté. Aucun à l'Épreuve du chapitre ni dans les défis.
+ * Indice avant de répondre : un objet Indice du sac, consommé dans la même transaction (409 sans
+ * stock). Le rang 2 donne l'indice renforcé ; un rang déjà pris est rendu sans rien consommer.
+ * Aucun à l'Épreuve du chapitre ni dans les défis.
  */
 async function takeHint(tx: Tx, sessionId: string, q: HintRequest): Promise<HintResult> {
   if (!getSkill(q.skillId)) throw badRequest(UNKNOWN_SKILL);
@@ -263,10 +264,15 @@ async function takeHint(tx: Tx, sessionId: string, q: HintRequest): Promise<Hint
   const key = questionKey(q);
   const answered = await repo.attemptsOf(sessionId);
   if (answered.some((a) => questionKey(a) === key)) throw conflict('Question déjà répondue');
-  const taken = session.hints.includes(key) ? session.hints : [...session.hints, key];
-  if (taken.length > MAX_HINTS_PER_SERIES) throw conflict(NO_HINT_LEFT);
-  if (taken !== session.hints) await repo.updateSession(sessionId, { hints: taken });
-  return { remaining: MAX_HINTS_PER_SERIES - taken.length };
+  // Une entrée par objet consommé : le rang est le nombre d'entrées de la question.
+  const level = session.hints.filter((k) => k === key).length;
+  const items = inventoryRepo(tx);
+  const stock = async () => (await items.read(session.profileId)).indice;
+  if (q.rank <= level) return { remaining: await stock(), level };
+  if (q.rank > level + 1) throw conflict('Prends d’abord le premier indice');
+  if (!(await items.take(session.profileId, 'indice'))) throw conflict(NO_HINT_ITEM);
+  await repo.updateSession(sessionId, { hints: [...session.hints, key] });
+  return { remaining: await stock(), level: q.rank };
 }
 
 interface FinishedSeries {
@@ -358,7 +364,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
       return trainingRepo(db).chapterTrophies(profileId);
     },
 
-    async start(input: SessionCreate): Promise<{ id: string }> {
+    async start(input: SessionCreate): Promise<SessionCreated> {
       if (input.mode === 'boss') throw badRequest('Le Mode Histoire se lance par /battles');
       if (input.mode === 'evaluation') throw badRequest(EVALUATION_ELSEWHERE);
       if (input.skillId && !getSkill(input.skillId)) throw badRequest(UNKNOWN_SKILL);
@@ -386,7 +392,8 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
           const key = { mode: defi, subject: input.subject, grade: playedGrade(profile.grade) };
           await repo.raiseDefiBest(profile.id, { ...key, points: localBest });
         }
-        return { id: await repo.insertSession(created) };
+        const { indice } = await inventoryRepo(tx).read(profile.id);
+        return { id: await repo.insertSession(created), hints: indice };
       });
     },
 
@@ -433,17 +440,16 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
         }
         // L'aide est celle que le serveur a comptée, jamais celle que le client déclare.
         const hinted = session.hints.includes(questionKey(a));
-        // Série en cours (premières réponses justes et sans indice consécutives) : bonus d'XP.
+        // Série en cours (premières réponses justes consécutives) : bonus d'XP.
         const firsts = previous.filter((p) => p.attempt === 1);
         let streak = 0;
-        for (let i = firsts.length - 1; i >= 0 && firsts[i]?.correct && !firsts[i]?.hinted; i--) streak++;
+        for (let i = firsts.length - 1; i >= 0 && firsts[i]?.correct; i--) streak++;
         const xp = xpForAnswer({
           correct: result.correct,
           variant: a.variant,
           durationMs: a.durationMs,
           targetSeconds: question.targetSeconds,
           streak: result.correct ? streak + 1 : 0,
-          hinted,
         });
         await repo.insertAttempt({ ...recorded, xp, attempt: 1, hinted });
         return { correct: result.correct, invalid: false, xp };

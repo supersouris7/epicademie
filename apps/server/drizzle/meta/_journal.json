@@ -239,6 +239,13 @@
       "when": 1796600000000,
       "tag": "0033_records_des_defis",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796700000000,
+      "tag": "0034_kit_indices",
+      "breakpoints": true
     }
   ]
 }

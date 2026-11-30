@@ -12,7 +12,6 @@ import {
   type ItemId,
   type Level,
 } from '@epicademie/shared';
-import { MAX_BATTLE_HINTS, NO_HINT_LEFT } from './help.ts';
 
 /**
  * Combat de boss (docs/SPEC.md §6.2 bis) : 4 mobs (questions du chapitre, niveau 1 puis 2), puis le boss
@@ -40,15 +39,10 @@ export interface BattleState {
   /** Ordre de passage des notions pour les mobs (mélangé une fois). */
   readonly order: readonly string[];
   readonly shield: boolean;
+  /** 1er objet Indice utilisé sur la question en cours. */
   readonly hintShown: boolean;
-  /** Indice renforcé (objet) affiché pour la question en cours. */
+  /** 2e objet Indice : indice renforcé affiché pour la question en cours. */
   readonly strongHint: boolean;
-  /** Indice demandé sans objet pour la question en cours : l'attaque sera un peu moins forte. */
-  readonly weakAttack: boolean;
-  /** Indices demandés sans objet (une aide : pas de médaille Diamant). */
-  readonly hintsAsked: number;
-  /** Bonnes réponses données avec une attaque moins forte (XP réduite). */
-  readonly weakHits: number;
   readonly itemsUsed: number;
   /** Objets équipés encore disponibles (pris dans l'équipement du joueur au début du combat). */
   readonly equipped: readonly ItemId[];
@@ -139,9 +133,6 @@ export function createBattle(
     shield: false,
     hintShown: false,
     strongHint: false,
-    weakAttack: false,
-    hintsAsked: 0,
-    weakHits: 0,
     itemsUsed: 0,
     equipped: equipped.slice(0, MAX_ITEMS_PER_BATTLE),
     answered: 0,
@@ -193,8 +184,6 @@ export function answerBattle(
     turn: s.turn + 1,
     hintShown: false,
     strongHint: false,
-    weakAttack: false,
-    weakHits: s.weakHits + (correct && s.weakAttack ? 1 : 0),
     answered: s.answered + 1,
     correct: s.correct + (correct ? 1 : 0),
     misses: correct ? s.misses : [...s.misses, q.skillId],
@@ -223,22 +212,8 @@ export function applyItem(s: BattleState, item: ItemId): BattleState {
   const used = { ...s, itemsUsed: s.itemsUsed + 1, equipped: s.equipped.filter((_, i) => i !== slot) };
   if (item === 'soin') return { ...used, hearts: s.hearts + 1 };
   if (item === 'bouclier') return { ...used, shield: true };
-  // L'objet renforce aussi un indice gratuit déjà affiché.
-  return { ...used, hintShown: true, strongHint: true };
-}
-
-/** Raison du refus d'un indice sans objet, ou null s'il peut être demandé. */
-export function hintRefusal(s: Pick<BattleState, 'status' | 'hintShown' | 'hintsAsked'>): string | null {
-  if (s.status !== 'fighting') return 'Le combat est terminé';
-  if (s.hintShown) return 'L’indice est déjà affiché';
-  return s.hintsAsked >= MAX_BATTLE_HINTS ? NO_HINT_LEFT : null;
-}
-
-/** Indice demandé sans objet : jamais une erreur, seule l'attaque de cette question est moins forte. */
-export function askHint(s: BattleState): BattleState {
-  const refusal = hintRefusal(s);
-  if (refusal) throw new Error(refusal);
-  return { ...s, hintShown: true, weakAttack: true, hintsAsked: s.hintsAsked + 1 };
+  // Indice : le 1er montre l'indice, le 2e sur la même question le renforce.
+  return { ...used, hintShown: true, strongHint: s.hintShown };
 }
 
 /** Notion la plus souvent à renforcer (la plus récente en cas d'égalité), parmi les notions d'entraînement. */
@@ -259,12 +234,9 @@ export function weakestSkill(s: BattleState, trainable: readonly string[]): stri
 
 /** Barème du combat (docs/SPEC.md §7). */
 export const BATTLE_XP_PER_HIT = 10;
-/** XP d'un tir après un indice sans objet (attaque un peu moins forte). */
-export const BATTLE_XP_PER_WEAK_HIT = 7;
 export const BATTLE_WIN_XP = 50;
 export const BATTLE_FIRST_WIN_COINS = 50;
 
 export function battleXp(s: BattleState): number {
-  const lost = s.weakHits * (BATTLE_XP_PER_HIT - BATTLE_XP_PER_WEAK_HIT);
-  return s.correct * BATTLE_XP_PER_HIT - lost + (s.status === 'won' ? BATTLE_WIN_XP : 0);
+  return s.correct * BATTLE_XP_PER_HIT + (s.status === 'won' ? BATTLE_WIN_XP : 0);
 }

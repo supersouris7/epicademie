@@ -44,7 +44,8 @@ describe('boutique', () => {
 
   it('plafonne le stock à 9 par objet', async () => {
     await setCoins(1000);
-    for (let i = 0; i < 9; i++) expect((await buy('indice')).statusCode).toBe(200);
+    // 5 Indices au départ (kit) : 4 achats mènent à 9.
+    for (let i = 0; i < 4; i++) expect((await buy('indice')).statusCode).toBe(200);
     const res = await buy('indice');
     expect(res.statusCode).toBe(409);
     expect(res.json<{ error: string }>().error).toMatch(/9 indices au maximum/);

@@ -57,7 +57,8 @@ describe('défis', () => {
   });
 
   it('Pause : le chronomètre et la question sont figés, puis reprennent', async () => {
-    const start = performance.now();
+    // Instant entier : avec des décimales, les soustractions peuvent laisser 50,000…1 s, affichées 51 s.
+    const start = Math.round(performance.now());
     const clock = vi.spyOn(performance, 'now').mockReturnValue(start);
     const { user } = renderApp('/partie/defi/chrono/maths', GOLD);
     await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
