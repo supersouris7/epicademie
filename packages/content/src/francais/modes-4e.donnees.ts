@@ -616,7 +616,7 @@ export const SUBJONCTIFS: readonly PhraseSubj[] = [
   regretDit('Je regrette que tu partes.', 'partes'),
   regretDit('Nous regrettons que le spectacle soit fini.', 'soit'),
   regret('Dommage que la piscine soit fermée !', 'soit'),
-  regret('Quel dommage que tu ne viennes pas !', 'viennes'),
+  regret('Dommage que tu ne viennes pas ce soir !', 'viennes'),
   regret('Je suis désolé que vous soyez malade.', 'soyez'),
   regret('Hélas, il est triste que nous ne puissions pas rester.', 'puissions'),
   regret('Dommage qu’il pleuve le jour de la sortie !', 'pleuve'),
