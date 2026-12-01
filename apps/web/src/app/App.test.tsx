@@ -82,9 +82,10 @@ describe('accueil et choix du jeu', () => {
   it('entraînement : matières, chapitres de la classe, notions', async () => {
     const { user } = renderApp('/jouer/entrainement/maths');
     expect(await screen.findByRole('heading', { name: /Entraînement · Maths/ })).toBeInTheDocument();
-    const grades = screen.getByRole('radiogroup', { name: 'Classe' });
-    expect(within(grades).getByRole('radio', { name: /5e/ })).toHaveAttribute('aria-checked', 'true');
-    await user.click(within(grades).getByRole('radio', { name: /6e/ }));
+    const grades = screen.getByRole('group', { name: 'Classe' });
+    expect(grades).toHaveTextContent('5e');
+    await user.click(within(grades).getByRole('button', { name: 'Classe précédente' }));
+    expect(grades).toHaveTextContent('6e');
     await user.click((await screen.findAllByRole('button', { name: /Nombres entiers et décimaux/ })).at(-1)!);
     expect(await screen.findByRole('heading', { name: /Nombres entiers et décimaux/ })).toBeInTheDocument();
   });

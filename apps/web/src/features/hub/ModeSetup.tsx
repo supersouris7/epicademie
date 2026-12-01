@@ -26,6 +26,9 @@ import { CHEST_ICON } from '../../shared/ui/game/ChestReveal.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { useEntrance } from '../../shared/lib/entrance.ts';
 
+/** Entraînement, Mode Histoire et Défis : en-tête réduit à la flèche de retour. */
+const COMPACT_MENUS: ReadonlySet<string> = new Set(['entrainement', 'boss', 'chrono', 'survie']);
+
 /** Après le choix du mode : choix de la matière. */
 export function ModeSetup({ profile }: { readonly profile: Profile }) {
   const enter = useEntrance();
@@ -85,7 +88,11 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
   };
 
   return (
-    <PageShell title={isTraining ? `${mode.name} : choisis ta matière` : mode.name} back={back}>
+    <PageShell
+      title={isTraining ? `${mode.name} : choisis ta matière` : mode.name}
+      hideTitle={COMPACT_MENUS.has(mode.id)}
+      back={back}
+    >
       {bannerSrc && (isBoss || isTraining) ? (
         <ModeBanner
           src={bannerSrc}

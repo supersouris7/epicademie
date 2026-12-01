@@ -28,7 +28,7 @@ export function Notions({ profile }: { readonly profile: Profile }) {
   const states = new Map((data ?? []).map((s) => [s.skillId, s]));
   const open = (skillId: string) => void navigate(skillPath({ chapterId: chapter.id, skillId }));
   return (
-    <PageShell title={chapter.title} back={`/jouer/entrainement/${subject}?classe=${chapter.grade}`}>
+    <PageShell title={chapter.title} hideTitle back={`/jouer/entrainement/${subject}?classe=${chapter.grade}`}>
       <PendingRewards profileId={profile.id} />
       <WhyLearn sens={chapterSens(chapter)} />
       {/* Chemin de notions, chacune avec sa médaille ; au bout, le coffre puis la coupe du chapitre. */}

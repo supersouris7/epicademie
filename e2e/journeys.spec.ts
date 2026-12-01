@@ -83,8 +83,7 @@ test('Adulte : parcours de remise à niveau en maths', async ({ page }) => {
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
   await createFirstProfile(page);
   await page.goto('/jouer/entrainement/maths');
-  const grades = page.getByRole('radiogroup', { name: 'Classe' });
-  await expect(grades.getByRole('radio', { name: /Adulte/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('group', { name: 'Classe' })).toContainText('Adulte');
   await expect(page.getByRole('button', { name: /Nombres entiers et décimaux/ }).last()).toBeVisible();
   await expect(page.getByRole('button', { name: /Pythagore/ }).last()).toBeVisible();
 });
