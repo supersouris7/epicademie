@@ -69,7 +69,7 @@ function Step({ rank, position, chest }: { rank: number; position: number; chest
       {target && (
         <span data-flame-target className={`${CENTER} z-20`}>
           {flame ? (
-            <Flame size={chest ? HALO_SIZE : FLAME_SIZE} days={position} />
+            <Flame size={chest ? HALO_SIZE : FLAME_SIZE} />
           ) : (
             <span className="block" style={{ width: FLAME_SIZE, height: FLAME_SIZE }} />
           )}

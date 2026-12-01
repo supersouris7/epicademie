@@ -1,41 +1,26 @@
-import { motion, useReducedMotionConfig } from 'motion/react';
+import { useReducedMotionConfig } from 'motion/react';
 import { versioned } from '../../design/assets.ts';
-import { flameLook } from './flameLook.ts';
+import './flame.css';
 
 /**
- * Flamme de la série de feu : l'image plate fournie, qui oscille et pulse légèrement autour de son
- * centre. Seul `transform` est animé (calculé par la carte graphique : fluide sur un petit téléphone).
- * Animations réduites : la flamme figée.
+ * Flamme de la série de feu : la bande de 8 images fournie, dont on montre une image à la fois en la
+ * faisant glisser par `transform` (calculé par la carte graphique : fluide sur un petit téléphone).
+ * Animations réduites : la première image, figée.
  */
 
-const SRC = versioned('/assets/effects/flame/plate.webp');
-const IMAGE = 'pointer-events-none block h-full w-full object-contain select-none';
-const SWAY = [
-  'rotate(0deg) scale(1)',
-  'rotate(-3deg) scale(1.06)',
-  'rotate(0deg) scale(0.97)',
-  'rotate(3deg) scale(1.04)',
-  'rotate(0deg) scale(1)',
-];
+const SRC = versioned('/assets/effects/flame/strip.webp');
 
 /** Flamme centrée dans un carré de côté `size` ; décorative (le texte est à côté). */
-export function Flame({ size, days }: { readonly size: number | string; readonly days: number }) {
+export function Flame({ size }: { readonly size: number | string }) {
   const reduce = useReducedMotionConfig();
-  const { period } = flameLook(days);
   return (
-    <span aria-hidden data-testid="flame" className="block" style={{ width: size, height: size }}>
-      {reduce ? (
-        <img src={SRC} alt="" draggable={false} className={IMAGE} />
-      ) : (
-        <motion.img
-          src={SRC}
-          alt=""
-          draggable={false}
-          className={`${IMAGE} will-change-transform`}
-          animate={{ transform: SWAY }}
-          transition={{ duration: period, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      )}
+    <span aria-hidden data-testid="flame" className="block overflow-hidden" style={{ width: size, height: size }}>
+      <img
+        src={SRC}
+        alt=""
+        draggable={false}
+        className={`pointer-events-none block h-full w-[800%] max-w-none select-none ${reduce ? '' : 'flame-loop'}`}
+      />
     </span>
   );
 }

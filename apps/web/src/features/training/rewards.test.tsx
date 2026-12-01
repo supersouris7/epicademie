@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import type { SessionSummary } from '@epicademie/shared';
 import { Results } from './TrainingResults.tsx';
+import { cupsIn } from '../../testing/cups.ts';
 
 const summary = (bestBefore: number, bestAfter: number): SessionSummary => ({
   regular: { answered: 5, correct: 5 },
@@ -90,6 +91,7 @@ describe('fin de partie : coffres seulement quand un palier est atteint', () => 
     const news = screen.getByRole('list', { name: 'Coupes et trophées gagnés' });
     expect(news).toHaveTextContent('Coupe d’argent : Calcul mental');
     expect(news).not.toHaveTextContent('Coupe de bronze');
+    expect(cupsIn(news)).toEqual(['argent']);
   });
 });
 
