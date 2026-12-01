@@ -129,7 +129,11 @@ test('invitation reçue pendant une série d’Entraînement : elle attend le bi
 
   // Une erreur puis la bonne réponse à chaque question ; rien ne couvre la série.
   const ok = tom.getByRole('button', { name: /^(OK|Ta réponse.*)$/ });
-  const end = tom.getByText(/On s’accroche/);
+  // Bilan : son bouton « Suite », ou le coffre (tirage aléatoire) qui s'ouvre par-dessus.
+  const end = tom
+    .getByRole('button', { name: 'Suite', exact: true })
+    .or(tom.getByRole('dialog', { name: /coffre/i }))
+    .first();
   const type = async (text: string) => {
     await openAnswer(tom);
     await tom.keyboard.type(text);
