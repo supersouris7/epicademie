@@ -69,7 +69,10 @@ function Step({ rank, position, chest }: { rank: number; position: number; chest
       {target && (
         <span data-flame-target className={`${CENTER} z-20`}>
           {flame ? (
-            <Flame size={chest ? HALO_SIZE : FLAME_SIZE} />
+            // Flamme remontée : sa base repose sur la barre au lieu d'être centrée dessus.
+            <span className={chest ? 'block' : 'block -translate-y-[22%]'}>
+              <Flame size={chest ? HALO_SIZE : FLAME_SIZE} />
+            </span>
           ) : (
             <span className="block" style={{ width: FLAME_SIZE, height: FLAME_SIZE }} />
           )}
