@@ -18,21 +18,21 @@ describe('ouverture de l’application', () => {
     expect(await hud()).toHaveTextContent('Léa');
     await user.click(screen.getByRole('button', { name: 'Changer de joueur' }));
     expect(await picker()).toBeInTheDocument();
-    await user.click(await screen.findByRole('button', { name: /Léa/ }));
+    await user.click(await screen.findByRole('button', { name: /^Léa/ }));
     expect(await hud()).toHaveTextContent('Léa');
   });
 
   it('joueur supprimé ou d’une autre famille : choix du joueur, et il est oublié', async () => {
     renderApp('/', { profileId: '99999999-9999-4999-8999-999999999999' });
     expect(await picker()).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: /Léa/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Léa/ })).toBeInTheDocument();
     await waitFor(() => expect(useSession.getState().profileId).toBeNull());
     expect(screen.queryByRole('group', { name: 'Mon joueur' })).not.toBeInTheDocument();
   });
 
   it('aucun joueur retenu : choix du joueur', async () => {
     renderApp('/', { profileId: null });
-    expect(await screen.findByRole('button', { name: /Léa/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Léa/ })).toBeInTheDocument();
   });
 
   it('liste injoignable : choix du joueur avec « Réessayer », puis l’accueil', { timeout: 20_000 }, async () => {
@@ -69,7 +69,7 @@ describe('ouverture de l’application', () => {
     for (const digit of '0000') await user.click(within(gate).getByRole('button', { name: digit }));
     expect(await within(gate).findByRole('alert')).toHaveTextContent('incorrect');
     await user.click(within(gate).getByRole('button', { name: 'Annuler' }));
-    expect(screen.getByRole('button', { name: /Léa/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Léa/ })).toBeInTheDocument();
     expect(server.calls.filter((c) => c.path === '/auth/logout')).toHaveLength(1);
 
     await user.click(screen.getByRole('button', { name: 'Se déconnecter' }));

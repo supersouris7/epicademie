@@ -49,7 +49,6 @@ describe('Mode Histoire : choix de la matière en parcours', () => {
     expect(within(path).getByRole('button', { name: 'Histoire' })).toHaveAccessibleDescription(
       `Éclats rassemblés : 1/${bossIds('histoire').length}`,
     );
-    expect(screen.getByRole('button', { name: 'Sélectionner un héros' })).toBeInTheDocument();
   });
 
   it('sans victoire : « verrouillé, 0 relique » ; toucher une matière ouvre ses chapitres', async () => {

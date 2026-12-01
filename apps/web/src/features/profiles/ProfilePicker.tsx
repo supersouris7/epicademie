@@ -78,7 +78,7 @@ export function ProfilePicker() {
 
       <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5">
         {profiles?.map((p, i) => (
-          <li key={p.id} {...onIntent(() => prefetchPlayerData(qc, p.id))}>
+          <li key={p.id} className="flex flex-col gap-3" {...onIntent(() => prefetchPlayerData(qc, p.id))}>
             <CharacterCard
               index={i}
               name={p.name}
@@ -86,7 +86,17 @@ export function ProfilePicker() {
               portrait={<CharacterAvatar avatar={p.avatar} size={76} />}
               onClick={() => choose(p.id)}
               centered
+              className="flex-1"
             />
+            <GameButton
+              variant="surface"
+              size="sm"
+              onClick={() => void navigate(`/profils/${p.id}/modifier`, { state: { from: '/' } })}
+              aria-label={`Modifier le profil de ${p.name}`}
+              className="w-full"
+            >
+              Modifier
+            </GameButton>
           </li>
         ))}
         {!autonomous && (

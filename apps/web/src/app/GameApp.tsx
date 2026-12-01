@@ -250,8 +250,11 @@ export function GameApp() {
             <Route path="/profils/:id/modifier" element={<ProfileEditor />} />
             <Route path="/hub" element={<WithProfile>{(p) => <Hub profile={p} />}</WithProfile>} />
             <Route path="/shop" element={<WithProfile>{(p) => <Shop profile={p} />}</WithProfile>} />
-            {/* Ancienne page « Mon héros » : le héros se choisit à l’entrée du Mode Histoire. */}
-            <Route path="/heros" element={<Navigate to="/jouer/boss" replace />} />
+            {/* Ancienne page « Mon héros » : le héros se choisit dans la modification du profil. */}
+            <Route
+              path="/heros"
+              element={<Navigate to={profileId ? `/profils/${profileId}/modifier` : '/'} replace />}
+            />
             <Route path="/dictionnaire" element={<WithProfile>{(p) => <Dictionary profile={p} />}</WithProfile>} />
             <Route path="/multi" element={<WithProfile>{(p) => <MultiModes profile={p} />}</WithProfile>} />
             <Route path="/arene" element={<WithProfile>{(p) => <Arena profile={p} />}</WithProfile>} />

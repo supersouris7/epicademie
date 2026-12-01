@@ -4,7 +4,7 @@ import type { BattleAnswerResult, BattleView } from '../packages/shared/src/inde
 import { openAnswer } from './answer.ts';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
-import { chooseHero, skipEmperor } from './heroSelect.ts';
+import { skipEmperor } from './heroSelect.ts';
 
 type Answer = { kind: 'choice'; index: number } | { kind: 'number'; text: string };
 
@@ -45,7 +45,6 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await createFirstProfile(page);
 
   await page.getByRole('button', { name: /^Mode Histoire/ }).click();
-  await chooseHero(page);
   await skipEmperor(page);
   // Les matières en parcours : au bout, l'Empereur du Savoir, verrouillé.
   const matieres = page.getByRole('list', { name: 'Chemin des matières' });
@@ -173,7 +172,6 @@ test('Défaite : 5 secondes pour recommencer, puis l’entraînement', async ({ 
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
   await createFirstProfile(page);
   await page.getByRole('button', { name: /^Mode Histoire/ }).click();
-  await chooseHero(page);
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   const provoke = page.getByRole('dialog', { name: /te provoque/ });

@@ -52,7 +52,7 @@ export const ProfileSchema = z.object({
   gender: z.enum(GENDERS).nullable(),
   birthDate: z.string().nullable(),
   hero: z.enum(HEROES),
-  /** Faux tant que le joueur n'a jamais choisi son héros (écran de choix du Mode Histoire). */
+  /** Faux tant que le joueur n'a jamais choisi son héros. */
   heroChosen: z.boolean(),
   /** Classe (null pour les profils créés avant le choix de la classe). */
   grade: z.enum(GRADES).nullable(),

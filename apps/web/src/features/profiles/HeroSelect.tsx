@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AVAILABLE_HEROES, HERO_NAMES, type HeroId, type Profile } from '@epicademie/shared';
-import { useUpdateProfile } from '../profiles/index.ts';
+import { useUpdateProfile } from './api.ts';
 import { CharacterCard } from '../../shared/ui/game/CharacterCard.tsx';
 import { CharacterSprite } from '../../shared/ui/game/CharacterSprite.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
@@ -13,8 +13,8 @@ interface HeroSelectProps {
   readonly profile: Profile;
   /** Choix enregistré. */
   readonly onDone: () => void;
-  /** Quitte l'écran sans rien changer. */
-  readonly onBack: () => void;
+  /** Quitte l'écran sans rien changer ; absent (création du profil) : le choix est l'étape à franchir. */
+  readonly onBack?: () => void;
 }
 
 /**
@@ -32,14 +32,16 @@ export function HeroSelect({ profile, onDone, onBack }: HeroSelectProps) {
       className="fixed inset-0 z-50 overflow-y-auto bg-[radial-gradient(circle_at_50%_40%,#5a1f9a_0%,#24104a_50%,#0b0518_90%)]"
     >
       <div className="mx-auto flex min-h-full max-w-4xl flex-col items-center justify-center gap-4 px-4 py-4 text-center">
-        <GameButton
-          variant="accent"
-          iconOnly
-          icon="icons-navigation-back"
-          onClick={onBack}
-          aria-label="Retour"
-          className="self-start"
-        />
+        {onBack && (
+          <GameButton
+            variant="accent"
+            iconOnly
+            icon="icons-navigation-back"
+            onClick={onBack}
+            aria-label="Retour"
+            className="self-start"
+          />
+        )}
         <h1 id="choix-heros" className="font-display text-toon text-3xl tracking-wide sm:text-5xl">
           Choisis ton héros
         </h1>
