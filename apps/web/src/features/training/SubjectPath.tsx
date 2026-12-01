@@ -19,7 +19,6 @@ import { useEntrance } from '../../shared/lib/entrance.ts';
 import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
-import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
@@ -127,7 +126,7 @@ function SubjectStep({
   );
 }
 
-/** Bas du chemin des matières : méga coffre du prochain palier, puis titre de la classe. */
+/** Bas du chemin des matières : méga coffre du prochain palier, puis coupe et titre de la classe. */
 function ClassRewards({ grade, rewards }: { readonly grade: Grade; readonly rewards: readonly MasteryReward[] }) {
   const trophies = SUBJECTS.filter((s) => s.available && chaptersOf(s.id, grade).length > 0).map((s) =>
     earnedTier(rewards, 'matiere', subjectTarget(s.id, grade)),
@@ -146,7 +145,7 @@ function ClassRewards({ grade, rewards }: { readonly grade: Grade; readonly rewa
       </PathStep>
       <PathStep last>
         <RewardStep
-          icon={<MedalBadge medal={tier ?? 'aucune'} size={64} label="" />}
+          icon={<Cup tier={tier} />}
           title={tier ? classTitle(tier, grade) : `Titre de la classe : ${gradeInfo(grade).name}`}
           detail={tier ? 'Ton titre' : `Prochain : ${classTitle('bronze', grade)}`}
         />

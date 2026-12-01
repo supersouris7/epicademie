@@ -63,6 +63,11 @@ Flamme de la série de feu (planche du client de 8 images, 4 × 2, hors catalogu
 `pnpm --filter @epicademie/web assets:flame` vers `public/assets/effects/flame/strip.webp` (images recalées sur leur
 base). Les originaux des flammes précédentes sont conservés, plus utilisés.
 
+Coupes des paliers (planche du client, hors catalogue) : original détouré
+`assets-src/originals/rewards/cups/planche-coupes.png` (bronze, argent, or, diamant sur une ligne), découpé vers
+`public/assets/rewards/cups/<palier>.webp` par `pnpm --filter @epicademie/web assets:cups`. Le composant `Cup` les
+affiche partout (chemins, Mes progrès, annonces de gains) ; sans palier : la coupe de bronze en gris.
+
 ## Règles de dessin
 
 - Contour encre `#1D1238`, épais et régulier ; ombre franche en bas à droite ; reflet blanc en haut à gauche.
