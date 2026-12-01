@@ -1,5 +1,6 @@
-import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { Daily } from '../packages/shared/src/index.ts';
+import { expectSmoothFire } from './fireChecks.ts';
 import { createFirstProfile, loginFamily, PASSWORD, signOut, signupFamily } from './family.ts';
 
 /** Crée le 1er profil depuis l'écran de création qui suit l'inscription. */
@@ -479,39 +480,6 @@ async function expectStreakBar(page: Page): Promise<void> {
   }).toPass();
 }
 
-/**
- * Le feu de la barre brûle (le dessin change) et les images de la page se suivent sans gel, processeur
- * ralenti 4 fois (téléphone d'entrée de gamme).
- */
-async function expectSmoothFire(page: Page, info: TestInfo): Promise<void> {
-  const trail = fireFrame(page).getByTestId('fire-trail');
-  await trail.scrollIntoViewIfNeeded();
-  const drawing = () => trail.evaluate((c: HTMLCanvasElement) => c.toDataURL());
-  const first = await drawing();
-  await expect.poll(drawing).not.toBe(first);
-  const cpu = await page.context().newCDPSession(page);
-  await cpu.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  await page.waitForTimeout(1500);
-  const frames = await page.evaluate(async () => {
-    const frames: number[] = [];
-    let last = performance.now();
-    const end = last + 2000;
-    while (last < end) {
-      const now = await new Promise<number>((done) => requestAnimationFrame(done));
-      frames.push(now - last);
-      last = now;
-    }
-    return frames.sort((a, b) => a - b);
-  });
-  await cpu.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-  const median = frames[Math.floor(frames.length / 2)]!;
-  const slow = frames.filter((f) => f > 50).length / frames.length;
-  const report = `image médiane ${median.toFixed(1)} ms, ${(100 * slow).toFixed(1)} % au-delà de 50 ms`;
-  console.log(`FEU ${info.project.name} : ${report}`);
-  info.annotations.push({ type: 'feu', description: report });
-  expect(median).toBeLessThan(20);
-}
-
 test('Accueil : flamme d’ouverture, une fois par jour, passable d’un toucher', async ({ page }) => {
   await signupFamily(page);
   await createProfile(page, `Ouv${Date.now() % 10000}`);
@@ -575,7 +543,7 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
   await expect(card.getByRole('list', { name: 'Série de feu : 1 jour d’affilée' })).toBeVisible();
   await expectHomeLayout(page);
   await expectStreakBar(page);
-  await expectSmoothFire(page, info);
+  await expectSmoothFire(page, info, fireFrame(page).getByTestId('fire-trail'), 'accueil');
   await page.goto('/parent');
   await page.getByRole('link', { name: /Voir les progrès de/ }).click();
   await expect(page.getByRole('region', { name: 'Jours joués' })).toContainText('Cette semaine : 1 jour joué');

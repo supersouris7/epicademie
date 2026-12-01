@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { fmt, generate } from '../packages/content/src/index.ts';
 import type { DuelView } from '../packages/shared/src/index.ts';
 import { openAnswer } from './answer.ts';
+import { capture, expectBarFire } from './fireChecks.ts';
 import { expectHud, hiddenStatement, quitFromPause } from './hudChecks.ts';
 import { newPlayer } from './players.ts';
 
@@ -42,7 +43,7 @@ async function earnMedals(page: Page, name: string): Promise<void> {
 const duelOf = async (page: Page) =>
   (await page.evaluate(() => (window as unknown as { __duel?: DuelView }).__duel)) ?? null;
 
-test('Duel complet : défi, partie, bilan, revanche', async ({ browser }) => {
+test('Duel complet : défi, partie, bilan, revanche', async ({ browser }, info) => {
   test.setTimeout(180_000);
   const suffix = Date.now() % 10000;
   const names = { lea: `Léa${suffix}`, tom: `Tom${suffix}` };
@@ -82,6 +83,13 @@ test('Duel complet : défi, partie, bilan, revanche', async ({ browser }) => {
     await lea.keyboard.type(typedAnswer(q.skillId, q.level, q.seed));
     await lea.keyboard.press('Enter');
     await expect.poll(async () => (await duelOf(lea))?.question?.seq ?? null).not.toBe(q.seq);
+    // Feu sur la barre de Léa seule : braises à 2 d'affilée, feu doux à 3.
+    if (i < 3) {
+      const level = ([null, 'embers', 'flames'] as const)[i]!;
+      await expectBarFire(lea, level);
+      await expectBarFire(tom, null);
+      await capture(lea, info, `duel-${i + 1}-${['sans-serie', 'braises', 'feu'][i]}`);
+    }
   }
 
   // Bilan personnel de chacun, ton « pas encore ».

@@ -128,9 +128,14 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 - **Pas de planches de sprites** : les générateurs d'images ne produisent pas d'images successives cohérentes. On anime donc des poses clés avec `transform` et `opacity` (exception : la flamme, planche fournie).
 - **Flamme** (`features/daily/Flame.tsx`) : à l'ouverture seulement ; première image de la bande, étirée en boucle
   (`transform` seulement).
-- **Feu de la série** (`features/daily/FireTrail.tsx`, dessin dans `fire.ts`) : feu continu sur canvas le long de la partie
-  parcourue de la barre ; 30 images/s au plus, densité d'écran plafonnée à 2, arrêté hors de l'écran, figé si les
-  animations sont réduites.
+- **Feu de la série** (`features/daily/FireTrail.tsx`) : feu continu sur canvas le long de la partie parcourue de la
+  barre. Dessin et boucle communs dans `shared/ui/game/fire/` : 30 images/s au plus, densité d'écran plafonnée à 2,
+  arrêté hors de l'écran, figé si les animations sont réduites.
+- **Feu des barres du HUD** (`shared/ui/game/fire/BarFire.tsx`, seuils dans `level.ts`) : version basse derrière la
+  barre, selon les bonnes réponses d'affilée ; braises à une réponse du seuil, feu doux au seuil ; extinction en 0,5 s
+  à l'erreur, sans message ni son. Entraînement : progression de la série (seuil 5). Défis : bloc du score (3).
+  Mode Histoire : vie du boss (3). Duel : barre du joueur de l'appareil (3). Jamais sur la jauge de temps ; hauteur
+  bornée au HUD, textes devant le feu.
 - **Réduction des animations** : la préférence système est respectée, via `useReducedMotion` et la règle globale de `index.css`.
 
 ## Profil et héros

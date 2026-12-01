@@ -1,5 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { AlertSymbol } from './AlertSymbol.tsx';
+import { BarFire } from './fire/BarFire.tsx';
+import type { FireLevel } from './fire/level.ts';
 
 /**
  * Pièces du HUD façon jeu de combat, partagées par la barre de combat et la barre du menu
@@ -39,11 +41,26 @@ const FILLS = {
 } as const;
 
 /**
+ * Feu derrière la partie pleine d'une barre : il part du même bord que le remplissage. Jamais sur la
+ * jauge de temps.
+ */
+function FillFire(p: {
+  readonly side: 'left' | 'right';
+  readonly kind: string;
+  readonly pct: number;
+  readonly level: FireLevel | null | undefined;
+}) {
+  const level = p.kind !== 'time' && p.pct > 0 ? (p.level ?? null) : null;
+  return <BarFire level={level} style={{ [p.side]: 'auto', width: `${p.pct}%` }} />;
+}
+
+/**
  * Barre de jeu de combat : segments, remplissage jaune→orange (rouge au dernier point de vie),
  * traînée blanche qui rattrape la valeur restante après un coup. Se vide vers le centre.
  * `kind="xp"` : barre d'expérience (bleue, sans alerte), découpée en `segments` cases.
  * `kind="time"` : jauge de temps (bleue), rouge et pulsante quand `alert` ; `hit` rejoue la traînée.
  * En alerte, un symbole se pose sur le bout vide de la barre (jamais de texte dans les barres).
+ * `fire` : feu derrière la partie pleine (série en cours), jamais sur la jauge de temps.
  */
 export function HudBar({
   side,
@@ -55,6 +72,7 @@ export function HudBar({
   kind = 'life',
   alert,
   segments,
+  fire,
   className = '',
 }: {
   readonly side: 'left' | 'right';
@@ -68,6 +86,7 @@ export function HudBar({
   readonly alert?: boolean;
   /** Nombre de cases ; par défaut une par point (vies). */
   readonly segments?: number;
+  readonly fire?: FireLevel | null;
   readonly className?: string;
 }) {
   const reduce = useReducedMotion();
@@ -81,6 +100,7 @@ export function HudBar({
       : { role, 'aria-label': label };
   return (
     <div className="relative w-full">
+      <FillFire side={side} kind={kind} pct={pct} level={fire} />
       <div
         {...a11y}
         className={`relative h-5 w-full overflow-hidden rounded-sm border-2 border-black/70 bg-black/60 ${side === 'left' ? '-skew-x-12' : 'skew-x-12'} ${className}`}
