@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { classTitle } from '@epicademie/engine';
-import type { BossMedal, Grade, MasteryReward, Profile } from '@epicademie/shared';
+import type { BossMedal, MasteryReward, Profile } from '@epicademie/shared';
 import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { bossesKey, masteryKey, useMasteryClaim } from './api.ts';
-import { bestRewards, cupName, targetName, titleOf, trophyName } from './mastery.ts';
+import { bestRewards, cupName, targetName, titleName, trophyName } from './mastery.ts';
+import { TitleIcon } from './TitleArt.tsx';
 
 /** Affichage des paliers : étapes du chemin, coupe, annonce des gains, titres sous le pseudo. */
 
@@ -29,20 +29,22 @@ export function Cup({ tier, size = 64 }: { readonly tier: BossMedal | null; read
 
 /** Ce que les coffres ouverts apportent : coupes, trophées et titres. */
 export function RewardNews({ rewards }: { readonly rewards: readonly MasteryReward[] }) {
-  const lines = [
-    ...bestRewards(rewards, 'chapitre').map((r) => `${cupName(r.tier)} : ${targetName(r)}`),
+  const newTitle = (r: MasteryReward) => ({ text: `Nouveau titre : ${titleName(r)}`, title: r });
+  const lines: readonly { readonly text: string; readonly title?: MasteryReward }[] = [
+    ...bestRewards(rewards, 'chapitre').map((r) => ({ text: `${cupName(r.tier)} : ${targetName(r)}` })),
     ...bestRewards(rewards, 'matiere').flatMap((r) => [
-      `${trophyName(r.tier)} : ${targetName(r)}`,
-      `Nouveau titre : ${titleOf(r.tier, r.target)}`,
+      { text: `${trophyName(r.tier)} : ${targetName(r)}` },
+      newTitle(r),
     ]),
-    ...bestRewards(rewards, 'classe').map((r) => `Nouveau titre : ${classTitle(r.tier, r.target as Grade)}`),
+    ...bestRewards(rewards, 'classe').map(newTitle),
   ];
   if (lines.length === 0) return null;
   return (
     <ul aria-label="Coupes et trophées gagnés" className="cartoon bg-surface flex flex-col gap-1 p-3 text-center">
-      {lines.map((line) => (
-        <li key={line} className="font-display text-xl tracking-wide">
-          {line}
+      {lines.map(({ text, title }) => (
+        <li key={text} className="font-display flex items-center justify-center gap-2 text-xl tracking-wide">
+          {title && <TitleIcon reward={title} size={48} />}
+          <span className="min-w-0">{text}</span>
         </li>
       ))}
     </ul>

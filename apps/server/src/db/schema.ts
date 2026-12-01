@@ -658,6 +658,29 @@ export const classRewards = pgTable(
   (t) => [primaryKey({ columns: [t.profileId, t.grade, t.tier] })],
 );
 
+/**
+ * Ceinture et insigne portés (docs/adr/0055), une ligne par profil : chaque titre est désigné par sa
+ * cible et son palier (les deux nuls : ceinture de base, emplacement vide). Le serveur n'accepte que
+ * des titres gagnés. Supprimée avec le profil.
+ */
+export const titleChoices = pgTable(
+  'title_choices',
+  {
+    profileId: uuid('profile_id')
+      .primaryKey()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    beltTarget: text('belt_target'),
+    beltTier: text('belt_tier').$type<BossMedal>(),
+    insigniaTarget: text('insignia_target'),
+    insigniaTier: text('insignia_tier').$type<BossMedal>(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('title_choices_belt_whole', sql`(${t.beltTarget} is null) = (${t.beltTier} is null)`),
+    check('title_choices_insignia_whole', sql`(${t.insigniaTarget} is null) = (${t.insigniaTier} is null)`),
+  ],
+);
+
 /** Record personnel aux défis, en points, par matière et par classe (docs/adr/0042). */
 export const defiRecords = pgTable(
   'defi_records',
@@ -788,6 +811,7 @@ export const idempotentRequests = pgTable(
 
 /** Toutes les tables, de la plus dépendante à la moins dépendante (remise à zéro des tests). */
 export const ALL_TABLES = [
+  'title_choices',
   'class_rewards',
   'mastery_rewards',
   'subscriptions',

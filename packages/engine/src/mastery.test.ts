@@ -8,6 +8,7 @@ import {
   nextChapterTier,
   nextTier,
   subjectTitle,
+  wornTitle,
 } from './mastery.ts';
 
 const chapters = [
@@ -142,5 +143,24 @@ describe('paliers de classe', () => {
       'Grand maître de 5e',
     ]);
     expect(classTitle('or', 'adulte')).toBe('Maître · Adulte');
+  });
+});
+
+describe('titres portés', () => {
+  const belt = { tier: 'or', grade: '5e' } as const;
+  const insignia = { tier: 'or', grade: '5e', subjectName: 'Maths' } as const;
+
+  it('ceinture et insigne de la même classe : la classe n’est dite qu’une fois', () => {
+    expect(wornTitle(belt, insignia)).toBe('Maître de 5e · Virtuose en Maths');
+  });
+
+  it('insigne d’une autre classe, ou sans ceinture : sa classe est précisée', () => {
+    expect(wornTitle(belt, { ...insignia, grade: '6e' })).toBe('Maître de 5e · Virtuose en Maths · 6e');
+    expect(wornTitle(null, insignia)).toBe('Virtuose en Maths · 5e');
+  });
+
+  it('ceinture seule, ou rien', () => {
+    expect(wornTitle(belt, null)).toBe('Maître de 5e');
+    expect(wornTitle(null, null)).toBeNull();
   });
 });

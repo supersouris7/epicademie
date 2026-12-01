@@ -26,6 +26,7 @@ import {
   streakChests,
   studiedChapters,
   subscriptions,
+  titleChoices,
 } from '../../db/schema.ts';
 
 /** Export et effacement des données d'une famille (droit d'accès, de portabilité et d'effacement). */
@@ -67,6 +68,9 @@ export function erasureRepo(db: Executor) {
           ),
           classRewards: await byProfile((i) =>
             db.select().from(classRewards).where(inArray(classRewards.profileId, i)),
+          ),
+          titleChoices: await byProfile((i) =>
+            db.select().from(titleChoices).where(inArray(titleChoices.profileId, i)),
           ),
           dailyQuests: await byProfile((i) => db.select().from(dailyQuests).where(inArray(dailyQuests.profileId, i))),
           fireChests: await byProfile((i) => db.select().from(fireChests).where(inArray(fireChests.profileId, i))),

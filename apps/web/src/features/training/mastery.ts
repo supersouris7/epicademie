@@ -1,5 +1,5 @@
 import { getChapter } from '@epicademie/content';
-import { classTitle, highestTier, MEDAL_LABELS, subjectTitle } from '@epicademie/engine';
+import { classTitle, highestTier, MEDAL_LABELS, subjectTitle, tierRank, wornTitle } from '@epicademie/engine';
 import {
   gradeInfo,
   subjectLabel,
@@ -8,6 +8,7 @@ import {
   type MasteryKind,
   type MasteryReward,
   type SubjectId,
+  type TitleChoice,
 } from '@epicademie/shared';
 
 /** Lecture des paliers gagnés (attribués par le serveur) : coupes, trophées et titres. */
@@ -24,6 +25,8 @@ export const tierProgress = (p: { readonly done: number; readonly total: number;
 /** Plus haut palier gagné pour un chapitre ou une matière (la coupe, le trophée). */
 export const earnedTier = (rewards: readonly MasteryReward[], kind: MasteryKind, target: string): BossMedal | null =>
   highestTier(rewards.filter((r) => r.kind === kind && r.target === target).map((r) => r.tier));
+
+const gradeOf = (target: string) => target.split(':')[1] as Grade;
 
 /** « Maths · 5e » pour la cible `maths:5e`. */
 function subjectOf(target: string): { readonly subject: string; readonly grade: string } {
@@ -43,11 +46,36 @@ export const titleOf = (tier: BossMedal, target: string): string => {
   return subjectTitle(tier, subject, grade);
 };
 
+/** Matière d'une cible `maths:5e`. */
+export const subjectIdOf = (target: string) => target.split(':')[0] as SubjectId;
+
+/** Titre d'un palier de classe ou de matière. */
+export const titleName = ({ kind, target, tier }: MasteryReward): string =>
+  kind === 'classe' ? classTitle(tier, target as Grade) : titleOf(tier, target);
+
 /** Titres du joueur : ceux des classes, puis ceux des matières (le plus haut palier de chacune). */
-export const playerTitles = (rewards: readonly MasteryReward[]): string[] => [
-  ...bestRewards(rewards, 'classe').map((r) => classTitle(r.tier, r.target as Grade)),
-  ...bestRewards(rewards, 'matiere').map((r) => titleOf(r.tier, r.target)),
+export const playerTitles = (rewards: readonly MasteryReward[]): MasteryReward[] => [
+  ...bestRewards(rewards, 'classe'),
+  ...bestRewards(rewards, 'matiere'),
 ];
+
+/** Tous les titres gagnés d'une sorte (chaque palier), par cible puis du bronze au plus haut. */
+export const earnedTitles = (rewards: readonly MasteryReward[], kind: 'classe' | 'matiere'): MasteryReward[] =>
+  rewards
+    .filter((r) => r.kind === kind)
+    .sort((a, b) => a.target.localeCompare(b.target) || tierRank(a.tier) - tierRank(b.tier));
+
+/** « Maître de 5e · Virtuose en Maths » pour la ceinture et l'insigne portés ; null sans l'un ni l'autre. */
+export function wornTitleOf({ belt, insignia }: TitleChoice): string | null {
+  return wornTitle(
+    belt && { tier: belt.tier, grade: belt.target as Grade },
+    insignia && {
+      tier: insignia.tier,
+      grade: gradeOf(insignia.target),
+      subjectName: subjectOf(insignia.target).subject,
+    },
+  );
+}
 
 /** Cibles d'une sorte, chacune avec son plus haut palier. */
 export function bestRewards(rewards: readonly MasteryReward[], kind: MasteryKind): MasteryReward[] {

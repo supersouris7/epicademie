@@ -38,6 +38,7 @@ import {
   type MasteryReward,
   type Profile,
   type SkillProgress,
+  type TitleChoice,
   STARTING_HEROES,
 } from '@epicademie/shared';
 
@@ -159,6 +160,8 @@ export interface FakeApiOptions {
   readonly defiRecords?: readonly DefiRecord[];
   /** Paliers de chapitre et de matière déjà gagnés. */
   readonly rewards?: readonly MasteryReward[];
+  /** Ceinture et insigne déjà portés. */
+  readonly titleChoice?: TitleChoice;
   /** Coffres mérités pas encore montrés (donnés une seule fois). */
   readonly pending?: MasteryClaim;
   /** La requête vient de l'opérateur de la page de pilotage (sinon l'administration répond 403). */
@@ -726,6 +729,18 @@ function battleHandlers(ctx: {
   };
 }
 
+/** Titres portés du faux serveur : enregistrés tels qu'envoyés (le contrôle est testé côté serveur). */
+function titleHandlers(options: FakeApiOptions): Partial<Record<keyof typeof api, Handler>> {
+  let choice: TitleChoice = options.titleChoice ?? { belt: null, insignia: null };
+  return {
+    titleChoice: () => choice,
+    setTitleChoice: ({ body }) => {
+      choice = body as TitleChoice;
+      return choice;
+    },
+  };
+}
+
 /** Lectures de la progression d'un joueur. */
 const progressHandlers = (options: FakeApiOptions): Partial<Record<keyof typeof api, Handler>> => ({
   listSkills: () => options.skills ?? [],
@@ -881,6 +896,7 @@ export function createFakeApi(options: FakeApiOptions = {}) {
     },
     ...hintHandlers(overview),
     ...masteryHandlers(options),
+    ...titleHandlers(options),
     answerSession: ({ params, body }) => {
       const a = body as { skillId: string; level: Level; seed: number; response: Parameters<typeof check>[1] };
       const result = check(generate(a.skillId, a.level, a.seed), a.response);

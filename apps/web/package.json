@@ -21,6 +21,7 @@
     "assets:cut": "tsx scripts/assets/cut.ts",
     "assets:kit": "tsx scripts/assets/kit.ts",
     "assets:badges": "tsx scripts/assets/badges.ts",
+    "assets:titles": "tsx scripts/assets/titles.ts",
     "assets:sprites": "tsx scripts/assets/sprites.ts",
     "sounds:build": "node scripts/sounds.mjs"
   },

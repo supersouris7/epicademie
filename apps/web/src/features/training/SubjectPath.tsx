@@ -25,6 +25,7 @@ import { PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
 import { earnedTier, tierProgress, trophyName } from './mastery.ts';
 import { Cup, PendingRewards } from './MasteryViews.tsx';
+import { TitleIcon } from './TitleArt.tsx';
 
 /**
  * Entraînement : les matières en parcours, chacune avec son trophée ; au bout, la récompense de la
@@ -146,7 +147,13 @@ function ClassRewards({ grade, rewards }: { readonly grade: Grade; readonly rewa
       </PathStep>
       <PathStep last>
         <RewardStep
-          icon={<MedalBadge medal={tier ?? 'aucune'} size={64} label="" />}
+          icon={
+            tier ? (
+              <TitleIcon reward={{ kind: 'classe', target: grade, tier }} size={64} />
+            ) : (
+              <MedalBadge medal="aucune" size={64} label="" />
+            )
+          }
           title={tier ? classTitle(tier, grade) : `Titre de la classe : ${gradeInfo(grade).name}`}
           detail={tier ? 'Ton titre' : `Prochain : ${classTitle('bronze', grade)}`}
         />

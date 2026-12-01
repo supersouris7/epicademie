@@ -165,6 +165,12 @@ test('Entraînement : parcours des matières avec trophées, méga coffre et tit
   await page.route('**/api/v1/profiles/*/mastery-rewards/claim', (route) =>
     route.fulfill({ json: { rewards: [], chests: [] } }),
   );
+  // Choix des titres fourni de même : le serveur refuse les titres qu'il n'a pas attribués.
+  let choice: unknown = { belt: null, insignia: null };
+  await page.route('**/api/v1/profiles/*/title-choice', (route) => {
+    if (route.request().method() === 'PUT') choice = route.request().postDataJSON();
+    return route.fulfill({ json: choice });
+  });
   await page.goto('/jouer/entrainement');
   const path = page.getByRole('list', { name: 'Chemin des matières' });
   await expect(path.getByRole('button', { name: 'Maths', exact: true })).toHaveAccessibleDescription(
@@ -175,7 +181,17 @@ test('Entraînement : parcours des matières avec trophées, méga coffre et tit
   await expect(path.getByRole('listitem').last()).toContainText('Coach de 5e');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.goto('/progres');
-  await expect(page.getByRole('region', { name: 'Mon titre' })).toContainText('Coach de 5e');
+  const mine = page.getByRole('region', { name: 'Mon titre' });
+  await expect(mine).toContainText('Coach de 5e');
+  await expect(mine.getByRole('img', { name: 'Ceinture de base' })).toBeVisible();
+  await mine.getByRole('button', { name: 'Choisir ma ceinture et mon insigne' }).click();
+  await mine.getByRole('button', { name: 'Coach de 5e' }).click();
+  await mine.getByRole('button', { name: 'Spécialiste en Maths · 5e' }).click();
+  await expect(mine.getByText('Coach de 5e · Spécialiste en Maths')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  await page.reload();
+  await expect(mine.getByRole('img', { name: 'Ceinture : Coach de 5e' })).toBeVisible();
+  await expect(mine.getByRole('img', { name: 'Insigne : Spécialiste en Maths · 5e' })).toBeVisible();
 });
 
 test('Smartphone 360 px : le titre de matière le plus long passe à la ligne sans déborder', async ({
