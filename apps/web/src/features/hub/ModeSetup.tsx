@@ -18,7 +18,6 @@ import { SubjectPath } from '../training/index.ts';
 import { EmperorScene, emperorDue, useHeroSelect } from '../boss/index.ts';
 import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { assetSrc } from '../../design/assets.ts';
-import { RELICS } from '../../design/relics.ts';
 import { PathList, PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { MODE_MOODS, setupBubble } from '../../shared/lib/modes.ts';
@@ -30,8 +29,7 @@ import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { DefiLockDialog, lockLabel, lockMessage, LockProgress, useBestScores, useDefiAccess } from '../defis/index.ts';
-import { ModeBanner, ModeNote } from './ModeBanner.tsx';
-import { CHEST_ICON } from '../../shared/ui/game/ChestReveal.tsx';
+import { ModeBanner } from './ModeBanner.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { useEntrance } from '../../shared/lib/entrance.ts';
 
@@ -112,22 +110,9 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
       )}
       {isBoss && emperor && <EmperorScene profileId={profile.id} onDone={() => setEmperor(false)} />}
       {isBoss && (
-        // Mode Histoire : chaque boss vaincu donne un éclat de la relique de sa matière.
-        <ModeNote icon={RELICS.maths.icon}>
-          Chaque boss vaincu te donne un <strong>éclat de relique</strong> de sa matière. Retrouve tes reliques dans{' '}
-          <strong>Mes progrès</strong> !
-        </ModeNote>
-      )}
-
-      {isBoss && (
         <GameButton variant="accent" className="self-center" onClick={heroSelect.open}>
           Sélectionner un héros
         </GameButton>
-      )}
-
-      {isTraining && (
-        // Entraînement : c'est ici qu'on gagne son équipement (coffres de chapitre) : message au-dessus des matières.
-        <ModeNote icon={CHEST_ICON}>Complète un chapitre pour gagner son coffre !</ModeNote>
       )}
 
       {paths[mode.id] ?? (

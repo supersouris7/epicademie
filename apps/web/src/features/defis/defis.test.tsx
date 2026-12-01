@@ -139,6 +139,25 @@ describe('défis', () => {
     expect(list).toHaveTextContent('Tu veux réessayer une question du même type ?');
   });
 
+  it('Survie, dernière vie : le portrait pulse en rouge, sans symbole sur la barre', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const { user, container } = renderApp('/partie/defi/survie/maths', GOLD);
+    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    for (const hearts of [2, 1]) {
+      expect(container.querySelector('[data-danger-halo]')).toBeNull();
+      if (hearts === 1) {
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        // Tirage figé : même question, le champ garde la saisie précédente.
+        await user.click(screen.getByRole('button', { name: 'Effacer' }));
+      }
+      await answer(user, '5');
+      expect(await screen.findByRole('img', { name: `${hearts} cœurs sur 3` })).toBeInTheDocument();
+    }
+    expect(container.querySelector('header [data-danger-halo]')).not.toBeNull();
+    expect(container.querySelector('[data-alert-symbol]')).toBeNull();
+    expect(screen.getByText('Dernière vie')).toBeInTheDocument();
+  });
+
   it.each([true, false])('Survie, vie perdue : son de dégât (effets sonores : %s)', async (soundOn) => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const play = vi.spyOn(sound, 'playSound');

@@ -126,8 +126,11 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 - **États prévus** : idle, run, shoot, hurt, victory, defeat pour les héros ; 16 poses et 12 humeurs pour Questy.
 - **Point d'ancrage commun** : le milieu des pieds. Il est garanti par le cadrage imposé à la génération : pieds à 92 % de la hauteur, même échelle.
 - **Pas de planches de sprites** : les générateurs d'images ne produisent pas d'images successives cohérentes. On anime donc des poses clés avec `transform` et `opacity` (exception : la flamme, planche fournie).
-- **Flamme** (`features/daily/Flame.tsx`) : bande de 8 images en boucle (8 images/s, `transform` seulement), sur la barre et
-  à l'ouverture ; première image figée si les animations sont réduites.
+- **Flamme** (`features/daily/Flame.tsx`) : à l'ouverture seulement ; première image de la bande, étirée en boucle
+  (`transform` seulement).
+- **Feu de la série** (`features/daily/FireTrail.tsx`, dessin dans `fire.ts`) : feu continu sur canvas le long de la partie
+  parcourue de la barre ; 30 images/s au plus, densité d'écran plafonnée à 2, arrêté hors de l'écran, figé si les
+  animations sont réduites.
 - **Réduction des animations** : la préférence système est respectée, via `useReducedMotion` et la règle globale de `index.css`.
 
 ## Profil et héros

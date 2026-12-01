@@ -3,7 +3,7 @@ import { fmt, generate } from '../packages/content/src/index.ts';
 import type { ArenaView } from '../packages/shared/src/index.ts';
 import { openAnswer } from './answer.ts';
 import { loginFamily } from './family.ts';
-import { expectHud, hiddenStatement } from './hudChecks.ts';
+import { expectHud, expectLastLife, hiddenStatement } from './hudChecks.ts';
 import { newPlayer } from './players.ts';
 
 test('Plusieurs joueurs : connectés, message, profil déjà ouvert refusé, arène', async ({ browser }) => {
@@ -45,10 +45,16 @@ test('Plusieurs joueurs : connectés, message, profil déjà ouvert refusé, ar�
   // Chacun répond à son tour : Léa juste, Tom faux ; Léa gagne.
   const view = async (page: Page) =>
     (await page.evaluate(() => (window as unknown as { __arena?: ArenaView }).__arena)) ?? null;
+  let sawLastLife = false;
   for (let i = 0; i < 30; i++) {
     await lea.waitForTimeout(300);
     const v = await view(lea);
     if (!v || v.phase === 'over') break;
+    // Tom n'a plus qu'un cœur : son portrait pulse chez Léa.
+    if (!sawLastLife && v.players.some((p) => p.hearts === 1)) {
+      await expectLastLife(lea, 1);
+      sawLastLife = true;
+    }
     if (v.phase !== 'playing' || !v.question) continue;
     const q = generate(v.question.skillId, v.question.level, v.question.seed);
     const leaTurn = (await lea.getByText('À toi de jouer !').count()) > 0;
@@ -67,6 +73,7 @@ test('Plusieurs joueurs : connectés, message, profil déjà ouvert refusé, ar�
     } else throw new Error(q.answer.kind);
     await expect.poll(async () => (await view(lea))?.turn ?? 0).toBeGreaterThan(turn);
   }
+  expect(sawLastLife).toBe(true);
   await expect(lea.getByRole('heading', { name: 'Victoire !' })).toBeVisible();
   await expect(tom.getByRole('heading', { name: new RegExp(`Léa${suffix} a gagné`) })).toBeVisible();
   // Participation : même XP pour les deux, et le coffre du jour à ouvrir.

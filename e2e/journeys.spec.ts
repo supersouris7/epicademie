@@ -280,7 +280,7 @@ test('Vocabulaire : le dictionnaire explique « quotient » avec la division pos
   await expect(page.getByRole('dialog').getByLabel(/le lien entre cm, cm² et cm³/)).toBeVisible();
 });
 
-const fireFrame = (page: Page) => page.getByRole('region', { name: 'Série de feu' });
+const fireFrame = (page: Page) => page.getByRole('region', { name: 'Ma série' });
 const questsFrame = (page: Page) => page.getByRole('region', { name: /^Missions du jour/ });
 
 /**
@@ -382,6 +382,8 @@ async function readDaily(page: Page): Promise<Daily> {
 }
 
 test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office', async ({ page }, testInfo) => {
+  // Le plus étroit des téléphones visés.
+  if (testInfo.project.name === 'smartphone') await page.setViewportSize({ width: 360, height: 780 });
   await signupFamily(page);
   await createProfile(page, `Ser${Date.now() % 10000}`);
   // Sept jours d'affilée ne tiennent pas dans un parcours : les réponses du serveur sont simulées.
@@ -395,7 +397,7 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
     days = count;
     await page.reload();
     const label = `${count} ${count > 1 ? 'jours' : 'jour'} d’affilée`;
-    await expect(fireFrame(page).getByRole('list', { name: `Série de feu : ${label}` })).toBeVisible();
+    await expect(fireFrame(page).getByRole('list', { name: `Ma série : ${label}` })).toBeVisible();
     await expectStreakBar(page);
     await expectHomeLayout(page);
     await testInfo.attach(`serie-${count}-jours`, {
@@ -404,7 +406,7 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
     });
   }
 
-  const won = { rarity: 'legendaire', medal: 'or', from: 'Série de feu', items: { indice: 1 }, coins: 40 };
+  const won = { rarity: 'legendaire', medal: 'or', from: 'Ma série', items: { indice: 1 }, coins: 40 };
   await page.route('**/api/v1/profiles/*/daily/streak/catch-up', (route) =>
     route.fulfill({
       json: { chests: [{ ...won, rubies: 0, hero: null }], keys: [{ cycle: real.day, days: 7 }] },
@@ -417,9 +419,9 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
 });
 
 /**
- * Barre de la série : trait, pastilles, flamme et coffres centrés à un pixel près, sur toute la largeur
- * de l'encadré ; flamme et coffres au moins aussi grands que la pastille qu'ils remplacent ; texte
- * masqué sur un téléphone tenu droit.
+ * Barre de la série : trait, pastilles, coffres et feu en place, sur toute la largeur de l'encadré ;
+ * coffres au moins aussi grands que la pastille qu'ils remplacent et posés sur la barre ; texte masqué
+ * sur un téléphone tenu droit.
  */
 async function expectStreakBar(page: Page): Promise<void> {
   const card = fireFrame(page);
@@ -432,17 +434,21 @@ async function expectStreakBar(page: Page): Promise<void> {
         const r = e.getBoundingClientRect();
         return { x: r.x + r.width / 2, y: r.y + r.height / 2, width: r.width, height: r.height };
       };
-      const list = root.querySelector('ol[aria-label^="Série de feu"]')!;
+      const list = root.querySelector('ol[aria-label^="Ma série"]')!;
+      const trail = root.querySelector('[data-testid="fire-trail"]');
       return {
         inner: root.querySelector('h2')!.getBoundingClientRect().width,
         list: list.getBoundingClientRect().width,
         // Diamètre d'une pastille, contour compris (1,5 rem).
         pill: 1.5 * parseFloat(getComputedStyle(document.documentElement).fontSize),
         lines: [...list.parentElement!.querySelectorAll(':scope > span')].map((e) => box(e).y),
+        trail: trail && { ...box(trail), days: Number(trail.getAttribute('data-days')) },
         steps: [...list.children].map((step) => ({
           ...box(step),
+          reached: !step.getAttribute('aria-label')!.includes('pas encore'),
           bare: step.querySelector('[data-testid="fire-pill"]') !== null,
-          covers: [...step.querySelectorAll('[data-testid="streak-chest"], [data-flame-target]')].map(box),
+          targets: [...step.querySelectorAll('[data-flame-target]')].map(box),
+          chests: [...step.querySelectorAll('[data-testid="streak-chest"]')].map(box),
         })),
       };
     });
@@ -452,41 +458,47 @@ async function expectStreakBar(page: Page): Promise<void> {
       expect(Math.abs(y - boxes.steps[0]!.y)).toBeLessThanOrEqual(1);
     }
     for (const step of boxes.steps) {
-      for (const cover of step.covers) {
-        expect(Math.abs(cover.x - step.x)).toBeLessThanOrEqual(1);
-        expect(Math.abs(cover.y - step.y)).toBeLessThanOrEqual(1);
-        expect(Math.min(cover.width, cover.height)).toBeGreaterThanOrEqual(boxes.pill);
+      for (const target of step.targets) {
+        expect(Math.abs(target.x - step.x)).toBeLessThanOrEqual(1);
+        expect(Math.abs(target.y - step.y)).toBeLessThanOrEqual(1);
+      }
+      for (const chest of step.chests) {
+        expect(Math.abs(chest.x - step.x)).toBeLessThanOrEqual(1);
+        // Centré sur sa pastille (décision client).
+        expect(Math.abs(chest.y - step.y)).toBeLessThanOrEqual(1);
+        expect(Math.min(chest.width, chest.height)).toBeGreaterThanOrEqual(boxes.pill);
       }
     }
-    // Les 4e et 7e jours portent un coffre : leur pastille n'est jamais dessinée.
-    expect([boxes.steps[3]!.bare, boxes.steps[6]!.bare]).toEqual([false, false]);
+    // Les jours atteints sont dans le feu : leur pastille n'est pas dessinée, ni celles des coffres.
+    expect(boxes.steps.map((s) => s.bare)).toEqual(boxes.steps.map((s, i) => !s.reached && i !== 3 && i !== 6));
+    const reached = boxes.steps.filter((s) => s.reached);
+    expect(boxes.trail?.days ?? 0).toBe(reached.length);
+    // Le feu descend sous les pastilles atteintes et les déborde des deux côtés.
+    if (boxes.trail) {
+      const { x, y, width, height } = boxes.trail;
+      expect(x - width / 2).toBeLessThanOrEqual(reached[0]!.x - boxes.pill / 2);
+      expect(x + width / 2).toBeGreaterThanOrEqual(reached.at(-1)!.x + boxes.pill / 2);
+      expect(y + height / 2).toBeGreaterThanOrEqual(reached[0]!.y + boxes.pill / 2);
+      // Flammes basses (décision client) : elles dépassent seulement le haut des pastilles.
+      expect(y - height / 2).toBeLessThan(reached[0]!.y - boxes.pill / 2);
+    }
   }).toPass();
 }
 
 /**
- * La flamme de la barre joue sa bande de 8 images et n'anime que ce que la carte graphique calcule seule (`transform`),
- * et les images se suivent sans gel, processeur ralenti 4 fois (téléphone d'entrée de gamme).
+ * Le feu de la barre brûle (le dessin change) et les images de la page se suivent sans gel, processeur
+ * ralenti 4 fois (téléphone d'entrée de gamme).
  */
-async function expectSmoothFlame(page: Page, info: TestInfo): Promise<void> {
-  const strip = page.locator('[data-flame-target] img');
-  await expect(strip).toHaveCount(1);
-  await expect(strip).toHaveAttribute('src', /flame\/strip\.webp/);
-  await expect(strip.locator('..')).toHaveCSS('animation-name', 'flame-flicker');
-  // Une image à la fois : la bande est huit fois plus large que la place de la flamme.
-  const ratio = await strip.evaluate((img: HTMLImageElement) => img.offsetWidth / img.parentElement!.offsetWidth);
-  expect(ratio).toBeCloseTo(8, 1);
+async function expectSmoothFire(page: Page, info: TestInfo): Promise<void> {
+  const trail = fireFrame(page).getByTestId('fire-trail');
+  await trail.scrollIntoViewIfNeeded();
+  const drawing = () => trail.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const first = await drawing();
+  await expect.poll(drawing).not.toBe(first);
   const cpu = await page.context().newCDPSession(page);
   await cpu.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.waitForTimeout(1500);
-  const { properties, frames } = await page.evaluate(async () => {
-    const flame = document.querySelector('[data-flame-target]')!;
-    const ignored = new Set(['offset', 'computedOffset', 'easing', 'composite']);
-    const properties = new Set(
-      flame
-        .getAnimations({ subtree: true })
-        .flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k)))
-        .filter((k) => !ignored.has(k)),
-    );
+  const frames = await page.evaluate(async () => {
     const frames: number[] = [];
     let last = performance.now();
     const end = last + 2000;
@@ -495,16 +507,15 @@ async function expectSmoothFlame(page: Page, info: TestInfo): Promise<void> {
       frames.push(now - last);
       last = now;
     }
-    return { properties: [...properties].sort(), frames: frames.sort((a, b) => a - b) };
+    return frames.sort((a, b) => a - b);
   });
   await cpu.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   const median = frames[Math.floor(frames.length / 2)]!;
   const slow = frames.filter((f) => f > 50).length / frames.length;
   const report = `image médiane ${median.toFixed(1)} ms, ${(100 * slow).toFixed(1)} % au-delà de 50 ms`;
-  console.log(`FLAMME ${info.project.name} : ${report}`);
-  info.annotations.push({ type: 'flamme', description: report });
-  expect(properties).toEqual(['transform']);
-  expect(median).toBeLessThan(50);
+  console.log(`FEU ${info.project.name} : ${report}`);
+  info.annotations.push({ type: 'feu', description: report });
+  expect(median).toBeLessThan(20);
 }
 
 test('Accueil : flamme d’ouverture, une fois par jour, passable d’un toucher', async ({ page }) => {
@@ -538,7 +549,7 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
   for (const row of await missions.all()) {
     await expect.poll(async () => (await row.boundingBox())!.height).toBeGreaterThanOrEqual(43.9);
   }
-  await expect(card.getByRole('list', { name: 'Série de feu : 0 jour d’affilée' })).toBeVisible();
+  await expect(card.getByRole('list', { name: 'Ma série : 0 jour d’affilée' })).toBeVisible();
 
   await expectHomeLayout(page);
 
@@ -567,10 +578,10 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
   expect((await page.request.post(`/api/v1/sessions/${id}/finish`, { headers })).status()).toBe(200);
 
   await page.reload();
-  await expect(card.getByRole('list', { name: 'Série de feu : 1 jour d’affilée' })).toBeVisible();
+  await expect(card.getByRole('list', { name: 'Ma série : 1 jour d’affilée' })).toBeVisible();
   await expectHomeLayout(page);
   await expectStreakBar(page);
-  await expectSmoothFlame(page, info);
+  await expectSmoothFire(page, info);
   await page.goto('/parent');
   await page.getByRole('link', { name: /Voir les progrès de/ }).click();
   await expect(page.getByRole('region', { name: 'Jours joués' })).toContainText('Cette semaine : 1 jour joué');

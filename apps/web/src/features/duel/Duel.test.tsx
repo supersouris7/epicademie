@@ -227,6 +227,19 @@ describe('duel : chaque état de la partie', () => {
     expectCoachTone();
   });
 
+  it('dernière vie : le portrait du joueur concerné pulse, sans symbole', async () => {
+    const { container } = await open();
+    serverSays('duel', duel({ you: { ...fighter(me), lives: 2 } }));
+    expect(container.querySelector('[data-danger-halo]')).toBeNull();
+    serverSays('duel', duel({ you: { ...fighter(me), lives: 1 } }));
+    expect(container.querySelectorAll('[data-danger-halo]')).toHaveLength(1);
+    expect(screen.getByText('Dernière vie')).toBeInTheDocument();
+    serverSays('duel', duel({ you: { ...fighter(me), lives: 1 }, opponent: { ...fighter(tom), lives: 1 } }));
+    expect(container.querySelectorAll('[data-danger-halo]')).toHaveLength(2);
+    expect(screen.getByText('Dernière vie pour Tom')).toBeInTheDocument();
+    expect(container.querySelector('[data-alert-symbol]')).toBeNull();
+  });
+
   it('tirs, bouclier, adversaire déconnecté ; sons du critique et de la vie en moins', async () => {
     const play = vi.spyOn(sound, 'playSound');
     await open();

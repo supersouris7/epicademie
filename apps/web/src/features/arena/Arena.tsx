@@ -20,6 +20,7 @@ import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { heroSays } from '../../shared/lib/dialogue.ts';
 import { dockSize, statementSize } from '../../shared/question/tools.ts';
 import { AlertSymbol } from '../../shared/ui/game/AlertSymbol.tsx';
+import { DangerHalo, LastLifeAnnouncer } from '../../shared/ui/game/Hud.tsx';
 import { GameHud } from '../../shared/ui/game/GameHud.tsx';
 import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
 import { ReportButton } from '../../shared/question/ReportButton.tsx';
@@ -101,11 +102,16 @@ export function PlayerChip({ arena, id, me }: { readonly arena: ArenaView; reado
   if (!p) return null;
   const turn = arena.turnId === id;
   const out = arena.phase !== 'lobby' && p.hearts <= 0;
+  const lastLife = arena.phase !== 'lobby' && p.hearts === 1;
   return (
     <div
       className={`cartoon flex min-w-0 flex-col items-center gap-0.5 p-2 transition-transform ${turn ? 'bg-accent scale-105 text-white' : 'bg-surface'} ${out ? 'opacity-40 grayscale' : ''}`}
     >
-      <HeroFace hero={p.hero} expression={out ? 'etourdi' : turn ? 'determine' : 'confiant'} size={48} />
+      <span className="relative flex">
+        <HeroFace hero={p.hero} expression={out ? 'etourdi' : turn ? 'determine' : 'confiant'} size={48} />
+        {lastLife && <DangerHalo />}
+      </span>
+      <LastLifeAnnouncer danger={lastLife} name={id === me ? undefined : p.name} />
       <span className="font-display max-w-full truncate text-base tracking-wide">
         {p.name}
         {id === me ? ' (toi)' : ''}
@@ -122,7 +128,6 @@ export function PlayerChip({ arena, id, me }: { readonly arena: ArenaView; reado
           {Array.from({ length: ARENA_HEARTS }, (_, i) => (
             <GameIcon key={i} id={i < p.hearts ? 'icons-resources-life' : 'icons-resources-life-empty'} size={18} />
           ))}
-          {p.hearts === 1 && <AlertSymbol className="ml-1 !h-5 !w-5" />}
         </span>
       )}
     </div>

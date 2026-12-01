@@ -59,15 +59,12 @@ describe('HUD commun des parties', () => {
   });
 });
 
-describe('barres en alerte : un symbole double la couleur, sans texte', () => {
+describe('barre de temps en alerte : un symbole double la couleur, sans texte', () => {
   const bar = (props: Partial<Parameters<typeof HudBar>[0]>) =>
     render(<HudBar side="left" value={3} max={3} label="barre" role="img" {...props} />).container;
 
-  it.each([
-    ['dernière vie', { value: 1 }],
-    ['temps qui presse', { kind: 'time', alert: true }],
-  ] as const)('%s', (_, props) => {
-    const view = bar(props);
+  it('temps qui presse', () => {
+    const view = bar({ kind: 'time', alert: true });
     expect(view.querySelector('[data-alert-symbol]')).not.toBeNull();
     expect(view).toHaveTextContent('');
     expect(screen.getByRole('img', { name: 'barre' })).toHaveClass('h-5');
@@ -75,6 +72,7 @@ describe('barres en alerte : un symbole double la couleur, sans texte', () => {
 
   it.each([
     ['vies suffisantes', { value: 2 }],
+    ['dernière vie (le portrait alerte à sa place)', { value: 1 }],
     ['temps tranquille', { kind: 'time', value: 1, alert: false }],
     ['expérience', { kind: 'xp', value: 0 }],
   ] as const)('aucun symbole : %s', (_, props) => {
