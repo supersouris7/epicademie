@@ -67,7 +67,8 @@ test('Parcours clés utilisables en moins de 300 ms avec 50 ms de latence', asyn
     uploadThroughput: -1,
   });
 
-  // Première ouverture : nouvelle page, rien en mémoire.
+  // Première ouverture : nouvelle page, rien en mémoire, aucun joueur retenu (sinon droit à l'accueil).
+  await page.evaluate(() => localStorage.removeItem('epicademie.currentProfile'));
   await page.goto('/');
   const player = page.getByRole('button', { name: new RegExp(name) });
   await expect(player).toBeVisible();

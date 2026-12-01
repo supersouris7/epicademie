@@ -15,7 +15,10 @@ test('Deux onglets : après déconnexion et changement de famille, aucun ancien 
   await createFirstProfile(page);
 
   const other = await context.newPage();
+  // Relance : droit à l'accueil du dernier joueur de l'appareil ; son avatar mène au choix du joueur.
   await other.goto('/');
+  await expect(other).toHaveURL(/\/hub$/);
+  await other.getByRole('button', { name: 'Changer de joueur' }).click();
   const oldPlayer = other.getByRole('button', { name: new RegExp(first) });
   await expect(oldPlayer).toBeVisible();
 

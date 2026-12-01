@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { openAnswer } from './answer.ts';
-import { createFirstProfile, signupFamily } from './family.ts';
+import { createFirstProfile, PASSWORD, signupFamily } from './family.ts';
 import { quitFromPause } from './hudChecks.ts';
 import { mockMedals, unmockMedals } from './medals.ts';
 
@@ -175,6 +175,55 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await page.getByRole('button', { name: 'Oui, supprimer' }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('button', { name: new RegExp(name) })).toHaveCount(0);
+});
+
+test('ouverture sur le dernier joueur ; avatar : choix du joueur ; déconnexion avec le code parent', async ({
+  page,
+  browser,
+}) => {
+  const createPlayer = async (target: Page, name: string) => {
+    await signupFamily(target, undefined, { premium: false });
+    await target.getByPlaceholder('Ex. Léa').fill(name);
+    await target.getByRole('button', { name: 'Une fille' }).click();
+    await target.getByLabel('Date de naissance').fill('2014-03-09');
+    await target.getByRole('button', { name: 'Oui', exact: true }).click();
+    await createFirstProfile(target);
+  };
+  const name = `Der${Date.now() % 100000}`;
+  await createPlayer(page, name);
+
+  // Relance de l'application : droit à l'accueil du dernier joueur.
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/hub$/);
+  await expect(page.getByRole('group', { name: 'Mon joueur' })).toContainText(name);
+
+  // L'avatar mène au choix du joueur, qui y reste.
+  await page.getByRole('button', { name: 'Changer de joueur' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  const player = page.getByRole('button', { name: new RegExp(name) });
+  await expect(player).toBeVisible();
+
+  // Déconnexion refusée sans le code parent (ici le mot de passe du compte).
+  await page.getByRole('button', { name: 'Se déconnecter' }).click();
+  const gate = page.getByRole('dialog', { name: 'Espace parent' });
+  await gate.getByLabel('Mot de passe du compte familial').fill(`${PASSWORD} faux`);
+  await gate.getByRole('button', { name: 'Ouvrir l’Espace parent' }).click();
+  await expect(gate.getByRole('alert')).toBeVisible();
+  await gate.getByRole('button', { name: 'Annuler' }).click();
+  await expect(player).toBeVisible();
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/hub$/);
+
+  // Joueur retenu appartenant à une autre famille (ou supprimé) : choix du joueur.
+  const other = await (await browser.newContext()).newPage();
+  await createPlayer(other, 'Autre');
+  const foreign = await other.evaluate(() => localStorage.getItem('epicademie.currentProfile'));
+  await other.context().close();
+  await page.evaluate((id) => localStorage.setItem('epicademie.currentProfile', id), foreign ?? '');
+  await page.goto('/');
+  await expect(player).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('epicademie.currentProfile'))).toBeNull();
 });
 
 test('sans compte, toute page mène à la connexion ; l’API reste en JSON', async ({ page, request }) => {

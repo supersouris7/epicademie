@@ -33,7 +33,6 @@ const FAMILY_SCREENS = [
   '/parent/profils',
   '/parent/reglages',
   '/tv',
-  '/',
 ];
 
 /** Éléments qui dépassent à droite/à gauche de l'écran ou dont le texte est coupé. */
@@ -137,6 +136,9 @@ test.describe('tablette : aucun débordement', () => {
       await audit(page, '/jouer/boss');
       await chooseHero(page);
       expect(await overflows(page), 'matières du Mode Histoire').toEqual([]);
+      // Choix du joueur, en dernier : sans joueur retenu, sinon l’ouverture mène à l’accueil.
+      await page.evaluate(() => localStorage.removeItem('epicademie.currentProfile'));
+      await audit(page, '/');
     });
   }
 });
