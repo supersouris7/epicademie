@@ -134,9 +134,11 @@ const TITLES: Record<BossMedal, string> = {
   diamant: 'Prodige',
 };
 
+const shortSubjectTitle = (tier: BossMedal, subjectName: string) => `${TITLES[tier]} en ${subjectName}`;
+
 /** Titre affiché sous le pseudo : « Virtuose en Maths · 5e ». */
 export const subjectTitle = (tier: BossMedal, subjectName: string, gradeName: string) =>
-  `${TITLES[tier]} en ${subjectName} · ${gradeName}`;
+  `${shortSubjectTitle(tier, subjectName)} · ${gradeName}`;
 
 /** Titre gagné avec une classe entière, par palier. */
 const CLASS_TITLES: Record<BossMedal, string> = {
@@ -149,3 +151,23 @@ const CLASS_TITLES: Record<BossMedal, string> = {
 /** « Maître de 5e » (parcours Adulte : « Maître · Adulte »). */
 export const classTitle = (tier: BossMedal, grade: Grade) =>
   `${CLASS_TITLES[tier]}${grade === 'adulte' ? ' ·' : ' de'} ${gradeInfo(grade).name}`;
+
+/**
+ * Titres portés ensemble : « Maître de 5e · Virtuose en Maths ». La classe de la matière n'est
+ * répétée que si la ceinture ne la dit pas. Null sans ceinture ni insigne.
+ */
+export function wornTitle(
+  belt: { readonly tier: BossMedal; readonly grade: Grade } | null,
+  insignia: { readonly tier: BossMedal; readonly grade: Grade; readonly subjectName: string } | null,
+): string | null {
+  const parts: string[] = belt ? [classTitle(belt.tier, belt.grade)] : [];
+  if (insignia) {
+    const { tier, grade, subjectName } = insignia;
+    parts.push(
+      belt?.grade === grade
+        ? shortSubjectTitle(tier, subjectName)
+        : subjectTitle(tier, subjectName, gradeInfo(grade).name),
+    );
+  }
+  return parts.length > 0 ? parts.join(' · ') : null;
+}

@@ -1,35 +1,35 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { classTitle } from '@epicademie/engine';
-import type { BossMedal, Grade, MasteryReward, Profile } from '@epicademie/shared';
+import type { BossMedal, MasteryReward, Profile } from '@epicademie/shared';
 import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { bossesKey, masteryKey, useMasteryClaim } from './api.ts';
-import { bestRewards, medalName, targetName, titleOf } from './mastery.ts';
+import { bestRewards, medalName, targetName, titleName } from './mastery.ts';
+import { TitleIcon } from './TitleArt.tsx';
 
 /** Affichage des paliers : étapes du chemin, annonce des gains, titres sous le pseudo. */
 
 export { PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 
-/** Ce que les coffres ouverts apportent : médailles de chapitre (avec leur image) et titres. */
+/** Ce que les coffres ouverts apportent : médailles de chapitre et titres, chacun avec son image. */
 export function RewardNews({ rewards }: { readonly rewards: readonly MasteryReward[] }) {
-  const lines: { readonly text: string; readonly medal?: BossMedal }[] = [
+  const newTitle = (r: MasteryReward) => ({ text: `Nouveau titre : ${titleName(r)}`, title: r });
+  const lines: readonly { readonly text: string; readonly medal?: BossMedal; readonly title?: MasteryReward }[] = [
     ...bestRewards(rewards, 'chapitre').map((r) => ({
       text: `${medalName(r.tier)} : ${targetName(r)}`,
       medal: r.tier,
     })),
-    ...bestRewards(rewards, 'matiere').map((r) => ({ text: `Nouveau titre : ${titleOf(r.tier, r.target)}` })),
-    ...bestRewards(rewards, 'classe').map((r) => ({
-      text: `Nouveau titre : ${classTitle(r.tier, r.target as Grade)}`,
-    })),
+    ...bestRewards(rewards, 'matiere').map(newTitle),
+    ...bestRewards(rewards, 'classe').map(newTitle),
   ];
   if (lines.length === 0) return null;
   return (
     <ul aria-label="Médailles et titres gagnés" className="cartoon bg-surface flex flex-col gap-1 p-3 text-center">
-      {lines.map(({ text, medal }) => (
+      {lines.map(({ text, medal, title }) => (
         <li key={text} className="font-display flex items-center justify-center gap-2 text-xl tracking-wide">
           {medal && <MedalBadge medal={medal} size={48} label="" />}
+          {title && <TitleIcon reward={title} size={48} />}
           <span className="min-w-0">{text}</span>
         </li>
       ))}

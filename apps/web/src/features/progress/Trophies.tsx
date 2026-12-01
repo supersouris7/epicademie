@@ -6,7 +6,7 @@ import { request } from '../../shared/api/client.ts';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { BadgeList } from '../../shared/ui/game/BadgeList.tsx';
 import { BOSS_MEDAL_ICONS } from '../../design/bosses.ts';
-import { bestRewards, earnedTier, medalName, titleOf, useMasteryRewards } from '../training/index.ts';
+import { bestRewards, earnedTier, medalName, TitleIcon, titleOf, useMasteryRewards } from '../training/index.ts';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 
 /**
@@ -104,8 +104,9 @@ function SubjectTitles({ profileId }: { readonly profileId: string }) {
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2" aria-label="Titres de matière">
           {won.map((r) => (
-            <li key={r.target} className="bg-surface-2 rounded-2xl p-3 font-bold">
-              {titleOf(r.tier, r.target)}
+            <li key={r.target} className="bg-surface-2 flex items-center gap-2 rounded-2xl p-2">
+              <TitleIcon reward={r} size={48} />
+              <span className="min-w-0 flex-1 font-bold">{titleOf(r.tier, r.target)}</span>
             </li>
           ))}
         </ul>

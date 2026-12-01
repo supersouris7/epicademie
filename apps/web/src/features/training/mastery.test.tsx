@@ -145,6 +145,10 @@ describe('chemin des matières', () => {
     expect(steps.at(-2)).toHaveTextContent(`Matières : 1/${withContent.length} en bronze`);
     expect(steps.at(-1)).toHaveTextContent('Titre de la classe : 5e');
     expect(steps.at(-1)).toHaveTextContent('Prochain : Coach de 5e');
+    // Pas encore de titre de classe : l'emblème du premier palier, en gris.
+    const emblem = within(steps.at(-1)!).getByTestId('class-emblem');
+    expect(emblem).toHaveClass('grayscale');
+    expect(emblem.querySelector('img')?.getAttribute('src')).toContain('classe-bronze.webp');
   });
 
   it('palier de classe gagné : titre en bas du parcours, méga coffre suivant', async () => {
@@ -152,6 +156,9 @@ describe('chemin des matières', () => {
     const path = await screen.findByRole('list', { name: 'Chemin des matières' });
     expect(await within(path).findByText('Coach de 5e')).toBeInTheDocument();
     expect(path).toHaveTextContent('Méga coffre d’argent');
+    const emblem = within(path).getByTestId('class-emblem');
+    expect(emblem).not.toHaveClass('grayscale');
+    expect(emblem.querySelector('img')?.getAttribute('src')).toContain('classe-bronze.webp');
     expect(cupsIn(document.body)).toEqual([]);
   });
 
