@@ -33,8 +33,8 @@ function Chest({ chest: { days, granted } }: { readonly chest: StreakChestState 
       data-testid="streak-chest"
       data-granted={granted}
       className={`${CENTER} z-30 max-w-none object-contain select-none ${granted ? '' : 'brightness-75 grayscale-50'}`}
-      // Remonté : le coffre repose sur la barre au lieu d'être centré dessus.
-      style={{ width: CHEST_SIZE, height: CHEST_SIZE, marginTop: '-0.6rem' }}
+      // Centré sur sa pastille (même centre que la pastille).
+      style={{ width: CHEST_SIZE, height: CHEST_SIZE }}
     />
   );
 }
@@ -91,7 +91,7 @@ export function StreakBar({ streak: { days, chests } }: { readonly streak: Strea
             style={{ width: `calc((100% - 2rem) * ${position - 1} / ${STREAK_CYCLE - 1})` }}
           />
         )}
-        <ol aria-label={`Série de feu : ${count}`} className="flex justify-between">
+        <ol aria-label={`Ma série : ${count}`} className="flex justify-between">
           {STEPS.map((rank) => (
             <Step key={rank} rank={rank} position={position} chest={chests.find((c) => c.days === rank)} />
           ))}

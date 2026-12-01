@@ -11,7 +11,7 @@ export const TRACK_Y = 128;
 const BOTTOM = TRACK_Y + 19;
 
 /** Hauteurs (lit, pastilles, dernier jour), vitesse, rugosité du bord et nombre d'étincelles. */
-export const FIRE = { base: 14, peak: 46, last: 62, speed: 0.9, rough: 0.55, embers: 10 } as const;
+export const FIRE = { base: 10, peak: 30, last: 40, speed: 0.9, rough: 0.5, embers: 6 } as const;
 
 /** Débord du feu avant la première pastille et après la dernière atteinte. */
 const LEAD = 24;
