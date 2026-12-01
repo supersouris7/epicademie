@@ -1,19 +1,19 @@
 import { render } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FIRE, fireProfile, noise, TRAIL } from '../../shared/ui/game/fire/fire.ts';
+import { fireProfile, noise, TRAIL } from '../../shared/ui/game/fire/fire.ts';
 import { FireTrail } from './FireTrail.tsx';
 
 describe('forme du feu', () => {
   const centers = [40, 115, 190];
 
-  it('épouse la barre : l’épaisseur du trait entre les pastilles, le rayon d’une pastille sur chacune', () => {
-    expect(fireProfile(77, centers)).toBeCloseTo(TRAIL.bar);
-    expect(fireProfile(40, centers)).toBeCloseTo(TRAIL.pill);
-    expect(fireProfile(190, centers)).toBeCloseTo(TRAIL.pill);
-    expect(fireProfile(600, centers)).toBeCloseTo(TRAIL.bar);
-    // Débord mesuré : jamais plus que la langue la plus haute.
-    expect(TRAIL.lick + TRAIL.spike).toBeLessThan(TRAIL.pill);
+  it('épouse le gris : l’épaisseur du trait entre les pastilles, le disque gris sur chacune', () => {
+    expect(fireProfile(77, centers)).toBeCloseTo(TRAIL.track / 2);
+    expect(fireProfile(40, centers)).toBeCloseTo(TRAIL.pill / 2);
+    expect(fireProfile(190, centers)).toBeCloseTo(TRAIL.pill / 2);
+    expect(fireProfile(600, centers)).toBeCloseTo(TRAIL.track / 2);
+    // Le bord d'un disque rejoint le trait.
+    expect(fireProfile(40 + TRAIL.pill / 2 - 0.01, centers)).toBeLessThan(TRAIL.track / 2 + 1);
   });
 
   it('bruit continu, entre 0 et 1', () => {
@@ -34,6 +34,11 @@ describe('feu sur le canvas', () => {
     lineTo: vi.fn(),
     quadraticCurveTo: vi.fn(),
     arc: vi.fn(),
+    save: vi.fn(),
+    restore: vi.fn(),
+    clip: vi.fn(),
+    roundRect: vi.fn(),
+    fillRect: vi.fn(),
     fill: vi.fn(),
     clearRect: vi.fn(),
     setTransform: vi.fn(),
@@ -91,16 +96,20 @@ describe('feu sur le canvas', () => {
     expect([canvas.width, canvas.height]).toEqual([600, 180]);
   });
 
-  it('trois couches et dix étincelles, 30 images par seconde au plus', () => {
+  it('fond et deux langues dans une découpe, quelques cendres, 30 images par seconde au plus', () => {
     mount();
     show(true);
     context.clearRect.mockClear();
     context.fill.mockClear();
+    context.clip.mockClear();
+    context.arc.mockClear();
     // Une seconde d'un écran à 60 Hz.
     for (let i = 1; i <= 60; i++) tick((i * 1000) / 60);
     expect(images()).toBe(30);
-    expect(context.fill.mock.calls.length).toBeLessThanOrEqual(30 * (3 + FIRE.embers));
-    expect(context.arc).toHaveBeenCalled();
+    expect(context.fill.mock.calls.length).toBeLessThanOrEqual(30 * (2 + TRAIL.embers));
+    // Découpe : un disque par jour atteint ; le reste des arcs, ce sont les cendres.
+    expect(context.clip).toHaveBeenCalledTimes(images());
+    expect(context.arc.mock.calls.length).toBeGreaterThan(images() * 3);
   });
 
   it('arrêté hors de l’écran, relancé au retour, une seule boucle', () => {
@@ -122,8 +131,10 @@ describe('feu sur le canvas', () => {
     const view = mount(true);
     expect(view.getByTestId('fire-trail')).toHaveAttribute('data-still', 'true');
     expect(images()).toBe(1);
-    expect(context.fill).toHaveBeenCalledTimes(3);
-    expect(context.arc).not.toHaveBeenCalled();
+    expect(context.clip).toHaveBeenCalledTimes(1);
+    expect(context.fill).toHaveBeenCalledTimes(2);
+    // Seulement les trois disques de la découpe : aucune cendre.
+    expect(context.arc).toHaveBeenCalledTimes(3);
     expect(frames.size).toBe(0);
   });
 });

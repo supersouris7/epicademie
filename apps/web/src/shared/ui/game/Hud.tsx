@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { AlertSymbol } from './AlertSymbol.tsx';
-import { BarFire } from './fire/BarFire.tsx';
+import { BarFire, type BarShape } from './fire/BarFire.tsx';
 import type { FireLevel } from './fire/level.ts';
 
 /**
@@ -77,18 +77,29 @@ const FILLS = {
   time: 'linear-gradient(180deg,#9ff0ff,#2bb3e6)',
 } as const;
 
+/** Forme des barres du HUD : h-5, bordure de 2 px, inclinées comme elles. */
+const BAR_SHAPES = {
+  left: { height: 1.25, border: 0.125, skew: -12 },
+  right: { height: 1.25, border: 0.125, skew: 12 },
+} as const satisfies Record<'left' | 'right', BarShape>;
+
 /**
- * Feu derrière la partie pleine d'une barre : il part du même bord que le remplissage. Jamais sur la
- * jauge de temps.
+ * Feu dans la partie pleine d'une barre : il part du même bord que le remplissage et reste dans la bordure.
  */
 function FillFire(p: {
   readonly side: 'left' | 'right';
-  readonly kind: string;
   readonly pct: number;
   readonly level: FireLevel | null | undefined;
 }) {
-  const level = p.kind !== 'time' && p.pct > 0 ? (p.level ?? null) : null;
-  return <BarFire level={level} style={{ [p.side]: 'auto', width: `${p.pct}%` }} />;
+  const level = p.pct > 0 ? (p.level ?? null) : null;
+  return (
+    <BarFire
+      level={level}
+      bar={BAR_SHAPES[p.side]}
+      // Le remplissage d'une barre qui se vide vers le centre part du bord opposé à son côté.
+      fill={{ from: p.side === 'left' ? 'right' : 'left', ratio: p.pct / 100 }}
+    />
+  );
 }
 
 /**
@@ -98,7 +109,7 @@ function FillFire(p: {
  * `kind="time"` : jauge de temps (bleue), rouge et pulsante quand `alert` ; `hit` rejoue la traînée.
  * Barre de temps en alerte : un symbole se pose sur son bout vide (jamais de texte dans les barres).
  * Dernière vie : pas de symbole, c'est le portrait qui alerte (`HudPortrait danger`).
- * `fire` : feu derrière la partie pleine (série en cours), jamais sur la jauge de temps.
+ * `fire` : feu dans la partie pleine (série en cours) ; seuls les Défis en mettent sur la jauge de temps.
  */
 export function HudBar({
   side,
@@ -138,7 +149,6 @@ export function HudBar({
       : { role, 'aria-label': label };
   return (
     <div className="relative w-full">
-      <FillFire side={side} kind={kind} pct={pct} level={fire} />
       <div
         {...a11y}
         className={`relative h-5 w-full overflow-hidden rounded-sm border-2 border-black/70 bg-black/60 ${side === 'left' ? '-skew-x-12' : 'skew-x-12'} ${className}`}
@@ -165,6 +175,7 @@ export function HudBar({
           ))}
         </div>
       </div>
+      <FillFire side={side} pct={pct} level={fire} />
       {low && kind === 'time' && (
         <AlertSymbol
           className={`pointer-events-none absolute top-1/2 -translate-y-1/2 ${side === 'left' ? 'left-0' : 'right-0'}`}

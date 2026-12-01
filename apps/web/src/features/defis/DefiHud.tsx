@@ -4,7 +4,6 @@ import type { HeroExpression } from '../../design/assets.ts';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { ComboFlame } from '../../shared/battle/Strike.tsx';
 import { HUD_FRAME, HudBar, HudPortrait, LastLifeAnnouncer } from '../../shared/ui/game/Hud.tsx';
-import { BarFire } from '../../shared/ui/game/fire/BarFire.tsx';
 import { fireLevel } from '../../shared/ui/game/fire/level.ts';
 import { CHRONO_MS, SURVIE_HEARTS, type DefiId } from './rules.ts';
 import type { Feedback } from './useDefi.ts';
@@ -37,14 +36,12 @@ interface DefiHudProps {
  * (elle se vide, la traînée blanche marque les gains et pertes de temps).
  * Points et chrono en haut, jauge en dessous ; sur
  * téléphone la jauge prend toute la largeur et le détail passe sous les points. La série de bonnes
- * réponses met le feu au bloc du score (jamais à la jauge de temps).
+ * réponses met le feu dans la barre du défi (temps ou cœurs), pas derrière le score.
  */
 export function DefiHud(p: DefiHudProps) {
   const timePct = Math.min(100, (p.leftMs / Math.max(CHRONO_MS, p.leftMs)) * 100);
   const pulse = p.pressure && !p.reduce ? 'animate-pulse' : '';
   const fire = fireLevel(p.streak, 'defi');
-  // En feu, un halo sombre détache le score des flammes.
-  const halo = fire ? '[text-shadow:0_0_2px_var(--outline),0_0_3px_var(--outline),0_1px_4px_var(--outline)]' : '';
   const lastLife = p.kind === 'survie' && p.hearts === 1;
   return (
     <header
@@ -60,8 +57,7 @@ export function DefiHud(p: DefiHudProps) {
         <span className="font-display text-toon hidden truncate text-base tracking-wide sm:inline">
           {HERO_NAMES[p.hero]}
         </span>
-        <div className={`relative flex flex-col sm:flex-row sm:items-baseline sm:gap-x-3 ${halo}`}>
-          <BarFire level={fire} open style={{ left: '-0.25rem', right: '-0.25rem', bottom: '-0.25rem' }} />
+        <div className="relative flex flex-col sm:flex-row sm:items-baseline sm:gap-x-3">
           <span
             className="font-display relative text-xl leading-none tabular-nums sm:text-3xl"
             aria-label={`${p.totalPoints} points`}
@@ -119,6 +115,7 @@ export function DefiHud(p: DefiHudProps) {
             label="Temps restant"
             hit={p.flash?.id ?? 0}
             alert={p.pressure}
+            fire={fire}
           />
         ) : (
           <HudBar
@@ -128,6 +125,7 @@ export function DefiHud(p: DefiHudProps) {
             role="img"
             label={`${p.hearts} cœurs sur ${SURVIE_HEARTS}`}
             hit={p.flash && !p.flash.correct ? p.flash.id : 0}
+            fire={fire}
           />
         )}
         <ComboFlame combo={p.streak} className="text-lg sm:text-2xl" />

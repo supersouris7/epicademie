@@ -66,15 +66,17 @@ describe('feu d’une barre', () => {
     expect(fire()).toBeNull();
   });
 
-  it('barre de combat : feu sur la partie pleine seulement, jamais sur la jauge de temps', () => {
+  it('barre de combat : feu sur la partie pleine seulement', () => {
     const bar = (kind: 'life' | 'time', value: number) => (
       <HudBar side="left" kind={kind} value={value} max={4} label="Barre" role="img" fire="flames" />
     );
     const { unmount } = render(bar('life', 3));
-    expect(fire()).toHaveStyle({ width: '75%', right: '0px' });
+    // Dans la bordure (2 px), partie pleine partant du bord droit d'une barre de gauche.
+    expect(fire()).toHaveStyle({ width: 'calc(75% - 3px)', right: '2px', left: 'auto' });
     unmount();
+    // La jauge de temps des Défis porte aussi le feu.
     render(bar('time', 3));
-    expect(fire()).toBeNull();
+    expect(fire()).toHaveStyle({ width: 'calc(75% - 3px)' });
   });
 
   it('barre vide : aucun feu', () => {

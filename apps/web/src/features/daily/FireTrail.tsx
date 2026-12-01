@@ -4,8 +4,8 @@ import { STREAK_CYCLE } from '@epicademie/shared';
 import { drawEmbers, drawTrailFire, type Ember, TRACK_Y, TRAIL, VIEW_HEIGHT } from '../../shared/ui/game/fire/fire.ts';
 import { type FireScene, useFireCanvas } from '../../shared/ui/game/fire/useFireCanvas.ts';
 
-/** Taille d'une unité du dessin, en `rem` : le feu grandit avec les pastilles. */
-const UNIT_REM = 0.0375;
+/** Taille d'une unité du dessin, en `rem` (1 px d'un téléphone) : le feu grandit avec les pastilles. */
+const UNIT_REM = 0.0625;
 /** Le canvas déborde de la rangée de chaque côté (`rem`) ; les pastilles extrêmes sont à 1 rem du bord. */
 const BLEED_REM = 0.5;
 const FIRST_PILL = (BLEED_REM + 1) / UNIT_REM;
@@ -17,7 +17,10 @@ const STYLE = {
   height: `${VIEW_HEIGHT * UNIT_REM}rem`,
 };
 
-/** Feu continu le long de la partie parcourue (`days` pastilles) ; décoratif (la liste dit tout). */
+/**
+ * Feu continu découpé dans le gris de la partie parcourue (`days` pastilles) ; seules quelques cendres sortent
+ * par le haut. Décoratif (la liste dit tout).
+ */
 export function FireTrail({ days }: { readonly days: number }) {
   const still = useReducedMotionConfig() ?? false;
   const scene = useCallback<FireScene>(
@@ -28,13 +31,13 @@ export function FireTrail({ days }: { readonly days: number }) {
       const source = {
         from: FIRST_PILL,
         to: reached.at(-1) ?? FIRST_PILL,
-        y: TRACK_Y - TRAIL.pill,
+        y: TRACK_Y - TRAIL.pill / 2,
         count: TRAIL.embers,
-        scale: 1,
+        scale: 0.6,
       };
       let embers: Ember[] = [];
       return (ctx, t, dt) => {
-        drawTrailFire(ctx, t, reached, colors);
+        drawTrailFire(ctx, t, reached, colors, TRACK_Y);
         if (!frozen) embers = drawEmbers(ctx, dt, embers, source, colors);
       };
     },
