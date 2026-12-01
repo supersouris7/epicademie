@@ -174,10 +174,12 @@ function LegacyAbonnement() {
 export function GameApp() {
   const profileId = useSession((s) => s.profileId);
   useSessionSync();
-  // « Ouverture » : tant que rien n'a été parcouru depuis la 1re page. Ensuite, « / » est le choix du joueur.
+  // « Ouverture » : tant que rien n'a été parcouru depuis le chargement de la page (un rechargement
+  // garde la clé d'historique : on compare à celle du départ). Ensuite, « / » est le choix du joueur.
   const { key } = useLocation();
+  const [firstKey] = useState(key);
   const [launching, setLaunching] = useState(true);
-  if (launching && key !== 'default') setLaunching(false);
+  if (launching && key !== firstKey) setLaunching(false);
   return (
     <TermContext.Provider value={Term}>
       <ParentGateProvider>

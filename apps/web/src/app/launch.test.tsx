@@ -50,6 +50,11 @@ describe('ouverture de l’application', () => {
     expect(await hud()).toHaveTextContent('Léa');
   });
 
+  it('page rechargée sur « / » (clé d’historique conservée) : encore l’accueil du dernier joueur', async () => {
+    renderApp({ pathname: '/', key: 'reprise' });
+    expect(await hud()).toHaveTextContent('Léa');
+  });
+
   it('ouverte ailleurs que sur « / » : le choix du joueur reste accessible', async () => {
     const { user } = renderApp('/hub');
     await hud();
