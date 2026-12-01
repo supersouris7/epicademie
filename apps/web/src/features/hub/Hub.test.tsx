@@ -45,7 +45,7 @@ describe('accueil : encadré du jour, deux grands modes, Défis et En famille de
   it('l’encadré du jour précède les grands modes, sans héros', async () => {
     renderApp('/hub');
     const play = await screen.findByRole('list', { name: 'Jouer' });
-    const fire = await screen.findByRole('region', { name: 'Série de feu' });
+    const fire = await screen.findByRole('region', { name: 'Ma série' });
     const quests = screen.getByRole('region', { name: /^Missions du jour/ });
     // Les deux encadrés sont empilés dans la même colonne, à côté des modes.
     expect(quests.parentElement).toBe(fire.parentElement);

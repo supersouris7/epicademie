@@ -174,9 +174,10 @@ describe('chemin des matières', () => {
 });
 
 describe('Entraînement sans annonces', () => {
-  it('menu : un seul message sur les coffres ; plus d’encart « Aujourd’hui »', async () => {
+  it('menu : aucun encadré d’explication ; plus d’encart « Aujourd’hui »', async () => {
     renderApp('/jouer/entrainement');
-    expect(await screen.findByRole('note')).toHaveTextContent('Complète un chapitre pour gagner son coffre !');
+    expect(await screen.findByRole('list', { name: 'Chemin des matières' })).toBeInTheDocument();
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
     expect(screen.queryByText(/Aujourd’hui|Pour commencer|Reprendre/)).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(BANNED);
   });

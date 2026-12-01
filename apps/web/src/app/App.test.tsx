@@ -73,9 +73,9 @@ describe('accueil et choix du jeu', () => {
     expect(await screen.findByRole('group', { name: 'Mon joueur' })).toHaveTextContent('Léa');
     expect(sockets.at(-1)?.auth).toEqual({ profileId: makeProfile().id });
     await user.click(screen.getByRole('button', { name: /Entraînement/ }));
-    // Même présentation que le Mode Histoire : accroche sur la bannière, encart d'information, plus de Questy.
+    // Même présentation que le Mode Histoire : accroche sur la bannière, sans encadré d'explication.
     expect(await screen.findByText('Entraîne-toi, gagne des médailles et des coffres !')).toBeInTheDocument();
-    expect(screen.getByRole('note')).toHaveTextContent(/Complète un chapitre pour gagner son coffre/);
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Notions acquises en Maths|Maths/ })).toBeInTheDocument();
   });
 

@@ -7,12 +7,12 @@ import { renderApp } from '../../testing/renderApp.tsx';
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
 /** L'encadré de la série, puis celui des missions. */
-const fire = () => screen.findByRole('region', { name: 'Série de feu' });
+const fire = () => screen.findByRole('region', { name: 'Ma série' });
 const quests = () => screen.findByRole('region', { name: /^Missions du jour/ });
 /** Aucun message de perte, de rappel pressant ni de durée. */
 const FORBIDDEN = /perdu|perds|raté|manqu|zéro|expire|dernière chance|dépêche|notification|minute|heure|révis|revoir/i;
 
-const line = (region: HTMLElement) => within(region).getByRole('list', { name: /^Série de feu/ });
+const line = (region: HTMLElement) => within(region).getByRole('list', { name: /^Ma série/ });
 const steps = (region: HTMLElement) => within(line(region)).getAllByRole('listitem');
 const missions = (region: HTMLElement) => within(region).getByRole('list', { name: 'Missions' });
 const streakDay = (days: number) => makeDaily('2026-12-12', { streak: makeStreak(days) });
@@ -35,11 +35,11 @@ describe('accueil : carte du jour', () => {
     expect(region.compareDocumentPosition(list)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(region.parentElement).toBe(list.parentElement);
     expect(screen.queryByText('Quêtes du jour')).not.toBeInTheDocument();
-    expect(within(region).getByRole('heading', { name: 'Série de feu' })).toBeInTheDocument();
-    expect(line(region)).toHaveAccessibleName('Série de feu : 0 jour d’affilée');
+    expect(within(region).getByRole('heading', { name: 'Ma série' })).toBeInTheDocument();
+    expect(line(region)).toHaveAccessibleName('Ma série : 0 jour d’affilée');
     expect(steps(region)).toHaveLength(7);
     expect(line(region)).toHaveTextContent(/^$/);
-    expect(region).toHaveTextContent('Série de feu0 jour d’affilée');
+    expect(region).toHaveTextContent('Ma série0 jour d’affilée');
     expect(drawn(region)).toBe('. . . C . . C');
     expect(within(line(region)).queryByTestId('fire-fill')).toBeNull();
     expect(within(region).queryByTestId('fire-trail')).toBeNull();
@@ -150,7 +150,7 @@ describe('accueil : coffres de la série', () => {
         {
           rarity: 'legendaire',
           medal: 'or',
-          from: 'Série de feu',
+          from: 'Ma série',
           items: { soin: 1 },
           coins: 40,
           rubies: 0,
@@ -159,7 +159,7 @@ describe('accueil : coffres de la série', () => {
       ],
     });
     const dialog = await screen.findByRole('dialog', { name: 'Un coffre d’or !' });
-    expect(dialog).toHaveTextContent('Série de feu');
+    expect(dialog).toHaveTextContent('Ma série');
     const seen = () => server.calls.filter((c) => c.path.endsWith('/daily/streak/seen'));
     await waitFor(() => expect(seen()).toHaveLength(1));
     expect(seen()[0]?.body).toEqual({ keys: [{ cycle: '2026-11-23', days: 4 }] });
@@ -177,7 +177,7 @@ describe('Espace parent : jours joués', () => {
     });
     const region = await screen.findByRole('region', { name: 'Jours joués' });
     expect(region).toHaveTextContent('Cette semaine : 2 jours joués');
-    expect(region).toHaveTextContent('Série de feu : elle compte les jours joués d’affilée');
+    expect(region).toHaveTextContent('Sa série : elle compte les jours joués d’affilée');
     expect(region).not.toHaveTextContent(/feu de la semaine|bûche|lundi :? ?le feu/i);
     expect(region).toHaveTextContent('La semaine d’avant : 0 jour joué.');
     expect(within(region).getByRole('listitem', { name: 'lundi : joué' })).toBeInTheDocument();

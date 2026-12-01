@@ -231,7 +231,7 @@ describe('série de feu', () => {
     const before = await profile();
     const results = await Promise.all([claim(), claim(), claim()]);
     for (const r of results) expect(r.keys).toEqual([{ cycle: '2026-12-01', days: 4 }]);
-    expect(results[0].chests[0]).toMatchObject({ rarity: 'rare', coins: 20, from: 'Série de feu' });
+    expect(results[0].chests[0]).toMatchObject({ rarity: 'rare', coins: 20, from: 'Ma série' });
     expect((await profile()).coins).toBe(before.coins + 20);
     expect(await rows()).toHaveLength(1);
     expect((await streak()).chests).toEqual([
