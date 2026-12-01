@@ -7,7 +7,7 @@ import { createQueryClient } from '../../shared/api/queryClient.ts';
 import { createFakeApi, makeDaily } from '../../testing/fakeApi.ts';
 import { DailyOpening } from './DailyOpening.tsx';
 import { Flame } from './Flame.tsx';
-import { flameLook } from './flameLook.ts';
+import { flameScale } from './flameLook.ts';
 
 const NAME = 'Fermer l’animation de la flamme';
 
@@ -82,25 +82,24 @@ describe('flamme', () => {
   const images = (reduced: boolean) => {
     const view = render(
       <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
-        <Flame size={64} days={3} />
+        <Flame size={64} />
       </MotionConfig>,
     );
     const found = [...view.container.querySelectorAll('img')].map((i) => ({
       name: /flame\/(\w+)\.webp/.exec(i.src)?.[1],
-      animated: i.classList.contains('will-change-transform'),
+      animated: i.classList.contains('flame-loop'),
     }));
     view.unmount();
     return found;
   };
 
-  it('une seule image plate, animée ; figée avec les animations réduites', () => {
-    expect(images(false)).toEqual([{ name: 'plate', animated: true }]);
-    expect(images(true)).toEqual([{ name: 'plate', animated: false }]);
+  it('la bande de 8 images, en boucle ; première image figée avec les animations réduites', () => {
+    expect(images(false)).toEqual([{ name: 'strip', animated: true }]);
+    expect(images(true)).toEqual([{ name: 'strip', animated: false }]);
   });
 
-  it('plus grande et plus vive avec les jours joués', () => {
-    expect(flameLook(7).scale).toBe(1);
-    expect(flameLook(1).scale).toBeLessThan(flameLook(4).scale);
-    expect(flameLook(7).period).toBeLessThan(flameLook(1).period);
+  it('plus grande avec les jours joués', () => {
+    expect(flameScale(7)).toBe(1);
+    expect(flameScale(1)).toBeLessThan(flameScale(4));
   });
 });

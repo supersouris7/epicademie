@@ -1,4 +1,4 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import type { Daily } from '../packages/shared/src/index.ts';
 import { createFirstProfile, loginFamily, PASSWORD, signOut, signupFamily } from './family.ts';
 
@@ -107,6 +107,12 @@ test('Anglais : chapitre du prétérit jouable', async ({ page }) => {
   await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
 });
 
+/** La coupe du palier est affichée et son image réellement chargée. */
+async function expectCup(image: Locator, tier: string): Promise<void> {
+  await expect(image).toHaveAttribute('src', new RegExp(`/assets/rewards/cups/${tier}\\.webp`));
+  await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+}
+
 test('Entraînement : coffres à la suite sur le même écran, coupe et chemin de la matière', async ({ page }) => {
   await signupFamily(page);
   await createProfile(page, `Cof${Date.now() % 10000}`);
@@ -135,7 +141,9 @@ test('Entraînement : coffres à la suite sur le même écran, coupe et chemin d
     await page.getByRole('dialog', { name }).getByRole('button', { name: 'Continuer' }).click();
   }
   await expect(page).toHaveURL(/m5-calcul$/);
-  await expect(page.getByRole('list', { name: 'Coupes et trophées gagnés' })).toContainText('Coupe d’argent');
+  const news = page.getByRole('list', { name: 'Coupes et trophées gagnés' });
+  await expect(news).toContainText('Coupe d’argent');
+  await expectCup(news.locator('img'), 'argent');
   await page.getByRole('button', { name: 'Ranger mes récompenses' }).click();
   const notions = page.getByRole('list', { name: 'Chemin des notions' });
   await expect(notions).toContainText('Coffre d’or');
@@ -149,6 +157,7 @@ test('Entraînement : coffres à la suite sur le même écran, coupe et chemin d
   await expect(chapters).toContainText('Grand coffre de bronze');
   await expect(chapters).not.toContainText('Trophée de la matière');
   await expect(chapters).toContainText('Titre de la matière');
+  await expectCup(chapters.getByRole('button', { name: /Calcul mental/ }).locator('img'), 'argent');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });
@@ -173,6 +182,8 @@ test('Entraînement : parcours des matières avec trophées, méga coffre et tit
   await expect(path).toContainText('Trophée : pas encore');
   await expect(path).toContainText('Méga coffre d’argent');
   await expect(path.getByRole('listitem').last()).toContainText('Coach de 5e');
+  await expectCup(path.getByRole('button', { name: 'Maths', exact: true }).locator('img').first(), 'argent');
+  await expectCup(path.getByRole('listitem').last().locator('img'), 'bronze');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.goto('/progres');
   await expect(page.getByRole('region', { name: 'Mon titre' })).toContainText('Coach de 5e');
@@ -447,11 +458,17 @@ async function expectStreakBar(page: Page): Promise<void> {
 }
 
 /**
- * La flamme de la barre n'anime que ce que la carte graphique calcule seule (`transform`),
+ * La flamme de la barre joue sa bande de 8 images et n'anime que ce que la carte graphique calcule seule (`transform`),
  * et les images se suivent sans gel, processeur ralenti 4 fois (téléphone d'entrée de gamme).
  */
 async function expectSmoothFlame(page: Page, info: TestInfo): Promise<void> {
-  await expect(page.locator('[data-flame-target] img')).toHaveCount(1);
+  const strip = page.locator('[data-flame-target] img');
+  await expect(strip).toHaveCount(1);
+  await expect(strip).toHaveAttribute('src', /flame\/strip\.webp/);
+  await expect(strip).toHaveCSS('animation-name', 'flame-loop');
+  // Une image à la fois : la bande est huit fois plus large que la place de la flamme.
+  const ratio = await strip.evaluate((img: HTMLImageElement) => img.offsetWidth / img.parentElement!.offsetWidth);
+  expect(ratio).toBeCloseTo(8, 1);
   const cpu = await page.context().newCDPSession(page);
   await cpu.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.waitForTimeout(1500);

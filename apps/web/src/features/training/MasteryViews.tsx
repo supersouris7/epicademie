@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { classTitle } from '@epicademie/engine';
 import type { BossMedal, Grade, MasteryReward, Profile } from '@epicademie/shared';
+import { cupSrc } from '../../design/cups.ts';
 import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
-import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
-import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { bossesKey, masteryKey, useMasteryClaim } from './api.ts';
 import { bestRewards, cupName, targetName, titleOf, trophyName } from './mastery.ts';
 
@@ -13,36 +12,40 @@ import { bestRewards, cupName, targetName, titleOf, trophyName } from './mastery
 
 export { PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 
-/** Coupe ou trophée : grisé tant qu'aucun palier n'est gagné, sinon avec la médaille du palier. */
+/** Coupe ou trophée du palier gagné ; sinon la coupe de bronze en gris. Décorative : le texte voisin la nomme. */
 export function Cup({ tier, size = 64 }: { readonly tier: BossMedal | null; readonly size?: number }) {
   return (
-    <span className="relative flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
-      <GameIcon id="rewards-collectibles-trophy" size={size} className={tier ? '' : 'opacity-60 grayscale'} />
-      {tier && (
-        <span className="absolute -right-1 -bottom-1">
-          <MedalBadge medal={tier} size={Math.round(size / 2)} label="" />
-        </span>
-      )}
-    </span>
+    <img
+      src={cupSrc(tier ?? 'bronze')}
+      alt=""
+      aria-hidden
+      draggable={false}
+      decoding="async"
+      className={`pointer-events-none shrink-0 select-none object-contain ${tier ? '' : 'opacity-60 grayscale'}`}
+      style={{ width: size, height: size }}
+    />
   );
 }
 
-/** Ce que les coffres ouverts apportent : coupes, trophées et titres. */
+/** Ce que les coffres ouverts apportent : coupes, trophées (avec leur image) et titres. */
 export function RewardNews({ rewards }: { readonly rewards: readonly MasteryReward[] }) {
-  const lines = [
-    ...bestRewards(rewards, 'chapitre').map((r) => `${cupName(r.tier)} : ${targetName(r)}`),
+  const lines: { readonly text: string; readonly cup?: BossMedal }[] = [
+    ...bestRewards(rewards, 'chapitre').map((r) => ({ text: `${cupName(r.tier)} : ${targetName(r)}`, cup: r.tier })),
     ...bestRewards(rewards, 'matiere').flatMap((r) => [
-      `${trophyName(r.tier)} : ${targetName(r)}`,
-      `Nouveau titre : ${titleOf(r.tier, r.target)}`,
+      { text: `${trophyName(r.tier)} : ${targetName(r)}`, cup: r.tier },
+      { text: `Nouveau titre : ${titleOf(r.tier, r.target)}` },
     ]),
-    ...bestRewards(rewards, 'classe').map((r) => `Nouveau titre : ${classTitle(r.tier, r.target as Grade)}`),
+    ...bestRewards(rewards, 'classe').map((r) => ({
+      text: `Nouveau titre : ${classTitle(r.tier, r.target as Grade)}`,
+    })),
   ];
   if (lines.length === 0) return null;
   return (
     <ul aria-label="Coupes et trophées gagnés" className="cartoon bg-surface flex flex-col gap-1 p-3 text-center">
-      {lines.map((line) => (
-        <li key={line} className="font-display text-xl tracking-wide">
-          {line}
+      {lines.map(({ text, cup }) => (
+        <li key={text} className="font-display flex items-center justify-center gap-2 text-xl tracking-wide">
+          {cup && <Cup tier={cup} size={48} />}
+          <span className="min-w-0">{text}</span>
         </li>
       ))}
     </ul>
