@@ -218,6 +218,8 @@ function EditorForm({
           />
         </fieldset>
 
+        {existing && <HeroField label={t.hero} hero={existing.hero} onChange={() => setChoosingHero(true)} />}
+
         <fieldset className="flex flex-col gap-3">
           <legend className="font-display mb-2 text-xl tracking-wide">{t.avatar}</legend>
           <div className="grid grid-cols-5 gap-2 sm:gap-3">
@@ -235,8 +237,6 @@ function EditorForm({
             ))}
           </div>
         </fieldset>
-
-        {existing && <HeroField label={t.hero} hero={existing.hero} onChange={() => setChoosingHero(true)} />}
 
         <GameButton type="submit" size="lg" disabled={saving} className="self-stretch sm:self-end">
           {existing ? 'Enregistrer' : parentSpace ? 'Ajouter cet enfant' : t.start}
@@ -308,6 +308,7 @@ function HeroField({
           Changer de héros
         </GameButton>
       </div>
+      <p className="text-lg">Le héros est enregistré tout de suite, sans attendre « Enregistrer ».</p>
     </fieldset>
   );
 }
