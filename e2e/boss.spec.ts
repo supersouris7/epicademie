@@ -1,38 +1,9 @@
-import { expect, test, type Page } from '@playwright/test';
-import { fmt, generate, type Question } from '../packages/content/src/index.ts';
-import type { BattleAnswerResult, BattleView } from '../packages/shared/src/index.ts';
-import { openAnswer } from './answer.ts';
+import { expect, test } from '@playwright/test';
+import type { BattleView } from '../packages/shared/src/index.ts';
+import { answerBattle } from './battle.ts';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { chooseHero, skipEmperor } from './heroSelect.ts';
-
-type Answer = { kind: 'choice'; index: number } | { kind: 'number'; text: string };
-
-function response(q: Question, right: boolean): Answer {
-  const a = q.answer;
-  if (a.kind === 'choice') return { kind: 'choice', index: right ? a.correct : a.correct === 0 ? 1 : 0 };
-  if (a.kind === 'number') return { kind: 'number', text: right ? fmt(a.value) : '987654' };
-  throw new Error(`réponse ${a.kind} non gérée`);
-}
-
-/** Répond dans l'interface (pavé au clavier physique, ou bouton du QCM). */
-async function answer(page: Page, view: BattleView, right: boolean) {
-  const q = view.question;
-  if (!q) throw new Error('pas de question');
-  const question = generate(q.skillId, q.level, q.seed);
-  const main = page.locator(`main[data-turn="${view.turn}"]`);
-  await expect(main).toBeVisible();
-  const sent = page.waitForResponse((r) => r.url().includes('/answers'));
-  const r = response(question, right);
-  if (r.kind === 'choice') {
-    await main.getByRole('tabpanel').getByRole('button').nth(r.index).click();
-  } else {
-    await openAnswer(page);
-    await page.keyboard.type(r.text.replace('−', '-'));
-    await page.keyboard.press('Enter');
-  }
-  return ((await (await sent).json()) as BattleAnswerResult).battle;
-}
 
 test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', async ({ page }) => {
   test.setTimeout(90_000);
@@ -92,7 +63,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await page.getByRole('button', { name: 'Reprendre' }).click();
 
   // 1re réponse fausse : riposte, un cœur de moins, explication courte.
-  view = await answer(page, view, false);
+  view = await answerBattle(page, view, false);
   await expect(page.getByRole('img', { name: '2 cœurs sur 3' })).toBeVisible();
   await expect(page.getByText(/La bonne réponse/)).toBeVisible();
   // L'explication complète s'affiche directement (plus de « Voir tout »).
@@ -127,7 +98,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
       await expect(page.getByRole('progressbar', { name: /Vies de/ })).toBeVisible();
       sawBoss = true;
     }
-    view = await answer(page, view, true);
+    view = await answerBattle(page, view, true);
   }
   expect(view.status).toBe('won');
   expect(sawRage).toBe(true);
@@ -190,7 +161,7 @@ test('Défaite : 5 secondes pour recommencer, puis l’entraînement', async ({ 
   let view = (await (await started).json()) as BattleView;
   await skipDialogue(page);
   while (view.status === 'fighting') {
-    view = await answer(page, view, false);
+    view = await answerBattle(page, view, false);
     await page.getByRole('button', { name: /^(Continuer|Voir le résultat)$/ }).click();
   }
   expect(view.status).toBe('lost');

@@ -1,7 +1,6 @@
 import { useLocation, useNavigate } from 'react-router';
-import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
-import { useInGame } from '../realtime/index.ts';
+import { PlayerPortrait, useInGame } from '../realtime/index.ts';
 import { subjectName } from './duelText.ts';
 import { useDuel } from './store.ts';
 
@@ -27,7 +26,7 @@ export function DuelInvitations() {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-2 z-[61] mx-auto flex max-w-md flex-col px-3">
       <div role="alert" className="cartoon bg-surface pointer-events-auto flex items-center gap-3 p-2.5 shadow-xl">
-        <HeroFace hero={from.hero} expression="determine" size={44} />
+        <PlayerPortrait id={from.id} hero={from.hero} expression="determine" size={88} />
         <div className="min-w-0 flex-1">
           <p className="font-display text-base leading-tight tracking-wide">{from.name}</p>
           <p className="font-bold">

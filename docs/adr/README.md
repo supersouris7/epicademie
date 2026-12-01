@@ -64,7 +64,8 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0052](0052-etapes-du-feu.md)                    | Feu de la semaine : ligne à sept stations, étapes et flamme animée                            | Remplacée par 0054  |
 | [0053](0053-recompenses-de-classe.md)            | Récompenses de classe (méga coffre, titre) et parcours des matières                           | Acceptée            |
 | [0054](0054-serie-de-feu.md)                     | Série de feu : jours d’affilée, un coffre au 4e et au 7e jour                                 | Acceptée            |
-| [0055](0055-titres-portes.md)                    | Titres portés : ceinture (classe) et insigne (matière) choisis par profil                     | Acceptée            |
+| [0055](0055-titres-portes.md)                    | Titres portés : ceinture (classe) et insigne (matière) choisis par profil                     | Remplacée           |
+| [0056](0056-contour-d-avatar.md)                 | Contour d’avatar : le meilleur titre de classe, sans choix                                    | Acceptée            |
 
 ## Modèle
 

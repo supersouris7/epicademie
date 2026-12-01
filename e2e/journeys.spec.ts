@@ -1,5 +1,6 @@
-import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { Chest, Daily } from '../packages/shared/src/index.ts';
+import { capture, expectSmoothFire } from './fireChecks.ts';
 import { createFirstProfile, loginFamily, PASSWORD, signOut, signupFamily } from './family.ts';
 
 /** Crée le 1er profil depuis l'écran de création qui suit l'inscription. */
@@ -107,7 +108,7 @@ test('Anglais : chapitre du prétérit jouable', async ({ page }) => {
   await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
 });
 
-/** Images des coupes : plus aucune n'est affichée. */
+/** Images des coupes : une seule, au bout du chemin des chapitres. */
 const CUPS = 'img[src*="/rewards/cups/"]';
 
 /** La médaille du palier est affichée et son image réellement chargée. */
@@ -162,7 +163,9 @@ test('Entraînement : coffres à la suite sur le même écran, médaille et chem
   await expect(chapters).not.toContainText('Trophée de la matière');
   await expect(chapters).toContainText('Titre de la matière');
   await expectMedal(chapters.getByRole('button', { name: /Calcul mental/ }).locator('img'), 'argent');
-  await expect(page.locator(CUPS)).toHaveCount(0);
+  // La coupe du titre de la matière, après le grand coffre (en gris tant qu'il n'est pas gagné).
+  await expect(page.locator(CUPS)).toHaveCount(1);
+  await expect(chapters.getByRole('listitem').last().locator(CUPS)).toHaveAttribute('src', /cups\/bronze\.webp/);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });
@@ -179,12 +182,6 @@ test('Entraînement : parcours des matières avec reliques, méga coffre et titr
   await page.route('**/api/v1/profiles/*/mastery-rewards/claim', (route) =>
     route.fulfill({ json: { rewards: [], chests: [] } }),
   );
-  // Choix des titres fourni de même : le serveur refuse les titres qu'il n'a pas attribués.
-  let choice: unknown = { belt: null, insignia: null };
-  await page.route('**/api/v1/profiles/*/title-choice', (route) => {
-    if (route.request().method() === 'PUT') choice = route.request().postDataJSON();
-    return route.fulfill({ json: choice });
-  });
   await page.goto('/jouer/entrainement');
   const path = page.getByRole('list', { name: 'Chemin des matières' });
   await expect(path.getByRole('button', { name: 'Maths', exact: true })).toHaveAccessibleDescription(
@@ -195,23 +192,17 @@ test('Entraînement : parcours des matières avec reliques, méga coffre et titr
   await expect(
     path.getByRole('button', { name: 'Maths', exact: true }).getByRole('img', { name: /boss vaincus sur/ }),
   ).toBeVisible();
-  const emblem = path.getByTestId('class-emblem').locator('img');
-  await expect(emblem).toHaveAttribute('src', /classe-bronze\.webp/);
-  await expect.poll(() => emblem.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  const frame = path.getByTestId('class-frame').locator('img');
+  await expect(frame).toHaveAttribute('src', /frames\/bronze\.webp/);
+  await expect.poll(() => frame.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator(CUPS)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.goto('/progres');
   const mine = page.getByRole('region', { name: 'Mon titre' });
   await expect(mine).toContainText('Coach de 5e');
-  await expect(mine.getByRole('img', { name: 'Ceinture de base' })).toBeVisible();
-  await mine.getByRole('button', { name: 'Choisir ma ceinture et mon insigne' }).click();
-  await mine.getByRole('button', { name: 'Coach de 5e' }).click();
-  await mine.getByRole('button', { name: 'Spécialiste en Maths · 5e' }).click();
-  await expect(mine.getByText('Coach de 5e · Spécialiste en Maths')).toBeVisible();
+  await expect(mine.locator('img[data-frame="bronze"]')).toBeVisible();
+  await expect(mine.getByRole('button')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
-  await page.reload();
-  await expect(mine.getByRole('img', { name: 'Ceinture : Coach de 5e' })).toBeVisible();
-  await expect(mine.getByRole('img', { name: 'Insigne : Spécialiste en Maths · 5e' })).toBeVisible();
 });
 
 test('Smartphone 360 px : le titre de matière le plus long passe à la ligne sans déborder', async ({
@@ -227,9 +218,13 @@ test('Smartphone 360 px : le titre de matière le plus long passe à la ligne sa
     route.fulfill({ json: { rewards: [], chests: [] } }),
   );
   const title = 'Spécialiste en Sciences et technologie · 6e';
-  for (const url of ['/jouer/entrainement/sciences?classe=6e', '/progres']) {
+  const places = [
+    ['/jouer/entrainement/sciences?classe=6e', page.getByRole('region', { name: 'Mon titre' })],
+    ['/progres/trophees', page.getByRole('list', { name: 'Titres de matière' })],
+  ] as const;
+  for (const [url, place] of places) {
     await page.goto(url);
-    const shown = page.getByRole('region', { name: 'Mon titre' }).getByText(title);
+    const shown = place.getByText(title);
     await expect(shown).toBeVisible();
     // Ni la page ni le titre ne dépassent l'écran, et aucun texte n'est coupé.
     const box = (await shown.boundingBox())!;
@@ -407,7 +402,7 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
   await createProfile(page, `Ser${Date.now() % 10000}`);
   // Sept jours d'affilée ne tiennent pas dans un parcours : les réponses du serveur sont simulées.
   const real = await readDaily(page);
-  // L'ouverture du jour (écran plein) a son propre test : ici elle est déjà passée.
+  // L'ouverture du jour (écran plein) a ses propres tests : ici elle est déjà passée.
   await page.addInitScript((day) => {
     const get = Storage.prototype.getItem.bind(localStorage);
     Storage.prototype.getItem = function (key: string) {
@@ -511,39 +506,6 @@ async function expectStreakBar(page: Page): Promise<void> {
   }).toPass();
 }
 
-/**
- * Le feu de la barre brûle (le dessin change) et les images de la page se suivent sans gel, processeur
- * ralenti 4 fois (téléphone d'entrée de gamme).
- */
-async function expectSmoothFire(page: Page, info: TestInfo): Promise<void> {
-  const trail = fireFrame(page).getByTestId('fire-trail');
-  await trail.scrollIntoViewIfNeeded();
-  const drawing = () => trail.evaluate((c: HTMLCanvasElement) => c.toDataURL());
-  const first = await drawing();
-  await expect.poll(drawing).not.toBe(first);
-  const cpu = await page.context().newCDPSession(page);
-  await cpu.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  await page.waitForTimeout(1500);
-  const frames = await page.evaluate(async () => {
-    const frames: number[] = [];
-    let last = performance.now();
-    const end = last + 2000;
-    while (last < end) {
-      const now = await new Promise<number>((done) => requestAnimationFrame(done));
-      frames.push(now - last);
-      last = now;
-    }
-    return frames.sort((a, b) => a - b);
-  });
-  await cpu.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-  const median = frames[Math.floor(frames.length / 2)]!;
-  const slow = frames.filter((f) => f > 50).length / frames.length;
-  const report = `image médiane ${median.toFixed(1)} ms, ${(100 * slow).toFixed(1)} % au-delà de 50 ms`;
-  console.log(`FEU ${info.project.name} : ${report}`);
-  info.annotations.push({ type: 'feu', description: report });
-  expect(median).toBeLessThan(20);
-}
-
 /** Réponses du jour simulées : `days` jours d'affilée, et les coffres de la série encore à ouvrir. */
 async function mockStreak(page: Page, days: number, chests: Chest[] = []) {
   const real = await readDaily(page);
@@ -573,10 +535,8 @@ test('Accueil : ouverture du jour, une fois par jour, sans récompense', async (
   await expect(opening).toContainText('Touche l’écran pour jouer');
   await expect(opening).not.toContainText(/coffre/i);
   await page.waitForTimeout(2800);
-  await info.attach(`ouverture-${info.project.name}`, {
-    body: await page.screenshot({ animations: 'disabled' }),
-    contentType: 'image/png',
-  });
+  await capture(page, info, 'ouverture');
+  await expectSmoothFire(page, info, page.getByTestId('opening-fire'), 'ouverture');
   await opening.click();
   await expect(opening).toHaveCount(0);
   await expect(fireFrame(page)).toBeVisible();
@@ -593,10 +553,8 @@ test('Accueil : ouverture du 4e jour, coffre ouvert puis retour au jeu', async (
   const opening = page.getByTestId('daily-opening');
   await page.reload();
   await expect(opening).toContainText('Touche pour récupérer ta récompense');
-  await info.attach(`ouverture-recompense-${info.project.name}`, {
-    body: await page.screenshot({ animations: 'disabled' }),
-    contentType: 'image/png',
-  });
+  await page.waitForTimeout(2800);
+  await capture(page, info, 'ouverture-recompense');
   await opening.click();
   await page.getByRole('button', { name: 'Ouvrir le coffre', exact: true }).click();
   await expect(page.getByText('+20 pièces')).toBeVisible();
@@ -652,7 +610,7 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
   await expect(card.getByRole('list', { name: 'Ma série : 1 jour d’affilée' })).toBeVisible();
   await expectHomeLayout(page);
   await expectStreakBar(page);
-  await expectSmoothFire(page, info);
+  await expectSmoothFire(page, info, fireFrame(page).getByTestId('fire-trail'), 'accueil');
   await page.goto('/parent');
   await page.getByRole('link', { name: /Voir les progrès de/ }).click();
   await expect(page.getByRole('region', { name: 'Jours joués' })).toContainText('Cette semaine : 1 jour joué');

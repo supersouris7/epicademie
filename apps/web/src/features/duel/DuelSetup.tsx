@@ -2,12 +2,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { DEFI_MIN_MEDALS } from '@epicademie/engine';
 import { DUEL_INVITE_COOLDOWN_MS, type OnlinePlayer, type Profile } from '@epicademie/shared';
-import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
-import { useRealtime } from '../realtime/index.ts';
+import { PlayerPortrait, useRealtime } from '../realtime/index.ts';
 import { noticeText, subjectName } from './duelText.ts';
 import { useDuel } from './store.ts';
 
@@ -106,7 +105,7 @@ function Opponent({
 }) {
   return (
     <li className={`cartoon flex items-center gap-3 p-2.5 ${chosen ? 'bg-surface-2' : 'bg-surface'}`}>
-      <HeroFace hero={player.hero} expression="determine" size={44} />
+      <PlayerPortrait id={player.id} hero={player.hero} expression="determine" size={88} />
       <span className="font-display min-w-0 flex-1 text-xl tracking-wide">
         {player.name}
         {player.busy && <span className="text-muted block text-sm font-bold">en duel</span>}

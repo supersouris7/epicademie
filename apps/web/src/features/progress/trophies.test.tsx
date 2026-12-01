@@ -90,11 +90,4 @@ describe('Mes progrès : trophées et badges', () => {
     expect(list).not.toHaveTextContent(/Coupe|Trophée/);
     expect(cupsIn(document.body)).toEqual([]);
   });
-
-  it('Mes progrès : le titre s’affiche sous le pseudo', async () => {
-    renderApp('/progres', { rewards: [{ kind: 'matiere', target: 'maths:5e', tier: 'bronze' }] });
-    const mine = await screen.findByRole('region', { name: 'Mon titre' });
-    expect(mine).toHaveTextContent('Léa');
-    expect(mine).toHaveTextContent('Espoir en Maths · 5e');
-  });
 });

@@ -102,6 +102,7 @@ export function createPresence() {
           name: p.name,
           hero: p.hero,
           avatar: p.avatar,
+          ...(p.classTier ? { classTier: p.classTier } : {}),
           busy: isBusy(p.id),
           ...(friend ? { friend } : {}),
         });

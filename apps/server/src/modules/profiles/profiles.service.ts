@@ -2,6 +2,7 @@ import { STARTER_KIT, STARTING_HEROES, type Profile, type ProfileCreate, type Pr
 import type { Actor } from '../../core/http/auth.ts';
 import type { Db } from '../../db/client.ts';
 import { AppError, conflict, notFound } from '../../core/errors.ts';
+import type { ProfileRow } from '../../db/schema.ts';
 import { profilesRepo, toProfile } from './profiles.repo.ts';
 
 /** Rubis offerts à la création d'un profil. */
@@ -11,6 +12,9 @@ export const PROFILE_NOT_FOUND = 'Profil introuvable';
 
 /** Champs d'identité d'un enfant : seul le parent les change (prénom, naissance, classe, genre). */
 const IDENTITY_FIELDS = ['name', 'birthDate', 'grade', 'gender'] as const;
+
+const withClassTier = (profile: Profile, classTier: Profile['classTier']): Profile =>
+  classTier ? { ...profile, classTier } : profile;
 
 /** Règles métier des profils. */
 export function createProfilesService(db: Db) {
@@ -26,19 +30,26 @@ export function createProfilesService(db: Db) {
       await r.addStarterItem(row.id, 'indice', STARTER_KIT.indice);
       return toProfile(row);
     });
+  /** Profils avec le palier de leur meilleur titre de classe (contour de l'avatar). */
+  const framed = async (list: readonly Profile[]): Promise<Profile[]> => {
+    const tiers = await repo.classTiers(list.map((p) => p.id));
+    return list.map((p) => withClassTier(p, tiers.get(p.id)));
+  };
+  const framedRow = async (row: ProfileRow): Promise<Profile> =>
+    withClassTier(toProfile(row), (await repo.classTiers([row.id])).get(row.id));
   return {
-    list: (familyId: string): Promise<Profile[]> => repo.list(familyId),
+    list: async (familyId: string): Promise<Profile[]> => framed(await repo.list(familyId)),
 
     async get(id: string): Promise<Profile> {
       const row = await repo.find(id);
       if (!row) throw notFound(PROFILE_NOT_FOUND);
-      return toProfile(row);
+      return framedRow(row);
     },
 
     /** Profil s'il appartient à la famille (temps réel : refus plutôt qu'erreur). */
     async findInFamily(id: string, familyId: string): Promise<Profile | undefined> {
       const row = await repo.find(id);
-      return row?.familyId === familyId ? toProfile(row) : undefined;
+      return row?.familyId === familyId ? framedRow(row) : undefined;
     },
 
     /** Nouveau profil : Alex et Lina débloqués d'emblée ; Lina portée par défaut pour une fille. */
@@ -67,7 +78,7 @@ export function createProfilesService(db: Db) {
       // Corps vide : rien à changer, on renvoie le profil tel quel.
       const row = Object.keys(changes).length === 0 ? await repo.find(id) : await repo.update(id, changes);
       if (!row) throw notFound(PROFILE_NOT_FOUND);
-      return toProfile(row);
+      return framedRow(row);
     },
 
     async remove(id: string): Promise<void> {
