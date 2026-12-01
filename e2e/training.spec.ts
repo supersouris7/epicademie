@@ -16,7 +16,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   // C'est ici qu'on gagne son équipement (dès le choix de la matière).
   await expect(page.getByText('Entraîne-toi, gagne des médailles et des coffres !')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toBeVisible();
-  await expect(page.getByRole('note')).toContainText(/Complète un chapitre pour gagner son coffre/);
+  await expect(page.getByRole('note')).toHaveCount(0);
   // On choisit sa matière : aucun raccourci au-dessus.
   await expect(page.getByRole('button', { name: /Surprends-moi|Révisions du jour/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
