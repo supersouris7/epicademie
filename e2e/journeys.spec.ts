@@ -274,7 +274,7 @@ test('Vocabulaire : le dictionnaire explique « quotient » avec la division pos
   await expect(page.getByRole('dialog').getByLabel(/le lien entre cm, cm² et cm³/)).toBeVisible();
 });
 
-const fireFrame = (page: Page) => page.getByRole('region', { name: 'Série de feu' });
+const fireFrame = (page: Page) => page.getByRole('region', { name: 'Ma série' });
 const questsFrame = (page: Page) => page.getByRole('region', { name: /^Missions du jour/ });
 
 /**
@@ -391,7 +391,7 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
     days = count;
     await page.reload();
     const label = `${count} ${count > 1 ? 'jours' : 'jour'} d’affilée`;
-    await expect(fireFrame(page).getByRole('list', { name: `Série de feu : ${label}` })).toBeVisible();
+    await expect(fireFrame(page).getByRole('list', { name: `Ma série : ${label}` })).toBeVisible();
     await expectStreakBar(page);
     await expectHomeLayout(page);
     await testInfo.attach(`serie-${count}-jours`, {
@@ -400,7 +400,7 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
     });
   }
 
-  const won = { rarity: 'legendaire', medal: 'or', from: 'Série de feu', items: { indice: 1 }, coins: 40 };
+  const won = { rarity: 'legendaire', medal: 'or', from: 'Ma série', items: { indice: 1 }, coins: 40 };
   await page.route('**/api/v1/profiles/*/daily/streak/catch-up', (route) =>
     route.fulfill({
       json: { chests: [{ ...won, rubies: 0, hero: null }], keys: [{ cycle: real.day, days: 7 }] },
@@ -428,7 +428,7 @@ async function expectStreakBar(page: Page): Promise<void> {
         const r = e.getBoundingClientRect();
         return { x: r.x + r.width / 2, y: r.y + r.height / 2, width: r.width, height: r.height };
       };
-      const list = root.querySelector('ol[aria-label^="Série de feu"]')!;
+      const list = root.querySelector('ol[aria-label^="Ma série"]')!;
       const trail = root.querySelector('[data-testid="fire-trail"]');
       return {
         inner: root.querySelector('h2')!.getBoundingClientRect().width,
@@ -543,7 +543,7 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
   for (const row of await missions.all()) {
     await expect.poll(async () => (await row.boundingBox())!.height).toBeGreaterThanOrEqual(43.9);
   }
-  await expect(card.getByRole('list', { name: 'Série de feu : 0 jour d’affilée' })).toBeVisible();
+  await expect(card.getByRole('list', { name: 'Ma série : 0 jour d’affilée' })).toBeVisible();
 
   await expectHomeLayout(page);
 
@@ -572,7 +572,7 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
   expect((await page.request.post(`/api/v1/sessions/${id}/finish`, { headers })).status()).toBe(200);
 
   await page.reload();
-  await expect(card.getByRole('list', { name: 'Série de feu : 1 jour d’affilée' })).toBeVisible();
+  await expect(card.getByRole('list', { name: 'Ma série : 1 jour d’affilée' })).toBeVisible();
   await expectHomeLayout(page);
   await expectStreakBar(page);
   await expectSmoothFire(page, info);

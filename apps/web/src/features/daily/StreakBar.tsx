@@ -91,7 +91,7 @@ export function StreakBar({ streak: { days, chests } }: { readonly streak: Strea
             style={{ width: `calc((100% - 2rem) * ${position - 1} / ${STREAK_CYCLE - 1})` }}
           />
         )}
-        <ol aria-label={`Série de feu : ${count}`} className="flex justify-between">
+        <ol aria-label={`Ma série : ${count}`} className="flex justify-between">
           {STEPS.map((rank) => (
             <Step key={rank} rank={rank} position={position} chest={chests.find((c) => c.days === rank)} />
           ))}

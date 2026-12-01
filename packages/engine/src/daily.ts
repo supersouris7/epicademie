@@ -141,5 +141,5 @@ export function dueStreakChests(
 /** Coffre de la série (petit au 4e jour, d'or au 7e) : des pièces, un Indice garanti et des objets. */
 export function streakChest(days: StreakChestDays, random: () => number): Chest {
   const { randomItems, ...content } = ECONOMY.streakChests[days];
-  return { ...content, from: 'Série de feu', items: hintAndRandom(randomItems, random), rubies: 0, hero: null };
+  return { ...content, from: 'Ma série', items: hintAndRandom(randomItems, random), rubies: 0, hero: null };
 }
