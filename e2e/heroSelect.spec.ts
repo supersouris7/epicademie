@@ -9,8 +9,9 @@ test('Mode Histoire : choix du héros au premier lancement, puis à la demande',
   await page.getByLabel('Date de naissance').fill('2014-03-09');
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
   await createFirstProfile(page);
-  // Accueil : le héros est affiché, mais n’ouvre plus rien.
-  await expect(page.locator('[data-sprite="characters/lina/anim-idle"]')).toBeVisible();
+  // Accueil : aucun héros, ni choix de héros.
+  await expect(page.getByRole('region', { name: 'Quêtes du jour' })).toBeVisible();
+  await expect(page.locator('main [data-sprite]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /changer de héros/ })).toHaveCount(0);
 
   const story = page.getByRole('button', { name: /^Mode Histoire/ });
@@ -51,6 +52,8 @@ test('Mode Histoire : choix du héros au premier lancement, puis à la demande',
   await lina.click();
   await select.getByRole('button', { name: 'Choisir' }).click();
   await expect(select).toHaveCount(0);
-  await page.goto('/hub');
-  await expect(page.locator('[data-sprite="characters/lina/anim-idle"]')).toBeVisible();
+  // Le nouveau choix est gardé.
+  await page.reload();
+  await again.click();
+  await expect(lina).toBeChecked();
 });

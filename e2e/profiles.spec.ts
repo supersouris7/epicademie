@@ -41,8 +41,8 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await expect(page.getByRole('button', { name: 'Signaler un problème sur cet écran' })).toHaveCount(
     info.project.name === 'smartphone' ? 0 : 1,
   );
-  // Une fille : Lina est proposée par défaut (son choix se fait dans le Mode Histoire).
-  await expect(page.locator('[data-sprite="characters/lina/anim-idle"]')).toBeVisible();
+  // Le héros n'est plus sur l'accueil (son choix se fait dans le Mode Histoire).
+  await expect(page.locator('main [data-sprite]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /changer de héros/ })).toHaveCount(0);
   // Barre de navigation du bas sur les écrans principaux.
   const nav = page.getByRole('navigation', { name: 'Menu principal' });
