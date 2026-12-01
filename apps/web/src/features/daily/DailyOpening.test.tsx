@@ -87,13 +87,13 @@ describe('flamme', () => {
     );
     const found = [...view.container.querySelectorAll('img')].map((i) => ({
       name: /flame\/(\w+)\.webp/.exec(i.src)?.[1],
-      animated: i.classList.contains('flame-loop'),
+      animated: i.parentElement!.classList.contains('flame-flicker'),
     }));
     view.unmount();
     return found;
   };
 
-  it('la bande de 8 images, en boucle ; première image figée avec les animations réduites', () => {
+  it('la première image qui vacille ; figée avec les animations réduites', () => {
     expect(images(false)).toEqual([{ name: 'strip', animated: true }]);
     expect(images(true)).toEqual([{ name: 'strip', animated: false }]);
   });

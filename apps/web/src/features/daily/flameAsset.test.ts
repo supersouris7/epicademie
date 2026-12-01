@@ -14,9 +14,10 @@ describe('bande de la flamme', () => {
     expect(statSync(STRIP).size).toBeLessThan(200 * 1024);
   });
 
-  it('se joue en une seconde, une image à la fois, sur `transform` seulement', () => {
+  it('vacille sans balancer : étirement depuis la base, transform seulement', () => {
     const css = readFileSync(fileURLToPath(new URL('./flame.css', import.meta.url)), 'utf8');
-    expect(css).toContain('animation: flame-loop 1s steps(8) infinite');
+    expect(css).toContain('animation: flame-flicker 1.6s ease-in-out infinite');
+    expect(css).not.toMatch(/rotate|skew|translateX/);
     expect(css).not.toMatch(/background|left:|top:/);
   });
 });
