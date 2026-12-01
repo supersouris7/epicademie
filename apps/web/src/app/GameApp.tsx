@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 import type { Profile } from '@epicademie/shared';
 import { ApiError } from '../shared/api/client.ts';
@@ -21,7 +21,7 @@ import {
   WelcomeScreen,
   useSessionSync,
 } from '../features/account/index.ts';
-import { useProfile } from '../features/profiles/index.ts';
+import { useProfile, useProfiles } from '../features/profiles/index.ts';
 import { DuelInvitations } from '../features/duel/index.ts';
 import { Notifications, RealtimeLink } from '../features/realtime/index.ts';
 import { Term } from '../shared/question/Term.tsx';
@@ -120,6 +120,29 @@ function WithProfile({ children }: { readonly children: (profile: Profile) => Re
   return children(data);
 }
 
+/**
+ * Ouverture de l'application : droit à l'accueil du dernier joueur de l'appareil, s'il est toujours
+ * dans la famille ; sinon, choix du joueur.
+ */
+function LaunchEntry() {
+  const profileId = useSession((s) => s.profileId);
+  const selectProfile = useSession((s) => s.selectProfile);
+  // Joueur mémorisé à l'ouverture : un choix fait ensuite sur cet écran ne relance rien.
+  const [last] = useState(profileId);
+  const { data, errorUpdatedAt } = useProfiles();
+  const found = data?.some((p) => p.id === last) === true;
+  const gone = last !== null && last === profileId && data !== undefined && !found;
+  // Profil supprimé ou d'une autre famille : il est oublié.
+  useEffect(() => {
+    if (gone) selectProfile(null);
+  }, [gone, selectProfile]);
+  // Attente de la 1re réponse seulement : après un échec, le choix du joueur reste affiché pendant les
+  // nouveaux essais (il relance la requête : y revenir en chargement bouclerait).
+  if (last && !data && errorUpdatedAt === 0) return <ScreenSkeleton />;
+  if (found && profileId === last) return <Navigate to="/hub" replace />;
+  return <ProfilePicker />;
+}
+
 /** Pages connectées : temps réel et notifications seulement quand l'appareil a une session. */
 function ConnectedShell({ profileId }: { readonly profileId: string | null }) {
   return (
@@ -140,6 +163,10 @@ function LegacyAbonnement() {
 export function GameApp() {
   const profileId = useSession((s) => s.profileId);
   useSessionSync();
+  // « Ouverture » : tant que rien n'a été parcouru depuis la 1re page. Ensuite, « / » est le choix du joueur.
+  const { key } = useLocation();
+  const [launching, setLaunching] = useState(true);
+  if (launching && key !== 'default') setLaunching(false);
   return (
     <TermContext.Provider value={Term}>
       <ParentGateProvider>
@@ -193,7 +220,7 @@ export function GameApp() {
           <Route path="/a-propos" element={<About />} />
           {/* Tout le reste demande un appareil connecté au compte de la famille. */}
           <Route element={<ConnectedShell profileId={profileId} />}>
-            <Route path="/" element={<ProfilePicker />} />
+            <Route path="/" element={launching ? <LaunchEntry /> : <ProfilePicker />} />
             <Route path="/parent" element={<ParentHome />} />
             <Route path="/tv" element={<TvScreen />} />
             <Route path="/parent/enfant/:profileId" element={<ChildReport />} />

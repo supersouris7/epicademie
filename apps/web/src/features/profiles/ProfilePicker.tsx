@@ -18,7 +18,7 @@ import { onIntent } from '../../shared/lib/intent.ts';
 import { BlockSkeleton } from '../../shared/ui/Skeleton.tsx';
 import { prefetchParentData } from '../parent/index.ts';
 import { useRealtime } from '../realtime/index.ts';
-import { StudentSpace, useMe } from '../account/index.ts';
+import { SignOutButton, StudentSpace, useMe } from '../account/index.ts';
 import { useToast } from '../../shared/ui/Toast.tsx';
 
 export function ProfilePicker() {
@@ -114,6 +114,7 @@ export function ProfilePicker() {
           Espace parent
         </GameButton>
       )}
+      <SignOutButton discreet />
       {toast}
     </PageShell>
   );
