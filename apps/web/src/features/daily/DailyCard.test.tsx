@@ -24,7 +24,9 @@ describe('accueil : carte du jour', () => {
     expect(line(region)).toHaveTextContent('LMMJVSD');
     expect(within(region).queryByTestId('flame')).not.toBeInTheDocument();
     expect(region).toHaveTextContent('2 jours : 10 pièces, à gagner');
-    expect(region).toHaveTextContent('Le coffre de flamme est fermé4 j');
+    expect(region).toHaveTextContent('Le coffre de flamme est fermé');
+    expect(region).not.toHaveTextContent('4 j');
+    expect(within(line(region)).queryByTestId('fire-fill')).toBeNull();
     expect(region).toHaveTextContent('7 jours : objet bonus, à gagner');
     expect(within(missions(region)).getAllByRole('listitem')).toHaveLength(3);
     expect(
@@ -36,7 +38,7 @@ describe('accueil : carte du jour', () => {
     expect(region.textContent).not.toMatch(FORBIDDEN);
   });
 
-  it('stations allumées les jours joués, flamme figée sur le dernier, étapes reçues cochées', async () => {
+  it('barre remplie jusqu’au dernier jour joué, flamme sur sa pastille, étapes reçues dites', async () => {
     const daily = makeDaily('2026-12-03', {
       week: playedWeek(0, 2),
       fire: { logs: 2, goal: 4, complete: false },
@@ -60,7 +62,21 @@ describe('accueil : carte du jour', () => {
     expect(stations[3]).toHaveAttribute('aria-current', 'date');
     expect(within(stations[2]!).getByTestId('flame').querySelectorAll('img')).toHaveLength(1);
     expect(within(region).getAllByTestId('flame')).toHaveLength(1);
+    const filled = within(region)
+      .getAllByTestId('fire-pill')
+      .map((p) => p.classList.contains('bg-gold'));
+    expect(filled).toEqual([true, true, true, false, false, false, false]);
+    expect(within(region).getByTestId('fire-fill').style.width).toBe('calc(33.3333% - 0.666667rem)');
     expect(region).toHaveTextContent('2 jours : 10 pièces, reçu');
+  });
+
+  it('semaine complète : barre pleine, flamme sur le dimanche', async () => {
+    const daily = makeDaily('2026-12-06', { week: playedWeek(0, 1, 2, 3, 4, 5, 6) });
+    renderApp('/hub', { daily });
+    const region = await card();
+    expect(within(region).getByTestId('fire-fill').style.width).toBe('calc(100% - 2rem)');
+    const stations = within(line(region)).getAllByRole('listitem');
+    expect(within(stations[6]!).getByTestId('flame')).toBeInTheDocument();
   });
 
   it('objet bonus reçu : son nom est dit', async () => {
@@ -101,7 +117,7 @@ describe('accueil : coffre de flamme', () => {
   it('feu incomplet : coffre fermé à sa place', async () => {
     renderApp('/hub', { daily: makeDaily('2026-11-30', { fire: { logs: 2, goal: 4, complete: false } }) });
     const region = await card();
-    expect(region).toHaveTextContent('Le coffre de flamme est fermé4 j');
+    expect(region).toHaveTextContent('Le coffre de flamme est fermé');
     expect(within(region).queryByRole('button', { name: /coffre de flamme/ })).not.toBeInTheDocument();
   });
 
