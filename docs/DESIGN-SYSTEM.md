@@ -58,7 +58,7 @@ catégorie et par statut.
 Planche livrée dans un autre ordre ou avec d'autres objets : la ranger dans `assets-src/chatgpt/`, puis
 `assets:cut` attribue chaque case utile à un chemin du catalogue (`-` pour ignorer), avant `assets:import`.
 
-Flamme du feu de la semaine (image du client, hors catalogue : rien à générer) : original détouré
+Flamme de la série de feu (image du client, hors catalogue : rien à générer) : original détouré
 `assets-src/originals/effects/flame/flamme-plate.png`, recadré vers `public/assets/effects/flame/plate.webp` par
 `pnpm --filter @epicademie/web assets:flame` (les planches à couches, conservées, ne sont plus utilisées).
 
@@ -138,13 +138,15 @@ l'Entraînement et du Mode Histoire. En Mode Histoire, le chemin des matières m
 
 ## Accueil
 
-Deux encadrés empilés, « Feu de la semaine » puis les missions du jour, tiennent la colonne de gauche, à la
+Deux encadrés empilés, « Série de feu » puis les missions du jour, tiennent la colonne de gauche, à la
 même hauteur ensemble que les deux grands modes. Sur téléphone tenu droit (`phone:`), ils passent en haut et tous les boutons de mode deviennent
 des bandes sur toute la largeur : icône à gauche, nom à droite, une par ligne.
 
-Feu de la semaine : barre à sept pastilles remplie selon le nombre de jours joués dans la semaine, flamme sur
-la pastille atteinte, récompenses au-dessus des pastilles 2, 4 et 7 ; « n jours cette semaine » en petit dessous
-(masqué sur téléphone). Pas de lettres des jours.
+Série de feu : barre fine à sept pastilles remplie selon le rang atteint dans le cycle de 7 jours. Les coffres
+(petit au 4e jour, d’or au 7e ; assombris puis ouverts) sont posés sur leur pastille et la cachent entièrement ;
+la flamme, légèrement animée (figée avec les animations réduites), remplace celle du jour atteint et dépasse autour
+du coffre quand ils se rencontrent. « n jours d’affilée » en petit dessous (masqué sur téléphone). Aucun texte
+d’explication.
 
 Missions du jour (second encadré) : en-tête « Missions du jour · n/3 » et coffre du jour en petite icône
 (« Coffre ouvert » coché ensuite) ; une ligne d'au moins 44 px par mission (case à cocher, libellé court,

@@ -524,6 +524,44 @@ describe('migrations', () => {
     }
   });
 
+  it('série de feu : depuis une base en 0042, l’ancien feu reste acquis ; un coffre par cycle et rang, retour arrière', async () => {
+    const dir = migrationsUpTo(43); // jusqu'à 0042
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('efefefef-1111-4111-8111-efefefefefef', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex', 40)`);
+      await db.execute(sql`insert into fire_chests (profile_id, week) values
+        ('efefefef-1111-4111-8111-efefefefefef', '2026-11-30')`);
+      await db.execute(sql`insert into fire_steps (profile_id, week, days) values
+        ('efefefef-1111-4111-8111-efefefefefef', '2026-11-30', 2)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+      for (const table of ['fire_chests', 'fire_steps']) {
+        expect(rows(await db.execute(sql.raw(`select count(*)::int as n from ${table}`)))).toEqual([{ n: 1 }]);
+      }
+      const grant = (days: number) =>
+        db.execute(sql`insert into streak_chests (profile_id, cycle, days) values
+          ('efefefef-1111-4111-8111-efefefefefef', '2026-12-01', ${days})`);
+      await grant(4);
+      await grant(7);
+      await expect(grant(4)).rejects.toThrow();
+      await db.execute(sql`delete from profiles`);
+      const count = sql`select count(*)::int as n from streak_chests`;
+      expect(rows(await db.execute(count))).toEqual([{ n: 0 }]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0043_serie_de_feu.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(count)).rejects.toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('récompenses de duel : depuis une base en 0031 ; une ligne par jour, cascade et retour arrière', async () => {
     const dir = migrationsUpTo(32); // jusqu'à 0031
     try {

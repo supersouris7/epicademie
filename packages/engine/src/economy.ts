@@ -1,4 +1,4 @@
-import type { BossMedal, ChestRarity, FireStepDays, MasteryKind } from '@epicademie/shared';
+import type { BossMedal, ChestRarity, MasteryKind, StreakChestDays } from '@epicademie/shared';
 
 interface ChestContent {
   readonly rarity: ChestRarity;
@@ -68,23 +68,17 @@ export const ECONOMY = {
     randomItems: number;
   },
   /**
-   * Coffre de flamme (docs/adr/0051), une fois par semaine quand le feu est complet : toujours plus
-   * beau que le coffre du jour (rareté supérieure, deux fois ses pièces, un Indice garanti et un
-   * objet de plus que lui).
+   * Coffres de la série de feu (docs/adr/0054), une fois chacun par cycle de 7 jours joués
+   * d'affilée : le petit au 4e jour, à la hauteur du coffre du jour, et le coffre d'or au 7e,
+   * plus beau (rareté supérieure, deux fois ses pièces et un objet de plus).
    */
-  fireChest: { rarity: 'epique', coins: 40, randomItems: 2 } as const satisfies {
-    rarity: ChestRarity;
-    coins: number;
-    randomItems: number;
-  },
-  /**
-   * Étapes du feu de la semaine (docs/adr/0052), une fois chacune par semaine : des pièces au 2e jour
-   * joué, des objets bonus quand les 7 jours le sont. Le coffre de flamme est l'étape intermédiaire.
-   */
-  fireSteps: {
-    2: { coins: 10, items: 0 },
-    7: { coins: 0, items: 1 },
-  } as const satisfies Record<FireStepDays, { coins: number; items: number }>,
+  streakChests: {
+    4: { rarity: 'rare', coins: 20, randomItems: 1 },
+    7: { rarity: 'legendaire', medal: 'or', coins: 40, randomItems: 2 },
+  } as const satisfies Record<
+    StreakChestDays,
+    { rarity: ChestRarity; medal?: BossMedal; coins: number; randomItems: number }
+  >,
   /** Défis : XP au plus par partie, bonus de fin compris. */
   defiXpCap: 100,
   /**
