@@ -22,12 +22,13 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await expect(page.getByRole('heading', { name: /Entraînement · Maths/ })).toBeVisible();
   // On peut s'entraîner sur le programme d'une autre classe ; la sienne (5e) est cochée par défaut.
-  const grades = page.getByRole('radiogroup', { name: 'Classe' });
-  await expect(grades.getByRole('radio', { name: /5e/ })).toHaveAttribute('aria-checked', 'true');
-  await grades.getByRole('radio', { name: /6e/ }).click();
+  const grades = page.getByRole('group', { name: 'Classe' });
+  await expect(grades).toContainText('5e');
+  await grades.getByRole('button', { name: 'Classe précédente' }).click();
+  await expect(grades).toContainText('6e');
   await expect(page.getByRole('button', { name: /Nombres entiers et décimaux/ }).last()).toBeVisible();
   await expect(page).toHaveURL(/classe=6e/);
-  await grades.getByRole('radio', { name: /5e/ }).click();
+  await grades.getByRole('button', { name: 'Classe suivante' }).click();
   // Le joueur choisit son chapitre sur le chemin (plus d'encadré « Je te propose »).
   await page
     .getByRole('list', { name: 'Chemin des chapitres' })
