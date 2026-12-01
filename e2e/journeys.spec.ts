@@ -120,6 +120,7 @@ async function expectMedal(image: Locator, tier: string): Promise<void> {
 /** Captures de recette du ticket (hors CI : seulement si CAPTURES_186 désigne un dossier). */
 async function shoot(page: Page, name: string, testInfo: TestInfo): Promise<void> {
   const dir = process.env.CAPTURES_186;
+  await page.waitForTimeout(700);
   if (dir) await page.screenshot({ path: `${dir}/${name}-${testInfo.project.name}.png` });
 }
 
@@ -168,6 +169,7 @@ test('Entraînement : coffres gagnés à récupérer au toucher, puis chemin de 
   await expect(tile).toHaveAttribute('data-state', 'ready');
   await expect(tile).toContainText('Touche pour récupérer');
   expect(collected).toBe(0);
+  await tile.scrollIntoViewIfNeeded();
   await shoot(page, 'chapitre-a-recuperer', testInfo);
   await tile.click();
   for (const name of ['Coffre de bronze', 'Coffre d’argent']) {
@@ -213,6 +215,7 @@ test('Entraînement : titre de matière à récupérer, écran de fête avec con
   const tile = page.getByTestId('title-reward');
   await expect(tile).toHaveAttribute('data-state', 'ready');
   await expect(tile).toContainText('Touche pour récupérer ton titre');
+  await tile.scrollIntoViewIfNeeded();
   await shoot(page, 'titre-a-recuperer', testInfo);
   await tile.click();
   const party = page.getByRole('dialog', { name: 'Félicitations' });
@@ -234,9 +237,10 @@ test('Entraînement : parcours des matières avec reliques, méga coffre et titr
     { kind: 'classe', target: '5e', tier: 'bronze', chestPending: false, titlePending: true },
   ];
   await page.route('**/api/v1/profiles/*/mastery-rewards', (route) => route.fulfill({ json: rewards }));
-  await page.route('**/api/v1/profiles/*/mastery-rewards/collect', (route) =>
-    route.fulfill({ json: { rewards: [{ kind: 'classe', target: '5e', tier: 'bronze' }], chests: [] } }),
-  );
+  await page.route('**/api/v1/profiles/*/mastery-rewards/collect', (route) => {
+    rewards[1]!.titlePending = false;
+    return route.fulfill({ json: { rewards: [{ kind: 'classe', target: '5e', tier: 'bronze' }], chests: [] } });
+  });
   await page.goto('/jouer/entrainement');
   const path = page.getByRole('list', { name: 'Chemin des matières' });
   await expect(path.getByRole('button', { name: 'Maths', exact: true })).toHaveAccessibleDescription(
@@ -252,6 +256,7 @@ test('Entraînement : parcours des matières avec reliques, méga coffre et titr
   await expect.poll(() => frame.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator(CUPS)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  await path.getByTestId('title-reward').scrollIntoViewIfNeeded();
   await shoot(page, 'classe-a-recuperer', testInfo);
   await path.getByTestId('title-reward').click();
   const party = page.getByRole('dialog', { name: 'Félicitations' });

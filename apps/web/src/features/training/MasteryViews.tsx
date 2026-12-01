@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ECONOMY, highestTier } from '@epicademie/engine';
 import {
@@ -89,7 +90,8 @@ export function useCollect(profile: Pick<Profile, 'id' | 'avatar' | 'gender'>) {
   }
   const title = shown?.what === 'title' ? shown.claim.rewards.at(-1) : undefined;
   if (title) view = <TitleCelebration profile={profile} reward={title} onClose={close} />;
-  return { collect: mutate, view };
+  // Hors du parcours : ses étapes sont animées (transformées) et décaleraient l'écran plein cadre.
+  return { collect: mutate, view: view && createPortal(view, document.body) };
 }
 
 /** Coffre gagné d'une cible : à récupérer, ou grisé avec la prochaine étape, ou « tous à toi ». */
