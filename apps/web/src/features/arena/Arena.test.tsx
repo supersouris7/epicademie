@@ -199,7 +199,7 @@ describe('arène', () => {
     enable.mockRestore();
   });
 
-  it('vie perdue : son de dégât ; dernière vie doublée d’un symbole ; quitter demande confirmation', async () => {
+  it('vie perdue : son de dégât ; portrait en alerte à la dernière vie, sans symbole ; quitter demande confirmation', async () => {
     const play = vi.spyOn(sound, 'playSound');
     const { user, container } = renderApp('/arene');
     await screen.findByText(/Le chapitre/);
@@ -216,10 +216,13 @@ describe('arène', () => {
     serverSays('arena', playing(2));
     expect(await screen.findByText(/Au tour de Tom/)).toBeInTheDocument();
     expect(play).not.toHaveBeenCalled();
-    expect(container.querySelector('[data-alert-symbol]')).toBeNull();
+    expect(container.querySelector('[data-danger-halo]')).toBeNull();
     serverSays('arena', playing(1));
     expect(play).toHaveBeenCalledExactlyOnceWith('hurt');
-    expect(container.querySelector('[data-alert-symbol]')).not.toBeNull();
+    expect(container.querySelector('[data-alert-symbol]')).toBeNull();
+    // Un seul portrait pulse (le mien), annoncé une seule fois.
+    expect(container.querySelectorAll('[data-danger-halo]')).toHaveLength(1);
+    expect(screen.getByText('Dernière vie')).toHaveAttribute('aria-live', 'polite');
 
     await user.click(screen.getByRole('button', { name: 'Signaler cette question' }));
     const report = screen.getByRole('dialog', { name: 'Signaler cette question' });

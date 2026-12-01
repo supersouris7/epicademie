@@ -3,7 +3,7 @@ import { HERO_NAMES, type HeroId } from '@epicademie/shared';
 import type { HeroExpression } from '../../design/assets.ts';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { ComboFlame } from '../../shared/battle/Strike.tsx';
-import { HUD_FRAME, HudBar, HudPortrait } from '../../shared/ui/game/Hud.tsx';
+import { HUD_FRAME, HudBar, HudPortrait, LastLifeAnnouncer } from '../../shared/ui/game/Hud.tsx';
 import { CHRONO_MS, SURVIE_HEARTS, type DefiId } from './rules.ts';
 import type { Feedback } from './useDefi.ts';
 
@@ -39,12 +39,14 @@ interface DefiHudProps {
 export function DefiHud(p: DefiHudProps) {
   const timePct = Math.min(100, (p.leftMs / Math.max(CHRONO_MS, p.leftMs)) * 100);
   const pulse = p.pressure && !p.reduce ? 'animate-pulse' : '';
+  const lastLife = p.kind === 'survie' && p.hearts === 1;
   return (
     <header
       className={`${HUD_FRAME} grid shrink-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 px-2 py-1.5 sm:gap-x-3 sm:px-3`}
     >
       <div className="sm:row-span-2">
-        <HudPortrait side="left">
+        <LastLifeAnnouncer danger={lastLife} />
+        <HudPortrait side="left" danger={lastLife}>
           <HeroFace hero={p.hero} expression={p.expression} size={52} />
         </HudPortrait>
       </div>
