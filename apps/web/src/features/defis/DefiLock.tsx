@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router';
 import type { SubjectId } from '@epicademie/shared';
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog.tsx';
-import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
+import { LockIcon } from '../../shared/ui/game/LockBadge.tsx';
 import { lockCount, trainingPath } from './lockText.ts';
 
 /**
@@ -11,7 +11,7 @@ import { lockCount, trainingPath } from './lockText.ts';
 export function LockProgress(p: { readonly medals?: number; readonly subject?: string | null }) {
   return (
     <span className="font-display text-toon flex items-center gap-1.5 rounded-2xl bg-black/40 px-3 py-0.5 text-base text-white">
-      <GameIcon id="icons-status-locked" size={22} />
+      <LockIcon size={22} />
       {p.medals !== undefined && (
         <span>
           {p.subject && `${p.subject} : `}

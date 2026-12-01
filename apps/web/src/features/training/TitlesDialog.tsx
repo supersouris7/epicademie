@@ -1,11 +1,9 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { BOSS_MEDALS, type AvatarConfig, type BossMedal, type Grade } from '@epicademie/shared';
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
+import { LockBadge } from '../../shared/ui/game/LockBadge.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { classTitleName, titleCondition } from './mastery.ts';
-
-const LOCK =
-  'M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z';
 
 /**
  * « Mes titres » : les cinq contours (Débutant, puis un par palier) avec mon avatar dedans et le nom
@@ -70,16 +68,7 @@ export function TitlesDialog({
                   style={current ? { filter: 'drop-shadow(0 0 14px rgba(255, 210, 63, 0.85))' } : undefined}
                 >
                   <CharacterAvatar avatar={avatar} frame={tier ?? 'base'} size={120} />
-                  {!won && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute right-[2%] bottom-[4%] grid aspect-square w-[28%] place-items-center rounded-full bg-[#120a2e]"
-                    >
-                      <svg viewBox="0 0 24 24" className="h-3/5 w-3/5">
-                        <path fill="#ffd23f" d={LOCK} />
-                      </svg>
-                    </span>
-                  )}
+                  {!won && <LockBadge />}
                 </span>
                 <span className={`font-display text-lg tracking-wide ${won ? 'text-toon' : 'text-[#d8ccff]'}`}>
                   {tier ? classTitleName(tier, grade) : 'Débutant'}

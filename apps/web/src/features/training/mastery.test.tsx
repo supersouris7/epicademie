@@ -113,9 +113,11 @@ describe('chemin d’une matière', () => {
     expect(medalsIn(path)).toEqual(['bronze', ...Array<string>(chapters.length - 1).fill('aucune')]);
     expect(within(steps.at(-2)!).getByTestId('chest-reward')).toHaveAttribute('data-state', 'locked');
     expect(within(steps.at(-1)!).getByTestId('title-reward')).toHaveAttribute('data-state', 'locked');
-    expect(within(steps.at(-1)!).getByTestId('title-reward-icon')).toHaveStyle({
-      filter: 'grayscale(1) brightness(0.65)',
+    expect(within(steps.at(-1)!).getByTestId('title-reward-icon').firstElementChild).toHaveStyle({
+      filter: 'grayscale(1) brightness(0.6)',
     });
+    expect(within(steps.at(-1)!).getByTestId('lock-badge')).toBeInTheDocument();
+    expect(within(steps.at(-2)!).getByTestId('lock-badge')).toBeInTheDocument();
     expect(cupsIn(document.body)).toEqual(['bronze']);
     expect(document.body.textContent).not.toMatch(BANNED);
   });

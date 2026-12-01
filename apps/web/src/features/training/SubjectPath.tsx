@@ -24,6 +24,7 @@ import { PathList, PathStep } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
 import { claimedTier, earnedTier, pendingTiers, tierProgress, titleCondition } from './mastery.ts';
 import { ChestReward, TitleReward, useCollect } from './MasteryViews.tsx';
+import { LOCKED_IMAGE_FILTER, LockBadge } from '../../shared/ui/game/LockBadge.tsx';
 import { TitlesDialog } from './TitlesDialog.tsx';
 
 /**
@@ -183,14 +184,19 @@ function ClassRewards({
             onClick={() => setOpen(true)}
             className="cartoon bg-surface-2 flex w-full items-center gap-3 p-4 text-left hover:brightness-110"
           >
-            <CharacterAvatar avatar={profile.avatar} frame={shown} size={104} />
+            <span className="relative flex shrink-0">
+              <span className="flex" style={nextTitle ? { filter: LOCKED_IMAGE_FILTER } : undefined}>
+                <CharacterAvatar avatar={profile.avatar} frame={shown} size={104} />
+              </span>
+              {nextTitle && <LockBadge />}
+            </span>
             <span className="flex min-w-0 flex-1 flex-col" aria-hidden="true">
               <span className="font-display text-xl tracking-wide">{title}</span>
               <span className="text-muted font-bold">
                 {nextTitle ? `${titleCondition(nextTitle.tier)} · ${nextTitle.done}/${nextTitle.total}` : 'Ton titre'}
               </span>
             </span>
-            <span aria-hidden="true" className="font-display text-muted text-3xl">
+            <span aria-hidden="true" className="font-display text-muted nudge-chevron text-3xl">
               ›
             </span>
           </button>

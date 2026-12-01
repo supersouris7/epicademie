@@ -233,3 +233,30 @@ html[data-typing] {
     background-position-x: var(--sprite-to);
   }
 }
+
+/* Chevron de la tuile « Prochain titre » : petit élan vers la droite toutes les ~4 s. */
+@keyframes nudge-chevron {
+  0%,
+  80%,
+  100% {
+    transform: translateX(0);
+  }
+  85% {
+    transform: translateX(5px);
+  }
+  90% {
+    transform: translateX(0);
+  }
+  95% {
+    transform: translateX(4px);
+  }
+}
+.nudge-chevron {
+  display: inline-block;
+  animation: nudge-chevron 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nudge-chevron {
+    animation: none;
+  }
+}

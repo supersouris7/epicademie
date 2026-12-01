@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { LockBadge } from '../../shared/ui/game/LockBadge.tsx';
 
 /** État d'une récompense en bas d'un parcours : pas encore gagnée, à récupérer d'un toucher, ou récupérée. */
 export type RewardState = 'locked' | 'ready' | 'claimed';
@@ -43,12 +44,17 @@ export function RewardTile({
   const body = (
     <>
       <motion.span
-        className="flex shrink-0 origin-bottom items-center justify-center"
+        className="relative flex shrink-0 origin-bottom items-center justify-center"
         data-testid={testId && `${testId}-icon`}
-        style={state === 'locked' ? { filter: 'grayscale(1) brightness(0.65)', opacity: 0.85 } : undefined}
         animate={state === 'ready' && !reduce ? SHAKE : undefined}
       >
-        {icon}
+        <span
+          className="flex"
+          style={state === 'locked' ? { filter: 'grayscale(1) brightness(0.6)', opacity: 0.85 } : undefined}
+        >
+          {icon}
+        </span>
+        {state === 'locked' && <LockBadge />}
       </motion.span>
       <span className="flex min-w-0 flex-1 flex-col text-left">
         <span className="font-display text-xl tracking-wide">{title}</span>
