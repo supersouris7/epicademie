@@ -19,7 +19,7 @@ import { EmperorScene, emperorDue } from '../boss/index.ts';
 import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { assetSrc } from '../../design/assets.ts';
 import { PathList, PathStep, RewardStep } from '../../shared/ui/Path.tsx';
-import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
+import { LOCKED_IMAGE_FILTER, LockBadge } from '../../shared/ui/game/LockBadge.tsx';
 import { MODE_MOODS, setupBubble } from '../../shared/lib/modes.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
@@ -237,11 +237,17 @@ function StoryPath({
         <div role="group" aria-label={`L’Empereur du Savoir : verrouillé, ${relicCount(rebuilt, relics.length)}`}>
           <RewardStep
             icon={
-              <span className="relative shrink-0">
-                {emperor && <img src={emperor} alt="" aria-hidden className="h-28 w-28 object-contain" />}
-                <span aria-hidden className="absolute -right-1 -bottom-1">
-                  <GameIcon id="icons-status-locked" size={36} />
-                </span>
+              <span className="relative inline-flex shrink-0">
+                {emperor && (
+                  <img
+                    src={emperor}
+                    alt=""
+                    aria-hidden
+                    className="h-28 w-28 object-contain"
+                    style={{ filter: LOCKED_IMAGE_FILTER }}
+                  />
+                )}
+                <LockBadge />
               </span>
             }
             title="L’Empereur du Savoir"

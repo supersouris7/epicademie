@@ -11,9 +11,8 @@ const MEDAL_ICONS: Record<Medal, string> = {
 };
 
 /**
- * Creux de la forme d'une médaille, enfoncé dans la tuile : l'emplacement d'une médaille pas encore
- * gagnée. Le masque reprend la silhouette de la médaille d'or ; l'ombre claire en bas et sombre en haut
- * donne le relief.
+ * Creux de la forme d'une médaille : l'emplacement d'une médaille pas encore gagnée. Le masque reprend
+ * la silhouette de la médaille d'or ; violet un peu plus foncé que la tuile, ombre légère.
  */
 function MedalHollow({ size, label }: { readonly size: number; readonly label: string }) {
   const shape = `url(${assetSrc(MEDAL_ICONS.or) ?? ''})`;
@@ -27,7 +26,7 @@ function MedalHollow({ size, label }: { readonly size: number; readonly label: s
       style={{
         width: size,
         height: size,
-        filter: 'drop-shadow(0 -2px 0 rgb(0 0 0 / 0.55)) drop-shadow(0 2px 0 rgb(255 255 255 / 0.18))',
+        filter: 'drop-shadow(0 1px 1px rgb(0 0 0 / 0.18))',
       }}
     >
       <span
@@ -35,8 +34,7 @@ function MedalHollow({ size, label }: { readonly size: number; readonly label: s
         style={{
           WebkitMask: `${shape} center / contain no-repeat`,
           mask: `${shape} center / contain no-repeat`,
-          background:
-            'radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--outline) 90%, transparent) 0%, color-mix(in srgb, var(--outline) 70%, var(--surface)) 60%, color-mix(in srgb, var(--outline) 40%, var(--surface)) 100%)',
+          background: 'color-mix(in srgb, var(--surface) 75%, black)',
         }}
       />
     </span>
