@@ -16,13 +16,11 @@ import {
 } from '@epicademie/shared';
 import { chestIcon } from '../../design/items.ts';
 import { useEntrance } from '../../shared/lib/entrance.ts';
-import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
-import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
 import { earnedTier, tierProgress, trophyName } from './mastery.ts';
@@ -42,7 +40,6 @@ export function SubjectPath({
   const grade = playedGrade(profile.grade);
   const { data: skills } = useSkills(profile.id);
   const { data: rewards = [] } = useMasteryRewards(profile.id);
-  const relicOf = useRelicProgress(profile);
   const states = new Map((skills ?? []).map((k) => [k.skillId, k]));
   return (
     <>
@@ -56,7 +53,6 @@ export function SubjectPath({
             grade={grade}
             states={states}
             rewards={rewards}
-            relic={s.available ? relicOf(s.id) : { won: 0, max: 0 }}
             onPick={onPick}
           />
         ))}
@@ -73,7 +69,6 @@ function SubjectStep({
   grade,
   states,
   rewards,
-  relic,
   onPick,
 }: {
   readonly subject: SubjectInfo;
@@ -81,7 +76,6 @@ function SubjectStep({
   readonly grade: Grade;
   readonly states: ReadonlyMap<string, SkillProgress>;
   readonly rewards: readonly MasteryReward[];
-  readonly relic: RelicProgress;
   readonly onPick: (subject: SubjectId, name: string, available: boolean) => void;
 }) {
   const enter = useEntrance();
@@ -106,7 +100,8 @@ function SubjectStep({
           className={`cartoon bevel cartoon-press gloss relative flex w-full items-center gap-3 p-3 text-left hover:brightness-110 ${s.available ? '' : 'opacity-60 grayscale'}`}
           style={{ backgroundColor: `var(--subject-${s.color})` }}
         >
-          <SubjectIcon subject={s.id} name={label} {...relic} size={64} />
+          {/* La coupe (trophée de la matière) à la place de la relique, réservée au Mode Histoire. */}
+          <Cup tier={trophy} size={64} />
           <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
             <span className="font-display text-toon text-2xl tracking-wide">{label}</span>
             {hasTrophy && (
@@ -119,16 +114,12 @@ function SubjectStep({
                   label={`Notions acquises en ${s.name}`}
                   size="sm"
                 />
-                <span
-                  id={`trophee-${s.id}`}
-                  className="font-display text-toon rounded-full bg-black/25 px-3 py-0.5 text-base"
-                >
+                <span id={`trophee-${s.id}`} className="sr-only">
                   {trophy ? trophyName(trophy) : 'Trophée : pas encore'}
                 </span>
               </>
             )}
           </span>
-          {hasTrophy && <Cup tier={trophy} size={56} />}
         </button>
         {!s.available && <SoonBadge />}
       </motion.div>
