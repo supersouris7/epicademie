@@ -19,7 +19,7 @@ import { BlinkText } from '../../shared/ui/game/BlinkText.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
-import { GradeTabs } from '../../shared/ui/GradeTabs.tsx';
+import { GradeStepper } from '../../shared/ui/GradeStepper.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { PremiumLock } from '../../shared/ui/game/PremiumLock.tsx';
@@ -95,7 +95,12 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
   const sorted = [...chapters.filter((c) => c.boss), ...chapters.filter((c) => !c.boss)];
 
   return (
-    <PageShell title="Mode Histoire" back="/jouer/boss">
+    <PageShell
+      title="Mode Histoire"
+      hideTitle
+      back="/jouer/boss"
+      actions={<GradeStepper grades={grades} value={grade} own={own} onChange={setGrade} />}
+    >
       {/* Équipement : la tête du héros et ses 3 emplacements ; dessous, la réserve (ce qui n'est pas équipé). */}
       <section
         aria-labelledby="equipement"
@@ -165,7 +170,6 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
         </div>
       </section>
 
-      <GradeTabs grades={grades} value={grade} own={own} onChange={setGrade} />
       <ul className="grid gap-4 lg:grid-cols-2">
         {sorted.map((c, i) => (
           <BossRow

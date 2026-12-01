@@ -6,7 +6,7 @@ import { useMasteryRewards, useSkills } from './api.ts';
 import { cupName, earnedTier, titleOf } from './mastery.ts';
 import { Cup, PathStep, PendingRewards, PlayerTitles } from './MasteryViews.tsx';
 import { SubjectRewards } from './SubjectRewards.tsx';
-import { GradeTabs } from '../../shared/ui/GradeTabs.tsx';
+import { GradeStepper } from '../../shared/ui/GradeStepper.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useGradeChoice } from '../../shared/lib/grades.ts';
 import { chapterProgress } from '../../shared/lib/progress.ts';
@@ -35,10 +35,14 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
   const target = subjectTarget(info.id, grade);
   const trophy = earnedTier(rewards, 'matiere', target);
   return (
-    <PageShell title={`Entraînement · ${subjectLabel(info.id, grade)}`} back="/jouer/entrainement">
+    <PageShell
+      title={`Entraînement · ${subjectLabel(info.id, grade)}`}
+      hideTitle
+      back="/jouer/entrainement"
+      actions={<GradeStepper grades={grades} value={grade} own={own} onChange={setGrade} />}
+    >
       <PendingRewards profileId={profile.id} />
       <PlayerTitles profile={profile} titles={trophy ? [titleOf(trophy, target)] : []} />
-      <GradeTabs grades={grades} value={grade} own={own} onChange={setGrade} />
       <p className="text-muted text-lg font-bold">Choisis un chapitre du programme de {gradeInfo(grade).name}.</p>
       {/* Chemin des chapitres, chacun avec sa coupe ; au bout, le grand coffre, le trophée et le titre. */}
       <ol aria-label="Chemin des chapitres" className="flex flex-col gap-4">

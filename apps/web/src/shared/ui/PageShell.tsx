@@ -7,6 +7,8 @@ import { GameBackdrop } from './game/GameBackdrop.tsx';
 
 interface PageShellProps {
   readonly title?: string;
+  /** Menus de modes : flèche de retour seule, le titre n’est lu que par les lecteurs d’écran. */
+  readonly hideTitle?: boolean;
   /** Route de retour ; absent = pas de bouton retour. */
   readonly back?: string;
   readonly actions?: ReactNode;
@@ -15,7 +17,7 @@ interface PageShellProps {
   readonly nav?: Profile;
 }
 
-export function PageShell({ title, back, actions, children, nav }: PageShellProps) {
+export function PageShell({ title, hideTitle = false, back, actions, children, nav }: PageShellProps) {
   const navigate = useNavigate();
   const hasHeader = title !== undefined || back !== undefined || actions !== undefined;
   return (
@@ -34,11 +36,17 @@ export function PageShell({ title, back, actions, children, nav }: PageShellProp
             />
           )}
           {title && (
-            <h1 className="font-display text-toon min-w-0 flex-1 text-3xl leading-tight tracking-wide sm:text-4xl">
+            <h1
+              className={
+                hideTitle
+                  ? 'sr-only'
+                  : 'font-display text-toon min-w-0 flex-1 text-3xl leading-tight tracking-wide sm:text-4xl'
+              }
+            >
               {title}
             </h1>
           )}
-          {!title && <div className="flex-1" />}
+          {(!title || hideTitle) && <div className="flex-1" />}
           {actions}
         </header>
       )}
