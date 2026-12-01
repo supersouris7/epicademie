@@ -9,16 +9,15 @@ import {
 } from '@epicademie/engine';
 import {
   AVAILABLE_HEROES,
-  CHEST_RARITIES,
   gradeInfo,
   GRADES,
-  MASTERY_KINDS,
   subjectLabel,
   SUBJECTS,
   subjectTarget,
   type Chest,
   type Grade,
   type MasteryClaim,
+  type MasteryCollect,
   type MasteryReward,
 } from '@epicademie/shared';
 import type { Executor, Tx } from '../../db/client.ts';
@@ -31,7 +30,7 @@ import { trainingRepo } from './training.repo.ts';
 
 /**
  * Attribution des paliers de chapitre, de matière et de classe (docs/adr/0050 et 0053). Le serveur est le seul à
- * attribuer : à la fin d'une partie, et en rattrapage (progression relue à la connexion).
+ * attribuer (fin de partie, rattrapage à la connexion) ; le joueur récupère d'un toucher (ticket 186).
  */
 
 interface Player {
@@ -83,45 +82,53 @@ function originOf({ kind, target }: MasteryReward): string {
 }
 
 /**
- * Attribue les paliers mérités : un coffre chacun, crédité sur-le-champ. À appeler dans une
- * transaction où le profil est verrouillé (deux demandes simultanées ne paient qu'une fois).
- * Renvoie les pièces et rubis distribués.
+ * Marque « gagnés, à récupérer » les paliers mérités : leur coffre est tiré maintenant, remis au toucher
+ * du joueur (`collectMastery`). À appeler dans une transaction où le profil est verrouillé (deux demandes
+ * simultanées n'inscrivent qu'une fois). Renvoie les paliers nouvellement gagnés.
  */
-export async function awardMastery(tx: Tx, random: Random, player: Player): Promise<{ coins: number; rubies: number }> {
-  const total = { coins: 0, rubies: 0 };
+export async function awardMastery(tx: Tx, random: Random, player: Player): Promise<MasteryReward[]> {
+  const won: MasteryReward[] = [];
   const profiles = profilesRepo(tx);
   for (const reward of await pending(tx, player)) {
     const owned = await profiles.heroes(player.id);
     const missing = AVAILABLE_HEROES.filter((h) => !owned.includes(h));
     const rolled = { ...masteryChest(reward.kind, reward.tier, random.float, missing), from: originOf(reward) };
-    // Inscrit avant d'être remis : un palier déjà pris ne donne rien.
-    if (!(await masteryRepo(tx).insert(player.id, reward, rolled))) continue;
-    const chest = await grantChest(tx, player.id, rolled);
-    await masteryRepo(tx).setChest(player.id, reward, chest);
-    total.coins += chest.coins;
-    total.rubies += chest.rubies;
+    // Inscrit une seule fois : un palier déjà pris ne donne rien.
+    if (await masteryRepo(tx).insert(player.id, reward, rolled)) won.push(reward);
   }
-  if (total.coins > 0 || total.rubies > 0) await profiles.credit(player.id, { xp: 0, ...total });
-  return total;
+  return won;
 }
 
-/** Du moins beau au plus beau : rareté, puis les grands coffres ; les méga coffres en dernier. */
-export const byBeauty = (chests: readonly Chest[]): Chest[] => {
-  const rank = (c: Chest) =>
-    CHEST_RARITIES.indexOf(c.rarity) * 2 + Number(c.grand === true) + Number(c.mega === true) * 100;
-  return chests.toSorted((a, b) => rank(a) - rank(b));
-};
-
-/** Paliers à annoncer au joueur (une seule fois), coffres dans l'ordre d'ouverture. */
-export async function takeMastery(tx: Tx, profileId: string, at: Date): Promise<MasteryClaim> {
-  const taken = await masteryRepo(tx).takeUnshown(profileId, at);
-  // Chapitres, matières puis classes, chacun du bronze au plus haut.
-  const kindRank = (r: MasteryReward) => MASTERY_KINDS.indexOf(r.kind);
-  const sorted = taken.toSorted((a, b) => kindRank(a) - kindRank(b) || tierRank(a.tier) - tierRank(b.tier));
-  return {
-    rewards: sorted.map(({ kind, target, tier }) => ({ kind, target, tier })),
-    chests: sorted.map((r) => r.chest),
-  };
+/**
+ * Récupère d'un toucher les coffres (remis et crédités) ou le titre gagnés d'une cible. Une seule fois :
+ * ce qui est déjà récupéré ne revient pas. Profil verrouillé pour que deux demandes ne créditent qu'une fois.
+ */
+export async function collectMastery(tx: Tx, profileId: string, c: MasteryCollect, at: Date): Promise<MasteryClaim> {
+  const profile = await profilesRepo(tx).findForUpdate(profileId);
+  if (!profile) return { rewards: [], chests: [] };
+  const byTier = <T extends MasteryReward>(list: readonly T[]) =>
+    list.toSorted((a, b) => tierRank(a.tier) - tierRank(b.tier));
+  if (c.what === 'title') {
+    const titles = byTier(await masteryRepo(tx).takeTitles(profileId, c.kind, c.target, at));
+    // Plusieurs titres d'un coup : seul le plus haut est annoncé.
+    return { rewards: titles.slice(-1), chests: [] };
+  }
+  const taken = byTier(await masteryRepo(tx).takeChests(profileId, c.kind, c.target, at));
+  const total = { coins: 0, rubies: 0 };
+  const chests: Chest[] = [];
+  for (const { chest: rolled, ...reward } of taken) {
+    // Un héros obtenu entre-temps devient un doublon.
+    const owned = await profilesRepo(tx).heroes(profileId);
+    const checked =
+      rolled.hero && owned.includes(rolled.hero.id) ? { ...rolled, hero: { ...rolled.hero, duplicate: true } } : rolled;
+    const chest = await grantChest(tx, profileId, checked);
+    await masteryRepo(tx).setChest(profileId, reward, chest);
+    total.coins += chest.coins;
+    total.rubies += chest.rubies;
+    chests.push(chest);
+  }
+  if (total.coins > 0 || total.rubies > 0) await profilesRepo(tx).credit(profileId, { xp: 0, ...total });
+  return { rewards: taken.map(({ kind, target, tier }) => ({ kind, target, tier })), chests };
 }
 
 /** Y a-t-il un rattrapage à faire ? Lecture seule, sans verrou (cas courant : non). */

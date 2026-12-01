@@ -1,4 +1,4 @@
-import { asc, eq, gte, and, inArray, sql } from 'drizzle-orm';
+import { asc, eq, gte, and, inArray, isNotNull, sql } from 'drizzle-orm';
 import { highestTier } from '@epicademie/engine';
 import {
   defaultHero,
@@ -70,13 +70,13 @@ export function profilesRepo(db: Executor) {
       return rows.map(toProfile);
     },
 
-    /** Palier du meilleur titre de classe de chaque profil qui en a un (contour de son avatar). */
+    /** Palier du meilleur titre de classe récupéré de chaque profil qui en a un (contour de son avatar). */
     async classTiers(ids: readonly string[]): Promise<Map<string, BossMedal>> {
       if (ids.length === 0) return new Map();
       const rows = await db
         .select({ profileId: classRewards.profileId, tier: classRewards.tier })
         .from(classRewards)
-        .where(inArray(classRewards.profileId, [...ids]));
+        .where(and(inArray(classRewards.profileId, [...ids]), isNotNull(classRewards.titleAt)));
       const tiers = new Map<string, BossMedal>();
       for (const { profileId, tier } of rows) {
         tiers.set(profileId, highestTier([tier, tiers.get(profileId) ?? null]) ?? tier);

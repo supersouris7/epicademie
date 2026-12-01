@@ -18,12 +18,17 @@ beforeEach(async () => {
 });
 
 const chest = { rarity: 'commun', items: {}, coins: 0, rubies: 0, hero: null };
-const win = (grade: '5e' | '4e', tier: 'bronze' | 'or') =>
-  t.database.db.insert(classRewards).values({ profileId, grade, tier, chest });
+const win = (grade: '5e' | '4e', tier: 'bronze' | 'or', titleAt: Date | null = new Date()) =>
+  t.database.db.insert(classRewards).values({ profileId, grade, tier, chest, titleAt });
 const listed = async () => (await t.http.inject('/api/v1/profiles')).json<Profile[]>()[0];
 
 describe('meilleur titre de classe d’un profil', () => {
   it('sans titre de classe : aucun palier', async () => {
+    expect(await listed()).not.toHaveProperty('classTier');
+  });
+
+  it('titre gagné mais pas encore récupéré : pas de contour', async () => {
+    await win('5e', 'bronze', null);
     expect(await listed()).not.toHaveProperty('classTier');
   });
 

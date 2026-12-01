@@ -92,7 +92,9 @@ function ChapterMedals({ profileId, grade }: { readonly profileId: string; reado
 
 /** Titres gagnés avec les matières (le plus haut palier de chacune). */
 function SubjectTitles({ profileId }: { readonly profileId: string }) {
-  const { data: rewards = [] } = useMasteryRewards(profileId);
+  const { data: all = [] } = useMasteryRewards(profileId);
+  // Un titre n'est à soi qu'une fois récupéré.
+  const rewards = all.filter((r) => !r.titlePending);
   const won = bestRewards(rewards, 'matiere');
   return (
     <>

@@ -236,7 +236,15 @@ describe('API profils', () => {
       const summary = (
         await lucky.http.inject({ method: 'POST', url: `/api/v1/sessions/${id}/finish` })
       ).json<SessionSummary>();
-      expect(summary.chest).toMatchObject({ rarity: 'legendaire', hero: null });
+      expect(summary.chest).toBeNull();
+      const collected = (
+        await lucky.http.inject({
+          method: 'POST',
+          url: `/api/v1/profiles/${p.id}/mastery-rewards/collect`,
+          payload: { what: 'chest', kind: 'chapitre', target: 'm5-calcul' },
+        })
+      ).json<{ chests: { rarity: string; hero: unknown }[] }>();
+      expect(collected.chests.at(-1)).toMatchObject({ rarity: 'legendaire', hero: null });
       expect((await lucky.http.inject(`/api/v1/profiles/${p.id}/heroes`)).json()).toEqual({ heroes: ['alex', 'lina'] });
     } finally {
       await lucky.close();

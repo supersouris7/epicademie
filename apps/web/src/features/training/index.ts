@@ -2,7 +2,6 @@
  * Fonctionnalité « training » : API publique (seul fichier importable hors de la fonctionnalité).
  */
 export * from './Chapters.tsx';
-export { PendingRewards } from './MasteryViews.tsx';
 export * from './mastery.ts';
 export * from './Notions.tsx';
 export * from './SubjectPath.tsx';

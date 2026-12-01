@@ -618,7 +618,8 @@ export const medalRewards = pgTable(
 
 /**
  * Paliers de chapitre et de matière gagnés (docs/adr/0050) : la clé primaire garantit un seul coffre
- * par palier. `shownAt` nul : coffre pas encore montré au joueur. Supprimée avec le profil.
+ * par palier. `shownAt` : ancienne annonce, plus lue. `collectedAt` nul : coffre gagné, à récupérer d'un
+ * toucher ; `titleAt` nul : titre gagné, à récupérer (ticket 186). Supprimée avec le profil.
  */
 export const masteryRewards = pgTable(
   'mastery_rewards',
@@ -634,6 +635,8 @@ export const masteryRewards = pgTable(
     chest: jsonb('chest').notNull(),
     obtainedAt: timestamp('obtained_at', { withTimezone: true }).notNull().defaultNow(),
     shownAt: timestamp('shown_at', { withTimezone: true }),
+    collectedAt: timestamp('collected_at', { withTimezone: true }),
+    titleAt: timestamp('title_at', { withTimezone: true }),
   },
   (t) => [primaryKey({ columns: [t.profileId, t.kind, t.target, t.tier] })],
 );
@@ -654,6 +657,8 @@ export const classRewards = pgTable(
     chest: jsonb('chest').notNull(),
     obtainedAt: timestamp('obtained_at', { withTimezone: true }).notNull().defaultNow(),
     shownAt: timestamp('shown_at', { withTimezone: true }),
+    collectedAt: timestamp('collected_at', { withTimezone: true }),
+    titleAt: timestamp('title_at', { withTimezone: true }),
   },
   (t) => [primaryKey({ columns: [t.profileId, t.grade, t.tier] })],
 );

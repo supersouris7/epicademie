@@ -157,10 +157,10 @@ export interface FakeApiOptions {
   readonly trophies?: readonly string[];
   /** Records des défis tenus par le serveur. */
   readonly defiRecords?: readonly DefiRecord[];
-  /** Paliers de chapitre et de matière déjà gagnés. */
-  readonly rewards?: readonly MasteryReward[];
-  /** Coffres mérités pas encore montrés (donnés une seule fois). */
-  readonly pending?: MasteryClaim;
+  /** Paliers déjà gagnés (par défaut : déjà récupérés ; `chestPending` / `titlePending` : à récupérer). */
+  readonly rewards?: readonly (MasteryReward & { chestPending?: boolean; titlePending?: boolean })[];
+  /** Ce que le toucher de récupération remet (une seule fois ; ensuite : rien). */
+  readonly collected?: MasteryClaim;
   /** La requête vient de l'opérateur de la page de pilotage (sinon l'administration répond 403). */
   readonly admin?: boolean;
   /** Rôle de cette personne (défaut : propriétaire, opérateur historique). */
@@ -730,17 +730,17 @@ function battleHandlers(ctx: {
 const progressHandlers = (options: FakeApiOptions): Partial<Record<keyof typeof api, Handler>> => ({
   listSkills: () => options.skills ?? [],
   defiRecords: () => options.defiRecords ?? [],
-  masteryRewards: () => [...(options.rewards ?? [])],
+  masteryRewards: () => (options.rewards ?? []).map((r) => ({ chestPending: false, titlePending: false, ...r })),
   ...dailyHandlers(options, '2026-11-30'),
 });
 
-/** Rattrapage du faux serveur : les coffres en attente ne sont donnés qu'une fois. */
+/** Récupération du faux serveur : ce qui est remis ne l'est qu'une fois. */
 function masteryHandlers(options: FakeApiOptions): Partial<Record<keyof typeof api, Handler>> {
-  let pending = options.pending;
+  let collected = options.collected;
   return {
-    claimMasteryRewards: () => {
-      const taken = pending ?? { rewards: [], chests: [] };
-      pending = undefined;
+    collectMasteryRewards: () => {
+      const taken = collected ?? { rewards: [], chests: [] };
+      collected = undefined;
       return taken;
     },
   };

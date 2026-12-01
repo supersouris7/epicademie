@@ -181,6 +181,45 @@ describe('migrations', () => {
     }
   });
 
+  it('récompenses à récupérer : paliers existants récupérés, nouveaux à récupérer ; retour arrière', async () => {
+    const dir = migrationsUpTo(46); // jusqu'à 0045
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('ffffffff-3333-4333-8333-ffffffffffff', 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 40)`);
+      await db.execute(sql`insert into mastery_rewards (profile_id, kind, target, tier, chest)
+        values ('ffffffff-3333-4333-8333-ffffffffffff', 'chapitre', 'm5-calcul', 'or', '{}')`);
+      await db.execute(sql`insert into class_rewards (profile_id, grade, tier, chest)
+        values ('ffffffff-3333-4333-8333-ffffffffffff', '5e', 'or', '{}')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      for (const table of ['mastery_rewards', 'class_rewards']) {
+        const [row] = rows(
+          await db.execute(
+            sql.raw(`select (collected_at = obtained_at) as c, (title_at = obtained_at) as t from ${table}`),
+          ),
+        );
+        expect(row).toEqual({ c: true, t: true });
+      }
+      await db.execute(sql`insert into mastery_rewards (profile_id, kind, target, tier, chest)
+        values ('ffffffff-3333-4333-8333-ffffffffffff', 'chapitre', 'm5-calcul', 'bronze', '{}')`);
+      expect(rows(await db.execute(sql`select collected_at from mastery_rewards where tier = 'bronze'`))).toEqual([
+        { collected_at: null },
+      ]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0046_recompenses_a_recuperer.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(sql`select collected_at from mastery_rewards`)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select tier from class_rewards`))).toEqual([{ tier: 'or' }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('élève autonome : depuis une base en 0015, comptes existants intacts (famille non autonome)', async () => {
     const dir = migrationsUpTo(16); // jusqu'à 0015
     try {

@@ -17,9 +17,10 @@ export const medalled = (count = DEFI_SKILLS.length, best = 3): SkillProgress[] 
     lastPracticed: null,
   }));
 
-/** Médailles affichées dans un élément, dans l'ordre : palier de l'image, « aucune » tant qu'elle n'est pas gagnée. */
+/** Médailles affichées dans un élément, dans l'ordre : palier de l'image, « aucune » (creux) tant qu'elle n'est pas gagnée. */
 export const medalsIn = (el: Element): string[] =>
-  [...el.querySelectorAll('img[src*="/rewards/medals/"]')].map((img) => {
-    const tier = /medals\/(\w+)\.(?:webp|svg)/.exec(img.getAttribute('src') ?? '')?.[1] ?? '';
+  [...el.querySelectorAll('img[src*="/rewards/medals/"], [data-testid="medal-hollow"]')].map((node) => {
+    if (node.tagName !== 'IMG') return 'aucune';
+    const tier = /medals\/(\w+)\.(?:webp|svg)/.exec(node.getAttribute('src') ?? '')?.[1] ?? '';
     return tier === 'none' ? 'aucune' : tier;
   });

@@ -1,31 +1,29 @@
 import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { chaptersOf } from '@epicademie/content';
-import { acquired, classTitle, ECONOMY, nextTier } from '@epicademie/engine';
+import { acquired, classTitle, highestTier, nextTier } from '@epicademie/engine';
 import {
   playedGrade,
   SUBJECTS,
   subjectLabel,
   subjectTarget,
   type Grade,
-  type MasteryReward,
+  type MasteryState,
   type Profile,
   type SkillProgress,
   type SubjectId,
   type SubjectInfo,
 } from '@epicademie/shared';
-import { chestIcon } from '../../design/items.ts';
 import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
-import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
-import { PathList, PathStep, RewardStep } from '../../shared/ui/Path.tsx';
+import { PathList, PathStep } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
-import { earnedTier, tierProgress, titleCondition } from './mastery.ts';
-import { PendingRewards } from './MasteryViews.tsx';
+import { claimedTier, earnedTier, pendingTiers, tierProgress, titleCondition } from './mastery.ts';
+import { ChestReward, TitleReward, useCollect } from './MasteryViews.tsx';
 import { TitlesDialog } from './TitlesDialog.tsx';
 
 /**
@@ -46,7 +44,6 @@ export function SubjectPath({
   const states = new Map((skills ?? []).map((k) => [k.skillId, k]));
   return (
     <>
-      <PendingRewards profileId={profile.id} />
       <PathList label="Chemin des matières">
         {SUBJECTS.map((s) => (
           <SubjectStep
@@ -123,7 +120,7 @@ function SubjectStep({
   );
 }
 
-/** Bas du chemin des matières : méga coffre du prochain palier, puis la tuile du titre de classe. */
+/** Bas du chemin des matières : méga coffre, puis le titre de la classe (à récupérer, sinon prochain titre). */
 function ClassRewards({
   profile,
   grade,
@@ -131,18 +128,21 @@ function ClassRewards({
 }: {
   readonly profile: Profile;
   readonly grade: Grade;
-  readonly rewards: readonly MasteryReward[];
+  readonly rewards: readonly MasteryState[];
 }) {
+  const { collect, view } = useCollect(profile);
   const [open, setOpen] = useState(false);
   const tile = useRef<HTMLButtonElement>(null);
   const trophies = SUBJECTS.filter((s) => s.available && chaptersOf(s.id, grade).length > 0).map((s) =>
     earnedTier(rewards, 'matiere', subjectTarget(s.id, grade)),
   );
-  const tier = earnedTier(rewards, 'classe', grade);
-  const next = nextTier(tier, trophies);
-  const rarity = ECONOMY.masteryChest.classe[next?.tier ?? 'diamant'].rarity;
-  const shown = next?.tier ?? 'diamant';
-  const title = next ? `Prochain titre : ${classTitle(next.tier, grade)}` : classTitle('diamant', grade);
+  const next = nextTier(earnedTier(rewards, 'classe', grade), trophies);
+  // Un titre n'est « gagné » pour « Mes titres » qu'une fois récupéré.
+  const tier = claimedTier(rewards, 'classe', grade);
+  const nextTitle = nextTier(tier, trophies);
+  const toCollect = highestTier(pendingTiers(rewards, 'classe', grade, 'title')) !== null;
+  const shown = nextTitle?.tier ?? 'diamant';
+  const title = nextTitle ? `Prochain titre : ${classTitle(nextTitle.tier, grade)}` : classTitle('diamant', grade);
   const close = () => {
     setOpen(false);
     tile.current?.focus();
@@ -150,35 +150,61 @@ function ClassRewards({
   return (
     <>
       <PathStep>
-        <RewardStep
-          icon={<GameIcon id={chestIcon(rarity, next === null)} size={96} />}
-          title={next ? `Méga ${MEDAL_CHESTS[next.tier].toLowerCase()}` : 'Tous les méga coffres sont à toi !'}
-          detail={next ? `Matières : ${tierProgress(next)}` : undefined}
+        <ChestReward
+          rewards={rewards}
+          kind="classe"
+          target={grade}
+          next={next}
+          name={(tier) => `Méga ${MEDAL_CHESTS[tier].toLowerCase()}`}
+          progress={(n) => `Matières : ${tierProgress(n)}`}
+          allDone="Tous les méga coffres sont à toi !"
+          iconSize={96}
+          onCollect={collect}
         />
       </PathStep>
       <PathStep last>
-        <button
-          ref={tile}
-          type="button"
-          aria-haspopup="dialog"
-          aria-label={`${title}. Voir tous les titres`}
-          onClick={() => setOpen(true)}
-          className="cartoon bg-surface-2 flex w-full items-center gap-3 p-4 text-left hover:brightness-110"
-        >
-          <CharacterAvatar avatar={profile.avatar} frame={shown} size={104} />
-          <span className="flex min-w-0 flex-1 flex-col" aria-hidden="true">
-            <span className="font-display text-xl tracking-wide">{title}</span>
-            <span className="text-muted font-bold">
-              {next ? `${titleCondition(next.tier)} · ${next.done}/${next.total}` : 'Ton titre'}
+        {toCollect ? (
+          <TitleReward
+            rewards={rewards}
+            kind="classe"
+            target={grade}
+            next={next}
+            title={(t) => classTitle(t, grade)}
+            art={(t) => <CharacterAvatar avatar={profile.avatar} frame={t} size={96} />}
+            lockedDetail=""
+            onCollect={collect}
+          />
+        ) : (
+          <button
+            ref={tile}
+            type="button"
+            aria-haspopup="dialog"
+            aria-label={`${title}. Voir tous les titres`}
+            onClick={() => setOpen(true)}
+            className="cartoon bg-surface-2 flex w-full items-center gap-3 p-4 text-left hover:brightness-110"
+          >
+            <CharacterAvatar avatar={profile.avatar} frame={shown} size={104} />
+            <span className="flex min-w-0 flex-1 flex-col" aria-hidden="true">
+              <span className="font-display text-xl tracking-wide">{title}</span>
+              <span className="text-muted font-bold">
+                {nextTitle ? `${titleCondition(nextTitle.tier)} · ${nextTitle.done}/${nextTitle.total}` : 'Ton titre'}
+              </span>
             </span>
-          </span>
-          <span aria-hidden="true" className="font-display text-muted text-3xl">
-            ›
-          </span>
-        </button>
+            <span aria-hidden="true" className="font-display text-muted text-3xl">
+              ›
+            </span>
+          </button>
+        )}
+        {view}
       </PathStep>
       {open && (
-        <TitlesDialog avatar={profile.avatar} grade={grade} best={tier} next={next?.tier ?? null} onClose={close} />
+        <TitlesDialog
+          avatar={profile.avatar}
+          grade={grade}
+          best={tier}
+          next={nextTitle?.tier ?? null}
+          onClose={close}
+        />
       )}
     </>
   );

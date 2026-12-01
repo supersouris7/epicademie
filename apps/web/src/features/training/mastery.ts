@@ -7,6 +7,7 @@ import {
   type Grade,
   type MasteryKind,
   type MasteryReward,
+  type MasteryState,
   type SubjectId,
 } from '@epicademie/shared';
 
@@ -14,6 +15,21 @@ import {
 
 /** « Médaille de bronze », « Médaille d’or ». */
 export const medalName = (tier: BossMedal) => `Médaille ${tier === 'argent' || tier === 'or' ? 'd’' : 'de '}${tier}`;
+/** Paliers d'une cible dont le coffre ou le titre est gagné et pas encore récupéré. */
+export const pendingTiers = (
+  rewards: readonly MasteryState[],
+  kind: MasteryKind,
+  target: string,
+  what: 'chest' | 'title',
+): BossMedal[] =>
+  rewards
+    .filter((r) => r.kind === kind && r.target === target && (what === 'chest' ? r.chestPending : r.titlePending))
+    .map((r) => r.tier);
+
+/** Plus haut titre déjà récupéré d'une matière ou d'une classe. */
+export const claimedTier = (rewards: readonly MasteryState[], kind: MasteryKind, target: string): BossMedal | null =>
+  highestTier(rewards.filter((r) => r.kind === kind && r.target === target && !r.titlePending).map((r) => r.tier));
+
 /** « 4/6 en bronze ». */
 export const tierProgress = (p: { readonly done: number; readonly total: number; readonly tier: BossMedal }) =>
   `${p.done}/${p.total} en ${MEDAL_LABELS[p.tier].toLowerCase()}`;

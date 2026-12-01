@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { chaptersOf, getChapter } from '@epicademie/content';
-import { SUBJECTS, type Chest, type MasteryClaim, type MasteryReward, type SkillProgress } from '@epicademie/shared';
+import { SUBJECTS, type Chest, type MasteryReward, type SkillProgress } from '@epicademie/shared';
 import { cupsIn } from '../../testing/cups.ts';
 import { medalsIn } from '../../testing/medals.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
@@ -26,83 +26,96 @@ const best = (skillId: string, value: number): SkillProgress => ({
 });
 const bronze: MasteryReward = { kind: 'chapitre', target: 'm5-calcul', tier: 'bronze' };
 
+const chest = (medal: 'bronze' | 'argent', from = calcul.title): Chest => ({
+  rarity: 'commun',
+  medal,
+  grand: false,
+  from,
+  items: {},
+  coins: 40,
+  rubies: 0,
+  hero: null,
+});
+
 describe('chemin d’un chapitre', () => {
-  it('notions avec médaille, puis le coffre du prochain palier, puis la médaille du chapitre', async () => {
+  it('notions avec médaille ou creux, puis seulement le coffre du prochain palier (grisé)', async () => {
     const [first] = calcul.skills;
     renderApp(CHAPTER, { skills: [best(first!.id, 5)], rewards: [bronze] });
     const path = await screen.findByRole('list', { name: 'Chemin des notions' });
     expect(await within(path).findByText(`1/${calcul.skills.length} en argent`)).toBeInTheDocument();
     const steps = within(path).getAllByRole('listitem');
-    expect(steps).toHaveLength(calcul.skills.length + 2);
-    expect(steps.at(-2)).toHaveTextContent('Coffre d’argent');
-    expect(steps.at(-1)).toHaveTextContent('Médaille de bronze');
-    expect(medalsIn(steps.at(-1)!)).toEqual(['bronze']);
+    // Plus de tuile « Médaille du chapitre » : les notions, puis le coffre.
+    expect(steps).toHaveLength(calcul.skills.length + 1);
+    expect(steps.at(-1)).toHaveTextContent('Coffre d’argent');
+    expect(within(steps.at(-1)!).getByTestId('chest-reward')).toHaveAttribute('data-state', 'locked');
+    expect(path).not.toHaveTextContent('Médaille du chapitre');
+    expect(medalsIn(steps.at(-1)!)).toEqual([]);
     expect(cupsIn(document.body)).toEqual([]);
     expect(document.body.textContent).not.toMatch(BANNED);
   });
 
-  it('sans palier : coffre de bronze et médaille du chapitre pas encore gagnée', async () => {
+  it('notion sans médaille : un creux enfoncé de la forme de la médaille', async () => {
     renderApp(CHAPTER);
     const path = await screen.findByRole('list', { name: 'Chemin des notions' });
     expect(await within(path).findByText(`0/${calcul.skills.length} en bronze`)).toBeInTheDocument();
     expect(path).toHaveTextContent('Coffre de bronze');
-    // Pas encore gagnée : l'emplacement de médaille gris, rien d'autre.
-    const last = within(path).getAllByRole('listitem').at(-1)!;
-    expect(last).toHaveTextContent('Médaille du chapitre');
-    expect(last).toHaveTextContent('Pas encore gagnée');
-    expect(medalsIn(last)).toEqual(['aucune']);
-    expect(last.querySelectorAll('img')).toHaveLength(1);
-    expect(cupsIn(document.body)).toEqual([]);
+    const medals = medalsIn(path);
+    expect(medals).toHaveLength(calcul.skills.length);
+    expect(medals.every((m) => m === 'aucune')).toBe(true);
+    expect(within(path).getAllByTestId('medal-hollow')[0]).toHaveAccessibleName('Pas encore de médaille');
   });
 
-  it('rattrapage : les coffres en attente s’ouvrent à la suite sur le même écran', async () => {
-    const chest = (medal: 'bronze' | 'argent'): Chest => ({
-      rarity: 'commun',
-      medal,
-      grand: false,
-      from: calcul.title,
-      items: {},
-      coins: 40,
-      rubies: 0,
-      hero: null,
-    });
-    const pending: MasteryClaim = {
-      rewards: [bronze, { ...bronze, tier: 'argent' }],
+  it('coffre gagné : à récupérer d’un toucher, il s’ouvre puis passe à « Récupéré »', async () => {
+    const collected = {
+      rewards: [bronze, { ...bronze, tier: 'argent' as const }],
       chests: [chest('bronze'), chest('argent')],
     };
-    const { user, server } = renderApp(CHAPTER, { pending });
+    const { user, server } = renderApp(CHAPTER, {
+      rewards: [
+        { ...bronze, chestPending: true },
+        { ...bronze, tier: 'argent', chestPending: true },
+      ],
+      collected,
+    });
+    const tile = await screen.findByRole('button', { name: /Touche pour récupérer/ });
+    expect(tile).toHaveAttribute('data-state', 'ready');
+    expect(tile).toHaveTextContent('Touche pour récupérer (2 coffres)');
+    // La récupération ne se fait qu'au toucher : rien n'est demandé avant.
+    expect(server.calls.filter((c) => c.path.endsWith('/mastery-rewards/collect'))).toHaveLength(0);
+    await user.click(tile);
     for (const name of ['bronze', 'd’argent']) {
       await user.click(await screen.findByRole('button', { name: 'Ouvrir le coffre' }));
       expect(screen.getByRole('dialog', { name: new RegExp(name) })).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Continuer' }));
     }
-    const news = screen.getByRole('list', { name: 'Médailles et titres gagnés' });
-    expect(news).toHaveTextContent('Médaille d’argent : Calcul mental');
-    expect(medalsIn(news)).toEqual(['argent']);
-    await user.click(screen.getByRole('button', { name: 'Ranger mes récompenses' }));
-    expect(screen.queryByRole('region', { name: 'Récompenses gagnées' })).not.toBeInTheDocument();
-    expect(server.calls.filter((c) => c.path.endsWith('/mastery-rewards/claim'))).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Récupéré' }));
+    expect(screen.queryByRole('region', { name: 'Coffres récupérés' })).not.toBeInTheDocument();
+    const calls = server.calls.filter((c) => c.path.endsWith('/mastery-rewards/collect'));
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.body).toEqual({ what: 'chest', kind: 'chapitre', target: 'm5-calcul' });
   });
 });
 
 describe('chemin d’une matière', () => {
   const chapters = chaptersOf('maths', '5e');
 
-  it('chapitres avec leur médaille, puis grand coffre et titre', async () => {
+  it('chapitres avec leur médaille ou son creux, puis grand coffre et titre grisés', async () => {
     renderApp('/jouer/entrainement/maths', { rewards: [bronze] });
     const path = await screen.findByRole('list', { name: 'Chemin des chapitres' });
     expect(await within(path).findByText(/Médaille de bronze/)).toBeInTheDocument();
     expect(path).toHaveTextContent(`Chapitres : 1/${chapters.length} en bronze`);
     const steps = within(path).getAllByRole('listitem');
-    expect(steps.slice(-2).map((s) => s.textContent)).toEqual([
-      expect.stringContaining('Grand coffre de bronze'),
-      expect.stringContaining('Titre de la matière'),
-    ]);
+    expect(steps.at(-2)).toHaveTextContent('Grand coffre de bronze');
+    expect(steps.at(-1)).toHaveTextContent('Espoir en Maths · 5e');
     expect(path).not.toHaveTextContent('Trophée de la matière');
     expect(screen.queryByRole('region', { name: 'Mon titre' })).not.toBeInTheDocument();
-    // Une médaille par chapitre, seule la première gagnée ; le titre de la matière a sa coupe, en gris.
+    // Une médaille par chapitre, seule la première gagnée ; les autres, un creux.
     expect(medalsIn(path)).toEqual(['bronze', ...Array<string>(chapters.length - 1).fill('aucune')]);
-    expect(within(steps.at(-1)!).getByTestId('subject-cup')).toHaveClass('grayscale');
+    expect(within(steps.at(-2)!).getByTestId('chest-reward')).toHaveAttribute('data-state', 'locked');
+    expect(within(steps.at(-1)!).getByTestId('title-reward')).toHaveAttribute('data-state', 'locked');
+    expect(within(steps.at(-1)!).getByTestId('title-reward-icon')).toHaveStyle({
+      filter: 'grayscale(1) brightness(0.65)',
+    });
     expect(cupsIn(document.body)).toEqual(['bronze']);
     expect(document.body.textContent).not.toMatch(BANNED);
   });
@@ -128,7 +141,7 @@ describe('chemin d’une matière', () => {
     const [chestStep, titleStep] = within(path).getAllByRole('listitem').slice(-2);
     expect(chestStep).toHaveTextContent('Grand coffre de diamant');
     expect(titleStep).toHaveTextContent('Virtuose en Maths · 5e');
-    expect(within(titleStep!).getByTestId('subject-cup')).not.toHaveClass('grayscale');
+    expect(within(titleStep!).getByTestId('title-reward')).toHaveAttribute('data-state', 'claimed');
   });
 });
 
@@ -214,7 +227,7 @@ describe('chemin des matières', () => {
     expect(path.querySelector('img[data-frame="diamant"]')).not.toBeNull();
   });
 
-  it('rattrapage : le méga coffre s’ouvre sur le parcours et annonce le titre', async () => {
+  it('méga coffre à récupérer : il s’ouvre au toucher', async () => {
     const reward: MasteryReward = { kind: 'classe', target: '5e', tier: 'bronze' };
     const mega: Chest = {
       rarity: 'epique',
@@ -227,14 +240,54 @@ describe('chemin des matières', () => {
       rubies: 3,
       hero: null,
     };
-    const { user } = renderApp('/jouer/entrainement', { pending: { rewards: [reward], chests: [mega] } });
+    const { user } = renderApp('/jouer/entrainement', {
+      rewards: [{ ...reward, chestPending: true, titlePending: true }],
+      collected: { rewards: [reward], chests: [mega] },
+    });
+    await user.click(await screen.findByRole('button', { name: /Méga coffre de bronze/ }));
     await user.click(await screen.findByRole('button', { name: 'Ouvrir le coffre' }));
     expect(screen.getByRole('dialog', { name: 'Méga coffre de bronze' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Continuer' }));
-    const news = screen.getByRole('list', { name: 'Médailles et titres gagnés' });
-    expect(news).toHaveTextContent('Nouveau titre : Coach de 5e');
-    // L'avatar du joueur dans le nouveau contour, pas d'emblème.
-    await waitFor(() => expect(news.querySelector('img[data-frame="bronze"]')).not.toBeNull());
+  });
+
+  it('titre de classe à récupérer : fête avec l’avatar dans son contour, accord au féminin', async () => {
+    const reward: MasteryReward = { kind: 'classe', target: '5e', tier: 'bronze' };
+    const { user, server } = renderApp('/jouer/entrainement', {
+      rewards: [{ ...reward, titlePending: true }],
+      collected: { rewards: [reward], chests: [] },
+    });
+    const tile = await screen.findByRole('button', { name: /Touche pour récupérer ton titre/ });
+    expect(tile).toHaveAttribute('data-state', 'ready');
+    expect(tile).toHaveTextContent('Touche pour récupérer ton titre');
+    // Titre à récupérer : la tuile « Prochain titre » de « Mes titres » laisse la place.
+    expect(screen.queryByText(/Prochain titre/)).not.toBeInTheDocument();
+    await user.click(tile);
+    const celebration = await screen.findByRole('dialog', { name: 'Félicitations' });
+    expect(celebration).toHaveTextContent('Félicitations !');
+    expect(celebration).toHaveTextContent(/Tu es deven(?:u|ue) Coach de 5e/);
+    expect(within(celebration).getByTestId('celebration-art').querySelector('[data-frame="bronze"]')).not.toBeNull();
+    expect(server.calls.filter((c) => c.path.endsWith('/mastery-rewards/collect'))).toHaveLength(1);
+    await user.click(within(celebration).getByRole('button', { name: 'Super !' }));
+    expect(screen.queryByRole('dialog', { name: 'Félicitations' })).not.toBeInTheDocument();
+  });
+});
+
+describe('titre de matière à récupérer', () => {
+  it('la coupe s’ouvre en grand avec les confettis, le titre accordé', async () => {
+    const reward: MasteryReward = { kind: 'matiere', target: 'maths:5e', tier: 'or' };
+    const { user } = renderApp('/jouer/entrainement/maths', {
+      rewards: [{ ...reward, titlePending: true }],
+      collected: { rewards: [reward], chests: [] },
+    });
+    const tile = await screen.findByRole('button', { name: /Touche pour récupérer ton titre/ });
+    expect(tile).toHaveAttribute('data-state', 'ready');
+    await user.click(tile);
+    const celebration = await screen.findByRole('dialog', { name: 'Félicitations' });
+    expect(celebration).toHaveTextContent(/Tu es deven(?:u|ue) Virtuose en Maths · 5e/);
+    expect(cupsIn(celebration)).toEqual(['or']);
+    // Confettis : pluie décorative, masquée aux lecteurs d'écran.
+    expect(document.querySelector('.pointer-events-none.fixed[aria-hidden]')).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Super !' }));
+    expect(screen.queryByRole('dialog', { name: 'Félicitations' })).not.toBeInTheDocument();
   });
 });
 
