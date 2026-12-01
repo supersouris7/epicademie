@@ -23,23 +23,22 @@ const hud = (kind: DefiId, streak: number) => (
 );
 
 describe('feu des défis', () => {
-  it.each(['chrono', 'survie'] as const)('%s : le score s’enflamme à ×3, rien avant', (kind) => {
+  it.each([
+    ['chrono', 'progressbar', 'Temps restant'],
+    ['survie', 'img', /cœurs sur/],
+  ] as const)('%s : le feu est dans la barre à ×2 (braises) puis ×3, rien avant', (kind, role, name) => {
     const { rerender } = render(hud(kind, 1));
     expect(screen.queryByTestId('bar-fire')).toBeNull();
     rerender(hud(kind, 2));
     expect(screen.getByTestId('bar-fire')).toHaveAttribute('data-level', 'embers');
     rerender(hud(kind, 3));
     expect(screen.getByTestId('bar-fire')).toHaveAttribute('data-level', 'flames');
-    // Un seul feu, dans le bloc du score.
+    // Un seul feu, dans le bloc de la barre et plus derrière le score.
     expect(screen.getAllByTestId('bar-fire')).toHaveLength(1);
-    expect(screen.getByTestId('bar-fire').parentElement).toContainElement(screen.getByLabelText('120 points'));
+    const bar = screen.getByRole(role, { name });
+    expect(bar.parentElement).toContainElement(screen.getByTestId('bar-fire'));
+    expect(screen.getByLabelText('120 points').parentElement).not.toContainElement(screen.getByTestId('bar-fire'));
     rerender(hud(kind, 0));
     expect(screen.getByTestId('bar-fire')).toHaveAttribute('data-level', 'out');
-  });
-
-  it('Contre-la-montre : jamais de feu sur la barre de temps', () => {
-    render(hud('chrono', 12));
-    const time = screen.getByRole('progressbar', { name: 'Temps restant' });
-    expect(time.parentElement!.querySelector('[data-testid="bar-fire"]')).toBeNull();
   });
 });

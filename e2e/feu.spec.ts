@@ -92,7 +92,7 @@ async function startDefi(page: Page, defi: 'chrono' | 'survie') {
   };
 }
 
-test('Défis : le score prend feu au combo ×3, jamais la barre de temps', async ({ page }, info) => {
+test('Défis : la barre du défi prend feu avec la série', async ({ page }, info) => {
   test.setTimeout(120_000);
   await newPlayer(page, 'Brasier');
   await mockMedals(page);
@@ -122,7 +122,7 @@ test('Défis : le score prend feu au combo ×3, jamais la barre de temps', async
   await expectBarFire(page, 'flames');
   await capture(page, info, 'chrono-3-feu');
   const time = page.getByRole('progressbar', { name: 'Temps restant' });
-  await expect(time.locator('..').getByTestId('bar-fire')).toHaveCount(0);
+  await expect(time.locator('..').getByTestId('bar-fire')).toHaveCount(1);
 
   // Animations réduites : image figée.
   await page.emulateMedia({ reducedMotion: 'reduce' });

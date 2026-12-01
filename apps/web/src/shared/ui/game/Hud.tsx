@@ -85,15 +85,13 @@ const BAR_SHAPES = {
 
 /**
  * Feu dans la partie pleine d'une barre : il part du même bord que le remplissage et reste dans la bordure.
- * Jamais sur la jauge de temps.
  */
 function FillFire(p: {
   readonly side: 'left' | 'right';
-  readonly kind: string;
   readonly pct: number;
   readonly level: FireLevel | null | undefined;
 }) {
-  const level = p.kind !== 'time' && p.pct > 0 ? (p.level ?? null) : null;
+  const level = p.pct > 0 ? (p.level ?? null) : null;
   return (
     <BarFire
       level={level}
@@ -111,7 +109,7 @@ function FillFire(p: {
  * `kind="time"` : jauge de temps (bleue), rouge et pulsante quand `alert` ; `hit` rejoue la traînée.
  * Barre de temps en alerte : un symbole se pose sur son bout vide (jamais de texte dans les barres).
  * Dernière vie : pas de symbole, c'est le portrait qui alerte (`HudPortrait danger`).
- * `fire` : feu dans la partie pleine (série en cours), jamais sur la jauge de temps.
+ * `fire` : feu dans la partie pleine (série en cours) ; seuls les Défis en mettent sur la jauge de temps.
  */
 export function HudBar({
   side,
@@ -177,7 +175,7 @@ export function HudBar({
           ))}
         </div>
       </div>
-      <FillFire side={side} kind={kind} pct={pct} level={fire} />
+      <FillFire side={side} pct={pct} level={fire} />
       {low && kind === 'time' && (
         <AlertSymbol
           className={`pointer-events-none absolute top-1/2 -translate-y-1/2 ${side === 'left' ? 'left-0' : 'right-0'}`}
