@@ -2,14 +2,13 @@ import { useState } from 'react';
 import type { Daily } from '@epicademie/shared';
 import { ChestReveal } from '../../shared/ui/game/ChestReveal.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
-import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { useOpenDailyChest } from './api.ts';
 import { Missions } from './Missions.tsx';
 
 /**
  * Encadré des missions du jour : le titre, la liste,
- * puis le bouton du coffre quand il est gagné ; une fois le coffre ouvert (animation plein écran), un simple
- * « Complété » : pas de récapitulatif des gains dans l'encadré. Il occupe la hauteur restante de la colonne.
+ * puis le bouton du coffre quand il est gagné ; une fois le coffre ouvert (animation plein écran), plus rien
+ * de plus dans l'encadré. Il occupe la hauteur restante de la colonne.
  */
 export function DailyQuests({ profileId, daily }: { readonly profileId: string; readonly daily: Daily }) {
   const open = useOpenDailyChest(profileId);
@@ -30,12 +29,6 @@ export function DailyQuests({ profileId, daily }: { readonly profileId: string; 
         </GameButton>
       )}
       {open.data && !seen && <ChestReveal chest={open.data.chest} onDone={() => setSeen(true)} />}
-      {completed && (
-        <p className="font-display text-toon text-success flex items-center justify-center gap-2 text-2xl tracking-wide">
-          <GameIcon id="icons-navigation-check" size={28} />
-          Complété
-        </p>
-      )}
     </section>
   );
 }
