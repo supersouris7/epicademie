@@ -6,30 +6,30 @@ import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { bossesKey, masteryKey, useMasteryClaim } from './api.ts';
 import { bestRewards, medalName, targetName, titleName } from './mastery.ts';
-import { TitleIcon } from './TitleArt.tsx';
+import { ClassFrame } from './TitleArt.tsx';
 
 /** Affichage des paliers : étapes du chemin, annonce des gains, titres sous le pseudo. */
 
 export { PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 
-/** Ce que les coffres ouverts apportent : médailles de chapitre et titres, chacun avec son image. */
+/** Ce que les coffres ouverts apportent : médailles de chapitre et titres (contour pour une classe). */
 export function RewardNews({ rewards }: { readonly rewards: readonly MasteryReward[] }) {
-  const newTitle = (r: MasteryReward) => ({ text: `Nouveau titre : ${titleName(r)}`, title: r });
-  const lines: readonly { readonly text: string; readonly medal?: BossMedal; readonly title?: MasteryReward }[] = [
+  const newTitle = (r: MasteryReward) => ({ text: `Nouveau titre : ${titleName(r)}` });
+  const lines: readonly { readonly text: string; readonly medal?: BossMedal; readonly frame?: BossMedal }[] = [
     ...bestRewards(rewards, 'chapitre').map((r) => ({
       text: `${medalName(r.tier)} : ${targetName(r)}`,
       medal: r.tier,
     })),
     ...bestRewards(rewards, 'matiere').map(newTitle),
-    ...bestRewards(rewards, 'classe').map(newTitle),
+    ...bestRewards(rewards, 'classe').map((r) => ({ ...newTitle(r), frame: r.tier })),
   ];
   if (lines.length === 0) return null;
   return (
     <ul aria-label="Médailles et titres gagnés" className="cartoon bg-surface flex flex-col gap-1 p-3 text-center">
-      {lines.map(({ text, medal, title }) => (
+      {lines.map(({ text, medal, frame }) => (
         <li key={text} className="font-display flex items-center justify-center gap-2 text-xl tracking-wide">
           {medal && <MedalBadge medal={medal} size={48} label="" />}
-          {title && <TitleIcon reward={title} size={48} />}
+          {frame && <ClassFrame tier={frame} size={64} />}
           <span className="min-w-0">{text}</span>
         </li>
       ))}

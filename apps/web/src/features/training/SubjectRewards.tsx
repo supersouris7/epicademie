@@ -2,14 +2,13 @@ import { ECONOMY, nextTier } from '@epicademie/engine';
 import { subjectTarget, type Grade, type MasteryReward, type SubjectId } from '@epicademie/shared';
 import type { Chapter } from '@epicademie/content';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
-import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
 import { chestIcon } from '../../design/items.ts';
 import { earnedTier, tierProgress, titleOf } from './mastery.ts';
 import { PathStep, RewardStep } from './MasteryViews.tsx';
-import { Insignia } from './TitleArt.tsx';
+import { SubjectCup } from './TitleArt.tsx';
 
-/** Bas du chemin des chapitres : grand coffre et titre de la matière (le palier de la matière reste calculé). */
+/** Bas du chemin des chapitres : grand coffre, puis coupe et titre de la matière. */
 export function SubjectRewards({
   subject,
   grade,
@@ -40,11 +39,10 @@ export function SubjectRewards({
       <PathStep last>
         <RewardStep
           icon={
-            trophy ? (
-              <Insignia reward={{ kind: 'matiere', target, tier: trophy }} size={64} />
-            ) : (
-              <MedalBadge medal="aucune" size={64} label="" />
-            )
+            // Coupe du titre de la matière ; en gris, celle du premier palier tant qu'il n'est pas gagné.
+            <span className={trophy ? 'flex' : 'flex opacity-60 grayscale'} data-testid="subject-cup">
+              <SubjectCup tier={trophy ?? 'bronze'} size={80} />
+            </span>
           }
           title={trophy ? titleOf(trophy, target) : 'Titre de la matière'}
           detail={trophy ? 'Ton titre' : 'Pas encore gagné'}

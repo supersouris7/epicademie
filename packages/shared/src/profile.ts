@@ -45,6 +45,9 @@ export const BirthDateSchema = z
     return !Number.isNaN(Date.parse(d)) && y >= now - 100 && y <= now - 3;
   }, 'Date de naissance invalide');
 
+/** Paliers d'un titre de classe (mêmes que `BOSS_MEDALS`, non importé : dépendance circulaire). */
+export const ClassTierSchema = z.enum(['bronze', 'argent', 'or', 'diamant']);
+
 export const ProfileSchema = z.object({
   id: z.string(),
   name: ProfileNameSchema,
@@ -62,6 +65,8 @@ export const ProfileSchema = z.object({
   soundOn: z.boolean(),
   musicOn: z.boolean(),
   createdAt: z.string(),
+  /** Palier du meilleur titre de classe gagné (contour de l'avatar) ; absent sans titre. */
+  classTier: ClassTierSchema.optional(),
 });
 export type Profile = z.infer<typeof ProfileSchema>;
 

@@ -24,6 +24,7 @@ const bar = (hearts: number, riposte = 0) => (
     mobsMax={4}
     riposte={riposte}
     shot={0}
+    streak={0}
   />
 );
 

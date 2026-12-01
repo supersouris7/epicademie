@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { BossMedal } from './battle.ts';
 import type { DuelClientEvents, DuelServerEvents } from './duel.ts';
 import { GuestAuthSchema, type QuizClientEvents, type QuizServerEvents } from './party.ts';
 import { ContentIdSchema, ResponseSchema, type Level } from './play.ts';
@@ -17,6 +18,8 @@ export interface OnlinePlayer {
   readonly name: string;
   readonly hero: HeroId;
   readonly avatar: AvatarConfig;
+  /** Palier de son meilleur titre de classe (contour de l'avatar) ; absent sans titre. */
+  readonly classTier?: BossMedal;
   /** En partie d'arène (ne peut pas être invité). */
   readonly busy: boolean;
   /** Ami d'une autre famille (sinon : joueur de la famille). */
