@@ -1,4 +1,4 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import type { Daily } from '../packages/shared/src/index.ts';
 import { createFirstProfile, loginFamily, PASSWORD, signOut, signupFamily } from './family.ts';
 
@@ -107,6 +107,12 @@ test('Anglais : chapitre du prétérit jouable', async ({ page }) => {
   await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
 });
 
+/** La coupe du palier est affichée et son image réellement chargée. */
+async function expectCup(image: Locator, tier: string): Promise<void> {
+  await expect(image).toHaveAttribute('src', new RegExp(`/assets/rewards/cups/${tier}\\.webp`));
+  await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+}
+
 test('Entraînement : coffres à la suite sur le même écran, coupe et chemin de la matière', async ({ page }) => {
   await signupFamily(page);
   await createProfile(page, `Cof${Date.now() % 10000}`);
@@ -135,7 +141,9 @@ test('Entraînement : coffres à la suite sur le même écran, coupe et chemin d
     await page.getByRole('dialog', { name }).getByRole('button', { name: 'Continuer' }).click();
   }
   await expect(page).toHaveURL(/m5-calcul$/);
-  await expect(page.getByRole('list', { name: 'Coupes et trophées gagnés' })).toContainText('Coupe d’argent');
+  const news = page.getByRole('list', { name: 'Coupes et trophées gagnés' });
+  await expect(news).toContainText('Coupe d’argent');
+  await expectCup(news.locator('img'), 'argent');
   await page.getByRole('button', { name: 'Ranger mes récompenses' }).click();
   const notions = page.getByRole('list', { name: 'Chemin des notions' });
   await expect(notions).toContainText('Coffre d’or');
@@ -149,6 +157,7 @@ test('Entraînement : coffres à la suite sur le même écran, coupe et chemin d
   await expect(chapters).toContainText('Grand coffre de bronze');
   await expect(chapters).toContainText('Trophée de la matière');
   await expect(chapters).toContainText('Titre de la matière');
+  await expectCup(chapters.getByRole('button', { name: /Calcul mental/ }).locator('img'), 'argent');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });
@@ -179,6 +188,8 @@ test('Entraînement : parcours des matières avec trophées, méga coffre et tit
   await expect(path).toContainText('Trophée : pas encore');
   await expect(path).toContainText('Méga coffre d’argent');
   await expect(path.getByRole('listitem').last()).toContainText('Coach de 5e');
+  await expectCup(path.getByRole('button', { name: 'Maths', exact: true }).locator('img').first(), 'argent');
+  await expectCup(path.getByRole('listitem').last().locator('img'), 'bronze');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.goto('/progres');
   const mine = page.getByRole('region', { name: 'Mon titre' });

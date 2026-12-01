@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { MasteryReward } from '@epicademie/shared';
+import type { MasteryClaim, MasteryReward } from '@epicademie/shared';
 import { renderApp } from '../../testing/renderApp.tsx';
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
@@ -79,5 +79,21 @@ describe('en-tête de Mes progrès', () => {
     await user.click(within(mine).getByRole('button', { name: 'Aucun insigne' }));
     await waitFor(() => expect(within(mine).queryByRole('img', { name: /Insigne/ })).not.toBeInTheDocument());
     expect(within(mine).getByRole('img', { name: 'Ceinture : Coach de 5e' })).toBeInTheDocument();
+  });
+});
+
+describe('annonce d’un gain', () => {
+  it('le titre de classe avec son emblème, le titre de matière avec son insigne', async () => {
+    const pending: MasteryClaim = {
+      rewards: [rewards[1]!, rewards[3]!],
+      chests: [{ rarity: 'commun', medal: 'or', from: 'Maths · 5e', items: {}, coins: 1, rubies: 0, hero: null }],
+    };
+    const { user } = renderApp('/progres', { pending });
+    await user.click(await screen.findByRole('button', { name: 'Ouvrir le coffre' }));
+    await user.click(screen.getByRole('button', { name: 'Continuer' }));
+    const news = screen.getByRole('list', { name: 'Coupes et trophées gagnés' });
+    const image = (text: string) => within(news).getByText(text).parentElement!.querySelector('img');
+    expect(image('Nouveau titre : Maître de 5e')?.getAttribute('src')).toContain('classe-or.webp');
+    expect(image('Nouveau titre : Virtuose en Maths · 5e')?.getAttribute('src')).toContain('matiere-maths-or.webp');
   });
 });
