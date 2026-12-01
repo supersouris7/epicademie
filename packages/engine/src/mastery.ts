@@ -1,15 +1,17 @@
-import { BOSS_MEDALS, type BossMedal, type MasteryReward } from '@epicademie/shared';
+import { BOSS_MEDALS, gradeInfo, type BossMedal, type Grade, type MasteryReward } from '@epicademie/shared';
 import { medalsUpTo } from './loot.ts';
 
 /**
- * Maîtrise d'un chapitre et d'une matière (docs/adr/0050), en fonctions pures.
+ * Maîtrise d'un chapitre, d'une matière et d'une classe (docs/adr/0050 et 0053), en fonctions pures.
  *
  * - Chapitre : quand toutes ses notions ont au moins un palier, il est gagné (coffre) ; la coupe est
  *   le plus haut palier gagné, soit la médaille la plus faible du chapitre.
  * - Matière (d'une classe) : quand tous ses chapitres ont au moins la coupe d'un palier, il est gagné
  *   (grand coffre, trophée et titre).
- * - Un palier gagné le reste, même si une notion est ajoutée ensuite ; les paliers suivants la
- *   comptent.
+ * - Classe : quand toutes ses matières ont au moins le trophée d'un palier, il est gagné (méga coffre
+ *   et titre).
+ * - Un palier gagné le reste, même si une notion ou une matière est ajoutée ensuite ; les paliers
+ *   suivants la comptent.
  */
 
 /** Meilleure série d'une notion (0 : jamais jouée). */
@@ -24,6 +26,12 @@ export interface MasteryChapter {
 export interface MasterySubject {
   readonly target: string;
   readonly chapterIds: readonly string[];
+}
+
+export interface MasteryClass {
+  readonly target: Grade;
+  /** Matières disponibles de la classe (cibles de `MasterySubject`). */
+  readonly subjectTargets: readonly string[];
 }
 
 /** Rang d'un palier : 0 sans palier, 4 au Diamant. */
@@ -82,25 +90,38 @@ function missingTiers(
 }
 
 /**
- * Paliers mérités mais pas encore attribués (fin de partie comme rattrapage) : les chapitres, puis
- * les matières, chacun du bronze au plus haut. Idempotent : une fois ajoutés à `owned`, plus rien.
+ * Paliers mérités mais pas encore attribués (fin de partie comme rattrapage) : les chapitres, les
+ * matières puis les classes, chacun du bronze au plus haut. Idempotent : une fois ajoutés à `owned`,
+ * plus rien.
  */
 export function missingRewards({
   chapters,
   subjects,
+  classes = [],
   best,
   owned,
 }: {
   readonly chapters: readonly MasteryChapter[];
   readonly subjects: readonly MasterySubject[];
+  readonly classes?: readonly MasteryClass[];
   readonly best: BestOf;
   readonly owned: readonly MasteryReward[];
 }): MasteryReward[] {
   const cups = new Map(chapters.map((c) => [c.id, chapterCup(c, best, ownedTiers(owned, 'chapitre', c.id))] as const));
+  // Trophée d'une matière : paliers déjà gagnés (ils le restent), ou coupe la plus faible.
+  const trophies = new Map(
+    subjects.map((s) => {
+      const reached = lowestTier(s.chapterIds.map((id) => cups.get(id) ?? null));
+      return [s.target, highestTier([...ownedTiers(owned, 'matiere', s.target), reached])] as const;
+    }),
+  );
   return [
     ...chapters.flatMap((c) => missingTiers(owned, 'chapitre', c.id, cups.get(c.id) ?? null)),
     ...subjects.flatMap((s) =>
       missingTiers(owned, 'matiere', s.target, lowestTier(s.chapterIds.map((id) => cups.get(id) ?? null))),
+    ),
+    ...classes.flatMap((c) =>
+      missingTiers(owned, 'classe', c.target, lowestTier(c.subjectTargets.map((t) => trophies.get(t) ?? null))),
     ),
   ];
 }
@@ -116,3 +137,15 @@ const TITLES: Record<BossMedal, string> = {
 /** Titre affiché sous le pseudo : « Virtuose en Maths · 5e ». */
 export const subjectTitle = (tier: BossMedal, subjectName: string, gradeName: string) =>
   `${TITLES[tier]} en ${subjectName} · ${gradeName}`;
+
+/** Titre gagné avec une classe entière, par palier. */
+const CLASS_TITLES: Record<BossMedal, string> = {
+  bronze: 'Coach',
+  argent: 'Champion',
+  or: 'Maître',
+  diamant: 'Grand maître',
+};
+
+/** « Maître de 5e » (parcours Adulte : « Maître · Adulte »). */
+export const classTitle = (tier: BossMedal, grade: Grade) =>
+  `${CLASS_TITLES[tier]}${grade === 'adulte' ? ' ·' : ' de'} ${gradeInfo(grade).name}`;

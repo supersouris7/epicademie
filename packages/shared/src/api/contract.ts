@@ -794,7 +794,7 @@ export const api = {
     method: 'GET',
     path: '/profiles/:id/mastery-rewards',
     tag: 'entrainement',
-    summary: 'Paliers de chapitre (coupes) et de matière (trophées, titres) gagnés par le profil',
+    summary: 'Paliers de chapitre (coupes), de matière (trophées, titres) et de classe (titres) gagnés',
     access: 'family',
     status: 200,
     params: IdParamsSchema,

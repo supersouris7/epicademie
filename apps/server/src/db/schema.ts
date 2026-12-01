@@ -626,7 +626,7 @@ export const masteryRewards = pgTable(
     profileId: uuid('profile_id')
       .notNull()
       .references(() => profiles.id, { onDelete: 'cascade' }),
-    kind: text('kind').$type<MasteryKind>().notNull(),
+    kind: text('kind').$type<Exclude<MasteryKind, 'classe'>>().notNull(),
     /** Chapitre, ou matière d'une classe (`maths:5e`). */
     target: text('target').notNull(),
     tier: text('tier').$type<BossMedal>().notNull(),
@@ -636,6 +636,26 @@ export const masteryRewards = pgTable(
     shownAt: timestamp('shown_at', { withTimezone: true }),
   },
   (t) => [primaryKey({ columns: [t.profileId, t.kind, t.target, t.tier] })],
+);
+
+/**
+ * Paliers de classe gagnés (docs/adr/0053) : un méga coffre par classe et par palier (clé primaire).
+ * Table à part pour que la version précédente du code l'ignore. Supprimée avec le profil.
+ */
+export const classRewards = pgTable(
+  'class_rewards',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    grade: text('grade').$type<Grade>().notNull(),
+    tier: text('tier').$type<BossMedal>().notNull(),
+    /** Coffre remis, relu par `ChestSchema`. */
+    chest: jsonb('chest').notNull(),
+    obtainedAt: timestamp('obtained_at', { withTimezone: true }).notNull().defaultNow(),
+    shownAt: timestamp('shown_at', { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.grade, t.tier] })],
 );
 
 /** Record personnel aux défis, en points, par matière et par classe (docs/adr/0042). */
@@ -747,6 +767,7 @@ export const idempotentRequests = pgTable(
 
 /** Toutes les tables, de la plus dépendante à la moins dépendante (remise à zéro des tests). */
 export const ALL_TABLES = [
+  'class_rewards',
   'mastery_rewards',
   'subscriptions',
   'daily_quests',

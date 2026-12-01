@@ -46,6 +46,13 @@ export const ECONOMY = {
       or: { rarity: 'epique', items: 3, coins: 300, rubies: 3 },
       diamant: { rarity: 'legendaire', items: 4, coins: 400, rubies: 4 },
     },
+    /** Méga coffre d'une classe : à chaque palier, plus riche que le grand coffre d'une matière. */
+    classe: {
+      bronze: { rarity: 'epique', items: 4, coins: 400, rubies: 3 },
+      argent: { rarity: 'epique', items: 5, coins: 500, rubies: 4 },
+      or: { rarity: 'legendaire', items: 5, coins: 700, rubies: 6 },
+      diamant: { rarity: 'legendaire', items: 6, coins: 1000, rubies: 8 },
+    },
     /** Diamant : une chance sur 4 d'un Acad-Héros qui manque, sinon des pièces en plus. */
     diamondHero: { chance: 0.25, otherwiseCoins: 10 },
   } satisfies Record<MasteryKind, Record<BossMedal, ChestContent>> & {

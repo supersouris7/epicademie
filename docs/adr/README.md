@@ -62,6 +62,7 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0050](0050-coffres-de-chapitre.md)              | Coffres, coupes et titres de maîtrise ; fin de l’Épreuve du chapitre                          | Acceptée            |
 | [0051](0051-coffre-de-flamme.md)                 | Coffre de flamme : un coffre par semaine au feu complet                                       | Acceptée            |
 | [0052](0052-etapes-du-feu.md)                    | Feu de la semaine : ligne à sept stations, étapes et flamme animée                            | Acceptée            |
+| [0053](0053-recompenses-de-classe.md)            | Récompenses de classe (méga coffre, titre) et parcours des matières                           | Acceptée            |
 
 ## Modèle
 
