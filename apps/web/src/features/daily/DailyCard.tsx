@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import type { Profile } from '@epicademie/shared';
 import { dailyQuery } from './api.ts';
-import { FireRow, QuestsRow } from './DailyChests.tsx';
-import { Missions } from './Missions.tsx';
+import { FireRow } from './DailyChests.tsx';
+import { DailyQuests } from './DailyQuests.tsx';
 
 /**
  * Carte du jour, sur l'accueil : le feu de la semaine et ses trois étapes, puis les missions (un
@@ -21,9 +21,7 @@ export function DailyCard({ profile }: { readonly profile: Profile }) {
       </h2>
       {/* Clés : changer de profil repart d'ouvertures neuves. */}
       <FireRow key={`feu-${profile.id}`} profileId={profile.id} daily={daily} />
-      <QuestsRow key={`quetes-${profile.id}`} profileId={profile.id} chest={daily.chest}>
-        <Missions quests={daily.quests} />
-      </QuestsRow>
+      <DailyQuests key={`quetes-${profile.id}`} profileId={profile.id} daily={daily} />
     </section>
   );
 }

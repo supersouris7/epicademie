@@ -142,6 +142,11 @@ L'encadré du jour (feu de la semaine, quêtes, coffre) tient la colonne de gauc
 deux grands modes. Sur téléphone tenu droit (`phone:`), il passe en haut et tous les boutons de mode deviennent
 des bandes sur toute la largeur : icône à gauche, nom à droite, une par ligne.
 
+Missions du jour (bas de l'encadré) : en-tête « Missions du jour · n/3 » et coffre du jour en petite icône
+(« Coffre ouvert » coché ensuite) ; une ligne d'au moins 44 px par mission (case à cocher, libellé court,
+avancement à droite) qui lance le jeu ; le bouton « Ouvrir le coffre du jour » n'apparaît que sous la liste,
+quand le coffre est gagné.
+
 ## Écran de jeu : écran coupé
 
 - **Disposition** : énoncé et figure d'un côté ; zone de réponse et d'outils (`PlayDock`) de l'autre.

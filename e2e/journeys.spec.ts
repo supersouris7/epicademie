@@ -307,6 +307,7 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert ; coffre de flamme',
   const card = page.getByRole('region', { name: 'Quêtes du jour' });
   const capture = async (name: string) =>
     testInfo.attach(name, { body: await card.screenshot({ animations: 'disabled' }), contentType: 'image/png' });
+  await expect(card).toContainText('Missions du jour · 0/3');
   await expect(card).toContainText('Le coffre du jour est fermé');
   await expect(card).toContainText('Le coffre de flamme est fermé4 j');
   await expect(card.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
@@ -338,13 +339,17 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert ; coffre de flamme',
   await page.reload();
   await expect(card.getByRole('button', { name: 'Ouvrir le coffre du jour' })).toBeVisible();
   await expectHomeLayout(page);
+  await expect(card).toContainText('Missions du jour · 3/3');
   await capture('coffres-a-ouvrir');
 
-  for (const name of ['coffre du jour', 'coffre de flamme']) {
+  for (const [name, opened] of [
+    ['coffre du jour', 'Coffre ouvert'],
+    ['coffre de flamme', 'Le coffre de flamme est ouvert'],
+  ] as const) {
     await card.getByRole('button', { name: `Ouvrir le ${name}` }).click();
     await page.getByRole('button', { name: 'Ouvrir le coffre', exact: true }).click();
     await page.getByRole('button', { name: 'Continuer' }).click();
-    await expect(card).toContainText(`Le ${name} est ouvert`);
+    await expect(card).toContainText(opened);
   }
   await page.reload();
   await expect(card).toContainText('Le coffre de flamme est ouvert');
@@ -415,7 +420,12 @@ test('Accueil : missions et feu de la semaine ; après une série, jour joué c�
   await createProfile(page, name);
 
   const card = page.getByRole('region', { name: 'Quêtes du jour' });
-  await expect(card.getByRole('list', { name: 'Missions' }).getByRole('listitem')).toHaveCount(3);
+  const missions = card.getByRole('list', { name: 'Missions' }).getByRole('listitem');
+  await expect(missions).toHaveCount(3);
+  // Lignes à toucher du doigt : 44 px au moins (mesurées une fois l'entrée de l'écran terminée).
+  for (const row of await missions.all()) {
+    await expect.poll(async () => (await row.boundingBox())!.height).toBeGreaterThanOrEqual(43.9);
+  }
   await expect(card.getByRole('list', { name: 'Feu de la semaine : 0 jour joué' })).toBeVisible();
 
   await expectHomeLayout(page);
