@@ -9,6 +9,7 @@ import type { Db } from '../../db/client.ts';
 import type { Clock } from '../../core/clock.ts';
 import type { Random } from '../../core/random.ts';
 import { badRequest, conflict, notFound } from '../../core/errors.ts';
+import { profilesRepo } from '../profiles/index.ts';
 import { friendsRepo, type FriendshipRow } from './friends.repo.ts';
 
 export interface FriendsDeps {
@@ -62,12 +63,16 @@ export function createFriendsService({ db, clock, random, onChange }: FriendsDep
     for (const row of rows) {
       const other = await repo.profile(otherOf(row, profileId));
       if (!other) continue;
+      const status = statusOf(row, profileId);
+      // Le contour (titre de classe) n'est montré qu'entre amis actifs.
+      const classTier = status === 'active' ? (await profilesRepo(db).classTiers([other.id])).get(other.id) : undefined;
       out.push({
+        ...(classTier ? { classTier } : {}),
         id: other.id,
         name: other.name,
         hero: other.hero,
         avatar: other.avatar,
-        status: statusOf(row, profileId),
+        status,
         myParentOk: parentOkOf(row, profileId),
       });
     }

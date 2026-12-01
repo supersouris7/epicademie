@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useNavigate } from 'react-router';
 import { useRealtime, type Notice } from './store.ts';
 import { useInGame } from './useInGame.ts';
+import { PlayerPortrait } from './PlayerPortrait.tsx';
 import { useSession } from '../../shared/lib/session.ts';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
@@ -67,7 +68,12 @@ function NoticeCard({ notice }: { readonly notice: Notice }) {
       role="alert"
       className="cartoon bg-surface pointer-events-auto flex items-center gap-3 p-2.5 shadow-xl"
     >
-      <HeroFace hero={from.hero} expression={notice.kind === 'chat' ? 'joie' : 'determine'} size={44} />
+      <PlayerPortrait
+        id={from.id}
+        hero={from.hero}
+        expression={notice.kind === 'chat' ? 'joie' : 'determine'}
+        size={88}
+      />
       <div className="min-w-0 flex-1">
         <p className="font-display text-base leading-tight tracking-wide">{from.name}</p>
         {notice.kind === 'chat' ? (

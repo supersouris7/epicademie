@@ -1,19 +1,19 @@
 import { render } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FIRE, fireProfile, noise } from './fire.ts';
+import { FIRE, fireProfile, noise, TRAIL } from '../../shared/ui/game/fire/fire.ts';
 import { FireTrail } from './FireTrail.tsx';
 
 describe('forme du feu', () => {
   const centers = [40, 115, 190];
 
   it('épouse la barre : l’épaisseur du trait entre les pastilles, le rayon d’une pastille sur chacune', () => {
-    expect(fireProfile(77, centers)).toBeCloseTo(FIRE.bar);
-    expect(fireProfile(40, centers)).toBeCloseTo(FIRE.pill);
-    expect(fireProfile(190, centers)).toBeCloseTo(FIRE.pill);
-    expect(fireProfile(600, centers)).toBeCloseTo(FIRE.bar);
+    expect(fireProfile(77, centers)).toBeCloseTo(TRAIL.bar);
+    expect(fireProfile(40, centers)).toBeCloseTo(TRAIL.pill);
+    expect(fireProfile(190, centers)).toBeCloseTo(TRAIL.pill);
+    expect(fireProfile(600, centers)).toBeCloseTo(TRAIL.bar);
     // Débord mesuré : jamais plus que la langue la plus haute.
-    expect(FIRE.lick + FIRE.spike).toBeLessThan(FIRE.pill);
+    expect(TRAIL.lick + TRAIL.spike).toBeLessThan(TRAIL.pill);
   });
 
   it('bruit continu, entre 0 et 1', () => {
