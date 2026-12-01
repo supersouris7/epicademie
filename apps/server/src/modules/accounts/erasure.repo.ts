@@ -13,6 +13,7 @@ import {
   evaluationCompetences,
   evaluations,
   families,
+  fireChests,
   friendships,
   inventory,
   ownedHeroes,
@@ -62,6 +63,7 @@ export function erasureRepo(db: Executor) {
             db.select().from(masteryRewards).where(inArray(masteryRewards.profileId, i)),
           ),
           dailyQuests: await byProfile((i) => db.select().from(dailyQuests).where(inArray(dailyQuests.profileId, i))),
+          fireChests: await byProfile((i) => db.select().from(fireChests).where(inArray(fireChests.profileId, i))),
           duelDailyRewards: await byProfile((i) =>
             db.select().from(duelDailyRewards).where(inArray(duelDailyRewards.profileId, i)),
           ),

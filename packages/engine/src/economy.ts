@@ -60,6 +60,16 @@ export const ECONOMY = {
     coins: number;
     randomItems: number;
   },
+  /**
+   * Coffre de flamme (docs/adr/0051), une fois par semaine quand le feu est complet : toujours plus
+   * beau que le coffre du jour (rareté supérieure, deux fois ses pièces, un Indice garanti et un
+   * objet de plus que lui).
+   */
+  fireChest: { rarity: 'epique', coins: 40, randomItems: 2 } as const satisfies {
+    rarity: ChestRarity;
+    coins: number;
+    randomItems: number;
+  },
   /** Défis : XP au plus par partie, bonus de fin compris. */
   defiXpCap: 100,
   /**

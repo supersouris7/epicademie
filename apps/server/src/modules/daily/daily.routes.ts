@@ -16,6 +16,18 @@ export function dailyRoutes(deps: DailyDeps, owns: Ownership) {
       await owns.profile(actor(), params.id);
       return service.openChest(params.id);
     });
+    route(app, api.openFireChest, async ({ params, actor }) => {
+      await owns.profile(actor(), params.id);
+      return service.openFireChest(params.id);
+    });
+    route(app, api.claimFireChests, async ({ params, actor }) => {
+      await owns.profile(actor(), params.id);
+      return service.claimFireChests(params.id);
+    });
+    route(app, api.seeFireChests, async ({ params, body, actor }) => {
+      await owns.profile(actor(), params.id);
+      await service.seeFireChests(params.id, body.weeks);
+    });
     route(app, api.playedDays, async ({ params, actor }) => {
       await owns.profile(actor(), params.id);
       return service.playedDays(params.id);

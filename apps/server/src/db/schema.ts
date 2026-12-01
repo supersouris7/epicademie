@@ -25,6 +25,7 @@ import type {
   ReportStatus,
   AvatarConfig,
   BossMedal,
+  Chest,
   ChestRarity,
   MasteryKind,
   Feeling,
@@ -689,6 +690,25 @@ export const dailyQuests = pgTable(
 );
 
 /**
+ * Coffres de flamme ouverts (docs/adr/0051), une ligne par profil et par semaine « famille »
+ * (désignée par son lundi) : la clé primaire garantit un seul coffre par semaine. Supprimée avec
+ * le profil. `unseenChest` : coffre ouvert d'office pas encore montré à l'écran (nul une fois vu,
+ * ou quand l'enfant l'a ouvert lui-même).
+ */
+export const fireChests = pgTable(
+  'fire_chests',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    week: date('week', { mode: 'string' }).notNull(),
+    openedAt: timestamp('opened_at', { withTimezone: true }).notNull().defaultNow(),
+    unseenChest: jsonb('unseen_chest').$type<Chest>(),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.week] })],
+);
+
+/**
  * Requêtes idempotentes (achats) : la même clé, rejouée par un double clic ou un réseau qui
  * renvoie la requête, rend la réponse déjà donnée au lieu de recommencer l'opération.
  */
@@ -711,6 +731,7 @@ export const ALL_TABLES = [
   'mastery_rewards',
   'subscriptions',
   'daily_quests',
+  'fire_chests',
   'duel_daily_rewards',
   'email_verifications',
   'evaluation_competences',

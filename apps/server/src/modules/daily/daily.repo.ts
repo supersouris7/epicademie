@@ -1,12 +1,20 @@
-import { and, eq, gte, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { QuestIdSchema, type QuestId } from '@epicademie/shared';
+import { ChestSchema, QuestIdSchema, type Chest, type QuestId } from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
-import { attempts, dailyQuests, duelDailyRewards, medalRewards, sessions, skillStates } from '../../db/schema.ts';
+import {
+  attempts,
+  dailyQuests,
+  duelDailyRewards,
+  fireChests,
+  medalRewards,
+  sessions,
+  skillStates,
+} from '../../db/schema.ts';
 
 /**
- * Rendez-vous du jour : la ligne du jour (quêtes tirées, coffre) et les faits de jeu déjà
- * enregistrés qui les valident. Les jours sont découpés dans le fuseau de la famille.
+ * Rendez-vous du jour : la ligne du jour (quêtes tirées, coffre), les coffres de flamme ouverts et
+ * les faits de jeu déjà enregistrés qui les valident. Les jours sont découpés dans le fuseau de la famille.
  */
 
 /** Colonnes `jsonb` relues en base : validées, jamais castées (docs/adr/0009). */
@@ -53,6 +61,74 @@ export function dailyRepo(db: Executor, timeZone: string) {
         .where(and(eq(dailyQuests.profileId, profileId), eq(dailyQuests.day, day), isNull(dailyQuests.chestOpenedAt)))
         .returning({ day: dailyQuests.day });
       return opened.length > 0;
+    },
+
+    /** Semaines (lundis) dont le coffre de flamme a été ouvert. */
+    async fireWeeks(profileId: string): Promise<Set<string>> {
+      const rows = await db
+        .select({ week: fireChests.week })
+        .from(fireChests)
+        .where(eq(fireChests.profileId, profileId));
+      return new Set(rows.map((r) => r.week));
+    },
+
+    /** Marque le coffre de flamme de la semaine comme ouvert ; `false` s'il l'était déjà. */
+    async openFireChest(profileId: string, week: string, at: Date): Promise<boolean> {
+      const opened = await db
+        .insert(fireChests)
+        .values({ profileId, week, openedAt: at })
+        .onConflictDoNothing()
+        .returning({ week: fireChests.week });
+      return opened.length > 0;
+    },
+
+    /** Garde un coffre ouvert d'office tant qu'il n'a pas été montré. */
+    async keepUnseen(profileId: string, week: string, chest: Chest): Promise<void> {
+      await db
+        .update(fireChests)
+        .set({ unseenChest: chest })
+        .where(and(eq(fireChests.profileId, profileId), eq(fireChests.week, week)));
+    },
+
+    /** Coffres ouverts d'office pas encore vus, de la semaine la plus ancienne à la plus récente. */
+    async unseenFireChests(profileId: string): Promise<{ week: string; chest: Chest }[]> {
+      const rows = await db
+        .select({ week: fireChests.week, chest: fireChests.unseenChest })
+        .from(fireChests)
+        .where(and(eq(fireChests.profileId, profileId), isNotNull(fireChests.unseenChest)))
+        .orderBy(fireChests.week);
+      return rows.map((r) => ({ week: r.week, chest: ChestSchema.parse(r.chest) }));
+    },
+
+    async seeFireChests(profileId: string, weeks: readonly string[]): Promise<void> {
+      await db
+        .update(fireChests)
+        .set({ unseenChest: null })
+        .where(and(eq(fireChests.profileId, profileId), inArray(fireChests.week, [...weeks])));
+    },
+
+    /**
+     * Jours joués depuis `since`, sans doublon : mêmes faits que le feu de la semaine (réponse,
+     * partie terminée avec une réponse, duel), pour relire plusieurs semaines à peu de frais.
+     */
+    async playedDaysSince(profileId: string, since: Date, from: string): Promise<Set<string>> {
+      const answered = await db
+        .selectDistinct({ day: dayOf(attempts.createdAt) })
+        .from(attempts)
+        .where(and(eq(attempts.profileId, profileId), gte(attempts.createdAt, since)));
+      const finished = await db
+        .selectDistinct({ day: dayOf(sessions.finishedAt) })
+        .from(sessions)
+        .where(
+          and(
+            eq(sessions.profileId, profileId),
+            isNotNull(sessions.finishedAt),
+            gte(sessions.finishedAt, since),
+            gt(sessions.answered, 0),
+          ),
+        );
+      const duels = await this.duelDays(profileId, from);
+      return new Set([...answered.map((r) => r.day), ...finished.map((r) => r.day), ...duels]);
     },
 
     /** Réponses données depuis l'instant `since`, avec leur jour. */

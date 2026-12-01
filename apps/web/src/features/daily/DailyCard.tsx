@@ -1,14 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
-import type { Daily, Profile, Quest } from '@epicademie/shared';
-import { ChestReveal } from '../../shared/ui/game/ChestReveal.tsx';
-import { dailyQuery, useOpenDailyChest } from './api.ts';
+import type { Profile, Quest } from '@epicademie/shared';
+import { dailyQuery } from './api.ts';
+import { FireRow, QuestsRow } from './DailyChests.tsx';
 import { questCount, QUESTS } from './quests.ts';
-import { WeekFire } from './WeekFire.tsx';
 
 /**
- * Carte du jour, sur l'accueil : le feu de la semaine, les trois quêtes (un toucher mène au jeu
- * qui les remplit) et le coffre du jour. Rien n'est annoncé comme perdu.
+ * Carte du jour, sur l'accueil : le feu de la semaine et son coffre de flamme, les trois quêtes (un
+ * toucher mène au jeu qui les remplit) et le coffre du jour. Rien n'est annoncé comme perdu.
  */
 export function DailyCard({ profile }: { readonly profile: Profile }) {
   const { data: daily } = useQuery(dailyQuery(profile.id));
@@ -21,13 +20,15 @@ export function DailyCard({ profile }: { readonly profile: Profile }) {
       <h2 id="quetes-du-jour" className="font-display text-toon text-2xl tracking-wide">
         Quêtes du jour
       </h2>
-      <WeekFire fire={daily.fire} />
-      <ul className="grid gap-2">
-        {daily.quests.map((q) => (
-          <QuestLine key={q.id} quest={q} />
-        ))}
-      </ul>
-      <DailyChest profileId={profile.id} chest={daily.chest} />
+      {/* Clés : changer de profil repart d'ouvertures neuves. */}
+      <FireRow key={`feu-${profile.id}`} profileId={profile.id} daily={daily} />
+      <QuestsRow key={`quetes-${profile.id}`} profileId={profile.id} chest={daily.chest}>
+        <ul className="grid gap-2">
+          {daily.quests.map((q) => (
+            <QuestLine key={q.id} quest={q} />
+          ))}
+        </ul>
+      </QuestsRow>
     </section>
   );
 }
@@ -55,26 +56,5 @@ function QuestLine({ quest }: { readonly quest: Quest }) {
         </button>
       )}
     </li>
-  );
-}
-
-function DailyChest({ profileId, chest }: { readonly profileId: string; readonly chest: Daily['chest'] }) {
-  const open = useOpenDailyChest(profileId);
-  if (open.data) return <ChestReveal chest={open.data.chest} />;
-  if (chest.opened) {
-    return <p className="text-center font-bold">Coffre du jour ouvert. De nouvelles quêtes arrivent demain.</p>;
-  }
-  if (!chest.ready) {
-    return <p className="text-muted text-center font-bold">Fais les quêtes pour ouvrir le coffre du jour.</p>;
-  }
-  return (
-    <button
-      type="button"
-      disabled={open.isPending}
-      onClick={() => open.mutate()}
-      className="cartoon cartoon-press bg-gold font-display text-on-light min-h-11 p-3 text-xl tracking-wide"
-    >
-      <span aria-hidden>🎁 </span>Ouvrir le coffre du jour
-    </button>
   );
 }

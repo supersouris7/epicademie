@@ -10,7 +10,13 @@ import {
   BossOverviewSchema,
 } from '../battle.ts';
 import { BuySchema, EquipmentSchema, PurchaseSchema } from '../items.ts';
-import { DailyChestResultSchema, DailySchema, PlayedDaysSchema } from '../daily.ts';
+import {
+  DailyChestResultSchema,
+  DailySchema,
+  FireChestCatchUpSchema,
+  FireChestSeenSchema,
+  PlayedDaysSchema,
+} from '../daily.ts';
 import {
   AnswerResultSchema,
   AnswerSubmitSchema,
@@ -642,6 +648,37 @@ export const api = {
     status: 200,
     params: IdParamsSchema,
     response: DailyChestResultSchema,
+  }),
+  openFireChest: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/daily/fire-chest',
+    tag: 'suivi',
+    summary: 'Ouvre le coffre de flamme : feu de la semaine complet, une seule fois par semaine',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: DailyChestResultSchema,
+  }),
+  claimFireChests: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/daily/fire-chest/catch-up',
+    tag: 'suivi',
+    summary: 'Ouvre d’office les coffres de flamme gagnés les semaines passées et rend ceux pas encore vus',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: FireChestCatchUpSchema,
+  }),
+  seeFireChests: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/daily/fire-chest/seen',
+    tag: 'suivi',
+    summary: 'Marque comme vus les coffres de flamme rattrapés montrés à l’écran',
+    access: 'family',
+    status: 204,
+    params: IdParamsSchema,
+    body: FireChestSeenSchema,
+    response: null,
   }),
   playedDays: endpoint({
     method: 'GET',

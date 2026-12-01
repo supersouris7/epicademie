@@ -281,6 +281,13 @@
       "when": 1797200000000,
       "tag": "0039_coffres_de_maitrise",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797300000000,
+      "tag": "0040_coffre_de_flamme",
+      "breakpoints": true
     }
   ]
 }

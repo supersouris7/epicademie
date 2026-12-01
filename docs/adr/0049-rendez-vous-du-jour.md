@@ -20,7 +20,8 @@ perte, ni notification, ni rappel de révision visible par l'enfant ([ADR 0017](
   par l'enfant, une seule fois par jour (mise à jour conditionnelle de `chest_opened_at`, profil
   verrouillé).
 - Feu de la semaine : une bûche par jour joué (réponse, partie ou duel), complet à 4, calculé du
-  lundi au dimanche ; rien n'est stocké.
+  lundi au dimanche ; rien n'est stocké (son coffre :
+  [ADR 0051](0051-coffre-de-flamme.md)).
 - « Jour » : fuseau de la famille (`config.timeZone`), commun à tous ses profils, comme la répétition
   espacée.
 
