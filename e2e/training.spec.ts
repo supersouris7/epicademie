@@ -28,8 +28,12 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await expect(page.getByRole('button', { name: /Nombres entiers et décimaux/ }).last()).toBeVisible();
   await expect(page).toHaveURL(/classe=6e/);
   await grades.getByRole('radio', { name: /5e/ }).click();
-  // Nouveau joueur : l'appli propose par où commencer.
-  await page.getByRole('button', { name: /Je te propose · par où commencer Calcul mental/ }).click();
+  // Le joueur choisit son chapitre sur le chemin (plus d'encadré « Je te propose »).
+  await page
+    .getByRole('list', { name: 'Chemin des chapitres' })
+    .getByRole('button', { name: /Calcul mental/ })
+    .first()
+    .click();
   await page.getByRole('button', { name: /Tables de multiplication/ }).click();
   // La fiche « Le truc à retenir » et son exemple, passables d’un toucher.
   await expect(page.getByRole('region', { name: 'Un exemple' })).toBeVisible();

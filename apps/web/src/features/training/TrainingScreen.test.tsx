@@ -11,8 +11,9 @@ describe('écran Entraînement', () => {
     expect(screen.getByRole('button', { name: 'Maths' })).toBeInTheDocument();
   });
 
-  it('proposition de chapitre : texte foncé (contraste AA)', async () => {
+  it('chapitres : pas d’encadré « Je te propose », le joueur choisit lui-même', async () => {
     renderApp('/jouer/entrainement/maths');
-    expect(await screen.findByText(/^Je te propose ·/)).toHaveClass('text-[color:var(--text-on-light)]');
+    expect(await screen.findByRole('list', { name: 'Chemin des chapitres' })).toBeVisible();
+    expect(screen.queryByText(/Je te propose/)).toBeNull();
   });
 });
