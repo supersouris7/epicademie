@@ -6,7 +6,7 @@ import { cyclePosition } from '@epicademie/engine';
 import { safeStorage } from '../../shared/lib/storage.ts';
 import { dailyQuery } from './api.ts';
 import { Flame } from './Flame.tsx';
-import { flameLook } from './flameLook.ts';
+import { flameScale } from './flameLook.ts';
 
 /** La flamme naît et grandit au centre, puis rejoint sa place sur la ligne (ms). */
 const BIRTH_MS = 900;
@@ -58,7 +58,7 @@ function Opening({
 }) {
   const [flight, setFlight] = useState<{ readonly to: string | null } | null>(null);
   const [size] = useState(() =>
-    Math.round(Math.min(window.innerWidth, window.innerHeight, 480) * 0.7 * flameLook(days).scale),
+    Math.round(Math.min(window.innerWidth, window.innerHeight, 480) * 0.7 * flameScale(days)),
   );
   const finish = useRef(onDone);
   useEffect(() => {
@@ -103,7 +103,7 @@ function Opening({
         }
         transition={{ duration: (flight ? FLIGHT_MS : BIRTH_MS) / 1000, ease: flight ? 'easeInOut' : 'backOut' }}
       >
-        <Flame size={size} days={days} />
+        <Flame size={size} />
       </motion.span>
     </button>
   );

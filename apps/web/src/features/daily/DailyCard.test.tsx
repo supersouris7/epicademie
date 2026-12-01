@@ -161,14 +161,15 @@ describe('accueil : coffres de la série', () => {
 });
 
 describe('Espace parent : jours joués', () => {
-  it('montre les jours de la semaine et le feu', async () => {
+  it('montre les jours de la semaine et explique la série de feu', async () => {
     const week = weekDays(weekOf('2026-11-30'), new Set(['2026-11-30', '2026-12-01']));
     renderApp('/parent/enfant/11111111-1111-4111-8111-111111111111', {
       playedDays: { today: '2026-12-02', week, previousWeek: weekDays(weekOf('2026-11-23'), new Set()), goal: 4 },
     });
     const region = await screen.findByRole('region', { name: 'Jours joués' });
     expect(region).toHaveTextContent('Cette semaine : 2 jours joués');
-    expect(region).toHaveTextContent('Feu de la semaine : 2 sur 4');
+    expect(region).toHaveTextContent('Série de feu : elle compte les jours joués d’affilée');
+    expect(region).not.toHaveTextContent(/feu de la semaine|bûche|lundi :? ?le feu/i);
     expect(region).toHaveTextContent('La semaine d’avant : 0 jour joué.');
     expect(within(region).getByRole('listitem', { name: 'lundi : joué' })).toBeInTheDocument();
   });
