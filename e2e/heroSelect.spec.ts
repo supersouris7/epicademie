@@ -10,7 +10,7 @@ test('Mode Histoire : choix du héros au premier lancement, puis à la demande',
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
   await createFirstProfile(page);
   // Accueil : aucun héros, ni choix de héros.
-  await expect(page.getByRole('region', { name: 'Série de feu' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Ma série' })).toBeVisible();
   await expect(page.locator('main [data-sprite]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /changer de héros/ })).toHaveCount(0);
 

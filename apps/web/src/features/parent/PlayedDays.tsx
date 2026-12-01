@@ -37,7 +37,7 @@ export function PlayedDays({ profileId }: { readonly profileId: string }) {
     <ParentCard id="jours-joues" title="Jours joués">
       <p className="font-bold">Cette semaine : {daysPlayed(data.week)}</p>
       <Week days={data.week} today={data.today} />
-      <p className="text-sm">Série de feu : elle compte les jours joués d’affilée, même d’une semaine à l’autre.</p>
+      <p className="text-sm">Sa série : elle compte les jours joués d’affilée, même d’une semaine à l’autre.</p>
       <p className="text-muted text-sm">La semaine d’avant : {daysPlayed(data.previousWeek)}.</p>
     </ParentCard>
   );
