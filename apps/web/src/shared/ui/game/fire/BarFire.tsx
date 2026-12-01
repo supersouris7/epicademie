@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useReducedMotionConfig } from 'motion/react';
-import { drawEmbers, drawFlames, type Ember } from './fire.ts';
+import { drawEmbers, drawFlames, type Ember, FIRE } from './fire.ts';
 import type { FireLevel } from './level.ts';
 import { type FireScene, useFireCanvas } from './useFireCanvas.ts';
 
@@ -15,8 +15,8 @@ const BASE = 5;
 
 /** Version basse du « feu doux » : hauteur, vitesse, rugosité et étincelles de chaque intensité. */
 const LOOKS = {
-  embers: { height: 14, speed: 0.6, rough: 0.35, sparks: 4 },
-  flames: { height: 23, speed: 0.9, rough: 0.55, sparks: 10 },
+  embers: { height: 14, speed: 0.6, rough: 0.35, sparks: 3 },
+  flames: { height: 23, speed: FIRE.speed, rough: FIRE.rough, sparks: FIRE.embers },
 } as const;
 
 interface FlamesProps {
