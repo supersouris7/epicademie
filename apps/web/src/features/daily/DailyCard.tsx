@@ -5,7 +5,7 @@ import { FireRow, QuestsRow } from './DailyChests.tsx';
 import { Missions } from './Missions.tsx';
 
 /**
- * Carte du jour, sur l'accueil : le feu de la semaine et ses trois étapes, puis les missions (un
+ * Carte du jour, sur l'accueil : la barre du feu de la semaine et ses récompenses, puis les missions (un
  * toucher mène au jeu qui les remplit) et le coffre du jour. Rien n'est annoncé comme perdu.
  */
 export function DailyCard({ profile }: { readonly profile: Profile }) {

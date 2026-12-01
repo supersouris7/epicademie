@@ -308,9 +308,10 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert ; coffre de flamme',
   const capture = async (name: string) =>
     testInfo.attach(name, { body: await card.screenshot({ animations: 'disabled' }), contentType: 'image/png' });
   await expect(card).toContainText('Le coffre du jour est fermé');
-  await expect(card).toContainText('Le coffre de flamme est fermé4 j');
+  await expect(card).toContainText('Le coffre de flamme est fermé');
   await expect(card.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
   await expectHomeLayout(page);
+  await expectCenteredFire(page);
   await capture('coffres-fermes');
 
   // Quêtes faites et feu complet : quatre jours de jeu ne tiennent pas dans un parcours. Les règles
@@ -338,6 +339,7 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert ; coffre de flamme',
   await page.reload();
   await expect(card.getByRole('button', { name: 'Ouvrir le coffre du jour' })).toBeVisible();
   await expectHomeLayout(page);
+  await expectCenteredFire(page);
   await capture('coffres-a-ouvrir');
 
   for (const name of ['coffre du jour', 'coffre de flamme']) {
@@ -353,11 +355,62 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert ; coffre de flamme',
 });
 
 /**
- * La flamme de la ligne n'anime que ce que la carte graphique calcule seule (`transform`, `opacity`),
+ * Barre du feu : trait, pastilles, flamme et icônes de récompense centrés à un pixel près, sur toute la
+ * largeur de l'encadré ; lettres des jours et valeur masquées sur un téléphone tenu droit.
+ */
+async function expectCenteredFire(page: Page): Promise<void> {
+  const card = page.getByRole('region', { name: 'Quêtes du jour' });
+  const view = page.viewportSize()!;
+  const phone = view.width <= 640 && view.height > view.width;
+  await expect(card.getByText('L', { exact: true })).toBeVisible({ visible: !phone });
+  await expect(card.getByText('10', { exact: true })).toBeVisible({ visible: !phone });
+  await expect(async () => {
+    const boxes = await card.evaluate((root) => {
+      const centers = (selector: string) =>
+        [...root.querySelectorAll(selector)].map((e) => {
+          const r = e.getBoundingClientRect();
+          return { x: r.x + r.width / 2, y: r.y + r.height / 2, width: r.width };
+        });
+      const list = root.querySelector('ol[aria-label^="Feu de la semaine"]')!;
+      const rewards = list.parentElement!.previousElementSibling!;
+      return {
+        inner: root.querySelector('h2')!.getBoundingClientRect().width,
+        list: list.getBoundingClientRect().width,
+        pills: centers('[data-testid="fire-pill"]'),
+        lines: [...list.parentElement!.querySelectorAll(':scope > span')].map((e) => {
+          const r = e.getBoundingClientRect();
+          return r.y + r.height / 2;
+        }),
+        flame: centers('[data-flame-target]'),
+        // Une colonne par jour ; celles qui portent une récompense : l'icône.
+        icons: [...rewards.children].map((column) => {
+          const img = column.querySelector('img')?.getBoundingClientRect();
+          return img ? img.x + img.width / 2 : null;
+        }),
+      };
+    });
+    expect(Math.abs(boxes.list - boxes.inner)).toBeLessThanOrEqual(1);
+    for (const y of [...boxes.lines, ...boxes.pills.map((p) => p.y)]) {
+      expect(Math.abs(y - boxes.pills[0]!.y)).toBeLessThanOrEqual(1);
+    }
+    for (const flame of boxes.flame) {
+      const pill = boxes.pills.reduce((a, b) => (Math.abs(a.x - flame.x) < Math.abs(b.x - flame.x) ? a : b));
+      expect(Math.abs(flame.x - pill.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(flame.y - pill.y)).toBeLessThanOrEqual(1);
+    }
+    expect(boxes.icons.map((x) => x !== null)).toEqual([false, true, false, true, false, false, true]);
+    boxes.icons.forEach((x, i) => {
+      if (x !== null) expect(Math.abs(x - boxes.pills[i]!.x)).toBeLessThanOrEqual(1);
+    });
+  }).toPass();
+}
+
+/**
+ * La flamme de la barre n'anime que ce que la carte graphique calcule seule (`transform`),
  * et les images se suivent sans gel, processeur ralenti 4 fois (téléphone d'entrée de gamme).
  */
 async function expectSmoothFlame(page: Page, info: TestInfo): Promise<void> {
-  await expect(page.locator('[data-flame-target] img')).toHaveCount(5);
+  await expect(page.locator('[data-flame-target] img')).toHaveCount(1);
   const cpu = await page.context().newCDPSession(page);
   await cpu.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.waitForTimeout(1500);
@@ -386,7 +439,7 @@ async function expectSmoothFlame(page: Page, info: TestInfo): Promise<void> {
   const report = `image médiane ${median.toFixed(1)} ms, ${(100 * slow).toFixed(1)} % au-delà de 50 ms`;
   console.log(`FLAMME ${info.project.name} : ${report}`);
   info.annotations.push({ type: 'flamme', description: report });
-  expect(properties).toEqual(['opacity', 'transform']);
+  expect(properties).toEqual(['transform']);
   expect(median).toBeLessThan(50);
 }
 
@@ -447,6 +500,7 @@ test('Accueil : missions et feu de la semaine ; après une série, jour joué c�
   await page.reload();
   await expect(card.getByRole('list', { name: 'Feu de la semaine : 1 jour joué' })).toBeVisible();
   await expectHomeLayout(page);
+  await expectCenteredFire(page);
   await expectSmoothFlame(page, info);
   await page.goto('/parent');
   await page.getByRole('link', { name: /Voir les progrès de/ }).click();

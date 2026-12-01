@@ -4,6 +4,7 @@ import type { Daily } from '@epicademie/shared';
 import { ChestCascade, ChestReveal } from '../../shared/ui/game/ChestReveal.tsx';
 import { useFireChestCatchUp, useOpenDailyChest, useOpenFireChest } from './api.ts';
 import { ChestSlot, type ChestState } from './ChestSlot.tsx';
+import { FireChestSlot } from './FireChestSlot.tsx';
 import { StepSlot } from './StepSlot.tsx';
 import { WeekFire } from './WeekFire.tsx';
 
@@ -12,30 +13,19 @@ const chestState = ({ ready, opened }: Daily['chest']): ChestState => {
   return ready ? 'ready' : 'closed';
 };
 
-/** Feu de la semaine en ligne, et dessous ses trois étapes : pièces, coffre de flamme, objet bonus. */
+/** Barre du feu de la semaine et ses trois récompenses : pièces, coffre de flamme, objet bonus. */
 export function FireRow({ profileId, daily }: { readonly profileId: string; readonly daily: Daily }) {
   const open = useOpenFireChest(profileId);
   // Étapes atteintes et coffres des semaines passées : le serveur les attribue, on les montre.
   const { data: missed } = useFireChestCatchUp(profileId);
   const { fireChest, fireSteps, week, day } = daily;
-  const [coins, bonus] = fireSteps;
+  const rewards = {
+    ...Object.fromEntries(fireSteps.map((step) => [step.days, <StepSlot key={step.days} step={step} />])),
+    [FIRE_GOAL]: <FireChestSlot state={chestState(fireChest)} pending={open.isPending} onOpen={() => open.mutate()} />,
+  };
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <WeekFire week={week} today={day} />
-        <div className="grid grid-cols-3 items-end justify-items-center">
-          {coins && <StepSlot step={coins} />}
-          <ChestSlot
-            name="coffre de flamme"
-            rarity={ECONOMY.fireChest.rarity}
-            state={chestState(fireChest)}
-            progress={`${FIRE_GOAL} j`}
-            pending={open.isPending}
-            onOpen={() => open.mutate()}
-          />
-          {bonus && <StepSlot step={bonus} />}
-        </div>
-      </div>
+      <WeekFire week={week} today={day} rewards={rewards} />
       {open.data && <ChestReveal chest={open.data.chest} />}
       {missed && missed.chests.length > 0 && <ChestCascade chests={missed.chests} />}
     </>

@@ -16,16 +16,13 @@ export function ChestSlot({
   name,
   rarity,
   state,
-  progress,
   pending,
   onOpen,
 }: {
-  /** « coffre du jour », « coffre de flamme ». */
+  /** « coffre du jour ». */
   readonly name: string;
   readonly rarity: ChestRarity;
   readonly state: ChestState;
-  /** Repère affiché sous le coffre fermé (« 4 j »). */
-  readonly progress?: string;
   readonly pending: boolean;
   readonly onOpen: () => void;
 }) {
@@ -48,7 +45,7 @@ export function ChestSlot({
     <div className={SLOT}>
       <GameIcon id={chestIcon(rarity, open)} size={IMAGE} className={open ? '' : 'brightness-50 grayscale-50'} />
       <span className="sr-only">{`Le ${name} est ${open ? 'ouvert' : 'fermé'}`}</span>
-      {open ? <span aria-hidden>Ouvert</span> : progress && <span>{progress}</span>}
+      {open && <span aria-hidden>Ouvert</span>}
     </div>
   );
 }

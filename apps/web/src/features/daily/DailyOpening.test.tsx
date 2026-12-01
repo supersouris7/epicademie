@@ -85,14 +85,17 @@ describe('flamme', () => {
         <Flame size={64} days={3} />
       </MotionConfig>,
     );
-    const names = [...view.container.querySelectorAll('img')].map((i) => /flame\/(\w+)\.webp/.exec(i.src)?.[1]);
+    const found = [...view.container.querySelectorAll('img')].map((i) => ({
+      name: /flame\/(\w+)\.webp/.exec(i.src)?.[1],
+      animated: i.classList.contains('will-change-transform'),
+    }));
     view.unmount();
-    return names;
+    return found;
   };
 
-  it('quatre couches animées ; figée (image complète) avec les animations réduites', () => {
-    expect(new Set(images(false))).toEqual(new Set(['grande', 'coeur', 'volute', 'etincelles']));
-    expect(images(true)).toEqual(['complete']);
+  it('une seule image plate, animée ; figée avec les animations réduites', () => {
+    expect(images(false)).toEqual([{ name: 'plate', animated: true }]);
+    expect(images(true)).toEqual([{ name: 'plate', animated: false }]);
   });
 
   it('plus grande et plus vive avec les jours joués', () => {
