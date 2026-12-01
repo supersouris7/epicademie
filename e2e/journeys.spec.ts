@@ -107,7 +107,7 @@ test('Anglais : chapitre du prétérit jouable', async ({ page }) => {
   await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
 });
 
-/** Images des coupes : plus aucune n'est affichée. */
+/** Images des coupes : une seule, au bout du chemin des chapitres. */
 const CUPS = 'img[src*="/rewards/cups/"]';
 
 /** La médaille du palier est affichée et son image réellement chargée. */
@@ -162,7 +162,9 @@ test('Entraînement : coffres à la suite sur le même écran, médaille et chem
   await expect(chapters).not.toContainText('Trophée de la matière');
   await expect(chapters).toContainText('Titre de la matière');
   await expectMedal(chapters.getByRole('button', { name: /Calcul mental/ }).locator('img'), 'argent');
-  await expect(page.locator(CUPS)).toHaveCount(0);
+  // La coupe du titre de la matière, après le grand coffre (en gris tant qu'il n'est pas gagné).
+  await expect(page.locator(CUPS)).toHaveCount(1);
+  await expect(chapters.getByRole('listitem').last().locator(CUPS)).toHaveAttribute('src', /cups\/bronze\.webp/);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });
@@ -179,12 +181,6 @@ test('Entraînement : parcours des matières avec reliques, méga coffre et titr
   await page.route('**/api/v1/profiles/*/mastery-rewards/claim', (route) =>
     route.fulfill({ json: { rewards: [], chests: [] } }),
   );
-  // Choix des titres fourni de même : le serveur refuse les titres qu'il n'a pas attribués.
-  let choice: unknown = { belt: null, insignia: null };
-  await page.route('**/api/v1/profiles/*/title-choice', (route) => {
-    if (route.request().method() === 'PUT') choice = route.request().postDataJSON();
-    return route.fulfill({ json: choice });
-  });
   await page.goto('/jouer/entrainement');
   const path = page.getByRole('list', { name: 'Chemin des matières' });
   await expect(path.getByRole('button', { name: 'Maths', exact: true })).toHaveAccessibleDescription(
@@ -195,23 +191,17 @@ test('Entraînement : parcours des matières avec reliques, méga coffre et titr
   await expect(
     path.getByRole('button', { name: 'Maths', exact: true }).getByRole('img', { name: /boss vaincus sur/ }),
   ).toBeVisible();
-  const emblem = path.getByTestId('class-emblem').locator('img');
-  await expect(emblem).toHaveAttribute('src', /classe-bronze\.webp/);
-  await expect.poll(() => emblem.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  const frame = path.getByTestId('class-frame').locator('img');
+  await expect(frame).toHaveAttribute('src', /frames\/bronze\.webp/);
+  await expect.poll(() => frame.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator(CUPS)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.goto('/progres');
   const mine = page.getByRole('region', { name: 'Mon titre' });
   await expect(mine).toContainText('Coach de 5e');
-  await expect(mine.getByRole('img', { name: 'Ceinture de base' })).toBeVisible();
-  await mine.getByRole('button', { name: 'Choisir ma ceinture et mon insigne' }).click();
-  await mine.getByRole('button', { name: 'Coach de 5e' }).click();
-  await mine.getByRole('button', { name: 'Spécialiste en Maths · 5e' }).click();
-  await expect(mine.getByText('Coach de 5e · Spécialiste en Maths')).toBeVisible();
+  await expect(mine.locator('img[data-frame="bronze"]')).toBeVisible();
+  await expect(mine.getByRole('button')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
-  await page.reload();
-  await expect(mine.getByRole('img', { name: 'Ceinture : Coach de 5e' })).toBeVisible();
-  await expect(mine.getByRole('img', { name: 'Insigne : Spécialiste en Maths · 5e' })).toBeVisible();
 });
 
 test('Smartphone 360 px : le titre de matière le plus long passe à la ligne sans déborder', async ({
@@ -227,9 +217,13 @@ test('Smartphone 360 px : le titre de matière le plus long passe à la ligne sa
     route.fulfill({ json: { rewards: [], chests: [] } }),
   );
   const title = 'Spécialiste en Sciences et technologie · 6e';
-  for (const url of ['/jouer/entrainement/sciences?classe=6e', '/progres']) {
+  const places = [
+    ['/jouer/entrainement/sciences?classe=6e', page.getByRole('region', { name: 'Mon titre' })],
+    ['/progres/trophees', page.getByRole('list', { name: 'Titres de matière' })],
+  ] as const;
+  for (const [url, place] of places) {
     await page.goto(url);
-    const shown = page.getByRole('region', { name: 'Mon titre' }).getByText(title);
+    const shown = place.getByText(title);
     await expect(shown).toBeVisible();
     // Ni la page ni le titre ne dépassent l'écran, et aucun texte n'est coupé.
     const box = (await shown.boundingBox())!;

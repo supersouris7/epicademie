@@ -23,6 +23,9 @@ test('Plusieurs joueurs : connectés, message, profil déjà ouvert refusé, ar�
 
   // Message prédéfini : notification en haut de l'écran de Tom.
   await lea.getByRole('button', { name: /Joueurs connectés/ }).click();
+  // Chaque joueur avec son contour (de base sans titre de classe), image réellement chargée.
+  const frame = lea.getByRole('list', { name: 'Joueurs connectés' }).locator('img[data-frame="base"]').first();
+  await expect.poll(() => frame.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
   await lea.getByRole('button', { name: `Message à Tom${suffix}` }).click();
   await lea.getByRole('button', { name: 'Bien joué !' }).click();
   await expect(tom.getByRole('alert')).toContainText('Bien joué !');

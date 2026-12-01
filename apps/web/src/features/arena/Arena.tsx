@@ -25,7 +25,7 @@ import { GameHud } from '../../shared/ui/game/GameHud.tsx';
 import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
 import { ReportButton } from '../../shared/question/ReportButton.tsx';
 import { playSound, setSoundEnabled } from '../../shared/lib/sound.ts';
-import { useRealtime } from '../realtime/index.ts';
+import { PlayerPortrait, useRealtime } from '../realtime/index.ts';
 import { ArenaRewardNote } from './ArenaReward.tsx';
 import { ChapterChoice } from './ChapterChoice.tsx';
 
@@ -78,7 +78,7 @@ function ArenaSetup({ profile }: { readonly profile: Profile }) {
                 onChange={() => toggle(p.id)}
                 className="h-6 w-6 accent-[var(--accent)]"
               />
-              <HeroFace hero={p.hero} expression="determine" size={40} />
+              <PlayerPortrait id={p.id} hero={p.hero} expression="determine" size={88} />
               <span className="font-display text-xl tracking-wide">{p.name}</span>
             </label>
           ))}
@@ -108,7 +108,12 @@ export function PlayerChip({ arena, id, me }: { readonly arena: ArenaView; reado
       className={`cartoon flex min-w-0 flex-col items-center gap-0.5 p-2 transition-transform ${turn ? 'bg-accent scale-105 text-white' : 'bg-surface'} ${out ? 'opacity-40 grayscale' : ''}`}
     >
       <span className="relative flex">
-        <HeroFace hero={p.hero} expression={out ? 'etourdi' : turn ? 'determine' : 'confiant'} size={48} />
+        {/* Au salon : l'avatar et son contour ; en combat, le visage du héros qui réagit. */}
+        {arena.phase === 'lobby' ? (
+          <PlayerPortrait id={p.id} hero={p.hero} expression="confiant" size={96} />
+        ) : (
+          <HeroFace hero={p.hero} expression={out ? 'etourdi' : turn ? 'determine' : 'confiant'} size={48} />
+        )}
         {lastLife && <DangerHalo />}
       </span>
       <LastLifeAnnouncer danger={lastLife} name={id === me ? undefined : p.name} />

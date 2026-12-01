@@ -39,7 +39,7 @@ export function Online({ profile }: { readonly profile: Profile }) {
       <ul className="flex flex-col gap-3" aria-label="Joueurs connectés">
         {others.map((p) => (
           <li key={p.id} className="cartoon bg-surface flex flex-wrap items-center gap-3 p-3">
-            <CharacterAvatar avatar={p.avatar} size={52} />
+            <CharacterAvatar avatar={p.avatar} frame={p.classTier ?? 'base'} size={96} />
             <HeroFace hero={p.hero} expression="joie" size={44} />
             <span className="font-display min-w-0 flex-1 text-xl tracking-wide">
               {p.name}

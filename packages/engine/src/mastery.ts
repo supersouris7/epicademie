@@ -1,4 +1,4 @@
-import { BOSS_MEDALS, gradeInfo, type BossMedal, type Grade, type MasteryReward } from '@epicademie/shared';
+import { BOSS_MEDALS, gradeInfo, GRADES, type BossMedal, type Grade, type MasteryReward } from '@epicademie/shared';
 import { medalsUpTo } from './loot.ts';
 
 /**
@@ -152,22 +152,13 @@ const CLASS_TITLES: Record<BossMedal, string> = {
 export const classTitle = (tier: BossMedal, grade: Grade) =>
   `${CLASS_TITLES[tier]}${grade === 'adulte' ? ' ·' : ' de'} ${gradeInfo(grade).name}`;
 
-/**
- * Titres portés ensemble : « Maître de 5e · Virtuose en Maths ». La classe de la matière n'est
- * répétée que si la ceinture ne la dit pas. Null sans ceinture ni insigne.
- */
-export function wornTitle(
-  belt: { readonly tier: BossMedal; readonly grade: Grade } | null,
-  insignia: { readonly tier: BossMedal; readonly grade: Grade; readonly subjectName: string } | null,
-): string | null {
-  const parts: string[] = belt ? [classTitle(belt.tier, belt.grade)] : [];
-  if (insignia) {
-    const { tier, grade, subjectName } = insignia;
-    parts.push(
-      belt?.grade === grade
-        ? shortSubjectTitle(tier, subjectName)
-        : subjectTitle(tier, subjectName, gradeInfo(grade).name),
-    );
-  }
-  return parts.length > 0 ? parts.join(' · ') : null;
+/** Meilleur titre de classe gagné : le plus haut palier, puis la classe la plus avancée ; null sinon. */
+export function bestClassTitle(
+  rewards: readonly MasteryReward[],
+): { readonly tier: BossMedal; readonly grade: Grade } | null {
+  const [best] = rewards
+    .filter((r) => r.kind === 'classe')
+    .map((r) => ({ tier: r.tier, grade: r.target as Grade }))
+    .sort((a, b) => tierRank(b.tier) - tierRank(a.tier) || GRADES.indexOf(b.grade) - GRADES.indexOf(a.grade));
+  return best ?? null;
 }

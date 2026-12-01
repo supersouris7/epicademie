@@ -1,11 +1,11 @@
 import { and, asc, eq, isNull } from 'drizzle-orm';
-import { ChestSchema, TitleChoiceSchema, type Chest, type MasteryReward, type TitleChoice } from '@epicademie/shared';
+import { ChestSchema, type Chest, type MasteryReward } from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
-import { classRewards, masteryRewards, titleChoices } from '../../db/schema.ts';
+import { classRewards, masteryRewards } from '../../db/schema.ts';
 
 /**
  * Accès aux paliers de chapitre, de matière (`mastery_rewards`) et de classe (`class_rewards`)
- * gagnés, et aux titres portés (`title_choices`).
+ * gagnés.
  */
 export function masteryRepo(db: Executor) {
   const columns = { kind: masteryRewards.kind, target: masteryRewards.target, tier: masteryRewards.tier };
@@ -24,31 +24,6 @@ export function masteryRepo(db: Executor) {
         .where(eq(classRewards.profileId, profileId))
         .orderBy(asc(classRewards.obtainedAt), asc(classRewards.grade));
       return [...rows, ...classes.map(asClass)];
-    },
-
-    /** Titres portés ; sans choix enregistré : ceinture de base, emplacement vide. */
-    async titleChoice(profileId: string): Promise<TitleChoice> {
-      const [row] = await db.select().from(titleChoices).where(eq(titleChoices.profileId, profileId));
-      const pick = (target: string | null | undefined, tier: string | null | undefined) =>
-        target ? { target, tier } : null;
-      return TitleChoiceSchema.parse({
-        belt: pick(row?.beltTarget, row?.beltTier),
-        insignia: pick(row?.insigniaTarget, row?.insigniaTier),
-      });
-    },
-
-    async saveTitleChoice(profileId: string, { belt, insignia }: TitleChoice, at: Date): Promise<void> {
-      const values = {
-        beltTarget: belt?.target ?? null,
-        beltTier: belt?.tier ?? null,
-        insigniaTarget: insignia?.target ?? null,
-        insigniaTier: insignia?.tier ?? null,
-        updatedAt: at,
-      };
-      await db
-        .insert(titleChoices)
-        .values({ profileId, ...values })
-        .onConflictDoUpdate({ target: titleChoices.profileId, set: values });
     },
 
     /** Inscrit un palier et son coffre ; false s'il l'était déjà (jamais deux fois). */

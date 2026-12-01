@@ -41,10 +41,7 @@ import {
   type AnswerSubmit,
   type Level,
   type MasteryClaim,
-  type MasteryKind,
   type MasteryReward,
-  type TitleChoice,
-  type TitlePick,
   type SessionCreate,
   type SessionCreated,
   type SessionSkillSummary,
@@ -278,15 +275,6 @@ async function settleRewards(
   };
 }
 
-const TITLE_NOT_EARNED = 'Tu n’as pas encore gagné ce titre.';
-
-/** Vrai si la ceinture est un titre de classe gagné et l'insigne un titre de matière gagné. */
-function isEarned(rewards: readonly MasteryReward[], { belt, insignia }: TitleChoice): boolean {
-  const has = (kind: MasteryKind, pick: TitlePick | null) =>
-    pick === null || rewards.some((r) => r.kind === kind && r.target === pick.target && r.tier === pick.tier);
-  return has('classe', belt) && has('matiere', insignia);
-}
-
 export interface TrainingDeps {
   readonly db: Db;
   readonly clock: Clock;
@@ -321,18 +309,6 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
 
     masteryRewards(profileId: string): Promise<MasteryReward[]> {
       return masteryRepo(db).rewards(profileId);
-    },
-
-    titleChoice(profileId: string): Promise<TitleChoice> {
-      return masteryRepo(db).titleChoice(profileId);
-    },
-
-    /** Porte une ceinture et un insigne : seulement des titres gagnés par ce profil. */
-    async setTitleChoice(profileId: string, choice: TitleChoice): Promise<TitleChoice> {
-      const repo = masteryRepo(db);
-      if (!isEarned(await repo.rewards(profileId), choice)) throw conflict(TITLE_NOT_EARNED);
-      await repo.saveTitleChoice(profileId, choice, clock.now());
-      return repo.titleChoice(profileId);
     },
 
     /** Rattrapage puis paliers pas encore montrés (donnés une seule fois). */

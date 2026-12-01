@@ -1,6 +1,8 @@
-import { asc, eq, gte, and, sql } from 'drizzle-orm';
+import { asc, eq, gte, and, inArray, sql } from 'drizzle-orm';
+import { highestTier } from '@epicademie/engine';
 import {
   defaultHero,
+  type BossMedal,
   type HeroId,
   type ItemId,
   type Profile,
@@ -8,7 +10,7 @@ import {
   type ProfileUpdate,
 } from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
-import { inventory, ownedHeroes, profiles, type ProfileRow } from '../../db/schema.ts';
+import { classRewards, inventory, ownedHeroes, profiles, type ProfileRow } from '../../db/schema.ts';
 
 /** Accès aux données des profils (aucune règle métier ici : voir profiles.service.ts). */
 
@@ -66,6 +68,20 @@ export function profilesRepo(db: Executor) {
         .where(eq(profiles.familyId, familyId))
         .orderBy(asc(profiles.createdAt), asc(profiles.id));
       return rows.map(toProfile);
+    },
+
+    /** Palier du meilleur titre de classe de chaque profil qui en a un (contour de son avatar). */
+    async classTiers(ids: readonly string[]): Promise<Map<string, BossMedal>> {
+      if (ids.length === 0) return new Map();
+      const rows = await db
+        .select({ profileId: classRewards.profileId, tier: classRewards.tier })
+        .from(classRewards)
+        .where(inArray(classRewards.profileId, [...ids]));
+      const tiers = new Map<string, BossMedal>();
+      for (const { profileId, tier } of rows) {
+        tiers.set(profileId, highestTier([tier, tiers.get(profileId) ?? null]) ?? tier);
+      }
+      return tiers;
     },
 
     async find(id: string): Promise<ProfileRow | undefined> {
