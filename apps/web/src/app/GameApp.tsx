@@ -22,6 +22,7 @@ import {
   useSessionSync,
 } from '../features/account/index.ts';
 import { useProfile } from '../features/profiles/index.ts';
+import { DuelInvitations } from '../features/duel/index.ts';
 import { Notifications, RealtimeLink } from '../features/realtime/index.ts';
 import { Term } from '../shared/question/Term.tsx';
 import { NoDefinitions } from '../shared/question/TermLocked.tsx';
@@ -70,6 +71,7 @@ const EvaluationResults = lazyScreen(
   async () => (await import('../features/evaluation/EvaluationResults.tsx')).EvaluationResults,
 );
 const Arena = lazyScreen(async () => (await import('../features/arena/Arena.tsx')).Arena);
+const Duel = lazyScreen(async () => (await import('../features/duel/Duel.tsx')).Duel);
 const Online = lazyScreen(async () => (await import('../features/realtime/Online.tsx')).Online);
 const Friends = lazyScreen(async () => (await import('../features/realtime/Friends.tsx')).Friends);
 const TvScreen = lazyScreen(async () => (await import('../features/tv/TvScreen.tsx')).TvScreen);
@@ -89,7 +91,7 @@ const AssetPreview = import.meta.env.DEV
 const PRELOAD = [
   [Hub, ProfilePicker, ModeSetup, Chapters, Notions, BossChapters, Progress, ParentHome],
   [SkillIntro, TrainingPlay, BossPlay, SubjectProgress, TrophiesPage, Shop, MultiModes, Settings, Dictionary],
-  [DefiPlay, EvaluationHome, EvaluationPlay, EvaluationResults, Arena, Online, Friends, TvScreen],
+  [DefiPlay, EvaluationHome, EvaluationPlay, EvaluationResults, Arena, Duel, Online, Friends, TvScreen],
   [ChildReport, ParentProfiles, ParentProfileEditor, ParentSettings, Subscription, PaymentSimulator],
   [ProfileEditor, DeleteFamily, About],
 ];
@@ -122,6 +124,7 @@ function ConnectedShell({ profileId }: { readonly profileId: string | null }) {
       <Warmup profileId={profileId} screens={PRELOAD} />
       <RealtimeLink profileId={profileId} />
       <Notifications />
+      <DuelInvitations />
     </RequireAccount>
   );
 }
@@ -209,6 +212,7 @@ export function GameApp() {
             <Route path="/dictionnaire" element={<WithProfile>{(p) => <Dictionary profile={p} />}</WithProfile>} />
             <Route path="/multi" element={<WithProfile>{(p) => <MultiModes profile={p} />}</WithProfile>} />
             <Route path="/arene" element={<WithProfile>{(p) => <Arena profile={p} />}</WithProfile>} />
+            <Route path="/arene/duel" element={<WithProfile>{(p) => <Duel profile={p} />}</WithProfile>} />
             <Route path="/connectes" element={<WithProfile>{(p) => <Online profile={p} />}</WithProfile>} />
             <Route path="/amis" element={<WithProfile>{(p) => <Friends profile={p} />}</WithProfile>} />
             <Route

@@ -28,7 +28,7 @@ import {
 import type { Clock } from '../../core/clock.ts';
 import type { Random } from '../../core/random.ts';
 import { drawFromPool } from './class-pool.ts';
-import { duelAccess, isOpenSubject, lockedNotice, sharedSubjects, type DuelAccessDeps } from './duel-access.ts';
+import { duelAccess, isOpenSubject, lockedNotice, unlockedSubjects, type DuelAccessDeps } from './duel-access.ts';
 import { duelPlayer, duelView, type Duel, type DuelPlayer } from './duel-view.ts';
 import type { Presence } from './presence.ts';
 
@@ -223,7 +223,7 @@ function createInvitations(deps: DuelDeps, registry: Registry, match: ReturnType
   const isBusy = (profileId: string) => of(profileId).some((d) => d.end === null && (running(d) || d.starting));
   const free = (profileId: string) => presence.isOnline(profileId) && !isBusy(profileId) && !isBusyElsewhere(profileId);
   const seat = (profileId: string) => ({ profileId, familyId: presence.familyOf(profileId) ?? '' });
-  const subjectsFor = (a: string, b: string) => sharedSubjects(deps, [seat(a), seat(b)]);
+  const subjectsFor = (profileId: string) => unlockedSubjects(deps, seat(profileId));
   const accessesOf = ({ players, subject }: Duel) =>
     Promise.all(players.map((p) => duelAccess(deps, { profileId: p.profile.id, familyId: p.familyId }, subject)));
 
@@ -232,7 +232,7 @@ function createInvitations(deps: DuelDeps, registry: Registry, match: ReturnType
     if (accesses.every((a) => a.unlocked)) return false;
     for (const side of sides) {
       const other = d.players[side === 0 ? 1 : 0].profile;
-      emit(d.players[side].profile.id, 'duel:locked', lockedNotice(d.subject, other, accesses[side]?.missing ?? 0));
+      emit(d.players[side].profile.id, 'duel:locked', lockedNotice(other.id, d.subject));
     }
     return true;
   };
@@ -372,10 +372,10 @@ export function createDuels(deps: DuelDeps) {
     isBusy,
     count: () => duels.size,
 
-    /** Matières débloquées pour soi et pour un joueur lié ; sans liaison, aucune réponse. */
+    /** Ses matières débloquées, pour défier un joueur lié ; sans liaison, aucune réponse. */
     async subjects(profileId: string, to: string): Promise<void> {
       if (to === profileId || !presence.linked(profileId, to)) return;
-      const subjects = await subjectsFor(profileId, to);
+      const subjects = await subjectsFor(profileId);
       // La liaison a pu être retirée pendant la lecture.
       if (presence.linked(profileId, to)) emit(profileId, 'duel:subjects', { to, subjects });
     },

@@ -1,6 +1,6 @@
 import { chaptersOf } from '@epicademie/content';
 import { defiAccess, type DefiAccess, type SkillState } from '@epicademie/engine';
-import { SUBJECTS, type DuelLocked, type Profile, type SubjectId } from '@epicademie/shared';
+import { DUEL_LOCKED_MESSAGE, SUBJECTS, type DuelLocked, type SubjectId } from '@epicademie/shared';
 
 /**
  * Accès d'un joueur au Duel, matière par matière : la règle des Défis (`defiAccess`,
@@ -47,28 +47,19 @@ export async function duelAccess(
   return subjectAccess(deps, player.familyId, await deps.medalsOf(player.profileId), subject);
 }
 
-/** Matières débloquées pour chacun des joueurs. */
-export async function sharedSubjects(
+/** Matières débloquées pour ce joueur (jamais celles d'un autre : docs/adr/0040). */
+export async function unlockedSubjects(
   deps: DuelAccessDeps,
-  players: readonly { readonly profileId: string; readonly familyId: string }[],
+  { profileId, familyId }: { readonly profileId: string; readonly familyId: string },
 ): Promise<SubjectId[]> {
-  const unlocked = await Promise.all(
-    players.map(async ({ profileId, familyId }) => {
-      const medals = await deps.medalsOf(profileId);
-      const accesses = await Promise.all(OPEN_SUBJECTS.map((s) => subjectAccess(deps, familyId, medals, s)));
-      return new Set(OPEN_SUBJECTS.filter((_, i) => accesses[i]?.unlocked));
-    }),
-  );
-  return OPEN_SUBJECTS.filter((s) => unlocked.every((mine) => mine.has(s)));
+  const medals = await deps.medalsOf(profileId);
+  const accesses = await Promise.all(OPEN_SUBJECTS.map((s) => subjectAccess(deps, familyId, medals, s)));
+  return OPEN_SUBJECTS.filter((_, i) => accesses[i]?.unlocked);
 }
 
-/** Refus « pas encore » : ce qu'il reste à gagner, ou l'adversaire qui n'y est pas encore. */
-export function lockedNotice(subject: SubjectId, other: Profile, missing: number): DuelLocked {
-  const name = SUBJECTS.find((s) => s.id === subject)?.name ?? subject;
-  const medals = missing > 1 ? 'médailles' : 'médaille';
-  const message =
-    missing > 0
-      ? `Pas encore ! Gagne encore ${missing} ${medals} en ${name} à l'Entraînement pour débloquer ce duel.`
-      : `${other.name} n'a pas encore débloqué le duel en ${name}. Choisissez une autre matière !`;
-  return { to: other.id, subject, missing, message };
-}
+/** Refus « pas encore » : le même quel que soit le joueur qui n'a pas débloqué la matière. */
+export const lockedNotice = (to: string, subject: SubjectId): DuelLocked => ({
+  to,
+  subject,
+  message: DUEL_LOCKED_MESSAGE,
+});

@@ -17,6 +17,7 @@ React 19, Vite, Tailwind 4, motion (animations), React Query (données serveur),
 | `training` | chapitres, notions, partie d'entraînement et bilan                                                                                                                          |
 | `boss`     | chapitres de boss, combat, choix du héros, Empereur du Savoir, boutique                                                                                                     |
 | `arena`    | arène multijoueur (salon, tour par tour)                                                                                                                                    |
+| `duel`     | duel à distance : défi d’un joueur lié, partie, bilan, revanche (état du serveur dans `store.ts`, écrans à la demande, invitation sur tous les écrans)                      |
 | `realtime` | connexion temps réel, joueurs connectés, notifications, messages                                                                                                            |
 | `progress` | progression par notion, médailles, reliques                                                                                                                                 |
 | `settings` | paramètres, à propos, crédits                                                                                                                                               |

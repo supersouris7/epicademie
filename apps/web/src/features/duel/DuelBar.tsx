@@ -1,0 +1,69 @@
+import { DUEL_LIVES, DUEL_ROUNDS_TO_WIN, type DuelFighter, type DuelView } from '@epicademie/shared';
+import { HeroFace } from '../../shared/battle/HeroFace.tsx';
+import { HUD_FRAME, HudBar, HudPortrait } from '../../shared/ui/game/Hud.tsx';
+
+/** Barre du Duel (pièces du HUD de combat) : vies, bouclier et manches des deux joueurs. */
+export function DuelBar({ view }: { readonly view: DuelView }) {
+  return (
+    <div className={`${HUD_FRAME} flex items-start gap-2 px-2 py-1.5 sm:gap-3 sm:px-3`} aria-label="Duel" role="group">
+      <Fighter fighter={view.you} side="left" label={`${view.you.name} (toi)`} />
+      <span
+        className="font-display text-toon shrink-0 self-center text-2xl leading-none text-[var(--gold)] italic"
+        aria-hidden
+      >
+        VS
+      </span>
+      <Fighter fighter={view.opponent} side="right" label={view.opponent.name} />
+    </div>
+  );
+}
+
+function Fighter({
+  fighter,
+  side,
+  label,
+}: {
+  readonly fighter: DuelFighter;
+  readonly side: 'left' | 'right';
+  readonly label: string;
+}) {
+  const { lives, shield, roundsWon, away, hero, name } = fighter;
+  const mirrored = side === 'right';
+  return (
+    <div className={`flex min-w-0 flex-1 items-center gap-2 ${mirrored ? 'flex-row-reverse' : ''}`}>
+      <HudPortrait side={side} size={48}>
+        <HeroFace hero={hero} expression={lives <= 1 ? 'etourdi' : 'determine'} size={42} />
+      </HudPortrait>
+      <div className={`flex min-w-0 flex-1 flex-col gap-1 ${mirrored ? 'items-end' : ''}`}>
+        <span className="font-display text-toon max-w-full truncate text-sm tracking-wide sm:text-base">{label}</span>
+        <HudBar
+          side={side}
+          value={lives}
+          max={DUEL_LIVES}
+          role="img"
+          label={`${name} : ${lives} vies sur ${DUEL_LIVES}`}
+        />
+        <span className={`flex flex-wrap items-center gap-1.5 text-xs font-bold ${mirrored ? 'justify-end' : ''}`}>
+          <span
+            role="img"
+            aria-label={`${name} : ${roundsWon} manche sur ${DUEL_ROUNDS_TO_WIN}`}
+            className="flex items-center gap-1"
+          >
+            {Array.from({ length: DUEL_ROUNDS_TO_WIN }, (_, i) => (
+              <span
+                key={i}
+                className={`h-2.5 w-2.5 rotate-45 border border-white/70 ${i < roundsWon ? 'bg-[var(--gold)]' : 'bg-black/40'}`}
+              />
+            ))}
+          </span>
+          {shield && <span className="rounded-full bg-cyan-300 px-2 text-black">🛡 Bouclier</span>}
+          {away && (
+            <span role="status" className="bg-danger rounded-full px-2 text-white">
+              Déconnecté…
+            </span>
+          )}
+        </span>
+      </div>
+    </div>
+  );
+}

@@ -21,6 +21,7 @@ export default defineConfig({
         'profiles.spec.ts',
         'journeys.spec.ts',
         'multi.spec.ts',
+        'duel.spec.ts',
         'hud.spec.ts',
         'lisibilite.spec.ts',
         'defis.spec.ts',

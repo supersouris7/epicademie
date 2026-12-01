@@ -37,8 +37,9 @@ discussion libre ; aucune donnée d'invité conservée ; une seule instance serv
   ne se lance, que dans une matière débloquée pour **chacun** (`defiAccess` : 5 notions médaillées,
   bronze ou mieux, toutes classes, chapitres jouables par sa famille, hors notions désactivées).
   Chacun tire ses questions parmi **ses** notions médaillées. Contrôle serveur au défi puis au
-  lancement ; refus `duel:locked` (« pas encore »), sans le compte de médailles de l'adversaire.
-  Aucune médaille n'est gagnée en Duel. `duel:subjects` liste les matières débloquées pour les deux.
+  lancement. Un joueur ne doit pas pouvoir déduire ce que l'autre a débloqué : `duel:subjects` ne
+  liste que **ses propres** matières, et le refus `duel:locked` (« pas encore ») porte une phrase
+  unique, sans nom, sans compte de médailles ni motif. Aucune médaille n'est gagnée en Duel.
 - **Équité « questions de sa classe »** (Quiz TV) : l'hôte choisit une **matière** (parmi celles proposées à
   toutes les classes présentes). Chaque joueur tire dans les chapitres de cette matière à
   `playedGrade(sa classe)`, limités aux chapitres que la **famille qui paie** peut jouer
