@@ -122,8 +122,14 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 
 Chaque profil a un avatar et un héros (Alex ou Lina, colonne `hero`). Le héros se choisit dans le Mode
 Histoire seulement : écran de choix façon arcade (`HeroSelect`) au premier lancement (`heroChosen` faux,
-migration 0038), puis bouton « Sélectionner un héros ». L'accueil l'affiche sans l'ouvrir ; l'ancienne
+migration 0038), puis bouton « Sélectionner un héros ». L'accueil ne l'affiche pas ; l'ancienne
 adresse `/heros` redirige vers `/jouer/boss`.
+
+## Accueil
+
+L'encadré du jour (feu de la semaine, quêtes, coffre) tient la colonne de gauche, à la même hauteur que les
+deux grands modes. Sur téléphone tenu droit (`phone:`), il passe en haut et tous les boutons de mode deviennent
+des bandes sur toute la largeur : icône à gauche, nom à droite, une par ligne.
 
 ## Écran de jeu : écran coupé
 
