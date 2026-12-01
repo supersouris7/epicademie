@@ -138,7 +138,7 @@ function PastExams({ profileId }: { readonly profileId: string }) {
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-label="Anciennes épreuves réussies">
         {data.map((t) => (
           <li key={t.chapterId} className="bg-surface-2 flex items-center gap-2 rounded-2xl p-2">
-            <GameIcon id="rewards-collectibles-trophy" size={40} />
+            <Cup tier="or" size={40} />
             <span className="min-w-0 flex-1 font-bold">{getChapter(t.chapterId)?.title ?? t.chapterId}</span>
           </li>
         ))}

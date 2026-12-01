@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { cupsIn } from '../../testing/cups.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
@@ -56,6 +57,7 @@ describe('Mes progrès : trophées et badges', () => {
     expect(within(bosses).getByLabelText('Se loger, travailler, avoir des loisirs : médaille Or')).toBeInTheDocument();
     const list = await screen.findByRole('list', { name: 'Anciennes épreuves réussies' });
     expect(within(list).getByText('Se loger, travailler, avoir des loisirs')).toBeInTheDocument();
+    expect(cupsIn(list)).toEqual(['or']);
   });
 
   it('aucun boss vaincu : message d’encouragement', async () => {
@@ -74,6 +76,8 @@ describe('Mes progrès : trophées et badges', () => {
     const list = await screen.findByRole('list', { name: 'Coupes de chapitre' });
     expect(await within(list).findByLabelText('Calcul mental : Coupe d’argent')).toBeInTheDocument();
     expect(within(list).getAllByLabelText(/Pas encore gagnée/).length).toBeGreaterThan(0);
+    expect(cupsIn(within(list).getByLabelText('Calcul mental : Coupe d’argent'))).toEqual(['argent']);
+    expect(cupsIn(within(list).getAllByLabelText(/Pas encore gagnée/)[0]!)).toEqual(['bronze gris']);
     expect(screen.queryByRole('list', { name: 'Anciennes épreuves réussies' })).not.toBeInTheDocument();
   });
 
@@ -82,6 +86,7 @@ describe('Mes progrès : trophées et badges', () => {
     const list = await screen.findByRole('list', { name: 'Trophées de matière' });
     expect(list).toHaveTextContent('Trophée d’or : Maths · 5e');
     expect(list).toHaveTextContent('Virtuose en Maths · 5e');
+    expect(cupsIn(list)).toEqual(['or']);
   });
 
   it('Mes progrès : le titre s’affiche sous le pseudo', async () => {
