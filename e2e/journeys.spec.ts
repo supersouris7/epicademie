@@ -471,7 +471,7 @@ async function expectSmoothFlame(page: Page, info: TestInfo): Promise<void> {
   const strip = page.locator('[data-flame-target] img');
   await expect(strip).toHaveCount(1);
   await expect(strip).toHaveAttribute('src', /flame\/strip\.webp/);
-  await expect(strip).toHaveCSS('animation-name', 'flame-loop');
+  await expect(strip.locator('..')).toHaveCSS('animation-name', 'flame-flicker');
   // Une image à la fois : la bande est huit fois plus large que la place de la flamme.
   const ratio = await strip.evaluate((img: HTMLImageElement) => img.offsetWidth / img.parentElement!.offsetWidth);
   expect(ratio).toBeCloseTo(8, 1);

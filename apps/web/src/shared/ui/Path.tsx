@@ -1,11 +1,39 @@
 import type { ReactNode } from 'react';
+import { motion, type Variants } from 'motion/react';
+import { useEntrance } from '../lib/entrance.ts';
 
 /** Parcours en étapes (Entraînement, Mode Histoire) : une liste ordonnée qui mène à un but, en bas. */
 
 /** Étape d'un chemin (notion, chapitre, matière, récompense) : un trait centré mène à la suivante. */
+/**
+ * Apparition : chaque étape (trait compris) arrive en fondu, de haut en bas, l'une après l'autre,
+ * sans rebond ; uniquement à la première visite de la page (et jamais avec « réduire les animations »).
+ */
+const LIST: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
+const STEP: Variants = {
+  hidden: { opacity: 0, y: -10 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: 'easeOut' } },
+};
+
+/** Liste ordonnée d'un parcours. */
+export function PathList({ label, children }: { readonly label: string; readonly children: ReactNode }) {
+  const enter = useEntrance();
+  return (
+    <motion.ol
+      aria-label={label}
+      className="flex flex-col gap-4"
+      variants={LIST}
+      initial={enter ? 'hidden' : false}
+      animate="show"
+    >
+      {children}
+    </motion.ol>
+  );
+}
+
 export function PathStep({ last = false, children }: { readonly last?: boolean; readonly children: ReactNode }) {
   return (
-    <li className="relative flex flex-col">
+    <motion.li variants={STEP} className="relative flex flex-col">
       {!last && (
         <span
           aria-hidden
@@ -13,7 +41,7 @@ export function PathStep({ last = false, children }: { readonly last?: boolean; 
         />
       )}
       {children}
-    </li>
+    </motion.li>
   );
 }
 

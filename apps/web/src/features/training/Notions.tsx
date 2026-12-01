@@ -1,3 +1,4 @@
+import { PathList } from '../../shared/ui/Path.tsx';
 import { motion } from 'motion/react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { chapterSens, type Chapter, type Sens, getOpenChapter } from '@epicademie/content';
@@ -11,14 +12,12 @@ import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
 import { chestIcon } from '../../design/items.ts';
 import { masteryOf } from '../../shared/lib/progress.ts';
-import { useEntrance } from '../../shared/lib/entrance.ts';
 import { skillPath } from './path.ts';
 import { earnedTier, medalName, tierProgress } from './mastery.ts';
 import { PathStep, PendingRewards, RewardStep } from './MasteryViews.tsx';
 
 /** Entraînement : le chemin des notions d'un chapitre, jusqu'à son coffre et sa médaille. */
 export function Notions({ profile }: { readonly profile: Profile }) {
-  const enter = useEntrance();
   const { subject = '', chapterId = '' } = useParams();
   const navigate = useNavigate();
   const chapter = getOpenChapter(chapterId);
@@ -32,8 +31,8 @@ export function Notions({ profile }: { readonly profile: Profile }) {
       <PendingRewards profileId={profile.id} />
       <WhyLearn sens={chapterSens(chapter)} />
       {/* Chemin de notions, chacune avec sa médaille ; au bout, le coffre puis la médaille du chapitre. */}
-      <ol aria-label="Chemin des notions" className="flex flex-col gap-4">
-        {chapter.skills.map((s, i) => {
+      <PathList label="Chemin des notions">
+        {chapter.skills.map((s) => {
           const st = states.get(s.id);
           const m = masteryOf(st, profile.gender);
           const off = disabled?.has(s.id) === true;
@@ -41,9 +40,6 @@ export function Notions({ profile }: { readonly profile: Profile }) {
             <PathStep key={s.id}>
               <motion.button
                 type="button"
-                initial={enter ? { x: -20, opacity: 0 } : false}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{ delay: i * 0.03 }}
                 onClick={() => open(s.id)}
                 disabled={off}
                 className="cartoon cartoon-press bg-surface flex w-full flex-wrap items-center gap-3 p-4 text-left disabled:opacity-60"
@@ -65,7 +61,7 @@ export function Notions({ profile }: { readonly profile: Profile }) {
           );
         })}
         <ChapterRewards profileId={profile.id} chapter={chapter} states={states} disabled={disabled} />
-      </ol>
+      </PathList>
     </PageShell>
   );
 }

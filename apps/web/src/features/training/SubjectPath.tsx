@@ -15,14 +15,13 @@ import {
   type SubjectInfo,
 } from '@epicademie/shared';
 import { chestIcon } from '../../design/items.ts';
-import { useEntrance } from '../../shared/lib/entrance.ts';
 import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
-import { PathStep, RewardStep } from '../../shared/ui/Path.tsx';
+import { PathList, PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
 import { earnedTier, tierProgress } from './mastery.ts';
 import { PendingRewards } from './MasteryViews.tsx';
@@ -46,12 +45,11 @@ export function SubjectPath({
   return (
     <>
       <PendingRewards profileId={profile.id} />
-      <ol aria-label="Chemin des matières" className="flex flex-col gap-4">
-        {SUBJECTS.map((s, i) => (
+      <PathList label="Chemin des matières">
+        {SUBJECTS.map((s) => (
           <SubjectStep
             key={s.id}
             subject={s}
-            index={i}
             grade={grade}
             states={states}
             relic={s.available ? relicOf(s.id) : NO_RELIC}
@@ -59,7 +57,7 @@ export function SubjectPath({
           />
         ))}
         <ClassRewards grade={grade} rewards={rewards} />
-      </ol>
+      </PathList>
     </>
   );
 }
@@ -70,32 +68,24 @@ const NO_RELIC: RelicProgress = { won: 0, max: 0 };
 /** Une matière sur le chemin : sa relique et les notions acquises dans la classe. */
 function SubjectStep({
   subject: s,
-  index,
   grade,
   states,
   relic,
   onPick,
 }: {
   readonly subject: SubjectInfo;
-  readonly index: number;
   readonly grade: Grade;
   readonly states: ReadonlyMap<string, SkillProgress>;
   readonly relic: RelicProgress;
   readonly onPick: (subject: SubjectId, name: string, available: boolean) => void;
 }) {
-  const enter = useEntrance();
   const label = subjectLabel(s.id, grade);
   const ids = chaptersOf(s.id, grade).flatMap((c) => c.skills.map((k) => k.id));
   // Rien à suivre pour une matière à venir ou sans chapitre dans la classe.
   const hasContent = s.available && ids.length > 0;
   return (
     <PathStep>
-      <motion.div
-        className="relative"
-        initial={enter ? { y: 20, opacity: 0 } : false}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: index * 0.04 }}
-      >
+      <motion.div className="relative">
         <button
           type="button"
           onClick={() => onPick(s.id, label, s.available)}

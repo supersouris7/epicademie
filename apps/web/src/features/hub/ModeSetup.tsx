@@ -19,7 +19,7 @@ import { EmperorScene, emperorDue, useHeroSelect } from '../boss/index.ts';
 import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { assetSrc } from '../../design/assets.ts';
 import { RELICS } from '../../design/relics.ts';
-import { PathStep, RewardStep } from '../../shared/ui/Path.tsx';
+import { PathList, PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { MODE_MOODS, setupBubble } from '../../shared/lib/modes.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
@@ -208,7 +208,6 @@ function StoryPath({
   readonly relicOf: (subject: string) => RelicProgress;
   readonly onPick: (subject: SubjectId, name: string, available: boolean) => void;
 }) {
-  const enter = useEntrance();
   // Une matière à venir ou sans boss dans la classe n'a pas de relique à reconstituer.
   const relics = SUBJECTS.filter((s) => s.available)
     .map((s) => relicOf(s.id))
@@ -216,19 +215,14 @@ function StoryPath({
   const rebuilt = relics.filter((r) => r.won === r.max).length;
   const emperor = assetSrc('bosses-empereur-empereur');
   return (
-    <ol aria-label="Chemin des matières" className="flex flex-col gap-4">
-      {SUBJECTS.map((s, i) => {
+    <PathList label="Chemin des matières">
+      {SUBJECTS.map((s) => {
         const label = subjectLabel(s.id, grade);
         const { won, max } = s.available ? relicOf(s.id) : { won: 0, max: 0 };
         const state = max > 0 && won === max ? 'Relique reconstituée !' : `Éclats rassemblés : ${won}/${max}`;
         return (
           <PathStep key={s.id}>
-            <motion.div
-              className="relative"
-              initial={enter ? { y: 20, opacity: 0 } : false}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: i * 0.04 }}
-            >
+            <motion.div className="relative">
               <button
                 type="button"
                 onClick={() => onPick(s.id, label, s.available)}
@@ -279,7 +273,7 @@ function StoryPath({
           />
         </div>
       </PathStep>
-    </ol>
+    </PathList>
   );
 }
 

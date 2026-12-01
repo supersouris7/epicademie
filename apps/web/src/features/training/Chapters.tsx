@@ -1,3 +1,4 @@
+import { PathList } from '../../shared/ui/Path.tsx';
 import { motion } from 'motion/react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { chaptersOf } from '@epicademie/content';
@@ -11,7 +12,6 @@ import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useGradeChoice } from '../../shared/lib/grades.ts';
 import { chapterProgress } from '../../shared/lib/progress.ts';
-import { useEntrance } from '../../shared/lib/entrance.ts';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { PremiumLock } from '../../shared/ui/game/PremiumLock.tsx';
 import { useChapterAccess } from '../parent/index.ts';
@@ -21,7 +21,6 @@ const LOCKED = 'Ce chapitre fait partie de l’abonnement familial : demande à 
 
 /** Entraînement : choix du chapitre d'une matière. */
 export function Chapters({ profile }: { readonly profile: Profile }) {
-  const enter = useEntrance();
   const { subject = '' } = useParams();
   const navigate = useNavigate();
   const info = SUBJECTS.find((s) => s.id === subject);
@@ -46,8 +45,8 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
       <PlayerTitles profile={profile} titles={trophy ? [titleOf(trophy, target)] : []} />
       <p className="text-muted text-lg font-bold">Choisis un chapitre du programme de {gradeInfo(grade).name}.</p>
       {/* Chemin des chapitres, chacun avec sa médaille ; au bout, le grand coffre et le titre. */}
-      <ol aria-label="Chemin des chapitres" className="flex flex-col gap-4">
-        {chapters.map((c, i) => {
+      <PathList label="Chemin des chapitres">
+        {chapters.map((c) => {
           const p = chapterProgress(
             c.skills.map((s) => s.id),
             states,
@@ -58,9 +57,6 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
             <PathStep key={c.id}>
               <motion.button
                 type="button"
-                initial={enter ? { y: 20, opacity: 0 } : false}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: i * 0.03 }}
                 onClick={() =>
                   canPlay(c.id) ? void navigate(`/jouer/entrainement/${subject}/${c.id}`) : showToast(LOCKED)
                 }
@@ -85,7 +81,7 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
           );
         })}
         <SubjectRewards subject={info.id} grade={grade} chapters={chapters} rewards={rewards} />
-      </ol>
+      </PathList>
       {toast}
     </PageShell>
   );

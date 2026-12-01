@@ -169,10 +169,26 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-      - if: steps.navigateurs.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps chromium
-      - if: steps.navigateurs.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium
+      # Dépendances système du navigateur : les miroirs Ubuntu coupent parfois ; trois essais espacés.
+      - name: Navigateur et dépendances (trois essais)
+        env:
+          CACHE_HIT: ${{ steps.navigateurs.outputs.cache-hit }}
+        run: |
+          # security.ubuntu.com coupe souvent depuis les machines de CI : passer par le miroir Azure.
+          sudo sed -i 's#https\?://security.ubuntu.com#http://azure.archive.ubuntu.com#g' \
+            /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+          sudo apt-get update -q || true
+          for essai in 1 2 3; do
+            if [ "$CACHE_HIT" = 'true' ]; then
+              pnpm exec playwright install-deps chromium && exit 0
+            else
+              pnpm exec playwright install --with-deps chromium && exit 0
+            fi
+            echo "Essai $essai échoué, nouvel essai dans 30 s"
+            sleep 30
+            sudo apt-get update -q || true
+          done
+          exit 1
       - run: pnpm e2e --project=${{ matrix.appareil }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
