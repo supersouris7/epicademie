@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import type { BossMedal, MasteryReward, Profile } from '@epicademie/shared';
+import { classTitle } from '@epicademie/engine';
+import type { BossMedal, Grade, MasteryReward, Profile } from '@epicademie/shared';
 import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
@@ -34,6 +35,7 @@ export function RewardNews({ rewards }: { readonly rewards: readonly MasteryRewa
       `${trophyName(r.tier)} : ${targetName(r)}`,
       `Nouveau titre : ${titleOf(r.tier, r.target)}`,
     ]),
+    ...bestRewards(rewards, 'classe').map((r) => `Nouveau titre : ${classTitle(r.tier, r.target as Grade)}`),
   ];
   if (lines.length === 0) return null;
   return (
@@ -75,7 +77,7 @@ export function PendingRewards({ profileId }: { readonly profileId: string }) {
   );
 }
 
-/** Pseudo du joueur et, dessous, ses titres de matière. */
+/** Pseudo du joueur et, dessous, ses titres de classe et de matière. */
 export function PlayerTitles({
   profile,
   titles,

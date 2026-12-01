@@ -94,3 +94,16 @@ describe('coffres d’équipement', () => {
     expect(defiBonusXp(100)).toBe(60);
   });
 });
+
+it('méga coffre de classe : à chaque palier, plus riche que le grand coffre d’une matière', () => {
+  const beauty = ['commun', 'rare', 'epique', 'legendaire'];
+  for (const tier of ['bronze', 'argent', 'or', 'diamant'] as const) {
+    const subject = ECONOMY.masteryChest.matiere[tier];
+    const grade = ECONOMY.masteryChest.classe[tier];
+    expect(grade.coins).toBeGreaterThan(subject.coins);
+    expect(grade.rubies).toBeGreaterThan(subject.rubies);
+    expect(grade.items).toBeGreaterThan(subject.items);
+    expect(beauty.indexOf(grade.rarity)).toBeGreaterThanOrEqual(beauty.indexOf(subject.rarity));
+    expect(masteryChest('classe', tier, () => 0.99)).toMatchObject({ grand: true, mega: true, medal: tier });
+  }
+});

@@ -1,5 +1,5 @@
 import { getChapter } from '@epicademie/content';
-import { highestTier, MEDAL_LABELS, subjectTitle } from '@epicademie/engine';
+import { classTitle, highestTier, MEDAL_LABELS, subjectTitle } from '@epicademie/engine';
 import {
   gradeInfo,
   subjectLabel,
@@ -33,6 +33,7 @@ function subjectOf(target: string): { readonly subject: string; readonly grade: 
 
 export const targetName = ({ kind, target }: Pick<MasteryReward, 'kind' | 'target'>): string => {
   if (kind === 'chapitre') return getChapter(target)?.title ?? target;
+  if (kind === 'classe') return gradeInfo(target as Grade).name;
   const { subject, grade } = subjectOf(target);
   return `${subject} · ${grade}`;
 };
@@ -41,6 +42,12 @@ export const titleOf = (tier: BossMedal, target: string): string => {
   const { subject, grade } = subjectOf(target);
   return subjectTitle(tier, subject, grade);
 };
+
+/** Titres du joueur : ceux des classes, puis ceux des matières (le plus haut palier de chacune). */
+export const playerTitles = (rewards: readonly MasteryReward[]): string[] => [
+  ...bestRewards(rewards, 'classe').map((r) => classTitle(r.tier, r.target as Grade)),
+  ...bestRewards(rewards, 'matiere').map((r) => titleOf(r.tier, r.target)),
+];
 
 /** Cibles d'une sorte, chacune avec son plus haut palier. */
 export function bestRewards(rewards: readonly MasteryReward[], kind: MasteryKind): MasteryReward[] {

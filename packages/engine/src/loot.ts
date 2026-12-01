@@ -68,8 +68,9 @@ export function masteryChest(
   missingHeroes: readonly HeroId[] = [],
 ): Chest {
   const { rarity, items, coins, rubies } = ECONOMY.masteryChest[kind][tier];
-  const grand = kind === 'matiere';
-  const chest = { rarity, medal: tier, grand, items: drawItems(items, random), coins, rubies, hero: null };
+  const grand = kind !== 'chapitre';
+  const mega = kind === 'classe' ? { mega: true } : {};
+  const chest = { rarity, medal: tier, grand, ...mega, items: drawItems(items, random), coins, rubies, hero: null };
   if (tier !== 'diamant') return chest;
   const { chance, otherwiseCoins } = ECONOMY.masteryChest.diamondHero;
   const found = random() < chance ? missingHeroes[Math.floor(random() * missingHeroes.length)] : undefined;

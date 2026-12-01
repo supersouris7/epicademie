@@ -1,7 +1,7 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { chaptersOf, getChapter } from '@epicademie/content';
-import type { Chest, MasteryClaim, MasteryReward, SkillProgress } from '@epicademie/shared';
+import { SUBJECTS, type Chest, type MasteryClaim, type MasteryReward, type SkillProgress } from '@epicademie/shared';
 import { renderApp } from '../../testing/renderApp.tsx';
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
@@ -97,6 +97,67 @@ describe('chemin d’une matière', () => {
     const path = screen.getByRole('list', { name: 'Chemin des chapitres' });
     expect(path).toHaveTextContent('Grand coffre d’argent');
     expect(path).toHaveTextContent('Trophée de bronze');
+  });
+});
+
+describe('chemin des matières', () => {
+  const rewards: MasteryReward[] = [{ kind: 'matiere', target: 'maths:5e', tier: 'argent' }];
+  const withContent = SUBJECTS.filter((s) => s.available && chaptersOf(s.id, '5e').length > 0);
+
+  it('chaque matière avec son trophée, puis le méga coffre et le titre de la classe', async () => {
+    renderApp('/jouer/entrainement', { rewards });
+    const path = await screen.findByRole('list', { name: 'Chemin des matières' });
+    expect(path.tagName).toBe('OL');
+    expect(within(path).getByRole('button', { name: 'Maths' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(within(path).getByRole('button', { name: 'Maths' })).toHaveAccessibleDescription('Trophée d’argent'),
+    );
+    expect(within(path).getByRole('button', { name: 'Anglais' })).toHaveAccessibleDescription('Trophée : pas encore');
+    const steps = within(path).getAllByRole('listitem');
+    expect(steps).toHaveLength(SUBJECTS.length + 2);
+    expect(steps.at(-2)).toHaveTextContent('Méga coffre de bronze');
+    expect(steps.at(-2)).toHaveTextContent(`Matières : 1/${withContent.length} en bronze`);
+    expect(steps.at(-1)).toHaveTextContent('Titre de la classe : 5e');
+    expect(steps.at(-1)).toHaveTextContent('Prochain : Coach de 5e');
+  });
+
+  it('palier de classe gagné : titre en bas du parcours, méga coffre suivant', async () => {
+    renderApp('/jouer/entrainement', { rewards: [{ kind: 'classe', target: '5e', tier: 'bronze' }] });
+    const path = await screen.findByRole('list', { name: 'Chemin des matières' });
+    expect(await within(path).findByText('Coach de 5e')).toBeInTheDocument();
+    expect(path).toHaveTextContent('Méga coffre d’argent');
+  });
+
+  it('rattrapage : le méga coffre s’ouvre sur le parcours et annonce le titre', async () => {
+    const reward: MasteryReward = { kind: 'classe', target: '5e', tier: 'bronze' };
+    const mega: Chest = {
+      rarity: 'epique',
+      medal: 'bronze',
+      grand: true,
+      mega: true,
+      from: 'Toutes les matières · 5e',
+      items: {},
+      coins: 400,
+      rubies: 3,
+      hero: null,
+    };
+    const { user } = renderApp('/jouer/entrainement', { pending: { rewards: [reward], chests: [mega] } });
+    await user.click(await screen.findByRole('button', { name: 'Ouvrir le coffre' }));
+    expect(screen.getByRole('dialog', { name: 'Méga coffre de bronze' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(screen.getByRole('list', { name: 'Coupes et trophées gagnés' })).toHaveTextContent(
+      'Nouveau titre : Coach de 5e',
+    );
+  });
+
+  it('Mes progrès : le titre de classe avant ceux des matières', async () => {
+    renderApp('/progres', { rewards: [...rewards, { kind: 'classe', target: '5e', tier: 'bronze' }] });
+    const mine = await screen.findByRole('region', { name: 'Mon titre' });
+    expect(
+      within(mine)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Coach de 5e', 'Spécialiste en Maths · 5e']);
   });
 });
 

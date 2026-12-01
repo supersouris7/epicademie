@@ -25,10 +25,11 @@ const RARITY: Record<ChestRarity, { readonly name: string; readonly glow: string
   epique: { name: 'Coffre épique', glow: '#b26bff' },
   legendaire: { name: 'Coffre légendaire', glow: '#ffd23f' },
 };
-/** Nom d'un coffre : son palier (grand coffre pour une matière), sinon sa rareté. */
-const chestName = ({ medal, grand, rarity }: Chest) => {
+/** Nom d'un coffre : son palier (grand coffre : matière ; méga coffre : classe), sinon sa rareté. */
+const chestName = ({ medal, grand, mega, rarity }: Chest) => {
   if (!medal) return RARITY[rarity].name;
-  return grand ? `Grand ${MEDAL_CHESTS[medal].toLowerCase()}` : MEDAL_CHESTS[medal];
+  const size = mega ? 'Méga' : grand && 'Grand';
+  return size ? `${size} ${MEDAL_CHESTS[medal].toLowerCase()}` : MEDAL_CHESTS[medal];
 };
 
 /** Butin d'un ou de plusieurs coffres (cumulé) : objets, pièces, rubis, Acad-Héros trouvés. */
@@ -340,10 +341,10 @@ export function ChestReveal({
 const MAX_DETAILED = 5;
 const BEST_SHOWN = 3;
 
-/** Beauté d'un coffre : sa rareté, puis grand coffre, puis palier. */
+/** Beauté d'un coffre : méga coffre d'abord, puis rareté, grand coffre et palier. */
 const MEDALS = ChestSchema.shape.medal.unwrap().options;
-const beauty = ({ rarity, grand, medal }: Chest) =>
-  CHEST_RARITIES.indexOf(rarity) * 100 + (grand ? 10 : 0) + (medal ? MEDALS.indexOf(medal) + 1 : 0);
+const beauty = ({ rarity, grand, mega, medal }: Chest) =>
+  (mega ? 1000 : 0) + CHEST_RARITIES.indexOf(rarity) * 100 + (grand ? 10 : 0) + (medal ? MEDALS.indexOf(medal) + 1 : 0);
 
 /**
  * Plusieurs coffres gagnés d'un coup (paliers franchis ensemble) : ils s'ouvrent à la suite sur le

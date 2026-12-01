@@ -5,6 +5,7 @@ import {
   attempts,
   bossRecords,
   chapterRewards,
+  classRewards,
   dailyQuests,
   defiRecords,
   masteryRewards,
@@ -62,6 +63,9 @@ export function erasureRepo(db: Executor) {
           ),
           masteryRewards: await byProfile((i) =>
             db.select().from(masteryRewards).where(inArray(masteryRewards.profileId, i)),
+          ),
+          classRewards: await byProfile((i) =>
+            db.select().from(classRewards).where(inArray(classRewards.profileId, i)),
           ),
           dailyQuests: await byProfile((i) => db.select().from(dailyQuests).where(inArray(dailyQuests.profileId, i))),
           fireChests: await byProfile((i) => db.select().from(fireChests).where(inArray(fireChests.profileId, i))),

@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { chaptersOf, fmt, generate } from '@epicademie/content';
-import type { MasteryClaim, MasteryReward, Profile, SessionSummary } from '@epicademie/shared';
-import { masteryRewards, skillStates } from '../../db/schema.ts';
+import { SUBJECTS, type MasteryClaim, type MasteryReward, type Profile, type SessionSummary } from '@epicademie/shared';
+import { classRewards, masteryRewards, skillStates } from '../../db/schema.ts';
 import { createTestApp, fixedRandom } from '../../testing/harness.ts';
 
 /** Paliers de chapitre et de matière : attribution par le serveur, une seule fois (docs/adr/0050). */
@@ -176,6 +176,52 @@ describe('rattrapage à la connexion', () => {
     expect(await t.database.db.select().from(masteryRewards).where(eq(masteryRewards.profileId, profileId))).toEqual(
       [],
     );
+  });
+});
+
+describe('paliers de classe', () => {
+  const classChapters = SUBJECTS.filter((s) => s.available).flatMap((s) => chaptersOf(s.id, '5e'));
+  const ofClass = async () => (await rewards()).filter((r) => r.kind === 'classe');
+
+  it('une matière sans trophée : pas de méga coffre', async () => {
+    await played(idsOf(classChapters.filter((c) => c.subject !== 'anglais')), 3);
+    await connect();
+    expect((await rewards()).some((r) => r.kind === 'matiere')).toBe(true);
+    expect(await ofClass()).toEqual([]);
+  });
+
+  it('rattrapage : méga coffre en dernier, une seule fois malgré des demandes simultanées', async () => {
+    await played(idsOf(classChapters), 3);
+    const results = await Promise.all([claim(), claim(), connect(), claim(), connect()]);
+    const claims = results.filter((r): r is MasteryClaim => typeof r === 'object' && r !== null && 'chests' in r);
+    const chests = claims.flatMap((c) => c.chests);
+    expect(chests.filter((c) => c.mega)).toHaveLength(1);
+    const got = claims.find((c) => c.chests.length > 0)!;
+    expect(got.rewards.at(-1)).toEqual({ kind: 'classe', target: '5e', tier: 'bronze' });
+    expect(got.chests.at(-1)).toMatchObject({ mega: true, medal: 'bronze', from: 'Toutes les matières · 5e' });
+    expect(await ofClass()).toEqual([{ kind: 'classe', target: '5e', tier: 'bronze' }]);
+    expect((await me()).coins).toBe(coinsIn(chests));
+    await connect();
+    expect(await claim()).toEqual({ rewards: [], chests: [] });
+    expect((await me()).coins).toBe(coinsIn(chests));
+  });
+
+  it('deux parties finies en même temps : un seul méga coffre', async () => {
+    await played(
+      idsOf(classChapters).filter((id) => id !== 'm5-tables'),
+      3,
+    );
+    const ids = [await perfect(), await perfect()];
+    const done = await Promise.all(ids.map(finish));
+    expect(done.flatMap((s) => s.chests).filter((c) => c.mega)).toHaveLength(1);
+    expect(done.map((s) => s.chest?.mega).filter(Boolean)).toHaveLength(1);
+  });
+
+  it('supprimer le profil efface ses paliers de classe', async () => {
+    await played(idsOf(classChapters), 3);
+    await connect();
+    await t.http.inject({ method: 'DELETE', url: `/api/v1/profiles/${profileId}` });
+    expect(await t.database.db.select().from(classRewards).where(eq(classRewards.profileId, profileId))).toEqual([]);
   });
 });
 

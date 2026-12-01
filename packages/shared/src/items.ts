@@ -40,8 +40,10 @@ export const ChestSchema = z.object({
   rarity: z.enum(CHEST_RARITIES),
   /** Coffre de chapitre ou de matière : son palier. */
   medal: z.enum(['bronze', 'argent', 'or', 'diamant']).optional(),
-  /** Grand coffre : celui d'une matière. */
+  /** Grand coffre : celui d'une matière ou d'une classe. */
   grand: z.boolean().optional(),
+  /** Méga coffre : celui d'une classe entière (aussi marqué « grand »). */
+  mega: z.boolean().optional(),
   /** Ce que le coffre récompense (titre du chapitre ou de la matière), affiché à son ouverture. */
   from: z.string().optional(),
   items: PartialInventorySchema,

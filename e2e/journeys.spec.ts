@@ -153,6 +153,31 @@ test('Entraînement : coffres à la suite sur le même écran, coupe et chemin d
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
+test('Entraînement : parcours des matières avec trophées, méga coffre et titre de classe', async ({ page }) => {
+  await signupFamily(page);
+  await createProfile(page, `Cla${Date.now() % 10000}`);
+  // Paliers fournis ici (leur attribution est testée côté serveur).
+  const rewards = [
+    { kind: 'matiere', target: 'maths:5e', tier: 'argent' },
+    { kind: 'classe', target: '5e', tier: 'bronze' },
+  ];
+  await page.route('**/api/v1/profiles/*/mastery-rewards', (route) => route.fulfill({ json: rewards }));
+  await page.route('**/api/v1/profiles/*/mastery-rewards/claim', (route) =>
+    route.fulfill({ json: { rewards: [], chests: [] } }),
+  );
+  await page.goto('/jouer/entrainement');
+  const path = page.getByRole('list', { name: 'Chemin des matières' });
+  await expect(path.getByRole('button', { name: 'Maths', exact: true })).toHaveAccessibleDescription(
+    'Trophée d’argent',
+  );
+  await expect(path).toContainText('Trophée : pas encore');
+  await expect(path).toContainText('Méga coffre d’argent');
+  await expect(path.getByRole('listitem').last()).toContainText('Coach de 5e');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  await page.goto('/progres');
+  await expect(page.getByRole('region', { name: 'Mon titre' })).toContainText('Coach de 5e');
+});
+
 test('Smartphone 360 px : le titre de matière le plus long passe à la ligne sans déborder', async ({
   page,
 }, testInfo) => {
