@@ -89,7 +89,7 @@ export function Friends({ profile }: { readonly profile: Profile }) {
         {data?.friends.length === 0 && <li className="text-muted font-bold">Pas encore d’ami ajouté.</li>}
         {data?.friends.map((f) => (
           <li key={f.id} className="cartoon bg-surface flex flex-wrap items-center gap-3 p-3">
-            <CharacterAvatar avatar={f.avatar} size={52} />
+            <CharacterAvatar avatar={f.avatar} frame={f.classTier ?? 'base'} size={96} />
             <span className="min-w-0 flex-1">
               <span className="font-display block text-xl tracking-wide">{f.name}</span>
               <span className="text-muted text-sm font-bold">{STATUS_TEXT[f.status]}</span>

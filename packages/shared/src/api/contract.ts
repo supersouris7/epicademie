@@ -1,4 +1,4 @@
-import { MasteryClaimSchema, MasteryRewardSchema, TitleChoiceSchema } from '../mastery.ts';
+import { MasteryClaimSchema, MasteryRewardSchema } from '../mastery.ts';
 import { z } from 'zod';
 import {
   BattleAnswerResultSchema,
@@ -798,28 +798,6 @@ export const api = {
     status: 200,
     params: IdParamsSchema,
     response: MasteryClaimSchema,
-  }),
-
-  titleChoice: endpoint({
-    method: 'GET',
-    path: '/profiles/:id/title-choice',
-    tag: 'entrainement',
-    summary: 'Ceinture (titre de classe) et insigne (titre de matière) portés par le profil',
-    access: 'family',
-    status: 200,
-    params: IdParamsSchema,
-    response: TitleChoiceSchema,
-  }),
-  setTitleChoice: endpoint({
-    method: 'PUT',
-    path: '/profiles/:id/title-choice',
-    tag: 'entrainement',
-    summary: 'Choisit la ceinture et l’insigne portés, parmi les titres gagnés',
-    access: 'family',
-    status: 200,
-    params: IdParamsSchema,
-    body: TitleChoiceSchema,
-    response: TitleChoiceSchema,
   }),
 
   // ——— Combats de boss ———

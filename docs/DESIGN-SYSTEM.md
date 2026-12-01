@@ -65,15 +65,15 @@ base). Les originaux des flammes précédentes sont conservés, plus utilisés.
 
 Coupes des paliers (planche du client, hors catalogue) : original détouré
 `assets-src/originals/rewards/cups/planche-coupes.png` (bronze, argent, or, diamant sur une ligne), découpé vers
-`public/assets/rewards/cups/<palier>.webp` par `pnpm --filter @epicademie/web assets:cups`. **Plus affichées** dans
-l'application : un chapitre montre sa médaille (`MedalBadge`, comme dans le Mode Histoire), une matière sa relique
-colorée par les éclats (`SubjectIcon`, `useRelicProgress`), un titre son insigne ou son emblème de classe.
+`public/assets/rewards/cups/<palier>.webp` par `pnpm --filter @epicademie/web assets:cups`. Affichées **à un seul
+endroit** : au bout du chemin des chapitres, après le grand coffre, comme titre de la matière. Ailleurs, un chapitre
+montre sa médaille (`MedalBadge`) et une matière sa relique (`SubjectIcon`, `useRelicProgress`).
 
-Titres (planches du client, hors catalogue, déjà transparentes) : originaux
-`assets-src/originals/rewards/titles/` (`ceintures-emblemes-classe.png` : 5 ceintures puis 4 emblèmes de titre de
-classe ; `insignes-matieres.png` : 7 matières × 4 paliers), découpés vers `public/assets/rewards/titles/` par
-`pnpm --filter @epicademie/web assets:titles`. Les cinq ceintures partagent un cadre (`BELT_FRAME`,
-`design/titles.ts`) où l'emplacement rond, au centre, reçoit l'insigne.
+Contours d'avatar (titre de classe, planche du client hors catalogue, déjà transparente) : original
+`assets-src/originals/rewards/frames/planche-contours.png` (seule la colonne de droite sert : base, bronze, argent,
+or, diamant), découpé vers `public/assets/rewards/frames/` par `pnpm --filter @epicademie/web assets:frames`. Les cinq
+contours partagent un cadre (`FRAME_BOX`, `design/frames.ts`) dont l'emplacement rond, au centre, reçoit l'avatar
+(option `frame` de `CharacterAvatar`).
 
 ## Règles de dessin
 
