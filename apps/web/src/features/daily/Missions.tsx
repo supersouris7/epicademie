@@ -16,7 +16,7 @@ export function Missions({ quests }: { readonly quests: readonly Quest[] }) {
   );
 }
 
-const ROW = 'bg-surface-2 flex min-h-11 w-full items-center gap-3 rounded-xl px-2 py-1 text-left font-bold';
+const ROW = 'flex min-h-11 w-full items-center gap-3 rounded-xl px-2 py-1 text-left font-bold';
 
 function Mission({ quest }: { readonly quest: Quest }) {
   const navigate = useNavigate();
