@@ -32,8 +32,9 @@ chemin des chapitres (`Chapters` : médaille de chaque chapitre, grand coffre, t
 chemin du chapitre (`Notions` : médailles, coffre, médaille du chapitre) → fiche
 `/jouer/entrainement/<matière>/<chapitre>/<notion>` (`SkillIntro`) → série `/partie/entrainement/…` → bilan en deux
 écrans. Les paliers viennent du serveur (ADR 0050) ; `PendingRewards` ouvre les coffres pas encore montrés sur les
-chemins et dans Mes progrès. L'en-tête de Mes progrès (`progress/TitleHeader`) montre la ceinture et l'insigne portés
-et les fait choisir parmi les titres gagnés (ADR 0055).
+chemins et dans Mes progrès. L'en-tête de Mes progrès (`progress/TitleHeader`) montre l'avatar dans le contour du
+meilleur titre de classe et ce titre (ADR 0056) ; le même contour accompagne le joueur sur la sélection du profil et en
+multijoueur (`realtime/PlayerPortrait`).
 
 ## Chargement à la demande
 

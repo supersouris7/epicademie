@@ -1,6 +1,6 @@
 # 0055 — Titres portés : ceinture et insigne
 
-**Statut** : acceptée.
+**Statut** : remplacée par l’ADR [0056](0056-contour-d-avatar.md).
 
 ## Contexte
 

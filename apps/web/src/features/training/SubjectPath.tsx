@@ -25,7 +25,7 @@ import { PathList, PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
 import { earnedTier, tierProgress } from './mastery.ts';
 import { PendingRewards } from './MasteryViews.tsx';
-import { TitleIcon } from './TitleArt.tsx';
+import { ClassFrame } from './TitleArt.tsx';
 
 /**
  * Entraînement : les matières en parcours, chacune avec sa relique (colorée par les éclats du Mode
@@ -122,7 +122,7 @@ function SubjectStep({
   );
 }
 
-/** Bas du chemin des matières : méga coffre du prochain palier, puis emblème et titre de la classe. */
+/** Bas du chemin des matières : méga coffre du prochain palier, puis contour et titre de la classe. */
 function ClassRewards({ grade, rewards }: { readonly grade: Grade; readonly rewards: readonly MasteryReward[] }) {
   const trophies = SUBJECTS.filter((s) => s.available && chaptersOf(s.id, grade).length > 0).map((s) =>
     earnedTier(rewards, 'matiere', subjectTarget(s.id, grade)),
@@ -142,9 +142,9 @@ function ClassRewards({ grade, rewards }: { readonly grade: Grade; readonly rewa
       <PathStep last>
         <RewardStep
           icon={
-            // Emblème du titre de classe ; en gris, celui du premier palier tant qu'aucun n'est gagné.
-            <span className={tier ? 'flex' : 'flex opacity-60 grayscale'} data-testid="class-emblem">
-              <TitleIcon reward={{ kind: 'classe', target: grade, tier: tier ?? 'bronze' }} size={64} />
+            // Contour du titre de classe ; en gris, celui du premier palier tant qu'aucun n'est gagné.
+            <span className={tier ? 'flex' : 'flex opacity-60 grayscale'} data-testid="class-frame">
+              <ClassFrame tier={tier ?? 'bronze'} size={96} />
             </span>
           }
           title={tier ? classTitle(tier, grade) : `Titre de la classe : ${gradeInfo(grade).name}`}

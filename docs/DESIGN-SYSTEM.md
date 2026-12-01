@@ -65,15 +65,15 @@ base). Les originaux des flammes précédentes sont conservés, plus utilisés.
 
 Coupes des paliers (planche du client, hors catalogue) : original détouré
 `assets-src/originals/rewards/cups/planche-coupes.png` (bronze, argent, or, diamant sur une ligne), découpé vers
-`public/assets/rewards/cups/<palier>.webp` par `pnpm --filter @epicademie/web assets:cups`. **Plus affichées** dans
-l'application : un chapitre montre sa médaille (`MedalBadge`, comme dans le Mode Histoire), une matière sa relique
-colorée par les éclats (`SubjectIcon`, `useRelicProgress`), un titre son insigne ou son emblème de classe.
+`public/assets/rewards/cups/<palier>.webp` par `pnpm --filter @epicademie/web assets:cups`. Affichées **à un seul
+endroit** : au bout du chemin des chapitres, après le grand coffre, comme titre de la matière. Ailleurs, un chapitre
+montre sa médaille (`MedalBadge`) et une matière sa relique (`SubjectIcon`, `useRelicProgress`).
 
-Titres (planches du client, hors catalogue, déjà transparentes) : originaux
-`assets-src/originals/rewards/titles/` (`ceintures-emblemes-classe.png` : 5 ceintures puis 4 emblèmes de titre de
-classe ; `insignes-matieres.png` : 7 matières × 4 paliers), découpés vers `public/assets/rewards/titles/` par
-`pnpm --filter @epicademie/web assets:titles`. Les cinq ceintures partagent un cadre (`BELT_FRAME`,
-`design/titles.ts`) où l'emplacement rond, au centre, reçoit l'insigne.
+Contours d'avatar (titre de classe, planche du client hors catalogue, déjà transparente) : original
+`assets-src/originals/rewards/frames/planche-contours.png` (seule la colonne de droite sert : base, bronze, argent,
+or, diamant), découpé vers `public/assets/rewards/frames/` par `pnpm --filter @epicademie/web assets:frames`. Les cinq
+contours partagent un cadre (`FRAME_BOX`, `design/frames.ts`) dont l'emplacement rond, au centre, reçoit l'avatar
+(option `frame` de `CharacterAvatar`).
 
 ## Règles de dessin
 
@@ -135,9 +135,14 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 - **Pas de planches de sprites** : les générateurs d'images ne produisent pas d'images successives cohérentes. On anime donc des poses clés avec `transform` et `opacity` (exception : la flamme, planche fournie).
 - **Flamme** (`features/daily/Flame.tsx`) : à l'ouverture seulement ; première image de la bande, étirée en boucle
   (`transform` seulement).
-- **Feu de la série** (`features/daily/FireTrail.tsx`, dessin dans `fire.ts`) : feu continu sur canvas le long de la partie
-  parcourue de la barre ; 30 images/s au plus, densité d'écran plafonnée à 2, arrêté hors de l'écran, figé si les
-  animations sont réduites.
+- **Feu de la série** (`features/daily/FireTrail.tsx`) : feu continu sur canvas le long de la partie parcourue de la
+  barre. Dessin et boucle communs dans `shared/ui/game/fire/` : 30 images/s au plus, densité d'écran plafonnée à 2,
+  arrêté hors de l'écran, figé si les animations sont réduites.
+- **Feu des barres du HUD** (`shared/ui/game/fire/BarFire.tsx`, seuils dans `level.ts`) : version basse derrière la
+  barre, selon les bonnes réponses d'affilée ; braises à une réponse du seuil, feu doux au seuil ; extinction en 0,5 s
+  à l'erreur, sans message ni son. Entraînement : progression de la série (seuil 5). Défis : bloc du score (3).
+  Mode Histoire : vie du boss (3). Duel : barre du joueur de l'appareil (3). Jamais sur la jauge de temps ; hauteur
+  bornée au HUD, textes devant le feu.
 - **Réduction des animations** : la préférence système est respectée, via `useReducedMotion` et la règle globale de `index.css`.
 
 ## Profil et héros

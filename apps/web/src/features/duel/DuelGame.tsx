@@ -15,6 +15,7 @@ import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { Countdown } from '../arena/index.ts';
 import { DuelBar } from './DuelBar.tsx';
 import { roundText, shotText } from './duelText.ts';
+import { useStreak } from './streak.ts';
 import { useDuel } from './store.ts';
 
 /** Son d'une vie en moins et d'un tir critique du joueur (réglage « Effets sonores » respecté). */
@@ -55,13 +56,14 @@ export function DuelGame({
   const offline = useDuel((s) => s.offline);
   const question = useQuestion(view.question);
   useDuelSounds(view, profile.soundOn);
+  const streak = useStreak(view);
   return (
     <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-3 px-3 pt-3 pb-3 sm:px-4">
       <GameHud
         onPause={onPause}
         report={question && <ReportButton question={question} notice="Le duel continue pendant que tu écris." />}
       >
-        <DuelBar view={view} />
+        <DuelBar view={view} streak={streak} />
       </GameHud>
       <div className="flex items-center gap-2">
         <span className="font-display flex-1 text-xl tracking-wide">Manche {view.round}</span>

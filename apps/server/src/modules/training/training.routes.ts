@@ -37,14 +37,6 @@ export function trainingRoutes(
       await owns.profile(actor(), params.id);
       return service.claimMastery(params.id);
     });
-    route(app, api.titleChoice, async ({ params, actor }) => {
-      await owns.profile(actor(), params.id);
-      return service.titleChoice(params.id);
-    });
-    route(app, api.setTitleChoice, async ({ params, body, actor }) => {
-      await owns.profile(actor(), params.id);
-      return service.setTitleChoice(params.id, body);
-    });
     route(app, api.startSession, async ({ body, request, actor }) => {
       await owns.profile(actor(), body.profileId);
       // Chapitre payant : abonnement familial requis (le 1er chapitre de chaque classe est gratuit).

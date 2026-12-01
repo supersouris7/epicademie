@@ -83,7 +83,12 @@ export function ProfilePicker() {
               index={i}
               name={p.name}
               caption={busy.has(p.id) ? 'Ouvert ailleurs' : `Niveau ${levelFromXp(p.xp).level}`}
-              portrait={<CharacterAvatar avatar={p.avatar} size={76} />}
+              portrait={
+                // Le contour (meilleur titre de classe) prend toute la largeur de la carte.
+                <span className="-mx-2.5 flex w-[calc(100%+1.25rem)] justify-center">
+                  <CharacterAvatar avatar={p.avatar} frame={p.classTier ?? 'base'} size={150} />
+                </span>
+              }
               onClick={() => choose(p.id)}
               centered
               className="flex-1"

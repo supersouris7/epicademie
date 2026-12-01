@@ -8,7 +8,7 @@ import {
   nextChapterTier,
   nextTier,
   subjectTitle,
-  wornTitle,
+  bestClassTitle,
 } from './mastery.ts';
 
 const chapters = [
@@ -146,21 +146,15 @@ describe('paliers de classe', () => {
   });
 });
 
-describe('titres portés', () => {
-  const belt = { tier: 'or', grade: '5e' } as const;
-  const insignia = { tier: 'or', grade: '5e', subjectName: 'Maths' } as const;
+describe('meilleur titre de classe', () => {
+  const classe = (target: string, tier: 'bronze' | 'argent' | 'or') => ({ kind: 'classe', target, tier }) as const;
 
-  it('ceinture et insigne de la même classe : la classe n’est dite qu’une fois', () => {
-    expect(wornTitle(belt, insignia)).toBe('Maître de 5e · Virtuose en Maths');
+  it('le plus haut palier ; à palier égal, la classe la plus avancée', () => {
+    expect(bestClassTitle([classe('6e', 'or'), classe('4e', 'bronze')])).toEqual({ tier: 'or', grade: '6e' });
+    expect(bestClassTitle([classe('6e', 'argent'), classe('5e', 'argent')])).toEqual({ tier: 'argent', grade: '5e' });
   });
 
-  it('insigne d’une autre classe, ou sans ceinture : sa classe est précisée', () => {
-    expect(wornTitle(belt, { ...insignia, grade: '6e' })).toBe('Maître de 5e · Virtuose en Maths · 6e');
-    expect(wornTitle(null, insignia)).toBe('Virtuose en Maths · 5e');
-  });
-
-  it('ceinture seule, ou rien', () => {
-    expect(wornTitle(belt, null)).toBe('Maître de 5e');
-    expect(wornTitle(null, null)).toBeNull();
+  it('aucun titre de classe : null, même avec un titre de matière', () => {
+    expect(bestClassTitle([{ kind: 'matiere', target: 'maths:5e', tier: 'diamant' }])).toBeNull();
   });
 });

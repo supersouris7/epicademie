@@ -130,8 +130,10 @@ describe('migrations', () => {
       const { db } = database;
       await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
         ('ffffffff-1111-4111-8111-ffffffffffff', 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 40)`);
-      await runMigrations(database, MIGRATIONS_DIR);
-      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      const upTo0044 = migrationsUpTo(45);
+      await runMigrations(database, upTo0044);
+      expect((await schemaStatus(database, upTo0044)).upToDate).toBe(true);
+      rmSync(upTo0044, { recursive: true, force: true });
       const insert = sql`insert into title_choices (profile_id, belt_target, belt_tier)
         values ('ffffffff-1111-4111-8111-ffffffffffff', '5e', 'or')`;
       await db.execute(insert);
@@ -144,6 +146,35 @@ describe('migrations', () => {
         .map((l) => l.slice(5));
       for (const statement of rollback) await db.execute(sql.raw(statement));
       await expect(db.execute(sql`select 1 from title_choices`)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('retrait des titres portés : depuis une base en 0044, titres gagnés intacts ; retour arrière', async () => {
+    const dir = migrationsUpTo(45); // jusqu'à 0044
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('ffffffff-2222-4222-8222-ffffffffffff', 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 40)`);
+      await db.execute(sql`insert into class_rewards (profile_id, grade, tier, chest)
+        values ('ffffffff-2222-4222-8222-ffffffffffff', '5e', 'or', '{}')`);
+      await db.execute(sql`insert into title_choices (profile_id, belt_target, belt_tier)
+        values ('ffffffff-2222-4222-8222-ffffffffffff', '5e', 'or')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      await expect(db.execute(sql`select 1 from title_choices`)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select tier from class_rewards`))).toEqual([{ tier: 'or' }]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0045_retrait_titres_portes.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5))
+        .join('\n');
+      await db.execute(sql.raw(rollback));
+      expect(rows(await db.execute(sql`select * from title_choices`))).toEqual([]);
       expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
     } finally {
       rmSync(dir, { recursive: true, force: true });

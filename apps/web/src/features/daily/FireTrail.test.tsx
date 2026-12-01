@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FIRE, fireProfile, noise } from './fire.ts';
+import { FIRE, fireProfile, noise } from '../../shared/ui/game/fire/fire.ts';
 import { FireTrail } from './FireTrail.tsx';
 
 describe('forme du feu', () => {
