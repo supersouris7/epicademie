@@ -1,4 +1,4 @@
-/** Allure de la flamme selon le nombre de jours joués. */
+/** Allure de la flamme selon le rang atteint dans le cycle de la série. */
 
 const DAYS = 7;
 

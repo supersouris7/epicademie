@@ -3,7 +3,7 @@ import { versioned } from '../../design/assets.ts';
 import { flameLook } from './flameLook.ts';
 
 /**
- * Flamme du feu de la semaine : l'image plate fournie, qui oscille et pulse légèrement autour de son
+ * Flamme de la série de feu : l'image plate fournie, qui oscille et pulse légèrement autour de son
  * centre. Seul `transform` est animé (calculé par la carte graphique : fluide sur un petit téléphone).
  * Animations réduites : la flamme figée.
  */

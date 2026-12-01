@@ -13,9 +13,9 @@ import { BuySchema, EquipmentSchema, PurchaseSchema } from '../items.ts';
 import {
   DailyChestResultSchema,
   DailySchema,
-  FireChestCatchUpSchema,
-  FireChestSeenSchema,
   PlayedDaysSchema,
+  StreakCatchUpSchema,
+  StreakSeenSchema,
 } from '../daily.ts';
 import {
   AnswerResultSchema,
@@ -633,7 +633,7 @@ export const api = {
     method: 'GET',
     path: '/profiles/:id/daily',
     tag: 'suivi',
-    summary: 'Quêtes du jour (tirées au premier appel du jour), coffre du jour et feu de la semaine',
+    summary: 'Quêtes du jour (tirées au premier appel du jour), coffre du jour et série de feu',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
@@ -649,36 +649,25 @@ export const api = {
     params: IdParamsSchema,
     response: DailyChestResultSchema,
   }),
-  openFireChest: endpoint({
+  claimStreakChests: endpoint({
     method: 'POST',
-    path: '/profiles/:id/daily/fire-chest',
+    path: '/profiles/:id/daily/streak/catch-up',
     tag: 'suivi',
-    summary: 'Ouvre le coffre de flamme : feu de la semaine complet, une seule fois par semaine',
+    summary: 'Attribue les coffres de la série de feu gagnés et rend ceux pas encore vus',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
-    response: DailyChestResultSchema,
+    response: StreakCatchUpSchema,
   }),
-  claimFireChests: endpoint({
+  seeStreakChests: endpoint({
     method: 'POST',
-    path: '/profiles/:id/daily/fire-chest/catch-up',
+    path: '/profiles/:id/daily/streak/seen',
     tag: 'suivi',
-    summary:
-      'Attribue les étapes du feu atteintes, ouvre les coffres de flamme des semaines passées et rend ceux pas vus',
-    access: 'family',
-    status: 200,
-    params: IdParamsSchema,
-    response: FireChestCatchUpSchema,
-  }),
-  seeFireChests: endpoint({
-    method: 'POST',
-    path: '/profiles/:id/daily/fire-chest/seen',
-    tag: 'suivi',
-    summary: 'Marque comme vus les coffres de flamme rattrapés montrés à l’écran',
+    summary: 'Marque comme vus les coffres de la série montrés à l’écran',
     access: 'family',
     status: 204,
     params: IdParamsSchema,
-    body: FireChestSeenSchema,
+    body: StreakSeenSchema,
     response: null,
   }),
   playedDays: endpoint({

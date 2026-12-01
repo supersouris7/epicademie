@@ -4,11 +4,12 @@ import type {
   Daily,
   DailyChestResult,
   FamilyExport,
-  FireChestCatchUp,
   PlayedDays,
   Profile,
   QuestId,
+  StreakCatchUp,
 } from '@epicademie/shared';
+import { addDays } from '@epicademie/engine';
 import { dayIn } from '../../core/clock.ts';
 import {
   attempts,
@@ -16,10 +17,10 @@ import {
   duelDailyRewards,
   fireChests,
   fireSteps,
-  inventory,
   medalRewards,
   sessions,
   skillStates,
+  streakChests,
 } from '../../db/schema.ts';
 import { createTestApp, fixedRandom, profileInput, TEST_PASSWORD } from '../../testing/harness.ts';
 
@@ -163,15 +164,11 @@ describe('coffre du jour', () => {
   });
 });
 
-describe('feu de la semaine et jours joués', () => {
-  it('4 jours joués : feu complet ; le lundi, une semaine neuve et la précédente consultable', async () => {
-    clock.set('2026-11-29'); // un dimanche
+describe('jours joués (Espace parent)', () => {
+  it('la semaine en cours et la précédente', async () => {
     for (const day of ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-27']) {
       await play({ at: new Date(`${day}T10:00:00Z`) });
     }
-    expect((await daily()).fire).toEqual({ logs: 4, goal: 4, complete: true });
-    clock.set('2026-11-30');
-    expect((await daily()).fire).toEqual({ logs: 0, goal: 4, complete: false });
     const days = (await t.http.inject(url('played-days'))).json<PlayedDays>();
     expect(days.week.filter((d) => d.played)).toEqual([]);
     expect(days.previousWeek.filter((d) => d.played).map((d) => d.day)).toEqual([
@@ -183,221 +180,141 @@ describe('feu de la semaine et jours joués', () => {
   });
 });
 
-describe('coffre de flamme', () => {
-  const openFire = () => t.http.inject({ method: 'POST', url: url('daily/fire-chest') });
-  const catchUp = () => t.http.inject({ method: 'POST', url: url('daily/fire-chest/catch-up') });
-  const caught = async () => (await catchUp()).json<FireChestCatchUp>().chests;
-  const see = (weeks: string[]) =>
-    t.http.inject({ method: 'POST', url: url('daily/fire-chest/seen'), payload: { weeks } });
-  const playDays = async (...days: string[]) => {
-    for (const day of days) await play({ at: new Date(`${day}T10:00:00Z`) });
-  };
-  const WEEK = ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03'];
-
-  it('refusé tant que le feu n’est pas complet', async () => {
-    clock.set('2026-12-03');
-    expect((await openFire()).statusCode).toBe(409);
-    await playDays(...WEEK.slice(0, 3));
-    expect((await daily()).fireChest).toEqual({ ready: false, opened: false });
-    expect((await openFire()).statusCode).toBe(409);
-    expect(await caught()).toEqual([]);
-  });
-
-  it('un seul par semaine, même en demandes simultanées : 40 pièces et trois objets', async () => {
-    clock.set('2026-12-03');
-    await playDays(...WEEK);
-    expect((await daily()).fireChest).toEqual({ ready: true, opened: false });
-    const before = await profile();
-    const results = await Promise.all([openFire(), openFire(), openFire(), catchUp()]);
-    expect(
-      results
-        .slice(0, 3)
-        .map((r) => r.statusCode)
-        .toSorted(),
-    ).toEqual([200, 409, 409]);
-    // La semaine en cours n'est jamais ouverte d'office.
-    expect(results[3].json<FireChestCatchUp>().chests).toEqual([]);
-    const { chest, daily: after } = results.find((r) => r.statusCode === 200)!.json<DailyChestResult>();
-    expect(chest).toMatchObject({ rarity: 'epique', coins: 40 });
-    expect(Object.values(chest.items).reduce((a, b) => a + b, 0)).toBe(3);
-    expect(after.fireChest).toEqual({ ready: true, opened: true });
-    // 40 pièces du coffre, et 10 de l'étape des 2 jours attribuée par la demande de rattrapage.
-    expect((await profile()).coins).toBe(before.coins + 50);
-    // Un 5e jour joué n'en donne pas un autre ; ni le lundi suivant.
-    clock.set('2026-12-06');
-    await playDays('2026-12-06');
-    expect((await openFire()).statusCode).toBe(409);
-    clock.set('2026-12-07');
-    expect(await caught()).toEqual([]);
-    expect((await daily()).fireChest).toEqual({ ready: false, opened: false });
-    expect(await t.database.db.select().from(fireChests)).toHaveLength(1);
-  });
-
-  it('rattrapage : non ouvert le dimanche soir, donné une seule fois à la connexion suivante', async () => {
-    await playDays(...WEEK);
-    // Deux semaines plus tard, la deuxième gagnée aussi.
-    await playDays('2026-12-07', '2026-12-08', '2026-12-09');
-    await t.database.db.insert(duelDailyRewards).values({ profileId, day: '2026-12-13' });
-    clock.set('2026-12-15');
-    const before = await profile();
-    const results = await Promise.all([catchUp(), catchUp(), catchUp()]);
-    expect(results.map((r) => r.statusCode)).toEqual([200, 200, 200]);
-    // Tant qu'ils ne sont pas vus, chaque demande rend les deux mêmes ; ils ne sont donnés qu'une fois.
-    for (const r of results) expect(r.json<FireChestCatchUp>().weeks).toEqual(['2026-11-30', '2026-12-07']);
-    // Deux coffres de 40 pièces, et l'étape des 2 jours (10 pièces) de chacune des deux semaines.
-    expect((await profile()).coins).toBe(before.coins + 100);
-    await see(['2026-11-30', '2026-12-07']);
-    expect(await caught()).toEqual([]);
-    const rows = await t.database.db.select().from(fireChests);
-    expect(rows.map((r) => r.week).toSorted()).toEqual(['2026-11-30', '2026-12-07']);
-  });
-
-  it('réponse perdue : le butin est revu à la demande suivante, jusqu’à ce qu’il soit marqué vu', async () => {
-    await playDays(...WEEK);
-    clock.set('2026-12-08');
-    const before = await profile();
-    const lost = (await catchUp()).json<FireChestCatchUp>();
-    const again = (await catchUp()).json<FireChestCatchUp>();
-    // Les étapes ne sont annoncées qu'à leur attribution ; le coffre, lui, tant qu'il n'est pas vu.
-    expect(again).toEqual({ ...lost, steps: [] });
-    expect(again.chests).toHaveLength(1);
-    expect((await profile()).coins).toBe(before.coins + 50);
-    expect((await see(again.weeks)).statusCode).toBe(204);
-    expect(await caught()).toEqual([]);
-    expect((await profile()).coins).toBe(before.coins + 50);
-    expect(await t.database.db.select().from(fireChests)).toHaveLength(1);
-  });
-
-  it('ouvert par l’enfant : rien à revoir au rattrapage', async () => {
-    clock.set('2026-12-03');
-    await playDays(...WEEK);
-    await daily();
-    expect((await openFire()).statusCode).toBe(200);
-    clock.set('2026-12-08');
-    expect(await caught()).toEqual([]);
-  });
-
-  it('la semaine suit le fuseau de la famille : dimanche jusqu’à minuit à Paris', async () => {
-    await playDays(...WEEK.slice(0, 3));
-    // 22 h 30 UTC : encore dimanche à Paris, 4e jour de la semaine.
-    now = new Date('2026-12-06T22:30:00Z');
-    await play();
-    expect((await daily()).fireChest).toEqual({ ready: true, opened: false });
-    expect(await caught()).toEqual([]);
-    // 23 h 01 UTC : lundi à Paris ; le coffre non ouvert est rattrapé.
-    now = new Date('2026-12-06T23:01:00Z');
-    expect((await daily()).fireChest).toEqual({ ready: false, opened: false });
-    expect(await caught()).toHaveLength(1);
-  });
-
-  it('un jour joué le lundi à Paris (dimanche en UTC) compte pour la semaine suivante', async () => {
-    await playDays(...WEEK.slice(0, 3));
-    await play({ at: new Date('2026-12-06T23:30:00Z') });
-    clock.set('2026-12-08');
-    expect(await caught()).toEqual([]);
-  });
-});
-
-describe('étapes du feu', () => {
+describe('série de feu', () => {
   const claim = async () =>
-    (await t.http.inject({ method: 'POST', url: url('daily/fire-chest/catch-up') })).json<FireChestCatchUp>();
+    (await t.http.inject({ method: 'POST', url: url('daily/streak/catch-up') })).json<StreakCatchUp>();
+  const see = (keys: StreakCatchUp['keys']) =>
+    t.http.inject({ method: 'POST', url: url('daily/streak/seen'), payload: { keys } });
+  /** Les `n` jours d'affilée à partir de `first`. */
+  const run = (first: string, n: number) => Array.from({ length: n }, (_, i) => addDays(first, i));
   const playDays = async (...days: string[]) => {
     for (const day of days) await play({ at: new Date(`${day}T10:00:00Z`) });
   };
-  const WEEK = ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'];
-  const bag = async () => {
-    const rows = await t.database.db.select().from(inventory).where(eq(inventory.profileId, profileId));
-    return rows.reduce((n, r) => n + r.count, 0);
-  };
+  const streak = async () => (await daily()).streak;
+  const rows = () => t.database.db.select().from(streakChests);
 
-  it('2 jours : 10 pièces, une seule fois dans la semaine, même en demandes simultanées', async () => {
-    await daily();
-    await playDays(WEEK[0]!);
-    expect((await claim()).steps).toEqual([]);
-    clock.set(WEEK[1]!);
-    await playDays(WEEK[1]!);
+  it('jours consécutifs, sans remise à zéro le lundi', async () => {
+    await playDays(...run('2026-12-04', 5));
+    clock.set('2026-12-08');
+    expect((await streak()).days).toBe(5);
+    // Le lendemain pas encore joué : la série tient.
+    clock.set('2026-12-09');
+    expect((await streak()).days).toBe(5);
+  });
+
+  it('un jour manqué : zéro, puis reprise à 1 ; les coffres gagnés restent acquis', async () => {
+    await playDays(...run('2026-12-01', 4));
+    clock.set('2026-12-04');
+    expect((await claim()).chests).toHaveLength(1);
+    const coins = (await profile()).coins;
+    clock.set('2026-12-06');
+    expect(await streak()).toEqual({
+      days: 0,
+      chests: [
+        { days: 4, granted: false },
+        { days: 7, granted: false },
+      ],
+    });
+    await playDays('2026-12-06');
+    expect((await streak()).days).toBe(1);
+    await claim();
+    expect((await profile()).coins).toBe(coins);
+    expect(await rows()).toHaveLength(1);
+  });
+
+  it('petit coffre au 4e jour, une seule fois, même en demandes simultanées', async () => {
+    await playDays(...run('2026-12-01', 3));
+    clock.set('2026-12-03');
+    expect((await claim()).chests).toEqual([]);
+    clock.set('2026-12-04');
+    await playDays('2026-12-04');
     const before = await profile();
     const results = await Promise.all([claim(), claim(), claim()]);
-    expect(results.flatMap((r) => r.steps)).toEqual([{ week: '2026-11-30', days: 2 }]);
-    expect((await profile()).coins).toBe(before.coins + 10);
-    expect((await daily()).fireSteps).toEqual([
-      { days: 2, granted: true, item: null },
-      { days: 7, granted: false, item: null },
+    for (const r of results) expect(r.keys).toEqual([{ cycle: '2026-12-01', days: 4 }]);
+    expect(results[0].chests[0]).toMatchObject({ rarity: 'rare', coins: 20, from: 'Série de feu' });
+    expect((await profile()).coins).toBe(before.coins + 20);
+    expect(await rows()).toHaveLength(1);
+    expect((await streak()).chests).toEqual([
+      { days: 4, granted: true },
+      { days: 7, granted: false },
     ]);
-    clock.set(WEEK[2]!);
-    await playDays(WEEK[2]!);
-    expect((await claim()).steps).toEqual([]);
-    expect((await profile()).coins).toBe(before.coins + 10);
   });
 
-  it('4 jours : le coffre de flamme reste à ouvrir par l’enfant, sans étape en double', async () => {
-    clock.set(WEEK[3]!);
-    await playDays(...WEEK.slice(0, 4));
-    const result = await claim();
-    expect(result.steps).toEqual([{ week: '2026-11-30', days: 2 }]);
-    expect(result.chests).toEqual([]);
-    expect((await daily()).fireChest).toEqual({ ready: true, opened: false });
+  it('coffre d’or au 7e jour ; le 8e ouvre un nouveau cycle, avec de nouveau les deux coffres', async () => {
+    await playDays(...run('2026-12-01', 7));
+    clock.set('2026-12-07');
+    const before = await profile();
+    const first = await claim();
+    expect(first.chests.map((c) => [c.rarity, c.coins])).toEqual([
+      ['rare', 20],
+      ['legendaire', 40],
+    ]);
+    expect((await profile()).coins).toBe(before.coins + 60);
+    await see(first.keys);
+    await playDays('2026-12-08');
+    clock.set('2026-12-08');
+    expect(await streak()).toEqual({
+      days: 8,
+      chests: [
+        { days: 4, granted: false },
+        { days: 7, granted: false },
+      ],
+    });
+    expect((await claim()).chests).toEqual([]);
+    await playDays(...run('2026-12-09', 6));
+    clock.set('2026-12-14');
+    expect((await claim()).keys).toEqual([
+      { cycle: '2026-12-08', days: 4 },
+      { cycle: '2026-12-08', days: 7 },
+    ]);
+    expect((await claim()).keys).toHaveLength(2);
+    expect(await rows()).toHaveLength(4);
+    expect((await profile()).coins).toBe(before.coins + 120);
   });
 
-  it('7 jours : un objet bonus au sac, une seule fois', async () => {
-    clock.set(WEEK[5]!);
-    await playDays(...WEEK.slice(0, 6));
-    expect((await claim()).steps.map((s) => s.days)).toEqual([2]);
-    clock.set(WEEK[6]!);
-    await playDays(WEEK[6]!);
-    const before = await bag();
-    expect((await claim()).steps).toEqual([{ week: '2026-11-30', days: 7 }]);
-    expect(await bag()).toBe(before + 1);
-    // Le hasard du test (0) tire le premier objet qui a une place.
-    expect((await daily()).fireSteps[1]).toEqual({ days: 7, granted: true, item: 'bouclier' });
-    expect((await claim()).steps).toEqual([]);
-    expect(await bag()).toBe(before + 1);
-  });
-
-  it('rattrapage : les étapes des semaines passées ne sont jamais perdues, données une fois', async () => {
-    await playDays(...WEEK);
-    await playDays('2026-12-07', '2026-12-09');
+  it('rattrapage : les coffres d’une série passée sont donnés à la connexion suivante, une fois', async () => {
+    await playDays(...run('2026-12-01', 7));
     clock.set('2026-12-22');
     const before = await profile();
-    const result = await claim();
-    expect(result.steps).toEqual([
-      { week: '2026-11-30', days: 2 },
-      { week: '2026-11-30', days: 7 },
-      { week: '2026-12-07', days: 2 },
-    ]);
-    // Deux fois 10 pièces, plus les 40 du coffre de flamme rattrapé.
+    expect((await claim()).chests).toHaveLength(2);
+    expect((await claim()).chests).toHaveLength(2);
     expect((await profile()).coins).toBe(before.coins + 60);
-    expect((await claim()).steps).toEqual([]);
-    expect(await t.database.db.select().from(fireSteps)).toHaveLength(3);
-    expect((await daily()).fireSteps.every((s) => !s.granted)).toBe(true);
+    expect((await streak()).days).toBe(0);
   });
 
-  it('sac plein : l’objet bonus attend une place, puis il est donné', async () => {
-    for (const item of ['bouclier', 'soin', 'indice'] as const) {
-      await t.database.db
-        .insert(inventory)
-        .values({ profileId, item, count: 9 })
-        .onConflictDoUpdate({ target: [inventory.profileId, inventory.item], set: { count: 9 } });
-    }
-    clock.set(WEEK[6]!);
-    await playDays(...WEEK);
-    expect((await claim()).steps.map((s) => s.days)).toEqual([2]);
-    await t.database.db.update(inventory).set({ count: 8 }).where(eq(inventory.item, 'soin'));
-    clock.set('2026-12-08');
-    expect((await claim()).steps).toEqual([{ week: '2026-11-30', days: 7 }]);
-    const [stored] = await t.database.db.select().from(fireSteps).where(eq(fireSteps.days, 7));
-    expect(stored?.item).toBe('soin');
+  it('réponse perdue : le butin est revu jusqu’à ce qu’il soit marqué vu', async () => {
+    await playDays(...run('2026-12-01', 7));
+    clock.set('2026-12-07');
+    const lost = await claim();
+    expect(await claim()).toEqual(lost);
+    expect((await see(lost.keys.slice(0, 1))).statusCode).toBe(204);
+    expect((await claim()).keys).toEqual(lost.keys.slice(1));
+    await see(lost.keys);
+    expect(await claim()).toEqual({ chests: [], keys: [] });
+    expect(await rows()).toHaveLength(2);
+  });
+
+  it('un duel fait un jour joué', async () => {
+    await playDays(...run('2026-12-01', 3));
+    await t.database.db.insert(duelDailyRewards).values({ profileId, day: '2026-12-04' });
+    clock.set('2026-12-04');
+    expect((await claim()).keys).toEqual([{ cycle: '2026-12-01', days: 4 }]);
   });
 
   it('les jours suivent le fuseau de la famille', async () => {
-    // 22 h 30 UTC dimanche : encore dimanche à Paris ; 23 h 30 : lundi, semaine suivante.
-    await play({ at: new Date('2026-12-06T22:30:00Z') });
-    await play({ at: new Date('2026-12-06T23:30:00Z') });
-    clock.set('2026-12-07');
-    expect((await claim()).steps).toEqual([]);
-    now = new Date('2026-12-07T23:30:00Z'); // mardi à Paris
-    await play();
-    expect((await claim()).steps).toEqual([{ week: '2026-12-07', days: 2 }]);
+    await playDays(...run('2026-12-01', 2));
+    // 23 h 30 UTC le 2 : déjà le 3 à Paris.
+    await play({ at: new Date('2026-12-02T23:30:00Z') });
+    // 22 h 30 UTC le 4 : encore le 4 à Paris.
+    await play({ at: new Date('2026-12-04T22:30:00Z') });
+    now = new Date('2026-12-04T22:45:00Z');
+    expect((await streak()).days).toBe(4);
+    expect((await claim()).chests).toHaveLength(1);
+    // 23 h 01 UTC : le 5 à Paris, pas encore joué ; puis le 6 : un jour manqué.
+    now = new Date('2026-12-04T23:01:00Z');
+    expect((await streak()).days).toBe(4);
+    now = new Date('2026-12-05T23:01:00Z');
+    expect((await streak()).days).toBe(0);
   });
 });
 
@@ -406,10 +323,9 @@ describe('données de la famille', () => {
     const other = t.as((await t.signup()).cookie);
     expect((await other.inject(url())).statusCode).toBe(404);
     expect((await other.inject({ method: 'POST', url: url('daily/chest') })).statusCode).toBe(404);
-    for (const path of ['daily/fire-chest', 'daily/fire-chest/catch-up']) {
-      expect((await other.inject({ method: 'POST', url: url(path) })).statusCode).toBe(404);
-    }
-    const seen = { method: 'POST', url: url('daily/fire-chest/seen'), payload: { weeks: ['2026-11-30'] } } as const;
+    expect((await other.inject({ method: 'POST', url: url('daily/streak/catch-up') })).statusCode).toBe(404);
+    const keys = [{ cycle: '2026-11-30', days: 4 }];
+    const seen = { method: 'POST', url: url('daily/streak/seen'), payload: { keys } } as const;
     expect((await other.inject(seen)).statusCode).toBe(404);
     expect((await other.inject(url('played-days'))).statusCode).toBe(404);
   });
@@ -418,10 +334,12 @@ describe('données de la famille', () => {
     await daily();
     await t.database.db.insert(fireChests).values({ profileId, week: '2026-11-30' });
     await t.database.db.insert(fireSteps).values({ profileId, week: '2026-11-30', days: 2 });
+    await t.database.db.insert(streakChests).values({ profileId, cycle: '2026-11-30', days: 4 });
     const exported = (await t.http.inject('/api/v1/family/export')).json<FamilyExport>();
     expect(exported.progression.dailyQuests).toHaveLength(1);
     expect(exported.progression.fireChests).toHaveLength(1);
     expect(exported.progression.fireSteps).toHaveLength(1);
+    expect(exported.progression.streakChests).toHaveLength(1);
     const erased = await t.http.inject({
       method: 'POST',
       url: '/api/v1/family/delete',
@@ -431,5 +349,6 @@ describe('données de la famille', () => {
     expect(await t.database.db.select().from(dailyQuests)).toEqual([]);
     expect(await t.database.db.select().from(fireChests)).toEqual([]);
     expect(await t.database.db.select().from(fireSteps)).toEqual([]);
+    expect(await t.database.db.select().from(streakChests)).toEqual([]);
   });
 });

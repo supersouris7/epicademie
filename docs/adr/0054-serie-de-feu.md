@@ -1,0 +1,40 @@
+# 0054 — Série de feu : jours joués d’affilée, un coffre au 4e et au 7e jour
+
+- Statut : Acceptée
+- Date : 2026-12-01
+- Remplace : [0051](0051-coffre-de-flamme.md), [0052](0052-etapes-du-feu.md)
+
+## Contexte
+
+Le feu de la semaine repartait chaque lundi, avec trois récompenses. Il est remplacé par la Série de
+feu : les jours joués consécutifs, sans lien avec les jours de la semaine.
+
+## Décision
+
+- Série : jours « famille » joués d’affilée (réponse, partie terminée avec une réponse, ou duel),
+  jusqu’à aujourd’hui, ou jusqu’à hier tant qu’aujourd’hui n’est pas joué ; 0 sinon. Rien n’est
+  annoncé comme perdu. Les jours antérieurs à `STREAK_SINCE` ne comptent pas.
+- Cycles de 7 jours : petit coffre au 4e (`rare`, 20 pièces, 1 Indice garanti et 1 objet au hasard),
+  coffre d’or au 7e (`legendaire`, 40 pièces, 1 Indice garanti et 2 objets) ; `ECONOMY.streakChests`.
+- Attribution par le serveur seul, à la demande `daily/streak/catch-up` de l’accueil : toutes les
+  séries passées sont relues, un coffre gagné n’est jamais perdu. Table `streak_chests` (clé profil +
+  premier jour du cycle + rang) ; profil verrouillé et insertion conditionnelle. Le contenu reste
+  dans `unseen_chest` jusqu’à `daily/streak/seen`.
+- Rien n’est stocké de la série : elle se recalcule sur les faits de jeu.
+- Ancien système : `fire_chests` et `fire_steps` ne sont plus écrites ; leurs lignes (et les gains
+  déjà crédités) sont gardées, exportées et effacées avec le compte.
+- API : `daily` rend `streak` à la place de `fire`, `fireChest`, `fireSteps` et `week` ; les points
+  d’accès `daily/fire-chest*` sont retirés. Écart assumé à l’[ADR 0004](0004-api-versionnee.md) : le
+  web, seul client, est livré dans la même image que le serveur ; un onglet resté ouvert pendant la
+  mise à jour doit être rechargé.
+- Affichage : barre à sept pastilles ; les coffres et la flamme prennent la place de leur pastille.
+
+## Conséquences
+
+- La lecture de `daily` relit les jours joués depuis `STREAK_SINCE` (une requête par type de fait).
+- L’Espace parent garde ses jours joués par semaine (`played-days`, inchangé).
+
+## Options écartées
+
+- Compteur de série en base : une donnée de plus à tenir juste, alors que les faits suffisent.
+- Réutiliser `fire_chests` : sa clé (un coffre par lundi) ne décrit pas un cycle à deux coffres.

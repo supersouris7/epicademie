@@ -710,6 +710,26 @@ export const dailyQuests = pgTable(
 );
 
 /**
+ * Coffres de la série de feu (docs/adr/0054), une ligne par profil, cycle (désigné par son premier
+ * jour, « famille ») et rang du coffre dans le cycle : la clé primaire garantit une seule
+ * attribution. `unseenChest` : coffre pas encore montré à l'écran. Supprimée avec le profil.
+ */
+export const streakChests = pgTable(
+  'streak_chests',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    cycle: date('cycle', { mode: 'string' }).notNull(),
+    days: integer('days').notNull(),
+    grantedAt: timestamp('granted_at', { withTimezone: true }).notNull().defaultNow(),
+    unseenChest: jsonb('unseen_chest').$type<Chest>(),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.cycle, t.days] })],
+);
+
+/**
+ * Ancien feu de la semaine, plus écrit : gardé pour l'export et l'effacement (docs/adr/0054).
  * Coffres de flamme ouverts (docs/adr/0051), une ligne par profil et par semaine « famille »
  * (désignée par son lundi) : la clé primaire garantit un seul coffre par semaine. Supprimée avec
  * le profil. `unseenChest` : coffre ouvert d'office pas encore montré à l'écran (nul une fois vu,
@@ -729,6 +749,7 @@ export const fireChests = pgTable(
 );
 
 /**
+ * Ancien feu de la semaine, plus écrit (docs/adr/0054).
  * Étapes du feu de la semaine attribuées (docs/adr/0052), une ligne par profil, semaine « famille »
  * (désignée par son lundi) et étape (en jours joués) : la clé primaire garantit une seule
  * attribution. `item` : objet bonus reçu. Supprimée avec le profil.
@@ -773,6 +794,7 @@ export const ALL_TABLES = [
   'daily_quests',
   'fire_chests',
   'fire_steps',
+  'streak_chests',
   'duel_daily_rewards',
   'email_verifications',
   'evaluation_competences',
