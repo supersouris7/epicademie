@@ -10,18 +10,15 @@ import {
   type SubjectId,
 } from '@epicademie/shared';
 
-/** Lecture des paliers gagnés (attribués par le serveur) : coupes, trophées et titres. */
+/** Lecture des paliers gagnés (attribués par le serveur) : médailles et titres. */
 
-const named = (object: string, tier: BossMedal) =>
-  `${object} ${tier === 'argent' || tier === 'or' ? 'd’' : 'de '}${tier}`;
-
-export const cupName = (tier: BossMedal) => named('Coupe', tier);
-export const trophyName = (tier: BossMedal) => named('Trophée', tier);
+/** « Médaille de bronze », « Médaille d’or ». */
+export const medalName = (tier: BossMedal) => `Médaille ${tier === 'argent' || tier === 'or' ? 'd’' : 'de '}${tier}`;
 /** « 4/6 en bronze ». */
 export const tierProgress = (p: { readonly done: number; readonly total: number; readonly tier: BossMedal }) =>
   `${p.done}/${p.total} en ${MEDAL_LABELS[p.tier].toLowerCase()}`;
 
-/** Plus haut palier gagné pour un chapitre ou une matière (la coupe, le trophée). */
+/** Plus haut palier gagné pour un chapitre (sa médaille) ou une matière. */
 export const earnedTier = (rewards: readonly MasteryReward[], kind: MasteryKind, target: string): BossMedal | null =>
   highestTier(rewards.filter((r) => r.kind === kind && r.target === target).map((r) => r.tier));
 

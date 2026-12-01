@@ -23,7 +23,7 @@ import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { ITEM_ICONS } from '../../design/items.ts';
 import { RELICS } from '../../design/relics.ts';
-import { Cup, PendingRewards, PlayerTitles, playerTitles, useMasteryRewards, useSkills } from '../training/index.ts';
+import { PendingRewards, PlayerTitles, playerTitles, useMasteryRewards, useSkills } from '../training/index.ts';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { GradeTabs } from '../../shared/ui/GradeTabs.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
@@ -143,7 +143,7 @@ export function Progress({ profile }: { readonly profile: Profile }) {
         onClick={() => void navigate('/progres/trophees')}
         className="cartoon cartoon-press bg-surface flex w-full items-center gap-3 p-3 text-left"
       >
-        <Cup tier="or" size={48} />
+        <MedalBadge medal="or" size={48} label="" />
         <span className="font-display flex-1 text-xl tracking-wide">Trophées, badges et inventaire</span>
         <span aria-hidden className="font-display text-2xl">
           ›

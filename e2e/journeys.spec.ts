@@ -107,13 +107,16 @@ test('Anglais : chapitre du prétérit jouable', async ({ page }) => {
   await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
 });
 
-/** La coupe du palier est affichée et son image réellement chargée. */
-async function expectCup(image: Locator, tier: string): Promise<void> {
-  await expect(image).toHaveAttribute('src', new RegExp(`/assets/rewards/cups/${tier}\\.webp`));
+/** Images des coupes : plus aucune n'est affichée. */
+const CUPS = 'img[src*="/rewards/cups/"]';
+
+/** La médaille du palier est affichée et son image réellement chargée. */
+async function expectMedal(image: Locator, tier: string): Promise<void> {
+  await expect(image).toHaveAttribute('src', new RegExp(`/assets/rewards/medals/${tier}\\.webp`));
   await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
 }
 
-test('Entraînement : coffres à la suite sur le même écran, coupe et chemin de la matière', async ({ page }) => {
+test('Entraînement : coffres à la suite sur le même écran, médaille et chemin de la matière', async ({ page }) => {
   await signupFamily(page);
   await createProfile(page, `Cof${Date.now() % 10000}`);
   // Paliers fournis ici (leur attribution est testée côté serveur) : bronze et argent d’un coup.
@@ -141,28 +144,30 @@ test('Entraînement : coffres à la suite sur le même écran, coupe et chemin d
     await page.getByRole('dialog', { name }).getByRole('button', { name: 'Continuer' }).click();
   }
   await expect(page).toHaveURL(/m5-calcul$/);
-  const news = page.getByRole('list', { name: 'Coupes et trophées gagnés' });
-  await expect(news).toContainText('Coupe d’argent');
-  await expectCup(news.locator('img'), 'argent');
+  const news = page.getByRole('list', { name: 'Médailles et titres gagnés' });
+  await expect(news).toContainText('Médaille d’argent');
+  await expectMedal(news.locator('img'), 'argent');
   await page.getByRole('button', { name: 'Ranger mes récompenses' }).click();
   const notions = page.getByRole('list', { name: 'Chemin des notions' });
   await expect(notions).toContainText('Coffre d’or');
   await expect(notions).toContainText('en or');
-  await expect(notions).toContainText('Coupe d’argent');
+  await expect(notions).toContainText('Médaille d’argent');
+  await expectMedal(notions.getByRole('listitem').last().locator('img'), 'argent');
   await expect(page.getByText(/À gagner|médaille visée|prochaine médaille/i)).toHaveCount(0);
 
   await page.goto('/jouer/entrainement/maths?classe=5e');
   const chapters = page.getByRole('list', { name: 'Chemin des chapitres' });
-  await expect(chapters).toContainText('Coupe d’argent');
+  await expect(chapters).toContainText('Médaille d’argent');
   await expect(chapters).toContainText('Grand coffre de bronze');
   await expect(chapters).not.toContainText('Trophée de la matière');
   await expect(chapters).toContainText('Titre de la matière');
-  await expectCup(chapters.getByRole('button', { name: /Calcul mental/ }).locator('img'), 'argent');
+  await expectMedal(chapters.getByRole('button', { name: /Calcul mental/ }).locator('img'), 'argent');
+  await expect(page.locator(CUPS)).toHaveCount(0);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
-test('Entraînement : parcours des matières avec trophées, méga coffre et titre de classe', async ({ page }) => {
+test('Entraînement : parcours des matières avec reliques, méga coffre et titre de classe', async ({ page }) => {
   await signupFamily(page);
   await createProfile(page, `Cla${Date.now() % 10000}`);
   // Paliers fournis ici (leur attribution est testée côté serveur).
@@ -177,13 +182,14 @@ test('Entraînement : parcours des matières avec trophées, méga coffre et tit
   await page.goto('/jouer/entrainement');
   const path = page.getByRole('list', { name: 'Chemin des matières' });
   await expect(path.getByRole('button', { name: 'Maths', exact: true })).toHaveAccessibleDescription(
-    'Trophée d’argent',
+    /Éclats de la relique : 0\//,
   );
-  await expect(path).toContainText('Trophée : pas encore');
   await expect(path).toContainText('Méga coffre d’argent');
   await expect(path.getByRole('listitem').last()).toContainText('Coach de 5e');
-  await expectCup(path.getByRole('button', { name: 'Maths', exact: true }).locator('img').first(), 'argent');
-  await expectCup(path.getByRole('listitem').last().locator('img'), 'bronze');
+  await expect(
+    path.getByRole('button', { name: 'Maths', exact: true }).getByRole('img', { name: /boss vaincus sur/ }),
+  ).toBeVisible();
+  await expect(page.locator(CUPS)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.goto('/progres');
   await expect(page.getByRole('region', { name: 'Mon titre' })).toContainText('Coach de 5e');

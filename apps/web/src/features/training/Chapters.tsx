@@ -3,10 +3,11 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { chaptersOf } from '@epicademie/content';
 import { gradeInfo, SUBJECTS, subjectLabel, subjectTarget, type Profile } from '@epicademie/shared';
 import { useMasteryRewards, useSkills } from './api.ts';
-import { cupName, earnedTier, titleOf } from './mastery.ts';
-import { Cup, PathStep, PendingRewards, PlayerTitles } from './MasteryViews.tsx';
+import { earnedTier, medalName, titleOf } from './mastery.ts';
+import { PathStep, PendingRewards, PlayerTitles } from './MasteryViews.tsx';
 import { SubjectRewards } from './SubjectRewards.tsx';
 import { GradeStepper } from '../../shared/ui/GradeStepper.tsx';
+import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useGradeChoice } from '../../shared/lib/grades.ts';
 import { chapterProgress } from '../../shared/lib/progress.ts';
@@ -44,14 +45,15 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
       <PendingRewards profileId={profile.id} />
       <PlayerTitles profile={profile} titles={trophy ? [titleOf(trophy, target)] : []} />
       <p className="text-muted text-lg font-bold">Choisis un chapitre du programme de {gradeInfo(grade).name}.</p>
-      {/* Chemin des chapitres, chacun avec sa coupe ; au bout, le grand coffre, le trophée et le titre. */}
+      {/* Chemin des chapitres, chacun avec sa médaille ; au bout, le grand coffre et le titre. */}
       <ol aria-label="Chemin des chapitres" className="flex flex-col gap-4">
         {chapters.map((c, i) => {
           const p = chapterProgress(
             c.skills.map((s) => s.id),
             states,
           );
-          const cup = earnedTier(rewards, 'chapitre', c.id);
+          // Médaille du chapitre : le palier de sa notion la plus faible (attribué par le serveur).
+          const medal = earnedTier(rewards, 'chapitre', c.id);
           return (
             <PathStep key={c.id}>
               <motion.button
@@ -64,13 +66,15 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
                 }
                 className="cartoon cartoon-press bg-surface flex w-full items-center gap-3 p-4 text-left"
               >
-                <Cup tier={cup} />
+                <span className="shrink-0" data-testid="chapter-medal">
+                  <MedalBadge medal={medal ?? 'aucune'} size={64} label="" />
+                </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-2">
                   <span className="font-display text-2xl tracking-wide">{c.title}</span>
                   {!canPlay(c.id) && <PremiumLock />}
                   <span className="text-muted text-sm font-bold">
                     {p.acquired} / {p.total} notion{p.total > 1 ? 's' : ''} acquise{p.total > 1 ? 's' : ''}
-                    {cup && ` · ${cupName(cup)}`}
+                    {medal && ` · ${medalName(medal)}`}
                   </span>
                   <span className="bg-surface-2 border-outline h-3 overflow-hidden rounded-full border-2">
                     <span className="bg-success block h-full" style={{ width: `${(p.acquired / p.total) * 100}%` }} />
