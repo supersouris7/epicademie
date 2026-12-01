@@ -125,6 +125,12 @@ Histoire seulement : écran de choix façon arcade (`HeroSelect`) au premier lan
 migration 0038), puis bouton « Sélectionner un héros ». L'accueil ne l'affiche pas ; l'ancienne
 adresse `/heros` redirige vers `/jouer/boss`.
 
+## Parcours
+
+Composant commun `shared/ui/Path.tsx` (liste ordonnée, un trait entre les étapes, but en bas) : chemins de
+l'Entraînement et du Mode Histoire. En Mode Histoire, le chemin des matières mène à l'Empereur du Savoir
+(verrouillé, nombre de reliques reconstituées) et celui des chapitres d'une matière à sa relique.
+
 ## Accueil
 
 L'encadré du jour (feu de la semaine, quêtes, coffre) tient la colonne de gauche, à la même hauteur que les

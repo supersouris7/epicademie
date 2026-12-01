@@ -47,6 +47,11 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await page.getByRole('button', { name: /^Mode Histoire/ }).click();
   await chooseHero(page);
   await skipEmperor(page);
+  // Les matières en parcours : au bout, l'Empereur du Savoir, verrouillé.
+  const matieres = page.getByRole('list', { name: 'Chemin des matières' });
+  await expect(
+    matieres.getByRole('group', { name: /^L’Empereur du Savoir : verrouillé, 0 relique sur \d+$/ }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   // Gros plan du boss de la matière qui provoque, puis choix du chapitre.
   const closeUp = page.getByRole('dialog', { name: 'Sorcier π te provoque' });
@@ -60,6 +65,10 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   const relatifs = page.getByRole('listitem').filter({ hasText: 'Nombres relatifs' });
   await expect(page.getByRole('heading', { name: 'Équipe-toi pour ce combat' })).toBeVisible();
   await expect(page.getByText('Munitions')).toHaveCount(0);
+  // Les chapitres en parcours : au bout, la relique de la matière.
+  const relique = page.getByRole('list', { name: 'Chemin des boss' }).getByRole('listitem').last();
+  await expect(relique).toContainText('Cristal des maths');
+  await expect(relique).toContainText(/Éclats rassemblés : 0\/\d+/);
   // Un boss par chapitre, 5e comprise ; sous le chapitre, la médaille ou « Pas encore vaincu ».
   await expect(page.getByRole('button', { name: /boss à venir/ })).toHaveCount(0);
   await expect(page.getByRole('listitem').filter({ hasText: 'Calcul mental' })).toContainText('Pas encore vaincu');
@@ -139,6 +148,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await page.getByRole('button', { name: 'Autres boss' }).click();
   await expect(relatifs.getByRole('button', { name: 'Rejouer' })).toBeVisible();
   await expect(relatifs).toContainText('vaincu 1 fois');
+  await expect(relique).toContainText(/Éclats rassemblés : 1\/\d+/);
   // Le coffre a rempli l'équipement (objet tiré au hasard) ; plus d'achat depuis ce panneau.
   await expect(page.getByRole('button', { name: /^Indice : / })).toHaveCount(0);
   const reserve = page.getByRole('button', { name: /× [1-9] en réserve : toucher pour l’équiper/ }).first();
