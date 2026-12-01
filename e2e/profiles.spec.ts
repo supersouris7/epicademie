@@ -56,7 +56,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await page.getByRole('radio', { name: '5e', exact: true }).click();
   await page.getByRole('button', { name: 'Avatar 05' }).click();
   await expect(page.getByRole('button', { name: 'Avatar 05' })).toHaveAttribute('aria-pressed', 'true');
-  // Le héros ne se choisit pas dans le profil, mais dans le Mode Histoire.
+  // Le héros se choisit sur l'écran arcade, après le formulaire.
   await expect(page.getByRole('radiogroup', { name: 'Ton héros' })).toHaveCount(0);
   await createFirstProfile(page);
 
@@ -69,7 +69,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await expect(page.getByRole('button', { name: 'Signaler un problème sur cet écran' })).toHaveCount(
     info.project.name === 'smartphone' ? 0 : 1,
   );
-  // Le héros n'est plus sur l'accueil (son choix se fait dans le Mode Histoire).
+  // Le héros n'est pas sur l'accueil (son choix se fait avec le profil).
   await expect(page.locator('main [data-sprite]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /changer de héros/ })).toHaveCount(0);
   // Barre de navigation du bas sur les écrans principaux.
@@ -163,7 +163,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await expect(page.getByRole('list', { name: 'Modes multijoueur' }).getByRole('listitem')).toHaveCount(1);
 
   await nav.getByRole('button', { name: 'Paramètres' }).click();
-  await expect(page.getByRole('button', { name: 'Mon héros' })).toHaveCount(0); // le héros se choisit dans le Mode Histoire
+  await expect(page.getByRole('button', { name: 'Mon héros' })).toHaveCount(0); // le héros se choisit dans la modification du profil
   await expect(page.getByText('Plein écran')).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Sombre' })).toHaveCount(0); // thème sombre unique
 
@@ -174,7 +174,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await page.getByRole('button', { name: 'Supprimer ce profil' }).click();
   await page.getByRole('button', { name: 'Oui, supprimer' }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('button', { name: new RegExp(name) })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: new RegExp(`^${name}`) })).toHaveCount(0);
 });
 
 test('ouverture sur le dernier joueur ; avatar : choix du joueur ; déconnexion avec le code parent', async ({
@@ -200,7 +200,7 @@ test('ouverture sur le dernier joueur ; avatar : choix du joueur ; déconnexion 
   // L'avatar mène au choix du joueur, qui y reste.
   await page.getByRole('button', { name: 'Changer de joueur' }).click();
   await expect(page).toHaveURL(/\/$/);
-  const player = page.getByRole('button', { name: new RegExp(name) });
+  const player = page.getByRole('button', { name: new RegExp(`^${name}`) });
   await expect(player).toBeVisible();
 
   // Déconnexion refusée sans le code parent (ici le mot de passe du compte).

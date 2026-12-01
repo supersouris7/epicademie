@@ -19,7 +19,7 @@ export function DailyCard({ profile }: { readonly profile: Profile }) {
           Ma série
         </h2>
         {/* Clés : changer de profil repart d'ouvertures neuves. */}
-        <StreakRow key={`serie-${profile.id}`} profileId={profile.id} streak={daily.streak} />
+        <StreakRow key={`serie-${profile.id}`} profileId={profile.id} day={daily.day} streak={daily.streak} />
       </section>
       <DailyQuests key={`quetes-${profile.id}`} profileId={profile.id} daily={daily} />
     </div>

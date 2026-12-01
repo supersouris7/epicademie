@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { questProgress, weekDays, weekOf } from '@epicademie/engine';
 import { makeDaily, makeStreak } from '../../testing/fakeApi.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
@@ -143,21 +143,21 @@ describe('accueil : carte du jour', () => {
 });
 
 describe('accueil : coffres de la série', () => {
-  it('coffre attribué par le serveur : montré d’office, puis signalé vu, sans bouton ni message de perte', async () => {
-    const { user, server } = renderApp('/hub', {
-      daily: streakDay(7),
-      streakChests: [
-        {
-          rarity: 'legendaire',
-          medal: 'or',
-          from: 'Ma série',
-          items: { soin: 1 },
-          coins: 40,
-          rubies: 0,
-          hero: null,
-        },
-      ],
-    });
+  beforeEach(() => localStorage.clear());
+
+  const won = {
+    rarity: 'legendaire' as const,
+    medal: 'or' as const,
+    from: 'Ma série',
+    items: { soin: 1 },
+    coins: 40,
+    rubies: 0,
+    hero: null,
+  };
+
+  it('ouverture du jour déjà passée : coffre montré d’office, puis signalé vu, sans message de perte', async () => {
+    localStorage.setItem('epicademie.flamme.11111111-1111-4111-8111-111111111111', '2026-12-12');
+    const { user, server } = renderApp('/hub', { daily: streakDay(7), streakChests: [won] });
     const dialog = await screen.findByRole('dialog', { name: 'Un coffre d’or !' });
     expect(dialog).toHaveTextContent('Ma série');
     const seen = () => server.calls.filter((c) => c.path.endsWith('/daily/streak/seen'));
@@ -166,6 +166,17 @@ describe('accueil : coffres de la série', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Ouvrir le coffre' }));
     expect(screen.getByText('+40 pièces')).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/perdu|raté|manqu|expire|trop tard/i);
+  });
+
+  it('première ouverture du jour : le coffre s’ouvre depuis l’ouverture, une seule fois', async () => {
+    localStorage.removeItem('epicademie.flamme.11111111-1111-4111-8111-111111111111');
+    const { user } = renderApp('/hub', { daily: streakDay(7), streakChests: [won] });
+    await user.click(await screen.findByRole('button', { name: 'Récupérer ta récompense' }));
+    await user.click(await screen.findByRole('button', { name: 'Ouvrir le coffre' }));
+    await user.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ouvrir le coffre' })).not.toBeInTheDocument();
+    expect(await fire()).toBeInTheDocument();
   });
 });
 
