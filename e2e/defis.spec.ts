@@ -27,8 +27,9 @@ test('défis : matière verrouillée puis débloquée', async ({ page }) => {
   // Choix de la matière : même verrou, avec le chemin vers l'Entraînement.
   await page.goto('/jouer/survie');
   const maths = page.getByRole('button', { name: 'Maths : verrouillé, 3 médailles sur 5' });
-  await expect(maths).toContainText('3/5 médailles');
+  await expect(maths).not.toContainText('3/5');
   await maths.click();
+  await expect(page.getByRole('alertdialog')).toContainText('3/5 médailles en Maths');
   await page.getByRole('alertdialog').getByRole('button', { name: 'M’entraîner' }).click();
   await expect(page).toHaveURL(/\/jouer\/entrainement\/maths$/);
 

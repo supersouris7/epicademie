@@ -167,7 +167,8 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
                         {subjectLabel(s.id, grade)}
                       </span>
                       {lock ? (
-                        <LockProgress medals={lock.medals} />
+                        // Matière pas encore débloquée : le cadenas seul ; le compte « x/5 » est dans la fenêtre.
+                        <LockProgress />
                       ) : isDefi ? (
                         // Défis : le record à battre plutôt qu'une barre.
                         <span className="font-display text-toon rounded-full bg-black/25 px-3 py-0.5 text-base">
@@ -200,7 +201,11 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
       </ul>
       {explain && (
         <DefiLockDialog
-          message={lockMessage(defis.accessOf(explain).missing, subjectLabel(explain, grade))}
+          message={lockMessage(
+            defis.accessOf(explain).missing,
+            subjectLabel(explain, grade),
+            defis.accessOf(explain).medals,
+          )}
           subject={explain}
           onClose={() => setExplain(null)}
         />

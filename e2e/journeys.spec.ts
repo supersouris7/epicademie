@@ -237,6 +237,44 @@ test('Vocabulaire : le dictionnaire explique « quotient » avec la division pos
   await expect(page.getByRole('dialog').getByLabel(/le lien entre cm, cm² et cm³/)).toBeVisible();
 });
 
+/**
+ * Téléphone : encadré du jour en haut, puis un mode par ligne sur toute la largeur. Ailleurs :
+ * encadré à gauche des deux grands modes, à la même hauteur.
+ */
+async function expectHomeLayout(page: Page): Promise<void> {
+  const card = page.getByRole('region', { name: 'Quêtes du jour' });
+  const play = page.getByRole('list', { name: 'Jouer' });
+  const main = (await page.getByRole('main').boundingBox())!;
+  const modes = page.locator('ul[aria-label="Jouer"] button, section[aria-labelledby^="groupe-"] button');
+  await expect(modes).toHaveCount(6);
+  // Les boîtes sont lues une fois les animations d'entrée terminées.
+  await expect(async () => {
+    const daily = (await card.boundingBox())!;
+    const list = (await play.boundingBox())!;
+    const view = page.viewportSize()!;
+    if (view.width <= 640 && view.height > view.width) {
+      let bottom = daily.y + daily.height;
+      expect(Math.abs(daily.width - main.width)).toBeLessThanOrEqual(1);
+      for (const mode of await modes.all()) {
+        const box = (await mode.boundingBox())!;
+        expect(Math.abs(box.width - main.width)).toBeLessThanOrEqual(1);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.y).toBeGreaterThanOrEqual(bottom);
+        bottom = box.y + box.height;
+        // Illustration à gauche du nom, sur la même ligne.
+        const icon = (await mode.locator('img, svg').first().boundingBox())!;
+        const name = (await mode.locator('.font-display').first().boundingBox())!;
+        expect(icon.x + icon.width).toBeLessThanOrEqual(name.x);
+        expect(name.y).toBeLessThan(icon.y + icon.height);
+      }
+    } else {
+      expect(daily.x + daily.width).toBeLessThanOrEqual(list.x);
+      expect(Math.abs(daily.y - list.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(daily.height - list.height)).toBeLessThanOrEqual(1);
+    }
+  }).toPass();
+}
+
 test('Accueil : quêtes et feu de la semaine ; après une série, jour joué côté parent', async ({ page }) => {
   await signupFamily(page);
   const name = `Jou${Date.now() % 10000}`;
@@ -246,6 +284,8 @@ test('Accueil : quêtes et feu de la semaine ; après une série, jour joué cô
   await expect(card.getByRole('listitem')).toHaveCount(3);
   await expect(card).toContainText('Feu de la semaine : 0/4');
   await expect(card).toContainText('Fais les quêtes pour ouvrir le coffre du jour.');
+
+  await expectHomeLayout(page);
 
   // Une série d'une réponse, posée directement par l'API (le jeu est couvert par training.spec).
   const headers = { origin: new URL(page.url()).origin };

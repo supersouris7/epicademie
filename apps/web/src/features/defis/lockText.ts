@@ -12,10 +12,12 @@ export const lockLabel = (count: number, subject: string | null = null) =>
   `verrouillé, ${count} ${medals(count)} sur ${DEFI_MIN_MEDALS}${subject === null ? '' : ` en ${subject}`}`;
 
 /** Ce qu'il reste à gagner, dans une matière ou, sans matière commencée, dans celle de son choix. */
-export const lockMessage = (missing: number, subject: string | null) =>
-  subject === null
-    ? `Gagne ${missing} ${medals(missing)} dans une matière à l’Entraînement pour débloquer ce défi !`
-    : `Gagne encore ${missing} ${medals(missing)} en ${subject} à l’Entraînement pour débloquer ce défi !`;
+export const lockMessage = (missing: number, subject: string | null, count?: number) =>
+  subject !== null && count !== undefined
+    ? `${lockCount(count)} en ${subject} : gagne encore ${missing} ${medals(missing)} à l’Entraînement pour débloquer ce défi !`
+    : subject === null
+      ? `Gagne ${missing} ${medals(missing)} dans une matière à l’Entraînement pour débloquer ce défi !`
+      : `Gagne encore ${missing} ${medals(missing)} en ${subject} à l’Entraînement pour débloquer ce défi !`;
 
 /** Écran d'entraînement d'une matière (ou choix de la matière). */
 export const trainingPath = (subject: SubjectId | null) =>

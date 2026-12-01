@@ -10,7 +10,7 @@ const GROUPS: readonly [string, readonly string[]][] = [
   ['En famille', ['Duels']],
 ];
 
-describe('accueil : deux grands modes, Défis et En famille dessous', () => {
+describe('accueil : encadré du jour, deux grands modes, Défis et En famille dessous', () => {
   it('affiche les deux gros boutons puis les groupes Défis et En famille, sans mode retiré', async () => {
     renderApp('/hub', { skills: medalled() });
     const play = await screen.findByRole('list', { name: 'Jouer' });
@@ -42,12 +42,13 @@ describe('accueil : deux grands modes, Défis et En famille dessous', () => {
     expect(await screen.findByRole('heading', { name: 'Arène d’évaluation' })).toBeInTheDocument();
   });
 
-  it('le héros est affiché en pied mais n’ouvre plus aucun choix', async () => {
+  it('l’encadré du jour précède les grands modes, sans héros', async () => {
     renderApp('/hub');
     const play = await screen.findByRole('list', { name: 'Jouer' });
-    const scene = play.parentElement!;
-    expect(scene.querySelector('[data-sprite="characters/lina/anim-idle"]')).not.toBeNull();
-    expect(within(scene).getByText('Lina').closest('button')).toBeNull();
+    const card = await screen.findByRole('region', { name: 'Quêtes du jour' });
+    expect(card.parentElement!.parentElement).toBe(play.parentElement);
+    expect(card.compareDocumentPosition(play)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(play.closest('main')!.querySelector('[data-sprite]')).toBeNull();
     expect(screen.queryByRole('button', { name: /changer de héros/ })).not.toBeInTheDocument();
   });
 

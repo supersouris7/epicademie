@@ -14,12 +14,15 @@ export function DailyCard({ profile }: { readonly profile: Profile }) {
   const { data: daily } = useQuery(dailyQuery(profile.id));
   if (!daily) return null;
   return (
-    <section aria-labelledby="quetes-du-jour" className="cartoon bg-surface flex flex-col gap-3 p-3">
+    <section
+      aria-labelledby="quetes-du-jour"
+      className="cartoon bg-surface flex flex-1 flex-col justify-between gap-3 p-3"
+    >
       <h2 id="quetes-du-jour" className="font-display text-toon text-2xl tracking-wide">
         Quêtes du jour
       </h2>
       <WeekFire fire={daily.fire} />
-      <ul className="grid gap-2 sm:grid-cols-3">
+      <ul className="grid gap-2">
         {daily.quests.map((q) => (
           <QuestLine key={q.id} quest={q} />
         ))}
