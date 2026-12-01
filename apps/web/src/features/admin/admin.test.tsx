@@ -64,7 +64,7 @@ describe('notions en maintenance', () => {
 
 describe('administration', () => {
   it('aucun bouton vers la console : adresse /admin seulement', async () => {
-    renderApp('/', { admin: true });
+    renderApp('/', { admin: true, profileId: null });
     await screen.findByRole('button', { name: 'Nouveau joueur' });
     expect(screen.queryByRole('button', { name: 'Administration' })).not.toBeInTheDocument();
   });
