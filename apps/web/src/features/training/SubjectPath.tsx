@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { chaptersOf } from '@epicademie/content';
-import { acquired, classTitle, ECONOMY, nextTier } from '@epicademie/engine';
+import { acquired, classTitle, nextTier } from '@epicademie/engine';
 import {
   gradeInfo,
   playedGrade,
@@ -8,23 +8,21 @@ import {
   subjectLabel,
   subjectTarget,
   type Grade,
-  type MasteryReward,
+  type MasteryState,
   type Profile,
   type SkillProgress,
   type SubjectId,
   type SubjectInfo,
 } from '@epicademie/shared';
-import { chestIcon } from '../../design/items.ts';
 import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
-import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
-import { PathList, PathStep, RewardStep } from '../../shared/ui/Path.tsx';
+import { PathList, PathStep } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
 import { earnedTier, tierProgress } from './mastery.ts';
-import { PendingRewards } from './MasteryViews.tsx';
+import { ChestReward, TitleReward, useCollect } from './MasteryViews.tsx';
 import { ClassFrame } from './TitleArt.tsx';
 
 /**
@@ -45,7 +43,6 @@ export function SubjectPath({
   const states = new Map((skills ?? []).map((k) => [k.skillId, k]));
   return (
     <>
-      <PendingRewards profileId={profile.id} />
       <PathList label="Chemin des matières">
         {SUBJECTS.map((s) => (
           <SubjectStep
@@ -57,7 +54,7 @@ export function SubjectPath({
             onPick={onPick}
           />
         ))}
-        <ClassRewards grade={grade} rewards={rewards} />
+        <ClassRewards profile={profile} grade={grade} rewards={rewards} />
       </PathList>
     </>
   );
@@ -122,34 +119,48 @@ function SubjectStep({
   );
 }
 
-/** Bas du chemin des matières : méga coffre du prochain palier, puis contour et titre de la classe. */
-function ClassRewards({ grade, rewards }: { readonly grade: Grade; readonly rewards: readonly MasteryReward[] }) {
+/** Bas du chemin des matières : méga coffre, puis contour et titre de la classe (grisés ou à récupérer). */
+function ClassRewards({
+  profile,
+  grade,
+  rewards,
+}: {
+  readonly profile: Profile;
+  readonly grade: Grade;
+  readonly rewards: readonly MasteryState[];
+}) {
+  const { collect, view } = useCollect(profile);
   const trophies = SUBJECTS.filter((s) => s.available && chaptersOf(s.id, grade).length > 0).map((s) =>
     earnedTier(rewards, 'matiere', subjectTarget(s.id, grade)),
   );
-  const tier = earnedTier(rewards, 'classe', grade);
-  const next = nextTier(tier, trophies);
-  const rarity = ECONOMY.masteryChest.classe[next?.tier ?? 'diamant'].rarity;
+  const next = nextTier(earnedTier(rewards, 'classe', grade), trophies);
   return (
     <>
       <PathStep>
-        <RewardStep
-          icon={<GameIcon id={chestIcon(rarity, next === null)} size={96} />}
-          title={next ? `Méga ${MEDAL_CHESTS[next.tier].toLowerCase()}` : 'Tous les méga coffres sont à toi !'}
-          detail={next ? `Matières : ${tierProgress(next)}` : undefined}
+        <ChestReward
+          rewards={rewards}
+          kind="classe"
+          target={grade}
+          next={next}
+          name={(tier) => `Méga ${MEDAL_CHESTS[tier].toLowerCase()}`}
+          progress={(n) => `Matières : ${tierProgress(n)}`}
+          allDone="Tous les méga coffres sont à toi !"
+          iconSize={96}
+          onCollect={collect}
         />
       </PathStep>
       <PathStep last>
-        <RewardStep
-          icon={
-            // Contour du titre de classe ; en gris, celui du premier palier tant qu'aucun n'est gagné.
-            <span className={tier ? 'flex' : 'flex opacity-60 grayscale'} data-testid="class-frame">
-              <ClassFrame tier={tier ?? 'bronze'} size={96} />
-            </span>
-          }
-          title={tier ? classTitle(tier, grade) : `Titre de la classe : ${gradeInfo(grade).name}`}
-          detail={tier ? 'Ton titre' : `Prochain : ${classTitle('bronze', grade)}`}
+        <TitleReward
+          rewards={rewards}
+          kind="classe"
+          target={grade}
+          next={next}
+          title={(tier) => classTitle(tier, grade)}
+          art={(tier) => <ClassFrame tier={tier} size={96} />}
+          lockedDetail={next ? `Matières : ${tierProgress(next)}` : `Titre de la classe : ${gradeInfo(grade).name}`}
+          onCollect={collect}
         />
+        {view}
       </PathStep>
     </>
   );

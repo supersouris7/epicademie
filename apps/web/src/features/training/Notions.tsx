@@ -2,21 +2,19 @@ import { PathList } from '../../shared/ui/Path.tsx';
 import { motion } from 'motion/react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { chapterSens, type Chapter, type Sens, getOpenChapter } from '@epicademie/content';
-import { ECONOMY, medal, nextChapterTier } from '@epicademie/engine';
+import { medal, nextChapterTier } from '@epicademie/engine';
 import type { Profile, SkillProgress } from '@epicademie/shared';
 import { SensNote } from '../../shared/ui/SensNote.tsx';
 import { useDisabledSkills, useMasteryRewards, useSkills } from './api.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
-import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
-import { chestIcon } from '../../design/items.ts';
 import { masteryOf } from '../../shared/lib/progress.ts';
 import { skillPath } from './path.ts';
-import { earnedTier, medalName, tierProgress } from './mastery.ts';
-import { PathStep, PendingRewards, RewardStep } from './MasteryViews.tsx';
+import { earnedTier, tierProgress } from './mastery.ts';
+import { ChestReward, PathStep, useCollect } from './MasteryViews.tsx';
 
-/** Entraînement : le chemin des notions d'un chapitre, jusqu'à son coffre et sa médaille. */
+/** Entraînement : le chemin des notions d'un chapitre, jusqu'à son coffre. */
 export function Notions({ profile }: { readonly profile: Profile }) {
   const { subject = '', chapterId = '' } = useParams();
   const navigate = useNavigate();
@@ -28,9 +26,8 @@ export function Notions({ profile }: { readonly profile: Profile }) {
   const open = (skillId: string) => void navigate(skillPath({ chapterId: chapter.id, skillId }));
   return (
     <PageShell title={chapter.title} hideTitle back={`/jouer/entrainement/${subject}?classe=${chapter.grade}`}>
-      <PendingRewards profileId={profile.id} />
       <WhyLearn sens={chapterSens(chapter)} />
-      {/* Chemin de notions, chacune avec sa médaille ; au bout, le coffre puis la médaille du chapitre. */}
+      {/* Chemin de notions, chacune avec sa médaille ; au bout, le coffre du chapitre. */}
       <PathList label="Chemin des notions">
         {chapter.skills.map((s) => {
           const st = states.get(s.id);
@@ -60,47 +57,45 @@ export function Notions({ profile }: { readonly profile: Profile }) {
             </PathStep>
           );
         })}
-        <ChapterRewards profileId={profile.id} chapter={chapter} states={states} disabled={disabled} />
+        <ChapterRewards profile={profile} chapter={chapter} states={states} disabled={disabled} />
       </PathList>
     </PageShell>
   );
 }
 
-/** Bas du chemin : prochain coffre du chapitre et sa progression, puis la médaille. */
+/** Bas du chemin : le coffre du chapitre (grisé avec sa progression, ou à récupérer d'un toucher). */
 function ChapterRewards({
-  profileId,
+  profile,
   chapter,
   states,
   disabled,
 }: {
-  readonly profileId: string;
+  readonly profile: Profile;
   readonly chapter: Chapter;
   readonly states: ReadonlyMap<string, SkillProgress>;
   readonly disabled: ReadonlySet<string> | undefined;
 }) {
-  const { data: rewards = [] } = useMasteryRewards(profileId);
+  const { data: rewards = [] } = useMasteryRewards(profile.id);
+  const { collect, view } = useCollect(profile);
   const earned = earnedTier(rewards, 'chapitre', chapter.id);
   // Une notion en maintenance ne compte pas, comme sur le serveur.
   const skillIds = chapter.skills.map((s) => s.id).filter((id) => !disabled?.has(id));
   const next = nextChapterTier({ id: chapter.id, skillIds }, (id) => states.get(id)?.best ?? 0, earned);
-  const rarity = ECONOMY.masteryChest.chapitre[next?.tier ?? 'diamant'].rarity;
   return (
-    <>
-      <PathStep>
-        <RewardStep
-          icon={<GameIcon id={chestIcon(rarity, next === null)} size={64} />}
-          title={next ? MEDAL_CHESTS[next.tier] : 'Tous les coffres du chapitre sont à toi !'}
-          detail={next ? tierProgress(next) : undefined}
-        />
-      </PathStep>
-      <PathStep last>
-        <RewardStep
-          icon={<MedalBadge medal={earned ?? 'aucune'} size={64} label="" />}
-          title={earned ? medalName(earned) : 'Médaille du chapitre'}
-          detail={earned ? 'Médaille du chapitre' : 'Pas encore gagnée'}
-        />
-      </PathStep>
-    </>
+    <PathStep last>
+      <ChestReward
+        rewards={rewards}
+        kind="chapitre"
+        target={chapter.id}
+        next={next}
+        name={(tier) => MEDAL_CHESTS[tier]}
+        progress={tierProgress}
+        allDone="Tous les coffres du chapitre sont à toi !"
+        iconSize={64}
+        onCollect={collect}
+      />
+      {view}
+    </PathStep>
   );
 }
 

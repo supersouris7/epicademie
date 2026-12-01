@@ -1,5 +1,5 @@
-import { and, asc, eq, isNull } from 'drizzle-orm';
-import { ChestSchema, type Chest, type MasteryReward } from '@epicademie/shared';
+import { and, asc, eq, isNull, sql, type SQL } from 'drizzle-orm';
+import { ChestSchema, type Chest, type MasteryKind, type MasteryReward, type MasteryState } from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
 import { classRewards, masteryRewards } from '../../db/schema.ts';
 
@@ -12,14 +12,23 @@ export function masteryRepo(db: Executor) {
   const classColumns = { target: classRewards.grade, tier: classRewards.tier };
   const asClass = <T extends object>(row: T) => ({ ...row, kind: 'classe' as const });
   return {
-    async rewards(profileId: string): Promise<MasteryReward[]> {
+    /** Paliers gagnés, avec ce qui reste à récupérer. */
+    async rewards(profileId: string): Promise<MasteryState[]> {
+      const pending = {
+        chestPending: sql<boolean>`${masteryRewards.collectedAt} is null`,
+        titlePending: sql<boolean>`${masteryRewards.titleAt} is null`,
+      };
       const rows = await db
-        .select(columns)
+        .select({ ...columns, ...pending })
         .from(masteryRewards)
         .where(eq(masteryRewards.profileId, profileId))
         .orderBy(asc(masteryRewards.obtainedAt), asc(masteryRewards.target));
       const classes = await db
-        .select(classColumns)
+        .select({
+          ...classColumns,
+          chestPending: sql<boolean>`${classRewards.collectedAt} is null`,
+          titlePending: sql<boolean>`${classRewards.titleAt} is null`,
+        })
         .from(classRewards)
         .where(eq(classRewards.profileId, profileId))
         .orderBy(asc(classRewards.obtainedAt), asc(classRewards.grade));
@@ -37,7 +46,7 @@ export function masteryRepo(db: Executor) {
               .returning({ tier: classRewards.tier })
           : await db
               .insert(masteryRewards)
-              .values({ profileId, kind, target, tier, chest })
+              .values({ profileId, kind, target, tier, chest, ...(kind === 'chapitre' ? { titleAt: new Date() } : {}) })
               .onConflictDoNothing()
               .returning({ tier: masteryRewards.tier });
       return rows.length > 0;
@@ -71,19 +80,58 @@ export function masteryRepo(db: Executor) {
         );
     },
 
-    /** Paliers pas encore montrés, marqués montrés par la même requête (donnés une seule fois). */
-    async takeUnshown(profileId: string, at: Date): Promise<(MasteryReward & { readonly chest: Chest })[]> {
+    /**
+     * Coffres gagnés d'une cible et pas encore récupérés, marqués récupérés par la même requête : deux
+     * demandes simultanées ne les reçoivent pas deux fois.
+     */
+    async takeChests(
+      profileId: string,
+      kind: MasteryKind,
+      target: string,
+      at: Date,
+    ): Promise<(MasteryReward & { readonly chest: Chest })[]> {
+      if (kind === 'classe') {
+        const rows = await db
+          .update(classRewards)
+          .set({ collectedAt: at })
+          .where(and(...ofClass(profileId, target), isNull(classRewards.collectedAt)))
+          .returning({ ...classColumns, chest: classRewards.chest });
+        return rows.map(asClass).map((r) => ({ ...r, chest: ChestSchema.parse(r.chest) }));
+      }
       const rows = await db
         .update(masteryRewards)
-        .set({ shownAt: at })
-        .where(and(eq(masteryRewards.profileId, profileId), isNull(masteryRewards.shownAt)))
+        .set({ collectedAt: at })
+        .where(and(...ofTarget(profileId, kind, target), isNull(masteryRewards.collectedAt)))
         .returning({ ...columns, chest: masteryRewards.chest });
-      const classes = await db
-        .update(classRewards)
-        .set({ shownAt: at })
-        .where(and(eq(classRewards.profileId, profileId), isNull(classRewards.shownAt)))
-        .returning({ ...classColumns, chest: classRewards.chest });
-      return [...rows, ...classes.map(asClass)].map((r) => ({ ...r, chest: ChestSchema.parse(r.chest) }));
+      return rows.map((r) => ({ ...r, chest: ChestSchema.parse(r.chest) }));
+    },
+
+    /** Titres gagnés d'une cible et pas encore récupérés, marqués récupérés (donnés une seule fois). */
+    async takeTitles(profileId: string, kind: MasteryKind, target: string, at: Date): Promise<MasteryReward[]> {
+      if (kind === 'classe') {
+        const rows = await db
+          .update(classRewards)
+          .set({ titleAt: at })
+          .where(and(...ofClass(profileId, target), isNull(classRewards.titleAt)))
+          .returning(classColumns);
+        return rows.map(asClass);
+      }
+      if (kind === 'chapitre') return [];
+      return db
+        .update(masteryRewards)
+        .set({ titleAt: at })
+        .where(and(...ofTarget(profileId, kind, target), isNull(masteryRewards.titleAt)))
+        .returning(columns);
     },
   };
 }
+
+const ofTarget = (profileId: string, kind: MasteryKind, target: string): SQL[] => [
+  eq(masteryRewards.profileId, profileId),
+  eq(masteryRewards.kind, kind as Exclude<MasteryKind, 'classe'>),
+  eq(masteryRewards.target, target),
+];
+const ofClass = (profileId: string, grade: string): SQL[] => [
+  eq(classRewards.profileId, profileId),
+  eq(classRewards.grade, grade as typeof classRewards.$inferSelect.grade),
+];

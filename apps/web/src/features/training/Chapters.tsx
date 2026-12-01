@@ -4,8 +4,8 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { chaptersOf } from '@epicademie/content';
 import { gradeInfo, SUBJECTS, subjectLabel, subjectTarget, type Profile } from '@epicademie/shared';
 import { useMasteryRewards, useSkills } from './api.ts';
-import { earnedTier, medalName, titleOf } from './mastery.ts';
-import { PathStep, PendingRewards, PlayerTitles } from './MasteryViews.tsx';
+import { claimedTier, earnedTier, medalName, titleOf } from './mastery.ts';
+import { PathStep, PlayerTitles } from './MasteryViews.tsx';
 import { SubjectRewards } from './SubjectRewards.tsx';
 import { GradeStepper } from '../../shared/ui/GradeStepper.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
@@ -33,7 +33,7 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
   if (!info || chapters.length === 0) return <Navigate to="/jouer/entrainement" replace />;
   const states = new Map((data ?? []).map((s) => [s.skillId, s]));
   const target = subjectTarget(info.id, grade);
-  const trophy = earnedTier(rewards, 'matiere', target);
+  const trophy = claimedTier(rewards, 'matiere', target);
   return (
     <PageShell
       title={`Entraînement · ${subjectLabel(info.id, grade)}`}
@@ -41,7 +41,6 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
       back="/jouer/entrainement"
       actions={<GradeStepper grades={grades} value={grade} own={own} onChange={setGrade} />}
     >
-      <PendingRewards profileId={profile.id} />
       <PlayerTitles profile={profile} titles={trophy ? [titleOf(trophy, target)] : []} />
       <p className="text-muted text-lg font-bold">Choisis un chapitre du programme de {gradeInfo(grade).name}.</p>
       {/* Chemin des chapitres, chacun avec sa médaille ; au bout, le grand coffre et le titre. */}
@@ -80,7 +79,7 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
             </PathStep>
           );
         })}
-        <SubjectRewards subject={info.id} grade={grade} chapters={chapters} rewards={rewards} />
+        <SubjectRewards profile={profile} subject={info.id} grade={grade} chapters={chapters} rewards={rewards} />
       </PathList>
       {toast}
     </PageShell>

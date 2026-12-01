@@ -1,4 +1,4 @@
-import { MasteryClaimSchema, MasteryRewardSchema } from '../mastery.ts';
+import { MasteryClaimSchema, MasteryCollectSchema, MasteryStateSchema } from '../mastery.ts';
 import { z } from 'zod';
 import {
   BattleAnswerResultSchema,
@@ -787,16 +787,17 @@ export const api = {
     access: 'family',
     status: 200,
     params: IdParamsSchema,
-    response: z.array(MasteryRewardSchema),
+    response: z.array(MasteryStateSchema),
   }),
-  claimMasteryRewards: endpoint({
+  collectMasteryRewards: endpoint({
     method: 'POST',
-    path: '/profiles/:id/mastery-rewards/claim',
+    path: '/profiles/:id/mastery-rewards/collect',
     tag: 'entrainement',
-    summary: 'Attribue les paliers mérités et renvoie les coffres pas encore montrés (une fois)',
+    summary: 'Récupère un coffre ou un titre de maîtrise gagné (idempotent : une seule remise)',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
+    body: MasteryCollectSchema,
     response: MasteryClaimSchema,
   }),
 

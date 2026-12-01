@@ -33,9 +33,9 @@ export function trainingRoutes(
       await owns.profile(actor(), params.id);
       return service.masteryRewards(params.id);
     });
-    route(app, api.claimMasteryRewards, async ({ params, actor }) => {
+    route(app, api.collectMasteryRewards, async ({ params, body, actor }) => {
       await owns.profile(actor(), params.id);
-      return service.claimMastery(params.id);
+      return service.collectMastery(params.id, body);
     });
     route(app, api.startSession, async ({ body, request, actor }) => {
       await owns.profile(actor(), body.profileId);

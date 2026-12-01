@@ -20,7 +20,28 @@ export const MasteryRewardSchema = z.object({
 });
 export type MasteryReward = z.infer<typeof MasteryRewardSchema>;
 
-/** Paliers pas encore montrés au joueur, avec leurs coffres (dans l'ordre d'ouverture). */
+/**
+ * Palier gagné avec ce qui reste à récupérer d'un toucher (ticket 186) : le coffre, et le titre pour une
+ * matière ou une classe. Le serveur attribue ; le joueur récupère.
+ */
+export const MasteryStateSchema = MasteryRewardSchema.extend({
+  chestPending: z.boolean(),
+  titlePending: z.boolean(),
+});
+export type MasteryState = z.infer<typeof MasteryStateSchema>;
+
+/** Ce qu'un toucher récupère : les coffres en attente d'une cible, ou son titre. */
+export const MasteryCollectSchema = z.object({
+  what: z.enum(['chest', 'title']),
+  kind: z.enum(MASTERY_KINDS),
+  target: z.string().min(1).max(80),
+});
+export type MasteryCollect = z.infer<typeof MasteryCollectSchema>;
+
+/**
+ * Récupéré par ce toucher : paliers (du moins beau au plus beau) et, pour un coffre, leurs coffres remis.
+ * Vide si tout était déjà récupéré (le toucher est idempotent).
+ */
 export const MasteryClaimSchema = z.object({
   rewards: z.array(MasteryRewardSchema).readonly(),
   chests: z.array(ChestSchema).readonly(),

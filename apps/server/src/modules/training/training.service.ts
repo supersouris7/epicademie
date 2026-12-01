@@ -41,6 +41,8 @@ import {
   type AnswerSubmit,
   type Level,
   type MasteryClaim,
+  type MasteryCollect,
+  type MasteryState,
   type MasteryReward,
   type SessionCreate,
   type SessionCreated,
@@ -56,7 +58,7 @@ import { PROFILE_NOT_FOUND, profilesRepo } from '../profiles/index.ts';
 import { grantChest, inventoryRepo } from '../inventory/index.ts';
 import type { DeviceCategory } from '../usage/index.ts';
 import { trainingRepo } from './training.repo.ts';
-import { awardMastery, byBeauty, hasPendingMastery, takeMastery } from './mastery.ts';
+import { awardMastery, collectMastery, hasPendingMastery } from './mastery.ts';
 import { masteryRepo } from './mastery.repo.ts';
 import { disabledSkills } from '../pedagogy/index.ts';
 
@@ -244,34 +246,33 @@ async function defiReward(
 }
 
 /**
- * Récompenses de fin de partie, dans tous les modes : paliers de chapitre et de matière atteints,
- * puis coffre du record de défi. `earned` : pièces et rubis distribués maintenant ; les paliers
- * mérités avant et pas encore montrés s'ouvrent avec eux. Profil verrouillé par l'appelant.
+ * Récompenses de fin de partie, dans tous les modes : paliers de chapitre, de matière et de classe
+ * atteints (marqués « à récupérer » : le joueur les récupère d'un toucher), puis coffre du record de défi.
+ * `earned` : pièces et rubis distribués maintenant. Profil verrouillé par l'appelant.
  */
 async function settleRewards(
   tx: Tx,
   random: Random,
   profile: Parameters<typeof settleDefi>[1],
   session: { readonly mode: string } & Parameters<typeof settleDefi>[2],
-  p: { readonly rows: readonly FirstAttempt[]; readonly correct: number; readonly at: Date },
+  p: { readonly rows: readonly FirstAttempt[]; readonly correct: number },
 ): Promise<{
   defi?: DefiResult;
   rewards: readonly MasteryReward[];
   chests: readonly Chest[];
   earned: { readonly coins: number; readonly rubies: number };
 }> {
-  const mastery = await awardMastery(tx, random, profile);
-  const { rewards, chests } = await takeMastery(tx, profile.id, p.at);
+  const rewards = await awardMastery(tx, random, profile);
   const kind = defiOf(session.mode);
-  if (!kind) return { rewards, chests: byBeauty(chests), earned: mastery };
+  if (!kind) return { rewards, chests: [], earned: { coins: 0, rubies: 0 } };
   const defi = await settleDefi(trainingRepo(tx), profile, session, kind, p.rows);
   const record = await defiReward(tx, random, profile.id, { kind, result: defi, correct: p.correct });
   if (record) await profilesRepo(tx).credit(profile.id, { xp: 0, coins: record.coins, rubies: record.rubies });
   return {
     defi,
     rewards,
-    chests: byBeauty(record ? [...chests, record] : chests),
-    earned: { coins: mastery.coins + (record?.coins ?? 0), rubies: mastery.rubies + (record?.rubies ?? 0) },
+    chests: record ? [record] : [],
+    earned: { coins: record?.coins ?? 0, rubies: record?.rubies ?? 0 },
   };
 }
 
@@ -287,34 +288,37 @@ export interface TrainingDeps {
 }
 
 export function createTrainingService({ db, clock, random, timeZone, onFinished }: TrainingDeps) {
-  /** Attribue les paliers mérités et pas encore donnés (sans effet s'il n'y en a pas). */
+  /** Marque « à récupérer » les paliers mérités et pas encore inscrits (sans effet s'il n'y en a pas). */
   async function catchUp(profileId: string): Promise<void> {
     const known = await profilesRepo(db).find(profileId);
     if (!known || !(await hasPendingMastery(db, known))) return;
-    const earned = await db.transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       const profile = await profilesRepo(tx).findForUpdate(profileId);
-      return profile ? awardMastery(tx, random, profile) : null;
+      if (profile) await awardMastery(tx, random, profile);
     });
-    if (earned) onFinished?.(earned);
   }
   return {
     /**
-     * Progression par notion, lue à chaque connexion : les paliers déjà mérités sont attribués au
-     * passage (rattrapage) ; leurs coffres attendent d'être montrés.
+     * Progression par notion, lue à chaque connexion : les paliers déjà mérités sont inscrits au
+     * passage (rattrapage) ; coffres et titres attendent d'être récupérés.
      */
     async skills(profileId: string): Promise<SkillProgress[]> {
       await catchUp(profileId);
       return trainingRepo(db).skillProgress(profileId, timeZone);
     },
 
-    masteryRewards(profileId: string): Promise<MasteryReward[]> {
+    masteryRewards(profileId: string): Promise<MasteryState[]> {
       return masteryRepo(db).rewards(profileId);
     },
 
-    /** Rattrapage puis paliers pas encore montrés (donnés une seule fois). */
-    async claimMastery(profileId: string): Promise<MasteryClaim> {
+    /** Récupère d'un toucher un coffre ou un titre gagné (une seule fois). */
+    async collectMastery(profileId: string, c: MasteryCollect): Promise<MasteryClaim> {
       await catchUp(profileId);
-      return db.transaction((tx) => takeMastery(tx, profileId, clock.now()));
+      const claim = await db.transaction((tx) => collectMastery(tx, profileId, c, clock.now()));
+      const coins = claim.chests.reduce((n, x) => n + x.coins, 0);
+      const rubies = claim.chests.reduce((n, x) => n + x.rubies, 0);
+      if (coins > 0 || rubies > 0) onFinished?.({ coins, rubies });
+      return claim;
     },
 
     defiRecords(profileId: string): Promise<DefiRecord[]> {
@@ -472,7 +476,6 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
         const { earned, ...rewards } = await settleRewards(tx, random, profile, session, {
           rows,
           correct: regularCorrect,
-          at: clock.now(),
         });
         const xpGained = gainedXp(all, bonus, defi !== null);
         // Entraînement : de l'XP seulement ; les défis donnent aussi des pièces.

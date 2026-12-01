@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import type { Daily } from '../packages/shared/src/index.ts';
 import { expectSmoothFire } from './fireChecks.ts';
 import { createFirstProfile, loginFamily, PASSWORD, signOut, signupFamily } from './family.ts';
@@ -117,12 +117,26 @@ async function expectMedal(image: Locator, tier: string): Promise<void> {
   await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
 }
 
-test('Entraînement : coffres à la suite sur le même écran, médaille et chemin de la matière', async ({ page }) => {
+/** Captures de recette du ticket (hors CI : seulement si CAPTURES_186 désigne un dossier). */
+async function shoot(page: Page, name: string, testInfo: TestInfo): Promise<void> {
+  const dir = process.env.CAPTURES_186;
+  if (dir) await page.screenshot({ path: `${dir}/${name}-${testInfo.project.name}.png` });
+}
+
+test('Entraînement : coffres gagnés à récupérer au toucher, puis chemin de la matière', async ({ page }, testInfo) => {
   await signupFamily(page);
   await createProfile(page, `Cof${Date.now() % 10000}`);
-  // Paliers fournis ici (leur attribution est testée côté serveur) : bronze et argent d’un coup.
-  const rewards = ['bronze', 'argent'].map((tier) => ({ kind: 'chapitre', target: 'm5-calcul', tier }));
-  const chests = rewards.map(({ tier }) => ({
+  // Paliers fournis ici (leur attribution est testée côté serveur) : bronze et argent gagnés, à récupérer.
+  let pending = true;
+  const rewards = () =>
+    ['bronze', 'argent'].map((tier) => ({
+      kind: 'chapitre',
+      target: 'm5-calcul',
+      tier,
+      chestPending: pending,
+      titlePending: false,
+    }));
+  const chests = ['bronze', 'argent'].map((tier) => ({
     rarity: tier === 'bronze' ? 'commun' : 'rare',
     medal: tier,
     grand: false,
@@ -132,55 +146,96 @@ test('Entraînement : coffres à la suite sur le même écran, médaille et chem
     rubies: 0,
     hero: null,
   }));
-  let given = false;
-  await page.route('**/api/v1/profiles/*/mastery-rewards', (route) => route.fulfill({ json: rewards }));
-  await page.route('**/api/v1/profiles/*/mastery-rewards/claim', async (route) => {
-    await route.fulfill({ json: given ? { rewards: [], chests: [] } : { rewards, chests } });
-    given = true;
+  let collected = 0;
+  await page.route('**/api/v1/profiles/*/mastery-rewards', (route) => route.fulfill({ json: rewards() }));
+  await page.route('**/api/v1/profiles/*/mastery-rewards/collect', async (route) => {
+    collected += 1;
+    const first = pending;
+    pending = false;
+    await route.fulfill({
+      json: first
+        ? { rewards: rewards().map(({ kind, target, tier }) => ({ kind, target, tier })), chests }
+        : { rewards: [], chests: [] },
+    });
   });
 
   await page.goto('/jouer/entrainement/maths/m5-calcul');
+  const notions = page.getByRole('list', { name: 'Chemin des notions' });
+  // Plus de tuile « médaille du chapitre » ; notions sans médaille : un creux enfoncé.
+  await expect(notions).not.toContainText('Médaille du chapitre');
+  await expect(notions.getByTestId('medal-hollow').first()).toBeVisible();
+  const tile = notions.getByTestId('chest-reward');
+  await expect(tile).toHaveAttribute('data-state', 'ready');
+  await expect(tile).toContainText('Touche pour récupérer');
+  expect(collected).toBe(0);
+  await shoot(page, 'chapitre-a-recuperer', testInfo);
+  await tile.click();
   for (const name of ['Coffre de bronze', 'Coffre d’argent']) {
     await page.getByRole('button', { name: 'Ouvrir le coffre' }).click();
     await page.getByRole('dialog', { name }).getByRole('button', { name: 'Continuer' }).click();
   }
+  await page.getByRole('button', { name: 'Récupéré' }).click();
+  expect(collected).toBe(1);
   await expect(page).toHaveURL(/m5-calcul$/);
-  const news = page.getByRole('list', { name: 'Médailles et titres gagnés' });
-  await expect(news).toContainText('Médaille d’argent');
-  await expectMedal(news.locator('img'), 'argent');
-  await page.getByRole('button', { name: 'Ranger mes récompenses' }).click();
-  const notions = page.getByRole('list', { name: 'Chemin des notions' });
+  await expect(notions.getByTestId('chest-reward')).toHaveAttribute('data-state', 'locked');
   await expect(notions).toContainText('Coffre d’or');
   await expect(notions).toContainText('en or');
-  await expect(notions).toContainText('Médaille d’argent');
-  await expectMedal(notions.getByRole('listitem').last().locator('img'), 'argent');
   await expect(page.getByText(/À gagner|médaille visée|prochaine médaille/i)).toHaveCount(0);
+  await shoot(page, 'chapitre-recupere', testInfo);
 
   await page.goto('/jouer/entrainement/maths?classe=5e');
   const chapters = page.getByRole('list', { name: 'Chemin des chapitres' });
   await expect(chapters).toContainText('Médaille d’argent');
   await expect(chapters).toContainText('Grand coffre de bronze');
   await expect(chapters).not.toContainText('Trophée de la matière');
-  await expect(chapters).toContainText('Titre de la matière');
   await expectMedal(chapters.getByRole('button', { name: /Calcul mental/ }).locator('img'), 'argent');
-  // La coupe du titre de la matière, après le grand coffre (en gris tant qu'il n'est pas gagné).
+  await expect(chapters.getByTestId('medal-hollow').first()).toBeVisible();
+  // La coupe du titre de la matière, après le grand coffre (grisée tant qu'il n'est pas gagné).
   await expect(page.locator(CUPS)).toHaveCount(1);
+  await expect(chapters.getByTestId('title-reward')).toHaveAttribute('data-state', 'locked');
   await expect(chapters.getByRole('listitem').last().locator(CUPS)).toHaveAttribute('src', /cups\/bronze\.webp/);
+  await shoot(page, 'matiere-grisee', testInfo);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
-test('Entraînement : parcours des matières avec reliques, méga coffre et titre de classe', async ({ page }) => {
+test('Entraînement : titre de matière à récupérer, écran de fête avec confettis', async ({ page }, testInfo) => {
+  await signupFamily(page);
+  await createProfile(page, `Fet${Date.now() % 10000}`);
+  const reward = { kind: 'matiere', target: 'maths:5e', tier: 'or' };
+  await page.route('**/api/v1/profiles/*/mastery-rewards', (route) =>
+    route.fulfill({ json: [{ ...reward, chestPending: false, titlePending: true }] }),
+  );
+  await page.route('**/api/v1/profiles/*/mastery-rewards/collect', (route) =>
+    route.fulfill({ json: { rewards: [reward], chests: [] } }),
+  );
+  await page.goto('/jouer/entrainement/maths?classe=5e');
+  const tile = page.getByTestId('title-reward');
+  await expect(tile).toHaveAttribute('data-state', 'ready');
+  await expect(tile).toContainText('Touche pour récupérer ton titre');
+  await shoot(page, 'titre-a-recuperer', testInfo);
+  await tile.click();
+  const party = page.getByRole('dialog', { name: 'Félicitations' });
+  await expect(party).toContainText(/Tu es deven(?:u|ue) Virtuose en Maths · 5e/);
+  await expect(party.locator(CUPS)).toHaveAttribute('src', /cups\/or\.webp/);
+  await shoot(page, 'titre-fete', testInfo);
+  await party.getByRole('button', { name: 'Super !' }).click();
+  await expect(party).toHaveCount(0);
+});
+
+test('Entraînement : parcours des matières avec reliques, méga coffre et titre de classe', async ({
+  page,
+}, testInfo) => {
   await signupFamily(page);
   await createProfile(page, `Cla${Date.now() % 10000}`);
-  // Paliers fournis ici (leur attribution est testée côté serveur).
+  // Paliers fournis ici (leur attribution est testée côté serveur) ; le titre de classe est à récupérer.
   const rewards = [
-    { kind: 'matiere', target: 'maths:5e', tier: 'argent' },
-    { kind: 'classe', target: '5e', tier: 'bronze' },
+    { kind: 'matiere', target: 'maths:5e', tier: 'argent', chestPending: false, titlePending: false },
+    { kind: 'classe', target: '5e', tier: 'bronze', chestPending: false, titlePending: true },
   ];
   await page.route('**/api/v1/profiles/*/mastery-rewards', (route) => route.fulfill({ json: rewards }));
-  await page.route('**/api/v1/profiles/*/mastery-rewards/claim', (route) =>
-    route.fulfill({ json: { rewards: [], chests: [] } }),
+  await page.route('**/api/v1/profiles/*/mastery-rewards/collect', (route) =>
+    route.fulfill({ json: { rewards: [{ kind: 'classe', target: '5e', tier: 'bronze' }], chests: [] } }),
   );
   await page.goto('/jouer/entrainement');
   const path = page.getByRole('list', { name: 'Chemin des matières' });
@@ -192,11 +247,18 @@ test('Entraînement : parcours des matières avec reliques, méga coffre et titr
   await expect(
     path.getByRole('button', { name: 'Maths', exact: true }).getByRole('img', { name: /boss vaincus sur/ }),
   ).toBeVisible();
-  const frame = path.getByTestId('class-frame').locator('img');
+  const frame = path.getByTestId('title-reward').locator('img');
   await expect(frame).toHaveAttribute('src', /frames\/bronze\.webp/);
   await expect.poll(() => frame.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator(CUPS)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  await shoot(page, 'classe-a-recuperer', testInfo);
+  await path.getByTestId('title-reward').click();
+  const party = page.getByRole('dialog', { name: 'Félicitations' });
+  await expect(party).toContainText(/Tu es deven(?:u|ue) Coach de 5e/);
+  await expect(party.locator('img[data-frame="bronze"]')).toBeVisible();
+  await shoot(page, 'classe-fete', testInfo);
+  await party.getByRole('button', { name: 'Super !' }).click();
   await page.goto('/progres');
   const mine = page.getByRole('region', { name: 'Mon titre' });
   await expect(mine).toContainText('Coach de 5e');
@@ -212,11 +274,10 @@ test('Smartphone 360 px : le titre de matière le plus long passe à la ligne sa
   await page.setViewportSize({ width: 360, height: 740 });
   await signupFamily(page);
   await createProfile(page, `Tit${Date.now() % 10000}`);
-  const rewards = [{ kind: 'matiere', target: 'sciences:6e', tier: 'argent' }];
+  const rewards = [
+    { kind: 'matiere', target: 'sciences:6e', tier: 'argent', chestPending: false, titlePending: false },
+  ];
   await page.route('**/api/v1/profiles/*/mastery-rewards', (route) => route.fulfill({ json: rewards }));
-  await page.route('**/api/v1/profiles/*/mastery-rewards/claim', (route) =>
-    route.fulfill({ json: { rewards: [], chests: [] } }),
-  );
   const title = 'Spécialiste en Sciences et technologie · 6e';
   const places = [
     ['/jouer/entrainement/sciences?classe=6e', page.getByRole('region', { name: 'Mon titre' })],

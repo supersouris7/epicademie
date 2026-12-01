@@ -1,20 +1,35 @@
-import { useEffect, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import type { BossMedal, MasteryReward, Profile } from '@epicademie/shared';
+import { useState, type ReactNode } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { ECONOMY, highestTier } from '@epicademie/engine';
+import {
+  api,
+  type BossMedal,
+  type MasteryClaim,
+  type MasteryCollect,
+  type MasteryKind,
+  type MasteryReward,
+  type MasteryState,
+  type Profile,
+} from '@epicademie/shared';
+import { request } from '../../shared/api/client.ts';
+import { chestIcon } from '../../design/items.ts';
+import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
-import { bossesKey, masteryKey, useMasteryClaim } from './api.ts';
-import { bestRewards, medalName, targetName, titleName } from './mastery.ts';
+import { bossesKey, masteryKey } from './api.ts';
+import { bestRewards, claimedTier, medalName, pendingTiers, targetName, titleName } from './mastery.ts';
+import { RewardTile } from './RewardTile.tsx';
+import { TitleCelebration } from './TitleCelebration.tsx';
 import { ClassFrame } from './TitleArt.tsx';
 
 /** Affichage des paliers : étapes du chemin, annonce des gains, titres sous le pseudo. */
 
 export { PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 
-/** Ce que les coffres ouverts apportent : médailles de chapitre et titres (contour pour une classe). */
+/** Ce que la partie a fait gagner : médailles de chapitre et titres (contour pour une classe), à récupérer. */
 export function RewardNews({ rewards }: { readonly rewards: readonly MasteryReward[] }) {
-  const newTitle = (r: MasteryReward) => ({ text: `Nouveau titre : ${titleName(r)}` });
+  const newTitle = (r: MasteryReward) => ({ text: `Titre à récupérer : ${titleName(r)}` });
   const lines: readonly { readonly text: string; readonly medal?: BossMedal; readonly frame?: BossMedal }[] = [
     ...bestRewards(rewards, 'chapitre').map((r) => ({
       text: `${medalName(r.tier)} : ${targetName(r)}`,
@@ -33,35 +48,145 @@ export function RewardNews({ rewards }: { readonly rewards: readonly MasteryRewa
           <span className="min-w-0">{text}</span>
         </li>
       ))}
+      <li className="text-muted text-base font-bold">Tes récompenses t’attendent en bas du parcours.</li>
     </ul>
   );
 }
 
 /**
- * Rattrapage : les coffres mérités et pas encore montrés s'ouvrent à la suite, sur le même écran.
- * Le serveur les attribue et ne les donne qu'une fois.
+ * Récupération d'un toucher : renvoie `collect` (à brancher sur une tuile) et `view`, l'écran qui s'ouvre
+ * ensuite : ouverture des coffres puis « Récupéré », ou fête du titre. Le serveur ne remet qu'une fois.
  */
-export function PendingRewards({ profileId }: { readonly profileId: string }) {
-  const { data } = useMasteryClaim(profileId);
-  const [closed, setClosed] = useState(false);
+export function useCollect(profile: Pick<Profile, 'id' | 'avatar' | 'gender'>) {
   const qc = useQueryClient();
-  const won = (data?.chests.length ?? 0) > 0;
-  useEffect(() => {
-    if (!won) return;
-    // Pièces, rubis, objets et paliers viennent de changer.
-    void qc.invalidateQueries({ queryKey: masteryKey(profileId) });
-    void qc.invalidateQueries({ queryKey: bossesKey(profileId) });
-    void qc.invalidateQueries({ queryKey: ['profiles'] });
-  }, [won, profileId, qc]);
-  if (!data || !won || closed) return null;
+  const [shown, setShown] = useState<{ readonly what: MasteryCollect['what']; readonly claim: MasteryClaim } | null>(
+    null,
+  );
+  const { mutate } = useMutation({
+    mutationFn: (c: MasteryCollect) => request(api.collectMasteryRewards, { params: { id: profile.id }, body: c }),
+    onSuccess: (claim, { what }) => {
+      setShown({ what, claim });
+      // Pièces, rubis, objets et paliers viennent de changer.
+      void qc.invalidateQueries({ queryKey: masteryKey(profile.id) });
+      void qc.invalidateQueries({ queryKey: bossesKey(profile.id) });
+      void qc.invalidateQueries({ queryKey: ['profiles'] });
+    },
+  });
+  const close = () => setShown(null);
+  let view = null;
+  if (shown?.what === 'chest' && shown.claim.chests.length > 0) {
+    view = (
+      <section
+        aria-label="Coffres récupérés"
+        className="bg-bg fixed inset-0 z-40 flex flex-col gap-3 overflow-auto p-4"
+      >
+        <ChestCascade chests={shown.claim.chests} />
+        <GameButton variant="surface" size="sm" className="self-center" onClick={close}>
+          Récupéré
+        </GameButton>
+      </section>
+    );
+  }
+  const title = shown?.what === 'title' ? shown.claim.rewards.at(-1) : undefined;
+  if (title) view = <TitleCelebration profile={profile} reward={title} onClose={close} />;
+  return { collect: mutate, view };
+}
+
+/** Coffre gagné d'une cible : à récupérer, ou grisé avec la prochaine étape, ou « tous à toi ». */
+export function ChestReward({
+  rewards,
+  kind,
+  target,
+  next,
+  name,
+  progress,
+  allDone,
+  iconSize,
+  onCollect,
+}: {
+  readonly rewards: readonly MasteryState[];
+  readonly kind: MasteryKind;
+  readonly target: string;
+  readonly next: { readonly tier: BossMedal; readonly done: number; readonly total: number } | null;
+  /** Nom du coffre d'un palier (« Coffre d'or », « Grand coffre d'or »…). */
+  readonly name: (tier: BossMedal) => string;
+  readonly progress: (n: NonNullable<typeof next>) => string;
+  readonly allDone: string;
+  readonly iconSize: number;
+  readonly onCollect: (c: MasteryCollect) => void;
+}) {
+  const pending = pendingTiers(rewards, kind, target, 'chest');
+  const best = highestTier(pending);
+  const tier = best ?? next?.tier ?? 'diamant';
+  const icon = (
+    <GameIcon id={chestIcon(ECONOMY.masteryChest[kind][tier].rarity, !best && next === null)} size={iconSize} />
+  );
+  if (best) {
+    return (
+      <RewardTile
+        state="ready"
+        testId="chest-reward"
+        icon={icon}
+        title={name(best)}
+        detail={pending.length > 1 ? `Touche pour récupérer (${pending.length} coffres)` : 'Touche pour récupérer'}
+        onClaim={() => onCollect({ what: 'chest', kind, target })}
+      />
+    );
+  }
   return (
-    <section aria-label="Récompenses gagnées" className="flex flex-col gap-3">
-      <ChestCascade chests={data.chests} />
-      <RewardNews rewards={data.rewards} />
-      <GameButton variant="surface" size="sm" className="self-center" onClick={() => setClosed(true)}>
-        Ranger mes récompenses
-      </GameButton>
-    </section>
+    <RewardTile
+      state={next ? 'locked' : 'claimed'}
+      testId="chest-reward"
+      icon={icon}
+      title={next ? name(next.tier) : allDone}
+      detail={next ? progress(next) : 'Récupéré'}
+    />
+  );
+}
+
+/** Titre d'une matière ou d'une classe : à récupérer, déjà à soi, ou grisé avec la prochaine étape. */
+export function TitleReward({
+  rewards,
+  kind,
+  target,
+  next,
+  title,
+  art,
+  lockedDetail,
+  onCollect,
+}: {
+  readonly rewards: readonly MasteryState[];
+  readonly kind: MasteryKind;
+  readonly target: string;
+  readonly next: { readonly tier: BossMedal } | null;
+  readonly title: (tier: BossMedal) => string;
+  readonly art: (tier: BossMedal) => ReactNode;
+  readonly lockedDetail: string;
+  readonly onCollect: (c: MasteryCollect) => void;
+}) {
+  const best = highestTier(pendingTiers(rewards, kind, target, 'title'));
+  const own = claimedTier(rewards, kind, target);
+  if (best) {
+    return (
+      <RewardTile
+        state="ready"
+        testId="title-reward"
+        icon={art(best)}
+        title={title(best)}
+        detail="Touche pour récupérer ton titre"
+        onClaim={() => onCollect({ what: 'title', kind, target })}
+      />
+    );
+  }
+  const shown = own ?? next?.tier ?? 'bronze';
+  return (
+    <RewardTile
+      state={own ? 'claimed' : 'locked'}
+      testId="title-reward"
+      icon={art(shown)}
+      title={title(shown)}
+      detail={own ? 'Ton titre' : lockedDetail}
+    />
   );
 }
 

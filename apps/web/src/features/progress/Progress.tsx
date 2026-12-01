@@ -23,7 +23,7 @@ import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { ITEM_ICONS } from '../../design/items.ts';
 import { RELICS } from '../../design/relics.ts';
-import { PendingRewards, useMasteryRewards, useSkills } from '../training/index.ts';
+import { useMasteryRewards, useSkills } from '../training/index.ts';
 import { TitleHeader } from './TitleHeader.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { GradeTabs } from '../../shared/ui/GradeTabs.tsx';
@@ -102,8 +102,7 @@ export function Progress({ profile }: { readonly profile: Profile }) {
   const medaled = all.reduce((n, a) => n + a.ids.length - a.counts.aucune, 0);
   return (
     <PageShell title="Mes progrès" nav={profile}>
-      <PendingRewards profileId={profile.id} />
-      {rewards && <TitleHeader profile={profile} rewards={rewards} />}
+      {rewards && <TitleHeader profile={profile} rewards={rewards.filter((r) => !r.titlePending)} />}
       <section className="cartoon bg-surface flex flex-wrap items-center gap-4 p-4">
         <Questy mood={medaled > 0 ? 'proud' : 'happy'} size={90} />
         <p className="font-display min-w-0 flex-1 text-2xl tracking-wide">

@@ -198,8 +198,17 @@ describe('combat de boss', () => {
       await app.inject({ method: 'POST', url: `/api/v1/sessions/${sid}/finish` })
     ).json<SessionSummary>();
     expect(summary.perfect).toBe(true);
-    expect(summary.chests.map((c) => c.medal)).toEqual(['bronze', 'argent', 'or', 'diamant']);
-    const indices = summary.chests.reduce((n, c) => n + (c.items.indice ?? 0), 0);
+    // Les coffres de palier sont gagnés « à récupérer » : le toucher les remet.
+    expect(summary.rewards?.map((r) => r.tier)).toEqual(['bronze', 'argent', 'or', 'diamant']);
+    const { chests } = (
+      await app.inject({
+        method: 'POST',
+        url: `/api/v1/profiles/${profileId}/mastery-rewards/collect`,
+        payload: { what: 'chest', kind: 'chapitre', target: chapter?.id },
+      })
+    ).json<{ chests: SessionSummary['chests'] }>();
+    expect(chests.map((c) => c.medal)).toEqual(['bronze', 'argent', 'or', 'diamant']);
+    const indices = chests.reduce((n, c) => n + (c.items.indice ?? 0), 0);
 
     // Pièces des coffres : de quoi acheter un indice.
     const buy = await app.inject({ method: 'POST', url: '/api/v1/shop', payload: { profileId, item: 'indice' } });
