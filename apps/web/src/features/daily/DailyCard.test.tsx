@@ -6,7 +6,9 @@ import { renderApp } from '../../testing/renderApp.tsx';
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
-const card = () => screen.findByRole('region', { name: 'Quêtes du jour' });
+/** L'encadré du feu, puis celui des missions. */
+const fire = () => screen.findByRole('region', { name: 'Feu de la semaine' });
+const quests = () => screen.findByRole('region', { name: /^Missions du jour/ });
 /** Aucun message de perte, de rappel pressant ni de durée. */
 const FORBIDDEN = /perdu|perds|raté|manqu|expire|dernière chance|dépêche|notification|minute|heure|révis|revoir/i;
 
@@ -16,35 +18,46 @@ const missions = (region: HTMLElement) => within(region).getByRole('list', { nam
 const playedWeek = (...ranks: number[]) => makeDaily().week.map((d, i) => ({ ...d, played: ranks.includes(i) }));
 
 describe('accueil : carte du jour', () => {
-  it('ligne du feu, trois étapes, trois missions et coffre fermé, sans phrase ni message de perte', async () => {
+  it('deux encadrés : feu vide, puis trois missions et coffre fermé, sans phrase ni message de perte', async () => {
     renderApp('/hub');
-    const region = await card();
+    const region = await fire();
+    const list = await quests();
+    expect(region.compareDocumentPosition(list)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(region.parentElement).toBe(list.parentElement);
+    expect(screen.queryByText('Quêtes du jour')).not.toBeInTheDocument();
+    expect(within(region).getByRole('heading', { name: 'Feu de la semaine' })).toBeInTheDocument();
     expect(line(region)).toHaveAccessibleName('Feu de la semaine : 0 jour joué');
     expect(within(line(region)).getAllByRole('listitem')).toHaveLength(7);
-    expect(line(region)).toHaveTextContent('LMMJVSD');
+    // Plus de lettres des jours : les pastilles comptent les jours joués.
+    expect(line(region)).toHaveTextContent(/^$/);
+    expect(region).toHaveTextContent('0 jour cette semaine');
     expect(within(region).queryByTestId('flame')).not.toBeInTheDocument();
     expect(region).toHaveTextContent('2 jours : 10 pièces, à gagner');
     expect(region).toHaveTextContent('Le coffre de flamme est fermé');
     expect(region).not.toHaveTextContent('4 j');
     expect(within(line(region)).queryByTestId('fire-fill')).toBeNull();
     expect(region).toHaveTextContent('7 jours : objet bonus, à gagner');
-    expect(within(missions(region)).getAllByRole('listitem')).toHaveLength(3);
-    expect(within(region).getByRole('heading', { name: 'Missions du jour · 0/3' })).toBeInTheDocument();
-    const row = within(region).getByRole('button', { name: '5 réponses seul du premier coup : pas encore, 0/5' });
+    expect(within(region).queryByRole('list', { name: 'Missions' })).not.toBeInTheDocument();
+    expect(within(missions(list)).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(list).getAllByRole('heading')).toHaveLength(1);
+    expect(within(list).getByRole('heading', { name: 'Missions du jour · 0/3' })).toBeInTheDocument();
+    const row = within(list).getByRole('button', { name: '5 réponses seul du premier coup : pas encore, 0/5' });
     expect(row).toHaveTextContent('5 réponses seul du premier coup0/5');
     expect(row).toHaveClass('min-h-11');
-    for (const box of within(region).getAllByTestId('mission-box')) {
+    for (const box of within(list).getAllByTestId('mission-box')) {
       expect(box).toHaveAttribute('data-checked', 'false');
     }
-    expect(within(region).queryByRole('button', { name: /coffre/i })).not.toBeInTheDocument();
-    expect(region).toHaveTextContent('Le coffre du jour est fermé');
-    expect(region.textContent).not.toMatch(/Fais les quêtes|bûche|Feu de la semaine/);
-    expect(region.textContent).not.toMatch(FORBIDDEN);
+    expect(screen.queryByRole('button', { name: /coffre/i })).not.toBeInTheDocument();
+    expect(list).toHaveTextContent('Le coffre du jour est fermé');
+    for (const frame of [region, list]) {
+      expect(frame.textContent).not.toMatch(/Fais les quêtes|bûche/);
+      expect(frame.textContent).not.toMatch(FORBIDDEN);
+    }
   });
 
-  it('barre remplie jusqu’au dernier jour joué, flamme sur sa pastille, étapes reçues dites', async () => {
+  it('lundi et jeudi joués : deux pastilles, flamme sur la deuxième, pièces reçues', async () => {
     const daily = makeDaily('2026-12-03', {
-      week: playedWeek(0, 2),
+      week: playedWeek(0, 3),
       fire: { logs: 2, goal: 4, complete: false },
       fireSteps: [
         { days: 2, granted: true, item: null },
@@ -52,32 +65,42 @@ describe('accueil : carte du jour', () => {
       ],
     });
     renderApp('/hub', { daily });
-    const region = await card();
+    const region = await fire();
+    expect(line(region)).toHaveAccessibleName('Feu de la semaine : 2 jours joués');
     const stations = within(line(region)).getAllByRole('listitem');
     expect(stations.map((s) => s.getAttribute('aria-label'))).toEqual([
-      'lundi : joué',
-      'mardi : pas allumé',
-      'mercredi : joué',
-      'jeudi : pas allumé',
-      'vendredi : pas allumé',
-      'samedi : pas allumé',
-      'dimanche : pas allumé',
+      '1 jour : atteint',
+      '2 jours : atteint',
+      '3 jours : pas encore',
+      '4 jours : pas encore',
+      '5 jours : pas encore',
+      '6 jours : pas encore',
+      '7 jours : pas encore',
     ]);
-    expect(stations[3]).toHaveAttribute('aria-current', 'date');
-    expect(within(stations[2]!).getByTestId('flame').querySelectorAll('img')).toHaveLength(1);
+    expect(within(stations[1]!).getByTestId('flame').querySelectorAll('img')).toHaveLength(1);
     expect(within(region).getAllByTestId('flame')).toHaveLength(1);
     const filled = within(region)
       .getAllByTestId('fire-pill')
       .map((p) => p.classList.contains('bg-gold'));
-    expect(filled).toEqual([true, true, true, false, false, false, false]);
-    expect(within(region).getByTestId('fire-fill').style.width).toBe('calc(33.3333% - 0.666667rem)');
+    expect(filled).toEqual([true, true, false, false, false, false, false]);
+    expect(within(region).getByTestId('fire-fill').style.width).toBe('calc(16.6667% - 0.333333rem)');
+    expect(region).toHaveTextContent('2 jours cette semaine');
     expect(region).toHaveTextContent('2 jours : 10 pièces, reçu');
   });
 
-  it('semaine complète : barre pleine, flamme sur le dimanche', async () => {
+  it('un seul jour joué, même le dimanche : flamme sur la première pastille, pas de trait jaune', async () => {
+    renderApp('/hub', { daily: makeDaily('2026-12-06', { week: playedWeek(6) }) });
+    const region = await fire();
+    const stations = within(line(region)).getAllByRole('listitem');
+    expect(within(stations[0]!).getByTestId('flame')).toBeInTheDocument();
+    expect(within(region).queryByTestId('fire-fill')).toBeNull();
+    expect(region).toHaveTextContent('1 jour cette semaine');
+  });
+
+  it('semaine complète : barre pleine, flamme sur la septième pastille', async () => {
     const daily = makeDaily('2026-12-06', { week: playedWeek(0, 1, 2, 3, 4, 5, 6) });
     renderApp('/hub', { daily });
-    const region = await card();
+    const region = await fire();
     expect(within(region).getByTestId('fire-fill').style.width).toBe('calc(100% - 2rem)');
     const stations = within(line(region)).getAllByRole('listitem');
     expect(within(stations[6]!).getByTestId('flame')).toBeInTheDocument();
@@ -91,12 +114,12 @@ describe('accueil : carte du jour', () => {
       ],
     });
     renderApp('/hub', { daily });
-    expect(await card()).toHaveTextContent('7 jours : objet bonus, Soin, reçu');
+    expect(await fire()).toHaveTextContent('7 jours : objet bonus, Soin, reçu');
   });
 
   it('une mission mène au jeu qui la remplit', async () => {
     const { user } = renderApp('/hub');
-    await user.click(within(await card()).getByRole('button', { name: /Affronte un boss/ }));
+    await user.click(within(await quests()).getByRole('button', { name: /Affronte un boss/ }));
     expect(await screen.findByRole('heading', { name: /Mode Histoire/ })).toBeInTheDocument();
   });
 
@@ -105,7 +128,7 @@ describe('accueil : carte du jour', () => {
       quests: [questProgress('seul', 3), questProgress('boss', 1), questProgress('serie', 1)],
     });
     renderApp('/hub', { daily });
-    const region = await card();
+    const region = await quests();
     expect(within(region).getByRole('heading', { name: 'Missions du jour · 2/3' })).toBeInTheDocument();
     expect(
       within(region)
@@ -125,7 +148,7 @@ describe('accueil : carte du jour', () => {
       chest: { ready: true, opened: false },
     });
     const { user, server } = renderApp('/hub', { daily });
-    const region = await card();
+    const region = await quests();
     expect(within(missions(region)).queryByRole('button')).not.toBeInTheDocument();
     expect(region).toHaveTextContent('Missions du jour · 3/3');
     expect(missions(region)).toHaveTextContent('Affronte un boss : fait');
@@ -142,7 +165,7 @@ describe('accueil : carte du jour', () => {
 describe('accueil : coffre de flamme', () => {
   it('feu incomplet : coffre fermé à sa place', async () => {
     renderApp('/hub', { daily: makeDaily('2026-11-30', { fire: { logs: 2, goal: 4, complete: false } }) });
-    const region = await card();
+    const region = await fire();
     expect(region).toHaveTextContent('Le coffre de flamme est fermé');
     expect(within(region).queryByRole('button', { name: /coffre de flamme/ })).not.toBeInTheDocument();
   });
@@ -153,7 +176,7 @@ describe('accueil : coffre de flamme', () => {
       fireChest: { ready: true, opened: false },
     });
     const { user, server } = renderApp('/hub', { daily });
-    const region = await card();
+    const region = await fire();
     await user.click(within(region).getByRole('button', { name: 'Ouvrir le coffre de flamme' }));
     expect(await screen.findByRole('dialog', { name: 'Un coffre d’équipement !' })).toBeInTheDocument();
     expect(region).toHaveTextContent('Le coffre de flamme est ouvert');

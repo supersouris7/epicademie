@@ -45,9 +45,12 @@ describe('accueil : encadré du jour, deux grands modes, Défis et En famille de
   it('l’encadré du jour précède les grands modes, sans héros', async () => {
     renderApp('/hub');
     const play = await screen.findByRole('list', { name: 'Jouer' });
-    const card = await screen.findByRole('region', { name: 'Quêtes du jour' });
-    expect(card.parentElement!.parentElement).toBe(play.parentElement);
-    expect(card.compareDocumentPosition(play)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const fire = await screen.findByRole('region', { name: 'Feu de la semaine' });
+    const quests = screen.getByRole('region', { name: /^Missions du jour/ });
+    // Les deux encadrés sont empilés dans la même colonne, à côté des modes.
+    expect(quests.parentElement).toBe(fire.parentElement);
+    expect(fire.parentElement!.parentElement!.parentElement).toBe(play.parentElement);
+    expect(quests.compareDocumentPosition(play)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(play.closest('main')!.querySelector('[data-sprite]')).toBeNull();
     expect(screen.queryByRole('button', { name: /changer de héros/ })).not.toBeInTheDocument();
   });
