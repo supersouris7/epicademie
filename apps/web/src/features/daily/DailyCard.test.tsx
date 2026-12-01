@@ -1,42 +1,49 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { questProgress } from '@epicademie/engine';
-import { makeDaily } from '../../testing/fakeApi.ts';
+import { questProgress, weekDays, weekOf } from '@epicademie/engine';
+import { makeDaily, makeStreak } from '../../testing/fakeApi.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
-/** L'encadré du feu, puis celui des missions. */
-const fire = () => screen.findByRole('region', { name: 'Feu de la semaine' });
+/** L'encadré de la série, puis celui des missions. */
+const fire = () => screen.findByRole('region', { name: 'Série de feu' });
 const quests = () => screen.findByRole('region', { name: /^Missions du jour/ });
 /** Aucun message de perte, de rappel pressant ni de durée. */
-const FORBIDDEN = /perdu|perds|raté|manqu|expire|dernière chance|dépêche|notification|minute|heure|révis|revoir/i;
+const FORBIDDEN = /perdu|perds|raté|manqu|zéro|expire|dernière chance|dépêche|notification|minute|heure|révis|revoir/i;
 
-const line = (region: HTMLElement) => within(region).getByRole('list', { name: /^Feu de la semaine/ });
+const line = (region: HTMLElement) => within(region).getByRole('list', { name: /^Série de feu/ });
+const steps = (region: HTMLElement) => within(line(region)).getAllByRole('listitem');
 const missions = (region: HTMLElement) => within(region).getByRole('list', { name: 'Missions' });
-/** Semaine du 30/11 avec les jours de ces rangs joués (0 = lundi). */
-const playedWeek = (...ranks: number[]) => makeDaily().week.map((d, i) => ({ ...d, played: ranks.includes(i) }));
+const streakDay = (days: number) => makeDaily('2026-12-12', { streak: makeStreak(days) });
+/** Ce que porte chaque pastille : F flamme, C coffre fermé, O coffre ouvert, . pastille nue (or : *). */
+const drawn = (region: HTMLElement) =>
+  steps(region)
+    .map((step) => {
+      const flame = within(step).queryByTestId('flame') ? 'F' : '';
+      const chest = within(step).queryByTestId('streak-chest');
+      const pill = within(step).queryByTestId('fire-pill');
+      const bare = pill ? (pill.classList.contains('bg-gold') ? '*' : '.') : '';
+      return flame + (chest ? (chest.dataset.granted === 'true' ? 'O' : 'C') : '') + bare;
+    })
+    .join(' ');
 
 describe('accueil : carte du jour', () => {
-  it('deux encadrés : feu vide, puis trois missions et coffre fermé, sans phrase ni message de perte', async () => {
+  it('deux encadrés : série vide, puis trois missions et coffre fermé, sans phrase ni message de perte', async () => {
     renderApp('/hub');
     const region = await fire();
     const list = await quests();
     expect(region.compareDocumentPosition(list)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(region.parentElement).toBe(list.parentElement);
     expect(screen.queryByText('Quêtes du jour')).not.toBeInTheDocument();
-    expect(within(region).getByRole('heading', { name: 'Feu de la semaine' })).toBeInTheDocument();
-    expect(line(region)).toHaveAccessibleName('Feu de la semaine : 0 jour joué');
-    expect(within(line(region)).getAllByRole('listitem')).toHaveLength(7);
-    // Plus de lettres des jours : les pastilles comptent les jours joués.
+    expect(within(region).getByRole('heading', { name: 'Série de feu' })).toBeInTheDocument();
+    expect(line(region)).toHaveAccessibleName('Série de feu : 0 jour d’affilée');
+    expect(steps(region)).toHaveLength(7);
     expect(line(region)).toHaveTextContent(/^$/);
-    expect(region).toHaveTextContent('0 jour cette semaine');
-    expect(within(region).queryByTestId('flame')).not.toBeInTheDocument();
-    expect(region).toHaveTextContent('2 jours : 10 pièces, à gagner');
-    expect(region).toHaveTextContent('Le coffre de flamme est fermé');
-    expect(region).not.toHaveTextContent('4 j');
+    expect(region).toHaveTextContent('Série de feu0 jour d’affilée');
+    expect(drawn(region)).toBe('. . . C . . C');
     expect(within(line(region)).queryByTestId('fire-fill')).toBeNull();
-    expect(region).toHaveTextContent('7 jours : objet bonus, à gagner');
+    expect(within(region).queryByRole('button')).not.toBeInTheDocument();
     expect(within(region).queryByRole('list', { name: 'Missions' })).not.toBeInTheDocument();
     expect(within(missions(list)).getAllByRole('listitem')).toHaveLength(3);
     expect(within(list).getAllByRole('heading')).toHaveLength(1);
@@ -55,66 +62,30 @@ describe('accueil : carte du jour', () => {
     }
   });
 
-  it('lundi et jeudi joués : deux pastilles, flamme sur la deuxième, pièces reçues', async () => {
-    const daily = makeDaily('2026-12-03', {
-      week: playedWeek(0, 3),
-      fire: { logs: 2, goal: 4, complete: false },
-      fireSteps: [
-        { days: 2, granted: true, item: null },
-        { days: 7, granted: false, item: null },
-      ],
-    });
-    renderApp('/hub', { daily });
+  it.each([
+    [1, 'F . . C . . C', null],
+    [3, '* * F C . . C', 'calc(33.3333% - 0.666667rem)'],
+    [4, '* * * FO . . C', 'calc(50% - 1rem)'],
+    [7, '* * * O * * FO', 'calc(100% - 2rem)'],
+    // Nouveau cycle : le 8e jour revient à la première pastille, les deux coffres sont à regagner.
+    [8, 'F . . C . . C', null],
+  ])('%i jours d’affilée : flamme et coffres à la place des pastilles', async (days, expected, width) => {
+    renderApp('/hub', { daily: streakDay(days) });
     const region = await fire();
-    expect(line(region)).toHaveAccessibleName('Feu de la semaine : 2 jours joués');
-    const stations = within(line(region)).getAllByRole('listitem');
-    expect(stations.map((s) => s.getAttribute('aria-label'))).toEqual([
-      '1 jour : atteint',
-      '2 jours : atteint',
-      '3 jours : pas encore',
-      '4 jours : pas encore',
-      '5 jours : pas encore',
-      '6 jours : pas encore',
-      '7 jours : pas encore',
-    ]);
-    expect(within(stations[1]!).getByTestId('flame').querySelectorAll('img')).toHaveLength(1);
+    expect(drawn(region)).toBe(expected);
     expect(within(region).getAllByTestId('flame')).toHaveLength(1);
-    const filled = within(region)
-      .getAllByTestId('fire-pill')
-      .map((p) => p.classList.contains('bg-gold'));
-    expect(filled).toEqual([true, true, false, false, false, false, false]);
-    expect(within(region).getByTestId('fire-fill').style.width).toBe('calc(16.6667% - 0.333333rem)');
-    expect(region).toHaveTextContent('2 jours cette semaine');
-    expect(region).toHaveTextContent('2 jours : 10 pièces, reçu');
+    expect(region).toHaveTextContent(`${days} ${days > 1 ? 'jours' : 'jour'} d’affilée`);
+    const fill = within(region).queryByTestId('fire-fill');
+    if (width === null) expect(fill).toBeNull();
+    else expect(fill!.style.width).toBe(width);
   });
 
-  it('un seul jour joué, même le dimanche : flamme sur la première pastille, pas de trait jaune', async () => {
-    renderApp('/hub', { daily: makeDaily('2026-12-06', { week: playedWeek(6) }) });
-    const region = await fire();
-    const stations = within(line(region)).getAllByRole('listitem');
-    expect(within(stations[0]!).getByTestId('flame')).toBeInTheDocument();
-    expect(within(region).queryByTestId('fire-fill')).toBeNull();
-    expect(region).toHaveTextContent('1 jour cette semaine');
-  });
-
-  it('semaine complète : barre pleine, flamme sur la septième pastille', async () => {
-    const daily = makeDaily('2026-12-06', { week: playedWeek(0, 1, 2, 3, 4, 5, 6) });
-    renderApp('/hub', { daily });
-    const region = await fire();
-    expect(within(region).getByTestId('fire-fill').style.width).toBe('calc(100% - 2rem)');
-    const stations = within(line(region)).getAllByRole('listitem');
-    expect(within(stations[6]!).getByTestId('flame')).toBeInTheDocument();
-  });
-
-  it('objet bonus reçu : son nom est dit', async () => {
-    const daily = makeDaily('2026-12-06', {
-      fireSteps: [
-        { days: 2, granted: true, item: null },
-        { days: 7, granted: true, item: 'soin' },
-      ],
-    });
-    renderApp('/hub', { daily });
-    expect(await fire()).toHaveTextContent('7 jours : objet bonus, Soin, reçu');
+  it('les coffres sont dits aux lecteurs d’écran, gagnés ou à gagner', async () => {
+    renderApp('/hub', { daily: streakDay(5) });
+    const labels = steps(await fire()).map((s) => s.getAttribute('aria-label'));
+    expect(labels[3]).toBe('4 jours : atteint, petit coffre gagné');
+    expect(labels[6]).toBe('7 jours : pas encore, coffre d’or à gagner');
+    expect(labels[0]).toBe('1 jour : atteint');
   });
 
   it('une mission mène au jeu qui la remplit', async () => {
@@ -162,40 +133,27 @@ describe('accueil : carte du jour', () => {
   });
 });
 
-describe('accueil : coffre de flamme', () => {
-  it('feu incomplet : coffre fermé à sa place', async () => {
-    renderApp('/hub', { daily: makeDaily('2026-11-30', { fire: { logs: 2, goal: 4, complete: false } }) });
-    const region = await fire();
-    expect(region).toHaveTextContent('Le coffre de flamme est fermé');
-    expect(within(region).queryByRole('button', { name: /coffre de flamme/ })).not.toBeInTheDocument();
-  });
-
-  it('feu complet : le coffre s’ouvre une fois, puis reste ouvert', async () => {
-    const daily = makeDaily('2026-11-30', {
-      fire: { logs: 5, goal: 4, complete: true },
-      fireChest: { ready: true, opened: false },
-    });
-    const { user, server } = renderApp('/hub', { daily });
-    const region = await fire();
-    await user.click(within(region).getByRole('button', { name: 'Ouvrir le coffre de flamme' }));
-    expect(await screen.findByRole('dialog', { name: 'Un coffre d’équipement !' })).toBeInTheDocument();
-    expect(region).toHaveTextContent('Le coffre de flamme est ouvert');
-    expect(screen.queryByRole('button', { name: 'Ouvrir le coffre de flamme' })).not.toBeInTheDocument();
-    expect(server.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/daily/fire-chest'))).toHaveLength(1);
-  });
-
-  it('semaine passée non ouverte : coffre montré d’office, sans message de perte', async () => {
+describe('accueil : coffres de la série', () => {
+  it('coffre attribué par le serveur : montré d’office, puis signalé vu, sans bouton ni message de perte', async () => {
     const { user, server } = renderApp('/hub', {
-      missedFireChests: [
-        { rarity: 'epique', from: 'Flamme de la semaine', items: { soin: 1 }, coins: 40, rubies: 0, hero: null },
+      daily: streakDay(7),
+      streakChests: [
+        {
+          rarity: 'legendaire',
+          medal: 'or',
+          from: 'Série de feu',
+          items: { soin: 1 },
+          coins: 40,
+          rubies: 0,
+          hero: null,
+        },
       ],
     });
-    const dialog = await screen.findByRole('dialog', { name: 'Un coffre d’équipement !' });
-    expect(dialog).toHaveTextContent('Flamme de la semaine');
-    // Affiché : signalé vu au serveur, une fois.
-    const seen = () => server.calls.filter((c) => c.path.endsWith('/daily/fire-chest/seen'));
+    const dialog = await screen.findByRole('dialog', { name: 'Un coffre d’or !' });
+    expect(dialog).toHaveTextContent('Série de feu');
+    const seen = () => server.calls.filter((c) => c.path.endsWith('/daily/streak/seen'));
     await waitFor(() => expect(seen()).toHaveLength(1));
-    expect(seen()[0]?.body).toEqual({ weeks: ['2026-11-23'] });
+    expect(seen()[0]?.body).toEqual({ keys: [{ cycle: '2026-11-23', days: 4 }] });
     await user.click(within(dialog).getByRole('button', { name: 'Ouvrir le coffre' }));
     expect(screen.getByText('+40 pièces')).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/perdu|raté|manqu|expire|trop tard/i);
@@ -204,9 +162,9 @@ describe('accueil : coffre de flamme', () => {
 
 describe('Espace parent : jours joués', () => {
   it('montre les jours de la semaine et le feu', async () => {
-    const week = makeDaily().week.map((d, i) => ({ ...d, played: i < 2 }));
+    const week = weekDays(weekOf('2026-11-30'), new Set(['2026-11-30', '2026-12-01']));
     renderApp('/parent/enfant/11111111-1111-4111-8111-111111111111', {
-      playedDays: { today: '2026-12-02', week, previousWeek: makeDaily('2026-11-23').week, goal: 4 },
+      playedDays: { today: '2026-12-02', week, previousWeek: weekDays(weekOf('2026-11-23'), new Set()), goal: 4 },
     });
     const region = await screen.findByRole('region', { name: 'Jours joués' });
     expect(region).toHaveTextContent('Cette semaine : 2 jours joués');

@@ -23,6 +23,7 @@ import {
   questionReports,
   sessions,
   skillStates,
+  streakChests,
   studiedChapters,
   subscriptions,
 } from '../../db/schema.ts';
@@ -70,6 +71,9 @@ export function erasureRepo(db: Executor) {
           dailyQuests: await byProfile((i) => db.select().from(dailyQuests).where(inArray(dailyQuests.profileId, i))),
           fireChests: await byProfile((i) => db.select().from(fireChests).where(inArray(fireChests.profileId, i))),
           fireSteps: await byProfile((i) => db.select().from(fireSteps).where(inArray(fireSteps.profileId, i))),
+          streakChests: await byProfile((i) =>
+            db.select().from(streakChests).where(inArray(streakChests.profileId, i)),
+          ),
           duelDailyRewards: await byProfile((i) =>
             db.select().from(duelDailyRewards).where(inArray(duelDailyRewards.profileId, i)),
           ),

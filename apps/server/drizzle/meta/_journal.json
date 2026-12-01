@@ -302,6 +302,13 @@
       "when": 1797500000000,
       "tag": "0042_recompenses_de_classe",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797600000000,
+      "tag": "0043_serie_de_feu",
+      "breakpoints": true
     }
   ]
 }

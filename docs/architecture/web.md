@@ -13,7 +13,7 @@ React 19, Vite, Tailwind 4, motion (animations), React Query (données serveur),
 | `admin`    | console d'administration pédagogique (signalements, notions)                                                                                                                               |
 | `profiles` | choix et création de profil, héros ; profil choisi (`session.ts`)                                                                                                                          |
 | `hub`      | menu principal, choix du mode et de la matière, modes multijoueur                                                                                                                          |
-| `daily`    | carte du jour de l’accueil : quêtes, coffre du jour, feu de la semaine                                                                                                                     |
+| `daily`    | carte du jour de l’accueil : quêtes, coffre du jour, série de feu                                                                                                                          |
 | `training` | chapitres, notions, partie d'entraînement et bilan                                                                                                                                         |
 | `boss`     | chapitres de boss, combat, choix du héros, Empereur du Savoir, boutique                                                                                                                    |
 | `arena`    | arène multijoueur (salon, tour par tour)                                                                                                                                                   |

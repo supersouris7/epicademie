@@ -1,6 +1,6 @@
 # 0051 — Coffre de flamme : un coffre par semaine au feu complet
 
-- Statut : Acceptée
+- Statut : Remplacée par [0054](0054-serie-de-feu.md)
 - Date : 2026-12-01
 
 ## Contexte
