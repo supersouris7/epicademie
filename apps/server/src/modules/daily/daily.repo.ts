@@ -1,20 +1,29 @@
 import { and, eq, gt, gte, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { ChestSchema, QuestIdSchema, type Chest, type QuestId } from '@epicademie/shared';
+import {
+  ChestSchema,
+  ItemIdSchema,
+  QuestIdSchema,
+  type Chest,
+  type FireStepDays,
+  type ItemId,
+  type QuestId,
+} from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
 import {
   attempts,
   dailyQuests,
   duelDailyRewards,
   fireChests,
+  fireSteps,
   medalRewards,
   sessions,
   skillStates,
 } from '../../db/schema.ts';
 
 /**
- * Rendez-vous du jour : la ligne du jour (quêtes tirées, coffre), les coffres de flamme ouverts et
- * les faits de jeu déjà enregistrés qui les valident. Les jours sont découpés dans le fuseau de la famille.
+ * Rendez-vous du jour : la ligne du jour (quêtes tirées, coffre), les coffres de flamme ouverts, les
+ * étapes du feu attribuées et les faits de jeu déjà enregistrés qui les valident. Les jours sont découpés dans le fuseau de la famille.
  */
 
 /** Colonnes `jsonb` relues en base : validées, jamais castées (docs/adr/0009). */
@@ -105,6 +114,29 @@ export function dailyRepo(db: Executor, timeZone: string) {
         .update(fireChests)
         .set({ unseenChest: null })
         .where(and(eq(fireChests.profileId, profileId), inArray(fireChests.week, [...weeks])));
+    },
+
+    /** Étapes du feu déjà attribuées, avec l'objet reçu. */
+    async fireSteps(profileId: string): Promise<{ week: string; days: number; item: ItemId | null }[]> {
+      const rows = await db
+        .select({ week: fireSteps.week, days: fireSteps.days, item: fireSteps.item })
+        .from(fireSteps)
+        .where(eq(fireSteps.profileId, profileId));
+      return rows.map((r) => ({ ...r, item: ItemIdSchema.nullable().parse(r.item) }));
+    },
+
+    /** Marque une étape comme attribuée ; `false` si elle l'était déjà. */
+    async addFireStep(
+      profileId: string,
+      step: { readonly week: string; readonly days: FireStepDays; readonly item: ItemId | null },
+      at: Date,
+    ): Promise<boolean> {
+      const added = await db
+        .insert(fireSteps)
+        .values({ profileId, ...step, grantedAt: at })
+        .onConflictDoNothing()
+        .returning({ week: fireSteps.week });
+      return added.length > 0;
     },
 
     /**

@@ -1,4 +1,4 @@
-import type { BossMedal, ChestRarity, MasteryKind } from '@epicademie/shared';
+import type { BossMedal, ChestRarity, FireStepDays, MasteryKind } from '@epicademie/shared';
 
 interface ChestContent {
   readonly rarity: ChestRarity;
@@ -70,6 +70,14 @@ export const ECONOMY = {
     coins: number;
     randomItems: number;
   },
+  /**
+   * Étapes du feu de la semaine (docs/adr/0052), une fois chacune par semaine : des pièces au 2e jour
+   * joué, des objets bonus quand les 7 jours le sont. Le coffre de flamme est l'étape intermédiaire.
+   */
+  fireSteps: {
+    2: { coins: 10, items: 0 },
+    7: { coins: 0, items: 1 },
+  } as const satisfies Record<FireStepDays, { coins: number; items: number }>,
   /** Défis : XP au plus par partie, bonus de fin compris. */
   defiXpCap: 100,
   /**

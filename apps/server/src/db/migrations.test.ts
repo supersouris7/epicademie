@@ -462,6 +462,40 @@ describe('migrations', () => {
     }
   });
 
+  it('étapes du feu : depuis une base en 0040 ; une fois par semaine et étape, cascade et retour arrière', async () => {
+    const dir = migrationsUpTo(41); // jusqu'à 0040
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('cdcdcdcd-1111-4111-8111-cdcdcdcdcdcd', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex', 40)`);
+      await db.execute(sql`insert into fire_chests (profile_id, week) values
+        ('cdcdcdcd-1111-4111-8111-cdcdcdcdcdcd', '2026-11-30')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+      expect(rows(await db.execute(sql`select count(*)::int as n from fire_chests`))).toEqual([{ n: 1 }]);
+      const grant = (days: number) =>
+        db.execute(sql`insert into fire_steps (profile_id, week, days) values
+          ('cdcdcdcd-1111-4111-8111-cdcdcdcdcdcd', '2026-11-30', ${days})`);
+      await grant(2);
+      await grant(7);
+      await expect(grant(2)).rejects.toThrow();
+      await db.execute(sql`delete from profiles`);
+      const count = sql`select count(*)::int as n from fire_steps`;
+      expect(rows(await db.execute(count))).toEqual([{ n: 0 }]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0041_etapes_du_feu.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(count)).rejects.toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('récompenses de duel : depuis une base en 0031 ; une ligne par jour, cascade et retour arrière', async () => {
     const dir = migrationsUpTo(32); // jusqu'à 0031
     try {

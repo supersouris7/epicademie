@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import type { Daily } from '../packages/shared/src/index.ts';
 import { createFirstProfile, loginFamily, PASSWORD, signOut, signupFamily } from './family.ts';
 
@@ -283,7 +283,7 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert ; coffre de flamme',
   const capture = async (name: string) =>
     testInfo.attach(name, { body: await card.screenshot({ animations: 'disabled' }), contentType: 'image/png' });
   await expect(card).toContainText('Le coffre du jour est fermé');
-  await expect(card).toContainText('Le coffre de flamme est fermé0/4');
+  await expect(card).toContainText('Le coffre de flamme est fermé4 j');
   await expect(card.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
   await expectHomeLayout(page);
   await capture('coffres-fermes');
@@ -327,15 +327,71 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert ; coffre de flamme',
   await capture('coffres-ouverts');
 });
 
-test('Accueil : quêtes et feu de la semaine ; après une série, jour joué côté parent', async ({ page }) => {
+/**
+ * La flamme de la ligne n'anime que ce que la carte graphique calcule seule (`transform`, `opacity`),
+ * et les images se suivent sans gel, processeur ralenti 4 fois (téléphone d'entrée de gamme).
+ */
+async function expectSmoothFlame(page: Page, info: TestInfo): Promise<void> {
+  await expect(page.locator('[data-flame-target] img')).toHaveCount(5);
+  const cpu = await page.context().newCDPSession(page);
+  await cpu.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.waitForTimeout(1500);
+  const { properties, frames } = await page.evaluate(async () => {
+    const flame = document.querySelector('[data-flame-target]')!;
+    const ignored = new Set(['offset', 'computedOffset', 'easing', 'composite']);
+    const properties = new Set(
+      flame
+        .getAnimations({ subtree: true })
+        .flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k)))
+        .filter((k) => !ignored.has(k)),
+    );
+    const frames: number[] = [];
+    let last = performance.now();
+    const end = last + 2000;
+    while (last < end) {
+      const now = await new Promise<number>((done) => requestAnimationFrame(done));
+      frames.push(now - last);
+      last = now;
+    }
+    return { properties: [...properties].sort(), frames: frames.sort((a, b) => a - b) };
+  });
+  await cpu.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  const median = frames[Math.floor(frames.length / 2)]!;
+  const slow = frames.filter((f) => f > 50).length / frames.length;
+  const report = `image médiane ${median.toFixed(1)} ms, ${(100 * slow).toFixed(1)} % au-delà de 50 ms`;
+  console.log(`FLAMME ${info.project.name} : ${report}`);
+  info.annotations.push({ type: 'flamme', description: report });
+  expect(properties).toEqual(['opacity', 'transform']);
+  expect(median).toBeLessThan(50);
+}
+
+test('Accueil : flamme d’ouverture, une fois par jour, passable d’un toucher', async ({ page }) => {
+  await signupFamily(page);
+  await createProfile(page, `Ouv${Date.now() % 10000}`);
+  const opening = page.getByRole('button', { name: 'Fermer l’animation de la flamme' });
+  // L'arrivée après la création du profil l'a déjà montrée : on repart d'un nouveau jour.
+  await expect(opening).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Quêtes du jour' })).toBeVisible();
+  await expect(opening).toHaveCount(0);
+  await page.evaluate(() => {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('epicademie.flamme.')) localStorage.removeItem(key);
+    }
+  });
+  await page.reload();
+  await opening.click();
+  await expect(opening).toHaveCount(0);
+});
+
+test('Accueil : missions et feu de la semaine ; après une série, jour joué côté parent', async ({ page }, info) => {
   await signupFamily(page);
   const name = `Jou${Date.now() % 10000}`;
   await createProfile(page, name);
 
   const card = page.getByRole('region', { name: 'Quêtes du jour' });
-  await expect(card.getByRole('listitem')).toHaveCount(3);
-  await expect(card).toContainText('Feu de la semaine : 0/4');
-  await expect(card).toContainText('Fais les quêtes pour ouvrir le coffre du jour.');
+  await expect(card.getByRole('list', { name: 'Missions' }).getByRole('listitem')).toHaveCount(3);
+  await expect(card.getByRole('list', { name: 'Feu de la semaine : 0 jour joué' })).toBeVisible();
 
   await expectHomeLayout(page);
 
@@ -364,7 +420,9 @@ test('Accueil : quêtes et feu de la semaine ; après une série, jour joué cô
   expect((await page.request.post(`/api/v1/sessions/${id}/finish`, { headers })).status()).toBe(200);
 
   await page.reload();
-  await expect(card).toContainText('Feu de la semaine : 1/4');
+  await expect(card.getByRole('list', { name: 'Feu de la semaine : 1 jour joué' })).toBeVisible();
+  await expectHomeLayout(page);
+  await expectSmoothFlame(page, info);
   await page.goto('/parent');
   await page.getByRole('link', { name: /Voir les progrès de/ }).click();
   await expect(page.getByRole('region', { name: 'Jours joués' })).toContainText('Cette semaine : 1 jour joué');

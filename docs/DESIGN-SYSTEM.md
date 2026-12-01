@@ -58,6 +58,10 @@ catégorie et par statut.
 Planche livrée dans un autre ordre ou avec d'autres objets : la ranger dans `assets-src/chatgpt/`, puis
 `assets:cut` attribue chaque case utile à un chemin du catalogue (`-` pour ignorer), avant `assets:import`.
 
+Flamme du feu de la semaine (images du client, hors catalogue : rien à générer) : originaux détourés dans
+`assets-src/originals/effects/flame/` (flamme complète et planche 2×2 des couches), découpés vers
+`public/assets/effects/flame/` par `pnpm --filter @epicademie/web assets:flame`.
+
 ## Règles de dessin
 
 - Contour encre `#1D1238`, épais et régulier ; ombre franche en bas à droite ; reflet blanc en haut à gauche.
@@ -116,6 +120,7 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 - **États prévus** : idle, run, shoot, hurt, victory, defeat pour les héros ; 16 poses et 12 humeurs pour Questy.
 - **Point d'ancrage commun** : le milieu des pieds. Il est garanti par le cadrage imposé à la génération : pieds à 92 % de la hauteur, même échelle.
 - **Pas de planches de sprites** : les générateurs d'images ne produisent pas d'images successives cohérentes. On anime donc des poses clés avec `transform` et `opacity`.
+- **Flamme** (`features/daily/Flame.tsx`) : couches décalées (`transform` et `opacity` seulement), image complète figée si les animations sont réduites.
 - **Réduction des animations** : la préférence système est respectée, via `useReducedMotion` et la règle globale de `index.css`.
 
 ## Profil et héros

@@ -767,6 +767,7 @@ function dailyHandlers(options: FakeApiOptions, today: string): Partial<Record<k
     claimFireChests: () => ({
       chests: missed,
       weeks: missed.map((_, k) => addDays(weekOf(today)[0] ?? today, -7 * (missed.length - k))),
+      steps: [],
     }),
     seeFireChests: () => {
       missed = [];
@@ -785,6 +786,10 @@ export function makeDaily(today = '2026-11-30', over: Partial<Daily> = {}): Dail
     chest: { ready: false, opened: false },
     fire: { logs: 0, goal: 4, complete: false },
     fireChest: { ready: false, opened: false },
+    fireSteps: [
+      { days: 2, granted: false, item: null },
+      { days: 7, granted: false, item: null },
+    ],
     week: weekDays(weekOf(today), new Set()),
     ...over,
   };
