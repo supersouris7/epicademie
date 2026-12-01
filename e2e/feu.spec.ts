@@ -55,29 +55,41 @@ test('Entraînement : la série prend feu à 5 bonnes réponses d’affilée', a
   }
 });
 
-/** Défi : « Calcule 3 × 2. » à chaque question (hasard figé le temps du tirage). */
-async function answerDefi(page: Page, text: string) {
-  await page.evaluate(() => {
-    const real = Math.random;
-    Math.random = () => 0;
-    window.setTimeout(() => (Math.random = real), 800);
-  });
-  await type(page, text);
-  await page.waitForTimeout(900);
-  await expect(page.getByText('Calcule 3 × 2.')).toBeVisible();
+/**
+ * Défis : le hasard est figé le temps qu'une question soit tirée (première notion débloquée, les
+ * tables, avec la graine voulue), puis rendu aux étincelles du feu. Rend la bonne réponse.
+ */
+async function drawTables(page: Page, seed: number, action: () => Promise<void>): Promise<string> {
+  await page.evaluate(
+    (r) => {
+      const store = window as unknown as { random?: () => number };
+      store.random ??= Math.random;
+      Math.random = () => r;
+    },
+    (seed + 0.5) / 1e9,
+  );
+  await action();
+  // Le retour sur la réponse dure 350 ms avant la question suivante.
+  await page.waitForTimeout(700);
+  await page.evaluate(() => (Math.random = (window as unknown as { random: () => number }).random));
+  const asked = ([1, 2, 3] as const).map((level) => generate('m5-tables', level, seed));
+  const shown = (await page.getByRole('main').getByRole('heading', { level: 1 }).innerText()).trim();
+  const question = asked.find((q) => q.prompt === shown);
+  if (question?.answer.kind !== 'number') throw new Error(`question inattendue : ${shown}`);
+  return String(question.answer.value.n);
 }
 
+/** Ouvre un défi ; rend de quoi répondre juste ou faux, question après question. */
 async function startDefi(page: Page, defi: 'chrono' | 'survie') {
   await page.goto(`/partie/defi/${defi}/maths`);
   const start = page.getByRole('button', { name: /C’est parti/ });
   await expect(start).toBeVisible();
-  await page.evaluate(() => {
-    const real = Math.random;
-    Math.random = () => 0;
-    window.setTimeout(() => (Math.random = real), 2000);
-  });
-  await start.click();
-  await expect(page.getByText('Calcule 3 × 2.')).toBeVisible();
+  let seed = 1;
+  let expected = await drawTables(page, seed, () => start.click());
+  return async (right = true) => {
+    const text = right ? expected : '987654';
+    expected = await drawTables(page, ++seed, () => type(page, text));
+  };
 }
 
 test('Défis : le score prend feu au combo ×3, jamais la barre de temps', async ({ page }, info) => {
@@ -86,27 +98,27 @@ test('Défis : le score prend feu au combo ×3, jamais la barre de temps', async
   await mockMedals(page);
   await createFirstProfile(page);
 
-  await startDefi(page, 'survie');
+  let answer = await startDefi(page, 'survie');
   await expectBarFire(page, null);
   await capture(page, info, 'survie-1-sans-serie');
-  await answerDefi(page, '6');
-  await answerDefi(page, '6');
+  await answer();
+  await answer();
   await expectBarFire(page, 'embers');
   await capture(page, info, 'survie-2-braises');
-  await answerDefi(page, '6');
+  await answer();
   await expectBarFire(page, 'flames');
   await capture(page, info, 'survie-3-feu');
   await expectSmoothFire(page, info, page.getByTestId('bar-fire').locator('canvas'), 'Survie');
   // Erreur : le feu s'éteint puis disparaît.
-  await answerDefi(page, '5');
+  await answer(false);
   await expectBarFire(page, null);
 
-  await startDefi(page, 'chrono');
+  answer = await startDefi(page, 'chrono');
   await capture(page, info, 'chrono-1-sans-serie');
-  await answerDefi(page, '6');
-  await answerDefi(page, '6');
+  await answer();
+  await answer();
   await capture(page, info, 'chrono-2-braises');
-  await answerDefi(page, '6');
+  await answer();
   await expectBarFire(page, 'flames');
   await capture(page, info, 'chrono-3-feu');
   const time = page.getByRole('progressbar', { name: 'Temps restant' });
@@ -114,8 +126,8 @@ test('Défis : le score prend feu au combo ×3, jamais la barre de temps', async
 
   // Animations réduites : image figée.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await startDefi(page, 'survie');
-  for (let i = 0; i < 3; i++) await answerDefi(page, '6');
+  answer = await startDefi(page, 'survie');
+  for (let i = 0; i < 3; i++) await answer();
   await expect(page.getByTestId('bar-fire')).toHaveAttribute('data-still', 'true');
 });
 

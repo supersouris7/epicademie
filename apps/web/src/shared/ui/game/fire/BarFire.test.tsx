@@ -70,9 +70,10 @@ describe('feu d’une barre', () => {
     const bar = (kind: 'life' | 'time', value: number) => (
       <HudBar side="left" kind={kind} value={value} max={4} label="Barre" role="img" fire="flames" />
     );
-    const { rerender } = render(bar('life', 3));
+    const { unmount } = render(bar('life', 3));
     expect(fire()).toHaveStyle({ width: '75%', right: '0px' });
-    rerender(bar('time', 3));
+    unmount();
+    render(bar('time', 3));
     expect(fire()).toBeNull();
   });
 

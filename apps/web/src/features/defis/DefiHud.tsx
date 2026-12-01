@@ -43,6 +43,8 @@ export function DefiHud(p: DefiHudProps) {
   const timePct = Math.min(100, (p.leftMs / Math.max(CHRONO_MS, p.leftMs)) * 100);
   const pulse = p.pressure && !p.reduce ? 'animate-pulse' : '';
   const fire = fireLevel(p.streak, 'defi');
+  // En feu, un halo sombre détache le score des flammes.
+  const halo = fire ? '[text-shadow:0_0_2px_var(--outline),0_0_3px_var(--outline),0_1px_4px_var(--outline)]' : '';
   return (
     <header
       className={`${HUD_FRAME} grid shrink-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 px-2 py-1.5 sm:gap-x-3 sm:px-3`}
@@ -56,9 +58,8 @@ export function DefiHud(p: DefiHudProps) {
         <span className="font-display text-toon hidden truncate text-base tracking-wide sm:inline">
           {HERO_NAMES[p.hero]}
         </span>
-        {/* En feu, le score est cerné de noir pour rester lisible devant les flammes. */}
-        <div className={`relative flex flex-col sm:flex-row sm:items-baseline sm:gap-x-3 ${fire ? 'text-toon' : ''}`}>
-          <BarFire level={fire} style={{ left: '-0.25rem', right: '-0.25rem', bottom: '-0.125rem' }} />
+        <div className={`relative flex flex-col sm:flex-row sm:items-baseline sm:gap-x-3 ${halo}`}>
+          <BarFire level={fire} open style={{ left: '-0.25rem', right: '-0.25rem', bottom: '-0.25rem' }} />
           <span
             className="font-display relative text-xl leading-none tabular-nums sm:text-3xl"
             aria-label={`${p.totalPoints} points`}

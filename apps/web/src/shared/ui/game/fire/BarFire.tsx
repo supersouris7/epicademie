@@ -8,25 +8,34 @@ import { type FireScene, useFireCanvas } from './useFireCanvas.ts';
 export const FIRE_OUT_MS = 500;
 
 /** Hauteur du repère (unités) et du feu (`rem`) : bornée, il ne sort jamais de son bandeau. */
-const VIEW_HEIGHT = 26;
-const HEIGHT = '1.625rem';
+const VIEW_HEIGHT = 32;
+const HEIGHT = '2rem';
+/** Base visible (feu sans barre devant lui) : arrondie, remontée d'autant. */
+const BASE = 5;
 
 /** Version basse du « feu doux » : hauteur, vitesse, rugosité et étincelles de chaque intensité. */
 const LOOKS = {
-  embers: { height: 12, speed: 0.6, rough: 0.35, sparks: 4 },
-  flames: { height: 18, speed: 0.9, rough: 0.55, sparks: 10 },
+  embers: { height: 14, speed: 0.6, rough: 0.35, sparks: 4 },
+  flames: { height: 23, speed: 0.9, rough: 0.55, sparks: 10 },
 } as const;
 
-function Flames({ level, still }: { readonly level: FireLevel; readonly still: boolean }) {
+interface FlamesProps {
+  readonly level: FireLevel;
+  readonly still: boolean;
+  readonly open: boolean;
+}
+
+function Flames({ level, still, open }: FlamesProps) {
   const scene = useCallback<FireScene>(
     (width, colors, frozen) => {
       const look = LOOKS[level];
+      const base = open ? BASE : 0;
       const shape = {
         from: 0,
         to: width,
-        bottom: VIEW_HEIGHT,
-        lip: 0,
-        belly: 0,
+        bottom: VIEW_HEIGHT - base,
+        lip: base,
+        belly: base,
         edge: 10,
         speed: look.speed,
         rough: look.rough,
@@ -39,19 +48,28 @@ function Flames({ level, still }: { readonly level: FireLevel; readonly still: b
         if (!frozen) embers = drawEmbers(ctx, dt, embers, source, colors);
       };
     },
-    [level],
+    [level, open],
   );
   const ref = useFireCanvas(VIEW_HEIGHT, scene, still);
   return <canvas ref={ref} className="fire-canvas block h-full w-full" />;
 }
 
 /**
- * Feu posé derrière une barre du HUD, sur la partie que `style` délimite : sa base est au milieu de
- * la barre (ou à la position donnée), seules les flammes dépassent. Sans feu (`level` nul), il
+ * Feu posé derrière une barre du HUD, sur la partie que `style` délimite : sa base est cachée par
+ * la barre, seules les flammes dépassent (`open` : sans barre devant, base arrondie à la position
+ * donnée). Sans feu (`level` nul), il
  * s'éteint en douceur puis disparaît ; avec les animations réduites, image figée et extinction
  * immédiate. Décoratif : aucun texte, aucun son, hors de la mise en page.
  */
-export function BarFire({ level, style }: { readonly level: FireLevel | null; readonly style?: React.CSSProperties }) {
+export function BarFire({
+  level,
+  style,
+  open = false,
+}: {
+  readonly level: FireLevel | null;
+  readonly style?: React.CSSProperties;
+  readonly open?: boolean;
+}) {
   const still = useReducedMotionConfig() ?? false;
   // Dernière intensité allumée : gardée le temps de l'extinction.
   const [lit, setLit] = useState(level);
@@ -69,9 +87,9 @@ export function BarFire({ level, style }: { readonly level: FireLevel | null; re
       data-level={level ?? 'out'}
       data-still={still}
       className={`pointer-events-none absolute origin-bottom transition-[opacity,scale] duration-500 ${level ? '' : 'scale-y-50 opacity-0'}`}
-      style={{ left: 0, right: 0, bottom: '50%', height: HEIGHT, ...style }}
+      style={{ left: 0, right: 0, bottom: '55%', height: HEIGHT, ...style }}
     >
-      <Flames level={lit} still={still} />
+      <Flames level={lit} still={still} open={open} />
     </span>
   );
 }
