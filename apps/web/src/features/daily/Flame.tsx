@@ -3,8 +3,8 @@ import { versioned } from '../../design/assets.ts';
 import './flame.css';
 
 /**
- * Flamme de la série de feu : la première image de la bande fournie, droite, qui vacille depuis sa
- * base (étirement seul, calculé par la carte graphique : fluide sur un petit téléphone).
+ * Flamme de l'animation d'ouverture : la première image de la bande fournie, droite, qui vacille
+ * depuis sa base (étirement seul, calculé par la carte graphique : fluide sur un petit téléphone).
  * Animations réduites : figée.
  */
 

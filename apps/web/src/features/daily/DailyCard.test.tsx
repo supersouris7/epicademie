@@ -16,15 +16,14 @@ const line = (region: HTMLElement) => within(region).getByRole('list', { name: /
 const steps = (region: HTMLElement) => within(line(region)).getAllByRole('listitem');
 const missions = (region: HTMLElement) => within(region).getByRole('list', { name: 'Missions' });
 const streakDay = (days: number) => makeDaily('2026-12-12', { streak: makeStreak(days) });
-/** Ce que porte chaque pastille : F flamme, C coffre fermé, O coffre ouvert, . pastille nue (or : *). */
+/** Ce que porte chaque pastille : C coffre fermé, O coffre ouvert, . pastille nue, ~ rien (dans le feu). */
 const drawn = (region: HTMLElement) =>
   steps(region)
     .map((step) => {
-      const flame = within(step).queryByTestId('flame') ? 'F' : '';
       const chest = within(step).queryByTestId('streak-chest');
       const pill = within(step).queryByTestId('fire-pill');
-      const bare = pill ? (pill.classList.contains('bg-gold') ? '*' : '.') : '';
-      return flame + (chest ? (chest.dataset.granted === 'true' ? 'O' : 'C') : '') + bare;
+      if (chest) return chest.dataset.granted === 'true' ? 'O' : 'C';
+      return pill ? '.' : '~';
     })
     .join(' ');
 
@@ -43,6 +42,7 @@ describe('accueil : carte du jour', () => {
     expect(region).toHaveTextContent('Série de feu0 jour d’affilée');
     expect(drawn(region)).toBe('. . . C . . C');
     expect(within(line(region)).queryByTestId('fire-fill')).toBeNull();
+    expect(within(region).queryByTestId('fire-trail')).toBeNull();
     expect(within(region).queryByRole('button')).not.toBeInTheDocument();
     expect(within(region).queryByRole('list', { name: 'Missions' })).not.toBeInTheDocument();
     expect(within(missions(list)).getAllByRole('listitem')).toHaveLength(3);
@@ -63,21 +63,32 @@ describe('accueil : carte du jour', () => {
   });
 
   it.each([
-    [1, 'F . . C . . C', null],
-    [3, '* * F C . . C', 'calc(33.3333% - 0.666667rem)'],
-    [4, '* * * FO . . C', 'calc(50% - 1rem)'],
-    [7, '* * * O * * FO', 'calc(100% - 2rem)'],
+    [1, 1, '~ . . C . . C', null],
+    [3, 3, '~ ~ ~ C . . C', 'calc(33.3333% - 0.666667rem)'],
+    [4, 4, '~ ~ ~ O . . C', 'calc(50% - 1rem)'],
+    [7, 7, '~ ~ ~ O ~ ~ O', 'calc(100% - 2rem)'],
     // Nouveau cycle : le 8e jour revient à la première pastille, les deux coffres sont à regagner.
-    [8, 'F . . C . . C', null],
-  ])('%i jours d’affilée : flamme et coffres à la place des pastilles', async (days, expected, width) => {
-    renderApp('/hub', { daily: streakDay(days) });
-    const region = await fire();
-    expect(drawn(region)).toBe(expected);
-    expect(within(region).getAllByTestId('flame')).toHaveLength(1);
-    expect(region).toHaveTextContent(`${days} ${days > 1 ? 'jours' : 'jour'} d’affilée`);
-    const fill = within(region).queryByTestId('fire-fill');
-    if (width === null) expect(fill).toBeNull();
-    else expect(fill!.style.width).toBe(width);
+    [8, 1, '~ . . C . . C', null],
+  ])(
+    '%i jours d’affilée : feu sur la partie parcourue, coffres à leur place',
+    async (days, burning, expected, width) => {
+      renderApp('/hub', { daily: streakDay(days) });
+      const region = await fire();
+      expect(drawn(region)).toBe(expected);
+      expect(within(region).getByTestId('fire-trail')).toHaveAttribute('data-days', String(burning));
+      // La flamme n'est plus sur la barre : seul le feu y brûle.
+      expect(within(region).queryByTestId('flame')).toBeNull();
+      expect(region).toHaveTextContent(`${days} ${days > 1 ? 'jours' : 'jour'} d’affilée`);
+      const fill = within(region).queryByTestId('fire-fill');
+      if (width === null) expect(fill).toBeNull();
+      else expect(fill!.style.width).toBe(width);
+    },
+  );
+
+  it('coffres : image ouverte une fois atteints, fermée avant', async () => {
+    renderApp('/hub', { daily: streakDay(5) });
+    const images = within(await fire()).getAllByTestId('streak-chest');
+    expect(images.map((i) => i.getAttribute('src')?.includes('-ouvert'))).toEqual([true, false]);
   });
 
   it('les coffres sont dits aux lecteurs d’écran, gagnés ou à gagner', async () => {
