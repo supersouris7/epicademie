@@ -21,7 +21,7 @@ import { useTrainingHint } from './useTrainingHint.ts';
 import { HintButton } from '../../shared/question/HintAid.tsx';
 import { nextOnPath, skillPath } from './path.ts';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
-import { BarFire } from '../../shared/ui/game/fire/BarFire.tsx';
+import { BarFire, type BarShape } from '../../shared/ui/game/fire/BarFire.tsx';
 import { fireLevel } from '../../shared/ui/game/fire/level.ts';
 
 /**
@@ -47,16 +47,20 @@ export function TrainingPlay({ profile }: { readonly profile: Profile }) {
   );
 }
 
+/** Forme de la barre de progression (h-6, bordure de 3 px, en capsule). */
+const SERIES_SHAPE: BarShape = { height: 1.5, border: 0.1875, round: true };
+
 /** Progression de la série ; sa partie parcourue prend feu avec les bonnes réponses d'affilée. */
 function SeriesBar(p: { readonly value: number; readonly max: number; readonly streak: number }) {
   const ratio = p.max > 0 ? Math.min(1, p.value / p.max) : 0;
   return (
     <div className="relative flex-1">
+      <ProgressBar value={p.value} max={p.max} label="Progression de la série" segments={p.max} />
       <BarFire
         level={ratio > 0 ? fireLevel(p.streak, 'training') : null}
-        style={{ right: 'auto', width: `${ratio * 100}%` }}
+        bar={SERIES_SHAPE}
+        fill={{ from: 'left', ratio }}
       />
-      <ProgressBar value={p.value} max={p.max} label="Progression de la série" segments={p.max} />
     </div>
   );
 }

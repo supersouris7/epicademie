@@ -12,6 +12,14 @@ export async function capture(page: Page, info: TestInfo, name: string): Promise
   await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png` });
 }
 
+/** Comme `capture`, sur un seul encadré. */
+export async function captureFrame(frame: Locator, info: TestInfo, name: string): Promise<void> {
+  const dir = process.env.FEU_CAPTURES;
+  if (!dir) return;
+  await frame.page().waitForTimeout(450);
+  await frame.screenshot({ path: `${dir}/${info.project.name}-${name}.png` });
+}
+
 /**
  * Le feu brûle (le dessin change) et les images de la page se suivent sans gel, processeur ralenti
  * 4 fois (téléphone d'entrée de gamme).

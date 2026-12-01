@@ -71,7 +71,8 @@ describe('feu d’une barre', () => {
       <HudBar side="left" kind={kind} value={value} max={4} label="Barre" role="img" fire="flames" />
     );
     const { unmount } = render(bar('life', 3));
-    expect(fire()).toHaveStyle({ width: '75%', right: '0px' });
+    // Dans la bordure (2 px), partie pleine partant du bord droit d'une barre de gauche.
+    expect(fire()).toHaveStyle({ width: 'calc(75% - 3px)', right: '2px', left: 'auto' });
     unmount();
     render(bar('time', 3));
     expect(fire()).toBeNull();
