@@ -433,6 +433,35 @@ describe('migrations', () => {
     }
   });
 
+  it('coffre de flamme : depuis une base en 0039, rien de touché ; un par semaine, cascade, retour arrière', async () => {
+    const dir = migrationsUpTo(40); // jusqu'à 0039
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('abababab-1111-4111-8111-abababababab', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex', 40)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+      const open = sql`insert into fire_chests (profile_id, week) values
+        ('abababab-1111-4111-8111-abababababab', '2026-11-30')`;
+      await db.execute(open);
+      await expect(db.execute(open)).rejects.toThrow();
+      await db.execute(sql`delete from profiles`);
+      const count = sql`select count(*)::int as n from fire_chests`;
+      expect(rows(await db.execute(count))).toEqual([{ n: 0 }]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0040_coffre_de_flamme.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(count)).rejects.toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('récompenses de duel : depuis une base en 0031 ; une ligne par jour, cascade et retour arrière', async () => {
     const dir = migrationsUpTo(32); // jusqu'à 0031
     try {

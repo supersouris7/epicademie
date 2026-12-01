@@ -1,9 +1,9 @@
-import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api, type Daily } from '@epicademie/shared';
 import { request } from '../../shared/api/client.ts';
 import { bossesKey } from '../../shared/api/queries.ts';
 
-/** Rendez-vous du jour : quêtes, coffre et feu, tenus par le serveur. */
+/** Rendez-vous du jour : quêtes, coffres et feu, tenus par le serveur. */
 export const dailyQuery = (profileId: string) =>
   queryOptions({
     queryKey: ['daily', profileId] as const,
@@ -12,18 +12,47 @@ export const dailyQuery = (profileId: string) =>
     staleTime: 0,
   });
 
-export function useOpenDailyChest(profileId: string) {
+/** Ouverture d'un coffre de l'encadré : la carte, le solde et le sac sont remis à jour. */
+function useOpenChest(profileId: string, endpoint: typeof api.openDailyChest) {
   const qc = useQueryClient();
   const { queryKey } = dailyQuery(profileId);
   return useMutation({
-    mutationFn: () => request(api.openDailyChest, { params: { id: profileId } }),
+    mutationFn: () => request(endpoint, { params: { id: profileId } }),
     onSuccess: ({ daily }) => {
       qc.setQueryData<Daily>(queryKey, daily);
-      // Pièces et objets du coffre : solde et sac à jour.
-      void qc.invalidateQueries({ queryKey: ['profiles'] });
-      void qc.invalidateQueries({ queryKey: bossesKey(profileId) });
+      refreshLoot(qc, profileId);
     },
-    // Jour changé ou coffre déjà pris ailleurs : l'écran se remet à jour.
+    // Jour ou semaine changés, ou coffre déjà pris ailleurs : l'écran se remet à jour.
     onError: () => void qc.invalidateQueries({ queryKey }),
   });
+}
+
+export const useOpenDailyChest = (profileId: string) => useOpenChest(profileId, api.openDailyChest);
+export const useOpenFireChest = (profileId: string) => useOpenChest(profileId, api.openFireChest);
+
+/**
+ * Coffres de flamme des semaines passées : demandés une fois par visite de l'accueil, le serveur ne
+ * les redonne pas.
+ */
+export function useFireChestCatchUp(profileId: string) {
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: ['fire-chest-catch-up', profileId],
+    queryFn: async () => {
+      const result = await request(api.claimFireChests, { params: { id: profileId } });
+      if (result.chests.length > 0) refreshLoot(qc, profileId);
+      return result;
+    },
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
+  });
+}
+
+/** Pièces et objets d'un coffre : solde et sac à jour. */
+function refreshLoot(qc: QueryClient, profileId: string): void {
+  void qc.invalidateQueries({ queryKey: ['profiles'] });
+  void qc.invalidateQueries({ queryKey: bossesKey(profileId) });
 }

@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { ITEMS, QUEST_IDS } from '@epicademie/shared';
+import { CHEST_RARITIES, ITEMS, QUEST_IDS } from '@epicademie/shared';
 import {
   DAILY_QUESTS,
   dailyChest,
   drawQuests,
+  FIRE_CHEST_SINCE,
+  fireChest,
   fireOf,
+  missedFireWeeks,
   questProgress,
   QUEST_TARGETS,
   weekDays,
@@ -77,5 +80,43 @@ describe('coffre du jour', () => {
       expect(chest.items.indice).toBeGreaterThanOrEqual(1);
       expect(ITEMS.reduce((n, i) => n + (chest.items[i] ?? 0), 0)).toBe(2);
     }
+  });
+});
+
+describe('coffre de flamme', () => {
+  it('plus beau que le coffre du jour : épique, deux fois les pièces, un objet garanti', () => {
+    for (const r of [0, 0.4, 0.999]) {
+      const chest = fireChest(() => r);
+      const daily = dailyChest(() => r);
+      expect(CHEST_RARITIES.indexOf(chest.rarity)).toBeGreaterThan(CHEST_RARITIES.indexOf(daily.rarity));
+      expect(chest.coins).toBe(2 * daily.coins);
+      expect(chest.rubies).toBe(0);
+      expect(ITEMS.reduce((n, i) => n + (chest.items[i] ?? 0), 0)).toBe(1);
+    }
+  });
+
+  /** Les `n` premiers jours de la semaine du lundi `monday`. */
+  const first = (monday: string, n: number) => weekOf(monday).slice(0, n);
+
+  it('rattrapage : chaque semaine passée au feu complet et non ouverte, dans l’ordre', () => {
+    expect(FIRE_CHEST_SINCE).toBe(weekOf(FIRE_CHEST_SINCE)[0]);
+    const played = new Set([
+      ...first('2026-11-30', 4),
+      ...first('2026-12-07', 3), // incomplète
+      ...first('2026-12-14', 7),
+      ...first('2026-12-21', 4), // semaine en cours
+    ]);
+    expect(missedFireWeeks('2026-12-24', played, new Set())).toEqual(['2026-11-30', '2026-12-14']);
+    expect(missedFireWeeks('2026-12-24', played, new Set(['2026-11-30']))).toEqual(['2026-12-14']);
+  });
+
+  it('dimanche soir : le coffre attend encore ; le lundi il est rattrapé', () => {
+    const played = new Set(first('2026-11-30', 4));
+    expect(missedFireWeeks('2026-12-06', played, new Set())).toEqual([]);
+    expect(missedFireWeeks('2026-12-07', played, new Set())).toEqual(['2026-11-30']);
+  });
+
+  it('rien avant l’arrivée du coffre de flamme', () => {
+    expect(missedFireWeeks('2026-12-07', new Set(first('2026-11-23', 7)), new Set())).toEqual([]);
   });
 });

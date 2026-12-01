@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { Daily } from '../packages/shared/src/index.ts';
 import { createFirstProfile, loginFamily, PASSWORD, signOut, signupFamily } from './family.ts';
 
 /** Crée le 1er profil depuis l'écran de création qui suit l'inscription. */
@@ -275,6 +276,57 @@ async function expectHomeLayout(page: Page): Promise<void> {
     }
   }).toPass();
 }
+
+test('Accueil : coffre du jour fermé, ouvrable puis ouvert ; coffre de flamme', async ({ page }, testInfo) => {
+  await signupFamily(page);
+  await createProfile(page, `Cof${Date.now() % 10000}`);
+  const card = page.getByRole('region', { name: 'Quêtes du jour' });
+  const capture = async (name: string) =>
+    testInfo.attach(name, { body: await card.screenshot({ animations: 'disabled' }), contentType: 'image/png' });
+  await expect(card).toContainText('Le coffre du jour est fermé');
+  await expect(card).toContainText('Le coffre de flamme est fermé0/4');
+  await expect(card.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
+  await expectHomeLayout(page);
+  await capture('coffres-fermes');
+
+  // Quêtes faites et feu complet : quatre jours de jeu ne tiennent pas dans un parcours. Les règles
+  // sont couvertes par les tests du serveur ; ici ses réponses sont simulées à partir de la vraie.
+  const headers = { origin: new URL(page.url()).origin };
+  const profiles = (await (await page.request.get('/api/v1/profiles', { headers })).json()) as { id: string }[];
+  const real = (await (await page.request.get(`/api/v1/profiles/${profiles[0]?.id}/daily`)).json()) as Daily;
+  let daily: Daily = {
+    ...real,
+    quests: real.quests.map((q) => ({ ...q, count: q.target, done: true })),
+    chest: { ready: true, opened: false },
+    fire: { logs: 4, goal: 4, complete: true },
+    fireChest: { ready: true, opened: false },
+  };
+  const chest = { items: { indice: 1 }, coins: 20, rubies: 0, hero: null };
+  await page.route('**/api/v1/profiles/*/daily', (route) => route.fulfill({ json: daily }));
+  await page.route('**/api/v1/profiles/*/daily/chest', (route) => {
+    daily = { ...daily, chest: { ready: true, opened: true } };
+    return route.fulfill({ json: { chest: { ...chest, rarity: 'rare' }, daily } });
+  });
+  await page.route('**/api/v1/profiles/*/daily/fire-chest', (route) => {
+    daily = { ...daily, fireChest: { ready: true, opened: true } };
+    return route.fulfill({ json: { chest: { ...chest, rarity: 'epique', coins: 40 }, daily } });
+  });
+  await page.reload();
+  await expect(card.getByRole('button', { name: 'Ouvrir le coffre du jour' })).toBeVisible();
+  await expectHomeLayout(page);
+  await capture('coffres-a-ouvrir');
+
+  for (const name of ['coffre du jour', 'coffre de flamme']) {
+    await card.getByRole('button', { name: `Ouvrir le ${name}` }).click();
+    await page.getByRole('button', { name: 'Ouvrir le coffre', exact: true }).click();
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await expect(card).toContainText(`Le ${name} est ouvert`);
+  }
+  await page.reload();
+  await expect(card).toContainText('Le coffre de flamme est ouvert');
+  await expect(card.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
+  await capture('coffres-ouverts');
+});
 
 test('Accueil : quêtes et feu de la semaine ; après une série, jour joué côté parent', async ({ page }) => {
   await signupFamily(page);

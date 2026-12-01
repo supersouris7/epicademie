@@ -3,16 +3,21 @@ import {
   addDays,
   dailyChest,
   drawQuests,
+  FIRE_CHEST_SINCE,
   FIRE_GOAL,
+  fireChest,
   fireOf,
+  missedFireWeeks,
   questProgress,
   weekDays,
   weekOf,
 } from '@epicademie/engine';
 import {
   playedGrade,
+  type Chest,
   type Daily,
   type DailyChestResult,
+  type FireChestCatchUp,
   type PlayedDays,
   type Quest,
   type QuestId,
@@ -29,9 +34,9 @@ import { dailyRepo, type DayAnswer } from './daily.repo.ts';
 import { playableSkills, situationOf } from './daily.situation.ts';
 
 /**
- * Rendez-vous du jour (docs/adr/0049) : quêtes tirées par le serveur au premier appel du jour,
+ * Rendez-vous du jour (docs/adr/0049, 0051) : quêtes tirées par le serveur au premier appel du jour,
  * validées par les faits de jeu enregistrés (le client ne déclare rien), un seul coffre par jour
- * « famille », et feu de la semaine.
+ * « famille », feu de la semaine et un seul coffre de flamme par semaine.
  */
 
 export interface DailyDeps {
@@ -48,6 +53,11 @@ export interface DailyDeps {
 
 const DAY_MS = 86_400_000;
 
+const NO_FIRE = 'Le feu de la semaine n’est pas encore complet';
+
+/** Instant à partir duquel lire les faits des jours depuis `from` (un jour de marge pour le fuseau). */
+const sinceOf = (from: string) => new Date(Date.parse(`${from}T00:00:00Z`) - DAY_MS);
+
 type Finished = Awaited<ReturnType<ReturnType<typeof dailyRepo>['finished']>>;
 
 interface Facts {
@@ -63,8 +73,8 @@ const playedOf = ({ answers, finished, duelDays }: Facts) =>
 /** Faits de jeu des jours depuis `from`. */
 async function readSince(db: Executor, timeZone: string, profileId: string, from: string) {
   const repo = dailyRepo(db, timeZone);
-  // Un jour de marge : le découpage en jours se fait dans le fuseau de la famille.
-  const since = new Date(Date.parse(`${from}T00:00:00Z`) - DAY_MS);
+  // Le découpage en jours se fait dans le fuseau de la famille.
+  const since = sinceOf(from);
   // L'une après l'autre : dans une transaction, une seule connexion.
   const answers = await repo.answers(profileId, since);
   const finished = await repo.finished(profileId, since);
@@ -111,13 +121,28 @@ export function createDailyService({ db, clock, random, config, billing, onChest
     };
     const quests: Quest[] = row.quests.map((id) => questProgress(id, counts[id]()));
     const week = weekDays(days, playedOf(facts));
+    const fire = fireOf(week);
+    const opened = await repo.fireWeeks(profileId);
     return {
       day,
       quests,
       chest: { ready: quests.every((q) => q.done), opened: row.chestOpened },
-      fire: fireOf(week),
+      fire,
+      fireChest: { ready: fire.complete, opened: opened.has(monday) },
       week,
     };
+  }
+
+  /** Verrouille le profil : les demandes simultanées d'un même joueur passent l'une après l'autre. */
+  async function lock(tx: Executor, profileId: string) {
+    if (!(await profilesRepo(tx).findForUpdate(profileId))) throw notFound(PROFILE_NOT_FOUND);
+  }
+
+  /** Remet un coffre tiré : objets au sac, pièces et rubis au profil. */
+  async function give(tx: Executor, profileId: string, drawn: Chest): Promise<Chest> {
+    const chest = await grantChest(tx, profileId, drawn);
+    await profilesRepo(tx).credit(profileId, { xp: 0, coins: chest.coins, rubies: chest.rubies });
+    return chest;
   }
 
   return {
@@ -134,20 +159,56 @@ export function createDailyService({ db, clock, random, config, billing, onChest
     /** Coffre du jour : toutes les quêtes faites, une seule fois par jour (409 sinon). */
     async openChest(profileId: string): Promise<DailyChestResult> {
       const result = await db.transaction(async (tx) => {
-        const profiles = profilesRepo(tx);
-        if (!(await profiles.findForUpdate(profileId))) throw notFound(PROFILE_NOT_FOUND);
+        await lock(tx, profileId);
         const day = clock.today();
         const repo = dailyRepo(tx, timeZone);
         if (!(await repo.row(profileId, day))) throw conflict('Fais d’abord les quêtes du jour');
         const before = await view(tx, profileId, day);
         if (!before.chest.ready) throw conflict('Fais d’abord les quêtes du jour');
         if (!(await repo.openChest(profileId, day, clock.now()))) throw conflict('Coffre du jour déjà ouvert');
-        const chest = await grantChest(tx, profileId, dailyChest(random.float));
-        await profiles.credit(profileId, { xp: 0, coins: chest.coins, rubies: chest.rubies });
+        const chest = await give(tx, profileId, dailyChest(random.float));
         return { chest, daily: { ...before, chest: { ready: true, opened: true } } };
       });
       onChest?.(result.chest);
       return result;
+    },
+
+    /** Coffre de flamme : feu de la semaine complet, une seule fois par semaine (409 sinon). */
+    async openFireChest(profileId: string): Promise<DailyChestResult> {
+      const result = await db.transaction(async (tx) => {
+        await lock(tx, profileId);
+        const day = clock.today();
+        const repo = dailyRepo(tx, timeZone);
+        if (!(await repo.row(profileId, day))) throw conflict(NO_FIRE);
+        const before = await view(tx, profileId, day);
+        if (!before.fireChest.ready) throw conflict(NO_FIRE);
+        const monday = before.week[0]?.day ?? day;
+        if (!(await repo.openFireChest(profileId, monday, clock.now()))) {
+          throw conflict('Coffre de flamme déjà ouvert');
+        }
+        const chest = await give(tx, profileId, fireChest(random.float));
+        return { chest, daily: { ...before, fireChest: { ready: true, opened: true } } };
+      });
+      onChest?.(result.chest);
+      return result;
+    },
+
+    /** Rattrapage : ouvre les coffres des semaines passées au feu complet, chacun une seule fois. */
+    async claimFireChests(profileId: string): Promise<FireChestCatchUp> {
+      const chests = await db.transaction(async (tx) => {
+        await lock(tx, profileId);
+        const repo = dailyRepo(tx, timeZone);
+        const played = await repo.playedDaysSince(profileId, sinceOf(FIRE_CHEST_SINCE), FIRE_CHEST_SINCE);
+        const missed = missedFireWeeks(clock.today(), played, await repo.fireWeeks(profileId));
+        const given: Chest[] = [];
+        for (const week of missed) {
+          if (!(await repo.openFireChest(profileId, week, clock.now()))) continue;
+          given.push(await give(tx, profileId, fireChest(random.float)));
+        }
+        return given;
+      });
+      chests.forEach((chest) => onChest?.(chest));
+      return { chests };
     },
 
     /** Espace parent : jours joués cette semaine et la précédente (lecture seule). */

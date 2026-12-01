@@ -3,7 +3,8 @@ import { ChestSchema } from './items.ts';
 
 /**
  * Rendez-vous du jour : trois quêtes tirées par le serveur, un coffre quand elles sont faites, et
- * le feu de la semaine (une bûche par jour joué, remis à zéro le lundi). Aucune quête de durée.
+ * le feu de la semaine (une bûche par jour joué, remis à zéro le lundi), avec son coffre de flamme.
+ * Aucune quête de durée.
  */
 
 export const QUEST_IDS = ['medaille', 'seul', 'boss', 'decouverte', 'serie'] as const;
@@ -37,6 +38,8 @@ export const DailySchema = z.object({
   /** `ready` : toutes les quêtes sont faites ; `opened` : coffre du jour déjà pris. */
   chest: z.object({ ready: z.boolean(), opened: z.boolean() }),
   fire: FireSchema,
+  /** Coffre de flamme de la semaine ; `ready` : feu complet. */
+  fireChest: z.object({ ready: z.boolean(), opened: z.boolean() }),
   /** Du lundi au dimanche de la semaine en cours. */
   week: z.array(WeekDaySchema),
 });
@@ -44,6 +47,10 @@ export type Daily = z.infer<typeof DailySchema>;
 
 export const DailyChestResultSchema = z.object({ chest: ChestSchema, daily: DailySchema });
 export type DailyChestResult = z.infer<typeof DailyChestResultSchema>;
+
+/** Coffres de flamme des semaines passées, ouverts d'office (vide le plus souvent). */
+export const FireChestCatchUpSchema = z.object({ chests: z.array(ChestSchema) });
+export type FireChestCatchUp = z.infer<typeof FireChestCatchUpSchema>;
 
 /** Espace parent : jours joués cette semaine et la semaine d'avant. */
 export const PlayedDaysSchema = z.object({

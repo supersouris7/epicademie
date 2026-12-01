@@ -4,7 +4,8 @@ import { addDays } from './srs.ts';
 import { drawItems } from './loot.ts';
 
 /**
- * Rendez-vous du jour (docs/adr/0049) : tirage des quêtes, feu de la semaine et coffre du jour.
+ * Rendez-vous du jour (docs/adr/0049, 0051) : tirage des quêtes, feu de la semaine, coffre du jour
+ * et coffre de flamme.
  * Fonctions pures ; le serveur fournit les faits et le hasard.
  */
 
@@ -75,4 +76,29 @@ export function dailyChest(random: () => number): Chest {
   const { rarity, coins, randomItems } = ECONOMY.dailyChest;
   const items = drawItems(randomItems, random);
   return { rarity, items: { ...items, indice: (items.indice ?? 0) + 1 }, coins, rubies: 0, hero: null };
+}
+
+/**
+ * Premier lundi où le coffre de flamme existe : les semaines antérieures ne sont pas rattrapées.
+ */
+export const FIRE_CHEST_SINCE = '2026-11-30';
+
+/**
+ * Semaines passées (désignées par leur lundi, de la plus ancienne à la plus récente) dont le feu a
+ * été complet et dont le coffre n'a pas été ouvert : à ouvrir d'office. La semaine de `today` n'en
+ * fait pas partie : son coffre attend le joueur jusqu'au dimanche soir.
+ */
+export function missedFireWeeks(today: string, played: ReadonlySet<string>, opened: ReadonlySet<string>): string[] {
+  const current = weekOf(today)[0] ?? today;
+  const missed: string[] = [];
+  for (let monday = FIRE_CHEST_SINCE; monday < current; monday = addDays(monday, 7)) {
+    if (!opened.has(monday) && fireOf(weekDays(weekOf(monday), played)).complete) missed.push(monday);
+  }
+  return missed;
+}
+
+/** Coffre de flamme : des pièces et un objet garanti. */
+export function fireChest(random: () => number): Chest {
+  const { rarity, coins, items } = ECONOMY.fireChest;
+  return { rarity, from: 'Flamme de la semaine', items: drawItems(items, random), coins, rubies: 0, hero: null };
 }

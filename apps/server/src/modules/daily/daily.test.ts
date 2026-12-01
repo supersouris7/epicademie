@@ -1,8 +1,24 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
-import type { Daily, DailyChestResult, FamilyExport, PlayedDays, Profile, QuestId } from '@epicademie/shared';
+import type {
+  Daily,
+  DailyChestResult,
+  FamilyExport,
+  FireChestCatchUp,
+  PlayedDays,
+  Profile,
+  QuestId,
+} from '@epicademie/shared';
 import { dayIn } from '../../core/clock.ts';
-import { attempts, dailyQuests, medalRewards, sessions, skillStates } from '../../db/schema.ts';
+import {
+  attempts,
+  dailyQuests,
+  duelDailyRewards,
+  fireChests,
+  medalRewards,
+  sessions,
+  skillStates,
+} from '../../db/schema.ts';
 import { createTestApp, fixedRandom, profileInput, TEST_PASSWORD } from '../../testing/harness.ts';
 
 /** Horloge réglable à l'instant près, jour découpé dans le fuseau de la famille. */
@@ -165,18 +181,107 @@ describe('feu de la semaine et jours joués', () => {
   });
 });
 
+describe('coffre de flamme', () => {
+  const openFire = () => t.http.inject({ method: 'POST', url: url('daily/fire-chest') });
+  const catchUp = () => t.http.inject({ method: 'POST', url: url('daily/fire-chest/catch-up') });
+  const caught = async () => (await catchUp()).json<FireChestCatchUp>().chests;
+  const playDays = async (...days: string[]) => {
+    for (const day of days) await play({ at: new Date(`${day}T10:00:00Z`) });
+  };
+  const WEEK = ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03'];
+
+  it('refusé tant que le feu n’est pas complet', async () => {
+    clock.set('2026-12-03');
+    expect((await openFire()).statusCode).toBe(409);
+    await playDays(...WEEK.slice(0, 3));
+    expect((await daily()).fireChest).toEqual({ ready: false, opened: false });
+    expect((await openFire()).statusCode).toBe(409);
+    expect(await caught()).toEqual([]);
+  });
+
+  it('un seul par semaine, même en demandes simultanées : 40 pièces et un objet', async () => {
+    clock.set('2026-12-03');
+    await playDays(...WEEK);
+    expect((await daily()).fireChest).toEqual({ ready: true, opened: false });
+    const before = await profile();
+    const results = await Promise.all([openFire(), openFire(), openFire(), catchUp()]);
+    expect(
+      results
+        .slice(0, 3)
+        .map((r) => r.statusCode)
+        .toSorted(),
+    ).toEqual([200, 409, 409]);
+    // La semaine en cours n'est jamais ouverte d'office.
+    expect(results[3].json<FireChestCatchUp>().chests).toEqual([]);
+    const { chest, daily: after } = results.find((r) => r.statusCode === 200)!.json<DailyChestResult>();
+    expect(chest).toMatchObject({ rarity: 'epique', coins: 40 });
+    expect(Object.values(chest.items).reduce((a, b) => a + b, 0)).toBe(1);
+    expect(after.fireChest).toEqual({ ready: true, opened: true });
+    expect((await profile()).coins).toBe(before.coins + 40);
+    // Un 5e jour joué n'en donne pas un autre ; ni le lundi suivant.
+    clock.set('2026-12-06');
+    await playDays('2026-12-06');
+    expect((await openFire()).statusCode).toBe(409);
+    clock.set('2026-12-07');
+    expect(await caught()).toEqual([]);
+    expect((await daily()).fireChest).toEqual({ ready: false, opened: false });
+    expect(await t.database.db.select().from(fireChests)).toHaveLength(1);
+  });
+
+  it('rattrapage : non ouvert le dimanche soir, donné une seule fois à la connexion suivante', async () => {
+    await playDays(...WEEK);
+    // Deux semaines plus tard, la deuxième gagnée aussi.
+    await playDays('2026-12-07', '2026-12-08', '2026-12-09');
+    await t.database.db.insert(duelDailyRewards).values({ profileId, day: '2026-12-13' });
+    clock.set('2026-12-15');
+    const before = await profile();
+    const results = await Promise.all([catchUp(), catchUp(), catchUp()]);
+    expect(results.map((r) => r.statusCode)).toEqual([200, 200, 200]);
+    expect(results.flatMap((r) => r.json<FireChestCatchUp>().chests)).toHaveLength(2);
+    expect((await profile()).coins).toBe(before.coins + 80);
+    expect(await caught()).toEqual([]);
+    const rows = await t.database.db.select().from(fireChests);
+    expect(rows.map((r) => r.week).toSorted()).toEqual(['2026-11-30', '2026-12-07']);
+  });
+
+  it('la semaine suit le fuseau de la famille : dimanche jusqu’à minuit à Paris', async () => {
+    await playDays(...WEEK.slice(0, 3));
+    // 22 h 30 UTC : encore dimanche à Paris, 4e jour de la semaine.
+    now = new Date('2026-12-06T22:30:00Z');
+    await play();
+    expect((await daily()).fireChest).toEqual({ ready: true, opened: false });
+    expect(await caught()).toEqual([]);
+    // 23 h 01 UTC : lundi à Paris ; le coffre non ouvert est rattrapé.
+    now = new Date('2026-12-06T23:01:00Z');
+    expect((await daily()).fireChest).toEqual({ ready: false, opened: false });
+    expect(await caught()).toHaveLength(1);
+  });
+
+  it('un jour joué le lundi à Paris (dimanche en UTC) compte pour la semaine suivante', async () => {
+    await playDays(...WEEK.slice(0, 3));
+    await play({ at: new Date('2026-12-06T23:30:00Z') });
+    clock.set('2026-12-08');
+    expect(await caught()).toEqual([]);
+  });
+});
+
 describe('données de la famille', () => {
   it('réservées à la famille du profil', async () => {
     const other = t.as((await t.signup()).cookie);
     expect((await other.inject(url())).statusCode).toBe(404);
     expect((await other.inject({ method: 'POST', url: url('daily/chest') })).statusCode).toBe(404);
+    for (const path of ['daily/fire-chest', 'daily/fire-chest/catch-up']) {
+      expect((await other.inject({ method: 'POST', url: url(path) })).statusCode).toBe(404);
+    }
     expect((await other.inject(url('played-days'))).statusCode).toBe(404);
   });
 
   it('exportées puis effacées avec le compte', async () => {
     await daily();
+    await t.database.db.insert(fireChests).values({ profileId, week: '2026-11-30' });
     const exported = (await t.http.inject('/api/v1/family/export')).json<FamilyExport>();
     expect(exported.progression.dailyQuests).toHaveLength(1);
+    expect(exported.progression.fireChests).toHaveLength(1);
     const erased = await t.http.inject({
       method: 'POST',
       url: '/api/v1/family/delete',
@@ -184,5 +289,6 @@ describe('données de la famille', () => {
     });
     expect(erased.statusCode).toBeLessThan(300);
     expect(await t.database.db.select().from(dailyQuests)).toEqual([]);
+    expect(await t.database.db.select().from(fireChests)).toEqual([]);
   });
 });

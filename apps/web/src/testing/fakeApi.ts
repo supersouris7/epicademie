@@ -24,6 +24,7 @@ import {
   type AnyEndpoint,
   type BattleView,
   type BossOverview,
+  type Chest,
   type Daily,
   type PlayedDays,
   type DefiRecord,
@@ -172,6 +173,8 @@ export interface FakeApiOptions {
   readonly parentWeeks?: Readonly<Record<string, ParentWeek>>;
   /** Rendez-vous du jour (défaut : trois quêtes à faire). */
   readonly daily?: Daily;
+  /** Coffres de flamme des semaines passées, à ouvrir d'office. */
+  readonly missedFireChests?: Chest[];
   /** Jours joués vus par le parent. */
   readonly playedDays?: PlayedDays;
   /** Abonnement familial en cours (par défaut : oui, tous les chapitres jouables). */
@@ -741,15 +744,30 @@ function masteryHandlers(options: FakeApiOptions): Partial<Record<keyof typeof a
   };
 }
 
+const FIRE_CHEST: Chest = { rarity: 'epique', items: { bouclier: 1 }, coins: 40, rubies: 0, hero: null };
+
 /** Rendez-vous du jour du faux serveur : des quêtes données, un coffre ouvrable une fois. */
 function dailyHandlers(options: FakeApiOptions, today: string): Partial<Record<keyof typeof api, Handler>> {
   let daily = options.daily ?? makeDaily(today);
+  let missed = options.missedFireChests ?? [];
   return {
     daily: () => daily,
     openDailyChest: () => {
       if (!daily.chest.ready || daily.chest.opened) throw new FakeError(409, 'CONFLICT', 'Coffre du jour fermé');
       daily = { ...daily, chest: { ready: true, opened: true } };
       return { chest: { rarity: 'rare', items: { indice: 1, soin: 1 }, coins: 20, rubies: 0, hero: null }, daily };
+    },
+    openFireChest: () => {
+      if (!daily.fireChest.ready || daily.fireChest.opened) {
+        throw new FakeError(409, 'CONFLICT', 'Coffre de flamme fermé');
+      }
+      daily = { ...daily, fireChest: { ready: true, opened: true } };
+      return { chest: FIRE_CHEST, daily };
+    },
+    claimFireChests: () => {
+      const chests = missed;
+      missed = [];
+      return { chests };
     },
     playedDays: () =>
       options.playedDays ?? { today, week: daily.week, previousWeek: makeDaily(addDays(today, -7)).week, goal: 4 },
@@ -763,6 +781,7 @@ export function makeDaily(today = '2026-11-30', over: Partial<Daily> = {}): Dail
     quests: (['medaille', 'seul', 'boss'] as const).map((id) => questProgress(id, 0)),
     chest: { ready: false, opened: false },
     fire: { logs: 0, goal: 4, complete: false },
+    fireChest: { ready: false, opened: false },
     week: weekDays(weekOf(today), new Set()),
     ...over,
   };

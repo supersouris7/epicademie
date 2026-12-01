@@ -60,6 +60,7 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0048](0048-defis-verrouilles.md)                | Défis débloqués par matière                                                                   | Acceptée            |
 | [0049](0049-rendez-vous-du-jour.md)              | Rendez-vous du jour : quêtes, coffre du jour, feu de la semaine                               | Acceptée            |
 | [0050](0050-coffres-de-chapitre.md)              | Coffres, coupes et titres de maîtrise ; fin de l’Épreuve du chapitre                          | Acceptée            |
+| [0051](0051-coffre-de-flamme.md)                 | Coffre de flamme : un coffre par semaine au feu complet                                       | Acceptée            |
 
 ## Modèle
 
