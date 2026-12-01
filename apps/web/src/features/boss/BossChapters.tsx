@@ -20,7 +20,7 @@ import { BlinkText } from '../../shared/ui/game/BlinkText.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
-import { PathStep, RewardStep } from '../../shared/ui/Path.tsx';
+import { PathList, PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { GradeStepper } from '../../shared/ui/GradeStepper.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
@@ -40,7 +40,6 @@ import { subjectTaunt } from '../../shared/lib/battleLines.ts';
 import { ITEM_ICONS } from '../../design/items.ts';
 import { ApiError } from '../../shared/api/client.ts';
 import { useGradeChoice } from '../../shared/lib/grades.ts';
-import { useEntrance } from '../../shared/lib/entrance.ts';
 import { relicProgressOf, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 
 /** Combat de boss : un boss par chapitre, tous ouverts d'emblée ; l'équipement se gagne à l'entraînement. */
@@ -175,12 +174,11 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
       </section>
 
       {/* Chemin des chapitres, chacun avec son boss ; au bout, la relique de la matière. */}
-      <ol aria-label="Chemin des boss" className="flex flex-col gap-4">
-        {sorted.map((c, i) => (
+      <PathList label="Chemin des boss">
+        {sorted.map((c) => (
           <BossRow
             key={c.id}
             chapter={c}
-            index={i}
             record={records.get(c.id)}
             locked={!canPlay(c.id)}
             onFight={() => (canPlay(c.id) ? void navigate(`/partie/boss/${c.id}`) : showToast(LOCKED))}
@@ -194,7 +192,7 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
             progress={relicProgressOf(info.id, grade, overview?.records ?? [])}
           />
         </PathStep>
-      </ol>
+      </PathList>
       {toast}
       {closeUp && overview && (
         <BossCloseUp
@@ -213,14 +211,12 @@ interface BossRowProps {
   /** Chapitre réservé à l'abonnement familial. */
   readonly locked: boolean;
   readonly chapter: Chapter;
-  readonly index: number;
   readonly record: BossRecord | undefined;
   readonly onFight: () => void;
   readonly onSoon: () => void;
 }
 
-function BossRow({ chapter, index, record, locked, onFight, onSoon }: BossRowProps) {
-  const enter = useEntrance();
+function BossRow({ chapter, record, locked, onFight, onSoon }: BossRowProps) {
   const ready = Boolean(chapter.boss);
   const boss = bossOfSubject(chapter.subject);
   const body = (
@@ -263,12 +259,7 @@ function BossRow({ chapter, index, record, locked, onFight, onSoon }: BossRowPro
   );
   return (
     <PathStep>
-      <motion.div
-        initial={enter ? { y: 20, opacity: 0 } : false}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: index * 0.04 }}
-        className="relative"
-      >
+      <motion.div className="relative">
         {ready ? (
           <div className="cartoon bg-surface flex flex-wrap items-center gap-3 p-3">
             {body}
