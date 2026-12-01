@@ -9,7 +9,6 @@ import {
 } from '@epicademie/engine';
 import {
   AVAILABLE_HEROES,
-  CHEST_RARITIES,
   gradeInfo,
   GRADES,
   subjectLabel,
@@ -99,13 +98,6 @@ export async function awardMastery(tx: Tx, random: Random, player: Player): Prom
   }
   return won;
 }
-
-/** Du moins beau au plus beau : rareté, puis les grands coffres ; les méga coffres en dernier. */
-export const byBeauty = (chests: readonly Chest[]): Chest[] => {
-  const rank = (c: Chest) =>
-    CHEST_RARITIES.indexOf(c.rarity) * 2 + Number(c.grand === true) + Number(c.mega === true) * 100;
-  return chests.toSorted((a, b) => rank(a) - rank(b));
-};
 
 /**
  * Récupère d'un toucher les coffres (remis et crédités) ou le titre gagnés d'une cible. Une seule fois :
