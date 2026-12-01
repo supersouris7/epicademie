@@ -29,9 +29,13 @@ describe('accueil : carte du jour', () => {
     expect(within(line(region)).queryByTestId('fire-fill')).toBeNull();
     expect(region).toHaveTextContent('7 jours : objet bonus, à gagner');
     expect(within(missions(region)).getAllByRole('listitem')).toHaveLength(3);
-    expect(
-      within(region).getByRole('button', { name: 'Sans aide : Trouve 5 réponses seul du premier coup, 0/5' }),
-    ).toHaveTextContent('Sans aide');
+    expect(within(region).getByRole('heading', { name: 'Missions du jour · 0/3' })).toBeInTheDocument();
+    const row = within(region).getByRole('button', { name: '5 réponses seul du premier coup : pas encore, 0/5' });
+    expect(row).toHaveTextContent('5 réponses seul du premier coup0/5');
+    expect(row).toHaveClass('min-h-11');
+    for (const box of within(region).getAllByTestId('mission-box')) {
+      expect(box).toHaveAttribute('data-checked', 'false');
+    }
     expect(within(region).queryByRole('button', { name: /coffre/i })).not.toBeInTheDocument();
     expect(region).toHaveTextContent('Le coffre du jour est fermé');
     expect(region.textContent).not.toMatch(/Fais les quêtes|bûche|Feu de la semaine/);
@@ -96,6 +100,25 @@ describe('accueil : carte du jour', () => {
     expect(await screen.findByRole('heading', { name: /Mode Histoire/ })).toBeInTheDocument();
   });
 
+  it('deux missions sur trois : deux cases cochées, avancement, pas encore de bouton', async () => {
+    const daily = makeDaily('2026-11-30', {
+      quests: [questProgress('seul', 3), questProgress('boss', 1), questProgress('serie', 1)],
+    });
+    renderApp('/hub', { daily });
+    const region = await card();
+    expect(within(region).getByRole('heading', { name: 'Missions du jour · 2/3' })).toBeInTheDocument();
+    expect(
+      within(region)
+        .getAllByTestId('mission-box')
+        .map((b) => b.getAttribute('data-checked')),
+    ).toEqual(['false', 'true', 'true']);
+    expect(
+      within(missions(region)).getByRole('button', { name: '5 réponses seul du premier coup : pas encore, 3/5' }),
+    ).toBeInTheDocument();
+    expect(missions(region)).toHaveTextContent('Affronte un boss : fait');
+    expect(within(region).queryByRole('button', { name: /coffre du jour/ })).not.toBeInTheDocument();
+  });
+
   it('missions faites : cochées, et le coffre s’ouvre une fois, avec son Indice', async () => {
     const daily = makeDaily('2026-11-30', {
       quests: [questProgress('seul', 5), questProgress('boss', 1), questProgress('serie', 1)],
@@ -104,11 +127,14 @@ describe('accueil : carte du jour', () => {
     const { user, server } = renderApp('/hub', { daily });
     const region = await card();
     expect(within(missions(region)).queryByRole('button')).not.toBeInTheDocument();
-    expect(missions(region)).toHaveTextContent('Boss : Affronte un boss, faite');
+    expect(region).toHaveTextContent('Missions du jour · 3/3');
+    expect(missions(region)).toHaveTextContent('Affronte un boss : fait');
+    expect(missions(region)).toHaveTextContent('5 réponses seul du premier coup : fait, 5/5');
+    expect(region).toHaveTextContent('Le coffre du jour est prêt');
     await user.click(within(region).getByRole('button', { name: 'Ouvrir le coffre du jour' }));
     expect(await screen.findByText('Un coffre d’équipement !')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ouvrir le coffre du jour' })).not.toBeInTheDocument();
-    expect(region).toHaveTextContent('Le coffre du jour est ouvert');
+    expect(region).toHaveTextContent('Coffre ouvert');
     expect(server.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/daily/chest'))).toHaveLength(1);
   });
 });

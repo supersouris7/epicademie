@@ -1,29 +1,12 @@
 import type { Quest, QuestId } from '@epicademie/shared';
 
-/** Missions du jour : mot court affiché, phrase complète lue, icône, et l'écran où chacune se joue. */
-export const QUESTS: Readonly<
-  Record<QuestId, { readonly word: string; readonly label: string; readonly icon: string; readonly to: string }>
-> = {
-  medaille: {
-    word: 'Médaille',
-    label: 'Gagne une médaille nouvelle',
-    icon: 'rewards-medals-or',
-    to: '/jouer/entrainement',
-  },
-  seul: {
-    word: 'Sans aide',
-    label: 'Trouve 5 réponses seul du premier coup',
-    icon: 'icons-navigation-target',
-    to: '/jouer/entrainement',
-  },
-  boss: { word: 'Boss', label: 'Affronte un boss', icon: 'icons-modes-boss', to: '/jouer/boss' },
-  decouverte: {
-    word: 'Nouveau',
-    label: 'Découvre une notion',
-    icon: 'icons-navigation-lesson',
-    to: '/jouer/entrainement',
-  },
-  serie: { word: 'Série', label: 'Termine une série', icon: 'icons-modes-entrainement', to: '/jouer/entrainement' },
+/** Missions du jour : libellé court de chacune, et l'écran où elle se joue. */
+export const QUESTS: Readonly<Record<QuestId, { readonly label: string; readonly to: string }>> = {
+  medaille: { label: 'Gagne une nouvelle médaille', to: '/jouer/entrainement' },
+  seul: { label: '5 réponses seul du premier coup', to: '/jouer/entrainement' },
+  boss: { label: 'Affronte un boss', to: '/jouer/boss' },
+  decouverte: { label: 'Découvre une notion', to: '/jouer/entrainement' },
+  serie: { label: 'Termine une série', to: '/jouer/entrainement' },
 };
 
 /** « 3/5 » pour une mission comptée, rien pour une mission en une fois. */
