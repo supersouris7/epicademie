@@ -474,11 +474,17 @@ async function expectStreakBar(page: Page): Promise<void> {
 }
 
 /**
- * La flamme de la barre n'anime que ce que la carte graphique calcule seule (`transform`),
+ * La flamme de la barre joue sa bande de 8 images et n'anime que ce que la carte graphique calcule seule (`transform`),
  * et les images se suivent sans gel, processeur ralenti 4 fois (téléphone d'entrée de gamme).
  */
 async function expectSmoothFlame(page: Page, info: TestInfo): Promise<void> {
-  await expect(page.locator('[data-flame-target] img')).toHaveCount(1);
+  const strip = page.locator('[data-flame-target] img');
+  await expect(strip).toHaveCount(1);
+  await expect(strip).toHaveAttribute('src', /flame\/strip\.webp/);
+  await expect(strip).toHaveCSS('animation-name', 'flame-loop');
+  // Une image à la fois : la bande est huit fois plus large que la place de la flamme.
+  const ratio = await strip.evaluate((img: HTMLImageElement) => img.offsetWidth / img.parentElement!.offsetWidth);
+  expect(ratio).toBeCloseTo(8, 1);
   const cpu = await page.context().newCDPSession(page);
   await cpu.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.waitForTimeout(1500);

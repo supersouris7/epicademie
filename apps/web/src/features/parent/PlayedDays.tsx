@@ -33,14 +33,11 @@ function Week({ days, today }: { readonly days: Days['week']; readonly today: st
 export function PlayedDays({ profileId }: { readonly profileId: string }) {
   const { data } = useQuery(playedDaysQuery(profileId));
   if (!data) return null;
-  const logs = data.week.filter((d) => d.played).length;
   return (
     <ParentCard id="jours-joues" title="Jours joués">
       <p className="font-bold">Cette semaine : {daysPlayed(data.week)}</p>
       <Week days={data.week} today={data.today} />
-      <p className="text-sm">
-        Feu de la semaine : {logs} sur {data.goal}. Chaque jour joué allume une bûche ; le feu repart chaque lundi.
-      </p>
+      <p className="text-sm">Série de feu : elle compte les jours joués d’affilée, même d’une semaine à l’autre.</p>
       <p className="text-muted text-sm">La semaine d’avant : {daysPlayed(data.previousWeek)}.</p>
     </ParentCard>
   );
