@@ -458,9 +458,8 @@ async function expectStreakBar(page: Page): Promise<void> {
       }
       for (const chest of step.chests) {
         expect(Math.abs(chest.x - step.x)).toBeLessThanOrEqual(1);
-        // Posé sur la barre : remonté, sans jamais la quitter.
-        expect(chest.y).toBeLessThan(step.y);
-        expect(chest.y + chest.height / 2).toBeGreaterThan(step.y);
+        // Centré sur sa pastille (décision client).
+        expect(Math.abs(chest.y - step.y)).toBeLessThanOrEqual(1);
         expect(Math.min(chest.width, chest.height)).toBeGreaterThanOrEqual(boxes.pill);
       }
     }
@@ -474,7 +473,8 @@ async function expectStreakBar(page: Page): Promise<void> {
       expect(x - width / 2).toBeLessThanOrEqual(reached[0]!.x - boxes.pill / 2);
       expect(x + width / 2).toBeGreaterThanOrEqual(reached.at(-1)!.x + boxes.pill / 2);
       expect(y + height / 2).toBeGreaterThanOrEqual(reached[0]!.y + boxes.pill / 2);
-      expect(y - height / 2).toBeLessThan(reached[0]!.y - boxes.pill);
+      // Flammes basses (décision client) : elles dépassent seulement le haut des pastilles.
+      expect(y - height / 2).toBeLessThan(reached[0]!.y - boxes.pill / 2);
     }
   }).toPass();
 }

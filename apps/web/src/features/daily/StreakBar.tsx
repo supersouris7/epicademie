@@ -33,8 +33,8 @@ function Chest({ chest: { days, granted } }: { readonly chest: StreakChestState 
       data-testid="streak-chest"
       data-granted={granted}
       className={`${CENTER} z-30 max-w-none object-contain select-none ${granted ? '' : 'brightness-75 grayscale-50'}`}
-      // Remonté : le coffre repose sur la barre au lieu d'être centré dessus.
-      style={{ width: CHEST_SIZE, height: CHEST_SIZE, marginTop: '-0.6rem' }}
+      // Centré sur sa pastille (même centre que la pastille).
+      style={{ width: CHEST_SIZE, height: CHEST_SIZE }}
     />
   );
 }
