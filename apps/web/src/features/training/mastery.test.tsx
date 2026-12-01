@@ -88,24 +88,23 @@ describe('chemin d’une matière', () => {
     expect(await within(path).findByText(/Coupe de bronze/)).toBeInTheDocument();
     expect(path).toHaveTextContent(`Chapitres : 1/${chapters.length} en bronze`);
     const steps = within(path).getAllByRole('listitem');
-    expect(steps.slice(-3).map((s) => s.textContent)).toEqual([
+    expect(steps.slice(-2).map((s) => s.textContent)).toEqual([
       expect.stringContaining('Grand coffre de bronze'),
-      expect.stringContaining('Trophée de la matière'),
       expect.stringContaining('Titre de la matière'),
     ]);
+    expect(path).not.toHaveTextContent('Trophée de la matière');
     expect(screen.queryByRole('region', { name: 'Mon titre' })).not.toBeInTheDocument();
-    // Une coupe par chapitre (seul le premier gagné en couleur), puis le trophée encore gris.
-    expect(cupsIn(path)).toEqual(['bronze', ...Array<string>(chapters.length).fill('bronze gris')]);
+    // Une coupe par chapitre (seul le premier gagné en couleur) ; plus d'étape trophée.
+    expect(cupsIn(path)).toEqual(['bronze', ...Array<string>(chapters.length - 1).fill('bronze gris')]);
     expect(document.body.textContent).not.toMatch(BANNED);
   });
 
-  it('matière gagnée : trophée, titre sous le pseudo, palier suivant', async () => {
+  it('matière gagnée : titre sous le pseudo, palier suivant, sans étape trophée', async () => {
     renderApp('/jouer/entrainement/maths', { rewards: [{ kind: 'matiere', target: 'maths:5e', tier: 'bronze' }] });
     expect(await screen.findByRole('region', { name: 'Mon titre' })).toHaveTextContent('Espoir en Maths · 5e');
     const path = screen.getByRole('list', { name: 'Chemin des chapitres' });
     expect(path).toHaveTextContent('Grand coffre d’argent');
-    expect(path).toHaveTextContent('Trophée de bronze');
-    expect(cupsIn(within(path).getAllByRole('listitem').at(-2)!)).toEqual(['bronze']);
+    expect(path).not.toHaveTextContent('Trophée de bronze');
   });
 });
 
