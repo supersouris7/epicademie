@@ -9,7 +9,7 @@ import { SubjectRewards } from './SubjectRewards.tsx';
 import { GradeTabs } from '../../shared/ui/GradeTabs.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useGradeChoice } from '../../shared/lib/grades.ts';
-import { chapterProgress, suggestChapter } from '../../shared/lib/progress.ts';
+import { chapterProgress } from '../../shared/lib/progress.ts';
 import { useEntrance } from '../../shared/lib/entrance.ts';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { PremiumLock } from '../../shared/ui/game/PremiumLock.tsx';
@@ -32,8 +32,6 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
   const [toast, showToast] = useToast(3000);
   if (!info || chapters.length === 0) return <Navigate to="/jouer/entrainement" replace />;
   const states = new Map((data ?? []).map((s) => [s.skillId, s]));
-  const suggestion = suggestChapter(chapters, states);
-  const why = suggestion?.why ?? '';
   const target = subjectTarget(info.id, grade);
   const trophy = earnedTier(rewards, 'matiere', target);
   return (
@@ -41,24 +39,7 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
       <PendingRewards profileId={profile.id} />
       <PlayerTitles profile={profile} titles={trophy ? [titleOf(trophy, target)] : []} />
       <GradeTabs grades={grades} value={grade} own={own} onChange={setGrade} />
-      {suggestion && (
-        <button
-          type="button"
-          onClick={() => void navigate(`/jouer/entrainement/${subject}/${suggestion.chapter.id}`)}
-          className="cartoon cartoon-press bg-primary flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
-        >
-          <span className="flex flex-col">
-            <span className="text-sm font-bold text-[color:var(--text-on-light)]">Je te propose · {why}</span>
-            <span className="font-display text-toon text-2xl tracking-wide">{suggestion.chapter.title}</span>
-          </span>
-          <span className="font-display text-toon text-3xl" aria-hidden>
-            ▶
-          </span>
-        </button>
-      )}
-      <p className="text-muted text-lg font-bold">
-        {suggestion ? 'Ou choisis' : 'Choisis'} un chapitre du programme de {gradeInfo(grade).name}.
-      </p>
+      <p className="text-muted text-lg font-bold">Choisis un chapitre du programme de {gradeInfo(grade).name}.</p>
       {/* Chemin des chapitres, chacun avec sa coupe ; au bout, le grand coffre, le trophée et le titre. */}
       <ol aria-label="Chemin des chapitres" className="flex flex-col gap-4">
         {chapters.map((c, i) => {
