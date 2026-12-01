@@ -58,8 +58,8 @@ describe('contour des joueurs', () => {
         makeProfile({ id: '44444444-4444-4444-8444-444444444444', name: 'Noé' }),
       ],
     });
-    expect(framesIn(await screen.findByRole('button', { name: /Léa/ }))).toEqual(['argent']);
-    expect(framesIn(screen.getByRole('button', { name: /Noé/ }))).toEqual(['base']);
+    expect(framesIn(await screen.findByRole('button', { name: /^(?!Modifier).*Léa/ }))).toEqual(['argent']);
+    expect(framesIn(screen.getByRole('button', { name: /^(?!Modifier).*Noé/ }))).toEqual(['base']);
   });
 
   it('menu principal : aucun contour sur la barre du joueur', async () => {

@@ -20,7 +20,7 @@ test('Compte : déconnexion de l’appareil, reconnexion, profils et progrès re
   await signOut(page);
   await expect(page).toHaveURL(/\/connexion$/);
   await loginFamily(page, email);
-  await expect(page.getByRole('button', { name: new RegExp(name) })).toBeVisible();
+  await expect(page.getByRole('button', { name: new RegExp(`^${name}`) })).toBeVisible();
 });
 
 test('Espace parent : enfant listé, accès à l’abonnement familial', async ({ page }) => {

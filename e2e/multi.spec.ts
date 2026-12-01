@@ -95,7 +95,7 @@ test('Plusieurs joueurs : connectés, message, profil déjà ouvert refusé, ar�
   // l'ancien revient au choix du joueur avec un message.
   const other = await (await browser.newContext()).newPage();
   await loginFamily(other, family.email ?? '');
-  await other.getByRole('button', { name: new RegExp(`Léa${suffix}`) }).click();
+  await other.getByRole('button', { name: new RegExp(`^Léa${suffix}`) }).click();
   await expect(other).toHaveURL(/hub/);
   await expect(lea.getByText(/ouvert sur un autre appareil/).first()).toBeVisible();
 });

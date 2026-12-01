@@ -147,10 +147,11 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 
 ## Profil et héros
 
-Chaque profil a un avatar et un héros (Alex ou Lina, colonne `hero`). Le héros se choisit dans le Mode
-Histoire seulement : écran de choix façon arcade (`HeroSelect`) au premier lancement (`heroChosen` faux,
-migration 0038), puis bouton « Sélectionner un héros ». L'accueil ne l'affiche pas ; l'ancienne
-adresse `/heros` redirige vers `/jouer/boss`.
+Chaque profil a un avatar (identité du joueur) et un héros (personnage de jeu, tous modes : Alex ou Lina,
+colonne `hero`). Le héros se choisit sur l'écran façon arcade (`features/profiles/HeroSelect`) : à la création
+du profil, avant de jouer, puis dans « Modifier mon profil » (bouton « Modifier » du choix du joueur), sans
+verrou parent. Un profil ajouté depuis l'Espace parent garde le héros par défaut. L'accueil ne l'affiche pas ;
+l'ancienne adresse `/heros` redirige vers la modification du profil.
 
 ## Parcours
 

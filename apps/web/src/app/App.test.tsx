@@ -15,7 +15,7 @@ describe('profils', () => {
   it('choix du joueur : la liste vient du serveur', async () => {
     const { user } = renderApp('/', { profileId: null });
     expect(await screen.findByRole('heading', { name: 'Épicadémie' })).toBeInTheDocument();
-    await user.click(await screen.findByRole('button', { name: /Léa/ }));
+    await user.click(await screen.findByRole('button', { name: /^Léa/ }));
     expect(await screen.findByRole('group', { name: 'Mon joueur' })).toHaveTextContent('Léa');
   });
 
@@ -31,6 +31,7 @@ describe('profils', () => {
     await user.click(screen.getByRole('button', { name: 'Oui' }));
     await user.click(go);
     await waitFor(() => expect(server.calls.some((c) => c.method === 'POST' && c.path === '/profiles')).toBe(true));
+    await user.click(await screen.findByRole('button', { name: 'Choisir' }));
     expect(await screen.findByRole('group', { name: 'Mon joueur' })).toHaveTextContent('Noé');
   });
 
@@ -60,9 +61,9 @@ describe('profils', () => {
     expect(screen.getByText(/joindre le serveur/)).toBeInTheDocument();
   });
 
-  it('ancienne adresse « Mon héros » : redirigée vers le Mode Histoire', async () => {
+  it('ancienne adresse « Mon héros » : redirigée vers la modification du profil', async () => {
     renderApp('/heros');
-    expect(await screen.findByRole('button', { name: 'Sélectionner un héros' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Changer de héros' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Mon héros' })).not.toBeInTheDocument();
   });
 });
