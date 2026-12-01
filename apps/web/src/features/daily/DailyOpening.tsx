@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { motion, useReducedMotionConfig } from 'motion/react';
 import { useLocation } from 'react-router';
+import { cyclePosition } from '@epicademie/engine';
 import { safeStorage } from '../../shared/lib/storage.ts';
 import { dailyQuery } from './api.ts';
 import { Flame } from './Flame.tsx';
@@ -15,7 +16,7 @@ const seenKey = (profileId: string) => `epicademie.flamme.${profileId}`;
 
 /**
  * Animation d'ouverture : à la première arrivée du jour sur l'accueil (par profil, sur cet appareil),
- * la flamme apparaît en plein écran puis rejoint sa place sur la ligne du feu. Un toucher ou Échap la
+ * la flamme apparaît en plein écran puis rejoint sa place sur la barre de la série. Un toucher ou Échap la
  * passe. Aucun texte. Rien si les animations sont réduites.
  */
 export function DailyOpening({ profileId }: { readonly profileId: string | null }) {
@@ -31,7 +32,7 @@ function FirstOfDay({ profileId }: { readonly profileId: string }) {
   const [seen] = useState(() => safeStorage.get(seenKey(profileId)));
   const [done, setDone] = useState(false);
   if (done || !data || data.day === seen) return null;
-  const days = data.week.filter((d) => d.played).length;
+  const days = cyclePosition(data.streak.days);
   return <Opening profileId={profileId} day={data.day} days={days} onDone={() => setDone(true)} />;
 }
 

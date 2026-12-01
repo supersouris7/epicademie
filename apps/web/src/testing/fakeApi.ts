@@ -5,6 +5,7 @@ import {
   badgeProgress,
   battleXp,
   createBattle,
+  cyclePosition,
   addDays,
   questProgress,
   weekDays,
@@ -174,7 +175,8 @@ export interface FakeApiOptions {
   /** Rendez-vous du jour (défaut : trois quêtes à faire). */
   readonly daily?: Daily;
   /** Coffres de flamme des semaines passées, à ouvrir d'office. */
-  readonly missedFireChests?: Chest[];
+  /** Coffres de la série attribués et pas encore vus. */
+  readonly streakChests?: Chest[];
   /** Jours joués vus par le parent. */
   readonly playedDays?: PlayedDays;
   /** Abonnement familial en cours (par défaut : oui, tous les chapitres jouables). */
@@ -744,12 +746,10 @@ function masteryHandlers(options: FakeApiOptions): Partial<Record<keyof typeof a
   };
 }
 
-const FIRE_CHEST: Chest = { rarity: 'epique', items: { indice: 1, bouclier: 2 }, coins: 40, rubies: 0, hero: null };
-
 /** Rendez-vous du jour du faux serveur : des quêtes données, un coffre ouvrable une fois. */
 function dailyHandlers(options: FakeApiOptions, today: string): Partial<Record<keyof typeof api, Handler>> {
   let daily = options.daily ?? makeDaily(today);
-  let missed = options.missedFireChests ?? [];
+  let unseen = options.streakChests ?? [];
   return {
     daily: () => daily,
     openDailyChest: () => {
@@ -757,41 +757,40 @@ function dailyHandlers(options: FakeApiOptions, today: string): Partial<Record<k
       daily = { ...daily, chest: { ready: true, opened: true } };
       return { chest: { rarity: 'rare', items: { indice: 1, soin: 1 }, coins: 20, rubies: 0, hero: null }, daily };
     },
-    openFireChest: () => {
-      if (!daily.fireChest.ready || daily.fireChest.opened) {
-        throw new FakeError(409, 'CONFLICT', 'Coffre de flamme fermé');
-      }
-      daily = { ...daily, fireChest: { ready: true, opened: true } };
-      return { chest: FIRE_CHEST, daily };
-    },
-    claimFireChests: () => ({
-      chests: missed,
-      weeks: missed.map((_, k) => addDays(weekOf(today)[0] ?? today, -7 * (missed.length - k))),
-      steps: [],
+    claimStreakChests: () => ({
+      chests: unseen,
+      keys: unseen.map((_, k) => ({ cycle: addDays(today, -7 * (unseen.length - k)), days: 4 })),
     }),
-    seeFireChests: () => {
-      missed = [];
+    seeStreakChests: () => {
+      unseen = [];
       return undefined;
     },
     playedDays: () =>
-      options.playedDays ?? { today, week: daily.week, previousWeek: makeDaily(addDays(today, -7)).week, goal: 4 },
+      options.playedDays ?? {
+        today,
+        week: weekDays(weekOf(today), new Set()),
+        previousWeek: weekDays(weekOf(addDays(today, -7)), new Set()),
+        goal: 4,
+      },
   };
 }
 
-/** Jour sans partie : trois quêtes à faire, feu éteint. */
+/** Jour sans partie : trois quêtes à faire, aucune série. */
 export function makeDaily(today = '2026-11-30', over: Partial<Daily> = {}): Daily {
   return {
     day: today,
     quests: (['medaille', 'seul', 'boss'] as const).map((id) => questProgress(id, 0)),
     chest: { ready: false, opened: false },
-    fire: { logs: 0, goal: 4, complete: false },
-    fireChest: { ready: false, opened: false },
-    fireSteps: [
-      { days: 2, granted: false, item: null },
-      { days: 7, granted: false, item: null },
-    ],
-    week: weekDays(weekOf(today), new Set()),
+    streak: makeStreak(0),
     ...over,
+  };
+}
+
+/** Série de `days` jours, avec les coffres du cycle déjà atteints gagnés. */
+export function makeStreak(days: number): Daily['streak'] {
+  return {
+    days,
+    chests: ([4, 7] as const).map((rank) => ({ days: rank, granted: cyclePosition(days) >= rank })),
   };
 }
 

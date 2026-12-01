@@ -1,10 +1,9 @@
 import { z } from 'zod';
-import { ChestSchema, ItemIdSchema } from './items.ts';
+import { ChestSchema } from './items.ts';
 
 /**
  * Rendez-vous du jour : trois quêtes tirées par le serveur, un coffre quand elles sont faites, et
- * le feu de la semaine (un jour joué allume une station, remis à zéro le lundi), avec ses trois
- * étapes : pièces, coffre de flamme et objet bonus.
+ * la Série de feu (jours joués d'affilée, par cycles de 7, avec un coffre au 4e et au 7e jour).
  * Aucune quête de durée.
  */
 
@@ -24,26 +23,20 @@ export type Quest = z.infer<typeof QuestSchema>;
 export const WeekDaySchema = z.object({ day: z.string(), played: z.boolean() });
 export type WeekDay = z.infer<typeof WeekDaySchema>;
 
-export const FireSchema = z.object({
-  /** Jours joués depuis lundi. */
-  logs: z.number().int().min(0).max(7),
-  goal: z.number().int().positive(),
-  complete: z.boolean(),
-});
-export type Fire = z.infer<typeof FireSchema>;
+/** Longueur d'un cycle de la série : une pastille par jour. */
+export const STREAK_CYCLE = 7;
+/** Jours d'un cycle qui donnent un coffre : le petit au 4e, le coffre d'or au 7e. */
+export const STREAK_CHEST_DAYS = [4, 7] as const;
+const StreakChestDaysSchema = z.literal(STREAK_CHEST_DAYS);
+export type StreakChestDays = z.infer<typeof StreakChestDaysSchema>;
 
-/** Étapes du feu attribuées d'office, en jours joués (celle du coffre de flamme est à part). */
-export const FIRE_STEP_DAYS = [2, 7] as const;
-const FireStepDaysSchema = z.literal(FIRE_STEP_DAYS);
-export type FireStepDays = z.infer<typeof FireStepDaysSchema>;
-
-export const FireStepSchema = z.object({
-  days: FireStepDaysSchema,
-  granted: z.boolean(),
-  /** Objet bonus reçu (étape à objet attribuée), sinon null. */
-  item: ItemIdSchema.nullable(),
+export const StreakSchema = z.object({
+  /** Jours joués d'affilée, jusqu'à aujourd'hui ou hier ; 0 après un jour sans partie. */
+  days: z.number().int().nonnegative(),
+  /** Coffres du cycle en cours ; `granted` : déjà gagné. */
+  chests: z.array(z.object({ days: StreakChestDaysSchema, granted: z.boolean() })),
 });
-export type FireStep = z.infer<typeof FireStepSchema>;
+export type Streak = z.infer<typeof StreakSchema>;
 
 export const DailySchema = z.object({
   /** Jour dans le fuseau de la famille. */
@@ -51,36 +44,26 @@ export const DailySchema = z.object({
   quests: z.array(QuestSchema),
   /** `ready` : toutes les quêtes sont faites ; `opened` : coffre du jour déjà pris. */
   chest: z.object({ ready: z.boolean(), opened: z.boolean() }),
-  fire: FireSchema,
-  /** Coffre de flamme de la semaine ; `ready` : feu complet. */
-  fireChest: z.object({ ready: z.boolean(), opened: z.boolean() }),
-  /** Étapes de la semaine en cours attribuées d'office. */
-  fireSteps: z.array(FireStepSchema),
-  /** Du lundi au dimanche de la semaine en cours. */
-  week: z.array(WeekDaySchema),
+  streak: StreakSchema,
 });
 export type Daily = z.infer<typeof DailySchema>;
 
 export const DailyChestResultSchema = z.object({ chest: ChestSchema, daily: DailySchema });
 export type DailyChestResult = z.infer<typeof DailyChestResultSchema>;
 
-/** Semaines désignées par leur lundi (AAAA-MM-JJ). */
-const weeks = z.array(z.iso.date());
+/** Coffre de la série : le premier jour de son cycle et son rang dans le cycle. */
+export const StreakChestKeySchema = z.object({ cycle: z.iso.date(), days: StreakChestDaysSchema });
+export type StreakChestKey = z.infer<typeof StreakChestKeySchema>;
 
 /**
- * Coffres de flamme des semaines passées, ouverts d'office et pas encore vus (vide le plus souvent).
- * `weeks` : la semaine de chaque coffre, dans le même ordre.
- * `steps` : étapes du feu attribuées par cette demande (semaine en cours comprise).
+ * Coffres de la série attribués et pas encore vus (vide le plus souvent).
+ * `keys` : le cycle et le rang de chaque coffre, dans le même ordre.
  */
-export const FireChestCatchUpSchema = z.object({
-  chests: z.array(ChestSchema),
-  weeks,
-  steps: z.array(z.object({ week: z.iso.date(), days: FireStepDaysSchema })),
-});
-export type FireChestCatchUp = z.infer<typeof FireChestCatchUpSchema>;
+export const StreakCatchUpSchema = z.object({ chests: z.array(ChestSchema), keys: z.array(StreakChestKeySchema) });
+export type StreakCatchUp = z.infer<typeof StreakCatchUpSchema>;
 
 /** Coffres montrés à l'écran : ils ne le seront plus. */
-export const FireChestSeenSchema = z.object({ weeks: weeks.min(1).max(520) });
+export const StreakSeenSchema = z.object({ keys: z.array(StreakChestKeySchema).min(1).max(520) });
 
 /** Espace parent : jours joués cette semaine et la semaine d'avant. */
 export const PlayedDaysSchema = z.object({
