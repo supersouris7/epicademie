@@ -27,6 +27,7 @@ import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
+import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { DefiLockDialog, lockLabel, lockMessage, LockProgress, useBestScores, useDefiAccess } from '../defis/index.ts';
 import { ModeBanner, ModeNote } from './ModeBanner.tsx';
@@ -240,12 +241,20 @@ function StoryPath({
                 <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
                   <span className="font-display text-toon text-2xl tracking-wide">{label}</span>
                   {s.available && (
-                    <span
-                      id={`eclats-${s.id}`}
-                      className="font-display text-toon rounded-full bg-black/25 px-3 py-0.5 text-base"
-                    >
-                      {state}
-                    </span>
+                    // Progression vers la relique : une barre seule, sans texte ni fond (le texte reste lu).
+                    <>
+                      <ProgressBar
+                        className="w-full"
+                        value={won}
+                        max={Math.max(1, max)}
+                        color="var(--gold)"
+                        label={`Relique ${label}`}
+                        size="sm"
+                      />
+                      <span id={`eclats-${s.id}`} className="sr-only">
+                        {state}
+                      </span>
+                    </>
                   )}
                 </span>
               </button>
