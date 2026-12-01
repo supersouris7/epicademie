@@ -41,6 +41,7 @@ export function Arena({ profile }: { readonly profile: Profile }) {
 }
 
 function ArenaSetup({ profile }: { readonly profile: Profile }) {
+  const navigate = useNavigate();
   const [params] = useSearchParams();
   const online = useRealtime((s) => s.online);
   const others = online.filter((p) => p.id !== profile.id && !p.busy);
@@ -58,6 +59,9 @@ function ArenaSetup({ profile }: { readonly profile: Profile }) {
         <Questy mood="angry" size={80} />
         <SpeechBubble>Chacun son tour : bonne réponse, tu attaques ! Le dernier debout gagne.</SpeechBubble>
       </div>
+      <GameButton variant="accent" onClick={() => void navigate('/arene/duel')}>
+        ⚡ Duel en direct : répondez en même temps
+      </GameButton>
       <ChapterChoice profile={profile} onChange={setChapterId} />
       <section className="flex flex-col gap-2">
         <h2 className="font-display text-2xl tracking-wide">3. Tes adversaires (1 à 3)</h2>

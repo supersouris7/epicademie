@@ -5,6 +5,7 @@ import {
   DUEL_INVITE_COOLDOWN_MS,
   DUEL_INVITE_TTL_MS,
   DUEL_LIVES,
+  DUEL_LOCKED_MESSAGE,
   DUEL_MISS_PAUSE_MS,
   DUEL_QUESTION_SECONDS,
   DUEL_REMATCH_TTL_MS,
@@ -170,11 +171,17 @@ describe('duel : invitation', () => {
     expect([...inbox.values()].flat()).toEqual([]);
   });
 
-  it('matières proposées : celles débloquées pour les deux', async () => {
+  it('matières proposées : les siennes seulement, rien sur celles de l’adversaire', async () => {
     const offered = () => all<{ subjects: string[] }>(lea, 'duel:subjects').at(-1)?.subjects;
     await duels.subjects(lea.id, tom.id);
     expect(offered()).toEqual(['maths']);
-    medals.set(tom.id, freeMaths.slice(0, DEFI_MIN_MEDALS - 1));
+    // L'adversaire n'a rien débloqué : la liste ne change pas, ses médailles ne sont pas lues.
+    medals.set(tom.id, []);
+    medalsOf.mockClear();
+    await duels.subjects(lea.id, tom.id);
+    expect(offered()).toEqual(['maths']);
+    expect(medalsOf.mock.calls).toEqual([[lea.id]]);
+    medals.set(lea.id, skillsOf('cm1').slice(0, DEFI_MIN_MEDALS - 1));
     await duels.subjects(lea.id, tom.id);
     expect(offered()).toEqual([]);
   });
@@ -276,14 +283,7 @@ describe('duel : matière débloquée pour les deux', () => {
     expect(medal({ best: BRONZE })).toBe('bronze');
     medals.set(lea.id, skillsOf('cm1').slice(0, DEFI_MIN_MEDALS - 1));
     await challenge();
-    expect(refusals(lea)).toEqual([
-      {
-        to: tom.id,
-        subject: 'maths',
-        missing: 1,
-        message: "Pas encore ! Gagne encore 1 médaille en Maths à l'Entraînement pour débloquer ce duel.",
-      },
-    ]);
+    expect(refusals(lea)).toEqual([{ to: tom.id, subject: 'maths', message: DUEL_LOCKED_MESSAGE }]);
     expect(inbox.get(tom.id)).toEqual([]);
     expect(duels.count()).toBe(0);
     await cooldown();
@@ -292,11 +292,11 @@ describe('duel : matière débloquée pour les deux', () => {
     expect(invitation(tom)).toMatchObject({ subject: 'maths' });
   });
 
-  it('adversaire pas encore débloqué : refus sans son compte de médailles', async () => {
+  it('adversaire pas encore débloqué : même refus neutre, sans nom ni compte de médailles', async () => {
     medals.set(tom.id, []);
     await challenge();
-    expect(refusals(lea)).toMatchObject([{ to: tom.id, missing: 0 }]);
-    expect(refusals(lea)[0]?.message).toContain("Tom n'a pas encore débloqué");
+    expect(refusals(lea)).toEqual([{ to: tom.id, subject: 'maths', message: DUEL_LOCKED_MESSAGE }]);
+    expect(DUEL_LOCKED_MESSAGE).not.toMatch(/Tom|Léa|médaille/);
     expect(inbox.get(tom.id)).toEqual([]);
     expect(duels.count()).toBe(0);
   });
@@ -312,7 +312,7 @@ describe('duel : matière débloquée pour les deux', () => {
     // Léa joue d'autres notions : seule la réserve de Tom est touchée.
     medals.set(lea.id, skillsOf('4e').slice(0, DEFI_MIN_MEDALS));
     await challenge();
-    expect(refusals(lea)).toMatchObject([{ missing: 0 }]);
+    expect(refusals(lea)).toEqual([{ to: tom.id, subject: 'maths', message: DUEL_LOCKED_MESSAGE }]);
     expect(duels.count()).toBe(0);
   });
 
@@ -321,8 +321,8 @@ describe('duel : matière débloquée pour les deux', () => {
     const id = view(lea).id;
     medals.set(tom.id, freeMaths.slice(0, DEFI_MIN_MEDALS - 2));
     await duels.respond(tom.id, id, true);
-    expect(refusals(tom)).toMatchObject([{ to: lea.id, missing: 2 }]);
-    expect(refusals(lea)).toMatchObject([{ to: tom.id, missing: 0 }]);
+    expect(refusals(tom)).toEqual([{ to: lea.id, subject: 'maths', message: DUEL_LOCKED_MESSAGE }]);
+    expect(refusals(lea)).toEqual([{ to: tom.id, subject: 'maths', message: DUEL_LOCKED_MESSAGE }]);
     expect([closed(lea), closed(tom)]).toEqual([[id], [id]]);
     expect(all(tom, 'duel')).toEqual([]);
     expect(duels.count()).toBe(0);
@@ -528,8 +528,8 @@ describe('duel : coupures, départs et revanche', () => {
     disabled.add(freeMaths[0] ?? '');
     await duels.rematch(lea.id);
     await duels.rematch(tom.id);
-    expect(refusals(tom)).toMatchObject([{ missing: 1 }]);
-    expect(refusals(lea)).toMatchObject([{ missing: 0 }]);
+    expect(refusals(tom)).toMatchObject([{ message: DUEL_LOCKED_MESSAGE }]);
+    expect(refusals(lea)).toMatchObject([{ message: DUEL_LOCKED_MESSAGE }]);
     expect(duels.count()).toBe(0);
   });
 

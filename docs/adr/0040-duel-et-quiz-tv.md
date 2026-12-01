@@ -37,8 +37,9 @@ discussion libre ; aucune donnée d'invité conservée ; une seule instance serv
   ne se lance, que dans une matière débloquée pour **chacun** (`defiAccess` : 5 notions médaillées,
   bronze ou mieux, toutes classes, chapitres jouables par sa famille, hors notions désactivées).
   Chacun tire ses questions parmi **ses** notions médaillées. Contrôle serveur au défi puis au
-  lancement ; refus `duel:locked` (« pas encore »), sans le compte de médailles de l'adversaire.
-  Aucune médaille n'est gagnée en Duel. `duel:subjects` liste les matières débloquées pour les deux.
+  lancement. Un joueur ne doit pas pouvoir déduire ce que l'autre a débloqué : `duel:subjects` ne
+  liste que **ses propres** matières, et le refus `duel:locked` (« pas encore ») porte une phrase
+  unique, sans nom, sans compte de médailles ni motif. Aucune médaille n'est gagnée en Duel.
 - **Équité « questions de sa classe »** (Quiz TV) : l'hôte choisit une **matière** (parmi celles proposées à
   toutes les classes présentes). Chaque joueur tire dans les chapitres de cette matière à
   `playedGrade(sa classe)`, limités aux chapitres que la **famille qui paie** peut jouer
@@ -61,6 +62,11 @@ discussion libre ; aucune donnée d'invité conservée ; une seule instance serv
   parental), en ligne et libre ; invitation, acceptation, refus, comme l'arène. Pas de code de salle.
   5 s minimum entre deux invitations d'un même joueur. Le lien est revérifié à chaque événement
   (réponse, revanche, reconnexion, retrait) : s'il n'existe plus, le duel est effacé, bilan compris.
+- Une invitation (Duel en direct ou Arène) ne couvre **jamais** une partie en cours : l'appareil de
+  l'invité la garde en attente et l'affiche à la fin si elle est encore valable ; expirée, elle
+  suit le refus neutre habituel, sans rien dire de son activité. « En partie » : signal de
+  `useBackGuard`, sinon adresse `/partie/…`, ou arène en cours (`useInGame`). Le rappel « duel
+  commencé » suit la même règle.
 - Questions **simultanées et indépendantes** : chaque joueur a sa file, une question chassant
   l'autre. Bonne réponse : tir immédiat (plus rapide = plus de tirs). Mauvaise réponse ou temps
   écoulé : tir dévié, sans perte de vie, et 2,5 s avant la question suivante. Tir juste et rapide

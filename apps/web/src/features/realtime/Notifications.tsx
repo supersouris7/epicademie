@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useNavigate } from 'react-router';
 import { useRealtime, type Notice } from './store.ts';
+import { useInGame } from './useInGame.ts';
 import { useSession } from '../../shared/lib/session.ts';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
@@ -9,9 +10,14 @@ import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 /** Les contenus pédagogiques ne sont téléchargés qu'à la première invitation. */
 const ChapterTitle = lazy(() => import('./ChapterTitle.tsx'));
 
-/** Notifications en haut de l'écran : messages des autres joueurs et invitations à l'arène. */
+/**
+ * Notifications en haut de l'écran : messages des autres joueurs et invitations à l'arène. Pendant
+ * une partie, les invitations attendent la fin (celles retirées entre-temps ne s'affichent pas).
+ */
 export function Notifications() {
-  const notices = useRealtime((s) => s.notices);
+  const all = useRealtime((s) => s.notices);
+  const inGame = useInGame();
+  const notices = inGame ? all.filter((n) => n.kind !== 'invite') : all;
   return (
     <div className="pointer-events-none fixed inset-x-0 top-2 z-[60] mx-auto flex max-w-md flex-col gap-2 px-3">
       <AnimatePresence>

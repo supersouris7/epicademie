@@ -6,6 +6,7 @@ import { chaptersOf } from '@epicademie/content';
 import { DEFI_MIN_MEDALS } from '@epicademie/engine';
 import {
   DUEL_INVITE_COOLDOWN_MS,
+  DUEL_LOCKED_MESSAGE,
   type ArenaInvite,
   type DuelInvite,
   type DuelLocked,
@@ -99,9 +100,11 @@ describe('duel en temps réel', () => {
 
     // Seule Nina a débloqué les maths : refus dans les deux sens.
     await earnMedals(nina.id, '6e');
-    expect(await refusal(a, sam)).toMatchObject({ to: sam.id, missing: 0 });
-    expect(await refusal(b, nina)).toMatchObject({ to: nina.id, missing: DEFI_MIN_MEDALS });
-    expect((await subjects()).subjects).toEqual([]);
+    const neutral = { subject: 'maths', message: DUEL_LOCKED_MESSAGE };
+    expect(await refusal(a, sam)).toEqual({ to: sam.id, ...neutral });
+    expect(await refusal(b, nina)).toEqual({ to: nina.id, ...neutral });
+    // Chacun ne voit que ses matières : Nina les maths, même si Sam ne les a pas.
+    expect((await subjects()).subjects).toEqual(['maths']);
     expect(invites).toEqual([]);
 
     // Les deux ont débloqué : l'invitation part, et l'accepter lance la partie.
@@ -135,7 +138,7 @@ describe('duel en temps réel', () => {
     // Sans médaille, le défi est refusé « pas encore » et Tom n'est pas sollicité.
     const refused = once<DuelLocked>(a, 'duel:locked');
     a.emit('duel:challenge', { to: tom.id, subject: 'maths' });
-    expect(await refused).toMatchObject({ to: tom.id, missing: DEFI_MIN_MEDALS });
+    expect(await refused).toEqual({ to: tom.id, subject: 'maths', message: DUEL_LOCKED_MESSAGE });
     const mySkills = await earnMedals(lea.id, '6e');
     const theirSkills = await earnMedals(tom.id, '5e');
     const before = await snapshot();

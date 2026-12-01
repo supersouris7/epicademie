@@ -7,7 +7,8 @@ import { SUBJECT_IDS, type SubjectId } from './subjects.ts';
 /**
  * Contrats du Duel à distance (docs/adr/0040-duel-et-quiz-tv.md) : deux joueurs liés répondent en
  * même temps, chacun à des questions de ses notions médaillées ; une bonne réponse tire sur
- * l'adversaire. La matière doit être débloquée pour les deux (docs/adr/0048-defis-verrouilles.md).
+ * l'adversaire. La matière doit être débloquée pour les deux (docs/adr/0048-defis-verrouilles.md),
+ * sans qu'un joueur apprenne ce que l'autre a débloqué.
  * Aucune logique ici : types, schémas des messages entrants et paramètres. Délai de reconnexion :
  * `MATCH_GRACE_MS`.
  */
@@ -62,14 +63,18 @@ export interface DuelShot {
   readonly critical: boolean;
 }
 
-/** Duel pas encore possible dans une matière, vu par le joueur qui reçoit le message. */
+/**
+ * Phrase unique d'un duel pas encore possible : elle ne nomme personne et ne dit pas qui n'a pas
+ * débloqué la matière.
+ */
+export const DUEL_LOCKED_MESSAGE = 'Ce duel n’est pas encore possible dans cette matière. Choisis-en une autre !';
+
+/** Duel pas encore possible dans une matière (même contenu quel que soit le motif). */
 export interface DuelLocked {
   /** L'autre joueur du duel demandé. */
   readonly to: string;
   readonly subject: SubjectId;
-  /** Médailles qu'il te reste à gagner dans la matière ; 0 : c'est l'autre qui n'y est pas encore. */
-  readonly missing: number;
-  /** Phrase à afficher (ton « pas encore »). */
+  /** Phrase à afficher (`DUEL_LOCKED_MESSAGE`). */
   readonly message: string;
 }
 
@@ -113,7 +118,7 @@ export interface DuelInvite {
 
 // ——— Messages client → serveur (validés) ———
 
-/** Matières débloquées pour moi et pour ce joueur ? (réponse : `duel:subjects`) */
+/** Mes matières débloquées, pour défier ce joueur lié (réponse : `duel:subjects`). */
 export const DuelSubjectsRequestSchema = z.object({ to: z.uuid() });
 export type DuelSubjectsRequest = z.infer<typeof DuelSubjectsRequestSchema>;
 export const DuelChallengeSchema = z.object({ to: z.uuid(), subject: z.enum(SUBJECT_IDS) });
@@ -137,7 +142,7 @@ export interface DuelServerEvents {
   duel: (view: DuelView) => void;
   'duel:invite': (invite: DuelInvite) => void;
   'duel:subjects': (msg: { readonly to: string; readonly subjects: readonly SubjectId[] }) => void;
-  /** Défi ou acceptation refusés : la matière n'est pas encore débloquée pour les deux. */
+  /** Défi, acceptation ou revanche refusés : la matière n'est pas encore débloquée pour les deux. */
   'duel:locked': (msg: DuelLocked) => void;
   /** Duel effacé (invitation refusée ou expirée, départ). */
   'duel:closed': (duelId: string) => void;
