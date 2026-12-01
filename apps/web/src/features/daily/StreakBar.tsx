@@ -10,7 +10,10 @@ const STEPS = Array.from({ length: STREAK_CYCLE }, (_, i) => i + 1);
 const CHEST_SIZE = '2.25rem';
 /** Place où se pose la flamme de l'animation d'ouverture. */
 const TARGET_SIZE = '2.75rem';
-/** Trait : au milieu de la rangée des pastilles, du centre de la première à celui de la dernière. */
+/**
+ * Trait : au milieu de la rangée des pastilles, du centre de la première à celui de la dernière.
+ * Épaisseurs en `rem` (1 px d'un téléphone = 1/16 rem) : bordure 20, gris 12 ; pastille bordure 30, gris 22.
+ */
 const TRACK = 'absolute top-1/2 left-4 -translate-y-1/2';
 const CENTER = 'pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2';
 
@@ -39,12 +42,17 @@ function Chest({ chest: { days, granted } }: { readonly chest: StreakChestState 
   );
 }
 
-/** Pastille d'un jour pas encore atteint (les jours atteints sont dans le feu). */
-function Pill() {
+/** Pastille d'un jour : bordure noire et disque gris ; le feu brûle dans le disque des jours atteints. */
+function Pill({ reached }: { readonly reached: boolean }) {
   return (
     <>
-      <span aria-hidden className="bg-outline absolute h-6 w-6 rounded-full" />
-      <span aria-hidden data-testid="fire-pill" className="bg-locked-text z-20 block h-4.5 w-4.5 rounded-full" />
+      <span aria-hidden className="bg-outline absolute h-[1.875rem] w-[1.875rem] rounded-full" />
+      <span
+        aria-hidden
+        data-testid="fire-pill"
+        data-reached={reached}
+        className="bg-locked-text z-20 block h-[1.375rem] w-[1.375rem] rounded-full"
+      />
     </>
   );
 }
@@ -59,8 +67,7 @@ function Step({ rank, position, chest }: { rank: number; position: number; chest
       aria-label={`${daysLabel(rank)} : ${reached ? 'atteint' : 'pas encore'}${prize}`}
       className="relative flex h-13 w-8 items-center justify-center"
     >
-      {/* Le coffre remplace la pastille ; le feu, celles des jours atteints. */}
-      {!reached && !chest && <Pill />}
+      <Pill reached={reached} />
       {target && <span data-flame-target className={CENTER} style={{ width: TARGET_SIZE, height: TARGET_SIZE }} />}
       {chest && <Chest chest={chest} />}
     </li>
@@ -68,29 +75,21 @@ function Step({ rank, position, chest }: { rank: number; position: number; chest
 }
 
 /**
- * Série de feu en barre de progression : un trait fin et sept pastilles, une par jour joué d'affilée.
- * Un feu continu brûle le long de la partie parcourue et cache les pastilles atteintes. Les coffres
- * sont posés sur la 4e et la 7e. Téléphone tenu droit : aucun texte. Une série interrompue n'est
- * jamais annoncée.
+ * Série de feu en barre de progression : un trait et sept pastilles, une par jour joué d'affilée.
+ * Un feu continu brûle dans le gris de la partie parcourue (trait et pastilles atteintes), sans toucher la
+ * bordure noire. Les coffres sont posés sur la 4e et la 7e. Téléphone tenu droit : aucun texte. Une série
+ * interrompue n'est jamais annoncée.
  */
 export function StreakBar({ streak: { days, chests } }: { readonly streak: Streak }) {
   const position = cyclePosition(days);
   const count = `${daysLabel(days)} d’affilée`;
   return (
-    // Marge haute : la place des flammes.
-    <div className="pt-10">
-      {/* Contour noir (z-0), traits (z-10), pastilles et feu (z-20), coffres (z-30). */}
+    // Marge haute : juste la place des cendres.
+    <div className="pt-3">
+      {/* Contour noir (z-0), gris (z-10), pastilles et feu (z-20), coffres (z-30). */}
       <div className="relative">
-        <span aria-hidden className={`${TRACK} bg-outline right-4 h-3 rounded-full`} />
-        <span aria-hidden className={`${TRACK} bg-locked-text right-4 z-10 h-1.5`} />
-        {position > 1 && (
-          <span
-            aria-hidden
-            data-testid="fire-fill"
-            className={`${TRACK} bg-gold z-10 h-1.5`}
-            style={{ width: `calc((100% - 2rem) * ${position - 1} / ${STREAK_CYCLE - 1})` }}
-          />
-        )}
+        <span aria-hidden className={`${TRACK} bg-outline right-4 h-5 rounded-full`} />
+        <span aria-hidden className={`${TRACK} bg-locked-text right-4 z-10 h-3`} />
         <ol aria-label={`Ma série : ${count}`} className="flex justify-between">
           {STEPS.map((rank) => (
             <Step key={rank} rank={rank} position={position} chest={chests.find((c) => c.days === rank)} />

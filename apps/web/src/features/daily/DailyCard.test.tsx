@@ -16,14 +16,14 @@ const line = (region: HTMLElement) => within(region).getByRole('list', { name: /
 const steps = (region: HTMLElement) => within(line(region)).getAllByRole('listitem');
 const missions = (region: HTMLElement) => within(region).getByRole('list', { name: 'Missions' });
 const streakDay = (days: number) => makeDaily('2026-12-12', { streak: makeStreak(days) });
-/** Ce que porte chaque pastille : C coffre fermé, O coffre ouvert, . pastille nue, ~ rien (dans le feu). */
+/** Ce que porte chaque pastille : C coffre fermé, O coffre ouvert, . pastille grise, ~ pastille atteinte (le feu brûle dedans). */
 const drawn = (region: HTMLElement) =>
   steps(region)
     .map((step) => {
       const chest = within(step).queryByTestId('streak-chest');
       const pill = within(step).queryByTestId('fire-pill');
       if (chest) return chest.dataset.granted === 'true' ? 'O' : 'C';
-      return pill ? '.' : '~';
+      return pill?.dataset.reached === 'true' ? '~' : '.';
     })
     .join(' ');
 
@@ -41,7 +41,8 @@ describe('accueil : carte du jour', () => {
     expect(line(region)).toHaveTextContent(/^$/);
     expect(region).toHaveTextContent('Ma série0 jour d’affilée');
     expect(drawn(region)).toBe('. . . C . . C');
-    expect(within(line(region)).queryByTestId('fire-fill')).toBeNull();
+    // Plus de trait doré : le feu seul remplit.
+    expect(within(region).queryByTestId('fire-fill')).toBeNull();
     expect(within(region).queryByTestId('fire-trail')).toBeNull();
     expect(within(region).queryByRole('button')).not.toBeInTheDocument();
     expect(within(region).queryByRole('list', { name: 'Missions' })).not.toBeInTheDocument();
@@ -63,27 +64,26 @@ describe('accueil : carte du jour', () => {
   });
 
   it.each([
-    [1, 1, '~ . . C . . C', null],
-    [3, 3, '~ ~ ~ C . . C', 'calc(33.3333% - 0.666667rem)'],
-    [4, 4, '~ ~ ~ O . . C', 'calc(50% - 1rem)'],
-    [7, 7, '~ ~ ~ O ~ ~ O', 'calc(100% - 2rem)'],
+    [1, 1, '~ . . C . . C'],
+    [3, 3, '~ ~ ~ C . . C'],
+    [4, 4, '~ ~ ~ O . . C'],
+    [7, 7, '~ ~ ~ O ~ ~ O'],
     // Nouveau cycle : le 8e jour revient à la première pastille, les deux coffres sont à regagner.
-    [8, 1, '~ . . C . . C', null],
-  ])(
-    '%i jours d’affilée : feu sur la partie parcourue, coffres à leur place',
-    async (days, burning, expected, width) => {
-      renderApp('/hub', { daily: streakDay(days) });
-      const region = await fire();
-      expect(drawn(region)).toBe(expected);
-      expect(within(region).getByTestId('fire-trail')).toHaveAttribute('data-days', String(burning));
-      // La flamme n'est plus sur la barre : seul le feu y brûle.
-      expect(within(region).queryByTestId('flame')).toBeNull();
-      expect(region).toHaveTextContent(`${days} ${days > 1 ? 'jours' : 'jour'} d’affilée`);
-      const fill = within(region).queryByTestId('fire-fill');
-      if (width === null) expect(fill).toBeNull();
-      else expect(fill!.style.width).toBe(width);
-    },
-  );
+    [8, 1, '~ . . C . . C'],
+  ])('%i jours d’affilée : feu sur la partie parcourue, coffres à leur place', async (days, burning, expected) => {
+    renderApp('/hub', { daily: streakDay(days) });
+    const region = await fire();
+    expect(drawn(region)).toBe(expected);
+    expect(within(region).getByTestId('fire-trail')).toHaveAttribute('data-days', String(burning));
+    // La flamme n'est plus sur la barre : seul le feu y brûle.
+    expect(within(region).queryByTestId('flame')).toBeNull();
+    expect(region).toHaveTextContent(`${days} ${days > 1 ? 'jours' : 'jour'} d’affilée`);
+    // Toutes les pastilles gardent leur bordure et leur disque (coffres au-dessus) ; le feu brûle dans les atteintes.
+    const pills = within(line(region)).getAllByTestId('fire-pill');
+    expect(pills).toHaveLength(7);
+    expect(pills.filter((pill) => pill.dataset.reached === 'true')).toHaveLength(burning);
+    expect(within(region).queryByTestId('fire-fill')).toBeNull();
+  });
 
   it('coffres : image ouverte une fois atteints, fermée avant', async () => {
     renderApp('/hub', { daily: streakDay(5) });

@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import type { Chest, Daily } from '../packages/shared/src/index.ts';
-import { capture, expectSmoothFire } from './fireChecks.ts';
+import { capture, captureFrame, expectSmoothFire } from './fireChecks.ts';
 import { createFirstProfile, loginFamily, PASSWORD, signOut, signupFamily } from './family.ts';
 
 /** Crée le 1er profil depuis l'écran de création qui suit l'inscription. */
@@ -476,7 +476,7 @@ async function readDaily(page: Page): Promise<Daily> {
   return (await (await page.request.get(`/api/v1/profiles/${profiles[0]?.id}/daily`)).json()) as Daily;
 }
 
-test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office', async ({ page }, testInfo) => {
+test('Accueil : série de feu à 0, 3, 4, 5 et 7 jours ; coffre montré d’office', async ({ page }, testInfo) => {
   // Le plus étroit des téléphones visés.
   if (testInfo.project.name === 'smartphone') await page.setViewportSize({ width: 360, height: 780 });
   await signupFamily(page);
@@ -495,7 +495,7 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
     const chests = ([4, 7] as const).map((rank) => ({ days: rank, granted: days >= rank }));
     return route.fulfill({ json: { ...real, streak: { days, chests } } satisfies Daily });
   });
-  for (const count of [0, 3, 4, 7]) {
+  for (const count of [0, 3, 4, 5, 7]) {
     days = count;
     await page.reload();
     const label = `${count} ${count > 1 ? 'jours' : 'jour'} d’affilée`;
@@ -506,6 +506,7 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
       body: await page.screenshot({ animations: 'disabled' }),
       contentType: 'image/png',
     });
+    if (count >= 5) await captureFrame(fireFrame(page), testInfo, `ma-serie-${count}-jours`);
   }
 
   const won = { rarity: 'legendaire', medal: 'or', from: 'Ma série', items: { indice: 1 }, coins: 40 };
@@ -541,14 +542,14 @@ async function expectStreakBar(page: Page): Promise<void> {
       return {
         inner: root.querySelector('h2')!.getBoundingClientRect().width,
         list: list.getBoundingClientRect().width,
-        // Diamètre d'une pastille, contour compris (1,5 rem).
-        pill: 1.5 * parseFloat(getComputedStyle(document.documentElement).fontSize),
+        // Diamètre d'une pastille, contour compris (1,875 rem).
+        pill: 1.875 * parseFloat(getComputedStyle(document.documentElement).fontSize),
         lines: [...list.parentElement!.querySelectorAll(':scope > span')].map((e) => box(e).y),
         trail: trail && { ...box(trail), days: Number(trail.getAttribute('data-days')) },
         steps: [...list.children].map((step) => ({
           ...box(step),
           reached: !step.getAttribute('aria-label')!.includes('pas encore'),
-          bare: step.querySelector('[data-testid="fire-pill"]') !== null,
+          pills: step.querySelectorAll('[data-testid="fire-pill"]').length,
           targets: [...step.querySelectorAll('[data-flame-target]')].map(box),
           chests: [...step.querySelectorAll('[data-testid="streak-chest"]')].map(box),
         })),
@@ -571,17 +572,17 @@ async function expectStreakBar(page: Page): Promise<void> {
         expect(Math.min(chest.width, chest.height)).toBeGreaterThanOrEqual(boxes.pill);
       }
     }
-    // Les jours atteints sont dans le feu : leur pastille n'est pas dessinée, ni celles des coffres.
-    expect(boxes.steps.map((s) => s.bare)).toEqual(boxes.steps.map((s, i) => !s.reached && i !== 3 && i !== 6));
+    // Toutes les pastilles gardent leur bordure et leur disque ; le feu brûle dedans, les coffres sont au-dessus.
+    expect(boxes.steps.map((s) => s.pills)).toEqual(Array(7).fill(1));
     const reached = boxes.steps.filter((s) => s.reached);
     expect(boxes.trail?.days ?? 0).toBe(reached.length);
-    // Le feu descend sous les pastilles atteintes et les déborde des deux côtés.
+    // Le canvas du feu couvre les pastilles atteintes, avec la place des cendres au-dessus.
     if (boxes.trail) {
       const { x, y, width, height } = boxes.trail;
       expect(x - width / 2).toBeLessThanOrEqual(reached[0]!.x - boxes.pill / 2);
       expect(x + width / 2).toBeGreaterThanOrEqual(reached.at(-1)!.x + boxes.pill / 2);
       expect(y + height / 2).toBeGreaterThanOrEqual(reached[0]!.y + boxes.pill / 2);
-      // Flammes basses (décision client) : elles dépassent seulement le haut des pastilles.
+      // Seules les cendres montent au-dessus des pastilles.
       expect(y - height / 2).toBeLessThan(reached[0]!.y - boxes.pill / 2);
     }
   }).toPass();

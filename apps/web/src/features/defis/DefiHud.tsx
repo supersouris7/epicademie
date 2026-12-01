@@ -61,7 +61,7 @@ export function DefiHud(p: DefiHudProps) {
           {HERO_NAMES[p.hero]}
         </span>
         <div className={`relative flex flex-col sm:flex-row sm:items-baseline sm:gap-x-3 ${halo}`}>
-          <BarFire level={fire} open style={{ left: '-0.25rem', right: '-0.25rem', bottom: '-0.25rem' }} />
+          <BarFire level={fire} style={{ left: '-0.25rem', right: '-0.25rem', bottom: '-0.25rem' }} />
           <span
             className="font-display relative text-xl leading-none tabular-nums sm:text-3xl"
             aria-label={`${p.totalPoints} points`}
