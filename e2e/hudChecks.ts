@@ -37,6 +37,13 @@ export async function expectSceneUnderHud(page: Page): Promise<void> {
   await expect(page.locator('[data-quips]')).toHaveCount(0);
 }
 
+/** Dernière vie : portraits en alerte rouge dans le HUD, sans symbole sur les vies. */
+export async function expectLastLife(page: Page, portraits: number): Promise<void> {
+  await expect(page.locator('[data-danger-halo]')).toHaveCount(portraits);
+  await expect(page.locator('[data-danger-halo]').first()).toBeInViewport();
+  await expect(page.locator('[data-hud] [data-alert-symbol]')).toHaveCount(0);
+}
+
 /** L'énoncé entier à l'écran, sans rien par-dessus. */
 export const hiddenStatement = (page: Page) =>
   page.locator('main h1').evaluate((title) => {

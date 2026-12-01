@@ -3,7 +3,7 @@ import { HERO_NAMES, type HeroId } from '@epicademie/shared';
 import { characterSrc, type HeroExpression } from '../../design/assets.ts';
 import { mustFlip } from '../../design/orientation.ts';
 import { HeroFace } from './HeroFace.tsx';
-import { HUD_FRAME, HudBar as LifeBar, HudPortrait as Portrait } from '../ui/game/Hud.tsx';
+import { HUD_FRAME, HudBar as LifeBar, HudPortrait as Portrait, LastLifeAnnouncer } from '../ui/game/Hud.tsx';
 
 interface BattleBarProps {
   readonly hero: HeroId;
@@ -35,6 +35,7 @@ export function BattleBar(p: BattleBarProps) {
   const reduce = useReducedMotion();
   const enemySrc = characterSrc(p.enemyImage);
   const onBoss = p.bossLives !== null;
+  const lastLife = p.hearts === 1;
   const enemyValue = p.bossLives ?? p.mobsLeft;
   const enemyMax = onBoss ? p.bossMax : p.mobsMax;
   const shake = (key: number, dir: 1 | -1) => (key && !reduce ? { x: [0, 8 * dir, -8 * dir, 4 * dir, 0] } : undefined);
@@ -44,13 +45,14 @@ export function BattleBar(p: BattleBarProps) {
       aria-label="Combat"
     >
       {/* Héros : portrait (tremble quand il est touché), nom, barre de vie, bouclier. */}
+      <LastLifeAnnouncer danger={lastLife} />
       <motion.div
         key={`hero-${p.riposte}`}
         animate={shake(p.riposte, -1)}
         transition={{ delay: 0.4, duration: 0.4 }}
         className="relative shrink-0"
       >
-        <Portrait side="left">
+        <Portrait side="left" danger={lastLife}>
           <HeroFace hero={p.hero} expression={p.face} size={52} />
         </Portrait>
         {p.shield && (
