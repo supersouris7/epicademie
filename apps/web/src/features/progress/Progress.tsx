@@ -23,7 +23,8 @@ import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { ITEM_ICONS } from '../../design/items.ts';
 import { RELICS } from '../../design/relics.ts';
-import { Cup, PendingRewards, PlayerTitles, playerTitles, useMasteryRewards, useSkills } from '../training/index.ts';
+import { PendingRewards, useMasteryRewards, useSkills } from '../training/index.ts';
+import { TitleHeader } from './TitleHeader.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { GradeTabs } from '../../shared/ui/GradeTabs.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
@@ -91,7 +92,7 @@ function subjectTotals(subject: SubjectId, grade: Grade | undefined, states: Rea
 export function Progress({ profile }: { readonly profile: Profile }) {
   const navigate = useNavigate();
   const { data } = useSkills(profile.id);
-  const { data: rewards = [] } = useMasteryRewards(profile.id);
+  const { data: rewards } = useMasteryRewards(profile.id);
   const relicOf = useRelicProgress(profile);
   const states = new Map((data ?? []).map((s) => [s.skillId, s]));
   const grade = playedGrade(profile.grade);
@@ -102,7 +103,7 @@ export function Progress({ profile }: { readonly profile: Profile }) {
   return (
     <PageShell title="Mes progrès" nav={profile}>
       <PendingRewards profileId={profile.id} />
-      <PlayerTitles profile={profile} titles={playerTitles(rewards)} />
+      {rewards && <TitleHeader profile={profile} rewards={rewards} />}
       <section className="cartoon bg-surface flex flex-wrap items-center gap-4 p-4">
         <Questy mood={medaled > 0 ? 'proud' : 'happy'} size={90} />
         <p className="font-display min-w-0 flex-1 text-2xl tracking-wide">
@@ -143,7 +144,7 @@ export function Progress({ profile }: { readonly profile: Profile }) {
         onClick={() => void navigate('/progres/trophees')}
         className="cartoon cartoon-press bg-surface flex w-full items-center gap-3 p-3 text-left"
       >
-        <Cup tier="or" size={48} />
+        <MedalBadge medal="or" size={48} label="" />
         <span className="font-display flex-1 text-xl tracking-wide">Trophées, badges et inventaire</span>
         <span aria-hidden className="font-display text-2xl">
           ›

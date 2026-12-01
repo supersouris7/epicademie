@@ -20,6 +20,20 @@ export const MasteryRewardSchema = z.object({
 });
 export type MasteryReward = z.infer<typeof MasteryRewardSchema>;
 
+/** Un titre gagné, désigné par sa cible (classe ou matière d'une classe) et son palier. */
+export const TitlePickSchema = MasteryRewardSchema.pick({ target: true, tier: true });
+export type TitlePick = z.infer<typeof TitlePickSchema>;
+
+/**
+ * Titres portés par un profil (docs/adr/0055) : la ceinture est un titre de classe (null : ceinture
+ * de base), l'insigne un titre de matière (null : emplacement vide).
+ */
+export const TitleChoiceSchema = z.object({
+  belt: TitlePickSchema.nullable(),
+  insignia: TitlePickSchema.nullable(),
+});
+export type TitleChoice = z.infer<typeof TitleChoiceSchema>;
+
 /** Paliers pas encore montrés au joueur, avec leurs coffres (dans l'ordre d'ouverture). */
 export const MasteryClaimSchema = z.object({
   rewards: z.array(MasteryRewardSchema).readonly(),

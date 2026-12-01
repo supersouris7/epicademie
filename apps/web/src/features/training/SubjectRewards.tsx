@@ -7,6 +7,7 @@ import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
 import { chestIcon } from '../../design/items.ts';
 import { earnedTier, tierProgress, titleOf } from './mastery.ts';
 import { PathStep, RewardStep } from './MasteryViews.tsx';
+import { Insignia } from './TitleArt.tsx';
 
 /** Bas du chemin des chapitres : grand coffre et titre de la matière (le palier de la matière reste calculé). */
 export function SubjectRewards({
@@ -38,7 +39,13 @@ export function SubjectRewards({
       </PathStep>
       <PathStep last>
         <RewardStep
-          icon={<MedalBadge medal={trophy ?? 'aucune'} size={64} label="" />}
+          icon={
+            trophy ? (
+              <Insignia reward={{ kind: 'matiere', target, tier: trophy }} size={64} />
+            ) : (
+              <MedalBadge medal="aucune" size={64} label="" />
+            )
+          }
           title={trophy ? titleOf(trophy, target) : 'Titre de la matière'}
           detail={trophy ? 'Ton titre' : 'Pas encore gagné'}
         />

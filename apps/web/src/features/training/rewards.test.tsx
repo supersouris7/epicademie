@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SessionSummary } from '@epicademie/shared';
 import { Results } from './TrainingResults.tsx';
 import { cupsIn } from '../../testing/cups.ts';
+import { medalsIn } from '../../testing/medals.ts';
 
 const summary = (bestBefore: number, bestAfter: number): SessionSummary => ({
   regular: { answered: 5, correct: 5 },
@@ -64,7 +65,7 @@ describe('fin de partie : coffres seulement quand un palier est atteint', () => 
     expect(screen.queryByText('pièces')).not.toBeInTheDocument();
   });
 
-  it('paliers franchis d’un coup : les coffres s’ouvrent à la suite, puis la coupe est annoncée', async () => {
+  it('paliers franchis d’un coup : les coffres s’ouvrent à la suite, puis la médaille du chapitre est annoncée', async () => {
     const user = userEvent.setup();
     const chest = (medal: 'bronze' | 'argent', coins: number) =>
       ({ rarity: 'commun', medal, from: 'Calcul mental', items: {}, coins, rubies: 0, hero: null }) as const;
@@ -88,10 +89,11 @@ describe('fin de partie : coffres seulement quand un palier est atteint', () => 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Coffre de bronze' })).toBeInTheDocument();
     expect(screen.getByText('+30 pièces')).toBeInTheDocument();
-    const news = screen.getByRole('list', { name: 'Coupes et trophées gagnés' });
-    expect(news).toHaveTextContent('Coupe d’argent : Calcul mental');
-    expect(news).not.toHaveTextContent('Coupe de bronze');
-    expect(cupsIn(news)).toEqual(['argent']);
+    const news = screen.getByRole('list', { name: 'Médailles et titres gagnés' });
+    expect(news).toHaveTextContent('Médaille d’argent : Calcul mental');
+    expect(news).not.toHaveTextContent('Médaille de bronze');
+    expect(medalsIn(news)).toEqual(['argent']);
+    expect(cupsIn(document.body)).toEqual([]);
   });
 });
 

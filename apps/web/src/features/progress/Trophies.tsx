@@ -6,20 +6,12 @@ import { request } from '../../shared/api/client.ts';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { BadgeList } from '../../shared/ui/game/BadgeList.tsx';
 import { BOSS_MEDAL_ICONS } from '../../design/bosses.ts';
-import {
-  bestRewards,
-  Cup,
-  cupName,
-  earnedTier,
-  targetName,
-  titleOf,
-  trophyName,
-  useMasteryRewards,
-} from '../training/index.ts';
+import { bestRewards, earnedTier, medalName, TitleIcon, titleOf, useMasteryRewards } from '../training/index.ts';
+import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 
 /**
  * Trophées et badges du joueur (dans « Mes progrès ») : boss vaincus avec leur meilleure
- * médaille, coupes de chapitre, trophées de matière, puis les badges.
+ * médaille, médailles de chapitre, titres de matière, puis les badges.
  */
 export function TrophiesSection({
   profileId,
@@ -54,16 +46,16 @@ export function TrophiesSection({
           ))}
         </ul>
       )}
-      <ChapterCups profileId={profileId} grade={grade} />
-      <SubjectTrophies profileId={profileId} />
+      <ChapterMedals profileId={profileId} grade={grade} />
+      <SubjectTitles profileId={profileId} />
       <PastExams profileId={profileId} />
       <BadgesBlock profileId={profileId} />
     </section>
   );
 }
 
-/** Coupes de chapitre de la classe jouée, grisées tant qu'aucune n'est gagnée. */
-function ChapterCups({ profileId, grade }: { readonly profileId: string; readonly grade: Grade }) {
+/** Médailles de chapitre de la classe jouée, vides tant qu'elles ne sont pas gagnées. */
+function ChapterMedals({ profileId, grade }: { readonly profileId: string; readonly grade: Grade }) {
   const { data: rewards = [] } = useMasteryRewards(profileId);
   const won = bestRewards(rewards, 'chapitre');
   const ids = new Set([
@@ -75,19 +67,19 @@ function ChapterCups({ profileId, grade }: { readonly profileId: string; readonl
   return (
     <>
       <h3 className="font-display text-xl tracking-wide">
-        Coupes de chapitre ({won.length}/{chapters.length})
+        Médailles de chapitre ({won.length}/{chapters.length})
       </h3>
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-label="Coupes de chapitre">
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-label="Médailles de chapitre">
         {chapters.map((c) => {
           const tier = earnedTier(rewards, 'chapitre', c.id);
-          const state = tier ? cupName(tier) : 'Pas encore gagnée';
+          const state = tier ? medalName(tier) : 'Pas encore gagnée';
           return (
             <li
               key={c.id}
               className={`bg-surface-2 flex items-center gap-2 rounded-2xl p-2 ${tier ? '' : 'opacity-70'}`}
               aria-label={`${c.title} : ${state}`}
             >
-              <Cup tier={tier} size={40} />
+              <MedalBadge medal={tier ?? 'aucune'} size={40} label="" />
               <span className="min-w-0 flex-1 font-bold">{c.title}</span>
               <span className="text-muted text-sm font-bold">{state}</span>
             </li>
@@ -98,28 +90,23 @@ function ChapterCups({ profileId, grade }: { readonly profileId: string; readonl
   );
 }
 
-/** Trophées de matière gagnés, avec leur titre. */
-function SubjectTrophies({ profileId }: { readonly profileId: string }) {
+/** Titres gagnés avec les matières (le plus haut palier de chacune). */
+function SubjectTitles({ profileId }: { readonly profileId: string }) {
   const { data: rewards = [] } = useMasteryRewards(profileId);
   const won = bestRewards(rewards, 'matiere');
   return (
     <>
-      <h3 className="font-display text-xl tracking-wide">Trophées de matière ({won.length})</h3>
+      <h3 className="font-display text-xl tracking-wide">Titres de matière ({won.length})</h3>
       {won.length === 0 ? (
         <p className="text-muted font-bold">
-          Gagne la coupe de tous les chapitres d’une matière pour son trophée et son titre !
+          Gagne la médaille de tous les chapitres d’une matière pour décrocher son titre !
         </p>
       ) : (
-        <ul className="grid gap-2 sm:grid-cols-2" aria-label="Trophées de matière">
+        <ul className="grid gap-2 sm:grid-cols-2" aria-label="Titres de matière">
           {won.map((r) => (
             <li key={r.target} className="bg-surface-2 flex items-center gap-2 rounded-2xl p-2">
-              <Cup tier={r.tier} size={48} />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-bold">
-                  {trophyName(r.tier)} : {targetName(r)}
-                </span>
-                <span className="text-muted text-sm font-bold">{titleOf(r.tier, r.target)}</span>
-              </span>
+              <TitleIcon reward={r} size={48} />
+              <span className="min-w-0 flex-1 font-bold">{titleOf(r.tier, r.target)}</span>
             </li>
           ))}
         </ul>
@@ -138,7 +125,7 @@ function PastExams({ profileId }: { readonly profileId: string }) {
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-label="Anciennes épreuves réussies">
         {data.map((t) => (
           <li key={t.chapterId} className="bg-surface-2 flex items-center gap-2 rounded-2xl p-2">
-            <Cup tier="or" size={40} />
+            <MedalBadge medal="or" size={40} label="" />
             <span className="min-w-0 flex-1 font-bold">{getChapter(t.chapterId)?.title ?? t.chapterId}</span>
           </li>
         ))}

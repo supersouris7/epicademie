@@ -122,6 +122,34 @@ describe('migrations', () => {
     }
   });
 
+  it('titres portés : depuis une base en 0043, profils intacts ; une ligne par profil ; retour arrière', async () => {
+    const dir = migrationsUpTo(44); // jusqu'à 0043
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('ffffffff-1111-4111-8111-ffffffffffff', 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 40)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      const insert = sql`insert into title_choices (profile_id, belt_target, belt_tier)
+        values ('ffffffff-1111-4111-8111-ffffffffffff', '5e', 'or')`;
+      await db.execute(insert);
+      await expect(db.execute(insert)).rejects.toThrow();
+      // Une cible sans palier est refusée.
+      await expect(db.execute(sql`update title_choices set insignia_target = 'maths:5e'`)).rejects.toThrow();
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0044_titres_portes.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(sql`select 1 from title_choices`)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('élève autonome : depuis une base en 0015, comptes existants intacts (famille non autonome)', async () => {
     const dir = migrationsUpTo(16); // jusqu'à 0015
     try {

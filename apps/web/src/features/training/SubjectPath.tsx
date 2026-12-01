@@ -15,18 +15,21 @@ import {
   type SubjectInfo,
 } from '@epicademie/shared';
 import { chestIcon } from '../../design/items.ts';
+import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
+import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { PathList, PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
-import { earnedTier, tierProgress, trophyName } from './mastery.ts';
-import { Cup, PendingRewards } from './MasteryViews.tsx';
+import { earnedTier, tierProgress } from './mastery.ts';
+import { PendingRewards } from './MasteryViews.tsx';
+import { TitleIcon } from './TitleArt.tsx';
 
 /**
- * Entraînement : les matières en parcours, chacune avec son trophée ; au bout, la récompense de la
- * classe (méga coffre et titre).
+ * Entraînement : les matières en parcours, chacune avec sa relique (colorée par les éclats du Mode
+ * Histoire) ; au bout, la récompense de la classe (méga coffre et titre).
  */
 export function SubjectPath({
   profile,
@@ -38,19 +41,19 @@ export function SubjectPath({
   const grade = playedGrade(profile.grade);
   const { data: skills } = useSkills(profile.id);
   const { data: rewards = [] } = useMasteryRewards(profile.id);
+  const relicOf = useRelicProgress(profile);
   const states = new Map((skills ?? []).map((k) => [k.skillId, k]));
   return (
     <>
       <PendingRewards profileId={profile.id} />
       <PathList label="Chemin des matières">
-        {SUBJECTS.map((s, i) => (
+        {SUBJECTS.map((s) => (
           <SubjectStep
             key={s.id}
             subject={s}
-            index={i}
             grade={grade}
             states={states}
-            rewards={rewards}
+            relic={s.available ? relicOf(s.id) : NO_RELIC}
             onPick={onPick}
           />
         ))}
@@ -60,26 +63,27 @@ export function SubjectPath({
   );
 }
 
-/** Une matière sur le chemin : notions acquises dans la classe et trophée gagné. */
+/** Matière à venir : aucun éclat à rassembler. */
+const NO_RELIC: RelicProgress = { won: 0, max: 0 };
+
+/** Une matière sur le chemin : sa relique et les notions acquises dans la classe. */
 function SubjectStep({
   subject: s,
   grade,
   states,
-  rewards,
+  relic,
   onPick,
 }: {
   readonly subject: SubjectInfo;
-  readonly index: number;
   readonly grade: Grade;
   readonly states: ReadonlyMap<string, SkillProgress>;
-  readonly rewards: readonly MasteryReward[];
+  readonly relic: RelicProgress;
   readonly onPick: (subject: SubjectId, name: string, available: boolean) => void;
 }) {
   const label = subjectLabel(s.id, grade);
   const ids = chaptersOf(s.id, grade).flatMap((c) => c.skills.map((k) => k.id));
-  // Pas de trophée à viser pour une matière à venir ou sans chapitre dans la classe.
-  const hasTrophy = s.available && ids.length > 0;
-  const trophy = earnedTier(rewards, 'matiere', subjectTarget(s.id, grade));
+  // Rien à suivre pour une matière à venir ou sans chapitre dans la classe.
+  const hasContent = s.available && ids.length > 0;
   return (
     <PathStep>
       <motion.div className="relative">
@@ -87,15 +91,15 @@ function SubjectStep({
           type="button"
           onClick={() => onPick(s.id, label, s.available)}
           aria-label={s.available ? label : `${s.name}, à venir`}
-          aria-describedby={hasTrophy ? `trophee-${s.id}` : undefined}
+          aria-describedby={hasContent ? `relique-${s.id}` : undefined}
           className={`cartoon bevel cartoon-press gloss relative flex w-full items-center gap-3 p-3 text-left hover:brightness-110 ${s.available ? '' : 'opacity-60 grayscale'}`}
           style={{ backgroundColor: `var(--subject-${s.color})` }}
         >
-          {/* La coupe (trophée de la matière) à la place de la relique, réservée au Mode Histoire. */}
-          <Cup tier={trophy} size={64} />
+          {/* La relique de la matière, comme dans le Mode Histoire : les boss vaincus la colorent. */}
+          <SubjectIcon subject={s.id} name={label} {...relic} size={64} />
           <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
             <span className="font-display text-toon text-2xl tracking-wide">{label}</span>
-            {hasTrophy && (
+            {hasContent && (
               <>
                 <ProgressBar
                   className="w-full"
@@ -105,8 +109,8 @@ function SubjectStep({
                   label={`Notions acquises en ${s.name}`}
                   size="sm"
                 />
-                <span id={`trophee-${s.id}`} className="sr-only">
-                  {trophy ? trophyName(trophy) : 'Trophée : pas encore'}
+                <span id={`relique-${s.id}`} className="sr-only">
+                  Éclats de la relique : {relic.won}/{relic.max}
                 </span>
               </>
             )}
@@ -118,7 +122,7 @@ function SubjectStep({
   );
 }
 
-/** Bas du chemin des matières : méga coffre du prochain palier, puis coupe et titre de la classe. */
+/** Bas du chemin des matières : méga coffre du prochain palier, puis emblème et titre de la classe. */
 function ClassRewards({ grade, rewards }: { readonly grade: Grade; readonly rewards: readonly MasteryReward[] }) {
   const trophies = SUBJECTS.filter((s) => s.available && chaptersOf(s.id, grade).length > 0).map((s) =>
     earnedTier(rewards, 'matiere', subjectTarget(s.id, grade)),
@@ -137,7 +141,12 @@ function ClassRewards({ grade, rewards }: { readonly grade: Grade; readonly rewa
       </PathStep>
       <PathStep last>
         <RewardStep
-          icon={<Cup tier={tier} />}
+          icon={
+            // Emblème du titre de classe ; en gris, celui du premier palier tant qu'aucun n'est gagné.
+            <span className={tier ? 'flex' : 'flex opacity-60 grayscale'} data-testid="class-emblem">
+              <TitleIcon reward={{ kind: 'classe', target: grade, tier: tier ?? 'bronze' }} size={64} />
+            </span>
+          }
           title={tier ? classTitle(tier, grade) : `Titre de la classe : ${gradeInfo(grade).name}`}
           detail={tier ? 'Ton titre' : `Prochain : ${classTitle('bronze', grade)}`}
         />

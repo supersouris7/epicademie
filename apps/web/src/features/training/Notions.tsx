@@ -13,10 +13,10 @@ import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
 import { chestIcon } from '../../design/items.ts';
 import { masteryOf } from '../../shared/lib/progress.ts';
 import { skillPath } from './path.ts';
-import { cupName, earnedTier, tierProgress } from './mastery.ts';
-import { Cup, PathStep, PendingRewards, RewardStep } from './MasteryViews.tsx';
+import { earnedTier, medalName, tierProgress } from './mastery.ts';
+import { PathStep, PendingRewards, RewardStep } from './MasteryViews.tsx';
 
-/** Entraînement : le chemin des notions d'un chapitre, jusqu'à son coffre et sa coupe. */
+/** Entraînement : le chemin des notions d'un chapitre, jusqu'à son coffre et sa médaille. */
 export function Notions({ profile }: { readonly profile: Profile }) {
   const { subject = '', chapterId = '' } = useParams();
   const navigate = useNavigate();
@@ -30,7 +30,7 @@ export function Notions({ profile }: { readonly profile: Profile }) {
     <PageShell title={chapter.title} hideTitle back={`/jouer/entrainement/${subject}?classe=${chapter.grade}`}>
       <PendingRewards profileId={profile.id} />
       <WhyLearn sens={chapterSens(chapter)} />
-      {/* Chemin de notions, chacune avec sa médaille ; au bout, le coffre puis la coupe du chapitre. */}
+      {/* Chemin de notions, chacune avec sa médaille ; au bout, le coffre puis la médaille du chapitre. */}
       <PathList label="Chemin des notions">
         {chapter.skills.map((s) => {
           const st = states.get(s.id);
@@ -66,7 +66,7 @@ export function Notions({ profile }: { readonly profile: Profile }) {
   );
 }
 
-/** Bas du chemin : prochain coffre du chapitre et sa progression, puis la coupe. */
+/** Bas du chemin : prochain coffre du chapitre et sa progression, puis la médaille. */
 function ChapterRewards({
   profileId,
   chapter,
@@ -79,10 +79,10 @@ function ChapterRewards({
   readonly disabled: ReadonlySet<string> | undefined;
 }) {
   const { data: rewards = [] } = useMasteryRewards(profileId);
-  const cup = earnedTier(rewards, 'chapitre', chapter.id);
+  const earned = earnedTier(rewards, 'chapitre', chapter.id);
   // Une notion en maintenance ne compte pas, comme sur le serveur.
   const skillIds = chapter.skills.map((s) => s.id).filter((id) => !disabled?.has(id));
-  const next = nextChapterTier({ id: chapter.id, skillIds }, (id) => states.get(id)?.best ?? 0, cup);
+  const next = nextChapterTier({ id: chapter.id, skillIds }, (id) => states.get(id)?.best ?? 0, earned);
   const rarity = ECONOMY.masteryChest.chapitre[next?.tier ?? 'diamant'].rarity;
   return (
     <>
@@ -95,9 +95,9 @@ function ChapterRewards({
       </PathStep>
       <PathStep last>
         <RewardStep
-          icon={<Cup tier={cup} />}
-          title={cup ? cupName(cup) : 'Coupe du chapitre'}
-          detail={cup ? undefined : 'Pas encore gagnée'}
+          icon={<MedalBadge medal={earned ?? 'aucune'} size={64} label="" />}
+          title={earned ? medalName(earned) : 'Médaille du chapitre'}
+          detail={earned ? 'Médaille du chapitre' : 'Pas encore gagnée'}
         />
       </PathStep>
     </>

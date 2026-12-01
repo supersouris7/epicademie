@@ -65,8 +65,15 @@ base). Les originaux des flammes précédentes sont conservés, plus utilisés.
 
 Coupes des paliers (planche du client, hors catalogue) : original détouré
 `assets-src/originals/rewards/cups/planche-coupes.png` (bronze, argent, or, diamant sur une ligne), découpé vers
-`public/assets/rewards/cups/<palier>.webp` par `pnpm --filter @epicademie/web assets:cups`. Le composant `Cup` les
-affiche partout (chemins, Mes progrès, annonces de gains) ; sans palier : la coupe de bronze en gris.
+`public/assets/rewards/cups/<palier>.webp` par `pnpm --filter @epicademie/web assets:cups`. **Plus affichées** dans
+l'application : un chapitre montre sa médaille (`MedalBadge`, comme dans le Mode Histoire), une matière sa relique
+colorée par les éclats (`SubjectIcon`, `useRelicProgress`), un titre son insigne ou son emblème de classe.
+
+Titres (planches du client, hors catalogue, déjà transparentes) : originaux
+`assets-src/originals/rewards/titles/` (`ceintures-emblemes-classe.png` : 5 ceintures puis 4 emblèmes de titre de
+classe ; `insignes-matieres.png` : 7 matières × 4 paliers), découpés vers `public/assets/rewards/titles/` par
+`pnpm --filter @epicademie/web assets:titles`. Les cinq ceintures partagent un cadre (`BELT_FRAME`,
+`design/titles.ts`) où l'emplacement rond, au centre, reçoit l'insigne.
 
 ## Règles de dessin
 
