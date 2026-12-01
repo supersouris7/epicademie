@@ -709,6 +709,25 @@ export const fireChests = pgTable(
 );
 
 /**
+ * Étapes du feu de la semaine attribuées (docs/adr/0052), une ligne par profil, semaine « famille »
+ * (désignée par son lundi) et étape (en jours joués) : la clé primaire garantit une seule
+ * attribution. `item` : objet bonus reçu. Supprimée avec le profil.
+ */
+export const fireSteps = pgTable(
+  'fire_steps',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    week: date('week', { mode: 'string' }).notNull(),
+    days: integer('days').notNull(),
+    item: text('item'),
+    grantedAt: timestamp('granted_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.week, t.days] })],
+);
+
+/**
  * Requêtes idempotentes (achats) : la même clé, rejouée par un double clic ou un réseau qui
  * renvoie la requête, rend la réponse déjà donnée au lieu de recommencer l'opération.
  */
@@ -732,6 +751,7 @@ export const ALL_TABLES = [
   'subscriptions',
   'daily_quests',
   'fire_chests',
+  'fire_steps',
   'duel_daily_rewards',
   'email_verifications',
   'evaluation_competences',

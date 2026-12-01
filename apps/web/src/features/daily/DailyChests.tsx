@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { ECONOMY } from '@epicademie/engine';
+import { ECONOMY, FIRE_GOAL } from '@epicademie/engine';
 import type { Daily } from '@epicademie/shared';
 import { ChestCascade, ChestReveal } from '../../shared/ui/game/ChestReveal.tsx';
 import { useFireChestCatchUp, useOpenDailyChest, useOpenFireChest } from './api.ts';
 import { ChestSlot, type ChestState } from './ChestSlot.tsx';
+import { StepSlot } from './StepSlot.tsx';
 import { WeekFire } from './WeekFire.tsx';
 
 const chestState = ({ ready, opened }: Daily['chest']): ChestState => {
@@ -11,26 +12,29 @@ const chestState = ({ ready, opened }: Daily['chest']): ChestState => {
   return ready ? 'ready' : 'closed';
 };
 
-/** Feu de la semaine et son coffre de flamme, à côté. */
+/** Feu de la semaine en ligne, et dessous ses trois étapes : pièces, coffre de flamme, objet bonus. */
 export function FireRow({ profileId, daily }: { readonly profileId: string; readonly daily: Daily }) {
   const open = useOpenFireChest(profileId);
-  // Coffres des semaines passées non ouverts : le serveur les ouvre, on les montre.
+  // Étapes atteintes et coffres des semaines passées : le serveur les attribue, on les montre.
   const { data: missed } = useFireChestCatchUp(profileId);
-  const { fire, fireChest } = daily;
+  const { fireChest, fireSteps, week, day } = daily;
+  const [coins, bonus] = fireSteps;
   return (
     <>
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <WeekFire fire={fire} />
+      <div className="flex flex-col gap-1">
+        <WeekFire week={week} today={day} />
+        <div className="grid grid-cols-3 items-end justify-items-center">
+          {coins && <StepSlot step={coins} />}
+          <ChestSlot
+            name="coffre de flamme"
+            rarity={ECONOMY.fireChest.rarity}
+            state={chestState(fireChest)}
+            progress={`${FIRE_GOAL} j`}
+            pending={open.isPending}
+            onOpen={() => open.mutate()}
+          />
+          {bonus && <StepSlot step={bonus} />}
         </div>
-        <ChestSlot
-          name="coffre de flamme"
-          rarity={ECONOMY.fireChest.rarity}
-          state={chestState(fireChest)}
-          progress={`${Math.min(fire.logs, fire.goal)}/${fire.goal}`}
-          pending={open.isPending}
-          onOpen={() => open.mutate()}
-        />
       </div>
       {open.data && <ChestReveal chest={open.data.chest} />}
       {missed && missed.chests.length > 0 && <ChestCascade chests={missed.chests} />}
@@ -38,7 +42,7 @@ export function FireRow({ profileId, daily }: { readonly profileId: string; read
   );
 }
 
-/** Les quêtes (`children`) avec le coffre du jour à côté, puis un mot ou son butin. */
+/** Les missions (`children`) avec le coffre du jour au bout de la rangée, puis son butin. */
 export function QuestsRow({
   profileId,
   chest,
@@ -51,7 +55,7 @@ export function QuestsRow({
   const open = useOpenDailyChest(profileId);
   return (
     <>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1">
         <div className="min-w-0 flex-1">{children}</div>
         <ChestSlot
           name="coffre du jour"
@@ -61,15 +65,7 @@ export function QuestsRow({
           onOpen={() => open.mutate()}
         />
       </div>
-      {open.data ? <ChestReveal chest={open.data.chest} /> : <ChestNote chest={chest} />}
+      {open.data && <ChestReveal chest={open.data.chest} />}
     </>
   );
-}
-
-function ChestNote({ chest }: { readonly chest: Daily['chest'] }) {
-  if (chest.opened) {
-    return <p className="text-center font-bold">Coffre du jour ouvert. De nouvelles quêtes arrivent demain.</p>;
-  }
-  if (chest.ready) return null;
-  return <p className="text-muted text-center font-bold">Fais les quêtes pour ouvrir le coffre du jour.</p>;
 }

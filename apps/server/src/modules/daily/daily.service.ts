@@ -1,23 +1,30 @@
 import { getSkill } from '@epicademie/content';
 import {
   addDays,
+  bonusItem,
   dailyChest,
   drawQuests,
+  dueFireSteps,
+  ECONOMY,
+  type DueFireStep,
   FIRE_CHEST_SINCE,
   FIRE_GOAL,
   fireChest,
   fireOf,
+  fireStepKey,
   missedFireWeeks,
   questProgress,
   weekDays,
   weekOf,
 } from '@epicademie/engine';
 import {
+  FIRE_STEP_DAYS,
   playedGrade,
   type Chest,
   type Daily,
   type DailyChestResult,
   type FireChestCatchUp,
+  type FireStep,
   type PlayedDays,
   type Quest,
   type QuestId,
@@ -27,16 +34,16 @@ import type { Clock } from '../../core/clock.ts';
 import type { Random } from '../../core/random.ts';
 import { conflict, notFound } from '../../core/errors.ts';
 import type { BillingService } from '../billing/index.ts';
-import { grantChest } from '../inventory/index.ts';
+import { grantChest, inventoryRepo } from '../inventory/index.ts';
 import { disabledSkills } from '../pedagogy/index.ts';
 import { PROFILE_NOT_FOUND, profilesRepo } from '../profiles/index.ts';
 import { dailyRepo, type DayAnswer } from './daily.repo.ts';
 import { playableSkills, situationOf } from './daily.situation.ts';
 
 /**
- * Rendez-vous du jour (docs/adr/0049, 0051) : quêtes tirées par le serveur au premier appel du jour,
+ * Rendez-vous du jour (docs/adr/0049, 0051, 0052) : quêtes tirées par le serveur au premier appel du jour,
  * validées par les faits de jeu enregistrés (le client ne déclare rien), un seul coffre par jour
- * « famille », feu de la semaine et un seul coffre de flamme par semaine.
+ * « famille », feu de la semaine, un seul coffre de flamme et une fois chaque étape par semaine.
  */
 
 export interface DailyDeps {
@@ -80,6 +87,15 @@ async function readSince(db: Executor, timeZone: string, profileId: string, from
   const finished = await repo.finished(profileId, since);
   const duelDays = await repo.duelDays(profileId, from);
   return { since, facts: { answers, finished, duelDays } };
+}
+
+/** Étapes d'office de la semaine `monday`, avec ce qui est déjà attribué. */
+async function stepsOf(repo: ReturnType<typeof dailyRepo>, profileId: string, monday: string): Promise<FireStep[]> {
+  const granted = (await repo.fireSteps(profileId)).filter((s) => s.week === monday);
+  return FIRE_STEP_DAYS.map((days) => {
+    const found = granted.find((s) => s.days === days);
+    return { days, granted: found !== undefined, item: found?.item ?? null };
+  });
 }
 
 export function createDailyService({ db, clock, random, config, billing, onChest }: DailyDeps) {
@@ -129,6 +145,7 @@ export function createDailyService({ db, clock, random, config, billing, onChest
       chest: { ready: quests.every((q) => q.done), opened: row.chestOpened },
       fire,
       fireChest: { ready: fire.complete, opened: opened.has(monday) },
+      fireSteps: await stepsOf(repo, profileId, monday),
       week,
     };
   }
@@ -143,6 +160,27 @@ export function createDailyService({ db, clock, random, config, billing, onChest
     const chest = await grantChest(tx, profileId, drawn);
     await profilesRepo(tx).credit(profileId, { xp: 0, coins: chest.coins, rubies: chest.rubies });
     return chest;
+  }
+
+  /**
+   * Attribue les étapes atteintes (semaine en cours et semaines passées), chacune une seule fois.
+   * Le profil est déjà verrouillé. Sac plein : l'objet bonus attend une place, il n'est pas perdu.
+   */
+  async function grantSteps(tx: Executor, profileId: string, played: ReadonlySet<string>) {
+    const repo = dailyRepo(tx, timeZone);
+    const granted = new Set((await repo.fireSteps(profileId)).map(fireStepKey));
+    const steps: DueFireStep[] = [];
+    const rewards: Chest[] = [];
+    for (const step of dueFireSteps(clock.today(), played, granted)) {
+      const { coins, items } = ECONOMY.fireSteps[step.days];
+      const item = items > 0 ? bonusItem(await inventoryRepo(tx).read(profileId), random.float) : null;
+      if (items > 0 && !item) continue;
+      if (!(await repo.addFireStep(profileId, { ...step, item }, clock.now()))) continue;
+      const reward: Chest = { rarity: 'commun', items: item ? { [item]: items } : {}, coins, rubies: 0, hero: null };
+      rewards.push(await give(tx, profileId, reward));
+      steps.push(step);
+    }
+    return { steps, rewards };
   }
 
   return {
@@ -194,11 +232,12 @@ export function createDailyService({ db, clock, random, config, billing, onChest
     },
 
     /**
-     * Rattrapage : ouvre les coffres des semaines passées au feu complet, chacun une seule fois, et
-     * rend tous ceux pas encore vus (une réponse perdue se rattrape à la demande suivante).
+     * Étapes et rattrapage : attribue les étapes atteintes, ouvre les coffres des semaines passées au
+     * feu complet, chacun une seule fois, et rend tous ceux pas encore vus (une réponse perdue se
+     * rattrape à la demande suivante).
      */
     async claimFireChests(profileId: string): Promise<FireChestCatchUp> {
-      const { given, unseen } = await db.transaction(async (tx) => {
+      const { given, unseen, steps } = await db.transaction(async (tx) => {
         await lock(tx, profileId);
         const repo = dailyRepo(tx, timeZone);
         const played = await repo.playedDaysSince(profileId, sinceOf(FIRE_CHEST_SINCE), FIRE_CHEST_SINCE);
@@ -210,10 +249,15 @@ export function createDailyService({ db, clock, random, config, billing, onChest
           await repo.keepUnseen(profileId, week, chest);
           given.push(chest);
         }
-        return { given, unseen: await repo.unseenFireChests(profileId) };
+        const stepped = await grantSteps(tx, profileId, played);
+        return {
+          given: [...given, ...stepped.rewards],
+          steps: stepped.steps,
+          unseen: await repo.unseenFireChests(profileId),
+        };
       });
       given.forEach((chest) => onChest?.(chest));
-      return { chests: unseen.map((u) => u.chest), weeks: unseen.map((u) => u.week) };
+      return { chests: unseen.map((u) => u.chest), weeks: unseen.map((u) => u.week), steps };
     },
 
     /** Les coffres rattrapés de ces semaines ont été montrés. */
