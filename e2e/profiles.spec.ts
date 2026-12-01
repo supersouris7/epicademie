@@ -1,8 +1,35 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { openAnswer } from './answer.ts';
 import { createFirstProfile, PASSWORD, signupFamily } from './family.ts';
 import { quitFromPause } from './hudChecks.ts';
 import { mockMedals, unmockMedals } from './medals.ts';
+
+/**
+ * Disposition de la barre du joueur : pièces et rubis à droite sur la ligne du prénom ; barre d'XP large, dessous sur
+ * téléphone, sur la même ligne ailleurs.
+ */
+async function expectPlayerBar(page: Page, phone: boolean) {
+  const player = page.getByRole('group', { name: 'Mon joueur' });
+  const box = async (target: Locator) => (await target.boundingBox())!;
+  const group = await box(player);
+  const avatar = await box(player.getByRole('button', { name: 'Changer de joueur' }));
+  const coins = await box(player.getByLabel(/ pièces$/));
+  const rubies = await box(player.getByLabel(/ rubis$/));
+  const xp = await box(player.getByRole('progressbar'));
+  const middle = (b: { y: number; height: number }) => b.y + b.height / 2;
+  for (const amount of [coins, rubies]) expect(Math.abs(middle(amount) - middle(avatar))).toBeLessThan(4);
+  expect(rubies.x).toBeGreaterThan(coins.x + coins.width - 1);
+  if (phone) {
+    expect(group.x + group.width - (rubies.x + rubies.width)).toBeLessThan(2);
+    expect(xp.y).toBeGreaterThanOrEqual(avatar.y + avatar.height);
+    expect(xp.width).toBeGreaterThan(group.width * 0.75);
+  } else {
+    expect(Math.abs(middle(xp) - middle(avatar))).toBeLessThan(4);
+    expect(xp.width).toBeGreaterThan(180);
+  }
+  expect(avatar.width).toBeGreaterThanOrEqual(44);
+  expect(avatar.height).toBeGreaterThanOrEqual(44);
+}
 
 test('création d’un profil, hub, thème sombre puis suppression', async ({ page }, info) => {
   const name = `E2E${Date.now() % 100000}`;
@@ -36,6 +63,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   // Barre du haut : le joueur en bref (prénom, niveau, pièces).
   await expect(page.getByRole('group', { name: 'Mon joueur' })).toContainText(name);
   await expect(page.getByRole('progressbar', { name: /^Niveau 1/ })).toBeVisible();
+  await expectPlayerBar(page, info.project.name === 'smartphone');
   await expect(page.getByRole('button', { name: 'Plein écran' })).toHaveCount(0);
   // Drapeau de signalement du menu : pas sur téléphone.
   await expect(page.getByRole('button', { name: 'Signaler un problème sur cet écran' })).toHaveCount(
