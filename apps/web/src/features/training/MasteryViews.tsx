@@ -1,19 +1,27 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { BossMedal, MasteryReward, Profile } from '@epicademie/shared';
+import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
 import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { bossesKey, masteryKey, useMasteryClaim } from './api.ts';
 import { bestRewards, medalName, targetName, titleName } from './mastery.ts';
-import { ClassFrame } from './TitleArt.tsx';
+import { useProfile } from '../profiles/index.ts';
 
 /** Affichage des paliers : étapes du chemin, annonce des gains, titres sous le pseudo. */
 
 export { PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 
 /** Ce que les coffres ouverts apportent : médailles de chapitre et titres (contour pour une classe). */
-export function RewardNews({ rewards }: { readonly rewards: readonly MasteryReward[] }) {
+export function RewardNews({
+  profileId,
+  rewards,
+}: {
+  readonly profileId: string;
+  readonly rewards: readonly MasteryReward[];
+}) {
+  const { data: profile } = useProfile(profileId);
   const newTitle = (r: MasteryReward) => ({ text: `Nouveau titre : ${titleName(r)}` });
   const lines: readonly { readonly text: string; readonly medal?: BossMedal; readonly frame?: BossMedal }[] = [
     ...bestRewards(rewards, 'chapitre').map((r) => ({
@@ -29,7 +37,7 @@ export function RewardNews({ rewards }: { readonly rewards: readonly MasteryRewa
       {lines.map(({ text, medal, frame }) => (
         <li key={text} className="font-display flex items-center justify-center gap-2 text-xl tracking-wide">
           {medal && <MedalBadge medal={medal} size={48} label="" />}
-          {frame && <ClassFrame tier={frame} size={64} />}
+          {frame && profile && <CharacterAvatar avatar={profile.avatar} frame={frame} size={96} />}
           <span className="min-w-0">{text}</span>
         </li>
       ))}
@@ -57,7 +65,7 @@ export function PendingRewards({ profileId }: { readonly profileId: string }) {
   return (
     <section aria-label="Récompenses gagnées" className="flex flex-col gap-3">
       <ChestCascade chests={data.chests} />
-      <RewardNews rewards={data.rewards} />
+      <RewardNews profileId={profileId} rewards={data.rewards} />
       <GameButton variant="surface" size="sm" className="self-center" onClick={() => setClosed(true)}>
         Ranger mes récompenses
       </GameButton>
