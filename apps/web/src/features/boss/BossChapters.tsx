@@ -9,9 +9,11 @@ import {
   ITEMS,
   MAX_ITEMS_PER_BATTLE,
   SUBJECTS,
+  subjectLabel,
   type ItemId,
   type BossRecord,
   type Profile,
+  type SubjectId,
 } from '@epicademie/shared';
 import { bossesKey, equipItems, useBosses } from './api.ts';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
@@ -19,6 +21,8 @@ import { BlinkText } from '../../shared/ui/game/BlinkText.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
+import { PathStep, RewardStep } from '../../shared/ui/Path.tsx';
+import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { GradeStepper } from '../../shared/ui/GradeStepper.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
@@ -28,6 +32,7 @@ import { useChapterAccess } from '../parent/index.ts';
 /** Chapitre réservé à l'abonnement familial. */
 const LOCKED = 'Ce chapitre fait partie de l’abonnement familial : demande à tes parents !';
 import { mustFlip } from '../../design/orientation.ts';
+import { RELICS } from '../../design/relics.ts';
 import { BOSS_MEDAL_ICONS, bossHeadId, bossOfSubject } from '../../design/bosses.ts';
 import { assetSrc, characterSrc } from '../../design/assets.ts';
 import { BossCloseUp } from '../../shared/battle/BattleScenes.tsx';
@@ -37,6 +42,7 @@ import { ITEM_ICONS } from '../../design/items.ts';
 import { ApiError } from '../../shared/api/client.ts';
 import { useGradeChoice } from '../../shared/lib/grades.ts';
 import { useEntrance } from '../../shared/lib/entrance.ts';
+import { relicProgressOf, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 
 /** Combat de boss : un boss par chapitre, tous ouverts d'emblée ; l'équipement se gagne à l'entraînement. */
 export function BossChapters({ profile }: { readonly profile: Profile }) {
@@ -170,7 +176,8 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
         </div>
       </section>
 
-      <ul className="grid gap-4 lg:grid-cols-2">
+      {/* Chemin des chapitres, chacun avec son boss ; au bout, la relique de la matière. */}
+      <ol aria-label="Chemin des boss" className="flex flex-col gap-4">
         {sorted.map((c, i) => (
           <BossRow
             key={c.id}
@@ -182,7 +189,14 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
             onSoon={() => showToast('Ce boss arrive bientôt !')}
           />
         ))}
-      </ul>
+        <PathStep last>
+          <RelicStep
+            subject={info.id}
+            name={subjectLabel(info.id, grade)}
+            progress={relicProgressOf(info.id, grade, overview?.records ?? [])}
+          />
+        </PathStep>
+      </ol>
       {toast}
       {closeUp && overview && (
         <BossCloseUp
@@ -250,36 +264,58 @@ function BossRow({ chapter, index, record, locked, onFight, onSoon }: BossRowPro
     </>
   );
   return (
-    <motion.li
-      initial={enter ? { y: 20, opacity: 0 } : false}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ delay: index * 0.04 }}
-      className="relative"
-    >
-      {ready ? (
-        <div className="cartoon bg-surface flex flex-wrap items-center gap-3 p-3">
-          {body}
-          <GameButton
-            variant="danger"
-            size="sm"
-            icon="icons-navigation-play"
-            onClick={onFight}
-            className="w-full sm:w-auto"
+    <PathStep>
+      <motion.div
+        initial={enter ? { y: 20, opacity: 0 } : false}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: index * 0.04 }}
+        className="relative"
+      >
+        {ready ? (
+          <div className="cartoon bg-surface flex flex-wrap items-center gap-3 p-3">
+            {body}
+            <GameButton
+              variant="danger"
+              size="sm"
+              icon="icons-navigation-play"
+              onClick={onFight}
+              className="w-full sm:w-auto"
+            >
+              {record ? 'Rejouer' : 'Combattre'}
+            </GameButton>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={onSoon}
+            aria-label={`${chapter.title}, boss à venir`}
+            className="cartoon bg-surface flex w-full items-center gap-3 p-3 opacity-60 grayscale"
           >
-            {record ? 'Rejouer' : 'Combattre'}
-          </GameButton>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={onSoon}
-          aria-label={`${chapter.title}, boss à venir`}
-          className="cartoon bg-surface flex w-full items-center gap-3 p-3 opacity-60 grayscale"
-        >
-          {body}
-        </button>
-      )}
-      {!ready && <SoonBadge />}
-    </motion.li>
+            {body}
+          </button>
+        )}
+        {!ready && <SoonBadge />}
+      </motion.div>
+    </PathStep>
+  );
+}
+
+/** Bas du chemin : la relique de la matière, reconstituée quand tous ses boss sont vaincus. */
+function RelicStep({
+  subject,
+  name,
+  progress: { won, max },
+}: {
+  readonly subject: SubjectId;
+  readonly name: string;
+  readonly progress: RelicProgress;
+}) {
+  const complete = max > 0 && won === max;
+  return (
+    <RewardStep
+      icon={<SubjectIcon subject={subject} name={name} won={won} max={max} size={80} />}
+      title={RELICS[subject].name}
+      detail={complete ? `Relique reconstituée ! Éclats : ${won}/${max}` : `Éclats rassemblés : ${won}/${max}`}
+    />
   );
 }

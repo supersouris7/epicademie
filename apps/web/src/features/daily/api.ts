@@ -32,8 +32,9 @@ export const useOpenDailyChest = (profileId: string) => useOpenChest(profileId, 
 export const useOpenFireChest = (profileId: string) => useOpenChest(profileId, api.openFireChest);
 
 /**
- * Coffres de flamme des semaines passées : demandés une fois par visite de l'accueil. Le serveur les
- * renvoie tant qu'ils n'ont pas été signalés vus, ce qui est fait une fois affichés.
+ * Étapes du feu et coffres de flamme des semaines passées : demandés une fois par visite de l'accueil.
+ * Le serveur attribue les étapes atteintes, et renvoie les coffres tant qu'ils n'ont pas été signalés
+ * vus, ce qui est fait une fois affichés.
  */
 export function useFireChestCatchUp(profileId: string) {
   const qc = useQueryClient();
@@ -41,7 +42,9 @@ export function useFireChestCatchUp(profileId: string) {
     queryKey: ['fire-chest-catch-up', profileId],
     queryFn: async () => {
       const result = await request(api.claimFireChests, { params: { id: profileId } });
-      if (result.chests.length > 0) refreshLoot(qc, profileId);
+      if (result.chests.length > 0 || result.steps.length > 0) refreshLoot(qc, profileId);
+      // Une étape vient d'être attribuée : sa coche s'affiche.
+      if (result.steps.length > 0) await qc.invalidateQueries({ queryKey: dailyQuery(profileId).queryKey });
       return result;
     },
     staleTime: Infinity,

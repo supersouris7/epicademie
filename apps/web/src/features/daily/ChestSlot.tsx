@@ -24,7 +24,7 @@ export function ChestSlot({
   readonly name: string;
   readonly rarity: ChestRarity;
   readonly state: ChestState;
-  /** Avancée affichée sous le coffre fermé (« 2/4 »). */
+  /** Repère affiché sous le coffre fermé (« 4 j »). */
   readonly progress?: string;
   readonly pending: boolean;
   readonly onOpen: () => void;

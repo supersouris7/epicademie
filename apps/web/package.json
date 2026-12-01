@@ -17,6 +17,7 @@
     "assets:plan": "tsx scripts/assets/plan.ts",
     "assets:import": "tsx scripts/assets/import.ts",
     "assets:arenas": "tsx scripts/assets/arenas.ts",
+    "assets:flame": "tsx scripts/assets/flame.ts",
     "assets:cut": "tsx scripts/assets/cut.ts",
     "assets:kit": "tsx scripts/assets/kit.ts",
     "assets:badges": "tsx scripts/assets/badges.ts",

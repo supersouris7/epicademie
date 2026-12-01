@@ -58,6 +58,10 @@ catégorie et par statut.
 Planche livrée dans un autre ordre ou avec d'autres objets : la ranger dans `assets-src/chatgpt/`, puis
 `assets:cut` attribue chaque case utile à un chemin du catalogue (`-` pour ignorer), avant `assets:import`.
 
+Flamme du feu de la semaine (images du client, hors catalogue : rien à générer) : originaux détourés dans
+`assets-src/originals/effects/flame/` (flamme complète et planche 2×2 des couches), découpés vers
+`public/assets/effects/flame/` par `pnpm --filter @epicademie/web assets:flame`.
+
 ## Règles de dessin
 
 - Contour encre `#1D1238`, épais et régulier ; ombre franche en bas à droite ; reflet blanc en haut à gauche.
@@ -116,6 +120,7 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 - **États prévus** : idle, run, shoot, hurt, victory, defeat pour les héros ; 16 poses et 12 humeurs pour Questy.
 - **Point d'ancrage commun** : le milieu des pieds. Il est garanti par le cadrage imposé à la génération : pieds à 92 % de la hauteur, même échelle.
 - **Pas de planches de sprites** : les générateurs d'images ne produisent pas d'images successives cohérentes. On anime donc des poses clés avec `transform` et `opacity`.
+- **Flamme** (`features/daily/Flame.tsx`) : couches décalées (`transform` et `opacity` seulement), image complète figée si les animations sont réduites.
 - **Réduction des animations** : la préférence système est respectée, via `useReducedMotion` et la règle globale de `index.css`.
 
 ## Profil et héros
@@ -124,6 +129,12 @@ Chaque profil a un avatar et un héros (Alex ou Lina, colonne `hero`). Le héros
 Histoire seulement : écran de choix façon arcade (`HeroSelect`) au premier lancement (`heroChosen` faux,
 migration 0038), puis bouton « Sélectionner un héros ». L'accueil ne l'affiche pas ; l'ancienne
 adresse `/heros` redirige vers `/jouer/boss`.
+
+## Parcours
+
+Composant commun `shared/ui/Path.tsx` (liste ordonnée, un trait entre les étapes, but en bas) : chemins de
+l'Entraînement et du Mode Histoire. En Mode Histoire, le chemin des matières mène à l'Empereur du Savoir
+(verrouillé, nombre de reliques reconstituées) et celui des chapitres d'une matière à sa relique.
 
 ## Accueil
 

@@ -663,7 +663,8 @@ export const api = {
     method: 'POST',
     path: '/profiles/:id/daily/fire-chest/catch-up',
     tag: 'suivi',
-    summary: 'Ouvre d’office les coffres de flamme gagnés les semaines passées et rend ceux pas encore vus',
+    summary:
+      'Attribue les étapes du feu atteintes, ouvre les coffres de flamme des semaines passées et rend ceux pas vus',
     access: 'family',
     status: 200,
     params: IdParamsSchema,

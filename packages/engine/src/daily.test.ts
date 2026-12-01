@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { CHEST_RARITIES, ITEMS, QUEST_IDS, type Chest } from '@epicademie/shared';
+import { CHEST_RARITIES, FIRE_STEP_DAYS, ITEMS, QUEST_IDS, type Chest } from '@epicademie/shared';
+import { ECONOMY } from './economy.ts';
 import {
+  bonusItem,
   DAILY_QUESTS,
   dailyChest,
   drawQuests,
+  dueFireSteps,
+  FIRE_GOAL,
+  fireStepKey,
   FIRE_CHEST_SINCE,
   fireChest,
   fireOf,
@@ -68,6 +73,38 @@ describe('feu de la semaine', () => {
     expect(week.find((d) => d.day === '2026-11-25')).toEqual({ day: '2026-11-25', played: false });
     expect(fireOf(week)).toEqual({ logs: 4, goal: 4, complete: true });
     expect(fireOf(weekDays(weekOf('2026-11-30'), played))).toEqual({ logs: 0, goal: 4, complete: false });
+  });
+});
+
+describe('étapes du feu', () => {
+  const first = (monday: string, n: number) => weekOf(monday).slice(0, n);
+
+  it('2 jours : des pièces ; 4 : le coffre ; 7 : un objet', () => {
+    expect([FIRE_STEP_DAYS[0], FIRE_GOAL, FIRE_STEP_DAYS[1]]).toEqual([2, 4, 7]);
+    expect(ECONOMY.fireSteps).toEqual({ 2: { coins: 10, items: 0 }, 7: { coins: 0, items: 1 } });
+  });
+
+  it('atteintes : semaine en cours comprise, semaines passées rattrapées, dans l’ordre', () => {
+    const played = new Set([...first('2026-11-30', 7), ...first('2026-12-07', 1), ...first('2026-12-14', 2)]);
+    const due = dueFireSteps('2026-12-15', played, new Set());
+    expect(due).toEqual([
+      { week: '2026-11-30', days: 2 },
+      { week: '2026-11-30', days: 7 },
+      { week: '2026-12-14', days: 2 },
+    ]);
+    expect(dueFireSteps('2026-12-15', played, new Set(due.map(fireStepKey)))).toEqual([]);
+  });
+
+  it('rien sous le seuil, ni avant l’arrivée des étapes', () => {
+    expect(dueFireSteps('2026-12-01', new Set(['2026-11-30']), new Set())).toEqual([]);
+    expect(dueFireSteps('2026-12-01', new Set(first('2026-11-23', 7)), new Set())).toEqual([]);
+  });
+
+  it('objet bonus : seulement s’il a une place au sac', () => {
+    const full = { bouclier: 9, soin: 9, indice: 9 };
+    expect(bonusItem({ ...full, soin: 8 }, () => 0.999)).toBe('soin');
+    expect(bonusItem({ bouclier: 0, soin: 0, indice: 0 }, () => 0)).toBe('bouclier');
+    expect(bonusItem(full, () => 0)).toBeNull();
   });
 });
 

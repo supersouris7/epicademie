@@ -90,6 +90,14 @@ const AssetPreview = import.meta.env.DEV
   ? lazy(() => import('../dev/AssetPreview.tsx').then((m) => ({ default: m.AssetPreview })))
   : null;
 
+/** Animation d'ouverture du jour : à la demande ; code indisponible (réseau) : on s'en passe. */
+const DailyOpening = lazy(() =>
+  import('../features/daily/DailyOpening.tsx').then(
+    (m) => ({ default: m.DailyOpening }),
+    () => ({ default: () => null }),
+  ),
+);
+
 /** Code téléchargé d'avance après la 1re ouverture : les voisins de l'accueil, puis tout le reste. */
 const PRELOAD = [
   [Hub, ProfilePicker, ModeSetup, Chapters, Notions, BossChapters, Progress, ParentHome],
@@ -151,6 +159,9 @@ function ConnectedShell({ profileId }: { readonly profileId: string | null }) {
       <RealtimeLink profileId={profileId} />
       <Notifications />
       <DuelInvitations />
+      <Suspense fallback={null}>
+        <DailyOpening profileId={profileId} />
+      </Suspense>
     </RequireAccount>
   );
 }
