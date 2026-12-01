@@ -8,31 +8,29 @@ import { useOpenDailyChest } from './api.ts';
 import { Missions } from './Missions.tsx';
 
 /**
- * Les missions du jour : un en-tête (missions faites et coffre du jour en petite icône), la liste, puis
- * le bouton du coffre quand il est gagné, et son butin.
+ * Encadré des missions du jour : un en-tête (missions faites et coffre du jour en petite icône), la liste,
+ * puis le bouton du coffre quand il est gagné, et son butin. Il occupe la hauteur restante de la colonne.
  */
 export function DailyQuests({ profileId, daily }: { readonly profileId: string; readonly daily: Daily }) {
   const open = useOpenDailyChest(profileId);
   const { quests, chest } = daily;
   const done = quests.filter((q) => q.done).length;
   return (
-    <>
-      <div className="flex flex-col gap-2">
-        <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-2">
-          <h3 className="font-display text-lg tracking-wide">
-            Missions du jour · {done}/{quests.length}
-          </h3>
-          <ChestStatus chest={chest} />
-        </div>
-        <Missions quests={quests} />
-        {chest.ready && !chest.opened && (
-          <GameButton size="sm" className="w-full" disabled={open.isPending} onClick={() => open.mutate()}>
-            Ouvrir le coffre du jour
-          </GameButton>
-        )}
+    <section aria-labelledby="missions-du-jour" className="cartoon bg-surface flex flex-1 flex-col gap-2 p-3">
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-2">
+        <h2 id="missions-du-jour" className="font-display text-toon text-2xl tracking-wide">
+          Missions du jour · {done}/{quests.length}
+        </h2>
+        <ChestStatus chest={chest} />
       </div>
+      <Missions quests={quests} />
+      {chest.ready && !chest.opened && (
+        <GameButton size="sm" className="w-full" disabled={open.isPending} onClick={() => open.mutate()}>
+          Ouvrir le coffre du jour
+        </GameButton>
+      )}
       {open.data && <ChestReveal chest={open.data.chest} />}
-    </>
+    </section>
   );
 }
 

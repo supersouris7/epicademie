@@ -263,19 +263,29 @@ test('Vocabulaire : le dictionnaire explique « quotient » avec la division pos
   await expect(page.getByRole('dialog').getByLabel(/le lien entre cm, cm² et cm³/)).toBeVisible();
 });
 
+const fireFrame = (page: Page) => page.getByRole('region', { name: 'Feu de la semaine' });
+const questsFrame = (page: Page) => page.getByRole('region', { name: /^Missions du jour/ });
+
 /**
- * Téléphone : encadré du jour en haut, puis un mode par ligne sur toute la largeur. Ailleurs :
+ * Téléphone : encadrés du jour en haut, puis un mode par ligne sur toute la largeur. Ailleurs :
  * encadré à gauche des deux grands modes, à la même hauteur.
  */
 async function expectHomeLayout(page: Page): Promise<void> {
-  const card = page.getByRole('region', { name: 'Quêtes du jour' });
+  const fire = fireFrame(page);
+  const quests = questsFrame(page);
   const play = page.getByRole('list', { name: 'Jouer' });
   const main = (await page.getByRole('main').boundingBox())!;
   const modes = page.locator('ul[aria-label="Jouer"] button, section[aria-labelledby^="groupe-"] button');
   await expect(modes).toHaveCount(6);
   // Les boîtes sont lues une fois les animations d'entrée terminées.
   await expect(async () => {
-    const daily = (await card.boundingBox())!;
+    // Les deux encadrés empilés (feu, puis missions) tiennent la place de l'encadré du jour.
+    const top = (await fire.boundingBox())!;
+    const bottomFrame = (await quests.boundingBox())!;
+    expect(bottomFrame.y).toBeGreaterThanOrEqual(top.y + top.height);
+    expect(Math.abs(bottomFrame.x - top.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(bottomFrame.width - top.width)).toBeLessThanOrEqual(1);
+    const daily = { ...top, height: bottomFrame.y + bottomFrame.height - top.y };
     const list = (await play.boundingBox())!;
     const view = page.viewportSize()!;
     if (view.width <= 640 && view.height > view.width) {
@@ -304,13 +314,18 @@ async function expectHomeLayout(page: Page): Promise<void> {
 test('Accueil : coffre du jour fermé, ouvrable puis ouvert ; coffre de flamme', async ({ page }, testInfo) => {
   await signupFamily(page);
   await createProfile(page, `Cof${Date.now() % 10000}`);
-  const card = page.getByRole('region', { name: 'Quêtes du jour' });
+  const fire = fireFrame(page);
+  const quests = questsFrame(page);
+  // La capture montre les deux encadrés : leur conteneur commun.
   const capture = async (name: string) =>
-    testInfo.attach(name, { body: await card.screenshot({ animations: 'disabled' }), contentType: 'image/png' });
-  await expect(card).toContainText('Missions du jour · 0/3');
-  await expect(card).toContainText('Le coffre du jour est fermé');
-  await expect(card).toContainText('Le coffre de flamme est fermé');
-  await expect(card.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
+    testInfo.attach(name, {
+      body: await fire.locator('..').screenshot({ animations: 'disabled' }),
+      contentType: 'image/png',
+    });
+  await expect(quests).toContainText('Missions du jour · 0/3');
+  await expect(quests).toContainText('Le coffre du jour est fermé');
+  await expect(fire).toContainText('Le coffre de flamme est fermé');
+  await expect(page.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
   await expectHomeLayout(page);
   await expectCenteredFire(page);
   await capture('coffres-fermes');
@@ -338,15 +353,15 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert ; coffre de flamme',
     return route.fulfill({ json: { chest: { ...chest, rarity: 'epique', coins: 40 }, daily } });
   });
   await page.reload();
-  await expect(card.getByRole('button', { name: 'Ouvrir le coffre du jour' })).toBeVisible();
+  await expect(quests.getByRole('button', { name: 'Ouvrir le coffre du jour' })).toBeVisible();
   await expectHomeLayout(page);
   await expectCenteredFire(page);
-  await expect(card).toContainText('Missions du jour · 3/3');
+  await expect(quests).toContainText('Missions du jour · 3/3');
   await capture('coffres-a-ouvrir');
 
-  for (const [name, opened] of [
-    ['coffre du jour', 'Coffre ouvert'],
-    ['coffre de flamme', 'Le coffre de flamme est ouvert'],
+  for (const [card, name, opened] of [
+    [quests, 'coffre du jour', 'Coffre ouvert'],
+    [fire, 'coffre de flamme', 'Le coffre de flamme est ouvert'],
   ] as const) {
     await card.getByRole('button', { name: `Ouvrir le ${name}` }).click();
     await page.getByRole('button', { name: 'Ouvrir le coffre', exact: true }).click();
@@ -354,20 +369,20 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert ; coffre de flamme',
     await expect(card).toContainText(opened);
   }
   await page.reload();
-  await expect(card).toContainText('Le coffre de flamme est ouvert');
-  await expect(card.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
+  await expect(fire).toContainText('Le coffre de flamme est ouvert');
+  await expect(page.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
   await capture('coffres-ouverts');
 });
 
 /**
  * Barre du feu : trait, pastilles, flamme et icônes de récompense centrés à un pixel près, sur toute la
- * largeur de l'encadré ; lettres des jours et valeur masquées sur un téléphone tenu droit.
+ * largeur de l'encadré ; texte sous la barre et valeur masqués sur un téléphone tenu droit.
  */
 async function expectCenteredFire(page: Page): Promise<void> {
-  const card = page.getByRole('region', { name: 'Quêtes du jour' });
+  const card = fireFrame(page);
   const view = page.viewportSize()!;
   const phone = view.width <= 640 && view.height > view.width;
-  await expect(card.getByText('L', { exact: true })).toBeVisible({ visible: !phone });
+  await expect(card.getByText(/cette semaine$/)).toBeVisible({ visible: !phone });
   await expect(card.getByText('10', { exact: true })).toBeVisible({ visible: !phone });
   await expect(async () => {
     const boxes = await card.evaluate((root) => {
@@ -455,7 +470,7 @@ test('Accueil : flamme d’ouverture, une fois par jour, passable d’un toucher
   // L'arrivée après la création du profil l'a déjà montrée : on repart d'un nouveau jour.
   await expect(opening).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('region', { name: 'Quêtes du jour' })).toBeVisible();
+  await expect(fireFrame(page)).toBeVisible();
   await expect(opening).toHaveCount(0);
   await page.evaluate(() => {
     for (const key of Object.keys(localStorage)) {
@@ -472,8 +487,8 @@ test('Accueil : missions et feu de la semaine ; après une série, jour joué c�
   const name = `Jou${Date.now() % 10000}`;
   await createProfile(page, name);
 
-  const card = page.getByRole('region', { name: 'Quêtes du jour' });
-  const missions = card.getByRole('list', { name: 'Missions' }).getByRole('listitem');
+  const card = fireFrame(page);
+  const missions = questsFrame(page).getByRole('list', { name: 'Missions' }).getByRole('listitem');
   await expect(missions).toHaveCount(3);
   // Lignes à toucher du doigt : 44 px au moins (mesurées une fois l'entrée de l'écran terminée).
   for (const row of await missions.all()) {

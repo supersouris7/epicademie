@@ -138,11 +138,15 @@ l'Entraînement et du Mode Histoire. En Mode Histoire, le chemin des matières m
 
 ## Accueil
 
-L'encadré du jour (feu de la semaine, quêtes, coffre) tient la colonne de gauche, à la même hauteur que les
-deux grands modes. Sur téléphone tenu droit (`phone:`), il passe en haut et tous les boutons de mode deviennent
+Deux encadrés empilés, « Feu de la semaine » puis les missions du jour, tiennent la colonne de gauche, à la
+même hauteur ensemble que les deux grands modes. Sur téléphone tenu droit (`phone:`), ils passent en haut et tous les boutons de mode deviennent
 des bandes sur toute la largeur : icône à gauche, nom à droite, une par ligne.
 
-Missions du jour (bas de l'encadré) : en-tête « Missions du jour · n/3 » et coffre du jour en petite icône
+Feu de la semaine : barre à sept pastilles remplie selon le nombre de jours joués dans la semaine, flamme sur
+la pastille atteinte, récompenses au-dessus des pastilles 2, 4 et 7 ; « n jours cette semaine » en petit dessous
+(masqué sur téléphone). Pas de lettres des jours.
+
+Missions du jour (second encadré) : en-tête « Missions du jour · n/3 » et coffre du jour en petite icône
 (« Coffre ouvert » coché ensuite) ; une ligne d'au moins 44 px par mission (case à cocher, libellé court,
 avancement à droite) qui lance le jeu ; le bouton « Ouvrir le coffre du jour » n'apparaît que sous la liste,
 quand le coffre est gagné.

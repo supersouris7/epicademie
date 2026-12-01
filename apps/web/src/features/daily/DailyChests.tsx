@@ -17,14 +17,14 @@ export function FireRow({ profileId, daily }: { readonly profileId: string; read
   const open = useOpenFireChest(profileId);
   // Étapes atteintes et coffres des semaines passées : le serveur les attribue, on les montre.
   const { data: missed } = useFireChestCatchUp(profileId);
-  const { fireChest, fireSteps, week, day } = daily;
+  const { fireChest, fireSteps, week } = daily;
   const rewards = {
     ...Object.fromEntries(fireSteps.map((step) => [step.days, <StepSlot key={step.days} step={step} />])),
     [FIRE_GOAL]: <FireChestSlot state={chestState(fireChest)} pending={open.isPending} onOpen={() => open.mutate()} />,
   };
   return (
     <>
-      <WeekFire week={week} today={day} rewards={rewards} />
+      <WeekFire week={week} rewards={rewards} />
       {open.data && <ChestReveal chest={open.data.chest} />}
       {missed && missed.chests.length > 0 && <ChestCascade chests={missed.chests} />}
     </>
