@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef } 
 import { useQueryClient } from '@tanstack/react-query';
 import { check, getChapter, getSkill, maxLevelOf, type Response } from '@epicademie/content';
 import {
-  EPREUVE_LENGTH,
   isFinished,
   MAX_HINTS_PER_QUESTION,
   nextQuestion,
@@ -15,10 +14,10 @@ import type { Profile, SkillProgress } from '@epicademie/shared';
 import { ApiError } from '../../shared/api/client.ts';
 import {
   bossesKey,
-  chapterTrophiesKey,
   finishSession,
   journeyKey,
   markConfused,
+  masteryKey,
   skillsKey,
   startSession,
   submitAnswer,
@@ -47,20 +46,15 @@ const nextSeed = () => randomSeed() % 2_000_000_000;
 export interface TrainingSetup {
   readonly profile: Profile;
   readonly chapterId: string;
-  /** Notions de la série (une seule, ou tout le chapitre). */
+  /** Notions de la série. */
   readonly skills: readonly string[];
   /** Progression du joueur par notion (niveau de départ, échéances, dernière pratique). */
   readonly states: ReadonlyMap<string, SkillProgress>;
   /** Page où revenir en quittant la série (liste des notions). */
   readonly exitTo: string;
-  /** Épreuve du chapitre : série mélangée plus longue, validée côté serveur à 80 %. */
-  readonly epreuve?: boolean;
 }
 
-export function useTraining(
-  { profile, chapterId, skills, states, epreuve = false }: TrainingSetup,
-  notify: (message: string) => void,
-) {
+export function useTraining({ profile, chapterId, skills, states }: TrainingSetup, notify: (message: string) => void) {
   const qc = useQueryClient();
   const today = localToday();
   const subject = getChapter(chapterId)?.subject ?? 'maths';
@@ -69,14 +63,8 @@ export function useTraining(
   const reducer = useMemo(() => createTrainingReducer((moment) => heroSays(profile.hero, moment)), [profile.hero]);
   const [state, dispatch] = useReducer(reducer, undefined, () =>
     initialTrainingScreen(
-      startTraining(
-        [...skills],
-        states,
-        epreuve ? EPREUVE_LENGTH : seriesLength(skills.every((id) => getSkill(id)?.mental === true)),
-        maxLevelOf,
-      ),
+      startTraining([...skills], states, seriesLength(skills.every((id) => getSkill(id)?.mental === true)), maxLevelOf),
       heroSays(profile.hero, 'start'),
-      epreuve,
     ),
   );
   // Dernier état affiché, lu par les actions (qui suivent un rendu).
@@ -135,8 +123,7 @@ export function useTraining(
       mode: 'entrainement',
       subject,
       chapterId,
-      skillId: !epreuve && skills.length === 1 ? (skills[0] ?? null) : null,
-      ...(epreuve && { epreuve: true }),
+      skillId: skills.length === 1 ? (skills[0] ?? null) : null,
     })
       .then(({ id, hints }) => {
         dispatch({ type: 'started', sessionId: id, hints });
@@ -152,7 +139,7 @@ export function useTraining(
               : 'Impossible de démarrer la partie. Le serveur est-il joignable ?',
         }),
       );
-  }, [subject, chapterId, draw, profile.id, skills, epreuve]);
+  }, [subject, chapterId, draw, profile.id, skills]);
 
   /** Indice demandé au serveur, pas encore accordé : la réponse attend. */
   const hinting = useRef(false);
@@ -167,8 +154,7 @@ export function useTraining(
       return;
     }
     const durationMs = Math.round(performance.now() - shownAt.current);
-    // À l'Épreuve, le son ne dit pas si c'est juste.
-    playSound(epreuve ? 'click' : answerSound(s, result.correct));
+    playSound(answerSound(s, result.correct));
     dispatch({ type: 'answered', result, response, durationMs });
     // Le second essai (après l'indice) est aussi enregistré : « réussite avec aide » au suivi.
     const attempt = isFirstAttempt(s) ? 1 : 2;
@@ -234,20 +220,11 @@ export function useTraining(
       void qc.invalidateQueries({ queryKey: skillsKey(profile.id) });
       void qc.invalidateQueries({ queryKey: journeyKey(profile.id) });
       void qc.invalidateQueries({ queryKey: ['profiles'] });
-      if (summary.epreuve) void qc.invalidateQueries({ queryKey: chapterTrophiesKey(profile.id) });
+      void qc.invalidateQueries({ queryKey: masteryKey(profile.id) });
     } catch {
       dispatch({ type: 'failed', error: 'Impossible d’enregistrer la fin de partie.' });
     }
   };
-
-  // Épreuve : pas de correction entre les questions, on enchaîne (sans question similaire).
-  const advance = useRef(next);
-  useLayoutEffect(() => {
-    advance.current = next;
-  });
-  useEffect(() => {
-    if (epreuve && state.answered) void advance.current(true);
-  }, [epreuve, state.answered]);
 
   /** « Je n'ai pas compris » : signalé une fois par notion (la notion sera reprise plus tôt). */
   const reportConfused = () => {

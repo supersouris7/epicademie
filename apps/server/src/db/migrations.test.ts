@@ -344,6 +344,35 @@ describe('migrations', () => {
     }
   });
 
+  it('maîtrise : depuis une base en 0038, progression intacte, un palier unique ; retour arrière', async () => {
+    const dir = migrationsUpTo(39); // jusqu'à 0038
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('ffffffff-1111-4111-8111-ffffffffffff', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex', 40)`);
+      await db.execute(sql`insert into skill_states (profile_id, skill_id, recent, best_series) values
+        ('ffffffff-1111-4111-8111-ffffffffffff', 'm5-tables', '[]', 5)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+      const won = sql`insert into mastery_rewards (profile_id, kind, target, tier, chest)
+        values ('ffffffff-1111-4111-8111-ffffffffffff', 'chapitre', 'm5-calcul', 'bronze', '{}')`;
+      await db.execute(won);
+      await expect(db.execute(won)).rejects.toThrow();
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0039_coffres_de_maitrise.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(sql`select * from mastery_rewards`)).rejects.toThrow();
+      expect(await db.select().from(skillStates)).toHaveLength(1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('usages : depuis une base en 0035, parties sans catégorie, familles acceptantes ; retour arrière', async () => {
     const dir = migrationsUpTo(36); // jusqu'à 0035
     try {

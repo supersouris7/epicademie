@@ -6,9 +6,8 @@ import {
   defiChest,
   defiRarity,
   fillChest,
-  medalChest,
+  masteryChest,
   medalsUpTo,
-  nextMedalChest,
 } from './loot.ts';
 import { ECONOMY } from './economy.ts';
 
@@ -25,43 +24,30 @@ describe('coffres d’équipement', () => {
     expect(medalsUpTo(6)).toEqual(['bronze', 'argent', 'or', 'diamant']);
   });
 
-  it('prochain coffre d’une notion : la médaille qui suit, aucun après le Diamant', () => {
-    expect([0, 2, 3, 4, 5].map((best) => nextMedalChest(best)?.medal)).toEqual([
-      'bronze',
-      'bronze',
-      'argent',
-      'or',
-      'diamant',
-    ]);
-    expect(nextMedalChest(4)?.rarity).toBe(medalChest('or', seq(0.99)).rarity);
-    expect(nextMedalChest(6)).toBeNull();
-  });
-
-  it('barème : valeurs ¼, ½, ¾ et 1 (un objet = 20 pièces) ; 68 pièces et 1 objet en tout', () => {
+  it('chapitre : un coffre par palier, rareté croissante ; la matière donne un grand coffre plus riche', () => {
+    const tiers = ['bronze', 'argent', 'or', 'diamant'] as const;
     // Tirage 0,99 : pas de héros, les pièces de remplacement s’ajoutent au Diamant.
-    const chests = medalsUpTo(6).map((m) => medalChest(m, seq(0.99)));
-    expect(chests.map((c) => [c.medal, c.coins, Object.values(c.items).reduce((a, b) => a + b, 0)])).toEqual([
-      ['bronze', 8, 0],
-      ['argent', 16, 0],
-      ['or', 4, 1],
-      ['diamant', 40, 0],
-    ]);
-    // Hors pièces de remplacement du héros : chaque médaille vaut sa part du coffre de diamant.
-    const values = Object.values(ECONOMY.medalChest.content).map((c) => c.coins + 20 * c.items);
-    expect(values.map((v) => v / 32)).toEqual([0.25, 0.5, 0.75, 1]);
-    expect(chests.reduce((s, c) => s + c.coins, 0)).toBe(68);
-    expect(chests.every((c) => c.rubies === 0)).toBe(true);
+    const chapter = tiers.map((t) => masteryChest('chapitre', t, seq(0.99)));
+    const subject = tiers.map((t) => masteryChest('matiere', t, seq(0.99)));
+    expect(chapter.map((c) => c.rarity)).toEqual(['commun', 'rare', 'epique', 'legendaire']);
+    expect(chapter.every((c) => c.grand === false)).toBe(true);
+    for (const [i, grand] of subject.entries()) {
+      expect(grand).toMatchObject({ grand: true, medal: tiers[i] });
+      expect(grand.coins).toBeGreaterThan(chapter[i]!.coins);
+      expect(grand.rubies).toBeGreaterThan(chapter[i]!.rubies);
+    }
   });
 
   it('Diamant : une chance sur 4 d’un Acad-Héros manquant, sinon des pièces en plus', () => {
-    expect(medalChest('diamant', seq(0.1, 0), ['lina'])).toMatchObject({
+    const base = ECONOMY.masteryChest.chapitre.diamant.coins;
+    expect(masteryChest('chapitre', 'diamant', seq(0.1, 0.1, 0.1, 0), ['lina'])).toMatchObject({
       hero: { id: 'lina', duplicate: false },
-      coins: 32,
+      coins: base,
     });
-    expect(medalChest('diamant', seq(0.25), ['lina'])).toMatchObject({ hero: null, coins: 40 });
+    expect(masteryChest('chapitre', 'diamant', seq(0.99), ['lina'])).toMatchObject({ hero: null, coins: base + 10 });
     // Aucun héros à trouver : les pièces.
-    expect(medalChest('diamant', seq(0.1, 0))).toMatchObject({ hero: null, coins: 40 });
-    expect(medalChest('or', seq(0, 0, 0), ['lina'])).toMatchObject({ hero: null, coins: 4 });
+    expect(masteryChest('chapitre', 'diamant', seq(0.1))).toMatchObject({ hero: null, coins: base + 10 });
+    expect(masteryChest('chapitre', 'or', seq(0), ['lina'])).toMatchObject({ hero: null });
   });
 
   it('boss : la médaille fixe la rareté, parfois un cran au-dessus, jamais en dessous', () => {

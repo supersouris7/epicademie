@@ -1,14 +1,5 @@
 import type { CheckResult, Question, Response } from '@epicademie/content';
-import {
-  medal,
-  recordAnswer,
-  seriesScore,
-  trainingXp,
-  UNAIDED_SERIES,
-  type Medal,
-  type PlannedQuestion,
-  type TrainingState,
-} from '@epicademie/engine';
+import { recordAnswer, trainingXp, type PlannedQuestion, type TrainingState } from '@epicademie/engine';
 import type { SessionSummary } from '@epicademie/shared';
 import type { HeroLine, HeroMoment } from '../../shared/lib/dialogue.ts';
 import type { SoundName } from '../../shared/lib/sound.ts';
@@ -55,10 +46,9 @@ export interface Retry {
 
 /**
  * Issue d'une question prévue de la série (les questions similaires n'en ont pas) : trouvée seul du
- * premier coup, avec un Indice, rattrapée au 2e essai, pas encore trouvée ; à l'Épreuve, seulement
- * « répondue ».
+ * premier coup, avec un Indice, rattrapée au 2e essai ou pas encore trouvée.
  */
-export type Mark = 'seul' | 'indice' | 'rattrape' | 'rate' | 'repondue';
+type Mark = 'seul' | 'indice' | 'rattrape' | 'rate';
 
 /** Réaction du héros en haut de l'écran ; `nonce` relance l'animation de la bulle. */
 export interface HeroReaction extends HeroLine {
@@ -71,15 +61,13 @@ export interface TrainingScreen {
   readonly current: Current | null;
   readonly answered: Answered | null;
   readonly retry: Retry | null;
-  /** Épreuve du chapitre : aucune aide ni correction avant la fin. */
-  readonly exam: boolean;
   /** Indices pris pour la question en cours : 0, 1 (indice) ou 2 (renforcé). */
   readonly hintLevel: number;
   /** Objets Indice dans le sac. */
   readonly hints: number;
   /** Nœud choisi sur une figure (réponse « point »). */
   readonly picked: { readonly x: number; readonly y: number } | null;
-  /** Issues des questions prévues, dans l'ordre (cases de progression). */
+  /** Issues des questions prévues, dans l'ordre (« Trouvé seul » du bilan). */
   readonly marks: readonly Mark[];
   /** Questions à revoir (récapitulatif de fin). */
   readonly missed: readonly Missed[];
@@ -92,13 +80,12 @@ export interface TrainingScreen {
   readonly retries: number;
 }
 
-export const initialTrainingScreen = (training: TrainingState, hello: HeroLine, exam = false): TrainingScreen => ({
+export const initialTrainingScreen = (training: TrainingState, hello: HeroLine): TrainingScreen => ({
   training,
   sessionId: null,
   current: null,
   answered: null,
   retry: null,
-  exam,
   hintLevel: 0,
   hints: 0,
   picked: null,
@@ -146,21 +133,6 @@ export function answerSound(s: TrainingScreen, correct: boolean): SoundName {
 const marked = (s: TrainingScreen, mark: Mark): readonly Mark[] =>
   s.current?.plan.variant === false ? [...s.marks, mark] : s.marks;
 
-/**
- * Médaille encore accessible sur la série d'une notion, si tout le reste est trouvé seul : mêmes
- * règles que le serveur (`seriesScore`). Diamant déjà acquis (`best`) : on vise l'Or.
- */
-export function targetMedal(s: TrainingScreen, best: number): Medal {
-  const count = (mark: Mark) => s.marks.filter((m) => m === mark).length;
-  // Question en cours : un Indice pris ou une 1re erreur comptent dès maintenant.
-  const pending = s.current?.plan.variant === false && !s.answered && (s.hintLevel > 0 || s.retry !== null);
-  const aided = count('indice') + count('rattrape') + (pending ? 1 : 0);
-  const missed = count('rate');
-  const { length } = s.training;
-  const target = medal({ best: seriesScore(length - missed, length, missed + aided === 0, aided) });
-  return target === 'diamant' && best >= UNAIDED_SERIES ? 'or' : target;
-}
-
 /** La réponse est la 1re à cette question (elle compte et part au serveur) ; un 2e essai, non. */
 export const isFirstAttempt = (s: TrainingScreen) => s.retry === null;
 
@@ -196,26 +168,22 @@ export function createTrainingReducer(heroSays: (moment: HeroMoment) => HeroLine
     const { correct, why } = result;
     const streak = streakAfter(s, correct);
     const xp = trainingXp({ correct, variant: current.plan.variant, attempt: 1 });
-    // À l'Épreuve, le héros ne dit pas si c'est juste : la correction vient à la fin.
-    const reacted = s.exam ? s : react(s, correct ? (streak >= 3 ? 'streak' : 'correct') : 'wrong');
+    const reacted = react(s, correct ? (streak >= 3 ? 'streak' : 'correct') : 'wrong');
     const scored: TrainingScreen = {
       ...reacted,
       streak,
       missed: correct
         ? s.missed
-        : [
-            ...s.missed,
-            { prompt: current.question.prompt, answer: formatAnswer(current.question), steps: current.question.steps },
-          ],
+        : [...s.missed, { prompt: current.question.prompt, answer: formatAnswer(current.question) }],
       training: recordAnswer(s.training, current.plan, correct),
     };
-    if (!correct && !s.exam && canRetry(current.question)) {
+    if (!correct && canRetry(current.question)) {
       const nonce = s.retries + 1;
       const excluded = response.kind === 'choice' ? response.index : undefined;
       return { ...scored, retry: { why, excluded, nonce }, retries: nonce, picked: null };
     }
     const found = s.hintLevel > 0 ? 'indice' : 'seul';
-    const mark: Mark = s.exam ? 'repondue' : correct ? found : 'rate';
+    const mark: Mark = correct ? found : 'rate';
     return { ...scored, marks: marked(s, mark), answered: { correct, why, given: response, xp, streak } };
   };
 

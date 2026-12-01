@@ -8,14 +8,13 @@ import { ListenButton } from '../../shared/question/ListenButton.tsx';
 import { READ_ALOUD_GRADES } from '../../shared/lib/speech.ts';
 import { StatementPanel } from '../../shared/question/StatementPanel.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
-import { dockSize, promptSize, statementSize, toolTabs } from '../../shared/question/tools.ts';
-import { Questy } from '../../shared/ui/mascot/Questy.tsx';
+import { dockSize, promptSize, statementSize } from '../../shared/question/tools.ts';
 import type { Current, TrainingScreen } from './state.ts';
 
 type Point = { readonly x: number; readonly y: number };
 
 /**
- * Question en cours : énoncé (notion, niveau, 2e essai, conseil d'outil, figure) et zone de
+ * Question en cours : énoncé (notion, niveau, 2e essai, figure) et zone de
  * réponse (avec la bulle de l'objet Indice), remplacée par la correction une fois la réponse donnée. Après une erreur,
  * l'explication prend la place des outils et s'agrandit (l'énoncé reste en haut).
  */
@@ -79,15 +78,7 @@ export function TrainingQuestion({
                 question={current.question}
                 readPrompt={READ_ALOUD_GRADES.includes(getChapterOfSkill(current.question.skillId)?.grade ?? '')}
               />
-              {screen.exam && !answered && (
-                <p className="text-muted basis-full text-sm font-bold" role="note">
-                  Pas d’aide pendant l’épreuve : montre ce que tu sais faire ! La correction vient à la fin.
-                </p>
-              )}
             </div>
-            {advice && !answered && !screen.retry && toolTabs(current.question, skill).includes(advice) && (
-              <AdviceNote advice={advice} compact={current.question.figure !== undefined} />
-            )}
           </StatementPanel>
 
           {/* Écran coupé : pavé et outils en bas (portrait) ou sur le côté (paysage). */}
@@ -108,29 +99,12 @@ export function TrainingQuestion({
   );
 }
 
-/** Correction affichée : après une erreur, sauf à l'Épreuve (correction à la fin). */
-const isExplaining = ({ answered, exam }: TrainingScreen) => answered !== null && !answered.correct && !exam;
+/** Correction affichée : après une erreur. */
+const isExplaining = ({ answered }: TrainingScreen) => answered !== null && !answered.correct;
 
 /** Après une erreur sur un point : la bonne réponse apparaît sur la figure. */
 const revealedPoint = (question: Question, explaining: boolean) =>
   explaining && question.answer.kind === 'point' ? question.answer : null;
-
-/**
- * Conseil d'outil de Questy (1re question de chaque notion). Sur téléphone, avec une figure, seul
- * l'onglet de l'outil brille (le conseil reste lu par les lecteurs d'écran) : pas de texte rogné.
- */
-function AdviceNote({ advice, compact }: { readonly advice: NonNullable<Skill['advice']>; readonly compact: boolean }) {
-  return (
-    <p className={`flex items-center gap-2 text-base font-bold ${compact ? 'phone:sr-only' : ''}`} role="note">
-      <Questy mood={advice === 'calculatrice' ? 'happy' : 'wink'} size={64} />
-      <span className="cartoon bg-surface-2 px-3 py-1.5">
-        {advice === 'calculatrice'
-          ? 'Tu peux t’aider de la calculatrice.'
-          : 'Je te conseille de faire un brouillon pour cette question.'}
-      </span>
-    </p>
-  );
-}
 
 /** Notion, « question similaire » (variante) et niveau. */
 function QuestionMeta({
@@ -175,17 +149,13 @@ function AnswerDock({
   readonly bubble: ReactNode;
   readonly onMemo: () => void;
 }) {
-  const { answered, retry, picked, exam, training } = screen;
+  const { answered, retry, picked, training } = screen;
   const explaining = isExplaining(screen);
   return (
     <section
       className={`flex min-h-0 min-w-0 flex-col ${explaining ? 'side:h-full min-h-[clamp(280px,40dvh,390px)] flex-1 shrink-0' : `side:h-[min(100%,35rem)]! xl:side:h-[min(100%,42.5rem)]! side:self-center ${dockSize()}`}`}
     >
-      {answered && exam ? (
-        <p className="font-display self-center text-2xl" role="status">
-          Réponse enregistrée.
-        </p>
-      ) : answered ? (
+      {answered ? (
         <Feedback
           question={current.question}
           correct={answered.correct}

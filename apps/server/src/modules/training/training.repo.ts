@@ -32,8 +32,6 @@ export interface NewSession {
   readonly subject: SubjectId;
   readonly chapterId: string;
   readonly skillId: string | null;
-  /** Épreuve du chapitre. */
-  readonly epreuve?: boolean;
   /** État d'un combat de boss, déjà mis au format stocké par le module « combats ». */
   readonly battle?: unknown;
   /** Catégorie d'appareil (absente : la famille s'oppose aux statistiques d'usage). */
@@ -116,37 +114,18 @@ export function trainingRepo(db: Executor) {
         .orderBy(asc(attempts.id));
     },
 
-    /**
-     * Enregistre la validation du chapitre ; false si le profil l'avait déjà validé (la clé
-     * primaire garantit une seule récompense, même avec deux requêtes simultanées).
-     */
-    async insertChapterReward(profileId: string, chapterId: string, sessionId: string): Promise<boolean> {
-      const rows = await db
-        .insert(chapterRewards)
-        .values({ profileId, chapterId, sessionId })
-        .onConflictDoNothing()
-        .returning({ chapterId: chapterRewards.chapterId });
-      return rows.length > 0;
-    },
-
-    /**
-     * Marque les médailles d'une notion comme récompensées et renvoie celles qui ne l'étaient pas
-     * (clé primaire : jamais deux coffres, même avec deux requêtes simultanées).
-     */
-    async claimMedals(
+    /** Inscrit les médailles d'une notion pas encore notées (clé primaire : une seule fois chacune). */
+    async recordMedals(
       profileId: string,
       skillId: string,
       medals: readonly BossMedal[],
       sessionId: string,
-    ): Promise<BossMedal[]> {
-      if (medals.length === 0) return [];
-      const rows = await db
+    ): Promise<void> {
+      if (medals.length === 0) return;
+      await db
         .insert(medalRewards)
         .values(medals.map((medal) => ({ profileId, skillId, medal, sessionId })))
-        .onConflictDoNothing()
-        .returning({ medal: medalRewards.medal });
-      const claimed = new Set(rows.map((r) => r.medal));
-      return medals.filter((m) => claimed.has(m));
+        .onConflictDoNothing();
     },
 
     async chapterTrophies(profileId: string) {

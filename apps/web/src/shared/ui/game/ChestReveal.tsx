@@ -1,13 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ITEMS, ITEM_INFO, type Chest, type ChestRarity, HERO_NAMES } from '@epicademie/shared';
+import {
+  CHEST_RARITIES,
+  ChestSchema,
+  ITEMS,
+  ITEM_INFO,
+  type Chest,
+  type ChestRarity,
+  HERO_NAMES,
+} from '@epicademie/shared';
 import { chestIcon, ITEM_ICONS } from '../../../design/items.ts';
 import { playSound } from '../../lib/sound.ts';
 import { BlinkText } from './BlinkText.tsx';
 import { MEDAL_CHESTS } from './chestNames.ts';
+import { GameButton } from './GameButton.tsx';
 import { GameIcon } from './GameIcon.tsx';
 
-const NO_CHEST = 'Un coffre t’attend à ta prochaine nouvelle médaille !';
+const NO_CHEST = 'Complète un chapitre pour gagner son coffre !';
 /** Coffre générique (icônes, notes) : le coffre rare. */
 export const CHEST_ICON = 'rewards-chests-rare';
 const RARITY: Record<ChestRarity, { readonly name: string; readonly glow: string }> = {
@@ -16,8 +25,64 @@ const RARITY: Record<ChestRarity, { readonly name: string; readonly glow: string
   epique: { name: 'Coffre épique', glow: '#b26bff' },
   legendaire: { name: 'Coffre légendaire', glow: '#ffd23f' },
 };
-/** Nom d'un coffre : celui de la médaille qu'il récompense, sinon sa rareté. */
-const chestName = ({ medal, rarity }: Chest) => (medal ? MEDAL_CHESTS[medal] : RARITY[rarity].name);
+/** Nom d'un coffre : son palier (grand coffre pour une matière), sinon sa rareté. */
+const chestName = ({ medal, grand, rarity }: Chest) => {
+  if (!medal) return RARITY[rarity].name;
+  return grand ? `Grand ${MEDAL_CHESTS[medal].toLowerCase()}` : MEDAL_CHESTS[medal];
+};
+
+/** Butin d'un ou de plusieurs coffres (cumulé) : objets, pièces, rubis, Acad-Héros trouvés. */
+function lootOf(chests: readonly Chest[]) {
+  const total = (count: (c: Chest) => number) => chests.reduce((sum, c) => sum + count(c), 0);
+  const items = ITEMS.map((i) => ({ i, n: total((c) => c.items[i] ?? 0) })).filter(({ n }) => n > 0);
+  const rubies = total((c) => c.rubies);
+  return [
+    ...items.map(({ i, n }) => ({ id: i, icon: ITEM_ICONS[i], label: `${ITEM_INFO[i].name} +${n}` })),
+    { id: 'coins', icon: 'icons-resources-coin', label: `+${total((c) => c.coins)} pièces` },
+    ...(rubies > 0 ? [{ id: 'rubies', icon: 'icons-resources-gem', label: `+${rubies} rubis` }] : []),
+    ...chests.flatMap(({ hero }, k) =>
+      hero
+        ? [
+            {
+              id: `hero-${k}`,
+              icon: 'icons-navigation-team',
+              label: hero.duplicate
+                ? `${HERO_NAMES[hero.id]} est déjà dans ta collection : changé en pièces`
+                : `Nouvel Acad-Héros : ${HERO_NAMES[hero.id]} !`,
+            },
+          ]
+        : [],
+    ),
+  ];
+}
+
+/** Butin résumé, sans animation. */
+function LootSummary({ chests }: { readonly chests: readonly Chest[] }) {
+  return (
+    <div className="flex flex-wrap justify-center gap-4">
+      {lootOf(chests).map((l) => (
+        <span key={l.id} className="flex items-center gap-1 font-bold text-white">
+          <GameIcon id={l.icon} size={36} />
+          {l.label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Coffre ouvert, rangé dans le bilan. */
+function OpenedChest({ chest }: { readonly chest: Chest }) {
+  return (
+    <section className="cartoon bevel bg-accent flex flex-col items-center gap-2 p-3 text-center">
+      <h2 className="font-display text-toon flex items-center gap-2 text-xl">
+        <GameIcon id={chestIcon(chest.rarity, true)} size={44} />
+        {chestName(chest)}
+      </h2>
+      {chest.from && <p className="font-bold text-white">{chest.from}</p>}
+      <LootSummary chests={[chest]} />
+    </section>
+  );
+}
 
 /** Éclairs autour du coffre fermé (dessinés en code, couleur de la rareté). */
 function Bolts({ color }: { readonly color: string }) {
@@ -96,21 +161,24 @@ function ChestLight({ color }: { readonly color: string }) {
 }
 
 /**
- * Coffre d'équipement (nouvelle médaille, nouveau record de défi), en plein écran :
+ * Coffre d'équipement (palier de chapitre ou de matière, record de défi, boss), en plein écran :
  * le coffre de sa rareté tremble entouré d'éclairs ; un toucher n'importe où l'ouvre dans un flash,
  * la lumière jaillit du coffre et le butin sort objet par objet ; un nouveau toucher continue
  * (Entrée et Espace aussi : un bouton invisible couvre l'écran).
- * Pas de coffre cette fois : un mot pour dire comment en gagner un (`empty`).
+ * Pas de coffre cette fois : un mot pour dire comment en gagner un. `rank` : place dans une série de
+ * coffres (« Coffre 2 sur 4 »). `onOpenAll` : bouton « Tout ouvrir » pour ne pas les voir un à un.
  */
 export function ChestReveal({
   chest,
-  empty = NO_CHEST,
+  rank,
   onDone,
+  onOpenAll,
 }: {
   readonly chest: Chest | null;
-  readonly empty?: string;
+  readonly rank?: string;
   /** Butin vu : le coffre est refermé (le suivant peut s'ouvrir). */
   readonly onDone?: () => void;
+  readonly onOpenAll?: () => void;
 }) {
   const reduce = useReducedMotion();
   const [stage, setStage] = useState<'closed' | 'open' | 'done'>('closed');
@@ -123,50 +191,17 @@ export function ChestReveal({
     return (
       <p className="cartoon bg-surface-2 flex items-center justify-center gap-2 p-3 text-center font-bold">
         <GameIcon id={chestIcon('commun')} size="sm" className="grayscale" />
-        {empty}
+        {NO_CHEST}
       </p>
     );
   }
   const r = RARITY[chest.rarity];
-  // Un coffre de médaille s'annonce par son nom (le bronze ne contient pas d'équipement).
+  // Un coffre de palier s'annonce par son nom.
   const title = chest.medal ? `Un ${chestName(chest).toLowerCase()} !` : 'Un coffre d’équipement !';
-  const items = ITEMS.filter((i) => (chest.items[i] ?? 0) > 0);
-  const loot = [
-    ...items.map((i) => ({ id: i, icon: ITEM_ICONS[i], label: `${ITEM_INFO[i].name} +${chest.items[i] ?? 0}` })),
-    { id: 'coins', icon: 'icons-resources-coin', label: `+${chest.coins} pièces` },
-    ...(chest.rubies > 0 ? [{ id: 'rubies', icon: 'icons-resources-gem', label: `+${chest.rubies} rubis` }] : []),
-    ...(chest.hero
-      ? [
-          {
-            id: 'hero',
-            icon: 'icons-navigation-team',
-            label: chest.hero.duplicate
-              ? `${HERO_NAMES[chest.hero.id]} est déjà dans ta collection : changé en pièces`
-              : `Nouvel Acad-Héros : ${HERO_NAMES[chest.hero.id]} !`,
-          },
-        ]
-      : []),
-  ];
-
+  const loot = lootOf([chest]);
+  const hasItems = ITEMS.some((i) => (chest.items[i] ?? 0) > 0);
   // Après la révélation : le butin reste résumé dans le bilan.
-  if (stage === 'done') {
-    return (
-      <section className="cartoon bevel bg-accent flex flex-col items-center gap-2 p-3 text-center">
-        <h2 className="font-display text-toon flex items-center gap-2 text-xl">
-          <GameIcon id={chestIcon(chest.rarity, true)} size={44} />
-          {chestName(chest)}
-        </h2>
-        <div className="flex flex-wrap justify-center gap-4">
-          {loot.map((l) => (
-            <span key={l.id} className="flex items-center gap-1 font-bold text-white">
-              <GameIcon id={l.icon} size={36} />
-              {l.label}
-            </span>
-          ))}
-        </div>
-      </section>
-    );
-  }
+  if (stage === 'done') return <OpenedChest chest={chest} />;
 
   const advance = () => {
     if (stage === 'closed') {
@@ -193,14 +228,27 @@ export function ChestReveal({
         aria-label={stage === 'closed' ? 'Ouvrir le coffre' : 'Continuer'}
         className="absolute inset-0 z-0 cursor-pointer"
       />
+      {onOpenAll && (
+        <div className="absolute top-3 right-3 z-20">
+          <GameButton variant="surface" size="sm" onClick={onOpenAll}>
+            Tout ouvrir
+          </GameButton>
+        </div>
+      )}
       <motion.h2
         key={stage}
-        initial={{ y: -20, opacity: 0 }}
+        initial={reduce ? false : { y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         className="font-display text-toon pointer-events-none relative z-10 text-4xl tracking-wide text-balance sm:text-5xl"
       >
         {stage === 'closed' ? title : chestName(chest)}
       </motion.h2>
+
+      {(chest.from ?? rank) && (
+        <p className="pointer-events-none relative z-10 text-xl font-bold text-white">
+          {[chest.from, rank].filter(Boolean).join(' · ')}
+        </p>
+      )}
 
       <div className="pointer-events-none relative z-10 flex h-[min(52vw,300px)] w-[min(80vw,420px)] items-center justify-center">
         {stage === 'closed' ? (
@@ -218,8 +266,8 @@ export function ChestReveal({
         ) : (
           <>
             <motion.div
-              initial={{ scale: 0.4, rotate: -10 }}
-              animate={{ scale: [0.4, 1.25, 1], rotate: 0 }}
+              initial={reduce ? false : { scale: 0.4, rotate: -10 }}
+              animate={reduce ? undefined : { scale: [0.4, 1.25, 1], rotate: 0 }}
               transition={{ duration: 0.6, ease: 'easeOut' }}
               className="relative isolate"
             >
@@ -231,13 +279,15 @@ export function ChestReveal({
               </div>
             </motion.div>
             {/* Flash blanc de l'ouverture. */}
-            <motion.div
-              aria-hidden
-              className="pointer-events-none fixed inset-0 bg-white"
-              initial={{ opacity: 0.95 }}
-              animate={{ opacity: 0 }}
-              transition={{ duration: 0.6 }}
-            />
+            {!reduce && (
+              <motion.div
+                aria-hidden
+                className="pointer-events-none fixed inset-0 bg-white"
+                initial={{ opacity: 0.95 }}
+                animate={{ opacity: 0 }}
+                transition={{ duration: 0.6 }}
+              />
+            )}
           </>
         )}
       </div>
@@ -259,7 +309,7 @@ export function ChestReveal({
             {loot.map((l, k) => (
               <motion.span
                 key={l.id}
-                initial={{ y: -120, scale: 0.2, opacity: 0 }}
+                initial={reduce ? false : { y: -120, scale: 0.2, opacity: 0 }}
                 animate={{ y: 0, scale: 1, opacity: 1 }}
                 transition={{ delay: 0.45 + 0.3 * k, type: 'spring', stiffness: 260, damping: 12 }}
                 className="flex flex-col items-center gap-1 font-bold text-white"
@@ -270,14 +320,12 @@ export function ChestReveal({
             ))}
           </div>
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6 + 0.3 * loot.length }}
             className="pointer-events-none relative z-10 flex flex-col items-center gap-2"
           >
-            {items.length > 0 && (
-              <p className="font-bold text-white">Ton équipement t’attend pour les combats de boss !</p>
-            )}
+            {hasItems && <p className="font-bold text-white">Ton équipement t’attend pour les combats de boss !</p>}
             <BlinkText delay={0} className="text-sm font-bold text-white/70">
               Touche l’écran pour continuer
             </BlinkText>
@@ -288,12 +336,57 @@ export function ChestReveal({
   );
 }
 
+/** Au-delà, seuls les plus beaux coffres s'ouvrent en détail. */
+const MAX_DETAILED = 5;
+const BEST_SHOWN = 3;
+
+/** Beauté d'un coffre : sa rareté, puis grand coffre, puis palier. */
+const MEDALS = ChestSchema.shape.medal.unwrap().options;
+const beauty = ({ rarity, grand, medal }: Chest) =>
+  CHEST_RARITIES.indexOf(rarity) * 100 + (grand ? 10 : 0) + (medal ? MEDALS.indexOf(medal) + 1 : 0);
+
 /**
- * Plusieurs coffres gagnés d'un coup (médailles sautées) : ils s'ouvrent l'un après l'autre, le
- * plus beau en dernier ; le butin de chacun reste résumé. Aucun : le mot `empty`.
+ * Plusieurs coffres gagnés d'un coup (paliers franchis ensemble) : ils s'ouvrent à la suite sur le
+ * même écran, le butin de chacun reste résumé. Au-delà de 5 (rattrapage), seuls les 3 plus beaux
+ * s'ouvrent en détail, le plus beau en dernier. Les autres, comme ceux que « Tout ouvrir » (dès le
+ * 2e) fait sauter, sont réunis dans un récapitulatif unique au butin cumulé.
  */
-export function ChestCascade({ chests, empty }: { readonly chests: readonly Chest[]; readonly empty?: string }) {
+export function ChestCascade({ chests }: { readonly chests: readonly Chest[] }) {
   const [shown, setShown] = useState(1);
-  if (chests.length === 0) return <ChestReveal chest={null} empty={empty} />;
-  return chests.slice(0, shown).map((chest, i) => <ChestReveal key={i} chest={chest} onDone={() => setShown(i + 2)} />);
+  /** « Tout ouvrir » touché : nombre de coffres vus en détail avant. */
+  const [skippedAt, setSkippedAt] = useState<number | null>(null);
+  const many = chests.length > MAX_DETAILED;
+  const detailed = many ? [...chests].sort((a, b) => beauty(a) - beauty(b)).slice(-BEST_SHOWN) : chests;
+  const others = many ? chests.filter((c) => !detailed.includes(c)) : [];
+  const done = skippedAt ?? detailed.length;
+  const recap = skippedAt !== null || shown > detailed.length ? [...detailed.slice(done), ...others] : ([] as Chest[]);
+  return (
+    <>
+      {detailed.slice(0, Math.min(shown, done)).map((chest, i) => (
+        <ChestReveal
+          key={i}
+          chest={chest}
+          rank={detailed.length > 1 ? `Coffre ${i + 1} sur ${detailed.length}` : undefined}
+          onDone={() => setShown(i + 2)}
+          onOpenAll={
+            i > 0
+              ? () => {
+                  setSkippedAt(i);
+                  playSound('chest');
+                }
+              : undefined
+          }
+        />
+      ))}
+      {recap.length > 0 && (
+        <section className="cartoon bevel bg-accent flex flex-col items-center gap-2 p-3 text-center">
+          <h2 className="font-display text-toon flex items-center gap-2 text-xl">
+            <GameIcon id={CHEST_ICON} size={44} />+ {recap.length}{' '}
+            {recap.length > 1 ? 'autres coffres' : 'autre coffre'}
+          </h2>
+          <LootSummary chests={recap} />
+        </section>
+      )}
+    </>
+  );
 }

@@ -86,7 +86,7 @@ test('Parcours clés utilisables en moins de 300 ms avec 50 ms de latence', asyn
   ]);
   times['entrainement (chapitres)'] = await tap(page, () => button('Maths').click(), [
     ['h1', 'Entraînement · Maths'],
-    ['main ul li button', 'acquise'],
+    ['main ol li button', 'acquise'],
   ]);
   await back();
   await back();

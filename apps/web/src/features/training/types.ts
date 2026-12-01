@@ -2,6 +2,4 @@
 export interface Missed {
   readonly prompt: string;
   readonly answer: string;
-  /** Explication pas à pas (correction détaillée après l'Épreuve du chapitre). */
-  readonly steps?: readonly string[];
 }

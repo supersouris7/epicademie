@@ -75,7 +75,7 @@ describe('accueil et choix du jeu', () => {
     await user.click(screen.getByRole('button', { name: /Entraînement/ }));
     // Même présentation que le Mode Histoire : accroche sur la bannière, encart d'information, plus de Questy.
     expect(await screen.findByText('Entraîne-toi, gagne des médailles et des coffres !')).toBeInTheDocument();
-    expect(screen.getByRole('note')).toHaveTextContent(/Chaque nouvelle médaille t’offre un coffre/);
+    expect(screen.getByRole('note')).toHaveTextContent(/Complète un chapitre pour gagner son coffre/);
     expect(screen.getByRole('button', { name: /Notions acquises en Maths|Maths/ })).toBeInTheDocument();
   });
 

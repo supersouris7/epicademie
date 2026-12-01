@@ -7,6 +7,7 @@ import {
   type ChestRarity,
   type HeroId,
   type Inventory,
+  type MasteryKind,
 } from '@epicademie/shared';
 import { ECONOMY } from './economy.ts';
 import { medal } from './srs.ts';
@@ -14,9 +15,8 @@ import { medal } from './srs.ts';
 /**
  * Coffres d'équipement (docs/SPEC.md §6.2 bis). Un coffre récompense une progression ; le serveur
  * la vérifie, puis applique ces conditions :
- * - notions (Entraînement, Épreuve ; défis : notion déjà acquise, docs/adr/0048) : un coffre par
- *   médaille nouvelle, médailles sautées comprises, une seule fois chacune ; son contenu dépend de
- *   la médaille (docs/adr/0044) ;
+ * - chapitre et matière : un coffre par palier, une seule fois chacun (`mastery.ts`, docs/adr/0050) ;
+ *   une série seule ne rapporte que de l'XP ;
  * - boss : un coffre à la 1re victoire et à chaque médaille améliorée, de la rareté de la médaille
  *   (bronze → commun … diamant → légendaire), avec une chance de monter d'un cran.
  * Le coffre contient des objets tirés au hasard, des pièces et parfois des rubis. Jamais achetable.
@@ -46,7 +46,7 @@ export function drawItems(count: number, random: () => number): Partial<Inventor
 /** Remplit un coffre de la rareté donnée. `random` renvoie un nombre dans [0, 1). */
 export function fillChest(rarity: ChestRarity, random: () => number): Chest {
   const { items, coins, rubies } = CHEST_CONTENT[rarity];
-  // Pas d'Acad-Héros dans ces coffres : seul le coffre de médaille Diamant peut en donner un.
+  // Pas d'Acad-Héros dans ces coffres : seuls les coffres de maîtrise au Diamant peuvent en donner un.
   return { rarity, items: drawItems(items, random), coins, rubies, hero: null };
 }
 
@@ -57,23 +57,21 @@ export function medalsUpTo(score: number): BossMedal[] {
 }
 
 /**
- * Prochain coffre de médaille à gagner sur une notion dont la meilleure série est notée `best`,
- * ou null une fois le Diamant obtenu.
+ * Coffre d'un palier de chapitre, ou grand coffre d'une matière. `missingHeroes` : Acad-Héros
+ * jouables que le profil n'a pas encore ; au Diamant, un tirage peut en donner un, sinon des pièces
+ * en plus.
  */
-export function nextMedalChest(best: number): { readonly medal: BossMedal; readonly rarity: ChestRarity } | null {
-  const medal = BOSS_MEDALS[medalsUpTo(best).length];
-  return medal ? { medal, rarity: ECONOMY.medalChest.content[medal].rarity } : null;
-}
-
-/**
- * Coffre d'une médaille de notion. `missingHeroes` : Acad-Héros jouables que le profil n'a pas
- * encore ; au Diamant, un tirage peut en donner un, sinon des pièces en plus.
- */
-export function medalChest(earned: BossMedal, random: () => number, missingHeroes: readonly HeroId[] = []): Chest {
-  const { rarity, items, coins } = ECONOMY.medalChest.content[earned];
-  const chest = { rarity, medal: earned, items: drawItems(items, random), coins, rubies: 0, hero: null };
-  if (earned !== 'diamant') return chest;
-  const { chance, otherwiseCoins } = ECONOMY.medalChest.diamondHero;
+export function masteryChest(
+  kind: MasteryKind,
+  tier: BossMedal,
+  random: () => number,
+  missingHeroes: readonly HeroId[] = [],
+): Chest {
+  const { rarity, items, coins, rubies } = ECONOMY.masteryChest[kind][tier];
+  const grand = kind === 'matiere';
+  const chest = { rarity, medal: tier, grand, items: drawItems(items, random), coins, rubies, hero: null };
+  if (tier !== 'diamant') return chest;
+  const { chance, otherwiseCoins } = ECONOMY.masteryChest.diamondHero;
   const found = random() < chance ? missingHeroes[Math.floor(random() * missingHeroes.length)] : undefined;
   if (found) return { ...chest, hero: { id: found, duplicate: false } };
   return { ...chest, coins: coins + otherwiseCoins };

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ChestSchema } from './items.ts';
+import { MasteryRewardSchema } from './mastery.ts';
 import { MODE_IDS } from './modes.ts';
 import { SUBJECT_IDS, SubjectInputSchema } from './subjects.ts';
 
@@ -43,7 +44,7 @@ export const SessionCreateSchema = z.object({
   chapterId: ContentIdSchema,
   /** null = tout le chapitre. */
   skillId: ContentIdSchema.nullable(),
-  /** Épreuve du chapitre : série mélangée de toutes ses notions (mode entraînement, skillId null). */
+  /** Épreuve du chapitre, mode retiré (docs/adr/0050) : `true` est refusé. Gardé pour la v1. */
   epreuve: z.boolean().optional(),
   /**
    * Défis : record resté sur l'appareil, point de départ du record tenu par le serveur (il ne
@@ -145,8 +146,8 @@ export const SessionSkillSummarySchema = z.object({
 });
 export type SessionSkillSummary = z.infer<typeof SessionSkillSummarySchema>;
 
-/** Résultat d'une Épreuve du chapitre (calculé par le serveur sur les réponses enregistrées). */
-export const EpreuveResultSchema = z.object({
+/** Résultat d'une Épreuve du chapitre : mode retiré, plus jamais envoyé (gardé pour la v1). */
+const EpreuveResultSchema = z.object({
   chapterId: z.string(),
   passed: z.boolean(),
   /** Première validation du chapitre : coffre « chapitre » et trophée gagnés maintenant. */
@@ -156,9 +157,8 @@ export const EpreuveResultSchema = z.object({
   /** Notion à renforcer en priorité (conseil d'entraînement), null si tout est réussi. */
   weakestSkillId: z.string().nullable(),
 });
-export type EpreuveResult = z.infer<typeof EpreuveResultSchema>;
 
-/** Trophée de chapitre (épreuve réussie). */
+/** Trophée d'une ancienne Épreuve du chapitre réussie. */
 export const ChapterTrophySchema = z.object({ chapterId: z.string(), obtainedAt: z.iso.datetime() });
 export type ChapterTrophy = z.infer<typeof ChapterTrophySchema>;
 
@@ -191,13 +191,15 @@ export const SessionSummarySchema = z.object({
   levelAfter: z.number().int().positive(),
   skills: z.array(SessionSkillSummarySchema).readonly(),
   /**
-   * Plus beau coffre gagné, ou null : il récompense une progression (nouvelle médaille, nouveau
-   * record de défi, épreuve réussie pour la première fois).
+   * Plus beau coffre gagné, ou null : il récompense une progression (palier de chapitre ou de
+   * matière, nouveau record de défi).
    */
   chest: ChestSchema.nullable(),
-  /** Tous les coffres gagnés, le plus beau en dernier (égal à `chest`) : un par médaille nouvelle. */
+  /** Tous les coffres à ouvrir, le plus beau en dernier (égal à `chest`). */
   chests: z.array(ChestSchema).readonly(),
-  /** Présent seulement pour une Épreuve du chapitre. */
+  /** Paliers de chapitre et de matière à annoncer avec les coffres. */
+  rewards: z.array(MasteryRewardSchema).readonly().optional(),
+  /** Mode retiré : jamais envoyé. */
   epreuve: EpreuveResultSchema.optional(),
   /** Présent seulement pour un défi (Contre-la-montre, Survie). */
   defi: DefiResultSchema.optional(),

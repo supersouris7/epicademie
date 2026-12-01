@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { AVAILABLE_HEROES, ITEM_PRICES, ITEMS, RUBY_PRICE } from '@epicademie/shared';
-import { medalChest, medalsUpTo } from './loot.ts';
+import { AVAILABLE_HEROES, ITEM_PRICES, ITEMS, RUBY_PRICE, type MasteryReward } from '@epicademie/shared';
+import { masteryChest } from './loot.ts';
+import { missingRewards } from './mastery.ts';
 import { SERIES_LENGTH, seriesScore } from './srs.ts';
 import { coinsForXp, PERFECT_BONUS } from './xp.ts';
 
@@ -64,21 +65,32 @@ function playSeries(accuracy: number, random: () => number) {
   return seriesScore(first + caught, SERIES, first === SERIES, caught);
 }
 
-/** Une année de séries d'entraînement, notion après notion : seuls les coffres paient. */
+/** Notions d'un chapitre (moyenne du catalogue : 4). */
+const NOTIONS = 4;
+
+/** Une année de séries d'entraînement, notion après notion : seuls les coffres de chapitre paient. */
 function simulate(player: Player, seed: number, perNotion = SERIES_PER_NOTION): Outcome {
   const random = rng(seed);
   const o: Outcome = { coins: 0, items: 0, series: 0, chests: 0 };
-  let rewarded = 0;
+  const chapter = { id: 'c', skillIds: Array.from({ length: NOTIONS }, (_, i) => String(i)) };
+  let bests: number[] = [];
+  let owned: MasteryReward[] = [];
   for (let n = 0; n < SCHOOL_DAYS * player.seriesPerDay; n++) {
-    if (n % perNotion === 0) rewarded = 0;
-    const earned = medalsUpTo(playSeries(player.accuracy, random));
-    for (const medal of earned.slice(rewarded)) {
-      const chest = medalChest(medal, random);
+    if (n % (perNotion * NOTIONS) === 0) {
+      bests = [];
+      owned = [];
+    }
+    const notion = Math.floor(n / perNotion) % NOTIONS;
+    bests[notion] = Math.max(bests[notion] ?? 0, playSeries(player.accuracy, random));
+    const best = (id: string) => bests[Number(id)] ?? 0;
+    const won = missingRewards({ chapters: [chapter], subjects: [], best, owned });
+    for (const reward of won) {
+      const chest = masteryChest('chapitre', reward.tier, random);
       o.chests++;
       o.coins += chest.coins;
       o.items += Object.values(chest.items).reduce((a, b) => a + b, 0);
     }
-    rewarded = Math.max(rewarded, earned.length);
+    owned = [...owned, ...won];
     o.series++;
   }
   return o;
@@ -153,17 +165,17 @@ describe('économie simulée sur une année scolaire', () => {
     expect(RUBY_PRICE / perSeries('coins')).toBeGreaterThan(30);
   });
 
-  it('pas de « farm » : rejouer sans fin une même notion plafonne à ses 4 coffres', () => {
-    const farm = simulate({ accuracy: 1, seriesPerDay: 4 }, 1, Number.POSITIVE_INFINITY);
+  it('pas de « farm » : rejouer sans fin un même chapitre plafonne à ses 4 coffres', () => {
+    const farm = simulate({ accuracy: 1, seriesPerDay: 4 }, 1, SCHOOL_DAYS);
     expect(farm.chests).toBe(4);
-    expect(farm.coins).toBeLessThanOrEqual(68);
-    expect(farm.items).toBe(1);
+    expect(farm.coins).toBeLessThanOrEqual(280);
+    expect(farm.items).toBe(5);
   });
 
   it('aucun blocage : un élève en difficulté gagne aussi des coffres et des pièces', () => {
     const struggling = population({ accuracy: 0.35, seriesPerDay: 1 });
     expect(median(struggling.map((o) => o.coins))).toBeGreaterThan(200);
-    expect(median(struggling.map((o) => o.chests))).toBeGreaterThan(20);
+    expect(median(struggling.map((o) => o.chests))).toBeGreaterThan(3);
   });
 
   it('jouer mieux rapporte plus, mais sans écart démesuré par série', () => {

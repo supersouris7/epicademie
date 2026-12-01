@@ -32,6 +32,8 @@ import {
   type LearningReport,
   type ParentWeek,
   type ItemId,
+  type MasteryClaim,
+  type MasteryReward,
   type Profile,
   type SkillProgress,
   STARTING_HEROES,
@@ -149,12 +151,14 @@ export interface FakeApiOptions {
   readonly parent?: boolean;
   /** Notions désactivées (en maintenance). */
   readonly disabled?: readonly string[];
-  /** Chapitres déjà validés par l'Épreuve du chapitre. */
+  /** Chapitres validés par l'ancienne Épreuve du chapitre. */
   readonly trophies?: readonly string[];
   /** Records des défis tenus par le serveur. */
   readonly defiRecords?: readonly DefiRecord[];
-  /** Résultat d'épreuve renvoyé en fin de partie d'une Épreuve du chapitre. */
-  readonly epreuve?: { readonly passed: boolean; readonly weakestSkillId: string | null };
+  /** Paliers de chapitre et de matière déjà gagnés. */
+  readonly rewards?: readonly MasteryReward[];
+  /** Coffres mérités pas encore montrés (donnés une seule fois). */
+  readonly pending?: MasteryClaim;
   /** La requête vient de l'opérateur de la page de pilotage (sinon l'administration répond 403). */
   readonly admin?: boolean;
   /** Rôle de cette personne (défaut : propriétaire, opérateur historique). */
@@ -721,8 +725,21 @@ function battleHandlers(ctx: {
 const progressHandlers = (options: FakeApiOptions): Partial<Record<keyof typeof api, Handler>> => ({
   listSkills: () => options.skills ?? [],
   defiRecords: () => options.defiRecords ?? [],
+  masteryRewards: () => [...(options.rewards ?? [])],
   ...dailyHandlers(options, '2026-11-30'),
 });
+
+/** Rattrapage du faux serveur : les coffres en attente ne sont donnés qu'une fois. */
+function masteryHandlers(options: FakeApiOptions): Partial<Record<keyof typeof api, Handler>> {
+  let pending = options.pending;
+  return {
+    claimMasteryRewards: () => {
+      const taken = pending ?? { rewards: [], chests: [] };
+      pending = undefined;
+      return taken;
+    },
+  };
+}
 
 /** Rendez-vous du jour du faux serveur : des quêtes données, un coffre ouvrable une fois. */
 function dailyHandlers(options: FakeApiOptions, today: string): Partial<Record<keyof typeof api, Handler>> {
@@ -837,6 +854,7 @@ export function createFakeApi(options: FakeApiOptions = {}) {
       return { id, hints: overview.inventory.indice };
     },
     ...hintHandlers(overview),
+    ...masteryHandlers(options),
     answerSession: ({ params, body }) => {
       const a = body as { skillId: string; level: Level; seed: number; response: Parameters<typeof check>[1] };
       const result = check(generate(a.skillId, a.level, a.seed), a.response);
@@ -864,15 +882,6 @@ export function createFakeApi(options: FakeApiOptions = {}) {
         levelAfter: 1,
         skills: [],
         ...NO_CHEST,
-        ...(options.epreuve && {
-          epreuve: {
-            chapterId: 'm5-calcul',
-            passed: options.epreuve.passed,
-            rewarded: options.epreuve.passed,
-            alreadyValidated: false,
-            weakestSkillId: options.epreuve.weakestSkillId,
-          },
-        }),
       };
     },
     bossOverview: () => overview,

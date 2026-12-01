@@ -142,19 +142,6 @@ describe('partie d’entraînement', () => {
     expect(server.calls.some((c) => c.path.endsWith('/hints'))).toBe(false);
   });
 
-  it('Épreuve du chapitre : aucune aide, pas de correction entre les questions', async () => {
-    const { user, server } = renderApp('/partie/entrainement/m5-calcul/epreuve');
-    await screen.findByRole('button', { name: 'OK' });
-    expect(screen.getByText(/Pas d’aide pendant l’épreuve/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Indice/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Je ne sais pas/ })).not.toBeInTheDocument();
-    // Répond (quel que soit le type de question tiré au pavé) : on passe à la suite sans correction.
-    await user.keyboard('-1{Enter}');
-    await waitFor(() => expect(server.calls.filter((c) => c.path.endsWith('/answers'))).toHaveLength(1));
-    expect(screen.queryByText(/Essaie encore/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Explication de Questy' })).not.toBeInTheDocument();
-  });
-
   it('serveur injoignable au démarrage : message et retour à l’accueil', async () => {
     renderApp(PATH, {
       setup: (server) =>
@@ -166,44 +153,11 @@ describe('partie d’entraînement', () => {
     expect(within(document.body).getByRole('button', { name: /Retour à l’accueil/ })).toBeInTheDocument();
   });
 
-  it('Épreuve du chapitre : bouton expliqué, série de 10 questions, démarrée comme épreuve', async () => {
-    const { user, server } = renderApp('/jouer/entrainement/maths/m5-calcul');
-    const exam = await screen.findByRole('button', { name: /Épreuve du chapitre/ });
-    expect(exam).toHaveTextContent('Réussis 80 % pour valider le chapitre et gagner son coffre');
-    expect(screen.queryByText(/Tout le chapitre/)).not.toBeInTheDocument();
-    await user.click(exam);
-    await screen.findByRole('progressbar', { name: 'Progression de la série' });
-    const started = server.calls.find((c) => c.path === '/sessions');
-    expect(started?.body).toMatchObject({ chapterId: 'm5-calcul', skillId: null, epreuve: true });
-  });
-
-  it('Épreuve pas encore réussie : pas de coffre, conseil sur la notion à renforcer', { timeout: 90_000 }, async () => {
-    const { user, server } = renderApp('/partie/entrainement/m5-calcul/epreuve', {
-      epreuve: { passed: false, weakestSkillId: 'm5-tables' },
-    });
-    await screen.findByRole('button', { name: ANSWER_KEY });
-    const finished = () => server.calls.some((c) => c.path.endsWith('/finish'));
-    for (let i = 0; i < 80 && !finished(); i++) {
-      const step = screen.queryByRole('button', { name: /^Suivant|^Continuer$|Oui, j’essaie/ });
-      if (step) {
-        await user.click(step);
-        continue;
-      }
-      const ok = await screen.findByRole('button', { name: ANSWER_KEY }, { timeout: 4000 }).catch(() => null);
-      if (!ok) continue;
-      await answer(user, '-1');
-      // Pas de correction : la question suivante (nouveau pavé) arrive toute seule.
-      await waitFor(() => expect(ok).not.toBeInTheDocument());
-    }
-    expect(finished()).toBe(true);
-    // Étape valorisée avant le seuil, avec ce qu'il reste à faire.
-    expect(await screen.findByText('Premier pas fait !')).toBeInTheDocument();
-    expect(screen.getByText(/son coffre est à toi\. Encore \d+ bonnes réponses et tu y es/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Suite' }));
-    expect(await screen.findByText(/c’est ta notion à renforcer/)).toBeInTheDocument();
-    // La correction pas à pas vient après l'épreuve.
-    expect(screen.getAllByRole('list', { name: 'Correction pas à pas' }).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: /S’entraîner sur cette notion/ })).toBeInTheDocument();
+  it('ancienne adresse de l’Épreuve : retour au chemin du chapitre, aucune partie lancée', async () => {
+    const { server } = renderApp('/partie/entrainement/m5-calcul/epreuve');
+    expect(await screen.findByRole('list', { name: 'Chemin des notions' })).toBeInTheDocument();
+    expect(screen.queryByText(/Épreuve du chapitre/)).not.toBeInTheDocument();
+    expect(server.calls.some((c) => c.path === '/sessions')).toBe(false);
   });
 });
 
@@ -223,16 +177,18 @@ describe('fin de séance : sens et « Je me sens capable ? »', () => {
         levelAfter: 1,
         chest: null,
         chests: [],
-        skills: ['m6-rang', 'm6-arrondir'].map((skillId, i) => ({
-          skillId,
-          answered: 4,
-          correct: i === 0 ? correct : 0,
-          stageBefore: 0,
-          stageAfter: 1,
-          bestBefore: 0,
-          bestAfter: 0,
-          due: null,
-        })),
+        skills: [
+          {
+            skillId: 'm6-rang',
+            answered: 4,
+            correct,
+            stageBefore: 0,
+            stageAfter: 1,
+            bestBefore: 0,
+            bestAfter: 0,
+            due: null,
+          },
+        ],
       });
       const { user, server } = renderApp(PATH, {
         setup: (s) => s.override('finishSession', () => summary(3)),
@@ -251,7 +207,7 @@ describe('fin de séance : sens et « Je me sens capable ? »', () => {
         if (await screen.findByText(/Essaie encore !/).catch(() => null)) await answer(user, '-1');
         await waitFor(() => expect(screen.queryByRole('button', { name: ANSWER_KEY })).not.toBeInTheDocument());
       }
-      // Une seule notion réussie : une seule phrase.
+      // Notion réussie : une seule phrase.
       expect(await screen.findByText(/Avec un boulier ou un abaque/)).toBeInTheDocument();
       expect(screen.getAllByText(/^(À quoi ça sert|Le sais-tu \?|Qui s’en sert|Un peu d’histoire)$/)).toHaveLength(1);
       await user.click(screen.getByRole('button', { name: 'Suite' }));

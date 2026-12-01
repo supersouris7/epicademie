@@ -1,19 +1,22 @@
 import { motion } from 'motion/react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { chapterSens, type Sens, getOpenChapter } from '@epicademie/content';
+import { chapterSens, type Chapter, type Sens, getOpenChapter } from '@epicademie/content';
+import { ECONOMY, medal, nextChapterTier } from '@epicademie/engine';
+import type { Profile, SkillProgress } from '@epicademie/shared';
 import { SensNote } from '../../shared/ui/SensNote.tsx';
-import type { Profile } from '@epicademie/shared';
-import { useDisabledSkills, useSkills } from './api.ts';
+import { useDisabledSkills, useMasteryRewards, useSkills } from './api.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
-import { medal } from '@epicademie/engine';
+import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
+import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
+import { chestIcon } from '../../design/items.ts';
 import { masteryOf } from '../../shared/lib/progress.ts';
-import { EPREUVE_SKILL } from './epreuve.ts';
 import { useEntrance } from '../../shared/lib/entrance.ts';
-import { NextChest } from './NextChest.tsx';
 import { skillPath } from './path.ts';
+import { cupName, earnedTier, tierProgress } from './mastery.ts';
+import { Cup, PathStep, PendingRewards, RewardStep } from './MasteryViews.tsx';
 
-/** Entraînement : le chemin des notions d'un chapitre, jusqu'à son Épreuve. */
+/** Entraînement : le chemin des notions d'un chapitre, jusqu'à son coffre et sa coupe. */
 export function Notions({ profile }: { readonly profile: Profile }) {
   const enter = useEntrance();
   const { subject = '', chapterId = '' } = useParams();
@@ -26,25 +29,21 @@ export function Notions({ profile }: { readonly profile: Profile }) {
   const open = (skillId: string) => void navigate(skillPath({ chapterId: chapter.id, skillId }));
   return (
     <PageShell title={chapter.title} back={`/jouer/entrainement/${subject}?classe=${chapter.grade}`}>
+      <PendingRewards profileId={profile.id} />
       <WhyLearn sens={chapterSens(chapter)} />
-      {/* Chemin de notions : chacune avec sa médaille et son prochain coffre ; au bout, l’Épreuve. */}
+      {/* Chemin de notions, chacune avec sa médaille ; au bout, le coffre puis la coupe du chapitre. */}
       <ol aria-label="Chemin des notions" className="flex flex-col gap-4">
         {chapter.skills.map((s, i) => {
           const st = states.get(s.id);
           const m = masteryOf(st, profile.gender);
           const off = disabled?.has(s.id) === true;
           return (
-            <motion.li
-              key={s.id}
-              initial={enter ? { x: -20, opacity: 0 } : false}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: i * 0.03 }}
-              className="relative"
-            >
-              {/* Trait du chemin vers l’étape suivante. */}
-              <span aria-hidden className="bg-outline/60 absolute top-full left-11 h-4 w-1.5 rounded-full" />
-              <button
+            <PathStep key={s.id}>
+              <motion.button
                 type="button"
+                initial={enter ? { x: -20, opacity: 0 } : false}
+                animate={{ x: 0, opacity: 1 }}
+                transition={{ delay: i * 0.03 }}
                 onClick={() => open(s.id)}
                 disabled={off}
                 className="cartoon cartoon-press bg-surface flex w-full flex-wrap items-center gap-3 p-4 text-left disabled:opacity-60"
@@ -59,27 +58,53 @@ export function Notions({ profile }: { readonly profile: Profile }) {
                   <span className="text-sm font-bold" style={{ color: m.color }}>
                     {m.label}
                   </span>
-                  <NextChest best={st?.best ?? 0} />
                 </span>
                 {off && <span className="bg-surface-2 rounded-full px-3 py-1 text-sm font-bold">en maintenance</span>}
-              </button>
-            </motion.li>
+              </motion.button>
+            </PathStep>
           );
         })}
-        <li className="flex flex-col">
-          <button
-            type="button"
-            onClick={() => open(EPREUVE_SKILL)}
-            className="cartoon cartoon-press bg-primary font-display flex min-h-20 flex-col items-center justify-center gap-1 p-2 text-2xl tracking-wide text-white"
-          >
-            <span>Épreuve du chapitre</span>
-            <span className="font-body text-base font-bold tracking-normal">
-              Réussis 80 % pour valider le chapitre et gagner son coffre
-            </span>
-          </button>
-        </li>
+        <ChapterRewards profileId={profile.id} chapter={chapter} states={states} disabled={disabled} />
       </ol>
     </PageShell>
+  );
+}
+
+/** Bas du chemin : prochain coffre du chapitre et sa progression, puis la coupe. */
+function ChapterRewards({
+  profileId,
+  chapter,
+  states,
+  disabled,
+}: {
+  readonly profileId: string;
+  readonly chapter: Chapter;
+  readonly states: ReadonlyMap<string, SkillProgress>;
+  readonly disabled: ReadonlySet<string> | undefined;
+}) {
+  const { data: rewards = [] } = useMasteryRewards(profileId);
+  const cup = earnedTier(rewards, 'chapitre', chapter.id);
+  // Une notion en maintenance ne compte pas, comme sur le serveur.
+  const skillIds = chapter.skills.map((s) => s.id).filter((id) => !disabled?.has(id));
+  const next = nextChapterTier({ id: chapter.id, skillIds }, (id) => states.get(id)?.best ?? 0, cup);
+  const rarity = ECONOMY.masteryChest.chapitre[next?.tier ?? 'diamant'].rarity;
+  return (
+    <>
+      <PathStep>
+        <RewardStep
+          icon={<GameIcon id={chestIcon(rarity, next === null)} size={64} />}
+          title={next ? MEDAL_CHESTS[next.tier] : 'Tous les coffres du chapitre sont à toi !'}
+          detail={next ? tierProgress(next) : undefined}
+        />
+      </PathStep>
+      <PathStep last>
+        <RewardStep
+          icon={<Cup tier={cup} />}
+          title={cup ? cupName(cup) : 'Coupe du chapitre'}
+          detail={cup ? undefined : 'Pas encore gagnée'}
+        />
+      </PathStep>
+    </>
   );
 }
 
