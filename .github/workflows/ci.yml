@@ -174,6 +174,10 @@ jobs:
         env:
           CACHE_HIT: ${{ steps.navigateurs.outputs.cache-hit }}
         run: |
+          # security.ubuntu.com coupe souvent depuis les machines de CI : passer par le miroir Azure.
+          sudo sed -i 's#https\?://security.ubuntu.com#http://azure.archive.ubuntu.com#g' \
+            /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+          sudo apt-get update -q || true
           for essai in 1 2 3; do
             if [ "$CACHE_HIT" = 'true' ]; then
               pnpm exec playwright install-deps chromium && exit 0
