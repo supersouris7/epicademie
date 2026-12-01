@@ -137,7 +137,13 @@ export const useRealtime = create<RealtimeState>((set, get) => ({
       (window as unknown as { __arena?: ArenaView }).__arena = arena;
     });
     socket.on('arena:reward', (reward) => set({ reward }));
-    socket.on('arena:closed', (id) => set((s) => (s.arena?.id === id ? { arena: null } : s)));
+    // Arène fermée (ou partie sans moi) : son invitation, peut-être encore en attente, disparaît.
+    socket.on('arena:closed', (id) =>
+      set((s) => ({
+        arena: s.arena?.id === id ? null : s.arena,
+        notices: s.notices.filter((n) => n.kind !== 'invite' || n.invite.arenaId !== id),
+      })),
+    );
     set({ socket });
   },
   dismiss: (id) => set((s) => ({ notices: s.notices.filter((n) => n.id !== id) })),

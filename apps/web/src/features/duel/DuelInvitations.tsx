@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from 'react-router';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
+import { useInGame } from '../realtime/index.ts';
 import { subjectName } from './duelText.ts';
 import { useDuel } from './store.ts';
 
@@ -9,7 +10,8 @@ const DUEL_PATH = '/arene/duel';
 
 /**
  * Sur tous les écrans connectés : l'invitation à un duel (accepter ou refuser), et le rappel d'un
- * duel commencé alors qu'on regarde ailleurs. Aucun texte libre n'est échangé.
+ * duel commencé alors qu'on regarde ailleurs. Pendant une partie, les deux attendent la fin : une
+ * invitation expirée entre-temps ne s'affiche pas. Aucun texte libre n'est échangé.
  */
 export function DuelInvitations() {
   const invite = useDuel((s) => s.invite);
@@ -17,8 +19,9 @@ export function DuelInvitations() {
   const respond = useDuel((s) => s.respond);
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const inGame = useInGame();
   const waiting = view && (view.phase === 'playing' || view.phase === 'round-over') && pathname !== DUEL_PATH;
-  if (!invite && !waiting) return null;
+  if (inGame || (!invite && !waiting)) return null;
   const from = invite ? invite.from : view?.opponent;
   if (!from) return null;
   return (

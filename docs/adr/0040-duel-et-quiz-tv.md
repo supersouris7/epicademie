@@ -62,6 +62,11 @@ discussion libre ; aucune donnée d'invité conservée ; une seule instance serv
   parental), en ligne et libre ; invitation, acceptation, refus, comme l'arène. Pas de code de salle.
   5 s minimum entre deux invitations d'un même joueur. Le lien est revérifié à chaque événement
   (réponse, revanche, reconnexion, retrait) : s'il n'existe plus, le duel est effacé, bilan compris.
+- Une invitation (Duel en direct ou Arène) ne couvre **jamais** une partie en cours : l'appareil de
+  l'invité la garde en attente et l'affiche à la fin si elle est encore valable ; expirée, elle
+  suit le refus neutre habituel, sans rien dire de son activité. « En partie » : signal de
+  `useBackGuard`, sinon adresse `/partie/…`, ou arène en cours (`useInGame`). Le rappel « duel
+  commencé » suit la même règle.
 - Questions **simultanées et indépendantes** : chaque joueur a sa file, une question chassant
   l'autre. Bonne réponse : tir immédiat (plus rapide = plus de tirs). Mauvaise réponse ou temps
   écoulé : tir dévié, sans perte de vie, et 2,5 s avant la question suivante. Tir juste et rapide

@@ -102,3 +102,56 @@ test('Duel complet : défi, partie, bilan, revanche', async ({ browser }) => {
   await quitFromPause(lea, 'Quitter le duel');
   await expect(tom.getByRole('heading', { name: `${names.lea} a quitté le duel` })).toBeVisible();
 });
+
+test('invitation reçue pendant une série d’Entraînement : elle attend le bilan', async ({ browser }) => {
+  test.setTimeout(150_000);
+  const suffix = Date.now() % 10000;
+  const names = { lea: `Zoé${suffix}`, tom: `Max${suffix}` };
+  const family: { email?: string } = {};
+  const lea = await newPlayer(browser, names.lea, family);
+  const tom = await newPlayer(browser, names.tom, family);
+  await earnMedals(lea, names.lea);
+  await earnMedals(tom, names.tom);
+
+  // La dernière réponse envoyée par Tom désigne la question affichée.
+  let sent: { skillId: string; level: Parameters<typeof generate>[1]; seed: number } | null = null;
+  tom.on('request', (r) => {
+    if (r.method() === 'POST' && r.url().endsWith('/answers')) sent = r.postDataJSON() as typeof sent;
+  });
+  await tom.goto('/partie/entrainement/m5-calcul/m5-tables');
+  await expect(tom.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
+
+  await lea.goto('/arene/duel');
+  await lea.getByRole('button', { name: `Défier ${names.tom}` }).click();
+  await lea.getByRole('group', { name: 'Matières du duel' }).getByRole('button', { name: 'Maths' }).click();
+  await expect(lea.getByText(`Invitation envoyée à ${names.tom}`)).toBeVisible();
+  const invitation = tom.getByText(/te propose un duel en direct/);
+
+  // Une erreur puis la bonne réponse à chaque question ; rien ne couvre la série.
+  const ok = tom.getByRole('button', { name: /^(OK|Ta réponse.*)$/ });
+  const end = tom.getByText(/On s’accroche/);
+  const type = async (text: string) => {
+    await openAnswer(tom);
+    await tom.keyboard.type(text);
+    await tom.keyboard.press('Enter');
+  };
+  for (let i = 0; i < 12; i++) {
+    await expect(ok.or(end).first()).toBeVisible();
+    if (await end.isVisible()) break;
+    await expect(invitation).toHaveCount(0);
+    const before = sent;
+    await type('-1');
+    await expect.poll(() => sent !== before).toBe(true);
+    await expect(tom.getByText(/Essaie encore !/)).toBeVisible();
+    const close = tom.getByRole('button', { name: 'Fermer', exact: true });
+    if (await close.isVisible()) await close.click();
+    const { skillId, level, seed } = sent!;
+    await type(typedAnswer(skillId, level, seed));
+    await expect(tom.getByText('Bien rattrapé !')).toBeVisible();
+    await expect(tom.getByText('Bien rattrapé !')).toBeHidden();
+  }
+
+  // Au bilan, l'invitation encore valable apparaît.
+  await expect(end).toBeVisible();
+  await expect(invitation).toBeVisible();
+});
