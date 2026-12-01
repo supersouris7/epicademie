@@ -15,12 +15,11 @@ import {
   type SubjectInfo,
 } from '@epicademie/shared';
 import { chestIcon } from '../../design/items.ts';
-import { useEntrance } from '../../shared/lib/entrance.ts';
 import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
-import { PathStep, RewardStep } from '../../shared/ui/Path.tsx';
+import { PathList, PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
 import { earnedTier, tierProgress, trophyName } from './mastery.ts';
 import { Cup, PendingRewards } from './MasteryViews.tsx';
@@ -43,7 +42,7 @@ export function SubjectPath({
   return (
     <>
       <PendingRewards profileId={profile.id} />
-      <ol aria-label="Chemin des matières" className="flex flex-col gap-4">
+      <PathList label="Chemin des matières">
         {SUBJECTS.map((s, i) => (
           <SubjectStep
             key={s.id}
@@ -56,7 +55,7 @@ export function SubjectPath({
           />
         ))}
         <ClassRewards grade={grade} rewards={rewards} />
-      </ol>
+      </PathList>
     </>
   );
 }
@@ -64,7 +63,6 @@ export function SubjectPath({
 /** Une matière sur le chemin : notions acquises dans la classe et trophée gagné. */
 function SubjectStep({
   subject: s,
-  index,
   grade,
   states,
   rewards,
@@ -77,7 +75,6 @@ function SubjectStep({
   readonly rewards: readonly MasteryReward[];
   readonly onPick: (subject: SubjectId, name: string, available: boolean) => void;
 }) {
-  const enter = useEntrance();
   const label = subjectLabel(s.id, grade);
   const ids = chaptersOf(s.id, grade).flatMap((c) => c.skills.map((k) => k.id));
   // Pas de trophée à viser pour une matière à venir ou sans chapitre dans la classe.
@@ -85,12 +82,7 @@ function SubjectStep({
   const trophy = earnedTier(rewards, 'matiere', subjectTarget(s.id, grade));
   return (
     <PathStep>
-      <motion.div
-        className="relative"
-        initial={enter ? { y: 20, opacity: 0 } : false}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: index * 0.04 }}
-      >
+      <motion.div className="relative">
         <button
           type="button"
           onClick={() => onPick(s.id, label, s.available)}
