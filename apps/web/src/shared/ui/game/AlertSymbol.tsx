@@ -1,6 +1,6 @@
 /**
- * Symbole d'alerte (triangle et point d'exclamation dessinés) : double la couleur rouge quand il
- * reste une seule vie ou que le temps presse. Décoratif : l'information est déjà dans les libellés.
+ * Symbole d'alerte (triangle et point d'exclamation dessinés) : double la couleur rouge quand le
+ * temps presse. Décoratif : l'information est déjà dans les libellés.
  */
 export function AlertSymbol({ className = '' }: { readonly className?: string }) {
   return (

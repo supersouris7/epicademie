@@ -3,7 +3,7 @@ import { fmt, generate } from '../packages/content/src/index.ts';
 import type { DuelView } from '../packages/shared/src/index.ts';
 import { openAnswer } from './answer.ts';
 import { capture, expectBarFire } from './fireChecks.ts';
-import { expectHud, hiddenStatement, quitFromPause } from './hudChecks.ts';
+import { expectHud, expectLastLife, hiddenStatement, quitFromPause } from './hudChecks.ts';
 import { newPlayer } from './players.ts';
 
 /** Cinq notions de maths (5e) à réponse numérique : de quoi débloquer le Duel. */
@@ -66,6 +66,7 @@ test('Duel complet : défi, partie, bilan, revanche', async ({ browser }, info) 
   await expect.poll(() => hiddenStatement(tom)).toBe('');
 
   // Léa répond juste à chaque question, deux manches de suite ; Tom regarde.
+  let sawLastLife = false;
   for (let i = 0; i < 30; i++) {
     await expect
       .poll(
@@ -79,6 +80,11 @@ test('Duel complet : défi, partie, bilan, revanche', async ({ browser }, info) 
     const view = await duelOf(lea);
     const q = view?.question;
     if (!q) break;
+    // Tom n'a plus qu'une vie : son portrait pulse.
+    if (!sawLastLife && view.opponent.lives === 1) {
+      await expectLastLife(lea, 1);
+      sawLastLife = true;
+    }
     await openAnswer(lea);
     await lea.keyboard.type(typedAnswer(q.skillId, q.level, q.seed));
     await lea.keyboard.press('Enter');
@@ -92,6 +98,7 @@ test('Duel complet : défi, partie, bilan, revanche', async ({ browser }, info) 
     }
   }
 
+  expect(sawLastLife).toBe(true);
   // Bilan personnel de chacun, ton « pas encore ».
   await expect(lea.getByRole('heading', { name: 'Victoire !' })).toBeVisible();
   await expect(tom.getByRole('heading', { name: 'Pas encore !' })).toBeVisible();

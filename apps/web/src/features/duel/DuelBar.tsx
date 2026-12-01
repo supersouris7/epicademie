@@ -1,6 +1,6 @@
 import { DUEL_LIVES, DUEL_ROUNDS_TO_WIN, type DuelFighter, type DuelView } from '@epicademie/shared';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
-import { HUD_FRAME, HudBar, HudPortrait } from '../../shared/ui/game/Hud.tsx';
+import { HUD_FRAME, HudBar, HudPortrait, LastLifeAnnouncer } from '../../shared/ui/game/Hud.tsx';
 import { fireLevel, type FireLevel } from '../../shared/ui/game/fire/level.ts';
 
 /**
@@ -35,9 +35,12 @@ function Fighter({
 }) {
   const { lives, shield, roundsWon, away, hero, name } = fighter;
   const mirrored = side === 'right';
+  const lastLife = lives === 1;
   return (
     <div className={`flex min-w-0 flex-1 items-center gap-2 ${mirrored ? 'flex-row-reverse' : ''}`}>
-      <HudPortrait side={side} size={48}>
+      {/* Le joueur de gauche est celui de l'appareil ; l'adversaire est nommé dans l'annonce. */}
+      <LastLifeAnnouncer danger={lastLife} name={mirrored ? name : undefined} />
+      <HudPortrait side={side} size={48} danger={lastLife}>
         <HeroFace hero={hero} expression={lives <= 1 ? 'etourdi' : 'determine'} size={42} />
       </HudPortrait>
       <div className={`flex min-w-0 flex-1 flex-col gap-1 ${mirrored ? 'items-end' : ''}`}>

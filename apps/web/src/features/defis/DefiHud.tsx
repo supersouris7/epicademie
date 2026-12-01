@@ -3,7 +3,7 @@ import { HERO_NAMES, type HeroId } from '@epicademie/shared';
 import type { HeroExpression } from '../../design/assets.ts';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { ComboFlame } from '../../shared/battle/Strike.tsx';
-import { HUD_FRAME, HudBar, HudPortrait } from '../../shared/ui/game/Hud.tsx';
+import { HUD_FRAME, HudBar, HudPortrait, LastLifeAnnouncer } from '../../shared/ui/game/Hud.tsx';
 import { BarFire } from '../../shared/ui/game/fire/BarFire.tsx';
 import { fireLevel } from '../../shared/ui/game/fire/level.ts';
 import { CHRONO_MS, SURVIE_HEARTS, type DefiId } from './rules.ts';
@@ -45,12 +45,14 @@ export function DefiHud(p: DefiHudProps) {
   const fire = fireLevel(p.streak, 'defi');
   // En feu, un halo sombre détache le score des flammes.
   const halo = fire ? '[text-shadow:0_0_2px_var(--outline),0_0_3px_var(--outline),0_1px_4px_var(--outline)]' : '';
+  const lastLife = p.kind === 'survie' && p.hearts === 1;
   return (
     <header
       className={`${HUD_FRAME} grid shrink-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 px-2 py-1.5 sm:gap-x-3 sm:px-3`}
     >
       <div className="sm:row-span-2">
-        <HudPortrait side="left">
+        <LastLifeAnnouncer danger={lastLife} />
+        <HudPortrait side="left" danger={lastLife}>
           <HeroFace hero={p.hero} expression={p.expression} size={52} />
         </HudPortrait>
       </div>
