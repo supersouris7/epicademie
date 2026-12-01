@@ -4,6 +4,7 @@ import { characterSrc, type HeroExpression } from '../../design/assets.ts';
 import { mustFlip } from '../../design/orientation.ts';
 import { HeroFace } from './HeroFace.tsx';
 import { HUD_FRAME, HudBar as LifeBar, HudPortrait as Portrait, LastLifeAnnouncer } from '../ui/game/Hud.tsx';
+import { fireLevel } from '../ui/game/fire/level.ts';
 
 interface BattleBarProps {
   readonly hero: HeroId;
@@ -21,6 +22,8 @@ interface BattleBarProps {
   readonly bossMax: number;
   readonly mobsLeft: number;
   readonly mobsMax: number;
+  /** Coups réussis d'affilée : la barre de vie du boss prend feu. */
+  readonly streak: number;
   /** Change à chaque coup reçu par le héros / par l'adversaire : le portrait tremble. */
   readonly riposte: number;
   readonly shot: number;
@@ -63,7 +66,9 @@ export function BattleBar(p: BattleBarProps) {
         )}
       </motion.div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="font-display text-toon truncate text-sm tracking-wide sm:text-base">{HERO_NAMES[p.hero]}</span>
+        <span className="font-display text-toon relative z-1 truncate text-sm tracking-wide sm:text-base">
+          {HERO_NAMES[p.hero]}
+        </span>
         <LifeBar
           side="left"
           value={p.hearts}
@@ -92,7 +97,7 @@ export function BattleBar(p: BattleBarProps) {
 
       {/* Adversaire : barre de vie en miroir, nom, portrait. */}
       <div className="flex min-w-0 flex-1 flex-col items-end gap-1">
-        <span className="font-display text-toon max-w-full truncate text-sm tracking-wide sm:text-base">
+        <span className="font-display text-toon relative z-1 max-w-full truncate text-sm tracking-wide sm:text-base">
           {p.enemyName}
         </span>
         <LifeBar
@@ -105,6 +110,7 @@ export function BattleBar(p: BattleBarProps) {
           kind={onBoss ? 'boss' : 'life'}
           // Le dernier mob n'est pas un danger : l'alerte est réservée à la vie du joueur.
           alert={false}
+          fire={onBoss ? fireLevel(p.streak, 'boss') : null}
         />
       </div>
       <motion.div

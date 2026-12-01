@@ -39,6 +39,8 @@ export function BattleHud({ screen: s, hero, boss }: StageProps) {
       bossMax={BOSS_LIVES}
       mobsLeft={BATTLE_MOBS - mobsDefeated}
       mobsMax={BATTLE_MOBS}
+      // Une erreur éteint le feu tout de suite, avant que le serveur fasse avancer le combat.
+      streak={s.missed ? 0 : (battle?.combo ?? 0)}
       shot={s.shot}
       riposte={s.riposte}
     />

@@ -1,7 +1,8 @@
 /**
- * Dessin du feu continu de la série (« feu doux ») : trois couches dont le bord ondule sous un bruit
- * qui défile vers le haut, et des étincelles. Fonctions pures sur un contexte 2D, dans un repère propre
- * au feu : les pastilles sont à la hauteur `TRACK_Y`, le canvas mesure `VIEW_HEIGHT` unités.
+ * Dessin du feu continu (« feu doux ») : trois couches dont le bord ondule sous un bruit qui défile
+ * vers le haut, et des étincelles. Fonctions pures sur un contexte 2D. Deux usages : la série de
+ * l'accueil (repère : les pastilles à la hauteur `TRACK_Y`, canvas de `VIEW_HEIGHT` unités) et la
+ * version basse des barres du HUD (`BarFire.tsx`).
  */
 
 /** Hauteur du repère, et position du trait de la série dans ce repère. */
@@ -58,12 +59,24 @@ export function fireProfile(x: number, reached: readonly number[]) {
   }, FIRE.base);
 }
 
-/** Les trois couches du feu à l'instant `t` (s), sous les pastilles atteintes (centres en `x`). */
-export function drawFire(ctx: CanvasRenderingContext2D, t: number, reached: readonly number[], colors: FireColors) {
-  const [first] = reached;
-  if (first === undefined) return;
-  const a = first - LEAD;
-  const b = (reached.at(-1) ?? first) + TAIL;
+/** Forme d'un feu : son étendue, sa base, son allure. */
+export interface FireShape {
+  readonly from: number;
+  readonly to: number;
+  /** Ligne de base des flammes, remontée de `lip` aux deux bouts et bombée de `belly` en dessous. */
+  readonly bottom: number;
+  readonly lip: number;
+  readonly belly: number;
+  /** Longueur des pentes d'entrée et de sortie. */
+  readonly edge: number;
+  readonly speed: number;
+  readonly rough: number;
+  readonly height: (x: number) => number;
+}
+
+/** Les trois couches d'un feu à l'instant `t` (s). */
+export function drawFlames(ctx: CanvasRenderingContext2D, t: number, shape: FireShape, colors: FireColors) {
+  const { from: a, to: b, bottom, lip } = shape;
   const layers = [
     { k: 1, color: colors.red },
     { k: 0.72, color: colors.orange },
@@ -71,31 +84,68 @@ export function drawFire(ctx: CanvasRenderingContext2D, t: number, reached: read
   ];
   layers.forEach(({ k, color }, layer) => {
     ctx.beginPath();
-    ctx.moveTo(a, BOTTOM - 8);
+    ctx.moveTo(a, bottom - lip);
     for (let x = a; x <= b; x += 3) {
       // Entrée et sortie en pente douce aux deux bouts du feu.
-      const edge = Math.max(0, Math.min(1, (x - a) / 26, (b - x) / 26));
-      const height = (fireProfile(x, reached) + 16) * k * edge;
+      const edge = Math.max(0, Math.min(1, (x - a) / shape.edge, (b - x) / shape.edge));
+      const height = shape.height(x) * k * edge;
       // Les langues montent : le bruit défile avec le temps, chaque couche à son rythme.
-      const n = fbm(x * 0.035 - t * FIRE.speed * (0.9 + layer * 0.25) + layer * 31);
-      const tongue = Math.pow(n, 1.6) * FIRE.rough * 2;
-      const flick = 0.85 + 0.3 * noise(x * 0.08 + t * FIRE.speed * 3 + layer * 7);
-      ctx.lineTo(x, BOTTOM - height * (0.55 + tongue) * flick);
+      const n = fbm(x * 0.035 - t * shape.speed * (0.9 + layer * 0.25) + layer * 31);
+      const tongue = Math.pow(n, 1.6) * shape.rough * 2;
+      const flick = 0.85 + 0.3 * noise(x * 0.08 + t * shape.speed * 3 + layer * 7);
+      ctx.lineTo(x, bottom - height * (0.55 + tongue) * flick);
     }
-    ctx.lineTo(b, BOTTOM - 8);
-    // Bas arrondi, un peu plus bas que les pastilles.
-    ctx.quadraticCurveTo((a + b) / 2, BOTTOM + 6 * (1 - layer * 0.4), a, BOTTOM - 8);
+    ctx.lineTo(b, bottom - lip);
+    // Bas arrondi.
+    ctx.quadraticCurveTo((a + b) / 2, bottom + shape.belly * (1 - layer * 0.4), a, bottom - lip);
     ctx.closePath();
     ctx.fillStyle = color;
     ctx.fill();
   });
 }
 
-/** Étincelle neuve, quelque part entre les abscisses `from` et `to`. */
-function spark(from: number, to: number): Ember {
+/** Feu de la série de l'accueil, sous les pastilles atteintes (centres en `x`). */
+export function drawTrailFire(
+  ctx: CanvasRenderingContext2D,
+  t: number,
+  reached: readonly number[],
+  colors: FireColors,
+) {
+  const [first] = reached;
+  if (first === undefined) return;
+  drawFlames(
+    ctx,
+    t,
+    {
+      from: first - LEAD,
+      to: (reached.at(-1) ?? first) + TAIL,
+      bottom: BOTTOM,
+      lip: 8,
+      // Un peu plus bas que les pastilles.
+      belly: 6,
+      edge: 26,
+      speed: FIRE.speed,
+      rough: FIRE.rough,
+      height: (x) => fireProfile(x, reached) + 16,
+    },
+    colors,
+  );
+}
+
+/** D'où partent les étincelles, combien, et leur échelle (1 : la série de l'accueil). */
+export interface SparkSource {
+  readonly from: number;
+  readonly to: number;
+  readonly y: number;
+  readonly count: number;
+  readonly scale: number;
+}
+
+/** Étincelle neuve, quelque part au-dessus de la source. */
+function spark({ from, to, y }: SparkSource): Ember {
   return {
     x: from + Math.random() * (to - from),
-    y: TRACK_Y - 10,
+    y,
     vx: (Math.random() - 0.5) * 14,
     vy: -(25 + Math.random() * 45),
     r: 1.4 + Math.random() * 1.8,
@@ -109,20 +159,18 @@ export function drawEmbers(
   ctx: CanvasRenderingContext2D,
   dt: number,
   embers: Ember[],
-  reached: readonly number[],
+  source: SparkSource,
   colors: FireColors,
 ) {
-  const [first] = reached;
-  if (first === undefined) return [];
-  while (embers.length < FIRE.embers) embers.push(spark(first, reached.at(-1) ?? first));
+  while (embers.length < source.count) embers.push(spark(source));
   const alive = embers.filter((e) => (e.life += dt) < e.max);
   for (const e of alive) {
-    e.x += e.vx * dt;
-    e.y += e.vy * dt;
+    e.x += e.vx * source.scale * dt;
+    e.y += e.vy * source.scale * dt;
     const k = 1 - e.life / e.max;
     ctx.globalAlpha = Math.min(1, k * 1.5);
     ctx.beginPath();
-    ctx.arc(e.x, e.y, e.r * k + 0.4, 0, Math.PI * 2);
+    ctx.arc(e.x, e.y, (e.r * k + 0.4) * source.scale, 0, Math.PI * 2);
     ctx.fillStyle = e.r > 2.4 ? colors.yellow : colors.spark;
     ctx.fill();
   }

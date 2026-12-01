@@ -1,12 +1,16 @@
 import { DUEL_LIVES, DUEL_ROUNDS_TO_WIN, type DuelFighter, type DuelView } from '@epicademie/shared';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { HUD_FRAME, HudBar, HudPortrait, LastLifeAnnouncer } from '../../shared/ui/game/Hud.tsx';
+import { fireLevel, type FireLevel } from '../../shared/ui/game/fire/level.ts';
 
-/** Barre du Duel (pièces du HUD de combat) : vies, bouclier et manches des deux joueurs. */
-export function DuelBar({ view }: { readonly view: DuelView }) {
+/**
+ * Barre du Duel (pièces du HUD de combat) : vies, bouclier et manches des deux joueurs. `streak` :
+ * bonnes réponses d'affilée du joueur de cet appareil, qui mettent le feu à sa barre.
+ */
+export function DuelBar({ view, streak = 0 }: { readonly view: DuelView; readonly streak?: number }) {
   return (
     <div className={`${HUD_FRAME} flex items-start gap-2 px-2 py-1.5 sm:gap-3 sm:px-3`} aria-label="Duel" role="group">
-      <Fighter fighter={view.you} side="left" label={`${view.you.name} (toi)`} />
+      <Fighter fighter={view.you} side="left" label={`${view.you.name} (toi)`} fire={fireLevel(streak, 'duel')} />
       <span
         className="font-display text-toon shrink-0 self-center text-2xl leading-none text-[var(--gold)] italic"
         aria-hidden
@@ -22,10 +26,12 @@ function Fighter({
   fighter,
   side,
   label,
+  fire,
 }: {
   readonly fighter: DuelFighter;
   readonly side: 'left' | 'right';
   readonly label: string;
+  readonly fire?: FireLevel | null;
 }) {
   const { lives, shield, roundsWon, away, hero, name } = fighter;
   const mirrored = side === 'right';
@@ -38,13 +44,16 @@ function Fighter({
         <HeroFace hero={hero} expression={lives <= 1 ? 'etourdi' : 'determine'} size={42} />
       </HudPortrait>
       <div className={`flex min-w-0 flex-1 flex-col gap-1 ${mirrored ? 'items-end' : ''}`}>
-        <span className="font-display text-toon max-w-full truncate text-sm tracking-wide sm:text-base">{label}</span>
+        <span className="font-display text-toon relative z-1 max-w-full truncate text-sm tracking-wide sm:text-base">
+          {label}
+        </span>
         <HudBar
           side={side}
           value={lives}
           max={DUEL_LIVES}
           role="img"
           label={`${name} : ${lives} vies sur ${DUEL_LIVES}`}
+          fire={fire}
         />
         <span className={`flex flex-wrap items-center gap-1.5 text-xs font-bold ${mirrored ? 'justify-end' : ''}`}>
           <span
