@@ -1,8 +1,8 @@
+import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { chaptersOf } from '@epicademie/content';
 import { acquired, classTitle, ECONOMY, nextTier } from '@epicademie/engine';
 import {
-  gradeInfo,
   playedGrade,
   SUBJECTS,
   subjectLabel,
@@ -17,15 +17,16 @@ import {
 import { chestIcon } from '../../design/items.ts';
 import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
+import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { PathList, PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
-import { earnedTier, tierProgress } from './mastery.ts';
+import { earnedTier, tierProgress, titleCondition } from './mastery.ts';
 import { PendingRewards } from './MasteryViews.tsx';
-import { ClassFrame } from './TitleArt.tsx';
+import { TitlesDialog } from './TitlesDialog.tsx';
 
 /**
  * Entraînement : les matières en parcours, chacune avec sa relique (colorée par les éclats du Mode
@@ -57,7 +58,7 @@ export function SubjectPath({
             onPick={onPick}
           />
         ))}
-        <ClassRewards grade={grade} rewards={rewards} />
+        <ClassRewards profile={profile} grade={grade} rewards={rewards} />
       </PathList>
     </>
   );
@@ -122,14 +123,30 @@ function SubjectStep({
   );
 }
 
-/** Bas du chemin des matières : méga coffre du prochain palier, puis contour et titre de la classe. */
-function ClassRewards({ grade, rewards }: { readonly grade: Grade; readonly rewards: readonly MasteryReward[] }) {
+/** Bas du chemin des matières : méga coffre du prochain palier, puis la tuile du titre de classe. */
+function ClassRewards({
+  profile,
+  grade,
+  rewards,
+}: {
+  readonly profile: Profile;
+  readonly grade: Grade;
+  readonly rewards: readonly MasteryReward[];
+}) {
+  const [open, setOpen] = useState(false);
+  const tile = useRef<HTMLButtonElement>(null);
   const trophies = SUBJECTS.filter((s) => s.available && chaptersOf(s.id, grade).length > 0).map((s) =>
     earnedTier(rewards, 'matiere', subjectTarget(s.id, grade)),
   );
   const tier = earnedTier(rewards, 'classe', grade);
   const next = nextTier(tier, trophies);
   const rarity = ECONOMY.masteryChest.classe[next?.tier ?? 'diamant'].rarity;
+  const shown = next?.tier ?? 'diamant';
+  const title = next ? `Prochain titre : ${classTitle(next.tier, grade)}` : classTitle('diamant', grade);
+  const close = () => {
+    setOpen(false);
+    tile.current?.focus();
+  };
   return (
     <>
       <PathStep>
@@ -140,17 +157,29 @@ function ClassRewards({ grade, rewards }: { readonly grade: Grade; readonly rewa
         />
       </PathStep>
       <PathStep last>
-        <RewardStep
-          icon={
-            // Contour du titre de classe ; en gris, celui du premier palier tant qu'aucun n'est gagné.
-            <span className={tier ? 'flex' : 'flex opacity-60 grayscale'} data-testid="class-frame">
-              <ClassFrame tier={tier ?? 'bronze'} size={96} />
+        <button
+          ref={tile}
+          type="button"
+          aria-haspopup="dialog"
+          aria-label={`${title}. Voir tous les titres`}
+          onClick={() => setOpen(true)}
+          className="cartoon bg-surface-2 flex w-full items-center gap-3 p-4 text-left hover:brightness-110"
+        >
+          <CharacterAvatar avatar={profile.avatar} frame={shown} size={104} />
+          <span className="flex min-w-0 flex-1 flex-col" aria-hidden="true">
+            <span className="font-display text-xl tracking-wide">{title}</span>
+            <span className="text-muted font-bold">
+              {next ? `${titleCondition(next.tier)} · ${next.done}/${next.total}` : 'Ton titre'}
             </span>
-          }
-          title={tier ? classTitle(tier, grade) : `Titre de la classe : ${gradeInfo(grade).name}`}
-          detail={tier ? 'Ton titre' : `Prochain : ${classTitle('bronze', grade)}`}
-        />
+          </span>
+          <span aria-hidden="true" className="font-display text-muted text-3xl">
+            ›
+          </span>
+        </button>
       </PathStep>
+      {open && (
+        <TitlesDialog avatar={profile.avatar} grade={grade} best={tier} next={next?.tier ?? null} onClose={close} />
+      )}
     </>
   );
 }

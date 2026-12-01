@@ -170,7 +170,9 @@ test('Entraînement : coffres à la suite sur le même écran, médaille et chem
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
-test('Entraînement : parcours des matières avec reliques, méga coffre et titre de classe', async ({ page }) => {
+test('Entraînement : parcours des matières avec reliques, méga coffre et titre de classe', async ({
+  page,
+}, testInfo) => {
   await signupFamily(page);
   await createProfile(page, `Cla${Date.now() % 10000}`);
   // Paliers fournis ici (leur attribution est testée côté serveur).
@@ -188,13 +190,23 @@ test('Entraînement : parcours des matières avec reliques, méga coffre et titr
     /Éclats de la relique : 0\//,
   );
   await expect(path).toContainText('Méga coffre d’argent');
-  await expect(path.getByRole('listitem').last()).toContainText('Coach de 5e');
+  await expect(path.getByRole('listitem').last()).toContainText('Prochain titre : Champion de 5e');
   await expect(
     path.getByRole('button', { name: 'Maths', exact: true }).getByRole('img', { name: /boss vaincus sur/ }),
   ).toBeVisible();
-  const frame = path.getByTestId('class-frame').locator('img');
-  await expect(frame).toHaveAttribute('src', /frames\/bronze\.webp/);
+  const frame = path.locator('img[data-frame="argent"]');
+  await expect(frame).toHaveAttribute('src', /frames\/argent\.webp/);
   await expect.poll(() => frame.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  // Au toucher : la fenêtre « Mes titres » (modale, focus sur « Fermer »), le titre porté a son halo.
+  await path.getByRole('button', { name: /Voir tous les titres/ }).click();
+  const titles = page.getByRole('dialog', { name: 'Mes titres' });
+  await expect(titles.getByRole('listitem')).toHaveCount(5);
+  await expect(titles.getByRole('button', { name: 'Fermer' })).toBeFocused();
+  await expect(titles.locator('[aria-current="true"]')).toContainText('Coach');
+  if (process.env.CAPTURES_DIR)
+    await page.screenshot({ path: `${process.env.CAPTURES_DIR}/mes-titres-${testInfo.project.name}.png` });
+  await page.keyboard.press('Escape');
+  await expect(titles).toHaveCount(0);
   await expect(page.locator(CUPS)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.goto('/progres');

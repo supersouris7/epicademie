@@ -50,7 +50,7 @@ export function Results({
   const [screen, setScreen] = useState<'rewards' | 'recap'>('rewards');
   const list = `/jouer/entrainement/${getChapter(chapterId)?.subject ?? 'maths'}/${chapterId}`;
   if (screen === 'rewards') {
-    return <RewardsScreen summary={summary} gender={gender} onNext={() => setScreen('recap')} />;
+    return <RewardsScreen profileId={profileId} summary={summary} gender={gender} onNext={() => setScreen('recap')} />;
   }
   return (
     <NotionRecap profileId={profileId} path={path} missed={missed} list={list} onExit={onExit} onReplay={onReplay}>
@@ -115,10 +115,12 @@ function NotionRecap({
 
 /** Premier écran du bilan : la médaille de la notion, les coffres gagnés et l'XP. */
 function RewardsScreen({
+  profileId,
   summary,
   gender,
   onNext,
 }: {
+  readonly profileId: string;
   readonly summary: SessionSummary;
   readonly gender: Gender | null;
   readonly onNext: () => void;
@@ -133,7 +135,7 @@ function RewardsScreen({
       {medalFirst ? <NotionMedal skill={only} /> : <ScoreBanner summary={summary} gender={gender} score={!only} />}
 
       <ChestCascade chests={summary.chests} />
-      <RewardNews rewards={summary.rewards ?? []} />
+      <RewardNews profileId={profileId} rewards={summary.rewards ?? []} />
 
       {/* Série sans rien à compter : pas de « +0 ». */}
       {(!only || summary.xpGained > 0) && (
