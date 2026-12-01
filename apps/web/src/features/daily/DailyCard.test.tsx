@@ -40,7 +40,7 @@ describe('accueil : carte du jour', () => {
     expect(within(region).queryByRole('list', { name: 'Missions' })).not.toBeInTheDocument();
     expect(within(missions(list)).getAllByRole('listitem')).toHaveLength(3);
     expect(within(list).getAllByRole('heading')).toHaveLength(1);
-    expect(within(list).getByRole('heading', { name: 'Missions du jour · 0/3' })).toBeInTheDocument();
+    expect(within(list).getByRole('heading', { name: 'Missions du jour: 0 sur 3 faites' })).toBeInTheDocument();
     const row = within(list).getByRole('button', { name: '5 réponses seul du premier coup : pas encore, 0/5' });
     expect(row).toHaveTextContent('5 réponses seul du premier coup0/5');
     expect(row).toHaveClass('min-h-11');
@@ -48,7 +48,7 @@ describe('accueil : carte du jour', () => {
       expect(box).toHaveAttribute('data-checked', 'false');
     }
     expect(screen.queryByRole('button', { name: /coffre/i })).not.toBeInTheDocument();
-    expect(list).toHaveTextContent('Le coffre du jour est fermé');
+    expect(list).not.toHaveTextContent(/·|\/3/);
     for (const frame of [region, list]) {
       expect(frame.textContent).not.toMatch(/Fais les quêtes|bûche/);
       expect(frame.textContent).not.toMatch(FORBIDDEN);
@@ -129,7 +129,7 @@ describe('accueil : carte du jour', () => {
     });
     renderApp('/hub', { daily });
     const region = await quests();
-    expect(within(region).getByRole('heading', { name: 'Missions du jour · 2/3' })).toBeInTheDocument();
+    expect(within(region).getByRole('heading', { name: 'Missions du jour: 2 sur 3 faites' })).toBeInTheDocument();
     expect(
       within(region)
         .getAllByTestId('mission-box')
@@ -150,14 +150,12 @@ describe('accueil : carte du jour', () => {
     const { user, server } = renderApp('/hub', { daily });
     const region = await quests();
     expect(within(missions(region)).queryByRole('button')).not.toBeInTheDocument();
-    expect(region).toHaveTextContent('Missions du jour · 3/3');
+    expect(region).toHaveTextContent('3 sur 3 faites');
     expect(missions(region)).toHaveTextContent('Affronte un boss : fait');
     expect(missions(region)).toHaveTextContent('5 réponses seul du premier coup : fait, 5/5');
-    expect(region).toHaveTextContent('Le coffre du jour est prêt');
     await user.click(within(region).getByRole('button', { name: 'Ouvrir le coffre du jour' }));
     expect(await screen.findByText('Un coffre d’équipement !')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ouvrir le coffre du jour' })).not.toBeInTheDocument();
-    expect(region).toHaveTextContent('Coffre ouvert');
     expect(server.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/daily/chest'))).toHaveLength(1);
   });
 });

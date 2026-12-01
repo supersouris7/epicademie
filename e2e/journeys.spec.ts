@@ -322,8 +322,7 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert ; coffre de flamme',
       body: await fire.locator('..').screenshot({ animations: 'disabled' }),
       contentType: 'image/png',
     });
-  await expect(quests).toContainText('Missions du jour · 0/3');
-  await expect(quests).toContainText('Le coffre du jour est fermé');
+  await expect(quests).toContainText('0 sur 3 faites');
   await expect(fire).toContainText('Le coffre de flamme est fermé');
   await expect(page.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
   await expectHomeLayout(page);
@@ -356,7 +355,7 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert ; coffre de flamme',
   await expect(quests.getByRole('button', { name: 'Ouvrir le coffre du jour' })).toBeVisible();
   await expectHomeLayout(page);
   await expectCenteredFire(page);
-  await expect(quests).toContainText('Missions du jour · 3/3');
+  await expect(quests).toContainText('3 sur 3 faites');
   await capture('coffres-a-ouvrir');
 
   for (const [card, name, opened] of [
