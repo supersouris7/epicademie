@@ -16,3 +16,10 @@ export const medalled = (count = DEFI_SKILLS.length, best = 3): SkillProgress[] 
     best,
     lastPracticed: null,
   }));
+
+/** Médailles affichées dans un élément, dans l'ordre : palier de l'image, « aucune » tant qu'elle n'est pas gagnée. */
+export const medalsIn = (el: Element): string[] =>
+  [...el.querySelectorAll('img[src*="/rewards/medals/"]')].map((img) => {
+    const tier = /medals\/(\w+)\.(?:webp|svg)/.exec(img.getAttribute('src') ?? '')?.[1] ?? '';
+    return tier === 'none' ? 'aucune' : tier;
+  });

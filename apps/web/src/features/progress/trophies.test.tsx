@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { cupsIn } from '../../testing/cups.ts';
+import { medalsIn } from '../../testing/medals.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
@@ -57,7 +58,8 @@ describe('Mes progrès : trophées et badges', () => {
     expect(within(bosses).getByLabelText('Se loger, travailler, avoir des loisirs : médaille Or')).toBeInTheDocument();
     const list = await screen.findByRole('list', { name: 'Anciennes épreuves réussies' });
     expect(within(list).getByText('Se loger, travailler, avoir des loisirs')).toBeInTheDocument();
-    expect(cupsIn(list)).toEqual(['or']);
+    expect(medalsIn(list)).toEqual(['or']);
+    expect(cupsIn(document.body)).toEqual([]);
   });
 
   it('aucun boss vaincu : message d’encouragement', async () => {
@@ -66,27 +68,27 @@ describe('Mes progrès : trophées et badges', () => {
     expect(within(trophies).getByText(/Bats un boss de chapitre/)).toBeInTheDocument();
   });
 
-  it('coupes de chapitre : la plus haute gagnée, les autres grisées', async () => {
+  it('médailles de chapitre : la plus haute gagnée, les autres vides', async () => {
     renderApp('/progres/trophees', {
       rewards: [
         { kind: 'chapitre', target: 'm5-calcul', tier: 'bronze' },
         { kind: 'chapitre', target: 'm5-calcul', tier: 'argent' },
       ],
     });
-    const list = await screen.findByRole('list', { name: 'Coupes de chapitre' });
-    expect(await within(list).findByLabelText('Calcul mental : Coupe d’argent')).toBeInTheDocument();
-    expect(within(list).getAllByLabelText(/Pas encore gagnée/).length).toBeGreaterThan(0);
-    expect(cupsIn(within(list).getByLabelText('Calcul mental : Coupe d’argent'))).toEqual(['argent']);
-    expect(cupsIn(within(list).getAllByLabelText(/Pas encore gagnée/)[0]!)).toEqual(['bronze gris']);
+    const list = await screen.findByRole('list', { name: 'Médailles de chapitre' });
+    const won = await within(list).findByLabelText('Calcul mental : Médaille d’argent');
+    expect(medalsIn(won)).toEqual(['argent']);
+    expect(medalsIn(within(list).getAllByLabelText(/Pas encore gagnée/)[0]!)).toEqual(['aucune']);
     expect(screen.queryByRole('list', { name: 'Anciennes épreuves réussies' })).not.toBeInTheDocument();
+    expect(cupsIn(document.body)).toEqual([]);
   });
 
-  it('trophée de matière et titre gagnés', async () => {
+  it('titre de matière gagné, sans coupe ni trophée', async () => {
     renderApp('/progres/trophees', { rewards: [{ kind: 'matiere', target: 'maths:5e', tier: 'or' }] });
-    const list = await screen.findByRole('list', { name: 'Trophées de matière' });
-    expect(list).toHaveTextContent('Trophée d’or : Maths · 5e');
+    const list = await screen.findByRole('list', { name: 'Titres de matière' });
     expect(list).toHaveTextContent('Virtuose en Maths · 5e');
-    expect(cupsIn(list)).toEqual(['or']);
+    expect(list).not.toHaveTextContent(/Coupe|Trophée/);
+    expect(cupsIn(document.body)).toEqual([]);
   });
 
   it('Mes progrès : le titre s’affiche sous le pseudo', async () => {

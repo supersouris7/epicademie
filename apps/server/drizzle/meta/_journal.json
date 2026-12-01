@@ -309,6 +309,13 @@
       "when": 1797600000000,
       "tag": "0043_serie_de_feu",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797700000000,
+      "tag": "0044_titres_portes",
+      "breakpoints": true
     }
   ]
 }

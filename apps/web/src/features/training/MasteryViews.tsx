@@ -1,50 +1,35 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { classTitle } from '@epicademie/engine';
-import type { BossMedal, Grade, MasteryReward, Profile } from '@epicademie/shared';
-import { cupSrc } from '../../design/cups.ts';
+import type { BossMedal, MasteryReward, Profile } from '@epicademie/shared';
 import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
+import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { bossesKey, masteryKey, useMasteryClaim } from './api.ts';
-import { bestRewards, cupName, targetName, titleOf, trophyName } from './mastery.ts';
+import { bestRewards, medalName, targetName, titleName } from './mastery.ts';
+import { TitleIcon } from './TitleArt.tsx';
 
-/** Affichage des paliers : étapes du chemin, coupe, annonce des gains, titres sous le pseudo. */
+/** Affichage des paliers : étapes du chemin, annonce des gains, titres sous le pseudo. */
 
 export { PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 
-/** Coupe ou trophée du palier gagné ; sinon la coupe de bronze en gris. Décorative : le texte voisin la nomme. */
-export function Cup({ tier, size = 64 }: { readonly tier: BossMedal | null; readonly size?: number }) {
-  return (
-    <img
-      src={cupSrc(tier ?? 'bronze')}
-      alt=""
-      aria-hidden
-      draggable={false}
-      decoding="async"
-      className={`pointer-events-none shrink-0 select-none object-contain ${tier ? '' : 'opacity-60 grayscale'}`}
-      style={{ width: size, height: size }}
-    />
-  );
-}
-
-/** Ce que les coffres ouverts apportent : coupes, trophées (avec leur image) et titres. */
+/** Ce que les coffres ouverts apportent : médailles de chapitre et titres, chacun avec son image. */
 export function RewardNews({ rewards }: { readonly rewards: readonly MasteryReward[] }) {
-  const lines: { readonly text: string; readonly cup?: BossMedal }[] = [
-    ...bestRewards(rewards, 'chapitre').map((r) => ({ text: `${cupName(r.tier)} : ${targetName(r)}`, cup: r.tier })),
-    ...bestRewards(rewards, 'matiere').flatMap((r) => [
-      { text: `${trophyName(r.tier)} : ${targetName(r)}`, cup: r.tier },
-      { text: `Nouveau titre : ${titleOf(r.tier, r.target)}` },
-    ]),
-    ...bestRewards(rewards, 'classe').map((r) => ({
-      text: `Nouveau titre : ${classTitle(r.tier, r.target as Grade)}`,
+  const newTitle = (r: MasteryReward) => ({ text: `Nouveau titre : ${titleName(r)}`, title: r });
+  const lines: readonly { readonly text: string; readonly medal?: BossMedal; readonly title?: MasteryReward }[] = [
+    ...bestRewards(rewards, 'chapitre').map((r) => ({
+      text: `${medalName(r.tier)} : ${targetName(r)}`,
+      medal: r.tier,
     })),
+    ...bestRewards(rewards, 'matiere').map(newTitle),
+    ...bestRewards(rewards, 'classe').map(newTitle),
   ];
   if (lines.length === 0) return null;
   return (
-    <ul aria-label="Coupes et trophées gagnés" className="cartoon bg-surface flex flex-col gap-1 p-3 text-center">
-      {lines.map(({ text, cup }) => (
+    <ul aria-label="Médailles et titres gagnés" className="cartoon bg-surface flex flex-col gap-1 p-3 text-center">
+      {lines.map(({ text, medal, title }) => (
         <li key={text} className="font-display flex items-center justify-center gap-2 text-xl tracking-wide">
-          {cup && <Cup tier={cup} size={48} />}
+          {medal && <MedalBadge medal={medal} size={48} label="" />}
+          {title && <TitleIcon reward={title} size={48} />}
           <span className="min-w-0">{text}</span>
         </li>
       ))}
