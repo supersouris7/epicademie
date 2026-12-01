@@ -5,10 +5,10 @@ import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
 import { chestIcon } from '../../design/items.ts';
-import { earnedTier, tierProgress, titleOf, trophyName } from './mastery.ts';
-import { Cup, PathStep, RewardStep } from './MasteryViews.tsx';
+import { earnedTier, tierProgress, titleOf } from './mastery.ts';
+import { PathStep, RewardStep } from './MasteryViews.tsx';
 
-/** Bas du chemin des chapitres : grand coffre, trophée et titre de la matière. */
+/** Bas du chemin des chapitres : grand coffre et titre de la matière (le palier de la matière reste calculé). */
 export function SubjectRewards({
   subject,
   grade,
@@ -34,13 +34,6 @@ export function SubjectRewards({
           icon={<GameIcon id={chestIcon(rarity, next === null)} size={80} />}
           title={next ? `Grand ${MEDAL_CHESTS[next.tier].toLowerCase()}` : 'Tous les grands coffres sont à toi !'}
           detail={next ? `Chapitres : ${tierProgress(next)}` : undefined}
-        />
-      </PathStep>
-      <PathStep>
-        <RewardStep
-          icon={<Cup tier={trophy} />}
-          title={trophy ? trophyName(trophy) : 'Trophée de la matière'}
-          detail={trophy ? undefined : 'Pas encore gagné'}
         />
       </PathStep>
       <PathStep last>

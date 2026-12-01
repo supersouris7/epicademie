@@ -147,7 +147,7 @@ test('Entraînement : coffres à la suite sur le même écran, coupe et chemin d
   const chapters = page.getByRole('list', { name: 'Chemin des chapitres' });
   await expect(chapters).toContainText('Coupe d’argent');
   await expect(chapters).toContainText('Grand coffre de bronze');
-  await expect(chapters).toContainText('Trophée de la matière');
+  await expect(chapters).not.toContainText('Trophée de la matière');
   await expect(chapters).toContainText('Titre de la matière');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
