@@ -7,13 +7,13 @@ import { FireTrail } from './FireTrail.tsx';
 describe('forme du feu', () => {
   const centers = [40, 115, 190];
 
-  it('bas sur le trait, plus haut sur les pastilles atteintes, plus haut encore sur la dernière', () => {
-    const between = fireProfile(77, centers);
-    const pill = fireProfile(40, centers);
-    const last = fireProfile(190, centers);
-    expect(fireProfile(600, centers)).toBeCloseTo(FIRE.base);
-    expect(between).toBeLessThan(pill);
-    expect(pill).toBeLessThan(last);
+  it('épouse la barre : l’épaisseur du trait entre les pastilles, le rayon d’une pastille sur chacune', () => {
+    expect(fireProfile(77, centers)).toBeCloseTo(FIRE.bar);
+    expect(fireProfile(40, centers)).toBeCloseTo(FIRE.pill);
+    expect(fireProfile(190, centers)).toBeCloseTo(FIRE.pill);
+    expect(fireProfile(600, centers)).toBeCloseTo(FIRE.bar);
+    // Débord mesuré : jamais plus que la langue la plus haute.
+    expect(FIRE.lick + FIRE.spike).toBeLessThan(FIRE.pill);
   });
 
   it('bruit continu, entre 0 et 1', () => {
