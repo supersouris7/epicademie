@@ -58,9 +58,10 @@ catégorie et par statut.
 Planche livrée dans un autre ordre ou avec d'autres objets : la ranger dans `assets-src/chatgpt/`, puis
 `assets:cut` attribue chaque case utile à un chemin du catalogue (`-` pour ignorer), avant `assets:import`.
 
-Flamme de la série de feu (image du client, hors catalogue : rien à générer) : original détouré
-`assets-src/originals/effects/flame/flamme-plate.png`, recadré vers `public/assets/effects/flame/plate.webp` par
-`pnpm --filter @epicademie/web assets:flame` (les planches à couches, conservées, ne sont plus utilisées).
+Flamme de la série de feu (planche du client de 8 images, 4 × 2, hors catalogue : rien à générer) : original
+`assets-src/originals/effects/flame/flamme-sprites-4x2.png`, découpé en bande par
+`pnpm --filter @epicademie/web assets:flame` vers `public/assets/effects/flame/strip.webp` (images recalées sur leur
+base). Les originaux des flammes précédentes sont conservés, plus utilisés.
 
 Coupes des paliers (planche du client, hors catalogue) : original détouré
 `assets-src/originals/rewards/cups/planche-coupes.png` (bronze, argent, or, diamant sur une ligne), découpé vers
@@ -124,8 +125,9 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 
 - **États prévus** : idle, run, shoot, hurt, victory, defeat pour les héros ; 16 poses et 12 humeurs pour Questy.
 - **Point d'ancrage commun** : le milieu des pieds. Il est garanti par le cadrage imposé à la génération : pieds à 92 % de la hauteur, même échelle.
-- **Pas de planches de sprites** : les générateurs d'images ne produisent pas d'images successives cohérentes. On anime donc des poses clés avec `transform` et `opacity`.
-- **Flamme** (`features/daily/Flame.tsx`) : image plate qui oscille et pulse (`transform` seulement), figée si les animations sont réduites.
+- **Pas de planches de sprites** : les générateurs d'images ne produisent pas d'images successives cohérentes. On anime donc des poses clés avec `transform` et `opacity` (exception : la flamme, planche fournie).
+- **Flamme** (`features/daily/Flame.tsx`) : bande de 8 images en boucle (8 images/s, `transform` seulement), sur la barre et
+  à l'ouverture ; première image figée si les animations sont réduites.
 - **Réduction des animations** : la préférence système est respectée, via `useReducedMotion` et la règle globale de `index.css`.
 
 ## Profil et héros
@@ -149,7 +151,7 @@ des bandes sur toute la largeur : icône à gauche, nom à droite, une par ligne
 
 Série de feu : barre fine à sept pastilles remplie selon le rang atteint dans le cycle de 7 jours. Les coffres
 (petit au 4e jour, d’or au 7e ; assombris puis ouverts) sont posés sur leur pastille et la cachent entièrement ;
-la flamme, légèrement animée (figée avec les animations réduites), remplace celle du jour atteint et dépasse autour
+la flamme, animée en boucle (figée avec les animations réduites), remplace celle du jour atteint et dépasse autour
 du coffre quand ils se rencontrent. « n jours d’affilée » en petit dessous (masqué sur téléphone). Aucun texte
 d’explication.
 
