@@ -193,9 +193,12 @@ export function createDailyService({ db, clock, random, config, billing, onChest
       return result;
     },
 
-    /** Rattrapage : ouvre les coffres des semaines passées au feu complet, chacun une seule fois. */
+    /**
+     * Rattrapage : ouvre les coffres des semaines passées au feu complet, chacun une seule fois, et
+     * rend tous ceux pas encore vus (une réponse perdue se rattrape à la demande suivante).
+     */
     async claimFireChests(profileId: string): Promise<FireChestCatchUp> {
-      const chests = await db.transaction(async (tx) => {
+      const { given, unseen } = await db.transaction(async (tx) => {
         await lock(tx, profileId);
         const repo = dailyRepo(tx, timeZone);
         const played = await repo.playedDaysSince(profileId, sinceOf(FIRE_CHEST_SINCE), FIRE_CHEST_SINCE);
@@ -203,12 +206,19 @@ export function createDailyService({ db, clock, random, config, billing, onChest
         const given: Chest[] = [];
         for (const week of missed) {
           if (!(await repo.openFireChest(profileId, week, clock.now()))) continue;
-          given.push(await give(tx, profileId, fireChest(random.float)));
+          const chest = await give(tx, profileId, fireChest(random.float));
+          await repo.keepUnseen(profileId, week, chest);
+          given.push(chest);
         }
-        return given;
+        return { given, unseen: await repo.unseenFireChests(profileId) };
       });
-      chests.forEach((chest) => onChest?.(chest));
-      return { chests };
+      given.forEach((chest) => onChest?.(chest));
+      return { chests: unseen.map((u) => u.chest), weeks: unseen.map((u) => u.week) };
+    },
+
+    /** Les coffres rattrapés de ces semaines ont été montrés. */
+    async seeFireChests(profileId: string, weeks: readonly string[]): Promise<void> {
+      await dailyRepo(db, timeZone).seeFireChests(profileId, weeks);
     },
 
     /** Espace parent : jours joués cette semaine et la précédente (lecture seule). */

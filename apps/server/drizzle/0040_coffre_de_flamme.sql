@@ -6,6 +6,7 @@ CREATE TABLE "fire_chests" (
 	"profile_id" uuid NOT NULL,
 	"week" date NOT NULL,
 	"opened_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"unseen_chest" jsonb,
 	CONSTRAINT "fire_chests_profile_id_week_pk" PRIMARY KEY("profile_id","week")
 );
 --> statement-breakpoint

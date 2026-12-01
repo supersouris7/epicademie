@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHEST_RARITIES, ITEMS, QUEST_IDS } from '@epicademie/shared';
+import { CHEST_RARITIES, ITEMS, QUEST_IDS, type Chest } from '@epicademie/shared';
 import {
   DAILY_QUESTS,
   dailyChest,
@@ -84,14 +84,38 @@ describe('coffre du jour', () => {
 });
 
 describe('coffre de flamme', () => {
-  it('plus beau que le coffre du jour : épique, deux fois les pièces, un objet garanti', () => {
+  const total = ({ items }: Chest) => ITEMS.reduce((n, i) => n + (items[i] ?? 0), 0);
+
+  /** Générateur à graine (mulberry32) : des tirages variés et reproductibles. */
+  function seeded(seed: number) {
+    let state = seed;
+    return () => {
+      state = (state + 0x6d2b79f5) | 0;
+      let t = Math.imul(state ^ (state >>> 15), 1 | state);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  it('jamais moins que le coffre du jour, sur de nombreux tirages indépendants', () => {
+    const random = seeded(165);
+    const draws = Array.from({ length: 5000 }, () => ({ fire: fireChest(random), daily: dailyChest(random) }));
+    const mostDaily = Math.max(...draws.map((d) => total(d.daily)));
+    for (const { fire, daily } of draws) {
+      expect(CHEST_RARITIES.indexOf(fire.rarity)).toBeGreaterThan(CHEST_RARITIES.indexOf(daily.rarity));
+      expect(fire.coins).toBe(2 * daily.coins);
+      expect(fire.rubies).toBeGreaterThanOrEqual(daily.rubies);
+      expect(fire.items.indice).toBeGreaterThanOrEqual(1);
+      // Au moins un objet de plus que n'importe quel coffre du jour.
+      expect(total(fire)).toBeGreaterThanOrEqual(mostDaily + 1);
+    }
+  });
+
+  it('bornes du hasard : toujours 3 objets dont 1 Indice garanti', () => {
     for (const r of [0, 0.4, 0.999]) {
       const chest = fireChest(() => r);
-      const daily = dailyChest(() => r);
-      expect(CHEST_RARITIES.indexOf(chest.rarity)).toBeGreaterThan(CHEST_RARITIES.indexOf(daily.rarity));
-      expect(chest.coins).toBe(2 * daily.coins);
-      expect(chest.rubies).toBe(0);
-      expect(ITEMS.reduce((n, i) => n + (chest.items[i] ?? 0), 0)).toBe(1);
+      expect(chest.items.indice).toBeGreaterThanOrEqual(1);
+      expect(total(chest)).toBe(3);
     }
   });
 

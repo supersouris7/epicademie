@@ -48,9 +48,18 @@ export type Daily = z.infer<typeof DailySchema>;
 export const DailyChestResultSchema = z.object({ chest: ChestSchema, daily: DailySchema });
 export type DailyChestResult = z.infer<typeof DailyChestResultSchema>;
 
-/** Coffres de flamme des semaines passées, ouverts d'office (vide le plus souvent). */
-export const FireChestCatchUpSchema = z.object({ chests: z.array(ChestSchema) });
+/** Semaines désignées par leur lundi (AAAA-MM-JJ). */
+const weeks = z.array(z.iso.date());
+
+/**
+ * Coffres de flamme des semaines passées, ouverts d'office et pas encore vus (vide le plus souvent).
+ * `weeks` : la semaine de chaque coffre, dans le même ordre.
+ */
+export const FireChestCatchUpSchema = z.object({ chests: z.array(ChestSchema), weeks });
 export type FireChestCatchUp = z.infer<typeof FireChestCatchUpSchema>;
+
+/** Coffres montrés à l'écran : ils ne le seront plus. */
+export const FireChestSeenSchema = z.object({ weeks: weeks.min(1).max(520) });
 
 /** Espace parent : jours joués cette semaine et la semaine d'avant. */
 export const PlayedDaysSchema = z.object({

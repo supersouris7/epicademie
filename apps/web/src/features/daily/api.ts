@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api, type Daily } from '@epicademie/shared';
 import { request } from '../../shared/api/client.ts';
@@ -31,12 +32,12 @@ export const useOpenDailyChest = (profileId: string) => useOpenChest(profileId, 
 export const useOpenFireChest = (profileId: string) => useOpenChest(profileId, api.openFireChest);
 
 /**
- * Coffres de flamme des semaines passées : demandés une fois par visite de l'accueil, le serveur ne
- * les redonne pas.
+ * Coffres de flamme des semaines passées : demandés une fois par visite de l'accueil. Le serveur les
+ * renvoie tant qu'ils n'ont pas été signalés vus, ce qui est fait une fois affichés.
  */
 export function useFireChestCatchUp(profileId: string) {
   const qc = useQueryClient();
-  return useQuery({
+  const query = useQuery({
     queryKey: ['fire-chest-catch-up', profileId],
     queryFn: async () => {
       const result = await request(api.claimFireChests, { params: { id: profileId } });
@@ -49,6 +50,13 @@ export function useFireChestCatchUp(profileId: string) {
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
   });
+  const weeks = query.data?.weeks;
+  useEffect(() => {
+    if (!weeks?.length) return;
+    // Échec sans gravité : les coffres seront montrés de nouveau à la prochaine visite.
+    request(api.seeFireChests, { params: { id: profileId }, body: { weeks } }).catch(() => undefined);
+  }, [profileId, weeks]);
+  return query;
 }
 
 /** Pièces et objets d'un coffre : solde et sac à jour. */

@@ -1914,6 +1914,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "unseen_chest": {
+          "name": "unseen_chest",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},

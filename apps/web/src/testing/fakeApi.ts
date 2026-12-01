@@ -744,7 +744,7 @@ function masteryHandlers(options: FakeApiOptions): Partial<Record<keyof typeof a
   };
 }
 
-const FIRE_CHEST: Chest = { rarity: 'epique', items: { bouclier: 1 }, coins: 40, rubies: 0, hero: null };
+const FIRE_CHEST: Chest = { rarity: 'epique', items: { indice: 1, bouclier: 2 }, coins: 40, rubies: 0, hero: null };
 
 /** Rendez-vous du jour du faux serveur : des quêtes données, un coffre ouvrable une fois. */
 function dailyHandlers(options: FakeApiOptions, today: string): Partial<Record<keyof typeof api, Handler>> {
@@ -764,10 +764,13 @@ function dailyHandlers(options: FakeApiOptions, today: string): Partial<Record<k
       daily = { ...daily, fireChest: { ready: true, opened: true } };
       return { chest: FIRE_CHEST, daily };
     },
-    claimFireChests: () => {
-      const chests = missed;
+    claimFireChests: () => ({
+      chests: missed,
+      weeks: missed.map((_, k) => addDays(weekOf(today)[0] ?? today, -7 * (missed.length - k))),
+    }),
+    seeFireChests: () => {
       missed = [];
-      return { chests };
+      return undefined;
     },
     playedDays: () =>
       options.playedDays ?? { today, week: daily.week, previousWeek: makeDaily(addDays(today, -7)).week, goal: 4 },

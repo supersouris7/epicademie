@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { questProgress } from '@epicademie/engine';
 import { makeDaily } from '../../testing/fakeApi.ts';
@@ -77,13 +77,17 @@ describe('accueil : coffre de flamme', () => {
   });
 
   it('semaine passée non ouverte : coffre montré d’office, sans message de perte', async () => {
-    const { user } = renderApp('/hub', {
+    const { user, server } = renderApp('/hub', {
       missedFireChests: [
         { rarity: 'epique', from: 'Flamme de la semaine', items: { soin: 1 }, coins: 40, rubies: 0, hero: null },
       ],
     });
     const dialog = await screen.findByRole('dialog', { name: 'Un coffre d’équipement !' });
     expect(dialog).toHaveTextContent('Flamme de la semaine');
+    // Affiché : signalé vu au serveur, une fois.
+    const seen = () => server.calls.filter((c) => c.path.endsWith('/daily/fire-chest/seen'));
+    await waitFor(() => expect(seen()).toHaveLength(1));
+    expect(seen()[0]?.body).toEqual({ weeks: ['2026-11-23'] });
     await user.click(within(dialog).getByRole('button', { name: 'Ouvrir le coffre' }));
     expect(screen.getByText('+40 pièces')).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/perdu|raté|manqu|expire|trop tard/i);

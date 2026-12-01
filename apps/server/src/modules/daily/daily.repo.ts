@@ -1,6 +1,6 @@
 import { and, eq, gt, gte, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { QuestIdSchema, type QuestId } from '@epicademie/shared';
+import { ChestSchema, QuestIdSchema, type Chest, type QuestId } from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
 import {
   attempts,
@@ -80,6 +80,31 @@ export function dailyRepo(db: Executor, timeZone: string) {
         .onConflictDoNothing()
         .returning({ week: fireChests.week });
       return opened.length > 0;
+    },
+
+    /** Garde un coffre ouvert d'office tant qu'il n'a pas été montré. */
+    async keepUnseen(profileId: string, week: string, chest: Chest): Promise<void> {
+      await db
+        .update(fireChests)
+        .set({ unseenChest: chest })
+        .where(and(eq(fireChests.profileId, profileId), eq(fireChests.week, week)));
+    },
+
+    /** Coffres ouverts d'office pas encore vus, de la semaine la plus ancienne à la plus récente. */
+    async unseenFireChests(profileId: string): Promise<{ week: string; chest: Chest }[]> {
+      const rows = await db
+        .select({ week: fireChests.week, chest: fireChests.unseenChest })
+        .from(fireChests)
+        .where(and(eq(fireChests.profileId, profileId), isNotNull(fireChests.unseenChest)))
+        .orderBy(fireChests.week);
+      return rows.map((r) => ({ week: r.week, chest: ChestSchema.parse(r.chest) }));
+    },
+
+    async seeFireChests(profileId: string, weeks: readonly string[]): Promise<void> {
+      await db
+        .update(fireChests)
+        .set({ unseenChest: null })
+        .where(and(eq(fireChests.profileId, profileId), inArray(fireChests.week, [...weeks])));
     },
 
     /**

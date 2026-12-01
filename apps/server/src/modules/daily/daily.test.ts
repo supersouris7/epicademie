@@ -185,6 +185,8 @@ describe('coffre de flamme', () => {
   const openFire = () => t.http.inject({ method: 'POST', url: url('daily/fire-chest') });
   const catchUp = () => t.http.inject({ method: 'POST', url: url('daily/fire-chest/catch-up') });
   const caught = async () => (await catchUp()).json<FireChestCatchUp>().chests;
+  const see = (weeks: string[]) =>
+    t.http.inject({ method: 'POST', url: url('daily/fire-chest/seen'), payload: { weeks } });
   const playDays = async (...days: string[]) => {
     for (const day of days) await play({ at: new Date(`${day}T10:00:00Z`) });
   };
@@ -199,7 +201,7 @@ describe('coffre de flamme', () => {
     expect(await caught()).toEqual([]);
   });
 
-  it('un seul par semaine, même en demandes simultanées : 40 pièces et un objet', async () => {
+  it('un seul par semaine, même en demandes simultanées : 40 pièces et trois objets', async () => {
     clock.set('2026-12-03');
     await playDays(...WEEK);
     expect((await daily()).fireChest).toEqual({ ready: true, opened: false });
@@ -215,7 +217,7 @@ describe('coffre de flamme', () => {
     expect(results[3].json<FireChestCatchUp>().chests).toEqual([]);
     const { chest, daily: after } = results.find((r) => r.statusCode === 200)!.json<DailyChestResult>();
     expect(chest).toMatchObject({ rarity: 'epique', coins: 40 });
-    expect(Object.values(chest.items).reduce((a, b) => a + b, 0)).toBe(1);
+    expect(Object.values(chest.items).reduce((a, b) => a + b, 0)).toBe(3);
     expect(after.fireChest).toEqual({ ready: true, opened: true });
     expect((await profile()).coins).toBe(before.coins + 40);
     // Un 5e jour joué n'en donne pas un autre ; ni le lundi suivant.
@@ -237,11 +239,37 @@ describe('coffre de flamme', () => {
     const before = await profile();
     const results = await Promise.all([catchUp(), catchUp(), catchUp()]);
     expect(results.map((r) => r.statusCode)).toEqual([200, 200, 200]);
-    expect(results.flatMap((r) => r.json<FireChestCatchUp>().chests)).toHaveLength(2);
+    // Tant qu'ils ne sont pas vus, chaque demande rend les deux mêmes ; ils ne sont donnés qu'une fois.
+    for (const r of results) expect(r.json<FireChestCatchUp>().weeks).toEqual(['2026-11-30', '2026-12-07']);
     expect((await profile()).coins).toBe(before.coins + 80);
+    await see(['2026-11-30', '2026-12-07']);
     expect(await caught()).toEqual([]);
     const rows = await t.database.db.select().from(fireChests);
     expect(rows.map((r) => r.week).toSorted()).toEqual(['2026-11-30', '2026-12-07']);
+  });
+
+  it('réponse perdue : le butin est revu à la demande suivante, jusqu’à ce qu’il soit marqué vu', async () => {
+    await playDays(...WEEK);
+    clock.set('2026-12-08');
+    const before = await profile();
+    const lost = (await catchUp()).json<FireChestCatchUp>();
+    const again = (await catchUp()).json<FireChestCatchUp>();
+    expect(again).toEqual(lost);
+    expect(again.chests).toHaveLength(1);
+    expect((await profile()).coins).toBe(before.coins + 40);
+    expect((await see(again.weeks)).statusCode).toBe(204);
+    expect(await caught()).toEqual([]);
+    expect((await profile()).coins).toBe(before.coins + 40);
+    expect(await t.database.db.select().from(fireChests)).toHaveLength(1);
+  });
+
+  it('ouvert par l’enfant : rien à revoir au rattrapage', async () => {
+    clock.set('2026-12-03');
+    await playDays(...WEEK);
+    await daily();
+    expect((await openFire()).statusCode).toBe(200);
+    clock.set('2026-12-08');
+    expect(await caught()).toEqual([]);
   });
 
   it('la semaine suit le fuseau de la famille : dimanche jusqu’à minuit à Paris', async () => {
@@ -273,6 +301,8 @@ describe('données de la famille', () => {
     for (const path of ['daily/fire-chest', 'daily/fire-chest/catch-up']) {
       expect((await other.inject({ method: 'POST', url: url(path) })).statusCode).toBe(404);
     }
+    const seen = { method: 'POST', url: url('daily/fire-chest/seen'), payload: { weeks: ['2026-11-30'] } } as const;
+    expect((await other.inject(seen)).statusCode).toBe(404);
     expect((await other.inject(url('played-days'))).statusCode).toBe(404);
   });
 

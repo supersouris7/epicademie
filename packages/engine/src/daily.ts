@@ -71,11 +71,16 @@ export function fireOf(week: readonly WeekDay[]): Fire {
   return { logs, goal: FIRE_GOAL, complete: logs >= FIRE_GOAL };
 }
 
+/** Un Indice garanti, plus `count` objets au hasard. */
+function hintAndRandom(count: number, random: () => number) {
+  const items = drawItems(count, random);
+  return { ...items, indice: (items.indice ?? 0) + 1 };
+}
+
 /** Coffre du jour : des pièces, un Indice garanti et un objet au hasard. */
 export function dailyChest(random: () => number): Chest {
   const { rarity, coins, randomItems } = ECONOMY.dailyChest;
-  const items = drawItems(randomItems, random);
-  return { rarity, items: { ...items, indice: (items.indice ?? 0) + 1 }, coins, rubies: 0, hero: null };
+  return { rarity, items: hintAndRandom(randomItems, random), coins, rubies: 0, hero: null };
 }
 
 /**
@@ -97,8 +102,9 @@ export function missedFireWeeks(today: string, played: ReadonlySet<string>, open
   return missed;
 }
 
-/** Coffre de flamme : des pièces et un objet garanti. */
+/** Coffre de flamme : des pièces, un Indice garanti et deux objets au hasard. */
 export function fireChest(random: () => number): Chest {
-  const { rarity, coins, items } = ECONOMY.fireChest;
-  return { rarity, from: 'Flamme de la semaine', items: drawItems(items, random), coins, rubies: 0, hero: null };
+  const { rarity, coins, randomItems } = ECONOMY.fireChest;
+  const items = hintAndRandom(randomItems, random);
+  return { rarity, from: 'Flamme de la semaine', items, coins, rubies: 0, hero: null };
 }
