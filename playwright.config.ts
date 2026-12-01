@@ -26,6 +26,7 @@ export default defineConfig({
         'lisibilite.spec.ts',
         'defis.spec.ts',
         'usages.spec.ts',
+        'heroSelect.spec.ts',
         'feu.spec.ts',
       ],
     },

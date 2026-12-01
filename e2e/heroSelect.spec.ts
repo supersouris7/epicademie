@@ -1,26 +1,33 @@
-import { expect, test } from '@playwright/test';
-import { createFirstProfile, signupFamily } from './family.ts';
+import { expect, test, type Page } from '@playwright/test';
+import { signupFamily } from './family.ts';
 import { skipEmperor } from './heroSelect.ts';
 
-test('Mode Histoire : choix du héros au premier lancement, puis à la demande', async ({ page }) => {
+/** Image de l'écran, seulement si un dossier de captures est demandé. */
+async function capture(page: Page, name: string, project: string): Promise<void> {
+  const dir = process.env.CAPTURES_DIR;
+  if (!dir) return;
+  await page.waitForTimeout(900); // fin des animations d'entrée
+  await page.screenshot({ path: `${dir}/${project}-${name}.png`, fullPage: true });
+}
+
+test('héros : choisi à la création du profil, changé dans « Modifier », absent du Mode Histoire', async ({
+  page,
+}, info) => {
+  const name = `Heros${Date.now() % 10000}`;
+  const shot = (screen: string) => capture(page, screen, info.project.name);
   await signupFamily(page);
-  await page.getByPlaceholder('Ex. Léa').fill(`Heros${Date.now() % 10000}`);
+  await page.getByPlaceholder('Ex. Léa').fill(name);
   await page.getByRole('button', { name: 'Une fille' }).click();
   await page.getByLabel('Date de naissance').fill('2014-03-09');
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
-  await createFirstProfile(page);
-  // Accueil : aucun héros, ni choix de héros.
-  await expect(page.getByRole('region', { name: 'Ma série' })).toBeVisible();
-  await expect(page.locator('main [data-sprite]')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /changer de héros/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Créer son profil et jouer' }).click();
+  await page.getByRole('button', { name: /^C’est parti, .+\s!$/ }).click();
 
-  const story = page.getByRole('button', { name: /^Mode Histoire/ });
-  await story.click();
+  // Création : l'écran arcade avant de jouer.
   const select = page.getByRole('dialog', { name: 'Choisis ton héros' });
   const lina = select.getByRole('radio', { name: /Lina/ });
   const alex = select.getByRole('radio', { name: /Alex/ });
   await expect(lina).toBeChecked();
-  await expect(page.getByRole('dialog', { name: 'L’Empereur du Savoir' })).toHaveCount(0);
   // Côte à côte, entiers à l’écran, et faciles à toucher.
   const view = page.viewportSize()!;
   const boxes = [];
@@ -35,25 +42,39 @@ test('Mode Histoire : choix du héros au premier lancement, puis à la demande',
   }
   expect(boxes[0]!.x + boxes[0]!.width).toBeLessThanOrEqual(boxes[1]!.x);
   expect(boxes[1]!.x + boxes[1]!.width).toBeLessThanOrEqual(view.width);
-
   await alex.click();
   await expect(alex).toBeChecked();
+  await shot('1-creation-heros');
   await select.getByRole('button', { name: 'Choisir' }).click();
-  await skipEmperor(page);
-  await expect(page.getByRole('button', { name: 'Maths', exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/hub$/);
 
-  // Lancement suivant (après rechargement) : directement les matières.
-  await page.reload();
-  const again = page.getByRole('button', { name: 'Sélectionner un héros' });
-  await expect(again).toBeVisible();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await again.click();
+  // Choix du joueur : « Modifier » à côté du profil.
+  await page.getByRole('button', { name: 'Changer de joueur' }).click();
+  const modify = page.getByRole('button', { name: `Modifier le profil de ${name}` });
+  expect((await modify.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await shot('2-choix-du-joueur');
+  await modify.click();
+  await expect(page.getByRole('heading', { name: 'Modifier mon profil' })).toBeVisible();
+  const hero = page.getByRole('group', { name: 'Ton héros' });
+  await expect(hero).toContainText('Alex');
+  await shot('3-modifier-mon-profil');
+  await hero.getByRole('button', { name: 'Changer de héros' }).click();
   await expect(alex).toBeChecked();
   await lina.click();
+  await shot('4-modifier-heros');
   await select.getByRole('button', { name: 'Choisir' }).click();
-  await expect(select).toHaveCount(0);
+  await expect(hero).toContainText('Lina');
   // Le nouveau choix est gardé.
   await page.reload();
-  await again.click();
-  await expect(lina).toBeChecked();
+  await expect(hero).toContainText('Lina');
+  await page.getByRole('button', { name: 'Retour' }).click();
+  await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
+
+  // Mode Histoire : directement la scène du méga boss puis les matières, sans choix de héros.
+  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await skipEmperor(page);
+  await expect(page.getByRole('button', { name: 'Maths', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sélectionner un héros' })).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await shot('5-mode-histoire');
 });

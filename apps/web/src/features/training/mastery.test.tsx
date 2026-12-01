@@ -173,24 +173,58 @@ describe('chemin des matières', () => {
     expect(steps).toHaveLength(SUBJECTS.length + 2);
     expect(steps.at(-2)).toHaveTextContent('Méga coffre de bronze');
     expect(steps.at(-2)).toHaveTextContent(`Matières : 1/${withContent.length} en bronze`);
-    expect(steps.at(-1)).toHaveTextContent('Coach de 5e');
-    expect(steps.at(-1)).toHaveTextContent(`Matières : 1/${withContent.length} en bronze`);
-    // Pas encore de titre de classe : le contour du premier palier, grisé.
-    const tile = within(steps.at(-1)!).getByTestId('title-reward');
-    expect(tile).toHaveAttribute('data-state', 'locked');
-    expect(within(tile).getByTestId('title-reward-icon')).toHaveStyle({ filter: 'grayscale(1) brightness(0.65)' });
-    expect(tile.querySelector('img')?.getAttribute('src')).toContain('frames/bronze.webp');
+    // Tuile du titre : le prochain contour à gagner, sans emblème.
+    const tile = steps.at(-1)!;
+    expect(tile).toHaveTextContent('Prochain titre : Coach de 5e');
+    expect(tile).toHaveTextContent(`Toutes les matières en bronze · 1/${withContent.length}`);
+    expect(tile.querySelector('img[data-frame="bronze"]')?.getAttribute('src')).toContain('frames/bronze.webp');
   });
 
-  it('palier de classe gagné : titre en bas du parcours, méga coffre suivant', async () => {
+  it('palier de classe gagné : prochain contour sur la tuile, méga coffre suivant', async () => {
     renderApp('/jouer/entrainement', { rewards: [{ kind: 'classe', target: '5e', tier: 'bronze' }] });
     const path = await screen.findByRole('list', { name: 'Chemin des matières' });
-    expect(await within(path).findByText('Coach de 5e')).toBeInTheDocument();
+    expect(await within(path).findByText('Prochain titre : Champion de 5e')).toBeInTheDocument();
     expect(path).toHaveTextContent('Méga coffre d’argent');
-    const tile = within(path).getByTestId('title-reward');
-    expect(tile).toHaveAttribute('data-state', 'claimed');
-    expect(tile.querySelector('img')?.getAttribute('src')).toContain('frames/bronze.webp');
+    expect(path.querySelector('img[data-frame="argent"]')).not.toBeNull();
     expect(cupsIn(document.body)).toEqual([]);
+  });
+
+  it('« Mes titres » : fenêtre modale, cinq contours, nom seul, halo sur le titre porté', async () => {
+    const { user } = renderApp('/jouer/entrainement', {
+      rewards: [{ kind: 'classe', target: '5e', tier: 'bronze' }],
+    });
+    const tile = await screen.findByRole('button', { name: /Prochain titre : Champion de 5e/ });
+    await user.click(tile);
+    const dialog = screen.getByRole('dialog', { name: 'Mes titres' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    const close = within(dialog).getByRole('button', { name: 'Fermer' });
+    expect(close).toHaveFocus();
+    const items = within(dialog).getAllByRole('listitem');
+    expect(items.map((i) => i.getAttribute('data-frame'))).toEqual(['base', 'bronze', 'argent', 'or', 'diamant']);
+    expect(items[0]).toHaveTextContent('Débutant');
+    expect(items[1]).toHaveTextContent('Coach');
+    expect(items[1]).not.toHaveTextContent('de 5e');
+    expect(items[1]).toHaveAttribute('aria-current', 'true');
+    expect(items[0]).not.toHaveAttribute('aria-current');
+    // Non gagnés : verrouillés ; la condition n'est donnée que pour le prochain.
+    expect(items[2]).toHaveTextContent('Champion (verrouillé)');
+    expect(items[3]).toHaveTextContent('Maître (verrouillé)');
+    expect(items[2]).toHaveTextContent('Toutes les matières en argent');
+    expect(items[3]).not.toHaveTextContent('Toutes les matières');
+    expect(items[0]).not.toHaveTextContent('Toutes les matières');
+    expect(dialog).not.toHaveTextContent(/ton titre/i);
+    await user.tab();
+    expect(close).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(tile).toHaveFocus();
+  });
+
+  it('titre de classe au diamant : contour diamant, « Grand maître de 5e »', async () => {
+    renderApp('/jouer/entrainement', { rewards: [{ kind: 'classe', target: '5e', tier: 'diamant' }] });
+    const path = await screen.findByRole('list', { name: 'Chemin des matières' });
+    expect(await within(path).findByText('Grand maître de 5e')).toBeInTheDocument();
+    expect(path.querySelector('img[data-frame="diamant"]')).not.toBeNull();
   });
 
   it('méga coffre à récupérer : il s’ouvre au toucher', async () => {
@@ -224,6 +258,8 @@ describe('chemin des matières', () => {
     const tile = await screen.findByRole('button', { name: /Touche pour récupérer ton titre/ });
     expect(tile).toHaveAttribute('data-state', 'ready');
     expect(tile).toHaveTextContent('Touche pour récupérer ton titre');
+    // Titre à récupérer : la tuile « Prochain titre » de « Mes titres » laisse la place.
+    expect(screen.queryByText(/Prochain titre/)).not.toBeInTheDocument();
     await user.click(tile);
     const celebration = await screen.findByRole('dialog', { name: 'Félicitations' });
     expect(celebration).toHaveTextContent('Félicitations !');

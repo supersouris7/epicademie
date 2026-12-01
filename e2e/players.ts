@@ -1,5 +1,6 @@
 import { expect, type Browser, type Page } from '@playwright/test';
 import { createFirstProfile, loginFamily, signupFamily } from './family.ts';
+import { chooseHero } from './heroSelect.ts';
 
 /** Un appareil de la famille : le 1er crée le compte, les suivants s'y connectent. */
 export async function newPlayer(browser: Browser, name: string, family: { email?: string }): Promise<Page> {
@@ -16,6 +17,7 @@ export async function newPlayer(browser: Browser, name: string, family: { email?
   if (first) await createFirstProfile(page);
   else {
     await page.getByRole('button', { name: /C’est parti/ }).click();
+    await chooseHero(page);
     await expect(page).toHaveURL(/hub/);
   }
   return page;

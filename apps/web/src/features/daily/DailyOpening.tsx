@@ -1,109 +1,147 @@
 import { useEffect, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, useReducedMotionConfig } from 'motion/react';
 import { useLocation } from 'react-router';
-import { cyclePosition } from '@epicademie/engine';
-import { safeStorage } from '../../shared/lib/storage.ts';
-import { dailyQuery } from './api.ts';
-import { Flame } from './Flame.tsx';
-import { flameScale } from './flameLook.ts';
+import type { Chest, StreakCatchUp } from '@epicademie/shared';
+import { ChestReveal } from '../../shared/ui/game/ChestReveal.tsx';
+import { dailyQuery, streakCatchUpKey, useStreakCatchUpQuery } from './api.ts';
+import { markOpeningSeen, openingSeen } from './openingSeen.ts';
+import { OpeningFire } from './OpeningFire.tsx';
 
-/** La flamme naît et grandit au centre, puis rejoint sa place sur la ligne (ms). */
-const BIRTH_MS = 900;
-const FLIGHT_MS = 600;
-
-const seenKey = (profileId: string) => `epicademie.flamme.${profileId}`;
+/** Le compteur, puis le mot, puis l'invitation arrivent à la suite du feu (s). */
+const NOOP = (): void => undefined;
+const COUNT_AT = 1.1;
+const LABEL_AT = 1.6;
+const HINT_AT = 2.4;
 
 /**
- * Animation d'ouverture : à la première arrivée du jour sur l'accueil (par profil, sur cet appareil),
- * la flamme apparaît en plein écran puis rejoint sa place sur la barre de la série. Un toucher ou Échap la
- * passe. Aucun texte. Rien si les animations sont réduites.
+ * Ouverture du jour : à la première arrivée du jour sur l'accueil (par profil, sur cet appareil), un écran
+ * plein, au fond des menus, où le feu monte du bas et annonce les jours d'affilée. Un jour de récompense
+ * (4e, 7e), un toucher mène à l'écran d'ouverture du coffre, puis au jeu. Un toucher ou Échap passe.
+ * Figé avec les animations réduites.
  */
 export function DailyOpening({ profileId }: { readonly profileId: string | null }) {
   const onHome = useLocation().pathname === '/hub';
-  const reduce = useReducedMotionConfig();
-  if (!onHome || !profileId || reduce) return null;
+  if (!onHome || !profileId) return null;
   return <FirstOfDay key={profileId} profileId={profileId} />;
 }
 
 function FirstOfDay({ profileId }: { readonly profileId: string }) {
   // Même lecture que l'encadré du jour : le jour est celui du serveur (fuseau de la famille).
   const { data } = useQuery({ ...dailyQuery(profileId), refetchOnMount: false });
-  const [seen] = useState(() => safeStorage.get(seenKey(profileId)));
+  const [seen] = useState(() => openingSeen(profileId));
   const [done, setDone] = useState(false);
-  if (done || !data || data.day === seen) return null;
-  const days = cyclePosition(data.streak.days);
-  return <Opening profileId={profileId} day={data.day} days={days} onDone={() => setDone(true)} />;
+  const idle = !!data && data.streak.days < 1;
+  // Pas encore de jour joué : rien à annoncer, et le jour est compté vu (la série qui naîtra en jouant attendra demain).
+  useEffect(() => {
+    if (idle && data.day !== seen) markOpeningSeen(profileId, data.day);
+  }, [idle, data, seen, profileId]);
+  if (done || !data || data.day === seen || idle) return null;
+  return <Due profileId={profileId} day={data.day} days={data.streak.days} onDone={() => setDone(true)} />;
 }
 
-/** Trajet du centre de l'écran à la flamme de la ligne : décalage et réduction. */
-function flightTo(size: number) {
-  const box = document.querySelector('[data-flame-target]')?.getBoundingClientRect();
-  if (!box) return null;
-  const x = box.left + box.width / 2 - window.innerWidth / 2;
-  const y = box.top + box.height / 2 - window.innerHeight / 2;
-  return `translate(${x}px, ${y}px) scale(${box.width / size})`;
+/** Attend les coffres de la série : l'invitation dit s'il y a une récompense à récupérer. */
+function Due({ profileId, day, days, onDone }: Props) {
+  const { isPending, data } = useStreakCatchUpQuery(profileId);
+  if (isPending) return null;
+  return <Opening profileId={profileId} day={day} days={days} chests={data?.chests ?? []} onDone={onDone} />;
 }
 
-function Opening({
-  profileId,
-  day,
-  days,
-  onDone,
-}: {
+interface Props {
   readonly profileId: string;
   readonly day: string;
   readonly days: number;
   readonly onDone: () => void;
-}) {
-  const [flight, setFlight] = useState<{ readonly to: string | null } | null>(null);
-  const [size] = useState(() =>
-    Math.round(Math.min(window.innerWidth, window.innerHeight, 480) * 0.7 * flameScale(days)),
-  );
-  const finish = useRef(onDone);
+}
+
+function Opening({ profileId, day, days, chests, onDone }: Props & { readonly chests: readonly Chest[] }) {
+  const reduce = useReducedMotionConfig() ?? false;
+  const qc = useQueryClient();
+  /** Coffre en cours d'ouverture (rang), sinon l'écran du feu. */
+  const [opening, setOpening] = useState<number | null>(null);
+  const reward = chests.length > 0;
+
+  const act = useRef({ advance: NOOP, finish: NOOP });
   useEffect(() => {
-    finish.current = onDone;
+    const finish = () => {
+      markOpeningSeen(profileId, day);
+      // Les coffres ont été ouverts ici : la barre de la série ne les montre pas une seconde fois.
+      if (reward) qc.setQueryData<StreakCatchUp>(streakCatchUpKey(profileId), (d) => d && { ...d, chests: [] });
+      onDone();
+    };
+    act.current = { finish, advance: () => (reward && opening === null ? setOpening(0) : finish()) };
   });
   useEffect(() => {
-    // Marquée dès son départ : passée ou quittée, elle ne revient pas avant demain.
-    safeStorage.set(seenKey(profileId), day);
-    const fly = setTimeout(() => setFlight({ to: flightTo(size) }), BIRTH_MS);
-    const end = setTimeout(() => finish.current(), BIRTH_MS + FLIGHT_MS);
     const skip = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') finish.current();
+      if (e.key === 'Escape' && opening === null) act.current.advance();
     };
     window.addEventListener('keydown', skip);
-    return () => {
-      clearTimeout(fly);
-      clearTimeout(end);
-      window.removeEventListener('keydown', skip);
-    };
-  }, [profileId, day, size]);
+    return () => window.removeEventListener('keydown', skip);
+  }, [opening]);
+
+  if (opening !== null) {
+    const chest = chests[opening];
+    if (!chest) return null;
+    return (
+      <ChestReveal
+        key={opening}
+        chest={chest}
+        rank={chests.length > 1 ? `Coffre ${opening + 1} sur ${chests.length}` : undefined}
+        onDone={() => (opening + 1 < chests.length ? setOpening(opening + 1) : act.current.finish())}
+      />
+    );
+  }
+
+  const appear = (delay: number, from: object) =>
+    reduce
+      ? { initial: false }
+      : {
+          initial: { opacity: 0, ...from },
+          animate: { opacity: 1, x: 0, y: 0, scale: 1 },
+          transition: { delay, duration: 0.5 },
+        };
   return (
     <button
       type="button"
-      onClick={onDone}
-      aria-label="Fermer l’animation de la flamme"
-      className="fixed inset-0 z-[60] flex cursor-pointer items-center justify-center overflow-hidden"
+      onClick={() => act.current.advance()}
+      aria-label={reward ? 'Récupérer ta récompense' : 'Jouer'}
+      data-testid="daily-opening"
+      className="fixed inset-0 z-[60] flex cursor-pointer flex-col items-center justify-between overflow-hidden bg-[var(--bg)] bg-[radial-gradient(ellipse_90%_45%_at_50%_0%,color-mix(in_srgb,var(--af-violet-500)_55%,transparent),transparent),radial-gradient(ellipse_80%_35%_at_50%_100%,color-mix(in_srgb,var(--af-orange-500)_14%,transparent),transparent)] px-4 text-center"
     >
+      <OpeningFire days={days} />
+      <span aria-hidden />
+      <span className="relative z-10 flex flex-col items-center gap-1 pb-[14vh]">
+        <motion.span
+          data-testid="opening-count"
+          className="font-display text-[clamp(5rem,28vw,10rem)] leading-[0.9] text-[var(--gold)] [text-shadow:0_6px_0_#7a2a0a,0_0_40px_rgb(255_150_40/0.55)]"
+          {...(reduce
+            ? { initial: false }
+            : {
+                initial: { opacity: 0, scale: 0.4 },
+                animate: { opacity: 1, scale: 1 },
+                transition: { delay: COUNT_AT, type: 'spring', stiffness: 260, damping: 14 },
+              })}
+        >
+          {days}
+        </motion.span>
+        <motion.span
+          className="font-display text-toon text-[clamp(1.6rem,7vw,2.4rem)]"
+          {...appear(LABEL_AT, { y: 12 })}
+        >
+          {days > 1 ? 'jours d’affilée !' : 'jour : la série commence !'}
+        </motion.span>
+      </span>
       <motion.span
-        aria-hidden
-        className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,#3b1d6e_0%,#160b2e_60%,#08040f_100%)]"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: flight ? 0 : 0.95 }}
-        transition={{ duration: flight ? FLIGHT_MS / 1000 : 0.2 }}
-      />
-      <motion.span
-        className="relative block"
-        initial={{ transform: 'translate(0px, 0px) scale(0.1)', opacity: 0 }}
-        animate={
-          flight
-            ? { transform: flight.to ?? 'translate(0px, 0px) scale(0.1)', opacity: flight.to ? 1 : 0 }
-            : { transform: 'translate(0px, 0px) scale(1)', opacity: 1 }
-        }
-        transition={{ duration: (flight ? FLIGHT_MS : BIRTH_MS) / 1000, ease: flight ? 'easeInOut' : 'backOut' }}
+        className="font-display text-toon relative z-10 pb-6 text-xl"
+        {...(reduce
+          ? { initial: false }
+          : {
+              initial: { opacity: 0 },
+              animate: { opacity: [0.45, 1, 0.45] },
+              transition: { delay: HINT_AT, duration: 1.6, repeat: Infinity },
+            })}
       >
-        <Flame size={size} />
+        {reward ? 'Touche pour récupérer ta récompense' : 'Touche l’écran pour jouer'}
       </motion.span>
     </button>
   );

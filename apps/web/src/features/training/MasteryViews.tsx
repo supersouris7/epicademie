@@ -22,14 +22,22 @@ import { bossesKey, masteryKey } from './api.ts';
 import { bestRewards, claimedTier, medalName, pendingTiers, targetName, titleName } from './mastery.ts';
 import { RewardTile } from './RewardTile.tsx';
 import { TitleCelebration } from './TitleCelebration.tsx';
-import { ClassFrame } from './TitleArt.tsx';
+import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
+import { useProfile } from '../profiles/index.ts';
 
 /** Affichage des paliers : étapes du chemin, annonce des gains, titres sous le pseudo. */
 
 export { PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 
 /** Ce que la partie a fait gagner : médailles de chapitre et titres (contour pour une classe), à récupérer. */
-export function RewardNews({ rewards }: { readonly rewards: readonly MasteryReward[] }) {
+export function RewardNews({
+  profileId,
+  rewards,
+}: {
+  readonly profileId: string;
+  readonly rewards: readonly MasteryReward[];
+}) {
+  const { data: profile } = useProfile(profileId);
   const newTitle = (r: MasteryReward) => ({ text: `Titre à récupérer : ${titleName(r)}` });
   const lines: readonly { readonly text: string; readonly medal?: BossMedal; readonly frame?: BossMedal }[] = [
     ...bestRewards(rewards, 'chapitre').map((r) => ({
@@ -45,7 +53,7 @@ export function RewardNews({ rewards }: { readonly rewards: readonly MasteryRewa
       {lines.map(({ text, medal, frame }) => (
         <li key={text} className="font-display flex items-center justify-center gap-2 text-xl tracking-wide">
           {medal && <MedalBadge medal={medal} size={48} label="" />}
-          {frame && <ClassFrame tier={frame} size={64} />}
+          {frame && profile && <CharacterAvatar avatar={profile.avatar} frame={frame} size={96} />}
           <span className="min-w-0">{text}</span>
         </li>
       ))}

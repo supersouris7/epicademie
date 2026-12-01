@@ -68,3 +68,10 @@ export function bestRewards(rewards: readonly MasteryReward[], kind: MasteryKind
     return tier ? [{ kind, target, tier }] : [];
   });
 }
+
+/** Nom seul d'un titre de classe : « Coach », « Grand maître » (sans « de 5e »). */
+export const classTitleName = (tier: BossMedal, grade: Grade): string =>
+  classTitle(tier, grade).replace(/ (de|·) .*$/, '');
+
+/** Condition courte d'un palier de titre de classe : « Toutes les matières en argent ». */
+export const titleCondition = (tier: BossMedal) => `Toutes les matières en ${MEDAL_LABELS[tier].toLowerCase()}`;

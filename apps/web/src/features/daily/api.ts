@@ -32,10 +32,13 @@ export function useOpenDailyChest(profileId: string) {
  * Coffres de la série : demandés une fois par visite de l'accueil. Le serveur attribue ceux qui sont
  * gagnés, et les renvoie tant qu'ils n'ont pas été signalés vus, ce qui est fait une fois affichés.
  */
-export function useStreakCatchUp(profileId: string) {
+export const streakCatchUpKey = (profileId: string) => ['streak-catch-up', profileId] as const;
+
+/** Demande des coffres de la série (sans signaler qu'ils sont vus). */
+export function useStreakCatchUpQuery(profileId: string) {
   const qc = useQueryClient();
-  const query = useQuery({
-    queryKey: ['streak-catch-up', profileId],
+  return useQuery({
+    queryKey: streakCatchUpKey(profileId),
     queryFn: async () => {
       const result = await request(api.claimStreakChests, { params: { id: profileId } });
       if (result.chests.length > 0) {
@@ -51,6 +54,11 @@ export function useStreakCatchUp(profileId: string) {
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
   });
+}
+
+/** Coffres de la série, signalés vus une fois affichés (par la barre de la série). */
+export function useStreakCatchUp(profileId: string) {
+  const query = useStreakCatchUpQuery(profileId);
   const keys = query.data?.keys;
   useEffect(() => {
     if (!keys?.length) return;

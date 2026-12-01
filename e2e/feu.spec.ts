@@ -6,7 +6,7 @@ import { answerBattle } from './battle.ts';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { capture, expectBarFire, expectSmoothFire } from './fireChecks.ts';
-import { chooseHero, skipEmperor } from './heroSelect.ts';
+import { skipEmperor } from './heroSelect.ts';
 import { mockMedals } from './medals.ts';
 
 /** Feu des barres du HUD selon la série de bonnes réponses (le Duel est vérifié dans duel.spec.ts). */
@@ -136,7 +136,6 @@ test('Mode Histoire : la vie du boss prend feu au 3e coup d’affilée', async (
   await newPlayer(page, 'Flamme');
   await createFirstProfile(page);
   await page.getByRole('button', { name: /^Mode Histoire/ }).click();
-  await chooseHero(page);
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   const provoke = page.getByRole('dialog', { name: /te provoque/ });
