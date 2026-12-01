@@ -16,7 +16,6 @@ import {
   type SubjectId,
 } from '@epicademie/shared';
 import { bossesKey, equipItems, useBosses } from './api.ts';
-import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { BlinkText } from '../../shared/ui/game/BlinkText.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
@@ -107,7 +106,7 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
       back="/jouer/boss"
       actions={<GradeStepper grades={grades} value={grade} own={own} onChange={setGrade} />}
     >
-      {/* Équipement : la tête du héros et ses 3 emplacements ; dessous, la réserve (ce qui n'est pas équipé). */}
+      {/* Équipement : les 3 emplacements ; dessous, la réserve (ce qui n'est pas équipé), sur une ligne. */}
       <section
         aria-labelledby="equipement"
         className="cartoon bg-surface-2 relative isolate flex flex-col gap-3 overflow-hidden p-3"
@@ -128,7 +127,6 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
           Équipe-toi pour ce combat
         </BlinkText>
         <div className="flex items-center gap-3">
-          <HeroFace hero={profile.hero} expression="determine" size={64} />
           <div className="flex gap-2" aria-label="Objets équipés">
             {Array.from({ length: MAX_ITEMS_PER_BATTLE }, (_, i) => {
               const item = equipped[i];
@@ -154,8 +152,8 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
             })}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-bold text-white">Réserve :</span>
+        <span className="font-bold text-white">Réserve</span>
+        <div className="flex flex-nowrap items-center gap-2" aria-label="Réserve">
           {ITEMS.map((item) => {
             const left = reserve[item];
             const full = equipped.length >= MAX_ITEMS_PER_BATTLE;
