@@ -8,15 +8,16 @@
 /** Hauteur du repère, et position du trait de la série dans ce repère. */
 export const VIEW_HEIGHT = 153;
 export const TRACK_Y = 128;
-/** Le feu descend sous la barre : les pastilles atteintes sont entièrement dans les flammes. */
-const BOTTOM = TRACK_Y + 19;
 
 /** Hauteurs (lit, pastilles, dernier jour), vitesse, rugosité du bord et nombre d'étincelles. */
 export const FIRE = { base: 10, peak: 30, last: 40, speed: 0.9, rough: 0.5, embers: 6 } as const;
 
-/** Débord du feu avant la première pastille et après la dernière atteinte. */
-const LEAD = 24;
-const TAIL = 28;
+/**
+ * Feu de la série (accueil) : il épouse la barre (décision client du 01/12) — une gaine autour du trait et des
+ * pastilles atteintes, qui ne dépasse que de quelques unités, avec de temps en temps une langue un peu plus haute.
+ * `bar` : demi-épaisseur du trait ; `pill` : rayon d'une pastille ; `lick` : débord habituel ; `spike` : langue rare.
+ */
+export const TRAIL = { bar: 6, pill: 13, lick: 5, spike: 7, embers: 4 } as const;
 
 export interface FireColors {
   readonly red: string;
@@ -50,13 +51,12 @@ export function noise(x: number) {
 /** Deux octaves de bruit. */
 const fbm = (x: number) => noise(x) * 0.65 + noise(x * 2.3 + 17) * 0.35;
 
-/** Hauteur du feu en `x` : un lit bas continu, des montées douces sur les pastilles atteintes. */
+/** Demi-épaisseur de la forme à couvrir en `x` : le trait, et un disque autour de chaque pastille atteinte. */
 export function fireProfile(x: number, reached: readonly number[]) {
-  return reached.reduce<number>((height, center, i) => {
-    const peak = i === reached.length - 1 ? FIRE.last : FIRE.peak;
-    const d = (x - center) / 30;
-    return height + (peak - FIRE.base) * Math.exp(-d * d);
-  }, FIRE.base);
+  return reached.reduce<number>((half, center) => {
+    const d = x - center;
+    return Math.abs(d) < TRAIL.pill ? Math.max(half, Math.sqrt(TRAIL.pill * TRAIL.pill - d * d)) : half;
+  }, TRAIL.bar);
 }
 
 /** Forme d'un feu : son étendue, sa base, son allure. */
@@ -104,7 +104,7 @@ export function drawFlames(ctx: CanvasRenderingContext2D, t: number, shape: Fire
   });
 }
 
-/** Feu de la série de l'accueil, sous les pastilles atteintes (centres en `x`). */
+/** Feu de la série de l'accueil, autour du trait et des pastilles atteintes (centres en `x`). */
 export function drawTrailFire(
   ctx: CanvasRenderingContext2D,
   t: number,
@@ -113,23 +113,36 @@ export function drawTrailFire(
 ) {
   const [first] = reached;
   if (first === undefined) return;
-  drawFlames(
-    ctx,
-    t,
-    {
-      from: first - LEAD,
-      to: (reached.at(-1) ?? first) + TAIL,
-      bottom: BOTTOM,
-      lip: 8,
-      // Un peu plus bas que les pastilles.
-      belly: 6,
-      edge: 26,
-      speed: FIRE.speed,
-      rough: FIRE.rough,
-      height: (x) => fireProfile(x, reached) + 16,
-    },
-    colors,
-  );
+  const a = first - 16;
+  const b = (reached.at(-1) ?? first) + 16;
+  const layers = [
+    { grow: 3, k: 1, size: 1, color: colors.red },
+    { grow: 1, k: 0.6, size: 0.85, color: colors.orange },
+    { grow: 0, k: 0.3, size: 0.5, color: colors.yellow },
+  ];
+  layers.forEach(({ grow, k, size, color }, layer) => {
+    const lift = (x: number) => {
+      // Entrée et sortie arrondies aux deux bouts du feu.
+      const edge = Math.max(0, Math.min(1, (x - a) / 12, (b - x) / 12));
+      const shape = (fireProfile(x, reached) * size + grow) * Math.sqrt(edge);
+      // Bord vivant : petit frémissement continu, et parfois une langue qui dépasse un peu plus.
+      const n = fbm(x * 0.09 - t * FIRE.speed * (0.9 + layer * 0.25) + layer * 31);
+      const flick = noise(x * 0.2 + t * FIRE.speed * 3 + layer * 7);
+      return { shape, over: (TRAIL.lick * flick + Math.pow(n, 4) * TRAIL.spike) * k * edge };
+    };
+    ctx.beginPath();
+    // Bord haut, de gauche à droite : il dépasse la forme et lèche vers le haut.
+    for (let x = a; x <= b; x += 2) {
+      const { shape, over } = lift(x);
+      if (x === a) ctx.moveTo(x, TRACK_Y - shape - over);
+      else ctx.lineTo(x, TRACK_Y - shape - over);
+    }
+    // Bord bas, de droite à gauche : il suit la forme ; le cœur jaune reste un peu au-dessus du trait.
+    for (let x = b; x >= a; x -= 2) ctx.lineTo(x, TRACK_Y + lift(x).shape - (layer === 2 ? 2 : 0));
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  });
 }
 
 /** D'où partent les étincelles, combien, et leur échelle (1 : la série de l'accueil). */

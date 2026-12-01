@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useReducedMotionConfig } from 'motion/react';
 import { STREAK_CYCLE } from '@epicademie/shared';
-import { drawEmbers, drawTrailFire, type Ember, FIRE, TRACK_Y, VIEW_HEIGHT } from '../../shared/ui/game/fire/fire.ts';
+import { drawEmbers, drawTrailFire, type Ember, TRACK_Y, TRAIL, VIEW_HEIGHT } from '../../shared/ui/game/fire/fire.ts';
 import { type FireScene, useFireCanvas } from '../../shared/ui/game/fire/useFireCanvas.ts';
 
 /** Taille d'une unité du dessin, en `rem` : le feu grandit avec les pastilles. */
@@ -28,8 +28,8 @@ export function FireTrail({ days }: { readonly days: number }) {
       const source = {
         from: FIRST_PILL,
         to: reached.at(-1) ?? FIRST_PILL,
-        y: TRACK_Y - 10,
-        count: FIRE.embers,
+        y: TRACK_Y - TRAIL.pill,
+        count: TRAIL.embers,
         scale: 1,
       };
       let embers: Ember[] = [];
