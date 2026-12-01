@@ -2,17 +2,18 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'motion/react';
 import { MemoryRouter } from 'react-router';
+import type { Chest } from '@epicademie/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '../../shared/api/queryClient.ts';
-import { createFakeApi, makeDaily } from '../../testing/fakeApi.ts';
+import { createFakeApi, makeDaily, makeStreak } from '../../testing/fakeApi.ts';
 import { DailyOpening } from './DailyOpening.tsx';
 import { Flame } from './Flame.tsx';
 import { flameScale } from './flameLook.ts';
 
-const NAME = 'Fermer l’animation de la flamme';
+const small: Chest = { rarity: 'rare', from: 'Ma série', items: { soin: 1 }, coins: 20, rubies: 0, hero: null };
 
-function open({ path = '/hub', reduced = false, day = '2026-12-01' } = {}) {
-  const server = createFakeApi({ daily: makeDaily(day) });
+function open({ path = '/hub', reduced = false, day = '2026-12-01', days = 5, chests = [] as Chest[] } = {}) {
+  const server = createFakeApi({ daily: makeDaily(day, { streak: makeStreak(days) }), streakChests: chests });
   vi.stubGlobal('fetch', server.fetch);
   const profileId = [...server.profiles.keys()][0]!;
   return render(
@@ -28,21 +29,23 @@ function open({ path = '/hub', reduced = false, day = '2026-12-01' } = {}) {
 
 /** Laisse passer le temps simulé (réponse du serveur comprise). */
 const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
-const shown = () => screen.queryByRole('button', { name: NAME });
+const shown = () => screen.queryByTestId('daily-opening');
+const tap = () => fireEvent.click(shown()!);
 
-describe('animation d’ouverture', () => {
+describe('ouverture du jour', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.useFakeTimers();
   });
 
-  it('une fois par jour : se termine seule en une seconde et demie, sans aucun texte', async () => {
+  it('une fois par jour : écran plein avec le nombre de jours, sans barre ni message de coffre', async () => {
     const first = open();
     await wait(50);
-    expect(shown()).toHaveTextContent('');
-    await wait(1300);
-    expect(shown()).toBeInTheDocument();
-    await wait(300);
+    expect(shown()).toHaveTextContent('5jours d’affilée !Touche l’écran pour jouer');
+    expect(screen.getByTestId('opening-fire')).toBeInTheDocument();
+    expect(shown()).not.toHaveTextContent(/coffre/i);
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    tap();
     expect(shown()).not.toBeInTheDocument();
     first.unmount();
     const again = open();
@@ -54,11 +57,10 @@ describe('animation d’ouverture', () => {
     expect(shown()).toBeInTheDocument();
   });
 
-  it('passée d’un toucher', async () => {
-    open();
+  it('premier jour : la série commence', async () => {
+    open({ days: 1 });
     await wait(50);
-    fireEvent.click(shown()!);
-    expect(shown()).not.toBeInTheDocument();
+    expect(shown()).toHaveTextContent('1jour : la série commence !');
   });
 
   it('passée avec Échap', async () => {
@@ -68,13 +70,36 @@ describe('animation d’ouverture', () => {
     expect(shown()).not.toBeInTheDocument();
   });
 
-  it('ni hors de l’accueil, ni avec les animations réduites', async () => {
+  it('jour de récompense : un toucher mène à l’écran du coffre, puis retour au jeu', async () => {
+    open({ days: 4, chests: [small] });
+    await wait(50);
+    expect(shown()).toHaveTextContent('Touche pour récupérer ta récompense');
+    tap();
+    expect(shown()).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le coffre' }));
+    expect(screen.getByText('+20 pièces')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(shown()).not.toBeInTheDocument();
+  });
+
+  it('ni hors de l’accueil, ni sans jour joué', async () => {
     open({ path: '/progres' });
     await wait(50);
     expect(shown()).not.toBeInTheDocument();
-    open({ reduced: true });
+    open({ days: 0 });
     await wait(50);
     expect(shown()).not.toBeInTheDocument();
+    // Le jour est compté vu : la série née en jouant n'ouvrira rien avant demain.
+    expect(Object.values(localStorage)).toContain('2026-12-01');
+  });
+
+  it('animations réduites : écran figé, tout est lisible tout de suite', async () => {
+    open({ reduced: true });
+    await wait(50);
+    expect(shown()).toHaveTextContent('5jours d’affilée !Touche l’écran pour jouer');
+    expect(screen.getByTestId('opening-fire')).toHaveAttribute('data-still', 'true');
+    expect(screen.getByTestId('opening-count')).not.toHaveStyle({ opacity: '0' });
   });
 });
 
