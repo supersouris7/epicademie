@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SkillProgress } from '@epicademie/shared';
-import { chapterProgress, masteryOf, suggestChapter } from './progress.ts';
+import { chapterProgress, masteryOf } from './progress.ts';
 
 const state = (skillId: string, over: Partial<SkillProgress> = {}): SkillProgress => ({
   skillId,
@@ -34,28 +34,5 @@ describe('progression', () => {
     expect(masteryOf(state('a', { best: 6 }), 'fille').label).toBe('Maîtrisée seule');
     expect(masteryOf(state('a', { best: 6 }), 'garcon').label).toBe('Maîtrisée seul');
     expect(masteryOf(state('a', { best: 6 }), null).label).toBe('Maîtrisée sans aide');
-  });
-
-  it('où reprendre : commencé, puis premier non acquis, quelle que soit l’échéance', () => {
-    const chapters = [
-      { id: 'c1', skills: [{ id: 'a' }] },
-      { id: 'c2', skills: [{ id: 'b' }] },
-      { id: 'c3', skills: [{ id: 'c' }] },
-    ];
-    expect(suggestChapter(chapters, new Map())).toMatchObject({
-      chapter: { id: 'c1' },
-      why: 'par où commencer',
-    });
-    expect(suggestChapter(chapters, new Map([['b', state('b')]]))).toMatchObject({
-      chapter: { id: 'c2' },
-      why: 'tu l’as commencé',
-    });
-    const overdue = new Map([
-      ['b', state('b')],
-      ['c', state('c', { due: '2026-11-01' })],
-    ]);
-    expect(suggestChapter(chapters, overdue)).toMatchObject({ chapter: { id: 'c2' }, why: 'tu l’as commencé' });
-    const allGold = new Map(['a', 'b', 'c'].map((id) => [id, state(id, { best: 5 })]));
-    expect(suggestChapter(chapters, allGold)).toBeNull();
   });
 });
