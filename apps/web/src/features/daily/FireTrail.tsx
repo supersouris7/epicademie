@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useReducedMotionConfig } from 'motion/react';
 import { STREAK_CYCLE } from '@epicademie/shared';
-import { drawEmbers, drawFire, type Ember, type FireColors, TRACK_Y, VIEW_HEIGHT } from './fire.ts';
+import { drawEmbers, drawFire, type Ember, readColors, TRACK_Y, VIEW_HEIGHT } from './fire.ts';
 import './fire.css';
 
 /** Images par seconde au plus : le feu est lent, et la batterie d'un petit téléphone est ménagée. */
@@ -23,12 +23,6 @@ const STYLE = {
   top: `calc(50% - ${TRACK_Y * UNIT_REM}rem)`,
   height: `${VIEW_HEIGHT * UNIT_REM}rem`,
 };
-
-function readColors(el: Element): FireColors {
-  const style = getComputedStyle(el);
-  const color = (name: string) => style.getPropertyValue(`--fire-${name}`).trim();
-  return { red: color('red'), orange: color('orange'), yellow: color('yellow'), spark: color('spark') };
-}
 
 /**
  * Anime le feu sur le canvas tant qu'il est à l'écran ; figé (une image, sans étincelle) avec les

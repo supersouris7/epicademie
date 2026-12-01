@@ -24,6 +24,13 @@ export interface FireColors {
   readonly spark: string;
 }
 
+/** Teintes du feu, lues sur les variables `--fire-*` de l'élément. */
+export function readColors(el: Element): FireColors {
+  const style = getComputedStyle(el);
+  const color = (name: string) => style.getPropertyValue(`--fire-${name}`).trim();
+  return { red: color('red'), orange: color('orange'), yellow: color('yellow'), spark: color('spark') };
+}
+
 export interface Ember {
   x: number;
   y: number;

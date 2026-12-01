@@ -1,5 +1,6 @@
 /* Teintes du feu de la série (FireTrail.tsx), relues par le canvas : du plus large au plus chaud. */
-.fire-trail {
+.fire-trail,
+.fire-screen {
   --fire-red: #e2321b;
   --fire-orange: #ff7a1a;
   --fire-yellow: var(--af-gold-400);

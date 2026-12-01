@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
-import type { Daily } from '../packages/shared/src/index.ts';
+import type { Chest, Daily } from '../packages/shared/src/index.ts';
 import { createFirstProfile, loginFamily, PASSWORD, signOut, signupFamily } from './family.ts';
 
 /** Crée le 1er profil depuis l'écran de création qui suit l'inscription. */
@@ -407,6 +407,13 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
   await createProfile(page, `Ser${Date.now() % 10000}`);
   // Sept jours d'affilée ne tiennent pas dans un parcours : les réponses du serveur sont simulées.
   const real = await readDaily(page);
+  // L'ouverture du jour (écran plein) a son propre test : ici elle est déjà passée.
+  await page.addInitScript((day) => {
+    const get = Storage.prototype.getItem.bind(localStorage);
+    Storage.prototype.getItem = function (key: string) {
+      return key.startsWith('epicademie.flamme.') ? day : get(key);
+    };
+  }, real.day);
   let days = 0;
   await page.route('**/api/v1/profiles/*/daily', (route) => {
     const chests = ([4, 7] as const).map((rank) => ({ days: rank, granted: days >= rank }));
@@ -537,23 +544,68 @@ async function expectSmoothFire(page: Page, info: TestInfo): Promise<void> {
   expect(median).toBeLessThan(20);
 }
 
-test('Accueil : flamme d’ouverture, une fois par jour, passable d’un toucher', async ({ page }) => {
-  await signupFamily(page);
-  await createProfile(page, `Ouv${Date.now() % 10000}`);
-  const opening = page.getByRole('button', { name: 'Fermer l’animation de la flamme' });
-  // L'arrivée après la création du profil l'a déjà montrée : on repart d'un nouveau jour.
-  await expect(opening).toHaveCount(0);
-  await page.reload();
-  await expect(fireFrame(page)).toBeVisible();
-  await expect(opening).toHaveCount(0);
+/** Réponses du jour simulées : `days` jours d'affilée, et les coffres de la série encore à ouvrir. */
+async function mockStreak(page: Page, days: number, chests: Chest[] = []) {
+  const real = await readDaily(page);
+  await page.route('**/api/v1/profiles/*/daily', (route) => {
+    const granted = ([4, 7] as const).map((rank) => ({ days: rank, granted: days >= rank }));
+    return route.fulfill({ json: { ...real, streak: { days, chests: granted } } satisfies Daily });
+  });
+  await page.route('**/api/v1/profiles/*/daily/streak/catch-up', (route) =>
+    route.fulfill({ json: { chests, keys: chests.map(() => ({ cycle: real.day, days: 4 })) } }),
+  );
+  await page.route('**/api/v1/profiles/*/daily/streak/seen', (route) => route.fulfill({ status: 204 }));
   await page.evaluate(() => {
     for (const key of Object.keys(localStorage)) {
       if (key.startsWith('epicademie.flamme.')) localStorage.removeItem(key);
     }
   });
+}
+
+test('Accueil : ouverture du jour, une fois par jour, sans récompense', async ({ page }, info) => {
+  await signupFamily(page);
+  await createProfile(page, `Ouv${Date.now() % 10000}`);
+  await mockStreak(page, 5);
+  const opening = page.getByTestId('daily-opening');
   await page.reload();
+  await expect(opening).toContainText('5');
+  await expect(opening).toContainText('jours d’affilée !');
+  await expect(opening).toContainText('Touche l’écran pour jouer');
+  await expect(opening).not.toContainText(/coffre/i);
+  await page.waitForTimeout(2800);
+  await info.attach(`ouverture-${info.project.name}`, {
+    body: await page.screenshot({ animations: 'disabled' }),
+    contentType: 'image/png',
+  });
   await opening.click();
   await expect(opening).toHaveCount(0);
+  await expect(fireFrame(page)).toBeVisible();
+  await page.reload();
+  await expect(fireFrame(page)).toBeVisible();
+  await expect(opening).toHaveCount(0);
+});
+
+test('Accueil : ouverture du 4e jour, coffre ouvert puis retour au jeu', async ({ page }, info) => {
+  await signupFamily(page);
+  await createProfile(page, `Cof${Date.now() % 10000}`);
+  const won = { rarity: 'rare', from: 'Ma série', items: { indice: 1 }, coins: 20, rubies: 0, hero: null } as const;
+  await mockStreak(page, 4, [won]);
+  const opening = page.getByTestId('daily-opening');
+  await page.reload();
+  await expect(opening).toContainText('Touche pour récupérer ta récompense');
+  await info.attach(`ouverture-recompense-${info.project.name}`, {
+    body: await page.screenshot({ animations: 'disabled' }),
+    contentType: 'image/png',
+  });
+  await opening.click();
+  await page.getByRole('button', { name: 'Ouvrir le coffre', exact: true }).click();
+  await expect(page.getByText('+20 pièces')).toBeVisible();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(opening).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(fireFrame(page)).toBeVisible();
+  // Le coffre n'est pas montré une seconde fois sur la barre.
+  await expect(page.getByRole('button', { name: 'Ouvrir le coffre', exact: true })).toHaveCount(0);
 });
 
 test('Accueil : missions et série de feu ; après une série, jour joué côté parent', async ({ page }, info) => {
