@@ -110,6 +110,7 @@ export const AVAILABLE: readonly string[] = [
   "icons/items/vitesse.webp",
   "icons/items/gel.webp",
   "icons/items/batterie.webp",
+  "icons/items/indice.webp",
   "characters/questy/head-happy.webp",
   "characters/questy/head-ok.webp",
   "characters/questy/head-laugh.webp",
