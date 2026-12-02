@@ -33,8 +33,8 @@ export type StreakChestDays = z.infer<typeof StreakChestDaysSchema>;
 export const StreakSchema = z.object({
   /** Jours joués d'affilée, jusqu'à aujourd'hui ou hier ; 0 après un jour sans partie. */
   days: z.number().int().nonnegative(),
-  /** Coffres du cycle en cours ; `granted` : déjà gagné. */
-  chests: z.array(z.object({ days: StreakChestDaysSchema, granted: z.boolean() })),
+  /** Coffres du cycle en cours ; `granted` : gagné ; `opened` : ouvert (gagné et pas ouvert : à ouvrir). */
+  chests: z.array(z.object({ days: StreakChestDaysSchema, granted: z.boolean(), opened: z.boolean() })),
 });
 export type Streak = z.infer<typeof StreakSchema>;
 
@@ -64,6 +64,9 @@ export type StreakCatchUp = z.infer<typeof StreakCatchUpSchema>;
 
 /** Coffres montrés à l'écran : ils ne le seront plus. */
 export const StreakSeenSchema = z.object({ keys: z.array(StreakChestKeySchema).min(1).max(520) });
+
+/** Coffre de la série à ouvrir : son rang dans le cycle en cours. */
+export const StreakOpenSchema = z.object({ days: StreakChestDaysSchema });
 
 /** Espace parent : jours joués cette semaine et la semaine d'avant. */
 export const PlayedDaysSchema = z.object({

@@ -337,6 +337,13 @@
       "when": 1798000000000,
       "tag": "0047_renomme_rubis_diamant",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798100000000,
+      "tag": "0048_coffre_serie_a_ouvrir",
+      "breakpoints": true
     }
   ]
 }

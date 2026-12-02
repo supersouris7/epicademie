@@ -761,6 +761,19 @@ function dailyHandlers(options: FakeApiOptions, today: string): Partial<Record<k
       chests: unseen,
       keys: unseen.map((_, k) => ({ cycle: addDays(today, -7 * (unseen.length - k)), days: 4 })),
     }),
+    openStreakChest: (call) => {
+      const { days } = (call.body ?? {}) as { days: 4 | 7 };
+      const chest = daily.streak.chests.find((c) => c.days === days);
+      if (!chest?.granted || chest.opened) throw new FakeError(409, 'CONFLICT', 'Coffre non ouvrable');
+      daily = {
+        ...daily,
+        streak: {
+          ...daily.streak,
+          chests: daily.streak.chests.map((c) => (c.days === days ? { ...c, opened: true } : c)),
+        },
+      };
+      return { chest: { rarity: 'rare', items: { indice: 1 }, coins: 20, diamonds: 0, hero: null }, daily };
+    },
     seeStreakChests: () => {
       unseen = [];
       return undefined;
@@ -787,10 +800,13 @@ export function makeDaily(today = '2026-11-30', over: Partial<Daily> = {}): Dail
 }
 
 /** Série de `days` jours, avec les coffres du cycle déjà atteints gagnés. */
-export function makeStreak(days: number): Daily['streak'] {
+export function makeStreak(days: number, pending: readonly number[] = []): Daily['streak'] {
   return {
     days,
-    chests: ([4, 7] as const).map((rank) => ({ days: rank, granted: cyclePosition(days) >= rank })),
+    chests: ([4, 7] as const).map((rank) => {
+      const granted = cyclePosition(days) >= rank;
+      return { days: rank, granted, opened: granted && !pending.includes(rank) };
+    }),
   };
 }
 

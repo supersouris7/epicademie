@@ -20,6 +20,10 @@ export function dailyRoutes(deps: DailyDeps, owns: Ownership) {
       await owns.profile(actor(), params.id);
       return service.claimStreakChests(params.id);
     });
+    route(app, api.openStreakChest, async ({ params, body, actor }) => {
+      await owns.profile(actor(), params.id);
+      return service.openStreakChest(params.id, body.days);
+    });
     route(app, api.seeStreakChests, async ({ params, body, actor }) => {
       await owns.profile(actor(), params.id);
       await service.seeStreakChests(params.id, body.keys);

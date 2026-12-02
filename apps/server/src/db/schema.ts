@@ -729,6 +729,8 @@ export const streakChests = pgTable(
     days: integer('days').notNull(),
     grantedAt: timestamp('granted_at', { withTimezone: true }).notNull().defaultNow(),
     unseenChest: jsonb('unseen_chest').$type<Chest>(),
+    /** Ouverture du coffre (butin crédité alors) ; nul : gagné, à ouvrir sur la barre de la série. */
+    openedAt: timestamp('opened_at', { withTimezone: true }),
   },
   (t) => [primaryKey({ columns: [t.profileId, t.cycle, t.days] })],
 );

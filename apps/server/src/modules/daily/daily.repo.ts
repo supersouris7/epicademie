@@ -75,9 +75,13 @@ export function dailyRepo(db: Executor, timeZone: string) {
     },
 
     /** Coffres de la série déjà attribués. */
-    streakChests(profileId: string): Promise<{ cycle: string; days: number }[]> {
+    streakChests(profileId: string): Promise<{ cycle: string; days: number; opened: boolean }[]> {
       return db
-        .select({ cycle: streakChests.cycle, days: streakChests.days })
+        .select({
+          cycle: streakChests.cycle,
+          days: streakChests.days,
+          opened: sql<boolean>`${streakChests.openedAt} is not null`,
+        })
         .from(streakChests)
         .where(eq(streakChests.profileId, profileId));
     },
@@ -90,6 +94,16 @@ export function dailyRepo(db: Executor, timeZone: string) {
         .onConflictDoNothing()
         .returning({ cycle: streakChests.cycle });
       return added.length > 0;
+    },
+
+    /** Ouvre un coffre de la série gagné ; `false` s'il n'existe pas ou l'était déjà. */
+    async openStreakChest(profileId: string, key: StreakChestKey, at: Date): Promise<boolean> {
+      const opened = await db
+        .update(streakChests)
+        .set({ openedAt: at })
+        .where(and(streakChestIs(profileId, key), isNull(streakChests.openedAt)))
+        .returning({ cycle: streakChests.cycle });
+      return opened.length > 0;
     },
 
     /** Garde un coffre attribué tant qu'il n'a pas été montré. */

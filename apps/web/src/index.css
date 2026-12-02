@@ -196,6 +196,37 @@ html[data-typing] {
   }
 }
 
+/* Coffre de la série gagné, pas encore ouvert : halo qui pulse et léger balancement. */
+@keyframes chest-ready-sway {
+  0%,
+  100% {
+    rotate: -5deg;
+  }
+  50% {
+    rotate: 5deg;
+  }
+}
+@keyframes chest-ready-halo {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0.25rem color-mix(in srgb, var(--gold) 70%, transparent));
+  }
+  50% {
+    filter: drop-shadow(0 0 0.75rem var(--gold));
+  }
+}
+.chest-ready {
+  filter: drop-shadow(0 0 0.5rem var(--gold));
+  animation:
+    chest-ready-sway 1.2s ease-in-out infinite,
+    chest-ready-halo 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chest-ready {
+    animation: none;
+  }
+}
+
 /* Contenu posé sur un cadre illustré crème : textes sombres (les couleurs de texte suivent ces variables). */
 @utility on-light {
   --text: var(--af-ink);

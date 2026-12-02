@@ -492,7 +492,7 @@ test('Accueil : série de feu à 0, 3, 4, 5 et 7 jours ; coffre montré d’offi
   }, real.day);
   let days = 0;
   await page.route('**/api/v1/profiles/*/daily', (route) => {
-    const chests = ([4, 7] as const).map((rank) => ({ days: rank, granted: days >= rank }));
+    const chests = ([4, 7] as const).map((rank) => ({ days: rank, granted: days >= rank, opened: days >= rank }));
     return route.fulfill({ json: { ...real, streak: { days, chests } } satisfies Daily });
   });
   for (const count of [0, 3, 4, 5, 7]) {
@@ -592,7 +592,7 @@ async function expectStreakBar(page: Page): Promise<void> {
 async function mockStreak(page: Page, days: number, chests: Chest[] = []) {
   const real = await readDaily(page);
   await page.route('**/api/v1/profiles/*/daily', (route) => {
-    const granted = ([4, 7] as const).map((rank) => ({ days: rank, granted: days >= rank }));
+    const granted = ([4, 7] as const).map((rank) => ({ days: rank, granted: days >= rank, opened: days >= rank }));
     return route.fulfill({ json: { ...real, streak: { days, chests: granted } } satisfies Daily });
   });
   await page.route('**/api/v1/profiles/*/daily/streak/catch-up', (route) =>
