@@ -28,8 +28,9 @@ import { useToast } from '../../shared/ui/Toast.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
-import { DefiLockDialog, lockLabel, lockMessage, LockProgress, useBestScores, useDefiAccess } from '../defis/index.ts';
+import { DefiLockDialog, lockMessage, useBestScores, useDefiAccess } from '../defis/index.ts';
 import { ModeBanner } from './ModeBanner.tsx';
+import { DefiSubjects } from './DefiSubjects.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { useEntrance } from '../../shared/lib/entrance.ts';
 
@@ -55,7 +56,8 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
   const isBoss = mode.id === 'boss';
   const isTraining = mode.id === 'entrainement';
   const bannerSrc = assetSrc(isBoss ? 'bosses-empereur-banniere' : 'environments-entrainement-banniere');
-  const isDefi = mode.id === 'chrono' || mode.id === 'survie';
+  const defiId = mode.id === 'chrono' || mode.id === 'survie' ? mode.id : null;
+  const isDefi = defiId !== null;
   const isEvaluation = mode.id === 'evaluation';
   const grade = playedGrade(profile.grade);
   const back = mode.category === 'multi' ? '/multi' : '/hub';
@@ -90,7 +92,16 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
       hideTitle={COMPACT_MENUS.has(mode.id)}
       back={back}
     >
-      {bannerSrc && (isBoss || isTraining) ? (
+      {defiId ? (
+        <DefiSubjects
+          mode={defiId}
+          grade={grade}
+          lockOf={lockOf}
+          bestOf={(subject) => bestOf(defiId, subject)}
+          onPick={pickSubject}
+          onIntent={prepare}
+        />
+      ) : bannerSrc && (isBoss || isTraining) ? (
         <ModeBanner
           src={bannerSrc}
           tagline={
@@ -107,55 +118,43 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
       )}
       {isBoss && emperor && <EmperorScene profileId={profile.id} onDone={() => setEmperor(false)} />}
 
-      {paths[mode.id] ?? (
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          {SUBJECTS.map((s, i) => {
-            const lock = s.available ? lockOf(s.id) : null;
-            const label = subjectLabel(s.id, grade);
-            return (
-              <motion.li
-                key={s.id}
-                className="relative"
-                {...onIntent(() => prepare(s.id))}
-                initial={enter ? { scale: 0.8, opacity: 0 } : false}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.05 + i * 0.05, type: 'spring', stiffness: 220, damping: 15 }}
-              >
-                <button
-                  type="button"
-                  onClick={() => pickSubject(s.id, subjectLabel(s.id, grade), s.available)}
-                  aria-label={
-                    s.available ? (lock ? `${label} : ${lockLabel(lock.medals)}` : label) : `${s.name}, à venir`
-                  }
-                  className={`cartoon bevel cartoon-press gloss relative flex min-h-36 w-full flex-col items-center justify-center gap-2 p-4 hover:brightness-110 ${s.available ? '' : 'opacity-60 grayscale'}`}
-                  style={{ backgroundColor: `var(--subject-${s.color})` }}
-                >
-                  {/* Relique de la matière : grise, se remplit avec les boss vaincus (tous les modes). */}
-                  <SubjectIcon
-                    subject={s.id}
-                    name={label}
-                    {...(s.available ? relicOf(s.id) : { won: 0, max: 0 })}
-                    size={72}
-                  />
-                  <span className="font-display text-toon text-xl tracking-wide sm:text-2xl">{label}</span>
-                  {lock ? (
-                    // Matière pas encore débloquée : le cadenas seul ; le compte « x/5 » est dans la fenêtre.
-                    <LockProgress />
-                  ) : (
-                    // Défis : le record à battre.
-                    isDefi && (
-                      <span className="font-display text-toon rounded-full bg-black/25 px-3 py-0.5 text-base">
-                        {bestOf(mode.id, s.id) > 0 ? `Record : ${bestOf(mode.id, s.id)} pts` : 'Pas encore de record'}
-                      </span>
-                    )
-                  )}
-                </button>
-                {!s.available && <SoonBadge />}
-              </motion.li>
-            );
-          })}
-        </ul>
-      )}
+      {defiId
+        ? null
+        : (paths[mode.id] ?? (
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+              {SUBJECTS.map((s, i) => {
+                const label = subjectLabel(s.id, grade);
+                return (
+                  <motion.li
+                    key={s.id}
+                    className="relative"
+                    {...onIntent(() => prepare(s.id))}
+                    initial={enter ? { scale: 0.8, opacity: 0 } : false}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ delay: 0.05 + i * 0.05, type: 'spring', stiffness: 220, damping: 15 }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => pickSubject(s.id, subjectLabel(s.id, grade), s.available)}
+                      aria-label={s.available ? label : `${s.name}, à venir`}
+                      className={`cartoon bevel cartoon-press gloss relative flex min-h-36 w-full flex-col items-center justify-center gap-2 p-4 hover:brightness-110 ${s.available ? '' : 'opacity-60 grayscale'}`}
+                      style={{ backgroundColor: `var(--subject-${s.color})` }}
+                    >
+                      {/* Relique de la matière : grise, se remplit avec les boss vaincus (tous les modes). */}
+                      <SubjectIcon
+                        subject={s.id}
+                        name={label}
+                        {...(s.available ? relicOf(s.id) : { won: 0, max: 0 })}
+                        size={72}
+                      />
+                      <span className="font-display text-toon text-xl tracking-wide sm:text-2xl">{label}</span>
+                    </button>
+                    {!s.available && <SoonBadge />}
+                  </motion.li>
+                );
+              })}
+            </ul>
+          ))}
       {explain && (
         <DefiLockDialog
           message={lockMessage(
