@@ -4,7 +4,7 @@ import type { ChestRarity } from '@epicademie/shared';
 export const ITEM_ICONS = {
   bouclier: 'icons-items-bouclier',
   soin: 'icons-items-soin',
-  indice: 'icons-navigation-hint',
+  indice: 'icons-items-indice',
 } as const;
 
 /** Image d'un coffre selon sa rareté, fermé ou ouvert. */

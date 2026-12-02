@@ -1,7 +1,7 @@
 <!-- Fichier généré par apps/web/scripts/assets/plan.ts à partir de apps/web/src/design/assets.ts — ne pas modifier à la main. -->
 # Épicadémie — Lot 4 — Icônes en couleur
 
-83 images, demandes 18 à 27 (10 messages à envoyer).
+84 images, demandes 18 à 28 (11 messages à envoyer).
 
 ## Marche à suivre
 
@@ -259,8 +259,8 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 27. Planche « objets » (9 éléments)
-Enregistrer sous `assets-src/originals/sheets/objets.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
+#### 27. Planche « objets-1 » (9 éléments)
+Enregistrer sous `assets-src/originals/sheets/objets-1.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
 Cases : 1 → `icons/items/soin` · 2 → `icons/items/bouclier` · 3 → `icons/items/temps` · 4 → `icons/items/precision` · 5 → `icons/items/vitesse` · 6 → `icons/items/collecte` · 7 → `icons/items/boost-xp` · 8 → `icons/items/gel` · 9 → `icons/items/batterie`
 
 ```text
@@ -278,6 +278,21 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 7. canette violette et dorée marquée d’un éclair
 8. flocon de neige cyan glacé
 9. batterie cyan et orange avec éclair
+
+Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
+```
+
+#### 28. Planche « objets-2 » (1 éléments)
+Enregistrer sous `assets-src/originals/sheets/objets-2.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
+Cases : 1 → `icons/items/indice`
+
+```text
+Image 1024×1024 : planche de 1 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
+Ordre : de gauche à droite, puis de haut en bas. Chaque élément est centré dans sa case et ne déborde jamais sur une autre ; les cases en trop restent vides.
+Cadrage de chaque élément : objet seul, centré, vu de face, marge de 10 % autour.
+Tous les éléments ont la même épaisseur de contour, la même lumière et la même échelle visuelle.
+
+1. ampoule orange à filament lumineux (indice)
 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
