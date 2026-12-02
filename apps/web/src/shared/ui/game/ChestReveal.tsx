@@ -20,10 +20,11 @@ const NO_CHEST = 'Complète un chapitre pour gagner son coffre !';
 /** Coffre générique (icônes, notes) : le coffre rare. */
 export const CHEST_ICON = 'rewards-chests-rare';
 const RARITY: Record<ChestRarity, { readonly name: string; readonly glow: string }> = {
-  commun: { name: 'Coffre commun', glow: '#9fb3c8' },
-  rare: { name: 'Coffre rare', glow: '#3fa9ff' },
-  epique: { name: 'Coffre épique', glow: '#b26bff' },
-  legendaire: { name: 'Coffre légendaire', glow: '#ffd23f' },
+  // Lueur de la rareté, accordée aux coffres (cuivre, cyan, or, cristal).
+  commun: { name: 'Coffre commun', glow: '#ff9b54' },
+  rare: { name: 'Coffre rare', glow: '#4fd8ff' },
+  epique: { name: 'Coffre épique', glow: '#ffc83d' },
+  legendaire: { name: 'Coffre légendaire', glow: '#c58cff' },
 };
 /** Nom d'un coffre : son palier (grand coffre : matière ; méga coffre : classe), sinon sa rareté. */
 const chestName = ({ medal, grand, mega, rarity }: Chest) => {
@@ -93,33 +94,86 @@ function OpenedChest({ chest }: { readonly chest: Chest }) {
   );
 }
 
-/** Éclairs autour du coffre fermé (dessinés en code, couleur de la rareté). */
-function Bolts({ color }: { readonly color: string }) {
+/** Cycle de l'attente du coffre fermé (s) : il respire, fait un petit saut, puis un grand. */
+const WAIT = 2.4;
+/** Atterrissages dans le cycle (part de `WAIT`) : une onde part du coffre à chacun. */
+const LANDINGS = [0.5, 0.86];
+
+/** Étoile à quatre branches en aplat (contour sombre, cœur clair, liseré de la rareté). */
+const STAR = 'M12 0 L15 9 L24 12 L15 15 L12 24 L9 15 L0 12 L9 9 Z';
+const SPARKS = [
+  { x: 6, y: 18, s: 30, d: 0 },
+  { x: 84, y: 10, s: 22, d: 0.5 },
+  { x: 90, y: 62, s: 34, d: 1.1 },
+  { x: 2, y: 70, s: 24, d: 1.6 },
+  { x: 70, y: 88, s: 18, d: 0.8 },
+  { x: 22, y: 92, s: 20, d: 1.9 },
+];
+
+/**
+ * Attente du coffre fermé, sans éclairs (décision client du 02/12) : rayons de la rareté qui tournent
+ * lentement derrière lui, ondes en aplat à chaque atterrissage, étoiles qui scintillent autour.
+ * « Réduire les animations » : rayons et étoiles fixes, pas d'onde.
+ */
+function ChestAura({ color }: { readonly color: string }) {
   const reduce = useReducedMotion();
-  const bolts = [
-    { x: 8, y: 22, r: -20 },
-    { x: 82, y: 18, r: 25 },
-    { x: 4, y: 62, r: 15 },
-    { x: 86, y: 60, r: -15 },
-  ];
   return (
-    <>
-      {bolts.map((b, i) => (
+    <div aria-hidden data-testid="chest-aura" className="pointer-events-none absolute inset-0">
+      {/* Rayons : mêmes que la lumière de l'ouverture, plus discrets et plus lents. */}
+      <motion.div
+        className="absolute top-1/2 left-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2"
+        style={{
+          background: `repeating-conic-gradient(from 0deg, ${color}55 0deg 9deg, transparent 9deg 22deg)`,
+          maskImage: 'radial-gradient(circle, black 18%, transparent 60%)',
+        }}
+        animate={reduce ? undefined : { rotate: 360 }}
+        transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
+      />
+      {/* Ondes : un anneau net (contour sombre et couleur) part du coffre à chaque atterrissage. */}
+      {!reduce &&
+        LANDINGS.map((at) => (
+          <motion.span
+            key={at}
+            data-testid="chest-wave"
+            className="absolute top-[58%] left-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{ border: `6px solid ${color}`, boxShadow: '0 0 0 3px #120a2e, inset 0 0 0 3px #120a2e' }}
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ scale: [0.5, 0.5, 1.9], opacity: [0, 0.9, 0] }}
+            transition={{
+              duration: WAIT,
+              times: [0, at, Math.min(1, at + 0.22)],
+              repeat: Infinity,
+              ease: 'easeOut',
+            }}
+          />
+        ))}
+      {/* Étoiles qui scintillent, chacune à son rythme. */}
+      {SPARKS.map((p) => (
         <motion.svg
-          key={i}
-          viewBox="0 0 24 48"
-          className="pointer-events-none absolute h-24 w-12"
-          style={{ left: `${b.x}%`, top: `${b.y}%`, rotate: b.r, filter: `drop-shadow(0 0 10px ${color})` }}
-          animate={reduce ? undefined : { opacity: [0, 1, 0.2, 1, 0] }}
-          transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.22, repeatDelay: 0.4 }}
-          aria-hidden
+          key={`${p.x}-${p.y}`}
+          viewBox="-2 -2 28 28"
+          className="absolute"
+          style={{ left: `${p.x}%`, top: `${p.y}%`, width: p.s, height: p.s }}
+          initial={reduce ? false : { scale: 0, rotate: 0 }}
+          animate={reduce ? undefined : { scale: [0, 1.15, 0.9, 0], rotate: [0, 20, 45, 90] }}
+          transition={{ duration: 1.4, delay: p.d, repeat: Infinity, repeatDelay: 0.9, ease: 'easeOut' }}
         >
-          <path d="M14 0 L2 26 H11 L7 48 L22 18 H13 Z" fill="white" stroke={color} strokeWidth="2" />
+          <path d={STAR} fill="#fffbe0" stroke="#120a2e" strokeWidth="3" strokeLinejoin="round" />
+          <path d={STAR} fill="none" stroke={color} strokeWidth="1.4" transform="translate(3.6 3.6) scale(0.7)" />
         </motion.svg>
       ))}
-    </>
+    </div>
   );
 }
+
+/** Le coffre fermé respire, fait un petit saut puis un grand (écrasé à chaque atterrissage) : il veut s'ouvrir. */
+const CHEST_WAIT = {
+  y: [0, 0, -14, 0, 0, -34, 0, 0],
+  rotate: [0, 0, -4, 0, 0, 6, -3, 0],
+  scaleX: [1, 1.02, 0.96, 1.1, 1, 0.94, 1.12, 1],
+  scaleY: [1, 0.98, 1.05, 0.9, 1, 1.07, 0.88, 1],
+};
+const CHEST_WAIT_TIMES = [0, 0.3, 0.4, 0.5, 0.62, 0.76, 0.86, 1];
 
 /**
  * Lumière qui SORT du coffre ouvert : origine à l'ouverture du couvercle, un faisceau jaillit vers
@@ -171,7 +225,7 @@ function ChestLight({ color }: { readonly color: string }) {
 
 /**
  * Coffre d'équipement (palier de chapitre ou de matière, record de défi, boss), en plein écran :
- * le coffre de sa rareté tremble entouré d'éclairs ; un toucher n'importe où l'ouvre dans un flash,
+ * le coffre de sa rareté saute d'impatience au milieu de rayons, d'ondes et d'étoiles ; un toucher n'importe où l'ouvre dans un flash,
  * la lumière jaillit du coffre et le butin sort objet par objet ; un nouveau toucher continue
  * (Entrée et Espace aussi : un bouton invisible couvre l'écran).
  * Pas de coffre cette fois : un mot pour dire comment en gagner un. `rank` : place dans une série de
@@ -262,11 +316,11 @@ export function ChestReveal({
       <div className="pointer-events-none relative z-10 flex h-[min(52vw,300px)] w-[min(80vw,420px)] items-center justify-center">
         {stage === 'closed' ? (
           <>
-            <Bolts color={r.glow} />
+            <ChestAura color={r.glow} />
             <motion.div
-              animate={reduce ? undefined : { rotate: [0, -7, 7, -5, 5, 0], scale: [1, 1.04, 1] }}
-              transition={{ duration: 0.7, repeat: Infinity, repeatDelay: 0.35 }}
-              className="relative z-10 flex flex-col items-center gap-2"
+              animate={reduce ? undefined : CHEST_WAIT}
+              transition={{ duration: WAIT, times: CHEST_WAIT_TIMES, repeat: Infinity, ease: 'easeInOut' }}
+              className="relative z-10 flex origin-bottom flex-col items-center gap-2"
               style={{ filter: `drop-shadow(0 0 28px ${r.glow})` }}
             >
               <GameIcon id={chestIcon(chest.rarity)} size={190} />
