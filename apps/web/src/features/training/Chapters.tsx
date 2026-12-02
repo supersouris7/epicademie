@@ -58,7 +58,7 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
           // Chapitre réservé à l'abonnement : la tuile et « Jouer » expliquent, comme au Mode Histoire.
           const go = (to: string) => (canPlay(c.id) ? void navigate(to) : showToast(LOCKED));
           return (
-            <PathStep key={c.id}>
+            <PathStep key={c.id} done={p.total > 0 && p.acquired === p.total}>
               <div className="cartoon cartoon-press bg-surface relative flex flex-wrap items-center gap-3 p-4">
                 {/* Toute la tuile (hors « Jouer ») ouvre le chemin des notions. */}
                 <button

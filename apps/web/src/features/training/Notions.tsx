@@ -1,7 +1,7 @@
 import { PathList, PathPlayButton } from '../../shared/ui/Path.tsx';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { chapterSens, type Chapter, type Sens, getOpenChapter } from '@epicademie/content';
-import { medal, nextChapterTier } from '@epicademie/engine';
+import { acquired, medal, nextChapterTier } from '@epicademie/engine';
 import type { Profile, SkillProgress } from '@epicademie/shared';
 import { SensNote } from '../../shared/ui/SensNote.tsx';
 import { useDisabledSkills, useMasteryRewards, useSkills } from './api.ts';
@@ -43,7 +43,7 @@ export function Notions({ profile }: { readonly profile: Profile }) {
           const titleId = `notion-${s.id}`;
           const target = { chapterId: chapter.id, skillId: s.id };
           return (
-            <PathStep key={s.id}>
+            <PathStep key={s.id} done={acquired(st)}>
               <div
                 className={`cartoon bg-surface relative flex flex-wrap items-center gap-3 p-4 ${off ? 'opacity-60' : 'cartoon-press'}`}
               >

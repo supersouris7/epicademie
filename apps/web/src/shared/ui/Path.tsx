@@ -22,7 +22,7 @@ export function PathList({ label, children }: { readonly label: string; readonly
   return (
     <motion.ol
       aria-label={label}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-6"
       variants={LIST}
       initial={enter ? 'hidden' : false}
       animate="show"
@@ -32,14 +32,37 @@ export function PathList({ label, children }: { readonly label: string; readonly
   );
 }
 
-export function PathStep({ last = false, children }: { readonly last?: boolean; readonly children: ReactNode }) {
+/** Relief du trait, comme la barre « Ma série » : bordure posée (ombre dessous), gris creusé. */
+const RAISED = { boxShadow: '0 0.125rem 0 rgba(0, 0, 0, 0.35)' };
+const HOLLOW = {
+  boxShadow: 'inset 0 0.125rem 0.125rem rgba(0, 0, 0, 0.3), inset 0 -0.0625rem 0 rgba(255, 255, 255, 0.45)',
+};
+
+/**
+ * Étape d'un chemin. `done` : étape atteinte, le trait qui mène à la suivante est rempli (sinon creux).
+ * Le trait occupe l'intervalle entre deux tuiles, en retrait, et mord de 2 px sous chacune : aucun jour.
+ */
+export function PathStep({
+  last = false,
+  done = false,
+  children,
+}: {
+  readonly last?: boolean;
+  readonly done?: boolean;
+  readonly children: ReactNode;
+}) {
   return (
-    <motion.li variants={STEP} className="relative flex flex-col">
+    <motion.li variants={STEP} className="relative isolate flex flex-col">
       {!last && (
         <span
           aria-hidden
-          className="bg-outline/60 absolute top-full left-1/2 h-4 w-1.5 -translate-x-1/2 rounded-full"
-        />
+          data-testid="path-link"
+          data-done={done}
+          className="bg-outline absolute top-[calc(100%-0.125rem)] left-1/2 -z-10 flex h-[calc(1.5rem+0.25rem)] w-2.5 -translate-x-1/2 justify-center rounded-full"
+          style={RAISED}
+        >
+          <span className={`my-1 w-1.5 rounded-full ${done ? 'bg-success' : 'bg-locked-text'}`} style={HOLLOW} />
+        </span>
       )}
       {children}
     </motion.li>

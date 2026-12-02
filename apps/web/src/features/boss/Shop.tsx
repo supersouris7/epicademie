@@ -37,7 +37,7 @@ export function Shop({ profile }: { readonly profile: Profile }) {
               <div className="min-w-0 flex-1">
                 <h2 className="font-display text-2xl tracking-wide">{ITEM_INFO[item].name}</h2>
                 <p className="text-muted font-bold">{ITEM_INFO[item].effect}</p>
-                <p className="text-muted text-sm">En réserve : {overview?.inventory[item] ?? 0}</p>
+                <p className="text-muted text-sm">Dans l’inventaire : {overview?.inventory[item] ?? 0}</p>
               </div>
               <GameButton
                 size="sm"
