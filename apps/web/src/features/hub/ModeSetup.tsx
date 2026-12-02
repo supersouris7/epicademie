@@ -19,7 +19,7 @@ import { EmperorScene, emperorDue } from '../boss/index.ts';
 import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { assetSrc } from '../../design/assets.ts';
 import { NudgeChevron } from '../../shared/ui/NudgeChevron.tsx';
-import { PathList, PathStep, RewardStep } from '../../shared/ui/Path.tsx';
+import { PathList, PathStep, RewardsHeading, RewardStep } from '../../shared/ui/Path.tsx';
 import { LOCKED_IMAGE_FILTER, LockBadge } from '../../shared/ui/game/LockBadge.tsx';
 import { MODE_MOODS, setupBubble } from '../../shared/lib/modes.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
@@ -235,6 +235,7 @@ function StoryPath({
           </PathStep>
         );
       })}
+      <RewardsHeading />
       <PathStep last>
         <button
           type="button"

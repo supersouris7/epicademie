@@ -1,4 +1,4 @@
-import { PathList, PathPlayButton } from '../../shared/ui/Path.tsx';
+import { PathList, PathPlayButton, RewardsHeading } from '../../shared/ui/Path.tsx';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { chapterSens, type Chapter, type Sens, getOpenChapter } from '@epicademie/content';
 import { acquired, medal, nextChapterTier } from '@epicademie/engine';
@@ -106,18 +106,21 @@ function ChapterRewards({
   const skillIds = chapter.skills.map((s) => s.id).filter((id) => !disabled?.has(id));
   const next = nextChapterTier({ id: chapter.id, skillIds }, (id) => states.get(id)?.best ?? 0, earned);
   return (
-    <PathStep last>
-      <ChestReward
-        rewards={rewards}
-        kind="chapitre"
-        target={chapter.id}
-        next={next}
-        allDone="Tous les coffres du chapitre sont à toi !"
-        iconSize={64}
-        onCollect={collect}
-      />
-      {view}
-    </PathStep>
+    <>
+      <RewardsHeading />
+      <PathStep last>
+        <ChestReward
+          rewards={rewards}
+          kind="chapitre"
+          target={chapter.id}
+          next={next}
+          allDone="Tous les coffres du chapitre sont à toi !"
+          iconSize={64}
+          onCollect={collect}
+        />
+        {view}
+      </PathStep>
+    </>
   );
 }
 

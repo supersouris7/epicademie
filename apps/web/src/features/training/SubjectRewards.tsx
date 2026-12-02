@@ -2,6 +2,7 @@ import { nextTier } from '@epicademie/engine';
 import { subjectTarget, type Grade, type MasteryState, type Profile, type SubjectId } from '@epicademie/shared';
 import type { Chapter } from '@epicademie/content';
 import { earnedTier, titleOf } from './mastery.ts';
+import { RewardsHeading } from '../../shared/ui/Path.tsx';
 import { ChestReward, PathStep, TitleReward, useCollect } from './MasteryViews.tsx';
 import { SubjectCup } from './TitleArt.tsx';
 
@@ -27,6 +28,7 @@ export function SubjectRewards({
   );
   return (
     <>
+      <RewardsHeading />
       <PathStep reward>
         <ChestReward
           rewards={rewards}

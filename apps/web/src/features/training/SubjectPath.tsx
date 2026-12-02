@@ -20,7 +20,7 @@ import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
-import { PathList, PathStep } from '../../shared/ui/Path.tsx';
+import { PathList, PathStep, RewardsHeading } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
 import { claimedTier, earnedTier, pendingTiers } from './mastery.ts';
 import { ChestReward, TitleReward, useCollect } from './MasteryViews.tsx';
@@ -151,6 +151,7 @@ function ClassRewards({
   };
   return (
     <>
+      <RewardsHeading />
       <PathStep reward>
         <ChestReward
           rewards={rewards}
