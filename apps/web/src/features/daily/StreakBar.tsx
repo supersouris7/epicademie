@@ -12,10 +12,15 @@ const CHEST_SIZE = '2.25rem';
 const TARGET_SIZE = '2.75rem';
 /**
  * Trait : au milieu de la rangée des pastilles, du centre de la première à celui de la dernière.
- * Épaisseurs en `rem` (1 px d'un téléphone = 1/16 rem) : bordure 20, gris 12 ; pastille bordure 30, gris 22.
+ * Épaisseurs en `rem` (1 px d'un téléphone = 1/16 rem) : bordure 10, gris 6 ; pastille bordure 26, gris 22 (contour 2).
  */
 const TRACK = 'absolute top-1/2 left-4 -translate-y-1/2';
 const CENTER = 'pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2';
+/** Léger relief : la bordure pose une ombre dessous ; le gris est creusé (ombre en haut, reflet en bas). */
+const RAISED = { boxShadow: '0 0.125rem 0 rgba(0, 0, 0, 0.35)' };
+const HOLLOW = {
+  boxShadow: 'inset 0 0.125rem 0.125rem rgba(0, 0, 0, 0.3), inset 0 -0.0625rem 0 rgba(255, 255, 255, 0.45)',
+};
 
 const CHEST_NAMES: Record<StreakChestDays, string> = { 4: 'petit coffre', 7: 'coffre d’or' };
 
@@ -46,12 +51,13 @@ function Chest({ chest: { days, granted } }: { readonly chest: StreakChestState 
 function Pill({ reached }: { readonly reached: boolean }) {
   return (
     <>
-      <span aria-hidden className="bg-outline absolute h-[1.875rem] w-[1.875rem] rounded-full" />
+      <span aria-hidden className="bg-outline absolute h-[1.625rem] w-[1.625rem] rounded-full" style={RAISED} />
       <span
         aria-hidden
         data-testid="fire-pill"
         data-reached={reached}
         className="bg-locked-text z-20 block h-[1.375rem] w-[1.375rem] rounded-full"
+        style={HOLLOW}
       />
     </>
   );
@@ -88,8 +94,8 @@ export function StreakBar({ streak: { days, chests } }: { readonly streak: Strea
     <div className="pt-3">
       {/* Contour noir (z-0), gris (z-10), pastilles et feu (z-20), coffres (z-30). */}
       <div className="relative">
-        <span aria-hidden className={`${TRACK} bg-outline right-4 h-5 rounded-full`} />
-        <span aria-hidden className={`${TRACK} bg-locked-text right-4 z-10 h-3`} />
+        <span aria-hidden className={`${TRACK} bg-outline right-4 h-[0.625rem] rounded-full`} style={RAISED} />
+        <span aria-hidden className={`${TRACK} bg-locked-text right-4 z-10 h-[0.375rem]`} style={HOLLOW} />
         <ol aria-label={`Ma série : ${count}`} className="flex justify-between">
           {STEPS.map((rank) => (
             <Step key={rank} rank={rank} position={position} chest={chests.find((c) => c.days === rank)} />

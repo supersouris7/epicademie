@@ -17,7 +17,7 @@ export const FIRE = { base: 10, peak: 30, last: 40, speed: 0.9, rough: 0.5, embe
  * jamais toucher la bordure noire. `track` : épaisseur du gris du trait ; `pill` : diamètre du disque gris d'une
  * pastille ; `embers` : cendres qui s'échappent par le haut. Unités du repère (1 unité = 1 px d'un téléphone).
  */
-export const TRAIL = { track: 12, pill: 22, embers: 4 } as const;
+export const TRAIL = { track: 6, pill: 22, embers: 4 } as const;
 
 export interface FireColors {
   readonly red: string;
