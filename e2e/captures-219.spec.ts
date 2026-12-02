@@ -59,7 +59,10 @@ test('captures : onglet « Aujourd’hui » et ouverture du jour', async ({ page
   await tab.getByTestId('daily-opening').click();
   await tab.waitForTimeout(900);
   await tab.screenshot({ path: `${dir}/${info.project.name}-2-accueil.png`, fullPage: true });
-  await tab.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Aujourd’hui' }).click();
+  await tab
+    .getByRole('navigation', { name: 'Menu principal' })
+    .getByRole('button', { name: 'Missions', exact: true })
+    .click();
   await tab.getByRole('region', { name: 'Ma série' }).waitFor();
   await tab.waitForTimeout(900);
   await tab.screenshot({ path: `${dir}/${info.project.name}-3-aujourdhui.png`, fullPage: true });

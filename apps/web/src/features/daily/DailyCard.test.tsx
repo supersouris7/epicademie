@@ -197,7 +197,7 @@ describe('accueil : coffres de la série', () => {
     await user.click(await screen.findByRole('button', { name: /Ouvrir le coffre/ }));
     await user.click(await screen.findByRole('button', { name: 'Continuer' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    await user.click(await screen.findByRole('button', { name: 'Aujourd’hui' }));
+    await user.click(await screen.findByRole('button', { name: 'Missions' }));
     expect(screen.queryByRole('button', { name: /Ouvrir le coffre/ })).not.toBeInTheDocument();
     expect(await fire()).toBeInTheDocument();
   });

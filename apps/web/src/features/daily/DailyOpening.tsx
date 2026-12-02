@@ -164,8 +164,11 @@ function Opening({
         >
           {days > 1 ? 'jours d’affilée !' : 'jour : la série commence !'}
         </motion.span>
-        {/* La barre de la série avec ses coffres : le feu avance jusqu'au jour d'aujourd'hui. */}
-        <motion.span className="mt-4 block w-[min(88vw,28rem)]" {...appear(LABEL_AT, { y: 16 })}>
+        {/* La barre de la série avec ses coffres, sur un fond sombre (lisible devant le feu) : le feu avance jusqu'à aujourd'hui. */}
+        <motion.span
+          className="mt-4 block w-[min(92vw,30rem)] rounded-2xl bg-[#120a2e]/70 px-3 pb-1 shadow-[0_4px_18px_rgba(0,0,0,0.45)]"
+          {...appear(LABEL_AT, { y: 16 })}
+        >
           <StreakBar streak={{ ...streak, days: shown }} />
         </motion.span>
       </span>

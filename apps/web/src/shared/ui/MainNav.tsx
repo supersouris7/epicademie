@@ -12,7 +12,7 @@ const ITEMS = [
   { to: '/hub', label: 'Accueil', icon: 'icons-navigation-home' },
   { to: '/shop', label: 'Boutique', icon: 'icons-resources-coin' },
   { to: '/progres', label: 'Progrès', icon: 'icons-resources-progression' },
-  { to: '/jour', label: 'Aujourd’hui', icon: 'icons-navigation-calendar' },
+  { to: '/jour', label: 'Missions', icon: 'icons-navigation-calendar' },
   { to: '/parametres', label: 'Paramètres', icon: 'icons-navigation-settings' },
 ] as const;
 

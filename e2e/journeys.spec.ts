@@ -617,7 +617,10 @@ test('Accueil : ouverture du jour, une fois par jour, sans récompense', async (
   await page.reload();
   await expect(page.getByRole('list', { name: 'Jouer' })).toBeVisible();
   await expect(opening).toHaveCount(0);
-  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Aujourd’hui' }).click();
+  await page
+    .getByRole('navigation', { name: 'Menu principal' })
+    .getByRole('button', { name: 'Missions', exact: true })
+    .click();
   await expect(fireFrame(page)).toBeVisible();
 });
 
@@ -640,7 +643,10 @@ test('Accueil : ouverture du 4e jour, coffre ouvert puis retour au jeu', async (
   await page.getByRole('button', { name: 'Continuer' }).click();
   await expect(opening).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Aujourd’hui' }).click();
+  await page
+    .getByRole('navigation', { name: 'Menu principal' })
+    .getByRole('button', { name: 'Missions', exact: true })
+    .click();
   await expect(fireFrame(page)).toBeVisible();
   // Le coffre n'est pas montré une seconde fois sur la barre.
   await expect(page.getByRole('button', { name: 'Ouvrir le coffre', exact: true })).toHaveCount(0);

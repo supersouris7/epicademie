@@ -42,7 +42,7 @@ describe('accueil : deux grands modes, Défis et En famille dessous', () => {
     expect(await screen.findByRole('heading', { name: 'Arène d’évaluation' })).toBeInTheDocument();
   });
 
-  it('plus d’encadré du jour à l’accueil (onglet « Aujourd’hui »), sans héros', async () => {
+  it('plus d’encadré du jour à l’accueil (onglet « Missions »), sans héros', async () => {
     renderApp('/hub');
     const play = await screen.findByRole('list', { name: 'Jouer' });
     expect(screen.queryByRole('region', { name: 'Ma série' })).not.toBeInTheDocument();
@@ -51,11 +51,11 @@ describe('accueil : deux grands modes, Défis et En famille dessous', () => {
     expect(screen.queryByRole('button', { name: /changer de héros/ })).not.toBeInTheDocument();
   });
 
-  it('l’onglet « Aujourd’hui » remplace « Multi » : la série et les missions du jour', async () => {
+  it('l’onglet « Missions » remplace « Multi » : la série et les missions du jour', async () => {
     const { user, address } = renderApp('/hub');
-    expect(await screen.findByRole('button', { name: 'Aujourd’hui' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Missions' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Multi' })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Aujourd’hui' }));
+    await user.click(screen.getByRole('button', { name: 'Missions' }));
     expect(address()).toBe('/jour');
     expect(await screen.findByRole('region', { name: 'Ma série' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: /^Missions du jour/ })).toBeInTheDocument();
