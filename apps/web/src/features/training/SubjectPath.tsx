@@ -1,3 +1,4 @@
+import { NudgeChevron } from '../../shared/ui/NudgeChevron.tsx';
 import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { chaptersOf } from '@epicademie/content';
@@ -192,9 +193,7 @@ function ClassRewards({
               <span className="font-display text-xl tracking-wide">{title}</span>
               {!nextTitle && <span className="text-muted font-bold">Ton titre</span>}
             </span>
-            <span aria-hidden="true" className="font-display text-muted nudge-chevron text-3xl">
-              ›
-            </span>
+            <NudgeChevron />
           </button>
         )}
         {view}

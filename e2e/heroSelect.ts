@@ -7,7 +7,7 @@ export async function chooseHero(page: Page): Promise<void> {
   await expect(select).toHaveCount(0);
 }
 
-/** L’Empereur du Savoir se présente (une fois par jour) à l’entrée du Mode Histoire : deux touchers. */
+/** L’Empereur du Savoir se présente (la première fois seulement) à l’entrée du Mode Histoire : deux touchers. */
 export async function skipEmperor(page: Page): Promise<void> {
   const emperor = page.getByRole('dialog', { name: 'L’Empereur du Savoir' });
   await expect(emperor).toBeVisible();

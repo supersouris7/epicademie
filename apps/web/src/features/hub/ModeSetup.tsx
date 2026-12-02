@@ -18,6 +18,7 @@ import { SubjectPath } from '../training/index.ts';
 import { EmperorScene, emperorDue } from '../boss/index.ts';
 import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { assetSrc } from '../../design/assets.ts';
+import { NudgeChevron } from '../../shared/ui/NudgeChevron.tsx';
 import { PathList, PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 import { LOCKED_IMAGE_FILTER, LockBadge } from '../../shared/ui/game/LockBadge.tsx';
 import { MODE_MOODS, setupBubble } from '../../shared/lib/modes.ts';
@@ -48,7 +49,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
   const defis = useDefiAccess(profile.id);
   // Matière pas encore débloquée dont l'explication est ouverte.
   const [explain, setExplain] = useState<SubjectId | null>(null);
-  // L'Empereur du Savoir se présente en plein écran une fois par jour, à l'entrée du Mode Histoire.
+  // L'Empereur du Savoir se présente en plein écran la première fois seulement, à l'entrée du Mode Histoire (rejouable depuis sa tuile).
   const [emperor, setEmperor] = useState(() => modeId === 'boss' && emperorDue(profile.id));
   if (!mode) return <Navigate to="/hub" replace />;
   const isBoss = mode.id === 'boss';
@@ -79,7 +80,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
 
   // Mode Histoire et Entraînement : les matières en parcours ; les autres modes : en tuiles.
   const paths: Partial<Record<string, ReactNode>> = {
-    boss: <StoryPath grade={grade} relicOf={relicOf} onPick={pickSubject} />,
+    boss: <StoryPath grade={grade} relicOf={relicOf} onPick={pickSubject} onEmperor={() => setEmperor(true)} />,
     entrainement: <SubjectPath profile={profile} onPick={pickSubject} />,
   };
 
@@ -179,7 +180,9 @@ function StoryPath({
   grade,
   relicOf,
   onPick,
+  onEmperor,
 }: {
+  readonly onEmperor: () => void;
   readonly grade: Grade;
   readonly relicOf: (subject: string) => RelicProgress;
   readonly onPick: (subject: SubjectId, name: string, available: boolean) => void;
@@ -234,7 +237,13 @@ function StoryPath({
         );
       })}
       <PathStep last>
-        <div role="group" aria-label={`L’Empereur du Savoir : verrouillé, ${relicCount(rebuilt, relics.length)}`}>
+        <button
+          type="button"
+          onClick={onEmperor}
+          aria-haspopup="dialog"
+          aria-label={`L’Empereur du Savoir : verrouillé, ${relicCount(rebuilt, relics.length)}. Revoir sa présentation`}
+          className="block w-full text-left hover:brightness-110"
+        >
           <RewardStep
             icon={
               <span className="relative inline-flex shrink-0">
@@ -252,8 +261,9 @@ function StoryPath({
             }
             title="L’Empereur du Savoir"
             detail={`Verrouillé · Reliques reconstituées : ${rebuilt}/${relics.length}`}
+            trailing={<NudgeChevron />}
           />
-        </div>
+        </button>
       </PathStep>
     </PathList>
   );
