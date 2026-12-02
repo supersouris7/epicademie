@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { ITEM_INFO, ITEM_PRICES, ITEMS, DIAMOND_PRICE, type Profile } from '@epicademie/shared';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { ITEM_INFO, ITEM_PRICES, ITEMS, DIAMOND_PRICE, MAX_ITEM_STOCK, type Profile } from '@epicademie/shared';
 import { buyItem, bossesKey, useBosses } from './api.ts';
-import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
@@ -38,8 +39,10 @@ export function Shop({ profile }: { readonly profile: Profile }) {
               name={ITEM_INFO[item].name}
               use={USES[item]}
               stock={overview?.inventory[item] ?? 0}
+              max={MAX_ITEM_STOCK}
+              color={COLORS[item]}
               price={price}
-              disabled={profile.coins < price}
+              disabled={profile.coins < price || (overview?.inventory[item] ?? 0) >= MAX_ITEM_STOCK}
               label={`Acheter ${ITEM_INFO[item].name} pour ${price} pièces`}
               onBuy={() => buy(item, price)}
             />
@@ -50,6 +53,7 @@ export function Shop({ profile }: { readonly profile: Profile }) {
           name="Diamant"
           use="Monnaie rare, pour de futurs objets spéciaux"
           stock={profile.diamonds}
+          color="var(--af-cyan-500)"
           price={DIAMOND_PRICE}
           disabled={profile.coins < DIAMOND_PRICE}
           label={`Acheter un diamant pour ${DIAMOND_PRICE} pièces`}
@@ -60,6 +64,13 @@ export function Shop({ profile }: { readonly profile: Profile }) {
     </PageShell>
   );
 }
+
+/** Couleur de la carte de chaque objet (celle de l'objet). */
+const COLORS: Record<(typeof ITEMS)[number], string> = {
+  bouclier: 'var(--af-blue-500)',
+  soin: 'var(--af-red-500)',
+  indice: 'var(--af-orange-500)',
+};
 
 /** À quoi sert chaque objet, en une phrase courte d'enfant (toujours visible, téléphone compris). */
 const USES: Record<(typeof ITEMS)[number], string> = {
@@ -73,6 +84,9 @@ interface ShopCardProps {
   readonly name: string;
   readonly use: string;
   readonly stock: number;
+  /** Stock maximum (objets) : au-delà, « Max » et achat impossible. Absent : pas de limite (diamants). */
+  readonly max?: number;
+  readonly color: string;
   readonly price: number;
   readonly disabled: boolean;
   readonly label: string;
@@ -80,38 +94,69 @@ interface ShopCardProps {
 }
 
 /**
- * Article en vitrine (refonte du 02/12) : l'objet en grand sur un halo, la quantité possédée en pastille « ×2 » sur
- * son coin, son nom, à quoi il sert, puis le bouton d'achat (prix) sur toute la largeur.
+ * Article en vitrine (refonte du 02/12) : carte à la couleur de l'objet (relief brillant des tuiles du jeu), l'objet
+ * en grand sur un halo, la quantité possédée en pastille « ×2 » sur son coin (« Max » au plafond), son nom, à quoi il
+ * sert, puis le bouton d'achat. À chaque achat, l'objet bondit et la pastille rebondit.
  */
-function ShopCard({ icon, name, use, stock, price, disabled, label, onBuy }: ShopCardProps) {
+function ShopCard({ icon, name, use, stock, max, color, price, disabled, label, onBuy }: ShopCardProps) {
+  const reduce = useReducedMotion();
+  const full = max !== undefined && stock >= max;
+  // Rebond quand la quantité augmente (achat), pas au premier affichage.
+  const [bumps, setBumps] = useState(0);
+  const previous = useRef(stock);
+  useEffect(() => {
+    if (stock > previous.current) setBumps((n) => n + 1);
+    previous.current = stock;
+  }, [stock]);
   return (
-    <section className="cartoon bg-surface flex min-w-0 flex-col items-center gap-2 p-3 text-center sm:p-4">
+    <section
+      className="cartoon bevel gloss flex min-w-0 flex-col items-center gap-2 p-3 text-center sm:p-4"
+      style={{ backgroundColor: color }}
+    >
       <div className="relative grid aspect-square w-full max-w-32 place-items-center">
         <span
           aria-hidden
-          className="absolute inset-[8%] rounded-full"
+          className="absolute inset-[6%] rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(124,77,255,0.25) 45%, transparent 70%)',
+              'radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.12) 45%, transparent 70%)',
           }}
         />
-        <span className="relative drop-shadow-[0_6px_8px_rgba(0,0,0,0.45)]">
-          <GameIcon id={icon} size={84} />
-        </span>
-        <span
-          className={`font-display border-outline absolute top-[4%] right-[4%] min-w-11 rounded-full border-[3px] px-2 py-0.5 text-lg leading-tight ${
-            stock > 0 ? 'bg-[var(--gold)] text-[#2a1650]' : 'bg-surface-2 text-muted'
-          }`}
-          aria-label={`${stock} dans ton inventaire`}
+        <motion.span
+          key={`objet-${bumps}`}
+          className="relative drop-shadow-[0_6px_8px_rgba(0,0,0,0.45)]"
+          initial={reduce || bumps === 0 ? false : { scale: 0.7, y: 6 }}
+          animate={{ scale: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 12 }}
         >
-          ×{stock}
-        </span>
+          <GameIcon id={icon} size={84} />
+        </motion.span>
+        <motion.span
+          key={`pastille-${bumps}`}
+          className={`font-display border-outline absolute top-[2%] right-[2%] min-w-11 rounded-full border-[3px] px-2 py-0.5 text-lg leading-tight ${
+            stock > 0 ? 'bg-[var(--gold)] text-[#2a1650]' : 'bg-black/35 text-white/80'
+          }`}
+          aria-label={full ? `${stock} dans ton inventaire, c’est le maximum` : `${stock} dans ton inventaire`}
+          initial={reduce || bumps === 0 ? false : { scale: 1.6 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', stiffness: 500, damping: 14 }}
+        >
+          {full ? 'Max' : `×${stock}`}
+        </motion.span>
       </div>
-      <h2 className="font-display text-xl tracking-wide sm:text-2xl">{name}</h2>
-      <p className="text-muted flex-1 text-sm leading-snug font-bold sm:text-base">{use}</p>
-      <GameButton size="sm" className="w-full" disabled={disabled} aria-label={label} onClick={onBuy}>
-        {price} <GameIcon id="icons-resources-coin" size={22} />
-      </GameButton>
+      <h2 className="font-display text-toon text-xl tracking-wide sm:text-2xl">{name}</h2>
+      <p className="flex-1 text-sm leading-snug font-bold text-white/90 sm:text-base">{use}</p>
+      {/* Bouton sombre, prix en doré ; sans assez de pièces (ou au maximum) : transparent, sans changer de couleur. */}
+      <button
+        type="button"
+        disabled={disabled}
+        aria-label={label}
+        onClick={onBuy}
+        className="cartoon cartoon-press font-display flex w-full items-center justify-center gap-1.5 rounded-full bg-black/35 py-1.5 text-xl text-[var(--gold)] disabled:cursor-not-allowed disabled:bg-black/45 disabled:text-white/55 disabled:[&_img]:grayscale"
+      >
+        {price}
+        <GameIcon id="icons-resources-coin" size={24} />
+      </button>
     </section>
   );
 }
