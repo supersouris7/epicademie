@@ -19,7 +19,7 @@ export function random(seed: number): () => number {
   };
 }
 
-/** Zigzag de `from` à `to` : écarts latéraux qui se resserrent en approchant de la cible. */
+/** Zigzag franc de `from` à `to` : écarts alternés d'un côté à l'autre, angles marqués. */
 function zigzag(from: Point, to: Point, steps: number, spread: number, rnd: () => number): Point[] {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
@@ -29,7 +29,7 @@ function zigzag(from: Point, to: Point, steps: number, spread: number, rnd: () =
   const points: Point[] = [from];
   for (let i = 1; i < steps; i++) {
     const k = i / steps;
-    const jitter = (rnd() - 0.5) * 2 * spread * (1 - k * 0.6);
+    const jitter = (i % 2 ? 1 : -1) * spread * (0.6 + 0.4 * rnd()) * (1 - k * 0.3);
     points.push({ x: from.x + dx * k + nx * jitter, y: from.y + dy * k + ny * jitter });
   }
   points.push(to);
@@ -48,21 +48,23 @@ export function makeBolt(seed: number, width: number, height: number, target: Po
   const rnd = random(seed);
   const from = edgePoint(width, height, rnd);
   const dist = Math.hypot(target.x - from.x, target.y - from.y);
-  const steps = Math.max(6, Math.round(dist / 55));
-  const main = zigzag(from, target, steps, Math.min(70, dist * 0.14), rnd);
+  const steps = Math.max(4, Math.round(dist / 130));
+  const main = zigzag(from, target, steps, Math.min(120, dist * 0.2), rnd);
   const forks = Array.from({ length: branches }, () => {
     const at = main[1 + Math.floor(rnd() * (main.length - 3))] ?? from;
     const side = rnd() < 0.5 ? -1 : 1;
-    const end = { x: at.x + side * (40 + rnd() * 70), y: at.y + 40 + rnd() * 80 };
-    return zigzag(at, end, 3, 18, rnd);
+    const end = { x: at.x + side * (60 + rnd() * 80), y: at.y + 60 + rnd() * 90 };
+    return zigzag(at, end, 3, 26, rnd);
   });
   return { main, branches: forks };
 }
 
-/** Durées d'une frappe (s) : tracé qui se dessine, éclair tenu, disparition. */
+/** Durées d'une frappe (s) : tracé qui se dessine, éclair tenu, éteint 60 ms, second éclair, disparition. */
 export const DRAW = 0.1;
-export const HOLD = 0.3;
-export const FADE = 0.45;
+const OFF_AT = 0.22;
+const ON_AGAIN = 0.28;
+const FADE_AT = 0.4;
+export const FADE = 0.5;
 
 /** Frappes plus rapprochées et plus ramifiées pour les raretés hautes. */
 const RHYTHM: Record<BoltRarity, { gap: readonly [number, number]; forks: number }> = {
@@ -79,9 +81,19 @@ export function nextGap(rarity: BoltRarity, rnd: () => number): number {
 }
 export const forksOf = (rarity: BoltRarity) => RHYTHM[rarity].forks;
 
-/** Part du tracé visible (0 à 1) et opacité à l'instant `age` (s) d'une frappe. */
+/** Part du tracé visible (0 à 1) et opacité à l'instant `age` (s) d'une frappe (double flash). */
 export function strikePhase(age: number): { drawn: number; alpha: number } {
-  return { drawn: Math.min(1, age / DRAW), alpha: age < HOLD ? 1 : Math.max(0, 1 - (age - HOLD) / (FADE - HOLD)) };
+  const drawn = Math.min(1, age / DRAW);
+  if (age < OFF_AT) return { drawn, alpha: 1 };
+  if (age < ON_AGAIN) return { drawn, alpha: 0 };
+  return { drawn, alpha: age < FADE_AT ? 1 : Math.max(0, 1 - (age - FADE_AT) / (FADE - FADE_AT)) };
+}
+
+/** Force de l'impact (0 à 1) : au contact, puis un second coup, plus faible, au retour de l'éclair. */
+export function impactStrength(age: number): number {
+  const first = age >= DRAW ? Math.max(0, 1 - (age - DRAW) / 0.3) : 0;
+  const second = age >= ON_AGAIN ? 0.7 * Math.max(0, 1 - (age - ON_AGAIN) / 0.2) : 0;
+  return Math.max(first, second);
 }
 
 /** Les `part` premiers du chemin (0 à 1), mesurés en longueur. */
@@ -106,48 +118,79 @@ export function portion(points: readonly Point[], part: number): Point[] {
   return out;
 }
 
-function trace(ctx: CanvasRenderingContext2D, points: readonly Point[]) {
-  ctx.beginPath();
-  points.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
-  ctx.stroke();
+/** Épaisseur à la distance `d` d'un tracé de longueur `total` : large à l'origine, pointe à l'impact. */
+const widthAt = (w0: number, d: number, total: number) => w0 * Math.max(0, 1 - d / total) ** 0.8;
+
+/** Contour plein d'un éclair effilé (angles vifs) : côté gauche aller, côté droit retour. */
+export function boltPolygon(points: readonly Point[], w0: number, total: number): Point[] {
+  const left: Point[] = [];
+  const right: Point[] = [];
+  let d = 0;
+  points.forEach((p, i) => {
+    const prev = points[i - 1] ?? p;
+    const next = points[i + 1] ?? p;
+    const inLen = Math.hypot(p.x - prev.x, p.y - prev.y);
+    const dx = next.x - prev.x;
+    const dy = next.y - prev.y;
+    const len = Math.hypot(dx, dy) || 1;
+    d += i ? inLen : 0;
+    const half = widthAt(w0, d, total) / 2;
+    // Pointe nette : les sommets d'angle vif s'écartent un peu plus (jointure franche).
+    const nx = (-dy / len) * half * 1.35;
+    const ny = (dx / len) * half * 1.35;
+    left.push({ x: p.x + nx, y: p.y + ny });
+    right.push({ x: p.x - nx, y: p.y - ny });
+  });
+  return [...left, ...right.reverse()];
 }
 
-/** Dessin en aplat, sans flou : contour #120a2e, liseré de la rareté, cœur blanc. */
+const length = (points: readonly Point[]) =>
+  points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - (points[i]?.x ?? 0), p.y - (points[i]?.y ?? 0)), 0);
+
+function fill(ctx: CanvasRenderingContext2D, polygon: readonly Point[]) {
+  ctx.beginPath();
+  polygon.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.closePath();
+}
+
 export type Look = { readonly color: string; readonly drawn: number; readonly alpha: number; readonly scale: number };
 
+/** Dessin en aplat, sans flou : contour #120a2e, bande de la rareté, cœur très clair ; arêtes vives. */
 export function drawBolt(ctx: CanvasRenderingContext2D, bolt: Bolt, { color, drawn, alpha, scale }: Look) {
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.lineJoin = 'miter';
-  ctx.miterLimit = 2.5;
-  ctx.lineCap = 'round';
-  const paths = [portion(bolt.main, drawn), ...bolt.branches.map((b) => portion(b, drawn))];
-  for (const [stroke, width] of [
-    ['#120a2e', 15],
-    [color, 9],
-    ['#ffffff', 4],
-  ] as const) {
-    ctx.strokeStyle = stroke;
-    paths.forEach((p, i) => {
-      ctx.lineWidth = (i ? width * 0.55 : width) * scale;
-      trace(ctx, p);
-    });
+  ctx.miterLimit = 4;
+  ctx.lineWidth = 7 * Math.min(scale, 1.6);
+  ctx.strokeStyle = '#120a2e';
+  const paths = [{ points: bolt.main, w0: 34 * scale }, ...bolt.branches.map((points) => ({ points, w0: 15 * scale }))];
+  for (const { points, w0 } of paths) {
+    const total = length(points);
+    const shown = portion(points, drawn);
+    if (shown.length < 2) continue;
+    fill(ctx, boltPolygon(shown, w0, total));
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.fill();
+    fill(ctx, boltPolygon(shown, w0 * 0.45, total));
+    ctx.fillStyle = '#fffbe0';
+    ctx.fill();
   }
   ctx.restore();
 }
 
-/** Éclat à l'impact : disque clair cerné de la couleur de la rareté, qui retombe avec `strength` (0 à 1). */
+/** Éclat à l'impact, autour du coffre : disque cerné de la rareté qui retombe avec `strength` (0 à 1). */
 export function drawImpact(ctx: CanvasRenderingContext2D, at: Point, color: string, strength: number, scale = 1) {
   if (strength <= 0) return;
-  const radius = 34 * scale * (0.6 + 0.4 * strength);
+  const radius = 120 * Math.min(scale, 1.6) * (0.7 + 0.3 * strength);
   ctx.save();
   ctx.globalAlpha = strength;
-  for (const [fill, r] of [
-    ['#120a2e', radius + 6],
+  for (const [fillStyle, r] of [
+    ['#120a2e', radius + 7],
     [color, radius],
-    ['#ffffff', radius * 0.5],
+    ['#fffbe0', radius * 0.7],
   ] as const) {
-    ctx.fillStyle = fill;
+    ctx.fillStyle = fillStyle;
     ctx.beginPath();
     ctx.arc(at.x, at.y, r, 0, Math.PI * 2);
     ctx.fill();

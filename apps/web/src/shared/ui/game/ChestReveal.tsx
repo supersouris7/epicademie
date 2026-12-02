@@ -232,7 +232,7 @@ export function ChestReveal({
         </p>
       )}
 
-      <div className="pointer-events-none relative z-10 flex h-[min(52vw,300px)] w-[min(80vw,420px)] items-center justify-center">
+      <div className="pointer-events-none relative flex h-[min(52vw,300px)] w-[min(80vw,420px)] items-center justify-center">
         {stage === 'closed' ? (
           <>
             <ChestBolts color={r.glow} rarity={chest.rarity}>

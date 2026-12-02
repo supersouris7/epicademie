@@ -1,8 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useReducedMotion } from 'motion/react';
 import {
-  DRAW,
   FADE,
+  impactStrength,
   drawBolt,
   drawImpact,
   forksOf,
@@ -17,7 +17,6 @@ import {
 /** Densité maximale du dessin et images par seconde : un petit téléphone reste fluide. */
 const MAX_DPR = 1.5;
 const FPS = 30;
-const IMPACT_FADE = 0.3;
 
 type Strike = { readonly bolt: Bolt; readonly start: number };
 
@@ -59,8 +58,8 @@ export function ChestBolts({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
-    // Traits plus épais sur grand écran.
-    const scale = Math.max(1, Math.min(width, height) / 500);
+    // Éclairs plus épais sur grand écran.
+    const scale = Math.min(1.6, Math.max(1, Math.min(width, height) / 500));
 
     if (reduce) {
       // Dessin statique : deux éclairs fixes, sans mouvement.
@@ -102,9 +101,8 @@ export function ChestBolts({
         if (age < 0) continue;
         const { drawn, alpha } = strikePhase(age);
         drawBolt(ctx, s.bolt, { color, drawn, alpha, scale });
-        const hit = age - DRAW;
-        if (hit >= 0 && hit < IMPACT_FADE) {
-          const strength = 1 - hit / IMPACT_FADE;
+        const strength = impactStrength(age);
+        if (strength > 0) {
           const end = s.bolt.main.at(-1);
           if (end) drawImpact(ctx, end, color, strength, scale);
           flash = Math.max(flash, strength * 0.2 * power);
@@ -143,7 +141,7 @@ export function ChestBolts({
         data-testid="chest-bolts"
         data-still={reduce ? 'true' : undefined}
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-[15] h-full w-full"
+        className="pointer-events-none fixed inset-0 z-[5] h-full w-full"
       />
     </>
   );

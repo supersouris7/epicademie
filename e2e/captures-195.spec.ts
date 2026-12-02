@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { homedir } from 'node:os';
 import { test, type Page } from '@playwright/test';
 import type { Daily } from '../packages/shared/src/index.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
@@ -7,6 +9,8 @@ import { createFirstProfile, signupFamily } from './family.ts';
  * smartphone, deux tailles d'écran, deux raretés) ; sans cette variable (CI), le test est ignoré.
  */
 const dir = process.env.CAPTURES_195;
+/** Encodeur fourni avec Playwright : coupe le chargement de l'accueil au début des vidéos. */
+const FFMPEG = `${homedir()}/.cache/ms-playwright/ffmpeg-1013/ffmpeg-linux`;
 const SCREENS = {
   smartphone: { width: 412, height: 915 },
   'ordinateur-tv': { width: 1920, height: 1080 },
@@ -45,6 +49,7 @@ test('captures : éclairs du coffre fermé', async ({ page, browser }, info) => 
         recordVideo: { dir: `${dir}/tmp`, size: viewport },
       });
       const tab = await context.newPage();
+      const born = Date.now();
       await tab.route('**/api/v1/profiles/*/daily', (route) => route.fulfill({ json: daily }));
       await tab.route('**/api/v1/profiles/*/daily/chest', (route) =>
         route.fulfill({
@@ -54,6 +59,7 @@ test('captures : éclairs du coffre fermé', async ({ page, browser }, info) => 
       await tab.goto('/hub');
       await tab.getByRole('button', { name: 'Ouvrir le coffre du jour' }).click();
       await tab.getByRole('button', { name: 'Ouvrir le coffre', exact: true }).waitFor();
+      const shown = (Date.now() - born) / 1000;
       // Quatre captures prises pendant une frappe (le canvas porte alors des éclairs), espacées.
       for (let k = 1; k <= 4; k++) {
         await tab.waitForTimeout(500);
@@ -65,17 +71,30 @@ test('captures : éclairs du coffre fermé', async ({ page, browser }, info) => 
           const ctx = probe.getContext('2d');
           if (!canvas || !ctx) return false;
           ctx.drawImage(canvas, 0, 0, 90, 160);
-          const data = ctx.getImageData(0, 0, 90, 160).data;
+          const data = ctx.getImageData(0, 0, 90, 40).data;
           let lit = 0;
           for (let i = 3; i < data.length; i += 4) if ((data[i] ?? 0) > 200) lit++;
-          return lit > 150;
+          return lit > 60;
         });
         await tab.screenshot({ path: `${dir}/${screen}-${rarity}-${k}.png`, scale: 'css' });
       }
       await tab.waitForTimeout(500);
       const video = tab.video();
       await context.close();
-      await video?.saveAs(`${dir}/${screen}-${rarity}.webm`);
+      const raw = `${dir}/tmp/${screen}-${rarity}.webm`;
+      await video?.saveAs(raw);
+      execFileSync(FFMPEG, [
+        '-loglevel',
+        'error',
+        '-y',
+        '-ss',
+        String(Math.max(0, shown - 0.2)),
+        '-i',
+        raw,
+        '-t',
+        '5',
+        `${dir}/${screen}-${rarity}.webm`,
+      ]);
     }
   }
 });
