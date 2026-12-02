@@ -1,7 +1,7 @@
 import { cyclePosition, ECONOMY } from '@epicademie/engine';
 import { STREAK_CYCLE, type Streak, type StreakChestDays } from '@epicademie/shared';
 import { assetSrc } from '../../design/assets.ts';
-import { chestIcon } from '../../design/items.ts';
+import { simpleChestIcon } from '../../design/items.ts';
 import { FireTrail } from './FireTrail.tsx';
 
 /** Une pastille par jour du cycle. */
@@ -30,7 +30,7 @@ type StreakChestState = Streak['chests'][number];
 
 /** Coffre posé sur la barre, par-dessus le feu : assombri tant qu'il n'est pas gagné, ouvert ensuite. */
 function Chest({ chest: { days, granted } }: { readonly chest: StreakChestState }) {
-  const src = assetSrc(chestIcon(ECONOMY.streakChests[days].rarity, granted));
+  const src = assetSrc(simpleChestIcon(ECONOMY.streakChests[days].rarity, granted));
   if (!src) return null;
   return (
     <img

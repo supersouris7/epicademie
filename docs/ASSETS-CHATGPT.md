@@ -1,7 +1,7 @@
 <!-- Fichier généré par apps/web/scripts/assets/plan.ts à partir de apps/web/src/design/assets.ts — ne pas modifier à la main. -->
 # Épicadémie — génération des images avec ChatGPT
 
-292 images finales, produites en 154 demandes.
+300 images finales, produites en 154 demandes.
 
 Chaque lot existe aussi en **fichier séparé et autonome** (message de départ inclus) dans `docs/chatgpt/` :
 c'est ce fichier qu'il faut utiliser dans ChatGPT, un lot par conversation. Ce document-ci regroupe tout pour référence.
@@ -16,7 +16,7 @@ c'est ce fichier qu'il faut utiliser dans ChatGPT, un lot par conversation. Ce d
 | 1 | Marque et fonds de menu | 4 | 1–4 | `docs/chatgpt/lot-01-marque-et-fonds-de-menu.md` |
 | 2 | Kit d’interface : cadres, boutons, tuiles | 23 | 5–14 | `docs/chatgpt/lot-02-kit-d-interface-cadres-boutons-tuiles.md` |
 | 3 | Pictogrammes blancs (boutons) | 27 | 15–17 | `docs/chatgpt/lot-03-pictogrammes-blancs-boutons.md` |
-| 4 | Icônes en couleur | 75 | 18–27 | `docs/chatgpt/lot-04-icones-en-couleur.md` |
+| 4 | Icônes en couleur | 83 | 18–27 | `docs/chatgpt/lot-04-icones-en-couleur.md` |
 | 5 | Questy, la mascotte | 38 | 28–47 | `docs/chatgpt/lot-05-questy-la-mascotte.md` |
 | 6 | Kit combat | 125 | 48–154 | `docs/chatgpt/lot-06-kit-combat.md` |
 
@@ -473,7 +473,7 @@ Style, fond et interdits : ceux du message de départ (une seule couleur de fond
 
 #### 25. Planche « coffres-1 » (9 éléments)
 Enregistrer sous `assets-src/originals/sheets/coffres-1.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
-Cases : 1 → `rewards/chests/commun` · 2 → `rewards/chests/rare` · 3 → `rewards/chests/epique` · 4 → `rewards/chests/legendaire` · 5 → `rewards/chests/commun-ouvert` · 6 → `rewards/chests/rare-ouvert` · 7 → `rewards/chests/epique-ouvert` · 8 → `rewards/chests/legendaire-ouvert` · 9 → `rewards/chests/carte-mystere`
+Cases : 1 → `rewards/chests/commun` · 2 → `rewards/chests/rare` · 3 → `rewards/chests/epique` · 4 → `rewards/chests/legendaire` · 5 → `rewards/chests/commun-ouvert` · 6 → `rewards/chests/rare-ouvert` · 7 → `rewards/chests/epique-ouvert` · 8 → `rewards/chests/legendaire-ouvert` · 9 → `rewards/chests/simple-commun`
 
 ```text
 Image 1024×1024 : planche de 9 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
@@ -481,30 +481,38 @@ Ordre : de gauche à droite, puis de haut en bas. Chaque élément est centré d
 Cadrage de chaque élément : objet seul, centré, vu de face, marge de 10 % autour.
 Tous les éléments ont la même épaisseur de contour, la même lumière et la même échelle visuelle.
 
-1. coffre commun : métal gris à bandes orange, lumières cyan
-2. coffre rare : bleu à ferrures blanches, fiole lumineuse
-3. coffre épique : violet à ferrures dorées, livre ouvert
-4. coffre légendaire : or et violet, ailes, diamant bleu, halo doré
-5. coffre commun ouvert, lumière dorée
-6. coffre rare ouvert, lumière bleue
-7. coffre épique ouvert, lumière violette
-8. coffre légendaire ouvert, lumière dorée
-9. carte violette à cadre doré portant un grand point d’interrogation
+1. coffre commun : acier sombre cerclé de cuivre, sceau au mortier
+2. coffre rare : acier bleu à ferrures argent, liseré cyan lumineux
+3. coffre épique : violet cerclé d’or, couronne de laurier dorée
+4. coffre légendaire : lilas à cristaux bleus, laurier de cristal, gemme au sommet
+5. coffre commun ouvert, lueur orangée
+6. coffre rare ouvert, lueur bleue
+7. coffre épique ouvert, lueur dorée
+8. coffre légendaire ouvert, lueur violette
+9. coffre commun simplifié (barre de série)
 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 26. Planche « coffres-2 » (1 éléments)
+#### 26. Planche « coffres-2 » (9 éléments)
 Enregistrer sous `assets-src/originals/sheets/coffres-2.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
-Cases : 1 → `rewards/chests/cadeau`
+Cases : 1 → `rewards/chests/simple-rare` · 2 → `rewards/chests/simple-epique` · 3 → `rewards/chests/simple-legendaire` · 4 → `rewards/chests/simple-commun-ouvert` · 5 → `rewards/chests/simple-rare-ouvert` · 6 → `rewards/chests/simple-epique-ouvert` · 7 → `rewards/chests/simple-legendaire-ouvert` · 8 → `rewards/chests/carte-mystere` · 9 → `rewards/chests/cadeau`
 
 ```text
-Image 1024×1024 : planche de 1 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
+Image 1024×1024 : planche de 9 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
 Ordre : de gauche à droite, puis de haut en bas. Chaque élément est centré dans sa case et ne déborde jamais sur une autre ; les cases en trop restent vides.
 Cadrage de chaque élément : objet seul, centré, vu de face, marge de 10 % autour.
 Tous les éléments ont la même épaisseur de contour, la même lumière et la même échelle visuelle.
 
-1. paquet cadeau rouge à ruban doré
+1. coffre rare simplifié (barre de série)
+2. coffre épique simplifié (barre de série)
+3. coffre légendaire simplifié (barre de série)
+4. coffre commun simplifié ouvert (barre de série)
+5. coffre rare simplifié ouvert (barre de série)
+6. coffre épique simplifié ouvert (barre de série)
+7. coffre légendaire simplifié ouvert (barre de série)
+8. carte violette à cadre doré portant un grand point d’interrogation
+9. paquet cadeau rouge à ruban doré
 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
