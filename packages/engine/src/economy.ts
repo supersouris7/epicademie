@@ -1,11 +1,17 @@
-import type { BossMedal, ChestRarity, MasteryKind, StreakChestDays } from '@epicademie/shared';
+import type { ChestRarity, MasteryKind, StreakChestDays } from '@epicademie/shared';
 
-interface ChestContent {
-  readonly rarity: ChestRarity;
-  readonly items: number;
-  readonly coins: number;
-  readonly diamonds: number;
+/**
+ * Tirage d'un coffre (docs/adr/0057) : matière de départ (`floor`, jamais descendue) et chance de monter
+ * d'un cran, puis d'un autre, etc. (`rise[k]` : chance de franchir le cran k + 1 ; la dernière valeur
+ * se répète). Le contenu est celui de la matière finale.
+ */
+export interface ChestDraw {
+  readonly floor: ChestRarity;
+  readonly rise: readonly number[];
 }
+
+/** Chances de monter du coffre du jour, du duel et de l'Arène. */
+const DAILY_RISE = [0.35, 0.2, 0.08] as const;
 
 /**
  * Paramètres d'équilibrage de l'économie, réunis ici (docs/adr/0019-economie.md) : un seul
@@ -16,78 +22,55 @@ interface ChestContent {
 export const ECONOMY = {
   chest: {
     /**
-     * Contenu par rareté : commun = pièces ; rare = un objet ; épique = deux objets et un diamant ;
-     * légendaire = trois objets, beaucoup de pièces et deux diamant.
+     * Contenu par matière, pour tous les coffres (commun = bronze, rare = argent, épique = or,
+     * légendaire = diamant) : des pièces seules au bronze, de plus en plus d'objets ensuite.
      */
     content: {
-      commun: { items: 0, coins: 25, diamonds: 0 },
-      rare: { items: 1, coins: 15, diamonds: 0 },
-      epique: { items: 2, coins: 40, diamonds: 1 },
-      legendaire: { items: 3, coins: 80, diamonds: 2 },
+      commun: { items: 0, coins: 20, diamonds: 0 },
+      rare: { items: 1, coins: 35, diamonds: 0 },
+      epique: { items: 1, coins: 65, diamonds: 1 },
+      legendaire: { items: 5, coins: 120, diamonds: 1 },
     } satisfies Record<ChestRarity, { items: number; coins: number; diamonds: number }>,
-    /** Boss : la médaille fixe la rareté, avec une chance de monter d'un cran (jamais de descendre). */
-    bossUpgradeChance: 0.25,
+    /** Boss : la médaille fixe la matière de départ, avec une chance de monter d'un cran. */
+    bossRise: [0.25] as readonly number[],
   },
   /**
-   * Coffres de maîtrise (docs/adr/0050), chacun donné une seule fois : un par palier et par chapitre,
-   * et un grand coffre, plus riche, par palier et par matière d'une classe. Un chapitre entier vaut
-   * à peu près ce que ses notions rapportaient avec les règles précédentes (`economy.test.ts`).
+   * Coffres de maîtrise (docs/adr/0050 et 0057), chacun donné une seule fois par palier : le palier fixe la
+   * matière de départ, la taille est le NOMBRE de coffres (1 par chapitre, 2 par matière, 3 par classe),
+   * chacun avec sa chance de monter.
    */
   masteryChest: {
-    chapitre: {
-      bronze: { rarity: 'commun', items: 1, coins: 40, diamonds: 0 },
-      argent: { rarity: 'rare', items: 1, coins: 60, diamonds: 0 },
-      or: { rarity: 'epique', items: 1, coins: 70, diamonds: 1 },
-      diamant: { rarity: 'legendaire', items: 2, coins: 90, diamonds: 1 },
-    },
-    matiere: {
-      bronze: { rarity: 'commun', items: 2, coins: 150, diamonds: 1 },
-      argent: { rarity: 'rare', items: 3, coins: 200, diamonds: 2 },
-      or: { rarity: 'epique', items: 3, coins: 300, diamonds: 3 },
-      diamant: { rarity: 'legendaire', items: 4, coins: 400, diamonds: 4 },
-    },
-    /** Méga coffre d'une classe : à chaque palier, plus riche que le grand coffre d'une matière. */
-    classe: {
-      bronze: { rarity: 'epique', items: 4, coins: 400, diamonds: 3 },
-      argent: { rarity: 'epique', items: 5, coins: 500, diamonds: 4 },
-      or: { rarity: 'legendaire', items: 5, coins: 700, diamonds: 6 },
-      diamant: { rarity: 'legendaire', items: 6, coins: 1000, diamonds: 8 },
-    },
+    chests: { chapitre: 1, matiere: 2, classe: 3 } satisfies Record<MasteryKind, number>,
+    rise: { chapitre: [0.25], matiere: [0.35], classe: [0.5] } satisfies Record<MasteryKind, readonly number[]>,
     /** Diamant : une chance sur 4 d'un Acad-Héros qui manque, sinon des pièces en plus. */
     diamondHero: { chance: 0.25, otherwiseCoins: 10 },
-  } satisfies Record<MasteryKind, Record<BossMedal, ChestContent>> & {
-    diamondHero: { chance: number; otherwiseCoins: number };
   },
   /**
-   * Coffre du jour (docs/adr/0049), une fois par jour quand les quêtes sont faites : des pièces,
-   * un Indice garanti et des objets au hasard.
+   * Coffre du jour (docs/adr/0049), une fois par jour quand les quêtes sont faites : départ bronze,
+   * qui peut monter, et un Indice en plus du contenu de sa matière.
    */
-  dailyChest: { rarity: 'rare', coins: 20, randomItems: 1 } as const satisfies {
-    rarity: ChestRarity;
-    coins: number;
-    randomItems: number;
-  },
+  dailyChest: { floor: 'commun', rise: DAILY_RISE } as const satisfies ChestDraw,
   /**
-   * Coffres de la série de feu (docs/adr/0054), une fois chacun par cycle de 7 jours joués
-   * d'affilée : le petit au 4e jour, à la hauteur du coffre du jour, et le coffre d'or au 7e,
-   * plus beau (rareté supérieure, deux fois ses pièces et un objet de plus).
+   * Coffres de la série de feu (docs/adr/0054 et 0057), une fois chacun par cycle de 7 jours joués
+   * d'affilée : départ argent au 4e jour, or au 7e, chacun pouvant monter, avec un Indice en plus.
    */
   streakChests: {
-    4: { rarity: 'rare', coins: 20, randomItems: 1 },
-    7: { rarity: 'legendaire', medal: 'or', coins: 40, randomItems: 2 },
-  } as const satisfies Record<
-    StreakChestDays,
-    { rarity: ChestRarity; medal?: BossMedal; coins: number; randomItems: number }
-  >,
+    4: { floor: 'rare', rise: [0.25, 0.1] },
+    7: { floor: 'epique', rise: [0.2] },
+  } as const satisfies Record<StreakChestDays, ChestDraw>,
   /** Défis : XP au plus par partie, bonus de fin compris. */
   defiXpCap: 100,
   /**
    * Duels : la même récompense pour chaque participant, gagnant ou non ; un coffre seulement au
    * premier duel du jour. Au-delà de `rewardedPerDay` duels dans la journée, on joue sans XP.
    */
-  duel: { participationXp: 20, dailyChest: 'commun', rewardedPerDay: 5 } as const satisfies {
+  duel: {
+    participationXp: 20,
+    dailyChest: { floor: 'commun', rise: DAILY_RISE },
+    rewardedPerDay: 5,
+  } as const satisfies {
     participationXp: number;
-    dailyChest: ChestRarity;
+    dailyChest: ChestDraw;
     rewardedPerDay: number;
   },
   /**
@@ -106,12 +89,12 @@ export const ECONOMY = {
     masteredXp: 15,
     masteredCapXp: 60,
     progressionCooldownDays: 14,
-    chest: 'commun',
-    /** Épreuve menée à son terme (aucune fin partielle) : le coffre monte d'un cran. */
-    chestPersevering: 'rare',
+    chest: { floor: 'commun', rise: DAILY_RISE },
+    /** Épreuve menée à son terme (aucune fin partielle) : le coffre part de l'argent. */
+    chestPersevering: { floor: 'rare', rise: DAILY_RISE },
   } as const satisfies {
-    chest: ChestRarity;
-    chestPersevering: ChestRarity;
-    [key: string]: number | string;
+    chest: ChestDraw;
+    chestPersevering: ChestDraw;
+    [key: string]: number | ChestDraw;
   },
 } as const;

@@ -15,6 +15,7 @@ import {
   weekDays,
   weekOf,
 } from './daily.ts';
+import { ECONOMY } from './economy.ts';
 import { addDays } from './srs.ts';
 
 const all = { medalAvailable: true, newSkillAvailable: true, bossAvailable: true };
@@ -132,31 +133,39 @@ describe('série de feu', () => {
   });
 });
 
+const rank = (r: Chest['rarity']) => CHEST_RARITIES.indexOf(r);
+const itemCount = ({ items }: Chest) => ITEMS.reduce((n, i) => n + (items[i] ?? 0), 0);
+
 describe('coffre du jour', () => {
-  it('20 pièces, toujours au moins 1 Indice, et 1 objet au hasard', () => {
+  it('départ bronze, jamais en dessous ; contenu de la matière finale, avec un Indice en plus', () => {
     for (const r of [0, 0.4, 0.999]) {
       const chest = dailyChest(() => r);
-      expect(chest.coins).toBe(20);
-      expect(chest.diamonds).toBe(0);
+      const content = ECONOMY.chest.content[chest.rarity];
+      expect(chest.startRarity).toBe('commun');
+      expect(chest.coins).toBe(content.coins);
+      expect(chest.diamonds).toBe(content.diamonds);
       expect(chest.items.indice).toBeGreaterThanOrEqual(1);
-      expect(ITEMS.reduce((n, i) => n + (chest.items[i] ?? 0), 0)).toBe(2);
+      expect(itemCount(chest)).toBe(content.items + 1);
     }
+    expect(dailyChest(() => 0.999).rarity).toBe('commun');
+    expect(dailyChest(() => 0).rarity).toBe('legendaire');
   });
 });
 
 describe('coffres de la série', () => {
-  const total = ({ items }: Chest) => ITEMS.reduce((n, i) => n + (items[i] ?? 0), 0);
-
-  it('un petit coffre au 4e jour, un coffre d’or plus riche au 7e', () => {
+  it('4e jour : départ argent ; 7e jour : départ or ; chacun peut monter, sans jamais descendre', () => {
     for (const r of [0, 0.4, 0.999]) {
       const small = streakChest(4, () => r);
       const gold = streakChest(7, () => r);
-      expect(small).toMatchObject({ rarity: 'rare', coins: 20, diamonds: 0, from: 'Ma série' });
-      expect(gold).toMatchObject({ rarity: 'legendaire', medal: 'or', coins: 40, diamonds: 0, from: 'Ma série' });
-      expect(CHEST_RARITIES.indexOf(gold.rarity)).toBeGreaterThan(CHEST_RARITIES.indexOf(small.rarity));
+      expect(small).toMatchObject({ startRarity: 'rare', from: 'Ma série' });
+      expect(gold).toMatchObject({ startRarity: 'epique', from: 'Ma série' });
+      expect(rank(small.rarity)).toBeGreaterThanOrEqual(1);
+      expect(rank(gold.rarity)).toBeGreaterThanOrEqual(2);
       expect(small.items.indice).toBeGreaterThanOrEqual(1);
-      expect(total(small)).toBe(2);
-      expect(total(gold)).toBe(3);
+      expect(itemCount(small)).toBe(ECONOMY.chest.content[small.rarity].items + 1);
+      expect(gold.coins).toBe(ECONOMY.chest.content[gold.rarity].coins);
     }
+    expect(streakChest(4, () => 0.999).rarity).toBe('rare');
+    expect(streakChest(7, () => 0.999).rarity).toBe('epique');
   });
 });
