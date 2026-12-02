@@ -109,12 +109,12 @@ describe('accueil et choix du jeu', () => {
     expect(await screen.findByRole('heading', { name: 'Mode Histoire' })).toBeInTheDocument();
   });
 
-  it('liste des boss : équipement depuis la réserve', async () => {
+  it('liste des boss : équipement depuis l’inventaire', async () => {
     const { user, server } = renderApp('/jouer/boss/maths?classe=5e', {
       inventory: { bouclier: 1, soin: 0, indice: 0 },
     });
     expect(await screen.findByRole('heading', { name: 'Équipe-toi pour ce combat' })).toBeInTheDocument();
-    await user.click(await screen.findByRole('button', { name: /^Bouclier × 1 en réserve/ }));
+    await user.click(await screen.findByRole('button', { name: /^Bouclier × 1 dans l’inventaire/ }));
     await waitFor(() => expect(server.calls.some((c) => c.method === 'PUT')).toBe(true));
     expect(await screen.findByRole('button', { name: /Bouclier équipé/ })).toBeInTheDocument();
   });

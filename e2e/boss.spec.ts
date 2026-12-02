@@ -123,10 +123,10 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await expect(relique).toContainText(/Éclats rassemblés : 1\/\d+/);
   // Le coffre a rempli l'équipement (objet tiré au hasard) ; plus d'achat depuis ce panneau.
   await expect(page.getByRole('button', { name: /^Indice : / })).toHaveCount(0);
-  const reserve = page.getByRole('button', { name: /× [1-9] en réserve : toucher pour l’équiper/ }).first();
+  const reserve = page.getByRole('button', { name: /× [1-9] dans l’inventaire : toucher pour l’équiper/ }).first();
   await expect(reserve).toBeVisible();
   const item = ((await reserve.getAttribute('aria-label')) ?? '').split(' ×')[0] ?? '';
-  // Équipement : on équipe l'objet (il quitte la réserve), puis on le remet en réserve.
+  // Équipement : on équipe l'objet (il quitte l'inventaire), puis on l'y remet.
   await expect(page.getByRole('img', { name: 'Emplacement vide' })).toHaveCount(3);
   await reserve.click();
   await expect(page.getByRole('button', { name: new RegExp(`^${item} équipé`) })).toBeVisible();

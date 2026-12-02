@@ -18,6 +18,6 @@ export const finishBattle = (id: string) => request(api.finishBattle, { params: 
 export const buyItem = (profileId: string, item: ItemId | 'diamant') =>
   request(api.buy, { body: { profileId, item }, idempotencyKey: crypto.randomUUID() });
 
-/** Équipe jusqu'à 3 objets de la réserve pour les prochains combats. */
+/** Équipe jusqu'à 3 objets de l'inventaire pour les prochains combats. */
 export const equipItems = (profileId: string, items: readonly ItemId[]) =>
   request(api.setEquipment, { params: { id: profileId }, body: { items: [...items] } });
