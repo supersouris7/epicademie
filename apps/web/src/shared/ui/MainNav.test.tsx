@@ -22,11 +22,11 @@ function renderBar(over: Partial<Profile>) {
 }
 
 describe('barre du joueur', () => {
-  it('prénom court : barre d’XP au milieu dès la tablette, pièces et rubis côte à côte', () => {
+  it('prénom court : barre d’XP au milieu dès la tablette, pièces et diamants côte à côte', () => {
     const { player, xpRow, wallet } = renderBar({ name: 'Léa', coins: 120, rubies: 3 });
     expect(within(player).getByRole('button', { name: 'Changer de joueur' })).toBeInTheDocument();
     expect(within(player).getByRole('progressbar', { name: /^Niveau \d+, \d+ XP sur \d+$/ })).toBeInTheDocument();
-    expect(within(player).getByLabelText('3 rubis')).toHaveTextContent('3');
+    expect(within(player).getByLabelText('3 diamants')).toHaveTextContent('3');
     expect(xpRow).toHaveClass('order-last', 'basis-full', 'sm:order-none', 'sm:flex-1');
     expect(wallet).toHaveClass('ml-auto');
     expect(wallet).not.toHaveClass('max-sm:flex-col');
@@ -40,7 +40,7 @@ describe('barre du joueur', () => {
     expect(pseudo.className).not.toMatch(/truncate|line-clamp/);
     expect(coins).toHaveAccessibleName('99999 pièces');
     expect(coins.textContent).toMatch(/^99\s999$/);
-    expect(within(player).getByLabelText('99999 rubis').textContent).toMatch(/^99\s999$/);
+    expect(within(player).getByLabelText('99999 diamants').textContent).toMatch(/^99\s999$/);
     expect(xpRow).toHaveClass('order-last', 'basis-full');
     expect(xpRow).not.toHaveClass('sm:order-none');
     expect(wallet).toHaveClass('max-sm:flex-col');

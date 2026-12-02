@@ -85,7 +85,7 @@ describe('ChestCascade', () => {
     const recap = screen.getByRole('heading', { name: '+ 9 autres coffres' }).closest('section');
     expect(recap).toHaveTextContent('Bouclier +9');
     expect(recap).toHaveTextContent('+45 pièces');
-    expect(recap).toHaveTextContent('+5 rubis');
+    expect(recap).toHaveTextContent('+5 diamants');
     expect(recap).toHaveTextContent('Nouvel Acad-Héros');
   });
 

@@ -14,7 +14,7 @@ async function expectPlayerBar(page: Page, phone: boolean) {
   const group = await box(player);
   const avatar = await box(player.getByRole('button', { name: 'Changer de joueur' }));
   const coins = await box(player.getByLabel(/ pièces$/));
-  const rubies = await box(player.getByLabel(/ rubis$/));
+  const rubies = await box(player.getByLabel(/ diamants?$/));
   const xp = await box(player.getByRole('progressbar'));
   const middle = (b: { y: number; height: number }) => b.y + b.height / 2;
   for (const amount of [coins, rubies]) expect(Math.abs(middle(amount) - middle(avatar))).toBeLessThan(4);

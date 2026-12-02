@@ -272,7 +272,7 @@ export function createInsightsService({ db, clock }: { db: Db; clock: Clock }) {
         ...wallets.map((w) => ({
           rule: 'solde-hors-norme' as const,
           profileId: w.id,
-          detail: `${w.coins} pièces, ${w.rubies} rubis`,
+          detail: `${w.coins} pièces, ${w.rubies} diamants`,
           at: null,
         })),
       ];

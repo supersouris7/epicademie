@@ -7,7 +7,7 @@ import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { ITEM_ICONS } from '../../design/items.ts';
 
-/** Boutique simple : consommables contre pièces, rubis rares achetés séparément. */
+/** Boutique simple : consommables contre pièces, diamants rares achetés séparément. */
 export function Shop({ profile }: { readonly profile: Profile }) {
   const qc = useQueryClient();
   const { data: overview } = useBosses(profile.id);
@@ -19,7 +19,7 @@ export function Shop({ profile }: { readonly profile: Profile }) {
     }
     void buyItem(profile.id, item)
       .then(() => {
-        showToast(item === 'rubis' ? 'Rubis acheté !' : `${ITEM_INFO[item].name} acheté !`);
+        showToast(item === 'rubis' ? 'Diamant acheté !' : `${ITEM_INFO[item].name} acheté !`);
         void qc.invalidateQueries({ queryKey: ['profiles'] });
         void qc.invalidateQueries({ queryKey: bossesKey(profile.id) });
       })
@@ -27,7 +27,9 @@ export function Shop({ profile }: { readonly profile: Profile }) {
   };
   return (
     <PageShell title="Boutique" nav={profile}>
-      <p className="text-muted font-bold">Utilise tes pièces pour préparer tes combats. Les rubis sont très rares.</p>
+      <p className="text-muted font-bold">
+        Utilise tes pièces pour préparer tes combats. Les diamants sont très rares.
+      </p>
       <div className="grid gap-4 sm:grid-cols-2">
         {ITEMS.map((item) => {
           const price = ITEM_PRICES[item];
@@ -53,13 +55,13 @@ export function Shop({ profile }: { readonly profile: Profile }) {
         <section className="cartoon bg-surface flex items-center gap-3 p-4">
           <GameIcon id="icons-resources-gem" size={56} />
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-2xl tracking-wide">Rubis</h2>
+            <h2 className="font-display text-2xl tracking-wide">Diamant</h2>
             <p className="text-muted font-bold">Monnaie rare pour de futurs objets spéciaux.</p>
           </div>
           <GameButton
             size="sm"
             disabled={profile.coins < RUBY_PRICE}
-            aria-label={`Acheter un rubis pour ${RUBY_PRICE} pièces`}
+            aria-label={`Acheter un diamant pour ${RUBY_PRICE} pièces`}
             onClick={() => buy('rubis', RUBY_PRICE)}
           >
             {RUBY_PRICE} <GameIcon id="icons-resources-coin" size={20} />

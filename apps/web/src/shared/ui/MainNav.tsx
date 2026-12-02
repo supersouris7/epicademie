@@ -82,7 +82,7 @@ export function MainNav({ profile }: { readonly profile: Profile }) {
             </span>
             <span
               className="font-display text-toon flex shrink-0 items-center gap-1 pr-1 text-base sm:text-lg"
-              aria-label={`${profile.rubies} rubis`}
+              aria-label={`${profile.rubies} ${profile.rubies > 1 ? 'diamants' : 'diamant'}`}
             >
               <GameIcon id="icons-resources-gem" size={22} />
               {rubies}

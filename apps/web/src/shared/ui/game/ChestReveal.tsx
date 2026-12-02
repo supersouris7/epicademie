@@ -40,7 +40,9 @@ function lootOf(chests: readonly Chest[]) {
   return [
     ...items.map(({ i, n }) => ({ id: i, icon: ITEM_ICONS[i], label: `${ITEM_INFO[i].name} +${n}` })),
     { id: 'coins', icon: 'icons-resources-coin', label: `+${total((c) => c.coins)} pièces` },
-    ...(rubies > 0 ? [{ id: 'rubies', icon: 'icons-resources-gem', label: `+${rubies} rubis` }] : []),
+    ...(rubies > 0
+      ? [{ id: 'rubies', icon: 'icons-resources-gem', label: `+${rubies} ${rubies > 1 ? 'diamants' : 'diamant'}` }]
+      : []),
     ...chests.flatMap(({ hero }, k) =>
       hero
         ? [
