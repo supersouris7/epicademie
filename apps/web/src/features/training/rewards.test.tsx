@@ -67,11 +67,11 @@ describe('fin de partie : coffres seulement quand un palier est atteint', () => 
 
   it('paliers franchis d’un coup : les coffres s’ouvrent à la suite, puis la médaille du chapitre est annoncée', async () => {
     const user = userEvent.setup();
-    const chest = (medal: 'bronze' | 'argent', coins: number) =>
-      ({ rarity: 'commun', medal, from: 'Calcul mental', items: {}, coins, diamonds: 0, hero: null }) as const;
+    const chest = (rarity: 'commun' | 'rare', coins: number) =>
+      ({ rarity, from: 'Calcul mental', items: {}, coins, diamonds: 0, hero: null }) as const;
     training({
       ...summary(0, 4),
-      chests: [chest('bronze', 25), chest('argent', 30)],
+      chests: [chest('commun', 25), chest('rare', 30)],
       rewards: ['bronze', 'argent'].map((tier) => ({
         kind: 'chapitre' as const,
         target: 'm5-calcul',
@@ -81,9 +81,11 @@ describe('fin de partie : coffres seulement quand un palier est atteint', () => 
     for (const [i, name] of ['Coffre de bronze', 'Coffre d’argent'].entries()) {
       expect(screen.getAllByRole('dialog')).toHaveLength(1);
       const closed = screen.getByRole('dialog', { name: `Un ${name.toLowerCase()} !` });
-      expect(closed).toHaveTextContent(`Calcul mental · Coffre ${i + 1} sur 2`);
-      await user.click(screen.getByRole('button', { name: 'Ouvrir le coffre' }));
-      expect(screen.getByRole('dialog', { name })).toBeInTheDocument();
+      expect(closed).toHaveTextContent('Calcul mental');
+      // Un seul coffre à la fois, et ce qu'il reste à ouvrir sous le coffre.
+      expect(screen.getByTestId('chest-left')).toHaveTextContent(`${2 - i} coffre${i === 0 ? 's' : ''} à ouvrir`);
+      await user.click(screen.getByRole('button', { name: /Ouvrir le coffre/ }));
+      expect(await screen.findByRole('dialog', { name })).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Continuer' }));
     }
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

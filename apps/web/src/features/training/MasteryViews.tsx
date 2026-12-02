@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ECONOMY, highestTier } from '@epicademie/engine';
 import {
   api,
+  chestOfMatter,
   type BossMedal,
   type MasteryClaim,
   type MasteryCollect,
@@ -14,6 +15,7 @@ import {
 } from '@epicademie/shared';
 import { request } from '../../shared/api/client.ts';
 import { chestIcon } from '../../design/items.ts';
+import { chestsName } from '../../shared/ui/game/chestNames.ts';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
@@ -102,13 +104,15 @@ export function useCollect(profile: Pick<Profile, 'id' | 'avatar' | 'gender'>) {
   return { collect: mutate, view: view && createPortal(view, document.body) };
 }
 
-/** Coffre gagné d'une cible : à récupérer, ou grisé (sans texte), ou « tous à toi ». */
+/**
+ * Coffres gagnés d'une cible : à récupérer, ou grisés (sans texte), ou « tous à toi ». Un palier compte
+ * 1 coffre (chapitre), 2 (matière) ou 3 (classe), nommés par leur matière : « 2 coffres d'argent ».
+ */
 export function ChestReward({
   rewards,
   kind,
   target,
   next,
-  name,
   allDone,
   iconSize,
   onCollect,
@@ -117,18 +121,16 @@ export function ChestReward({
   readonly kind: MasteryKind;
   readonly target: string;
   readonly next: { readonly tier: BossMedal; readonly done: number; readonly total: number } | null;
-  /** Nom du coffre d'un palier (« Coffre d'or », « Grand coffre d'or »…). */
-  readonly name: (tier: BossMedal) => string;
   readonly allDone: string;
   readonly iconSize: number;
   readonly onCollect: (c: MasteryCollect) => void;
 }) {
   const pending = pendingTiers(rewards, kind, target, 'chest');
+  const count = ECONOMY.masteryChest.chests[kind];
+  const name = (tier: BossMedal) => chestsName(tier, count);
   const best = highestTier(pending);
   const tier = best ?? next?.tier ?? 'diamant';
-  const icon = (
-    <GameIcon id={chestIcon(ECONOMY.masteryChest[kind][tier].rarity, !best && next === null)} size={iconSize} />
-  );
+  const icon = <GameIcon id={chestIcon(chestOfMatter(tier), !best && next === null)} size={iconSize} />;
   if (best) {
     return (
       <RewardTile
@@ -136,7 +138,9 @@ export function ChestReward({
         testId="chest-reward"
         icon={icon}
         title={name(best)}
-        detail={pending.length > 1 ? `Touche pour récupérer (${pending.length} coffres)` : 'Touche pour récupérer'}
+        detail={
+          pending.length > 1 ? `Touche pour récupérer (${pending.length * count} coffres)` : 'Touche pour récupérer'
+        }
         onClaim={() => onCollect({ what: 'chest', kind, target })}
       />
     );

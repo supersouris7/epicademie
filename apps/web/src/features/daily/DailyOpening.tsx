@@ -86,7 +86,7 @@ function Opening({ profileId, day, days, chests, onDone }: Props & { readonly ch
       <ChestReveal
         key={opening}
         chest={chest}
-        rank={chests.length > 1 ? `Coffre ${opening + 1} sur ${chests.length}` : undefined}
+        toOpen={chests.length > 1 ? chests.length - opening : undefined}
         onDone={() => (opening + 1 < chests.length ? setOpening(opening + 1) : act.current.finish())}
       />
     );

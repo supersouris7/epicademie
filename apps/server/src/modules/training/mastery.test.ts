@@ -145,6 +145,17 @@ describe('coffres de chapitre', () => {
     expect((await me()).coins).toBe(coinsIn(got.chests));
   });
 
+  it('un coffre gagné avant l’échelle unique (ancien format) garde sa matière à l’ouverture', async () => {
+    await played(idsOf([CALCUL]), 3);
+    await connect();
+    const legacy = { rarity: 'epique', medal: 'or', grand: true, items: {}, coins: 70, diamonds: 1, hero: null };
+    await t.database.db.update(masteryRewards).set({ chest: legacy }).where(eq(masteryRewards.profileId, profileId));
+    const got = await chestsOf('chapitre', 'm5-calcul');
+    expect(got.chests).toHaveLength(1);
+    expect(got.chests[0]).toMatchObject({ rarity: 'epique', coins: 70, diamonds: 1 });
+    expect(got.chests[0]?.startRarity).toBeUndefined();
+  });
+
   it('récupérer une autre cible ou une cible inconnue ne remet rien', async () => {
     await played(others, 6);
     await finish(await perfect());

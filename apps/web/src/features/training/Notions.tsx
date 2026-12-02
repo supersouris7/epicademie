@@ -8,7 +8,6 @@ import { SensNote } from '../../shared/ui/SensNote.tsx';
 import { useDisabledSkills, useMasteryRewards, useSkills } from './api.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
-import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
 import { masteryOf } from '../../shared/lib/progress.ts';
 import { skillPath } from './path.ts';
 import { earnedTier } from './mastery.ts';
@@ -88,7 +87,6 @@ function ChapterRewards({
         kind="chapitre"
         target={chapter.id}
         next={next}
-        name={(tier) => MEDAL_CHESTS[tier]}
         allDone="Tous les coffres du chapitre sont à toi !"
         iconSize={64}
         onCollect={collect}

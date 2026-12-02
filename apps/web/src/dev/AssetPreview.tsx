@@ -113,7 +113,7 @@ function Gallery() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <RewardBadge tone="gold" icon="icons-resources-xp" value="+120" label="XP" />
           <RewardBadge icon="icons-resources-coin" value="+12" label="pièces" />
-          <RewardBadge tone="accent" icon="rewards-chests-rare" value="×1" label="coffre rare" />
+          <RewardBadge tone="accent" icon="rewards-chests-rare" value="×1" label="coffre d’argent" />
           <RewardBadge icon="rewards-collectibles-trophy" value="Record" label="battu" />
         </div>
       </GamePanel>

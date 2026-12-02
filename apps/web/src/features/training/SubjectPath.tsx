@@ -16,7 +16,6 @@ import {
   type SubjectInfo,
 } from '@epicademie/shared';
 import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
-import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
@@ -30,7 +29,7 @@ import { TitlesDialog } from './TitlesDialog.tsx';
 
 /**
  * Entraînement : les matières en parcours, chacune avec sa relique (colorée par les éclats du Mode
- * Histoire) ; au bout, la récompense de la classe (méga coffre et titre).
+ * Histoire) ; au bout, la récompense de la classe (3 coffres et titre).
  */
 export function SubjectPath({
   profile,
@@ -122,7 +121,7 @@ function SubjectStep({
   );
 }
 
-/** Bas du chemin des matières : méga coffre, puis le titre de la classe (à récupérer, sinon prochain titre). */
+/** Bas du chemin des matières : coffres de classe, puis le titre de la classe (à récupérer, sinon prochain titre). */
 function ClassRewards({
   profile,
   grade,
@@ -157,8 +156,7 @@ function ClassRewards({
           kind="classe"
           target={grade}
           next={next}
-          name={(tier) => `Méga ${MEDAL_CHESTS[tier].toLowerCase()}`}
-          allDone="Tous les méga coffres sont à toi !"
+          allDone="Tous les coffres de la classe sont à toi !"
           iconSize={96}
           onCollect={collect}
         />
