@@ -71,7 +71,7 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
   const records = new Map((overview?.records ?? []).map((r) => [r.chapterId, r]));
   const inventory = overview?.inventory ?? { bouclier: 0, soin: 0, indice: 0 };
   const equipped = overview?.equipped ?? [];
-  // Réserve : ce que le joueur possède sans l'avoir équipé.
+  // Inventaire : ce que le joueur possède sans l'avoir équipé.
   const reserve = Object.fromEntries(
     ITEMS.map((i) => [i, inventory[i] - equipped.filter((e) => e === i).length]),
   ) as Record<ItemId, number>;
@@ -106,7 +106,7 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
       back="/jouer/boss"
       actions={<GradeStepper grades={grades} value={grade} own={own} onChange={setGrade} />}
     >
-      {/* Équipement : les 3 emplacements ; dessous, la réserve (ce qui n'est pas équipé), sur une ligne. */}
+      {/* Équipement : les 3 emplacements ; dessous, l'inventaire (ce qui n'est pas équipé), sur une ligne. */}
       <section
         aria-labelledby="equipement"
         className="cartoon bg-surface-2 relative isolate flex flex-col gap-3 overflow-hidden p-3"
@@ -136,7 +136,7 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
                   type="button"
                   disabled={busy}
                   onClick={() => void equip(equipped.filter((_, k) => k !== i))}
-                  aria-label={`${ITEM_INFO[item].name} équipé : toucher pour le remettre en réserve`}
+                  aria-label={`${ITEM_INFO[item].name} équipé : toucher pour le remettre dans l’inventaire`}
                   className="cartoon cartoon-press bg-surface-2 flex h-16 w-16 items-center justify-center"
                 >
                   <GameIcon id={ITEM_ICONS[item]} size={44} />
@@ -152,8 +152,8 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
             })}
           </div>
         </div>
-        <span className="font-bold text-white">Réserve</span>
-        <div className="flex flex-wrap items-center gap-2" aria-label="Réserve">
+        <span className="font-bold text-white">Inventaire</span>
+        <div className="flex flex-wrap items-center gap-2" aria-label="Inventaire">
           {ITEMS.map((item) => {
             const left = reserve[item];
             const full = equipped.length >= MAX_ITEMS_PER_BATTLE;
@@ -164,7 +164,7 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
                 disabled={busy || left <= 0 || full}
                 onClick={() => void equip([...equipped, item])}
                 title={`${ITEM_INFO[item].effect}. ${ITEM_INFO[item].earn}.`}
-                aria-label={`${ITEM_INFO[item].name} × ${left} en réserve${left > 0 && !full ? ' : toucher pour l’équiper' : ''}`}
+                aria-label={`${ITEM_INFO[item].name} × ${left} dans l’inventaire${left > 0 && !full ? ' : toucher pour l’équiper' : ''}`}
                 className="cartoon cartoon-press bg-surface-2 font-display flex shrink-0 items-center gap-1 rounded-full py-0.5 pr-3 pl-1 text-lg leading-none whitespace-nowrap disabled:opacity-50"
               >
                 {/* « ×2 » collé, jamais coupé sur deux lignes (le bouton reste compact). */}
