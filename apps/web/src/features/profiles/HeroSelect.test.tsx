@@ -1,5 +1,5 @@
 // Choix du héros sur l'écran arcade : à la création du profil et dans sa modification, plus dans le Mode Histoire.
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { localToday } from '../../shared/lib/dates.ts';
 import { makeProfile } from '../../testing/fakeApi.ts';
@@ -78,9 +78,9 @@ describe('création du profil : choix du héros', () => {
 });
 
 describe('modifier mon profil', () => {
-  it('« Modifier » sur le choix du joueur ; héros changé sans mot de passe parent, saisie gardée', async () => {
-    const { user, server } = renderApp('/', { profileId: null, parent: false });
-    await user.click(await screen.findByRole('button', { name: 'Modifier le profil de Léa' }));
+  it('« Modifier mon profil » dans les paramètres ; héros changé sans mot de passe parent, saisie gardée', async () => {
+    const { user, server } = renderApp('/parametres', { parent: false });
+    await user.click(await screen.findByRole('button', { name: 'Modifier mon profil' }));
     expect(await screen.findByRole('heading', { name: 'Modifier mon profil' })).toBeInTheDocument();
     const name = screen.getByPlaceholderText('Ex. Léa');
     expect(name).toHaveValue('Léa');
@@ -98,16 +98,16 @@ describe('modifier mon profil', () => {
     expect(screen.getByPlaceholderText('Ex. Léa')).toHaveValue('Léana');
     expect(server.profiles.get(makeProfile().id)?.hero).toBe('alex');
 
-    // Retour au choix du joueur, d'où l'on vient.
+    // Retour : on quitte l'écran de modification.
     await user.click(screen.getByRole('button', { name: 'Retour' }));
-    expect(await screen.findByRole('button', { name: 'Modifier le profil de Léa' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Modifier mon profil' })).not.toBeInTheDocument();
   });
 
-  it('enregistrer ramène au choix du joueur', async () => {
-    const { user } = renderApp('/', { profileId: null });
-    await user.click(await screen.findByRole('button', { name: 'Modifier le profil de Léa' }));
+  it('enregistrer quitte l’écran de modification', async () => {
+    const { user } = renderApp('/parametres');
+    await user.click(await screen.findByRole('button', { name: 'Modifier mon profil' }));
     await user.click(await screen.findByRole('button', { name: 'Enregistrer' }));
-    expect(await screen.findByRole('button', { name: 'Modifier le profil de Léa' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Modifier mon profil' })).not.toBeInTheDocument());
   });
 
   it('« Retour » de l’écran arcade : rien ne change', async () => {
