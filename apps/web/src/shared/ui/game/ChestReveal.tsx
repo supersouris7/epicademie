@@ -11,6 +11,7 @@ import {
 } from '@epicademie/shared';
 import { chestIcon, ITEM_ICONS } from '../../../design/items.ts';
 import { playSound } from '../../lib/sound.ts';
+import { ChestBolts } from './ChestBolts.tsx';
 import { BlinkText } from './BlinkText.tsx';
 import { MEDAL_CHESTS } from './chestNames.ts';
 import { GameButton } from './GameButton.tsx';
@@ -93,34 +94,6 @@ function OpenedChest({ chest }: { readonly chest: Chest }) {
   );
 }
 
-/** Éclairs autour du coffre fermé (dessinés en code, couleur de la rareté). */
-function Bolts({ color }: { readonly color: string }) {
-  const reduce = useReducedMotion();
-  const bolts = [
-    { x: 8, y: 22, r: -20 },
-    { x: 82, y: 18, r: 25 },
-    { x: 4, y: 62, r: 15 },
-    { x: 86, y: 60, r: -15 },
-  ];
-  return (
-    <>
-      {bolts.map((b, i) => (
-        <motion.svg
-          key={i}
-          viewBox="0 0 24 48"
-          className="pointer-events-none absolute h-24 w-12"
-          style={{ left: `${b.x}%`, top: `${b.y}%`, rotate: b.r, filter: `drop-shadow(0 0 10px ${color})` }}
-          animate={reduce ? undefined : { opacity: [0, 1, 0.2, 1, 0] }}
-          transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.22, repeatDelay: 0.4 }}
-          aria-hidden
-        >
-          <path d="M14 0 L2 26 H11 L7 48 L22 18 H13 Z" fill="white" stroke={color} strokeWidth="2" />
-        </motion.svg>
-      ))}
-    </>
-  );
-}
-
 /**
  * Lumière qui SORT du coffre ouvert : origine à l'ouverture du couvercle, un faisceau jaillit vers
  * le haut, puis les rayons s'étendent en tournant. Avec prefers-reduced-motion : l'état final, fixe.
@@ -171,7 +144,7 @@ function ChestLight({ color }: { readonly color: string }) {
 
 /**
  * Coffre d'équipement (palier de chapitre ou de matière, record de défi, boss), en plein écran :
- * le coffre de sa rareté tremble entouré d'éclairs ; un toucher n'importe où l'ouvre dans un flash,
+ * le coffre de sa rareté tremble sous les éclairs qui traversent l'écran ; un toucher n'importe où l'ouvre dans un flash,
  * la lumière jaillit du coffre et le butin sort objet par objet ; un nouveau toucher continue
  * (Entrée et Espace aussi : un bouton invisible couvre l'écran).
  * Pas de coffre cette fois : un mot pour dire comment en gagner un. `rank` : place dans une série de
@@ -262,15 +235,16 @@ export function ChestReveal({
       <div className="pointer-events-none relative z-10 flex h-[min(52vw,300px)] w-[min(80vw,420px)] items-center justify-center">
         {stage === 'closed' ? (
           <>
-            <Bolts color={r.glow} />
-            <motion.div
-              animate={reduce ? undefined : { rotate: [0, -7, 7, -5, 5, 0], scale: [1, 1.04, 1] }}
-              transition={{ duration: 0.7, repeat: Infinity, repeatDelay: 0.35 }}
-              className="relative z-10 flex flex-col items-center gap-2"
-              style={{ filter: `drop-shadow(0 0 28px ${r.glow})` }}
-            >
-              <GameIcon id={chestIcon(chest.rarity)} size={190} />
-            </motion.div>
+            <ChestBolts color={r.glow} rarity={chest.rarity}>
+              <motion.div
+                animate={reduce ? undefined : { rotate: [0, -3, 3, -2, 2, 0], scale: [1, 1.03, 1] }}
+                transition={{ duration: 0.9, repeat: Infinity, repeatDelay: 0.5 }}
+                className="flex flex-col items-center gap-2"
+                style={{ filter: `drop-shadow(0 0 28px ${r.glow})` }}
+              >
+                <GameIcon id={chestIcon(chest.rarity)} size={190} />
+              </motion.div>
+            </ChestBolts>
           </>
         ) : (
           <>

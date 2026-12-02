@@ -48,6 +48,30 @@ describe('ChestReveal', () => {
   });
 });
 
+describe('éclairs du coffre fermé', () => {
+  afterEach(() => {
+    motionPreference.reduce = false;
+  });
+
+  it('un canvas décoratif, sans effet sur les clics, tant que le coffre est fermé', async () => {
+    const user = userEvent.setup();
+    render(<ChestReveal chest={chest} onOpenAll={() => undefined} />);
+    const bolts = screen.getByTestId('chest-bolts');
+    expect(bolts).toHaveAttribute('aria-hidden', 'true');
+    expect(bolts).toHaveClass('pointer-events-none');
+    expect(bolts).not.toHaveAttribute('data-still');
+    expect(screen.getByRole('button', { name: 'Tout ouvrir' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Ouvrir le coffre' }));
+    expect(screen.queryByTestId('chest-bolts')).not.toBeInTheDocument();
+  });
+
+  it('animations réduites : dessin fixe', () => {
+    motionPreference.reduce = true;
+    render(<ChestReveal chest={chest} />);
+    expect(screen.getByTestId('chest-bolts')).toHaveAttribute('data-still', 'true');
+  });
+});
+
 describe('ChestCascade', () => {
   afterEach(() => {
     motionPreference.reduce = false;
