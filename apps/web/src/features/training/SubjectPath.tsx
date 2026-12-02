@@ -22,7 +22,7 @@ import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { PathList, PathStep } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
-import { claimedTier, earnedTier, pendingTiers, tierProgress, titleCondition } from './mastery.ts';
+import { claimedTier, earnedTier, pendingTiers } from './mastery.ts';
 import { ChestReward, TitleReward, useCollect } from './MasteryViews.tsx';
 import { LOCKED_IMAGE_FILTER, LockBadge } from '../../shared/ui/game/LockBadge.tsx';
 import { TitlesDialog } from './TitlesDialog.tsx';
@@ -157,7 +157,6 @@ function ClassRewards({
           target={grade}
           next={next}
           name={(tier) => `Méga ${MEDAL_CHESTS[tier].toLowerCase()}`}
-          progress={(n) => `Matières : ${tierProgress(n)}`}
           allDone="Tous les méga coffres sont à toi !"
           iconSize={96}
           onCollect={collect}
@@ -172,7 +171,6 @@ function ClassRewards({
             next={next}
             title={(t) => classTitle(t, grade)}
             art={(t) => <CharacterAvatar avatar={profile.avatar} frame={t} size={96} />}
-            lockedDetail=""
             onCollect={collect}
           />
         ) : (
@@ -192,9 +190,7 @@ function ClassRewards({
             </span>
             <span className="flex min-w-0 flex-1 flex-col" aria-hidden="true">
               <span className="font-display text-xl tracking-wide">{title}</span>
-              <span className="text-muted font-bold">
-                {nextTitle ? `${titleCondition(nextTitle.tier)} · ${nextTitle.done}/${nextTitle.total}` : 'Ton titre'}
-              </span>
+              {!nextTitle && <span className="text-muted font-bold">Ton titre</span>}
             </span>
             <span aria-hidden="true" className="font-display text-muted nudge-chevron text-3xl">
               ›
@@ -203,15 +199,7 @@ function ClassRewards({
         )}
         {view}
       </PathStep>
-      {open && (
-        <TitlesDialog
-          avatar={profile.avatar}
-          grade={grade}
-          best={tier}
-          next={nextTitle?.tier ?? null}
-          onClose={close}
-        />
-      )}
+      {open && <TitlesDialog avatar={profile.avatar} grade={grade} best={tier} onClose={close} />}
     </>
   );
 }

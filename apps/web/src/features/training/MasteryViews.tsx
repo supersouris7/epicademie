@@ -102,14 +102,13 @@ export function useCollect(profile: Pick<Profile, 'id' | 'avatar' | 'gender'>) {
   return { collect: mutate, view: view && createPortal(view, document.body) };
 }
 
-/** Coffre gagné d'une cible : à récupérer, ou grisé avec la prochaine étape, ou « tous à toi ». */
+/** Coffre gagné d'une cible : à récupérer, ou grisé (sans texte), ou « tous à toi ». */
 export function ChestReward({
   rewards,
   kind,
   target,
   next,
   name,
-  progress,
   allDone,
   iconSize,
   onCollect,
@@ -120,7 +119,6 @@ export function ChestReward({
   readonly next: { readonly tier: BossMedal; readonly done: number; readonly total: number } | null;
   /** Nom du coffre d'un palier (« Coffre d'or », « Grand coffre d'or »…). */
   readonly name: (tier: BossMedal) => string;
-  readonly progress: (n: NonNullable<typeof next>) => string;
   readonly allDone: string;
   readonly iconSize: number;
   readonly onCollect: (c: MasteryCollect) => void;
@@ -149,12 +147,12 @@ export function ChestReward({
       testId="chest-reward"
       icon={icon}
       title={next ? name(next.tier) : allDone}
-      detail={next ? progress(next) : 'Récupéré'}
+      detail={next ? undefined : 'Récupéré'}
     />
   );
 }
 
-/** Titre d'une matière ou d'une classe : à récupérer, déjà à soi, ou grisé avec la prochaine étape. */
+/** Titre d'une matière ou d'une classe : à récupérer, déjà à soi, ou grisé (sans texte). */
 export function TitleReward({
   rewards,
   kind,
@@ -162,7 +160,6 @@ export function TitleReward({
   next,
   title,
   art,
-  lockedDetail,
   onCollect,
 }: {
   readonly rewards: readonly MasteryState[];
@@ -171,7 +168,6 @@ export function TitleReward({
   readonly next: { readonly tier: BossMedal } | null;
   readonly title: (tier: BossMedal) => string;
   readonly art: (tier: BossMedal) => ReactNode;
-  readonly lockedDetail: string;
   readonly onCollect: (c: MasteryCollect) => void;
 }) {
   const best = highestTier(pendingTiers(rewards, kind, target, 'title'));
@@ -195,7 +191,7 @@ export function TitleReward({
       testId="title-reward"
       icon={art(shown)}
       title={title(shown)}
-      detail={own ? 'Ton titre' : lockedDetail}
+      detail={own ? 'Ton titre' : undefined}
     />
   );
 }

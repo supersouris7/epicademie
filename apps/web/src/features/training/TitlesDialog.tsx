@@ -3,25 +3,23 @@ import { BOSS_MEDALS, type AvatarConfig, type BossMedal, type Grade } from '@epi
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
 import { LockBadge } from '../../shared/ui/game/LockBadge.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
-import { classTitleName, titleCondition } from './mastery.ts';
+import { classTitleName } from './mastery.ts';
 
 /**
  * « Mes titres » : les cinq contours (Débutant, puis un par palier) avec mon avatar dedans et le nom
- * seul dessous. Le titre porté a un halo doré ; les autres sont grisés et verrouillés ; la
- * condition n'est donnée que pour le prochain. Fenêtre modale : le focus y reste, Échap la ferme.
+ * seul dessous. Le titre porté a un halo doré ; les autres sont grisés et verrouillés, sans texte de
+ * condition. Fenêtre modale : le focus y reste, Échap la ferme.
  */
 export function TitlesDialog({
   avatar,
   grade,
   best,
-  next,
   onClose,
 }: {
   readonly avatar: AvatarConfig;
   readonly grade: Grade;
   /** Meilleur titre de classe gagné (null : Débutant). */
   readonly best: BossMedal | null;
-  readonly next: BossMedal | null;
   readonly onClose: () => void;
 }) {
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -75,9 +73,6 @@ export function TitlesDialog({
                   {!won && <span className="sr-only"> (verrouillé)</span>}
                   {current && <span className="sr-only"> (titre porté)</span>}
                 </span>
-                {tier && tier === next && (
-                  <small className="max-w-[16ch] text-sm font-bold text-[#d8ccff]">{titleCondition(tier)}</small>
-                )}
               </li>
             );
           })}

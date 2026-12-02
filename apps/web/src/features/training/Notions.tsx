@@ -11,7 +11,7 @@ import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
 import { masteryOf } from '../../shared/lib/progress.ts';
 import { skillPath } from './path.ts';
-import { earnedTier, tierProgress } from './mastery.ts';
+import { earnedTier } from './mastery.ts';
 import { ChestReward, PathStep, useCollect } from './MasteryViews.tsx';
 
 /** Entraînement : le chemin des notions d'un chapitre, jusqu'à son coffre. */
@@ -89,7 +89,6 @@ function ChapterRewards({
         target={chapter.id}
         next={next}
         name={(tier) => MEDAL_CHESTS[tier]}
-        progress={tierProgress}
         allDone="Tous les coffres du chapitre sont à toi !"
         iconSize={64}
         onCollect={collect}

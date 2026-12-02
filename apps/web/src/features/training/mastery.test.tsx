@@ -42,7 +42,7 @@ describe('chemin d’un chapitre', () => {
     const [first] = calcul.skills;
     renderApp(CHAPTER, { skills: [best(first!.id, 5)], rewards: [bronze] });
     const path = await screen.findByRole('list', { name: 'Chemin des notions' });
-    expect(await within(path).findByText(`1/${calcul.skills.length} en argent`)).toBeInTheDocument();
+    await within(path).findByText('Coffre d’argent');
     const steps = within(path).getAllByRole('listitem');
     // Plus de tuile « Médaille du chapitre » : les notions, puis le coffre.
     expect(steps).toHaveLength(calcul.skills.length + 1);
@@ -50,6 +50,8 @@ describe('chemin d’un chapitre', () => {
     expect(within(steps.at(-1)!).getByTestId('chest-reward')).toHaveAttribute('data-state', 'locked');
     expect(path).not.toHaveTextContent('Médaille du chapitre');
     expect(medalsIn(steps.at(-1)!)).toEqual([]);
+    // Récompense verrouillée : image et nom seuls, sans texte de déblocage.
+    expect(path).not.toHaveTextContent(/\d+\/\d+ en (bronze|argent|or|diamant)/);
     expect(cupsIn(document.body)).toEqual([]);
     expect(document.body.textContent).not.toMatch(BANNED);
   });
@@ -57,8 +59,7 @@ describe('chemin d’un chapitre', () => {
   it('notion sans médaille : un creux enfoncé de la forme de la médaille', async () => {
     renderApp(CHAPTER);
     const path = await screen.findByRole('list', { name: 'Chemin des notions' });
-    expect(await within(path).findByText(`0/${calcul.skills.length} en bronze`)).toBeInTheDocument();
-    expect(path).toHaveTextContent('Coffre de bronze');
+    expect(await within(path).findByText('Coffre de bronze')).toBeInTheDocument();
     const medals = medalsIn(path);
     expect(medals).toHaveLength(calcul.skills.length);
     expect(medals.every((m) => m === 'aucune')).toBe(true);
@@ -103,7 +104,7 @@ describe('chemin d’une matière', () => {
     renderApp('/jouer/entrainement/maths', { rewards: [bronze] });
     const path = await screen.findByRole('list', { name: 'Chemin des chapitres' });
     expect(await within(path).findByText(/Médaille de bronze/)).toBeInTheDocument();
-    expect(path).toHaveTextContent(`Chapitres : 1/${chapters.length} en bronze`);
+    expect(path).not.toHaveTextContent('Chapitres :');
     const steps = within(path).getAllByRole('listitem');
     expect(steps.at(-2)).toHaveTextContent('Grand coffre de bronze');
     expect(steps.at(-1)).toHaveTextContent('Espoir en Maths · 5e');
@@ -150,7 +151,6 @@ describe('chemin d’une matière', () => {
 describe('chemin des matières', () => {
   const rewards: MasteryReward[] = [{ kind: 'matiere', target: 'maths:5e', tier: 'argent' }];
   const chapters5e = (subject: string) => chaptersOf(subject, '5e');
-  const withContent = SUBJECTS.filter((s) => s.available && chaptersOf(s.id, '5e').length > 0);
 
   it('chaque matière avec sa relique colorée par les éclats, puis le méga coffre et le titre de la classe', async () => {
     renderApp('/jouer/entrainement', {
@@ -174,11 +174,11 @@ describe('chemin des matières', () => {
     const steps = within(path).getAllByRole('listitem');
     expect(steps).toHaveLength(SUBJECTS.length + 2);
     expect(steps.at(-2)).toHaveTextContent('Méga coffre de bronze');
-    expect(steps.at(-2)).toHaveTextContent(`Matières : 1/${withContent.length} en bronze`);
+    expect(steps.at(-2)).not.toHaveTextContent('Matières :');
     // Tuile du titre : le prochain contour à gagner, sans emblème.
     const tile = steps.at(-1)!;
     expect(tile).toHaveTextContent('Prochain titre : Coach de 5e');
-    expect(tile).toHaveTextContent(`Toutes les matières en bronze · 1/${withContent.length}`);
+    expect(tile).not.toHaveTextContent('Toutes les matières');
     expect(tile.querySelector('img[data-frame="bronze"]')?.getAttribute('src')).toContain('frames/bronze.webp');
   });
 
@@ -208,10 +208,10 @@ describe('chemin des matières', () => {
     expect(items[1]).not.toHaveTextContent('de 5e');
     expect(items[1]).toHaveAttribute('aria-current', 'true');
     expect(items[0]).not.toHaveAttribute('aria-current');
-    // Non gagnés : verrouillés ; la condition n'est donnée que pour le prochain.
+    // Non gagnés : verrouillés, sans texte de condition.
     expect(items[2]).toHaveTextContent('Champion (verrouillé)');
     expect(items[3]).toHaveTextContent('Maître (verrouillé)');
-    expect(items[2]).toHaveTextContent('Toutes les matières en argent');
+    expect(dialog).not.toHaveTextContent('Toutes les matières');
     expect(items[3]).not.toHaveTextContent('Toutes les matières');
     expect(items[0]).not.toHaveTextContent('Toutes les matières');
     expect(dialog).not.toHaveTextContent(/ton titre/i);

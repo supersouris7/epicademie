@@ -181,7 +181,7 @@ test('Entraînement : coffres gagnés à récupérer au toucher, puis chemin de 
   await expect(page).toHaveURL(/m5-calcul$/);
   await expect(notions.getByTestId('chest-reward')).toHaveAttribute('data-state', 'locked');
   await expect(notions).toContainText('Coffre d’or');
-  await expect(notions).toContainText('en or');
+  await expect(notions).not.toContainText(/\d+\/\d+ en or/);
   await expect(page.getByText(/À gagner|médaille visée|prochaine médaille/i)).toHaveCount(0);
   await shoot(page, 'chapitre-recupere', testInfo);
 
