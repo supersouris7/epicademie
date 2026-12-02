@@ -90,7 +90,7 @@ test('Parcours clés utilisables en moins de 300 ms avec 50 ms de latence', asyn
   await home();
 
   times.boss = await tap(page, () => button(/Mode Histoire/, false).click(), [['h1', 'Mode Histoire']]);
-  // L'Empereur du Savoir se présente une fois par jour : des appuis le passent.
+  // L'Empereur du Savoir se présente la première fois seulement : des appuis le passent.
   const emperor = page.getByRole('dialog', { name: 'L’Empereur du Savoir' });
   await expect(async () => {
     if (await emperor.count()) await emperor.click({ timeout: 500 });

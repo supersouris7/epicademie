@@ -20,7 +20,9 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   // Les matières en parcours : au bout, l'Empereur du Savoir, verrouillé.
   const matieres = page.getByRole('list', { name: 'Chemin des matières' });
   await expect(
-    matieres.getByRole('group', { name: /^L’Empereur du Savoir : verrouillé, 0 relique sur \d+$/ }),
+    matieres.getByRole('button', {
+      name: /^L’Empereur du Savoir : verrouillé, 0 relique sur \d+\. Revoir sa présentation$/,
+    }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   // Gros plan du boss de la matière qui provoque, puis choix du chapitre.

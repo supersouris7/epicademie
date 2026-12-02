@@ -50,10 +50,12 @@ export function RewardStep({
   icon,
   title,
   detail,
+  trailing,
 }: {
   readonly icon: ReactNode;
   readonly title: string;
   readonly detail?: string;
+  readonly trailing?: ReactNode;
 }) {
   return (
     <div className="cartoon bg-surface-2 flex items-center gap-3 p-4">
@@ -62,6 +64,7 @@ export function RewardStep({
         <span className="font-display text-xl tracking-wide">{title}</span>
         {detail && <span className="text-muted font-bold">{detail}</span>}
       </p>
+      {trailing}
     </div>
   );
 }

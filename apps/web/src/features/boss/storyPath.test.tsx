@@ -37,11 +37,10 @@ describe('Mode Histoire : choix de la matière en parcours', () => {
     renderApp('/jouer/boss', { setup: won([...bossIds('maths'), ...bossIds('anglais'), bossIds('histoire')[0]!]) });
     const path = await screen.findByRole('list', { name: 'Chemin des matières' });
     expect(path.tagName).toBe('OL');
-    const emperor = await within(path).findByRole('group', {
-      name: `L’Empereur du Savoir : verrouillé, 2 reliques sur ${withRelic.length}`,
+    const emperor = await within(path).findByRole('button', {
+      name: `L’Empereur du Savoir : verrouillé, 2 reliques sur ${withRelic.length}. Revoir sa présentation`,
     });
     expect(emperor).toHaveTextContent(`Verrouillé · Reliques reconstituées : 2/${withRelic.length}`);
-    expect(within(emperor).queryByRole('button')).toBeNull();
     const steps = within(path).getAllByRole('listitem');
     expect(steps).toHaveLength(SUBJECTS.length + 1);
     expect(steps.at(-1)).toContainElement(emperor);
@@ -56,12 +55,32 @@ describe('Mode Histoire : choix de la matière en parcours', () => {
     markEmperorSeen(makeProfile().id);
     const { user } = renderApp('/jouer/boss');
     expect(
-      await screen.findByRole('group', {
-        name: `L’Empereur du Savoir : verrouillé, 0 relique sur ${withRelic.length}`,
+      await screen.findByRole('button', {
+        name: `L’Empereur du Savoir : verrouillé, 0 relique sur ${withRelic.length}. Revoir sa présentation`,
       }),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Maths' }));
     expect(await screen.findByRole('list', { name: 'Chemin des boss' })).toBeInTheDocument();
+  });
+});
+
+describe('Mode Histoire : présentation de l’Empereur', () => {
+  const tileName = /^L’Empereur du Savoir : verrouillé/;
+
+  it('première ouverture : jouée', async () => {
+    localStorage.clear();
+    renderApp('/jouer/boss');
+    expect(await screen.findByRole('dialog', { name: 'L’Empereur du Savoir' })).toBeInTheDocument();
+  });
+
+  it('déjà vue : pas d’animation ; toucher la tuile la rejoue', async () => {
+    localStorage.clear();
+    markEmperorSeen(makeProfile().id);
+    const { user } = renderApp('/jouer/boss');
+    const tile = await screen.findByRole('button', { name: tileName });
+    expect(screen.queryByRole('dialog', { name: 'L’Empereur du Savoir' })).toBeNull();
+    await user.click(tile);
+    expect(await screen.findByRole('dialog', { name: 'L’Empereur du Savoir' })).toBeInTheDocument();
   });
 });
 
