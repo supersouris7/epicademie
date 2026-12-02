@@ -1,4 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { BOSS_MEDALS, type AvatarConfig, type BossMedal, type Grade } from '@epicademie/shared';
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
 import { LockBadge } from '../../shared/ui/game/LockBadge.tsx';
@@ -6,9 +7,10 @@ import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { classTitleName } from './mastery.ts';
 
 /**
- * « Mes titres » : les cinq contours (Débutant, puis un par palier) avec mon avatar dedans et le nom
- * seul dessous. Le titre porté a un halo doré ; les autres sont grisés et verrouillés, sans texte de
- * condition. Fenêtre modale : le focus y reste, Échap la ferme.
+ * « Mes titres » en écran plein (demande client du 02/12) : le titre porté en grand, avatar dans son contour au
+ * milieu de rayons dorés qui tournent, son nom qui scintille ; dessous, l'échelle des cinq contours (Débutant, puis
+ * un par palier) qui apparaissent l'un après l'autre, les suivants grisés et verrouillés, sans texte de condition.
+ * Le focus reste sur « Fermer », Échap ferme. « Réduire les animations » : tout est posé d'emblée, sans mouvement.
  */
 export function TitlesDialog({
   avatar,
@@ -22,65 +24,104 @@ export function TitlesDialog({
   readonly best: BossMedal | null;
   readonly onClose: () => void;
 }) {
+  const reduce = useReducedMotion();
   const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => closeButton.current?.focus(), []);
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Escape') onClose();
-    // Un seul élément activable : le focus ne sort pas de la fenêtre.
+    // Un seul élément activable : le focus ne sort pas de l'écran.
     if (e.key === 'Tab') {
       e.preventDefault();
       closeButton.current?.focus();
     }
   };
   const bestRank = best ? BOSS_MEDALS.indexOf(best) : -1;
+  const nameOf = (tier: BossMedal | null) => (tier ? classTitleName(tier, grade) : 'Débutant');
   return (
-    <div
-      role="presentation"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="mes-titres"
       onKeyDown={onKeyDown}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 overflow-x-hidden overflow-y-auto bg-[radial-gradient(circle_at_50%_38%,#4a2590_0%,#1c0e3a_58%,#08040f_100%)] px-4 py-6 text-center text-white"
+      initial={reduce ? false : { opacity: 0, scale: 1.06 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.3, ease: 'easeOut' }}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="mes-titres"
-        className="flex max-h-[90vh] w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-[28px] border-4 border-[#120a2e] p-5 text-white shadow-[0_8px_0_#120a2e,0_0_60px_rgba(124,77,255,0.45)]"
-        style={{ background: 'radial-gradient(ellipse 120% 70% at 50% 0%, #7c4dff 0%, #4d24b8 55%, #3a1b93 100%)' }}
-      >
-        <h2 id="mes-titres" className="font-display text-toon text-center text-3xl tracking-wide">
-          Mes titres
-        </h2>
-        <ul className="grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] justify-items-center gap-x-2 gap-y-4">
-          {[null, ...BOSS_MEDALS].map((tier, i) => {
-            const won = i - 1 <= bestRank;
-            const current = i - 1 === bestRank;
-            return (
-              <li
-                key={tier ?? 'base'}
-                data-frame={tier ?? 'base'}
-                aria-current={current ? 'true' : undefined}
-                className="flex flex-col items-center gap-1 text-center"
-              >
-                <span
-                  className={`relative flex ${won ? '' : 'brightness-60 grayscale'}`}
-                  style={current ? { filter: 'drop-shadow(0 0 14px rgba(255, 210, 63, 0.85))' } : undefined}
-                >
-                  <CharacterAvatar avatar={avatar} frame={tier ?? 'base'} size={120} />
-                  {!won && <LockBadge />}
-                </span>
-                <span className={`font-display text-lg tracking-wide ${won ? 'text-toon' : 'text-[#d8ccff]'}`}>
-                  {tier ? classTitleName(tier, grade) : 'Débutant'}
-                  {!won && <span className="sr-only"> (verrouillé)</span>}
-                  {current && <span className="sr-only"> (titre porté)</span>}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        <GameButton ref={closeButton} variant="primary" className="self-center" onClick={onClose}>
-          Fermer
-        </GameButton>
+      <h2 id="mes-titres" className="font-display text-toon text-3xl tracking-wide sm:text-4xl">
+        Mes titres
+      </h2>
+
+      {/* Le titre porté, en grand, dans la lumière. */}
+      <div className="relative flex flex-col items-center">
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute top-[42%] left-1/2 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2"
+          style={{
+            background: 'repeating-conic-gradient(from 0deg, rgba(255,210,63,0.32) 0deg 9deg, transparent 9deg 22deg)',
+            maskImage: 'radial-gradient(circle, black 16%, transparent 60%)',
+          }}
+          animate={reduce ? undefined : { rotate: 360 }}
+          transition={{ duration: 26, repeat: Infinity, ease: 'linear' }}
+        />
+        <motion.span
+          className="relative flex"
+          style={{ filter: 'drop-shadow(0 0 22px rgba(255, 210, 63, 0.75))' }}
+          initial={reduce ? false : { scale: 0.4, rotate: -8, opacity: 0 }}
+          animate={{ scale: 1, rotate: 0, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }}
+        >
+          <CharacterAvatar avatar={avatar} frame={best ?? 'base'} size={190} />
+        </motion.span>
+        <motion.p
+          className="font-display relative mt-2 text-3xl tracking-wide sm:text-4xl"
+          initial={reduce ? false : { y: 12, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.35, duration: 0.3 }}
+        >
+          <span className="chest-twinkle">{nameOf(best)}</span>
+        </motion.p>
       </div>
-    </div>
+
+      {/* L'échelle des titres : apparition l'un après l'autre. */}
+      <ul className="flex max-w-3xl flex-wrap items-start justify-center gap-x-3 gap-y-3">
+        {[null, ...BOSS_MEDALS].map((tier, i) => {
+          const won = i - 1 <= bestRank;
+          const current = i - 1 === bestRank;
+          return (
+            <motion.li
+              key={tier ?? 'base'}
+              data-frame={tier ?? 'base'}
+              aria-current={current ? 'true' : undefined}
+              className="flex w-[4.75rem] flex-col items-center gap-1 sm:w-24"
+              initial={reduce ? false : { y: 24, opacity: 0, scale: 0.7 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              transition={{ delay: 0.5 + 0.09 * i, type: 'spring', stiffness: 320, damping: 18 }}
+            >
+              <span
+                className={`relative flex ${won ? '' : 'brightness-60 grayscale'}`}
+                style={current ? { filter: 'drop-shadow(0 0 10px rgba(255, 210, 63, 0.95))' } : undefined}
+              >
+                <CharacterAvatar avatar={avatar} frame={tier ?? 'base'} size={76} />
+                {!won && <LockBadge />}
+              </span>
+              <span
+                className={`font-display text-sm leading-tight tracking-wide sm:text-base ${
+                  current ? 'text-[var(--gold)]' : won ? 'text-toon' : 'text-[#d8ccff]'
+                }`}
+              >
+                {nameOf(tier)}
+                {!won && <span className="sr-only"> (verrouillé)</span>}
+                {current && <span className="sr-only"> (titre porté)</span>}
+              </span>
+            </motion.li>
+          );
+        })}
+      </ul>
+
+      <GameButton ref={closeButton} variant="primary" onClick={onClose}>
+        Fermer
+      </GameButton>
+    </motion.div>
   );
 }
