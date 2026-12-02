@@ -37,8 +37,7 @@ export function PathList({ label, children }: { readonly label: string; readonly
 }
 
 /**
- * Tuile d'un menu. `reward` ou `last` : récompense du bout, dans l'encadré doré des récompenses (après le titre
- * « Récompenses »). Téléphone : pleine largeur ; tablette : les récompenses côte à côte (une seule : pleine
+ * Tuile d'un menu. `reward` ou `last` : élément du bout (récompense, boss final), après le titre de sa section. Téléphone : pleine largeur ; tablette : les récompenses côte à côte (une seule : pleine
  * largeur). (`done` est gardé pour les appelants ; il n'a plus d'effet visuel depuis la suppression des traits.)
  */
 export function PathStep({
@@ -55,27 +54,30 @@ export function PathStep({
   return (
     <motion.li
       variants={STEP}
-      className={
-        prize
-          ? `reward-step col-span-full flex flex-col rounded-[1.35rem] border-[3px] border-[var(--gold)] bg-[linear-gradient(180deg,rgba(255,210,63,0.22),rgba(255,210,63,0.06))] p-1.5 shadow-[0_0_22px_rgba(255,210,63,0.25)] ${
-              reward ? 'md:col-span-1 md:col-start-1' : 'md:[.reward-step+&]:col-span-1'
-            }`
-          : 'flex flex-col'
-      }
+      className={`flex flex-col ${prize ? `col-span-full ${reward ? 'md:col-span-1 md:col-start-1' : 'md:[.reward-step+&]:col-span-1'} reward-step` : ''}`}
     >
       {children}
     </motion.li>
   );
 }
 
-/** Titre de l'encadré des récompenses, en bas d'un menu : une ligne dorée et « Récompenses ». */
-export function RewardsHeading() {
+/**
+ * Titre de la section du bout d'un menu, entre deux lignes dorées : « Récompenses » (trophée) par défaut ; le Mode
+ * Histoire y met « Boss final » (le boss n'est pas une récompense).
+ */
+export function RewardsHeading({
+  label = 'Récompenses',
+  icon = 'rewards-collectibles-trophy',
+}: {
+  readonly label?: string;
+  readonly icon?: string;
+}) {
   return (
     <motion.li variants={STEP} aria-hidden className="col-span-full mt-3 flex items-center gap-3">
       <span className="h-0.5 flex-1 rounded-full bg-[var(--gold)]/50" />
       <span className="font-display text-toon flex items-center gap-2 text-xl tracking-wide text-[var(--gold)]">
-        <GameIcon id="rewards-collectibles-trophy" size={30} />
-        Récompenses
+        <GameIcon id={icon} size={30} />
+        {label}
       </span>
       <span className="h-0.5 flex-1 rounded-full bg-[var(--gold)]/50" />
     </motion.li>

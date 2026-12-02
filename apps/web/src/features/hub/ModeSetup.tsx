@@ -235,7 +235,7 @@ function StoryPath({
           </PathStep>
         );
       })}
-      <RewardsHeading />
+      <RewardsHeading label="Boss final" icon="icons-modes-boss" />
       <PathStep last>
         <button
           type="button"
