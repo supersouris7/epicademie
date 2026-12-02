@@ -53,7 +53,7 @@ export function DefiSubjects({
         </div>
       </header>
 
-      <ul aria-label="Matières" className="flex flex-col gap-4">
+      <ul aria-label="Matières" className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
         {rows.map((s, i) => {
           const lock = lockOf(s.id);
           const label = subjectLabel(s.id, grade);
@@ -71,7 +71,7 @@ export function DefiSubjects({
                 onClick={() => onPick(s.id, label, true)}
                 aria-label={lock ? `${label} : ${lockLabel(lock.medals)}` : label}
                 aria-describedby={lock ? undefined : `record-${s.id}`}
-                className="cartoon bevel cartoon-press gloss relative flex w-full items-center gap-3 p-3 text-left hover:brightness-110"
+                className="cartoon bevel cartoon-press gloss relative flex h-full w-full items-center gap-3 p-3 text-left hover:brightness-110"
                 style={{ backgroundColor: `var(--subject-${s.color})` }}
               >
                 <span aria-hidden className="relative flex shrink-0">
