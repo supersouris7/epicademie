@@ -1,15 +1,14 @@
 import { api } from '@epicademie/shared';
-import { motion } from 'motion/react';
+import { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useNavigate } from 'react-router';
 import { levelFromXp } from '@epicademie/engine';
 import { useProfiles } from './api.ts';
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
-import { CharacterCard } from '../../shared/ui/game/CharacterCard.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
+import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { assetSrc } from '../../design/assets.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
-import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
-import { QuestyPose } from '../../shared/ui/mascot/QuestyPose.tsx';
 import { useSession } from '../../shared/lib/session.ts';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { request } from '../../shared/api/client.ts';
@@ -32,7 +31,8 @@ export function ProfilePicker() {
     if (me?.parent) prefetchParentData(qc, profiles?.map((p) => p.id) ?? []);
   };
 
-  const keyArt = assetSrc('branding-key-art');
+  const reduce = useReducedMotion();
+  const [editing, setEditing] = useState(false);
   const [toast, showToast] = useToast(3500);
   // Profils déjà ouverts sur un autre appareil : on ne peut pas les choisir ici.
   const { data: presence } = useQuery({
@@ -51,20 +51,22 @@ export function ProfilePicker() {
     selectProfile(id);
     void navigate('/hub');
   };
+  const edit = (id: string) => void navigate(`/profils/${id}/modifier`, { state: { from: '/' } });
 
   return (
     <PageShell>
-      <h1 className="flex justify-center">
-        <img src={assetSrc('branding-logo') ?? ''} alt="Épicadémie" className="w-72 max-w-full sm:w-96" />
+      {/* Écran « Qui joue ? » (refonte du 02/12) : le blason, puis les joueurs, chacun réduit à son avatar dans le
+          contour de son titre ; on touche l'avatar. Pas de cartes ni de boutons de profil. */}
+      <h1 className="flex justify-center pt-4">
+        <motion.img
+          src={assetSrc('branding-logo') ?? ''}
+          alt="Épicadémie"
+          className="w-80 max-w-full drop-shadow-[0_8px_28px_rgba(124,77,255,0.55)] sm:w-[26rem]"
+          animate={reduce ? undefined : { y: [0, -6, 0] }}
+          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+        />
       </h1>
-      {keyArt && <img src={keyArt} alt="" aria-hidden className="cartoon w-full object-cover" decoding="async" />}
-
-      <div className="flex items-center gap-4">
-        <motion.div animate={{ rotate: [0, -6, 6, 0] }} transition={{ repeat: Infinity, duration: 3, repeatDelay: 2 }}>
-          <QuestyPose pose="salut" mood="wink" size={120} />
-        </motion.div>
-        <SpeechBubble>{refused ?? 'Salut ! Qui part à l’aventure ?'}</SpeechBubble>
-      </div>
+      <p className="font-display text-toon text-center text-3xl tracking-wide sm:text-4xl">{refused ?? 'Qui joue ?'}</p>
 
       {isPending && <BlockSkeleton />}
       {isError && (
@@ -76,60 +78,88 @@ export function ProfilePicker() {
         </div>
       )}
 
-      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5">
-        {profiles?.map((p, i) => (
-          <li key={p.id} className="flex flex-col gap-3" {...onIntent(() => prefetchPlayerData(qc, p.id))}>
-            <CharacterCard
-              index={i}
-              name={p.name}
-              caption={busy.has(p.id) ? 'Ouvert ailleurs' : `Niveau ${levelFromXp(p.xp).level}`}
-              portrait={
-                // Le contour (meilleur titre de classe) prend toute la largeur de la carte.
-                <span className="-mx-2.5 flex w-[calc(100%+1.25rem)] justify-center">
-                  <CharacterAvatar avatar={p.avatar} frame={p.classTier ?? 'base'} size={150} />
+      <ul className="flex flex-wrap items-start justify-center gap-x-6 gap-y-5 sm:gap-x-10">
+        {profiles?.map((p, i) => {
+          const level = levelFromXp(p.xp).level;
+          const caption = busy.has(p.id) ? 'Ouvert ailleurs' : `Niveau ${level}`;
+          return (
+            <motion.li
+              key={p.id}
+              className="relative w-32 sm:w-40"
+              initial={reduce ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.05 * i, duration: 0.35, ease: 'easeOut' }}
+              {...onIntent(() => prefetchPlayerData(qc, p.id))}
+            >
+              <button
+                type="button"
+                onClick={() => (editing ? edit(p.id) : choose(p.id))}
+                aria-label={editing ? `Modifier le profil de ${p.name}` : `${p.name}, ${caption}`}
+                className="group flex w-full flex-col items-center gap-1 rounded-3xl p-1 outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]"
+              >
+                <span className="relative flex w-full justify-center transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
+                  <CharacterAvatar avatar={p.avatar} frame={p.classTier ?? 'base'} size={160} />
+                  {editing && (
+                    <span
+                      aria-hidden
+                      className="bg-accent border-outline absolute right-1 bottom-2 grid h-11 w-11 place-items-center rounded-full border-[3px]"
+                    >
+                      <GameIcon id="icons-navigation-edit" size={26} />
+                    </span>
+                  )}
                 </span>
-              }
-              onClick={() => choose(p.id)}
-              centered
-              className="flex-1"
-            />
-            <GameButton
-              variant="surface"
-              size="sm"
-              onClick={() => void navigate(`/profils/${p.id}/modifier`, { state: { from: '/' } })}
-              aria-label={`Modifier le profil de ${p.name}`}
-              className="w-full"
-            >
-              Modifier
-            </GameButton>
-          </li>
-        ))}
+                <span className="font-display text-toon text-xl leading-tight tracking-wide break-words">{p.name}</span>
+                <span className={`text-sm font-bold ${busy.has(p.id) ? 'text-[var(--gold)]' : 'text-muted'}`}>
+                  {caption}
+                </span>
+              </button>
+            </motion.li>
+          );
+        })}
         {!autonomous && (
-          <li>
-            <GameButton
-              variant="primary"
-              icon="icons-navigation-plus"
+          <li className="w-32 sm:w-40">
+            <button
+              type="button"
               onClick={() => void navigate('/profils/nouveau')}
-              className="h-full min-h-32 w-full flex-col"
+              className="group flex w-full flex-col items-center gap-1 rounded-3xl p-1 outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]"
             >
-              Nouveau joueur
-            </GameButton>
+              <span className="my-[7%] grid aspect-square w-[62%] place-items-center rounded-full border-4 border-dashed border-white/35 transition group-hover:scale-105 group-hover:border-white/70 group-active:scale-95">
+                <GameIcon id="icons-navigation-plus" size={44} />
+              </span>
+              <span className="font-display text-toon text-lg leading-tight tracking-wide">Nouveau joueur</span>
+            </button>
           </li>
         )}
       </ul>
-      {autonomous ? (
-        <StudentSpace />
-      ) : (
-        <GameButton
-          variant="surface"
-          icon="icons-navigation-team"
-          onClick={() => void navigate('/parent')}
-          {...onIntent(prepareParent)}
-        >
-          Espace parent
-        </GameButton>
-      )}
-      <SignOutButton discreet />
+
+      {/* Actions secondaires, discrètes : modifier les profils, Espace parent (ou espace élève), déconnexion. */}
+      <div className="mt-auto flex flex-col items-center gap-3 pt-4">
+        {(profiles?.length ?? 0) > 0 && (
+          <button
+            type="button"
+            onClick={() => setEditing((e) => !e)}
+            aria-pressed={editing}
+            className="font-display text-muted flex items-center gap-2 text-lg underline-offset-4 hover:text-white hover:underline"
+          >
+            <GameIcon id="icons-navigation-edit" size={22} />
+            {editing ? 'Terminé' : 'Modifier les profils'}
+          </button>
+        )}
+        {autonomous ? (
+          <StudentSpace />
+        ) : (
+          <GameButton
+            variant="surface"
+            size="sm"
+            icon="icons-navigation-team"
+            onClick={() => void navigate('/parent')}
+            {...onIntent(prepareParent)}
+          >
+            Espace parent
+          </GameButton>
+        )}
+        <SignOutButton discreet />
+      </div>
       {toast}
     </PageShell>
   );

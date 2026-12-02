@@ -48,8 +48,9 @@ test('héros : choisi à la création du profil, changé dans « Modifier », ab
   await select.getByRole('button', { name: 'Choisir' }).click();
   await expect(page).toHaveURL(/\/hub$/);
 
-  // Choix du joueur : « Modifier » à côté du profil.
+  // Choix du joueur : « Modifier les profils », puis on touche l'avatar.
   await page.getByRole('button', { name: 'Changer de joueur' }).click();
+  await page.getByRole('button', { name: 'Modifier les profils' }).click();
   const modify = page.getByRole('button', { name: `Modifier le profil de ${name}` });
   expect((await modify.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await shot('2-choix-du-joueur');
