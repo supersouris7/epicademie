@@ -25,6 +25,7 @@ import { useProfile, useProfiles } from '../features/profiles/index.ts';
 import { DuelInvitations } from '../features/duel/index.ts';
 import { Notifications, RealtimeLink } from '../features/realtime/index.ts';
 import { Term } from '../shared/question/Term.tsx';
+import { ScrollToTop } from './ScrollToTop.tsx';
 import { NoDefinitions } from '../shared/question/TermLocked.tsx';
 import { TermContext } from '../shared/question/termContext.ts';
 import { DebugFlag } from '../shared/question/DebugFlag.tsx';
@@ -183,6 +184,7 @@ export function GameApp() {
   return (
     <TermContext.Provider value={Term}>
       <ParentGateProvider>
+        <ScrollToTop />
         <Routes>
           {/* Pages publiques : compte familial et informations. */}
           {/* Plateforme de test : ces parcours mènent directement à « Se connecter ». */}
