@@ -188,11 +188,11 @@ test('Entraînement : coffres gagnés à récupérer au toucher, puis chemin de 
   await page.goto('/jouer/entrainement/maths?classe=5e');
   const chapters = page.getByRole('list', { name: 'Chemin des chapitres' });
   await expect(chapters).toContainText('Médaille d’argent');
-  await expect(chapters).toContainText('Grand coffre de bronze');
+  await expect(chapters).toContainText('2 coffres de bronze');
   await expect(chapters).not.toContainText('Trophée de la matière');
   await expectMedal(chapters.getByRole('button', { name: /Calcul mental/ }).locator('img'), 'argent');
   await expect(chapters.getByTestId('medal-hollow').first()).toBeVisible();
-  // La coupe du titre de la matière, après le grand coffre (grisée tant qu'il n'est pas gagné).
+  // La coupe du titre de la matière, après les coffres (grisée tant qu'il n'est pas gagné).
   await expect(page.locator(CUPS)).toHaveCount(1);
   await expect(chapters.getByTestId('title-reward')).toHaveAttribute('data-state', 'locked');
   await expect(chapters.getByRole('listitem').last().locator(CUPS)).toHaveAttribute('src', /cups\/bronze\.webp/);
@@ -226,9 +226,7 @@ test('Entraînement : titre de matière à récupérer, écran de fête avec con
   await expect(party).toHaveCount(0);
 });
 
-test('Entraînement : parcours des matières avec reliques, méga coffre et titre de classe', async ({
-  page,
-}, testInfo) => {
+test('Entraînement : parcours des matières avec reliques, 3 coffres et titre de classe', async ({ page }, testInfo) => {
   await signupFamily(page);
   await createProfile(page, `Cla${Date.now() % 10000}`);
   // Paliers fournis ici (leur attribution est testée côté serveur) ; le titre de classe est à récupérer.
@@ -246,7 +244,7 @@ test('Entraînement : parcours des matières avec reliques, méga coffre et titr
   await expect(path.getByRole('button', { name: 'Maths', exact: true })).toHaveAccessibleDescription(
     /Éclats de la relique : 0\//,
   );
-  await expect(path).toContainText('Méga coffre d’argent');
+  await expect(path).toContainText('3 coffres d’argent');
   // Titre de classe à récupérer : tuile « à récupérer » puis fête ; ensuite seulement le prochain titre.
   const toCollect = path.getByTestId('title-reward');
   await expect(toCollect).toHaveAttribute('data-state', 'ready');
@@ -388,7 +386,8 @@ async function expectHomeLayout(page: Page): Promise<void> {
   const play = page.getByRole('list', { name: 'Jouer' });
   const main = (await page.getByRole('main').boundingBox())!;
   const modes = page.locator('ul[aria-label="Jouer"] button, section[aria-labelledby^="groupe-"] button');
-  await expect(modes).toHaveCount(6);
+  await expect(modes).toHaveCount(7);
+  await expect(page.getByRole('button', { name: 'Quiz TV, à venir' })).toHaveAttribute('aria-disabled', 'true');
   // Les boîtes sont lues une fois les animations d'entrée terminées.
   await expect(async () => {
     // Les deux encadrés empilés (série, puis missions) tiennent la place de l'encadré du jour.
@@ -461,7 +460,10 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, t
   await capture('coffres-a-ouvrir');
 
   await quests.getByRole('button', { name: 'Ouvrir le coffre du jour' }).click();
-  await page.getByRole('button', { name: 'Ouvrir le coffre', exact: true }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Ouvrir le coffre/ })
+    .click();
   await page.getByRole('button', { name: 'Continuer' }).click();
   await page.reload();
   await expect(quests).toContainText('coffre ouvert');
@@ -509,14 +511,17 @@ test('Accueil : série de feu à 0, 3, 4, 5 et 7 jours ; coffre montré d’offi
     if (count >= 5) await captureFrame(fireFrame(page), testInfo, `ma-serie-${count}-jours`);
   }
 
-  const won = { rarity: 'legendaire', medal: 'or', from: 'Ma série', items: { indice: 1 }, coins: 40 };
+  const won = { rarity: 'epique', startRarity: 'epique', from: 'Ma série', items: { indice: 1 }, coins: 40 };
   await page.route('**/api/v1/profiles/*/daily/streak/catch-up', (route) =>
     route.fulfill({
       json: { chests: [{ ...won, diamonds: 0, hero: null }], keys: [{ cycle: real.day, days: 7 }] },
     }),
   );
   await page.reload();
-  await page.getByRole('button', { name: 'Ouvrir le coffre', exact: true }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Ouvrir le coffre/ })
+    .click();
   await page.getByRole('button', { name: 'Continuer' }).click();
   await expect(fireFrame(page)).toContainText('Coffre d’or');
 });
@@ -542,6 +547,7 @@ async function expectStreakBar(page: Page): Promise<void> {
       return {
         inner: root.querySelector('h2')!.getBoundingClientRect().width,
         list: list.getBoundingClientRect().width,
+        rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
         // Diamètre d’une pastille, contour compris (1,625 rem).
         pill: 1.625 * parseFloat(getComputedStyle(document.documentElement).fontSize),
         lines: [...list.parentElement!.querySelectorAll(':scope > span')].map((e) => box(e).y),
@@ -555,7 +561,8 @@ async function expectStreakBar(page: Page): Promise<void> {
         })),
       };
     });
-    expect(Math.abs(boxes.list - boxes.inner)).toBeLessThanOrEqual(1);
+    // La barre s'arrête un peu avant le bord droit (le dernier coffre, plus gros, dépasse de sa pastille).
+    expect(Math.abs(boxes.list + 0.5625 * boxes.rem - boxes.inner)).toBeLessThanOrEqual(1);
     expect(boxes.steps).toHaveLength(7);
     for (const y of [...boxes.lines, ...boxes.steps.map((s) => s.y)]) {
       expect(Math.abs(y - boxes.steps[0]!.y)).toBeLessThanOrEqual(1);
@@ -638,7 +645,10 @@ test('Accueil : ouverture du 4e jour, coffre ouvert puis retour au jeu', async (
   await page.waitForTimeout(2800);
   await capture(page, info, 'ouverture-recompense');
   await opening.click();
-  await page.getByRole('button', { name: 'Ouvrir le coffre', exact: true }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Ouvrir le coffre/ })
+    .click();
   await expect(page.getByText('+20 pièces')).toBeVisible();
   await page.getByRole('button', { name: 'Continuer' }).click();
   await expect(opening).toHaveCount(0);

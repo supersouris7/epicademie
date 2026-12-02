@@ -104,7 +104,7 @@ describe('combat de boss', () => {
     expect(sum).toMatchObject({ won: true, firstWin: true, hearts: 3, xpGained: 130, medal: 'diamant', newBest: true });
     expect(sum).toMatchObject({ damage: 130, criticals: 7, maxCombo: 7 });
     // Diamant : coffre légendaire (le cran au-dessus est déjà le plus haut).
-    expect(sum.chest).toMatchObject({ rarity: 'legendaire', diamonds: 2 });
+    expect(sum.chest).toMatchObject({ startRarity: 'legendaire', rarity: 'legendaire', diamonds: 1 });
     expect((await overview()).records).toMatchObject([
       { chapterId: CHAPTER, wins: 1, bestHearts: 3, bestMedal: 'diamant' },
     ]);
@@ -127,7 +127,8 @@ describe('combat de boss', () => {
     };
     const bronze = await fight(2);
     expect(bronze).toMatchObject({ medal: 'bronze', firstWin: true, newBest: true });
-    expect(bronze.chest).not.toBeNull();
+    // L'API donne la matière de départ (bronze) et la finale : le tirage 0 fait monter jusqu'au diamant.
+    expect(bronze.chest).toMatchObject({ startRarity: 'commun', rarity: 'legendaire', diamonds: 1 });
     const again = await fight(2);
     expect(again).toMatchObject({ medal: 'bronze', newBest: false, chest: null });
     expect(again).toMatchObject({ xpGained: bronze.xpGained, coinsGained: 0 });
@@ -207,7 +208,7 @@ describe('combat de boss', () => {
         payload: { what: 'chest', kind: 'chapitre', target: chapter?.id },
       })
     ).json<{ chests: SessionSummary['chests'] }>();
-    expect(chests.map((c) => c.medal)).toEqual(['bronze', 'argent', 'or', 'diamant']);
+    expect(chests.map((c) => c.startRarity)).toEqual(['commun', 'rare', 'epique', 'legendaire']);
     const indices = chests.reduce((n, c) => n + (c.items.indice ?? 0), 0);
 
     // Pièces des coffres : de quoi acheter un indice.

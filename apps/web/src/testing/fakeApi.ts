@@ -755,7 +755,17 @@ function dailyHandlers(options: FakeApiOptions, today: string): Partial<Record<k
     openDailyChest: () => {
       if (!daily.chest.ready || daily.chest.opened) throw new FakeError(409, 'CONFLICT', 'Coffre du jour fermé');
       daily = { ...daily, chest: { ready: true, opened: true } };
-      return { chest: { rarity: 'rare', items: { indice: 1, soin: 1 }, coins: 20, diamonds: 0, hero: null }, daily };
+      return {
+        chest: {
+          rarity: 'rare',
+          startRarity: 'commun',
+          items: { indice: 1, soin: 1 },
+          coins: 35,
+          diamonds: 0,
+          hero: null,
+        },
+        daily,
+      };
     },
     claimStreakChests: () => ({
       chests: unseen,
@@ -772,7 +782,10 @@ function dailyHandlers(options: FakeApiOptions, today: string): Partial<Record<k
           chests: daily.streak.chests.map((c) => (c.days === days ? { ...c, opened: true } : c)),
         },
       };
-      return { chest: { rarity: 'rare', items: { indice: 1 }, coins: 20, diamonds: 0, hero: null }, daily };
+      return {
+        chest: { rarity: 'rare', startRarity: 'rare', items: { indice: 1 }, coins: 35, diamonds: 0, hero: null },
+        daily,
+      };
     },
     seeStreakChests: () => {
       unseen = [];

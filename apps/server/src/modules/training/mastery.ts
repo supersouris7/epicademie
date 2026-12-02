@@ -1,6 +1,6 @@
 import { CHAPTERS, chaptersOf } from '@epicademie/content';
 import {
-  masteryChest,
+  masteryChests,
   missingRewards,
   tierRank,
   type MasteryChapter,
@@ -92,7 +92,8 @@ export async function awardMastery(tx: Tx, random: Random, player: Player): Prom
   for (const reward of await pending(tx, player)) {
     const owned = await profiles.heroes(player.id);
     const missing = AVAILABLE_HEROES.filter((h) => !owned.includes(h));
-    const rolled = { ...masteryChest(reward.kind, reward.tier, random.float, missing), from: originOf(reward) };
+    const origin = originOf(reward);
+    const rolled = masteryChests(reward.kind, reward.tier, random.float, missing).map((c) => ({ ...c, from: origin }));
     // Inscrit une seule fois : un palier déjà pris ne donne rien.
     if (await masteryRepo(tx).insert(player.id, reward, rolled)) won.push(reward);
   }
@@ -116,16 +117,20 @@ export async function collectMastery(tx: Tx, profileId: string, c: MasteryCollec
   const taken = byTier(await masteryRepo(tx).takeChests(profileId, c.kind, c.target, at));
   const total = { coins: 0, diamonds: 0 };
   const chests: Chest[] = [];
-  for (const { chest: rolled, ...reward } of taken) {
-    // Un héros obtenu entre-temps devient un doublon.
-    const owned = await profilesRepo(tx).heroes(profileId);
-    const checked =
-      rolled.hero && owned.includes(rolled.hero.id) ? { ...rolled, hero: { ...rolled.hero, duplicate: true } } : rolled;
-    const chest = await grantChest(tx, profileId, checked);
-    await masteryRepo(tx).setChest(profileId, reward, chest);
-    total.coins += chest.coins;
-    total.diamonds += chest.diamonds;
-    chests.push(chest);
+  for (const { chests: rolled, ...reward } of taken) {
+    const granted: Chest[] = [];
+    for (const chest of rolled) {
+      // Un héros obtenu entre-temps devient un doublon.
+      const owned = await profilesRepo(tx).heroes(profileId);
+      const checked =
+        chest.hero && owned.includes(chest.hero.id) ? { ...chest, hero: { ...chest.hero, duplicate: true } } : chest;
+      const given = await grantChest(tx, profileId, checked);
+      total.coins += given.coins;
+      total.diamonds += given.diamonds;
+      granted.push(given);
+    }
+    await masteryRepo(tx).setChest(profileId, reward, granted);
+    chests.push(...granted);
   }
   if (total.coins > 0 || total.diamonds > 0) await profilesRepo(tx).credit(profileId, { xp: 0, ...total });
   return { rewards: taken.map(({ kind, target, tier }) => ({ kind, target, tier })), chests };

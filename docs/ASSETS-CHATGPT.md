@@ -1,7 +1,7 @@
 <!-- Fichier généré par apps/web/scripts/assets/plan.ts à partir de apps/web/src/design/assets.ts — ne pas modifier à la main. -->
 # Épicadémie — génération des images avec ChatGPT
 
-301 images finales, produites en 155 demandes.
+302 images finales, produites en 155 demandes.
 
 Chaque lot existe aussi en **fichier séparé et autonome** (message de départ inclus) dans `docs/chatgpt/` :
 c'est ce fichier qu'il faut utiliser dans ChatGPT, un lot par conversation. Ce document-ci regroupe tout pour référence.
@@ -16,7 +16,7 @@ c'est ce fichier qu'il faut utiliser dans ChatGPT, un lot par conversation. Ce d
 | 1 | Marque et fonds de menu | 4 | 1–4 | `docs/chatgpt/lot-01-marque-et-fonds-de-menu.md` |
 | 2 | Kit d’interface : cadres, boutons, tuiles | 23 | 5–14 | `docs/chatgpt/lot-02-kit-d-interface-cadres-boutons-tuiles.md` |
 | 3 | Pictogrammes blancs (boutons) | 27 | 15–17 | `docs/chatgpt/lot-03-pictogrammes-blancs-boutons.md` |
-| 4 | Icônes en couleur | 84 | 18–28 | `docs/chatgpt/lot-04-icones-en-couleur.md` |
+| 4 | Icônes en couleur | 85 | 18–28 | `docs/chatgpt/lot-04-icones-en-couleur.md` |
 | 5 | Questy, la mascotte | 38 | 29–48 | `docs/chatgpt/lot-05-questy-la-mascotte.md` |
 | 6 | Kit combat | 125 | 49–155 | `docs/chatgpt/lot-06-kit-combat.md` |
 
@@ -426,24 +426,25 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 23. Planche « modes » (8 éléments)
+#### 23. Planche « modes » (9 éléments)
 Enregistrer sous `assets-src/originals/sheets/modes.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
-Cases : 1 → `icons/modes/entrainement` · 2 → `icons/modes/boss` · 3 → `icons/modes/chrono` · 4 → `icons/modes/survie` · 5 → `icons/modes/arene` · 6 → `icons/modes/raid` · 7 → `icons/modes/quiz` · 8 → `icons/modes/course`
+Cases : 1 → `icons/modes/entrainement` · 2 → `icons/modes/boss` · 3 → `icons/modes/chrono` · 4 → `icons/modes/evaluation` · 5 → `icons/modes/survie` · 6 → `icons/modes/arene` · 7 → `icons/modes/raid` · 8 → `icons/modes/quiz` · 9 → `icons/modes/course`
 
 ```text
-Image 1024×1024 : planche de 8 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
+Image 1024×1024 : planche de 9 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
 Ordre : de gauche à droite, puis de haut en bas. Chaque élément est centré dans sa case et ne déborde jamais sur une autre ; les cases en trop restent vides.
 Cadrage de chaque élément : objet seul, centré, vu de face, marge de 10 % autour.
 Tous les éléments ont la même épaisseur de contour, la même lumière et la même échelle visuelle.
 
-1. haltère violet et orange
-2. tête de mort cartoon blanche dans un hexagone rouge
-3. chronomètre cyan
-4. cœur rouge protégé par un bouclier
-5. deux blasters jouets croisés
-6. trois casques de héros côte à côte
-7. buzzer rouge de jeu télévisé
-8. drapeau à damier et éclair
+1. haltère violet à bandes cyan
+2. silhouette encapuchonnée aux yeux lumineux (Mode Histoire)
+3. chronomètre orange
+4. presse-papiers violet à coches vertes (Arène d’évaluation)
+5. cœur rouge à pansement
+6. deux épées croisées (Duels)
+7. trois casques de héros côte à côte
+8. buzzer rouge de jeu télévisé
+9. drapeau à damier et éclair
 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```

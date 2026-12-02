@@ -110,8 +110,8 @@ describe('arène', () => {
       chest: { rarity: 'commun', items: {}, coins: 25, diamonds: 0, hero: null },
     });
     expect(await screen.findByText('+20 XP pour avoir joué !')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Ouvrir le coffre' }));
-    expect(screen.getByText('+25 pièces')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Ouvrir le coffre/ }));
+    expect(await screen.findByText('+25 pièces')).toBeInTheDocument();
     serverSays('arena:reward', { arenaId: 'a1', xp: 20, chest: null });
     expect(await screen.findByText(/Coffre du jour déjà ouvert/)).toBeInTheDocument();
     // Plafond quotidien : message positif, ni « +0 XP » ni coffre.

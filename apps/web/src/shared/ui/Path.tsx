@@ -1,27 +1,43 @@
 import type { ReactNode } from 'react';
 import { motion, type Variants } from 'motion/react';
 import { useEntrance } from '../lib/entrance.ts';
+import { GameButton, type GameButtonProps } from './game/GameButton.tsx';
+import { GameIcon } from './game/GameIcon.tsx';
 
-/** Parcours en étapes (Entraînement, Mode Histoire) : une liste ordonnée qui mène à un but, en bas. */
-
-/** Étape d'un chemin (notion, chapitre, matière, récompense) : un trait centré mène à la suivante. */
 /**
- * Apparition : chaque étape (trait compris) arrive en fondu, de haut en bas, l'une après l'autre,
- * sans rebond ; uniquement à la première visite de la page (et jamais avec « réduire les animations »).
+ * Menus en tuiles (Entraînement, Mode Histoire, chapitres, notions) : refonte du 02/12, plus de chemin ni de traits de
+ * liaison. Téléphone : une liste ; tablette : une grille de 2 colonnes (3 sur grand écran). Les récompenses du bout
+ * (coffres, titre, coupe, relique, Empereur) sont regroupées en bas, chacune sur toute la largeur.
  */
-const LIST: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
+
+/**
+ * Apparition : chaque tuile arrive en fondu, l'une après l'autre, sans rebond ; uniquement à la première visite de la
+ * page (et jamais avec « réduire les animations »).
+ */
+const LIST: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.04 } } };
 const STEP: Variants = {
   hidden: { opacity: 0, y: -10 },
   show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: 'easeOut' } },
 };
 
-/** Liste ordonnée d'un parcours. */
-export function PathList({ label, children }: { readonly label: string; readonly children: ReactNode }) {
+/**
+ * Liste des tuiles d'un menu (ordonnée : l'ordre du programme). `wide` : tuiles larges (titre et bouton « Jouer »),
+ * en deux colonnes seulement à partir de l'écran large (`lg`), sinon le texte déborderait sur tablette en portrait.
+ */
+export function PathList({
+  label,
+  wide = false,
+  children,
+}: {
+  readonly label: string;
+  readonly wide?: boolean;
+  readonly children: ReactNode;
+}) {
   const enter = useEntrance();
   return (
     <motion.ol
       aria-label={label}
-      className="flex flex-col gap-4"
+      className={`grid grid-cols-1 gap-3 md:gap-4 ${wide ? 'lg:grid-cols-2' : 'md:grid-cols-2 xl:grid-cols-3'}`}
       variants={LIST}
       initial={enter ? 'hidden' : false}
       animate="show"
@@ -31,17 +47,67 @@ export function PathList({ label, children }: { readonly label: string; readonly
   );
 }
 
-export function PathStep({ last = false, children }: { readonly last?: boolean; readonly children: ReactNode }) {
+/**
+ * Tuile d'un menu. `reward` ou `last` : élément du bout (récompense, boss final), après le titre de sa section. Téléphone : pleine largeur ; tablette : les récompenses côte à côte (une seule : pleine
+ * largeur). (`done` est gardé pour les appelants ; il n'a plus d'effet visuel depuis la suppression des traits.)
+ */
+export function PathStep({
+  last = false,
+  reward = false,
+  children,
+}: {
+  readonly last?: boolean;
+  readonly reward?: boolean;
+  readonly done?: boolean;
+  readonly children: ReactNode;
+}) {
+  const prize = last || reward;
   return (
-    <motion.li variants={STEP} className="relative flex flex-col">
-      {!last && (
-        <span
-          aria-hidden
-          className="bg-outline/60 absolute top-full left-1/2 h-4 w-1.5 -translate-x-1/2 rounded-full"
-        />
-      )}
+    <motion.li
+      variants={STEP}
+      className={`flex flex-col ${prize ? `col-span-full ${reward ? 'md:col-span-1 md:col-start-1' : 'md:[.reward-step+&]:col-span-1'} reward-step` : ''}`}
+    >
       {children}
     </motion.li>
+  );
+}
+
+/**
+ * Titre de la section du bout d'un menu, entre deux lignes dorées : « Récompenses » (trophée) par défaut ; le Mode
+ * Histoire y met « Boss final » (le boss n'est pas une récompense).
+ */
+export function RewardsHeading({
+  label = 'Récompenses',
+  icon = 'rewards-collectibles-trophy',
+}: {
+  readonly label?: string;
+  readonly icon?: string;
+}) {
+  return (
+    <motion.li variants={STEP} aria-hidden className="col-span-full mt-3 flex items-center gap-3">
+      <span className="h-0.5 flex-1 rounded-full bg-[var(--gold)]/50" />
+      <span className="font-display text-toon flex items-center gap-2 text-xl tracking-wide text-[var(--gold)]">
+        <GameIcon id={icon} size={30} />
+        {label}
+      </span>
+      <span className="h-0.5 flex-1 rounded-full bg-[var(--gold)]/50" />
+    </motion.li>
+  );
+}
+
+/**
+ * Bouton de lancement d'une tuile de chemin (combat de boss, Entraînement) : pleine largeur sous la
+ * tuile sur téléphone, à droite sur la même ligne au-delà (tuile en `flex flex-wrap`).
+ */
+export function PathPlayButton({ className = '', ...props }: GameButtonProps) {
+  return (
+    <GameButton
+      variant="danger"
+      size="sm"
+      icon="icons-navigation-play"
+      className={`w-full sm:w-auto ${className}`}
+      {...props}
+    />
   );
 }
 

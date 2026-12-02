@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { chaptersOf, fmt, generate } from '@epicademie/content';
 import {
+  CHEST_RARITIES,
   SUBJECTS,
   type MasteryClaim,
   type MasteryCollect,
@@ -129,17 +130,30 @@ describe('coffres de chapitre', () => {
     await played(others, 6);
     await finish(await perfect());
     const got = await chestsOf('chapitre', 'm5-calcul');
-    expect(got.chests.map((c) => [c.medal, c.rarity, c.from])).toEqual([
-      ['bronze', 'commun', CALCUL.title],
-      ['argent', 'rare', CALCUL.title],
-      ['or', 'epique', CALCUL.title],
-      ['diamant', 'legendaire', CALCUL.title],
+    expect(got.chests.map((c) => [c.startRarity, c.from])).toEqual([
+      ['commun', CALCUL.title],
+      ['rare', CALCUL.title],
+      ['epique', CALCUL.title],
+      ['legendaire', CALCUL.title],
     ]);
+    // La matière finale ne descend jamais sous celle du palier.
+    got.chests.forEach((c, i) => expect(CHEST_RARITIES.indexOf(c.rarity)).toBeGreaterThanOrEqual(i));
     expect(got.rewards.map((r) => r.tier)).toEqual(['bronze', 'argent', 'or', 'diamant']);
     expect((await me()).coins).toBe(coinsIn(got.chests));
     expect(await pendingChests()).toEqual([]);
     expect(await chestsOf('chapitre', 'm5-calcul')).toEqual({ rewards: [], chests: [] });
     expect((await me()).coins).toBe(coinsIn(got.chests));
+  });
+
+  it('un coffre gagné avant l’échelle unique (ancien format) garde sa matière à l’ouverture', async () => {
+    await played(idsOf([CALCUL]), 3);
+    await connect();
+    const legacy = { rarity: 'epique', medal: 'or', grand: true, items: {}, coins: 70, diamonds: 1, hero: null };
+    await t.database.db.update(masteryRewards).set({ chest: legacy }).where(eq(masteryRewards.profileId, profileId));
+    const got = await chestsOf('chapitre', 'm5-calcul');
+    expect(got.chests).toHaveLength(1);
+    expect(got.chests[0]).toMatchObject({ rarity: 'epique', coins: 70, diamonds: 1 });
+    expect(got.chests[0]?.startRarity).toBeUndefined();
   });
 
   it('récupérer une autre cible ou une cible inconnue ne remet rien', async () => {
@@ -170,7 +184,7 @@ describe('coffres de chapitre', () => {
     ).toEqual(['argent', 'bronze', 'diamant', 'or']);
     const got = await Promise.all([chestsOf('chapitre', 'm5-calcul'), chestsOf('chapitre', 'm5-calcul')]);
     const chests = got.flatMap((g) => g.chests);
-    expect(chests.map((c) => c.medal).sort()).toEqual(['argent', 'bronze', 'diamant', 'or']);
+    expect(chests.map((c) => c.startRarity).sort()).toEqual(['commun', 'epique', 'legendaire', 'rare']);
     expect((await me()).coins).toBe(coinsIn(chests));
   });
 });
@@ -185,7 +199,7 @@ describe('rattrapage à la connexion', () => {
     await connect();
     expect(await rewards()).toHaveLength(2);
     const first = await chestsOf('chapitre', 'm5-calcul');
-    expect(first.chests.map((c) => c.medal)).toEqual(['bronze', 'argent']);
+    expect(first.chests.map((c) => c.startRarity)).toEqual(['commun', 'rare']);
     expect((await me()).coins).toBe(coinsIn(first.chests));
     expect(await chestsOf('chapitre', 'm5-calcul')).toEqual({ rewards: [], chests: [] });
     await connect();
@@ -218,15 +232,16 @@ describe('rattrapage à la connexion', () => {
     expect((await pendingChests()).map((r) => r.tier)).toEqual(['bronze']);
   });
 
-  it('tous les chapitres de la classe : grand coffre et titre de matière à récupérer à part', async () => {
+  it('tous les chapitres de la classe : 2 coffres et titre de matière à récupérer à part', async () => {
     await played(idsOf(CHAPTERS), 3);
     await connect();
     const matiere = (await rewards()).find((r) => r.kind === 'matiere');
     expect(matiere).toMatchObject({ target: 'maths:5e', tier: 'bronze', chestPending: true, titlePending: true });
     const chest = await chestsOf('matiere', 'maths:5e');
     expect(chest.rewards).toEqual([{ kind: 'matiere', target: 'maths:5e', tier: 'bronze' }]);
-    expect(chest.chests).toHaveLength(1);
-    expect(chest.chests[0]).toMatchObject({ grand: true, medal: 'bronze', from: 'Maths · 5e' });
+    // Taille = nombre de coffres : 2 pour une matière, chacun parti du bronze.
+    expect(chest.chests).toHaveLength(2);
+    for (const c of chest.chests) expect(c).toMatchObject({ startRarity: 'commun', from: 'Maths · 5e' });
     // Le titre reste à récupérer après le coffre ; il ne remet rien.
     expect((await rewards()).find((r) => r.kind === 'matiere')).toMatchObject({
       chestPending: false,
@@ -253,14 +268,14 @@ describe('paliers de classe', () => {
   const classChapters = SUBJECTS.filter((s) => s.available).flatMap((s) => chaptersOf(s.id, '5e'));
   const ofClass = async () => (await rewards()).filter((r) => r.kind === 'classe');
 
-  it('une matière sans trophée : pas de méga coffre', async () => {
+  it('une matière sans trophée : pas de coffres de classe', async () => {
     await played(idsOf(classChapters.filter((c) => c.subject !== 'anglais')), 3);
     await connect();
     expect((await rewards()).some((r) => r.kind === 'matiere')).toBe(true);
     expect(await ofClass()).toEqual([]);
   });
 
-  it('rattrapage : méga coffre à récupérer une seule fois malgré des demandes simultanées', async () => {
+  it('rattrapage : 3 coffres de classe à récupérer une seule fois malgré des demandes simultanées', async () => {
     await played(idsOf(classChapters), 3);
     await Promise.all([connect(), connect(), connect()]);
     expect(await ofClass()).toEqual([
@@ -273,7 +288,9 @@ describe('paliers de classe', () => {
     const got = results.filter((r) => r.chests.length > 0);
     expect(got).toHaveLength(1);
     expect(got[0]!.rewards).toEqual([{ kind: 'classe', target: '5e', tier: 'bronze' }]);
-    expect(got[0]!.chests[0]).toMatchObject({ mega: true, medal: 'bronze', from: 'Toutes les matières · 5e' });
+    expect(got[0]!.chests).toHaveLength(3);
+    for (const c of got[0]!.chests)
+      expect(c).toMatchObject({ startRarity: 'commun', from: 'Toutes les matières · 5e' });
     expect((await me()).coins).toBe(coinsIn(got[0]!.chests));
     const title = await Promise.all([collect('title', 'classe', '5e'), collect('title', 'classe', '5e')]);
     expect(title.filter((r) => r.rewards.length > 0)).toHaveLength(1);
@@ -281,7 +298,7 @@ describe('paliers de classe', () => {
     expect((await me()).classTier).toBe('bronze');
   });
 
-  it('deux parties finies en même temps : un seul méga coffre', async () => {
+  it('deux parties finies en même temps : un seul palier de classe', async () => {
     await played(
       idsOf(classChapters).filter((id) => id !== 'm5-tables'),
       3,

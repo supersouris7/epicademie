@@ -76,7 +76,9 @@ describe('ouverture du jour', () => {
     expect(shown()).toHaveTextContent('Touche pour récupérer ta récompense');
     tap();
     expect(shown()).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le coffre' }));
+    fireEvent.click(screen.getByRole('button', { name: /Ouvrir le coffre/ }));
+    // Un court tremblement, puis le coffre s'ouvre.
+    await wait(500);
     expect(screen.getByText('+20 pièces')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

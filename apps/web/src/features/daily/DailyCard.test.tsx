@@ -70,8 +70,8 @@ describe('accueil : carte du jour', () => {
     expect(drawn(region)).toBe('~ ~ ~ A . . C');
     await user.click(within(region).getByRole('button', { name: 'Ouvrir le coffre' }));
     const dialog = await screen.findByRole('dialog');
-    await user.click(within(dialog).getByRole('button', { name: 'Ouvrir le coffre' }));
-    expect(await screen.findByText('+20 pièces')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /Ouvrir le coffre/ }));
+    expect(await screen.findByText('+35 pièces')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Continuer' }));
     expect(server.calls.filter((c) => c.path.endsWith('/daily/streak/open'))).toHaveLength(1);
     await waitFor(() => expect(drawn(region)).toBe('~ ~ ~ O . . C'));
@@ -109,7 +109,7 @@ describe('accueil : carte du jour', () => {
   it('les coffres sont dits aux lecteurs d’écran, gagnés ou à gagner', async () => {
     renderApp('/hub', { daily: streakDay(5) });
     const labels = steps(await fire()).map((s) => s.getAttribute('aria-label'));
-    expect(labels[3]).toBe('4 jours : atteint, petit coffre ouvert');
+    expect(labels[3]).toBe('4 jours : atteint, coffre d’argent ouvert');
     expect(labels[6]).toBe('7 jours : pas encore, coffre d’or à gagner');
     expect(labels[0]).toBe('1 jour : atteint');
   });
@@ -117,7 +117,7 @@ describe('accueil : carte du jour', () => {
   it('un coffre gagné pas encore ouvert est dit « à ouvrir »', async () => {
     renderApp('/hub', { daily: makeDaily('2026-12-12', { streak: makeStreak(5, [4]) }) });
     const labels = steps(await fire()).map((s) => s.getAttribute('aria-label'));
-    expect(labels[3]).toBe('4 jours : atteint, petit coffre gagné, à ouvrir');
+    expect(labels[3]).toBe('4 jours : atteint, coffre d’argent gagné, à ouvrir');
   });
 
   it('une mission mène au jeu qui la remplit', async () => {
@@ -157,7 +157,7 @@ describe('accueil : carte du jour', () => {
     expect(missions(region)).toHaveTextContent('Affronte un boss : fait');
     expect(missions(region)).toHaveTextContent('5 réponses seul du premier coup : fait, 5/5');
     await user.click(within(region).getByRole('button', { name: 'Ouvrir le coffre du jour' }));
-    expect(await screen.findByText('Un coffre d’équipement !')).toBeInTheDocument();
+    expect(await screen.findByText('Un coffre de bronze !')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ouvrir le coffre du jour' })).not.toBeInTheDocument();
     expect(server.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/daily/chest'))).toHaveLength(1);
   });
@@ -168,7 +168,7 @@ describe('accueil : coffres de la série', () => {
 
   const won = {
     rarity: 'legendaire' as const,
-    medal: 'or' as const,
+    startRarity: 'epique' as const,
     from: 'Ma série',
     items: { soin: 1 },
     coins: 40,
@@ -184,8 +184,8 @@ describe('accueil : coffres de la série', () => {
     const seen = () => server.calls.filter((c) => c.path.endsWith('/daily/streak/seen'));
     await waitFor(() => expect(seen()).toHaveLength(1));
     expect(seen()[0]?.body).toEqual({ keys: [{ cycle: '2026-11-23', days: 4 }] });
-    await user.click(within(dialog).getByRole('button', { name: 'Ouvrir le coffre' }));
-    expect(screen.getByText('+40 pièces')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /Ouvrir le coffre/ }));
+    expect(await screen.findByText('+40 pièces')).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/perdu|raté|manqu|expire|trop tard/i);
   });
 
@@ -193,10 +193,10 @@ describe('accueil : coffres de la série', () => {
     localStorage.removeItem('epicademie.flamme.11111111-1111-4111-8111-111111111111');
     const { user } = renderApp('/hub', { daily: streakDay(7), streakChests: [won] });
     await user.click(await screen.findByRole('button', { name: 'Récupérer ta récompense' }));
-    await user.click(await screen.findByRole('button', { name: 'Ouvrir le coffre' }));
-    await user.click(screen.getByRole('button', { name: 'Continuer' }));
+    await user.click(await screen.findByRole('button', { name: /Ouvrir le coffre/ }));
+    await user.click(await screen.findByRole('button', { name: 'Continuer' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Ouvrir le coffre' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Ouvrir le coffre/ })).not.toBeInTheDocument();
     expect(await fire()).toBeInTheDocument();
   });
 });

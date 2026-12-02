@@ -1,12 +1,12 @@
 import { nextTier } from '@epicademie/engine';
 import { subjectTarget, type Grade, type MasteryState, type Profile, type SubjectId } from '@epicademie/shared';
 import type { Chapter } from '@epicademie/content';
-import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
 import { earnedTier, titleOf } from './mastery.ts';
+import { RewardsHeading } from '../../shared/ui/Path.tsx';
 import { ChestReward, PathStep, TitleReward, useCollect } from './MasteryViews.tsx';
 import { SubjectCup } from './TitleArt.tsx';
 
-/** Bas du chemin des chapitres : grand coffre, puis coupe et titre de la matière (grisés ou à récupérer). */
+/** Bas du chemin des chapitres : coffres de matière, puis coupe et titre de la matière (grisés ou à récupérer). */
 export function SubjectRewards({
   profile,
   subject,
@@ -28,14 +28,14 @@ export function SubjectRewards({
   );
   return (
     <>
-      <PathStep>
+      <RewardsHeading />
+      <PathStep reward>
         <ChestReward
           rewards={rewards}
           kind="matiere"
           target={target}
           next={next}
-          name={(tier) => `Grand ${MEDAL_CHESTS[tier].toLowerCase()}`}
-          allDone="Tous les grands coffres sont à toi !"
+          allDone="Tous les coffres de la matière sont à toi !"
           iconSize={80}
           onCollect={collect}
         />

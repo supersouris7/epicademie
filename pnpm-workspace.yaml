@@ -8,5 +8,7 @@ allowBuilds:
 # en attendant que leurs dépendants directs les intègrent. À retirer dès que `pnpm audit`
 # reste propre sans eux.
 overrides:
+  # ws < 8.23.0 (CVE-2026-140009, déni de service) tiré par socket.io / engine.io : en production.
+  'ws@<8.23.0': ^8.23.1
   '@esbuild-kit/core-utils>esbuild': 0.25.12
   '@typescript-eslint/typescript-estree>minimatch': 11.0.8

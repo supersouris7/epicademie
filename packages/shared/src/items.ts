@@ -31,19 +31,29 @@ export const ITEM_INFO: Record<ItemId, { readonly name: string; readonly effect:
 };
 
 /**
- * Coffre d'équipement : palier de chapitre ou de matière, victoire contre un boss,
- * un record de défi… Quatre raretés, de la moins à la plus précieuse.
+ * Coffre d'équipement : palier de chapitre, de matière ou de classe, victoire contre un boss, coffre
+ * du jour… Une seule échelle (docs/adr/0057), celle des matières : bronze, argent, or, diamant. Le code
+ * garde les quatre clés historiques (`commun` = bronze … `legendaire` = diamant), en correspondance
+ * unique avec la matière (`CHEST_MATTER`) ; l'écran ne montre que la matière.
  */
 export const CHEST_RARITIES = ['commun', 'rare', 'epique', 'legendaire'] as const;
 export type ChestRarity = (typeof CHEST_RARITIES)[number];
+/** Matière de chaque coffre, de la plus simple à la plus précieuse. */
+export const CHEST_MATTER = {
+  commun: 'bronze',
+  rare: 'argent',
+  epique: 'or',
+  legendaire: 'diamant',
+} as const satisfies Record<ChestRarity, 'bronze' | 'argent' | 'or' | 'diamant'>;
+export type ChestMatter = (typeof CHEST_MATTER)[ChestRarity];
+/** Coffre de la matière donnée (réciproque de `CHEST_MATTER`). */
+export const chestOfMatter = (matter: ChestMatter): ChestRarity =>
+  CHEST_RARITIES.find((r) => CHEST_MATTER[r] === matter) ?? 'commun';
 export const ChestSchema = z.object({
+  /** Matière finale du coffre (après la montée tirée à l'ouverture) : celle de son image et de son contenu. */
   rarity: z.enum(CHEST_RARITIES),
-  /** Coffre de chapitre ou de matière : son palier. */
-  medal: z.enum(['bronze', 'argent', 'or', 'diamant']).optional(),
-  /** Grand coffre : celui d'une matière ou d'une classe. */
-  grand: z.boolean().optional(),
-  /** Méga coffre : celui d'une classe entière (aussi marqué « grand »). */
-  mega: z.boolean().optional(),
+  /** Matière de départ, avant la montée (absente : le coffre ne monte pas). */
+  startRarity: z.enum(CHEST_RARITIES).optional(),
   /** Ce que le coffre récompense (titre du chapitre ou de la matière), affiché à son ouverture. */
   from: z.string().optional(),
   items: PartialInventorySchema,
