@@ -94,7 +94,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
     >
       {defiId ? (
         <DefiSubjects
-          mode={mode}
+          mode={defiId}
           grade={grade}
           lockOf={lockOf}
           bestOf={(subject) => bestOf(defiId, subject)}

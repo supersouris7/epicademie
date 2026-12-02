@@ -25,6 +25,6 @@ test('captures : choix de la matière des défis', async ({ page }, info) => {
       .first()
       .waitFor();
     await page.waitForTimeout(900);
-    await page.screenshot({ path: `${dir}/${info.project.name}-${mode}.png`, fullPage: false });
+    await page.screenshot({ path: `${dir}/${info.project.name}-${mode}.png`, fullPage: true });
   }
 });
