@@ -176,7 +176,7 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
       </section>
 
       {/* Chemin des chapitres, chacun avec son boss ; au bout, la relique de la matière. */}
-      <PathList label="Chemin des boss">
+      <PathList wide label="Chemin des boss">
         {sorted.map((c) => (
           <BossRow
             key={c.id}

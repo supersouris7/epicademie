@@ -20,13 +20,24 @@ const STEP: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: 'easeOut' } },
 };
 
-/** Liste des tuiles d'un menu (ordonnée : l'ordre du programme). */
-export function PathList({ label, children }: { readonly label: string; readonly children: ReactNode }) {
+/**
+ * Liste des tuiles d'un menu (ordonnée : l'ordre du programme). `wide` : tuiles larges (titre et bouton « Jouer »),
+ * en deux colonnes seulement à partir de l'écran large (`lg`), sinon le texte déborderait sur tablette en portrait.
+ */
+export function PathList({
+  label,
+  wide = false,
+  children,
+}: {
+  readonly label: string;
+  readonly wide?: boolean;
+  readonly children: ReactNode;
+}) {
   const enter = useEntrance();
   return (
     <motion.ol
       aria-label={label}
-      className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3"
+      className={`grid grid-cols-1 gap-3 md:gap-4 ${wide ? 'lg:grid-cols-2' : 'md:grid-cols-2 xl:grid-cols-3'}`}
       variants={LIST}
       initial={enter ? 'hidden' : false}
       animate="show"

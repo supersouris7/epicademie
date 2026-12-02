@@ -34,7 +34,7 @@ export function Notions({ profile }: { readonly profile: Profile }) {
     <PageShell title={chapter.title} hideTitle back={`/jouer/entrainement/${subject}?classe=${chapter.grade}`}>
       <WhyLearn sens={chapterSens(chapter)} />
       {/* Chemin de notions, chacune avec sa médaille ; au bout, le coffre du chapitre. */}
-      <PathList label="Chemin des notions">
+      <PathList wide label="Chemin des notions">
         {chapter.skills.map((s) => {
           const st = states.get(s.id);
           const m = masteryOf(st, profile.gender);
