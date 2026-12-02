@@ -14,8 +14,8 @@ feu : les jours joués consécutifs, sans lien avec les jours de la semaine.
 - Série : jours « famille » joués d’affilée (réponse, partie terminée avec une réponse, ou duel),
   jusqu’à aujourd’hui, ou jusqu’à hier tant qu’aujourd’hui n’est pas joué ; 0 sinon. Rien n’est
   annoncé comme perdu. Les jours antérieurs à `STREAK_SINCE` ne comptent pas.
-- Cycles de 7 jours : petit coffre au 4e (`rare`, 20 pièces, 1 Indice garanti et 1 objet au hasard),
-  coffre d’or au 7e (`legendaire`, 40 pièces, 1 Indice garanti et 2 objets) ; `ECONOMY.streakChests`.
+- Cycles de 7 jours : coffre de départ argent au 4e jour, or au 7e, avec un Indice en plus ; apparence,
+  contenu et montée : [0057](0057-coffres-matiere.md) (`ECONOMY.streakChests`).
 - Attribution par le serveur seul, à la demande `daily/streak/catch-up` de l’accueil : toutes les
   séries passées sont relues, un coffre gagné n’est jamais perdu. Table `streak_chests` (clé profil +
   premier jour du cycle + rang) ; profil verrouillé et insertion conditionnelle. Le contenu reste

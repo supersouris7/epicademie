@@ -58,7 +58,10 @@ test('captures : attente du coffre fermé', async ({ page, browser }, info) => {
       );
       await tab.goto('/hub');
       await tab.getByRole('button', { name: 'Ouvrir le coffre du jour' }).click();
-      await tab.getByRole('button', { name: 'Ouvrir le coffre', exact: true }).waitFor();
+      await tab
+        .getByRole('dialog')
+        .getByRole('button', { name: /Ouvrir le coffre/ })
+        .waitFor();
       const shown = (Date.now() - born) / 1000;
       // Quatre captures espacées dans le cycle d'attente (sauts, ondes, étoiles).
       for (let k = 1; k <= 4; k++) {

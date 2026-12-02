@@ -104,12 +104,12 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   expect(view.status).toBe('won');
   expect(sawRage).toBe(true);
   await expect(page.getByRole('heading', { name: /est vaincu/ })).toBeVisible({ timeout: 10_000 });
-  // Coffre de victoire en plein écran (médaille d'argent : rare, parfois épique), à ouvrir.
-  const chest = page.getByRole('dialog', { name: 'Un coffre d’équipement !' });
+  // Coffre de victoire en plein écran (médaille d'argent : coffre d'argent, qui peut monter), à ouvrir en le touchant.
+  const chest = page.getByRole('dialog', { name: 'Un coffre d’argent !' });
   await expect(chest).toBeVisible();
   await chest.getByRole('button', { name: 'Ouvrir le coffre' }).click();
   await page
-    .getByRole('dialog', { name: /Coffre (rare|épique)/ })
+    .getByRole('dialog', { name: /^Coffre d’(argent|or|diamant)|^Coffre de diamant/ })
     .getByRole('button', { name: 'Continuer' })
     .click();
   await expect(page.getByText('1re victoire : un éclat de relique !')).toBeVisible();
