@@ -46,7 +46,7 @@ function useHubDefiLock(profile: Profile) {
     closest,
     tile: loading
       ? { label: 'chargement', content: <LockProgress /> }
-      : { label: lockLabel(medals, name), content: <LockProgress medals={medals} subject={name} /> },
+      : { label: lockLabel(medals, name), content: <LockProgress /> },
     /** Pas d'explication tant que la progression n'est pas connue. */
     message: loading ? null : lockMessage(access ? access.missing : DEFI_MIN_MEDALS, name),
   };

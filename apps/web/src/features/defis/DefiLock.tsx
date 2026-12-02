@@ -2,22 +2,16 @@ import { useNavigate } from 'react-router';
 import type { SubjectId } from '@epicademie/shared';
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog.tsx';
 import { LockIcon } from '../../shared/ui/game/LockBadge.tsx';
-import { lockCount, trainingPath } from './lockText.ts';
+import { trainingPath } from './lockText.ts';
 
 /**
- * Cadenas et progression « 3/5 médailles » (précédée de la matière quand elle est donnée) d'un défi
- * pas encore débloqué. Sans nombre de médailles (chargement), le cadenas seul.
+ * Cadenas d'un défi pas encore débloqué, seul : plus de compteur « x/5 médailles », jugé trompeur (décision client
+ * du 02/12) ; l'explication est dans la fenêtre ouverte au toucher.
  */
-export function LockProgress(p: { readonly medals?: number; readonly subject?: string | null }) {
+export function LockProgress() {
   return (
-    <span className="font-display text-toon flex items-center gap-1.5 rounded-2xl bg-black/40 px-3 py-0.5 text-base text-white">
+    <span className="flex items-center rounded-2xl bg-black/40 px-3 py-1">
       <LockIcon size={22} />
-      {p.medals !== undefined && (
-        <span>
-          {p.subject && `${p.subject} : `}
-          <span className="whitespace-nowrap">{lockCount(p.medals)}</span>
-        </span>
-      )}
     </span>
   );
 }
