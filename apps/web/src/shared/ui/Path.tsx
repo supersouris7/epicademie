@@ -3,26 +3,29 @@ import { motion, type Variants } from 'motion/react';
 import { useEntrance } from '../lib/entrance.ts';
 import { GameButton, type GameButtonProps } from './game/GameButton.tsx';
 
-/** Parcours en étapes (Entraînement, Mode Histoire) : une liste ordonnée qui mène à un but, en bas. */
-
-/** Étape d'un chemin (notion, chapitre, matière, récompense) : un trait centré mène à la suivante. */
 /**
- * Apparition : chaque étape (trait compris) arrive en fondu, de haut en bas, l'une après l'autre,
- * sans rebond ; uniquement à la première visite de la page (et jamais avec « réduire les animations »).
+ * Menus en tuiles (Entraînement, Mode Histoire, chapitres, notions) : refonte du 02/12, plus de chemin ni de traits de
+ * liaison. Téléphone : une liste ; tablette : une grille de 2 colonnes (3 sur grand écran). Les récompenses du bout
+ * (coffres, titre, coupe, relique, Empereur) sont regroupées en bas, chacune sur toute la largeur.
  */
-const LIST: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
+
+/**
+ * Apparition : chaque tuile arrive en fondu, l'une après l'autre, sans rebond ; uniquement à la première visite de la
+ * page (et jamais avec « réduire les animations »).
+ */
+const LIST: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.04 } } };
 const STEP: Variants = {
   hidden: { opacity: 0, y: -10 },
   show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: 'easeOut' } },
 };
 
-/** Liste ordonnée d'un parcours. */
+/** Liste des tuiles d'un menu (ordonnée : l'ordre du programme). */
 export function PathList({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   const enter = useEntrance();
   return (
     <motion.ol
       aria-label={label}
-      className="flex flex-col gap-6"
+      className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3"
       variants={LIST}
       initial={enter ? 'hidden' : false}
       animate="show"
@@ -32,38 +35,22 @@ export function PathList({ label, children }: { readonly label: string; readonly
   );
 }
 
-/** Relief du trait, comme la barre « Ma série » : bordure posée (ombre dessous), gris creusé. */
-const RAISED = { boxShadow: '0 0.125rem 0 rgba(0, 0, 0, 0.35)' };
-const HOLLOW = {
-  boxShadow: 'inset 0 0.125rem 0.125rem rgba(0, 0, 0, 0.3), inset 0 -0.0625rem 0 rgba(255, 255, 255, 0.45)',
-};
-
 /**
- * Étape d'un chemin. `done` : étape atteinte, le trait qui mène à la suivante est rempli (sinon creux).
- * Le trait occupe l'intervalle entre deux tuiles, en retrait, et mord de 2 px sous chacune : aucun jour.
+ * Tuile d'un menu. `last` ou `reward` : récompense du bout, sur toute la largeur de la grille, après les autres.
+ * (`done` est gardé pour les appelants ; il n'a plus d'effet visuel depuis la suppression des traits.)
  */
 export function PathStep({
   last = false,
-  done = false,
+  reward = false,
   children,
 }: {
   readonly last?: boolean;
+  readonly reward?: boolean;
   readonly done?: boolean;
   readonly children: ReactNode;
 }) {
   return (
-    <motion.li variants={STEP} className="relative isolate flex flex-col">
-      {!last && (
-        <span
-          aria-hidden
-          data-testid="path-link"
-          data-done={done}
-          className="bg-outline absolute top-[calc(100%-0.125rem)] left-1/2 -z-10 flex h-[calc(1.5rem+0.25rem)] w-2.5 -translate-x-1/2 justify-center rounded-full"
-          style={RAISED}
-        >
-          <span className={`my-1 w-1.5 rounded-full ${done ? 'bg-success' : 'bg-locked-text'}`} style={HOLLOW} />
-        </span>
-      )}
+    <motion.li variants={STEP} className={`flex flex-col ${last || reward ? 'col-span-full' : ''}`}>
       {children}
     </motion.li>
   );

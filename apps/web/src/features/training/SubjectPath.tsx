@@ -151,7 +151,7 @@ function ClassRewards({
   };
   return (
     <>
-      <PathStep>
+      <PathStep reward>
         <ChestReward
           rewards={rewards}
           kind="classe"

@@ -27,7 +27,7 @@ export function SubjectRewards({
   );
   return (
     <>
-      <PathStep>
+      <PathStep reward>
         <ChestReward
           rewards={rewards}
           kind="matiere"
