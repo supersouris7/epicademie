@@ -84,8 +84,9 @@ function SubjectStep({
   const ids = chaptersOf(s.id, grade).flatMap((c) => c.skills.map((k) => k.id));
   // Rien à suivre pour une matière à venir ou sans chapitre dans la classe.
   const hasContent = s.available && ids.length > 0;
+  const done = hasContent && ids.every((id) => acquired(states.get(id)));
   return (
-    <PathStep>
+    <PathStep done={done}>
       <motion.div className="relative">
         <button
           type="button"

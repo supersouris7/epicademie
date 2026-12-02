@@ -261,7 +261,7 @@ function BossRow({ chapter, record, locked, onFight, onSoon }: BossRowProps) {
     </>
   );
   return (
-    <PathStep>
+    <PathStep done={record !== undefined}>
       <motion.div className="relative">
         {ready ? (
           <div className="cartoon bg-surface flex flex-wrap items-center gap-3 p-3">
