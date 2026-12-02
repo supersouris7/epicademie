@@ -21,7 +21,7 @@ const FAMILY_SCREENS = [
   '/jouer/chrono',
   '/jouer/survie',
   '/arene',
-  '/multi',
+  '/jour',
   '/amis',
   '/shop',
   '/progres',

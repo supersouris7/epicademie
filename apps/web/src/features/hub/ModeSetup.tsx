@@ -60,7 +60,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
   const isDefi = defiId !== null;
   const isEvaluation = mode.id === 'evaluation';
   const grade = playedGrade(profile.grade);
-  const back = mode.category === 'multi' ? '/multi' : '/hub';
+  const back = '/hub';
   const playable = ['entrainement', 'boss', 'chrono', 'survie', 'evaluation'].includes(mode.id) && mode.available;
   /** Défis : accès d'une matière encore verrouillée (rien pendant le chargement ni hors des défis). */
   const lockOf = (subject: SubjectId) => {

@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import type { Profile } from '@epicademie/shared';
@@ -11,9 +12,11 @@ import { MainNav } from './MainNav.tsx';
  */
 function renderBar(over: Partial<Profile>) {
   render(
-    <MemoryRouter>
-      <MainNav profile={makeProfile(over)} />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { enabled: false } } })}>
+      <MemoryRouter>
+        <MainNav profile={makeProfile(over)} />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
   const player = screen.getByRole('group', { name: 'Mon joueur' });
   const xpRow = within(player).getByText(/^Niv\./).parentElement!;

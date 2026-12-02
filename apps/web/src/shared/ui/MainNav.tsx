@@ -6,12 +6,13 @@ import { CharacterAvatar } from './game/CharacterAvatar.tsx';
 import { GameIcon } from './game/GameIcon.tsx';
 import { HUD_FRAME, HudBar } from './game/Hud.tsx';
 import { GeneralReportButton } from '../question/GeneralReportButton.tsx';
+import { useTodayToCollect } from '../lib/todayToCollect.ts';
 
 const ITEMS = [
   { to: '/hub', label: 'Accueil', icon: 'icons-navigation-home' },
   { to: '/shop', label: 'Boutique', icon: 'icons-resources-coin' },
   { to: '/progres', label: 'Progrès', icon: 'icons-resources-progression' },
-  { to: '/multi', label: 'Multi', icon: 'icons-navigation-team' },
+  { to: '/jour', label: 'Aujourd’hui', icon: 'icons-navigation-calendar' },
   { to: '/parametres', label: 'Paramètres', icon: 'icons-navigation-settings' },
 ] as const;
 
@@ -55,6 +56,7 @@ export function MainNav({ profile }: { readonly profile: Profile }) {
   const coins = profile.coins.toLocaleString('fr-FR');
   const diamonds = profile.diamonds.toLocaleString('fr-FR');
   const { stackedWallet, crowded } = playerLayout(profile.name, coins, diamonds);
+  const toCollect = useTodayToCollect(profile.id);
   const [hudFrame, coverHeight] = useHudCover();
   return (
     <div className="sticky top-0 z-40 -mx-4 px-4 pt-2 pb-2 sm:-mx-6 sm:px-6">
@@ -132,10 +134,17 @@ export function MainNav({ profile }: { readonly profile: Profile }) {
                     onClick={() => void navigate(item.to)}
                     aria-current={active ? 'page' : undefined}
                     aria-label={item.label}
-                    className={`font-display text-toon flex w-full flex-col items-center gap-0.5 rounded-2xl px-2 py-1 text-xs tracking-wide transition-colors sm:text-sm lg:w-20 ${active ? 'bg-[radial-gradient(circle_at_50%_35%,#5b3a9e,#1b0f33)] ring-2 ring-[var(--gold)]' : 'hover:bg-white/10'}`}
+                    className={`font-display text-toon flex w-full flex-col items-center gap-0.5 rounded-2xl px-2 py-1 text-xs tracking-wide transition-colors sm:text-sm lg:w-auto lg:min-w-20 ${active ? 'bg-[radial-gradient(circle_at_50%_35%,#5b3a9e,#1b0f33)] ring-2 ring-[var(--gold)]' : 'hover:bg-white/10'}`}
                   >
-                    <span className="flex h-7 w-7 items-center justify-center">
+                    <span className="relative flex h-7 w-7 items-center justify-center">
                       <GameIcon id={item.icon} size={26} />
+                      {item.to === '/jour' && toCollect && (
+                        // Quelque chose à récupérer dans l'onglet (coffre du jour ou de la série).
+                        <span
+                          data-testid="pastille-a-recuperer"
+                          className="border-outline absolute -top-1 -right-1.5 h-3.5 w-3.5 rounded-full border-2 bg-[var(--gold)]"
+                        />
+                      )}
                     </span>
                     {/* Sur téléphone, juste l'icône (le nom reste lu par les lecteurs d'écran). */}
                     <span className="hidden sm:inline" aria-hidden>

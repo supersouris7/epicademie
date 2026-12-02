@@ -63,7 +63,7 @@ describe('contour des joueurs', () => {
   });
 
   it('menu principal : aucun contour sur la barre du joueur', async () => {
-    renderApp('/multi', { profiles: [makeProfile({ classTier: 'or' })] });
+    renderApp('/amis', { profiles: [makeProfile({ classTier: 'or' })] });
     await screen.findByRole('button', { name: /Joueurs connectés/ });
     expect(document.querySelectorAll('img[data-frame]')).toHaveLength(0);
   });

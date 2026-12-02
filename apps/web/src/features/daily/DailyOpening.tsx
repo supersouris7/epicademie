@@ -2,17 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, useReducedMotionConfig } from 'motion/react';
 import { useLocation } from 'react-router';
-import type { Chest, StreakCatchUp } from '@epicademie/shared';
+import { api, type Chest, type Streak, type StreakCatchUp } from '@epicademie/shared';
 import { ChestReveal } from '../../shared/ui/game/ChestReveal.tsx';
+import { request } from '../../shared/api/client.ts';
 import { dailyQuery, streakCatchUpKey, useStreakCatchUpQuery } from './api.ts';
 import { markOpeningSeen, openingSeen } from './openingSeen.ts';
 import { OpeningFire } from './OpeningFire.tsx';
+import { StreakBar } from './StreakBar.tsx';
 
 /** Le compteur, puis le mot, puis l'invitation arrivent à la suite du feu (s). */
 const NOOP = (): void => undefined;
 const COUNT_AT = 1.1;
 const LABEL_AT = 1.6;
 const HINT_AT = 2.4;
+/** Avancée du feu sur la barre de la série jusqu'à aujourd'hui (s). */
+const BAR_AT = 1.3;
 
 /**
  * Ouverture du jour : à la première arrivée du jour sur l'accueil (par profil, sur cet appareil), un écran
@@ -37,25 +41,49 @@ function FirstOfDay({ profileId }: { readonly profileId: string }) {
     if (idle && data.day !== seen) markOpeningSeen(profileId, data.day);
   }, [idle, data, seen, profileId]);
   if (done || !data || data.day === seen || idle) return null;
-  return <Due profileId={profileId} day={data.day} days={data.streak.days} onDone={() => setDone(true)} />;
+  return <Due profileId={profileId} day={data.day} streak={data.streak} onDone={() => setDone(true)} />;
 }
 
 /** Attend les coffres de la série : l'invitation dit s'il y a une récompense à récupérer. */
-function Due({ profileId, day, days, onDone }: Props) {
+function Due({ profileId, day, streak, onDone }: Props) {
   const { isPending, data } = useStreakCatchUpQuery(profileId);
   if (isPending) return null;
-  return <Opening profileId={profileId} day={day} days={days} chests={data?.chests ?? []} onDone={onDone} />;
+  return (
+    <Opening
+      profileId={profileId}
+      day={day}
+      streak={streak}
+      chests={data?.chests ?? []}
+      keys={data?.keys ?? []}
+      onDone={onDone}
+    />
+  );
 }
 
 interface Props {
   readonly profileId: string;
   readonly day: string;
-  readonly days: number;
+  readonly streak: Streak;
   readonly onDone: () => void;
 }
 
-function Opening({ profileId, day, days, chests, onDone }: Props & { readonly chests: readonly Chest[] }) {
+function Opening({
+  profileId,
+  day,
+  streak,
+  chests,
+  keys,
+  onDone,
+}: Props & { readonly chests: readonly Chest[]; readonly keys: StreakCatchUp['keys'] }) {
   const reduce = useReducedMotionConfig() ?? false;
+  const days = streak.days;
+  // Barre de la série : le feu part de la veille et avance jusqu'à aujourd'hui (animé), coffres posés.
+  const [shown, setShown] = useState(reduce ? days : Math.max(0, days - 1));
+  useEffect(() => {
+    if (reduce) return;
+    const t = window.setTimeout(() => setShown(days), BAR_AT * 1000);
+    return () => window.clearTimeout(t);
+  }, [days, reduce]);
   const qc = useQueryClient();
   /** Coffre en cours d'ouverture (rang), sinon l'écran du feu. */
   const [opening, setOpening] = useState<number | null>(null);
@@ -65,8 +93,14 @@ function Opening({ profileId, day, days, chests, onDone }: Props & { readonly ch
   useEffect(() => {
     const finish = () => {
       markOpeningSeen(profileId, day);
-      // Les coffres ont été ouverts ici : la barre de la série ne les montre pas une seconde fois.
-      if (reward) qc.setQueryData<StreakCatchUp>(streakCatchUpKey(profileId), (d) => d && { ...d, chests: [] });
+      // Les coffres ont été ouverts ici : la barre de la série ne les montre pas une seconde fois (ni ici, ni dans
+      // l'onglet « Aujourd'hui », qui relit les coffres) : on les signale vus au serveur.
+      if (reward) {
+        qc.setQueryData<StreakCatchUp>(streakCatchUpKey(profileId), (d) => d && { ...d, chests: [] });
+        if (keys.length > 0) {
+          request(api.seeStreakChests, { params: { id: profileId }, body: { keys } }).catch(() => undefined);
+        }
+      }
       onDone();
     };
     act.current = { finish, advance: () => (reward && opening === null ? setOpening(0) : finish()) };
@@ -129,6 +163,10 @@ function Opening({ profileId, day, days, chests, onDone }: Props & { readonly ch
           {...appear(LABEL_AT, { y: 12 })}
         >
           {days > 1 ? 'jours d’affilée !' : 'jour : la série commence !'}
+        </motion.span>
+        {/* La barre de la série avec ses coffres : le feu avance jusqu'au jour d'aujourd'hui. */}
+        <motion.span className="mt-4 block w-[min(88vw,28rem)]" {...appear(LABEL_AT, { y: 16 })}>
+          <StreakBar streak={{ ...streak, days: shown }} />
         </motion.span>
       </span>
       <motion.span

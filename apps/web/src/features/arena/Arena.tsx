@@ -55,7 +55,7 @@ function ArenaSetup({ profile }: { readonly profile: Profile }) {
   const toggle = (id: string) =>
     setInvite((l) => (l.includes(id) ? l.filter((x) => x !== id) : l.length < ARENA_MAX_PLAYERS - 1 ? [...l, id] : l));
   return (
-    <PageShell title="Duels" back="/multi">
+    <PageShell title="Duels" back="/hub">
       <div className="flex items-center gap-3">
         <Questy mood="angry" size={80} />
         <SpeechBubble>Chacun son tour : bonne réponse, tu attaques ! Le dernier debout gagne.</SpeechBubble>
@@ -145,7 +145,7 @@ function ArenaLobby({ profile, arena }: { readonly profile: Profile; readonly ar
   const host = arena.hostId === profile.id;
   const ready = arena.players.filter((p) => p.ready).length;
   return (
-    <PageShell title="Duels · salon" back="/multi">
+    <PageShell title="Duels · salon" back="/hub">
       <p className="font-display text-xl tracking-wide">{getChapter(arena.chapterId)?.title}</p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {arena.players.map((p) => (
@@ -302,7 +302,7 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
             icon="icons-navigation-next"
             onClick={() => {
               leave();
-              void navigate('/multi');
+              void navigate('/hub');
             }}
           >
             Retour
@@ -311,7 +311,7 @@ function ArenaGame({ profile, arena }: { readonly profile: Profile; readonly are
       );
     }
     return (
-      <PageShell title="Duels" back="/multi">
+      <PageShell title="Duels" back="/hub">
         {won && <Confetti />}
         <div className="flex flex-col items-center gap-3 text-center">
           <h1 className="font-display text-toon text-4xl tracking-wide">{overTitle(arena, profile.id)}</h1>

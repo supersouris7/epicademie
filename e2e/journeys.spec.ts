@@ -344,7 +344,7 @@ test('Mise en page : aucun défilement horizontal sur les écrans principaux', a
   for (const path of [
     '/hub',
     '/progres',
-    '/multi',
+    '/jour',
     '/jouer/entrainement/maths',
     '/parent/abonnement',
     '/parent',
@@ -377,47 +377,28 @@ const fireFrame = (page: Page) => page.getByRole('region', { name: 'Ma série' }
 const questsFrame = (page: Page) => page.getByRole('region', { name: /^Missions du jour/ });
 
 /**
- * Téléphone : encadrés du jour en haut, puis un mode par ligne sur toute la largeur. Ailleurs :
- * encadré à gauche des deux grands modes, à la même hauteur.
+ * Accueil (sans encadré du jour depuis l'onglet « Aujourd'hui ») : les modes ; sur un téléphone tenu droit, un mode
+ * par ligne sur toute la largeur, illustration à gauche du nom.
  */
 async function expectHomeLayout(page: Page): Promise<void> {
-  const fire = fireFrame(page);
-  const quests = questsFrame(page);
-  const play = page.getByRole('list', { name: 'Jouer' });
   const main = (await page.getByRole('main').boundingBox())!;
-  const modes = page.locator('ul[aria-label="Jouer"] button, section[aria-labelledby^="groupe-"] button');
+  const modes = page.locator('ul[aria-label="Jouer"] button, section[aria-labelledby^="groupe-"] ul button');
   await expect(modes).toHaveCount(7);
   await expect(page.getByRole('button', { name: 'Quiz TV, à venir' })).toHaveAttribute('aria-disabled', 'true');
-  // Les boîtes sont lues une fois les animations d'entrée terminées.
   await expect(async () => {
-    // Les deux encadrés empilés (série, puis missions) tiennent la place de l'encadré du jour.
-    const top = (await fire.boundingBox())!;
-    const bottomFrame = (await quests.boundingBox())!;
-    expect(bottomFrame.y).toBeGreaterThanOrEqual(top.y + top.height);
-    expect(Math.abs(bottomFrame.x - top.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(bottomFrame.width - top.width)).toBeLessThanOrEqual(1);
-    const daily = { ...top, height: bottomFrame.y + bottomFrame.height - top.y };
-    const list = (await play.boundingBox())!;
     const view = page.viewportSize()!;
-    if (view.width <= 640 && view.height > view.width) {
-      let bottom = daily.y + daily.height;
-      expect(Math.abs(daily.width - main.width)).toBeLessThanOrEqual(1);
-      for (const mode of await modes.all()) {
-        const box = (await mode.boundingBox())!;
-        expect(Math.abs(box.width - main.width)).toBeLessThanOrEqual(1);
-        expect(box.height).toBeGreaterThanOrEqual(44);
-        expect(box.y).toBeGreaterThanOrEqual(bottom);
-        bottom = box.y + box.height;
-        // Illustration à gauche du nom, sur la même ligne.
-        const icon = (await mode.locator('img, svg').first().boundingBox())!;
-        const name = (await mode.locator('.font-display').first().boundingBox())!;
-        expect(icon.x + icon.width).toBeLessThanOrEqual(name.x);
-        expect(name.y).toBeLessThan(icon.y + icon.height);
-      }
-    } else {
-      expect(daily.x + daily.width).toBeLessThanOrEqual(list.x);
-      expect(Math.abs(daily.y - list.y)).toBeLessThanOrEqual(1);
-      expect(Math.abs(daily.height - list.height)).toBeLessThanOrEqual(1);
+    if (view.width > 640 || view.height <= view.width) return;
+    let bottom = 0;
+    for (const mode of await modes.all()) {
+      const box = (await mode.boundingBox())!;
+      expect(Math.abs(box.width - main.width)).toBeLessThanOrEqual(1);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.y).toBeGreaterThanOrEqual(bottom);
+      bottom = box.y + box.height;
+      const icon = (await mode.locator('img, svg').first().boundingBox())!;
+      const name = (await mode.locator('.font-display').first().boundingBox())!;
+      expect(icon.x + icon.width).toBeLessThanOrEqual(name.x);
+      expect(name.y).toBeLessThan(icon.y + icon.height);
     }
   }).toPass();
 }
@@ -425,6 +406,9 @@ async function expectHomeLayout(page: Page): Promise<void> {
 test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, testInfo) => {
   await signupFamily(page);
   await createProfile(page, `Cof${Date.now() % 10000}`);
+  await expectHomeLayout(page);
+  // La série et les missions sont dans l'onglet « Aujourd'hui ».
+  await page.goto('/jour');
   const fire = fireFrame(page);
   const quests = questsFrame(page);
   // La capture montre les deux encadrés : leur conteneur commun.
@@ -435,7 +419,6 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, t
     });
   await expect(quests).toContainText('0 sur 3 faites');
   await expect(page.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
-  await expectHomeLayout(page);
   await expectStreakBar(page);
   await capture('coffres-fermes');
 
@@ -455,7 +438,6 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, t
   });
   await page.reload();
   await expect(quests.getByRole('button', { name: 'Ouvrir le coffre du jour' })).toBeVisible();
-  await expectHomeLayout(page);
   await expect(quests).toContainText('3 sur 3 faites');
   await capture('coffres-a-ouvrir');
 
@@ -497,13 +479,13 @@ test('Accueil : série de feu à 0, 3, 4, 5 et 7 jours ; coffre montré d’offi
     const chests = ([4, 7] as const).map((rank) => ({ days: rank, granted: days >= rank, opened: days >= rank }));
     return route.fulfill({ json: { ...real, streak: { days, chests } } satisfies Daily });
   });
+  await page.goto('/jour');
   for (const count of [0, 3, 4, 5, 7]) {
     days = count;
     await page.reload();
     const label = `${count} ${count > 1 ? 'jours' : 'jour'} d’affilée`;
     await expect(fireFrame(page).getByRole('list', { name: `Ma série : ${label}` })).toBeVisible();
     await expectStreakBar(page);
-    await expectHomeLayout(page);
     await testInfo.attach(`serie-${count}-jours`, {
       body: await page.screenshot({ animations: 'disabled' }),
       contentType: 'image/png',
@@ -602,9 +584,13 @@ async function mockStreak(page: Page, days: number, chests: Chest[] = []) {
     const granted = ([4, 7] as const).map((rank) => ({ days: rank, granted: days >= rank, opened: days >= rank }));
     return route.fulfill({ json: { ...real, streak: { days, chests: granted } } satisfies Daily });
   });
-  await page.route('**/api/v1/profiles/*/daily/streak/catch-up', (route) =>
-    route.fulfill({ json: { chests, keys: chests.map(() => ({ cycle: real.day, days: 4 })) } }),
-  );
+  // Une fois montrés (et signalés vus), les coffres rattrapés ne reviennent plus, comme avec le serveur.
+  let served = false;
+  await page.route('**/api/v1/profiles/*/daily/streak/catch-up', (route) => {
+    const now = served ? [] : chests;
+    served = true;
+    return route.fulfill({ json: { chests: now, keys: now.map(() => ({ cycle: real.day, days: 4 })) } });
+  });
   await page.route('**/api/v1/profiles/*/daily/streak/seen', (route) => route.fulfill({ status: 204 }));
   await page.evaluate(() => {
     for (const key of Object.keys(localStorage)) {
@@ -628,10 +614,11 @@ test('Accueil : ouverture du jour, une fois par jour, sans récompense', async (
   await expectSmoothFire(page, info, page.getByTestId('opening-fire'), 'ouverture');
   await opening.click();
   await expect(opening).toHaveCount(0);
-  await expect(fireFrame(page)).toBeVisible();
   await page.reload();
-  await expect(fireFrame(page)).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Jouer' })).toBeVisible();
   await expect(opening).toHaveCount(0);
+  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Aujourd’hui' }).click();
+  await expect(fireFrame(page)).toBeVisible();
 });
 
 test('Accueil : ouverture du 4e jour, coffre ouvert puis retour au jeu', async ({ page }, info) => {
@@ -653,6 +640,7 @@ test('Accueil : ouverture du 4e jour, coffre ouvert puis retour au jeu', async (
   await page.getByRole('button', { name: 'Continuer' }).click();
   await expect(opening).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Aujourd’hui' }).click();
   await expect(fireFrame(page)).toBeVisible();
   // Le coffre n'est pas montré une seconde fois sur la barre.
   await expect(page.getByRole('button', { name: 'Ouvrir le coffre', exact: true })).toHaveCount(0);
@@ -662,6 +650,8 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
   await signupFamily(page);
   const name = `Jou${Date.now() % 10000}`;
   await createProfile(page, name);
+  await expectHomeLayout(page);
+  await page.goto('/jour');
 
   const card = fireFrame(page);
   const missions = questsFrame(page).getByRole('list', { name: 'Missions' }).getByRole('listitem');
@@ -671,8 +661,6 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
     await expect.poll(async () => (await row.boundingBox())!.height).toBeGreaterThanOrEqual(43.9);
   }
   await expect(card.getByRole('list', { name: 'Ma série : 0 jour d’affilée' })).toBeVisible();
-
-  await expectHomeLayout(page);
 
   // Une série d'une réponse, posée directement par l'API (le jeu est couvert par training.spec).
   const headers = { origin: new URL(page.url()).origin };
@@ -700,7 +688,6 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
 
   await page.reload();
   await expect(card.getByRole('list', { name: 'Ma série : 1 jour d’affilée' })).toBeVisible();
-  await expectHomeLayout(page);
   await expectStreakBar(page);
   await expectSmoothFire(page, info, fireFrame(page).getByTestId('fire-trail'), 'accueil');
   await page.goto('/parent');

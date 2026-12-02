@@ -52,7 +52,7 @@ export function DuelOver({ view }: { readonly view: DuelView }) {
             icon="icons-navigation-next"
             onClick={() => {
               leave();
-              void navigate('/multi');
+              void navigate('/hub');
             }}
           >
             Retour

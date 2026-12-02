@@ -41,7 +41,7 @@ import { Warmup } from './Warmup.tsx';
 
 const Hub = lazyScreen(async () => (await import('../features/hub/Hub.tsx')).Hub);
 const ModeSetup = lazyScreen(async () => (await import('../features/hub/ModeSetup.tsx')).ModeSetup);
-const MultiModes = lazyScreen(async () => (await import('../features/hub/MultiModes.tsx')).MultiModes);
+const Today = lazyScreen(async () => (await import('../features/daily/Today.tsx')).Today);
 const ProfilePicker = lazyScreen(async () => (await import('../features/profiles/ProfilePicker.tsx')).ProfilePicker);
 const ProfileEditor = lazyScreen(async () => (await import('../features/profiles/ProfileEditor.tsx')).ProfileEditor);
 const ParentHome = lazyScreen(async () => (await import('../features/parent/ParentArea.tsx')).ParentHome);
@@ -102,7 +102,7 @@ const DailyOpening = lazy(() =>
 /** Code téléchargé d'avance après la 1re ouverture : les voisins de l'accueil, puis tout le reste. */
 const PRELOAD = [
   [Hub, ProfilePicker, ModeSetup, Chapters, Notions, BossChapters, Progress, ParentHome],
-  [SkillIntro, TrainingPlay, BossPlay, SubjectProgress, TrophiesPage, Shop, MultiModes, Settings, Dictionary],
+  [SkillIntro, TrainingPlay, BossPlay, SubjectProgress, TrophiesPage, Shop, Today, Settings, Dictionary],
   [DefiPlay, EvaluationHome, EvaluationPlay, EvaluationResults, Arena, Duel, Online, Friends, TvScreen],
   [ChildReport, ParentProfiles, ParentProfileEditor, ParentSettings, Subscription, PaymentSimulator],
   [ProfileEditor, DeleteFamily, About],
@@ -258,7 +258,9 @@ export function GameApp() {
               element={<Navigate to={profileId ? `/profils/${profileId}/modifier` : '/'} replace />}
             />
             <Route path="/dictionnaire" element={<WithProfile>{(p) => <Dictionary profile={p} />}</WithProfile>} />
-            <Route path="/multi" element={<WithProfile>{(p) => <MultiModes profile={p} />}</WithProfile>} />
+            <Route path="/jour" element={<WithProfile>{(p) => <Today profile={p} />}</WithProfile>} />
+            {/* Ancien onglet « Multi » : les modes multijoueur sont dans l'accueil. */}
+            <Route path="/multi" element={<Navigate to="/hub" replace />} />
             <Route path="/arene" element={<WithProfile>{(p) => <Arena profile={p} />}</WithProfile>} />
             <Route path="/arene/duel" element={<WithProfile>{(p) => <Duel profile={p} />}</WithProfile>} />
             <Route path="/connectes" element={<WithProfile>{(p) => <Online profile={p} />}</WithProfile>} />

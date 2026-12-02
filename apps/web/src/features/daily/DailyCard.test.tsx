@@ -29,7 +29,7 @@ const drawn = (region: HTMLElement) =>
 
 describe('accueil : carte du jour', () => {
   it('deux encadrés : série vide, puis trois missions et coffre fermé, sans phrase ni message de perte', async () => {
-    renderApp('/hub');
+    renderApp('/jour');
     const region = await fire();
     const list = await quests();
     expect(region.compareDocumentPosition(list)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
@@ -65,7 +65,7 @@ describe('accueil : carte du jour', () => {
 
   it('coffre gagné à ouvrir : bouton, un appui l’ouvre (butin montré), puis il reste ouvert', async () => {
     localStorage.setItem('epicademie.flamme.11111111-1111-4111-8111-111111111111', '2026-12-12');
-    const { user, server } = renderApp('/hub', { daily: makeDaily('2026-12-12', { streak: makeStreak(4, [4]) }) });
+    const { user, server } = renderApp('/jour', { daily: makeDaily('2026-12-12', { streak: makeStreak(4, [4]) }) });
     const region = await fire();
     expect(drawn(region)).toBe('~ ~ ~ A . . C');
     await user.click(within(region).getByRole('button', { name: 'Ouvrir le coffre' }));
@@ -86,7 +86,7 @@ describe('accueil : carte du jour', () => {
     // Nouveau cycle : le 8e jour revient à la première pastille, les deux coffres sont à regagner.
     [8, 1, '~ . . C . . C'],
   ])('%i jours d’affilée : feu sur la partie parcourue, coffres à leur place', async (days, burning, expected) => {
-    renderApp('/hub', { daily: streakDay(days) });
+    renderApp('/jour', { daily: streakDay(days) });
     const region = await fire();
     expect(drawn(region)).toBe(expected);
     expect(within(region).getByTestId('fire-trail')).toHaveAttribute('data-days', String(burning));
@@ -101,13 +101,13 @@ describe('accueil : carte du jour', () => {
   });
 
   it('coffres : image ouverte une fois atteints, fermée avant', async () => {
-    renderApp('/hub', { daily: streakDay(5) });
+    renderApp('/jour', { daily: streakDay(5) });
     const images = within(await fire()).getAllByTestId('streak-chest');
     expect(images.map((i) => i.getAttribute('src')?.includes('-ouvert'))).toEqual([true, false]);
   });
 
   it('les coffres sont dits aux lecteurs d’écran, gagnés ou à gagner', async () => {
-    renderApp('/hub', { daily: streakDay(5) });
+    renderApp('/jour', { daily: streakDay(5) });
     const labels = steps(await fire()).map((s) => s.getAttribute('aria-label'));
     expect(labels[3]).toBe('4 jours : atteint, coffre d’argent ouvert');
     expect(labels[6]).toBe('7 jours : pas encore, coffre d’or à gagner');
@@ -115,13 +115,13 @@ describe('accueil : carte du jour', () => {
   });
 
   it('un coffre gagné pas encore ouvert est dit « à ouvrir »', async () => {
-    renderApp('/hub', { daily: makeDaily('2026-12-12', { streak: makeStreak(5, [4]) }) });
+    renderApp('/jour', { daily: makeDaily('2026-12-12', { streak: makeStreak(5, [4]) }) });
     const labels = steps(await fire()).map((s) => s.getAttribute('aria-label'));
     expect(labels[3]).toBe('4 jours : atteint, coffre d’argent gagné, à ouvrir');
   });
 
   it('une mission mène au jeu qui la remplit', async () => {
-    const { user } = renderApp('/hub');
+    const { user } = renderApp('/jour');
     await user.click(within(await quests()).getByRole('button', { name: /Affronte un boss/ }));
     expect(await screen.findByRole('heading', { name: /Mode Histoire/ })).toBeInTheDocument();
   });
@@ -130,7 +130,7 @@ describe('accueil : carte du jour', () => {
     const daily = makeDaily('2026-11-30', {
       quests: [questProgress('seul', 3), questProgress('boss', 1), questProgress('serie', 1)],
     });
-    renderApp('/hub', { daily });
+    renderApp('/jour', { daily });
     const region = await quests();
     expect(within(region).getByRole('heading', { name: 'Missions du jour: 2 sur 3 faites' })).toBeInTheDocument();
     expect(
@@ -150,7 +150,7 @@ describe('accueil : carte du jour', () => {
       quests: [questProgress('seul', 5), questProgress('boss', 1), questProgress('serie', 1)],
       chest: { ready: true, opened: false },
     });
-    const { user, server } = renderApp('/hub', { daily });
+    const { user, server } = renderApp('/jour', { daily });
     const region = await quests();
     expect(within(missions(region)).queryByRole('button')).not.toBeInTheDocument();
     expect(region).toHaveTextContent('3 sur 3 faites');
@@ -178,7 +178,7 @@ describe('accueil : coffres de la série', () => {
 
   it('ouverture du jour déjà passée : coffre montré d’office, puis signalé vu, sans message de perte', async () => {
     localStorage.setItem('epicademie.flamme.11111111-1111-4111-8111-111111111111', '2026-12-12');
-    const { user, server } = renderApp('/hub', { daily: streakDay(7), streakChests: [won] });
+    const { user, server } = renderApp('/jour', { daily: streakDay(7), streakChests: [won] });
     const dialog = await screen.findByRole('dialog', { name: 'Un coffre d’or !' });
     expect(dialog).toHaveTextContent('Ma série');
     const seen = () => server.calls.filter((c) => c.path.endsWith('/daily/streak/seen'));
@@ -191,11 +191,13 @@ describe('accueil : coffres de la série', () => {
 
   it('première ouverture du jour : le coffre s’ouvre depuis l’ouverture, une seule fois', async () => {
     localStorage.removeItem('epicademie.flamme.11111111-1111-4111-8111-111111111111');
+    // L'ouverture du jour se joue à l'accueil (début de session) ; la série est ensuite dans « Aujourd'hui ».
     const { user } = renderApp('/hub', { daily: streakDay(7), streakChests: [won] });
     await user.click(await screen.findByRole('button', { name: 'Récupérer ta récompense' }));
     await user.click(await screen.findByRole('button', { name: /Ouvrir le coffre/ }));
     await user.click(await screen.findByRole('button', { name: 'Continuer' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Aujourd’hui' }));
     expect(screen.queryByRole('button', { name: /Ouvrir le coffre/ })).not.toBeInTheDocument();
     expect(await fire()).toBeInTheDocument();
   });

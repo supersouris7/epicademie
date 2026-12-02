@@ -7,10 +7,10 @@ vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.
 
 const GROUPS: readonly [string, readonly string[]][] = [
   ['Défis', ['Contre-la-montre', 'Survie', 'Arène d’évaluation']],
-  ['En famille', ['Duels', 'Quiz TV, à venir']],
+  ['En famille', ['Duels', 'Quiz TV, à venir', 'Mes amis', 'Mode TV']],
 ];
 
-describe('accueil : encadré du jour, deux grands modes, Défis et En famille dessous', () => {
+describe('accueil : deux grands modes, Défis et En famille dessous', () => {
   it('affiche les deux gros boutons puis les groupes Défis et En famille, sans mode retiré', async () => {
     renderApp('/hub', { skills: medalled() });
     const play = await screen.findByRole('list', { name: 'Jouer' });
@@ -42,17 +42,23 @@ describe('accueil : encadré du jour, deux grands modes, Défis et En famille de
     expect(await screen.findByRole('heading', { name: 'Arène d’évaluation' })).toBeInTheDocument();
   });
 
-  it('l’encadré du jour précède les grands modes, sans héros', async () => {
+  it('plus d’encadré du jour à l’accueil (onglet « Aujourd’hui »), sans héros', async () => {
     renderApp('/hub');
     const play = await screen.findByRole('list', { name: 'Jouer' });
-    const fire = await screen.findByRole('region', { name: 'Ma série' });
-    const quests = screen.getByRole('region', { name: /^Missions du jour/ });
-    // Les deux encadrés sont empilés dans la même colonne, à côté des modes.
-    expect(quests.parentElement).toBe(fire.parentElement);
-    expect(fire.parentElement!.parentElement!.parentElement).toBe(play.parentElement);
-    expect(quests.compareDocumentPosition(play)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.queryByRole('region', { name: 'Ma série' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: /^Missions du jour/ })).not.toBeInTheDocument();
     expect(play.closest('main')!.querySelector('[data-sprite]')).toBeNull();
     expect(screen.queryByRole('button', { name: /changer de héros/ })).not.toBeInTheDocument();
+  });
+
+  it('l’onglet « Aujourd’hui » remplace « Multi » : la série et les missions du jour', async () => {
+    const { user, address } = renderApp('/hub');
+    expect(await screen.findByRole('button', { name: 'Aujourd’hui' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Multi' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Aujourd’hui' }));
+    expect(address()).toBe('/jour');
+    expect(await screen.findByRole('region', { name: 'Ma série' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /^Missions du jour/ })).toBeInTheDocument();
   });
 
   it('Duels mène à l’écran des duels', async () => {

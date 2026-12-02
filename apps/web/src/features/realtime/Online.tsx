@@ -26,7 +26,7 @@ export function Online({ profile }: { readonly profile: Profile }) {
   };
 
   return (
-    <PageShell title="Joueurs connectés" back="/multi" nav={profile}>
+    <PageShell title="Joueurs connectés" back="/hub" nav={profile}>
       <div className="flex items-center gap-3">
         <Questy mood={others.length ? 'wow' : 'happy'} size={80} />
         <SpeechBubble>
