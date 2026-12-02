@@ -8,8 +8,13 @@ import { FireTrail } from './FireTrail.tsx';
 const STEPS = Array.from({ length: STREAK_CYCLE }, (_, i) => i + 1);
 /** Côtés en `rem` : les coffres grandissent avec les pastilles qu'ils cachent (grand écran). */
 const CHEST_SIZE = '2.25rem';
+/** Coffre du dernier jour, un peu plus gros : c'est le plus beau (demande client du 02/12). */
+const LAST_CHEST_SIZE = '2.75rem';
 /** Centré sur sa pastille (même centre que la pastille). */
-const BOX = { width: CHEST_SIZE, height: CHEST_SIZE };
+const boxOf = (days: number) => {
+  const side = days === STREAK_CYCLE ? LAST_CHEST_SIZE : CHEST_SIZE;
+  return { width: side, height: side };
+};
 /** Place où se pose la flamme de l'animation d'ouverture. */
 const TARGET_SIZE = '2.75rem';
 /**
@@ -61,7 +66,7 @@ function Chest({
   );
   if (!toOpen) {
     return (
-      <span aria-hidden className={`${CENTER} z-30 flex items-center justify-center`} style={BOX}>
+      <span aria-hidden className={`${CENTER} z-30 flex items-center justify-center`} style={boxOf(days)}>
         {img}
       </span>
     );
@@ -72,7 +77,7 @@ function Chest({
       aria-label="Ouvrir le coffre"
       onClick={onOpen}
       className={`${CENTER} pointer-events-auto z-30 flex cursor-pointer items-center justify-center`}
-      style={BOX}
+      style={boxOf(days)}
     >
       {img}
     </button>
@@ -142,7 +147,9 @@ export function StreakBar({
   const count = `${daysLabel(days)} d’affilée`;
   return (
     // Marge haute : juste la place des cendres.
-    <div className="pt-3">
+    // Marge droite : le dernier coffre dépasse de sa pastille de (2,75 − 1,625) / 2 rem ; on décale la fin de la barre
+    // d'autant pour garder le même vide à gauche et à droite.
+    <div className="pt-3 pr-[0.5625rem]">
       {/* Contour noir (z-0), gris (z-10), pastilles et feu (z-20), coffres (z-30). */}
       <div className="relative">
         <span aria-hidden className={`${TRACK} bg-outline right-4 h-[0.625rem] rounded-full`} style={RAISED} />

@@ -1,4 +1,4 @@
-import { PathList, PathPlayButton } from '../../shared/ui/Path.tsx';
+import { PathList, PathPlayButton, RewardsHeading } from '../../shared/ui/Path.tsx';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { chapterSens, type Chapter, type Sens, getOpenChapter } from '@epicademie/content';
 import { acquired, medal, nextChapterTier } from '@epicademie/engine';
@@ -34,7 +34,7 @@ export function Notions({ profile }: { readonly profile: Profile }) {
     <PageShell title={chapter.title} hideTitle back={`/jouer/entrainement/${subject}?classe=${chapter.grade}`}>
       <WhyLearn sens={chapterSens(chapter)} />
       {/* Chemin de notions, chacune avec sa médaille ; au bout, le coffre du chapitre. */}
-      <PathList label="Chemin des notions">
+      <PathList wide label="Chemin des notions">
         {chapter.skills.map((s) => {
           const st = states.get(s.id);
           const m = masteryOf(st, profile.gender);
@@ -106,18 +106,21 @@ function ChapterRewards({
   const skillIds = chapter.skills.map((s) => s.id).filter((id) => !disabled?.has(id));
   const next = nextChapterTier({ id: chapter.id, skillIds }, (id) => states.get(id)?.best ?? 0, earned);
   return (
-    <PathStep last>
-      <ChestReward
-        rewards={rewards}
-        kind="chapitre"
-        target={chapter.id}
-        next={next}
-        allDone="Tous les coffres du chapitre sont à toi !"
-        iconSize={64}
-        onCollect={collect}
-      />
-      {view}
-    </PathStep>
+    <>
+      <RewardsHeading />
+      <PathStep last>
+        <ChestReward
+          rewards={rewards}
+          kind="chapitre"
+          target={chapter.id}
+          next={next}
+          allDone="Tous les coffres du chapitre sont à toi !"
+          iconSize={64}
+          onCollect={collect}
+        />
+        {view}
+      </PathStep>
+    </>
   );
 }
 

@@ -45,7 +45,7 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
       <PlayerTitles profile={profile} titles={trophy ? [titleOf(trophy, target)] : []} />
       <p className="text-muted text-lg font-bold">Choisis un chapitre du programme de {gradeInfo(grade).name}.</p>
       {/* Chemin des chapitres, chacun avec sa médaille ; au bout, les coffres de la matière et le titre. */}
-      <PathList label="Chemin des chapitres">
+      <PathList wide label="Chemin des chapitres">
         {chapters.map((c) => {
           const p = chapterProgress(
             c.skills.map((s) => s.id),
