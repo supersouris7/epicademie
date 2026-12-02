@@ -1,5 +1,4 @@
 import { api } from '@epicademie/shared';
-import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useNavigate } from 'react-router';
 import { levelFromXp } from '@epicademie/engine';
@@ -32,7 +31,6 @@ export function ProfilePicker() {
   };
 
   const reduce = useReducedMotion();
-  const [editing, setEditing] = useState(false);
   const [toast, showToast] = useToast(3500);
   // Profils déjà ouverts sur un autre appareil : on ne peut pas les choisir ici.
   const { data: presence } = useQuery({
@@ -51,7 +49,6 @@ export function ProfilePicker() {
     selectProfile(id);
     void navigate('/hub');
   };
-  const edit = (id: string) => void navigate(`/profils/${id}/modifier`, { state: { from: '/' } });
 
   return (
     <PageShell>
@@ -93,20 +90,12 @@ export function ProfilePicker() {
             >
               <button
                 type="button"
-                onClick={() => (editing ? edit(p.id) : choose(p.id))}
-                aria-label={editing ? `Modifier le profil de ${p.name}` : `${p.name}, ${caption}`}
+                onClick={() => choose(p.id)}
+                aria-label={`${p.name}, ${caption}`}
                 className="group flex w-full flex-col items-center gap-1 rounded-3xl p-1 outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]"
               >
                 <span className="relative flex w-full justify-center transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
                   <CharacterAvatar avatar={p.avatar} frame={p.classTier ?? 'base'} size={160} />
-                  {editing && (
-                    <span
-                      aria-hidden
-                      className="bg-accent border-outline absolute right-1 bottom-2 grid h-11 w-11 place-items-center rounded-full border-[3px]"
-                    >
-                      <GameIcon id="icons-navigation-edit" size={26} />
-                    </span>
-                  )}
                 </span>
                 <span className="font-display text-toon text-xl leading-tight tracking-wide break-words">{p.name}</span>
                 <span className={`text-sm font-bold ${busy.has(p.id) ? 'text-[var(--gold)]' : 'text-muted'}`}>
@@ -132,19 +121,9 @@ export function ProfilePicker() {
         )}
       </ul>
 
-      {/* Actions secondaires, discrètes : modifier les profils, Espace parent (ou espace élève), déconnexion. */}
+      {/* Actions secondaires, discrètes : Espace parent (ou espace élève), déconnexion. Les profils se modifient
+          dans les paramètres du joueur. */}
       <div className="mt-auto flex flex-col items-center gap-3 pt-4">
-        {(profiles?.length ?? 0) > 0 && (
-          <button
-            type="button"
-            onClick={() => setEditing((e) => !e)}
-            aria-pressed={editing}
-            className="font-display text-muted flex items-center gap-2 text-lg underline-offset-4 hover:text-white hover:underline"
-          >
-            <GameIcon id="icons-navigation-edit" size={22} />
-            {editing ? 'Terminé' : 'Modifier les profils'}
-          </button>
-        )}
         {autonomous ? (
           <StudentSpace />
         ) : (

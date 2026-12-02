@@ -50,7 +50,7 @@ export function SignOutButton({ discreet = false }: { readonly discreet?: boolea
           type="button"
           disabled={busy}
           onClick={() => void signOut()}
-          className="text-muted min-h-11 self-center px-4 font-bold underline disabled:opacity-50"
+          className="text-muted min-h-11 self-center rounded-full border-2 border-white/20 px-5 font-bold transition hover:border-white/50 hover:text-white disabled:opacity-50"
         >
           Se déconnecter
         </button>
