@@ -192,11 +192,12 @@ export function TrophiesPage({ profile }: { readonly profile: Profile }) {
           {ITEMS.map((item) => (
             <span
               key={item}
-              className="bg-surface-2 font-display flex items-center gap-1 rounded-full py-0.5 pr-3 pl-1 text-lg"
+              className="bg-surface-2 font-display flex shrink-0 items-center gap-1 rounded-full py-0.5 pr-3 pl-1 text-lg leading-none whitespace-nowrap"
               role="img"
               aria-label={`${ITEM_INFO[item].name} × ${bosses?.inventory[item] ?? 0}`}
             >
-              <GameIcon id={ITEM_ICONS[item]} size={28} />× {bosses?.inventory[item] ?? 0}
+              <GameIcon id={ITEM_ICONS[item]} size={28} />
+              <span>×{bosses?.inventory[item] ?? 0}</span>
             </span>
           ))}
         </div>
