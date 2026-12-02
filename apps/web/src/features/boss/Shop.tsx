@@ -152,7 +152,7 @@ function ShopCard({ icon, name, use, stock, max, color, price, disabled, label, 
         disabled={disabled}
         aria-label={label}
         onClick={onBuy}
-        className="cartoon cartoon-press font-display flex w-full items-center justify-center gap-1.5 rounded-full bg-black/35 py-1.5 text-xl text-[var(--gold)] disabled:cursor-not-allowed disabled:bg-black/45 disabled:text-white/55 disabled:[&_img]:grayscale"
+        className="cartoon cartoon-press font-display flex w-full items-center justify-center gap-1.5 rounded-full bg-black/35 py-1.5 text-xl text-[var(--gold)] disabled:cursor-not-allowed disabled:bg-black/45 disabled:text-white/55"
       >
         {price}
         <GameIcon id="icons-resources-coin" size={24} />
