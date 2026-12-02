@@ -27,9 +27,7 @@ export function Shop({ profile }: { readonly profile: Profile }) {
   };
   return (
     <PageShell title="Boutique" nav={profile}>
-      <p className="text-muted font-bold">
-        Utilise tes pièces pour préparer tes combats. Les diamants sont très rares.
-      </p>
+      <p className="text-muted font-bold">Utilise tes pièces pour préparer tes combats.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         {ITEMS.map((item) => {
           const price = ITEM_PRICES[item];
