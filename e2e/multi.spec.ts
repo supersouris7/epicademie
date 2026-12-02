@@ -15,9 +15,9 @@ test('Plusieurs joueurs : connectés, message, profil déjà ouvert refusé, ar�
 
   // Tom arrive : petite bulle chez Léa (elle était déjà connectée).
   await expect(lea.getByRole('status').filter({ hasText: `Tom${suffix} vient de se connecter` })).toBeVisible();
-  // Questy annonce les joueurs connectés dans le menu Multijoueur (plus sur l'accueil).
+  // Questy annonce les joueurs connectés dans « Mes amis » (plus sur l'accueil).
   await expect(lea.getByRole('button', { name: /Joueurs connectés/ })).toHaveCount(0);
-  await lea.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Multi' }).click();
+  await lea.getByRole('button', { name: 'Mes amis' }).click();
   await expect(lea.getByRole('button', { name: /Joueurs connectés : [1-9]/ })).toBeVisible();
   await expect(lea.getByText(new RegExp(`Tom${suffix}`)).first()).toBeVisible();
 

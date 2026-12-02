@@ -1,3 +1,4 @@
+import { OnlineBanner } from './OnlineBanner.tsx';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Friend, type FriendsView, type Profile } from '@epicademie/shared';
@@ -49,7 +50,9 @@ export function Friends({ profile }: { readonly profile: Profile }) {
   });
 
   return (
-    <PageShell title="Mes amis" back="/multi" nav={profile}>
+    <PageShell title="Mes amis" back="/hub" nav={profile}>
+      {/* Joueurs connectés (ancien écran « Multi ») : Questy les annonce, un toucher ouvre la liste. */}
+      <OnlineBanner meId={profile.id} />
       <section className="cartoon bg-surface flex flex-col items-center gap-1 p-4 text-center">
         <h2 className="font-display text-xl tracking-wide">Mon code ami</h2>
         <p className="font-display text-gold text-5xl tracking-[0.2em]" aria-label="Mon code ami">

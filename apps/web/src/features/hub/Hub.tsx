@@ -19,7 +19,7 @@ import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { useEntrance } from '../../shared/lib/entrance.ts';
 import { DEFI_MIN_MEDALS } from '@epicademie/engine';
-import { DailyCard } from '../daily/index.ts';
+import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 
 /** Les deux grands modes jouables, chacun sa couleur. */
 const MAIN_MODES: readonly { id: ModeId; color: string }[] = [
@@ -82,13 +82,9 @@ export function Hub({ profile }: { readonly profile: Profile }) {
         </button>
       )}
 
-      <div className="grid grid-cols-2 gap-4 phone:grid-cols-1">
-        {/* La colonne garde sa place pendant le chargement de l'encadré. */}
-        <div className="flex min-w-0 flex-col phone:empty:hidden">
-          <DailyCard profile={profile} />
-        </div>
-
-        <ul className="flex flex-col gap-4" aria-label="Jouer">
+      {/* La série et les missions du jour sont dans l'onglet « Aujourd'hui » (refonte du menu du 02/12). */}
+      <div>
+        <ul className="grid gap-4 sm:grid-cols-2" aria-label="Jouer">
           {MAIN_MODES.map((m, i) => {
             const mode = getMode(m.id);
             if (!mode) return null;
@@ -124,6 +120,7 @@ export function Hub({ profile }: { readonly profile: Profile }) {
           <h2 id={`groupe-${cat.id}`} className="font-display text-2xl tracking-wide">
             {cat.name}
           </h2>
+          {/* Multijoueur (ancien onglet « Multi ») : les modes, puis les amis et le mode TV. */}
           <ul className="grid grid-cols-2 gap-4 phone:grid-cols-1">
             {MODES.filter((m) => m.category === cat.id).map((mode, i) => (
               <ModeTile
@@ -137,6 +134,16 @@ export function Hub({ profile }: { readonly profile: Profile }) {
               />
             ))}
           </ul>
+          {cat.id === 'multi' && (
+            <div className="grid grid-cols-2 gap-3 phone:grid-cols-1">
+              <GameButton variant="accent" icon="icons-navigation-team" onClick={() => void navigate('/amis')}>
+                Mes amis
+              </GameButton>
+              <GameButton variant="surface" onClick={() => void navigate('/tv')}>
+                Mode TV
+              </GameButton>
+            </div>
+          )}
         </section>
       ))}
       {explain && message !== null && (

@@ -34,7 +34,7 @@ export function TvScreen() {
 
   if (!arena || arena.phase === 'lobby') {
     return (
-      <PageShell title="Mode TV" back="/multi">
+      <PageShell title="Mode TV" back="/hub">
         <div className="flex flex-col items-center gap-4 text-center">
           <Questy mood="wink" size={160} />
           <p className="font-display text-3xl tracking-wide">

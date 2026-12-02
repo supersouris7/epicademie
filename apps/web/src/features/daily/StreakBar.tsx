@@ -64,7 +64,8 @@ function Chest({
       }`}
     />
   );
-  if (!toOpen) {
+  // Sans `onOpen` (écran d'ouverture du jour, déjà tout entier un bouton) : coffre posé, non cliquable.
+  if (!toOpen || !onOpen) {
     return (
       <span aria-hidden className={`${CENTER} z-30 flex items-center justify-center`} style={boxOf(days)}>
         {img}
@@ -124,7 +125,7 @@ function Step({
     >
       <Pill reached={reached} />
       {target && <span data-flame-target className={CENTER} style={{ width: TARGET_SIZE, height: TARGET_SIZE }} />}
-      {chest && <Chest chest={chest} onOpen={() => onOpen?.(chest.days)} />}
+      {chest && <Chest chest={chest} onOpen={onOpen && (() => onOpen(chest.days))} />}
     </li>
   );
 }

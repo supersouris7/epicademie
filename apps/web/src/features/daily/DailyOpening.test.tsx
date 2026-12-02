@@ -38,10 +38,14 @@ describe('ouverture du jour', () => {
     vi.useFakeTimers();
   });
 
-  it('une fois par jour : écran plein avec le nombre de jours, sans barre ni message de coffre', async () => {
+  it('une fois par jour : écran plein avec le nombre de jours et la barre de la série, sans message de coffre', async () => {
     const first = open();
     await wait(50);
-    expect(shown()).toHaveTextContent('5jours d’affilée !Touche l’écran pour jouer');
+    expect(shown()).toHaveTextContent('5jours d’affilée !');
+    expect(shown()).toHaveTextContent('Touche l’écran pour jouer');
+    // La barre de la série (avec ses coffres), non cliquable : l'écran entier est le bouton.
+    expect(screen.getByRole('list', { name: /^Ma série/ })).toBeInTheDocument();
+    expect(screen.getAllByTestId('streak-chest')).toHaveLength(2);
     expect(screen.getByTestId('opening-fire')).toBeInTheDocument();
     expect(shown()).not.toHaveTextContent(/coffre/i);
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
@@ -99,7 +103,9 @@ describe('ouverture du jour', () => {
   it('animations réduites : écran figé, tout est lisible tout de suite', async () => {
     open({ reduced: true });
     await wait(50);
-    expect(shown()).toHaveTextContent('5jours d’affilée !Touche l’écran pour jouer');
+    expect(shown()).toHaveTextContent('5jours d’affilée !');
+    expect(shown()).toHaveTextContent('Touche l’écran pour jouer');
+    expect(screen.getByRole('list', { name: 'Ma série : 5 jours d’affilée' })).toBeInTheDocument();
     expect(screen.getByTestId('opening-fire')).toHaveAttribute('data-still', 'true');
     expect(screen.getByTestId('opening-count')).not.toHaveStyle({ opacity: '0' });
   });
