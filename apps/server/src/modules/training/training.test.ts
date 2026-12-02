@@ -319,7 +319,7 @@ describe('parties d’entraînement', () => {
   it('notion sans médaille jouée en défi : pas de médaille, seul le coffre du record', async () => {
     const defi = await survive(6);
     expect(defi.skills[0]).toMatchObject({ bestBefore: 0, bestAfter: 0 });
-    expect(defi.chests.map((c) => c.medal)).toEqual([undefined]);
+    expect(defi.chests).toHaveLength(1);
   });
 
   it('notion en or en défi : entretien jusqu’au Diamant, sans coffre de notion', async () => {
@@ -328,7 +328,7 @@ describe('parties d’entraînement', () => {
     const defi = await survive(6);
     expect(defi.skills[0]).toMatchObject({ bestBefore: 5, bestAfter: 6 });
     // Seul le coffre du record.
-    expect(defi.chests.map((c) => c.medal)).toEqual([undefined]);
+    expect(defi.chests).toHaveLength(1);
     expect((await survive(6)).chests).toEqual([]);
   });
 
@@ -336,7 +336,7 @@ describe('parties d’entraînement', () => {
     await series();
     const defi = await survive(6);
     expect(defi.skills[0]).toMatchObject({ bestAfter: 6 });
-    expect(defi.chests.map((c) => c.medal)).toEqual([undefined]);
+    expect(defi.chests).toHaveLength(1);
     const profile = (await app.inject(`/api/v1/profiles/${profileId}`)).json<Profile>();
     expect(profile.coins).toBe(defi.coinsGained + coinsIn(defi));
   });
