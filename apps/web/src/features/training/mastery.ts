@@ -1,5 +1,5 @@
 import { getChapter } from '@epicademie/content';
-import { classTitle, highestTier, MEDAL_LABELS, subjectTitle } from '@epicademie/engine';
+import { classTitle, highestTier, subjectTitle } from '@epicademie/engine';
 import {
   gradeInfo,
   subjectLabel,
@@ -29,10 +29,6 @@ export const pendingTiers = (
 /** Plus haut titre déjà récupéré d'une matière ou d'une classe. */
 export const claimedTier = (rewards: readonly MasteryState[], kind: MasteryKind, target: string): BossMedal | null =>
   highestTier(rewards.filter((r) => r.kind === kind && r.target === target && !r.titlePending).map((r) => r.tier));
-
-/** « 4/6 en bronze ». */
-export const tierProgress = (p: { readonly done: number; readonly total: number; readonly tier: BossMedal }) =>
-  `${p.done}/${p.total} en ${MEDAL_LABELS[p.tier].toLowerCase()}`;
 
 /** Plus haut palier gagné pour un chapitre (sa médaille) ou une matière. */
 export const earnedTier = (rewards: readonly MasteryReward[], kind: MasteryKind, target: string): BossMedal | null =>
@@ -72,6 +68,3 @@ export function bestRewards(rewards: readonly MasteryReward[], kind: MasteryKind
 /** Nom seul d'un titre de classe : « Coach », « Grand maître » (sans « de 5e »). */
 export const classTitleName = (tier: BossMedal, grade: Grade): string =>
   classTitle(tier, grade).replace(/ (de|·) .*$/, '');
-
-/** Condition courte d'un palier de titre de classe : « Toutes les matières en argent ». */
-export const titleCondition = (tier: BossMedal) => `Toutes les matières en ${MEDAL_LABELS[tier].toLowerCase()}`;

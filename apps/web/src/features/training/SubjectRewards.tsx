@@ -2,7 +2,7 @@ import { nextTier } from '@epicademie/engine';
 import { subjectTarget, type Grade, type MasteryState, type Profile, type SubjectId } from '@epicademie/shared';
 import type { Chapter } from '@epicademie/content';
 import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
-import { earnedTier, tierProgress, titleOf } from './mastery.ts';
+import { earnedTier, titleOf } from './mastery.ts';
 import { ChestReward, PathStep, TitleReward, useCollect } from './MasteryViews.tsx';
 import { SubjectCup } from './TitleArt.tsx';
 
@@ -35,7 +35,6 @@ export function SubjectRewards({
           target={target}
           next={next}
           name={(tier) => `Grand ${MEDAL_CHESTS[tier].toLowerCase()}`}
-          progress={(n) => `Chapitres : ${tierProgress(n)}`}
           allDone="Tous les grands coffres sont à toi !"
           iconSize={80}
           onCollect={collect}
@@ -49,7 +48,6 @@ export function SubjectRewards({
           next={next}
           title={(tier) => titleOf(tier, target)}
           art={(tier) => <SubjectCup tier={tier} size={80} />}
-          lockedDetail={next ? `Chapitres : ${tierProgress(next)}` : 'Pas encore gagné'}
           onCollect={collect}
         />
         {view}
