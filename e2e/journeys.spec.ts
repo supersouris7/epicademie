@@ -547,6 +547,7 @@ async function expectStreakBar(page: Page): Promise<void> {
       return {
         inner: root.querySelector('h2')!.getBoundingClientRect().width,
         list: list.getBoundingClientRect().width,
+        rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
         // Diamètre d’une pastille, contour compris (1,625 rem).
         pill: 1.625 * parseFloat(getComputedStyle(document.documentElement).fontSize),
         lines: [...list.parentElement!.querySelectorAll(':scope > span')].map((e) => box(e).y),
@@ -560,7 +561,8 @@ async function expectStreakBar(page: Page): Promise<void> {
         })),
       };
     });
-    expect(Math.abs(boxes.list - boxes.inner)).toBeLessThanOrEqual(1);
+    // La barre s'arrête un peu avant le bord droit (le dernier coffre, plus gros, dépasse de sa pastille).
+    expect(Math.abs(boxes.list + 0.5625 * boxes.rem - boxes.inner)).toBeLessThanOrEqual(1);
     expect(boxes.steps).toHaveLength(7);
     for (const y of [...boxes.lines, ...boxes.steps.map((s) => s.y)]) {
       expect(Math.abs(y - boxes.steps[0]!.y)).toBeLessThanOrEqual(1);

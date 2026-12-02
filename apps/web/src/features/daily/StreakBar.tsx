@@ -147,7 +147,9 @@ export function StreakBar({
   const count = `${daysLabel(days)} d’affilée`;
   return (
     // Marge haute : juste la place des cendres.
-    <div className="pt-3">
+    // Marge droite : le dernier coffre dépasse de sa pastille de (2,75 − 1,625) / 2 rem ; on décale la fin de la barre
+    // d'autant pour garder le même vide à gauche et à droite.
+    <div className="pt-3 pr-[0.5625rem]">
       {/* Contour noir (z-0), gris (z-10), pastilles et feu (z-20), coffres (z-30). */}
       <div className="relative">
         <span aria-hidden className={`${TRACK} bg-outline right-4 h-[0.625rem] rounded-full`} style={RAISED} />
