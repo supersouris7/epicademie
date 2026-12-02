@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { motion, type Variants } from 'motion/react';
 import { useEntrance } from '../lib/entrance.ts';
+import { GameButton, type GameButtonProps } from './game/GameButton.tsx';
 
 /** Parcours en étapes (Entraînement, Mode Histoire) : une liste ordonnée qui mène à un but, en bas. */
 
@@ -42,6 +43,22 @@ export function PathStep({ last = false, children }: { readonly last?: boolean; 
       )}
       {children}
     </motion.li>
+  );
+}
+
+/**
+ * Bouton de lancement d'une tuile de chemin (combat de boss, Entraînement) : pleine largeur sous la
+ * tuile sur téléphone, à droite sur la même ligne au-delà (tuile en `flex flex-wrap`).
+ */
+export function PathPlayButton({ className = '', ...props }: GameButtonProps) {
+  return (
+    <GameButton
+      variant="danger"
+      size="sm"
+      icon="icons-navigation-play"
+      className={`w-full sm:w-auto ${className}`}
+      {...props}
+    />
   );
 }
 

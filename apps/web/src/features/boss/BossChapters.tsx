@@ -17,10 +17,9 @@ import {
 } from '@epicademie/shared';
 import { bossesKey, equipItems, useBosses } from './api.ts';
 import { BlinkText } from '../../shared/ui/game/BlinkText.tsx';
-import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
-import { PathList, PathStep, RewardStep } from '../../shared/ui/Path.tsx';
+import { PathList, PathPlayButton, PathStep, RewardStep } from '../../shared/ui/Path.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { GradeStepper } from '../../shared/ui/GradeStepper.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
@@ -266,15 +265,7 @@ function BossRow({ chapter, record, locked, onFight, onSoon }: BossRowProps) {
         {ready ? (
           <div className="cartoon bg-surface flex flex-wrap items-center gap-3 p-3">
             {body}
-            <GameButton
-              variant="danger"
-              size="sm"
-              icon="icons-navigation-play"
-              onClick={onFight}
-              className="w-full sm:w-auto"
-            >
-              {record ? 'Rejouer' : 'Combattre'}
-            </GameButton>
+            <PathPlayButton onClick={onFight}>{record ? 'Rejouer' : 'Combattre'}</PathPlayButton>
           </div>
         ) : (
           <button
