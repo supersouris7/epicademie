@@ -34,7 +34,7 @@ function useAvatarSize() {
 }
 
 /** Durée de l'animation de choix d'un profil (ms), avant d'ouvrir l'accueil. */
-const CHOICE_MS = 320;
+const CHOICE_MS = 160;
 
 export function ProfilePicker() {
   const { data: profiles, isPending, isError, refetch } = useProfiles();
@@ -60,7 +60,7 @@ export function ProfilePicker() {
   const myId = useSession((s) => s.profileId);
   const busy = new Set((presence?.online ?? []).filter((id) => id !== myId));
   // Un profil ouvert ailleurs se choisit quand même : ce nouvel appareil prend la main.
-  // Choix : l'avatar choisi grossit dans un anneau doré, les autres s'effacent, puis on part (≈ 0,3 s).
+  // Choix : l'avatar choisi grossit dans un anneau doré, les autres s'effacent, puis on part (≈ 0,16 s).
   const [chosen, setChosen] = useState<string | null>(null);
   const choose = (id: string) => {
     if (chosen) return;
