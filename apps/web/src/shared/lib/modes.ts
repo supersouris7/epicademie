@@ -9,6 +9,7 @@ export const MODE_MOODS: Record<ModeId, MoodId> = {
   survie: 'cool',
   arene: 'angry',
   evaluation: 'proud',
+  quiz: 'wow',
 };
 
 export const CATEGORY_COLORS: Record<ModeCategory, string> = {

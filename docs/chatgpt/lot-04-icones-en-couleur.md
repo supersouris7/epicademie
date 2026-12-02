@@ -1,7 +1,7 @@
 <!-- Fichier généré par apps/web/scripts/assets/plan.ts à partir de apps/web/src/design/assets.ts — ne pas modifier à la main. -->
 # Épicadémie — Lot 4 — Icônes en couleur
 
-84 images, demandes 18 à 28 (11 messages à envoyer).
+85 images, demandes 18 à 28 (11 messages à envoyer).
 
 ## Marche à suivre
 
@@ -168,24 +168,25 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 23. Planche « modes » (8 éléments)
+#### 23. Planche « modes » (9 éléments)
 Enregistrer sous `assets-src/originals/sheets/modes.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
-Cases : 1 → `icons/modes/entrainement` · 2 → `icons/modes/boss` · 3 → `icons/modes/chrono` · 4 → `icons/modes/survie` · 5 → `icons/modes/arene` · 6 → `icons/modes/raid` · 7 → `icons/modes/quiz` · 8 → `icons/modes/course`
+Cases : 1 → `icons/modes/entrainement` · 2 → `icons/modes/boss` · 3 → `icons/modes/chrono` · 4 → `icons/modes/evaluation` · 5 → `icons/modes/survie` · 6 → `icons/modes/arene` · 7 → `icons/modes/raid` · 8 → `icons/modes/quiz` · 9 → `icons/modes/course`
 
 ```text
-Image 1024×1024 : planche de 8 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
+Image 1024×1024 : planche de 9 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
 Ordre : de gauche à droite, puis de haut en bas. Chaque élément est centré dans sa case et ne déborde jamais sur une autre ; les cases en trop restent vides.
 Cadrage de chaque élément : objet seul, centré, vu de face, marge de 10 % autour.
 Tous les éléments ont la même épaisseur de contour, la même lumière et la même échelle visuelle.
 
-1. haltère violet et orange
-2. tête de mort cartoon blanche dans un hexagone rouge
-3. chronomètre cyan
-4. cœur rouge protégé par un bouclier
-5. deux blasters jouets croisés
-6. trois casques de héros côte à côte
-7. buzzer rouge de jeu télévisé
-8. drapeau à damier et éclair
+1. haltère violet à bandes cyan
+2. silhouette encapuchonnée aux yeux lumineux (Mode Histoire)
+3. chronomètre orange
+4. presse-papiers violet à coches vertes (Arène d’évaluation)
+5. cœur rouge à pansement
+6. deux épées croisées (Duels)
+7. trois casques de héros côte à côte
+8. buzzer rouge de jeu télévisé
+9. drapeau à damier et éclair
 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```

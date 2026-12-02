@@ -131,11 +131,12 @@ export const ICONS: readonly (readonly [sheet: string, rows: readonly IconRow[]]
   [
     'modes',
     [
-      ['icons/modes/entrainement', 'haltère violet et orange', 1],
-      ['icons/modes/boss', 'tête de mort cartoon blanche dans un hexagone rouge', 1],
-      ['icons/modes/chrono', 'chronomètre cyan', 1],
-      ['icons/modes/survie', 'cœur rouge protégé par un bouclier', 1],
-      ['icons/modes/arene', 'deux blasters jouets croisés', 1],
+      ['icons/modes/entrainement', 'haltère violet à bandes cyan', 1],
+      ['icons/modes/boss', 'silhouette encapuchonnée aux yeux lumineux (Mode Histoire)', 1],
+      ['icons/modes/chrono', 'chronomètre orange', 1],
+      ['icons/modes/evaluation', 'presse-papiers violet à coches vertes (Arène d’évaluation)', 1],
+      ['icons/modes/survie', 'cœur rouge à pansement', 1],
+      ['icons/modes/arene', 'deux épées croisées (Duels)', 1],
       ['icons/modes/raid', 'trois casques de héros côte à côte', 1],
       ['icons/modes/quiz', 'buzzer rouge de jeu télévisé', 1],
       ['icons/modes/course', 'drapeau à damier et éclair', 1],
