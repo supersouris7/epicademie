@@ -1,4 +1,5 @@
 import { and, asc, eq, isNull, sql, type SQL } from 'drizzle-orm';
+import { z } from 'zod';
 import { ChestSchema, type Chest, type MasteryKind, type MasteryReward, type MasteryState } from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
 import { classRewards, masteryRewards } from '../../db/schema.ts';
@@ -7,6 +8,13 @@ import { classRewards, masteryRewards } from '../../db/schema.ts';
  * Accès aux paliers de chapitre, de matière (`mastery_rewards`) et de classe (`class_rewards`)
  * gagnés.
  */
+/**
+ * Coffres d'un palier tels qu'ils sont gardés : un seul coffre (chapitre, ou ancien format) ou la liste de
+ * ceux d'une matière ou d'une classe (docs/adr/0057), dans l'ordre d'ouverture.
+ */
+const StoredChestsSchema = z.union([ChestSchema.transform((c) => [c]), z.array(ChestSchema)]);
+const stored = (chests: readonly Chest[]) => (chests.length === 1 ? chests[0] : chests);
+
 export function masteryRepo(db: Executor) {
   const columns = { kind: masteryRewards.kind, target: masteryRewards.target, tier: masteryRewards.tier };
   const classColumns = { target: classRewards.grade, tier: classRewards.tier };
@@ -36,7 +44,8 @@ export function masteryRepo(db: Executor) {
     },
 
     /** Inscrit un palier et son coffre ; false s'il l'était déjà (jamais deux fois). */
-    async insert(profileId: string, { kind, target, tier }: MasteryReward, chest: Chest): Promise<boolean> {
+    async insert(profileId: string, { kind, target, tier }: MasteryReward, chests: readonly Chest[]): Promise<boolean> {
+      const chest = stored(chests);
       const rows =
         kind === 'classe'
           ? await db
@@ -53,7 +62,8 @@ export function masteryRepo(db: Executor) {
     },
 
     /** Coffre tel qu'il a été remis (objets réellement ajoutés au sac). */
-    async setChest(profileId: string, { kind, target, tier }: MasteryReward, chest: Chest): Promise<void> {
+    async setChest(profileId: string, { kind, target, tier }: MasteryReward, chests: readonly Chest[]): Promise<void> {
+      const chest = stored(chests);
       if (kind === 'classe') {
         await db
           .update(classRewards)
@@ -89,21 +99,21 @@ export function masteryRepo(db: Executor) {
       kind: MasteryKind,
       target: string,
       at: Date,
-    ): Promise<(MasteryReward & { readonly chest: Chest })[]> {
+    ): Promise<(MasteryReward & { readonly chests: readonly Chest[] })[]> {
       if (kind === 'classe') {
         const rows = await db
           .update(classRewards)
           .set({ collectedAt: at })
           .where(and(...ofClass(profileId, target), isNull(classRewards.collectedAt)))
           .returning({ ...classColumns, chest: classRewards.chest });
-        return rows.map(asClass).map((r) => ({ ...r, chest: ChestSchema.parse(r.chest) }));
+        return rows.map(asClass).map((r) => ({ ...r, chests: StoredChestsSchema.parse(r.chest) }));
       }
       const rows = await db
         .update(masteryRewards)
         .set({ collectedAt: at })
         .where(and(...ofTarget(profileId, kind, target), isNull(masteryRewards.collectedAt)))
         .returning({ ...columns, chest: masteryRewards.chest });
-      return rows.map((r) => ({ ...r, chest: ChestSchema.parse(r.chest) }));
+      return rows.map((r) => ({ ...r, chests: StoredChestsSchema.parse(r.chest) }));
     },
 
     /** Titres gagnés d'une cible et pas encore récupérés, marqués récupérés (donnés une seule fois). */

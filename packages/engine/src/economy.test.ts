@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { AVAILABLE_HEROES, ITEM_PRICES, ITEMS, DIAMOND_PRICE, type MasteryReward } from '@epicademie/shared';
-import { masteryChest } from './loot.ts';
+import { CHEST_RARITIES } from '@epicademie/shared';
+import { ECONOMY, type ChestDraw } from './economy.ts';
+import { masteryChests } from './loot.ts';
 import { missingRewards } from './mastery.ts';
 import { SERIES_LENGTH, seriesScore } from './srs.ts';
 import { coinsForXp, PERFECT_BONUS } from './xp.ts';
@@ -85,10 +87,11 @@ function simulate(player: Player, seed: number, perNotion = SERIES_PER_NOTION): 
     const best = (id: string) => bests[Number(id)] ?? 0;
     const won = missingRewards({ chapters: [chapter], subjects: [], best, owned });
     for (const reward of won) {
-      const chest = masteryChest('chapitre', reward.tier, random);
-      o.chests++;
-      o.coins += chest.coins;
-      o.items += Object.values(chest.items).reduce((a, b) => a + b, 0);
+      for (const chest of masteryChests('chapitre', reward.tier, random)) {
+        o.chests++;
+        o.coins += chest.coins;
+        o.items += Object.values(chest.items).reduce((a, b) => a + b, 0);
+      }
     }
     owned = [...owned, ...won];
     o.series++;
@@ -143,6 +146,77 @@ const population = (player: Player, run = (seed: number) => simulate(player, see
 
 const REGULAR: Player = { accuracy: 0.75, seriesPerDay: 2 };
 
+/**
+ * Gains attendus de toutes les sources de coffres sur une année type (hypothèses ci-dessous), calculés
+ * exactement (sans tirage), comparés à ceux de l'ancien barème (docs/adr/0057) : pièces, objets et
+ * diamant à ±10 % près (±20 % pour les diamants, peu nombreux : 66 par an dans l'ancien barème).
+ */
+describe('gains attendus des coffres : l’échelle unique garde l’économie', () => {
+  type Gain = readonly [items: number, coins: number, diamonds: number];
+  const add = (a: Gain, b: Gain, k = 1): Gain => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
+  const ZERO: Gain = [0, 0, 0];
+  const content = (i: number): Gain => {
+    const c = ECONOMY.chest.content[CHEST_RARITIES[i] ?? 'commun'];
+    return [c.items, c.coins, c.diamonds];
+  };
+  /** Contenu moyen d'un coffre selon son plancher (indice 0 à 3) et ses chances de monter. */
+  const expected = ({ floor, rise }: ChestDraw): Gain => {
+    let reach = 1;
+    let total = ZERO;
+    for (let at = CHEST_RARITIES.indexOf(floor); at < 4; at++) {
+      const up = at === 3 ? 0 : (rise[Math.min(at - CHEST_RARITIES.indexOf(floor), rise.length - 1)] ?? 0);
+      total = add(total, content(at), reach * (1 - up));
+      reach *= up;
+    }
+    return total;
+  };
+  const draw = (floor: number, rise: readonly number[]): ChestDraw => ({
+    floor: CHEST_RARITIES[floor] ?? 'commun',
+    rise,
+  });
+  const hint: Gain = [1, 0, 0];
+
+  // Année type : nombre de coffres par source (hypothèses d'équilibrage, aucune donnée réelle).
+  const BOSS = [6, 4, 2, 0];
+  const DEFI = [8, 6, 4, 2];
+  const CHAPITRES = [30, 24, 15, 6];
+  const MATIERES = [5, 4, 2, 1];
+  const CLASSES = [1, 1, 0.5, 0];
+  const byTier = (counts: number[], gain: (tier: number) => Gain) =>
+    counts.reduce<Gain>((sum, n, tier) => add(sum, gain(tier), n), ZERO);
+  const mastery = (kind: 'chapitre' | 'matiere' | 'classe', counts: number[]) =>
+    byTier(counts, (tier) =>
+      add(ZERO, expected(draw(tier, ECONOMY.masteryChest.rise[kind])), ECONOMY.masteryChest.chests[kind]),
+    );
+  const daily = ECONOMY.dailyChest;
+  const streak = ECONOMY.streakChests;
+
+  const AFTER: Gain = [
+    add(ZERO, add(expected(daily), hint), 120),
+    add(add(ZERO, add(expected(streak[4]), hint), 20), add(expected(streak[7]), hint), 10),
+    add(ZERO, expected(ECONOMY.duel.dailyChest), 30),
+    add(add(ZERO, expected(ECONOMY.evaluation.chest), 3), expected(ECONOMY.evaluation.chestPersevering), 3),
+    byTier(BOSS, (tier) => expected(draw(tier, ECONOMY.chest.bossRise))),
+    byTier(DEFI, (tier) => content(tier)),
+    mastery('chapitre', CHAPITRES),
+    mastery('matiere', MATIERES),
+    mastery('classe', CLASSES),
+  ].reduce<Gain>((sum, g) => add(sum, g), ZERO);
+
+  /** Ancien barème sur la même année : coffre du jour 2 objets / 20 pièces, etc. (docs/adr/0049, 0050, 0054). */
+  const BEFORE: Gain = [469, 13_030, 66];
+
+  it.each([
+    ['objets', 0, 0.1],
+    ['pièces', 1, 0.1],
+    ['diamants', 2, 0.2],
+  ] as const)('%s : proches de l’ancien barème', (_name, key, margin) => {
+    const ratio = AFTER[key] / BEFORE[key];
+    expect(ratio).toBeGreaterThan(1 - margin);
+    expect(ratio).toBeLessThan(1 + margin);
+  });
+});
+
 describe('économie simulée sur une année scolaire', () => {
   const regular = population(REGULAR);
   const perSeries = (key: 'coins' | 'items', all = regular) => median(all.map((o) => o[key] / o.series));
@@ -152,11 +226,14 @@ describe('économie simulée sur une année scolaire', () => {
     ['coins', true],
     ['items', false],
     ['items', true],
-  ] as const)('%s : à ±25 %% des règles précédentes (révisions à échéance : %s)', (key, revision) => {
+  ] as const)('%s : à ±25 %% (objets : ±40 %%) des règles précédentes (révisions à échéance : %s)', (key, revision) => {
     const before = population(REGULAR, (seed) => simulateBefore(REGULAR, seed, revision));
     const ratio = perSeries(key) / perSeries(key, before);
-    expect(ratio).toBeGreaterThan(0.75);
-    expect(ratio).toBeLessThan(1.25);
+    // Les coffres de chapitre seuls : les objets sont un peu plus nombreux qu'avant (ADR 0057), compensés
+    // par les autres sources (voir « gains attendus » ci-dessus, toutes sources, à ±10 %).
+    const margin = key === 'items' ? 0.4 : 0.25;
+    expect(ratio).toBeGreaterThan(1 - margin);
+    expect(ratio).toBeLessThan(1 + margin);
   });
 
   it('les objets se gagnent en jouant ; la boutique reste un complément', () => {
@@ -168,8 +245,9 @@ describe('économie simulée sur une année scolaire', () => {
   it('pas de « farm » : rejouer sans fin un même chapitre plafonne à ses 4 coffres', () => {
     const farm = simulate({ accuracy: 1, seriesPerDay: 4 }, 1, SCHOOL_DAYS);
     expect(farm.chests).toBe(4);
-    expect(farm.coins).toBeLessThanOrEqual(280);
-    expect(farm.items).toBe(5);
+    // Au plus : quatre coffres de diamant, plus les pièces de remplacement.
+    expect(farm.coins).toBeLessThanOrEqual(4 * (ECONOMY.chest.content.legendaire.coins + 10));
+    expect(farm.items).toBeLessThanOrEqual(4 * ECONOMY.chest.content.legendaire.items);
   });
 
   it('aucun blocage : un élève en difficulté gagne aussi des coffres et des pièces', () => {

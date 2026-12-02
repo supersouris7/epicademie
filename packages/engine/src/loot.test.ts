@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   bossChest,
-  bossRarity,
   defiBonusXp,
   defiChest,
   defiRarity,
   fillChest,
-  masteryChest,
+  masteryChests,
   medalsUpTo,
+  risenRarity,
 } from './loot.ts';
+import { CHEST_RARITIES } from '@epicademie/shared';
 import { ECONOMY } from './economy.ts';
 
 const seq = (...values: number[]) => {
@@ -24,60 +25,117 @@ describe('coffres d’équipement', () => {
     expect(medalsUpTo(6)).toEqual(['bronze', 'argent', 'or', 'diamant']);
   });
 
-  it('chapitre : un coffre par palier, rareté croissante ; la matière donne un grand coffre plus riche', () => {
-    const tiers = ['bronze', 'argent', 'or', 'diamant'] as const;
-    // Tirage 0,99 : pas de héros, les pièces de remplacement s’ajoutent au Diamant.
-    const chapter = tiers.map((t) => masteryChest('chapitre', t, seq(0.99)));
-    const subject = tiers.map((t) => masteryChest('matiere', t, seq(0.99)));
-    expect(chapter.map((c) => c.rarity)).toEqual(['commun', 'rare', 'epique', 'legendaire']);
-    expect(chapter.every((c) => c.grand === false)).toBe(true);
-    for (const [i, grand] of subject.entries()) {
-      expect(grand).toMatchObject({ grand: true, medal: tiers[i] });
-      expect(grand.coins).toBeGreaterThan(chapter[i]!.coins);
-      expect(grand.diamonds).toBeGreaterThan(chapter[i]!.diamonds);
-    }
+  it('taille = nombre de coffres : 1 par chapitre, 2 par matière, 3 par classe', () => {
+    for (const [kind, n] of [
+      ['chapitre', 1],
+      ['matiere', 2],
+      ['classe', 3],
+    ] as const)
+      expect(masteryChests(kind, 'argent', seq(0.99))).toHaveLength(n);
   });
 
-  it('Diamant : une chance sur 4 d’un Acad-Héros manquant, sinon des pièces en plus', () => {
-    const base = ECONOMY.masteryChest.chapitre.diamant.coins;
-    expect(masteryChest('chapitre', 'diamant', seq(0.1, 0.1, 0.1, 0), ['lina'])).toMatchObject({
+  it('palier : la matière du palier est le plancher, jamais descendu', () => {
+    const tiers = ['bronze', 'argent', 'or', 'diamant'] as const;
+    for (const kind of ['chapitre', 'matiere', 'classe'] as const) {
+      // Aucune montée, puis montée à chaque tirage : la matière finale n'est jamais sous le palier.
+      for (const roll of [0.99, 0]) {
+        const floors = tiers.map((t) => masteryChests(kind, t, seq(roll)).map((c) => c.startRarity));
+        expect(floors.map((f) => f[0])).toEqual(['commun', 'rare', 'epique', 'legendaire']);
+        for (const [i, chests] of tiers.map((t) => masteryChests(kind, t, seq(roll))).entries())
+          for (const c of chests) expect(CHEST_RARITIES.indexOf(c.rarity)).toBeGreaterThanOrEqual(i);
+      }
+    }
+    expect(masteryChests('chapitre', 'bronze', seq(0.99))[0]).toMatchObject({
+      rarity: 'commun',
+      startRarity: 'commun',
+    });
+  });
+
+  it('montée : un cran par tirage gagné, chaque coffre tire la sienne, le contenu est celui de la matière finale', () => {
+    // Chapitre au bronze, tirage 0,1 < 25 % : monte d'un cran, puis encore (chance répétée), jusqu'au diamant.
+    expect(masteryChests('chapitre', 'bronze', seq(0.1, 0.1, 0.1, 0.99))[0]).toMatchObject({
+      startRarity: 'commun',
+      rarity: 'legendaire',
+    });
+    // Matière : 35 % ; le 1er coffre monte (0,3), le 2e non (0,5).
+    const [first, second] = masteryChests('matiere', 'bronze', seq(0.3, 0.5, 0.5, 0.5));
+    expect(first).toMatchObject({ startRarity: 'commun', rarity: 'rare', coins: ECONOMY.chest.content.rare.coins });
+    expect(second).toMatchObject({
+      startRarity: 'commun',
+      rarity: 'commun',
+      coins: ECONOMY.chest.content.commun.coins,
+    });
+  });
+
+  it('risenRarity : chances successives, dernière valeur répétée, plafonné au diamant', () => {
+    const daily = { floor: 'commun', rise: [0.35, 0.2, 0.08] } as const;
+    expect(risenRarity(daily, () => 0.5)).toBe('commun');
+    expect(risenRarity(daily, seq(0.3, 0.5))).toBe('rare');
+    expect(risenRarity(daily, seq(0.3, 0.1, 0.5))).toBe('epique');
+    expect(risenRarity(daily, () => 0)).toBe('legendaire');
+    expect(risenRarity({ floor: 'legendaire', rise: [0.9] }, () => 0)).toBe('legendaire');
+    expect(risenRarity({ floor: 'epique', rise: [] }, () => 0)).toBe('epique');
+  });
+
+  it('diamant : une chance sur 4 d’un Acad-Héros manquant, sinon des pièces en plus', () => {
+    const base = ECONOMY.chest.content.legendaire.coins;
+    expect(masteryChests('chapitre', 'diamant', seq(0.1, 0.1, 0.1, 0), ['lina'])[0]).toMatchObject({
       hero: { id: 'lina', duplicate: false },
       coins: base,
     });
-    expect(masteryChest('chapitre', 'diamant', seq(0.99), ['lina'])).toMatchObject({ hero: null, coins: base + 10 });
+    expect(masteryChests('chapitre', 'diamant', seq(0.99), ['lina'])[0]).toMatchObject({
+      hero: null,
+      coins: base + 10,
+    });
     // Aucun héros à trouver : les pièces.
-    expect(masteryChest('chapitre', 'diamant', seq(0.1))).toMatchObject({ hero: null, coins: base + 10 });
-    expect(masteryChest('chapitre', 'or', seq(0), ['lina'])).toMatchObject({ hero: null });
+    expect(masteryChests('chapitre', 'diamant', seq(0.1))[0]).toMatchObject({ hero: null, coins: base + 10 });
+    expect(masteryChests('chapitre', 'or', seq(0.99), ['lina'])[0]).toMatchObject({ hero: null });
+    // Deux coffres de diamant : jamais deux fois le même héros.
+    const both = masteryChests('matiere', 'diamant', seq(0.1, 0.1, 0.1, 0.1), ['lina']);
+    expect(both.map((c) => c.hero?.id ?? null)).toEqual(['lina', null]);
   });
 
-  it('boss : la médaille fixe la rareté, parfois un cran au-dessus, jamais en dessous', () => {
-    expect(bossRarity('bronze', 0.9)).toBe('commun');
-    expect(bossRarity('argent', 0.9)).toBe('rare');
-    expect(bossRarity('or', 0.9)).toBe('epique');
-    expect(bossRarity('diamant', 0.9)).toBe('legendaire');
-    expect(bossRarity('bronze', 0.1)).toBe('rare');
-    expect(bossRarity('diamant', 0.1)).toBe('legendaire');
-    expect(bossChest('or', seq(0.9, 0, 0.5, 0.99)).rarity).toBe('epique');
+  it('boss : la médaille fixe la matière de départ, parfois un cran au-dessus, jamais en dessous', () => {
+    expect(bossChest('bronze', seq(0.9, 0.5))).toMatchObject({ startRarity: 'commun', rarity: 'commun' });
+    expect(bossChest('argent', seq(0.9, 0.5))).toMatchObject({ rarity: 'rare' });
+    expect(bossChest('or', seq(0.9, 0.5))).toMatchObject({ rarity: 'epique' });
+    expect(bossChest('diamant', seq(0.9, 0.5))).toMatchObject({ rarity: 'legendaire' });
+    expect(bossChest('bronze', seq(0.1, 0.9, 0.5))).toMatchObject({ startRarity: 'commun', rarity: 'rare' });
+    expect(bossChest('diamant', seq(0.1, 0.5))).toMatchObject({ rarity: 'legendaire' });
   });
 
-  it('contenu : objets, pièces et diamant selon la rareté', () => {
-    // Objets (2), puis héros (0,99 ≥ 25 % : aucun).
-    expect(fillChest('epique', seq(0, 0.5, 0.99))).toEqual({
+  it('contenu : objets, pièces et diamant selon la matière finale', () => {
+    // Plancher or, aucune montée (0,99), puis 2 objets.
+    expect(fillChest({ floor: 'epique', rise: [0.2] }, seq(0.99, 0.5))).toEqual({
       rarity: 'epique',
-      items: { bouclier: 1, soin: 1 },
-      coins: 40,
+      startRarity: 'epique',
+      items: { soin: 1 },
+      coins: 65,
       diamonds: 1,
       hero: null,
     });
-    expect(fillChest('commun', seq(0.1))).toEqual({ rarity: 'commun', items: {}, coins: 25, diamonds: 0, hero: null });
-    const legendary = fillChest('legendaire', seq(0, 0, 0, 0.99));
-    expect(legendary).toMatchObject({ rarity: 'legendaire', coins: 80, diamonds: 2 });
-    expect(Object.values(legendary.items).reduce((a, b) => a + b, 0)).toBe(3);
+    expect(fillChest({ floor: 'commun', rise: [] }, seq(0.1))).toEqual({
+      rarity: 'commun',
+      startRarity: 'commun',
+      items: {},
+      coins: 20,
+      diamonds: 0,
+      hero: null,
+    });
+    const diamond = fillChest({ floor: 'legendaire', rise: [] }, seq(0, 0, 0, 0.99));
+    expect(diamond).toMatchObject({ rarity: 'legendaire', coins: 120, diamonds: 1 });
+    expect(Object.values(diamond.items).reduce((a, b) => a + b, 0)).toBe(5);
+  });
+
+  it('contenu croissant avec la matière', () => {
+    const c = CHEST_RARITIES.map((r) => ECONOMY.chest.content[r]);
+    for (const key of ['items', 'coins', 'diamonds'] as const)
+      for (let i = 1; i < c.length; i++) expect(c[i]![key]).toBeGreaterThanOrEqual(c[i - 1]![key]);
   });
 
   it('plus d’Acad-Héros dans les coffres : ils se choisissent librement', () => {
-    for (const rarity of ['commun', 'rare', 'epique', 'legendaire'] as const)
-      expect(fillChest(rarity, seq(0.1, 0.5)).hero).toBeNull();
+    for (const floor of ['commun', 'rare', 'epique', 'legendaire'] as const)
+      expect(fillChest({ floor, rise: [0.5] }, seq(0.1, 0.5)).hero).toBeNull();
   });
 
   it('défis : coffre selon le score (Contre-la-montre 8/15/22/30, Survie 5/10/15/20) et bonus d’XP', () => {
@@ -89,21 +147,10 @@ describe('coffres d’équipement', () => {
     expect(defiRarity('survie', 4)).toBeNull();
     expect(defiRarity('survie', 10)).toBe('rare');
     expect(defiChest('survie', 20, seq(0.5, 0.99))?.rarity).toBe('legendaire');
+    // Pas de montée pour les défis : la matière suit le score.
+    expect(defiChest('survie', 5, seq(0))).toMatchObject({ rarity: 'commun', startRarity: 'commun' });
     expect(defiChest('chrono', 3, seq(0.5))).toBeNull();
     expect(defiBonusXp(10)).toBe(20);
     expect(defiBonusXp(100)).toBe(60);
   });
-});
-
-it('méga coffre de classe : à chaque palier, plus riche que le grand coffre d’une matière', () => {
-  const beauty = ['commun', 'rare', 'epique', 'legendaire'];
-  for (const tier of ['bronze', 'argent', 'or', 'diamant'] as const) {
-    const subject = ECONOMY.masteryChest.matiere[tier];
-    const grade = ECONOMY.masteryChest.classe[tier];
-    expect(grade.coins).toBeGreaterThan(subject.coins);
-    expect(grade.diamonds).toBeGreaterThan(subject.diamonds);
-    expect(grade.items).toBeGreaterThan(subject.items);
-    expect(beauty.indexOf(grade.rarity)).toBeGreaterThanOrEqual(beauty.indexOf(subject.rarity));
-    expect(masteryChest('classe', tier, () => 0.99)).toMatchObject({ grand: true, mega: true, medal: tier });
-  }
 });

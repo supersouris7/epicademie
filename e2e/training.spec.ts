@@ -100,10 +100,10 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
     await next.click();
     if (last) await expect(next).toBeHidden();
   }
-  const chest = page.getByRole('dialog', { name: 'Un coffre d’équipement !' });
+  const chest = page.getByRole('dialog', { name: 'Un coffre d’argent !' });
   await expect(chest).toBeVisible();
   await chest.getByRole('button', { name: 'Ouvrir le coffre' }).click();
-  const opened = page.getByRole('dialog', { name: 'Coffre rare' });
+  const opened = page.getByRole('dialog', { name: 'Coffre d’argent', exact: true });
   await expect(opened).toContainText('Bouclier +1');
   await expect(opened).toContainText('+10 pièces');
   await opened.getByRole('button', { name: 'Continuer' }).click();

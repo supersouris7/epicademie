@@ -1,37 +1,25 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import {
-  CHEST_RARITIES,
-  ChestSchema,
-  ITEMS,
-  ITEM_INFO,
-  type Chest,
-  type ChestRarity,
-  HERO_NAMES,
-} from '@epicademie/shared';
+import { CHEST_RARITIES, ITEMS, ITEM_INFO, type Chest, type ChestRarity, HERO_NAMES } from '@epicademie/shared';
 import { chestIcon, ITEM_ICONS } from '../../../design/items.ts';
 import { playSound } from '../../lib/sound.ts';
 import { BlinkText } from './BlinkText.tsx';
-import { MEDAL_CHESTS } from './chestNames.ts';
+import { becomesName, rarityChestName } from './chestNames.ts';
 import { GameButton } from './GameButton.tsx';
 import { GameIcon } from './GameIcon.tsx';
 
 const NO_CHEST = 'Complète un chapitre pour gagner son coffre !';
-/** Coffre générique (icônes, notes) : le coffre rare. */
+/** Coffre générique (icônes, notes) : le coffre d'argent. */
 export const CHEST_ICON = 'rewards-chests-rare';
-const RARITY: Record<ChestRarity, { readonly name: string; readonly glow: string }> = {
-  // Lueur de la rareté, accordée aux coffres (cuivre, cyan, or, cristal).
-  commun: { name: 'Coffre commun', glow: '#ff9b54' },
-  rare: { name: 'Coffre rare', glow: '#4fd8ff' },
-  epique: { name: 'Coffre épique', glow: '#ffc83d' },
-  legendaire: { name: 'Coffre légendaire', glow: '#c58cff' },
+/** Lueur de la matière, accordée aux coffres (bronze cuivré, argent cyan, or, diamant cristal). */
+const GLOW: Record<ChestRarity, string> = {
+  commun: '#ff9b54',
+  rare: '#4fd8ff',
+  epique: '#ffc83d',
+  legendaire: '#c58cff',
 };
-/** Nom d'un coffre : son palier (grand coffre : matière ; méga coffre : classe), sinon sa rareté. */
-const chestName = ({ medal, grand, mega, rarity }: Chest) => {
-  if (!medal) return RARITY[rarity].name;
-  const size = mega ? 'Méga' : grand && 'Grand';
-  return size ? `${size} ${MEDAL_CHESTS[medal].toLowerCase()}` : MEDAL_CHESTS[medal];
-};
+/** Nom d'un coffre : sa matière finale, la seule échelle de l'écran (docs/adr/0057). */
+const chestName = ({ rarity }: Chest) => rarityChestName(rarity);
 
 /** Butin d'un ou de plusieurs coffres (cumulé) : objets, pièces, diamant, Acad-Héros trouvés. */
 function lootOf(chests: readonly Chest[]) {
@@ -94,7 +82,7 @@ function OpenedChest({ chest }: { readonly chest: Chest }) {
   );
 }
 
-/** Cycle de l'attente du coffre fermé (s) : il respire, fait un petit saut, puis un grand. */
+/** Cycle de l'attente du coffre fermé (s) : deux petits sauts discrets. */
 const WAIT = 2.4;
 /** Atterrissages dans le cycle (part de `WAIT`) : une onde part du coffre à chacun. */
 const LANDINGS = [0.5, 0.86];
@@ -166,14 +154,24 @@ function ChestAura({ color }: { readonly color: string }) {
   );
 }
 
-/** Le coffre fermé respire, fait un petit saut puis un grand (écrasé à chaque atterrissage) : il veut s'ouvrir. */
+/**
+ * Le coffre fermé attend d'un mouvement discret (décision client du 02/12) : deux petits sauts de 4 et 10 px
+ * avec une légère inclinaison, à peine écrasé à chaque atterrissage (aux mêmes instants que les ondes).
+ */
 const CHEST_WAIT = {
-  y: [0, 0, -14, 0, 0, -34, 0, 0],
-  rotate: [0, 0, -4, 0, 0, 6, -3, 0],
-  scaleX: [1, 1.02, 0.96, 1.1, 1, 0.94, 1.12, 1],
-  scaleY: [1, 0.98, 1.05, 0.9, 1, 1.07, 0.88, 1],
+  y: [0, 0, -4, 0, 0, -10, 0, 0],
+  rotate: [0, 0, -2, 0, 0, 3, -1, 0],
+  scaleX: [1, 1, 0.985, 1.04, 1, 0.975, 1.05, 1],
+  scaleY: [1, 1, 1.02, 0.96, 1, 1.03, 0.95, 1],
 };
 const CHEST_WAIT_TIMES = [0, 0.3, 0.4, 0.5, 0.62, 0.76, 0.86, 1];
+
+/** Tremblement du coffre qui va changer de matière ou s'ouvrir. */
+const CHEST_SHAKE = { rotate: [0, -9, 9, -6, 5, 0], scale: [1, 1.05, 1.08, 1, 1, 1] };
+/** Montée (ms) : tremblement avant le 1er changement, durée d'un cran, tremblement avant l'ouverture. */
+const RISE_FIRST = 650;
+const RISE_STEP = 1550;
+const RISE_LAST = 450;
 
 /**
  * Lumière qui SORT du coffre ouvert : origine à l'ouverture du couvercle, un faisceau jaillit vers
@@ -223,33 +221,251 @@ function ChestLight({ color }: { readonly color: string }) {
   );
 }
 
+/** Étapes d'un coffre : fermé, en train de monter ou de trembler, ouvert, rangé dans le bilan. */
+type Stage = 'closed' | 'rising' | 'open' | 'done';
+
 /**
- * Coffre d'équipement (palier de chapitre ou de matière, record de défi, boss), en plein écran :
- * le coffre de sa rareté saute d'impatience au milieu de rayons, d'ondes et d'étoiles ; un toucher n'importe où l'ouvre dans un flash,
- * la lumière jaillit du coffre et le butin sort objet par objet ; un nouveau toucher continue
- * (Entrée et Espace aussi : un bouton invisible couvre l'écran).
- * Pas de coffre cette fois : un mot pour dire comment en gagner un. `rank` : place dans une série de
- * coffres (« Coffre 2 sur 4 »). `onOpenAll` : bouton « Tout ouvrir » pour ne pas les voir un à un.
+ * Déroulé d'un coffre : un toucher le fait trembler, puis à chaque cran gagné un flash change son image
+ * de matière, enfin il s'ouvre. « Réduire les animations » : la matière finale, ouverte d'emblée.
  */
-export function ChestReveal({
-  chest,
-  rank,
-  onDone,
-  onOpenAll,
-}: {
-  readonly chest: Chest | null;
-  readonly rank?: string;
-  /** Butin vu : le coffre est refermé (le suivant peut s'ouvrir). */
-  readonly onDone?: () => void;
-  readonly onOpenAll?: () => void;
-}) {
-  const reduce = useReducedMotion();
-  const [stage, setStage] = useState<'closed' | 'open' | 'done'>('closed');
-  const target = useRef<HTMLButtonElement>(null);
-  // Entrée et Espace marchent dès l'affichage : le bouton plein écran prend le focus.
+function useChestSteps(start: ChestRarity, final: ChestRarity, reduce: boolean | null) {
+  const [stage, setStage] = useState<Stage>('closed');
+  /** Matière montrée : celle de départ, puis chaque cran gagné. */
+  const [shown, setShown] = useState<ChestRarity>(start);
+  /** Nombre de flashs de changement de matière (une clé pour rejouer l'animation). */
+  const [flashes, setFlashes] = useState(0);
   useEffect(() => {
-    target.current?.focus();
-  }, [chest]);
+    if (stage !== 'rising') return;
+    const steps = CHEST_RARITIES.slice(CHEST_RARITIES.indexOf(start) + 1, CHEST_RARITIES.indexOf(final) + 1);
+    const timers = steps.map((rarity, k) =>
+      setTimeout(
+        () => {
+          setShown(rarity);
+          setFlashes((n) => n + 1);
+        },
+        RISE_FIRST + k * RISE_STEP,
+      ),
+    );
+    const open = () => {
+      setStage('open');
+      playSound('chest');
+    };
+    timers.push(setTimeout(open, steps.length * RISE_STEP + RISE_LAST));
+    return () => timers.forEach(clearTimeout);
+  }, [stage, start, final]);
+  const touch = () => {
+    if (stage !== 'closed') return;
+    if (reduce) {
+      setShown(final);
+      setStage('open');
+      playSound('chest');
+    } else setStage('rising');
+  };
+  return { stage, setStage, shown, flashes, touch };
+}
+
+/** « N coffres à ouvrir » sous le coffre, avec un léger scintillement. */
+function LeftToOpen({ count }: { readonly count: number }) {
+  return (
+    <p
+      data-testid="chest-left"
+      aria-live="polite"
+      className="chest-twinkle font-display pointer-events-none relative z-10 text-xl font-bold"
+    >
+      <b className="text-2xl">{count}</b> {count > 1 ? 'coffres' : 'coffre'} à ouvrir
+    </p>
+  );
+}
+
+/** Flash blanc plein écran (un changement de matière, l'ouverture). */
+function Flash({ from, duration }: { readonly from: number; readonly duration: number }) {
+  return (
+    <motion.div
+      aria-hidden
+      className="pointer-events-none fixed inset-0 bg-white"
+      initial={{ opacity: from }}
+      animate={{ opacity: 0 }}
+      transition={{ duration }}
+    />
+  );
+}
+
+/**
+ * Le coffre fermé, qui EST le bouton : il saute discrètement en attendant, tremble quand il va changer de
+ * matière ou s'ouvrir, et chaque nouvelle matière arrive d'un petit bond avec un flash.
+ */
+function ClosedChest({
+  shown,
+  rising,
+  flashes,
+  name,
+  glow,
+  reduce,
+  target,
+  onTouch,
+}: {
+  readonly shown: ChestRarity;
+  readonly rising: boolean;
+  readonly flashes: number;
+  readonly name: string;
+  readonly glow: string;
+  readonly reduce: boolean | null;
+  readonly target: RefObject<HTMLButtonElement | null>;
+  readonly onTouch: () => void;
+}) {
+  const changed = !reduce && flashes > 0;
+  const move = rising
+    ? { duration: 0.45, repeat: Infinity, repeatDelay: (RISE_STEP - 450) / 1000, ease: 'easeInOut' as const }
+    : { duration: WAIT, times: CHEST_WAIT_TIMES, repeat: Infinity, ease: 'easeInOut' as const };
+  return (
+    <>
+      <ChestAura color={glow} />
+      <button
+        type="button"
+        ref={target}
+        onClick={onTouch}
+        disabled={rising}
+        aria-label={`Ouvrir le ${name.toLowerCase()}`}
+        className="pointer-events-auto relative z-10 cursor-pointer rounded-3xl p-5 focus-visible:outline-4 focus-visible:outline-white disabled:cursor-default"
+      >
+        <motion.div
+          animate={reduce ? undefined : rising ? CHEST_SHAKE : CHEST_WAIT}
+          transition={move}
+          className="relative z-10 flex origin-bottom flex-col items-center gap-2"
+        >
+          <motion.div
+            key={shown}
+            initial={changed ? { scale: 0.6 } : false}
+            animate={changed ? { scale: [0.6, 1.25, 1] } : undefined}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
+            style={{ filter: `drop-shadow(0 0 28px ${glow})` }}
+          >
+            <GameIcon id={chestIcon(shown)} size={190} />
+          </motion.div>
+        </motion.div>
+      </button>
+      {changed && <Flash key={flashes} from={0.9} duration={0.5} />}
+    </>
+  );
+}
+
+/** Le coffre ouvert qui bondit dans la lumière qui jaillit de son ouverture. */
+function OpenedLight({ rarity, glow, reduce }: { rarity: ChestRarity; glow: string; reduce: boolean | null }) {
+  return (
+    <>
+      <motion.div
+        initial={reduce ? false : { scale: 0.4, rotate: -10 }}
+        animate={reduce ? undefined : { scale: [0.4, 1.25, 1], rotate: 0 }}
+        transition={{ duration: 0.6, ease: 'easeOut' }}
+        className="relative isolate"
+      >
+        {/* La lumière sort de l'ouverture du coffre, derrière lui. */}
+        <ChestLight color={glow} />
+        <div style={{ filter: `drop-shadow(0 0 30px ${glow})` }}>
+          <GameIcon id={chestIcon(rarity, true)} size={190} />
+        </div>
+      </motion.div>
+      {!reduce && <Flash from={0.95} duration={0.6} />}
+    </>
+  );
+}
+
+/** Butin qui sort du coffre ouvert, objet par objet, puis l'invitation à continuer. */
+function LootReveal({
+  chest,
+  left,
+  reduce,
+}: {
+  readonly chest: Chest;
+  readonly left: number;
+  readonly reduce: boolean | null;
+}) {
+  const loot = lootOf([chest]);
+  const hasItems = ITEMS.some((i) => (chest.items[i] ?? 0) > 0);
+  return (
+    <>
+      <div
+        className="pointer-events-none relative z-10 flex flex-wrap items-end justify-center gap-5"
+        aria-live="polite"
+      >
+        {loot.map((l, k) => (
+          <motion.span
+            key={l.id}
+            initial={reduce ? false : { y: -120, scale: 0.2, opacity: 0 }}
+            animate={{ y: 0, scale: 1, opacity: 1 }}
+            transition={{ delay: 0.45 + 0.3 * k, type: 'spring', stiffness: 260, damping: 12 }}
+            className="flex flex-col items-center gap-1 font-bold text-white"
+          >
+            <GameIcon id={l.icon} size={72} />
+            {l.label}
+          </motion.span>
+        ))}
+      </div>
+      <motion.div
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.6 + 0.3 * loot.length }}
+        className="pointer-events-none relative z-10 flex flex-col items-center gap-2"
+      >
+        {left > 0 && <LeftToOpen count={left} />}
+        {hasItems && <p className="font-bold text-white">Ton équipement t’attend pour les combats de boss !</p>}
+        <BlinkText delay={0} className="text-sm font-bold text-white/70">
+          Touche l’écran pour continuer
+        </BlinkText>
+      </motion.div>
+    </>
+  );
+}
+
+/** Titre du coffre, ce qu'il récompense et, fermé, la phrase qui scintille (« Touche le coffre ! »). */
+function RevealTexts({
+  open,
+  title,
+  from,
+  say,
+  reduce,
+}: {
+  readonly open: boolean;
+  readonly title: string;
+  readonly from?: string;
+  readonly say: string;
+  readonly reduce: boolean | null;
+}) {
+  return (
+    <>
+      <motion.h2
+        key={open ? 'open' : 'closed'}
+        initial={reduce ? false : { y: -20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        className="font-display text-toon pointer-events-none relative z-10 text-4xl tracking-wide text-balance sm:text-5xl"
+      >
+        {title}
+      </motion.h2>
+      {from && <p className="pointer-events-none relative z-10 text-xl font-bold text-white">{from}</p>}
+      {!open && (
+        <p
+          aria-live="polite"
+          data-testid="chest-say"
+          className="chest-twinkle font-display pointer-events-none relative z-10 min-h-[1.5em] text-2xl font-bold"
+        >
+          {say}
+        </p>
+      )}
+    </>
+  );
+}
+
+/**
+ * Coffre d'équipement (palier de chapitre, de matière ou de classe, boss, coffre du jour…), en plein écran :
+ * un seul coffre à la fois, de sa matière de départ, qui attend d'un petit saut discret au milieu de rayons,
+ * d'ondes et d'étoiles. On TOUCHE LE COFFRE (Entrée et Espace aussi) : il tremble, un flash change son image
+ * de matière cran par cran (« Il devient un coffre d'OR ! ») s'il monte, puis il s'ouvre, la lumière jaillit
+ * et le butin sort objet par objet ; un nouveau toucher continue. Aucun bouton « Ouvrir ».
+ * Pas de coffre cette fois : un mot pour dire comment en gagner un. `toOpen` : coffres encore à ouvrir
+ * dans la série, celui-ci compris (affiché sous le coffre). `onOpenAll` : bouton « Tout ouvrir ».
+ * « Réduire les animations » : ni saut, ni scintillement, ni flash ; la matière finale s'affiche d'emblée.
+ */
+export function ChestReveal({ chest, ...rest }: RevealProps) {
   if (!chest) {
     return (
       <p className="cartoon bg-surface-2 flex items-center justify-center gap-2 p-3 text-center font-bold">
@@ -258,143 +474,85 @@ export function ChestReveal({
       </p>
     );
   }
-  const r = RARITY[chest.rarity];
-  // Un coffre de palier s'annonce par son nom.
-  const title = chest.medal ? `Un ${chestName(chest).toLowerCase()} !` : 'Un coffre d’équipement !';
-  const loot = lootOf([chest]);
-  const hasItems = ITEMS.some((i) => (chest.items[i] ?? 0) > 0);
+  return <OneChest chest={chest} {...rest} />;
+}
+
+interface RevealProps {
+  readonly chest: Chest | null;
+  readonly toOpen?: number;
+  /** Butin vu : le coffre est refermé (le suivant peut s'ouvrir). */
+  readonly onDone?: () => void;
+  readonly onOpenAll?: () => void;
+}
+
+function OneChest({ chest, toOpen, onDone, onOpenAll }: RevealProps & { readonly chest: Chest }) {
+  const reduce = useReducedMotion();
+  const start = chest.startRarity ?? chest.rarity;
+  const final = chest.rarity;
+  const { stage, setStage, shown, flashes, touch } = useChestSteps(start, final, reduce);
+  const target = useRef<HTMLButtonElement>(null);
+  // Entrée et Espace marchent dès l'affichage, puis à chaque étape : le bouton courant prend le focus.
+  useEffect(() => {
+    target.current?.focus();
+  }, [chest, stage]);
   // Après la révélation : le butin reste résumé dans le bilan.
   if (stage === 'done') return <OpenedChest chest={chest} />;
-
-  const advance = () => {
-    if (stage === 'closed') {
-      setStage('open');
-      playSound('chest');
-    } else {
-      setStage('done');
-      onDone?.();
-    }
-  };
+  const open = stage === 'open';
+  const glow = GLOW[open ? final : shown];
+  const startName = rarityChestName(start);
+  // Un coffre s'annonce par sa matière de départ.
+  const title = `Un ${startName.toLowerCase()} !`;
+  const left = Math.max(0, (toOpen ?? 0) - (open ? 1 : 0));
+  const say =
+    stage === 'closed' ? 'Touche le coffre !' : shown !== start ? `Il devient un coffre ${becomesName(shown)} !` : '…';
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={stage === 'closed' ? title : chestName(chest)}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 overflow-hidden bg-[radial-gradient(circle_at_50%_45%,#3b1d6e_0%,#160b2e_60%,#08040f_100%)] px-4 text-center"
+      aria-label={open ? chestName(chest) : title}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 overflow-hidden bg-[radial-gradient(circle_at_50%_45%,#3b1d6e_0%,#160b2e_60%,#08040f_100%)] px-4 text-center"
     >
-      {/* Cible de tout l'écran : toucher, clic, Entrée ou Espace font avancer. */}
-      <button
-        type="button"
-        ref={target}
-        onClick={advance}
-        aria-label={stage === 'closed' ? 'Ouvrir le coffre' : 'Continuer'}
-        className="absolute inset-0 z-0 cursor-pointer"
-      />
-      {onOpenAll && (
+      {open && (
+        // Ouvert : un toucher n'importe où continue.
+        <button
+          type="button"
+          ref={target}
+          onClick={() => {
+            setStage('done');
+            onDone?.();
+          }}
+          aria-label="Continuer"
+          className="absolute inset-0 z-0 cursor-pointer"
+        />
+      )}
+      {onOpenAll && !open && (
         <div className="absolute top-3 right-3 z-20">
           <GameButton variant="surface" size="sm" onClick={onOpenAll}>
             Tout ouvrir
           </GameButton>
         </div>
       )}
-      <motion.h2
-        key={stage}
-        initial={reduce ? false : { y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="font-display text-toon pointer-events-none relative z-10 text-4xl tracking-wide text-balance sm:text-5xl"
-      >
-        {stage === 'closed' ? title : chestName(chest)}
-      </motion.h2>
-
-      {(chest.from ?? rank) && (
-        <p className="pointer-events-none relative z-10 text-xl font-bold text-white">
-          {[chest.from, rank].filter(Boolean).join(' · ')}
-        </p>
-      )}
+      <RevealTexts open={open} title={open ? chestName(chest) : title} from={chest.from} say={say} reduce={reduce} />
 
       <div className="pointer-events-none relative z-10 flex h-[min(52vw,300px)] w-[min(80vw,420px)] items-center justify-center">
-        {stage === 'closed' ? (
-          <>
-            <ChestAura color={r.glow} />
-            <motion.div
-              animate={reduce ? undefined : CHEST_WAIT}
-              transition={{ duration: WAIT, times: CHEST_WAIT_TIMES, repeat: Infinity, ease: 'easeInOut' }}
-              className="relative z-10 flex origin-bottom flex-col items-center gap-2"
-              style={{ filter: `drop-shadow(0 0 28px ${r.glow})` }}
-            >
-              <GameIcon id={chestIcon(chest.rarity)} size={190} />
-            </motion.div>
-          </>
+        {open ? (
+          <OpenedLight rarity={final} glow={glow} reduce={reduce} />
         ) : (
-          <>
-            <motion.div
-              initial={reduce ? false : { scale: 0.4, rotate: -10 }}
-              animate={reduce ? undefined : { scale: [0.4, 1.25, 1], rotate: 0 }}
-              transition={{ duration: 0.6, ease: 'easeOut' }}
-              className="relative isolate"
-            >
-              {/* La lumière sort de l'ouverture du coffre, derrière lui. */}
-              <ChestLight color={r.glow} />
-              {/* Le même coffre, ouvert, qui bondit dans la lumière. */}
-              <div style={{ filter: `drop-shadow(0 0 30px ${r.glow})` }}>
-                <GameIcon id={chestIcon(chest.rarity, true)} size={190} />
-              </div>
-            </motion.div>
-            {/* Flash blanc de l'ouverture. */}
-            {!reduce && (
-              <motion.div
-                aria-hidden
-                className="pointer-events-none fixed inset-0 bg-white"
-                initial={{ opacity: 0.95 }}
-                animate={{ opacity: 0 }}
-                transition={{ duration: 0.6 }}
-              />
-            )}
-          </>
+          <ClosedChest
+            shown={shown}
+            rising={stage === 'rising'}
+            flashes={flashes}
+            name={startName}
+            glow={glow}
+            reduce={reduce}
+            target={target}
+            onTouch={touch}
+          />
         )}
       </div>
 
-      {stage === 'closed' ? (
-        <motion.p
-          animate={reduce ? undefined : { opacity: [0.5, 1, 0.5] }}
-          transition={{ duration: 1.4, repeat: Infinity }}
-          className="font-display text-toon pointer-events-none relative z-10 text-2xl"
-        >
-          Touche le coffre pour l’ouvrir !
-        </motion.p>
-      ) : (
-        <>
-          <div
-            className="pointer-events-none relative z-10 flex flex-wrap items-end justify-center gap-5"
-            aria-live="polite"
-          >
-            {loot.map((l, k) => (
-              <motion.span
-                key={l.id}
-                initial={reduce ? false : { y: -120, scale: 0.2, opacity: 0 }}
-                animate={{ y: 0, scale: 1, opacity: 1 }}
-                transition={{ delay: 0.45 + 0.3 * k, type: 'spring', stiffness: 260, damping: 12 }}
-                className="flex flex-col items-center gap-1 font-bold text-white"
-              >
-                <GameIcon id={l.icon} size={72} />
-                {l.label}
-              </motion.span>
-            ))}
-          </div>
-          <motion.div
-            initial={reduce ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 + 0.3 * loot.length }}
-            className="pointer-events-none relative z-10 flex flex-col items-center gap-2"
-          >
-            {hasItems && <p className="font-bold text-white">Ton équipement t’attend pour les combats de boss !</p>}
-            <BlinkText delay={0} className="text-sm font-bold text-white/70">
-              Touche l’écran pour continuer
-            </BlinkText>
-          </motion.div>
-        </>
-      )}
+      {open ? <LootReveal chest={chest} left={left} reduce={reduce} /> : left > 0 && <LeftToOpen count={left} />}
     </div>
   );
 }
@@ -403,16 +561,15 @@ export function ChestReveal({
 const MAX_DETAILED = 5;
 const BEST_SHOWN = 3;
 
-/** Beauté d'un coffre : méga coffre d'abord, puis rareté, grand coffre et palier. */
-const MEDALS = ChestSchema.shape.medal.unwrap().options;
-const beauty = ({ rarity, grand, mega, medal }: Chest) =>
-  (mega ? 1000 : 0) + CHEST_RARITIES.indexOf(rarity) * 100 + (grand ? 10 : 0) + (medal ? MEDALS.indexOf(medal) + 1 : 0);
+/** Beauté d'un coffre : sa matière finale. */
+const beauty = ({ rarity }: Chest) => CHEST_RARITIES.indexOf(rarity);
 
 /**
  * Plusieurs coffres gagnés d'un coup (paliers franchis ensemble) : ils s'ouvrent à la suite sur le
- * même écran, le butin de chacun reste résumé. Au-delà de 5 (rattrapage), seuls les 3 plus beaux
- * s'ouvrent en détail, le plus beau en dernier. Les autres, comme ceux que « Tout ouvrir » (dès le
- * 2e) fait sauter, sont réunis dans un récapitulatif unique au butin cumulé.
+ * même écran, un seul à la fois (le nombre de coffres à ouvrir s'affiche sous le coffre), le butin de
+ * chacun reste résumé. Au-delà de 5 (rattrapage), seuls les 3 plus beaux s'ouvrent en détail, le plus
+ * beau en dernier. Les autres, comme ceux que « Tout ouvrir » (dès le 2e) fait sauter, sont réunis
+ * dans un récapitulatif unique au butin cumulé.
  */
 export function ChestCascade({ chests }: { readonly chests: readonly Chest[] }) {
   const [shown, setShown] = useState(1);
@@ -429,7 +586,7 @@ export function ChestCascade({ chests }: { readonly chests: readonly Chest[] }) 
         <ChestReveal
           key={i}
           chest={chest}
-          rank={detailed.length > 1 ? `Coffre ${i + 1} sur ${detailed.length}` : undefined}
+          toOpen={detailed.length > 1 ? detailed.length - i : undefined}
           onDone={() => setShown(i + 2)}
           onOpenAll={
             i > 0

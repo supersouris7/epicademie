@@ -2,6 +2,7 @@ import {
   BOSS_MEDALS,
   CHEST_RARITIES,
   ITEMS,
+  chestOfMatter,
   type BossMedal,
   type Chest,
   type ChestRarity,
@@ -9,28 +10,35 @@ import {
   type Inventory,
   type MasteryKind,
 } from '@epicademie/shared';
-import { ECONOMY } from './economy.ts';
+import { ECONOMY, type ChestDraw } from './economy.ts';
 import { medal } from './srs.ts';
 
 /**
  * Coffres d'équipement (docs/SPEC.md §6.2 bis). Un coffre récompense une progression ; le serveur
  * la vérifie, puis applique ces conditions :
- * - chapitre et matière : un coffre par palier, une seule fois chacun (`mastery.ts`, docs/adr/0050) ;
- *   une série seule ne rapporte que de l'XP ;
- * - boss : un coffre à la 1re victoire et à chaque médaille améliorée, de la rareté de la médaille
- *   (bronze → commun … diamant → légendaire), avec une chance de monter d'un cran.
+ * - chapitre, matière et classe : des coffres par palier (1, 2 et 3), une seule fois chacun (`mastery.ts`,
+ *   docs/adr/0050 et 0057) ; une série seule ne rapporte que de l'XP ;
+ * - boss : un coffre à la 1re victoire et à chaque médaille améliorée, de la matière de la médaille,
+ *   avec une chance de monter d'un cran.
  * Le coffre contient des objets tirés au hasard, des pièces et parfois des diamant. Jamais achetable.
  * Paramètres : `ECONOMY` (economy.ts).
  */
 
-/** Pièces, objets et diamant selon la rareté. */
+/** Pièces, objets et diamant selon la matière. */
 export const CHEST_CONTENT = ECONOMY.chest.content;
 
-/** Rareté d'un coffre de boss : celle de la médaille, parfois un cran au-dessus. */
-export function bossRarity(medal: BossMedal, random: number): ChestRarity {
-  const base = BOSS_MEDALS.indexOf(medal);
-  const up = random < ECONOMY.chest.bossUpgradeChance ? 1 : 0;
-  return CHEST_RARITIES[Math.min(CHEST_RARITIES.length - 1, base + up)] ?? 'commun';
+/**
+ * Matière finale d'un coffre : celle de départ, plus un cran à chaque tirage gagné (`rise[k]` : chance du
+ * cran k + 1, la dernière valeur se répète), sans jamais descendre ni dépasser le diamant.
+ */
+export function risenRarity({ floor, rise }: ChestDraw, random: () => number): ChestRarity {
+  let at = CHEST_RARITIES.indexOf(floor);
+  for (let step = 0; at < CHEST_RARITIES.length - 1; step++) {
+    const chance = rise[Math.min(step, rise.length - 1)] ?? 0;
+    if (!(random() < chance)) break;
+    at++;
+  }
+  return CHEST_RARITIES[at] ?? floor;
 }
 
 /** `count` objets tirés au hasard. */
@@ -43,11 +51,15 @@ export function drawItems(count: number, random: () => number): Partial<Inventor
   return items;
 }
 
-/** Remplit un coffre de la rareté donnée. `random` renvoie un nombre dans [0, 1). */
-export function fillChest(rarity: ChestRarity, random: () => number): Chest {
+/**
+ * Tire et remplit un coffre : la montée est tirée ici (côté serveur), le contenu est celui de la matière
+ * finale. `random` renvoie un nombre dans [0, 1).
+ */
+export function fillChest(draw: ChestDraw, random: () => number): Chest {
+  const rarity = risenRarity(draw, random);
   const { items, coins, diamonds } = CHEST_CONTENT[rarity];
-  // Pas d'Acad-Héros dans ces coffres : seuls les coffres de maîtrise au Diamant peuvent en donner un.
-  return { rarity, items: drawItems(items, random), coins, diamonds, hero: null };
+  // Pas d'Acad-Héros dans ces coffres : seuls les coffres de maîtrise au diamant peuvent en donner un.
+  return { rarity, startRarity: draw.floor, items: drawItems(items, random), coins, diamonds, hero: null };
 }
 
 /** Médailles obtenues par une série notée `score` (voir `seriesScore`), de la moins à la plus belle. */
@@ -57,30 +69,32 @@ export function medalsUpTo(score: number): BossMedal[] {
 }
 
 /**
- * Coffre d'un palier de chapitre, ou grand coffre d'une matière. `missingHeroes` : Acad-Héros
- * jouables que le profil n'a pas encore ; au Diamant, un tirage peut en donner un, sinon des pièces
+ * Coffres d'un palier de chapitre (1), de matière (2) ou de classe (3), dans l'ordre d'ouverture. Chacun part
+ * de la matière du palier et peut monter. `missingHeroes` : Acad-Héros jouables que le profil n'a pas
+ * encore ; un coffre qui finit en diamant peut en donner un (jamais deux fois le même), sinon des pièces
  * en plus.
  */
-export function masteryChest(
+export function masteryChests(
   kind: MasteryKind,
   tier: BossMedal,
   random: () => number,
   missingHeroes: readonly HeroId[] = [],
-): Chest {
-  const { rarity, items, coins, diamonds } = ECONOMY.masteryChest[kind][tier];
-  const grand = kind !== 'chapitre';
-  const mega = kind === 'classe' ? { mega: true } : {};
-  const chest = { rarity, medal: tier, grand, ...mega, items: drawItems(items, random), coins, diamonds, hero: null };
-  if (tier !== 'diamant') return chest;
-  const { chance, otherwiseCoins } = ECONOMY.masteryChest.diamondHero;
-  const found = random() < chance ? missingHeroes[Math.floor(random() * missingHeroes.length)] : undefined;
-  if (found) return { ...chest, hero: { id: found, duplicate: false } };
-  return { ...chest, coins: coins + otherwiseCoins };
+): Chest[] {
+  const { chests, rise, diamondHero } = ECONOMY.masteryChest;
+  const draw: ChestDraw = { floor: chestOfMatter(tier), rise: rise[kind] };
+  const left = [...missingHeroes];
+  return Array.from({ length: chests[kind] }, () => {
+    const chest = fillChest(draw, random);
+    if (chest.rarity !== 'legendaire') return chest;
+    const found = random() < diamondHero.chance ? left.splice(Math.floor(random() * left.length), 1)[0] : undefined;
+    if (found) return { ...chest, hero: { id: found, duplicate: false } };
+    return { ...chest, coins: chest.coins + diamondHero.otherwiseCoins };
+  });
 }
 
-/** Coffre de victoire contre un boss, selon la médaille. */
+/** Coffre de victoire contre un boss : la matière de la médaille, parfois un cran au-dessus. */
 export function bossChest(medal: BossMedal, random: () => number): Chest {
-  return fillChest(bossRarity(medal, random()), random);
+  return fillChest({ floor: chestOfMatter(medal), rise: ECONOMY.chest.bossRise }, random);
 }
 
 /**
@@ -103,7 +117,7 @@ export function defiRarity(kind: DefiKind, correct: number): ChestRarity | null 
 /** Coffre de fin de défi (null sous le score minimum). */
 export function defiChest(kind: DefiKind, correct: number, random: () => number): Chest | null {
   const rarity = defiRarity(kind, correct);
-  return rarity ? fillChest(rarity, random) : null;
+  return rarity ? fillChest({ floor: rarity, rise: [] }, random) : null;
 }
 
 /** Bonus d'XP de fin de défi : 2 par bonne réponse, au plus 60. */

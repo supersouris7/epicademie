@@ -202,8 +202,8 @@ describe('défis', () => {
   });
 
   it('médaille atteinte en défi : ses coffres s’ouvrent tout de suite, leurs pièces sont comptées', async () => {
-    const chest = (medal: 'diamant' | undefined, coins: number) =>
-      ({ rarity: 'commun', medal, items: {}, coins, diamonds: 0, hero: null }) as const;
+    const chest = (rarity: 'commun' | 'legendaire', coins: number) =>
+      ({ rarity, items: {}, coins, diamonds: 0, hero: null }) as const;
     const { user } = renderApp('/partie/defi/survie/maths', {
       ...GOLD,
       setup: (s) =>
@@ -217,16 +217,16 @@ describe('défis', () => {
           levelBefore: 1,
           levelAfter: 1,
           skills: [],
-          chest: chest('diamant', 40),
-          chests: [chest(undefined, 25), chest('diamant', 40)],
+          chest: chest('legendaire', 40),
+          chests: [chest('commun', 25), chest('legendaire', 40)],
         })),
     });
     await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
     await quit(user);
     expect(await screen.findByText(/\+60 XP · \+71/)).toBeInTheDocument();
-    expect(screen.getByRole('dialog', { name: 'Un coffre d’équipement !' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Ouvrir le coffre' }));
-    await user.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(screen.getByRole('dialog', { name: 'Un coffre de bronze !' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Ouvrir le coffre/ }));
+    await user.click(await screen.findByRole('button', { name: 'Continuer' }));
     expect(screen.getByRole('dialog', { name: 'Un coffre de diamant !' })).toBeInTheDocument();
     expect(screen.queryByText(/quand tu bats ton record/)).not.toBeInTheDocument();
   });

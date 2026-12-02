@@ -136,10 +136,11 @@ describe('coffre du jour', () => {
     const results = await Promise.all([openChest(), openChest(), openChest()]);
     expect(results.map((r) => r.statusCode).toSorted()).toEqual([200, 409, 409]);
     const { chest, daily: after } = results.find((r) => r.statusCode === 200)!.json<DailyChestResult>();
-    expect(chest.coins).toBe(20);
+    // Tirage 0 : le coffre monte jusqu'au diamant ; l'API donne le départ (bronze) et la matière finale.
+    expect(chest).toMatchObject({ startRarity: 'commun', rarity: 'legendaire', coins: 120 });
     expect(chest.items.indice).toBeGreaterThanOrEqual(1);
     expect(after.chest.opened).toBe(true);
-    expect((await profile()).coins).toBe(before.coins + 20);
+    expect((await profile()).coins).toBe(before.coins + 120);
     expect((await openChest()).statusCode).toBe(409);
   });
 
@@ -220,11 +221,11 @@ describe('série de feu', () => {
     });
     // Le cycle est fini : le coffre non ouvert s'ouvre d'office, il n'est pas perdu.
     expect((await claim()).chests).toHaveLength(1);
-    expect((await profile()).coins).toBe(coins + 20);
+    expect((await profile()).coins).toBe(coins + 120);
     await playDays('2026-12-06');
     expect((await streak()).days).toBe(1);
     await claim();
-    expect((await profile()).coins).toBe(coins + 20);
+    expect((await profile()).coins).toBe(coins + 120);
     expect(await rows()).toHaveLength(1);
   });
 
@@ -246,14 +247,14 @@ describe('série de feu', () => {
     const results = await Promise.all([open(4), open(4), open(4)]);
     expect(results.map((r) => r.statusCode).toSorted()).toEqual([200, 409, 409]);
     const won = results.find((r) => r.statusCode === 200)?.json<DailyChestResult>();
-    expect(won?.chest).toMatchObject({ rarity: 'rare', coins: 20, from: 'Ma série' });
+    expect(won?.chest).toMatchObject({ startRarity: 'rare', rarity: 'legendaire', coins: 120, from: 'Ma série' });
     expect(won?.daily.streak.chests[0]).toEqual({ days: 4, granted: true, opened: true });
-    expect((await profile()).coins).toBe(before.coins + 20);
+    expect((await profile()).coins).toBe(before.coins + 120);
     // Ouvert : il le reste d'une visite à l'autre, sans nouveau butin.
     expect((await open(4)).statusCode).toBe(409);
     await claim();
     expect((await streak()).chests[0]).toEqual({ days: 4, granted: true, opened: true });
-    expect((await profile()).coins).toBe(before.coins + 20);
+    expect((await profile()).coins).toBe(before.coins + 120);
   });
 
   it('un coffre pas encore gagné ne s’ouvre pas', async () => {
@@ -275,11 +276,11 @@ describe('série de feu', () => {
     await daily();
     const small = (await open(4)).json<DailyChestResult>();
     const gold = (await open(7)).json<DailyChestResult>();
-    expect([small.chest, gold.chest].map((c) => [c.rarity, c.coins])).toEqual([
-      ['rare', 20],
-      ['legendaire', 40],
+    expect([small.chest, gold.chest].map((c) => [c.startRarity, c.rarity, c.coins])).toEqual([
+      ['rare', 'legendaire', 120],
+      ['epique', 'legendaire', 120],
     ]);
-    expect((await profile()).coins).toBe(before.coins + 60);
+    expect((await profile()).coins).toBe(before.coins + 240);
     await playDays('2026-12-08');
     clock.set('2026-12-08');
     expect(await streak()).toEqual({
@@ -297,7 +298,7 @@ describe('série de feu', () => {
     await daily();
     expect((await open(4)).statusCode).toBe(200);
     expect((await open(7)).statusCode).toBe(200);
-    expect((await profile()).coins).toBe(before.coins + 120);
+    expect((await profile()).coins).toBe(before.coins + 480);
   });
 
   it('rattrapage : les coffres d’une série passée sont donnés à la connexion suivante, une fois', async () => {
@@ -306,7 +307,7 @@ describe('série de feu', () => {
     const before = await profile();
     expect((await claim()).chests).toHaveLength(2);
     expect((await claim()).chests).toHaveLength(2);
-    expect((await profile()).coins).toBe(before.coins + 60);
+    expect((await profile()).coins).toBe(before.coins + 240);
     expect((await streak()).days).toBe(0);
   });
 

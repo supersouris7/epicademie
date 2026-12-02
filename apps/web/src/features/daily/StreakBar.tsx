@@ -24,7 +24,7 @@ const HOLLOW = {
   boxShadow: 'inset 0 0.125rem 0.125rem rgba(0, 0, 0, 0.3), inset 0 -0.0625rem 0 rgba(255, 255, 255, 0.45)',
 };
 
-const CHEST_NAMES: Record<StreakChestDays, string> = { 4: 'petit coffre', 7: 'coffre d’or' };
+const CHEST_NAMES: Record<StreakChestDays, string> = { 4: 'coffre d’argent', 7: 'coffre d’or' };
 
 const daysLabel = (n: number) => `${n} ${n > 1 ? 'jours' : 'jour'}`;
 
@@ -41,7 +41,7 @@ function Chest({
   readonly chest: StreakChestState;
   readonly onOpen?: () => void;
 }) {
-  const src = assetSrc(simpleChestIcon(ECONOMY.streakChests[days].rarity, opened));
+  const src = assetSrc(simpleChestIcon(ECONOMY.streakChests[days].floor, opened));
   if (!src) return null;
   const toOpen = granted && !opened;
   const state = opened ? 'opened' : toOpen ? 'ready' : 'locked';

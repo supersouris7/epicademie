@@ -227,6 +227,36 @@ html[data-typing] {
   }
 }
 
+/* Écran d'ouverture d'un coffre : texte au léger scintillement (un reflet doré le traverse), sans ombre noire
+   qui transparaît (le contour est un drop-shadow). Réduire les animations : texte blanc fixe. */
+@keyframes chest-twinkle {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -50% 0;
+  }
+}
+.chest-twinkle {
+  background: linear-gradient(100deg, #fff 35%, #fff6c8 48%, var(--gold) 52%, #fff 65%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 0 var(--outline));
+  animation: chest-twinkle 2.2s linear infinite;
+}
+.chest-twinkle b {
+  color: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chest-twinkle {
+    animation: none;
+    background: none;
+    color: #fff;
+  }
+}
+
 /* Contenu posé sur un cadre illustré crème : textes sombres (les couleurs de texte suivent ces variables). */
 @utility on-light {
   --text: var(--af-ink);

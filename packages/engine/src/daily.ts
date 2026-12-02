@@ -10,7 +10,7 @@ import {
 } from '@epicademie/shared';
 import { ECONOMY } from './economy.ts';
 import { addDays } from './srs.ts';
-import { drawItems } from './loot.ts';
+import { fillChest } from './loot.ts';
 
 /**
  * Rendez-vous du jour (docs/adr/0049, 0054) : tirage des quêtes, jours joués de la semaine, coffre du
@@ -74,16 +74,14 @@ export function weekOf(day: string): string[] {
 export const weekDays = (days: readonly string[], played: ReadonlySet<string>): WeekDay[] =>
   days.map((day) => ({ day, played: played.has(day) }));
 
-/** Un Indice garanti, plus `count` objets au hasard. */
-function hintAndRandom(count: number, random: () => number) {
-  const items = drawItems(count, random);
-  return { ...items, indice: (items.indice ?? 0) + 1 };
+/** Le coffre, plus un Indice qui s'ajoute à son contenu. */
+function withHint(chest: Chest): Chest {
+  return { ...chest, items: { ...chest.items, indice: (chest.items.indice ?? 0) + 1 } };
 }
 
-/** Coffre du jour : des pièces, un Indice garanti et un objet au hasard. */
+/** Coffre du jour : départ bronze, qui peut monter, et un Indice en plus du contenu de sa matière. */
 export function dailyChest(random: () => number): Chest {
-  const { rarity, coins, randomItems } = ECONOMY.dailyChest;
-  return { rarity, items: hintAndRandom(randomItems, random), coins, diamonds: 0, hero: null };
+  return withHint(fillChest(ECONOMY.dailyChest, random));
 }
 
 /** Premier jour qui compte dans la série : aucun coffre n'est attribué pour les jours antérieurs. */
@@ -138,8 +136,7 @@ export function dueStreakChests(
   return due;
 }
 
-/** Coffre de la série (petit au 4e jour, d'or au 7e) : des pièces, un Indice garanti et des objets. */
+/** Coffre de la série (départ argent au 4e jour, or au 7e), qui peut monter, avec un Indice en plus. */
 export function streakChest(days: StreakChestDays, random: () => number): Chest {
-  const { randomItems, ...content } = ECONOMY.streakChests[days];
-  return { ...content, from: 'Ma série', items: hintAndRandom(randomItems, random), diamonds: 0, hero: null };
+  return { ...withHint(fillChest(ECONOMY.streakChests[days], random)), from: 'Ma série' };
 }
