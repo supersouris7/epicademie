@@ -94,7 +94,8 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await expect(arene).toBeVisible();
   await expect(arene).not.toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByRole('list', { name: 'Jouer' }).getByRole('button')).toHaveCount(2);
-  await expect(page.locator('section[aria-labelledby^="groupe-"] button')).toHaveCount(4);
+  await expect(page.locator('section[aria-labelledby^="groupe-"] button')).toHaveCount(5);
+  await expect(page.getByRole('button', { name: 'Quiz TV, à venir' })).toHaveAttribute('aria-disabled', 'true');
   for (const gone of ['Révisions du jour', 'Atelier des erreurs', 'Défi du jour', 'Bilan']) {
     await expect(page.getByRole('button', { name: new RegExp(gone) })).toHaveCount(0);
   }
@@ -158,9 +159,15 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await expect(page.getByRole('button', { name: 'Français, à venir' })).toBeVisible();
   await page.getByRole('button', { name: 'Retour' }).click();
   await nav.getByRole('button', { name: 'Multi' }).click();
-  // Multi : seuls les Duels sont proposés.
+  // Multi : les Duels sont jouables, le Quiz TV est annoncé « à venir » sans bouton.
   await expect(page.getByRole('button', { name: /Duels/ })).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Modes multijoueur' }).getByRole('listitem')).toHaveCount(1);
+  await expect(page.getByRole('list', { name: 'Modes multijoueur' }).getByRole('listitem')).toHaveCount(2);
+  const quiz = page
+    .getByRole('list', { name: 'Modes multijoueur' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Quiz TV' });
+  await expect(quiz).toContainText('À venir');
+  await expect(quiz.getByRole('button')).toHaveCount(0);
 
   await nav.getByRole('button', { name: 'Paramètres' }).click();
   await expect(page.getByRole('button', { name: 'Mon héros' })).toHaveCount(0); // le héros se choisit dans la modification du profil
