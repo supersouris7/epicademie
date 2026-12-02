@@ -29,9 +29,14 @@ function Mission({ quest }: { readonly quest: Quest }) {
         aria-hidden
         data-testid="mission-box"
         data-checked={quest.done}
-        className={`border-outline flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border-3 ${quest.done ? 'bg-success' : 'bg-surface'}`}
+        className={`border-outline flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border-3 shadow-[0_2px_0_rgba(0,0,0,0.3)] ${quest.done ? 'bg-success' : 'bg-surface'}`}
       >
-        {quest.done && <GameIcon id="icons-navigation-check" size={24} />}
+        {/* Légère ombre (demande produit) : la case et la coche se détachent du fond. */}
+        {quest.done && (
+          <span className="drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]">
+            <GameIcon id="icons-navigation-check" size={24} />
+          </span>
+        )}
       </span>
       <span aria-hidden className="min-w-0 flex-1 leading-tight">
         {label}
