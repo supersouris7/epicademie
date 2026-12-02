@@ -122,6 +122,8 @@ describe('accueil et choix du jeu', () => {
   it('boutique : achat d’un objet', async () => {
     const { user, server } = renderApp('/shop');
     const buttons = await screen.findAllByRole('button', { name: /Acheter/ });
+    // Bouton compact : une seule ligne, uniquement le prix (pas de description longue dans le bouton).
+    expect(buttons[0]!.textContent.trim()).toMatch(/^\d+$/);
     await user.click(buttons[0]!);
     await waitFor(() => expect(server.calls.some((c) => c.path === '/shop')).toBe(true));
   });
