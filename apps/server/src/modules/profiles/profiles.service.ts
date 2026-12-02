@@ -5,8 +5,8 @@ import { AppError, conflict, notFound } from '../../core/errors.ts';
 import type { ProfileRow } from '../../db/schema.ts';
 import { profilesRepo, toProfile } from './profiles.repo.ts';
 
-/** Rubis offerts à la création d'un profil. */
-export const STARTING_RUBIES = 2;
+/** Diamant offerts à la création d'un profil. */
+export const STARTING_DIAMONDS = 2;
 
 export const PROFILE_NOT_FOUND = 'Profil introuvable';
 
@@ -25,7 +25,7 @@ export function createProfilesService(db: Db) {
   ): Promise<Profile> =>
     db.transaction(async (tx) => {
       const r = profilesRepo(tx);
-      const row = await r.insert({ ...input, rubies: STARTING_RUBIES, familyId });
+      const row = await r.insert({ ...input, diamonds: STARTING_DIAMONDS, familyId });
       for (const hero of new Set([row.hero, ...STARTING_HEROES])) await r.addHero(row.id, hero, 'depart');
       await r.addStarterItem(row.id, 'indice', STARTER_KIT.indice);
       return toProfile(row);

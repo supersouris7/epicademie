@@ -107,7 +107,7 @@ describe('arène', () => {
     serverSays('arena:reward', {
       arenaId: 'a1',
       xp: 20,
-      chest: { rarity: 'commun', items: {}, coins: 25, rubies: 0, hero: null },
+      chest: { rarity: 'commun', items: {}, coins: 25, diamonds: 0, hero: null },
     });
     expect(await screen.findByText('+20 XP pour avoir joué !')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Ouvrir le coffre' }));

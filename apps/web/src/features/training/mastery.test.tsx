@@ -33,7 +33,7 @@ const chest = (medal: 'bronze' | 'argent', from = calcul.title): Chest => ({
   from,
   items: {},
   coins: 40,
-  rubies: 0,
+  diamonds: 0,
   hero: null,
 });
 
@@ -239,7 +239,7 @@ describe('chemin des matières', () => {
       from: 'Toutes les matières · 5e',
       items: {},
       coins: 400,
-      rubies: 3,
+      diamonds: 3,
       hero: null,
     };
     const { user } = renderApp('/jouer/entrainement', {

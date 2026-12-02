@@ -10,7 +10,7 @@ import { DailyOpening } from './DailyOpening.tsx';
 import { Flame } from './Flame.tsx';
 import { flameScale } from './flameLook.ts';
 
-const small: Chest = { rarity: 'rare', from: 'Ma série', items: { soin: 1 }, coins: 20, rubies: 0, hero: null };
+const small: Chest = { rarity: 'rare', from: 'Ma série', items: { soin: 1 }, coins: 20, diamonds: 0, hero: null };
 
 function open({ path = '/hub', reduced = false, day = '2026-12-01', days = 5, chests = [] as Chest[] } = {}) {
   const server = createFakeApi({ daily: makeDaily(day, { streak: makeStreak(days) }), streakChests: chests });

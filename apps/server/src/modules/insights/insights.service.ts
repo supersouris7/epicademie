@@ -41,7 +41,7 @@ export const ANOMALY_THRESHOLDS = {
   fastPercent: 60,
   fastMinAnswers: 20,
   coins: 50_000,
-  rubies: 200,
+  diamonds: 200,
 } as const;
 
 const DAY_MS = 86_400_000;
@@ -245,9 +245,9 @@ export function createInsightsService({ db, clock }: { db: Db; clock: Clock }) {
           )
           .limit(100),
         db
-          .select({ id: profiles.id, coins: profiles.coins, rubies: profiles.rubies })
+          .select({ id: profiles.id, coins: profiles.coins, diamonds: profiles.diamonds })
           .from(profiles)
-          .where(or(gt(profiles.coins, t.coins), gt(profiles.rubies, t.rubies)))
+          .where(or(gt(profiles.coins, t.coins), gt(profiles.diamonds, t.diamonds)))
           .limit(100),
       ]);
       return [
@@ -272,7 +272,7 @@ export function createInsightsService({ db, clock }: { db: Db; clock: Clock }) {
         ...wallets.map((w) => ({
           rule: 'solde-hors-norme' as const,
           profileId: w.id,
-          detail: `${w.coins} pièces, ${w.rubies} diamants`,
+          detail: `${w.coins} pièces, ${w.diamonds} diamants`,
           at: null,
         })),
       ];

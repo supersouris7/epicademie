@@ -25,12 +25,12 @@ describe('boutique', () => {
     await setCoins(100);
     const res = await buy('bouclier');
     expect(res.statusCode).toBe(200);
-    expect(res.json<Purchase>()).toMatchObject({ coins: 60, rubies: 2, inventory: { bouclier: 1 } });
+    expect(res.json<Purchase>()).toMatchObject({ coins: 60, diamonds: 2, inventory: { bouclier: 1 } });
   });
 
-  it('achète un rubis', async () => {
+  it('achète un diamant', async () => {
     await setCoins(2500);
-    expect((await buy('rubis')).json<Purchase>()).toMatchObject({ coins: 500, rubies: 3 });
+    expect((await buy('diamant')).json<Purchase>()).toMatchObject({ coins: 500, diamonds: 3 });
   });
 
   it('refuse sans assez de pièces, sans rien débiter', async () => {

@@ -171,9 +171,9 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     now: () => clock.now(),
     counter: metrics.errors,
   });
-  const rewarded = ({ coins, rubies }: { coins: number; rubies: number }) => {
+  const rewarded = ({ coins, diamonds }: { coins: number; diamonds: number }) => {
     metrics.rewards.inc({ currency: 'pieces' }, coins);
-    metrics.rewards.inc({ currency: 'rubis' }, rubies);
+    metrics.rewards.inc({ currency: 'diamant' }, diamonds);
   };
   /** Partie terminée : comptée par mode, avec la monnaie distribuée. */
   const finished = (kind: string) => (r: Parameters<typeof rewarded>[0]) => {

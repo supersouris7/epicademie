@@ -29,7 +29,7 @@ src/
 | Module      | Rôle                                                                        |
 | ----------- | --------------------------------------------------------------------------- |
 | `accounts`  | familles, comptes parents, sessions, verrou parent, isolation (`ownership`) |
-| `profiles`  | profils joueurs ; crédit/débit atomiques d'XP, pièces, rubis                |
+| `profiles`  | profils joueurs ; crédit/débit atomiques d'XP, pièces, diamant              |
 | `training`  | parties hors boss, correction serveur, répétition espacée, coffres          |
 | `battles`   | combats de boss (état serveur), boss vaincus, médailles, équipement         |
 | `inventory` | objets possédés, équipement, boutique                                       |

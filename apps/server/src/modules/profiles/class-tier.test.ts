@@ -17,7 +17,7 @@ beforeEach(async () => {
   profileId = res.json<Profile>().id;
 });
 
-const chest = { rarity: 'commun', items: {}, coins: 0, rubies: 0, hero: null };
+const chest = { rarity: 'commun', items: {}, coins: 0, diamonds: 0, hero: null };
 const win = (grade: '5e' | '4e', tier: 'bronze' | 'or', titleAt: Date | null = new Date()) =>
   t.database.db.insert(classRewards).values({ profileId, grade, tier, chest, titleAt });
 const listed = async () => (await t.http.inject('/api/v1/profiles')).json<Profile[]>()[0];

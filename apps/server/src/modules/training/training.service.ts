@@ -248,7 +248,7 @@ async function defiReward(
 /**
  * Récompenses de fin de partie, dans tous les modes : paliers de chapitre, de matière et de classe
  * atteints (marqués « à récupérer » : le joueur les récupère d'un toucher), puis coffre du record de défi.
- * `earned` : pièces et rubis distribués maintenant. Profil verrouillé par l'appelant.
+ * `earned` : pièces et diamant distribués maintenant. Profil verrouillé par l'appelant.
  */
 async function settleRewards(
   tx: Tx,
@@ -260,19 +260,19 @@ async function settleRewards(
   defi?: DefiResult;
   rewards: readonly MasteryReward[];
   chests: readonly Chest[];
-  earned: { readonly coins: number; readonly rubies: number };
+  earned: { readonly coins: number; readonly diamonds: number };
 }> {
   const rewards = await awardMastery(tx, random, profile);
   const kind = defiOf(session.mode);
-  if (!kind) return { rewards, chests: [], earned: { coins: 0, rubies: 0 } };
+  if (!kind) return { rewards, chests: [], earned: { coins: 0, diamonds: 0 } };
   const defi = await settleDefi(trainingRepo(tx), profile, session, kind, p.rows);
   const record = await defiReward(tx, random, profile.id, { kind, result: defi, correct: p.correct });
-  if (record) await profilesRepo(tx).credit(profile.id, { xp: 0, coins: record.coins, rubies: record.rubies });
+  if (record) await profilesRepo(tx).credit(profile.id, { xp: 0, coins: record.coins, diamonds: record.diamonds });
   return {
     defi,
     rewards,
     chests: record ? [record] : [],
-    earned: { coins: record?.coins ?? 0, rubies: record?.rubies ?? 0 },
+    earned: { coins: record?.coins ?? 0, diamonds: record?.diamonds ?? 0 },
   };
 }
 
@@ -284,7 +284,7 @@ export interface TrainingDeps {
   readonly timeZone: string;
   /** Appelé à chaque partie terminée (métriques). */
   /** Fin de partie : monnaie distribuée (métriques). */
-  readonly onFinished?: (rewards: { readonly coins: number; readonly rubies: number }) => void;
+  readonly onFinished?: (rewards: { readonly coins: number; readonly diamonds: number }) => void;
 }
 
 export function createTrainingService({ db, clock, random, timeZone, onFinished }: TrainingDeps) {
@@ -316,8 +316,8 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
       await catchUp(profileId);
       const claim = await db.transaction((tx) => collectMastery(tx, profileId, c, clock.now()));
       const coins = claim.chests.reduce((n, x) => n + x.coins, 0);
-      const rubies = claim.chests.reduce((n, x) => n + x.rubies, 0);
-      if (coins > 0 || rubies > 0) onFinished?.({ coins, rubies });
+      const diamonds = claim.chests.reduce((n, x) => n + x.diamonds, 0);
+      if (coins > 0 || diamonds > 0) onFinished?.({ coins, diamonds });
       return claim;
     },
 
@@ -480,7 +480,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
         const xpGained = gainedXp(all, bonus, defi !== null);
         // Entraînement : de l'XP seulement ; les défis donnent aussi des pièces.
         const coinsGained = defi ? coinsForXp(xpGained) : 0;
-        await profiles.credit(profile.id, { xp: xpGained, coins: coinsGained, rubies: 0 });
+        await profiles.credit(profile.id, { xp: xpGained, coins: coinsGained, diamonds: 0 });
         // Le plus beau coffre est le dernier.
         const chest = rewards.chests.at(-1) ?? null;
         await repo.updateSession(sessionId, {
@@ -508,7 +508,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
         return { summary, earned };
       });
       const { summary, earned } = done;
-      onFinished?.({ coins: summary.coinsGained + earned.coins, rubies: earned.rubies });
+      onFinished?.({ coins: summary.coinsGained + earned.coins, diamonds: earned.diamonds });
       return summary;
     },
   };

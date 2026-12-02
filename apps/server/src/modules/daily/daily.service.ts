@@ -52,7 +52,7 @@ export interface DailyDeps {
   /** Abonnement de la famille : les quêtes ne portent que sur ce qu'elle peut jouer. */
   readonly billing: Pick<BillingService, 'isPremium'>;
   /** Monnaie distribuée (métriques). */
-  readonly onChest?: (rewards: { readonly coins: number; readonly rubies: number }) => void;
+  readonly onChest?: (rewards: { readonly coins: number; readonly diamonds: number }) => void;
 }
 
 const DAY_MS = 86_400_000;
@@ -150,10 +150,10 @@ export function createDailyService({ db, clock, random, config, billing, onChest
     if (!(await profilesRepo(tx).findForUpdate(profileId))) throw notFound(PROFILE_NOT_FOUND);
   }
 
-  /** Remet un coffre tiré : objets au sac, pièces et rubis au profil. */
+  /** Remet un coffre tiré : objets au sac, pièces et diamant au profil. */
   async function give(tx: Executor, profileId: string, drawn: Chest): Promise<Chest> {
     const chest = await grantChest(tx, profileId, drawn);
-    await profilesRepo(tx).credit(profileId, { xp: 0, coins: chest.coins, rubies: chest.rubies });
+    await profilesRepo(tx).credit(profileId, { xp: 0, coins: chest.coins, diamonds: chest.diamonds });
     return chest;
   }
 

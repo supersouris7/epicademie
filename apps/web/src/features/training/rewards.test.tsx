@@ -68,7 +68,7 @@ describe('fin de partie : coffres seulement quand un palier est atteint', () => 
   it('paliers franchis d’un coup : les coffres s’ouvrent à la suite, puis la médaille du chapitre est annoncée', async () => {
     const user = userEvent.setup();
     const chest = (medal: 'bronze' | 'argent', coins: number) =>
-      ({ rarity: 'commun', medal, from: 'Calcul mental', items: {}, coins, rubies: 0, hero: null }) as const;
+      ({ rarity: 'commun', medal, from: 'Calcul mental', items: {}, coins, diamonds: 0, hero: null }) as const;
     training({
       ...summary(0, 4),
       chests: [chest('bronze', 25), chest('argent', 30)],

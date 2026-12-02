@@ -203,7 +203,7 @@ describe('défis', () => {
 
   it('médaille atteinte en défi : ses coffres s’ouvrent tout de suite, leurs pièces sont comptées', async () => {
     const chest = (medal: 'diamant' | undefined, coins: number) =>
-      ({ rarity: 'commun', medal, items: {}, coins, rubies: 0, hero: null }) as const;
+      ({ rarity: 'commun', medal, items: {}, coins, diamonds: 0, hero: null }) as const;
     const { user } = renderApp('/partie/defi/survie/maths', {
       ...GOLD,
       setup: (s) =>

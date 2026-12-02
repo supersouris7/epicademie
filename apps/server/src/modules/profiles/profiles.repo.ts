@@ -25,7 +25,7 @@ export const toProfile = (row: ProfileRow): Profile => ({
   grade: row.grade,
   xp: row.xp,
   coins: row.coins,
-  rubies: row.rubies,
+  diamonds: row.diamonds,
   soundOn: row.soundOn,
   musicOn: row.musicOn,
   createdAt: row.createdAt.toISOString(),
@@ -35,7 +35,7 @@ export const toProfile = (row: ProfileRow): Profile => ({
 export interface Rewards {
   readonly xp?: number;
   readonly coins?: number;
-  readonly rubies?: number;
+  readonly diamonds?: number;
 }
 
 export function profilesRepo(db: Executor) {
@@ -102,7 +102,7 @@ export function profilesRepo(db: Executor) {
 
     async insert(
       input: Omit<ProfileCreate, 'gender' | 'birthDate'> &
-        Partial<Pick<ProfileCreate, 'gender' | 'birthDate'>> & { readonly rubies: number; readonly familyId: string },
+        Partial<Pick<ProfileCreate, 'gender' | 'birthDate'>> & { readonly diamonds: number; readonly familyId: string },
     ): Promise<ProfileRow> {
       const [row] = await db
         .insert(profiles)
@@ -125,25 +125,25 @@ export function profilesRepo(db: Executor) {
       return removed.length > 0;
     },
 
-    /** Crédite XP, pièces et rubis de façon atomique (pas de lecture-écriture concurrente). */
+    /** Crédite XP, pièces et diamant de façon atomique (pas de lecture-écriture concurrente). */
     async credit(id: string, r: Rewards): Promise<ProfileRow | undefined> {
       const [row] = await db
         .update(profiles)
         .set({
           xp: sql`${profiles.xp} + ${r.xp ?? 0}`,
           coins: sql`${profiles.coins} + ${r.coins ?? 0}`,
-          rubies: sql`${profiles.rubies} + ${r.rubies ?? 0}`,
+          diamonds: sql`${profiles.diamonds} + ${r.diamonds ?? 0}`,
         })
         .where(eq(profiles.id, id))
         .returning();
       return row;
     },
 
-    /** Débite des pièces si le solde suffit (sinon `undefined`), et crédite des rubis. */
-    async spend(id: string, coins: number, rubiesGained = 0): Promise<ProfileRow | undefined> {
+    /** Débite des pièces si le solde suffit (sinon `undefined`), et crédite des diamant. */
+    async spend(id: string, coins: number, diamondsGained = 0): Promise<ProfileRow | undefined> {
       const [row] = await db
         .update(profiles)
-        .set({ coins: sql`${profiles.coins} - ${coins}`, rubies: sql`${profiles.rubies} + ${rubiesGained}` })
+        .set({ coins: sql`${profiles.coins} - ${coins}`, diamonds: sql`${profiles.diamonds} + ${diamondsGained}` })
         .where(and(eq(profiles.id, id), gte(profiles.coins, coins)))
         .returning();
       return row;

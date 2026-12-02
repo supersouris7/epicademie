@@ -18,7 +18,7 @@ const people = ['lea', 'tom', 'ines'].map((name, i): Profile => ({
   grade: '5e',
   xp: 0,
   coins: 0,
-  rubies: 0,
+  diamonds: 0,
   soundOn: true,
   musicOn: true,
   createdAt: '2026-11-19T00:00:00.000Z',

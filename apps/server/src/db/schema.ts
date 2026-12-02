@@ -201,7 +201,7 @@ export const profiles = pgTable(
     grade: text('grade').$type<Grade>(),
     xp: integer('xp').notNull().default(0),
     coins: integer('coins').notNull().default(0),
-    rubies: integer('rubies').notNull().default(2),
+    diamonds: integer('diamonds').notNull().default(2),
     soundOn: boolean('sound_on').notNull().default(true),
     musicOn: boolean('music_on').notNull().default(true),
     /** Objets équipés pour les combats de boss (3 au plus, pris dans l'inventaire). */
@@ -213,7 +213,7 @@ export const profiles = pgTable(
   (t) => [
     check('profiles_xp_nonnegative', sql`${t.xp} >= 0`),
     check('profiles_coins_nonnegative', sql`${t.coins} >= 0`),
-    check('profiles_rubies_nonnegative', sql`${t.rubies} >= 0`),
+    check('profiles_diamonds_nonnegative', sql`${t.diamonds} >= 0`),
     index('profiles_created_at_idx').on(t.createdAt),
     index('profiles_family_idx').on(t.familyId),
     uniqueIndex('profiles_friend_code_idx').on(t.friendCode),

@@ -46,7 +46,7 @@ export interface EvaluationDeps {
   readonly clock: Clock;
   readonly random: Random;
   readonly timeZone: string;
-  readonly onFinished?: (rewards: { readonly coins: number; readonly rubies: number }) => void;
+  readonly onFinished?: (rewards: { readonly coins: number; readonly diamonds: number }) => void;
 }
 
 export function createEvaluationService({ db, clock, random, timeZone, onFinished }: EvaluationDeps) {

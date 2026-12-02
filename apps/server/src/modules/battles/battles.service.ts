@@ -59,7 +59,7 @@ export interface BattlesDeps {
   readonly clock: Clock;
   readonly random: Random;
   /** Fin de partie : monnaie distribuée (métriques). */
-  readonly onFinished?: (rewards: { readonly coins: number; readonly rubies: number }) => void;
+  readonly onFinished?: (rewards: { readonly coins: number; readonly diamonds: number }) => void;
 }
 
 const view = (id: string, chapterId: string, s: BattleState, inventory: Inventory): BattleView => ({
@@ -305,7 +305,7 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
         await profiles.credit(profile.id, {
           xp: xpGained,
           coins: coinsGained + (chest?.coins ?? 0),
-          rubies: chest?.rubies ?? 0,
+          diamonds: chest?.diamonds ?? 0,
         });
         await trainingRepo(tx).updateSession(id, {
           finishedAt: clock.now(),
@@ -333,7 +333,10 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
           levelAfter: levelFromXp(profile.xp + xpGained).level,
         };
       });
-      onFinished?.({ coins: summary.coinsGained + (summary.chest?.coins ?? 0), rubies: summary.chest?.rubies ?? 0 });
+      onFinished?.({
+        coins: summary.coinsGained + (summary.chest?.coins ?? 0),
+        diamonds: summary.chest?.diamonds ?? 0,
+      });
       return summary;
     },
   };

@@ -104,7 +104,7 @@ describe('combat de boss', () => {
     expect(sum).toMatchObject({ won: true, firstWin: true, hearts: 3, xpGained: 130, medal: 'diamant', newBest: true });
     expect(sum).toMatchObject({ damage: 130, criticals: 7, maxCombo: 7 });
     // Diamant : coffre légendaire (le cran au-dessus est déjà le plus haut).
-    expect(sum.chest).toMatchObject({ rarity: 'legendaire', rubies: 2 });
+    expect(sum.chest).toMatchObject({ rarity: 'legendaire', diamonds: 2 });
     expect((await overview()).records).toMatchObject([
       { chapterId: CHAPTER, wins: 1, bestHearts: 3, bestMedal: 'diamant' },
     ]);

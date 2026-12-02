@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { ITEM_INFO, ITEM_PRICES, ITEMS, RUBY_PRICE, type Profile } from '@epicademie/shared';
+import { ITEM_INFO, ITEM_PRICES, ITEMS, DIAMOND_PRICE, type Profile } from '@epicademie/shared';
 import { buyItem, bossesKey, useBosses } from './api.ts';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
@@ -12,14 +12,14 @@ export function Shop({ profile }: { readonly profile: Profile }) {
   const qc = useQueryClient();
   const { data: overview } = useBosses(profile.id);
   const [toast, showToast] = useToast();
-  const buy = (item: (typeof ITEMS)[number] | 'rubis', price: number) => {
+  const buy = (item: (typeof ITEMS)[number] | 'diamant', price: number) => {
     if (profile.coins < price) {
       showToast(`Il te faut ${price} pièces.`);
       return;
     }
     void buyItem(profile.id, item)
       .then(() => {
-        showToast(item === 'rubis' ? 'Diamant acheté !' : `${ITEM_INFO[item].name} acheté !`);
+        showToast(item === 'diamant' ? 'Diamant acheté !' : `${ITEM_INFO[item].name} acheté !`);
         void qc.invalidateQueries({ queryKey: ['profiles'] });
         void qc.invalidateQueries({ queryKey: bossesKey(profile.id) });
       })
@@ -60,11 +60,11 @@ export function Shop({ profile }: { readonly profile: Profile }) {
           </div>
           <GameButton
             size="sm"
-            disabled={profile.coins < RUBY_PRICE}
-            aria-label={`Acheter un diamant pour ${RUBY_PRICE} pièces`}
-            onClick={() => buy('rubis', RUBY_PRICE)}
+            disabled={profile.coins < DIAMOND_PRICE}
+            aria-label={`Acheter un diamant pour ${DIAMOND_PRICE} pièces`}
+            onClick={() => buy('diamant', DIAMOND_PRICE)}
           >
-            {RUBY_PRICE} <GameIcon id="icons-resources-coin" size={20} />
+            {DIAMOND_PRICE} <GameIcon id="icons-resources-coin" size={20} />
           </GameButton>
         </section>
       </div>

@@ -19,7 +19,7 @@ export interface Metrics {
   readonly realtimeDisconnects: Counter;
   /** Erreurs signalées, par source (serveur, navigateur, temps réel, processus). */
   readonly errors: Counter<'source'>;
-  /** Pièces et rubis distribués (économie : détecter une dérive). */
+  /** Pièces et diamant distribués (économie : détecter une dérive). */
   readonly rewards: Counter<'currency'>;
   /** Paiements clos, par issue. */
   readonly payments: Counter<'status'>;

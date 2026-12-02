@@ -12,7 +12,7 @@ export interface DuelRewardsDeps {
   readonly clock: Clock;
   readonly random: Random;
   /** Monnaie distribuée (métriques). */
-  readonly onFinished?: (rewards: { readonly coins: number; readonly rubies: number }) => void;
+  readonly onFinished?: (rewards: { readonly coins: number; readonly diamonds: number }) => void;
 }
 
 /**
@@ -31,10 +31,10 @@ export function createDuelRewards({ db, clock, random, onFinished }: DuelRewards
         if (rank === null) return { xp: 0, chest: null };
         const chest = rank === 1 ? await grantChest(tx, profileId, fillChest(dailyChest, random.float)) : null;
         const xp = participationXp;
-        await profiles.credit(profileId, { xp, coins: chest?.coins ?? 0, rubies: chest?.rubies ?? 0 });
+        await profiles.credit(profileId, { xp, coins: chest?.coins ?? 0, diamonds: chest?.diamonds ?? 0 });
         return { xp, chest };
       });
-      if (reward) onFinished?.({ coins: reward.chest?.coins ?? 0, rubies: reward.chest?.rubies ?? 0 });
+      if (reward) onFinished?.({ coins: reward.chest?.coins ?? 0, diamonds: reward.chest?.diamonds ?? 0 });
       return reward;
     },
   };
