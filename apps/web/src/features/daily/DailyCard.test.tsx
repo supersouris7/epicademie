@@ -151,7 +151,7 @@ describe('accueil : coffres de la série', () => {
     from: 'Ma série',
     items: { soin: 1 },
     coins: 40,
-    rubies: 0,
+    diamonds: 0,
     hero: null,
   };
 

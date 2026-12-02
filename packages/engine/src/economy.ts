@@ -4,27 +4,27 @@ interface ChestContent {
   readonly rarity: ChestRarity;
   readonly items: number;
   readonly coins: number;
-  readonly rubies: number;
+  readonly diamonds: number;
 }
 
 /**
  * Paramètres d'équilibrage de l'économie, réunis ici (docs/adr/0019-economie.md) : un seul
  * endroit à modifier, vérifié par la simulation `economy.test.ts`. Les prix de la boutique
- * (`ITEM_PRICES`, `RUBY_PRICE` = 2 000 pièces le rubis) et le barème d'XP (`xp.ts`) restent dans
+ * (`ITEM_PRICES`, `DIAMOND_PRICE` = 2 000 pièces le diamant) et le barème d'XP (`xp.ts`) restent dans
  * leurs modules et sont repris par la simulation.
  */
 export const ECONOMY = {
   chest: {
     /**
-     * Contenu par rareté : commun = pièces ; rare = un objet ; épique = deux objets et un rubis ;
-     * légendaire = trois objets, beaucoup de pièces et deux rubis.
+     * Contenu par rareté : commun = pièces ; rare = un objet ; épique = deux objets et un diamant ;
+     * légendaire = trois objets, beaucoup de pièces et deux diamant.
      */
     content: {
-      commun: { items: 0, coins: 25, rubies: 0 },
-      rare: { items: 1, coins: 15, rubies: 0 },
-      epique: { items: 2, coins: 40, rubies: 1 },
-      legendaire: { items: 3, coins: 80, rubies: 2 },
-    } satisfies Record<ChestRarity, { items: number; coins: number; rubies: number }>,
+      commun: { items: 0, coins: 25, diamonds: 0 },
+      rare: { items: 1, coins: 15, diamonds: 0 },
+      epique: { items: 2, coins: 40, diamonds: 1 },
+      legendaire: { items: 3, coins: 80, diamonds: 2 },
+    } satisfies Record<ChestRarity, { items: number; coins: number; diamonds: number }>,
     /** Boss : la médaille fixe la rareté, avec une chance de monter d'un cran (jamais de descendre). */
     bossUpgradeChance: 0.25,
   },
@@ -35,23 +35,23 @@ export const ECONOMY = {
    */
   masteryChest: {
     chapitre: {
-      bronze: { rarity: 'commun', items: 1, coins: 40, rubies: 0 },
-      argent: { rarity: 'rare', items: 1, coins: 60, rubies: 0 },
-      or: { rarity: 'epique', items: 1, coins: 70, rubies: 1 },
-      diamant: { rarity: 'legendaire', items: 2, coins: 90, rubies: 1 },
+      bronze: { rarity: 'commun', items: 1, coins: 40, diamonds: 0 },
+      argent: { rarity: 'rare', items: 1, coins: 60, diamonds: 0 },
+      or: { rarity: 'epique', items: 1, coins: 70, diamonds: 1 },
+      diamant: { rarity: 'legendaire', items: 2, coins: 90, diamonds: 1 },
     },
     matiere: {
-      bronze: { rarity: 'commun', items: 2, coins: 150, rubies: 1 },
-      argent: { rarity: 'rare', items: 3, coins: 200, rubies: 2 },
-      or: { rarity: 'epique', items: 3, coins: 300, rubies: 3 },
-      diamant: { rarity: 'legendaire', items: 4, coins: 400, rubies: 4 },
+      bronze: { rarity: 'commun', items: 2, coins: 150, diamonds: 1 },
+      argent: { rarity: 'rare', items: 3, coins: 200, diamonds: 2 },
+      or: { rarity: 'epique', items: 3, coins: 300, diamonds: 3 },
+      diamant: { rarity: 'legendaire', items: 4, coins: 400, diamonds: 4 },
     },
     /** Méga coffre d'une classe : à chaque palier, plus riche que le grand coffre d'une matière. */
     classe: {
-      bronze: { rarity: 'epique', items: 4, coins: 400, rubies: 3 },
-      argent: { rarity: 'epique', items: 5, coins: 500, rubies: 4 },
-      or: { rarity: 'legendaire', items: 5, coins: 700, rubies: 6 },
-      diamant: { rarity: 'legendaire', items: 6, coins: 1000, rubies: 8 },
+      bronze: { rarity: 'epique', items: 4, coins: 400, diamonds: 3 },
+      argent: { rarity: 'epique', items: 5, coins: 500, diamonds: 4 },
+      or: { rarity: 'legendaire', items: 5, coins: 700, diamonds: 6 },
+      diamant: { rarity: 'legendaire', items: 6, coins: 1000, diamonds: 8 },
     },
     /** Diamant : une chance sur 4 d'un Acad-Héros qui manque, sinon des pièces en plus. */
     diamondHero: { chance: 0.25, otherwiseCoins: 10 },

@@ -19,11 +19,11 @@ import { medal } from './srs.ts';
  *   une série seule ne rapporte que de l'XP ;
  * - boss : un coffre à la 1re victoire et à chaque médaille améliorée, de la rareté de la médaille
  *   (bronze → commun … diamant → légendaire), avec une chance de monter d'un cran.
- * Le coffre contient des objets tirés au hasard, des pièces et parfois des rubis. Jamais achetable.
+ * Le coffre contient des objets tirés au hasard, des pièces et parfois des diamant. Jamais achetable.
  * Paramètres : `ECONOMY` (economy.ts).
  */
 
-/** Pièces, objets et rubis selon la rareté. */
+/** Pièces, objets et diamant selon la rareté. */
 export const CHEST_CONTENT = ECONOMY.chest.content;
 
 /** Rareté d'un coffre de boss : celle de la médaille, parfois un cran au-dessus. */
@@ -45,9 +45,9 @@ export function drawItems(count: number, random: () => number): Partial<Inventor
 
 /** Remplit un coffre de la rareté donnée. `random` renvoie un nombre dans [0, 1). */
 export function fillChest(rarity: ChestRarity, random: () => number): Chest {
-  const { items, coins, rubies } = CHEST_CONTENT[rarity];
+  const { items, coins, diamonds } = CHEST_CONTENT[rarity];
   // Pas d'Acad-Héros dans ces coffres : seuls les coffres de maîtrise au Diamant peuvent en donner un.
-  return { rarity, items: drawItems(items, random), coins, rubies, hero: null };
+  return { rarity, items: drawItems(items, random), coins, diamonds, hero: null };
 }
 
 /** Médailles obtenues par une série notée `score` (voir `seriesScore`), de la moins à la plus belle. */
@@ -67,10 +67,10 @@ export function masteryChest(
   random: () => number,
   missingHeroes: readonly HeroId[] = [],
 ): Chest {
-  const { rarity, items, coins, rubies } = ECONOMY.masteryChest[kind][tier];
+  const { rarity, items, coins, diamonds } = ECONOMY.masteryChest[kind][tier];
   const grand = kind !== 'chapitre';
   const mega = kind === 'classe' ? { mega: true } : {};
-  const chest = { rarity, medal: tier, grand, ...mega, items: drawItems(items, random), coins, rubies, hero: null };
+  const chest = { rarity, medal: tier, grand, ...mega, items: drawItems(items, random), coins, diamonds, hero: null };
   if (tier !== 'diamant') return chest;
   const { chance, otherwiseCoins } = ECONOMY.masteryChest.diamondHero;
   const found = random() < chance ? missingHeroes[Math.floor(random() * missingHeroes.length)] : undefined;

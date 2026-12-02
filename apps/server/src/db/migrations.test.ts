@@ -220,6 +220,29 @@ describe('migrations', () => {
     }
   });
 
+  it('monnaie rare renommée en diamant : solde conservé, retour arrière', async () => {
+    const dir = migrationsUpTo(47); // jusqu'à 0046
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins, rubies) values
+        ('ffffffff-4444-4444-8444-ffffffffffff', 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 40, 7)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select coins, diamonds from profiles`))).toEqual([{ coins: 40, diamonds: 7 }]);
+      await expect(db.execute(sql`update profiles set diamonds = -1`)).rejects.toThrow();
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0047_renomme_rubis_diamant.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      expect(rows(await db.execute(sql`select rubies from profiles`))).toEqual([{ rubies: 7 }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('élève autonome : depuis une base en 0015, comptes existants intacts (famille non autonome)', async () => {
     const dir = migrationsUpTo(16); // jusqu'à 0015
     try {
@@ -795,7 +818,7 @@ describe('migrations', () => {
     }
   });
 
-  it('suppression du QG : cosmétiques achetés remboursés (pièces et rubis), tables supprimées', async () => {
+  it('suppression du QG : cosmétiques achetés remboursés (pièces et diamants), tables supprimées', async () => {
     const dir = migrationsUpTo(8); // jusqu'à 0007_qg
     try {
       database = await openDatabase('pglite://memory');
@@ -811,9 +834,9 @@ describe('migrations', () => {
 
       await runMigrations(database, MIGRATIONS_DIR);
       expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
-      const [tom] = await db.select({ coins: profiles.coins, rubies: profiles.rubies }).from(profiles);
-      // fond-nuit : 2 rubis ; cadre-feu : 300 pièces.
-      expect(tom).toEqual({ coins: 400, rubies: 3 });
+      const [tom] = await db.select({ coins: profiles.coins, diamonds: profiles.diamonds }).from(profiles);
+      // fond-nuit : 2 diamants ; cadre-feu : 300 pièces.
+      expect(tom).toEqual({ coins: 400, diamonds: 3 });
       const tables: unknown = await db.execute(
         sql`select table_name from information_schema.tables where table_name in ('hq_layouts', 'owned_cosmetics')`,
       );

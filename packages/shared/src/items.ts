@@ -48,7 +48,7 @@ export const ChestSchema = z.object({
   from: z.string().optional(),
   items: PartialInventorySchema,
   coins: count,
-  rubies: count,
+  diamonds: count,
   /**
    * Acad-Héros trouvé (null : aucun). `duplicate` : déjà dans la collection, converti en pièces
    * (comprises dans `coins`).
@@ -65,7 +65,7 @@ export const MAX_ITEM_STOCK = 9;
 export const MAX_ITEMS_PER_BATTLE = 3;
 export const HINT_PRICE = 20;
 export const ITEM_PRICES: Record<ItemId, number> = { indice: 20, soin: 30, bouclier: 40 };
-export const RUBY_PRICE = 2000;
+export const DIAMOND_PRICE = 2000;
 
 /** Garde les objets équipés que l'inventaire couvre encore (3 au plus). */
 export function sanitizeEquipped(items: readonly ItemId[], inventory: Inventory): ItemId[] {
@@ -83,9 +83,9 @@ export function sanitizeEquipped(items: readonly ItemId[], inventory: Inventory)
 export const EquipmentSchema = z.object({ items: z.array(ItemIdSchema).max(MAX_ITEMS_PER_BATTLE) });
 export type Equipment = z.infer<typeof EquipmentSchema>;
 
-/** Achat à la boutique : un consommable, ou un rubis. */
-export const BuySchema = z.object({ profileId: z.uuid(), item: z.union([ItemIdSchema, z.literal('rubis')]) });
+/** Achat à la boutique : un consommable, ou un diamant. */
+export const BuySchema = z.object({ profileId: z.uuid(), item: z.union([ItemIdSchema, z.literal('diamant')]) });
 export type Buy = z.infer<typeof BuySchema>;
 
-export const PurchaseSchema = z.object({ coins: count, rubies: count, inventory: InventorySchema });
+export const PurchaseSchema = z.object({ coins: count, diamonds: count, inventory: InventorySchema });
 export type Purchase = z.infer<typeof PurchaseSchema>;

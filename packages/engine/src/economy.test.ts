@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AVAILABLE_HEROES, ITEM_PRICES, ITEMS, RUBY_PRICE, type MasteryReward } from '@epicademie/shared';
+import { AVAILABLE_HEROES, ITEM_PRICES, ITEMS, DIAMOND_PRICE, type MasteryReward } from '@epicademie/shared';
 import { masteryChest } from './loot.ts';
 import { missingRewards } from './mastery.ts';
 import { SERIES_LENGTH, seriesScore } from './srs.ts';
@@ -162,7 +162,7 @@ describe('économie simulée sur une année scolaire', () => {
   it('les objets se gagnent en jouant ; la boutique reste un complément', () => {
     // Un objet coûte l'équivalent de quelques séries seulement.
     expect(ITEM_PRICES.bouclier / perSeries('coins')).toBeLessThan(5);
-    expect(RUBY_PRICE / perSeries('coins')).toBeGreaterThan(30);
+    expect(DIAMOND_PRICE / perSeries('coins')).toBeGreaterThan(30);
   });
 
   it('pas de « farm » : rejouer sans fin un même chapitre plafonne à ses 4 coffres', () => {

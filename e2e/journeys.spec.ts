@@ -144,7 +144,7 @@ test('Entraînement : coffres gagnés à récupérer au toucher, puis chemin de 
     from: 'Calcul mental',
     items: {},
     coins: 40,
-    rubies: 0,
+    diamonds: 0,
     hero: null,
   }));
   let collected = 0;
@@ -448,7 +448,7 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, t
     quests: real.quests.map((q) => ({ ...q, count: q.target, done: true })),
     chest: { ready: true, opened: false },
   };
-  const chest = { items: { indice: 1 }, coins: 20, rubies: 0, hero: null };
+  const chest = { items: { indice: 1 }, coins: 20, diamonds: 0, hero: null };
   await page.route('**/api/v1/profiles/*/daily', (route) => route.fulfill({ json: daily }));
   await page.route('**/api/v1/profiles/*/daily/chest', (route) => {
     daily = { ...daily, chest: { ready: true, opened: true } };
@@ -512,7 +512,7 @@ test('Accueil : série de feu à 0, 3, 4, 5 et 7 jours ; coffre montré d’offi
   const won = { rarity: 'legendaire', medal: 'or', from: 'Ma série', items: { indice: 1 }, coins: 40 };
   await page.route('**/api/v1/profiles/*/daily/streak/catch-up', (route) =>
     route.fulfill({
-      json: { chests: [{ ...won, rubies: 0, hero: null }], keys: [{ cycle: real.day, days: 7 }] },
+      json: { chests: [{ ...won, diamonds: 0, hero: null }], keys: [{ cycle: real.day, days: 7 }] },
     }),
   );
   await page.reload();
@@ -630,7 +630,7 @@ test('Accueil : ouverture du jour, une fois par jour, sans récompense', async (
 test('Accueil : ouverture du 4e jour, coffre ouvert puis retour au jeu', async ({ page }, info) => {
   await signupFamily(page);
   await createProfile(page, `Cof${Date.now() % 10000}`);
-  const won = { rarity: 'rare', from: 'Ma série', items: { indice: 1 }, coins: 20, rubies: 0, hero: null } as const;
+  const won = { rarity: 'rare', from: 'Ma série', items: { indice: 1 }, coins: 20, diamonds: 0, hero: null } as const;
   await mockStreak(page, 4, [won]);
   const opening = page.getByTestId('daily-opening');
   await page.reload();

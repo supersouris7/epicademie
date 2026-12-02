@@ -10,7 +10,7 @@ vi.mock('motion/react', async (original) => ({
   useReducedMotion: () => motionPreference.reduce,
 }));
 
-const chest: Chest = { rarity: 'rare', items: { bouclier: 1 }, coins: 10, rubies: 0, hero: null };
+const chest: Chest = { rarity: 'rare', items: { bouclier: 1 }, coins: 10, diamonds: 0, hero: null };
 
 describe('ChestReveal', () => {
   it('un toucher sur l’écran ouvre le coffre ; la lumière sort du coffre ; pas de bouton « Passer »', async () => {
@@ -63,7 +63,7 @@ describe('ChestCascade', () => {
     win(80, { rarity: 'epique', medal: 'or', from: 'Calcul' }),
     win(4, { hero: { id: 'lina', duplicate: false } }),
     win(90, { rarity: 'epique', medal: 'or', grand: true, from: 'Maths' }),
-    ...[5, 6, 7, 8, 9].map((n) => win(n, { rubies: 1 })),
+    ...[5, 6, 7, 8, 9].map((n) => win(n, { diamonds: 1 })),
   ];
 
   const openAndContinue = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -85,7 +85,7 @@ describe('ChestCascade', () => {
     const recap = screen.getByRole('heading', { name: '+ 9 autres coffres' }).closest('section');
     expect(recap).toHaveTextContent('Bouclier +9');
     expect(recap).toHaveTextContent('+45 pièces');
-    expect(recap).toHaveTextContent('+5 rubis');
+    expect(recap).toHaveTextContent('+5 diamants');
     expect(recap).toHaveTextContent('Nouvel Acad-Héros');
   });
 

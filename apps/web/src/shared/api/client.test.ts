@@ -29,7 +29,7 @@ describe('client HTTP typé par le contrat', () => {
   });
 
   it('clé d’idempotence envoyée dans l’en-tête Idempotency-Key', async () => {
-    const fetch = reply(200, { coins: 0, rubies: 0, inventory: { bouclier: 1, soin: 0, indice: 0 } });
+    const fetch = reply(200, { coins: 0, diamonds: 0, inventory: { bouclier: 1, soin: 0, indice: 0 } });
     vi.stubGlobal('fetch', fetch);
     await request(api.buy, {
       body: { profileId: '11111111-1111-4111-8111-111111111111', item: 'bouclier' },

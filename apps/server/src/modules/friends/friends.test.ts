@@ -32,7 +32,7 @@ describe('amis d’autres familles', () => {
     const { lea, tom, lc, tc } = await twoFamilies();
     const tomCode = (await view(tc, tom.id)).code;
     expect(tomCode).toMatch(/^[A-Z2-9]{6}$/);
-    const chest = { rarity: 'commun', items: {}, coins: 0, rubies: 0, hero: null };
+    const chest = { rarity: 'commun', items: {}, coins: 0, diamonds: 0, hero: null };
     await t.database.db
       .insert(classRewards)
       .values({ profileId: tom.id, grade: '5e', tier: 'argent', chest, titleAt: new Date() });

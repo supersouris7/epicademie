@@ -8,7 +8,7 @@ export function ArenaRewardNote({ arenaId }: { readonly arenaId: string }) {
   const reward = useRealtime((s) => (s.reward?.arenaId === arenaId ? s.reward : null));
   const qc = useQueryClient();
   useEffect(() => {
-    // XP, pièces et rubis affichés : relus après le crédit du serveur.
+    // XP, pièces et diamant affichés : relus après le crédit du serveur.
     if (reward) void qc.invalidateQueries({ queryKey: ['profiles'] });
   }, [reward, qc]);
   if (!reward) return null;

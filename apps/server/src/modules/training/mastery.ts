@@ -114,7 +114,7 @@ export async function collectMastery(tx: Tx, profileId: string, c: MasteryCollec
     return { rewards: titles.slice(-1), chests: [] };
   }
   const taken = byTier(await masteryRepo(tx).takeChests(profileId, c.kind, c.target, at));
-  const total = { coins: 0, rubies: 0 };
+  const total = { coins: 0, diamonds: 0 };
   const chests: Chest[] = [];
   for (const { chest: rolled, ...reward } of taken) {
     // Un héros obtenu entre-temps devient un doublon.
@@ -124,10 +124,10 @@ export async function collectMastery(tx: Tx, profileId: string, c: MasteryCollec
     const chest = await grantChest(tx, profileId, checked);
     await masteryRepo(tx).setChest(profileId, reward, chest);
     total.coins += chest.coins;
-    total.rubies += chest.rubies;
+    total.diamonds += chest.diamonds;
     chests.push(chest);
   }
-  if (total.coins > 0 || total.rubies > 0) await profilesRepo(tx).credit(profileId, { xp: 0, ...total });
+  if (total.coins > 0 || total.diamonds > 0) await profilesRepo(tx).credit(profileId, { xp: 0, ...total });
   return { rewards: taken.map(({ kind, target, tier }) => ({ kind, target, tier })), chests };
 }
 

@@ -34,7 +34,7 @@ describe('coffres d’équipement', () => {
     for (const [i, grand] of subject.entries()) {
       expect(grand).toMatchObject({ grand: true, medal: tiers[i] });
       expect(grand.coins).toBeGreaterThan(chapter[i]!.coins);
-      expect(grand.rubies).toBeGreaterThan(chapter[i]!.rubies);
+      expect(grand.diamonds).toBeGreaterThan(chapter[i]!.diamonds);
     }
   });
 
@@ -60,18 +60,18 @@ describe('coffres d’équipement', () => {
     expect(bossChest('or', seq(0.9, 0, 0.5, 0.99)).rarity).toBe('epique');
   });
 
-  it('contenu : objets, pièces et rubis selon la rareté', () => {
+  it('contenu : objets, pièces et diamant selon la rareté', () => {
     // Objets (2), puis héros (0,99 ≥ 25 % : aucun).
     expect(fillChest('epique', seq(0, 0.5, 0.99))).toEqual({
       rarity: 'epique',
       items: { bouclier: 1, soin: 1 },
       coins: 40,
-      rubies: 1,
+      diamonds: 1,
       hero: null,
     });
-    expect(fillChest('commun', seq(0.1))).toEqual({ rarity: 'commun', items: {}, coins: 25, rubies: 0, hero: null });
+    expect(fillChest('commun', seq(0.1))).toEqual({ rarity: 'commun', items: {}, coins: 25, diamonds: 0, hero: null });
     const legendary = fillChest('legendaire', seq(0, 0, 0, 0.99));
-    expect(legendary).toMatchObject({ rarity: 'legendaire', coins: 80, rubies: 2 });
+    expect(legendary).toMatchObject({ rarity: 'legendaire', coins: 80, diamonds: 2 });
     expect(Object.values(legendary.items).reduce((a, b) => a + b, 0)).toBe(3);
   });
 
@@ -101,7 +101,7 @@ it('méga coffre de classe : à chaque palier, plus riche que le grand coffre d�
     const subject = ECONOMY.masteryChest.matiere[tier];
     const grade = ECONOMY.masteryChest.classe[tier];
     expect(grade.coins).toBeGreaterThan(subject.coins);
-    expect(grade.rubies).toBeGreaterThan(subject.rubies);
+    expect(grade.diamonds).toBeGreaterThan(subject.diamonds);
     expect(grade.items).toBeGreaterThan(subject.items);
     expect(beauty.indexOf(grade.rarity)).toBeGreaterThanOrEqual(beauty.indexOf(subject.rarity));
     expect(masteryChest('classe', tier, () => 0.99)).toMatchObject({ grand: true, mega: true, medal: tier });

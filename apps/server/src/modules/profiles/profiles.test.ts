@@ -165,7 +165,7 @@ describe('API profils', () => {
         'id',
         'musicOn',
         'name',
-        'rubies',
+        'diamonds',
         'soundOn',
         'xp',
       ].sort(),

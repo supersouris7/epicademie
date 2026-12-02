@@ -102,7 +102,7 @@ export function makeProfile(over: Partial<Profile> = {}): Profile {
     grade: '5e',
     xp: 120,
     coins: 40,
-    rubies: 3,
+    diamonds: 3,
     soundOn: false,
     musicOn: false,
     createdAt: '2026-11-01T10:00:00.000Z',
@@ -112,7 +112,7 @@ export function makeProfile(over: Partial<Profile> = {}): Profile {
 
 /** Profil créé : rien de gagné, héros pas encore choisi (comme le serveur). */
 const newProfile = (body: unknown, id: string): Profile =>
-  makeProfile({ ...(body as Partial<Profile>), heroChosen: false, id, xp: 0, coins: 0, rubies: 0 });
+  makeProfile({ ...(body as Partial<Profile>), heroChosen: false, id, xp: 0, coins: 0, diamonds: 0 });
 
 /** Profil modifié : envoyer un héros, c'est l'avoir choisi. */
 function patchedProfile(before: Profile, body: unknown): Profile {
@@ -478,7 +478,7 @@ function adminHandlers(
             grade: '6e',
             xp: 120,
             coins: 45,
-            rubies: 2,
+            diamonds: 2,
             createdAt: row.createdAt,
             lastActivityAt: row.lastActivityAt,
             games: 7,
@@ -716,7 +716,7 @@ function battleHandlers(ctx: {
         maxCombo: b.state.maxCombo,
         medal: won ? 'or' : null,
         newBest: won,
-        chest: won ? { rarity: 'epique', items: { soin: 1 }, coins: 40, rubies: 1, hero: null } : null,
+        chest: won ? { rarity: 'epique', items: { soin: 1 }, coins: 40, diamonds: 1, hero: null } : null,
         weakSkill: won ? null : (b.state.misses[0] ?? null),
         skills: [],
         levelBefore: levelFromXp(xp).level,
@@ -755,7 +755,7 @@ function dailyHandlers(options: FakeApiOptions, today: string): Partial<Record<k
     openDailyChest: () => {
       if (!daily.chest.ready || daily.chest.opened) throw new FakeError(409, 'CONFLICT', 'Coffre du jour fermé');
       daily = { ...daily, chest: { ready: true, opened: true } };
-      return { chest: { rarity: 'rare', items: { indice: 1, soin: 1 }, coins: 20, rubies: 0, hero: null }, daily };
+      return { chest: { rarity: 'rare', items: { indice: 1, soin: 1 }, coins: 20, diamonds: 0, hero: null }, daily };
     },
     claimStreakChests: () => ({
       chests: unseen,
@@ -916,9 +916,9 @@ export function createFakeApi(options: FakeApiOptions = {}) {
       return overview;
     },
     buy: ({ body }) => {
-      const item = (body as { item: ItemId | 'rubis' }).item;
-      if (item !== 'rubis') overview.inventory = { ...overview.inventory, [item]: overview.inventory[item] + 1 };
-      return { coins: 10, rubies: 1, inventory: overview.inventory };
+      const item = (body as { item: ItemId | 'diamant' }).item;
+      if (item !== 'diamant') overview.inventory = { ...overview.inventory, [item]: overview.inventory[item] + 1 };
+      return { coins: 10, diamonds: 1, inventory: overview.inventory };
     },
     ...battleHandlers({ battles, overview, dice, profile, battleOf, uuid, battleAnswers: options.battleAnswers }),
     reportClientError: () => null,

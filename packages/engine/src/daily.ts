@@ -83,7 +83,7 @@ function hintAndRandom(count: number, random: () => number) {
 /** Coffre du jour : des pièces, un Indice garanti et un objet au hasard. */
 export function dailyChest(random: () => number): Chest {
   const { rarity, coins, randomItems } = ECONOMY.dailyChest;
-  return { rarity, items: hintAndRandom(randomItems, random), coins, rubies: 0, hero: null };
+  return { rarity, items: hintAndRandom(randomItems, random), coins, diamonds: 0, hero: null };
 }
 
 /** Premier jour qui compte dans la série : aucun coffre n'est attribué pour les jours antérieurs. */
@@ -141,5 +141,5 @@ export function dueStreakChests(
 /** Coffre de la série (petit au 4e jour, d'or au 7e) : des pièces, un Indice garanti et des objets. */
 export function streakChest(days: StreakChestDays, random: () => number): Chest {
   const { randomItems, ...content } = ECONOMY.streakChests[days];
-  return { ...content, from: 'Ma série', items: hintAndRandom(randomItems, random), rubies: 0, hero: null };
+  return { ...content, from: 'Ma série', items: hintAndRandom(randomItems, random), diamonds: 0, hero: null };
 }

@@ -15,7 +15,7 @@ export const sendBattleItem = (id: string, item: ItemId) =>
 export const finishBattle = (id: string) => request(api.finishBattle, { params: { id } });
 
 /** Achat : une clé par appui, pour qu'une requête rejouée ne débite jamais deux fois. */
-export const buyItem = (profileId: string, item: ItemId | 'rubis') =>
+export const buyItem = (profileId: string, item: ItemId | 'diamant') =>
   request(api.buy, { body: { profileId, item }, idempotencyKey: crypto.randomUUID() });
 
 /** Équipe jusqu'à 3 objets de la réserve pour les prochains combats. */

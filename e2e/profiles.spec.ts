@@ -5,7 +5,7 @@ import { quitFromPause } from './hudChecks.ts';
 import { mockMedals, unmockMedals } from './medals.ts';
 
 /**
- * Disposition de la barre du joueur : pièces et rubis à droite sur la ligne du prénom ; barre d'XP large, dessous sur
+ * Disposition de la barre du joueur : pièces et diamant à droite sur la ligne du prénom ; barre d'XP large, dessous sur
  * téléphone, sur la même ligne ailleurs.
  */
 async function expectPlayerBar(page: Page, phone: boolean) {
@@ -14,13 +14,13 @@ async function expectPlayerBar(page: Page, phone: boolean) {
   const group = await box(player);
   const avatar = await box(player.getByRole('button', { name: 'Changer de joueur' }));
   const coins = await box(player.getByLabel(/ pièces$/));
-  const rubies = await box(player.getByLabel(/ rubis$/));
+  const diamonds = await box(player.getByLabel(/ diamants?$/));
   const xp = await box(player.getByRole('progressbar'));
   const middle = (b: { y: number; height: number }) => b.y + b.height / 2;
-  for (const amount of [coins, rubies]) expect(Math.abs(middle(amount) - middle(avatar))).toBeLessThan(4);
-  expect(rubies.x).toBeGreaterThan(coins.x + coins.width - 1);
+  for (const amount of [coins, diamonds]) expect(Math.abs(middle(amount) - middle(avatar))).toBeLessThan(4);
+  expect(diamonds.x).toBeGreaterThan(coins.x + coins.width - 1);
   if (phone) {
-    expect(group.x + group.width - (rubies.x + rubies.width)).toBeLessThan(2);
+    expect(group.x + group.width - (diamonds.x + diamonds.width)).toBeLessThan(2);
     expect(xp.y).toBeGreaterThanOrEqual(avatar.y + avatar.height);
     expect(xp.width).toBeGreaterThan(group.width * 0.75);
   } else {

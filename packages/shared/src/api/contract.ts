@@ -881,7 +881,7 @@ export const api = {
     method: 'POST',
     path: '/shop',
     tag: 'inventaire',
-    summary: 'Achète un objet ou un rubis avec des pièces',
+    summary: 'Achète un objet ou un diamant avec des pièces',
     access: 'family',
     status: 200,
     body: BuySchema,

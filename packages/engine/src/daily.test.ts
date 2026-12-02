@@ -137,7 +137,7 @@ describe('coffre du jour', () => {
     for (const r of [0, 0.4, 0.999]) {
       const chest = dailyChest(() => r);
       expect(chest.coins).toBe(20);
-      expect(chest.rubies).toBe(0);
+      expect(chest.diamonds).toBe(0);
       expect(chest.items.indice).toBeGreaterThanOrEqual(1);
       expect(ITEMS.reduce((n, i) => n + (chest.items[i] ?? 0), 0)).toBe(2);
     }
@@ -151,8 +151,8 @@ describe('coffres de la série', () => {
     for (const r of [0, 0.4, 0.999]) {
       const small = streakChest(4, () => r);
       const gold = streakChest(7, () => r);
-      expect(small).toMatchObject({ rarity: 'rare', coins: 20, rubies: 0, from: 'Ma série' });
-      expect(gold).toMatchObject({ rarity: 'legendaire', medal: 'or', coins: 40, rubies: 0, from: 'Ma série' });
+      expect(small).toMatchObject({ rarity: 'rare', coins: 20, diamonds: 0, from: 'Ma série' });
+      expect(gold).toMatchObject({ rarity: 'legendaire', medal: 'or', coins: 40, diamonds: 0, from: 'Ma série' });
       expect(CHEST_RARITIES.indexOf(gold.rarity)).toBeGreaterThan(CHEST_RARITIES.indexOf(small.rarity));
       expect(small.items.indice).toBeGreaterThanOrEqual(1);
       expect(total(small)).toBe(2);

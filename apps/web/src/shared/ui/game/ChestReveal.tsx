@@ -32,15 +32,23 @@ const chestName = ({ medal, grand, mega, rarity }: Chest) => {
   return size ? `${size} ${MEDAL_CHESTS[medal].toLowerCase()}` : MEDAL_CHESTS[medal];
 };
 
-/** Butin d'un ou de plusieurs coffres (cumulé) : objets, pièces, rubis, Acad-Héros trouvés. */
+/** Butin d'un ou de plusieurs coffres (cumulé) : objets, pièces, diamant, Acad-Héros trouvés. */
 function lootOf(chests: readonly Chest[]) {
   const total = (count: (c: Chest) => number) => chests.reduce((sum, c) => sum + count(c), 0);
   const items = ITEMS.map((i) => ({ i, n: total((c) => c.items[i] ?? 0) })).filter(({ n }) => n > 0);
-  const rubies = total((c) => c.rubies);
+  const diamonds = total((c) => c.diamonds);
   return [
     ...items.map(({ i, n }) => ({ id: i, icon: ITEM_ICONS[i], label: `${ITEM_INFO[i].name} +${n}` })),
     { id: 'coins', icon: 'icons-resources-coin', label: `+${total((c) => c.coins)} pièces` },
-    ...(rubies > 0 ? [{ id: 'rubies', icon: 'icons-resources-gem', label: `+${rubies} rubis` }] : []),
+    ...(diamonds > 0
+      ? [
+          {
+            id: 'diamonds',
+            icon: 'icons-resources-gem',
+            label: `+${diamonds} ${diamonds > 1 ? 'diamants' : 'diamant'}`,
+          },
+        ]
+      : []),
     ...chests.flatMap(({ hero }, k) =>
       hero
         ? [

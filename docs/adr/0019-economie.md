@@ -2,6 +2,7 @@
 
 - Statut : Acceptée
 - Date : 2026-11-20
+- Note : le « rubis » de cet ADR s'appelle désormais « diamant » (#192).
 
 ## Décision
 

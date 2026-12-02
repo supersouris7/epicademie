@@ -75,7 +75,7 @@ export function useCollect(profile: Pick<Profile, 'id' | 'avatar' | 'gender'>) {
     mutationFn: (c: MasteryCollect) => request(api.collectMasteryRewards, { params: { id: profile.id }, body: c }),
     onSuccess: (claim, { what }) => {
       setShown({ what, claim });
-      // Pièces, rubis, objets et paliers viennent de changer.
+      // Pièces, diamant, objets et paliers viennent de changer.
       void qc.invalidateQueries({ queryKey: masteryKey(profile.id) });
       void qc.invalidateQueries({ queryKey: bossesKey(profile.id) });
       void qc.invalidateQueries({ queryKey: ['profiles'] });

@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { ITEM_INFO, ITEM_PRICES, ITEMS, RUBY_PRICE, type Profile } from '@epicademie/shared';
+import { ITEM_INFO, ITEM_PRICES, ITEMS, DIAMOND_PRICE, type Profile } from '@epicademie/shared';
 import { buyItem, bossesKey, useBosses } from './api.ts';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
@@ -7,19 +7,19 @@ import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { ITEM_ICONS } from '../../design/items.ts';
 
-/** Boutique simple : consommables contre pièces, rubis rares achetés séparément. */
+/** Boutique simple : consommables contre pièces, diamants rares achetés séparément. */
 export function Shop({ profile }: { readonly profile: Profile }) {
   const qc = useQueryClient();
   const { data: overview } = useBosses(profile.id);
   const [toast, showToast] = useToast();
-  const buy = (item: (typeof ITEMS)[number] | 'rubis', price: number) => {
+  const buy = (item: (typeof ITEMS)[number] | 'diamant', price: number) => {
     if (profile.coins < price) {
       showToast(`Il te faut ${price} pièces.`);
       return;
     }
     void buyItem(profile.id, item)
       .then(() => {
-        showToast(item === 'rubis' ? 'Rubis acheté !' : `${ITEM_INFO[item].name} acheté !`);
+        showToast(item === 'diamant' ? 'Diamant acheté !' : `${ITEM_INFO[item].name} acheté !`);
         void qc.invalidateQueries({ queryKey: ['profiles'] });
         void qc.invalidateQueries({ queryKey: bossesKey(profile.id) });
       })
@@ -27,7 +27,9 @@ export function Shop({ profile }: { readonly profile: Profile }) {
   };
   return (
     <PageShell title="Boutique" nav={profile}>
-      <p className="text-muted font-bold">Utilise tes pièces pour préparer tes combats. Les rubis sont très rares.</p>
+      <p className="text-muted font-bold">
+        Utilise tes pièces pour préparer tes combats. Les diamants sont très rares.
+      </p>
       <div className="grid gap-4 sm:grid-cols-2">
         {ITEMS.map((item) => {
           const price = ITEM_PRICES[item];
@@ -53,16 +55,16 @@ export function Shop({ profile }: { readonly profile: Profile }) {
         <section className="cartoon bg-surface flex items-center gap-3 p-4">
           <GameIcon id="icons-resources-gem" size={56} />
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-2xl tracking-wide">Rubis</h2>
+            <h2 className="font-display text-2xl tracking-wide">Diamant</h2>
             <p className="text-muted font-bold">Monnaie rare pour de futurs objets spéciaux.</p>
           </div>
           <GameButton
             size="sm"
-            disabled={profile.coins < RUBY_PRICE}
-            aria-label={`Acheter un rubis pour ${RUBY_PRICE} pièces`}
-            onClick={() => buy('rubis', RUBY_PRICE)}
+            disabled={profile.coins < DIAMOND_PRICE}
+            aria-label={`Acheter un diamant pour ${DIAMOND_PRICE} pièces`}
+            onClick={() => buy('diamant', DIAMOND_PRICE)}
           >
-            {RUBY_PRICE} <GameIcon id="icons-resources-coin" size={20} />
+            {DIAMOND_PRICE} <GameIcon id="icons-resources-coin" size={20} />
           </GameButton>
         </section>
       </div>
