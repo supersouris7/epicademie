@@ -12,7 +12,7 @@ const CHEST_SIZE = '2.25rem';
 const TARGET_SIZE = '2.75rem';
 /**
  * Trait : au milieu de la rangée des pastilles, du centre de la première à celui de la dernière.
- * Épaisseurs en `rem` (1 px d'un téléphone = 1/16 rem) : bordure 20, gris 12 ; pastille bordure 30, gris 22.
+ * Épaisseurs en `rem` (1 px d'un téléphone = 1/16 rem) : bordure 10, gris 6 ; pastille bordure 26, gris 22 (contour 2).
  */
 const TRACK = 'absolute top-1/2 left-4 -translate-y-1/2';
 const CENTER = 'pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2';
@@ -46,7 +46,7 @@ function Chest({ chest: { days, granted } }: { readonly chest: StreakChestState 
 function Pill({ reached }: { readonly reached: boolean }) {
   return (
     <>
-      <span aria-hidden className="bg-outline absolute h-[1.875rem] w-[1.875rem] rounded-full" />
+      <span aria-hidden className="bg-outline absolute h-[1.625rem] w-[1.625rem] rounded-full" />
       <span
         aria-hidden
         data-testid="fire-pill"
@@ -88,8 +88,8 @@ export function StreakBar({ streak: { days, chests } }: { readonly streak: Strea
     <div className="pt-3">
       {/* Contour noir (z-0), gris (z-10), pastilles et feu (z-20), coffres (z-30). */}
       <div className="relative">
-        <span aria-hidden className={`${TRACK} bg-outline right-4 h-5 rounded-full`} />
-        <span aria-hidden className={`${TRACK} bg-locked-text right-4 z-10 h-3`} />
+        <span aria-hidden className={`${TRACK} bg-outline right-4 h-[0.625rem] rounded-full`} />
+        <span aria-hidden className={`${TRACK} bg-locked-text right-4 z-10 h-[0.375rem]`} />
         <ol aria-label={`Ma série : ${count}`} className="flex justify-between">
           {STEPS.map((rank) => (
             <Step key={rank} rank={rank} position={position} chest={chests.find((c) => c.days === rank)} />

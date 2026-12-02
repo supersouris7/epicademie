@@ -542,8 +542,8 @@ async function expectStreakBar(page: Page): Promise<void> {
       return {
         inner: root.querySelector('h2')!.getBoundingClientRect().width,
         list: list.getBoundingClientRect().width,
-        // Diamètre d'une pastille, contour compris (1,875 rem).
-        pill: 1.875 * parseFloat(getComputedStyle(document.documentElement).fontSize),
+        // Diamètre d’une pastille, contour compris (1,625 rem).
+        pill: 1.625 * parseFloat(getComputedStyle(document.documentElement).fontSize),
         lines: [...list.parentElement!.querySelectorAll(':scope > span')].map((e) => box(e).y),
         trail: trail && { ...box(trail), days: Number(trail.getAttribute('data-days')) },
         steps: [...list.children].map((step) => ({
