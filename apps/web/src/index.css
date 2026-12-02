@@ -72,13 +72,26 @@ body {
   overscroll-behavior: none;
 }
 
-body {
-  min-height: 100dvh;
-  /* Halo violet lumineux en haut, lueur orange discrète en bas, sans motif. */
-  background-image:
+:root {
+  /* Halo violet lumineux en haut, lueur orange discrète en bas, sans motif (fond de page, repris par le cache du HUD). */
+  --page-glow:
     radial-gradient(ellipse 90% 45% at 50% 0%, color-mix(in srgb, var(--af-violet-500) 55%, transparent), transparent),
     radial-gradient(ellipse 80% 35% at 50% 100%, color-mix(in srgb, var(--af-orange-500) 14%, transparent), transparent);
+}
+
+body {
+  min-height: 100dvh;
+  background-image: var(--page-glow);
   background-attachment: fixed;
+}
+
+/* Bande fixe en haut de l'écran, peinte comme le fond de la page (même dégradé, calé sur l'écran) : ce qui
+   défile dessous disparaît sans raccord visible. Hauteur fixée par le composant. */
+.page-cover {
+  background-color: var(--bg);
+  background-image: var(--page-glow);
+  background-size: 100% 100dvh;
+  background-repeat: no-repeat;
 }
 
 button {

@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { levelFromXp } from '@epicademie/engine';
 import type { Profile } from '@epicademie/shared';
@@ -27,6 +28,26 @@ function playerLayout(name: string, coins: string, diamonds: string) {
  * Barre du haut des écrans principaux, figée, au style du HUD de combat (même cadre, barre segmentée inclinée) : le joueur en bref (avatar, prénom, niveau,
  * pièces et diamant) et les cinq onglets. Sur téléphone, le joueur puis les onglets (icônes seules) ; à partir de la tablette en paysage, une ligne.
  */
+/**
+ * Hauteur du cache du haut de l'écran : jusqu'au milieu du HUD (décision client du 02/12), suivie quand le HUD
+ * change de hauteur (une ou deux lignes selon la largeur et le prénom).
+ */
+function useHudCover() {
+  const frame = useRef<HTMLDivElement>(null);
+  const [mid, setMid] = useState(0);
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const measure = () => setMid(Math.round(el.offsetTop + el.offsetHeight / 2));
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return [frame, mid] as const;
+}
+
 export function MainNav({ profile }: { readonly profile: Profile }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -34,9 +55,17 @@ export function MainNav({ profile }: { readonly profile: Profile }) {
   const coins = profile.coins.toLocaleString('fr-FR');
   const diamonds = profile.diamonds.toLocaleString('fr-FR');
   const { stackedWallet, crowded } = playerLayout(profile.name, coins, diamonds);
+  const [hudFrame, coverHeight] = useHudCover();
   return (
     <div className="sticky top-0 z-40 -mx-4 px-4 pt-2 pb-2 sm:-mx-6 sm:px-6">
-      <div className={`${HUD_FRAME} flex flex-wrap items-center gap-x-3 gap-y-1.5 p-1.5 lg:flex-nowrap`}>
+      {/* Ce qui remonte passe sous le HUD et disparaît à sa moitié, jamais dans l'espace vide au-dessus. */}
+      <div
+        aria-hidden
+        data-testid="hud-cover"
+        className="page-cover pointer-events-none fixed inset-x-0 top-0 -z-10"
+        style={{ height: coverHeight }}
+      />
+      <div ref={hudFrame} className={`${HUD_FRAME} flex flex-wrap items-center gap-x-3 gap-y-1.5 p-1.5 lg:flex-nowrap`}>
         {/* Le joueur : toucher l'avatar pour changer de joueur. Avatar, prénom (jamais tronqué), pièces et diamant
             (toujours à droite), puis le niveau et la barre d'XP sur toute la largeur ; dès la tablette, si la place le
             permet, la barre d'XP passe au milieu de la ligne. */}
