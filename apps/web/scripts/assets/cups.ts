@@ -5,8 +5,8 @@
  *   pnpm --filter @epicademie/web assets:cups
  *
  * Chaque coupe est séparée de ses voisines par des colonnes vides ; le voile quasi transparent du
- * détourage est retiré, puis les quatre sont posées sur un même canevas carré, à la même échelle,
- * alignées par le bas (le diamant dépasse au-dessus) et centrées horizontalement.
+ * détourage est retiré, puis chacune est recadrée au plus près et centrée sur son propre canevas carré
+ * (marge minimale) : elle remplit l'emplacement, quelle que soit sa hauteur (demande client du 02/12).
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -56,15 +56,14 @@ export async function cutCups(): Promise<string[]> {
     if (!box) throw new Error('coupe vide');
     return crop(slice, box);
   });
-  const frame = Math.round(Math.max(...parts.map((p) => Math.max(p.width, p.height))) / (1 - 2 * MARGIN));
-  const bottom = Math.round(frame * MARGIN);
   const written: string[] = [];
   for (const [i, target] of CUP_IMAGES.entries()) {
     const img = parts[i];
     if (!img) throw new Error(`coupe ${target.tier} absente`);
+    const frame = Math.round(Math.max(img.width, img.height) / (1 - 2 * MARGIN));
     const canvas = Buffer.alloc(frame * frame * 4);
     const left = Math.floor((frame - img.width) / 2);
-    const top = frame - bottom - img.height;
+    const top = Math.floor((frame - img.height) / 2);
     for (let y = 0; y < img.height; y++) {
       canvas.set(img.data.subarray(y * img.width * 4, (y + 1) * img.width * 4), ((top + y) * frame + left) * 4);
     }
