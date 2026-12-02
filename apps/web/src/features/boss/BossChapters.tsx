@@ -152,7 +152,7 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
           </div>
         </div>
         <span className="font-bold text-white">Réserve</span>
-        <div className="flex flex-nowrap items-center gap-2" aria-label="Réserve">
+        <div className="flex flex-wrap items-center gap-2" aria-label="Réserve">
           {ITEMS.map((item) => {
             const left = reserve[item];
             const full = equipped.length >= MAX_ITEMS_PER_BATTLE;
@@ -164,9 +164,11 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
                 onClick={() => void equip([...equipped, item])}
                 title={`${ITEM_INFO[item].effect}. ${ITEM_INFO[item].earn}.`}
                 aria-label={`${ITEM_INFO[item].name} × ${left} en réserve${left > 0 && !full ? ' : toucher pour l’équiper' : ''}`}
-                className="cartoon cartoon-press bg-surface-2 font-display flex items-center gap-1 rounded-full py-0.5 pr-3 pl-1 text-lg disabled:opacity-50"
+                className="cartoon cartoon-press bg-surface-2 font-display flex shrink-0 items-center gap-1 rounded-full py-0.5 pr-3 pl-1 text-lg leading-none whitespace-nowrap disabled:opacity-50"
               >
-                <GameIcon id={ITEM_ICONS[item]} size={30} />× {left}
+                {/* « ×2 » collé, jamais coupé sur deux lignes (le bouton reste compact). */}
+                <GameIcon id={ITEM_ICONS[item]} size={30} />
+                <span>×{left}</span>
               </button>
             );
           })}
