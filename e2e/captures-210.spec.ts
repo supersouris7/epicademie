@@ -3,7 +3,7 @@ import { createFirstProfile, signupFamily } from './family.ts';
 import { chooseHero } from './heroSelect.ts';
 
 /**
- * Captures de l'écran « Qui joue ? » (trois joueurs) : `CAPTURES_210=<dossier>` les écrit ;
+ * Captures de l'écran « Qui joue ? » (quatre joueurs, tout sur un écran) : `CAPTURES_210=<dossier>` les écrit ;
  * sans cette variable (CI), le test est ignoré.
  */
 const dir = process.env.CAPTURES_210;
@@ -12,7 +12,7 @@ test('captures : écran « Qui joue ? »', async ({ page }, info) => {
   test.skip(!dir, 'captures à la demande');
   test.setTimeout(120_000);
   await signupFamily(page);
-  for (const [i, name] of ['Léa', 'Tom', 'Inès'].entries()) {
+  for (const [i, name] of ['Léa', 'Tom', 'Inès', 'Noé'].entries()) {
     if (i > 0) {
       await page.getByRole('button', { name: 'Changer de joueur' }).click();
       await page.getByRole('button', { name: /Nouveau joueur/ }).click();
@@ -29,12 +29,12 @@ test('captures : écran « Qui joue ? »', async ({ page }, info) => {
   }
   await page.getByRole('button', { name: 'Changer de joueur' }).click();
   await page.getByRole('button', { name: /^Léa/ }).first().waitFor();
-  await page.waitForTimeout(800);
-  await page.screenshot({ path: `${dir}/${info.project.name}-qui-joue.png`, fullPage: true });
-  const edit = page.getByRole('button', { name: 'Modifier les profils' });
-  if (await edit.count()) {
-    await edit.click();
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: `${dir}/${info.project.name}-modifier.png`, fullPage: true });
-  }
+  await page.waitForTimeout(1500);
+  const fits = await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1);
+  console.log(`${info.project.name} : tout sur un écran = ${fits}`);
+  await page.screenshot({ path: `${dir}/${info.project.name}-qui-joue.png` });
+  // Choix d'un profil : capture au milieu de l'animation.
+  await page.getByRole('button', { name: /^Tom/ }).click();
+  await page.waitForTimeout(160);
+  await page.screenshot({ path: `${dir}/${info.project.name}-choix.png` });
 });

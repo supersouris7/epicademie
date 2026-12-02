@@ -1,4 +1,5 @@
 import { api } from '@epicademie/shared';
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useNavigate } from 'react-router';
 import { levelFromXp } from '@epicademie/engine';
@@ -18,6 +19,22 @@ import { prefetchParentData } from '../parent/index.ts';
 import { useRealtime } from '../realtime/index.ts';
 import { SignOutButton, StudentSpace, useMe } from '../account/index.ts';
 import { useToast } from '../../shared/ui/Toast.tsx';
+
+/** Avatars plus petits sur téléphone ou écran bas : quatre profils et le blason tiennent sur un écran. */
+const ROOMY = '(min-width: 640px) and (min-height: 820px)';
+function useAvatarSize() {
+  const [roomy, setRoomy] = useState(() => window.matchMedia(ROOMY).matches);
+  useEffect(() => {
+    const query = window.matchMedia(ROOMY);
+    const update = () => setRoomy(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return roomy ? 150 : 108;
+}
+
+/** Durée de l'animation de choix d'un profil (ms), avant d'ouvrir l'accueil. */
+const CHOICE_MS = 320;
 
 export function ProfilePicker() {
   const { data: profiles, isPending, isError, refetch } = useProfiles();
@@ -43,27 +60,67 @@ export function ProfilePicker() {
   const myId = useSession((s) => s.profileId);
   const busy = new Set((presence?.online ?? []).filter((id) => id !== myId));
   // Un profil ouvert ailleurs se choisit quand même : ce nouvel appareil prend la main.
+  // Choix : l'avatar choisi grossit dans un anneau doré, les autres s'effacent, puis on part (≈ 0,3 s).
+  const [chosen, setChosen] = useState<string | null>(null);
   const choose = (id: string) => {
+    if (chosen) return;
     if (busy.has(id)) showToast('Ce joueur était ouvert sur un autre appareil : il continue ici.');
     clearRefused();
-    selectProfile(id);
-    void navigate('/hub');
+    setChosen(id);
+    const go = () => {
+      selectProfile(id);
+      void navigate('/hub');
+    };
+    if (reduce) go();
+    else window.setTimeout(go, CHOICE_MS);
   };
+  const logo = assetSrc('branding-logo') ?? '';
+  const avatarSize = useAvatarSize();
 
   return (
     <PageShell>
       {/* Écran « Qui joue ? » (refonte du 02/12) : le blason, puis les joueurs, chacun réduit à son avatar dans le
           contour de son titre ; on touche l'avatar. Pas de cartes ni de boutons de profil. */}
-      <h1 className="flex justify-center pt-4">
-        <motion.img
-          src={assetSrc('branding-logo') ?? ''}
-          alt="Épicadémie"
-          className="w-80 max-w-full drop-shadow-[0_8px_28px_rgba(124,77,255,0.55)] sm:w-[26rem]"
+      <h1 className="flex justify-center pt-2">
+        {/* Blason éclairé : il flotte, une lueur pulse derrière lui, un reflet le traverse toutes les quelques secondes
+            (le reflet est découpé à la forme du blason). */}
+        <motion.span
+          className="relative block w-full"
+          // Hauteur bornée (≈ 26 % de l'écran) : avec quatre profils, tout tient sur un écran.
+          style={{ maxWidth: 'min(26rem, calc(26dvh * 1.62))' }}
           animate={reduce ? undefined : { y: [0, -6, 0] }}
           transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-        />
+        >
+          <motion.span
+            aria-hidden
+            className="absolute inset-[8%] -z-10 rounded-full"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(255,210,63,0.55) 0%, rgba(124,77,255,0.45) 45%, transparent 72%)',
+            }}
+            animate={reduce ? undefined : { opacity: [0.55, 1, 0.55], scale: [0.95, 1.08, 0.95] }}
+            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          <img src={logo} alt="Épicadémie" className="block w-full drop-shadow-[0_8px_18px_rgba(0,0,0,0.45)]" />
+          {!reduce && (
+            <motion.span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 mix-blend-screen"
+              style={{
+                backgroundImage:
+                  'linear-gradient(105deg, transparent 38%, rgba(255,255,255,0.85) 48%, rgba(255,246,200,0.9) 52%, transparent 62%)',
+                backgroundSize: '250% 100%',
+                WebkitMask: `url(${logo}) center / contain no-repeat`,
+                mask: `url(${logo}) center / contain no-repeat`,
+              }}
+              initial={{ backgroundPosition: '120% 0' }}
+              animate={{ backgroundPosition: ['120% 0', '-20% 0'] }}
+              transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 3.2, ease: 'easeInOut' }}
+            />
+          )}
+        </motion.span>
       </h1>
-      <p className="font-display text-toon text-center text-3xl tracking-wide sm:text-4xl">{refused ?? 'Qui joue ?'}</p>
+      <p className="font-display text-toon text-center text-2xl tracking-wide sm:text-4xl">{refused ?? 'Qui joue ?'}</p>
 
       {isPending && <BlockSkeleton />}
       {isError && (
@@ -75,17 +132,27 @@ export function ProfilePicker() {
         </div>
       )}
 
-      <ul className="flex flex-wrap items-start justify-center gap-x-6 gap-y-5 sm:gap-x-10">
+      <ul className="flex flex-wrap items-start justify-center gap-x-3 gap-y-3 sm:gap-x-8">
         {profiles?.map((p, i) => {
           const level = levelFromXp(p.xp).level;
           const caption = busy.has(p.id) ? 'Ouvert ailleurs' : `Niveau ${level}`;
           return (
             <motion.li
               key={p.id}
-              className="relative w-32 sm:w-40"
+              className="relative w-[30%] max-w-40 sm:w-40"
               initial={reduce ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.05 * i, duration: 0.35, ease: 'easeOut' }}
+              animate={
+                chosen === p.id
+                  ? { opacity: 1, y: 0, scale: [1, 1.18, 1.12] }
+                  : chosen
+                    ? { opacity: 0.25, y: 0, scale: 0.92 }
+                    : { opacity: 1, y: 0, scale: 1 }
+              }
+              transition={
+                chosen
+                  ? { duration: CHOICE_MS / 1000, ease: 'easeOut' }
+                  : { delay: 0.05 * i, duration: 0.35, ease: 'easeOut' }
+              }
               {...onIntent(() => prefetchPlayerData(qc, p.id))}
             >
               <button
@@ -95,9 +162,21 @@ export function ProfilePicker() {
                 className="group flex w-full flex-col items-center gap-1 rounded-3xl p-1 outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]"
               >
                 <span className="relative flex w-full justify-center transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
-                  <CharacterAvatar avatar={p.avatar} frame={p.classTier ?? 'base'} size={160} />
+                  {chosen === p.id && !reduce && (
+                    <motion.span
+                      aria-hidden
+                      className="absolute top-1/2 left-1/2 aspect-square w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                      style={{ boxShadow: '0 0 0 4px #ffd23f, 0 0 28px 8px rgba(255,210,63,0.75)' }}
+                      initial={{ scale: 0.8, opacity: 0 }}
+                      animate={{ scale: [0.85, 1.08], opacity: [0, 1, 0.9] }}
+                      transition={{ duration: CHOICE_MS / 1000, ease: 'easeOut' }}
+                    />
+                  )}
+                  <CharacterAvatar avatar={p.avatar} frame={p.classTier ?? 'base'} size={avatarSize} />
                 </span>
-                <span className="font-display text-toon text-xl leading-tight tracking-wide break-words">{p.name}</span>
+                <span className="font-display text-toon text-lg leading-tight tracking-wide break-words sm:text-xl">
+                  {p.name}
+                </span>
                 <span className={`text-sm font-bold ${busy.has(p.id) ? 'text-[var(--gold)]' : 'text-muted'}`}>
                   {caption}
                 </span>
@@ -106,7 +185,7 @@ export function ProfilePicker() {
           );
         })}
         {!autonomous && (
-          <li className="w-32 sm:w-40">
+          <li className={`w-[30%] max-w-40 transition-opacity duration-300 sm:w-40 ${chosen ? 'opacity-25' : ''}`}>
             <button
               type="button"
               onClick={() => void navigate('/profils/nouveau')}
@@ -115,7 +194,9 @@ export function ProfilePicker() {
               <span className="my-[7%] grid aspect-square w-[62%] place-items-center rounded-full border-4 border-dashed border-white/35 transition group-hover:scale-105 group-hover:border-white/70 group-active:scale-95">
                 <GameIcon id="icons-navigation-plus" size={44} />
               </span>
-              <span className="font-display text-toon text-lg leading-tight tracking-wide">Nouveau joueur</span>
+              <span className="font-display text-toon text-base leading-tight tracking-wide sm:text-lg">
+                Nouveau joueur
+              </span>
             </button>
           </li>
         )}
@@ -123,7 +204,7 @@ export function ProfilePicker() {
 
       {/* Actions secondaires, discrètes : Espace parent (ou espace élève), déconnexion. Les profils se modifient
           dans les paramètres du joueur. */}
-      <div className="mt-auto flex flex-col items-center gap-3 pt-4">
+      <div className="mt-auto flex flex-wrap items-center justify-center gap-3 pt-2">
         {autonomous ? (
           <StudentSpace />
         ) : (
