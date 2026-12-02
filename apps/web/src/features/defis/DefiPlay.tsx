@@ -355,7 +355,7 @@ function Locked(p: { readonly subject: SubjectId; readonly subjectName: string; 
     <div className="flex flex-col items-center gap-3 text-center">
       <p>
         <span aria-hidden>
-          <LockProgress medals={p.access.medals} />
+          <LockProgress />
         </span>
         <span className="sr-only">
           {p.subjectName} : {lockLabel(p.access.medals)}

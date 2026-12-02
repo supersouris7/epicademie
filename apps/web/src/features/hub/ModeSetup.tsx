@@ -157,11 +157,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
           ))}
       {explain && (
         <DefiLockDialog
-          message={lockMessage(
-            defis.accessOf(explain).missing,
-            subjectLabel(explain, grade),
-            defis.accessOf(explain).medals,
-          )}
+          message={lockMessage(defis.accessOf(explain).missing, subjectLabel(explain, grade))}
           subject={explain}
           onClose={() => setExplain(null)}
         />

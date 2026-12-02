@@ -8,15 +8,13 @@ vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.
 const MESSAGE = 'Gagne encore 2 médailles en Maths à l’Entraînement pour débloquer ce défi !';
 
 describe('défis verrouillés', () => {
-  it('choix de la matière : cadenas seul sur la tuile, « 3/5 médailles » dans la fenêtre, puis Entraînement', async () => {
+  it('choix de la matière : cadenas seul sur la tuile, explication sans compteur dans la fenêtre, puis Entraînement', async () => {
     const { user } = renderApp('/jouer/survie', { skills: medalled(3) });
     const maths = await screen.findByRole('button', { name: 'Maths : verrouillé, 3 médailles sur 5' });
     expect(maths).not.toHaveTextContent('3/5');
     await user.click(maths);
     const dialog = screen.getByRole('alertdialog', { name: 'Pas encore débloqué' });
-    expect(dialog).toHaveTextContent(
-      '3/5 médailles en Maths : gagne encore 2 médailles à l’Entraînement pour débloquer ce défi !',
-    );
+    expect(dialog).toHaveTextContent('Gagne encore 2 médailles en Maths à l’Entraînement pour débloquer ce défi !');
     await user.click(screen.getByRole('button', { name: 'Plus tard' }));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     await user.click(maths);
@@ -50,7 +48,7 @@ describe('défis verrouillés', () => {
     for (const mode of ['Contre-la-montre', 'Survie']) {
       expect(
         await screen.findByRole('button', { name: `${mode} : verrouillé, 3 médailles sur 5 en Maths` }),
-      ).toHaveTextContent('Maths : 3/5 médailles');
+      ).not.toHaveTextContent('3/5');
     }
     await user.click(screen.getByRole('button', { name: /^Survie/ }));
     expect(screen.getByRole('alertdialog')).toHaveTextContent(MESSAGE);
