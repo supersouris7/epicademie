@@ -1,26 +1,23 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { SUBJECTS, subjectLabel, type Grade, type SubjectId } from '@epicademie/shared';
-import { assetSrc } from '../../design/assets.ts';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { LockBadge, LOCKED_IMAGE_FILTER } from '../../shared/ui/game/LockBadge.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { lockLabel } from '../defis/index.ts';
-import { ModeBanner } from './ModeBanner.tsx';
 
 type DefiId = 'chrono' | 'survie';
 type Lock = { readonly medals: number } | null;
 
-/** Habillage de chaque défi : décor d'arène de la bannière et phrase d'accroche. */
-const LOOKS: Record<DefiId, { readonly arena: string; readonly tagline: string }> = {
-  chrono: { arena: 'environments-arenas-espace-large', tagline: '60 secondes, un max de bonnes réponses !' },
-  survie: { arena: 'environments-arenas-volcan-large', tagline: '3 vies : tiens le plus longtemps !' },
+/** Nom affiché et phrase d'accroche de chaque défi. */
+const LOOKS: Record<DefiId, { readonly name: string; readonly tagline: string }> = {
+  chrono: { name: 'Contre-la-montre', tagline: '60 secondes, un max de bonnes réponses !' },
+  survie: { name: 'Survie', tagline: '3 vies : tiens le plus longtemps !' },
 };
-
 /**
  * Défis (Chrono, Survie) : choix de la matière, au même thème que le Mode Histoire et l'Entraînement (refonte du
- * 02/12) : bannière du mode (décor d'arène, icône du mode, accroche), puis une tuile par matière aux couleurs de la
+ * 02/12) : en-tête du mode (icône, nom, accroche ; pas d'image de bannière), puis une tuile par matière aux couleurs de la
  * matière (emblème, nom, record à battre), sans traits de liaison : ce n'est pas un parcours. Jouables d'abord,
- * verrouillées ensuite (grisées avec le cadenas ; un toucher explique comment les débloquer) ; matières à venir
+ * verrouillées ensuite (tuile en couleur, emblème grisé avec le cadenas ; un toucher explique comment les débloquer) ; matières à venir
  * citées en bas.
  */
 export function DefiSubjects({
@@ -40,15 +37,21 @@ export function DefiSubjects({
 }) {
   const reduce = useReducedMotion();
   const look = LOOKS[mode];
-  const banner = assetSrc(look.arena);
   const open = SUBJECTS.filter((s) => s.available);
   const rows = [...open.filter((s) => !lockOf(s.id)), ...open.filter((s) => lockOf(s.id))];
   const soon = SUBJECTS.filter((s) => !s.available);
   return (
     <>
-      {banner && (
-        <ModeBanner src={banner} tagline={look.tagline} badge={<GameIcon id={`icons-modes-${mode}`} size={96} />} />
-      )}
+      <header className="flex items-center gap-3">
+        <GameIcon id={`icons-modes-${mode}`} size={80} />
+        <div className="flex min-w-0 flex-col">
+          {/* Le titre de la page (lu par les lecteurs d'écran) est celui de l'en-tête ; ici, son pendant visible. */}
+          <p aria-hidden className="font-display text-toon text-3xl tracking-wide">
+            {look.name}
+          </p>
+          <p className="font-display text-lg tracking-wide text-[var(--gold)]">{look.tagline}</p>
+        </div>
+      </header>
 
       <ul aria-label="Matières" className="flex flex-col gap-4">
         {rows.map((s, i) => {
@@ -69,10 +72,7 @@ export function DefiSubjects({
                 aria-label={lock ? `${label} : ${lockLabel(lock.medals)}` : label}
                 aria-describedby={lock ? undefined : `record-${s.id}`}
                 className="cartoon bevel cartoon-press gloss relative flex w-full items-center gap-3 p-3 text-left hover:brightness-110"
-                style={{
-                  backgroundColor: `var(--subject-${s.color})`,
-                  filter: lock ? 'grayscale(0.85) brightness(0.8)' : undefined,
-                }}
+                style={{ backgroundColor: `var(--subject-${s.color})` }}
               >
                 <span aria-hidden className="relative flex shrink-0">
                   <span className="flex" style={lock ? { filter: LOCKED_IMAGE_FILTER } : undefined}>
