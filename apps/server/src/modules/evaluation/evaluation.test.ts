@@ -240,8 +240,10 @@ describe('déroulé d’une épreuve', () => {
     expect(result.competences.length).toBeGreaterThanOrEqual(6);
     // 40 XP de participation, coffre rare (menée à terme) et 15 XP par compétence maîtrisée (60 au plus).
     const expectedXp = 40 + Math.min(60, 15 * result.counts.mastered);
-    expect(result.rewards).toMatchObject({ xp: expectedXp, chest: 'rare', inPeriod: true });
-    expect(result.rewards.chestContent).not.toBeNull();
+    // Coffre d'argent au départ (menée à terme) ; il peut monter de matière à l'ouverture.
+    expect(result.rewards).toMatchObject({ xp: expectedXp, inPeriod: true });
+    expect(result.rewards.chestContent).toMatchObject({ startRarity: 'rare' });
+    expect(['rare', 'epique', 'legendaire']).toContain(result.rewards.chest);
     expect(await xpOf()).toBe(before + expectedXp);
     // L'épreuve mesure : aucune médaille ni répétition espacée.
     expect(await t.database.db.execute(sql`select count(*)::int as n from skill_states`)).toMatchObject({
