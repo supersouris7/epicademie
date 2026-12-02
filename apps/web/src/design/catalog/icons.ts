@@ -206,6 +206,7 @@ export const ICONS: readonly (readonly [sheet: string, rows: readonly IconRow[]]
       ['icons/items/boost-xp', 'canette violette et dorée marquée d’un éclair', 2],
       ['icons/items/gel', 'flocon de neige cyan glacé', 2, 'status-freeze'],
       ['icons/items/batterie', 'batterie cyan et orange avec éclair', 2],
+      ['icons/items/indice', 'ampoule orange à filament lumineux (indice)', 2],
     ],
   ],
 ];
