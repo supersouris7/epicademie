@@ -64,7 +64,7 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
                 <button
                   type="button"
                   onClick={() => go(`/jouer/entrainement/${subject}/${c.id}`)}
-                  className="flex min-w-0 flex-1 items-center gap-3 text-left after:absolute after:inset-0"
+                  className="-m-1 flex min-w-0 flex-1 items-center gap-3 p-1 text-left after:absolute after:inset-0"
                 >
                   <span className="shrink-0" data-testid="chapter-medal">
                     <MedalBadge medal={medal ?? 'aucune'} size={64} label="" />

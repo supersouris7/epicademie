@@ -52,7 +52,7 @@ export function Notions({ profile }: { readonly profile: Profile }) {
                   type="button"
                   onClick={() => open(s.id)}
                   disabled={off}
-                  className="flex min-w-0 flex-1 flex-wrap items-center gap-3 text-left after:absolute after:inset-0"
+                  className="-m-1 flex min-w-0 flex-1 flex-wrap items-center gap-3 p-1 text-left after:absolute after:inset-0"
                 >
                   {/* Médaille tout à gauche, même taille que dans le combat de boss (64 px). */}
                   <span className="shrink-0" data-testid="notion-medal">
