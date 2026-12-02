@@ -8,6 +8,8 @@ import { FireTrail } from './FireTrail.tsx';
 const STEPS = Array.from({ length: STREAK_CYCLE }, (_, i) => i + 1);
 /** Côtés en `rem` : les coffres grandissent avec les pastilles qu'ils cachent (grand écran). */
 const CHEST_SIZE = '2.25rem';
+/** Centré sur sa pastille (même centre que la pastille). */
+const BOX = { width: CHEST_SIZE, height: CHEST_SIZE };
 /** Place où se pose la flamme de l'animation d'ouverture. */
 const TARGET_SIZE = '2.75rem';
 /**
@@ -28,11 +30,22 @@ const daysLabel = (n: number) => `${n} ${n > 1 ? 'jours' : 'jour'}`;
 
 type StreakChestState = Streak['chests'][number];
 
-/** Coffre posé sur la barre, par-dessus le feu : assombri tant qu'il n'est pas gagné, ouvert ensuite. */
-function Chest({ chest: { days, granted } }: { readonly chest: StreakChestState }) {
-  const src = assetSrc(simpleChestIcon(ECONOMY.streakChests[days].rarity, granted));
+/**
+ * Coffre posé sur la barre, par-dessus le feu, en trois états : pas encore gagné (assombri, immobile),
+ * gagné à ouvrir (halo, balancement, bouton), ouvert.
+ */
+function Chest({
+  chest: { days, granted, opened },
+  onOpen,
+}: {
+  readonly chest: StreakChestState;
+  readonly onOpen?: () => void;
+}) {
+  const src = assetSrc(simpleChestIcon(ECONOMY.streakChests[days].rarity, opened));
   if (!src) return null;
-  return (
+  const toOpen = granted && !opened;
+  const state = opened ? 'opened' : toOpen ? 'ready' : 'locked';
+  const img = (
     <img
       src={src}
       alt=""
@@ -40,10 +53,29 @@ function Chest({ chest: { days, granted } }: { readonly chest: StreakChestState 
       draggable={false}
       data-testid="streak-chest"
       data-granted={granted}
-      className={`${CENTER} z-30 max-w-none object-contain select-none ${granted ? '' : 'brightness-75 grayscale-50'}`}
-      // Centré sur sa pastille (même centre que la pastille).
-      style={{ width: CHEST_SIZE, height: CHEST_SIZE }}
+      data-state={state}
+      className={`h-full w-full max-w-none object-contain select-none ${
+        toOpen ? 'chest-ready' : granted ? '' : 'brightness-75 grayscale-50'
+      }`}
     />
+  );
+  if (!toOpen) {
+    return (
+      <span aria-hidden className={`${CENTER} z-30 flex items-center justify-center`} style={BOX}>
+        {img}
+      </span>
+    );
+  }
+  return (
+    <button
+      type="button"
+      aria-label="Ouvrir le coffre"
+      onClick={onOpen}
+      className={`${CENTER} pointer-events-auto z-30 flex cursor-pointer items-center justify-center`}
+      style={BOX}
+    >
+      {img}
+    </button>
   );
 }
 
@@ -63,9 +95,21 @@ function Pill({ reached }: { readonly reached: boolean }) {
   );
 }
 
-function Step({ rank, position, chest }: { rank: number; position: number; chest: StreakChestState | undefined }) {
+function Step({
+  rank,
+  position,
+  chest,
+  onOpen,
+}: {
+  rank: number;
+  position: number;
+  chest: StreakChestState | undefined;
+  onOpen?: (days: StreakChestDays) => void;
+}) {
   const reached = rank <= position;
-  const prize = chest ? `, ${CHEST_NAMES[chest.days]} ${chest.granted ? 'gagné' : 'à gagner'}` : '';
+  const prize = chest
+    ? `, ${CHEST_NAMES[chest.days]} ${chest.opened ? 'ouvert' : chest.granted ? 'gagné, à ouvrir' : 'à gagner'}`
+    : '';
   // Dernier jour atteint ; aucun jour : la première pastille.
   const target = rank === Math.max(1, position);
   return (
@@ -75,7 +119,7 @@ function Step({ rank, position, chest }: { rank: number; position: number; chest
     >
       <Pill reached={reached} />
       {target && <span data-flame-target className={CENTER} style={{ width: TARGET_SIZE, height: TARGET_SIZE }} />}
-      {chest && <Chest chest={chest} />}
+      {chest && <Chest chest={chest} onOpen={() => onOpen?.(chest.days)} />}
     </li>
   );
 }
@@ -86,7 +130,14 @@ function Step({ rank, position, chest }: { rank: number; position: number; chest
  * bordure noire. Les coffres sont posés sur la 4e et la 7e. Téléphone tenu droit : aucun texte. Une série
  * interrompue n'est jamais annoncée.
  */
-export function StreakBar({ streak: { days, chests } }: { readonly streak: Streak }) {
+export function StreakBar({
+  streak: { days, chests },
+  onOpen,
+}: {
+  readonly streak: Streak;
+  /** Appui sur un coffre gagné à ouvrir. */
+  readonly onOpen?: (days: StreakChestDays) => void;
+}) {
   const position = cyclePosition(days);
   const count = `${daysLabel(days)} d’affilée`;
   return (
@@ -98,7 +149,13 @@ export function StreakBar({ streak: { days, chests } }: { readonly streak: Strea
         <span aria-hidden className={`${TRACK} bg-locked-text right-4 z-10 h-[0.375rem]`} style={HOLLOW} />
         <ol aria-label={`Ma série : ${count}`} className="flex justify-between">
           {STEPS.map((rank) => (
-            <Step key={rank} rank={rank} position={position} chest={chests.find((c) => c.days === rank)} />
+            <Step
+              key={rank}
+              rank={rank}
+              position={position}
+              chest={chests.find((c) => c.days === rank)}
+              onOpen={onOpen}
+            />
           ))}
         </ol>
         {position > 0 && <FireTrail days={position} />}

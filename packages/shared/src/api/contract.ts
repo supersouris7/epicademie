@@ -12,6 +12,7 @@ import {
 import { BuySchema, EquipmentSchema, PurchaseSchema } from '../items.ts';
 import {
   DailyChestResultSchema,
+  StreakOpenSchema,
   DailySchema,
   PlayedDaysSchema,
   StreakCatchUpSchema,
@@ -658,6 +659,17 @@ export const api = {
     status: 200,
     params: IdParamsSchema,
     response: StreakCatchUpSchema,
+  }),
+  openStreakChest: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/daily/streak/open',
+    tag: 'suivi',
+    summary: 'Ouvre un coffre de la série gagné (butin crédité à l’ouverture, une seule fois)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: StreakOpenSchema,
+    response: DailyChestResultSchema,
   }),
   seeStreakChests: endpoint({
     method: 'POST',
