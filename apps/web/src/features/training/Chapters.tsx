@@ -53,7 +53,7 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
           // Médaille du chapitre : le palier de sa notion la plus faible (attribué par le serveur).
           const medal = earnedTier(rewards, 'chapitre', c.id);
           return (
-            <PathStep key={c.id}>
+            <PathStep key={c.id} done={p.total > 0 && p.acquired === p.total}>
               <motion.button
                 type="button"
                 onClick={() =>

@@ -84,7 +84,7 @@ function ShopCard({ icon, name, description, stock, price, disabled, label, onBu
       <div className="min-w-0 flex-1">
         <h2 className="font-display truncate text-lg tracking-wide sm:text-2xl">{name}</h2>
         <p className="text-muted hidden font-bold sm:block">{description}</p>
-        {stock !== undefined && <p className="text-muted text-sm">En réserve : {stock}</p>}
+        {stock !== undefined && <p className="text-muted text-sm">Dans l’inventaire : {stock}</p>}
       </div>
       <GameButton
         size="sm"

@@ -2,7 +2,7 @@ import { PathList } from '../../shared/ui/Path.tsx';
 import { motion } from 'motion/react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { chapterSens, type Chapter, type Sens, getOpenChapter } from '@epicademie/content';
-import { medal, nextChapterTier } from '@epicademie/engine';
+import { acquired, medal, nextChapterTier } from '@epicademie/engine';
 import type { Profile, SkillProgress } from '@epicademie/shared';
 import { SensNote } from '../../shared/ui/SensNote.tsx';
 import { useDisabledSkills, useMasteryRewards, useSkills } from './api.ts';
@@ -34,7 +34,7 @@ export function Notions({ profile }: { readonly profile: Profile }) {
           const m = masteryOf(st, profile.gender);
           const off = disabled?.has(s.id) === true;
           return (
-            <PathStep key={s.id}>
+            <PathStep key={s.id} done={acquired(st)}>
               <motion.button
                 type="button"
                 onClick={() => open(s.id)}

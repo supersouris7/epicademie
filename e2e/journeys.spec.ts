@@ -388,7 +388,8 @@ async function expectHomeLayout(page: Page): Promise<void> {
   const play = page.getByRole('list', { name: 'Jouer' });
   const main = (await page.getByRole('main').boundingBox())!;
   const modes = page.locator('ul[aria-label="Jouer"] button, section[aria-labelledby^="groupe-"] button');
-  await expect(modes).toHaveCount(6);
+  await expect(modes).toHaveCount(7);
+  await expect(page.getByRole('button', { name: 'Quiz TV, à venir' })).toHaveAttribute('aria-disabled', 'true');
   // Les boîtes sont lues une fois les animations d'entrée terminées.
   await expect(async () => {
     // Les deux encadrés empilés (série, puis missions) tiennent la place de l'encadré du jour.
