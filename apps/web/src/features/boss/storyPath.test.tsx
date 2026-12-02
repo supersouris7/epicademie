@@ -81,6 +81,9 @@ describe('Mode Histoire : chemin des chapitres d’une matière', () => {
     expect(steps.at(-1)).toContainElement(image);
     expect(steps.at(-1)).toHaveTextContent('Cristal des maths');
     expect(steps.at(-1)).toHaveTextContent(detail);
+    // Cadenas tant que la relique n'est pas reconstituée.
+    const locked = count < bossIds('maths').length;
+    expect(within(steps.at(-1)!).queryAllByTestId('lock-badge')).toHaveLength(locked ? 1 : 0);
     expect(within(path).getAllByText(/vaincu 1 fois/)).toHaveLength(count);
   });
 });

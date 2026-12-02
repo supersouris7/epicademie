@@ -25,6 +25,7 @@ import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { GradeStepper } from '../../shared/ui/GradeStepper.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
+import { LockBadge } from '../../shared/ui/game/LockBadge.tsx';
 import { PremiumLock } from '../../shared/ui/game/PremiumLock.tsx';
 import { useChapterAccess } from '../parent/index.ts';
 
@@ -289,7 +290,7 @@ function BossRow({ chapter, record, locked, onFight, onSoon }: BossRowProps) {
   );
 }
 
-/** Bas du chemin : la relique de la matière, reconstituée quand tous ses boss sont vaincus. */
+/** Bas du chemin : la relique de la matière, verrouillée jusqu'à ce que tous ses boss soient vaincus. */
 function RelicStep({
   subject,
   name,
@@ -302,7 +303,13 @@ function RelicStep({
   const complete = max > 0 && won === max;
   return (
     <RewardStep
-      icon={<SubjectIcon subject={subject} name={name} won={won} max={max} size={80} />}
+      icon={
+        // Verrouillée (cadenas) tant que tous les boss de la matière ne sont pas vaincus (décision client du 02/12).
+        <span className="relative flex">
+          <SubjectIcon subject={subject} name={name} won={won} max={max} size={80} />
+          {!complete && <LockBadge />}
+        </span>
+      }
       title={RELICS[subject].name}
       detail={complete ? `Relique reconstituée ! Éclats : ${won}/${max}` : `Éclats rassemblés : ${won}/${max}`}
     />
