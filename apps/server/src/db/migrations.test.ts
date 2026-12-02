@@ -243,6 +243,33 @@ describe('migrations', () => {
     }
   });
 
+  it('coffre de la série à ouvrir : coffres déjà accordés marqués ouverts, retour arrière', async () => {
+    const dir = migrationsUpTo(48); // jusqu'à 0047
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero) values
+        ('ffffffff-5555-4555-8555-ffffffffffff', 'Léa', '{"style":"portrait","seed":"03"}', 'alex')`);
+      await db.execute(sql`insert into streak_chests (profile_id, cycle, days)
+        values ('ffffffff-5555-4555-8555-ffffffffffff', '2026-11-30', 4)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select (opened_at = granted_at) as o from streak_chests`))).toEqual([
+        { o: true },
+      ]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0048_coffre_serie_a_ouvrir.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(sql`select opened_at from streak_chests`)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select days from streak_chests`))).toEqual([{ days: 4 }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('élève autonome : depuis une base en 0015, comptes existants intacts (famille non autonome)', async () => {
     const dir = migrationsUpTo(16); // jusqu'à 0015
     try {

@@ -24,6 +24,8 @@ import {
   type QuestId,
   type Streak,
   type StreakCatchUp,
+  StreakChestKeySchema,
+  type StreakChestDays,
   type StreakChestKey,
 } from '@epicademie/shared';
 import type { Db, Executor } from '../../db/client.ts';
@@ -91,13 +93,14 @@ const streakDays = (repo: ReturnType<typeof dailyRepo>, profileId: string) =>
 /** Série en cours au jour `day`, avec les coffres de son cycle déjà attribués. */
 async function streakView(repo: ReturnType<typeof dailyRepo>, profileId: string, day: string): Promise<Streak> {
   const { days, cycle } = streakOf(day, await streakDays(repo, profileId));
-  const granted = new Set((await repo.streakChests(profileId)).map(streakChestKey));
+  const rows = await repo.streakChests(profileId);
+  const granted = new Map(rows.map((r) => [streakChestKey(r), r.opened]));
   return {
     days,
-    chests: STREAK_CHEST_DAYS.map((rank) => ({
-      days: rank,
-      granted: cycle !== null && granted.has(streakChestKey({ cycle, days: rank })),
-    })),
+    chests: STREAK_CHEST_DAYS.map((rank) => {
+      const opened = cycle === null ? undefined : granted.get(streakChestKey({ cycle, days: rank }));
+      return { days: rank, granted: opened !== undefined, opened: opened === true };
+    }),
   };
 }
 
@@ -187,17 +190,25 @@ export function createDailyService({ db, clock, random, config, billing, onChest
 
     /**
      * Attribue les coffres de la série gagnés (aujourd'hui comme les jours passés), chacun une seule
-     * fois, et rend tous ceux pas encore vus (une réponse perdue se rattrape à la demande suivante).
+     * fois, sans butin : celui du cycle en cours attend d'être ouvert sur la barre. Un coffre d'un cycle
+     * terminé s'ouvre d'office ici (il ne serait plus sur la barre). Rend les coffres ouverts d'office
+     * pas encore vus (une réponse perdue se rattrape à la demande suivante).
      */
     async claimStreakChests(profileId: string): Promise<StreakCatchUp> {
       const { given, unseen } = await db.transaction(async (tx) => {
         await lock(tx, profileId);
         const repo = dailyRepo(tx, timeZone);
-        const granted = new Set((await repo.streakChests(profileId)).map(streakChestKey));
-        const due = dueStreakChests(clock.today(), await streakDays(repo, profileId), granted);
+        const played = await streakDays(repo, profileId);
+        const known = await repo.streakChests(profileId);
+        const due = dueStreakChests(clock.today(), played, new Set(known.map(streakChestKey)));
+        for (const key of due) await repo.addStreakChest(profileId, key, clock.now());
+        const { cycle } = streakOf(clock.today(), played);
+        const stale = [...known.filter((r) => !r.opened), ...due.map((k) => ({ ...k, opened: false }))]
+          .filter((r) => r.cycle !== cycle)
+          .map(({ cycle: c, days }) => StreakChestKeySchema.parse({ cycle: c, days }));
         const given: Chest[] = [];
-        for (const key of due) {
-          if (!(await repo.addStreakChest(profileId, key, clock.now()))) continue;
+        for (const key of stale) {
+          if (!(await repo.openStreakChest(profileId, key, clock.now()))) continue;
           const chest = await give(tx, profileId, streakChest(key.days, random.float));
           await repo.keepUnseen(profileId, key, chest);
           given.push(chest);
@@ -206,6 +217,24 @@ export function createDailyService({ db, clock, random, config, billing, onChest
       });
       given.forEach((chest) => onChest?.(chest));
       return { chests: unseen.map((u) => u.chest), keys: unseen.map((u) => u.key) };
+    },
+
+    /** Ouvre un coffre de la série gagné (cycle en cours) : butin crédité ici, une seule fois (409 sinon). */
+    async openStreakChest(profileId: string, days: StreakChestDays): Promise<DailyChestResult> {
+      const result = await db.transaction(async (tx) => {
+        await lock(tx, profileId);
+        const day = clock.today();
+        const repo = dailyRepo(tx, timeZone);
+        const { cycle } = streakOf(day, await streakDays(repo, profileId));
+        if (cycle === null) throw conflict('Ce coffre n’est pas gagné');
+        if (!(await repo.openStreakChest(profileId, { cycle, days }, clock.now()))) {
+          throw conflict('Ce coffre n’est pas gagné ou déjà ouvert');
+        }
+        const chest = await give(tx, profileId, streakChest(days, random.float));
+        return { chest, daily: await view(tx, profileId, day) };
+      });
+      onChest?.(result.chest);
+      return result;
     },
 
     /** Ces coffres de la série ont été montrés. */

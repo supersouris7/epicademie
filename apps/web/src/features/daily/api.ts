@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { api, type Daily } from '@epicademie/shared';
+import { api, type Daily, type StreakChestDays } from '@epicademie/shared';
 import { request } from '../../shared/api/client.ts';
 import { bossesKey } from '../../shared/api/queries.ts';
 
@@ -24,6 +24,21 @@ export function useOpenDailyChest(profileId: string) {
       refreshLoot(qc, profileId);
     },
     // Jour changé, ou coffre déjà pris ailleurs : l'écran se remet à jour.
+    onError: () => void qc.invalidateQueries({ queryKey }),
+  });
+}
+
+/** Ouverture d'un coffre de la série gagné : la barre, le solde et le sac sont remis à jour. */
+export function useOpenStreakChest(profileId: string) {
+  const qc = useQueryClient();
+  const { queryKey } = dailyQuery(profileId);
+  return useMutation({
+    mutationFn: (days: StreakChestDays) => request(api.openStreakChest, { params: { id: profileId }, body: { days } }),
+    onSuccess: ({ daily }) => {
+      qc.setQueryData<Daily>(queryKey, daily);
+      refreshLoot(qc, profileId);
+    },
+    // Déjà ouvert ailleurs : la barre se remet à jour.
     onError: () => void qc.invalidateQueries({ queryKey }),
   });
 }

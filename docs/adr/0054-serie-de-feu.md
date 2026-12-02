@@ -20,6 +20,9 @@ feu : les jours joués consécutifs, sans lien avec les jours de la semaine.
   séries passées sont relues, un coffre gagné n’est jamais perdu. Table `streak_chests` (clé profil +
   premier jour du cycle + rang) ; profil verrouillé et insertion conditionnelle. Le contenu reste
   dans `unseen_chest` jusqu’à `daily/streak/seen`.
+- Mise à jour : le coffre est gagné sans butin (`opened_at` nul) et s’ouvre d’un appui sur la barre
+  (`daily/streak/open`, butin crédité une seule fois, 409 ensuite). Un coffre d’un cycle terminé non ouvert
+  est ouvert d’office par `catch-up` (jamais perdu). Les coffres antérieurs à la migration 0048 sont ouverts.
 - Rien n’est stocké de la série : elle se recalcule sur les faits de jeu.
 - Ancien système : `fire_chests` et `fire_steps` ne sont plus écrites ; leurs lignes (et les gains
   déjà crédités) sont gardées, exportées et effacées avec le compte.
