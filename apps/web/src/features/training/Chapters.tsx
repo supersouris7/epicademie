@@ -1,8 +1,8 @@
-import { PathList, PathPlayButton } from '../../shared/ui/Path.tsx';
+import { PathList } from '../../shared/ui/Path.tsx';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { chaptersOf } from '@epicademie/content';
 import { gradeInfo, SUBJECTS, subjectLabel, subjectTarget, type Profile } from '@epicademie/shared';
-import { useDisabledSkills, useMasteryRewards, useSkills } from './api.ts';
+import { useMasteryRewards, useSkills } from './api.ts';
 import { claimedTier, earnedTier, medalName, titleOf } from './mastery.ts';
 import { PathStep, PlayerTitles } from './MasteryViews.tsx';
 import { SubjectRewards } from './SubjectRewards.tsx';
@@ -14,7 +14,6 @@ import { chapterProgress } from '../../shared/lib/progress.ts';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { PremiumLock } from '../../shared/ui/game/PremiumLock.tsx';
 import { useChapterAccess } from '../parent/index.ts';
-import { chapterStart, skillPlayPath } from './path.ts';
 
 /** Chapitre réservé à l'abonnement familial. */
 const LOCKED = 'Ce chapitre fait partie de l’abonnement familial : demande à tes parents !';
@@ -29,7 +28,6 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
   const { data } = useSkills(profile.id);
   const { data: rewards = [] } = useMasteryRewards(profile.id);
   const canPlay = useChapterAccess();
-  const { data: disabled } = useDisabledSkills();
   const [toast, showToast] = useToast(3000);
   if (!info || chapters.length === 0) return <Navigate to="/jouer/entrainement" replace />;
   const states = new Map((data ?? []).map((s) => [s.skillId, s]));
@@ -45,7 +43,7 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
       <PlayerTitles profile={profile} titles={trophy ? [titleOf(trophy, target)] : []} />
       <p className="text-muted text-lg font-bold">Choisis un chapitre du programme de {gradeInfo(grade).name}.</p>
       {/* Chemin des chapitres, chacun avec sa médaille ; au bout, les coffres de la matière et le titre. */}
-      <PathList wide label="Chemin des chapitres">
+      <PathList label="Chemin des chapitres">
         {chapters.map((c) => {
           const p = chapterProgress(
             c.skills.map((s) => s.id),
@@ -53,14 +51,13 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
           );
           // Médaille du chapitre : le palier de sa notion la plus faible (attribué par le serveur).
           const medal = earnedTier(rewards, 'chapitre', c.id);
-          const start = chapterStart(c, states, disabled ?? new Set());
           const titleId = `chapitre-${c.id}`;
-          // Chapitre réservé à l'abonnement : la tuile et « Jouer » expliquent, comme au Mode Histoire.
+          // Chapitre réservé à l'abonnement : la tuile explique, comme au Mode Histoire.
           const go = (to: string) => (canPlay(c.id) ? void navigate(to) : showToast(LOCKED));
           return (
             <PathStep key={c.id} done={p.total > 0 && p.acquired === p.total}>
               <div className="cartoon cartoon-press bg-surface relative flex flex-wrap items-center gap-3 p-4">
-                {/* Toute la tuile (hors « Jouer ») ouvre le chemin des notions. */}
+                {/* Toute la tuile ouvre les notions du chapitre (« Jouer » ne sert qu'à lancer une partie). */}
                 <button
                   type="button"
                   onClick={() => go(`/jouer/entrainement/${subject}/${c.id}`)}
@@ -83,13 +80,6 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
                     </span>
                   </span>
                 </button>
-                <PathPlayButton
-                  aria-describedby={titleId}
-                  disabled={!disabled || !start}
-                  onClick={() => start && go(skillPlayPath(start))}
-                >
-                  Jouer
-                </PathPlayButton>
               </div>
             </PathStep>
           );
