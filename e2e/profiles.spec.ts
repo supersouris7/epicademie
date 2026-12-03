@@ -104,7 +104,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await page.reload(); // la progression est gardée en cache
   await page.getByRole('button', { name: 'Survie', exact: true }).click();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
-  await expect(page.getByText(/Tu perds un cœur et la série repart/)).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Règles' })).toContainText('3 cœurs');
   await page.getByRole('button', { name: /C’est parti|Créer son profil/ }).click();
   await expect(page.getByRole('img', { name: '3 cœurs sur 3' })).toBeVisible();
   await quitFromPause(page, 'Quitter le défi');
@@ -114,7 +114,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await page.goto('/hub');
   await page.getByRole('button', { name: 'Contre-la-montre', exact: true }).click();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
-  await expect(page.getByText(/chaque bonne réponse te rend du temps/)).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Règles' })).toContainText('60 s');
   await page.evaluate(() => {
     Math.random = () => 0;
   });
