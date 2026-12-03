@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { DEFI_MIN_MEDALS } from '@epicademie/engine';
 import { DUEL_INVITE_COOLDOWN_MS, type OnlinePlayer, type Profile } from '@epicademie/shared';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
@@ -21,7 +21,9 @@ export function DuelSetup({ profile }: { readonly profile: Profile }) {
   const navigate = useNavigate();
   const online = useRealtime((s) => s.online);
   const others = online.filter((p) => p.id !== profile.id);
-  const [targetId, setTargetId] = useState<string | null>(null);
+  // Arrivée depuis « Joueurs connectés » (?invite=…) : l'ami est déjà choisi.
+  const [params] = useSearchParams();
+  const [targetId, setTargetId] = useState<string | null>(() => params.get('invite'));
   const target = others.find((p) => p.id === targetId) ?? null;
   const { data: states = [] } = useSkills(profile.id);
   const subjects = duelSubjects(states, profile.grade);
