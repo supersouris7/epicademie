@@ -85,7 +85,11 @@ async function startDefi(page: Page, defi: 'chrono' | 'survie') {
   const start = page.getByRole('button', { name: /C’est parti/ });
   await expect(start).toBeVisible();
   let seed = 1;
-  let expected = await drawTables(page, seed, () => start.click());
+  // Le décompte 3-2-1-GO passe avant la 1re question : le hasard reste figé jusqu'à son tirage.
+  let expected = await drawTables(page, seed, async () => {
+    await start.click();
+    await page.getByTestId('compte-a-rebours').waitFor({ state: 'detached' });
+  });
   return async (right = true) => {
     const text = right ? expected : '987654';
     expected = await drawTables(page, ++seed, () => type(page, text));
