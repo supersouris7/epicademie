@@ -20,8 +20,6 @@ interface DuelData {
   readonly invite: DuelInvite | null;
   /** Invitation que j'ai acceptée, avant le début de la partie. */
   readonly accepted: DuelInvite | null;
-  /** Mes matières débloquées, demandées pour défier ce joueur. */
-  readonly subjects: { readonly to: string; readonly subjects: readonly SubjectId[] } | null;
   readonly refusal: DuelLocked | null;
   readonly notice: DuelNotice | null;
   /** Ma connexion est coupée. */
@@ -31,9 +29,10 @@ interface DuelData {
 }
 
 interface DuelState extends DuelData {
-  readonly askSubjects: (to: string) => void;
-  readonly challenge: (to: string, subject: SubjectId) => void;
-  readonly respond: (accept: boolean) => void;
+  /** Défie un joueur dans mes matières actives (cochées et entraînées). */
+  readonly challenge: (to: string, subjects: readonly SubjectId[]) => void;
+  /** Répond à l'invitation reçue ; à l'acceptation, mes matières actives partent avec. */
+  readonly respond: (accept: boolean, subjects?: readonly SubjectId[]) => void;
   /** Renonce à l'invitation acceptée tant que la partie n'a pas commencé. */
   readonly cancelAccepted: () => void;
   readonly answer: (seq: number, response: Response) => void;
@@ -45,7 +44,6 @@ const EMPTY: DuelData = {
   view: null,
   invite: null,
   accepted: null,
-  subjects: null,
   refusal: null,
   notice: null,
   offline: false,
@@ -56,25 +54,21 @@ const socket = () => useRealtime.getState().socket;
 
 export const useDuel = create<DuelState>((set, get) => ({
   ...EMPTY,
-  askSubjects(to) {
-    set({ subjects: null, refusal: null, notice: null });
-    socket()?.emit('duel:subjects', { to });
-  },
-  challenge(to, subject) {
+  challenge(to, subjects) {
     set({ refusal: null, notice: null, challengedAt: Date.now() });
-    socket()?.emit('duel:challenge', { to, subject });
+    socket()?.emit('duel:challenge', { to, subjects: [...subjects] });
   },
-  respond(accept) {
+  respond(accept, subjects = []) {
     const { invite } = get();
     if (!invite) return;
     set({ invite: null, accepted: accept ? invite : null, refusal: null, notice: null });
-    socket()?.emit('duel:respond', { duelId: invite.duelId, accept });
+    socket()?.emit('duel:respond', { duelId: invite.duelId, accept, subjects: accept ? [...subjects] : [] });
   },
   cancelAccepted() {
     const { accepted } = get();
     if (!accepted) return;
     set({ accepted: null });
-    socket()?.emit('duel:respond', { duelId: accepted.duelId, accept: false });
+    socket()?.emit('duel:respond', { duelId: accepted.duelId, accept: false, subjects: [] });
   },
   answer: (seq, response) => socket()?.emit('duel:answer', { seq, response }),
   rematch: () => socket()?.emit('duel:rematch'),
@@ -105,7 +99,7 @@ function listen(connection: Socket) {
   let cutAt: number | null = null;
   const set = useDuel.setState;
   connection.on('duel', (view) => {
-    set({ view, accepted: null, subjects: null, refusal: null, notice: null });
+    set({ view, accepted: null, refusal: null, notice: null });
     if (useDuel.getState().invite?.duelId === view.id) set({ invite: null });
     // Exposé pour les tests de bout en bout (lecture seule).
     (window as unknown as { __duel?: DuelView }).__duel = view;
@@ -113,7 +107,6 @@ function listen(connection: Socket) {
   connection.on('duel:invite', (invite) => {
     if (useDuel.getState().accepted?.duelId !== invite.duelId) set({ invite });
   });
-  connection.on('duel:subjects', (subjects) => set({ subjects }));
   connection.on('duel:locked', (refusal) => set({ refusal, accepted: null }));
   connection.on('duel:closed', (duelId) => set((s) => closed(s, duelId)));
   connection.on('disconnect', () => {

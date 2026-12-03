@@ -1,7 +1,6 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { generate } from '@epicademie/content';
-import type { ArenaView } from '@epicademie/shared';
 import { sockets } from '../../testing/fakeSocket.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
 
@@ -10,8 +9,7 @@ vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.
 /** Invitations reçues pendant une partie : elles attendent la fin, rien ne couvre le jeu. */
 const TRAINING = '/partie/entrainement/m5-calcul/m5-tables';
 const from = { id: '22222222-2222-4222-8222-222222222222', name: 'Tom', hero: 'alex' as const };
-const invite = { duelId: 'd1', from, subject: 'maths' as const };
-const arenaInvite = { arenaId: 'a1', from, chapterId: 'm5-calcul' };
+const invite = { duelId: 'd1', from };
 const serverSays = (event: string, arg: unknown) => {
   act(() => {
     sockets.at(-1)?.fire(event, arg);
@@ -57,31 +55,26 @@ describe('invitations pendant une partie', () => {
   it('Entraînement : rien ne s’affiche pendant la série, puis au bilan', { timeout: 90_000 }, async () => {
     const app = await startSeries();
     serverSays('duel:invite', invite);
-    serverSays('arena:invite', arenaInvite);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.queryByText(/te propose un duel|t’invite en Duel/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/te propose un duel/)).not.toBeInTheDocument();
     await finishSeries(app);
-    expect(await screen.findByText(/te propose un duel en direct : Maths/)).toBeInTheDocument();
-    expect(screen.getByText(/t’invite en Duel/)).toBeInTheDocument();
+    expect(await screen.findByText(/te propose un duel en direct/)).toBeInTheDocument();
   });
 
   it('expirées avant la fin : rien au bilan, et rien n’est envoyé à leur auteur', { timeout: 90_000 }, async () => {
     const app = await startSeries();
     serverSays('duel:invite', invite);
-    serverSays('arena:invite', arenaInvite);
     serverSays('duel:closed', 'd1');
-    serverSays('arena:closed', 'a1');
     await finishSeries(app);
-    expect(screen.queryByText(/te propose un duel|t’invite en Duel/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/te propose un duel/)).not.toBeInTheDocument();
     // Le refus vient de l'expiration côté serveur : l'appareil de l'invité n'ajoute rien.
     expect(emitted()).not.toContain('duel:respond');
-    expect(emitted()).not.toContain('arena:respond');
   });
 
   it('le rappel d’un duel commencé attend aussi la fin de la partie', async () => {
     await startSeries();
     const fighter = { ...from, lives: 5, shield: false, roundsWon: 0, away: false };
-    serverSays('duel', { id: 'd1', subject: 'maths', phase: 'playing', you: fighter, opponent: fighter });
+    serverSays('duel', { id: 'd1', subjects: ['maths'], phase: 'playing', you: fighter, opponent: fighter });
     expect(screen.queryByText('Votre duel a commencé !')).not.toBeInTheDocument();
   });
 
@@ -97,30 +90,6 @@ describe('invitations pendant une partie', () => {
     serverSays('duel:invite', invite);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Retour/ }));
-    expect(await screen.findByText(/te propose un duel/)).toBeInTheDocument();
-  });
-
-  it('Arène : en attente pendant le combat, affichée dès qu’il est fini', async () => {
-    renderApp('/arene');
-    await screen.findByRole('button', { name: /Duel en direct/ });
-    const arena: ArenaView = {
-      id: 'a0',
-      chapterId: 'm5-calcul',
-      hostId: from.id,
-      phase: 'playing',
-      players: [],
-      turnId: null,
-      turn: 1,
-      question: null,
-      deadline: null,
-      waitingFor: null,
-      last: null,
-      winnerId: null,
-    };
-    serverSays('arena', arena);
-    serverSays('duel:invite', invite);
-    expect(screen.queryByText(/te propose un duel/)).not.toBeInTheDocument();
-    serverSays('arena', { ...arena, phase: 'over' });
     expect(await screen.findByText(/te propose un duel/)).toBeInTheDocument();
   });
 });

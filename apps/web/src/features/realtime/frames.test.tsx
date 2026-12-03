@@ -77,26 +77,13 @@ describe('contour des joueurs', () => {
   });
 
   it('Duel : adversaires et invitation reçue', async () => {
-    renderApp('/arene/duel');
-    await screen.findByRole('heading', { name: 'Duel en direct' });
+    renderApp('/arene');
+    await screen.findByRole('heading', { name: 'Duel' });
     serverSays('presence', [tom]);
     const list = screen.getByRole('list', { name: 'Joueurs à défier' });
     expect(framesIn(list)).toEqual(['or']);
-    serverSays('duel:invite', { duelId: 'd1', from: { id: tom.id, name: 'Tom', hero: 'alex' }, subject: 'maths' });
+    serverSays('duel:invite', { duelId: 'd1', from: { id: tom.id, name: 'Tom', hero: 'alex' } });
     expect(framesIn(screen.getByRole('alert'))).toEqual(['or']);
-  });
-
-  it('Duels : liste des adversaires et invitation reçue', async () => {
-    renderApp('/arene');
-    await screen.findByRole('heading', { name: 'Duels' });
-    serverSays('presence', [tom]);
-    expect(framesIn(screen.getByRole('group', { name: 'Adversaires' }))).toEqual(['or']);
-    serverSays('arena:invite', {
-      arenaId: 'a1',
-      chapterId: 'm5-calcul',
-      from: { id: tom.id, name: 'Tom', hero: 'alex' },
-    });
-    expect(framesIn(await screen.findByRole('alert'))).toEqual(['or']);
   });
 
   it('Mes amis : l’ami avec son contour', async () => {

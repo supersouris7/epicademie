@@ -150,6 +150,23 @@ describe('API profils', () => {
     expect(finish.statusCode).toBe(404);
   });
 
+  it('matières du Duel : enregistrées avec le profil, remises à « toutes » avec null, matière inconnue refusée', async () => {
+    const { profile } = await create('Zoé');
+    expect(profile.duelSubjects).toBeNull();
+    const patch = (payload: Record<string, unknown>) =>
+      app.inject({ method: 'PATCH', url: `/api/v1/profiles/${profile.id}`, payload });
+    expect((await patch({ duelSubjects: ['maths', 'anglais'] })).json<Profile>().duelSubjects).toEqual([
+      'maths',
+      'anglais',
+    ]);
+    expect((await app.inject(`/api/v1/profiles/${profile.id}`)).json<Profile>().duelSubjects).toEqual([
+      'maths',
+      'anglais',
+    ]);
+    expect((await patch({ duelSubjects: null })).json<Profile>().duelSubjects).toBeNull();
+    expect((await patch({ duelSubjects: ['cuisine'] })).statusCode).toBe(400);
+  });
+
   it('n’expose pas les colonnes internes (équipement) dans le profil', async () => {
     const { profile } = await create('Tom');
     expect(Object.keys(profile).sort()).toEqual(
@@ -166,6 +183,7 @@ describe('API profils', () => {
         'musicOn',
         'name',
         'diamonds',
+        'duelSubjects',
         'soundOn',
         'xp',
       ].sort(),

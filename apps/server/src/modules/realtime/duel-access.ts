@@ -1,5 +1,5 @@
-import { chaptersOf } from '@epicademie/content';
-import { defiAccess, type DefiAccess, type SkillState } from '@epicademie/engine';
+import { chaptersOf, type Level } from '@epicademie/content';
+import { defiAccess, medal, type DefiAccess, type SkillState } from '@epicademie/engine';
 import { DUEL_LOCKED_MESSAGE, SUBJECTS, type DuelLocked, type SubjectId } from '@epicademie/shared';
 
 /**
@@ -57,9 +57,14 @@ export async function unlockedSubjects(
   return OPEN_SUBJECTS.filter((_, i) => accesses[i]?.unlocked);
 }
 
-/** Refus « pas encore » : le même quel que soit le joueur qui n'a pas débloqué la matière. */
-export const lockedNotice = (to: string, subject: SubjectId): DuelLocked => ({
-  to,
-  subject,
-  message: DUEL_LOCKED_MESSAGE,
-});
+/**
+ * Niveau des questions d'une notion selon la médaille du joueur : bronze 1, argent 2, or ou diamant 3
+ * (le tirage borne ensuite au niveau maximal de la notion).
+ */
+export function medalLevel(state: Pick<SkillState, 'best'> | undefined): Level {
+  const m = medal(state);
+  return m === 'argent' ? 2 : m === 'or' || m === 'diamant' ? 3 : 1;
+}
+
+/** Refus « pas encore » : le même quel que soit le joueur qui n'a pas de matière en commun. */
+export const lockedNotice = (to: string): DuelLocked => ({ to, message: DUEL_LOCKED_MESSAGE });

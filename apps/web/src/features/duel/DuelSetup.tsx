@@ -1,62 +1,107 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { DEFI_MIN_MEDALS } from '@epicademie/engine';
 import { DUEL_INVITE_COOLDOWN_MS, type OnlinePlayer, type Profile } from '@epicademie/shared';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
-import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
-import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { PlayerPortrait, useRealtime } from '../realtime/index.ts';
-import { noticeText, subjectName } from './duelText.ts';
+import { noticeText } from './duelText.ts';
 import { useDuel } from './store.ts';
+import { useSkills } from '../../shared/api/queries.ts';
+import { activeSubjects, duelSubjects, trainedCount, useDuelSettings, type DuelSubject } from './duelSettings.ts';
 
 /** Marge sur le délai entre deux défis (le serveur le compte à la réception). */
 const COOLDOWN_MARGIN_MS = 300;
 
-/** Préparation : choisir un joueur lié et connecté, puis une de ses matières débloquées. */
+/**
+ * Duel 1 contre 1, sur un seul écran : on choisit son adversaire parmi ses amis connectés, ses paramètres
+ * (chapitres cochés) sont rappelés et modifiables, puis « Lancer le duel » (en bas, à portée de pouce).
+ */
 export function DuelSetup({ profile }: { readonly profile: Profile }) {
   const navigate = useNavigate();
   const online = useRealtime((s) => s.online);
   const others = online.filter((p) => p.id !== profile.id);
-  const ask = useDuel((s) => s.askSubjects);
-  const [targetId, setTargetId] = useState<string | null>(null);
+  // Arrivée depuis « Joueurs connectés » (?invite=…) : l'ami est déjà choisi.
+  const [params] = useSearchParams();
+  const [targetId, setTargetId] = useState<string | null>(() => params.get('invite'));
   const target = others.find((p) => p.id === targetId) ?? null;
+  const { data: states = [] } = useSkills(profile.id);
+  const subjects = duelSubjects(states, profile.grade);
+  const [settings] = useDuelSettings(profile);
+  const active = activeSubjects(subjects, settings);
+  const challenge = useDuel((s) => s.challenge);
+  const cooling = useCooling(useDuel((s) => s.challengedAt));
   return (
-    <PageShell title="Duel en direct" back="/arene">
-      <div className="flex items-center gap-3">
-        <Questy mood="angry" size={80} />
-        <SpeechBubble>
-          Vous répondez en même temps : bonne réponse, tu tires ! 3 d’affilée : un bouclier. Il faut 2 manches.
-        </SpeechBubble>
-      </div>
-      <DuelStatus />
-      <section className="flex flex-col gap-2">
-        <h2 className="font-display text-2xl tracking-wide">1. Qui défies-tu ?</h2>
-        {others.length === 0 && (
-          <p className="text-muted font-bold">Personne à défier pour l’instant : attends qu’un ami se connecte.</p>
+    <PageShell title="Duel" back="/hub">
+      <div className="flex min-h-[calc(100dvh-9rem)] flex-col gap-4 sm:min-h-0">
+        <DuelStatus />
+        <SettingsSummary subjects={subjects} active={active} onEdit={() => void navigate('/arene/parametres')} />
+        <section className="flex flex-col gap-2">
+          <h2 className="font-display text-2xl tracking-wide">Qui défies-tu ?</h2>
+          {others.length === 0 && (
+            <p className="text-muted font-bold">Personne à défier pour l’instant : attends qu’un ami se connecte.</p>
+          )}
+          <ul className="flex list-none flex-col gap-2" aria-label="Joueurs à défier">
+            {others.map((p) => (
+              <Opponent key={p.id} player={p} chosen={p.id === targetId} onChoose={() => setTargetId(p.id)} />
+            ))}
+          </ul>
+          <GameButton variant="surface" size="sm" icon="icons-navigation-team" onClick={() => void navigate('/amis')}>
+            Mes amis
+          </GameButton>
+        </section>
+        {active.length === 0 && (
+          <div className="flex flex-col items-center gap-2 text-center">
+            <p className="font-bold">
+              Pas encore ! Gagne {DEFI_MIN_MEDALS} médailles à l’Entraînement pour débloquer le Duel.
+            </p>
+            <GameButton variant="surface" onClick={() => void navigate('/jouer/entrainement')}>
+              M’entraîner
+            </GameButton>
+          </div>
         )}
-        <ul className="flex flex-col gap-2" aria-label="Joueurs à défier">
-          {others.map((p) => (
-            <Opponent
-              key={p.id}
-              player={p}
-              chosen={p.id === targetId}
-              onChoose={() => {
-                setTargetId(p.id);
-                ask(p.id);
-              }}
-            />
-          ))}
-        </ul>
-        <p className="text-muted text-sm font-bold">
-          Seuls ta famille et tes amis validés par les parents apparaissent ici.
-        </p>
-        <GameButton variant="surface" icon="icons-navigation-team" onClick={() => void navigate('/amis')}>
-          Mes amis
+        <GameButton
+          size="lg"
+          variant="danger"
+          icon="icons-navigation-play"
+          className="mt-auto mb-2 self-center sm:mt-4"
+          disabled={!target || target.busy || active.length === 0 || cooling}
+          onClick={() => target && challenge(target.id, active)}
+        >
+          {target ? `Défier ${target.name}` : 'Choisis un adversaire'}
         </GameButton>
-      </section>
-      {target && <SubjectChoice target={target} />}
+      </div>
     </PageShell>
+  );
+}
+
+/** Rappel des paramètres : matières en jeu (et leurs chapitres entraînés), et le bouton pour les changer. */
+function SettingsSummary({
+  subjects,
+  active,
+  onEdit,
+}: {
+  readonly subjects: readonly DuelSubject[];
+  readonly active: readonly string[];
+  readonly onEdit: () => void;
+}) {
+  const lines = subjects
+    .filter((s) => active.includes(s.id))
+    .map((s) => `${s.name} : ${trainedCount(s)} chapitre${trainedCount(s) > 1 ? 's' : ''}`);
+  return (
+    <section className="cartoon bg-surface flex items-center gap-3 p-3" aria-labelledby="duel-parametres">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <h2 id="duel-parametres" className="font-display text-xl tracking-wide">
+          Tes matières
+        </h2>
+        <p className="text-muted text-sm font-bold">
+          {lines.length === 0 ? 'Aucune matière cochée' : lines.join(' · ')}
+        </p>
+      </div>
+      <GameButton size="sm" variant="accent" icon="icons-navigation-settings" onClick={onEdit}>
+        Paramètres
+      </GameButton>
+    </section>
   );
 }
 
@@ -104,22 +149,23 @@ function Opponent({
   readonly onChoose: () => void;
 }) {
   return (
-    <li className={`cartoon flex items-center gap-3 p-2.5 ${chosen ? 'bg-surface-2' : 'bg-surface'}`}>
-      <PlayerPortrait id={player.id} hero={player.hero} expression="determine" size={88} />
-      <span className="font-display min-w-0 flex-1 text-xl tracking-wide">
-        {player.name}
-        {player.busy && <span className="text-muted block text-sm font-bold">en duel</span>}
-      </span>
-      <GameButton
-        size="sm"
-        variant="danger"
+    <li>
+      <button
+        type="button"
         disabled={player.busy}
         aria-pressed={chosen}
-        aria-label={`Défier ${player.name}`}
         onClick={onChoose}
+        className={`cartoon flex w-full items-center gap-3 p-2.5 text-left disabled:opacity-50 ${
+          chosen ? 'bg-surface-2 ring-4 ring-[var(--gold)]' : 'bg-surface'
+        }`}
       >
-        ⚡ Défier
-      </GameButton>
+        <PlayerPortrait id={player.id} hero={player.hero} expression="determine" size={72} />
+        <span className="font-display min-w-0 flex-1 text-xl tracking-wide">
+          {player.name}
+          {player.busy && <span className="text-muted block text-sm font-bold">en duel</span>}
+        </span>
+        {chosen && <span className="font-display text-lg text-[var(--gold)]">⚡ Choisi</span>}
+      </button>
     </li>
   );
 }
@@ -134,46 +180,4 @@ function useCooling(since: number | null) {
     return () => window.clearTimeout(t);
   }, [since]);
   return since !== null && over !== since;
-}
-
-/** Mes matières débloquées (celles de l'adversaire ne sont jamais montrées). */
-function SubjectChoice({ target }: { readonly target: OnlinePlayer }) {
-  const navigate = useNavigate();
-  const offer = useDuel((s) => (s.subjects?.to === target.id ? s.subjects.subjects : null));
-  const challenge = useDuel((s) => s.challenge);
-  const cooling = useCooling(useDuel((s) => s.challengedAt));
-  return (
-    <section className="flex flex-col gap-2">
-      <h2 className="font-display text-2xl tracking-wide">2. Dans quelle matière ?</h2>
-      {!offer && (
-        <p role="status" className="text-muted font-bold">
-          Tes matières arrivent…
-        </p>
-      )}
-      {offer?.length === 0 && (
-        <>
-          <p className="font-bold">
-            Pas encore ! Gagne {DEFI_MIN_MEDALS} médailles dans une matière à l’Entraînement pour débloquer le Duel.
-          </p>
-          <GameButton onClick={() => void navigate('/jouer/entrainement')}>M’entraîner</GameButton>
-        </>
-      )}
-      {offer && offer.length > 0 && (
-        <div className="flex flex-wrap gap-3" role="group" aria-label="Matières du duel">
-          {offer.map((subject) => (
-            <GameButton
-              key={subject}
-              size="lg"
-              variant="accent"
-              disabled={cooling || target.busy}
-              onClick={() => challenge(target.id, subject)}
-            >
-              {subjectName(subject)}
-            </GameButton>
-          ))}
-        </div>
-      )}
-      {cooling && <p className="text-muted font-bold">Un instant avant le prochain défi…</p>}
-    </section>
-  );
 }

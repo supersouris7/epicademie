@@ -10,7 +10,6 @@ import {
   type ArenaInvite,
   type DuelInvite,
   type DuelLocked,
-  type DuelServerEvents,
   type DuelView,
   type OnlinePlayer,
   type Profile,
@@ -88,34 +87,26 @@ describe('duel en temps réel', () => {
     for (const s of [a, b]) s.on('duel:invite', (m: DuelInvite) => invites.push(m));
     const refusal = (from: Socket, to: Profile) => {
       const locked = once<DuelLocked>(from, 'duel:locked');
-      from.emit('duel:challenge', { to: to.id, subject: 'maths' });
+      from.emit('duel:challenge', { to: to.id, subjects: ['maths'] });
       return locked;
-    };
-    const subjects = () => {
-      const answer = once<Parameters<DuelServerEvents['duel:subjects']>[0]>(a, 'duel:subjects');
-      a.emit('duel:subjects', { to: sam.id });
-      return answer;
     };
     const cooldown = () => new Promise((r) => setTimeout(r, DUEL_INVITE_COOLDOWN_MS));
 
     // Seule Nina a débloqué les maths : refus dans les deux sens.
     await earnMedals(nina.id, '6e');
-    const neutral = { subject: 'maths', message: DUEL_LOCKED_MESSAGE };
+    const neutral = { message: DUEL_LOCKED_MESSAGE };
     expect(await refusal(a, sam)).toEqual({ to: sam.id, ...neutral });
     expect(await refusal(b, nina)).toEqual({ to: nina.id, ...neutral });
-    // Chacun ne voit que ses matières : Nina les maths, même si Sam ne les a pas.
-    expect((await subjects()).subjects).toEqual(['maths']);
     expect(invites).toEqual([]);
 
     // Les deux ont débloqué : l'invitation part, et l'accepter lance la partie.
     await earnMedals(sam.id, '5e');
-    expect((await subjects()).subjects).toEqual(['maths']);
     await cooldown();
     const invited = once<DuelInvite>(b, 'duel:invite');
-    a.emit('duel:challenge', { to: sam.id, subject: 'maths' });
+    a.emit('duel:challenge', { to: sam.id, subjects: ['maths'] });
     const { duelId } = await invited;
     const playing = [a, b].map((s) => once<DuelView>(s, 'duel', (v) => v.phase === 'playing'));
-    b.emit('duel:respond', { duelId, accept: true });
+    b.emit('duel:respond', { duelId, accept: true, subjects: ['maths'] });
     expect((await Promise.all(playing)).map((v) => v.question?.skillId)).not.toContain(undefined);
     a.emit('duel:leave');
   }, 30_000);
@@ -137,8 +128,8 @@ describe('duel en temps réel', () => {
     });
     // Sans médaille, le défi est refusé « pas encore » et Tom n'est pas sollicité.
     const refused = once<DuelLocked>(a, 'duel:locked');
-    a.emit('duel:challenge', { to: tom.id, subject: 'maths' });
-    expect(await refused).toEqual({ to: tom.id, subject: 'maths', message: DUEL_LOCKED_MESSAGE });
+    a.emit('duel:challenge', { to: tom.id, subjects: ['maths'] });
+    expect(await refused).toEqual({ to: tom.id, message: DUEL_LOCKED_MESSAGE });
     const mySkills = await earnMedals(lea.id, '6e');
     const theirSkills = await earnMedals(tom.id, '5e');
     const before = await snapshot();
@@ -153,9 +144,9 @@ describe('duel en temps réel', () => {
     // Défi vers un profil non lié : rien ne part, ni vers lui ni en retour.
     const mine: DuelView[] = [];
     a.on('duel', (v: DuelView) => mine.push(v));
-    a.emit('duel:challenge', { to: zoe.id, subject: 'maths' });
+    a.emit('duel:challenge', { to: zoe.id, subjects: ['maths'] });
     const invited = once<DuelInvite>(b, 'duel:invite');
-    a.emit('duel:challenge', { to: tom.id, subject: 'maths' });
+    a.emit('duel:challenge', { to: tom.id, subjects: ['maths'] });
     const { duelId } = await invited;
     expect(mine.every((v) => v.opponent.id === tom.id)).toBe(true);
 
@@ -163,7 +154,7 @@ describe('duel en temps réel', () => {
     const theirStart = once<DuelView>(b, 'duel', (v) => v.phase === 'playing');
     const busy = once<OnlinePlayer[]>(a, 'presence', (l) => l.filter((p) => p.busy).length === 2);
     const left = once<string>(b, 'arena:closed');
-    b.emit('duel:respond', { duelId, accept: true });
+    b.emit('duel:respond', { duelId, accept: true, subjects: ['maths'] });
     expect(await left).toBe(arenaId);
     const [started, theirs] = await Promise.all([mineStart, theirStart]);
     let view = started;

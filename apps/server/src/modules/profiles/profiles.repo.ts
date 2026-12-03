@@ -28,6 +28,7 @@ export const toProfile = (row: ProfileRow): Profile => ({
   diamonds: row.diamonds,
   soundOn: row.soundOn,
   musicOn: row.musicOn,
+  duelSubjects: row.duelSubjects ?? null,
   createdAt: row.createdAt.toISOString(),
 });
 

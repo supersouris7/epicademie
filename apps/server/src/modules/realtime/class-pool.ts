@@ -29,13 +29,18 @@ export async function classPool(subject: SubjectId, grade: Grade | null, canPlay
 }
 
 /**
- * Question tirée de la réserve : la même graine donne la même notion ; le niveau demandé est borné
+ * Question tirée de la réserve : la même graine donne la même notion ; le niveau demandé (fixe, ou propre à la notion) est borné
  * à celui de la notion. Réserve vide : null.
  */
-export function drawFromPool(pool: readonly string[], seed: number, level: Level): QuestionRef | null {
+export function drawFromPool(
+  pool: readonly string[],
+  seed: number,
+  level: Level | ((skillId: string) => Level),
+): QuestionRef | null {
   if (pool.length === 0) return null;
   const skillId = createRng(seed).pick(pool);
-  return { skillId, level: Math.min(level, maxLevelOf(skillId)) as Level, seed };
+  const wanted = typeof level === 'function' ? level(skillId) : level;
+  return { skillId, level: Math.min(wanted, maxLevelOf(skillId)) as Level, seed };
 }
 
 /** Matières ouvertes qui ont des notions pour chacune des classes présentes. */

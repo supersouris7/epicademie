@@ -204,6 +204,8 @@ export const profiles = pgTable(
     diamonds: integer('diamonds').notNull().default(2),
     soundOn: boolean('sound_on').notNull().default(true),
     musicOn: boolean('music_on').notNull().default(true),
+    /** Matières cochées pour le Duel (null : toutes les matières entraînées). */
+    duelSubjects: jsonb('duel_subjects').$type<SubjectId[]>(),
     /** Objets équipés pour les combats de boss (3 au plus, pris dans l'inventaire). */
     equipped: jsonb('equipped').$type<ItemId[]>().notNull().default([]),
     /** Code ami (6 caractères), à donner en vrai à un copain d'une autre famille. */

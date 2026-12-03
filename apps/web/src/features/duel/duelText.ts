@@ -5,6 +5,9 @@ import type { DuelNotice } from './store.ts';
 
 export const subjectName = (id: SubjectId) => SUBJECTS.find((s) => s.id === id)?.name ?? id;
 
+/** Matières d'un duel, en une ligne : « Maths, Anglais ». */
+export const subjectsText = (ids: readonly SubjectId[]) => ids.map(subjectName).join(', ');
+
 export const noticeText = (notice: DuelNotice) =>
   notice.kind === 'unavailable'
     ? `${notice.name} n’est pas disponible pour le moment. Réessaie plus tard !`

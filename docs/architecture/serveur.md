@@ -44,11 +44,11 @@ Dans `modules/realtime` ([ADR 0040](../adr/0040-duel-et-quiz-tv.md)) ; règles p
 
 - `duel.ts` : défi d'un joueur lié, en ligne et libre ; correction et minuteurs côté serveur,
   reconnexion, revanche. Rien n'est écrit en base (ni médaille ni gain) ;
-- `duel-access.ts` : matière débloquée pour les deux (`defiAccess`,
-  [ADR 0048](../adr/0048-defis-verrouilles.md)), contrôlée au défi puis au lancement (refus
-  `duel:locked`, phrase unique sans nom ni motif ; `duel:subjects` ne liste que les matières du
-  demandeur) ; chacun tire ses questions parmi ses notions médaillées, dans les chapitres de sa
-  famille. La lecture en base (`medals.ts`, lecture seule) est
+- `duel-access.ts` : matières communes aux deux joueurs (débloquées, `defiAccess`,
+  [ADR 0048](../adr/0048-defis-verrouilles.md), et cochées par chacun), contrôlées au défi puis au
+  lancement (refus `duel:locked`, phrase unique sans nom ni motif ; jamais la liste des matières de
+  l'autre) ; chacun tire ses questions parmi ses notions médaillées, dans les chapitres de sa
+  famille, au niveau de sa médaille (`medalLevel`). La lecture en base (`medals.ts`, lecture seule) est
   construite par `app.ts` et fournie à la passerelle (`medalsOf`) par `realtime.ts` ; sans elle,
   tout duel est refusé ;
 - `duel-view.ts` : état en mémoire et vue de chaque joueur (jamais la question ni le bilan de
