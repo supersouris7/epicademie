@@ -8,7 +8,7 @@ import { PlayerPortrait, useRealtime } from '../realtime/index.ts';
 import { noticeText } from './duelText.ts';
 import { useDuel } from './store.ts';
 import { useSkills } from '../../shared/api/queries.ts';
-import { activeChapters, duelSubjects, useDuelSettings, type DuelSubject } from './duelSettings.ts';
+import { activeSubjects, duelSubjects, trainedCount, useDuelSettings, type DuelSubject } from './duelSettings.ts';
 
 /** Marge sur le délai entre deux défis (le serveur le compte à la réception). */
 const COOLDOWN_MARGIN_MS = 300;
@@ -26,10 +26,11 @@ export function DuelSetup({ profile }: { readonly profile: Profile }) {
   const { data: states = [] } = useSkills(profile.id);
   const subjects = duelSubjects(states, profile.grade);
   const [settings] = useDuelSettings(profile.id);
-  const active = activeChapters(subjects, settings);
+  const active = activeSubjects(subjects, settings);
   const challenge = useDuel((s) => s.challenge);
   const cooling = useCooling(useDuel((s) => s.challengedAt));
-  const subject = subjects.find((s) => s.chapters.some((c) => active.includes(c.chapter.id)))?.id;
+  // Démo : le serveur tire encore dans une seule matière ; version finale : toutes les matières cochées.
+  const subject = active[0];
   return (
     <PageShell title="Duel" back="/hub">
       <div className="flex min-h-[calc(100dvh-9rem)] flex-col gap-4 sm:min-h-0">
@@ -74,7 +75,7 @@ export function DuelSetup({ profile }: { readonly profile: Profile }) {
   );
 }
 
-/** Rappel des paramètres : chapitres en jeu par matière, et le bouton pour les changer. */
+/** Rappel des paramètres : matières en jeu (et leurs chapitres entraînés), et le bouton pour les changer. */
 function SettingsSummary({
   subjects,
   active,
@@ -85,18 +86,16 @@ function SettingsSummary({
   readonly onEdit: () => void;
 }) {
   const lines = subjects
-    .map((s) => ({ name: s.name, n: s.chapters.filter((c) => active.includes(c.chapter.id)).length }))
-    .filter((l) => l.n > 0);
+    .filter((s) => active.includes(s.id))
+    .map((s) => `${s.name} : ${trainedCount(s)} chapitre${trainedCount(s) > 1 ? 's' : ''}`);
   return (
     <section className="cartoon bg-surface flex items-center gap-3 p-3" aria-labelledby="duel-parametres">
       <div className="flex min-w-0 flex-1 flex-col">
         <h2 id="duel-parametres" className="font-display text-xl tracking-wide">
-          Tes chapitres
+          Tes matières
         </h2>
         <p className="text-muted text-sm font-bold">
-          {lines.length === 0
-            ? 'Aucun chapitre coché'
-            : lines.map((l) => `${l.name} : ${l.n} chapitre${l.n > 1 ? 's' : ''}`).join(' · ')}
+          {lines.length === 0 ? 'Aucune matière cochée' : lines.join(' · ')}
         </p>
       </div>
       <GameButton size="sm" variant="accent" icon="icons-navigation-settings" onClick={onEdit}>

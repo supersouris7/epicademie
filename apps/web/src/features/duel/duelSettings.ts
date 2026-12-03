@@ -4,13 +4,13 @@ import { medal, type SkillState } from '@epicademie/engine';
 import { SUBJECTS, type Grade, type SubjectId } from '@epicademie/shared';
 
 /**
- * Paramètres du Duel : les chapitres que le joueur accepte en duel. On ne peut cocher qu'un chapitre déjà
- * entraîné (au moins une notion médaillée), comme pour les Défis ; chaque joueur reçoit les questions de ses
- * propres chapitres, quelle que soit sa classe.
+ * Paramètres du Duel : les matières que le joueur accepte en duel (décision client du 03/12). Tous les chapitres
+ * qu'il a entraînés (au moins une notion médaillée) dans ces matières entrent dans ses questions, quelle que
+ * soit sa classe ; une matière jamais entraînée ne se coche pas.
  */
 export interface DuelSettings {
-  /** Chapitres cochés ; `null` : tous les chapitres entraînés (réglage par défaut). */
-  readonly chapters: readonly string[] | null;
+  /** Matières cochées ; `null` : toutes les matières entraînées (réglage par défaut). */
+  readonly subjects: readonly SubjectId[] | null;
   readonly mode: 'simultane';
 }
 
@@ -21,7 +21,7 @@ export interface DuelSubject {
   readonly chapters: readonly { readonly chapter: Chapter; readonly trained: boolean }[];
 }
 
-const DEFAULT: DuelSettings = { chapters: null, mode: 'simultane' };
+const DEFAULT: DuelSettings = { subjects: null, mode: 'simultane' };
 
 /**
  * Matières ouvertes et leurs chapitres : ceux de la classe du joueur, plus ceux d'autres classes qu'il a
@@ -44,14 +44,21 @@ export function duelSubjects(
     .filter((s) => s.chapters.length > 0);
 }
 
-/** Chapitres effectivement en jeu : les cochés, parmi les entraînés. */
-export function activeChapters(subjects: readonly DuelSubject[], settings: DuelSettings): string[] {
-  const trained = subjects.flatMap((s) => s.chapters.filter((c) => c.trained).map((c) => c.chapter.id));
-  return settings.chapters ? trained.filter((id) => settings.chapters?.includes(id)) : trained;
+/** Matières entraînées (au moins un chapitre). */
+export const trainedSubjects = (subjects: readonly DuelSubject[]): SubjectId[] =>
+  subjects.filter((s) => s.chapters.some((c) => c.trained)).map((s) => s.id);
+
+/** Matières en jeu : les cochées, parmi les entraînées. */
+export function activeSubjects(subjects: readonly DuelSubject[], settings: DuelSettings): SubjectId[] {
+  const trained = trainedSubjects(subjects);
+  return settings.subjects ? trained.filter((id) => settings.subjects?.includes(id)) : trained;
 }
 
+/** Nombre de chapitres entraînés d'une matière. */
+export const trainedCount = (subject: DuelSubject) => subject.chapters.filter((c) => c.trained).length;
+
 // Démo : réglages gardés sur l'appareil. Version finale : enregistrés sur le serveur avec le profil.
-const key = (profileId: string) => `epicademie.duel.${profileId}`;
+const key = (profileId: string) => `epicademie.duel-matieres.${profileId}`;
 
 function read(profileId: string): DuelSettings {
   try {

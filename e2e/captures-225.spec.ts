@@ -60,7 +60,7 @@ test('captures : Duel 1 contre 1 et ses paramètres', async ({ browser }, info) 
   await lea.waitForTimeout(300);
   await lea.screenshot({ path: `${dir}/${name}-2-adversaire.png` });
   await lea.getByRole('button', { name: 'Paramètres' }).click();
-  await expect(lea.getByRole('heading', { name: 'Maths' })).toBeVisible();
+  await expect(lea.getByRole('list', { name: 'Matières du duel' })).toBeVisible();
   await lea.waitForTimeout(400);
   await lea.screenshot({ path: `${dir}/${name}-3-parametres.png`, fullPage: true });
   await lea.getByRole('button', { name: 'Tout désactiver' }).click();
