@@ -38,7 +38,6 @@ export function Equipment({
         </>
       )}
       <div className="flex items-center gap-2">
-        <GameIcon id="icons-items-bouclier" size={30} />
         <BlinkText as="h2" id="equipement" delay={0} className="font-display text-toon text-xl tracking-wide">
           Équipe-toi pour ce combat
         </BlinkText>
@@ -68,7 +67,7 @@ export function Equipment({
               disabled={busy}
               onClick={() => onEquip(equipped.filter((_, k) => k !== i))}
               aria-label={`${ITEM_INFO[item].name} équipé : toucher pour le remettre dans l’inventaire`}
-              className="cartoon cartoon-press gloss flex h-24 flex-col items-center justify-center gap-0.5 p-1 sm:h-16 sm:flex-row sm:gap-2"
+              className="cartoon cartoon-press gloss flex h-24 flex-col items-center justify-start gap-0.5 px-1 pt-2 pb-1 sm:h-16 sm:flex-row sm:justify-center sm:gap-2 sm:p-1"
               style={{ backgroundColor: ITEM_COLORS[item], boxShadow: `0 0 18px ${ITEM_COLORS[item]}` }}
             >
               <motion.span
@@ -79,7 +78,10 @@ export function Equipment({
               >
                 <GameIcon id={ITEM_ICONS[item]} size={44} className="sm:!size-9" />
               </motion.span>
-              <span aria-hidden className="text-xs leading-tight font-bold text-white sm:text-sm">
+              <span
+                aria-hidden
+                className="flex flex-1 items-center text-center text-xs leading-tight font-bold text-white sm:flex-none sm:text-sm"
+              >
                 {ITEM_SHORT_USES[item]}
               </span>
             </button>

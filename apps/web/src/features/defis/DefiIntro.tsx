@@ -1,24 +1,19 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { playSound } from '../../shared/lib/sound.ts';
 import { BlinkText } from '../../shared/ui/game/BlinkText.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import type { DefiId } from './rules.ts';
 
-const MODES: Record<
-  DefiId,
-  { readonly title: string; readonly pitch: string; readonly icon: string; readonly glow: string }
-> = {
+const MODES: Record<DefiId, { readonly title: string; readonly icon: string; readonly glow: string }> = {
   chrono: {
     title: 'Contre-la-montre',
-    pitch: 'Le plus de points avant la fin du temps !',
     icon: 'icons-modes-chrono',
     glow: 'var(--af-orange-500)',
   },
   survie: {
     title: 'Survie',
-    pitch: 'Tiens le plus longtemps possible !',
     icon: 'icons-modes-survie',
     glow: 'var(--af-blue-500)',
   },
@@ -55,7 +50,7 @@ export function DefiIntro(p: {
   readonly onStart: () => void;
 }) {
   const reduce = useReducedMotion();
-  const [counting, setCounting] = useState(false);
+  const [starting, setStarting] = useState(false);
   const mode = MODES[p.kind];
   // Sur smartphone, l'écran occupe toute la hauteur : le bouton descend en bas, à portée de pouce.
   return (
@@ -64,15 +59,9 @@ export function DefiIntro(p: {
         aria-labelledby="defi-titre"
         className="cartoon bg-surface relative isolate flex items-center gap-3 overflow-hidden p-4 sm:gap-5 sm:p-5"
       >
-        <motion.span
-          aria-hidden
-          className="shrink-0"
-          style={{ filter: `drop-shadow(0 0 16px ${mode.glow})` }}
-          animate={reduce ? undefined : { y: [0, -6, 0], rotate: [-4, 4, -4] }}
-          transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-        >
+        <span aria-hidden className="shrink-0" style={{ filter: `drop-shadow(0 0 16px ${mode.glow})` }}>
           <GameIcon id={mode.icon} size={96} />
-        </motion.span>
+        </span>
         <div className="flex min-w-0 flex-col gap-1">
           <BlinkText
             as="h2"
@@ -83,7 +72,6 @@ export function DefiIntro(p: {
             {mode.title}
           </BlinkText>
           <p className="font-display text-lg tracking-wide text-[var(--gold)]">{p.subjectName}</p>
-          <p className="text-sm font-bold text-white/90 sm:text-base">{mode.pitch}</p>
         </div>
       </section>
 
@@ -114,14 +102,17 @@ export function DefiIntro(p: {
             aria-hidden
             className="absolute -inset-2 -z-10 rounded-full"
             style={{ background: mode.glow, filter: 'blur(14px)' }}
-            animate={reduce ? { opacity: 0.5 } : { opacity: [0.25, 0.8, 0.25], scale: [0.95, 1.08, 0.95] }}
+            animate={reduce ? { opacity: 0.3 } : { opacity: [0.15, 0.45, 0.15], scale: [0.97, 1.04, 0.97] }}
             transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
           />
           <GameButton
             size="lg"
             icon="icons-navigation-play"
-            onClick={() => (reduce ? p.onStart() : setCounting(true))}
-            disabled={counting}
+            onClick={() => {
+              setStarting(true);
+              p.onStart();
+            }}
+            disabled={starting}
           >
             C’est parti !
           </GameButton>
@@ -129,7 +120,6 @@ export function DefiIntro(p: {
       ) : (
         p.locked
       )}
-      {counting && <Countdown onDone={p.onStart} />}
     </div>
   );
 }
@@ -145,8 +135,8 @@ function Record({ best, reduce }: { readonly best: number; readonly reduce: bool
     >
       <motion.span
         aria-hidden
-        animate={reduce ? undefined : { rotate: [0, -10, 10, 0] }}
-        transition={{ duration: 0.8, repeat: Infinity, repeatDelay: 1.6 }}
+        animate={reduce ? undefined : { rotate: [0, -4, 4, 0] }}
+        transition={{ duration: 1, repeat: Infinity, repeatDelay: 3 }}
       >
         <GameIcon id="rewards-collectibles-record" size={48} />
       </motion.span>
@@ -172,8 +162,8 @@ const GOLD_TEXT = {
   paintOrder: 'stroke fill',
 } as const;
 
-/** 3, 2, 1, GO ! en plein écran, aux couleurs du blason (lettres or, reflet), rapide et nerveux, puis la partie démarre. */
-function Countdown({ onDone }: { readonly onDone: () => void }) {
+/** 3, 2, 1, GO ! en plein écran, aux couleurs du blason (lettres or), rapide et nerveux, puis la partie démarre. */
+export function Countdown({ onDone }: { readonly onDone: () => void }) {
   const [step, setStep] = useState(0);
   const steps = ['3', '2', '1', 'GO !'];
   const done = useRef(onDone);
@@ -190,44 +180,19 @@ function Countdown({ onDone }: { readonly onDone: () => void }) {
       data-testid="compte-a-rebours"
       role="status"
       aria-live="assertive"
-      className="fixed inset-0 z-50 grid place-items-center bg-[#120a2e]/85 backdrop-blur-sm"
+      className="fixed inset-0 z-50 grid place-items-center bg-[#120a2e]/60"
     >
-      <AnimatePresence mode="popLayout">
-        <motion.span
-          key={step}
-          // Coup de poing : arrive de très près, claque en place avec un petit tremblement, s'envole en sortant.
-          initial={{ scale: 3, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1, x: [0, -6, 6, -3, 0], rotate: step === 3 ? [0, -4, 4, 0] : 0 }}
-          exit={{ scale: 1.8, opacity: 0, transition: { duration: 0.12 } }}
-          transition={{
-            scale: { type: 'spring', stiffness: 900, damping: 24 },
-            opacity: { duration: 0.08 },
-            x: { duration: 0.18, delay: 0.08 },
-            rotate: { duration: 0.2, delay: 0.08 },
-          }}
-          className="font-display relative text-[11rem] sm:text-[14rem] leading-none tracking-wide whitespace-nowrap drop-shadow-[0_8px_18px_rgba(0,0,0,0.5)]"
-          style={GOLD_TEXT}
-        >
-          {steps[step]}
-          {/* Reflet qui traverse les lettres, comme sur le blason. */}
-          <motion.span
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{
-              ...GOLD_TEXT,
-              WebkitTextStroke: '0',
-              backgroundImage:
-                'linear-gradient(105deg, transparent 38%, rgba(255,255,255,0.95) 48%, rgba(255,246,200,0.95) 52%, transparent 62%)',
-              backgroundSize: '250% 100%',
-            }}
-            initial={{ backgroundPosition: '120% 0' }}
-            animate={{ backgroundPosition: '-20% 0' }}
-            transition={{ duration: 0.28, delay: 0.06, ease: 'easeOut' }}
-          >
-            {steps[step]}
-          </motion.span>
-        </motion.span>
-      </AnimatePresence>
+      {/* Fluide : on n'anime que la taille et l'opacité (pas de flou, d'ombre ni de reflet recalculés à chaque image). */}
+      <motion.span
+        key={step}
+        initial={{ scale: 1.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.16, ease: [0.2, 0.9, 0.3, 1.25] }}
+        className="font-display text-[11rem] leading-none tracking-wide whitespace-nowrap will-change-transform sm:text-[14rem]"
+        style={GOLD_TEXT}
+      >
+        {steps[step]}
+      </motion.span>
     </div>
   );
 }

@@ -16,6 +16,8 @@ const answer = async (user: ReturnType<typeof renderApp>['user'], digit: string)
 /** « C'est parti ! » puis le compte à rebours 3-2-1 : la partie commence. */
 const go = async (user: ReturnType<typeof renderApp>['user']) => {
   await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+  // Le décompte s'affiche par-dessus l'écran de jeu, puis la partie reprend.
+  await screen.findByTestId('compte-a-rebours');
   await waitFor(() => expect(screen.queryByTestId('compte-a-rebours')).not.toBeInTheDocument(), { timeout: 4000 });
 };
 

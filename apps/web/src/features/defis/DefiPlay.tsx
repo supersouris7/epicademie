@@ -27,7 +27,7 @@ import { useToast } from '../../shared/ui/Toast.tsx';
 import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
 import { DEFI_CHEST_HINT, PRESSURE_S, type DefiId } from './rules.ts';
 import { DefiHud } from './DefiHud.tsx';
-import { DefiIntro } from './DefiIntro.tsx';
+import { Countdown, DefiIntro } from './DefiIntro.tsx';
 import { GameHud } from '../../shared/ui/game/GameHud.tsx';
 import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
 import { ReportButton } from '../../shared/question/ReportButton.tsx';
@@ -61,6 +61,30 @@ function useCountUp(target: number, reduce: boolean | null): number {
   return reduce ? target : shown;
 }
 
+/** Décompte 3-2-1-GO par-dessus l'écran de jeu : le temps reste figé (et la question masquée) jusqu'au GO. */
+function useStartCountdown(d: ReturnType<typeof useDefi>) {
+  const reduce = useReducedMotion();
+  const [counting, setCounting] = useState(false);
+  return {
+    counting,
+    start: () => {
+      if (!reduce) {
+        d.setPaused(true);
+        setCounting(true);
+      }
+      void d.start();
+    },
+    done: () => {
+      setCounting(false);
+      d.setPaused(false);
+    },
+  };
+}
+
+function StartCountdown({ counting, done }: { readonly counting: boolean; readonly done: () => void }) {
+  return counting ? <Countdown onDone={done} /> : null;
+}
+
 /** Battement sonore sur les 10 dernières secondes : de plus en plus rapide (respecte le réglage du son). */
 function useHeartbeat(on: boolean, secondsLeft: number) {
   const period = secondsLeft > 6 ? 1000 : secondsLeft > 3 ? 600 : 350;
@@ -85,6 +109,7 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
     : 'maths';
   const [toast, showToast] = useToast(2500);
   const d = useDefi(profile, kind, subject, showToast);
+  const countdown = useStartCountdown(d);
   const reduce = useReducedMotion();
   const points = useCountUp(d.score.points, reduce);
   const pressure = d.phase === 'playing' && kind === 'chrono' && d.secondsLeft <= PRESSURE_S;
@@ -106,7 +131,7 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
               access={d.access}
             />
           }
-          onStart={() => void d.start()}
+          onStart={countdown.start}
         />
         {toast}
       </PageShell>
@@ -182,6 +207,7 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
           </motion.main>
         )}
       </motion.div>
+      <StartCountdown {...countdown} />
       {toast}
     </div>
   );

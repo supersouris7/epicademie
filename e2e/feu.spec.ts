@@ -88,6 +88,11 @@ async function startDefi(page: Page, defi: 'chrono' | 'survie') {
   // Le décompte 3-2-1-GO passe avant la 1re question : le hasard reste figé jusqu'à son tirage.
   let expected = await drawTables(page, seed, async () => {
     await start.click();
+    // Pas de décompte avec « réduire les animations ».
+    await page
+      .getByTestId('compte-a-rebours')
+      .waitFor({ timeout: 2000 })
+      .catch(() => undefined);
     await page.getByTestId('compte-a-rebours').waitFor({ state: 'detached' });
   });
   return async (right = true) => {
