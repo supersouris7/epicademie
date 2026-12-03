@@ -96,13 +96,13 @@ export function DefiIntro(p: {
       {p.loading ? (
         <p>Chargement…</p>
       ) : p.unlocked ? (
-        <div className="relative isolate mt-auto mb-2 self-center pt-6 sm:mt-8 sm:mb-0 sm:pt-0">
-          {/* Halo qui pulse derrière le bouton (le bouton reste immobile : facile à toucher). */}
+        <div className="relative isolate mt-auto mb-2 self-center sm:mt-8 sm:mb-0">
+          {/* Halo de la couleur du bouton, à sa forme, qui pulse (le bouton reste immobile : facile à toucher). */}
           <motion.span
             aria-hidden
-            className="absolute -inset-2 -z-10 rounded-full"
-            style={{ background: mode.glow, filter: 'blur(14px)' }}
-            animate={reduce ? { opacity: 0.3 } : { opacity: [0.15, 0.45, 0.15], scale: [0.97, 1.04, 0.97] }}
+            className="absolute -inset-1.5 -z-10 rounded-[var(--radius-md)]"
+            style={{ background: 'var(--color-primary)', filter: 'blur(10px)' }}
+            animate={reduce ? { opacity: 0.3 } : { opacity: [0.25, 0.6, 0.25], scale: [0.98, 1.03, 0.98] }}
             transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
           />
           <GameButton
