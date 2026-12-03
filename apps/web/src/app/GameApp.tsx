@@ -76,6 +76,9 @@ const EvaluationResults = lazyScreen(
 );
 const Arena = lazyScreen(async () => (await import('../features/arena/Arena.tsx')).Arena);
 const Duel = lazyScreen(async () => (await import('../features/duel/Duel.tsx')).Duel);
+const DuelSettingsPage = lazyScreen(
+  async () => (await import('../features/duel/DuelSettingsPage.tsx')).DuelSettingsPage,
+);
 const Online = lazyScreen(async () => (await import('../features/realtime/Online.tsx')).Online);
 const Friends = lazyScreen(async () => (await import('../features/realtime/Friends.tsx')).Friends);
 const TvScreen = lazyScreen(async () => (await import('../features/tv/TvScreen.tsx')).TvScreen);
@@ -261,8 +264,13 @@ export function GameApp() {
             <Route path="/jour" element={<WithProfile>{(p) => <Today profile={p} />}</WithProfile>} />
             {/* Ancien onglet « Multi » : les modes multijoueur sont dans l'accueil. */}
             <Route path="/multi" element={<Navigate to="/hub" replace />} />
-            <Route path="/arene" element={<WithProfile>{(p) => <Arena profile={p} />}</WithProfile>} />
-            <Route path="/arene/duel" element={<WithProfile>{(p) => <Duel profile={p} />}</WithProfile>} />
+            {/* Duel 1 contre 1 (le mode « chacun son tour » à plusieurs est retiré, décision client du 03/12). */}
+            <Route path="/arene" element={<WithProfile>{(p) => <Duel profile={p} />}</WithProfile>} />
+            <Route path="/arene/duel" element={<Navigate to="/arene" replace />} />
+            <Route
+              path="/arene/parametres"
+              element={<WithProfile>{(p) => <DuelSettingsPage profile={p} />}</WithProfile>}
+            />
             <Route path="/connectes" element={<WithProfile>{(p) => <Online profile={p} />}</WithProfile>} />
             <Route path="/amis" element={<WithProfile>{(p) => <Friends profile={p} />}</WithProfile>} />
             <Route
