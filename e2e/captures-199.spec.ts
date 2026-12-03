@@ -98,7 +98,8 @@ test('captures : coffres à échelle unique, montée, série et chemins', async 
         hero: null,
       });
       await tab.goto('/hub');
-      await tab.getByRole('button', { name: 'Ouvrir le coffre du jour' }).click();
+      await tab.goto('/jour');
+      await tab.getByTestId('coffre-du-jour').click();
       const chest = tab.getByRole('dialog').getByRole('button', { name: /Ouvrir le coffre/ });
       await chest.waitFor();
       const shown = Date.now() / 1000;

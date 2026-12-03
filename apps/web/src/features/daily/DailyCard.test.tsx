@@ -16,15 +16,20 @@ const line = (region: HTMLElement) => within(region).getByRole('list', { name: /
 const steps = (region: HTMLElement) => within(line(region)).getAllByRole('listitem');
 const missions = (region: HTMLElement) => within(region).getByRole('list', { name: 'Missions' });
 const streakDay = (days: number) => makeDaily('2026-12-12', { streak: makeStreak(days) });
-/** Ce que porte chaque pastille : C coffre pas gagné, A coffre à ouvrir, O coffre ouvert, . pastille grise, ~ pastille atteinte (le feu brûle dedans). */
+/** Pastilles de la barre (plus de coffre dessus) : . grise, ~ atteinte (le feu brûle dedans). */
 const drawn = (region: HTMLElement) =>
   steps(region)
-    .map((step) => {
-      const chest = within(step).queryByTestId('streak-chest');
-      const pill = within(step).queryByTestId('fire-pill');
-      if (chest) return { opened: 'O', ready: 'A', locked: 'C' }[chest.dataset.state ?? 'locked'];
-      return pill?.dataset.reached === 'true' ? '~' : '.';
-    })
+    .map((step) => (within(step).queryByTestId('fire-pill')?.dataset.reached === 'true' ? '~' : '.'))
+    .join(' ');
+/** Coffres de la série sous la barre (4e puis 7e jour) : C cadenas, A à ouvrir, O ouvert. */
+const prizes = (region: HTMLElement) =>
+  [4, 7]
+    .map(
+      (d) =>
+        ({ claimed: 'O', ready: 'A', locked: 'C' })[
+          within(region).getByTestId(`coffre-serie-${d}`).dataset.state ?? ''
+        ],
+    )
     .join(' ');
 
 describe('accueil : carte du jour', () => {
@@ -39,8 +44,11 @@ describe('accueil : carte du jour', () => {
     expect(line(region)).toHaveAccessibleName('Ma série : 0 jour d’affilée');
     expect(steps(region)).toHaveLength(7);
     expect(line(region)).toHaveTextContent(/^$/);
-    expect(region).toHaveTextContent('Ma série0 jour d’affilée');
-    expect(drawn(region)).toBe('. . . C . . C');
+    expect(region).toHaveTextContent('0 jour d’affilée');
+    expect(drawn(region)).toBe('. . . . . . .');
+    // Pas de coffre sur la barre : ils sont sous la ligne « Récompenses », avec un cadenas.
+    expect(within(line(region)).queryByTestId('streak-chest')).toBeNull();
+    expect(prizes(region)).toBe('C C');
     // Plus de trait doré : le feu seul remplit.
     expect(within(region).queryByTestId('fire-fill')).toBeNull();
     expect(within(region).queryByTestId('fire-trail')).toBeNull();
@@ -63,32 +71,34 @@ describe('accueil : carte du jour', () => {
     }
   });
 
-  it('coffre gagné à ouvrir : bouton, un appui l’ouvre (butin montré), puis il reste ouvert', async () => {
+  it('coffre gagné à ouvrir : sous la barre, un appui l’ouvre (butin montré), puis il reste ouvert', async () => {
     localStorage.setItem('epicademie.flamme.11111111-1111-4111-8111-111111111111', '2026-12-12');
     const { user, server } = renderApp('/jour', { daily: makeDaily('2026-12-12', { streak: makeStreak(4, [4]) }) });
     const region = await fire();
-    expect(drawn(region)).toBe('~ ~ ~ A . . C');
-    await user.click(within(region).getByRole('button', { name: 'Ouvrir le coffre' }));
+    expect(drawn(region)).toBe('~ ~ ~ ~ . . .');
+    expect(prizes(region)).toBe('A C');
+    await user.click(within(region).getByTestId('coffre-serie-4'));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: /Ouvrir le coffre/ }));
     expect(await screen.findByText('+35 pièces')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Continuer' }));
     expect(server.calls.filter((c) => c.path.endsWith('/daily/streak/open'))).toHaveLength(1);
-    await waitFor(() => expect(drawn(region)).toBe('~ ~ ~ O . . C'));
-    expect(within(region).queryByRole('button', { name: 'Ouvrir le coffre' })).not.toBeInTheDocument();
+    await waitFor(() => expect(prizes(region)).toBe('O C'));
+    expect(within(region).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it.each([
-    [1, 1, '~ . . C . . C'],
-    [3, 3, '~ ~ ~ C . . C'],
-    [4, 4, '~ ~ ~ O . . C'],
-    [7, 7, '~ ~ ~ O ~ ~ O'],
+    [1, 1, '~ . . . . . .', 'C C'],
+    [3, 3, '~ ~ ~ . . . .', 'C C'],
+    [4, 4, '~ ~ ~ ~ . . .', 'O C'],
+    [7, 7, '~ ~ ~ ~ ~ ~ ~', 'O O'],
     // Nouveau cycle : le 8e jour revient à la première pastille, les deux coffres sont à regagner.
-    [8, 1, '~ . . C . . C'],
-  ])('%i jours d’affilée : feu sur la partie parcourue, coffres à leur place', async (days, burning, expected) => {
+    [8, 1, '~ . . . . . .', 'C C'],
+  ])('%i jours d’affilée : feu sur la partie parcourue, coffres dessous', async (days, burning, expected, chests) => {
     renderApp('/jour', { daily: streakDay(days) });
     const region = await fire();
     expect(drawn(region)).toBe(expected);
+    expect(prizes(region)).toBe(chests);
     expect(within(region).getByTestId('fire-trail')).toHaveAttribute('data-days', String(burning));
     // La flamme n'est plus sur la barre : seul le feu y brûle.
     expect(within(region).queryByTestId('flame')).toBeNull();
@@ -102,22 +112,27 @@ describe('accueil : carte du jour', () => {
 
   it('coffres : image ouverte une fois atteints, fermée avant', async () => {
     renderApp('/jour', { daily: streakDay(5) });
-    const images = within(await fire()).getAllByTestId('streak-chest');
-    expect(images.map((i) => i.getAttribute('src')?.includes('-ouvert'))).toEqual([true, false]);
+    const region = await fire();
+    const images = [4, 7].map((d) => within(region).getByTestId(`coffre-serie-${d}-icon`).querySelector('img'));
+    expect(images.map((i) => i?.getAttribute('src')?.includes('-ouvert'))).toEqual([true, false]);
   });
 
-  it('les coffres sont dits aux lecteurs d’écran, gagnés ou à gagner', async () => {
+  it('pastilles dites aux lecteurs d’écran ; coffres sous la barre, ouvert ou verrouillé', async () => {
     renderApp('/jour', { daily: streakDay(5) });
-    const labels = steps(await fire()).map((s) => s.getAttribute('aria-label'));
-    expect(labels[3]).toBe('4 jours : atteint, coffre d’argent ouvert');
-    expect(labels[6]).toBe('7 jours : pas encore, coffre d’or à gagner');
+    const region = await fire();
+    const labels = steps(region).map((s) => s.getAttribute('aria-label'));
+    expect(labels[3]).toBe('4 jours : atteint');
+    expect(labels[6]).toBe('7 jours : pas encore');
     expect(labels[0]).toBe('1 jour : atteint');
+    expect(within(region).getByTestId('coffre-serie-4')).toHaveTextContent('4e jourOuvert');
+    expect(within(region).getByTestId('coffre-serie-7')).toHaveTextContent(/^7e jour$/);
   });
 
   it('un coffre gagné pas encore ouvert est dit « à ouvrir »', async () => {
     renderApp('/jour', { daily: makeDaily('2026-12-12', { streak: makeStreak(5, [4]) }) });
-    const labels = steps(await fire()).map((s) => s.getAttribute('aria-label'));
-    expect(labels[3]).toBe('4 jours : atteint, coffre d’argent gagné, à ouvrir');
+    const tile = within(await fire()).getByTestId('coffre-serie-4');
+    expect(tile).toHaveAttribute('data-state', 'ready');
+    expect(tile).toHaveTextContent('Touche pour ouvrir');
   });
 
   it('une mission mène au jeu qui la remplit', async () => {
@@ -156,9 +171,10 @@ describe('accueil : carte du jour', () => {
     expect(region).toHaveTextContent('3 sur 3 faites');
     expect(missions(region)).toHaveTextContent('Affronte un boss : fait');
     expect(missions(region)).toHaveTextContent('5 réponses seul du premier coup : fait, 5/5');
-    await user.click(within(region).getByRole('button', { name: 'Ouvrir le coffre du jour' }));
+    expect(within(region).getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'ready');
+    await user.click(within(region).getByTestId('coffre-du-jour'));
     expect(await screen.findByText('Un coffre de bronze !')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Ouvrir le coffre du jour' })).not.toBeInTheDocument();
+    await waitFor(() => expect(within(region).getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'claimed'));
     expect(server.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/daily/chest'))).toHaveLength(1);
   });
 });

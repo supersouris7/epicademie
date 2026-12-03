@@ -139,8 +139,11 @@ function Step({
 export function StreakBar({
   streak: { days, chests },
   onOpen,
+  withChests = true,
 }: {
   readonly streak: Streak;
+  /** Coffres posés sur la barre (écran d'ouverture) ; sans : pastilles seules (onglet Missions, coffres dessous). */
+  readonly withChests?: boolean;
   /** Appui sur un coffre gagné à ouvrir. */
   readonly onOpen?: (days: StreakChestDays) => void;
 }) {
@@ -161,7 +164,7 @@ export function StreakBar({
               key={rank}
               rank={rank}
               position={position}
-              chest={chests.find((c) => c.days === rank)}
+              chest={withChests ? chests.find((c) => c.days === rank) : undefined}
               onOpen={onOpen}
             />
           ))}
