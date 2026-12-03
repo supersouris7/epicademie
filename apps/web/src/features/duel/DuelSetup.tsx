@@ -27,7 +27,7 @@ export function DuelSetup({ profile }: { readonly profile: Profile }) {
   const target = others.find((p) => p.id === targetId) ?? null;
   const { data: states = [] } = useSkills(profile.id);
   const subjects = duelSubjects(states, profile.grade);
-  const [settings] = useDuelSettings(profile.id);
+  const [settings] = useDuelSettings(profile);
   const active = activeSubjects(subjects, settings);
   const challenge = useDuel((s) => s.challenge);
   const cooling = useCooling(useDuel((s) => s.challengedAt));

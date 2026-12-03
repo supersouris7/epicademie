@@ -3,7 +3,8 @@ import { useLocation, useNavigate } from 'react-router';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { useSkills } from '../../shared/api/queries.ts';
 import { PlayerPortrait, useInGame, useRealtime } from '../realtime/index.ts';
-import { activeSubjects, duelSubjects, readDuelSettings } from './duelSettings.ts';
+import { activeSubjects, duelSubjects, settingsOf } from './duelSettings.ts';
+import { useProfile } from '../profiles/index.ts';
 import { useDuel } from './store.ts';
 
 /** Adresse de l'écran du Duel. */
@@ -52,10 +53,11 @@ function Banner({
   readonly onAnswer: (accept: boolean, subjects: readonly SubjectId[]) => void;
 }) {
   const { data: cached = [], refetch } = useSkills(profileId);
-  // Notions et réglages relus à la réponse : ils ont pu changer depuis l'ouverture de l'application.
+  const profile = useProfile(profileId);
+  // Notions et réglages relus à la réponse : ils ont pu changer depuis l'ouverture de l'application (autre appareil).
   const mine = async () => {
-    const states = (await refetch()).data ?? cached;
-    return activeSubjects(duelSubjects(states, null), readDuelSettings(profileId));
+    const [states, me] = await Promise.all([refetch(), profile.refetch()]);
+    return activeSubjects(duelSubjects(states.data ?? cached, null), settingsOf(me.data ?? { duelSubjects: null }));
   };
   return (
     <div className="pointer-events-none fixed inset-x-0 top-2 z-[61] mx-auto flex max-w-md flex-col px-3">

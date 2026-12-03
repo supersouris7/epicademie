@@ -22,7 +22,7 @@ export function DuelSettingsPage({ profile }: { readonly profile: Profile }) {
   const navigate = useNavigate();
   const { data: states = [] } = useSkills(profile.id);
   const subjects = duelSubjects(states, profile.grade);
-  const [settings, save] = useDuelSettings(profile.id);
+  const [settings, save] = useDuelSettings(profile);
   const active = new Set(activeSubjects(subjects, settings));
   const trained = trainedSubjects(subjects);
   const set = (ids: Iterable<SubjectId>) => save({ ...settings, subjects: [...ids] });

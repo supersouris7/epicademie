@@ -99,7 +99,6 @@ const bronze = (subject: SubjectId): SkillProgress[] =>
       maintained: 0,
       best: 3,
     }));
-const SETTINGS_KEY = `epicademie.duel-matieres.${me.id}`;
 
 async function open(options: Parameters<typeof renderApp>[1] = {}) {
   const app = renderApp('/arene', { skills: bronze('maths'), ...options });
@@ -107,10 +106,7 @@ async function open(options: Parameters<typeof renderApp>[1] = {}) {
   return app;
 }
 
-afterEach(() => {
-  vi.useRealTimers();
-  localStorage.clear();
-});
+afterEach(() => vi.useRealTimers());
 
 describe('duel : préparation', () => {
   it('on y accède depuis les Duels', async () => {
@@ -121,8 +117,10 @@ describe('duel : préparation', () => {
   });
 
   it('défier un joueur : mes matières actives (cochées et entraînées) partent avec le défi', async () => {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ subjects: ['maths', 'histoire'], mode: 'simultane' }));
-    const { user } = await open({ skills: [...bronze('maths'), ...bronze('sciences')] });
+    const { user } = await open({
+      skills: [...bronze('maths'), ...bronze('sciences')],
+      profiles: [{ ...me, duelSubjects: ['maths', 'histoire'] }],
+    });
     serverSays('presence', [tom, { ...tom, id: 'zoe', name: 'Zoé', busy: true }]);
     expect(screen.getByRole('button', { name: 'Choisis un adversaire' })).toBeDisabled();
     expect(screen.getByRole('button', { name: /Zoé/ })).toBeDisabled();
@@ -184,8 +182,10 @@ describe('duel : invitation', () => {
   const invite = { duelId: 'd1', from: { id: tom.id, name: 'Tom', hero: tom.hero } };
 
   it('reçue sur n’importe quel écran : accepter envoie mes matières actives, sans rien savoir de celles de Tom', async () => {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ subjects: ['sciences'], mode: 'simultane' }));
-    const { user } = renderApp('/hub', { skills: [...bronze('maths'), ...bronze('sciences')] });
+    const { user } = renderApp('/hub', {
+      skills: [...bronze('maths'), ...bronze('sciences')],
+      profiles: [{ ...me, duelSubjects: ['sciences'] }],
+    });
     await screen.findByRole('button', { name: /Duels/ });
     serverSays('duel:invite', invite);
     expect(screen.getByRole('alert')).toHaveTextContent('te propose un duel en direct');

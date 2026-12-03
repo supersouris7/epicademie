@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { chaptersOf, type Chapter } from '@epicademie/content';
 import { medal, type SkillState } from '@epicademie/engine';
-import { SUBJECTS, type Grade, type SubjectId } from '@epicademie/shared';
+import { SUBJECTS, type Grade, type Profile, type SubjectId } from '@epicademie/shared';
+import { useUpdateProfile } from '../profiles/index.ts';
 
 /**
  * Paramètres du Duel : les matières que le joueur accepte en duel (décision client du 03/12). Tous les chapitres
@@ -57,28 +58,19 @@ export function activeSubjects(subjects: readonly DuelSubject[], settings: DuelS
 /** Nombre de chapitres entraînés d'une matière. */
 export const trainedCount = (subject: DuelSubject) => subject.chapters.filter((c) => c.trained).length;
 
-// Démo : réglages gardés sur l'appareil. Version finale : enregistrés sur le serveur avec le profil.
-const key = (profileId: string) => `epicademie.duel-matieres.${profileId}`;
+/** Réglages du joueur, enregistrés avec son profil (ils le suivent sur tous ses appareils). */
+export const settingsOf = (profile: Pick<Profile, 'duelSubjects'>): DuelSettings => ({
+  ...DEFAULT,
+  subjects: profile.duelSubjects ?? null,
+});
 
-/** Réglages enregistrés sur cet appareil (lus à la demande, hors composant). */
-export function readDuelSettings(profileId: string): DuelSettings {
-  try {
-    const raw = localStorage.getItem(key(profileId));
-    return raw ? { ...DEFAULT, ...(JSON.parse(raw) as Partial<DuelSettings>) } : DEFAULT;
-  } catch {
-    return DEFAULT;
-  }
-}
-
-export function useDuelSettings(profileId: string) {
-  const [settings, setState] = useState(() => readDuelSettings(profileId));
+/** Réglages du Duel : affichés tout de suite, enregistrés sur le serveur avec le profil. */
+export function useDuelSettings(profile: Profile) {
+  const update = useUpdateProfile(profile.id);
+  const [settings, setState] = useState(() => settingsOf(profile));
   const save = (next: DuelSettings) => {
     setState(next);
-    try {
-      localStorage.setItem(key(profileId), JSON.stringify(next));
-    } catch {
-      // Stockage indisponible : le réglage vaut pour cette visite.
-    }
+    update.mutate({ duelSubjects: next.subjects ? [...next.subjects] : null });
   };
   return [settings, save] as const;
 }

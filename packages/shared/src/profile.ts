@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { GRADES } from './grades.ts';
+import { SUBJECT_IDS } from './subjects.ts';
 
 /**
  * Avatar de profil : un des 25 portraits dessinés (planche fournie le 21/11/2026), numérotés
@@ -64,6 +65,8 @@ export const ProfileSchema = z.object({
   diamonds: z.number().int().nonnegative(),
   soundOn: z.boolean(),
   musicOn: z.boolean(),
+  /** Matières cochées pour le Duel ; null : toutes les matières entraînées. */
+  duelSubjects: z.array(z.enum(SUBJECT_IDS)).nullable().optional(),
   createdAt: z.string(),
   /** Palier du meilleur titre de classe gagné (contour de l'avatar) ; absent sans titre. */
   classTier: ClassTierSchema.optional(),
@@ -90,6 +93,7 @@ export const ProfileUpdateSchema = z
     hero: PlayableHeroSchema,
     soundOn: z.boolean(),
     musicOn: z.boolean(),
+    duelSubjects: z.array(z.enum(SUBJECT_IDS)).max(SUBJECT_IDS.length).nullable(),
   })
   .partial();
 export type ProfileUpdate = z.infer<typeof ProfileUpdateSchema>;
