@@ -47,4 +47,8 @@ test('captures : encadré équipement', async ({ page }, info) => {
   await page.waitForTimeout(900);
   await box.screenshot({ path: `${dir}/${info.project.name}-3-plein.png` });
   await page.screenshot({ path: `${dir}/${info.project.name}-4-page.png`, fullPage: true });
+  // Petit téléphone (320 px) : l'effet passe sur 2 ou 3 lignes sans déborder.
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.waitForTimeout(400);
+  await box.screenshot({ path: `${dir}/${info.project.name}-5-etroit.png` });
 });
