@@ -13,6 +13,12 @@ const answer = async (user: ReturnType<typeof renderApp>['user'], digit: string)
   await user.click(screen.getByRole('button', { name: 'OK' }));
 };
 
+/** « C'est parti ! » puis le compte à rebours 3-2-1 : la partie commence. */
+const go = async (user: ReturnType<typeof renderApp>['user']) => {
+  await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+  await waitFor(() => expect(screen.queryByTestId('compte-a-rebours')).not.toBeInTheDocument(), { timeout: 4000 });
+};
+
 /** Sortie d'un défi : Pause, « Quitter le défi », puis confirmation. */
 const quit = async (user: ReturnType<typeof renderApp>['user']) => {
   await user.click(await screen.findByRole('button', { name: 'Pause' }));
@@ -31,8 +37,8 @@ describe('défis', () => {
 
   it('Contre-la-montre : règles, chronomètre, arrêt et résultats', async () => {
     const { user } = renderApp('/partie/defi/chrono/maths', GOLD);
-    expect(await screen.findByText(/60 secondes, et chaque bonne réponse te rend du temps/)).toBeInTheDocument();
-    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    expect(await screen.findByRole('list', { name: 'Règles' })).toHaveTextContent(/60 s.*au départ/);
+    await go(user);
     expect(await screen.findByRole('timer')).toHaveTextContent(/⏱ (60|59) s/);
     expect(screen.getByRole('progressbar', { name: 'Temps restant' })).toBeInTheDocument();
     expect(screen.getByLabelText('0 points')).toBeInTheDocument();
@@ -48,7 +54,7 @@ describe('défis', () => {
     const start = Math.round(performance.now());
     const clock = vi.spyOn(performance, 'now').mockReturnValue(start);
     const { user } = renderApp('/partie/defi/chrono/maths', GOLD);
-    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await go(user);
     await user.click(screen.getByRole('button', { name: 'Pause' }));
     expect(screen.getByRole('main', { hidden: true }).parentElement).toHaveClass('invisible');
     // 100 s de pause : plus que la durée du défi, qui ne se termine pas.
@@ -63,7 +69,7 @@ describe('défis', () => {
 
   it('Signalement pendant un défi : le temps est figé le temps de la saisie', async () => {
     const { user } = renderApp('/partie/defi/chrono/maths', GOLD);
-    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await go(user);
     await user.click(screen.getByRole('button', { name: 'Signaler cette question' }));
     expect(screen.getByRole('main', { hidden: true }).parentElement).toHaveClass('invisible');
     await user.click(screen.getByRole('button', { name: 'Annuler' }));
@@ -72,7 +78,7 @@ describe('défis', () => {
 
   it('Survie : trois cœurs au départ', async () => {
     const { user } = renderApp('/partie/defi/survie/maths', GOLD);
-    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await go(user);
     expect(await screen.findByRole('img', { name: '3 cœurs sur 3' })).toBeInTheDocument();
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
   });
@@ -81,14 +87,14 @@ describe('défis', () => {
     const { user } = renderApp('/hub', GOLD);
     await user.click(await screen.findByRole('button', { name: /Survie/ }));
     await user.click(await screen.findByRole('button', { name: 'Maths' }));
-    expect(await screen.findByText(/Tu perds un cœur et la série repart/)).toBeInTheDocument();
+    expect(await screen.findByRole('list', { name: 'Règles' })).toHaveTextContent(/3 cœurs.*un de moins si c’est faux/);
   });
 
   it('bonne réponse : « CRITIQUE ! » ; flamme à partir de 2 d’affilée, éteinte par une erreur', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const play = vi.spyOn(sound, 'playSound');
     const { user } = renderApp('/partie/defi/survie/maths', GOLD);
-    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await go(user);
     await answer(user, '6');
     expect(await screen.findByRole('status')).toHaveTextContent(/CRITIQUE ! \+\d+/);
     expect(screen.queryByText(/COMBO/)).not.toBeInTheDocument();
@@ -110,7 +116,7 @@ describe('défis', () => {
     const start = Math.round(performance.now());
     const clock = vi.spyOn(performance, 'now').mockReturnValue(start);
     const { user } = renderApp('/partie/defi/survie/maths', GOLD);
-    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await go(user);
     clock.mockReturnValue(start + 60_000);
     await answer(user, '6');
     expect(await screen.findByRole('status')).toHaveTextContent(/^Juste ! \+\d+$/);
@@ -119,14 +125,14 @@ describe('défis', () => {
 
   it('règles : la série COMBO et le multiplicateur de points sont expliqués séparément', async () => {
     renderApp('/partie/defi/chrono/maths', GOLD);
-    expect(await screen.findByText('🔥 COMBO : tes bonnes réponses d’affilée.')).toBeInTheDocument();
-    expect(screen.getByText('Points ×m : +1 toutes les 3 d’affilée, jusqu’à ×5.')).toBeInTheDocument();
+    expect(await screen.findByText('COMBO : réponses justes d’affilée')).toBeInTheDocument();
+    expect(screen.getByText('Points ×m : +1 toutes les 3 d’affilée, jusqu’à ×5')).toBeInTheDocument();
   });
 
   it('Questions à revoir : question, réponse donnée, bonne réponse et explication', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const { user } = renderApp('/partie/defi/survie/maths', GOLD);
-    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await go(user);
     expect(await screen.findByText('Calcule 3 × 2.')).toBeInTheDocument();
     await answer(user, '5');
     expect(await screen.findByRole('status')).toHaveTextContent('Pas encore ! −1 cœur, la série repart');
@@ -142,7 +148,7 @@ describe('défis', () => {
   it('Survie, dernière vie : le portrait pulse en rouge, sans symbole sur la barre', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const { user, container } = renderApp('/partie/defi/survie/maths', GOLD);
-    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await go(user);
     for (const hearts of [2, 1]) {
       expect(container.querySelector('[data-danger-halo]')).toBeNull();
       if (hearts === 1) {
@@ -163,7 +169,7 @@ describe('défis', () => {
     const play = vi.spyOn(sound, 'playSound');
     const enable = vi.spyOn(sound, 'setSoundEnabled');
     const { user } = renderApp('/partie/defi/survie/maths', { ...GOLD, profiles: [makeProfile({ soundOn })] });
-    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await go(user);
     await answer(user, '5');
     expect(play).toHaveBeenCalledWith('hurt');
     expect(enable).toHaveBeenLastCalledWith(soundOn);
@@ -185,8 +191,8 @@ describe('défis', () => {
       ...GOLD,
       defiRecords: [{ mode: 'survie', subject: 'maths', grade: '5e', points: 40 }],
     });
-    expect(await screen.findByText('Record à battre : 90 points.')).toBeInTheDocument();
-    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    expect(await screen.findByText('90 points')).toBeInTheDocument();
+    await go(user);
     expect(await screen.findByRole('img', { name: '3 cœurs sur 3' })).toBeInTheDocument();
     expect(server.calls.find((c) => c.method === 'POST' && c.path.endsWith('/sessions'))?.body).toMatchObject({
       localBest: 90,
@@ -196,7 +202,7 @@ describe('défis', () => {
 
   it('fin de défi sans nouveau record : pas de coffre, un mot encourageant', async () => {
     const { user } = renderApp('/partie/defi/survie/maths', GOLD);
-    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await go(user);
     await quit(user);
     expect(await screen.findByText(/Un coffre t’attend quand tu bats ton record/)).toBeInTheDocument();
   });
@@ -221,7 +227,7 @@ describe('défis', () => {
           chests: [chest('commun', 25), chest('legendaire', 40)],
         })),
     });
-    await user.click(await screen.findByRole('button', { name: /C’est parti/ }));
+    await go(user);
     await quit(user);
     expect(await screen.findByText(/\+60 XP · \+71/)).toBeInTheDocument();
     expect(screen.getByRole('dialog', { name: 'Un coffre de bronze !' })).toBeInTheDocument();

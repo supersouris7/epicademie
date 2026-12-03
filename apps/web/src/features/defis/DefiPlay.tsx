@@ -23,12 +23,11 @@ import { dockSize, statementSize } from '../../shared/question/tools.ts';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
-import { Questy } from '../../shared/ui/mascot/Questy.tsx';
-import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
 import { DEFI_CHEST_HINT, PRESSURE_S, type DefiId } from './rules.ts';
 import { DefiHud } from './DefiHud.tsx';
+import { DefiIntro } from './DefiIntro.tsx';
 import { GameHud } from '../../shared/ui/game/GameHud.tsx';
 import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
 import { ReportButton } from '../../shared/question/ReportButton.tsx';
@@ -38,26 +37,6 @@ import { lockLabel, lockMessage, trainingPath } from './lockText.ts';
 import { RecapScreen } from '../training/index.ts';
 
 const TITLES: Record<DefiId, string> = { chrono: 'Contre-la-montre', survie: 'Survie' };
-/** Ce que veulent dire la flamme, le multiplicateur et le critique : une idée par ligne. */
-const SCORING = [
-  'Plus c’est difficile et plus tu réponds vite, plus tu marques.',
-  '🔥 COMBO : tes bonnes réponses d’affilée.',
-  'Points ×m : +1 toutes les 3 d’affilée, jusqu’à ×5.',
-  'Juste et rapide : CRITIQUE !',
-];
-const RULES: Record<DefiId, readonly string[]> = {
-  chrono: [
-    '60 secondes, et chaque bonne réponse te rend du temps (jusqu’à +10 s).',
-    'Pas encore la bonne réponse ? −5 s et la série repart.',
-    ...SCORING,
-  ],
-  survie: [
-    '3 cœurs. Pas encore la bonne réponse ? Tu perds un cœur et la série repart.',
-    'Ça devient plus dur toutes les 5 bonnes réponses.',
-    ...SCORING,
-  ],
-};
-
 const countPoints = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`;
 
 /** Nombre qui défile jusqu'à sa nouvelle valeur (immédiat avec « réduire les animations »). */
@@ -113,14 +92,20 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
 
   if (d.phase === 'intro') {
     return (
-      <PageShell title={TITLES[kind]} back={`/jouer/${kind}`}>
-        <Intro
+      <PageShell title={TITLES[kind]} hideTitle back={`/jouer/${kind}`}>
+        <DefiIntro
           kind={kind}
-          subject={subject}
           subjectName={subjectLabel(subject, playedGrade(profile.grade))}
           best={d.best}
-          access={d.access}
+          unlocked={d.access.unlocked}
           loading={d.loading}
+          locked={
+            <Locked
+              subject={subject}
+              subjectName={subjectLabel(subject, playedGrade(profile.grade))}
+              access={d.access}
+            />
+          }
           onStart={() => void d.start()}
         />
         {toast}
@@ -306,45 +291,6 @@ function FlashOverlay({ flash, reduce }: { readonly flash: Feedback | null; read
         />
       )}
     </AnimatePresence>
-  );
-}
-
-function Intro(p: {
-  readonly kind: DefiId;
-  readonly subject: SubjectId;
-  readonly subjectName: string;
-  readonly best: number;
-  readonly access: DefiAccess;
-  readonly loading: boolean;
-  readonly onStart: () => void;
-}) {
-  return (
-    <>
-      <div className="flex items-center gap-3">
-        <Questy mood={p.kind === 'chrono' ? 'wow' : 'cool'} size={80} />
-        <SpeechBubble>
-          <ul className="flex list-none flex-col gap-1.5 text-base leading-snug sm:text-xl">
-            {RULES[p.kind].map((rule) => (
-              <li key={rule}>{rule}</li>
-            ))}
-          </ul>
-        </SpeechBubble>
-      </div>
-      {p.best > 0 && (
-        <p className="cartoon font-display self-center bg-[var(--gold)] px-4 py-2 text-center text-2xl tracking-wide text-[#2a1650]">
-          Record à battre : {countPoints(p.best)}.
-        </p>
-      )}
-      {p.loading ? (
-        <p>Chargement…</p>
-      ) : p.access.unlocked ? (
-        <GameButton size="lg" icon="icons-navigation-play" onClick={p.onStart} className="self-center">
-          C’est parti !
-        </GameButton>
-      ) : (
-        <Locked subject={p.subject} subjectName={p.subjectName} access={p.access} />
-      )}
-    </>
   );
 }
 
