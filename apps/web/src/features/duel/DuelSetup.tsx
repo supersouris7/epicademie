@@ -35,6 +35,7 @@ export function DuelSetup({ profile }: { readonly profile: Profile }) {
     <PageShell title="Duel" back="/hub">
       <div className="flex min-h-[calc(100dvh-9rem)] flex-col gap-4 sm:min-h-0">
         <DuelStatus />
+        <SettingsSummary subjects={subjects} active={active} onEdit={() => void navigate('/arene/parametres')} />
         <section className="flex flex-col gap-2">
           <h2 className="font-display text-2xl tracking-wide">Qui défies-tu ?</h2>
           {others.length === 0 && (
@@ -49,7 +50,6 @@ export function DuelSetup({ profile }: { readonly profile: Profile }) {
             Mes amis
           </GameButton>
         </section>
-        <SettingsSummary subjects={subjects} active={active} onEdit={() => void navigate('/arene/parametres')} />
         {active.length === 0 && (
           <div className="flex flex-col items-center gap-2 text-center">
             <p className="font-bold">
