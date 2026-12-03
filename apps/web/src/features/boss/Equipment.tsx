@@ -52,7 +52,7 @@ export function Equipment({
                 key={`vide-${i}`}
                 role="img"
                 aria-label="Emplacement vide"
-                className="grid min-h-28 place-items-center rounded-2xl sm:h-16 sm:min-h-0 bg-black/40 shadow-[inset_0_4px_10px_rgba(0,0,0,0.6)]"
+                className="grid h-32 place-items-center rounded-2xl sm:h-16 bg-black/40 shadow-[inset_0_4px_10px_rgba(0,0,0,0.6)]"
               >
                 <span aria-hidden className="font-display text-3xl text-white/25">
                   +
@@ -67,7 +67,7 @@ export function Equipment({
               disabled={busy}
               onClick={() => onEquip(equipped.filter((_, k) => k !== i))}
               aria-label={`${ITEM_INFO[item].name} équipé : toucher pour le remettre dans l’inventaire`}
-              className="cartoon cartoon-press gloss flex min-h-28 flex-col items-center justify-start gap-0.5 px-1 pt-2 pb-2 sm:h-16 sm:min-h-0 sm:flex-row sm:justify-center sm:gap-2 sm:p-1"
+              className="cartoon cartoon-press gloss flex h-32 flex-col items-center justify-start gap-0.5 overflow-hidden px-1 pt-2 pb-2 sm:h-16 sm:flex-row sm:justify-center sm:gap-2 sm:p-1"
               style={{ backgroundColor: ITEM_COLORS[item], boxShadow: `0 0 18px ${ITEM_COLORS[item]}` }}
             >
               <motion.span
