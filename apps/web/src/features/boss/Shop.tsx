@@ -6,7 +6,7 @@ import { buyItem, bossesKey, useBosses } from './api.ts';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
-import { ITEM_ICONS } from '../../design/items.ts';
+import { ITEM_COLORS, ITEM_ICONS } from '../../design/items.ts';
 
 /** Boutique simple : consommables contre pièces, diamants rares achetés séparément. */
 export function Shop({ profile }: { readonly profile: Profile }) {
@@ -40,7 +40,7 @@ export function Shop({ profile }: { readonly profile: Profile }) {
               use={USES[item]}
               stock={overview?.inventory[item] ?? 0}
               max={MAX_ITEM_STOCK}
-              color={COLORS[item]}
+              color={ITEM_COLORS[item]}
               price={price}
               disabled={profile.coins < price || (overview?.inventory[item] ?? 0) >= MAX_ITEM_STOCK}
               label={`Acheter ${ITEM_INFO[item].name} pour ${price} pièces`}
@@ -64,13 +64,6 @@ export function Shop({ profile }: { readonly profile: Profile }) {
     </PageShell>
   );
 }
-
-/** Couleur de la carte de chaque objet (celle de l'objet). */
-const COLORS: Record<(typeof ITEMS)[number], string> = {
-  bouclier: 'var(--af-blue-500)',
-  soin: 'var(--af-red-500)',
-  indice: 'var(--af-orange-500)',
-};
 
 /** À quoi sert chaque objet, en une phrase courte d'enfant (toujours visible, téléphone compris). */
 const USES: Record<(typeof ITEMS)[number], string> = {

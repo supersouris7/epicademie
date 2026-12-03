@@ -5,9 +5,7 @@ import { Navigate, NavigationType, useLocation, useNavigate, useNavigationType, 
 import { chaptersOf, type Chapter } from '@epicademie/content';
 import {
   BOSS_MEDAL_LABELS,
-  ITEM_INFO,
   ITEMS,
-  MAX_ITEMS_PER_BATTLE,
   SUBJECTS,
   subjectLabel,
   type ItemId,
@@ -16,7 +14,6 @@ import {
   type SubjectId,
 } from '@epicademie/shared';
 import { bossesKey, equipItems, useBosses } from './api.ts';
-import { BlinkText } from '../../shared/ui/game/BlinkText.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { PathList, PathPlayButton, PathStep, RewardsHeading, RewardStep } from '../../shared/ui/Path.tsx';
@@ -26,6 +23,7 @@ import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { LockBadge } from '../../shared/ui/game/LockBadge.tsx';
 import { PremiumLock } from '../../shared/ui/game/PremiumLock.tsx';
+import { Equipment } from './Equipment.tsx';
 import { useChapterAccess } from '../parent/index.ts';
 
 /** Chapitre réservé à l'abonnement familial. */
@@ -33,18 +31,16 @@ const LOCKED = 'Ce chapitre fait partie de l’abonnement familial : demande à 
 import { mustFlip } from '../../design/orientation.ts';
 import { RELICS } from '../../design/relics.ts';
 import { BOSS_MEDAL_ICONS, bossHeadId, bossOfSubject } from '../../design/bosses.ts';
-import { assetSrc, characterSrc } from '../../design/assets.ts';
+import { characterSrc } from '../../design/assets.ts';
 import { BossCloseUp } from '../../shared/battle/BattleScenes.tsx';
 import { subjectTaunt } from '../../shared/lib/battleLines.ts';
 
-import { ITEM_ICONS } from '../../design/items.ts';
 import { ApiError } from '../../shared/api/client.ts';
 import { useGradeChoice } from '../../shared/lib/grades.ts';
 import { relicProgressOf, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 
 /** Combat de boss : un boss par chapitre, tous ouverts d'emblée ; l'équipement se gagne à l'entraînement. */
 export function BossChapters({ profile }: { readonly profile: Profile }) {
-  const equipBg = assetSrc('environments-equipement-fond');
   const { subject = '' } = useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -105,75 +101,7 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
       back="/jouer/boss"
       actions={<GradeStepper grades={grades} value={grade} own={own} onChange={setGrade} />}
     >
-      {/* Équipement : les 3 emplacements ; dessous, l'inventaire (ce qui n'est pas équipé), sur une ligne. */}
-      <section
-        aria-labelledby="equipement"
-        className="cartoon bg-surface-2 relative isolate flex flex-col gap-3 overflow-hidden p-3"
-      >
-        {equipBg && (
-          <>
-            <img
-              src={equipBg}
-              alt=""
-              aria-hidden
-              className="absolute inset-0 -z-10 h-full w-full object-cover object-center"
-            />
-            {/* Voile léger : textes et emplacements restent lisibles. */}
-            <div aria-hidden className="absolute inset-0 -z-10 bg-[#1b0a3d]/45" />
-          </>
-        )}
-        <BlinkText as="h2" id="equipement" delay={0} className="font-display text-toon text-xl tracking-wide">
-          Équipe-toi pour ce combat
-        </BlinkText>
-        <div className="flex items-center gap-3">
-          <div className="flex gap-2" aria-label="Objets équipés">
-            {Array.from({ length: MAX_ITEMS_PER_BATTLE }, (_, i) => {
-              const item = equipped[i];
-              return item ? (
-                <button
-                  key={`${item}-${i}`}
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void equip(equipped.filter((_, k) => k !== i))}
-                  aria-label={`${ITEM_INFO[item].name} équipé : toucher pour le remettre dans l’inventaire`}
-                  className="cartoon cartoon-press bg-surface-2 flex h-16 w-16 items-center justify-center"
-                >
-                  <GameIcon id={ITEM_ICONS[item]} size={44} />
-                </button>
-              ) : (
-                <span
-                  key={`vide-${i}`}
-                  role="img"
-                  aria-label="Emplacement vide"
-                  className="h-16 w-16 rounded-2xl border-[3px] border-dashed border-white/70"
-                />
-              );
-            })}
-          </div>
-        </div>
-        <span className="font-bold text-white">Inventaire</span>
-        <div className="flex flex-wrap items-center gap-2" aria-label="Inventaire">
-          {ITEMS.map((item) => {
-            const left = reserve[item];
-            const full = equipped.length >= MAX_ITEMS_PER_BATTLE;
-            return (
-              <button
-                key={item}
-                type="button"
-                disabled={busy || left <= 0 || full}
-                onClick={() => void equip([...equipped, item])}
-                title={`${ITEM_INFO[item].effect}. ${ITEM_INFO[item].earn}.`}
-                aria-label={`${ITEM_INFO[item].name} × ${left} dans l’inventaire${left > 0 && !full ? ' : toucher pour l’équiper' : ''}`}
-                className="cartoon cartoon-press bg-surface-2 font-display flex shrink-0 items-center gap-1 rounded-full py-0.5 pr-3 pl-1 text-lg leading-none whitespace-nowrap disabled:opacity-50"
-              >
-                {/* « ×2 » collé, jamais coupé sur deux lignes (le bouton reste compact). */}
-                <GameIcon id={ITEM_ICONS[item]} size={30} />
-                <span>×{left}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      <Equipment equipped={equipped} reserve={reserve} busy={busy} onEquip={(items) => void equip(items)} />
 
       {/* Chemin des chapitres, chacun avec son boss ; au bout, la relique de la matière. */}
       <PathList wide label="Chemin des boss">
