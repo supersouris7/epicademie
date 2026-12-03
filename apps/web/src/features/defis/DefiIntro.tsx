@@ -57,8 +57,9 @@ export function DefiIntro(p: {
   const reduce = useReducedMotion();
   const [counting, setCounting] = useState(false);
   const mode = MODES[p.kind];
+  // Sur smartphone, l'écran occupe toute la hauteur : le bouton descend en bas, à portée de pouce.
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-h-[calc(100dvh-9rem)] flex-col gap-4 sm:min-h-0">
       <section
         aria-labelledby="defi-titre"
         className="cartoon bg-surface relative isolate flex items-center gap-3 overflow-hidden p-4 sm:gap-5 sm:p-5"
@@ -107,7 +108,7 @@ export function DefiIntro(p: {
       {p.loading ? (
         <p>Chargement…</p>
       ) : p.unlocked ? (
-        <div className="relative isolate mt-6 self-center sm:mt-8">
+        <div className="relative isolate mt-auto mb-2 self-center pt-6 sm:mt-8 sm:mb-0 sm:pt-0">
           {/* Halo qui pulse derrière le bouton (le bouton reste immobile : facile à toucher). */}
           <motion.span
             aria-hidden
