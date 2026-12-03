@@ -107,7 +107,7 @@ export function DefiIntro(p: {
       {p.loading ? (
         <p>Chargement…</p>
       ) : p.unlocked ? (
-        <div className="relative isolate self-center">
+        <div className="relative isolate mt-6 self-center sm:mt-8">
           {/* Halo qui pulse derrière le bouton (le bouton reste immobile : facile à toucher). */}
           <motion.span
             aria-hidden
@@ -171,7 +171,7 @@ const GOLD_TEXT = {
   paintOrder: 'stroke fill',
 } as const;
 
-/** 3, 2, 1, GO ! en plein écran, aux couleurs du blason (or, lueur or et violet, reflet), puis la partie démarre. */
+/** 3, 2, 1, GO ! en plein écran, aux couleurs du blason (lettres or, reflet), rapide et nerveux, puis la partie démarre. */
 function Countdown({ onDone }: { readonly onDone: () => void }) {
   const [step, setStep] = useState(0);
   const steps = ['3', '2', '1', 'GO !'];
@@ -181,7 +181,7 @@ function Countdown({ onDone }: { readonly onDone: () => void }) {
   }, [onDone]);
   useEffect(() => {
     playSound(step < 3 ? 'click' : 'correct', 0.6);
-    const t = window.setTimeout(() => (step < 3 ? setStep(step + 1) : done.current()), step < 3 ? 600 : 500);
+    const t = window.setTimeout(() => (step < 3 ? setStep(step + 1) : done.current()), step < 3 ? 420 : 380);
     return () => window.clearTimeout(t);
   }, [step]);
   return (
@@ -191,22 +191,19 @@ function Countdown({ onDone }: { readonly onDone: () => void }) {
       aria-live="assertive"
       className="fixed inset-0 z-50 grid place-items-center bg-[#120a2e]/85 backdrop-blur-sm"
     >
-      <motion.span
-        aria-hidden
-        className="absolute h-[70vmin] w-[70vmin] rounded-full"
-        style={{
-          background: 'radial-gradient(circle, rgba(255,210,63,0.55) 0%, rgba(124,77,255,0.45) 45%, transparent 72%)',
-        }}
-        animate={{ opacity: [0.55, 1, 0.55], scale: [0.95, 1.1, 0.95] }}
-        transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
-      />
       <AnimatePresence mode="popLayout">
         <motion.span
           key={step}
-          initial={{ scale: 2.4, opacity: 0, rotate: -8 }}
-          animate={{ scale: 1, opacity: 1, rotate: 0 }}
-          exit={{ scale: 0.4, opacity: 0 }}
-          transition={{ type: 'spring', stiffness: 380, damping: 18 }}
+          // Coup de poing : arrive de très près, claque en place avec un petit tremblement, s'envole en sortant.
+          initial={{ scale: 3, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1, x: [0, -6, 6, -3, 0], rotate: step === 3 ? [0, -4, 4, 0] : 0 }}
+          exit={{ scale: 1.8, opacity: 0, transition: { duration: 0.12 } }}
+          transition={{
+            scale: { type: 'spring', stiffness: 900, damping: 24 },
+            opacity: { duration: 0.08 },
+            x: { duration: 0.18, delay: 0.08 },
+            rotate: { duration: 0.2, delay: 0.08 },
+          }}
           className="font-display relative text-[11rem] sm:text-[14rem] leading-none tracking-wide whitespace-nowrap drop-shadow-[0_8px_18px_rgba(0,0,0,0.5)]"
           style={GOLD_TEXT}
         >
@@ -224,7 +221,7 @@ function Countdown({ onDone }: { readonly onDone: () => void }) {
             }}
             initial={{ backgroundPosition: '120% 0' }}
             animate={{ backgroundPosition: '-20% 0' }}
-            transition={{ duration: 0.5, delay: 0.1, ease: 'easeInOut' }}
+            transition={{ duration: 0.28, delay: 0.06, ease: 'easeOut' }}
           >
             {steps[step]}
           </motion.span>

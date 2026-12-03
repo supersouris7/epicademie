@@ -36,17 +36,20 @@ test('captures : écran d’avant-défi', async ({ page, browser }, info) => {
   await tab.getByRole('button', { name: /C’est parti/ }).waitFor();
   await tab.waitForTimeout(1500);
   await tab.screenshot({ path: `${dir}/${name}-2-survie.png` });
-  // Capture du « GO ! » : le compte à rebours est ralenti (délais ×4) le temps de la photo.
+  // Vidéo : décompte à vitesse réelle, jusqu'à la partie.
+  await tab.getByRole('button', { name: /C’est parti/ }).click();
+  await tab.waitForTimeout(250);
+  await tab.screenshot({ path: `${dir}/${name}-3-decompte.png` });
+  await tab.waitForTimeout(2500);
+  // Photo du « GO ! » : le compte à rebours est ralenti (délais ×5) le temps de la prise.
+  await tab.goto('/partie/defi/survie/maths');
   await tab.evaluate(() => {
     const original = window.setTimeout.bind(window);
-    window.setTimeout = ((fn: () => void, ms?: number) => original(fn, (ms ?? 0) * 4)) as typeof window.setTimeout;
+    window.setTimeout = ((fn: () => void, ms?: number) => original(fn, (ms ?? 0) * 5)) as typeof window.setTimeout;
   });
   await tab.getByRole('button', { name: /C’est parti/ }).click();
-  await tab.waitForTimeout(300);
-  await tab.screenshot({ path: `${dir}/${name}-3-decompte.png` });
   await tab.getByTestId('compte-a-rebours').getByText('GO !').first().waitFor();
   await tab.waitForTimeout(500);
   await tab.screenshot({ path: `${dir}/${name}-4-go.png` });
-  await tab.waitForTimeout(1000);
   await context.close();
 });
