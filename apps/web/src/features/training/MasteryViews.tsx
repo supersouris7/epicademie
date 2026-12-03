@@ -22,7 +22,7 @@ import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { bossesKey, masteryKey } from './api.ts';
 import { bestRewards, claimedTier, medalName, pendingTiers, targetName, titleName } from './mastery.ts';
-import { RewardTile } from './RewardTile.tsx';
+import { RewardTile } from '../../shared/ui/game/RewardTile.tsx';
 import { TitleCelebration } from './TitleCelebration.tsx';
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
 import { useProfile } from '../profiles/index.ts';

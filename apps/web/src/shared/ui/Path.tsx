@@ -84,14 +84,29 @@ export function RewardsHeading({
   readonly icon?: string;
 }) {
   return (
-    <motion.li variants={STEP} aria-hidden className="col-span-full mt-3 flex items-center gap-3">
+    <motion.li variants={STEP} aria-hidden className="col-span-full mt-3">
+      <RewardsLine label={label} icon={icon} />
+    </motion.li>
+  );
+}
+
+/** Même ligne dorée « Récompenses », hors d'une liste (bas d'un encadré, onglet Missions). */
+export function RewardsLine({
+  label = 'Récompenses',
+  icon = 'rewards-collectibles-trophy',
+}: {
+  readonly label?: string;
+  readonly icon?: string;
+}) {
+  return (
+    <div aria-hidden className="flex items-center gap-3">
       <span className="h-0.5 flex-1 rounded-full bg-[var(--gold)]/50" />
-      <span className="font-display text-toon flex items-center gap-2 text-xl tracking-wide text-[var(--gold)]">
-        <GameIcon id={icon} size={30} />
+      <span className="font-display text-toon flex items-center gap-2 text-lg tracking-wide text-[var(--gold)]">
+        <GameIcon id={icon} size={26} />
         {label}
       </span>
       <span className="h-0.5 flex-1 rounded-full bg-[var(--gold)]/50" />
-    </motion.li>
+    </div>
   );
 }
 

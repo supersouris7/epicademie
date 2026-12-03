@@ -37,15 +37,9 @@ type StreakChestState = Streak['chests'][number];
 
 /**
  * Coffre posé sur la barre, par-dessus le feu, en trois états : pas encore gagné (assombri, immobile),
- * gagné à ouvrir (halo, balancement, bouton), ouvert.
+ * gagné à ouvrir (halo, balancement), ouvert. Jamais cliquable.
  */
-function Chest({
-  chest: { days, granted, opened },
-  onOpen,
-}: {
-  readonly chest: StreakChestState;
-  readonly onOpen?: () => void;
-}) {
+function Chest({ chest: { days, granted, opened } }: { readonly chest: StreakChestState }) {
   const src = assetSrc(simpleChestIcon(ECONOMY.streakChests[days].floor, opened));
   if (!src) return null;
   const toOpen = granted && !opened;
@@ -64,24 +58,11 @@ function Chest({
       }`}
     />
   );
-  // Sans `onOpen` (écran d'ouverture du jour, déjà tout entier un bouton) : coffre posé, non cliquable.
-  if (!toOpen || !onOpen) {
-    return (
-      <span aria-hidden className={`${CENTER} z-30 flex items-center justify-center`} style={boxOf(days)}>
-        {img}
-      </span>
-    );
-  }
+  // Mini-coffre posé sur la barre, jamais cliquable : on l'ouvre depuis la récompense sous la barre (onglet Missions).
   return (
-    <button
-      type="button"
-      aria-label="Ouvrir le coffre"
-      onClick={onOpen}
-      className={`${CENTER} pointer-events-auto z-30 flex cursor-pointer items-center justify-center`}
-      style={boxOf(days)}
-    >
+    <span aria-hidden className={`${CENTER} z-30 flex items-center justify-center`} style={boxOf(days)}>
       {img}
-    </button>
+    </span>
   );
 }
 
@@ -101,17 +82,7 @@ function Pill({ reached }: { readonly reached: boolean }) {
   );
 }
 
-function Step({
-  rank,
-  position,
-  chest,
-  onOpen,
-}: {
-  rank: number;
-  position: number;
-  chest: StreakChestState | undefined;
-  onOpen?: (days: StreakChestDays) => void;
-}) {
+function Step({ rank, position, chest }: { rank: number; position: number; chest: StreakChestState | undefined }) {
   const reached = rank <= position;
   const prize = chest
     ? `, ${CHEST_NAMES[chest.days]} ${chest.opened ? 'ouvert' : chest.granted ? 'gagné, à ouvrir' : 'à gagner'}`
@@ -125,7 +96,7 @@ function Step({
     >
       <Pill reached={reached} />
       {target && <span data-flame-target className={CENTER} style={{ width: TARGET_SIZE, height: TARGET_SIZE }} />}
-      {chest && <Chest chest={chest} onOpen={onOpen && (() => onOpen(chest.days))} />}
+      {chest && <Chest chest={chest} />}
     </li>
   );
 }
@@ -136,14 +107,7 @@ function Step({
  * bordure noire. Les coffres sont posés sur la 4e et la 7e. Téléphone tenu droit : aucun texte. Une série
  * interrompue n'est jamais annoncée.
  */
-export function StreakBar({
-  streak: { days, chests },
-  onOpen,
-}: {
-  readonly streak: Streak;
-  /** Appui sur un coffre gagné à ouvrir. */
-  readonly onOpen?: (days: StreakChestDays) => void;
-}) {
+export function StreakBar({ streak: { days, chests } }: { readonly streak: Streak }) {
   const position = cyclePosition(days);
   const count = `${daysLabel(days)} d’affilée`;
   return (
@@ -157,13 +121,7 @@ export function StreakBar({
         <span aria-hidden className={`${TRACK} bg-locked-text right-4 z-10 h-[0.375rem]`} style={HOLLOW} />
         <ol aria-label={`Ma série : ${count}`} className="flex justify-between">
           {STEPS.map((rank) => (
-            <Step
-              key={rank}
-              rank={rank}
-              position={position}
-              chest={chests.find((c) => c.days === rank)}
-              onOpen={onOpen}
-            />
+            <Step key={rank} rank={rank} position={position} chest={chests.find((c) => c.days === rank)} />
           ))}
         </ol>
         {position > 0 && <FireTrail days={position} />}

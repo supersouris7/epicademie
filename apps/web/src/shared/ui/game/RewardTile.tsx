@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { LockBadge } from '../../shared/ui/game/LockBadge.tsx';
+import { LockBadge } from './LockBadge.tsx';
 
 /** État d'une récompense en bas d'un parcours : pas encore gagnée, à récupérer d'un toucher, ou récupérée. */
 export type RewardState = 'locked' | 'ready' | 'claimed';

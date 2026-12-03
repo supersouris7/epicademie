@@ -437,11 +437,12 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, t
     return route.fulfill({ json: { chest: { ...chest, rarity: 'rare' }, daily } });
   });
   await page.reload();
-  await expect(quests.getByRole('button', { name: 'Ouvrir le coffre du jour' })).toBeVisible();
+  // Coffre du jour sous la ligne « Récompenses » : il brille et s'ouvre d'un toucher.
+  await expect(quests.getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'ready');
   await expect(quests).toContainText('3 sur 3 faites');
   await capture('coffres-a-ouvrir');
 
-  await quests.getByRole('button', { name: 'Ouvrir le coffre du jour' }).click();
+  await quests.getByTestId('coffre-du-jour').click();
   await page
     .getByRole('dialog')
     .getByRole('button', { name: /Ouvrir le coffre/ })
