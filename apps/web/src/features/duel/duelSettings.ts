@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { chaptersOf, type Chapter } from '@epicademie/content';
 import { medal, type SkillState } from '@epicademie/engine';
-import { SUBJECTS, type Grade, type Profile, type SubjectId } from '@epicademie/shared';
-import { useUpdateProfile } from '../profiles/index.ts';
+import { api, SUBJECTS, type Grade, type Profile, type SubjectId } from '@epicademie/shared';
+import { useQueryClient } from '@tanstack/react-query';
+import { request } from '../../shared/api/client.ts';
 
 /**
  * Paramètres du Duel : les matières que le joueur accepte en duel (décision client du 03/12). Tous les chapitres
@@ -66,11 +67,17 @@ export const settingsOf = (profile: Pick<Profile, 'duelSubjects'>): DuelSettings
 
 /** Réglages du Duel : affichés tout de suite, enregistrés sur le serveur avec le profil. */
 export function useDuelSettings(profile: Profile) {
-  const update = useUpdateProfile(profile.id);
+  // Requête directe (sans la fonctionnalité « profils ») : l'invitation au duel, présente sur tous les écrans,
+  // reste hors du chargement initial des écrans de profil.
+  const qc = useQueryClient();
   const [settings, setState] = useState(() => settingsOf(profile));
   const save = (next: DuelSettings) => {
     setState(next);
-    update.mutate({ duelSubjects: next.subjects ? [...next.subjects] : null });
+    const body = { duelSubjects: next.subjects ? [...next.subjects] : null };
+    void request(api.updateProfile, { params: { id: profile.id }, body }).then(
+      () => qc.invalidateQueries({ queryKey: ['profiles'] }),
+      () => undefined,
+    );
   };
   return [settings, save] as const;
 }

@@ -1,10 +1,8 @@
-import type { HeroId, SubjectId } from '@epicademie/shared';
+import { api, SUBJECTS, type HeroId, type SubjectId } from '@epicademie/shared';
 import { useLocation, useNavigate } from 'react-router';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
-import { useSkills } from '../../shared/api/queries.ts';
 import { PlayerPortrait, useInGame, useRealtime } from '../realtime/index.ts';
-import { activeSubjects, duelSubjects, settingsOf } from './duelSettings.ts';
-import { useProfile } from '../profiles/index.ts';
+import { request } from '../../shared/api/client.ts';
 import { useDuel } from './store.ts';
 
 /** Adresse de l'écran du Duel. */
@@ -52,12 +50,11 @@ function Banner({
   readonly invited: boolean;
   readonly onAnswer: (accept: boolean, subjects: readonly SubjectId[]) => void;
 }) {
-  const { data: cached = [], refetch } = useSkills(profileId);
-  const profile = useProfile(profileId);
-  // Notions et réglages relus à la réponse : ils ont pu changer depuis l'ouverture de l'application (autre appareil).
-  const mine = async () => {
-    const [states, me] = await Promise.all([refetch(), profile.refetch()]);
-    return activeSubjects(duelSubjects(states.data ?? cached, null), settingsOf(me.data ?? { duelSubjects: null }));
+  // Matières cochées relues à la réponse (elles ont pu changer sur un autre appareil) ; aucune : toutes. Le serveur
+  // ne garde que celles que le joueur a débloquées (le contenu pédagogique reste hors de ce composant, chargé partout).
+  const mine = async (): Promise<SubjectId[]> => {
+    const me = await request(api.getProfile, { params: { id: profileId } });
+    return me.duelSubjects ?? SUBJECTS.filter((s) => s.available).map((s) => s.id);
   };
   return (
     <div className="pointer-events-none fixed inset-x-0 top-2 z-[61] mx-auto flex max-w-md flex-col px-3">
