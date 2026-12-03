@@ -40,6 +40,17 @@ async function earnMedals(page: Page, name: string): Promise<void> {
   }
 }
 
+/** Écran unique du Duel : toucher l'adversaire, puis « Défier ». */
+async function challenge(page: Page, opponent: string): Promise<void> {
+  await page.goto('/arene');
+  await expect(page.getByRole('heading', { name: 'Duel', exact: true })).toBeVisible();
+  await page
+    .getByRole('list', { name: 'Joueurs à défier' })
+    .getByRole('button', { name: new RegExp(opponent) })
+    .click();
+  await page.getByRole('button', { name: `Défier ${opponent}` }).click();
+}
+
 const duelOf = async (page: Page) =>
   (await page.evaluate(() => (window as unknown as { __duel?: DuelView }).__duel)) ?? null;
 
@@ -53,14 +64,11 @@ test('Duel complet : défi, partie, bilan, revanche', async ({ browser }, info) 
   await earnMedals(lea, names.lea);
   await earnMedals(tom, names.tom);
 
-  // Léa défie Tom depuis les Duels ; elle choisit parmi ses matières.
-  await lea.goto('/arene');
-  await lea.getByRole('button', { name: /Duel en direct/ }).click();
-  await lea.getByRole('button', { name: `Défier ${names.tom}` }).click();
-  await lea.getByRole('group', { name: 'Matières du duel' }).getByRole('button', { name: 'Maths' }).click();
+  // Léa défie Tom : un seul écran, elle touche son adversaire puis « Défier » (matières cochées : toutes par défaut).
+  await challenge(lea, names.tom);
   await expect(lea.getByText(`Invitation envoyée à ${names.tom}`)).toBeVisible();
   await tom.getByRole('alert').getByRole('button', { name: 'J’accepte le duel' }).click();
-  await expect(tom).toHaveURL(/arene\/duel/);
+  await expect(tom).toHaveURL(/\/arene$/);
   for (const page of [lea, tom]) await expect(page.getByText('Manche 1', { exact: true })).toBeVisible();
   await expectHud(lea);
   await expect.poll(() => hiddenStatement(tom)).toBe('');
@@ -136,9 +144,7 @@ test('invitation reçue pendant une série d’Entraînement : elle attend le bi
   await tom.goto('/partie/entrainement/m5-calcul/m5-tables');
   await expect(tom.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
 
-  await lea.goto('/arene/duel');
-  await lea.getByRole('button', { name: `Défier ${names.tom}` }).click();
-  await lea.getByRole('group', { name: 'Matières du duel' }).getByRole('button', { name: 'Maths' }).click();
+  await challenge(lea, names.tom);
   await expect(lea.getByText(`Invitation envoyée à ${names.tom}`)).toBeVisible();
   const invitation = tom.getByText(/te propose un duel en direct/);
 

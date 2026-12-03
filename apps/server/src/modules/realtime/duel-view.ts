@@ -1,3 +1,4 @@
+import type { Level } from '@epicademie/content';
 import type { Shootout, ShootoutSide } from '@epicademie/engine';
 import {
   DUEL_LIVES,
@@ -17,8 +18,10 @@ export interface DuelPlayer {
   readonly profile: Profile;
   /** Sa famille : elle décide des chapitres joués. */
   readonly familyId: string;
-  /** Ses notions médaillées dans la matière (remplies au lancement). */
+  /** Ses notions médaillées dans les matières communes (remplies au lancement). */
   pool: readonly string[];
+  /** Niveau de ses questions par notion, selon sa médaille (rempli au lancement). */
+  levels: ReadonlyMap<string, Level>;
   /** Numéro de sa question en cours. */
   seq: number;
   question: DuelQuestion | null;
@@ -32,7 +35,11 @@ export interface DuelPlayer {
 
 export interface Duel {
   readonly id: string;
-  readonly subject: SubjectId;
+  /**
+   * Matières du duel : cochées par le joueur qui défie jusqu'à l'acceptation, puis communes aux
+   * deux joueurs (elles servent aussi à la revanche).
+   */
+  subjects: readonly SubjectId[];
   /** Le joueur qui défie, puis l'invité. */
   readonly players: readonly [DuelPlayer, DuelPlayer];
   /** Null tant que la partie n'a pas commencé (invitation en attente). */
@@ -51,6 +58,7 @@ export const duelPlayer = (profile: Profile, familyId: string): DuelPlayer => ({
   profile,
   familyId,
   pool: [],
+  levels: new Map(),
   seq: 0,
   question: null,
   gone: false,
@@ -100,7 +108,7 @@ function rematchView(d: Duel, me: ShootoutSide) {
 export function duelView(d: Duel, me: ShootoutSide): DuelView {
   return {
     id: d.id,
-    subject: d.subject,
+    subjects: d.subjects,
     phase: d.game?.phase ?? 'lobby',
     you: fighterView(d, me),
     opponent: fighterView(d, me === 0 ? 1 : 0),

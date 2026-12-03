@@ -29,8 +29,6 @@ export function DuelSetup({ profile }: { readonly profile: Profile }) {
   const active = activeSubjects(subjects, settings);
   const challenge = useDuel((s) => s.challenge);
   const cooling = useCooling(useDuel((s) => s.challengedAt));
-  // Démo : le serveur tire encore dans une seule matière ; version finale : toutes les matières cochées.
-  const subject = active[0];
   return (
     <PageShell title="Duel" back="/hub">
       <div className="flex min-h-[calc(100dvh-9rem)] flex-col gap-4 sm:min-h-0">
@@ -65,8 +63,8 @@ export function DuelSetup({ profile }: { readonly profile: Profile }) {
           variant="danger"
           icon="icons-navigation-play"
           className="mt-auto mb-2 self-center sm:mt-4"
-          disabled={!target || target.busy || !subject || cooling}
-          onClick={() => target && subject && challenge(target.id, subject)}
+          disabled={!target || target.busy || active.length === 0 || cooling}
+          onClick={() => target && challenge(target.id, active)}
         >
           {target ? `Défier ${target.name}` : 'Choisis un adversaire'}
         </GameButton>

@@ -60,7 +60,8 @@ export const trainedCount = (subject: DuelSubject) => subject.chapters.filter((c
 // Démo : réglages gardés sur l'appareil. Version finale : enregistrés sur le serveur avec le profil.
 const key = (profileId: string) => `epicademie.duel-matieres.${profileId}`;
 
-function read(profileId: string): DuelSettings {
+/** Réglages enregistrés sur cet appareil (lus à la demande, hors composant). */
+export function readDuelSettings(profileId: string): DuelSettings {
   try {
     const raw = localStorage.getItem(key(profileId));
     return raw ? { ...DEFAULT, ...(JSON.parse(raw) as Partial<DuelSettings>) } : DEFAULT;
@@ -70,7 +71,7 @@ function read(profileId: string): DuelSettings {
 }
 
 export function useDuelSettings(profileId: string) {
-  const [settings, setState] = useState(() => read(profileId));
+  const [settings, setState] = useState(() => readDuelSettings(profileId));
   const save = (next: DuelSettings) => {
     setState(next);
     try {

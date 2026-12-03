@@ -10,7 +10,6 @@ import {
   DuelAnswerSchema,
   DuelChallengeSchema,
   DuelRespondSchema,
-  DuelSubjectsRequestSchema,
   REALTIME_REFUSALS,
   RealtimeAuthSchema,
   type ArenaReward,
@@ -159,9 +158,8 @@ function binder(socket: PlayerSocket, { logger, reporter }: RealtimeDeps) {
 
 /** Messages du Duel d'un joueur inscrit (aucun n'est ouvert aux invités ni à l'écran TV). */
 function bindDuel(on: ReturnType<typeof binder>, duels: Duels, profile: Profile) {
-  on('duel:subjects', DuelSubjectsRequestSchema, ({ to }) => duels.subjects(profile.id, to));
   on('duel:challenge', DuelChallengeSchema, (msg) => duels.challenge(profile, msg));
-  on('duel:respond', DuelRespondSchema, ({ duelId, accept }) => duels.respond(profile.id, duelId, accept));
+  on('duel:respond', DuelRespondSchema, (msg) => duels.respond(profile.id, msg));
   on('duel:answer', DuelAnswerSchema, (msg) => duels.answer(profile.id, msg));
   on('duel:rematch', null, () => duels.rematch(profile.id));
   on('duel:leave', null, () => duels.leave(profile.id));

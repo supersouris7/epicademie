@@ -33,13 +33,19 @@ discussion libre ; aucune donnée d'invité conservée ; une seule instance serv
   événement de discussion n'est ouvert dans ces modes ; les invités n'ont accès à aucun
   gestionnaire existant (`chat`, `arena:*`).
 - **Équité du Duel** (remplace « questions de sa classe » pour le Duel, règle des
-  [Défis verrouillés](0048-defis-verrouilles.md)) : un défi ne part, une invitation ou une revanche
-  ne se lance, que dans une matière débloquée pour **chacun** (`defiAccess` : 5 notions médaillées,
-  bronze ou mieux, toutes classes, chapitres jouables par sa famille, hors notions désactivées).
-  Chacun tire ses questions parmi **ses** notions médaillées. Contrôle serveur au défi puis au
-  lancement. Un joueur ne doit pas pouvoir déduire ce que l'autre a débloqué : `duel:subjects` ne
-  liste que **ses propres** matières, et le refus `duel:locked` (« pas encore ») porte une phrase
-  unique, sans nom, sans compte de médailles ni motif. Aucune médaille n'est gagnée en Duel.
+  [Défis verrouillés](0048-defis-verrouilles.md)) : le duel est **1 contre 1** et porte sur les
+  **matières communes** : pour chaque joueur, matières débloquées (`defiAccess` : 5 notions médaillées,
+  bronze ou mieux, toutes classes, chapitres jouables par sa famille, hors notions désactivées)
+  ∩ matières qu'il a cochées dans ses paramètres (absent : toutes). `duel:challenge` et
+  `duel:respond` portent `subjects` (les cochées de chaque joueur). Au défi, il faut au moins une
+  matière commune (cochées et débloquées du joueur qui défie, débloquées de l'invité) ; à
+  l'acceptation et à la revanche, l'intersection est recalculée avec les cochées de l'invité. Vide : refus
+  `duel:locked` (« Pas de matière en commun avec ce joueur pour l'instant. »), au seul joueur qui défie
+  puis aux deux à l'acceptation. Chacun tire ses questions parmi **ses** notions médaillées des matières
+  communes, au niveau de sa médaille (bronze 1, argent 2, or et diamant 3, borné par la notion ; les
+  premières questions restent au niveau 1). Un joueur n'apprend jamais les matières de l'autre : ni
+  l'invitation, ni le refus, ni la vue du duel (matières communes seulement) ne les révèlent. Aucune
+  médaille n'est gagnée en Duel.
 - **Équité « questions de sa classe »** (Quiz TV) : l'hôte choisit une **matière** (parmi celles proposées à
   toutes les classes présentes). Chaque joueur tire dans les chapitres de cette matière à
   `playedGrade(sa classe)`, limités aux chapitres que la **famille qui paie** peut jouer

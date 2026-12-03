@@ -1,6 +1,7 @@
 import { act, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { chaptersOf, generate } from '@epicademie/content';
+import type { SkillProgress, SubjectId } from '@epicademie/shared';
 import {
   DUEL_INVITE_COOLDOWN_MS,
   DUEL_LOCKED_MESSAGE,
@@ -52,7 +53,7 @@ const fighter = (p: { id: string; name: string; hero: 'alex' | 'lina' }) => ({
 });
 const duel = (over: Partial<DuelView> = {}): DuelView => ({
   id: 'd1',
-  subject: 'maths',
+  subjects: ['maths'],
   phase: 'playing',
   you: fighter(me),
   opponent: fighter(tom),
@@ -82,83 +83,115 @@ const over = (changes: Partial<DuelView> = {}) =>
 /** Aucun mot qui décourage, nulle part à l'écran (textes et étiquettes). */
 const expectCoachTone = () => expect(document.body.innerHTML).not.toMatch(/perdu|défaite/i);
 
+/** Cinq notions médaillées (bronze) d'une matière : de quoi la débloquer. */
+const bronze = (subject: SubjectId): SkillProgress[] =>
+  chaptersOf(subject)
+    .flatMap((c) => c.skills.map((s) => s.id))
+    .slice(0, 5)
+    .map((id) => ({
+      skillId: id,
+      stage: 3,
+      due: null,
+      lastPracticed: null,
+      attempts: 5,
+      correct: 5,
+      recent: [true],
+      maintained: 0,
+      best: 3,
+    }));
+const SETTINGS_KEY = `epicademie.duel-matieres.${me.id}`;
+
 async function open(options: Parameters<typeof renderApp>[1] = {}) {
-  const app = renderApp('/arene/duel', options);
-  await screen.findByRole('heading', { name: 'Duel en direct' });
+  const app = renderApp('/arene', { skills: bronze('maths'), ...options });
+  await screen.findByRole('heading', { name: 'Duel' });
   return app;
 }
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  localStorage.clear();
+});
 
 describe('duel : préparation', () => {
   it('on y accède depuis les Duels', async () => {
-    const { user } = renderApp('/arene');
-    await user.click(await screen.findByRole('button', { name: /Duel en direct/ }));
-    expect(await screen.findByRole('heading', { name: 'Duel en direct' })).toBeInTheDocument();
+    const { user } = renderApp('/hub');
+    await user.click(await screen.findByRole('button', { name: /Duels/ }));
+    expect(await screen.findByRole('heading', { name: 'Duel' })).toBeInTheDocument();
     expect(screen.getByText(/Personne à défier/)).toBeInTheDocument();
   });
 
-  it('défier un joueur lié, puis choisir parmi ses propres matières débloquées', async () => {
-    const { user } = await open();
+  it('défier un joueur : mes matières actives (cochées et entraînées) partent avec le défi', async () => {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ subjects: ['maths', 'histoire'], mode: 'simultane' }));
+    const { user } = await open({ skills: [...bronze('maths'), ...bronze('sciences')] });
     serverSays('presence', [tom, { ...tom, id: 'zoe', name: 'Zoé', busy: true }]);
-    expect(screen.getByRole('button', { name: 'Défier Zoé' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Choisis un adversaire' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Zoé/ })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: /Tom/ }));
     await user.click(screen.getByRole('button', { name: 'Défier Tom' }));
-    expect(emitted('duel:subjects')).toEqual([{ to: tom.id }]);
-    expect(screen.getByText('Tes matières arrivent…')).toBeInTheDocument();
-
-    serverSays('duel:subjects', { to: tom.id, subjects: ['maths', 'histoire'] });
-    const subjects = screen.getByRole('group', { name: 'Matières du duel' });
-    expect(within(subjects).getAllByRole('button')).toHaveLength(2);
-    await user.click(within(subjects).getByRole('button', { name: 'Maths' }));
-    expect(emitted('duel:challenge')).toEqual([{ to: tom.id, subject: 'maths' }]);
+    // Les sciences sont entraînées mais décochées ; l'histoire est cochée mais jamais entraînée.
+    expect(emitted('duel:challenge')).toEqual([{ to: tom.id, subjects: ['maths'] }]);
     expectCoachTone();
   });
 
-  it('aucune matière débloquée : « pas encore » et chemin vers l’Entraînement', async () => {
-    const { user } = await open();
+  it('par défaut, toutes les matières entraînées sont en jeu', async () => {
+    const { user } = await open({ skills: [...bronze('maths'), ...bronze('sciences')] });
     serverSays('presence', [tom]);
+    await user.click(screen.getByRole('button', { name: /Tom/ }));
     await user.click(screen.getByRole('button', { name: 'Défier Tom' }));
-    serverSays('duel:subjects', { to: tom.id, subjects: [] });
+    expect(emitted('duel:challenge')).toEqual([{ to: tom.id, subjects: ['maths', 'sciences'] }]);
+  });
+
+  it('aucune matière active : « pas encore », chemin vers l’Entraînement, défi impossible', async () => {
+    const { user } = await open({ skills: [] });
+    serverSays('presence', [tom]);
+    await user.click(screen.getByRole('button', { name: /Tom/ }));
     expect(screen.getByText(/Pas encore ! Gagne 5 médailles/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'M’entraîner' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Défier Tom' })).toBeDisabled();
   });
 
   it('refus : le message neutre du serveur, puis un délai avant le défi suivant', async () => {
     const { user } = await open({ fakeTimers: true });
     serverSays('presence', [tom]);
+    await user.click(screen.getByRole('button', { name: /Tom/ }));
     await user.click(screen.getByRole('button', { name: 'Défier Tom' }));
-    serverSays('duel:subjects', { to: tom.id, subjects: ['maths'] });
-    await user.click(screen.getByRole('button', { name: 'Maths' }));
-    serverSays('duel:locked', { to: tom.id, subject: 'maths', message: DUEL_LOCKED_MESSAGE });
+    serverSays('duel:locked', { to: tom.id, message: DUEL_LOCKED_MESSAGE });
+    expect(DUEL_LOCKED_MESSAGE).toBe('Pas de matière en commun avec ce joueur pour l’instant.');
     expect(screen.getByRole('status')).toHaveTextContent(DUEL_LOCKED_MESSAGE);
-    expect(screen.getByRole('button', { name: 'Maths' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Défier Tom' })).toBeDisabled();
     await act(() => vi.advanceTimersByTimeAsync(DUEL_INVITE_COOLDOWN_MS + 500));
-    expect(screen.getByRole('button', { name: 'Maths' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Défier Tom' })).toBeEnabled();
   });
 
   it('aucune zone de saisie libre vers l’adversaire', async () => {
-    const { user } = await open();
+    await open();
     serverSays('presence', [tom]);
-    await user.click(screen.getByRole('button', { name: 'Défier Tom' }));
-    serverSays('duel:subjects', { to: tom.id, subjects: ['maths'] });
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     for (const view of [duel({ phase: 'lobby', question: null }), duel({ phase: 'round-over' }), over()]) {
       serverSays('duel', view);
       expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     }
   });
+
+  it('salon : les matières du duel sont listées', async () => {
+    await open();
+    serverSays('duel', duel({ phase: 'lobby', question: null, deadline: null, subjects: ['maths', 'anglais'] }));
+    expect(screen.getByText('Maths, Anglais')).toBeInTheDocument();
+  });
 });
 
 describe('duel : invitation', () => {
-  const invite = { duelId: 'd1', from: { id: tom.id, name: 'Tom', hero: tom.hero }, subject: 'maths' as const };
+  const invite = { duelId: 'd1', from: { id: tom.id, name: 'Tom', hero: tom.hero } };
 
-  it('reçue sur n’importe quel écran : accepter mène au duel', async () => {
-    const { user } = renderApp('/arene');
-    await screen.findByRole('button', { name: /Duel en direct/ });
+  it('reçue sur n’importe quel écran : accepter envoie mes matières actives, sans rien savoir de celles de Tom', async () => {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ subjects: ['sciences'], mode: 'simultane' }));
+    const { user } = renderApp('/hub', { skills: [...bronze('maths'), ...bronze('sciences')] });
+    await screen.findByRole('button', { name: /Duels/ });
     serverSays('duel:invite', invite);
-    expect(screen.getByRole('alert')).toHaveTextContent('te propose un duel en direct : Maths');
+    expect(screen.getByRole('alert')).toHaveTextContent('te propose un duel en direct');
+    expect(screen.getByRole('alert')).not.toHaveTextContent(/Maths|Sciences/);
     await user.click(screen.getByRole('button', { name: 'J’accepte le duel' }));
-    expect(emitted('duel:respond')).toEqual([{ duelId: 'd1', accept: true }]);
+    expect(emitted('duel:respond')).toEqual([{ duelId: 'd1', accept: true, subjects: ['sciences'] }]);
     expect(await screen.findByText(/On prépare ton duel avec Tom/)).toBeInTheDocument();
     serverSays('duel', duel());
     expect(await screen.findByText('Manche 1')).toBeInTheDocument();
@@ -168,7 +201,7 @@ describe('duel : invitation', () => {
     const { user } = await open();
     serverSays('duel:invite', invite);
     await user.click(screen.getByRole('button', { name: 'Pas maintenant' }));
-    expect(emitted('duel:respond')).toEqual([{ duelId: 'd1', accept: false }]);
+    expect(emitted('duel:respond')).toEqual([{ duelId: 'd1', accept: false, subjects: [] }]);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     serverSays('duel:invite', { ...invite, duelId: 'd2' });
     serverSays('duel:closed', 'd2');
@@ -179,19 +212,20 @@ describe('duel : invitation', () => {
     const { user } = await open();
     serverSays('duel:invite', invite);
     await user.click(screen.getByRole('button', { name: 'J’accepte le duel' }));
-    await user.click(screen.getByRole('button', { name: 'Annuler' }));
-    expect(emitted('duel:respond').at(-1)).toEqual({ duelId: 'd1', accept: false });
+    await user.click(await screen.findByRole('button', { name: 'Annuler' }));
+    expect(emitted('duel:respond').at(-1)).toEqual({ duelId: 'd1', accept: false, subjects: [] });
 
     serverSays('duel:invite', invite);
     await user.click(screen.getByRole('button', { name: 'J’accepte le duel' }));
+    await screen.findByText(/On prépare ton duel avec Tom/);
     serverSays('duel:closed', 'd1');
     expect(screen.getByRole('status')).toHaveTextContent('Ce duel n’a pas pu démarrer');
     expectCoachTone();
   });
 
   it('partie commencée pendant qu’on regarde ailleurs : rappel pour la rejoindre', async () => {
-    const { user } = renderApp('/arene');
-    await screen.findByRole('button', { name: /Duel en direct/ });
+    const { user } = renderApp('/hub');
+    await screen.findByRole('button', { name: /Duels/ });
     serverSays('duel', duel());
     await user.click(screen.getByRole('button', { name: 'Rejoindre' }));
     expect(await screen.findByText('Manche 1')).toBeInTheDocument();
@@ -306,7 +340,7 @@ describe('duel : chaque état de la partie', () => {
       }),
     );
     expect(emitted('duel:leave')).toHaveLength(1);
-    expect(await screen.findByRole('heading', { name: 'Duel en direct' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Duel' })).toBeInTheDocument();
   });
 
   it.each([
@@ -352,7 +386,7 @@ describe('duel : chaque état de la partie', () => {
     expectCoachTone();
     await user.click(screen.getByRole('button', { name: 'Nouveau duel' }));
     expect(emitted('duel:leave')).toHaveLength(1);
-    expect(screen.getByRole('heading', { name: 'Duel en direct' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Duel' })).toBeInTheDocument();
   });
 });
 
@@ -377,7 +411,7 @@ describe('duel : reconnexion', () => {
     expect(useDuel.getState().view).not.toBeNull();
     serverSays('connect');
     expect(useDuel.getState().view).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Duel en direct' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Duel' })).toBeInTheDocument();
   });
 
   it('changement de joueur : plus aucune trace du duel', async () => {

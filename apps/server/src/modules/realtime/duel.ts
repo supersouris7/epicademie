@@ -20,6 +20,7 @@ import {
   MATCH_GRACE_MS,
   type DuelAnswer,
   type DuelChallenge,
+  type DuelRespond,
   type DuelView,
   type Profile,
   type ServerToClientEvents,
@@ -28,14 +29,22 @@ import {
 import type { Clock } from '../../core/clock.ts';
 import type { Random } from '../../core/random.ts';
 import { drawFromPool } from './class-pool.ts';
-import { duelAccess, isOpenSubject, lockedNotice, unlockedSubjects, type DuelAccessDeps } from './duel-access.ts';
+import {
+  duelAccess,
+  isOpenSubject,
+  lockedNotice,
+  medalLevel,
+  unlockedSubjects,
+  type DuelAccessDeps,
+} from './duel-access.ts';
 import { duelPlayer, duelView, type Duel, type DuelPlayer } from './duel-view.ts';
 import type { Presence } from './presence.ts';
 
 /**
  * Duel à distance (docs/adr/0040) : un joueur défie un joueur lié, en ligne et libre ; après
  * acceptation, chacun répond à sa propre file de questions (ses notions médaillées, dans les
- * chapitres de sa famille). La matière doit être débloquée pour les deux (docs/adr/0048). Les
+ * chapitres de sa famille). Le duel porte sur les matières communes : débloquées (docs/adr/0048)
+ * et cochées par chacun, sans jamais révéler à l'un celles de l'autre. Les
  * règles (vies, boucliers, manches) sont dans @epicademie/engine ; ici, l'orchestration, la
  * correction et les minuteurs. État en mémoire : rien n'est écrit en base, aucune récompense ni
  * maîtrise enregistrée.
@@ -54,10 +63,13 @@ export interface DuelDeps extends DuelAccessDeps {
   readonly onCountChange?: (open: number) => void;
 }
 
-/** Premières questions de chaque joueur au niveau 1, ensuite niveau 2. */
+/** Premières questions de chaque joueur au niveau 1, ensuite niveau de sa médaille sur la notion. */
 const WARMUP_QUESTIONS = 4;
 
 const SIDES: readonly ShootoutSide[] = [0, 1];
+
+const sameSubjects = (a: readonly SubjectId[], b: readonly SubjectId[]) =>
+  a.length === b.length && a.every((s) => b.includes(s));
 
 type Emit = <E extends keyof ServerToClientEvents>(
   profileId: string,
@@ -134,7 +146,7 @@ function createMatch({ clock, random, onBusyChange }: DuelDeps, { push, remove }
   const nextQuestion = (d: Duel, side: ShootoutSide) => {
     const p = d.players[side];
     clearQuestion(p);
-    const level: Level = p.seq < WARMUP_QUESTIONS ? 1 : 2;
+    const level = (skillId: string): Level => (p.seq < WARMUP_QUESTIONS ? 1 : (p.levels.get(skillId) ?? 1));
     const ref = drawFromPool(p.pool, random.seed(), level);
     if (!ref) return;
     const ms = DUEL_QUESTION_SECONDS * 1000;
@@ -224,17 +236,19 @@ function createInvitations(deps: DuelDeps, registry: Registry, match: ReturnType
   const free = (profileId: string) => presence.isOnline(profileId) && !isBusy(profileId) && !isBusyElsewhere(profileId);
   const seat = (profileId: string) => ({ profileId, familyId: presence.familyOf(profileId) ?? '' });
   const subjectsFor = (profileId: string) => unlockedSubjects(deps, seat(profileId));
-  const accessesOf = ({ players, subject }: Duel) =>
-    Promise.all(players.map((p) => duelAccess(deps, { profileId: p.profile.id, familyId: p.familyId }, subject)));
 
-  /** Matière pas encore débloquée pour les deux : le refus est envoyé aux camps demandés. */
-  const refuseLocked = (d: Duel, accesses: Awaited<ReturnType<typeof accessesOf>>, sides = SIDES) => {
-    if (accesses.every((a) => a.unlocked)) return false;
+  /** Matières cochées par un joueur et débloquées pour lui. */
+  const playable = async (profileId: string, asked: readonly SubjectId[]) => {
+    const unlocked = await subjectsFor(profileId);
+    return asked.filter((s) => unlocked.includes(s));
+  };
+
+  /** Refus neutre (aucune matière commune) envoyé aux camps demandés. */
+  const refuseNoCommon = (d: Duel, sides = SIDES) => {
     for (const side of sides) {
       const other = d.players[side === 0 ? 1 : 0].profile;
-      emit(d.players[side].profile.id, 'duel:locked', lockedNotice(other.id, d.subject));
+      emit(d.players[side].profile.id, 'duel:locked', lockedNotice(other.id));
     }
-    return true;
   };
 
   /** Le joueur quitte un bilan de fin de partie : plus de revanche pour l'autre. */
@@ -279,8 +293,11 @@ function createInvitations(deps: DuelDeps, registry: Registry, match: ReturnType
   const canMeet = (a: string, b: string) =>
     presence.linked(a, b) && [a, b].every((id) => presence.isOnline(id) && !isBusyElsewhere(id));
 
-  /** Revérifie le verrou et prépare les questions de chacun, puis lance la première manche. */
-  const begin = async (d: Duel) => {
+  /**
+   * Revérifie les matières communes (cochées et débloquées pour chacun) et prépare les questions de
+   * chacun, puis lance la première manche. `asked` : les matières cochées de chaque joueur.
+   */
+  const begin = async (d: Duel, asked: readonly [readonly SubjectId[], readonly SubjectId[]]) => {
     const ids = idsOf(d);
     d.starting = true;
     clearTimeout(d.timer);
@@ -291,15 +308,34 @@ function createInvitations(deps: DuelDeps, registry: Registry, match: ReturnType
     deps.onStart?.(ids);
     onBusyChange();
     try {
-      const accesses = await accessesOf(d);
+      const unlocked = await Promise.all(
+        d.players.map(async (p, i) => {
+          const access = await Promise.all(
+            (asked[i] ?? []).map(async (s) => ({
+              s,
+              a: await duelAccess(deps, { profileId: p.profile.id, familyId: p.familyId }, s),
+            })),
+          );
+          return access.filter((x) => x.a.unlocked);
+        }),
+      );
+      const medals = await Promise.all(ids.map((id) => deps.medalsOf(id)));
       // Un départ ou un retrait de liaison a pu survenir pendant l'attente.
       if (duels.get(d.id) !== d) return;
       const [a = '', b = ''] = ids;
-      if (!canMeet(a, b) || refuseLocked(d, accesses)) {
+      const common = new Set(unlocked[0]?.map((x) => x.s).filter((s) => unlocked[1]?.some((x) => x.s === s)));
+      if (!canMeet(a, b) || common.size === 0) {
+        if (canMeet(a, b)) refuseNoCommon(d);
         closeAll(d);
         return;
       }
-      d.players.forEach((p, i) => (p.pool = accesses[i]?.skillIds ?? []));
+      d.subjects = [...common];
+      d.players.forEach((p, i) => {
+        const skillIds = (unlocked[i] ?? []).filter((x) => common.has(x.s)).flatMap((x) => x.a.skillIds);
+        const progress = medals[i]?.progress ?? [];
+        p.pool = skillIds;
+        p.levels = new Map(skillIds.map((id) => [id, medalLevel(progress.find((s) => s.skillId === id))]));
+      });
       d.starting = false;
       d.game = startShootout();
       match.beginRound(d);
@@ -314,9 +350,9 @@ function createInvitations(deps: DuelDeps, registry: Registry, match: ReturnType
   /** Joueur tel que connecté à cet instant (classe et famille du moment). */
   const player = (p: Profile) => duelPlayer(presence.profile(p.id) ?? p, presence.familyOf(p.id) ?? '');
 
-  const newDuel = (subject: SubjectId, a: Profile, b: Profile): Duel => ({
+  const newDuel = (subjects: readonly SubjectId[], a: Profile, b: Profile): Duel => ({
     id: randomUUID(),
-    subject,
+    subjects,
     players: [player(a), player(b)],
     game: null,
     starting: false,
@@ -330,11 +366,10 @@ function createInvitations(deps: DuelDeps, registry: Registry, match: ReturnType
     emit(guest.profile.id, 'duel:invite', {
       duelId: d.id,
       from: { id: profile.id, name: profile.name, hero: profile.hero },
-      subject: d.subject,
     });
   };
 
-  return { isBusy, free, subjectsFor, accessesOf, refuseLocked, drop, leaveOver, begin, newDuel, invite };
+  return { isBusy, free, playable, subjectsFor, refuseNoCommon, drop, leaveOver, begin, newDuel, invite };
 }
 
 export function createDuels(deps: DuelDeps) {
@@ -359,7 +394,7 @@ export function createDuels(deps: DuelDeps) {
   };
   const match = createMatch(deps, registry);
   const invitations = createInvitations(deps, registry, match);
-  const { isBusy, free, subjectsFor, accessesOf, refuseLocked } = invitations;
+  const { isBusy, free, playable, subjectsFor, refuseNoCommon } = invitations;
   const { drop, leaveOver, begin, newDuel, invite } = invitations;
   /** Défis en cours de vérification, par auteur : un départ ou un défi plus récent les abandonne. */
   const checking = new Map<string, Duel>();
@@ -372,41 +407,41 @@ export function createDuels(deps: DuelDeps) {
     isBusy,
     count: () => duels.size,
 
-    /** Ses matières débloquées, pour défier un joueur lié ; sans liaison, aucune réponse. */
-    async subjects(profileId: string, to: string): Promise<void> {
-      if (to === profileId || !presence.linked(profileId, to)) return;
-      const subjects = await subjectsFor(profileId);
-      // La liaison a pu être retirée pendant la lecture.
-      if (presence.linked(profileId, to)) emit(profileId, 'duel:subjects', { to, subjects });
-    },
-
     /**
-     * Défi vers un joueur lié, en ligne et libre, dans une matière débloquée pour les deux ; il
-     * remplace l'invitation précédente.
+     * Défi vers un joueur lié, en ligne et libre. Il faut au moins une matière commune : cochée et
+     * débloquée pour le joueur qui défie, débloquée pour l'invité (ses cases ne sont connues qu'à
+     * son acceptation). Il remplace l'invitation précédente.
      */
-    async challenge(profile: Profile, { to, subject }: DuelChallenge): Promise<void> {
+    async challenge(profile: Profile, { to, subjects }: DuelChallenge): Promise<void> {
       const from = profile.id;
-      if (to === from || !isOpenSubject(subject) || !canChallenge(from, to)) return;
+      const asked = [...new Set(subjects)].filter(isOpenSubject);
+      if (to === from || asked.length === 0 || !canChallenge(from, to)) return;
       const target = presence.profile(to);
       if (!target) return;
       const sent = sentBy(from);
       // Même défi déjà en attente : l'autre n'est pas sollicité une seconde fois.
-      if (sent?.players[1].profile.id === to && sent.subject === subject) {
+      if (sent?.players[1].profile.id === to && sameSubjects(sent.subjects, asked)) {
         push(sent);
         return;
       }
-      // Trop tôt (autre joueur ou autre matière compris) : l'invitation en cours reste.
+      // Trop tôt (autre joueur ou autres matières compris) : l'invitation en cours reste.
       if (cooling.has(from)) {
         if (sent) push(sent);
         return;
       }
       coolDown(from);
-      const d = newDuel(subject, profile, target);
+      const d = newDuel(asked, profile, target);
       checking.set(from, d);
-      const accesses = await accessesOf(d);
+      const [mine, theirs] = await Promise.all([playable(from, asked), subjectsFor(to)]);
       if (checking.get(from) !== d) return;
       checking.delete(from);
-      if (!canChallenge(from, to) || refuseLocked(d, accesses, [0])) return;
+      if (!canChallenge(from, to)) return;
+      // Ses matières à lui ne sont jamais envoyées à l'invité : seul le défi lui parvient.
+      d.subjects = mine;
+      if (!mine.some((s) => theirs.includes(s))) {
+        refuseNoCommon(d, [0]);
+        return;
+      }
       const previous = sentBy(from);
       if (previous) closeAll(previous);
       leaveOver(from);
@@ -417,7 +452,7 @@ export function createDuels(deps: DuelDeps) {
     },
 
     /** Réponse de l'invité à une invitation. */
-    async respond(profileId: string, duelId: string, accept: boolean): Promise<void> {
+    async respond(profileId: string, { duelId, accept, subjects }: DuelRespond): Promise<void> {
       const d = duels.get(duelId);
       if (d?.players[1].profile.id !== profileId || d.game || d.starting) return;
       if (!accept || severed(d)) {
@@ -430,7 +465,7 @@ export function createDuels(deps: DuelDeps) {
         closeAll(d);
         return;
       }
-      await begin(d);
+      await begin(d, [d.subjects, [...new Set(subjects)].filter(isOpenSubject)]);
     },
 
     /** Réponse à sa question en cours (corrigée ici ; en retard ou illisible : ignorée). */
@@ -470,9 +505,9 @@ export function createDuels(deps: DuelDeps) {
       }
       for (const id of ids) emit(id, 'duel:closed', d.id);
       remove(d);
-      const next = newDuel(d.subject, a.profile, b.profile);
+      const next = newDuel(d.subjects, a.profile, b.profile);
       add(next);
-      await begin(next);
+      await begin(next, [d.subjects, d.subjects]);
     },
 
     /** Départ volontaire : la partie en cours, sinon son invitation, sinon le bilan affiché. */

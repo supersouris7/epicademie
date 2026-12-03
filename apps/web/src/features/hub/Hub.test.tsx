@@ -64,6 +64,6 @@ describe('accueil : deux grands modes, Défis et En famille dessous', () => {
   it('Duels mène à l’écran des duels', async () => {
     const { user } = renderApp('/hub');
     await user.click(await screen.findByRole('button', { name: /Duels/ }));
-    expect(await screen.findByRole('heading', { name: 'Duels' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Duel' })).toBeInTheDocument();
   });
 });

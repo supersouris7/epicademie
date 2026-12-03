@@ -74,7 +74,6 @@ const EvaluationPlay = lazyScreen(
 const EvaluationResults = lazyScreen(
   async () => (await import('../features/evaluation/EvaluationResults.tsx')).EvaluationResults,
 );
-const Arena = lazyScreen(async () => (await import('../features/arena/Arena.tsx')).Arena);
 const Duel = lazyScreen(async () => (await import('../features/duel/Duel.tsx')).Duel);
 const DuelSettingsPage = lazyScreen(
   async () => (await import('../features/duel/DuelSettingsPage.tsx')).DuelSettingsPage,
@@ -106,7 +105,7 @@ const DailyOpening = lazy(() =>
 const PRELOAD = [
   [Hub, ProfilePicker, ModeSetup, Chapters, Notions, BossChapters, Progress, ParentHome],
   [SkillIntro, TrainingPlay, BossPlay, SubjectProgress, TrophiesPage, Shop, Today, Settings, Dictionary],
-  [DefiPlay, EvaluationHome, EvaluationPlay, EvaluationResults, Arena, Duel, Online, Friends, TvScreen],
+  [DefiPlay, EvaluationHome, EvaluationPlay, EvaluationResults, Duel, Online, Friends, TvScreen],
   [ChildReport, ParentProfiles, ParentProfileEditor, ParentSettings, Subscription, PaymentSimulator],
   [ProfileEditor, DeleteFamily, About],
 ];
