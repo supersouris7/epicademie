@@ -123,10 +123,11 @@ describe('défis', () => {
     expect(screen.queryByText(/CRITIQUE/)).not.toBeInTheDocument();
   });
 
-  it('règles : la série COMBO et le multiplicateur de points sont expliqués séparément', async () => {
+  it('règles : trois grosses règles, sans petites explications', async () => {
     renderApp('/partie/defi/chrono/maths', GOLD);
-    expect(await screen.findByText('COMBO : réponses justes d’affilée')).toBeInTheDocument();
-    expect(screen.getByText('Points ×m : +1 toutes les 3 d’affilée, jusqu’à ×5')).toBeInTheDocument();
+    expect(await screen.findByRole('list', { name: 'Règles' })).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.queryByText(/COMBO|Points ×m|CRITIQUE/)).not.toBeInTheDocument();
   });
 
   it('Questions à revoir : question, réponse donnée, bonne réponse et explication', async () => {

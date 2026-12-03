@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { assetSrc } from '../../design/assets.ts';
 import { playSound } from '../../shared/lib/sound.ts';
 import { BlinkText } from '../../shared/ui/game/BlinkText.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
@@ -9,20 +8,18 @@ import type { DefiId } from './rules.ts';
 
 const MODES: Record<
   DefiId,
-  { readonly title: string; readonly pitch: string; readonly icon: string; readonly bg: string; readonly glow: string }
+  { readonly title: string; readonly pitch: string; readonly icon: string; readonly glow: string }
 > = {
   chrono: {
     title: 'Contre-la-montre',
     pitch: 'Le plus de points avant la fin du temps !',
     icon: 'icons-modes-chrono',
-    bg: 'environments-arenas-volcan',
     glow: 'var(--af-orange-500)',
   },
   survie: {
     title: 'Survie',
     pitch: 'Tiens le plus longtemps possible !',
     icon: 'icons-modes-survie',
-    bg: 'environments-arenas-glace',
     glow: 'var(--af-blue-500)',
   },
 };
@@ -40,13 +37,6 @@ const RULES: Record<DefiId, readonly { icon: string; big: string; text: string }
     { icon: 'icons-resources-energy', big: 'Sans fin', text: 'jusqu’au dernier cœur' },
   ],
 };
-
-/** Ce qui fait marquer gros, commun aux deux défis. */
-const BONUSES = [
-  { icon: 'icons-resources-streak', text: 'COMBO : réponses justes d’affilée' },
-  { icon: 'icons-resources-xp', text: 'Points ×m : +1 toutes les 3 d’affilée, jusqu’à ×5' },
-  { icon: 'icons-resources-level', text: 'Juste et rapide : CRITIQUE !' },
-];
 
 const countPoints = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`;
 
@@ -67,18 +57,12 @@ export function DefiIntro(p: {
   const reduce = useReducedMotion();
   const [counting, setCounting] = useState(false);
   const mode = MODES[p.kind];
-  const bg = assetSrc(mode.bg);
   return (
     <div className="flex flex-col gap-4">
       <section
         aria-labelledby="defi-titre"
-        className="cartoon relative isolate flex items-center gap-3 overflow-hidden bg-[#1b0f33] p-4 sm:gap-5 sm:p-5"
+        className="cartoon bg-surface relative isolate flex items-center gap-3 overflow-hidden p-4 sm:gap-5 sm:p-5"
       >
-        {bg && <img src={bg} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover" />}
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-gradient-to-r from-[#120a2e]/90 via-[#120a2e]/60 to-transparent"
-        />
         <motion.span
           aria-hidden
           className="shrink-0"
@@ -119,14 +103,6 @@ export function DefiIntro(p: {
           </motion.li>
         ))}
       </ul>
-      <ul aria-label="Bonus" className="flex list-none flex-wrap justify-center gap-2">
-        {BONUSES.map((b) => (
-          <li key={b.text} className="bg-surface-2 flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold">
-            <GameIcon id={b.icon} size={22} />
-            {b.text}
-          </li>
-        ))}
-      </ul>
 
       {p.loading ? (
         <p>Chargement…</p>
@@ -152,7 +128,7 @@ export function DefiIntro(p: {
       ) : (
         p.locked
       )}
-      {counting && <Countdown glow={mode.glow} onDone={p.onStart} />}
+      {counting && <Countdown onDone={p.onStart} />}
     </div>
   );
 }
@@ -185,8 +161,18 @@ function Record({ best, reduce }: { readonly best: number; readonly reduce: bool
   );
 }
 
-/** 3, 2, 1, GO ! en plein écran, puis la partie démarre. */
-function Countdown({ glow, onDone }: { readonly glow: string; readonly onDone: () => void }) {
+/** Lettres or du blason : dégradé métallique, contour sombre. */
+const GOLD_TEXT = {
+  backgroundImage: 'linear-gradient(180deg, #fff6c8 0%, #ffd23f 45%, #f5a300 70%, #ffe27a 100%)',
+  WebkitBackgroundClip: 'text',
+  backgroundClip: 'text',
+  color: 'transparent',
+  WebkitTextStroke: '4px #2a1650',
+  paintOrder: 'stroke fill',
+} as const;
+
+/** 3, 2, 1, GO ! en plein écran, aux couleurs du blason (or, lueur or et violet, reflet), puis la partie démarre. */
+function Countdown({ onDone }: { readonly onDone: () => void }) {
   const [step, setStep] = useState(0);
   const steps = ['3', '2', '1', 'GO !'];
   const done = useRef(onDone);
@@ -195,7 +181,7 @@ function Countdown({ glow, onDone }: { readonly glow: string; readonly onDone: (
   }, [onDone]);
   useEffect(() => {
     playSound(step < 3 ? 'click' : 'correct', 0.6);
-    const t = window.setTimeout(() => (step < 3 ? setStep(step + 1) : done.current()), step < 3 ? 600 : 450);
+    const t = window.setTimeout(() => (step < 3 ? setStep(step + 1) : done.current()), step < 3 ? 600 : 500);
     return () => window.clearTimeout(t);
   }, [step]);
   return (
@@ -203,19 +189,45 @@ function Countdown({ glow, onDone }: { readonly glow: string; readonly onDone: (
       data-testid="compte-a-rebours"
       role="status"
       aria-live="assertive"
-      className="fixed inset-0 z-50 grid place-items-center bg-[#120a2e]/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 grid place-items-center bg-[#120a2e]/85 backdrop-blur-sm"
     >
+      <motion.span
+        aria-hidden
+        className="absolute h-[70vmin] w-[70vmin] rounded-full"
+        style={{
+          background: 'radial-gradient(circle, rgba(255,210,63,0.55) 0%, rgba(124,77,255,0.45) 45%, transparent 72%)',
+        }}
+        animate={{ opacity: [0.55, 1, 0.55], scale: [0.95, 1.1, 0.95] }}
+        transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
+      />
       <AnimatePresence mode="popLayout">
         <motion.span
           key={step}
-          initial={{ scale: 2.4, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
+          initial={{ scale: 2.4, opacity: 0, rotate: -8 }}
+          animate={{ scale: 1, opacity: 1, rotate: 0 }}
           exit={{ scale: 0.4, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 380, damping: 18 }}
-          className="font-display text-toon text-[9rem] leading-none tracking-wide"
-          style={{ filter: `drop-shadow(0 0 30px ${glow})`, color: step === 3 ? 'var(--gold)' : 'white' }}
+          className="font-display relative text-[11rem] sm:text-[14rem] leading-none tracking-wide whitespace-nowrap drop-shadow-[0_8px_18px_rgba(0,0,0,0.5)]"
+          style={GOLD_TEXT}
         >
           {steps[step]}
+          {/* Reflet qui traverse les lettres, comme sur le blason. */}
+          <motion.span
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              ...GOLD_TEXT,
+              WebkitTextStroke: '0',
+              backgroundImage:
+                'linear-gradient(105deg, transparent 38%, rgba(255,255,255,0.95) 48%, rgba(255,246,200,0.95) 52%, transparent 62%)',
+              backgroundSize: '250% 100%',
+            }}
+            initial={{ backgroundPosition: '120% 0' }}
+            animate={{ backgroundPosition: '-20% 0' }}
+            transition={{ duration: 0.5, delay: 0.1, ease: 'easeInOut' }}
+          >
+            {steps[step]}
+          </motion.span>
         </motion.span>
       </AnimatePresence>
     </div>
