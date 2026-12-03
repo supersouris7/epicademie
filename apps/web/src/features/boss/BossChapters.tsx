@@ -28,10 +28,9 @@ import { useChapterAccess } from '../parent/index.ts';
 
 /** Chapitre réservé à l'abonnement familial. */
 const LOCKED = 'Ce chapitre fait partie de l’abonnement familial : demande à tes parents !';
-import { mustFlip } from '../../design/orientation.ts';
 import { RELICS } from '../../design/relics.ts';
-import { BOSS_MEDAL_ICONS, bossHeadId, bossOfSubject } from '../../design/bosses.ts';
-import { characterSrc } from '../../design/assets.ts';
+import { BOSS_MEDAL_ICONS, bossOfSubject } from '../../design/bosses.ts';
+import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { BossCloseUp } from '../../shared/battle/BattleScenes.tsx';
 import { subjectTaunt } from '../../shared/lib/battleLines.ts';
 
@@ -149,18 +148,9 @@ interface BossRowProps {
 
 function BossRow({ chapter, record, locked, onFight, onSoon }: BossRowProps) {
   const ready = Boolean(chapter.boss);
-  const boss = bossOfSubject(chapter.subject);
   const body = (
     <>
-      {/* La tête du boss du chapitre (cadre provisoire s'il n'est pas encore dessiné), puis la médaille. */}
-      <img
-        src={characterSrc(bossHeadId(boss.id, 'menace'))}
-        alt=""
-        aria-hidden
-        className="h-14 w-14 shrink-0 object-contain"
-        // Posée à gauche de la ligne : la tête regarde vers le centre de l'écran, à droite.
-        style={{ transform: mustFlip(bossHeadId(boss.id, 'menace'), 'right') ? 'scaleX(-1)' : undefined }}
-      />
+      {/* Médaille du chapitre ; pas encore gagnée : son ombre, comme à l'entraînement. */}
       {record ? (
         <GameIcon
           id={BOSS_MEDAL_ICONS[record.bestMedal]}
@@ -168,11 +158,7 @@ function BossRow({ chapter, record, locked, onFight, onSoon }: BossRowProps) {
           label={`Médaille ${BOSS_MEDAL_LABELS[record.bestMedal]}`}
         />
       ) : (
-        <span
-          role="img"
-          aria-label="Pas encore de médaille"
-          className="border-outline/60 h-16 w-16 shrink-0 rounded-full border-[3px] border-dashed"
-        />
+        <MedalBadge medal="aucune" size={64} />
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-1 text-left">
         <span className="font-display text-xl leading-tight tracking-wide">{chapter.title}</span>
