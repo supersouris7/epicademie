@@ -207,10 +207,10 @@ describe('fin de séance : sens et « Je me sens capable ? »', () => {
         if (await screen.findByText(/Essaie encore !/).catch(() => null)) await answer(user, '-1');
         await waitFor(() => expect(screen.queryByRole('button', { name: ANSWER_KEY })).not.toBeInTheDocument());
       }
-      // Notion réussie : une seule phrase.
+      // Notion réussie : le récap s'ouvre à la demande, avec une seule phrase de sens.
+      await user.click(await screen.findByRole('button', { name: 'Voir mon récap' }));
       expect(await screen.findByText(/Avec un boulier ou un abaque/)).toBeInTheDocument();
       expect(screen.getAllByText(/^(À quoi ça sert|Le sais-tu \?|Qui s’en sert|Un peu d’histoire)$/)).toHaveLength(1);
-      await user.click(screen.getByRole('button', { name: 'Suite' }));
       const question = await screen.findByRole('group', { name: 'Je me sens capable ?' });
       const smileys = within(question).getAllByRole('button');
       expect(smileys.map((b) => b.textContent)).toEqual(['😕Pas encore', '🙂Un peu', '😄Oui']);

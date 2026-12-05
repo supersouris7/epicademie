@@ -78,8 +78,9 @@ describe('fin de partie : coffres seulement quand un palier est atteint', () => 
         tier: tier as 'bronze' | 'argent',
       })),
     });
+    await user.click(screen.getByRole('button', { name: '2 coffres à ouvrir' }));
     for (const [i, name] of ['Coffre de bronze', 'Coffre d’argent'].entries()) {
-      expect(screen.getAllByRole('dialog')).toHaveLength(1);
+      expect(screen.getAllByRole('dialog')).toHaveLength(2);
       const closed = screen.getByRole('dialog', { name: `Un ${name.toLowerCase()} !` });
       expect(closed).toHaveTextContent('Calcul mental');
       // Un seul coffre à la fois, et ce qu'il reste à ouvrir sous le coffre.
@@ -88,7 +89,7 @@ describe('fin de partie : coffres seulement quand un palier est atteint', () => 
       expect(await screen.findByRole('dialog', { name })).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Continuer' }));
     }
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'Coffre de bronze' })).toBeInTheDocument();
     expect(screen.getByText('+30 pièces')).toBeInTheDocument();
     const news = screen.getByRole('list', { name: 'Médailles et titres gagnés' });
@@ -99,10 +100,10 @@ describe('fin de partie : coffres seulement quand un palier est atteint', () => 
   });
 });
 
-describe('bilan d’une notion en 2 écrans', () => {
+describe('bilan d’une notion : un seul écran', () => {
   const NEGATIVE = /raté|perdu|échec|dommage|insuffisant|nul|mauvais|pas (gagné|de coffre)|aucun/i;
 
-  it('1) la médaille nouvelle en grand ; 2) « Trouvé seul » puis « Notion suivante »', async () => {
+  it('la médaille nouvelle en grand, 2 actions, « Trouvé seul » dans le récap', async () => {
     const user = userEvent.setup();
     const onExit = vi.fn();
     training(summary(4, 5), onExit);
@@ -111,13 +112,16 @@ describe('bilan d’une notion en 2 écrans', () => {
     expect(screen.queryByText(/Note :/)).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(NEGATIVE);
     expect(document.body.textContent).not.toMatch(BANNED);
-    await user.click(screen.getByRole('button', { name: 'Suite' }));
-    expect(screen.getByRole('heading', { level: 1, name: 'Trouvé seul : 3/4' })).toBeInTheDocument();
+    // Un chiffre fort, et au plus 2 actions (le récap s'ouvre à la demande).
+    expect(screen.getByTestId('end-value')).toHaveTextContent('5/5');
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Voir mon récap',
       'Notion suivante',
       'Rejouer',
-      'Mon chemin',
     ]);
+    await user.click(screen.getByRole('button', { name: 'Voir mon récap' }));
+    expect(screen.getByText('Trouvé seul : 3/4')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Fermer' }));
     expect(document.body.textContent).not.toMatch(NEGATIVE);
     await user.click(screen.getByRole('button', { name: 'Notion suivante' }));
     expect(onExit).toHaveBeenCalledWith(NEXT);
@@ -127,8 +131,11 @@ describe('bilan d’une notion en 2 écrans', () => {
     const user = userEvent.setup();
     const onExit = vi.fn();
     training(summary(4, 5), onExit, null);
-    await user.click(screen.getByRole('button', { name: 'Suite' }));
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Mon chemin', 'Rejouer']);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Voir mon récap',
+      'Mon chemin',
+      'Rejouer',
+    ]);
     await user.click(screen.getByRole('button', { name: 'Mon chemin' }));
     expect(onExit).toHaveBeenCalledWith('/jouer/entrainement/maths/m5-calcul');
   });

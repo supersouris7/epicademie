@@ -231,6 +231,7 @@ describe('combat de boss', () => {
     battle.state = { ...battle.state, question, mobsDefeated: 4, bossLives: 1, damage: 110, criticals: 6 };
     await answer(user, server);
     await wait(30_000);
+    await user.click(await screen.findByRole('button', { name: 'Voir mon récap' }));
     const stats = await screen.findByLabelText('Bilan du combat');
     expect(stats).toHaveTextContent(`Dégâts${battle.state.damage}`);
     expect(stats).toHaveTextContent('Critiques');
