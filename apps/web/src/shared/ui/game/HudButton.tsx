@@ -1,16 +1,38 @@
+import { useMenuClose } from './gameMenu.tsx';
+
 /**
  * Bouton discret de la dernière ligne du HUD (Pause, signalement) : petite pastille sombre de 32 px
- * dans une cible tactile de 44 px.
+ * dans une cible tactile de 44 px. Dans le menu du téléphone (voir `gameMenu`), un vrai bouton avec son nom.
  */
 export function HudButton({
   label,
   onClick,
+  closeMenu = false,
   children,
 }: {
   readonly label: string;
   readonly onClick: () => void;
+  /** Dans le menu : le toucher le referme (pas le signalement, dont la fenêtre vit dans le menu). */
+  readonly closeMenu?: boolean;
   readonly children: React.ReactNode;
 }) {
+  const close = useMenuClose();
+  if (close)
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          onClick();
+          if (closeMenu) close();
+        }}
+        className="cartoon cartoon-press bg-surface-2 font-display flex min-h-12 w-full items-center gap-3 px-3 text-base"
+      >
+        <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" aria-hidden>
+          {children}
+        </svg>
+        {label}
+      </button>
+    );
   return (
     <button
       type="button"

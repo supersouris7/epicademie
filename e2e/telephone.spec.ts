@@ -22,17 +22,19 @@ async function newPlayer(page: Page): Promise<void> {
 
 const box = async (page: Page, selector: string) => (await page.locator(selector).first().boundingBox())!;
 
-test('saisie : barre en bas, un seul outil, énoncé et HUD toujours visibles', async ({ page }) => {
+test('saisie : réponse dépliée, barre en bas, un seul outil, énoncé et HUD toujours visibles', async ({ page }) => {
   await newPlayer(page);
   await page.goto('/partie/entrainement/m5-espace/m5-disque');
   const tab = (name: string) => page.getByRole('tab', { name });
   const key = page.getByRole('button', { name: '7', exact: true });
-  const field = page.getByRole('button', { name: 'Ta réponse : toucher pour répondre' });
   const opened = page.getByRole('tab', { selected: true });
   const title = page.getByRole('heading', { level: 1 });
-  await expect(field).toBeVisible();
-  await expect(key).toHaveCount(0);
-  await expect(opened).toHaveCount(0);
+  // Plus de champ « toucher pour répondre » : le pavé est déplié d'emblée si l'énoncé tient.
+  await expect(page.getByRole('button', { name: /toucher pour répondre/ })).toHaveCount(0);
+  await expect(key).toBeVisible();
+  await expect(opened).toHaveCount(1);
+  await expect(tab('Répondre')).toHaveAttribute('aria-selected', 'true');
+  await expect(title).toBeInViewport({ ratio: 1 });
   await expectHud(page);
   const height = page.viewportSize()!.height;
   const hud = await box(page, '[data-hud]');
@@ -42,28 +44,39 @@ test('saisie : barre en bas, un seul outil, énoncé et HUD toujours visibles', 
   for (const t of await page.getByRole('tab').all()) {
     expect((await t.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
   }
-  // Indice : un équipement du HUD, plus rien dans la barre ; le OK ne donne pas d'indice.
-  await expect(page.locator('[data-hud]').getByRole('button', { name: /^Utiliser un Indice/ })).toBeVisible();
+  // Indice : un équipement du menu « Équipement », plus rien dans la barre ; le OK ne donne pas d'indice.
+  await tab('Équipement').click();
+  await expect(page.getByRole('tabpanel').getByRole('button', { name: /^Utiliser un Indice/ })).toBeVisible();
+  await tab('Équipement').click();
   await expect(
     page.getByRole('region', { name: 'Réponse et outils' }).getByRole('button', { name: /Indice/ }),
   ).toHaveCount(0);
 
-  await field.click();
-  await expect(key).toBeVisible();
   await expect(page.getByRole('button', { name: 'OK' })).toBeDisabled();
   await tab('Répondre').click();
-  await expect(key).toHaveCount(0);
+  await expect(key).toBeHidden();
 
-  for (const name of ['Calculatrice', 'Brouillon', 'Répondre']) {
+  for (const name of ['Calculatrice', 'Répondre']) {
     await tab(name).click();
     await expect(opened).toHaveCount(1);
     await expect(tab(name)).toHaveAttribute('aria-selected', 'true');
     await expect(title).toBeInViewport({ ratio: 1 });
     expect((await box(page, '[data-hud]')).y).toBe(hud.y);
   }
+  // Brouillon : toujours en pleine page, dessin seulement.
+  await tab('Brouillon').click();
+  const draft = page.getByRole('dialog', { name: 'Brouillon pleine page' });
+  await expect(draft).toBeVisible();
+  await expect(draft.getByRole('button', { name: 'Texte au clavier' })).toHaveCount(0);
+  await draft.getByRole('button', { name: 'Réduire' }).click();
+  await expect(draft).toBeHidden();
   await tab('Calculatrice').click();
+  // Calculatrice : toutes les touches entières, jamais écrasées.
   const panel = page.getByRole('tabpanel');
-  for (const k of await panel.getByRole('button').all()) await expect(k).toBeInViewport({ ratio: 0.99 });
+  await panel.getByRole('button', { name: '7', exact: true }).scrollIntoViewIfNeeded();
+  for (const k of await panel.getByRole('button').all()) {
+    expect((await k.boundingBox())!.height).toBeGreaterThanOrEqual(35);
+  }
   await tab('Calculatrice').click();
   await expect(opened).toHaveCount(0);
   await tab('Calculatrice').click();
@@ -80,16 +93,14 @@ test('saisie : barre en bas, un seul outil, énoncé et HUD toujours visibles', 
   await expect(ok).toHaveCount(0);
 });
 
-test('QCM : les choix restent affichés, outil ouvert compris', async ({ page }) => {
+test('QCM : aucun outil, les choix restent affichés', async ({ page }) => {
   await newPlayer(page);
   await page.goto('/partie/entrainement/m5-angles/m5-angles-paralleles');
   const choices = page.getByRole('tabpanel').getByRole('button', { name: /alternes|correspondants|opposés/ });
   await expect(choices.first()).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Répondre' })).toHaveCount(0);
-  const count = await choices.count();
-  await page.getByRole('tab', { name: 'Brouillon' }).click();
-  await expect(page.getByRole('img', { name: /Zone de brouillon/ })).toBeVisible();
-  await expect(choices).toHaveCount(count);
+  await expect(page.getByRole('tab', { name: 'Brouillon' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Calculatrice' })).toHaveCount(0);
   for (const c of await choices.all()) await expect(c).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
 });
@@ -120,7 +131,7 @@ test('clavier de l’appareil ouvert : HUD, énoncé et champ dans la hauteur vi
   await expect(page.locator('html')).not.toHaveAttribute('data-typing');
 });
 
-test('combat : objets et case vide alignés sur la ligne du HUD', async ({ page }) => {
+test('combat : objets, signalement et Pause dans le menu Équipement', async ({ page }) => {
   await newPlayer(page);
   // Deux objets et une case vide : l'équipement est fixé dans la réponse du serveur (affichage seul).
   await page.route('**/api/v1/battles', async (route) => {
@@ -131,8 +142,13 @@ test('combat : objets et case vide alignés sur la ligne du HUD', async ({ page 
   await page.goto('/partie/boss/m5-relatifs');
   await skipDialogue(page);
   await expect(page.locator('main[data-turn]')).toBeVisible({ timeout: 10_000 });
-  const slots = page.locator('[data-hud] [aria-label="Objets équipés"] > *');
-  await expect(slots).toHaveCount(3);
-  await expect(page.locator('[data-hud] [aria-label="Objets équipés"] > button')).toHaveCount(2);
+  // Téléphone : plus d'objets dans le HUD ; le menu « Équipement » les propose, avec leur nom.
+  await expect(page.locator('[data-hud]').getByRole('button')).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Équipement' }).click();
+  const items = page.getByRole('tabpanel').getByLabel('Objets équipés').getByRole('button');
+  await expect(items).toHaveCount(2);
+  await expect(items.first()).toContainText('Bouclier');
+  await expect(page.getByRole('tabpanel').getByRole('button', { name: 'Pause' })).toBeVisible();
+  await expect(page.getByRole('tabpanel').getByRole('button', { name: 'Signaler cette question' })).toBeVisible();
   await expectHud(page, { equipment: true });
 });

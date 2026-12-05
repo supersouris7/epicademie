@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { openAnswer } from './answer.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
-import { quitFromPause } from './hudChecks.ts';
+import { isPhonePortrait, openGameMenu, quitFromPause } from './hudChecks.ts';
 
 test('Entraînement : série complète de tables, correction, leçon et résultats', async ({ page }) => {
   test.setTimeout(60_000); // série complète : 5 questions + variantes
@@ -174,7 +174,14 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
   await expect(page.getByRole('button', { name: 'OK' })).toBeVisible();
 
   // Brouillon : on dessine, on change d'onglet, le dessin est conservé.
+  // Téléphone : toujours en pleine page (énoncé gardé en haut), dessin seulement ; ailleurs : feuille dans la zone d'outils.
+  const phone = isPhonePortrait(page);
+  const full = page.getByRole('dialog', { name: 'Brouillon pleine page' });
   await page.getByRole('tab', { name: 'Brouillon' }).click();
+  if (phone) {
+    await expect(full).toBeVisible();
+    await expect(full.getByRole('button', { name: 'Texte au clavier' })).toHaveCount(0);
+  }
   const canvas = page.getByRole('img', { name: /Zone de brouillon/ });
   const box = (await canvas.boundingBox())!;
   await page.mouse.move(box.x + 20, box.y + 30);
@@ -182,18 +189,27 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
   await page.mouse.move(box.x + 120, box.y + 60, { steps: 10 });
   await page.mouse.up();
   await expect(page.getByRole('button', { name: 'Annuler' })).toBeEnabled();
-  await page.getByRole('tab', { name: 'Calculatrice' }).click();
-  await page.getByRole('tab', { name: 'Brouillon' }).click();
-  await expect(page.getByRole('button', { name: 'Annuler' })).toBeEnabled();
-  // Pleine page : l'énoncé reste en haut, le dessin est conservé.
-  await page.getByRole('button', { name: 'Pleine page' }).click();
-  const full = page.getByRole('dialog', { name: 'Brouillon pleine page' });
-  await expect(full).toContainText('arrondie au dixième');
-  await expect(full.getByRole('button', { name: 'Annuler' })).toBeEnabled();
-  await full.getByRole('button', { name: 'Réduire' }).click();
+  if (phone) {
+    await expect(full).toContainText('arrondie au dixième');
+    await full.getByRole('button', { name: 'Réduire' }).click();
+    await expect(full).toBeHidden();
+    await page.getByRole('tab', { name: 'Calculatrice' }).click();
+    await page.getByRole('tab', { name: 'Brouillon' }).click();
+    await expect(full.getByRole('button', { name: 'Annuler' })).toBeEnabled();
+    await full.getByRole('button', { name: 'Réduire' }).click();
+  } else {
+    await page.getByRole('tab', { name: 'Calculatrice' }).click();
+    await page.getByRole('tab', { name: 'Brouillon' }).click();
+    await expect(page.getByRole('button', { name: 'Annuler' })).toBeEnabled();
+    // Pleine page : l'énoncé reste en haut, le dessin est conservé.
+    await page.getByRole('button', { name: 'Pleine page' }).click();
+    await expect(full).toContainText('arrondie au dixième');
+    await expect(full.getByRole('button', { name: 'Annuler' })).toBeEnabled();
+    await full.getByRole('button', { name: 'Réduire' }).click();
+  }
   await expect(full).toBeHidden();
-  // La réponse envoyée depuis la calculatrice est toujours là.
-  await page.getByRole('tab', { name: 'Répondre' }).click();
+  // La réponse envoyée depuis la calculatrice est toujours là (téléphone : la réponse se rouvre d'elle-même).
+  if (!phone) await page.getByRole('tab', { name: 'Répondre' }).click();
   await expect(page.getByLabel('Ta réponse')).toHaveText('78,539816');
 
   // Tableau de conversion à remplir, unités de l'énoncé surlignées.
@@ -210,6 +226,7 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
 
   // Pause aux couleurs de l'appli.
   // Pause : même bouton qu'au combat, menu Reprendre / Quitter (confirmé).
+  await openGameMenu(page);
   await page.getByRole('button', { name: 'Pause' }).click();
   await expect(page.getByRole('alertdialog', { name: 'Pause' })).toContainText('cette série ne sera pas comptée');
   await page.getByRole('button', { name: 'Reprendre' }).click();

@@ -35,6 +35,24 @@ describe('outils proposés', () => {
   });
 });
 
+describe('outils sur téléphone : seulement pour une réponse qui se calcule', () => {
+  const phoneTabs = (q: ReturnType<typeof generate>) => toolTabs(q, getSkill(q.skillId), true);
+  const questions = CHAPTERS.filter((c) => c.subject === 'maths' || c.subject === 'sciences').flatMap((c) =>
+    c.skills.flatMap((s) => ([1, 2] as const).map((level) => generate(s.id, level, 3))),
+  );
+  it('QCM, texte, ordre, paires, zone, point : la réponse seule', () => {
+    const touched = questions.filter((q) => q.answer.kind !== 'number' && q.answer.kind !== 'fraction');
+    expect(touched.length).toBeGreaterThan(0);
+    for (const q of touched) expect(phoneTabs(q), `${q.skillId} (${q.answer.kind})`).toEqual(['reponse']);
+  });
+  it('nombre et fraction : les outils habituels', () => {
+    const numeric = questions.filter((q) => q.answer.kind === 'number' && /\d/.test(q.prompt));
+    expect(numeric.some((q) => phoneTabs(q).includes('brouillon'))).toBe(true);
+    for (const q of questions.filter((x) => x.answer.kind === 'number' || x.answer.kind === 'fraction'))
+      expect(phoneTabs(q)).toEqual(toolTabs(q, getSkill(q.skillId)));
+  });
+});
+
 describe('brouillon : texte et gomme', () => {
   const texte = { color: '#000', text: 'abc\ndef', points: [[100, 100, 0.5]] as const };
   const trait = { color: '#000', points: [[10, 10, 0.5]] as const };

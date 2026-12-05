@@ -4,6 +4,7 @@ import { answerBattle } from './battle.ts';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { skipEmperor } from './heroSelect.ts';
+import { openGameMenu } from './hudChecks.ts';
 
 test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', async ({ page }) => {
   test.setTimeout(90_000);
@@ -59,6 +60,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await expect(page.getByRole('progressbar', { name: 'Mobs restants' })).toBeVisible({ timeout: 5000 });
   await expect(page.getByRole('img', { name: '3 cœurs sur 3' })).toBeVisible();
   // Pause : le même bouton qu'à l'entraînement.
+  await openGameMenu(page);
   await page.getByRole('button', { name: 'Pause' }).click();
   await expect(page.getByRole('alertdialog', { name: 'Pause' })).toContainText('le boss garde ses vies');
   await page.getByRole('button', { name: 'Reprendre' }).click();

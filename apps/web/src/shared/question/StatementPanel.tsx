@@ -26,6 +26,7 @@ export function StatementPanel({
 }) {
   return (
     <section
+      data-statement
       className={`side:justify-center-safe phone:gap-2 flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto ${className}`}
     >
       {head && <div className="flex shrink-0 flex-col">{head}</div>}

@@ -4,7 +4,7 @@ import type { BattleAnswerResult, BattleView } from '../packages/shared/src/inde
 import { openAnswer } from './answer.ts';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
-import { expectSceneUnderHud, hiddenStatement } from './hudChecks.ts';
+import { expectSceneUnderHud, hiddenStatement, isPhonePortrait } from './hudChecks.ts';
 
 /**
  * Lisibilité des questions sur les 3 profils (en portrait sur téléphone) : figure entière sans
@@ -232,11 +232,13 @@ test('téléphone : figure agrandie sous l’énoncé', async ({ page }, info) =
   const zoom = page.getByRole('dialog', { name: 'Figure agrandie' });
   const title = (await page.locator('main h1').boundingBox())!;
   expect((await zoom.boundingBox())!.y).toBeGreaterThanOrEqual(title.y + title.height - 1);
-  // La Pause reste devant la figure agrandie : « Reprendre » se touche.
-  await page.getByRole('button', { name: 'Pause' }).click();
-  const pause = page.getByRole('alertdialog', { name: 'Pause' });
-  await pause.getByRole('button', { name: 'Reprendre' }).click();
-  await expect(pause).toHaveCount(0);
+  // La Pause reste devant la figure agrandie : « Reprendre » se touche (téléphone : Pause est dans le menu, sous la figure).
+  if (!isPhonePortrait(page)) {
+    await page.getByRole('button', { name: 'Pause' }).click();
+    const pause = page.getByRole('alertdialog', { name: 'Pause' });
+    await pause.getByRole('button', { name: 'Reprendre' }).click();
+    await expect(pause).toHaveCount(0);
+  }
   await zoom.getByRole('button', { name: 'Réduire la figure' }).click();
   await expect(zoom).toHaveCount(0);
 });
