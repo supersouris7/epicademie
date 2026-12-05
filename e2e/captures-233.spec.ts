@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+import { createFirstProfile, signupFamily } from './family.ts';
+import { skipEmperor } from './heroSelect.ts';
+
+/**
+ * Captures de « Mon héros » dans le menu matière du Mode Histoire (encadré, puis choix ouvert) :
+ * `CAPTURES_233=<dossier>` les écrit ; sans cette variable (CI), le test est ignoré.
+ */
+const dir = process.env.CAPTURES_233;
+
+test('captures : mon héros au menu du Mode Histoire', async ({ page }, info) => {
+  test.skip(!dir, 'captures à la demande');
+  test.setTimeout(120_000);
+  const name = info.project.name;
+  await signupFamily(page);
+  await page.getByPlaceholder('Ex. Léa').fill('Léa');
+  await page.getByRole('button', { name: 'Une fille' }).click();
+  await page.getByLabel('Date de naissance').fill('2014-03-09');
+  await page.getByRole('button', { name: 'Oui', exact: true }).click();
+  await createFirstProfile(page);
+  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  const emperor = page.getByRole('dialog', { name: 'L’Empereur du Savoir' });
+  await emperor
+    .or(page.getByRole('button', { name: 'Maths', exact: true }))
+    .first()
+    .waitFor();
+  if (await emperor.isVisible()) await skipEmperor(page);
+  await page.getByRole('button', { name: 'Maths', exact: true }).click();
+  const mine = page.getByRole('region', { name: 'Mon héros' });
+  await expect(mine).toBeVisible();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${dir}/${name}-1-encadre.png` });
+  // Côte à côte dès la tablette ; au-dessus de l'équipement sur smartphone.
+  const a = (await mine.boundingBox())!;
+  const b = (await page.getByRole('region', { name: 'Équipe-toi pour ce combat' }).boundingBox())!;
+  if (name === 'smartphone') expect(a.y + a.height).toBeLessThanOrEqual(b.y + 1);
+  else expect(a.x + a.width).toBeLessThanOrEqual(b.x + 1);
+
+  await mine.getByRole('button', { name: 'Changer' }).click();
+  await expect(page.getByRole('dialog', { name: 'Choisis ton héros' })).toBeVisible();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${dir}/${name}-2-choix.png` });
+});

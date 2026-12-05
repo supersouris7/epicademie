@@ -4,3 +4,4 @@
 export * from './ProfileEditor.tsx';
 export * from './ProfilePicker.tsx';
 export * from './api.ts';
+export * from './HeroSelect.tsx';
