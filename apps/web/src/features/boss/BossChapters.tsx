@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Navigate, NavigationType, useLocation, useNavigate, useNavigationType, useParams } from 'react-router';
+import { Navigate, useNavigate, useParams } from 'react-router';
 import { chaptersOf, type Chapter } from '@epicademie/content';
 import {
   BOSS_MEDAL_LABELS,
@@ -30,10 +30,8 @@ import { useChapterAccess } from '../parent/index.ts';
 /** Chapitre réservé à l'abonnement familial. */
 const LOCKED = 'Ce chapitre fait partie de l’abonnement familial : demande à tes parents !';
 import { RELICS } from '../../design/relics.ts';
-import { BOSS_MEDAL_ICONS, bossOfSubject } from '../../design/bosses.ts';
+import { BOSS_MEDAL_ICONS } from '../../design/bosses.ts';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
-import { BossCloseUp } from '../../shared/battle/BattleScenes.tsx';
-import { subjectTaunt } from '../../shared/lib/battleLines.ts';
 
 import { ApiError } from '../../shared/api/client.ts';
 import { useGradeChoice } from '../../shared/lib/grades.ts';
@@ -47,17 +45,6 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
   const [toast, showToast] = useToast(2500);
   const canPlay = useChapterAccess();
   const [busy, setBusy] = useState(false);
-  // Gros plan du boss qui provoque, à chaque entrée dans la matière (passable d'un toucher).
-  // …mais pas au retour d'un combat ni par « précédent ».
-  const location = useLocation();
-  const navType = useNavigationType();
-  const [closeUp, setCloseUp] = useState(
-    // (Le 1er chargement de la page, adresse tapée ou rechargement, compte comme une entrée.)
-    () =>
-      (navType !== NavigationType.Pop || location.key === 'default') &&
-      !(location.state as { fromBattle?: boolean } | null)?.fromBattle,
-  );
-  const [roll] = useState(Math.random);
   const info = SUBJECTS.find((s) => s.id === subject);
   const { grade, grades, own, setGrade } = useGradeChoice(profile, subject);
   const swipe = useGradeSwipe(grades, grade, setGrade);
@@ -73,9 +60,6 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
   ) as Record<ItemId, number>;
   const equip = (items: readonly ItemId[]) =>
     run(async () => qc.setQueryData(bossesKey(profile.id), await equipItems(profile.id, items)));
-  const subjectIds = new Set(chaptersOf(subject).map((c) => c.id));
-  const wins = (overview?.records ?? []).filter((r) => subjectIds.has(r.chapterId)).reduce((n, r) => n + r.wins, 0);
-  const boss = bossOfSubject(subject);
 
   const run = async (fn: () => Promise<unknown>, done?: string) => {
     if (busy) return;
@@ -127,15 +111,6 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
         </PathStep>
       </PathList>
       {toast}
-      {closeUp && overview && (
-        <BossCloseUp
-          bossId={boss.id}
-          name={boss.name}
-          text={subjectTaunt(wins, profile.gender, roll, subject)}
-          expression={wins === 0 ? 'moqueur' : 'colere'}
-          onDone={() => setCloseUp(false)}
-        />
-      )}
     </PageShell>
   );
 }

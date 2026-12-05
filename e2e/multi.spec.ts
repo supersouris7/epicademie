@@ -13,7 +13,7 @@ test('Plusieurs joueurs : connectés, message, profil déjà ouvert refusé', as
   await expect(lea.getByRole('status').filter({ hasText: `Tom${suffix} est connecté(e)` })).toBeVisible();
   // Questy annonce les joueurs connectés dans « Mes amis » (plus sur l'accueil).
   await expect(lea.getByRole('button', { name: /Joueurs connectés/ })).toHaveCount(0);
-  await lea.getByRole('button', { name: 'Mes amis' }).click();
+  await lea.goto('/amis');
   await expect(lea.getByRole('button', { name: /Joueurs connectés : [1-9]/ })).toBeVisible();
   await expect(lea.getByText(new RegExp(`Tom${suffix}`)).first()).toBeVisible();
 

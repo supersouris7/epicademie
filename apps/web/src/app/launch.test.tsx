@@ -22,6 +22,19 @@ describe('ouverture de l’application', () => {
     expect(await hud()).toHaveTextContent('Léa');
   });
 
+  it('choix du joueur : prénom seul, sans question ni niveau, Espace parent en bouton à part', async () => {
+    renderApp('/', { profileId: null });
+    const lea = await screen.findByRole('button', { name: 'Léa' });
+    expect(lea).toBeInTheDocument();
+    expect(screen.queryByText('Qui joue ?')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Niveau \d/)).not.toBeInTheDocument();
+    const parent = screen.getByRole('button', { name: 'Espace parent' });
+    expect(parent.tagName).toBe('BUTTON');
+    // À part : ni dans la liste des joueurs, ni autour d'eux.
+    expect(parent.closest('ul')).toBeNull();
+    expect(parent.contains(lea)).toBe(false);
+  });
+
   it('joueur supprimé ou d’une autre famille : choix du joueur, et il est oublié', async () => {
     renderApp('/', { profileId: '99999999-9999-4999-8999-999999999999' });
     expect(await picker()).toBeInTheDocument();

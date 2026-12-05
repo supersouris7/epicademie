@@ -562,7 +562,6 @@ export function createDuels(deps: DuelDeps) {
   /** Parties en cours de jonction (vérification des matières) : une seule à la fois. */
   const joining = new Set<string>();
 
-
   return {
     /** Le joueur est-il en salon ou en duel (non invitable à autre chose) ? */
     isBusy,

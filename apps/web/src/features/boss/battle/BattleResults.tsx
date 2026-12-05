@@ -13,8 +13,6 @@ import { CharacterSprite } from '../../../shared/ui/game/CharacterSprite.tsx';
 import { BOSS_MEDAL_ICONS, bossOf } from '../../../design/bosses.ts';
 import { RELICS } from '../../../design/relics.ts';
 
-import { FROM_BATTLE } from './constants.ts';
-
 /** À partir de cette série, des éclairs s'ajoutent au feu d'artifice. */
 const LIGHTNING_COMBO = 5;
 
@@ -165,7 +163,7 @@ export function BattleResults({
           ? {
               label: 'Autres boss',
               icon: 'icons-navigation-next',
-              onClick: () => onExit(`/jouer/boss/${chapter.subject}?classe=${chapter.grade}`, FROM_BATTLE),
+              onClick: () => onExit(`/jouer/boss/${chapter.subject}?classe=${chapter.grade}`),
             }
           : {
               label: weak ? `On s’entraîne : ${weak.title}` : 'On s’entraîne',

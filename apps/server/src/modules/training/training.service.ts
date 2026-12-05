@@ -1,4 +1,5 @@
 import {
+  chaptersOf,
   check,
   formatAnswer,
   generate,
@@ -19,6 +20,7 @@ import {
   PERFECT_BONUS,
   defiBonusXp,
   defiChest,
+  defiAccess,
   defiScore,
   ECONOMY,
   referenceSecondsOf,
@@ -178,6 +180,18 @@ function gainedXp(rows: readonly FirstAttempt[], bonus: number, defi: boolean): 
 }
 
 /**
+ * Notions en jeu dans un défi (docs/adr/0059-coefficient-de-variete-defis.md) : celles de la matière que le joueur a
+ * médaillées (le tirage se fait parmi elles, `defiAccess`), hors notions désactivées, plus toute notion réellement
+ * répondue. Les accès par abonnement ne sont pas relus ici : le pool peut être surestimé pour un abonnement résilié.
+ */
+async function defiPool(tx: Tx, profileId: string, subject: string, rows: readonly FirstAttempt[]): Promise<number> {
+  const [progress, disabled] = await Promise.all([trainingRepo(tx).skillStates(profileId), disabledSkills(tx)]);
+  const ids = chaptersOf(subject).flatMap((c) => c.skills.map((s) => s.id));
+  const { skillIds } = defiAccess(ids, progress, new Set(disabled));
+  return new Set([...skillIds, ...rows.map((r) => r.skillId)]).size;
+}
+
+/**
  * Score d'un défi, recompté ici sur les réponses enregistrées, et record personnel (par matière et
  * par classe du joueur). Le profil est verrouillé par l'appelant.
  */
@@ -186,8 +200,9 @@ async function settleDefi(
   profile: { readonly id: string; readonly grade: Parameters<typeof playedGrade>[0] },
   session: { readonly subject: DefiRecord['subject'] },
   mode: DefiKind,
-  rows: readonly FirstAttempt[],
+  played: { readonly rows: readonly FirstAttempt[]; readonly notions: number },
 ): Promise<DefiResult> {
+  const { rows, notions } = played;
   const points = defiScore(
     rows.map((r) => {
       const level = r.level as Level;
@@ -200,6 +215,7 @@ async function settleDefi(
         referenceS: referenceSecondsOf(question, formatAnswer(question)),
       };
     }),
+    notions,
   );
   const key = { mode, subject: session.subject, grade: playedGrade(profile.grade) };
   const previousBest = await repo.defiBest(profile.id, key);
@@ -265,7 +281,8 @@ async function settleRewards(
   const rewards = await awardMastery(tx, random, profile);
   const kind = defiOf(session.mode);
   if (!kind) return { rewards, chests: [], earned: { coins: 0, diamonds: 0 } };
-  const defi = await settleDefi(trainingRepo(tx), profile, session, kind, p.rows);
+  const notions = await defiPool(tx, profile.id, session.subject, p.rows);
+  const defi = await settleDefi(trainingRepo(tx), profile, session, kind, { rows: p.rows, notions });
   const record = await defiReward(tx, random, profile.id, { kind, result: defi, correct: p.correct });
   if (record) await profilesRepo(tx).credit(profile.id, { xp: 0, coins: record.coins, diamonds: record.diamonds });
   return {

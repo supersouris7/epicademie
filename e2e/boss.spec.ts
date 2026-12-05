@@ -25,13 +25,8 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
     }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
-  // Gros plan du boss de la matière qui provoque, puis choix du chapitre.
-  const closeUp = page.getByRole('dialog', { name: 'Sorcier π te provoque' });
-  await expect(closeUp).toContainText(/challenger|Aucun chapitre|n’ont pas mangé|cube/);
-  // On passe le gros plan en touchant l'écran.
-  await page.waitForTimeout(700); // anti double-toucher
-  await closeUp.getByRole('button', { name: 'Passer' }).click();
-  await expect(closeUp).toHaveCount(0);
+  // Pas de gros plan du boss : le choix du chapitre s'ouvre directement.
+  await expect(page.getByRole('dialog', { name: /te provoque/ })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Mode Histoire' })).toBeVisible();
   // Tous les boss sont ouverts d'emblée ; chapitres sans boss « À venir ». Panneau « Équipement ».
   const relatifs = page.getByRole('listitem').filter({ hasText: 'Nombres relatifs' });
@@ -148,11 +143,6 @@ test('Défaite : 5 secondes pour recommencer, puis l’entraînement', async ({ 
   await page.getByRole('button', { name: /^Mode Histoire/ }).click();
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
-  const provoke = page.getByRole('dialog', { name: /te provoque/ });
-  await expect(provoke).toBeVisible(); // l'écran est chargé à la demande
-  await page.waitForTimeout(700); // anti double-toucher
-  await provoke.getByRole('button', { name: 'Passer' }).click();
-  await expect(provoke).toHaveCount(0);
   const started = page.waitForResponse((r) => r.url().endsWith('/api/v1/battles'));
   await page
     .getByRole('listitem')

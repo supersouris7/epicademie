@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { chaptersOf } from '@epicademie/content';
-import { DEFI_MIN_MEDALS, defiAccess, type DefiAccess } from '@epicademie/engine';
-import { SUBJECTS, type SubjectId } from '@epicademie/shared';
+import { defiAccess, type DefiAccess } from '@epicademie/engine';
+import type { SubjectId } from '@epicademie/shared';
 import { useSkills } from '../../shared/api/queries.ts';
 import { useChapterAccess } from '../parent/index.ts';
 import { useDisabledSkills } from '../training/index.ts';
@@ -24,19 +24,4 @@ export function useDefiAccess(profileId: string) {
     [canPlay, progress, disabled],
   );
   return { loading: loadingSkills || loadingDisabled, accessOf };
-}
-
-/** Matière jouable la plus proche du déblocage, ou null tant qu'aucune médaille n'est gagnée. */
-export function closestSubject(accessOf: (subject: SubjectId) => DefiAccess): SubjectId | null {
-  let closest: SubjectId | null = null;
-  let missing = DEFI_MIN_MEDALS;
-  for (const s of SUBJECTS) {
-    if (!s.available) continue;
-    const access = accessOf(s.id);
-    if (access.missing < missing) {
-      closest = s.id;
-      missing = access.missing;
-    }
-  }
-  return closest;
 }
