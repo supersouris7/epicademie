@@ -76,3 +76,14 @@ export const PlayedDaysSchema = z.object({
   goal: z.number().int().positive(),
 });
 export type PlayedDays = z.infer<typeof PlayedDaysSchema>;
+
+/** Mois du calendrier des activités : `AAAA-MM`. */
+export const CalendarMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+
+/** Calendrier des activités : les jours joués d'un mois (jour du fuseau de la famille, `AAAA-MM-JJ`). */
+export const PlayedMonthSchema = z.object({
+  today: z.string(),
+  month: CalendarMonthSchema,
+  days: z.array(z.string()),
+});
+export type PlayedMonth = z.infer<typeof PlayedMonthSchema>;

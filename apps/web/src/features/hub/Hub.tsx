@@ -12,6 +12,7 @@ import {
   type ModeId,
   type Profile,
 } from '@epicademie/shared';
+import { useRealtime } from '../realtime/index.ts';
 import { closestSubject, DefiLockDialog, lockLabel, lockMessage, LockProgress, useDefiAccess } from '../defis/index.ts';
 import { comingSoon } from '../../shared/lib/comingSoon.ts';
 import { ModeTile } from '../../shared/ui/ModeTile.tsx';
@@ -61,6 +62,8 @@ export function Hub({ profile }: { readonly profile: Profile }) {
   const navigate = useNavigate();
   const { locked, closest, tile, message } = useHubDefiLock(profile);
   const [explain, setExplain] = useState(false);
+  // Joueurs connectés (famille et amis), soi-même exclu.
+  const onlineCount = useRealtime((s) => s.online.filter((p) => p.id !== profile.id).length);
   const isLocked = (id: ModeId) => locked && (id === 'chrono' || id === 'survie');
 
   return (
@@ -117,8 +120,17 @@ export function Hub({ profile }: { readonly profile: Profile }) {
 
       {MODE_CATEGORIES.filter((cat) => cat.id !== 'apprendre').map((cat) => (
         <section key={cat.id} className="flex flex-col gap-3" aria-labelledby={`groupe-${cat.id}`}>
-          <h2 id={`groupe-${cat.id}`} className="font-display text-2xl tracking-wide">
+          <h2 id={`groupe-${cat.id}`} className="font-display flex items-center gap-2 text-2xl tracking-wide">
             {cat.name}
+            {cat.id === 'multi' && onlineCount > 0 && (
+              <span
+                role="img"
+                aria-label={`${onlineCount} joueur${onlineCount > 1 ? 's' : ''} connecté${onlineCount > 1 ? 's' : ''}`}
+                className="bg-success rounded-full px-2.5 py-0.5 text-base leading-tight text-white"
+              >
+                {onlineCount}
+              </span>
+            )}
           </h2>
           {/* Multijoueur (ancien onglet « Multi ») : les modes, puis les amis et le mode TV. */}
           <ul className="grid grid-cols-2 gap-4 phone:grid-cols-1">

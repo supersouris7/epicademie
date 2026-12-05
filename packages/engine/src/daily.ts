@@ -138,5 +138,5 @@ export function dueStreakChests(
 
 /** Coffre de la série (départ argent au 4e jour, or au 7e), qui peut monter, avec un Indice en plus. */
 export function streakChest(days: StreakChestDays, random: () => number): Chest {
-  return { ...withHint(fillChest(ECONOMY.streakChests[days], random)), from: 'Ma série' };
+  return { ...withHint(fillChest(ECONOMY.streakChests[days], random)), from: 'Série quotidienne' };
 }

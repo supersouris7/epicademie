@@ -56,7 +56,7 @@ describe('connexion temps réel', () => {
     expect(sockets.length).toBe(count);
   });
 
-  it('un joueur (famille ou ami) se connecte : « X vient de se connecter », pas pour la 1re liste', () => {
+  it('un joueur (famille ou ami) se connecte : « X est connecté(e) », pas pour la 1re liste', () => {
     useRealtime.getState().connect('p1');
     const lea: OnlinePlayer = {
       id: 'p1',

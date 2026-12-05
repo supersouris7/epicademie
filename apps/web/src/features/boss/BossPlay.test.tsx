@@ -208,18 +208,18 @@ describe('combat de boss', () => {
     expect(items(server)).toHaveLength(1);
   });
 
-  it('critique dès le 1er coup, combo visible dès 2, bilan de combat', async () => {
+  it('dégâts sans « CRITIQUE », combo visible dès 2, bilan de combat', async () => {
     const play = vi.spyOn(sound, 'playSound');
     const { user, server } = renderApp(PATH, { fakeTimers: true, battleAnswers: true });
     await skipIntro(user);
     await answer(user, server);
     await wait(600);
     const scene = screen.getByTestId('battle-scene');
-    expect(scene).toHaveTextContent('CRITIQUE !');
+    expect(scene).not.toHaveTextContent('CRITIQUE');
     expect(scene).toHaveTextContent('−15');
     expect(scene).not.toHaveTextContent('COMBO');
-    expect(scene.querySelector('[data-shot="critical"]')).not.toBeNull();
-    expect(play).toHaveBeenCalledWith('combo');
+    expect(scene.querySelector('[data-shot="critical"]')).toBeNull();
+    expect(play).toHaveBeenCalledWith('correct');
     await wait(1500);
     await answer(user, server);
     await wait(600);
@@ -231,9 +231,10 @@ describe('combat de boss', () => {
     battle.state = { ...battle.state, question, mobsDefeated: 4, bossLives: 1, damage: 110, criticals: 6 };
     await answer(user, server);
     await wait(30_000);
+    await user.click(await screen.findByRole('button', { name: 'Voir mon récap' }));
     const stats = await screen.findByLabelText('Bilan du combat');
     expect(stats).toHaveTextContent(`Dégâts${battle.state.damage}`);
-    expect(stats).toHaveTextContent('Critiques');
+    expect(stats).not.toHaveTextContent('Critiques');
     expect(stats).toHaveTextContent('Combo max');
   });
 

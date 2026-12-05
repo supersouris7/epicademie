@@ -20,6 +20,7 @@ import {
   type Daily,
   type DailyChestResult,
   type PlayedDays,
+  type PlayedMonth,
   type Quest,
   type QuestId,
   type Streak,
@@ -240,6 +241,13 @@ export function createDailyService({ db, clock, random, config, billing, onChest
     /** Ces coffres de la série ont été montrés. */
     async seeStreakChests(profileId: string, keys: readonly StreakChestKey[]): Promise<void> {
       await dailyRepo(db, timeZone).seeStreakChests(profileId, keys);
+    },
+
+    /** Calendrier des activités : jours joués d'un mois (`AAAA-MM`), lecture seule. */
+    async playedMonth(profileId: string, month: string): Promise<PlayedMonth> {
+      const from = `${month}-01`;
+      const played = await dailyRepo(db, timeZone).playedDaysSince(profileId, sinceOf(from), from);
+      return { today: clock.today(), month, days: [...played].filter((d) => d.startsWith(month)).toSorted() };
     },
 
     /** Espace parent : jours joués cette semaine et la précédente (lecture seule). */

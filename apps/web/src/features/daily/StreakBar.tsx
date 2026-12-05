@@ -119,7 +119,7 @@ export function StreakBar({ streak: { days, chests } }: { readonly streak: Strea
       <div className="relative">
         <span aria-hidden className={`${TRACK} bg-outline right-4 h-[0.625rem] rounded-full`} style={RAISED} />
         <span aria-hidden className={`${TRACK} bg-locked-text right-4 z-10 h-[0.375rem]`} style={HOLLOW} />
-        <ol aria-label={`Ma série : ${count}`} className="flex justify-between">
+        <ol aria-label={`Série quotidienne : ${count}`} className="flex justify-between">
           {STEPS.map((rank) => (
             <Step key={rank} rank={rank} position={position} chest={chests.find((c) => c.days === rank)} />
           ))}
