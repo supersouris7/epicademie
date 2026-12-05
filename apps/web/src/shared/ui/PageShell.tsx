@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import type { Profile } from '@epicademie/shared';
+import type { SwipeHandlers } from '../lib/swipe.ts';
 import { MainNav } from './MainNav.tsx';
 import { GameButton } from './game/GameButton.tsx';
 import { GameBackdrop } from './game/GameBackdrop.tsx';
@@ -15,14 +16,19 @@ interface PageShellProps {
   readonly children: ReactNode;
   /** Écran principal : barre du haut figée (joueur et onglets). */
   readonly nav?: Profile;
+  /** Glissement horizontal du pouce sur toute la page (ex. changer de classe). */
+  readonly swipe?: SwipeHandlers;
 }
 
-export function PageShell({ title, hideTitle = false, back, actions, children, nav }: PageShellProps) {
+export function PageShell({ title, hideTitle = false, back, actions, children, nav, swipe }: PageShellProps) {
   const navigate = useNavigate();
   // Titre masqué sans bouton ni action : pas de barre vide (le titre reste lu par les lecteurs d'écran).
   const hasHeader = (title !== undefined && !hideTitle) || back !== undefined || actions !== undefined;
   return (
-    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-5 overflow-x-clip px-4 pb-6 sm:px-6 sm:pb-8">
+    <div
+      className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-5 overflow-x-clip px-4 pb-6 sm:px-6 sm:pb-8"
+      {...swipe}
+    >
       <GameBackdrop />
       {nav && <MainNav profile={nav} />}
       {hasHeader && (
