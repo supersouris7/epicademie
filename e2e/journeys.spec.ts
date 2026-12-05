@@ -373,7 +373,7 @@ test('Vocabulaire : le dictionnaire explique « quotient » avec la division pos
   await expect(page.getByRole('dialog').getByLabel(/le lien entre cm, cm² et cm³/)).toBeVisible();
 });
 
-const fireFrame = (page: Page) => page.getByRole('region', { name: 'Ma série' });
+const fireFrame = (page: Page) => page.getByRole('region', { name: 'Série quotidienne' });
 const questsFrame = (page: Page) => page.getByRole('region', { name: /^Missions du jour/ });
 
 /**
@@ -485,7 +485,7 @@ test('Accueil : série de feu à 0, 3, 4, 5 et 7 jours ; coffre montré d’offi
     days = count;
     await page.reload();
     const label = `${count} ${count > 1 ? 'jours' : 'jour'} d’affilée`;
-    await expect(fireFrame(page).getByRole('list', { name: `Ma série : ${label}` })).toBeVisible();
+    await expect(fireFrame(page).getByRole('list', { name: `Série quotidienne : ${label}` })).toBeVisible();
     await expectStreakBar(page);
     await testInfo.attach(`serie-${count}-jours`, {
       body: await page.screenshot({ animations: 'disabled' }),
@@ -494,7 +494,7 @@ test('Accueil : série de feu à 0, 3, 4, 5 et 7 jours ; coffre montré d’offi
     if (count >= 5) await captureFrame(fireFrame(page), testInfo, `ma-serie-${count}-jours`);
   }
 
-  const won = { rarity: 'epique', startRarity: 'epique', from: 'Ma série', items: { indice: 1 }, coins: 40 };
+  const won = { rarity: 'epique', startRarity: 'epique', from: 'Série quotidienne', items: { indice: 1 }, coins: 40 };
   await page.route('**/api/v1/profiles/*/daily/streak/catch-up', (route) =>
     route.fulfill({
       json: { chests: [{ ...won, diamonds: 0, hero: null }], keys: [{ cycle: real.day, days: 7 }] },
@@ -525,7 +525,7 @@ async function expectStreakBar(page: Page): Promise<void> {
         const r = e.getBoundingClientRect();
         return { x: r.x + r.width / 2, y: r.y + r.height / 2, width: r.width, height: r.height };
       };
-      const list = root.querySelector('ol[aria-label^="Ma série"]')!;
+      const list = root.querySelector('ol[aria-label^="Série quotidienne"]')!;
       const trail = root.querySelector('[data-testid="fire-trail"]');
       return {
         inner: root.querySelector('h2')!.getBoundingClientRect().width,
@@ -628,7 +628,14 @@ test('Accueil : ouverture du jour, une fois par jour, sans récompense', async (
 test('Accueil : ouverture du 4e jour, coffre ouvert puis retour au jeu', async ({ page }, info) => {
   await signupFamily(page);
   await createProfile(page, `Cof${Date.now() % 10000}`);
-  const won = { rarity: 'rare', from: 'Ma série', items: { indice: 1 }, coins: 20, diamonds: 0, hero: null } as const;
+  const won = {
+    rarity: 'rare',
+    from: 'Série quotidienne',
+    items: { indice: 1 },
+    coins: 20,
+    diamonds: 0,
+    hero: null,
+  } as const;
   await mockStreak(page, 4, [won]);
   const opening = page.getByTestId('daily-opening');
   await page.reload();
@@ -667,7 +674,7 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
   for (const row of await missions.all()) {
     await expect.poll(async () => (await row.boundingBox())!.height).toBeGreaterThanOrEqual(43.9);
   }
-  await expect(card.getByRole('list', { name: 'Ma série : 0 jour d’affilée' })).toBeVisible();
+  await expect(card.getByRole('list', { name: 'Série quotidienne : 0 jour d’affilée' })).toBeVisible();
 
   // Une série d'une réponse, posée directement par l'API (le jeu est couvert par training.spec).
   const headers = { origin: new URL(page.url()).origin };
@@ -694,7 +701,7 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
   expect((await page.request.post(`/api/v1/sessions/${id}/finish`, { headers })).status()).toBe(200);
 
   await page.reload();
-  await expect(card.getByRole('list', { name: 'Ma série : 1 jour d’affilée' })).toBeVisible();
+  await expect(card.getByRole('list', { name: 'Série quotidienne : 1 jour d’affilée' })).toBeVisible();
   await expectStreakBar(page);
   await expectSmoothFire(page, info, fireFrame(page).getByTestId('fire-trail'), 'accueil');
   await page.goto('/parent');

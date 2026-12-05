@@ -77,7 +77,7 @@ describe('ChestReveal', () => {
     expect(button.querySelector('img')?.getAttribute('src')).toContain('commun');
     await user.click(button);
     // Tremblement, puis premier cran : bronze → argent.
-    expect(screen.getByTestId('chest-say')).toHaveTextContent('…');
+    expect(screen.getByTestId('chest-say')).toBeEmptyDOMElement();
     await wait(700);
     expect(screen.getByTestId('chest-say')).toHaveTextContent('Il devient un coffre d’ARGENT !');
     expect(

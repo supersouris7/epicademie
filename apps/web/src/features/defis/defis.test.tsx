@@ -48,7 +48,7 @@ describe('défis', () => {
     expect(screen.getByRole('progressbar', { name: 'Temps restant' })).toHaveAttribute('aria-valuenow', '100');
     expect(screen.getByText(/^Record \d+$/)).toBeInTheDocument();
     await quit(user);
-    expect(await screen.findByRole('heading', { name: /0 points/ })).toBeInTheDocument();
+    expect(await screen.findByTestId('end-value')).toHaveTextContent('0');
   });
 
   it('Pause : le chronomètre et la question sont figés, puis reprennent', async () => {
@@ -130,6 +130,8 @@ describe('défis', () => {
     expect(await screen.findByRole('list', { name: 'Règles' })).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
     expect(screen.queryByText(/COMBO|Points ×m|CRITIQUE/)).not.toBeInTheDocument();
+    // Une seule mention courte, hors des pastilles.
+    expect(await screen.findByText('Plus de notions = plus de points !')).toBeInTheDocument();
   });
 
   it('Questions à revoir : question, réponse donnée, bonne réponse et explication', async () => {
@@ -207,6 +209,7 @@ describe('défis', () => {
     const { user } = renderApp('/partie/defi/survie/maths', GOLD);
     await go(user);
     await quit(user);
+    await user.click(await screen.findByRole('button', { name: 'Voir mon récap' }));
     expect(await screen.findByText(/Un coffre t’attend quand tu bats ton record/)).toBeInTheDocument();
   });
 
@@ -232,7 +235,9 @@ describe('défis', () => {
     });
     await go(user);
     await quit(user);
-    expect(await screen.findByText(/\+60 XP · \+71/)).toBeInTheDocument();
+    expect(await screen.findByText('+71')).toBeInTheDocument();
+    expect(screen.getByText('+60')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '2 coffres à ouvrir' }));
     expect(screen.getByRole('dialog', { name: 'Un coffre de bronze !' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Ouvrir le coffre/ }));
     await user.click(await screen.findByRole('button', { name: 'Continuer' }));

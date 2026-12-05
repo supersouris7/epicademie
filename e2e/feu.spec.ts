@@ -147,10 +147,6 @@ test('Mode Histoire : la vie du boss prend feu au 3e coup d’affilée', async (
   await page.getByRole('button', { name: /^Mode Histoire/ }).click();
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
-  const provoke = page.getByRole('dialog', { name: /te provoque/ });
-  await expect(provoke).toBeVisible();
-  await page.waitForTimeout(700); // anti double-toucher
-  await provoke.getByRole('button', { name: 'Passer' }).click();
   const started = page.waitForResponse((r) => r.url().endsWith('/api/v1/battles'));
   await page
     .getByRole('listitem')

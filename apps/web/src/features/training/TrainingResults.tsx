@@ -1,63 +1,17 @@
-import { useState, type ReactNode } from 'react';
-import { RecapScreen } from './GameRecap.tsx';
-import { motion } from 'motion/react';
 import { getChapter, getSkill, pickSens } from '@epicademie/content';
 import { accord, type Gender, type SessionSummary } from '@epicademie/shared';
-import { GameButton } from '../../shared/ui/game/GameButton.tsx';
-import { Confetti } from '../../shared/ui/Confetti.tsx';
-import { GainBadges, MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { medal, MEDAL_LABELS } from '@epicademie/engine';
-import { SensNote } from '../../shared/ui/SensNote.tsx';
-import { FeelingQuestion } from './FeelingQuestion.tsx';
-import { QuestyPose } from '../../shared/ui/mascot/QuestyPose.tsx';
-import type { QuestyPoseId } from '../../shared/ui/mascot/poses.ts';
-import type { MoodId } from '../../shared/ui/mascot/moods.ts';
+import type { CelebrationEffect } from '../../shared/ui/Celebration.tsx';
 import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
+import { EndFact, EndScreen } from '../../shared/ui/game/EndScreen.tsx';
+import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
+import type { MoodId } from '../../shared/ui/mascot/moods.ts';
+import type { QuestyPoseId } from '../../shared/ui/mascot/poses.ts';
+import { QuestyPose } from '../../shared/ui/mascot/QuestyPose.tsx';
+import { SensNote } from '../../shared/ui/SensNote.tsx';
+import { GameRecap } from './GameRecap.tsx';
 import { RewardNews } from './MasteryViews.tsx';
 import type { Missed } from './types.ts';
-
-/**
- * Bilan d'une série en deux écrans : 1) la médaille en grand, l'XP et, quand un palier est atteint,
- * les coffres ; 2) récap (« Trouvé seul », erreurs avec la bonne réponse, mot de Questy) puis
- * « Notion suivante », ou rejouer.
- */
-export function Results({
-  profileId,
-  summary,
-  sessionId,
-  missed,
-  gender,
-  adult,
-  chapterId,
-  path,
-  onExit,
-  onReplay,
-}: {
-  profileId: string;
-  summary: SessionSummary;
-  /** Partie terminée (réponse « Je me sens capable ? »). */
-  sessionId: string | null;
-  missed: readonly Missed[];
-  gender: Gender | null;
-  /** Profil adulte. */
-  adult: boolean;
-  chapterId: string;
-  /** Questions trouvées seul, et adresse de la suite du chemin. */
-  path: NotionPath;
-  onExit: (to: string) => void;
-  onReplay: () => void;
-}) {
-  const [screen, setScreen] = useState<'rewards' | 'recap'>('rewards');
-  const list = `/jouer/entrainement/${getChapter(chapterId)?.subject ?? 'maths'}/${chapterId}`;
-  if (screen === 'rewards') {
-    return <RewardsScreen profileId={profileId} summary={summary} gender={gender} onNext={() => setScreen('recap')} />;
-  }
-  return (
-    <NotionRecap profileId={profileId} path={path} missed={missed} list={list} onExit={onExit} onReplay={onReplay}>
-      {sessionId && <FeelingQuestion sessionId={sessionId} adult={adult} />}
-    </NotionRecap>
-  );
-}
 
 /** Série d'une notion du chemin : questions trouvées seul, et adresse de la suite (null au bout). */
 interface NotionPath {
@@ -65,179 +19,140 @@ interface NotionPath {
   readonly next: string | null;
 }
 
-/** Récap d'une notion : un seul bouton principal vers la suite du chemin, « Rejouer » en second. */
-function NotionRecap({
+/** Fête de la série : feu d'artifice pour un sans-faute, confettis pour une réussite, rien (encouragement) sinon. */
+function effectsOf(summary: SessionSummary, fresh: boolean): readonly CelebrationEffect[] {
+  if (summary.perfect) return ['fireworks'];
+  const levelUp = summary.levelAfter > summary.levelBefore;
+  return summary.scoreOn20 >= 10 || levelUp || fresh || summary.chests.length > 0 ? ['confetti'] : [];
+}
+
+/** Libellé de la pastille qui ouvre le butin. */
+const chestsLabel = (n: number) =>
+  n > 1 ? `${n} coffres à ouvrir` : n === 1 ? 'Un coffre à ouvrir' : 'Mes récompenses';
+
+/**
+ * Bilan d'une série : UN écran, une page sans défilement. Le chiffre fort (bonnes réponses), la médaille,
+ * l'XP ; le butin (coffres, titres) et le récap (erreurs, mot de sens) s'ouvrent à la demande.
+ * Une action principale (notion suivante) et « Rejouer ».
+ */
+export function Results({
   profileId,
-  path,
+  summary,
   missed,
-  list,
+  gender,
+  chapterId,
+  path,
   onExit,
   onReplay,
-  children,
 }: {
-  readonly profileId: string;
-  readonly path: NotionPath;
-  readonly missed: readonly Missed[];
-  /** Chemin des notions du chapitre. */
-  readonly list: string;
-  readonly onExit: (to: string) => void;
-  readonly onReplay: () => void;
-  readonly children: ReactNode;
+  profileId: string;
+  summary: SessionSummary;
+  missed: readonly Missed[];
+  gender: Gender | null;
+  chapterId: string;
+  /** Questions trouvées seul, et adresse de la suite du chemin. */
+  path: NotionPath;
+  onExit: (to: string) => void;
+  onReplay: () => void;
 }) {
-  const { alone, total } = path.found;
-  return (
-    <RecapScreen
-      profileId={profileId}
-      title={alone > 0 ? `Trouvé seul : ${alone}/${total}` : 'Ton récap'}
-      rows={[]}
-      table={false}
-      missed={missed}
-    >
-      {children}
-      <div className="flex w-full flex-col items-center gap-3">
-        <GameButton size="lg" icon="icons-navigation-next" onClick={() => onExit(path.next ?? list)}>
-          {path.next ? 'Notion suivante' : 'Mon chemin'}
-        </GameButton>
-        <div className="flex flex-wrap justify-center gap-3">
-          <GameButton variant="accent" icon="icons-navigation-retry" onClick={onReplay}>
-            Rejouer
-          </GameButton>
-          {path.next && (
-            <GameButton variant="surface" size="sm" onClick={() => onExit(list)}>
-              Mon chemin
-            </GameButton>
-          )}
-        </div>
-      </div>
-    </RecapScreen>
-  );
-}
-
-/** Premier écran du bilan : la médaille de la notion, les coffres gagnés et l'XP. */
-function RewardsScreen({
-  profileId,
-  summary,
-  gender,
-  onNext,
-}: {
-  readonly profileId: string;
-  readonly summary: SessionSummary;
-  readonly gender: Gender | null;
-  readonly onNext: () => void;
-}) {
-  const levelUp = summary.levelAfter > summary.levelBefore;
+  const list = `/jouer/entrainement/${getChapter(chapterId)?.subject ?? 'maths'}/${chapterId}`;
+  // Série ratée : on propose de la rejouer d'abord, la notion suivante passe en second.
+  const failed = summary.scoreOn20 < 10;
+  const forward = {
+    label: path.next ? 'Notion suivante' : 'Mon chemin',
+    icon: 'icons-navigation-next',
+    onClick: () => onExit(path.next ?? list),
+  };
+  const replay = { label: 'Rejouer', icon: 'icons-navigation-retry', onClick: onReplay };
   const only = summary.skills.length === 1 ? summary.skills[0] : undefined;
-  // Une médaille à montrer : elle ouvre le bilan, sans bandeau au-dessus.
-  const medalFirst = only !== undefined && medal({ best: only.bestAfter }) !== 'aucune';
+  const earned = only ? medal({ best: only.bestAfter }) : 'aucune';
+  const fresh = only !== undefined && isNewMedal(only);
+  const { mood, pose, message } = tone(summary, gender);
+  const { regular, chests } = summary;
+  const rewards = summary.rewards ?? [];
+  const skillTitle = only ? getSkill(only.skillId)?.title : undefined;
+  const sens = only && only.correct > 0 ? pickSens(getSkill(only.skillId), summary.xpGained) : undefined;
   return (
-    <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-5 px-4 py-6">
-      {(summary.perfect || levelUp || summary.chests.length > 0 || (only && isNewMedal(only))) && <Confetti />}
-      {medalFirst ? <NotionMedal skill={only} /> : <ScoreBanner summary={summary} gender={gender} score={!only} />}
-
-      <ChestCascade chests={summary.chests} />
-      <RewardNews profileId={profileId} rewards={summary.rewards ?? []} />
-
-      {/* Série sans rien à compter : pas de « +0 ». */}
-      {(!only || summary.xpGained > 0) && (
-        <GainBadges
-          xp={summary.xpGained}
-          coins={summary.coinsGained}
-          xpLabel={`XP${summary.perfect ? ' (bonus sans-faute)' : ''}`}
-        />
-      )}
-
-      {levelUp && (
-        <motion.div
-          initial={{ scale: 0.5, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="cartoon bevel bg-accent font-display text-toon p-4 text-center text-3xl"
-        >
-          Niveau {summary.levelAfter} atteint !
-        </motion.div>
-      )}
-
-      {only && <SkillSens summary={summary} />}
-
-      <div className="flex justify-center">
-        <GameButton size="lg" icon="icons-navigation-next" onClick={onNext}>
-          Suite
-        </GameButton>
-      </div>
-    </div>
+    <EndScreen
+      effects={effectsOf(summary, fresh)}
+      title={fresh ? `Nouvelle médaille : ${MEDAL_LABELS[earned]} !` : message}
+      caption={skillTitle}
+      hero={
+        earned !== 'aucune' ? (
+          <MedalBadge medal={earned} size={100} />
+        ) : (
+          <QuestyPose pose={pose} mood={mood} size={100} />
+        )
+      }
+      value={`${regular.correct}/${regular.answered}`}
+      unit={only ? 'bonnes réponses' : `Note : ${String(summary.scoreOn20).replace('.', ',')}/20`}
+      facts={<SeriesFacts summary={summary} single={only !== undefined} />}
+      reward={
+        chests.length > 0 || rewards.length > 0
+          ? {
+              label: chestsLabel(chests.length),
+              content: (
+                <>
+                  <ChestCascade chests={chests} />
+                  <RewardNews profileId={profileId} rewards={rewards} />
+                </>
+              ),
+            }
+          : undefined
+      }
+      details={{
+        label: 'Voir mon récap',
+        content: <RecapContent profileId={profileId} missed={missed} found={path.found} sens={sens} />,
+      }}
+      primary={failed ? replay : forward}
+      secondary={failed ? { ...forward, variant: 'surface' } : replay}
+    />
   );
 }
 
-/** Questy et son bandeau ; avec la note, sauf pour une notion (on y vise une médaille). */
-function ScoreBanner({
-  summary,
-  gender,
-  score,
-}: {
-  readonly summary: SessionSummary;
-  readonly gender: Gender | null;
-  readonly score: boolean;
-}) {
-  const { mood, pose, message } = tone(summary, gender);
-  const { regular } = summary;
+/** Gains de la série : XP, pièces, niveau. */
+function SeriesFacts({ summary, single }: { readonly summary: SessionSummary; readonly single: boolean }) {
+  const { xpGained, coinsGained, levelAfter, levelBefore, perfect } = summary;
   return (
-    <div className="flex flex-col items-center gap-3 text-center">
-      <motion.div
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ type: 'spring', stiffness: 200, damping: 10 }}
-      >
-        <QuestyPose pose={pose} mood={mood} size={150} />
-      </motion.div>
-      {/* Bandeau en CSS : ruban violet aux pointes repliées. */}
-      <h1 className="relative mx-6 rounded-xl border-[3px] border-[var(--outline)] bg-gradient-to-b from-[var(--accent)] to-[var(--accent-strong)] px-8 py-2 text-center shadow-[inset_0_2px_0_rgb(255_255_255/0.3),0_5px_0_var(--outline)]">
-        <span
-          aria-hidden
-          className="absolute top-3 -left-6 -z-10 h-full w-8 rounded-l-md border-[3px] border-[var(--outline)] bg-[var(--accent-strong)] [clip-path:polygon(0_0,100%_0,100%_100%,0_100%,40%_50%)]"
-        />
-        <span
-          aria-hidden
-          className="absolute top-3 -right-6 -z-10 h-full w-8 rounded-r-md border-[3px] border-[var(--outline)] bg-[var(--accent-strong)] [clip-path:polygon(0_0,100%_0,60%_50%,100%_100%,0_100%)]"
-        />
-        <span className="font-display text-toon text-3xl leading-tight tracking-wide sm:text-4xl">{message}</span>
-      </h1>
-      {score && (
-        <>
-          <p className="font-display text-6xl">
-            {regular.correct}/{regular.answered}
-          </p>
-          <p className="text-muted text-xl font-bold">Note : {String(summary.scoreOn20).replace('.', ',')}/20</p>
-        </>
+    <>
+      {/* Série sans rien à compter : pas de « +0 ». */}
+      {(!single || xpGained > 0) && (
+        <EndFact icon="icons-resources-xp" big={`+${xpGained}`} text={perfect ? 'XP, bonus sans-faute' : 'XP'} />
       )}
-    </div>
+      {coinsGained > 0 && <EndFact icon="icons-resources-coin" big={`+${coinsGained}`} text="pièces" />}
+      {levelAfter > levelBefore && <EndFact accent big={`Niveau ${levelAfter}`} text="atteint !" />}
+    </>
+  );
+}
+
+/** Récap ouvert à la demande : trouvé seul, mot de sens, erreurs à revoir. */
+function RecapContent({
+  profileId,
+  missed,
+  found,
+  sens,
+}: {
+  readonly profileId: string;
+  readonly missed: readonly Missed[];
+  readonly found: NotionPath['found'];
+  readonly sens: ReturnType<typeof pickSens>;
+}) {
+  return (
+    <>
+      {found.alone > 0 && (
+        <p className="font-display text-xl tracking-wide">
+          Trouvé seul : {found.alone}/{found.total}
+        </p>
+      )}
+      {sens && <SensNote sens={sens} />}
+      <GameRecap profileId={profileId} rows={[]} table={false} missed={missed} />
+    </>
   );
 }
 
 /** La série vient de gagner une médaille plus belle sur la notion. */
 const isNewMedal = (s: SessionSummary['skills'][number]) =>
   medal({ best: s.bestAfter }) !== medal({ best: s.bestBefore });
-
-/** Médaille de la notion, en grand ; annoncée « nouvelle » quand la série vient de la gagner. */
-function NotionMedal({ skill }: { readonly skill: SessionSummary['skills'][number] }) {
-  const after = medal({ best: skill.bestAfter });
-  const fresh = isNewMedal(skill);
-  const Name = fresh ? 'p' : 'h1';
-  return (
-    <section className="flex flex-col items-center gap-2 text-center">
-      <Name className="font-display text-2xl tracking-wide">{getSkill(skill.skillId)?.title}</Name>
-      <MedalBadge medal={after} size={128} />
-      {fresh && (
-        <h1 className="font-display text-toon text-3xl tracking-wide">Nouvelle médaille : {MEDAL_LABELS[after]} !</h1>
-      )}
-    </section>
-  );
-}
-
-/** Après une réussite : pourquoi la notion compte (une phrase, sans clic de plus). */
-function SkillSens({ summary }: { readonly summary: SessionSummary }) {
-  const [only] = summary.skills;
-  const sens = only && only.correct > 0 ? pickSens(getSkill(only.skillId), summary.xpGained) : undefined;
-  return sens ? <SensNote sens={sens} /> : null;
-}
 
 /** Humeur de Questy, pose et message du bilan selon le score. */
 function tone(summary: SessionSummary, gender: Gender | null): { mood: MoodId; pose: QuestyPoseId; message: string } {

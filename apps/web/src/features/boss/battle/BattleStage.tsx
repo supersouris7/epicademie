@@ -67,7 +67,6 @@ export function ActionScene({ screen: s, hero, boss, arena }: StageProps) {
             shot={s.lastHit === 'shot' ? s.shot : 0}
             riposte={s.lastHit === 'riposte' ? s.riposte : 0}
             shield={s.battle?.shield ?? false}
-            critical={s.strike?.critical}
             arena={arena}
             sky={boss.sky}
             entrance={false}
