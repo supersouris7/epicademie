@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { getSkill, getOpenChapter } from '@epicademie/content';
-import { regularCount } from '@epicademie/engine';
 import type { Profile } from '@epicademie/shared';
 import { useDisabledSkills, useSkills } from './api.ts';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
@@ -19,10 +18,8 @@ import { TrainingQuestion } from './TrainingQuestion.tsx';
 import { useTraining, type TrainingSetup } from './useTraining.ts';
 import { useTrainingHint } from './useTrainingHint.ts';
 import { HintButton } from '../../shared/question/HintAid.tsx';
+import { SeriesBar } from './SeriesBar.tsx';
 import { nextOnPath, skillPath } from './path.ts';
-import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
-import { BarFire, type BarShape } from '../../shared/ui/game/fire/BarFire.tsx';
-import { fireLevel } from '../../shared/ui/game/fire/level.ts';
 
 /**
  * Partie d’Entraînement : 4 questions (5 en calcul de tête) + variantes, correction après chaque
@@ -44,24 +41,6 @@ export function TrainingPlay({ profile }: { readonly profile: Profile }) {
   const states = new Map(progress.map((p) => [p.skillId, p]));
   return (
     <Game key={location.key} profile={profile} chapterId={chapterId} skills={skills} states={states} exitTo={exitTo} />
-  );
-}
-
-/** Forme de la barre de progression (h-6, bordure de 3 px, en capsule). */
-const SERIES_SHAPE: BarShape = { height: 1.5, border: 0.1875, round: true };
-
-/** Progression de la série ; sa partie parcourue prend feu avec les bonnes réponses d'affilée. */
-function SeriesBar(p: { readonly value: number; readonly max: number; readonly streak: number }) {
-  const ratio = p.max > 0 ? Math.min(1, p.value / p.max) : 0;
-  return (
-    <div className="relative flex-1">
-      <ProgressBar value={p.value} max={p.max} label="Progression de la série" segments={p.max} />
-      <BarFire
-        level={ratio > 0 ? fireLevel(p.streak, 'training') : null}
-        bar={SERIES_SHAPE}
-        fill={{ from: 'left', ratio }}
-      />
-    </div>
   );
 }
 
@@ -136,7 +115,7 @@ function Game(setup: TrainingSetup) {
       >
         <header className="flex min-h-14 shrink-0 items-center gap-3">
           <HeroBubble hero={profile.hero} face={s.hero.face} text={s.hero.text} nonce={s.hero.nonce} />
-          <SeriesBar value={regularCount(s.training)} max={s.training.length} streak={s.streak} />
+          <SeriesBar marks={s.marks} total={s.training.length} streak={s.streak} />
         </header>
       </GameHud>
 

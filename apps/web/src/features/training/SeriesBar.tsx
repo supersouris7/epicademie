@@ -1,0 +1,67 @@
+import { BarFire, type BarShape } from '../../shared/ui/game/fire/BarFire.tsx';
+import { fireLevel } from '../../shared/ui/game/fire/level.ts';
+import type { TrainingScreen } from './state.ts';
+
+/** Forme de la barre de la série (h-6, bordure de 3 px, en capsule) : celle du feu qui la couvre. */
+const SERIES_SHAPE: BarShape = { height: 1.5, border: 0.1875, round: true };
+
+type Issue = TrainingScreen['marks'][number];
+
+/** Une question trouvée (seul, avec un Indice ou au 2e essai) est verte ; sinon rouge. */
+const isRight = (m: Issue) => m !== 'rate';
+
+/** Au-delà, les cases sont trop étroites pour porter leur signe. */
+const SIGN_MAX = 12;
+
+/**
+ * Progression de la série en cases : une par question prévue, grise tant qu'elle n'est pas jouée,
+ * verte (✓) si juste, rouge (✗) si fausse ; la case en cours est entourée. Les cases se partagent la
+ * largeur (elles rétrécissent quand la série est longue). La partie jouée prend feu avec les bonnes
+ * réponses d'affilée.
+ */
+export function SeriesBar(p: { readonly marks: readonly Issue[]; readonly total: number; readonly streak: number }) {
+  const played = Math.min(p.marks.length, p.total);
+  const right = p.marks.filter(isRight).length;
+  const ratio = p.total > 0 ? played / p.total : 0;
+  return (
+    <div className="relative flex-1">
+      <div
+        className="border-outline bg-track flex h-6 items-stretch gap-0.5 rounded-full border-[length:var(--stroke-sm)] p-0.5"
+        role="progressbar"
+        aria-label="Progression de la série"
+        aria-valuemin={0}
+        aria-valuemax={p.total}
+        aria-valuenow={played}
+        aria-valuetext={`${played} sur ${p.total}, dont ${right} juste${right > 1 ? 's' : ''}`}
+      >
+        {Array.from({ length: p.total }, (_, i) => {
+          const m = p.marks[i];
+          const state = m === undefined ? (i === played ? 'current' : 'todo') : isRight(m) ? 'right' : 'wrong';
+          const look =
+            state === 'right'
+              ? 'bg-success'
+              : state === 'wrong'
+                ? 'bg-danger'
+                : state === 'current'
+                  ? 'bg-white/35 ring-2 ring-white'
+                  : 'bg-white/15';
+          return (
+            <span
+              key={i}
+              data-state={state}
+              className={`font-display text-toon flex min-w-0 flex-1 items-center justify-center rounded-full text-xs leading-none ${look}`}
+            >
+              {p.total <= SIGN_MAX && state === 'right' && '✓'}
+              {p.total <= SIGN_MAX && state === 'wrong' && '✗'}
+            </span>
+          );
+        })}
+      </div>
+      <BarFire
+        level={ratio > 0 ? fireLevel(p.streak, 'training') : null}
+        bar={SERIES_SHAPE}
+        fill={{ from: 'left', ratio }}
+      />
+    </div>
+  );
+}
