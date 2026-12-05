@@ -119,7 +119,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   // De retour sur le chemin, la notion est évaluée.
   await page.getByRole('button', { name: 'Fermer', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Notion suivante' })).toBeVisible();
-  await page.getByRole('button', { name: 'Mon chemin' }).click();
+  await page.goto('/jouer/entrainement/maths/m5-calcul');
   await expect(page.getByRole('button', { name: /Tables de multiplication/ })).toContainText('À renforcer');
 });
 

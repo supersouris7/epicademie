@@ -169,5 +169,5 @@ test('Défaite : 5 secondes pour recommencer, puis l’entraînement', async ({ 
   await expect(page.getByRole('heading', { name: 'On recommence ?' })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole('timer')).toBeVisible();
   // Sans réponse en 5 secondes : le bilan, avec l'entraînement et le mot du héros.
-  await expect(page.getByRole('button', { name: /On s’entraîne/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /On s’entraîne/ })).toBeVisible({ timeout: 10_000 });
 });

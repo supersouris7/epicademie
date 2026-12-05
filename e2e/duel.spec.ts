@@ -111,7 +111,7 @@ test('Duel complet : défi, partie, bilan, revanche', async ({ browser }, info) 
   await expect(lea.getByRole('heading', { name: 'Victoire !' })).toBeVisible();
   await expect(tom.getByRole('heading', { name: 'Pas encore !' })).toBeVisible();
   for (const page of [lea, tom]) {
-    await expect(page.getByLabel('Ton bilan')).toContainText('Tirs réussis');
+    await expect(page.getByLabel('Ton bilan')).toContainText('tirs réussis');
     await expect(page.locator('body')).not.toContainText(/perdu|défaite/i);
   }
 
