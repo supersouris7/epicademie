@@ -35,7 +35,7 @@ test('saisie : réponse dépliée, barre en bas, un seul outil, énoncé et HUD 
   await expect(opened).toHaveCount(1);
   await expect(tab('Répondre')).toHaveAttribute('aria-selected', 'true');
   await expect(title).toBeInViewport({ ratio: 1 });
-  await expectHud(page);
+  await expectHud(page, { equipment: true });
   const height = page.viewportSize()!.height;
   const hud = await box(page, '[data-hud]');
   const bar = await box(page, '[role="tablist"]');
@@ -90,7 +90,8 @@ test('saisie : réponse dépliée, barre en bas, un seul outil, énoncé et HUD 
   await expect(ok).toBeInViewport({ ratio: 1 });
   await expect(ok).toBeEnabled();
   await ok.click();
-  await expect(ok).toHaveCount(0);
+  // Réponse envoyée : la question suivante arrive avec son pavé déplié, OK inactif.
+  await expect(ok).toBeDisabled();
 });
 
 test('QCM : aucun outil, les choix restent affichés', async ({ page }) => {
@@ -150,5 +151,6 @@ test('combat : objets, signalement et Pause dans le menu Équipement', async ({ 
   await expect(items.first()).toContainText('Bouclier');
   await expect(page.getByRole('tabpanel').getByRole('button', { name: 'Pause' })).toBeVisible();
   await expect(page.getByRole('tabpanel').getByRole('button', { name: 'Signaler cette question' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Équipement' }).click();
   await expectHud(page, { equipment: true });
 });

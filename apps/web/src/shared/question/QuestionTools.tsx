@@ -94,7 +94,8 @@ export function QuestionTools({
   useFoldToFit(root, dock.phone && dock.typed && tab === null, setFolded);
   const selectTab = (t: DockTab) => {
     // Sur téléphone, retoucher l'icône de l'outil ouvert le referme.
-    setTab(dock.phone && dock.active === t ? 'closed' : t);
+    // Le menu, lui, rend la place à la réponse par défaut.
+    setTab(dock.phone && dock.active === t ? (t === 'menu' ? null : 'closed') : t);
     setOpened((o) => new Set(o).add(t));
   };
   const sendToAnswer =
@@ -150,7 +151,7 @@ export function QuestionTools({
           onConv={setConv}
           onUse={sendToAnswer}
           onBigDraft={() => setBigDraft(true)}
-          onCloseMenu={() => setTab('closed')}
+          onCloseMenu={() => setTab(null)}
         />
       </PlayDock>
       {help.dialog}

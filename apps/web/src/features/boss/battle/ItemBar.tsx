@@ -24,6 +24,7 @@ export function ItemBar({
   const close = useMenuClose();
   const menu = close !== null;
   const reread = hint?.taken && !battle.equipped.includes('indice') ? battle.equipped.length : -1;
+  if (menu && battle.equipped.length === 0 && reread < 0) return null;
   return (
     <div className={menu ? 'flex flex-col gap-2' : 'flex gap-1.5'} aria-label="Objets équipés">
       {Array.from({ length: MAX_ITEMS_PER_BATTLE }, (_, i) => {

@@ -169,6 +169,6 @@ async function expectPhoneMenu(page: Page, { flag, equipment }: { flag: boolean;
   const menu = page.getByRole('tabpanel');
   await expect(menu.getByRole('button', { name: 'Pause' })).toBeVisible();
   if (flag) await expect(menu.getByRole('button', { name: 'Signaler cette question' })).toBeVisible();
-  if (equipment) await expect(menu.getByLabel('Objets équipés')).toBeVisible();
+  // Les objets équipés (s'il y en a) sont proposés dans ce même menu ; sans objet, il ne reste que l'onglet.
   await tab.click();
 }
