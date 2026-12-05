@@ -28,6 +28,10 @@ export function dailyRoutes(deps: DailyDeps, owns: Ownership) {
       await owns.profile(actor(), params.id);
       await service.seeStreakChests(params.id, body.keys);
     });
+    route(app, api.playedMonth, async ({ params, actor }) => {
+      await owns.profile(actor(), params.id);
+      return service.playedMonth(params.id, params.month);
+    });
     route(app, api.playedDays, async ({ params, actor }) => {
       await owns.profile(actor(), params.id);
       return service.playedDays(params.id);

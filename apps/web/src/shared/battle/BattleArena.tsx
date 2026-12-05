@@ -36,8 +36,6 @@ interface BattleArenaProps {
   /** Change à chaque riposte : une onde part de l'adversaire vers le héros. */
   readonly riposte: number;
   readonly shield: boolean;
-  /** Le tir en cours est un critique : orbe dorée. */
-  readonly critical?: boolean;
   /** Le héros entre en courant (par défaut comme `entrance`) ; false : il attend déjà en place. */
   readonly heroEntrance?: boolean;
   /** Durée de l'entrée en scène de l'adversaire (secondes). */
@@ -124,7 +122,7 @@ export function BattleArena(props: BattleArenaProps) {
           </AnimatePresence>
         </div>
 
-        <Projectiles shot={shot} riposte={riposte} critical={props.critical === true} reduce={reduce === true} />
+        <Projectiles shot={shot} riposte={riposte} reduce={reduce === true} />
       </div>
     </div>
   );
@@ -190,12 +188,10 @@ function ShieldBubble({ shield }: { readonly shield: boolean }) {
 function Projectiles({
   shot,
   riposte,
-  critical,
   reduce,
 }: {
   readonly shot: number;
   readonly riposte: number;
-  readonly critical: boolean;
   readonly reduce: boolean;
 }) {
   return (
@@ -210,7 +206,7 @@ function Projectiles({
             transition={{ duration: reduce ? 0.01 : 0.55, ease: 'easeIn' }}
             style={{ width: '22%' }}
           >
-            <PlasmaShot golden={critical} />
+            <PlasmaShot />
           </motion.div>
         )}
       </AnimatePresence>
@@ -231,16 +227,11 @@ function Projectiles({
   );
 }
 
-/** Tir du canon à plasma : boule d'énergie violette (dorée pour un critique) et sa traînée, en code. */
-export function PlasmaShot({ golden = false }: { readonly golden?: boolean }) {
-  const color = golden ? '#ffc21a' : '#c45cff';
+/** Tir du canon à plasma : boule d'énergie violette et sa traînée, en code. */
+export function PlasmaShot() {
+  const color = '#c45cff';
   return (
-    <div
-      className="relative w-full"
-      style={{ aspectRatio: '1' }}
-      data-shot={golden ? 'critical' : 'normal'}
-      aria-hidden
-    >
+    <div className="relative w-full" style={{ aspectRatio: '1' }} data-shot="normal" aria-hidden>
       <div
         className="absolute top-1/2 right-1/2 h-1/2 w-[160%] -translate-y-1/2 rounded-full"
         style={{ background: `linear-gradient(90deg, transparent, ${color})`, opacity: 0.6 }}

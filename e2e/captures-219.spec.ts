@@ -63,7 +63,7 @@ test('captures : onglet « Aujourd’hui » et ouverture du jour', async ({ page
     .getByRole('navigation', { name: 'Menu principal' })
     .getByRole('button', { name: 'Missions', exact: true })
     .click();
-  await tab.getByRole('region', { name: 'Ma série' }).waitFor();
+  await tab.getByRole('region', { name: 'Série quotidienne' }).waitFor();
   await tab.waitForTimeout(900);
   await tab.screenshot({ path: `${dir}/${info.project.name}-3-aujourdhui.png`, fullPage: true });
   const video = tab.video();

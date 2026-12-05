@@ -157,8 +157,8 @@ describe('coffres de la série', () => {
     for (const r of [0, 0.4, 0.999]) {
       const small = streakChest(4, () => r);
       const gold = streakChest(7, () => r);
-      expect(small).toMatchObject({ startRarity: 'rare', from: 'Ma série' });
-      expect(gold).toMatchObject({ startRarity: 'epique', from: 'Ma série' });
+      expect(small).toMatchObject({ startRarity: 'rare', from: 'Série quotidienne' });
+      expect(gold).toMatchObject({ startRarity: 'epique', from: 'Série quotidienne' });
       expect(rank(small.rarity)).toBeGreaterThanOrEqual(1);
       expect(rank(gold.rarity)).toBeGreaterThanOrEqual(2);
       expect(small.items.indice).toBeGreaterThanOrEqual(1);

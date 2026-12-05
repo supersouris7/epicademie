@@ -61,6 +61,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
   const isEvaluation = mode.id === 'evaluation';
   const grade = playedGrade(profile.grade);
   const back = '/hub';
+  const banner = bannerSrc !== null && (isBoss || isTraining);
   const playable = ['entrainement', 'boss', 'chrono', 'survie', 'evaluation'].includes(mode.id) && mode.available;
   /** Défis : accès d'une matière encore verrouillée (rien pendant le chargement ni hors des défis). */
   const lockOf = (subject: SubjectId) => {
@@ -90,7 +91,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
     <PageShell
       title={isTraining ? `${mode.name} : choisis ta matière` : mode.name}
       hideTitle={COMPACT_MENUS.has(mode.id)}
-      back={back}
+      {...(banner ? {} : { back })}
     >
       {defiId ? (
         <DefiSubjects
@@ -101,9 +102,10 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
           onPick={pickSubject}
           onIntent={prepare}
         />
-      ) : bannerSrc && (isBoss || isTraining) ? (
+      ) : banner ? (
         <ModeBanner
           src={bannerSrc}
+          onBack={() => void navigate(back)}
           tagline={
             isBoss
               ? 'Bats les boss des matières, reprends le savoir à l’Empereur !'
