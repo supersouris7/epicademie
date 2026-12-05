@@ -179,6 +179,8 @@ export interface FakeApiOptions {
   readonly streakChests?: Chest[];
   /** Jours joués vus par le parent. */
   readonly playedDays?: PlayedDays;
+  /** Jours joués par mois (`AAAA-MM`), pour le calendrier des activités. */
+  readonly playedMonths?: Readonly<Record<string, readonly string[]>>;
   /** Abonnement familial en cours (par défaut : oui, tous les chapitres jouables). */
   readonly premium?: boolean;
 }
@@ -791,6 +793,11 @@ function dailyHandlers(options: FakeApiOptions, today: string): Partial<Record<k
       unseen = [];
       return undefined;
     },
+    playedMonth: ({ params }) => ({
+      today,
+      month: params.month,
+      days: options.playedMonths?.[params.month ?? ''] ?? [],
+    }),
     playedDays: () =>
       options.playedDays ?? {
         today,

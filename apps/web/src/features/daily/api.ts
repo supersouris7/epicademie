@@ -13,6 +13,15 @@ export const dailyQuery = (profileId: string) =>
     staleTime: 0,
   });
 
+/** Calendrier des activités : les jours joués d'un mois (`AAAA-MM`). */
+export const playedMonthQuery = (profileId: string, month: string) =>
+  queryOptions({
+    queryKey: ['played-month', profileId, month] as const,
+    queryFn: () => request(api.playedMonth, { params: { id: profileId, month } }),
+    // Jouer ajoute un jour : relu à chaque retour sur l'onglet.
+    staleTime: 0,
+  });
+
 /** Ouverture du coffre du jour : la carte, le solde et le sac sont remis à jour. */
 export function useOpenDailyChest(profileId: string) {
   const qc = useQueryClient();
