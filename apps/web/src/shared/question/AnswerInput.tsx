@@ -3,10 +3,10 @@ import { keyIsForGame } from '../lib/keys.ts';
 import type { Question, Response } from '@epicademie/content';
 import { MathText } from './MathText.tsx';
 import { applyKey } from './numpad.ts';
-import { padSeparator, usesPad } from './entry.ts';
+import { padSeparator } from './entry.ts';
 import { TextField } from './TextField.tsx';
 import { NumPad, SubmitKey } from './NumPad.tsx';
-import { choiceColumns, isStructured, isTyped, type TypedAnswer } from './answers.ts';
+import { choiceColumns, isStructured, isTyped } from './answers.ts';
 import { StructuredAnswer } from './StructuredAnswers.tsx';
 import { ZoneAnswer } from './ZoneAnswer.tsx';
 
@@ -24,8 +24,6 @@ interface AnswerInputProps {
   readonly onUnknown?: () => void;
   /** Téléphone, outil ouvert : choix resserrés pour garder l'énoncé visible. */
   readonly compact?: boolean;
-  /** Saisie repliée (téléphone) : seul le champ de réponse est affiché ; le toucher ouvre la saisie. */
-  readonly onExpand?: () => void;
 }
 
 function unitLabel(unit?: string) {
@@ -42,7 +40,6 @@ export function AnswerInput({
   excluded,
   onUnknown,
   compact,
-  onExpand,
 }: AnswerInputProps) {
   const help = disabled ? undefined : onUnknown;
   /** « ? » seulement tant que rien n'est saisi. */
@@ -75,8 +72,6 @@ export function AnswerInput({
         onUnknown={help}
       />
     );
-
-  if (onExpand && usesPad(a)) return <AnswerField answer={a} text={text} num={num} den={den} onExpand={onExpand} />;
 
   if (a.kind === 'fraction') {
     const box = (which: 'num' | 'den', value: string) => (
@@ -154,7 +149,7 @@ export function AnswerInput({
 }
 
 /** Réponses données en touchant (choix, ordre, paires, zone, point) : jamais repliées. */
-function PickedAnswer(p: Omit<AnswerInputProps, 'initialText' | 'onExpand'>) {
+function PickedAnswer(p: Omit<AnswerInputProps, 'initialText'>) {
   const { question, disabled, onSubmit, onUnknown } = p;
   const a = question.answer;
   if (a.kind === 'choice')
@@ -172,32 +167,6 @@ function PickedAnswer(p: Omit<AnswerInputProps, 'initialText' | 'onExpand'>) {
   if (a.kind === 'zone')
     return <ZoneAnswer key={question.seed} spec={a} disabled={disabled} onSubmit={onSubmit} onUnknown={onUnknown} />;
   return <PointAnswer picked={p.picked} disabled={disabled} onSubmit={onSubmit} onUnknown={onUnknown} />;
-}
-
-/** Champ de réponse replié : ce qui est déjà saisi, ou l'invitation à répondre. */
-function AnswerField(p: {
-  readonly answer: TypedAnswer;
-  readonly text: string;
-  readonly num: string;
-  readonly den: string;
-  readonly onExpand: () => void;
-}) {
-  // Fraction : « 3 / ? » dès qu'une case est remplie.
-  const fraction = p.num || p.den ? `${p.num || '?'} / ${p.den || '?'}` : '';
-  const value = p.answer.kind === 'fraction' ? fraction : p.text;
-  return (
-    <div className="flex items-center gap-3 pb-1.5">
-      <button
-        type="button"
-        onClick={p.onExpand}
-        aria-label={value ? `Ta réponse : ${value}` : 'Ta réponse : toucher pour répondre'}
-        className="cartoon cartoon-press bg-surface font-display flex min-h-12 min-w-0 flex-1 items-center justify-center px-4 text-3xl break-all"
-      >
-        {value || <span className="text-muted text-lg">Touche ici pour répondre</span>}
-      </button>
-      {unitLabel(p.answer.kind === 'number' ? p.answer.unit : undefined)}
-    </div>
-  );
 }
 
 /** QCM : une option par bouton (celle déjà essayée est grisée au 2e essai). Au clavier : 1, 2, 3… ou A, B, C… */

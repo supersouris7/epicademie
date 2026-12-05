@@ -15,6 +15,9 @@ import { usesPad } from './entry.ts';
 import { PHONE_PORTRAIT_QUERY } from './usePhonePortrait.ts';
 import { QuestionTools } from './QuestionTools.tsx';
 import { toolTabs } from './tools.ts';
+import { GameHud } from '../ui/game/GameHud.tsx';
+import { HudButton } from '../ui/game/HudButton.tsx';
+import { useMenuClose } from '../ui/game/gameMenu.tsx';
 
 /**
  * Zone de réponse et outils d'une question : pavé, calculatrice (résultat envoyé dans la
@@ -254,30 +257,58 @@ describe('téléphone : barre d’outils, un seul outil ouvert', () => {
   const opened = () => screen.queryAllByRole('tab', { selected: true }).map((t) => t.getAttribute('aria-label'));
   const keypad = () => screen.queryByRole('button', { name: '7' });
 
-  it('au repos : saisie repliée ; l’icône Réponse l’ouvre et la referme', async () => {
+  it('réponse dépliée d’emblée (l’énoncé tient) ; l’icône Réponse la replie et la rouvre', async () => {
     const { user } = tools(generate('m5-disque', 1, 1));
-    expect(opened()).toEqual([]);
-    expect(keypad()).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'OK' })).not.toBeInTheDocument();
-    await user.click(tab('Répondre'));
     expect(opened()).toEqual(['Répondre']);
     expect(keypad()).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /toucher pour répondre/ })).not.toBeInTheDocument();
     await user.click(tab('Répondre'));
     expect(opened()).toEqual([]);
-    expect(keypad()).not.toBeInTheDocument();
+    expect(keypad()?.closest('.hidden')).not.toBeNull();
+    await user.click(tab('Répondre'));
+    expect(opened()).toEqual(['Répondre']);
+    expect(keypad()?.closest('.hidden')).toBeNull();
   });
 
-  it('le champ ouvre le pavé ; la saisie est gardée quand il se replie', async () => {
+  it('énoncé qui déborde quand la réponse est dépliée : elle se replie d’elle-même', () => {
+    const q = generate('m5-disque', 1, 1);
+    const heights = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(500);
+    render(
+      <main>
+        <section data-statement style={{ overflowY: 'auto' }} />
+        <QuestionTools question={q} skill={getAnySkill(q.skillId)} picked={null} onSubmit={vi.fn()} />
+      </main>,
+    );
+    heights.mockRestore();
+    expect(opened()).toEqual([]);
+    expect(keypad()?.closest('.hidden')).not.toBeNull();
+  });
+
+  it('la saisie est gardée quand le pavé se replie', async () => {
     const { user, onSubmit } = tools(generate('m5-tables', 1, 1));
-    await user.click(screen.getByRole('button', { name: 'Ta réponse : toucher pour répondre' }));
     await user.click(screen.getByRole('button', { name: '4' }));
     await user.click(tab('Brouillon'));
     expect(opened()).toEqual(['Brouillon']);
     expect(keypad()?.closest('.hidden')).not.toBeNull();
-    await user.click(tab('Brouillon'));
-    await user.click(screen.getByRole('button', { name: 'Ta réponse : 4' }));
+    await user.click(tab('Répondre'));
     await user.click(screen.getByRole('button', { name: 'OK' }));
     expect(onSubmit).toHaveBeenCalledWith({ kind: 'number', text: '4' });
+  });
+
+  it('brouillon : toujours en pleine page, dessin seulement (pas de texte au clavier)', async () => {
+    const { user } = tools(generate('m5-disque', 1, 1));
+    await user.click(tab('Brouillon'));
+    const page = screen.getByRole('dialog', { name: 'Brouillon pleine page' });
+    expect(within(page).getByRole('img', { name: /Zone de brouillon/ })).toBeInTheDocument();
+    expect(within(page).queryByRole('button', { name: 'Texte au clavier' })).not.toBeInTheDocument();
+    await user.click(within(page).getByRole('button', { name: /Réduire/ }));
+    expect(screen.queryByRole('dialog', { name: 'Brouillon pleine page' })).not.toBeInTheDocument();
+  });
+
+  it('QCM, même de maths : aucun outil, seules les réponses', () => {
+    tools(find((x) => x.answer.kind === 'choice' && /\d/.test(x.prompt) && x.skillId.startsWith('m')));
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    expect(screen.getByRole('tabpanel')).toBeInTheDocument();
   });
 
   it('un seul outil à la fois ; envoyer un résultat ouvre la réponse, OK en un toucher', async () => {
@@ -306,19 +337,6 @@ describe('téléphone : barre d’outils, un seul outil ouvert', () => {
     expect(onSubmit).toHaveBeenCalledOnce();
   });
 
-  it('QCM : les choix restent affichés, outil ouvert compris ; pas d’icône Réponse', async () => {
-    const q = find((x) => x.answer.kind === 'choice' && /\d/.test(x.prompt) && x.skillId.startsWith('m'));
-    const { user, onSubmit } = tools(q);
-    expect(screen.queryByRole('tab', { name: 'Répondre' })).not.toBeInTheDocument();
-    const choices = () => within(screen.getByRole('tabpanel')).getAllByRole('button');
-    const first = choices()[0]!;
-    await user.click(tab('Brouillon'));
-    expect(first).toBeVisible();
-    expect(screen.getByRole('img', { name: /Zone de brouillon/ })).toBeInTheDocument();
-    await user.click(first);
-    expect(onSubmit).toHaveBeenCalledWith({ kind: 'choice', index: 0 });
-  });
-
   it('QCM sans outil de calcul : aucune barre', () => {
     tools(find((x) => x.answer.kind === 'choice' && x.skillId.startsWith('a')));
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
@@ -334,11 +352,71 @@ describe('téléphone : barre d’outils, un seul outil ouvert', () => {
     expect(field).toHaveFocus();
   });
 
-  it('fraction repliée : ce qui est saisi reste affiché', async () => {
+  it('fraction : la saisie est gardée quand le pavé se replie', async () => {
     const { user } = tools(find((x) => x.answer.kind === 'fraction'));
-    await user.click(tab('Répondre'));
     await user.keyboard('3');
     await user.click(tab('Répondre'));
-    expect(screen.getByRole('button', { name: 'Ta réponse : 3 / ?' })).toBeInTheDocument();
+    await user.click(tab('Répondre'));
+    expect(screen.getByRole('group', { name: 'Fraction' })).toHaveTextContent('3');
+  });
+
+  describe('menu Équipement : ce que le HUD ne montre plus', () => {
+    const screenWithHud = () => {
+      const onPause = vi.fn();
+      const use = vi.fn();
+      const q = find((x) => x.answer.kind === 'choice');
+      render(
+        <>
+          <GameHud
+            onPause={onPause}
+            equipment={<ItemMenu onUse={use} />}
+            report={
+              <HudButton label="Signaler cette question" onClick={() => undefined}>
+                <path d="M0 0" />
+              </HudButton>
+            }
+          >
+            <p>Score</p>
+          </GameHud>
+          <main>
+            <QuestionTools question={q} skill={getAnySkill(q.skillId)} picked={null} onSubmit={vi.fn()} />
+          </main>
+        </>,
+      );
+      return { onPause, use, user: userEvent.setup() };
+    };
+
+    it('plus de Pause ni de drapeau dans la barre du haut ; tout est dans l’onglet Équipement', async () => {
+      const { onPause, use, user } = screenWithHud();
+      const hud = document.querySelector<HTMLElement>('[data-hud]')!;
+      expect(within(hud).queryByRole('button')).toBeNull();
+      expect(document.querySelector('[data-hud-actions]')).toBeNull();
+      await user.click(tab('Équipement'));
+      await user.click(screen.getByRole('button', { name: 'Bouclier' }));
+      expect(use).toHaveBeenCalledOnce();
+      // Utiliser un objet referme le menu ; le signalement et la Pause restent à portée.
+      expect(opened()).toEqual([]);
+      await user.click(tab('Équipement'));
+      expect(screen.getByRole('button', { name: 'Signaler cette question' })).toBeInTheDocument();
+      expect(opened()).toEqual(['Équipement']);
+      await user.click(screen.getByRole('button', { name: 'Pause' }));
+      expect(onPause).toHaveBeenCalledOnce();
+    });
   });
 });
+
+/** Équipement de test : un objet qui se présente avec son nom dans le menu. */
+function ItemMenu({ onUse }: { readonly onUse: () => void }) {
+  const close = useMenuClose();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        onUse();
+        close?.();
+      }}
+    >
+      Bouclier
+    </button>
+  );
+}

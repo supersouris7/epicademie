@@ -4,7 +4,7 @@ import type { BattleView } from '../packages/shared/src/index.ts';
 import { openAnswer } from './answer.ts';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
-import { expectHud, expectSceneUnderHud, quitFromPause } from './hudChecks.ts';
+import { expectHud, expectSceneUnderHud, isPhonePortrait, quitFromPause } from './hudChecks.ts';
 import { mockMedals, unmockMedals } from './medals.ts';
 
 /**
@@ -26,7 +26,7 @@ test('HUD commun : entraînement, combat, défis, épreuve', async ({ page }) =>
 
   await page.goto('/partie/entrainement/m5-calcul/m5-tables');
   // L'objet Indice du sac est dans les équipements du HUD.
-  await expect(page.locator('[data-hud]').getByLabel('Objets équipés')).toBeVisible();
+  if (!isPhonePortrait(page)) await expect(page.locator('[data-hud]').getByLabel('Objets équipés')).toBeVisible();
   await expectHud(page, { equipment: true });
   await quitFromPause(page, 'Quitter la série');
   await expect(page).toHaveURL(/\/hub$/);

@@ -4,7 +4,7 @@ import type { BattleAnswerResult, BattleView } from '../packages/shared/src/inde
 import { openAnswer } from './answer.ts';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
-import { expectSceneUnderHud, hiddenStatement } from './hudChecks.ts';
+import { expectSceneUnderHud, hiddenStatement, isPhonePortrait } from './hudChecks.ts';
 
 /**
  * Lisibilité des questions sur les 3 profils (en portrait sur téléphone) : figure entière sans
@@ -124,6 +124,8 @@ test('téléphone, bulle de l’Indice ouverte : figure entière, hors de l’é
   await newPlayer(page);
   for (const path of ['m4-espace/m4-volumes-usuels', 'mcm1-geometrie/mcm1-symetrie']) {
     await openQuestion(page, path);
+    // Téléphone : l'Indice est dans le menu Équipement, qui se referme une fois l'objet utilisé.
+    await page.getByRole('tab', { name: 'Équipement' }).click();
     await page.getByRole('button', { name: /^Utiliser un Indice/ }).click();
     await expect(page.getByText('Indice :')).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole('button', { name: 'Fermer', exact: true })).toBeInViewport({ ratio: 1 });
@@ -133,6 +135,7 @@ test('téléphone, bulle de l’Indice ouverte : figure entière, hors de l’é
     const bubble = (await page.locator('[data-hint-bubble]').boundingBox())!;
     expect(bubble.y).toBeGreaterThanOrEqual(figure.y + figure.height - 1);
     await page.getByRole('button', { name: 'Fermer', exact: true }).click();
+    await page.getByRole('tab', { name: 'Équipement' }).click();
     await page.getByRole('button', { name: 'Revoir l’indice' }).click();
     await expect(page.getByText('Indice :')).toBeVisible();
     await expect.poll(() => horizontalOverflow(page), { message: path }).toEqual([]);
@@ -232,11 +235,13 @@ test('téléphone : figure agrandie sous l’énoncé', async ({ page }, info) =
   const zoom = page.getByRole('dialog', { name: 'Figure agrandie' });
   const title = (await page.locator('main h1').boundingBox())!;
   expect((await zoom.boundingBox())!.y).toBeGreaterThanOrEqual(title.y + title.height - 1);
-  // La Pause reste devant la figure agrandie : « Reprendre » se touche.
-  await page.getByRole('button', { name: 'Pause' }).click();
-  const pause = page.getByRole('alertdialog', { name: 'Pause' });
-  await pause.getByRole('button', { name: 'Reprendre' }).click();
-  await expect(pause).toHaveCount(0);
+  // La Pause reste devant la figure agrandie : « Reprendre » se touche (téléphone : Pause est dans le menu, sous la figure).
+  if (!isPhonePortrait(page)) {
+    await page.getByRole('button', { name: 'Pause' }).click();
+    const pause = page.getByRole('alertdialog', { name: 'Pause' });
+    await pause.getByRole('button', { name: 'Reprendre' }).click();
+    await expect(pause).toHaveCount(0);
+  }
   await zoom.getByRole('button', { name: 'Réduire la figure' }).click();
   await expect(zoom).toHaveCount(0);
 });

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { usePhonePortrait } from '../usePhonePortrait.ts';
 import { c } from '../../../design/palette.ts';
 import { BrouillonToolbar, type BrouillonMode } from './BrouillonToolbar.tsx';
 import { COLORS, GRID, TEXT_SIZE, drawStroke, erasedBy, type Point, type Stroke } from './brouillonDraw.ts';
@@ -16,9 +17,11 @@ interface BrouillonProps {
 /**
  * Brouillon à petits carreaux : stylo (3 couleurs), texte au clavier, gomme (efface trait par trait),
  * annuler, tout effacer.
+ * Sur téléphone, le texte au clavier n'existe pas : le brouillon est un dessin (le clavier couvrirait la feuille).
  * Dès qu'un stylet est utilisé, les contacts au doigt sont ignorés (appui de la paume).
  */
 export function Brouillon({ strokes, onChange, expanded, onToggleExpand }: BrouillonProps) {
+  const phone = usePhonePortrait();
   const canvas = useRef<HTMLCanvasElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const current = useRef<Stroke | null>(null);
@@ -152,6 +155,7 @@ export function Brouillon({ strokes, onChange, expanded, onToggleExpand }: Broui
         color={color}
         canClear={strokes.length > 0 || !!editing}
         expanded={expanded}
+        withText={!phone}
         onToggleExpand={onToggleExpand}
         onColor={(v) => {
           if (mode === 'gomme') setMode('stylo');

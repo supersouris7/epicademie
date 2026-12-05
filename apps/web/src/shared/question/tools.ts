@@ -7,15 +7,25 @@ import { conversionNeeded } from './conversion.ts';
 const NUMERIC_SUBJECTS: readonly SubjectId[] = ['maths', 'sciences'];
 
 /**
+ * Règle des outils sur téléphone (la place y est comptée) : calculatrice, brouillon et tableau de conversion
+ * n'accompagnent qu'une réponse qui se calcule, c'est-à-dire un nombre ou une fraction. Un QCM, un texte,
+ * un ordre, des paires, une zone ou un point se répondent en touchant : aucun outil, l'énoncé garde la place.
+ * Ailleurs que sur téléphone, les outils suivent seulement la matière (voir ci-dessous).
+ */
+export const calculates = (answer: Question['answer']): boolean =>
+  answer.kind === 'number' || answer.kind === 'fraction';
+
+/**
  * Onglets d'une question (audit du 21/11/2026) :
  * - langues, histoire, géographie : la réponse seule (pas d'outil de calcul) ;
  * - maths et physique-chimie : brouillon ; calculatrice quand l'énoncé contient des nombres, sauf
  *   quand calculer est l'objectif de la notion (calcul mental) ; tableau de conversion quand la
  *   notion le prévoit ou que la question mêle deux unités d'une même grandeur.
  */
-export function toolTabs(question: Question, skill: Skill | undefined): DockTab[] {
+export function toolTabs(question: Question, skill: Skill | undefined, phone = false): DockTab[] {
   const subject = chapterOfAnySkill(question.skillId)?.subject;
   if (!subject || !NUMERIC_SUBJECTS.includes(subject)) return ['reponse'];
+  if (phone && !calculates(question.answer)) return ['reponse'];
   const tools = skill?.tools ?? [];
   const measured = question.answer.kind === 'number' ? conversionNeeded(question.prompt, question.answer.unit) : null;
   const withNumbers = /\d/.test(question.prompt);

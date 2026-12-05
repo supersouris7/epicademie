@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import { GameIcon } from '../ui/game/GameIcon.tsx';
 
-export type DockTab = 'reponse' | 'calculatrice' | 'brouillon' | 'conversion';
+export type DockTab = 'reponse' | 'calculatrice' | 'brouillon' | 'conversion' | 'menu';
 
 const ICONS: Record<DockTab, string> = {
   reponse: 'icons-navigation-check',
   calculatrice: 'icons-tools-calculator',
   brouillon: 'icons-tools-pencil',
   conversion: 'icons-tools-conversion',
+  menu: 'icons-navigation-menu',
 };
 
 interface PlayDockProps {
@@ -18,6 +19,8 @@ interface PlayDockProps {
   /** Outil conseillé : son onglet brille tant qu'il n'a pas été ouvert. */
   readonly glow?: DockTab;
   readonly onSelect: (t: DockTab) => void;
+  /** Nom d'un onglet quand il diffère du nom par défaut (le menu s'appelle « Équipement » s'il y en a). */
+  readonly labels?: Partial<Record<DockTab, string>>;
   /** Bulle de Questy : posée par-dessus la zone de réponse. */
   readonly overlay?: ReactNode;
   /** Au repos sur téléphone, la zone est trop basse pour la couvrir : la bulle prend sa place. */
@@ -31,6 +34,7 @@ const LABELS: Record<DockTab, string> = {
   calculatrice: 'Calculatrice',
   brouillon: 'Brouillon',
   conversion: 'Conversion',
+  menu: 'Menu',
 };
 
 /**
@@ -39,7 +43,7 @@ const LABELS: Record<DockTab, string> = {
  * le contenu de chaque outil est conservé d'un onglet à l'autre. Sur téléphone, la barre est fine et
  * placée en bas ; au repos aucun outil n'est ouvert et l'énoncé prend la place.
  */
-export function PlayDock({ tabs, active, glow, onSelect, overlay, overlayInFlow, children }: PlayDockProps) {
+export function PlayDock({ tabs, active, glow, onSelect, labels, overlay, overlayInFlow, children }: PlayDockProps) {
   return (
     <section
       className="phone:flex-auto flex min-h-0 flex-1 flex-col gap-2 [@media(max-height:500px)]:gap-1"
@@ -53,7 +57,7 @@ export function PlayDock({ tabs, active, glow, onSelect, overlay, overlayInFlow,
               key={t}
               type="button"
               role="tab"
-              aria-label={LABELS[t]}
+              aria-label={labels?.[t] ?? LABELS[t]}
               aria-selected={active === t}
               onClick={() => onSelect(t)}
               className={`cartoon cartoon-press font-display phone:h-11 flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-xs leading-none [@media(max-height:500px)]:h-10 ${active === t ? 'bg-accent gloss text-white' : 'bg-surface-2'} ${glow === t && active !== t ? 'glow' : ''}`}
@@ -61,7 +65,7 @@ export function PlayDock({ tabs, active, glow, onSelect, overlay, overlayInFlow,
               <GameIcon id={ICONS[t]} size="xs" />
               {/* Sur téléphone, juste l'icône (le nom reste lu par les lecteurs d'écran). */}
               <span className="hidden truncate sm:inline" aria-hidden>
-                {LABELS[t]}
+                {labels?.[t] ?? LABELS[t]}
               </span>
             </button>
           ))}

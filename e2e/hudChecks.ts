@@ -1,7 +1,22 @@
 import { expect, type Page } from '@playwright/test';
 
+/** Téléphone tenu droit : Pause, drapeau et équipements ne sont plus dans le HUD mais dans l'onglet du menu. */
+export const isPhonePortrait = (page: Page): boolean => {
+  const { width, height } = page.viewportSize()!;
+  return width <= 640 && height > width;
+};
+
+/** Ouvre le menu de la barre d'outils quand il existe et n'est pas déjà ouvert (sinon, Pause est dans le HUD). */
+export async function openGameMenu(page: Page): Promise<void> {
+  const tab = page.getByRole('tab', { name: /^(Équipement|Menu)$/ });
+  // Attend l'un ou l'autre : le menu se monte juste après le HUD.
+  await expect(tab.or(page.getByRole('button', { name: 'Pause' })).first()).toBeVisible();
+  if ((await tab.count()) > 0 && (await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
+}
+
 /** Sortie d'une partie : Pause, « Quitter … » dans le menu, puis confirmation. */
 export async function quitFromPause(page: Page, quit: string): Promise<void> {
+  await openGameMenu(page);
   await page.getByRole('button', { name: 'Pause' }).click();
   await page.getByRole('alertdialog', { name: 'Pause' }).getByRole('button', { name: quit }).click();
   await page.waitForTimeout(700); // anti double-toucher
@@ -105,6 +120,7 @@ export async function expectHud(
   { flag = true, equipment = false }: { flag?: boolean; equipment?: boolean } = {},
 ): Promise<void> {
   const hud = page.locator('[data-hud]');
+  if (isPhonePortrait(page)) return expectPhoneMenu(page, { flag, equipment });
   const pause = hud.getByRole('button', { name: 'Pause' });
   await expect(pause).toBeVisible();
   await expect(page.getByRole('button', { name: /^Quitter/ })).toHaveCount(0);
@@ -135,4 +151,26 @@ export async function expectHud(
     expect(Math.abs(items.y + items.height / 2 - (box.y + box.height / 2))).toBeLessThanOrEqual(2);
     if (width <= 640) await expectAlignedItems(page);
   }
+}
+
+/**
+ * Téléphone tenu droit : le HUD n'a plus de dernière ligne (ni Pause, ni drapeau, ni équipements) ; tout est dans
+ * l'onglet « Équipement » (« Menu » sans équipement) de la barre d'outils, en bas.
+ */
+async function expectPhoneMenu(page: Page, { flag, equipment }: { flag: boolean; equipment: boolean }): Promise<void> {
+  const hud = page.locator('[data-hud]');
+  await expect(hud.getByRole('button')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Quitter/ })).toHaveCount(0);
+  const width = page.viewportSize()!.width;
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  expect((await hud.boundingBox())!.y).toBeLessThanOrEqual(20);
+  const tab = page.getByRole('tab', { name: equipment ? 'Équipement' : 'Menu' });
+  await expect(tab).toBeVisible();
+  expect((await tab.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+  await tab.click();
+  const menu = page.getByRole('tabpanel');
+  await expect(menu.getByRole('button', { name: 'Pause' })).toBeVisible();
+  if (flag) await expect(menu.getByRole('button', { name: 'Signaler cette question' })).toBeVisible();
+  // Les objets équipés (s'il y en a) sont proposés dans ce même menu ; sans objet, il ne reste que l'onglet.
+  await tab.click();
 }

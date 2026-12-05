@@ -2,6 +2,7 @@ import { strongHint, type Question } from '@epicademie/content';
 import { MAX_HINTS_PER_QUESTION } from '@epicademie/engine';
 import { ITEM_ICONS } from '../../design/items.ts';
 import { GameIcon } from '../ui/game/GameIcon.tsx';
+import { useMenuClose } from '../ui/game/gameMenu.tsx';
 import { Questy } from '../ui/mascot/Questy.tsx';
 import { MathText } from './MathText.tsx';
 
@@ -43,6 +44,23 @@ export const HUD_ITEM = 'rounded-xl border-2 shadow-none active:transform-none! 
 
 /** Indice du sac, dans les équipements du HUD (objet et quantité). */
 export function HintButton({ control }: { readonly control: HintControl }) {
+  const close = useMenuClose();
+  if (close)
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          control.press();
+          close();
+        }}
+        aria-label={control.label}
+        className={`cartoon cartoon-press bg-surface-2 flex min-h-12 w-full items-center gap-3 px-3 text-left ${control.empty ? 'opacity-45' : ''}`}
+      >
+        <GameIcon id={ITEM_ICONS.indice} size="sm" />
+        <span className="font-display text-base">Indice</span>
+        <span className="text-muted flex-1 text-xs leading-tight font-bold">×{control.count}</span>
+      </button>
+    );
   return (
     <button
       type="button"
