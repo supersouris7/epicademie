@@ -2,7 +2,6 @@ import { api } from '@epicademie/shared';
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useNavigate } from 'react-router';
-import { levelFromXp } from '@epicademie/engine';
 import { useProfiles } from './api.ts';
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
@@ -120,7 +119,7 @@ export function ProfilePicker() {
           )}
         </motion.span>
       </h1>
-      <p className="font-display text-toon text-center text-2xl tracking-wide sm:text-4xl">{refused ?? 'Qui joue ?'}</p>
+      {refused && <p className="font-display text-toon text-center text-xl tracking-wide sm:text-3xl">{refused}</p>}
 
       {isPending && <BlockSkeleton />}
       {isError && (
@@ -134,8 +133,7 @@ export function ProfilePicker() {
 
       <ul className="flex flex-wrap items-start justify-center gap-x-3 gap-y-3 sm:gap-x-8">
         {profiles?.map((p, i) => {
-          const level = levelFromXp(p.xp).level;
-          const caption = busy.has(p.id) ? 'Ouvert ailleurs' : `Niveau ${level}`;
+          const ailleurs = busy.has(p.id);
           return (
             <motion.li
               key={p.id}
@@ -158,7 +156,7 @@ export function ProfilePicker() {
               <button
                 type="button"
                 onClick={() => choose(p.id)}
-                aria-label={`${p.name}, ${caption}`}
+                aria-label={ailleurs ? `${p.name}, ouvert ailleurs` : p.name}
                 className="group flex w-full flex-col items-center gap-1 rounded-3xl p-1 outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]"
               >
                 <span className="relative flex w-full justify-center transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
@@ -177,9 +175,7 @@ export function ProfilePicker() {
                 <span className="font-display text-toon text-lg leading-tight tracking-wide break-words sm:text-xl">
                   {p.name}
                 </span>
-                <span className={`text-sm font-bold ${busy.has(p.id) ? 'text-[var(--gold)]' : 'text-muted'}`}>
-                  {caption}
-                </span>
+                {ailleurs && <span className="text-sm font-bold text-[var(--gold)]">Ouvert ailleurs</span>}
               </button>
             </motion.li>
           );
@@ -204,14 +200,15 @@ export function ProfilePicker() {
 
       {/* Actions secondaires, discrètes : Espace parent (ou espace élève), déconnexion. Les profils se modifient
           dans les paramètres du joueur. */}
-      <div className="mt-auto flex flex-wrap items-center justify-center gap-3 pt-2">
+      <div className="mt-auto flex flex-col items-center gap-2 border-t-2 border-white/15 pt-3">
         {autonomous ? (
           <StudentSpace />
         ) : (
           <GameButton
-            variant="surface"
-            size="sm"
+            variant="accent"
+            size="md"
             icon="icons-navigation-team"
+            className="w-full max-w-xs"
             onClick={() => void navigate('/parent')}
             {...onIntent(prepareParent)}
           >
