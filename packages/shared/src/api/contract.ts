@@ -15,6 +15,8 @@ import {
   StreakOpenSchema,
   DailySchema,
   PlayedDaysSchema,
+  PlayedMonthSchema,
+  CalendarMonthSchema,
   StreakCatchUpSchema,
   StreakSeenSchema,
 } from '../daily.ts';
@@ -691,6 +693,17 @@ export const api = {
     status: 200,
     params: IdParamsSchema,
     response: PlayedDaysSchema,
+  }),
+
+  playedMonth: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/daily/calendar/:month',
+    tag: 'suivi',
+    summary: 'Calendrier des activités : les jours joués d’un mois (AAAA-MM)',
+    access: 'family',
+    status: 200,
+    params: z.object({ id: z.uuid(), month: CalendarMonthSchema }),
+    response: PlayedMonthSchema,
   }),
 
   // ——— Entraînement ———

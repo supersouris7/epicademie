@@ -5,6 +5,7 @@ import type {
   DailyChestResult,
   FamilyExport,
   PlayedDays,
+  PlayedMonth,
   Profile,
   QuestId,
   StreakCatchUp,
@@ -178,6 +179,32 @@ describe('jours joués (Espace parent)', () => {
       '2026-11-25',
       '2026-11-27',
     ]);
+  });
+});
+
+describe('calendrier des activités', () => {
+  const month = async (m: string) => (await t.http.inject(url(`daily/calendar/${m}`))).json<PlayedMonth>();
+
+  it('les jours joués du mois demandé, jour du fuseau de la famille', async () => {
+    await play({ at: new Date('2026-10-31T10:00:00Z') });
+    await play({ at: new Date('2026-11-03T10:00:00Z') });
+    await play({ at: new Date('2026-11-03T15:00:00Z') });
+    await play({ at: new Date('2026-11-12T10:00:00Z') });
+    // 23 h 30 UTC le 30 = 1er décembre à Paris.
+    await play({ at: new Date('2026-11-30T23:30:00Z') });
+    clock.set('2026-12-05');
+    expect(await month('2026-11')).toEqual({
+      today: '2026-12-05',
+      month: '2026-11',
+      days: ['2026-11-03', '2026-11-12'],
+    });
+    expect((await month('2026-12')).days).toEqual(['2026-12-01']);
+    expect((await month('2027-03')).days).toEqual([]);
+  });
+
+  it('mois invalide refusé', async () => {
+    expect((await t.http.inject(url('daily/calendar/2026-13'))).statusCode).toBe(400);
+    expect((await t.http.inject(url('daily/calendar/novembre'))).statusCode).toBe(400);
   });
 });
 
@@ -366,6 +393,7 @@ describe('données de la famille', () => {
     const opening = { method: 'POST', url: url('daily/streak/open'), payload: { days: 4 } } as const;
     expect((await other.inject(opening)).statusCode).toBe(404);
     expect((await other.inject(url('played-days'))).statusCode).toBe(404);
+    expect((await other.inject(url('daily/calendar/2026-11'))).statusCode).toBe(404);
   });
 
   it('exportées puis effacées avec le compte', async () => {
