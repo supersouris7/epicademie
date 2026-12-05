@@ -120,7 +120,7 @@ export function PathPlayButton({ className = '', ...props }: GameButtonProps) {
       variant="danger"
       size="sm"
       icon="icons-navigation-play"
-      className={`w-full sm:w-auto ${className}`}
+      className={`w-full lg:w-auto ${className}`}
       {...props}
     />
   );

@@ -17,11 +17,11 @@ export function ModeBanner({
     <div className="cartoon relative overflow-hidden">
       <img src={src} alt="" aria-hidden className="block aspect-[3/1] w-full object-cover" />
       {onBack && (
-        <div className="absolute top-2 left-2 sm:top-3 sm:left-3">
+        <div className="absolute top-2 left-2 z-10 sm:top-3 sm:left-3">
           <GameButton variant="accent" iconOnly icon="icons-navigation-back" onClick={onBack} aria-label="Retour" />
         </div>
       )}
-      <p className="font-display text-toon absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pt-6 pb-2 text-xl tracking-wide sm:text-2xl">
+      <p className="font-display text-toon pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pt-6 pb-2 text-xl tracking-wide sm:text-2xl">
         {tagline}
       </p>
     </div>
