@@ -115,13 +115,6 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await page.getByRole('button', { name: 'Voir mon récap' }).click();
   await expect(page.getByText(/Pas encore réussies \(\d+\)/)).toBeVisible();
   await expect(page.getByText(/Bonne réponse :/).first()).toBeVisible();
-  // Fin de séance : « Je me sens capable ? », 3 smileys assez grands pour un doigt.
-  const feeling = page.getByRole('group', { name: 'Je me sens capable ?' });
-  await expect(feeling.getByText('Tes parents verront tes réponses.')).toBeVisible();
-  const some = feeling.getByRole('button', { name: 'Un peu' });
-  expect((await some.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await some.click();
-  await expect(feeling.getByRole('status')).toHaveText('Merci, c’est noté !');
 
   // De retour sur le chemin, la notion est évaluée.
   await page.getByRole('button', { name: 'Fermer', exact: true }).click();

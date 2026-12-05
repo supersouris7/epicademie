@@ -44,10 +44,8 @@ const training = (s: SessionSummary, onExit: (to: string) => void = () => undefi
         <Results
           profileId="p1"
           summary={s}
-          sessionId={null}
           missed={[]}
           gender={null}
-          adult={false}
           chapterId="m5-calcul"
           path={{ found: { alone: 3, total: 4 }, next }}
           onExit={onExit}
@@ -143,6 +141,12 @@ describe('bilan d’une notion : un seul écran', () => {
   it('série sans médaille : message encourageant, aucun message négatif', () => {
     training({ ...summary(0, 0), regular: { answered: 4, correct: 0 }, scoreOn20: 0, perfect: false, skills: [] });
     expect(screen.getByText('On s’accroche, ça va venir !')).toBeInTheDocument();
+    // Série ratée : « Rejouer » devient l'action principale, la suite du chemin passe en second.
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Voir mon récap',
+      'Rejouer',
+      'Notion suivante',
+    ]);
     expect(screen.queryByRole('heading', { name: /Nouvelle médaille/ })).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(NEGATIVE);
   });

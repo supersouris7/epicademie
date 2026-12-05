@@ -857,8 +857,6 @@ export function createFakeApi(options: FakeApiOptions = {}) {
   };
   /** Signalements reçus. */
   const reports: Record<string, unknown>[] = [];
-  /** Réponses « Je me sens capable ? » reçues. */
-  const feelings: number[] = [];
   const disabledSet = new Set(options.disabled ?? []);
   /** Appels reçus (méthode + chemin), pour vérifier ce que l'écran a envoyé. */
   const calls: { method: string; path: string; body: unknown }[] = [];
@@ -990,10 +988,7 @@ export function createFakeApi(options: FakeApiOptions = {}) {
     learningReport: () => options.learning ?? emptyLearning(),
     journey: () => options.journey ?? emptyJourney(),
     parentWeek: ({ params }) => options.parentWeeks?.[params.id ?? ''] ?? emptyParentWeek(),
-    rateSession: ({ body }) => {
-      feelings.push((body as { feeling: number }).feeling);
-      return null;
-    },
+    rateSession: () => null,
     ...billingHandlers(options.premium ?? true, uuid),
     ownedHeroes: () => ({ heroes: [...STARTING_HEROES] }),
     ...friendHandlers(),
@@ -1043,7 +1038,6 @@ export function createFakeApi(options: FakeApiOptions = {}) {
     fetch: fakeFetch,
     calls,
     reports,
-    feelings,
     profiles,
     battles,
     overview,

@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { getChapter, getSkill, pickSens } from '@epicademie/content';
 import { accord, type Gender, type SessionSummary } from '@epicademie/shared';
 import { medal, MEDAL_LABELS } from '@epicademie/engine';
@@ -10,7 +9,6 @@ import type { MoodId } from '../../shared/ui/mascot/moods.ts';
 import type { QuestyPoseId } from '../../shared/ui/mascot/poses.ts';
 import { QuestyPose } from '../../shared/ui/mascot/QuestyPose.tsx';
 import { SensNote } from '../../shared/ui/SensNote.tsx';
-import { FeelingQuestion } from './FeelingQuestion.tsx';
 import { GameRecap } from './GameRecap.tsx';
 import { RewardNews } from './MasteryViews.tsx';
 import type { Missed } from './types.ts';
@@ -34,16 +32,14 @@ const chestsLabel = (n: number) =>
 
 /**
  * Bilan d'une série : UN écran, une page sans défilement. Le chiffre fort (bonnes réponses), la médaille,
- * l'XP ; le butin (coffres, titres) et le récap (erreurs, « Je me sens capable ? ») s'ouvrent à la demande.
+ * l'XP ; le butin (coffres, titres) et le récap (erreurs, mot de sens) s'ouvrent à la demande.
  * Une action principale (notion suivante) et « Rejouer ».
  */
 export function Results({
   profileId,
   summary,
-  sessionId,
   missed,
   gender,
-  adult,
   chapterId,
   path,
   onExit,
@@ -51,12 +47,8 @@ export function Results({
 }: {
   profileId: string;
   summary: SessionSummary;
-  /** Partie terminée (réponse « Je me sens capable ? »). */
-  sessionId: string | null;
   missed: readonly Missed[];
   gender: Gender | null;
-  /** Profil adulte. */
-  adult: boolean;
   chapterId: string;
   /** Questions trouvées seul, et adresse de la suite du chemin. */
   path: NotionPath;
@@ -64,6 +56,14 @@ export function Results({
   onReplay: () => void;
 }) {
   const list = `/jouer/entrainement/${getChapter(chapterId)?.subject ?? 'maths'}/${chapterId}`;
+  // Série ratée : on propose de la rejouer d'abord, la notion suivante passe en second.
+  const failed = summary.scoreOn20 < 10;
+  const forward = {
+    label: path.next ? 'Notion suivante' : 'Mon chemin',
+    icon: 'icons-navigation-next',
+    onClick: () => onExit(path.next ?? list),
+  };
+  const replay = { label: 'Rejouer', icon: 'icons-navigation-retry', onClick: onReplay };
   const only = summary.skills.length === 1 ? summary.skills[0] : undefined;
   const earned = only ? medal({ best: only.bestAfter }) : 'aucune';
   const fresh = only !== undefined && isNewMedal(only);
@@ -102,18 +102,10 @@ export function Results({
       }
       details={{
         label: 'Voir mon récap',
-        content: (
-          <RecapContent profileId={profileId} missed={missed} found={path.found} sens={sens}>
-            {sessionId && <FeelingQuestion sessionId={sessionId} adult={adult} />}
-          </RecapContent>
-        ),
+        content: <RecapContent profileId={profileId} missed={missed} found={path.found} sens={sens} />,
       }}
-      primary={{
-        label: path.next ? 'Notion suivante' : 'Mon chemin',
-        icon: 'icons-navigation-next',
-        onClick: () => onExit(path.next ?? list),
-      }}
-      secondary={{ label: 'Rejouer', icon: 'icons-navigation-retry', onClick: onReplay }}
+      primary={failed ? replay : forward}
+      secondary={failed ? { ...forward, variant: 'surface' } : replay}
     />
   );
 }
@@ -133,19 +125,17 @@ function SeriesFacts({ summary, single }: { readonly summary: SessionSummary; re
   );
 }
 
-/** Récap ouvert à la demande : trouvé seul, mot de sens, erreurs à revoir, « Je me sens capable ? ». */
+/** Récap ouvert à la demande : trouvé seul, mot de sens, erreurs à revoir. */
 function RecapContent({
   profileId,
   missed,
   found,
   sens,
-  children,
 }: {
   readonly profileId: string;
   readonly missed: readonly Missed[];
   readonly found: NotionPath['found'];
   readonly sens: ReturnType<typeof pickSens>;
-  readonly children: ReactNode;
 }) {
   return (
     <>
@@ -156,7 +146,6 @@ function RecapContent({
       )}
       {sens && <SensNote sens={sens} />}
       <GameRecap profileId={profileId} rows={[]} table={false} missed={missed} />
-      {children}
     </>
   );
 }
