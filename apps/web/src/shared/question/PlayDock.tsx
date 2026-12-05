@@ -8,7 +8,7 @@ const ICONS: Record<DockTab, string> = {
   calculatrice: 'icons-tools-calculator',
   brouillon: 'icons-tools-pencil',
   conversion: 'icons-tools-conversion',
-  menu: 'icons-items-bouclier',
+  menu: 'icons-navigation-menu',
 };
 
 interface PlayDockProps {
