@@ -163,7 +163,8 @@ export interface DuelChat {
 const SubjectsSchema = z.array(z.enum(SUBJECT_IDS)).max(SUBJECT_IDS.length);
 export const DuelCreateSchema = z.object({ subjects: SubjectsSchema });
 export type DuelCreate = z.infer<typeof DuelCreateSchema>;
-export const DuelJoinSchema = z.object({ duelId: z.uuid(), subjects: SubjectsSchema });
+/** Rejoindre : aucune matière n'est fournie, le serveur prend celles enregistrées avec le profil (pas de sondage). */
+export const DuelJoinSchema = z.object({ duelId: z.uuid() });
 export type DuelJoin = z.infer<typeof DuelJoinSchema>;
 export const DuelReadySchema = z.object({ ready: z.boolean() });
 export type DuelReady = z.infer<typeof DuelReadySchema>;
@@ -175,7 +176,7 @@ export type DuelAnswer = z.infer<typeof DuelAnswerSchema>;
 export interface DuelClientEvents {
   /** Ouvre une partie (remplace la précédente) dans mes matières cochées. */
   'duel:create': (msg: DuelCreate) => void;
-  /** Rejoint la partie ouverte d'un joueur lié : le salon s'ouvre pour les deux. */
+  /** Rejoint la partie ouverte d'un joueur lié (avec les matières de son profil) : le salon s'ouvre pour les deux. */
   'duel:join': (msg: DuelJoin) => void;
   /** Salon : je suis prêt (ou plus). La partie part quand les deux le sont. */
   'duel:ready': (msg: DuelReady) => void;

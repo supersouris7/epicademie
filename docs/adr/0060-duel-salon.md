@@ -16,8 +16,10 @@ une discussion sûre pour des enfants, et la même question pour les deux joueur
 - **Partie ouverte** : `duel:create` (matières cochées) ouvre une partie, en mémoire, qui expire après 5 minutes ou
   à la coupure de son auteur. Une par joueur (la nouvelle remplace l'ancienne), délai de 5 s entre deux ouvertures.
   Le serveur renvoie à chaque joueur la liste complète (`duel:games`) des parties de ceux qu'il voit : mêmes règles
-  que la présence (même famille, ou ami actif). Les matières de l'hôte ne sont jamais envoyées.
-- **Rejoindre** : `duel:join` (matières cochées de celui qui rejoint). Les deux doivent être libres et liés, avec au
+  que la présence (même famille, ou ami actif) ; un changement n'est diffusé qu'à l'hôte, aux joueurs qui lui sont liés et à ceux qui voyaient la partie. Les matières de l'hôte ne sont jamais envoyées.
+- **Rejoindre** : `duel:join {duelId}` seulement : aucune matière n'est fournie par le client, le serveur prend celles
+  enregistrées avec le profil de celui qui rejoint (toutes, à défaut), pour qu'on ne puisse pas sonder les matières de
+  l'hôte par essais successifs ; délai de 5 s entre deux tentatives d'un même joueur. Les deux doivent être libres et liés, avec au
   moins une matière commune (débloquée pour chacun) ; sinon refus neutre `duel:locked`, la partie reste ouverte.
   Le salon s'ouvre alors pour les deux (vue `lobby`, avec `ready` et `host`). Fermé après 5 minutes sans départ.
   Le créateur annule (le salon se ferme) ; l'autre quitte (la partie du créateur est de nouveau ouverte). Coupure :
@@ -26,7 +28,7 @@ une discussion sûre pour des enfants, et la même question pour les deux joueur
   familles sont revérifiés à ce moment (refus aux deux si plus rien en commun).
 - **Discussion** : `duel:chat {message}` où `message` est un identifiant d'une **liste fermée** (`DUEL_CHAT_MESSAGES` :
   4 phrases et 5 émojis), validée par le schéma Zod ; aucun texte libre n'existe dans le contrat. Salon seulement ;
-  débit limité par joueur (700 ms entre deux, 6 par 10 s, le surplus est ignoré). Le message est transmis aux deux
+  débit limité par joueur (700 ms entre deux, 6 par 10 s, le surplus est ignoré) ; refusée pendant la préparation de la partie. Le message est transmis aux deux
   joueurs puis oublié : rien n'est stocké, ni dans la vue, ni rejoué à la reconnexion. Aucune donnée personnelle
   supplémentaire n'est envoyée.
 - **Question commune** : une seule question à la fois, même notion et même graine pour les deux, même échéance

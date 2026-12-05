@@ -126,7 +126,7 @@ describe('duel : préparation', () => {
     expect(screen.getByText(/Aucune partie pour l’instant/)).toBeInTheDocument();
   });
 
-  it('rejoindre une partie : mes matières actives (cochées et entraînées) partent avec', async () => {
+  it('rejoindre une partie : seul l’identifiant part, le serveur prend les matières de mon profil', async () => {
     const { user } = await open({
       skills: [...bronze('maths'), ...bronze('sciences')],
       profiles: [{ ...me, duelSubjects: ['maths', 'histoire'] }],
@@ -135,8 +135,7 @@ describe('duel : préparation', () => {
     const list = screen.getByRole('list', { name: 'Parties en attente' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(2);
     await user.click(screen.getByRole('button', { name: 'Rejoindre Tom' }));
-    // Les sciences sont entraînées mais décochées ; l'histoire est cochée mais jamais entraînée.
-    expect(emitted('duel:join')).toEqual([{ duelId: `g-${tom.id}`, subjects: ['maths'] }]);
+    expect(emitted('duel:join')).toEqual([{ duelId: `g-${tom.id}` }]);
     expectCoachTone();
   });
 

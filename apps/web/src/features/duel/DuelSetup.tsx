@@ -54,7 +54,7 @@ export function DuelSetup({ profile }: { readonly profile: Profile }) {
           )}
           <ul className="flex list-none flex-col gap-2" aria-label="Parties en attente">
             {others.map((g) => (
-              <Game key={g.id} game={g} disabled={active.length === 0} onJoin={() => join(g.id, active)} />
+              <Game key={g.id} game={g} disabled={active.length === 0} onJoin={() => join(g.id)} />
             ))}
           </ul>
           <GameButton variant="surface" size="sm" icon="icons-navigation-team" onClick={() => void navigate('/amis')}>

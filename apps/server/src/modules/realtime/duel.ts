@@ -32,6 +32,7 @@ import {
   type Profile,
   type ServerToClientEvents,
   type SubjectId,
+  SUBJECTS,
 } from '@epicademie/shared';
 import type { Clock } from '../../core/clock.ts';
 import type { Random } from '../../core/random.ts';
@@ -97,6 +98,26 @@ const idsOf = (d: Duel) => d.players.map((p) => p.profile.id);
 const running = (d: Duel) => d.game !== null && d.end === null;
 /** Salon : les deux joueurs sont là, la partie n'a pas commencé. */
 const inSalon = (d: Duel) => d.game === null && d.end === null;
+
+const sameSubjects = (a: readonly SubjectId[], b: readonly SubjectId[]) =>
+  a.length === b.length && a.every((s) => b.includes(s));
+
+/** Délai par joueur avant une nouvelle tentative (ouverture d'une partie, jonction). */
+function createCooldown(ms: number) {
+  const timers = new Map<string, NodeJS.Timeout>();
+  return {
+    has: (id: string) => timers.has(id),
+    start: (id: string) =>
+      void timers.set(
+        id,
+        setTimeout(() => timers.delete(id), ms),
+      ),
+    clear() {
+      for (const t of timers.values()) clearTimeout(t);
+      timers.clear();
+    },
+  };
+}
 
 /** Anti-spam du salon : un délai minimal entre deux messages et un plafond par fenêtre ; le surplus est ignoré. */
 function takeChatSlot(p: DuelPlayer, now: number): boolean {
@@ -169,9 +190,17 @@ function createRegistry({ presence, onBusyChange, onCountChange }: DuelDeps) {
   /** Dernière liste envoyée à chaque joueur : seuls les changements sont diffusés. */
   const lastGames = new Map<string, string>();
   /** Renvoie la liste des parties ouvertes à ceux dont elle a changé (`force` : à celui-là dans tous les cas). */
-  const publish = (force?: string) => {
+  const publish = (force?: string, around?: { readonly hostId: string; readonly openId: string }) => {
     const online = presence.allIds();
+    // Changement d'une seule partie : seuls l'hôte, les joueurs qui lui sont liés et ceux qui la voyaient sont concernés.
+    const concerned = (id: string) =>
+      !around ||
+      id === force ||
+      id === around.hostId ||
+      presence.linked(id, around.hostId) ||
+      (lastGames.get(id) ?? '').includes(around.openId);
     for (const id of online) {
+      if (!concerned(id)) continue;
       const list = gamesFor(id);
       const key = JSON.stringify(list);
       if (id !== force && (lastGames.get(id) ?? '[]') === key) continue;
@@ -189,14 +218,14 @@ function createRegistry({ presence, onBusyChange, onCountChange }: DuelDeps) {
     if (!o) return;
     clearTimeout(o.timer);
     opens.delete(hostId);
-    publish();
+    publish(undefined, { hostId, openId: o.id });
   };
 
   const addOpen = (host: DuelPlayer, subjects: readonly SubjectId[]) => {
     const o: OpenGame = { id: randomUUID(), host, subjects };
     o.timer = setTimeout(() => removeOpen(host.profile.id), DUEL_OPEN_TTL_MS);
     opens.set(host.profile.id, o);
-    publish();
+    publish(undefined, { hostId: host.profile.id, openId: o.id });
   };
 
   return { duels, opens, emit, of, push, severed, add, remove, closeAll, publish, forget, removeOpen, addOpen };
@@ -509,13 +538,9 @@ export function createDuels(deps: DuelDeps) {
   const { duels, opens, emit, of, push, severed, add, remove, closeAll, publish, forget, removeOpen, addOpen } =
     registry;
   /** Joueurs qui viennent d'ouvrir une partie : un délai avant la prochaine. */
-  const cooling = new Map<string, NodeJS.Timeout>();
-  const coolDown = (profileId: string) => {
-    cooling.set(
-      profileId,
-      setTimeout(() => cooling.delete(profileId), DUEL_OPEN_COOLDOWN_MS),
-    );
-  };
+  const cooling = createCooldown(DUEL_OPEN_COOLDOWN_MS);
+  /** Joueurs qui viennent de tenter de rejoindre : un délai avant la prochaine tentative (anti-sondage). */
+  const joinCooling = createCooldown(DUEL_OPEN_COOLDOWN_MS);
 
   /** Liaison retirée, ou joueur pris par un autre mode : les salons et parties ouvertes concernés sont effacés. */
   const prune = () => {
@@ -536,8 +561,7 @@ export function createDuels(deps: DuelDeps) {
   const checking = new Map<string, object>();
   /** Parties en cours de jonction (vérification des matières) : une seule à la fois. */
   const joining = new Set<string>();
-  const sameSubjects = (a: readonly SubjectId[], b: readonly SubjectId[]) =>
-    a.length === b.length && a.every((s) => b.includes(s));
+
 
   return {
     /** Le joueur est-il en salon ou en duel (non invitable à autre chose) ? */
@@ -558,12 +582,17 @@ export function createDuels(deps: DuelDeps) {
         publish(from);
         return;
       }
-      coolDown(from);
+      cooling.start(from);
       const token = {};
       checking.set(from, token);
-      const mine = await playable(from, asked);
-      if (checking.get(from) !== token) return;
-      checking.delete(from);
+      let mine: SubjectId[] = [];
+      try {
+        const found = await playable(from, asked);
+        // Départ ou coupure pendant la vérification : abandonnée.
+        if (checking.get(from) === token) mine = found;
+      } finally {
+        if (checking.get(from) === token) checking.delete(from);
+      }
       if (mine.length === 0 || !free(from)) return;
       if (existing && opens.get(from) === existing && sameSubjects(existing.subjects, mine)) {
         publish(from);
@@ -578,16 +607,20 @@ export function createDuels(deps: DuelDeps) {
      * Rejoint la partie ouverte d'un joueur lié : le salon s'ouvre pour les deux. Il faut au moins
      * une matière commune ; sinon refus neutre, sans dire qui ne peut pas jouer quoi.
      */
-    async join(profileId: string, { duelId, subjects }: DuelJoin): Promise<void> {
+    async join(profileId: string, { duelId }: DuelJoin): Promise<void> {
       const open = [...opens.values()].find((o) => o.id === duelId);
       const hostId = open?.host.profile.id;
       if (!open || hostId === undefined || hostId === profileId || joining.has(duelId)) return;
       const canJoin = () => presence.linked(profileId, hostId) && free(profileId) && free(hostId);
       if (!canJoin()) return;
+      if (joinCooling.has(profileId)) return;
+      joinCooling.start(profileId);
       joining.add(duelId);
       let mine: SubjectId[];
       try {
-        mine = await playable(profileId, [...new Set(subjects)].filter(isOpenSubject));
+        // Les matières sont celles enregistrées avec son profil (jamais fournies par le client), toutes si aucune.
+        const saved = presence.profile(profileId)?.duelSubjects ?? SUBJECTS.map((x) => x.id);
+        mine = await playable(profileId, saved.filter(isOpenSubject));
       } finally {
         joining.delete(duelId);
       }
@@ -634,7 +667,7 @@ export function createDuels(deps: DuelDeps) {
      * rien n'est conservé, le message est transmis aux deux joueurs puis oublié.
      */
     chat(profileId: string, { message }: DuelChatMessage): void {
-      const d = of(profileId).find(inSalon);
+      const d = of(profileId).find((x) => inSalon(x) && !x.starting);
       if (!d) return;
       const side = sideOf(d, profileId);
       if (!takeChatSlot(d.players[side], deps.clock.now().getTime())) return;
@@ -745,8 +778,8 @@ export function createDuels(deps: DuelDeps) {
     dispose(): void {
       for (const d of [...duels.values()]) remove(d);
       for (const [hostId] of [...opens]) removeOpen(hostId);
-      for (const timer of cooling.values()) clearTimeout(timer);
       cooling.clear();
+      joinCooling.clear();
       checking.clear();
     },
   };

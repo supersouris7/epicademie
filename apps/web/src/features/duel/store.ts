@@ -52,8 +52,8 @@ interface DuelData {
 interface DuelState extends DuelData {
   /** Ouvre une partie dans mes matières actives (cochées et entraînées). */
   readonly create: (subjects: readonly SubjectId[]) => void;
-  /** Rejoint la partie d'un joueur ; mes matières actives partent avec. */
-  readonly join: (duelId: string, subjects: readonly SubjectId[]) => void;
+  /** Rejoint la partie d'un joueur (le serveur utilise les matières de mon profil). */
+  readonly join: (duelId: string) => void;
   readonly ready: (ready: boolean) => void;
   /** Message prédéfini du salon. */
   readonly say: (message: DuelChatId) => void;
@@ -81,9 +81,9 @@ export const useDuel = create<DuelState>((set) => ({
     set({ refusal: null, notice: null, createdAt: Date.now() });
     socket()?.emit('duel:create', { subjects: [...subjects] });
   },
-  join(duelId, subjects) {
+  join(duelId) {
     set({ refusal: null, notice: null });
-    socket()?.emit('duel:join', { duelId, subjects: [...subjects] });
+    socket()?.emit('duel:join', { duelId });
   },
   ready: (ready) => socket()?.emit('duel:ready', { ready }),
   say: (message) => socket()?.emit('duel:chat', { message }),

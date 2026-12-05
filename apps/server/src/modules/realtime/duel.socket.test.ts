@@ -6,6 +6,7 @@ import { chaptersOf } from '@epicademie/content';
 import { DEFI_MIN_MEDALS } from '@epicademie/engine';
 import {
   DUEL_LOCKED_MESSAGE,
+  DUEL_OPEN_COOLDOWN_MS,
   type ArenaInvite,
   type DuelChat,
   type DuelOpenGame,
@@ -92,13 +93,15 @@ describe('duel en temps réel', () => {
     const [game] = await listed;
     expect(game).toMatchObject({ host: { id: nina.id }, mine: false });
     const locked = once<DuelLocked>(b, 'duel:locked');
-    b.emit('duel:join', { duelId: game?.id, subjects: ['maths'] });
+    b.emit('duel:join', { duelId: game?.id });
     expect(await locked).toEqual({ to: nina.id, message: DUEL_LOCKED_MESSAGE });
 
+    // Délai minimal entre deux tentatives de rejoindre.
+    await new Promise((r) => setTimeout(r, DUEL_OPEN_COOLDOWN_MS));
     // Les deux ont débloqué : rejoindre ouvre le salon, et la partie part quand les deux sont prêts.
     await earnMedals(sam.id, '5e');
     const lobby = [a, b].map((s) => once<DuelView>(s, 'duel', (v) => v.phase === 'lobby'));
-    b.emit('duel:join', { duelId: game?.id, subjects: ['maths'] });
+    b.emit('duel:join', { duelId: game?.id });
     await Promise.all(lobby);
     const playing = [a, b].map((s) => once<DuelView>(s, 'duel', (v) => v.phase === 'playing'));
     a.emit('duel:ready', { ready: true });
@@ -145,14 +148,19 @@ describe('duel en temps réel', () => {
     const busy = once<OnlinePlayer[]>(a, 'presence', (l) => l.filter((p) => p.busy).length === 2);
     const left = once<string>(b, 'arena:closed');
     const salon = once<DuelView>(a, 'duel', (v) => v.phase === 'lobby');
-    b.emit('duel:join', { duelId: game?.id, subjects: ['maths'] });
+    b.emit('duel:join', { duelId: game?.id });
     expect(await left).toBe(arenaId);
     expect((await salon).opponent.id).toBe(tom.id);
-    // Messages prédéfinis seulement : un texte libre est ignoré.
+    // Messages prédéfinis seulement : un identifiant hors liste ou un texte libre est rejeté, rien n'est transmis.
+    const received: DuelChat[] = [];
+    for (const sock of [a, b]) sock.on('duel:chat', (m: DuelChat) => received.push(m));
     const heard = once<DuelChat>(b, 'duel:chat');
-    b.emit('duel:chat', { message: 'bonjour, je suis un texte libre' });
+    for (const message of ['bonjour, je suis un texte libre', 'Salut !', '', 'constructor']) {
+      b.emit('duel:chat', { message });
+    }
     a.emit('duel:chat', { message: 'chance' });
     expect(await heard).toMatchObject({ from: 'opponent', message: 'chance' });
+    expect(received.map((m) => m.message)).toEqual(['chance', 'chance']);
     a.emit('duel:ready', { ready: true });
     b.emit('duel:ready', { ready: true });
     const [started, theirs] = await Promise.all([mineStart, theirStart]);
