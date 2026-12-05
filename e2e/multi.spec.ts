@@ -10,7 +10,7 @@ test('Plusieurs joueurs : connectés, message, profil déjà ouvert refusé', as
   const tom = await newPlayer(browser, `Tom${suffix}`, family);
 
   // Tom arrive : petite bulle chez Léa (elle était déjà connectée).
-  await expect(lea.getByRole('status').filter({ hasText: `Tom${suffix} vient de se connecter` })).toBeVisible();
+  await expect(lea.getByRole('status').filter({ hasText: `Tom${suffix} est connecté(e)` })).toBeVisible();
   // Questy annonce les joueurs connectés dans « Mes amis » (plus sur l'accueil).
   await expect(lea.getByRole('button', { name: /Joueurs connectés/ })).toHaveCount(0);
   await lea.goto('/amis');
