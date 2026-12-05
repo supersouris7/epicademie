@@ -43,7 +43,10 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   // 1re réponse fausse : Questy donne un indice et on réessaie la même question.
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
   // L'aide passe par l'objet Indice du sac (kit de départ) ; l'explication ne vient qu'après la réponse.
+  // Téléphone : l'Indice est dans le menu Équipement.
+  if (isPhonePortrait(page)) await page.getByRole('tab', { name: 'Équipement' }).click();
   await expect(page.getByRole('button', { name: 'Utiliser un Indice, il t’en reste 5' })).toBeVisible();
+  if (isPhonePortrait(page)) await page.getByRole('tab', { name: 'Équipement' }).click();
   await expect(page.getByRole('button', { name: 'Explique-moi' })).toHaveCount(0);
   const wrong = async () => {
     await expect(page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ })).toBeVisible();

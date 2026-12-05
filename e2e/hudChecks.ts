@@ -9,6 +9,8 @@ export const isPhonePortrait = (page: Page): boolean => {
 /** Ouvre le menu de la barre d'outils quand il existe et n'est pas déjà ouvert (sinon, Pause est dans le HUD). */
 export async function openGameMenu(page: Page): Promise<void> {
   const tab = page.getByRole('tab', { name: /^(Équipement|Menu)$/ });
+  // Attend l'un ou l'autre : le menu se monte juste après le HUD.
+  await expect(tab.or(page.getByRole('button', { name: 'Pause' })).first()).toBeVisible();
   if ((await tab.count()) > 0 && (await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
 }
 
