@@ -180,7 +180,11 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
     );
     const reference = referenceSeconds(question);
     const gained = result.correct
-      ? pointsFor(question.level, question.answer.kind, duration, score.streak + 1, reference)
+      ? pointsFor(
+          { level: question.level, answerKind: question.answer.kind, durationMs: duration, referenceS: reference },
+          score.streak + 1,
+          pool.length,
+        )
       : 0;
     const gainMs = result.correct ? timeGainMs(question) : 0;
     const next = scoreAfter(kind, score, result.correct, gained, gainMs);
