@@ -108,7 +108,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await page.getByRole('button', { name: /C’est parti|Créer son profil/ }).click();
   await expect(page.getByRole('img', { name: '3 cœurs sur 3' })).toBeVisible();
   await quitFromPause(page, 'Quitter le défi');
-  await expect(page.getByRole('heading', { name: /points/ })).toBeVisible();
+  await expect(page.getByTestId('end-value')).toBeVisible();
 
   // Contre-la-montre : tirage figé (toujours « Calcule 3 × 2. ») et horloge simulée pour ne pas attendre 60 s.
   await page.goto('/hub');
@@ -141,7 +141,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await expect(page.getByRole('timer')).toHaveText(/⏱ [56]\d s/);
   // Fin de partie : l'horloge saute au-delà du temps restant.
   await page.clock.fastForward(70_000);
-  await expect(page.getByRole('heading', { name: /\d+ points/ })).toBeVisible();
+  await expect(page.getByTestId('end-value')).toBeVisible();
   await page.getByRole('button', { name: /Questions à revoir \(1\)/ }).click();
   await expect(page.getByRole('list', { name: 'Questions à revoir' })).toContainText('Calcule 3 × 2.');
   await expect(page.getByRole('list', { name: 'Questions à revoir' })).toContainText('Bonne réponse : 6');

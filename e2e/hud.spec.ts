@@ -60,7 +60,7 @@ test('HUD commun : entraînement, combat, défis, épreuve', async ({ page }) =>
     await expectHud(page);
   }
   await quitFromPause(page, 'Quitter le défi');
-  await expect(page.getByRole('heading', { name: /points/ })).toBeVisible();
+  await expect(page.getByTestId('end-value')).toBeVisible();
   await unmockMedals(page);
 
   await page.goto('/jouer/evaluation/maths');

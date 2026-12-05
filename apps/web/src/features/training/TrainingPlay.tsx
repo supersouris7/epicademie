@@ -105,10 +105,8 @@ function Game(setup: TrainingSetup) {
       <Results
         profileId={profile.id}
         summary={s.summary}
-        sessionId={s.sessionId}
         missed={s.missed}
         gender={profile.gender}
-        adult={profile.grade === 'adulte'}
         chapterId={chapterId}
         path={{
           found: { alone: s.marks.filter((m) => m === 'seul').length, total: s.training.length },

@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
-import { api, type AnswerSubmit, type Feeling, type HintRequest, type SessionCreate } from '@epicademie/shared';
+import { api, type AnswerSubmit, type HintRequest, type SessionCreate } from '@epicademie/shared';
 import { request } from '../../shared/api/client.ts';
 import { LONG_FRESH_MS } from '../../shared/api/queryClient.ts';
 
@@ -25,9 +25,6 @@ export const takeHint = (sessionId: string, question: HintRequest) =>
   request(api.takeHint, { params: { id: sessionId }, body: question });
 
 export const finishSession = (sessionId: string) => request(api.finishSession, { params: { id: sessionId } });
-
-export const rateSession = (sessionId: string, feeling: Feeling) =>
-  request(api.rateSession, { params: { id: sessionId }, body: { feeling } });
 
 export const markConfused = (sessionId: string, skillId: string) =>
   request(api.markConfused, { params: { id: sessionId }, body: { skillId } });

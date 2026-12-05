@@ -352,9 +352,9 @@ describe('duel : chaque état de la partie', () => {
     serverSays('duel', over({ winner }));
     expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
     const summary = screen.getByLabelText('Ton bilan');
-    expect(summary).toHaveTextContent('Tirs réussis9');
-    expect(summary).toHaveTextContent('Boucliers2');
-    expect(summary).toHaveTextContent('Bonnes réponses11');
+    expect(summary).toHaveTextContent('9tirs réussis');
+    expect(summary).toHaveTextContent('2boucliers');
+    expect(screen.getByTestId('end-value')).toHaveTextContent('11');
     expectCoachTone();
     await user.click(screen.getByRole('button', { name: 'Revanche ?' }));
     expect(emitted('duel:rematch')).toHaveLength(1);
