@@ -36,18 +36,18 @@ function Fireworks() {
         <div key={k} className="absolute" style={{ left: `${b.x}%`, top: `${b.y}%` }}>
           {Array.from({ length: SPARKS_PER_BURST }, (_, i) => {
             const angle = (i / SPARKS_PER_BURST) * Math.PI * 2;
-            const reach = 70 + (i % 2) * 28;
+            const reach = 95 + (i % 2) * 40;
             const to = { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach };
             return (
               <motion.span
                 key={i}
-                className="absolute -top-1 -left-1 block h-2.5 w-2.5 rounded-full"
+                className="absolute -top-1 -left-1 block h-4 w-4 rounded-full border-2 border-[#120a2e]"
                 style={{ backgroundColor: SPARK_COLORS[(i + k) % SPARK_COLORS.length] }}
                 initial={reduce ? { ...to, opacity: 0.8 } : { x: 0, y: 0, opacity: 0, scale: 0.4 }}
                 animate={
                   reduce ? undefined : { x: to.x, y: to.y + 18, opacity: [0, 1, 1, 0], scale: [0.4, 1.2, 0.8, 0] }
                 }
-                transition={{ duration: 1.3, delay: b.delay, repeat: 1, repeatDelay: 1.6, ease: 'easeOut' }}
+                transition={{ duration: 1.6, delay: b.delay, repeat: 1, repeatDelay: 1.4, ease: 'easeOut' }}
               />
             );
           })}
