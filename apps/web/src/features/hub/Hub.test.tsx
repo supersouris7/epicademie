@@ -45,7 +45,7 @@ describe('accueil : deux grands modes, Défis et En famille dessous', () => {
   it('plus d’encadré du jour à l’accueil (onglet « Missions »), sans héros', async () => {
     renderApp('/hub');
     const play = await screen.findByRole('list', { name: 'Jouer' });
-    expect(screen.queryByRole('region', { name: 'Ma série' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Série quotidienne' })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: /^Missions du jour/ })).not.toBeInTheDocument();
     expect(play.closest('main')!.querySelector('[data-sprite]')).toBeNull();
     expect(screen.queryByRole('button', { name: /changer de héros/ })).not.toBeInTheDocument();
@@ -57,7 +57,7 @@ describe('accueil : deux grands modes, Défis et En famille dessous', () => {
     expect(screen.queryByRole('button', { name: 'Multi' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Missions' }));
     expect(address()).toBe('/jour');
-    expect(await screen.findByRole('region', { name: 'Ma série' })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Série quotidienne' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: /^Missions du jour/ })).toBeInTheDocument();
   });
 

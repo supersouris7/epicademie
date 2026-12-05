@@ -274,7 +274,7 @@ describe('duel : chaque état de la partie', () => {
     expect(container.querySelector('[data-alert-symbol]')).toBeNull();
   });
 
-  it('tirs, bouclier, adversaire déconnecté ; sons du critique et de la vie en moins', async () => {
+  it('tirs, bouclier, adversaire déconnecté ; sans « critique », son de la vie en moins', async () => {
     const play = vi.spyOn(sound, 'playSound');
     await open();
     serverSays('duel', duel());
@@ -286,8 +286,8 @@ describe('duel : chaque état de la partie', () => {
     });
     const banner = () => screen.getByRole('status', { name: 'Dernier tir' });
     serverSays('duel', duel({ lastShot: shot(1, 'you', 'hit', true) }));
-    expect(banner()).toHaveTextContent('Tir critique ! Une vie en moins pour Tom.');
-    expect(play).toHaveBeenCalledWith('combo');
+    expect(banner()).toHaveTextContent('Touché ! Une vie en moins pour Tom.');
+    expect(play).not.toHaveBeenCalledWith('combo');
     serverSays('duel', duel({ lastShot: shot(2, 'opponent', 'hit'), you: { ...fighter(me), lives: 4 } }));
     expect(banner()).toHaveTextContent('Tom te touche');
     expect(play).toHaveBeenCalledWith('hurt');

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { playSound } from '../../shared/lib/sound.ts';
-import { BlinkText } from '../../shared/ui/game/BlinkText.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import type { DefiId } from './rules.ts';
@@ -63,14 +62,9 @@ export function DefiIntro(p: {
           <GameIcon id={mode.icon} size={96} />
         </span>
         <div className="flex min-w-0 flex-col gap-1">
-          <BlinkText
-            as="h2"
-            id="defi-titre"
-            delay={0}
-            className="font-display text-toon text-2xl leading-tight tracking-wide sm:text-4xl"
-          >
+          <h2 id="defi-titre" className="font-display text-toon text-2xl leading-tight tracking-wide sm:text-4xl">
             {mode.title}
-          </BlinkText>
+          </h2>
           <p className="font-display text-lg tracking-wide text-[var(--gold)]">{p.subjectName}</p>
         </div>
       </section>

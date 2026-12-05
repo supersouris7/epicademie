@@ -16,7 +16,7 @@ export function DailyCard({ profile }: { readonly profile: Profile }) {
     <div className="flex flex-1 flex-col gap-4 md:grid md:grid-cols-2 md:items-start">
       <section aria-labelledby="serie-de-feu" className="cartoon bg-surface flex flex-col gap-2 p-3">
         <h2 id="serie-de-feu" className="font-display text-toon text-2xl tracking-wide">
-          Ma série
+          Série quotidienne
         </h2>
         {/* Clés : changer de profil repart d'ouvertures neuves. */}
         <StreakRow key={`serie-${profile.id}`} profileId={profile.id} day={daily.day} streak={daily.streak} />

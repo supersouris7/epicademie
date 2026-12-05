@@ -17,9 +17,9 @@ export const noticeText = (notice: DuelNotice) =>
 export function shotText({ lastShot, opponent }: DuelView): string | null {
   if (!lastShot) return null;
   const { name } = opponent;
-  const { outcome, critical } = lastShot;
+  const { outcome } = lastShot;
   if (lastShot.by === 'you') {
-    if (outcome === 'hit') return `${critical ? 'Tir critique ! ' : 'Touché ! '}Une vie en moins pour ${name}.`;
+    if (outcome === 'hit') return `Touché ! Une vie en moins pour ${name}.`;
     if (outcome === 'blocked') return `Le bouclier de ${name} arrête ton tir.`;
     return 'Ton tir est dévié : personne n’est touché.';
   }
