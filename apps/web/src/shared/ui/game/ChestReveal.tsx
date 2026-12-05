@@ -504,7 +504,7 @@ function OneChest({ chest, toOpen, onDone, onOpenAll }: RevealProps & { readonly
   const title = `Un ${startName.toLowerCase()} !`;
   const left = Math.max(0, (toOpen ?? 0) - (open ? 1 : 0));
   const say =
-    stage === 'closed' ? 'Touche le coffre !' : shown !== start ? `Il devient un coffre ${becomesName(shown)} !` : '…';
+    stage === 'closed' ? 'Touche le coffre !' : shown !== start ? `Il devient un coffre ${becomesName(shown)} !` : '';
 
   return (
     <div
