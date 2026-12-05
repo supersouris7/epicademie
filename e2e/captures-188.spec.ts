@@ -54,9 +54,6 @@ test('captures : cadenas et creux des médailles', async ({ page }, info) => {
   await page.getByRole('list', { name: 'Chemin des matières' }).waitFor();
   await shot(page, info, '4-histoire-empereur', true);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
-  const closeUp = page.getByRole('dialog', { name: 'Sorcier π te provoque' });
-  await page.waitForTimeout(700);
-  await closeUp.getByRole('button', { name: 'Passer' }).click();
   await page.getByRole('list', { name: 'Chemin des boss' }).waitFor();
   await shot(page, info, '4b-histoire-reliques', true);
 });

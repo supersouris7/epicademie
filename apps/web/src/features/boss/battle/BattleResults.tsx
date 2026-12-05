@@ -19,8 +19,6 @@ import { CharacterSprite } from '../../../shared/ui/game/CharacterSprite.tsx';
 import { BOSS_MEDAL_ICONS, bossOf } from '../../../design/bosses.ts';
 import { RELICS } from '../../../design/relics.ts';
 
-import { FROM_BATTLE } from './constants.ts';
-
 /** Pas encore vaincu : entraînement de la notion à renforcer (ou du chapitre). */
 function TrainButton({
   chapter,
@@ -77,7 +75,7 @@ function BattleRecap({
       <GameButton
         variant="accent"
         icon="icons-navigation-next"
-        onClick={() => onExit(`/jouer/boss/${chapter.subject}?classe=${chapter.grade}`, FROM_BATTLE)}
+        onClick={() => onExit(`/jouer/boss/${chapter.subject}?classe=${chapter.grade}`)}
       >
         Autres boss
       </GameButton>

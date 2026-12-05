@@ -7,7 +7,7 @@ vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.
 
 const GROUPS: readonly [string, readonly string[]][] = [
   ['Défis', ['Contre-la-montre', 'Survie', 'Arène d’évaluation']],
-  ['En famille', ['Duels', 'Quiz TV, à venir', 'Mes amis', 'Mode TV']],
+  ['En famille', ['Duels', 'Quiz TV, à venir']],
 ];
 
 describe('accueil : deux grands modes, Défis et En famille dessous', () => {
@@ -28,7 +28,7 @@ describe('accueil : deux grands modes, Défis et En famille dessous', () => {
         .map((b) => b.getAttribute('aria-label') ?? b.textContent.trim());
       expect(labels).toEqual(names);
     }
-    for (const gone of ['Raid', 'Course']) {
+    for (const gone of ['Raid', 'Course', 'Mode TV', 'Mes amis']) {
       expect(screen.queryByRole('button', { name: new RegExp(gone) })).not.toBeInTheDocument();
     }
   });

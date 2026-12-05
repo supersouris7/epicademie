@@ -33,9 +33,6 @@ test('captures : encadré équipement', async ({ page }, info) => {
   await page.getByRole('button', { name: /^Mode Histoire/ }).click();
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
-  const closeUp = page.getByRole('dialog', { name: /te provoque/ });
-  await page.waitForTimeout(700);
-  await closeUp.getByRole('button', { name: 'Passer' }).click();
   const box = page.locator('section[aria-labelledby="equipement"]');
   await box.scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);

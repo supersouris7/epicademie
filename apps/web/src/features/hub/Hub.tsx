@@ -1,25 +1,11 @@
-import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useNavigate } from 'react-router';
-import {
-  getMode,
-  gradeInfo,
-  MODE_CATEGORIES,
-  MODES,
-  playedGrade,
-  subjectLabel,
-  SUBJECTS,
-  type ModeId,
-  type Profile,
-} from '@epicademie/shared';
-import { closestSubject, DefiLockDialog, lockLabel, lockMessage, LockProgress, useDefiAccess } from '../defis/index.ts';
+import { getMode, gradeInfo, MODE_CATEGORIES, MODES, type ModeId, type Profile } from '@epicademie/shared';
 import { comingSoon } from '../../shared/lib/comingSoon.ts';
 import { ModeTile } from '../../shared/ui/ModeTile.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { useEntrance } from '../../shared/lib/entrance.ts';
-import { DEFI_MIN_MEDALS } from '@epicademie/engine';
-import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 
 /** Les deux grands modes jouables, chacun sa couleur. */
 const MAIN_MODES: readonly { id: ModeId; color: string }[] = [
@@ -31,37 +17,12 @@ const MAIN_MODES: readonly { id: ModeId; color: string }[] = [
 const ROUTES: Partial<Record<ModeId, string>> = { arene: '/arene' };
 
 /**
- * Défis de l'accueil : verrouillés tant qu'aucune matière n'est débloquée, et pendant le chargement
- * (sans compteur). Le compteur et l'explication portent sur la matière la plus avancée.
- */
-function useHubDefiLock(profile: Profile) {
-  const { loading, accessOf } = useDefiAccess(profile.id);
-  const locked = loading || SUBJECTS.every((s) => !s.available || !accessOf(s.id).unlocked);
-  const closest = closestSubject(accessOf);
-  const access = closest && accessOf(closest);
-  const name = closest && subjectLabel(closest, playedGrade(profile.grade));
-  const medals = access ? access.medals : 0;
-  return {
-    locked,
-    closest,
-    tile: loading
-      ? { label: 'chargement', content: <LockProgress /> }
-      : { label: lockLabel(medals, name), content: <LockProgress /> },
-    /** Pas d'explication tant que la progression n'est pas connue. */
-    message: loading ? null : lockMessage(access ? access.missing : DEFI_MIN_MEDALS, name),
-  };
-}
-
-/**
  * Accueil : l'encadré du jour à côté des deux grands modes (au-dessus sur téléphone), puis les Défis et
  * « En famille » en dessous. Sur téléphone, chaque mode est une bande sur toute la largeur.
  */
 export function Hub({ profile }: { readonly profile: Profile }) {
   const enter = useEntrance();
   const navigate = useNavigate();
-  const { locked, closest, tile, message } = useHubDefiLock(profile);
-  const [explain, setExplain] = useState(false);
-  const isLocked = (id: ModeId) => locked && (id === 'chrono' || id === 'survie');
 
   return (
     <PageShell nav={profile}>
@@ -120,35 +81,19 @@ export function Hub({ profile }: { readonly profile: Profile }) {
           <h2 id={`groupe-${cat.id}`} className="font-display text-2xl tracking-wide">
             {cat.name}
           </h2>
-          {/* Multijoueur (ancien onglet « Multi ») : les modes, puis les amis et le mode TV. */}
+          {/* Multijoueur (ancien onglet « Multi »). Les amis et le mode TV restent joignables par leur adresse. */}
           <ul className="grid grid-cols-2 gap-4 phone:grid-cols-1">
             {MODES.filter((m) => m.category === cat.id).map((mode, i) => (
               <ModeTile
                 key={mode.id}
                 mode={mode}
                 index={i}
-                lock={isLocked(mode.id) ? tile : undefined}
-                onClick={() =>
-                  isLocked(mode.id) ? setExplain(true) : void navigate(ROUTES[mode.id] ?? `/jouer/${mode.id}`)
-                }
+                onClick={() => void navigate(ROUTES[mode.id] ?? `/jouer/${mode.id}`)}
               />
             ))}
           </ul>
-          {cat.id === 'multi' && (
-            <div className="grid grid-cols-2 gap-3 phone:grid-cols-1">
-              <GameButton variant="accent" icon="icons-navigation-team" onClick={() => void navigate('/amis')}>
-                Mes amis
-              </GameButton>
-              <GameButton variant="surface" onClick={() => void navigate('/tv')}>
-                Mode TV
-              </GameButton>
-            </div>
-          )}
         </section>
       ))}
-      {explain && message !== null && (
-        <DefiLockDialog message={message} subject={closest} onClose={() => setExplain(false)} />
-      )}
     </PageShell>
   );
 }

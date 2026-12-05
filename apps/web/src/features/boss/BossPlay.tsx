@@ -12,7 +12,6 @@ import { BattleIntro } from './battle/BattleIntro.tsx';
 import { BossHud } from './battle/BossHud.tsx';
 import { BattleQuestion } from './battle/BattleQuestion.tsx';
 import { BattleResults } from './battle/BattleResults.tsx';
-import { FROM_BATTLE } from './battle/constants.ts';
 import { ActionScene, BattleFailure, BattleWaiting } from './battle/BattleStage.tsx';
 import { stagedEnemy } from './battle/enemy.ts';
 import { useBattleHint } from './battle/useBattleHint.ts';
@@ -25,7 +24,7 @@ export function BossPlay({ profile }: { readonly profile: Profile }) {
   const location = useLocation();
   const chapter = getOpenChapter(chapterId);
   const back = `/jouer/boss/${chapter?.subject ?? 'maths'}?classe=${chapter?.grade ?? ''}`;
-  const { left } = useGameExit(back, FROM_BATTLE);
+  const { left } = useGameExit(back);
   if (!chapter?.boss) return <Navigate to="/jouer/boss/maths" replace />;
   // Combat déjà quitté, revenu par « précédent » : on ne le relance pas (redirection en cours).
   if (left) return null;
@@ -56,7 +55,7 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
   const hint = useBattleHint(s.battle, asked?.question, act.spendItem);
 
   // Sorties : le combat est remplacé dans l'historique (« précédent » ne le relance pas).
-  const { exit, restart } = useGameExit(`/jouer/boss/${chapter.subject}?classe=${chapter.grade}`, FROM_BATTLE);
+  const { exit, restart } = useGameExit(`/jouer/boss/${chapter.subject}?classe=${chapter.grade}`);
   // Quitter la partie ramène au menu principal.
   const leave = () => exit('/hub');
   // « Précédent » pendant le combat : même confirmation que la Pause.

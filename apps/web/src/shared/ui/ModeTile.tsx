@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
 import type { ModeInfo } from '@epicademie/shared';
 import { CATEGORY_COLORS, MODE_MOODS } from '../lib/modes.ts';
@@ -11,8 +10,6 @@ import { useEntrance } from '../lib/entrance.ts';
 interface ModeTileProps {
   readonly mode: ModeInfo;
   readonly index?: number;
-  /** Mode pas encore débloqué : ce qu'affiche la tuile et ce qu'annonce le lecteur d'écran. */
-  readonly lock?: { readonly label: string; readonly content: ReactNode };
   readonly onClick: () => void;
 }
 
@@ -20,9 +17,9 @@ interface ModeTileProps {
  * Tuile d'un mode de jeu (accueil) : illustration, nom, badge « À venir ». Sur téléphone tenu droit,
  * une bande allongée : illustration à gauche, nom à droite.
  */
-export function ModeTile({ mode, index = 0, lock, onClick }: ModeTileProps) {
+export function ModeTile({ mode, index = 0, onClick }: ModeTileProps) {
   const enter = useEntrance();
-  const label = mode.available ? lock && `${mode.name} : ${lock.label}` : `${mode.name}, à venir`;
+  const label = mode.available ? undefined : `${mode.name}, à venir`;
   return (
     <motion.li
       initial={enter ? { scale: 0.85, opacity: 0 } : false}
@@ -46,7 +43,6 @@ export function ModeTile({ mode, index = 0, lock, onClick }: ModeTileProps) {
         {/* Juste le nom : l'explication du mode est donnée sur son écran. */}
         <span className="flex flex-col items-center gap-1 sm:min-w-0 sm:flex-1 sm:items-start phone:min-w-0 phone:flex-1 phone:items-start">
           <span className="font-display text-toon text-lg leading-tight tracking-wide sm:text-2xl">{mode.name}</span>
-          {lock?.content}
         </span>
       </button>
       {!mode.available && <SoonBadge />}
