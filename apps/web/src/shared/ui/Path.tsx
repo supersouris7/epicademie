@@ -22,7 +22,7 @@ const STEP: Variants = {
 
 /**
  * Liste des tuiles d'un menu (ordonnée : l'ordre du programme). `wide` : tuiles larges (titre et bouton « Jouer »),
- * en deux colonnes seulement à partir de l'écran large (`lg`), sinon le texte déborderait sur tablette en portrait.
+ * jamais plus de deux colonnes ; deux colonnes dès la tablette (`md`), comme les autres menus.
  */
 export function PathList({
   label,
@@ -37,7 +37,7 @@ export function PathList({
   return (
     <motion.ol
       aria-label={label}
-      className={`grid grid-cols-1 gap-3 md:gap-4 ${wide ? 'lg:grid-cols-2' : 'md:grid-cols-2 xl:grid-cols-3'}`}
+      className={`grid grid-cols-1 gap-3 md:gap-4 md:grid-cols-2 ${wide ? '' : 'xl:grid-cols-3'}`}
       variants={LIST}
       initial={enter ? 'hidden' : false}
       animate="show"
@@ -120,7 +120,7 @@ export function PathPlayButton({ className = '', ...props }: GameButtonProps) {
       variant="danger"
       size="sm"
       icon="icons-navigation-play"
-      className={`w-full sm:w-auto ${className}`}
+      className={`w-full lg:w-auto ${className}`}
       {...props}
     />
   );

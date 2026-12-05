@@ -6,6 +6,7 @@ import { useMasteryRewards, useSkills } from './api.ts';
 import { claimedTier, earnedTier, medalName, titleOf } from './mastery.ts';
 import { PathStep, PlayerTitles } from './MasteryViews.tsx';
 import { SubjectRewards } from './SubjectRewards.tsx';
+import { useGradeSwipe } from '../../shared/lib/swipe.ts';
 import { GradeStepper } from '../../shared/ui/GradeStepper.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
@@ -24,6 +25,7 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
   const navigate = useNavigate();
   const info = SUBJECTS.find((s) => s.id === subject);
   const { grade, grades, own, setGrade } = useGradeChoice(profile, subject);
+  const swipe = useGradeSwipe(grades, grade, setGrade);
   const chapters = chaptersOf(subject, grade);
   const { data } = useSkills(profile.id);
   const { data: rewards = [] } = useMasteryRewards(profile.id);
@@ -35,6 +37,7 @@ export function Chapters({ profile }: { readonly profile: Profile }) {
   const trophy = claimedTier(rewards, 'matiere', target);
   return (
     <PageShell
+      swipe={swipe}
       title={`Entraînement · ${subjectLabel(info.id, grade)}`}
       hideTitle
       back="/jouer/entrainement"

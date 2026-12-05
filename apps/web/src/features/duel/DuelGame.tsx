@@ -18,17 +18,13 @@ import { roundText, shotText } from './duelText.ts';
 import { useStreak } from './streak.ts';
 import { useDuel } from './store.ts';
 
-/** Son d'une vie en moins et d'un tir critique du joueur (réglage « Effets sonores » respecté). */
+/** Son d'une vie en moins (réglage « Effets sonores » respecté). */
 function useDuelSounds(view: DuelView, soundOn: boolean) {
   const lives = useRef(view.you.lives);
-  const shot = useRef(view.lastShot?.n);
   useEffect(() => {
     setSoundEnabled(soundOn);
     if (view.you.lives < lives.current) playSound('hurt');
     lives.current = view.you.lives;
-    const last = view.lastShot;
-    if (last && last.n !== shot.current && last.by === 'you' && last.critical) playSound('combo');
-    shot.current = last?.n;
   }, [view, soundOn]);
 }
 
@@ -96,7 +92,7 @@ function ShotBanner({ view }: { readonly view: DuelView }) {
           animate={{ x: 0, opacity: 1 }}
           transition={{ duration: 0.4 }}
         >
-          <PlasmaShot golden={shot.critical} />
+          <PlasmaShot />
         </motion.span>
       )}
       <p role="status" aria-label="Dernier tir" className="min-w-0 flex-1 font-bold">

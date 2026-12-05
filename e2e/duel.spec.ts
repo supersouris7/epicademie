@@ -128,7 +128,7 @@ test('Duel complet : partie ouverte, salon, partie, bilan, revanche', async ({ b
   await expect(lea.getByRole('heading', { name: 'Victoire !' })).toBeVisible();
   await expect(tom.getByRole('heading', { name: 'Pas encore !' })).toBeVisible();
   for (const page of [lea, tom]) {
-    await expect(page.getByLabel('Ton bilan')).toContainText('Tirs réussis');
+    await expect(page.getByLabel('Ton bilan')).toContainText('tirs réussis');
     await expect(page.locator('body')).not.toContainText(/perdu|défaite/i);
   }
 
@@ -172,9 +172,9 @@ test('salon ouvert pendant une série d’Entraînement : le rappel attend le bi
 
   // Une erreur puis la bonne réponse à chaque question ; rien ne couvre la série.
   const ok = tom.getByRole('button', { name: /^(OK|Ta réponse.*)$/ });
-  // Bilan : son bouton « Suite », ou le coffre (tirage aléatoire) qui s'ouvre par-dessus.
+  // Bilan : un seul écran (« Voir mon récap »).
   const end = tom
-    .getByRole('button', { name: 'Suite', exact: true })
+    .getByRole('button', { name: 'Voir mon récap' })
     .or(tom.getByRole('dialog', { name: /coffre/i }))
     .first();
   const type = async (text: string) => {

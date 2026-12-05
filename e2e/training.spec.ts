@@ -100,6 +100,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
     await next.click();
     if (last) await expect(next).toBeHidden();
   }
+  await page.getByRole('button', { name: 'Un coffre à ouvrir' }).click();
   const chest = page.getByRole('dialog', { name: 'Un coffre d’argent !' });
   await expect(chest).toBeVisible();
   await chest.getByRole('button', { name: 'Ouvrir le coffre' }).click();
@@ -109,21 +110,16 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await opened.getByRole('button', { name: 'Continuer' }).click();
   await expect(opened).toHaveCount(0);
   await expect(page.getByText(/On s’accroche/)).toBeVisible();
-  // Écran suivant : récapitulatif des erreurs avec la bonne réponse.
-  await page.getByRole('button', { name: 'Suite' }).click();
+  // Le butin se range, le récap (erreurs avec la bonne réponse) s'ouvre à la demande.
+  await page.getByRole('button', { name: 'Fermer', exact: true }).click();
+  await page.getByRole('button', { name: 'Voir mon récap' }).click();
   await expect(page.getByText(/Pas encore réussies \(\d+\)/)).toBeVisible();
   await expect(page.getByText(/Bonne réponse :/).first()).toBeVisible();
-  // Fin de séance : « Je me sens capable ? », 3 smileys assez grands pour un doigt.
-  const feeling = page.getByRole('group', { name: 'Je me sens capable ?' });
-  await expect(feeling.getByText('Tes parents verront tes réponses.')).toBeVisible();
-  const some = feeling.getByRole('button', { name: 'Un peu' });
-  expect((await some.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await some.click();
-  await expect(feeling.getByRole('status')).toHaveText('Merci, c’est noté !');
 
   // De retour sur le chemin, la notion est évaluée.
+  await page.getByRole('button', { name: 'Fermer', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Notion suivante' })).toBeVisible();
-  await page.getByRole('button', { name: 'Mon chemin' }).click();
+  await page.goto('/jouer/entrainement/maths/m5-calcul');
   await expect(page.getByRole('button', { name: /Tables de multiplication/ })).toContainText('À renforcer');
 });
 

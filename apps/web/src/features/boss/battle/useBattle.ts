@@ -169,8 +169,7 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
         notify(INVALID_NUMBER);
         dispatch({ type: 'unsent' });
       } else if (result.correct) {
-        // Un critique a son propre son (réglage « Effets sonores » respecté).
-        playSound(result.strike?.critical ? 'combo' : 'correct');
+        playSound('correct');
         dispatch({ type: 'shot', strike: result.strike });
         later(HIT_MS, () => {
           playSound('hit');

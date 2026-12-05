@@ -105,6 +105,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   expect(sawRage).toBe(true);
   await expect(page.getByRole('heading', { name: /est vaincu/ })).toBeVisible({ timeout: 10_000 });
   // Coffre de victoire en plein écran (médaille d'argent : coffre d'argent, qui peut monter), à ouvrir en le touchant.
+  await page.getByRole('button', { name: 'Un coffre à ouvrir' }).click();
   const chest = page.getByRole('dialog', { name: 'Un coffre d’argent !' });
   await expect(chest).toBeVisible();
   await chest.getByRole('button', { name: 'Ouvrir le coffre' }).click();
@@ -114,9 +115,9 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
     .click();
   await expect(page.getByText('1re victoire : un éclat de relique !')).toBeVisible();
   // Un cœur perdu : médaille d'argent.
-  await expect(page.getByRole('heading', { name: 'Médaille Argent' })).toBeVisible();
+  await page.getByRole('button', { name: 'Fermer', exact: true }).click();
+  await expect(page.getByText('Argent', { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Suite' }).click();
   await page.getByRole('button', { name: 'Autres boss' }).click();
   await expect(relatifs.getByRole('button', { name: 'Rejouer' })).toBeVisible();
   await expect(relatifs).toContainText('vaincu 1 fois');
@@ -168,7 +169,5 @@ test('Défaite : 5 secondes pour recommencer, puis l’entraînement', async ({ 
   await expect(page.getByRole('heading', { name: 'On recommence ?' })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole('timer')).toBeVisible();
   // Sans réponse en 5 secondes : le bilan, avec l'entraînement et le mot du héros.
-  // Le héros (Alex) a le mot de la fin, puis le Sorcier π.
-  await expect(page.getByText(/je reviendrai plus fort|améliorer mon algorithme/i)).toBeVisible({ timeout: 8000 });
-  await expect(page.getByRole('button', { name: /On s’entraîne/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /On s’entraîne/ })).toBeVisible({ timeout: 10_000 });
 });

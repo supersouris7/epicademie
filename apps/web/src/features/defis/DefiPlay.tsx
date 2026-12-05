@@ -21,7 +21,6 @@ import { MathText } from '../../shared/question/MathText.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
 import { dockSize, statementSize } from '../../shared/question/tools.ts';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
-import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
@@ -34,7 +33,9 @@ import { ReportButton } from '../../shared/question/ReportButton.tsx';
 import { useDefi, type DefiMiss, type Feedback } from './useDefi.ts';
 import { LockProgress } from './DefiLock.tsx';
 import { lockLabel, lockMessage, trainingPath } from './lockText.ts';
-import { RecapScreen } from '../training/index.ts';
+import { GameRecap } from '../training/index.ts';
+import { EndFact, EndScreen } from '../../shared/ui/game/EndScreen.tsx';
+import type { CelebrationEffect } from '../../shared/ui/Celebration.tsx';
 
 const TITLES: Record<DefiId, string> = { chrono: 'Contre-la-montre', survie: 'Survie' };
 const countPoints = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`;
@@ -139,15 +140,13 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
   }
   if (d.phase !== 'playing') {
     return (
-      <PageShell title={TITLES[kind]} back={`/jouer/${kind}`}>
-        <Results
-          profile={profile}
-          {...finalScore(d.summary, d.score.points, d.previousBest)}
-          summary={d.summary}
-          misses={d.misses}
-          saving={d.phase === 'finishing'}
-        />
-      </PageShell>
+      <Results
+        profile={profile}
+        {...finalScore(d.summary, d.score.points, d.previousBest)}
+        summary={d.summary}
+        misses={d.misses}
+        saving={d.phase === 'finishing'}
+      />
     );
   }
   const urgent = pressure || (kind === 'survie' && d.score.hearts === 1);
@@ -341,6 +340,13 @@ function Locked(p: { readonly subject: SubjectId; readonly subjectName: string; 
   );
 }
 
+/** Fête de fin de défi : feu d'artifice pour un record, confettis pour des points, rien (encouragement) sinon. */
+function defiEffects(points: number, record: boolean): readonly CelebrationEffect[] {
+  if (record) return ['fireworks'];
+  return points > 0 ? ['confetti'] : [];
+}
+
+/** Fin de défi : UN écran (points en vedette, record, gains) ; questions à revoir et coffre à la demande. */
 function Results(p: {
   readonly profile: Profile;
   readonly points: number;
@@ -352,62 +358,55 @@ function Results(p: {
 }) {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
-  const [recap, setRecap] = useState(false);
-  const [review, setReview] = useState(false);
   const shown = useCountUp(p.points, reduce);
-  if (recap && p.summary) {
-    return (
-      <RecapScreen profileId={p.profile.id} rows={p.summary.skills}>
-        <GameButton onClick={() => window.location.reload()}>Rejouer</GameButton>
-        <GameButton variant="surface" onClick={() => void navigate('/hub')}>
-          Accueil
-        </GameButton>
-      </RecapScreen>
-    );
-  }
+  const { summary } = p;
+  const chests = summary?.chests ?? [];
+  const coins = summary ? chests.reduce((sum, c) => sum + c.coins, summary.coinsGained) : 0;
+  const caption = p.record
+    ? 'Nouveau record personnel !'
+    : p.best > 0
+      ? `Record à battre : ${countPoints(p.best)}`
+      : 'Ton premier record t’attend !';
   return (
-    <div className="flex flex-col items-center gap-3 text-center">
-      <HeroFace hero={p.profile.hero} expression={p.record ? 'enthousiaste' : 'joie'} size={110} />
-      <h1 className="font-display text-toon text-4xl tracking-wide">{countPoints(shown)}</h1>
-      <PersonalRecord points={p.points} best={p.best} record={p.record} />
-      {p.summary && (
-        <p className="flex items-center gap-2 text-lg font-bold">
-          +{p.summary.xpGained} XP · +{p.summary.chests.reduce((sum, c) => sum + c.coins, p.summary.coinsGained)}
-          <GameIcon id="icons-resources-coin" size={22} label="pièces" />
-        </p>
-      )}
-      {p.saving && <p>Enregistrement…</p>}
-      {p.summary && <DefiChests chests={p.summary.chests} />}
-      {p.misses.length > 0 && (
-        <GameButton variant="surface" onClick={() => setReview((r) => !r)} aria-expanded={review}>
-          Questions à revoir ({p.misses.length})
-        </GameButton>
-      )}
-      {review && <MissList misses={p.misses} />}
-      {p.summary ? (
-        <GameButton size="lg" icon="icons-navigation-next" onClick={() => setRecap(true)}>
-          Suite
-        </GameButton>
-      ) : (
-        !p.saving && (
-          <div className="flex flex-wrap justify-center gap-2">
-            <GameButton onClick={() => window.location.reload()}>Rejouer</GameButton>
-            <GameButton variant="surface" onClick={() => void navigate('/hub')}>
-              Accueil
-            </GameButton>
-          </div>
+    <EndScreen
+      effects={defiEffects(p.points, p.record)}
+      title={p.record ? 'Nouveau record !' : p.points > 0 ? 'Défi terminé !' : 'On s’y remet !'}
+      caption={caption}
+      hero={<HeroFace hero={p.profile.hero} expression={p.record ? 'enthousiaste' : 'joie'} size={100} />}
+      value={String(shown)}
+      unit={p.points === 1 ? 'point' : 'points'}
+      facts={
+        summary ? (
+          <>
+            <EndFact icon="icons-resources-xp" big={`+${summary.xpGained}`} text="XP" />
+            {coins > 0 && <EndFact icon="icons-resources-coin" big={`+${coins}`} text="pièces" />}
+          </>
+        ) : (
+          p.saving && <li className="text-lg font-bold">Enregistrement…</li>
         )
-      )}
-    </div>
-  );
-}
-
-/** Coffres des nouvelles médailles et du nouveau record ; aucun : comment gagner le prochain. */
-function DefiChests({ chests }: { readonly chests: SessionSummary['chests'] }) {
-  return chests.length > 0 ? (
-    <ChestCascade chests={chests} />
-  ) : (
-    <p className="cartoon bg-surface-2 p-3 font-bold">{DEFI_CHEST_HINT}</p>
+      }
+      reward={
+        chests.length > 0
+          ? {
+              label: chests.length > 1 ? `${chests.length} coffres à ouvrir` : 'Un coffre à ouvrir',
+              content: <ChestCascade chests={chests} />,
+            }
+          : undefined
+      }
+      details={{
+        label: p.misses.length > 0 ? `Questions à revoir (${p.misses.length})` : 'Voir mon récap',
+        content: (
+          <>
+            <PersonalRecord points={p.points} best={p.best} record={p.record} />
+            {chests.length === 0 && <p className="cartoon bg-surface-2 p-3 font-bold">{DEFI_CHEST_HINT}</p>}
+            {p.misses.length > 0 && <MissList misses={p.misses} />}
+            {summary && <GameRecap profileId={p.profile.id} rows={summary.skills} />}
+          </>
+        ),
+      }}
+      primary={{ label: 'Rejouer', icon: 'icons-navigation-retry', onClick: () => window.location.reload() }}
+      secondary={{ label: 'Accueil', icon: 'icons-navigation-home', onClick: () => void navigate('/hub') }}
+    />
   );
 }
 
