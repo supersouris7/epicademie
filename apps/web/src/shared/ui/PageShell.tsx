@@ -19,7 +19,8 @@ interface PageShellProps {
 
 export function PageShell({ title, hideTitle = false, back, actions, children, nav }: PageShellProps) {
   const navigate = useNavigate();
-  const hasHeader = title !== undefined || back !== undefined || actions !== undefined;
+  // Titre masqué sans bouton ni action : pas de barre vide (le titre reste lu par les lecteurs d'écran).
+  const hasHeader = (title !== undefined && !hideTitle) || back !== undefined || actions !== undefined;
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-5 overflow-x-clip px-4 pb-6 sm:px-6 sm:pb-8">
       <GameBackdrop />
@@ -50,7 +51,10 @@ export function PageShell({ title, hideTitle = false, back, actions, children, n
           {actions}
         </header>
       )}
-      <main className={`flex flex-1 flex-col gap-6 ${!nav && !hasHeader ? 'pt-4 sm:pt-6' : ''}`}>{children}</main>
+      <main className={`flex flex-1 flex-col gap-6 ${!nav && !hasHeader ? 'pt-4 sm:pt-6' : ''}`}>
+        {!hasHeader && title && <h1 className="sr-only">{title}</h1>}
+        {children}
+      </main>
     </div>
   );
 }

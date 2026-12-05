@@ -36,6 +36,8 @@ export function TitlesDialog({
     }
   };
   const bestRank = best ? BOSS_MEDALS.indexOf(best) : -1;
+  // Tablette et au-delà : l'échelle grandit (avatars et noms lisibles de loin).
+  const ladder = window.matchMedia('(min-width: 768px)').matches ? 112 : 76;
   const nameOf = (tier: BossMedal | null) => (tier ? classTitleName(tier, grade) : 'Débutant');
   return (
     <motion.div
@@ -48,7 +50,7 @@ export function TitlesDialog({
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}
     >
-      <h2 id="mes-titres" className="font-display text-toon text-3xl tracking-wide sm:text-4xl">
+      <h2 id="mes-titres" className="font-display text-toon text-3xl tracking-wide sm:text-4xl md:text-5xl">
         Mes titres
       </h2>
 
@@ -74,7 +76,7 @@ export function TitlesDialog({
           <CharacterAvatar avatar={avatar} frame={best ?? 'base'} size={190} />
         </motion.span>
         <motion.p
-          className="font-display relative mt-2 text-3xl tracking-wide sm:text-4xl"
+          className="font-display relative mt-2 text-3xl tracking-wide sm:text-4xl md:text-5xl"
           initial={reduce ? false : { y: 12, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.35, duration: 0.3 }}
@@ -84,7 +86,7 @@ export function TitlesDialog({
       </div>
 
       {/* L'échelle des titres : apparition l'un après l'autre. */}
-      <ul className="flex max-w-3xl flex-wrap items-start justify-center gap-x-3 gap-y-3">
+      <ul className="flex max-w-4xl flex-wrap items-start justify-center gap-x-3 gap-y-3">
         {[null, ...BOSS_MEDALS].map((tier, i) => {
           const won = i - 1 <= bestRank;
           const current = i - 1 === bestRank;
@@ -93,7 +95,7 @@ export function TitlesDialog({
               key={tier ?? 'base'}
               data-frame={tier ?? 'base'}
               aria-current={current ? 'true' : undefined}
-              className="flex w-[4.75rem] flex-col items-center gap-1 sm:w-24"
+              className="flex w-[4.75rem] flex-col items-center gap-1 sm:w-24 md:w-32"
               initial={reduce ? false : { y: 24, opacity: 0, scale: 0.7 }}
               animate={{ y: 0, opacity: 1, scale: 1 }}
               transition={{ delay: 0.5 + 0.09 * i, type: 'spring', stiffness: 320, damping: 18 }}
@@ -102,11 +104,11 @@ export function TitlesDialog({
                 className={`relative flex ${won ? '' : 'brightness-60 grayscale'}`}
                 style={current ? { filter: 'drop-shadow(0 0 10px rgba(255, 210, 63, 0.95))' } : undefined}
               >
-                <CharacterAvatar avatar={avatar} frame={tier ?? 'base'} size={76} />
+                <CharacterAvatar avatar={avatar} frame={tier ?? 'base'} size={ladder} />
                 {!won && <LockBadge />}
               </span>
               <span
-                className={`font-display text-sm leading-tight tracking-wide sm:text-base ${
+                className={`font-display text-sm leading-tight tracking-wide sm:text-base md:text-xl ${
                   current ? 'text-[var(--gold)]' : won ? 'text-toon' : 'text-[#d8ccff]'
                 }`}
               >

@@ -163,7 +163,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await expect(page.getByRole('button', { name: /Duels/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Quiz TV, à venir' })).toHaveAttribute('aria-disabled', 'true');
   await nav.getByRole('button', { name: 'Missions', exact: true }).click();
-  await expect(page.getByRole('region', { name: 'Ma série' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Série quotidienne' })).toBeVisible();
   await expect(page.getByRole('region', { name: /^Missions du jour/ })).toBeVisible();
 
   await nav.getByRole('button', { name: 'Paramètres' }).click();

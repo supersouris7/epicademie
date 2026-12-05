@@ -247,7 +247,12 @@ describe('série de feu', () => {
     const results = await Promise.all([open(4), open(4), open(4)]);
     expect(results.map((r) => r.statusCode).toSorted()).toEqual([200, 409, 409]);
     const won = results.find((r) => r.statusCode === 200)?.json<DailyChestResult>();
-    expect(won?.chest).toMatchObject({ startRarity: 'rare', rarity: 'legendaire', coins: 120, from: 'Ma série' });
+    expect(won?.chest).toMatchObject({
+      startRarity: 'rare',
+      rarity: 'legendaire',
+      coins: 120,
+      from: 'Série quotidienne',
+    });
     expect(won?.daily.streak.chests[0]).toEqual({ days: 4, granted: true, opened: true });
     expect((await profile()).coins).toBe(before.coins + 120);
     // Ouvert : il le reste d'une visite à l'autre, sans nouveau butin.

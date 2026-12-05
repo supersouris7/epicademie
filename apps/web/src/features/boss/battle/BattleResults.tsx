@@ -88,15 +88,14 @@ function BattleRecap({
   );
 }
 
-/** Bilan de combat : dégâts infligés, coups critiques et plus longue série. */
+/** Bilan de combat : dégâts infligés et plus longue série. */
 export function BattleStats({ summary }: { readonly summary: BattleSummary }) {
   const stats = [
     { label: 'Dégâts', value: String(summary.damage) },
-    { label: '★ Critiques', value: String(summary.criticals) },
     { label: '🔥 Combo max', value: summary.maxCombo > 0 ? `×${summary.maxCombo}` : '—' },
   ];
   return (
-    <dl aria-label="Bilan du combat" className="cartoon bg-surface grid grid-cols-3 gap-2 p-3 text-center">
+    <dl aria-label="Bilan du combat" className="cartoon bg-surface grid grid-cols-2 gap-2 p-3 text-center">
       {stats.map((s) => (
         <div key={s.label} className="flex flex-col-reverse justify-end">
           <dt className="text-muted text-sm font-bold sm:text-base">{s.label}</dt>

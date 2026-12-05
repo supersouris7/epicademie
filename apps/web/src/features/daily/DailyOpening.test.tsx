@@ -10,7 +10,14 @@ import { DailyOpening } from './DailyOpening.tsx';
 import { Flame } from './Flame.tsx';
 import { flameScale } from './flameLook.ts';
 
-const small: Chest = { rarity: 'rare', from: 'Ma série', items: { soin: 1 }, coins: 20, diamonds: 0, hero: null };
+const small: Chest = {
+  rarity: 'rare',
+  from: 'Série quotidienne',
+  items: { soin: 1 },
+  coins: 20,
+  diamonds: 0,
+  hero: null,
+};
 
 function open({ path = '/hub', reduced = false, day = '2026-12-01', days = 5, chests = [] as Chest[] } = {}) {
   const server = createFakeApi({ daily: makeDaily(day, { streak: makeStreak(days) }), streakChests: chests });
@@ -44,7 +51,7 @@ describe('ouverture du jour', () => {
     expect(shown()).toHaveTextContent('5jours d’affilée !');
     expect(shown()).toHaveTextContent('Touche l’écran pour jouer');
     // La barre de la série (avec ses coffres), non cliquable : l'écran entier est le bouton.
-    expect(screen.getByRole('list', { name: /^Ma série/ })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: /^Série quotidienne/ })).toBeInTheDocument();
     expect(screen.getAllByTestId('streak-chest')).toHaveLength(2);
     expect(screen.getByTestId('opening-fire')).toBeInTheDocument();
     expect(shown()).not.toHaveTextContent(/coffre/i);
@@ -105,7 +112,7 @@ describe('ouverture du jour', () => {
     await wait(50);
     expect(shown()).toHaveTextContent('5jours d’affilée !');
     expect(shown()).toHaveTextContent('Touche l’écran pour jouer');
-    expect(screen.getByRole('list', { name: 'Ma série : 5 jours d’affilée' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Série quotidienne : 5 jours d’affilée' })).toBeInTheDocument();
     expect(screen.getByTestId('opening-fire')).toHaveAttribute('data-still', 'true');
     expect(screen.getByTestId('opening-count')).not.toHaveStyle({ opacity: '0' });
   });
