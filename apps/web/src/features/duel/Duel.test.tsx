@@ -3,9 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { chaptersOf, generate } from '@epicademie/content';
 import type { SkillProgress, SubjectId } from '@epicademie/shared';
 import {
-  DUEL_INVITE_COOLDOWN_MS,
+  DUEL_CHAT_MESSAGES,
   DUEL_LOCKED_MESSAGE,
+  DUEL_OPEN_COOLDOWN_MS,
   MATCH_GRACE_MS,
+  type DuelOpenGame,
   type DuelView,
   type OnlinePlayer,
 } from '@epicademie/shared';
@@ -41,6 +43,11 @@ const emitted = (event: string) =>
     .emitted.filter(([e]) => e === event)
     .map(([, arg]) => arg);
 
+const game = (host: OnlinePlayer = tom): DuelOpenGame => ({
+  id: `g-${host.id}`,
+  host: { id: host.id, name: host.name, hero: host.hero },
+  mine: false,
+});
 const skillId = chaptersOf('maths', '5e')[0]?.skills[0]?.id ?? '';
 const fighter = (p: { id: string; name: string; hero: 'alex' | 'lina' }) => ({
   id: p.id,
@@ -60,6 +67,9 @@ const duel = (over: Partial<DuelView> = {}): DuelView => ({
   round: 1,
   deadline: Date.now() + 150_000,
   question: { skillId, level: 1, seed: 7, seq: 1, deadline: Date.now() + 30_000 },
+  answered: false,
+  host: true,
+  ready: null,
   lastShot: null,
   roundWinner: null,
   end: null,
@@ -113,114 +123,146 @@ describe('duel : préparation', () => {
     const { user } = renderApp('/hub');
     await user.click(await screen.findByRole('button', { name: /Duels/ }));
     expect(await screen.findByRole('heading', { name: 'Duel' })).toBeInTheDocument();
-    expect(screen.getByText(/Personne à défier/)).toBeInTheDocument();
+    expect(screen.getByText(/Aucune partie pour l’instant/)).toBeInTheDocument();
   });
 
-  it('défier un joueur : mes matières actives (cochées et entraînées) partent avec le défi', async () => {
+  it('rejoindre une partie : seul l’identifiant part, le serveur prend les matières de mon profil', async () => {
     const { user } = await open({
       skills: [...bronze('maths'), ...bronze('sciences')],
       profiles: [{ ...me, duelSubjects: ['maths', 'histoire'] }],
     });
-    serverSays('presence', [tom, { ...tom, id: 'zoe', name: 'Zoé', busy: true }]);
-    expect(screen.getByRole('button', { name: 'Choisis un adversaire' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /Zoé/ })).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: /Tom/ }));
-    await user.click(screen.getByRole('button', { name: 'Défier Tom' }));
-    // Les sciences sont entraînées mais décochées ; l'histoire est cochée mais jamais entraînée.
-    expect(emitted('duel:challenge')).toEqual([{ to: tom.id, subjects: ['maths'] }]);
+    serverSays('duel:games', [game(), { ...game(), id: 'g2', host: { ...game().host, id: 'zoe', name: 'Zoé' } }]);
+    const list = screen.getByRole('list', { name: 'Parties en attente' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: 'Rejoindre Tom' }));
+    expect(emitted('duel:join')).toEqual([{ duelId: `g-${tom.id}` }]);
     expectCoachTone();
   });
 
-  it('par défaut, toutes les matières entraînées sont en jeu', async () => {
+  it('créer une partie : mes matières actives partent, la liste montre ma partie annulable', async () => {
     const { user } = await open({ skills: [...bronze('maths'), ...bronze('sciences')] });
-    serverSays('presence', [tom]);
-    await user.click(screen.getByRole('button', { name: /Tom/ }));
-    await user.click(screen.getByRole('button', { name: 'Défier Tom' }));
-    expect(emitted('duel:challenge')).toEqual([{ to: tom.id, subjects: ['maths', 'sciences'] }]);
+    await user.click(screen.getByRole('button', { name: 'Crée une partie' }));
+    expect(emitted('duel:create')).toEqual([{ subjects: ['maths', 'sciences'] }]);
+    serverSays('duel:games', [{ id: 'g-moi', host: { id: me.id, name: me.name, hero: tom.hero }, mine: true }]);
+    expect(screen.getByText(/Ta partie est ouverte/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Crée une partie' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /^Rejoindre/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Annuler ma partie' }));
+    expect(emitted('duel:leave')).toHaveLength(1);
   });
 
-  it('aucune matière active : « pas encore », chemin vers l’Entraînement, défi impossible', async () => {
-    const { user } = await open({ skills: [] });
-    serverSays('presence', [tom]);
-    await user.click(screen.getByRole('button', { name: /Tom/ }));
+  it('aucune matière active : « pas encore », chemin vers l’Entraînement, création et jonction impossibles', async () => {
+    await open({ skills: [] });
+    serverSays('duel:games', [game()]);
     expect(screen.getByText(/Pas encore ! Gagne 5 médailles/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'M’entraîner' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Défier Tom' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Crée une partie' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Rejoindre Tom' })).toBeDisabled();
   });
 
-  it('refus : le message neutre du serveur, puis un délai avant le défi suivant', async () => {
+  it('refus : le message neutre du serveur, puis un délai avant la création suivante', async () => {
     const { user } = await open({ fakeTimers: true });
-    serverSays('presence', [tom]);
-    await user.click(screen.getByRole('button', { name: /Tom/ }));
-    await user.click(screen.getByRole('button', { name: 'Défier Tom' }));
+    await user.click(screen.getByRole('button', { name: 'Crée une partie' }));
     serverSays('duel:locked', { to: tom.id, message: DUEL_LOCKED_MESSAGE });
     expect(DUEL_LOCKED_MESSAGE).toBe('Pas de matière en commun avec ce joueur pour l’instant.');
     expect(screen.getByRole('status')).toHaveTextContent(DUEL_LOCKED_MESSAGE);
-    expect(screen.getByRole('button', { name: 'Défier Tom' })).toBeDisabled();
-    await act(() => vi.advanceTimersByTimeAsync(DUEL_INVITE_COOLDOWN_MS + 500));
-    expect(screen.getByRole('button', { name: 'Défier Tom' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Crée une partie' })).toBeDisabled();
+    await act(() => vi.advanceTimersByTimeAsync(DUEL_OPEN_COOLDOWN_MS + 500));
+    expect(screen.getByRole('button', { name: 'Crée une partie' })).toBeEnabled();
   });
 
-  it('aucune zone de saisie libre vers l’adversaire', async () => {
+  it('aucune zone de saisie libre, nulle part dans le Duel (salon compris)', async () => {
     await open();
-    serverSays('presence', [tom]);
+    serverSays('duel:games', [game()]);
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-    for (const view of [duel({ phase: 'lobby', question: null }), duel({ phase: 'round-over' }), over()]) {
+    for (const view of [
+      duel({ phase: 'lobby', question: null, ready: { you: false, opponent: false } }),
+      duel({ phase: 'round-over' }),
+      over(),
+    ]) {
       serverSays('duel', view);
       expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     }
   });
+});
 
-  it('salon : les matières du duel sont listées', async () => {
+describe('duel : salon', () => {
+  const salon = (ready = { you: false, opponent: false }, changes: Partial<DuelView> = {}) =>
+    duel({ phase: 'lobby', question: null, deadline: null, subjects: [], ready, ...changes });
+
+  it('les deux joueurs, « Prêt » : se déclarer prêt, puis se raviser ; l’autre prêt est annoncé', async () => {
+    const { user } = await open();
+    serverSays('duel', salon());
+    expect(screen.getByRole('heading', { name: 'Duel · salon' })).toBeInTheDocument();
+    expect(screen.getByText('Léa (toi)')).toBeInTheDocument();
+    expect(screen.getAllByText('Pas encore prêt')).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: 'Prêt !' }));
+    expect(emitted('duel:ready')).toEqual([{ ready: true }]);
+    serverSays('duel', salon({ you: true, opponent: false }));
+    expect(screen.getByRole('status')).toHaveTextContent('On attend Tom');
+    await user.click(screen.getByRole('button', { name: 'Je ne suis plus prêt' }));
+    expect(emitted('duel:ready').at(-1)).toEqual({ ready: false });
+    serverSays('duel', salon({ you: false, opponent: true }));
+    expect(screen.getByRole('status')).toHaveTextContent('Tom est prêt : à toi !');
+    expect(screen.getByText('✔ Prêt')).toBeInTheDocument();
+    expectCoachTone();
+  });
+
+  it('le créateur annule, l’autre quitte ; le salon fermé par l’autre est expliqué', async () => {
+    const { user } = await open();
+    serverSays('duel', salon());
+    await user.click(screen.getByRole('button', { name: 'Annuler la partie' }));
+    expect(emitted('duel:leave')).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: 'Duel' })).toBeInTheDocument();
+    serverSays('duel', salon(undefined, { host: false }));
+    expect(screen.getByRole('button', { name: 'Quitter le salon' })).toBeInTheDocument();
+    serverSays('duel:closed', 'd1');
+    expect(screen.getByRole('status')).toHaveTextContent('Tom a quitté le salon');
+  });
+
+  it('discussion : seulement les messages prédéfinis, envoyés par leur identifiant, reçus et affichés', async () => {
+    const { user } = await open();
+    serverSays('duel', salon());
+    const palette = within(screen.getByRole('group', { name: 'Messages à envoyer' }));
+    expect(palette.getAllByRole('button').map((b) => b.textContent)).toEqual(DUEL_CHAT_MESSAGES.map((m) => m.text));
+    await user.click(palette.getByRole('button', { name: 'Bonne chance !' }));
+    await user.click(palette.getByRole('button', { name: '🔥' }));
+    expect(emitted('duel:chat')).toEqual([{ message: 'chance' }, { message: 'fire' }]);
+    serverSays('duel:chat', { duelId: 'd1', from: 'opponent', message: 'salut' });
+    serverSays('duel:chat', { duelId: 'd1', from: 'you', message: 'chance' });
+    const messages = within(screen.getByRole('list', { name: 'Messages' }));
+    expect(messages.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'Tom : Salut !',
+      'Toi : Bonne chance !',
+    ]);
+    // Un message d'un autre duel est ignoré ; la discussion repart de zéro avec le duel suivant.
+    serverSays('duel:chat', { duelId: 'autre', from: 'opponent', message: 'wave' });
+    expect(messages.getAllByRole('listitem')).toHaveLength(2);
+    serverSays('duel', salon(undefined, { id: 'd2' }));
+    expect(screen.getByText(/Dis bonjour/)).toBeInTheDocument();
+  });
+
+  it('même question pour les deux : après une mauvaise réponse, on attend l’autre joueur', async () => {
     await open();
-    serverSays('duel', duel({ phase: 'lobby', question: null, deadline: null, subjects: ['maths', 'anglais'] }));
-    expect(screen.getByText('Maths, Anglais')).toBeInTheDocument();
+    serverSays('duel', duel({ answered: true }));
+    expect(screen.getByText(/Tir dévié ! Tom peut encore répondre/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'OK' })).not.toBeInTheDocument();
+    serverSays('duel', duel({ answered: false }));
+    expect(screen.queryByText(/peut encore répondre/)).not.toBeInTheDocument();
   });
 });
 
-describe('duel : invitation', () => {
-  const invite = { duelId: 'd1', from: { id: tom.id, name: 'Tom', hero: tom.hero } };
-
-  it('reçue sur n’importe quel écran : accepter envoie mes matières actives, sans rien savoir de celles de Tom', async () => {
-    const { user } = renderApp('/hub', {
-      skills: [...bronze('maths'), ...bronze('sciences')],
-      profiles: [{ ...me, duelSubjects: ['sciences'] }],
-    });
+describe('duel : rappel hors de l’écran du Duel', () => {
+  it('quelqu’un rejoint ma partie pendant que je regarde ailleurs : rappel vers le salon', async () => {
+    const { user } = renderApp('/hub');
     await screen.findByRole('button', { name: /Duels/ });
-    serverSays('duel:invite', invite);
-    expect(screen.getByRole('alert')).toHaveTextContent('te propose un duel en direct');
-    expect(screen.getByRole('alert')).not.toHaveTextContent(/Maths|Sciences/);
-    await user.click(screen.getByRole('button', { name: 'J’accepte le duel' }));
-    expect(emitted('duel:respond')).toEqual([{ duelId: 'd1', accept: true, subjects: ['sciences'] }]);
-    expect(await screen.findByText(/On prépare ton duel avec Tom/)).toBeInTheDocument();
-    serverSays('duel', duel());
-    expect(await screen.findByText('Manche 1')).toBeInTheDocument();
-  });
-
-  it('refuser, ou invitation retirée : la proposition disparaît', async () => {
-    const { user } = await open();
-    serverSays('duel:invite', invite);
-    await user.click(screen.getByRole('button', { name: 'Pas maintenant' }));
-    expect(emitted('duel:respond')).toEqual([{ duelId: 'd1', accept: false, subjects: [] }]);
+    const ready = { you: false, opponent: false };
+    serverSays('duel', duel({ phase: 'lobby', question: null, deadline: null, subjects: [], ready }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Tom');
+    expect(screen.getByRole('alert')).toHaveTextContent('est dans ton salon de duel');
+    await user.click(screen.getByRole('button', { name: 'Au salon' }));
+    expect(await screen.findByRole('heading', { name: 'Duel · salon' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    serverSays('duel:invite', { ...invite, duelId: 'd2' });
-    serverSays('duel:closed', 'd2');
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-  });
-
-  it('acceptée puis annulée, ou partie impossible', async () => {
-    const { user } = await open();
-    serverSays('duel:invite', invite);
-    await user.click(screen.getByRole('button', { name: 'J’accepte le duel' }));
-    await user.click(await screen.findByRole('button', { name: 'Annuler' }));
-    expect(emitted('duel:respond').at(-1)).toEqual({ duelId: 'd1', accept: false, subjects: [] });
-
-    serverSays('duel:invite', invite);
-    await user.click(screen.getByRole('button', { name: 'J’accepte le duel' }));
-    await screen.findByText(/On prépare ton duel avec Tom/);
-    serverSays('duel:closed', 'd1');
-    expect(screen.getByRole('status')).toHaveTextContent('Ce duel n’a pas pu démarrer');
-    expectCoachTone();
   });
 
   it('partie commencée pendant qu’on regarde ailleurs : rappel pour la rejoindre', async () => {
@@ -234,19 +276,6 @@ describe('duel : invitation', () => {
 });
 
 describe('duel : chaque état de la partie', () => {
-  it('salon : invitation envoyée, annulable ; refusée : on le dit sans détour', async () => {
-    const { user } = await open();
-    serverSays('duel', duel({ phase: 'lobby', question: null, deadline: null }));
-    expect(screen.getByRole('status')).toHaveTextContent('Invitation envoyée à Tom');
-    serverSays('duel:closed', 'd1');
-    expect(screen.getByRole('status')).toHaveTextContent('Tom n’est pas disponible');
-    serverSays('duel', duel({ phase: 'lobby', question: null, deadline: null }));
-    await user.click(screen.getByRole('button', { name: 'Annuler l’invitation' }));
-    expect(emitted('duel:leave')).toHaveLength(1);
-    serverSays('duel:closed', 'd1');
-    expect(screen.queryByText(/n’est pas disponible/)).not.toBeInTheDocument();
-  });
-
   it('jeu : question, vies, manche, minuteur ; la réponse part avec son numéro', async () => {
     const { user } = await open();
     serverSays('duel', duel());

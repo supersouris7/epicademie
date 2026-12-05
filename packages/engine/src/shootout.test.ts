@@ -101,3 +101,18 @@ describe('duel : manches', () => {
     expect(s.fighters[0].hits).toBe(DUEL_LIVES);
   });
 });
+
+describe('duel : question commune, première bonne réponse', () => {
+  it('une erreur ne coûte rien et ne bloque pas l’autre ; sa série repart de zéro ; la première bonne réponse tire', () => {
+    let s = play(startShootout(), 0, true, true);
+    expect(s.fighters[0].streak).toBe(2);
+    // Question commune : le joueur 0 se trompe, le joueur 1 répond juste ensuite.
+    s = shoot(s, 0, false);
+    expect(s.fighters[0].streak).toBe(0);
+    expect(s.phase).toBe('playing');
+    s = shoot(s, 1, true);
+    expect(s.lastShot).toMatchObject({ by: 1, outcome: 'hit' });
+    expect(s.fighters.map((f) => f.lives)).toEqual([DUEL_LIVES - 1, DUEL_LIVES - 2]);
+    expect(s.fighters[1]).toMatchObject({ correct: 1, hits: 1 });
+  });
+});

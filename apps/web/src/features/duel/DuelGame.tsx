@@ -28,7 +28,7 @@ function useDuelSounds(view: DuelView, soundOn: boolean) {
   }, [view, soundOn]);
 }
 
-/** Question du joueur, régénérée depuis sa graine : stable tant qu'elle ne change pas. */
+/** Question commune, régénérée depuis sa graine : stable tant qu'elle ne change pas. */
 function useQuestion(ref: DuelQuestion | null) {
   const skillId = ref?.skillId;
   const level = ref?.level;
@@ -39,7 +39,7 @@ function useQuestion(ref: DuelQuestion | null) {
   );
 }
 
-/** Partie en cours : sa question, les vies des deux joueurs, les tirs et le temps de la manche. */
+/** Partie en cours : la question commune, les vies des deux joueurs, les tirs et le temps de la manche. */
 export function DuelGame({
   profile,
   view,
@@ -129,6 +129,8 @@ function DuelBoard({
   }
   const q = view.question;
   if (!q || !question) return <Pause text="Respire : la prochaine question arrive…" />;
+  // Mauvaise réponse : le tir est dévié et la question reste ouverte pour l'autre joueur.
+  if (view.answered) return <Pause text={`Tir dévié ! ${view.opponent.name} peut encore répondre…`} />;
   return (
     <main className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,23.75rem)] xl:side:grid-cols-[minmax(0,1fr)_minmax(26.25rem,32.5rem)] flex min-h-0 flex-1 flex-col gap-3">
       <StatementPanel question={question} className={statementSize(question)}>

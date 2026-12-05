@@ -1,123 +1,134 @@
 import { create } from 'zustand';
 import type { Response } from '@epicademie/content';
-import { MATCH_GRACE_MS, type DuelInvite, type DuelLocked, type DuelView, type SubjectId } from '@epicademie/shared';
+import {
+  MATCH_GRACE_MS,
+  type DuelChat,
+  type DuelChatId,
+  type DuelLocked,
+  type DuelOpenGame,
+  type DuelView,
+  type SubjectId,
+} from '@epicademie/shared';
 import { useRealtime } from '../realtime/index.ts';
 
 /**
- * Duel à distance côté appareil (docs/adr/0040) : l'état reçu du serveur, sur la connexion temps
- * réel de l'application. Le serveur fait foi : rien n'est calculé ici. Après une coupure de plus de
- * 30 s (la place n'est plus gardée), le duel en mémoire est effacé à la reconnexion.
+ * Duel à distance côté appareil (docs/adr/0040, docs/adr/0060) : l'état reçu du serveur, sur la
+ * connexion temps réel de l'application. Le serveur fait foi : rien n'est calculé ici. Après une
+ * coupure de plus de 30 s (la place n'est plus gardée), le duel en mémoire est effacé à la reconnexion.
  */
 
 type Socket = NonNullable<ReturnType<typeof useRealtime.getState>['socket']>;
 
-/** Pourquoi le duel attendu a disparu. */
-export type DuelNotice = { readonly kind: 'unavailable'; readonly name: string } | { readonly kind: 'not-started' };
+/** Pourquoi le salon attendu a disparu : l'autre joueur est parti. */
+export interface DuelNotice {
+  readonly kind: 'left';
+  readonly name: string;
+}
+
+/** Message du salon, tel que montré (les derniers seulement, jamais conservés ailleurs que dans cet écran). */
+export interface ChatLine {
+  readonly n: number;
+  readonly from: DuelChat['from'];
+  readonly message: DuelChatId;
+}
+
+/** Messages du salon gardés à l'écran. */
+const CHAT_KEPT = 20;
 
 interface DuelData {
   readonly view: DuelView | null;
-  /** Invitation reçue, en attente de ma réponse. */
-  readonly invite: DuelInvite | null;
-  /** Invitation que j'ai acceptée, avant le début de la partie. */
-  readonly accepted: DuelInvite | null;
+  /** Parties ouvertes visibles (la mienne comprise), renvoyées en entier par le serveur. */
+  readonly games: readonly DuelOpenGame[];
+  /** Discussion du salon en cours. */
+  readonly chat: readonly ChatLine[];
   readonly refusal: DuelLocked | null;
   readonly notice: DuelNotice | null;
   /** Ma connexion est coupée. */
   readonly offline: boolean;
-  /** Dernier défi envoyé : le serveur impose un délai avant le suivant. */
-  readonly challengedAt: number | null;
+  /** Dernière partie ouverte : le serveur impose un délai avant la suivante. */
+  readonly createdAt: number | null;
 }
 
 interface DuelState extends DuelData {
-  /** Défie un joueur dans mes matières actives (cochées et entraînées). */
-  readonly challenge: (to: string, subjects: readonly SubjectId[]) => void;
-  /** Répond à l'invitation reçue ; à l'acceptation, mes matières actives partent avec. */
-  readonly respond: (accept: boolean, subjects?: readonly SubjectId[]) => void;
-  /** Renonce à l'invitation acceptée tant que la partie n'a pas commencé. */
-  readonly cancelAccepted: () => void;
+  /** Ouvre une partie dans mes matières actives (cochées et entraînées). */
+  readonly create: (subjects: readonly SubjectId[]) => void;
+  /** Rejoint la partie d'un joueur (le serveur utilise les matières de mon profil). */
+  readonly join: (duelId: string) => void;
+  readonly ready: (ready: boolean) => void;
+  /** Message prédéfini du salon. */
+  readonly say: (message: DuelChatId) => void;
   readonly answer: (seq: number, response: Response) => void;
   readonly rematch: () => void;
+  /** Annule ma partie ouverte, quitte le salon, la partie ou le bilan. */
   readonly leave: () => void;
 }
 
 const EMPTY: DuelData = {
   view: null,
-  invite: null,
-  accepted: null,
+  games: [],
+  chat: [],
   refusal: null,
   notice: null,
   offline: false,
-  challengedAt: null,
+  createdAt: null,
 };
 
 const socket = () => useRealtime.getState().socket;
 
-export const useDuel = create<DuelState>((set, get) => ({
+export const useDuel = create<DuelState>((set) => ({
   ...EMPTY,
-  challenge(to, subjects) {
-    set({ refusal: null, notice: null, challengedAt: Date.now() });
-    socket()?.emit('duel:challenge', { to, subjects: [...subjects] });
+  create(subjects) {
+    set({ refusal: null, notice: null, createdAt: Date.now() });
+    socket()?.emit('duel:create', { subjects: [...subjects] });
   },
-  respond(accept, subjects = []) {
-    const { invite } = get();
-    if (!invite) return;
-    set({ invite: null, accepted: accept ? invite : null, refusal: null, notice: null });
-    socket()?.emit('duel:respond', { duelId: invite.duelId, accept, subjects: accept ? [...subjects] : [] });
+  join(duelId) {
+    set({ refusal: null, notice: null });
+    socket()?.emit('duel:join', { duelId });
   },
-  cancelAccepted() {
-    const { accepted } = get();
-    if (!accepted) return;
-    set({ accepted: null });
-    socket()?.emit('duel:respond', { duelId: accepted.duelId, accept: false, subjects: [] });
-  },
+  ready: (ready) => socket()?.emit('duel:ready', { ready }),
+  say: (message) => socket()?.emit('duel:chat', { message }),
   answer: (seq, response) => socket()?.emit('duel:answer', { seq, response }),
   rematch: () => socket()?.emit('duel:rematch'),
   leave() {
-    set({ view: null, refusal: null, notice: null });
+    set({ view: null, chat: [], refusal: null, notice: null });
     socket()?.emit('duel:leave');
   },
 }));
 
 /** Duel effacé par le serveur : ce qui s'y rapportait disparaît. */
 function closed(s: DuelData, duelId: string): Partial<DuelData> {
-  const next: { -readonly [K in keyof DuelData]?: DuelData[K] } = {};
-  if (s.view?.id === duelId) {
-    next.view = null;
-    // Invitation envoyée puis refusée ou expirée.
-    if (s.view.phase === 'lobby') next.notice = { kind: 'unavailable', name: s.view.opponent.name };
-  }
-  if (s.invite?.duelId === duelId) next.invite = null;
-  if (s.accepted?.duelId === duelId) {
-    next.accepted = null;
-    next.notice = { kind: 'not-started' };
-  }
-  return next;
+  if (s.view?.id !== duelId) return {};
+  // Salon fermé : l'autre joueur est parti (ou a annulé).
+  const left = s.view.phase === 'lobby' ? { notice: { kind: 'left', name: s.view.opponent.name } as const } : {};
+  return { view: null, chat: [], ...left };
 }
 
 /** Écoute les messages du Duel sur une nouvelle connexion. */
 function listen(connection: Socket) {
   let cutAt: number | null = null;
+  let lines = 0;
   const set = useDuel.setState;
   connection.on('duel', (view) => {
-    set({ view, accepted: null, refusal: null, notice: null });
-    if (useDuel.getState().invite?.duelId === view.id) set({ invite: null });
+    // Un autre duel (revanche, nouveau salon) : la discussion repart de zéro.
+    set((s) => ({ view, chat: s.view?.id === view.id ? s.chat : [], refusal: null, notice: null }));
     // Exposé pour les tests de bout en bout (lecture seule).
     (window as unknown as { __duel?: DuelView }).__duel = view;
   });
-  connection.on('duel:invite', (invite) => {
-    if (useDuel.getState().accepted?.duelId !== invite.duelId) set({ invite });
-  });
-  connection.on('duel:locked', (refusal) => set({ refusal, accepted: null }));
+  connection.on('duel:games', (games) => set({ games }));
+  connection.on('duel:chat', ({ duelId, from, message }) =>
+    set((s) => (s.view?.id === duelId ? { chat: [...s.chat, { n: ++lines, from, message }].slice(-CHAT_KEPT) } : {})),
+  );
+  connection.on('duel:locked', (refusal) => set({ refusal }));
   connection.on('duel:closed', (duelId) => set((s) => closed(s, duelId)));
   connection.on('disconnect', () => {
     cutAt ??= Date.now();
     set({ offline: true });
   });
-  // Reconnexion : le serveur renvoie ensuite le duel s'il existe encore.
+  // Reconnexion : le serveur renvoie ensuite la liste et le duel s'il existe encore.
   connection.on('connect', () => {
     const expired = cutAt !== null && Date.now() - cutAt > MATCH_GRACE_MS;
     cutAt = null;
-    set(expired ? EMPTY : { offline: false });
+    set(expired ? EMPTY : { offline: false, games: [] });
   });
 }
 

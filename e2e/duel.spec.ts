@@ -40,21 +40,25 @@ async function earnMedals(page: Page, name: string): Promise<void> {
   }
 }
 
-/** Écran unique du Duel : toucher l'adversaire, puis « Défier ». */
-async function challenge(page: Page, opponent: string): Promise<void> {
+/** Écran unique du Duel : « Crée une partie » ; les joueurs liés la voient dans la liste. */
+async function openGame(page: Page): Promise<void> {
   await page.goto('/arene');
   await expect(page.getByRole('heading', { name: 'Duel', exact: true })).toBeVisible();
-  await page
-    .getByRole('list', { name: 'Joueurs à défier' })
-    .getByRole('button', { name: new RegExp(opponent) })
-    .click();
-  await page.getByRole('button', { name: `Défier ${opponent}` }).click();
+  await page.getByRole('button', { name: 'Crée une partie' }).click();
+  await expect(page.getByText('Ta partie est ouverte')).toBeVisible();
+}
+
+/** Rejoint la partie d'un joueur depuis la liste des parties en attente. */
+async function joinGame(page: Page, host: string): Promise<void> {
+  await page.goto('/arene');
+  await page.getByRole('button', { name: `Rejoindre ${host}` }).click();
+  await expect(page.getByRole('heading', { name: 'Duel · salon' })).toBeVisible();
 }
 
 const duelOf = async (page: Page) =>
   (await page.evaluate(() => (window as unknown as { __duel?: DuelView }).__duel)) ?? null;
 
-test('Duel complet : défi, partie, bilan, revanche', async ({ browser }, info) => {
+test('Duel complet : partie ouverte, salon, partie, bilan, revanche', async ({ browser }, info) => {
   test.setTimeout(180_000);
   const suffix = Date.now() % 10000;
   const names = { lea: `Léa${suffix}`, tom: `Tom${suffix}` };
@@ -64,12 +68,25 @@ test('Duel complet : défi, partie, bilan, revanche', async ({ browser }, info) 
   await earnMedals(lea, names.lea);
   await earnMedals(tom, names.tom);
 
-  // Léa défie Tom : un seul écran, elle touche son adversaire puis « Défier » (matières cochées : toutes par défaut).
-  await challenge(lea, names.tom);
-  await expect(lea.getByText(`Invitation envoyée à ${names.tom}`)).toBeVisible();
-  await tom.getByRole('alert').getByRole('button', { name: 'J’accepte le duel' }).click();
-  await expect(tom).toHaveURL(/\/arene$/);
+  // Léa ouvre une partie (matières cochées : toutes par défaut) ; Tom la rejoint depuis la liste : salon.
+  await openGame(lea);
+  await joinGame(tom, names.lea);
+  await expect(lea.getByRole('heading', { name: 'Duel · salon' })).toBeVisible();
+  // Discussion : messages prédéfinis seulement, reçus par l'autre.
+  await expect(lea.getByRole('textbox')).toHaveCount(0);
+  await lea.getByRole('button', { name: 'Bonne chance !' }).click();
+  await expect(tom.getByRole('list', { name: 'Messages' })).toContainText('Bonne chance !');
+  await tom.getByRole('button', { name: '🔥' }).click();
+  await expect(lea.getByRole('list', { name: 'Messages' })).toContainText('🔥');
+  // La partie démarre quand les deux sont prêts.
+  await lea.getByRole('button', { name: 'Prêt !' }).click();
+  await expect(tom.getByText(`${names.lea} est prêt : à toi !`)).toBeVisible();
+  await expect(lea.getByText('Manche 1', { exact: true })).toBeHidden();
+  await tom.getByRole('button', { name: 'Prêt !' }).click();
   for (const page of [lea, tom]) await expect(page.getByText('Manche 1', { exact: true })).toBeVisible();
+  // Même question pour les deux joueurs.
+  await expect.poll(async () => (await duelOf(lea))?.question?.seed ?? null).not.toBeNull();
+  expect((await duelOf(tom))?.question).toEqual((await duelOf(lea))?.question);
   await expectHud(lea);
   await expect.poll(() => hiddenStatement(tom)).toBe('');
 
@@ -126,7 +143,7 @@ test('Duel complet : défi, partie, bilan, revanche', async ({ browser }, info) 
   await expect(tom.getByRole('heading', { name: `${names.lea} a quitté le duel` })).toBeVisible();
 });
 
-test('invitation reçue pendant une série d’Entraînement : elle attend le bilan', async ({ browser }) => {
+test('salon ouvert pendant une série d’Entraînement : le rappel attend le bilan', async ({ browser }) => {
   test.setTimeout(150_000);
   const suffix = Date.now() % 10000;
   const names = { lea: `Zoé${suffix}`, tom: `Max${suffix}` };
@@ -141,12 +158,17 @@ test('invitation reçue pendant une série d’Entraînement : elle attend le bi
   tom.on('request', (r) => {
     if (r.method() === 'POST' && r.url().endsWith('/answers')) sent = r.postDataJSON() as typeof sent;
   });
-  await tom.goto('/partie/entrainement/m5-calcul/m5-tables');
-  await expect(tom.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
 
-  await challenge(lea, names.tom);
-  await expect(lea.getByText(`Invitation envoyée à ${names.tom}`)).toBeVisible();
-  const invitation = tom.getByText(/te propose un duel en direct/);
+  // Tom ouvre une partie puis part s'entraîner (navigation dans l'application : sa connexion reste ouverte) ;
+  // Léa la rejoint : le rappel du salon attend le bilan de la série.
+  await openGame(tom);
+  await tom.evaluate((url) => {
+    window.history.pushState({}, '', url);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }, '/partie/entrainement/m5-calcul/m5-tables');
+  await expect(tom.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
+  await joinGame(lea, names.tom);
+  const invitation = tom.getByText(/est dans ton salon de duel/);
 
   // Une erreur puis la bonne réponse à chaque question ; rien ne couvre la série.
   const ok = tom.getByRole('button', { name: /^(OK|Ta réponse.*)$/ });
@@ -176,7 +198,7 @@ test('invitation reçue pendant une série d’Entraînement : elle attend le bi
     await expect(tom.getByText('Bien rattrapé !')).toBeHidden();
   }
 
-  // Au bilan, l'invitation encore valable apparaît.
+  // Au bilan, le rappel du salon apparaît.
   await expect(end).toBeVisible();
   await expect(invitation).toBeVisible();
 });

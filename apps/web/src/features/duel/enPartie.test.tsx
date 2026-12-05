@@ -6,10 +6,22 @@ import { renderApp } from '../../testing/renderApp.tsx';
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
-/** Invitations reçues pendant une partie : elles attendent la fin, rien ne couvre le jeu. */
+/** Rappels de duel reçus pendant une partie : ils attendent la fin, rien ne couvre le jeu. */
 const TRAINING = '/partie/entrainement/m5-calcul/m5-tables';
 const from = { id: '22222222-2222-4222-8222-222222222222', name: 'Tom', hero: 'alex' as const };
-const invite = { duelId: 'd1', from };
+const fighter = { ...from, lives: 5, shield: false, roundsWon: 0, away: false };
+/** Quelqu'un a rejoint ma partie ouverte : le salon attend. */
+const salon = {
+  id: 'd1',
+  subjects: [],
+  phase: 'lobby',
+  you: { ...fighter, id: 'moi', name: 'Léa' },
+  opponent: fighter,
+  host: true,
+  ready: { you: false, opponent: false },
+  question: null,
+  answered: false,
+};
 const serverSays = (event: string, arg: unknown) => {
   act(() => {
     sockets.at(-1)?.fire(event, arg);
@@ -51,30 +63,32 @@ async function startSeries() {
   return app;
 }
 
-describe('invitations pendant une partie', () => {
+describe('rappels de duel pendant une partie', () => {
   it('Entraînement : rien ne s’affiche pendant la série, puis au bilan', { timeout: 90_000 }, async () => {
     const app = await startSeries();
-    serverSays('duel:invite', invite);
+    serverSays('duel', salon);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.queryByText(/te propose un duel/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/est dans ton salon/)).not.toBeInTheDocument();
     await finishSeries(app);
-    expect(await screen.findByText(/te propose un duel en direct/)).toBeInTheDocument();
+    expect(await screen.findByText(/est dans ton salon de duel/)).toBeInTheDocument();
   });
 
-  it('expirées avant la fin : rien au bilan, et rien n’est envoyé à leur auteur', { timeout: 90_000 }, async () => {
-    const app = await startSeries();
-    serverSays('duel:invite', invite);
-    serverSays('duel:closed', 'd1');
-    await finishSeries(app);
-    expect(screen.queryByText(/te propose un duel/)).not.toBeInTheDocument();
-    // Le refus vient de l'expiration côté serveur : l'appareil de l'invité n'ajoute rien.
-    expect(emitted()).not.toContain('duel:respond');
-  });
+  it(
+    'salon fermé avant la fin : rien au bilan, et rien n’est envoyé à l’autre joueur',
+    { timeout: 90_000 },
+    async () => {
+      const app = await startSeries();
+      serverSays('duel', salon);
+      serverSays('duel:closed', 'd1');
+      await finishSeries(app);
+      expect(screen.queryByText(/est dans ton salon/)).not.toBeInTheDocument();
+      expect(emitted()).not.toContain('duel:leave');
+    },
+  );
 
   it('le rappel d’un duel commencé attend aussi la fin de la partie', async () => {
     await startSeries();
-    const fighter = { ...from, lives: 5, shield: false, roundsWon: 0, away: false };
-    serverSays('duel', { id: 'd1', subjects: ['maths'], phase: 'playing', you: fighter, opponent: fighter });
+    serverSays('duel', { ...salon, phase: 'playing' });
     expect(screen.queryByText('Votre duel a commencé !')).not.toBeInTheDocument();
   });
 
@@ -84,12 +98,12 @@ describe('invitations pendant une partie', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Bien joué !');
   });
 
-  it('toute adresse de partie sans autre signal (Défi) : l’invitation attend d’en sortir', async () => {
+  it('toute adresse de partie sans autre signal (Défi) : le rappel attend d’en sortir', async () => {
     const { user } = renderApp('/partie/defi/chrono/maths');
     await screen.findByRole('link', { name: /Retour/ }).catch(() => screen.findByRole('button', { name: /Retour/ }));
-    serverSays('duel:invite', invite);
+    serverSays('duel', salon);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Retour/ }));
-    expect(await screen.findByText(/te propose un duel/)).toBeInTheDocument();
+    expect(await screen.findByText(/est dans ton salon/)).toBeInTheDocument();
   });
 });

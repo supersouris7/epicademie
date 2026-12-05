@@ -66,5 +66,12 @@ export function medalLevel(state: Pick<SkillState, 'best'> | undefined): Level {
   return m === 'argent' ? 2 : m === 'or' || m === 'diamant' ? 3 : 1;
 }
 
+/**
+ * Niveau de la question commune du duel pour une notion : celui du plus faible des deux joueurs
+ * (une notion sans médaille compte pour bronze), pour que la même question soit jouable par les deux.
+ */
+export const sharedLevel = (states: readonly (Pick<SkillState, 'best'> | undefined)[]): Level =>
+  Math.min(3, ...states.map(medalLevel)) as Level;
+
 /** Refus « pas encore » : le même quel que soit le joueur qui n'a pas de matière en commun. */
 export const lockedNotice = (to: string): DuelLocked => ({ to, message: DUEL_LOCKED_MESSAGE });

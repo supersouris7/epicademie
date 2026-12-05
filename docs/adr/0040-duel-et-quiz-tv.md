@@ -2,6 +2,7 @@
 
 - Statut : Proposée
 - Date : 2026-11-27
+- Duel : invitation et files de questions remplacées par [0060](0060-duel-salon.md)
 - Complète [0006](0006-temps-reel.md), [0016](0016-multijoueur-fiable.md), [0023](0023-raid-et-tv.md) ; respecte [0013](0013-suivi-des-apprentissages.md)
 
 ## Contexte
