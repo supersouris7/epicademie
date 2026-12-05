@@ -7,7 +7,6 @@ import {
   playedGrade,
   SUBJECTS,
   subjectLabel,
-  subjectTarget,
   type Grade,
   type MasteryState,
   type Profile,
@@ -135,13 +134,11 @@ function ClassRewards({
   const { collect, view } = useCollect(profile);
   const [open, setOpen] = useState(false);
   const tile = useRef<HTMLButtonElement>(null);
-  const trophies = SUBJECTS.filter((s) => s.available && chaptersOf(s.id, grade).length > 0).map((s) =>
-    earnedTier(rewards, 'matiere', subjectTarget(s.id, grade)),
-  );
-  const next = nextTier(earnedTier(rewards, 'classe', grade), trophies);
+  // Le palier de classe dépend de la part de notions médaillées (docs/adr/0058) : seul le prochain palier s'affiche.
+  const next = nextTier(earnedTier(rewards, 'classe', grade), []);
   // Un titre n'est « gagné » pour « Mes titres » qu'une fois récupéré.
   const tier = claimedTier(rewards, 'classe', grade);
-  const nextTitle = nextTier(tier, trophies);
+  const nextTitle = nextTier(tier, []);
   const toCollect = highestTier(pendingTiers(rewards, 'classe', grade, 'title')) !== null;
   const shown = nextTitle?.tier ?? 'diamant';
   const title = nextTitle ? `Prochain titre : ${classTitle(nextTitle.tier, grade)}` : classTitle('diamant', grade);

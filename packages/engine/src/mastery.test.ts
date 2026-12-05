@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { MasteryReward } from '@epicademie/shared';
 import {
   chapterCup,
+  classTierReached,
   classTitle,
   lowestTier,
   missingRewards,
@@ -81,58 +82,49 @@ it('titres sobres, un par palier', () => {
 });
 
 describe('paliers de classe', () => {
-  const two = [...subjects, { target: 'anglais:5e', chapterIds: ['a1'] }];
-  const all = [...chapters, { id: 'a1', skillIds: ['z'] }];
-  const classes = [{ target: '5e' as const, subjectTargets: ['maths:5e', 'anglais:5e'] }];
-  const run = (values: Record<string, number>, owned: readonly MasteryReward[] = [], list = two, of = classes) =>
-    missingRewards({ chapters: all, subjects: list, classes: of, best: bests(values), owned });
+  const classes = [{ target: '5e' as const, skillIds: ['a', 'b', 'c', 'z', 'y'] }];
+  const run = (values: Record<string, number>, owned: readonly MasteryReward[] = [], of = classes) =>
+    missingRewards({ chapters: [], subjects: [], classes: of, best: bests(values), owned });
   const classOnly = (list: readonly MasteryReward[]) => short(list.filter((r) => r.kind === 'classe'));
 
-  it('rien tant qu’une matière de la classe n’a pas son trophée', () => {
-    expect(classOnly(run({ a: 6, b: 6, c: 6 }))).toEqual([]);
+  it('seuils : 20 % coach, 40 % champion, 70 % maître, 100 % grand maître', () => {
+    expect(classTierReached(0, 10)).toBeNull();
+    expect(classTierReached(1, 10)).toBeNull();
+    expect(classTierReached(2, 10)).toBe('bronze');
+    expect(classTierReached(4, 10)).toBe('argent');
+    expect(classTierReached(6, 10)).toBe('argent');
+    expect(classTierReached(7, 10)).toBe('or');
+    expect(classTierReached(9, 10)).toBe('or');
+    expect(classTierReached(10, 10)).toBe('diamant');
+    expect(classTierReached(0, 0)).toBeNull();
   });
 
-  it('palier = trophée le plus faible des matières ; tous ceux franchis d’un coup, après les autres', () => {
-    const got = run({ a: 6, b: 6, c: 6, z: 4 });
-    expect(classOnly(got)).toEqual(['5e bronze', '5e argent']);
-    expect(got.slice(-2).map((r) => r.kind)).toEqual(['classe', 'classe']);
+  it('rien sous 20 % des notions médaillées', () => {
+    expect(classOnly(run({}))).toEqual([]);
+    expect(classOnly(run({ a: 6 }, [], [{ target: '5e', skillIds: ['a', 'b', 'c', 'z', 'y', 'w'] }]))).toEqual([]);
+  });
+
+  it('une médaille quelconque compte ; paliers franchis d’un coup', () => {
+    expect(classOnly(run({ a: 3 }))).toEqual(['5e bronze']);
+    expect(classOnly(run({ a: 3, b: 6 }))).toEqual(['5e bronze', '5e argent']);
+    expect(classOnly(run({ a: 3, b: 3, c: 3, z: 3 }))).toEqual(['5e bronze', '5e argent', '5e or']);
+    expect(classOnly(run({ a: 3, b: 3, c: 3, z: 3, y: 3 }))).toHaveLength(4);
   });
 
   it('une fois par palier (idempotent)', () => {
-    const values = { a: 6, b: 6, c: 6, z: 6 };
-    const first = run(values);
-    expect(classOnly(first)).toHaveLength(4);
-    expect(run(values, first)).toEqual([]);
+    const first = run({ a: 3, b: 3, c: 3, z: 3, y: 3 });
+    expect(run({ a: 3, b: 3, c: 3, z: 3, y: 3 }, first)).toEqual([]);
   });
 
-  it('rattrapage : trophées déjà gagnés, comptés même si une notion a été ajoutée depuis', () => {
-    const owned: MasteryReward[] = ['maths:5e', 'anglais:5e'].map((target) => ({
-      kind: 'matiere',
-      target,
-      tier: 'bronze',
-    }));
-    expect(classOnly(run({}, owned))).toEqual(['5e bronze']);
+  it('paliers déjà gagnés conservés si des notions sont ajoutées ; les suivants les comptent', () => {
+    const owned = run({ a: 3 });
+    const grown = [{ target: '5e' as const, skillIds: ['a', 'b', 'c', 'z', 'y', 'v', 'w', 'x', 'u', 't'] }];
+    expect(classOnly(run({ a: 3 }, owned, grown))).toEqual([]);
+    expect(classOnly(run({ a: 3, b: 3, c: 3, z: 3 }, owned, grown))).toEqual(['5e argent']);
   });
 
-  it('matière ajoutée plus tard : paliers acquis, les suivants la comptent', () => {
-    const owned = run({ a: 3, b: 3, c: 3, z: 3 });
-    const grown = [{ target: '5e' as const, subjectTargets: ['maths:5e', 'anglais:5e', 'francais:5e'] }];
-    const list = [...two, { target: 'francais:5e', chapterIds: ['f1'] }];
-    const withNew = (f: number) =>
-      missingRewards({
-        chapters: [...all, { id: 'f1', skillIds: ['f'] }],
-        subjects: list,
-        classes: grown,
-        best: bests({ a: 4, b: 4, c: 4, z: 4, f }),
-        owned,
-      });
-    expect(classOnly(withNew(0))).toEqual([]);
-    expect(classOnly(withNew(3))).toEqual([]);
-    expect(classOnly(withNew(4))).toEqual(['5e argent']);
-  });
-
-  it('classe sans matière : aucun palier', () => {
-    expect(classOnly(run({}, [], two, [{ target: '5e', subjectTargets: [] }]))).toEqual([]);
+  it('classe sans notion : aucun palier', () => {
+    expect(classOnly(run({}, [], [{ target: '5e', skillIds: [] }]))).toEqual([]);
   });
 
   it('titres de classe', () => {

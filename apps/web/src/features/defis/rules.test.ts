@@ -45,10 +45,12 @@ describe('défis : barème', () => {
   });
 
   it('points d’une bonne réponse : (base + rapidité) × série', () => {
-    expect(pointsFor(1, 'choice', 20_000, 1, 5)).toBe(10);
-    expect(pointsFor(2, 'number', 1000, 3, 5)).toBe((25 + 10) * 2);
-    expect(pointsFor(3, 'number', 1000, 99, 5)).toBe((35 + 10) * 5);
-    expect(pointsFor(3, 'choice', 20_000, 1, 5)).toBeGreaterThan(pointsFor(2, 'choice', 20_000, 1, 5));
+    expect(pointsFor({ level: 1, answerKind: 'choice', durationMs: 20_000, referenceS: 5 }, 1, 10)).toBe(10);
+    expect(pointsFor({ level: 2, answerKind: 'number', durationMs: 1000, referenceS: 5 }, 3, 10)).toBe((25 + 10) * 2);
+    expect(pointsFor({ level: 3, answerKind: 'number', durationMs: 1000, referenceS: 5 }, 99, 10)).toBe((35 + 10) * 5);
+    expect(pointsFor({ level: 3, answerKind: 'choice', durationMs: 20_000, referenceS: 5 }, 1, 10)).toBeGreaterThan(
+      pointsFor({ level: 2, answerKind: 'choice', durationMs: 20_000, referenceS: 5 }, 1, 10),
+    );
   });
 });
 

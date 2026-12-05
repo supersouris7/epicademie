@@ -173,10 +173,6 @@ test('captures : fin de combat, boss vaincu', async ({ page }, info) => {
   await page.getByRole('button', { name: /^Mode Histoire/ }).click();
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
-  const closeUp = page.getByRole('dialog', { name: 'Sorcier π te provoque' });
-  await expect(closeUp).toBeVisible();
-  await page.waitForTimeout(700);
-  await closeUp.getByRole('button', { name: 'Passer' }).click();
   const started = page.waitForResponse((r) => r.url().endsWith('/api/v1/battles'));
   await page
     .getByRole('listitem')
@@ -219,10 +215,6 @@ test('captures : fin de combat, boss pas encore vaincu', async ({ page }, info) 
   await page.getByRole('button', { name: /^Mode Histoire/ }).click();
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
-  const provoke = page.getByRole('dialog', { name: /te provoque/ });
-  await expect(provoke).toBeVisible();
-  await page.waitForTimeout(700);
-  await provoke.getByRole('button', { name: 'Passer' }).click();
   const started = page.waitForResponse((r) => r.url().endsWith('/api/v1/battles'));
   await page
     .getByRole('listitem')

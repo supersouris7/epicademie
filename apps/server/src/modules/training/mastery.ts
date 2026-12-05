@@ -53,10 +53,17 @@ function catalogue(disabled: ReadonlySet<string>, adult: boolean) {
       chapterIds: chaptersOf(s.id, grade).flatMap((c) => (playable.has(c.id) ? [c.id] : [])),
     })),
   );
-  // Une matière compte pour sa classe dès qu'elle est disponible et y a un chapitre jouable.
+  // Notions de la classe : celles des chapitres jouables de ses matières disponibles (docs/adr/0058).
+  const skillsOf = new Map(chapters.map((c) => [c.id, c.skillIds] as const));
   const classes: MasteryClass[] = grades.map((grade) => ({
     target: grade,
-    subjectTargets: subjects.flatMap((s) => (s.target.endsWith(`:${grade}`) && s.chapterIds.length ? [s.target] : [])),
+    skillIds: [
+      ...new Set(
+        subjects
+          .filter((s) => s.target.endsWith(`:${grade}`))
+          .flatMap((s) => s.chapterIds.flatMap((id) => skillsOf.get(id) ?? [])),
+      ),
+    ],
   }));
   return { chapters, subjects, classes };
 }

@@ -86,6 +86,11 @@ export function DefiIntro(p: {
           </motion.li>
         ))}
       </ul>
+      {p.unlocked && !p.loading && (
+        <p data-testid="defi-variete" className="text-muted text-center text-sm font-bold">
+          Plus de notions = plus de points !
+        </p>
+      )}
 
       {p.loading ? (
         <p>Chargement…</p>

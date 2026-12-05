@@ -98,15 +98,22 @@ export function defiSpeedBonus(durationMs: number, referenceS: number): number {
 /** Coup critique d'un défi : réponse juste assez rapide pour rapporter un bonus de rapidité. */
 export const isDefiCritical = (durationMs: number, referenceS: number) => defiSpeedBonus(durationMs, referenceS) > 0;
 
-/** Points d'une bonne réponse : (base + rapidité) × multiplicateur de la série (qui compte cette réponse). */
-export function pointsFor(
-  level: Level,
-  answerKind: string,
-  durationMs: number,
-  streakAfter: number,
-  referenceS: number,
-): number {
-  return (basePoints(level, answerKind) + defiSpeedBonus(durationMs, referenceS)) * comboOf(streakAfter);
+/**
+ * Coefficient de variété (docs/adr/0059-coefficient-de-variete-defis.md) : avec peu de notions en jeu, les
+ * questions sont faciles et reviennent souvent ; les points montent donc avec la taille du pool de la partie.
+ * min(1, 0,4 + 0,06 × notions) : ×0,46 avec 1 notion, ×0,52 avec 2, ×0,82 avec 7, ×1 dès 10.
+ * Calculé en centièmes entiers pour éviter les écarts de virgule flottante.
+ */
+export const varietyOf = (notions: number) => Math.min(100, 40 + 6 * Math.max(0, notions)) / 100;
+
+/**
+ * Points d'une bonne réponse : (base + rapidité) × multiplicateur de la série (qui compte cette réponse) ×
+ * coefficient de variété des `notions` en jeu ; arrondi à l'entier, au moins 1.
+ */
+export function pointsFor(answer: Omit<DefiAnswer, 'correct'>, streakAfter: number, notions: number): number {
+  const { level, answerKind, durationMs, referenceS } = answer;
+  const raw = (basePoints(level, answerKind) + defiSpeedBonus(durationMs, referenceS)) * comboOf(streakAfter);
+  return Math.max(1, Math.round(raw * varietyOf(notions)));
 }
 
 /** Réponse d'un défi, dans l'ordre où elle a été donnée. */
@@ -118,13 +125,13 @@ export interface DefiAnswer {
   readonly referenceS: number;
 }
 
-/** Score d'un défi : somme des points, la série repartant de zéro à chaque erreur. */
-export function defiScore(answers: readonly DefiAnswer[]): number {
+/** Score d'un défi à `notions` notions en jeu : somme des points, la série repartant de zéro à chaque erreur. */
+export function defiScore(answers: readonly DefiAnswer[], notions: number): number {
   let streak = 0;
   let points = 0;
   for (const a of answers) {
     streak = a.correct ? streak + 1 : 0;
-    if (a.correct) points += pointsFor(a.level, a.answerKind, a.durationMs, streak, a.referenceS);
+    if (a.correct) points += pointsFor(a, streak, notions);
   }
   return points;
 }

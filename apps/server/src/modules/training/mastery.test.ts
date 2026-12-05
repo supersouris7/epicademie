@@ -267,16 +267,24 @@ describe('rattrapage à la connexion', () => {
 describe('paliers de classe', () => {
   const classChapters = SUBJECTS.filter((s) => s.available).flatMap((s) => chaptersOf(s.id, '5e'));
   const ofClass = async () => (await rewards()).filter((r) => r.kind === 'classe');
+  const classSkills = [...new Set(idsOf(classChapters))];
+  // Part des notions de la classe médaillées (règle : 20 / 40 / 70 / 100 %, ADR 0058).
+  const share = (percent: number) => classSkills.slice(0, Math.ceil((classSkills.length * percent) / 100));
 
-  it('une matière sans trophée : pas de coffres de classe', async () => {
-    await played(idsOf(classChapters.filter((c) => c.subject !== 'anglais')), 3);
+  it('moins de 20 % des notions de la classe médaillées : pas de titre de classe', async () => {
+    await played(share(15), 3);
     await connect();
-    expect((await rewards()).some((r) => r.kind === 'matiere')).toBe(true);
     expect(await ofClass()).toEqual([]);
   });
 
+  it('40 % des notions : Coach et Champion', async () => {
+    await played(share(40), 3);
+    await connect();
+    expect((await ofClass()).map((r) => r.tier)).toEqual(['bronze', 'argent']);
+  });
+
   it('rattrapage : 3 coffres de classe à récupérer une seule fois malgré des demandes simultanées', async () => {
-    await played(idsOf(classChapters), 3);
+    await played(share(25), 3);
     await Promise.all([connect(), connect(), connect()]);
     expect(await ofClass()).toEqual([
       { kind: 'classe', target: '5e', tier: 'bronze', chestPending: true, titlePending: true },
@@ -300,17 +308,18 @@ describe('paliers de classe', () => {
 
   it('deux parties finies en même temps : un seul palier de classe', async () => {
     await played(
-      idsOf(classChapters).filter((id) => id !== 'm5-tables'),
+      classSkills.filter((id) => id !== 'm5-tables'),
       3,
     );
     const ids = [await perfect(), await perfect()];
     const done = await Promise.all(ids.map(finish));
-    expect(done.flatMap((s) => s.rewards ?? []).filter((r) => r.kind === 'classe')).toHaveLength(1);
-    expect(await ofClass()).toHaveLength(1);
+    // Coach, Champion, Maître puis Grand maître (dernière notion médaillée) : chacun une seule fois.
+    expect(done.flatMap((s) => s.rewards ?? []).filter((r) => r.kind === 'classe')).toHaveLength(4);
+    expect(await ofClass()).toHaveLength(4);
   });
 
   it('supprimer le profil efface ses paliers de classe', async () => {
-    await played(idsOf(classChapters), 3);
+    await played(share(25), 3);
     await connect();
     await t.http.inject({ method: 'DELETE', url: `/api/v1/profiles/${profileId}` });
     expect(await t.database.db.select().from(classRewards).where(eq(classRewards.profileId, profileId))).toEqual([]);

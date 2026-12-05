@@ -12,17 +12,13 @@ test('défis : matière verrouillée puis débloquée', async ({ page }) => {
   await mockMedals(page, 3);
   await createFirstProfile(page);
 
-  // Accueil : les deux défis portent un cadenas, annoncé au lecteur d'écran.
-  const tile = page.getByRole('button', { name: 'Survie : verrouillé, 3 médailles sur 5 en Maths' });
-  await expect(tile).not.toContainText('3/5');
-  await expect(
-    page.getByRole('button', { name: 'Contre-la-montre : verrouillé, 3 médailles sur 5 en Maths' }),
-  ).toBeVisible();
+  // Accueil : les deux défis sont ouvrables, sans cadenas ; le blocage s'explique sur l'écran du défi.
+  const tile = page.getByRole('button', { name: 'Survie', exact: true });
+  await expect(tile).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Contre-la-montre', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /verrouillé/ })).toHaveCount(0);
   await tile.click();
-  const dialog = page.getByRole('alertdialog', { name: 'Pas encore débloqué' });
-  await expect(dialog).toContainText('Gagne encore 2 médailles en Maths');
-  await expect(dialog.getByRole('button', { name: 'M’entraîner' })).toBeInViewport();
-  await dialog.getByRole('button', { name: 'Plus tard' }).click();
+  await expect(page).toHaveURL(/\/jouer\/survie$/);
 
   // Choix de la matière : même verrou, avec le chemin vers l'Entraînement.
   await page.goto('/jouer/survie');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFI_MIN_MEDALS, defiAccess, defiScore, isDefiCritical, pointsFor } from './defi.ts';
+import { DEFI_MIN_MEDALS, defiAccess, defiScore, isDefiCritical, pointsFor, varietyOf } from './defi.ts';
 
 describe('score d’un défi', () => {
   const answer = (correct: boolean) => ({
@@ -12,9 +12,36 @@ describe('score d’un défi', () => {
 
   it('somme des points, la série repartant de zéro après une erreur', () => {
     const run = [true, true, true, false, true].map(answer);
-    const point = (streak: number) => pointsFor(1, 'number', 1000, streak, 5);
-    expect(defiScore(run)).toBe(point(1) + point(2) + point(3) + point(1));
-    expect(defiScore([])).toBe(0);
+    const point = (streak: number) =>
+      pointsFor({ level: 1, answerKind: 'number', durationMs: 1000, referenceS: 5 }, streak, 10);
+    expect(defiScore(run, 10)).toBe(point(1) + point(2) + point(3) + point(1));
+    expect(defiScore([], 10)).toBe(0);
+  });
+
+  it('plus de notions en jeu, plus de points pour la même partie', () => {
+    const run = [true, true, true, true].map(answer);
+    expect(defiScore(run, 2)).toBeLessThan(defiScore(run, 6));
+    expect(defiScore(run, 6)).toBeLessThan(defiScore(run, 10));
+    expect(defiScore(run, 40)).toBe(defiScore(run, 10));
+  });
+});
+
+describe('coefficient de variété', () => {
+  it('min(1, 0,4 + 0,06 × notions) : environ ×0,5 avec 2 notions, ×1 dès 10', () => {
+    expect(varietyOf(2)).toBeCloseTo(0.52);
+    expect(varietyOf(5)).toBeCloseTo(0.7);
+    expect(varietyOf(9)).toBeCloseTo(0.94);
+    expect(varietyOf(10)).toBe(1);
+    expect(varietyOf(100)).toBe(1);
+  });
+
+  it('points arrondis à l’entier, au moins 1', () => {
+    // Niveau 1, choix, lent, sans série : 10 points de base.
+    const slow = { level: 1 as const, answerKind: 'choice', durationMs: 60_000, referenceS: 5 };
+    expect(pointsFor(slow, 1, 10)).toBe(10);
+    expect(pointsFor(slow, 1, 2)).toBe(5);
+    expect(pointsFor(slow, 1, 0)).toBe(4);
+    expect(pointsFor(slow, 1, 7)).toBe(8);
   });
 });
 

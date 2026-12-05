@@ -103,10 +103,9 @@ describe('accueil et choix du jeu', () => {
     await user.click(within(emperor).getByRole('button', { name: 'Passer' }));
     expect(screen.queryByRole('dialog', { name: 'L’Empereur du Savoir' })).not.toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Maths' }));
-    const closeUp = await screen.findByRole('dialog', { name: /te provoque/ });
-    await pass();
-    await user.click(within(closeUp).getByRole('button', { name: 'Passer' }));
+    // Pas de gros plan du boss à l'entrée dans la matière : le menu s'ouvre directement.
     expect(await screen.findByRole('heading', { name: 'Mode Histoire' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: /te provoque/ })).not.toBeInTheDocument();
   });
 
   it('liste des boss : équipement depuis l’inventaire', async () => {

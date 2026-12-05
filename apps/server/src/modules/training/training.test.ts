@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq, sql } from 'drizzle-orm';
 import { fmt, generate } from '@epicademie/content';
+import { defiScore, referenceSecondsOf } from '@epicademie/engine';
 import type {
   AnswerResult,
   BossOverview,
@@ -295,6 +296,22 @@ describe('parties d’entraînement', () => {
     expect(better.defi?.record).toBe(true);
     expect(better.chest).not.toBeNull();
     expect((await records())[0]?.points).toBe(better.defi?.points);
+  });
+
+  it('défis : les points montent avec le nombre de notions en jeu (une seule notion : coefficient réduit)', async () => {
+    const got = await survive(6);
+    const run = [1, 2, 3, 4, 5, 6].map((seed) => {
+      const q = generate('m5-tables', 1, seed);
+      return {
+        correct: true,
+        level: 1 as const,
+        answerKind: q.answer.kind,
+        durationMs: 2000,
+        referenceS: referenceSecondsOf(q, q.answer.kind === 'number' ? fmt(q.answer.value) : ''),
+      };
+    });
+    expect(got.defi?.points).toBe(defiScore(run, 1));
+    expect(got.defi?.points).toBeLessThan(defiScore(run, 10));
   });
 
   it('défis : l’ancien record de l’appareil sert de point de départ et ne fait jamais baisser', async () => {

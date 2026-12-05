@@ -3,9 +3,6 @@ import type { BattleView } from '@epicademie/shared';
 
 /** Réglages de la mise en scène du combat de boss (durées en millisecondes). */
 
-/** Retour à la liste des boss depuis un combat : pas de gros plan du boss. */
-export const FROM_BATTLE = { fromBattle: true } as const;
-
 /** Après une erreur : ce qui s'est passé, avant de passer à la suite. */
 export interface Missed {
   readonly given: Response;
