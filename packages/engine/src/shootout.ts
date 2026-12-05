@@ -1,8 +1,9 @@
 import { DUEL_LIVES, DUEL_ROUNDS_TO_WIN, DUEL_SHIELD_STREAK, type DuelShot } from '@epicademie/shared';
 
 /**
- * Duel à distance (docs/adr/0040-duel-et-quiz-tv.md) : les deux joueurs répondent en même temps.
- * Bonne réponse : tir immédiat, qui retire une vie à l'autre sauf si son bouclier l'arrête ;
+ * Duel à distance (docs/adr/0040-duel-et-quiz-tv.md, docs/adr/0060-duel-salon.md) : les deux joueurs
+ * répondent en même temps à la même question ; la première bonne réponse reçue tire et la question suivante
+ * est posée aux deux. Bonne réponse : tir immédiat, qui retire une vie à l'autre sauf si son bouclier l'arrête ;
  * mauvaise réponse ou temps écoulé : tir dévié, sans perte de vie. Plusieurs bonnes réponses
  * d'affilée donnent un bouclier (un seul à la fois). La manche finit quand un joueur n'a plus de
  * vie ou quand son temps est écoulé ; la première série de manches gagnantes termine le match.

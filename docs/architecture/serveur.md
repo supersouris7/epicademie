@@ -42,20 +42,20 @@ src/
 Dans `modules/realtime` ([ADR 0040](../adr/0040-duel-et-quiz-tv.md)) ; règles pures dans
 `@epicademie/engine` (`shootout.ts`), contrat dans `packages/shared/src/duel.ts`.
 
-- `duel.ts` : défi d'un joueur lié, en ligne et libre ; correction et minuteurs côté serveur,
+- `duel.ts` : parties ouvertes visibles des joueurs liés, salon (« Prêt », messages prédéfinis à débit limité),
+  question commune aux deux ([ADR 0060](../adr/0060-duel-salon.md)) ; correction et minuteurs côté serveur,
   reconnexion, revanche. Rien n'est écrit en base (ni médaille ni gain) ;
 - `duel-access.ts` : matières communes aux deux joueurs (débloquées, `defiAccess`,
-  [ADR 0048](../adr/0048-defis-verrouilles.md), et cochées par chacun), contrôlées au défi puis au
+  [ADR 0048](../adr/0048-defis-verrouilles.md), et cochées par chacun), contrôlées à l'ouverture, à l'entrée au salon puis au
   lancement (refus `duel:locked`, phrase unique sans nom ni motif ; jamais la liste des matières de
-  l'autre) ; chacun tire ses questions parmi ses notions médaillées, dans les chapitres de sa
-  famille, au niveau de sa médaille (`medalLevel`). La lecture en base (`medals.ts`, lecture seule) est
+  l'autre) ; la question commune est tirée parmi les notions médaillées des deux (hors chapitres qu'une des familles ne peut pas jouer), au niveau du plus faible (`sharedLevel`). La lecture en base (`medals.ts`, lecture seule) est
   construite par `app.ts` et fournie à la passerelle (`medalsOf`) par `realtime.ts` ; sans elle,
   tout duel est refusé ;
-- `duel-view.ts` : état en mémoire et vue de chaque joueur (jamais la question ni le bilan de
-  l'autre) ;
+- `duel-view.ts` : état en mémoire et vue de chaque joueur (jamais le bilan de l'autre) ;
 - un joueur n'est occupé que par un mode à la fois : démarrer un duel fait quitter les salons
-  d'arène ; une partie d'arène annule les invitations en duel ;
-- seul l'invité reçoit `duel:invite`, seul l'auteur du défi voit la vue `lobby` ;
+  d'arène ; une partie d'arène annule les parties ouvertes et salons en duel ;
+- `duel:games` renvoie la liste complète à chaque changement (jamais les matières de l'hôte) ; `duel:chat` :
+  liste fermée d'identifiants, rien n'est conservé ;
 - une revanche ferme le duel (`duel:closed`) puis en ouvre un nouveau ;
 - après plus de 30 s de coupure, le serveur n'envoie plus rien au joueur : le client efface son
   duel à la reconnexion et n'affiche que l'état reçu.

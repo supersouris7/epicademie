@@ -76,14 +76,13 @@ describe('contour des joueurs', () => {
     await waitFor(() => expect(framesIn(list)).toEqual(['or', 'base']));
   });
 
-  it('Duel : adversaires et invitation reçue', async () => {
+  it('Duel : l’hôte d’une partie en attente', async () => {
     renderApp('/arene');
     await screen.findByRole('heading', { name: 'Duel' });
     serverSays('presence', [tom]);
-    const list = screen.getByRole('list', { name: 'Joueurs à défier' });
+    serverSays('duel:games', [{ id: 'g1', host: { id: tom.id, name: 'Tom', hero: 'alex' }, mine: false }]);
+    const list = screen.getByRole('list', { name: 'Parties en attente' });
     expect(framesIn(list)).toEqual(['or']);
-    serverSays('duel:invite', { duelId: 'd1', from: { id: tom.id, name: 'Tom', hero: 'alex' } });
-    expect(framesIn(screen.getByRole('alert'))).toEqual(['or']);
   });
 
   it('Mes amis : l’ami avec son contour', async () => {

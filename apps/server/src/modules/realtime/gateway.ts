@@ -8,8 +8,10 @@ import {
   chatText,
   ChatSendSchema,
   DuelAnswerSchema,
-  DuelChallengeSchema,
-  DuelRespondSchema,
+  DuelChatSchema,
+  DuelCreateSchema,
+  DuelJoinSchema,
+  DuelReadySchema,
   REALTIME_REFUSALS,
   RealtimeAuthSchema,
   type ArenaReward,
@@ -39,7 +41,7 @@ import { createRooms, type Rooms, type Seat } from './rooms.ts';
  * - Présence : un profil n'est ouvert que sur un seul appareil (2e connexion refusée).
  * - Messages : prédéfinis ou emoji seulement (pas de texte libre : sûr pour des enfants).
  * - Arène : invitation, puis tour par tour.
- * - Duel à distance : défi d'un joueur lié, réponses simultanées. Un joueur n'est occupé que par
+ * - Duel à distance : parties ouvertes, salon, même question pour les deux (docs/adr/0060-duel-salon.md). Un joueur n'est occupé que par
  *   un mode à la fois.
  * - Invités sans compte : un code de salle ouverte (ou un jeton de place) suffit ; aucun
  *   gestionnaire des joueurs inscrits ne leur est branché (docs/adr/0040-duel-et-quiz-tv.md).
@@ -158,8 +160,10 @@ function binder(socket: PlayerSocket, { logger, reporter }: RealtimeDeps) {
 
 /** Messages du Duel d'un joueur inscrit (aucun n'est ouvert aux invités ni à l'écran TV). */
 function bindDuel(on: ReturnType<typeof binder>, duels: Duels, profile: Profile) {
-  on('duel:challenge', DuelChallengeSchema, (msg) => duels.challenge(profile, msg));
-  on('duel:respond', DuelRespondSchema, (msg) => duels.respond(profile.id, msg));
+  on('duel:create', DuelCreateSchema, (msg) => duels.create(profile, msg));
+  on('duel:join', DuelJoinSchema, (msg) => duels.join(profile.id, msg));
+  on('duel:ready', DuelReadySchema, (msg) => duels.ready(profile.id, msg));
+  on('duel:chat', DuelChatSchema, (msg) => duels.chat(profile.id, msg));
   on('duel:answer', DuelAnswerSchema, (msg) => duels.answer(profile.id, msg));
   on('duel:rematch', null, () => duels.rematch(profile.id));
   on('duel:leave', null, () => duels.leave(profile.id));

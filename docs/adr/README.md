@@ -67,6 +67,7 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0055](0055-titres-portes.md)                    | Titres portés : ceinture (classe) et insigne (matière) choisis par profil                     | Remplacée           |
 | [0056](0056-contour-d-avatar.md)                 | Contour d’avatar : le meilleur titre de classe, sans choix                                    | Acceptée            |
 | [0057](0057-coffres-matiere.md)                  | Coffres : une seule échelle, celle des matières (nom, image, contenu, montée à l’ouverture)   | Acceptée            |
+| [0060](0060-duel-salon.md)                       | Duel : parties ouvertes, salon avec « Prêt », discussion prédéfinie, question commune         | Acceptée            |
 
 ## Modèle
 

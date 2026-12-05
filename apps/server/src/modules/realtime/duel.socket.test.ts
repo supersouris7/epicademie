@@ -5,10 +5,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chaptersOf } from '@epicademie/content';
 import { DEFI_MIN_MEDALS } from '@epicademie/engine';
 import {
-  DUEL_INVITE_COOLDOWN_MS,
   DUEL_LOCKED_MESSAGE,
   type ArenaInvite,
-  type DuelInvite,
+  type DuelChat,
+  type DuelOpenGame,
   type DuelLocked,
   type DuelView,
   type OnlinePlayer,
@@ -83,31 +83,29 @@ describe('duel en temps réel', () => {
     await connected(a, nina.id);
     const b = join(sam.id, cookie);
     await connected(b, sam.id);
-    const invites: DuelInvite[] = [];
-    for (const s of [a, b]) s.on('duel:invite', (m: DuelInvite) => invites.push(m));
-    const refusal = (from: Socket, to: Profile) => {
-      const locked = once<DuelLocked>(from, 'duel:locked');
-      from.emit('duel:challenge', { to: to.id, subjects: ['maths'] });
-      return locked;
-    };
-    const cooldown = () => new Promise((r) => setTimeout(r, DUEL_INVITE_COOLDOWN_MS));
+    const opened = () => once<DuelOpenGame[]>(b, 'duel:games', (l) => l.length > 0);
 
-    // Seule Nina a débloqué les maths : refus dans les deux sens.
+    // Seule Nina a débloqué les maths : Sam rejoint et reçoit le refus neutre.
     await earnMedals(nina.id, '6e');
-    const neutral = { message: DUEL_LOCKED_MESSAGE };
-    expect(await refusal(a, sam)).toEqual({ to: sam.id, ...neutral });
-    expect(await refusal(b, nina)).toEqual({ to: nina.id, ...neutral });
-    expect(invites).toEqual([]);
+    const listed = opened();
+    a.emit('duel:create', { subjects: ['maths'] });
+    const [game] = await listed;
+    expect(game).toMatchObject({ host: { id: nina.id }, mine: false });
+    const locked = once<DuelLocked>(b, 'duel:locked');
+    b.emit('duel:join', { duelId: game?.id, subjects: ['maths'] });
+    expect(await locked).toEqual({ to: nina.id, message: DUEL_LOCKED_MESSAGE });
 
-    // Les deux ont débloqué : l'invitation part, et l'accepter lance la partie.
+    // Les deux ont débloqué : rejoindre ouvre le salon, et la partie part quand les deux sont prêts.
     await earnMedals(sam.id, '5e');
-    await cooldown();
-    const invited = once<DuelInvite>(b, 'duel:invite');
-    a.emit('duel:challenge', { to: sam.id, subjects: ['maths'] });
-    const { duelId } = await invited;
+    const lobby = [a, b].map((s) => once<DuelView>(s, 'duel', (v) => v.phase === 'lobby'));
+    b.emit('duel:join', { duelId: game?.id, subjects: ['maths'] });
+    await Promise.all(lobby);
     const playing = [a, b].map((s) => once<DuelView>(s, 'duel', (v) => v.phase === 'playing'));
-    b.emit('duel:respond', { duelId, accept: true, subjects: ['maths'] });
-    expect((await Promise.all(playing)).map((v) => v.question?.skillId)).not.toContain(undefined);
+    a.emit('duel:ready', { ready: true });
+    b.emit('duel:ready', { ready: true });
+    const [mine, theirs] = await Promise.all(playing);
+    expect(mine?.question).toBeTruthy();
+    expect(mine?.question).toEqual(theirs?.question);
     a.emit('duel:leave');
   }, 30_000);
 
@@ -126,41 +124,42 @@ describe('duel en temps réel', () => {
     z.onAny((event: string, msg: unknown) => {
       if (event.startsWith('duel')) strangers.push(msg);
     });
-    // Sans médaille, le défi est refusé « pas encore » et Tom n'est pas sollicité.
-    const refused = once<DuelLocked>(a, 'duel:locked');
-    a.emit('duel:challenge', { to: tom.id, subjects: ['maths'] });
-    expect(await refused).toEqual({ to: tom.id, message: DUEL_LOCKED_MESSAGE });
     const mySkills = await earnMedals(lea.id, '6e');
     const theirSkills = await earnMedals(tom.id, '5e');
     const before = await snapshot();
-    // Délai minimal entre deux invitations.
-    await new Promise((r) => setTimeout(r, DUEL_INVITE_COOLDOWN_MS));
 
     // Tom est invité dans un salon d'arène : accepter le duel l'en fera sortir.
     const lobby = once<ArenaInvite>(b, 'arena:invite');
     a.emit('arena:create', { chapterId: 'm5-calcul', invite: [tom.id] });
     const { arenaId } = await lobby;
 
-    // Défi vers un profil non lié : rien ne part, ni vers lui ni en retour.
-    const mine: DuelView[] = [];
-    a.on('duel', (v: DuelView) => mine.push(v));
-    a.emit('duel:challenge', { to: zoe.id, subjects: ['maths'] });
-    const invited = once<DuelInvite>(b, 'duel:invite');
-    a.emit('duel:challenge', { to: tom.id, subjects: ['maths'] });
-    const { duelId } = await invited;
-    expect(mine.every((v) => v.opponent.id === tom.id)).toBe(true);
+    // Léa ouvre une partie : Zoé (non liée) ne la voit pas, Tom la voit et la rejoint.
+    const listed = once<DuelOpenGame[]>(b, 'duel:games', (l) => l.length > 0);
+    const mineViews: DuelView[] = [];
+    a.on('duel', (v: DuelView) => mineViews.push(v));
+    a.emit('duel:create', { subjects: ['maths'] });
+    const [game] = await listed;
 
     const mineStart = once<DuelView>(a, 'duel', (v) => v.phase === 'playing');
     const theirStart = once<DuelView>(b, 'duel', (v) => v.phase === 'playing');
     const busy = once<OnlinePlayer[]>(a, 'presence', (l) => l.filter((p) => p.busy).length === 2);
     const left = once<string>(b, 'arena:closed');
-    b.emit('duel:respond', { duelId, accept: true, subjects: ['maths'] });
+    const salon = once<DuelView>(a, 'duel', (v) => v.phase === 'lobby');
+    b.emit('duel:join', { duelId: game?.id, subjects: ['maths'] });
     expect(await left).toBe(arenaId);
+    expect((await salon).opponent.id).toBe(tom.id);
+    // Messages prédéfinis seulement : un texte libre est ignoré.
+    const heard = once<DuelChat>(b, 'duel:chat');
+    b.emit('duel:chat', { message: 'bonjour, je suis un texte libre' });
+    a.emit('duel:chat', { message: 'chance' });
+    expect(await heard).toMatchObject({ from: 'opponent', message: 'chance' });
+    a.emit('duel:ready', { ready: true });
+    b.emit('duel:ready', { ready: true });
     const [started, theirs] = await Promise.all([mineStart, theirStart]);
     let view = started;
     await busy;
-    expect(mySkills).toContain(view.question?.skillId);
-    expect(theirSkills).toContain(theirs.question?.skillId);
+    expect([...mySkills, ...theirSkills]).toContain(view.question?.skillId);
+    expect(theirs.question).toEqual(view.question);
 
     // Un joueur en duel n'est pas invitable dans l'arène.
     const arenaInvites: unknown[] = [];
@@ -179,6 +178,7 @@ describe('duel en temps réel', () => {
     expect(view).toMatchObject({ end: 'match', winner: 'you' });
     expect(arenaInvites).toEqual([]);
     expect(strangers).toEqual([]);
+    expect(mineViews.every((v) => v.opponent.id === tom.id)).toBe(true);
     expect(await snapshot()).toBe(before);
   }, 30_000);
 });

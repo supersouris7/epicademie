@@ -1,17 +1,9 @@
-import { SUBJECTS, type DuelView, type SubjectId } from '@epicademie/shared';
+import type { DuelView } from '@epicademie/shared';
 import type { DuelNotice } from './store.ts';
 
 /** Libellés du Duel : ton de coach, « pas encore » plutôt qu'un mot qui décourage. */
 
-export const subjectName = (id: SubjectId) => SUBJECTS.find((s) => s.id === id)?.name ?? id;
-
-/** Matières d'un duel, en une ligne : « Maths, Anglais ». */
-export const subjectsText = (ids: readonly SubjectId[]) => ids.map(subjectName).join(', ');
-
-export const noticeText = (notice: DuelNotice) =>
-  notice.kind === 'unavailable'
-    ? `${notice.name} n’est pas disponible pour le moment. Réessaie plus tard !`
-    : 'Ce duel n’a pas pu démarrer. Tu peux en proposer un autre !';
+export const noticeText = ({ name }: DuelNotice) => `${name} a quitté le salon. Tu peux relancer une partie !`;
 
 /** Ce que vient de faire le dernier tir. */
 export function shotText({ lastShot, opponent }: DuelView): string | null {

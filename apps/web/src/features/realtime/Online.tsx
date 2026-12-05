@@ -31,7 +31,7 @@ export function Online({ profile }: { readonly profile: Profile }) {
         <Questy mood={others.length ? 'wow' : 'happy'} size={80} />
         <SpeechBubble>
           {others.length
-            ? 'Envoie un message ou invite tes amis dans les Duels !'
+            ? 'Envoie un message ou retrouve tes amis dans les Duels !'
             : 'Personne d’autre pour l’instant. Ouvre l’appli sur une autre tablette !'}
         </SpeechBubble>
       </div>
@@ -57,8 +57,8 @@ export function Online({ profile }: { readonly profile: Profile }) {
               size="sm"
               variant="danger"
               disabled={p.busy}
-              onClick={() => void navigate(`/arene?invite=${p.id}`)}
-              aria-label={`Inviter ${p.name} dans les Duels`}
+              onClick={() => void navigate('/arene')}
+              aria-label={`Duels avec ${p.name}`}
             >
               ⚔️ Duels
             </GameButton>

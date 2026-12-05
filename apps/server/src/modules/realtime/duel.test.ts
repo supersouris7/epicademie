@@ -2,18 +2,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { chaptersOf, getChapterOfSkill, isFreeChapter, maxLevelOf } from '@epicademie/content';
 import { DEFI_MIN_MEDALS, medal } from '@epicademie/engine';
 import {
-  DUEL_INVITE_COOLDOWN_MS,
-  DUEL_INVITE_TTL_MS,
+  DUEL_CHAT_GAP_MS,
+  DUEL_CHAT_MAX,
+  DUEL_CHAT_MESSAGES,
+  DUEL_CHAT_WINDOW_MS,
   DUEL_LIVES,
   DUEL_LOCKED_MESSAGE,
   DUEL_MISS_PAUSE_MS,
+  DUEL_OPEN_COOLDOWN_MS,
+  DUEL_OPEN_TTL_MS,
   DUEL_QUESTION_SECONDS,
   DUEL_REMATCH_TTL_MS,
   DUEL_ROUND_BREAK_SECONDS,
   DUEL_ROUND_SECONDS,
+  DUEL_SALON_TTL_MS,
+  DuelChatSchema,
   MATCH_GRACE_MS,
-  type DuelInvite,
+  type DuelChat,
   type DuelLocked,
+  type DuelOpenGame,
   type DuelView,
   type Grade,
   type Profile,
@@ -54,7 +61,7 @@ let duels: Duels;
 /** Notions médaillées (bronze) de chaque joueur, et notions désactivées par le parent. */
 let medals: Map<string, string[]>;
 let disabled: Set<string>;
-/** Meilleure série d'une notion, quand elle n'est pas bronze. */
+/** Meilleure série d'une notion de chaque joueur (clé `joueur/notion`), quand elle n'est pas bronze. */
 let bests: Map<string, number>;
 const BRONZE = 3;
 const SILVER = BRONZE + 1;
@@ -64,7 +71,6 @@ const freeOf = (subject: Parameters<typeof chaptersOf>[0]) =>
   chaptersOf(subject)
     .filter((c) => isFreeChapter(c.id))
     .flatMap((c) => c.skills.map((s) => s.id));
-const skillsOf = (grade: Grade) => chaptersOf('maths', grade).flatMap((c) => c.skills.map((s) => s.id));
 const freeMaths = chaptersOf('maths')
   .filter((c) => isFreeChapter(c.id))
   .flatMap((c) => c.skills.map((s) => s.id));
@@ -72,17 +78,11 @@ const premiumSkill =
   chaptersOf('maths')
     .filter((c) => !isFreeChapter(c.id))
     .flatMap((c) => c.skills.map((s) => s.id))[0] ?? '';
-/** Léa mêle deux classes ; Tom n'a que des chapitres gratuits. */
-const startingMedals = () =>
-  new Map([
-    [lea.id, [...skillsOf('cm1').slice(0, 3), ...skillsOf('6e').slice(0, 3)]],
-    [tom.id, freeMaths.slice(0, DEFI_MIN_MEDALS)],
-    [zoe.id, freeMaths.slice(0, DEFI_MIN_MEDALS)],
-    [ines.id, freeMaths.slice(0, DEFI_MIN_MEDALS)],
-  ]);
+/** Chacun a les mêmes cinq notions gratuites, jouables par toutes les familles. */
+const startingMedals = () => new Map(people.map((p) => [p.id, freeMaths.slice(0, DEFI_MIN_MEDALS)]));
 const medalsOf = vi.fn((id: string) =>
   Promise.resolve({
-    progress: (medals.get(id) ?? []).map((skillId) => ({ skillId, best: bests.get(skillId) ?? BRONZE })),
+    progress: (medals.get(id) ?? []).map((skillId) => ({ skillId, best: bests.get(`${id}/${skillId}`) ?? BRONZE })),
     disabled: new Set(disabled),
   }),
 );
@@ -96,6 +96,7 @@ const presence = {
   isOnline: (id: string) => online.has(id),
   profile: (id: string) => (online.has(id) ? people.find((p) => p.id === id) : undefined),
   familyOf: (id: string) => `famille-${id}`,
+  allIds: () => [...online],
   linked: (a: string, b: string) =>
     online.has(a) && online.has(b) && ![a, b].includes(zoe.id) && !unlinked.has(a) && !unlinked.has(b),
   reaches: (me: string, other: string) => ![me, other].includes(zoe.id) && !unlinked.has(me) && !unlinked.has(other),
@@ -137,14 +138,23 @@ const view = (p: Profile) => {
   if (!v) throw new Error('aucune vue');
   return v;
 };
-const invitation = (p: Profile) => all<DuelInvite>(p, 'duel:invite').at(-1);
+const games = (p: Profile) => all<DuelOpenGame[]>(p, 'duel:games').at(-1) ?? [];
 const closed = (p: Profile) => all<string>(p, 'duel:closed');
 const refusals = (p: Profile) => all<DuelLocked>(p, 'duel:locked');
+const chats = (p: Profile) => all<DuelChat>(p, 'duel:chat');
 const wait = (seconds: number) => vi.advanceTimersByTimeAsync(seconds * 1000);
+const cooldown = () => vi.advanceTimersByTimeAsync(DUEL_OPEN_COOLDOWN_MS);
 
+/** Léa ouvre une partie ; Tom la rejoint (salon). */
+async function openAndJoin(a = lea, b = tom, subjects: Parameters<Duels['create']>[1]['subjects'] = ['maths']) {
+  await duels.create(a, { subjects });
+  await duels.join(b.id, { duelId: games(b)[0]?.id ?? '', subjects });
+}
+/** Les deux se déclarent prêts : la partie démarre. */
 async function startDuel(a = lea, b = tom) {
-  await duels.challenge(a, { to: b.id, subjects: ['maths'] });
-  await duels.respond(b.id, { duelId: invitation(b)?.duelId ?? '', accept: true, subjects: ['maths'] });
+  await openAndJoin(a, b);
+  await duels.ready(a.id, { ready: true });
+  await duels.ready(b.id, { ready: true });
 }
 const question = (p: Profile) => {
   const q = view(p).question;
@@ -153,102 +163,245 @@ const question = (p: Profile) => {
 };
 const good = (p: Profile) => duels.answer(p.id, { seq: question(p).seq, response: rightResponse(question(p)) });
 const bad = (p: Profile) => duels.answer(p.id, { seq: question(p).seq, response: { kind: 'unknown' } });
-/** Réponse manquée, puis la question suivante. */
-const miss = async (p: Profile) => {
-  bad(p);
+/** Les deux ratent : tir dévié de chacun, puis la question suivante après la pause. */
+const missBoth = async () => {
+  bad(lea);
+  bad(tom);
   await vi.advanceTimersByTimeAsync(DUEL_MISS_PAUSE_MS);
 };
-const cooldown = () => vi.advanceTimersByTimeAsync(DUEL_INVITE_COOLDOWN_MS);
 /** Le joueur gagne la manche en cours (un bouclier adverse peut coûter un tir de plus). */
 const sweep = (p: Profile) => {
   while (view(p).phase === 'playing') good(p);
 };
 
-describe('duel : invitation', () => {
-  it('défi vers un joueur non lié, hors ligne, occupé ou soi-même : sans effet', async () => {
-    await duels.challenge(lea, { to: zoe.id, subjects: ['maths'] });
-    await duels.challenge(lea, { to: lea.id, subjects: ['maths'] });
-    elsewhere.add(tom.id);
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
+describe('duel : parties ouvertes', () => {
+  it('visible des joueurs liés seulement, sans matière ; la sienne est marquée', async () => {
+    await duels.create(lea, { subjects: ['maths'] });
+    expect(games(tom)).toEqual([
+      { id: games(lea)[0]?.id, host: { id: lea.id, name: 'Léa', hero: 'alex' }, mine: false },
+    ]);
+    expect(games(lea)[0]).toMatchObject({ mine: true });
+    expect(games(ines)).toHaveLength(1);
+    // Zoé n'est liée à personne : rien.
+    expect(all(zoe, 'duel:games')).toEqual([]);
+    expect(JSON.stringify(inbox.get(tom.id))).not.toContain('maths');
+    expect(duels.count()).toBe(0);
+    expect(duels.isBusy(lea.id)).toBe(false);
+  });
+
+  it('joueur hors ligne, pris ailleurs, ou aucune matière ouverte : rien n’est ouvert', async () => {
+    elsewhere.add(lea.id);
+    await duels.create(lea, { subjects: ['maths'] });
     elsewhere.clear();
-    online.delete(tom.id);
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
-    online.add(tom.id);
+    await cooldown();
     // Matière pas encore ouverte.
-    await duels.challenge(lea, { to: tom.id, subjects: ['francais'] });
-    expect(duels.count()).toBe(0);
-    expect([...inbox.values()].flat()).toEqual([]);
-  });
-
-  it('invitation, salon, refus ; seul l’invité peut répondre', async () => {
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
-    const inv = invitation(tom);
-    expect(inv).toMatchObject({ from: { name: 'Léa' } });
-    // L'invité ne reçoit jamais les matières de celui qui le défie.
-    expect(inv).not.toHaveProperty('subjects');
-    expect(view(lea)).toMatchObject({ phase: 'lobby', question: null, deadline: null });
-    expect(all(tom, 'duel')).toEqual([]);
-    // Défi répété : aucune nouvelle sollicitation.
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
-    expect(all(tom, 'duel:invite')).toHaveLength(1);
-    await duels.respond(lea.id, { duelId: inv?.duelId ?? '', accept: true, subjects: ['maths'] });
-    await duels.respond(ines.id, { duelId: inv?.duelId ?? '', accept: true, subjects: ['maths'] });
-    expect(view(lea).phase).toBe('lobby');
-    await duels.respond(tom.id, { duelId: inv?.duelId ?? '', accept: false, subjects: ['maths'] });
-    expect(closed(lea)).toEqual([inv?.duelId]);
-    expect(duels.count()).toBe(0);
-  });
-
-  it('invitation sans réponse, annulée, ou remplacée : effacée', async () => {
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
-    await vi.advanceTimersByTimeAsync(DUEL_INVITE_TTL_MS);
-    expect(closed(tom)).toHaveLength(1);
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
+    await duels.create(lea, { subjects: ['francais'] });
+    await duels.create(lea, { subjects: [] });
+    // Moins de 5 médailles : pas débloqué.
+    medals.set(lea.id, freeMaths.slice(0, DEFI_MIN_MEDALS - 1));
     await cooldown();
-    await duels.challenge(lea, { to: ines.id, subjects: ['maths'] });
-    expect(closed(tom)).toHaveLength(2);
+    await duels.create(lea, { subjects: ['maths'] });
+    expect(games(tom)).toEqual([]);
+    expect(refusals(lea)).toEqual([]);
+  });
+
+  it('expire après le délai, ou annulée par son auteur ; coupure de l’auteur : retirée aussitôt', async () => {
+    await duels.create(lea, { subjects: ['maths'] });
+    await vi.advanceTimersByTimeAsync(DUEL_OPEN_TTL_MS);
+    expect(games(tom)).toEqual([]);
+    await duels.create(lea, { subjects: ['maths'] });
+    expect(games(tom)).toHaveLength(1);
     duels.leave(lea.id);
-    expect(closed(ines)).toHaveLength(1);
-    expect(duels.count()).toBe(0);
+    expect(games(tom)).toEqual([]);
+    expect(games(lea)).toEqual([]);
+    await cooldown();
+    await duels.create(lea, { subjects: ['maths'] });
+    online.delete(lea.id);
+    duels.disconnected(lea.id);
+    expect(games(tom)).toEqual([]);
   });
 
-  it('deux invitations rapprochées : la seconde est ignorée, même en changeant de matière ou de joueur', async () => {
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
-    const first = view(lea).id;
+  it('une nouvelle partie remplace la précédente ; deux ouvertures rapprochées : la seconde est ignorée', async () => {
+    await duels.create(lea, { subjects: ['maths'] });
+    const first = games(tom)[0]?.id;
+    await duels.create(lea, { subjects: ['maths', 'sciences'] });
+    expect(games(tom)[0]?.id).toBe(first);
+    await cooldown();
+    // Mêmes matières (jouables) : rien ne change.
+    await duels.create(lea, { subjects: ['maths'] });
+    expect(games(tom)[0]?.id).toBe(first);
+    medals.set(lea.id, [...freeMaths.slice(0, DEFI_MIN_MEDALS), ...freeOf('sciences').slice(0, DEFI_MIN_MEDALS)]);
+    await cooldown();
+    await duels.create(lea, { subjects: ['maths', 'sciences'] });
+    expect(games(tom)).toHaveLength(1);
+    expect(games(tom)[0]?.id).not.toBe(first);
+  });
+
+  it('départ ou coupure pendant la vérification : aucune partie ouverte', async () => {
+    const left = duels.create(lea, { subjects: ['maths'] });
     duels.leave(lea.id);
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
-    expect(duels.count()).toBe(0);
+    await left;
     await cooldown();
-    await duels.challenge(lea, { to: ines.id, subjects: ['maths'] });
-    const second = view(lea).id;
-    expect(second).not.toBe(first);
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
-    expect(view(lea).id).toBe(second);
-    expect(all(tom, 'duel:invite')).toHaveLength(1);
-    await cooldown();
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
-    expect(all(tom, 'duel:invite')).toHaveLength(2);
+    const cut = duels.create(lea, { subjects: ['maths'] });
+    duels.disconnected(lea.id);
+    await cut;
+    expect(games(tom)).toEqual([]);
   });
 
-  it('accepter annule les autres invitations des deux joueurs, qui deviennent occupés', async () => {
-    await duels.challenge(ines, { to: tom.id, subjects: ['maths'] });
-    await startDuel();
-    expect(closed(ines)).toHaveLength(1);
-    expect(duels.count()).toBe(1);
+  it('liaison retirée ou joueur pris par un autre mode : la partie disparaît de la liste', async () => {
+    await duels.create(lea, { subjects: ['maths'] });
+    unlinked.add(lea.id);
+    duels.prune();
+    expect(games(tom)).toEqual([]);
+    unlinked.clear();
+    duels.prune();
+    expect(games(tom)).toHaveLength(1);
+    elsewhere.add(lea.id);
+    duels.prune();
+    expect(games(tom)).toEqual([]);
+  });
+
+  it('la liste est renvoyée en entier à la reconnexion', async () => {
+    await duels.create(lea, { subjects: ['maths'] });
+    inbox.set(tom.id, []);
+    duels.reconnected(tom.id);
+    expect(games(tom)).toHaveLength(1);
+  });
+});
+
+describe('duel : rejoindre et salon', () => {
+  it('rejoindre ouvre le salon aux deux : la liste se vide, les deux sont occupés', async () => {
+    await openAndJoin();
+    expect(view(lea)).toMatchObject({
+      phase: 'lobby',
+      subjects: [],
+      question: null,
+      deadline: null,
+      ready: { you: false, opponent: false },
+      opponent: { name: 'Tom' },
+    });
+    expect(view(tom)).toMatchObject({
+      phase: 'lobby',
+      opponent: { name: 'Léa' },
+      ready: { you: false, opponent: false },
+    });
+    expect(games(ines)).toEqual([]);
+    expect(games(lea)).toEqual([]);
     expect(onStart).toHaveBeenCalledWith([lea.id, tom.id]);
     expect([lea, tom, ines].map((p) => duels.isBusy(p.id))).toEqual([true, true, false]);
-    await duels.challenge(ines, { to: tom.id, subjects: ['maths'] });
     expect(duels.count()).toBe(1);
   });
 
-  it('joueur pris par un autre mode, ou liaison retirée : le duel est effacé', async () => {
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
+  it('sa propre partie, un joueur non lié, hors ligne ou occupé : rien', async () => {
+    await duels.create(lea, { subjects: ['maths'] });
+    const duelId = games(lea)[0]?.id ?? '';
+    await duels.join(lea.id, { duelId, subjects: ['maths'] });
+    await duels.join(zoe.id, { duelId, subjects: ['maths'] });
+    await duels.join(tom.id, { duelId: '00000000-0000-4000-8000-0000000000ff', subjects: ['maths'] });
+    elsewhere.add(tom.id);
+    await duels.join(tom.id, { duelId, subjects: ['maths'] });
+    elsewhere.clear();
+    online.delete(tom.id);
+    await duels.join(tom.id, { duelId, subjects: ['maths'] });
+    expect(duels.count()).toBe(0);
+    expect(games(ines)).toHaveLength(1);
+  });
+
+  it('deux joueurs qui rejoignent en même temps : un seul salon', async () => {
+    await duels.create(lea, { subjects: ['maths'] });
+    const duelId = games(lea)[0]?.id ?? '';
+    await Promise.all([
+      duels.join(tom.id, { duelId, subjects: ['maths'] }),
+      duels.join(ines.id, { duelId, subjects: ['maths'] }),
+    ]);
+    expect(duels.count()).toBe(1);
+    expect(view(lea).opponent.name).toBe('Tom');
+    expect(all(ines, 'duel')).toEqual([]);
+  });
+
+  it('aucune matière commune : refus neutre au seul joueur qui rejoint, la partie reste ouverte', async () => {
+    medals.set(tom.id, []);
+    await duels.create(lea, { subjects: ['maths'] });
+    await duels.join(tom.id, { duelId: games(tom)[0]?.id ?? '', subjects: ['maths'] });
+    expect(refusals(tom)).toEqual([{ to: lea.id, message: DUEL_LOCKED_MESSAGE }]);
+    expect(refusals(lea)).toEqual([]);
+    expect(DUEL_LOCKED_MESSAGE).not.toMatch(/Tom|Léa|médaille|maths/);
+    expect(duels.count()).toBe(0);
+    expect(games(lea)).toHaveLength(1);
+    // Aucune case cochée : même refus.
+    medals.set(tom.id, freeMaths.slice(0, DEFI_MIN_MEDALS));
+    await duels.join(tom.id, { duelId: games(tom)[0]?.id ?? '', subjects: [] });
+    expect(refusals(tom)).toHaveLength(2);
+  });
+
+  it('prêt : la partie démarre quand les deux le sont, pas avant ; on peut se raviser', async () => {
+    await openAndJoin();
+    await duels.ready(lea.id, { ready: true });
+    expect(view(tom)).toMatchObject({ phase: 'lobby', ready: { you: false, opponent: true } });
+    await duels.ready(lea.id, { ready: false });
+    expect(view(tom).ready).toEqual({ you: false, opponent: false });
+    await duels.ready(lea.id, { ready: true });
+    await duels.ready(tom.id, { ready: true });
+    expect(view(lea)).toMatchObject({ phase: 'playing', round: 1, ready: null, subjects: ['maths'] });
+    expect(question(lea)).toEqual(question(tom));
+    // Un joueur étranger au salon ne peut rien changer.
+    await duels.ready(ines.id, { ready: true });
+    expect(duels.count()).toBe(1);
+  });
+
+  it('salon laissé sans suite : fermé après le délai', async () => {
+    await openAndJoin();
+    await duels.ready(lea.id, { ready: true });
+    await vi.advanceTimersByTimeAsync(DUEL_SALON_TTL_MS);
+    expect(duels.count()).toBe(0);
+    expect([closed(lea), closed(tom)].map((c) => c.length)).toEqual([1, 1]);
+    expect(duels.isBusy(lea.id)).toBe(false);
+  });
+
+  it('celui qui a rejoint quitte : l’hôte retrouve sa partie ouverte ; l’hôte annule : tout est fermé', async () => {
+    await openAndJoin();
+    const id = view(lea).id;
+    duels.leave(tom.id);
+    expect(closed(lea)).toEqual([id]);
+    expect(games(lea)).toHaveLength(1);
+    expect(games(lea)[0]).toMatchObject({ mine: true });
+    expect(games(ines)).toHaveLength(1);
+    expect(duels.count()).toBe(0);
+    expect(duels.isBusy(tom.id)).toBe(false);
+    // Un autre joueur peut rejoindre, puis l'hôte annule.
+    await duels.join(ines.id, { duelId: games(ines)[0]?.id ?? '', subjects: ['maths'] });
+    const second = view(lea).id;
+    duels.leave(lea.id);
+    expect(closed(ines)).toEqual([second]);
+    expect(games(ines)).toEqual([]);
+    expect(duels.count()).toBe(0);
+  });
+
+  it('coupure au salon : place gardée 30 s, puis départ ; retrouvé à la reconnexion', async () => {
+    await openAndJoin();
+    online.delete(tom.id);
+    duels.disconnected(tom.id);
+    expect(view(lea).opponent.away).toBe(true);
+    await vi.advanceTimersByTimeAsync(MATCH_GRACE_MS - 1000);
+    online.add(tom.id);
+    duels.reconnected(tom.id);
+    expect(view(tom)).toMatchObject({ phase: 'lobby', you: { away: false } });
+    expect(view(lea).opponent.away).toBe(false);
+    online.delete(tom.id);
+    duels.disconnected(tom.id);
+    await vi.advanceTimersByTimeAsync(MATCH_GRACE_MS);
+    expect(duels.count()).toBe(0);
+    expect(games(lea)).toHaveLength(1);
+  });
+
+  it('joueur pris par un autre mode, ou liaison retirée : le salon est effacé', async () => {
+    await openAndJoin();
     elsewhere.add(tom.id);
     duels.prune();
     expect(duels.count()).toBe(0);
     elsewhere.clear();
     await cooldown();
-    await startDuel();
+    await openAndJoin();
     unlinked.add(tom.id);
     duels.prune();
     expect(duels.count()).toBe(0);
@@ -256,86 +409,88 @@ describe('duel : invitation', () => {
   });
 
   it('départ pendant la préparation des questions : aucune partie', async () => {
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
-    const pending = duels.respond(tom.id, { duelId: invitation(tom)?.duelId ?? '', accept: true, subjects: ['maths'] });
+    await openAndJoin();
+    await duels.ready(lea.id, { ready: true });
+    const pending = duels.ready(tom.id, { ready: true });
     duels.leave(lea.id);
     await pending;
     expect(duels.count()).toBe(0);
-    expect(all(tom, 'duel')).toEqual([]);
+    expect(view(tom).phase).toBe('lobby');
   });
 
   it('préparation en échec : duel effacé, erreur remontée', async () => {
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
+    await openAndJoin();
+    await duels.ready(lea.id, { ready: true });
     medalsOf.mockRejectedValueOnce(new Error('base indisponible'));
-    await expect(duels.respond(tom.id, { duelId: view(lea).id, accept: true, subjects: ['maths'] })).rejects.toThrow(
-      'base indisponible',
-    );
+    await expect(duels.ready(tom.id, { ready: true })).rejects.toThrow('base indisponible');
+    expect(duels.count()).toBe(0);
+  });
+
+  it('matière plus débloquée au moment de partir : refus aux deux, aucune partie', async () => {
+    await openAndJoin();
+    const id = view(lea).id;
+    medals.set(tom.id, freeMaths.slice(0, DEFI_MIN_MEDALS - 2));
+    await duels.ready(lea.id, { ready: true });
+    await duels.ready(tom.id, { ready: true });
+    expect(refusals(tom)).toEqual([{ to: lea.id, message: DUEL_LOCKED_MESSAGE }]);
+    expect(refusals(lea)).toEqual([{ to: tom.id, message: DUEL_LOCKED_MESSAGE }]);
+    expect([closed(lea), closed(tom)]).toEqual([[id], [id]]);
     expect(duels.count()).toBe(0);
   });
 });
 
-describe('duel : matières communes', () => {
-  const challenge = () => duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
-
-  it('4 médailles : défi refusé « pas encore », l’autre n’est pas sollicité ; 5 en bronze : accepté', async () => {
-    expect(medal({ best: BRONZE })).toBe('bronze');
-    medals.set(lea.id, skillsOf('cm1').slice(0, DEFI_MIN_MEDALS - 1));
-    await challenge();
-    expect(refusals(lea)).toEqual([{ to: tom.id, message: DUEL_LOCKED_MESSAGE }]);
-    expect(inbox.get(tom.id)).toEqual([]);
-    expect(duels.count()).toBe(0);
-    await cooldown();
-    medals.set(lea.id, skillsOf('cm1').slice(0, DEFI_MIN_MEDALS));
-    await challenge();
-    expect(invitation(tom)).toBeDefined();
+describe('duel : discussion du salon (messages prédéfinis)', () => {
+  it('le message est transmis aux deux, envoyeur compris, puis oublié', async () => {
+    await openAndJoin();
+    duels.chat(lea.id, { message: 'salut' });
+    expect(chats(lea)).toEqual([{ duelId: view(lea).id, from: 'you', message: 'salut' }]);
+    expect(chats(tom)).toEqual([{ duelId: view(lea).id, from: 'opponent', message: 'salut' }]);
+    // Rien n'est gardé dans la vue ni rejoué à la reconnexion.
+    expect(JSON.stringify(view(tom))).not.toContain('salut');
+    inbox.set(tom.id, []);
+    duels.reconnected(tom.id);
+    expect(chats(tom)).toEqual([]);
   });
 
-  it('adversaire pas encore débloqué : même refus neutre, sans nom ni compte de médailles', async () => {
-    medals.set(tom.id, []);
-    await challenge();
-    expect(refusals(lea)).toEqual([{ to: tom.id, message: DUEL_LOCKED_MESSAGE }]);
-    expect(DUEL_LOCKED_MESSAGE).not.toMatch(/Tom|Léa|médaille/);
-    expect(inbox.get(tom.id)).toEqual([]);
-    expect(duels.count()).toBe(0);
+  it('seulement au salon : ni en liste, ni en partie, ni pour un étranger', async () => {
+    duels.chat(lea.id, { message: 'salut' });
+    await duels.create(lea, { subjects: ['maths'] });
+    duels.chat(lea.id, { message: 'salut' });
+    await duels.join(tom.id, { duelId: games(tom)[0]?.id ?? '', subjects: ['maths'] });
+    duels.chat(ines.id, { message: 'salut' });
+    await duels.ready(lea.id, { ready: true });
+    await duels.ready(tom.id, { ready: true });
+    duels.chat(lea.id, { message: 'fire' });
+    expect([lea, tom, ines].flatMap(chats)).toEqual([]);
   });
 
-  it.each([
-    ['une notion désactivée par le parent', () => disabled.add(freeMaths[0] ?? '')],
-    [
-      'une notion d’un chapitre que la famille ne peut pas jouer',
-      () => medals.set(tom.id, [...freeMaths.slice(0, DEFI_MIN_MEDALS - 1), premiumSkill]),
-    ],
-  ])('%s ne compte pas', async (_label, setup) => {
-    setup();
-    // Léa joue d'autres notions : seule la réserve de Tom est touchée.
-    medals.set(lea.id, skillsOf('4e').slice(0, DEFI_MIN_MEDALS));
-    await challenge();
-    expect(refusals(lea)).toEqual([{ to: tom.id, message: DUEL_LOCKED_MESSAGE }]);
-    expect(duels.count()).toBe(0);
+  it('débit limité : délai minimal entre deux messages, et plafond par fenêtre', async () => {
+    await openAndJoin();
+    duels.chat(lea.id, { message: 'salut' });
+    duels.chat(lea.id, { message: 'wave' });
+    expect(chats(tom)).toHaveLength(1);
+    for (let i = 0; i < DUEL_CHAT_MAX + 3; i++) {
+      await vi.advanceTimersByTimeAsync(DUEL_CHAT_GAP_MS);
+      duels.chat(lea.id, { message: 'fire' });
+    }
+    expect(chats(tom)).toHaveLength(DUEL_CHAT_MAX);
+    // La fenêtre passée, il peut de nouveau écrire ; l'autre joueur n'était pas limité.
+    await vi.advanceTimersByTimeAsync(DUEL_CHAT_WINDOW_MS);
+    duels.chat(lea.id, { message: 'pret' });
+    expect(chats(tom)).toHaveLength(DUEL_CHAT_MAX + 1);
+    duels.chat(tom.id, { message: 'chance' });
+    expect(chats(lea).at(-1)).toMatchObject({ from: 'opponent', message: 'chance' });
   });
 
-  it('matière plus débloquée au moment d’accepter : refus aux deux, aucune partie', async () => {
-    await challenge();
-    const id = view(lea).id;
-    medals.set(tom.id, freeMaths.slice(0, DEFI_MIN_MEDALS - 2));
-    await duels.respond(tom.id, { duelId: id, accept: true, subjects: ['maths'] });
-    expect(refusals(tom)).toEqual([{ to: lea.id, message: DUEL_LOCKED_MESSAGE }]);
-    expect(refusals(lea)).toEqual([{ to: tom.id, message: DUEL_LOCKED_MESSAGE }]);
-    expect([closed(lea), closed(tom)]).toEqual([[id], [id]]);
-    expect(all(tom, 'duel')).toEqual([]);
-    expect(duels.count()).toBe(0);
-  });
-
-  it('départ ou coupure pendant la vérification : aucune invitation', async () => {
-    const left = challenge();
-    duels.leave(lea.id);
-    await left;
-    await cooldown();
-    const cut = challenge();
-    duels.disconnected(lea.id);
-    await cut;
-    expect(inbox.get(tom.id)).toEqual([]);
-    expect(duels.count()).toBe(0);
+  it('liste fermée : tout identifiant inconnu ou texte libre est refusé par le contrat', () => {
+    for (const { id } of DUEL_CHAT_MESSAGES) expect(DuelChatSchema.safeParse({ message: id }).success).toBe(true);
+    for (const bad of ['', 'Salut !', 'bonjour tout le monde', '<b>x</b>', 'wave ', 'constructor', 42, null]) {
+      expect(DuelChatSchema.safeParse({ message: bad }).success).toBe(false);
+    }
+    expect(DuelChatSchema.safeParse({ message: 'salut', text: 'libre' }).data).toEqual({ message: 'salut' });
+    expect(DUEL_CHAT_MESSAGES.map((m) => m.text)).toEqual(
+      expect.arrayContaining(['Salut !', 'Bonne chance !', 'Prêt ?', 'Bien joué !', '👋', '😄', '🔥', '💪', '👍']),
+    );
   });
 });
 
@@ -351,81 +506,57 @@ describe('duel : matières communes aux deux joueurs', () => {
   });
 
   it('le duel porte sur l’intersection des matières cochées et débloquées des deux', async () => {
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths', 'sciences'] });
-    await duels.respond(tom.id, {
-      duelId: invitation(tom)?.duelId ?? '',
-      accept: true,
-      subjects: ['maths', 'anglais'],
-    });
+    await duels.create(lea, { subjects: ['maths', 'sciences'] });
+    await duels.join(tom.id, { duelId: games(tom)[0]?.id ?? '', subjects: ['maths', 'anglais'] });
+    await duels.ready(lea.id, { ready: true });
+    await duels.ready(tom.id, { ready: true });
     expect(subjectsOf(lea)).toEqual(['maths']);
     expect(subjectsOf(tom)).toEqual(['maths']);
     for (let i = 0; i < 10; i++) {
       expect(freeMaths).toContain(question(lea).skillId);
-      expect(freeMaths).toContain(question(tom).skillId);
-      await miss(lea);
-      await miss(tom);
+      await missBoth();
     }
   });
 
-  it('plusieurs matières communes : les questions viennent de la réunion de leurs réserves', async () => {
+  it('plusieurs matières communes : les questions viennent des deux matières', async () => {
     medals.set(tom.id, [...freeMaths.slice(0, DEFI_MIN_MEDALS), ...sciences]);
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths', 'sciences'] });
-    await duels.respond(tom.id, {
-      duelId: invitation(tom)?.duelId ?? '',
-      accept: true,
-      subjects: ['sciences', 'maths'],
-    });
+    await duels.create(lea, { subjects: ['maths', 'sciences'] });
+    await duels.join(tom.id, { duelId: games(tom)[0]?.id ?? '', subjects: ['sciences', 'maths'] });
+    await duels.ready(lea.id, { ready: true });
+    await duels.ready(tom.id, { ready: true });
     expect([...subjectsOf(tom)].sort()).toEqual(['maths', 'sciences']);
     const seen = new Set<string>();
     for (let i = 0; i < 40 && view(lea).phase === 'playing'; i++) {
       seen.add(getChapterOfSkill(question(lea).skillId)?.subject ?? '');
-      await miss(lea);
-      await miss(tom);
+      await missBoth();
     }
     expect([...seen].sort()).toEqual(['maths', 'sciences']);
   });
 
   it('une matière cochée mais pas débloquée n’entre pas dans le duel', async () => {
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths', 'histoire'] });
+    await duels.create(lea, { subjects: ['maths', 'histoire'] });
+    await duels.join(tom.id, { duelId: games(tom)[0]?.id ?? '', subjects: ['maths', 'histoire'] });
+    await duels.ready(lea.id, { ready: true });
+    await duels.ready(tom.id, { ready: true });
     expect(view(lea).subjects).toEqual(['maths']);
   });
 
-  it('aucune matière commune au défi : refus neutre au seul joueur qui défie', async () => {
+  it('aucune matière commune : refus neutre à celui qui rejoint', async () => {
     // Léa ne propose que les sciences, Tom n'y a rien débloqué.
-    await duels.challenge(lea, { to: tom.id, subjects: ['sciences'] });
-    expect(refusals(lea)).toEqual([{ to: tom.id, message: DUEL_LOCKED_MESSAGE }]);
-    expect(inbox.get(tom.id)).toEqual([]);
+    await duels.create(lea, { subjects: ['sciences'] });
+    await duels.join(tom.id, { duelId: games(tom)[0]?.id ?? '', subjects: ['maths', 'anglais'] });
+    expect(refusals(tom)).toEqual([{ to: lea.id, message: DUEL_LOCKED_MESSAGE }]);
+    expect(refusals(lea)).toEqual([]);
     expect(duels.count()).toBe(0);
     expect(DUEL_LOCKED_MESSAGE).not.toMatch(/sciences|maths|anglais/i);
   });
 
-  it('aucune matière commune à l’acceptation : refus neutre aux deux, aucune partie', async () => {
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths', 'sciences'] });
-    const id = view(lea).id;
-    // Tom n'a coché que l'anglais, que Léa n'a pas débloqué.
-    await duels.respond(tom.id, { duelId: id, accept: true, subjects: ['anglais'] });
-    expect(refusals(lea)).toEqual([{ to: tom.id, message: DUEL_LOCKED_MESSAGE }]);
-    expect(refusals(tom)).toEqual([{ to: lea.id, message: DUEL_LOCKED_MESSAGE }]);
-    expect(all(tom, 'duel')).toEqual([]);
-    expect(duels.count()).toBe(0);
-  });
-
-  it('aucune case cochée par l’invité : refus neutre aux deux', async () => {
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
-    await duels.respond(tom.id, { duelId: invitation(tom)?.duelId ?? '', accept: true, subjects: [] });
-    expect(refusals(lea)).toHaveLength(1);
-    expect(refusals(tom)).toHaveLength(1);
-    expect(duels.count()).toBe(0);
-  });
-
   it('un joueur n’apprend jamais les matières de l’autre', async () => {
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths', 'sciences'] });
-    await duels.respond(tom.id, {
-      duelId: invitation(tom)?.duelId ?? '',
-      accept: true,
-      subjects: ['maths', 'anglais'],
-    });
-    await miss(lea);
+    await duels.create(lea, { subjects: ['maths', 'sciences'] });
+    await duels.join(tom.id, { duelId: games(tom)[0]?.id ?? '', subjects: ['maths', 'anglais'] });
+    await duels.ready(lea.id, { ready: true });
+    await duels.ready(tom.id, { ready: true });
+    await missBoth();
     sweep(lea);
     // Seules les matières communes circulent : ni les sciences de Léa chez Tom, ni l'anglais de Tom chez Léa.
     expect(JSON.stringify(inbox.get(tom.id))).not.toContain('sciences');
@@ -434,8 +565,10 @@ describe('duel : matières communes aux deux joueurs', () => {
 
   it('la revanche garde le même adversaire et les mêmes matières communes', async () => {
     medals.set(tom.id, [...freeMaths.slice(0, DEFI_MIN_MEDALS), ...sciences]);
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths', 'sciences'] });
-    await duels.respond(tom.id, { duelId: invitation(tom)?.duelId ?? '', accept: true, subjects: ['maths'] });
+    await duels.create(lea, { subjects: ['maths', 'sciences'] });
+    await duels.join(tom.id, { duelId: games(tom)[0]?.id ?? '', subjects: ['maths'] });
+    await duels.ready(lea.id, { ready: true });
+    await duels.ready(tom.id, { ready: true });
     sweep(lea);
     await wait(DUEL_ROUND_BREAK_SECONDS);
     sweep(lea);
@@ -446,23 +579,24 @@ describe('duel : matières communes aux deux joueurs', () => {
   });
 });
 
-describe('duel : niveau des questions selon la médaille', () => {
-  /** Niveau des questions après l'échauffement, pour une médaille donnée de Léa (Tom reste bronze). */
-  const levelsFor = async (best: number) => {
-    const skills = medals.get(lea.id) ?? [];
-    for (const id of skills) bests.set(id, best);
+describe('duel : notions et niveau de la question commune', () => {
+  const mine = () => freeMaths.slice(0, DEFI_MIN_MEDALS);
+  const setBest = (p: Profile, best: number, skills = mine()) => {
+    for (const id of skills) bests.set(`${p.id}/${id}`, best);
+  };
+  /** Niveaux des questions après l'échauffement. */
+  const levelsAfterWarmup = async () => {
     await startDuel();
-    // Échauffement : les premières questions restent au niveau 1, quelle que soit la médaille.
     for (let i = 0; i < 4; i++) {
       expect(question(lea).level).toBe(1);
-      await miss(lea);
+      await missBoth();
     }
     const levels: [string, number][] = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 12; i++) {
       levels.push([question(lea).skillId, question(lea).level]);
-      await miss(lea);
+      await missBoth();
     }
-    return { levels, tom: question(tom) };
+    return levels;
   };
 
   it.each([
@@ -470,50 +604,122 @@ describe('duel : niveau des questions selon la médaille', () => {
     ['argent', SILVER, 2],
     ['or', GOLD, 3],
     ['diamant', GOLD + 1, 3],
-  ])(
-    'médaille %s : niveau %i (borné par la notion), sans changer celui de l’adversaire',
-    async (name, best, wanted) => {
-      expect(medal({ best })).toBe(name);
-      const { levels, tom: theirs } = await levelsFor(best);
-      for (const [skillId, level] of levels) expect(level).toBe(Math.min(wanted, maxLevelOf(skillId)));
-      // Tom, bronze : niveau 1 (l'échauffement de Léa ne le concerne pas).
-      expect(theirs.level).toBe(1);
-    },
-  );
+  ])('médaille %s chez les deux : niveau %i (borné par la notion)', async (name, best, wanted) => {
+    expect(medal({ best })).toBe(name);
+    setBest(lea, best);
+    setBest(tom, best);
+    for (const [skillId, level] of await levelsAfterWarmup()) expect(level).toBe(Math.min(wanted, maxLevelOf(skillId)));
+  });
 
-  it('chaque notion suit la médaille du joueur : argent ici, or là', async () => {
-    const [silver, gold, ...others] = medals.get(lea.id) ?? [];
-    bests.set(silver ?? '', SILVER);
-    bests.set(gold ?? '', GOLD);
-    medals.set(lea.id, [silver ?? '', gold ?? '', ...others].slice(0, DEFI_MIN_MEDALS));
-    await startDuel();
-    for (let i = 0; i < 4; i++) await miss(lea);
+  it('au niveau du plus faible des deux : or chez Léa, bronze chez Tom, même question au niveau 1', async () => {
+    setBest(lea, GOLD);
+    setBest(tom, BRONZE);
+    for (const [, level] of await levelsAfterWarmup()) expect(level).toBe(1);
+    expect(question(lea)).toEqual(question(tom));
+  });
+
+  it('chaque notion suit le plus faible : argent/or d’un côté, or/or de l’autre', async () => {
+    const [a = '', b = '', ...rest] = mine();
+    setBest(lea, GOLD, [a, b]);
+    setBest(tom, SILVER, [a]);
+    setBest(tom, GOLD, [b]);
+    setBest(lea, BRONZE, rest);
+    setBest(tom, BRONZE, rest);
     const expected = new Map([
-      [silver, 2],
-      [gold, 3],
+      [a, 2],
+      [b, 3],
     ]);
-    for (let i = 0; i < 30; i++) {
-      const { skillId, level } = question(lea);
+    for (const [skillId, level] of await levelsAfterWarmup()) {
       expect(level).toBe(Math.min(expected.get(skillId) ?? 1, maxLevelOf(skillId)));
-      await miss(lea);
     }
+  });
+
+  it('une notion que l’autre n’a pas médaillée est jouée au niveau 1 ; une notion premium ou désactivée n’est jamais posée', async () => {
+    const extra = freeMaths.slice(DEFI_MIN_MEDALS);
+    expect(extra.length).toBeGreaterThan(0);
+    // Léa a plus de notions que Tom, dont une premium (la famille de Tom n'est pas abonnée) et une désactivée.
+    const banned = extra[0] ?? '';
+    medals.set(lea.id, [...mine(), ...extra, premiumSkill]);
+    setBest(lea, GOLD, [...extra, premiumSkill]);
+    disabled.add(banned);
+    await startDuel();
+    const seen = new Set<string>();
+    for (let i = 0; i < 80 && view(lea).phase === 'playing'; i++) {
+      const q = question(lea);
+      seen.add(q.skillId);
+      expect(q.skillId).not.toBe(premiumSkill);
+      expect(q.skillId).not.toBe(banned);
+      if (extra.includes(q.skillId) && i >= 4) expect(q.level).toBe(1);
+      await missBoth();
+    }
+    expect([...seen].some((id) => extra.includes(id))).toBe(true);
+    expect([...seen].some((id) => mine().includes(id))).toBe(true);
   });
 });
 
 describe('duel : partie', () => {
-  it('chacun reçoit ses notions médaillées, quelle que soit sa classe, dans les chapitres de sa famille', async () => {
-    medals.set(tom.id, [...freeMaths.slice(0, DEFI_MIN_MEDALS), premiumSkill]);
+  it('la même question, en même temps, pour les deux joueurs', async () => {
     await startDuel();
-    const seen = new Set<string | undefined>();
-    for (let i = 0; i < 40; i++) {
-      expect(medals.get(lea.id)).toContain(question(lea).skillId);
-      expect(freeMaths.slice(0, DEFI_MIN_MEDALS)).toContain(question(tom).skillId);
-      seen.add(getChapterOfSkill(question(lea).skillId)?.grade);
-      await miss(lea);
-      await miss(tom);
-      if (view(lea).phase !== 'playing') break;
+    for (let i = 0; i < 5; i++) {
+      expect(question(lea)).toEqual(question(tom));
+      expect(question(lea).seq).toBe(i + 1);
+      await missBoth();
     }
-    expect([...seen].sort()).toEqual(['6e', 'cm1']);
+  });
+
+  it('le premier à répondre juste tire ; la question change pour les deux et l’autre réponse est perdue', async () => {
+    await startDuel();
+    const first = question(lea);
+    good(tom);
+    expect(view(lea)).toMatchObject({ you: { lives: DUEL_LIVES - 1 }, lastShot: { by: 'opponent', outcome: 'hit' } });
+    expect(view(tom)).toMatchObject({ opponent: { lives: DUEL_LIVES - 1 }, lastShot: { by: 'you', outcome: 'hit' } });
+    expect(question(lea).seq).toBe(first.seq + 1);
+    expect(question(tom)).toEqual(question(lea));
+    // La réponse juste de Léa arrive trop tard (question passée) : aucun tir.
+    duels.answer(lea.id, { seq: first.seq, response: rightResponse(first) });
+    expect(view(tom).you.lives).toBe(DUEL_LIVES);
+    // Réponse illisible : redemandée.
+    duels.answer(lea.id, { seq: question(lea).seq, response: { kind: 'order', order: [99] } });
+    expect(view(lea).you.lives).toBe(DUEL_LIVES - 1);
+    expect(view(lea).answered).toBe(false);
+  });
+
+  it('mauvaise réponse : tir dévié et plus de réponse possible ; l’autre peut encore tirer', async () => {
+    await startDuel();
+    const q = question(lea);
+    bad(lea);
+    expect(view(tom)).toMatchObject({ lastShot: { by: 'opponent', outcome: 'missed' }, you: { lives: DUEL_LIVES } });
+    expect(view(lea)).toMatchObject({ answered: true, question: { seq: q.seq } });
+    expect(view(tom).answered).toBe(false);
+    // Léa ne peut plus répondre à cette question, même juste.
+    good(lea);
+    expect(view(tom).you.lives).toBe(DUEL_LIVES);
+    // Tom répond juste : touché, question suivante pour les deux.
+    good(tom);
+    expect(view(lea)).toMatchObject({ you: { lives: DUEL_LIVES - 1 }, answered: false });
+    expect(question(lea).seq).toBe(q.seq + 1);
+  });
+
+  it('les deux ratent, ou le temps s’écoule : courte pause, puis la question suivante', async () => {
+    await startDuel();
+    const first = question(lea).seq;
+    bad(lea);
+    bad(tom);
+    expect(view(lea).question).toBeNull();
+    await vi.advanceTimersByTimeAsync(DUEL_MISS_PAUSE_MS - 1);
+    expect(view(lea).question).toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(question(lea).seq).toBe(first + 1);
+    expect(question(tom).seq).toBe(first + 1);
+    // Temps écoulé : personne n'est touché.
+    await wait(DUEL_QUESTION_SECONDS);
+    expect(view(lea)).toMatchObject({ question: null, you: { lives: DUEL_LIVES }, opponent: { lives: DUEL_LIVES } });
+    await vi.advanceTimersByTimeAsync(DUEL_MISS_PAUSE_MS);
+    expect(question(lea).seq).toBe(first + 2);
+    // Un a raté, l'autre laisse filer : pause aussi.
+    bad(lea);
+    await wait(DUEL_QUESTION_SECONDS);
+    expect(view(tom).question).toBeNull();
   });
 
   it('critique : juste et rapide seulement, sans rien changer aux vies', async () => {
@@ -523,45 +729,9 @@ describe('duel : partie', () => {
     await wait(DUEL_QUESTION_SECONDS - 1);
     good(lea);
     expect(view(tom)).toMatchObject({ you: { lives: DUEL_LIVES - 2 }, lastShot: { critical: false } });
-    bad(lea);
-    expect(view(tom).lastShot).toMatchObject({ outcome: 'missed', critical: false });
   });
 
-  it('bonne réponse : tir à la réception ; mauvaise ou temps écoulé : aucune vie perdue', async () => {
-    await startDuel();
-    const first = question(lea);
-    const theirs = question(tom);
-    good(lea);
-    expect(view(tom)).toMatchObject({ you: { lives: DUEL_LIVES - 1 }, lastShot: { by: 'opponent', outcome: 'hit' } });
-    expect(view(lea).lastShot).toMatchObject({ by: 'you', outcome: 'hit' });
-    // La file de Léa avance seule ; Tom garde sa question.
-    expect(question(lea).seq).toBe(first.seq + 1);
-    expect(question(tom)).toEqual(theirs);
-    // Réponse en retard (question passée) : ignorée.
-    duels.answer(lea.id, { seq: first.seq, response: rightResponse(first) });
-    // Réponse illisible : redemandée.
-    duels.answer(lea.id, { seq: question(lea).seq, response: { kind: 'order', order: [99] } });
-    expect(view(tom).you.lives).toBe(DUEL_LIVES - 1);
-    const missed = question(tom).seq;
-    bad(tom);
-    expect(view(lea)).toMatchObject({ you: { lives: DUEL_LIVES }, lastShot: { by: 'opponent', outcome: 'missed' } });
-    // Tir dévié : la question suivante arrive après la pause, pas avant.
-    expect(view(tom).question).toBeNull();
-    await vi.advanceTimersByTimeAsync(DUEL_MISS_PAUSE_MS - 1);
-    expect(view(tom).question).toBeNull();
-    await vi.advanceTimersByTimeAsync(1);
-    expect(question(tom).seq).toBe(missed + 1);
-    const late = question(lea).seq;
-    // La question de Léa a déjà couru pendant la pause de Tom.
-    await vi.advanceTimersByTimeAsync(DUEL_QUESTION_SECONDS * 1000 - DUEL_MISS_PAUSE_MS);
-    expect(view(lea).question).toBeNull();
-    await vi.advanceTimersByTimeAsync(DUEL_MISS_PAUSE_MS);
-    expect(question(lea).seq).toBe(late + 1);
-    expect(view(lea).you.lives).toBe(DUEL_LIVES);
-    expect(view(tom).you.lives).toBe(DUEL_LIVES - 1);
-  });
-
-  it('bouclier actif : le tir suivant reçu est bloqué ; la vue ne montre que sa question', async () => {
+  it('bouclier actif : le tir suivant reçu est bloqué', async () => {
     await startDuel();
     good(tom);
     good(tom);
@@ -569,7 +739,6 @@ describe('duel : partie', () => {
     expect(view(lea).opponent.shield).toBe(true);
     good(lea);
     expect(view(tom)).toMatchObject({ you: { lives: DUEL_LIVES, shield: false }, lastShot: { outcome: 'blocked' } });
-    expect(view(lea).question).not.toEqual(view(tom).question);
     expect(view(lea).summary).toBeNull();
   });
 
@@ -679,12 +848,13 @@ describe('duel : coupures, départs et revanche', () => {
     expect(closed(tom)).toEqual([old]);
     expect(view(tom)).toMatchObject({ phase: 'playing', round: 1, you: { lives: DUEL_LIVES, roundsWon: 0 } });
     expect(view(tom).id).not.toBe(old);
+    expect(question(tom).seq).toBe(1);
     expect(duels.count()).toBe(1);
   });
 
   it('revanche : matière revérifiée', async () => {
     await finishedDuel();
-    disabled.add(freeMaths[0] ?? '');
+    medals.set(tom.id, []);
     await duels.rematch(lea.id);
     await duels.rematch(tom.id);
     expect(refusals(tom)).toMatchObject([{ message: DUEL_LOCKED_MESSAGE }]);
@@ -701,22 +871,13 @@ describe('duel : coupures, départs et revanche', () => {
     expect(duels.count()).toBe(0);
   });
 
-  it('quitter le bilan, ou défier quelqu’un d’autre : plus de revanche', async () => {
+  it('quitter le bilan, ou ouvrir une autre partie : plus de revanche', async () => {
     await finishedDuel();
-    await duels.challenge(tom, { to: ines.id, subjects: ['maths'] });
+    await duels.create(tom, { subjects: ['maths'] });
     expect(view(lea).rematch).toBeNull();
     expect(closed(tom)).toHaveLength(1);
+    expect(games(ines)).toHaveLength(1);
     duels.leave(lea.id);
-    expect(duels.count()).toBe(1);
-  });
-
-  it('invitation en attente : retrouvée à la reconnexion, effacée après 30 s d’absence', async () => {
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
-    duels.disconnected(tom.id);
-    duels.reconnected(tom.id);
-    expect(all(tom, 'duel:invite')).toHaveLength(2);
-    duels.disconnected(lea.id);
-    await vi.advanceTimersByTimeAsync(MATCH_GRACE_MS);
     expect(duels.count()).toBe(0);
   });
 
@@ -734,24 +895,24 @@ describe('duel : coupures, départs et revanche', () => {
   };
 
   it.each([
-    ['du défieur', lea],
-    ['de l’invité', tom],
+    ['de l’hôte', lea],
+    ['de celui qui a rejoint', tom],
   ])('retrait pendant une coupure %s, partie en cours : rien n’est renvoyé, duel effacé', async (_label, cut) => {
     await startDuel();
     const id = view(lea).id;
     unlinkDuringCut(cut);
-    expect(inbox.get(cut.id)).toEqual([]);
+    expect(all(cut, 'duel')).toEqual([]);
     expect(closed(cut === lea ? tom : lea)).toEqual([id]);
   });
 
   it.each([
-    ['du défieur', lea],
-    ['de l’invité', tom],
-  ])('retrait pendant une coupure %s, invitation en attente : ni vue ni invitation', async (_label, cut) => {
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
+    ['de l’hôte', lea],
+    ['de celui qui a rejoint', tom],
+  ])('retrait pendant une coupure %s, au salon : aucune vue', async (_label, cut) => {
+    await openAndJoin();
     const id = view(lea).id;
     unlinkDuringCut(cut);
-    expect(inbox.get(cut.id)).toEqual([]);
+    expect(all(cut, 'duel')).toEqual([]);
     expect(closed(cut === lea ? tom : lea)).toEqual([id]);
   });
 
@@ -766,7 +927,8 @@ describe('duel : coupures, départs et revanche', () => {
     online.add(lea.id);
     inbox.set(lea.id, []);
     duels.reconnected(lea.id);
-    expect(inbox.get(lea.id)).toEqual([['duel:closed', id]]);
+    expect(inbox.get(lea.id)?.filter(([e]) => e === 'duel:closed')).toEqual([['duel:closed', id]]);
+    expect(all(lea, 'duel')).toEqual([]);
     expect(duels.count()).toBe(0);
   });
 
@@ -797,14 +959,6 @@ describe('duel : coupures, départs et revanche', () => {
     expect(closed(tom)).toEqual([id]);
     expect(all(tom, 'duel')).toHaveLength(views);
     expect(duels.count()).toBe(0);
-  });
-
-  it('liaison retirée avant d’accepter : aucune partie', async () => {
-    await duels.challenge(lea, { to: tom.id, subjects: ['maths'] });
-    unlinked.add(tom.id);
-    await duels.respond(tom.id, { duelId: invitation(tom)?.duelId ?? '', accept: true, subjects: ['maths'] });
-    expect(duels.count()).toBe(0);
-    expect(onStart).not.toHaveBeenCalled();
   });
 
   it('retrait sur le bilan : bilan effacé, plus de revanche', async () => {
