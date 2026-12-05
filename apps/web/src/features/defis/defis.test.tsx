@@ -130,6 +130,8 @@ describe('défis', () => {
     expect(await screen.findByRole('list', { name: 'Règles' })).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
     expect(screen.queryByText(/COMBO|Points ×m|CRITIQUE/)).not.toBeInTheDocument();
+    // Une seule mention courte, hors des pastilles.
+    expect(await screen.findByText('Plus de notions = plus de points !')).toBeInTheDocument();
   });
 
   it('Questions à revoir : question, réponse donnée, bonne réponse et explication', async () => {
