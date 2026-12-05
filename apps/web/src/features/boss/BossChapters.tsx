@@ -18,6 +18,7 @@ import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { PathList, PathPlayButton, PathStep, RewardsHeading, RewardStep } from '../../shared/ui/Path.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
+import { useGradeSwipe } from '../../shared/lib/swipe.ts';
 import { GradeStepper } from '../../shared/ui/GradeStepper.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
@@ -59,6 +60,7 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
   const [roll] = useState(Math.random);
   const info = SUBJECTS.find((s) => s.id === subject);
   const { grade, grades, own, setGrade } = useGradeChoice(profile, subject);
+  const swipe = useGradeSwipe(grades, grade, setGrade);
   const chapters = chaptersOf(subject, grade);
   const { data: overview } = useBosses(profile.id);
   if (!info || chapters.length === 0) return <Navigate to="/jouer/boss" replace />;
@@ -95,6 +97,7 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
 
   return (
     <PageShell
+      swipe={swipe}
       title="Mode Histoire"
       hideTitle
       back="/jouer/boss"
