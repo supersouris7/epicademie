@@ -24,6 +24,7 @@ import { useToast } from '../../shared/ui/Toast.tsx';
 import { LockBadge } from '../../shared/ui/game/LockBadge.tsx';
 import { PremiumLock } from '../../shared/ui/game/PremiumLock.tsx';
 import { Equipment } from './Equipment.tsx';
+import { MyHero } from './MyHero.tsx';
 import { useChapterAccess } from '../parent/index.ts';
 
 /** Chapitre réservé à l'abonnement familial. */
@@ -84,7 +85,13 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
       back="/jouer/boss"
       actions={<GradeStepper grades={grades} value={grade} own={own} onChange={setGrade} />}
     >
-      <Equipment equipped={equipped} reserve={reserve} busy={busy} onEquip={(items) => void equip(items)} />
+      {/* Mon héros au-dessus de l'équipement sur smartphone, à sa gauche dès la tablette. */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
+        <MyHero profile={profile} />
+        <div className="flex min-w-0 flex-1 [&>section]:flex-1">
+          <Equipment equipped={equipped} reserve={reserve} busy={busy} onEquip={(items) => void equip(items)} />
+        </div>
+      </div>
 
       {/* Chemin des chapitres, chacun avec son boss ; au bout, la relique de la matière. */}
       <PathList wide label="Chemin des boss">
