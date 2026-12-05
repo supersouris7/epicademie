@@ -8,8 +8,9 @@ import { medalsUpTo } from './loot.ts';
  *   le plus haut palier gagné, soit la médaille la plus faible du chapitre.
  * - Matière (d'une classe) : quand tous ses chapitres ont au moins la coupe d'un palier, il est gagné
  *   (grand coffre, trophée et titre).
- * - Classe : quand toutes ses matières ont au moins le trophée d'un palier, il est gagné (méga coffre
- *   et titre).
+ * - Classe (docs/adr/0058) : le palier dépend de la part des notions de la classe (toutes matières
+ *   disponibles) qui ont au moins une médaille : 20 % bronze, 40 % argent, 70 % or, 100 % diamant (méga
+ *   coffre et titre).
  * - Un palier gagné le reste, même si une notion ou une matière est ajoutée ensuite ; les paliers
  *   suivants la comptent.
  */
@@ -30,8 +31,8 @@ export interface MasterySubject {
 
 export interface MasteryClass {
   readonly target: Grade;
-  /** Matières disponibles de la classe (cibles de `MasterySubject`). */
-  readonly subjectTargets: readonly string[];
+  /** Notions jouables de la classe, toutes matières disponibles confondues (hors notions désactivées). */
+  readonly skillIds: readonly string[];
 }
 
 /** Rang d'un palier : 0 sans palier, 4 au Diamant. */
@@ -73,6 +74,15 @@ export const nextChapterTier = (chapter: MasteryChapter, best: BestOf, cup: Boss
     chapter.skillIds.map((id) => skillTier(best(id))),
   );
 
+/** Part minimale (en %) des notions de la classe médaillées pour chaque palier de classe. */
+export const CLASS_TIER_PERCENT: Record<BossMedal, number> = { bronze: 20, argent: 40, or: 70, diamant: 100 };
+
+/** Palier de classe mérité : `done` notions médaillées sur `total` ; null sous 20 % ou sans notion. */
+export function classTierReached(done: number, total: number): BossMedal | null {
+  if (total <= 0) return null;
+  return highestTier(BOSS_MEDALS.filter((t) => done * 100 >= CLASS_TIER_PERCENT[t] * total));
+}
+
 const ownedTiers = (owned: readonly MasteryReward[], kind: MasteryReward['kind'], target: string) =>
   owned.filter((r) => r.kind === kind && r.target === target).map((r) => r.tier);
 
@@ -108,20 +118,18 @@ export function missingRewards({
   readonly owned: readonly MasteryReward[];
 }): MasteryReward[] {
   const cups = new Map(chapters.map((c) => [c.id, chapterCup(c, best, ownedTiers(owned, 'chapitre', c.id))] as const));
-  // Trophée d'une matière : paliers déjà gagnés (ils le restent), ou coupe la plus faible.
-  const trophies = new Map(
-    subjects.map((s) => {
-      const reached = lowestTier(s.chapterIds.map((id) => cups.get(id) ?? null));
-      return [s.target, highestTier([...ownedTiers(owned, 'matiere', s.target), reached])] as const;
-    }),
-  );
   return [
     ...chapters.flatMap((c) => missingTiers(owned, 'chapitre', c.id, cups.get(c.id) ?? null)),
     ...subjects.flatMap((s) =>
       missingTiers(owned, 'matiere', s.target, lowestTier(s.chapterIds.map((id) => cups.get(id) ?? null))),
     ),
     ...classes.flatMap((c) =>
-      missingTiers(owned, 'classe', c.target, lowestTier(c.subjectTargets.map((t) => trophies.get(t) ?? null))),
+      missingTiers(
+        owned,
+        'classe',
+        c.target,
+        classTierReached(c.skillIds.filter((id) => skillTier(best(id)) !== null).length, c.skillIds.length),
+      ),
     ),
   ];
 }
