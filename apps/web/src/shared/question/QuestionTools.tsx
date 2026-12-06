@@ -4,6 +4,7 @@ import { MathText } from './MathText.tsx';
 import { Figure } from './figures/Figure.tsx';
 import { Brouillon, type Stroke } from './tools/Brouillon.tsx';
 import { Calculator } from './tools/Calculator.tsx';
+import { GameButton } from '../ui/game/GameButton.tsx';
 import { PostedOperation } from './tools/PostedOperation.tsx';
 import { EMPTY_OPERATION, type OperationState } from './operation.ts';
 import { ConversionTable } from './tools/ConversionTable.tsx';
@@ -397,14 +398,15 @@ function FullOperation({
         <h2 className="max-h-[15dvh] min-w-0 flex-1 overflow-y-auto text-base leading-snug font-bold">
           <MathText text={question.prompt} terms />
         </h2>
-        <button
-          type="button"
+        <GameButton
+          size="sm"
+          variant="accent"
+          className="w-11 px-0 text-2xl!"
           onClick={onClose}
           aria-label="Fermer l’opération"
-          className="font-display bg-surface-2 h-11 w-11 shrink-0 rounded-xl text-xl leading-none"
         >
           ✕
-        </button>
+        </GameButton>
       </div>
       <PostedOperation state={state} onChange={onChange} onUse={onUse} className="min-h-0 flex-1" />
     </div>

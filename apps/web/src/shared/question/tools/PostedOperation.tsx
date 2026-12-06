@@ -22,6 +22,7 @@ import {
   type RowRef,
 } from '../operation.ts';
 import { keyIsForGame } from '../../lib/keys.ts';
+import { GameButton } from '../../ui/game/GameButton.tsx';
 
 const SYMBOL: Record<OperationKind, string> = { addition: '+', soustraction: '−', multiplication: '×' };
 const NAME: Record<OperationKind, string> = {
@@ -86,42 +87,46 @@ export function PostedOperation({ state, onChange, onUse, className = '' }: Post
 
   const press = (k: (typeof PAD_KEYS)[number]) =>
     onChange(k === '⌫' ? eraseCell(state) : k === ',' ? toggleComma(state) : typeDigit(state, k));
-  const quiet = 'rounded-xl bg-surface-2 text-ink active:bg-surface';
+  // Touches du pavé : même rendu que le pavé des réponses (voir `NumPad`).
+  const keyClass = 'cartoon cartoon-press font-display h-11 min-w-0 bg-surface text-2xl disabled:opacity-40';
 
   return (
     <div data-tool="operation" className={`@container flex min-h-0 flex-col gap-2 ${className}`}>
       <div className="flex shrink-0 items-center gap-1.5">
         <div className="flex gap-1.5" role="group" aria-label="Opération">
           {OPERATION_KINDS.map((k) => (
-            <button
+            <GameButton
               key={k}
-              type="button"
+              size="sm"
+              variant={state.kind === k ? 'primary' : 'accent'}
+              selected={state.kind === k}
               aria-label={NAME[k]}
               aria-pressed={state.kind === k}
               onClick={() => onChange(setKind(state, k))}
-              className={`font-display h-11 w-14 rounded-xl border-2 text-2xl leading-none ${state.kind === k ? 'border-ink bg-ink text-bg' : `border-transparent ${quiet}`}`}
+              className="w-14 px-0 text-3xl!"
             >
               {SYMBOL[k]}
-            </button>
+            </GameButton>
           ))}
         </div>
-        <button
-          type="button"
+        <GameButton
+          size="sm"
+          variant="accent"
           aria-label="Tout effacer"
           onClick={() => onChange(clearAll(state))}
-          className={`ml-auto flex h-11 w-11 items-center justify-center ${quiet}`}
+          className="ml-auto w-11 px-0"
         >
-          <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden className="shrink-0">
             <path
               d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="2.4"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           </svg>
-        </button>
+        </GameButton>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-2 @md:flex-row @md:gap-4">
@@ -136,7 +141,7 @@ export function PostedOperation({ state, onChange, onUse, className = '' }: Post
               disabled={k === ',' && !canComma(state)}
               aria-label={k === '⌫' ? 'Effacer' : k === ',' ? 'Virgule à droite de la case choisie' : k}
               onClick={() => press(k)}
-              className={`font-display h-11 min-w-0 text-xl disabled:opacity-30 ${quiet}`}
+              className={keyClass}
             >
               {k}
             </button>
@@ -144,15 +149,16 @@ export function PostedOperation({ state, onChange, onUse, className = '' }: Post
         </div>
       </div>
 
-      <button
-        type="button"
+      <GameButton
+        variant="primary"
+        size="md"
         disabled={!value}
         onClick={() => value && onUse(value)}
         aria-label={value ? `Envoyer ${value} dans ma réponse` : 'Envoyer le résultat dans ma réponse'}
-        className="bg-accent h-12 shrink-0 rounded-xl px-2 text-base font-bold text-white disabled:opacity-40"
+        className="shrink-0 text-lg"
       >
         Envoyer dans la réponse
-      </button>
+      </GameButton>
     </div>
   );
 }
@@ -203,7 +209,11 @@ function Columns({
     }
     const { row } = l;
     cells.push(
-      <div key={`sign${rowKey(row)}`} aria-hidden className="font-display flex items-center justify-center text-2xl">
+      <div
+        key={`sign${rowKey(row)}`}
+        aria-hidden
+        className="font-display text-toon flex items-center justify-center text-3xl"
+      >
         {row.s === 'o' && row.i === signRow ? SYMBOL[state.kind] : ''}
       </div>,
     );
@@ -240,11 +250,7 @@ function Cell({
   const digit = state.cells[key] ?? '';
   const comma = state.commas[rowKey(cell.row)] === cell.rank && cell.rank > 0;
   // Retenues : une ligne très discrète (sans soulignement tant qu'on n'y touche pas).
-  const tone = focused
-    ? 'border-accent bg-accent/20 rounded-md'
-    : s === 'c'
-      ? 'border-transparent'
-      : 'border-outline/50';
+  const tone = focused ? 'border-accent bg-accent/20 rounded-md' : s === 'c' ? 'border-transparent' : 'border-outline';
   return (
     <button
       type="button"
@@ -253,7 +259,7 @@ function Cell({
       tabIndex={focused ? 0 : -1}
       aria-label={cellLabel(state, cell)}
       onClick={() => onChange(focusCell(state, cell))}
-      className={`font-display relative h-full min-h-0 min-w-0 border-b-[3px] leading-none ${s === 'c' ? 'text-ink/70 text-base' : 'text-3xl'} ${tone}`}
+      className={`font-display relative h-full min-h-0 min-w-0 border-b-4 leading-none ${s === 'c' ? 'text-ink/70 text-base' : 'text-toon text-3xl'} ${tone}`}
     >
       {digit ||
         (s === 'c' && !focused ? (
