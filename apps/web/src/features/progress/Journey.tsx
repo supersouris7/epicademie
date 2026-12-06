@@ -1,14 +1,12 @@
-import { Suspense, useState } from 'react';
-import { CHAPTERS, RETIRED_CHAPTERS, getChapterOfSkill, getSkill, pickSens } from '@epicademie/content';
+import { useState } from 'react';
+import { CHAPTERS, RETIRED_CHAPTERS, getSkill } from '@epicademie/content';
 import { acquired, medal, MEDAL_LABELS } from '@epicademie/engine';
 import type { Journey, JourneyPoint, Profile, SkillProgress } from '@epicademie/shared';
 import { useJourney } from './api.ts';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
-import { SensNote } from '../../shared/ui/SensNote.tsx';
 import { ago } from '../../shared/lib/dates.ts';
 import { masteryOf } from '../../shared/lib/progress.ts';
-import { useContent } from '../../shared/lib/content.ts';
 
 /**
  * Progrès personnel : les efforts de la semaine, le chemin parcouru sur chaque notion et « ce que tu
@@ -71,13 +69,6 @@ function Gains({ journey }: { readonly journey: Journey }) {
   );
 }
 
-/** « À quoi ça sert » d'une notion : son texte vient avec le contenu de la matière, après le reste de la liste. */
-function SkillSens({ skillId }: { readonly skillId: string }) {
-  useContent(getChapterOfSkill(skillId)?.subject);
-  const sens = pickSens(getSkill(skillId));
-  return sens ? <SensNote sens={sens} /> : null;
-}
-
 /** Notions montrées avant « Tout voir ». */
 const SHOWN = 5;
 
@@ -106,9 +97,6 @@ function KnowHow({ profile, states }: { readonly profile: Profile; readonly stat
                 <div className="min-w-0 flex-1">
                   <p className="font-display text-lg tracking-wide">{skill?.title}</p>
                   {m === 'diamant' && <p className="text-success font-bold">{masteryOf(s, profile.gender).label}</p>}
-                  <Suspense fallback={null}>
-                    <SkillSens skillId={s.skillId} />
-                  </Suspense>
                 </div>
               </li>
             );

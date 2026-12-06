@@ -7,7 +7,7 @@ import { PASS_DELAY_MS } from '../../../shared/ui/game/PassZone.tsx';
 import type { ArrivalLines, IntroStage } from './state.ts';
 import type { Exchange } from '../../../shared/lib/dialogue.ts';
 import type { AnimationState, BossExpression, HeroExpression } from '../../../design/assets.ts';
-import { BOSS_GESTURE, HERO_GESTURE, type Gesture } from '../../../design/combat-sprites.ts';
+import { BOSS_GESTURE, HERO_GESTURE, type Gesture } from '../../../design/combat-poses.ts';
 import type { bossOf } from '../../../design/bosses.ts';
 
 /**

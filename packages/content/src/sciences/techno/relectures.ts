@@ -22,4 +22,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 't4-modeliser-forme', version: 1, lot: 'te-4e-02', date: '2026-11-30', verdict: 'ok' },
   { skillId: 't4-materiaux-procedes', version: 1, lot: 'te-4e-02', date: '2026-11-30', verdict: 'ok' },
   { skillId: 't4-contraintes', version: 1, lot: 'te-4e-02', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 't4-reseau-protocole', version: 1, lot: 'te-4e-03', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 't4-adresse', version: 1, lot: 'te-4e-03', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 't4-programme-evenements', version: 1, lot: 'te-4e-03', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 't4-donnees-echangees', version: 1, lot: 'te-4e-03', date: '2026-12-06', verdict: 'ok' },
 ];

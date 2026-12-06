@@ -24,7 +24,7 @@
     "assets:cups": "tsx scripts/assets/cups.ts",
     "assets:frames": "tsx scripts/assets/frames.ts",
     "assets:sprites": "tsx scripts/assets/sprites.ts",
-    "assets:combat": "tsx scripts/assets/combat-sprites.ts",
+    "assets:poses": "tsx scripts/assets/combat-poses.ts",
     "sounds:build": "node scripts/sounds.mjs"
   },
   "dependencies": {

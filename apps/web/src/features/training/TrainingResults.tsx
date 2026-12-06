@@ -1,4 +1,4 @@
-import { getChapter, getSkill, pickSens } from '@epicademie/content';
+import { getChapter, getSkill } from '@epicademie/content';
 import { accord, type Gender, type SessionSummary } from '@epicademie/shared';
 import { medal, MEDAL_LABELS } from '@epicademie/engine';
 import type { CelebrationEffect } from '../../shared/ui/Celebration.tsx';
@@ -7,7 +7,6 @@ import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import type { MoodId } from '../../shared/ui/mascot/moods.ts';
 import type { QuestyPoseId } from '../../shared/ui/mascot/poses.ts';
 import { QuestyPose } from '../../shared/ui/mascot/QuestyPose.tsx';
-import { SensNote } from '../../shared/ui/SensNote.tsx';
 import { GameRecap } from './GameRecap.tsx';
 import { RewardNews } from './MasteryViews.tsx';
 import type { Missed } from './types.ts';
@@ -26,7 +25,7 @@ function effectsOf(summary: SessionSummary, fresh: boolean): readonly Celebratio
 
 /**
  * Bilan d'une série : UN écran, une page sans défilement. Le chiffre fort (bonnes réponses), la médaille,
- * l'XP ; le butin (coffres, titres) et le récap (erreurs, mot de sens) s'ouvrent à la demande.
+ * l'XP ; le butin (coffres, titres) et le récap (erreurs) s'ouvrent à la demande.
  * Une action principale (notion suivante) et « Rejouer ».
  */
 export function Results({
@@ -65,7 +64,6 @@ export function Results({
   const { regular, chests } = summary;
   const rewards = summary.rewards ?? [];
   const skillTitle = only ? getSkill(only.skillId)?.title : undefined;
-  const sens = only && only.correct > 0 ? pickSens(getSkill(only.skillId), summary.xpGained) : undefined;
   return (
     <EndScreen
       effects={effectsOf(summary, fresh)}
@@ -89,7 +87,7 @@ export function Results({
       }
       details={{
         label: 'Voir mon récap',
-        content: <RecapContent profileId={profileId} missed={missed} found={path.found} sens={sens} />,
+        content: <RecapContent profileId={profileId} missed={missed} found={path.found} />,
       }}
       primary={failed ? replay : forward}
       secondary={failed ? { ...forward, variant: 'surface' } : replay}
@@ -112,17 +110,15 @@ function SeriesFacts({ summary, single }: { readonly summary: SessionSummary; re
   );
 }
 
-/** Récap ouvert à la demande : trouvé seul, mot de sens, erreurs à revoir. */
+/** Récap ouvert à la demande : trouvé seul, erreurs à revoir. */
 function RecapContent({
   profileId,
   missed,
   found,
-  sens,
 }: {
   readonly profileId: string;
   readonly missed: readonly Missed[];
   readonly found: NotionPath['found'];
-  readonly sens: ReturnType<typeof pickSens>;
 }) {
   return (
     <>
@@ -131,7 +127,6 @@ function RecapContent({
           Trouvé seul : {found.alone}/{found.total}
         </p>
       )}
-      {sens && <SensNote sens={sens} />}
       <GameRecap profileId={profileId} rows={[]} table={false} missed={missed} />
     </>
   );

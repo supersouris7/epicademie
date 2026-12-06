@@ -324,12 +324,12 @@ test('Mes progrès : trophées et badges visibles dès le départ', async ({ pag
   await expect(page.getByText('Chasseur de boss').first()).toBeVisible();
 });
 
-test('Sens et progrès : « Pourquoi apprendre ça ? » puis son propre chemin', async ({ page }) => {
+test('Progrès : son propre chemin (sans « Pourquoi apprendre ça ? »)', async ({ page }) => {
   await signupFamily(page);
   await createProfile(page, `Sen${Date.now() % 10000}`);
   await page.goto('/jouer/entrainement/maths/m6-numeration');
-  const why = page.getByRole('region', { name: 'Pourquoi apprendre ça ?' });
-  await expect(why).toContainText('Un peu d’histoire');
+  await expect(page.getByRole('list', { name: 'Chemin des notions' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Pourquoi apprendre ça ?' })).toHaveCount(0);
   await page.goto('/progres');
   await expect(page.getByRole('region', { name: 'Tes efforts de la semaine' })).toContainText('Une première série');
   await expect(page.getByRole('region', { name: 'Ton chemin' })).toBeVisible();

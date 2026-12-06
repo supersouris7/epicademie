@@ -1,6 +1,6 @@
 # Campus « L'université qui grandit » : contenu et règles
 
-Décision : [ADR 0064](../adr/0064-campus-v3.md) (principes : [ADR 0063](../adr/0063-campus.md)). Code : `packages/content/src/campus/`.
+Décision : [ADR 0065](../adr/0065-campus-v3.md) (principes : [ADR 0063](../adr/0063-campus.md)). Code : `packages/content/src/campus/`.
 
 ## Modèle
 
