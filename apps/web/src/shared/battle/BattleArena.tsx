@@ -95,8 +95,8 @@ export function BattleArena(props: BattleArenaProps) {
   // Sol : bas de l'écran pour les dialogues (place pour les bulles) ; centré pendant les coups (écran haut du téléphone).
   const ground = props.ground === 'low' ? '11cqh' : 'max(11cqh, calc(50cqh - var(--boss) * 0.62))';
   const vars = {
-    '--hero': 'min(46cqh, 56cqw)',
-    '--boss': 'min(58cqh, 62cqw)',
+    '--hero': 'min(44cqh, 42cqw)',
+    '--boss': 'min(54cqh, 48cqw)',
     '--foe': foe,
     '--ground': ground,
   } as CSSProperties;
@@ -118,8 +118,13 @@ export function BattleArena(props: BattleArenaProps) {
         />
         {/* Héros : il arrive en courant depuis la gauche. */}
         <motion.div
-          className="absolute left-[3%] flex items-end justify-center"
-          style={{ height: HERO_STAND, width: HERO_STAND, bottom: 'var(--ground)' }}
+          className="absolute flex items-end justify-center"
+          style={{
+            height: HERO_STAND,
+            width: HERO_STAND,
+            bottom: 'var(--ground)',
+            left: 'calc(100cqw / 6 - var(--hero) / 2)',
+          }}
           initial={reduce || !heroRun ? false : { x: '-140%' }}
           animate={{ x: 0 }}
           transition={{ duration: 0.9, ease: 'easeOut' }}
@@ -132,8 +137,8 @@ export function BattleArena(props: BattleArenaProps) {
         </motion.div>
 
         <div
-          className="absolute right-[3%] flex items-end justify-center"
-          style={{ height: foe, width: foe, bottom: 'var(--ground)' }}
+          className="absolute flex items-end justify-center"
+          style={{ height: foe, width: foe, bottom: 'var(--ground)', right: 'calc(100cqw / 6 - var(--foe) / 2)' }}
         >
           <EnemySlot
             enemy={enemy}
@@ -219,7 +224,7 @@ function Hits({
       {shot > 0 && (
         <ImpactBurst
           key={`burst-shot-${shot}`}
-          at={{ left: 'calc(100cqw - 3cqw - var(--foe) * 0.5)', bottom: 'calc(var(--ground) + var(--foe) * 0.5)' }}
+          at={{ left: 'calc(100cqw * 5 / 6)', bottom: 'calc(var(--ground) + var(--foe) * 0.5)' }}
           delay={delay}
           heavy={final === 'enemy'}
         />
@@ -227,7 +232,7 @@ function Hits({
       {riposte > 0 && (
         <ImpactBurst
           key={`burst-riposte-${riposte}`}
-          at={{ left: 'calc(3cqw + var(--hero) * 0.5)', bottom: 'calc(var(--ground) + var(--hero) * 0.5)' }}
+          at={{ left: 'calc(100cqw / 6)', bottom: 'calc(var(--ground) + var(--hero) * 0.5)' }}
           delay={delay}
           heavy={final === 'hero'}
         />
@@ -378,9 +383,9 @@ function Projectiles({
             key={`shot-${shot}`}
             className="pointer-events-none absolute"
             style={{
-              left: 'calc(3cqw + var(--hero) * 0.8)',
+              left: 'calc(100cqw / 6 + var(--hero) * 0.35)',
               bottom: 'calc(var(--ground) + var(--hero) * 0.52)',
-              width: 'calc(100cqw - 6cqw - var(--hero) * 0.8 - var(--foe) * 0.45)',
+              width: 'calc(100cqw * 4 / 6 - var(--hero) * 0.35 - var(--foe) * 0.3)',
               height: 0,
             }}
           >
@@ -403,9 +408,9 @@ function Projectiles({
             key={`riposte-${riposte}`}
             className="pointer-events-none absolute"
             style={{
-              left: 'calc(3cqw + var(--hero) * 0.55)',
+              left: 'calc(100cqw / 6 + var(--hero) * 0.15)',
               bottom: 'calc(var(--ground) + var(--foe) * 0.45)',
-              width: 'calc(100cqw - 6cqw - var(--hero) * 0.55 - var(--foe) * 0.5)',
+              width: 'calc(100cqw * 4 / 6 - var(--hero) * 0.15 - var(--foe) * 0.3)',
               height: 0,
             }}
           >

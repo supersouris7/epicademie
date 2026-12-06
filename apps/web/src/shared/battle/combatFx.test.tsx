@@ -18,7 +18,16 @@ afterEach(() => {
 });
 
 const bubble = (over: Partial<Parameters<typeof ComicBubble>[0]> = {}) => (
-  <ComicBubble side="left" name="Alex" text="Bonjour tout le monde" skip={0} old={false} onDone={vi.fn()} {...over} />
+  <ComicBubble
+    side="left"
+    name="Alex"
+    text="Bonjour tout le monde"
+    bottom="40%"
+    skip={0}
+    old={false}
+    onDone={vi.fn()}
+    {...over}
+  />
 );
 const typed = () => document.querySelector('[data-typed]')!.textContent;
 

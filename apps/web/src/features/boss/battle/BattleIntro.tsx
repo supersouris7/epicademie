@@ -2,21 +2,13 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { HERO_NAMES, type HeroId } from '@epicademie/shared';
 import { BattleArena, type ArenaEnemy, type EnemyState } from '../../../shared/battle/BattleArena.tsx';
 import { ComicBubble } from '../../../shared/battle/ComicBubble.tsx';
-import { HeroFace } from '../../../shared/battle/HeroFace.tsx';
 import { Shake } from '../../../shared/battle/BattleScenes.tsx';
-import { QuestyPose } from '../../../shared/ui/mascot/QuestyPose.tsx';
 import { PASS_DELAY_MS } from '../../../shared/ui/game/PassZone.tsx';
 import type { ArrivalLines, IntroStage } from './state.ts';
 import type { Exchange } from '../../../shared/lib/dialogue.ts';
-import {
-  assetSrc,
-  PLACEHOLDER_SRC,
-  type AnimationState,
-  type BossExpression,
-  type HeroExpression,
-} from '../../../design/assets.ts';
-import { BOSS_GESTURE, combatBossHead, HERO_GESTURE, type Gesture } from '../../../design/combat-sprites.ts';
-import { bossHeadId, type bossOf } from '../../../design/bosses.ts';
+import type { AnimationState, BossExpression, HeroExpression } from '../../../design/assets.ts';
+import { BOSS_GESTURE, HERO_GESTURE, type Gesture } from '../../../design/combat-sprites.ts';
+import type { bossOf } from '../../../design/bosses.ts';
 
 /**
  * Cadence des bulles (ms) : la première une fois les personnages entrés ; ensuite une fois la précédente écrite
@@ -24,6 +16,14 @@ import { bossHeadId, type bossOf } from '../../../design/bosses.ts';
  */
 const FACE_OFF_AT_MS = { first: 1000, then: 1300 };
 const ARRIVAL_AT_MS = { first: 1800, then: 1100 };
+
+/** Côté de la bulle selon celui qui parle, et hauteur : juste au-dessus de sa tête (Questy, hors scène : au centre). */
+const SIDE = { hero: 'left', boss: 'right', questy: 'center' } as const;
+const ABOVE = {
+  hero: 'calc(var(--ground) + var(--hero) * 1.12)',
+  boss: 'calc(var(--ground) + var(--boss) * 1.12)',
+  questy: 'calc(var(--ground) + var(--boss) * 1.12)',
+} as const;
 
 /** Une réplique de la bande dessinée. */
 interface Reply {
@@ -92,23 +92,19 @@ export function BattleIntro({
           enemyGesture={talking && enemyState === 'idle' ? enemyGesture : null}
           ground="low"
         >
-          {/* Bulles : la plus récente en bas, près des combattants ; les anciennes remontent, estompées, et sortent par le haut. */}
-          <div
-            className="pointer-events-none absolute inset-x-3 top-2 z-10 flex flex-col justify-end gap-5 overflow-hidden pb-9 sm:inset-x-8"
-            style={{ bottom: 'calc(var(--ground) + var(--boss) * 1.05)' }}
-          >
-            {(talking ? replies.slice(0, shown) : []).map((r, i) => (
-              <Bubble
-                key={i}
-                reply={r}
-                hero={hero}
-                boss={boss.id}
-                old={i < shown - 1}
-                skip={skip}
-                onDone={() => flow.markTyped(i + 1)}
-              />
-            ))}
-          </div>
+          {/* Bulles : une seule à l'écran, juste au-dessus de la tête de celui qui parle (sans queue, sans nom ni tête). */}
+          {(talking ? replies.slice(0, shown) : []).map((r, i) => (
+            <ComicBubble
+              key={i}
+              side={SIDE[r.who]}
+              name={r.name}
+              text={r.text}
+              bottom={ABOVE[r.who]}
+              old={i < shown - 1}
+              skip={skip}
+              onDone={() => flow.markTyped(i + 1)}
+            />
+          ))}
         </BattleArena>
       </Shake>
       {talking && (
@@ -210,63 +206,4 @@ function useBubbleFlow(
     else onContinue();
   };
   return { shown, skip, tap, markTyped };
-}
-
-/** Bulle d'une réplique, avec la tête de celui qui parle. */
-function Bubble({
-  reply,
-  hero,
-  boss,
-  old,
-  skip,
-  onDone,
-}: {
-  readonly reply: Reply;
-  readonly hero: HeroId;
-  readonly boss: string;
-  readonly old: boolean;
-  readonly skip: number;
-  readonly onDone: () => void;
-}) {
-  if (reply.who === 'hero')
-    return (
-      <ComicBubble
-        side="left"
-        name={reply.name}
-        text={reply.text}
-        tone="hero"
-        old={old}
-        skip={skip}
-        onDone={onDone}
-        head={<HeroFace hero={hero} expression={(reply.face ?? 'determine') as HeroExpression} size={56} />}
-      />
-    );
-  if (reply.who === 'boss') {
-    const face = (reply.face ?? 'moqueur') as BossExpression;
-    const src = combatBossHead(boss, face) ?? assetSrc(bossHeadId(boss, face)) ?? PLACEHOLDER_SRC;
-    return (
-      <ComicBubble
-        side="right"
-        name={reply.name}
-        text={reply.text}
-        tone="villain"
-        old={old}
-        skip={skip}
-        onDone={onDone}
-        head={<img src={src} alt="" draggable={false} className="h-14 w-14 object-contain" />}
-      />
-    );
-  }
-  return (
-    <ComicBubble
-      side="left"
-      name={reply.name}
-      text={reply.text}
-      tone="friend"
-      old={old}
-      skip={skip}
-      onDone={onDone}
-      head={<QuestyPose pose="bravo" mood="proud" size={56} />}
-    />
-  );
 }

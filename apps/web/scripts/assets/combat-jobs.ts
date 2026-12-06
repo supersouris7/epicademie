@@ -45,22 +45,6 @@ export const PIXEL_HEADS = [
   'etourdi',
 ] as const;
 
-/** Têtes du Sorcier π (cadrage serré), dans l'ordre de la planche. */
-export const SORCIER_HEADS = [
-  'joie',
-  'rire',
-  'surprise',
-  'moqueur',
-  'colere',
-  'clin-oeil',
-  'perplexe',
-  'mefiant',
-  'affection',
-  'furieux',
-  'triste',
-  'etourdi',
-] as const;
-
 export const COMBAT_JOBS: readonly CombatJob[] = [
   ...hero('alex', {
     attente: 'attente',
@@ -92,13 +76,6 @@ export const COMBAT_JOBS: readonly CombatJob[] = [
     gestes: 'gestes',
   }),
   { hero: 'pixel', anim: 'tetes', file: orig('characters/pixel/combat/tetes'), sheet: HEADS, heads: PIXEL_HEADS },
-  {
-    hero: 'sorcier-pi',
-    anim: 'tetes',
-    file: orig('bosses/sorcier-pi/combat/tetes-serrees'),
-    sheet: HEADS,
-    heads: SORCIER_HEADS,
-  },
   ...['attente', 'course', 'attaque', 'bouclier', 'ko', 'victoire', 'gestes'].map((anim): CombatJob => ({
     hero: 'sorcier-pi',
     anim,

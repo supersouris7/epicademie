@@ -5,14 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { HEROES } from '@epicademie/shared';
 import { HERO_EXPRESSIONS } from './catalog/heroes.ts';
 import { BOSS_EXPRESSIONS } from './catalog/bosses.ts';
-import {
-  BOSS_GESTURE,
-  combatBossHead,
-  combatStrip,
-  GESTURES,
-  HERO_GESTURE,
-  hasCombatSprites,
-} from './combat-sprites.ts';
+import { BOSS_GESTURE, combatStrip, GESTURES, HERO_GESTURE, hasCombatSprites } from './combat-sprites.ts';
 import { COMBAT_STRIPS, STAND_HEIGHT } from './combat-sprites.generated.ts';
 
 const ANIMS = ['attente', 'course', 'attaque', 'bouclier', 'ko', 'victoire', 'gestes'] as const;
@@ -59,15 +52,10 @@ describe('sprites de combat', () => {
   it('un personnage sans bandes n’en a pas (repli sur ses images fixes)', () => {
     expect(hasCombatSprites('empereur')).toBe(false);
     expect(combatStrip('empereur', 'attente')).toBeNull();
-    expect(combatBossHead('empereur', 'menace')).toBeNull();
   });
 
-  it('chaque expression a un geste de dialogue qui existe, et chaque tête de boss un fichier', () => {
+  it('chaque expression a un geste de dialogue qui existe', () => {
     for (const e of HERO_EXPRESSIONS) expect(GESTURES[HERO_GESTURE[e]]).toBeLessThan(8);
-    for (const e of BOSS_EXPRESSIONS) {
-      expect(GESTURES[BOSS_GESTURE[e]]).toBeLessThan(8);
-      const head = combatBossHead('sorcier-pi', e)?.split('?')[0]?.replace('/assets/', '') ?? '';
-      expect(existsSync(fileURLToPath(new URL(`../../public/assets/${head}`, import.meta.url))), e).toBe(true);
-    }
+    for (const e of BOSS_EXPRESSIONS) expect(GESTURES[BOSS_GESTURE[e]]).toBeLessThan(8);
   });
 });

@@ -91,27 +91,6 @@ export const BOSS_GESTURE: Record<BossExpression, Gesture> = {
   ko: 'haussement',
 };
 
-/** Têtes du Sorcier π pour les bulles (cadrage serré), par expression de boss. */
-const BOSS_HEAD: Record<BossExpression, string> = {
-  menace: 'moqueur',
-  moqueur: 'moqueur',
-  colere: 'colere',
-  surprise: 'surprise',
-  perplexe: 'perplexe',
-  rire: 'rire',
-  'clin-oeil': 'clin-oeil',
-  amour: 'affection',
-  triste: 'triste',
-  inquiet: 'mefiant',
-  furieux: 'furieux',
-  concentre: 'perplexe',
-  ko: 'etourdi',
-};
-
-/** Image de la tête du boss pour une bulle, null si ce boss n'a pas de bandes de combat. */
-export const combatBossHead = (actor: string, expression: BossExpression): string | null =>
-  hasCombatSprites(actor) ? versioned(`/assets/combat/${actor}/head-${BOSS_HEAD[expression]}.webp`) : null;
-
 /** Tête d'un héros livrée avec ses bandes de combat (Pixel), null sinon. */
 export const combatHeroHead = (hero: string, expression: HeroExpression): string | null =>
   hero === 'pixel' && hasCombatSprites(hero) ? versioned(`/assets/combat/${hero}/head-${expression}.webp`) : null;
