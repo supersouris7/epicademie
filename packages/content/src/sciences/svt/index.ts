@@ -3,6 +3,7 @@ import { adnGenes } from './adn-genes.ts';
 import { agriculture } from './agriculture.ts';
 import { alleles } from './alleles.ts';
 import { biodiversite } from './biodiversite.ts';
+import { biodiversiteDynamique } from './biodiversite-dynamique.ts';
 import { caracteresPartages } from './caracteres.ts';
 import { caryotype } from './caryotype.ts';
 import { cellulesChromosomes } from './cellules-chromosomes.ts';
@@ -13,10 +14,12 @@ import { histoireTerre } from './histoire-terre.ts';
 import { effortPhysique } from './effort.ts';
 import { espece } from './espece.ts';
 import { groupesEmboites } from './groupes.ts';
+import { histoireVivant } from './histoire-vivant.ts';
 import { maitriseReproduction } from './maitrise-reproduction.ts';
 import { messageNerveux } from './message-nerveux.ts';
 import { meteoClimat } from './meteo-climat.ts';
 import { parentes } from './parentes.ts';
+import { parentesEvolution } from './parentes-evolution.ts';
 import { pollutions } from './pollutions.ts';
 import { preserver } from './preserver.ts';
 import { puberte } from './puberte.ts';
@@ -29,6 +32,7 @@ import { respirationHumaine } from './respiration-humaine.ts';
 import { risques } from './risques.ts';
 import { roches } from './roches.ts';
 import { seismes } from './seismes.ts';
+import { selectionNaturelle } from './selection-naturelle.ts';
 import { sommeilEcrans } from './sommeil-ecrans.ts';
 import { structureGlobe } from './structure-globe.ts';
 import { substancesSante } from './substances-sante.ts';
@@ -109,5 +113,13 @@ export const SVT_CHAPTERS: readonly Chapter[] = [
     domain: 'svt',
     title: 'Génétique',
     skills: [cellulesChromosomes, adnGenes, alleles, caryotype],
+  },
+  {
+    id: 'v3-evolution',
+    subject: 'sciences',
+    grade: '3e',
+    domain: 'svt',
+    title: 'Évolution',
+    skills: [biodiversiteDynamique, selectionNaturelle, parentesEvolution, histoireVivant],
   },
 ];

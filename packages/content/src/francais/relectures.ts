@@ -445,4 +445,12 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f4-degres-intensite', version: 1, lot: 'fr-4e-07', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f4-homophones-grammaticaux', version: 1, lot: 'fr-4e-07', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f4-participe-infinitif', version: 1, lot: 'fr-4e-07', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-interpreter-recit', version: 1, lot: 'fr-4e-09', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-argumentation', version: 1, lot: 'fr-4e-09', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-texte-theatral', version: 1, lot: 'fr-4e-09', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-poeme', version: 1, lot: 'fr-4e-09', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-fiction-limites', version: 1, lot: 'fr-4e-09', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-poesie-habiter-terre', version: 1, lot: 'fr-4e-09', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-conflits-valeurs-theatre', version: 1, lot: 'fr-4e-09', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-lumieres', version: 1, lot: 'fr-4e-09', date: '2026-12-06', verdict: 'ok' },
 ];

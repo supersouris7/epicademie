@@ -19,8 +19,8 @@
 | `fr-4e-06` | Les accords                     | groupe nominal avec déterminant indéfini ; sujet de plusieurs personnes ; pronom relatif sujet ; participe passé des verbes pronominaux                                                                         | couverte, en relecture |
 | `fr-4e-07` | Vocabulaire                     | lexique du théâtre et du roman ; locutions et glissements de sens ; composition des mots ; degrés d'intensité ; polysémie, homonymie, connotation ; figures de style (comparaison, métaphore, personnification) | couverte, en relecture |
 | `fr-4e-08` | Orthographe                     | homophones grammaticaux ; accords complexes en dictée ; participe passé ou infinitif (-é/-er) ; mots de même famille                                                                                            | couverte, en relecture |
-| `fr-4e-09` | Lire et comprendre              | interpréter un récit ; argumentation : thèse et arguments ; texte théâtral ; poème                                                                                                                              | absente                |
-| `fr-4e-10` | Culture littéraire              | fiction aux limites de notre monde (fantastique, science-fiction) ; poésie : habiter la terre en poète ; conflits de valeurs au théâtre ; les Lumières                                                          | absente                |
+| `fr-4e-09` | Lire et comprendre              | interpréter un récit ; argumentation : thèse et arguments ; texte théâtral ; poème                                                                                                                              | couverte, en relecture |
+| `fr-4e-10` | Culture littéraire              | fiction aux limites de notre monde (fantastique, science-fiction) ; poésie : habiter la terre en poète ; conflits de valeurs au théâtre ; les Lumières                                                          | couverte, en relecture |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).
