@@ -482,7 +482,7 @@ function muyMuchoQuestion(rng: Rng, level: Level): QuestionDraft {
     const good = GOOD[d.role];
     const bad = good === 'muy' ? 'mucho' : 'muy';
     return {
-      prompt: `Écris « muy » ou « mucho » pour compléter la phrase : « ${degSentence(d)} »`,
+      prompt: `Écris le mot espagnol qui manque (en français : « très » ou « beaucoup ») : « ${degSentence(d)} »`,
       answer: { kind: 'text', accepted: [good] },
       traps: [{ text: bad, why: degWhy(d, bad) }],
       hint: 'Cherche le mot qui suit le trou, et rappelle-toi les mots de comparaison.',
@@ -672,10 +672,10 @@ function quantityQuestion(rng: Rng, level: Level): QuestionDraft {
       },
     ];
     return {
-      prompt: `Écris « mucho » ou « poco » à la bonne forme : « ${q.before} … ${q.noun}${q.after === '.' ? '.' : ` ${q.after}`} » (${kindOf(q)})`,
+      prompt: `Écris le mot qui manque (beaucoup ou peu), à la bonne forme : « ${q.before} … ${q.noun}${q.after === '.' ? '.' : ` ${q.after}`} » (${kindOf(q)})`,
       answer: { kind: 'text', accepted: [formOf(q)] },
       traps,
-      hint: 'Le français dit parfois « très » : en espagnol, on compte avec le nom.',
+      hint: 'Le français dit « très » : en espagnol, avec hambre, sed, frío ou calor, on écrit « mucho » (accordé avec le nom).',
       steps: quantitySteps(q),
     };
   }
@@ -804,7 +804,7 @@ const ORD_SCENES: readonly Scene<OrdItem>[] = [
       'Piso 2 : la biblioteca',
       'Piso 3 : el dentista',
       'Piso 4 : la casa de Marta',
-      'Piso 7 : el gimnasio',
+      'Piso 5 : el gimnasio',
     ],
     items: [
       od(
@@ -823,7 +823,7 @@ const ORD_SCENES: readonly Scene<OrdItem>[] = [
         true,
       ),
       od(4, ['Marta vive en el', 'piso.'], [ordAt(4), 'm'], `${FLOOR} Le 4 se dit « cuarto ».`, true),
-      od(7, ['El gimnasio está en el', 'piso.'], [ordAt(7), 'm'], `${FLOOR} Le 7 se dit « séptimo ».`, true),
+      od(5, ['El gimnasio está en el', 'piso.'], [ordAt(5), 'm'], `${FLOOR} Le 5 se dit « quinto ».`, true),
     ],
   },
   {
