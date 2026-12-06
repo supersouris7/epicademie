@@ -153,8 +153,16 @@ const start = (before: string): string => (before === '' ? '' : `${before} `);
 const answerStep = (verb: string, value: string) => `${verb} **${value}**.`;
 
 /** Texte à trous sur un document : trois phrases à compléter. */
-function document(rng: Rng, scene: Scene, instruction: string, hint: string): QuestionDraft {
-  const picked = new Set(rng.shuffle(scene.items).slice(0, 3));
+function document(
+  rng: Rng,
+  scene: Scene,
+  instruction: string,
+  hint: string,
+  required?: (i: Item) => boolean,
+): QuestionDraft {
+  const shuffled = rng.shuffle(scene.items);
+  const first = required ? shuffled.find(required) : undefined;
+  const picked = new Set(first ? [first, ...shuffled.filter((i) => i !== first).slice(0, 2)] : shuffled.slice(0, 3));
   const items = scene.items.filter((i) => picked.has(i));
   return {
     prompt: `${instruction} ${items.map((i) => `« ${sentence(i)} »`).join(' ')}`,
@@ -361,12 +369,7 @@ function genderMaster(rng: Rng): QuestionDraft {
 }
 
 function pluralMaster(rng: Rng): QuestionDraft {
-  const pool = [
-    ...PLURAL_SPECIAL,
-    ...EXCEPTIONS.map((n) => pluralNoun(n.es, n.fr, plural(n), 'Après une voyelle, on ajoute seulement -s.')),
-    ...PLURAL_CONSONANTS,
-  ];
-  const x = rng.pick(pool);
+  const x = rng.pick(PLURAL_SPECIAL);
   const accepted = lenient(x.pl);
   return {
     prompt: `Écris le pluriel de « ${x.es} » (${x.fr}) : « Tengo dos … »`,
@@ -380,6 +383,9 @@ function pluralMaster(rng: Rng): QuestionDraft {
     steps: [`Regarde la fin de « ${x.es} ».`, `Retiens : ${x.note}`, answerStep('Écris', x.pl)],
   };
 }
+
+/** Pluriels à piège (consonne finale, z → c, accent) : chaque tirage du niveau 5 en contient un. */
+const TRAP_PLURALS: ReadonlySet<string> = new Set(['lápices', 'árboles', 'países']);
 
 const plural3 = (x: Noun, line: number, before: string, why: string = GN_WHY_VOWEL) =>
   item(line, before, `(${x.es}).`, lenient(plural(x)), `« ${x.es} » : ${why}`);
@@ -438,6 +444,7 @@ function genreNombre(rng: Rng, level: Level): QuestionDraft {
     rng.pick(GENRE_SCENES),
     'Lis le document, puis écris le nom entre parenthèses au pluriel :',
     'Regarde la fin de chaque nom : voyelle, consonne, ou écriture particulière ?',
+    (i) => TRAP_PLURALS.has(i.accepted[0] ?? ''),
   );
 }
 
@@ -1123,16 +1130,16 @@ const NAME_SCENES: readonly Scene[] = [
     title: 'La famille de Clara (en français)',
     lines: [
       'Clara : Je m’appelle Clara et je suis de Séville.',
-      'Clara : Séville est en Andalousie, dans le sud de l’Espagne.',
+      'Clara : Séville est la capitale de l’Andalousie, dans le sud de l’Espagne.',
       'Clara : Mon oncle vit au Mexique et ma cousine vit en France.',
     ],
     items: [
       item(
         2,
-        'Clara es de Sevilla, una ciudad de',
+        'Sevilla es la capital de',
         '.',
         lenient('Andalucía'),
-        'Séville est en Andalousie : « Andalucía », sans article devant une région.',
+        'Séville est la capitale de l’Andalousie : « Andalucía », sans article devant une région.',
       ),
       item(
         2,
