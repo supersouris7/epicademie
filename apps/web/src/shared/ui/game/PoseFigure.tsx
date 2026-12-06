@@ -6,6 +6,10 @@ import { TimeScale } from './timeScale.ts';
 /** État d'un combattant : l'image (pose) et le mouvement (animé en code) en découlent. */
 export type FigureState = 'idle' | 'run' | 'attack' | 'hurt' | 'shield' | 'victory' | 'ko';
 
+/** Largeur maximale du corps debout, en part de la hauteur debout : un personnage très large (cape, armure) est réduit
+ * pour tenir dans sa place de la scène. */
+const MAX_BODY = 0.65;
+
 const POSE: Record<FigureState, CombatPose> = {
   idle: 'attente',
   run: 'course',
@@ -97,6 +101,7 @@ export function PoseFigure({ actor, state, stand, flip = false, gesture = null }
   const image = poseImage(actor, gesture ? `geste-${gesture}` : POSE[state]);
   if (!image) return null;
   const m = motionOf(state);
+  const scale = Math.min(1, (MAX_BODY * STAND_HEIGHT) / image.body);
   const animate =
     gesture || reduce
       ? undefined
@@ -107,7 +112,10 @@ export function PoseFigure({ actor, state, stand, flip = false, gesture = null }
     <div
       data-pose-figure={actor}
       className="flex shrink-0 justify-center"
-      style={{ width: `calc(${stand} * ${image.body / STAND_HEIGHT})`, transform: flip ? 'scaleX(-1)' : undefined }}
+      style={{
+        width: `calc(${stand} * ${(scale * image.body) / STAND_HEIGHT})`,
+        transform: flip ? 'scaleX(-1)' : undefined,
+      }}
     >
       <motion.img
         // Une nouvelle pose ou un nouveau geste relance le mouvement.
@@ -120,7 +128,7 @@ export function PoseFigure({ actor, state, stand, flip = false, gesture = null }
         data-figure-state={state}
         className="block max-w-none shrink-0 select-none"
         style={{
-          height: `calc(${stand} * ${image.height / STAND_HEIGHT})`,
+          height: `calc(${stand} * ${(scale * image.height) / STAND_HEIGHT})`,
           aspectRatio: `${image.width} / ${image.height}`,
           originX: 0.5,
           originY: 1,
