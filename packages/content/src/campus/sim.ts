@@ -1,27 +1,35 @@
 import {
-  CAMPUS_PH_DIAMONDS,
   type CampusAnswer,
   type CampusAnswerResult,
+  type CampusDecorAction,
   type CampusEquipmentId,
+  type CampusEventId,
   type CampusNotebookEntry,
-  type CampusQuestion,
   type CampusRun,
   type CampusState,
+  type CampusTargetId,
 } from '@epicademie/shared';
+import { buildCampaign, targetName } from './campaigns.ts';
+import { DECOR, EVENTS, MONUMENTS } from './catalog.ts';
 import {
-  campaignFee,
-  campusQuestions,
+  cardView,
   campusState,
-  equipmentDef,
-  initialProgress,
-  isUnlocked,
-  nextCost,
-  type ProgressMap,
+  CampusRefusal,
+  checkDecorBuy,
+  checkFund,
+  checkRun,
+  checkSensor,
+  complete,
+  initialData,
+  isFirstRun,
+  placeDecor,
+  step,
+  type CampusData,
+  type RunState,
 } from './rules.ts';
-import type { CampusQ } from './station.ts';
 
 /** Refus métier du Campus simulé (le serveur répond 409 avec ce message). */
-export class CampusConflict extends Error {}
+export { CampusRefusal as CampusConflict };
 
 /**
  * Campus simulé en mémoire avec les MÊMES règles que le serveur (`rules.ts`) : pour les tests de l'interface et de
@@ -31,92 +39,127 @@ export class CampusConflict extends Error {}
 export function createCampusSim(start: { coins: number; diamonds?: number; available?: boolean }) {
   let coins = start.coins;
   let diamonds = start.diamonds ?? 6;
-  let progress: Record<CampusEquipmentId, { level: number; tested: boolean; sensor: boolean }> = {
-    ...initialProgress(),
-  };
+  let data: CampusData = initialData();
   const book: CampusNotebookEntry[] = [];
-  let run: { id: CampusEquipmentId; level: number; questions: CampusQ[]; position: number; score: number } | null =
-    null;
+  let run: RunState | null = null;
   let draws = 0;
   let ids = 0;
 
-  const state = (): CampusState => campusState(progress, { coins, diamonds }, start.available ?? true);
-  const set = (id: CampusEquipmentId, patch: Partial<ProgressMap[CampusEquipmentId]>) => {
-    progress = { ...progress, [id]: { ...progress[id], ...patch } };
-  };
-  const view = (r: NonNullable<typeof run>): CampusQuestion => {
-    const q = r.questions[r.position];
-    if (!q) throw new Error('question absente');
-    return {
-      equipmentId: r.id,
-      topic: equipmentDef(r.id).topic,
-      level: r.level,
-      position: r.position,
-      total: r.questions.length,
-      text: q.text,
-      table: q.table,
-      fee: campaignFee(progress[r.id]),
+  const state = (): CampusState => campusState(data, { coins, diamonds }, start.available ?? true);
+  const setUnlock = (id: string, st: 'built' | 'done' | 'open' | 'ignored', stars = 0) => {
+    data = {
+      ...data,
+      unlocks: { ...data.unlocks, [id]: { state: st, stars: Math.max(stars, data.unlocks[id]?.stars ?? 0) } },
     };
+  };
+  const cards = (r: RunState) => buildCampaign({ target: r.target, level: r.level, seed: r.seed, ph: r.ph }).cards;
+  const view = (r: RunState) => {
+    const list = cards(r);
+    const card = list[r.position];
+    if (!card) throw new Error('carte absente');
+    return cardView(card, r, r.position, list.length);
   };
 
   return {
     coins: () => coins,
     state,
-    fund(id: CampusEquipmentId): CampusState {
-      const { level, tested } = progress[id];
-      const cost = nextCost(id, level);
-      if (cost === null) throw new CampusConflict('Niveau maximal (3).');
-      if (!isUnlocked(id, progress)) throw new CampusConflict('Cet équipement est encore fermé.');
-      if (level > 0 && !tested) throw new CampusConflict('Termine une campagne au niveau actuel pour l’améliorer.');
-      if (coins < cost) throw new CampusConflict(`Il te faut ${cost} pièces.`);
+    fund(id: CampusEquipmentId | (typeof MONUMENTS)[number]['id']): CampusState {
+      const cost = checkFund(data, coins, id);
       coins -= cost;
-      set(id, { level: level + 1, tested: false });
+      if (MONUMENTS.some((m) => m.id === id)) setUnlock(id, 'built');
+      else {
+        const e = data.equipment[id as CampusEquipmentId];
+        data = { ...data, equipment: { ...data.equipment, [id]: { ...e, level: e.level + 1, tested: false } } };
+      }
       return state();
     },
     installSensor(): CampusState {
-      if (progress.mare.level === 0) throw new CampusConflict('Construis d’abord la Station de la mare.');
-      if (progress.mare.sensor) throw new CampusConflict('Le capteur de pH est déjà installé.');
-      if (diamonds < CAMPUS_PH_DIAMONDS) throw new CampusConflict(`Il te faut ${CAMPUS_PH_DIAMONDS} diamants.`);
-      diamonds -= CAMPUS_PH_DIAMONDS;
-      set('mare', { sensor: true });
+      diamonds -= checkSensor(data, diamonds);
+      data = { ...data, sensor: true };
       return state();
     },
-    start(id: CampusEquipmentId): CampusRun {
-      const { level, sensor } = progress[id];
-      if (level === 0) throw new CampusConflict('Construis d’abord cet équipement.');
-      if (coins < campaignFee(progress[id])) throw new CampusConflict('Il te faut 15 pièces.');
-      const offset = book.filter((e) => e.equipmentId === id).length;
-      const seed = id === 'mare' && offset > 0 ? ++draws + 100 : null;
-      run = { id, level, questions: campusQuestions(id, level, { seed, offset, ph: sensor }), position: 0, score: 0 };
-      return { question: view(run) };
+    start(target: CampusTargetId): CampusRun {
+      const level = checkRun(data, target);
+      const seed = isFirstRun(data, target, level) ? null : ++draws + 100;
+      run = { target, level, seed, ph: data.sensor, position: 0, score: 0, errors: 0, missed: false };
+      return { card: view(run) };
     },
-    answer({ position, answer }: CampusAnswer): CampusAnswerResult {
-      const current = run;
-      const q = current?.questions[current.position];
-      if (!current || !q) throw new CampusConflict('Aucune recherche en cours.');
-      if (position !== current.position) throw new CampusConflict('Cette question n’est plus en cours.');
-      const correct = answer === q.answer;
-      const score = current.score + (correct ? 1 : 0);
-      const reply = { correct, expected: q.answer, explanation: q.explanation };
-      if (current.position + 1 < current.questions.length) {
-        run = { ...current, position: current.position + 1, score };
-        return { ...reply, next: view(run), done: null };
+    answer({ position, choice }: CampusAnswer): CampusAnswerResult {
+      if (!run) throw new CampusRefusal('Aucune campagne en cours.');
+      const list = cards(run);
+      const result = step(run, list, position, choice);
+      if (!result.correct) {
+        run = result.run;
+        return { correct: false, message: result.message, scene: result.scene, next: null, done: null };
       }
-      const paid = campaignFee(progress[current.id]);
-      if (coins < paid) throw new CampusConflict(`Il te faut ${paid} pièces.`);
-      coins -= paid;
-      set(current.id, { tested: true });
+      if (!result.finished) {
+        run = result.run;
+        return { correct: true, message: result.message, scene: null, next: view(run), done: null };
+      }
+      const finished = result.run;
+      const { journal } = buildCampaign({
+        target: finished.target,
+        level: finished.level,
+        seed: finished.seed,
+        ph: finished.ph,
+      });
+      const done = complete(data, finished);
+      if (done.equipment) {
+        const e = data.equipment[done.equipment.id];
+        const stars = [...e.stars] as [number, number, number];
+        stars[done.equipment.level - 1] = done.equipment.stars;
+        data = {
+          ...data,
+          equipment: {
+            ...data.equipment,
+            [done.equipment.id]: { ...e, stars, tested: e.level === done.equipment.level ? true : e.tested },
+          },
+        };
+      }
+      if (done.unlock) setUnlock(done.unlock.id, 'done', done.unlock.stars);
+      if (done.reward) data = { ...data, decor: { ...data.decor, [done.reward]: null } };
+      if (done.event) setUnlock(done.event, 'open');
+      data = { ...data, campaigns: done.campaigns };
       book.unshift({
         id: `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`,
         createdAt: new Date().toISOString(),
-        equipmentId: current.id,
-        topic: equipmentDef(current.id).topic,
-        level: current.level,
-        score,
-        total: current.questions.length,
+        targetId: finished.target,
+        topic: targetName(finished.target),
+        level: finished.level,
+        score: finished.score,
+        total: list.length,
+        stars: done.stars,
+        journal,
       });
       run = null;
-      return { ...reply, next: null, done: { score, total: current.questions.length, paid } };
+      const event = done.event ? EVENTS.find((e) => e.id === done.event) : undefined;
+      return {
+        correct: true,
+        message: result.message,
+        scene: null,
+        next: null,
+        done: {
+          score: finished.score,
+          total: list.length,
+          errors: finished.errors,
+          stars: done.stars,
+          journal,
+          reward: done.reward ? (DECOR.find((d) => d.id === done.reward)?.name ?? null) : null,
+          event: event ? { id: event.id, name: event.name, intro: event.intro } : null,
+        },
+      };
+    },
+    ignore(eventId: CampusEventId): CampusState {
+      if (data.unlocks[eventId]?.state !== 'open') throw new CampusRefusal('Cet événement n’est pas en cours.');
+      setUnlock(eventId, 'ignored');
+      return state();
+    },
+    decor(action: CampusDecorAction): CampusState {
+      if (action.action === 'buy') {
+        coins -= checkDecorBuy(data, coins, action.decorId);
+        data = { ...data, decor: { ...data.decor, [action.decorId]: null } };
+      } else data = { ...data, decor: placeDecor(data, action.decorId, action.slot) };
+      return state();
     },
     notebook: (): CampusNotebookEntry[] => book,
   };

@@ -1,11 +1,153 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CampusAnswerResult, CampusQuestion } from '@epicademie/shared';
+import type { CampusAnswerResult, CampusCard } from '@epicademie/shared';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
-import { answerQuestion } from './api.ts';
+import { answerCard } from './api.ts';
+import { CardTable, CardVisualView, MiniScene } from './CardVisual.tsx';
+import { Referent, Stars } from './Stars.tsx';
+
+type Done = NonNullable<CampusAnswerResult['done']>;
+
+/** Étiquettes à remettre dans l'ordre : on touche les étiquettes l'une après l'autre, puis on valide. */
+function OrderInput({
+  card,
+  order,
+  locked,
+  onChange,
+  onSend,
+}: {
+  readonly card: CampusCard;
+  readonly order: readonly string[];
+  readonly locked: boolean;
+  readonly onChange: (order: string[]) => void;
+  readonly onSend: (choice: string) => void;
+}) {
+  const labelOf = (id: string) => card.choices.find((ch) => ch.id === id)?.label ?? '';
+  return (
+    <div className="flex flex-col gap-2">
+      <ol
+        aria-label="Ta réponse, dans l’ordre"
+        className="bg-surface-2 flex min-h-12 flex-col gap-1 rounded-xl p-2 text-sm font-bold"
+      >
+        {order.length === 0 && <li className="opacity-80">Touche les étiquettes dans l’ordre.</li>}
+        {order.map((id, i) => (
+          <li key={id}>
+            {i + 1}. {labelOf(id)}
+          </li>
+        ))}
+      </ol>
+      <div className="grid gap-2">
+        {card.choices
+          .filter((ch) => !order.includes(ch.id))
+          .map((ch) => (
+            <GameButton
+              key={ch.id}
+              variant="surface"
+              size="sm"
+              disabled={locked}
+              onClick={() => onChange([...order, ch.id])}
+            >
+              {ch.label}
+            </GameButton>
+          ))}
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <GameButton variant="surface" size="sm" disabled={order.length === 0 || locked} onClick={() => onChange([])}>
+          Effacer
+        </GameButton>
+        <GameButton
+          variant="success"
+          size="sm"
+          disabled={order.length !== card.choices.length || locked}
+          onClick={() => onSend(order.join(','))}
+        >
+          Valider l’ordre
+        </GameButton>
+      </div>
+    </div>
+  );
+}
+
+function Choices({
+  card,
+  locked,
+  onSend,
+}: {
+  readonly card: CampusCard;
+  readonly locked: boolean;
+  readonly onSend: (choice: string) => void;
+}) {
+  return (
+    <div className={`grid gap-2 ${card.choices.length === 2 ? 'grid-cols-2' : ''}`}>
+      {card.choices.map((ch) => (
+        <GameButton key={ch.id} variant="accent" size="sm" disabled={locked} onClick={() => onSend(ch.id)}>
+          {ch.label}
+        </GameButton>
+      ))}
+    </div>
+  );
+}
+
+function CardBody({
+  card,
+  order,
+  locked,
+  onOrder,
+  onSend,
+}: {
+  readonly card: CampusCard;
+  readonly order: readonly string[];
+  readonly locked: boolean;
+  readonly onOrder: (order: string[]) => void;
+  readonly onSend: (choice: string) => void;
+}) {
+  return (
+    <>
+      {card.intro && <p className="bg-surface-2 rounded-xl p-3 text-sm leading-snug font-bold">{card.intro}</p>}
+      {card.table && <CardTable table={card.table} />}
+      {card.visual && <CardVisualView visual={card.visual} />}
+      <p className="text-lg leading-snug font-bold">{card.prompt}</p>
+      {card.terms.length > 0 && (
+        <dl className="text-sm leading-snug">
+          {card.terms.map((t) => (
+            <div key={t.word}>
+              <dt className="inline font-bold">{t.word} :</dt> <dd className="inline">{t.definition}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {card.kind === 'ordre' ? (
+        <OrderInput card={card} order={order} locked={locked} onChange={onOrder} onSend={onSend} />
+      ) : (
+        <Choices card={card} locked={locked} onSend={onSend} />
+      )}
+    </>
+  );
+}
+
+function Feedback({
+  result,
+  problem,
+}: {
+  readonly result: CampusAnswerResult | null;
+  readonly problem: string | null;
+}) {
+  return (
+    <div role="status" aria-live="polite" className="flex flex-col gap-2 leading-snug">
+      {result && (
+        <div className={`rounded-xl p-3 ${result.correct ? 'bg-success/25' : 'bg-danger/25'}`}>
+          {result.scene && <MiniScene quarter={result.scene} />}
+          <p className="font-bold">{result.message}</p>
+        </div>
+      )}
+      {problem && <p className="font-bold">{problem}</p>}
+    </div>
+  );
+}
 
 /**
- * Campagne (fenêtre) : une question vrai/faux à la fois, la bonne réponse et son explication après chaque réponse, puis
- * l'enregistrement au carnet avec le score. Le serveur corrige et garde la question en cours ; on n'a jamais la réponse avant.
+ * Campagne (fenêtre) : une carte de décision à la fois. Une erreur montre sa conséquence dans une mini-scène, la carte
+ * reste là pour un nouvel essai (jamais bloqué, jamais payant). La fin donne les étoiles et la phrase du carnet. Le serveur
+ * corrige et garde la carte en cours : on n'a jamais la réponse avant.
  */
 export function CampaignDialog({
   profileId,
@@ -14,30 +156,36 @@ export function CampaignDialog({
   onDone,
 }: {
   readonly profileId: string;
-  readonly first: CampusQuestion;
+  readonly first: CampusCard;
   readonly onClose: () => void;
-  /** La campagne est enregistrée : score et total. */
-  readonly onDone: (score: number, total: number) => void;
+  readonly onDone: (done: Done) => void;
 }) {
-  const [question, setQuestion] = useState(first);
+  const [card, setCard] = useState(first);
   const [result, setResult] = useState<CampusAnswerResult | null>(null);
+  const [order, setOrder] = useState<string[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
 
   useEffect(() => dialog.current?.focus(), []);
+  // Échap ferme la campagne : écouteur sur la fenêtre elle-même (le focus y reste).
   useEffect(() => {
+    const el = dialog.current;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    el?.addEventListener('keydown', onKey);
+    return () => el?.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  async function answer(value: boolean) {
-    if (busy || result) return;
+  const wrong = result !== null && !result.correct;
+  const solved = result?.correct === true;
+  const done = result?.done ?? null;
+
+  async function send(choice: string) {
+    if (busy || solved) return;
     setBusy(true);
     setProblem(null);
     try {
-      setResult(await answerQuestion(profileId, question.position, value));
+      setResult(await answerCard(profileId, card.position, choice));
     } catch (error: unknown) {
       setProblem(error instanceof Error ? error.message : 'Problème de connexion');
     } finally {
@@ -45,19 +193,23 @@ export function CampaignDialog({
     }
   }
 
-  function next() {
-    if (!result) return;
-    if (result.next) {
-      setQuestion(result.next);
-      setResult(null);
-    } else if (result.done) {
-      onDone(result.done.score, result.done.total);
-    }
+  function retry() {
+    setResult(null);
+    setOrder([]);
   }
 
-  const last = result?.next === null;
+  function next() {
+    if (!result?.correct) return;
+    if (result.next) {
+      setCard(result.next);
+      setResult(null);
+      setOrder([]);
+    } else if (result.done) onDone(result.done);
+  }
+
+  const showLevel = !card.topic.startsWith('Défi') && /^(eco|tech|info|maths)-/.test(card.targetId);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3">
       <div aria-hidden className="absolute inset-0 bg-black/60" onClick={onClose} />
       <div
         ref={dialog}
@@ -65,68 +217,70 @@ export function CampaignDialog({
         aria-modal="true"
         aria-labelledby="campagne-titre"
         tabIndex={-1}
-        className="cartoon bg-surface relative flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto p-5 outline-none"
+        className="cartoon bg-surface relative flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto p-4 outline-none"
       >
-        <p className="text-success text-sm font-bold tracking-widest uppercase">
-          Question {question.position + 1} / {question.total}
-        </p>
-        <h2 id="campagne-titre" className="font-display text-toon text-2xl leading-tight">
-          {question.topic}
-        </h2>
-        {question.table && (
-          <table className="cartoon bg-surface-2 w-full text-left text-sm">
-            <caption className="sr-only">{question.table.caption}</caption>
-            <thead>
-              <tr>
-                {question.table.headers.map((h) => (
-                  <th key={h} scope="col" className="px-3 py-1 font-bold">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {question.table.rows.map((row) => (
-                <tr key={row[0]}>
-                  {row.map((cell, i) =>
-                    i === 0 ? (
-                      <th key={i} scope="row" className="px-3 py-0.5 font-bold">
-                        {cell}
-                      </th>
-                    ) : (
-                      <td key={i} className="px-3 py-0.5">
-                        {cell}
-                      </td>
-                    ),
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-        <p className="text-lg leading-snug font-bold">{question.text}</p>
-        <div className="grid grid-cols-2 gap-3">
-          <GameButton variant="success" disabled={busy || result !== null} onClick={() => void answer(true)}>
-            Vrai
-          </GameButton>
-          <GameButton variant="accent" disabled={busy || result !== null} onClick={() => void answer(false)}>
-            Faux
-          </GameButton>
+        <div className="flex items-center gap-3">
+          <Referent name={card.referent} quarter={card.quarter} mood={wrong ? 'wow' : solved ? 'proud' : 'happy'} />
+          <div className="min-w-0 flex-1">
+            <h2 id="campagne-titre" className="font-display text-toon text-xl leading-tight">
+              {card.topic}
+            </h2>
+            <p className="text-sm font-bold">
+              <span>
+                Carte {card.position + 1} / {card.total}
+              </span>
+              {showLevel && <span> · niveau {card.level}</span>}
+            </p>
+          </div>
         </div>
-        <p role="status" className="min-h-[1.3em] leading-snug">
-          {result &&
-            `${result.correct ? 'Bonne réponse. ' : `Réponse attendue : ${result.expected ? 'vrai' : 'faux'}. `}${result.explanation}`}
-          {problem}
-        </p>
-        {result && (
+        {done ? (
+          <Summary done={done} />
+        ) : (
+          <CardBody
+            card={card}
+            order={order}
+            locked={busy || solved || wrong}
+            onOrder={setOrder}
+            onSend={(c) => void send(c)}
+          />
+        )}
+        <Feedback result={result} problem={problem} />
+        {wrong && (
+          <GameButton variant="primary" className="w-full" onClick={retry}>
+            Réessayer
+          </GameButton>
+        )}
+        {solved && (
           <GameButton variant="primary" className="w-full" onClick={next}>
-            {last ? 'Enregistrer la campagne' : 'Question suivante'}
+            {done ? 'Continuer' : 'Carte suivante'}
           </GameButton>
         )}
         <GameButton variant="surface" size="sm" className="w-full" onClick={onClose}>
           Fermer la campagne
         </GameButton>
       </div>
+    </div>
+  );
+}
+
+function Summary({ done }: { readonly done: Done }) {
+  return (
+    <div className="flex flex-col items-center gap-2 text-center">
+      <p className="font-display text-toon text-2xl">Campagne réussie</p>
+      <Stars count={done.stars} size={36} />
+      <p className="font-bold">
+        {done.score} carte{done.score > 1 ? 's' : ''} réussie{done.score > 1 ? 's' : ''} du premier coup sur{' '}
+        {done.total}
+      </p>
+      <p className="bg-surface-2 w-full rounded-xl p-3 text-left text-sm leading-snug">
+        <strong>Carnet.</strong> {done.journal.decided} {done.journal.basedOn}
+      </p>
+      {done.reward && <p className="font-bold">Décor gagné : {done.reward}.</p>}
+      {done.event && (
+        <p className="bg-surface-2 w-full rounded-xl p-3 text-left text-sm leading-snug font-bold">
+          Événement : {done.event.name}. {done.event.intro}
+        </p>
+      )}
     </div>
   );
 }
