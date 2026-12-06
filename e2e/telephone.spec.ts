@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
-import { expectHud } from './hudChecks.ts';
+import { expectEquipmentFullyVisible, expectHud, openGameMenu } from './hudChecks.ts';
 
 /**
  * Téléphone tenu droit : barre d'outils fine en bas, un seul outil ouvert, énoncé jamais masqué,
- * choix toujours affichés, saisie repliée au repos, Indice dans les équipements du HUD.
+ * choix toujours affichés, saisie repliée au repos, équipements du combat dans l'onglet sac.
  */
 test.beforeEach(({ viewport }, info) => {
   test.skip(info.project.name !== 'smartphone' || !viewport, 'disposition du téléphone tenu droit');
@@ -35,7 +35,7 @@ test('saisie : réponse dépliée, barre en bas, un seul outil, énoncé et HUD 
   await expect(opened).toHaveCount(1);
   await expect(tab('Répondre')).toHaveAttribute('aria-selected', 'true');
   await expect(title).toBeInViewport({ ratio: 1 });
-  await expectHud(page, { equipment: true });
+  await expectHud(page);
   const height = page.viewportSize()!.height;
   const hud = await box(page, '[data-hud]');
   const bar = await box(page, '[role="tablist"]');
@@ -44,15 +44,9 @@ test('saisie : réponse dépliée, barre en bas, un seul outil, énoncé et HUD 
   for (const t of await page.getByRole('tab').all()) {
     expect((await t.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
   }
-  // Indice : un équipement du menu « Équipement », plus rien dans la barre ; le OK ne donne pas d'indice.
-  await tab('Équipement').click();
-  await expect(page.getByRole('tabpanel').getByRole('button', { name: /^Utiliser un Indice/ })).toBeVisible();
-  await tab('Équipement').click();
-  await expect(
-    page.getByRole('region', { name: 'Réponse et outils' }).getByRole('button', { name: /Indice/ }),
-  ).toHaveCount(0);
-
-  await expect(page.getByRole('button', { name: 'OK' })).toBeDisabled();
+  // Entraînement : plus d'Indice ni d'onglet sac.
+  await expect(tab('Équipement')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'OK' })).toBeEnabled();
   await tab('Répondre').click();
   await expect(key).toBeHidden();
 
@@ -90,8 +84,8 @@ test('saisie : réponse dépliée, barre en bas, un seul outil, énoncé et HUD 
   await expect(ok).toBeInViewport({ ratio: 1 });
   await expect(ok).toBeEnabled();
   await ok.click();
-  // Réponse envoyée : la question suivante arrive avec son pavé déplié, OK inactif.
-  await expect(ok).toBeDisabled();
+  // Réponse envoyée : la question suivante arrive avec son pavé déplié ; OK reste actif (coup de pouce sans réponse).
+  await expect(ok).toBeEnabled();
 });
 
 test('QCM : aucun outil, les choix restent affichés', async ({ page }) => {
@@ -132,7 +126,7 @@ test('clavier de l’appareil ouvert : HUD, énoncé et champ dans la hauteur vi
   await expect(page.locator('html')).not.toHaveAttribute('data-typing');
 });
 
-test('combat : objets, signalement et Pause dans le menu Équipement', async ({ page }) => {
+test('combat : équipements dans le sac, signalement et Pause dans le menu du HUD', async ({ page }) => {
   await newPlayer(page);
   // Deux objets et une case vide : l'équipement est fixé dans la réponse du serveur (affichage seul).
   await page.route('**/api/v1/battles', async (route) => {
@@ -143,14 +137,29 @@ test('combat : objets, signalement et Pause dans le menu Équipement', async ({ 
   await page.goto('/partie/boss/m5-relatifs');
   await skipDialogue(page);
   await expect(page.locator('main[data-turn]')).toBeVisible({ timeout: 10_000 });
-  // Téléphone : plus d'objets dans le HUD ; le menu « Équipement » les propose, avec leur nom.
-  await expect(page.locator('[data-hud]').getByRole('button')).toHaveCount(0);
+  // Téléphone : le HUD n'a qu'un bouton (son menu) ; le sac ne propose que les équipements, icône et nom.
+  await expect(page.locator('[data-hud]').getByRole('button')).toHaveCount(1);
   await page.getByRole('tab', { name: 'Équipement' }).click();
   const items = page.getByRole('tabpanel').getByLabel('Objets équipés').getByRole('button');
   await expect(items).toHaveCount(2);
   await expect(items.first()).toContainText('Bouclier');
-  await expect(page.getByRole('tabpanel').getByRole('button', { name: 'Pause' })).toBeVisible();
-  await expect(page.getByRole('tabpanel').getByRole('button', { name: 'Signaler cette question' })).toBeVisible();
+  await expectEquipmentFullyVisible(page);
   await page.getByRole('tab', { name: 'Équipement' }).click();
   await expectHud(page, { equipment: true });
+});
+
+test('combat sans équipement : pas d’onglet sac, menu du HUD seul', async ({ page }) => {
+  await newPlayer(page);
+  await page.route('**/api/v1/battles', async (route) => {
+    const response = await route.fetch();
+    const view = (await response.json()) as object;
+    await route.fulfill({ response, json: { ...view, equipped: [] } });
+  });
+  await page.goto('/partie/boss/m5-relatifs');
+  await skipDialogue(page);
+  await expect(page.locator('main[data-turn]')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole('tab', { name: 'Équipement' })).toHaveCount(0);
+  await openGameMenu(page);
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Signaler cette question' })).toBeVisible();
 });

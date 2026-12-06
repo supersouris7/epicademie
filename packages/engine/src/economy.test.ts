@@ -214,7 +214,7 @@ describe('gains attendus des coffres : l’échelle unique garde l’économie',
   const BEFORE: Gain = [469, 13_030, 66];
 
   /**
-   * Campus (docs/adr/0061) : pièces gagnées par jour de jeu = coffre du jour, coffres de la série de feu (4e et 7e
+   * Campus (docs/adr/0063) : pièces gagnées par jour de jeu = coffre du jour, coffres de la série de feu (4e et 7e
    * jour d'un cycle) et coffres de maîtrise de la simulation (la médiane de l'année, ramenée au jour). Le duel n'est pas
    * compté (il suppose un partenaire).
    */
@@ -230,8 +230,8 @@ describe('gains attendus des coffres : l’échelle unique garde l’économie',
     expect(STATION / struggling).toBeLessThanOrEqual(10);
   });
 
-  it('Campus : paliers croissants, Station complète à 460 pièces', () => {
-    expect(STATION).toBe(460);
+  it('Campus : paliers croissants, Station complète à 370 pièces', () => {
+    expect(STATION).toBe(370);
     expect(CAMPUS_PRICES.n1).toBeLessThan(CAMPUS_PRICES.n2);
     expect(CAMPUS_PRICES.n2).toBeLessThan(CAMPUS_PRICES.n3);
   });

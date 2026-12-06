@@ -287,7 +287,7 @@ describe('Campus : N3 (Vérifier)', () => {
 });
 
 describe('Campus : catalogue', () => {
-  it('prix : un seul endroit (shared), 60 / 150 / 250 pièces, capteur de pH 3 diamants et « bientôt »', () => {
+  it('prix : un seul endroit (shared), 50 / 120 / 200 pièces, capteur de pH 3 diamants et « bientôt »', () => {
     const [branch] = CAMPUS_BRANCHES;
     expect(branch?.projects[0]?.levels.map((l) => l.price)).toEqual([
       { kind: 'coins', amount: CAMPUS_PRICES.n1 },

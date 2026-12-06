@@ -33,7 +33,7 @@ src/
 | `training`  | parties hors boss, correction serveur, répétition espacée, coffres                                  |
 | `battles`   | combats de boss (état serveur), boss vaincus, médailles, équipement                                 |
 | `inventory` | objets possédés, équipement, boutique                                                               |
-| `campus`    | financement de projets (pièces), campagnes de recherche, carnet ([ADR 0061](../adr/0061-campus.md)) |
+| `campus`    | financement de projets (pièces), campagnes de recherche, carnet ([ADR 0063](../adr/0063-campus.md)) |
 | `realtime`  | présence, messages prédéfinis, arène, Duel, salles à code (socket.io)                               |
 | `system`    | santé, disponibilité, métriques, réseau local, présence                                             |
 | `telemetry` | erreurs remontées par le navigateur                                                                 |

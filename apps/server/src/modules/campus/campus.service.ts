@@ -52,7 +52,7 @@ function viewOf(run: CampusRunRow, tried: readonly string[]): CampusCard {
 }
 
 /**
- * Campus (docs/adr/0061) : financement de projets avec des pièces et campagnes de recherche. Le serveur est seul à
+ * Campus (docs/adr/0063) : financement de projets avec des pièces et campagnes de recherche. Le serveur est seul à
  * connaître les prix, les prérequis et les bonnes réponses ; il ne crédite jamais rien (ni XP, ni pièces, ni coffre).
  */
 export function createCampusService({ db, clock, random }: CampusDeps) {

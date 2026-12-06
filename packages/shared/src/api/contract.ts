@@ -923,7 +923,7 @@ export const api = {
     response: PurchaseSchema,
   }),
 
-  // ——— Campus (docs/adr/0061) ———
+  // ——— Campus (docs/adr/0063) ———
   campus: endpoint({
     method: 'GET',
     path: '/profiles/:id/campus',

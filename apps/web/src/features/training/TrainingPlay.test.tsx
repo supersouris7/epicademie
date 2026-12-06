@@ -1,7 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { generate, type Question } from '@epicademie/content';
-import { interfaceText } from '../../testing/interfaceText.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
 import { passDelay } from '../../testing/passDelay.ts';
 
@@ -93,53 +92,36 @@ describe('partie d’entraînement', () => {
   });
 
   const STOCK = { bouclier: 2, soin: 2, indice: 3 };
-  const USE = (n: number) => `Utiliser un Indice, il t’en reste ${n}`;
   const bubble = () => document.querySelector<HTMLElement>('[data-hint-bubble]');
+  const sent = (server: ReturnType<typeof renderApp>['server']) =>
+    server.calls
+      .filter((c) => c.path.endsWith('/answers'))
+      .map((c) => c.body as { attempt: number; response: unknown });
 
-  it('Indice du sac : un toucher, bulle hors de l’énoncé, aucun coût ; rouvrir est gratuit', async () => {
-    const { user, server } = renderApp(PATH, { inventory: STOCK });
-    const hints = () => server.calls.filter((c) => c.path.endsWith('/hints'));
-    const noCost = () => expect(interfaceText()).not.toMatch(/XP|moitié|coût|restant/i);
-    await screen.findByRole('button', { name: USE(3) });
-    noCost();
-    // Bouclier et Soin n'ont pas de sens sans combat.
-    expect(screen.queryByRole('button', { name: /Bouclier|Soin/ })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: USE(3) }));
-    expect(await screen.findByText('Indice :')).toBeInTheDocument();
-    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 }).closest('section')).not.toContainElement(bubble());
-    noCost();
-    expect(hints()).toHaveLength(1);
-    await user.click(screen.getByRole('button', { name: 'Fermer' }));
-    expect(bubble()).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Revoir l’indice' }));
-    expect(bubble()).not.toBeNull();
-    await user.keyboard('{Escape}');
-    expect(bubble()).toBeNull();
-    // L'Indice est un équipement du HUD ; le bouton OK ne donne plus d'indice.
-    expect(screen.queryByRole('button', { name: /Je ne sais pas/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'OK' })).toBeDisabled();
-    await user.keyboard('?');
-    expect(bubble()).toBeNull();
-    const equipment = document.querySelector<HTMLElement>('[data-hud] [aria-label="Objets équipés"]')!;
-    await user.click(within(equipment).getByRole('button', { name: 'Revoir l’indice' }));
-    expect(bubble()).not.toBeNull();
-    expect(hints()).toHaveLength(1);
-    await user.click(screen.getByRole('button', { name: 'Utiliser un autre Indice, il t’en reste 2' }));
-    expect(await screen.findByText('Indice renforcé :')).toBeInTheDocument();
-    expect(hints().map((c) => (c.body as { rank: number }).rank)).toEqual([1, 2]);
-    expect(server.overview.inventory).toEqual({ ...STOCK, indice: 1 });
-    expect(screen.queryByRole('button', { name: /autre Indice/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Explique-moi' })).not.toBeInTheDocument();
-    expect(server.calls.some((c) => c.path.endsWith('/answers'))).toBe(false);
+  it('plus d’objet Indice à l’entraînement, même avec des Indices au sac : ni bouton, ni équipement', async () => {
+    const { server } = renderApp(PATH, { inventory: STOCK });
+    await screen.findByRole('button', { name: ANSWER_KEY });
+    expect(screen.queryByRole('button', { name: /Indice/ })).not.toBeInTheDocument();
+    expect(document.querySelector('[aria-label="Objets équipés"]')).toBeNull();
+    expect(server.calls.some((c) => c.path.endsWith('/hints'))).toBe(false);
   });
 
-  it('sac vide : aucun indice, Questy dit où en gagner', async () => {
+  it('« OK » sans réponse : actif, coup de pouce sans erreur annoncée, tentative ratée, pas de double envoi', async () => {
     const { user, server } = renderApp(PATH);
-    await user.click(await screen.findByRole('button', { name: 'Indice : tu n’en as plus' }));
-    expect(screen.getByText(/Ton sac est vide/)).toBeInTheDocument();
-    expect(screen.queryByText('Indice :')).not.toBeInTheDocument();
-    expect(server.calls.some((c) => c.path.endsWith('/hints'))).toBe(false);
+    const ok = await screen.findByRole('button', { name: ANSWER_KEY });
+    expect(ok).toBeEnabled();
+    await user.click(ok);
+    expect(await screen.findByText('Pas de souci, voici un coup de pouce !')).toBeInTheDocument();
+    expect(bubble()).not.toBeNull();
+    expect(screen.queryByText(/Pas encore|faux|raté/i)).not.toBeInTheDocument();
+    // Double toucher : le 2e essai n'est pas brûlé.
+    await user.click(screen.getByRole('button', { name: ANSWER_KEY }));
+    expect(sent(server)).toEqual([expect.objectContaining({ attempt: 1, response: { kind: 'unknown' } })]);
+    // Puis la vraie réponse au 2e essai.
+    await passDelay();
+    await answer(user, rightAnswer(lastQuestion(server)));
+    expect(await screen.findByText('Bien rattrapé !')).toBeInTheDocument();
+    expect(sent(server).map((a) => a.attempt)).toEqual([1, 2]);
   });
 
   it('serveur injoignable au démarrage : message et retour à l’accueil', async () => {

@@ -202,8 +202,8 @@ describe('chemin des matières', () => {
     await user.click(tile);
     const dialog = screen.getByRole('dialog', { name: 'Mes titres' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
-    const close = within(dialog).getByRole('button', { name: 'Fermer' });
-    expect(close).toHaveFocus();
+    expect(within(dialog).queryByRole('button', { name: 'Fermer' })).not.toBeInTheDocument();
+    expect(dialog).toHaveFocus();
     const items = within(dialog).getAllByRole('listitem');
     expect(items.map((i) => i.getAttribute('data-frame'))).toEqual(['base', 'bronze', 'argent', 'or', 'diamant']);
     expect(items[0]).toHaveTextContent('Débutant');
@@ -219,7 +219,7 @@ describe('chemin des matières', () => {
     expect(items[0]).not.toHaveTextContent('Toutes les matières');
     expect(dialog).not.toHaveTextContent(/ton titre/i);
     await user.tab();
-    expect(close).toHaveFocus();
+    expect(dialog).toHaveFocus();
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(tile).toHaveFocus();

@@ -191,7 +191,7 @@ function StoryPath({
   const rebuilt = relics.filter((r) => r.won === r.max).length;
   const emperor = assetSrc('bosses-empereur-empereur');
   return (
-    <PathList label="Chemin des matières">
+    <PathList compact label="Chemin des matières">
       {SUBJECTS.map((s) => {
         const label = subjectLabel(s.id, grade);
         const { won, max } = s.available ? relicOf(s.id) : { won: 0, max: 0 };

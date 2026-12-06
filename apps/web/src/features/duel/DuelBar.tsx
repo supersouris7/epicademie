@@ -1,7 +1,7 @@
 import { DUEL_LIVES, DUEL_ROUNDS_TO_WIN, type DuelFighter, type DuelView } from '@epicademie/shared';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { HUD_FRAME, HudBar, HudPortrait, LastLifeAnnouncer } from '../../shared/ui/game/Hud.tsx';
-import { fireLevel, type FireLevel } from '../../shared/ui/game/fire/level.ts';
+import { energyLevel, type EnergyLevel } from '../../shared/ui/game/energy/level.ts';
 
 /**
  * Barre du Duel (pièces du HUD de combat) : vies, bouclier et manches des deux joueurs. `streak` :
@@ -10,7 +10,7 @@ import { fireLevel, type FireLevel } from '../../shared/ui/game/fire/level.ts';
 export function DuelBar({ view, streak = 0 }: { readonly view: DuelView; readonly streak?: number }) {
   return (
     <div className={`${HUD_FRAME} flex items-start gap-2 px-2 py-1.5 sm:gap-3 sm:px-3`} aria-label="Duel" role="group">
-      <Fighter fighter={view.you} side="left" label={`${view.you.name} (toi)`} fire={fireLevel(streak, 'duel')} />
+      <Fighter fighter={view.you} side="left" label={`${view.you.name} (toi)`} fire={energyLevel(streak, 'duel')} />
       <span
         className="font-display text-toon shrink-0 self-center text-2xl leading-none text-[var(--gold)] italic"
         aria-hidden
@@ -31,7 +31,7 @@ function Fighter({
   readonly fighter: DuelFighter;
   readonly side: 'left' | 'right';
   readonly label: string;
-  readonly fire?: FireLevel | null;
+  readonly fire?: EnergyLevel | null;
 }) {
   const { lives, shield, roundsWon, away, hero, name } = fighter;
   const mirrored = side === 'right';

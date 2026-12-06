@@ -10,7 +10,7 @@ import type {
 import type { Rng } from '../rng.ts';
 
 /**
- * Modèle de contenu du Campus (docs/adr/0061, docs/campus.md) : branche → projets → niveaux → campagne → cartes.
+ * Modèle de contenu du Campus (docs/adr/0063, docs/campus.md) : branche → projets → niveaux → campagne → cartes.
  * Un nouveau parcours (maths, informatique, technologie, langues…) ajoute une branche, sans toucher au moteur
  * ni au serveur : les cartes ne sont que des données (texte, tableau, choix, bonne réponse, conséquences).
  */

@@ -17,7 +17,6 @@ import { Results } from './TrainingResults.tsx';
 import { TrainingQuestion } from './TrainingQuestion.tsx';
 import { useTraining, type TrainingSetup } from './useTraining.ts';
 import { useTrainingHint } from './useTrainingHint.ts';
-import { HintButton } from '../../shared/question/HintAid.tsx';
 import { SeriesBar } from './SeriesBar.tsx';
 import { nextOnPath, skillPath } from './path.ts';
 
@@ -56,7 +55,7 @@ function Game(setup: TrainingSetup) {
   const [memo, setMemo] = useState(false);
   const [paused, setPaused] = useState(false);
   const { state: s, ...act } = useTraining(setup, showToast);
-  const hint = useTrainingHint(s, act.askHint);
+  const hint = useTrainingHint(s);
   const { data: disabled } = useDisabledSkills();
   const notion = setup.skills[0] ?? '';
 
@@ -100,19 +99,15 @@ function Game(setup: TrainingSetup) {
   const skill = s.current ? getSkill(s.current.plan.skillId) : undefined;
   return (
     <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-3 px-3 pt-3 pb-3 sm:px-4">
-      <GameHud
-        onPause={pause}
-        equipment={
-          hint.control && (
-            <div className="flex gap-1.5" aria-label="Objets équipés">
-              <HintButton control={hint.control} />
-            </div>
-          )
-        }
-        report={s.current && <ReportButton question={s.current.question} />}
-      >
+      <GameHud onPause={pause} report={s.current && <ReportButton question={s.current.question} />}>
         <header className="flex min-h-14 shrink-0 items-center gap-3">
-          <HeroBubble hero={profile.hero} face={s.hero.face} text={s.hero.text} nonce={s.hero.nonce} />
+          {/* Entraînement : une bulle au début de la partie seulement, ensuite le héros réagit par son visage (client, 06/12). */}
+          <HeroBubble
+            hero={profile.hero}
+            face={s.hero.face}
+            text={s.hero.nonce === 1 ? s.hero.text : ''}
+            nonce={s.hero.nonce}
+          />
           <SeriesBar marks={s.marks} total={s.training.length} streak={s.streak} />
         </header>
       </GameHud>
@@ -130,6 +125,7 @@ function Game(setup: TrainingSetup) {
         gender={profile.gender}
         onPick={act.pick}
         onSubmit={act.submit}
+        onBlank={act.blank}
         onNext={act.next}
         bubble={hint.bubble}
         onMemo={() => {

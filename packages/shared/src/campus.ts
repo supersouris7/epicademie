@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Campus (docs/adr/0061) : mode facultatif où l'élève finance des projets avec ses pièces puis mène de courtes
+ * Campus (docs/adr/0063) : mode facultatif où l'élève finance des projets avec ses pièces puis mène de courtes
  * campagnes de recherche. Il ne crédite jamais rien (ni XP, ni pièces, ni coffre). Les prix, les prérequis et les
  * bonnes réponses sont connus du serveur seul : le client ne reçoit que ce qu'il affiche.
  */
@@ -163,7 +163,7 @@ export const CampusNotebookSchema = z.array(CampusNotebookEntrySchema);
  * Prix des financements, en un seul endroit (le serveur les lit ici ; le client reçoit ceux de ses nœuds). Jamais de
  * prix variable, de réduction ou de coût de rejeu. Le capteur de pH est annoncé mais pas encore en vente.
  */
-export const CAMPUS_PRICES = { n1: 60, n2: 150, n3: 250 } as const;
+export const CAMPUS_PRICES = { n1: 50, n2: 120, n3: 200 } as const;
 export const CAMPUS_PH_DIAMONDS = 3;
 /** Entrées de carnet gardées par profil : les plus anciennes sont supprimées. */
 export const CAMPUS_NOTEBOOK_MAX = 50;

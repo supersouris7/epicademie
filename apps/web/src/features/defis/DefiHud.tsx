@@ -2,9 +2,9 @@ import { AnimatePresence, motion } from 'motion/react';
 import { HERO_NAMES, type HeroId } from '@epicademie/shared';
 import type { HeroExpression } from '../../design/assets.ts';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
-import { ComboFlame } from '../../shared/battle/Strike.tsx';
+import { ComboBolt } from '../../shared/battle/Strike.tsx';
 import { HUD_FRAME, HudBar, HudPortrait, LastLifeAnnouncer } from '../../shared/ui/game/Hud.tsx';
-import { fireLevel } from '../../shared/ui/game/fire/level.ts';
+import { energyLevel } from '../../shared/ui/game/energy/level.ts';
 import { CHRONO_MS, SURVIE_HEARTS, type DefiId } from './rules.ts';
 import type { Feedback } from './useDefi.ts';
 
@@ -41,7 +41,7 @@ interface DefiHudProps {
 export function DefiHud(p: DefiHudProps) {
   const timePct = Math.min(100, (p.leftMs / Math.max(CHRONO_MS, p.leftMs)) * 100);
   const pulse = p.pressure && !p.reduce ? 'animate-pulse' : '';
-  const fire = fireLevel(p.streak, 'defi');
+  const fire = energyLevel(p.streak, 'defi');
   const lastLife = p.kind === 'survie' && p.hearts === 1;
   return (
     <header
@@ -128,7 +128,7 @@ export function DefiHud(p: DefiHudProps) {
             fire={fire}
           />
         )}
-        <ComboFlame combo={p.streak} className="text-lg sm:text-2xl" />
+        <ComboBolt combo={p.streak} className="text-lg sm:text-2xl" />
       </div>
     </header>
   );

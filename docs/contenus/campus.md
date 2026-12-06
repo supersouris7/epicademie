@@ -1,6 +1,6 @@
 # Campus : modèle de contenu
 
-Décision : [ADR 0061](../adr/0061-campus.md). Code : `packages/content/src/campus/`.
+Décision : [ADR 0063](../adr/0063-campus.md). Code : `packages/content/src/campus/`.
 
 ## Modèle
 

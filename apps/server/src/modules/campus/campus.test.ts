@@ -88,9 +88,9 @@ describe('Campus : accès et état', () => {
     expect(s.available).toBe(true);
     expect(s).toMatchObject({ branch: 'Écologie', project: 'Station de la mare', coins: 0, affordable: false });
     expect(s.nodes.map((n) => [n.id, n.state, n.price])).toEqual([
-      ['n1', 'fundable', { kind: 'coins', amount: 60 }],
-      ['n2', 'locked', { kind: 'coins', amount: 150 }],
-      ['n3', 'locked', { kind: 'coins', amount: 250 }],
+      ['n1', 'fundable', { kind: 'coins', amount: 50 }],
+      ['n2', 'locked', { kind: 'coins', amount: 120 }],
+      ['n3', 'locked', { kind: 'coins', amount: 200 }],
       ['ph', 'soon', { kind: 'diamonds', amount: 3 }],
     ]);
     expect(s.places.map((p) => `${p.name}: ${p.status}`)).toEqual([
@@ -107,9 +107,9 @@ describe('Campus : accès et état', () => {
   });
 
   it('« nouveau projet » (affordable) seulement avec le solde du prochain projet', async () => {
-    await setCoins(59);
+    await setCoins(49);
     expect((await state()).affordable).toBe(false);
-    await setCoins(60);
+    await setCoins(50);
     expect((await state()).affordable).toBe(true);
   });
 
@@ -125,31 +125,31 @@ describe('Campus : financement', () => {
     await setCoins(CAMPUS_PRICES.n1 - 1);
     const res = await fund('n1');
     expect(res.statusCode).toBe(409);
-    expect(res.json()).toMatchObject({ error: 'Il te faut 60 pièces.' });
+    expect(res.json()).toMatchObject({ error: 'Il te faut 50 pièces.' });
     const s = await state();
-    expect(s.coins).toBe(59);
+    expect(s.coins).toBe(49);
     expect(node(s, 'n1')?.state).toBe('fundable');
   });
 
-  it('débite exactement 60 pièces, une seule fois : la cabane apparaît à la mare', async () => {
+  it('débite exactement 50 pièces, une seule fois : la cabane apparaît à la mare', async () => {
     await setCoins(100);
     const res = await fund('n1');
     expect(res.statusCode).toBe(200);
     const s = res.json<CampusState>();
-    expect(s.coins).toBe(40);
+    expect(s.coins).toBe(50);
     expect(node(s, 'n1')?.state).toBe('funded');
     expect(s.places[0]).toMatchObject({ status: 'Station construite', elements: ['cabane'] });
     // Deuxième demande (double appui, autre onglet) : refus, aucun nouveau débit.
     const again = await fund('n1');
     expect(again.statusCode).toBe(409);
-    expect(await coinsOf()).toBe(40);
+    expect(await coinsOf()).toBe(50);
   });
 
   it('demandes simultanées (deux onglets) : un seul débit', async () => {
     await setCoins(500);
     const results = await Promise.all([fund('n1'), fund('n1'), fund('n1'), fund('n1')]);
     expect(results.map((r) => r.statusCode).sort()).toEqual([200, 409, 409, 409]);
-    expect(await coinsOf()).toBe(440);
+    expect(await coinsOf()).toBe(450);
   });
 
   it('refuse un niveau sans prérequis, sans débiter (même avec assez de pièces)', async () => {
@@ -162,14 +162,14 @@ describe('Campus : financement', () => {
     await fund('n1');
     // Financé mais pas terminé : le suivant reste fermé.
     expect((await fund('n2')).statusCode).toBe(409);
-    expect(await coinsOf()).toBe(940);
+    expect(await coinsOf()).toBe(950);
   });
 
   it('le client ne peut pas choisir le prix : le corps ne contient que le niveau', async () => {
     await setCoins(1000);
     const res = await t.http.inject({ method: 'POST', url: `${base()}/fund`, payload: { nodeId: 'n1', price: 1 } });
     expect(res.statusCode).toBe(200);
-    expect(await coinsOf()).toBe(940);
+    expect(await coinsOf()).toBe(950);
   });
 });
 
@@ -181,7 +181,7 @@ describe('Campus : campagnes', () => {
   });
 
   it('N1 : se tromper donne une conséquence et grise le choix, puis on passe ; le carnet garde la décision', async () => {
-    await setCoins(60);
+    await setCoins(50);
     await fund('n1');
     const res = await play('n1', true);
     expect(res.done).toMatchObject({
@@ -201,7 +201,7 @@ describe('Campus : campagnes', () => {
   });
 
   it('la 1re partie utilise le scénario par défaut, le rejeu un nouveau tirage (graine gardée par le serveur)', async () => {
-    await setCoins(60);
+    await setCoins(50);
     await fund('n1');
     await start('n1');
     const [first] = await t.database.db.select().from(campusRuns).where(eq(campusRuns.profileId, profile.id));
@@ -213,7 +213,7 @@ describe('Campus : campagnes', () => {
   });
 
   it('la vue ne contient jamais la bonne réponse ; les mauvais choix déjà essayés restent grisés', async () => {
-    await setCoins(60);
+    await setCoins(50);
     await fund('n1');
     const started = await start('n1');
     expect(started.body).not.toMatch(/correct|consequence|afficherait/);
@@ -232,7 +232,7 @@ describe('Campus : campagnes', () => {
   });
 
   it('refuse une carte qui n’est plus en cours et un choix inconnu', async () => {
-    await setCoins(60);
+    await setCoins(50);
     await fund('n1');
     await start('n1');
     expect((await answer('t3', 'observe')).statusCode).toBe(409);
@@ -240,7 +240,7 @@ describe('Campus : campagnes', () => {
   });
 
   it('la dernière réponse est comptée une seule fois (double appui)', async () => {
-    await setCoins(60);
+    await setCoins(50);
     await fund('n1');
     await start('n1');
     const cards = (await scenario('n1')).cards;
@@ -253,7 +253,7 @@ describe('Campus : campagnes', () => {
   });
 
   it('parcours complet N1 → N2 → N3 : panneau posé à l’emplacement recommandé, et il ne bouge plus au rejeu', async () => {
-    await setCoins(60 + 150 + 250);
+    await setCoins(50 + 120 + 200);
     await fund('n1');
     await play('n1');
     expect((await fund('n2')).json<CampusState>().places[1]).toMatchObject({ status: 'Poste construit' });
@@ -304,7 +304,7 @@ describe('Campus : indépendance et isolation', () => {
     await fund('n2');
     await play('n2');
     const p = (await t.http.inject('/api/v1/profiles')).json<Profile[]>().find((x) => x.id === profile.id);
-    expect(p).toMatchObject({ xp: 0, coins: 500 - 60 - 150, diamonds: 2 });
+    expect(p).toMatchObject({ xp: 0, coins: 500 - 50 - 120, diamonds: 2 });
     for (const table of [
       'sessions',
       'attempts',
@@ -338,7 +338,7 @@ describe('Campus : indépendance et isolation', () => {
       const res = await theirs.inject({ method, url: `${base()}${suffix}`, payload });
       expect(res.statusCode, `${method} ${suffix}`).toBe(404);
     }
-    expect(await coinsOf()).toBe(440);
+    expect(await coinsOf()).toBe(450);
     expect((await t.http.inject({ url: base(), headers: { cookie: '' } })).statusCode).toBe(401);
   });
 
@@ -353,7 +353,7 @@ describe('Campus : indépendance et isolation', () => {
   });
 
   it('supprimer le profil supprime tout son Campus', async () => {
-    await setCoins(60);
+    await setCoins(50);
     await fund('n1');
     await start('n1');
     await campusRepo(t.database.db).addNotebook(profile.id, 'n1', { total: 12 });
@@ -364,7 +364,7 @@ describe('Campus : indépendance et isolation', () => {
   });
 
   it('l’export de la famille contient le Campus du profil', async () => {
-    await setCoins(60);
+    await setCoins(50);
     await fund('n1');
     const res = await t.http.inject('/api/v1/family/export');
     expect(res.statusCode).toBe(200);

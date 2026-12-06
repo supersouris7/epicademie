@@ -25,7 +25,7 @@ test('captures : campus vide, arbre, fiche, financement, niveaux, erreur, pannea
   test.skip(!dir, 'captures à la demande');
   test.setTimeout(180_000);
   const page: Page = await newPlayer(browser, `Cap${Date.now() % 100000}`, {});
-  await stubCampus(page, { coins: 470 });
+  await stubCampus(page, { coins: 380 });
   const name = info.project.name;
   // Smartphone : la taille de référence des écrans du Campus (tenu droit, 360 × 640).
   if (name === 'smartphone') await page.setViewportSize({ width: 360, height: 640 });
@@ -47,9 +47,9 @@ test('captures : campus vide, arbre, fiche, financement, niveaux, erreur, pannea
   await shot('arbre');
 
   const levels: { id: CampusLevelId; title: string; price: number; built: string }[] = [
-    { id: 'n1', title: 'Construire la station de la mare', price: 60, built: 'Station construite !' },
-    { id: 'n2', title: 'Ajouter un poste au ruisseau', price: 150, built: 'Poste construit !' },
-    { id: 'n3', title: 'Installer le panneau d’observation', price: 250, built: 'Panneau financé' },
+    { id: 'n1', title: 'Construire la station de la mare', price: 50, built: 'Station construite !' },
+    { id: 'n2', title: 'Ajouter un poste au ruisseau', price: 120, built: 'Poste construit !' },
+    { id: 'n3', title: 'Installer le panneau d’observation', price: 200, built: 'Panneau financé' },
   ];
   for (const [i, level] of levels.entries()) {
     const n = i + 1;

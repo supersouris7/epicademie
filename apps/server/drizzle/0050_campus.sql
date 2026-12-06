@@ -1,4 +1,4 @@
--- Campus (docs/adr/0061) : trois tables nouvelles, une ligne par profil (financements, carnet, campagne en cours).
+-- Campus (docs/adr/0063) : trois tables nouvelles, une ligne par profil (financements, carnet, campagne en cours).
 -- Aucune donnée existante touchée ; supprimées avec le profil (cascade).
 -- Retour arrière : le code précédent ignore ces tables ; pour les supprimer :
 --   DROP TABLE "campus_runs"; DROP TABLE "campus_notebook"; DROP TABLE "campus_nodes";

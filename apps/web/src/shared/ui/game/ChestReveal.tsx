@@ -54,6 +54,13 @@ function lootOf(chests: readonly Chest[]) {
   ];
 }
 
+/** Butin d'un ou de plusieurs coffres en une ligne (« +120 pièces · +1 diamant »), pour la pastille du bilan. */
+export function LootDigest({ chests }: { readonly chests: readonly Chest[] }) {
+  return lootOf(chests)
+    .map((l) => l.label)
+    .join(' · ');
+}
+
 /** Butin résumé, sans animation. */
 function LootSummary({ chests }: { readonly chests: readonly Chest[] }) {
   return (
@@ -571,7 +578,14 @@ const beauty = ({ rarity }: Chest) => CHEST_RARITIES.indexOf(rarity);
  * beau en dernier. Les autres, comme ceux que « Tout ouvrir » (dès le 2e) fait sauter, sont réunis
  * dans un récapitulatif unique au butin cumulé.
  */
-export function ChestCascade({ chests }: { readonly chests: readonly Chest[] }) {
+export function ChestCascade({
+  chests,
+  onFinish,
+}: {
+  readonly chests: readonly Chest[];
+  /** Tout est vu : au dernier coffre refermé s'il n'y a pas de récapitulatif, sinon par le bouton « Continuer ». */
+  readonly onFinish?: () => void;
+}) {
   const [shown, setShown] = useState(1);
   /** « Tout ouvrir » touché : nombre de coffres vus en détail avant. */
   const [skippedAt, setSkippedAt] = useState<number | null>(null);
@@ -587,7 +601,10 @@ export function ChestCascade({ chests }: { readonly chests: readonly Chest[] }) 
           key={i}
           chest={chest}
           toOpen={detailed.length > 1 ? detailed.length - i : undefined}
-          onDone={() => setShown(i + 2)}
+          onDone={() => {
+            setShown(i + 2);
+            if (i === detailed.length - 1 && others.length === 0) onFinish?.();
+          }}
           onOpenAll={
             i > 0
               ? () => {
@@ -606,6 +623,11 @@ export function ChestCascade({ chests }: { readonly chests: readonly Chest[] }) 
           </h2>
           <LootSummary chests={recap} />
         </section>
+      )}
+      {onFinish && recap.length > 0 && (
+        <GameButton size="lg" className="self-center" onClick={onFinish}>
+          Continuer
+        </GameButton>
       )}
     </>
   );

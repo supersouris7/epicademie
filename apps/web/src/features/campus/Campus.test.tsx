@@ -12,7 +12,7 @@ describe('accueil : bande Campus', () => {
   });
 
   it('présente ensuite, mène au campus en un toucher ; « Nouveau projet » seulement si un projet est finançable', async () => {
-    const { user, address } = renderApp('/hub', { campus: { available: true, coins: 60 } });
+    const { user, address } = renderApp('/hub', { campus: { available: true, coins: 50 } });
     const band = await screen.findByRole('region', { name: 'Campus' });
     expect(within(band).getByText('Nouveau projet')).toBeInTheDocument();
     await user.click(within(band).getByRole('button', { name: /Campus/ }));
@@ -20,7 +20,7 @@ describe('accueil : bande Campus', () => {
   });
 
   it('sans assez de pièces : pas de pastille', async () => {
-    renderApp('/hub', { campus: { available: true, coins: 59 } });
+    renderApp('/hub', { campus: { available: true, coins: 49 } });
     const band = await screen.findByRole('region', { name: 'Campus' });
     expect(within(band).queryByText('Nouveau projet')).not.toBeInTheDocument();
   });
@@ -49,9 +49,9 @@ describe('Campus : plan, arbre, fiche projet', () => {
         .getAllByRole('button')
         .map((b) => b.getAttribute('aria-label')),
     ).toEqual([
-      'Construire la station de la mare, 60 pièces, finançable',
-      'Ajouter un poste au ruisseau, 150 pièces, verrouillé',
-      'Installer le panneau d’observation, 250 pièces, verrouillé',
+      'Construire la station de la mare, 50 pièces, finançable',
+      'Ajouter un poste au ruisseau, 120 pièces, verrouillé',
+      'Installer le panneau d’observation, 200 pièces, verrouillé',
       'Capteur de pH, 3 diamants, bientôt',
     ]);
     await user.click(within(tree).getByRole('button', { name: /Capteur de pH/ }));
@@ -64,10 +64,10 @@ describe('Campus : plan, arbre, fiche projet', () => {
     const { user, address } = renderApp('/campus/projets/n1', { campus: { available: true, coins: 35 } });
     const sheet = await screen.findByRole('dialog', { name: 'Construire la station de la mare' });
     expect(within(sheet).getByText(/Mare ou ruisseau/)).toBeInTheDocument();
-    expect(within(sheet).getByText(/60 pièces/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/50 pièces/)).toBeInTheDocument();
     expect(within(sheet).getByText(/Débloque la campagne/)).toBeInTheDocument();
-    expect(within(sheet).getByText('Encore 25 pièces. Tu les gagnes en jouant.')).toBeInTheDocument();
-    expect(within(sheet).getByRole('button', { name: 'Financer · 60 pièces' })).toBeDisabled();
+    expect(within(sheet).getByText('Encore 15 pièces. Tu les gagnes en jouant.')).toBeInTheDocument();
+    expect(within(sheet).getByRole('button', { name: 'Financer · 50 pièces' })).toBeDisabled();
     await user.click(within(sheet).getByRole('button', { name: 'Fermer' }));
     expect(address()).toBe('/campus/projets');
   });
@@ -81,14 +81,14 @@ describe('Campus : plan, arbre, fiche projet', () => {
 });
 
 describe('Campus : financement et campagne', () => {
-  it('parcours : financer (60 débités), construction, campagne avec erreur et conséquence, résultat, carnet', async () => {
+  it('parcours : financer (50 débités), construction, campagne avec erreur et conséquence, résultat, carnet', async () => {
     const { user, address } = renderApp('/campus/projets/n1', { campus: { available: true, coins: 100 } });
-    await user.click(await screen.findByRole('button', { name: 'Financer · 60 pièces' }));
+    await user.click(await screen.findByRole('button', { name: 'Financer · 50 pièces' }));
 
     // E4 : le campus réapparaît, la cabane est construite, le solde a baissé.
     expect(await screen.findByText('Station construite !')).toBeInTheDocument();
     expect(address()).toBe('/campus');
-    expect(screen.getByRole('status', { name: '40 pièces' })).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: '50 pièces' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mare : station construite' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Lancer la recherche' }));
 
@@ -115,8 +115,8 @@ describe('Campus : financement et campagne', () => {
     expect(result).toHaveTextContent('Je me suis appuyé sur :');
     const next = screen.getByRole('region', { name: 'Et ensuite' });
     expect(next).toHaveTextContent('Ajouter un poste au ruisseau');
-    expect(next).toHaveTextContent('150 pièces');
-    expect(next).toHaveTextContent('Ton solde : 40 pièces');
+    expect(next).toHaveTextContent('120 pièces');
+    expect(next).toHaveTextContent('Ton solde : 50 pièces');
 
     await user.click(screen.getByRole('button', { name: 'Retour au campus' }));
     expect(address()).toBe('/campus');

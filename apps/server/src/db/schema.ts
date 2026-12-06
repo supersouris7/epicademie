@@ -943,7 +943,7 @@ export const studiedChapters = pgTable(
 );
 
 /**
- * Campus (docs/adr/0061), tables propres à un profil, supprimées avec lui. Le Campus ne crédite jamais rien :
+ * Campus (docs/adr/0063), tables propres à un profil, supprimées avec lui. Le Campus ne crédite jamais rien :
  * `campus_nodes` ne dit que ce que le profil a financé (une ligne par niveau, la clé primaire garantit un seul
  * financement) et terminé.
  */

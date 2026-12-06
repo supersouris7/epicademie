@@ -63,15 +63,16 @@ Exemples :
 | Texte à trous                       | `cloze`                         | chaque trou en saisie ou en liste ; correction trou par trou                                         |
 | Ordre (chronologie, phrase, étapes) | `order`                         | 3 à 6 éléments, un seul ordre juste                                                                  |
 | Carte                               | figure `map` + `choice` ou zone | fonds IGN ou Natural Earth ; aucune frontière contestée dans les questions                           |
-| Écoute                              | `audio` + tout type             | synthèse vocale de l'appareil ; le texte écouté n'apparaît pas avant la réponse                      |
+| Écoute (suspendue)                  | `audio` + tout type             | plus posée : pas de synthèse vocale (ADR 0061) ; seules les variantes sans `audio` sont tirées       |
 | Lecture de document                 | figure `document`               | extrait court ; texte original du domaine public ou écrit pour l'exercice                            |
 
 ### Audio
 
-`Question.audio = { text, lang }` (`lang` BCP 47 : `fr-FR`, `en-GB`, `es-ES`). Le texte lu n'apparaît pas dans l'énoncé
-(contrôle `audio` du validateur). Lecture par la voix locale de l'appareil (bouton « Écouter ») ; rien n'est envoyé à
-l'extérieur. Sans voix pour la langue, l'entraînement remplace la question par une autre de la notion : prévoir
-plusieurs variantes sans audio ou avec une autre langue. Au CM1 et CM2, le bouton lit aussi l'énoncé des autres questions.
+`Question.audio = { text, lang }` (`lang` BCP 47) reste décrit dans le type et contrôlé par le validateur (le texte
+écouté n'apparaît pas dans l'énoncé), mais **aucune question avec `audio` n'est posée** : la synthèse vocale a été
+supprimée (ADR 0061). `generate()` (`catalog.ts`) change de graine, de façon déterministe, tant que la question tirée
+a un `audio`. Toute notion doit donc avoir des variantes sans `audio` à chaque niveau (test de garde `sans-audio.test.ts`) ;
+une notion qui deviendrait entièrement audio doit être retirée des chapitres (liste explicite dans ce test).
 
 ### Forme des réponses structurées
 

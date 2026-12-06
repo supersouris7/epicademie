@@ -44,7 +44,7 @@ export function SubjectPath({
   const states = new Map((skills ?? []).map((k) => [k.skillId, k]));
   return (
     <>
-      <PathList label="Chemin des matières">
+      <PathList compact label="Chemin des matières">
         {SUBJECTS.map((s) => (
           <SubjectStep
             key={s.id}

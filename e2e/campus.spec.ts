@@ -58,7 +58,7 @@ async function research(page: Page, level: CampusLevelId, mistake = false) {
 test('parcours complet : financer, rechercher et décider, trois fois ; le panneau reste posé', async ({ browser }) => {
   test.setTimeout(120_000);
   const page = await newPlayer(browser, `Camp${Date.now() % 100000}`, {});
-  const stub = await startCampus(page, 470);
+  const stub = await startCampus(page, 380);
 
   // Accueil : la bande Campus et l'information « Nouveau projet », un toucher jusqu'au campus.
   const band = page.getByRole('region', { name: 'Campus' });
@@ -68,25 +68,25 @@ test('parcours complet : financer, rechercher et décider, trois fois ; le panne
   await expect(page.getByRole('button', { name: 'Mare : libre' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Labo : verrouillé' })).toBeVisible();
 
-  // N1 : 60 pièces, cabane, campagne avec une erreur puis le résultat.
-  await fund(page, 'Construire la station de la mare', 60, 'Station construite !');
+  // N1 : 50 pièces, cabane, campagne avec une erreur puis le résultat.
+  await fund(page, 'Construire la station de la mare', 50, 'Station construite !');
   await expect(page.getByRole('button', { name: 'Mare : station construite' })).toBeVisible();
-  await expect(page.getByRole('status', { name: '410 pièces' })).toBeVisible();
+  await expect(page.getByRole('status', { name: '330 pièces' })).toBeVisible();
   await research(page, 'n1', true);
   await expect(page.getByRole('region', { name: 'Ta décision' })).toContainText('comparer la mare au ruisseau');
   await expect(page.getByRole('region', { name: 'Et ensuite' })).toContainText('Ajouter un poste au ruisseau');
-  await expect(page.getByRole('region', { name: 'Et ensuite' })).toContainText('150 pièces');
+  await expect(page.getByRole('region', { name: 'Et ensuite' })).toContainText('120 pièces');
   await page.getByRole('button', { name: 'Retour au campus' }).click();
 
   // N2 : poste au ruisseau.
-  await fund(page, 'Ajouter un poste au ruisseau', 150, 'Poste construit !');
+  await fund(page, 'Ajouter un poste au ruisseau', 120, 'Poste construit !');
   await expect(page.getByRole('button', { name: 'Ruisseau : poste construit' })).toBeVisible();
   await research(page, 'n2');
   await expect(page.getByRole('region', { name: 'Ta décision' })).toContainText('le ruisseau montre plus d’animaux');
   await page.getByRole('button', { name: 'Retour au campus' }).click();
 
   // N3 : le panneau est posé à l'emplacement recommandé.
-  await fund(page, 'Installer le panneau d’observation', 250, 'Panneau financé');
+  await fund(page, 'Installer le panneau d’observation', 200, 'Panneau financé');
   await research(page, 'n3', true);
   await expect(page.getByRole('region', { name: 'Ta décision' })).toContainText('installer le panneau au ruisseau');
   await expect(page.getByRole('region', { name: 'Et ensuite' })).toContainText('Capteur de pH');
@@ -139,7 +139,7 @@ test('smartphone tenu droit (360 × 640) : campus, fiche, recherche, conséquenc
 }) => {
   test.setTimeout(180_000);
   const page = await newPlayer(browser, `Cam${Date.now() % 100000}`, {});
-  await startCampus(page, 470);
+  await startCampus(page, 380);
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto('/campus');
   await expect(page.getByRole('button', { name: 'Mare : libre' })).toBeVisible();
@@ -148,9 +148,9 @@ test('smartphone tenu droit (360 × 640) : campus, fiche, recherche, conséquenc
   await expectFits(page, 'E2 arbre');
 
   const levels = [
-    { id: 'n1', title: 'Construire la station de la mare', price: 60 },
-    { id: 'n2', title: 'Ajouter un poste au ruisseau', price: 150 },
-    { id: 'n3', title: 'Installer le panneau d’observation', price: 250 },
+    { id: 'n1', title: 'Construire la station de la mare', price: 50 },
+    { id: 'n2', title: 'Ajouter un poste au ruisseau', price: 120 },
+    { id: 'n3', title: 'Installer le panneau d’observation', price: 200 },
   ] as const;
   for (const [i, level] of levels.entries()) {
     if (i > 0) await page.getByRole('button', { name: 'Voir les projets' }).click();
@@ -220,7 +220,7 @@ test('animations réduites : l’élément construit apparaît figé', async ({ 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await startCampus(page, 100);
   await page.goto('/campus/projets/n1');
-  await page.getByRole('button', { name: 'Financer · 60 pièces' }).click();
+  await page.getByRole('button', { name: 'Financer · 50 pièces' }).click();
   await expect(page.getByText('Station construite !')).toBeVisible();
   const opacity = await page
     .getByRole('button', { name: 'Mare : station construite' })

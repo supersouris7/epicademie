@@ -5,11 +5,11 @@ import { openAnswer } from './answer.ts';
 import { answerBattle } from './battle.ts';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
-import { capture, expectBarFire, expectSmoothFire } from './fireChecks.ts';
+import { capture, expectBarEnergy, expectSmoothFire } from './fireChecks.ts';
 import { skipEmperor } from './heroSelect.ts';
 import { mockMedals } from './medals.ts';
 
-/** Feu des barres du HUD selon la série de bonnes réponses (le Duel est vérifié dans duel.spec.ts). */
+/** Énergie des barres du HUD selon la série de bonnes réponses (le Duel est vérifié dans duel.spec.ts). */
 
 async function newPlayer(page: Page, prefix: string) {
   await signupFamily(page);
@@ -25,7 +25,9 @@ async function type(page: Page, text: string) {
   await page.keyboard.press('Enter');
 }
 
-test('Entraînement : la série prend feu à 5 bonnes réponses d’affilée', async ({ page }, info) => {
+test('Entraînement : la barre de série se charge d’énergie à 5 bonnes réponses d’affilée (la surcharge : voir les Défis)', async ({
+  page,
+}, info) => {
   test.setTimeout(90_000);
   // Tirage figé (graine 1 à chaque question) : la bonne réponse se calcule d'avance.
   await page.addInitScript(() => {
@@ -37,7 +39,7 @@ test('Entraînement : la série prend feu à 5 bonnes réponses d’affilée', a
   await newPlayer(page, 'Feu');
   await createFirstProfile(page);
   await page.goto('/partie/entrainement/m5-calcul/m5-tables');
-  const levels = [null, null, null, 'embers', 'flames'] as const;
+  const levels = [null, null, null, 'arcs', 'dense'] as const;
   for (const [i, level] of levels.entries()) {
     const shown = page.getByText(/^Niveau \d$/);
     await expect(shown).toHaveCount(1);
@@ -46,18 +48,18 @@ test('Entraînement : la série prend feu à 5 bonnes réponses d’affilée', a
     const sent = page.waitForResponse((r) => r.url().endsWith('/answers'));
     await type(page, String(answer.value.n));
     await sent;
-    await expectBarFire(page, level);
+    await expectBarEnergy(page, level);
     if (i === 2) await capture(page, info, 'entrainement-1-sans-serie');
-    if (i === 3) await capture(page, info, 'entrainement-2-braises');
-    if (i === 4) await capture(page, info, 'entrainement-3-feu');
+    if (i === 3) await capture(page, info, 'entrainement-2-arcs');
+    if (i === 4) await capture(page, info, 'entrainement-3-denses');
     // Bonne réponse : la question suivante arrive toute seule.
-    if (i < 4) await expect(page.getByText(/^\+\d+ XP/)).toHaveCount(0);
+    if (i < levels.length - 1) await expect(page.getByText(/^\+\d+ XP/)).toHaveCount(0);
   }
 });
 
 /**
  * Défis : le hasard est figé le temps qu'une question soit tirée (première notion débloquée, les
- * tables, avec la graine voulue), puis rendu aux étincelles du feu. Rend la bonne réponse.
+ * tables, avec la graine voulue), puis rendu au reste de la page. Rend la bonne réponse.
  */
 async function drawTables(page: Page, seed: number, action: () => Promise<void>): Promise<string> {
   await page.evaluate(
@@ -101,48 +103,51 @@ async function startDefi(page: Page, defi: 'chrono' | 'survie') {
   };
 }
 
-test('Défis : la barre du défi prend feu avec la série', async ({ page }, info) => {
-  test.setTimeout(120_000);
+test('Défis : la barre du défi se charge d’énergie avec la série', async ({ page }, info) => {
+  test.setTimeout(180_000);
   await newPlayer(page, 'Brasier');
   await mockMedals(page);
   await createFirstProfile(page);
 
   let answer = await startDefi(page, 'survie');
-  await expectBarFire(page, null);
+  await expectBarEnergy(page, null);
   await capture(page, info, 'survie-1-sans-serie');
   await answer();
   await answer();
-  await expectBarFire(page, 'embers');
-  await capture(page, info, 'survie-2-braises');
+  await expectBarEnergy(page, 'arcs');
+  await capture(page, info, 'survie-2-arcs');
   await answer();
-  await expectBarFire(page, 'flames');
-  await capture(page, info, 'survie-3-feu');
-  await expectSmoothFire(page, info, page.getByTestId('bar-fire').locator('canvas'), 'Survie');
-  // Erreur : le feu s'éteint puis disparaît.
+  await expectBarEnergy(page, 'dense');
+  await capture(page, info, 'survie-3-denses');
+  await expectSmoothFire(page, info, page.getByTestId('bar-energy').locator('canvas'), 'Survie');
+  for (let i = 0; i < 3; i++) await answer();
+  await expectBarEnergy(page, 'overload');
+  await capture(page, info, 'survie-4-surcharge');
+  // Erreur : l'énergie s'éteint puis disparaît.
   await answer(false);
-  await expectBarFire(page, null);
+  await expectBarEnergy(page, null);
 
   answer = await startDefi(page, 'chrono');
   await capture(page, info, 'chrono-1-sans-serie');
   await answer();
   await answer();
-  await capture(page, info, 'chrono-2-braises');
+  await capture(page, info, 'chrono-2-arcs');
   await answer();
-  await expectBarFire(page, 'flames');
-  await capture(page, info, 'chrono-3-feu');
+  await expectBarEnergy(page, 'dense');
+  await capture(page, info, 'chrono-3-denses');
   const time = page.getByRole('progressbar', { name: 'Temps restant' });
-  await expect(time.locator('..').getByTestId('bar-fire')).toHaveCount(1);
+  await expect(time.locator('..').getByTestId('bar-energy')).toHaveCount(1);
 
   // Animations réduites : image figée.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   answer = await startDefi(page, 'survie');
   for (let i = 0; i < 3; i++) await answer();
-  await expect(page.getByTestId('bar-fire')).toHaveAttribute('data-still', 'true');
+  await expect(page.getByTestId('bar-energy')).toHaveAttribute('data-still', 'true');
 });
 
-test('Mode Histoire : la vie du boss prend feu au 3e coup d’affilée', async ({ page }, info) => {
+test('Mode Histoire : la vie du boss se charge d’énergie au 3e coup d’affilée', async ({ page }, info) => {
   test.setTimeout(120_000);
-  await newPlayer(page, 'Flamme');
+  await newPlayer(page, 'Eclair');
   await createFirstProfile(page);
   await page.getByRole('button', { name: /^Mode Histoire/ }).click();
   await skipEmperor(page);
@@ -166,12 +171,12 @@ test('Mode Histoire : la vie du boss prend feu au 3e coup d’affilée', async (
   await arrival.getByRole('button', { name: 'Passer' }).click();
   const question = () => expect(page.locator(`main[data-turn="${view.turn}"]`)).toBeVisible({ timeout: 8000 });
   await question();
-  await expectBarFire(page, null);
+  await expectBarEnergy(page, null);
   await capture(page, info, 'histoire-1-sans-serie');
   view = await answerBattle(page, view, true);
   await question();
-  await expectBarFire(page, 'embers');
-  await capture(page, info, 'histoire-2-braises');
+  await expectBarEnergy(page, 'arcs');
+  await capture(page, info, 'histoire-2-arcs');
   view = await answerBattle(page, view, true);
   // Dernière vie : le boss passe en rage, trois touchers.
   const rage = page.getByRole('dialog', { name: /passe en rage/ });
@@ -181,6 +186,6 @@ test('Mode Histoire : la vie du boss prend feu au 3e coup d’affilée', async (
     await rage.getByRole('button', { name: 'Passer' }).click();
   }
   await question();
-  await expectBarFire(page, 'flames');
-  await capture(page, info, 'histoire-3-feu');
+  await expectBarEnergy(page, 'dense');
+  await capture(page, info, 'histoire-3-denses');
 });

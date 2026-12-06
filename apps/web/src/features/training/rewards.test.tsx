@@ -76,9 +76,10 @@ describe('fin de partie : coffres seulement quand un palier est atteint', () => 
         tier: tier as 'bronze' | 'argent',
       })),
     });
-    await user.click(screen.getByRole('button', { name: '2 coffres à ouvrir' }));
+    // Aucun bouton à toucher : le premier coffre arrive tout seul, avant le bilan.
+    expect(screen.queryByRole('button', { name: /coffres? à ouvrir/ })).not.toBeInTheDocument();
     for (const [i, name] of ['Coffre de bronze', 'Coffre d’argent'].entries()) {
-      expect(screen.getAllByRole('dialog')).toHaveLength(2);
+      expect(screen.getAllByRole('dialog')).toHaveLength(1);
       const closed = screen.getByRole('dialog', { name: `Un ${name.toLowerCase()} !` });
       expect(closed).toHaveTextContent('Calcul mental');
       // Un seul coffre à la fois, et ce qu'il reste à ouvrir sous le coffre.
@@ -87,9 +88,11 @@ describe('fin de partie : coffres seulement quand un palier est atteint', () => 
       expect(await screen.findByRole('dialog', { name })).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Continuer' }));
     }
-    expect(screen.getAllByRole('dialog')).toHaveLength(1);
-    expect(screen.getByRole('heading', { name: 'Coffre de bronze' })).toBeInTheDocument();
-    expect(screen.getByText('+30 pièces')).toBeInTheDocument();
+    // Bilan ensuite : le contenu gagné reste lisible dans une pastille non cliquable.
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('2 coffres')).toBeInTheDocument();
+    expect(screen.getByText(/\+55 pièces/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Mes récompenses' }));
     const news = screen.getByRole('list', { name: 'Médailles et titres gagnés' });
     expect(news).toHaveTextContent('Médaille d’argent : Calcul mental');
     expect(news).not.toHaveTextContent('Médaille de bronze');

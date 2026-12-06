@@ -4,7 +4,6 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useNavigate } from 'react-router';
 import { useProfiles } from './api.ts';
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
-import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { assetSrc } from '../../design/assets.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
@@ -16,7 +15,8 @@ import { onIntent } from '../../shared/lib/intent.ts';
 import { BlockSkeleton } from '../../shared/ui/Skeleton.tsx';
 import { prefetchParentData } from '../parent/index.ts';
 import { useRealtime } from '../realtime/index.ts';
-import { SignOutButton, StudentSpace, useMe } from '../account/index.ts';
+import { FRAME_BOX } from '../../design/frames.ts';
+import { DISCREET_PILL, SignOutButton, StudentSpace, useMe } from '../account/index.ts';
 import { useToast } from '../../shared/ui/Toast.tsx';
 
 /** Avatars plus petits sur téléphone ou écran bas : quatre profils et le blason tiennent sur un écran. */
@@ -184,36 +184,46 @@ export function ProfilePicker() {
           <li className={`w-[30%] max-w-40 transition-opacity duration-300 sm:w-40 ${chosen ? 'opacity-25' : ''}`}>
             <button
               type="button"
+              aria-label="Nouveau joueur"
               onClick={() => void navigate('/profils/nouveau')}
               className="group flex w-full flex-col items-center gap-1 rounded-3xl p-1 outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]"
             >
-              <span className="my-[7%] grid aspect-square w-[62%] place-items-center rounded-full border-4 border-dashed border-white/35 transition group-hover:scale-105 group-hover:border-white/70 group-active:scale-95">
-                <GameIcon id="icons-navigation-plus" size={44} />
-              </span>
-              <span className="font-display text-toon text-base leading-tight tracking-wide sm:text-lg">
-                Nouveau joueur
+              {/* Emplacement vide, comme ceux de l'équipement : creux sombre et « + », de la taille d'un avatar. */}
+              {/* Même boîte que les avatars (cadre et ornements) : le rond a le diamètre du portrait encadré. */}
+              <span
+                aria-hidden
+                className="grid shrink-0 place-items-center"
+                style={{ width: avatarSize, aspectRatio: `${FRAME_BOX.width} / ${FRAME_BOX.height}` }}
+              >
+                <span
+                  className="grid aspect-square place-items-center rounded-full bg-black/40 shadow-[inset_0_4px_10px_rgba(0,0,0,0.6)] transition group-hover:scale-105 group-hover:bg-black/30 group-active:scale-95"
+                  style={{ width: `${((FRAME_BOX.slot * 1.12) / FRAME_BOX.width) * 100}%` }}
+                >
+                  <span className="font-display text-4xl leading-none text-white/40 group-hover:text-white/70">+</span>
+                </span>
               </span>
             </button>
           </li>
         )}
       </ul>
 
-      {/* Actions secondaires, discrètes : Espace parent (ou espace élève), déconnexion. Les profils se modifient
-          dans les paramètres du joueur. */}
-      <div className="mt-auto flex flex-col items-center gap-2 border-t-2 border-white/15 pt-3">
+      {/* Actions secondaires : Espace parent (ou espace élève) et déconnexion, côte à côte et de même apparence.
+          Les profils se modifient dans les paramètres du joueur. */}
+      <div className="mx-auto mt-auto flex w-full max-w-md flex-wrap items-stretch gap-2 border-t-2 border-white/15 pt-3">
         {autonomous ? (
-          <StudentSpace />
+          <div className="basis-full">
+            <StudentSpace />
+          </div>
         ) : (
-          <GameButton
-            variant="accent"
-            size="md"
-            icon="icons-navigation-team"
-            className="w-full max-w-xs"
+          <button
+            type="button"
+            className={DISCREET_PILL}
             onClick={() => void navigate('/parent')}
             {...onIntent(prepareParent)}
           >
+            <GameIcon id="icons-navigation-team" size={20} />
             Espace parent
-          </GameButton>
+          </button>
         )}
         <SignOutButton discreet />
       </div>

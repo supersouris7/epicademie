@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import type { ArenaView } from '@epicademie/shared';
-import { ComboFlame } from '../../shared/battle/Strike.tsx';
+import { ComboBolt } from '../../shared/battle/Strike.tsx';
 import { eventText } from './arenaText.ts';
 
 /** Dernier tour d'un duel (téléphones et écran TV) : le coup, ses dégâts et la flamme de celui qui enchaîne. */
@@ -19,7 +19,7 @@ export function ArenaEventBanner({ arena }: { readonly arena: ArenaView }) {
     >
       <span>{eventText(arena, last)}</span>
       {last.correct && <span className="font-display whitespace-nowrap">−1 cœur</span>}
-      <ComboFlame combo={combo} />
+      <ComboBolt combo={combo} />
     </motion.p>
   );
 }
