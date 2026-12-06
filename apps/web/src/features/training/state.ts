@@ -38,6 +38,8 @@ export interface Answered {
 /** 1re erreur : Questy dit ce qui cloche et donne un indice, l'enfant réessaie la même question. */
 export interface Retry {
   readonly why?: string;
+  /** « OK » sans réponse : tentative ratée, présentée comme un coup de pouce. */
+  readonly blank?: boolean;
   /** Option de QCM déjà essayée (grisée au 2e essai). */
   readonly excluded?: number;
   /** Identifiant de l'essai (relance l'animation et remet les outils à zéro). */
@@ -168,7 +170,9 @@ export function createTrainingReducer(heroSays: (moment: HeroMoment) => HeroLine
     const { correct, why } = result;
     const streak = streakAfter(s, correct);
     const xp = trainingXp({ correct, variant: current.plan.variant, attempt: 1 });
-    const reacted = react(s, correct ? (streak >= 3 ? 'streak' : 'correct') : 'wrong');
+    // « OK » sans réponse : le héros ne réagit pas à une erreur.
+    const reacted =
+      response.kind === 'unknown' ? s : react(s, correct ? (streak >= 3 ? 'streak' : 'correct') : 'wrong');
     const scored: TrainingScreen = {
       ...reacted,
       streak,
@@ -180,7 +184,12 @@ export function createTrainingReducer(heroSays: (moment: HeroMoment) => HeroLine
     if (!correct && canRetry(current.question)) {
       const nonce = s.retries + 1;
       const excluded = response.kind === 'choice' ? response.index : undefined;
-      return { ...scored, retry: { why, excluded, nonce }, retries: nonce, picked: null };
+      return {
+        ...scored,
+        retry: { why, excluded, nonce, ...(response.kind === 'unknown' ? { blank: true } : {}) },
+        retries: nonce,
+        picked: null,
+      };
     }
     const found = s.hintLevel > 0 ? 'indice' : 'seul';
     const mark: Mark = correct ? found : 'rate';

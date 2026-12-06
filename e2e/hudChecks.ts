@@ -1,17 +1,20 @@
 import { expect, type Page } from '@playwright/test';
 
-/** Téléphone tenu droit : Pause, drapeau et équipements ne sont plus dans le HUD mais dans l'onglet du menu. */
+/** Téléphone tenu droit : Pause et drapeau ne sont plus dans le HUD mais dans son menu (toucher le HUD). */
 export const isPhonePortrait = (page: Page): boolean => {
   const { width, height } = page.viewportSize()!;
   return width <= 640 && height > width;
 };
 
-/** Ouvre le menu de la barre d'outils quand il existe et n'est pas déjà ouvert (sinon, Pause est dans le HUD). */
+/** Le bouton qui couvre le HUD du téléphone et ouvre son menu. */
+export const hudMenuButton = (page: Page) => page.getByRole('button', { name: 'Menu de la partie' });
+
+/** Ouvre le menu du HUD (Signaler, Pause) sur téléphone s'il n'est pas déjà ouvert ; ailleurs, Pause est dans le HUD. */
 export async function openGameMenu(page: Page): Promise<void> {
-  const tab = page.getByRole('tab', { name: /^(Équipement|Menu)$/ });
-  // Attend l'un ou l'autre : le menu se monte juste après le HUD.
-  await expect(tab.or(page.getByRole('button', { name: 'Pause' })).first()).toBeVisible();
-  if ((await tab.count()) > 0 && (await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
+  const toggle = hudMenuButton(page);
+  // Attend l'un ou l'autre : le HUD se monte avant la question.
+  await expect(toggle.or(page.getByRole('button', { name: 'Pause' })).first()).toBeVisible();
+  if ((await toggle.count()) > 0 && (await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
 }
 
 /** Sortie d'une partie : Pause, « Quitter … » dans le menu, puis confirmation. */
@@ -24,6 +27,41 @@ export async function quitFromPause(page: Page, quit: string): Promise<void> {
     .getByRole('alertdialog', { name: `${quit} ?` })
     .getByRole('button', { name: quit })
     .click();
+}
+
+/**
+ * Menu des équipements du téléphone (onglet sac ouvert) : tout est à l'écran, sans défilement caché ni rognage
+ * (ni le panneau, ni la zone qui le contient), et sans phrase d'explication : icône, nom, compteur.
+ */
+export async function expectEquipmentFullyVisible(page: Page): Promise<void> {
+  const panel = page.getByLabel('Objets équipés');
+  const buttons = panel.getByRole('button');
+  await expect(buttons.first()).toBeVisible();
+  const { width, height } = page.viewportSize()!;
+  const report = await panel.evaluate((el) => {
+    const clipped: string[] = [];
+    for (let node: Element | null = el; node && node !== document.body; node = node.parentElement) {
+      const css = getComputedStyle(node);
+      if (/(auto|scroll|hidden)/.test(css.overflowY) && node.scrollHeight > node.clientHeight + 1)
+        clipped.push(`${node.tagName}.${node.className.slice(0, 40)}`);
+    }
+    return { clipped, cut: el.scrollHeight > el.clientHeight + 1 };
+  });
+  expect(report.clipped).toEqual([]);
+  expect(report.cut).toBe(false);
+  for (const b of await buttons.all()) {
+    const r = (await b.boundingBox())!;
+    expect(r.x).toBeGreaterThanOrEqual(-0.5);
+    expect(r.x + r.width).toBeLessThanOrEqual(width + 0.5);
+    expect(r.y).toBeGreaterThanOrEqual(0);
+    expect(r.y + r.height).toBeLessThanOrEqual(height + 0.5);
+    await expect(b).toBeInViewport({ ratio: 1 });
+    await expect(b.locator('img')).toBeVisible();
+  }
+  // Pas de phrase d'usage : le texte de chaque équipement tient en un nom (et un compteur).
+  for (const b of await buttons.all()) expect((await b.innerText()).length).toBeLessThanOrEqual(24);
+  await expect(panel.getByRole('button', { name: 'Pause' })).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: 'Signaler cette question' })).toHaveCount(0);
 }
 
 /**
@@ -46,7 +84,7 @@ export async function expectSceneUnderHud(page: Page): Promise<void> {
   expect(during.scene).toBeGreaterThanOrEqual(during.hud - 1);
   expect(during.quips).toBeGreaterThanOrEqual(during.hud - 1);
   expect(during.inputs).toBe(0);
-  await expect(page.getByRole('button', { name: 'Pause' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: /^(Pause|Menu de la partie)$/ })).toBeInViewport({ ratio: 1 });
   await expect(scene).toHaveCount(0);
   await expect(page.locator('main[data-turn] h1')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('[data-quips]')).toHaveCount(0);
@@ -154,23 +192,32 @@ export async function expectHud(
 }
 
 /**
- * Téléphone tenu droit : le HUD n'a plus de dernière ligne (ni Pause, ni drapeau, ni équipements) ; tout est dans
- * l'onglet « Équipement » (« Menu » sans équipement) de la barre d'outils, en bas.
+ * Téléphone tenu droit : le HUD n'a plus de dernière ligne ; il est lui-même un bouton « Menu de la partie »
+ * (Signaler, Pause). L'onglet « Équipement » (sac) n'existe que s'il y a des équipements, et n'a qu'eux.
  */
 async function expectPhoneMenu(page: Page, { flag, equipment }: { flag: boolean; equipment: boolean }): Promise<void> {
   const hud = page.locator('[data-hud]');
-  await expect(hud.getByRole('button')).toHaveCount(0);
+  await expect(hud.getByRole('button')).toHaveCount(1);
   await expect(page.getByRole('button', { name: /^Quitter/ })).toHaveCount(0);
   const width = page.viewportSize()!.width;
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   expect((await hud.boundingBox())!.y).toBeLessThanOrEqual(20);
-  const tab = page.getByRole('tab', { name: equipment ? 'Équipement' : 'Menu' });
+  // Le HUD se touche, et le dit discrètement.
+  const toggle = hudMenuButton(page);
+  await expect(toggle).toBeVisible();
+  expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+  await expect(hud.locator('[data-hud-hint]')).toBeVisible();
+  await toggle.click();
+  const menu = page.getByRole('group', { name: 'Menu de la partie' });
+  await expect(menu.getByRole('button', { name: 'Pause' })).toBeVisible();
+  if (flag) await expect(menu.getByRole('button', { name: 'Signaler cette question' })).toBeVisible();
+  await toggle.click();
+  await expect(menu).toHaveCount(0);
+  const tab = page.getByRole('tab', { name: 'Équipement' });
+  if (!equipment) return expect(tab).toHaveCount(0);
   await expect(tab).toBeVisible();
   expect((await tab.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
   await tab.click();
-  const menu = page.getByRole('tabpanel');
-  await expect(menu.getByRole('button', { name: 'Pause' })).toBeVisible();
-  if (flag) await expect(menu.getByRole('button', { name: 'Signaler cette question' })).toBeVisible();
-  // Les objets équipés (s'il y en a) sont proposés dans ce même menu ; sans objet, il ne reste que l'onglet.
+  await expectEquipmentFullyVisible(page);
   await tab.click();
 }

@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react';
 import { HudButton } from './HudButton.tsx';
 import { usePhonePortrait } from '../../question/usePhonePortrait.ts';
-import { useMenuDocked, usePublishGameMenu } from './gameMenu.tsx';
+import { MenuClose, usePublishGameMenu } from './gameMenu.tsx';
 
 /** Bouton Pause (HUD, ou menu du téléphone). */
 export function PauseButton({ onPause }: { readonly onPause: () => void }) {
@@ -17,33 +18,87 @@ export function PauseButton({ onPause }: { readonly onPause: () => void }) {
  * de l'écran : le contenu propre au mode (portraits, barres, temps, vies) puis une dernière ligne,
  * les équipements en bas à gauche, le signalement et la Pause (seul bouton de sortie) en bas à
  * droite. À rendre en premier enfant d'un écran en `h-dvh`.
- * Sur téléphone tenu droit, cette dernière ligne passe dans le menu de la barre d'outils de la question
- * (`gameMenu`) tant qu'elle est à l'écran.
+ * Sur téléphone tenu droit, cette dernière ligne disparaît : toucher le HUD ouvre un petit menu
+ * (signalement, Pause) ; les équipements passent dans l'onglet « Équipement » de la question (`gameMenu`).
  */
 export function GameHud({
   onPause,
   equipment,
+  hasEquipment = Boolean(equipment),
   report,
   children,
 }: {
   /** Absent : pas de bouton Pause (ex. dialogues avant combat). */
   readonly onPause?: () => void;
   readonly equipment?: React.ReactNode;
+  /** Faux quand `equipment` ne montre rien (téléphone : pas d'onglet « Équipement »). */
+  readonly hasEquipment?: boolean;
   readonly report?: React.ReactNode;
   readonly children?: React.ReactNode;
 }) {
   const phone = usePhonePortrait();
-  usePublishGameMenu({ equipment, report, onPause }, phone);
-  const docked = useMenuDocked();
+  usePublishGameMenu({ equipment, hasEquipment, report, onPause }, phone);
+  const [open, setOpen] = useState(false);
+  const menu = phone && (Boolean(report) || onPause !== undefined);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+  const close = () => setOpen(false);
   return (
-    <div data-hud className="flex shrink-0 flex-col gap-1.5">
+    <div data-hud className="relative flex shrink-0 flex-col gap-1.5">
       {children}
-      {!(phone && docked) && (
+      {!phone && (
         <div data-hud-actions className="flex min-h-11 items-center">
           <div className="flex min-w-0 flex-1 items-center">{equipment}</div>
           {report}
           {onPause && <PauseButton onPause={onPause} />}
         </div>
+      )}
+      {menu && (
+        <>
+          {/* Tout le HUD se touche ; le chevron rappelle discrètement qu'il ouvre un menu. */}
+          <button
+            type="button"
+            aria-label="Menu de la partie"
+            aria-haspopup="menu"
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+            className="absolute inset-0 z-[45] cursor-pointer rounded-xl focus-visible:outline-4"
+          />
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden
+            data-hud-hint
+            className="pointer-events-none absolute right-0.5 bottom-0.5 z-[45] h-4 w-4 text-white opacity-70 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
+          >
+            <path
+              d={open ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          {open && (
+            <>
+              <div className="fixed inset-0 z-40" aria-hidden onClick={close} />
+              <MenuClose.Provider value={close}>
+                <div
+                  role="group"
+                  aria-label="Menu de la partie"
+                  className="cartoon bg-surface absolute top-full right-0 z-50 mt-1 flex w-56 flex-col gap-2 p-2"
+                >
+                  {report}
+                  {onPause && <PauseButton onPause={onPause} />}
+                </div>
+              </MenuClose.Provider>
+            </>
+          )}
+        </>
       )}
     </div>
   );
