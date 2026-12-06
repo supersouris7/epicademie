@@ -15,6 +15,9 @@ const MAIN_MODES: readonly { id: ModeId; color: string }[] = [
   { id: 'boss', color: 'var(--boss)' },
 ];
 
+/** Couleur du bouton Campus, à côté du vert de l'Entraînement et du rouge des Boss. */
+const CAMPUS_COLOR = 'var(--af-blue-500)';
+
 /** Écran des modes qui n'ouvrent pas l'écran générique de choix de matière. */
 const ROUTES: Partial<Record<ModeId, string>> = { arene: '/arene' };
 
@@ -51,16 +54,23 @@ export function Hub({ profile }: { readonly profile: Profile }) {
       {/* Campus en tête de l'accueil (client, 06/12) : facultatif, ouvert après la première partie terminée. L'information « Nouveau projet » n'est pas une alerte. */}
       {campus?.available && (
         <section aria-label="Campus">
+          {/* Même bouton que les deux grands modes (dégradé, relief, icône, typographie), sur toute la largeur. */}
           <button
             type="button"
             onClick={() => void navigate('/campus')}
-            className="focus-visible:outline-gold cartoon bevel gloss cartoon-press flex min-h-20 w-full items-center gap-3 p-2.5 text-left text-white hover:brightness-110 focus-visible:outline-4 focus-visible:outline-offset-4"
-            style={{ backgroundColor: 'var(--af-green-700)' }}
+            className="focus-visible:outline-gold cartoon bevel cartoon-press flex min-h-20 w-full items-center gap-4 p-3 text-left text-white hover:brightness-110 focus-visible:outline-4 focus-visible:outline-offset-4 sm:min-h-24 sm:p-4"
+            style={{
+              background: `linear-gradient(150deg, ${CAMPUS_COLOR}, color-mix(in srgb, ${CAMPUS_COLOR} 55%, var(--outline)))`,
+            }}
           >
-            <GameIcon id="icons-navigation-home" size={52} className="shrink-0" />
-            <span className="font-display text-toon min-w-0 flex-1 text-lg tracking-wide sm:text-2xl">Campus</span>
+            <GameIcon id="icons-navigation-home" size={64} className="shrink-0 drop-shadow-lg" />
+            <span className="font-display text-toon min-w-0 flex-1 text-xl leading-tight tracking-wide sm:text-3xl lg:text-4xl">
+              Campus
+            </span>
             {campus.affordable && (
-              <span className="bg-gold text-on-light rounded-full px-3 py-1 text-sm font-bold">Nouveau projet</span>
+              <span className="bg-gold text-on-light shrink-0 rounded-full px-3 py-1 text-sm font-bold">
+                Nouveau projet
+              </span>
             )}
           </button>
         </section>
