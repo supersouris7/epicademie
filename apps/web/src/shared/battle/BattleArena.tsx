@@ -93,9 +93,9 @@ export function BattleArena(props: BattleArenaProps) {
   const foe = enemy?.boss ? BOSS_STAND : HERO_STAND;
   // Sol : à 60 % de la hauteur (les personnages vers le milieu-haut de l'écran, la place des bulles au-dessus).
   const vars = {
-    // Le boss est nettement plus grand que le héros (×1,4 environ) ; il recule vers le centre si sa largeur l'exige.
+    // Le boss est nettement plus grand que le héros (×1,3 environ) ; il recule vers le centre si sa largeur l'exige.
     '--hero': 'min(28cqh, 32cqw)',
-    '--boss': 'min(40cqh, 50cqw)',
+    '--boss': 'min(36cqh, 44cqw)',
     '--foe': foe,
     '--foe-x': 'max(100cqw / 6, var(--foe) * 0.47)',
     '--ground': '40cqh',
