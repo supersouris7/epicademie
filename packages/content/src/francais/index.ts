@@ -49,6 +49,8 @@ import { F4_MODES } from './modes-4e.ts';
 import { F4_ACCORDS } from './accords-4e.ts';
 import { F4_VOCABULAIRE } from './vocabulaire-4e.ts';
 import { F4_ORTHOGRAPHE } from './orthographe-4e.ts';
+import { F4_LECTURE } from './lecture-4e.ts';
+import { F4_CULTURE } from './culture-4e.ts';
 
 /** Français : chapitres publiés (ADR 0034). Le lot de contenu ajoute ses chapitres ici, sans toucher à catalog.ts. */
 export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
@@ -451,5 +453,21 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'orthographe',
     title: 'Orthographe',
     skills: F4_ORTHOGRAPHE,
+  },
+  {
+    id: 'f4-lecture',
+    subject: 'francais',
+    grade: '4e',
+    domain: 'lecture',
+    title: 'Lire et comprendre',
+    skills: F4_LECTURE,
+  },
+  {
+    id: 'f4-culture-litteraire',
+    subject: 'francais',
+    grade: '4e',
+    domain: 'litterature',
+    title: 'Culture littéraire',
+    skills: F4_CULTURE,
   },
 ];
