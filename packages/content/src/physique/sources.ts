@@ -290,4 +290,12 @@ export const SOURCES: readonly Source[] = [
     ...academie('orbite', 'orbite'),
     consultedOn: '2026-12-06',
   },
+  // Lot pc-3e-03 : énergie (3e).
+  ...(
+    [
+      ['energie', 'énergie'],
+      ['puissance', 'puissance'],
+      ['joule', 'joule'],
+    ] as const
+  ).map(([id, mot]) => ({ ...academie(id, mot), consultedOn: '2026-12-06' })),
 ];

@@ -67,4 +67,12 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'mcm1-problemes-etapes', version: 2, lot: 'ma-cm1-n03', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'mcm1-denombrement', version: 2, lot: 'ma-cm1-n03', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'mcm1-optimisation', version: 2, lot: 'ma-cm1-n03', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-egalite-trous', version: 2, lot: 'ma-cm1-n04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-programme-calcul', version: 2, lot: 'ma-cm1-n04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-suites', version: 2, lot: 'ma-cm1-n04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-motifs', version: 2, lot: 'ma-cm1-n04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-conversions-longueur', version: 2, lot: 'ma-cm1-n04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-conversions-masse', version: 2, lot: 'ma-cm1-n04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-conversions-contenance', version: 2, lot: 'ma-cm1-n04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-unite-adaptee', version: 2, lot: 'ma-cm1-n04', date: '2026-12-06', verdict: 'ok' },
 ];

@@ -140,7 +140,7 @@ export const ALGEBRE = {
     'codés avec un logiciel de programmation par bloc comme Scratch ou sur une feuille d’un tableur',
   ),
   motifs: usage(
-    'La règle d’une suite aide à trouver des termes très lointains, parfois avec un tableur.',
+    'Avec un tableur, on peut trouver des termes éloignés d’une suite.',
     'pour déterminer des termes éloignés',
   ),
 } as const;

@@ -495,4 +495,9 @@ export const SOURCES: readonly Source[] = [
     academie('caryotype', 'caryotype'),
     inserm('drepanocytose', 'Drépanocytose', 'drepanocytose', '2020-10-26'),
   ].map((s) => ({ ...s, consultedOn: '2026-12-06' })),
+  // ——— SVT 3e (lot sv-3e-02) ———
+  ...[academie('selection', 'sélection'), academie('hasard', 'hasard'), academie('mutation', 'mutation')].map((s) => ({
+    ...s,
+    consultedOn: '2026-12-06',
+  })),
 ];
