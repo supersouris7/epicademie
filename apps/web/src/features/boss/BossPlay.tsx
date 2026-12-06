@@ -9,6 +9,7 @@ import { Memo } from '../../shared/question/Memo.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { bossOf } from '../../design/bosses.ts';
 import { BattleBackdrop } from '../../shared/battle/BattleBackdrop.tsx';
+import { GameBackdrop } from '../../shared/ui/game/GameBackdrop.tsx';
 import { Announce } from '../../shared/battle/ImpactFx.tsx';
 import { BattleIntro } from './battle/BattleIntro.tsx';
 import { BossHud } from './battle/BossHud.tsx';
@@ -82,7 +83,8 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
   const staging = s.intro || s.arrival;
   return (
     <div className="relative h-dvh overflow-hidden" data-battle-screen>
-      <BattleBackdrop />
+      {/* Le quadrillage ne sert qu'aux animations (dialogue, tirs, ripostes, K.O.) ; pendant les questions : le fond du jeu. */}
+      {staging || s.scene ? <BattleBackdrop /> : <GameBackdrop />}
       <div className="relative mx-auto flex h-full max-w-6xl flex-col gap-3 px-3 pt-3 pb-3 sm:px-4">
         <BossHud
           stage={stage}

@@ -33,9 +33,9 @@ test('héros : choisi à la création du profil, changé dans « Modifier », sa
   const view = page.viewportSize()!;
   const boxes = [];
   for (const hero of [alex, lina, pixel]) {
-    await expect(hero.locator('[data-sprite]')).toBeInViewport({ ratio: 1 });
+    await expect(hero.locator('[data-pose-figure]')).toBeInViewport({ ratio: 1 });
     const card = (await hero.boundingBox())!;
-    const sprite = (await hero.locator('[data-sprite]').boundingBox())!;
+    const sprite = (await hero.locator('[data-pose-figure]').boundingBox())!;
     expect(card.height).toBeGreaterThanOrEqual(44);
     expect(sprite.x).toBeGreaterThanOrEqual(card.x);
     expect(sprite.x + sprite.width).toBeLessThanOrEqual(card.x + card.width + 1);

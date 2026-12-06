@@ -2,7 +2,7 @@ import { BATTLE_BACKGROUND_IMAGE } from '../../design/battleBackground.ts';
 
 /**
  * Fond unique du combat, plein écran : un quadrillage dessiné en code, aux couleurs du jeu (violet nuit,
- * traits violets, ligne de sol orange). Si `BATTLE_BACKGROUND_IMAGE` est renseignée (décor fourni plus tard),
+ * traits violets). Si `BATTLE_BACKGROUND_IMAGE` est renseignée (décor fourni plus tard),
  * l'image la remplace, avec le même voile pour garder l'interface lisible.
  */
 export function BattleBackdrop() {
