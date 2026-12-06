@@ -1,4 +1,5 @@
 import { battlePools, check, generate, type Level } from '@epicademie/content';
+import { campusHandlers, type FakeCampusOptions } from './fakeCampus.ts';
 import {
   answerBattle,
   applyItem,
@@ -183,6 +184,8 @@ export interface FakeApiOptions {
   readonly playedMonths?: Readonly<Record<string, readonly string[]>>;
   /** Abonnement familial en cours (par défaut : oui, tous les chapitres jouables). */
   readonly premium?: boolean;
+  /** Campus (par défaut : pas encore ouvert). */
+  readonly campus?: FakeCampusOptions;
 }
 
 export const emptyParentWeek = (): ParentWeek => ({
@@ -999,6 +1002,7 @@ export function createFakeApi(options: FakeApiOptions = {}) {
     ...billingHandlers(options.premium ?? true, uuid),
     ownedHeroes: () => ({ heroes: [...STARTING_HEROES] }),
     ...friendHandlers(),
+    ...campusHandlers(options.campus ?? {}, FakeError),
     badges: () => badgeProgress({ boss: 2, parfait: 3, perseverance: 0, chapitres: 0, consolidees: 0, coffres: 1 }),
     ...adminHandlers(reports, disabledSet, options),
   };

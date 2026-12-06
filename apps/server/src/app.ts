@@ -35,6 +35,7 @@ import { createTrainingService, trainingRoutes } from './modules/training/index.
 import { createDuelRewards, type DuelRewards } from './modules/duel-rewards/index.ts';
 import { battlesRoutes, createBattlesService } from './modules/battles/index.ts';
 import { createShopService, inventoryRoutes } from './modules/inventory/index.ts';
+import { campusRoutes, createCampusService } from './modules/campus/index.ts';
 import {
   adminAuthRoutes,
   adminRoutes,
@@ -268,13 +269,9 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     onFinished: finished('evaluation'),
   });
   const duelRewards = createDuelRewards({ db, clock, random, onFinished: finished('arene') });
-  const battles = createBattlesService({
-    db,
-    clock,
-    random,
-    onFinished: finished('boss'),
-  });
+  const battles = createBattlesService({ db, clock, random, onFinished: finished('boss') });
   const shop = createShopService(db);
+  const campus = createCampusService({ db, clock, random });
   const usage = createUsageService({ db, clock });
   const learning = createLearningService({ db, clock, timeZone: config.timeZone });
   const pedagogy = createPedagogyService({ db, clock });
@@ -328,6 +325,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
       await v1.register(battlesRoutes(battles, owns, billing, usage));
       await v1.register(billingRoutes(billing, config.billing.stripeWebhookSecret));
       await v1.register(inventoryRoutes(shop, owns));
+      await v1.register(campusRoutes(campus, owns));
       await v1.register(friendsRoutes(friends, owns));
       await v1.register(adminRoutes(createAdminService({ db, clock })));
       await v1.register(adminAuthRoutes(adminAuth, sso));

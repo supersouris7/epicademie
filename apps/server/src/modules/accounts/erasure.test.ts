@@ -44,7 +44,16 @@ async function populate(cookie: string, name: string) {
   const res = await api.inject({ method: 'POST', url: '/api/v1/profiles', payload: profileInput(name) });
   expect(res.statusCode).toBe(201);
   await api.inject({ method: 'POST', url: '/api/v1/billing/checkout' });
-  return res.json<{ id: string }>().id;
+  const id = res.json<{ id: string }>().id;
+  // Campus : un financement, une entrée de carnet et une campagne en cours (effacés avec le profil).
+  await t.database.db.execute(
+    sql`insert into campus_nodes (profile_id, node_id, state) values (${id}::uuid, 'n1', 'funded')`,
+  );
+  await t.database.db.execute(
+    sql`insert into campus_notebook (profile_id, node_id, entry_values) values (${id}::uuid, 'n1', '{"total":12}'::jsonb)`,
+  );
+  await t.database.db.execute(sql`insert into campus_runs (profile_id, node_id) values (${id}::uuid, 'n1')`);
+  return id;
 }
 
 const rowsOf = (res: unknown): Record<string, unknown>[] => (res as { rows: Record<string, unknown>[] }).rows;
@@ -236,7 +245,16 @@ describe('export des données', () => {
     expect(body.account).toEqual([expect.objectContaining({ email: mine.email, role: 'parent' })]);
     expect(body.profiles).toEqual([expect.objectContaining({ name: 'Léa' })]);
     expect(Object.keys(body.progression)).toEqual(
-      expect.arrayContaining(['skillStates', 'attempts', 'inventory', 'masteryRewards', 'classRewards']),
+      expect.arrayContaining([
+        'skillStates',
+        'attempts',
+        'inventory',
+        'masteryRewards',
+        'classRewards',
+        'campusNodes',
+        'campusNotebook',
+        'campusRuns',
+      ]),
     );
     expect(body.subscriptions).toHaveLength(1);
     expect(res.body).not.toMatch(/password|pin_?hash|passwordHash|parentPinHash/i);
