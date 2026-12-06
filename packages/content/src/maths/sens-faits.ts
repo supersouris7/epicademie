@@ -274,6 +274,10 @@ export const HASARD = {
     'Avec une pièce équilibrée, « pile » a une chance sur deux de sortir.',
     '« obtenir pile » en lançant une pièce de monnaie',
   ),
+  denombrer: usage(
+    'Compter toutes les possibilités permet ensuite de dire « a chances sur b ».',
+    'Ces dénombrements leur permettent de quantifier les probabilités d’évènements, sous la forme de « a chances sur b »',
+  ),
   jeux: usage(
     'Pièces, dés, cartes : les probabilités disent ce qui a le plus de chances d’arriver.',
     'jet d’une pièce de monnaie, lancer de dé, tirages dans une urne, tirage d’une carte dans un jeu de 52 cartes',
