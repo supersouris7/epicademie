@@ -192,6 +192,36 @@ export async function expectHud(
 }
 
 /**
+ * Menu du HUD ouvert : carte sous le burger (coin bas droit du HUD), boutons de même taille, libellés sur une ligne
+ * (« Signaler », « Pause »), carte entière à l'écran et plus étroite que la moitié de l'écran.
+ */
+export async function expectHudMenuCard(page: Page, buttons: number): Promise<void> {
+  const menu = page.getByRole('group', { name: 'Menu de la partie' });
+  const items = menu.getByRole('button');
+  await expect(items).toHaveCount(buttons);
+  const { width, height } = page.viewportSize()!;
+  const card = (await menu.boundingBox())!;
+  expect(card.x).toBeGreaterThanOrEqual(0);
+  expect(card.x + card.width).toBeLessThanOrEqual(width + 0.5);
+  expect(card.y + card.height).toBeLessThanOrEqual(height);
+  expect(card.width).toBeLessThanOrEqual(width * 0.6);
+  const sizes = await Promise.all((await items.all()).map(async (b) => (await b.boundingBox())!));
+  for (const r of sizes) {
+    expect(Math.abs(r.width - sizes[0]!.width)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(r.height - sizes[0]!.height)).toBeLessThanOrEqual(0.5);
+    expect(r.height).toBeLessThanOrEqual(56); // un seul rang de texte
+  }
+  await expect(menu.getByText('Pause', { exact: true })).toBeVisible();
+  if (buttons > 1) await expect(menu.getByText('Signaler', { exact: true })).toBeVisible();
+  // Le burger est dans le coin bas droit du HUD, sous la carte.
+  const hud = (await page.locator('[data-hud]').boundingBox())!;
+  const burger = (await page.locator('[data-hud-hint]').boundingBox())!;
+  expect(burger.x + burger.width).toBeGreaterThan(hud.x + hud.width - 16);
+  expect(burger.y + burger.height).toBeGreaterThan(hud.y + hud.height - 16);
+  expect(card.y).toBeGreaterThanOrEqual(burger.y + burger.height - 1);
+}
+
+/**
  * Téléphone tenu droit : le HUD n'a plus de dernière ligne ; il est lui-même un bouton « Menu de la partie »
  * (Signaler, Pause). L'onglet « Équipement » (sac) n'existe que s'il y a des équipements, et n'a qu'eux.
  */
@@ -211,6 +241,7 @@ async function expectPhoneMenu(page: Page, { flag, equipment }: { flag: boolean;
   const menu = page.getByRole('group', { name: 'Menu de la partie' });
   await expect(menu.getByRole('button', { name: 'Pause' })).toBeVisible();
   if (flag) await expect(menu.getByRole('button', { name: 'Signaler cette question' })).toBeVisible();
+  await expectHudMenuCard(page, flag ? 2 : 1);
   await toggle.click();
   await expect(menu).toHaveCount(0);
   const tab = page.getByRole('tab', { name: 'Équipement' });

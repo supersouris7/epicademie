@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { HudButton } from './HudButton.tsx';
 import { usePhonePortrait } from '../../question/usePhonePortrait.ts';
 import { MenuClose, usePublishGameMenu } from './gameMenu.tsx';
@@ -72,32 +73,57 @@ export function GameHud({
             viewBox="0 0 24 24"
             aria-hidden
             data-hud-hint
-            className="pointer-events-none absolute right-0.5 bottom-0.5 z-[45] h-4 w-4 text-white opacity-70 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
+            className="pointer-events-none absolute right-1.5 bottom-1 z-[45] h-5 w-5 text-white opacity-80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
           >
             <path
-              d={open ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}
+              d="M4 7h16M4 12h16M4 17h16"
               fill="none"
               stroke="currentColor"
-              strokeWidth="3"
+              strokeWidth="2.6"
               strokeLinecap="round"
-              strokeLinejoin="round"
             />
           </svg>
-          {open && (
-            <>
-              <div className="fixed inset-0 z-40" aria-hidden onClick={close} />
-              <MenuClose.Provider value={close}>
-                <div
-                  role="group"
-                  aria-label="Menu de la partie"
-                  className="cartoon bg-surface absolute top-full right-0 z-50 mt-1 flex w-56 flex-col gap-2 p-2"
-                >
-                  {report}
-                  {onPause && <PauseButton onPause={onPause} />}
-                </div>
-              </MenuClose.Provider>
-            </>
-          )}
+          <AnimatePresence>
+            {open && (
+              <>
+                <motion.div
+                  key="fond"
+                  className="fixed inset-0 z-40 bg-black/35"
+                  aria-hidden
+                  onClick={close}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.12 }}
+                />
+                <MenuClose.Provider value={close}>
+                  <motion.div
+                    key="menu"
+                    role="group"
+                    aria-label="Menu de la partie"
+                    style={{ transformOrigin: 'top right' }}
+                    initial={{ opacity: 0, y: -6, scale: 0.94 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.94 }}
+                    transition={{ duration: 0.14, ease: 'easeOut' }}
+                    className="cartoon bg-surface absolute top-full right-0 z-50 mt-3 flex w-44 flex-col gap-2 p-2"
+                  >
+                    {/* Queue de la bulle : elle pointe vers le burger. */}
+                    <span
+                      aria-hidden
+                      className="bg-surface absolute -top-[calc(var(--stroke-md)+0.5rem)] right-2.5 h-4 w-4 rotate-45 rounded-tl-md"
+                      style={{
+                        borderTop: 'var(--stroke-md) solid var(--outline)',
+                        borderLeft: 'var(--stroke-md) solid var(--outline)',
+                      }}
+                    />
+                    {report}
+                    {onPause && <PauseButton onPause={onPause} />}
+                  </motion.div>
+                </MenuClose.Provider>
+              </>
+            )}
+          </AnimatePresence>
         </>
       )}
     </div>

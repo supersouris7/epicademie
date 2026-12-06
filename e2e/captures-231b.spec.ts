@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
-import { expectEquipmentFullyVisible, hudMenuButton } from './hudChecks.ts';
+import { expectEquipmentFullyVisible, expectHudMenuCard, hudMenuButton } from './hudChecks.ts';
 
 /**
  * Téléphone : menu du sac (équipements seuls) et menu du HUD (Signaler, Pause). Les vérifications tournent
@@ -66,6 +66,7 @@ for (const { name, size } of SIZES) {
     const menu = page.getByRole('group', { name: 'Menu de la partie' });
     await expect(menu.getByRole('button', { name: 'Signaler cette question' })).toBeInViewport({ ratio: 1 });
     await expect(menu.getByRole('button', { name: 'Pause' })).toBeInViewport({ ratio: 1 });
+    await expectHudMenuCard(page, 2);
     await shot('3-menu-hud');
     await page.keyboard.press('Escape');
     await expect(menu).toHaveCount(0);
