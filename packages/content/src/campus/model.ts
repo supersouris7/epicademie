@@ -1,19 +1,7 @@
-import type {
-  CampusCardKind,
-  CampusElement,
-  CampusLevelId,
-  CampusPlaceId,
-  CampusPrice,
-  CampusTable,
-  SubjectId,
-} from '@epicademie/shared';
+import type { CampusTable } from '@epicademie/shared';
 import type { Rng } from '../rng.ts';
 
-/**
- * Modèle de contenu du Campus (docs/adr/0063, docs/campus.md) : branche → projets → niveaux → campagne → cartes.
- * Un nouveau parcours (maths, informatique, technologie, langues…) ajoute une branche, sans toucher au moteur
- * ni au serveur : les cartes ne sont que des données (texte, tableau, choix, bonne réponse, conséquences).
- */
+/** Cartes des scénarios de la Station de la mare (observé/supposé, comparer à durée égale, vérifier sur plusieurs jours). */
 
 /** Valeurs d'un scénario tiré : variables des gabarits de texte et du carnet. */
 export type Values = Readonly<Record<string, string | number>>;
@@ -26,7 +14,7 @@ export interface Term {
 /** Carte d'une campagne. `correct` et `consequences` ne quittent jamais le serveur. */
 export interface CardDef {
   readonly id: string;
-  readonly kind: CampusCardKind;
+  readonly kind: 'tri' | 'methode' | 'comparaison' | 'calcul' | 'recommandation' | 'justification';
   readonly intro: string | null;
   readonly table: CampusTable | null;
   readonly prompt: string;
@@ -46,66 +34,6 @@ export interface Scenario {
 }
 
 export type Site = 'mare' | 'ruisseau';
-
-/** Source du programme invoquée par un niveau ; `checked` : texte officiel ouvert et lu (sinon à vérifier). */
-export interface CampusSource {
-  readonly label: string;
-  readonly url: string;
-  readonly checked: boolean;
-}
-
-export interface LevelDef {
-  readonly id: CampusLevelId;
-  /** Étape de recherche débloquée (Observer, Comparer, Vérifier). */
-  readonly stage: string;
-  /** Nom du financement. */
-  readonly title: string;
-  readonly price: CampusPrice;
-  /** Ce que le financement débloque, en une phrase. */
-  readonly unlocks: string;
-  /** Changement visible sur le campus ; `recommande` : l'emplacement que la campagne désigne. */
-  readonly change: { readonly place: Site | 'recommande'; readonly element: CampusElement };
-  /** Tire un scénario ; `null` : le scénario par défaut (1re partie). */
-  readonly generate: (rng: Rng | null) => Scenario;
-  /** Phrases du carnet (« J'ai décidé : … », « Je me suis appuyé sur : … ») depuis les valeurs gardées. */
-  readonly notebook: (values: Values) => { readonly decision: string; readonly basis: string };
-  readonly notions: readonly string[];
-  readonly sources: readonly CampusSource[];
-}
-
-export interface ProjectDef {
-  readonly id: string;
-  readonly name: string;
-  /** Le problème, en une phrase. */
-  readonly problem: string;
-  readonly levels: readonly LevelDef[];
-}
-
-/** Module permanent acheté en diamants, dont la campagne n'existe pas encore (affiché « Bientôt »). */
-export interface ModuleDef {
-  readonly id: 'ph';
-  readonly title: string;
-  readonly stage: string;
-  readonly price: CampusPrice;
-  readonly unlocks: string;
-  readonly available: false;
-}
-
-export interface PlaceDef {
-  readonly id: CampusPlaceId;
-  readonly name: string;
-  readonly locked: boolean;
-}
-
-export interface BranchDef {
-  readonly id: string;
-  readonly name: string;
-  readonly subjects: readonly SubjectId[];
-  readonly icon: string;
-  readonly places: readonly PlaceDef[];
-  readonly projects: readonly ProjectDef[];
-  readonly modules: readonly ModuleDef[];
-}
 
 /** Remplit un gabarit `{variable}` ; une variable absente est une erreur (jamais de « undefined » à l'écran). */
 export function fill(template: string, values: Values): string {

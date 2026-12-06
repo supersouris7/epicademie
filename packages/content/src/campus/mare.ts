@@ -1,18 +1,6 @@
-import { CAMPUS_PRICES, type CampusTable } from '@epicademie/shared';
+import type { CampusTable } from '@epicademie/shared';
 import type { Rng } from '../rng.ts';
-import {
-  arrange,
-  fill,
-  lettered,
-  type CampusSource,
-  type CardDef,
-  type LevelDef,
-  type ProjectDef,
-  type Scenario,
-  type Site,
-  type Term,
-  type Values,
-} from './model.ts';
+import { arrange, fill, lettered, type CardDef, type Scenario, type Site, type Term, type Values } from './model.ts';
 
 /**
  * Parcours Écologie, projet « Station de la mare » (3 niveaux). Chaque campagne tient en 6 cartes au plus ; chaque
@@ -39,20 +27,6 @@ const TERMS = {
       'on suppose que les animaux arrivent à un rythme régulier : c’est une hypothèse de calcul, pas une mesure.',
   },
 } as const satisfies Record<string, Term>;
-
-/** Sources du programme (cycle 4 : démarches scientifiques ; maths : ramener à une même durée). À ouvrir par la Pédagogie. */
-const SOURCES: readonly CampusSource[] = [
-  {
-    label: 'BO n° 31 du 30/07/2020 : programmes de cycle 3 et 4 (SVT, démarche scientifique)',
-    url: 'https://www.education.gouv.fr/bo/20/Hebdo31/MENE2018714A.htm',
-    checked: false,
-  },
-  {
-    label: 'BO n° 10 du 05/03/2026 : programme de mathématiques (organisation et gestion de données)',
-    url: 'https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A',
-    checked: false,
-  },
-];
 
 const table = (caption: string, headers: string[], rows: (string | number)[][]): CampusTable => ({
   caption,
@@ -245,25 +219,6 @@ export function buildN1(p: N1Params, rng: Rng | null): Scenario {
   return { cards: [...tri, calcul, methode], notebook: { total }, placed: null };
 }
 
-const N1: LevelDef = {
-  id: 'n1',
-  stage: 'Observer',
-  title: 'Construire la station de la mare',
-  price: { kind: 'coins', amount: CAMPUS_PRICES.n1 },
-  unlocks: 'La campagne « Observer » et une cabane d’observation à la mare.',
-  change: { place: 'mare', element: 'cabane' },
-  generate: (rng) => (rng ? buildN1(drawN1(rng), rng) : buildN1(N1_DEFAULT, null)),
-  notebook: (v) => ({
-    decision: 'comparer la mare au ruisseau avant de poser le panneau.',
-    basis: fill(
-      'mon relevé de la mare ({total} animaux en 30 minutes), en séparant ce que j’ai vu de ce que je suppose.',
-      v,
-    ),
-  }),
-  notions: ['distinguer observé et supposé', 'lire un tableau de relevé', 'prévoir une comparaison'],
-  sources: SOURCES,
-};
-
 // ——— N2 : Comparer ————————————————————————————————————————————————————————
 
 export interface N2Params {
@@ -426,30 +381,6 @@ export function buildN2(p: N2Params, rng: Rng | null): Scenario {
   };
 }
 
-const N2: LevelDef = {
-  id: 'n2',
-  stage: 'Comparer',
-  title: 'Ajouter un poste au ruisseau',
-  price: { kind: 'coins', amount: CAMPUS_PRICES.n2 },
-  unlocks: 'La campagne « Comparer » et un poste d’observation au ruisseau.',
-  change: { place: 'ruisseau', element: 'poste' },
-  generate: (rng) => (rng ? buildN2(drawN2(rng), rng) : buildN2(N2_DEFAULT, null)),
-  notebook: (v) => ({
-    decision: `${SITES[siteOf(v.winner)].le} montre plus d’animaux.`,
-    basis: fill(
-      'deux relevés de la même durée (mare : {mare}, ruisseau : {ruisseau} en 10 minutes), et pas sur {nL} contre {nC}, qui ne duraient pas pareil.',
-      v,
-    ),
-  }),
-  notions: ['ramener deux relevés à la même durée', 'nombre par 10 minutes', 'ne pas comparer des nombres bruts'],
-  sources: SOURCES,
-};
-
-function siteOf(value: string | number | undefined): Site {
-  if (value === 'mare' || value === 'ruisseau') return value;
-  throw new Error(`emplacement inconnu : ${String(value)}`);
-}
-
 // ——— N3 : Vérifier ————————————————————————————————————————————————————————
 
 export interface N3Params {
@@ -582,27 +513,3 @@ export function buildN3(p: N3Params, rng: Rng | null): Scenario {
     placed: win,
   };
 }
-
-const N3: LevelDef = {
-  id: 'n3',
-  stage: 'Vérifier',
-  title: 'Installer le panneau d’observation',
-  price: { kind: 'coins', amount: CAMPUS_PRICES.n3 },
-  unlocks: 'La campagne « Vérifier » et le panneau d’observation, posé à l’emplacement que tu recommandes.',
-  change: { place: 'recommande', element: 'panneau' },
-  generate: (rng) => (rng ? buildN3(drawN3(rng), rng) : buildN3(N3_DEFAULT, null)),
-  notebook: (v) => ({
-    decision: `installer le panneau ${SITES[siteOf(v.winner)].at}.`,
-    basis: fill('3 jours de relevés à durée égale ({sWin} animaux contre {sLose}).', v),
-  }),
-  notions: ['répéter les relevés', 'ramener à la même durée', 'recommander en s’appuyant sur plusieurs jours'],
-  sources: SOURCES,
-};
-
-export const MARE_PROJECT: ProjectDef = {
-  id: 'mare',
-  name: 'Station de la mare',
-  problem:
-    'Le campus veut installer un panneau pour observer les animaux. Mare ou ruisseau : où les visiteurs en verront-ils le plus ?',
-  levels: [N1, N2, N3],
-};

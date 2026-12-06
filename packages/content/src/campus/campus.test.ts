@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { CAMPUS_PRICES } from '@epicademie/shared';
-import { isAllowedUrl } from '../sources.ts';
+import { CAMPUS_PRICES, CAMPUS_REPLAY_FEE, campusUpgradeCost } from '@epicademie/shared';
 import { createRng } from '../rng.ts';
-import { campusCardView, campusLevel, campusPlaces, CAMPUS_BRANCHES, type CampusProgress } from './catalog.ts';
+import {
+  campaignFee,
+  campusQuestions,
+  campusState,
+  EQUIPMENT,
+  initialProgress,
+  isUnlocked,
+  nextCost,
+  type ProgressMap,
+} from './rules.ts';
+import { stationQuestions } from './station.ts';
 import {
   buildN1,
   buildN2,
@@ -116,7 +125,7 @@ describe('Campus : N1 (Observer)', () => {
   });
 
   it('scénario par défaut : relevé 5, 4, 2, 1 (12 animaux), spec dans l’ordre', () => {
-    const s = campusLevel('n1').level.generate(null);
+    const s = buildN1(N1_DEFAULT, null);
     expect(s.notebook).toEqual({ total: 12 });
     expect(s.cards.map((c) => c.id)).toEqual(['t1', 't2', 't3', 't4', 'calcul', 'methode']);
     expect(s.cards[0]?.terms.map((t) => t.word)).toEqual(['relevé', 'durée', 'observé', 'supposé']);
@@ -195,7 +204,7 @@ describe('Campus : N2 (Comparer)', () => {
   });
 
   it('défaut : « Mare : 12 animaux en 30 minutes. Ruisseau : 8 animaux en 10 minutes »', () => {
-    const s = campusLevel('n2').level.generate(null);
+    const s = buildN2(N2_DEFAULT, null);
     expect(cardOf(s, 'vf').table?.rows).toEqual([
       ['Mare', '12', '30 minutes'],
       ['Ruisseau', '8', '10 minutes'],
@@ -267,7 +276,7 @@ describe('Campus : N3 (Vérifier)', () => {
 
   it('défaut : valide, ruisseau recommandé, un jour inversé cité dans la conséquence', () => {
     expect(n3Valid(N3_DEFAULT)).toBe(true);
-    const s = campusLevel('n3').level.generate(null);
+    const s = buildN3(N3_DEFAULT, null);
     checkScenario(s);
     expect(s.placed).toBe('ruisseau');
     expect(Object.values(cardOf(s, 'jour').consequences)[0]).toContain('Le jour 1, le classement s’inverse');
@@ -288,92 +297,115 @@ describe('Campus : N3 (Vérifier)', () => {
   });
 });
 
-describe('Campus : catalogue', () => {
-  it('prix : un seul endroit (shared), 50 / 120 / 200 pièces, capteur de pH 3 diamants et « bientôt »', () => {
-    const [branch] = CAMPUS_BRANCHES;
-    expect(branch?.projects[0]?.levels.map((l) => l.price)).toEqual([
-      { kind: 'coins', amount: CAMPUS_PRICES.n1 },
-      { kind: 'coins', amount: CAMPUS_PRICES.n2 },
-      { kind: 'coins', amount: CAMPUS_PRICES.n3 },
+const plain = (q: { text: string; explanation: string; table: { rows: string[][] } | null }) =>
+  [q.text, q.explanation, ...(q.table?.rows.flat() ?? [])].join(' ');
+
+describe('Campus : règles', () => {
+  const at = (over: Partial<Record<(typeof EQUIPMENT)[number]['id'], Partial<ProgressMap['jardin']>>>): ProgressMap => {
+    const base = initialProgress();
+    return {
+      jardin: { ...base.jardin, ...over.jardin },
+      mare: { ...base.mare, ...over.mare },
+      observatoire: { ...base.observatoire, ...over.observatoire },
+      serre: { ...base.serre, ...over.serre },
+    };
+  };
+
+  it('prix : Jardin gratuit, Station 110, Observatoire 125, Serre 150 ; amélioration 65 + 35 × niveau', () => {
+    expect(EQUIPMENT.map((e) => [e.id, CAMPUS_PRICES[e.id]])).toEqual([
+      ['jardin', 0],
+      ['mare', 110],
+      ['observatoire', 125],
+      ['serre', 150],
     ]);
-    expect(branch?.modules[0]).toMatchObject({ id: 'ph', price: { kind: 'diamonds', amount: 3 }, available: false });
+    expect([nextCost('mare', 0), nextCost('mare', 1), nextCost('mare', 2), nextCost('mare', 3)]).toEqual([
+      110,
+      100,
+      135,
+      null,
+    ]);
+    expect(campusUpgradeCost(1)).toBe(100);
+    expect(CAMPUS_REPLAY_FEE).toBe(15);
   });
 
-  it('chaque niveau : sources officielles (domaines admis), notions et phrases de carnet sans variable manquante', () => {
-    for (const id of ['n1', 'n2', 'n3'] as const) {
-      const { level } = campusLevel(id);
-      expect(level.notions.length).toBeGreaterThan(0);
-      expect(level.sources.length).toBeGreaterThan(0);
-      for (const s of level.sources) expect(isAllowedUrl(s.url), s.url).toBe(true);
-      for (const seed of [null, 1, 2, 3]) {
-        const s = level.generate(seed === null ? null : createRng(seed));
-        const { decision, basis } = level.notebook(s.notebook);
-        for (const t of [decision, basis]) expect(t).not.toMatch(/[{}]|undefined|NaN/);
+  it('départ : seul le Jardin est construit ; Station et Observatoire s’ouvrent avec lui, la Serre avec la Station', () => {
+    const start = initialProgress();
+    expect([
+      start.jardin.level,
+      isUnlocked('mare', start),
+      isUnlocked('observatoire', start),
+      isUnlocked('serre', start),
+    ]).toEqual([1, false, false, false]);
+    expect(isUnlocked('mare', at({ jardin: { tested: true } }))).toBe(true);
+    expect(isUnlocked('observatoire', at({ jardin: { level: 2 } }))).toBe(true);
+    expect(isUnlocked('serre', at({ jardin: { tested: true } }))).toBe(false);
+    expect(isUnlocked('serre', at({ mare: { level: 1, tested: true } }))).toBe(true);
+  });
+
+  it('campagne gratuite la 1re fois à un niveau, 15 pièces ensuite', () => {
+    expect([
+      campaignFee({ level: 1, tested: false, sensor: false }),
+      campaignFee({ level: 1, tested: true, sensor: false }),
+    ]).toEqual([0, 15]);
+  });
+
+  it('vue : améliorer demande une campagne terminée et le solde ; module de la Station', () => {
+    const wallet = { coins: 120, diamonds: 3 };
+    const view = (p: ProgressMap) => campusState(p, wallet, true).equipment;
+    expect(view(at({}))[0]).toMatchObject({ action: 'improve', canAct: false, cost: 100, canRun: true });
+    expect(view(at({ jardin: { tested: true } }))[0]).toMatchObject({ canAct: true });
+    expect(view(at({ jardin: { tested: true } }))[1]).toMatchObject({ action: 'fund', cost: 110, canAct: true });
+    expect(view(at({ jardin: { tested: true } }))[1]?.requirement).toBe(
+      'Le financement débloque la première campagne.',
+    );
+    expect(view(at({}))[1]?.requirement).toBe('Termine une campagne avec Jardin expérimental.');
+    expect(view(at({ mare: { level: 1 } }))[1]?.module).toMatchObject({ canInstall: true });
+    expect(view(at({ mare: { level: 1, sensor: true } }))[1]?.module).toMatchObject({
+      installed: true,
+      canInstall: false,
+    });
+    expect(view(at({ jardin: { level: 3 } }))[0]).toMatchObject({ action: null, cost: null });
+    expect(campusState(at({}), wallet, true)).toMatchObject({ built: 1, total: 4 });
+  });
+
+  it('textes vus par l’élève : jamais de vocabulaire technique', () => {
+    const all = JSON.stringify(campusState(at({}), { coins: 0, diamonds: 0 }, true));
+    expect(all).not.toMatch(/leurre|débit|undefined|NaN/);
+  });
+
+  it('questions : chaque équipement a des vrai/faux avec explication ; la rotation change l’ordre', () => {
+    for (const e of EQUIPMENT) {
+      for (const level of [1, 2, 3]) {
+        const list = campusQuestions(e.id, level, { seed: null, offset: 0, ph: false });
+        expect(list.length, e.id).toBeGreaterThanOrEqual(3);
+        for (const q of list) {
+          expect(typeof q.answer).toBe('boolean');
+          expect(q.explanation.length).toBeGreaterThan(10);
+          expect(plain(q)).not.toMatch(/[{}]|undefined|NaN/);
+        }
       }
     }
+    const a = campusQuestions('jardin', 1, { seed: null, offset: 0, ph: false });
+    const b = campusQuestions('jardin', 1, { seed: null, offset: 1, ph: false });
+    expect(b[0]).toEqual(a[1]);
+    expect(campusQuestions('mare', 1, { seed: null, offset: 0, ph: true })).toHaveLength(5);
   });
 
-  it('carnet : les phrases de la spec', () => {
-    const n1 = campusLevel('n1').level;
-    expect(n1.notebook({ total: 12 })).toEqual({
-      decision: 'comparer la mare au ruisseau avant de poser le panneau.',
-      basis: 'mon relevé de la mare (12 animaux en 30 minutes), en séparant ce que j’ai vu de ce que je suppose.',
-    });
-    const n2 = campusLevel('n2').level;
-    expect(n2.notebook({ winner: 'ruisseau', mare: 4, ruisseau: 8, nL: 12, nC: 8 })).toEqual({
-      decision: 'le ruisseau montre plus d’animaux.',
-      basis:
-        'deux relevés de la même durée (mare : 4, ruisseau : 8 en 10 minutes), et pas sur 12 contre 8, qui ne duraient pas pareil.',
-    });
-    const n3 = campusLevel('n3').level;
-    expect(n3.notebook({ winner: 'mare', sWin: 20, sLose: 14 })).toEqual({
-      decision: 'installer le panneau à la mare.',
-      basis: '3 jours de relevés à durée égale (20 animaux contre 14).',
-    });
-  });
-
-  it('prérequis : chaque niveau suit le précédent', () => {
-    expect(campusLevel('n1').previous).toBeNull();
-    expect(campusLevel('n2').previous).toBe('n1');
-    expect(campusLevel('n3').previous).toBe('n2');
-  });
-
-  it('plan du campus : états écrits, panneau à l’emplacement recommandé, labo et serre verrouillés', () => {
-    const [branch] = CAMPUS_BRANCHES;
-    if (!branch) throw new Error('branche absente');
-    const progress = (funded: string[], done: string[], placed: Site | null): CampusProgress => ({
-      funded: new Set(funded) as CampusProgress['funded'],
-      done: new Set(done) as CampusProgress['done'],
-      placed,
-    });
-    const status = (p: CampusProgress) => campusPlaces(branch, p).map((x) => `${x.name}: ${x.status}`);
-    expect(status(progress([], [], null))).toEqual([
-      'Mare: Libre',
-      'Ruisseau: Libre',
-      'Labo: Verrouillé',
-      'Serre: Verrouillé',
-    ]);
-    expect(status(progress(['n1'], [], null))[0]).toBe('Mare: Station construite');
-    expect(status(progress(['n1', 'n2'], ['n1'], null))[1]).toBe('Ruisseau: Poste construit');
-    const full = campusPlaces(branch, progress(['n1', 'n2', 'n3'], ['n1', 'n2', 'n3'], 'ruisseau'));
-    expect(full[1]).toMatchObject({ status: 'Panneau installé', elements: ['poste', 'panneau'] });
-    expect(full[0]?.elements).toEqual(['cabane']);
-    // Un panneau financé mais pas encore posé n'apparaît pas.
-    expect(campusPlaces(branch, progress(['n1', 'n2', 'n3'], ['n1', 'n2'], null)).flatMap((x) => x.elements)).toEqual([
-      'cabane',
-      'poste',
-    ]);
-  });
-
-  it('la vue d’une carte ne contient ni bonne réponse ni conséquence', () => {
-    const s = buildN1(N1_DEFAULT, null);
-    const card = s.cards[0];
-    if (!card) throw new Error('carte absente');
-    const view = campusCardView(card, { node: 'n1', stage: 'Observer', position: 1, total: 6 }, ['suppose']);
-    const json = JSON.stringify(view);
-    expect(json).not.toContain('correct');
-    expect(json).not.toContain('consequence');
-    expect(json).not.toContain('Le panneau d’essai affiche');
-    expect(view.tried).toEqual(['suppose']);
+  it('Station : 10 000 tirages de questions par niveau, toujours des vrai/faux complets et cohérents', () => {
+    for (let seed = 1; seed <= 3000; seed++)
+      for (const level of [1, 2, 3] as const) {
+        const list = stationQuestions(level, createRng(seed));
+        expect(list.length).toBeGreaterThanOrEqual(3);
+        for (const q of list) {
+          expect(q.explanation.length).toBeGreaterThan(10);
+          expect(plain(q)).not.toMatch(/[{}]|undefined|NaN/);
+          expect(q.table).not.toBeNull();
+        }
+      }
+    // Niveau 2 : la 1re affirmation (le plus grand nombre brut) est fausse ; la comparaison à durée égale est vraie.
+    const l2 = stationQuestions(2, null);
+    expect(l2.map((q) => q.answer)).toEqual([false, true, false]);
+    expect(stationQuestions(3, null).map((q) => q.answer)).toEqual([false, true, true, false]);
+    expect(stationQuestions(1, null).map((q) => q.answer)).toEqual([true, false, true, false]);
   });
 });

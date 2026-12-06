@@ -140,6 +140,16 @@ export function profilesRepo(db: Executor) {
       return row;
     },
 
+    /** Débite des diamants si le solde suffit (sinon `undefined`). */
+    async spendDiamonds(id: string, diamonds: number): Promise<ProfileRow | undefined> {
+      const [row] = await db
+        .update(profiles)
+        .set({ diamonds: sql`${profiles.diamonds} - ${diamonds}` })
+        .where(and(eq(profiles.id, id), gte(profiles.diamonds, diamonds)))
+        .returning();
+      return row;
+    },
+
     /** Débite des pièces si le solde suffit (sinon `undefined`), et crédite des diamant. */
     async spend(id: string, coins: number, diamondsGained = 0): Promise<ProfileRow | undefined> {
       const [row] = await db

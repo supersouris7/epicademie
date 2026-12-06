@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AVAILABLE_HEROES,
   CAMPUS_PRICES,
+  campusUpgradeCost,
   ITEM_PRICES,
   ITEMS,
   DIAMOND_PRICE,
@@ -222,18 +223,19 @@ describe('gains attendus des coffres : l’échelle unique garde l’économie',
     expected(daily)[1] +
     (expected(streak[4])[1] + expected(streak[7])[1]) / 7 +
     median(population(player).map((o) => o.coins)) / SCHOOL_DAYS;
-  const STATION = CAMPUS_PRICES.n1 + CAMPUS_PRICES.n2 + CAMPUS_PRICES.n3;
+  /** Les trois équipements payants au niveau 1 (le Jardin est gratuit). */
+  const TREE = CAMPUS_PRICES.mare + CAMPUS_PRICES.observatoire + CAMPUS_PRICES.serre;
 
-  it('Campus : le 1er projet se finance en un jour de jeu, la Station complète en moins de 10 jours pour un élève en difficulté', () => {
+  it('Campus : un 1er équipement en 3 jours de jeu, les trois au niveau 1 en 10 jours pour un élève en difficulté', () => {
     const struggling = coinsPerDay({ accuracy: 0.35, seriesPerDay: 1 });
-    expect(CAMPUS_PRICES.n1).toBeLessThanOrEqual(coinsPerDay(REGULAR));
-    expect(STATION / struggling).toBeLessThanOrEqual(10);
+    expect(CAMPUS_PRICES.mare / struggling).toBeLessThanOrEqual(3);
+    expect(TREE / struggling).toBeLessThanOrEqual(10);
+    expect(CAMPUS_PRICES.mare / coinsPerDay(REGULAR)).toBeLessThanOrEqual(2);
   });
 
-  it('Campus : paliers croissants, Station complète à 370 pièces', () => {
-    expect(STATION).toBe(370);
-    expect(CAMPUS_PRICES.n1).toBeLessThan(CAMPUS_PRICES.n2);
-    expect(CAMPUS_PRICES.n2).toBeLessThan(CAMPUS_PRICES.n3);
+  it('Campus : prix du Jardin (gratuit), des équipements et des améliorations', () => {
+    expect(CAMPUS_PRICES).toEqual({ jardin: 0, mare: 110, observatoire: 125, serre: 150 });
+    expect([campusUpgradeCost(1), campusUpgradeCost(2)]).toEqual([100, 135]);
   });
 
   it.each([

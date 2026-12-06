@@ -1,88 +1,70 @@
 import { expect, test, type Page } from '@playwright/test';
-import { campusLevel } from '../packages/content/src/index.ts';
-import type { CampusLevelId } from '../packages/shared/src/index.ts';
-import { newPlayer } from './players.ts';
+import { campusQuestions } from '../packages/content/src/index.ts';
+import type { CampusEquipmentId } from '../packages/shared/src/index.ts';
 import { stubCampus } from './campusStub.ts';
+import { newPlayer } from './players.ts';
 
 /**
- * Captures du Campus : `CAPTURES_242=<dossier>` les écrit ; sans cette variable (CI), le test est ignoré. Les réponses du
- * Campus viennent du faux serveur de campusStub.ts (vrais contenus).
+ * Captures du Campus « Université » : `CAPTURES_242=<dossier>` les écrit ; sans cette variable (CI), le test est ignoré.
+ * Les réponses du Campus viennent du faux serveur de campusStub.ts (mêmes règles et questions que le serveur).
  */
 const dir = process.env.CAPTURES_242;
 
-const cardsOf = (level: CampusLevelId) =>
-  campusLevel(level)
-    .level.generate(null)
-    .cards.map((card) => ({
-      ...card,
-      right: card.choices.find((c) => c.id === card.correct)?.label ?? '',
-      wrong: card.choices.find((c) => c.id !== card.correct)?.label ?? '',
-    }));
-
-test('captures : campus vide, arbre, fiche, financement, niveaux, erreur, panneau, carnet', async ({
-  browser,
-}, info) => {
+test('captures : vue, arbre, détail, financement, campagne, carnet', async ({ browser }, info) => {
   test.skip(!dir, 'captures à la demande');
   test.setTimeout(180_000);
   const page: Page = await newPlayer(browser, `Cap${Date.now() % 100000}`, {});
-  await stubCampus(page, { coins: 380 });
+  await stubCampus(page, { coins: 700 });
   const name = info.project.name;
-  // Smartphone : la taille de référence des écrans du Campus (tenu droit, 360 × 640).
-  if (name === 'smartphone') await page.setViewportSize({ width: 360, height: 640 });
   let seq = 0;
-  const shot = async (label: string) => {
+  const shot = async (label: string, fullPage = true) => {
     await page.waitForTimeout(500);
-    await page.screenshot({ path: `${dir}/${name}-${String(++seq).padStart(2, '0')}-${label}.png` });
+    await page.screenshot({ path: `${dir}/${name}-${String(++seq).padStart(2, '0')}-${label}.png`, fullPage });
   };
-  const pick = (label: string) => page.getByRole('button', { name: label, exact: true });
+  const tree = page.getByRole('region', { name: 'Arbre de recherche' });
+  const node = (n: string) => tree.getByRole('button', { name: new RegExp(`^${n}`) });
+  const campaign = async (id: CampusEquipmentId, level: number, label: string, wrongFirst = false) => {
+    const questions = campusQuestions(id, level, { seed: null, offset: 0, ph: false });
+    const dialog = page.getByRole('dialog');
+    for (const [i, q] of questions.entries()) {
+      if (i === 0) await shot(`${label}-question`, false);
+      const wrong = wrongFirst && i === 0;
+      await dialog.getByRole('button', { name: q.answer !== wrong ? 'Vrai' : 'Faux' }).click();
+      await expect(dialog.getByText(/^(Bonne réponse|Réponse attendue)/)).toBeVisible();
+      if (i === 0) await shot(`${label}-explication`, false);
+      await dialog
+        .getByRole('button', { name: i === questions.length - 1 ? 'Enregistrer la campagne' : 'Question suivante' })
+        .click();
+    }
+    await expect(dialog).toHaveCount(0);
+  };
 
   await page.goto('/hub');
   await expect(page.getByRole('region', { name: 'Campus' })).toBeVisible();
-  await shot('accueil-bande-campus');
+  await shot('accueil-bande-campus', false);
   await page.goto('/campus');
-  await expect(page.getByRole('button', { name: 'Mare : libre' })).toBeVisible();
-  await shot('campus-vide');
-  await page.getByRole('button', { name: 'Voir les projets' }).click();
-  await expect(page.getByRole('list', { name: 'Projets de l’Écologie' })).toBeVisible();
-  await shot('arbre');
-
-  const levels: { id: CampusLevelId; title: string; price: number; built: string }[] = [
-    { id: 'n1', title: 'Construire la station de la mare', price: 50, built: 'Station construite !' },
-    { id: 'n2', title: 'Ajouter un poste au ruisseau', price: 120, built: 'Poste construit !' },
-    { id: 'n3', title: 'Installer le panneau d’observation', price: 200, built: 'Panneau financé' },
-  ];
-  for (const [i, level] of levels.entries()) {
-    const n = i + 1;
-    if (i > 0) await page.getByRole('button', { name: 'Voir les projets' }).click();
-    await page.getByRole('button', { name: new RegExp(`^${level.title}`) }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await shot(`fiche-projet-${level.id}`);
-    await page.getByRole('button', { name: `Financer · ${level.price} pièces` }).click();
-    await expect(page.getByText(level.built)).toBeVisible();
-    await shot(`financement-${level.id}`);
-    await page.getByRole('button', { name: 'Lancer la recherche' }).click();
-    const cards = cardsOf(level.id);
-    await expect(page.getByRole('table')).toBeVisible();
-    await shot(`niveau-${n}-carte-1`);
-    for (const [k, card] of cards.entries()) {
-      if (k === 0) {
-        // Une erreur : sa conséquence visible, puis « Réessayer » et le choix grisé.
-        await pick(card.wrong).click();
-        await expect(page.getByRole('status', { name: 'Ce qui se passe' })).toBeVisible();
-        await shot(`niveau-${n}-erreur-et-consequence`);
-        await page.getByRole('button', { name: 'Réessayer' }).click();
-        await shot(`niveau-${n}-reessayer`);
-      }
-      if (k === cards.length - 2) await shot(`niveau-${n}-avant-derniere-carte`);
-      await pick(card.right).click();
-    }
-    await expect(page.getByRole('region', { name: 'Ta décision' })).toBeVisible();
-    await shot(`niveau-${n}-resultat`);
-    await page.getByRole('button', { name: 'Retour au campus' }).click();
-  }
-  await expect(page.getByRole('button', { name: 'Ruisseau : panneau installé' })).toBeVisible();
-  await shot('panneau-pose-sur-le-campus');
-  await page.getByRole('button', { name: 'Carnet' }).click();
-  await expect(page.getByText('J’ai décidé :').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Université' })).toBeVisible();
+  await shot('vue-et-arbre');
+  await node('Station de la mare').click();
+  await shot('detail-station-verrouillee');
+  await node('Jardin expérimental').click();
+  await page.getByRole('button', { name: 'Lancer la campagne de validation' }).click();
+  await campaign('jardin', 1, 'jardin', true);
+  await shot('campagne-enregistree');
+  await node('Station de la mare').click();
+  await shot('detail-station-a-financer');
+  await page.getByRole('button', { name: 'Financer · 110 pièces' }).click();
+  await expect(page.getByText('Équipement prêt pour une campagne.')).toBeVisible();
+  await shot('financement-station');
+  await page.getByRole('button', { name: 'Lancer la campagne de validation' }).click();
+  await campaign('mare', 1, 'station');
+  await page.getByRole('button', { name: 'Installer un capteur de pH · 3 diamants' }).click();
+  await shot('capteur-ph');
+  await node('Observatoire').click();
+  await page.getByRole('button', { name: 'Financer · 125 pièces' }).click();
+  await node('Serre écologique').click();
+  await page.getByRole('button', { name: 'Financer · 150 pièces' }).click();
+  await shot('campus-complet');
+  await page.getByRole('tab', { name: /^Carnet/ }).click();
   await shot('carnet');
 });

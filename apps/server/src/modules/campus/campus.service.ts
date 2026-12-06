@@ -1,21 +1,31 @@
-import { campusCardView, campusLevel, CAMPUS_BRANCHES, campusPlaces, createRng, type Site } from '@epicademie/content';
-import type {
-  CampusAnswer,
-  CampusAnswerResult,
-  CampusCard,
-  CampusLevelId,
-  CampusNode,
-  CampusNodeState,
-  CampusNotebookEntry,
-  CampusRun,
-  CampusState,
+import {
+  campaignFee,
+  campusQuestions,
+  campusState,
+  equipmentDef,
+  initialProgress,
+  isUnlocked,
+  nextCost,
+  type CampusQ,
+  type ProgressMap,
+} from '@epicademie/content';
+import {
+  CAMPUS_MAX_LEVEL,
+  CAMPUS_PH_DIAMONDS,
+  type CampusAnswer,
+  type CampusAnswerResult,
+  type CampusEquipmentId,
+  type CampusNotebookEntry,
+  type CampusQuestion,
+  type CampusRun,
+  type CampusState,
 } from '@epicademie/shared';
 import type { Clock } from '../../core/clock.ts';
-import { badRequest, conflict, notFound } from '../../core/errors.ts';
+import { conflict, notFound } from '../../core/errors.ts';
 import type { Random } from '../../core/random.ts';
 import type { Db, Executor } from '../../db/client.ts';
 import { PROFILE_NOT_FOUND, profilesRepo } from '../profiles/index.ts';
-import { campusRepo, type CampusNodeRow, type CampusRunRow } from './campus.repo.ts';
+import { campusRepo, type CampusRunRow } from './campus.repo.ts';
 
 export interface CampusDeps {
   readonly db: Db;
@@ -23,177 +33,170 @@ export interface CampusDeps {
   readonly random: Random;
 }
 
-/** Branche et projet proposés (une seule branche pour l'instant). */
-function mainProject() {
-  const branch = CAMPUS_BRANCHES[0];
-  const project = branch?.projects[0];
-  if (!branch || !project) throw new Error('Campus : aucune branche');
-  return { branch, project };
-}
-const { branch: BRANCH, project: PROJECT } = mainProject();
+const NEEDS_GAME = 'Le Campus s’ouvre après ta première partie.';
 
-const isSite = (value: string | null | undefined): value is Site => value === 'mare' || value === 'ruisseau';
-
-/** Cartes d'une campagne en cours : le scénario est tiré de la graine gardée par le serveur. */
-function scenarioOf(run: CampusRunRow) {
-  const { level } = campusLevel(run.nodeId);
-  return { level, scenario: level.generate(run.seed === null ? null : createRng(run.seed)) };
+/** Progression du profil : le Jardin, gratuit, compte comme construit même sans ligne. */
+async function progressOf(tx: Executor, profileId: string): Promise<ProgressMap> {
+  const progress: Record<CampusEquipmentId, { level: number; tested: boolean; sensor: boolean }> = {
+    ...initialProgress(),
+  };
+  for (const row of await campusRepo(tx).equipment(profileId))
+    progress[row.equipmentId] = { level: row.level, tested: row.tested, sensor: row.phSensor };
+  return progress;
 }
 
-function viewOf(run: CampusRunRow, tried: readonly string[]): CampusCard {
-  const { level, scenario } = scenarioOf(run);
-  const card = scenario.cards[run.cardIndex];
-  if (!card) throw new Error('Campus : carte absente');
-  return campusCardView(
-    card,
-    { node: level.id, stage: level.stage, position: run.cardIndex + 1, total: scenario.cards.length },
-    tried,
-  );
+/** Questions de la campagne en cours, ou `null` si elles n'existent plus au catalogue. */
+function questionsOf(run: CampusRunRow): CampusQ[] | null {
+  try {
+    return campusQuestions(run.equipmentId, run.level, { seed: run.seed, offset: run.rotation, ph: run.ph });
+  } catch {
+    return null;
+  }
+}
+
+function viewOf(run: CampusRunRow, questions: readonly CampusQ[], position: number, fee: number): CampusQuestion {
+  const question = questions[position];
+  if (!question) throw new Error('Campus : question absente');
+  return {
+    equipmentId: run.equipmentId,
+    topic: equipmentDef(run.equipmentId).topic,
+    level: run.level,
+    position,
+    total: questions.length,
+    text: question.text,
+    table: question.table,
+    fee,
+  };
 }
 
 /**
- * Campus (docs/adr/0063) : financement de projets avec des pièces et campagnes de recherche. Le serveur est seul à
- * connaître les prix, les prérequis et les bonnes réponses ; il ne crédite jamais rien (ni XP, ni pièces, ni coffre).
+ * Campus « Université » (docs/adr/0063) : construction et amélioration d'équipements avec des pièces, campagnes de
+ * questions vrai/faux. Le serveur est seul à connaître les prix, les prérequis et les réponses ; il valide et débite en
+ * une transaction et ne crédite jamais rien (ni XP, ni pièces, ni coffre).
  */
-export function createCampusService({ db, clock, random }: CampusDeps) {
+export function createCampusService({ db, random }: CampusDeps) {
   async function state(tx: Executor, profileId: string): Promise<CampusState> {
     const profile = await profilesRepo(tx).find(profileId);
     if (!profile) throw notFound(PROFILE_NOT_FOUND);
-    const repo = campusRepo(tx);
-    const rows = await repo.nodes(profileId);
-    const byId = new Map<string, CampusNodeRow>(rows.map((r) => [r.nodeId, r]));
-    const nodes: CampusNode[] = PROJECT.levels.map((level, i) => {
-      const row = byId.get(level.id);
-      const previous = PROJECT.levels[i - 1];
-      const open = previous === undefined || byId.get(previous.id)?.state === 'done';
-      const status: CampusNodeState = row ? row.state : open ? 'fundable' : 'locked';
-      return {
-        id: level.id,
-        title: level.title,
-        stage: level.stage,
-        price: level.price,
-        state: status,
-        unlocks: level.unlocks,
-      };
-    });
-    for (const m of BRANCH.modules)
-      nodes.push({ id: m.id, title: m.title, stage: m.stage, price: m.price, state: 'soon', unlocks: m.unlocks });
-    const placed = byId.get('n3')?.placed;
-    const places = campusPlaces(BRANCH, {
-      funded: new Set(rows.map((r) => r.nodeId)),
-      done: new Set(rows.filter((r) => r.state === 'done').map((r) => r.nodeId)),
-      placed: isSite(placed) ? placed : null,
-    });
-    return {
-      available: await repo.hasPlayed(profileId),
-      coins: profile.coins,
-      diamonds: profile.diamonds,
-      branch: BRANCH.name,
-      project: PROJECT.name,
-      problem: PROJECT.problem,
-      nodes,
-      places,
-      affordable: nodes.some(
-        (n) => n.state === 'fundable' && n.price.kind === 'coins' && profile.coins >= n.price.amount,
-      ),
-    };
+    const progress = await progressOf(tx, profileId);
+    return campusState(progress, profile, await campusRepo(tx).hasPlayed(profileId));
   }
 
-  /** Réponse à la carte en cours ; `'stale'` : campagne ou carte absente du catalogue (elle est alors abandonnée). */
+  /** Verrouille le profil, vérifie l'accès (une première partie terminée) et crée le Jardin. */
+  async function open(tx: Executor, profileId: string) {
+    const profiles = profilesRepo(tx);
+    if (!(await profiles.findForUpdate(profileId))) throw notFound(PROFILE_NOT_FOUND);
+    const repo = campusRepo(tx);
+    if (!(await repo.hasPlayed(profileId))) throw conflict(NEEDS_GAME);
+    await repo.ensureGarden(profileId);
+    return { profiles, repo };
+  }
+
+  /** Réponse à la question en cours ; `'stale'` : campagne absente, périmée ou retirée du catalogue (elle est abandonnée). */
   async function answerIn(
     tx: Executor,
     profileId: string,
-    { cardId, choice }: CampusAnswer,
+    { position, answer }: CampusAnswer,
   ): Promise<CampusAnswerResult | 'stale'> {
-    if (!(await profilesRepo(tx).findForUpdate(profileId))) throw notFound(PROFILE_NOT_FOUND);
+    const profiles = profilesRepo(tx);
+    if (!(await profiles.findForUpdate(profileId))) throw notFound(PROFILE_NOT_FOUND);
     const repo = campusRepo(tx);
     const run = await repo.runForUpdate(profileId);
     if (!run) return 'stale';
-    const current = (() => {
-      try {
-        return scenarioOf(run);
-      } catch {
-        return null;
-      }
-    })();
-    const card = current?.scenario.cards[run.cardIndex];
-    if (!current || !card) {
+    const questions = questionsOf(run);
+    const question = questions?.[run.position];
+    if (!questions || !question) {
       await repo.endRun(profileId);
       return 'stale';
     }
-    const { level, scenario } = current;
-    if (card.id !== cardId) throw conflict('Cette carte n’est plus en cours.');
-    if (!card.choices.some((c) => c.id === choice)) throw badRequest('Choix inconnu.');
-    if (choice !== card.correct) {
-      const tried = run.tried.includes(choice) ? run.tried : [...run.tried, choice];
-      await repo.setRunCard(profileId, run.cardIndex, tried);
-      return { correct: false, consequence: card.consequences[choice] ?? null, card: viewOf(run, tried), done: null };
+    if (position !== run.position) throw conflict('Cette question n’est plus en cours.');
+    const correct = answer === question.answer;
+    const score = run.score + (correct ? 1 : 0);
+    const reply = { correct, expected: question.answer, explanation: question.explanation };
+    const progress = await progressOf(tx, profileId);
+    const fee = campaignFee(progress[run.equipmentId]);
+    if (run.position + 1 < questions.length) {
+      await repo.setRunProgress(profileId, run.position + 1, score);
+      return { ...reply, next: viewOf(run, questions, run.position + 1, fee), done: null };
     }
-    if (run.cardIndex + 1 < scenario.cards.length) {
-      const next = { ...run, cardIndex: run.cardIndex + 1 };
-      await repo.setRunCard(profileId, next.cardIndex, []);
-      return { correct: true, consequence: null, card: viewOf(next, []), done: null };
+    // Dernière question : la campagne est enregistrée (débit du rejeu, niveau validé, carnet) en une transaction.
+    if (progress[run.equipmentId].level !== run.level) {
+      await repo.endRun(profileId);
+      return 'stale';
     }
-    // Dernière carte : le niveau est terminé. Le panneau est posé à la 1re réussite et ne bouge plus ; le carnet ne
-    // garde que la 1re décision de chaque niveau (les rejeux ne l'évincent pas).
-    const first = await repo.complete(profileId, level.id, scenario.placed, clock.now());
-    if (first) await repo.addNotebook(profileId, level.id, { ...scenario.notebook });
+    if (fee > 0 && !(await profiles.spend(profileId, fee))) throw conflict(`Il te faut ${fee} pièces.`);
+    await repo.markTested(profileId, run.equipmentId);
+    await repo.addNotebook(profileId, {
+      equipmentId: run.equipmentId,
+      level: run.level,
+      score,
+      total: questions.length,
+    });
     await repo.endRun(profileId);
-    const node = (await repo.nodes(profileId)).find((r) => r.nodeId === level.id);
-    return {
-      correct: true,
-      consequence: null,
-      card: null,
-      done: { node: level.id, ...level.notebook(scenario.notebook), first, placed: node?.placed ?? null },
-    };
+    return { ...reply, next: null, done: { score, total: questions.length, paid: fee } };
   }
 
   return {
     state: (profileId: string): Promise<CampusState> => state(db, profileId),
 
     /**
-     * Finance un niveau : prérequis, absence de financement antérieur et solde vérifiés, débit conditionnel et
-     * ligne de financement dans une seule transaction (deux demandes simultanées : un seul débit).
+     * Construit un équipement (niveau 0 → 1) ou l'améliore : accès, prérequis, campagne terminée au niveau actuel et solde
+     * vérifiés, débit conditionnel et changement de niveau dans une seule transaction (deux demandes : un seul débit).
      */
-    fund(profileId: string, nodeId: CampusLevelId): Promise<CampusState> {
+    fund(profileId: string, equipmentId: CampusEquipmentId): Promise<CampusState> {
       return db.transaction(async (tx) => {
-        const profiles = profilesRepo(tx);
-        // Le verrou du profil d'abord : les demandes simultanées passent l'une après l'autre.
-        if (!(await profiles.findForUpdate(profileId))) throw notFound(PROFILE_NOT_FOUND);
-        const repo = campusRepo(tx);
-        if (!(await repo.hasPlayed(profileId))) throw conflict('Le Campus s’ouvre après ta première partie.');
-        const { level, previous } = campusLevel(nodeId);
-        const rows = await repo.nodes(profileId);
-        if (rows.some((r) => r.nodeId === nodeId)) throw conflict('Ce projet est déjà financé.');
-        if (previous !== null && rows.find((r) => r.nodeId === previous)?.state !== 'done')
-          throw conflict('Termine d’abord la recherche précédente.');
-        if (level.price.kind !== 'coins') throw conflict('Ce projet n’est pas encore en vente.');
-        const price = level.price.amount;
-        if (!(await profiles.spend(profileId, price))) throw conflict(`Il te faut ${price} pièces.`);
-        if (!(await repo.fund(profileId, nodeId))) throw conflict('Ce projet est déjà financé.');
+        const { profiles, repo } = await open(tx, profileId);
+        const progress = await progressOf(tx, profileId);
+        const { level, tested } = progress[equipmentId];
+        const cost = nextCost(equipmentId, level);
+        if (cost === null) throw conflict(`Niveau maximal (${CAMPUS_MAX_LEVEL}).`);
+        if (!isUnlocked(equipmentId, progress))
+          throw conflict(
+            `Termine d’abord une campagne avec ${equipmentDef(equipmentDef(equipmentId).parent ?? 'jardin').name}.`,
+          );
+        if (level > 0 && !tested) throw conflict('Termine une campagne au niveau actuel pour l’améliorer.');
+        if (cost > 0 && !(await profiles.spend(profileId, cost))) throw conflict(`Il te faut ${cost} pièces.`);
+        const done =
+          level === 0 ? await repo.build(profileId, equipmentId) : await repo.improve(profileId, equipmentId, level);
+        if (!done) throw conflict('Cet équipement a déjà changé de niveau.');
         return state(tx, profileId);
       });
     },
 
-    /** Lance la campagne d'un niveau financé : 1re partie = scénario par défaut, ensuite un nouveau tirage. */
-    start(profileId: string, nodeId: CampusLevelId): Promise<CampusRun> {
+    /** Installe le capteur de pH sur la Station : diamants débités en une transaction, une seule fois. */
+    installSensor(profileId: string): Promise<CampusState> {
       return db.transaction(async (tx) => {
-        if (!(await profilesRepo(tx).findForUpdate(profileId))) throw notFound(PROFILE_NOT_FOUND);
-        const repo = campusRepo(tx);
-        const row = (await repo.nodes(profileId)).find((r) => r.nodeId === nodeId);
-        if (!row) throw conflict('Finance d’abord ce projet.');
-        const seed = row.state === 'done' ? random.seed() : null;
-        await repo.startRun(profileId, nodeId, seed);
-        const run = await repo.runForUpdate(profileId);
-        if (!run) throw new Error('Campus : campagne non créée');
-        return { card: viewOf(run, []) };
+        const { profiles, repo } = await open(tx, profileId);
+        if ((await progressOf(tx, profileId)).mare.level === 0)
+          throw conflict('Construis d’abord la Station de la mare.');
+        if (!(await profiles.spendDiamonds(profileId, CAMPUS_PH_DIAMONDS)))
+          throw conflict(`Il te faut ${CAMPUS_PH_DIAMONDS} diamants.`);
+        if (!(await repo.installSensor(profileId))) throw conflict('Le capteur de pH est déjà installé.');
+        return state(tx, profileId);
       });
     },
 
-    /**
-     * Répond à la carte en cours. Une erreur donne sa conséquence et grise le choix essayé (aucune pénalité, on ne reste
-     * jamais bloqué) ; la dernière bonne réponse termine le niveau et écrit le carnet.
-     */
+    /** Lance la campagne d'un équipement construit (le débit éventuel a lieu à son enregistrement). */
+    start(profileId: string, equipmentId: CampusEquipmentId): Promise<CampusRun> {
+      return db.transaction(async (tx) => {
+        const { profiles, repo } = await open(tx, profileId);
+        const progress = await progressOf(tx, profileId);
+        const current = progress[equipmentId];
+        if (current.level === 0) throw conflict('Construis d’abord cet équipement.');
+        const fee = campaignFee(current);
+        const profile = await profiles.find(profileId);
+        if (!profile || profile.coins < fee) throw conflict(`Il te faut ${fee} pièces.`);
+        // 1re campagne de la Station : scénario par défaut ; ensuite un nouveau tirage.
+        const rotation = await repo.countEntries(profileId, equipmentId);
+        const seed = equipmentId === 'mare' && rotation > 0 ? random.seed() : null;
+        await repo.startRun(profileId, { equipmentId, level: current.level, seed, rotation, ph: current.sensor });
+        const run = await repo.runForUpdate(profileId);
+        const questions = run && questionsOf(run);
+        if (!run || !questions) throw new Error('Campus : campagne non créée');
+        return { question: viewOf(run, questions, 0, fee) };
+      });
+    },
+
     async answer(profileId: string, input: CampusAnswer): Promise<CampusAnswerResult> {
       const result = await db.transaction(async (tx) => answerIn(tx, profileId, input));
       if (result === 'stale') throw conflict('Aucune recherche en cours.');
@@ -202,17 +205,15 @@ export function createCampusService({ db, clock, random }: CampusDeps) {
 
     async notebook(profileId: string): Promise<CampusNotebookEntry[]> {
       const rows = await campusRepo(db).notebook(profileId);
-      return rows.map((r) => {
-        const { level, project } = campusLevel(r.nodeId);
-        return {
-          id: r.id,
-          createdAt: r.createdAt.toISOString(),
-          node: r.nodeId,
-          project: project.name,
-          stage: level.stage,
-          ...level.notebook(r.entryValues),
-        };
-      });
+      return rows.map((r) => ({
+        id: r.id,
+        createdAt: r.createdAt.toISOString(),
+        equipmentId: r.equipmentId,
+        topic: equipmentDef(r.equipmentId).topic,
+        level: r.level,
+        score: r.score,
+        total: r.total,
+      }));
     },
   };
 }

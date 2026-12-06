@@ -18,8 +18,7 @@ import type {
   DefiRecord,
   AccessAction,
   AdminRole,
-  CampusLevelId,
-  CampusPlaceId,
+  CampusEquipmentId,
   AccountRole,
   Offer,
   ReportReason,
@@ -801,7 +800,7 @@ export const idempotentRequests = pgTable(
 export const ALL_TABLES = [
   'campus_runs',
   'campus_notebook',
-  'campus_nodes',
+  'campus_equipment',
   'class_rewards',
   'mastery_rewards',
   'subscriptions',
@@ -943,35 +942,29 @@ export const studiedChapters = pgTable(
 );
 
 /**
- * Campus (docs/adr/0063), tables propres à un profil, supprimées avec lui. Le Campus ne crédite jamais rien :
- * `campus_nodes` ne dit que ce que le profil a financé (une ligne par niveau, la clé primaire garantit un seul
- * financement) et terminé.
+ * Campus (docs/adr/0063, v2), tables propres à un profil, supprimées avec lui. Le Campus ne crédite jamais rien.
+ * `campus_equipment` : une ligne par équipement construit (niveau, campagne terminée à ce niveau, capteur de pH) ;
+ * le Jardin, gratuit, est créé à la première action. La clé primaire garantit une seule construction.
  */
-export const campusNodes = pgTable(
-  'campus_nodes',
+export const campusEquipment = pgTable(
+  'campus_equipment',
   {
     profileId: uuid('profile_id')
       .notNull()
       .references(() => profiles.id, { onDelete: 'cascade' }),
-    nodeId: text('node_id').$type<CampusLevelId>().notNull(),
-    /** Financé (campagne à mener) ou terminé (campagne réussie au moins une fois). */
-    state: text('state').$type<'funded' | 'done'>().notNull(),
-    fundedAt: timestamp('funded_at', { withTimezone: true }).notNull().defaultNow(),
-    completedAt: at('completed_at'),
-    /** Emplacement du panneau, posé à la 1re réussite de la campagne « Vérifier » et qui ne bouge plus. */
-    placed: text('placed').$type<CampusPlaceId>(),
+    equipmentId: text('equipment_id').$type<CampusEquipmentId>().notNull(),
+    level: smallint('level').notNull(),
+    tested: boolean('tested').notNull().default(false),
+    phSensor: boolean('ph_sensor').notNull().default(false),
+    builtAt: timestamp('built_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    primaryKey({ columns: [t.profileId, t.nodeId] }),
-    check('campus_nodes_state', sql`${t.state} in ('funded', 'done')`),
-    check('campus_nodes_done_has_date', sql`(${t.state} = 'done') = (${t.completedAt} is not null)`),
+    primaryKey({ columns: [t.profileId, t.equipmentId] }),
+    check('campus_equipment_level', sql`${t.level} between 1 and 3`),
   ],
 );
 
-/**
- * Carnet : une entrée par réussite, gabarit (le niveau) + valeurs, jamais de texte libre. 50 entrées au plus par
- * profil : les plus anciennes sont supprimées.
- */
+/** Carnet de terrain : une entrée par campagne terminée (thème, niveau, score). 50 au plus par profil. */
 export const campusNotebook = pgTable(
   'campus_notebook',
   {
@@ -979,24 +972,29 @@ export const campusNotebook = pgTable(
     profileId: uuid('profile_id')
       .notNull()
       .references(() => profiles.id, { onDelete: 'cascade' }),
-    nodeId: text('node_id').$type<CampusLevelId>().notNull(),
+    equipmentId: text('equipment_id').$type<CampusEquipmentId>().notNull(),
+    level: smallint('level').notNull(),
+    score: smallint('score').notNull(),
+    total: smallint('total').notNull(),
     createdAt: createdAt(),
-    entryValues: jsonb('entry_values').$type<Record<string, string | number>>().notNull(),
   },
   (t) => [index('campus_notebook_profile').on(t.profileId, t.createdAt)],
 );
 
 /**
- * Campagne en cours : au plus une par profil. Le serveur tire le scénario (graine ; nulle pour le scénario par
- * défaut de la 1re partie), garde la carte courante et les choix déjà essayés ; le client n'a jamais la bonne réponse.
+ * Campagne en cours : au plus une par profil. Le serveur garde la graine du scénario (nulle : scénario par défaut),
+ * la rotation des questions, le capteur de pH au lancement, la question courante et le score.
  */
 export const campusRuns = pgTable('campus_runs', {
   profileId: uuid('profile_id')
     .primaryKey()
     .references(() => profiles.id, { onDelete: 'cascade' }),
-  nodeId: text('node_id').$type<CampusLevelId>().notNull(),
+  equipmentId: text('equipment_id').$type<CampusEquipmentId>().notNull(),
+  level: smallint('level').notNull(),
   seed: integer('seed'),
-  cardIndex: integer('card_index').notNull().default(0),
-  tried: jsonb('tried').$type<string[]>().notNull().default([]),
+  rotation: integer('rotation').notNull().default(0),
+  ph: boolean('ph').notNull().default(false),
+  position: integer('position').notNull().default(0),
+  score: integer('score').notNull().default(0),
   startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
 });

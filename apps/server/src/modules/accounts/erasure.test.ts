@@ -47,12 +47,14 @@ async function populate(cookie: string, name: string) {
   const id = res.json<{ id: string }>().id;
   // Campus : un financement, une entrée de carnet et une campagne en cours (effacés avec le profil).
   await t.database.db.execute(
-    sql`insert into campus_nodes (profile_id, node_id, state) values (${id}::uuid, 'n1', 'funded')`,
+    sql`insert into campus_equipment (profile_id, equipment_id, level) values (${id}::uuid, 'jardin', 1)`,
   );
   await t.database.db.execute(
-    sql`insert into campus_notebook (profile_id, node_id, entry_values) values (${id}::uuid, 'n1', '{"total":12}'::jsonb)`,
+    sql`insert into campus_notebook (profile_id, equipment_id, level, score, total) values (${id}::uuid, 'jardin', 1, 2, 3)`,
   );
-  await t.database.db.execute(sql`insert into campus_runs (profile_id, node_id) values (${id}::uuid, 'n1')`);
+  await t.database.db.execute(
+    sql`insert into campus_runs (profile_id, equipment_id, level) values (${id}::uuid, 'jardin', 1)`,
+  );
   return id;
 }
 
@@ -251,7 +253,7 @@ describe('export des données', () => {
         'inventory',
         'masteryRewards',
         'classRewards',
-        'campusNodes',
+        'campusEquipment',
         'campusNotebook',
         'campusRuns',
       ]),

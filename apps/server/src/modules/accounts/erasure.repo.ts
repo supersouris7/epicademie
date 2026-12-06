@@ -4,7 +4,7 @@ import {
   accounts,
   attempts,
   bossRecords,
-  campusNodes,
+  campusEquipment,
   campusNotebook,
   campusRuns,
   chapterRewards,
@@ -83,7 +83,9 @@ export function erasureRepo(db: Executor) {
           studiedChapters: await byProfile((i) =>
             db.select().from(studiedChapters).where(inArray(studiedChapters.profileId, i)),
           ),
-          campusNodes: await byProfile((i) => db.select().from(campusNodes).where(inArray(campusNodes.profileId, i))),
+          campusEquipment: await byProfile((i) =>
+            db.select().from(campusEquipment).where(inArray(campusEquipment.profileId, i)),
+          ),
           campusNotebook: await byProfile((i) =>
             db.select().from(campusNotebook).where(inArray(campusNotebook.profileId, i)),
           ),

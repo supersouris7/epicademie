@@ -14,7 +14,7 @@ React 19, Vite, Tailwind 4, motion (animations), React Query (données serveur),
 | `profiles` | choix et création de profil, héros ; profil choisi (`session.ts`)                                                                                                                          |
 | `hub`      | menu principal, choix du mode et de la matière, modes multijoueur                                                                                                                          |
 | `daily`    | carte du jour de l’accueil : quêtes, coffre du jour, série de feu                                                                                                                          |
-| `campus`   | Campus : plan, arbre de projets, financement, campagnes de recherche, carnet ([ADR 0063](../adr/0063-campus.md))                                                                           |
+| `campus`   | Campus « Université » : vue, arbre de recherche, détail, campagnes, carnet ([ADR 0063](../adr/0063-campus.md))                                                                             |
 | `training` | chapitres, notions, partie d'entraînement et bilan                                                                                                                                         |
 | `boss`     | chapitres de boss, combat, choix du héros, Empereur du Savoir, boutique                                                                                                                    |
 | `arena`    | arène multijoueur (salon, tour par tour)                                                                                                                                                   |
