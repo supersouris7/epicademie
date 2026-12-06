@@ -7,6 +7,7 @@ import { MathText } from '../../shared/question/MathText.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { Countdown, ArenaEventBanner, overTitle, PlayerChip } from '../arena/index.ts';
+import { useContent } from '../../shared/lib/content.ts';
 
 /**
  * Mode TV (docs/adr/0023-raid-et-tv.md) : un écran partagé (télévision, ordinateur branché)
@@ -14,6 +15,7 @@ import { Countdown, ArenaEventBanner, overTitle, PlayerChip } from '../arena/ind
  * de manette. L'écran n'a pas de profil et ne peut pas jouer : il regarde seulement.
  */
 export function TvScreen() {
+  useContent('all');
   const [arena, setArena] = useState<ArenaView | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {

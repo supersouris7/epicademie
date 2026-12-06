@@ -46,6 +46,7 @@ function Chest({ chest: { days, granted, opened } }: { readonly chest: StreakChe
   const state = opened ? 'opened' : toOpen ? 'ready' : 'locked';
   const img = (
     <img
+      decoding="async"
       src={src}
       alt=""
       aria-hidden

@@ -14,6 +14,7 @@ import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { ScreenSkeleton } from '../../shared/ui/Skeleton.tsx';
 import { useChapterAccess } from '../parent/index.ts';
 import { useDisabledSkills, useSkills } from './api.ts';
+import { useContent } from '../../shared/lib/content.ts';
 
 /** Graine de départ de l'exemple résolu : le même exemple à chaque visite de la fiche. */
 const EXAMPLE_SEED = 1;
@@ -24,6 +25,7 @@ const EXAMPLE_SEED = 1;
  */
 export function SkillIntro({ profile }: { readonly profile: Profile }) {
   const { subject = '', chapterId = '', skillId = '' } = useParams();
+  useContent(subject);
   const chapter = getOpenChapter(chapterId);
   const skill = chapter?.skills.some((s) => s.id === skillId) ? getSkill(skillId) : undefined;
   const { data: progress } = useSkills(profile.id);

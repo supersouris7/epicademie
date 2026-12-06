@@ -365,7 +365,11 @@ async function registerWeb(http: FastifyInstance, webDir: string | null): Promis
     await http.register(fastifyStatic, {
       root: webDir,
       wildcard: false,
-      setHeaders: (res, file) => {
+      // `.br` / `.gz` produits au build (apps/web/vite.config.ts) : envoyés selon `Accept-Encoding`.
+      preCompressed: true,
+      setHeaders: (res, sent) => {
+        // Le fichier envoyé peut être sa version compressée (`x.js.br`) : on juge le fichier d'origine.
+        const file = sent.replace(/\.(br|gz)$/, '');
         if (file.endsWith('.html')) res.header('cache-control', 'no-cache');
         else if (/-[\w-]{8,}\.(js|css)$/.test(file)) res.header('cache-control', 'public, max-age=31536000, immutable');
         else res.header('cache-control', 'public, max-age=86400');
