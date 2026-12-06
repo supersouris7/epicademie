@@ -351,7 +351,7 @@ function referenceRead(rng: Rng): QuestionDraft {
   return {
     prompt: 'Lis les trois présentations en anglais, puis écris le nom de chaque repère.',
     ...guess(chosen.map((r) => ({ line: `: ${r.clue}`, accepted: r.accepted }))),
-    hint: 'Pour chaque présentation, trouve le détail unique : un lieu, une date ou un sport.',
+    hint: 'Pour chaque présentation, trouve le détail unique : un lieu, une date ou un chiffre.',
     steps: [
       'Lis une présentation à la fois et cherche son détail unique.',
       `Relie le détail à ce que tu sais : la présentation A désigne ${at(chosen, 0).about}.`,
@@ -378,6 +378,9 @@ const axes: Skill = {
       'En 3e, tu étudies cinq des six **axes culturels**, et toujours celui sur les États-Unis.',
       'Voici les premiers : À la rencontre de l’autre ; Travailler hier, aujourd’hui, demain ; Voyages et migrations.',
       'Voici les autres : Langages et médias ; Formes de l’engagement ; Les États-Unis.',
+      'Repères : « James Cook » est un explorateur, le premier Européen en Nouvelle-Zélande (1769). « Lewis and Clark » ont exploré l’ouest des États-Unis.',
+      'Repères : « Chicago » est « America’s pulse ». L’« Art Institute of Chicago » est le deuxième plus grand musée d’art du pays. La « Sun Belt » est le sud des États-Unis.',
+      'Repères : « Australia Day » est la fête du 26 janvier. Les « teen jobs » sont les petits boulots des ados américains. « The Caribbean » est étudiée pour son tourisme de masse. « Philanthropy » : un engagement pour le bien public.',
     ],
     source: source('les six axes culturels et leurs objets d’étude (proposés à titre indicatif)'),
     sources: [PROG],

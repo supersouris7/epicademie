@@ -78,7 +78,7 @@ export const COMMIT: readonly Word5[] = [
     'mobiliser',
     'none',
     'to protest',
-    'protester, manifester',
+    'protester',
     'to protes',
     'Students gather to protest against the new rule.',
     ['protest'],
