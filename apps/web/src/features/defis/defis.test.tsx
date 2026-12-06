@@ -235,13 +235,18 @@ describe('défis', () => {
     });
     await go(user);
     await quit(user);
-    expect(await screen.findByText('+71')).toBeInTheDocument();
-    expect(screen.getByText('+60')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '2 coffres à ouvrir' }));
-    expect(screen.getByRole('dialog', { name: 'Un coffre de bronze !' })).toBeInTheDocument();
+    // Les coffres arrivent tout seuls avant le bilan, sans bouton « coffre à ouvrir ».
+    expect(await screen.findByRole('dialog', { name: 'Un coffre de bronze !' }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /coffres? à ouvrir/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Ouvrir le coffre/ }));
     await user.click(await screen.findByRole('button', { name: 'Continuer' }));
     expect(screen.getByRole('dialog', { name: 'Un coffre de diamant !' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Ouvrir le coffre/ }));
+    await user.click(await screen.findByRole('button', { name: 'Continuer' }));
+    expect(await screen.findByText('+71')).toBeInTheDocument();
+    expect(screen.getByText('+60')).toBeInTheDocument();
+    expect(screen.getByText('2 coffres')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /coffres? à ouvrir/ })).not.toBeInTheDocument();
     expect(screen.queryByText(/quand tu bats ton record/)).not.toBeInTheDocument();
-  });
+  }, 20_000);
 });
