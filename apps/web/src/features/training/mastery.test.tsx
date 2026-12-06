@@ -177,6 +177,11 @@ describe('chemin des matières', () => {
     const tile = steps.at(-1)!;
     expect(tile).toHaveTextContent('Prochain titre : Coach de 5e');
     expect(tile).not.toHaveTextContent('Toutes les matières');
+    // Barre vers le prochain titre : aucune notion médaillée au départ.
+    expect(
+      within(tile).getByRole('progressbar', { name: 'Avancée vers le prochain titre', hidden: true }),
+    ).toBeInTheDocument();
+    expect(tile).toHaveTextContent(/0 \/ \d+ notions médaillées/);
     expect(tile.querySelector('img[data-frame="bronze"]')?.getAttribute('src')).toContain('frames/bronze.webp');
   });
 
@@ -197,8 +202,8 @@ describe('chemin des matières', () => {
     await user.click(tile);
     const dialog = screen.getByRole('dialog', { name: 'Mes titres' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
-    const close = within(dialog).getByRole('button', { name: 'Fermer' });
-    expect(close).toHaveFocus();
+    expect(within(dialog).queryByRole('button', { name: 'Fermer' })).not.toBeInTheDocument();
+    expect(dialog).toHaveFocus();
     const items = within(dialog).getAllByRole('listitem');
     expect(items.map((i) => i.getAttribute('data-frame'))).toEqual(['base', 'bronze', 'argent', 'or', 'diamant']);
     expect(items[0]).toHaveTextContent('Débutant');
@@ -214,7 +219,7 @@ describe('chemin des matières', () => {
     expect(items[0]).not.toHaveTextContent('Toutes les matières');
     expect(dialog).not.toHaveTextContent(/ton titre/i);
     await user.tab();
-    expect(close).toHaveFocus();
+    expect(dialog).toHaveFocus();
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(tile).toHaveFocus();

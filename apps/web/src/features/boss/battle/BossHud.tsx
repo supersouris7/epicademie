@@ -6,6 +6,7 @@ import { ReportButton } from '../../../shared/question/ReportButton.tsx';
 import { GameHud } from '../../../shared/ui/game/GameHud.tsx';
 import { BattleHud, type StageProps } from './BattleStage.tsx';
 import { ItemBar } from './ItemBar.tsx';
+import { hasItems } from './itemSlots.ts';
 
 /**
  * HUD d'un combat : barre de combat, objets équipés, signalement et Pause. Pendant les dialogues (avant le combat,
@@ -48,6 +49,7 @@ export function BossHud({
             <ItemBar battle={s.battle} disabled={s.busy || s.missed !== null || !asked} hint={hint} onUse={onUseItem} />
           )
         }
+        hasEquipment={s.battle ? hasItems(s.battle, hint) : false}
         report={asked && <ReportButton question={asked} />}
       >
         <BattleHud {...stage} />

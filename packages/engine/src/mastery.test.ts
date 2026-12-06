@@ -3,6 +3,8 @@ import type { MasteryReward } from '@epicademie/shared';
 import {
   chapterCup,
   classTierReached,
+  classTierTarget,
+  hasMedal,
   classTitle,
   lowestTier,
   missingRewards,
@@ -97,6 +99,15 @@ describe('paliers de classe', () => {
     expect(classTierReached(9, 10)).toBe('or');
     expect(classTierReached(10, 10)).toBe('diamant');
     expect(classTierReached(0, 0)).toBeNull();
+  });
+
+  it('objectif du prochain titre : arrondi au-dessus, cohérent avec les seuils', () => {
+    expect(classTierTarget('bronze', 10)).toBe(2);
+    expect(classTierTarget('argent', 7)).toBe(3);
+    expect(classTierReached(classTierTarget('or', 13), 13)).toBe('or');
+    expect(classTierReached(classTierTarget('or', 13) - 1, 13)).toBe('argent');
+    expect(hasMedal(2)).toBe(false);
+    expect(hasMedal(3)).toBe(true);
   });
 
   it('rien sous 20 % des notions médaillées', () => {

@@ -1,4 +1,4 @@
-# ADR 0061 — Mode Combat : plein écran, bande dessinée, sprites alignés
+# ADR 0064 — Mode Combat : plein écran, bande dessinée, sprites alignés
 
 - Statut : Acceptée
 - Date : 2026-12-06
@@ -26,7 +26,7 @@ héros. Les animations d'impact étaient légères et les dialogues d'ouverture,
   droite : le boss est retourné à l'affichage (jamais d'image miroir stockée). « Touché » d'Alex et du Sorcier π = les
   3 premières images de leur planche K.-O.
 - **Pixel** (chat ninja, nom dans `HERO_NAMES`) : 3e héros, débloqué dès la création du profil. La valeur de héros est
-  un texte en base (pas d'énumération) : seule la liste partagée `HEROES` change, avec la migration `0050`
+  un texte en base (pas d'énumération) : seule la liste partagée `HEROES` change, avec la migration `0051`
   qui l'ajoute à la collection des profils existants (retour arrière écrit dans le fichier).
 - **Ouverture** : dialogue en bulles de bande dessinée (`ComicBubble` : elles jaillissent, queue vers le locuteur,
   texte qui s'écrit ; un toucher finit d'écrire puis passe à la suivante ; « Passer » en bas saute tout), gestes des

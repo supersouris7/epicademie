@@ -2,7 +2,6 @@ import { strongHint, type Question } from '@epicademie/content';
 import { MAX_HINTS_PER_QUESTION } from '@epicademie/engine';
 import { ITEM_ICONS } from '../../design/items.ts';
 import { GameIcon } from '../ui/game/GameIcon.tsx';
-import { useMenuClose } from '../ui/game/gameMenu.tsx';
 import { Questy } from '../ui/mascot/Questy.tsx';
 import { MathText } from './MathText.tsx';
 
@@ -21,7 +20,7 @@ export interface HintAid {
   /** Ce que Questy dit quand il n'y a plus d'objet. */
   readonly emptyMessage: string;
   /** 2e essai : ce qui cloche, avec l'indice de la correction (aucun objet utilisé). */
-  readonly retry?: { readonly why?: string; readonly nonce: number } | null;
+  readonly retry?: { readonly why?: string; readonly blank?: boolean; readonly nonce: number } | null;
   readonly onUse: () => void;
 }
 
@@ -42,37 +41,8 @@ export interface HintControl {
  */
 export const HUD_ITEM = 'rounded-xl border-2 shadow-none active:transform-none! active:shadow-none! active:scale-95';
 
-/** Indice du sac, dans les équipements du HUD (objet et quantité). */
-export function HintButton({ control }: { readonly control: HintControl }) {
-  const close = useMenuClose();
-  if (close)
-    return (
-      <button
-        type="button"
-        onClick={() => {
-          control.press();
-          close();
-        }}
-        aria-label={control.label}
-        className={`cartoon cartoon-press bg-surface-2 flex min-h-12 w-full items-center gap-3 px-3 text-left ${control.empty ? 'opacity-45' : ''}`}
-      >
-        <GameIcon id={ITEM_ICONS.indice} size="sm" />
-        <span className="font-display text-base">Indice</span>
-        <span className="text-muted flex-1 text-xs leading-tight font-bold">×{control.count}</span>
-      </button>
-    );
-  return (
-    <button
-      type="button"
-      onClick={control.press}
-      aria-label={control.label}
-      className={`cartoon cartoon-press bg-surface-2 font-display flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 px-2 text-base ${HUD_ITEM} ${control.empty ? 'opacity-45' : ''}`}
-    >
-      <GameIcon id={ITEM_ICONS.indice} size="sm" />
-      <span aria-hidden>×{control.count}</span>
-    </button>
-  );
-}
+/** « OK » sans réponse : un coup de pouce, jamais une erreur annoncée. */
+const BLANK_MESSAGE = 'Pas de souci, voici un coup de pouce !';
 
 /** Texte de la bulle : ce qui cloche (2e essai), l'indice, puis l'indice renforcé. */
 function HintLines({ aid, question }: { readonly aid: HintAid; readonly question: Question }) {
@@ -80,7 +50,7 @@ function HintLines({ aid, question }: { readonly aid: HintAid; readonly question
   if (!retry && level === 0) return <p>{aid.emptyMessage}</p>;
   return (
     <>
-      {retry && <p>{retry.why ? <MathText text={retry.why} /> : 'Pas encore…'}</p>}
+      {retry && <p>{retry.blank ? BLANK_MESSAGE : retry.why ? <MathText text={retry.why} /> : 'Pas encore…'}</p>}
       <p className="mt-1">
         <strong>Indice :</strong> <MathText text={question.hint} />
       </p>

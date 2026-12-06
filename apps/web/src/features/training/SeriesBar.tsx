@@ -1,5 +1,5 @@
-import { BarFire, type BarShape } from '../../shared/ui/game/fire/BarFire.tsx';
-import { fireLevel } from '../../shared/ui/game/fire/level.ts';
+import { BarEnergy, type BarShape } from '../../shared/ui/game/energy/BarEnergy.tsx';
+import { energyLevel } from '../../shared/ui/game/energy/level.ts';
 import type { TrainingScreen } from './state.ts';
 
 /** Forme de la barre de la série (h-6, bordure de 3 px, en capsule) : celle du feu qui la couvre. */
@@ -13,12 +13,12 @@ const isRight = (m: Issue) => m !== 'rate';
 /** Case d'une question jouée : verte du premier coup (ou avec un Indice), orange au 2e essai, rouge si ratée. */
 const stateOf = (m: Issue) => (m === 'rate' ? 'wrong' : m === 'rattrape' ? 'retry' : 'right');
 
-/** Au-delà, les cases sont trop étroites pour porter leur signe. */
-const SIGN_MAX = 12;
+/** Relief léger d'une case jouée : reflet clair en haut, ombre en bas (couleur seule, sans signe : client, 06/12). */
+const RELIEF = 'shadow-[inset_0_2px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25)]';
 
 /**
  * Progression de la série en cases : une par question prévue, grise tant qu'elle n'est pas jouée,
- * verte (✓) si juste, orange (✓) si trouvée au 2e essai, rouge (✗) si fausse ; la case en cours est entourée. Les cases se partagent la
+ * verte si juste, orange si trouvée au 2e essai, rouge si fausse (couleur seule, léger relief) ; la case en cours est entourée. Les cases se partagent la
  * largeur (elles rétrécissent quand la série est longue). La partie jouée prend feu avec les bonnes
  * réponses d'affilée.
  */
@@ -29,7 +29,7 @@ export function SeriesBar(p: { readonly marks: readonly Issue[]; readonly total:
   return (
     <div className="relative flex-1">
       <div
-        className="border-outline bg-track flex h-6 items-stretch gap-0.5 rounded-full border-[length:var(--stroke-sm)] p-0.5"
+        className="border-outline bg-track flex h-6 items-stretch gap-0.5 rounded-full border-[length:var(--stroke-sm)] p-0.5 shadow-[inset_0_3px_6px_rgba(0,0,0,0.45)]"
         role="progressbar"
         aria-label="Progression de la série"
         aria-valuemin={0}
@@ -54,16 +54,13 @@ export function SeriesBar(p: { readonly marks: readonly Issue[]; readonly total:
             <span
               key={i}
               data-state={state}
-              className={`font-display text-toon flex min-w-0 flex-1 items-center justify-center rounded-full text-xs leading-none ${look}`}
-            >
-              {p.total <= SIGN_MAX && (state === 'right' || state === 'retry') && '✓'}
-              {p.total <= SIGN_MAX && state === 'wrong' && '✗'}
-            </span>
+              className={`min-w-0 flex-1 rounded-full ${look} ${state === 'todo' || state === 'current' ? '' : RELIEF}`}
+            ></span>
           );
         })}
       </div>
-      <BarFire
-        level={ratio > 0 ? fireLevel(p.streak, 'training') : null}
+      <BarEnergy
+        level={ratio > 0 ? energyLevel(p.streak, 'training') : null}
         bar={SERIES_SHAPE}
         fill={{ from: 'left', ratio }}
       />

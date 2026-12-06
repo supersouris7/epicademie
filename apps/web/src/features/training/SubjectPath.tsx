@@ -2,7 +2,7 @@ import { NudgeChevron } from '../../shared/ui/NudgeChevron.tsx';
 import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { chaptersOf } from '@epicademie/content';
-import { acquired, classTitle, highestTier, nextTier } from '@epicademie/engine';
+import { acquired, classTierTarget, classTitle, hasMedal, highestTier, nextTier } from '@epicademie/engine';
 import {
   playedGrade,
   SUBJECTS,
@@ -44,7 +44,7 @@ export function SubjectPath({
   const states = new Map((skills ?? []).map((k) => [k.skillId, k]));
   return (
     <>
-      <PathList label="Chemin des matières">
+      <PathList compact label="Chemin des matières">
         {SUBJECTS.map((s) => (
           <SubjectStep
             key={s.id}
@@ -55,7 +55,7 @@ export function SubjectPath({
             onPick={onPick}
           />
         ))}
-        <ClassRewards profile={profile} grade={grade} rewards={rewards} />
+        <ClassRewards profile={profile} grade={grade} rewards={rewards} states={states} />
       </PathList>
     </>
   );
@@ -126,10 +126,12 @@ function ClassRewards({
   profile,
   grade,
   rewards,
+  states,
 }: {
   readonly profile: Profile;
   readonly grade: Grade;
   readonly rewards: readonly MasteryState[];
+  readonly states: ReadonlyMap<string, SkillProgress>;
 }) {
   const { collect, view } = useCollect(profile);
   const [open, setOpen] = useState(false);
@@ -141,6 +143,12 @@ function ClassRewards({
   const nextTitle = nextTier(tier, []);
   const toCollect = highestTier(pendingTiers(rewards, 'classe', grade, 'title')) !== null;
   const shown = nextTitle?.tier ?? 'diamant';
+  // Avancée vers le prochain titre : notions médaillées de la classe (matières disponibles), comme le serveur.
+  const classIds = SUBJECTS.filter((s) => s.available).flatMap((s) =>
+    chaptersOf(s.id, grade).flatMap((c) => c.skills.map((k) => k.id)),
+  );
+  const medaled = classIds.filter((id) => hasMedal(states.get(id)?.best ?? 0)).length;
+  const goal = nextTitle ? classTierTarget(nextTitle.tier, classIds.length) : 0;
   const title = nextTitle ? `Prochain titre : ${classTitle(nextTitle.tier, grade)}` : classTitle('diamant', grade);
   const close = () => {
     setOpen(false);
@@ -176,7 +184,7 @@ function ClassRewards({
             ref={tile}
             type="button"
             aria-haspopup="dialog"
-            aria-label={`${title}. Voir tous les titres`}
+            aria-label={`${title}.${nextTitle && goal > 0 ? ` ${Math.min(medaled, goal)} sur ${goal} notions médaillées.` : ''} Voir tous les titres`}
             onClick={() => setOpen(true)}
             className="cartoon bg-surface-2 flex w-full items-center gap-3 p-4 text-left hover:brightness-110"
           >
@@ -189,6 +197,21 @@ function ClassRewards({
             <span className="flex min-w-0 flex-1 flex-col" aria-hidden="true">
               <span className="font-display text-xl tracking-wide">{title}</span>
               {!nextTitle && <span className="text-muted font-bold">Ton titre</span>}
+              {nextTitle && goal > 0 && (
+                <>
+                  <ProgressBar
+                    className="mt-2 w-full"
+                    value={Math.min(medaled, goal)}
+                    max={goal}
+                    color="var(--gold)"
+                    label="Avancée vers le prochain titre"
+                    size="sm"
+                  />
+                  <span className="text-muted mt-1 text-sm font-bold">
+                    {Math.min(medaled, goal)} / {goal} notions médaillées
+                  </span>
+                </>
+              )}
             </span>
             <NudgeChevron />
           </button>

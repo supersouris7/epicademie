@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as motionReact from 'motion/react';
-import { ComboFlame, CriticalLabel, StrikeOverlay } from './Strike.tsx';
+import { ComboBolt, CriticalLabel, StrikeOverlay } from './Strike.tsx';
 
 vi.mock('motion/react', async (original) => {
   const real = await original<typeof motionReact>();
@@ -11,10 +11,10 @@ vi.mock('motion/react', async (original) => {
 describe('retours d’un coup', () => {
   afterEach(() => vi.mocked(motionReact.useReducedMotion).mockReturnValue(false));
 
-  it('la flamme apparaît à partir de 2 bonnes réponses d’affilée', () => {
-    const { rerender, container } = render(<ComboFlame combo={1} />);
+  it('l’éclair apparaît à partir de 2 bonnes réponses d’affilée', () => {
+    const { rerender, container } = render(<ComboBolt combo={1} />);
     expect(container).toBeEmptyDOMElement();
-    rerender(<ComboFlame combo={2} />);
+    rerender(<ComboBolt combo={2} />);
     expect(container).toHaveTextContent('COMBO ×2');
   });
 

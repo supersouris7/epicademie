@@ -14,6 +14,10 @@ import { holdPortalLogin } from './portalLogin.ts';
  * portail de connexion protège la plateforme, on en sort aussi. `discreet` : simple lien, libellé
  * toujours visible (bas du choix du joueur).
  */
+/** Pastille discrète des actions secondaires du choix du profil (Espace parent, déconnexion). */
+export const DISCREET_PILL =
+  'text-muted flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border-2 border-white/20 px-3 text-sm font-bold whitespace-nowrap transition hover:border-white/50 hover:text-white disabled:opacity-50 sm:text-base';
+
 export function SignOutButton({ discreet = false }: { readonly discreet?: boolean }) {
   const navigate = useNavigate();
   const withParent = useParentGate();
@@ -46,12 +50,18 @@ export function SignOutButton({ discreet = false }: { readonly discreet?: boolea
   return (
     <>
       {discreet ? (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void signOut()}
-          className="text-muted min-h-11 self-center rounded-full border-2 border-white/20 px-5 font-bold transition hover:border-white/50 hover:text-white disabled:opacity-50"
-        >
+        // Choix du profil : pastille discrète, même apparence que « Espace parent », à côté de lui.
+        <button type="button" disabled={busy} onClick={() => void signOut()} className={DISCREET_PILL}>
+          <svg
+            viewBox="0 0 24 24"
+            className="h-5 w-5 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            aria-hidden
+          >
+            <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           Se déconnecter
         </button>
       ) : (

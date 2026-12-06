@@ -2,7 +2,6 @@ import { getChapter, getSkill, pickSens } from '@epicademie/content';
 import { accord, type Gender, type SessionSummary } from '@epicademie/shared';
 import { medal, MEDAL_LABELS } from '@epicademie/engine';
 import type { CelebrationEffect } from '../../shared/ui/Celebration.tsx';
-import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
 import { EndFact, EndScreen } from '../../shared/ui/game/EndScreen.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import type { MoodId } from '../../shared/ui/mascot/moods.ts';
@@ -19,16 +18,11 @@ interface NotionPath {
   readonly next: string | null;
 }
 
-/** Fête de la série : feu d'artifice pour un sans-faute, confettis pour une réussite, rien (encouragement) sinon. */
+/** Fête de la série : confettis pour un sans-faute ou une réussite, rien (encouragement) sinon. */
 function effectsOf(summary: SessionSummary, fresh: boolean): readonly CelebrationEffect[] {
-  if (summary.perfect) return ['fireworks'];
   const levelUp = summary.levelAfter > summary.levelBefore;
   return summary.scoreOn20 >= 10 || levelUp || fresh || summary.chests.length > 0 ? ['confetti'] : [];
 }
-
-/** Libellé de la pastille qui ouvre le butin. */
-const chestsLabel = (n: number) =>
-  n > 1 ? `${n} coffres à ouvrir` : n === 1 ? 'Un coffre à ouvrir' : 'Mes récompenses';
 
 /**
  * Bilan d'une série : UN écran, une page sans défilement. Le chiffre fort (bonnes réponses), la médaille,
@@ -87,17 +81,10 @@ export function Results({
       value={`${regular.correct}/${regular.answered}`}
       unit={only ? 'bonnes réponses' : `Note : ${String(summary.scoreOn20).replace('.', ',')}/20`}
       facts={<SeriesFacts summary={summary} single={only !== undefined} />}
+      chests={chests}
       reward={
-        chests.length > 0 || rewards.length > 0
-          ? {
-              label: chestsLabel(chests.length),
-              content: (
-                <>
-                  <ChestCascade chests={chests} />
-                  <RewardNews profileId={profileId} rewards={rewards} />
-                </>
-              ),
-            }
+        rewards.length > 0
+          ? { label: 'Mes récompenses', content: <RewardNews profileId={profileId} rewards={rewards} /> }
           : undefined
       }
       details={{

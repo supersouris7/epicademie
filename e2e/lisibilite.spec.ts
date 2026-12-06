@@ -117,16 +117,20 @@ test('téléphone, figure haute : figure entière, touches de 44 px, indice du 2
   await expect.poll(() => hiddenFigure(page)).toEqual([]);
 });
 
-test('téléphone, bulle de l’Indice ouverte : figure entière, hors de l’énoncé, rouvrable sans frais', async ({
+test('téléphone, « OK » sans réponse : coup de pouce, figure entière, bulle hors de l’énoncé', async ({
   page,
 }, info) => {
   test.skip(info.project.name !== 'smartphone', 'disposition du téléphone tenu droit');
   await newPlayer(page);
   for (const path of ['m4-espace/m4-volumes-usuels', 'mcm1-geometrie/mcm1-symetrie']) {
     await openQuestion(page, path);
-    // Téléphone : l'Indice est dans le menu Équipement, qui se referme une fois l'objet utilisé.
-    await page.getByRole('tab', { name: 'Équipement' }).click();
-    await page.getByRole('button', { name: /^Utiliser un Indice/ }).click();
+    await openAnswer(page);
+    // Plus d'objet Indice à l'entraînement : ni sac, ni équipement.
+    await expect(page.getByRole('tab', { name: 'Équipement' })).toHaveCount(0);
+    const ok = page.getByRole('button', { name: 'OK', exact: true });
+    await expect(ok).toBeEnabled();
+    await ok.click();
+    await expect(page.getByText('Pas de souci, voici un coup de pouce !')).toBeInViewport({ ratio: 1 });
     await expect(page.getByText('Indice :')).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole('button', { name: 'Fermer', exact: true })).toBeInViewport({ ratio: 1 });
     await expect.poll(() => hiddenFigure(page), { message: path }).toEqual([]);
@@ -134,10 +138,6 @@ test('téléphone, bulle de l’Indice ouverte : figure entière, hors de l’é
     const figure = (await page.locator('[data-figure]').boundingBox())!;
     const bubble = (await page.locator('[data-hint-bubble]').boundingBox())!;
     expect(bubble.y).toBeGreaterThanOrEqual(figure.y + figure.height - 1);
-    await page.getByRole('button', { name: 'Fermer', exact: true }).click();
-    await page.getByRole('tab', { name: 'Équipement' }).click();
-    await page.getByRole('button', { name: 'Revoir l’indice' }).click();
-    await expect(page.getByText('Indice :')).toBeVisible();
     await expect.poll(() => horizontalOverflow(page), { message: path }).toEqual([]);
   }
 });
@@ -179,8 +179,9 @@ test('explication après erreur : rien ne déborde, « Le truc à retenir » et 
   await page.getByRole('button', { name: 'Fermer', exact: true }).click();
   await wrong();
   await expect(page.getByRole('region', { name: 'Explication de Questy' })).toBeVisible();
-  for (const name of ['Le truc à retenir', 'Pause']) {
-    await expect(page.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 });
+  // Téléphone tenu droit : la Pause est dans le menu du HUD, qui se touche.
+  for (const name of [/^Le truc à retenir$/, /^(Pause|Menu de la partie)$/]) {
+    await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
   }
   await expect.poll(() => horizontalOverflow(page)).toEqual([]);
 });

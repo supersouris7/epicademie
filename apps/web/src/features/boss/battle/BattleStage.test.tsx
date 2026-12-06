@@ -12,18 +12,18 @@ const view = (combo: number, mobsDefeated: number = BATTLE_MOBS) =>
 const hud = (screenState: Partial<BattleScreen>) => (
   <BattleHud screen={{ ...initialBattleScreen, ...screenState }} hero="alex" boss={boss} />
 );
-const level = () => screen.queryByTestId('bar-fire')?.getAttribute('data-level') ?? null;
+const level = () => screen.queryByTestId('bar-energy')?.getAttribute('data-level') ?? null;
 
 describe('feu du Mode Histoire', () => {
   it('la vie du boss s’enflamme au 3e coup d’affilée, et s’éteint dès l’erreur', () => {
     const { rerender } = render(hud({ battle: view(1) }));
     expect(level()).toBeNull();
     rerender(hud({ battle: view(2) }));
-    expect(level()).toBe('embers');
+    expect(level()).toBe('arcs');
     rerender(hud({ battle: view(3) }));
-    expect(level()).toBe('flames');
+    expect(level()).toBe('dense');
     const bossBar = screen.getByRole('progressbar', { name: /^Vies de / });
-    expect(bossBar.parentElement).toContainElement(screen.getByTestId('bar-fire'));
+    expect(bossBar.parentElement).toContainElement(screen.getByTestId('bar-energy'));
     // Erreur : le combat n'a pas encore avancé (série d'avant), le feu s'éteint quand même.
     rerender(hud({ battle: view(3), missed: {} as BattleScreen['missed'] }));
     expect(level()).toBe('out');

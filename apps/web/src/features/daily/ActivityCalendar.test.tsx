@@ -21,7 +21,17 @@ describe('onglet Missions : calendrier des activités', () => {
     expect(list.getByRole('listitem', { name: 'mercredi 2 : joué' })).toBeInTheDocument();
     const today = list.getByRole('listitem', { name: 'samedi 12 : joué (aujourd’hui)' });
     expect(today).toHaveAttribute('aria-current', 'date');
-    expect(list.getByRole('listitem', { name: 'jeudi 3' })).not.toHaveAttribute('aria-current');
+    expect(list.getByRole('listitem', { name: /^jeudi 3\b/ })).not.toHaveAttribute('aria-current');
+    // Jour passé non joué : pas joué (signe ✗) ; futur : neutre, sans mention ni signe.
+    const missed = list.getByRole('listitem', { name: 'jeudi 3 : pas joué' });
+    expect(missed).toHaveTextContent('✗');
+    expect(missed).toHaveClass('bg-danger');
+    expect(list.getByRole('listitem', { name: 'mercredi 2 : joué' })).toHaveClass('bg-success');
+    expect(list.getByRole('listitem', { name: 'mercredi 2 : joué' })).toHaveTextContent('✓');
+    expect(today).toHaveClass('bg-success');
+    const future = list.getByRole('listitem', { name: 'dimanche 13' });
+    expect(future).not.toHaveClass('bg-danger');
+    expect(future).not.toHaveTextContent(/[✓✗]/);
     // 1er décembre 2026 : un mardi, donc un seul blanc avant lui (lundi en premier).
     expect(list.getAllByRole('listitem', { hidden: true })[0]).toHaveAttribute('aria-hidden', 'true');
   });
@@ -35,6 +45,15 @@ describe('onglet Missions : calendrier des activités', () => {
     await waitFor(() => expect(november).toHaveTextContent('1 jour joué'));
     expect(within(await days()).getByRole('listitem', { name: 'lundi 30 : joué' })).toBeInTheDocument();
     expect(within(await days()).queryByRole('listitem', { name: /aujourd’hui/ })).not.toBeInTheDocument();
+    // Profil créé le 1er novembre : ce jour compte, pas ceux d'avant.
+    expect(within(await days()).getByRole('listitem', { name: 'dimanche 1 : pas joué' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Mois précédent' }));
+    await screen.findByRole('region', { name: /octobre 2026/ });
+    const october = within(await days())
+      .getAllByRole('listitem')
+      .filter((li) => li.getAttribute('aria-label'));
+    expect(october.some((li) => /pas joué|: joué/.test(li.getAttribute('aria-label') ?? ''))).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Mois suivant' }));
     await user.click(screen.getByRole('button', { name: 'Mois suivant' }));
     expect(await screen.findByRole('region', { name: /décembre 2026/ })).toBeInTheDocument();
   });

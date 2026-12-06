@@ -100,9 +100,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   }
   expect(view.status).toBe('won');
   expect(sawRage).toBe(true);
-  await expect(page.getByRole('heading', { name: /est vaincu/ })).toBeVisible({ timeout: 10_000 });
-  // Coffre de victoire en plein écran (médaille d'argent : coffre d'argent, qui peut monter), à ouvrir en le touchant.
-  await page.getByRole('button', { name: 'Un coffre à ouvrir' }).click();
+  // Coffre de victoire en plein écran, avant le bilan (médaille d'argent : coffre d'argent, qui peut monter).
   const chest = page.getByRole('dialog', { name: 'Un coffre d’argent !' });
   await expect(chest).toBeVisible();
   await chest.getByRole('button', { name: 'Ouvrir le coffre' }).click();
@@ -110,6 +108,8 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
     .getByRole('dialog', { name: /^Coffre d’(argent|or|diamant)|^Coffre de diamant/ })
     .getByRole('button', { name: 'Continuer' })
     .click();
+  await expect(page.getByRole('heading', { name: /est vaincu/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Éclat de relique' }).click();
   await expect(page.getByText('1re victoire : un éclat de relique !')).toBeVisible();
   // Un cœur perdu : médaille d'argent.
   await page.getByRole('button', { name: 'Fermer', exact: true }).click();

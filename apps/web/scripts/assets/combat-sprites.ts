@@ -271,7 +271,7 @@ export async function buildStrip(job: CombatJob, a: Analysis, stand: number): Pr
     .raw()
     .toBuffer();
   await sharp(resized, { raw: { width: fw * a.frames.length, height: fh, channels: 4 } })
-    .webp({ quality: 82, alphaQuality: 90, effort: 5 })
+    .webp({ quality: 78, alphaQuality: 80, effort: 6 })
     .toFile(out);
   await controlSheet(
     resized,
@@ -297,7 +297,7 @@ export async function buildHeads(job: CombatJob, a: Analysis): Promise<number> {
     mkdirSync(join(out, '..'), { recursive: true });
     await sharp(raw, { raw: { width: side, height: side, channels: 4 } })
       .resize(320, 320)
-      .webp({ quality: 85, alphaQuality: 90, effort: 5 })
+      .webp({ quality: 78, alphaQuality: 80, effort: 6 })
       .toFile(out);
   }
   return a.frames.length;

@@ -3,14 +3,13 @@ import { motion, useReducedMotion } from 'motion/react';
 import { BOSS_MEDALS, type AvatarConfig, type BossMedal, type Grade } from '@epicademie/shared';
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
 import { LockBadge } from '../../shared/ui/game/LockBadge.tsx';
-import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { classTitleName } from './mastery.ts';
 
 /**
  * « Mes titres » en écran plein (demande client du 02/12) : le titre porté en grand, avatar dans son contour au
  * milieu de rayons dorés qui tournent, son nom qui scintille ; dessous, l'échelle des cinq contours (Débutant, puis
  * un par palier) qui apparaissent l'un après l'autre, les suivants grisés et verrouillés, sans texte de condition.
- * Le focus reste sur « Fermer », Échap ferme. « Réduire les animations » : tout est posé d'emblée, sans mouvement.
+ * Toucher n'importe où ferme (sans bouton « Fermer », client 06/12) ; au clavier, Échap ou Entrée ferment, le focus reste sur la fenêtre. « Réduire les animations » : tout est posé d'emblée, sans mouvement.
  */
 export function TitlesDialog({
   avatar,
@@ -25,15 +24,12 @@ export function TitlesDialog({
   readonly onClose: () => void;
 }) {
   const reduce = useReducedMotion();
-  const closeButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => closeButton.current?.focus(), []);
+  const screenRef = useRef<HTMLDivElement>(null);
+  useEffect(() => screenRef.current?.focus(), []);
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') onClose();
-    // Un seul élément activable : le focus ne sort pas de l'écran.
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      closeButton.current?.focus();
-    }
+    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') onClose();
+    // Rien d'autre d'activable : le focus ne sort pas de l'écran.
+    if (e.key === 'Tab') e.preventDefault();
   };
   const bestRank = best ? BOSS_MEDALS.indexOf(best) : -1;
   // Tablette et au-delà : l'échelle grandit (avatars et noms lisibles de loin).
@@ -44,8 +40,11 @@ export function TitlesDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="mes-titres"
+      ref={screenRef}
+      tabIndex={-1}
       onKeyDown={onKeyDown}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 overflow-x-hidden overflow-y-auto bg-[radial-gradient(circle_at_50%_38%,#4a2590_0%,#1c0e3a_58%,#08040f_100%)] px-4 py-6 text-center text-white"
+      onClick={onClose}
+      className="fixed inset-0 z-50 cursor-pointer outline-none flex flex-col items-center justify-center gap-4 overflow-x-hidden overflow-y-auto bg-[radial-gradient(circle_at_50%_38%,#4a2590_0%,#1c0e3a_58%,#08040f_100%)] px-4 py-6 text-center text-white"
       initial={reduce ? false : { opacity: 0, scale: 1.06 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}
@@ -121,9 +120,7 @@ export function TitlesDialog({
         })}
       </ul>
 
-      <GameButton ref={closeButton} variant="primary" onClick={onClose}>
-        Fermer
-      </GameButton>
+      <p className="text-sm font-bold text-white/60">Touche l’écran pour fermer</p>
     </motion.div>
   );
 }

@@ -18,8 +18,8 @@ export function CriticalLabel({ className = '' }: { readonly className?: string 
   );
 }
 
-/** Flamme « ×n », à partir de 2 bonnes réponses d'affilée. */
-export function ComboFlame({ combo, className = '' }: { readonly combo: number; readonly className?: string }) {
+/** Éclair « ×n », à partir de 2 bonnes réponses d'affilée. */
+export function ComboBolt({ combo, className = '' }: { readonly combo: number; readonly className?: string }) {
   const reduce = useReducedMotion();
   if (combo < COMBO_SHOWN_FROM) return null;
   return (
@@ -29,7 +29,10 @@ export function ComboFlame({ combo, className = '' }: { readonly combo: number; 
       animate={{ scale: 1, rotate: 0 }}
       className={`font-display text-toon bg-primary-strong inline-block rounded-xl px-2 py-0.5 tracking-wider whitespace-nowrap text-white ${className}`}
     >
-      <span aria-hidden>🔥 </span>COMBO ×{combo}
+      <svg aria-hidden viewBox="0 0 12 16" className="mr-1 inline-block h-[1em] w-[0.75em] align-[-0.1em]">
+        <path d="M7.5 0 1 9h4l-1.5 7L11 6.5H7z" fill="#fff" stroke="#a46bff" strokeWidth="0.8" strokeLinejoin="round" />
+      </svg>
+      COMBO ×{combo}
     </motion.span>
   );
 }
@@ -42,7 +45,7 @@ export function StrikeOverlay({ strike, delay }: { readonly strike: Strike; read
   return (
     <div role="status" className="pointer-events-none absolute inset-0 z-20">
       <div className="absolute top-[6%] left-[4%]">
-        <ComboFlame combo={strike.combo} className="text-xl sm:text-3xl" />
+        <ComboBolt combo={strike.combo} className="text-xl sm:text-3xl" />
       </div>
       <motion.div
         className="absolute top-[10%] right-[6%] flex flex-col items-end gap-1"
