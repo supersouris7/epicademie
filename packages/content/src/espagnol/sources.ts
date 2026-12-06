@@ -2,6 +2,8 @@ import type { Source } from '../sources-outils.ts';
 
 /** Date de consultation des textes du lot es-5e-01 (copies d’archive web.archive.org des pages officielles). */
 const CONSULTED_ES = '2026-11-26';
+/** Date de consultation des textes du lot es-5e-05 (copies d’archive web.archive.org). */
+const CONSULTED_ES_05 = '2026-12-06';
 
 /** Article du Diccionario panhispánico de dudas (Real Academia Española). */
 const dpd = (id: string, word: string, path: string = word): Source => ({
@@ -97,4 +99,8 @@ export const SOURCES: readonly Source[] = [
     textDate: '2026',
     consultedOn: CONSULTED_ES,
   },
+  // Lot es-5e-05 (goûts et quantités) : DPD (copie de 2026) et DLE (version 23.8, 2025).
+  { ...dpd('mucho', 'mucho'), consultedOn: CONSULTED_ES_05 },
+  { ...dpd('ordinales', 'ordinales'), consultedOn: CONSULTED_ES_05 },
+  { ...dle('poco', 'poco'), consultedOn: CONSULTED_ES_05 },
 ];
