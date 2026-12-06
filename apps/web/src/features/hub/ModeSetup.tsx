@@ -247,6 +247,7 @@ function StoryPath({
               <span className="relative inline-flex shrink-0">
                 {emperor && (
                   <img
+                    decoding="async"
                     src={emperor}
                     alt=""
                     aria-hidden

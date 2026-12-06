@@ -17,6 +17,7 @@ import { DuelBar } from './DuelBar.tsx';
 import { roundText, shotText } from './duelText.ts';
 import { useStreak } from './streak.ts';
 import { useDuel } from './store.ts';
+import { useContent } from '../../shared/lib/content.ts';
 
 /** Son d'une vie en moins (réglage « Effets sonores » respecté). */
 function useDuelSounds(view: DuelView, soundOn: boolean) {
@@ -49,6 +50,8 @@ export function DuelGame({
   readonly view: DuelView;
   readonly onPause: () => void;
 }) {
+  // Les questions du duel peuvent venir de n'importe quelle matière.
+  useContent('all');
   const offline = useDuel((s) => s.offline);
   const question = useQuestion(view.question);
   useDuelSounds(view, profile.soundOn);

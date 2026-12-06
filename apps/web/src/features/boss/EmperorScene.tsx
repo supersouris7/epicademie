@@ -46,6 +46,7 @@ export function EmperorScene({ profileId, onDone }: { readonly profileId: string
       <div className="pointer-events-none relative">
         {seul && (
           <motion.img
+            decoding="async"
             src={seul}
             alt=""
             aria-hidden
@@ -58,6 +59,7 @@ export function EmperorScene({ profileId, onDone }: { readonly profileId: string
         {/* Les symboles des matières apparaissent autour de lui. */}
         {avec && (
           <motion.img
+            decoding="async"
             src={avec}
             alt=""
             aria-hidden

@@ -14,6 +14,7 @@ import { ChestReward, PathStep, useCollect } from './MasteryViews.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { useChapterAccess } from '../parent/index.ts';
 import { PremiumLock } from '../../shared/ui/game/PremiumLock.tsx';
+import { useContent } from '../../shared/lib/content.ts';
 
 /** Chapitre réservé à l'abonnement familial. */
 const LOCKED = 'Ce chapitre fait partie de l’abonnement familial : demande à tes parents !';
@@ -21,6 +22,7 @@ const LOCKED = 'Ce chapitre fait partie de l’abonnement familial : demande à 
 /** Entraînement : le chemin des notions d'un chapitre, jusqu'à son coffre. */
 export function Notions({ profile }: { readonly profile: Profile }) {
   const { subject = '', chapterId = '' } = useParams();
+  useContent(subject);
   const navigate = useNavigate();
   const chapter = getOpenChapter(chapterId);
   const { data } = useSkills(profile.id);

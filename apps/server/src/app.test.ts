@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@epicademie/shared';
 import { createTestApp, profileInput } from './testing/harness.ts';
@@ -45,6 +46,11 @@ describe('front buildé', () => {
   beforeAll(async () => {
     fs.writeFileSync(path.join(webDir, 'index.html'), 'jeu');
     fs.writeFileSync(path.join(webDir, 'admin.html'), 'console');
+    // Fichier à empreinte et ses versions compressées au build (apps/web/vite.config.ts).
+    fs.mkdirSync(path.join(webDir, 'assets'));
+    fs.writeFileSync(path.join(webDir, 'assets', 'app-abcd1234.js'), 'console.log(1);');
+    fs.writeFileSync(path.join(webDir, 'assets', 'app-abcd1234.js.br'), zlib.brotliCompressSync('console.log(1);'));
+    fs.writeFileSync(path.join(webDir, 'assets', 'app-abcd1234.js.gz'), zlib.gzipSync('console.log(1);'));
     web = await createTestApp({ config: { webDir } });
   });
   afterAll(async () => {
@@ -70,6 +76,25 @@ describe('front buildé', () => {
 
   it('API inconnue : toujours 404', async () => {
     expect((await web.http.inject('/api/v1/admin/inconnue')).statusCode).toBe(404);
+  });
+
+  it.each([
+    ['br', 'br, gzip'],
+    ['gzip', 'gzip, deflate'],
+  ])('fichier compressé au build : envoyé en %s tel quel, en cache longue durée', async (encoding, accept) => {
+    const res = await web.http.inject({ url: '/assets/app-abcd1234.js', headers: { 'accept-encoding': accept } });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-encoding']).toBe(encoding);
+    expect(res.headers['cache-control']).toBe('public, max-age=31536000, immutable');
+    expect(res.headers['content-type']).toContain('javascript');
+    const decode = encoding === 'br' ? zlib.brotliDecompressSync : zlib.gunzipSync;
+    expect(decode(res.rawPayload).toString()).toBe('console.log(1);');
+  });
+
+  it('client sans compression : le fichier d’origine', async () => {
+    const res = await web.http.inject({ url: '/assets/app-abcd1234.js', headers: { 'accept-encoding': 'identity' } });
+    expect(res.headers['content-encoding']).toBeUndefined();
+    expect(res.body).toBe('console.log(1);');
   });
 });
 

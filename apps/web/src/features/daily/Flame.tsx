@@ -17,6 +17,7 @@ export function Flame({ size }: { readonly size: number | string }) {
     <span aria-hidden data-testid="flame" className="block overflow-hidden" style={{ width: size, height: size }}>
       <span className={`block h-full w-full ${reduce ? '' : 'flame-flicker'}`}>
         <img
+          decoding="async"
           src={SRC}
           alt=""
           draggable={false}

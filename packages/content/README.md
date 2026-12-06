@@ -23,7 +23,10 @@ Types : `Question`, `Response`, `Skill`, `Chapter`, `Figure`, `Level`… (`src/t
 ```
 src/
   index.ts            API publique
-  catalog.ts          catalogue (toutes matières) et génération
+  catalog-core.ts     registre du catalogue (index + contenu installé) et génération
+  catalog.ts          catalogue complet, installé à l'import (serveur, tests)
+  catalog-lazy.ts     catalogue à la demande, une matière par morceau de code (web, ADR 0061)
+  catalog-index.generated.ts  index des chapitres et notions pour les menus (`pnpm catalog:index`)
   check.ts            correction (tolérante : virgule, espaces, fractions équivalentes…)
   build.ts            briques de construction d'une question (choix, pièges, sources)
   rational.ts rng.ts  calcul exact, hasard reproductible

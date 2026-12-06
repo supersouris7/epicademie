@@ -7,6 +7,7 @@ import { cupSrc } from '../../design/cups.ts';
 export function SubjectCup({ tier, size }: { readonly tier: BossMedal; readonly size: number }) {
   return (
     <img
+      decoding="async"
       src={cupSrc(tier)}
       alt=""
       width={size}

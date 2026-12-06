@@ -20,6 +20,7 @@ import { useTrainingHint } from './useTrainingHint.ts';
 import { HintButton } from '../../shared/question/HintAid.tsx';
 import { SeriesBar } from './SeriesBar.tsx';
 import { nextOnPath, skillPath } from './path.ts';
+import { useContent } from '../../shared/lib/content.ts';
 
 /**
  * Partie d’Entraînement : 4 questions (5 en calcul de tête) + variantes, correction après chaque
@@ -28,6 +29,7 @@ import { nextOnPath, skillPath } from './path.ts';
 export function TrainingPlay({ profile }: { readonly profile: Profile }) {
   const { chapterId = '', skillId = '' } = useParams();
   const chapter = getOpenChapter(chapterId);
+  useContent(chapter?.subject);
   const { data: progress, isPending } = useSkills(profile.id);
   const location = useLocation();
   const exitTo = `/jouer/entrainement/${chapter?.subject ?? 'maths'}/${chapterId}`;

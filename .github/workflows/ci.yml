@@ -127,6 +127,12 @@ jobs:
       - run: pnpm arch
       # Code mort : fichiers, exports et dépendances inutilisés.
       - run: pnpm deadcode
+      # Budget de poids : build de production du web, puis plafonds du JavaScript (démarrage, plus gros morceau, total).
+      - name: Budget de poids du web
+        if: needs.changements.outputs.tests == 'true'
+        run: |
+          pnpm --filter @epicademie/web build
+          pnpm budget
 
   tests:
     name: Tests et couverture
