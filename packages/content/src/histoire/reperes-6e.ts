@@ -1,4 +1,4 @@
-import type { Skill } from '../types.ts';
+import type { QuestionDraft, Sens, Skill } from '../types.ts';
 import { notion, type Notion, type Preuve } from './kit.ts';
 import { PREUVES } from './se-reperer-sources.ts';
 
@@ -72,9 +72,9 @@ const frise: Notion = {
   title: 'La frise de l’Antiquité',
   hint: 'Place d’abord le repère le plus ancien, puis avance vers le plus récent.',
   memo: [
-    'Une **frise chronologique** représente le temps : on y range les faits du plus ancien au plus récent.',
-    'La frise de 6e commence par la **préhistoire** (les débuts de l’humanité, puis le néolithique) ; l’**Antiquité** vient ensuite, des premiers États et des premières écritures jusqu’à la fin de l’empire romain d’Occident, vers la fin du Ve siècle (vu en CM1).',
-    'Choisis la bonne **échelle** : selon la durée à montrer, une graduation peut valoir un siècle ou un millénaire.',
+    'Une **frise chronologique** range les faits du plus ancien au plus récent.',
+    'La frise de 6e commence par la **préhistoire** ; l’**Antiquité** suit, jusqu’à l’empire romain d’Occident (vu en CM1).',
+    'Choisis l’**échelle** : une graduation peut valoir cent ans ou mille ans.',
   ],
   faits: [
     {
@@ -187,8 +187,7 @@ const frise: Notion = {
       ],
       gap: ['Une frise chronologique est une représentation du ', '.', ['temps']],
       quote: Q_FRISE,
-      explain:
-        'Le programme range les frises chronologiques parmi les documents qui donnent « à voir une représentation du temps ».',
+      explain: 'Une frise donne à voir « une représentation du temps » : c’est son rôle.',
     },
   ],
   paires3: [
@@ -320,11 +319,11 @@ const frise: Notion = {
 const avantApres: Notion = {
   id: 'h6-avant-apres-jc',
   title: 'Avant et après J.-C.',
-  hint: 'Repère d’abord si la date est avant ou après J.-C. ; avant J.-C., on compte à rebours.',
+  hint: 'Repère si la date est avant ou après J.-C. ; avant J.-C., on compte à rebours.',
   memo: [
-    'Les années se comptent à partir de la naissance présumée du Christ : c’est l’**ère chrétienne**, aussi appelée **notre ère**.',
-    'Avant ce repère, on écrit **av. J.-C.** et on compte à rebours : plus le nombre est grand, plus la date est ancienne. Exemple : 500 av. J.-C. est plus ancien que 200 av. J.-C.',
-    'Après ce repère, on écrit apr. J.-C. et on compte dans l’ordre habituel : le commerce entre Rome et la Chine (IIe siècle av. J.-C.) est plus ancien que la fin de l’empire romain d’Occident (fin du Ve siècle apr. J.-C.).',
+    'Les années se comptent depuis la naissance présumée du Christ : c’est l’**ère chrétienne**, ou **notre ère**.',
+    'Avant ce repère, on compte à rebours : 500 est plus ancien que 200 ; on écrit **av. J.-C.**',
+    'Après, on compte dans l’ordre habituel et on écrit **apr. J.-C.**',
   ],
   faits: [
     {
@@ -471,8 +470,7 @@ const avantApres: Notion = {
         { text: '100 av. J.-C.', why: 'Avant J.-C., plus le nombre est grand, plus la date est ancienne.' },
       ],
       ...P_ERE,
-      explain:
-        '300 av. J.-C. est plus éloigné de la naissance présumée du Christ que 100 av. J.-C. : il est plus ancien.',
+      explain: '300 est plus éloigné de la naissance présumée du Christ que 100 : il est plus ancien.',
     },
     {
       q: 'Le commerce régulier entre Rome et la Chine existe depuis le IIe siècle … J.-C. (écris le mot qui manque)',
@@ -524,7 +522,7 @@ const avantApres: Notion = {
             { label: 'sur le trait', why: 'Le trait marque seulement le repère : la naissance présumée du Christ.' },
           ],
           ...P_ERE,
-          explain: 'Le texte place le IIe siècle av. J.-C. à gauche du trait : les dates av. J.-C. sont à gauche.',
+          explain: 'Le texte place le IIe siècle à gauche du trait : les dates av. J.-C. sont à gauche.',
         },
         {
           q: 'Quel événement du texte est le plus ancien ?',
@@ -566,7 +564,7 @@ const avantApres: Notion = {
             { label: 'aucune des deux', why: 'L’une est forcément plus proche : 250 av. J.-C.' },
           ],
           ...P_ERE,
-          explain: '250 av. J.-C. est à 250 ans environ du repère, 450 av. J.-C. à 450 ans environ.',
+          explain: '250 est à 250 ans environ du repère, 450 à 450 ans environ.',
         },
       ],
     },
@@ -578,11 +576,11 @@ const avantApres: Notion = {
 const siecles: Notion = {
   id: 'h6-millenaires-siecles',
   title: 'Millénaires et siècles',
-  hint: 'Demande-toi d’abord si l’on parle d’un siècle ou d’un millénaire, puis de quel côté du repère on se trouve ; attention aux années rondes.',
+  hint: 'Demande-toi s’il s’agit d’un siècle ou d’un millénaire, avant ou après J.-C. ; attention aux années rondes.',
   memo: [
     'Un **siècle** dure cent ans ; un **millénaire** dure mille ans, soit dix siècles.',
-    'Le XXIe siècle a commencé en 2001 et finira en 2100. Avant J.-C., on compte à rebours : le IIe siècle av. J.-C. va de 200 à 101 av. J.-C.',
-    'Astuce : 450 → 4 centaines + 1 = Ve siècle (écrit en **chiffres romains**). Attention aux années rondes : 1900 appartient encore au XIXe siècle.',
+    'Le XXIe siècle va de 2001 à 2100 : 1900 appartient donc encore au XIXe siècle.',
+    'Avant J.-C., on compte à rebours : le IIe siècle va de 200 à 101 avant J.-C.',
   ],
   faits: [
     {
@@ -634,7 +632,7 @@ const siecles: Notion = {
       ],
       gap: ['L’année 150 av. J.-C. se situe au ', ' siècle av. J.-C.', ['IIe', '2e', 'II', 'IIème', '2ème']],
       ...P_SIECLE,
-      explain: 'Le IIe siècle av. J.-C. va de 200 à 101 av. J.-C. : 150 av. J.-C. en fait partie.',
+      explain: 'Le IIe siècle av. J.-C. va de 200 à 101 : 150 en fait partie.',
     },
     {
       q: 'Dans quel millénaire se situent les récits fondateurs de la Méditerranée antique étudiés en 6e ?',
@@ -690,7 +688,7 @@ const siecles: Notion = {
         { text: 'IVe siècle', why: 'Le IVe siècle av. J.-C. va de 400 à 301 av. J.-C. : 450 est avant.' },
       ],
       ...P_SIECLE,
-      explain: 'Le Ve siècle av. J.-C. va de 500 à 401 av. J.-C. : 450 av. J.-C. en fait partie.',
+      explain: 'Le Ve siècle av. J.-C. va de 500 à 401 : 450 en fait partie.',
     },
     {
       q: 'Dans quel siècle se situe l’année 1900 ? (chiffres romains)',
@@ -740,7 +738,7 @@ const siecles: Notion = {
             { label: 'le Ier millénaire apr. J.-C.', why: 'Le texte dit « av. J.-C. ».' },
           ],
           ...P_MILLENAIRE,
-          explain: 'Les années 200 à 101 av. J.-C. font partie du Ier millénaire av. J.-C. (de 1000 à 1 av. J.-C.).',
+          explain: 'Les années 200 à 101 font partie du Ier millénaire av. J.-C., de 1000 à 1.',
         },
         {
           q: 'Combien de temps dure le siècle cité par l’élève ?',
@@ -797,9 +795,9 @@ const reperes: Notion = {
   title: 'Les repères annuels de 6e',
   hint: 'Demande-toi de quel thème de l’année il s’agit : le plus ancien, celui des cités, ou le dernier.',
   memo: [
-    'L’histoire de 6e suit trois thèmes : la longue histoire de l’humanité et des migrations ; récits fondateurs, croyances et citoyenneté dans la Méditerranée antique ; l’empire romain dans le monde antique.',
-    'Chaque thème a ses **repères** : premiers États et premières écritures dans l’Orient ancien (Égypte ou Mésopotamie), naissance de la démocratie à Athènes, route de la soie et Chine des Han.',
-    'Dates à retenir : le thème 2 se situe au Ier millénaire av. J.-C. ; le commerce régulier entre Rome et la Chine existe depuis le IIe siècle av. J.-C.',
+    'L’histoire de 6e suit trois thèmes : l’humanité et ses migrations, la Méditerranée antique, l’empire romain.',
+    'Chaque thème a ses **repères** : l’Orient ancien, la démocratie à Athènes, la route de la soie.',
+    'Retiens deux dates : le thème 2 date du Ier millénaire, la route de la soie du IIe siècle (avant J.-C.).',
   ],
   faits: [
     {
@@ -1028,7 +1026,7 @@ const reperes: Notion = {
             { label: 'le repère B', why: 'La route de la soie est étudiée en 6e.' },
           ],
           quote: Q_CESAR,
-          explain: 'La conquête de la Gaule par César a été abordée lors de la première année du cycle 3.',
+          explain: 'La conquête de la Gaule par César a été abordée en première année du cycle 3.',
         },
       ],
     },
@@ -1036,4 +1034,94 @@ const reperes: Notion = {
 };
 
 export const NOTIONS: readonly Notion[] = [frise, avantApres, siecles, reperes];
-export const SKILLS: readonly Skill[] = NOTIONS.map((n) => notion(n, SOURCE, 'sixième'));
+const SENS: Readonly<Record<string, Sens>> = {
+  'h6-frise-antiquite': {
+    type: 'usage',
+    text: 'Pour ranger les faits de l’Antiquité dans l’ordre où ils se sont succédé.',
+    source: P_CHRONOLOGIE.source ?? 'academie-chronologie',
+    citation: P_CHRONOLOGIE.quote,
+  },
+  'h6-avant-apres-jc': {
+    type: 'savais-tu',
+    text: 'Notre ère commence à la date présumée de la naissance du Christ.',
+    source: P_ERE.source ?? 'academie-ere',
+    citation: P_ERE.quote,
+  },
+  'h6-millenaires-siecles': {
+    type: 'savais-tu',
+    text: 'Le siècle actuel a commencé le premier jour de l’année 2001.',
+    source: P_BORNES.source ?? 'academie-siecle',
+    citation: P_BORNES.quote,
+  },
+  'h6-reperes-annuels': {
+    type: 'usage',
+    text: 'Pour ordonner des faits les uns par rapport aux autres et les situer dans une époque.',
+    source: SOURCE,
+    citation: PREUVES.ordonner.quote,
+  },
+};
+
+/** Les points des abréviations couperaient les phrases du détecteur : on écrit « avant » et « après » en toutes lettres. */
+const lisible = (t: string) => t.replace(/\bav\. /g, 'avant ').replace(/\bapr\. /g, 'après ');
+
+const finir = (t: string) => (/[.!?]$/.test(t) ? t : `${t}.`);
+
+/**
+ * Explication guidée en 3 bulles (README §3) : la 1re dit quoi faire, la 2e donne l'idée, la dernière la réponse en gras.
+ * Les associations et remises en ordre sont reprises en 3 bulles aussi.
+ */
+function guider(draft: QuestionDraft): QuestionDraft {
+  const { answer, steps } = draft;
+  if (answer.kind === 'match') {
+    const paires = answer.left.map((l, i) => `**${l} → ${answer.right[answer.pairs[i] ?? 0]}**`);
+    // Une paire par bulle (les deux plus courtes sont réunies s'il y en a plus de 4) : les points de « J.-C. » coupent les phrases.
+    const lourdeur = (t: string) => (t.match(/\. /g) ?? []).length;
+    const bulles = paires.map((t) => [t]);
+    while (bulles.length > 4) {
+      bulles.sort((a, b) => lourdeur(a.join(' ')) - lourdeur(b.join(' ')));
+      const [x, y] = bulles.splice(0, 2) as [string[], string[]];
+      bulles.push([...x, ...y]);
+    }
+    return {
+      ...draft,
+      steps: bulles.map((g, i) => `${i === 0 ? 'Relie d’abord' : 'Relie ensuite'} : ${g.join(' ; ')}.`).map(lisible),
+    };
+  }
+  if (answer.kind === 'order') {
+    const lignes = steps.slice(1, -1).map((l) => l.replace(/^\d+\.\s*/, '').replace(/\.$/, ''));
+    const tete = Math.ceil(lignes.length / 2);
+    return {
+      ...draft,
+      steps: [
+        'Cherche d’abord le repère le plus ancien, puis avance vers le plus récent.',
+        `Place en premier : ${lignes.slice(0, tete).join(' ; ')}.`,
+        `Place ensuite : ${lignes.slice(tete).join(' ; ')}.`,
+      ],
+    };
+  }
+  const explication = finir(steps[1] ?? '');
+  const reponse = (steps[steps.length - 1] ?? '')
+    .replace(/^La réponse est donc /, 'Retiens la réponse : ')
+    .replace(/\.\*\*\.$/, '.**');
+  const consigne = draft.figure
+    ? 'Relis le texte ligne par ligne, puis repère la ligne utile.'
+    : 'Lis la question, puis repère le mot qui dit quoi chercher.';
+  const prompt =
+    answer.kind === 'text' && !draft.prompt.includes('?')
+      ? draft.prompt.replace('Sans proposition : ', 'Sans proposition, complète : ')
+      : draft.prompt;
+  return { ...draft, prompt, steps: [consigne, `Retiens : ${explication}`, reponse].map(lisible) };
+}
+
+export const SKILLS: readonly Skill[] = NOTIONS.map((n) => {
+  const base = notion(n, SOURCE, 'sixième');
+  const sens = SENS[n.id];
+  if (!sens) throw new Error(`sens manquant : ${n.id}`);
+  return {
+    ...base,
+    version: 2,
+    sens: [sens],
+    lesson: { ...base.lesson, sources: [...new Set([...(base.lesson.sources ?? []), sens.source])] },
+    generate: (rng, level) => guider(base.generate(rng, level)),
+  };
+});
