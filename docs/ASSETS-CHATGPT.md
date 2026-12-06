@@ -45,6 +45,27 @@ Ces dates viennent de l’article Wikipédia « GPT Image ». OpenAI ne précise
 
 Aucune image ne contient de texte, sauf le logo et le badge « XP ». Les libellés (« Jouer », « Collection », noms des matières, chiffres) sont écrits par l’application, pour rester lisibles et modifiables.
 
+## Poses de combat
+
+Les combattants du Mode Combat (héros et boss) sont des **images fixes**, une par pose ; le mouvement est animé par l’application (respiration, élan, recul, saut, chute). Pour un nouveau personnage ou pour remplacer une image :
+
+- **Une image PNG par pose**, fond **transparent**, personnage **entier**, **tourné vers la droite** (les adversaires sont retournés par l’application).
+- **Même cadrage et même échelle d’une pose à l’autre** : le personnage garde la même taille debout, les **pieds sur la même ligne**, le corps à peu près centré. Le script recadre et aligne (pieds = bas du corps, axe = centre du corps) mais ne corrige pas une pose dessinée plus petite ou plus grande que les autres.
+- Pas de décor, pas de sol, pas d’ombre portée au sol ; un effet de l’attaque (éclair, flamme) peut rester dans l’image ; le bouclier est un halo ajouté par l’application : dessiner seulement la pose (main tendue).
+- Noms de fichiers, dans un dossier par personnage `apps/web/assets-src/poses/<personnage>/` :
+
+| Fichier | Pose | Obligatoire |
+|---|---|---|
+| `pose-attente.png` | debout, en garde (fixe l’échelle de tout le personnage) | oui |
+| `pose-attaque.png` | coup ou tir au moment fort (bras tendu) | oui |
+| `pose-touche.png` | touché, reculant | oui |
+| `pose-bouclier.png` | main tendue devant, sans bouclier dessiné | oui |
+| `pose-victoire.png` | victoire (poing levé) | oui |
+| `pose-ko.png` | K.-O. : assis, étourdi | oui |
+| `geste-salut.png`, `geste-pouce.png`, `geste-pointe.png`, `geste-reflechit.png`, `geste-coffre.png`, `geste-bras.png`, `geste-haussement.png`, `geste-livre.png` | gestes pendant le dialogue | non (sans geste : la pose d’attente) |
+
+Import : `pnpm --filter @epicademie/web assets:poses` (tous les personnages) ou `pnpm --filter @epicademie/web assets:poses apps/web/assets-src/poses/<personnage>`. Il écrit `public/assets/combat/<personnage>/<pose>.webp` (cadre commun, hauteur debout 360 px), `src/design/combat-poses.generated.ts` et une planche de contrôle `assets-src/controle/combat/<personnage>-poses.png` (ligne verte = pieds, trait rose = axe) à regarder avant de valider. Un personnage sans poses garde son image fixe actuelle.
+
 ## Message de départ (à coller dans chaque conversation)
 
 ```text

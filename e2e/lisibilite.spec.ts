@@ -290,7 +290,7 @@ test('combat : tir et riposte sous le HUD, énoncé jamais recouvert, boss entie
     .poll(() =>
       stage.evaluate((frame) => {
         const box = frame.getBoundingClientRect();
-        return [...frame.querySelectorAll('img, [data-sprite]')].every((img) => {
+        return [...frame.querySelectorAll('img:not([data-sprite]), [data-pose-figure]')].every((img) => {
           const r = img.getBoundingClientRect();
           return r.left >= box.left - 1 && r.right <= box.right + 1 && r.bottom <= window.innerHeight;
         });

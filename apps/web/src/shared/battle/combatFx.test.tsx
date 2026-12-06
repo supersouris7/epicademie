@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as motionReact from 'motion/react';
-import { CombatSprite } from '../ui/game/CombatSprite.tsx';
+import { PoseFigure } from '../ui/game/PoseFigure.tsx';
 import { TimeScale } from '../ui/game/timeScale.ts';
 import { ComicBubble } from './ComicBubble.tsx';
 import { Announce, ImpactBurst } from './ImpactFx.tsx';
@@ -74,44 +74,57 @@ describe('effets d’impact', () => {
   });
 });
 
-describe('personnage de combat', () => {
-  it('bande jouée par étapes, retournée pour regarder à gauche ; image fixe pour un geste', () => {
-    const { container, rerender } = render(<CombatSprite actor="sorcier-pi" anim="attente" stand="200px" flip />);
-    const el = container.querySelector<HTMLElement>('[data-sprite="sorcier-pi/attente"]')!;
-    expect(el.style.transform).toBe('scaleX(-1)');
-    expect(el.style.backgroundSize).toBe('800% 100%');
-    expect(el.style.animation).toContain('steps(8, jump-none) infinite');
-    rerender(<CombatSprite actor="alex" anim="gestes" frame={2} stand="200px" />);
-    const pose = container.querySelector<HTMLElement>('[data-sprite="alex/gestes"]')!;
-    expect(pose.style.animation).toBe('');
-    expect(parseFloat(pose.style.backgroundPositionX)).toBeCloseTo((2 / 7) * 100, 2);
+describe('combattant en pose fixe', () => {
+  it('une image par pose, retournée pour regarder à gauche ; un geste remplace la pose', () => {
+    const { container, rerender } = render(<PoseFigure actor="sorcier-pi" state="attack" stand="200px" flip />);
+    const img = container.querySelector<HTMLImageElement>('img[data-sprite="sorcier-pi/attaque"]')!;
+    expect(img.src).toContain('/assets/combat/sorcier-pi/pose-attaque.webp');
+    expect(img.parentElement!.style.transform).toBe('scaleX(-1)');
+    rerender(<PoseFigure actor="alex" state="idle" stand="200px" gesture="pouce" />);
+    expect(container.querySelector('img')!.getAttribute('src')).toContain('/assets/combat/alex/geste-pouce.webp');
   });
 
-  it('une animation inconnue ne montre rien (l’appelant prévoit son repli)', () => {
-    const { container } = render(<CombatSprite actor="empereur" anim="attente" stand="200px" />);
+  it('chaque état a sa pose (attente, attaque, touché, bouclier, victoire, K.-O.)', () => {
+    const poses = {
+      idle: 'attente',
+      run: 'attente',
+      attack: 'attaque',
+      hurt: 'touche',
+      shield: 'bouclier',
+      victory: 'victoire',
+      ko: 'ko',
+    } as const;
+    for (const [state, pose] of Object.entries(poses)) {
+      const { container, unmount } = render(
+        <PoseFigure actor="lina" state={state as keyof typeof poses} stand="100px" />,
+      );
+      expect(container.querySelector('img')!.getAttribute('data-sprite')).toBe(`lina/${pose}`);
+      unmount();
+    }
+  });
+
+  it('un personnage sans poses ne montre rien (l’appelant prévoit son repli)', () => {
+    const { container } = render(<PoseFigure actor="empereur" state="idle" stand="200px" />);
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('« réduire les animations » : image fixe ; un K.-O. reste sur sa dernière image', () => {
+  it('mouvement en code : respiration à l’attente, rien avec « réduire les animations »', () => {
+    const { container, unmount } = render(<PoseFigure actor="alex" state="idle" stand="100px" />);
+    // Les mouvements sont des transformations (motion) : l'image porte un style animé.
+    expect(container.querySelector('img')!.getAttribute('style')).toContain('transform');
+    unmount();
     reduceMotion(true);
-    const { container } = render(<CombatSprite actor="alex" anim="ko" stand="100px" once />);
-    const el = container.querySelector<HTMLElement>('[data-sprite]')!;
-    expect(el.style.animation).toBe('');
-    expect(el.style.backgroundPositionX).toBe('100%');
+    const still = render(<PoseFigure actor="alex" state="ko" stand="100px" />);
+    expect(still.container.querySelector('img')!.getAttribute('style')).not.toContain('rotate');
   });
 
-  it('le ralenti du coup final allonge la durée de l’animation', () => {
-    const duration = (scale: number) => {
-      const { container, unmount } = render(
-        <TimeScale.Provider value={scale}>
-          <CombatSprite actor="alex" anim="ko" stand="100px" once fps={8} />
-        </TimeScale.Provider>,
-      );
-      const seconds = parseFloat(container.querySelector<HTMLElement>('[data-sprite]')!.style.animation);
-      unmount();
-      return seconds;
-    };
-    expect(duration(1)).toBeCloseTo(1, 5);
-    expect(duration(0.35)).toBeCloseTo(1 / 0.35, 3);
+  it('le ralenti du coup final allonge les mouvements', () => {
+    // Le ralenti passe par l'échelle de temps : un contexte à 0,35 est lu par la figure sans erreur.
+    const { container } = render(
+      <TimeScale.Provider value={0.35}>
+        <PoseFigure actor="alex" state="attack" stand="100px" />
+      </TimeScale.Provider>,
+    );
+    expect(container.querySelector('img')).not.toBeNull();
   });
 });

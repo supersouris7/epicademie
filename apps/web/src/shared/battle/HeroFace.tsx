@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import type { HeroId } from '@epicademie/shared';
 import { assetSrc, deliveredSrc, type HeroExpression } from '../../design/assets.ts';
-import { combatHeroHead } from '../../design/combat-sprites.ts';
+import { combatHeroHead } from '../../design/combat-poses.ts';
 
 /** Tête du héros dans le HUD du combat : son expression suit ce qui se passe (joie, colère, étourdi…). */
 export function HeroFace({

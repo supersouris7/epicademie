@@ -3,9 +3,9 @@ import { AnimatePresence, animate, motion, useAnimate, useReducedMotion, type Ta
 import { HERO_NAMES, type HeroId } from '@epicademie/shared';
 import { assetSrc, characterSrc, type AnimationState } from '../../design/assets.ts';
 import { mustFlip } from '../../design/orientation.ts';
-import { combatStrip, GESTURES, hasCombatSprites, type CombatAnim, type Gesture } from '../../design/combat-sprites.ts';
+import { hasCombatPoses, type Gesture } from '../../design/combat-poses.ts';
 import { CharacterSprite } from '../ui/game/CharacterSprite.tsx';
-import { CombatSprite } from '../ui/game/CombatSprite.tsx';
+import { PoseFigure, type FigureState } from '../ui/game/PoseFigure.tsx';
 import { TimeScale } from '../ui/game/timeScale.ts';
 import { Announce, ImpactBurst, ScreenFlash } from './ImpactFx.tsx';
 
@@ -65,12 +65,13 @@ const HITSTOP_FINAL_MS = 170;
 const SLOWMO_MS = 1500;
 const SLOWMO_SCALE = 0.35;
 
-const ENEMY_ANIM: Record<EnemyState, { anim: CombatAnim; once: boolean; fps: number }> = {
-  idle: { anim: 'attente', once: false, fps: 8 },
-  attack: { anim: 'attaque', once: true, fps: 14 },
-  hurt: { anim: 'touche', once: true, fps: 9 },
-  ko: { anim: 'ko', once: true, fps: 6 },
-  shield: { anim: 'bouclier', once: true, fps: 10 },
+/** État de figure (pose + mouvement en code) de chaque état d'adversaire. */
+const ENEMY_FIGURE: Record<EnemyState, FigureState> = {
+  idle: 'idle',
+  attack: 'attack',
+  hurt: 'hurt',
+  ko: 'ko',
+  shield: 'shield',
 };
 
 /**
@@ -451,11 +452,7 @@ function HeroFigure({
 }) {
   return (
     <div className="flex h-full w-full items-end justify-center" data-hero-state={state}>
-      {gesture && hasCombatSprites(hero) ? (
-        <CombatSprite actor={hero} anim="gestes" frame={GESTURES[gesture]} stand={HERO_STAND} />
-      ) : (
-        <CharacterSprite hero={hero} state={state} height={HERO_STAND} />
-      )}
+      <CharacterSprite hero={hero} state={state} height={HERO_STAND} gesture={hasCombatPoses(hero) ? gesture : null} />
     </div>
   );
 }
@@ -488,13 +485,12 @@ function EnemyFigure({
   readonly seconds: number;
   readonly gesture: Gesture | null;
 }) {
-  const strip = enemy.actor ? combatStrip(enemy.actor, 'attente') : null;
-  if (enemy.actor && strip)
+  if (enemy.actor && hasCombatPoses(enemy.actor))
     return <CombatEnemy actor={enemy.actor} state={state} entering={entering} seconds={seconds} gesture={gesture} />;
   return <ImageEnemy enemy={enemy} state={state} />;
 }
 
-/** Adversaire dessiné en bandes de combat (tourné vers la droite : retourné pour regarder le héros). */
+/** Adversaire en poses de combat (tourné vers la droite : retourné pour regarder le héros), animé en code. */
 function CombatEnemy({
   actor,
   state,
@@ -514,15 +510,11 @@ function CombatEnemy({
     const t = window.setTimeout(() => setRunning(false), seconds * 1000);
     return () => window.clearTimeout(t);
   }, [entering, seconds]);
-  // En entrant il court ; ensuite son animation suit son état.
-  const c = running && state === 'idle' ? { anim: 'course' as const, once: false, fps: 12 } : ENEMY_ANIM[state];
+  // En entrant il court (la pose d'attente rebondit) ; ensuite son mouvement suit son état.
+  const figure = running && state === 'idle' ? 'run' : ENEMY_FIGURE[state];
   return (
     <div className="flex h-full w-full items-end justify-center" data-enemy-state={state}>
-      {gesture ? (
-        <CombatSprite actor={actor} anim="gestes" frame={GESTURES[gesture]} stand={BOSS_STAND} flip />
-      ) : (
-        <CombatSprite actor={actor} anim={c.anim} once={c.once} fps={c.fps} stand={BOSS_STAND} flip />
-      )}
+      <PoseFigure actor={actor} state={figure} stand={BOSS_STAND} flip gesture={gesture} />
     </div>
   );
 }
