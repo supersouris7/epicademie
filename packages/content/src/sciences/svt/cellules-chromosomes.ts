@@ -281,7 +281,7 @@ const NIVEAU4: readonly Modele[] = [
   trousG(
     'Complète la phrase.',
     ['Dans une cellule, le ', ' contient les ', ' formés d’', '.'],
-    [['noyau'], ['chromosomes', 'chromosome'], ['ADN', 'acide désoxyribonucléique']],
+    [['noyau'], ['chromosomes', 'chromosome', 'gènes', 'gène', 'genes', 'gene'], ['ADN', 'acide désoxyribonucléique']],
     'Va du plus grand élément au plus petit.',
     'Rappelle-toi le noyau, les chromosomes et l’ADN.',
     'Lis la phrase en entier avant de répondre.',
@@ -361,28 +361,6 @@ const ecartHumain: Modele = (rng) => {
   )(rng);
 };
 
-const TYPES = ['osseuse', 'sanguine', 'nerveuse'] as const;
-
-/** Texte de presse écrit pour l'exercice : de l'organe à l'ADN. */
-const emboitement: Modele = (rng) => {
-  const type = rng.pick(TYPES);
-  return surDoc(
-    'Extrait d’un compte rendu de laboratoire',
-    [
-      `Une équipe prélève une cellule ${type}.`,
-      'Dans son noyau, elle isole des chromosomes.',
-      'Chaque chromosome est formé d’ADN.',
-    ],
-    ordreG(
-      'Range ces éléments du plus grand au plus petit : noyau, ADN, chromosome, cellule.',
-      ['cellule', 'noyau', 'chromosome', 'ADN'],
-      'Chaque élément cité est dans le précédent.',
-      'Compare : la cellule contient le noyau, qui contient des chromosomes formés d’ADN.',
-      'Suis le texte, du premier élément prélevé jusqu’au dernier.',
-    ),
-  )(rng);
-};
-
 const PARTS = ['la membrane', 'le cytoplasme', 'le noyau'] as const;
 
 /** Deux élèves (inventés) se disputent sur la place des chromosomes. */
@@ -437,7 +415,7 @@ const observation: Modele = (rng) => {
   );
 };
 
-const NIVEAU5: readonly Modele[] = [schema, ecartHumain, emboitement, dispute, observation];
+const NIVEAU5: readonly Modele[] = [schema, ecartHumain, dispute, observation];
 
 export const cellulesChromosomes: Skill = {
   id: 'v3-cellules-chromosomes',

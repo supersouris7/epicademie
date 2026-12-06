@@ -51,7 +51,7 @@ const NIVEAU1: readonly Modele[] = [
     'Pense à ce qu’est une mutation.',
   ),
   qcmG(
-    'Une personne a reçu un seul allèle muté. Choisis ce que l’on dit d’elle.',
+    'Pour la drépanocytose, une personne a reçu un seul allèle muté. Choisis ce que l’on dit d’elle.',
     'Elle est porteuse saine',
     [
       ['Elle est contagieuse', 'Une maladie génétique ne s’attrape pas par contact.'],
@@ -211,8 +211,8 @@ const NIVEAU3: readonly Modele[] = [
     'Pense au mot « muté ».',
   ),
   trousG(
-    'Complète la phrase sur les parents d’un enfant.',
-    ['Un enfant reçoit un ', ' de sa mère et un ', ' de son père.'],
+    'Complète avec le mot qui désigne une version d’un gène.',
+    ['Pour un même gène, un enfant reçoit un ', ' de sa mère et un ', ' de son père.'],
     [
       ['allèle', 'allele'],
       ['allèle', 'allele'],
@@ -284,7 +284,7 @@ const NIVEAU4: readonly Modele[] = [
     'Commence par les mots dont tu es sûr.',
   ),
   saisieG(
-    'Un enfant reçoit un allèle muté de son père, mais un allèle normal de sa mère. Écris comment on décrit cet enfant.',
+    'Pour la drépanocytose, un enfant reçoit un allèle muté de son père et un allèle normal de sa mère. Écris comment on décrit cet enfant.',
     ['porteur sain', 'porteuse saine', 'porteur', 'porteuse'],
     [
       ['malade', 'Un seul allèle muté ne suffit pas pour que la maladie se déclare.'],
@@ -421,7 +421,8 @@ export const alleles: Skill = {
   lesson: {
     memo: [
       'Un **allèle** est une version possible d’un gène ; une cellule en a deux, un sur chaque chromosome de la paire.',
-      'Un seul allèle muté fait un **porteur sain** ; la maladie se déclare si les deux parents transmettent l’allèle muté.',
+      'Dans la drépanocytose, un seul allèle muté fait un **porteur sain** ; la maladie se déclare si les deux parents transmettent l’allèle muté.',
+      'Risque d’enfant malade : 1 sur 4 si les deux parents sont porteurs sains, 1 sur 2 si l’un est porteur sain et l’autre malade.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Expliquer comment les phénotypes sont déterminés par les génotypes et par l’action de l’environnement » ; Inserm, dossier « Drépanocytose ».`,
     sources: [PROGRAMME, DREPANO],

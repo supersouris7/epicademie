@@ -37,4 +37,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'v4-pollutions', version: 1, lot: 'sv-4e-04', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'v4-agriculture', version: 1, lot: 'sv-4e-04', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'v4-preserver', version: 1, lot: 'sv-4e-04', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'v3-cellules-chromosomes', version: 1, lot: 'sv-3e-01', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'v3-adn-genes', version: 1, lot: 'sv-3e-01', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'v3-alleles', version: 1, lot: 'sv-3e-01', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'v3-caryotype', version: 1, lot: 'sv-3e-01', date: '2026-12-06', verdict: 'ok' },
 ];

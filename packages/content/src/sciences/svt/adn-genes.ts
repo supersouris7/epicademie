@@ -1,7 +1,7 @@
 import type { Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees.ts';
 import { CHROMOSOME, DREPANO } from './donnees-genetique.ts';
-import { generer, lierG, mot, ordreG, qcmDoc, qcmG, saisieG, surDoc, trousG, type Modele } from './genetique-kit.ts';
+import { generer, lierG, mot, ordreG, qcmDoc, qcmG, saisieG, trousG, type Modele } from './genetique-kit.ts';
 
 // ——— ADN et gènes ———
 
@@ -162,7 +162,7 @@ const NIVEAU3: readonly Modele[] = [
   ),
   trousG(
     'Complète la phrase.',
-    ['Les ', ' renferment les ', '.'],
+    ['Les ', ' sont formés d’ADN et renferment les ', '.'],
     [
       ['chromosomes', 'chromosome'],
       ['gènes', 'gene', 'genes', 'gène'],
@@ -406,29 +406,7 @@ const intrus: Modele = (rng) => {
   );
 };
 
-const CELLULES = ['osseuse', 'sanguine', 'nerveuse'] as const;
-
-/** Zoom sur une cellule : du plus grand au plus petit. */
-const zoom: Modele = (rng) => {
-  const type = rng.pick(CELLULES);
-  return surDoc(
-    'Zoom sur une cellule',
-    [
-      `On observe une cellule ${type}.`,
-      'Dans son noyau, on trouve des chromosomes.',
-      'Sur un chromosome se trouve un gène.',
-    ],
-    ordreG(
-      'Range les éléments du document du plus grand au plus petit : gène, noyau, chromosome, cellule.',
-      ['cellule', 'noyau', 'chromosome', 'gène'],
-      'Chaque élément est dans le précédent.',
-      'Compare : on zoome de la cellule jusqu’au gène.',
-      'Suis le document, de la cellule jusqu’au gène.',
-    ),
-  )(rng);
-};
-
-const NIVEAU5: readonly Modele[] = [drepano, lieuGene, intrus, zoom];
+const NIVEAU5: readonly Modele[] = [drepano, lieuGene, intrus];
 
 export const adnGenes: Skill = {
   id: 'v3-adn-genes',
