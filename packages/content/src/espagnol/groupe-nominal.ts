@@ -514,7 +514,7 @@ function formsLevel1(rng: Rng, forms: Forms, instruction: string, hintText: stri
     hint: hintText,
     steps: [
       `Regarde la fin de « ${p.word} » : ${endingOf(p.noun)}.`,
-      `Retiens : ${endingOf(p.noun) === '-o' ? 'un nom en -o est masculin' : 'un nom en -a est féminin'}, ici au singulier.`,
+      `Retiens : ${endingOf(p.noun) === '-o' ? 'un nom en -o est masculin' : 'un nom en -a est féminin'}, ici au singulier. Avec ${nounInfo(p.noun.g, 's')}, on emploie « ${good} ».`,
       answerStep('Choisis', good),
     ],
   };
@@ -538,7 +538,7 @@ function formsLevel2(rng: Rng, forms: Forms, instruction: string, hintText: stri
     hint: hintText,
     steps: [
       `Regarde la fin de « ${p.word} » : ${p.num === 'p' ? 'le -s final marque le pluriel' : 'pas de -s final, donc un singulier'}.`,
-      `Cherche le genre : -o masculin, -a féminin. Ici : ${nounInfo(p.noun.g, p.num)}.`,
+      `Cherche le genre : -o masculin, -a féminin. Ici : ${nounInfo(p.noun.g, p.num)}, donc « ${good} ».`,
       answerStep('Choisis', good),
     ],
   };
@@ -556,7 +556,7 @@ function formsLevel3(rng: Rng, forms: Forms, instruction: string, hintText: stri
     hint: hintText,
     steps: [
       `Regarde la fin de « ${p.word} » : singulier ou pluriel ?`,
-      `Cherche le genre : -o masculin, -a féminin. Ici : ${nounInfo(p.noun.g, p.num)}.`,
+      `Cherche le genre : -o masculin, -a féminin. Ici : ${nounInfo(p.noun.g, p.num)}, donc « ${good} ».`,
       answerStep('Écris', good),
     ],
   };
@@ -574,7 +574,7 @@ function formsLevel4(rng: Rng, forms: Forms, instruction: string, hintText: stri
     hint: hintText,
     steps: [
       `Regarde le mot « ${p.word} » : sa fin peut tromper.`,
-      p.noun.note ?? CONSONANT_NOTE,
+      `${p.noun.note ?? CONSONANT_NOTE} Ici : ${nounInfo(p.noun.g, p.num)}, donc « ${good} ».`,
       answerStep('Écris', good),
     ],
   };
@@ -1274,9 +1274,9 @@ const possessifsSkill = skill({
   detail: 'Possessifs (première et deuxième personnes du singulier).',
   sens: {
     type: 'usage',
-    text: 'Pour dire que le cahier est à toi ou à moi : « mi cuaderno », « tu cuaderno ».',
+    text: 'Pour parler de ce qui est à toi ou à moi, tu emploies « mi », « mis », « tu » ou « tus ».',
     source: 'cervantes-pcic-gramatica-a1-a2',
-    citation: 'mi libro / mis libros',
+    citation: 'mi, mis, tu, tus',
   },
   generate: possessifs,
 });
@@ -1291,7 +1291,7 @@ const demonstratifsSkill = skill({
   detail: 'Quelques déterminants démonstratifs (este/esta/estos/estas).',
   sens: {
     type: 'usage',
-    text: 'Avec « este libro », tu montres le livre qui est près de toi.',
+    text: 'Avec « este libro », tu montres un livre proche de toi et de celui qui t’écoute.',
     source: 'cervantes-pcic-gramatica-a1-a2',
     citation: 'Cercanía respecto al hablante y al oyente',
   },
