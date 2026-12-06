@@ -60,6 +60,8 @@ export interface PhraseHomophone {
   readonly mot: string;
   /** Cas où l'indice est moins direct (niveaux 4 et 5). */
   readonly dur: boolean;
+  /** Autres mots de la liste affichée qui conviennent aussi (par exemple « or » pour « mais »). */
+  readonly aussi: readonly string[];
 }
 
 export interface FamilleHomophones {
@@ -69,7 +71,13 @@ export interface FamilleHomophones {
 }
 
 const h = (mot: string, nature: string, test: string, faitId: string): Homophone => ({ mot, nature, test, faitId });
-const p = (avant: string, mot: string, apres: string, dur = false): PhraseHomophone => ({ avant, mot, apres, dur });
+const p = (avant: string, mot: string, apres: string, dur = false, aussi: readonly string[] = []): PhraseHomophone => ({
+  avant,
+  mot,
+  apres,
+  dur,
+  aussi,
+});
 
 export const HOMOPHONES: readonly FamilleHomophones[] = [
   {
@@ -99,8 +107,8 @@ export const HOMOPHONES: readonly FamilleHomophones[] = [
       ),
     ],
     phrases: [
-      p('Je voulais sortir, ', 'mais', ' il pleuvait trop.'),
-      p('Mon frère est calme, ', 'mais', ' sa sœur est très bavarde.'),
+      p('Je voulais sortir, ', 'mais', ' il pleuvait trop.', false, ['or']),
+      p('Mon frère est calme, ', 'mais', ' sa sœur est très bavarde.', false, ['or']),
       p('Chaque matin, je ', 'mets', ' mon manteau avant de partir.'),
       p('Tu ', 'mets', ' la table avant le dîner.', true),
       p('Mon père ', 'met', ' toujours ses clés dans la même poche.', true),
@@ -161,8 +169,8 @@ export const HOMOPHONES: readonly FamilleHomophones[] = [
       ),
     ],
     phrases: [
-      p('Nous pensions arriver tôt ; ', 'or', ' un embouteillage nous a retardés.'),
-      p('Le chat dormait ; ', 'or', ' le téléphone a sonné.', true),
+      p('Nous pensions arriver tôt ; ', 'or', ' un embouteillage nous a retardés.', false, ['mais']),
+      p('Le chat dormait ; ', 'or', ' le téléphone a sonné.', true, ['mais']),
       p('Le ballon est tombé ', 'hors', ' du terrain.'),
       p('Ce devoir est ', 'hors', ' sujet.'),
       p('Le chien reste ', 'hors', ' de la maison.'),

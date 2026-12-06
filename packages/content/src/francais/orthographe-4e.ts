@@ -65,6 +65,9 @@ const NON_CONJONCTIONS = ['mets', 'dont', 'hors', 'quart'];
 const etranger = (rng: Rng, f: FamilleHomophones): Homophone =>
   rng.pick(HOMOPHONES.flatMap((x) => x.mots).filter((w) => NON_CONJONCTIONS.includes(w.mot) && !f.mots.includes(w)));
 
+const listeMots = (familles: readonly FamilleHomophones[]) =>
+  familles.flatMap((fam) => fam.mots.map((m) => m.mot)).join(' · ');
+
 function homophonesDraft(rng: Rng, level: Level): QuestionDraft {
   const f = rng.pick(HOMOPHONES);
   switch (level) {
@@ -137,8 +140,9 @@ function homophonesDraft(rng: Rng, level: Level): QuestionDraft {
       const familles = pickN(rng, HOMOPHONES, 3);
       const lignes = familles.map((fam) => rng.pick(fam.phrases));
       return aCompleter(
-        lignes.map((ph) => segment(ph.avant, aEcrire('', ph.mot).blank, ph.apres)),
+        lignes.map((ph) => segment(ph.avant, aEcrire('', ph.mot, ...ph.aussi).blank, ph.apres)),
         {
+          ajout: `Mots à placer : ${listeMots(familles)}`,
           prompt: 'Lis les trois phrases. Écris le mot qui manque dans chacune.',
           hint: 'Ces mots se prononcent comme d’autres : fais le test de remplacement.',
           etapes: [
@@ -157,8 +161,9 @@ function homophonesDraft(rng: Rng, level: Level): QuestionDraft {
         }),
       );
       return aCompleter(
-        lignes.map((ph) => segment(ph.avant, aEcrire('', ph.mot).blank, ph.apres)),
+        lignes.map((ph) => segment(ph.avant, aEcrire('', ph.mot, ...ph.aussi).blank, ph.apres)),
         {
+          ajout: `Mots à placer : ${listeMots(HOMOPHONES)}`,
           prompt: 'Lis ce petit texte. Écris le mot qui manque dans chaque phrase.',
           hint: 'Dans chaque phrase, un test de remplacement te donne la réponse.',
           etapes: [
@@ -376,8 +381,8 @@ function accordsDicteeDraft(rng: Rng, level: Level): QuestionDraft {
 // ───────────────────────── 3. Participe passé ou infinitif ─────────────────────────
 
 const ecriture = (p: PhraseVerbe) => (p.forme === 'inf' ? p.inf : p.part);
-const WHY_INF = 'On peut dire « vendre » ici : c’est l’infinitif, qui se termine par -er.';
-const WHY_PART = 'On peut dire « vendu » ici : c’est le participe passé, qui se termine par -é.';
+const WHY_INF = 'Ici on peut dire « vendre » : c’est l’infinitif, qui se termine par -er.';
+const WHY_PART = 'Ici « vendre » ne va pas : on peut dire « vendu », donc c’est le participe passé en -é.';
 const WHY_INVARIABLE = 'Ici, rien ne s’ajoute à -é : le sujet est masculin singulier, ou le complément suit le verbe.';
 const ETAPES_VERBE = (p: PhraseVerbe) => [
   'Remplace le verbe par « vendre » : la phrase reste-t-elle correcte ?',
@@ -389,7 +394,7 @@ const ETAPES_VERBE = (p: PhraseVerbe) => [
 function participeDraft(rng: Rng, level: Level): QuestionDraft {
   const p = rng.pick(PHRASES_VERBES);
   const autreForme = p.forme === 'inf' ? p.part : p.inf;
-  const whyAutre = p.forme === 'inf' ? WHY_PART : WHY_INF;
+  const whyAutre = p.forme === 'inf' ? WHY_INF : WHY_PART;
   switch (level) {
     case 1:
       return qcm(

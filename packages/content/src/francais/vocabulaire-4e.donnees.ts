@@ -262,7 +262,13 @@ export interface Locution {
   /** Phrase d'emploi où la locution est soulignée. */
   readonly phrase: string;
   /** Phrase dont le mot clé est à écrire (« … »), avec l'indice de sens, et le mot attendu. */
-  readonly trou: { readonly avant: string; readonly apres: string; readonly mot: string };
+  readonly trou: {
+    readonly avant: string;
+    readonly apres: string;
+    readonly mot: string;
+    /** Autres mots qui complètent aussi bien la phrase. */
+    readonly aussi?: readonly string[];
+  };
   readonly faitId: string;
 }
 
@@ -284,7 +290,7 @@ export const LOCUTIONS: readonly Locution[] = [
     sens: 'être triste, avoir le moral bas',
     litteral: 'avoir un insecte chez soi',
     phrase: 'Depuis le départ de son ami, mon voisin a le cafard.',
-    trou: { avant: 'Elle est triste ce soir : elle a le ', apres: '.', mot: 'cafard' },
+    trou: { avant: 'Elle est triste ce soir : elle a le ', apres: '.', mot: 'cafard', aussi: ['bourdon', 'blues'] },
     faitId: fait('v4-loc-cafard', 'academie-cafard', 'Accès de tristesse, de mélancolie. Avoir le cafard.'),
   },
   {
@@ -328,7 +334,7 @@ export const LOCUTIONS: readonly Locution[] = [
     sens: 'aider quelqu’un',
     litteral: 'frapper quelqu’un avec la main',
     phrase: 'Samedi, ma voisine m’a donné un coup de main pour déménager.',
-    trou: { avant: 'Pour t’aider à déménager, je te donne un coup de ', apres: '.', mot: 'main' },
+    trou: { avant: 'Pour t’aider à déménager, je te donne un coup de ', apres: '.', mot: 'main', aussi: ['pouce'] },
     faitId: fait(
       'v4-loc-main',
       'academie-coup',

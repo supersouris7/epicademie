@@ -204,8 +204,8 @@ function locutionsDraft(rng: Rng, level: Level): QuestionDraft {
       });
     }
     case 3: {
-      const l = rng.pick(LOCUTIONS.filter((x) => x.forme !== 'donner un coup de main'));
-      return saisie(motSeul(l.trou.mot), [], {
+      const l = rng.pick(LOCUTIONS);
+      return saisie(motSeul(l.trou.mot, ...(l.trou.aussi ?? [])), [], {
         prompt: `Écris le mot qui manque dans la locution : « ${l.trou.avant}… ${l.trou.apres} »`,
         hint: 'La locution est figée : pense à l’expression que tu as déjà entendue.',
         etapes: [
@@ -488,12 +488,12 @@ function intensiteDraft(rng: Rng, level: Level): QuestionDraft {
             [degre(s, 2), 'Ce mot est déjà écrit à la fin de la gradation.'],
           ],
           {
-            prompt: 'Écris le mot qui manque au milieu de cette gradation, du plus faible au plus fort.',
-            figure: texte([`${degre(s, 0)} → … → ${degre(s, 2)}`], 'La gradation'),
-            hint: 'Le mot du milieu est plus fort que le premier, et moins fort que le dernier.',
+            prompt: 'Écris le mot de force moyenne de cette liste (ni le plus faible, ni le plus fort).',
+            figure: texte([rng.shuffle(s.mots).join(' · ')], 'Les mots'),
+            hint: 'Le mot du milieu est plus fort que le plus doux, et moins fort que le plus extrême.',
             etapes: [
-              `Lis les deux mots donnés : ils parlent de ${s.theme}.`,
-              'Cherche un mot de même sujet, de force moyenne.',
+              `Lis les trois mots : ils parlent de ${s.theme}.`,
+              'Repère le plus doux et le plus extrême : le mot qui reste est celui du milieu.',
               `Vérifie : ${rappel(s)}`,
             ],
           },
