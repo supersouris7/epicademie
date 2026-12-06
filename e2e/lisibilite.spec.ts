@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { fmt, generate } from '../packages/content/src/index.ts';
 import type { BattleAnswerResult, BattleView } from '../packages/shared/src/index.ts';
 import { openAnswer } from './answer.ts';
-import { skipDialogue } from './dialogues.ts';
+import { revealBubbles, skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { expectSceneUnderHud, hiddenStatement, isPhonePortrait } from './hudChecks.ts';
 
@@ -283,13 +283,13 @@ test('combat : tir et riposte sous le HUD, énoncé jamais recouvert, boss entie
   }
   // Arrivée terminée (dernier mot affiché) : le boss tient tout entier dans la scène.
   const arrival = page.getByTestId('boss-arrival');
-  await expect(arrival.getByRole('status')).toHaveCount(3, { timeout: 15_000 });
+  await revealBubbles(page, arrival, 3);
   const stage = arrival.getByRole('img', { name: / contre / });
   await expect
     .poll(() =>
       stage.evaluate((frame) => {
         const box = frame.getBoundingClientRect();
-        return [...frame.querySelectorAll('img')].every((img) => {
+        return [...frame.querySelectorAll('img, [data-sprite]')].every((img) => {
           const r = img.getBoundingClientRect();
           return r.left >= box.left - 1 && r.right <= box.right + 1 && r.bottom <= window.innerHeight;
         });

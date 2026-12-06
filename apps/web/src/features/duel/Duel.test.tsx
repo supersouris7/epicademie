@@ -1,7 +1,7 @@
 import { act, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { chaptersOf, generate } from '@epicademie/content';
-import type { SkillProgress, SubjectId } from '@epicademie/shared';
+import type { HeroId, SkillProgress, SubjectId } from '@epicademie/shared';
 import {
   DUEL_CHAT_MESSAGES,
   DUEL_LOCKED_MESSAGE,
@@ -49,7 +49,7 @@ const game = (host: OnlinePlayer = tom): DuelOpenGame => ({
   mine: false,
 });
 const skillId = chaptersOf('maths', '5e')[0]?.skills[0]?.id ?? '';
-const fighter = (p: { id: string; name: string; hero: 'alex' | 'lina' }) => ({
+const fighter = (p: { id: string; name: string; hero: HeroId }) => ({
   id: p.id,
   name: p.name,
   hero: p.hero,

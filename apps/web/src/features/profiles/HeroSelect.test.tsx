@@ -27,15 +27,15 @@ describe('création du profil : choix du héros', () => {
     await createProfile(user, /C’est parti/);
     const dialog = await select();
     const radios = within(within(dialog).getByRole('radiogroup', { name: 'Ton héros' })).getAllByRole('radio');
-    expect(radios).toHaveLength(2);
+    expect(radios).toHaveLength(3); // Alex, Lina et Pixel
     expect(within(dialog).queryByRole('button', { name: 'Retour' })).not.toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Mon joueur' })).not.toBeInTheDocument();
 
     // Toucher sélectionne sans rien enregistrer ; le héros choisi fête ça, les autres attendent.
     await user.click(within(dialog).getByRole('radio', { name: /Lina/ }));
     expect(within(dialog).getByRole('radio', { name: /Lina/ })).toBeChecked();
-    expect(dialog.querySelector('[data-sprite="characters/lina/anim-victory"]')).not.toBeNull();
-    expect(dialog.querySelector('[data-sprite="characters/alex/anim-idle"]')).not.toBeNull();
+    expect(dialog.querySelector('[data-sprite="lina/victoire"]')).not.toBeNull();
+    expect(dialog.querySelector('[data-sprite="alex/attente"]')).not.toBeNull();
     expect(server.calls.some((c) => c.method === 'PATCH')).toBe(false);
 
     await user.click(within(dialog).getByRole('button', { name: 'Choisir' }));

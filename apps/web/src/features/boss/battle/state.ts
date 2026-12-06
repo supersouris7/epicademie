@@ -7,7 +7,7 @@ import {
   type ItemId,
   type Strike,
 } from '@epicademie/shared';
-import type { EnemyState } from '../../../shared/battle/BattleArena.tsx';
+import type { EnemyState, FinalBlow } from '../../../shared/battle/BattleArena.tsx';
 import type {
   BossLine,
   BossMoment,
@@ -77,6 +77,10 @@ export interface BattleScreen {
   readonly rageLines: RageLines;
   /** Défaite : « On recommence ? » avant le bilan. */
   readonly retry: boolean;
+  /** « En garde ! » : annonce à l'écran juste après le dialogue d'ouverture, quand le HUD est en place. */
+  readonly guard: boolean;
+  /** Coup final en cours (K.O. et ralenti) : porté par le héros (boss vaincu) ou subi (défaite). */
+  readonly finalBlow: FinalBlow;
   readonly heroState: AnimationState;
   readonly heroFace: HeroExpression;
   readonly enemyState: EnemyState;
@@ -112,6 +116,8 @@ export const initialBattleScreen: BattleScreen = {
   rage: null,
   rageLines: { debut: '', montee: '', rage: '' },
   retry: false,
+  guard: false,
+  finalBlow: null,
   // Entrée en scène : le héros arrive en courant.
   heroState: 'run',
   heroFace: 'determine',
@@ -142,10 +148,11 @@ export type BattleEvent =
   | { readonly type: 'bossLeft' }
   | { readonly type: 'mobEntered' }
   | { readonly type: 'introEnded' }
+  | { readonly type: 'guardEnded' }
   | { readonly type: 'sent' }
   | { readonly type: 'unsent' }
   | { readonly type: 'picked'; readonly point: { readonly x: number; readonly y: number } | null }
-  | { readonly type: 'shot'; readonly strike: Strike | null }
+  | { readonly type: 'shot'; readonly strike: Strike | null; readonly final: boolean }
   | { readonly type: 'shotLanded'; readonly next: BattleView }
   | { readonly type: 'missed'; readonly result: BattleAnswerResult; readonly given: Response; readonly why?: string }
   | { readonly type: 'sceneEnded' }
@@ -213,6 +220,7 @@ export function createBattleReducer(voices: BattleVoices) {
       picked: null,
       // La pose finale garde le dernier coup à l'écran.
       strike: next.status === 'won' ? s.strike : null,
+      finalBlow: next.status === 'fighting' ? null : s.finalBlow,
       mobFace: 'menace',
       scene: next.status !== 'fighting',
       battle: next,
@@ -275,7 +283,10 @@ export function createBattleReducer(voices: BattleVoices) {
       case 'mobEntered':
         return { ...s, introStage: 'mob', enemyState: 'idle' };
       case 'introEnded':
-        return { ...s, intro: false };
+        // « En garde ! » une seule fois, à la fin du dialogue (le bouclier appelle aussi cet événement).
+        return s.intro ? { ...s, intro: false, guard: true } : s;
+      case 'guardEnded':
+        return { ...s, guard: false };
       case 'sent':
         return { ...s, busy: true };
       case 'unsent':
@@ -285,7 +296,11 @@ export function createBattleReducer(voices: BattleVoices) {
       case 'shot': {
         const shout = voices.hero('shoot');
         const firing = { ...s, scene: true, heroState: 'shoot' as const, heroFace: shout.face };
-        return quip({ ...firing, shot: s.shot + 1, lastHit: 'shot', strike: e.strike }, 'hero', shout.text);
+        return quip(
+          { ...firing, shot: s.shot + 1, lastHit: 'shot', strike: e.strike, finalBlow: e.final ? 'enemy' : null },
+          'hero',
+          shout.text,
+        );
       }
       case 'shotLanded':
         return enemyHit(s, e.next);
@@ -293,6 +308,7 @@ export function createBattleReducer(voices: BattleVoices) {
         return {
           ...enemyRiposte({ ...s, scene: true }, e.result),
           strike: null,
+          finalBlow: e.result.battle.status === 'lost' ? ('hero' as const) : null,
           missed: { given: e.given, why: e.why, next: e.result.battle },
         };
       case 'sceneEnded':

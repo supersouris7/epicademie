@@ -1,7 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { COMBO_SHOWN_FROM, type Strike } from '@epicademie/shared';
-import { ARENA_HEIGHT } from './BattleArena.tsx';
-import { STAGE_MAX_RATIO } from './arena.ts';
 
 /**
  * Retours d'un coup, communs aux modes de jeu : critique doré des Défis (étoile et mot, jamais la couleur
@@ -42,16 +40,12 @@ export function ComboFlame({ combo, className = '' }: { readonly combo: number; 
 export function StrikeOverlay({ strike, delay }: { readonly strike: Strike; readonly delay: number }) {
   const reduce = useReducedMotion();
   return (
-    <div
-      role="status"
-      className="pointer-events-none absolute inset-y-0 left-1/2 w-full -translate-x-1/2"
-      style={{ maxWidth: `calc(${ARENA_HEIGHT} * ${STAGE_MAX_RATIO})` }}
-    >
+    <div role="status" className="pointer-events-none absolute inset-0 z-20">
       <div className="absolute top-[6%] left-[4%]">
         <ComboFlame combo={strike.combo} className="text-xl sm:text-3xl" />
       </div>
       <motion.div
-        className="absolute top-[6%] right-[4%] flex flex-col items-end gap-1"
+        className="absolute top-[10%] right-[6%] flex flex-col items-end gap-1"
         initial={reduce ? false : { opacity: 0, y: 24, scale: 0.5 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ delay: reduce ? 0 : delay, type: 'spring', stiffness: 260, damping: 14 }}

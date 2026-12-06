@@ -7,7 +7,7 @@ import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { CHARACTERS } from '../../design/assets.ts';
 
 /** Hauteur des héros : la plus grande qui les garde entiers, côte à côte, sur tous les écrans. */
-const HERO_HEIGHT = 'min(48dvh, calc(55vw - 3.8rem), 26rem)';
+const HERO_HEIGHT = 'min(44dvh, calc(46vw - 1rem), 22rem)';
 
 interface HeroSelectProps {
   readonly profile: Profile;
@@ -45,7 +45,7 @@ export function HeroSelect({ profile, onDone, onBack }: HeroSelectProps) {
         <h1 id="choix-heros" className="font-display text-toon text-3xl tracking-wide sm:text-5xl">
           Choisis ton héros
         </h1>
-        <div role="radiogroup" aria-label="Ton héros" className="grid w-full grid-cols-2 items-stretch gap-3 sm:gap-6">
+        <div role="radiogroup" aria-label="Ton héros" className="grid w-full grid-cols-3 items-stretch gap-2 sm:gap-6">
           {AVAILABLE_HEROES.map((hero, i) => (
             <CharacterCard
               key={hero}

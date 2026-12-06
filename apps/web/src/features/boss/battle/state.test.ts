@@ -113,16 +113,41 @@ describe('entrée en scène', () => {
   });
 });
 
+describe('« En garde ! » et coup final', () => {
+  it('« En garde ! » suit la fin du dialogue, une seule fois (le bouclier rappelle introEnded)', () => {
+    const s = reducer(initialBattleScreen, { type: 'introEnded' });
+    expect(s).toMatchObject({ intro: false, guard: true });
+    expect(reducer(s, { type: 'guardEnded' }).guard).toBe(false);
+    const later = reducer(reducer(s, { type: 'guardEnded' }), { type: 'introEnded' });
+    expect(later.guard).toBe(false);
+  });
+
+  it('le dernier tir du boss est un coup final (K.O.), les autres non', () => {
+    expect(reducer(fighting(), { type: 'shot', strike: null, final: true }).finalBlow).toBe('enemy');
+    expect(reducer(fighting(), { type: 'shot', strike: null, final: false }).finalBlow).toBeNull();
+  });
+
+  it('la dernière riposte (défaite) est un coup final subi par le héros ; il s’efface si le combat continue', () => {
+    const lost = reducer(fighting(), {
+      type: 'missed',
+      result: result(view({ status: 'lost', hearts: 0 })),
+      given: { kind: 'text', text: 'x' },
+    });
+    expect(lost.finalBlow).toBe('hero');
+    expect(reducer(lost, { type: 'advanced', next: view() }).finalBlow).toBeNull();
+  });
+});
+
 describe('bonne réponse', () => {
   it('le héros tire : scène en grand, réplique, tir compté', () => {
-    const s = reducer(fighting(), { type: 'shot', strike: null });
+    const s = reducer(fighting(), { type: 'shot', strike: null, final: false });
     expect(s).toMatchObject({ scene: true, heroState: 'shoot', heroFace: 'joie', shot: 1, lastHit: 'shot' });
     expect(s.heroQuip).toEqual({ text: 'héros:shoot', nonce: 1 });
   });
 
   it('dégâts du coup : gardés pendant le tir, effacés ensuite, gardés sur la pose de victoire', () => {
     const strike = { damage: 20, critical: true, combo: 3 };
-    const s = reducer(fighting(), { type: 'shot', strike });
+    const s = reducer(fighting(), { type: 'shot', strike, final: false });
     expect(s.strike).toBe(strike);
     expect(reducer(s, { type: 'advanced', next: view({ mobsDefeated: 1 }) }).strike).toBeNull();
     expect(
@@ -148,9 +173,9 @@ describe('bonne réponse', () => {
   it('les répliques ont chacune leur identifiant d’animation', () => {
     const s = run(
       [
-        { type: 'shot', strike: null },
+        { type: 'shot', strike: null, final: false },
         { type: 'shotLanded', next: view() },
-        { type: 'shot', strike: null },
+        { type: 'shot', strike: null, final: false },
       ],
       fighting(),
     );

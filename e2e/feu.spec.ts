@@ -3,7 +3,7 @@ import { generate } from '../packages/content/src/index.ts';
 import type { BattleView } from '../packages/shared/src/index.ts';
 import { openAnswer } from './answer.ts';
 import { answerBattle } from './battle.ts';
-import { skipDialogue } from './dialogues.ts';
+import { revealBubbles, skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { capture, expectBarFire, expectSmoothFire } from './fireChecks.ts';
 import { skipEmperor } from './heroSelect.ts';
@@ -162,7 +162,7 @@ test('Mode Histoire : la vie du boss prend feu au 3e coup d’affilée', async (
   await page.getByRole('button', { name: 'Continuer' }).click();
   view = await answerBattle(page, view, true);
   const arrival = page.getByTestId('boss-arrival');
-  await expect(arrival.getByRole('status')).toHaveCount(3, { timeout: 8000 });
+  await revealBubbles(page, arrival, 3);
   await arrival.getByRole('button', { name: 'Passer' }).click();
   const question = () => expect(page.locator(`main[data-turn="${view.turn}"]`)).toBeVisible({ timeout: 8000 });
   await question();

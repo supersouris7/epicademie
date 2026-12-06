@@ -27,11 +27,12 @@ test('héros : choisi à la création du profil, changé dans « Modifier », ab
   const select = page.getByRole('dialog', { name: 'Choisis ton héros' });
   const lina = select.getByRole('radio', { name: /Lina/ });
   const alex = select.getByRole('radio', { name: /Alex/ });
+  const pixel = select.getByRole('radio', { name: /Pixel/ });
   await expect(lina).toBeChecked();
   // Côte à côte, entiers à l’écran, et faciles à toucher.
   const view = page.viewportSize()!;
   const boxes = [];
-  for (const hero of [alex, lina]) {
+  for (const hero of [alex, lina, pixel]) {
     await expect(hero.locator('[data-sprite]')).toBeInViewport({ ratio: 1 });
     const card = (await hero.boundingBox())!;
     const sprite = (await hero.locator('[data-sprite]').boundingBox())!;
@@ -41,7 +42,8 @@ test('héros : choisi à la création du profil, changé dans « Modifier », ab
     boxes.push(card);
   }
   expect(boxes[0]!.x + boxes[0]!.width).toBeLessThanOrEqual(boxes[1]!.x);
-  expect(boxes[1]!.x + boxes[1]!.width).toBeLessThanOrEqual(view.width);
+  expect(boxes[1]!.x + boxes[1]!.width).toBeLessThanOrEqual(boxes[2]!.x);
+  expect(boxes[2]!.x + boxes[2]!.width).toBeLessThanOrEqual(view.width);
   await alex.click();
   await expect(alex).toBeChecked();
   await shot('1-creation-heros');

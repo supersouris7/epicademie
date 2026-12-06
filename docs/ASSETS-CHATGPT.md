@@ -1,7 +1,7 @@
 <!-- Fichier généré par apps/web/scripts/assets/plan.ts à partir de apps/web/src/design/assets.ts — ne pas modifier à la main. -->
 # Épicadémie — génération des images avec ChatGPT
 
-302 images finales, produites en 155 demandes.
+282 images finales, produites en 135 demandes.
 
 Chaque lot existe aussi en **fichier séparé et autonome** (message de départ inclus) dans `docs/chatgpt/` :
 c'est ce fichier qu'il faut utiliser dans ChatGPT, un lot par conversation. Ce document-ci regroupe tout pour référence.
@@ -18,7 +18,7 @@ c'est ce fichier qu'il faut utiliser dans ChatGPT, un lot par conversation. Ce d
 | 3 | Pictogrammes blancs (boutons) | 27 | 15–17 | `docs/chatgpt/lot-03-pictogrammes-blancs-boutons.md` |
 | 4 | Icônes en couleur | 85 | 18–28 | `docs/chatgpt/lot-04-icones-en-couleur.md` |
 | 5 | Questy, la mascotte | 38 | 29–48 | `docs/chatgpt/lot-05-questy-la-mascotte.md` |
-| 6 | Kit combat | 125 | 49–155 | `docs/chatgpt/lot-06-kit-combat.md` |
+| 6 | Kit combat | 105 | 49–135 | `docs/chatgpt/lot-06-kit-combat.md` |
 
 ## Modèle à utiliser
 
@@ -1608,187 +1608,7 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 135. Arène de la jungle-portrait
-Enregistrer sous `assets-src/originals/environments/arenas/jungle-portrait.png` · 1024×1536 → final 1080×1200 · plein cadre (pas de fond magenta)
-
-```text
-Image 1024×1536. Temple en ruine, cascades, pont de corde et portail de cristal violet.
-Cadrage : cadrage 9:10 (smartphone, fenêtre étroite) : image pleine hauteur, rognée sur les côtés.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 136. Arène de la jungle
-Enregistrer sous `assets-src/originals/environments/arenas/jungle.png` · 1536×1024 → final 1600×900 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Temple en ruine, cascades, pont de corde et portail de cristal violet.
-Cadrage : décor 16:9 fourni par le client, sol dégagé au centre ; image entière.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 137. Arène de la jungle-large
-Enregistrer sous `assets-src/originals/environments/arenas/jungle-large.png` · 1536×1024 → final 1920×738 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Temple en ruine, cascades, pont de corde et portail de cristal violet.
-Cadrage : cadrage 2,6:1 (tablette, ordinateur) : bande centrée sur l’horizon et le sol.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 138. Arène de la jungle-pano
-Enregistrer sous `assets-src/originals/environments/arenas/jungle-pano.png` · 1536×1024 → final 2640×600 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Temple en ruine, cascades, pont de corde et portail de cristal violet.
-Cadrage : panorama 4,4:1 (écran large) : cadrage 2,6:1 prolongé de chaque côté par miroir, flou progressif et assombrissement.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 139. Arène de la station spatiale-portrait
-Enregistrer sous `assets-src/originals/environments/arenas/espace-portrait.png` · 1024×1536 → final 1080×1200 · plein cadre (pas de fond magenta)
-
-```text
-Image 1024×1536. Pont d’une station spatiale, planète et vaisseaux dans le ciel étoilé.
-Cadrage : cadrage 9:10 (smartphone, fenêtre étroite) : image pleine hauteur, rognée sur les côtés.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 140. Arène de la station spatiale
-Enregistrer sous `assets-src/originals/environments/arenas/espace.png` · 1536×1024 → final 1600×900 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Pont d’une station spatiale, planète et vaisseaux dans le ciel étoilé.
-Cadrage : décor 16:9 fourni par le client, sol dégagé au centre ; image entière.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 141. Arène de la station spatiale-large
-Enregistrer sous `assets-src/originals/environments/arenas/espace-large.png` · 1536×1024 → final 1920×738 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Pont d’une station spatiale, planète et vaisseaux dans le ciel étoilé.
-Cadrage : cadrage 2,6:1 (tablette, ordinateur) : bande centrée sur l’horizon et le sol.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 142. Arène de la station spatiale-pano
-Enregistrer sous `assets-src/originals/environments/arenas/espace-pano.png` · 1536×1024 → final 2640×600 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Pont d’une station spatiale, planète et vaisseaux dans le ciel étoilé.
-Cadrage : panorama 4,4:1 (écran large) : cadrage 2,6:1 prolongé de chaque côté par miroir, flou progressif et assombrissement.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 143. Arène du volcan-portrait
-Enregistrer sous `assets-src/originals/environments/arenas/volcan-portrait.png` · 1024×1536 → final 1080×1200 · plein cadre (pas de fond magenta)
-
-```text
-Image 1024×1536. Plateforme de pierre fissurée de lave, volcan en éruption.
-Cadrage : cadrage 9:10 (smartphone, fenêtre étroite) : image pleine hauteur, rognée sur les côtés.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 144. Arène du volcan
-Enregistrer sous `assets-src/originals/environments/arenas/volcan.png` · 1536×1024 → final 1600×900 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Plateforme de pierre fissurée de lave, volcan en éruption.
-Cadrage : décor 16:9 fourni par le client, sol dégagé au centre ; image entière.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 145. Arène du volcan-large
-Enregistrer sous `assets-src/originals/environments/arenas/volcan-large.png` · 1536×1024 → final 1920×738 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Plateforme de pierre fissurée de lave, volcan en éruption.
-Cadrage : cadrage 2,6:1 (tablette, ordinateur) : bande centrée sur l’horizon et le sol.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 146. Arène du volcan-pano
-Enregistrer sous `assets-src/originals/environments/arenas/volcan-pano.png` · 1536×1024 → final 2640×600 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Plateforme de pierre fissurée de lave, volcan en éruption.
-Cadrage : panorama 4,4:1 (écran large) : cadrage 2,6:1 prolongé de chaque côté par miroir, flou progressif et assombrissement.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 147. Arène des glaces-portrait
-Enregistrer sous `assets-src/originals/environments/arenas/glace-portrait.png` · 1024×1536 → final 1080×1200 · plein cadre (pas de fond magenta)
-
-```text
-Image 1024×1536. Lac gelé cerné de cristaux, ruines de glace sous les aurores boréales.
-Cadrage : cadrage 9:10 (smartphone, fenêtre étroite) : image pleine hauteur, rognée sur les côtés.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 148. Arène des glaces
-Enregistrer sous `assets-src/originals/environments/arenas/glace.png` · 1536×1024 → final 1600×900 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Lac gelé cerné de cristaux, ruines de glace sous les aurores boréales.
-Cadrage : décor 16:9 fourni par le client, sol dégagé au centre ; image entière.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 149. Arène des glaces-large
-Enregistrer sous `assets-src/originals/environments/arenas/glace-large.png` · 1536×1024 → final 1920×738 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Lac gelé cerné de cristaux, ruines de glace sous les aurores boréales.
-Cadrage : cadrage 2,6:1 (tablette, ordinateur) : bande centrée sur l’horizon et le sol.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 150. Arène des glaces-pano
-Enregistrer sous `assets-src/originals/environments/arenas/glace-pano.png` · 1536×1024 → final 2640×600 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Lac gelé cerné de cristaux, ruines de glace sous les aurores boréales.
-Cadrage : panorama 4,4:1 (écran large) : cadrage 2,6:1 prolongé de chaque côté par miroir, flou progressif et assombrissement.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 151. Arène de l’académie-portrait
-Enregistrer sous `assets-src/originals/environments/arenas/academie-portrait.png` · 1024×1536 → final 1080×1200 · plein cadre (pas de fond magenta)
-
-```text
-Image 1024×1536. Parvis de l’académie, bâtiments, banderoles et collines.
-Cadrage : cadrage 9:10 (smartphone, fenêtre étroite) : image pleine hauteur, rognée sur les côtés.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 152. Arène de l’académie
-Enregistrer sous `assets-src/originals/environments/arenas/academie.png` · 1536×1024 → final 1600×900 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Parvis de l’académie, bâtiments, banderoles et collines.
-Cadrage : décor 16:9 fourni par le client, sol dégagé au centre ; image entière.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 153. Arène de l’académie-large
-Enregistrer sous `assets-src/originals/environments/arenas/academie-large.png` · 1536×1024 → final 1920×738 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Parvis de l’académie, bâtiments, banderoles et collines.
-Cadrage : cadrage 2,6:1 (tablette, ordinateur) : bande centrée sur l’horizon et le sol.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 154. Arène de l’académie-pano
-Enregistrer sous `assets-src/originals/environments/arenas/academie-pano.png` · 1536×1024 → final 2640×600 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Parvis de l’académie, bâtiments, banderoles et collines.
-Cadrage : panorama 4,4:1 (écran large) : cadrage 2,6:1 prolongé de chaque côté par miroir, flou progressif et assombrissement.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 155. Illustration principale
+#### 135. Illustration principale
 Enregistrer sous `assets-src/originals/branding/key-art.png` · 1536×1024 → final 1536×1024 · plein cadre (pas de fond magenta)
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 

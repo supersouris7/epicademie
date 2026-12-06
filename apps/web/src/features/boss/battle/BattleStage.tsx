@@ -16,7 +16,6 @@ export interface StageProps {
   readonly screen: BattleScreen;
   readonly hero: HeroId;
   readonly boss: BossIdentity;
-  readonly arena: string;
 }
 
 /** HUD de combat : portraits, barres de vie, VS et manches. */
@@ -52,12 +51,12 @@ export function BattleHud({ screen: s, hero, boss }: StageProps) {
  * réponse, le temps de l'animation : jamais par-dessus le HUD, aucune saisie possible. Les
  * répliques ne s'affichent qu'ici : elles ne recouvrent jamais un énoncé.
  */
-export function ActionScene({ screen: s, hero, boss, arena }: StageProps) {
+export function ActionScene({ screen: s, hero, boss }: StageProps) {
   return (
     <div data-testid="battle-scene" className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden pb-2">
       <QuipRow hero={s.heroQuip} enemy={s.enemyQuip} />
-      <div className="flex min-h-0 flex-1 flex-col justify-center">
-        <div className="relative shrink-0">
+      <div className="relative min-h-0 flex-1">
+        <div className="absolute inset-0">
           <BattleArena
             hero={hero}
             heroState={s.heroState}
@@ -67,9 +66,9 @@ export function ActionScene({ screen: s, hero, boss, arena }: StageProps) {
             shot={s.lastHit === 'shot' ? s.shot : 0}
             riposte={s.lastHit === 'riposte' ? s.riposte : 0}
             shield={s.battle?.shield ?? false}
-            arena={arena}
-            sky={boss.sky}
             entrance={false}
+            hitSeconds={HIT_MS / 1000}
+            finalBlow={s.finalBlow}
           />
           {s.strike && <StrikeOverlay key={s.shot} strike={s.strike} delay={HIT_MS / 1000} />}
         </div>

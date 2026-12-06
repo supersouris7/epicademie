@@ -2,6 +2,8 @@ import { motion, useReducedMotion } from 'motion/react';
 import type { HeroId } from '@epicademie/shared';
 import { assetSrc, HERO_ANIMS, type AnimationState } from '../../../design/assets.ts';
 import { CHARACTER_MOTION } from '../../../design/motion.ts';
+import { hasCombatSprites, type CombatAnim } from '../../../design/combat-sprites.ts';
+import { CombatSprite } from './CombatSprite.tsx';
 import { Sprite } from './Sprite.tsx';
 
 interface CharacterSpriteProps {
@@ -13,6 +15,17 @@ interface CharacterSpriteProps {
   readonly flip?: boolean;
 }
 
+/** Animation de combat de chaque état (bandes alignées : voir `assets:combat`). */
+const COMBAT_ANIM: Record<AnimationState, { anim: CombatAnim; once: boolean; fps: number }> = {
+  idle: { anim: 'attente', once: false, fps: 8 },
+  victory: { anim: 'victoire', once: false, fps: 10 },
+  run: { anim: 'course', once: false, fps: 12 },
+  shoot: { anim: 'attaque', once: true, fps: 14 },
+  shield: { anim: 'bouclier', once: true, fps: 10 },
+  hurt: { anim: 'touche', once: true, fps: 8 },
+  defeat: { anim: 'ko', once: true, fps: 6 },
+};
+
 const isAnim = (s: AnimationState): s is (typeof HERO_ANIMS)[number] => (HERO_ANIMS as readonly string[]).includes(s);
 
 /**
@@ -22,6 +35,22 @@ const isAnim = (s: AnimationState): s is (typeof HERO_ANIMS)[number] => (HERO_AN
  */
 export function CharacterSprite({ hero, state, height = 240, flip = false }: CharacterSpriteProps) {
   const reduce = useReducedMotion();
+  // Personnage de combat (bandes alignées) : toutes les poses sont des animations dessinées.
+  if (hasCombatSprites(hero)) {
+    const c = COMBAT_ANIM[state];
+    return (
+      <div className="flex items-end justify-center" style={{ height }}>
+        <CombatSprite
+          actor={hero}
+          anim={c.anim}
+          once={c.once}
+          fps={c.fps}
+          stand={typeof height === 'number' ? `${height}px` : height}
+          flip={flip}
+        />
+      </div>
+    );
+  }
   if (isAnim(state)) {
     return (
       <div className="flex items-end justify-center" style={{ height }}>

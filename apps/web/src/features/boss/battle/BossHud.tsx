@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'motion/react';
 import type { Question } from '@epicademie/content';
 import type { ItemId } from '@epicademie/shared';
 import type { HintControl } from '../../../shared/question/HintAid.tsx';
@@ -7,8 +8,9 @@ import { BattleHud, type StageProps } from './BattleStage.tsx';
 import { ItemBar } from './ItemBar.tsx';
 
 /**
- * HUD d'un combat : barre de combat, objets équipés, signalement et Pause. Pendant la mise en scène
- * (dialogues avant combat), il est vide : ni Pause ni objets (personnages en grand).
+ * HUD d'un combat : barre de combat, objets équipés, signalement et Pause. Pendant les dialogues (avant le combat,
+ * arrivée du boss) il est caché, mais sa place est réservée (les personnages ne bougent pas quand il arrive) ;
+ * à la fin du dialogue il glisse depuis le haut jusqu'à sa place.
  */
 export function BossHud({
   stage,
@@ -26,21 +28,30 @@ export function BossHud({
   readonly onUseItem: (item: ItemId) => void;
 }) {
   const s = stage.screen;
-  const staging = s.intro || s.arrival;
+  const reduce = useReducedMotion();
+  const hidden = s.arrival || (s.intro && s.introStage === 'boss');
   const asked = !s.scene && !s.rage && question;
-  // Dialogues avant combat : aucun HUD (il serait vide), la scène monte tout en haut.
-  if (staging) return null;
   return (
-    <GameHud
-      onPause={onPause}
-      equipment={
-        s.battle && (
-          <ItemBar battle={s.battle} disabled={s.busy || s.missed !== null || !asked} hint={hint} onUse={onUseItem} />
-        )
-      }
-      report={asked && <ReportButton question={asked} />}
+    <motion.div
+      data-hud-slot
+      aria-hidden={hidden || undefined}
+      inert={hidden || undefined}
+      initial={false}
+      animate={hidden ? { y: -140, opacity: 0 } : { y: 0, opacity: 1 }}
+      transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 220, damping: 20 }}
+      className="shrink-0"
     >
-      <BattleHud {...stage} />
-    </GameHud>
+      <GameHud
+        onPause={onPause}
+        equipment={
+          s.battle && (
+            <ItemBar battle={s.battle} disabled={s.busy || s.missed !== null || !asked} hint={hint} onUse={onUseItem} />
+          )
+        }
+        report={asked && <ReportButton question={asked} />}
+      >
+        <BattleHud {...stage} />
+      </GameHud>
+    </motion.div>
   );
 }

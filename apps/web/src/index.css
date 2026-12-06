@@ -298,6 +298,11 @@ html[data-typing] {
   box-shadow: var(--bevel), var(--drop-md);
 }
 
+/* Arrêt sur image à l'impact (BattleArena) : les personnages se figent un instant. */
+[data-frozen='true'] [data-sprite] {
+  animation-play-state: paused !important;
+}
+
 /* Bandes d'animation (Sprite.tsx) : la bande glisse d'une image à l'autre, sans interpolation. */
 @keyframes af-sprite {
   from {
