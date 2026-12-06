@@ -1,6 +1,6 @@
 import { choice } from '../build.ts';
 import type { Rng } from '../rng.ts';
-import type { ClozeBlank, Level, QuestionDraft, Rich, Skill } from '../types.ts';
+import type { ClozeBlank, Level, QuestionDraft, Rich, Sens, Skill } from '../types.ts';
 import {
   COMPOSES,
   FAIT_FAMILLE_6,
@@ -72,7 +72,13 @@ interface Qcm {
 
 function qcm(rng: Rng, q: Qcm): QuestionDraft {
   const { answer, traps } = choice(rng, q.bon, fausses(q.bon, q.pieges));
-  return { prompt: q.prompt, answer, traps, hint: q.hint, steps: [...q.steps, `La réponse est **${q.bon}**`] };
+  return {
+    prompt: q.prompt,
+    answer,
+    traps,
+    hint: q.hint,
+    steps: [...q.steps, `Conclus : la réponse est **${q.bon}**${q.bon.endsWith('!') ? '' : '.'}`],
+  };
 }
 
 function saisie(
@@ -87,7 +93,7 @@ function saisie(
     answer: { kind: 'text', accepted: [...accepted] },
     traps: textTraps(accepted, pieges),
     hint,
-    steps: [...steps, `La réponse est **${at(accepted, 0)}**.`],
+    steps: [...steps, `Conclus : la réponse est **${at(accepted, 0)}**.`],
   };
 }
 
@@ -124,9 +130,9 @@ const NOM_PERSONNE: Record<PersonneImp, string> = {
 
 // ───────────────────────── 1. Impératif présent ─────────────────────────
 
-const DEF_IMP =
-  'L’impératif sert à donner un ordre ou un conseil. Il n’a pas de sujet écrit et seulement trois personnes : tu, nous, vous.';
-const regleS = 'Au singulier, les verbes en -er s’écrivent sans -s : « chante ! ».';
+const DEF_IMP = 'Rappelle-toi : l’impératif donne un ordre ou un conseil, sans sujet écrit.';
+const regleS = 'Écris sans « s » les verbes en -er au singulier : « chante ! ».';
+const reperePersonne = (p: PersonneImp) => `Repère la personne : c’est la ${NOM_PERSONNE[p]}.`;
 
 /** Compléments des ordres à la forme négative (« Ne … pas … »). */
 const NEGATIFS: readonly (readonly [VerbeOrdre, string])[] = [
@@ -223,7 +229,7 @@ function imperatifDraft(rng: Rng, level: Level): QuestionDraft {
           [`${capitale(p)} ${conjugue('futur', v, p)} ${fin} !`, 'Le sujet est écrit et le verbe est au futur.'],
         ],
         hint: 'À l’impératif, il manque quelque chose devant le verbe.',
-        steps: [DEF_IMP, `Dans « ${bon} », aucun sujet n’est écrit devant « ${imperatif(v, p)} ».`],
+        steps: [DEF_IMP, `Regarde le verbe « ${imperatif(v, p)} » : aucun sujet n’est écrit devant lui.`],
       });
     }
     case 2: {
@@ -252,7 +258,11 @@ function imperatifDraft(rng: Rng, level: Level): QuestionDraft {
           .filter(([f]) => f !== bon)
           .slice(0, 3),
         hint: 'Cherche qui reçoit l’ordre : cela fixe la personne.',
-        steps: [DEF_IMP, `Ici, c’est la ${NOM_PERSONNE[p]}.`],
+        steps: [
+          DEF_IMP,
+          reperePersonne(p),
+          'Élimine l’infinitif, l’imparfait et le futur : ils ne donnent pas un ordre.',
+        ],
       });
     }
     case 3: {
@@ -262,13 +272,13 @@ function imperatifDraft(rng: Rng, level: Level): QuestionDraft {
         `Écris « ${v} » à l’impératif présent (${SITUATIONS[p]}) : « ___ ${ORDRES[v]} ! »`,
         imperatifs(v, p),
         piegesImperatif(v, p),
-        'Dis d’abord la phrase au présent avec son sujet, retire le sujet, puis vérifie la dernière lettre.',
+        'Dis la phrase au présent, retire le sujet, puis vérifie la dernière lettre.',
         [
           DEF_IMP,
-          `C’est la ${NOM_PERSONNE[p]}.`,
+          reperePersonne(p),
           p === 'tu' && REG_ER.includes(v)
             ? regleS
-            : `Pour ce verbe, l’impératif s’écrit comme au présent, sans le sujet : « ${p} ${forme(v, p)} » au présent.`,
+            : `Écris le verbe comme au présent avec « ${p} », puis retire le sujet.`,
         ],
       );
     }
@@ -282,7 +292,7 @@ function imperatifDraft(rng: Rng, level: Level): QuestionDraft {
           imperatifs(v, p),
           piegesImperatif(v, p),
           'Ce verbe est à connaître par cœur : pense à la forme employée pour donner un ordre.',
-          [DEF_IMP, `« ${v} » est un verbe à mémoriser à l’impératif.`],
+          [DEF_IMP, `Retiens que « ${v} » est un verbe à mémoriser à l’impératif.`, reperePersonne(p)],
         );
       }
       if (variante === 'negatif') {
@@ -295,7 +305,11 @@ function imperatifDraft(rng: Rng, level: Level): QuestionDraft {
           imperatifs(v, p),
           piegesImperatif(v, p),
           'La forme du verbe ne change pas quand l’ordre est négatif.',
-          [DEF_IMP, 'Un ordre négatif s’appelle une défense : « ne » et « pas » entourent le verbe.'],
+          [
+            DEF_IMP,
+            'Repère la défense : c’est un ordre négatif, avec « ne » et « pas » autour du verbe.',
+            'Écris le verbe comme pour un ordre positif : sa forme ne change pas.',
+          ],
         );
       }
       if (variante === 'en') {
@@ -318,7 +332,8 @@ function imperatifDraft(rng: Rng, level: Level): QuestionDraft {
           'Écoute ce qui suit le verbe : un son doit relier les deux mots.',
           [
             DEF_IMP,
-            'Devant « en », les verbes en -er prennent un « s » : « donnes-en ». Les verbes comme « finir » en ont déjà un.',
+            'Observe le mot « en » après le verbe : un verbe en -er prend alors un « s », comme « donnes-en ».',
+            'Vérifie le verbe : « finir » a déjà un « s » à l’impératif, comme dans « finis ».',
           ],
         );
       }
@@ -332,7 +347,11 @@ function imperatifDraft(rng: Rng, level: Level): QuestionDraft {
             ['allez', 'Cette forme s’adresse à plusieurs personnes (vous).'],
           ],
           'Pense à l’expression employée pour encourager un ami à se lancer.',
-          [DEF_IMP, 'On écrit « va ! » mais « vas-y ! ».'],
+          [
+            DEF_IMP,
+            'Observe le mot « y » après le verbe : « aller » prend alors un « s ».',
+            'Retiens la paire : « va ! » mais « vas-y ! ».',
+          ],
         );
       }
       return saisie(
@@ -345,7 +364,11 @@ function imperatifDraft(rng: Rng, level: Level): QuestionDraft {
           ['vouloir', 'C’est l’infinitif : le verbe n’est pas conjugué.'],
         ],
         'C’est la forme de politesse que l’on lit sur les affiches.',
-        [DEF_IMP, '« Vouloir » a des formes particulières à l’impératif.'],
+        [
+          DEF_IMP,
+          'Observe la formule : elle s’adresse à plusieurs personnes (vous).',
+          'Retiens : « vouloir » a des formes particulières à l’impératif.',
+        ],
       );
     }
     default: {
@@ -373,8 +396,8 @@ function imperatifDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'Supprime le sujet, puis vérifie la terminaison de chaque verbe.',
         steps: [
           DEF_IMP,
-          p === 'tu' ? regleS : `La personne reste « ${p} » : on garde la terminaison, sans le sujet.`,
-          `Réponses : ${choisies.map((a) => `**${imperatif(a.v, p)}**`).join(', ')}.`,
+          p === 'tu' ? regleS : `Garde la personne « ${p} » : la terminaison reste la même, sans le sujet.`,
+          `Conclus : les réponses sont ${choisies.map((a) => `**${imperatif(a.v, p)}**`).join(', ')}.`,
         ],
       };
     }
@@ -383,8 +406,8 @@ function imperatifDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 2. Conditionnel présent ─────────────────────────
 
-const DEF_COND =
-  'Le conditionnel présent est un temps de l’indicatif. On y entend le « r » du futur, puis les terminaisons de l’imparfait : -ais, -ais, -ait, -ions, -iez, -aient.';
+const DEF_COND = 'Rappelle-toi : le conditionnel présent a le « r » du futur, puis la fin de l’imparfait.';
+const FINS_COND = 'Retiens les fins : -ais, -ais, -ait, -ions, -iez, -aient.';
 
 /** Écriture fautive formée sur l’infinitif entier (« venirais », « avoirais »). */
 const surInfinitif = (v: VerbeTemps, p: Personne): string =>
@@ -446,7 +469,7 @@ function conditionnelDraft(rng: Rng, level: Level): QuestionDraft {
           [ecrire(conjugue('imparfait', v, p)), 'C’est l’imparfait : il n’y a pas le « r » du futur.'],
         ],
         hint: 'Cherche la forme qui cumule deux marques.',
-        steps: [DEF_COND],
+        steps: [DEF_COND, FINS_COND, 'Cherche ces deux marques dans les trois formes : une seule les réunit.'],
       });
     }
     case 2: {
@@ -469,7 +492,11 @@ function conditionnelDraft(rng: Rng, level: Level): QuestionDraft {
         prompt: `Associe chaque forme du verbe « ${v} » (${liste(items.map((x) => x.texte))}) à son temps.`,
         answer: { kind: 'match', left: items.map((x) => x.texte), right, pairs },
         hint: 'Cherche d’abord le « r » devant la fin du verbe, puis « ai » ou « i ».',
-        steps: [DEF_COND, `Réponses : ${items.map((x) => `**${x.texte}** : ${x.t}`).join(' ; ')}.`],
+        steps: [
+          DEF_COND,
+          'Cherche le « r » devant la fin du verbe, puis « ai » ou « i ».',
+          `Conclus : ${items.map((x) => `**${x.texte}** : ${x.t}`).join(' ; ')}.`,
+        ],
       };
     }
     case 3:
@@ -483,7 +510,11 @@ function conditionnelDraft(rng: Rng, level: Level): QuestionDraft {
         level === 3
           ? 'Pars du futur, puis remplace la fin par celle de l’imparfait.'
           : 'Rappelle-toi le futur de ce verbe : le radical est le même.',
-        [DEF_COND, `Au futur : « ${PRONOMS[p]} ${conjugue('futur', v, p)} ».`],
+        [
+          DEF_COND,
+          `Écris d’abord le futur : « ${PRONOMS[p]} ${conjugue('futur', v, p)} ».`,
+          'Remplace ensuite la fin par celle de l’imparfait.',
+        ],
       );
     }
     default: {
@@ -513,8 +544,8 @@ function conditionnelDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'La première forme n’a pas de « r » de temps ; la seconde en a un, suivi de « ai » ou « i ».',
         steps: [
           DEF_COND,
-          'Avec « si » + imparfait, la conséquence imaginée se met au conditionnel : « Si je le pouvais, je viendrais. »',
-          `Réponses : ${paire.map((h) => `**${conjugue('imparfait', h.va, h.pa)}**, **${conditionnel(h.vb, h.pb)}**`).join(' ; ')}.`,
+          'Observe la structure : après « si » + imparfait, la conséquence se met au conditionnel.',
+          `Conclus : ${paire.map((h) => `**${conjugue('imparfait', h.va, h.pa)}**, **${conditionnel(h.vb, h.pb)}**`).join(' ; ')}.`,
         ],
       };
     }
@@ -582,10 +613,9 @@ export function decoupe(t: TempsM, v: VerbeOrdre, p: Personne): Marques {
 const ecrireM = (d: Marques): string => [`${d.debut}-`, ...d.temps.map((m) => `${m}-`), d.personne].join('');
 const variantes = (m: string) => [m, `-${m}-`, `-${m}`, `${m}-`];
 
-const DEF_MARQUES =
-  'La terminaison cache des marques : la marque de temps (-ai- ou -i- à l’imparfait, -r- au futur), puis la marque de personne.';
+const DEF_MARQUES = 'Rappelle-toi : la terminaison cache deux marques, la marque de temps puis la marque de personne.';
 const DEF_MARQUES_COND =
-  'Au conditionnel présent, on trouve -r- puis -ai- ou -i- : chante-r-ai-s. À l’impératif présent, il n’y a pas de marque de temps : chant-ons.';
+  'Retiens : -ai- ou -i- marque l’imparfait, -r- le futur, -r- puis -ai- ou -i- le conditionnel. L’impératif présent n’a pas de marque de temps.';
 
 /** Formes possibles à l’impératif : nous et vous (au singulier, la marque est moins nette). */
 const IMP_M: readonly PersonneImp[] = ['nous', 'vous'];
@@ -705,15 +735,12 @@ function marquesEnTexte(rng: Rng): QuestionDraft {
         textes([d.personne, `-${d.personne}`]),
       ]),
     },
-    hint: 'Pour chaque verbe, regarde s’il a un sujet, puis découpe sa fin en partant de la dernière lettre.',
+    hint: 'Regarde si le verbe a un sujet, puis découpe sa fin.',
     steps: [
       DEF_MARQUES,
       DEF_MARQUES_COND,
-      ...choisies.map(
-        ({ x, d, mot }) =>
-          `« ${mot} » se découpe ${ecrireM(d)}${x.t === 'impératif présent' ? ', sans sujet écrit ni marque de temps' : ''} : ${x.t}.`,
-      ),
-      `Réponses : ${choisies.map(({ x, d }, i) => `${at(LETTRES, i)} : **${x.t}**, **${MARQUE_DE[x.t]}**, **${d.personne}**`).join(' ; ')}.`,
+      `Décompose chaque verbe : ${choisies.map(({ x, d }) => `${ecrireM(d)} (${x.t})`).join(' ; ')}.`,
+      `Conclus : ${choisies.map(({ x, d }, i) => `${at(LETTRES, i)} : **${x.t}**, **${MARQUE_DE[x.t]}**, **${d.personne}**`).join(' ; ')}.`,
     ],
   };
 }
@@ -732,7 +759,7 @@ function marquesDraft(rng: Rng, level: Level): QuestionDraft {
           [`${d.debut}-`, `« ${d.debut}- » est le début du verbe : il porte son sens, pas le temps.`],
         ],
         hint: 'La marque de temps se place juste avant la marque de personne.',
-        steps: [DEF_MARQUES, `Découpe : ${ecrireM(d)}.`],
+        steps: [DEF_MARQUES, `Décompose la forme : ${ecrireM(d)}.`],
       });
     }
     case 2: {
@@ -744,7 +771,7 @@ function marquesDraft(rng: Rng, level: Level): QuestionDraft {
         bon,
         pieges: MARQUE_OPTIONS.filter((m) => m !== bon).map((m): Piege => [m, POURQUOI_PAS[m]]),
         hint: 'Regarde s’il y a un sujet, puis les lettres placées avant la marque de personne.',
-        steps: [DEF_MARQUES, DEF_MARQUES_COND, `Découpe : ${ecrireM(d)} (${t}).`],
+        steps: [DEF_MARQUES, DEF_MARQUES_COND, `Décompose la forme : ${ecrireM(d)} (${t}).`],
       });
     }
     case 3: {
@@ -761,8 +788,8 @@ function marquesDraft(rng: Rng, level: Level): QuestionDraft {
         steps: [
           DEF_MARQUES,
           DEF_MARQUES_COND,
-          `Découpe : ${ecrireM(d)}.`,
-          `Réponses : ${[...d.temps, d.personne].map((m) => `**${m}**`).join(', ')}.`,
+          `Décompose la forme : ${ecrireM(d)}.`,
+          `Conclus : ${[...d.temps, d.personne].map((m) => `**${m}**`).join(', ')}.`,
         ],
       };
     }
@@ -781,7 +808,11 @@ function marquesDraft(rng: Rng, level: Level): QuestionDraft {
             [conjugue('imparfait', v, p), 'C’est l’imparfait : il manque le « -r- ».'],
           ],
           'Garde le « -r- », puis ajoute la marque de l’imparfait et la marque de personne.',
-          [DEF_MARQUES, DEF_MARQUES_COND],
+          [
+            DEF_MARQUES,
+            'Garde le « -r- » du futur : le conditionnel le conserve.',
+            'Ajoute « -ai- » ou « -i- », puis la marque de personne.',
+          ],
         );
       }
       const a = tirerMarques(rng, 'impératif présent');
@@ -808,8 +839,8 @@ function marquesDraft(rng: Rng, level: Level): QuestionDraft {
         steps: [
           DEF_MARQUES,
           DEF_MARQUES_COND,
-          ...deux.map((x) => `${x.texte} (${x.t}) : ${ecrireM(x.d)}.`),
-          `Réponses : ${deux.map((x) => `**${MARQUE_DE[x.t]}**, **${x.d.personne}**`).join(' ; ')}.`,
+          `Décompose chaque forme : ${deux.map((x) => `${ecrireM(x.d)} (${x.t})`).join(' ; ')}.`,
+          `Conclus : ${deux.map((x) => `**${MARQUE_DE[x.t]}**, **${x.d.personne}**`).join(' ; ')}.`,
         ],
       };
     }
@@ -821,8 +852,8 @@ function marquesDraft(rng: Rng, level: Level): QuestionDraft {
 // ───────────────────────── 4. Passé composé et plus-que-parfait ─────────────────────────
 
 const DEF_COMPOSE =
-  'Un temps composé a deux parties : l’auxiliaire être ou avoir, puis le participe passé. Passé composé : auxiliaire au présent. Plus-que-parfait : auxiliaire à l’imparfait.';
-const DEF_ACCORD = 'Avec l’auxiliaire être, le participe passé s’accorde avec le sujet.';
+  'Rappelle-toi : un temps composé a deux parties, l’auxiliaire puis le participe passé. Au passé composé, l’auxiliaire est au présent ; au plus-que-parfait, à l’imparfait.';
+const DEF_ACCORD = 'Retiens : avec l’auxiliaire être, le participe passé s’accorde avec le sujet.';
 
 const AVOIR_REGULIERS = REGULIERS_6.filter((v): v is VerbeOrdre & VerbeAvoir => v !== 'aller' && v !== 'venir');
 const AVOIR_IRREGULIERS = IRREGULIERS_CITES.filter((v): v is VerbeAvoir => v !== 'aller' && v !== 'venir');
@@ -832,8 +863,10 @@ const sujetsDe = (v: VerbeCompose): readonly SujetC[] => (avecEtre(v) ? SUJETS_T
 
 /** Pourquoi cette réponse : temps de l’auxiliaire, participe passé et accord. */
 const pourquoiCompose = (t: Compose, v: VerbeCompose, s: SujetC): Rich[] => [
-  `Au ${t}, l’auxiliaire « ${avecEtre(v) ? 'être' : 'avoir'} » est ${t === 'passé composé' ? 'au présent' : 'à l’imparfait'} : « ${auxiliaireAu(t, v, s.personne)} ». Le participe passé s’écrit ici « ${accorde(v, s)} ».`,
-  avecEtre(v) ? DEF_ACCORD : 'Avec « avoir », le participe passé ne s’accorde pas avec le sujet.',
+  `Repère l’auxiliaire « ${avecEtre(v) ? 'être' : 'avoir'} » : au ${t}, il est ${t === 'passé composé' ? 'au présent' : 'à l’imparfait'} (« ${auxiliaireAu(t, v, s.personne)} »).`,
+  avecEtre(v)
+    ? `Écris le participe passé « ${accorde(v, s)} » : avec « être », il s’accorde avec le sujet.`
+    : `Écris le participe passé « ${accorde(v, s)} » : avec « avoir », il ne s’accorde pas avec le sujet.`,
 ];
 
 /** Erreurs typiques : autre temps composé, mauvais auxiliaire, accord oublié ou ajouté. */
@@ -912,8 +945,8 @@ function composeDraft(rng: Rng, level: Level): QuestionDraft {
         steps: [
           DEF_COMPOSE,
           t === 'imparfait'
-            ? `« ${gv} » est un seul mot.`
-            : `Auxiliaire « ${auxiliaireAu(t, v, s.personne)} » + participe passé « ${accorde(v, s)} ».`,
+            ? `Compte les mots du verbe : « ${gv} » est un seul mot, donc un temps simple.`
+            : `Repère les deux parties : auxiliaire « ${auxiliaireAu(t, v, s.personne)} » + participe passé « ${accorde(v, s)} ».`,
         ],
       });
     }
@@ -958,11 +991,9 @@ function composeDraft(rng: Rng, level: Level): QuestionDraft {
         negatif
           ? 'Les deux mots de la négation entourent l’auxiliaire.'
           : 'Deux mots : l’auxiliaire au bon temps, puis le participe passé.',
-        [
-          DEF_COMPOSE,
-          ...pourquoiCompose(t, v, s),
-          ...(negatif ? ['« ne » (ou « n’ ») et « pas » encadrent l’auxiliaire.'] : []),
-        ],
+        negatif
+          ? [...pourquoiCompose(t, v, s), 'Place « ne » (ou « n’ ») et « pas » de chaque côté de l’auxiliaire.']
+          : [DEF_COMPOSE, ...pourquoiCompose(t, v, s)],
       );
     }
     default: {
@@ -999,9 +1030,9 @@ function composeDraft(rng: Rng, level: Level): QuestionDraft {
         hint: 'Pour chaque phrase, repère d’abord le moment, puis choisis le temps de l’auxiliaire.',
         steps: [
           DEF_COMPOSE,
-          'Le plus-que-parfait dit ce qui s’est accompli avant une autre action passée.',
+          'Repère l’action la plus ancienne : elle se met au plus-que-parfait.',
           DEF_ACCORD,
-          `Réponses : ${justes.map((j) => `**${j}**`).join(', ')}.`,
+          `Conclus : ${justes.map((j) => `**${j}**`).join(', ')}.`,
         ],
       };
     }
@@ -1149,7 +1180,10 @@ function variationsDraft(rng: Rng, level: Level): QuestionDraft {
           [ecrireP(p, autreFaute(v)), `Ce n’est pas la bonne modification. ${regle(v)}`],
         ],
         hint: 'Prononce chaque forme : le radical doit garder le bon son.',
-        steps: [regle(v)],
+        steps: [
+          'Rappelle-toi : le radical de certains verbes en -er change devant certaines lettres.',
+          `Observe « ${v} » : ${regle(v)}`,
+        ],
       });
     }
     case 2: {
@@ -1168,8 +1202,8 @@ function variationsDraft(rng: Rng, level: Level): QuestionDraft {
         answer: { kind: 'match', left: items.map((x) => x.texte), right, pairs },
         hint: 'Compare chaque forme avec l’infinitif écrit entre parenthèses.',
         steps: [
-          ...items.map((x) => `${x.v} : ${POURQUOI[x.f]}`),
-          `Réponses : ${items.map((x) => `**${x.texte}** : ${CHANGEMENT[x.f]}`).join(' ; ')}.`,
+          ...items.map((x) => `Observe « ${x.v} » : ${POURQUOI[x.f]}`),
+          `Conclus : ${items.map((x) => `**${x.texte}** : ${CHANGEMENT[x.f]}`).join(' ; ')}.`,
         ],
       };
     }
@@ -1186,8 +1220,8 @@ function variationsDraft(rng: Rng, level: Level): QuestionDraft {
         ],
         'Regarde la première lettre de la terminaison : a, i ou un e muet ?',
         [
-          explique(v, imparfaitVar(v, p)),
-          'À l’imparfait, la terminaison commence par « a » ou « i » : le radical ne change que si la lettre suivante l’exige.',
+          'Repère la première lettre de la terminaison : à l’imparfait, c’est « a » ou « i ».',
+          `Observe le radical : ${explique(v, imparfaitVar(v, p))}`,
         ],
       );
     }
@@ -1209,7 +1243,10 @@ function variationsDraft(rng: Rng, level: Level): QuestionDraft {
             [`${p} ${forme(v, p)}`, 'À l’impératif, on n’écrit pas le sujet.'],
           ],
           'Pense au présent de ce verbe, puis retire le sujet.',
-          [explique(v, imperatif(v, p)), 'À l’impératif, le radical s’écrit comme au présent de l’indicatif.'],
+          [
+            'Rappelle-toi : à l’impératif, le radical s’écrit comme au présent, sans sujet.',
+            `Observe « ${v} » : ${explique(v, imperatif(v, p))}`,
+          ],
         );
       }
       const p = rng.pick(SANS_JE);
@@ -1226,11 +1263,12 @@ function variationsDraft(rng: Rng, level: Level): QuestionDraft {
         ],
         'Le conditionnel se construit sur le radical du futur : dis la forme du futur à voix haute.',
         [
+          'Rappelle-toi : le conditionnel se construit sur le radical du futur.',
           familleDe(v) === 'cer' || familleDe(v) === 'ger'
-            ? 'Au conditionnel, le « c » et le « g » restent suivis d’un « e » (-erais) : le son ne change pas, l’écriture non plus.'
+            ? 'Observe la fin : le « c » ou le « g » reste suivi du « e » de -er-, donc rien ne change.'
             : familleDe(v) === 'accent-é'
-              ? 'Deux écritures sont admises : avec « é » ou avec « è ».'
-              : regle(v),
+              ? 'Retiens : deux écritures sont admises, avec « é » ou avec « è ».'
+              : `Observe « ${v} » : ${regle(v)}`,
         ],
       );
     }
@@ -1253,8 +1291,9 @@ function variationsDraft(rng: Rng, level: Level): QuestionDraft {
         answer: { kind: 'cloze', parts, blanks: phrases.map((x) => textes(reponses(x))) },
         hint: 'Pour chaque verbe, regarde la première lettre de la terminaison avant d’écrire le radical.',
         steps: [
-          ...phrases.map((x) => `${x.v} : ${explique(x.v, reponses(x)[0] ?? '')}`),
-          `Réponses : ${phrases.map((x) => `**${reponses(x)[0] ?? ''}**`).join(', ')}.`,
+          'Lis le temps de chaque ligne, puis repère la première lettre de la terminaison.',
+          'Rappelle-toi : devant un e muet, le radical change ; devant a ou o, « c » et « g » changent.',
+          `Conclus : ${phrases.map((x) => `**${reponses(x)[0] ?? ''}**`).join(', ')}.`,
         ],
       };
     }
@@ -1270,8 +1309,15 @@ interface Notion {
   readonly factId: string;
   readonly faits: readonly string[];
   readonly verbes: readonly string[];
+  readonly sens: readonly [Sens['type'], string, string];
   readonly generate: Skill['generate'];
 }
+
+/** Sens de la notion : phrase courte appuyée sur un fait cité (source et citation du fait). */
+const sensDe = ([type, text, factId]: readonly [Sens['type'], string, string]): Sens => {
+  const { source, citation } = faitConjugaison6e(factId);
+  return { type, text, source, citation };
+};
 
 const skill = (n: Notion): Skill => ({
   id: n.id,
@@ -1283,6 +1329,7 @@ const skill = (n: Notion): Skill => ({
     source: programme(n.factId),
     sources: sourcesConjugaison6e([n.factId, ...n.faits], n.verbes),
   },
+  sens: [sensDe(n.sens)],
   generate: n.generate,
 });
 
@@ -1293,9 +1340,9 @@ export const F6_CONJUGAISON: readonly Skill[] = [
     id: 'f6-imperatif-present',
     title: 'L’impératif présent',
     memo: [
-      'L’**impératif** donne un ordre ou un conseil, sans sujet écrit, à trois personnes : « Chante ! Chantons ! Chantez ! »',
-      'Au singulier, un verbe en -er n’a pas de « s » (« chante ! »), sauf avec « -en » ou « -y » après un trait d’union : « donnes-en ».',
-      'Il en va de même pour « aller » : « va ! » mais « vas-y ! ».',
+      'L’**impératif** donne un ordre ou un conseil, sans sujet écrit : « chante », « chantons », « chantez ».',
+      'Au singulier, un verbe en -er n’a pas de « s » : « chante », mais « donnes-en » devant « en ».',
+      'Le verbe « aller » suit la même règle : « va », mais « vas-y ».',
     ],
     factId: 'c6-a-memoriser',
     faits: [
@@ -1310,6 +1357,7 @@ export const F6_CONJUGAISON: readonly Skill[] = [
       ...ORDRES_VERBES.map((v) => `c6-imp-${v}`),
     ],
     verbes: ORDRES_VERBES,
+    sens: ['usage', 'L’impératif est le mode que tu emploies pour donner un ordre.', 'c6-imp-ordre'],
     generate: imperatifDraft,
   }),
   skill({
@@ -1327,6 +1375,11 @@ export const F6_CONJUGAISON: readonly Skill[] = [
       ...TOUS_C.filter((v) => ORDRES_VERBES.includes(v as VerbeOrdre)).map((v) => `c6-cond-${v}`),
     ],
     verbes: [...REGULIERS_6, ...IRR_COND],
+    sens: [
+      'savais-tu',
+      'Malgré une vieille tradition, le conditionnel est un temps de l’indicatif.',
+      'c6-cond-indicatif',
+    ],
     generate: conditionnelDraft,
   }),
   skill({
@@ -1348,6 +1401,7 @@ export const F6_CONJUGAISON: readonly Skill[] = [
       'c6-cond-symetrie',
     ],
     verbes: REGULIERS_6,
+    sens: ['savais-tu', 'La fin d’un verbe cache deux marques : une de temps et une de personne.', 'c6-desinence'],
     generate: marquesDraft,
   }),
   skill({
@@ -1370,6 +1424,7 @@ export const F6_CONJUGAISON: readonly Skill[] = [
       ...VERBES_ETRE.flatMap((v) => [`c6-pc-${v}`, `c6-pqp-${v}`]),
     ],
     verbes: [...AVOIR_REGULIERS, ...AVOIR_IRREGULIERS, ...VERBES_ETRE],
+    sens: ['usage', 'Les temps composés servent à dire qu’une action est accomplie.', 'c6-accompli'],
     generate: composeDraft,
   }),
   skill({
@@ -1389,6 +1444,7 @@ export const F6_CONJUGAISON: readonly Skill[] = [
       ...VERBES_VAR.map((v) => `c6-cond-${v}`),
     ],
     verbes: VERBES_VAR,
+    sens: ['savais-tu', 'Le verbe « appeler » s’écrit « j’appelle » mais « nous appelons ».', 'c6-appeler'],
     generate: variationsDraft,
   }),
 ];
