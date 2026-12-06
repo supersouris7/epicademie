@@ -453,4 +453,13 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f4-poesie-habiter-terre', version: 1, lot: 'fr-4e-09', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f4-conflits-valeurs-theatre', version: 1, lot: 'fr-4e-09', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f4-lumieres', version: 1, lot: 'fr-4e-09', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-virgule-point-virgule', version: 1, lot: 'fr-3e-01', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-phrase-emphatique', version: 1, lot: 'fr-3e-01', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-subordonnees-circonstancielles', version: 1, lot: 'fr-3e-01', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-pronom-relatif', version: 1, lot: 'fr-3e-01', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-connecteurs-logiques', version: 1, lot: 'fr-3e-01', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-subordonnees-completives', version: 1, lot: 'fr-3e-01', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-subordonnees-relatives', version: 1, lot: 'fr-3e-01', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-groupe-verbal-complexe', version: 1, lot: 'fr-3e-01', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-groupe-nominal-etendu', version: 1, lot: 'fr-3e-01', date: '2026-12-06', verdict: 'ok' },
 ];
