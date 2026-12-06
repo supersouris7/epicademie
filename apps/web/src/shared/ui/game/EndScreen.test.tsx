@@ -42,4 +42,34 @@ describe('écran de fin de partie', () => {
     screenWith(['confetti']);
     expect(document.querySelector('.pointer-events-none.fixed[aria-hidden]')).not.toBeNull();
   });
+
+  it('coffres gagnés : leur écran arrive seul avant le bilan, qui garde une pastille non cliquable', async () => {
+    const user = userEvent.setup();
+    const chest = { rarity: 'commun', from: 'Calcul mental', items: {}, coins: 25, diamonds: 0, hero: null } as const;
+    render(
+      <EndScreen
+        effects={[]}
+        title="Bravo !"
+        hero={<span>héros</span>}
+        value="5/5"
+        chests={[chest]}
+        primary={{ label: 'Suite du chemin', onClick: vi.fn() }}
+      />,
+    );
+    expect(screen.getByRole('dialog', { name: 'Un coffre de bronze !' })).toBeInTheDocument();
+    expect(screen.queryByTestId('end-value')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Ouvrir le coffre/ }));
+    await user.click(await screen.findByRole('button', { name: 'Continuer' }));
+    expect(screen.getByTestId('end-value')).toHaveTextContent('5/5');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('1 coffre')).toBeInTheDocument();
+    expect(screen.getByText('+25 pièces')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /coffre/i })).not.toBeInTheDocument();
+  });
+
+  it('sans coffre : le bilan s’affiche d’emblée', () => {
+    screenWith([]);
+    expect(screen.getByTestId('end-value')).toBeInTheDocument();
+    expect(screen.queryByText(/coffre/i)).not.toBeInTheDocument();
+  });
 });

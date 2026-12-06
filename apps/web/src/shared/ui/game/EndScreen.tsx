@@ -1,6 +1,8 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
+import type { Chest } from '@epicademie/shared';
 import { Celebration, type CelebrationEffect } from '../Celebration.tsx';
+import { CHEST_ICON, ChestCascade, LootDigest } from './ChestReveal.tsx';
 import { GameBackdrop } from './GameBackdrop.tsx';
 import { GameButton, type ButtonVariant } from './GameButton.tsx';
 import { GameIcon } from './GameIcon.tsx';
@@ -23,7 +25,7 @@ export function EndFact({
 }: {
   readonly icon?: string;
   readonly big: string;
-  readonly text: string;
+  readonly text: ReactNode;
   readonly accent?: boolean;
 }) {
   return (
@@ -34,6 +36,18 @@ export function EndFact({
       <span className="font-display text-2xl leading-tight tracking-wide">{big}</span>
       <span className={`text-xs leading-tight font-bold sm:text-sm ${accent ? '' : 'text-muted'}`}>{text}</span>
     </li>
+  );
+}
+
+/** Pastille des coffres gagnés (information seule, non cliquable) : leur nombre et leur contenu. */
+function ChestFact({ chests }: { readonly chests: readonly Chest[] }) {
+  if (chests.length === 0) return null;
+  return (
+    <EndFact
+      icon={CHEST_ICON}
+      big={chests.length > 1 ? `${chests.length} coffres` : '1 coffre'}
+      text={<LootDigest chests={chests} />}
+    />
   );
 }
 
@@ -90,7 +104,12 @@ interface EndScreenProps {
   readonly facts?: ReactNode;
   /** Nom de la liste des pastilles pour les lecteurs d’écran. */
   readonly factsLabel?: string;
-  /** Butin (coffre, titres) : pastille qui l'ouvre par-dessus le bilan. */
+  /**
+   * Coffres gagnés : leur écran d'ouverture arrive tout seul AVANT le bilan (récompense d'abord, enchaînés),
+   * puis une pastille d'information (non cliquable) en rappelle le contenu.
+   */
+  readonly chests?: readonly Chest[];
+  /** Autre butin (titres, relique) : pastille qui l'ouvre par-dessus le bilan. */
   readonly reward?: { readonly label: string; readonly content: ReactNode };
   /** Détail facultatif (erreurs à revoir…) : lien discret qui l'ouvre par-dessus le bilan. */
   readonly details?: { readonly label: string; readonly content: ReactNode };
@@ -112,13 +131,26 @@ export function EndScreen({
   caption,
   facts,
   factsLabel = 'Récompenses',
+  chests = [],
   reward,
   details,
   primary,
   secondary,
 }: EndScreenProps) {
   const reduce = useReducedMotion();
+  // Les coffres peuvent arriver après l'écran (bilan enregistré ensuite) : ils passent alors devant, une seule fois.
+  const [chestsSeen, setChestsSeen] = useState(false);
   const [open, setOpen] = useState<'reward' | 'details' | null>(null);
+  if (chests.length > 0 && !chestsSeen) {
+    return (
+      <section
+        aria-label="Coffres gagnés"
+        className="bg-bg fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 overflow-auto p-4"
+      >
+        <ChestCascade chests={chests} onFinish={() => setChestsSeen(true)} />
+      </section>
+    );
+  }
   return (
     <div className="mx-auto flex h-dvh max-w-3xl flex-col items-center gap-2 overflow-hidden px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <GameBackdrop />
@@ -160,6 +192,7 @@ export function EndScreen({
         </motion.div>
         <ul aria-label={factsLabel} className="flex list-none flex-wrap justify-center gap-2">
           {facts}
+          <ChestFact chests={chests} />
           {reward && (
             <li>
               <GameButton size="sm" variant="accent" icon="rewards-chests-rare" onClick={() => setOpen('reward')}>

@@ -71,7 +71,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await page.getByRole('button', { name: 'Oui, j’essaie' }).click();
   await expect(page.getByText('Question similaire', { exact: true })).toBeVisible();
 
-  // Le bilan reçoit un coffre (forcé ici, le tirage est aléatoire) : il s'ouvre en plein écran au toucher.
+  // Le bilan reçoit un coffre (forcé ici, le tirage est aléatoire) : il s'ouvre tout seul en plein écran, avant le bilan.
   await page.route('**/api/v1/sessions/*/finish', async (route) => {
     const res = await route.fetch();
     const json = (await res.json()) as Record<string, unknown>;
@@ -85,7 +85,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   // Question en attente : la touche « OK », ou le champ de réponse replié (téléphone).
   const ok = page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ });
   const next = page.getByRole('button', { name: /^Suivant|^Continuer$|^Oui, j’essaie$/ });
-  const end = page.getByText(/On s’accroche/);
+  const end = page.getByText(/On s’accroche/).or(page.getByRole('dialog', { name: /^Un coffre/ }));
   for (let i = 0; i < 80; i++) {
     await expect(ok.or(next).or(end).first()).toBeVisible();
     if (await end.isVisible()) break;
@@ -100,7 +100,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
     await next.click();
     if (last) await expect(next).toBeHidden();
   }
-  await page.getByRole('button', { name: 'Un coffre à ouvrir' }).click();
+  // Le coffre arrive tout seul, avant le bilan.
   const chest = page.getByRole('dialog', { name: 'Un coffre d’argent !' });
   await expect(chest).toBeVisible();
   await chest.getByRole('button', { name: 'Ouvrir le coffre' }).click();
@@ -110,8 +110,8 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await opened.getByRole('button', { name: 'Continuer' }).click();
   await expect(opened).toHaveCount(0);
   await expect(page.getByText(/On s’accroche/)).toBeVisible();
-  // Le butin se range, le récap (erreurs avec la bonne réponse) s'ouvre à la demande.
-  await page.getByRole('button', { name: 'Fermer', exact: true }).click();
+  // Le butin reste lisible dans une pastille ; le récap (erreurs avec la bonne réponse) s'ouvre à la demande.
+  await expect(page.getByText('Bouclier +1')).toBeVisible();
   await page.getByRole('button', { name: 'Voir mon récap' }).click();
   await expect(page.getByText(/Pas encore réussies \(\d+\)/)).toBeVisible();
   await expect(page.getByText(/Bonne réponse :/).first()).toBeVisible();
