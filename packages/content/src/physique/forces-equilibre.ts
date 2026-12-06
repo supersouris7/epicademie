@@ -71,8 +71,9 @@ const PAIRES: readonly (readonly [string, string])[] = [
 
 const niveau2Association = (rng: Rng): QuestionDraft => {
   const paires = rng.shuffle(PAIRES).slice(0, 3);
+  const auteurs = paires.map((p) => p[1]).sort();
   return {
-    prompt: 'Associe chaque force à l’objet qui l’exerce.',
+    prompt: `Associe chaque force à l’objet qui l’exerce (${auteurs.join(', ')}).`,
     answer: association(rng, paires),
     hint: 'Demande-toi qui tire, pousse ou attire dans chaque cas.',
     steps: [
