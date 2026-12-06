@@ -201,7 +201,7 @@ const JEUX: readonly Jeu[] = [
     steps: [
       'Lis chaque description et repère le verbe : produire, recevoir, transporter.',
       'Rappelle-toi : un signal transporte une information de l’émetteur au récepteur.',
-      'Associe chaque mot à sa description.',
+      '**Associe chaque mot à sa description**.',
     ],
   },
   {
@@ -215,7 +215,7 @@ const JEUX: readonly Jeu[] = [
     steps: [
       'Lis chaque exemple et demande-toi combien de valeurs il peut prendre.',
       'Rappelle-toi : allumé ou éteint = deux valeurs ; une aiguille = beaucoup de valeurs.',
-      'Associe chaque terme à son exemple ; le signal qui s’entend est sonore.',
+      '**Associe chaque terme à son exemple** ; le signal qui s’entend est sonore.',
     ],
   },
 ];
@@ -305,7 +305,7 @@ const niveau3Ordre = (rng: Rng): QuestionDraft => {
     steps: [
       'Cherche qui produit le signal : c’est la première étape.',
       'Place ensuite le trajet du signal, puis sa réception.',
-      'Termine par la compréhension de l’information.',
+      'Termine par **la compréhension de l’information**.',
     ],
     targetSeconds: 50,
   };
@@ -362,7 +362,7 @@ const niveau4Association = (rng: Rng): QuestionDraft => {
     steps: [
       'Lis chaque émetteur et demande-toi ce qu’il produit.',
       'Rappelle-toi : il existe des signaux lumineux, sonores et radio.',
-      'Associe chaque émetteur à son signal.',
+      '**Associe chaque émetteur à son signal**.',
     ],
     targetSeconds: 55,
   };

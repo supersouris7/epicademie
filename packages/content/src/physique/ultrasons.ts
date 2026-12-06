@@ -142,7 +142,7 @@ const JEUX: readonly Jeu[] = [
     steps: [
       'Lis chaque description et repère le mot-clé.',
       'Rappelle-toi : le sonar et l’échographie utilisent des ultrasons et leur écho.',
-      'Associe chaque mot à sa description.',
+      '**Associe chaque mot à sa description**.',
     ],
   },
   {
@@ -156,7 +156,7 @@ const JEUX: readonly Jeu[] = [
     steps: [
       'Lis chaque description et repère le nombre de hertz.',
       'Rappelle-toi : l’oreille humaine capte environ de 20 Hz à 20 000 Hz.',
-      'Associe chaque terme à sa description.',
+      '**Associe chaque terme à sa description**.',
     ],
   },
 ];

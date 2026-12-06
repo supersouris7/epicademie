@@ -145,7 +145,7 @@ const JEUX: readonly Jeu[] = [
     steps: [
       'Lis chaque grandeur du son.',
       'Rappelle-toi : le décibel mesure l’intensité et le hertz la fréquence.',
-      'Associe chaque grandeur à son unité ou à sa valeur.',
+      '**Associe chaque grandeur à son unité ou à sa valeur**.',
     ],
   },
   {
@@ -159,7 +159,7 @@ const JEUX: readonly Jeu[] = [
     steps: [
       'Compare 100 dB et 60 dB au seuil de 85 dB : plus grand ou plus petit ?',
       'Rappelle-toi : un laser pointé vers un avion met le vol en danger.',
-      'Associe chaque situation à ce qu’elle entraîne.',
+      '**Associe chaque situation à ce qu’elle entraîne**.',
     ],
   },
 ];
@@ -262,7 +262,7 @@ const niveau3Ordre = (rng: Rng): QuestionDraft => {
     steps: [
       'Repère le nombre de décibels de chaque son.',
       'Cherche le plus petit nombre : c’est le son le moins fort.',
-      'Range ensuite les autres, du plus petit nombre au plus grand.',
+      'Range ensuite les autres **du plus petit nombre au plus grand**.',
     ],
     targetSeconds: 45,
   };

@@ -195,7 +195,7 @@ const niveau2Association = (rng: Rng): QuestionDraft => {
     steps: [
       'Lis chaque description et repère son mot-clé : matière, vide ou vitesse.',
       'Rappelle-toi : le son a besoin de matière, la lumière non, et elle est bien plus rapide.',
-      'Associe chaque élément à la description qui lui correspond.',
+      '**Associe chaque élément à la description qui lui correspond**.',
     ],
     targetSeconds: 50,
   };
