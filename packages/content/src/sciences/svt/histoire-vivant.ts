@@ -35,8 +35,8 @@ const NIVEAU1: readonly Modele[] = [
     [
       ['La Terre s’est formée', 'La Terre est bien plus ancienne : 4,5 milliards d’années.'],
       [
-        'La plus grande extinction connue',
-        'La plus grande extinction connue a eu lieu plus tôt, à la fin de l’ère primaire.',
+        'L’apparition des premiers êtres vivants',
+        'Les premiers êtres vivants sont apparus bien plus tôt : on les connaît par des fossiles très anciens.',
       ],
     ],
     'Pense à la disparition des dinosaures.',
@@ -58,8 +58,11 @@ const NIVEAU1: readonly Modele[] = [
     'Où trouve-t-on des fossiles ?',
     'Dans les couches de roches sédimentaires',
     [
-      ['Dans le magma d’un volcan', 'Les fossiles se retrouvent dans les couches sédimentaires.'],
-      ['Dans les nuages', 'Les fossiles se retrouvent dans les couches sédimentaires.'],
+      ['Dans le magma d’un volcan', 'Le magma est brûlant : il détruit les restes d’êtres vivants.'],
+      [
+        'Dans les nuages',
+        'Les nuages sont faits de gouttelettes d’eau : ils ne conservent aucune trace d’êtres vivants.',
+      ],
     ],
     'Pense aux couches de roches en falaise.',
     'Retiens que les fossiles se trouvent dans les couches sédimentaires.',
@@ -392,7 +395,7 @@ const frise: Modele = (rng) =>
     ],
     {
       prompt: 'Choisis la phrase exacte d’après ce document.',
-      bonne: 'L’extinction de la fin de l’ère primaire est la plus ancienne et la plus importante',
+      bonne: 'L’extinction de la fin de l’ère primaire est la plus ancienne : elle a rayé 90 % des espèces',
       fausses: [
         [
           'L’extinction de la fin du Crétacé est la plus ancienne',
@@ -452,10 +455,11 @@ export const histoireVivant: Skill = {
   version: 1,
   sens: [
     {
-      type: 'histoire',
-      text: 'Tous les êtres vivants viennent d’un même ancêtre : la première cellule apparue sur Terre.',
+      type: 'savais-tu',
+      text: 'Tous les êtres vivants, d’hier et d’aujourd’hui, proviennent d’un même ancêtre.',
       source: TOUS_PARENTS,
-      citation: 'la première cellule qui a vu le jour sur Terre',
+      citation:
+        'Tous les êtres vivants qui existent, ou ont existé, ont un lien de parenté puisqu’ils proviennent d’un même ancêtre',
     },
     {
       type: 'savais-tu',
@@ -467,8 +471,8 @@ export const histoireVivant: Skill = {
   lesson: {
     memo: [
       'Les **fossiles** sont des traces d’êtres vivants dans les roches : la **paléontologie** les étudie pour retracer l’histoire du vivant.',
-      'Des espèces apparaissent et disparaissent : il y a 252 millions d’années, une **extinction** a rayé 90 % des espèces.',
-      'Une autre extinction brutale a marqué la fin du Crétacé, il y a environ 66 millions d’années.',
+      'Des espèces disparaissent lors d’une **extinction** : il y a 252 millions d’années, 90 % des espèces ont disparu ; à la fin du Crétacé, il y a 66 millions d’années, une autre extinction a été brutale ; il y a eu cinq crises majeures en 540 millions d’années.',
+      'Un « fossile vivant », comme le cœlacanthe, est un animal d’un groupe presque éteint ; le Précambrien, très ancien, s’achève il y a 540 millions d’années.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Apparition et disparition d’espèces au cours du temps (traces fossiles des premiers organismes vivants sur Terre) » ; CNRS INSU ; BRGM.`,
     sources: [

@@ -183,8 +183,8 @@ const NIVEAU2: readonly Modele[] = [
     'Une espèce exotique envahissante',
     [
       [
-        'Une espèce endémique',
-        'Une espèce endémique ne vit que sur un territoire limité ; ici, elle vient d’ailleurs.',
+        'Une espèce protégée',
+        'Une espèce protégée est défendue parce qu’elle est rare ; ici, l’espèce menace les espèces locales.',
       ],
       ['Une espèce disparue', 'Le frelon est bien vivant.'],
       ['Un fossile vivant', 'Un fossile vivant est un groupe presque éteint ; ici, l’espèce se répand.'],
@@ -280,7 +280,7 @@ const NIVEAU4: readonly Modele[] = [
     'Complète la phrase sur ce qui modifie la biodiversité.',
     ['L’arrivée d’une espèce ', ' ou la ', ' entre organismes peut modifier la biodiversité.'],
     [
-      ['envahissante', 'invasive', 'exotique envahissante'],
+      ['envahissante', 'invasive', 'exotique envahissante', 'exotique', 'introduite'],
       ['compétition', 'concurrence'],
     ],
     'Pense à une espèce qui prend la place des autres, et à la lutte pour les ressources.',
@@ -428,7 +428,7 @@ export const biodiversiteDynamique: Skill = {
       citation: "1,8 million d'espèces connues pour une diversité réelle estimée jusqu'à 100 millions.",
     },
     {
-      type: 'histoire',
+      type: 'savais-tu',
       text: 'À la fin de l’ère primaire, une extinction a fait disparaître 90 % des espèces de la Terre.',
       source: 'insu-extinction-primaire',
       citation:
@@ -438,7 +438,8 @@ export const biodiversiteDynamique: Skill = {
   lesson: {
     memo: [
       'La **biodiversité** a trois niveaux : la diversité des milieux, celle des **espèces** et la **diversité génétique** des individus.',
-      'Elle change au fil du temps : des espèces apparaissent, d’autres disparaissent lors d’une **extinction**, d’une éruption géante ou de l’arrivée d’une **espèce exotique envahissante**.',
+      'Des espèces apparaissent, d’autres disparaissent lors d’une **extinction** : à la fin de l’ère primaire, il y a 252 millions d’années, 90 % des espèces ont disparu.',
+      'Une éruption géante ou une **espèce exotique envahissante**, en compétition avec les espèces locales, peut aussi changer la biodiversité.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Relier, comme des processus dynamiques, la diversité génétique et la biodiversité » ; ministère chargé de la transition écologique ; CNRS INSU.`,
     sources: [PROGRAMME, ECO_BIO, 'ecologie-especes-envahissantes', 'insu-extinction-primaire'],

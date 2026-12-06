@@ -57,15 +57,15 @@ const SITUATIONS: readonly Situation[] = [
     fondB: '',
   },
   {
-    nom: 'plantes',
-    quels: 'quelles',
-    acteur: 'des chèvres',
-    verbe: 'broutent',
-    heredite: 'La présence d’épines est un caractère héréditaire.',
-    a: ['à épines'],
-    b: ['sans épines'],
-    fondA: '',
-    fondB: '',
+    nom: 'papillons',
+    quels: 'quels',
+    acteur: 'des oiseaux',
+    verbe: 'repèrent',
+    heredite: 'La couleur des ailes est un caractère héréditaire.',
+    a: ['clairs', 'clair'],
+    b: ['sombres', 'sombre'],
+    fondA: 'Sur un tronc couvert de lichen clair',
+    fondB: 'Sur un tronc sombre',
   },
 ];
 
@@ -216,7 +216,7 @@ const NIVEAU2: readonly Modele[] = [
       bonne: 'Ils survivent plus souvent, ont plus de petits et leur transmettent leurs gènes',
       fausses: [
         [
-          `Les individus ${adj(x.perdant)} le deviennent pendant leur vie`,
+          `Les individus ${adj(x.perdant)} deviennent ${adj(x.gagnant)} pendant leur vie`,
           'Un individu ne change pas ses gènes ; les différences existent déjà dans la population.',
         ],
         [
@@ -560,8 +560,8 @@ export const selectionNaturelle: Skill = {
   lesson: {
     memo: [
       'Dans une **population**, les individus n’ont pas tous les mêmes gènes ; une **mutation** crée parfois une nouvelle version d’un gène.',
-      'La **sélection naturelle** favorise la survie et la reproduction des individus aux caractères héréditaires adaptés au milieu : ces caractères deviennent plus fréquents.',
-      'Le **hasard** joue aussi : un événement peut frapper des individus sans rapport avec leurs caractères.',
+      'La **sélection naturelle**, décrite par Darwin, favorise les individus aux caractères héréditaires (transmis par les gènes) adaptés au milieu : ils deviennent plus fréquents.',
+      'Le **hasard** joue aussi ; si l’être humain choisit lui-même les individus, c’est la sélection artificielle.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Maintien des formes aptes à se reproduire, hasard, sélection naturelle » ; Dictionnaire de l’Académie française, articles « sélection », « hasard » et « mutation ».`,
     sources: [PROGRAMME, SELECTION, 'academie-hasard', 'academie-mutation', 'academie-espece'],

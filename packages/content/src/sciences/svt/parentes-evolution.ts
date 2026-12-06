@@ -32,6 +32,11 @@ const CAS = [
   },
 ] as const;
 
+/** Élision devant un nom d’espèce : « de Alpa » → « d’Alpa », « que Irko » → « qu’Irko ». */
+const voyelle = (n: string) => /^[AEIOU]/.test(n);
+const de = (n: string) => (voyelle(n) ? `d’${n}` : `de ${n}`);
+const que = (n: string) => (voyelle(n) ? `qu’${n}` : `que ${n}`);
+
 const bas = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 
 /** Qui est le plus proche parent ? Trois propositions (niveau 1) ou quatre (niveau 2). */
@@ -57,7 +62,7 @@ const procheParent =
     )(rng);
   };
 
-const NOMS = ['Alpa', 'Borna', 'Cuvi', 'Dalo', 'Evra', 'Fiko', 'Gumi', 'Hazel', 'Irko', 'Jelma'] as const;
+const NOMS = ['Alpa', 'Borna', 'Cuvi', 'Dalo', 'Evra', 'Fiko', 'Gumi', 'Pelka', 'Irko', 'Jelma'] as const;
 const TRAITS = [
   'pattes palmées',
   'longue queue',
@@ -98,11 +103,11 @@ const arbre3: Modele = (rng) => {
     TITRE_ARBRE,
     a.lignes,
     saisieG(
-      `Écris l’espèce la plus proche parente de ${s0}.`,
+      `Écris l’espèce la plus proche parente ${de(s0)}.`,
       [s1, s1.toLowerCase()],
-      [[s2, `${s2} ne partage que le premier caractère : elle est moins proche de ${s0} que ${s1}.`]],
+      [[s2, `${s2} ne partage que le premier caractère : elle est moins proche ${de(s0)} ${que(s1)}.`]],
       'Cherche l’espèce qui partage le plus de caractères avec elle.',
-      `Remarque que ${s0} et ${s1} partagent un caractère de plus : un ancêtre commun leur est propre.`,
+      `Remarque ${que(s0)} et ${s1} partagent un caractère de plus : un ancêtre commun leur est propre.`,
       'Compte les caractères que chaque espèce partage avec elle.',
     ),
   )(rng);
@@ -118,16 +123,16 @@ const arbre4 =
       TITRE_ARBRE,
       a.lignes,
       saisieG(
-        proche ? `Écris l’espèce la plus proche parente de ${s0}.` : `Écris l’espèce la moins apparentée à ${s0}.`,
+        proche ? `Écris l’espèce la plus proche parente ${de(s0)}.` : `Écris l’espèce la moins apparentée à ${s0}.`,
         proche ? [s1, s1.toLowerCase()] : [s3, s3.toLowerCase()],
         proche
           ? [
-              [s2, `${s2} partage moins de caractères avec ${s0} que ${s1}.`],
+              [s2, `${s2} partage moins de caractères avec ${s0} ${que(s1)}.`],
               [s3, `${s3} ne partage que le premier caractère.`],
             ]
           : [
               [s1, `${s1} partage le plus de caractères avec ${s0} : c’est la plus proche.`],
-              [s2, `${s2} partage plus de caractères avec ${s0} que ${s3}.`],
+              [s2, `${s2} partage plus de caractères avec ${s0} ${que(s3)}.`],
             ],
         'Compte les caractères communs avec elle.',
         'Remarque que plus deux espèces partagent de caractères, plus leur ancêtre commun est récent.',
@@ -143,9 +148,9 @@ const arbre5 =
     const [s0 = '', s1 = '', s2 = '', s3 = '', s4 = ''] = a.especes;
     if (question === 'proche')
       return qcmDoc(rng, TITRE_ARBRE, a.lignes, {
-        prompt: `Choisis l’espèce la plus proche parente de ${s0}.`,
+        prompt: `Choisis l’espèce la plus proche parente ${de(s0)}.`,
         bonne: s1,
-        fausses: [s2, s3, s4].map((s) => [s, `${s} partage moins de caractères avec ${s0} que ${s1}.`] as const),
+        fausses: [s2, s3, s4].map((s) => [s, `${s} partage moins de caractères avec ${s0} ${que(s1)}.`] as const),
         indice: 'Compte les caractères communs avec elle.',
         pourquoi: 'Remarque que plus deux espèces partagent de caractères, plus leur ancêtre commun est récent.',
         regarde: 'Compte les caractères que chaque espèce partage avec elle.',
@@ -217,7 +222,7 @@ const NIVEAU1: readonly Modele[] = [
       ['un ancêtre propre à chaque espèce', 'Un caractère partagé a été légué à plusieurs espèces à la fois.'],
     ],
     'Pense à un parent lointain de toutes ces espèces.',
-    'Souviens-toi que le caractère vient d’un ancêtre commun exclusif à ces espèces.',
+    'Souviens-toi que le caractère vient d’un ancêtre commun à ces espèces.',
     'Pense au mot « commun ».',
   ),
   procheParent(false),
@@ -372,7 +377,7 @@ const NIVEAU4: readonly Modele[] = [
     [
       ['Ancêtre commun', 'être du passé dont des espèces descendent'],
       ['Arbre de parenté', 'schéma en branches des liens de parenté'],
-      ['Caractère partagé', 'légué par un ancêtre commun exclusif'],
+      ['Caractère partagé', 'légué par un ancêtre commun'],
       ['Cousins', 'issus d’un même ancêtre, sans descendre l’un de l’autre'],
       ['Ressemblance globale', 'peut tromper sur la parenté'],
     ],
@@ -449,7 +454,7 @@ export const parentesEvolution: Skill = {
   ],
   lesson: {
     memo: [
-      'Un caractère partagé par des espèces a été légué par un **ancêtre commun**, exclusif à ces espèces.',
+      'Un caractère partagé par des espèces a été légué par un **ancêtre commun** : un ancêtre que ces espèces seules ont en commun.',
       'Un **arbre de parenté** montre ces liens ; les ressemblances globales trompent : le crocodile est plus apparenté à la mésange qu’au lézard.',
       'L’humain ne descend pas du singe : humains et chimpanzés sont des cousins, issus d’un même ancêtre.',
     ],
