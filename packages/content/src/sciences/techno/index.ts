@@ -10,6 +10,7 @@ import { constituants } from './constituants.ts';
 import { contraintes } from './contraintes.ts';
 import { contraintesUtilisateurs } from './contraintes-utilisateurs.ts';
 import { croquisSchemas } from './croquis-schemas.ts';
+import { cybersecurite3e } from './cybersecurite-3e.ts';
 import { cycleVie } from './cycle-vie.ts';
 import { fonctionsEnergie } from './fonctions-energie.ts';
 import { donneesEchangees } from './donnees-echangees.ts';
@@ -17,6 +18,7 @@ import { donnees } from './fichiers.ts';
 import { evenementsMessages3e } from './evenements-messages-3e.ts';
 import { flux } from './flux.ts';
 import { impacts } from './impacts.ts';
+import { internet3e } from './internet-3e.ts';
 import { materiaux } from './materiaux.ts';
 import { materiauxProcedes } from './materiaux-procedes.ts';
 import { modifierForme } from './modifier-forme.ts';
@@ -25,7 +27,9 @@ import { reseauProtocole } from './reseau-protocole.ts';
 import { reseaux } from './reseaux.ts';
 import { securite } from './securite.ts';
 import { sequenceBoucle } from './sequence-boucle.ts';
+import { stockage3e } from './stockage-3e.ts';
 import { testsProgramme } from './tests-programme.ts';
+import { usages3e } from './usages-3e.ts';
 import { variables3e } from './variables-3e.ts';
 
 /** Technologie (préfixe `t…`, ADR 0034). Le lot de contenu ajoute ses chapitres ici, sans toucher à catalog.ts. */
@@ -85,5 +89,13 @@ export const TECHNO_CHAPTERS: readonly Chapter[] = [
     domain: 'technologie',
     title: 'Programmation',
     skills: [variables3e, conditions3e, boucles3e, evenementsMessages3e],
+  },
+  {
+    id: 't3-reseaux-cybersecurite',
+    subject: 'sciences',
+    grade: '3e',
+    domain: 'technologie',
+    title: 'Réseaux et cybersécurité',
+    skills: [stockage3e, internet3e, cybersecurite3e, usages3e],
   },
 ];

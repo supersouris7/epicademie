@@ -22,7 +22,7 @@
 | `sv-3e-04` | Climat et action humaine   | changement climatique ; énergies ; ressources ; solutions                                             | absente                |
 | `te-3e-01` | Innovation et cycle de vie | inventions et innovations ; évolution des objets ; cycle de vie ; impact environnemental              | absente                |
 | `te-3e-02` | Programmation              | variables ; conditions ; boucles ; événements et messages                                             | couverte, en relecture |
-| `te-3e-03` | Réseaux et cybersécurité   | données et stockage ; Internet ; cybersécurité ; usages responsables                                  | absente                |
+| `te-3e-03` | Réseaux et cybersécurité   | données et stockage ; Internet ; cybersécurité ; usages responsables                                  | couverte, en relecture |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).
