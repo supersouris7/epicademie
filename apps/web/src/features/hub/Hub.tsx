@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { useNavigate } from 'react-router';
 import { getMode, gradeInfo, MODE_CATEGORIES, MODES, type ModeId, type Profile } from '@epicademie/shared';
+import { useCampus } from '../campus/index.ts';
 import { useRealtime } from '../realtime/index.ts';
 import { comingSoon } from '../../shared/lib/comingSoon.ts';
 import { ModeTile } from '../../shared/ui/ModeTile.tsx';
@@ -25,6 +26,7 @@ export function Hub({ profile }: { readonly profile: Profile }) {
   const enter = useEntrance();
   const navigate = useNavigate();
   // Joueurs connectés (famille et amis), soi-même exclu.
+  const campus = useCampus(profile.id).data;
   const onlineCount = useRealtime((s) => s.online.filter((p) => p.id !== profile.id).length);
 
   return (
@@ -106,6 +108,24 @@ export function Hub({ profile }: { readonly profile: Profile }) {
           </ul>
         </section>
       ))}
+
+      {/* Campus : facultatif, ouvert après la première partie terminée. L'information « Nouveau projet » n'est pas une alerte. */}
+      {campus?.available && (
+        <section aria-label="Campus">
+          <button
+            type="button"
+            onClick={() => void navigate('/campus')}
+            className="focus-visible:outline-gold cartoon bevel gloss cartoon-press flex min-h-20 w-full items-center gap-3 p-2.5 text-left text-white hover:brightness-110 focus-visible:outline-4 focus-visible:outline-offset-4"
+            style={{ backgroundColor: 'var(--af-green-700)' }}
+          >
+            <GameIcon id="icons-navigation-home" size={52} className="shrink-0" />
+            <span className="font-display text-toon min-w-0 flex-1 text-lg tracking-wide sm:text-2xl">Campus</span>
+            {campus.affordable && (
+              <span className="bg-gold text-on-light rounded-full px-3 py-1 text-sm font-bold">Nouveau projet</span>
+            )}
+          </button>
+        </section>
+      )}
     </PageShell>
   );
 }

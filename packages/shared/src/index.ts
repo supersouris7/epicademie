@@ -27,3 +27,4 @@ export * from './admin.ts';
 export * from './admin-roles.ts';
 export * from './usage.ts';
 export * from './daily.ts';
+export * from './campus.ts';

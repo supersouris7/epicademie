@@ -28,6 +28,7 @@ export default defineConfig({
         'usages.spec.ts',
         'heroSelect.spec.ts',
         'feu.spec.ts',
+        'campus.spec.ts',
       ],
     },
   ],

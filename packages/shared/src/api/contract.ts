@@ -109,6 +109,15 @@ import {
   ReportUpdateSchema,
 } from '../pedagogy.ts';
 import { AdminUsageSchema, UsageParamsSchema, UsageSettingSchema } from '../usage.ts';
+import {
+  CampusAnswerResultSchema,
+  CampusAnswerSchema,
+  CampusFundSchema,
+  CampusNotebookSchema,
+  CampusRunSchema,
+  CampusRunStartSchema,
+  CampusStateSchema,
+} from '../campus.ts';
 
 /**
  * Contrat de l'API HTTP v1 — source unique de vérité, partagée par le serveur et le client.
@@ -173,6 +182,7 @@ export const API_TAGS = [
   'recommandations',
   'evaluation',
   'telemetrie',
+  'campus',
 ] as const;
 export type ApiTag = (typeof API_TAGS)[number];
 
@@ -911,6 +921,61 @@ export const api = {
     status: 200,
     body: BuySchema,
     response: PurchaseSchema,
+  }),
+
+  // ——— Campus (docs/adr/0061) ———
+  campus: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/campus',
+    tag: 'campus',
+    summary: 'Campus : projets, prix, états et emplacements du profil',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: CampusStateSchema,
+  }),
+  campusFund: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/campus/fund',
+    tag: 'campus',
+    summary: 'Finance un projet : prérequis et solde vérifiés, débit en une transaction, une seule fois',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: CampusFundSchema,
+    response: CampusStateSchema,
+  }),
+  campusStart: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/campus/run',
+    tag: 'campus',
+    summary: 'Lance la campagne d’un projet financé (scénario tiré et gardé par le serveur)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: CampusRunStartSchema,
+    response: CampusRunSchema,
+  }),
+  campusAnswer: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/campus/run/answer',
+    tag: 'campus',
+    summary: 'Répond à la carte en cours : conséquence visible d’une erreur, carte suivante ou fin de campagne',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: CampusAnswerSchema,
+    response: CampusAnswerResultSchema,
+  }),
+  campusNotebook: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/campus/notebook',
+    tag: 'campus',
+    summary: 'Carnet du Campus : « j’ai décidé… je me suis appuyé sur… », le plus récent en premier',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: CampusNotebookSchema,
   }),
 
   // ——— Contenus : signalements, désactivations ———
