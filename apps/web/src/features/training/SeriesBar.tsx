@@ -2,8 +2,8 @@ import { BarEnergy, type BarShape } from '../../shared/ui/game/energy/BarEnergy.
 import { energyLevel } from '../../shared/ui/game/energy/level.ts';
 import type { TrainingScreen } from './state.ts';
 
-/** Forme de la barre de la série (h-6, bordure de 3 px, en capsule) : celle du feu qui la couvre. */
-const SERIES_SHAPE: BarShape = { height: 1.5, border: 0.1875, round: true };
+/** Forme de la barre de la série : celle des barres du combat (h-5, bordure de 2 px, inclinée en diagonale). */
+const SERIES_SHAPE: BarShape = { height: 1.25, border: 0.125, skew: -12 };
 
 type Issue = TrainingScreen['marks'][number];
 
@@ -14,11 +14,11 @@ const isRight = (m: Issue) => m !== 'rate';
 const stateOf = (m: Issue) => (m === 'rate' ? 'wrong' : m === 'rattrape' ? 'retry' : 'right');
 
 /** Relief léger d'une case jouée : reflet clair en haut, ombre en bas (couleur seule, sans signe : client, 06/12). */
-const RELIEF = 'shadow-[inset_0_2px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25)]';
+const RELIEF = 'shadow-[inset_0_2px_0_rgba(255,255,255,0.4),inset_0_-2px_0_rgba(0,0,0,0.3)]';
 
 /**
  * Progression de la série en cases : une par question prévue, grise tant qu'elle n'est pas jouée,
- * verte si juste, orange si trouvée au 2e essai, rouge si fausse (couleur seule, léger relief) ; la case en cours est entourée. Les cases se partagent la
+ * verte si juste, orange si trouvée au 2e essai, rouge si fausse (couleur seule, léger relief) ; la case en cours est soulignée. Les cases se partagent la
  * largeur (elles rétrécissent quand la série est longue). La partie jouée prend feu avec les bonnes
  * réponses d'affilée.
  */
@@ -29,7 +29,8 @@ export function SeriesBar(p: { readonly marks: readonly Issue[]; readonly total:
   return (
     <div className="relative flex-1">
       <div
-        className="border-outline bg-track flex h-6 items-stretch gap-0.5 rounded-full border-[length:var(--stroke-sm)] p-0.5 shadow-[inset_0_3px_6px_rgba(0,0,0,0.45)]"
+        // Même barre que le combat (client, 06/12) : rectangle incliné, cases séparées par des traits.
+        className="flex h-5 -skew-x-12 items-stretch overflow-hidden rounded-sm border-2 border-black/70 bg-black/60"
         role="progressbar"
         aria-label="Progression de la série"
         aria-valuemin={0}
@@ -48,13 +49,13 @@ export function SeriesBar(p: { readonly marks: readonly Issue[]; readonly total:
                 : state === 'wrong'
                   ? 'bg-danger'
                   : state === 'current'
-                    ? 'bg-white/35 ring-2 ring-white'
-                    : 'bg-white/15';
+                    ? 'bg-white/30 shadow-[inset_0_0_0_2px_white]'
+                    : 'bg-transparent';
           return (
             <span
               key={i}
               data-state={state}
-              className={`min-w-0 flex-1 rounded-full ${look} ${state === 'todo' || state === 'current' ? '' : RELIEF}`}
+              className={`min-w-0 flex-1 border-r-2 border-black/50 last:border-r-0 ${look} ${state === 'todo' || state === 'current' ? '' : RELIEF}`}
             ></span>
           );
         })}
