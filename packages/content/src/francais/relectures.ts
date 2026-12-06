@@ -470,4 +470,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f3-discours-indirect-libre', version: 1, lot: 'fr-3e-03', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f3-alternance-paroles', version: 1, lot: 'fr-3e-03', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f3-registres-ecrivains', version: 1, lot: 'fr-3e-03', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f6-chaine-accord-gn', version: 2, lot: 'rp-fr-6e-05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f6-accord-sujet-verbe', version: 2, lot: 'rp-fr-6e-05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f6-participe-etre', version: 2, lot: 'rp-fr-6e-05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f6-participe-avoir-cod', version: 2, lot: 'rp-fr-6e-05', date: '2026-12-06', verdict: 'ok' },
 ];

@@ -372,6 +372,10 @@ const REPRISES = [
   'f6-marques-temps',
   'f6-passe-compose-plus-que-parfait',
   'f6-variations-radical',
+  'f6-chaine-accord-gn',
+  'f6-accord-sujet-verbe',
+  'f6-participe-etre',
+  'f6-participe-avoir-cod',
 ];
 
 describe('détecteur : catalogue', () => {

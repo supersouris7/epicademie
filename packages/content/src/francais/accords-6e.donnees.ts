@@ -549,18 +549,19 @@ export const sourcesAccords6e = (...ids: readonly string[]): string[] => [
 // ───────────────────────── Sens des notions ─────────────────────────
 
 const forme = faitAccord6e('a6-forme-composee');
+const avoirRegle = faitAccord6e('a6-avoir-regle');
 
 export const SENS_ACCORDS_6E = {
   chaine: {
     type: 'usage',
-    text: 'En relisant ton texte, tu corriges surtout l’accord dans le groupe nominal.',
+    text: 'En relisant ton texte, tu vérifies surtout les accords : dans le groupe nominal, et entre le sujet et le verbe.',
     source: PROGRAMME,
     citation:
       'Au cycle 3, la normalisation de son texte porte essentiellement sur l’accord dans le groupe nominal, l’accord du sujet avec le verbe et l’attribut du sujet.',
   },
   sujetVerbe: {
-    type: 'savais-tu',
-    text: 'Tu apprends deux chaînes d’accords : dans le groupe nominal, et entre le groupe sujet et le verbe.',
+    type: 'usage',
+    text: 'Pour écrire une phrase, tu suis deux chaînes d’accords : celle du groupe nominal, et celle du sujet avec le verbe.',
     source: PROGRAMME,
     citation:
       'comprenne et applique les différentes chaînes d’accords dans la phrase (dans le groupe nominal et entre groupe sujet et verbe)',
@@ -572,9 +573,9 @@ export const SENS_ACCORDS_6E = {
     citation: forme.citation,
   },
   avoir: {
-    type: 'usage',
-    text: 'Tu peux améliorer ton texte en le relisant, ou en le faisant relire par un camarade.',
-    source: PROGRAMME,
-    citation: 'un retour sur son propre texte, grâce à sa propre relecture, ou celle de ses pairs',
+    type: 'savais-tu',
+    text: 'Avec avoir, le participe passé s’accorde avec le COD seulement s’il précède le verbe : « je l’ai lavée ».',
+    source: avoirRegle.source,
+    citation: avoirRegle.citation,
   },
 } as const satisfies Readonly<Record<string, Sens>>;
