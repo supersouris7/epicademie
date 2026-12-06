@@ -7,7 +7,7 @@ const states = () => Array.from(document.querySelectorAll('[data-state]'), (c) =
 describe('barre de la série en cases', () => {
   it('une case par question : verte si juste, rouge si fausse, la suivante en cours', () => {
     render(<SeriesBar marks={['seul', 'rate', 'rattrape']} total={5} streak={0} />);
-    expect(states()).toEqual(['right', 'wrong', 'right', 'current', 'todo']);
+    expect(states()).toEqual(['right', 'wrong', 'retry', 'current', 'todo']);
     const bar = screen.getByRole('progressbar', { name: 'Progression de la série' });
     expect(bar).toHaveAttribute('aria-valuenow', '3');
     expect(bar).toHaveAttribute('aria-valuemax', '5');
