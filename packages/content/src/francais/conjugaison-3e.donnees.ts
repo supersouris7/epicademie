@@ -69,7 +69,7 @@ export const TEMPS: Readonly<Record<TempsId, TempsInfo>> = {
     id: 'ind-passe-simple',
     mode: 'indicatif',
     nom: 'passé simple',
-    marque: 'le passé simple s’écrit en un mot, avec des terminaisons comme -a, -it, -ut, -èrent ou -irent',
+    marque: 'le passé simple s’écrit en un mot, avec des terminaisons comme -a, -is, -it, -ut, -èrent ou -irent',
   },
   'ind-passe-anterieur': {
     id: 'ind-passe-anterieur',
@@ -500,11 +500,7 @@ const sens = (type: Sens['type'], text: string, id: string): Sens => {
 
 export const SENS_CONJUGAISON_3E = {
   identifier: [
-    sens(
-      'usage',
-      'Reconnaître le temps d’un verbe aide à comprendre quand se passe l’action d’un texte.',
-      'c3-2020-sens',
-    ),
+    sens('usage', 'Le temps employé est lié au sens du texte : le reconnaître aide à le comprendre.', 'c3-2020-sens'),
   ],
   subjonctif: [sens('savais-tu', 'Le subjonctif sert à dire un souhait, un regret ou un doute.', 'subj-modales')],
   subjonctifPasse: [
@@ -515,7 +511,7 @@ export const SENS_CONJUGAISON_3E = {
     ),
   ],
   irreguliers: [
-    sens('savais-tu', 'Un verbe irrégulier change souvent de radical selon le temps et la personne.', 'irr-radicaux'),
+    sens('savais-tu', 'Un verbe irrégulier utilise plusieurs formes de radical quand on le conjugue.', 'irr-radicaux'),
   ],
 } as const;
 

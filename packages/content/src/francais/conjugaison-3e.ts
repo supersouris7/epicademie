@@ -337,7 +337,7 @@ function subjonctifDraft(rng: Rng, level: Level): QuestionDraft {
           {
             prompt: `Choisis la forme de « ${v} » au subjonctif présent qui complète la phrase.`,
             figure: texte([`${amorce}… ${SUITES[v]}.`], 'La phrase'),
-            hint: 'Le début de la phrase appelle le subjonctif : écarte les formes du futur et de l’imparfait.',
+            hint: 'Le début de la phrase appelle le subjonctif : écarte les formes du présent, du futur, de l’imparfait et du conditionnel.',
             etapes: etapesCompleter(v, p),
           },
         );
@@ -416,7 +416,7 @@ function piegesPasse(v: Verbe, p: number, temps: readonly TempsId[]): (readonly 
     const f = texteForme(v, x, p);
     const why =
       x === 'subj-present'
-        ? `« ${f} » est au subjonctif présent : l’action est déjà terminée, il faut le passé du subjonctif.`
+        ? `« ${f} » est au subjonctif présent : il s’écrit en un mot, or le subjonctif passé s’écrit en deux mots.`
         : `« ${f} » ${pourquoiSubj(x)} : le subjonctif passé s’écrit avec l’auxiliaire au subjonctif et le participe passé.`;
     return [f, why] as const;
   });
@@ -588,15 +588,11 @@ function irregulierDraft(rng: Rng, level: Level): QuestionDraft {
         rng,
         bon,
         faux.map(
-          ([f, q]) =>
-            [
-              f,
-              `« ${f} » est la forme de « ${at(PRONOMS, q)} » : le radical change d’une personne à l’autre.`,
-            ] as const,
+          ([f, q]) => [f, `« ${f} » est la forme de « ${at(PRONOMS, q)} » : relis la personne demandée.`] as const,
         ),
         {
           prompt: `Choisis la forme de « ${v} » au présent avec « ${at(PRONOMS, p)} ».`,
-          hint: 'Regarde la personne demandée : le radical de ce verbe change selon la personne.',
+          hint: 'Regarde la personne demandée : la forme du verbe change selon la personne.',
           etapes: [
             `Repère la personne demandée : « ${at(PRONOMS, p)} ».`,
             'Écarte les formes qui appartiennent à une autre personne.',
@@ -657,7 +653,7 @@ function irregulierDraft(rng: Rng, level: Level): QuestionDraft {
             (q) =>
               [
                 texteForme(v, t, q),
-                `« ${texteForme(v, t, q)} » est la forme de « ${pronomTemps(q, t)} » : le radical change d’une personne à l’autre.`,
+                `« ${texteForme(v, t, q)} » est la forme de « ${pronomTemps(q, t)} » : relis la personne demandée.`,
               ] as const,
           ),
       ];
