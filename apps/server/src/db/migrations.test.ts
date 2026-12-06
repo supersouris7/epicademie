@@ -1098,6 +1098,7 @@ describe('rôles d’administration (0027)', () => {
 describe('Campus v2 (0052)', () => {
   it('depuis une base en 0051 avec un Campus v1 : profils intacts, v1 abandonné ; un équipement par profil ; retour arrière', async () => {
     const dir = migrationsUpTo(52); // jusqu'à 0051
+    const to52 = migrationsUpTo(53); // jusqu'à 0052 (la suite est testée à part)
     try {
       database = await openDatabase('pglite://memory');
       await runMigrations(database, dir);
@@ -1110,8 +1111,8 @@ describe('Campus v2 (0052)', () => {
         sql`insert into campus_notebook (profile_id, node_id, entry_values) values (${lea}, 'n1', '{"total":12}')`,
       );
       await db.execute(sql`insert into campus_runs (profile_id, node_id) values (${lea}, 'n1')`);
-      await runMigrations(database, MIGRATIONS_DIR);
-      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      await runMigrations(database, to52);
+      expect((await schemaStatus(database, to52)).upToDate).toBe(true);
       expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
       for (const table of ['campus_notebook', 'campus_runs'])
         expect(rows(await db.execute(sql.raw(`select 1 from ${table}`))), table).toEqual([]);
@@ -1144,6 +1145,107 @@ describe('Campus v2 (0052)', () => {
       await expect(db.execute(sql`select 1 from campus_equipment`)).rejects.toThrow();
       expect(rows(await db.execute(sql`select * from campus_nodes`))).toEqual([]);
       expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 55 }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+      rmSync(to52, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('Campus v3 (0053)', () => {
+  it('depuis une base en 0052 avec un Campus v2 : niveaux gardés, Observatoire et campagnes supprimés, nouvelles tables, retour arrière', async () => {
+    const dir = migrationsUpTo(53); // jusqu'à 0052
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      const lea = 'ffffffff-4444-4444-8444-ffffffffffff';
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        (${lea}, 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 40)`);
+      for (const [id, level, tested] of [
+        ['jardin', 2, true],
+        ['mare', 1, false],
+        ['observatoire', 1, true],
+        ['serre', 1, true],
+      ] as const)
+        await db.execute(
+          sql`insert into campus_equipment (profile_id, equipment_id, level, tested) values (${lea}, ${id}, ${level}, ${tested})`,
+        );
+      await db.execute(sql`insert into campus_notebook (profile_id, equipment_id, level, score, total) values
+        (${lea}, 'mare', 1, 4, 4), (${lea}, 'jardin', 1, 2, 3), (${lea}, 'observatoire', 1, 1, 3)`);
+      await db.execute(
+        sql`insert into campus_runs (profile_id, equipment_id, level, rotation) values (${lea}, 'mare', 1, 2)`,
+      );
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+      // v2 → v3 : jardin, mare, serre gardent leur niveau et leur état ; l'Observatoire et la campagne en cours disparaissent.
+      expect(
+        rows(
+          await db.execute(sql`select equipment_id, level, tested, stars from campus_equipment order by equipment_id`),
+        ),
+      ).toEqual([
+        { equipment_id: 'eco-jardin', level: 2, tested: true, stars: [0, 0, 0] },
+        { equipment_id: 'eco-mare', level: 1, tested: false, stars: [0, 0, 0] },
+        { equipment_id: 'eco-serre', level: 1, tested: true, stars: [0, 0, 0] },
+      ]);
+      expect(
+        rows(await db.execute(sql`select target_id, stars, journal from campus_notebook order by target_id`)),
+      ).toEqual([
+        { target_id: 'eco-jardin', stars: 2, journal: null },
+        { target_id: 'eco-mare', stars: 3, journal: null },
+      ]);
+      expect(rows(await db.execute(sql`select 1 from campus_runs`))).toEqual([]);
+      // Nouvelles règles : un seul état par élément, un emplacement de décor ne porte qu'un décor, le compteur existe.
+      const unlock = sql`insert into campus_unlocks (profile_id, unlock_id, kind, state) values (${lea}, 'panne-courant', 'evenement', 'open')`;
+      await db.execute(unlock);
+      await expect(db.execute(unlock)).rejects.toThrow();
+      await expect(
+        db.execute(
+          sql`insert into campus_unlocks (profile_id, unlock_id, kind, state) values (${lea}, 'x', 'autre', 'open')`,
+        ),
+      ).rejects.toThrow();
+      await db.execute(
+        sql`insert into campus_decor (profile_id, decor_id, slot) values (${lea}, 'eco-arbre', 'eco-1')`,
+      );
+      await expect(
+        db.execute(sql`insert into campus_decor (profile_id, decor_id, slot) values (${lea}, 'eco-buisson', 'eco-1')`),
+      ).rejects.toThrow();
+      await db.execute(
+        sql`insert into campus_decor (profile_id, decor_id) values (${lea}, 'eco-buisson'), (${lea}, 'maths-banc')`,
+      );
+      await db.execute(sql`insert into campus_profile (profile_id, campaigns) values (${lea}, 3)`);
+      await db.execute(
+        sql`insert into campus_equipment (profile_id, equipment_id, level) values (${lea}, 'tech-atelier', 1)`,
+      );
+      await db.execute(sql`delete from profiles`);
+      for (const table of ['campus_equipment', 'campus_notebook', 'campus_unlocks', 'campus_decor', 'campus_profile'])
+        expect(rows(await db.execute(sql.raw(`select 1 from ${table}`))), table).toEqual([]);
+      // Retour arrière écrit dans le fichier : les tables repartent au format v2 (identifiants sans préfixe), rien d'autre ne bouge.
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        (${lea}, 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 55)`);
+      await db.execute(
+        sql`insert into campus_equipment (profile_id, equipment_id, level) values (${lea}, 'eco-mare', 2), (${lea}, 'tech-atelier', 1)`,
+      );
+      await db.execute(
+        sql`insert into campus_unlocks (profile_id, unlock_id, kind, state) values (${lea}, 'panne-courant', 'evenement', 'open')`,
+      );
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0053_campus_v3.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5))
+        .join(' ')
+        .split(';')
+        .filter((statement) => statement.trim() !== '');
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(sql`select 1 from campus_unlocks`)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select equipment_id, level from campus_equipment`))).toEqual([
+        { equipment_id: 'mare', level: 2 },
+      ]);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 55 }]);
+      await db.execute(
+        sql`insert into campus_runs (profile_id, equipment_id, level, rotation) values (${lea}, 'mare', 1, 0)`,
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

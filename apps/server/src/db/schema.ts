@@ -19,6 +19,7 @@ import type {
   AccessAction,
   AdminRole,
   CampusEquipmentId,
+  CampusTargetId,
   AccountRole,
   Offer,
   ReportReason,
@@ -942,9 +943,9 @@ export const studiedChapters = pgTable(
 );
 
 /**
- * Campus (docs/adr/0063, v2), tables propres à un profil, supprimées avec lui. Le Campus ne crédite jamais rien.
- * `campus_equipment` : une ligne par équipement construit (niveau, campagne terminée à ce niveau, capteur de pH) ;
- * le Jardin, gratuit, est créé à la première action. La clé primaire garantit une seule construction.
+ * Campus (docs/adr/0063 et 0064, v3), tables propres à un profil, supprimées avec lui. Le Campus ne crédite jamais rien.
+ * `campus_equipment` : une ligne par bâtiment construit (niveau, campagne terminée à ce niveau, capteur de pH, meilleures
+ * étoiles par niveau) ; le Jardin, gratuit, est créé à la première action. La clé primaire garantit une seule construction.
  */
 export const campusEquipment = pgTable(
   'campus_equipment',
@@ -956,15 +957,20 @@ export const campusEquipment = pgTable(
     level: smallint('level').notNull(),
     tested: boolean('tested').notNull().default(false),
     phSensor: boolean('ph_sensor').notNull().default(false),
+    stars: smallint('stars')
+      .array()
+      .notNull()
+      .default(sql`'{0,0,0}'::smallint[]`),
     builtAt: timestamp('built_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     primaryKey({ columns: [t.profileId, t.equipmentId] }),
     check('campus_equipment_level', sql`${t.level} between 1 and 3`),
+    check('campus_equipment_stars', sql`cardinality(${t.stars}) = 3`),
   ],
 );
 
-/** Carnet de terrain : une entrée par campagne terminée (thème, niveau, score). 50 au plus par profil. */
+/** Carnet de décisions : une entrée par campagne terminée (cible, niveau, score, étoiles, phrase du carnet). 50 au plus par profil. */
 export const campusNotebook = pgTable(
   'campus_notebook',
   {
@@ -972,29 +978,83 @@ export const campusNotebook = pgTable(
     profileId: uuid('profile_id')
       .notNull()
       .references(() => profiles.id, { onDelete: 'cascade' }),
-    equipmentId: text('equipment_id').$type<CampusEquipmentId>().notNull(),
+    targetId: text('target_id').$type<CampusTargetId>().notNull(),
     level: smallint('level').notNull(),
     score: smallint('score').notNull(),
     total: smallint('total').notNull(),
+    stars: smallint('stars').notNull().default(1),
+    journal: jsonb('journal').$type<{ decided: string; basedOn: string }>(),
     createdAt: createdAt(),
   },
   (t) => [index('campus_notebook_profile').on(t.profileId, t.createdAt)],
 );
 
 /**
- * Campagne en cours : au plus une par profil. Le serveur garde la graine du scénario (nulle : scénario par défaut),
- * la rotation des questions, le capteur de pH au lancement, la question courante et le score.
+ * Campagne en cours : au plus une par profil. Le serveur garde la graine du scénario (nulle : scénario par défaut), le
+ * capteur de pH au lancement, la carte courante, les cartes réussies du premier coup et les erreurs.
  */
 export const campusRuns = pgTable('campus_runs', {
   profileId: uuid('profile_id')
     .primaryKey()
     .references(() => profiles.id, { onDelete: 'cascade' }),
-  equipmentId: text('equipment_id').$type<CampusEquipmentId>().notNull(),
+  targetId: text('target_id').$type<CampusTargetId>().notNull(),
   level: smallint('level').notNull(),
   seed: integer('seed'),
-  rotation: integer('rotation').notNull().default(0),
   ph: boolean('ph').notNull().default(false),
   position: integer('position').notNull().default(0),
   score: integer('score').notNull().default(0),
+  errors: integer('errors').notNull().default(0),
+  /** La carte courante a déjà été ratée (pas de point si elle est réussie ensuite). */
+  missed: boolean('missed').notNull().default(false),
   startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Projets transverses (`done`), monuments (`built` puis `done`) et événements (`open`, `done`, `ignored`) d'un profil,
+ * avec les meilleures étoiles de leur campagne. La clé primaire garantit un seul état par élément.
+ */
+export const campusUnlocks = pgTable(
+  'campus_unlocks',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    unlockId: text('unlock_id').notNull(),
+    kind: text('kind').$type<'projet' | 'monument' | 'evenement'>().notNull(),
+    state: text('state').$type<'built' | 'done' | 'open' | 'ignored'>().notNull(),
+    stars: smallint('stars').notNull().default(0),
+    at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.profileId, t.unlockId] }),
+    check('campus_unlocks_kind', sql`${t.kind} in ('projet', 'monument', 'evenement')`),
+    check('campus_unlocks_state', sql`${t.state} in ('built', 'done', 'open', 'ignored')`),
+    check('campus_unlocks_stars', sql`${t.stars} between 0 and 3`),
+  ],
+);
+
+/** Décors possédés par un profil et leur emplacement (nul : dans l'inventaire) ; un emplacement ne porte qu'un décor. */
+export const campusDecor = pgTable(
+  'campus_decor',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    decorId: text('decor_id').notNull(),
+    slot: text('slot'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.profileId, t.decorId] }),
+    uniqueIndex('campus_decor_slot')
+      .on(t.profileId, t.slot)
+      .where(sql`${t.slot} is not null`),
+  ],
+);
+
+/** Compteur de campagnes terminées (il déclenche les événements) : une ligne par profil. */
+export const campusProfile = pgTable('campus_profile', {
+  profileId: uuid('profile_id')
+    .primaryKey()
+    .references(() => profiles.id, { onDelete: 'cascade' }),
+  campaigns: integer('campaigns').notNull().default(0),
 });

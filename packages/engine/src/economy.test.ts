@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AVAILABLE_HEROES,
-  CAMPUS_PRICES,
-  campusUpgradeCost,
+  CAMPUS_COSTS,
   ITEM_PRICES,
   ITEMS,
   DIAMOND_PRICE,
@@ -223,19 +222,31 @@ describe('gains attendus des coffres : l’échelle unique garde l’économie',
     expected(daily)[1] +
     (expected(streak[4])[1] + expected(streak[7])[1]) / 7 +
     median(population(player).map((o) => o.coins)) / SCHOOL_DAYS;
-  /** Les trois équipements payants au niveau 1 (le Jardin est gratuit). */
-  const TREE = CAMPUS_PRICES.mare + CAMPUS_PRICES.observatoire + CAMPUS_PRICES.serre;
+  /** Un quartier complet : 3 bâtiments et leurs 6 améliorations (le Jardin de l'Écologie est gratuit), plus le monument. */
+  const BUILD = CAMPUS_COSTS.first + CAMPUS_COSTS.second + CAMPUS_COSTS.third;
+  const UPGRADES = 3 * (CAMPUS_COSTS.upgrade[0] + CAMPUS_COSTS.upgrade[1]);
+  const QUARTER = BUILD + UPGRADES;
+  /** v3a : Écologie (Jardin gratuit), Technologie, Informatique et Maths appliquées, tous les bâtiments au niveau 3 (monuments à part). */
+  const V3A = 4 * QUARTER - CAMPUS_COSTS.first;
 
-  it('Campus : un 1er équipement en 3 jours de jeu, les trois au niveau 1 en 10 jours pour un élève en difficulté', () => {
+  it('Campus : le 1er bâtiment de chaque quartier à portée d’un jour de jeu, même pour un élève en difficulté', () => {
     const struggling = coinsPerDay({ accuracy: 0.35, seriesPerDay: 1 });
-    expect(CAMPUS_PRICES.mare / struggling).toBeLessThanOrEqual(3);
-    expect(TREE / struggling).toBeLessThanOrEqual(10);
-    expect(CAMPUS_PRICES.mare / coinsPerDay(REGULAR)).toBeLessThanOrEqual(2);
+    expect(CAMPUS_COSTS.first).toBeLessThanOrEqual(struggling);
+    expect(CAMPUS_COSTS.first / coinsPerDay(REGULAR)).toBeLessThanOrEqual(1);
   });
 
-  it('Campus : prix du Jardin (gratuit), des équipements et des améliorations', () => {
-    expect(CAMPUS_PRICES).toEqual({ jardin: 0, mare: 110, observatoire: 125, serre: 150 });
-    expect([campusUpgradeCost(1), campusUpgradeCost(2)]).toEqual([100, 135]);
+  it('Campus : les 12 bâtiments de la v3a au niveau 3 se financent en 90 jours de jeu, même pour un élève en difficulté', () => {
+    const struggling = coinsPerDay({ accuracy: 0.35, seriesPerDay: 1 });
+    expect(V3A / struggling).toBeLessThanOrEqual(90);
+    // Un quartier complet : ≈ 1 060 pièces, plus 200 pour son monument ; jamais plus de la moitié des gains d'une année type.
+    expect(QUARTER).toBe(1060);
+    expect(V3A / coinsPerDay(REGULAR)).toBeLessThan(SCHOOL_DAYS / 2);
+  });
+
+  it('Campus : prix du premier bâtiment, des suivants, des améliorations et du monument', () => {
+    expect([CAMPUS_COSTS.first, CAMPUS_COSTS.second, CAMPUS_COSTS.third]).toEqual([40, 120, 180]);
+    expect(CAMPUS_COSTS.upgrade).toEqual([90, 150]);
+    expect(CAMPUS_COSTS.monument).toBe(200);
   });
 
   it.each([

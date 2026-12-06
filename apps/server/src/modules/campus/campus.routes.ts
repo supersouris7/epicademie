@@ -13,7 +13,7 @@ export function campusRoutes(campus: CampusService, owns: Ownership) {
     });
     route(app, api.campusFund, async ({ params, body, actor }) => {
       await owns.profile(actor(), params.id);
-      return campus.fund(params.id, body.equipmentId);
+      return campus.fund(params.id, body.targetId);
     });
     route(app, api.campusModule, async ({ params, actor }) => {
       await owns.profile(actor(), params.id);
@@ -21,11 +21,19 @@ export function campusRoutes(campus: CampusService, owns: Ownership) {
     });
     route(app, api.campusStart, async ({ params, body, actor }) => {
       await owns.profile(actor(), params.id);
-      return campus.start(params.id, body.equipmentId);
+      return campus.start(params.id, body.targetId);
     });
     route(app, api.campusAnswer, async ({ params, body, actor }) => {
       await owns.profile(actor(), params.id);
       return campus.answer(params.id, body);
+    });
+    route(app, api.campusIgnore, async ({ params, body, actor }) => {
+      await owns.profile(actor(), params.id);
+      return campus.ignore(params.id, body.eventId);
+    });
+    route(app, api.campusDecor, async ({ params, body, actor }) => {
+      await owns.profile(actor(), params.id);
+      return campus.decor(params.id, body);
     });
     route(app, api.campusNotebook, async ({ params, actor }) => {
       await owns.profile(actor(), params.id);
