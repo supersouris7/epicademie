@@ -229,7 +229,7 @@ const multNiveau2 = (rng: Rng): QuestionDraft => {
       },
       {
         label: String(plus ? a + k : a - k),
-        why: `On ${plus ? 'multiplie' : 'divise'} par ${k} : on ne ${plus ? 'additionne' : 'soustrait'} pas.`,
+        why: `On ${plus ? 'multiplie' : 'divise'} par ${k} : on ${plus ? 'n’additionne' : 'ne soustrait'} pas.`,
       },
       { label: String(a), why: `Ça, c’est le nombre ${de(x)}. ${y} n’en a pas autant.` },
     ]),
@@ -260,7 +260,7 @@ const multNiveau3 = (rng: Rng): QuestionDraft => {
       ],
       [
         plus ? a + k : a - k,
-        `On ${plus ? 'multiplie' : 'divise'} par ${k} : on ne ${plus ? 'additionne' : 'soustrait'} pas.`,
+        `On ${plus ? 'multiplie' : 'divise'} par ${k} : on ${plus ? 'n’additionne' : 'ne soustrait'} pas.`,
       ],
     ]),
     hint: `${k} fois ${plus ? 'plus' : 'moins'} : multiplie ou divise ?`,
@@ -759,11 +759,14 @@ const denNiveau5 = (rng: Rng): QuestionDraft => {
 
 // ——— Optimisation ———
 
+/** « 1 œuf », « 3 œufs ». */
+const mot = (n: number, singulier: string): string => `${singulier}${n > 1 ? 's' : ''}`;
+
 const RANGEMENTS = [
-  { objets: 'livres', cont: 'cartons', un: 'un carton', pleins: 'pleins', seul: 'Un seul carton' },
-  { objets: 'billes', cont: 'sachets', un: 'un sachet', pleins: 'pleins', seul: 'Un seul sachet' },
-  { objets: 'œufs', cont: 'boîtes', un: 'une boîte', pleins: 'pleines', seul: 'Une seule boîte' },
-  { objets: 'photos', cont: 'albums', un: 'un album', pleins: 'pleins', seul: 'Un seul album' },
+  { objets: 'livres', objet: 'livre', cont: 'cartons', un: 'un carton', pleins: 'pleins', seul: 'Un seul carton' },
+  { objets: 'billes', objet: 'bille', cont: 'sachets', un: 'un sachet', pleins: 'pleins', seul: 'Un seul sachet' },
+  { objets: 'œufs', objet: 'œuf', cont: 'boîtes', un: 'une boîte', pleins: 'pleines', seul: 'Une seule boîte' },
+  { objets: 'photos', objet: 'photo', cont: 'albums', un: 'un album', pleins: 'pleins', seul: 'Un seul album' },
 ] as const;
 
 /** Nombre n = cap × q + reste, avec 0 < reste < cap. */
@@ -780,13 +783,13 @@ const optNiveau1 = (rng: Rng): QuestionDraft => {
   return {
     prompt: `On range ${n} ${c.objets} dans des ${c.cont} de ${cap} ${c.objets} au maximum. Combien ${de(c.cont)} faut-il au minimum ?`,
     ...choice(rng, String(q + 1), [
-      { label: String(q), why: `Il reste ${reste} ${c.objets} : il faut ${c.un} de plus.` },
-      { label: String(q + 2), why: `${c.seul} de plus suffit pour les ${reste} ${c.objets} qui restent.` },
+      { label: String(q), why: `Il reste ${reste} ${mot(reste, c.objet)} : il faut ${c.un} de plus.` },
+      { label: String(q + 2), why: `${c.seul} de plus suffit : il ne reste que ${reste} ${mot(reste, c.objet)}.` },
     ]),
-    hint: 'Remplis les contenants au maximum, puis regarde s’il reste quelque chose.',
+    hint: `Remplis chaque ${c.cont.slice(0, -1)} au maximum, puis regarde s’il reste quelque chose.`,
     steps: [
       `Divise ${n} par ${cap} : ${n} = ${cap} × ${q} + ${reste}.`,
-      `Remarque : ${q} ${c.cont} ${c.pleins}, et il reste ${reste} ${c.objets}.`,
+      `Remarque : ${q} ${c.cont} ${c.pleins}, et il reste ${reste} ${mot(reste, c.objet)}.`,
       `Réponds : il faut **${q + 1}** ${c.cont}.`,
     ],
     targetSeconds: 30,
@@ -801,15 +804,15 @@ const optNiveau2 = (rng: Rng): QuestionDraft => {
     return {
       prompt: `On range ${n} ${c.objets} dans des ${c.cont} de ${cap} ${c.objets} au maximum. Combien ${de(c.cont)} faut-il au minimum ?`,
       ...choice(rng, String(q + 1), [
-        { label: String(q), why: `Il reste ${reste} ${c.objets} : il faut ${c.un} de plus.` },
-        { label: String(q + 2), why: `${c.seul} de plus suffit pour les ${reste} ${c.objets} qui restent.` },
+        { label: String(q), why: `Il reste ${reste} ${mot(reste, c.objet)} : il faut ${c.un} de plus.` },
+        { label: String(q + 2), why: `${c.seul} de plus suffit : il ne reste que ${reste} ${mot(reste, c.objet)}.` },
         { label: String(reste), why: `Ça, c’est le nombre ${de(c.objets)} qui restent. On cherche des ${c.cont}.` },
       ]),
-      hint: 'Remplis les contenants au maximum, puis regarde s’il reste quelque chose.',
+      hint: `Remplis chaque ${c.cont.slice(0, -1)} au maximum, puis regarde s’il reste quelque chose.`,
       steps: [
         `Divise ${n} par ${cap} : ${n} = ${cap} × ${q} + ${reste}.`,
-        `Remarque : ${q} ${c.cont} ${c.pleins}, et il reste ${reste} ${c.objets}.`,
-        `Ajoute ${c.un} pour ces ${reste} ${c.objets}.`,
+        `Remarque : ${q} ${c.cont} ${c.pleins}, et il reste ${reste} ${mot(reste, c.objet)}.`,
+        `Ajoute ${c.un} pour le reste : ${reste} ${mot(reste, c.objet)}.`,
         `Réponds : il faut **${q + 1}** ${c.cont}.`,
       ],
       targetSeconds: 40,
@@ -824,14 +827,14 @@ const optNiveau3 = (rng: Rng): QuestionDraft => {
     prompt: `On range ${n} ${c.objets} dans des ${c.cont} de ${cap} ${c.objets} au maximum. Combien ${de(c.cont)} faut-il au minimum ?`,
     answer: num(q + 1),
     traps: traps(r(q + 1), [
-      [q, `Il reste ${reste} ${c.objets} : il faut ${c.un} de plus.`],
-      [q + 2, `${c.seul} de plus suffit pour les ${reste} ${c.objets} qui restent.`],
+      [q, `Il reste ${reste} ${mot(reste, c.objet)} : il faut ${c.un} de plus.`],
+      [q + 2, `${c.seul} de plus suffit : il ne reste que ${reste} ${mot(reste, c.objet)}.`],
     ]),
-    hint: 'Combien de contenants pleins ? Reste-t-il quelque chose ?',
+    hint: `Combien ${de(c.cont)} ${c.pleins} ? Reste-t-il quelque chose ?`,
     steps: [
       `Divise ${n} par ${cap} : ${n} = ${cap} × ${q} + ${reste}.`,
-      `Remarque : ${q} ${c.cont} ${c.pleins}, et il reste ${reste} ${c.objets}.`,
-      `Ajoute ${c.un} pour ces ${reste} ${c.objets}.`,
+      `Remarque : ${q} ${c.cont} ${c.pleins}, et il reste ${reste} ${mot(reste, c.objet)}.`,
+      `Ajoute ${c.un} pour le reste : ${reste} ${mot(reste, c.objet)}.`,
       `Réponds : il faut **${q + 1}** ${c.cont}.`,
     ],
     targetSeconds: 45,
@@ -857,13 +860,13 @@ const optNiveau4 = (rng: Rng): QuestionDraft => {
     answer: num(q + 1),
     traps: traps(r(q + 1), [
       [Math.ceil(a / cap), `N’oublie pas les ${b} ${c.b} : ils prennent aussi place.`],
-      [q, `Il reste ${reste} personnes : il faut ${c.un} de plus.`],
+      [q, `Il reste ${reste} ${mot(reste, 'personne')} : il faut ${c.un} de plus.`],
     ]),
     hint: 'Compte d’abord toutes les personnes ensemble.',
     steps: [
       `Additionne les personnes : ${a} + ${b} = ${total}.`,
       `Divise par ${cap} : ${total} = ${cap} × ${q} + ${reste}.`,
-      `Ajoute ${c.un} pour les ${reste} personnes qui restent.`,
+      `Ajoute ${c.un} pour le reste : ${reste} ${mot(reste, 'personne')}.`,
       `Réponds : il faut **${q + 1}** ${c.cont}.`,
     ],
     targetSeconds: 60,

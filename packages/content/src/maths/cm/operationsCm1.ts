@@ -614,12 +614,12 @@ const CONTENANTS = [
 
 const estNiveau5 = (rng: Rng): QuestionDraft => {
   const [cont, objets] = rng.pick(CONTENANTS);
-  const rd = rng.pick([10, 20, 50]);
+  const rd = rng.pick([20, 50]);
   const m = rng.int(3, 9);
   const ra = 100 * m;
   const k = ra / rd;
   const n = ra + rng.pick([-1, 1]) * rng.int(2, 40);
-  const d = rd + rng.pick([-1, 1]) * rng.int(1, 4);
+  const d = rd + rng.pick([-1, 1]) * rng.int(1, 2);
   return {
     prompt: `On range ${n} ${objets} dans des ${cont} de ${d} ${objets}. Arrondis ${n} à la centaine et ${d} à la dizaine, puis divise : environ combien de ${cont} faut-il ?`,
     answer: num(k),
