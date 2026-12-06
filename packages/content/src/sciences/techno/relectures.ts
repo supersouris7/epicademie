@@ -26,4 +26,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 't4-adresse', version: 1, lot: 'te-4e-03', date: '2026-12-06', verdict: 'ok' },
   { skillId: 't4-programme-evenements', version: 1, lot: 'te-4e-03', date: '2026-12-06', verdict: 'ok' },
   { skillId: 't4-donnees-echangees', version: 1, lot: 'te-4e-03', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 't3-variables', version: 1, lot: 'te-3e-02', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 't3-conditions', version: 1, lot: 'te-3e-02', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 't3-boucles', version: 1, lot: 'te-3e-02', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 't3-evenements-messages', version: 1, lot: 'te-3e-02', date: '2026-12-06', verdict: 'ok' },
 ];
