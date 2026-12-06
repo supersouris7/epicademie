@@ -12,9 +12,11 @@ import { conversionsEnergie } from './conversions-energie.ts';
 import { elementsUnivers } from './elements-univers.ts';
 import { etats } from './etats.ts';
 import { forcesNotion } from './forces.ts';
+import { forcesEquilibre } from './forces-equilibre.ts';
 import { sourcesFormesEnergie } from './formes-energie.ts';
 import { formulesChimiques } from './formules.ts';
 import { frequenceNotion } from './frequence.ts';
+import { gravitationNotion } from './gravitation.ts';
 import { intensiteNotion } from './intensite.ts';
 import { interactionsNotion } from './interactions.ts';
 import { ions } from './ions.ts';
@@ -23,8 +25,10 @@ import { loisCircuits } from './lois-circuits.ts';
 import { masseVolumique } from './masse-volumique.ts';
 import { corpsPurs } from './melanges.ts';
 import { mouvementForce } from './mouvement-force.ts';
+import { mouvementPlanetes } from './mouvement-planetes.ts';
 import { mouvementUniforme } from './mouvement-uniforme.ts';
 import { phAcidesBases } from './ph.ts';
+import { poidsMasse } from './poids-masse.ts';
 import { prefixesSi } from './prefixes.ts';
 import { propagationLumiere } from './propagation-lumiere.ts';
 import { propagationSon } from './propagation-son.ts';
@@ -54,7 +58,8 @@ import { vitessesSignaux } from './vitesse-signaux.ts';
  * Les chapitres 4e « Atomes et transformations » (`donnees-atomes.ts`) et « Mouvement et interactions »
  * (`donnees-interactions.ts`) suivent le même modèle, comme le chapitre 4e « Électricité »
  * (`donnees-electricite.ts`). Le chapitre 4e « Signaux » partage les faits de `donnees-signaux.ts`, et le chapitre 3e
- * « Constitution de la matière » a ses faits dans `donnees-constitution.ts`.
+ * « Constitution de la matière » a ses faits dans `donnees-constitution.ts`, comme le chapitre 3e « Gravitation et poids »
+ * dans `donnees-gravitation.ts`.
  */
 
 const PROG = 'Physique-chimie, cycle 4 (BOEN n° 31 du 30 juillet 2020)';
@@ -188,6 +193,12 @@ export const PHYSIQUE_CHAPTERS: readonly Chapter[] = [
     ions,
     phAcidesBases,
     elementsUnivers,
+  ]),
+  chapter('p3-gravitation', '3e', 'Gravitation et poids', [
+    poidsMasse,
+    gravitationNotion,
+    forcesEquilibre,
+    mouvementPlanetes,
   ]),
   chapter('p3-energie', '3e', 'Puissance et énergie', [power, energy]),
 ];

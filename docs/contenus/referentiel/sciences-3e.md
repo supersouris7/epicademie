@@ -13,7 +13,7 @@
 | Lot        | Chapitre                   | Notions                                                                                               | État actuel            |
 | ---------- | -------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------- |
 | `pc-3e-01` | Constitution de la matière | structure de l'atome ; ions ; pH, acides et bases ; éléments dans l'Univers                           | couverte               |
-| `pc-3e-02` | Gravitation et poids       | poids et masse (P = m × g) ; gravitation ; forces ; mouvement des planètes                            | absente                |
+| `pc-3e-02` | Gravitation et poids       | poids et masse (P = m × g) ; gravitation ; forces ; mouvement des planètes                            | couverte, en relecture |
 | `pc-3e-03` | Énergie                    | énergie cinétique ; conservation de l'énergie ; puissance électrique ; énergie électrique (E = P × t) | partielle (p3-energie) |
 | `pc-3e-04` | Signaux pour communiquer   | ondes lumineuses et sonores ; ultrasons ; transmettre une information ; sécurité                      | absente                |
 | `sv-3e-01` | Génétique                  | cellules et chromosomes ; ADN et gènes ; allèles ; caryotype                                          | absente                |
