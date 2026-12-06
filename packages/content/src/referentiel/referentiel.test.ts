@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { SubjectId } from '@epicademie/shared';
 import { CHAPTERS } from '../catalog.ts';
 import { CE2_CHAPTERS } from '../ce2.ts';
-import { MATHS_REFERENTIAL, REFERENTIALS, competencesOf } from './index.ts';
+import { MATHS_REFERENTIAL, REFERENTIALS, SCIENCES_REFERENTIAL, competencesOf } from './index.ts';
 
 const GRADES = ['cm1', 'cm2', '6e', '5e', '4e', '3e'] as const;
 const ORDER: readonly string[] = ['ce2', ...GRADES];
@@ -56,13 +56,15 @@ describe.each(REFERENTIALS.map((r) => r.subject))('référentiel : %s', (subject
     for (const c of all) visit(c.id, []);
   });
 
-  it('compte 6 à 9 essentielles par classe, sur au moins 3 domaines', () => {
+  it('compte 6 à 9 essentielles par classe, sur au moins 3 domaines (réduit si la classe a peu de chapitres)', () => {
     const domainOf = new Map(chapters.map((c) => [c.id, c.domain]));
     for (const g of grades) {
+      const n = competencesOf(subject, g).length;
+      const nDomains = new Set(competencesOf(subject, g).map((c) => domainOf.get(c.id))).size;
       const essentials = competencesOf(subject, g).filter((c) => c.essential);
-      expect(essentials.length, g).toBeGreaterThanOrEqual(6);
+      expect(essentials.length, g).toBeGreaterThanOrEqual(Math.min(6, Math.ceil(n / 2)));
       expect(essentials.length, g).toBeLessThanOrEqual(9);
-      expect(new Set(essentials.map((c) => domainOf.get(c.id))).size, g).toBeGreaterThanOrEqual(3);
+      expect(new Set(essentials.map((c) => domainOf.get(c.id))).size, g).toBeGreaterThanOrEqual(Math.min(3, nDomains));
     }
   });
 
@@ -82,6 +84,14 @@ describe('référentiel de maths (effectifs figés)', () => {
     const counts = Object.fromEntries(ALL_GRADES.map((g) => [g, competencesOf('maths', g).length]));
     expect(counts).toEqual({ ce2: 9, cm1: 15, cm2: 15, '6e': 18, '5e': 17, '4e': 14, '3e': 13 });
     expect(MATHS_REFERENTIAL.version).toBe(2);
+  });
+});
+
+describe('référentiel de sciences (effectifs figés)', () => {
+  it('fige les effectifs attendus (changer = incrémenter la version)', () => {
+    const counts = Object.fromEntries(GRADES.map((g) => [g, competencesOf('sciences', g).length]));
+    expect(counts).toEqual({ cm1: 3, cm2: 5, '6e': 9, '5e': 11, '4e': 11, '3e': 10 });
+    expect(SCIENCES_REFERENTIAL.version).toBe(1);
   });
 });
 
