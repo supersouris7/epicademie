@@ -86,7 +86,7 @@ const articleSteps = (s: ArticleSentence) => [
 ];
 const articlePrompt = (s: ArticleSentence) => `Complète : « ${gap(s)} » (${s.context})`;
 const ARTICLE_HINT =
-  'La chose est-elle nouvelle, déjà connue, ou en parle-t-on en général ? Écoute aussi le son suivant.';
+  'La chose est-elle nouvelle, déjà connue, ou en parle-t-on en général ? Regarde aussi le premier son du mot suivant.';
 /** Phrases où « Ø » peut être proposé sans ambiguïté (associations, listes à trous). */
 const ZERO_SAFE = ARTICLE_SENTENCES.filter((s) => !s.noZero);
 const byArticle = (...list: Article[]) => ZERO_SAFE.filter((s) => list.includes(s.article));
@@ -96,7 +96,9 @@ function articleChoice(rng: Rng, s: ArticleSentence, options: readonly Article[]
   const { answer, traps } = choice(
     rng,
     label(s.article),
-    offered.filter((o) => o !== s.article).map((o) => ({ label: label(o), why: `${WHY_WRONG[o]} Ici : ${s.why}` })),
+    offered
+      .filter((o) => o !== s.article)
+      .map((o) => ({ label: label(o), why: `${WHY_WRONG[o]} Ici : ${lower(s.why)}` })),
   );
   return { prompt: articlePrompt(s), answer, traps, hint: ARTICLE_HINT, steps: articleSteps(s) };
 }
@@ -236,7 +238,7 @@ const articles: Skill = {
     memo: [
       'Un **article** précède le nom : a présente une chose nouvelle ou un métier, I need a pen.',
       'The désigne une chose connue ou unique : look at the moon, ou un instrument joué, the piano.',
-      'An se place devant un son de voyelle ; Ø (aucun article) sert aux idées générales : birds eat worms.',
+      'An se place devant un son de voyelle ; Ø (aucun article) sert aux idées générales, aux villes et à go to school.',
     ],
     source: source(
       'Utiliser des articles : a, the, Ø',
