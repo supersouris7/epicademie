@@ -47,6 +47,8 @@ import { F4_PAROLES } from './paroles-4e.ts';
 import { F4_TEMPS_PASSIF } from './temps-passif-4e.ts';
 import { F4_MODES } from './modes-4e.ts';
 import { F4_ACCORDS } from './accords-4e.ts';
+import { F4_VOCABULAIRE } from './vocabulaire-4e.ts';
+import { F4_ORTHOGRAPHE } from './orthographe-4e.ts';
 
 /** Français : chapitres publiés (ADR 0034). Le lot de contenu ajoute ses chapitres ici, sans toucher à catalog.ts. */
 export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
@@ -433,5 +435,21 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'orthographe',
     title: 'Les accords',
     skills: F4_ACCORDS,
+  },
+  {
+    id: 'f4-vocabulaire',
+    subject: 'francais',
+    grade: '4e',
+    domain: 'vocabulaire',
+    title: 'Vocabulaire',
+    skills: F4_VOCABULAIRE,
+  },
+  {
+    id: 'f4-orthographe',
+    subject: 'francais',
+    grade: '4e',
+    domain: 'orthographe',
+    title: 'Orthographe',
+    skills: F4_ORTHOGRAPHE,
   },
 ];
