@@ -435,4 +435,10 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f6-coordination', version: 2, lot: 'rp-fr-6e-03', date: '2026-11-30', verdict: 'ok' },
   { skillId: 'f6-subordination', version: 2, lot: 'rp-fr-6e-03', date: '2026-11-30', verdict: 'ok' },
   { skillId: 'f6-conjonctions', version: 2, lot: 'rp-fr-6e-03', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'f4-lexique-theatre-roman', version: 1, lot: 'fr-4e-07', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-composition-mots', version: 1, lot: 'fr-4e-07', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-polysemie-homonymie-connotation', version: 1, lot: 'fr-4e-07', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-figures-style', version: 1, lot: 'fr-4e-07', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-accords-dictee', version: 1, lot: 'fr-4e-07', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-mots-meme-famille', version: 1, lot: 'fr-4e-07', date: '2026-12-06', verdict: 'ok' },
 ];

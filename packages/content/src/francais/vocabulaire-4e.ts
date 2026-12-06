@@ -271,9 +271,16 @@ const EXEMPLES: Readonly<Record<string, string>> = {
   'chrono-': 'chronomètre',
   'hydro-': 'hydroélectrique',
   'aéro-': 'aéroport',
+  'géo-': 'géologie',
+  'photo-': 'photocopie',
+  'bio-': 'biologie',
+  'méga-': 'mégaoctet',
 };
-const exemple = (e: Element): string =>
-  MOTS_SAVANTS.find((m) => m.debut === e.forme || m.fin === e.forme)?.mot ?? EXEMPLES[e.forme] ?? '';
+/** Un mot qui contient l’élément, différent du mot de la question (`sauf`) : l’exemple ne doit jamais être le mot demandé. */
+const exemple = (e: Element, sauf = ''): string =>
+  MOTS_SAVANTS.find((m) => m.mot !== sauf && (m.debut === e.forme || m.fin === e.forme))?.mot ??
+  EXEMPLES[e.forme] ??
+  '';
 
 const premierSens = (e: Element) => at(e.sens, 0);
 const sensAccepte = (e: Element) => motSeul(...e.sens);
@@ -328,7 +335,7 @@ function compositionDraft(rng: Rng, level: Level): QuestionDraft {
           hint: 'Sépare le mot en deux éléments, puis cherche le sens de chacun.',
           etapes: [
             `Sépare le mot : « ${m.debut} » et « ${m.fin} ».`,
-            `Cherche le sens de « ${cible.forme} » dans un autre mot que tu connais, comme « ${exemple(cible)} ».`,
+            `Cherche le sens de « ${cible.forme} » dans un autre mot que tu connais, comme « ${exemple(cible, m.mot)} ».`,
             'Écarte le sens de l’autre élément.',
           ],
         },
@@ -392,8 +399,8 @@ function compositionDraft(rng: Rng, level: Level): QuestionDraft {
           hint: 'Sépare le mot en deux éléments et pense à un autre mot pour chacun.',
           etapes: [
             `Sépare le mot : « ${m.debut} » puis « ${m.fin} ».`,
-            `Cherche le sens du premier élément avec un autre mot, comme « ${exemple(d)} ».`,
-            `Cherche le sens du second élément avec un autre mot, comme « ${exemple(f)} ».`,
+            `Cherche le sens du premier élément avec un autre mot, comme « ${exemple(d, m.mot)} ».`,
+            `Cherche le sens du second élément avec un autre mot, comme « ${exemple(f, m.mot)} ».`,
           ],
         },
       );
