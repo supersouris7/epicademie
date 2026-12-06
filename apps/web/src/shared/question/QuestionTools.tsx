@@ -4,6 +4,8 @@ import { MathText } from './MathText.tsx';
 import { Figure } from './figures/Figure.tsx';
 import { Brouillon, type Stroke } from './tools/Brouillon.tsx';
 import { Calculator } from './tools/Calculator.tsx';
+import { PostedOperation } from './tools/PostedOperation.tsx';
+import { EMPTY_OPERATION, type OperationState } from './operation.ts';
 import { ConversionTable } from './tools/ConversionTable.tsx';
 import { EMPTY_CALC, type CalcState } from './calcState.ts';
 import { conversionNeeded, emptyConversion, unitsIn, type ConversionKind, type ConversionState } from './conversion.ts';
@@ -79,6 +81,7 @@ export function QuestionTools({
   const [bigDraftOpen, setBigDraft] = useState(false);
   const [strokes, setStrokes] = useState<readonly Stroke[]>([]);
   const [calc, setCalc] = useState<CalcState>(EMPTY_CALC);
+  const [operation, setOperation] = useState<OperationState>(EMPTY_OPERATION);
   const [conv, setConv] = useState<ConversionState | null>(null);
   const [fill, setFill] = useState<{ value: string; nonce: number } | null>(null);
 
@@ -150,6 +153,8 @@ export function QuestionTools({
           onStrokes={setStrokes}
           calc={calc}
           onCalc={setCalc}
+          operation={operation}
+          onOperation={setOperation}
           conv={conv}
           onConv={setConv}
           onUse={sendToAnswer}
@@ -159,6 +164,14 @@ export function QuestionTools({
       </PlayDock>
       {help.dialog}
       {/* Brouillon pleine page : l'énoncé reste en haut, la feuille prend tout le reste. */}
+      <FullOperation
+        open={dock.phone && dock.active === 'operation'}
+        question={question}
+        state={operation}
+        onChange={setOperation}
+        onUse={sendToAnswer}
+        onClose={() => setTab(null)}
+      />
       {bigDraft && (
         <BigDraft question={question} picked={picked} strokes={strokes} onChange={setStrokes} onClose={closeBigDraft} />
       )}
@@ -176,6 +189,8 @@ interface ActiveToolProps {
   readonly onStrokes: (s: readonly Stroke[]) => void;
   readonly calc: CalcState;
   readonly onCalc: (s: CalcState) => void;
+  readonly operation: OperationState;
+  readonly onOperation: (s: OperationState) => void;
   readonly conv: ConversionState | null;
   readonly onConv: (s: ConversionState) => void;
   readonly onUse: ((value: string) => void) | undefined;
@@ -202,6 +217,14 @@ function ActiveTool(p: ActiveToolProps) {
           className={phone ? 'h-[clamp(22rem,45dvh,28rem)]' : 'h-full'}
         />,
       );
+    case 'operation':
+      // Sur téléphone, l'outil est en pleine page (`FullOperation`).
+      return phone || !p.onUse
+        ? null
+        : sized(
+            'operation',
+            <PostedOperation state={p.operation} onChange={p.onOperation} onUse={p.onUse} className="h-full" />,
+          );
     case 'brouillon':
       // Sur téléphone, la feuille est déjà en pleine page (`BigDraft`).
       return p.bigDraft
@@ -231,6 +254,7 @@ const PHONE_TOOL_HEIGHT: Record<DockTab, string> = {
   reponse: '',
   // Calculatrice : sa propre hauteur minimale garde toutes les touches entières (voir `Calculator`).
   calculatrice: 'shrink-0',
+  operation: '',
   // Jamais coupé : au plus 3 équipements, en grille de 2 colonnes.
   menu: 'shrink-0',
   brouillon: 'h-[clamp(300px,42dvh,520px)]',
@@ -341,6 +365,48 @@ function BigDraft({
       <div className="min-h-0 flex-1">
         <Brouillon strokes={strokes} onChange={onChange} expanded onToggleExpand={onClose} />
       </div>
+    </div>
+  );
+}
+
+/** Opération posée en pleine page (téléphone) : l'énoncé reste en haut, l'outil prend le reste sans défiler. */
+/** Par-dessus le HUD (z-45, dont la bande se touche pour ouvrir le menu) : tout l'écran est à l'outil, la croix le ferme. */
+function FullOperation({
+  open,
+  question,
+  state,
+  onChange,
+  onUse,
+  onClose,
+}: {
+  readonly open: boolean;
+  readonly question: Question;
+  readonly state: OperationState;
+  readonly onChange: (s: OperationState) => void;
+  readonly onUse: ((value: string) => void) | undefined;
+  readonly onClose: () => void;
+}) {
+  if (!open || !onUse) return null;
+  return (
+    <div
+      className="bg-bg fixed inset-0 z-[46] flex flex-col gap-1.5 p-3"
+      role="dialog"
+      aria-label="Opération posée en pleine page"
+    >
+      <div className="flex shrink-0 items-start gap-2">
+        <h2 className="max-h-[15dvh] min-w-0 flex-1 overflow-y-auto text-base leading-snug font-bold">
+          <MathText text={question.prompt} terms />
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Fermer l’opération"
+          className="cartoon cartoon-press font-display bg-surface-2 h-11 w-11 shrink-0 text-2xl leading-none"
+        >
+          ✕
+        </button>
+      </div>
+      <PostedOperation state={state} onChange={onChange} onUse={onUse} className="min-h-0 flex-1" />
     </div>
   );
 }
