@@ -17,18 +17,21 @@ export const AvatarConfigSchema = z.object({
 export type AvatarConfig = z.infer<typeof AvatarConfigSchema>;
 
 /** Héros jouables (illustrations : apps/web/public/assets/characters). Le héros se change à tout moment. */
-export const HEROES = ['alex', 'lina'] as const;
+export const HEROES = ['alex', 'lina', 'pixel'] as const;
 export type HeroId = (typeof HEROES)[number];
 /** Héros jouables aujourd'hui (illustrations livrées) ; les autres sont « À venir ». */
-export const AVAILABLE_HEROES: readonly HeroId[] = ['alex', 'lina'];
+export const AVAILABLE_HEROES: readonly HeroId[] = ['alex', 'lina', 'pixel'];
 /** Héros débloqués dès la création du profil (les suivants viendront des coffres). */
-export const STARTING_HEROES: readonly HeroId[] = ['alex', 'lina'];
+export const STARTING_HEROES: readonly HeroId[] = ['alex', 'lina', 'pixel'];
 /** Héros proposé par défaut : Lina pour une fille, Alex sinon. */
 export const defaultHero = (gender: Gender | null | undefined): HeroId => (gender === 'fille' ? 'lina' : 'alex');
 const PlayableHeroSchema = z.enum(HEROES).refine((h) => AVAILABLE_HEROES.includes(h), 'Ce héros arrive bientôt');
+/** Nom du chat ninja (confirmé par le client le 06/12/2026) : une seule constante. */
+const PIXEL_NAME = 'Pixel';
 export const HERO_NAMES: Record<HeroId, string> = {
   alex: 'Alex',
   lina: 'Lina',
+  pixel: PIXEL_NAME,
 };
 
 export const ProfileNameSchema = z.string().trim().min(1, 'Le prénom est obligatoire').max(20, '20 caractères maximum');

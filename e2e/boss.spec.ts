@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { BattleView } from '../packages/shared/src/index.ts';
 import { answerBattle } from './battle.ts';
-import { skipDialogue } from './dialogues.ts';
+import { revealBubbles, skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { skipEmperor } from './heroSelect.ts';
 import { openGameMenu } from './hudChecks.ts';
@@ -49,7 +49,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   // Face-à-face : le boss provoque sur le chapitre, Questy répond.
   await expect(page.getByRole('status', { name: /^Sorcier π : .*relatifs/ })).toBeVisible();
   // Échange de vannes : boss, héros, boss, héros.
-  await expect(page.getByTestId('battle-intro').getByRole('status')).toHaveCount(4, { timeout: 10_000 });
+  await revealBubbles(page, page.getByTestId('battle-intro'), 4);
   await skipDialogue(page);
   // Bandeau : mobs restants en barre segmentée, comme des vies.
   await expect(page.getByRole('progressbar', { name: 'Mobs restants' })).toBeVisible({ timeout: 5000 });
@@ -89,7 +89,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
     if (view.mobsDefeated === 4 && !sawBoss) {
       // Arrivée du boss en grand : Questy félicite, sans bouton ni message, un toucher passe.
       const arrival = page.getByTestId('boss-arrival');
-      await expect(arrival.getByRole('status')).toHaveCount(3, { timeout: 8000 }); // boss, héros, Questy
+      await revealBubbles(page, arrival, 3); // boss, héros, Questy
       await expect(arrival).not.toContainText('3 vies');
       await expect(arrival).not.toContainText('Touche l’écran');
       await arrival.getByRole('button', { name: 'Passer' }).click(); // tout est dit : le combat reprend

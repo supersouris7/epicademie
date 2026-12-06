@@ -10,7 +10,7 @@ const boss = bossOf(getChapter('m5-relatifs')!);
 const view = (combo: number, mobsDefeated: number = BATTLE_MOBS) =>
   ({ hearts: 3, maxHearts: 3, shield: false, bossLives: 3, mobsDefeated, combo }) as BattleView;
 const hud = (screenState: Partial<BattleScreen>) => (
-  <BattleHud screen={{ ...initialBattleScreen, ...screenState }} hero="alex" boss={boss} arena="" />
+  <BattleHud screen={{ ...initialBattleScreen, ...screenState }} hero="alex" boss={boss} />
 );
 const level = () => screen.queryByTestId('bar-energy')?.getAttribute('data-level') ?? null;
 

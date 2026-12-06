@@ -2,6 +2,7 @@ import type { BattleView } from '@epicademie/shared';
 import type { ArenaEnemy } from '../../../shared/battle/BattleArena.tsx';
 import { type BossExpression, type PiBotHead } from '../../../design/assets.ts';
 import { bossHeadId, bossPoseId, mobHeadId, mobName, mobOf, type BossIdentity } from '../../../design/bosses.ts';
+import { hasCombatSprites } from '../../../design/combat-sprites.ts';
 import { onBoss, type BattleScreen } from './state.ts';
 
 /** Adversaires affichés pendant un combat de boss (fonctions pures, sans état). */
@@ -11,6 +12,7 @@ export const bossEnemy = (boss: BossIdentity): ArenaEnemy => ({
   key: 'boss',
   name: boss.name,
   boss: true,
+  actor: hasCombatSprites(boss.id) ? boss.id : undefined,
   image: bossPoseId(boss.id, 'idle'),
   poses: {
     idle: bossPoseId(boss.id, 'idle'),

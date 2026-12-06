@@ -15,7 +15,7 @@ apps/web/
 │   ├── branding/  characters/{alex,zoe,leo,mia,questy}/  bosses/{maths,physics,biology,french,history,general,minions}/
 │   ├── weapons/  projectiles/  icons/{navigation,resources,status,subjects,tools,modes,items}/
 │   ├── hud/{frames,buttons,tiles}/  rewards/{medals,chests,collectibles}/
-│   └── environments/{backgrounds,arenas,tiles,props}/  effects/{impacts,particles,transitions}/
+│   └── environments/{backgrounds,tiles,props}/  effects/{impacts,particles,transitions}/
 ├── scripts/assets/
 │   ├── build.ts      SVG provisoires (générés en code, palette imposée) → `pnpm --filter @epicademie/web assets:svg`
 │   ├── plan.ts       arborescence + guide ChatGPT + liste des images livrées → `assets:plan`

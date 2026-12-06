@@ -200,7 +200,7 @@ describe('API profils', () => {
       })
     ).json<Profile>();
     expect(p.hero).toBe('alex');
-    expect((await app.inject(`/api/v1/profiles/${p.id}/heroes`)).json()).toEqual({ heroes: ['alex', 'lina'] });
+    expect((await app.inject(`/api/v1/profiles/${p.id}/heroes`)).json()).toEqual({ heroes: ['alex', 'lina', 'pixel'] });
     const res = await app.inject({ method: 'PATCH', url: `/api/v1/profiles/${p.id}`, payload: { hero: 'lina' } });
     expect(res.statusCode).toBe(200);
     expect(res.json<Profile>().hero).toBe('lina');
@@ -263,7 +263,9 @@ describe('API profils', () => {
         })
       ).json<{ chests: { rarity: string; hero: unknown }[] }>();
       expect(collected.chests.at(-1)).toMatchObject({ rarity: 'legendaire', hero: null });
-      expect((await lucky.http.inject(`/api/v1/profiles/${p.id}/heroes`)).json()).toEqual({ heroes: ['alex', 'lina'] });
+      expect((await lucky.http.inject(`/api/v1/profiles/${p.id}/heroes`)).json()).toEqual({
+        heroes: ['alex', 'lina', 'pixel'],
+      });
     } finally {
       await lucky.close();
     }

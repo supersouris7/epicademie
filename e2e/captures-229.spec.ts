@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import type { BattleView } from '../packages/shared/src/index.ts';
 import { openAnswer } from './answer.ts';
 import { answerBattle } from './battle.ts';
-import { skipDialogue } from './dialogues.ts';
+import { revealBubbles, skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { quitFromPause } from './hudChecks.ts';
 import { skipEmperor } from './heroSelect.ts';
@@ -202,7 +202,7 @@ test('captures : fin de combat, boss vaincu', async ({ page }, info) => {
     }
     if (view.mobsDefeated === 4 && !sawBoss) {
       const arrival = page.getByTestId('boss-arrival');
-      await expect(arrival.getByRole('status')).toHaveCount(3, { timeout: 8000 });
+      await revealBubbles(page, arrival, 3);
       await arrival.getByRole('button', { name: 'Passer' }).click();
       await expect(page.getByRole('progressbar', { name: /Vies de/ })).toBeVisible();
       sawBoss = true;

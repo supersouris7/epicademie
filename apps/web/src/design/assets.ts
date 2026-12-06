@@ -16,7 +16,6 @@
  */
 import { AVAILABLE } from './assets.available.ts';
 import { SVG_ASSETS } from './assets.generated.ts';
-import { envAssets } from './catalog/arenas.ts';
 import { empereurAssets, minionAssets, piBotAssets, sorcierAssets } from './catalog/bosses.ts';
 import { brandAssets } from './catalog/brand.ts';
 import { effectAssets } from './catalog/effects.ts';
@@ -37,7 +36,6 @@ export {
 export { QUESTY_LOOK } from './catalog/questy.ts';
 export { CHARACTERS, type AnimationState, HERO_ANIMS, type HeroExpression } from './catalog/heroes.ts';
 export { BOSS_FACE, type BossExpression, type PiBotHead, type SorcierPose } from './catalog/bosses.ts';
-export { ARENA_VARIANTS } from './catalog/arenas.ts';
 
 export const PLANNED_ASSETS: readonly PlannedAsset[] = [
   ...brandAssets,
@@ -50,7 +48,6 @@ export const PLANNED_ASSETS: readonly PlannedAsset[] = [
   ...minionAssets,
   ...piBotAssets,
   ...effectAssets,
-  ...envAssets,
   keyArt,
 ];
 

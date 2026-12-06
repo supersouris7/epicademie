@@ -72,7 +72,7 @@ describe('combat de boss', () => {
         expect(arrival).not.toHaveTextContent('3 vies');
         expect(within(arrival).queryByRole('button', { name: /Au combat/ })).not.toBeInTheDocument();
         // Les répliques arrivent toutes seules, une à une (un minuteur par réplique).
-        for (const ms of [2300, 1400, 1400]) await wait(ms);
+        for (let k = 0; k < 30; k++) await wait(500); // écrire, lire, bulle suivante (une étape par rendu)
         expect(within(arrival).getAllByRole('status')).toHaveLength(3);
         expect(arrival).not.toHaveTextContent(/Touche l’écran/);
         await user.click(within(arrival).getByRole('button', { name: 'Passer' }));
@@ -82,7 +82,7 @@ describe('combat de boss', () => {
       if (rage) {
         sawRage = true;
         // En grand sous le HUD, sans question ni saisie dessous.
-        expect(document.querySelector('[data-hud]')!.nextElementSibling).toBe(rage);
+        expect(document.querySelector('[data-hud-slot]')!.nextElementSibling).toBe(rage);
         expect(screen.queryByRole('tabpanel')).not.toBeInTheDocument();
         expect(rage).not.toHaveTextContent(/Touche l’écran/);
         await wait(700); // anti double-toucher, au début seulement
@@ -102,37 +102,67 @@ describe('combat de boss', () => {
     expect(server.calls.some((c) => c.path.endsWith('/finish'))).toBe(true);
   });
 
-  it('dialogues : un toucher affiche la réplique suivante sans attendre, le dernier lance le combat', async () => {
+  it('dialogues : un toucher finit d’écrire la bulle, puis affiche la suivante ; le dernier lance le combat', async () => {
     const { user } = renderApp(PATH, { fakeTimers: true, battleAnswers: true });
     const pass = await screen.findByRole('button', { name: 'Passer' });
     const intro = screen.getByTestId('battle-intro');
+    const zone = intro.querySelector('[data-tap-zone]')!;
     const replies = () => within(intro).queryAllByRole('status');
-    await user.click(pass); // anti double-toucher : ignoré au tout début
+    // Le HUD est caché (mais sa place réservée) pendant le dialogue.
+    expect(screen.queryByRole('progressbar', { name: 'Mobs restants' })).not.toBeInTheDocument();
+    await user.click(zone); // anti double-toucher : ignoré au tout début
     expect(replies()).toHaveLength(0);
-    await wait(650); // avant la 1re apparition automatique
-    expect(replies()).toHaveLength(0);
+    await wait(650);
+    await user.click(zone);
+    expect(replies()).toHaveLength(1);
     for (let n = 1; n <= 4; n++) {
-      await user.click(pass);
+      if (n > 1) {
+        await user.click(zone); // bulle précédente déjà écrite : la suivante jaillit
+        expect(replies()).toHaveLength(n);
+      }
+      // Le texte s'écrit lettre à lettre : un toucher l'écrit en entier avant de passer à la suite.
+      const last = replies()[n - 1]!;
+      const full = last.getAttribute('aria-label')!.split(' : ').slice(1).join(' : ');
+      const typed = () => last.querySelector('[data-typed]')!;
+      expect(typed().textContent).not.toBe(full);
+      await user.click(zone);
       expect(replies()).toHaveLength(n);
+      expect(typed().textContent).toBe(full);
       expect(intro).not.toHaveTextContent(/Touche l’écran/);
     }
-    await user.click(pass);
+    await user.click(zone); // après la dernière bulle : le combat commence
+    expect(pass).not.toBeInTheDocument();
+    await wait(1100);
+    expect(await screen.findByRole('progressbar', { name: 'Mobs restants' })).toBeInTheDocument();
+    // « En garde ! » claque une fois le HUD en place, puis s'efface.
+    expect(screen.getByText('En garde !')).toBeInTheDocument();
+    await wait(1500);
+    expect(screen.queryByText('En garde !')).not.toBeInTheDocument();
+  });
+
+  it('dialogues : « Passer » saute tout et lance le combat', async () => {
+    const { user } = renderApp(PATH, { fakeTimers: true, battleAnswers: true });
+    await screen.findByRole('button', { name: 'Passer' });
+    await wait(700);
+    await user.click(screen.getByRole('button', { name: 'Passer' }));
     expect(screen.queryByRole('button', { name: 'Passer' })).not.toBeInTheDocument();
     await wait(1100);
     expect(await screen.findByRole('progressbar', { name: 'Mobs restants' })).toBeInTheDocument();
   });
 
-  it('dialogues : sans toucher, les répliques arrivent l’une après l’autre ; Entrée avance aussi', async () => {
+  it('dialogues : sans toucher, les bulles arrivent l’une après l’autre ; Entrée avance aussi', async () => {
     const { user } = renderApp(PATH, { fakeTimers: true, battleAnswers: true });
     await screen.findByRole('button', { name: 'Passer' });
     const replies = () => within(screen.getByTestId('battle-intro')).queryAllByRole('status');
     await wait(1100);
     expect(replies()).toHaveLength(1);
-    await wait(1900);
+    for (let k = 0; k < 7; k++) await wait(500); // le temps d'écrire et de lire la première
     expect(replies()).toHaveLength(2);
-    await user.keyboard('{Enter}');
+    await user.keyboard('{Enter}'); // finit d'écrire la 2e
+    await user.keyboard('{Enter}'); // 3e bulle
     expect(replies()).toHaveLength(3);
-    await user.keyboard(' ');
+    await user.keyboard(' '); // finit la 3e
+    await user.keyboard(' '); // 4e bulle
     expect(replies()).toHaveLength(4);
   });
 
@@ -326,7 +356,7 @@ describe('combat de boss', () => {
     await skipIntro(user);
     await answer(user, server);
     await wait(600); // au milieu de l'animation
-    const hud = container.querySelector('[data-hud]')!;
+    const hud = container.querySelector('[data-hud-slot]')!;
     const scene = screen.getByTestId('battle-scene');
     // La scène suit le HUD (jamais par-dessus) ; ni énoncé ni saisie pendant ce temps.
     expect(hud.nextElementSibling).toBe(scene);

@@ -2,54 +2,19 @@ import { useEffect, useState } from 'react';
 import { Sprite } from '../ui/game/Sprite.tsx';
 import { motion, useReducedMotion } from 'motion/react';
 import type { HeroId } from '@epicademie/shared';
-import type { HeroExpression } from '../../design/assets.ts';
 import { PassZone } from '../ui/game/PassZone.tsx';
 import { GameButton } from '../ui/game/GameButton.tsx';
-import { QuestyPose } from '../ui/mascot/QuestyPose.tsx';
-import type { QuestyPoseId } from '../ui/mascot/poses.ts';
-import type { MoodId } from '../ui/mascot/moods.ts';
 import { HeroFace } from './HeroFace.tsx';
 import { Bubble } from '../ui/Bubble.tsx';
-import { assetSrc, PLACEHOLDER_SRC, type BossExpression } from '../../design/assets.ts';
-import { bossHeadId } from '../../design/bosses.ts';
-import { mustFlip } from '../../design/orientation.ts';
+import { assetSrc, PLACEHOLDER_SRC } from '../../design/assets.ts';
 import { RETRY_SECONDS } from '../lib/battleLines.ts';
-
-/** Questy en pied qui parle, bulle à sa droite (au-dessus de l'arène). */
-export function QuestySays({
-  text,
-  pose = 'montre',
-  mood = 'happy',
-  delay = 0.5,
-}: {
-  readonly text: string;
-  readonly pose?: QuestyPoseId;
-  readonly mood?: MoodId;
-  readonly delay?: number;
-}) {
-  return (
-    <motion.div
-      initial={{ y: 30, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ delay, type: 'spring', stiffness: 220, damping: 16 }}
-      className="flex items-center gap-3"
-      role="status"
-    >
-      <span className="shrink-0">
-        <QuestyPose pose={pose} mood={mood} size={96} />
-      </span>
-      <Bubble tail="left" className="flex-1 px-4 py-3 text-lg sm:text-xl">
-        {text}
-      </Bubble>
-    </motion.div>
-  );
-}
 
 /** Secousse de l'écran quand le boss atterrit. */
 export function Shake({ children, delay = 0.9 }: { readonly children: React.ReactNode; readonly delay?: number }) {
   const reduce = useReducedMotion();
   return (
     <motion.div
+      className="absolute inset-0"
       animate={reduce ? undefined : { x: [0, -10, 10, -6, 6, 0], y: [0, 4, -4, 2, 0] }}
       transition={{ delay, duration: 0.45 }}
     >
@@ -115,52 +80,6 @@ export function RetryCountdown({
         Non, voir le bilan
       </button>
     </div>
-  );
-}
-
-/** Tête du boss avec son expression (portrait livré, sinon remplaçant). */
-function bossPortrait(bossId: string, expression: BossExpression) {
-  return assetSrc(bossHeadId(bossId, expression)) ?? PLACEHOLDER_SRC;
-}
-
-/** Le boss parle : sa tête à droite, bulle rouge à gauche (face au héros). */
-export function BossSays({
-  bossId,
-  name,
-  text,
-  expression = 'moqueur',
-  delay = 0.5,
-}: {
-  readonly bossId: string;
-  readonly name: string;
-  readonly text: string;
-  readonly expression?: BossExpression;
-  readonly delay?: number;
-}) {
-  const src = bossPortrait(bossId, expression);
-  return (
-    <motion.div
-      initial={{ scale: 0.85, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{ delay, type: 'spring', stiffness: 220, damping: 16 }}
-      className="flex items-center gap-3"
-      role="status"
-      aria-label={`${name} : ${text}`}
-    >
-      <Bubble tail="right" tone="villain" className="flex-1 px-4 py-3 text-lg sm:text-xl">
-        {text}
-      </Bubble>
-      {src && (
-        // Posée à droite : la tête regarde vers le centre (le héros), à gauche.
-        <img
-          src={src}
-          alt=""
-          aria-hidden
-          className="h-20 w-20 shrink-0 object-contain"
-          style={{ transform: mustFlip(bossHeadId(bossId, expression), 'left') ? 'scaleX(-1)' : undefined }}
-        />
-      )}
-    </motion.div>
   );
 }
 
@@ -266,34 +185,6 @@ export function RageScene({
         </Bubble>
       </motion.p>
     </div>
-  );
-}
-
-/** Le héros parle : sa tête à gauche (avec l'expression de la réplique), bulle crème à droite. */
-export function HeroSays({
-  hero,
-  face,
-  text,
-  delay = 0.5,
-}: {
-  readonly hero: HeroId;
-  readonly face: HeroExpression;
-  readonly text: string;
-  readonly delay?: number;
-}) {
-  return (
-    <motion.div
-      initial={{ scale: 0.85, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{ delay, type: 'spring', stiffness: 220, damping: 16 }}
-      className="flex items-center gap-3"
-      role="status"
-    >
-      <HeroFace hero={hero} expression={face} size={72} />
-      <Bubble tail="left" className="flex-1 text-base sm:text-lg">
-        {text}
-      </Bubble>
-    </motion.div>
   );
 }
 

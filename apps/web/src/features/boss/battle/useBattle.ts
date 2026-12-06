@@ -9,7 +9,7 @@ import { ApiError } from '../../../shared/api/client.ts';
 import { bossSays, heroSays, mobSays, questySays } from '../../../shared/lib/dialogue.ts';
 import { playSound, preloadSounds, setSoundEnabled } from '../../../shared/lib/sound.ts';
 import { useTimers } from '../../../shared/lib/timers.ts';
-import { FINAL_POSE_MS, HIT_MS, INTRO_MS, MISS_SCENE_MS, NEXT_MS, RAGE_STEP_MS } from './constants.ts';
+import { FINAL_POSE_MS, GUARD_MS, HIT_MS, INTRO_MS, MISS_SCENE_MS, NEXT_MS, RAGE_STEP_MS } from './constants.ts';
 import {
   bossArrives,
   bossEnrages,
@@ -73,7 +73,11 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
     playSound('appear');
     // Un toucher passe vite au combat (demande produit) : sortie du boss et entrée du mob raccourcies.
     later(500, () => dispatch({ type: 'mobEntered' }));
-    later(1000, () => dispatch({ type: 'introEnded' }));
+    later(1000, () => {
+      dispatch({ type: 'introEnded' });
+      // Le HUD est en place : « En garde ! » claque au centre, puis s'efface.
+      later(GUARD_MS, () => dispatch({ type: 'guardEnded' }));
+    });
   }, [later]);
 
   useEffect(() => {
@@ -170,7 +174,7 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
         dispatch({ type: 'unsent' });
       } else if (result.correct) {
         playSound('correct');
-        dispatch({ type: 'shot', strike: result.strike });
+        dispatch({ type: 'shot', strike: result.strike, final: result.battle.status === 'won' });
         later(HIT_MS, () => {
           playSound('hit');
           dispatch({ type: 'shotLanded', next: result.battle });

@@ -8,14 +8,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  ARENA_VARIANTS,
-  KINDS,
-  PLANNED_ASSETS,
-  QUESTY_LOOK,
-  type AssetKind,
-  type PlannedAsset,
-} from '../../src/design/assets.ts';
+import { KINDS, PLANNED_ASSETS, QUESTY_LOOK, type AssetKind, type PlannedAsset } from '../../src/design/assets.ts';
 import { PALETTE } from '../../src/design/palette.ts';
 
 const WEB = fileURLToPath(new URL('../../', import.meta.url));
@@ -289,13 +282,9 @@ function kitRequests(): KitRequest[] {
   const numberOf = new Map<string, number>();
   const out: KitRequest[] = [];
   // Alex, les arènes et le boss des maths sont livrés (18/11/2026) : plus rien à demander pour eux (l'arme d'Alex reste).
-  // Les variantes d'arène ont leur propre fichier (kit-arenes.md).
   for (const p of PLANNED_ASSETS.filter(
     (q) =>
-      lot.pick(q) &&
-      !q.file.startsWith('characters/alex/') &&
-      !q.file.startsWith('environments/arenas/') &&
-      !q.file.startsWith('bosses/maths/golem-des-equations'),
+      lot.pick(q) && !q.file.startsWith('characters/alex/') && !q.file.startsWith('bosses/maths/golem-des-equations'),
   )) {
     if (numberOf.has(p.id)) continue;
     const n = out.length + 1;
@@ -390,35 +379,6 @@ COHÉRENCE DU KIT COMBAT
   return `${HEADER}\n${head}\n${body}\n\n---\n\n## Correspondance pour l'import (ne concerne pas ChatGPT)\n\n| Demande | Fichiers produits (ordre des cases) |\n|---|---|\n${map}\n`;
 }
 
-/** Fichier des arènes : décors fournis par le client, cadrages tirés par script (rien à demander à ChatGPT). */
-export function arenaFile(): string {
-  const bases = PLANNED_ASSETS.filter((p) => p.kind === 'arena');
-  const rows = ARENA_VARIANTS.map((v) => {
-    const k: AssetKind = KINDS[v.kind];
-    return `| \`${v.suffix || '(aucun)'}\` | ${k.final.join('×')} | ${v.ratio.toFixed(2)}:1 | ${k.framing} |`;
-  }).join('\n');
-  const list = bases.map((b) => `- \`${original(b)}\` — ${b.name} : ${b.prompt}`).join('\n');
-  return `${HEADER}
-# Épicadémie — Arènes
-
-${bases.length} décors fournis par le client (paysage 16:9, style cartoon, sol dégagé au centre), aucun à générer :
-
-${list}
-
-Chaque décor est décliné en ${ARENA_VARIANTS.length} cadrages par \`pnpm --filter @epicademie/web assets:arenas\` (jamais d'étirement) :
-
-| Suffixe | Final | Proportions | Cadrage |
-|---|---|---|---|
-${rows}
-
-Le jeu mesure le cadre et prend le cadrage dont les proportions sont les plus proches. Au-delà du panorama
-(21:9, 32:9, fenêtre très étirée), l'image garde ses proportions, centrée, avec des bords fondus sur un fond
-d'ambiance flouté de la même image ; les combattants restent groupés au centre.
-
-Pour changer un décor : déposer le nouveau PNG 16:9 au même nom dans \`assets-src/originals/environments/arenas/\`, puis relancer le script.
-`;
-}
-
 export function guide(): string {
   const built = buildLots();
   const n = built.at(-1)?.last ?? 0;
@@ -499,7 +459,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   mkdirSync(LOT_DIR, { recursive: true });
   for (const [file, content] of lotFiles()) writeFileSync(join(LOT_DIR, file), content);
   writeFileSync(join(LOT_DIR, 'kit-combat.md'), kitFile());
-  writeFileSync(join(LOT_DIR, 'kit-arenes.md'), arenaFile());
   writeFileSync(AVAILABLE, availableFile());
   console.log(
     `${dirs.size} dossiers, ${PLANNED_ASSETS.length} assets, ${sheets().length} planches → docs/ASSETS-CHATGPT.md + docs/chatgpt/`,

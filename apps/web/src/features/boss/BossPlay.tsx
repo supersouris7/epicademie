@@ -7,7 +7,9 @@ import { useBackGuard, useGameExit } from '../../shared/lib/gameExit.ts';
 import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
 import { Memo } from '../../shared/question/Memo.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
-import { bossOf, randomArena } from '../../design/bosses.ts';
+import { bossOf } from '../../design/bosses.ts';
+import { BattleBackdrop } from '../../shared/battle/BattleBackdrop.tsx';
+import { Announce } from '../../shared/battle/ImpactFx.tsx';
 import { BattleIntro } from './battle/BattleIntro.tsx';
 import { BossHud } from './battle/BossHud.tsx';
 import { BattleQuestion } from './battle/BattleQuestion.tsx';
@@ -47,8 +49,6 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
   const location = useLocation();
   const [toast, showToast] = useToast(2500);
   const boss = bossOf(chapter);
-  // Arène tirée une fois par combat, en rotation par profil.
-  const [arena] = useState(() => randomArena(profile.id));
   const [memo, setMemo] = useState(false);
   const [paused, setPaused] = useState(false);
   const { state: s, question, skill, ...act } = useBattle(profile, chapter, showToast);
@@ -78,68 +78,71 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
       />
     );
 
-  const stage = { screen: s, hero: profile.hero, boss, arena };
+  const stage = { screen: s, hero: profile.hero, boss };
   const staging = s.intro || s.arrival;
   return (
-    <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-3 px-3 pt-3 pb-3 sm:px-4">
-      <BossHud
-        stage={stage}
-        question={asked?.question}
-        hint={hint.control}
-        onPause={() => setPaused(true)}
-        onUseItem={act.spendItem}
-      />
-      {/* Sous le HUD : scènes et questions se partagent la même zone, jamais l'une sur l'autre. */}
-      {s.rage ? (
-        <RageScene bossId={boss.id} name={boss.name} stage={s.rage} lines={s.rageLines} onNext={act.nextRage} />
-      ) : staging ? (
-        // Entrée en scène ou arrivée du boss : en grand, personnages entiers.
-        <BattleIntro
-          hero={profile.hero}
-          heroState={s.heroState}
-          enemy={stagedEnemy(boss, s)}
-          enemyState={s.enemyState}
-          shield={s.battle?.shield ?? false}
-          arena={arena}
-          boss={boss}
-          introStage={s.introStage}
-          arrival={s.arrival}
-          exchange={exchange}
-          arrivalLines={s.arrivalLines}
-          onContinue={act.continueIntro}
+    <div className="relative h-dvh overflow-hidden" data-battle-screen>
+      <BattleBackdrop />
+      <div className="relative mx-auto flex h-full max-w-6xl flex-col gap-3 px-3 pt-3 pb-3 sm:px-4">
+        <BossHud
+          stage={stage}
+          question={asked?.question}
+          hint={hint.control}
+          onPause={() => setPaused(true)}
+          onUseItem={act.spendItem}
         />
-      ) : s.scene ? (
-        <ActionScene {...stage} />
-      ) : asked ? (
-        <BattleQuestion
-          battle={asked.battle}
-          question={asked.question}
-          skill={skill}
-          missed={s.missed}
-          picked={s.picked}
-          onPick={act.pick}
-          onSubmit={act.submit}
-          bubble={hint.bubble}
-          onMemo={() => setMemo(true)}
-          onNext={act.next}
-        />
-      ) : (
-        <BattleWaiting started={s.battle !== null} bossName={boss.name} />
-      )}
-      {memo && skill && <Memo skill={skill} onClose={() => setMemo(false)} />}
-      {paused && (
-        <PauseMenu
-          message="Si tu quittes, le boss garde ses vies : tu pourras revenir l’affronter."
-          quit="Quitter le combat"
-          onRestart={restart}
-          onQuit={leave}
-          onResume={() => {
-            setPaused(false);
-            rearm();
-          }}
-        />
-      )}
-      {toast}
+        {/* Sous le HUD : scènes et questions se partagent la même zone, jamais l'une sur l'autre. */}
+        {s.rage ? (
+          <RageScene bossId={boss.id} name={boss.name} stage={s.rage} lines={s.rageLines} onNext={act.nextRage} />
+        ) : staging ? (
+          // Entrée en scène ou arrivée du boss : en grand, personnages entiers.
+          <BattleIntro
+            hero={profile.hero}
+            heroState={s.heroState}
+            enemy={stagedEnemy(boss, s)}
+            enemyState={s.enemyState}
+            shield={s.battle?.shield ?? false}
+            boss={boss}
+            introStage={s.introStage}
+            arrival={s.arrival}
+            exchange={exchange}
+            arrivalLines={s.arrivalLines}
+            onContinue={act.continueIntro}
+          />
+        ) : s.scene ? (
+          <ActionScene {...stage} />
+        ) : asked ? (
+          <BattleQuestion
+            battle={asked.battle}
+            question={asked.question}
+            skill={skill}
+            missed={s.missed}
+            picked={s.picked}
+            onPick={act.pick}
+            onSubmit={act.submit}
+            bubble={hint.bubble}
+            onMemo={() => setMemo(true)}
+            onNext={act.next}
+          />
+        ) : (
+          <BattleWaiting started={s.battle !== null} bossName={boss.name} />
+        )}
+        {memo && skill && <Memo skill={skill} onClose={() => setMemo(false)} />}
+        {paused && (
+          <PauseMenu
+            message="Si tu quittes, le boss garde ses vies : tu pourras revenir l’affronter."
+            quit="Quitter le combat"
+            onRestart={restart}
+            onQuit={leave}
+            onResume={() => {
+              setPaused(false);
+              rearm();
+            }}
+          />
+        )}
+        {toast}
+      </div>
+      <Announce show={s.guard}>En garde !</Announce>
     </div>
   );
 }

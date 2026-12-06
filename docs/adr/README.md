@@ -73,6 +73,7 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0061](0061-sans-synthese-vocale.md)                   | Sans synthèse vocale : questions avec audio jamais posées                                     | Acceptée            |
 | [0062](0062-contenu-par-matiere-et-budget-de-poids.md) | Contenu par matière à la demande, index du catalogue, fichiers précompressés, budget de poids | Acceptée            |
 | [0063](0063-campus.md)                                 | Campus : projets financés et campagnes de recherche, validés par le serveur                   | Acceptée            |
+| [0064](0064-mode-combat-plein-ecran.md)                | Mode Combat : plein écran, bulles de bande dessinée, sprites alignés, Pixel                   | Acceptée            |
 
 ## Modèle
 

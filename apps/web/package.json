@@ -17,7 +17,6 @@
     "assets:svg": "tsx scripts/assets/build.ts",
     "assets:plan": "tsx scripts/assets/plan.ts",
     "assets:import": "tsx scripts/assets/import.ts",
-    "assets:arenas": "tsx scripts/assets/arenas.ts",
     "assets:flame": "tsx scripts/assets/flame.ts",
     "assets:cut": "tsx scripts/assets/cut.ts",
     "assets:kit": "tsx scripts/assets/kit.ts",
@@ -25,6 +24,7 @@
     "assets:cups": "tsx scripts/assets/cups.ts",
     "assets:frames": "tsx scripts/assets/frames.ts",
     "assets:sprites": "tsx scripts/assets/sprites.ts",
+    "assets:combat": "tsx scripts/assets/combat-sprites.ts",
     "sounds:build": "node scripts/sounds.mjs"
   },
   "dependencies": {
