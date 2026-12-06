@@ -36,7 +36,7 @@ test('captures : mon héros au menu du Mode Histoire', async ({ page }, info) =>
   if (name === 'smartphone') expect(a.y + a.height).toBeLessThanOrEqual(b.y + 1);
   else expect(a.x + a.width).toBeLessThanOrEqual(b.x + 1);
 
-  await mine.getByRole('button', { name: 'Changer' }).click();
+  await mine.getByRole('button', { name: /Changer de héros/ }).click();
   await expect(page.getByRole('dialog', { name: 'Choisis ton héros' })).toBeVisible();
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${dir}/${name}-2-choix.png` });
@@ -54,6 +54,6 @@ test('captures : mon héros au menu du Mode Histoire', async ({ page }, info) =>
   // Retour propre au menu.
   await page.getByRole('dialog', { name: 'Choisis ton héros' }).getByRole('button', { name: 'Retour' }).click();
   await expect(page.getByRole('dialog', { name: 'Choisis ton héros' })).toHaveCount(0);
-  await expect(mine.getByRole('button', { name: 'Changer' })).toBeFocused();
+  await expect(mine.getByRole('button', { name: /Changer de héros/ })).toBeFocused();
   await page.screenshot({ path: `${dir}/${name}-3-retour-menu.png` });
 });

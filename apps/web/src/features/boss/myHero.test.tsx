@@ -18,10 +18,10 @@ describe('Mode Histoire : Mon héros', () => {
     expect(screen.queryByRole('dialog', HERO_DIALOG)).toBeNull();
   });
 
-  it('« Changer » ouvre le choix parmi les héros disponibles ; le choix est enregistré sur le profil', async () => {
+  it('toucher « Mon héros » ouvre le choix parmi les héros disponibles ; le choix est enregistré sur le profil', async () => {
     const { user } = renderApp('/jouer/boss/maths');
     const mine = await screen.findByRole('region', { name: 'Mon héros' });
-    await user.click(within(mine).getByRole('button', { name: 'Changer' }));
+    await user.click(within(mine).getByRole('button', { name: /Changer de héros/ }));
     const dialog = await screen.findByRole('dialog', HERO_DIALOG);
     expect(within(dialog).getAllByRole('radio')).toHaveLength(AVAILABLE_HEROES.length);
     const other = AVAILABLE_HEROES.find((h) => h !== makeProfile().hero)!;
@@ -35,7 +35,7 @@ describe('Mode Histoire : Mon héros', () => {
   it('« Retour » referme le choix sans rien changer', async () => {
     const { user } = renderApp('/jouer/boss/maths');
     const mine = await screen.findByRole('region', { name: 'Mon héros' });
-    await user.click(within(mine).getByRole('button', { name: 'Changer' }));
+    await user.click(within(mine).getByRole('button', { name: /Changer de héros/ }));
     const dialog = await screen.findByRole('dialog', HERO_DIALOG);
     await user.click(within(dialog).getByRole('button', { name: 'Retour' }));
     expect(screen.queryByRole('dialog', HERO_DIALOG)).toBeNull();
@@ -45,7 +45,7 @@ describe('Mode Histoire : Mon héros', () => {
   it('le choix remplace le menu : plein écran hors de l’encadré, fond inerte, retour propre au bouton', async () => {
     const { user, container } = renderApp('/jouer/boss/maths');
     const mine = await screen.findByRole('region', { name: 'Mon héros' });
-    const opener = within(mine).getByRole('button', { name: 'Changer' });
+    const opener = within(mine).getByRole('button', { name: /Changer de héros/ });
     await user.click(opener);
     const dialog = await screen.findByRole('dialog', HERO_DIALOG);
     // Hors de l'encadré (dont l'isolation de pile l'aurait mis sous les tuiles) et du menu.
