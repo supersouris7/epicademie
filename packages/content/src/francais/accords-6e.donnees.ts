@@ -6,6 +6,7 @@ import { FEMININS, PLURIELS_ALS, PLURIELS_AUX, PLURIELS_EAU, PLURIELS_OU_X, fait
 import type { Genre, Nombre, SujetAccorde, VerbeEtre } from './accords.donnees.ts';
 import { ADJ_PARTICULIERS, ADJ_REGULIERS, type Adj } from './accords-cm2.donnees.ts';
 import type { Fait } from './phrases.donnees.ts';
+import type { Sens } from '../types.ts';
 
 const PROGRAMME = 'francais-cycle3-2025';
 const GRAMMAIRE = 'eduscol-grammaire-francais';
@@ -544,3 +545,36 @@ export const faitAccord6e = (id: string): Fait => {
 export const sourcesAccords6e = (...ids: readonly string[]): string[] => [
   ...new Set([PROGRAMME, ...ids.map((id) => faitAccord6e(id).source)]),
 ];
+
+// ───────────────────────── Sens des notions ─────────────────────────
+
+const forme = faitAccord6e('a6-forme-composee');
+
+export const SENS_ACCORDS_6E = {
+  chaine: {
+    type: 'usage',
+    text: 'En relisant ton texte, tu corriges surtout l’accord dans le groupe nominal.',
+    source: PROGRAMME,
+    citation:
+      'Au cycle 3, la normalisation de son texte porte essentiellement sur l’accord dans le groupe nominal, l’accord du sujet avec le verbe et l’attribut du sujet.',
+  },
+  sujetVerbe: {
+    type: 'savais-tu',
+    text: 'Tu apprends deux chaînes d’accords : dans le groupe nominal, et entre le groupe sujet et le verbe.',
+    source: PROGRAMME,
+    citation:
+      'comprenne et applique les différentes chaînes d’accords dans la phrase (dans le groupe nominal et entre groupe sujet et verbe)',
+  },
+  etre: {
+    type: 'savais-tu',
+    text: 'Un temps composé se forme avec l’auxiliaire être ou avoir, suivi du participe passé.',
+    source: forme.source,
+    citation: forme.citation,
+  },
+  avoir: {
+    type: 'usage',
+    text: 'Tu peux améliorer ton texte en le relisant, ou en le faisant relire par un camarade.',
+    source: PROGRAMME,
+    citation: 'un retour sur son propre texte, grâce à sa propre relecture, ou celle de ses pairs',
+  },
+} as const satisfies Readonly<Record<string, Sens>>;
