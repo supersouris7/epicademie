@@ -613,7 +613,10 @@ const siecles: Notion = {
       wrong: [
         { label: '1901', why: '1901 est le début du XXe siècle, pas du XXIe.' },
         { label: '2100', why: '2100 est la dernière année du XXIe siècle.' },
-        { label: '2000', why: 'Piège classique : un siècle commence par une année en 1 ; 2000 termine le XXe siècle.' },
+        {
+          label: '2000',
+          why: 'Piège classique : un siècle commence l’année qui finit par 01 ; 2000 est la dernière année du XXe siècle.',
+        },
       ],
       gap: ['Le XXIe siècle a commencé le premier jour de l’année ', '.', ['2001']],
       ...P_BORNES,
@@ -1066,11 +1069,19 @@ const lisible = (t: string) => t.replace(/\bav\. /g, 'avant ').replace(/\bapr\. 
 
 const finir = (t: string) => (/[.!?]$/.test(t) ? t : `${t}.`);
 
+/** Première bulle de chaque notion : ce que l'enfant fait pour chercher la réponse. */
+const CONSIGNES: Readonly<Record<string, string>> = {
+  'h6-frise-antiquite': 'Imagine une frise : le plus ancien est à gauche, le plus récent à droite.',
+  'h6-avant-apres-jc': 'Regarde d’abord si la date est avant ou après J.-C. ; avant J.-C., on compte à rebours.',
+  'h6-millenaires-siecles': 'Cherche d’abord s’il s’agit d’un siècle ou d’un millénaire, avant ou après J.-C.',
+  'h6-reperes-annuels': 'Demande-toi de quel thème de l’année il s’agit : humanité, cités antiques ou empire romain.',
+};
+
 /**
  * Explication guidée en 3 bulles (README §3) : la 1re dit quoi faire, la 2e donne l'idée, la dernière la réponse en gras.
  * Les associations et remises en ordre sont reprises en 3 bulles aussi.
  */
-function guider(draft: QuestionDraft): QuestionDraft {
+function guider(draft: QuestionDraft, id: string): QuestionDraft {
   const { answer, steps } = draft;
   if (answer.kind === 'match') {
     const paires = answer.left.map((l, i) => `**${l} → ${answer.right[answer.pairs[i] ?? 0]}**`);
@@ -1105,7 +1116,7 @@ function guider(draft: QuestionDraft): QuestionDraft {
     .replace(/\.\*\*\.$/, '.**');
   const consigne = draft.figure
     ? 'Relis le texte ligne par ligne, puis repère la ligne utile.'
-    : 'Lis la question, puis repère le mot qui dit quoi chercher.';
+    : (CONSIGNES[id] ?? 'Lis la question, puis repère le mot qui dit quoi chercher.');
   const prompt =
     answer.kind === 'text' && !draft.prompt.includes('?')
       ? draft.prompt.replace('Sans proposition : ', 'Sans proposition, complète : ')
@@ -1122,6 +1133,6 @@ export const SKILLS: readonly Skill[] = NOTIONS.map((n) => {
     version: 2,
     sens: [sens],
     lesson: { ...base.lesson, sources: [...new Set([...(base.lesson.sources ?? []), sens.source])] },
-    generate: (rng, level) => guider(base.generate(rng, level)),
+    generate: (rng, level) => guider(base.generate(rng, level), n.id),
   };
 });
