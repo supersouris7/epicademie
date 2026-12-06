@@ -77,6 +77,13 @@ export const nextChapterTier = (chapter: MasteryChapter, best: BestOf, cup: Boss
 /** Part minimale (en %) des notions de la classe médaillées pour chaque palier de classe. */
 export const CLASS_TIER_PERCENT: Record<BossMedal, number> = { bronze: 20, argent: 40, or: 70, diamant: 100 };
 
+/** Une notion compte pour les titres de classe dès sa première médaille (Bronze). */
+export const hasMedal = (best: number): boolean => skillTier(best) !== null;
+
+/** Notions médaillées à atteindre pour le palier `tier` d'une classe de `total` notions. */
+export const classTierTarget = (tier: BossMedal, total: number): number =>
+  Math.ceil((CLASS_TIER_PERCENT[tier] * total) / 100);
+
 /** Palier de classe mérité : `done` notions médaillées sur `total` ; null sous 20 % ou sans notion. */
 export function classTierReached(done: number, total: number): BossMedal | null {
   if (total <= 0) return null;

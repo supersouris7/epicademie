@@ -177,6 +177,11 @@ describe('chemin des matières', () => {
     const tile = steps.at(-1)!;
     expect(tile).toHaveTextContent('Prochain titre : Coach de 5e');
     expect(tile).not.toHaveTextContent('Toutes les matières');
+    // Barre vers le prochain titre : aucune notion médaillée au départ.
+    expect(
+      within(tile).getByRole('progressbar', { name: 'Avancée vers le prochain titre', hidden: true }),
+    ).toBeInTheDocument();
+    expect(tile).toHaveTextContent(/0 \/ \d+ notions médaillées/);
     expect(tile.querySelector('img[data-frame="bronze"]')?.getAttribute('src')).toContain('frames/bronze.webp');
   });
 
