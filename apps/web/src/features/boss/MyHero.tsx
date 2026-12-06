@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { HERO_NAMES, type Profile } from '@epicademie/shared';
 import { assetSrc } from '../../design/assets.ts';
 import { CharacterSprite } from '../../shared/ui/game/CharacterSprite.tsx';
@@ -6,11 +7,39 @@ import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { HeroSelect } from '../profiles/index.ts';
 
 /**
+ * Plein écran au-dessus de tout : sorti de l'encadré (dont `isolate` enfermerait son z-index sous les tuiles
+ * suivantes) et monté sur le body ; le reste de la page est inerte (ni clic, ni focus) et ne défile plus.
+ */
+function FullScreen({ children }: { readonly children: ReactNode }) {
+  const [node] = useState(() => document.createElement('div'));
+  useEffect(() => {
+    document.body.append(node);
+    const others = [...document.body.children].filter((el) => el !== node && !(el as HTMLElement).inert);
+    for (const el of others) (el as HTMLElement).inert = true;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    node.querySelector<HTMLElement>('button')?.focus();
+    return () => {
+      for (const el of others) (el as HTMLElement).inert = false;
+      document.body.style.overflow = overflow;
+      node.remove();
+    };
+  }, [node]);
+  return createPortal(children, node);
+}
+
+/**
  * « Mon héros » : le personnage du joueur, en entier, avec le choix d'en changer (écran arcade existant).
  * Le héros est enregistré sur le profil et sert dans tous les modes : il n'y a pas d'autre écran de choix.
  */
 export function MyHero({ profile }: { readonly profile: Profile }) {
   const [choosing, setChoosing] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const close = () => {
+    setChoosing(false);
+    // Retour propre au menu : le focus revient sur « Changer ».
+    queueMicrotask(() => opener.current?.focus());
+  };
   const background = assetSrc('environments-equipement-fond');
   return (
     <section
@@ -32,11 +61,15 @@ export function MyHero({ profile }: { readonly profile: Profile }) {
           Mon héros
         </h2>
         <p className="font-display text-lg leading-tight text-white">{HERO_NAMES[profile.hero]}</p>
-        <GameButton variant="accent" onClick={() => setChoosing(true)}>
+        <GameButton ref={opener} variant="accent" onClick={() => setChoosing(true)}>
           Changer
         </GameButton>
       </div>
-      {choosing && <HeroSelect profile={profile} onDone={() => setChoosing(false)} onBack={() => setChoosing(false)} />}
+      {choosing && (
+        <FullScreen>
+          <HeroSelect profile={profile} onDone={close} onBack={close} />
+        </FullScreen>
+      )}
     </section>
   );
 }
