@@ -25,7 +25,7 @@ describe('questions sans audio', () => {
       }
     }
     expect(withAudio).toEqual([]);
-  });
+  }, 60_000); // parcourt toutes les notions : plusieurs secondes sur la CI
 
   it('la graine reste celle demandée et la question est déterministe', () => {
     const { skill } = entries.find((e) => e.skill.id === 'a6-message-court')!;
@@ -53,7 +53,7 @@ describe('questions sans audio', () => {
     expect(entierement).toEqual(NOTIONS_ENTIEREMENT_AUDIO);
     const listed = new Set(entries.map((e) => e.skill.id));
     for (const id of NOTIONS_ENTIEREMENT_AUDIO) expect(listed.has(id)).toBe(false); // retirées des parcours
-  });
+  }, 60_000); // parcourt toutes les notions : plusieurs secondes sur la CI
 
   it('chaque niveau d’une notion garde des questions sans audio', () => {
     const vides: string[] = [];
@@ -65,5 +65,5 @@ describe('questions sans audio', () => {
       }
     }
     expect(vides).toEqual([]);
-  });
+  }, 60_000); // parcourt toutes les notions : plusieurs secondes sur la CI
 });
