@@ -510,7 +510,7 @@ export const changementClimatique: Skill = {
   ],
   lesson: {
     memo: [
-      'Les **gaz à effet de serre** (vapeur d’eau, dioxyde de carbone, méthane) retiennent une partie de la chaleur émise par la Terre : c’est l’**effet de serre**, utile à la vie.',
+      'Les **gaz à effet de serre** (vapeur d’eau, CO2, méthane) retiennent une partie de la chaleur émise par la Terre : c’est l’**effet de serre**, utile à la vie.',
       'Depuis le XIXe siècle, brûler du pétrole, du gaz et du charbon a fait monter ces gaz : c’est le **changement climatique**.',
       'Le **climat** est une moyenne sur plusieurs décennies (30 ans par convention) : une vague de froid relève de la **météo**.',
     ],
