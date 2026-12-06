@@ -488,4 +488,11 @@ export const SOURCES: readonly Source[] = [
     geoconfluences('corridor-ecologique', 'Corridor écologique', 'corridor-ecologique', '2022-06'),
     ecologie('gestion-eau', 'Gestion de l’eau en France', 'politiques-publiques/gestion-leau-france', '2025-10-15'),
   ].map((s) => ({ ...s, consultedOn: '2026-11-29' })),
+  // ——— SVT 3e (lot sv-3e-01) ———
+  ...[
+    academie('cellule', 'cellule'),
+    academie('chromosome', 'chromosome'),
+    academie('caryotype', 'caryotype'),
+    inserm('drepanocytose', 'Drépanocytose', 'drepanocytose', '2020-10-26'),
+  ].map((s) => ({ ...s, consultedOn: '2026-12-06' })),
 ];

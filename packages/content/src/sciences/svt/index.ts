@@ -1,7 +1,11 @@
 import type { Chapter } from '../../types.ts';
+import { adnGenes } from './adn-genes.ts';
 import { agriculture } from './agriculture.ts';
+import { alleles } from './alleles.ts';
 import { biodiversite } from './biodiversite.ts';
 import { caracteresPartages } from './caracteres.ts';
+import { caryotype } from './caryotype.ts';
+import { cellulesChromosomes } from './cellules-chromosomes.ts';
 import { circulationSang } from './circulation.ts';
 import { digestionAliments } from './digestion.ts';
 import { ecosystemes } from './ecosystemes.ts';
@@ -97,5 +101,13 @@ export const SVT_CHAPTERS: readonly Chapter[] = [
     domain: 'svt',
     title: 'Écosystèmes et action humaine',
     skills: [ressources, pollutions, agriculture, preserver],
+  },
+  {
+    id: 'v3-genetique',
+    subject: 'sciences',
+    grade: '3e',
+    domain: 'svt',
+    title: 'Génétique',
+    skills: [cellulesChromosomes, adnGenes, alleles, caryotype],
   },
 ];
