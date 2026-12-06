@@ -47,4 +47,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'p3-conservation-energie', version: 1, lot: 'pc-3e-03', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'p3-puissance', version: 2, lot: 'pc-3e-03', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'p3-energie', version: 2, lot: 'pc-3e-03', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'p3-ondes', version: 1, lot: 'pc-3e-04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'p3-ultrasons', version: 1, lot: 'pc-3e-04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'p3-signal-information', version: 1, lot: 'pc-3e-04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'p3-securite-signaux', version: 1, lot: 'pc-3e-04', date: '2026-12-06', verdict: 'ok' },
 ];
