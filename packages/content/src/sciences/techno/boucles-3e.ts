@@ -53,22 +53,23 @@ const FORMES: Record<Forme, { label: string; why: string }> = {
   },
 };
 const ACTIONS_B = ['faire clignoter la DEL', 'avancer', 'émettre un bip', 'remplir le réservoir'];
+/** [condition (indicatif, pour « si » et « tant que »), entête « jusqu’à ce que » au subjonctif ou vide]. */
 const CONDITIONS_B = [
-  ['le bouton est appuyé', 'jusqu’à ce que'],
-  ['la batterie est au-dessus de 20 %', 'tant que'],
-  ['le niveau d’eau est inférieur à 50 cm', 'tant que'],
-  ['un obstacle est détecté', 'jusqu’à ce que'],
+  ['le bouton est appuyé', 'jusqu’à ce que le bouton soit appuyé'],
+  ['la batterie est au-dessus de 20 %', ''],
+  ['le niveau d’eau est inférieur à 50 cm', ''],
+  ['un obstacle est détecté', 'jusqu’à ce qu’un obstacle soit détecté'],
 ] as const;
 
 const niveau2 = (rng: Rng): QuestionDraft => {
   const forme = rng.pick(['fixe', 'condition', 'si'] as const);
   const action = rng.pick(ACTIONS_B);
-  const [cond, mot] = rng.pick(CONDITIONS_B);
+  const [cond, jusque] = rng.pick(CONDITIONS_B);
   const code =
     forme === 'fixe'
       ? `répéter ${rng.int(3, 12)} fois : ${action}`
       : forme === 'condition'
-        ? `${mot} ${cond} : ${action}`
+        ? `${jusque || `tant que ${cond}`} : ${action}`
         : `si ${cond}, alors ${action}`;
   const autres = (['fixe', 'condition', 'si'] as const).filter((f) => f !== forme);
   return {

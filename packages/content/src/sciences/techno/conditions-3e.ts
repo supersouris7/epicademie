@@ -329,7 +329,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         drapeau && sansSinon > 1 ? sansSinon - 1 : sansSinon,
         'Avec « sinon si », dès qu’un test est vrai, les suivants sont ignorés.',
       ],
-      [drapeau ? final + 1 : final - 1, 'Relis le dernier test : ET exige que les deux parties soient vraies.'],
+      [Math.max(base - 1, 0), 'Relis le dernier test : ET exige que les deux parties soient vraies.'],
     ]),
     hint: 'Teste les lignes dans l’ordre ; dès qu’un test « si » ou « sinon si » est vrai, saute les « sinon si » suivants.',
     steps: [
