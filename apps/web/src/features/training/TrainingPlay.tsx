@@ -112,7 +112,8 @@ function Game(setup: TrainingSetup) {
         report={s.current && <ReportButton question={s.current.question} />}
       >
         <header className="flex min-h-14 shrink-0 items-center gap-3">
-          <HeroBubble hero={profile.hero} face={s.hero.face} text={s.hero.text} nonce={s.hero.nonce} />
+          {/* Entraînement : le héros réagit par son visage, sans bulle de texte (demande du client du 06/12). */}
+          <HeroBubble hero={profile.hero} face={s.hero.face} text="" nonce={s.hero.nonce} />
           <SeriesBar marks={s.marks} total={s.training.length} streak={s.streak} />
         </header>
       </GameHud>
