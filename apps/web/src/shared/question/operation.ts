@@ -22,11 +22,6 @@ export interface CellRef {
 
 export interface OperationState {
   readonly kind: OperationKind;
-  /** Nombres posés (2 à 4 pour l'addition, 2 sinon). */
-  readonly operands: number;
-  /** Lignes de produits partiels (multiplication). */
-  readonly partials: number;
-  readonly cols: number;
   /** Chiffre de chaque case, par `cellKey`. */
   readonly cells: Readonly<Record<string, string>>;
   /** Virgule de chaque ligne : nombre de chiffres à sa droite. */
@@ -34,10 +29,10 @@ export interface OperationState {
   readonly focus: CellRef;
 }
 
-export const MIN_COLS = 4;
-export const MAX_COLS = 8;
-export const MAX_ADD_OPERANDS = 4;
-export const MAX_PARTIALS = 3;
+const MIN_COLS = 3;
+const MAX_COLS = 8;
+const MAX_ADD_OPERANDS = 4;
+const MAX_PARTIALS = 3;
 
 export const rowKey = (r: RowRef): string => `${r.s}${r.i}`;
 export const cellKey = (c: CellRef): string => `${rowKey(c.row)}-${c.rank}`;
@@ -47,45 +42,53 @@ const FIRST_CELL: CellRef = { row: { s: 'o', i: 0 }, rank: 0 };
 
 export const EMPTY_OPERATION: OperationState = {
   kind: 'addition',
-  operands: 2,
-  partials: 2,
-  cols: 6,
   cells: {},
   commas: {},
   focus: FIRST_CELL,
 };
 
+const rankOf = (key: string) => Number(key.split('-')[1]);
+const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+
+/**
+ * La grille grandit toute seule : une colonne de plus apparaît à gauche quand la plus à gauche est
+ * remplie (3 colonnes au départ, 8 au plus).
+ */
+export function colsOf(s: Pick<OperationState, 'cells' | 'commas'>): number {
+  const filled = Object.entries(s.cells).filter(([, d]) => d !== '');
+  const top = Math.max(-1, ...filled.map(([k]) => rankOf(k)), ...Object.values(s.commas));
+  return clamp(top + 2, MIN_COLS, MAX_COLS);
+}
+
+/** Index de la dernière ligne remplie d'une section (-1 : aucune). */
+const lastFilled = (s: Pick<OperationState, 'cells'>, section: RowSection) =>
+  Math.max(
+    -1,
+    ...Object.entries(s.cells)
+      .filter(([k, d]) => d !== '' && k.startsWith(section))
+      .map(([k]) => Number(k.slice(1).split('-')[0])),
+  );
+
+/** Nombres posés : 2, et en addition une ligne de plus quand la dernière est remplie (4 au plus). */
+const operandsOf = (s: OperationState) =>
+  s.kind === 'addition' ? clamp(lastFilled(s, 'o') + 2, 2, MAX_ADD_OPERANDS) : 2;
+
+/** Lignes de produits partiels (multiplication) : 2, puis une 3e quand la 2e est remplie. */
+const partialsOf = (s: OperationState) => clamp(lastFilled(s, 'p') + 2, 2, MAX_PARTIALS);
+
 /** Lignes de saisie, de haut en bas (les traits ne comptent pas). */
-export function rowsOf(s: Pick<OperationState, 'kind' | 'operands' | 'partials'>): RowRef[] {
+export function rowsOf(s: OperationState): RowRef[] {
   const range = (n: number) => Array.from({ length: n }, (_, i) => i);
   return [
     { s: 'c', i: 0 },
-    ...range(s.operands).map((i): RowRef => ({ s: 'o', i })),
-    ...(s.kind === 'multiplication' ? range(s.partials).map((i): RowRef => ({ s: 'p', i })) : []),
+    ...range(operandsOf(s)).map((i): RowRef => ({ s: 'o', i })),
+    ...(s.kind === 'multiplication' ? range(partialsOf(s)).map((i): RowRef => ({ s: 'p', i })) : []),
     { s: 'r', i: 0 },
   ];
 }
 
-const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
-
 export function setKind(s: OperationState, kind: OperationKind): OperationState {
-  const operands = kind === 'addition' ? s.operands : 2;
-  return { ...s, kind, operands, focus: clampFocus({ ...s, kind, operands }, s.focus) };
-}
-
-export function setOperands(s: OperationState, operands: number): OperationState {
-  const max = s.kind === 'addition' ? MAX_ADD_OPERANDS : 2;
-  const next = { ...s, operands: clamp(operands, 2, max) };
-  return { ...next, focus: clampFocus(next, s.focus) };
-}
-
-export function setPartials(s: OperationState, partials: number): OperationState {
-  const next = { ...s, partials: clamp(partials, 1, MAX_PARTIALS) };
-  return { ...next, focus: clampFocus(next, s.focus) };
-}
-
-export function setCols(s: OperationState, cols: number): OperationState {
-  const next = { ...s, cols: clamp(cols, MIN_COLS, MAX_COLS) };
+  const next = { ...s, kind };
   return { ...next, focus: clampFocus(next, s.focus) };
 }
 
@@ -94,27 +97,65 @@ function clampFocus(s: OperationState, f: CellRef): CellRef {
   const rows = rowsOf(s);
   const same = rows.filter((r) => r.s === f.row.s);
   const row = rows.find((r) => sameRow(r, f.row)) ?? same[same.length - 1] ?? rows[1] ?? FIRST_CELL.row;
-  return { row, rank: Math.min(f.rank, s.cols - 1) };
+  return { row, rank: Math.min(f.rank, colsOf(s) - 1) };
 }
 
 export function focusCell(s: OperationState, focus: CellRef): OperationState {
   return { ...s, focus };
 }
 
-/** Tape un chiffre dans la case choisie, puis passe à la case de gauche (sens du calcul). */
-export function typeDigit(s: OperationState, digit: string): OperationState {
-  if (!/^\d$/.test(digit)) return s;
-  const cells = { ...s.cells, [cellKey(s.focus)]: digit };
-  return { ...s, cells, focus: { ...s.focus, rank: Math.min(s.focus.rank + 1, s.cols - 1) } };
+/**
+ * Nombre posé sans virgule : saisi comme on l'écrit, de gauche à droite, et calé tout seul sur les
+ * unités (comme une calculatrice : 3, 4, 7 donnent 347 aligné à droite). Retenues, produits partiels,
+ * résultat, et nombres avec virgule : saisie case par case.
+ */
+const isShifted = (s: OperationState) => s.focus.row.s === 'o' && s.commas[rowKey(s.focus.row)] === undefined;
+
+/** Chiffres d'une ligne, de gauche à droite, cases vides ignorées. */
+function rowDigits(s: OperationState, row: RowRef): string[] {
+  const out: string[] = [];
+  for (let rank = colsOf(s) - 1; rank >= 0; rank--) {
+    const d = s.cells[cellKey({ row, rank })];
+    if (d) out.push(d);
+  }
+  return out;
 }
 
-/** Efface la case choisie ; déjà vide, recule d'une case vers la droite et l'efface. */
+/** Réécrit une ligne avec ces chiffres, alignés à droite. */
+function writeRow(s: OperationState, row: RowRef, digits: readonly string[]): OperationState {
+  const prefix = `${rowKey(row)}-`;
+  const others = Object.entries(s.cells).filter(([k]) => !k.startsWith(prefix));
+  const mine = digits.map((d, n): [string, string] => [cellKey({ row, rank: digits.length - 1 - n }), d]);
+  return { ...s, cells: Object.fromEntries([...others, ...mine]), focus: { row, rank: 0 } };
+}
+
+/**
+ * Tape un chiffre. Nombre posé : il s'ajoute à droite et le nombre se cale sur les unités. Ailleurs : il
+ * s'écrit dans la case choisie, puis on passe à la case de gauche (sens du calcul).
+ */
+export function typeDigit(s: OperationState, digit: string): OperationState {
+  if (!/^\d$/.test(digit)) return s;
+  if (isShifted(s)) {
+    const digits = [...rowDigits(s, s.focus.row), digit];
+    return digits.length > MAX_COLS ? s : writeRow(s, s.focus.row, digits);
+  }
+  const cells = { ...s.cells, [cellKey(s.focus)]: digit };
+  const sideways = s.focus.row.s === 'o';
+  const rank = sideways ? Math.max(s.focus.rank - 1, 0) : Math.min(s.focus.rank + 1, MAX_COLS - 1);
+  return { ...s, cells, focus: { ...s.focus, rank } };
+}
+
+/**
+ * Efface. Nombre posé : son dernier chiffre. Ailleurs : la case choisie ; déjà vide, recule d'une case
+ * (vers la droite, ou vers la gauche dans un nombre posé avec virgule) et l'efface.
+ */
 export function eraseCell(s: OperationState): OperationState {
+  if (isShifted(s)) return writeRow(s, s.focus.row, rowDigits(s, s.focus.row).slice(0, -1));
   const key = cellKey(s.focus);
   const without = (k: string) => Object.fromEntries(Object.entries(s.cells).filter(([x]) => x !== k));
   if (s.cells[key]) return { ...s, cells: without(key) };
-  if (s.focus.rank === 0) return s;
-  const back = { ...s.focus, rank: s.focus.rank - 1 };
+  const back = { ...s.focus, rank: s.focus.rank + (s.focus.row.s === 'o' ? 1 : -1) };
+  if (back.rank < 0 || back.rank >= colsOf(s)) return s;
   return { ...s, cells: without(cellKey(back)), focus: back };
 }
 
@@ -127,7 +168,7 @@ export type Direction = 'left' | 'right' | 'up' | 'down';
 
 export function moveFocus(s: OperationState, dir: Direction): OperationState {
   const { row, rank } = s.focus;
-  if (dir === 'left') return { ...s, focus: { row, rank: Math.min(rank + 1, s.cols - 1) } };
+  if (dir === 'left') return { ...s, focus: { row, rank: Math.min(rank + 1, colsOf(s) - 1) } };
   if (dir === 'right') return { ...s, focus: { row, rank: Math.max(rank - 1, 0) } };
   const rows = rowsOf(s);
   const at = rows.findIndex((r) => sameRow(r, row));
@@ -197,7 +238,7 @@ export function cellLabel(s: OperationState, c: CellRef): string {
  */
 export function readRow(s: OperationState, row: RowRef): string | null {
   const digits: string[] = [];
-  for (let rank = s.cols - 1; rank >= 0; rank--) digits.push(s.cells[cellKey({ row, rank })] ?? '');
+  for (let rank = colsOf(s) - 1; rank >= 0; rank--) digits.push(s.cells[cellKey({ row, rank })] ?? '');
   const first = digits.findIndex((d) => d !== '');
   if (first < 0) return null;
   const used = digits.slice(first);

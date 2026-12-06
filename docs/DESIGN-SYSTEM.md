@@ -243,7 +243,9 @@ quand le coffre est gagné.
 - **Opération posée** (addition jusqu'à 4 lignes, soustraction, multiplication ; pas de division) :
   - une case par chiffre, alignées par rang (unités à droite), retenues au-dessus, trait, produits partiels (multiplication),
     résultat ; la virgule se pose à droite de la case choisie et reste alignée (addition, soustraction) ;
-  - saisie : toucher une case puis le pavé de l'outil (ou le clavier), passage à la case de gauche, flèches, effacer, tout effacer ;
+  - saisie : les nombres posés se tapent comme on les écrit (3, 4, 7 donnent 347, calé sur les unités tout seul ; avec
+    une virgule, de gauche à droite à partir de la case touchée) ; retenues, produits partiels et résultat se saisissent case
+    par case dans le sens du calcul (passage à la case de gauche) ; flèches, effacer, tout effacer ;
     chaque case a un nom (« dizaines, ligne 2 ») ;
   - l'outil ne calcule ni ne corrige : « Envoyer dans la réponse » recopie le résultat écrit (avec sa virgule) ;
   - état gardé pendant la question, remis à zéro à la suivante ; pleine page sur téléphone (par-dessus le HUD), panneau ailleurs.

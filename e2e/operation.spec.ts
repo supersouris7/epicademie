@@ -45,24 +45,32 @@ test('poser 347 + 58 à 360×640, envoyer 405 dans la réponse, valider', async 
   for (const k of await tool.getByRole('button', { name: /^[0-9]$|Effacer|Tout effacer|Envoyer/ }).all()) {
     expect((await k.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
-  for (let i = 0; i < 2; i++) await tool.getByRole('button', { name: 'Plus de lignes' }).click();
-  await fits();
-  await tool.getByRole('button', { name: 'Plus de colonnes' }).click();
-  await tool.getByRole('button', { name: 'Plus de colonnes' }).click();
+  // Pire cas : addition à 4 lignes de 8 chiffres, puis multiplication à 3 produits partiels.
+  const typeIn = async (name: string, digits: string) => {
+    await tool.getByRole('button', { name }).click();
+    for (const d of digits) await tool.getByRole('button', { name: d, exact: true }).click();
+  };
+  await typeIn('unités, ligne 1 : vide', '12345678');
+  await typeIn('unités, ligne 2 : vide', '12345678');
+  await typeIn('unités, ligne 3 : vide', '12345678');
+  await expect(tool.getByRole('button', { name: 'unités, ligne 4 : vide' })).toBeVisible();
   await fits();
   await tool.getByRole('button', { name: 'Multiplication' }).click();
-  await tool.getByRole('button', { name: 'Plus de produits' }).click();
+  await typeIn('unités, produit partiel 1 : vide', '123');
+  await typeIn('unités, produit partiel 2 : vide', '123');
+  await expect(tool.getByRole('button', { name: 'unités, produit partiel 3 : vide' })).toBeVisible();
   await fits();
   await tool.getByRole('button', { name: 'Addition' }).click();
-  for (let i = 0; i < 2; i++) await tool.getByRole('button', { name: 'Moins de colonnes' }).click();
+  await tool.getByRole('button', { name: 'Tout effacer' }).click();
+  await expect(tool.getByRole('button', { name: 'unités, ligne 3 : vide' })).toHaveCount(0);
 
   const type = async (digits: string) => {
     for (const d of digits) await tool.getByRole('button', { name: d, exact: true }).click();
   };
   await tool.getByRole('button', { name: 'unités, ligne 1 : vide' }).click();
-  await type('743');
+  await type('347');
   await tool.getByRole('button', { name: 'unités, ligne 2 : vide' }).click();
-  await type('85');
+  await type('58');
   await tool.getByRole('button', { name: 'unités, résultat : vide' }).click();
   await type('504');
   await expect(tool.getByRole('button', { name: 'dizaines, ligne 1 : 4' })).toBeVisible();

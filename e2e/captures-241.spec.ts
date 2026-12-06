@@ -35,20 +35,20 @@ test('captures : opération posée (addition, retenues, soustraction, multiplica
   const type = async (digits: string) => {
     for (const d of digits) await at(d).click();
   };
+  // Nombres posés : taper de gauche à droite (calé sur les unités) ; résultat : en partant des unités.
   const fill = async (row: string, digits: string) => {
     await at(`unités, ${row} : vide`).click();
     await type(digits);
   };
 
   // 1. Addition, 2 lignes : 347 + 58.
-  await fill('ligne 1', '743');
-  await fill('ligne 2', '85');
+  await fill('ligne 1', '347');
+  await fill('ligne 2', '58');
   await fill('résultat', '504');
   await shot('1-addition-2-lignes');
 
-  // 2. Addition, 3 lignes avec retenues.
+  // 2. Addition, 3 lignes avec retenues (la 3e ligne apparaît quand la 2e est remplie).
   await tool.getByRole('button', { name: 'Tout effacer' }).click();
-  await tool.getByRole('button', { name: 'Plus de lignes' }).click();
   await fill('ligne 1', '857');
   await fill('ligne 2', '968');
   await fill('ligne 3', '549');
@@ -63,19 +63,20 @@ test('captures : opération posée (addition, retenues, soustraction, multiplica
   await at('centaines, ligne 1 : vide').click();
   await at('Virgule à droite de la case choisie').click();
   const decimal = async (row: string, digits: string) => {
-    await at(`centièmes, ${row} : vide`).click();
+    await at(`dizaines, ${row} : vide`).click();
     await type(digits);
   };
-  await decimal('ligne 1', '0425');
-  await decimal('ligne 2', '5781');
-  await decimal('résultat', '5633');
+  await decimal('ligne 1', '5240');
+  await decimal('ligne 2', '1875');
+  await at('centièmes, résultat : vide').click();
+  await type('5633');
   await shot('3-soustraction');
 
   // 4. Multiplication avec produits partiels : 347 × 28.
   await tool.getByRole('button', { name: 'Multiplication' }).click();
   await tool.getByRole('button', { name: 'Tout effacer' }).click();
-  await fill('ligne 1', '743');
-  await fill('ligne 2', '82');
+  await fill('ligne 1', '347');
+  await fill('ligne 2', '28');
   await fill('produit partiel 1', '6772');
   await at('dizaines, produit partiel 2 : vide').click();
   await type('496');

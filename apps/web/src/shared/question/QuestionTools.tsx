@@ -401,7 +401,7 @@ function FullOperation({
           type="button"
           onClick={onClose}
           aria-label="Fermer l’opération"
-          className="cartoon cartoon-press font-display bg-surface-2 h-11 w-11 shrink-0 text-2xl leading-none"
+          className="font-display bg-surface-2 h-11 w-11 shrink-0 rounded-xl text-xl leading-none"
         >
           ✕
         </button>

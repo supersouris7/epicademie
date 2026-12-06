@@ -1,24 +1,18 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import {
-  MAX_ADD_OPERANDS,
-  MAX_COLS,
-  MAX_PARTIALS,
-  MIN_COLS,
   OPERATION_KINDS,
   canComma,
   cellKey,
   cellLabel,
   clearAll,
+  colsOf,
   eraseCell,
   focusCell,
   moveFocus,
   resultValue,
   rowKey,
   rowsOf,
-  setCols,
   setKind,
-  setOperands,
-  setPartials,
   toggleComma,
   typeDigit,
   type CellRef,
@@ -52,9 +46,10 @@ interface PostedOperationProps {
 }
 
 /**
- * Opération posée en colonnes : choix de l'opération, nombre de lignes et de colonnes, cases par rang,
- * pavé de chiffres. Elle ne calcule jamais : l'élève écrit, l'outil range et recopie son résultat.
- * Pose adaptative : pavé sous la grille dans un espace étroit (téléphone), à côté dans un espace large.
+ * Opération posée en colonnes, sobre : une grille minimale qui grandit toute seule (colonne à gauche, ligne
+ * d'addition), des cases à simple soulignement, une seule couleur d'accent (case active et « Envoyer »).
+ * Elle ne calcule jamais : l'élève écrit, l'outil range et recopie son résultat.
+ * Pavé sous la grille dans un espace étroit (téléphone), à côté dans un espace large.
  */
 export function PostedOperation({ state, onChange, onUse, className = '' }: PostedOperationProps) {
   const grid = useRef<HTMLDivElement>(null);
@@ -91,61 +86,49 @@ export function PostedOperation({ state, onChange, onUse, className = '' }: Post
 
   const press = (k: (typeof PAD_KEYS)[number]) =>
     onChange(k === '⌫' ? eraseCell(state) : k === ',' ? toggleComma(state) : typeDigit(state, k));
+  const quiet = 'rounded-xl bg-surface-2 text-ink active:bg-surface';
 
   return (
-    <div data-tool="operation" className={`@container flex min-h-0 flex-col gap-1.5 ${className}`}>
-      <div className="grid shrink-0 grid-cols-3 gap-1.5" role="group" aria-label="Opération">
-        {OPERATION_KINDS.map((k) => (
-          <button
-            key={k}
-            type="button"
-            aria-label={NAME[k]}
-            aria-pressed={state.kind === k}
-            onClick={() => onChange(setKind(state, k))}
-            className={`cartoon cartoon-press flex h-14 min-w-0 flex-col items-center justify-center leading-none ${state.kind === k ? 'bg-accent gloss text-white' : 'bg-surface-2'}`}
-          >
-            <span className="font-display text-2xl" aria-hidden>
+    <div data-tool="operation" className={`@container flex min-h-0 flex-col gap-2 ${className}`}>
+      <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex gap-1.5" role="group" aria-label="Opération">
+          {OPERATION_KINDS.map((k) => (
+            <button
+              key={k}
+              type="button"
+              aria-label={NAME[k]}
+              aria-pressed={state.kind === k}
+              onClick={() => onChange(setKind(state, k))}
+              className={`font-display h-11 w-14 rounded-xl border-2 text-2xl leading-none ${state.kind === k ? 'border-ink bg-ink text-bg' : `border-transparent ${quiet}`}`}
+            >
               {SYMBOL[k]}
-            </span>
-            <span className="text-sm font-bold" aria-hidden>
-              {NAME[k]}
-            </span>
-          </button>
-        ))}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          aria-label="Tout effacer"
+          onClick={() => onChange(clearAll(state))}
+          className={`ml-auto flex h-11 w-11 items-center justify-center ${quiet}`}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5">
+            <path
+              d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
       </div>
 
-      <div className="grid shrink-0 grid-cols-2 gap-1.5">
-        {state.kind === 'multiplication' ? (
-          <Stepper
-            name="produits"
-            value={state.partials}
-            min={1}
-            max={MAX_PARTIALS}
-            onChange={(n) => onChange(setPartials(state, n))}
-          />
-        ) : (
-          <Stepper
-            name="lignes"
-            value={state.operands}
-            min={2}
-            max={state.kind === 'addition' ? MAX_ADD_OPERANDS : 2}
-            onChange={(n) => onChange(setOperands(state, n))}
-          />
-        )}
-        <Stepper
-          name="colonnes"
-          value={state.cols}
-          min={MIN_COLS}
-          max={MAX_COLS}
-          onChange={(n) => onChange(setCols(state, n))}
-        />
-      </div>
-
-      <div className="flex min-h-0 flex-1 flex-col gap-1.5 @md:flex-row @md:gap-3">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 @md:flex-row @md:gap-4">
         <div ref={grid} className="flex min-h-0 min-w-0 flex-1 flex-col justify-center">
           <Columns state={state} onChange={onChange} />
         </div>
-        <div className="grid shrink-0 grid-cols-6 gap-1.5 @md:w-52 @md:grid-cols-3 @md:self-center">
+        <div className="grid shrink-0 grid-cols-6 gap-1.5 @md:w-48 @md:grid-cols-3 @md:self-center">
           {PAD_KEYS.map((k) => (
             <button
               key={k}
@@ -153,7 +136,7 @@ export function PostedOperation({ state, onChange, onUse, className = '' }: Post
               disabled={k === ',' && !canComma(state)}
               aria-label={k === '⌫' ? 'Effacer' : k === ',' ? 'Virgule à droite de la case choisie' : k}
               onClick={() => press(k)}
-              className={`cartoon cartoon-press font-display h-12 min-w-0 text-2xl disabled:opacity-40 ${k === '⌫' ? 'bg-surface-2' : 'bg-surface'}`}
+              className={`font-display h-11 min-w-0 text-xl disabled:opacity-30 ${quiet}`}
             >
               {k}
             </button>
@@ -161,69 +144,14 @@ export function PostedOperation({ state, onChange, onUse, className = '' }: Post
         </div>
       </div>
 
-      <div className="grid shrink-0 grid-cols-5 gap-1.5">
-        <button
-          type="button"
-          onClick={() => onChange(clearAll(state))}
-          className="cartoon cartoon-press bg-surface-2 col-span-2 h-12 px-1 text-base leading-tight font-bold"
-        >
-          Tout effacer
-        </button>
-        <button
-          type="button"
-          disabled={!value}
-          onClick={() => value && onUse(value)}
-          aria-label={value ? `Envoyer ${value} dans ma réponse` : 'Envoyer le résultat dans ma réponse'}
-          className="cartoon cartoon-press bg-primary col-span-3 h-12 px-1 text-base leading-tight font-bold text-white disabled:opacity-40"
-        >
-          Envoyer dans la réponse
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/** Réglage d'un nombre : « − », la valeur (son nom dessous), « + ». */
-function Stepper(p: {
-  readonly name: string;
-  readonly value: number;
-  readonly min: number;
-  readonly max: number;
-  readonly onChange: (n: number) => void;
-}) {
-  const btn =
-    'cartoon cartoon-press bg-surface-2 font-display h-11 w-11 shrink-0 text-2xl leading-none disabled:opacity-40';
-  return (
-    <div className="flex min-w-0 items-center justify-between gap-1" role="group" aria-label={p.name}>
       <button
         type="button"
-        className={btn}
-        disabled={p.value <= p.min}
-        aria-label={`Moins de ${p.name}`}
-        onClick={() => p.onChange(p.value - 1)}
+        disabled={!value}
+        onClick={() => value && onUse(value)}
+        aria-label={value ? `Envoyer ${value} dans ma réponse` : 'Envoyer le résultat dans ma réponse'}
+        className="bg-accent h-12 shrink-0 rounded-xl px-2 text-base font-bold text-white disabled:opacity-40"
       >
-        −
-      </button>
-      <span
-        className="flex min-w-0 flex-col items-center leading-none"
-        aria-live="polite"
-        aria-label={`${p.value} ${p.name}`}
-      >
-        <span className="font-display text-xl" aria-hidden>
-          {p.value}
-        </span>
-        <span className="truncate text-sm font-bold" aria-hidden>
-          {p.name}
-        </span>
-      </span>
-      <button
-        type="button"
-        className={btn}
-        disabled={p.value >= p.max}
-        aria-label={`Plus de ${p.name}`}
-        onClick={() => p.onChange(p.value + 1)}
-      >
-        +
+        Envoyer dans la réponse
       </button>
     </div>
   );
@@ -251,13 +179,15 @@ function Columns({
   readonly onChange: (s: OperationState) => void;
 }) {
   const items = lines(state);
+  const cols = colsOf(state);
   const style: CSSProperties = {
-    gridTemplateColumns: `1.5rem repeat(${state.cols}, minmax(0, 1fr))`,
+    gridTemplateColumns: `1.5rem repeat(${cols}, minmax(0, 1fr))`,
     gridTemplateRows: items
-      .map((l) => ('bar' in l ? '0.375rem' : l.row.s === 'c' ? 'minmax(0, 1.75rem)' : 'minmax(0, 3.25rem)'))
+      .map((l) => ('bar' in l ? '0.375rem' : l.row.s === 'c' ? 'minmax(0, 1.5rem)' : 'minmax(0, 3rem)'))
       .join(' '),
+    maxWidth: `${cols * 4.5 + 1.5}rem`,
   };
-  const signRow = state.kind === 'addition' ? state.operands - 1 : 1;
+  const signRow = state.kind === 'addition' ? items.filter((l) => 'row' in l && l.row.s === 'o').length - 1 : 1;
   const cells: ReactNode[] = [];
   items.forEach((l, n) => {
     if ('bar' in l) {
@@ -266,7 +196,7 @@ function Columns({
           key={`bar${n}`}
           aria-hidden
           className="bg-ink col-span-full self-center rounded-full"
-          style={{ height: 4 }}
+          style={{ height: 3 }}
         />,
       );
       return;
@@ -277,14 +207,14 @@ function Columns({
         {row.s === 'o' && row.i === signRow ? SYMBOL[state.kind] : ''}
       </div>,
     );
-    for (let rank = state.cols - 1; rank >= 0; rank--) {
+    for (let rank = cols - 1; rank >= 0; rank--) {
       const cell: CellRef = { row, rank };
       cells.push(<Cell key={cellKey(cell)} state={state} cell={cell} onChange={onChange} />);
     }
   });
   return (
     <div
-      className="grid min-h-0 gap-x-1.5 gap-y-1"
+      className="mx-auto grid min-h-0 w-full gap-x-1.5 gap-y-0.5"
       style={style}
       role="group"
       aria-label="Opération posée en colonnes"
@@ -309,13 +239,12 @@ function Cell({
   const { s } = cell.row;
   const digit = state.cells[key] ?? '';
   const comma = state.commas[rowKey(cell.row)] === cell.rank && cell.rank > 0;
+  // Retenues : une ligne très discrète (sans soulignement tant qu'on n'y touche pas).
   const tone = focused
-    ? 'border-accent bg-accent/40 ring-accent ring-4'
+    ? 'border-accent bg-accent/20 rounded-md'
     : s === 'c'
-      ? 'border-outline/60 bg-surface-2 border-dashed'
-      : s === 'r'
-        ? 'border-primary bg-surface'
-        : 'border-outline bg-surface';
+      ? 'border-transparent'
+      : 'border-outline/50';
   return (
     <button
       type="button"
@@ -324,11 +253,18 @@ function Cell({
       tabIndex={focused ? 0 : -1}
       aria-label={cellLabel(state, cell)}
       onClick={() => onChange(focusCell(state, cell))}
-      className={`font-display relative h-full min-h-0 min-w-0 rounded-lg border-2 leading-none ${s === 'c' ? 'text-sm' : 'text-2xl'} ${tone}`}
+      className={`font-display relative h-full min-h-0 min-w-0 border-b-[3px] leading-none ${s === 'c' ? 'text-ink/70 text-base' : 'text-3xl'} ${tone}`}
     >
-      {digit}
+      {digit ||
+        (s === 'c' && !focused ? (
+          <span aria-hidden className="text-muted/60">
+            ·
+          </span>
+        ) : (
+          ''
+        ))}
       {comma && (
-        <span aria-hidden className="absolute -right-2.5 bottom-0.5 z-10 w-3.5 text-center text-2xl leading-none">
+        <span aria-hidden className="absolute -right-2 bottom-0.5 z-10 w-3 text-center text-2xl leading-none">
           ,
         </span>
       )}

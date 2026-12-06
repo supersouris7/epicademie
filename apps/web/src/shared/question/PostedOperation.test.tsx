@@ -48,9 +48,9 @@ describe('opération posée : panneau (tablette, ordinateur)', () => {
     await user.click(screen.getByRole('tab', { name: 'Opération' }));
     // La case choisie au départ est celle des unités du 1er nombre : 347, puis 58.
     await user.click(cell('unités, ligne 1 : vide'));
-    for (const d of '743') await key(user, d);
+    for (const d of '347') await key(user, d);
     await user.click(cell('unités, ligne 2 : vide'));
-    for (const d of '85') await key(user, d);
+    for (const d of '58') await key(user, d);
     await user.click(cell('unités, résultat : vide'));
     for (const d of '504') await key(user, d);
     expect(cell('centaines, résultat : 4')).toBeInTheDocument();
@@ -64,21 +64,34 @@ describe('opération posée : panneau (tablette, ordinateur)', () => {
     const { user } = mount(numeric);
     await user.click(screen.getByRole('tab', { name: 'Opération' }));
     await user.click(cell('unités, ligne 2 : vide'));
-    for (const d of '85') await key(user, d);
+    for (const d of '58') await key(user, d);
     const row = within(tool()).getAllByRole('button', { name: /, ligne 2/ });
-    expect(row.map((b) => b.textContent)).toEqual(['', '', '', '', '5', '8']);
+    expect(row.map((b) => b.textContent)).toEqual(['', '5', '8']);
   });
 
-  it('choix de l’opération et nombre de lignes : 4 au plus en addition, 2 sinon', async () => {
+  it('grille minimale qui grandit : colonne à gauche, ligne d’addition ; pas de compteurs', async () => {
     const { user } = mount(numeric);
     await user.click(screen.getByRole('tab', { name: 'Opération' }));
-    const lines = () => within(tool()).queryAllByRole('button', { name: /^unités, ligne \d/ }).length;
-    expect(lines()).toBe(2);
-    for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: 'Plus de lignes' }));
-    expect(lines()).toBe(4);
-    expect(screen.getByRole('button', { name: 'Plus de lignes' })).toBeDisabled();
+    const count = (re: RegExp) => within(tool()).queryAllByRole('button', { name: re }).length;
+    expect(count(/^unités, ligne \d/)).toBe(2);
+    expect(count(/^[^,]+, ligne 1 /)).toBe(3);
+    expect(within(tool()).queryByRole('button', { name: /^(Plus|Moins) de / })).toBeNull();
+    await user.click(cell('unités, ligne 1 : vide'));
+    for (const d of '347') await key(user, d);
+    expect(count(/^[^,]+, ligne 1 /)).toBe(4);
+    expect(count(/^unités, ligne \d/)).toBe(2);
+    await user.click(cell('unités, ligne 2 : vide'));
+    await key(user, '8');
+    expect(count(/^unités, ligne \d/)).toBe(3);
+  });
+
+  it('choix de l’opération en trois symboles : addition, soustraction, multiplication', async () => {
+    const { user } = mount(numeric);
+    await user.click(screen.getByRole('tab', { name: 'Opération' }));
+    expect(within(tool()).getAllByRole('button', { pressed: false })).toHaveLength(2);
     await user.click(screen.getByRole('button', { name: 'Soustraction' }));
-    expect(lines()).toBe(2);
+    expect(screen.getByRole('button', { name: 'Soustraction' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(tool()).queryAllByRole('button', { name: /produit partiel/ })).toHaveLength(0);
     await user.click(screen.getByRole('button', { name: 'Multiplication' }));
     expect(within(tool()).getAllByRole('button', { name: /produit partiel/ }).length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: 'Division' })).toBeNull();
