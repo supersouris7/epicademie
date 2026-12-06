@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { SubjectId } from '@epicademie/shared';
 import { CHAPTERS } from '../catalog.ts';
 import { CE2_CHAPTERS } from '../ce2.ts';
-import { MATHS_REFERENTIAL, REFERENTIALS, competencesOf } from './index.ts';
+import { GEOGRAPHIE_REFERENTIAL, MATHS_REFERENTIAL, REFERENTIALS, competencesOf } from './index.ts';
 
 const GRADES = ['cm1', 'cm2', '6e', '5e', '4e', '3e'] as const;
 const ORDER: readonly string[] = ['ce2', ...GRADES];
@@ -56,13 +56,15 @@ describe.each(REFERENTIALS.map((r) => r.subject))('référentiel : %s', (subject
     for (const c of all) visit(c.id, []);
   });
 
-  it('compte 6 à 9 essentielles par classe, sur au moins 3 domaines', () => {
+  it('compte 6 à 9 essentielles par classe (la moitié des chapitres si moins de 12), sur au moins 3 domaines (ou tous ceux de la matière)', () => {
     const domainOf = new Map(chapters.map((c) => [c.id, c.domain]));
+    const minDomains = Math.min(3, new Set(chapters.map((c) => c.domain)).size);
     for (const g of grades) {
       const essentials = competencesOf(subject, g).filter((c) => c.essential);
-      expect(essentials.length, g).toBeGreaterThanOrEqual(6);
+      const minEssentials = Math.min(6, Math.ceil(competencesOf(subject, g).length / 2));
+      expect(essentials.length, g).toBeGreaterThanOrEqual(minEssentials);
       expect(essentials.length, g).toBeLessThanOrEqual(9);
-      expect(new Set(essentials.map((c) => domainOf.get(c.id))).size, g).toBeGreaterThanOrEqual(3);
+      expect(new Set(essentials.map((c) => domainOf.get(c.id))).size, g).toBeGreaterThanOrEqual(minDomains);
     }
   });
 
@@ -82,6 +84,14 @@ describe('référentiel de maths (effectifs figés)', () => {
     const counts = Object.fromEntries(ALL_GRADES.map((g) => [g, competencesOf('maths', g).length]));
     expect(counts).toEqual({ ce2: 9, cm1: 15, cm2: 15, '6e': 18, '5e': 17, '4e': 14, '3e': 13 });
     expect(MATHS_REFERENTIAL.version).toBe(2);
+  });
+});
+
+describe('référentiel de géographie (effectifs figés)', () => {
+  it('fige les effectifs attendus (changer = incrémenter la version)', () => {
+    const counts = Object.fromEntries(ALL_GRADES.map((g) => [g, competencesOf('geographie', g).length]));
+    expect(counts).toEqual({ ce2: 0, cm1: 2, cm2: 4, '6e': 5, '5e': 4, '4e': 4, '3e': 4 });
+    expect(GEOGRAPHIE_REFERENTIAL.version).toBe(1);
   });
 });
 
