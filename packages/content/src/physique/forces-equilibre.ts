@@ -71,9 +71,8 @@ const PAIRES: readonly (readonly [string, string])[] = [
 
 const niveau2Association = (rng: Rng): QuestionDraft => {
   const paires = rng.shuffle(PAIRES).slice(0, 3);
-  const auteurs = paires.map((p) => p[1]).sort();
   return {
-    prompt: `Associe chaque force à l’objet qui l’exerce (${auteurs.join(', ')}).`,
+    prompt: 'Associe chaque force à l’objet qui l’exerce.',
     answer: association(rng, paires),
     hint: 'Demande-toi qui tire, pousse ou attire dans chaque cas.',
     steps: [
@@ -153,7 +152,16 @@ const niveau3Valeur = (rng: Rng): QuestionDraft => {
 const niveau3Sens = (rng: Rng): QuestionDraft => {
   const c = rng.pick(CAS);
   const { answer, traps: t } = saisie(
-    ['vers le haut', 'haut', 'le haut', 'en haut', 'verticalement vers le haut'],
+    [
+      'vers le haut',
+      'haut',
+      'le haut',
+      'en haut',
+      'verticalement vers le haut',
+      'vers le haut verticalement',
+      'de bas en haut',
+      'verticale vers le haut',
+    ],
     SOUTIENS_BAS.map((s) => [s, 'C’est le sens du poids. La force du support est de sens contraire.'] as const),
   );
   return {
@@ -252,8 +260,8 @@ export const forcesEquilibre: Skill = {
     },
     {
       type: 'usage',
-      text: 'Faire équilibre à une force, c’est lui opposer une force égale, comme sur une balance.',
-      ...citationGravitation('faire-equilibre'),
+      text: 'Une balance, un ressort ou les muscles permettent d’expérimenter des situations d’équilibre.',
+      ...citationGravitation('equilibre-programme'),
     },
   ],
   lesson: {

@@ -56,7 +56,7 @@ const DECOUVRIR: readonly Qcm[] = [
     repere:
       'selon Newton, l’attraction de deux corps se traduit par une force qui dépend de leur masse et de leur distance.',
     demarche: 'Cherche le savant lié à l’attraction des corps, pas à l’électricité.',
-    hint: 'Pense à l’unité de force : elle porte le nom de ce savant.',
+    hint: 'Les deux autres savants ont donné leur nom à des unités électriques.',
   },
   {
     question: 'Choisis la propriété qui suffit pour que deux corps s’attirent par gravitation.',

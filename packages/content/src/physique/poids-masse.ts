@@ -365,12 +365,12 @@ export const poidsMasse: Skill = {
   sens: [
     {
       type: 'savais-tu',
-      text: 'Dans la vie de tous les jours, on confond souvent masse et poids, mais ce n’est pas la même chose.',
+      text: 'Dans le langage courant, on confond généralement la masse et le poids.',
       ...citationGravitation('masse-poids'),
     },
     {
       type: 'usage',
-      text: 'Un dynamomètre sert à mesurer l’intensité d’une force, comme le poids d’un objet suspendu.',
+      text: 'Un dynamomètre est un appareil destiné à mesurer l’intensité d’une force.',
       ...citationGravitation('dynamometre'),
     },
   ],

@@ -25,7 +25,7 @@ const DECOUVRIR: readonly Qcm[] = [
     bon: 'une orbite',
     faux: [
       ['une vitesse', 'La vitesse indique à quel rythme la planète avance : ce n’est pas sa trajectoire.'],
-      ['un point d’application', 'Le point d’application est un élément qui décrit une force.'],
+      ['une masse', 'La masse est la quantité de matière de la planète, pas sa trajectoire.'],
     ],
     repere: 'une orbite est la trajectoire décrite par un corps céleste qui gravite autour d’une étoile.',
     demarche: 'Cherche le mot qui désigne le chemin suivi par la planète.',
@@ -186,10 +186,10 @@ const niveau3Nom = (rng: Rng): QuestionDraft => {
       ],
     );
     return {
-      prompt: 'Écris le nom de la trajectoire d’une planète autour du Soleil.',
+      prompt: 'Écris le mot qui désigne la trajectoire d’une planète autour du Soleil (il commence par « o »).',
       answer,
       traps: t,
-      hint: 'Ce nom commence par la lettre « o ».',
+      hint: 'Un satellite artificiel qui tourne autour de la Terre suit aussi cette trajectoire.',
       steps: [
         'Pense au chemin suivi par la planète autour du Soleil.',
         'Retiens : ce chemin est décrit sous l’action d’une force.',
@@ -208,6 +208,15 @@ const niveau3Nom = (rng: Rng): QuestionDraft => {
       'l’attraction gravitationnelle',
       "l'attraction gravitationnelle",
       'attraction universelle',
+      'gravitation universelle',
+      'la gravitation universelle',
+      'interaction gravitationnelle',
+      'l’interaction gravitationnelle',
+      "l'interaction gravitationnelle",
+      'force gravitationnelle',
+      'la force gravitationnelle',
+      'gravité',
+      'la gravité',
       'l’attraction universelle',
       "l'attraction universelle",
     ],
@@ -301,10 +310,11 @@ const niveau4Inverse = (rng: Rng): QuestionDraft => {
 /** Ce qui change dans un mouvement circulaire uniforme : la direction, pas la valeur de la vitesse. */
 const niveau4Direction = (rng: Rng): QuestionDraft => {
   const { answer, traps: t } = saisie(
-    ['direction', 'la direction', 'sa direction', 'sens', 'le sens', 'direction et sens', 'la direction et le sens'],
+    ['direction', 'la direction', 'sa direction', 'direction et sens', 'la direction et le sens'],
     [
       ['valeur', 'Dans le modèle, la valeur de la vitesse reste constante.'],
       ['la valeur', 'Dans le modèle, la valeur de la vitesse reste constante.'],
+      ['sens', 'Le sens de rotation autour du Soleil ne change pas : c’est la direction de la vitesse qui change.'],
     ],
   );
   const sujet = rng.pick(['une planète', 'la Terre', 'une planète imaginaire']);
@@ -312,7 +322,7 @@ const niveau4Direction = (rng: Rng): QuestionDraft => {
     prompt: `Dans le modèle simplifié, ${sujet} tourne autour du Soleil sur un cercle, à vitesse de valeur constante. Écris le mot qui manque : sa vitesse change pourtant de … à chaque instant.`,
     answer,
     traps: t,
-    hint: 'Sur un cercle, la planète tourne : pense à la direction vers laquelle elle avance.',
+    hint: 'Sur un cercle, la planète tourne : la droite sur laquelle elle avance change à chaque instant.',
     steps: [
       'Retiens : dans le modèle, la valeur de la vitesse ne change pas.',
       'Observe : sur un cercle, la planète change sans cesse la direction vers laquelle elle avance.',
