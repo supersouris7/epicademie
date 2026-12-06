@@ -51,8 +51,6 @@ interface BattleArenaProps {
   /** Dialogue : geste (pose fixe) du héros / de l'adversaire qui parle. */
   readonly heroGesture?: Gesture | null;
   readonly enemyGesture?: Gesture | null;
-  /** Hauteur du sol : « low » (dialogues, bulles au-dessus) ou « centered » (coups). */
-  readonly ground?: 'low' | 'centered';
   /** Éléments posés dans la scène (bulles de dialogue) : ils voient les mêmes unités (`--ground`, `--hero`, `--boss`). */
   readonly children?: React.ReactNode;
 }
@@ -92,13 +90,12 @@ export function BattleArena(props: BattleArenaProps) {
   const { scope, heroRecoil, enemyRecoil, frozen, slow, ko } = fx;
 
   const foe = enemy?.boss ? BOSS_STAND : HERO_STAND;
-  // Sol : bas de l'écran pour les dialogues (place pour les bulles) ; centré pendant les coups (écran haut du téléphone).
-  const ground = props.ground === 'low' ? '11cqh' : 'max(11cqh, calc(50cqh - var(--boss) * 0.62))';
+  // Sol : à 60 % de la hauteur (les personnages vers le milieu-haut de l'écran, la place des bulles au-dessus).
   const vars = {
-    '--hero': 'min(44cqh, 42cqw)',
-    '--boss': 'min(54cqh, 48cqw)',
+    '--hero': 'min(32cqh, 42cqw)',
+    '--boss': 'min(36cqh, 48cqw)',
     '--foe': foe,
-    '--ground': ground,
+    '--ground': '40cqh',
   } as CSSProperties;
   return (
     <TimeScale.Provider value={slow ? SLOWMO_SCALE : 1}>
@@ -113,8 +110,11 @@ export function BattleArena(props: BattleArenaProps) {
         {/* Sol : une bande sombre et sa ligne d'horizon, sur toute la largeur de l'écran. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute bottom-0 left-1/2 w-screen -translate-x-1/2 border-t-[3px] border-[#ff8a1f]/70 bg-black/35"
-          style={{ height: 'var(--ground)' }}
+          className="pointer-events-none absolute bottom-0 left-1/2 w-screen -translate-x-1/2 border-t-[3px] border-[#ff8a1f]/70"
+          style={{
+            height: 'var(--ground)',
+            background: 'linear-gradient(180deg, rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.08))',
+          }}
         />
         {/* Héros : il arrive en courant depuis la gauche. */}
         <motion.div

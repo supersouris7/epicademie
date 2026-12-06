@@ -90,7 +90,6 @@ export function BattleIntro({
           entranceSeconds={arrival ? 1.8 : 0.9}
           heroGesture={talking && heroState === 'idle' ? heroGesture : null}
           enemyGesture={talking && enemyState === 'idle' ? enemyGesture : null}
-          ground="low"
         >
           {/* Bulles : une seule à l'écran, juste au-dessus de la tête de celui qui parle (sans queue, sans nom ni tête). */}
           {(talking ? replies.slice(0, shown) : []).map((r, i) => (
