@@ -376,11 +376,8 @@ const axes: Skill = {
   lesson: {
     memo: [
       'En 3e, tu étudies cinq des six **axes culturels**, et toujours celui sur les États-Unis.',
-      'Voici les premiers : À la rencontre de l’autre ; Travailler hier, aujourd’hui, demain ; Voyages et migrations.',
-      'Voici les autres : Langages et médias ; Formes de l’engagement ; Les États-Unis.',
-      'Repères : « James Cook » est un explorateur, le premier Européen en Nouvelle-Zélande (1769). « Lewis and Clark » ont exploré l’ouest des États-Unis.',
-      'Repères : « Chicago » est « America’s pulse ». L’« Art Institute of Chicago » est le deuxième plus grand musée d’art du pays. La « Sun Belt » est le sud des États-Unis.',
-      'Repères : « Australia Day » est la fête du 26 janvier. Les « teen jobs » sont les petits boulots des ados américains. « The Caribbean » est étudiée pour son tourisme de masse. « Philanthropy » : un engagement pour le bien public.',
+      'Les six axes : À la rencontre de l’autre ; Travailler hier, aujourd’hui, demain ; Voyages et migrations ; Langages et médias ; Formes de l’engagement ; Les États-Unis.',
+      'Repères : James Cook (explorateur, Nouvelle-Zélande, 1769) ; Lewis and Clark (Ouest américain) ; Chicago (« America’s pulse ») ; Art Institute (musée de Chicago) ; Sun Belt (sud des États-Unis) ; Australia Day (26 janvier) ; teen jobs (petits boulots d’ados) ; the Caribbean (tourisme de masse) ; philanthropy (engagement pour le bien public) ; soft power (lié à la publicité et à la culture).',
     ],
     source: source('les six axes culturels et leurs objets d’étude (proposés à titre indicatif)'),
     sources: [PROG],
