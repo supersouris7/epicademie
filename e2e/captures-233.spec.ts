@@ -40,4 +40,20 @@ test('captures : mon héros au menu du Mode Histoire', async ({ page }, info) =>
   await expect(page.getByRole('dialog', { name: 'Choisis ton héros' })).toBeVisible();
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${dir}/${name}-2-choix.png` });
+  // Le choix couvre tout l'écran : rien du menu n'est atteignable derrière (points testés en haut, milieu et bas).
+  const covered = await page.evaluate(() => {
+    const dlg = document.querySelector('[role="dialog"][aria-modal="true"]')!;
+    return [0.1, 0.5, 0.9].every((f) => {
+      const hit = document.elementFromPoint(window.innerWidth / 2, window.innerHeight * f);
+      return hit !== null && dlg.contains(hit);
+    });
+  });
+  expect(covered).toBe(true);
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
+  // Retour propre au menu.
+  await page.getByRole('dialog', { name: 'Choisis ton héros' }).getByRole('button', { name: 'Retour' }).click();
+  await expect(page.getByRole('dialog', { name: 'Choisis ton héros' })).toHaveCount(0);
+  await expect(mine.getByRole('button', { name: 'Changer' })).toBeFocused();
+  await page.screenshot({ path: `${dir}/${name}-3-retour-menu.png` });
 });
