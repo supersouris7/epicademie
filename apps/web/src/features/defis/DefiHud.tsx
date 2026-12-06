@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { HERO_NAMES, type HeroId } from '@epicademie/shared';
 import type { HeroExpression } from '../../design/assets.ts';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
-import { ComboFlame } from '../../shared/battle/Strike.tsx';
+import { ComboBolt } from '../../shared/battle/Strike.tsx';
 import { HUD_FRAME, HudBar, HudPortrait, LastLifeAnnouncer } from '../../shared/ui/game/Hud.tsx';
 import { energyLevel } from '../../shared/ui/game/energy/level.ts';
 import { CHRONO_MS, SURVIE_HEARTS, type DefiId } from './rules.ts';
@@ -128,7 +128,7 @@ export function DefiHud(p: DefiHudProps) {
             fire={fire}
           />
         )}
-        <ComboFlame combo={p.streak} className="text-lg sm:text-2xl" />
+        <ComboBolt combo={p.streak} className="text-lg sm:text-2xl" />
       </div>
     </header>
   );

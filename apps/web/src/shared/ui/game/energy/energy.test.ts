@@ -70,6 +70,10 @@ describe('arcs électriques', () => {
     expect(o.bolts).toBeGreaterThan(0);
     expect(o.step).toBeLessThan(d.step);
     expect(o.flicker).toBeGreaterThan(d.flicker);
+    expect(a.flash).toBe(0);
+    expect(o.flash).toBeGreaterThan(d.flash);
+    // Re-tirage toutes les 2 à 3 images à 60 images/s.
+    for (const look of [a, d, o]) expect(look.step).toBeLessThanOrEqual(50);
   });
 
   it('dessin découpé à la capsule, sans flou ni ombre', () => {

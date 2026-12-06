@@ -4,12 +4,12 @@ import type { EnergyLevel } from './level.ts';
 import './energy.css';
 
 /**
- * Boucle du canvas d'énergie : taille = celle de la barre × densité de l'écran (2 au plus), 30 images par
+ * Boucle du canvas d'énergie : taille = celle de la barre × densité de l'écran (2 au plus), 60 images par
  * seconde au plus, arrêt hors écran et onglet caché, une seule image avec les animations réduites.
  */
 
-/** Images par seconde au plus : le crépitement n'a pas besoin de plus, et la batterie d'un téléphone est ménagée. */
-const FPS = 30;
+/** Images par seconde au plus : cadence de l'écran ; arrêt hors écran pour ménager la batterie. */
+const FPS = 60;
 /** Tolérance sur l'écart entre deux images (ms). */
 const SLACK_MS = 4;
 const MAX_DPR = 2;

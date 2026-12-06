@@ -23,20 +23,22 @@ export interface Box {
 /** Marge du canvas autour de la partie remplie (px) : place des étincelles et des arcs de surcharge. */
 export const MARGIN = 8;
 
-/** Allure d'un niveau : arcs dans la barre, arcs de bordure, étincelles, arcs qui débordent, rythme (ms), scintillement. */
+/** Allure d'un niveau : arcs dans la barre, arcs de bordure, étincelles, arcs qui débordent, rythme (ms, 2 à 3 images), flashes, scintillement. */
 export interface EnergyLook {
   readonly arcs: number;
   readonly rims: number;
   readonly sparks: number;
   readonly bolts: number;
   readonly step: number;
+  /** Chance par re-tirage d'un flash bref sur toute la barre. */
+  readonly flash: number;
   readonly flicker: number;
 }
 
 export const LOOKS: Record<EnergyLevel, EnergyLook> = {
-  arcs: { arcs: 2, rims: 1, sparks: 0, bolts: 0, step: 110, flicker: 0 },
-  dense: { arcs: 5, rims: 2, sparks: 5, bolts: 0, step: 80, flicker: 0.1 },
-  overload: { arcs: 8, rims: 3, sparks: 10, bolts: 3, step: 45, flicker: 0.4 },
+  arcs: { arcs: 2, rims: 1, sparks: 0, bolts: 0, step: 50, flash: 0, flicker: 0 },
+  dense: { arcs: 5, rims: 2, sparks: 5, bolts: 0, step: 42, flash: 0.04, flicker: 0.1 },
+  overload: { arcs: 8, rims: 3, sparks: 10, bolts: 3, step: 34, flash: 0.1, flicker: 0.4 },
 };
 
 export interface Point {
@@ -88,6 +90,9 @@ interface Snapshot {
   readonly dashes: readonly { len: number; gap: number; offset: number }[];
 }
 
+/** Liseré sombre violet sous les arcs : contraste sur le jaune, le vert, le rouge. */
+const EDGE = '#2a0f5c';
+
 /** Marge intérieure des arcs (px) : ils restent à l'intérieur de la bordure. */
 const INSET = 1.5;
 /** Largeur minimale (px) en dessous de laquelle rien n'est dessiné. */
@@ -131,14 +136,19 @@ function trace(ctx: CanvasRenderingContext2D, lines: readonly (readonly Point[])
   }
 }
 
-/** Trait large et transparent (halo), puis trait fin et clair (cœur) sur le tracé courant. */
+/** Liseré sombre très fin, halo large et transparent, puis cœur blanc épais : lisible sur toute couleur de barre. */
 function glow(ctx: CanvasRenderingContext2D, halo: string, core: string, strong: number) {
-  ctx.lineWidth = 4.5;
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 7;
   ctx.globalAlpha = 0.4 * strong;
   ctx.strokeStyle = halo;
   ctx.stroke();
-  ctx.lineWidth = 1.5;
-  ctx.globalAlpha = 0.95 * strong;
+  ctx.lineWidth = 4.2;
+  ctx.globalAlpha = 0.85 * strong;
+  ctx.strokeStyle = EDGE;
+  ctx.stroke();
+  ctx.lineWidth = 2.2;
+  ctx.globalAlpha = strong;
   ctx.strokeStyle = core;
   ctx.stroke();
 }
@@ -157,6 +167,7 @@ export function createEnergy(box: Box, level: EnergyLevel, colors: EnergyColors,
   let shot: Snapshot | undefined;
   let nextAt = 0;
   let strong = 1;
+  let flash = false;
   const small = box.w < MIN_WIDTH || box.h < MIN_WIDTH;
 
   const spawn = (from: Snapshot) => {
@@ -175,6 +186,7 @@ export function createEnergy(box: Box, level: EnergyLevel, colors: EnergyColors,
       nextAt = now + look.step * (0.7 + 0.6 * rand());
       if (!still) for (let i = 0; i < Math.ceil(look.sparks / 3) && sparks.length < look.sparks * 2; i++) spawn(shot);
       strong = still ? 1 : 1 - look.flicker * rand();
+      flash = !still && rand() < look.flash;
     }
     const { x, y, w, h, radius } = box;
     const glowColor = level === 'arcs' ? colors.cyan : colors.violet;
@@ -183,9 +195,15 @@ export function createEnergy(box: Box, level: EnergyLevel, colors: EnergyColors,
     ctx.roundRect(x, y, w, h, radius);
     ctx.clip();
     // Halo : voile léger sur toute la partie remplie, lueur le long de la bordure.
-    ctx.globalAlpha = 0.1 * strong;
+    ctx.globalAlpha = 0.16 * strong;
     ctx.fillStyle = colors.cyan;
     ctx.fillRect(x, y, w, h);
+    if (flash) {
+      // Flash bref sur toute la barre (niveaux élevés).
+      ctx.globalAlpha = 0.4;
+      ctx.fillStyle = colors.core;
+      ctx.fillRect(x, y, w, h);
+    }
     ctx.globalAlpha = 0.22 * strong;
     ctx.lineWidth = 6;
     ctx.strokeStyle = glowColor;

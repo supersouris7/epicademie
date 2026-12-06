@@ -144,7 +144,7 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
   étincelles au seuil, surcharge (arcs qui débordent de 8 px, scintillement rapide) 3 réponses plus loin ; extinction
   en 0,5 s à l'erreur, sans message ni son. Entraînement : progression de la série (seuil 5). Défis : barre de vie
   ou de temps (3). Mode Histoire : vie du boss (3). Duel : barre du joueur de l'appareil (3). Canvas de la taille de
-  la barre (+ 8 px de marge) × densité d'écran (2 au plus), 30 images/s au plus, sans flou ni ombre par image, arrêté
+  la barre (+ 8 px de marge) × densité d'écran (2 au plus), 60 images/s au plus (arcs re-tirés toutes les 2 à 3 images, flashes aux niveaux élevés), sans flou ni ombre par image, arrêté
   hors écran et onglet caché, figé si les animations sont réduites. Le feu (`fire/`) ne sert plus qu'à la série
   quotidienne et à l'ouverture du jour.
 - **Réduction des animations** : la préférence système est respectée, via `useReducedMotion` et la règle globale de `index.css`.
