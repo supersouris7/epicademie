@@ -93,9 +93,11 @@ export function BattleArena(props: BattleArenaProps) {
   const foe = enemy?.boss ? BOSS_STAND : HERO_STAND;
   // Sol : à 60 % de la hauteur (les personnages vers le milieu-haut de l'écran, la place des bulles au-dessus).
   const vars = {
-    '--hero': 'min(32cqh, 42cqw)',
-    '--boss': 'min(36cqh, 48cqw)',
+    // Le boss est nettement plus grand que le héros (×1,4 environ) ; il recule vers le centre si sa largeur l'exige.
+    '--hero': 'min(28cqh, 32cqw)',
+    '--boss': 'min(40cqh, 50cqw)',
     '--foe': foe,
+    '--foe-x': 'max(100cqw / 6, var(--foe) * 0.47)',
     '--ground': '40cqh',
   } as CSSProperties;
   return (
@@ -130,7 +132,7 @@ export function BattleArena(props: BattleArenaProps) {
 
         <div
           className="absolute flex items-end justify-center"
-          style={{ height: foe, width: foe, bottom: 'var(--ground)', right: 'calc(100cqw / 6 - var(--foe) / 2)' }}
+          style={{ height: foe, width: foe, bottom: 'var(--ground)', right: 'calc(var(--foe-x) - var(--foe) / 2)' }}
         >
           <EnemySlot
             enemy={enemy}
@@ -216,7 +218,7 @@ function Hits({
       {shot > 0 && (
         <ImpactBurst
           key={`burst-shot-${shot}`}
-          at={{ left: 'calc(100cqw * 5 / 6)', bottom: 'calc(var(--ground) + var(--foe) * 0.5)' }}
+          at={{ left: 'calc(100cqw - var(--foe-x))', bottom: 'calc(var(--ground) + var(--foe) * 0.5)' }}
           delay={delay}
           heavy={final === 'enemy'}
         />
@@ -377,7 +379,7 @@ function Projectiles({
             style={{
               left: 'calc(100cqw / 6 + var(--hero) * 0.35)',
               bottom: 'calc(var(--ground) + var(--hero) * 0.52)',
-              width: 'calc(100cqw * 4 / 6 - var(--hero) * 0.35 - var(--foe) * 0.3)',
+              width: 'calc(100cqw * 5 / 6 - var(--foe-x) - var(--hero) * 0.35 - var(--foe) * 0.3)',
               height: 0,
             }}
           >
@@ -402,7 +404,7 @@ function Projectiles({
             style={{
               left: 'calc(100cqw / 6 + var(--hero) * 0.15)',
               bottom: 'calc(var(--ground) + var(--foe) * 0.45)',
-              width: 'calc(100cqw * 4 / 6 - var(--hero) * 0.15 - var(--foe) * 0.3)',
+              width: 'calc(100cqw * 5 / 6 - var(--foe-x) - var(--hero) * 0.15 - var(--foe) * 0.3)',
               height: 0,
             }}
           >

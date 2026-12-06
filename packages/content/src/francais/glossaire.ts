@@ -2447,4 +2447,33 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Subordonnée introduite par « que » qui complète un mot de la phrase : verbe, nom ou sujet.',
     example: '« que tu as raison » dans « Je crois que tu as raison ».',
   },
+  {
+    id: 'discours-indirect-libre',
+    word: 'discours indirect libre',
+    forms: ['indirect libre', 'style indirect libre'],
+    definition:
+      'Paroles ou pensées rapportées sans guillemets, sans verbe de parole et sans « que », avec le ton du personnage.',
+    example: 'Quelle fatigue, elle dormirait vite !',
+  },
+  {
+    id: 'alternance',
+    word: 'alternance',
+    forms: ['alterne', 'alterner'],
+    definition: 'Succession de plusieurs formes qui reviennent tour à tour.',
+    example: 'Un récit qui passe du discours direct au discours indirect, puis revient au direct.',
+  },
+  {
+    id: 'verbe-de-parole',
+    word: 'verbe de parole',
+    forms: ['verbes de parole', 'verbe introducteur'],
+    definition: 'Verbe qui annonce des paroles rapportées : dire, demander, crier, répondre.',
+    example: 'Il répondit qu’il viendrait.',
+  },
+  {
+    id: 'solennel',
+    word: 'solennel',
+    forms: ['solennelle', 'solennels', 'solennelles'],
+    definition: 'Grave et majestueux, comme dans une grande cérémonie.',
+    example: 'Le roi parla d’une voix solennelle.',
+  },
 ];

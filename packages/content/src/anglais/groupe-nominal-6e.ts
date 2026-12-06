@@ -1,10 +1,11 @@
-import type { Chapter, Level, QuestionDraft, Skill, Trap } from '../types.ts';
+import type { Chapter, Level, QuestionDraft, Sens, Skill, Trap } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
 import { at, de, shuffledOther, some } from './temps.ts';
 import {
   ARTICLE_SENTENCES,
   COLOURS,
+  FAITS,
   OWNED,
   OWNERS,
   PLURALS,
@@ -33,6 +34,15 @@ const KIDS = ['Kim', 'Ben', 'Emma', 'Sam'];
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const coin = (rng: Rng) => rng.int(0, 1) === 0;
+/** Sans ponctuation finale : pour citer une phrase dans une bulle sans y ajouter une phrase de plus. */
+const bare = (t: string) => t.replace(/[.!?]+$/, '');
+const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+/** Phrase « sens » appuyée sur la citation d’un fait déjà vérifié (README §9). */
+const sens = (type: Sens['type'], text: string, factId: string): Sens => {
+  const fact = FAITS.find((x) => x.id === factId);
+  if (!fact) throw new Error(`fait inconnu : ${factId}`);
+  return { type, text, source: fact.sourceId, citation: fact.quote };
+};
 const quoted = (list: readonly string[]) => list.map((l) => `« ${l} »`).join(' ');
 const unique = (list: readonly string[]) => [...new Set(list)];
 /** Saisies acceptées : avec ou sans ponctuation finale. */
@@ -70,13 +80,13 @@ const WHY_WRONG: Readonly<Record<Article, string>> = {
   Ø: 'Sans article, on parle en général, ou bien d’une ville ou d’une expression comme « go to school ».',
 };
 const articleSteps = (s: ArticleSentence) => [
-  `Contexte : ${s.context}.`,
-  s.why,
-  `Réponse : **${s.article === 'Ø' ? 'Ø' : s.article}** — ${filled(s)}`,
+  `Repère le contexte : ${s.context}.`,
+  `Applique la règle : ${lower(s.why)}`,
+  `Choisis **${s.article}** : ${filled(s)}`,
 ];
 const articlePrompt = (s: ArticleSentence) => `Complète : « ${gap(s)} » (${s.context})`;
 const ARTICLE_HINT =
-  'La chose est-elle nouvelle, déjà connue, ou en parle-t-on en général ? Écoute aussi le son suivant.';
+  'La chose est-elle nouvelle, déjà connue, ou en parle-t-on en général ? Regarde aussi le premier son du mot suivant.';
 /** Phrases où « Ø » peut être proposé sans ambiguïté (associations, listes à trous). */
 const ZERO_SAFE = ARTICLE_SENTENCES.filter((s) => !s.noZero);
 const byArticle = (...list: Article[]) => ZERO_SAFE.filter((s) => list.includes(s.article));
@@ -86,7 +96,9 @@ function articleChoice(rng: Rng, s: ArticleSentence, options: readonly Article[]
   const { answer, traps } = choice(
     rng,
     label(s.article),
-    offered.filter((o) => o !== s.article).map((o) => ({ label: label(o), why: `${WHY_WRONG[o]} Ici : ${s.why}` })),
+    offered
+      .filter((o) => o !== s.article)
+      .map((o) => ({ label: label(o), why: `${WHY_WRONG[o]} Ici : ${lower(s.why)}` })),
   );
   return { prompt: articlePrompt(s), answer, traps, hint: ARTICLE_HINT, steps: articleSteps(s) };
 }
@@ -103,8 +115,8 @@ function articleRecognise(rng: Rng): QuestionDraft {
     answer,
     hint: ARTICLE_HINT,
     steps: [
-      ...rows.map((s) => `${filled(s)} → ${s.why}`),
-      `Réponse : **${rows.map((s) => `${gap(s)} → ${s.article}`).join(' ; ')}**`,
+      ...rows.map((s) => `Regarde « ${bare(filled(s))} » : ${lower(s.why)}`),
+      `Associe dans l’ordre des phrases : **${rows.map((s) => s.article).join(', ')}**.`,
     ],
   };
 }
@@ -132,7 +144,10 @@ function articleCloze(rng: Rng): QuestionDraft {
       blanks: list.map((s) => blankFor(s.article)),
     },
     hint: ARTICLE_HINT,
-    steps: [...list.map((s) => `${filled(s)} : ${s.why}`), `Réponse : **${list.map((s) => s.article).join(', ')}**`],
+    steps: [
+      ...list.map((s) => `Regarde « ${bare(filled(s))} » : ${lower(s.why)}`),
+      `Complète dans l’ordre : **${list.map((s) => s.article).join(', ')}**.`,
+    ],
   };
 }
 
@@ -147,7 +162,11 @@ function articleTranslate(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted },
     traps: wrongs(t.wrong, t.accepted, mark),
     hint: 'Pour chaque nom, pose la question : une chose nouvelle, une chose connue, ou une idée générale ?',
-    steps: [t.why, `Réponse : **${model}${mark === '!' ? ' !' : '.'}**`],
+    steps: [
+      'Demande-toi si tu parles d’une chose nouvelle, d’une chose connue ou d’une idée générale.',
+      `Applique la règle : ${lower(t.why)}`,
+      `Écris **${model}${mark}**`,
+    ],
   };
 }
 
@@ -202,8 +221,10 @@ function articleDocument(rng: Rng): QuestionDraft {
     answer: { kind: 'cloze', parts, blanks: articles.map(blankFor) },
     hint: 'Suis les notes dans l’ordre : première fois, chose connue, métier ou idée générale ?',
     steps: [
-      'Première mention ou métier : a ou an. Chose connue : the. Idée générale ou « go to school » : Ø.',
-      `Réponse : **${articles.join(', ')}**`,
+      'Lis les notes de Tom : repère pour chaque trou ce qu’il dit.',
+      'Choisis a ou an pour une première mention ou un métier, the pour une chose connue.',
+      'Choisis Ø pour une idée générale ou pour « go to school ».',
+      `Complète dans l’ordre : **${articles.join(', ')}**.`,
     ],
   };
 }
@@ -215,9 +236,9 @@ const articles: Skill = {
   version: 1,
   lesson: {
     memo: [
-      'Un **article** se place avant le nom. **a** (**an** devant un son de voyelle) présente une chose nouvelle ou un métier : I need an umbrella.',
-      '**the** désigne une chose connue, déjà citée ou unique : Look at the moon! On l’emploie aussi pour un instrument joué.',
-      '**Ø** veut dire « aucun article » : pour des choses en général (Birds eat worms), une ville, ou « go to school ».',
+      'Un **article** précède le nom : a présente une chose nouvelle ou un métier, I need a pen.',
+      'The désigne une chose connue ou unique : look at the moon, ou un instrument joué, the piano.',
+      'An se place devant un son de voyelle ; Ø (aucun article) sert aux idées générales, aux villes et à go to school.',
     ],
     source: source(
       'Utiliser des articles : a, the, Ø',
@@ -225,6 +246,7 @@ const articles: Skill = {
     ),
     sources: ['anglais-college-2025', 'bc-articles-a-an-the', 'bc-definite-article', 'bc-articles-the-no-article'],
   },
+  sens: [sens('usage', 'Pour dire le métier de quelqu’un, tu emploies a ou an.', 'article-metier')],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) {
       const list = ARTICLE_SENTENCES.filter((s) => s.article !== 'an');
@@ -250,6 +272,9 @@ const MEANING: Readonly<Record<Demonstrative, string>> = {
 };
 const isNear = (d: Demonstrative) => d === 'this' || d === 'these';
 const isOne = (d: Demonstrative) => d === 'this' || d === 'that';
+/** Ce que dit le démonstratif, en une courte formule. */
+const gist = (d: Demonstrative) =>
+  `${isOne(d) ? 'une seule chose' : 'plusieurs choses'}, ${isNear(d) ? 'près' : 'loin'}`;
 const mistake = (given: Demonstrative, right: Demonstrative) => {
   const what = [
     ...(isNear(given) !== isNear(right) ? ['la distance'] : []),
@@ -281,9 +306,9 @@ function demonstrativeChoice(rng: Rng, options: 3 | 4): QuestionDraft {
     traps,
     hint: DEM_HINT,
     steps: [
-      `« ${place(near)} » : c’est ${near ? 'près' : 'loin'}. « ${thing} » : ${one ? 'singulier' : 'pluriel'}.`,
-      MEANING[right],
-      `Réponse : **${cap(right)} ${thing}**`,
+      `Regarde le lieu : « ${place(near)} » veut dire ${near ? 'près' : 'loin'}.`,
+      `Observe le nom : « ${thing} » est au ${one ? 'singulier' : 'pluriel'}.`,
+      `Choisis **${cap(right)}** : ${gist(right)}.`,
     ],
   };
 }
@@ -304,8 +329,9 @@ function demonstrativeMatch(rng: Rng): QuestionDraft {
     answer,
     hint: 'Pour chaque nom : singulier ou pluriel ? Puis le lieu : here ou over there ?',
     steps: [
-      ALL_DEMONSTRATIVES.map((x) => MEANING[x]).join(' '),
-      `Réponse : **${rows.map(([l, r]) => `${l} → ${r}`).join(' ; ')}**`,
+      'Regarde le lieu : here veut dire près, over there veut dire loin.',
+      'Observe chaque nom : singulier → this ou that, pluriel → these ou those.',
+      `Associe : **${rows.map(([l, r]) => `${l.replace('… ', '')} → ${r}`).join(' ; ')}**.`,
     ],
   };
 }
@@ -326,9 +352,9 @@ function demonstrativeWrite(rng: Rng): QuestionDraft {
     traps: wrongs(demonstrativeTraps(right), accepted, '!'),
     hint: 'Le nom est-il au singulier ou au pluriel ? Certains pluriels n’ont pas de s. Puis : près ou loin ?',
     steps: [
-      `« ${thing} » : ${one ? 'singulier' : 'pluriel'}. « ${place(near)} » : ${near ? 'près' : 'loin'}.`,
-      MEANING[right],
-      `Réponse : **${right} ${thing}**`,
+      `Regarde le nom : « ${thing} » est au ${one ? 'singulier' : 'pluriel'}.`,
+      `Observe le lieu : « ${place(near)} » veut dire ${near ? 'près' : 'loin'}.`,
+      `Écris **${right}** : ${gist(right)}.`,
     ],
   };
 }
@@ -363,9 +389,10 @@ function demonstrativeTransform(rng: Rng): QuestionDraft {
     ),
     hint: 'Trois mots changent : le démonstratif, le nom et le verbe. La distance reste la même.',
     steps: [
-      `Le démonstratif garde la distance et change de nombre : ${demonstrative(near, toPlural)} → ${d}.`,
-      `Le nom : ${toPlural ? `${p.one} → ${p.many}` : `${p.many} → ${p.one}`}. Le verbe : ${be}.`,
-      `Réponse : **${right}.**`,
+      `Garde la même distance : ${demonstrative(near, toPlural)} devient ${d}.`,
+      `Transforme le nom : ${toPlural ? `${p.one} → ${p.many}` : `${p.many} → ${p.one}`}.`,
+      `Choisis le verbe qui va avec ce sujet : ${be}.`,
+      `Écris **${right}.**`,
     ],
   };
 }
@@ -409,8 +436,10 @@ function demonstrativeScene(rng: Rng): QuestionDraft {
     },
     hint: '« in front of » = devant, tout près ; « at the other end » = à l’autre bout ; « across » = de l’autre côté.',
     steps: [
-      ...rows.map((r) => `${r.line} ${MEANING[r.d]}`),
-      `Réponse : **${rows.map((r) => `${r.d} ${r.noun}`).join(', ')}**`,
+      'Lis chaque ligne : repère si l’objet est près ou loin.',
+      'Compte les objets : there is veut dire un seul, there are veut dire plusieurs.',
+      'Associe : près → this ou these ; loin → that ou those.',
+      `Complète dans l’ordre : **${rows.map((r) => r.d).join(', ')}**.`,
     ],
   };
 }
@@ -422,9 +451,9 @@ const demonstratives: Skill = {
   version: 1,
   lesson: {
     memo: [
-      'Un **démonstratif** sert à montrer. Près de toi : **this** (singulier), **these** (pluriel).',
-      'Loin de toi : **that** (singulier), **those** (pluriel).',
-      'Il s’accorde avec le nom : This child is here, but those women are over there.',
+      'Un **démonstratif** désigne une chose près de toi avec this (singulier) et these (pluriel).',
+      'Il la désigne loin de toi avec that (singulier) et those (pluriel).',
+      'Il s’accorde en nombre avec le nom : this child is here, but those women are over there.',
     ],
     source: source(
       'Utiliser des déterminants démonstratifs : this/these, that/those',
@@ -432,6 +461,7 @@ const demonstratives: Skill = {
     ),
     sources: ['anglais-college-2025', 'bck-this-that', 'bc-demonstratives'],
   },
+  sens: [sens('usage', 'Avec this et these, tu parles des choses qui sont près de toi.', 'demonstratif-pres')],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return demonstrativeChoice(rng, 3);
     if (level === 2) return coin(rng) ? demonstrativeChoice(rng, 4) : demonstrativeMatch(rng);
@@ -445,7 +475,11 @@ const demonstratives: Skill = {
 const IRREGULAR = 'C’est un pluriel irrégulier : le mot change de forme, on l’apprend avec son singulier.';
 const NOT_PLURAL = 'C’est le singulier : une seule personne ou une seule chose.';
 const COMMON = PLURALS.filter((p) => ['man', 'woman', 'child', 'foot', 'tooth'].includes(p.one));
-const pluralSteps = (p: Plural) => [IRREGULAR, `${p.one} → ${p.many}`, `Réponse : **${p.many}**`];
+const pluralSteps = (p: Plural) => [
+  `Regarde le mot « ${p.one} » : il ne prend pas simplement un -s.`,
+  `Retiens sa forme au pluriel : ${p.one} → ${p.many}.`,
+  `Écris **${p.many}**.`,
+];
 
 function pluralChoice(rng: Rng, p: Plural, count: 3 | 4): QuestionDraft {
   const wrong = [
@@ -469,7 +503,11 @@ function pluralMatch(rng: Rng, n: 3 | 5): QuestionDraft {
     prompt: `Associe chaque singulier à son pluriel : ${answer.left.join(', ')}.`,
     answer,
     hint: 'Les premières lettres aident souvent : repère d’abord les mots dont tu es sûr.',
-    steps: [IRREGULAR, `Réponse : **${rows.map(([a, b]) => `${a} = ${b}`).join(' ; ')}**`],
+    steps: [
+      'Lis chaque singulier : repère d’abord les pluriels dont tu es sûr.',
+      'Élimine les paires déjà placées, puis termine par les autres.',
+      `Associe : **${rows.map(([a, b]) => `${a} = ${b}`).join(' ; ')}**.`,
+    ],
   };
 }
 
@@ -509,7 +547,11 @@ function pluralBack(rng: Rng): QuestionDraft {
       [p.one],
     ),
     hint: 'Retrouve la forme que l’on emploie après « one ».',
-    steps: [IRREGULAR, `${p.many} → ${p.one}`, `Réponse : **${p.one}**`],
+    steps: [
+      `Regarde le mot « ${p.many} » : il est déjà au pluriel.`,
+      `Retrouve sa forme au singulier : ${p.many} → ${p.one}.`,
+      `Écris **${p.one}**.`,
+    ],
   };
 }
 
@@ -536,9 +578,10 @@ function pluralDocument(rng: Rng): QuestionDraft {
     },
     hint: 'Il y en a deux de chaque : le verbe change, et les noms aussi. L’un d’eux suit la règle du -es.',
     steps: [
-      'Plusieurs choses : « there are ».',
-      ...list.map((p) => `${p.one} → ${p.many}${p.one === 'box' ? ' (régulier : -es après x)' : ' (irrégulier)'}`),
-      `Réponse : **are, ${list.map((p) => p.many).join(', ')}**`,
+      'Compte : il y en a deux de chaque, donc le verbe est are.',
+      `Transforme chaque nom : ${list.map((p) => `${p.one} → ${p.many}`).join(' ; ')}.`,
+      'Remarque : box suit la règle, il prend -es parce qu’il finit par x.',
+      `Complète : **are, ${list.map((p) => p.many).join(', ')}**.`,
     ],
   };
 }
@@ -550,9 +593,9 @@ const plurals: Skill = {
   version: 1,
   lesson: {
     memo: [
-      'Un **pluriel** **irrégulier** ne se forme pas en ajoutant simplement -s : man → men, woman → women, child → children.',
+      'Un **pluriel** **irrégulier** ne se forme pas avec -s : man → men, woman → women, child → children.',
       'À connaître aussi : foot → feet, tooth → teeth, mouse → mice, knife → knives, person → people.',
-      'Apprends chaque mot avec ses deux formes. Après two ou three, emploie le pluriel : two children.',
+      'Apprends chaque mot avec ses deux formes, puis emploie le pluriel après two ou three : two children.',
     ],
     source: source(
       'Appliquer les règles d’accord élémentaires : foot/feet, child/children, woman/women (A1+ : person/people, knife/knives, mouse/mice)',
@@ -560,6 +603,9 @@ const plurals: Skill = {
     ),
     sources: ['anglais-college-2025', 'bc-count-nouns'],
   },
+  sens: [
+    sens('savais-tu', 'En anglais, le pluriel de foot est feet et celui de child est children.', 'programme-pluriels'),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return pluralChoice(rng, rng.pick(COMMON), 3);
     if (level === 2) return coin(rng) ? pluralChoice(rng, rng.pick(PLURALS), 4) : pluralMatch(rng, 3);
@@ -608,7 +654,11 @@ function adjectiveChoice(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'L’ordre des mots n’est pas le même qu’en français : où va le mot qui décrit ?',
-    steps: [BEFORE, `Réponse : **${good}**`],
+    steps: [
+      `Cherche le nom et l’adjectif : « ${thing.one} » nomme, « ${colour.en} » décrit.`,
+      `Place l’adjectif avant le nom : ${colour.en} ${thing.one}.`,
+      `Choisis **${good}**.`,
+    ],
   };
 }
 
@@ -626,7 +676,12 @@ function adjectiveRecognise(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Vérifie l’ordre des trois mots, puis regarde lequel prend la marque du pluriel.',
-    steps: [`${BEFORE} ${NO_S}`, `Réponse : **${good}**`],
+    steps: [
+      `Cherche le nom (${thing.many}), l’adjectif (${colour.en}) et le nombre (${number}).`,
+      'Place le nombre, puis l’adjectif, puis le nom.',
+      'Garde l’adjectif sans s, même devant un nom au pluriel.',
+      `Choisis **${good}**.`,
+    ],
   };
 }
 
@@ -640,7 +695,11 @@ function adjectiveOrder(rng: Rng): QuestionDraft {
     prompt: `Remets dans l’ordre pour obtenir une phrase correcte : ${items.join(' / ')}.`,
     answer: { kind: 'order', items, correct: words.map((w) => items.indexOf(w)) },
     hint: 'Commence par le début de la phrase. Dans le groupe nominal, quel mot vient en dernier ?',
-    steps: [`Groupe nominal : « a », puis l’adjectif, puis le nom. ${BEFORE}`, `Réponse : **${words.join(' ')}**`],
+    steps: [
+      `Cherche le début de la phrase : ${start}.`,
+      'Place a, puis l’adjectif, puis le nom : le nom vient en dernier.',
+      `Remets les mots dans l’ordre : **${words.join(' ')}**.`,
+    ],
   };
 }
 
@@ -666,7 +725,11 @@ function adjectiveWrite(rng: Rng): QuestionDraft {
       accepted,
     ),
     hint: 'Le nom vient en dernier. Entre les deux adjectifs, lequel passe en premier : taille ou couleur ?',
-    steps: [BEFORE, SIZE_FIRST, `Réponse : **${good}**`],
+    steps: [
+      `Repère le nom « ${g.thing.many} » : il se place en dernier.`,
+      `Mets la taille avant la couleur : ${g.size.en} puis ${g.colour.en}.`,
+      `Écris **${good}**.`,
+    ],
   };
 }
 
@@ -690,8 +753,9 @@ function adjectiveDocument(rng: Rng): QuestionDraft {
     },
     hint: 'Pour chaque nom, retrouve sa ligne. Les deux adjectifs passent devant le nom : dans quel ordre ?',
     steps: [
-      `${BEFORE} ${SIZE_FIRST}`,
-      `Réponse : **${groups.map((g) => `a ${g.size.en} ${g.colour.en} ${g.thing.one}`).join(', ')}**`,
+      'Lis la fiche : repère la taille et la couleur de chaque objet.',
+      'Place les deux adjectifs avant le nom, la taille d’abord.',
+      `Complète : **${groups.map((g) => `a ${g.size.en} ${g.colour.en} ${g.thing.one}`).join(', ')}**.`,
     ],
   };
 }
@@ -704,8 +768,8 @@ const adjectivePlace: Skill = {
   lesson: {
     memo: [
       'L’**adjectif** **épithète** se place toujours avant le nom : a black cat (un chat noir).',
-      'Il est **invariable** : two black cats. La taille passe avant la couleur : a big black dog.',
-      'Après le verbe be, il suit le verbe : The dog is black.',
+      'Il est **invariable** (two black cats) et la taille passe avant la couleur : a big black dog.',
+      'Après le verbe be, il suit le verbe : the dog is black.',
     ],
     source: source(
       'Repérer la place de l’adjectif épithète toujours à gauche du nom dans un GN',
@@ -713,6 +777,13 @@ const adjectivePlace: Skill = {
     ),
     sources: ['anglais-college-2025', 'bck-adjectives', 'bc-noun-phrases'],
   },
+  sens: [
+    sens(
+      'savais-tu',
+      'En anglais, on ne met pas de s à l’adjectif quand le nom est au pluriel.',
+      'adjectif-invariable',
+    ),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return adjectiveChoice(rng);
     if (level === 2) return adjectiveRecognise(rng);
@@ -728,6 +799,13 @@ const MARK: Readonly<Record<Owner['kind'], string>> = {
   s: 'Prénom terminé par s : on ajoute ’ seule ou ’s.',
   plural: 'Plusieurs possesseurs, pluriel en -s : l’apostrophe se place après le s.',
   irregular: 'Pluriel irrégulier sans s final : on ajoute ’s.',
+};
+/** Quoi faire selon le possesseur (début en minuscule : à placer après un deux-points). */
+const MARK_ACTION: Readonly<Record<Owner['kind'], string>> = {
+  one: 'un seul possesseur, ajoute ’s.',
+  s: 'prénom en s, ajoute ’ seule ou ’s.',
+  plural: 'pluriel en s, ajoute seulement ’ après le s.',
+  irregular: 'pluriel sans s final, ajoute ’s.',
 };
 const ORDER = 'Au génitif, le possesseur vient en premier, puis la chose possédée, sans « the » devant la chose.';
 const marked = (o: Owner) => {
@@ -765,6 +843,13 @@ function genitiveWrong(o: Owner, thing: string): (readonly [string, string])[] {
   return list;
 }
 
+/** Trois bulles : qui possède, quelle marque, quelle écriture. */
+const genitiveSteps = (o: Owner, answer: string) => [
+  `Cherche qui possède : « ${o.en} » vient en premier, puis la chose, sans article devant elle.`,
+  `Regarde « ${o.en} » : ${MARK_ACTION[o.kind]}`,
+  `Écris **${answer}**.`,
+];
+
 function genitiveChoice(rng: Rng): QuestionDraft {
   const o = rng.pick(SINGLE.slice(0, 4));
   const [thing, fr] = rng.pick(OWNED);
@@ -778,7 +863,7 @@ function genitiveChoice(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'En anglais, qui possède ? Ce mot-là vient en premier, avec une petite marque.',
-    steps: [`${ORDER} ${MARK.one}`, `Réponse : **${good}**`],
+    steps: genitiveSteps(o, good),
   };
 }
 
@@ -796,7 +881,7 @@ function genitiveRecognise(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Vérifie l’ordre des deux noms, puis la place de l’apostrophe.',
-    steps: [`${ORDER} ${MARK.one}`, `Réponse : **${good}**`],
+    steps: genitiveSteps(o, good),
   };
 }
 
@@ -809,7 +894,7 @@ function genitiveWrite(rng: Rng, pool: readonly Owner[], hint: string): Question
     answer: { kind: 'text', accepted: ended(accepted) },
     traps: wrongs(genitiveWrong(o, thing), accepted),
     hint,
-    steps: [ORDER, MARK[o.kind], `Réponse : **${owned(o)} ${thing}**`],
+    steps: genitiveSteps(o, `${owned(o)} ${thing}`),
   };
 }
 
@@ -833,8 +918,8 @@ function genitiveDocument(rng: Rng): QuestionDraft {
     },
     hint: 'Pour chaque chose, cherche son propriétaire. Est-il seul ? Son pluriel finit-il par un s ?',
     steps: [
-      ...rows.map(({ o }) => `${o.en} : ${MARK[o.kind]}`),
-      `Réponse : **${rows.map(({ o, thing }) => `${owned(o)} ${thing}`).join(', ')}**`,
+      ...rows.map(({ o }) => `Regarde « ${o.en} » : ${MARK_ACTION[o.kind]}`),
+      `Complète : **${rows.map(({ o, thing }) => `${owned(o)} ${thing}`).join(', ')}**.`,
     ],
   };
 }
@@ -846,13 +931,14 @@ const genitive: Skill = {
   version: 1,
   lesson: {
     memo: [
-      'Le **génitif** dit à qui est une chose : le **possesseur**, puis **’s**, puis la chose : Greg’s bike (le vélo de Greg).',
-      'Pluriel en -s : apostrophe seule après le s (my parents’ house). Pluriel irrégulier : ’s (the children’s room).',
-      'Prénom terminé par s : les deux sont admis, James’ bag ou James’s bag.',
+      'Le **génitif** dit à qui est une chose : le **possesseur**, puis ’s, puis la chose : Greg’s bike (le vélo de Greg).',
+      'Pluriel en s : apostrophe seule après le s, comme dans my parents’ house ; pluriel irrégulier : ’s, the children’s room.',
+      'Prénom terminé par s : les deux écritures sont admises, James’ bag ou James’s bag.',
     ],
     source: source('Utiliser le génitif', '« Possessive ’s »'),
     sources: ['anglais-college-2025', 'bc-possessive-s'],
   },
+  sens: [sens('usage', 'Pour dire à qui est quelque chose, tu ajoutes ’s au nom de la personne.', 'genitif-singulier')],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return genitiveChoice(rng);
     if (level === 2) return genitiveRecognise(rng);

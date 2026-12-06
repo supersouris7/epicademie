@@ -1301,4 +1301,10 @@ export const SOURCES: readonly Source[] = [
   { ...academie('fantastique', 'fantastique'), consultedOn: '2026-12-06' },
   { ...academie('anticipation', 'anticipation'), consultedOn: '2026-12-06' },
   { ...academie('conflit', 'conflit'), consultedOn: '2026-12-06' },
+  // Lot fr-3e-03 : paroles rapportées et registres (3e).
+  {
+    ...tlfi('indirect', 'indirect', 'indirect'),
+    url: 'https://www.cnrtl.fr/lexicographie/indirect',
+    consultedOn: '2026-12-06',
+  },
 ];
