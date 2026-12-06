@@ -333,7 +333,9 @@ function imperatifDraft(rng: Rng, level: Level): QuestionDraft {
           [
             DEF_IMP,
             'Observe le mot « en » après le verbe : un verbe en -er prend alors un « s », comme « donnes-en ».',
-            'Vérifie le verbe : « finir » a déjà un « s » à l’impératif, comme dans « finis ».',
+            base === bon
+              ? `Vérifie le verbe : « ${v} » a déjà un « s » à l’impératif (« ${base} »), donc rien à ajouter.`
+              : `Vérifie le verbe : « ${v} » est en -er, donc ajoute un « s » à « ${base} ».`,
           ],
         );
       }

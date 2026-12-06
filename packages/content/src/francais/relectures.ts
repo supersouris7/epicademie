@@ -453,4 +453,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f4-poesie-habiter-terre', version: 1, lot: 'fr-4e-09', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f4-conflits-valeurs-theatre', version: 1, lot: 'fr-4e-09', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f4-lumieres', version: 1, lot: 'fr-4e-09', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f6-imperatif-present', version: 1, lot: 'rp-fr-6e-04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f6-conditionnel-present', version: 1, lot: 'rp-fr-6e-04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f6-marques-temps', version: 1, lot: 'rp-fr-6e-04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f6-passe-compose-plus-que-parfait', version: 1, lot: 'rp-fr-6e-04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f6-variations-radical', version: 1, lot: 'rp-fr-6e-04', date: '2026-12-06', verdict: 'ok' },
 ];
