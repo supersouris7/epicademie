@@ -351,6 +351,13 @@
       "when": 1798200000000,
       "tag": "0049_duel_matieres",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798300000000,
+      "tag": "0050_heros_pixel",
+      "breakpoints": true
     }
   ]
 }

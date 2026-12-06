@@ -1068,4 +1068,29 @@ describe('rôles d’administration (0027)', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('Pixel : depuis une base en 0049, chaque profil le possède, le héros porté ne change pas ; retour arrière', async () => {
+    const dir = migrationsUpTo(50); // jusqu'à 0049
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero) values
+        ('55555555-5555-4555-8555-555555555555', 'Jade', '{"style":"portrait","seed":"01"}', 'lina')`);
+      await db.execute(sql`insert into owned_heroes (profile_id, hero, source) values
+        ('55555555-5555-4555-8555-555555555555', 'lina', 'depart')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      const owned: unknown = await db.execute(sql`select hero, source from owned_heroes order by hero`);
+      const rows = JSON.stringify(owned);
+      expect(rows).toContain('{"hero":"lina","source":"depart"}');
+      expect(rows).toContain('{"hero":"pixel","source":"depart"}');
+      const [row] = await db.select({ hero: profiles.hero }).from(profiles);
+      expect(row?.hero).toBe('lina');
+      // Retour arrière (écrit dans le fichier) : seule la ligne ajoutée disparaît.
+      await db.execute(sql`delete from owned_heroes where hero = 'pixel' and source = 'depart'`);
+      expect(JSON.stringify(await db.execute(sql`select hero from owned_heroes`))).not.toContain('pixel');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
