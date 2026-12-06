@@ -44,7 +44,7 @@ export function MyHero({ profile }: { readonly profile: Profile }) {
   const background = assetSrc('environments-equipement-fond');
   return (
     <section
-      aria-labelledby="mon-heros"
+      aria-label="Mon héros"
       className="cartoon relative isolate flex shrink-0 flex-row items-center gap-3 overflow-hidden bg-[#1b0f33] p-3 sm:w-56 sm:flex-col sm:justify-between sm:p-4"
     >
       {background && (
@@ -71,10 +71,8 @@ export function MyHero({ profile }: { readonly profile: Profile }) {
           <CharacterSprite hero={profile.hero} state="idle" height="clamp(7rem, 22dvh, 13rem)" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center sm:flex-none">
-          <span id="mon-heros" className="font-display text-toon text-xl tracking-wide">
-            Mon héros
-          </span>
-          <span className="font-display text-lg leading-tight text-white">{HERO_NAMES[profile.hero]}</span>
+          {/* Le nom du héros seul (sans « Mon héros », client 06/12). */}
+          <span className="font-display text-toon text-2xl tracking-wide">{HERO_NAMES[profile.hero]}</span>
         </span>
         {/* Pastille d'échange : on comprend que l'on peut changer de héros sans bouton. */}
         <span
