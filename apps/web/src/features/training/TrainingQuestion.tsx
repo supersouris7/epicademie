@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { getChapterOfSkill, type Question, type Response, type Skill } from '@epicademie/content';
+import { type Question, type Response, type Skill } from '@epicademie/content';
 import type { Profile } from '@epicademie/shared';
 import { Feedback } from '../../shared/question/Feedback.tsx';
 import { Figure } from '../../shared/question/figures/Figure.tsx';
-import { ListenButton } from '../../shared/question/ListenButton.tsx';
-import { READ_ALOUD_GRADES } from '../../shared/lib/speech.ts';
 import { StatementPanel } from '../../shared/question/StatementPanel.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
 import { dockSize, promptSize, statementSize } from '../../shared/question/tools.ts';
@@ -72,13 +70,6 @@ export function TrainingQuestion({
               />
             )}
             <ZoneReveal question={current.question} explaining={explaining} />
-            {/* Les aides viennent après la figure : elle ne doit jamais être poussée hors de l’écran. */}
-            <div className="flex flex-wrap items-start gap-x-3 gap-y-2 empty:hidden">
-              <ListenButton
-                question={current.question}
-                readPrompt={READ_ALOUD_GRADES.includes(getChapterOfSkill(current.question.skillId)?.grade ?? '')}
-              />
-            </div>
           </StatementPanel>
 
           {/* Écran coupé : pavé et outils en bas (portrait) ou sur le côté (paysage). */}
