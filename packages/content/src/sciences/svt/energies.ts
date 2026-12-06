@@ -154,7 +154,7 @@ const NIVEAU2: readonly Modele[] = [
     'Pense à ce que libère une combustion.',
   ),
   qcmG(
-    'Pourquoi le solaire photovoltaïque ne suffit-il pas seul à fournir l’électricité à 20 h ?',
+    'Pourquoi le solaire photovoltaïque ne peut-il pas fournir seul l’électricité la nuit ?',
     'Il ne produit qu’en journée',
     [
       ['Il produit surtout la nuit', 'Une cellule photovoltaïque a besoin de la lumière du Soleil.'],
@@ -290,7 +290,7 @@ const NIVEAU4: readonly Modele[] = [
   ),
   saisieG(
     'Écris le mot qui complète : le bois-énergie est renouvelable si la forêt est gérée de façon … .',
-    ['durable', 'durablement', 'une façon durable'],
+    ['durable', 'durablement', 'raisonnée', 'raisonnable', 'responsable', 'soutenable'],
     [
       ['rapide', 'Une gestion rapide épuise la forêt : elle ne la renouvelle pas.'],
       ['intensive', 'Une exploitation intensive épuise la forêt : elle ne la renouvelle pas.'],
@@ -301,7 +301,20 @@ const NIVEAU4: readonly Modele[] = [
   ),
   saisieG(
     'Écris l’adjectif qui qualifie la production d’une éolienne, qui dépend du niveau de vent.',
-    ['variable', 'intermittente', 'intermittent', 'irrégulière'],
+    [
+      'variable',
+      'variables',
+      'intermittente',
+      'intermittent',
+      'irrégulière',
+      'irrégulier',
+      'aléatoire',
+      'fluctuante',
+      'fluctuant',
+      'changeante',
+      'changeant',
+      'instable',
+    ],
     [['constante', 'Le vent change : la production d’une éolienne change aussi.']],
     'Pense à un vent qui n’est pas toujours le même.',
     'Retiens que la production d’une éolienne varie avec le vent.',
@@ -322,7 +335,7 @@ const NIVEAU4: readonly Modele[] = [
   ),
   saisieG(
     'Écris le nom du combustible fossile qui est une roche formée de débris de végétaux carbonisés.',
-    ['charbon', 'le charbon', 'houille', 'la houille'],
+    ['charbon', 'le charbon', 'houille', 'la houille', 'lignite', 'le lignite', 'anthracite', 'l’anthracite'],
     [
       ['pétrole', 'Le pétrole est un hydrocarbure liquide, pas une roche.'],
       ['gaz naturel', 'Le gaz naturel est un gaz, pas une roche.'],
@@ -421,12 +434,11 @@ const independance: Modele = (rng: Rng) => {
       prompt: 'Choisis l’avantage que ce pays peut tirer des énergies renouvelables.',
       bonne: 'Produire de l’énergie avec des ressources locales plutôt que de l’importer',
       fausses: [
-        ['Faire baisser la quantité de vent', 'Un pays ne peut pas faire baisser le vent.'],
-        ['Importer plus de combustibles fossiles', 'Les énergies renouvelables permettent d’en importer moins.'],
         [
-          'Produire de l’énergie uniquement la nuit',
-          'Le Soleil et le vent ne dépendent pas de la nuit de cette façon.',
+          'Avoir une production toujours constante, quelle que soit la météo',
+          'Le vent et le Soleil varient : la production varie aussi.',
         ],
+        ['Importer plus de combustibles fossiles', 'Les énergies renouvelables permettent d’en importer moins.'],
       ],
       indice: 'Cherche ce que le pays a sur son territoire.',
       pourquoi: 'Souviens-toi que le vent et le Soleil sont des ressources locales : on évite d’importer.',
@@ -484,7 +496,7 @@ export const energies: Skill = {
   lesson: {
     memo: [
       'Les **énergies fossiles** (pétrole, gaz naturel, charbon) viennent de matières vivantes enfouies : leur stock diminue et leur combustion libère du dioxyde de carbone.',
-      'Les **énergies renouvelables** (Soleil, vent, eau) ne s’épuisent pas et émettent peu de polluants.',
+      'Les **énergies renouvelables** (Soleil, vent, eau, chaleur de la Terre) ne s’épuisent pas et émettent peu de polluants.',
       'Un pays combine plusieurs sources : c’est son **mix énergétique**.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « énergies renouvelables, traitement des eaux, transports non polluants, gestion des déchets, aménagements urbains, optimisation énergétique » ; ministère chargé de la transition écologique, « Les énergies renouvelables » ; Dictionnaire de l’Académie française, articles « fossile » et « renouvelable ».`,

@@ -238,7 +238,7 @@ const NIVEAU3: readonly Modele[] = [
       'le niveau de l’eau',
     ],
     [
-      ['température', 'La température monte aussi, mais la fonte des glaces fait surtout monter le niveau.'],
+      ['température', 'La fonte des glaces ne fait pas monter la température : elle ajoute de l’eau dans les océans.'],
       ['salinité', 'La fonte des glaces ajoute de l’eau douce : elle ne rend pas l’eau plus salée.'],
     ],
     'Pense à ce qui arrive quand de la glace posée sur un continent fond.',
@@ -510,9 +510,9 @@ export const changementClimatique: Skill = {
   ],
   lesson: {
     memo: [
-      'Les **gaz à effet de serre** retiennent une partie de la chaleur émise par la Terre : c’est l’**effet de serre**, utile à la vie.',
+      'Les **gaz à effet de serre** (vapeur d’eau, dioxyde de carbone, méthane) retiennent une partie de la chaleur émise par la Terre : c’est l’**effet de serre**, utile à la vie.',
       'Depuis le XIXe siècle, brûler du pétrole, du gaz et du charbon a fait monter ces gaz : c’est le **changement climatique**.',
-      'Le **climat** est une moyenne sur plusieurs décennies : une vague de froid relève de la **météo**.',
+      'Le **climat** est une moyenne sur plusieurs décennies (30 ans par convention) : une vague de froid relève de la **météo**.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Les changements climatiques passés (temps géologiques) et actuels (influence des activités humaines sur le climat notamment par l’émission de gaz à effet de serre) » ; ministère chargé de la transition écologique, « Changement climatique : causes, effets et enjeux » ; Météo-France.`,
     sources: [PROGRAMME, ECO_CLIMAT, MF_METEO],

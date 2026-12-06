@@ -122,7 +122,7 @@ const NIVEAU2: readonly Modele[] = [
     [
       ['Eau', 'irriguer des cultures'],
       ['Charbon', 'produire de l’énergie en le brûlant'],
-      ['Bois', 'construire ou chauffer'],
+      ['Bois', 'fabriquer des meubles ou une charpente'],
     ],
     'Commence par l’usage que tu connais le mieux.',
     'Souviens-toi de ce que l’on fait de chaque ressource.',
@@ -170,10 +170,7 @@ const NIVEAU3: readonly Modele[] = [
     'Écris le mot : accumulation importante et exploitable de minerais ou de charbon dans le sol.',
     mot('gisement', 'gisements'),
     [
-      [
-        'stock',
-        'Un stock désigne la partie exploitable d’une population de poissons, pas une accumulation dans le sol.',
-      ],
+      ['stock', 'Un stock de poissons se trouve dans la mer, pas dans le sol.'],
       ['déchet', 'Un déchet est un reste dont on se débarrasse.'],
     ],
     'Pense au sous-sol.',
@@ -201,14 +198,14 @@ const NIVEAU3: readonly Modele[] = [
     'Lis la phrase en entier avant de répondre.',
   ),
   (rng) => {
-    const [res, verbe] = rng.pick([
-      ['de poissons dans une baie', 'pêche'],
-      ['d’arbres dans une forêt', 'coupe'],
-      ['d’eau dans une nappe', 'pompe'],
+    const [res, verbe, specifique] = rng.pick([
+      ['de poissons dans une baie', 'pêche', 'surpêche'],
+      ['d’arbres dans une forêt', 'coupe', 'déforestation'],
+      ['d’eau dans une nappe', 'pompe', 'surpompage'],
     ] as const);
     return saisieG(
       `Un village ${verbe} chaque année plus ${res} que ce qui se reconstitue. Écris le mot qui désigne cette exploitation excessive.`,
-      mot('surexploitation', 'surexploitations').concat(['surpêche', 'la surpêche']),
+      mot('surexploitation', 'surexploitations').concat([specifique, `la ${specifique}`]),
       [
         ['recyclage', 'Le recyclage transforme des déchets : il ne désigne pas un prélèvement excessif.'],
         ['pollution', 'La pollution salit un milieu : ici, on prélève trop.'],

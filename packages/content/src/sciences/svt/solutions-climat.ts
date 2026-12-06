@@ -203,8 +203,8 @@ const NIVEAU3: readonly Modele[] = [
     'Complète la phrase sur les solutions.',
     ['Pour réduire les émissions, on peut développer les énergies ', ' et utiliser des transports non ', '.'],
     [
-      ['renouvelables', 'renouvelable'],
-      ['polluants', 'polluant'],
+      ['renouvelables', 'renouvelable', 'propres', 'vertes', 'décarbonées'],
+      ['polluants', 'polluant', 'émetteurs'],
     ],
     'Pense aux énergies qui ne s’épuisent pas et aux transports qui ne rejettent pas de gaz.',
     'Souviens-toi que les énergies renouvelables et les transports non polluants limitent les émissions.',
