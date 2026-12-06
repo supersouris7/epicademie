@@ -167,7 +167,7 @@ describe('espagnol 5e : écouter et comprendre', () => {
     expect(mx, 'le Mexique n’est pas demandé en saisie de la capitale').toEqual([]);
   });
 
-  it.each(COUNTRIES.map((c) => [c.name, c.capital] as const))(
+  it.each(COUNTRIES.filter((c) => c.textOk).map((c) => [c.name, c.capital] as const))(
     'culture niveau 4 : la capitale « %s » ← %s',
     (name, cap) => {
       const q = many('e5-reperes-culturels', 4, 800).find((x) => x.prompt.includes(`« ${cap} »`));
@@ -176,6 +176,10 @@ describe('espagnol 5e : écouter et comprendre', () => {
       expect(typed(q!, `${name}.`).correct).toBe(true);
     },
   );
+
+  it('culture niveau 4 : « Ciudad de México » n’est pas posée (elle contient la réponse)', () => {
+    expect(many('e5-reperes-culturels', 4, 600).filter((x) => x.prompt.includes('Ciudad de México'))).toEqual([]);
+  });
 
   it('culture niveau 5 : un document et trois trous', () => {
     for (const q of many('e5-reperes-culturels', 5, 60)) {
