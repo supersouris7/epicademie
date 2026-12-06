@@ -521,8 +521,10 @@ const foisN5 = (rng: Rng): QuestionDraft => {
       bons([
         [v0 * m, `Tu as multiplié sans diviser d’abord. ${n1} n’est pas ${m} fois plus que ${n0}.`],
         [vPetit, `Tu t’es arrêté à la première étape : ${petit} ${c.nom}. Il reste à multiplier par ${m}.`],
-        [v0 - (n0 - n1), 'Tu as soustrait la différence. Passe par un petit groupe : divise, puis multiplie.'],
-        [v0 + (n1 - n0), 'Tu as ajouté la différence. Passe par un petit groupe : divise, puis multiplie.'],
+        [
+          v0 + (n1 - n0),
+          `Tu as ${n1 > n0 ? 'ajouté' : 'soustrait'} la différence. Passe par un petit groupe : divise, puis multiplie.`,
+        ],
       ]),
     ),
     hint: `Cherche un petit groupe : ${petit} ${c.nom}. Divise d’abord, multiplie ensuite.`,

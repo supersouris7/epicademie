@@ -304,6 +304,7 @@ const lireN5 = (rng: Rng): QuestionDraft => {
   const phrases: { texte: string; vrai: boolean; pourquoi: string }[] = [];
   const nom = (c: string) => s.nom(c);
   const bas = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+  const unites = (n: number) => (n > 1 ? s.unite : s.unite.slice(0, -1));
   for (const a of cats) {
     phrases.push({
       texte: `${nom(a)} a la plus grande barre.`,
@@ -318,13 +319,13 @@ const lireN5 = (rng: Rng): QuestionDraft => {
     for (const b of cats) {
       if (a === b) continue;
       phrases.push({
-        texte: `${nom(a)} dépasse ${bas(nom(b))} de ${Math.abs(v(a) - v(b))} ${s.unite}.`,
+        texte: `${nom(a)} dépasse ${bas(nom(b))} de ${Math.abs(v(a) - v(b))} ${unites(Math.abs(v(a) - v(b)))}.`,
         vrai: v(a) > v(b),
         pourquoi: `« ${a} » : ${v(a)} ; « ${b} » : ${v(b)}. Compare les deux hauteurs.`,
       });
       const d = rng.int(1, 3);
       phrases.push({
-        texte: `${nom(a)} a ${d} ${s.unite} de plus que ${bas(nom(b))}.`,
+        texte: `${nom(a)} a ${d} ${unites(d)} de plus que ${bas(nom(b))}.`,
         vrai: v(a) - v(b) === d,
         pourquoi: `« ${a} » : ${v(a)} ; « ${b} » : ${v(b)}. L’écart est ${Math.abs(v(a) - v(b))}.`,
       });
