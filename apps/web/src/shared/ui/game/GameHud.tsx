@@ -49,7 +49,7 @@ export function GameHud({
   }, [open]);
   const close = () => setOpen(false);
   return (
-    <div data-hud className="relative flex shrink-0 flex-col gap-1.5">
+    <div data-hud className={`relative flex shrink-0 flex-col gap-1.5 ${menu ? 'mb-3' : ''}`}>
       {children}
       {!phone && (
         <div data-hud-actions className="flex min-h-11 items-center">
@@ -60,20 +60,20 @@ export function GameHud({
       )}
       {menu && (
         <>
-          {/* Tout le HUD se touche ; le chevron rappelle discrètement qu'il ouvre un menu. */}
+          {/* Tout le HUD se touche (et la bande sous son cadre) ; le burger, sous le cadre, rappelle qu'il ouvre un menu. */}
           <button
             type="button"
             aria-label="Menu de la partie"
             aria-haspopup="menu"
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
-            className="absolute inset-0 z-[45] cursor-pointer rounded-xl focus-visible:outline-4"
+            className="absolute inset-x-0 top-0 -bottom-6 z-[45] cursor-pointer rounded-xl focus-visible:outline-4"
           />
           <svg
             viewBox="0 0 24 24"
             aria-hidden
             data-hud-hint
-            className="pointer-events-none absolute right-1.5 bottom-1 z-[45] h-5 w-5 text-white opacity-80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
+            className="pointer-events-none absolute top-full right-5 z-[45] mt-1.5 h-4 w-4 text-white opacity-80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
           >
             <path
               d="M4 7h16M4 12h16M4 17h16"
@@ -106,12 +106,12 @@ export function GameHud({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -6, scale: 0.94 }}
                     transition={{ duration: 0.14, ease: 'easeOut' }}
-                    className="cartoon bg-surface absolute top-full right-0 z-50 mt-3 flex w-44 flex-col gap-2 p-2"
+                    className="cartoon bg-surface absolute top-full right-0 z-50 mt-8 flex w-44 flex-col gap-2 p-2"
                   >
                     {/* Queue de la bulle : elle pointe vers le burger. */}
                     <span
                       aria-hidden
-                      className="bg-surface absolute -top-[calc(var(--stroke-md)+0.5rem)] right-2.5 h-4 w-4 rotate-45 rounded-tl-md"
+                      className="bg-surface absolute -top-[calc(var(--stroke-md)+0.5rem)] right-[1.125rem] h-4 w-4 rotate-45 rounded-tl-md"
                       style={{
                         borderTop: 'var(--stroke-md) solid var(--outline)',
                         borderLeft: 'var(--stroke-md) solid var(--outline)',

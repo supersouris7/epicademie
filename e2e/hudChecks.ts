@@ -213,12 +213,21 @@ export async function expectHudMenuCard(page: Page, buttons: number): Promise<vo
   }
   await expect(menu.getByText('Pause', { exact: true })).toBeVisible();
   if (buttons > 1) await expect(menu.getByText('Signaler', { exact: true })).toBeVisible();
-  // Le burger est dans le coin bas droit du HUD, sous la carte.
+  // Le burger est juste sous le cadre du HUD, à droite : il ne chevauche aucun portrait ; la carte est sous lui.
   const hud = (await page.locator('[data-hud]').boundingBox())!;
   const burger = (await page.locator('[data-hud-hint]').boundingBox())!;
-  expect(burger.x + burger.width).toBeGreaterThan(hud.x + hud.width - 16);
-  expect(burger.y + burger.height).toBeGreaterThan(hud.y + hud.height - 16);
+  expect(burger.y).toBeGreaterThanOrEqual(hud.y + hud.height - 1);
+  expect(burger.x + burger.width).toBeLessThanOrEqual(hud.x + hud.width + 0.5);
+  expect(burger.x + burger.width).toBeGreaterThan(hud.x + hud.width - 48);
   expect(card.y).toBeGreaterThanOrEqual(burger.y + burger.height - 1);
+  // La place du burger est réservée : l'énoncé (s'il y en a un à l'écran) commence en dessous.
+  const title = page.locator('main h1');
+  if ((await title.count()) > 0)
+    expect((await title.first().boundingBox())!.y).toBeGreaterThanOrEqual(burger.y + burger.height - 1);
+  // Zone tactile du HUD (burger compris) : au moins 44 px, et elle descend sous le cadre.
+  const touch = (await hudMenuButton(page).boundingBox())!;
+  expect(touch.height).toBeGreaterThanOrEqual(44);
+  expect(touch.y + touch.height).toBeGreaterThanOrEqual(burger.y + burger.height);
 }
 
 /**
