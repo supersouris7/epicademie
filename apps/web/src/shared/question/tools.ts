@@ -32,6 +32,8 @@ export function toolTabs(question: Question, skill: Skill | undefined, phone = f
   return [
     'reponse',
     ...(skill?.mental || !withNumbers ? [] : (['calculatrice'] as const)),
+    // Poser l'opération : pour une réponse en nombre, jamais quand calculer de tête est l'objectif.
+    ...(skill?.mental || !withNumbers || question.answer.kind !== 'number' ? [] : (['operation'] as const)),
     'brouillon',
     ...(tools.length > 0 || measured ? (['conversion'] as const) : []),
   ];
@@ -42,7 +44,7 @@ export function toolTabs(question: Question, skill: Skill | undefined, phone = f
  * (4 rangées et l'affichage), davantage quand la calculatrice est ouverte (touches de fonction).
  */
 const DOCK_HEIGHT =
-  'h-[clamp(300px,46dvh,420px)] md:h-[clamp(360px,50dvh,560px)] has-[[data-tool=calc]]:h-[clamp(360px,58dvh,520px)] md:has-[[data-tool=calc]]:h-[clamp(420px,60dvh,640px)]';
+  'h-[clamp(300px,46dvh,420px)] md:h-[clamp(360px,50dvh,560px)] has-[[data-tool=calc]]:h-[clamp(360px,58dvh,520px)] md:has-[[data-tool=calc]]:h-[clamp(420px,60dvh,640px)] has-[[data-tool=operation]]:h-[clamp(420px,60dvh,560px)] md:has-[[data-tool=operation]]:h-[clamp(440px,62dvh,640px)]';
 
 /** Dessins qui se réduisent sur téléphone sans devenir illisibles (voir `Figure`). */
 export const SHRINKABLE_FIGURES: ReadonlySet<string> = new Set([

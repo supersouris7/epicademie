@@ -191,6 +191,7 @@ quand le coffre est gagné.
 - **Onglets de la zone** :
   - Répondre (pavé, champ de texte, choix ou point) ;
   - Calculatrice, si la notion la permet ;
+  - Opération posée, pour une réponse en nombre (hors calcul mental) ;
   - Brouillon ;
   - Conversion, si la notion la permet.
   - Le contenu de chaque onglet est conservé.
@@ -239,5 +240,14 @@ quand le coffre est gagné.
   - proposé sur toute question numérique qui parle de longueurs, d'aires, de volumes ou de contenances (`measureKind`) ;
   - « Envoyer ➜ réponse » lit le nombre comme sur le cahier (`readConversion`) ;
   - la virgule se place juste après le dernier chiffre écrit.
+- **Opération posée** (addition jusqu'à 4 lignes, soustraction, multiplication ; pas de division) :
+  - une case par chiffre, alignées par rang (unités à droite), retenues au-dessus, trait, produits partiels (multiplication),
+    résultat ; la virgule se pose à droite de la case choisie et reste alignée (addition, soustraction) ;
+  - saisie : les nombres posés se tapent comme on les écrit (3, 4, 7 donnent 347, calé sur les unités tout seul ; avec
+    une virgule, de gauche à droite à partir de la case touchée) ; retenues, produits partiels et résultat se saisissent case
+    par case dans le sens du calcul (passage à la case de gauche) ; flèches, effacer, tout effacer ;
+    chaque case a un nom (« dizaines, ligne 2 ») ;
+  - l'outil ne calcule ni ne corrige : « Envoyer dans la réponse » recopie le résultat écrit (avec sa virgule) ;
+  - état gardé pendant la question, remis à zéro à la suivante ; pleine page sur téléphone (par-dessus le HUD), panneau ailleurs.
 - **Brouillon pleine page** : l'énoncé et la figure restent en haut, la feuille prend le reste, et le dessin est conservé.
 - **Avatar** : Visage, Émoji ou Robot. L'avatar remplit exactement le trou de l'anneau illustré, et l'anneau déborde un peu du cadre.
