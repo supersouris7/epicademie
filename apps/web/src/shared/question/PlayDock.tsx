@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 import { GameIcon } from '../ui/game/GameIcon.tsx';
 
-export type DockTab = 'reponse' | 'calculatrice' | 'brouillon' | 'conversion' | 'menu';
+export type DockTab = 'reponse' | 'calculatrice' | 'operation' | 'brouillon' | 'conversion' | 'menu';
 
 const ICONS: Record<DockTab, string> = {
   reponse: 'icons-navigation-check',
   calculatrice: 'icons-tools-calculator',
+  // Pas d'image au catalogue : dessin intégré (voir `OperationIcon`).
+  operation: '',
   brouillon: 'icons-tools-pencil',
   conversion: 'icons-tools-conversion',
   menu: 'icons-navigation-inventory',
@@ -30,6 +32,7 @@ interface PlayDockProps {
 const LABELS: Record<DockTab, string> = {
   reponse: 'Répondre',
   calculatrice: 'Calculatrice',
+  operation: 'Opération',
   brouillon: 'Brouillon',
   conversion: 'Conversion',
   menu: 'Équipement',
@@ -60,7 +63,7 @@ export function PlayDock({ tabs, active, glow, onSelect, overlay, overlayInFlow,
               onClick={() => onSelect(t)}
               className={`cartoon cartoon-press font-display phone:h-11 flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-xs leading-none [@media(max-height:500px)]:h-10 ${active === t ? 'bg-accent gloss text-white' : 'bg-surface-2'} ${glow === t && active !== t ? 'glow' : ''}`}
             >
-              <GameIcon id={ICONS[t]} size="xs" />
+              {ICONS[t] ? <GameIcon id={ICONS[t]} size="xs" /> : <OperationIcon />}
               {/* Sur téléphone, juste l'icône (le nom reste lu par les lecteurs d'écran). */}
               <span className="hidden truncate sm:inline" aria-hidden>
                 {LABELS[t]}
@@ -77,5 +80,24 @@ export function PlayDock({ tabs, active, glow, onSelect, overlay, overlayInFlow,
         {!overlayInFlow && overlay}
       </div>
     </section>
+  );
+}
+
+/** Opération posée en colonnes : un « + », le trait, un résultat. */
+function OperationIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="shrink-0"
+      style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }}
+    >
+      <g fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+        <path d="M4 5h6M7 2v6" />
+        <path d="M13 6h7" />
+        <path d="M3 13h18" />
+        <path d="M13 19h7M4 19h5" />
+      </g>
+    </svg>
   );
 }

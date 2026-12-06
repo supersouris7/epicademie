@@ -1,6 +1,6 @@
 # Production des contenus — format et chaîne qualité
 
-Décision : [ADR 0034](../adr/0034-contenus-toutes-matieres.md). Référentiel des programmes : [referentiel/](referentiel/README.md).
+Décision : [ADR 0034](../adr/0034-contenus-toutes-matieres.md). Référentiel des programmes : [referentiel/](referentiel/README.md). Campus (campagnes de recherche) : [campus.md](campus.md).
 
 ## 1. Une notion, cinq niveaux
 

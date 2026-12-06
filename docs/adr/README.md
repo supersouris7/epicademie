@@ -70,7 +70,9 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0058](0058-titres-de-classe-par-part-de-notions.md)   | Titres de classe : part des notions de la classe médaillées (20/40/70/100 %)                  | Acceptée            |
 | [0059](0059-coefficient-de-variete-defis.md)           | Défis : coefficient de variété (points selon le nombre de notions en jeu)                     | Acceptée            |
 | [0060](0060-duel-salon.md)                             | Duel : parties ouvertes, salon avec « Prêt », discussion prédéfinie, question commune         | Acceptée            |
+| [0061](0061-sans-synthese-vocale.md)                   | Sans synthèse vocale : questions avec audio jamais posées                                     | Acceptée            |
 | [0062](0062-contenu-par-matiere-et-budget-de-poids.md) | Contenu par matière à la demande, index du catalogue, fichiers précompressés, budget de poids | Acceptée            |
+| [0063](0063-campus.md)                                 | Campus : projets financés et campagnes de recherche, validés par le serveur                   | Acceptée            |
 | [0064](0064-mode-combat-plein-ecran.md)                | Mode Combat : plein écran, bulles de bande dessinée, sprites alignés, Pixel                   | Acceptée            |
 
 ## Modèle

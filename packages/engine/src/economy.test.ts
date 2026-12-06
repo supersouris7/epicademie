@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { AVAILABLE_HEROES, ITEM_PRICES, ITEMS, DIAMOND_PRICE, type MasteryReward } from '@epicademie/shared';
+import {
+  AVAILABLE_HEROES,
+  CAMPUS_PRICES,
+  ITEM_PRICES,
+  ITEMS,
+  DIAMOND_PRICE,
+  type MasteryReward,
+} from '@epicademie/shared';
 import { CHEST_RARITIES } from '@epicademie/shared';
 import { ECONOMY, type ChestDraw } from './economy.ts';
 import { masteryChests } from './loot.ts';
@@ -205,6 +212,29 @@ describe('gains attendus des coffres : l’échelle unique garde l’économie',
 
   /** Ancien barème sur la même année : coffre du jour 2 objets / 20 pièces, etc. (docs/adr/0049, 0050, 0054). */
   const BEFORE: Gain = [469, 13_030, 66];
+
+  /**
+   * Campus (docs/adr/0063) : pièces gagnées par jour de jeu = coffre du jour, coffres de la série de feu (4e et 7e
+   * jour d'un cycle) et coffres de maîtrise de la simulation (la médiane de l'année, ramenée au jour). Le duel n'est pas
+   * compté (il suppose un partenaire).
+   */
+  const coinsPerDay = (player: Player) =>
+    expected(daily)[1] +
+    (expected(streak[4])[1] + expected(streak[7])[1]) / 7 +
+    median(population(player).map((o) => o.coins)) / SCHOOL_DAYS;
+  const STATION = CAMPUS_PRICES.n1 + CAMPUS_PRICES.n2 + CAMPUS_PRICES.n3;
+
+  it('Campus : le 1er projet se finance en un jour de jeu, la Station complète en moins de 10 jours pour un élève en difficulté', () => {
+    const struggling = coinsPerDay({ accuracy: 0.35, seriesPerDay: 1 });
+    expect(CAMPUS_PRICES.n1).toBeLessThanOrEqual(coinsPerDay(REGULAR));
+    expect(STATION / struggling).toBeLessThanOrEqual(10);
+  });
+
+  it('Campus : paliers croissants, Station complète à 370 pièces', () => {
+    expect(STATION).toBe(370);
+    expect(CAMPUS_PRICES.n1).toBeLessThan(CAMPUS_PRICES.n2);
+    expect(CAMPUS_PRICES.n2).toBeLessThan(CAMPUS_PRICES.n3);
+  });
 
   it.each([
     ['objets', 0, 0.1],

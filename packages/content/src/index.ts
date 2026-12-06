@@ -18,3 +18,4 @@ export * from './apercu.ts';
 export * from './sens.ts';
 export * from './lisibilite.ts';
 export * from './strong-hint.ts';
+export * from './campus/index.ts';

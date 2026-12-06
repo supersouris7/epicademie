@@ -353,6 +353,13 @@
       "breakpoints": true
     },
     {
+      "idx": 50,
+      "version": "7",
+      "when": 1798300000000,
+      "tag": "0050_campus",
+      "breakpoints": true
+    },
+    {
       "idx": 51,
       "version": "7",
       "when": 1798400000000,

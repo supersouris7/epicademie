@@ -26,16 +26,17 @@ src/
 
 ## Modules
 
-| Module      | Rôle                                                                        |
-| ----------- | --------------------------------------------------------------------------- |
-| `accounts`  | familles, comptes parents, sessions, verrou parent, isolation (`ownership`) |
-| `profiles`  | profils joueurs ; crédit/débit atomiques d'XP, pièces, diamant              |
-| `training`  | parties hors boss, correction serveur, répétition espacée, coffres          |
-| `battles`   | combats de boss (état serveur), boss vaincus, médailles, équipement         |
-| `inventory` | objets possédés, équipement, boutique                                       |
-| `realtime`  | présence, messages prédéfinis, arène, Duel, salles à code (socket.io)       |
-| `system`    | santé, disponibilité, métriques, réseau local, présence                     |
-| `telemetry` | erreurs remontées par le navigateur                                         |
+| Module      | Rôle                                                                                                |
+| ----------- | --------------------------------------------------------------------------------------------------- |
+| `accounts`  | familles, comptes parents, sessions, verrou parent, isolation (`ownership`)                         |
+| `profiles`  | profils joueurs ; crédit/débit atomiques d'XP, pièces, diamant                                      |
+| `training`  | parties hors boss, correction serveur, répétition espacée, coffres                                  |
+| `battles`   | combats de boss (état serveur), boss vaincus, médailles, équipement                                 |
+| `inventory` | objets possédés, équipement, boutique                                                               |
+| `campus`    | financement de projets (pièces), campagnes de recherche, carnet ([ADR 0063](../adr/0063-campus.md)) |
+| `realtime`  | présence, messages prédéfinis, arène, Duel, salles à code (socket.io)                               |
+| `system`    | santé, disponibilité, métriques, réseau local, présence                                             |
+| `telemetry` | erreurs remontées par le navigateur                                                                 |
 
 ## Duel à distance (temps réel)
 
