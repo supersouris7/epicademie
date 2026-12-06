@@ -7,9 +7,13 @@ import { long, qc, sa, t, type Banque } from './culture-6e.donnees.ts';
 // ───────────────────────── 1. La fiction aux limites de notre monde ─────────────────────────
 
 const GENRE = 'Quel genre de récit reconnais-tu ?';
-const fantastique = ['un récit fantastique', 'Le texte garde un doute sur l’explication du fait étrange.'] as const;
+const fantastique = [
+  'un récit fantastique',
+  'Aucun fait étrange sans explication : tout vient de la technique.',
+] as const;
 const anticipation = ['un récit d’anticipation', 'Aucune société future n’est imaginée ici.'] as const;
 const merveilleux = ['un conte merveilleux', 'Le surnaturel n’est pas accepté sans discussion ici.'] as const;
+const merveilleuxAbsent = ['un conte merveilleux', 'Aucun être surnaturel n’apparaît.'] as const;
 
 export const FICTION: Banque = {
   decouvrir: [
@@ -73,7 +77,7 @@ export const FICTION: Banque = {
       'un récit d’anticipation',
       'Relie la date future et le problème de l’eau.',
       fantastique,
-      merveilleux,
+      merveilleuxAbsent,
     ),
     qc(
       [
@@ -110,11 +114,14 @@ export const FICTION: Banque = {
         'Nina accusait son frère. Son frère jurait n’y être pour rien.',
         'La porte, elle, restait fermée à clé.',
       ],
-      'Quelle phrase entretient le doute fantastique ?',
+      'Quelle phrase rend l’explication naturelle peu probable ?',
       'La porte restait fermée à clé.',
       'Cherche l’indice qui rend l’explication naturelle peu probable.',
       ['Nina accusait son frère.', 'Cette phrase propose une explication naturelle.'],
-      ['Son frère jurait n’y être pour rien.', 'Cette phrase propose une autre piste naturelle.'],
+      [
+        'Son frère jurait n’y être pour rien.',
+        'Un simple serment n’est pas une preuve : l’explication naturelle reste possible.',
+      ],
       ['Chaque soir, la poupée changeait de place.', 'C’est le fait étrange, pas l’indice du doute.'],
     ),
     qc(
@@ -170,13 +177,13 @@ export const FICTION: Banque = {
       'En quelle année se passe le récit ? Écris-la en chiffres.',
       ['2150'],
       'Cherche la date au début du texte.',
-      ['2015', 'Les chiffres sont inversés.'],
+      ['2015', 'Les chiffres ne sont pas dans le bon ordre.'],
       ['2050', 'Ce n’est pas la date donnée par le texte.'],
     ),
     sa(
       ['Le portrait', 'Le portrait sembla cligner de l’œil.', 'Louis frotta ses yeux : peut-être la fatigue ?'],
       'Quels mots montrent le doute de Louis ? Écris-les.',
-      ['peut-être', 'peut etre', 'peut-etre'],
+      ['peut-être', 'peut etre', 'peut-etre', 'peut-être la fatigue', 'peut-etre la fatigue'],
       'Cherche l’expression qui exprime une possibilité.',
       ['frotta', 'Ce verbe décrit un geste, pas le doute.'],
       ['fatigue', 'C’est l’explication envisagée, pas le mot du doute.'],
@@ -514,10 +521,10 @@ export const POESIE_TERRE: Banque = {
       [
         'Le promeneur',
         'Les promeneurs pressés ne voient pas le héron.',
-        'Moi, je m’arrête et je le regarde longtemps.',
+        'Seul le poète s’arrête et le regarde longtemps.',
       ],
       'Qui contemple le héron ? Écris le mot qui désigne cette personne.',
-      ['je', 'moi', 'le poète', 'poète'],
+      ['poète', 'le poète', 'un poète'],
       'Cherche celui qui s’arrête, pas ceux qui passent.',
       ['promeneurs', 'Ils sont pressés : ils ne voient pas le héron.'],
       ['héron', 'C’est l’oiseau regardé, pas celui qui regarde.'],
@@ -567,8 +574,8 @@ export const POESIE_TERRE: Banque = {
           'un souvenir d’enfance',
         ),
       ],
-      ['Le moment de la journée salué par le poète est', 'l’aube', 'aube', "l'aube"],
-      'Relève le verbe « veille », le mot « Merci » et le souhait final.',
+      ['Le moment de la journée qui pose ses doigts roses sur les toits est', 'l’aube', 'aube', "l'aube"],
+      'Relève le verbe « veille », le mot « Merci », les « doigts roses » et le souhait final.',
     ),
     long(
       'La ville sous la pluie',
@@ -756,7 +763,7 @@ export const CONFLITS: Banque = {
     ['le refus d’exécuter un ordre', 'la désobéissance'],
     ['le fait de rompre une promesse faite à quelqu’un', 'la trahison'],
     ['un choix entre deux options qui ont toutes un coût', 'un dilemme'],
-    ['le droit de chacun d’être traité équitablement', 'la justice'],
+    ['rendre à chacun ce qui lui est dû', 'la justice'],
   ],
   ecrire: [
     sa(
@@ -777,7 +784,7 @@ export const CONFLITS: Banque = {
         'MAËL. — Tu m’as confié ton secret, je l’ai promis.',
         'Mais si je me tais, ton frère sera accusé à ta place.',
       ],
-      'Qui risque d’être accusé injustement ? Écris son lien avec le personnage à qui Maël parle.',
+      'Qui risque d’être accusé à tort ? Écris le nom de ce membre de la famille.',
       ['frère', 'le frère', 'son frère', 'ton frère'],
       'Cherche le membre de la famille cité à la fin.',
       ['secret', 'C’est ce qui est confié, pas une personne.'],
@@ -803,7 +810,7 @@ export const CONFLITS: Banque = {
       ],
       'Quel verbe désigne le fait de rompre la confiance d’un ami ? Écris-le.',
       ['trahir', 'trahis', 'je le trahis'],
-      'Cherche le verbe qui suit « je le ».',
+      'Cherche le verbe qui suit le second « je le ».',
       ['tricher', 'C’est ce que fait l’ami, pas ce que fait Alma en le dénonçant.'],
       ['dénoncer', 'C’est son action, pas le mot de rupture de confiance.'],
     ),
@@ -848,7 +855,7 @@ export const CONFLITS: Banque = {
         'Je dois choisir entre mon honneur et son honnêteté.',
       ],
       'Qui dit la vérité sur la faute de la reine ? Écris son lien avec la reine.',
-      ['sœur', 'la sœur', 'ma sœur', 'soeur'],
+      ['sœur', 'la sœur', 'ma sœur', 'sa sœur', 'soeur', 'la soeur', 'ma soeur', 'sa soeur'],
       'Cherche la personne qui, selon la reine, « dit la vérité ».',
       ['peuple', 'Il aime la reine, mais ne dit pas la vérité sur sa faute.'],
       ['reine', 'C’est celle qui parle.'],
@@ -872,7 +879,7 @@ export const CONFLITS: Banque = {
     ['« Cet ordre est injuste, je refuse »', 'la désobéissance'],
     ['« Tu avais promis de te taire, et tu as tout dit »', 'la trahison'],
     ['« Si je choisis l’un, je perds l’autre »', 'un dilemme'],
-    ['« Chacun doit recevoir la même part »', 'la justice'],
+    ['« Chacun doit recevoir ce qui lui est dû »', 'la justice'],
   ],
   ordres: [],
   longs: [
@@ -894,7 +901,7 @@ export const CONFLITS: Banque = {
         ),
         t('Le geste de la torche posée est', 'une didascalie', 'une tirade', 'un aparté'),
       ],
-      ['Celui qui donne l’ordre est le', 'capitaine', 'le capitaine'],
+      ['Celui qui transmet l’ordre à la soldate est le', 'capitaine', 'le capitaine'],
       'Compare l’ordre donné, l’objection de la soldate et son geste.',
     ),
     long(
@@ -929,7 +936,7 @@ export const CONFLITS: Banque = {
       [
         t('Le juge défend', 'la loi', 'la ruse', 'la fuite'),
         t('La femme défend', 'la justice pour ses enfants', 'l’argent', 'le pouvoir'),
-        t('La dernière réplique', 'pose une question au spectateur', 'termine la pièce', 'annonce un voyage'),
+        t('La dernière réplique', 'invite le spectateur à réfléchir', 'donne un ordre au juge', 'annonce un voyage'),
       ],
       ['La personne qui a volé est la', 'mère', 'la mère'],
       'Compare la loi invoquée et la faim des enfants.',
@@ -1105,7 +1112,7 @@ export const LUMIERES: Banque = {
     ),
     sa(
       ['Le doute', 'Avant de croire cette rumeur, Eliot demanda : « Qui l’affirme ? Où est la preuve ? »'],
-      'Que demande Eliot avant de croire ? Écris le mot.',
+      'Que veut voir Eliot avant de croire la rumeur ? Écris le mot.',
       ['preuve', 'la preuve', 'une preuve'],
       'Cherche ce qu’il exige pour accepter la rumeur.',
       ['rumeur', 'C’est ce qu’il examine, pas ce qu’il demande.'],
@@ -1117,9 +1124,9 @@ export const LUMIERES: Banque = {
         'Le seigneur et le paysan se présentèrent au tribunal.',
         'La juge dit : « Ici, les deux sont égaux devant la loi. »',
       ],
-      'Qui rend la décision ? Écris son titre.',
+      'Qui dit que les deux sont égaux devant la loi ? Écris son titre.',
       ['juge', 'la juge'],
-      'Cherche celle qui parle et affirme l’égalité.',
+      'Cherche celle qui dit « les deux sont égaux ».',
       ['seigneur', 'Il se présente au tribunal, il ne juge pas.'],
       ['paysan', 'Il se présente au tribunal, il ne juge pas.'],
     ),

@@ -1024,8 +1024,8 @@ export const POEME4: Banque = {
       'Quel son se répète dans ce vers ?',
       'le son « s »',
       'Lis le vers à voix haute en écoutant les sifflements.',
-      ['le son « m »', 'Ce son n’apparaît presque pas.'],
-      ['le son « b »', 'Ce son n’apparaît pas dans le vers.'],
+      ['le son « m »', 'Ce son n’apparaît pas dans le vers.'],
+      ['le son « b »', 'Ce son n’apparaît nulle part dans le vers.'],
     ),
     qc(
       ['La marche', 'Je marche dans la rue,', 'Je marche sous la pluie,', 'Je marche vers demain.'],
@@ -1118,7 +1118,7 @@ export const POEME4: Banque = {
       ['mouettes', 'Ce mot est dans le vers, mais ne rime pas avec « mer ».'],
     ),
     sa(
-      ['Le silence', 'Rien ne bouge dans la cour,', 'Rien ne bruit dans la maison,', 'Rien ne passe sur la route.'],
+      ['Le silence', 'Rien ne bouge dans la cour,', 'Rien ne gronde dans la maison,', 'Rien ne passe sur la route.'],
       'Quel mot est répété au début de chaque vers ? Écris-le.',
       ['rien'],
       'Compare les premiers mots de chaque vers.',
@@ -1170,14 +1170,14 @@ export const POEME4: Banque = {
     sa(
       ['Le jour', 'Le jour se lève,', 'La ville se réveille,', 'Les toits rougissent,', 'Le café s’éveille.'],
       'Quel mot rime avec « réveille » ? Écris-le.',
-      ['éveille', 'eveille', 's’éveille'],
+      ['éveille', 'eveille', 's’éveille', "s'éveille", 's’eveille', "s'eveille"],
       'Cherche le mot qui finit par le même son : à la fin du dernier vers.',
       ['lève', 'Ce mot ne finit pas comme « réveille ».'],
       ['rougissent', 'Ce mot ne finit pas comme « réveille ».'],
     ),
     sa(
       ['Le nuage', 'Le nuage, tel un mouton,', 'Broute le ciel bleu.'],
-      'Quel mot du poème montre que le nuage est comparé à un animal ? Écris-le.',
+      'À quel animal le nuage est-il comparé ? Écris son nom.',
       ['mouton', 'un mouton', 'le mouton'],
       'Cherche l’animal qui sert de modèle au nuage.',
       ['broute', 'Ce verbe décrit l’action, pas l’animal comparé.'],
@@ -1236,7 +1236,7 @@ export const POEME4: Banque = {
       ],
       [
         t('« Ronds comme des lunes » est', 'une comparaison', 'une métaphore', 'une anaphore'),
-        t('La rime se fait entre', 'les vers 1 et 3', 'les vers 1 et 2', 'les vers 2 et 3'),
+        t('Le vers 1 rime avec', 'le vers 3', 'le vers 2', 'le vers 4'),
         t('Le poème évoque surtout', 'un marché animé', 'une nuit d’orage', 'un voyage en mer'),
       ],
       ['Le mot qui rime avec « matin » est', 'romarin'],

@@ -111,7 +111,7 @@ const NOTIONS: readonly Notion4eLettres[] = [
     guide: {
       qcm: {
         methode: 'Cherche l’idée défendue, puis les phrases qui la soutiennent.',
-        hint: 'La thèse est l’idée que les autres phrases cherchent à faire admettre.',
+        hint: 'Distingue l’idée défendue, la raison et le cas précis.',
       },
       ecrire: {
         methode: 'Relis le texte et repère les mots qui annoncent les raisons.',
@@ -166,14 +166,14 @@ const NOTIONS: readonly Notion4eLettres[] = [
     ],
     sens: {
       type: 'usage',
-      text: 'En 4e, tu peux jouer une scène de théâtre devant les autres.',
+      text: 'En 4e, tu peux jouer une scène de théâtre.',
       fait: prog4('jouer-sens', 'Jouer une scène de théâtre.'),
     },
     banque: THEATRE4,
     guide: {
       qcm: {
         methode: 'Repère le nom du personnage, les parenthèses et la longueur de chaque réplique.',
-        hint: 'Les parenthèses donnent une indication à l’acteur.',
+        hint: 'Relis le nom du personnage, les parenthèses et la longueur de la réplique.',
       },
       ecrire: {
         methode: 'Lis les répliques et les parenthèses, puis relève le nom demandé.',

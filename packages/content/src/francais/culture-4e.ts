@@ -176,8 +176,8 @@ const NOTIONS: readonly Notion4eLettres[] = [
     ],
     sens: {
       type: 'savais-tu',
-      text: 'L’héritage des Lumières est fragile : il mérite d’être porté et défendu.',
-      fait: prog4('fragile-sens', 'l’héritage des Lumières est fragile et qu’il mérite d’être porté et défendu'),
+      text: 'Les idées des Lumières ont une force qui émancipe, c’est-à-dire qui libère l’esprit.',
+      fait: prog4('force-sens', 'la force émancipatrice des idées qu’elles ont fait émerger'),
     },
     banque: LUMIERES,
     guide: {
