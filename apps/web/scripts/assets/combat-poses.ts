@@ -1,21 +1,30 @@
 /**
- * Poses de combat : import d'un dossier de poses d'un personnage (une image PNG par pose, fond transparent).
+ * Poses de combat : import des planches d'un personnage (ou d'un dossier de PNG, une image par pose).
  *
  *   pnpm --filter @epicademie/web assets:poses [<dossier d'un personnage> …]
  *
- * Sans argument : tous les dossiers de `assets-src/poses/<personnage>/`. Dans chaque dossier :
- *   pose-attente.png (obligatoire : donne l'échelle), pose-attaque.png, pose-touche.png, pose-bouclier.png,
- *   pose-victoire.png, pose-ko.png, et les gestes de dialogue geste-<nom>.png (facultatifs).
+ * Sans argument : tous les personnages qui ont `poses.png` / `visages.png` dans `assets-src/originals/characters/<id>/`
+ * (ou `bosses/<id>/`), et tous les dossiers `assets-src/poses/<id>/` (un PNG par pose : pose-attente.png, pose-attaque.png,
+ * geste-pouce.png…). Les images d'un dossier complètent ou remplacent celles de la planche.
  *
- * Format attendu de chaque image (voir docs/ASSETS-CHATGPT.md, « Poses de combat ») : PNG, fond transparent, personnage
- * entier, même échelle d'une pose à l'autre, pieds sur la même ligne, tourné vers la droite. Le script recadre et aligne :
- *  1. les formes (composantes d'opacité reliées) sont détectées, les débris ignorés ; la plus grande est le corps ;
+ * Planches (voir docs/ASSETS-CHATGPT.md, « Poses de combat ») :
+ *  - `poses.png`, 1024×1536, grille 4×4 : 1 garde, 2 course, 3 attaque, 4 touché, 5 bouclier, 6 victoire, 7 K.-O.,
+ *    puis les gestes 8 salue, 9 pouce levé, 10 montre du doigt, 11 réfléchit, 12 bras croisés, 13 hausse les épaules,
+ *    14 tient un coffre, 15 lit un livre, 16 explique ;
+ *  - `visages.png`, 1536×1024, grille 4×3 : joie, rire, enthousiaste, confiant, déterminé, clin d'œil, surprise,
+ *    réflexion, affection, colère, triste, étourdi.
+ * Personnage entier, même échelle, pieds sur la même ligne, tourné vers la droite, fond transparent.
+ *
+ * Le script recadre et aligne :
+ *  1. les formes (composantes d'opacité reliées) sont détectées, les débris ignorés ; chaque forme va dans la case de la
+ *     grille où se trouve son centre ; la plus grande d'une case est le corps ;
  *  2. pieds = bas du corps, axe = centre de gravité du corps ;
  *  3. toutes les poses du personnage sont posées dans un cadre commun (le plus grand), pieds au bas, corps sur l'axe
  *     central : rien n'est coupé ;
- *  4. échelle : la hauteur du corps debout (pose-attente) devient STAND_HEIGHT pixels ;
- *  5. sorties : `public/assets/combat/<personnage>/<pose>.webp`, `src/design/combat-poses.generated.ts` (tailles) et
- *     une planche de contrôle `assets-src/controle/combat/<personnage>-poses.png` (ligne verte = pieds, trait rose = axe).
+ *  4. échelle : la hauteur du corps debout (garde) devient STAND_HEIGHT pixels ;
+ *  5. sorties : `public/assets/combat/<id>/<pose>.webp` (et `head-<expression>.webp` pour les visages),
+ *     `src/design/combat-poses.generated.ts` (tailles, poses et visages livrés) et une planche de contrôle
+ *     `assets-src/controle/combat/<id>-poses.png` (ligne verte = pieds, trait rose = axe).
  */
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -24,6 +33,7 @@ import sharp from 'sharp';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SOURCES = join(ROOT, 'assets-src/poses');
+const ORIGINALS = join(ROOT, 'assets-src/originals');
 const PUBLIC = join(ROOT, 'public/assets/combat');
 const CONTROL = join(ROOT, 'assets-src/controle/combat');
 const GENERATED = join(ROOT, 'src/design/combat-poses.generated.ts');
@@ -171,6 +181,63 @@ export function cropPose(
   return out;
 }
 
+/** Noms des 16 cases de `poses.png`, dans l'ordre de lecture (la garde fixe l'échelle). */
+export const SHEET_POSES = [
+  'pose-attente',
+  'pose-course',
+  'pose-attaque',
+  'pose-touche',
+  'pose-bouclier',
+  'pose-victoire',
+  'pose-ko',
+  'geste-salut',
+  'geste-pouce',
+  'geste-pointe',
+  'geste-reflechit',
+  'geste-bras',
+  'geste-haussement',
+  'geste-coffre',
+  'geste-livre',
+  'geste-explique',
+] as const;
+
+/** Expressions des 12 cases de `visages.png`, dans l'ordre de lecture. */
+export const SHEET_FACES = [
+  'joie',
+  'rire',
+  'enthousiaste',
+  'confiant',
+  'determine',
+  'clin-oeil',
+  'surprise',
+  'reflexion',
+  'affection',
+  'colere',
+  'triste',
+  'etourdi',
+] as const;
+
+/** Poses d'une planche en grille : les formes (hors débris) sont rattachées à la case où est leur centre. */
+export function sliceSheet(
+  shapes: readonly Shape[],
+  width: number,
+  height: number,
+  cols: number,
+  rows: number,
+): Pose[] {
+  const biggest = Math.max(...shapes.map((s) => s.area));
+  const cells: Shape[][] = Array.from({ length: cols * rows }, () => []);
+  for (const s of shapes) {
+    if (s.area < biggest * DEBRIS) continue;
+    const c = Math.min(cols - 1, Math.floor(((s.minX + s.maxX) / 2 / width) * cols));
+    const r = Math.min(rows - 1, Math.floor(((s.minY + s.maxY) / 2 / height) * rows));
+    cells[r * cols + c]?.push(s);
+  }
+  const empty = cells.findIndex((c) => c.length === 0);
+  if (empty >= 0) throw new Error(`case ${empty + 1} vide (une image par case, fond transparent attendu)`);
+  return cells.map((c) => poseOf(c));
+}
+
 interface Loaded {
   readonly name: string;
   readonly img: Rgba;
@@ -193,16 +260,78 @@ export interface PoseSize {
   readonly body: number;
 }
 
-/** Importe un dossier de poses ; renvoie la taille commune des images produites et les noms des poses. */
-export async function importPoses(id: string, dir: string): Promise<{ size: PoseSize; names: string[] }> {
-  const files = readdirSync(dir)
-    .filter((f) => /^(pose|geste)-[a-z0-9-]+\.png$/.test(f))
-    .sort();
-  if (!files.includes('pose-attente.png'))
-    throw new Error(`${dir} : pose-attente.png est obligatoire (elle fixe l'échelle)`);
-  const loaded = await Promise.all(files.map((f) => load(join(dir, f))));
+async function loadSheet(
+  file: string,
+  cols: number,
+  rows: number,
+): Promise<{ img: Rgba; labels: Int32Array; poses: Pose[] }> {
+  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const img = { data, width: info.width, height: info.height };
+  const { shapes, labels } = findShapes(img);
+  if (shapes.length === 0) throw new Error(`${file} : image vide (fond transparent attendu)`);
+  return { img, labels, poses: sliceSheet(shapes, img.width, img.height, cols, rows) };
+}
+
+/** Poses d'un personnage : la planche `poses.png` (si elle existe) puis les PNG individuels, qui la complètent ou la remplacent. */
+async function collectPoses(dirs: readonly string[]): Promise<Loaded[]> {
+  const byName = new Map<string, Loaded>();
+  for (const dir of dirs) {
+    const sheet = join(dir, 'poses.png');
+    if (existsSync(sheet)) {
+      const { img, labels, poses } = await loadSheet(sheet, 4, 4);
+      poses.forEach((pose, i) => {
+        const name = SHEET_POSES[i] ?? `pose-${i}`;
+        byName.set(name, { name, img, labels, pose });
+      });
+    }
+    const files = readdirSync(dir).filter((f) => /^(pose|geste)-[a-z0-9-]+\.png$/.test(f));
+    for (const f of files) {
+      const l = await load(join(dir, f));
+      byName.set(l.name, l);
+    }
+  }
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Visages d'un personnage (`visages.png`, 4 × 3) : un cadre carré commun, un fichier `head-<expression>.webp` chacun. */
+async function importFaces(id: string, dirs: readonly string[]): Promise<string[]> {
+  const file = dirs.map((d) => join(d, 'visages.png')).find((f) => existsSync(f));
+  if (!file) return [];
+  const { img, labels, poses } = await loadSheet(file, 4, 3);
+  const side = Math.max(...poses.map((f) => Math.max(f.box.right - f.box.left, f.box.bottom - f.box.top))) + PAD * 2;
+  const out = join(PUBLIC, id);
+  mkdirSync(out, { recursive: true });
+  for (const [i, f] of poses.entries()) {
+    const cx = Math.round((f.box.left + f.box.right) / 2);
+    const cy = Math.round((f.box.top + f.box.bottom) / 2);
+    const raw = cropPose(
+      img,
+      labels,
+      new Set(f.shapes.map((x) => x.id)),
+      cx - Math.round(side / 2),
+      cy - Math.round(side / 2),
+      side,
+      side,
+    );
+    await sharp(raw, { raw: { width: side, height: side, channels: 4 } })
+      .resize(320, 320)
+      .webp({ quality: 78, alphaQuality: 80, effort: 6 })
+      .toFile(join(out, `head-${SHEET_FACES[i]}.webp`));
+  }
+  return SHEET_FACES.map((e) => `head-${e}`);
+}
+
+/** Importe les planches et dossiers de poses d'un personnage ; renvoie la taille commune des images et les noms livrés. */
+export async function importPoses(
+  id: string,
+  dirs: readonly string[],
+): Promise<{ size: PoseSize; names: string[]; heads: string[] }> {
+  const loaded = await collectPoses(dirs);
   const stand = loaded.find((l) => l.name === 'pose-attente')?.pose.body;
-  if (!stand) throw new Error('pose-attente introuvable');
+  if (!stand)
+    throw new Error(
+      `${id} : la garde (pose 1 de poses.png, ou pose-attente.png) est obligatoire : elle fixe l'échelle`,
+    );
   const scale = STAND_HEIGHT / (stand.maxY - stand.minY + 1);
   const { halfWidth, above, below } = commonFrame(loaded.map((l) => l.pose));
   const [cw, ch] = [halfWidth * 2, above + below];
@@ -230,8 +359,9 @@ export async function importPoses(id: string, dir: string): Promise<{ size: Pose
       .toFile(join(out, `${l.name}.webp`));
   }
   await controlSheet(id, resized, fw, fh, Math.round(above * scale));
+  const heads = await importFaces(id, dirs);
   const body = Math.round((stand.maxX - stand.minX + 1) * scale);
-  return { size: { width: fw, height: fh, body }, names: loaded.map((l) => l.name) };
+  return { size: { width: fw, height: fh, body }, names: loaded.map((l) => l.name), heads };
 }
 
 /** Planche de contrôle : toutes les poses côte à côte, ligne verte = pieds, trait rose = axe. */
@@ -267,28 +397,61 @@ async function controlSheet(id: string, poses: readonly Buffer[], w: number, h: 
     .toFile(join(CONTROL, `${id}-poses.png`));
 }
 
+/** Dossiers sources de chaque personnage : planches d'origine du client et dossiers de PNG individuels. */
+function discover(): Map<string, string[]> {
+  const found = new Map<string, string[]>();
+  const add = (id: string, dir: string) => found.set(id, [...(found.get(id) ?? []), dir]);
+  for (const group of ['characters', 'bosses']) {
+    const root = join(ORIGINALS, group);
+    if (!existsSync(root)) continue;
+    for (const d of readdirSync(root, { withFileTypes: true }))
+      if (
+        d.isDirectory() &&
+        (existsSync(join(root, d.name, 'poses.png')) || existsSync(join(root, d.name, 'visages.png')))
+      )
+        add(d.name, join(root, d.name));
+  }
+  if (existsSync(SOURCES))
+    for (const d of readdirSync(SOURCES, { withFileTypes: true }))
+      if (d.isDirectory()) add(d.name, join(SOURCES, d.name));
+  return found;
+}
+
+/** Visages livrés d'un personnage (fichiers `head-*.webp` du dossier de sortie). */
+function deliveredHeads(id: string): string[] {
+  const dir = join(PUBLIC, id);
+  return existsSync(dir)
+    ? readdirSync(dir)
+        .filter((f) => /^head-.+\.webp$/.test(f))
+        .map((f) => f.replace(/\.webp$/, ''))
+        .sort()
+    : [];
+}
+
+interface Entry extends PoseSize {
+  names: string[];
+  heads: string[];
+}
+
 async function main() {
   const given = process.argv.slice(2);
-  const dirs = given.length
-    ? given
-    : readdirSync(SOURCES, { withFileTypes: true })
-        .filter((d) => d.isDirectory())
-        .map((d) => join(SOURCES, d.name));
-  const sizes: Record<string, PoseSize & { names: string[] }> = {};
-  for (const dir of dirs) {
-    const id = basename(dir);
-    const { size, names } = await importPoses(id, dir);
-    sizes[id] = { ...size, names };
-    console.log(`${id} : ${names.length} poses de ${size.width}×${size.height}`);
+  const sources = given.length ? new Map(given.map((d) => [basename(d), [d]])) : discover();
+  const sizes: Record<string, Entry> = {};
+  for (const [id, dirs] of sources) {
+    const { size, names } = await importPoses(id, dirs);
+    sizes[id] = { ...size, names, heads: deliveredHeads(id) };
+    console.log(`${id} : ${names.length} poses de ${size.width}×${size.height}, ${sizes[id].heads.length} visages`);
   }
   // Le fichier généré garde les personnages déjà importés quand on n'en réimporte qu'un.
   const previous = existsSync(GENERATED) ? await readPrevious() : {};
-  const all = { ...previous, ...sizes };
+  const all: Record<string, Entry> = { ...previous, ...sizes };
+  const list = (xs: readonly string[]) => JSON.stringify(xs).replaceAll('"', "'");
   const body = Object.entries(all)
+    .filter(([id]) => existsSync(join(PUBLIC, id)))
     .sort(([a], [b]) => a.localeCompare(b))
     .map(
       ([id, v]) =>
-        `  '${id}': { width: ${v.width}, height: ${v.height}, body: ${v.body}, names: ${JSON.stringify(v.names).replaceAll('"', "'")} },`,
+        `  '${id}': { width: ${v.width}, height: ${v.height}, body: ${v.body}, names: ${list(v.names)}, heads: ${list(v.heads)} },`,
     )
     .join('\n');
   writeFileSync(
@@ -296,14 +459,14 @@ async function main() {
     `// Fichier généré par scripts/assets/combat-poses.ts (pnpm --filter @epicademie/web assets:poses) : ne pas modifier.\n\n` +
       `/** Hauteur, en pixels, d'un personnage debout : échelle commune de toutes les poses. */\n` +
       `export const STAND_HEIGHT = ${STAND_HEIGHT};\n\n` +
-      `/** Poses de combat de chaque personnage : taille commune des images (pieds au bas, corps sur l'axe), largeur du corps debout et poses livrées. */\n` +
-      `export const COMBAT_POSES: Readonly<Record<string, { width: number; height: number; body: number; names: readonly string[] }>> = {\n${body}\n};\n`,
+      `/** Poses de combat de chaque personnage : taille commune des images (pieds au bas, corps sur l'axe), largeur du corps debout, poses et visages livrés. */\n` +
+      `export const COMBAT_POSES: Readonly<\n  Record<string, { width: number; height: number; body: number; names: readonly string[]; heads: readonly string[] }>\n> = {\n${body}\n};\n`,
   );
 }
 
-async function readPrevious(): Promise<Record<string, PoseSize & { names: string[] }>> {
+async function readPrevious(): Promise<Record<string, Entry>> {
   const mod = (await import(`${GENERATED}?t=${Date.now()}`)) as {
-    COMBAT_POSES: Record<string, PoseSize & { names: string[] }>;
+    COMBAT_POSES: Record<string, Entry>;
   };
   return mod.COMBAT_POSES;
 }

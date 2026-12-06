@@ -8,7 +8,7 @@ export type FigureState = 'idle' | 'run' | 'attack' | 'hurt' | 'shield' | 'victo
 
 const POSE: Record<FigureState, CombatPose> = {
   idle: 'attente',
-  run: 'attente',
+  run: 'course',
   attack: 'attaque',
   hurt: 'touche',
   shield: 'bouclier',
@@ -116,7 +116,7 @@ export function PoseFigure({ actor, state, stand, flip = false, gesture = null }
         alt=""
         aria-hidden
         draggable={false}
-        data-sprite={`${actor}/${gesture ? `geste-${gesture}` : POSE[state]}`}
+        data-sprite={`${actor}/${image.name}`}
         data-figure-state={state}
         className="block max-w-none shrink-0 select-none"
         style={{

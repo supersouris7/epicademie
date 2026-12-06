@@ -47,24 +47,35 @@ Aucune image ne contient de texte, sauf le logo et le badge « XP ». Les libell
 
 ## Poses de combat
 
-Les combattants du Mode Combat (héros et boss) sont des **images fixes**, une par pose ; le mouvement est animé par l’application (respiration, élan, recul, saut, chute). Pour un nouveau personnage ou pour remplacer une image :
+Les combattants du Mode Combat (héros et boss) sont des **images fixes**, une par pose ; le mouvement est animé par l’application (respiration, élan, recul, saut, chute). Pour chaque personnage, **deux planches** (consignes générées par la page du client) :
 
-- **Une image PNG par pose**, fond **transparent**, personnage **entier**, **tourné vers la droite** (les adversaires sont retournés par l’application).
-- **Même cadrage et même échelle d’une pose à l’autre** : le personnage garde la même taille debout, les **pieds sur la même ligne**, le corps à peu près centré. Le script recadre et aligne (pieds = bas du corps, axe = centre du corps) mais ne corrige pas une pose dessinée plus petite ou plus grande que les autres.
-- Pas de décor, pas de sol, pas d’ombre portée au sol ; un effet de l’attaque (éclair, flamme) peut rester dans l’image ; le bouclier est un halo ajouté par l’application : dessiner seulement la pose (main tendue).
-- Noms de fichiers, dans un dossier par personnage `apps/web/assets-src/poses/<personnage>/` :
+**1. `poses.png` — 1024 × 1536, grille 4 × 4 (cases de 256 × 384)**, dans l’ordre de lecture :
 
-| Fichier | Pose | Obligatoire |
+| Case | Pose | Utilisation |
 |---|---|---|
-| `pose-attente.png` | debout, en garde (fixe l’échelle de tout le personnage) | oui |
-| `pose-attaque.png` | coup ou tir au moment fort (bras tendu) | oui |
-| `pose-touche.png` | touché, reculant | oui |
-| `pose-bouclier.png` | main tendue devant, sans bouclier dessiné | oui |
-| `pose-victoire.png` | victoire (poing levé) | oui |
-| `pose-ko.png` | K.-O. : assis, étourdi | oui |
-| `geste-salut.png`, `geste-pouce.png`, `geste-pointe.png`, `geste-reflechit.png`, `geste-coffre.png`, `geste-bras.png`, `geste-haussement.png`, `geste-livre.png` | gestes pendant le dialogue | non (sans geste : la pose d’attente) |
+| 1 | garde (debout, prêt) | attente ; **fixe l’échelle** de tout le personnage |
+| 2 | course | entrée en scène |
+| 3 | attaque (coup ou tir, bras tendu) | tir et riposte |
+| 4 | touché (recul) | coup reçu |
+| 5 | bouclier (main tendue, sans bouclier dessiné : le halo est ajouté) | bouclier |
+| 6 | victoire (poing levé) | victoire |
+| 7 | K.-O. (assis, étourdi) | défaite |
+| 8 à 16 | salue, pouce levé, montre du doigt, réfléchit, bras croisés, hausse les épaules, tient un coffre, lit un livre, explique (parle) | gestes du personnage qui parle dans les dialogues et les menus |
 
-Import : `pnpm --filter @epicademie/web assets:poses` (tous les personnages) ou `pnpm --filter @epicademie/web assets:poses apps/web/assets-src/poses/<personnage>`. Il écrit `public/assets/combat/<personnage>/<pose>.webp` (cadre commun, hauteur debout 360 px), `src/design/combat-poses.generated.ts` et une planche de contrôle `assets-src/controle/combat/<personnage>-poses.png` (ligne verte = pieds, trait rose = axe) à regarder avant de valider. Un personnage sans poses garde son image fixe actuelle.
+**2. `visages.png` — 1536 × 1024, grille 4 × 3**, dans l’ordre de lecture : joie, rire, enthousiaste, confiant, déterminé, clin d’œil, surprise, réflexion, affection, colère, triste, étourdi. Ils servent au HUD du combat et aux écrans qui montrent le visage du héros.
+
+Règles pour chaque case : **PNG à fond transparent**, personnage **entier**, **tourné vers la droite** (les adversaires sont retournés par l’application), **même échelle** d’une pose à l’autre, **pieds sur la même ligne** (vers 92 % de la hauteur de la case), pas de décor ni de sol ni d’ombre au sol. Un effet de l’attaque (éclair, flamme) peut rester dans la case.
+
+**Rangement** : `apps/web/assets-src/originals/characters/<personnage>/poses.png` et `visages.png` (pour un boss : `apps/web/assets-src/originals/bosses/<id>/`).
+
+**Import** : `pnpm --filter @epicademie/web assets:poses` (tous les personnages) ou `pnpm --filter @epicademie/web assets:poses <dossier>`. Le script détecte chaque personnage par sa boîte englobante (formes d’opacité reliées, débris ignorés), le range dans sa case, aligne les pieds (bas du corps) et l’axe (centre du corps), pose toutes les images dans un cadre commun sans rien couper, ramène la hauteur debout de la garde à 360 px, puis écrit :
+
+- `public/assets/combat/<personnage>/pose-*.webp` (garde, course, attaque, touché, bouclier, victoire, K.-O.) et `geste-*.webp` ;
+- `public/assets/combat/<personnage>/head-<expression>.webp` pour les visages ;
+- `src/design/combat-poses.generated.ts` (tailles, poses et visages livrés) ;
+- une planche de contrôle `assets-src/controle/combat/<personnage>-poses.png` (ligne verte = pieds, trait rose = axe) à regarder avant de valider.
+
+Le script ne corrige pas une pose dessinée plus petite ou plus grande que les autres : c’est la garde qui donne l’échelle. À défaut de planche, un dossier `apps/web/assets-src/poses/<personnage>/` de PNG individuels (`pose-attente.png` obligatoire, `pose-attaque.png`, `geste-pouce.png`…) complète ou remplace la planche. Une pose manquante retombe sur la garde ; un personnage sans poses garde son image fixe actuelle.
 
 ## Message de départ (à coller dans chaque conversation)
 

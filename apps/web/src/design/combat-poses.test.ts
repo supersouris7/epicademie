@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { HEROES } from '@epicademie/shared';
 import { HERO_EXPRESSIONS } from './catalog/heroes.ts';
 import { BOSS_EXPRESSIONS } from './catalog/bosses.ts';
-import { BOSS_GESTURE, GESTURES, HERO_GESTURE, hasCombatPoses, poseImage } from './combat-poses.ts';
+import { BOSS_GESTURE, GESTURES, HERO_GESTURE, combatHead, hasCombatPoses, poseImage } from './combat-poses.ts';
 import { COMBAT_POSES, STAND_HEIGHT } from './combat-poses.generated.ts';
 
 const POSES = ['attente', 'attaque', 'touche', 'bouclier', 'victoire', 'ko'] as const;
@@ -19,7 +19,10 @@ describe('poses de combat', () => {
         expect(poseImage(actor, pose), `${actor}/${pose}`).not.toBeNull();
         expect(existsSync(file(`combat/${actor}/pose-${pose}.webp`)), `${actor}/${pose}`).toBe(true);
       }
-      for (const g of GESTURES) expect(existsSync(file(`combat/${actor}/geste-${g}.webp`)), `${actor}/${g}`).toBe(true);
+      // Les huit premiers gestes sont livrés ; « explique » viendra avec les planches du client.
+      for (const g of GESTURES.filter((x) => x !== 'explique')) {
+        expect(existsSync(file(`combat/${actor}/geste-${g}.webp`)), `${actor}/${g}`).toBe(true);
+      }
     }
   });
 
@@ -45,7 +48,11 @@ describe('poses de combat', () => {
     for (const e of BOSS_EXPRESSIONS) expect(GESTURES).toContain(BOSS_GESTURE[e]);
   });
 
-  it('les têtes de Pixel existent', () => {
-    for (const e of HERO_EXPRESSIONS) expect(existsSync(file(`combat/pixel/head-${e}.webp`)), e).toBe(true);
+  it('les visages livrés avec les poses existent (Pixel), les autres personnages n’en ont pas encore', () => {
+    for (const e of HERO_EXPRESSIONS) {
+      expect(combatHead('pixel', e), e).not.toBeNull();
+      expect(existsSync(file(`combat/pixel/head-${e}.webp`)), e).toBe(true);
+    }
+    expect(combatHead('alex', 'joie')).toBeNull();
   });
 });

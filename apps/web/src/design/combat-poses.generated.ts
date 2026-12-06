@@ -3,9 +3,9 @@
 /** Hauteur, en pixels, d'un personnage debout : échelle commune de toutes les poses. */
 export const STAND_HEIGHT = 360;
 
-/** Poses de combat de chaque personnage : taille commune des images (pieds au bas, corps sur l'axe), largeur du corps debout et poses livrées. */
+/** Poses de combat de chaque personnage : taille commune des images (pieds au bas, corps sur l'axe), largeur du corps debout, poses et visages livrés. */
 export const COMBAT_POSES: Readonly<
-  Record<string, { width: number; height: number; body: number; names: readonly string[] }>
+  Record<string, { width: number; height: number; body: number; names: readonly string[]; heads: readonly string[] }>
 > = {
   alex: {
     width: 385,
@@ -27,6 +27,7 @@ export const COMBAT_POSES: Readonly<
       'pose-touche',
       'pose-victoire',
     ],
+    heads: [],
   },
   lina: {
     width: 322,
@@ -48,6 +49,7 @@ export const COMBAT_POSES: Readonly<
       'pose-touche',
       'pose-victoire',
     ],
+    heads: [],
   },
   pixel: {
     width: 313,
@@ -68,6 +70,20 @@ export const COMBAT_POSES: Readonly<
       'pose-ko',
       'pose-touche',
       'pose-victoire',
+    ],
+    heads: [
+      'head-affection',
+      'head-clin-oeil',
+      'head-colere',
+      'head-confiant',
+      'head-determine',
+      'head-enthousiaste',
+      'head-etourdi',
+      'head-joie',
+      'head-reflexion',
+      'head-rire',
+      'head-surprise',
+      'head-triste',
     ],
   },
   'sorcier-pi': {
@@ -90,5 +106,6 @@ export const COMBAT_POSES: Readonly<
       'pose-touche',
       'pose-victoire',
     ],
+    heads: [],
   },
 };
