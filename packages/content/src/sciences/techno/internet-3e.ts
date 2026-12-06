@@ -318,7 +318,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     answer: num(duree),
     traps: traps(r(duree), [
       [r(mo, debit), 'Tu as oublié de convertir les octets en bits : 1 octet = 8 bits.'],
-      [r(mo, debit * 8), 'Tu as divisé le débit par 8 : il faut multiplier la taille par 8 pour la mettre en bits.'],
+      [r(mo, debit * 8), 'Tu as divisé la taille par 8 : pour la mettre en bits, il faut la multiplier par 8.'],
       [mo * debit, 'Tu as multiplié : une durée s’obtient en divisant la taille par le débit.'],
     ]),
     hint: 'Le débit est en bits par seconde, la taille en octets : mets les deux en bits.',
@@ -345,7 +345,7 @@ export const internet3e = notion(
     sens: [
       {
         type: 'savais-tu',
-        text: 'Quand tu envoies un message, il passe de routeur en routeur, d’un réseau à l’autre.',
+        text: 'Un routeur transmet les paquets de données d’un réseau à l’autre.',
         source: 'ue-reglement-801-2013',
         citation: 'Les routeurs transmettent des paquets d’un réseau à l’autre',
       },

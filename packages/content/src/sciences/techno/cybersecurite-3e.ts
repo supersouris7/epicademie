@@ -194,7 +194,15 @@ const SAISIES: readonly Saisie[] = [
   {
     texte:
       'Un site garde dans un petit fichier, sur ton ordinateur, les articles de ton panier. Écris le nom de ce petit fichier.',
-    mots: ['témoin de connexion', 'un témoin de connexion', 'témoin', 'cookie', 'un cookie', 'témoins de connexion'],
+    mots: [
+      'témoin de connexion',
+      'un témoin de connexion',
+      'témoin',
+      'cookie',
+      'un cookie',
+      'cookies',
+      'témoins de connexion',
+    ],
     erreurs: [
       [
         'sauvegarde',
@@ -238,7 +246,15 @@ const SAISIES: readonly Saisie[] = [
   {
     texte:
       'Un site de lecture retient dans un petit fichier, sur ton appareil, la dernière page que tu as ouverte. Écris le nom de ce petit fichier.',
-    mots: ['témoin de connexion', 'un témoin de connexion', 'témoin', 'cookie', 'un cookie', 'témoins de connexion'],
+    mots: [
+      'témoin de connexion',
+      'un témoin de connexion',
+      'témoin',
+      'cookie',
+      'un cookie',
+      'cookies',
+      'témoins de connexion',
+    ],
     erreurs: [
       ['mot de passe', 'Un mot de passe prouve qui tu es : ce petit fichier sert au site pour retenir ta visite.'],
     ],
@@ -473,6 +489,7 @@ export const cybersecurite3e = notion(
     memo: [
       'Une **donnée personnelle** se rapporte à une personne identifiable (nom, contact, position). L’**identification** dit qui l’on est ; l’**authentification** le prouve, par exemple avec un mot de passe.',
       'Un **témoin de connexion** ou la **géolocalisation** laissent des **traces numériques** ; un site doit avoir ton consentement pour enregistrer un témoin.',
+      'Protège-toi : mises à jour, sauvegardes, mot de passe changé s’il est connu, pas de clic sur un lien suspect (**hameçonnage**).',
     ],
     classe: '3e',
     attendu:

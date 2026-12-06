@@ -208,7 +208,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     const type = rng.int(0, 1) === 0;
     return {
       prompt: type
-        ? 'Un élève reçoit chaque jour des moqueries répétées dans un groupe de messagerie. Écris le numéro à composer pour alerter.'
+        ? 'Un élève reçoit chaque jour des moqueries répétées dans un groupe de messagerie. Écris le numéro national unique d’alerte.'
         : 'Une élève est harcelée en ligne par plusieurs personnes. Écris le numéro national d’alerte qu’elle peut appeler.',
       ...saisie(
         ['3018'],
