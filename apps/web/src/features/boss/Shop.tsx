@@ -29,7 +29,7 @@ export function Shop({ profile }: { readonly profile: Profile }) {
   return (
     <PageShell title="Boutique" nav={profile}>
       <p className="text-muted font-bold">Utilise tes pièces pour préparer tes combats.</p>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+      <div className="mx-auto grid w-full max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {ITEMS.map((item) => {
           const price = ITEM_PRICES[item];
           return (
