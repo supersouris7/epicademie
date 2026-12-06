@@ -37,10 +37,12 @@ import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { ApiError } from '../../shared/api/client.ts';
 import { useGradeChoice } from '../../shared/lib/grades.ts';
 import { relicProgressOf, type RelicProgress } from '../../shared/lib/relicProgress.ts';
+import { usePreloadContent } from '../../shared/lib/content.ts';
 
 /** Combat de boss : un boss par chapitre, tous ouverts d'emblée ; l'équipement se gagne à l'entraînement. */
 export function BossChapters({ profile }: { readonly profile: Profile }) {
   const { subject = '' } = useParams();
+  usePreloadContent(subject);
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [toast, showToast] = useToast(2500);

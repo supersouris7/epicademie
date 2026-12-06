@@ -17,12 +17,14 @@ import { stagedEnemy } from './battle/enemy.ts';
 import { useBattleHint } from './battle/useBattleHint.ts';
 import { useFaceOff } from './battle/useFaceOff.ts';
 import { useBattle } from './battle/useBattle.ts';
+import { useContent } from '../../shared/lib/content.ts';
 
 /** Combat de boss d'un chapitre (docs/SPEC.md §6.2 bis). */
 export function BossPlay({ profile }: { readonly profile: Profile }) {
   const { chapterId = '' } = useParams();
   const location = useLocation();
   const chapter = getOpenChapter(chapterId);
+  useContent(chapter?.subject);
   const back = `/jouer/boss/${chapter?.subject ?? 'maths'}?classe=${chapter?.grade ?? ''}`;
   const { left } = useGameExit(back);
   if (!chapter?.boss) return <Navigate to="/jouer/boss/maths" replace />;

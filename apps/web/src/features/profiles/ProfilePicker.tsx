@@ -100,7 +100,12 @@ export function ProfilePicker() {
             animate={reduce ? undefined : { opacity: [0.55, 1, 0.55], scale: [0.95, 1.08, 0.95] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
           />
-          <img src={logo} alt="Épicadémie" className="block w-full drop-shadow-[0_8px_18px_rgba(0,0,0,0.45)]" />
+          <img
+            decoding="async"
+            src={logo}
+            alt="Épicadémie"
+            className="block w-full drop-shadow-[0_8px_18px_rgba(0,0,0,0.45)]"
+          />
           {!reduce && (
             <motion.span
               aria-hidden

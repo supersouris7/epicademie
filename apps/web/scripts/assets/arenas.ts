@@ -22,7 +22,7 @@ const WEB = fileURLToPath(new URL('../../', import.meta.url));
 const SRC = join(WEB, 'assets-src/originals/environments/arenas');
 const OUT = join(WEB, 'public/assets/environments/arenas');
 const AVAILABLE = join(WEB, 'src/design/assets.available.ts');
-const QUALITY = 84;
+const QUALITY = 78;
 
 const size = (suffix: string): readonly [number, number] => {
   const v = ARENA_VARIANTS.find((x) => x.suffix === suffix);

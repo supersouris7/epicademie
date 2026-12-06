@@ -24,6 +24,7 @@ import { useToast } from '../../shared/ui/Toast.tsx';
 import { answerQuestion, chooseAdvanced, finishEvaluation, nextQuestion } from './api.ts';
 import { BlockSkeleton } from '../../shared/ui/Skeleton.tsx';
 import { domainLabel, generateEvaluation } from './texts.ts';
+import { useContent } from '../../shared/lib/content.ts';
 
 type Phase =
   | { readonly step: 'loading' }
@@ -51,6 +52,8 @@ const UNKNOWN_WARNING =
  */
 export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
   const { id = '' } = useParams();
+  // Les questions de l'épreuve viennent de plusieurs matières (et des fondamentaux CE2).
+  useContent('all');
   const navigate = useNavigate();
   const qc = useQueryClient();
   const reduce = useReducedMotion();
@@ -312,7 +315,14 @@ function PlayHeader(p: {
       {bossSrc && (
         <span className="hidden sm:block">
           <HudPortrait side="right" size={52}>
-            <img src={bossSrc} alt="" aria-hidden draggable={false} className="h-11 w-11 object-contain" />
+            <img
+              decoding="async"
+              src={bossSrc}
+              alt=""
+              aria-hidden
+              draggable={false}
+              className="h-11 w-11 object-contain"
+            />
           </HudPortrait>
         </span>
       )}

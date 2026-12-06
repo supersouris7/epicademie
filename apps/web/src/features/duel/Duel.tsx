@@ -7,12 +7,14 @@ import { DuelLobby } from './DuelLobby.tsx';
 import { DuelOver } from './DuelOver.tsx';
 import { DuelSetup } from './DuelSetup.tsx';
 import { useDuel } from './store.ts';
+import { usePreloadContent } from '../../shared/lib/content.ts';
 
 /**
  * Duel à distance (docs/adr/0040) : préparation, salon, partie, fin. L'état vient du serveur ;
  * l'écran ne fait que l'afficher et envoyer les réponses.
  */
 export function Duel({ profile }: { readonly profile: Profile }) {
+  usePreloadContent('all');
   const view = useDuel((s) => s.view);
   const leave = useDuel((s) => s.leave);
   const playing = view?.phase === 'playing' || view?.phase === 'round-over';

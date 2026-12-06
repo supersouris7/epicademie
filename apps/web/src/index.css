@@ -171,20 +171,31 @@ html[data-typing] {
   }
 }
 
-/* Outil conseillé : halo doré qui pulse. */
+/* Outil conseillé : halo doré qui pulse. Anneau porté par un pseudo-élément dont seule l'opacité varie (pas de
+   repeinture de l'ombre à chaque image). */
 @keyframes glow {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 80%, transparent);
+    opacity: 0.8;
   }
   50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 0%, transparent);
+    opacity: 0;
   }
 }
 
 @utility glow {
-  animation: glow 1.4s var(--ease-in-out) infinite;
+  position: relative;
   outline: 3px solid var(--gold);
+  &::after {
+    content: '';
+    position: absolute;
+    /* Bord extérieur du cadre (la bordure fait --stroke-md). */
+    inset: calc(-1 * var(--stroke-md));
+    border-radius: inherit;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 80%, transparent);
+    pointer-events: none;
+    animation: glow 1.4s var(--ease-in-out) infinite;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -196,7 +207,7 @@ html[data-typing] {
   }
 }
 
-/* Coffre de la série gagné, pas encore ouvert : halo qui pulse et léger balancement. */
+/* Coffre de la série gagné, pas encore ouvert : halo doré et léger balancement. */
 @keyframes chest-ready-sway {
   0%,
   100% {
@@ -206,20 +217,10 @@ html[data-typing] {
     rotate: 5deg;
   }
 }
-@keyframes chest-ready-halo {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 0.25rem color-mix(in srgb, var(--gold) 70%, transparent));
-  }
-  50% {
-    filter: drop-shadow(0 0 0.75rem var(--gold));
-  }
-}
 .chest-ready {
+  /* Halo fixe (l'ancienne pulsation animait un filtre, repeint à chaque image) ; le balancement reste. */
   filter: drop-shadow(0 0 0.5rem var(--gold));
-  animation:
-    chest-ready-sway 1.2s ease-in-out infinite,
-    chest-ready-halo 1.6s ease-in-out infinite;
+  animation: chest-ready-sway 1.2s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .chest-ready {

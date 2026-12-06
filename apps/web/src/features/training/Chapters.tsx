@@ -15,6 +15,7 @@ import { chapterProgress } from '../../shared/lib/progress.ts';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { PremiumLock } from '../../shared/ui/game/PremiumLock.tsx';
 import { useChapterAccess } from '../parent/index.ts';
+import { usePreloadContent } from '../../shared/lib/content.ts';
 
 /** Chapitre réservé à l'abonnement familial. */
 const LOCKED = 'Ce chapitre fait partie de l’abonnement familial : demande à tes parents !';
@@ -23,6 +24,7 @@ const LOCKED = 'Ce chapitre fait partie de l’abonnement familial : demande à 
 export function Chapters({ profile }: { readonly profile: Profile }) {
   const { subject = '' } = useParams();
   const navigate = useNavigate();
+  usePreloadContent(subject);
   const info = SUBJECTS.find((s) => s.id === subject);
   const { grade, grades, own, setGrade } = useGradeChoice(profile, subject);
   const swipe = useGradeSwipe(grades, grade, setGrade);
