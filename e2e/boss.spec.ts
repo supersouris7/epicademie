@@ -52,7 +52,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await revealBubbles(page, page.getByTestId('battle-intro'), 4);
   await skipDialogue(page);
   // Bandeau : mobs restants en barre segmentée, comme des vies.
-  await expect(page.getByRole('progressbar', { name: 'Mobs restants' })).toBeVisible({ timeout: 5000 });
+  await expect(page.getByRole('progressbar', { name: 'Mobs restants' })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole('img', { name: '3 cœurs sur 3' })).toBeVisible();
   // Pause : le même bouton qu'à l'entraînement.
   await openGameMenu(page);
@@ -102,7 +102,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   expect(sawRage).toBe(true);
   // Coffre de victoire en plein écran, avant le bilan (médaille d'argent : coffre d'argent, qui peut monter).
   const chest = page.getByRole('dialog', { name: 'Un coffre d’argent !' });
-  await expect(chest).toBeVisible();
+  await expect(chest).toBeVisible({ timeout: 15_000 });
   await chest.getByRole('button', { name: 'Ouvrir le coffre' }).click();
   await page
     .getByRole('dialog', { name: /^Coffre d’(argent|or|diamant)|^Coffre de diamant/ })

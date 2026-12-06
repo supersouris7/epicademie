@@ -5,6 +5,7 @@ import {
   bossEnrages,
   createBattleReducer,
   initialBattleScreen,
+  mobSucceeds,
   onBoss,
   type BattleEvent,
   type BattleScreen,
@@ -98,13 +99,25 @@ describe('entrée en scène', () => {
     expect(run([{ type: 'started', battle: view() }, { type: 'heroReady' }]).heroState).toBe('idle');
   });
 
-  it('le boss disparaît une seule fois (sans invocation), puis le 1er mob entre', () => {
-    const left = run([{ type: 'bossLeft' }]);
+  it('invocation : le boss invoque (attaque), s’efface une seule fois, puis le 1er mob entre', () => {
+    const summon = run([{ type: 'summonStarted' }]);
+    expect(summon).toMatchObject({ introStage: 'summon', enemyState: 'attack', intro: true });
+    expect(reducer(summon, { type: 'summonStarted' })).toBe(summon);
+    const left = reducer(summon, { type: 'bossLeft' });
     expect(left).toMatchObject({ introStage: 'exit', enemyState: 'idle' });
     expect(reducer(left, { type: 'bossLeft' })).toBe(left);
     const mob = reducer(left, { type: 'mobEntered' });
     expect(mob).toMatchObject({ introStage: 'mob', enemyState: 'idle' });
     expect(reducer(mob, { type: 'introEnded' }).intro).toBe(false);
+  });
+
+  it('mob suivant : la scène reste en place le temps de l’invocation, puis la question revient', () => {
+    const s = reducer(fighting(), { type: 'advanced', next: view({ mobsDefeated: 1, turn: 1 }) });
+    expect(s).toMatchObject({ summoning: true, scene: true, busy: true });
+    expect(reducer(s, { type: 'summonEnded' })).toMatchObject({ summoning: false, scene: false, busy: false });
+    expect(mobSucceeds(view(), view({ mobsDefeated: 1 }))).toBe(true);
+    expect(mobSucceeds(view({ mobsDefeated: 3 }), view({ mobsDefeated: 4 }))).toBe(false);
+    expect(reducer(fighting(), { type: 'advanced', next: view({ turn: 1 }) }).summoning).toBe(false);
   });
 
   it('erreur au lancement : écran d’erreur, commandes libérées', () => {
@@ -113,15 +126,7 @@ describe('entrée en scène', () => {
   });
 });
 
-describe('« En garde ! » et coup final', () => {
-  it('« En garde ! » suit la fin du dialogue, une seule fois (le bouclier rappelle introEnded)', () => {
-    const s = reducer(initialBattleScreen, { type: 'introEnded' });
-    expect(s).toMatchObject({ intro: false, guard: true });
-    expect(reducer(s, { type: 'guardEnded' }).guard).toBe(false);
-    const later = reducer(reducer(s, { type: 'guardEnded' }), { type: 'introEnded' });
-    expect(later.guard).toBe(false);
-  });
-
+describe('coup final', () => {
   it('le dernier tir du boss est un coup final (K.O.), les autres non', () => {
     expect(reducer(fighting(), { type: 'shot', strike: null, final: true }).finalBlow).toBe('enemy');
     expect(reducer(fighting(), { type: 'shot', strike: null, final: false }).finalBlow).toBeNull();
@@ -231,7 +236,8 @@ describe('mauvaise réponse', () => {
 describe('suite du combat', () => {
   it('question suivante : héros prêt, panneau et point effacés, commandes libérées', () => {
     const before = { ...fighting(), busy: true, picked: { x: 1, y: 2 }, mobFace: 'rire' as const };
-    const s = reducer(before, { type: 'advanced', next: view({ mobsDefeated: 1, turn: 1, hearts: 1 }) });
+    const advanced = reducer(before, { type: 'advanced', next: view({ mobsDefeated: 1, turn: 1, hearts: 1 }) });
+    const s = reducer(advanced, { type: 'summonEnded' });
     expect(s).toMatchObject({
       busy: false,
       missed: null,
