@@ -84,6 +84,18 @@ const ARTICLES: Readonly<Record<string, readonly [string, string]>> = {
   ancêtre: ['l’', 'un '],
   'ancêtre commun': ['l’', 'un '],
   paléontologie: ['la ', 'une '],
+  climat: ['le ', 'un '],
+  météo: ['la ', 'une '],
+  'effet de serre': ['l’', 'un '],
+  méthane: ['le ', 'un '],
+  'dioxyde de carbone': ['le ', 'un '],
+  atténuation: ['l’', 'une '],
+  adaptation: ['l’', 'une '],
+  gisement: ['le ', 'un '],
+  surexploitation: ['la ', 'une '],
+  recyclage: ['le ', 'un '],
+  agriculture: ['l’', 'une '],
+  géothermie: ['la ', 'une '],
 };
 
 /** Nom attendu en réponse : seul, avec son article (genre juste), au pluriel avec « les » ou « des » ; accents facultatifs. */
