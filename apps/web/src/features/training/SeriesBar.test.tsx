@@ -14,10 +14,10 @@ describe('barre de la série en cases', () => {
     expect(bar).toHaveAttribute('aria-valuetext', '3 sur 5, dont 2 justes');
   });
 
-  it('un signe en plus de la couleur : ✓ pour juste, ✗ pour faux', () => {
+  it('couleur seule, sans coche ni croix (demande du client)', () => {
     render(<SeriesBar marks={['indice', 'rate']} total={4} streak={0} />);
-    expect(screen.getAllByText('✓')).toHaveLength(1);
-    expect(screen.getAllByText('✗')).toHaveLength(1);
+    expect(screen.queryByText('✓')).not.toBeInTheDocument();
+    expect(screen.queryByText('✗')).not.toBeInTheDocument();
   });
 
   it('une erreur ne fait pas avancer comme une réussite : aucune case verte', () => {
@@ -25,7 +25,7 @@ describe('barre de la série en cases', () => {
     expect(states()).toEqual(['wrong', 'current', 'todo', 'todo']);
   });
 
-  it('série longue : les cases restent, sans signe (trop étroites)', () => {
+  it('série longue : les cases restent', () => {
     render(<SeriesBar marks={['seul', 'rate']} total={20} streak={0} />);
     expect(states()).toHaveLength(20);
     expect(screen.queryByText('✓')).not.toBeInTheDocument();
