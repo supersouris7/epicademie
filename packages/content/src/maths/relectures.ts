@@ -75,4 +75,13 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'mcm1-conversions-masse', version: 2, lot: 'ma-cm1-n04', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'mcm1-conversions-contenance', version: 2, lot: 'ma-cm1-n04', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'mcm1-unite-adaptee', version: 2, lot: 'ma-cm1-n04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-perimetre', version: 2, lot: 'ma-cm1-n05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-aire-carreaux', version: 2, lot: 'ma-cm1-n05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-durees', version: 2, lot: 'ma-cm1-n05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-horaire', version: 2, lot: 'ma-cm1-n05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-figures', version: 2, lot: 'ma-cm1-n05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-cercle', version: 2, lot: 'ma-cm1-n05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-symetrie', version: 2, lot: 'ma-cm1-n05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-solides', version: 2, lot: 'ma-cm1-n05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-deplacements', version: 2, lot: 'ma-cm1-n05', date: '2026-12-06', verdict: 'ok' },
 ];

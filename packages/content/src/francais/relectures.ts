@@ -462,4 +462,7 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f3-subordonnees-relatives', version: 1, lot: 'fr-3e-01', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f3-groupe-verbal-complexe', version: 1, lot: 'fr-3e-01', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f3-groupe-nominal-etendu', version: 1, lot: 'fr-3e-01', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-discours-indirect-libre', version: 1, lot: 'fr-3e-03', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-alternance-paroles', version: 1, lot: 'fr-3e-03', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-registres-ecrivains', version: 1, lot: 'fr-3e-03', date: '2026-12-06', verdict: 'ok' },
 ];

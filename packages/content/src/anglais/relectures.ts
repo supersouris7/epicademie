@@ -267,4 +267,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a3-voc-travail', version: 1, lot: 'an-3e-08', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'a3-voc-voyages', version: 1, lot: 'an-3e-08', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'a3-reperes-axes', version: 1, lot: 'an-3e-08', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'a6-articles', version: 1, lot: 'rp-an-6e-05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'a6-demonstratifs', version: 1, lot: 'rp-an-6e-05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'a6-pluriels-irreguliers', version: 1, lot: 'rp-an-6e-05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'a6-adjectif-place', version: 1, lot: 'rp-an-6e-05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'a6-genitif', version: 1, lot: 'rp-an-6e-05', date: '2026-12-06', verdict: 'ok' },
 ];
