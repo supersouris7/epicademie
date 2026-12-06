@@ -1,5 +1,5 @@
 import { CampusConflict, createCampusSim } from '@epicademie/content';
-import type { CampusEquipmentId, api } from '@epicademie/shared';
+import type { CampusDecorAction, CampusEventId, CampusTargetId, api } from '@epicademie/shared';
 
 /** Réglages du faux Campus (par défaut : pas encore ouvert, comme un joueur qui n'a pas fini de partie). */
 export interface FakeCampusOptions {
@@ -30,10 +30,12 @@ export function campusHandlers(options: FakeCampusOptions, Fail: FakeFail): Part
     };
   return {
     campus: () => sim.state(),
-    campusFund: guard((body: { equipmentId: CampusEquipmentId }) => sim.fund(body.equipmentId)),
+    campusFund: guard((body: { targetId: Parameters<typeof sim.fund>[0] }) => sim.fund(body.targetId)),
     campusModule: guard(() => sim.installSensor()),
-    campusStart: guard((body: { equipmentId: CampusEquipmentId }) => sim.start(body.equipmentId)),
-    campusAnswer: guard((body: { position: number; answer: boolean }) => sim.answer(body)),
+    campusStart: guard((body: { targetId: CampusTargetId }) => sim.start(body.targetId)),
+    campusAnswer: guard((body: { position: number; choice: string }) => sim.answer(body)),
+    campusIgnore: guard((body: { eventId: CampusEventId }) => sim.ignore(body.eventId)),
+    campusDecor: guard((body: CampusDecorAction) => sim.decor(body)),
     campusNotebook: () => sim.notebook(),
   };
 }

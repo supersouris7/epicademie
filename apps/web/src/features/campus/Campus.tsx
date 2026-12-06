@@ -1,35 +1,203 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import type { CampusEquipmentId, CampusQuestion, Profile } from '@epicademie/shared';
+import type {
+  CampusAnswerResult,
+  CampusCard,
+  CampusDecorAction,
+  CampusEquipmentId,
+  CampusMonumentId,
+  CampusNotebookEntry,
+  CampusQuarterId,
+  CampusState,
+  CampusTargetId,
+  Profile,
+} from '@epicademie/shared';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { ResourceCounter } from '../../shared/ui/game/ResourceCounter.tsx';
+import { Bubble } from '../../shared/ui/Bubble.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { ScreenSkeleton } from '../../shared/ui/Skeleton.tsx';
-import { campusKey, notebookKey, startRun, useBuild, useCampus, useNotebook, useSensor } from './api.ts';
+import { Questy } from '../../shared/ui/mascot/Questy.tsx';
+import { primaryOf, targetOf, type Pick, type Primary, type Target } from './actions.ts';
+import {
+  campusKey,
+  notebookKey,
+  startRun,
+  useBuild,
+  useCampus,
+  useDecor,
+  useIgnore,
+  useNotebook,
+  useSensor,
+} from './api.ts';
+import { BuildingSheet } from './BuildingSheet.tsx';
 import { CampaignDialog } from './CampaignDialog.tsx';
 import { CampusScene } from './CampusScene.tsx';
-import { CampusTree } from './CampusTree.tsx';
-import { EquipmentDetail } from './EquipmentDetail.tsx';
+import { AlbumPanel, NotebookPanel, TreePanel } from './Panels.tsx';
 
-type Tab = 'recherches' | 'carnet';
+type Panel = 'tree' | 'notebook' | 'album' | null;
+type Done = NonNullable<CampusAnswerResult['done']>;
+
+const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
+
+function Summary({ data }: { readonly data: CampusState }) {
+  return (
+    <p className="text-sm leading-tight font-bold">
+      <span className="font-display text-toon text-lg tracking-wide">Campus{data.title ? ` · ${data.title}` : ''}</span>
+      <br />
+      {data.population} étudiants · {plural(data.stars, 'étoile')} · {plural(data.built, 'bâtiment')} sur {data.total}
+    </p>
+  );
+}
+
+function EventCard({
+  data,
+  busy,
+  onPlay,
+  onLater,
+}: {
+  readonly data: CampusState;
+  readonly busy: boolean;
+  readonly onPlay: (id: CampusTargetId) => void;
+  readonly onLater: (id: NonNullable<CampusState['event']>['id']) => void;
+}) {
+  const event = data.event;
+  if (!event) return null;
+  return (
+    <section aria-label="Événement du campus" className="cartoon bg-surface-2 flex flex-col gap-2 p-3">
+      <p className="text-sm leading-snug">
+        <strong>Événement : {event.name}.</strong> {event.intro}
+      </p>
+      <div className="grid grid-cols-2 gap-2">
+        <GameButton variant="accent" size="sm" disabled={busy} onClick={() => onPlay(event.id)}>
+          Jouer l’événement
+        </GameButton>
+        <GameButton variant="surface" size="sm" disabled={busy} onClick={() => onLater(event.id)}>
+          Plus tard
+        </GameButton>
+      </div>
+    </section>
+  );
+}
+
+function ActionBar({
+  primary,
+  busy,
+  message,
+  onPanel,
+  notebookCount,
+  act,
+}: {
+  readonly act: () => void;
+  readonly primary: Primary | null;
+  readonly busy: boolean;
+  readonly message: string;
+  readonly onPanel: (panel: Exclude<Panel, null>) => void;
+  readonly notebookCount: number;
+}) {
+  return (
+    <div className="flex flex-col gap-2 pb-1">
+      {primary && (
+        <GameButton variant="success" size="md" className="w-full" disabled={primary.disabled || busy} onClick={act}>
+          {primary.label}
+        </GameButton>
+      )}
+      {message && (
+        <p role="status" className="text-center text-sm font-bold">
+          {message}
+        </p>
+      )}
+      <div className="grid grid-cols-3 gap-2">
+        <GameButton variant="accent" size="sm" onClick={() => onPanel('tree')}>
+          Arbre
+        </GameButton>
+        <GameButton variant="accent" size="sm" onClick={() => onPanel('notebook')}>
+          Carnet{notebookCount > 0 ? ` ${notebookCount}` : ''}
+        </GameButton>
+        <GameButton variant="accent" size="sm" onClick={() => onPanel('album')}>
+          Album
+        </GameButton>
+      </div>
+    </div>
+  );
+}
+
+interface OverlayActions {
+  readonly fund: (id: CampusEquipmentId | CampusMonumentId) => void;
+  readonly launch: (id: CampusTargetId) => void;
+  readonly pick: (p: Pick) => void;
+  readonly sensor: () => void;
+  readonly decor: (a: CampusDecorAction) => void;
+  readonly closeSheet: () => void;
+  readonly closePanel: () => void;
+  readonly closeRun: () => void;
+  readonly finish: (done: Done) => void;
+}
+
+/** Fiche du bâtiment, panneaux (arbre, carnet, album) et fenêtre de campagne. */
+function Overlays(props: {
+  readonly data: CampusState;
+  readonly profileId: string;
+  readonly target: Target | null;
+  readonly sheet: boolean;
+  readonly panel: Panel;
+  readonly quarterId: CampusQuarterId;
+  readonly selected: string | null;
+  readonly run: CampusCard | null;
+  readonly busy: boolean;
+  readonly notice: string;
+  readonly entries: readonly CampusNotebookEntry[];
+  readonly actions: OverlayActions;
+}) {
+  const { data, target, sheet, panel, actions, busy } = props;
+  return (
+    <>
+      {sheet && target && (
+        <BuildingSheet
+          target={target}
+          state={data}
+          busy={busy}
+          notice={props.notice}
+          onFund={actions.fund}
+          onRun={actions.launch}
+          onSensor={actions.sensor}
+          onClose={actions.closeSheet}
+        />
+      )}
+      {panel === 'tree' && (
+        <TreePanel
+          state={data}
+          quarterId={props.quarterId}
+          selected={props.selected}
+          busy={busy}
+          onPick={actions.pick}
+          onRun={actions.launch}
+          onClose={actions.closePanel}
+        />
+      )}
+      {panel === 'notebook' && <NotebookPanel entries={props.entries} onClose={actions.closePanel} />}
+      {panel === 'album' && (
+        <AlbumPanel state={data} busy={busy} onDecor={actions.decor} onClose={actions.closePanel} />
+      )}
+      {props.run && (
+        <CampaignDialog
+          profileId={props.profileId}
+          first={props.run}
+          onClose={actions.closeRun}
+          onDone={actions.finish}
+        />
+      )}
+    </>
+  );
+}
 
 /**
- * Campus « Université » : la vue du campus (île et équipements qui s'allument), les onglets Recherches et Carnet,
- * l'arbre de recherche et le détail de l'équipement choisi. Mobile d'abord : l'arbre et le détail s'empilent, deux
- * colonnes dès la tablette. Toutes les règles et tous les prix viennent du serveur.
+ * Campus « L'université qui grandit » : la vue de côté du campus (un quartier par écran), l'objectif du moment affiché par
+ * Questy, le bouton principal à portée de pouce, l'arbre d'un quartier, le carnet de décisions et l'album. Toutes les règles
+ * et tous les prix viennent du serveur.
  */
 export function Campus({ profile }: { readonly profile: Profile }) {
-  const qc = useQueryClient();
   const { data, error } = useCampus(profile.id);
-  const notebook = useNotebook(profile.id);
-  const build = useBuild(profile.id);
-  const sensor = useSensor(profile.id);
-  const [tab, setTab] = useState<Tab>('recherches');
-  const [selected, setSelected] = useState<CampusEquipmentId>('mare');
-  const [run, setRun] = useState<CampusQuestion | null>(null);
-  const [notice, setNotice] = useState('');
-  const [starting, setStarting] = useState(false);
-
   if (error)
     return (
       <PageShell title="Campus" back="/hub">
@@ -37,38 +205,60 @@ export function Campus({ profile }: { readonly profile: Profile }) {
       </PageShell>
     );
   if (!data) return <ScreenSkeleton />;
-  const current = data.equipment.find((e) => e.id === selected) ?? data.equipment[0];
-  if (!current) return null;
-  const entries = notebook.data ?? [];
-  const busy = build.isPending || sensor.isPending || starting;
-  const fail = (e: unknown) => setNotice(e instanceof Error ? e.message : 'Problème de connexion');
+  return <CampusView profile={profile} data={data} />;
+}
 
-  const act = () =>
-    build.mutate(current.id, {
-      onSuccess: () => setNotice('Équipement prêt pour une campagne.'),
-      onError: fail,
-    });
-  const addSensor = () =>
-    sensor.mutate(undefined, {
-      onSuccess: () => setNotice('Le capteur ajoute une question sur le pH aux campagnes de la station.'),
-      onError: fail,
-    });
-  const launch = () => {
-    setStarting(true);
-    setNotice('');
-    startRun(profile.id, current.id)
-      .then((started) => setRun(started.question))
-      .catch(fail)
-      .finally(() => setStarting(false));
-  };
-  const finish = (score: number, total: number) => {
-    setRun(null);
-    setNotice(`Campagne enregistrée · ${score}/${total}`);
+function CampusView({ profile, data }: { readonly profile: Profile; readonly data: CampusState }) {
+  const qc = useQueryClient();
+  const notebook = useNotebook(profile.id);
+  const build = useBuild(profile.id);
+  const sensor = useSensor(profile.id);
+  const ignore = useIgnore(profile.id);
+  const decor = useDecor(profile.id);
+  const [quarterIndex, setQuarterIndex] = useState(0);
+  const [pick, setPick] = useState<Pick | null>(null);
+  const [sheet, setSheet] = useState(false);
+  const [panel, setPanel] = useState<Panel>(null);
+  const [night, setNight] = useState(false);
+  const [run, setRun] = useState<CampusCard | null>(null);
+  const [notice, setNotice] = useState('');
+  const [starting, setStarting] = useState(false);
+
+  const busy = build.isPending || sensor.isPending || ignore.isPending || decor.isPending || starting;
+  const fail = (e: unknown) => setNotice(e instanceof Error ? e.message : 'Problème de connexion');
+  const refresh = () => {
     void qc.invalidateQueries({ queryKey: campusKey(profile.id) });
     void qc.invalidateQueries({ queryKey: notebookKey(profile.id) });
     void qc.invalidateQueries({ queryKey: ['profiles'] });
   };
 
+  const fund = (id: CampusEquipmentId | CampusMonumentId) =>
+    build.mutate(id, { onSuccess: () => setNotice('Chantier terminé : tu peux lancer une campagne.'), onError: fail });
+  const launch = (id: CampusTargetId) => {
+    setStarting(true);
+    setNotice('');
+    setSheet(false);
+    setPanel(null);
+    startRun(profile.id, id)
+      .then((started) => setRun(started.card))
+      .catch(fail)
+      .finally(() => setStarting(false));
+  };
+  const finish = (done: Done) => {
+    setRun(null);
+    setNotice(`Campagne enregistrée · ${plural(done.stars, 'étoile')}`);
+    refresh();
+  };
+  const onPick = (p: Pick) => {
+    setPick(p);
+    setSheet(true);
+    setNotice('');
+  };
+
+  const target = targetOf(data, pick);
+  const primary = primaryOf(data, target);
+  const quarter = data.quarters[quarterIndex] ?? data.quarters[0];
+  const act = () => primary && (primary.op === 'fund' ? fund(primary.id as CampusEquipmentId) : launch(primary.id));
   return (
     <PageShell
       title="Campus"
@@ -81,89 +271,69 @@ export function Campus({ profile }: { readonly profile: Profile }) {
         </div>
       }
     >
-      <section
-        aria-label="Vue du campus"
-        className="cartoon bg-surface grid gap-2 overflow-hidden p-4 sm:grid-cols-2 sm:items-center sm:p-6"
-      >
-        <div>
-          <p className="text-success text-sm font-bold tracking-widest uppercase">Campus · {data.branch}</p>
-          <h1 className="font-display text-toon text-4xl leading-tight tracking-wide sm:text-5xl">Université</h1>
-          <p className="font-bold">
-            {data.built} équipement{data.built > 1 ? 's' : ''} construit{data.built > 1 ? 's' : ''} sur {data.total}
-          </p>
+      <div className="flex flex-col gap-3">
+        <Summary data={data} />
+        <CampusScene
+          state={data}
+          selected={pick?.id ?? null}
+          night={night}
+          onNight={setNight}
+          onPick={onPick}
+          quarterIndex={quarterIndex}
+          onQuarter={setQuarterIndex}
+        />
+        <div className="flex items-center gap-3">
+          <span className="shrink-0">
+            <Questy mood={data.event ? 'wow' : 'happy'} size={48} title="" />
+          </span>
+          <Bubble className="flex-1 text-sm sm:text-base">
+            <p aria-live="polite">{data.objective.text}</p>
+          </Bubble>
         </div>
-        <CampusScene equipment={data.equipment} />
-      </section>
-
-      <div role="tablist" aria-label="Campus" className="flex gap-2">
-        <GameButton
-          role="tab"
-          aria-selected={tab === 'recherches'}
-          variant={tab === 'recherches' ? 'accent' : 'surface'}
-          size="sm"
-          onClick={() => setTab('recherches')}
-        >
-          Recherches
-        </GameButton>
-        <GameButton
-          role="tab"
-          aria-selected={tab === 'carnet'}
-          variant={tab === 'carnet' ? 'accent' : 'surface'}
-          size="sm"
-          onClick={() => setTab('carnet')}
-        >
-          Carnet{entries.length > 0 ? ` ${entries.length}` : ''}
-        </GameButton>
+        <EventCard data={data} busy={busy} onPlay={launch} onLater={(id) => ignore.mutate(id, { onError: fail })} />
+        <ActionBar
+          primary={primary}
+          busy={busy}
+          message={sheet ? '' : notice || (primary?.reason ?? '')}
+          onPanel={setPanel}
+          notebookCount={notebook.data?.length ?? 0}
+          act={act}
+        />
       </div>
-
-      {tab === 'recherches' ? (
-        <div className="grid gap-4 min-[741px]:grid-cols-[1.25fr_1fr] min-[741px]:items-start">
-          <section aria-label="Arbre de recherche" className="cartoon bg-surface p-4">
-            <h2 className="font-display mb-3 text-2xl">Arbre de recherche</h2>
-            <CampusTree
-              equipment={data.equipment}
-              selected={current.id}
-              onSelect={(id) => {
-                setSelected(id);
-                setNotice('');
-              }}
-            />
-          </section>
-          <EquipmentDetail
-            equipment={current}
-            state={data}
-            busy={busy}
-            notice={notice}
-            onAct={act}
-            onRun={launch}
-            onSensor={addSensor}
-          />
-        </div>
-      ) : (
-        <section aria-label="Carnet de terrain" className="cartoon bg-surface p-4">
-          <h2 className="font-display mb-3 text-2xl">Carnet de terrain</h2>
-          {entries.length === 0 ? (
-            <p>Tes campagnes terminées apparaîtront ici.</p>
-          ) : (
-            <ul className="flex flex-col">
-              {entries.map((entry) => (
-                <li
-                  key={entry.id}
-                  className="border-surface-2 flex items-center justify-between gap-3 border-t-2 py-3 first:border-t-0"
-                >
-                  <strong>
-                    {entry.topic} · Niveau {entry.level}
-                  </strong>
-                  <span className="font-display text-success text-xl">
-                    {entry.score}/{entry.total}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-      {run && <CampaignDialog profileId={profile.id} first={run} onClose={() => setRun(null)} onDone={finish} />}
+      <Overlays
+        data={data}
+        profileId={profile.id}
+        target={target}
+        sheet={sheet}
+        panel={panel}
+        quarterId={quarter?.id ?? 'eco'}
+        selected={pick?.id ?? null}
+        run={run}
+        busy={busy}
+        notice={notice}
+        entries={notebook.data ?? []}
+        actions={{
+          fund,
+          launch,
+          pick: (p) => {
+            setPanel(null);
+            onPick(p);
+          },
+          sensor: () =>
+            sensor.mutate(undefined, {
+              onSuccess: () => setNotice('Le capteur ajoute une carte sur le pH aux campagnes de la Station.'),
+              onError: fail,
+            }),
+          decor: (a) => decor.mutate(a, { onError: fail }),
+          closeSheet: () => setSheet(false),
+          closePanel: () => setPanel(null),
+          closeRun: () => {
+            setRun(null);
+            refresh();
+          },
+          finish,
+        }}
+      />
     </PageShell>
   );
 }

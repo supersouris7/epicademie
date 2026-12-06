@@ -1,38 +1,36 @@
-# Campus « Université » : contenu et règles
+# Campus « L'université qui grandit » : contenu et règles
 
-Décision : [ADR 0063](../adr/0063-campus.md). Code : `packages/content/src/campus/`.
+Décision : [ADR 0064](../adr/0064-campus-v3.md) (principes : [ADR 0063](../adr/0063-campus.md)). Code : `packages/content/src/campus/`.
 
 ## Modèle
 
 ```
-Équipement { id, nom, icône, parent, 3 niveaux (ce que permet chacun), thème du carnet, questions }
-Question   { texte, vrai/faux, explication, relevé (tableau, facultatif) }
-Progression par profil { niveau (0 à 3), campagne terminée au niveau actuel, capteur de pH }
+Quartier   { id, nom, couleur, référent, problème, 3 bâtiments, monument }       catalog.ts
+Bâtiment   { id, quartier, rang 1-3, icône, 3 niveaux, notions }                 catalog.ts
+Carte      { type, texte, tableau ou visuel, choix, bonne réponse, conséquences } model.ts
+Campagne   { cartes (4 à 6), phrase du carnet }                                  un générateur par bâtiment et niveau
+Projet / Événement / Défi : campagnes mixtes (cartes tirées de plusieurs générateurs)  campaigns.ts
 ```
 
-- Équipements : Jardin expérimental (racine, gratuit), Station de la mare, Observatoire (enfants du Jardin), Serre écologique
-  (enfant de la Station). `EQUIPMENT` dans `rules.ts` ; prix dans `packages/shared/src/campus.ts` (`CAMPUS_PRICES`).
-- Règles pures dans `rules.ts` (`isUnlocked`, `nextCost`, `campaignFee`, `equipmentView`, `campusState`) ; `sim.ts` les rejoue
-  en mémoire pour les tests de l'interface et de bout en bout.
-- Chaque campagne pose 3 à 5 questions vrai/faux ; après chaque réponse, la bonne réponse et son explication sont montrées ;
-  le score va au carnet. Les questions d'un équipement tournent d'une campagne à l'autre (rotation).
-- **Station de la mare** : `station.ts` tire les questions des scénarios du parcours `mare.ts` (générateurs à contraintes testés
-  sur toutes les combinaisons) : niveau 1 observé ou supposé ; niveau 2 comparer à durée égale ; niveau 3 vérifier sur plusieurs
-  jours (jour de pluie, relevé de 20 minutes, emplacement du panneau). La 1re campagne d'un niveau utilise le scénario par
-  défaut, les suivantes un nouveau tirage.
-- Capteur de pH (3 diamants, Station) : ajoute une question sur le pH.
+- Générateurs : `eco.ts`, `tech.ts`, `info.ts`, `maths.ts` ; outils de cartes dans `cards.ts` (`choose`, `num`, `sort`, `order`).
+  Chaque générateur reçoit un générateur aléatoire (`null` : scénario par défaut) et réessaie si des leurres se confondent.
+- Règles pures dans `rules.ts` (financement, ouverture, étoiles, événements, titres, objectif de Questy) ; `sim.ts` les rejoue
+  en mémoire pour les tests d'interface et de bout en bout.
+- Station de la mare : parcours `mare.ts` (observer, comparer à durée égale, vérifier sur plusieurs jours), inchangé.
 
-## Ajouter un équipement ou une branche
+## Tests de garde
 
-1. Ajouter l'entrée à `EQUIPMENT` (parent, 3 niveaux, thème, questions) et son prix à `CAMPUS_PRICES` ; élargir
-   `CAMPUS_EQUIPMENT_IDS`.
-2. Des questions courtes, exactes, au ton de coach, chacune avec son explication ; un test vérifie qu'aucune n'est vide.
-3. Sources : institutionnelles uniquement.
+Pour 2 000 graines par bâtiment et par niveau : 4 à 6 cartes, une seule bonne réponse, une conséquence par mauvais choix, aucun
+gabarit non rempli ; des recalculs indépendants (moyenne, médiane, plus court trajet, aire, trajectoire du robot…) vérifient
+que les valeurs affichées et les conséquences sont cohérentes.
 
 ## Niveau et sources
 
-- Niveau visé : cycle 4 (la classe précise n'est pas affichée).
-- Sources à confirmer sur le BO (maths : BO n° 10 du 05/03/2026 ; sciences, cycle 3 : BO n° 24 du 11/06/2026) : les textes
-  officiels n'ont pas pu être ouverts depuis l'atelier. Les questions de Jardin, Observatoire et Serre sont celles de la maquette
-  (faits simples) et restent à relire par la Pédagogie.
-- Compétence travaillée : interpréter des résultats (comparer à durée égale, distinguer observé et supposé).
+Niveau visé : cycle 4 (jamais une classe affichée). **Toutes les sources sont à vérifier** sur les textes officiels (BO n° 31 du
+30/07/2020 ; mathématiques BO n° 10 du 05/03/2026 ; agrandissement et pourcentages : niveau à confirmer). Relecture Pédagogie requise.
+
+## Ajouter un bâtiment ou un quartier
+
+1. Entrée dans `EQUIPMENT` (ou `QUARTERS`), identifiant dans `packages/shared/src/campus.ts`, générateur par niveau avec ses
+   notions ; ajouter son test de valeurs si le calcul est nouveau.
+2. Prix : rang du bâtiment dans le quartier (`nextCost`). Aucune nouvelle route ni table.

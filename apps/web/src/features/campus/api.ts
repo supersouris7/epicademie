@@ -1,8 +1,16 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, type CampusEquipmentId, type CampusState } from '@epicademie/shared';
+import {
+  api,
+  type CampusDecorAction,
+  type CampusEquipmentId,
+  type CampusEventId,
+  type CampusMonumentId,
+  type CampusState,
+  type CampusTargetId,
+} from '@epicademie/shared';
 import { request } from '../../shared/api/client.ts';
 
-/** Campus : l'état (solde, équipements, prix, règles) est tenu par le serveur, relu à chaque visite. */
+/** Campus : l'état (solde, bâtiments, prix, règles, objectif) est tenu par le serveur, relu à chaque visite. */
 export const campusKey = (profileId: string) => ['campus', profileId] as const;
 
 const campusQuery = (profileId: string) =>
@@ -23,7 +31,7 @@ export const useNotebook = (profileId: string) =>
     staleTime: 0,
   });
 
-/** Construction, amélioration ou module : le serveur rend l'état à jour ; le solde des compteurs est relu avec lui. */
+/** Construction, amélioration, module, décor : le serveur rend l'état à jour ; le solde des compteurs est relu avec lui. */
 function useCampusAction<V>(profileId: string, call: (variables: V) => Promise<CampusState>) {
   const qc = useQueryClient();
   return useMutation({
@@ -38,8 +46,8 @@ function useCampusAction<V>(profileId: string, call: (variables: V) => Promise<C
 }
 
 export const useBuild = (profileId: string) =>
-  useCampusAction(profileId, (equipmentId: CampusEquipmentId) =>
-    request(api.campusFund, { params: { id: profileId }, body: { equipmentId } }),
+  useCampusAction(profileId, (targetId: CampusEquipmentId | CampusMonumentId) =>
+    request(api.campusFund, { params: { id: profileId }, body: { targetId } }),
   );
 
 export const useSensor = (profileId: string) =>
@@ -47,8 +55,18 @@ export const useSensor = (profileId: string) =>
     request(api.campusModule, { params: { id: profileId }, body: { module: 'ph' as const } }),
   );
 
-export const startRun = (profileId: string, equipmentId: CampusEquipmentId) =>
-  request(api.campusStart, { params: { id: profileId }, body: { equipmentId } });
+export const useIgnore = (profileId: string) =>
+  useCampusAction(profileId, (eventId: CampusEventId) =>
+    request(api.campusIgnore, { params: { id: profileId }, body: { eventId } }),
+  );
 
-export const answerQuestion = (profileId: string, position: number, answer: boolean) =>
-  request(api.campusAnswer, { params: { id: profileId }, body: { position, answer } });
+export const useDecor = (profileId: string) =>
+  useCampusAction(profileId, (action: CampusDecorAction) =>
+    request(api.campusDecor, { params: { id: profileId }, body: action }),
+  );
+
+export const startRun = (profileId: string, targetId: CampusTargetId) =>
+  request(api.campusStart, { params: { id: profileId }, body: { targetId } });
+
+export const answerCard = (profileId: string, position: number, choice: string) =>
+  request(api.campusAnswer, { params: { id: profileId }, body: { position, choice } });
