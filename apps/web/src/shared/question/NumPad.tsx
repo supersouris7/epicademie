@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useBlankAnswer } from './blankAnswer.ts';
 import { keyIsForGame } from '../lib/keys.ts';
 import type { Separator } from './entry.ts';
 
@@ -31,6 +32,9 @@ export function NumPad({
   extraKey,
   onUnknown,
 }: NumPadProps) {
+  const blank = useBlankAnswer();
+  // Entrée valide ; sans réponse, elle demande le coup de pouce de l'entraînement (quand « ? » n'est pas proposé).
+  const enter = canSubmit ? onSubmit : onUnknown ? null : blank;
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!keyIsForGame(e)) return;
@@ -40,7 +44,7 @@ export function NumPad({
         onKey(separator);
       else if (e.key === '-' && allowMinus) onKey('−');
       else if (e.key === 'Backspace') onKey('⌫');
-      else if (e.key === 'Enter' && canSubmit) onSubmit();
+      else if (e.key === 'Enter' && enter) enter();
       // « ? » au clavier : « je ne sais pas », quand rien n'est saisi.
       else if (e.key === '?' && !canSubmit && onUnknown) onUnknown();
       // Fraction : « / », Tab ou les flèches passent du numérateur au dénominateur.
@@ -50,7 +54,7 @@ export function NumPad({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onKey, onSubmit, canSubmit, allowComma, allowMinus, separator, onUnknown, extraKey]);
+  }, [onKey, canSubmit, allowComma, allowMinus, separator, onUnknown, extraKey, enter]);
 
   // Les touches remplissent la hauteur de la zone de saisie (même taille quel que soit l'onglet).
   const keyClass =
@@ -109,12 +113,15 @@ export function SubmitKey({
   readonly onSubmit: () => void;
   readonly onUnknown?: () => void;
 }) {
+  const blank = useBlankAnswer();
   const help = !canSubmit && onUnknown !== undefined;
+  // Sans réponse, « OK » reste actif (entraînement) : il demande un coup de pouce.
+  const empty = !canSubmit && !help && blank !== null;
   return (
     <button
       type="button"
-      onClick={help ? onUnknown : onSubmit}
-      disabled={!canSubmit && !help}
+      onClick={help ? onUnknown : empty ? blank : onSubmit}
+      disabled={!canSubmit && !help && !empty}
       aria-label={help ? 'Je ne sais pas' : 'OK'}
       className={`${className} ${help ? 'bg-accent' : 'bg-success'} text-white disabled:opacity-40`}
     >

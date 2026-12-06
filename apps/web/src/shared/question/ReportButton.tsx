@@ -29,7 +29,7 @@ export function ReportButton({
   };
   return (
     <>
-      <HudButton label="Signaler cette question" onClick={() => show(question)}>
+      <HudButton label="Signaler cette question" shortLabel="Signaler" onClick={() => show(question)}>
         <path d="M6 3v18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
         <path d="M6 4h12l-2.5 4.5L18 13H6z" fill="currentColor" />
       </HudButton>

@@ -7,14 +7,14 @@ import { Calculator } from './tools/Calculator.tsx';
 import { ConversionTable } from './tools/ConversionTable.tsx';
 import { EMPTY_CALC, type CalcState } from './calcState.ts';
 import { conversionNeeded, emptyConversion, unitsIn, type ConversionKind, type ConversionState } from './conversion.ts';
+import { BlankAnswer } from './blankAnswer.ts';
 import { AnswerInput } from './AnswerInput.tsx';
 import { PlayDock, type DockTab } from './PlayDock.tsx';
 import { toolTabs } from './tools.ts';
 import { useHelpConfirm } from './useHelpConfirm.tsx';
 import { usePhonePortrait } from './usePhonePortrait.ts';
 import { usesPad } from './entry.ts';
-import { MenuClose, useDockMenu, useGameMenu, type GameMenuEntries } from '../ui/game/gameMenu.tsx';
-import { PauseButton } from '../ui/game/GameHud.tsx';
+import { MenuClose, useGameMenu, type GameMenuEntries } from '../ui/game/gameMenu.tsx';
 
 const NO_UNITS: ReadonlySet<string> = new Set();
 
@@ -42,6 +42,8 @@ interface QuestionToolsProps {
   readonly onUnknown?: () => void;
   /** Message à confirmer avant le « ? » ; absent : l'aide est donnée tout de suite. */
   readonly unknownWarning?: string;
+  /** Entraînement : « OK » sans réponse reste actif et appelle ceci (coup de pouce, pas une erreur affichée). */
+  readonly onBlank?: () => void;
   /** Bulle de Questy (objet Indice, équipé dans le HUD), posée sur la zone de réponse. */
   readonly bubble?: ReactNode;
 }
@@ -60,6 +62,7 @@ export function QuestionTools({
   onSubmit,
   onUnknown,
   unknownWarning,
+  onBlank,
   bubble,
 }: QuestionToolsProps) {
   // « ? » : confirmation seulement quand il consomme ou change quelque chose.
@@ -88,9 +91,8 @@ export function QuestionTools({
   }
 
   const phone = usePhonePortrait();
-  const hasMenu = phone && menu !== null && [menu.equipment, menu.report, menu.onPause].some(Boolean);
+  const hasMenu = phone && menu?.hasEquipment === true;
   const dock = useDockTabs(toolTabs(question, skill, phone), usesPad(question.answer), tab, folded, hasMenu);
-  useDockMenu(phone);
   useFoldToFit(root, dock.phone && dock.typed && tab === null, setFolded);
   const selectTab = (t: DockTab) => {
     // Sur téléphone, retoucher l'icône de l'outil ouvert le referme.
@@ -113,7 +115,6 @@ export function QuestionTools({
     <div ref={root} className="contents">
       <PlayDock
         tabs={dock.bar}
-        labels={{ menu: menu?.equipment ? 'Équipement' : 'Menu' }}
         active={dock.active}
         glow={advice && dock.bar.includes(advice) && !opened.has(advice) ? advice : undefined}
         onSelect={selectTab}
@@ -121,17 +122,19 @@ export function QuestionTools({
         overlayInFlow={dock.phone && dock.active === null}
       >
         <div className={answerClass(question, dock)}>
-          <AnswerInput
-            key={`${fill?.nonce ?? 0}-${attempt}`}
-            excluded={excluded}
-            question={question}
-            disabled={false}
-            onSubmit={onSubmit}
-            picked={picked}
-            initialText={fill?.value}
-            onUnknown={unknown}
-            compact={dock.phone && dock.active !== null}
-          />
+          <BlankAnswer.Provider value={onBlank ?? null}>
+            <AnswerInput
+              key={`${fill?.nonce ?? 0}-${attempt}`}
+              excluded={excluded}
+              question={question}
+              disabled={false}
+              onSubmit={onSubmit}
+              picked={picked}
+              initialText={fill?.value}
+              onUnknown={unknown}
+              compact={dock.phone && dock.active !== null}
+            />
+          </BlankAnswer.Provider>
           {/* Sur ordinateur (souris) : rappel que le clavier marche aussi. */}
           <p className="text-muted mt-1 hidden shrink-0 text-center text-xs font-bold [@media(pointer:fine)]:block">
             {keyboardTip(question, unknown !== undefined)}
@@ -228,7 +231,8 @@ const PHONE_TOOL_HEIGHT: Record<DockTab, string> = {
   reponse: '',
   // Calculatrice : sa propre hauteur minimale garde toutes les touches entières (voir `Calculator`).
   calculatrice: 'shrink-0',
-  menu: 'max-h-[40dvh] overflow-y-auto',
+  // Jamais coupé : au plus 3 équipements, en grille de 2 colonnes.
+  menu: 'shrink-0',
   brouillon: 'h-[clamp(300px,42dvh,520px)]',
   conversion: 'h-[clamp(300px,46dvh,420px)]',
 };
@@ -237,7 +241,7 @@ const PHONE_TOOL_HEIGHT: Record<DockTab, string> = {
  * Barre et onglet ouvert. Ailleurs que sur téléphone, la réponse est ouverte par défaut. Sur
  * téléphone, « Réponse » n'existe que pour une réponse au pavé : elle est dépliée d'emblée, sauf si
  * l'énoncé n'y tient pas en entier (`folded`) ; le champ de texte, comme les choix, reste affiché.
- * Le menu (équipement, signalement, pause) vient en dernier, quand le HUD en a confié le contenu.
+ * L'onglet « Équipement » (icône du sac) vient en dernier, seulement s'il y a des équipements.
  */
 function useDockTabs(
   tabs: readonly DockTab[],
@@ -280,16 +284,12 @@ function useFoldToFit(root: React.RefObject<HTMLElement | null>, enabled: boolea
   }, [enabled, root, setFolded]);
 }
 
-/** Menu du téléphone : équipements à utiliser, signalement de la question, pause (et sortie). */
+/** Menu du téléphone : les équipements seuls, chacun avec son icône et son nom. */
 function MenuPanel({ entries, onClose }: { readonly entries: GameMenuEntries; readonly onClose: () => void }) {
   return (
-    // Un équipement utilisé, la pause : le menu se referme ; le signalement garde sa fenêtre.
+    // Un équipement utilisé : le menu se referme.
     <MenuClose.Provider value={onClose}>
-      <div className="flex flex-col gap-2 p-0.5">
-        {entries.equipment}
-        {entries.report}
-        {entries.onPause && <PauseButton onPause={entries.onPause} />}
-      </div>
+      <div className="p-0.5">{entries.equipment}</div>
     </MenuClose.Provider>
   );
 }
