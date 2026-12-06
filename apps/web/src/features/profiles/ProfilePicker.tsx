@@ -197,7 +197,7 @@ export function ProfilePicker() {
               >
                 <span
                   className="grid aspect-square place-items-center rounded-full bg-black/40 shadow-[inset_0_4px_10px_rgba(0,0,0,0.6)] transition group-hover:scale-105 group-hover:bg-black/30 group-active:scale-95"
-                  style={{ width: `${((FRAME_BOX.slot * 1.12) / FRAME_BOX.width) * 100}%` }}
+                  style={{ width: `${((FRAME_BOX.slot * 0.98) / FRAME_BOX.width) * 100}%` }}
                 >
                   <span className="font-display text-4xl leading-none text-white/40 group-hover:text-white/70">+</span>
                 </span>
@@ -221,7 +221,7 @@ export function ProfilePicker() {
             onClick={() => void navigate('/parent')}
             {...onIntent(prepareParent)}
           >
-            <GameIcon id="icons-navigation-team" size={20} />
+            <GameIcon id="icons-navigation-team" size={20} className="shrink-0" />
             Espace parent
           </button>
         )}

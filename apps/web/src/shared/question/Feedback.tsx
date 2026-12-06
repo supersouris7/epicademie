@@ -6,6 +6,7 @@ import { formatAnswer, formatResponse } from './answers.ts';
 import { GameButton } from '../ui/game/GameButton.tsx';
 import { GameIcon } from '../ui/game/GameIcon.tsx';
 import { MathText } from './MathText.tsx';
+import { MatchCorrection } from './MatchLines.tsx';
 import { Questy } from '../ui/mascot/Questy.tsx';
 import type { MoodId } from '../ui/mascot/moods.ts';
 import { DemoView } from './demos/DemoView.tsx';
@@ -49,7 +50,7 @@ export function Feedback(props: FeedbackProps) {
 /** Après une bonne réponse, on enchaîne vite tout seul après l'annonce des XP : aucun bouton. */
 export const AUTO_NEXT_MS = 1200;
 
-function Success({ question, retried, xp, streak, gender, onNext }: FeedbackProps) {
+function Success({ question, given, retried, xp, streak, gender, onNext }: FeedbackProps) {
   const short = isShort();
   // onNext change à chaque rendu du parent : on garde la dernière version sans relancer le minuteur.
   const next = useRef(onNext);
@@ -88,6 +89,7 @@ function Success({ question, retried, xp, streak, gender, onNext }: FeedbackProp
           </p>
         </div>
       </div>
+      <Correction question={question} given={given} />
     </motion.section>
   );
 }
@@ -142,6 +144,7 @@ function Explanation({ question, why, given, similar = false, onMemo, onNext, on
             </>
           )}
           La bonne réponse : <MathText text={formatAnswer(question)} className="font-bold" />.
+          <Correction question={question} given={given} />
           {why && (
             <span className="mt-1 block">
               <MathText text={why} terms />
@@ -192,6 +195,13 @@ function Explanation({ question, why, given, similar = false, onMemo, onNext, on
       </div>
     </motion.section>
   );
+}
+
+/** « Relier » : les traits donnés, verts si justes et rouges si faux, avec un signe ; rien pour les autres types. */
+function Correction({ question, given }: { readonly question: Question; readonly given?: Response }) {
+  const a = question.answer;
+  if (a.kind !== 'match' || given?.kind !== 'match') return null;
+  return <MatchCorrection spec={a} given={given.pairs} />;
 }
 
 function Bubble({ step, children }: { readonly step?: number; readonly children: React.ReactNode }) {

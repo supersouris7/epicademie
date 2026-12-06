@@ -28,17 +28,17 @@ describe('feu des défis', () => {
     ['survie', 'img', /cœurs sur/],
   ] as const)('%s : le feu est dans la barre à ×2 (braises) puis ×3, rien avant', (kind, role, name) => {
     const { rerender } = render(hud(kind, 1));
-    expect(screen.queryByTestId('bar-fire')).toBeNull();
+    expect(screen.queryByTestId('bar-energy')).toBeNull();
     rerender(hud(kind, 2));
-    expect(screen.getByTestId('bar-fire')).toHaveAttribute('data-level', 'embers');
+    expect(screen.getByTestId('bar-energy')).toHaveAttribute('data-level', 'arcs');
     rerender(hud(kind, 3));
-    expect(screen.getByTestId('bar-fire')).toHaveAttribute('data-level', 'flames');
+    expect(screen.getByTestId('bar-energy')).toHaveAttribute('data-level', 'dense');
     // Un seul feu, dans le bloc de la barre et plus derrière le score.
-    expect(screen.getAllByTestId('bar-fire')).toHaveLength(1);
+    expect(screen.getAllByTestId('bar-energy')).toHaveLength(1);
     const bar = screen.getByRole(role, { name });
-    expect(bar.parentElement).toContainElement(screen.getByTestId('bar-fire'));
-    expect(screen.getByLabelText('120 points').parentElement).not.toContainElement(screen.getByTestId('bar-fire'));
+    expect(bar.parentElement).toContainElement(screen.getByTestId('bar-energy'));
+    expect(screen.getByLabelText('120 points').parentElement).not.toContainElement(screen.getByTestId('bar-energy'));
     rerender(hud(kind, 0));
-    expect(screen.getByTestId('bar-fire')).toHaveAttribute('data-level', 'out');
+    expect(screen.getByTestId('bar-energy')).toHaveAttribute('data-level', 'out');
   });
 });

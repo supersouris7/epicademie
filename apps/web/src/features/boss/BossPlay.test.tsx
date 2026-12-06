@@ -14,6 +14,13 @@ type User = ReturnType<typeof renderApp>['user'];
 /** Fait passer le temps des mises en scène (minuteurs simulés). */
 const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
+/** Coffre de victoire : il arrive tout seul avant le bilan ; on le touche, on attend sa montée, on continue. */
+async function openChest(user: User) {
+  await user.click(await screen.findByRole('button', { name: /Ouvrir le coffre/ }));
+  await wait(8000);
+  await user.click(await screen.findByRole('button', { name: 'Continuer' }));
+}
+
 /** Répond à la question en cours (forme valide ; le faux serveur décide si c'est juste). */
 async function answer(user: User, server: FakeApi) {
   const battle = [...server.battles.values()].at(-1);
@@ -89,6 +96,8 @@ describe('combat de boss', () => {
     expect(sawArrival).toBe(true);
     expect(sawRage).toBe(true);
     await wait(4000); // pose finale avant le bilan
+    expect(screen.queryByRole('button', { name: /coffre à ouvrir/ })).not.toBeInTheDocument();
+    await openChest(user);
     expect(await screen.findByRole('heading', { name: /est vaincu/ })).toBeInTheDocument();
     expect(server.calls.some((c) => c.path.endsWith('/finish'))).toBe(true);
   });
@@ -231,6 +240,7 @@ describe('combat de boss', () => {
     battle.state = { ...battle.state, question, mobsDefeated: 4, bossLives: 1, damage: 110, criticals: 6 };
     await answer(user, server);
     await wait(30_000);
+    await openChest(user);
     await user.click(await screen.findByRole('button', { name: 'Voir mon récap' }));
     const stats = await screen.findByLabelText('Bilan du combat');
     expect(stats).toHaveTextContent(`Dégâts${battle.state.damage}`);

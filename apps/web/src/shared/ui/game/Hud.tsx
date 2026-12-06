@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { AlertSymbol } from './AlertSymbol.tsx';
-import { BarFire, type BarShape } from './fire/BarFire.tsx';
-import type { FireLevel } from './fire/level.ts';
+import { BarEnergy, type BarShape } from './energy/BarEnergy.tsx';
+import type { EnergyLevel } from './energy/level.ts';
 
 /**
  * Pièces du HUD façon jeu de combat, partagées par la barre de combat et la barre du menu
@@ -89,11 +89,11 @@ const BAR_SHAPES = {
 function FillFire(p: {
   readonly side: 'left' | 'right';
   readonly pct: number;
-  readonly level: FireLevel | null | undefined;
+  readonly level: EnergyLevel | null | undefined;
 }) {
   const level = p.pct > 0 ? (p.level ?? null) : null;
   return (
-    <BarFire
+    <BarEnergy
       level={level}
       bar={BAR_SHAPES[p.side]}
       // Le remplissage d'une barre qui se vide vers le centre part du bord opposé à son côté.
@@ -135,7 +135,7 @@ export function HudBar({
   readonly alert?: boolean;
   /** Nombre de cases ; par défaut une par point (vies). */
   readonly segments?: number;
-  readonly fire?: FireLevel | null;
+  readonly fire?: EnergyLevel | null;
   readonly className?: string;
 }) {
   const reduce = useReducedMotion();
