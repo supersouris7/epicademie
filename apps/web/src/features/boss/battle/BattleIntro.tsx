@@ -21,8 +21,8 @@ const ARRIVAL_AT_MS = { first: 1800, then: 1100 };
 const SIDE = { hero: 'left', boss: 'right', questy: 'center' } as const;
 const ABOVE = {
   hero: 'calc(var(--ground) + var(--hero) * 1.12)',
-  boss: 'calc(var(--ground) + var(--boss) * 1.12)',
-  questy: 'calc(var(--ground) + var(--boss) * 1.12)',
+  boss: 'calc(var(--ground) + var(--boss) * 1.05)',
+  questy: 'calc(var(--ground) + var(--boss) * 1.05)',
 } as const;
 
 /** Une réplique de la bande dessinée. */
