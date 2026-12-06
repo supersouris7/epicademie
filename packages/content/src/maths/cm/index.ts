@@ -23,6 +23,11 @@ import { decimauxCm1 } from './decimauxCm1.ts';
 import { calculMentalCm1, sansRetenueCm1 } from './calculMentalCm1.ts';
 import { operationsCm1 } from './operationsCm1.ts';
 import { problemesCm1 } from './problemesCm1.ts';
+import { algebreCm1 } from './algebreCm1.ts';
+import { mesuresCm1 } from './mesuresCm1.ts';
+import { airesCm1 } from './airesCm1.ts';
+import { dureesCm1 } from './dureesCm1.ts';
+import { geometrieCm1 } from './geometrieCm1.ts';
 
 /**
  * Programmes du CM1 et du CM2 (cycle 3, BO n°16 du 17 avril 2025). Les deux années ont la même structure ;
@@ -52,7 +57,19 @@ function build(g: CM): Chapter[] {
   // Notions du CM1 déjà portées à 5 niveaux : elles remplacent la version à 3 niveaux, sous le même identifiant.
   const portees =
     g === 'cm1'
-      ? [nombresCm1, fractionsCm1, decimauxCm1, calculMentalCm1, operationsCm1, problemesCm1].flatMap((f) => f(k))
+      ? [
+          nombresCm1,
+          fractionsCm1,
+          decimauxCm1,
+          calculMentalCm1,
+          operationsCm1,
+          problemesCm1,
+          algebreCm1,
+          mesuresCm1,
+          airesCm1,
+          dureesCm1,
+          geometrieCm1,
+        ].flatMap((f) => f(k))
       : [];
   const renewed = new Map(portees.map((s) => [s.id, s]));
   // Notions ajoutées par l'audit du programme (complements.ts), rangées dans leur chapitre (m<classe>-<clé>).
