@@ -96,6 +96,18 @@ const ARTICLES: Readonly<Record<string, readonly [string, string]>> = {
   recyclage: ['le ', 'un '],
   agriculture: ['l’', 'une '],
   géothermie: ['la ', 'une '],
+  microbiote: ['le ', 'un '],
+  pathogène: ['le ', 'un '],
+  antigène: ['l’', 'un '],
+  anticorps: ['l’', 'un '],
+  phagocytose: ['la ', 'une '],
+  vaccination: ['la ', 'une '],
+  rappel: ['le ', 'un '],
+  antibiotique: ['l’', 'un '],
+  antiseptique: ['l’', 'un '],
+  résistance: ['la ', 'une '],
+  sélection: ['la ', 'une '],
+  vaccin: ['le ', 'un '],
 };
 
 /** Nom attendu en réponse : seul, avec son article (genre juste), au pluriel avec « les » ou « des » ; accents facultatifs. */

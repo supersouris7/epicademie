@@ -8,7 +8,7 @@ export type FigureState = 'idle' | 'run' | 'attack' | 'hurt' | 'shield' | 'victo
 
 /** Largeur maximale du corps debout, en part de la hauteur debout : un personnage très large (cape, armure) est réduit
  * pour tenir dans sa place de la scène. */
-const MAX_BODY = 0.65;
+const MAX_BODY = 0.9;
 
 const POSE: Record<FigureState, CombatPose> = {
   idle: 'attente',

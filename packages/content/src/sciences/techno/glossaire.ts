@@ -785,4 +785,26 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Donnée envoyée par un programme ou un objet à un autre.',
     example: 'La télécommande envoie le message « ouvrir » au portail.',
   },
+  {
+    id: 'te-table-routage',
+    word: 'table de routage',
+    forms: ['table de routage', 'tables de routage'],
+    definition:
+      'Liste, dans un routeur, qui indique par quel routeur voisin faire passer un paquet selon sa destination.',
+    example: 'Pour le réseau B : envoyer le paquet au routeur R2.',
+  },
+  {
+    id: 'te-debit',
+    word: 'débit',
+    forms: ['débit', 'débits'],
+    definition: 'Quantité de données qui passe dans une liaison en une seconde.',
+    example: 'Un débit de 10 Mo par seconde fait passer 10 Mo chaque seconde.',
+  },
+  {
+    id: 'te-geolocalisation',
+    word: 'géolocalisation',
+    forms: ['géolocalisation', 'géolocalisations'],
+    definition: 'Repérage de la position d’un appareil, par exemple sur une carte.',
+    example: 'Une application de course affiche ton trajet sur une carte.',
+  },
 ];

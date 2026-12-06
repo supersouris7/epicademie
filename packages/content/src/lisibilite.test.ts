@@ -178,6 +178,11 @@ const REPRISES = [
   'a6-pluriels-irreguliers',
   'a6-adjectif-place',
   'a6-genitif',
+  'a6-pronoms-sujets',
+  'a6-pronoms-complements',
+  'a6-determinants-possessifs',
+  'a6-pronoms-possessifs',
+  'a6-mots-interrogatifs',
   'm5-euclide',
   'm6-fraction-quotient',
   'm6-boss-fractions-gateau',
@@ -367,6 +372,11 @@ const REPRISES = [
   'vcm2-chaines-alimentaires',
   'vcm2-actions-humaines',
   'v6-decomposeurs',
+  'f6-imperatif-present',
+  'f6-conditionnel-present',
+  'f6-marques-temps',
+  'f6-passe-compose-plus-que-parfait',
+  'f6-variations-radical',
 ];
 
 describe('détecteur : catalogue', () => {

@@ -22,6 +22,10 @@ import { messageNerveux } from './message-nerveux.ts';
 import { meteoClimat } from './meteo-climat.ts';
 import { parentes } from './parentes.ts';
 import { parentesEvolution } from './parentes-evolution.ts';
+import { antibiotiques } from './antibiotiques.ts';
+import { defenses } from './defenses.ts';
+import { microOrganismes } from './micro-organismes.ts';
+import { vaccination } from './vaccination.ts';
 import { pollutions } from './pollutions.ts';
 import { preserver } from './preserver.ts';
 import { puberte } from './puberte.ts';
@@ -133,5 +137,13 @@ export const SVT_CHAPTERS: readonly Chapter[] = [
     domain: 'svt',
     title: 'Climat et action humaine',
     skills: [changementClimatique, energies, ressourcesPlanete, solutionsClimat],
+  },
+  {
+    id: 'v3-immunite',
+    subject: 'sciences',
+    grade: '3e',
+    domain: 'svt',
+    title: 'Immunité',
+    skills: [microOrganismes, defenses, vaccination, antibiotiques],
   },
 ];

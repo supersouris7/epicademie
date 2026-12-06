@@ -26,20 +26,24 @@ import { loisCircuits } from './lois-circuits.ts';
 import { masseVolumique } from './masse-volumique.ts';
 import { corpsPurs } from './melanges.ts';
 import { mouvementForce } from './mouvement-force.ts';
+import { ondesLumineusesSonores } from './ondes-lumineuses-sonores.ts';
 import { mouvementPlanetes } from './mouvement-planetes.ts';
 import { mouvementUniforme } from './mouvement-uniforme.ts';
 import { phAcidesBases } from './ph.ts';
 import { poidsMasse } from './poids-masse.ts';
 import { puissanceElectrique } from './puissance-electrique.ts';
 import { prefixesSi } from './prefixes.ts';
+import { securiteSignaux } from './securite-signaux.ts';
 import { propagationLumiere } from './propagation-lumiere.ts';
 import { propagationSon } from './propagation-son.ts';
 import { referentielNotion } from './referentiel.ts';
 import { solubiliteNotion } from './solubilite.ts';
 import { sonsAudibles } from './sons-audibles.ts';
 import { tensionNotion } from './tension.ts';
+import { transmettreInformation } from './transmettre-information.ts';
 import { trajectoireNotion } from './trajectoire.ts';
 import { transformationChimique } from './transformation.ts';
+import { ultrasons } from './ultrasons.ts';
 import { unitesSi } from './unites.ts';
 import { vitesseCaracteres } from './vitesse-caracteres.ts';
 import { vitesseMoyenne } from './vitesse-moyenne.ts';
@@ -58,7 +62,8 @@ import { vitessesSignaux } from './vitesse-signaux.ts';
  * (`donnees-interactions.ts`) suivent le même modèle, comme le chapitre 4e « Électricité »
  * (`donnees-electricite.ts`). Le chapitre 4e « Signaux » partage les faits de `donnees-signaux.ts`, et le chapitre 3e
  * « Constitution de la matière » a ses faits dans `donnees-constitution.ts`, comme le chapitre 3e « Gravitation et poids »
- * dans `donnees-gravitation.ts`, et le chapitre 3e « Énergie » dans `donnees-energie-3e.ts`.
+ * dans `donnees-gravitation.ts`, le chapitre 3e « Énergie » dans `donnees-energie-3e.ts` et le chapitre 3e « Signaux pour communiquer » dans
+ * `donnees-signaux-3e.ts`.
  */
 
 const chapter = (id: string, grade: Chapter['grade'], title: string, skills: readonly Skill[]): Chapter => ({
@@ -118,5 +123,11 @@ export const PHYSIQUE_CHAPTERS: readonly Chapter[] = [
     conservationEnergie,
     puissanceElectrique,
     energieElectrique,
+  ]),
+  chapter('p3-signaux', '3e', 'Signaux pour communiquer', [
+    ondesLumineusesSonores,
+    ultrasons,
+    transmettreInformation,
+    securiteSignaux,
   ]),
 ];

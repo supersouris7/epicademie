@@ -1,6 +1,7 @@
 import type { Chapter, Level, Skill } from '../types.ts';
 import { choice } from '../build.ts';
 import { CONJUGAISONS, RAE_FETCHED_ON } from './conjugaisons.generated.ts';
+import { GROUPE_NOMINAL_CHAPTER } from './groupe-nominal.ts';
 import { GOUTS_QUANTITES_CHAPTER } from './gouts-quantites.ts';
 import { PRESENT_CHAPTER } from './present-reguliers.ts';
 import { SER_ESTAR_HAY_CHAPTER } from './ser-estar-hay.ts';
@@ -159,6 +160,7 @@ export const ESPAGNOL_CHAPTERS: readonly Chapter[] = [
   SPANISH_PRESENTATION_CHAPTER,
   PRESENT_CHAPTER,
   SER_ESTAR_HAY_CHAPTER,
+  GROUPE_NOMINAL_CHAPTER,
   GOUTS_QUANTITES_CHAPTER,
   chapter('e4-irreguliers', '4e', 'Les verbes irréguliers', [presentIrregular]),
   chapter('e4-passe', '4e', 'Raconter au passé', [pastSimple]),

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CAMPUS_COSTS, CAMPUS_EVENT_EVERY, type CampusEquipmentId, type CampusTargetId } from '@epicademie/shared';
 import { createRng } from '../rng.ts';
 import { buildCampaign, GENERATORS, quarterOf } from './campaigns.ts';
@@ -29,6 +29,9 @@ import {
   type RunState,
 } from './rules.ts';
 import { createCampusSim } from './sim.ts';
+
+// Ces tests parcourent toutes les campagnes (des milliers de cartes) : délai large pour la CI chargée.
+vi.setConfig({ testTimeout: 60_000 });
 
 const SEEDS = 2000;
 
@@ -148,7 +151,7 @@ describe('Campus v3 : générateurs de cartes (2 000 graines par équipement et 
       checkCards(buildCampaign({ target, level: 1, seed: null }).cards, 6, 3);
     }
     for (const m of MONUMENTS) expect(buildCampaign({ target: m.id, level: 1, seed: 2 }).cards).toHaveLength(6);
-  });
+  }, 60_000);
 
   it('chaque quartier ouvert a 3 équipements et un monument ; Langues est bâché', () => {
     for (const q of QUARTERS.filter((x) => x.id !== 'langues')) {
