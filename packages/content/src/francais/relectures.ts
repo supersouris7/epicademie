@@ -441,4 +441,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f4-figures-style', version: 1, lot: 'fr-4e-07', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f4-accords-dictee', version: 1, lot: 'fr-4e-07', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f4-mots-meme-famille', version: 1, lot: 'fr-4e-07', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-locutions-glissements', version: 1, lot: 'fr-4e-07', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-degres-intensite', version: 1, lot: 'fr-4e-07', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-homophones-grammaticaux', version: 1, lot: 'fr-4e-07', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f4-participe-infinitif', version: 1, lot: 'fr-4e-07', date: '2026-12-06', verdict: 'ok' },
 ];
