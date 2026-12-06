@@ -2426,4 +2426,25 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Poser des questions sur quelque chose pour mieux le comprendre.',
     example: 'Questionner le monde qui nous entoure.',
   },
+  {
+    id: 'virgule',
+    word: 'virgule',
+    forms: ['virgules'],
+    definition: 'Signe ( , ) qui sépare des éléments d’une phrase : une liste, une précision ajoutée, une subordonnée.',
+    example: 'Quand il pleut, je lis.',
+  },
+  {
+    id: 'phrase-emphatique',
+    word: 'phrase emphatique',
+    forms: ['phrases emphatiques', 'emphatique', 'emphatiques', 'forme emphatique'],
+    definition: 'Phrase construite pour mettre un groupe en relief, en changeant l’ordre habituel des mots.',
+    example: 'C’est Léa qui chante.',
+  },
+  {
+    id: 'subordonnee-completive',
+    word: 'subordonnée complétive',
+    forms: ['subordonnées complétives', 'complétive', 'complétives', 'proposition complétive'],
+    definition: 'Subordonnée introduite par « que » qui complète un mot de la phrase : verbe, nom ou sujet.',
+    example: '« que tu as raison » dans « Je crois que tu as raison ».',
+  },
 ];
