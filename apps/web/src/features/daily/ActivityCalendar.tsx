@@ -29,8 +29,8 @@ const dayName = (day: string) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', timeZone: 'UTC' });
 
 /**
- * Calendrier des activités : le mois en cours (mois précédent / suivant). Jour passé : pastille verte (✓) si joué,
- * rouge (✗) sinon ; aujourd'hui entouré (vert s'il est joué), jours futurs et d'avant le profil neutres.
+ * Calendrier des activités : le mois en cours (mois précédent / suivant). Jour passé : pastille verte si joué,
+ * rouge sinon (couleur seule, client 06/12) ; aujourd'hui entouré d'un liseré intérieur (pas de bordure qui déforme) (vert s'il est joué), jours futurs et d'avant le profil neutres.
  */
 export function ActivityCalendar({
   profileId,
@@ -100,14 +100,9 @@ export function ActivityCalendar({
               aria-current={day === today ? 'date' : undefined}
               className={`relative flex aspect-square flex-col items-center justify-center rounded-lg text-base font-bold ${
                 { played: 'bg-success text-white', missed: 'bg-danger text-white', neutral: 'bg-surface-2' }[state]
-              } ${day === today ? 'border-gold border-4' : ''} ${day > today ? 'text-muted' : ''}`}
+              } ${day === today ? 'shadow-[inset_0_0_0_3px_var(--gold)]' : ''} ${day > today ? 'text-muted' : ''}`}
             >
               <span aria-hidden>{Number(day.slice(8))}</span>
-              {state !== 'neutral' && (
-                <span aria-hidden className="text-xs leading-none">
-                  {state === 'played' ? '✓' : '✗'}
-                </span>
-              )}
             </li>
           );
         })}

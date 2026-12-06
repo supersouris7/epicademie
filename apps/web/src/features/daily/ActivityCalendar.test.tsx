@@ -22,12 +22,12 @@ describe('onglet Missions : calendrier des activités', () => {
     const today = list.getByRole('listitem', { name: 'samedi 12 : joué (aujourd’hui)' });
     expect(today).toHaveAttribute('aria-current', 'date');
     expect(list.getByRole('listitem', { name: /^jeudi 3\b/ })).not.toHaveAttribute('aria-current');
-    // Jour passé non joué : pas joué (signe ✗) ; futur : neutre, sans mention ni signe.
+    // Jour passé non joué : pas joué (couleur seule, sans signe) ; futur : neutre, sans mention.
     const missed = list.getByRole('listitem', { name: 'jeudi 3 : pas joué' });
-    expect(missed).toHaveTextContent('✗');
+    expect(missed).not.toHaveTextContent(/[✓✗]/);
     expect(missed).toHaveClass('bg-danger');
     expect(list.getByRole('listitem', { name: 'mercredi 2 : joué' })).toHaveClass('bg-success');
-    expect(list.getByRole('listitem', { name: 'mercredi 2 : joué' })).toHaveTextContent('✓');
+    expect(list.getByRole('listitem', { name: 'mercredi 2 : joué' })).not.toHaveTextContent(/[✓✗]/);
     expect(today).toHaveClass('bg-success');
     const future = list.getByRole('listitem', { name: 'dimanche 13' });
     expect(future).not.toHaveClass('bg-danger');
