@@ -109,7 +109,7 @@ const NIVEAU2: readonly Modele[] = [
   lierG(
     'Associe chaque mot à sa description',
     [
-      ['Micro-organisme', 'être vivant minuscule'],
+      ['Micro-organisme', 'être minuscule, invisible à l’œil nu'],
       ['Pathogène', 'capable de provoquer une maladie'],
       ['Microbiote', 'ensemble des micro-organismes d’un milieu'],
     ],
@@ -119,7 +119,7 @@ const NIVEAU2: readonly Modele[] = [
   ),
   qcmG(
     'Choisis la phrase vraie sur les micro-organismes du corps.',
-    'Beaucoup n’ont aucun effet sur la santé, comme ceux de l’intestin',
+    'Beaucoup ne rendent pas malade, comme ceux de l’intestin',
     [
       ['Tous sont pathogènes', 'Des bactéries non pathogènes existent chez l’homme sain.'],
       ['Ils disparaissent à la naissance', 'On en trouve toute la vie sur la peau, dans la bouche et dans l’intestin.'],
@@ -170,7 +170,7 @@ const NIVEAU2: readonly Modele[] = [
 const NIVEAU3: readonly Modele[] = [
   saisieG(
     'Écris le mot : ensemble des micro-organismes qui vivent dans un milieu, comme l’intestin.',
-    mot('microbiote'),
+    [...mot('microbiote'), 'flore', 'la flore', 'flore intestinale', 'la flore intestinale'],
     [
       ['microbe', 'Un microbe est un seul micro-organisme ; l’ensemble s’appelle autrement.'],
       ['virus', 'Un virus est un micro-organisme ; l’ensemble de ceux d’un milieu s’appelle autrement.'],
@@ -266,6 +266,9 @@ const NIVEAU4: readonly Modele[] = [
       'le microbiote cutané',
       'flore cutanée',
       'la flore cutanée',
+      'le microbiote de la peau',
+      'flore de la peau',
+      'la flore de la peau',
     ],
     [
       ['pathogènes', 'Ces micro-organismes ne rendent pas forcément malade.'],
@@ -287,9 +290,9 @@ const NIVEAU4: readonly Modele[] = [
     'Range ces étapes d’une transmission des germes à l’hôpital.',
     [
       'Un soignant touche un patient porteur de germes',
-      'Les germes restent sur ses mains',
-      'Il ne nettoie pas ses mains',
-      'Il touche un deuxième patient',
+      'Les germes passent sur les mains du soignant',
+      'Le soignant va voir un deuxième patient sans se nettoyer les mains',
+      'Il touche le deuxième patient',
       'Les germes passent au deuxième patient',
     ],
     'Commence par le contact avec le premier patient.',
@@ -426,8 +429,8 @@ const piegeAntiseptique: Modele = (rng) => {
           'Un vaccin se fait avant la maladie, il ne nettoie pas une plaie.',
         ],
         [
-          'Un anticorps fabriqué par l’infirmière',
-          'Les anticorps sont fabriqués par l’organisme, pas par l’infirmière.',
+          'Un antibiotique, médicament qu’on avale pour soigner une infection',
+          'Un antibiotique agit dans le corps contre une infection : il ne sert pas à nettoyer une plaie.',
         ],
         [
           'Un virus, qui infecte les cellules',
@@ -444,8 +447,8 @@ const piegeAntiseptique: Modele = (rng) => {
           'Un vaccin se fait avant la maladie, il ne nettoie pas une plaie.',
         ],
         [
-          'Un anticorps fabriqué par le cuisinier',
-          'Les anticorps sont fabriqués par l’organisme, pas utilisés comme produit de nettoyage.',
+          'Un antibiotique, médicament qu’on avale pour soigner une infection',
+          'Un antibiotique agit dans le corps contre une infection : il ne sert pas à nettoyer une plaie.',
         ],
         [
           'Un virus, qui infecte les cellules',
@@ -481,7 +484,7 @@ export const microOrganismes: Skill = {
     },
     {
       type: 'usage',
-      text: 'Se nettoyer les mains est une mesure essentielle pour arrêter le passage des germes.',
+      text: 'L’hygiène des mains est une mesure essentielle de prévention.',
       source: NOSOCOMIALES,
       citation: 'L’hygiène des mains par friction hydro-alcoolique est donc une mesure essentielle de prévention',
     },

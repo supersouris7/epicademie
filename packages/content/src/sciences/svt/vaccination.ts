@@ -128,7 +128,7 @@ const NIVEAU2: readonly Modele[] = [
     [
       [
         'Le vaccin passe d’une personne à l’autre par contact',
-        'Un vaccin ne se transmet pas par contact : il est injecté.',
+        'Chaque personne reçoit son propre vaccin : il ne passe pas d’une personne à l’autre.',
       ],
       ['Les personnes non vaccinées fabriquent les anticorps des autres', 'Chacun fabrique ses propres anticorps.'],
       [
@@ -186,12 +186,27 @@ const CELLULES_MEMOIRE = [
   'cellules immunitaires memoire',
   'lymphocytes mémoire',
   'lymphocytes memoire',
+  'lymphocytes mémoires',
+  'les lymphocytes mémoire',
+  'lymphocytes B mémoire',
+  'lymphocytes B mémoires',
+  'cellules à mémoire',
+  'les cellules immunitaires mémoire',
 ];
 
 const NIVEAU3: readonly Modele[] = [
   saisieG(
     'Écris le nom de l’injection supplémentaire qui stimule à nouveau la réponse immunitaire.',
-    [...mot('rappel', 'rappels'), 'rappel vaccinal', 'un rappel vaccinal', 'le rappel vaccinal'],
+    [
+      ...mot('rappel', 'rappels'),
+      'rappel vaccinal',
+      'un rappel vaccinal',
+      'le rappel vaccinal',
+      'dose de rappel',
+      'une dose de rappel',
+      'injection de rappel',
+      'une injection de rappel',
+    ],
     [
       ['antibiotique', 'Un antibiotique est un médicament contre les bactéries, pas une injection de vaccin.'],
       ['antiseptique', 'Un antiseptique se met sur une plaie, il ne s’injecte pas pour stimuler les défenses.'],
@@ -223,13 +238,21 @@ const NIVEAU3: readonly Modele[] = [
     'Complète la phrase sur les types de vaccin.',
     ['Un vaccin ', ' contient des microbes entiers tués par la chaleur ou par un produit chimique.'],
     [['inactivé', 'inactive', 'inactivés', 'inactivée']],
-    'Pense au mot qui veut dire « tué » pour un vaccin.',
+    'Ce mot dit que le microbe n’est plus actif.',
     'Retiens qu’un vaccin inactivé contient des microbes tués.',
     'Lis la phrase en entier avant de répondre.',
   ),
   saisieG(
     'Écris le nom du document qui fixe les vaccinations à faire selon l’âge.',
-    ['calendrier vaccinal', 'le calendrier vaccinal', 'un calendrier vaccinal', 'calendrier', 'le calendrier'],
+    [
+      'calendrier vaccinal',
+      'le calendrier vaccinal',
+      'un calendrier vaccinal',
+      'calendrier',
+      'le calendrier',
+      'calendrier des vaccinations',
+      'le calendrier des vaccinations',
+    ],
     [
       ['carnet de santé', 'Le carnet de santé note les vaccins faits ; le calendrier fixe ceux à faire.'],
       ['ordonnance', 'Une ordonnance prescrit un médicament, elle ne fixe pas les vaccinations selon l’âge.'],
@@ -269,7 +292,7 @@ const NIVEAU4: readonly Modele[] = [
   trousG(
     'Complète la phrase sur un type de vaccin.',
     ['Un vaccin vivant ', ' contient des agents pathogènes vivants, mais dont la virulence est réduite.'],
-    [['atténué', 'attenue', 'atténués', 'atténuée']],
+    [['atténué', 'attenue', 'atténués', 'atténuée', 'affaibli', 'affaiblis', 'affaiblie']],
     'Pense au mot qui veut dire « affaibli ».',
     'Retiens qu’un vaccin vivant atténué contient des agents vivants affaiblis.',
     'Lis la phrase en entier avant de répondre.',

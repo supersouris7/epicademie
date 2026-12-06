@@ -20,6 +20,13 @@ const MEMOIRE = [
   'cellules immunitaires memoire',
   'lymphocytes mémoire',
   'lymphocytes memoire',
+  'lymphocytes mémoires',
+  'les lymphocytes mémoire',
+  'lymphocytes B mémoire',
+  'lymphocytes B mémoires',
+  'cellules à mémoire',
+  'les cellules immunitaires mémoire',
+  'cellules mémoire immunitaire',
 ];
 
 const NIVEAU1: readonly Modele[] = [
@@ -58,7 +65,7 @@ const NIVEAU1: readonly Modele[] = [
       ['Une cellule de la peau', 'Une cellule de la peau fait partie du corps ; un antigène est étranger.'],
       ['Une substance qui détruit les anticorps', 'Au contraire, un antigène provoque la fabrication d’anticorps.'],
     ],
-    'Le mot « antigène » contient « anti-corps » : pense à ce qui les provoque.',
+    'Dans « antigène », « gène » vient de « engendrer » : pense à ce qui fait naître les anticorps.',
     'Retiens qu’un antigène provoque la formation d’anticorps spécifiques.',
     'Pense à ce qui déclenche la fabrication d’anticorps.',
   ),
@@ -284,7 +291,7 @@ const NIVEAU4: readonly Modele[] = [
       ['adaptative', 'adaptive'],
       ['spécifique', 'specifique'],
     ],
-    'Pense à la seconde réponse : plus lente mais plus précise.',
+    'Pense à la seconde réponse : plus lente, mais elle vise un seul agent.',
     'Retiens que la réponse adaptative est lente mais spécifique.',
     'Lis la phrase en entier avant de répondre.',
   ),

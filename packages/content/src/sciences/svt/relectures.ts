@@ -45,4 +45,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'v3-selection-naturelle', version: 1, lot: 'sv-3e-02', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'v3-parentes', version: 1, lot: 'sv-3e-02', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'v3-histoire-vivant', version: 1, lot: 'sv-3e-02', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'v3-micro-organismes', version: 1, lot: 'sv-3e-03', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'v3-defenses', version: 1, lot: 'sv-3e-03', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'v3-vaccination', version: 1, lot: 'sv-3e-03', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'v3-antibiotiques', version: 1, lot: 'sv-3e-03', date: '2026-12-06', verdict: 'ok' },
 ];

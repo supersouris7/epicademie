@@ -240,7 +240,7 @@ const NIVEAU4: readonly Modele[] = [
   ),
   saisieG(
     'Un antibiotique ne sert à rien contre une angine due à un virus. Écris l’adjectif qui décrit cette infection.',
-    ['virale', 'infection virale', 'une infection virale', 'la virale'],
+    ['virale', 'infection virale', 'une infection virale', 'angine virale', 'une angine virale'],
     [
       ['bactérienne', 'Une infection bactérienne est due à une bactérie : un antibiotique peut y agir.'],
       ['fongique', 'Une infection fongique est due à un champignon, pas à un virus.'],
@@ -274,7 +274,7 @@ const NIVEAU4: readonly Modele[] = [
       'Des bactéries sont exposées à un antibiotique',
       'Les bactéries sensibles sont détruites',
       'Les bactéries résistantes survivent et se reproduisent',
-      'Elles transmettent leur résistance à d’autres bactéries',
+      'Leurs descendantes sont résistantes elles aussi',
       'L’antibiotique devient moins efficace',
     ],
     'Commence par l’exposition à l’antibiotique.',
@@ -457,7 +457,7 @@ export const antibiotiques: Skill = {
         'les antibiotiques sont des molécules naturellement synthétisées par des microorganismes pour lutter contre des bactéries concurrentes présentes dans leur environnement',
     },
     {
-      type: 'histoire',
+      type: 'usage',
       text: 'Au 20e siècle, les antibiotiques ont fait reculer la mortalité des maladies infectieuses.',
       source: RESISTANCE,
       citation:
