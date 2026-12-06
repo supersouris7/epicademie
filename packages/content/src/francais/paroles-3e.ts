@@ -46,8 +46,8 @@ const PREUVES: Readonly<Record<Forme, string>> = {
 
 const EFFETS_LIGNE: readonly string[] = [
   'elle garde le ton du personnage tout en restant dans le récit',
-  'elle ouvre un dialogue entre deux personnages',
-  'elle décrit le décor sans aucun personnage',
+  'elle rapporte les paroles mot pour mot, comme dans un dialogue',
+  'elle résume les paroles en les rattachant à un verbe de parole',
 ];
 
 const verbeAvant = (phrase: string) => /(\S+) (?:que|qu’|si)\b/.exec(phrase)?.[1] ?? '';
@@ -268,15 +268,15 @@ function alternanceDraft(rng: Rng, level: Level): QuestionDraft {
         [
           aChoisir(`Forme de la ligne ${a.k} :`, noms, NOM_FORME[a.forme as Forme]),
           aChoisir(`Forme de la ligne ${b.k} :`, noms, NOM_FORME[b.forme as Forme]),
-          aChoisir('Le discours direct sert surtout à :', effets, EFFETS_DIRECT.bonne),
+          aChoisir('Flaubert conseille de réserver le discours direct pour :', effets, EFFETS_DIRECT.bonne),
         ],
         {
           prompt: 'Lis le passage. Pour chaque trou, choisis la bonne réponse.',
           figure,
-          hint: 'Pour les formes, cherche des guillemets, puis un verbe suivi de « que » ou de « si ». Pour l’effet, pense à ce que le discours direct apporte au récit.',
+          hint: 'Pour les formes, cherche des guillemets, puis un verbe suivi de « que » ou de « si ». Pour le conseil de Flaubert, pense aux scènes principales du récit.',
           etapes: [
             'Regarde les deux lignes demandées : guillemets, verbe de parole suivi de « que » ou de « si », ou ni l’un ni l’autre.',
-            'Pour le dernier trou, souviens-toi que le discours direct met la parole du personnage en scène.',
+            'Pour le dernier trou, souviens-toi : Flaubert réserve le discours direct aux scènes principales.',
           ],
         },
       );
@@ -407,7 +407,7 @@ export const F3_PAROLES: readonly Skill[] = [
     memo: [
       'Le **discours indirect libre** rapporte des paroles ou des pensées sans guillemets, sans verbe de parole et sans « que ».',
       'Il garde les formes du discours indirect (troisième personne, temps du récit) et le ton du personnage.',
-      'Exemple : « Quelle fatigue, elle dormirait vite ! »',
+      'Exemple : Quelle fatigue, elle dormirait vite !',
     ],
     faits: faitsParoles3e('p3-dil-programme', 'p3-dil', 'f4-direct', 'f4-indirect'),
     sens: SENS_PAROLES_3E.libre,
@@ -418,7 +418,7 @@ export const F3_PAROLES: readonly Skill[] = [
     title: 'L’alternance des paroles rapportées',
     memo: [
       'Dans un récit, l’écrivain fait souvent l’**alternance** du discours direct, du discours indirect et du discours indirect libre.',
-      'Chaque forme a son effet : le direct met en scène les moments importants, l’indirect libre apporte rapidité et légèreté.',
+      'Chaque forme a son effet : Flaubert conseillait de réserver le direct aux scènes principales, et l’indirect libre apporte rapidité et légèreté.',
       'Pour les reconnaître, cherche guillemets, verbe de parole et « que ».',
     ],
     faits: faitsParoles3e('p3-alternance-programme', 'f4-flaubert', 'p3-dil-rapidite', 'f4-direct', 'f4-indirect'),

@@ -62,8 +62,8 @@ export const SENS_PAROLES_3E = {
   ],
   registres: [
     sens(
-      'usage',
-      'Un écrivain peut employer tous les registres de langue pour produire un effet sur son lecteur.',
+      'savais-tu',
+      'Dans un roman, l’écrivain peut employer tous les registres de langue pour produire un effet sur le lecteur.',
       'p3-registres-programme',
     ),
   ],
@@ -354,10 +354,10 @@ export const SCENES: readonly Scene[] = [
 ];
 
 export const EFFETS_DIRECT: Readonly<Record<'bonne' | 'resume' | 'pensees' | 'decor', string>> = {
-  bonne: 'mettre en scène un moment important',
-  resume: 'résumer les paroles en une phrase',
-  pensees: 'rapporter des pensées sans guillemets',
-  decor: 'décrire le décor de l’histoire',
+  bonne: 'les scènes principales du récit',
+  resume: 'le résumé des paroles en une phrase',
+  pensees: 'les pensées sans guillemets',
+  decor: 'la description du décor de l’histoire',
 };
 
 export const POURQUOI_LIGNE: Readonly<Record<Forme | 'narration', string>> = {
