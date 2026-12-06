@@ -185,6 +185,8 @@ const niveau2Recepteur = (rng: Rng): QuestionDraft => {
 interface Jeu {
   readonly prompt: string;
   readonly pairs: readonly (readonly [string, string])[];
+  readonly hint: string;
+  readonly steps: readonly string[];
 }
 
 const JEUX: readonly Jeu[] = [
@@ -195,13 +197,25 @@ const JEUX: readonly Jeu[] = [
       ['Le récepteur', 'reçoit le signal'],
       ['Le signal', 'transporte l’information'],
     ],
+    hint: 'Cherche qui envoie, qui reçoit et ce qui voyage.',
+    steps: [
+      'Lis chaque description et repère le verbe : produire, recevoir, transporter.',
+      'Rappelle-toi : un signal transporte une information de l’émetteur au récepteur.',
+      'Associe chaque mot à sa description.',
+    ],
   },
   {
-    prompt: 'Associe chaque type d’information à son exemple.',
+    prompt: 'Associe chaque terme à son exemple.',
     pairs: [
       ['Une information binaire', 'un voyant allumé ou éteint'],
       ['Une information analogique', 'une aiguille qui se déplace'],
       ['Un signal sonore', 'une sonnerie'],
+    ],
+    hint: 'Binaire : deux valeurs seulement. Analogique : beaucoup de valeurs.',
+    steps: [
+      'Lis chaque exemple et demande-toi combien de valeurs il peut prendre.',
+      'Rappelle-toi : allumé ou éteint = deux valeurs ; une aiguille = beaucoup de valeurs.',
+      'Associe chaque terme à son exemple ; le signal qui s’entend est sonore.',
     ],
   },
 ];
@@ -211,12 +225,8 @@ const niveau2Association = (rng: Rng): QuestionDraft => {
   return {
     prompt: jeu.prompt,
     answer: association(rng, jeu.pairs),
-    hint: 'Cherche qui envoie, qui reçoit et ce qui voyage.',
-    steps: [
-      'Lis chaque description et repère le verbe : produire, recevoir, transporter.',
-      'Rappelle-toi : un signal transporte une information de l’émetteur au récepteur.',
-      'Associe chaque mot à sa description.',
-    ],
+    hint: jeu.hint,
+    steps: [...jeu.steps],
     targetSeconds: 50,
   };
 };

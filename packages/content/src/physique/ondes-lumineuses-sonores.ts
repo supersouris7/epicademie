@@ -79,7 +79,7 @@ const DECOUVRIR: readonly Qcm[] = [
     ],
     repere: 'l’année-lumière est la distance parcourue par la lumière dans le vide en une année.',
     demarche: 'Cherche la grandeur qu’on exprime en kilomètres ou en mètres.',
-    hint: 'Elle sert à dire à quelle distance sont les étoiles.',
+    hint: 'Pense à ce que la lumière fait pendant une année : elle voyage.',
   },
 ];
 

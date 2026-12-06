@@ -46,7 +46,10 @@ const DECOUVRIR: readonly Qcm[] = [
     question: 'Choisis la phrase juste sur les lasers.',
     bon: 'Un laser pointé vers un avion peut mettre le transport aérien en danger.',
     faux: [
-      ['Un laser est toujours sans danger.', 'Le programme demande de connaître les risques d’emploi des lasers.'],
+      [
+        'Un laser est toujours sans danger.',
+        'Un laser peut être dangereux : pointé vers un avion, il met le vol en danger.',
+      ],
       ['Seul le son présente des risques.', 'Les sources lumineuses comme le laser présentent aussi des risques.'],
     ],
     repere: 'l’utilisation malveillante d’un laser est un danger pour le transport aérien.',
@@ -126,6 +129,8 @@ const niveau2Seuil = (rng: Rng): QuestionDraft => {
 interface Jeu {
   readonly prompt: string;
   readonly pairs: readonly (readonly [string, string])[];
+  readonly hint: string;
+  readonly steps: readonly string[];
 }
 
 const JEUX: readonly Jeu[] = [
@@ -136,6 +141,12 @@ const JEUX: readonly Jeu[] = [
       ['Fréquence d’un son', 'le hertz (Hz)'],
       ['Seuil de risque pour l’oreille', '85 dB'],
     ],
+    hint: 'Cherche l’unité de chaque grandeur du son : intensité ou fréquence.',
+    steps: [
+      'Lis chaque grandeur du son.',
+      'Rappelle-toi : le décibel mesure l’intensité et le hertz la fréquence.',
+      'Associe chaque grandeur à son unité ou à sa valeur.',
+    ],
   },
   {
     prompt: 'Associe chaque situation à ce qu’elle entraîne.',
@@ -143,6 +154,12 @@ const JEUX: readonly Jeu[] = [
       ['Un son de 100 dB', 'dépasse le seuil de risque'],
       ['Un son de 60 dB', 'est sous le seuil de risque'],
       ['Un laser pointé vers un avion', 'est un danger pour le transport aérien'],
+    ],
+    hint: 'Compare chaque niveau sonore au seuil de 85 dB, puis pense au laser.',
+    steps: [
+      'Compare 100 dB et 60 dB au seuil de 85 dB : plus grand ou plus petit ?',
+      'Rappelle-toi : un laser pointé vers un avion met le vol en danger.',
+      'Associe chaque situation à ce qu’elle entraîne.',
     ],
   },
 ];
@@ -152,12 +169,8 @@ const niveau2Association = (rng: Rng): QuestionDraft => {
   return {
     prompt: jeu.prompt,
     answer: association(rng, jeu.pairs),
-    hint: 'Cherche l’unité de chaque grandeur du son : intensité, fréquence ou vitesse.',
-    steps: [
-      'Lis chaque grandeur du son.',
-      'Rappelle-toi : le décibel mesure l’intensité et le hertz la fréquence.',
-      'Associe chaque grandeur à son unité ou à sa valeur.',
-    ],
+    hint: jeu.hint,
+    steps: [...jeu.steps],
     targetSeconds: 50,
   };
 };

@@ -126,6 +126,8 @@ const niveau2Frequence = (rng: Rng): QuestionDraft => {
 interface Jeu {
   readonly prompt: string;
   readonly pairs: readonly (readonly [string, string])[];
+  readonly hint: string;
+  readonly steps: readonly string[];
 }
 
 const JEUX: readonly Jeu[] = [
@@ -136,6 +138,12 @@ const JEUX: readonly Jeu[] = [
       ['L’échographie', 'explore un organe'],
       ['L’écho', 'est un son renvoyé par un obstacle'],
     ],
+    hint: 'Cherche le rôle de chaque mot : détecter, explorer ou renvoyer.',
+    steps: [
+      'Lis chaque description et repère le mot-clé.',
+      'Rappelle-toi : le sonar et l’échographie utilisent des ultrasons et leur écho.',
+      'Associe chaque mot à sa description.',
+    ],
   },
   {
     prompt: 'Associe chaque terme à sa description.',
@@ -143,6 +151,12 @@ const JEUX: readonly Jeu[] = [
       ['Un ultrason', 'a une fréquence au-dessus de 20 000 Hz'],
       ['Un infrason', 'a une fréquence en dessous de 20 Hz'],
       ['Un son audible', 'est capté par l’oreille humaine'],
+    ],
+    hint: 'Compare chaque description aux repères : environ 20 Hz et 20 000 Hz.',
+    steps: [
+      'Lis chaque description et repère le nombre de hertz.',
+      'Rappelle-toi : l’oreille humaine capte environ de 20 Hz à 20 000 Hz.',
+      'Associe chaque terme à sa description.',
     ],
   },
 ];
@@ -152,12 +166,8 @@ const niveau2Association = (rng: Rng): QuestionDraft => {
   return {
     prompt: jeu.prompt,
     answer: association(rng, jeu.pairs),
-    hint: 'Cherche le rôle de chaque mot : détecter, explorer, renvoyer ou définir.',
-    steps: [
-      'Lis chaque description et repère le mot-clé.',
-      'Rappelle-toi : le sonar et l’échographie utilisent des ultrasons et leur écho.',
-      'Associe chaque mot à sa description.',
-    ],
+    hint: jeu.hint,
+    steps: [...jeu.steps],
     targetSeconds: 50,
   };
 };
