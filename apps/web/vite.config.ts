@@ -1,6 +1,9 @@
 /// <reference types="vitest/config" />
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, type Plugin } from 'vite';
+import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
+import { defineConfig, type Plugin, type ResolvedConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -25,8 +28,50 @@ const adminPage: Plugin = {
   },
 };
 
+/**
+ * Versions compressées (`.br` et `.gz`) des fichiers texte du build : le serveur les envoie telles quelles
+ * (`preCompressed`), sans compresser à chaque requête ni dépendre d'un proxy (le contenu pèse plusieurs Mo).
+ */
+const TEXT_FILE = /\.(js|css|html|svg|json)$/;
+const precompress = (): Plugin => {
+  let config: ResolvedConfig;
+  const walk = (dir: string): string[] =>
+    readdirSync(dir).flatMap((name) => {
+      const path = join(dir, name);
+      return statSync(path).isDirectory() ? walk(path) : [path];
+    });
+  return {
+    name: 'precompress',
+    apply: 'build',
+    configResolved: (resolved) => void (config = resolved),
+    closeBundle() {
+      for (const file of walk(join(config.root, config.build.outDir)).filter((f) => TEXT_FILE.test(f))) {
+        const body = readFileSync(file);
+        if (body.length < 1024) continue;
+        writeFileSync(`${file}.gz`, gzipSync(body, { level: 9 }));
+        writeFileSync(
+          `${file}.br`,
+          brotliCompressSync(body, {
+            params: { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_SIZE_HINT]: body.length },
+          }),
+        );
+      }
+    },
+  };
+};
+
+/**
+ * Contenu pédagogique : le web prend la version à la demande (une matière par morceau de code, ADR 0062).
+ * Les tests gardent le catalogue complet et synchrone.
+ */
+const lazyContent = {
+  find: /^@epicademie\/content$/,
+  replacement: fileURLToPath(new URL('../../packages/content/src/index.web.ts', import.meta.url)),
+};
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), adminPage],
+  plugins: [react(), tailwindcss(), adminPage, precompress()],
+  resolve: { alias: process.env.VITEST ? [] : [lazyContent] },
   build: { rolldownOptions: { input: { index: page('./index.html'), admin: page('./admin.html') } } },
   define: { __ASSET_VERSION__: JSON.stringify(assetVersion) },
   server: {

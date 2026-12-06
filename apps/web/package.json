@@ -11,6 +11,7 @@
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview --host",
+    "budget": "node scripts/budget.mjs",
     "typecheck": "tsc -p .",
     "mascot:export": "tsx scripts/export-mascot.tsx",
     "assets:svg": "tsx scripts/assets/build.ts",

@@ -32,7 +32,13 @@ export function Equipment({
     >
       {background && (
         <>
-          <img src={background} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover" />
+          <img
+            decoding="async"
+            src={background}
+            alt=""
+            aria-hidden
+            className="absolute inset-0 -z-10 h-full w-full object-cover"
+          />
           {/* Voile sombre : l'encadré se détache des tuiles de chapitres. */}
           <div aria-hidden className="absolute inset-0 -z-10 bg-[#120a2e]/70" />
         </>

@@ -35,6 +35,7 @@ import { lockLabel, lockMessage, trainingPath } from './lockText.ts';
 import { GameRecap } from '../training/index.ts';
 import { EndFact, EndScreen } from '../../shared/ui/game/EndScreen.tsx';
 import type { CelebrationEffect } from '../../shared/ui/Celebration.tsx';
+import { useContent } from '../../shared/lib/content.ts';
 
 const TITLES: Record<DefiId, string> = { chrono: 'Contre-la-montre', survie: 'Survie' };
 const countPoints = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`;
@@ -107,6 +108,7 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
   const subject: SubjectId = (SUBJECT_IDS as readonly string[]).includes(params.subject ?? '')
     ? (params.subject as SubjectId)
     : 'maths';
+  useContent(subject);
   const [toast, showToast] = useToast(2500);
   const d = useDefi(profile, kind, subject, showToast);
   const countdown = useStartCountdown(d);

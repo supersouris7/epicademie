@@ -15,7 +15,7 @@ export function ModeBanner({
 }) {
   return (
     <div className="cartoon relative overflow-hidden">
-      <img src={src} alt="" aria-hidden className="block aspect-[3/1] w-full object-cover" />
+      <img decoding="async" src={src} alt="" aria-hidden className="block aspect-[3/1] w-full object-cover" />
       {onBack && (
         <div className="absolute top-2 left-2 z-10 sm:top-3 sm:left-3">
           <GameButton variant="accent" iconOnly icon="icons-navigation-back" onClick={onBack} aria-label="Retour" />

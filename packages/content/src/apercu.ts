@@ -1,4 +1,4 @@
-import { generate, getSkill, chapterOfAnySkill, getChapter } from './catalog.ts';
+import { generate, getSkill, chapterOfAnySkill, getChapter } from './catalog-core.ts';
 import { zoneName } from './cartes.ts';
 import { getSource } from './sources.ts';
 import { skillLevels, skillVersion, type AnswerSpec, type Level, type Question, type Trap } from './types.ts';
