@@ -2476,4 +2476,25 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Grave et majestueux, comme dans une grande cérémonie.',
     example: 'Le roi parla d’une voix solennelle.',
   },
+  {
+    id: 'mode',
+    word: 'mode',
+    forms: ['modes'],
+    definition: 'La manière dont le verbe présente l’action : indicatif, conditionnel, subjonctif ou impératif.',
+    example: 'Dans « Il faut que tu danses », le verbe est au subjonctif.',
+  },
+  {
+    id: 'subjonctif-present',
+    word: 'subjonctif présent',
+    forms: ['présent du subjonctif'],
+    definition: 'Temps du subjonctif qui suit souvent « que » et exprime un souhait, un ordre ou un doute.',
+    example: 'Il faut que tu danses.',
+  },
+  {
+    id: 'subjonctif-passe',
+    word: 'subjonctif passé',
+    forms: ['passé du subjonctif'],
+    definition: 'Temps composé du subjonctif : l’auxiliaire au subjonctif présent et le participe passé.',
+    example: 'Il est possible que tu aies dansé.',
+  },
 ];

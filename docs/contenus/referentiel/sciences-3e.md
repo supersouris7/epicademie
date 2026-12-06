@@ -18,8 +18,8 @@
 | `pc-3e-04` | Signaux pour communiquer   | ondes lumineuses et sonores ; ultrasons ; transmettre une information ; sécurité                      | couverte, en relecture |
 | `sv-3e-01` | Génétique                  | cellules et chromosomes ; ADN et gènes ; allèles ; caryotype                                          | couverte, en relecture |
 | `sv-3e-02` | Évolution                  | biodiversité ; sélection naturelle ; parentés ; histoire du vivant                                    | couverte, en relecture |
-| `sv-3e-03` | Immunité                   | micro-organismes ; défenses de l'organisme ; vaccination ; antibiotiques                              | absente                |
-| `sv-3e-04` | Climat et action humaine   | changement climatique ; énergies ; ressources ; solutions                                             | absente                |
+| `sv-3e-03` | Immunité                   | micro-organismes ; défenses de l'organisme ; vaccination ; antibiotiques                              | couverte, en relecture |
+| `sv-3e-04` | Climat et action humaine   | changement climatique ; énergies ; ressources ; solutions                                             | couverte, en relecture |
 | `te-3e-01` | Innovation et cycle de vie | inventions et innovations ; évolution des objets ; cycle de vie ; impact environnemental              | absente                |
 | `te-3e-02` | Programmation              | variables ; conditions ; boucles ; événements et messages                                             | couverte, en relecture |
 | `te-3e-03` | Réseaux et cybersécurité   | données et stockage ; Internet ; cybersécurité ; usages responsables                                  | couverte, en relecture |

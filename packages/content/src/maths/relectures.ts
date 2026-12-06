@@ -84,4 +84,12 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'mcm1-symetrie', version: 2, lot: 'ma-cm1-n05', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'mcm1-solides', version: 2, lot: 'ma-cm1-n05', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'mcm1-deplacements', version: 2, lot: 'ma-cm1-n05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-angles', version: 2, lot: 'ma-cm1-n06', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-lire-donnees', version: 2, lot: 'ma-cm1-n06', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-probleme-donnees', version: 2, lot: 'ma-cm1-n06', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-issues', version: 2, lot: 'ma-cm1-n06', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-chances', version: 2, lot: 'ma-cm1-n06', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-comparer-chances', version: 2, lot: 'ma-cm1-n06', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-propor-identifier', version: 2, lot: 'ma-cm1-n06', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'mcm1-propor-fois-plus', version: 2, lot: 'ma-cm1-n06', date: '2026-12-06', verdict: 'ok' },
 ];
