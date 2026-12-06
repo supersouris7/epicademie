@@ -45,7 +45,7 @@ describe('Mes progrès : le chemin parcouru', () => {
     expect(document.body).not.toHaveTextContent(/classement|meilleurs? joueurs?|rang parmi/i);
   });
 
-  it('ce que tu sais maintenant faire : notions en or ou diamant avec leur sens, le diamant mis en avant', async () => {
+  it('ce que tu sais maintenant faire : notions en or ou diamant, sans sens, le diamant mis en avant', async () => {
     const { user } = renderApp('/progres', {
       skills: [
         state('m6-rang', 5),
@@ -59,7 +59,7 @@ describe('Mes progrès : le chemin parcouru', () => {
     expect(first).toHaveLength(5);
     expect(first[0]).toHaveTextContent('Arrondir un décimal');
     expect(first[0]).toHaveTextContent(/Maîtrisée seul/);
-    expect(first[0]).toHaveTextContent(/À quoi ça sert/);
+    expect(first[0]).not.toHaveTextContent(/À quoi ça sert/);
     expect(within(list).queryByText('Encadrer, intercaler, droite graduée')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Tout voir (6)' }));
     expect(within(list).getAllByRole('listitem')).toHaveLength(6);
@@ -80,11 +80,10 @@ describe('Mes progrès : le chemin parcouru', () => {
 });
 
 describe('ouverture d’un chapitre', () => {
-  it('« Pourquoi apprendre ça ? » : deux phrases de sens, sans clic', async () => {
+  it('plus de « Pourquoi apprendre ça ? » (retiré, client 06/12)', async () => {
     renderApp('/jouer/entrainement/maths/m6-numeration');
-    const why = await screen.findByRole('region', { name: 'Pourquoi apprendre ça ?' });
-    expect(within(why).getByText(/Avec un boulier ou un abaque/)).toBeInTheDocument();
-    expect(within(why).getByText('Un peu d’histoire')).toBeInTheDocument();
+    expect(await screen.findByRole('list', { name: 'Chemin des notions' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Pourquoi apprendre ça ?' })).not.toBeInTheDocument();
   });
 
   it('rien pour un chapitre sans sens', async () => {

@@ -143,8 +143,8 @@ describe('partie d’entraînement', () => {
   });
 });
 
-describe('fin de séance : sens', () => {
-  it('après une réussite : une phrase de sens', { timeout: 90_000 }, async () => {
+describe('fin de séance : sans « à quoi ça sert »', () => {
+  it('après une réussite : pas de phrase de sens (retirée, client 06/12)', { timeout: 90_000 }, async () => {
     const summary = (correct: number) => ({
       regular: { answered: 5, correct },
       variants: { answered: 0, correct: 0 },
@@ -186,9 +186,11 @@ describe('fin de séance : sens', () => {
       if (await screen.findByText(/Essaie encore !/).catch(() => null)) await answer(user, '-1');
       await waitFor(() => expect(screen.queryByRole('button', { name: ANSWER_KEY })).not.toBeInTheDocument());
     }
-    // Notion réussie : le récap s'ouvre à la demande, avec une seule phrase de sens.
+    // Notion réussie : le récap s'ouvre à la demande, sans phrase de sens.
     await user.click(await screen.findByRole('button', { name: 'Voir mon récap' }));
-    expect(await screen.findByText(/Avec un boulier ou un abaque/)).toBeInTheDocument();
-    expect(screen.getAllByText(/^(À quoi ça sert|Le sais-tu \?|Qui s’en sert|Un peu d’histoire)$/)).toHaveLength(1);
+    expect(screen.queryByText(/Avec un boulier ou un abaque/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/^(À quoi ça sert|Le sais-tu \?|Qui s’en sert|Un peu d’histoire)$/),
+    ).not.toBeInTheDocument();
   });
 });
