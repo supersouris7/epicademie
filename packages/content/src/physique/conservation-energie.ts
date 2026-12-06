@@ -108,7 +108,7 @@ const niveau2Association = (rng: Rng): QuestionDraft => {
     steps: [
       'Lis le dispositif et demande-toi quelle énergie il reçoit.',
       'Repère ensuite quelle énergie il fournit : mouvement, lumière, chaleur ou électricité.',
-      'Associe chaque dispositif à la flèche qui va de l’énergie reçue à l’énergie fournie.',
+      `Associe chaque dispositif à sa conversion : ${t.paires.map(([a, b]) => `${a} → **${b}**`).join(' ; ')}.`,
     ],
     targetSeconds: 60,
   };
