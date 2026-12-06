@@ -96,17 +96,17 @@ describe('technologie 3e : « Innovation et cycle de vie »', () => {
       const rang = q.answer.correct.map((i) => q.answer.kind === 'order' && q.answer.items[i]);
       expect(String(rang[0])).toMatch(/^Des chercheurs découvrent/);
       expect(String(rang[1])).toMatch(/inventent/);
-      expect(String(rang[2])).toMatch(/renouvelle/);
+      expect(String(rang[2])).toMatch(/améliore/);
       expect(String(rang[3])).toMatch(/^Dans la société/);
     }
   });
 
-  it('document du niveau 5 (inventions) : la ligne choisie est le renouvellement', () => {
+  it('document du niveau 5 (inventions) : la ligne choisie est l’amélioration', () => {
     for (const q of tirages(notion('t3-inventions-innovations'), 5)) {
       if (q.answer.kind !== 'choice' || q.figure?.kind !== 'document') continue;
       const n = Number(/(\d+)$/.exec(q.answer.options[q.answer.correct]!)?.[1]);
-      expect(lignes(q)[n - 1], q.prompt).toMatch(/renouvelle/);
-      expect(lignes(q).filter((l) => l.includes('renouvelle')).length).toBe(1);
+      expect(lignes(q)[n - 1], q.prompt).toMatch(/améliore/);
+      expect(lignes(q).filter((l) => l.includes('améliore')).length).toBe(1);
     }
   });
 
@@ -130,7 +130,8 @@ describe('technologie 3e : « Innovation et cycle de vie »', () => {
         .at(-1)!
         .replace(/^[^:]+: /, '')
         .replace(/\.$/, '');
-      const citent = q.answer.options.filter((o) => o.includes(cause));
+      const ouverture = lignes(q).at(-1)!.startsWith('Besoin') ? 'Le besoin a changé' : 'Une contrainte sociétale';
+      const citent = q.answer.options.filter((o) => o.startsWith(ouverture) && o.includes(cause));
       expect(citent, q.prompt).toEqual([q.answer.options[q.answer.correct]]);
     }
   });

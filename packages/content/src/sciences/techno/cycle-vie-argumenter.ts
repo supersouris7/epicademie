@@ -33,7 +33,7 @@ const DECISIONS: Readonly<Record<Pilier, readonly string[]>> = {
   ],
   écologique: [
     'Un fabricant remplace du plastique neuf par du plastique recyclé pour moins puiser dans les ressources.',
-    'Un concepteur réduit la consommation d’électricité de l’objet pendant son utilisation.',
+    'Un concepteur réduit la consommation d’électricité de l’objet pour ménager les ressources de la planète.',
     'Un fabricant choisit des matériaux faciles à recycler en fin de vie.',
   ],
 };
@@ -104,7 +104,8 @@ const DECISIONS_ETAPES: readonly { etape: Etape; pilier: Pilier; decision: strin
   {
     etape: 'utilisation',
     pilier: 'écologique',
-    decision: 'Le concepteur choisit un moteur qui consomme moins d’électricité à chaque usage',
+    decision:
+      'Le concepteur choisit un moteur qui consomme moins d’électricité pour ménager les ressources de la planète',
   },
   {
     etape: 'extraction',
@@ -139,7 +140,7 @@ const OBJETS3 = [
   'd’un téléphone',
   'd’une bouilloire',
   'd’un casque audio',
-  'un ordinateur portable',
+  'd’un ordinateur portable',
 ];
 const ARTICLE_ETAPE: Readonly<Record<Etape, readonly string[]>> = {
   extraction: ['extraction', 'l’extraction', "l'extraction", 'étape extraction'],
@@ -269,7 +270,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     hint: 'Partage le prix d’achat entre les années pendant lesquelles on se sert de l’objet.',
     steps: [
       'Repère le prix d’achat et la durée de vie.',
-      'Divise le prix par le nombre d’années : un objet qui dure plus longtemps coûte moins cher chaque année.',
+      'Divise le prix par le nombre d’années : tu obtiens ce que coûte une année d’utilisation.',
       `Calcule : ${prix} ÷ ${annees} = **${par}** € par an.`,
     ],
     targetSeconds: 50,
@@ -281,7 +282,7 @@ const OBJETS_COUT: readonly { nom: string; par: [number, number]; ans: [number, 
   { nom: 'une lampe de bureau', par: [6, 15], ans: [4, 9] },
   { nom: 'un sac à dos', par: [8, 20], ans: [3, 8] },
   { nom: 'une bouilloire', par: [5, 12], ans: [3, 8] },
-  { nom: 'un vélo', par: [30, 80], ans: [6, 12] },
+  { nom: 'un vélo', par: [25, 50], ans: [6, 10] },
 ];
 
 const COMPARAISONS_FIN: readonly { objet: string; prix: [number, number]; ans: [number, number] }[] = [
@@ -296,10 +297,15 @@ const COMPARAISONS_FIN: readonly { objet: string; prix: [number, number]; ans: [
 const niveau5 = (rng: Rng): QuestionDraft => {
   const c = rng.pick(COMPARAISONS_FIN);
   if (rng.int(0, 1) === 0) {
-    const dA = rng.int(2, 5);
-    const parA = rng.int(10, 30);
-    const dB = dA + rng.int(2, 6);
-    const parB = Math.max(5, parA + rng.pick([-5, -4, -3, 3, 4, 5]));
+    // Prix réalistes pour l'objet : celui de A est dans la fourchette de l'objet, celui de B reste proche.
+    const dA = rng.int(c.ans[0], c.ans[0] + 2);
+    const parA = rng.int(Math.ceil(c.prix[0] / dA), Math.floor(c.prix[1] / dA));
+    const dB = dA + rng.int(2, 4);
+    const candidats: number[] = [];
+    for (let p = 2; p <= parA * 3; p++) {
+      if (Math.abs(p - parA) >= 2 && p * dB >= c.prix[0] && p * dB <= Math.round(c.prix[1] * 1.4)) candidats.push(p);
+    }
+    const parB = candidats.length > 0 ? rng.pick(candidats) : parA + 3;
     const A = { nom: 'Objet A', prix: parA * dA, ans: dA, par: parA };
     const B = { nom: 'Objet B', prix: parB * dB, ans: dB, par: parB };
     const meilleur = A.par < B.par ? A : B;
@@ -308,14 +314,14 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     const traps: Trap[] = [
       {
         option: options.indexOf(autre.nom),
-        why: `L’${autre.nom.toLowerCase()} coûte ${autre.prix} ÷ ${autre.ans} = ${autre.par} € par an, contre ${meilleur.par} € pour l’${meilleur.nom.toLowerCase()}.`,
+        why: `L’objet ${autre.nom.slice(-1)} coûte ${autre.prix} ÷ ${autre.ans} = ${autre.par} € par an, contre ${meilleur.par} € pour l’objet ${meilleur.nom.slice(-1)}.`,
       },
     ];
     return {
       prompt: `Une famille cherche ${c.objet} au coût le plus bas par année d’utilisation. Compare les deux objets et choisis le plus avantageux.`,
       figure: {
         kind: 'document',
-        title: `Deux ${c.objet.replace(/^(un|une) /, '')}s comparés (valeurs inventées)`,
+        title: 'Deux objets comparés (valeurs inventées)',
         lines: [A, B].map((o) => `${o.nom} : ${o.prix} €, durée de vie ${o.ans} ans.`),
       },
       answer: { kind: 'choice', options, correct: options.indexOf(meilleur.nom) },
@@ -375,7 +381,7 @@ export const cycleVieArgumenter = notion(
     memo: [
       'Le **cycle de vie** d’un objet va de l’extraction de la matière à sa fin de vie ; des transports relient les étapes.',
       'Le **développement durable** s’appuie sur **trois piliers** : économique (les coûts), social (les personnes) et écologique (la nature).',
-      'Pour choisir un objet, on compare ses étapes : un objet qui dure plus longtemps coûte moins cher par année d’utilisation.',
+      'Pour choisir un objet, on compare ses étapes : à prix égal, un objet qui dure plus longtemps coûte moins cher par année d’utilisation.',
     ],
     classe: '3e',
     attendu:

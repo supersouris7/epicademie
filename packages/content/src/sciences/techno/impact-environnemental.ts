@@ -230,7 +230,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         : [
             {
               option: i,
-              why: `${o.nom} consomme ${o.conso} × ${o.ans} = ${o.total} kWh sur sa vie, plus que l’${bon.nom.toLowerCase()} (${bon.total} kWh).`,
+              why: `${o.nom} consomme ${o.conso} × ${o.ans} = ${o.total} kWh sur sa vie, plus que l’objet ${bon.nom.slice(-1)} (${bon.total} kWh).`,
             },
           ],
     );
@@ -279,7 +279,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
             why:
               o.conso > limite
                 ? `${o.nom} consomme ${o.conso} kWh par an, plus que la limite de ${limite} kWh : il est écarté.`
-                : `${o.nom} respecte la limite, mais son indice de réparabilité (${nombre(o.note)} sur 10) est plus bas que celui de l’${retenu.nom.toLowerCase()} (${nombre(retenu.note)} sur 10).`,
+                : `${o.nom} respecte la limite, mais son indice de réparabilité (${nombre(o.note)} sur 10) est plus bas que celui de l’objet ${retenu.nom.slice(-1)} (${nombre(retenu.note)} sur 10).`,
           },
         ],
   );

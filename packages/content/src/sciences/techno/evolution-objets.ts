@@ -25,7 +25,10 @@ const FAMILLES: readonly Famille[] = [
     fonction: 'éclairer une pièce',
     objets: [
       { nom: 'une bougie', principe: 'une flamme qui brûle de la cire' },
-      { nom: 'une lampe à filament', principe: 'un fil métallique chauffé par le courant électrique' },
+      {
+        nom: 'une lampe à manivelle',
+        principe: 'une manivelle qu’on tourne pour produire le courant d’une petite ampoule',
+      },
       { nom: 'une lampe à diodes', principe: 'des diodes qui émettent de la lumière quand le courant les traverse' },
     ],
   },
@@ -384,18 +387,23 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         label: `La fonction technique a changé : le modèle 2 ne sert plus à ${e.fonction}.`,
         why: `Le document le dit : la fonction technique des deux modèles est la même (${e.fonction}).`,
       },
+      e.cause === 'besoin'
+        ? {
+            label: `Une contrainte sociétale s’est imposée : ${e.raison}. Le modèle 2 la respecte, car ${e.changement}.`,
+            why: `Le document parle d’un besoin nouveau (${e.raison}), pas d’une loi ni d’une norme.`,
+          }
+        : {
+            label: `Le besoin a changé : ${e.raison}. Le modèle 2 y répond, car ${e.changement}.`,
+            why: `Le document parle d’une contrainte sociétale (${e.raison}), pas d’un besoin des personnes.`,
+          },
       {
-        label: 'Le modèle 1 n’a aucun principe technique : il fallait donc le remplacer.',
-        why: 'Tout objet a un principe technique ; le document décrit la façon dont le modèle 1 fonctionne.',
-      },
-      {
-        label: 'Rien n’a changé autour de l’objet : le modèle 2 est seulement plus récent.',
-        why: `Le document indique une cause précise : ${e.raison}.`,
+        label: `Une découverte scientifique est à l’origine du changement : ${e.raison}. Le modèle 2 l’utilise, car ${e.changement}.`,
+        why: `Le document ne parle d’aucune découverte : il indique ${e.cause === 'besoin' ? 'un besoin nouveau' : 'une contrainte sociétale'}.`,
       },
     ]),
     hint: 'La bonne phrase relie la cause donnée dans le document à ce que change le modèle 2.',
     steps: [
-      'Lis la dernière ligne du document : elle donne la cause du changement.',
+      'Lis la dernière ligne du document : elle dit si la cause est un besoin ou une contrainte sociétale.',
       'Compare ensuite les deux modèles : cherche ce que le modèle 2 change.',
       'Choisis la phrase qui relie la cause à ce changement.',
       `Retiens la réponse : **${bon}**`,

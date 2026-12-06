@@ -156,7 +156,7 @@ const DOMAINES: readonly Domaine[] = [
 const chaine = (d: Domaine) => [
   `Des chercheurs découvrent le phénomène suivant : ${d.phenomene}.`,
   `Des ingénieurs inventent ${d.objet} qui s’appuie sur cette découverte.`,
-  `Un fabricant renouvelle ${d.objet} : ${d.amelioration}.`,
+  `Un fabricant améliore ${d.objet} : ${d.amelioration}.`,
   `Dans la société, ${d.effet}.`,
 ];
 
@@ -169,7 +169,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     hint: 'Une connaissance nouvelle vient d’abord ; l’effet sur la société vient en dernier.',
     steps: [
       'Cherche d’abord ce qui est connu avant tout objet : la découverte scientifique.',
-      'Place ensuite l’invention, puis son renouvellement, appelé innovation.',
+      'Place ensuite l’invention, puis l’amélioration de l’objet, appelée innovation.',
       'Termine par l’effet sur la société.',
       `Retiens l’ordre : **découverte → invention → innovation → effet sur la société**.`,
     ],
@@ -255,7 +255,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       hint: 'Cherche la ligne où un objet qui existe déjà est amélioré.',
       steps: [
         'Repère dans chaque ligne ce qui est créé, trouvé, amélioré ou provoqué.',
-        'Une innovation renouvelle un objet existant : cherche le verbe « renouvelle ».',
+        'Une innovation renouvelle un objet qui existe déjà : cherche la ligne où un fabricant améliore un objet déjà inventé.',
         `Retiens la réponse : **ligne ${innov + 1}**.`,
       ],
       targetSeconds: 60,
@@ -264,7 +264,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   const autres = rng.shuffle(DOMAINES.filter((x) => x !== d));
   const correcte = maj(d.effet) + '.';
   return {
-    prompt: `${maj(d.objet)} s’appuie sur une découverte scientifique : ${d.phenomene}. Choisis la phrase qui exprime l’incidence de cet objet sur la société.`,
+    prompt: `${maj(d.objet)} s’appuie sur une découverte scientifique : ${d.phenomene}. Choisis la phrase qui dit ce que cet objet change dans la société (son incidence).`,
     ...qcm(rng, correcte, [
       {
         label: `${maj(d.phenomene)}.`,
@@ -305,13 +305,13 @@ export const inventions = notion(
     sens: [
       {
         type: 'histoire',
-        text: 'La boussole, le baromètre et la machine à vapeur sont des inventions célèbres.',
+        text: 'La boussole, le baromètre et la machine à vapeur sont des exemples d’inventions.',
         source: 'academie-invention',
         citation: "L'invention de la boussole, du baromètre, de la machine à vapeur.",
       },
       {
         type: 'usage',
-        text: 'Relier découverte, invention et effets sur la société t’aide à débattre d’un objet nouveau.',
+        text: 'Tu peux relier un objet d’aujourd’hui à la découverte scientifique qui l’a rendu possible.',
         source: PROGRAMME,
         citation:
           'Mettre en relation une découverte scientifique avec ses développements technologiques et leurs effets sur la société',
