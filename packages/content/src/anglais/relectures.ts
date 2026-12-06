@@ -262,4 +262,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a3-document-audio', version: 1, lot: 'an-3e-07', date: '2026-11-30', verdict: 'ok' },
   { skillId: 'a3-opinion-arguments', version: 1, lot: 'an-3e-07', date: '2026-11-30', verdict: 'ok' },
   { skillId: 'a3-ecoute-reperes', version: 1, lot: 'an-3e-07', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'a3-voc-engagement', version: 1, lot: 'an-3e-08', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'a3-voc-medias', version: 1, lot: 'an-3e-08', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'a3-voc-travail', version: 1, lot: 'an-3e-08', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'a3-voc-voyages', version: 1, lot: 'an-3e-08', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'a3-reperes-axes', version: 1, lot: 'an-3e-08', date: '2026-12-06', verdict: 'ok' },
 ];
