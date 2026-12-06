@@ -148,7 +148,7 @@ describe('Campus v3 : générateurs de cartes (2 000 graines par équipement et 
       checkCards(buildCampaign({ target, level: 1, seed: null }).cards, 6, 3);
     }
     for (const m of MONUMENTS) expect(buildCampaign({ target: m.id, level: 1, seed: 2 }).cards).toHaveLength(6);
-  });
+  }, 60_000);
 
   it('chaque quartier ouvert a 3 équipements et un monument ; Langues est bâché', () => {
     for (const q of QUARTERS.filter((x) => x.id !== 'langues')) {

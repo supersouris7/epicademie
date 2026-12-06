@@ -43,6 +43,7 @@ import { F5_LECTURE } from './lecture-5e.ts';
 import { F5_CULTURE } from './culture-5e.ts';
 import { F3_PHRASE_COMPLEXE } from './phrase-complexe-3e.ts';
 import { F3_FONCTIONS } from './fonctions-3e.ts';
+import { F3_PAROLES } from './paroles-3e.ts';
 import { F4_SUBORDINATION } from './subordination-4e.ts';
 import { F4_FONCTIONS } from './fonctions-4e.ts';
 import { F4_PAROLES } from './paroles-4e.ts';
@@ -487,5 +488,13 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'grammaire',
     title: 'Fonctions dans les structures complexes',
     skills: F3_FONCTIONS,
+  },
+  {
+    id: 'f3-paroles',
+    subject: 'francais',
+    grade: '3e',
+    domain: 'grammaire',
+    title: 'Paroles rapportées et registres',
+    skills: F3_PAROLES,
   },
 ];
