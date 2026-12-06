@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router';
 import { useProfiles } from './api.ts';
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
-import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { assetSrc } from '../../design/assets.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useSession } from '../../shared/lib/session.ts';
@@ -184,14 +183,17 @@ export function ProfilePicker() {
           <li className={`w-[30%] max-w-40 transition-opacity duration-300 sm:w-40 ${chosen ? 'opacity-25' : ''}`}>
             <button
               type="button"
+              aria-label="Nouveau joueur"
               onClick={() => void navigate('/profils/nouveau')}
               className="group flex w-full flex-col items-center gap-1 rounded-3xl p-1 outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]"
             >
-              <span className="my-[7%] grid aspect-square w-[62%] place-items-center rounded-full border-4 border-dashed border-white/35 transition group-hover:scale-105 group-hover:border-white/70 group-active:scale-95">
-                <GameIcon id="icons-navigation-plus" size={44} />
-              </span>
-              <span className="font-display text-toon text-base leading-tight tracking-wide sm:text-lg">
-                Nouveau joueur
+              {/* Emplacement vide, comme ceux de l'équipement : creux sombre et « + », de la taille d'un avatar. */}
+              <span
+                aria-hidden
+                className="grid shrink-0 place-items-center rounded-full bg-black/40 shadow-[inset_0_4px_10px_rgba(0,0,0,0.6)] transition group-hover:scale-105 group-hover:bg-black/30 group-active:scale-95"
+                style={{ width: avatarSize, height: avatarSize }}
+              >
+                <span className="font-display text-5xl leading-none text-white/40 group-hover:text-white/70">+</span>
               </span>
             </button>
           </li>
