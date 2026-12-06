@@ -13,7 +13,8 @@
  *    14 tient un coffre, 15 lit un livre, 16 explique ;
  *  - `visages.png`, 1536×1024, grille 4×3 : joie, rire, enthousiaste, confiant, déterminé, clin d'œil, surprise,
  *    réflexion, affection, colère, triste, étourdi.
- * Personnage entier, même échelle, pieds sur la même ligne, tourné vers la droite, fond transparent.
+ * Personnage entier, même échelle, pieds sur la même ligne, tourné vers la droite, fond transparent (ou fond sombre en dégradé doux :
+ * une planche sans transparence est détourée automatiquement, voir `cutBackdrop` dans image.ts).
  *
  * Le script recadre et aligne :
  *  1. les formes (composantes d'opacité reliées) sont détectées, les débris ignorés ; chaque forme va dans la case de la
@@ -30,6 +31,7 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { cutBackdrop, hasAlpha } from './image.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SOURCES = join(ROOT, 'assets-src/poses');
@@ -266,7 +268,9 @@ async function loadSheet(
   rows: number,
 ): Promise<{ img: Rgba; labels: Int32Array; poses: Pose[] }> {
   const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const img = { data, width: info.width, height: info.height };
+  const raw = { data, width: info.width, height: info.height };
+  // Planche à fond opaque (ChatGPT ne livre pas toujours de transparence) : détourage automatique.
+  const img: Rgba = hasAlpha(raw) ? raw : cutBackdrop(raw, cols, rows);
   const { shapes, labels } = findShapes(img);
   if (shapes.length === 0) throw new Error(`${file} : image vide (fond transparent attendu)`);
   return { img, labels, poses: sliceSheet(shapes, img.width, img.height, cols, rows) };
@@ -284,7 +288,10 @@ async function collectPoses(dirs: readonly string[]): Promise<Loaded[]> {
         byName.set(name, { name, img, labels, pose });
       });
     }
-    const files = readdirSync(dir).filter((f) => /^(pose|geste)-[a-z0-9-]+\.png$/.test(f));
+    // Les PNG d'`originals/` (images d'autres usages, ex. pose-idle.png) ne sont pas des poses de combat.
+    const files = dir.startsWith(ORIGINALS)
+      ? []
+      : readdirSync(dir).filter((f) => /^(pose|geste)-[a-z0-9-]+\.png$/.test(f));
     for (const f of files) {
       const l = await load(join(dir, f));
       byName.set(l.name, l);

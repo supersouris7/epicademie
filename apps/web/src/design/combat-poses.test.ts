@@ -48,11 +48,12 @@ describe('poses de combat', () => {
     for (const e of BOSS_EXPRESSIONS) expect(GESTURES).toContain(BOSS_GESTURE[e]);
   });
 
-  it('les visages livrés avec les poses existent (Pixel), les autres personnages n’en ont pas encore', () => {
-    for (const e of HERO_EXPRESSIONS) {
-      expect(combatHead('pixel', e), e).not.toBeNull();
-      expect(existsSync(file(`combat/pixel/head-${e}.webp`)), e).toBe(true);
-    }
-    expect(combatHead('alex', 'joie')).toBeNull();
+  it('les visages livrés avec les poses existent (Pixel, Alex, Sorcier π), les autres personnages n’en ont pas encore', () => {
+    for (const id of ['pixel', 'alex', 'sorcier-pi'])
+      for (const e of HERO_EXPRESSIONS) {
+        expect(combatHead(id, e), `${id} ${e}`).not.toBeNull();
+        expect(existsSync(file(`combat/${id}/head-${e}.webp`)), `${id} ${e}`).toBe(true);
+      }
+    expect(combatHead('lina', 'joie')).toBeNull();
   });
 });
