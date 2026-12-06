@@ -224,4 +224,9 @@ export const SOURCES: readonly Source[] = [
   { ...tlfi('torsion', 'torsion', 'torsion'), consultedOn: '2026-11-29' },
   { ...academie('reglet', 'réglet'), consultedOn: '2026-11-29' },
   { ...academie('fiabilite', 'fiabilité'), consultedOn: '2026-11-29' },
+  // ——— Technologie 4e (lot te-4e-03) ; « programme » (academie-programme) et « serveur » existent déjà ———
+  { ...academie('protocole', 'protocole'), consultedOn: '2026-12-06' },
+  { ...academie('adresse', 'adresse'), consultedOn: '2026-12-06' },
+  { ...academie('evenement', 'événement'), consultedOn: '2026-12-06' },
+  { ...academie('donnee', 'donnée'), consultedOn: '2026-12-06' },
 ];
