@@ -39,4 +39,12 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'p3-ions', version: 1, lot: 'pc-3e-01', date: '2026-11-30', verdict: 'ok' },
   { skillId: 'p3-ph', version: 1, lot: 'pc-3e-01', date: '2026-11-30', verdict: 'ok' },
   { skillId: 'p3-elements-univers', version: 1, lot: 'pc-3e-01', date: '2026-11-30', verdict: 'ok' },
+  { skillId: 'p3-poids-masse', version: 1, lot: 'pc-3e-02', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'p3-gravitation', version: 1, lot: 'pc-3e-02', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'p3-forces', version: 1, lot: 'pc-3e-02', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'p3-mouvement-planetes', version: 1, lot: 'pc-3e-02', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'p3-energie-cinetique', version: 1, lot: 'pc-3e-03', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'p3-conservation-energie', version: 1, lot: 'pc-3e-03', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'p3-puissance', version: 2, lot: 'pc-3e-03', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'p3-energie', version: 2, lot: 'pc-3e-03', date: '2026-12-06', verdict: 'ok' },
 ];

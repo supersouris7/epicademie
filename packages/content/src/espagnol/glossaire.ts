@@ -186,4 +186,32 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Mot placé devant le nom pour montrer une chose : este, esta, estos, estas (ce, cette, ces).',
     example: '« este libro » : ce livre.',
   },
+  {
+    id: 'sujet',
+    word: 'sujet',
+    forms: ['sujet', 'sujets'],
+    definition: 'Le mot dont on parle dans la phrase ; le verbe s’accorde avec lui.',
+    example: 'Dans « Me gustan las fresas », le sujet est « las fresas ».',
+  },
+  {
+    id: 'adverbe',
+    word: 'adverbe',
+    forms: ['adverbe', 'adverbes'],
+    definition: 'Mot qui ne change pas et qui précise un verbe, un adjectif ou un autre adverbe.',
+    example: 'Dans « Corre muy rápido », « muy » est un adverbe.',
+  },
+  {
+    id: 'quantificateur',
+    word: 'quantificateur',
+    forms: ['quantificateur', 'quantificateurs'],
+    definition: 'Mot placé devant un nom pour dire « beaucoup » ou « peu ».',
+    example: '« muchos » dans « muchos amigos » est un quantificateur.',
+  },
+  {
+    id: 'ordinal',
+    word: 'ordinal',
+    forms: ['ordinal', 'ordinaux', 'nombre ordinal', 'nombres ordinaux'],
+    definition: 'Nombre qui donne le rang : premier, deuxième, troisième…',
+    example: '« segundo » est l’ordinal qui veut dire « deuxième ».',
+  },
 ];

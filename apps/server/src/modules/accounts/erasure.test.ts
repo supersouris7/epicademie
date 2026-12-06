@@ -47,14 +47,21 @@ async function populate(cookie: string, name: string) {
   const id = res.json<{ id: string }>().id;
   // Campus : un financement, une entrée de carnet et une campagne en cours (effacés avec le profil).
   await t.database.db.execute(
-    sql`insert into campus_equipment (profile_id, equipment_id, level) values (${id}::uuid, 'jardin', 1)`,
+    sql`insert into campus_equipment (profile_id, equipment_id, level) values (${id}::uuid, 'eco-jardin', 1)`,
   );
   await t.database.db.execute(
-    sql`insert into campus_notebook (profile_id, equipment_id, level, score, total) values (${id}::uuid, 'jardin', 1, 2, 3)`,
+    sql`insert into campus_notebook (profile_id, target_id, level, score, total) values (${id}::uuid, 'eco-jardin', 1, 2, 3)`,
   );
   await t.database.db.execute(
-    sql`insert into campus_runs (profile_id, equipment_id, level) values (${id}::uuid, 'jardin', 1)`,
+    sql`insert into campus_runs (profile_id, target_id, level) values (${id}::uuid, 'eco-jardin', 1)`,
   );
+  await t.database.db.execute(
+    sql`insert into campus_unlocks (profile_id, unlock_id, kind, state) values (${id}::uuid, 'panne-courant', 'evenement', 'open')`,
+  );
+  await t.database.db.execute(
+    sql`insert into campus_decor (profile_id, decor_id, slot) values (${id}::uuid, 'eco-buisson', 'eco-1')`,
+  );
+  await t.database.db.execute(sql`insert into campus_profile (profile_id, campaigns) values (${id}::uuid, 4)`);
   return id;
 }
 
@@ -256,6 +263,9 @@ describe('export des données', () => {
         'campusEquipment',
         'campusNotebook',
         'campusRuns',
+        'campusUnlocks',
+        'campusDecor',
+        'campusProfile',
       ]),
     );
     expect(body.subscriptions).toHaveLength(1);

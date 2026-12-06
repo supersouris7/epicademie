@@ -279,4 +279,23 @@ export const SOURCES: readonly Source[] = [
     textDate: '2019-01-22',
     consultedOn: '2026-11-30',
   },
+  // Lot pc-3e-02 : gravitation et poids (planète : déjà au registre).
+  ...(
+    [
+      ['masse', 'masse'],
+      ['attraction', 'attraction'],
+    ] as const
+  ).map(([id, mot]) => ({ ...academie(id, mot), consultedOn: '2026-12-06' })),
+  {
+    ...academie('orbite', 'orbite'),
+    consultedOn: '2026-12-06',
+  },
+  // Lot pc-3e-03 : énergie (3e).
+  ...(
+    [
+      ['energie', 'énergie'],
+      ['puissance', 'puissance'],
+      ['joule', 'joule'],
+    ] as const
+  ).map(([id, mot]) => ({ ...academie(id, mot), consultedOn: '2026-12-06' })),
 ];

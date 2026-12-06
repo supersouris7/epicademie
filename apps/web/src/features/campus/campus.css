@@ -1,0 +1,119 @@
+/*
+ * Animations du campus (art.tsx, CampusScene.tsx) : `transform` et `opacity` seuls, figées si l'élève réduit les animations
+ * (les classes `motion-safe:` ne s'appliquent qu'alors). Le chantier dure 1,5 s.
+ */
+@keyframes campus-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes campus-wave {
+  0%,
+  100% {
+    transform: skewY(0deg);
+  }
+  50% {
+    transform: skewY(8deg);
+  }
+}
+@keyframes campus-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes campus-smoke {
+  0% {
+    transform: translateY(0) scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-14px) scale(1.4);
+    opacity: 0;
+  }
+}
+@keyframes campus-drop {
+  0% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+@keyframes campus-patrol {
+  0%,
+  100% {
+    transform: translateX(-12px);
+  }
+  50% {
+    transform: translateX(12px);
+  }
+}
+@keyframes campus-float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(10px, -8px);
+  }
+}
+@keyframes campus-glow {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+@keyframes campus-ripple {
+  0% {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+@keyframes campus-build {
+  0% {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+  35% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes campus-walk {
+  from {
+    left: -6%;
+  }
+  to {
+    left: 104%;
+  }
+}
+@keyframes campus-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(60px);
+  }
+}

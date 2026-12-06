@@ -1295,4 +1295,10 @@ export const SOURCES: readonly Source[] = [
   tlfi407('scope', '-scope', '-scope'),
   tlfi407('homonymie', 'homonymie', 'homonymie'),
   academie407('mais-conj', 'mais', 'mais/conjonction'),
+  // Lot fr-4e-09 : lire et comprendre, culture littéraire (4e), copies d’archive consultées le 06/12/2026.
+  { ...tlfi('these', 'thèse', 'these'), consultedOn: '2026-12-06' },
+  { ...tlfi('argument', 'argument', 'argument'), consultedOn: '2026-12-06' },
+  { ...academie('fantastique', 'fantastique'), consultedOn: '2026-12-06' },
+  { ...academie('anticipation', 'anticipation'), consultedOn: '2026-12-06' },
+  { ...academie('conflit', 'conflit'), consultedOn: '2026-12-06' },
 ];

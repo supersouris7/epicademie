@@ -372,6 +372,13 @@
       "when": 1798500000000,
       "tag": "0052_campus_universite",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798600000000,
+      "tag": "0053_campus_v3",
+      "breakpoints": true
     }
   ]
 }

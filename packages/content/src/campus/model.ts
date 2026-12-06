@@ -1,4 +1,4 @@
-import type { CampusTable } from '@epicademie/shared';
+import type { CampusTable, CampusVisual } from '@epicademie/shared';
 import type { Rng } from '../rng.ts';
 
 /** Cartes des scénarios de la Station de la mare (observé/supposé, comparer à durée égale, vérifier sur plusieurs jours). */
@@ -14,14 +14,19 @@ export interface Term {
 /** Carte d'une campagne. `correct` et `consequences` ne quittent jamais le serveur. */
 export interface CardDef {
   readonly id: string;
-  readonly kind: 'tri' | 'methode' | 'comparaison' | 'calcul' | 'recommandation' | 'justification';
+  readonly kind: 'tri' | 'methode' | 'comparaison' | 'calcul' | 'recommandation' | 'justification' | 'ordre';
   readonly intro: string | null;
   readonly table: CampusTable | null;
+  /** Graphique, grille ou plan dessiné en SVG (facultatif). */
+  readonly visual?: CampusVisual | null;
   readonly prompt: string;
   readonly terms: readonly Term[];
   readonly choices: readonly { readonly id: string; readonly label: string }[];
   readonly correct: string;
-  /** Conséquence visible de chaque mauvais choix (toutes les clés sauf `correct`). */
+  /**
+   * Conséquence visible de chaque mauvais choix (toutes les clés sauf `correct`). Carte `ordre` : une seule clé `*`
+   * (toute mauvaise remise en ordre ; la bonne réponse est les identifiants dans l'ordre, séparés par des virgules).
+   */
   readonly consequences: Readonly<Record<string, string>>;
 }
 
@@ -64,4 +69,16 @@ export function lettered<K extends string>(
     correct: ids[items.findIndex((item) => item.key === right)] ?? '',
     consequences,
   };
+}
+
+/** Phrase du carnet de décisions (gabarit « J'ai décidé… / Je me suis appuyé sur… »). */
+export interface Journal {
+  readonly decided: string;
+  readonly basedOn: string;
+}
+
+/** Une campagne prête à jouer : ses cartes et la phrase du carnet, remplies avec les valeurs du scénario tiré. */
+export interface Campaign {
+  readonly cards: readonly CardDef[];
+  readonly journal: Journal;
 }

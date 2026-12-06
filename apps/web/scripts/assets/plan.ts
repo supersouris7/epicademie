@@ -445,7 +445,7 @@ Les combattants du Mode Combat (héros et boss) sont des **images fixes**, une p
 
 **2. \`visages.png\` — 1536 × 1024, grille 4 × 3**, dans l’ordre de lecture : joie, rire, enthousiaste, confiant, déterminé, clin d’œil, surprise, réflexion, affection, colère, triste, étourdi. Ils servent au HUD du combat et aux écrans qui montrent le visage du héros.
 
-Règles pour chaque case : **PNG à fond transparent**, personnage **entier**, **tourné vers la droite** (les adversaires sont retournés par l’application), **même échelle** d’une pose à l’autre, **pieds sur la même ligne** (vers 92 % de la hauteur de la case), pas de décor ni de sol ni d’ombre au sol. Un effet de l’attaque (éclair, flamme) peut rester dans la case.
+Règles pour chaque case : **PNG à fond transparent**, personnage **entier**, **tourné vers la droite** (les adversaires sont retournés par l’application), **même échelle** d’une pose à l’autre, **pieds sur la même ligne** (vers 92 % de la hauteur de la case), pas de décor ni de sol ni d’ombre au sol. Un effet de l’attaque (éclair, flamme) peut rester dans la case. Une planche à fond opaque sombre (dégradé doux, halos) est aussi acceptée : le script la détoure (remplissage depuis les bords, arrêté par le contour noir).
 
 **Rangement** : \`apps/web/assets-src/originals/characters/<personnage>/poses.png\` et \`visages.png\` (pour un boss : \`apps/web/assets-src/originals/bosses/<id>/\`).
 

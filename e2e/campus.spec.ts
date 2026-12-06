@@ -1,13 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import { campusQuestions } from '../packages/content/src/index.ts';
-import type { CampusEquipmentId } from '../packages/shared/src/index.ts';
+import { buildCampaign } from '../packages/content/src/index.ts';
+import type { CampusTargetId } from '../packages/shared/src/index.ts';
 import { stubCampus } from './campusStub.ts';
 import { newPlayer } from './players.ts';
 
 /**
- * Campus « Université » sur les 3 profils. Un profil de test n'a pas de pièces : les réponses du Campus viennent d'un
- * faux serveur (voir campusStub.ts) qui applique les mêmes règles et les mêmes questions ; la validation du serveur est
- * démontrée par ses tests.
+ * Campus « L'université qui grandit » sur les 3 profils. Un profil de test n'a pas de pièces : les réponses du Campus
+ * viennent d'un faux serveur (voir campusStub.ts) qui applique les mêmes règles et les mêmes cartes ; la validation du
+ * serveur est démontrée par ses tests.
  */
 async function startCampus(page: Page, coins: number) {
   const stub = await stubCampus(page, { coins });
@@ -15,94 +15,79 @@ async function startCampus(page: Page, coins: number) {
   return stub;
 }
 
-const tree = (page: Page) => page.getByRole('region', { name: 'Arbre de recherche' });
-const node = (page: Page, name: string) => tree(page).getByRole('button', { name: new RegExp(`^${name}`) });
+const scene = (page: Page) => page.getByRole('group', { name: 'Vue du campus' });
+const building = (page: Page, name: string) => scene(page).getByRole('button', { name: new RegExp(`^${name}`) });
+const quarter = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^Quartier ${name}`) });
 
-/** Mène la campagne par défaut (1re du niveau) d'un équipement jusqu'à l'enregistrement. */
-async function campaign(
-  page: Page,
-  id: CampusEquipmentId,
-  level: number,
-  offset = 0,
-  run = 'Lancer la campagne de validation',
-) {
-  await page.getByRole('button', { name: run }).click();
-  const questions = campusQuestions(id, level, { seed: null, offset, ph: false });
+/** Mène la campagne par défaut (1re du niveau) jusqu'à l'enregistrement : le bouton principal la lance. */
+async function campaign(page: Page, target: CampusTargetId, level: number, launch: string) {
+  await page.getByRole('button', { name: launch }).click();
+  const { cards } = buildCampaign({ target, level, seed: null });
   const dialog = page.getByRole('dialog');
-  for (const [i, q] of questions.entries()) {
-    await expect(dialog.getByText(`Question ${i + 1} / ${questions.length}`)).toBeVisible();
-    await dialog.getByRole('button', { name: q.answer ? 'Vrai' : 'Faux' }).click();
-    await expect(dialog.getByText(/^Bonne réponse\./)).toBeVisible();
-    await dialog
-      .getByRole('button', { name: i === questions.length - 1 ? 'Enregistrer la campagne' : 'Question suivante' })
-      .click();
+  for (const [i, card] of cards.entries()) {
+    await expect(dialog.getByText(`Carte ${i + 1} / ${cards.length}`)).toBeVisible();
+    if (card.kind === 'ordre') {
+      for (const id of card.correct.split(','))
+        await dialog
+          .getByRole('button', { name: card.choices.find((c) => c.id === id)?.label ?? '', exact: true })
+          .click();
+      await dialog.getByRole('button', { name: 'Valider l’ordre' }).click();
+    } else
+      await dialog
+        .getByRole('button', { name: card.choices.find((c) => c.id === card.correct)?.label ?? '', exact: true })
+        .click();
+    await dialog.getByRole('button', { name: i === cards.length - 1 ? 'Continuer' : 'Carte suivante' }).click();
   }
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByText(`Campagne enregistrée · ${questions.length}/${questions.length}`)).toBeVisible();
+  await expect(page.getByText(/^Campagne enregistrée · 3 étoiles/)).toBeVisible();
 }
 
-test('parcours : campagne du Jardin, Station, Observatoire et Serre, amélioration, capteur de pH, carnet', async ({
-  browser,
-}) => {
+test('parcours : ouvrir un quartier, construire, jouer, voir le niveau changer, carnet', async ({ browser }) => {
   test.setTimeout(120_000);
   const page = await newPlayer(browser, `Camp${Date.now() % 100000}`, {});
-  const stub = await startCampus(page, 700);
+  const stub = await startCampus(page, 400);
 
-  // Accueil : la bande Campus mène à l'Université en un toucher.
+  // Accueil : la bande Campus mène au campus en un toucher.
   await page
     .getByRole('region', { name: 'Campus' })
     .getByRole('button', { name: /Campus/ })
     .click();
   await expect(page).toHaveURL(/\/campus$/);
-  await expect(page.getByRole('heading', { name: 'Université' })).toBeVisible();
-  await expect(page.getByText('1 équipement construit sur 4')).toBeVisible();
-  await expect(node(page, 'Station de la mare')).toHaveAccessibleName('Station de la mare, verrouillé');
+  await expect(scene(page)).toBeVisible();
+  await expect(page.getByText('Lance la campagne : Jardin expérimental, niveau 1 (gratuite).')).toBeVisible();
+  await expect(page.getByText(/4 étudiants · 0 étoile · 1 bâtiment sur 12/)).toBeVisible();
 
-  // La Station demande une campagne avec le Jardin.
-  await node(page, 'Station de la mare').click();
-  await expect(page.getByText('Termine une campagne avec Jardin expérimental.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Financer · 110 pièces' })).toBeDisabled();
-  await node(page, 'Jardin expérimental').click();
-  await expect(page.getByRole('button', { name: 'Améliorer · 100 pièces' })).toBeDisabled();
-  await campaign(page, 'jardin', 1);
+  // Le Jardin est offert : sa campagne est gratuite (bouton principal de l'objectif).
+  await campaign(page, 'eco-jardin', 1, 'Lancer : Jardin expérimental niv. 1');
+  await expect(page.getByText('Choisis un quartier à ouvrir : un premier bâtiment coûte 40 pièces.')).toBeVisible();
 
-  // Station : financée (110), campagne gratuite du niveau 1 sur le parcours de la mare.
-  await node(page, 'Station de la mare').click();
-  await page.getByRole('button', { name: 'Financer · 110 pièces' }).click();
-  await expect(page.getByText('Équipement prêt pour une campagne.')).toBeVisible();
-  await expect(page.getByRole('status', { name: '590 pièces' })).toBeVisible();
-  await expect(page.getByText('2 équipements construits sur 4')).toBeVisible();
-  await campaign(page, 'mare', 1);
+  // Technologie : emplacement libre, 40 pièces, niveau 1 et chantier.
+  await quarter(page, 'Technologie').click();
+  await expect(building(page, 'Atelier de fabrication, emplacement libre')).toBeVisible();
+  await expect(building(page, 'Éolienne, bâché')).toBeVisible();
+  await building(page, 'Atelier de fabrication').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Construire · 40 pièces' }).click();
+  await expect(page.getByText('Chantier terminé : tu peux lancer une campagne.')).toBeVisible();
+  await expect(page.getByRole('status', { name: '360 pièces' })).toBeVisible();
+  await page.getByRole('button', { name: 'Fermer' }).click();
+  await expect(building(page, 'Atelier de fabrication, niveau 1 sur 3')).toBeVisible();
 
-  // Capteur de pH : 3 diamants, une question de plus.
-  await node(page, 'Station de la mare').click();
-  await page.getByRole('button', { name: 'Installer un capteur de pH · 3 diamants' }).click();
-  await expect(page.getByRole('button', { name: 'Capteur de pH installé' })).toBeDisabled();
-  await expect(page.getByRole('status', { name: '3 diamants' })).toBeVisible();
+  // Campagne de l'Atelier (gratuite), puis amélioration à 90 pièces : le niveau change.
+  await campaign(page, 'tech-atelier', 1, 'Lancer : Atelier de fabrication niv. 1');
+  await building(page, 'Atelier de fabrication').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Améliorer · 90 pièces' }).click();
+  await page.getByRole('button', { name: 'Fermer' }).click();
+  await expect(building(page, 'Atelier de fabrication, niveau 2 sur 3')).toBeVisible();
+  expect(stub.coins()).toBe(400 - 40 - 90);
+  // Le deuxième bâtiment du quartier s'est ouvert avec la campagne du premier.
+  await expect(building(page, 'Éolienne, emplacement libre, construction à 120 pièces')).toBeVisible();
 
-  // Observatoire (125) et Serre (150, ouverte par la Station).
-  await node(page, 'Observatoire').click();
-  await page.getByRole('button', { name: 'Financer · 125 pièces' }).click();
-  await expect(page.getByText('3 équipements construits sur 4')).toBeVisible();
-  await node(page, 'Serre écologique').click();
-  await page.getByRole('button', { name: 'Financer · 150 pièces' }).click();
-  await expect(page.getByText('4 équipements construits sur 4')).toBeVisible();
-  expect(stub.coins()).toBe(700 - 110 - 125 - 150);
-
-  // Jardin : amélioration (100) après sa campagne ; la campagne du niveau 2 est gratuite.
-  await node(page, 'Jardin expérimental').click();
-  await page.getByRole('button', { name: 'Améliorer · 100 pièces' }).click();
-  await expect(page.getByText('Équipement · Niveau 2 / 3')).toBeVisible();
-  await campaign(page, 'jardin', 2, 1);
-  // Niveau 2 déjà validé : une nouvelle campagne coûte 15 pièces.
-  await expect(page.getByRole('button', { name: 'Nouvelle campagne · 15 pièces' })).toBeVisible();
-
-  // Carnet de terrain : thème, niveau, score.
-  await page.getByRole('tab', { name: /^Carnet/ }).click();
-  const book = page.getByRole('region', { name: 'Carnet de terrain' });
-  await expect(book.getByText('Biodiversité · Niveau 1')).toBeVisible();
-  await expect(book.getByText('Qualité de l’eau · Niveau 1')).toBeVisible();
-  await expect(book.getByText('Biodiversité · Niveau 2')).toBeVisible();
+  // Carnet de décisions.
+  await page.getByRole('button', { name: /^Carnet/ }).click();
+  const book = page.getByRole('dialog', { name: 'Carnet de décisions' });
+  await expect(book.getByText(/Jardin expérimental · niveau 1/)).toBeVisible();
+  await expect(book.getByText(/Atelier de fabrication · niveau 1/)).toBeVisible();
+  await expect(book.getByText(/J’ai /).first()).toBeVisible();
 });
 
 /** Rien ne dépasse en largeur, cibles d'au moins 44 px, textes d'au moins 14 px. */
@@ -118,7 +103,10 @@ async function expectReadable(page: Page, where: string) {
         out.push(
           `cible trop petite : « ${el.textContent.trim().slice(0, 25)} » ${Math.round(r.width)}×${Math.round(r.height)}`,
         );
-      if (r.right > vw + 1 || r.left < -1) out.push(`hors écran : « ${el.textContent.trim().slice(0, 25)} »`);
+      // Les quartiers voisins du carrousel sont hors écran par construction (balayage, flèches, pastilles).
+      const inCarousel = el.closest('[aria-roledescription="carrousel"]') !== null;
+      if (!inCarousel && (r.right > vw + 1 || r.left < -1))
+        out.push(`hors écran : « ${el.textContent.trim().slice(0, 25)} »`);
     }
     for (const el of document.querySelectorAll<HTMLElement>('body *')) {
       const own = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim() !== '');
@@ -132,50 +120,72 @@ async function expectReadable(page: Page, where: string) {
   expect(problems, where).toEqual([]);
 }
 
-test('smartphone (360 × 640) : l’arbre et le détail s’empilent ; cibles et textes lisibles, fenêtre de campagne entière', async ({
+test('smartphone (360 × 640) : scène, bulle d’objectif et bouton principal sans défilement ; cibles et textes lisibles', async ({
   browser,
 }) => {
   const page = await newPlayer(browser, `Cam${Date.now() % 100000}`, {});
   await startCampus(page, 340);
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto('/campus');
-  await expect(page.getByRole('heading', { name: 'Université' })).toBeVisible();
-  await expectReadable(page, 'vue et arbre');
-  const treeBox = await tree(page).boundingBox();
-  const detailBox = await page.getByRole('region', { name: /^Détail/ }).boundingBox();
-  expect(detailBox!.y, 'le détail est sous l’arbre').toBeGreaterThanOrEqual(treeBox!.y + treeBox!.height - 1);
+  await expect(scene(page)).toBeVisible();
+  const objective = page.getByText('Lance la campagne : Jardin expérimental, niveau 1 (gratuite).');
+  const main = page.getByRole('button', { name: 'Lancer : Jardin expérimental niv. 1' });
+  for (const [name, locator] of [
+    ['scène', scene(page)],
+    ['objectif', objective],
+    ['bouton principal', main],
+  ] as const) {
+    const box = await locator.boundingBox();
+    expect(box, name).not.toBeNull();
+    expect(box!.y, name).toBeGreaterThanOrEqual(0);
+    expect(box!.y + box!.height, `${name} sans défilement`).toBeLessThanOrEqual(640);
+  }
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  // Chaque bâtiment est un bouton d'au moins 44 px au libellé complet.
+  const box = await building(page, 'Jardin expérimental').boundingBox();
+  expect(box!.width).toBeGreaterThanOrEqual(44);
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+  await expectReadable(page, 'vue du campus');
 
-  await node(page, 'Jardin expérimental').click();
-  await page.getByRole('button', { name: 'Lancer la campagne de validation' }).click();
+  await quarter(page, 'Technologie').click();
+  await expectReadable(page, 'quartier Technologie');
+  await main.click();
   await expectReadable(page, 'campagne');
-  const box = await page.getByRole('dialog').boundingBox();
-  expect(box!.y).toBeGreaterThanOrEqual(0);
-  expect(box!.y + box!.height).toBeLessThanOrEqual(640 + 1);
+  const dialog = await page.getByRole('dialog').boundingBox();
+  expect(dialog!.y).toBeGreaterThanOrEqual(0);
+  expect(dialog!.y + dialog!.height).toBeLessThanOrEqual(640 + 1);
   await page.getByRole('button', { name: 'Fermer la campagne' }).click();
-  await page.getByRole('tab', { name: /^Carnet/ }).click();
-  await expectReadable(page, 'carnet');
+  await page.getByRole('button', { name: /^Album/ }).click();
+  await expectReadable(page, 'album');
 });
 
-test('tablette et ordinateur : l’arbre et le détail sont côte à côte', async ({ browser }) => {
+test('tablette et ordinateur : plusieurs quartiers côte à côte', async ({ browser }) => {
   const page = await newPlayer(browser, `Tab${Date.now() % 100000}`, {});
   await startCampus(page, 340);
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto('/campus');
-  await expect(page.getByRole('heading', { name: 'Université' })).toBeVisible();
-  const treeBox = await tree(page).boundingBox();
-  const detailBox = await page.getByRole('region', { name: /^Détail/ }).boundingBox();
-  expect(detailBox!.x).toBeGreaterThan(treeBox!.x + treeBox!.width - 1);
+  await expect(scene(page)).toBeVisible();
+  const eco = await page.locator('[data-quarter="eco"]').boundingBox();
+  const tech = await page.locator('[data-quarter="tech"]').boundingBox();
+  expect(tech!.x).toBeGreaterThan(eco!.x + eco!.width - 2);
+  expect(tech!.x + tech!.width).toBeLessThanOrEqual(1024 + 1);
 });
 
-test('clavier : un équipement se choisit et se travaille sans souris', async ({ browser }) => {
+test('clavier : un bâtiment se choisit et se travaille sans souris', async ({ browser }) => {
   const page = await newPlayer(browser, `Clav${Date.now() % 100000}`, {});
   await startCampus(page, 340);
   await page.goto('/campus');
-  await expect(page.getByRole('heading', { name: 'Université' })).toBeVisible();
-  await node(page, 'Jardin expérimental').focus();
+  await expect(scene(page)).toBeVisible();
+  await building(page, 'Jardin expérimental').focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('region', { name: 'Détail : Jardin expérimental' })).toBeVisible();
-  await page.getByRole('button', { name: 'Lancer la campagne de validation' }).focus();
+  await expect(page.getByRole('dialog', { name: 'Jardin expérimental' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // Pastilles de quartier au clavier.
+  await quarter(page, 'Informatique').focus();
+  await page.keyboard.press('Enter');
+  await expect(quarter(page, 'Informatique')).toHaveAttribute('aria-current', 'true');
+  await page.getByRole('button', { name: 'Lancer : Jardin expérimental niv. 1' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');

@@ -1279,4 +1279,47 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Molécule fabriquée par la cellule, qui sert à construire ou à faire fonctionner le corps.',
     example: 'L’hémoglobine du sang est faite de protéines.',
   },
+  // ——— SVT 3e (lot sv-3e-02) ———
+  {
+    id: 'sv-population',
+    word: 'population',
+    forms: ['population', 'populations'],
+    definition: 'Ensemble d’individus d’une même espèce qui vivent au même endroit.',
+    example: 'Les lézards d’une île forment une population.',
+  },
+  {
+    id: 'sv-selection-naturelle',
+    word: 'sélection naturelle',
+    forms: ['sélection naturelle'],
+    definition: 'Tri fait par le milieu : certains individus survivent et se reproduisent plus que les autres.',
+    example: 'Des oiseaux repèrent les insectes les plus visibles : les autres ont plus de petits.',
+  },
+  {
+    id: 'sv-hasard',
+    word: 'hasard',
+    forms: ['hasard'],
+    definition: 'Ce qui arrive sans intention et sans qu’on puisse le prévoir.',
+    example: 'Un éboulement peut frapper des individus sans rapport avec leurs caractères.',
+  },
+  {
+    id: 'sv-extinction',
+    word: 'extinction',
+    forms: ['extinction', 'extinctions'],
+    definition: 'Disparition complète d’une espèce.',
+    example: 'Une espèce connue seulement par ses fossiles a connu une extinction.',
+  },
+  {
+    id: 'sv-fossiles',
+    word: 'fossiles',
+    forms: ['fossile', 'fossiles'],
+    definition: 'Traces d’êtres vivants du passé conservées dans les roches.',
+    example: 'Une ammonite fossile se trouve dans une roche de falaise.',
+  },
+  {
+    id: 'sv-paleontologie',
+    word: 'paléontologie',
+    forms: ['paléontologie'],
+    definition: 'Science qui étudie les êtres vivants du passé grâce à leurs fossiles.',
+    example: 'Un paléontologue étudie des os fossiles dans une carrière.',
+  },
 ];

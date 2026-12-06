@@ -4,9 +4,12 @@ import {
   accounts,
   attempts,
   bossRecords,
+  campusDecor,
   campusEquipment,
   campusNotebook,
+  campusProfile,
   campusRuns,
+  campusUnlocks,
   chapterRewards,
   classRewards,
   dailyQuests,
@@ -90,6 +93,13 @@ export function erasureRepo(db: Executor) {
             db.select().from(campusNotebook).where(inArray(campusNotebook.profileId, i)),
           ),
           campusRuns: await byProfile((i) => db.select().from(campusRuns).where(inArray(campusRuns.profileId, i))),
+          campusUnlocks: await byProfile((i) =>
+            db.select().from(campusUnlocks).where(inArray(campusUnlocks.profileId, i)),
+          ),
+          campusDecor: await byProfile((i) => db.select().from(campusDecor).where(inArray(campusDecor.profileId, i))),
+          campusProfile: await byProfile((i) =>
+            db.select().from(campusProfile).where(inArray(campusProfile.profileId, i)),
+          ),
           evaluations: evals,
           evaluationCompetences:
             evalIds.length === 0
