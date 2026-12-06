@@ -367,6 +367,11 @@ const REPRISES = [
   'vcm2-chaines-alimentaires',
   'vcm2-actions-humaines',
   'v6-decomposeurs',
+  'f6-imperatif-present',
+  'f6-conditionnel-present',
+  'f6-marques-temps',
+  'f6-passe-compose-plus-que-parfait',
+  'f6-variations-radical',
 ];
 
 describe('détecteur : catalogue', () => {
