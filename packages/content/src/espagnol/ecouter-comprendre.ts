@@ -602,7 +602,7 @@ function culturelsQuestion(rng: Rng, level: Level): QuestionDraft {
         traps,
         hint: 'Pense aux pays où l’on parle espagnol : un seul est en Europe.',
         steps: [
-          `Repère le pays : ${c.fr}, en espagnol « ${c.name} ».`,
+          `Repère le pays : ${c.fr}${c.fr === c.name ? '' : `, en espagnol « ${c.name} »`}.`,
           'Retiens que l’espagnol se parle en Europe (Espagne) et en Amérique.',
           answerStep(rightCont),
         ],
@@ -620,7 +620,7 @@ function culturelsQuestion(rng: Rng, level: Level): QuestionDraft {
       traps,
       hint: 'Cherche une ville dont le nom te dit quelque chose avec ce pays.',
       steps: [
-        `Repère le pays : ${c.fr}, en espagnol « ${c.name} ».`,
+        `Repère le pays : ${c.fr}${c.fr === c.name ? '' : `, en espagnol « ${c.name} »`}.`,
         'Passe en revue les trois villes proposées.',
         answerStep(c.capital),
       ],
@@ -671,14 +671,15 @@ function culturelsQuestion(rng: Rng, level: Level): QuestionDraft {
       traps: others.map((x) => ({ text: x.capital, why: capitalWhy(x) })),
       hint: 'Pense à ce que tu as retenu : une capitale a souvent un nom bien reconnaissable.',
       steps: [
-        `Repère le pays : ${c.fr}, en espagnol « ${c.name} ».`,
+        `Repère le pays : ${c.fr}${c.fr === c.name ? '' : `, en espagnol « ${c.name} »`}.`,
         'Rappelle-toi les capitales vues dans les questions précédentes.',
         answerStep(c.capital),
       ],
     };
   }
   if (level === 4) {
-    const c = rng.pick(COUNTRIES);
+    // « Ciudad de México » donnerait la réponse (« México ») dans l'énoncé : ce pays est exclu ici.
+    const c = rng.pick(TEXT_COUNTRIES);
     const others = rng
       .shuffle(COUNTRIES.filter((x) => x.id !== c.id && !namesOf(x).some((n) => namesOf(c).includes(n))))
       .slice(0, 2);
@@ -702,7 +703,8 @@ function culturelsQuestion(rng: Rng, level: Level): QuestionDraft {
 
 function culturelsDocument(rng: Rng): QuestionDraft {
   if (rng.int(0, 1) === 0) {
-    const three = rng.shuffle(COUNTRIES).slice(0, 3);
+    // « Ciudad de México » contient la réponse (« México ») : ce pays est exclu de l'itinéraire.
+    const three = rng.shuffle(TEXT_COUNTRIES).slice(0, 3);
     const lines = [
       `Primero, Ana llega a ${at(three, 0).capital}.`,
       `Después, viaja a ${at(three, 1).capital}.`,
