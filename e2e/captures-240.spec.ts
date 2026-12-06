@@ -98,7 +98,7 @@ test('préparation : compte, choix du héros à trois', async ({ page }, info) =
 
 for (const hero of HEROES) {
   test.describe(`combat avec ${hero}`, () => {
-    test.use({ storageState: STATE });
+    test.use({ storageState: dir ? STATE : undefined });
 
     test(`ouverture et échange : ${hero}`, async ({ page }, info) => {
       test.skip(!dir, 'captures à la demande');
@@ -145,7 +145,7 @@ for (const hero of HEROES) {
 }
 
 test.describe('combat jusqu’au K.O.', () => {
-  test.use({ storageState: STATE });
+  test.use({ storageState: dir ? STATE : undefined });
 
   test('boss vaincu : K.O. et ralenti', async ({ page }, info) => {
     test.skip(!dir, 'captures à la demande');
