@@ -157,16 +157,16 @@ const NIVEAU2: readonly Modele[] = [
     )(rng);
   },
   qcmG(
-    'Quel est l’objectif de l’Accord de Paris sur la température ?',
-    'Contenir la hausse nettement en dessous de 2 °C par rapport à l’époque préindustrielle',
+    'Que devient un déchet quand on le recycle ?',
+    'Il redevient une ressource pour fabriquer de nouveaux objets',
     [
-      ['Faire monter la température de 2 °C', 'L’objectif est de limiter la hausse, pas de la provoquer.'],
-      ['Supprimer complètement l’effet de serre', 'L’effet de serre naturel est utile à la vie.'],
-      ['Fixer la température de chaque pays', 'L’objectif porte sur la température moyenne de la planète.'],
+      ['Il disparaît complètement', 'Le recyclage ne fait pas disparaître la matière : elle est réutilisée.'],
+      ['Il est brûlé pour chauffer l’air', 'Brûler n’est pas recycler.'],
+      ['Il est enterré tel quel', 'Enterrer un déchet n’est pas le recycler.'],
     ],
-    'Pense à la limite à ne pas dépasser.',
-    'Retiens que la hausse doit rester nettement en dessous de 2 °C.',
-    'Pense à la limite à ne pas dépasser.',
+    'Pense à ce qu’on refait avec le verre ou le papier usagés.',
+    'Retiens que le recyclage transforme un déchet en ressource.',
+    'Pense à ce qu’on refait avec le verre usagé.',
   ),
 ];
 
@@ -259,20 +259,12 @@ const NIVEAU4: readonly Modele[] = [
     )(rng);
   },
   saisieG(
-    'Écris le nom de l’accord international qui fixe l’objectif de contenir la hausse de la température nettement en dessous de 2 °C.',
-    ['accord de paris', 'l’accord de paris', 'paris'],
-    [['protocole de montréal', 'Ce n’est pas l’accord dont parle le texte : cherche la ville où il a été signé.']],
-    'Cherche un accord international qui porte le nom d’une ville.',
-    'Retiens que cet objectif est celui de l’Accord de Paris.',
-    'Cherche un accord qui porte le nom d’une ville.',
-  ),
-  saisieG(
-    'Écris le sigle du groupe d’experts qui évalue depuis 1988 l’état des connaissances sur l’évolution du climat.',
-    ['giec', 'le giec', 'GIEC', 'le GIEC'],
-    [['onu', 'L’ONU est une organisation plus large : le sigle attendu est celui du groupe d’experts du climat.']],
-    'Pense au groupe d’experts du climat.',
-    'Retiens que le GIEC évalue les connaissances sur le climat mondial.',
-    'Pense au groupe d’experts du climat.',
+    'Écris le mot : le déchet redevient une ressource pour fabriquer de nouveaux objets.',
+    mot('recyclage'),
+    [['adaptation', 'L’adaptation limite les dégâts du changement climatique ; elle ne transforme pas les déchets.']],
+    'Pense au verre ou au papier usagés qu’on réutilise.',
+    'Retiens que transformer un déchet en ressource s’appelle le recyclage.',
+    'Pense au verre usagé qu’on réutilise.',
   ),
   lierG(
     'Associe chaque mot à ce qu’il désigne',

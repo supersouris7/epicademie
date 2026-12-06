@@ -48,4 +48,5 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'v3-changement-climatique', version: 1, lot: 'sv-3e-04', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'v3-energies', version: 1, lot: 'sv-3e-04', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'v3-ressources-naturelles', version: 1, lot: 'sv-3e-04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'v3-solutions-climat', version: 1, lot: 'sv-3e-04', date: '2026-12-06', verdict: 'ok' },
 ];
