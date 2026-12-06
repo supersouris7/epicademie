@@ -198,17 +198,19 @@ export function ProfilePicker() {
         )}
       </ul>
 
-      {/* Actions secondaires, discrètes : Espace parent (ou espace élève), déconnexion. Les profils se modifient
-          dans les paramètres du joueur. */}
-      <div className="mt-auto flex flex-col items-center gap-2 border-t-2 border-white/15 pt-3">
+      {/* Actions secondaires : Espace parent (ou espace élève) et déconnexion, côte à côte et de même apparence.
+          Les profils se modifient dans les paramètres du joueur. */}
+      <div className="mx-auto mt-auto flex w-full max-w-md flex-wrap items-stretch gap-2 border-t-2 border-white/15 pt-3">
         {autonomous ? (
-          <StudentSpace />
+          <div className="basis-full">
+            <StudentSpace />
+          </div>
         ) : (
           <GameButton
             variant="accent"
             size="md"
             icon="icons-navigation-team"
-            className="w-full max-w-xs"
+            className="flex-1"
             onClick={() => void navigate('/parent')}
             {...onIntent(prepareParent)}
           >

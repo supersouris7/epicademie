@@ -46,14 +46,13 @@ export function SignOutButton({ discreet = false }: { readonly discreet?: boolea
   return (
     <>
       {discreet ? (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void signOut()}
-          className="text-muted min-h-11 self-center rounded-full border-2 border-white/20 px-5 font-bold transition hover:border-white/50 hover:text-white disabled:opacity-50"
-        >
+        // Choix du profil : même apparence que « Espace parent », à côté de lui.
+        <GameButton variant="accent" size="md" className="flex-1" disabled={busy} onClick={() => void signOut()}>
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+            <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           Se déconnecter
-        </button>
+        </GameButton>
       ) : (
         <GameButton
           variant="surface"
