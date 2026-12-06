@@ -1106,7 +1106,7 @@ function guider(draft: QuestionDraft, id: string): QuestionDraft {
       steps: [
         'Cherche d’abord le repère le plus ancien, puis avance vers le plus récent.',
         `Place en premier : ${lignes.slice(0, tete).join(' ; ')}.`,
-        `Place ensuite : ${lignes.slice(tete).join(' ; ')}.`,
+        `Place ensuite : **${lignes.slice(tete).join(' ; ')}**.`,
       ],
     };
   }
