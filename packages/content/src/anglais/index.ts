@@ -43,6 +43,7 @@ import { ENGLISH_PASSIVE_3E_CHAPTER } from './passif-3e.ts';
 import { ENGLISH_NOUN_GROUP_3E_CHAPTER } from './groupe-nominal-3e.ts';
 import { ENGLISH_QUESTIONS_LINKS_3E_CHAPTER } from './questions-3e.ts';
 import { ENGLISH_LISTENING_3E_CHAPTER } from './ecoute-3e.ts';
+import { ENGLISH_VOCABULARY_3E_CHAPTER } from './vocabulaire-3e.ts';
 
 export const ANGLAIS_CHAPTERS: readonly Chapter[] = [
   ENGLISH_PRESENT_SIMPLE_CHAPTER,
@@ -89,4 +90,5 @@ export const ANGLAIS_CHAPTERS: readonly Chapter[] = [
   ENGLISH_NOUN_GROUP_3E_CHAPTER,
   ENGLISH_QUESTIONS_LINKS_3E_CHAPTER,
   ENGLISH_LISTENING_3E_CHAPTER,
+  ENGLISH_VOCABULARY_3E_CHAPTER,
 ];
