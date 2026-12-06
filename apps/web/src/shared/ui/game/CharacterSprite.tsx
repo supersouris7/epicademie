@@ -38,16 +38,11 @@ export function CharacterSprite({ hero, state, height = 240, flip = false }: Cha
   // Personnage de combat (bandes alignées) : toutes les poses sont des animations dessinées.
   if (hasCombatSprites(hero)) {
     const c = COMBAT_ANIM[state];
+    const stand = typeof height === 'number' ? `${height}px` : height;
+    // Le cadre d'une bande dépasse un peu la taille debout (marge, bras levés) : le conteneur la contient en entier.
     return (
-      <div className="flex items-end justify-center" style={{ height }}>
-        <CombatSprite
-          actor={hero}
-          anim={c.anim}
-          once={c.once}
-          fps={c.fps}
-          stand={typeof height === 'number' ? `${height}px` : height}
-          flip={flip}
-        />
+      <div className="flex items-end justify-center" style={{ height: `calc(${stand} * 1.12)` }}>
+        <CombatSprite actor={hero} anim={c.anim} once={c.once} fps={c.fps} stand={stand} flip={flip} />
       </div>
     );
   }

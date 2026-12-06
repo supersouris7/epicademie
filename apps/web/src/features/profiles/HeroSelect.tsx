@@ -7,7 +7,7 @@ import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { CHARACTERS } from '../../design/assets.ts';
 
 /** Hauteur des héros : la plus grande qui les garde entiers, côte à côte, sur tous les écrans. */
-const HERO_HEIGHT = 'min(38dvh, calc(46vw - 1rem), 22rem)';
+const HERO_HEIGHT = 'min(34dvh, calc(46vw - 1rem), 22rem)';
 
 interface HeroSelectProps {
   readonly profile: Profile;

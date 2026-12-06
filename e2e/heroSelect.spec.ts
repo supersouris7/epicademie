@@ -10,7 +10,7 @@ async function capture(page: Page, name: string, project: string): Promise<void>
   await page.screenshot({ path: `${dir}/${project}-${name}.png`, fullPage: true });
 }
 
-test('héros : choisi à la création du profil, changé dans « Modifier », absent du Mode Histoire', async ({
+test('héros : choisi à la création du profil, changé dans « Modifier », sans écran de choix à l’entrée du Mode Histoire (le héros y est dans « Mon héros »)', async ({
   page,
 }, info) => {
   const name = `Heros${Date.now() % 10000}`;
@@ -73,7 +73,7 @@ test('héros : choisi à la création du profil, changé dans « Modifier », ab
   await page.getByRole('button', { name: 'Changer de joueur' }).first().click();
   await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
 
-  // Mode Histoire : directement la scène du méga boss puis les matières, sans choix de héros.
+  // Mode Histoire : directement la scène du méga boss puis les matières, sans écran de choix imposé (le héros est dans l'encadré « Mon héros », ouvert à la demande).
   await page.getByRole('button', { name: /^Mode Histoire/ }).click();
   await skipEmperor(page);
   await expect(page.getByRole('button', { name: 'Maths', exact: true })).toBeVisible();
