@@ -140,7 +140,7 @@ export const ALGEBRE = {
     'codés avec un logiciel de programmation par bloc comme Scratch ou sur une feuille d’un tableur',
   ),
   motifs: usage(
-    'La règle d’une suite aide à trouver des termes très lointains, parfois avec un tableur.',
+    'Avec un tableur, on peut trouver des termes éloignés d’une suite.',
     'pour déterminer des termes éloignés',
   ),
 } as const;
@@ -273,6 +273,10 @@ export const HASARD = {
   pile: saisTu(
     'Avec une pièce équilibrée, « pile » a une chance sur deux de sortir.',
     '« obtenir pile » en lançant une pièce de monnaie',
+  ),
+  denombrer: usage(
+    'Compter toutes les possibilités permet ensuite de dire « a chances sur b ».',
+    'Ces dénombrements leur permettent de quantifier les probabilités d’évènements, sous la forme de « a chances sur b »',
   ),
   jeux: usage(
     'Pièces, dés, cartes : les probabilités disent ce qui a le plus de chances d’arriver.',

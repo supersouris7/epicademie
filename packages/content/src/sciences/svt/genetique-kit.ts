@@ -73,6 +73,17 @@ const ARTICLES: Readonly<Record<string, readonly [string, string]>> = {
   hérédité: ['l’', 'une '],
   allèle: ['l’', 'un '],
   caryotype: ['le ', 'un '],
+  biodiversité: ['la ', 'une '],
+  'sélection naturelle': ['la ', 'une '],
+  hasard: ['le ', 'un '],
+  fossile: ['le ', 'un '],
+  extinction: ['l’', 'une '],
+  espèce: ['l’', 'une '],
+  population: ['la ', 'une '],
+  parenté: ['la ', 'une '],
+  ancêtre: ['l’', 'un '],
+  'ancêtre commun': ['l’', 'un '],
+  paléontologie: ['la ', 'une '],
 };
 
 /** Nom attendu en réponse : seul, avec son article (genre juste), au pluriel avec « les » ou « des » ; accents facultatifs. */
