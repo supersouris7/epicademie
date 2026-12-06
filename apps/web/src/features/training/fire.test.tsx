@@ -10,7 +10,7 @@ vi.mock('../../shared/lib/dates.ts', async (original) => ({
   randomSeed: () => 1,
 }));
 
-const level = () => screen.queryByTestId('bar-fire')?.getAttribute('data-level') ?? null;
+const level = () => screen.queryByTestId('bar-energy')?.getAttribute('data-level') ?? null;
 
 describe('feu de l’Entraînement', () => {
   it('braises à 4 bonnes réponses d’affilée, feu à 5 sur la série', { timeout: 60_000 }, async () => {
@@ -35,7 +35,7 @@ describe('feu de l’Entraînement', () => {
         });
       }
     }
-    expect(seen).toEqual([null, null, null, 'embers', 'flames']);
+    expect(seen).toEqual([null, null, null, 'arcs', 'dense']);
     expect(screen.getByRole('progressbar', { name: 'Progression de la série' })).toBeInTheDocument();
   });
 });

@@ -1,5 +1,5 @@
-import { BarFire, type BarShape } from '../../shared/ui/game/fire/BarFire.tsx';
-import { fireLevel } from '../../shared/ui/game/fire/level.ts';
+import { BarEnergy, type BarShape } from '../../shared/ui/game/energy/BarEnergy.tsx';
+import { energyLevel } from '../../shared/ui/game/energy/level.ts';
 import type { TrainingScreen } from './state.ts';
 
 /** Forme de la barre de la série (h-6, bordure de 3 px, en capsule) : celle du feu qui la couvre. */
@@ -59,8 +59,8 @@ export function SeriesBar(p: { readonly marks: readonly Issue[]; readonly total:
           );
         })}
       </div>
-      <BarFire
-        level={ratio > 0 ? fireLevel(p.streak, 'training') : null}
+      <BarEnergy
+        level={ratio > 0 ? energyLevel(p.streak, 'training') : null}
         bar={SERIES_SHAPE}
         fill={{ from: 'left', ratio }}
       />

@@ -4,7 +4,7 @@ import { characterSrc, type HeroExpression } from '../../design/assets.ts';
 import { mustFlip } from '../../design/orientation.ts';
 import { HeroFace } from './HeroFace.tsx';
 import { HUD_FRAME, HudBar as LifeBar, HudPortrait as Portrait, LastLifeAnnouncer } from '../ui/game/Hud.tsx';
-import { fireLevel } from '../ui/game/fire/level.ts';
+import { energyLevel } from '../ui/game/energy/level.ts';
 
 interface BattleBarProps {
   readonly hero: HeroId;
@@ -110,7 +110,7 @@ export function BattleBar(p: BattleBarProps) {
           kind={onBoss ? 'boss' : 'life'}
           // Le dernier mob n'est pas un danger : l'alerte est réservée à la vie du joueur.
           alert={false}
-          fire={onBoss ? fireLevel(p.streak, 'boss') : null}
+          fire={onBoss ? energyLevel(p.streak, 'boss') : null}
         />
       </div>
       <motion.div

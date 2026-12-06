@@ -39,11 +39,11 @@ describe('série du duel', () => {
 
   it('feu sur ma barre seulement, à 3 d’affilée', () => {
     const { rerender } = render(<DuelBar view={duel()} streak={1} />);
-    expect(screen.queryByTestId('bar-fire')).toBeNull();
+    expect(screen.queryByTestId('bar-energy')).toBeNull();
     rerender(<DuelBar view={duel()} streak={3} />);
-    expect(screen.getByTestId('bar-fire')).toHaveAttribute('data-level', 'flames');
+    expect(screen.getByTestId('bar-energy')).toHaveAttribute('data-level', 'dense');
     expect(screen.getByRole('img', { name: 'Léa : 3 vies sur 5' }).parentElement).toContainElement(
-      screen.getByTestId('bar-fire'),
+      screen.getByTestId('bar-energy'),
     );
   });
 });
