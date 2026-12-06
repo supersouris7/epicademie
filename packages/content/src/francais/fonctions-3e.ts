@@ -13,6 +13,7 @@ import {
   POURQUOI_FONCTION,
   POURQUOI_FONCTION_RELATIVE,
   PROVERBES,
+  RAISON_FONCTION,
   RELATIVES_FONCTIONS,
   RELATIVES_QUE,
   SANS_CC,
@@ -116,10 +117,14 @@ function completiveDraft(rng: Rng, level: Level): QuestionDraft {
           return {
             texte: c.phrase,
             reponse: f,
-            raison: `la subordonnée en « que » a la fonction ${f}`,
+            raison: RAISON_FONCTION[f],
           };
         }),
-        { texte: rng.pick(RELATIVES_QUE), reponse: RELATIVE, raison: '« que » reprend un nom : c’est une relative' },
+        {
+          texte: rng.pick(RELATIVES_QUE),
+          reponse: RELATIVE,
+          raison: '« que » remplace un nom déjà cité : c’est une relative, pas une complétive',
+        },
       ]);
       return completer(
         lignes.map((l, i) => aChoisir(`Ligne ${i + 1} :`, [...FONCTIONS_COMPLETIVE, RELATIVE], l.reponse)),
@@ -205,7 +210,7 @@ function relativeDraft(rng: Rng, level: Level): QuestionDraft {
           ],
         ],
         {
-          prompt: `Écris la fonction de la relative « ${r.relative} », qui complète un nom.`,
+          prompt: `Écris la fonction de la relative « ${r.relative} » : épithète ou apposition.`,
           figure: texte([r.phrase]),
           hint: 'Regarde si des virgules la détachent du nom.',
           etapes: [
@@ -265,7 +270,7 @@ function relativeDraft(rng: Rng, level: Level): QuestionDraft {
         {
           prompt: 'Lis le texte. Donne la fonction de la relative de chaque ligne, puis écris l’antécédent demandé.',
           figure: texte(lignes.map((l) => l.texte)),
-          hint: 'Une relative n’a pas d’antécédent.',
+          hint: 'Une des relatives n’a pas de nom devant elle.',
           etapes: bullesLignes(
             lignes.map((l) => raison[l.fonction]),
             2,
@@ -366,7 +371,9 @@ function groupeVerbalDraft(rng: Rng, level: Level): QuestionDraft {
           figure: texte(lignes.map((p) => p.phrase)),
           hint: 'Un complément circonstanciel reste en dehors du groupe verbal.',
           etapes: bullesLignes(
-            lignes.map((p) => `le groupe sujet est « ${p.gs} »`),
+            lignes.map(
+              (p) => `le groupe verbal commence au verbe « ${p.verbe} »${p.cc ? ` et laisse de côté « ${p.cc} »` : ''}`,
+            ),
             2,
           ),
         },
@@ -378,6 +385,11 @@ function groupeVerbalDraft(rng: Rng, level: Level): QuestionDraft {
 // ───────────────────────── 4. Groupe nominal étendu ─────────────────────────
 
 const NOMS_EXPANSION = Object.values(TYPES_EXPANSION);
+const RAISON_EXPANSION: Readonly<Record<'adjectif' | 'complement' | 'relative', string>> = {
+  adjectif: 'un seul mot qui qualifie le nom',
+  complement: 'il commence par une préposition',
+  relative: 'il commence par un pronom relatif et contient un verbe',
+};
 
 function groupeNominalDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -471,7 +483,7 @@ function groupeNominalDraft(rng: Rng, level: Level): QuestionDraft {
           figure: texte(groupes.map((g) => g.phrase)),
           hint: 'Regarde la forme de chaque expansion : un mot, une préposition ou un pronom relatif.',
           etapes: bullesLignes(
-            choix.map(({ x }) => `« ${x.texte} » : ${TYPES_EXPANSION[x.type]}`),
+            choix.map(({ x }) => `« ${x.texte} » : ${RAISON_EXPANSION[x.type]}`),
             2,
           ),
         },
@@ -505,9 +517,9 @@ export const F3_FONCTIONS: readonly Skill[] = [
     id: 'f3-subordonnees-relatives',
     title: 'Les subordonnées relatives',
     memo: [
-      'La **proposition relative** complète un nom, son antécédent : elle est épithète ou apposition.',
-      'Sans virgule, elle est **épithète** : « Les élèves qui ont révisé ».',
+      'La **proposition relative** complète un nom, son antécédent : sans virgule, elle est **épithète** (« Les élèves qui ont révisé »).',
       'Entre virgules, elle est en **apposition** : « Mon oncle, qui habite Lyon, joue du violon ».',
+      'Sans nom devant elle, elle est sujet du verbe : « Qui sème le vent récolte la tempête ».',
     ],
     faits: faits3e('fonctions-programme', 'rel-fonctions', 'rel-virgules', 'relative-epithete', 'proverbe-relative'),
     sens: SENS_FONCTIONS_3E.relatives,

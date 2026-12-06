@@ -30,7 +30,7 @@ export type FonctionCompletive = (typeof FONCTIONS_COMPLETIVE)[number];
 
 export const POURQUOI_FONCTION: Readonly<Record<FonctionCompletive, string>> = {
   sujet: 'Ce n’est pas le sujet : le sujet se place devant le verbe qu’il commande.',
-  COD: 'Ce n’est pas un COD : le COD répond à « quoi ? » après le verbe.',
+  COD: 'Ce n’est pas un COD : le COD suit directement un verbe d’action, pas le verbe « être » ni un nom.',
   'attribut du sujet': 'Ce n’est pas un attribut : l’attribut suit le verbe « être ».',
   'complément du nom': 'Ce n’est pas un complément du nom : il précise un nom placé juste avant « que ».',
 };
@@ -39,6 +39,14 @@ export const ECRITURES_FONCTION: Readonly<Record<FonctionCompletive, readonly st
   COD: ['COD', 'complément d’objet direct'],
   'attribut du sujet': ['attribut du sujet', 'attribut'],
   'complément du nom': ['complément du nom'],
+};
+
+/** Pourquoi une complétive a telle fonction (pour les corrections du niveau 5). */
+export const RAISON_FONCTION: Readonly<Record<FonctionCompletive, string>> = {
+  sujet: 'elle se place avant le verbe et on peut la remplacer par « cela » : sujet',
+  COD: 'elle suit un verbe d’action et on peut la remplacer par « cela » : COD',
+  'attribut du sujet': 'elle suit le verbe « être » et on peut la remplacer par « cela » : attribut du sujet',
+  'complément du nom': 'elle précise un nom placé juste avant « que » : complément du nom',
 };
 
 export interface Completive {

@@ -16,12 +16,19 @@ import { FAITS_SUBORDINATION_4E } from './subordination-4e.donnees.ts';
 
 const prog = (id: string, citation: string): Fait => ({ id, source: 'francais-cycle4-2026', citation });
 
+const eduscol = (id: string, citation: string): Fait => ({ id, source: 'eduscol-grammaire-francais', citation });
+
 const FAITS_PROGRAMME_3E: readonly Fait[] = [
   prog(
     'ponctuation-programme',
     'Employer à bon escient le point-virgule et la virgule dans des phrases aux structures plus complexes.',
   ),
   prog('emphatique-programme', 'Identifier la phrase de forme emphatique et ses différents modes de construction.'),
+  eduscol(
+    'emphatique-moyens',
+    'La forme emphatique permet d’insister sur l’un des constituants de la phrase en le mettant en relief par l’un des trois moyens grammaticaux suivants : l’extraction, le détachement ou une combinaison de ces deux moyens.',
+  ),
+  eduscol('emphatique-latin', 'Le latin ne possédait pas de présentatif du type C’est… qui/que.'),
   prog(
     'sub-programme',
     'Comprendre les fonctions grammaticales des propositions subordonnées conjonctives et circonstancielles en évitant l’exhaustivité.',

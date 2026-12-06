@@ -293,6 +293,9 @@ const QUESTION_VALEUR: Readonly<Record<Valeur, string>> = {
   concession: 'annonce un obstacle qui n’empêche rien',
 };
 
+/** Le mot subordonnant ne contient pas le nom de l'idée (« à condition que » donnerait la réponse). */
+const sansIndice = (c: { mot: string; valeur: Valeur }) => !c.mot.includes(c.valeur);
+
 function circonstancielleDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
     case 1: {
@@ -345,7 +348,7 @@ function circonstancielleDraft(rng: Rng, level: Level): QuestionDraft {
       );
     }
     case 4: {
-      const c = rng.pick(CIRCONSTANCIELLES.filter((x) => x.rare));
+      const c = rng.pick(CIRCONSTANCIELLES.filter((x) => x.rare && sansIndice(x)));
       const autres = pickN(
         rng,
         VALEURS.filter((v) => v !== c.valeur),
@@ -367,7 +370,7 @@ function circonstancielleDraft(rng: Rng, level: Level): QuestionDraft {
     }
     default: {
       const trois = pickN(rng, VALEURS, 3);
-      const items = trois.map((v) => rng.pick(CIRCONSTANCIELLES.filter((c) => c.valeur === v)));
+      const items = trois.map((v) => rng.pick(CIRCONSTANCIELLES.filter((c) => c.valeur === v && sansIndice(c))));
       const completive = rng.pick(COMPLETIVES_CIRC);
       const lignes = rng.shuffle([
         ...items.map((c) => ({
@@ -611,7 +614,7 @@ export const F3_PHRASE_COMPLEXE: readonly Skill[] = [
     memo: [
       'La **virgule** sépare les éléments d’une liste, ferme la subordonnée placée avant la principale et encadre une précision.',
       'Le **point-virgule** sépare des propositions liées par une idée, surtout si elles contiennent déjà des virgules.',
-      'Une virgule ne sépare jamais le sujet de son verbe.',
+      'Une virgule seule ne sépare pas le sujet de son verbe.',
     ],
     faits: faits3e('ponctuation-programme', 'point-virgule', 'apposition-virgules', 'rel-virgules', 'juxtaposition'),
     sens: SENS_PHRASE_COMPLEXE_3E.ponctuation,
@@ -622,9 +625,10 @@ export const F3_PHRASE_COMPLEXE: readonly Skill[] = [
     title: 'La phrase emphatique',
     memo: [
       'Une **phrase emphatique** met un groupe en relief en changeant la construction de la phrase.',
-      'Trois constructions : « C’est Léa qui chante », « Cette histoire, je la connais », « Ce qui compte, c’est la réussite ».',
+      'Elle encadre le groupe (extraction : « C’est Léa qui chante ») ou le détache et le reprend (détachement : « Cette histoire, je la connais »).',
+      'Les deux se combinent : « Ce qui compte, c’est la réussite ».',
     ],
-    faits: faits3e('emphatique-programme'),
+    faits: faits3e('emphatique-programme', 'emphatique-moyens', 'emphatique-latin'),
     sens: SENS_PHRASE_COMPLEXE_3E.emphatique,
     generate: emphatiqueDraft,
   }),
@@ -644,7 +648,9 @@ export const F3_PHRASE_COMPLEXE: readonly Skill[] = [
       'conjonction-cause',
       'conjonction-but',
       'hypothese-mots',
+      'condition',
       'concession-mots',
+      'concession',
     ),
     sens: SENS_PHRASE_COMPLEXE_3E.circonstancielles,
     generate: circonstancielleDraft,
@@ -675,7 +681,7 @@ export const F3_PHRASE_COMPLEXE: readonly Skill[] = [
       'Un **connecteur logique** relie deux idées et montre leur rapport : cause, conséquence, opposition, addition ou exemple.',
       'Exemples : « car » (cause), « donc » (conséquence), « pourtant » (opposition), « de plus » (addition).',
     ],
-    faits: faits3e('connecteurs-programme', 'mais', 'car', 'donc'),
+    faits: faits3e('connecteurs-programme', 'mais', 'car'),
     sens: SENS_PHRASE_COMPLEXE_3E.connecteurs,
     generate: connecteurDraft,
   }),

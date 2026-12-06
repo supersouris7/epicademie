@@ -10,9 +10,9 @@ export const SENS_PHRASE_COMPLEXE_3E = {
   ],
   emphatique: [
     sens3e(
-      'usage',
-      'Le programme de 3e te demande de repérer la phrase emphatique et ses constructions.',
-      'emphatique-programme',
+      'histoire',
+      'Le latin n’avait pas de « c’est… qui/que » : ce tour est propre au français.',
+      'emphatique-latin',
     ),
   ],
   circonstancielles: [
@@ -56,7 +56,7 @@ export const OBSERVER_ROLE: Readonly<Record<RoleVirgule, string>> = {
   encadre: 'Enlève ce qui est entre les virgules : la phrase reste complète.',
   tete: 'Repère le mot subordonnant qui ouvre la phrase : la virgule ferme sa subordonnée.',
   liste: 'Repère des groupes de même nature, séparés par des virgules.',
-  juxta: 'Repère un verbe conjugué de chaque côté de la virgule.',
+  juxta: 'Repère un verbe conjugué de chaque côté de la virgule, sans mot subordonnant au début.',
 };
 
 /** Phrases ayant un seul type de virgule. */
@@ -550,13 +550,6 @@ export const CIRCONSTANCIELLES: readonly Circonstancielle[] = [
     'afin que tout le monde comprenne',
     'Le professeur parle lentement',
   ),
-  circR(
-    'but',
-    'de peur que',
-    'Il ferme la porte de peur que le chat sorte.',
-    'de peur que le chat sorte',
-    'Il ferme la porte',
-  ),
   circ(
     'but',
     'pour que',
@@ -875,7 +868,7 @@ export const ARTICULATIONS: Readonly<
 /** Connecteurs acceptés dans un trou placé après un point-virgule, devant une proposition complète. */
 export const ACCEPTES_TROU: Readonly<Record<'cause' | 'conséquence' | 'opposition' | 'addition', readonly string[]>> = {
   cause: ['car', 'en effet'],
-  conséquence: ['donc', 'par conséquent', 'c’est pourquoi', 'ainsi', 'alors'],
+  conséquence: ['donc', 'par conséquent', 'c’est pourquoi', 'en conséquence', 'ainsi', 'alors'],
   opposition: ['pourtant', 'cependant', 'toutefois', 'néanmoins', 'mais'],
   addition: ['de plus', 'en outre', 'par ailleurs', 'de surcroît'],
 };
