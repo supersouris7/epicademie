@@ -214,4 +214,32 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Nombre qui donne le rang : premier, deuxième, troisième…',
     example: '« segundo » est l’ordinal qui veut dire « deuxième ».',
   },
+  {
+    id: 'nombre-compose',
+    word: 'nombre composé',
+    forms: ['nombre composé', 'nombres composés'],
+    definition: 'Nombre écrit avec plusieurs mots : une dizaine, « y », puis une unité.',
+    example: '« treinta y cuatro » est un nombre composé : 30 + 4.',
+  },
+  {
+    id: 'imperatif',
+    word: 'impératif',
+    forms: ['impératif', 'impératifs'],
+    definition: 'Forme du verbe qui sert à donner un ordre ou une consigne.',
+    example: '« Escucha » et « Escuchad » sont deux formes de l’impératif.',
+  },
+  {
+    id: 'hispanophone',
+    word: 'hispanophone',
+    forms: ['hispanophone', 'hispanophones'],
+    definition: 'Qui parle espagnol.',
+    example: 'Le Chile est un pays hispanophone.',
+  },
+  {
+    id: 'capitale',
+    word: 'capitale',
+    forms: ['capitale', 'capitales'],
+    definition: 'Ville principale d’un pays, où siège son gouvernement.',
+    example: 'Madrid est la capitale de l’Espagne.',
+  },
 ];
