@@ -49,7 +49,7 @@ async function tapThrough(user: User) {
 async function skipIntro(user: User) {
   await screen.findByRole('button', { name: 'Passer' });
   await tapThrough(user);
-  await wait(3000);
+  await wait(4000);
   expect(await screen.findByRole('progressbar', { name: 'Mobs restants' })).toBeInTheDocument();
 }
 
@@ -65,7 +65,7 @@ describe('combat de boss', () => {
       const battle = [...server.battles.values()].at(-1);
       if (battle?.state.status !== 'fighting') break;
       await answer(user, server);
-      await wait(2000); // tir, touché, question suivante
+      await wait(5000); // tir, touché, invocation du mob suivant, question
       const arrival = screen.queryByTestId('boss-arrival');
       if (arrival) {
         sawArrival = true;
@@ -132,12 +132,15 @@ describe('combat de boss', () => {
     }
     await user.click(zone); // après la dernière bulle : le combat commence
     expect(pass).not.toBeInTheDocument();
-    await wait(1100);
+    // Invocation : le boss est encore là, le mob se matérialise à côté de lui, la question n'est pas encore là.
+    await wait(1000);
+    expect(screen.getByTestId('summoned-mob')).toBeInTheDocument();
+    expect(screen.queryByRole('tabpanel')).not.toBeInTheDocument();
+    await wait(2200);
     expect(await screen.findByRole('progressbar', { name: 'Mobs restants' })).toBeInTheDocument();
-    // « En garde ! » claque une fois le HUD en place, puis s'efface.
-    expect(screen.getByText('En garde !')).toBeInTheDocument();
-    await wait(1500);
     expect(screen.queryByText('En garde !')).not.toBeInTheDocument();
+    expect(await screen.findByRole('tabpanel')).toBeInTheDocument();
+    expect(screen.queryByTestId('summoned-mob')).not.toBeInTheDocument();
   });
 
   it('dialogues : « Passer » saute tout et lance le combat', async () => {
@@ -146,7 +149,7 @@ describe('combat de boss', () => {
     await wait(700);
     await user.click(screen.getByRole('button', { name: 'Passer' }));
     expect(screen.queryByRole('button', { name: 'Passer' })).not.toBeInTheDocument();
-    await wait(1100);
+    await wait(3000);
     expect(await screen.findByRole('progressbar', { name: 'Mobs restants' })).toBeInTheDocument();
   });
 
@@ -154,7 +157,7 @@ describe('combat de boss', () => {
     const { user } = renderApp(PATH, { fakeTimers: true, battleAnswers: true });
     await screen.findByRole('button', { name: 'Passer' });
     const replies = () => within(screen.getByTestId('battle-intro')).queryAllByRole('status');
-    await wait(1100);
+    await wait(1600);
     expect(replies()).toHaveLength(1);
     for (let k = 0; k < 7; k++) await wait(500); // le temps d'écrire et de lire la première
     expect(replies()).toHaveLength(2);
@@ -171,7 +174,7 @@ describe('combat de boss', () => {
     await skipIntro(user);
     for (let i = 0; i < 3; i++) {
       await answer(user, server);
-      await wait(1500);
+      await wait(2500);
       const next = await screen.findByRole('button', { name: /^(Continuer|Voir le résultat)$/ });
       // Après une réponse « pas encore » : un seul choix, rien qui mène à quitter le combat.
       expect(screen.queryByRole('button', { name: 'Pas maintenant' })).not.toBeInTheDocument();
@@ -196,7 +199,7 @@ describe('combat de boss', () => {
     });
     await skipIntro(user);
     await answer(user, server);
-    await wait(1500);
+    await wait(2500);
     expect(play).toHaveBeenCalledWith('hurt');
     expect(enable).toHaveBeenLastCalledWith(soundOn);
     play.mockRestore();
@@ -259,11 +262,11 @@ describe('combat de boss', () => {
     expect(scene).not.toHaveTextContent('COMBO');
     expect(scene.querySelector('[data-shot="critical"]')).toBeNull();
     expect(play).toHaveBeenCalledWith('correct');
-    await wait(1500);
+    await wait(5000);
     await answer(user, server);
     await wait(600);
     expect(screen.getByTestId('battle-scene')).toHaveTextContent('COMBO ×2');
-    await wait(1500);
+    await wait(5000);
     // Fin du combat gagnée d'avance : le bilan reprend les compteurs du serveur.
     const battle = [...server.battles.values()].at(-1)!;
     const question = { ...battle.state.question!, stage: 'piege' as const };
@@ -355,7 +358,7 @@ describe('combat de boss', () => {
     const { user, server, container } = renderApp(PATH, { fakeTimers: true, battleAnswers: right });
     await skipIntro(user);
     await answer(user, server);
-    await wait(600); // au milieu de l'animation
+    await wait(1000); // au milieu de l'animation
     const hud = container.querySelector('[data-hud-slot]')!;
     const scene = screen.getByTestId('battle-scene');
     // La scène suit le HUD (jamais par-dessus) ; ni énoncé ni saisie pendant ce temps.
@@ -367,7 +370,7 @@ describe('combat de boss', () => {
     const quips = container.querySelector('[data-quips]')!;
     expect(scene).toContainElement(quips as HTMLElement);
     expect(quips).not.toBeEmptyDOMElement();
-    await wait(1500);
+    await wait(right ? 4000 : 2500); // tir : + invocation du mob suivant
     expect(screen.queryByTestId('battle-scene')).not.toBeInTheDocument();
     expect(container.querySelector('[data-quips]')).toBeNull();
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
