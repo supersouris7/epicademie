@@ -52,7 +52,7 @@ const SITUATIONS: Readonly<Record<Terme, readonly string[]>> = {
   protocole: [
     'Deux appareils sont bien reliés, mais l’un écrit ses messages dans un format que l’autre ne sait pas lire.',
     'Un objet connecté et une tablette ne suivent pas les mêmes règles pour s’envoyer des messages.',
-    'Pour se comprendre, un ordinateur et une imprimante doivent appliquer les mêmes règles de communication.',
+    'Un ordinateur et une imprimante sont branchés, mais l’imprimante ne reconnaît pas la façon dont l’ordinateur écrit ses messages.',
   ],
   routeur: [
     'Le réseau d’une salle doit échanger des données avec le réseau de la salle voisine.',

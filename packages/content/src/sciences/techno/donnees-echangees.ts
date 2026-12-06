@@ -259,7 +259,7 @@ export const donneesEchangees = notion(
     title: 'Données échangées',
     memo: [
       'Un objet connecté envoie des **données** (la mesure d’un capteur) ou en reçoit (l’ordre d’un actionneur).',
-      'Un **type de donnée** dit sa forme : nombre, mot, **booléen** (vrai ou faux) ou **collection** de valeurs.',
+      'Un **type de donnée** dit sa forme : nombre, mot, **booléen** (vrai ou faux) ou **collection** (une liste) de valeurs.',
       'Un **bit** vaut 0 ou 1 : il peut représenter un booléen, par exemple 1 pour « ouverte ».',
     ],
     classe: '4e',

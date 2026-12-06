@@ -111,7 +111,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   const prises = plage.filter((n) => n !== libre);
   const objet = rng.pick(OBJETS);
   return {
-    prompt: `Tu ajoutes ${objet.indef} au réseau ${reseau}.x avec une adresse IP fixe prise entre ${reseau}.${plage[0]} et ${reseau}.${plage[4]}. Les adresses ${prises.map((n) => `${reseau}.${n}`).join(', ')} sont déjà données. Écris l’adresse à choisir.`,
+    prompt: `Tu ajoutes ${objet.indef} au réseau ${reseau}.x avec une adresse IP fixe prise de ${reseau}.${plage[0]} à ${reseau}.${plage[4]} (bornes comprises). Les adresses ${prises.map((n) => `${reseau}.${n}`).join(', ')} sont déjà données. Écris l’adresse à choisir.`,
     ...saisie(
       [adresse(reseau, libre)],
       prises.map(
