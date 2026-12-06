@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useNavigate } from 'react-router';
 import { useProfiles } from './api.ts';
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
-import { GameButton } from '../../shared/ui/game/GameButton.tsx';
+import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { assetSrc } from '../../design/assets.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useSession } from '../../shared/lib/session.ts';
@@ -15,7 +15,8 @@ import { onIntent } from '../../shared/lib/intent.ts';
 import { BlockSkeleton } from '../../shared/ui/Skeleton.tsx';
 import { prefetchParentData } from '../parent/index.ts';
 import { useRealtime } from '../realtime/index.ts';
-import { SignOutButton, StudentSpace, useMe } from '../account/index.ts';
+import { FRAME_BOX } from '../../design/frames.ts';
+import { DISCREET_PILL, SignOutButton, StudentSpace, useMe } from '../account/index.ts';
 import { useToast } from '../../shared/ui/Toast.tsx';
 
 /** Avatars plus petits sur téléphone ou écran bas : quatre profils et le blason tiennent sur un écran. */
@@ -188,12 +189,18 @@ export function ProfilePicker() {
               className="group flex w-full flex-col items-center gap-1 rounded-3xl p-1 outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]"
             >
               {/* Emplacement vide, comme ceux de l'équipement : creux sombre et « + », de la taille d'un avatar. */}
+              {/* Même boîte que les avatars (cadre et ornements) : le rond a le diamètre du portrait encadré. */}
               <span
                 aria-hidden
-                className="grid shrink-0 place-items-center rounded-full bg-black/40 shadow-[inset_0_4px_10px_rgba(0,0,0,0.6)] transition group-hover:scale-105 group-hover:bg-black/30 group-active:scale-95"
-                style={{ width: avatarSize, height: avatarSize }}
+                className="grid shrink-0 place-items-center"
+                style={{ width: avatarSize, aspectRatio: `${FRAME_BOX.width} / ${FRAME_BOX.height}` }}
               >
-                <span className="font-display text-5xl leading-none text-white/40 group-hover:text-white/70">+</span>
+                <span
+                  className="grid aspect-square place-items-center rounded-full bg-black/40 shadow-[inset_0_4px_10px_rgba(0,0,0,0.6)] transition group-hover:scale-105 group-hover:bg-black/30 group-active:scale-95"
+                  style={{ width: `${((FRAME_BOX.slot * 1.12) / FRAME_BOX.width) * 100}%` }}
+                >
+                  <span className="font-display text-4xl leading-none text-white/40 group-hover:text-white/70">+</span>
+                </span>
               </span>
             </button>
           </li>
@@ -208,16 +215,15 @@ export function ProfilePicker() {
             <StudentSpace />
           </div>
         ) : (
-          <GameButton
-            variant="accent"
-            size="md"
-            icon="icons-navigation-team"
-            className="flex-1"
+          <button
+            type="button"
+            className={DISCREET_PILL}
             onClick={() => void navigate('/parent')}
             {...onIntent(prepareParent)}
           >
+            <GameIcon id="icons-navigation-team" size={20} />
             Espace parent
-          </GameButton>
+          </button>
         )}
         <SignOutButton discreet />
       </div>

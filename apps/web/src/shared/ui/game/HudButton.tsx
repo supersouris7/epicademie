@@ -6,11 +6,14 @@ import { useMenuClose } from './gameMenu.tsx';
  */
 export function HudButton({
   label,
+  shortLabel,
   onClick,
   closeMenu = false,
   children,
 }: {
   readonly label: string;
+  /** Nom court affiché dans le menu du téléphone (le nom complet reste celui des lecteurs d'écran). */
+  readonly shortLabel?: string;
   readonly onClick: () => void;
   /** Dans le menu : le toucher le referme (pas le signalement, dont la fenêtre vit dans le menu). */
   readonly closeMenu?: boolean;
@@ -25,12 +28,13 @@ export function HudButton({
           onClick();
           if (closeMenu) close();
         }}
-        className="cartoon cartoon-press bg-surface-2 font-display flex min-h-12 w-full items-center gap-3 px-3 text-base"
+        aria-label={label}
+        className="cartoon cartoon-press bg-surface-2 font-display flex min-h-12 w-full items-center gap-3 px-3 text-left text-base whitespace-nowrap"
       >
         <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" aria-hidden>
           {children}
         </svg>
-        {label}
+        {shortLabel ?? label}
       </button>
     );
   return (

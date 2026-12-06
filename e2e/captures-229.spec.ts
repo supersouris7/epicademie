@@ -99,7 +99,7 @@ async function trainingEnd(page: Page, prefix: string, summary: Record<string, u
   });
   const ok = page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ });
   const next = page.getByRole('button', { name: /^Suivant|^Continuer$|^Oui, j’essaie$/ });
-  const end = page.getByTestId('end-value');
+  const end = page.getByTestId('end-value').or(page.getByRole('dialog', { name: /^Un coffre/ }));
   for (let i = 0; i < 80; i++) {
     await expect(ok.or(next).or(end).first()).toBeVisible();
     if (await end.isVisible()) break;
@@ -118,6 +118,13 @@ async function trainingEnd(page: Page, prefix: string, summary: Record<string, u
     if (last) await expect(next).toBeHidden();
   }
   await expect(end).toBeVisible();
+  // Coffre gagné : il s'ouvre tout seul avant le bilan.
+  const chest = page.getByRole('dialog', { name: /^Un coffre/ });
+  if (await chest.isVisible()) {
+    await chest.getByRole('button', { name: /Ouvrir le coffre/ }).click();
+    await page.getByRole('button', { name: 'Continuer' }).click();
+  }
+  await expect(page.getByTestId('end-value')).toBeVisible();
 }
 
 for (const [name, summary] of Object.entries(CASES)) {
@@ -135,8 +142,7 @@ for (const [name, summary] of Object.entries(CASES)) {
       await shot(page, `${file}-recap`, 500);
     }
     if (name === 'parfait') {
-      await page.getByRole('button', { name: 'Un coffre à ouvrir' }).click();
-      await shot(page, `${file}-coffre`, 800);
+      await expect(page.getByText('1 coffre', { exact: true })).toBeVisible();
     }
   });
 }

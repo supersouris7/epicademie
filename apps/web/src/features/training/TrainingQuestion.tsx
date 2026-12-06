@@ -22,6 +22,7 @@ export function TrainingQuestion({
   gender,
   onPick,
   onSubmit,
+  onBlank,
   onNext,
   bubble,
   onMemo,
@@ -33,6 +34,8 @@ export function TrainingQuestion({
   readonly bubble: ReactNode;
   readonly onPick: (point: Point | null) => void;
   readonly onSubmit: (response: Response) => void;
+  /** « OK » sans réponse. */
+  readonly onBlank: () => void;
   readonly onNext: (skipSimilar?: boolean) => void;
   readonly onMemo: () => void;
 }) {
@@ -80,6 +83,7 @@ export function TrainingQuestion({
             advice={advice}
             gender={gender}
             onSubmit={onSubmit}
+            onBlank={onBlank}
             onNext={onNext}
             bubble={bubble}
             onMemo={onMemo}
@@ -126,6 +130,7 @@ function AnswerDock({
   advice,
   gender,
   onSubmit,
+  onBlank,
   onNext,
   bubble,
   onMemo,
@@ -136,6 +141,8 @@ function AnswerDock({
   readonly advice: Skill['advice'];
   readonly gender: Profile['gender'];
   readonly onSubmit: (response: Response) => void;
+  /** « OK » sans réponse. */
+  readonly onBlank: () => void;
   readonly onNext: (skipSimilar?: boolean) => void;
   readonly bubble: ReactNode;
   readonly onMemo: () => void;
@@ -172,6 +179,7 @@ function AnswerDock({
           attempt={retry?.nonce ?? 0}
           picked={picked}
           onSubmit={onSubmit}
+          onBlank={onBlank}
           bubble={bubble}
         />
       )}

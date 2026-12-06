@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useBlankAnswer } from './blankAnswer.ts';
 import { MAX_TEXT } from './entry.ts';
 import { SubmitKey } from './NumPad.tsx';
 import { useDeviceKeyboard } from './useDeviceKeyboard.ts';
@@ -19,6 +20,7 @@ interface TextFieldProps {
  */
 export function TextField({ label, value, onChange, onSubmit, canSubmit, onUnknown }: TextFieldProps) {
   const input = useRef<HTMLInputElement>(null);
+  const blank = useBlankAnswer();
   useDeviceKeyboard(input);
   // Ordinateur (souris) : on tape tout de suite. Écran tactile : le clavier attend qu'on touche le champ.
   useEffect(() => {
@@ -44,6 +46,7 @@ export function TextField({ label, value, onChange, onSubmit, canSubmit, onUnkno
           if (e.nativeEvent.isComposing) return;
           if (e.key === 'Enter') {
             if (canSubmit) onSubmit();
+            else if (blank && !onUnknown) blank();
           } else if (e.key === '?' && value.trim() === '' && onUnknown) onUnknown();
           else return;
           e.preventDefault();

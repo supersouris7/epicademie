@@ -1,16 +1,13 @@
 /**
  * Dessin du feu continu (« feu doux ») : trois couches dont le bord ondule sous un bruit qui défile
- * vers le haut, et des étincelles. Fonctions pures sur un contexte 2D. Deux usages : la série de
- * l'accueil (repère : les pastilles à la hauteur `TRACK_Y`, canvas de `VIEW_HEIGHT` unités) et la
- * version basse des barres du HUD (`BarFire.tsx`).
+ * vers le haut, et des étincelles. Fonctions pures sur un contexte 2D : la série de l'accueil (repère :
+ * les pastilles à la hauteur `TRACK_Y`, canvas de `VIEW_HEIGHT` unités) et l'ouverture du jour.
+ * Les barres du HUD n'ont plus de feu : voir `../energy/`.
  */
 
 /** Hauteur du repère, et position du trait de la série dans ce repère. */
 export const VIEW_HEIGHT = 80;
 export const TRACK_Y = 54;
-
-/** Hauteurs (lit, pastilles, dernier jour), vitesse, rugosité du bord et nombre d'étincelles. */
-export const FIRE = { base: 10, peak: 30, last: 40, speed: 0.9, rough: 0.5, embers: 6 } as const;
 
 /**
  * Feu de la série (accueil) : il brûle DANS le gris parcouru de la barre (décision client du 01/12), sans
@@ -136,26 +133,6 @@ export function drawTrailFire(
     speed: 1,
     power: 1,
   });
-  ctx.restore();
-}
-
-/** Intérieur de la partie remplie d'une barre du HUD, dans le repère du canvas. */
-export interface BarFill {
-  readonly width: number;
-  readonly top: number;
-  readonly bottom: number;
-  readonly radius: number;
-}
-
-/** Feu d'une barre du HUD : même technique, découpé dans la partie remplie ; la bordure reste visible. */
-export function drawBarFire(ctx: CanvasRenderingContext2D, t: number, fill: BarFill, colors: FireColors, look: Look) {
-  const { width, top, bottom, radius } = fill;
-  const half = (bottom - top) / 2;
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(0, top, width, bottom - top, radius);
-  ctx.clip();
-  fillWithFire(ctx, t, { from: 0, to: width, y: top + half, half: () => half }, colors, look);
   ctx.restore();
 }
 

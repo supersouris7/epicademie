@@ -21,8 +21,10 @@ export async function captureFrame(frame: Locator, info: TestInfo, name: string)
 }
 
 /**
- * Le feu brûle (le dessin change) et les images de la page se suivent sans gel, processeur ralenti
- * 4 fois (téléphone d'entrée de gamme).
+ * Le dessin change (l'animation tourne) et les images de la page se suivent sans gel, processeur ralenti
+ * 4 fois (téléphone d'entrée de gamme). Contrôle robuste : une CI bat parfois à 30 Hz, donc on ne juge
+ * ni une image isolée ni un seuil de 60 Hz, mais la médiane (au moins ~25 images/s) et la part d'images
+ * franchement gelées (> 100 ms).
  */
 export async function expectSmoothFire(page: Page, info: TestInfo, canvas: Locator, name: string): Promise<void> {
   await canvas.scrollIntoViewIfNeeded();
@@ -45,21 +47,22 @@ export async function expectSmoothFire(page: Page, info: TestInfo, canvas: Locat
   });
   await cpu.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   const median = frames[Math.floor(frames.length / 2)]!;
-  const slow = frames.filter((f) => f > 50).length / frames.length;
-  const report = `image médiane ${median.toFixed(1)} ms, ${(100 * slow).toFixed(1)} % au-delà de 50 ms`;
-  console.log(`FEU ${name} ${info.project.name} : ${report}`);
-  info.annotations.push({ type: 'feu', description: `${name} : ${report}` });
-  expect(median).toBeLessThan(20);
+  const frozen = frames.filter((f) => f > 100).length / frames.length;
+  const report = `image médiane ${median.toFixed(1)} ms, ${(100 * frozen).toFixed(1)} % au-delà de 100 ms`;
+  console.log(`ANIMATION ${name} ${info.project.name} : ${report}`);
+  info.annotations.push({ type: 'animation', description: `${name} : ${report}` });
+  expect(median).toBeLessThan(40);
+  expect(frozen).toBeLessThan(0.15);
 }
 
-/** Feu d'une barre du HUD : absent (`null`), braises ou feu doux, contenu dans le HUD. */
-export async function expectBarFire(page: Page, level: 'embers' | 'flames' | null): Promise<void> {
-  const fire = page.getByTestId('bar-fire');
-  if (!level) return expect(fire).toHaveCount(0);
-  await expect(fire).toHaveAttribute('data-level', level);
-  // Hauteur bornée : jamais sous le HUD, donc jamais par-dessus la question.
-  const box = (await fire.boundingBox())!;
+/** Énergie d'une barre du HUD : absente (`null`) ou à un niveau, contenue dans le HUD. */
+export async function expectBarEnergy(page: Page, level: 'arcs' | 'dense' | 'overload' | null): Promise<void> {
+  const energy = page.getByTestId('bar-energy');
+  if (!level) return expect(energy).toHaveCount(0);
+  await expect(energy).toHaveAttribute('data-level', level);
+  // Marge de 8 px du canvas comprise : jamais sous le HUD, donc jamais par-dessus la question.
+  const box = (await energy.boundingBox())!;
   const hud = (await page.locator('[data-hud]').boundingBox())!;
   expect(box.y).toBeGreaterThanOrEqual(hud.y - 8);
-  expect(box.y + box.height).toBeLessThanOrEqual(hud.y + hud.height);
+  expect(box.y + box.height).toBeLessThanOrEqual(hud.y + hud.height + 8);
 }
