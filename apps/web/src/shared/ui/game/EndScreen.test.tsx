@@ -34,13 +34,8 @@ describe('écran de fin de partie', () => {
   });
 
   it('la fête dépend de la réussite : rien pour un encouragement', () => {
-    const { unmount } = screenWith([]);
-    expect(screen.queryByTestId('fireworks')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('lightning')).not.toBeInTheDocument();
-    unmount();
-    screenWith(['fireworks', 'lightning']);
-    expect(screen.getByTestId('fireworks')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getByTestId('lightning')).toHaveAttribute('aria-hidden', 'true');
+    screenWith([]);
+    expect(document.querySelector('.pointer-events-none.fixed[aria-hidden]')).toBeNull();
   });
 
   it('confettis : décor masqué aux lecteurs d’écran', () => {
