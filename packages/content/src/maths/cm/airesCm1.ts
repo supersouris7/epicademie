@@ -391,7 +391,7 @@ const aireN2 = (rng: Rng): QuestionDraft => {
     steps: [
       `Calcule les aires : ${rects.map((x, i) => `${noms[i]} = ${x.L} × ${x.l} = ${x.a}`).join(' ; ')}.`,
       'Compare les trois nombres.',
-      `Garde le plus grand : **${bonLabel.toLowerCase()}** (${rects[meilleur]?.a} carreaux).`,
+      `Garde le plus grand : **${bonLabel.toLowerCase().replace(/ ([abc])$/, (_, l: string) => ` ${l.toUpperCase()}`)}** (${rects[meilleur]?.a} carreaux).`,
     ],
     targetSeconds: 45,
   };

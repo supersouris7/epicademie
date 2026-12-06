@@ -173,7 +173,7 @@ const figuresN1 = (rng: Rng): QuestionDraft => {
     hint: 'Compte les côtés, puis regarde les petits traits et les angles droits.',
     steps: [
       'Compte les côtés de la figure.',
-      'Regarde les petits traits : ils marquent les côtés égaux. Un carré marque les angles droits.',
+      'Regarde les petits traits : ils marquent les côtés égaux. Un petit carré dans un coin marque un angle droit.',
       `Choisis le bon nom : **${min1(f.nom)}**.`,
     ],
     targetSeconds: 20,
@@ -722,7 +722,7 @@ const symetrieN5 = (rng: Rng): QuestionDraft => {
     hint: 'Compte les carreaux de A à la droite, puis pense à l’autre côté.',
     steps: [
       `Compte les carreaux de A jusqu’à la droite rouge : ${dist}.`,
-      `Retiens ceci : le symétrique est à ${dist} carreaux de l’autre côté.`,
+      `Retiens ceci : le symétrique est à ${dist} ${dist > 1 ? 'carreaux' : 'carreau'} de l’autre côté.`,
       `Additionne les deux morceaux : ${dist} + ${dist} = **${2 * dist}** carreaux.`,
     ],
     targetSeconds: 45,
@@ -1292,7 +1292,7 @@ export function geometrieCm1({ S, id }: Contexte): readonly Skill[] {
       'Reconnaître et nommer les figures suivantes en faisant référence à leur définition : triangle, triangle rectangle, triangle isocèle, triangle équilatéral, quadrilatère, carré, rectangle et losange',
       [
         'Carré : 4 côtés égaux et 4 angles droits ; rectangle : 4 angles droits ; losange : 4 côtés égaux.',
-        'Triangle isocèle : 2 côtés égaux ; équilatéral : 3 côtés égaux ; rectangle : un angle droit.',
+        'Triangle isocèle : 2 côtés égaux ; équilatéral : 3 côtés égaux ; triangle rectangle : un angle droit.',
       ],
       parNiveau([figuresN1, figuresN2, figuresN3, figuresN4, figuresN5]),
     ),

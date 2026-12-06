@@ -120,6 +120,18 @@ const FRACTIONS: readonly Fraction[] = [
   },
 ];
 
+/** Le calcul qui mène au nombre de minutes, pour que l'enfant le refasse seul. */
+const CALCUL_N1: Readonly<Record<string, string>> = {
+  'une demi-heure': '60 ÷ 2 = 30',
+  'un quart d’heure': '60 ÷ 4 = 15',
+  'trois quarts d’heure': '3 × 15 = 45',
+  'une heure': '1 × 60 = 60',
+  '2 heures': '2 × 60 = 120',
+  '3 heures': '3 × 60 = 180',
+  'une heure et demie': '60 + 30 = 90',
+  '4 heures': '4 × 60 = 240',
+};
+
 const dureesN1 = (rng: Rng): QuestionDraft => {
   const q = rng.pick(FRACTIONS);
   return {
@@ -133,7 +145,7 @@ const dureesN1 = (rng: Rng): QuestionDraft => {
     steps: [
       'Rappelle-toi la règle : 1 heure = 60 minutes.',
       'Imagine une horloge : le grand tour fait 60 minutes.',
-      `Cherche la part du tour : ${q.p} = **${q.a} min**.`,
+      `Calcule pour ${q.p} : ${CALCUL_N1[q.p] ?? `${q.a}`}, donc **${q.a} min**.`,
     ],
     targetSeconds: 15,
   };
