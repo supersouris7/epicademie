@@ -43,3 +43,10 @@ Trois niveaux (Observer, Comparer, Vérifier). Contraintes vérifiées par `camp
   brut désigne toujours le mauvais site, le débit à durée égale n'a qu'un gagnant.
 - N3 : 10 000 tirages ; jours normaux 3-9, jour de pluie 1-2 (inférieur à tous les autres), au moins 2 jours gagnés,
   au plus 1 inversé, écart d'au moins 5 ; un relevé de 20 minutes dans la moitié des cas.
+
+## Niveau et sources
+
+- Niveau visé : cycle 4 (la classe précise n'est pas affichée).
+- Les sources du catalogue gardent `checked: false` : les textes officiels n'ont pas pu être ouverts depuis l'atelier.
+  Sources à confirmer sur le BO (maths : BO n° 10 du 05/03/2026 ; sciences, cycle 3 : BO n° 24 du 11/06/2026).
+- Compétence travaillée : interpréter des résultats (comparer à durée égale, distinguer observé et supposé).

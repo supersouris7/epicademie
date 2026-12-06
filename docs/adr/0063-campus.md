@@ -22,7 +22,7 @@ suivantes.
 - **Campagne** : `campus_runs` (au plus une par profil) garde la graine du scénario, la carte courante et les choix déjà
   essayés. Le scénario est régénéré de la graine à chaque réponse (générateurs purs et déterministes) ; la 1re partie d'un
   niveau utilise le scénario par défaut (graine nulle), les rejeux un nouveau tirage. Une erreur grise le choix essayé, sans
-  pénalité ; la dernière bonne réponse termine le niveau (une seule fois : la ligne de réponse est verrouillée) et écrit le carnet.
+  pénalité ; la dernière bonne réponse termine le niveau (une seule fois : la ligne de réponse est verrouillée) ; le carnet ne garde que la 1re décision de chaque niveau.
 - **Données minimales par profil** : `campus_nodes` (financé / terminé, emplacement du panneau), `campus_notebook`
   (niveau + valeurs, jamais de texte libre ; 50 entrées au plus), `campus_runs`. Suppression en cascade avec le profil ;
   l'export et l'effacement du compte famille les couvrent. Aucune donnée personnelle nouvelle.

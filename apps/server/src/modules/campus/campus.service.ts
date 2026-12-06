@@ -99,6 +99,55 @@ export function createCampusService({ db, clock, random }: CampusDeps) {
     };
   }
 
+  /** Réponse à la carte en cours ; `'stale'` : campagne ou carte absente du catalogue (elle est alors abandonnée). */
+  async function answerIn(
+    tx: Executor,
+    profileId: string,
+    { cardId, choice }: CampusAnswer,
+  ): Promise<CampusAnswerResult | 'stale'> {
+    if (!(await profilesRepo(tx).findForUpdate(profileId))) throw notFound(PROFILE_NOT_FOUND);
+    const repo = campusRepo(tx);
+    const run = await repo.runForUpdate(profileId);
+    if (!run) return 'stale';
+    const current = (() => {
+      try {
+        return scenarioOf(run);
+      } catch {
+        return null;
+      }
+    })();
+    const card = current?.scenario.cards[run.cardIndex];
+    if (!current || !card) {
+      await repo.endRun(profileId);
+      return 'stale';
+    }
+    const { level, scenario } = current;
+    if (card.id !== cardId) throw conflict('Cette carte n’est plus en cours.');
+    if (!card.choices.some((c) => c.id === choice)) throw badRequest('Choix inconnu.');
+    if (choice !== card.correct) {
+      const tried = run.tried.includes(choice) ? run.tried : [...run.tried, choice];
+      await repo.setRunCard(profileId, run.cardIndex, tried);
+      return { correct: false, consequence: card.consequences[choice] ?? null, card: viewOf(run, tried), done: null };
+    }
+    if (run.cardIndex + 1 < scenario.cards.length) {
+      const next = { ...run, cardIndex: run.cardIndex + 1 };
+      await repo.setRunCard(profileId, next.cardIndex, []);
+      return { correct: true, consequence: null, card: viewOf(next, []), done: null };
+    }
+    // Dernière carte : le niveau est terminé. Le panneau est posé à la 1re réussite et ne bouge plus ; le carnet ne
+    // garde que la 1re décision de chaque niveau (les rejeux ne l'évincent pas).
+    const first = await repo.complete(profileId, level.id, scenario.placed, clock.now());
+    if (first) await repo.addNotebook(profileId, level.id, { ...scenario.notebook });
+    await repo.endRun(profileId);
+    const node = (await repo.nodes(profileId)).find((r) => r.nodeId === level.id);
+    return {
+      correct: true,
+      consequence: null,
+      card: null,
+      done: { node: level.id, ...level.notebook(scenario.notebook), first, placed: node?.placed ?? null },
+    };
+  }
+
   return {
     state: (profileId: string): Promise<CampusState> => state(db, profileId),
 
@@ -112,6 +161,7 @@ export function createCampusService({ db, clock, random }: CampusDeps) {
         // Le verrou du profil d'abord : les demandes simultanées passent l'une après l'autre.
         if (!(await profiles.findForUpdate(profileId))) throw notFound(PROFILE_NOT_FOUND);
         const repo = campusRepo(tx);
+        if (!(await repo.hasPlayed(profileId))) throw conflict('Le Campus s’ouvre après ta première partie.');
         const { level, previous } = campusLevel(nodeId);
         const rows = await repo.nodes(profileId);
         if (rows.some((r) => r.nodeId === nodeId)) throw conflict('Ce projet est déjà financé.');
@@ -144,45 +194,10 @@ export function createCampusService({ db, clock, random }: CampusDeps) {
      * Répond à la carte en cours. Une erreur donne sa conséquence et grise le choix essayé (aucune pénalité, on ne reste
      * jamais bloqué) ; la dernière bonne réponse termine le niveau et écrit le carnet.
      */
-    answer(profileId: string, { cardId, choice }: CampusAnswer): Promise<CampusAnswerResult> {
-      return db.transaction(async (tx) => {
-        if (!(await profilesRepo(tx).findForUpdate(profileId))) throw notFound(PROFILE_NOT_FOUND);
-        const repo = campusRepo(tx);
-        const run = await repo.runForUpdate(profileId);
-        if (!run) throw conflict('Aucune recherche en cours.');
-        const { level, scenario } = scenarioOf(run);
-        const card = scenario.cards[run.cardIndex];
-        if (!card) throw conflict('Aucune recherche en cours.');
-        if (card.id !== cardId) throw conflict('Cette carte n’est plus en cours.');
-        if (!card.choices.some((c) => c.id === choice)) throw badRequest('Choix inconnu.');
-        if (choice !== card.correct) {
-          const tried = run.tried.includes(choice) ? run.tried : [...run.tried, choice];
-          await repo.setRunCard(profileId, run.cardIndex, tried);
-          return {
-            correct: false,
-            consequence: card.consequences[choice] ?? null,
-            card: viewOf(run, tried),
-            done: null,
-          };
-        }
-        if (run.cardIndex + 1 < scenario.cards.length) {
-          const next = { ...run, cardIndex: run.cardIndex + 1 };
-          await repo.setRunCard(profileId, next.cardIndex, []);
-          return { correct: true, consequence: null, card: viewOf(next, []), done: null };
-        }
-        // Dernière carte : le niveau est terminé (le panneau est posé à la 1re réussite et ne bouge plus).
-        const first = await repo.complete(profileId, level.id, scenario.placed, clock.now());
-        await repo.addNotebook(profileId, level.id, { ...scenario.notebook });
-        await repo.endRun(profileId);
-        const node = (await repo.nodes(profileId)).find((r) => r.nodeId === level.id);
-        const placed = node?.placed ?? null;
-        return {
-          correct: true,
-          consequence: null,
-          card: null,
-          done: { node: level.id, ...level.notebook(scenario.notebook), first, placed },
-        };
-      });
+    async answer(profileId: string, input: CampusAnswer): Promise<CampusAnswerResult> {
+      const result = await db.transaction(async (tx) => answerIn(tx, profileId, input));
+      if (result === 'stale') throw conflict('Aucune recherche en cours.');
+      return result;
     },
 
     async notebook(profileId: string): Promise<CampusNotebookEntry[]> {

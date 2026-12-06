@@ -88,6 +88,8 @@ interface Statement {
   readonly observed: boolean;
   /** Supposé : pourquoi on ne peut pas l'écrire comme un fait. */
   readonly reason?: string;
+  /** Ce que répond un visiteur devant le panneau d'essai. */
+  readonly reply?: string;
   readonly term?: Term;
 }
 
@@ -99,23 +101,27 @@ const STATEMENTS: Readonly<Record<string, Statement>> = {
   's-poissons': {
     text: 'Il y a des poissons au fond.',
     observed: false,
-    reason: 'Personne ne les a vus : on ne peut pas l’écrire comme un fait.',
+    reply: 'Je n’en vois aucun !',
+    reason: 'Personne n’en a vu : ce n’est qu’une idée à vérifier.',
   },
   's-soir': {
     text: 'Les canards reviendront ce soir.',
     observed: false,
-    reason: 'Ce soir n’est pas encore arrivé : c’est une idée à vérifier.',
+    reply: 'Ce soir, il n’y a encore personne !',
+    reason: 'Ce soir n’est pas encore arrivé : ce n’est qu’une idée à vérifier.',
   },
   's-eau': {
     text: 'Les animaux aiment la mare parce que l’eau est propre.',
     observed: false,
-    reason: 'L’eau n’a pas été mesurée : c’est une hypothèse.',
+    reply: 'Qui a mesuré l’eau ?',
+    reason: 'L’eau n’a pas été mesurée : c’est une hypothèse à tester.',
     term: TERMS.hypothese,
   },
   's-ruisseau': {
     text: 'Il y a plus d’animaux ici qu’au ruisseau.',
     observed: false,
-    reason: 'On n’a pas encore regardé le ruisseau !',
+    reply: 'Je n’ai pas vu le ruisseau, moi !',
+    reason: 'On n’a pas encore regardé le ruisseau : ce n’est qu’une idée à vérifier.',
   },
 };
 const OBSERVED_IDS = Object.keys(STATEMENTS).filter((id) => STATEMENTS[id]?.observed);
@@ -148,7 +154,7 @@ export function buildN1(p: N1Params, rng: Rng | null): Scenario {
   const total = p.l + p.c + p.g + p.h;
   const values: Values = { l: p.l, c: p.c, g: p.g, h: p.h, total };
   const releve = table(
-    'Relevé à la mare, au printemps (durée : 30 minutes)',
+    'Relevé à la mare, en fin de printemps (durée : 30 minutes)',
     ['Animal', 'Nombre'],
     [
       ['Libellules', p.l],
@@ -158,7 +164,7 @@ export function buildN1(p: N1Params, rng: Rng | null): Scenario {
     ],
   );
   const intro =
-    'Ton premier relevé à la mare, au printemps. Durée : 30 minutes. Chaque animal est compté une seule fois.';
+    'Ton premier relevé à la mare, en fin de printemps. Durée : 30 minutes. Chaque animal est compté une seule fois.';
   const tri = p.picks.map((id, i): CardDef => {
     const s = STATEMENTS[id];
     if (!s) throw new Error(`affirmation inconnue : ${id}`);
@@ -182,7 +188,9 @@ export function buildN1(p: N1Params, rng: Rng | null): Scenario {
       correct: s.observed ? 'observe' : 'suppose',
       consequences: s.observed
         ? { suppose: 'C’est noté dans ton relevé : tu l’as vu toi-même.' }
-        : { observe: `Le panneau de la cabane afficherait « ${text} » comme un fait. ${s.reason ?? ''}`.trim() },
+        : {
+            observe: `Le panneau d’essai affiche « ${text} ». Un visiteur répond : « ${s.reply ?? ''} » La mention est barrée. ${s.reason ?? ''}`,
+          },
     };
   });
   const sums = arrange(
@@ -302,7 +310,16 @@ export function buildN2(p: N2Params, rng: Rng | null): Scenario {
   const nL = (p.rB * p.dL) / 10;
   const nC = p.rH;
   const k = p.dL / 10;
-  const v: Values = { nL, nC, dL: p.dL, k, low: SITES[low].le, Low: SITES[low].Le, lowAt: SITES[low].at };
+  const v: Values = {
+    nL,
+    nC,
+    dL: p.dL,
+    k,
+    high: SITES[high].le,
+    low: SITES[low].le,
+    Low: SITES[low].Le,
+    lowAt: SITES[low].at,
+  };
   const first = table(
     'Relevés de durées différentes',
     ['Lieu', 'Animaux', 'Durée'],
@@ -321,9 +338,9 @@ export function buildN2(p: N2Params, rng: Rng | null): Scenario {
   const vf = trueFalse(
     {
       id: 'vf',
-      intro: 'Deux relevés au printemps : un à la mare, un au ruisseau.',
+      intro: 'Deux relevés en fin de printemps : un à la mare, un au ruisseau.',
       table: first,
-      prompt: fill('On peut en conclure qu’il y a plus d’animaux {lowAt}, puisque {nL} est plus grand que {nC}.', v),
+      prompt: fill('Puisque {nL} est plus grand que {nC}, on peut dire que {low} attire plus d’animaux que {high}.', v),
       terms: [TERMS.duree],
     },
     'faux',
@@ -493,7 +510,7 @@ export function buildN3(p: N3Params, rng: Rng | null): Scenario {
   const cell = (site: Site, j: 0 | 1 | 2) =>
     p.long?.day === j && p.long.site === site ? `${2 * valueOf(site, j)} (20 min)` : valueOf(site, j);
   const releve = table(
-    'Relevés de 10 minutes sur 3 jours, au printemps',
+    'Relevés de 10 minutes sur 3 jours, en fin de printemps',
     ['Jour', 'Mare', 'Ruisseau'],
     ([0, 1, 2] as const).map((j) => [
       j === p.rain ? `Jour ${j + 1} (pluie)` : `Jour ${j + 1}`,
@@ -502,7 +519,7 @@ export function buildN3(p: N3Params, rng: Rng | null): Scenario {
     ]),
   );
   const invertedDay = ([0, 1, 2] as const).find((j) => p.b[j] > p.a[j]);
-  const intro = `Trois jours de relevés au printemps, chacun de 10 minutes.${p.long ? ' Un relevé a duré 20 minutes : sa case l’indique.' : ''}`;
+  const intro = `Trois jours de relevés en fin de printemps, chacun de 10 minutes.${p.long ? ' Un relevé a duré 20 minutes : sa case l’indique.' : ''}`;
   const jour1 = trueFalse(
     { id: 'jour', intro, table: releve, prompt: 'Un seul jour de relevé suffit pour être sûr.', terms: [] },
     'faux',

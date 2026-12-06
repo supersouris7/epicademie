@@ -165,7 +165,9 @@ describe('Campus : N2 (Comparer)', () => {
             expect(compare.consequences).toHaveProperty('autant');
             // Vrai/faux : « plus à {site long} » est faux (faux est la seule bonne réponse).
             expect(cardOf(s, 'vf').correct).toBe('faux');
-            expect(cardOf(s, 'vf').prompt).toContain(low === 'mare' ? 'à la mare' : 'au ruisseau');
+            expect(cardOf(s, 'vf').prompt).toContain(
+              `on peut dire que ${low === 'mare' ? 'la mare' : 'le ruisseau'} attire`,
+            );
             // Calcul guidé : 3 valeurs positives distinctes, la bonne est rB.
             const calcul = cardOf(s, 'calcul');
             const values = calcul.choices.map((x) => Number(x.label));
@@ -371,7 +373,7 @@ describe('Campus : catalogue', () => {
     const json = JSON.stringify(view);
     expect(json).not.toContain('correct');
     expect(json).not.toContain('consequence');
-    expect(json).not.toContain('Le panneau de la cabane afficherait');
+    expect(json).not.toContain('Le panneau d’essai affiche');
     expect(view.tried).toEqual(['suppose']);
   });
 });

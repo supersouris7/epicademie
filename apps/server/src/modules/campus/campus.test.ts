@@ -121,6 +121,18 @@ describe('Campus : accès et état', () => {
 });
 
 describe('Campus : financement', () => {
+  beforeEach(async () => {
+    await finishAGame();
+  });
+
+  it('refuse de financer avant la première partie terminée, sans rien débiter', async () => {
+    await t.database.db.delete(sessions);
+    await setCoins(500);
+    const res = await fund('n1');
+    expect(res.statusCode).toBe(409);
+    expect(await coinsOf()).toBe(500);
+  });
+
   it('sans assez de pièces : refus 409, rien débité', async () => {
     await setCoins(CAMPUS_PRICES.n1 - 1);
     const res = await fund('n1');
@@ -174,6 +186,10 @@ describe('Campus : financement', () => {
 });
 
 describe('Campus : campagnes', () => {
+  beforeEach(async () => {
+    await finishAGame();
+  });
+
   it('sans financement : pas de campagne', async () => {
     const res = await start('n1');
     expect(res.statusCode).toBe(409);
@@ -216,7 +232,7 @@ describe('Campus : campagnes', () => {
     await setCoins(50);
     await fund('n1');
     const started = await start('n1');
-    expect(started.body).not.toMatch(/correct|consequence|afficherait/);
+    expect(started.body).not.toMatch(/correct|consequence|panneau d’essai/);
     const card = started.json<CampusRun>().card;
     expect(card).toMatchObject({ id: 't1', position: 1, total: 6, stage: 'Observer', kind: 'tri' });
     expect(card.table?.headers).toEqual(['Animal', 'Nombre']);
@@ -229,6 +245,23 @@ describe('Campus : campagnes', () => {
     const next = (await answer('t1', 'observe')).json<CampusAnswerResult>();
     expect(next).toMatchObject({ correct: true, consequence: null, done: null });
     expect(next.card).toMatchObject({ id: 't2', position: 2, tried: [] });
+  });
+
+  it('campagne dont le niveau a disparu du catalogue : abandonnée proprement (409), pas de 500', async () => {
+    await setCoins(50);
+    await fund('n1');
+    await start('n1');
+    await t.database.db
+      .update(campusRuns)
+      .set({ nodeId: 'n9' as never })
+      .where(eq(campusRuns.profileId, profile.id));
+    expect((await answer('t1', 'observe')).statusCode).toBe(409);
+    expect(await rowCount('campus_runs')).toBe(0);
+    await t.database.db.delete(campusRuns);
+    await start('n1');
+    await t.database.db.update(campusRuns).set({ cardIndex: 99 }).where(eq(campusRuns.profileId, profile.id));
+    expect((await answer('t1', 'observe')).statusCode).toBe(409);
+    expect(await rowCount('campus_runs')).toBe(0);
   });
 
   it('refuse une carte qui n’est plus en cours et un choix inconnu', async () => {
@@ -282,8 +315,9 @@ describe('Campus : campagnes', () => {
     expect(s.coins).toBe(0);
     expect(s.places.map((p) => p.elements)).toEqual([['cabane'], ['poste', 'panneau'], [], []]);
     const book = (await t.http.inject(`${base()}/notebook`)).json<CampusNotebookEntry[]>();
-    expect(book).toHaveLength(7);
-    expect(book.map((b) => b.node).slice(0, 4)).toEqual(['n3', 'n3', 'n3', 'n3']);
+    // Le carnet ne garde que la 1re décision de chaque niveau : les rejeux ne l'enrichissent pas.
+    expect(book).toHaveLength(3);
+    expect(book.map((b) => b.node)).toEqual(['n3', 'n2', 'n1']);
   });
 
   it('le carnet ne garde que les 50 entrées les plus récentes', async () => {
@@ -297,6 +331,10 @@ describe('Campus : campagnes', () => {
 });
 
 describe('Campus : indépendance et isolation', () => {
+  beforeEach(async () => {
+    await finishAGame();
+  });
+
   it('ne rapporte rien : ni XP, ni pièces, ni diamants, ni coffres, ni missions, ni parties', async () => {
     await setCoins(500);
     await fund('n1');
@@ -306,7 +344,6 @@ describe('Campus : indépendance et isolation', () => {
     const p = (await t.http.inject('/api/v1/profiles')).json<Profile[]>().find((x) => x.id === profile.id);
     expect(p).toMatchObject({ xp: 0, coins: 500 - 50 - 120, diamonds: 2 });
     for (const table of [
-      'sessions',
       'attempts',
       'boss_records',
       'medal_rewards',
@@ -321,6 +358,8 @@ describe('Campus : indépendance et isolation', () => {
       'defi_records',
     ])
       expect(await rowCount(table), table).toBe(0);
+    // Seule la partie terminée avant le Campus existe : rien n'est ajouté.
+    expect(await rowCount('sessions')).toBe(1);
   });
 
   it('une autre famille ne voit rien : 404 sur chaque route, et rien n’est débité', async () => {
@@ -372,5 +411,28 @@ describe('Campus : indépendance et isolation', () => {
     expect(progression.campusNodes).toHaveLength(1);
     expect(progression).toHaveProperty('campusNotebook');
     expect(progression).toHaveProperty('campusRuns');
+  });
+});
+
+describe('Campus : limitation de débit', () => {
+  it('la limite globale s’applique à la réponse aux cartes', async () => {
+    const limited = await createTestApp({ config: { rateLimitMax: 10 } });
+    try {
+      const created = await limited.http.inject({ method: 'POST', url: '/api/v1/profiles', payload: profileInput() });
+      const id = created.json<Profile>().id;
+      const codes: number[] = [];
+      for (let i = 0; i < 25; i++) {
+        const res = await limited.http.inject({
+          method: 'POST',
+          url: `/api/v1/profiles/${id}/campus/run/answer`,
+          payload: { cardId: 't1', choice: 'observe' },
+        });
+        codes.push(res.statusCode);
+      }
+      expect(codes).toContain(429);
+      expect(codes[0]).toBe(409);
+    } finally {
+      await limited.close();
+    }
   });
 });
