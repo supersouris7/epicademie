@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CAMPUS_COSTS, CAMPUS_EVENT_EVERY, type CampusEquipmentId, type CampusTargetId } from '@epicademie/shared';
 import { createRng } from '../rng.ts';
 import { buildCampaign, GENERATORS, quarterOf } from './campaigns.ts';
@@ -29,6 +29,9 @@ import {
   type RunState,
 } from './rules.ts';
 import { createCampusSim } from './sim.ts';
+
+// Ces tests parcourent toutes les campagnes (des milliers de cartes) : délai large pour la CI chargée.
+vi.setConfig({ testTimeout: 60_000 });
 
 const SEEDS = 2000;
 
