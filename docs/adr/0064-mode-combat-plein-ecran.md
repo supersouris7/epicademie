@@ -12,7 +12,7 @@ héros. Les animations d'impact étaient légères et les dialogues d'ouverture,
 ## Décision
 
 - **Un seul fond**, plein écran : un quadrillage dessiné en code (`BattleBackdrop`). Point d'entrée d'un futur décor
-  image : `design/battleBackground.ts` (`BATTLE_BACKGROUND_IMAGE`). Les arènes, leur tirage (`randomArena`), leurs
+  image : `design/battleBackground.ts` (`BATTLE_BACKGROUND_IMAGE`). Il ne sert que pendant les animations (dialogues, tirs, ripostes, K.O.) : pendant les questions, le fond du jeu (`GameBackdrop`). Aucune ligne de sol, seulement une ombre douce sous les pieds. Les arènes, leur tirage (`randomArena`), leurs
   cadrages (`assets:arenas`) et leurs entrées du catalogue sont supprimés.
 - **Sprites de combat en bandes alignées** (`pnpm --filter @epicademie/web assets:combat`, planches dans
   `assets-src/originals/{characters,bosses}/<id>/combat/`) : détection des formes par composantes d'opacité (les débris

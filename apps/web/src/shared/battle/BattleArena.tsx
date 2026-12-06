@@ -107,15 +107,6 @@ export function BattleArena(props: BattleArenaProps) {
         role="img"
         aria-label={`${HERO_NAMES[hero]} contre ${enemy?.name ?? '…'}`}
       >
-        {/* Sol : une bande sombre et sa ligne d'horizon, sur toute la largeur de l'écran. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute bottom-0 left-1/2 w-screen -translate-x-1/2 border-t-[3px] border-[#ff8a1f]/70"
-          style={{
-            height: 'var(--ground)',
-            background: 'linear-gradient(180deg, rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.08))',
-          }}
-        />
         {/* Héros : il arrive en courant depuis la gauche. */}
         <motion.div
           className="absolute flex items-end justify-center"
