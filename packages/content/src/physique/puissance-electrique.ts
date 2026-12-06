@@ -162,7 +162,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const i = rng.pick(a.intensites);
   const p = mul(u, i);
   return {
-    prompt: `${a.nom} fonctionne sous une tension de ${fmt(u)} V. Il est traversé par un courant de ${fmt(i)} A. Calcule sa puissance, en W.`,
+    prompt: `${a.nom} fonctionne sous une tension de ${fmt(u)} V. Le courant qui traverse l’appareil a une intensité de ${fmt(i)} A. Calcule sa puissance, en W.`,
     answer: num(p, 'W'),
     traps: traps(p, [
       [add(u, i), 'On n’additionne pas : P = U × I, c’est un produit.'],
@@ -216,7 +216,7 @@ const niveau4Tension = (rng: Rng): QuestionDraft => {
   const i = rng.pick([2, 3, 4, 5]);
   const p = u * i;
   return {
-    prompt: `${nom} a une puissance de ${p} W. Il est traversé par un courant de ${i} A. Calcule la tension à ses bornes, en V.`,
+    prompt: `${nom} a une puissance de ${p} W. Le courant qui traverse l’appareil a une intensité de ${i} A. Calcule la tension à ses bornes, en V.`,
     answer: num(u, 'V'),
     traps: traps(r(u), [
       [p * i, 'On ne multiplie pas : P = U × I, donc U = P ÷ I.'],
@@ -242,7 +242,7 @@ const niveau4Milliamperes = (rng: Rng): QuestionDraft => {
   const i = r(ma, 1000);
   const p = mul(r(u), i);
   return {
-    prompt: `${nom} fonctionne sous ${u} V. Elle est traversée par un courant de ${ma} mA. Calcule sa puissance, en W.`,
+    prompt: `${nom} fonctionne sous ${u} V. Le courant qui traverse l’appareil a une intensité de ${ma} mA. Calcule sa puissance, en W.`,
     answer: num(p, 'W'),
     traps: traps(p, [
       [u * ma, 'Tu as gardé les milliampères. Convertis d’abord l’intensité en ampères.'],

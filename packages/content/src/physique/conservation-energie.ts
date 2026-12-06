@@ -279,7 +279,7 @@ const niveau4DeuxSorties = (rng: Rng): QuestionDraft => {
   const b = rng.pick([10, 20, 30]);
   const th = e - a - b;
   return {
-    prompt: `${objet} reçoit ${e} J d’énergie chimique de sa pile. Il convertit ${a} J en énergie cinétique et ${b} J en énergie lumineuse. Le reste est converti en énergie thermique. Calcule l’énergie thermique, en J.`,
+    prompt: `${objet} reçoit ${e} J d’énergie chimique de sa pile. Ce jouet convertit ${a} J en énergie cinétique et ${b} J en énergie lumineuse. Le reste est converti en énergie thermique. Calcule l’énergie thermique, en J.`,
     answer: num(th, 'J'),
     traps: traps(r(th), [
       [e - a, 'Tu as oublié de retirer aussi l’énergie lumineuse.'],
@@ -312,7 +312,7 @@ const niveau4Possible = (rng: Rng): QuestionDraft => {
         [['oui', 'L’énergie ne se crée pas : l’appareil ne peut pas restituer plus qu’il ne reçoit.']],
       );
   return {
-    prompt: `${objet} reçoit ${e} J d’énergie électrique. L’appareil fournit en tout ${s} J d’énergie (utile et thermique). Est-ce possible ? Réponds par oui ou non.`,
+    prompt: `${objet} reçoit ${e} J d’énergie électrique. L’appareil fournit ${s} J d’énergie utile. Est-ce possible ? Réponds par oui ou non.`,
     answer,
     traps: pieges,
     hint: 'Compare l’énergie fournie à l’énergie reçue : peut-on sortir plus que ce qui est entré ?',

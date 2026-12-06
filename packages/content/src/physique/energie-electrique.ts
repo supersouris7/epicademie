@@ -51,7 +51,7 @@ const DECOUVRIR: readonly Qcm[] = [
       ['la minute (min)', 'Avec des joules et des watts, la durée doit être en secondes.'],
     ],
     repere: 'un watt est un joule par seconde, donc la durée se compte en secondes.',
-    demarche: 'Rappelle-toi qu’un watt vaut un joule par seconde.',
+    demarche: 'Repère les unités imposées : joules pour E, watts pour P.',
     hint: 'L’unité de temps du Système international est la seconde.',
   },
   {
@@ -168,7 +168,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const t = rng.pick(a.durees);
   const e = p * t;
   return {
-    prompt: `${a.nom} a une puissance de ${fmt(r(p))} W. Il fonctionne pendant ${t} s. Calcule l’énergie électrique qu’il consomme, en J.`,
+    prompt: `${a.nom} a une puissance de ${fmt(r(p))} W. L’appareil fonctionne pendant ${t} s. Calcule l’énergie électrique consommée, en J.`,
     answer: num(e, 'J'),
     traps: traps(r(e), [
       [p + t, 'On n’additionne pas : E = P × t, c’est un produit.'],
@@ -227,7 +227,7 @@ const niveau4Heures = (rng: Rng): QuestionDraft => {
   const h = rng.pick([1, 2, 3]);
   const e = p * h * 3600;
   return {
-    prompt: `${a.nom} de ${p} W reste allumé pendant ${h} h (1 h = 3 600 s). Calcule l’énergie électrique consommée, en J.`,
+    prompt: `${a.nom} de ${p} W fonctionne pendant ${h} h (1 h = 3 600 s). Calcule l’énergie électrique consommée, en J.`,
     answer: num(e, 'J'),
     traps: traps(r(e), [
       [p * h, 'Tu as gardé les heures. Convertis d’abord la durée en secondes.'],
@@ -313,8 +313,8 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       kind: 'document',
       title: 'Une consommation d’énergie électrique',
       lines: [
-        `Un élève utilise ${a.nom}. Il fonctionne sous ${a.u} V et il est traversé par un courant de ${a.i} A.`,
-        `Il reste branché pendant ${min} min.`,
+        `Un élève utilise ${a.nom}. L’appareil fonctionne sous ${a.u} V et le courant qui le traverse est de ${a.i} A.`,
+        `L’appareil reste branché pendant ${min} min.`,
         'Relations : P = U × I et E = P × t, avec t en secondes.',
       ],
     },

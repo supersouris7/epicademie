@@ -208,15 +208,17 @@ const niveau2 = (rng: Rng): QuestionDraft =>
 
 interface Mobile {
   readonly phrase: string;
+  /** Sujet pluriel (« … et son … ») : « ont », « se déplacent ». */
+  readonly pluriel?: true;
   readonly masses: readonly Rational[];
   /** Vitesses en m/s. */
   readonly vitesses: readonly number[];
 }
 
 const MOBILES_CALCUL: readonly Mobile[] = [
-  { phrase: 'Un cycliste et son vélo', masses: [r(60), r(70), r(80)], vitesses: [4, 5, 6, 8] },
+  { phrase: 'Un cycliste et son vélo', pluriel: true, masses: [r(60), r(70), r(80)], vitesses: [4, 5, 6, 8] },
   { phrase: 'Un chariot de supermarché plein', masses: [r(20), r(30), r(40)], vitesses: [2, 3, 4] },
-  { phrase: 'Une moto et son pilote', masses: [r(200), r(250)], vitesses: [10, 15, 20] },
+  { phrase: 'Une moto et son pilote', pluriel: true, masses: [r(200), r(250)], vitesses: [10, 15, 20] },
   { phrase: 'Un ballon de football', masses: [dec(4, 1), dec(5, 1)], vitesses: [10, 20] },
   { phrase: 'Une boule de pétanque', masses: [dec(7, 1), dec(8, 1)], vitesses: [5, 8, 10] },
 ];
@@ -227,7 +229,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const v = rng.pick(o.vitesses);
   const ec = cinetique(m, v);
   return {
-    prompt: `${o.phrase} a une masse de ${fmt(m)} kg et se déplace à ${v} m/s. Calcule son énergie cinétique, en J.`,
+    prompt: `${o.phrase} ${o.pluriel ? 'ont une masse totale' : 'a une masse'} de ${fmt(m)} kg et ${o.pluriel ? 'se déplacent' : 'se déplace'} à ${v} m/s. Calcule l’énergie cinétique, en J.`,
     answer: num(ec, 'J'),
     traps: traps(ec, [
       [mul(m, r(v * v)), 'Tu as oublié le ½ : l’énergie cinétique vaut la moitié de m × v².'],

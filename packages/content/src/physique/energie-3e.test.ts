@@ -89,7 +89,7 @@ describe('physique-chimie 3e : « Énergie »', () => {
 
   it('énergie cinétique : Ec = ½ × m × v² recalculé depuis l’énoncé, aux niveaux 3 à 5', () => {
     for (const q of tirages('p3-energie-cinetique', 3)) {
-      const m = nombre(/masse de ([\d,]+) kg/, q.prompt);
+      const m = nombre(/masse (?:totale )?de ([\d,]+) kg/, q.prompt);
       const v = nombre(/à (\d+) m\/s/, q.prompt);
       expect(juste(q, (m * v * v) / 2), q.prompt).toBe(true);
       expect(juste(q, m * v * v), q.prompt).toBe(false);
@@ -145,7 +145,7 @@ describe('physique-chimie 3e : « Énergie »', () => {
       if (q.answer.kind === 'match') continue;
       if (q.answer.kind === 'text') {
         const e = nombre(/reçoit (\d+) J/, t);
-        const s = nombre(/en tout (\d+) J/, t);
+        const s = nombre(/fournit (\d+) J/, t);
         expect(ecrit(q, s <= e ? 'oui' : 'non'), t).toBe(true);
         expect(ecrit(q, s <= e ? 'non' : 'oui'), t).toBe(false);
         continue;
@@ -174,20 +174,20 @@ describe('physique-chimie 3e : « Énergie »', () => {
   it('puissance : P = U × I, I = P ÷ U et U = P ÷ I recalculés, disjoncteur', () => {
     for (const q of tirages('p3-puissance', 3)) {
       const u = nombre(/tension de ([\d,]+) V/, q.prompt);
-      const i = nombre(/courant de ([\d,]+) A/, q.prompt);
+      const i = nombre(/intensité de ([\d,]+) A/, q.prompt);
       expect(juste(q, u * i), q.prompt).toBe(true);
       expect(juste(q, u + i), q.prompt).toBe(false);
     }
     for (const q of tirages('p3-puissance', 4)) {
       const t = q.prompt;
       const pw = nombre(new RegExp(String.raw`de ${G} W est branché sur une prise de 230 V`), t);
-      const ma = nombre(/courant de (\d+) mA/, t);
+      const ma = nombre(/intensité de (\d+) mA/, t);
       if (!Number.isNaN(pw)) expect(juste(q, pw / 230), t).toBe(true);
       else if (!Number.isNaN(ma)) {
         expect(juste(q, (nombre(/sous (\d+) V/, t) * ma) / 1000), t).toBe(true);
         expect(juste(q, nombre(/sous (\d+) V/, t) * ma), t).toBe(false);
       } else {
-        expect(juste(q, nombre(/puissance de (\d+) W/, t) / nombre(/courant de (\d+) A/, t)), t).toBe(true);
+        expect(juste(q, nombre(/puissance de (\d+) W/, t) / nombre(/intensité de (\d+) A/, t)), t).toBe(true);
       }
     }
     for (const q of tirages('p3-puissance', 5)) {
@@ -232,7 +232,7 @@ describe('physique-chimie 3e : « Énergie »', () => {
     for (const q of tirages('p3-energie', 5)) {
       const t = lignes(q);
       const u = nombre(/sous (\d+) V/, t);
-      const i = nombre(/courant de (\d+) A/, t);
+      const i = nombre(/le traverse est de (\d+) A/, t);
       const min = nombre(/pendant (\d+) min/, t);
       expect(trous(q, [String(u * i), String(min * 60), String(u * i * min * 60)]), t).toBe(true);
       expect(trous(q, [String(u * i), String(min), String(u * i * min)]), t).toBe(false);
