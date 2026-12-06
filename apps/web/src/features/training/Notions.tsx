@@ -1,9 +1,8 @@
 import { PathList, PathPlayButton, RewardsHeading } from '../../shared/ui/Path.tsx';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { chapterSens, type Chapter, type Sens, getOpenChapter } from '@epicademie/content';
+import { type Chapter, getOpenChapter } from '@epicademie/content';
 import { acquired, medal, nextChapterTier } from '@epicademie/engine';
 import type { Profile, SkillProgress } from '@epicademie/shared';
-import { SensNote } from '../../shared/ui/SensNote.tsx';
 import { useDisabledSkills, useMasteryRewards, useSkills } from './api.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
@@ -34,7 +33,6 @@ export function Notions({ profile }: { readonly profile: Profile }) {
   const open = (skillId: string) => void navigate(skillPath({ chapterId: chapter.id, skillId }));
   return (
     <PageShell title={chapter.title} hideTitle back={`/jouer/entrainement/${subject}?classe=${chapter.grade}`}>
-      <WhyLearn sens={chapterSens(chapter)} />
       {/* Chemin de notions, chacune avec sa médaille ; au bout, le coffre du chapitre. */}
       <PathList wide label="Chemin des notions">
         {chapter.skills.map((s) => {
@@ -123,20 +121,5 @@ function ChapterRewards({
         {view}
       </PathStep>
     </>
-  );
-}
-
-/** Ouverture du chapitre : donner envie, sans clic. Rien si le chapitre n'a pas encore de « sens ». */
-function WhyLearn({ sens }: { readonly sens: readonly Sens[] }) {
-  if (sens.length === 0) return null;
-  return (
-    <section aria-labelledby="pourquoi" className="cartoon bg-surface-2 flex flex-col gap-1 p-3">
-      <h2 id="pourquoi" className="font-display text-xl tracking-wide">
-        Pourquoi apprendre ça ?
-      </h2>
-      {sens.map((s) => (
-        <SensNote key={s.text} sens={s} />
-      ))}
-    </section>
   );
 }
