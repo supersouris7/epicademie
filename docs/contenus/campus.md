@@ -1,52 +1,38 @@
-# Campus : modèle de contenu
+# Campus « Université » : contenu et règles
 
 Décision : [ADR 0063](../adr/0063-campus.md). Code : `packages/content/src/campus/`.
 
 ## Modèle
 
 ```
-Branche  { id, nom, matières[], icône, emplacements[], projets[], modules[] }
-Projet   { id, nom, problème (1 phrase), niveaux[] }
-Niveau   { id, étape, titre du financement, prix, « débloque », changement visible,
-           generate(rng | null) → Scénario, notebook(valeurs) → { décision, appui }, notions[], sources[] }
-Scénario { cartes[], valeurs du carnet, emplacement du panneau }
-Carte    { id, type, introduction, relevé (tableau), question, mots définis, choix[],
-           bonne réponse, conséquence de chaque mauvais choix }
+Équipement { id, nom, icône, parent, 3 niveaux (ce que permet chacun), thème du carnet, questions }
+Question   { texte, vrai/faux, explication, relevé (tableau, facultatif) }
+Progression par profil { niveau (0 à 3), campagne terminée au niveau actuel, capteur de pH }
 ```
 
-Types de carte : `tri` (vrai/faux, observé/supposé), `methode` (2 à 3 actions), `comparaison` (A / B / autant),
-`calcul` (3 boutons), `recommandation`, `justification`.
+- Équipements : Jardin expérimental (racine, gratuit), Station de la mare, Observatoire (enfants du Jardin), Serre écologique
+  (enfant de la Station). `EQUIPMENT` dans `rules.ts` ; prix dans `packages/shared/src/campus.ts` (`CAMPUS_PRICES`).
+- Règles pures dans `rules.ts` (`isUnlocked`, `nextCost`, `campaignFee`, `equipmentView`, `campusState`) ; `sim.ts` les rejoue
+  en mémoire pour les tests de l'interface et de bout en bout.
+- Chaque campagne pose 3 à 5 questions vrai/faux ; après chaque réponse, la bonne réponse et son explication sont montrées ;
+  le score va au carnet. Les questions d'un équipement tournent d'une campagne à l'autre (rotation).
+- **Station de la mare** : `station.ts` tire les questions des scénarios du parcours `mare.ts` (générateurs à contraintes testés
+  sur toutes les combinaisons) : niveau 1 observé ou supposé ; niveau 2 comparer à durée égale ; niveau 3 vérifier sur plusieurs
+  jours (jour de pluie, relevé de 20 minutes, emplacement du panneau). La 1re campagne d'un niveau utilise le scénario par
+  défaut, les suivantes un nouveau tirage.
+- Capteur de pH (3 diamants, Station) : ajoute une question sur le pH.
 
-- Les cartes d'une campagne sont au plus 6 ; une carte par écran.
-- `correct` et `consequences` restent côté serveur : `campusCardView` fabrique la vue envoyée au client.
-- `generate(null)` rend le scénario par défaut (1re partie) ; avec un générateur `Rng`, un nouveau tirage sous contraintes.
-- Les textes sont des gabarits `{variable}` remplis par `fill` : une variable absente est une erreur (jamais de
-  « undefined » à l'écran).
-- Les phrases du carnet sont recalculées à l'affichage depuis les valeurs gardées en base (pas de texte libre).
+## Ajouter un équipement ou une branche
 
-## Ajouter un parcours
-
-1. Écrire la branche, ses projets et niveaux (un fichier par projet, comme `mare.ts`) ; l'ajouter à `CAMPUS_BRANCHES`.
-2. Pour chaque niveau : un générateur à contraintes, exposé avec ses paramètres pour pouvoir **énumérer toutes les
-   combinaisons** dans un test (une seule bonne réponse par carte, conséquences cohérentes avec les valeurs, aucune
-   variable non remplie, mots définis présents).
-3. Prix dans `packages/shared/src/campus.ts` (`CAMPUS_PRICES`) ; la simulation d'économie (`economy.test.ts`) vérifie qu'ils
-   restent atteignables.
-4. Sources : institutionnelles uniquement (`isAllowedUrl`) ; `checked: true` seulement quand le texte officiel a été ouvert et lu.
-
-## Parcours Écologie, « Station de la mare »
-
-Trois niveaux (Observer, Comparer, Vérifier). Contraintes vérifiées par `campus.test.ts` :
-
-- N1 : 128 relevés possibles × 2 ordres de choix ; leurres du calcul distincts et positifs.
-- N2 : 10 combinaisons (débit bas, débit haut, durée longue) × 2 sites = 20 scénarios, × bruit de relevé ; le nombre
-  brut désigne toujours le mauvais site, le débit à durée égale n'a qu'un gagnant.
-- N3 : 10 000 tirages ; jours normaux 3-9, jour de pluie 1-2 (inférieur à tous les autres), au moins 2 jours gagnés,
-  au plus 1 inversé, écart d'au moins 5 ; un relevé de 20 minutes dans la moitié des cas.
+1. Ajouter l'entrée à `EQUIPMENT` (parent, 3 niveaux, thème, questions) et son prix à `CAMPUS_PRICES` ; élargir
+   `CAMPUS_EQUIPMENT_IDS`.
+2. Des questions courtes, exactes, au ton de coach, chacune avec son explication ; un test vérifie qu'aucune n'est vide.
+3. Sources : institutionnelles uniquement.
 
 ## Niveau et sources
 
 - Niveau visé : cycle 4 (la classe précise n'est pas affichée).
-- Les sources du catalogue gardent `checked: false` : les textes officiels n'ont pas pu être ouverts depuis l'atelier.
-  Sources à confirmer sur le BO (maths : BO n° 10 du 05/03/2026 ; sciences, cycle 3 : BO n° 24 du 11/06/2026).
+- Sources à confirmer sur le BO (maths : BO n° 10 du 05/03/2026 ; sciences, cycle 3 : BO n° 24 du 11/06/2026) : les textes
+  officiels n'ont pas pu être ouverts depuis l'atelier. Les questions de Jardin, Observatoire et Serre sont celles de la maquette
+  (faits simples) et restent à relire par la Pédagogie.
 - Compétence travaillée : interpréter des résultats (comparer à durée égale, distinguer observé et supposé).

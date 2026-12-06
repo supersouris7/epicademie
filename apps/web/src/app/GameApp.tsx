@@ -88,9 +88,6 @@ const Dictionary = lazyScreen(async () => (await import('../features/dictionary/
 const About = lazyScreen(async () => (await import('../features/settings/About.tsx')).About);
 const Settings = lazyScreen(async () => (await import('../features/settings/Settings.tsx')).Settings);
 const Campus = lazyScreen(async () => (await import('../features/campus/Campus.tsx')).Campus);
-const CampusTree = lazyScreen(async () => (await import('../features/campus/CampusTree.tsx')).CampusTree);
-const CampusRun = lazyScreen(async () => (await import('../features/campus/CampusRun.tsx')).CampusRun);
-const CampusNotebook = lazyScreen(async () => (await import('../features/campus/CampusNotebook.tsx')).CampusNotebook);
 
 /** Atelier graphique : chargé à la demande, seulement en développement (absent du build de production). */
 const AssetPreview = import.meta.env.DEV
@@ -344,16 +341,6 @@ export function GameApp() {
             />
             <Route path="/parametres" element={<WithProfile>{(p) => <Settings profile={p} />}</WithProfile>} />
             <Route path="/campus" element={<WithProfile>{(p) => <Campus profile={p} />}</WithProfile>} />
-            <Route path="/campus/projets" element={<WithProfile>{(p) => <CampusTree profile={p} />}</WithProfile>} />
-            <Route
-              path="/campus/projets/:nodeId"
-              element={<WithProfile>{(p) => <CampusTree profile={p} />}</WithProfile>}
-            />
-            <Route
-              path="/campus/recherche/:nodeId"
-              element={<WithProfile>{(p) => <CampusRun profile={p} />}</WithProfile>}
-            />
-            <Route path="/campus/carnet" element={<WithProfile>{(p) => <CampusNotebook profile={p} />}</WithProfile>} />
             {AssetPreview && (
               <Route
                 path="/dev/assets"

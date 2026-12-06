@@ -1,17 +1,18 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq, sql } from 'drizzle-orm';
-import { campusLevel, createRng } from '@epicademie/content';
+import { campusQuestions } from '@epicademie/content';
 import {
   CAMPUS_NOTEBOOK_MAX,
   CAMPUS_PRICES,
+  campusUpgradeCost,
   type CampusAnswerResult,
-  type CampusLevelId,
+  type CampusEquipmentId,
   type CampusNotebookEntry,
   type CampusRun,
   type CampusState,
   type Profile,
 } from '@epicademie/shared';
-import { campusNotebook, campusRuns, profiles, sessions } from '../../db/schema.ts';
+import { campusRuns, profiles, sessions } from '../../db/schema.ts';
 import { createTestApp, profileInput } from '../../testing/harness.ts';
 import { campusRepo } from './campus.repo.ts';
 
@@ -30,14 +31,20 @@ beforeEach(async () => {
 const base = (id = profile.id) => `/api/v1/profiles/${id}/campus`;
 const setCoins = (coins: number, id = profile.id) =>
   t.database.db.update(profiles).set({ coins }).where(eq(profiles.id, id));
+const setDiamonds = (diamonds: number) =>
+  t.database.db.update(profiles).set({ diamonds }).where(eq(profiles.id, profile.id));
 const state = async (id = profile.id) => (await t.http.inject(base(id))).json<CampusState>();
-const fund = (nodeId: string, id = profile.id) =>
-  t.http.inject({ method: 'POST', url: `${base(id)}/fund`, payload: { nodeId } });
-const start = (nodeId: string, id = profile.id) =>
-  t.http.inject({ method: 'POST', url: `${base(id)}/run`, payload: { nodeId } });
-const answer = (cardId: string, choice: string, id = profile.id) =>
-  t.http.inject({ method: 'POST', url: `${base(id)}/run/answer`, payload: { cardId, choice } });
-const node = (s: CampusState, id: string) => s.nodes.find((n) => n.id === id);
+const eq_ = (s: CampusState, id: CampusEquipmentId) => {
+  const e = s.equipment.find((x) => x.id === id);
+  if (!e) throw new Error(`équipement absent : ${id}`);
+  return e;
+};
+const fund = (equipmentId: string, id = profile.id) =>
+  t.http.inject({ method: 'POST', url: `${base(id)}/fund`, payload: { equipmentId } });
+const start = (equipmentId: string, id = profile.id) =>
+  t.http.inject({ method: 'POST', url: `${base(id)}/run`, payload: { equipmentId } });
+const answer = (position: number, value: boolean, id = profile.id) =>
+  t.http.inject({ method: 'POST', url: `${base(id)}/run/answer`, payload: { position, answer: value } });
 const rowsOf = (res: unknown): { n: number }[] => (res as { rows: { n: number }[] }).rows;
 const rowCount = async (table: string): Promise<number> =>
   rowsOf(await t.database.db.execute(sql`select count(*)::int as n from ${sql.identifier(table)}`))[0]?.n ?? 0;
@@ -47,58 +54,53 @@ const finishAGame = () =>
     .insert(sessions)
     .values({ profileId: profile.id, mode: 'entrainement', subject: 'maths', chapterId: 'x', finishedAt: new Date() });
 
-/** Cartes du scénario en cours (graine lue en base, comme le serveur : le client, lui, ne la connaît pas). */
-async function scenario(nodeId: CampusLevelId) {
+/** Questions de la campagne en cours (graine lue en base, comme le serveur : le client, lui, ne la connaît pas). */
+async function questions() {
   const [run] = await t.database.db.select().from(campusRuns).where(eq(campusRuns.profileId, profile.id));
-  return campusLevel(nodeId).level.generate(run?.seed == null ? null : createRng(run.seed));
+  if (!run) throw new Error('aucune campagne');
+  return campusQuestions(run.equipmentId, run.level, { seed: run.seed, offset: run.rotation, ph: run.ph });
 }
 
-/** Joue la campagne en entier, en se trompant d'abord à chaque carte si `mistakes`. */
-async function play(nodeId: CampusLevelId, mistakes = false): Promise<CampusAnswerResult> {
-  const started = await start(nodeId);
-  expect(started.statusCode).toBe(200);
-  let card = started.json<CampusRun>().card;
-  const cards = (await scenario(nodeId)).cards;
+/** Mène une campagne en entier ; `mistakes` : se trompe à chaque question (le score est alors 0). */
+async function play(equipmentId: CampusEquipmentId, mistakes = false): Promise<CampusAnswerResult> {
+  const started = await start(equipmentId);
+  expect(started.statusCode, started.body).toBe(200);
+  const list = await questions();
+  expect(started.json<CampusRun>().question).toMatchObject({ position: 0, total: list.length, text: list[0]?.text });
   let last: CampusAnswerResult | null = null;
-  for (const def of cards) {
-    expect(card.id).toBe(def.id);
-    if (mistakes) {
-      const wrong = def.choices.find((c) => c.id !== def.correct);
-      const res = await answer(card.id, wrong?.id ?? '');
-      expect(res.statusCode).toBe(200);
-      const body = res.json<CampusAnswerResult>();
-      expect(body.correct).toBe(false);
-      expect(body.consequence).toBe(def.consequences[wrong?.id ?? '']);
-      expect(body.card?.tried).toEqual([wrong?.id]);
-    }
-    last = (await answer(card.id, def.correct)).json<CampusAnswerResult>();
-    expect(last.correct).toBe(true);
-    if (last.card) card = last.card;
+  for (const [i, q] of list.entries()) {
+    const res = await answer(i, mistakes ? !q.answer : q.answer);
+    expect(res.statusCode, res.body).toBe(200);
+    last = res.json<CampusAnswerResult>();
+    expect(last).toMatchObject({ correct: !mistakes, expected: q.answer, explanation: q.explanation });
   }
-  if (!last) throw new Error('campagne vide');
+  if (!last?.done) throw new Error('campagne non terminée');
   return last;
 }
 
+/** Garde les équipements construits et testés (accès à la suite de l'arbre). */
+async function unlockSerre() {
+  await setCoins(5000);
+  await play('jardin');
+  await fund('mare');
+  await play('mare');
+  await fund('serre');
+}
+
 describe('Campus : accès et état', () => {
-  it('s’ouvre après la première partie terminée, avec les prix du serveur et l’arbre Écologie', async () => {
-    const before = await state();
-    expect(before.available).toBe(false);
+  it('s’ouvre après la première partie terminée ; le Jardin gratuit est déjà là, le reste à construire', async () => {
+    expect((await state()).available).toBe(false);
     await finishAGame();
     const s = await state();
-    expect(s.available).toBe(true);
-    expect(s).toMatchObject({ branch: 'Écologie', project: 'Station de la mare', coins: 0, affordable: false });
-    expect(s.nodes.map((n) => [n.id, n.state, n.price])).toEqual([
-      ['n1', 'fundable', { kind: 'coins', amount: 50 }],
-      ['n2', 'locked', { kind: 'coins', amount: 120 }],
-      ['n3', 'locked', { kind: 'coins', amount: 200 }],
-      ['ph', 'soon', { kind: 'diamonds', amount: 3 }],
+    expect(s).toMatchObject({ available: true, branch: 'Écologie', built: 1, total: 4, coins: 0 });
+    expect(s.equipment.map((e) => [e.id, e.level, e.unlocked, e.cost, e.action])).toEqual([
+      ['jardin', 1, true, 100, 'improve'],
+      ['mare', 0, false, 110, 'fund'],
+      ['observatoire', 0, false, 125, 'fund'],
+      ['serre', 0, false, 150, 'fund'],
     ]);
-    expect(s.places.map((p) => `${p.name}: ${p.status}`)).toEqual([
-      'Mare: Libre',
-      'Ruisseau: Libre',
-      'Labo: Verrouillé',
-      'Serre: Verrouillé',
-    ]);
+    expect(eq_(s, 'mare').module).toMatchObject({ installed: false, canInstall: false, diamonds: 3 });
+    expect(eq_(s, 'jardin').module).toBeNull();
   });
 
   it('un duel récompensé ouvre aussi le Campus', async () => {
@@ -106,82 +108,100 @@ describe('Campus : accès et état', () => {
     expect((await state()).available).toBe(true);
   });
 
-  it('« nouveau projet » (affordable) seulement avec le solde du prochain projet', async () => {
-    await setCoins(49);
-    expect((await state()).affordable).toBe(false);
-    await setCoins(50);
-    expect((await state()).affordable).toBe(true);
-  });
-
-  it('le capteur de pH n’est pas en vente : aucune route de financement', async () => {
-    await setCoins(1000);
-    expect((await fund('ph')).statusCode).toBe(400);
-    expect(await coinsOf()).toBe(1000);
+  it('les prix sont ceux du serveur : 110, 125, 150 ; amélioration 65 + 35 × niveau', () => {
+    expect(CAMPUS_PRICES).toEqual({ jardin: 0, mare: 110, observatoire: 125, serre: 150 });
+    expect([campusUpgradeCost(1), campusUpgradeCost(2)]).toEqual([100, 135]);
   });
 });
 
-describe('Campus : financement', () => {
+describe('Campus : construction et amélioration', () => {
   beforeEach(async () => {
     await finishAGame();
   });
 
-  it('refuse de financer avant la première partie terminée, sans rien débiter', async () => {
+  it('refuse avant la première partie terminée, sans rien débiter', async () => {
     await t.database.db.delete(sessions);
     await setCoins(500);
-    const res = await fund('n1');
-    expect(res.statusCode).toBe(409);
+    expect((await fund('mare')).statusCode).toBe(409);
     expect(await coinsOf()).toBe(500);
   });
 
-  it('sans assez de pièces : refus 409, rien débité', async () => {
-    await setCoins(CAMPUS_PRICES.n1 - 1);
-    const res = await fund('n1');
+  it('un équipement fermé (parent sans campagne terminée) est refusé, même avec assez de pièces', async () => {
+    await setCoins(1000);
+    const res = await fund('mare');
     expect(res.statusCode).toBe(409);
-    expect(res.json()).toMatchObject({ error: 'Il te faut 50 pièces.' });
-    const s = await state();
-    expect(s.coins).toBe(49);
-    expect(node(s, 'n1')?.state).toBe('fundable');
+    expect(res.json()).toMatchObject({ error: 'Termine d’abord une campagne avec Jardin expérimental.' });
+    expect((await fund('serre')).statusCode).toBe(409);
+    expect(await coinsOf()).toBe(1000);
   });
 
-  it('débite exactement 50 pièces, une seule fois : la cabane apparaît à la mare', async () => {
-    await setCoins(100);
-    const res = await fund('n1');
-    expect(res.statusCode).toBe(200);
-    const s = res.json<CampusState>();
-    expect(s.coins).toBe(50);
-    expect(node(s, 'n1')?.state).toBe('funded');
-    expect(s.places[0]).toMatchObject({ status: 'Station construite', elements: ['cabane'] });
-    // Deuxième demande (double appui, autre onglet) : refus, aucun nouveau débit.
-    const again = await fund('n1');
-    expect(again.statusCode).toBe(409);
-    expect(await coinsOf()).toBe(50);
+  it('après une campagne du Jardin : la Station s’ouvre, débit exact de 110, une seule fois', async () => {
+    await setCoins(300);
+    await play('jardin');
+    const built = await fund('mare');
+    expect(built.statusCode).toBe(200);
+    const s = built.json<CampusState>();
+    expect(s.coins).toBe(190);
+    expect(eq_(s, 'mare')).toMatchObject({ level: 1, tested: false, cost: 100 });
+    expect(s.built).toBe(2);
+    expect((await fund('mare')).statusCode).toBe(409);
+    expect(await coinsOf()).toBe(190);
+  });
+
+  it('solde insuffisant : refus, rien débité', async () => {
+    await setCoins(1000);
+    await play('jardin');
+    await setCoins(109);
+    const res = await fund('mare');
+    expect(res.statusCode).toBe(409);
+    expect(res.json()).toMatchObject({ error: 'Il te faut 110 pièces.' });
+    expect(await coinsOf()).toBe(109);
   });
 
   it('demandes simultanées (deux onglets) : un seul débit', async () => {
-    await setCoins(500);
-    const results = await Promise.all([fund('n1'), fund('n1'), fund('n1'), fund('n1')]);
+    await setCoins(1000);
+    await play('jardin');
+    const results = await Promise.all([fund('mare'), fund('mare'), fund('mare'), fund('mare')]);
     expect(results.map((r) => r.statusCode).sort()).toEqual([200, 409, 409, 409]);
-    expect(await coinsOf()).toBe(450);
+    expect(await coinsOf()).toBe(890);
   });
 
-  it('refuse un niveau sans prérequis, sans débiter (même avec assez de pièces)', async () => {
+  it('amélioration : seulement après une campagne au niveau actuel, 65 + 35 × niveau, jusqu’au niveau 3', async () => {
     await setCoins(1000);
-    for (const id of ['n2', 'n3']) {
-      const res = await fund(id);
-      expect(res.statusCode).toBe(409);
-      expect(res.json()).toMatchObject({ error: 'Termine d’abord la recherche précédente.' });
-    }
-    await fund('n1');
-    // Financé mais pas terminé : le suivant reste fermé.
-    expect((await fund('n2')).statusCode).toBe(409);
-    expect(await coinsOf()).toBe(950);
+    // Jardin niveau 1 : campagne pas encore faite → amélioration refusée.
+    const early = await fund('jardin');
+    expect(early.statusCode).toBe(409);
+    expect(early.json()).toMatchObject({ error: 'Termine une campagne au niveau actuel pour l’améliorer.' });
+    await play('jardin');
+    const up1 = (await fund('jardin')).json<CampusState>();
+    expect(eq_(up1, 'jardin')).toMatchObject({ level: 2, tested: false });
+    expect(up1.coins).toBe(1000 - 100);
+    expect((await fund('jardin')).statusCode).toBe(409);
+    await play('jardin'); // gratuite : 1re campagne du niveau 2
+    const up2 = (await fund('jardin')).json<CampusState>();
+    expect(eq_(up2, 'jardin')).toMatchObject({ level: 3, cost: null, action: null });
+    expect(up2.coins).toBe(1000 - 100 - 135);
+    await play('jardin');
+    expect((await fund('jardin')).statusCode).toBe(409);
   });
 
-  it('le client ne peut pas choisir le prix : le corps ne contient que le niveau', async () => {
+  it('amélioration d’un parent : ouvre aussi ses enfants', async () => {
     await setCoins(1000);
-    const res = await t.http.inject({ method: 'POST', url: `${base()}/fund`, payload: { nodeId: 'n1', price: 1 } });
+    await play('jardin');
+    await fund('jardin');
+    expect(eq_(await state(), 'observatoire').unlocked).toBe(true);
+  });
+
+  it('le client ne choisit pas le prix', async () => {
+    await setCoins(1000);
+    await play('jardin');
+    const res = await t.http.inject({
+      method: 'POST',
+      url: `${base()}/fund`,
+      payload: { equipmentId: 'mare', price: 1 },
+    });
     expect(res.statusCode).toBe(200);
-    expect(await coinsOf()).toBe(950);
+    expect(await coinsOf()).toBe(890);
   });
 });
 
@@ -190,143 +210,157 @@ describe('Campus : campagnes', () => {
     await finishAGame();
   });
 
-  it('sans financement : pas de campagne', async () => {
-    const res = await start('n1');
-    expect(res.statusCode).toBe(409);
-    expect((await answer('t1', 'observe')).statusCode).toBe(409);
+  it('un équipement non construit n’a pas de campagne', async () => {
+    expect((await start('mare')).statusCode).toBe(409);
+    expect((await answer(0, true)).statusCode).toBe(409);
   });
 
-  it('N1 : se tromper donne une conséquence et grise le choix, puis on passe ; le carnet garde la décision', async () => {
-    await setCoins(50);
-    await fund('n1');
-    const res = await play('n1', true);
-    expect(res.done).toMatchObject({
-      node: 'n1',
-      first: true,
-      placed: null,
-      decision: 'comparer la mare au ruisseau avant de poser le panneau.',
-      basis: 'mon relevé de la mare (12 animaux en 30 minutes), en séparant ce que j’ai vu de ce que je suppose.',
-    });
-    const s = await state();
-    expect(node(s, 'n1')?.state).toBe('done');
-    expect(node(s, 'n2')?.state).toBe('fundable');
+  it('la 1re campagne d’un niveau est gratuite ; le score va au carnet ; la bonne réponse et l’explication suivent chaque réponse', async () => {
+    const res = await play('jardin');
+    expect(res.done).toEqual({ score: 3, total: 3, paid: 0 });
     const book = (await t.http.inject(`${base()}/notebook`)).json<CampusNotebookEntry[]>();
     expect(book).toHaveLength(1);
-    expect(book[0]).toMatchObject({ node: 'n1', project: 'Station de la mare', stage: 'Observer' });
-    expect(book[0]?.decision).toBe(res.done?.decision);
+    expect(book[0]).toMatchObject({ equipmentId: 'jardin', topic: 'Biodiversité', level: 1, score: 3, total: 3 });
+    expect(eq_(await state(), 'jardin').tested).toBe(true);
   });
 
-  it('la 1re partie utilise le scénario par défaut, le rejeu un nouveau tirage (graine gardée par le serveur)', async () => {
-    await setCoins(50);
-    await fund('n1');
-    await start('n1');
+  it('la vue d’une question ne contient jamais la réponse ni l’explication', async () => {
+    const started = await start('jardin');
+    expect(started.body).not.toMatch(/"answer"|"expected"|"explanation"/);
+    expect(Object.keys(started.json<CampusRun>().question).sort()).toEqual(
+      ['equipmentId', 'fee', 'level', 'position', 'table', 'text', 'topic', 'total'].sort(),
+    );
+  });
+
+  it('un score imparfait est enregistré tel quel', async () => {
+    const res = await play('jardin', true);
+    expect(res.done).toMatchObject({ score: 0, total: 3 });
+    expect((await t.http.inject(`${base()}/notebook`)).json<CampusNotebookEntry[]>()[0]).toMatchObject({ score: 0 });
+  });
+
+  it('rejouer la campagne d’un niveau déjà validé coûte 15 pièces, débitées à l’enregistrement', async () => {
+    await setCoins(100);
+    await play('jardin');
+    expect(await coinsOf()).toBe(100);
+    const started = await start('jardin');
+    expect(started.json<CampusRun>().question.fee).toBe(15);
+    expect(await coinsOf()).toBe(100); // pas débité au lancement
+    const list = await questions();
+    for (const [i, q] of list.entries()) await answer(i, q.answer);
+    expect(await coinsOf()).toBe(85);
+    expect((await t.http.inject(`${base()}/notebook`)).json<CampusNotebookEntry[]>()).toHaveLength(2);
+  });
+
+  it('rejeu sans 15 pièces : refusé au lancement', async () => {
+    await play('jardin');
+    expect((await start('jardin')).statusCode).toBe(409);
+  });
+
+  it('refuse une question qui n’est plus en cours', async () => {
+    await start('jardin');
+    expect((await answer(2, true)).statusCode).toBe(409);
+    expect((await answer(0, true)).statusCode).toBe(200);
+    expect((await answer(0, true)).statusCode).toBe(409);
+  });
+
+  it('la dernière réponse n’est comptée qu’une fois (double appui) : un seul carnet', async () => {
+    await start('jardin');
+    const list = await questions();
+    for (const [i, q] of list.slice(0, -1).entries()) await answer(i, q.answer);
+    const last = list.length - 1;
+    const both = await Promise.all([answer(last, true), answer(last, true)]);
+    expect(both.map((r) => r.statusCode).sort()).toEqual([200, 409]);
+    expect(await rowCount('campus_notebook')).toBe(1);
+  });
+
+  it('la Station reprend le parcours de la mare : scénario par défaut la 1re fois, un nouveau tirage ensuite', async () => {
+    await setCoins(1000);
+    await play('jardin');
+    await fund('mare');
+    await start('mare');
     const [first] = await t.database.db.select().from(campusRuns).where(eq(campusRuns.profileId, profile.id));
-    expect(first?.seed).toBeNull();
-    await play('n1');
-    await start('n1');
+    expect(first).toMatchObject({ seed: null, level: 1, ph: false });
+    expect((await questions())[0]?.text).toContain('observation');
+    await play('mare');
+    await start('mare');
     const [replay] = await t.database.db.select().from(campusRuns).where(eq(campusRuns.profileId, profile.id));
     expect(replay?.seed).toEqual(expect.any(Number));
   });
 
-  it('la vue ne contient jamais la bonne réponse ; les mauvais choix déjà essayés restent grisés', async () => {
-    await setCoins(50);
-    await fund('n1');
-    const started = await start('n1');
-    expect(started.body).not.toMatch(/correct|consequence|panneau d’essai/);
-    const card = started.json<CampusRun>().card;
-    expect(card).toMatchObject({ id: 't1', position: 1, total: 6, stage: 'Observer', kind: 'tri' });
-    expect(card.table?.headers).toEqual(['Animal', 'Nombre']);
-    // « Observé » est la bonne réponse de la carte 1 (libellules) ; « Supposé » est faux.
-    const wrong = (await answer('t1', 'suppose')).json<CampusAnswerResult>();
-    expect(wrong).toMatchObject({ correct: false, consequence: 'C’est noté dans ton relevé : tu l’as vu toi-même.' });
-    expect(wrong.card?.tried).toEqual(['suppose']);
-    // Même erreur répétée : pas de doublon.
-    expect((await answer('t1', 'suppose')).json<CampusAnswerResult>().card?.tried).toEqual(['suppose']);
-    const next = (await answer('t1', 'observe')).json<CampusAnswerResult>();
-    expect(next).toMatchObject({ correct: true, consequence: null, done: null });
-    expect(next.card).toMatchObject({ id: 't2', position: 2, tried: [] });
+  it('niveaux 2 et 3 de la Station : le comparatif à durée égale puis la vérification sur plusieurs jours', async () => {
+    await setCoins(2000);
+    await play('jardin');
+    await fund('mare');
+    await play('mare');
+    await fund('mare');
+    await start('mare');
+    expect((await questions()).map((q) => q.table?.headers[0])).toEqual(['Lieu', 'Lieu', 'Lieu']);
+    for (const [i, q] of (await questions()).entries()) await answer(i, q.answer);
+    await fund('mare');
+    expect(eq_(await state(), 'mare').level).toBe(3);
+    await start('mare');
+    expect((await questions())[0]?.table?.headers).toEqual(['Jour', 'Mare', 'Ruisseau']);
   });
 
-  it('campagne dont le niveau a disparu du catalogue : abandonnée proprement (409), pas de 500', async () => {
-    await setCoins(50);
-    await fund('n1');
-    await start('n1');
-    await t.database.db
-      .update(campusRuns)
-      .set({ nodeId: 'n9' as never })
-      .where(eq(campusRuns.profileId, profile.id));
-    expect((await answer('t1', 'observe')).statusCode).toBe(409);
-    expect(await rowCount('campus_runs')).toBe(0);
-    await t.database.db.delete(campusRuns);
-    await start('n1');
-    await t.database.db.update(campusRuns).set({ cardIndex: 99 }).where(eq(campusRuns.profileId, profile.id));
-    expect((await answer('t1', 'observe')).statusCode).toBe(409);
-    expect(await rowCount('campus_runs')).toBe(0);
+  it('capteur de pH : 3 diamants une fois, une question de plus aux campagnes de la Station', async () => {
+    await setCoins(1000);
+    await play('jardin');
+    expect(
+      (await t.http.inject({ method: 'POST', url: `${base()}/module`, payload: { module: 'ph' } })).statusCode,
+    ).toBe(409);
+    await fund('mare');
+    await setDiamonds(2);
+    expect(
+      (await t.http.inject({ method: 'POST', url: `${base()}/module`, payload: { module: 'ph' } })).statusCode,
+    ).toBe(409);
+    await setDiamonds(4);
+    const done = await t.http.inject({ method: 'POST', url: `${base()}/module`, payload: { module: 'ph' } });
+    expect(done.statusCode).toBe(200);
+    expect(done.json<CampusState>()).toMatchObject({ diamonds: 1 });
+    expect(eq_(done.json<CampusState>(), 'mare').module).toMatchObject({ installed: true, canInstall: false });
+    expect(
+      (await t.http.inject({ method: 'POST', url: `${base()}/module`, payload: { module: 'ph' } })).statusCode,
+    ).toBe(409);
+    await start('mare');
+    const list = await questions();
+    expect(list).toHaveLength(5);
+    expect(list.map((q) => q.text)).toContain('Une eau de pH inférieur à 7 est acide.');
   });
 
-  it('refuse une carte qui n’est plus en cours et un choix inconnu', async () => {
-    await setCoins(50);
-    await fund('n1');
-    await start('n1');
-    expect((await answer('t3', 'observe')).statusCode).toBe(409);
-    expect((await answer('t1', 'nimportequoi')).statusCode).toBe(400);
-  });
-
-  it('la dernière réponse est comptée une seule fois (double appui)', async () => {
-    await setCoins(50);
-    await fund('n1');
-    await start('n1');
-    const cards = (await scenario('n1')).cards;
-    for (const def of cards.slice(0, -1)) await answer(def.id, def.correct);
-    const lastDef = cards.at(-1);
-    if (!lastDef) throw new Error('carte absente');
-    const both = await Promise.all([answer(lastDef.id, lastDef.correct), answer(lastDef.id, lastDef.correct)]);
-    expect(both.map((r) => r.statusCode).sort()).toEqual([200, 409]);
-    expect((await t.http.inject(`${base()}/notebook`)).json<CampusNotebookEntry[]>()).toHaveLength(1);
-  });
-
-  it('parcours complet N1 → N2 → N3 : panneau posé à l’emplacement recommandé, et il ne bouge plus au rejeu', async () => {
-    await setCoins(50 + 120 + 200);
-    await fund('n1');
-    await play('n1');
-    expect((await fund('n2')).json<CampusState>().places[1]).toMatchObject({ status: 'Poste construit' });
-    const n2 = await play('n2');
-    expect(n2.done).toMatchObject({ decision: 'le ruisseau montre plus d’animaux.' });
-    await fund('n3');
-    const n3 = await play('n3', true);
-    expect(n3.done).toMatchObject({
-      node: 'n3',
-      first: true,
-      placed: 'ruisseau',
-      decision: 'installer le panneau au ruisseau.',
-      basis: '3 jours de relevés à durée égale (16 animaux contre 11).',
-    });
-    let s = await state();
-    expect(s.coins).toBe(0);
-    expect(s.places[1]).toMatchObject({ status: 'Panneau installé', elements: ['poste', 'panneau'] });
-    expect(s.nodes.map((n) => n.state)).toEqual(['done', 'done', 'done', 'soon']);
-    // Rejeu gratuit, scénarios tirés : le panneau ne bouge plus, seul le carnet s'enrichit.
-    for (let i = 0; i < 4; i++) {
-      const replay = await play('n3');
-      expect(replay.done?.first).toBe(false);
-      expect(replay.done?.placed).toBe('ruisseau');
-    }
-    s = await state();
-    expect(s.coins).toBe(0);
-    expect(s.places.map((p) => p.elements)).toEqual([['cabane'], ['poste', 'panneau'], [], []]);
-    const book = (await t.http.inject(`${base()}/notebook`)).json<CampusNotebookEntry[]>();
-    // Le carnet ne garde que la 1re décision de chaque niveau : les rejeux ne l'enrichissent pas.
-    expect(book).toHaveLength(3);
-    expect(book.map((b) => b.node)).toEqual(['n3', 'n2', 'n1']);
+  it('la Serre s’ouvre avec la Station : parcours complet jusqu’à la Serre', async () => {
+    await unlockSerre();
+    expect(eq_(await state(), 'serre').level).toBe(1);
   });
 
   it('le carnet ne garde que les 50 entrées les plus récentes', async () => {
     for (let i = 0; i < CAMPUS_NOTEBOOK_MAX + 5; i++)
-      await campusRepo(t.database.db).addNotebook(profile.id, 'n1', { total: i });
-    const book = (await t.http.inject(`${base()}/notebook`)).json<CampusNotebookEntry[]>();
-    expect(book).toHaveLength(CAMPUS_NOTEBOOK_MAX);
-    const kept = await t.database.db.select().from(campusNotebook).where(eq(campusNotebook.profileId, profile.id));
-    expect(kept.map((r) => Number(r.entryValues.total)).sort((a, b) => a - b)[0]).toBe(5);
+      await campusRepo(t.database.db).addNotebook(profile.id, {
+        equipmentId: 'jardin',
+        level: 1,
+        score: i % 4,
+        total: 3,
+      });
+    expect((await t.http.inject(`${base()}/notebook`)).json<CampusNotebookEntry[]>()).toHaveLength(CAMPUS_NOTEBOOK_MAX);
+  });
+
+  it('campagne dont l’équipement a disparu du catalogue : abandonnée proprement (409), pas de 500', async () => {
+    await start('jardin');
+    await t.database.db
+      .update(campusRuns)
+      .set({ equipmentId: 'cantine' as never })
+      .where(eq(campusRuns.profileId, profile.id));
+    expect((await answer(0, true)).statusCode).toBe(409);
+    expect(await rowCount('campus_runs')).toBe(0);
+  });
+
+  it('campagne périmée (niveau changé entre-temps) : abandonnée sans enregistrer', async () => {
+    await start('jardin');
+    await t.database.db.update(campusRuns).set({ level: 3 }).where(eq(campusRuns.profileId, profile.id));
+    const list = await questions();
+    for (const [i, q] of list.slice(0, -1).entries()) await answer(i, q.answer);
+    expect((await answer(list.length - 1, true)).statusCode).toBe(409);
+    expect(await rowCount('campus_notebook')).toBe(0);
+    expect(await rowCount('campus_runs')).toBe(0);
   });
 });
 
@@ -337,12 +371,11 @@ describe('Campus : indépendance et isolation', () => {
 
   it('ne rapporte rien : ni XP, ni pièces, ni diamants, ni coffres, ni missions, ni parties', async () => {
     await setCoins(500);
-    await fund('n1');
-    await play('n1', true);
-    await fund('n2');
-    await play('n2');
+    await play('jardin', true);
+    await fund('mare');
+    await play('mare');
     const p = (await t.http.inject('/api/v1/profiles')).json<Profile[]>().find((x) => x.id === profile.id);
-    expect(p).toMatchObject({ xp: 0, coins: 500 - 50 - 120, diamonds: 2 });
+    expect(p).toMatchObject({ xp: 0, coins: 500 - 110, diamonds: 2 });
     for (const table of [
       'attempts',
       'boss_records',
@@ -364,20 +397,21 @@ describe('Campus : indépendance et isolation', () => {
 
   it('une autre famille ne voit rien : 404 sur chaque route, et rien n’est débité', async () => {
     await setCoins(500);
-    await fund('n1');
+    await play('jardin');
     const other = await t.signup();
     const theirs = t.as(other.cookie);
     for (const [method, suffix, payload] of [
       ['GET', '', undefined],
       ['GET', '/notebook', undefined],
-      ['POST', '/fund', { nodeId: 'n1' }],
-      ['POST', '/run', { nodeId: 'n1' }],
-      ['POST', '/run/answer', { cardId: 't1', choice: 'observe' }],
+      ['POST', '/fund', { equipmentId: 'mare' }],
+      ['POST', '/module', { module: 'ph' }],
+      ['POST', '/run', { equipmentId: 'jardin' }],
+      ['POST', '/run/answer', { position: 0, answer: true }],
     ] as const) {
       const res = await theirs.inject({ method, url: `${base()}${suffix}`, payload });
       expect(res.statusCode, `${method} ${suffix}`).toBe(404);
     }
-    expect(await coinsOf()).toBe(450);
+    expect(await coinsOf()).toBe(500);
     expect((await t.http.inject({ url: base(), headers: { cookie: '' } })).statusCode).toBe(401);
   });
 
@@ -386,36 +420,32 @@ describe('Campus : indépendance et isolation', () => {
       await t.http.inject({ method: 'POST', url: '/api/v1/profiles', payload: profileInput('Tom') })
     ).json<Profile>();
     await setCoins(500);
-    await fund('n1');
-    expect(node(await state(sibling.id), 'n1')?.state).toBe('fundable');
-    expect((await state(sibling.id)).coins).toBe(0);
+    await play('jardin');
+    expect(eq_(await state(sibling.id), 'jardin').tested).toBe(false);
+    expect(await rowCount('campus_notebook')).toBe(1);
   });
 
   it('supprimer le profil supprime tout son Campus', async () => {
-    await setCoins(50);
-    await fund('n1');
-    await start('n1');
-    await campusRepo(t.database.db).addNotebook(profile.id, 'n1', { total: 12 });
+    await play('jardin');
+    await start('jardin');
     await t.database.db.delete(profiles).where(eq(profiles.id, profile.id));
-    for (const table of ['campus_nodes', 'campus_notebook', 'campus_runs']) {
+    for (const table of ['campus_equipment', 'campus_notebook', 'campus_runs'])
       expect(await rowCount(table), table).toBe(0);
-    }
   });
 
   it('l’export de la famille contient le Campus du profil', async () => {
-    await setCoins(50);
-    await fund('n1');
+    await play('jardin');
     const res = await t.http.inject('/api/v1/family/export');
     expect(res.statusCode).toBe(200);
     const progression = res.json<{ progression: Record<string, unknown[]> }>().progression;
-    expect(progression.campusNodes).toHaveLength(1);
-    expect(progression).toHaveProperty('campusNotebook');
+    expect(progression.campusEquipment).toHaveLength(1);
+    expect(progression.campusNotebook).toHaveLength(1);
     expect(progression).toHaveProperty('campusRuns');
   });
 });
 
 describe('Campus : limitation de débit', () => {
-  it('la limite globale s’applique à la réponse aux cartes', async () => {
+  it('la limite globale s’applique à la réponse aux questions', async () => {
     const limited = await createTestApp({ config: { rateLimitMax: 10 } });
     try {
       const created = await limited.http.inject({ method: 'POST', url: '/api/v1/profiles', payload: profileInput() });
@@ -425,7 +455,7 @@ describe('Campus : limitation de débit', () => {
         const res = await limited.http.inject({
           method: 'POST',
           url: `/api/v1/profiles/${id}/campus/run/answer`,
-          payload: { cardId: 't1', choice: 'observe' },
+          payload: { position: 0, answer: true },
         });
         codes.push(res.statusCode);
       }
