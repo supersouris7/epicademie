@@ -474,4 +474,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f6-accord-sujet-verbe', version: 2, lot: 'rp-fr-6e-05', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f6-participe-etre', version: 2, lot: 'rp-fr-6e-05', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f6-participe-avoir-cod', version: 2, lot: 'rp-fr-6e-05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-identifier-temps', version: 1, lot: 'fr-3e-04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-subjonctif-present', version: 1, lot: 'fr-3e-04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-subjonctif-passe', version: 1, lot: 'fr-3e-04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-verbes-irreguliers', version: 1, lot: 'fr-3e-04', date: '2026-12-06', verdict: 'ok' },
 ];

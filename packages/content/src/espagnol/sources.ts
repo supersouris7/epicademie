@@ -4,6 +4,8 @@ import type { Source } from '../sources-outils.ts';
 const CONSULTED_ES = '2026-11-26';
 /** Date de consultation des textes du lot es-5e-05 (copies d’archive web.archive.org). */
 const CONSULTED_ES_05 = '2026-12-06';
+/** Date de consultation des textes du lot es-5e-06 (copies d’archive web.archive.org). */
+const CONSULTED_ES_06 = '2026-12-06';
 
 /** Article du Diccionario panhispánico de dudas (Real Academia Española). */
 const dpd = (id: string, word: string, path: string = word): Source => ({
@@ -103,4 +105,21 @@ export const SOURCES: readonly Source[] = [
   { ...dpd('mucho', 'mucho'), consultedOn: CONSULTED_ES_05 },
   { ...dpd('ordinales', 'ordinales'), consultedOn: CONSULTED_ES_05 },
   { ...dle('poco', 'poco'), consultedOn: CONSULTED_ES_05 },
+  // Lot es-5e-06 (écouter et comprendre) : DPD, copies d’archive du 28/08/2025 et du 23/08/2025.
+  {
+    id: 'rae-dpd-modelos-conjugacion',
+    title: 'Diccionario panhispánico de dudas, apéndice « Modelos de conjugación verbal »',
+    publisher: 'Real Academia Española et Asociación de Academias de la Lengua Española',
+    url: 'https://www.rae.es/dpd/ayuda/modelos-de-conjugacion-verbal',
+    textDate: '2025',
+    consultedOn: CONSULTED_ES_06,
+  },
+  {
+    id: 'rae-dpd-paises-capitales',
+    title: 'Diccionario panhispánico de dudas, apéndice « Países y capitales, con sus gentilicios »',
+    publisher: 'Real Academia Española et Asociación de Academias de la Lengua Española',
+    url: 'https://www.rae.es/dpd/ayuda/paises-y-capitales-con-sus-gentilicios',
+    textDate: '2025',
+    consultedOn: CONSULTED_ES_06,
+  },
 ];

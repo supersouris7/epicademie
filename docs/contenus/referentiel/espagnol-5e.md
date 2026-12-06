@@ -17,7 +17,7 @@
 | `es-5e-03` | Ser, estar, hay          | ser ; estar ; ser ou estar ; hay                                                     | couverte, en relecture |
 | `es-5e-04` | Le groupe nominal        | genre et nombre ; articles ; possessifs ; démonstratifs ; pays sans article          | couverte, en relecture |
 | `es-5e-05` | Goûts et quantités       | gustar ; muy / mucho ; poco / mucho ; nombres ordinaux                               | couverte, en relecture |
-| `es-5e-06` | Écouter et comprendre    | nombres entendus ; consignes ; repères culturels (pays hispanophones, capitales)     | absente                |
+| `es-5e-06` | Écouter et comprendre    | nombres entendus ; consignes ; repères culturels (pays hispanophones, capitales)     | couverte, en relecture |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).
