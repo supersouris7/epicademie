@@ -23,7 +23,6 @@ import { dockSize, statementSize } from '../../shared/question/tools.ts';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
-import { ChestCascade } from '../../shared/ui/game/ChestReveal.tsx';
 import { DEFI_CHEST_HINT, PRESSURE_S, type DefiId } from './rules.ts';
 import { DefiHud } from './DefiHud.tsx';
 import { Countdown, DefiIntro } from './DefiIntro.tsx';
@@ -342,10 +341,9 @@ function Locked(p: { readonly subject: SubjectId; readonly subjectName: string; 
   );
 }
 
-/** Fête de fin de défi : feu d'artifice pour un record, confettis pour des points, rien (encouragement) sinon. */
+/** Fête de fin de défi : confettis pour un record ou des points, rien (encouragement) sinon. */
 function defiEffects(points: number, record: boolean): readonly CelebrationEffect[] {
-  if (record) return ['fireworks'];
-  return points > 0 ? ['confetti'] : [];
+  return record || points > 0 ? ['confetti'] : [];
 }
 
 /** Fin de défi : UN écran (points en vedette, record, gains) ; questions à revoir et coffre à la demande. */
@@ -387,14 +385,7 @@ function Results(p: {
           p.saving && <li className="text-lg font-bold">Enregistrement…</li>
         )
       }
-      reward={
-        chests.length > 0
-          ? {
-              label: chests.length > 1 ? `${chests.length} coffres à ouvrir` : 'Un coffre à ouvrir',
-              content: <ChestCascade chests={chests} />,
-            }
-          : undefined
-      }
+      chests={chests}
       details={{
         label: p.misses.length > 0 ? `Questions à revoir (${p.misses.length})` : 'Voir mon récap',
         content: (

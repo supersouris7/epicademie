@@ -2,7 +2,7 @@ import type { SubjectId } from '@epicademie/shared';
 import type { Chapter, Skill } from './types.ts';
 
 /**
- * Index du catalogue (ADR 0061) : ce qu'il faut pour afficher les menus et la progression sans le contenu
+ * Index du catalogue (ADR 0062) : ce qu'il faut pour afficher les menus et la progression sans le contenu
  * des matières. Généré à partir du catalogue complet par `apps/web/scripts/catalog-index.ts`,
  * gardé à jour par `catalog-index.test.ts`
  * (`pnpm catalog:index`).

@@ -3,6 +3,7 @@ import { ITEM_INFO, MAX_ITEMS_PER_BATTLE, type BattleView, type ItemId } from '@
 import { GameIcon } from '../../../shared/ui/game/GameIcon.tsx';
 import { ITEM_ICONS } from '../../../design/items.ts';
 import { HUD_ITEM, type HintControl } from '../../../shared/question/HintAid.tsx';
+import { hasItems, rereadSlot } from './itemSlots.ts';
 import { useMenuClose } from '../../../shared/ui/game/gameMenu.tsx';
 
 /**
@@ -20,13 +21,12 @@ export function ItemBar({
   readonly hint: HintControl | undefined;
   readonly onUse: (item: ItemId) => void;
 }) {
-  // Indice pris et plus aucun autre équipé : sa case libérée permet de le relire.
   const close = useMenuClose();
   const menu = close !== null;
-  const reread = hint?.taken && !battle.equipped.includes('indice') ? battle.equipped.length : -1;
-  if (menu && battle.equipped.length === 0 && reread < 0) return null;
+  const reread = rereadSlot(battle, hint);
+  if (menu && !hasItems(battle, hint)) return null;
   return (
-    <div className={menu ? 'flex flex-col gap-2' : 'flex gap-1.5'} aria-label="Objets équipés">
+    <div className={menu ? 'grid grid-cols-2 gap-2' : 'flex gap-1.5'} aria-label="Objets équipés">
       {Array.from({ length: MAX_ITEMS_PER_BATTLE }, (_, i) => {
         const item = battle.equipped[i] ?? (i === reread ? 'indice' : undefined);
         if (!item && menu) return null;
@@ -51,14 +51,12 @@ export function ItemBar({
                 else onUse(item);
                 close();
               }}
-              aria-label={aid ? aid.label : `${ITEM_INFO[item].name} : ${ITEM_INFO[item].effect}`}
-              className={`cartoon cartoon-press bg-surface-2 flex min-h-12 w-full items-center gap-3 px-3 text-left ${off ? 'opacity-45' : ''}`}
+              aria-label={aid ? aid.label : ITEM_INFO[item].name}
+              className={`cartoon cartoon-press bg-surface-2 flex min-h-12 min-w-0 items-center gap-2 px-2 text-left ${off ? 'opacity-45' : ''}`}
             >
               <GameIcon id={ITEM_ICONS[item]} size="sm" />
-              <span className="font-display text-base">{ITEM_INFO[item].name}</span>
-              <span className="text-muted min-w-0 flex-1 text-xs leading-tight font-bold">
-                {ITEM_INFO[item].effect}
-              </span>
+              <span className="font-display min-w-0 text-sm leading-tight">{ITEM_INFO[item].name}</span>
+              {aid && <span className="text-muted ml-auto text-sm font-bold">×{aid.count}</span>}
             </button>
           );
         return (

@@ -360,8 +360,8 @@ describe('téléphone : barre d’outils, un seul outil ouvert', () => {
     expect(screen.getByRole('group', { name: 'Fraction' })).toHaveTextContent('3');
   });
 
-  describe('menu Équipement : ce que le HUD ne montre plus', () => {
-    const screenWithHud = () => {
+  describe('téléphone : équipements dans le sac, signalement et Pause dans le HUD', () => {
+    const screenWithHud = (equipment = true) => {
       const onPause = vi.fn();
       const use = vi.fn();
       const q = find((x) => x.answer.kind === 'choice');
@@ -369,7 +369,7 @@ describe('téléphone : barre d’outils, un seul outil ouvert', () => {
         <>
           <GameHud
             onPause={onPause}
-            equipment={<ItemMenu onUse={use} />}
+            equipment={equipment ? <ItemMenu onUse={use} /> : undefined}
             report={
               <HudButton label="Signaler cette question" onClick={() => undefined}>
                 <path d="M0 0" />
@@ -386,21 +386,41 @@ describe('téléphone : barre d’outils, un seul outil ouvert', () => {
       return { onPause, use, user: userEvent.setup() };
     };
 
-    it('plus de Pause ni de drapeau dans la barre du haut ; tout est dans l’onglet Équipement', async () => {
-      const { onPause, use, user } = screenWithHud();
-      const hud = document.querySelector<HTMLElement>('[data-hud]')!;
-      expect(within(hud).queryByRole('button')).toBeNull();
-      expect(document.querySelector('[data-hud-actions]')).toBeNull();
+    it('l’onglet Équipement ne contient que les équipements ; il se referme après usage', async () => {
+      const { use, user } = screenWithHud();
       await user.click(tab('Équipement'));
-      await user.click(screen.getByRole('button', { name: 'Bouclier' }));
+      const panel = screen.getByRole('tabpanel');
+      expect(within(panel).queryByRole('button', { name: 'Pause' })).toBeNull();
+      expect(within(panel).queryByRole('button', { name: 'Signaler cette question' })).toBeNull();
+      await user.click(within(panel).getByRole('button', { name: 'Bouclier' }));
       expect(use).toHaveBeenCalledOnce();
-      // Utiliser un objet referme le menu ; le signalement et la Pause restent à portée.
       expect(opened()).toEqual([]);
-      await user.click(tab('Équipement'));
+    });
+
+    it('toucher le HUD ouvre le menu (Signaler, Pause), refermable', async () => {
+      const { onPause, user } = screenWithHud();
+      const hud = document.querySelector<HTMLElement>('[data-hud]')!;
+      expect(document.querySelector('[data-hud-actions]')).toBeNull();
+      expect(within(hud).getAllByRole('button')).toHaveLength(1);
+      const toggle = within(hud).getByRole('button', { name: 'Menu de la partie' });
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await user.click(toggle);
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
       expect(screen.getByRole('button', { name: 'Signaler cette question' })).toBeInTheDocument();
-      expect(opened()).toEqual(['Équipement']);
+      await user.click(toggle);
+      expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
+      await user.click(toggle);
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
+      await user.click(toggle);
       await user.click(screen.getByRole('button', { name: 'Pause' }));
       expect(onPause).toHaveBeenCalledOnce();
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('sans équipement : pas d’onglet sac', () => {
+      screenWithHud(false);
+      expect(screen.queryByRole('tab')).not.toBeInTheDocument();
     });
   });
 });

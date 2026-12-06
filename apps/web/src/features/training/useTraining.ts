@@ -3,7 +3,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { check, getChapter, getSkill, maxLevelOf, type Response } from '@epicademie/content';
 import {
   isFinished,
-  MAX_HINTS_PER_QUESTION,
   nextQuestion,
   regularCount,
   seriesLength,
@@ -12,17 +11,7 @@ import {
 } from '@epicademie/engine';
 import type { Profile, SkillProgress } from '@epicademie/shared';
 import { ApiError } from '../../shared/api/client.ts';
-import {
-  bossesKey,
-  finishSession,
-  journeyKey,
-  markConfused,
-  masteryKey,
-  skillsKey,
-  startSession,
-  submitAnswer,
-  takeHint,
-} from './api.ts';
+import { finishSession, journeyKey, markConfused, masteryKey, skillsKey, startSession, submitAnswer } from './api.ts';
 import { localToday, randomSeed } from '../../shared/lib/dates.ts';
 import { heroSays } from '../../shared/lib/dialogue.ts';
 import { freshQuestion, recentPrompts, rememberPrompt } from '../../shared/lib/recent.ts';
@@ -141,20 +130,22 @@ export function useTraining({ profile, chapterId, skills, states }: TrainingSetu
       );
   }, [subject, chapterId, draw, profile.id, skills]);
 
-  /** Indice demandé au serveur, pas encore accordé : la réponse attend. */
-  const hinting = useRef(false);
+  /** Dernière réponse envoyée : un « OK » sans réponse tapé juste après (double toucher) est ignoré. */
+  const lastSent = useRef(-Infinity);
 
   const submit = (response: Response) => {
     const s = latest.current;
     const { current, sessionId } = s;
-    if (!current || s.answered || !sessionId || hinting.current) return;
+    if (!current || s.answered || !sessionId) return;
     const result = check(current.question, response);
     if (result.invalid) {
       notify('Écris un nombre valide (ex. 3,5 ou −2).');
       return;
     }
     const durationMs = Math.round(performance.now() - shownAt.current);
-    playSound(answerSound(s, result.correct));
+    lastSent.current = performance.now();
+    // « OK » sans réponse : pas de son d'erreur, c'est un coup de pouce.
+    if (response.kind !== 'unknown') playSound(answerSound(s, result.correct));
     dispatch({ type: 'answered', result, response, durationMs });
     // Le second essai (après l'indice) est aussi enregistré : « réussite avec aide » au suivi.
     const attempt = isFirstAttempt(s) ? 1 : 2;
@@ -172,26 +163,13 @@ export function useTraining({ profile, chapterId, skills, states }: TrainingSetu
     );
   };
 
-  /** Objet Indice : consommé par le serveur, affiché seulement une fois accordé. */
-  const askHint = async () => {
-    const { current, sessionId, answered, retry, hintLevel, hints } = latest.current;
-    const full = hintLevel >= MAX_HINTS_PER_QUESTION || hints <= 0;
-    if (!current || !sessionId || answered || retry || full || hinting.current) return;
-    hinting.current = true;
-    const { skillId, level, seed } = current.plan;
-    try {
-      const rank = hintLevel === 0 ? 1 : 2;
-      const taken = await takeHint(sessionId, { skillId, level, seed, rank });
-      dispatch({ type: 'hinted', level: taken.level, remaining: taken.remaining });
-      // Le stock a baissé : équipement et boutique le relisent.
-      void qc.invalidateQueries({ queryKey: bossesKey(profile.id) });
-    } catch (err) {
-      notify(
-        err instanceof ApiError && err.status !== 0 ? err.message : 'Indice indisponible (problème de connexion).',
-      );
-    } finally {
-      hinting.current = false;
-    }
+  /**
+   * « OK » sans réponse : tentative ratée (« je ne sais pas », sans récompense), présentée comme un coup de pouce.
+   * Ignoré juste après une réponse (double toucher) : il ne doit pas brûler le 2e essai.
+   */
+  const blank = () => {
+    if (performance.now() - lastSent.current < 1000) return;
+    submit({ kind: 'unknown' });
   };
 
   /**
@@ -240,7 +218,7 @@ export function useTraining({ profile, chapterId, skills, states }: TrainingSetu
     state,
     submit,
     next: (skipSimilar?: boolean) => void next(skipSimilar),
-    askHint: () => void askHint(),
+    blank,
     reportConfused,
     pick: (point: { readonly x: number; readonly y: number } | null) => dispatch({ type: 'picked', point }),
   };

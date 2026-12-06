@@ -24,6 +24,7 @@ export {
   battlePools,
   maxLevelOf,
   generate,
+  generateWithAudio,
 } from './catalog-core.ts';
 
 interface Subject {

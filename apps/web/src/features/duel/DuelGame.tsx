@@ -5,7 +5,6 @@ import type { DuelQuestion, DuelView, Profile } from '@epicademie/shared';
 import { PlasmaShot } from '../../shared/battle/BattleArena.tsx';
 import { playSound, setSoundEnabled } from '../../shared/lib/sound.ts';
 import { Figure } from '../../shared/question/figures/Figure.tsx';
-import { ListenButton } from '../../shared/question/ListenButton.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
 import { ReportButton } from '../../shared/question/ReportButton.tsx';
 import { StatementPanel } from '../../shared/question/StatementPanel.tsx';
@@ -137,7 +136,6 @@ function DuelBoard({
   return (
     <main className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,23.75rem)] xl:side:grid-cols-[minmax(0,1fr)_minmax(26.25rem,32.5rem)] flex min-h-0 flex-1 flex-col gap-3">
       <StatementPanel question={question} className={statementSize(question)}>
-        <ListenButton question={question} />
         {question.figure && <Figure figure={question.figure} maxHeight="var(--figure-max)" />}
       </StatementPanel>
       <section className={`side:h-[min(100%,32.5rem)]! side:self-center flex ${dockSize()} min-h-0 min-w-0 flex-col`}>

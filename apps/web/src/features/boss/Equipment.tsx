@@ -58,7 +58,7 @@ export function Equipment({
                 key={`vide-${i}`}
                 role="img"
                 aria-label="Emplacement vide"
-                className="grid h-32 place-items-center rounded-2xl sm:h-16 bg-black/40 shadow-[inset_0_4px_10px_rgba(0,0,0,0.6)]"
+                className="grid h-32 place-items-center rounded-2xl bg-black/40 shadow-[inset_0_4px_10px_rgba(0,0,0,0.6)]"
               >
                 <span aria-hidden className="font-display text-3xl text-white/25">
                   +
@@ -73,7 +73,7 @@ export function Equipment({
               disabled={busy}
               onClick={() => onEquip(equipped.filter((_, k) => k !== i))}
               aria-label={`${ITEM_INFO[item].name} équipé : toucher pour le remettre dans l’inventaire`}
-              className="cartoon cartoon-press gloss flex h-32 flex-col items-center justify-start gap-0.5 overflow-hidden px-1 pt-2 pb-2 sm:h-16 sm:flex-row sm:justify-center sm:gap-2 sm:p-1"
+              className="cartoon cartoon-press gloss flex h-32 flex-col items-center justify-start gap-0.5 overflow-hidden px-1 pt-2 pb-2"
               style={{ backgroundColor: ITEM_COLORS[item], boxShadow: `0 0 18px ${ITEM_COLORS[item]}` }}
             >
               <motion.span
@@ -82,11 +82,11 @@ export function Equipment({
                 animate={{ y: 0, scale: 1, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 16 }}
               >
-                <GameIcon id={ITEM_ICONS[item]} size={44} className="sm:!size-9" />
+                <GameIcon id={ITEM_ICONS[item]} size={44} />
               </motion.span>
               <span
                 aria-hidden
-                className="flex flex-1 items-center text-center text-xs leading-tight font-bold text-white sm:flex-none sm:text-sm"
+                className="flex flex-1 items-center text-center text-xs leading-tight font-bold text-white sm:text-sm"
               >
                 {ITEM_SHORT_USES[item]}
               </span>
@@ -111,10 +111,10 @@ export function Equipment({
               onClick={() => onEquip([...equipped, item])}
               title={`${ITEM_INFO[item].effect}. ${ITEM_INFO[item].earn}.`}
               aria-label={`${ITEM_INFO[item].name} × ${left} dans l’inventaire${left > 0 && !full ? ' : toucher pour l’équiper' : ''}`}
-              className="cartoon cartoon-press gloss relative flex flex-col items-center gap-0.5 px-1 pt-2 pb-1.5 disabled:opacity-45 sm:h-14 sm:flex-row sm:justify-center sm:gap-2 sm:py-1"
+              className="cartoon cartoon-press gloss relative flex flex-col items-center gap-0.5 px-1 pt-2 pb-1.5 disabled:opacity-45"
               style={{ backgroundColor: ITEM_COLORS[item] }}
             >
-              <GameIcon id={ITEM_ICONS[item]} size={40} className="sm:!size-8" />
+              <GameIcon id={ITEM_ICONS[item]} size={40} />
               <span className="font-display text-toon text-sm leading-tight tracking-wide sm:text-base">
                 {ITEM_INFO[item].name}
               </span>

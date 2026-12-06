@@ -49,6 +49,7 @@ export const bossChapters = core.bossChapters;
 export const battlePools = core.battlePools;
 export const maxLevelOf = core.maxLevelOf;
 export const generate = core.generate;
+export const generateWithAudio = core.generateWithAudio;
 
 /** Tout est déjà là : rien à attendre (même signature que dans `catalog-lazy.ts`). */
 export const loadContent: (subjects?: readonly SubjectId[]) => Promise<void> = () => Promise.resolve();

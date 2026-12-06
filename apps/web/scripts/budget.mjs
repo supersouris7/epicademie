@@ -3,7 +3,7 @@
  * au premier affichage ou un morceau de code dépasse son plafond. Tailles brotli (ce que le serveur envoie).
  *
  *  - démarrage : le script d'entrée et les morceaux préchargés par `index.html` (le jeu) et `admin.html` ;
- *  - morceau : le plus gros fichier JavaScript du build (le contenu d'une matière : un morceau par matière, ADR 0061) ;
+ *  - morceau : le plus gros fichier JavaScript du build (le contenu d'une matière : un morceau par matière, ADR 0062) ;
  *  - total : tout le JavaScript du build (tous écrans et toutes matières).
  *
  * Plafonds = mesure du jour + environ 15 % de marge : une hausse volontaire se décide en relevant la valeur ici,

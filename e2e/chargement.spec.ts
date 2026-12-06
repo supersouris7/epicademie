@@ -33,7 +33,7 @@ test('entrée du jeu : au moins trois fois plus légère que le bundle unique (1
   expect(weight).toBeLessThan(1_900_000 / 3);
 });
 
-test('contenu à la demande : jouer aux maths ne télécharge aucune autre matière (ADR 0061)', async ({ page }) => {
+test('contenu à la demande : jouer aux maths ne télécharge aucune autre matière (ADR 0062)', async ({ page }) => {
   test.setTimeout(90_000);
   const chunks: string[] = [];
   page.on('request', (r) => {

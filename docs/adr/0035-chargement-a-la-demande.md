@@ -19,7 +19,7 @@ contenus pédagogiques. Tout était téléchargé avant le premier écran, y com
 - `@epicademie/content` et `apps/web` se déclarent sans effet de bord (`sideEffects`) : le
   découpage ne garde que ce qui est réellement utilisé. Un module ne doit donc rien faire à son
   seul import (hors `main.tsx` et les feuilles de style).
-- Les contenus restent un seul morceau, téléchargé au premier écran qui en a besoin (remplacé par un morceau par matière : ADR 0061). Les rubriques
+- Les contenus restent un seul morceau, téléchargé au premier écran qui en a besoin (remplacé par un morceau par matière : ADR 0062). Les rubriques
   de la console qui affichent des titres de notions les chargent à leur ouverture.
 - Morceau introuvable après une mise à jour (`vite:preloadError`) : la page se recharge, au plus une
   fois par minute. Un préchargement en échec est silencieux (aucun rechargement) : le code est
@@ -33,6 +33,6 @@ contenus pédagogiques. Tout était téléchargé avant le premier écran, y com
 
 ## Options écartées
 
-- Contenus par matière à la demande (retenu ensuite, ADR 0061, grâce à un index des menus) : le catalogue est synchrone et réunit toutes les matières
+- Contenus par matière à la demande (retenu ensuite, ADR 0062, grâce à un index des menus) : le catalogue est synchrone et réunit toutes les matières
   (progression, titres, tirage des questions) ; le rendre asynchrone changerait le comportement et
   de nombreux écrans. À traiter à part.

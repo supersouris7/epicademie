@@ -1,7 +1,7 @@
 /**
  * Régénère l'index du catalogue (`packages/content/src/catalog-index.generated.ts`) : identifiants, titres,
  * niveaux et boss de chaque chapitre, de quoi afficher les menus sans télécharger le contenu des matières
- * (ADR 0061). À relancer après tout ajout, retrait ou renommage de chapitre ou de notion (le test
+ * (ADR 0062). À relancer après tout ajout, retrait ou renommage de chapitre ou de notion (le test
  * `catalog-index.test.ts` échoue sinon).
  *
  * Usage : pnpm catalog:index

@@ -25,9 +25,9 @@ test('HUD commun : entraînement, combat, défis, épreuve', async ({ page }) =>
   await newPlayer(page);
 
   await page.goto('/partie/entrainement/m5-calcul/m5-tables');
-  // L'objet Indice du sac est dans les équipements du HUD.
-  if (!isPhonePortrait(page)) await expect(page.locator('[data-hud]').getByLabel('Objets équipés')).toBeVisible();
-  await expectHud(page, { equipment: true });
+  // Plus d'objet Indice (ni équipement) à l'entraînement.
+  await expect(page.getByLabel('Objets équipés')).toHaveCount(0);
+  await expectHud(page);
   await quitFromPause(page, 'Quitter la série');
   await expect(page).toHaveURL(/\/hub$/);
 
@@ -39,7 +39,8 @@ test('HUD commun : entraînement, combat, défis, épreuve', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Pause' })).toHaveCount(0);
   await skipDialogue(page);
   await expect(page.locator('main[data-turn]')).toBeVisible({ timeout: 10_000 });
-  await expectHud(page, { equipment: true });
+  // Sans objet équipé, le téléphone n'a pas d'onglet sac ; ailleurs, les 3 emplacements s'affichent.
+  await expectHud(page, { equipment: !isPhonePortrait(page) });
   // Pendant un coup (juste ou faux), la scène et ses répliques restent sous le HUD.
   const asked = ((await (await started).json()) as BattleView).question!;
   if (generate(asked.skillId, asked.level, asked.seed).answer.kind === 'choice') {

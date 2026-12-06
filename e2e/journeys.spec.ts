@@ -265,11 +265,11 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   const frame = path.locator('img[data-frame="argent"]');
   await expect(frame).toHaveAttribute('src', /frames\/argent\.webp/);
   await expect.poll(() => frame.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
-  // Au toucher : la fenêtre « Mes titres » (modale, focus sur « Fermer »), le titre porté a son halo.
+  // Au toucher : la fenêtre « Mes titres » (modale, focus sur la fenêtre), le titre porté a son halo.
   await path.getByRole('button', { name: /Voir tous les titres/ }).click();
   const titles = page.getByRole('dialog', { name: 'Mes titres' });
   await expect(titles.getByRole('listitem')).toHaveCount(5);
-  await expect(titles.getByRole('button', { name: 'Fermer' })).toBeFocused();
+  await expect(titles).toBeFocused();
   await expect(titles.locator('[aria-current="true"]')).toContainText('Coach');
   if (process.env.CAPTURES_DIR)
     await page.screenshot({ path: `${process.env.CAPTURES_DIR}/mes-titres-${testInfo.project.name}.png` });

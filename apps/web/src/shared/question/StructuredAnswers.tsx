@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useRef,
+  useMemo,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
@@ -9,6 +10,8 @@ import {
 import type { ClozeBlank, Question, Response } from '@epicademie/content';
 import { keyIsForGame } from '../lib/keys.ts';
 import { MathText } from './MathText.tsx';
+import { MatchLines } from './MatchLines.tsx';
+import { pairColor, type MatchLine } from './matchPairs.ts';
 import { padSeparator } from './entry.ts';
 import { showInView } from './showInView.ts';
 import { NumPad, SubmitKey } from './NumPad.tsx';
@@ -177,6 +180,11 @@ function MatchAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
     setActive(last);
   }, [pairs]);
   const complete = pairs.every((p) => p !== null);
+  // Un trait par paire faite, de la couleur de la paire (la même sur les pastilles des deux boutons).
+  const lines = useMemo<readonly MatchLine[]>(
+    () => pairs.flatMap((j, i) => (j === null ? [] : [{ from: i, to: j, color: pairColor(i) }])),
+    [pairs],
+  );
   const submit = () => {
     if (complete && !disabled) onSubmit({ kind: 'match', pairs: pairs });
   };
@@ -198,7 +206,7 @@ function MatchAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
     <Frame hint="Touche un élément à gauche, puis son partenaire à droite.">
       <ArrowGroup
         label="Associer les deux colonnes"
-        className="grid w-full max-w-3xl grid-cols-2 gap-x-2 gap-y-2 sm:gap-x-6"
+        className="relative grid w-full max-w-3xl grid-cols-2 gap-x-10 gap-y-2 sm:gap-x-16"
       >
         <div className="flex flex-col gap-2">
           {spec.left.map((l, i) => {
@@ -207,6 +215,7 @@ function MatchAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
               <button
                 key={l}
                 type="button"
+                data-match-left={i}
                 disabled={disabled}
                 aria-pressed={active === i}
                 aria-label={`${i + 1}. ${l}${partner != null ? ` (associé à ${LETTERS[partner]})` : ''}`}
@@ -225,7 +234,8 @@ function MatchAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
                 {partner != null && (
                   <span
                     aria-hidden
-                    className="font-display bg-primary w-7 shrink-0 rounded-full text-center text-white"
+                    style={{ backgroundColor: pairColor(i) }}
+                    className="font-display w-7 shrink-0 rounded-full text-center text-white"
                   >
                     {LETTERS[partner]}
                   </span>
@@ -241,6 +251,7 @@ function MatchAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
               <button
                 key={r}
                 type="button"
+                data-match-right={j}
                 disabled={disabled || owner >= 0}
                 aria-label={`${LETTERS[j]}. ${r}${owner >= 0 ? ` (associé à ${owner + 1})` : ''}`}
                 onClick={() => pickRight(j)}
@@ -258,7 +269,8 @@ function MatchAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
                 {owner >= 0 && (
                   <span
                     aria-hidden
-                    className="font-display bg-primary w-7 shrink-0 rounded-full text-center text-white"
+                    style={{ backgroundColor: pairColor(owner) }}
+                    className="font-display w-7 shrink-0 rounded-full text-center text-white"
                   >
                     {owner + 1}
                   </span>
@@ -267,6 +279,7 @@ function MatchAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
             );
           })}
         </div>
+        <MatchLines lines={lines} />
       </ArrowGroup>
       <div className="flex items-center gap-3">
         <button

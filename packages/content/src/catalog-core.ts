@@ -13,7 +13,7 @@ const withBattle = (chapters: readonly Chapter[]): Chapter[] =>
   chapters.map((c) => (c.boss ? c : { ...c, boss: { problems: [], traps: [] } }));
 
 /**
- * Catalogue en deux temps (ADR 0061). Au départ, chaque chapitre est une « ébauche » tirée de l'index
+ * Catalogue en deux temps (ADR 0062). Au départ, chaque chapitre est une « ébauche » tirée de l'index
  * (identifiants, titres, niveaux, boss : de quoi afficher les menus et la progression) ; le contenu
  * complet d'une matière (leçons, générateurs de questions) remplace ses ébauches quand elle est installée :
  * tout de suite côté serveur et tests (`catalog.ts`), à la demande dans le web (`catalog-lazy.ts`).
@@ -174,14 +174,35 @@ export function battlePools(chapterId: string) {
 export const maxLevelOf = (skillId: string): Level =>
   skillLevels((skills.get(skillId) ?? bossSkills.get(skillId))?.skill);
 
-/** Génère la question (déterministe pour un triplet notion / niveau / graine ; niveau borné à celui de la notion). */
-export function generate(skillId: string, level: Level, seed: number): Question {
+/** Tirages supplémentaires au plus pour éviter une question avec audio (ADR 0061). */
+const AUDIO_RETRIES = 60;
+
+/**
+ * Question telle qu'écrite, `audio` compris (déterministe pour un triplet notion / niveau / graine ; niveau borné à
+ * celui de la notion). Réservé aux contrôles du contenu : le jeu passe par `generate`.
+ */
+export function generateWithAudio(skillId: string, level: Level, seed: number, retry = 0): Question {
   const entry = skills.get(skillId) ?? bossSkills.get(skillId);
   if (!entry) throw new Error(`Notion inconnue : ${skillId}`);
   if (stubs.has(entry.skill))
     throw new Error(`Contenu de la matière « ${entry.chapter.subject} » non chargé : ${skillId}`);
   level = Math.min(level, skillLevels(entry.skill)) as Level;
-  const draft = entry.skill.generate(createRng(seed), level);
+  const rngSeed = retry === 0 ? seed : Math.imul(seed + retry, 2654435761) >>> 0;
+  const draft = entry.skill.generate(createRng(rngSeed), level);
   const demo = draft.demo ?? autoDemo(draft, entry.chapter);
   return { traps: [], targetSeconds: 20, ...draft, ...(demo ? { demo } : {}), skillId, level, seed };
+}
+
+/**
+ * Génère la question à poser (déterministe pour un triplet notion / niveau / graine). Plus aucune synthèse vocale
+ * (ADR 0061) : une question qui dépend d'un `audio` n'est jamais renvoyée. On tire alors, toujours de façon
+ * déterministe, une autre graine dérivée ; `seed` reste celle demandée, pour que le serveur (boss, défis, duel, arène,
+ * quêtes, évaluation) et le web régénèrent la même question à partir d'elle.
+ */
+export function generate(skillId: string, level: Level, seed: number): Question {
+  let question = generateWithAudio(skillId, level, seed);
+  for (let retry = 1; question.audio && retry <= AUDIO_RETRIES; retry++) {
+    question = generateWithAudio(skillId, level, seed, retry);
+  }
+  return question;
 }

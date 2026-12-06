@@ -1,14 +1,14 @@
 import { useHintAid } from '../../shared/question/useHintAid.tsx';
 import type { TrainingScreen } from './state.ts';
 
-const EMPTY_BAG = 'Ton sac est vide. Tu gagnes des Indices dans les coffres et à la boutique.';
+const noop = () => undefined;
 
-/** Objet Indice du sac pour la question qui attend une réponse. */
-export function useTrainingHint(screen: TrainingScreen, onUse: () => void) {
-  const { current, answered, hints, hintLevel, retry } = screen;
-  const available = !answered;
-  return useHintAid(
-    available ? { count: hints, level: hintLevel, emptyMessage: EMPTY_BAG, retry, onUse } : undefined,
-    current?.question,
-  );
+/**
+ * Bulle de Questy du 2e essai (ce qui cloche, l'indice de la correction). L'objet Indice n'existe plus à
+ * l'Entraînement : aucun équipement, seule la bulle s'ouvre d'elle-même après une erreur.
+ */
+export function useTrainingHint(screen: TrainingScreen) {
+  const { current, answered, retry } = screen;
+  const aid = answered ? undefined : { count: 0, level: 0, emptyMessage: '', retry, onUse: noop };
+  return useHintAid(aid, current?.question);
 }

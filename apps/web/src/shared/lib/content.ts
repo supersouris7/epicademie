@@ -4,7 +4,7 @@ import { noop } from '@tanstack/react-query';
 import { SUBJECT_IDS, type SubjectId } from '@epicademie/shared';
 
 /**
- * Contenu des matières à la demande (ADR 0061). Les menus et la progression se contentent de l'index
+ * Contenu des matières à la demande (ADR 0062). Les menus et la progression se contentent de l'index
  * du catalogue (titres, identifiants, niveaux, boss), toujours là. Les leçons et les questions d'une
  * matière sont téléchargées quand un écran de jeu en a besoin, ou d'avance (`preloadContent`).
  */

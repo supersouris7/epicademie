@@ -61,7 +61,7 @@ const precompress = (): Plugin => {
 };
 
 /**
- * Contenu pédagogique : le web prend la version à la demande (une matière par morceau de code, ADR 0061).
+ * Contenu pédagogique : le web prend la version à la demande (une matière par morceau de code, ADR 0062).
  * Les tests gardent le catalogue complet et synchrone.
  */
 const lazyContent = {

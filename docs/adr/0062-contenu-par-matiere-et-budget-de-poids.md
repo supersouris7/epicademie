@@ -1,4 +1,4 @@
-# 0061 — Contenu par matière à la demande, fichiers précompressés, budget de poids
+# 0062 — Contenu par matière à la demande, fichiers précompressés, budget de poids
 
 - Statut : Acceptée
 - Date : 2026-12-06
