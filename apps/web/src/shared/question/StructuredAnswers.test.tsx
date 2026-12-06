@@ -125,6 +125,33 @@ describe('association', () => {
   });
 });
 
+describe('association : traits', () => {
+  const lines = () => Array.from(document.querySelectorAll<SVGGElement>('[data-line]'));
+
+  it('au toucher : un trait par paire faite, de la couleur de la paire, retiré avec elle', async () => {
+    show(association);
+    const user = userEvent.setup();
+    expect(lines()).toHaveLength(0);
+    await user.click(screen.getByRole('button', { name: 'C. Paris' }));
+    await user.click(screen.getByRole('button', { name: 'A. Rome' }));
+    expect(lines().map((g) => [g.dataset.from, g.dataset.to, g.dataset.line])).toEqual([
+      ['0', '2', 'pending'],
+      ['1', '0', 'pending'],
+    ]);
+    const colors = lines().map((g) => g.querySelectorAll('path')[1]?.getAttribute('stroke'));
+    expect(new Set(colors).size).toBe(2);
+    expect(screen.getByTestId('match-lines')).toHaveAttribute('aria-hidden', 'true');
+    await user.click(screen.getByRole('button', { name: 'Retirer la dernière' }));
+    expect(lines()).toHaveLength(1);
+  });
+
+  it('au clavier : chiffre puis lettre dessine le trait, comme au toucher', () => {
+    show(association);
+    for (const k of ['1', 'c']) fireEvent.keyDown(window, { key: k });
+    expect(lines().map((g) => [g.dataset.from, g.dataset.to])).toEqual([['0', '2']]);
+  });
+});
+
 describe('texte à trous', () => {
   it('au toucher : champ du clavier de l’appareil puis liste, OK passe au trou suivant', async () => {
     const { onSubmit } = show(trous);
