@@ -13,9 +13,6 @@ import { CharacterSprite } from '../../../shared/ui/game/CharacterSprite.tsx';
 import { BOSS_MEDAL_ICONS, bossOf } from '../../../design/bosses.ts';
 import { RELICS } from '../../../design/relics.ts';
 
-/** À partir de cette série, des éclairs s'ajoutent au feu d'artifice. */
-const LIGHTNING_COMBO = 5;
-
 /** Bilan de combat : dégâts infligés et plus longue série. */
 export function BattleStats({ summary }: { readonly summary: BattleSummary }) {
   const stats = [
@@ -45,10 +42,10 @@ function BattleChest({ summary }: { readonly summary: BattleSummary }) {
   );
 }
 
-/** Fête du combat : feu d'artifice pour un boss vaincu (et éclairs pour une belle série), rien après une défaite. */
+/** Fête du combat : confettis pour un boss vaincu, rien après une défaite. */
 function effectsOf(summary: BattleSummary): readonly CelebrationEffect[] {
   if (!summary.won) return [];
-  return summary.maxCombo >= LIGHTNING_COMBO ? ['fireworks', 'lightning'] : ['fireworks'];
+  return ['confetti'];
 }
 
 /** Médaille du combat, XP, et niveau ou pièces. */

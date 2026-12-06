@@ -19,9 +19,8 @@ interface NotionPath {
   readonly next: string | null;
 }
 
-/** Fête de la série : feu d'artifice pour un sans-faute, confettis pour une réussite, rien (encouragement) sinon. */
+/** Fête de la série : confettis pour un sans-faute ou une réussite, rien (encouragement) sinon. */
 function effectsOf(summary: SessionSummary, fresh: boolean): readonly CelebrationEffect[] {
-  if (summary.perfect) return ['fireworks'];
   const levelUp = summary.levelAfter > summary.levelBefore;
   return summary.scoreOn20 >= 10 || levelUp || fresh || summary.chests.length > 0 ? ['confetti'] : [];
 }

@@ -1,15 +1,15 @@
 import { useNavigate } from 'react-router';
-import { DUEL_LIVES, type DuelView } from '@epicademie/shared';
+import type { DuelView } from '@epicademie/shared';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import type { CelebrationEffect } from '../../shared/ui/Celebration.tsx';
 import { EndFact, EndScreen } from '../../shared/ui/game/EndScreen.tsx';
 import { outcomeText } from './duelText.ts';
 import { useDuel } from './store.ts';
 
-/** Fête du duel : confettis pour une victoire, feu d'artifice si tu gardes toutes tes vies, rien sinon. */
+/** Fête du duel : confettis pour une victoire, rien sinon. */
 function effectsOf(view: DuelView): readonly CelebrationEffect[] {
   if (view.winner !== 'you') return [];
-  return view.you.lives >= DUEL_LIVES ? ['fireworks'] : ['confetti'];
+  return ['confetti'];
 }
 
 /** Ce que l'on dit de la revanche, quand ce n'est pas la phrase habituelle du bilan. */

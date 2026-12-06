@@ -340,10 +340,9 @@ function Locked(p: { readonly subject: SubjectId; readonly subjectName: string; 
   );
 }
 
-/** Fête de fin de défi : feu d'artifice pour un record, confettis pour des points, rien (encouragement) sinon. */
+/** Fête de fin de défi : confettis pour un record ou des points, rien (encouragement) sinon. */
 function defiEffects(points: number, record: boolean): readonly CelebrationEffect[] {
-  if (record) return ['fireworks'];
-  return points > 0 ? ['confetti'] : [];
+  return record || points > 0 ? ['confetti'] : [];
 }
 
 /** Fin de défi : UN écran (points en vedette, record, gains) ; questions à revoir et coffre à la demande. */
