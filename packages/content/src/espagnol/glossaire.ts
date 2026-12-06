@@ -165,4 +165,25 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Les mots un, una, unos, unas (un, une, des) : ils présentent quelque chose de non précisé.',
     example: '« un libro » : un livre quelconque.',
   },
+  {
+    id: 'genre',
+    word: 'genre',
+    forms: ['genre', 'genres'],
+    definition: 'Le fait qu’un nom soit masculin ou féminin.',
+    example: '« libro » est masculin ; « casa » est féminin.',
+  },
+  {
+    id: 'nombre',
+    word: 'nombre',
+    forms: ['nombre', 'nombres'],
+    definition: 'Le fait qu’un mot soit au singulier (un seul) ou au pluriel (plusieurs).',
+    example: '« libro » est au singulier ; « libros » est au pluriel.',
+  },
+  {
+    id: 'demonstratif',
+    word: 'démonstratif',
+    forms: ['démonstratif', 'démonstratifs'],
+    definition: 'Mot placé devant le nom pour montrer une chose : este, esta, estos, estas (ce, cette, ces).',
+    example: '« este libro » : ce livre.',
+  },
 ];
