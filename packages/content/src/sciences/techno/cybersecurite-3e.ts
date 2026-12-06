@@ -487,7 +487,7 @@ export const cybersecurite3e = notion(
     id: 't3-cybersecurite',
     title: 'Cybersécurité et traces numériques',
     memo: [
-      'Une **donnée personnelle** se rapporte à une personne identifiable (nom, contact, position). L’**identification** dit qui l’on est ; l’**authentification** le prouve, par exemple avec un mot de passe.',
+      'Une **donnée personnelle** se rapporte à une personne identifiable (nom, contact, position) ; l’**identification** dit qui l’on est ; l’**authentification** le prouve, par exemple avec un mot de passe.',
       'Un **témoin de connexion** ou la **géolocalisation** laissent des **traces numériques** ; un site doit avoir ton consentement pour enregistrer un témoin.',
       'Protège-toi : mises à jour, sauvegardes, mot de passe changé s’il est connu, pas de clic sur un lien suspect (**hameçonnage**).',
     ],
