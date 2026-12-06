@@ -83,8 +83,14 @@ const egaliteNiveau2 = (rng: Rng): QuestionDraft => {
     return {
       prompt: `Choisis le nombre qui complète : ${a} × … = ${n}`,
       ...choice(rng, String(x), [
-        { label: String(n - a), why: `Pour trouver un facteur qui manque, on divise : on ne soustrait pas.` },
-        { label: String(n + a), why: `Pour trouver un facteur qui manque, on divise : on n’additionne pas.` },
+        {
+          label: String(n - a),
+          why: `Pour trouver le nombre qui manque dans une multiplication, on divise : on ne soustrait pas.`,
+        },
+        {
+          label: String(n + a),
+          why: `Pour trouver le nombre qui manque dans une multiplication, on divise : on n’additionne pas.`,
+        },
         { label: String(a), why: `${a} est déjà écrit dans l’égalité : ce n’est pas le nombre qui manque.` },
       ]),
       hint: `Combien de fois ${a} entre-t-il dans ${n} ?`,
@@ -170,7 +176,7 @@ const egaliteNiveau4 = (rng: Rng): QuestionDraft => {
         answer: num(x),
         traps: traps(r(x), [
           [produit, `${produit} est la valeur du côté gauche. Il faut ensuite chercher ce qu’on multiplie par ${c}.`],
-          [produit - c, 'Pour trouver un facteur qui manque, on divise : on ne soustrait pas.'],
+          [produit - c, 'Pour trouver le nombre qui manque dans une multiplication, on divise : on ne soustrait pas.'],
         ]),
         hint: 'Calcule d’abord le côté sans trou.',
         steps: [

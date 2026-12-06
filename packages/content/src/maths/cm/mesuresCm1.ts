@@ -130,7 +130,7 @@ const convNiveau2 =
       steps: [
         `Regarde les unités : ${vers.u} est plus petite que ${de.u}.`,
         `Cherche la relation : 1 ${de.u} = ${big(f)} ${vers.u}.`,
-        `Multiplie ${x} par ${big(f)}.`,
+        `Multiplie ${x} par ${big(f)} : ajoute ${k} zéro${k > 1 ? 's' : ''} à ${x}.`,
         `Écris la réponse : ${x} ${de.u} = **${big(res)} ${vers.u}**.`,
       ],
       targetSeconds: 25,
@@ -161,7 +161,7 @@ const convNiveau3 =
       steps: [
         `Regarde les unités : ${vers.u} est plus petite que ${de.u}.`,
         `Cherche la relation : 1 ${de.u} = ${big(f)} ${vers.u}.`,
-        `Multiplie ${fmt(x)} par ${big(f)}.`,
+        `Multiplie ${fmt(x)} par ${big(f)} : décale la virgule de ${k} place${k > 1 ? 's' : ''} vers la droite. Ajoute des zéros si besoin.`,
         `Écris la réponse : ${fmt(x)} ${de.u} = **${big(res)} ${vers.u}**.`,
       ],
       targetSeconds: 30,
@@ -185,14 +185,14 @@ const convNiveau4 =
       answer: num(res, vers.u),
       traps: traps(res, [
         [r(x * f), `Tu as multiplié : ${vers.u} est plus grande que ${de.u}, il faut moins d’unités.`],
-        [dec(m, decimales + 1), `La virgule est un rang trop à gauche : 1 ${vers.u} = ${big(f)} ${de.u}.`],
-        [dec(m, decimales - 1), `La virgule est un rang trop à droite : 1 ${vers.u} = ${big(f)} ${de.u}.`],
+        [dec(m, decimales + 1), `La virgule est une place trop à gauche : 1 ${vers.u} = ${big(f)} ${de.u}.`],
+        [dec(m, decimales - 1), `La virgule est une place trop à droite : 1 ${vers.u} = ${big(f)} ${de.u}.`],
       ]),
       hint: `Cherche d’abord combien de ${de.u} font 1 ${vers.u}.`,
       steps: [
         `Regarde les unités : ${vers.u} est plus grande que ${de.u}.`,
         `Cherche la relation : 1 ${vers.u} = ${big(f)} ${de.u}.`,
-        `Divise ${big(x)} par ${big(f)}.`,
+        `Divise ${big(x)} par ${big(f)} : décale la virgule de ${k} place${k > 1 ? 's' : ''} vers la gauche. Ajoute des zéros si besoin.`,
         `Écris la réponse : ${big(x)} ${de.u} = **${fmt(res)} ${vers.u}**.`,
       ],
       targetSeconds: 40,
