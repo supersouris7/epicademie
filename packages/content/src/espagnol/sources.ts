@@ -257,4 +257,25 @@ export const SOURCES: readonly Source[] = [
     textDate: '2025',
     consultedOn: '2026-12-07',
   },
+  // Lot es-3e-05 (subjonctif imparfait) : tableaux « Subjuntivo » du Diccionario de la lengua española et article « si »
+  // du Diccionario panhispánico de dudas, copies d’archive (année de la copie en `textDate`).
+  ...(
+    [
+      ['hablar', '2023'],
+      ['cantar', '2023'],
+      ['estudiar', '2024'],
+      ['comer', '2024'],
+      ['beber', '2023'],
+      ['aprender', '2023'],
+      ['vivir', '2024'],
+      ['escribir', '2023'],
+      ['abrir', '2024'],
+      ['tener', '2024'],
+      ['estar', '2024'],
+      ['hacer', '2023'],
+      ['ser', '2023'],
+      ['ir', '2023'],
+    ] as const
+  ).map(([v, textDate]) => ({ ...dle(`subj-${v}`, v), textDate, consultedOn: '2026-12-07' })),
+  { ...dpd('si', 'si'), textDate: '2023', consultedOn: '2026-12-07' },
 ];

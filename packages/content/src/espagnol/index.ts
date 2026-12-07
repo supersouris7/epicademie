@@ -1,5 +1,6 @@
 import type { Chapter } from '../types.ts';
 import { COMPARER_OBLIGER_CHAPTER } from './comparer-obliger.ts';
+import { COMPRENDRE_3E_CHAPTER } from './comprendre-3e.ts';
 import { COMPRENDRE_4E_CHAPTER } from './comprendre-4e.ts';
 import { ECOUTER_COMPRENDRE_CHAPTER } from './ecouter-comprendre.ts';
 import { FUTUR_CHAPTER } from './futur.ts';
@@ -12,6 +13,7 @@ import { PRESENT_IRREGULIERS_CHAPTER } from './present-irreguliers.ts';
 import { PRESENT_CHAPTER } from './present-reguliers.ts';
 import { SER_ESTAR_HAY_CHAPTER } from './ser-estar-hay.ts';
 import { SPANISH_PRESENTATION_CHAPTER } from './se-presenter.ts';
+import { SUBJ_IMPARFAIT_CHAPTER } from './subj-imparfait.ts';
 
 /**
  * Espagnol, de la 5e à la 3e (LV2 au cycle 4 ; docs/adr/0024-contenus-hors-maths.md).
@@ -36,4 +38,6 @@ export const ESPAGNOL_CHAPTERS: readonly Chapter[] = [
   COMPRENDRE_4E_CHAPTER,
   FUTUR_CHAPTER,
   PASSE_COMPOSE_CHAPTER,
+  SUBJ_IMPARFAIT_CHAPTER,
+  COMPRENDRE_3E_CHAPTER,
 ];

@@ -141,4 +141,7 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'g5-foyers-population', version: 2, lot: 'rp-ge-5e-04', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'g5-reperes-ressources', version: 2, lot: 'rp-ge-5e-04', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'g5-vocabulaire', version: 2, lot: 'rp-ge-5e-04', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'g4-centres-peripheries', version: 2, lot: 'rp-ge-4e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'g4-villes-connectees', version: 2, lot: 'rp-ge-4e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'g4-vocabulaire-urbanisation', version: 2, lot: 'rp-ge-4e-01', date: '2026-12-07', verdict: 'ok' },
 ];
