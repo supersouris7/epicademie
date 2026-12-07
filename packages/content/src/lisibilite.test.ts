@@ -80,6 +80,15 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'm6-division-euclidienne',
+  'm6-division-decimale',
+  'm6-problemes-division',
+  'm6-fraction-quotient',
+  'm6-fractions-egales',
+  'm6-comparer-fractions',
+  'm6-addition-fractions',
+  'm6-fraction-fois-entier',
+  'm6-problemes-fractions',
   'm6-rang',
   'm6-grands-nombres',
   'm6-ecritures-decimales',
