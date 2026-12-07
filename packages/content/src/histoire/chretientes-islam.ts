@@ -182,7 +182,7 @@ const byzance: NotionGuidee = {
         ' restaure la dignité impériale : c’est le début du Saint-Empire romain germanique.',
         ['Otton Ier', 'Otton 1er', 'Otton I', 'Otton'],
       ],
-      indice: 'Il est le fils d’Henri l’Oiseleur.',
+      indice: 'Le Saint-Empire romain germanique commence avec lui.',
       etapes: [
         'Repère la date : 962 vient après le partage de l’empire carolingien.',
         'Cherche qui restaure alors la dignité impériale : c’est le début du Saint-Empire.',
@@ -216,9 +216,9 @@ const byzance: NotionGuidee = {
   paires5: [
     ['Justinien', 'Empereur à Constantinople de 527 à 565'],
     ['Charlemagne', 'Couronné empereur en 800'],
-    ['Louis le Pieux', 'Seul héritier restant de Charlemagne'],
+    ['La conquête arabe', 'Fait perdre à Byzance la Syrie et l’Égypte'],
     ['Otton Ier', 'Restaure la dignité impériale en 962'],
-    ['Héraclius', 'Prend le titre de basileus'],
+    ['Le patriarche', 'Chef religieux nommé par l’empereur byzantin'],
   ],
   ordre: ordre(REPERES_BYZANCE, 'Justinien, Charlemagne, Verdun, puis Otton Ier', CONSIGNE_SIECLES, [
     'Place d’abord le VIe siècle, le plus ancien.',
@@ -266,7 +266,7 @@ const byzance: NotionGuidee = {
     }),
     libre(P.justinien, {
       q: 'Quel empereur ouvre la période étudiée, au VIe siècle ? (un nom)',
-      accepted: ['Justinien', 'l’empereur Justinien'],
+      accepted: ['Justinien', 'l’empereur Justinien', 'Justinien Ier', 'Justinien 1er'],
       erreurs: [
         ['Charlemagne', 'Charlemagne est couronné en 800 : il règne à la fin du VIIIe siècle et au IXe.'],
         ['Otton', 'Otton Ier restaure la dignité impériale en 962, au Xe siècle.'],
@@ -371,7 +371,18 @@ const byzance: NotionGuidee = {
         }),
         libre(P.pouvoirReligion, {
           q: 'Le palais est près de la basilique : le pouvoir est lié à quoi ? (un mot)',
-          accepted: ['religion', 'la religion', 'l’Église', 'Église', 'l’église', 'église'],
+          accepted: [
+            'religion',
+            'la religion',
+            'l’Église',
+            'Église',
+            'l’église',
+            'église',
+            'culte',
+            'le culte',
+            'foi',
+            'la foi',
+          ],
           erreurs: [
             ['commerce', 'Le texte ne parle pas du commerce : une basilique est un lieu de culte chrétien.'],
             ['armée', 'Le texte ne parle pas de l’armée : la basilique est liée au culte.'],
@@ -397,7 +408,7 @@ export const REPERES_ISLAM: readonly Repere[] = [
 ];
 
 const SENS_ISLAM: Sens = {
-  type: 'histoire',
+  type: 'savais-tu',
   text: 'Le mot « calife » veut dire « successeur » : celui qui se réclame de l’héritage de Muhammad.',
   source: P.calife.source,
   citation: P.calife.quote,
@@ -561,7 +572,7 @@ const islam: NotionGuidee = {
   libres: [
     libre(P.calife, {
       q: 'Quel titre, qui signifie « successeur », porte celui qui se réclame de l’héritage de Muhammad ? (un mot)',
-      accepted: [...avec('calife', 'le'), 'khalife'],
+      accepted: [...avec('calife', 'le', 'un'), ...avec('khalife', 'le', 'un')],
       erreurs: [
         ['basileus', 'Le basileus est l’empereur à Constantinople.'],
         ['imam', 'Pour les chiites, Ali est le premier imam ; le titre qui veut dire « successeur » est calife.'],
@@ -623,8 +634,17 @@ const islam: NotionGuidee = {
       ],
       qs: [
         libre(P.mosquee, {
-          q: 'Temple romain, église, mosquée : que se succède-t-il au même endroit ? (un mot)',
-          accepted: ['religions', 'les religions', 'des religions', 'religion'],
+          q: 'Au même endroit se succèdent un temple romain, une église, une mosquée : c’est la succession des… (un mot)',
+          accepted: [
+            'religions',
+            'les religions',
+            'des religions',
+            'religion',
+            'cultes',
+            'les cultes',
+            'des cultes',
+            'culte',
+          ],
           erreurs: [
             ['dynasties', 'Les Omeyyades sont une dynastie, mais le texte parle de lieux de culte.'],
             ['empereurs', 'Le texte ne cite aucun empereur : il décrit des lieux de culte.'],
@@ -650,7 +670,7 @@ const islam: NotionGuidee = {
         }),
         libre(P.pouvoirReligion, {
           q: 'La mosquée est près de la citadelle, lieu du pouvoir : le pouvoir est lié à quoi ? (un mot)',
-          accepted: ['religion', 'la religion'],
+          accepted: ['religion', 'la religion', 'culte', 'le culte', 'foi', 'la foi'],
           erreurs: [
             ['commerce', 'Le texte ne parle pas du commerce : il rapproche une mosquée et une citadelle.'],
             ['armée', 'La citadelle est le lieu du pouvoir, mais la mosquée est un lieu de culte.'],
@@ -893,9 +913,9 @@ const contacts: NotionGuidee = {
   paires5: [
     ['Haroun al-Rachid', 'Calife en relation avec Charlemagne'],
     ['Tolède', 'Ville de traducteurs'],
-    ['Cordoue', 'École d’astronomie'],
-    ['Saladin', 'Échange des lettres avec Richard Cœur de Lion'],
-    ['Alexis Comnène', 'Voit passer les chefs de la première croisade'],
+    ['La Méditerranée', 'Mer des marins, des guerriers et des marchands'],
+    ['Les cités italiennes', 'Dominent le commerce après l’empire byzantin'],
+    ['Les croisés', 'Prennent Jérusalem en 1099'],
   ],
   ordre: ordre(REPERES_CONTACTS, 'Poitiers, 1054, 1099, puis 1204', CONSIGNE_SIECLES, [
     'Place d’abord la bataille dite de Poitiers, au VIIIe siècle.',
@@ -1024,7 +1044,16 @@ const contacts: NotionGuidee = {
       qs: [
         libre(P.pacifiques, {
           q: 'Le pillage de Constantinople est un contact pacifique ou… ? (ligne 4, un mot)',
-          accepted: ['guerrier', 'guerrière', 'guerriers', 'un contact guerrier'],
+          accepted: [
+            'guerrier',
+            'guerrière',
+            'guerriers',
+            'un contact guerrier',
+            'militaire',
+            'violent',
+            'armé',
+            'belliqueux',
+          ],
           erreurs: [
             ['pacifique', 'Le pillage d’une ville est un acte de guerre : il n’est pas pacifique.'],
             ['commercial', 'Le commerce est un contact pacifique ; un pillage n’en est pas un.'],
