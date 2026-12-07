@@ -108,9 +108,9 @@ describe('géographie 6e — Repères : la France et le monde', () => {
     }
   });
 
-  it('interroge sur la carte : toucher aux niveaux 3 et 4, repères au niveau 5', () => {
+  it('interroge sur la carte : toucher aux niveaux 3 à 5', () => {
     for (const s of SKILLS) {
-      for (const level of [3, 4] as const) {
+      for (const level of [3, 4, 5] as const) {
         expect(
           questions(s.id, level).some((q) => q.answer.kind === 'zone'),
           `${s.id} ${level}`,
@@ -124,6 +124,41 @@ describe('géographie 6e — Repères : la France et le monde', () => {
         questions(s.id, 5).some((q) => q.figure?.kind === 'document'),
         s.id,
       ).toBe(true);
+    }
+  });
+
+  it('fait toucher la carte au niveau 5 après une situation, avec un piège sur le premier lieu cité', () => {
+    for (const s of SKILLS) {
+      const cartes = questions(s.id, 5).filter((q) => q.figure?.kind === 'map');
+      expect(cartes.length, s.id).toBeGreaterThan(0);
+      for (const q of cartes) {
+        expect(q.answer.kind, q.prompt).toBe('zone');
+        expect(q.traps?.length, q.prompt).toBe(1);
+        expect(q.prompt.split('. ').length, q.prompt).toBe(3);
+      }
+    }
+  });
+
+  it('ne propose aucun choix dans les documents du niveau 5', () => {
+    for (const n of NOTIONS)
+      expect(
+        n.docs.flatMap((d) => d.qs),
+        n.id,
+      ).toEqual([]);
+  });
+
+  it('ne souffle aucun nom accepté du Yangzi et accepte « métropoles mondiales » ou « globales »', () => {
+    const libres = NOTIONS.flatMap((n) => [...n.libres, ...n.docs.flatMap((d) => d.ecrire ?? [])]);
+    const yangzi = libres.find((l) => l.q.startsWith('quel fleuve chinois'))!;
+    for (const nom of yangzi.accepted) expect(yangzi.indice?.toLowerCase()).not.toContain(nom.toLowerCase());
+    const sommet = libres.find((l) => l.q.startsWith('Écris le nom donné aux métropoles'))!;
+    for (const a of [
+      'métropoles mondiales',
+      'les métropoles globales',
+      'une métropole mondiale',
+      'metropole globale',
+    ]) {
+      expect(sommet.accepted).toContain(a);
     }
   });
 

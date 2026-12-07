@@ -1,10 +1,10 @@
 import type { Level, QuestionDraft, Skill } from '../types.ts';
 import type { Rng } from '../rng.ts';
-import { zoneIds, zoneName } from '../cartes.ts';
+import { zoneIds, zoneName, type MapId } from '../cartes.ts';
 import { LIGNES_COMMUNES } from './communes-insee.ts';
 import { METROPOLES } from './metropole.ts';
 import { notion, type Fait, type Guide, type Libre, type Notion } from './kit.ts';
-import { DEPARTEMENTS_INSEE, ecritures, repereA, toucher, troisReperes, guider } from './reperes.ts';
+import { DEPARTEMENTS_INSEE, ecritures, repereA, toucher, guider } from './reperes.ts';
 
 /**
  * Sixième, « Repères : la France et le monde » (lot ge-6e-05) : compétence du cycle 3 « Nommer et localiser les grands
@@ -32,6 +32,42 @@ const noms = (nom: string, ...articles: string[]): string[] =>
   ]);
 
 const nomZone = (zone: string) => zoneName('monde', zone) ?? zone;
+
+interface Etape {
+  readonly zone: string;
+  readonly cible: string;
+}
+
+interface Situation {
+  readonly lieux: readonly Etape[];
+  readonly texte: (premier: string, second: string) => string;
+  readonly hint: string;
+  /** Lieux qui peuvent être la réponse. */
+  readonly arrivees?: readonly Etape[];
+}
+
+/**
+ * Carte, niveau 5 : une courte situation cite deux lieux ; il faut toucher le second, sans proposition. Le piège porte
+ * sur le premier.
+ */
+const deuxEtapes = (rng: Rng, map: MapId, { lieux, texte, hint, arrivees = lieux }: Situation): QuestionDraft => {
+  const second = rng.pick(arrivees);
+  const premier = rng.pick(lieux.filter((l) => l.zone !== second.zone));
+  const nomDe = (l: Etape) => zoneName(map, l.zone) ?? l.zone;
+  return {
+    prompt: texte(premier.cible, second.cible),
+    figure: { kind: 'map', map },
+    answer: { kind: 'zone', map, zone: second.zone },
+    traps: [{ zone: premier.zone, why: `Tu as touché le premier lieu cité : ${nomDe(premier)}.` }],
+    hint,
+    steps: [
+      'Relis la consigne et garde le second lieu cité.',
+      'Cherche sa place sur la carte.',
+      `La bonne zone est **${nomDe(second)}**.`,
+    ],
+    targetSeconds: 50,
+  };
+};
 
 // ——— Notion 1 : les préfectures ———
 
@@ -153,7 +189,13 @@ const cartePrefectures = (rng: Rng, level: Level): QuestionDraft | undefined => 
       : 'Trouve d’abord le nom du département, puis sa place près d’une mer ou d’une frontière.';
   const question =
     level === 5
-      ? troisReperes(rng, 'france-departements', lieux, hint)
+      ? deuxEtapes(rng, 'france-departements', {
+          lieux,
+          texte: (premier, second) =>
+            `Une famille quitte ${premier}. Elle s’installe dans ${second}. Touche son arrivée.`,
+          hint,
+          arrivees: lieux.filter((l) => CARTE_MOINS_CONNUS.includes(l.zone)),
+        })
       : toucher(
           rng,
           'france-departements',
@@ -337,7 +379,16 @@ const carteMonde = (rng: Rng, level: Level): QuestionDraft => {
     return guiderMonde(repereA(rng, 'monde', { pool, n: level === 1 ? 3 : 4, quoi: 'quel continent ou océan' }, hint));
   }
   const lieux = (zones: readonly string[]) => zones.map((zone) => ({ zone, cible: `la zone « ${nomZone(zone)} »` }));
-  if (level === 5) return guiderMonde(troisReperes(rng, 'monde', lieux([...CONTINENTS, ...OCEANS]), hint));
+  if (level === 5) {
+    return guiderMonde(
+      deuxEtapes(rng, 'monde', {
+        lieux: lieux([...CONTINENTS, ...OCEANS]),
+        texte: (premier, second) =>
+          `Un reportage commence par ${premier}. Il finit par ${second}. Touche la zone de la fin.`,
+        hint,
+      }),
+    );
+  }
   return guiderMonde(
     toucher(
       rng,
@@ -630,25 +681,39 @@ const continents: Notion = {
             ],
           },
         ),
-      ],
-      qs: [
-        {
-          q: 'Choisis la part de la surface terrestre occupée environ par les terres émergées.',
-          indice: 'Pense à la place du bleu sur un globe.',
-          bulles: [
-            'Observe un globe : les océans occupent la plus grande place.',
-            'Compare avec les terres, qui en occupent bien moins que la moitié.',
+        libre(
+          'Écris la part de la surface terrestre occupée environ par les terres émergées.',
+          [
+            'un quart',
+            'le quart',
+            'quart',
+            '1/4',
+            'environ un quart',
+            '25 %',
+            '25',
+            '29,2 %',
+            '29,2',
+            '29 %',
+            '29',
+            '30 %',
+            '30',
           ],
-          a: 'un quart',
-          wrong: faux(
-            ['les trois quarts', 'C’est environ la part de l’eau, pas celle des terres.'],
-            ['la totalité', 'L’Océan couvre la plus grande part.'],
-          ),
-          quote: Q_QUART,
-          explain: 'La ressource parle d’un quart de la surface terrestre.',
-          src: G_CONTINENT,
-        },
+          [
+            ['trois quarts', 'C’est environ la part de l’eau, pas celle des terres.'],
+            ['70,8 %', 'C’est la part couverte par l’Océan mondial.'],
+          ],
+          { quote: Q_QUART, src: G_CONTINENT },
+          {
+            explain: 'Les terres émergées couvrent environ un quart de la surface terrestre.',
+            indice: 'Pense à la place du bleu sur un globe.',
+            bulles: [
+              'Observe un globe : les océans occupent la plus grande place.',
+              'Compare avec les terres, qui en occupent bien moins que la moitié.',
+            ],
+          },
+        ),
       ],
+      qs: [],
     },
     {
       title: 'Les cinq anneaux',
@@ -675,24 +740,25 @@ const continents: Notion = {
             ],
           },
         ),
-      ],
-      qs: [
-        {
-          q: 'Quel nom figure dans la liste traditionnelle des cinq continents ?',
-          indice: 'Écarte les eaux et les terres inhabitées.',
-          bulles: [
-            'Écarte d’abord le nom qui désigne un océan.',
-            'Écarte ensuite la terre inhabitée, absente de la liste traditionnelle.',
+        libre(
+          'La liste de l’élève cite l’Afrique, l’Amérique, l’Asie et l’Europe. Écris le cinquième nom.',
+          noms('Océanie', 'l’'),
+          [
+            ['Antarctique', 'Il est exclu de la liste traditionnelle.'],
+            ['Pacifique', 'C’est un océan.'],
           ],
-          a: 'l’Océanie',
-          wrong: faux(
-            ['l’océan Pacifique', 'C’est un océan.'],
-            ['l’Antarctique', 'Il est exclu de la liste traditionnelle.'],
-          ),
-          explain: 'La liste cite l’Afrique, l’Amérique, l’Asie, l’Europe et l’Océanie.',
-          ...cont,
-        },
+          cont,
+          {
+            explain: 'La liste cite l’Afrique, l’Amérique, l’Asie, l’Europe et l’Océanie.',
+            indice: 'Pense aux terres habitées situées dans le Pacifique.',
+            bulles: [
+              'Compare la liste de la consigne avec les terres du planisphère.',
+              'Cherche les terres habitées qui n’y figurent pas encore.',
+            ],
+          },
+        ),
       ],
+      qs: [],
     },
   ],
   sources: [G_CONTINENT, G_OCEAN],
@@ -776,7 +842,16 @@ const carteFleuves = (rng: Rng, level: Level): QuestionDraft => {
     zone,
     cible: level === 3 ? `le fleuve « ${nomZone(zone)} »` : (indices[zone] ?? ''),
   }));
-  if (level === 5) return guiderFleuves(troisReperes(rng, 'monde', lieux, hint));
+  if (level === 5) {
+    return guiderFleuves(
+      deuxEtapes(rng, 'monde', {
+        lieux,
+        texte: (premier, second) =>
+          `Une équipe étudie ${premier}. Puis elle étudie ${second}. Touche ce second fleuve.`,
+        hint,
+      }),
+    );
+  }
   return guiderFleuves(
     toucher(
       rng,
@@ -1075,7 +1150,7 @@ const fleuves: Notion = {
       F_YANGZI,
       {
         explain: 'Le Yangzi mesure 6 300 km.',
-        indice: 'On l’appelle aussi le fleuve Bleu.',
+        indice: 'Son delta se trouve en Chine.',
         bulles: ['Garde seulement les fleuves qui coulent en Chine.', 'Cherche celui qui mesure 6 300 km.'],
       },
     ),
@@ -1213,11 +1288,6 @@ const M_DEF = {
   quote: 'La métropole est avant tout un ensemble urbain de grande importance qui exerce des fonctions de commandement',
   src: G_METROPOLE,
 };
-const M_CRITERES = {
-  quote:
-    'Le poids et la croissance démographiques ne sont pas des critères déterminants dans la définition des métropoles.',
-  src: G_METROPOLE,
-};
 const M_MEGAPOLE = {
   quote: "des populations égales ou supérieures à 10 millions d'habitants",
   src: G_MEGAPOLES,
@@ -1298,9 +1368,14 @@ const carteMetropoles = (rng: Rng, level: Level): QuestionDraft | undefined => {
   const hint = 'Retrouve d’abord le pays de la métropole, puis son continent.';
   if (level === 5) {
     return guider(
-      troisReperes(rng, 'monde', parContinent, hint),
-      'Retrouve le pays de la métropole demandée.',
-      'Compare ensuite la place de chaque lettre sur le planisphère.',
+      deuxEtapes(rng, 'monde', {
+        lieux: parContinent.map((l) => ({ zone: l.zone, cible: `la métropole ${de(l.ville.nom)}` })),
+        texte: (premier, second) =>
+          `Un voyage part de ${premier}. Il finit dans ${second}. Touche le continent d’arrivée.`,
+        hint,
+      }),
+      'Retrouve le pays de la métropole d’arrivée.',
+      'Cherche ce pays, puis touche son continent.',
     );
   }
   const question = toucher(
@@ -1425,7 +1500,15 @@ const grandesMetropoles: Notion = {
     paysLibre('New York', ['São Paulo', 'Londres'], 'les États-Unis', 'USA', 'Etats-Unis d’Amérique'),
     paysLibre('São Paulo', ['New York', 'Le Caire'], 'le Brésil'),
     paysLibre('Le Caire', ['São Paulo', 'Londres'], 'l’Égypte'),
-    paysLibre('Londres', ['Paris', 'New York'], 'le Royaume-Uni', 'Angleterre', 'l’Angleterre'),
+    paysLibre(
+      'Londres',
+      ['Paris', 'New York'],
+      'le Royaume-Uni',
+      'Angleterre',
+      'l’Angleterre',
+      'Grande-Bretagne',
+      'la Grande-Bretagne',
+    ),
   ],
   docs: [
     {
@@ -1435,36 +1518,16 @@ const grandesMetropoles: Notion = {
         'Une première analyse retenait seulement trois villes globales.',
         'L’une est au Japon, l’autre au Royaume-Uni, la dernière aux États-Unis.',
       ],
-      qs: [
-        {
-          q: 'Quelles étaient ces trois villes globales ?',
-          indice: 'Associe chaque pays du texte à sa grande ville.',
-          bulles: ['Relis la troisième ligne et relève les trois pays.', 'Associe à chaque pays sa grande métropole.'],
-          a: 'Tokyo, Londres et New York',
-          wrong: faux(
-            ['Paris, Shanghai et Le Caire', 'Ces villes sont des repères, mais pas ces trois villes-là.'],
-            [
-              'Séoul, Jakarta et Bangkok',
-              'Ces trois villes sont en Asie : l’analyse citait aussi l’Europe et l’Amérique.',
-            ],
-          ),
-          explain: 'Le classement initial retenait Tokyo, Londres et New York.',
-          ...M_TROIS,
-        },
-      ],
+      qs: [],
       ecrire: [
         libre(
           'Écris le nom donné aux métropoles placées au sommet de la hiérarchie urbaine du monde.',
-          [
-            'villes mondiales',
-            'des villes mondiales',
-            'les villes mondiales',
-            'ville mondiale',
-            'villes globales',
-            'des villes globales',
-            'les villes globales',
-            'ville globale',
-          ],
+          ['ville', 'métropole'].flatMap((nom) =>
+            ['mondiale', 'globale'].flatMap((a) => [
+              ...noms(`${nom}s ${a}s`, 'des ', 'les '),
+              ...noms(`${nom} ${a}`, 'une ', 'la '),
+            ]),
+          ),
           [
             ['mégapoles', 'Une mégapole se définit par sa population, pas par son rang.'],
             ['capitales', 'Une capitale dirige un pays : toutes ne sont pas au sommet mondial.'],
@@ -1477,6 +1540,20 @@ const grandesMetropoles: Notion = {
               'Pense à des villes qui agissent bien au-delà de leur pays.',
               'Écris un nom de deux mots, qui commence par « villes ».',
             ],
+          },
+        ),
+        libre(
+          'Écris la ville que cette première analyse retenait aux États-Unis.',
+          ['New York', 'New-York'],
+          [
+            ['Londres', 'Londres est la ville du Royaume-Uni.'],
+            ['Tokyo', 'Tokyo est la ville du Japon.'],
+          ],
+          M_TROIS,
+          {
+            explain: 'Le classement initial retenait Tokyo, Londres et New York.',
+            indice: 'Relis la dernière ligne, puis pense aux métropoles des États-Unis.',
+            bulles: ['Relis la troisième ligne et repère les États-Unis.', 'Associe à ce pays sa grande métropole.'],
           },
         ),
       ],
@@ -1505,27 +1582,25 @@ const grandesMetropoles: Notion = {
             ],
           },
         ),
-      ],
-      qs: [
-        {
-          q: 'Que faut-il répondre à l’élève ?',
-          indice: 'Distingue le nombre d’habitants et le pouvoir de la ville.',
-          bulles: [
-            'Relis la phrase de l’élève et repère le mot « forcément ».',
-            'Compare le nombre d’habitants avec le rôle de commandement.',
+        libre(
+          'L’élève se trompe. Complète : une métropole se définit avant tout par ses fonctions de…',
+          ['commandement', 'de commandement', 'le commandement', 'fonctions de commandement'],
+          [
+            ['population', 'Le nombre d’habitants n’est pas un critère déterminant.'],
+            ['taille', 'La taille ne suffit pas à faire une métropole.'],
           ],
-          a: 'la population ne suffit pas à définir une métropole',
-          wrong: faux(
-            [
-              'il a raison, la population fait tout',
-              'La ressource dit que le poids démographique n’est pas déterminant.',
+          M_DEF,
+          {
+            explain: 'Les fonctions de commandement comptent davantage que le nombre d’habitants.',
+            indice: 'Pense à ce que fait une ville qui dirige.',
+            bulles: [
+              'Relis la phrase de l’élève et repère le mot « forcément ».',
+              'Cherche le nom qui désigne le fait de diriger.',
             ],
-            ['une ville peuplée n’est jamais une métropole', 'Certaines grandes villes sont bien des métropoles.'],
-          ),
-          explain: 'Les fonctions de commandement comptent davantage que le nombre d’habitants.',
-          ...M_CRITERES,
-        },
+          },
+        ),
       ],
+      qs: [],
     },
   ],
   carte: carteMetropoles,
