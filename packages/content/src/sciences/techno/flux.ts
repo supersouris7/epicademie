@@ -62,7 +62,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     steps: [
       'Regarde ce qui circule dans chaque exemple.',
       'Demande-toi si c’est de la matière, de l’énergie ou une donnée.',
-      ...reponsePaires(paires.slice(0, 1)),
+      `Relie d’abord cette paire : **${paires[0]?.join(' → ')}**.`,
       ...reponsePaires(paires.slice(1)),
     ],
     targetSeconds: 45,
@@ -307,8 +307,8 @@ export const flux = notion(
     title: 'Flux et transformations d’énergie',
     memo: [
       'Un **flux** est ce qui circule : de l’énergie, de l’information (donnée, ordre) ou de la matière.',
-      'Certains constituants changent la forme d’énergie : le moteur fait tourner, la lampe éclaire, le radiateur chauffe, la **génératrice** produit de l’électricité.',
-      'Formes : électrique, lumineuse, potentielle (en réserve), **énergie thermique** (chaleur), **énergie cinétique** (mouvement) ; « mécanique » désigne aussi un mouvement, de **rotation** ou de **translation**.',
+      'Un convertisseur change l’énergie : moteur → rotation, vérin → translation, lampe → lumière, radiateur → chaleur, **génératrice** → électricité.',
+      'Formes : électrique, lumineuse, potentielle (en réserve), **énergie thermique** (chaleur), **énergie cinétique** (mouvement) ; « mécanique » désigne aussi un mouvement, de **rotation** (il tourne) ou de **translation** (tout droit).',
     ],
     classe: '4e',
     version: 2,

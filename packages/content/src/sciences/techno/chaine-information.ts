@@ -28,7 +28,14 @@ const etapes = (f: FonctionInformation, depart: string, geste: 'Choisis' | 'Écr
 
 const verbe = (bonne: FonctionInformation) =>
   saisie(
-    [bonne, ...(bonne === 'acquérir' ? ['acquerir'] : []), `${bonne} l’information`, `${bonne} les informations`],
+    [
+      bonne,
+      ...(bonne === 'acquérir' ? ['acquerir'] : []),
+      `${bonne} l’information`,
+      `${bonne} les informations`,
+      `${bonne} les données`,
+      ...(bonne === 'communiquer' ? ['communiquer le résultat'] : []),
+    ],
     [
       ...F.filter((f) => f !== bonne).map((f) => [f, POURQUOI[f]] as const),
       ['distribuer', 'Distribuer est une fonction de la chaîne d’énergie : laisser passer ou non l’énergie.'],
@@ -216,6 +223,7 @@ export const chaineInformation = notion(
       'Ensuite, l’ordre d’allumer part vers la chaîne d’énergie.',
     ],
     classe: '4e',
+    version: 2,
     sens: [
       {
         type: 'usage',

@@ -30,7 +30,7 @@ const ENERGIE: readonly Constituant[] = [
     nom: 'le relais',
     chaine: 'énergie',
     role: 'laisser passer ou non le courant selon un ordre reçu',
-    court: 'laisser passer sur ordre',
+    court: 'laisser passer le courant sur ordre',
   },
   {
     nom: 'le moteur électrique',
@@ -161,7 +161,7 @@ const A_NOMMER: readonly Nomme[] = [
       'la pile rechargeable',
     ],
     erreurs: [
-      ['pile', 'Une pile fournit de l’énergie, mais on la jette quand elle est vide, à la différence d’une batterie.'],
+      ['pile', 'Une pile fournit de l’énergie, mais elle ne se recharge pas, à la différence d’une batterie.'],
       ['moteur', 'Un moteur convertit l’énergie : il ne la stocke pas.'],
     ],
   },
@@ -196,7 +196,7 @@ const A_NOMMER: readonly Nomme[] = [
     ],
   },
   {
-    description: 'Cet instrument mesure une grandeur physique, par exemple la température d’une pièce.',
+    description: 'Cet instrument mesure une grandeur physique et envoie l’information au microcontrôleur.',
     repere: 'mesure une grandeur',
     accepte: ['capteur', 'le capteur', 'un capteur'],
     erreurs: [
