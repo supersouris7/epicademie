@@ -56,4 +56,10 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'e3-preterito-perfecto', version: 2, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e3-participes-irreguliers', version: 1, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e3-perfecto-o-indefinido', version: 1, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-subj-imparfait-formation', version: 1, lot: 'es-3e-05', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-subj-imparfait-hypothese', version: 1, lot: 'es-3e-05', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-subj-imparfait-reconnaitre', version: 1, lot: 'es-3e-05', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-document-audio', version: 1, lot: 'es-3e-05', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-opinion', version: 1, lot: 'es-3e-05', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-reperes-culturels', version: 1, lot: 'es-3e-05', date: '2026-12-07', verdict: 'ok' },
 ];

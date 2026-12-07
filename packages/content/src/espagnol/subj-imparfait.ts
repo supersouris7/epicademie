@@ -44,12 +44,9 @@ const END: Readonly<Record<Person, string>> = {
 
 const presentWrong = (f: string): Wrong => [f, `« ${f} » est au présent, pas au subjonctif imparfait.`];
 const pastWrong = (f: string): Wrong => [f, `« ${f} » est au passé simple : pars de « ellos » et remplace « -ron ».`];
-const futureWrong = (f: string): Wrong => [f, `« ${f} » est au futur : regarde bien la voyelle accentuée.`];
+const futureWrong = (f: string): Wrong => [f, `« ${f} » est au futur, pas au subjonctif imparfait.`];
 const infinitiveWrong = (v: string): Wrong => [v, 'C’est l’infinitif : le verbe n’est pas encore conjugué.'];
-const condWrong = (f: string): Wrong => [
-  f,
-  `« ${f} » est au conditionnel : ce temps ne se met pas juste après « si ».`,
-];
+const condWrong = (f: string): Wrong => [f, `« ${f} » est au conditionnel, pas au subjonctif imparfait.`];
 
 /** Trois bulles de méthode : passé simple « ellos », radical, terminaison. */
 const method = (v: SubjVerb, p: Person): string[] => [
@@ -200,7 +197,11 @@ function formation(rng: Rng, level: Level): QuestionDraft {
       answer: { kind: 'text', accepted: both(v, p) },
       traps: typedTraps(v, p),
       hint: 'Ce verbe est irrégulier : son passé simple donne le bon début.',
-      steps: [`Remplace le sujet par un pronom : ${sub.why}`, ...written(v, p).slice(1)],
+      steps: [
+        `Remplace le sujet par un pronom : ${sub.why}`,
+        `Pars du passé simple « ${past(v, 'ellos')} » et enlève « -ron ».`,
+        ...written(v, p).slice(2),
+      ],
     };
   }
   const items = three(rng, HYPOTHESES);
@@ -312,8 +313,8 @@ function hypothese(rng: Rng, level: Level): QuestionDraft {
           : 'Ce verbe est irrégulier : pense à son passé simple.',
       steps: [
         'Repère « si » et le conditionnel après la virgule : c’est une hypothèse.',
-        ...method(x.verb, x.person).slice(0, 1),
-        `Remplace « -ron » par la fin qui va avec « ${x.subject} ».`,
+        `Pars du passé simple « ${past(x.verb, 'ellos')} » et enlève « -ron ».`,
+        ...method(x.verb, x.person).slice(2),
         `Écris : **${ra(x.verb, x.person)}**`,
       ],
     };
@@ -383,7 +384,18 @@ function realOrDream(rng: Rng): QuestionDraft {
 const FUERA = ['ser', 'ir'] as const;
 const infinitives = (v: SubjVerb) =>
   v === 'ser' || v === 'ir'
-    ? dotted(...FUERA, 'ser o ir', 'ir o ser', 'ser / ir', 'ir / ser', 'ser, ir', 'ir, ser')
+    ? dotted(
+        ...FUERA,
+        'ser o ir',
+        'ir o ser',
+        'ser ou ir',
+        'ir ou ser',
+        'ser (ou ir)',
+        'ser / ir',
+        'ir / ser',
+        'ser, ir',
+        'ir, ser',
+      )
     : dotted(v);
 const infinitiveLabel = (v: SubjVerb) => (v === 'ser' || v === 'ir' ? 'ser (ou ir)' : v);
 
@@ -456,10 +468,11 @@ function reconnaitre(rng: Rng, level: Level): QuestionDraft {
     };
   }
   const items = three(rng, HYPOTHESES);
+  // Les phrases pièges commencent aussi par « Si » : seule la forme du verbe permet de trier.
   const decoys = rng
-    .shuffle(HYPOTHESES.filter((h) => !items.includes(h)))
+    .shuffle(PLANS.filter((x) => !items.some((y) => y.verb === x.verb)))
     .slice(0, 2)
-    .map((h) => `Mañana ${h.subject} ${fut(h.verb, h.person)} ${h.rest}.`);
+    .map((x) => `Si ${x.subject} ${pres(x.verb, x.person)} ${x.rest}, ${x.future}.`);
   const dreams = items.map((x) => `Si ${x.subject} ${ra(x.verb, x.person)} ${x.rest}, ${x.main}.`);
   const lines = rng.shuffle([...dreams, ...decoys]);
   const forms = [...items]
@@ -474,10 +487,10 @@ function reconnaitre(rng: Rng, level: Level): QuestionDraft {
       parts: ['1er verbe : ', ' ; 2e verbe : ', ' ; 3e verbe : ', '.'],
       blanks: forms.map((f) => ({ mode: 'text' as const, accepted: [f] })),
     },
-    hint: 'Cherche les phrases avec « si » ; les phrases avec « Mañana » parlent du futur.',
+    hint: 'Toutes les phrases ont « si » : regarde bien la fin du premier verbe.',
     steps: [
-      'Repère les trois phrases qui commencent par « Si ».',
-      'Dans chacune, prends le verbe placé avant la virgule.',
+      'Dans chaque phrase, regarde le verbe placé avant la virgule.',
+      'Garde les trois qui finissent en « -ra », « -ras », « -ramos » ou « -ran ».',
       'Recopie-le avec ses accents, de haut en bas.',
       `Écris : **${forms.join(' ; ')}**`,
     ],

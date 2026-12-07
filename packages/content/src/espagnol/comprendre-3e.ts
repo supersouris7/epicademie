@@ -247,7 +247,7 @@ function documentAudio(rng: Rng, level: Level): QuestionDraft {
 const SUBJECTS_OPINION = [
   { es: 'este libro', topic: 'la lectura' },
   { es: 'esta película', topic: 'el cine' },
-  { es: 'este videojuego', topic: 'los videojuegos' },
+  { es: 'este videojuego', topic: 'el videojuego' },
   { es: 'este programa', topic: 'la televisión' },
   { es: 'este deporte', topic: 'el deporte' },
   { es: 'esta canción', topic: 'la música' },
@@ -267,7 +267,7 @@ const LINES: Readonly<Record<Stance, readonly string[]>> = {
   nuance: [
     'De acuerdo, pero no completamente.',
     'Vale, pero no estoy completamente de acuerdo.',
-    'Me gusta, pero dura demasiado.',
+    'Me gusta, pero no siempre.',
   ],
   doute: ['A lo mejor me va a gustar.', 'Quizás sea mejor esperar.', 'A lo mejor tienes razón.'],
 };
@@ -283,7 +283,7 @@ interface Fill {
   readonly after: string;
   readonly meaning: string;
   readonly accepted: readonly string[];
-  readonly trap: Wrong;
+  readonly traps: readonly Wrong[];
 }
 const FILLS: readonly Fill[] = [
   {
@@ -291,49 +291,52 @@ const FILLS: readonly Fill[] = [
     after: '.',
     meaning: 'Je ne suis pas d’accord avec toi.',
     accepted: ['contigo'],
-    trap: ['con tú', 'En espagnol, « avec toi » s’écrit en un seul mot.'],
+    traps: [['con tú', 'En espagnol, « avec toi » s’écrit en un seul mot.']],
   },
   {
     before: 'Para ',
     after: ', el deporte es importante.',
     meaning: 'Pour moi, le sport est important.',
     accepted: ['mí'],
-    trap: ['yo', 'Après « para », on n’emploie pas « yo ».'],
+    traps: [
+      ['yo', 'Après « para », on n’emploie pas « yo ».'],
+      ['mi', '« mi » veut dire « mon » : ici, écris « mí » avec l’accent.'],
+    ],
   },
   {
     before: 'No comparto tu ',
     after: '.',
     meaning: 'Je ne partage pas ton avis.',
-    accepted: ['opinión', 'opinion'],
-    trap: ['opinar', '« opinar » est un verbe : il faut ici un nom.'],
+    accepted: ['opinión', 'opinion', 'punto de vista', 'parecer'],
+    traps: [['opinar', '« opinar » est un verbe : il faut ici un nom.']],
   },
   {
     before: 'Estoy de ',
     after: ' contigo.',
     meaning: 'Je suis d’accord avec toi.',
     accepted: ['acuerdo'],
-    trap: ['acordar', '« acordar » est un verbe : l’expression utilise un nom.'],
+    traps: [['acordar', '« acordar » est un verbe : l’expression utilise un nom.']],
   },
   {
     before: 'A lo ',
     after: ', tienes razón.',
     meaning: 'Peut-être que tu as raison.',
     accepted: ['mejor'],
-    trap: ['bueno', 'L’expression figée emploie le comparatif de « bueno ».'],
+    traps: [['bueno', 'L’expression figée emploie le comparatif de « bueno ».']],
   },
   {
     before: 'Prefiero leer ',
     after: ' es más tranquilo.',
     meaning: 'Je préfère lire parce que c’est plus calme.',
     accepted: ['porque', 'ya que', 'pues', 'puesto que'],
-    trap: ['por qué', '« por qué » sert à poser une question.'],
+    traps: [['por qué', '« por qué » sert à poser une question.']],
   },
   {
     before: 'Me gusta, ',
     after: ' es caro.',
     meaning: 'Ça me plaît, mais c’est cher.',
-    accepted: ['pero', 'mas'],
-    trap: ['perro', '« perro » veut dire « chien » : un seul « r » ici.'],
+    accepted: ['pero', 'mas', 'aunque', 'sin embargo'],
+    traps: [['perro', '« perro » veut dire « chien » : un seul « r » ici.']],
   },
 ];
 
@@ -377,13 +380,13 @@ function opinion(rng: Rng, level: Level): QuestionDraft {
     const who = rng.pick(NAMES);
     const right = at(f.accepted, 0);
     return {
-      prompt: `Complète la phrase ${de(who)} qui veut dire : « ${f.meaning} »`,
+      prompt: `Complète la phrase ${de(who)} qui veut dire : « ${f.meaning} » Écris les accents.`,
       answer: {
         kind: 'cloze',
         parts: [f.before, f.after],
         blanks: [{ mode: 'text', accepted: [...f.accepted] }],
       },
-      traps: [{ text: f.trap[0], why: f.trap[1] }],
+      traps: f.traps.map(([text, why]) => ({ text, why })),
       hint: 'Repense aux expressions toutes faites pour donner son avis.',
       steps: [
         `Lis le sens français : « ${f.meaning} »`,
@@ -410,7 +413,7 @@ function opinion(rng: Rng, level: Level): QuestionDraft {
   const REASONS = {
     pour: ['porque me lo paso muy bien', 'porque aprendo muchas cosas'],
     contre: ['porque me aburro mucho', 'porque pierdo el tiempo'],
-    nuance: ['me interesa, pero dura demasiado', 'tiene cosas buenas, pero cuesta mucho'],
+    nuance: ['me interesa, pero a veces me cansa', 'tiene cosas buenas, pero cuesta mucho'],
   } as const;
   const order = rng.shuffle(['pour', 'contre', 'nuance'] as const);
   const OPENINGS = {
@@ -450,19 +453,23 @@ const THEME_LABEL: Readonly<Record<Theme, string>> = {
   lettres: 'Un prix Nobel de littérature',
   avant: 'L’Amérique avant l’arrivée de Colomb',
 };
-const THEMED: readonly (readonly [name: string, theme: Theme])[] = [
-  ['la plage de Guanahani', 'colomb'],
-  ['le port de Palos', 'colomb'],
-  ['Eufrosina Cruz', 'engagement'],
-  ['las Cholitas escaladoras', 'engagement'],
-  ['les Brigades internationales', 'engagement'],
-  ['Rigoberta Menchú', 'engagement'],
-  ['Pablo Neruda', 'lettres'],
-  ['Gabriela Mistral', 'lettres'],
-  ['Gabriel García Márquez', 'lettres'],
-  ['Machu Picchu', 'avant'],
-  ['l’Empire maya', 'avant'],
-  ['l’Empire inca', 'avant'],
+const THEMED: readonly (readonly [name: string, theme: Theme, why: string])[] = [
+  ['la plage de Guanahani', 'colomb', 'Colomb y débarque le 12 octobre 1492.'],
+  ['le port de Palos', 'colomb', 'Colomb part de ce port.'],
+  ['Eufrosina Cruz', 'engagement', 'C’est une figure connue de l’engagement.'],
+  ['las Cholitas escaladoras', 'engagement', 'Ce sont des figures connues de l’engagement.'],
+  [
+    'les Brigades internationales',
+    'engagement',
+    'Leurs volontaires ont soutenu les Républicains pendant la guerre civile.',
+  ],
+  ['Rigoberta Menchú', 'engagement', 'C’est une figure de l’engagement, prix Nobel de la paix.'],
+  ['Pablo Neruda', 'lettres', 'Il a reçu le prix Nobel de littérature.'],
+  ['Gabriela Mistral', 'lettres', 'Elle a reçu le prix Nobel de littérature.'],
+  ['Gabriel García Márquez', 'lettres', 'Il a reçu le prix Nobel de littérature.'],
+  ['Machu Picchu', 'avant', 'Ce site vient d’une culture d’avant l’arrivée des Espagnols.'],
+  ['l’Empire maya', 'avant', 'Cet empire date d’avant l’arrivée de Colomb.'],
+  ['l’Empire inca', 'avant', 'Cet empire date d’avant l’arrivée de Colomb.'],
 ];
 /** Un écrivain peut aussi s'être engagé : ces deux thèmes ne sont jamais proposés ensemble. */
 const rivals = (t: Theme): Theme[] =>
@@ -477,10 +484,19 @@ interface Clue {
   readonly right: string;
   readonly wrong: readonly string[];
   readonly accepted: readonly string[];
+  /** Le fait à retenir, montré dans l'explication. */
+  readonly why: string;
 }
-const clue = (question: string, story: string, right: string, wrong: readonly string[], ...more: string[]): Clue => ({
+const clue = (
+  question: string,
+  [story, why]: readonly [string, string],
+  right: string,
+  wrong: readonly string[],
+  ...more: string[]
+): Clue => ({
   question,
   story,
+  why,
   right,
   wrong,
   accepted: written(right, ...more),
@@ -489,14 +505,17 @@ const clue = (question: string, story: string, right: string, wrong: readonly st
 export const CLUES: readonly Clue[] = [
   clue(
     'l’année du débarquement de Christophe Colomb à Guanahani',
-    '¿En qué año llegaron a América los barcos que venían de España?',
+    [
+      '¿En qué año llegaron por primera vez a América los barcos que venían de España?',
+      'Colomb débarque en Amérique le 12 octobre 1492.',
+    ],
     '1492',
     ['1592', '1812', '1936'],
     'en 1492',
   ),
   clue(
     'le nom du port d’où Christophe Colomb est parti un 3 août',
-    'El gran viaje a América empezó un 3 de agosto. ¿En qué puerto?',
+    ['El gran viaje a América empezó un 3 de agosto. ¿En qué puerto?', 'Le 3 août, Colomb part du port de Palos.'],
     'Palos',
     ['Guanahani', 'Cádiz', 'Barcelona'],
     'Palos de la Frontera',
@@ -505,14 +524,20 @@ export const CLUES: readonly Clue[] = [
   ),
   clue(
     'le nom de la plage où Christophe Colomb a débarqué le 12 octobre 1492',
-    'El 12 de octubre, los viajeros pisaron una playa. ¿Cómo se llama?',
+    [
+      'El 12 de octubre, los viajeros pisaron una playa. ¿Cómo se llama?',
+      'Le 12 octobre 1492, Colomb débarque sur une plage de Guanahani.',
+    ],
     'Guanahani',
     ['Palos', 'Machu Picchu', 'Valencia'],
     'Guanahaní',
   ),
   clue(
     'le nom du navigateur qui a débarqué à Guanahani en 1492',
-    '¿Qué navegante dirigió el primer viaje de España a América?',
+    [
+      '¿Qué navegante dirigió el primer viaje de España a América?',
+      'Christophe Colomb s’appelle « Cristóbal Colón » en espagnol.',
+    ],
     'Cristóbal Colón',
     ['Simón Bolívar', 'Pablo Neruda', 'Emiliano Zapata'],
     'Colón',
@@ -520,16 +545,22 @@ export const CLUES: readonly Clue[] = [
     'Colomb',
   ),
   clue(
-    'le nom de la femme, citée au programme, qui a reçu le prix Nobel de la paix',
-    'Una mujer comprometida recibió el premio Nobel de la Paz. ¿Quién?',
+    'le nom de la femme engagée qui a reçu le prix Nobel de la paix',
+    [
+      'Una mujer comprometida recibió el premio Nobel de la Paz. ¿Quién?',
+      'Rigoberta Menchú, figure de l’engagement, a reçu ce prix.',
+    ],
     'Rigoberta Menchú',
     ['Gabriela Mistral', 'Eufrosina Cruz', 'Frida Kahlo'],
     'Menchú',
     'Rigoberta Menchú Tum',
   ),
   clue(
-    'le nom des souverains « Catholiques », liés à la Reconquête',
-    'Dos soberanos son personajes de la Reconquista. ¿Quiénes?',
+    'le surnom donné au couple de souverains lié à la Reconquête',
+    [
+      'Dos soberanos son personajes de la Reconquista. ¿Quiénes?',
+      'Les « Reyes Católicos » (Rois Catholiques) sont des personnages de la Reconquête.',
+    ],
     'los Reyes Católicos',
     ['los Brigadistas', 'los aztecas', 'las Cholitas'],
     'Reyes Católicos',
@@ -538,7 +569,10 @@ export const CLUES: readonly Clue[] = [
   ),
   clue(
     'le nom des brigades de volontaires venus soutenir les Républicains pendant la guerre civile espagnole',
-    'Voluntarios de varios países ayudaron a los republicanos. ¿Cómo se llaman sus Brigadas?',
+    [
+      'Voluntarios de varios países ayudaron a los republicanos. ¿Cómo se llaman sus Brigadas?',
+      'Les Brigades internationales ont soutenu les Républicains.',
+    ],
     'Brigadas Internacionales',
     ['Cholitas escaladoras', 'Reyes Católicos', 'rebeldes nacionalistas'],
     'las Brigadas Internacionales',
@@ -560,7 +594,7 @@ const MATCHES: readonly (readonly [string, string])[] = [
 
 function culture(rng: Rng, level: Level): QuestionDraft {
   if (level === 1) {
-    const [name, theme] = rng.pick(THEMED);
+    const [name, theme, why] = rng.pick(THEMED);
     const { answer, traps } = options(
       rng,
       THEME_LABEL[theme],
@@ -577,33 +611,29 @@ function culture(rng: Rng, level: Level): QuestionDraft {
       answer,
       traps,
       hint: 'Demande-toi : est-ce un lieu, un peuple, une personne qui écrit ou qui agit ?',
-      steps: [
-        `Repère le nom : ${name}.`,
-        'Demande-toi à quelle époque ou à quelle action il se rattache.',
-        `Choisis : **${THEME_LABEL[theme]}**`,
-      ],
+      steps: [`Repère le nom : ${name}.`, `Retiens ce fait. ${why}`, `Choisis : **${THEME_LABEL[theme]}**`],
     };
   }
   if (level === 2 || level === 3) {
     const c = rng.pick(CLUES);
     const steps = [
       'Repère les mots importants de la question : qui, quoi, quand.',
-      'Rappelle-toi l’axe culturel de ces mots.',
+      `Retiens ce fait. ${c.why}`,
       `${level === 2 ? 'Choisis' : 'Écris'} : **${c.right}**`,
     ];
     if (level === 3) {
       return {
         prompt: `Écris ${c.question}.`,
         answer: { kind: 'text', accepted: [...c.accepted] },
-        traps: c.wrong.map((w) => ({ text: w, why: `« ${w} » correspond à un autre repère.` })),
-        hint: 'Pense aux axes de 3e : les grands voyages et les formes de l’engagement.',
+        traps: c.wrong.map((w) => ({ text: w, why: `« ${w} » n’est pas la réponse : relis les mots de la question.` })),
+        hint: 'Pense à ce que tu as vu sur 1492, la Reconquête et l’engagement.',
         steps,
       };
     }
     const { answer, traps } = options(
       rng,
       c.right,
-      c.wrong.map((w): Wrong => [w, `« ${w} » correspond à un autre repère.`]),
+      c.wrong.map((w): Wrong => [w, `« ${w} » n’est pas la réponse : relis les mots de la question.`]),
     );
     return {
       prompt: `Choisis ${c.question}.`,
@@ -683,9 +713,10 @@ export const COMPRENDRE_3E_SKILLS: readonly Skill[] = [
     sens: [
       {
         type: 'usage',
-        text: 'Au niveau B1, tu vises les points principaux d’un bulletin d’information à la radio.',
+        text: 'Ça sert à saisir l’essentiel d’un bulletin d’information à la radio, si le débit est assez lent.',
         source: 'espagnol-college-2025',
-        citation: 'Il peut comprendre les points principaux de bulletins d’information radiophoniques',
+        citation:
+          'Il peut comprendre les points principaux de bulletins d’information radiophoniques ou de programmes télévisés sur des sujets familiers si le débit est assez lent',
       },
     ],
     generate: documentAudio,
@@ -706,7 +737,7 @@ export const COMPRENDRE_3E_SKILLS: readonly Skill[] = [
         text: 'Donner ses raisons sert à écrire une critique simple d’un film ou d’un livre.',
         source: 'espagnol-college-2025',
         citation:
-          'Il peut donner des raisons simples pour justifier un point de vue, par exemple pour rédiger une critique',
+          'Il peut donner des raisons simples pour justifier un point de vue, par exemple pour rédiger une critique simple sur un film, un livre ou un programme télévisé',
       },
     ],
     generate: opinion,
