@@ -106,4 +106,11 @@ describe('géographie 5e — Démographie et développement, repasse', () => {
       }
     }
   });
+
+  it('ne souffle pas la réponse par un mot de la même famille, une époque ou la forme du nombre', () => {
+    const indices = NOTIONS.flatMap((n) => [...n.faits, ...n.libres].map((f) => f.indice));
+    for (const indice of indices) {
+      expect(indice).not.toMatch(/fécond|espoir|XXᵉ|précaire|nombre rond/iu);
+    }
+  });
 });
