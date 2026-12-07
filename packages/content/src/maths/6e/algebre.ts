@@ -1,116 +1,367 @@
-import { num, traps } from '../../build.ts';
-import { r } from '../../rational.ts';
-import { bossOf } from '../kit.ts';
-import { S, C } from './commun.ts';
+import { fraction, num, traps } from '../../build.ts';
+import { gcd, r } from '../../rational.ts';
+import { bossOf, NAMES } from '../kit.ts';
+import { S, C, cinqNiveaux, qcm, valeurs } from './commun.ts';
 
 // ——— Pensée algébrique ———
 
-const egaliteTrous = S(
-  'm6-egalites-trous',
-  'Égalités à trous',
-  'Compléter des égalités à trous multiplicatives',
-  [
-    'Le signe = veut dire « vaut la même chose ». Dans 7 × … = 56, cherche le nombre qui, multiplié par 7, donne 56 : 56 ÷ 7 = 8.',
-    'Dans 178 − … = 6 × 8, calcule d’abord le côté connu : 6 × 8 = 48, puis 178 − 48 = 130.',
-  ],
-  (rng, level) => {
-    if (level === 3) {
-      const a = rng.int(5, 9);
-      const b = rng.int(5, 9);
-      const x = rng.int(20, 90);
-      const n = a * b + x;
+/** Suite de motifs : une première colonne de `start` carreaux, puis une colonne de `step` à chaque étape. */
+const motif = (start: number, step: number, k: number): [number, number][] =>
+  Array.from({ length: start + step * (k - 1) }, (_, i) =>
+    i < start ? [0, i] : [1 + Math.floor((i - start) / step), (i - start) % step],
+  );
+
+const egaliteTrous = cinqNiveaux(
+  S(
+    'm6-egalites-trous',
+    'Égalités à trous',
+    'Compléter des égalités à trous multiplicatives',
+    ['Le signe = veut dire « vaut la même chose ».', 'Dans 7 × … = 56, divise : 56 ÷ 7 = 8, car 7 × 8 = 56.'],
+    (rng, level) => {
+      if (level <= 3) {
+        const a = rng.int(3, level === 3 ? 25 : 9);
+        const x = rng.int(level === 3 ? 6 : 3, level === 3 ? 25 : 12);
+        const b = a * x;
+        const left = level === 1 || rng.int(0, 1) === 0;
+        const equality = left ? `${a} × … = ${b}` : `… × ${a} = ${b}`;
+        const steps = [
+          `Cherche le nombre qui, multiplié par ${a}, donne ${b}.`,
+          `Divise ${b} par ${a} : c’est l’opération qui défait la multiplication.`,
+          `Vérifie : ${a} × ${x} = ${b}. Le nombre est **${x}**.`,
+        ];
+        if (level === 3) {
+          return {
+            prompt: `Complète : ${equality}`,
+            answer: num(x),
+            traps: traps(r(x), [
+              [b - a, 'C’est une multiplication : ne soustrais pas, divise.'],
+              [b * a, `Ne multiplie pas ${b} par ${a} : divise.`],
+            ]),
+            hint: 'Pense à l’opération qui défait une multiplication.',
+            steps,
+            targetSeconds: 25,
+          };
+        }
+        return {
+          prompt: `Choisis le nombre qui complète : ${equality}`,
+          ...qcm(
+            rng,
+            level === 1 ? 3 : 4,
+            String(x),
+            valeurs([
+              [b - a, 'C’est une multiplication : ne soustrais pas, divise.'],
+              [b + a, 'C’est une multiplication : ne fais pas d’addition.'],
+              [x + 1, `Vérifie : ${a} × ${x + 1} = ${a * (x + 1)}, pas ${b}.`],
+              [x - 1, `Vérifie : ${a} × ${x - 1} = ${a * (x - 1)}, pas ${b}.`],
+            ]),
+          ),
+          hint: 'Essaie chaque nombre dans l’égalité.',
+          steps,
+          targetSeconds: level === 1 ? 15 : 20,
+        };
+      }
+      if (level === 4) {
+        const a = rng.pick([3, 6, 7, 9, 11, 13]);
+        let b = rng.int(2, 29);
+        while (gcd(a, b) !== 1) b = rng.int(2, 29);
+        const x = r(b, a);
+        return {
+          prompt: `Complète avec une fraction : ${a} × … = ${b}`,
+          answer: fraction(x),
+          traps: traps(x, [
+            [r(a, b), `Tu as inversé : c’est ${b} divisé par ${a}.`],
+            [r(b - a), 'C’est une multiplication : ne soustrais pas.'],
+            [r(a * b), 'Ne multiplie pas les deux nombres : divise.'],
+          ]),
+          hint: 'Un quotient peut s’écrire avec une fraction.',
+          steps: [
+            `Cherche le nombre qui, multiplié par ${a}, donne ${b}.`,
+            `Remarque que la division de ${b} par ${a} ne tombe pas juste.`,
+            `Écris le quotient en fraction : **{${b}/${a}}**.`,
+          ],
+          targetSeconds: 35,
+        };
+      }
+      const a = rng.pick([4, 5, 6, 8]);
+      const c = a * rng.int(2, 6);
+      const b = rng.pick([3, 5, 7, 9].filter((v) => v !== a));
+      const total = b * c;
+      const x = total / a;
+      const [who = '', other = ''] = rng.shuffle(NAMES);
+      const ctx = rng.pick([
+        { box: 'paquets', item: 'cartes' },
+        { box: 'sachets', item: 'billes' },
+        { box: 'boîtes', item: 'craies' },
+        { box: 'rangées', item: 'timbres' },
+      ]);
       return {
-        prompt: `Complète : ${n} − … = ${a} × ${b}`,
+        prompt: `${who} a ${a} ${ctx.box} identiques. ${other} a ${b} ${ctx.box} de ${c} ${ctx.item}. Les deux totaux sont égaux. Complète : ${a} × … = ${b} × ${c}`,
         answer: num(x),
-        traps: traps(r(x), [[n - a - b, `Le côté droit vaut ${a} × ${b} = ${a * b}, pas ${a + b}.`]]),
-        hint: `Calcule d’abord ${a} × ${b}.`,
-        steps: [`${a} × ${b} = ${a * b}. On cherche ${n} − … = ${a * b}.`, `${n} − ${a * b} = **${x}**.`],
-        targetSeconds: 25,
-      };
-    }
-    const a = rng.int(2, 12);
-    const x = rng.int(2, 12);
-    const plus = level === 1;
-    return {
-      prompt: plus ? `Complète : ${a} + … = ${a + x * 3}` : `Complète : ${a} × … = ${a * x}`,
-      answer: num(plus ? x * 3 : x),
-      traps: traps(r(plus ? x * 3 : x), [
-        [plus ? a + a + x * 3 : a * a * x, 'On cherche le nombre manquant : fais l’opération inverse.'],
-      ]),
-      hint: plus ? 'Que faut-il ajouter ? Fais une soustraction.' : 'Fais une division.',
-      steps: [
-        plus ? `On fait l’opération inverse : ${a + x * 3} − ${a}.` : `On fait l’opération inverse : ${a * x} ÷ ${a}.`,
-        `Le nombre manquant est **${plus ? x * 3 : x}**.`,
-      ],
-      targetSeconds: 15,
-    };
-  },
-  { mental: true },
-);
-
-const problemesAlgebriques = S(
-  'm6-problemes-algebriques',
-  'Problèmes algébriques (modèle en barres)',
-  'Utiliser des modèles pré-algébriques pour résoudre des problèmes algébriques',
-  [
-    'Dessine des **barres** : 3 stylos identiques et un cahier à 4 € coûtent 10 € → les 3 barres valent 10 − 4 = 6 €, une barre vaut 2 €.',
-  ],
-  (rng, level) => {
-    const n = rng.int(2, level === 1 ? 4 : 6);
-    const unit = rng.int(2, 9);
-    const extra = rng.int(1, 9);
-    const total = n * unit + extra;
-    const item = rng.pick(['stylos', 'gommes', 'cahiers', 'badges']);
-    return {
-      prompt: `${n} ${item} identiques et un sac à ${extra} € coûtent ${total} € en tout. Combien coûte un ${item.slice(0, -1)} ?`,
-      answer: num(unit, '€'),
-      traps: traps(r(unit), [
-        [r(total, n), `Enlève d’abord le prix du sac (${extra} €).`],
-        [total - extra, `${total - extra} € est le prix des ${n} ${item} ensemble.`],
-      ]),
-      hint: `Enlève le prix du sac, puis partage entre les ${n} ${item}.`,
-      steps: [
-        `Sans le sac : ${total} − ${extra} = ${total - extra} € pour ${n} ${item}.`,
-        `Un ${item.slice(0, -1)} : ${total - extra} ÷ ${n} = **${unit} €**.`,
-      ],
-      targetSeconds: 40,
-    };
-  },
-);
-
-const motifs = S(
-  'm6-motifs',
-  'Suites de motifs',
-  'Identifier la structure d’un motif évolutif en repérant une régularité et en identifiant une structure',
-  [
-    'Regarde ce qui **s’ajoute** d’une étape à la suivante : si on ajoute toujours 3 carreaux, l’étape 10 a 3 × 10 + (ce qu’il y a au départ).',
-  ],
-  (rng, level) => {
-    const step = rng.int(2, 4);
-    const start = rng.int(1, 3);
-    const count = (k: number) => start + step * (k - 1);
-    const target = level === 1 ? 4 : level === 2 ? rng.int(6, 10) : rng.int(15, 30);
-    const shapes = [1, 2, 3].map((k) =>
-      Array.from({ length: count(k) }, (_, i) => [i % 6, Math.floor(i / 6)] as [number, number]),
-    );
-    return {
-      prompt: `Étape 1 : ${count(1)} carreaux, étape 2 : ${count(2)}, étape 3 : ${count(3)}. Combien de carreaux à l’étape ${target} ?`,
-      figure: { kind: 'pattern', steps: shapes },
-      answer: num(count(target)),
-      traps: traps(r(count(target)), [
-        [
-          step * target,
-          `Au départ il y a ${start} carreau${start > 1 ? 'x' : ''}, et on en ajoute ${step} à chaque étape **suivante**.`,
+        traps: traps(r(x), [
+          [total, `${total} est le total. Il reste à le partager en ${a}.`],
+          [c, `Les deux enfants n’ont pas le même nombre de ${ctx.box}.`],
+          [total - a, 'C’est une multiplication : ne soustrais pas, divise.'],
+        ]),
+        hint: 'Calcule d’abord le côté où tout est connu.',
+        steps: [
+          `Calcule le côté connu : ${b} × ${c} = ${total}.`,
+          `Cherche alors le nombre manquant dans ${a} × … = ${total}.`,
+          `Divise : ${total} ÷ ${a} = **${x}**.`,
         ],
-      ]),
-      hint: `On ajoute ${step} carreaux à chaque étape. Combien d’ajouts entre l’étape 1 et l’étape ${target} ?`,
-      steps: [
-        `De l’étape 1 à l’étape ${target}, on ajoute ${target - 1} fois ${step} carreaux.`,
-        `${count(1)} + ${target - 1} × ${step} = **${count(target)}** carreaux.`,
-      ],
-      targetSeconds: 30,
-    };
-  },
+        targetSeconds: 50,
+      };
+    },
+    { mental: true },
+  ),
+);
+
+/** Élision devant une voyelle : « d’images », « qu’Inès ». */
+const VOYELLE = /^[aeéèiouy]/i;
+const de = (word: string) => (VOYELLE.test(word) ? `d’${word}` : `de ${word}`);
+const que = (word: string) => (VOYELLE.test(word) ? `qu’${word}` : `que ${word}`);
+
+const ITEMS = ['stylo', 'gomme', 'cahier', 'badge', 'ticket', 'ballon'] as const;
+
+const problemesAlgebriques = cinqNiveaux(
+  S(
+    'm6-problemes-algebriques',
+    'Problèmes algébriques (modèle en barres)',
+    'Utiliser des modèles pré-algébriques pour résoudre des problèmes algébriques',
+    [
+      'Dessine un **schéma en barres** : une barre égale pour chaque quantité inconnue.',
+      'Enlève d’abord ce qui est connu, puis partage entre les barres égales.',
+    ],
+    (rng, level) => {
+      if (level <= 3) {
+        const n = rng.int(3, 6);
+        const unit = rng.int(2, 9);
+        const extra = rng.int(2, 9);
+        const item = rng.pick(ITEMS);
+        const plural = `${item}s`;
+        const one = item === 'gomme' ? 'une gomme' : `un ${item}`;
+        const same = item === 'gomme' ? 'gommes identiques' : `${plural} identiques`;
+        if (level === 1) {
+          const total = n * unit;
+          return {
+            prompt: `${n} ${same} coûtent ${total} €. Choisis le prix d’${one}.`,
+            ...qcm(
+              rng,
+              3,
+              `${unit} €`,
+              valeurs(
+                [
+                  [total - n, 'Les barres sont égales : partage, ne soustrais pas.'],
+                  [total * n, `C’est trop grand : un seul objet coûte moins que ${total} €.`],
+                  [total + n, 'N’additionne pas des euros et des objets.'],
+                ],
+                ' €',
+              ),
+            ),
+            hint: `Dessine ${n} barres égales qui font le total.`,
+            steps: [
+              `Dessine ${n} barres égales, une par objet.`,
+              `Écris le total sous les barres : ${total} €.`,
+              `Partage : ${total} ÷ ${n} = **${unit} €**.`,
+            ],
+            targetSeconds: 25,
+          };
+        }
+        const total = n * unit + extra;
+        const prompt = `${n} ${same} et un sac à ${extra} € coûtent ${total} € en tout.`;
+        const steps = [
+          `Dessine ${n} barres égales et un bloc de ${extra} € pour le sac.`,
+          `Enlève le sac : ${total} − ${extra} = ${total - extra} €.`,
+          `Partage entre les barres : ${total - extra} ÷ ${n} = **${unit} €**.`,
+        ];
+        if (level === 2) {
+          const good = `(${total} − ${extra}) ÷ ${n}`;
+          return {
+            prompt: `${prompt} Choisis le calcul qui donne le prix d’${one}.`,
+            ...qcm(rng, 4, good, [
+              [`${total} ÷ ${n}`, 'Le sac est compris dans le total : enlève-le d’abord.'],
+              [`(${total} + ${extra}) ÷ ${n}`, 'Le sac est déjà dans le total : ne l’ajoute pas.'],
+              [`${total} − ${extra} × ${n}`, `Il y a un seul sac, pas ${n}.`],
+            ]),
+            hint: 'Pense à enlever ce qui n’est pas une barre égale.',
+            steps: [...steps.slice(0, 2), `Choisis le calcul **${good}**, qui partage ce reste.`],
+            targetSeconds: 35,
+          };
+        }
+        return {
+          prompt: `${prompt} Combien coûte ${one} ?`,
+          answer: num(unit, '€'),
+          traps: traps(r(unit), [
+            [r(total, n), `Enlève d’abord le prix du sac (${extra} €).`],
+            [total - extra, `${total - extra} € est le prix de tous les objets ensemble.`],
+          ]),
+          hint: 'Dessine les barres et mets le sac à part.',
+          steps,
+          targetSeconds: 45,
+        };
+      }
+      const [a = '', b = '', c = ''] = rng.shuffle(NAMES);
+      const thing = rng.pick(['billes', 'images', 'perles', 'coquillages']);
+      const x = rng.int(6, 30);
+      if (level === 4) {
+        const times = rng.int(0, 1) === 0;
+        const k = rng.int(2, 5);
+        const d = rng.int(3, 15);
+        const total = times ? (k + 1) * x : 2 * x + d;
+        return {
+          prompt: times
+            ? `${a} a ${k} fois plus ${de(thing)} ${que(b)}. En tout, cela fait ${total} ${thing}. Combien ${de(thing)} a ${b} ?`
+            : `${a} a ${d} ${thing} de plus ${que(b)}. En tout, cela fait ${total} ${thing}. Combien ${de(thing)} a ${b} ?`,
+          answer: num(x),
+          traps: traps(
+            r(x),
+            times
+              ? [
+                  [r(total, k), `Compte aussi la barre de ${b} : il y a ${k + 1} barres.`],
+                  [k * x, `C’est le nombre ${de(thing)} ${de(a)}.`],
+                ]
+              : [
+                  [r(total, 2), `Les parts ne sont pas égales : ${a} en a ${d} de plus.`],
+                  [x + d, `C’est le nombre ${de(thing)} ${de(a)}.`],
+                  [total - d, 'Il reste à partager entre les deux enfants.'],
+                ],
+          ),
+          hint: `Dessine la barre ${de(b)}, puis celle ${de(a)} juste en dessous.`,
+          steps: times
+            ? [
+                `Dessine 1 barre pour ${b} et ${k} barres égales pour ${a}.`,
+                `Compte les barres : il y en a ${k + 1} pour ${total}.`,
+                `Divise : ${total} ÷ ${k + 1} = **${x}**.`,
+              ]
+            : [
+                `Dessine 2 barres égales, et un bout de ${d} en plus pour ${a}.`,
+                `Enlève le bout en plus : ${total} − ${d} = ${total - d}.`,
+                `Partage en 2 : ${total - d} ÷ 2 = **${x}**.`,
+              ],
+          targetSeconds: 60,
+        };
+      }
+      const d = rng.int(3, 12);
+      const total = x + (x + d) + 2 * x;
+      return {
+        prompt: `${b} a ${d} ${thing} de plus ${que(a)}. ${c} en a 2 fois plus ${que(a)}. En tout, cela fait ${total} ${thing}. Combien ${de(thing)} a ${a} ?`,
+        answer: num(x),
+        traps: traps(r(x), [
+          [r(total - d, 3), `${c} a deux barres : compte 4 barres égales.`],
+          [r(total, 4), `Enlève d’abord les ${d} ${thing} en plus.`],
+          [x + d, `C’est le nombre ${de(thing)} ${de(b)}.`],
+        ]),
+        hint: `Prends la part ${de(a)} pour barre de base.`,
+        steps: [
+          `Dessine 1 barre pour ${a}, et 2 barres pour ${c}.`,
+          `Dessine pour ${b} 1 barre et un bout de ${d}.`,
+          `Enlève le bout : ${total} − ${d} = ${total - d}, pour 4 barres.`,
+          `Divise : ${total - d} ÷ 4 = **${x}**.`,
+        ],
+        targetSeconds: 80,
+      };
+    },
+  ),
+);
+
+const motifs = cinqNiveaux(
+  S(
+    'm6-motifs',
+    'Suites de motifs',
+    'Identifier la structure d’un motif évolutif en repérant une régularité et en identifiant une structure',
+    [
+      'Dans une suite de **motifs**, regarde ce qui s’ajoute d’une étape à la suivante.',
+      'De l’étape 1 à l’étape 5, il y a 4 ajouts, pas 5.',
+    ],
+    (rng, level) => {
+      const step = rng.int(2, 5);
+      let start = rng.int(2, 6);
+      if (start === step) start += 1;
+      const count = (k: number) => start + step * (k - 1);
+      const figure = { kind: 'pattern' as const, steps: [1, 2, 3].map((k) => motif(start, step, k)) };
+      const shown = `Étape 1 : ${count(1)} carreaux. Étape 2 : ${count(2)}. Étape 3 : ${count(3)}.`;
+      const find = `Compare deux étapes voisines : on ajoute ${step} carreaux à chaque fois.`;
+      const compute = (k: number) => `Calcule ${count(1)} + ${k - 1} × ${step} = **${count(k)}**.`;
+      if (level === 1) {
+        return {
+          prompt: `${shown} Choisis le nombre de carreaux à l’étape 4.`,
+          figure,
+          ...qcm(
+            rng,
+            3,
+            String(count(4)),
+            valeurs([
+              [count(3) + 1, 'On n’ajoute pas 1 : compare deux étapes voisines.'],
+              [count(5), 'C’est l’étape 5 : tu as fait un ajout de trop.'],
+              [count(3) * 2, 'On ne double pas : on ajoute toujours le même nombre.'],
+            ]),
+          ),
+          hint: 'Cherche combien de carreaux arrivent à chaque étape.',
+          steps: [find, `Ajoute ${step} à l’étape 3.`, `Lis le résultat : ${count(3)} + ${step} = **${count(4)}**.`],
+          targetSeconds: 20,
+        };
+      }
+      if (level === 2) {
+        const k = rng.int(7, 12);
+        const good = `${start} + ${k - 1} × ${step}`;
+        return {
+          prompt: `${shown} Choisis le calcul qui donne le nombre de carreaux à l’étape ${k}.`,
+          figure,
+          ...qcm(rng, 4, good, [
+            [`${k} × ${step}`, `Cela oublie qu’on part de ${start} carreaux.`],
+            [`${start} + ${k} × ${step}`, `Entre l’étape 1 et l’étape ${k}, il y a ${k - 1} ajouts.`],
+            [`${k} × ${start}`, 'On n’ajoute pas la première étape à chaque fois.'],
+            [`${start} + ${k - 1} + ${step}`, `Les ${step} carreaux s’ajoutent à chaque étape, pas une fois.`],
+          ]),
+          hint: 'Compte les ajouts entre la première étape et celle demandée.',
+          steps: [
+            find,
+            `Compte les ajouts jusqu’à l’étape ${k} : il y en a ${k - 1}.`,
+            `Choisis le calcul **${good}**.`,
+          ],
+          targetSeconds: 35,
+        };
+      }
+      if (level <= 4) {
+        const k = level === 3 ? rng.int(6, 12) : rng.int(25, 100);
+        return {
+          prompt: `${shown} Combien de carreaux à l’étape ${k} ?`,
+          ...(level === 3 ? { figure } : {}),
+          answer: num(count(k)),
+          traps: traps(r(count(k)), [
+            [step * k, `Au départ, il y a ${start} carreaux, pas ${step}.`],
+            [count(k + 1), `Il y a ${k - 1} ajouts, pas ${k}.`],
+          ]),
+          hint: 'Compte les ajouts depuis la première étape.',
+          steps: [find, `Compte les ajouts : il y en a ${k - 1}.`, compute(k)],
+          targetSeconds: level === 3 ? 35 : 50,
+        };
+      }
+      const k = rng.int(9, 40);
+      const total = count(k);
+      const ctx = rng.pick([
+        { who: 'une frise', unit: 'carreaux' },
+        { who: 'une décoration', unit: 'jetons' },
+        { who: 'une clôture miniature', unit: 'bâtonnets' },
+        { who: 'une mosaïque', unit: 'pièces' },
+      ]);
+      return {
+        prompt: `Pour ${ctx.who}, l’étape 1 utilise ${count(1)} ${ctx.unit}, l’étape 2 en utilise ${count(2)}, l’étape 3 ${count(3)}. Quelle étape en utilise ${total} ?`,
+        answer: num(k),
+        traps: traps(r(k), [
+          [k - 1, `${k - 1} est le nombre d’ajouts : ajoute l’étape 1.`],
+          [r(total, step), `Enlève d’abord les ${start} ${ctx.unit} du départ.`],
+        ]),
+        hint: 'Cherche d’abord combien d’ajouts ont été faits depuis le départ.',
+        steps: [
+          `Trouve l’ajout : ${count(2)} − ${count(1)} = ${step}.`,
+          `Enlève le départ : ${total} − ${start} = ${total - start}.`,
+          `Compte les ajouts : ${total - start} ÷ ${step} = ${k - 1}.`,
+          `Ajoute l’étape 1 : c’est l’étape **${k}**.`,
+        ],
+        targetSeconds: 70,
+      };
+    },
+  ),
 );
 
 export const algebre = C(
