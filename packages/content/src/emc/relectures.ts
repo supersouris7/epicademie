@@ -80,4 +80,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'em4-libertes-fondamentales', version: 2, lot: 'rp-em-4e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'em4-justice', version: 2, lot: 'rp-em-4e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'em4-declarations-droits', version: 2, lot: 'rp-em-4e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'em4-expression-en-ligne', version: 2, lot: 'rp-em-4e-02', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'em4-limites-expression', version: 2, lot: 'rp-em-4e-02', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'em4-medias-presse', version: 2, lot: 'rp-em-4e-02', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'em4-information', version: 2, lot: 'rp-em-4e-02', date: '2026-12-08', verdict: 'ok' },
 ];

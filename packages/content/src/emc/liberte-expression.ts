@@ -248,9 +248,9 @@ const enLigne: Notion = {
           ['seulement dans les assemblées d’élus', 'C’est une liberté de tout individu, pas des seuls élus.'],
         ],
         [
-          'La liberté d’expression vaut dans la rue, et aussi sur ',
+          'La liberté d’expression vaut hors ligne, et aussi sur le réseau mondial appelé ',
           '.',
-          ['internet', 'l’internet', 'le web', 'web', 'la toile', 'les réseaux sociaux', 'le réseau internet'],
+          ['internet', 'Internet', 'web', 'Web'],
         ],
         'La liberté d’expression sur internet fait partie de la liberté d’expression.',
       ),
@@ -575,7 +575,7 @@ const limites: Notion = {
   credit: CREDIT,
   memo: [
     'La **loi** punit les **abus** : on ne doit pas nuire à **autrui** ni troubler l’**ordre public**.',
-    'Elle vise la **diffamation** (un fait), l’**injure** (une insulte) et la **provocation à la haine**.',
+    'Elle vise la **diffamation** (accuser d’un fait), l’**injure** (insulter) et la **provocation à la haine**.',
     'Exemple : « ce voisin a volé » affirme un fait, alors qu’un surnom méprisant n’en affirme aucun.',
   ],
   sens: [
@@ -1036,12 +1036,16 @@ const medias: Notion = {
           ['la découverte forcée des sources des journalistes', 'La loi protège au contraire ces sources.'],
           ['la publication de la vie privée de chacun', 'La vie privée d’autrui est protégée.'],
         ],
-        ['L’imprimerie et la librairie sont ', '.', ['libres']],
+        ['D’après la loi de 1881, l’imprimerie et la librairie sont ', '.', ['libres']],
         'C’est le premier article de la loi : il pose la liberté comme point de départ.',
       ),
       [
         'Pense aux métiers qui fabriquent et vendent des écrits.',
         'Écarte les abus. Retiens le début de la loi de 1881.',
+      ],
+      [
+        'Demande-toi s’il faut une permission pour imprimer un livre.',
+        'Cherche l’adjectif qui dit qu’aucune permission n’est demandée.',
       ],
     ),
     avec(
@@ -1205,7 +1209,7 @@ const medias: Notion = {
           'En 1984, le Conseil constitutionnel a placé le pluralisme de la presse à un rang élevé.',
         ),
         [
-          'Pense au rang le plus élevé dans la hiérarchie des normes.',
+          'Pense au niveau le plus élevé des règles de droit.',
           'Retiens qu’il s’agit d’un objectif fixé par le Conseil constitutionnel.',
         ],
         [
