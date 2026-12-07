@@ -1,4 +1,4 @@
-import type { Chapter, Level, QuestionDraft, Skill, Trap } from '../types.ts';
+import type { Chapter, Level, QuestionDraft, Sens, Skill, Trap } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
 import { ended, pairs, typed } from './pronoms.ts';
@@ -17,7 +17,15 @@ const ABOUT = 'Écrit pour l’exercice.';
 const coin = (rng: Rng) => rng.int(0, 1) === 0;
 const quoted = (list: readonly string[]) => list.map((l) => `« ${l} »`).join(' ');
 const answered = (rows: readonly (readonly [string, string])[]) =>
-  `Réponse : **${rows.map(([a, b]) => `${a} = ${b}`).join(' ; ')}**`;
+  `Vérifie tes paires : **${rows.map(([a, b]) => `${a} = ${b}`).join(' ; ')}**`;
+/** Bulle commune aux saisies et aux choix d'un mot anglais. */
+const recall = (t: Term) => `Retiens : ${saidAs(t)}`;
+const sens = (type: Sens['type'], text: string, citation: string): Sens => ({
+  type,
+  text,
+  source: 'anglais-college-2025',
+  citation,
+});
 
 /** « an » devant un son voyelle : « an uncle », mais « a uniform » (le mot commence par le son « you »). */
 const article = (word: string) => (/^(?!uni)[aeiou]/i.test(word) ? 'an' : 'a');
@@ -69,7 +77,6 @@ const find = (list: readonly Term[], en: string): Term => {
 };
 const means = (t: Term) => `« ${t.en} » veut dire « ${t.fr} ».`;
 const saidAs = (t: Term) => `« ${t.fr} » se dit « ${t.en} ».`;
-const rule = (th: Pick<Theme, 'name'>) => `Vocabulaire : ${th.name}. Chaque mot anglais a un sens précis.`;
 
 function spot(rng: Rng, th: Pick<Theme, 'terms' | 'name'>): QuestionDraft {
   const t = rng.pick(th.terms);
@@ -87,7 +94,7 @@ function spot(rng: Rng, th: Pick<Theme, 'terms' | 'name'>): QuestionDraft {
     answer,
     traps,
     hint: 'Dis le mot à voix haute : ressemble-t-il à un mot français, ou contient-il un petit mot que tu connais ?',
-    steps: [rule(th), means(t), `Réponse : **${t.fr}**`],
+    steps: [`Lis le mot « ${t.en} » à voix haute.`, `Retiens : ${means(t)}`, `Choisis le sens : **${t.fr}**`],
   };
 }
 
@@ -108,7 +115,7 @@ function recognise(rng: Rng, th: Theme): QuestionDraft {
       answer,
       traps,
       hint: 'Les propositions sont de la même famille : traduis-les une à une avant de choisir.',
-      steps: [rule(th), saidAs(t), `Réponse : **${t.en}**`],
+      steps: ['Lis les quatre mots anglais un par un.', recall(t), `Choisis le mot : **${t.en}**`],
     };
   }
   const rows = some(rng, close, 3).map((t) => [t.en, t.fr] as const);
@@ -116,7 +123,7 @@ function recognise(rng: Rng, th: Theme): QuestionDraft {
     prompt: `Associe chaque mot anglais à son sens : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
     hint: 'Commence par le mot que tu connais le mieux.',
-    steps: [rule(th), answered(rows)],
+    steps: ['Commence par le mot que tu connais le mieux.', 'Relie ensuite les autres mots un par un.', answered(rows)],
   };
 }
 
@@ -174,12 +181,19 @@ function complete(rng: Rng, th: Pick<Theme, 'terms' | 'frames'>): QuestionDraft 
     ...inGap(write(rng, th.terms, t), t, f.text),
     hint: size(t),
     steps: [
-      `On cherche un mot qui veut dire « ${t.fr} » et qui complète le sens de la phrase.`,
-      saidAs(t),
-      `Réponse : **${f.text.replace('…', t.en)}**`,
+      `Lis toute la phrase anglaise. Cherche le mot qui veut dire « ${t.fr} ».`,
+      recall(t),
+      `Écris le mot et relis : **${f.text.replace('…', t.en)}**`,
     ],
   };
 }
+
+/** Explication d'une saisie sans modèle. */
+const writeSteps = (t: Term) => [
+  `Lis le sens demandé : « ${t.fr} ».`,
+  recall(t),
+  `Écris le mot lettre par lettre : **${t.en}**`,
+];
 
 function master(rng: Rng, th: Theme): QuestionDraft {
   if (coin(rng)) {
@@ -188,16 +202,20 @@ function master(rng: Rng, th: Theme): QuestionDraft {
       prompt: `Sans modèle, écris en anglais : « ${t.fr} ».`,
       ...write(rng, th.terms, t),
       hint: `Le mot commence par « ${t.en.slice(0, 1)} ». ${size(t)}`,
-      steps: [rule(th), saidAs(t), `Réponse : **${t.en}**`],
+      steps: writeSteps(t),
     };
   }
   const hard = th.hard.map((en) => find(th.terms, en));
   const rows = some(rng, hard, 5).map((t) => [t.en, t.fr] as const);
   return {
-    prompt: `Cinq mots à relier à leur sens : ${quoted(rows.map((r) => r[0]))}`,
+    prompt: `Relie ces cinq mots à leur sens : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
     hint: 'Élimine au fur et à mesure : les derniers mots se déduisent des autres.',
-    steps: [rule(th), answered(rows)],
+    steps: [
+      'Relie d’abord les mots que tu connais.',
+      'Élimine les sens déjà pris pour les autres mots.',
+      answered(rows),
+    ],
   };
 }
 
@@ -228,18 +246,24 @@ function reading(rng: Rng, th: Theme): QuestionDraft {
       ask: s.ask,
       good: good.fr,
       options: [good.fr, other.fr, ...rest.slice(0, 2).map((t) => t.fr)],
-      said: means(good),
+      said: `« ${good.en} » = ${good.fr}`,
     };
   });
+  const translate = (from: number) =>
+    rows
+      .slice(from, from + 2)
+      .map((r) => r.said)
+      .join(' ; ');
   return {
     prompt: `Lis le texte en anglais, puis complète le résumé en français. ${th.intro}`,
     figure: { kind: 'document', title: th.title, lines: rows.map((r) => r.line), credit: ABOUT },
     answer: lists(rng, rows),
-    hint: 'Lis chaque phrase en entier : la question vise-t-elle le mot affirmé ou le mot écarté par la négation (don’t, can’t, isn’t) ?',
+    hint: 'Lis chaque phrase en entier. Repère la négation : don’t, can’t ou isn’t.',
     steps: [
-      'Chaque phrase affirme un mot et en écarte un autre (négation) : on retient celui que la question vise.',
-      ...rows.map((r) => `« ${r.line} » : ${r.said}`),
-      `Réponse : **${rows.map((r) => r.good).join(' ; ')}**`,
+      'Lis chaque phrase en entier. Garde le mot qui répond à la question, pas l’autre.',
+      `Traduis les deux premiers mots utiles : ${translate(0)}.`,
+      `Traduis les deux suivants : ${translate(2)}.`,
+      `Complète le résumé : **${rows.map((r) => r.good).join(' ; ')}**`,
     ],
   };
 }
@@ -421,7 +445,7 @@ const HOME_THEME: Theme = {
     ),
     slot(
       'Le ballon est près de cet élément :',
-      ['window', 'door', 'wall', 'roof'],
+      ['window', 'door', 'wall'],
       (g, o) => `The ball isn’t near ${o.replace(/^an? /, 'the ')}: it’s near ${g.replace(/^an? /, 'the ')}.`,
     ),
     slot(
@@ -444,14 +468,16 @@ interface Lexical {
   readonly theme: Theme;
   readonly memo: string[];
   readonly detail: string;
+  readonly sens: Sens;
   /** Sources en plus du programme. */
   readonly sources: readonly string[];
 }
-const lexical = ({ id, title, theme, memo, detail, sources }: Lexical): Skill => ({
+const lexical = ({ id, title, theme, memo, detail, sens: why, sources }: Lexical): Skill => ({
   id,
   title,
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [why],
   lesson: { memo, source: source(detail), sources: [...FRAMED, ...sources] },
   generate: lexicon(theme),
 });
@@ -461,10 +487,16 @@ const school = lexical({
   title: 'Le vocabulaire de l’école',
   theme: SCHOOL_THEME,
   memo: [
-    'Range ton **lexique** par familles : les affaires (ruler, scissors), les **matières** (history, geography, art) et la vie à l’école (pupil, uniform, homework).',
-    'Retiens le mot dans une phrase : I do my homework after school.',
+    'Range ton **lexique** par familles : les affaires, les **matières** et la vie à l’école.',
+    'Exemples : ruler (affaire), history (matière), uniform (vie à l’école).',
+    'Retiens chaque mot dans une phrase : I do my homework after school.',
   ],
   detail: 'axe « Le quotidien : vivre, jouer, apprendre », l’école',
+  sens: sens(
+    'usage',
+    'Ces mots t’aident à comparer ton école avec celle des jeunes qui parlent anglais.',
+    'à l’école et dans les temps de loisirs, c’est aussi comprendre les similitudes et différences qui existent dans l’organisation et les choix offerts aux jeunes par rapport à la France',
+  ),
   sources: ['bck-flashcards-classroom-objects', 'bck-flashcards-school-subjects'],
 });
 
@@ -473,10 +505,16 @@ const leisure = lexical({
   title: 'Le vocabulaire des loisirs',
   theme: LEISURE_THEME,
   memo: [
-    'Un **loisir** a souvent un lieu (cinema, swimming pool, library), une activité en -ing (reading, singing, drawing) et un moment (after school, at the weekend).',
+    'Un **loisir** a souvent un lieu, une activité et un moment.',
+    'Beaucoup d’activités finissent par -ing : reading, singing, drawing.',
     'Exemple : I love drawing after school.',
   ],
   detail: 'lexique « Les loisirs et les sports » et « Le jeu et ses consignes »',
+  sens: sens(
+    'usage',
+    'Avec ces mots, réponds à la question « What do you like doing in your free time? ».',
+    'What do you like doing in your free time?',
+  ),
   sources: [],
 });
 
@@ -485,10 +523,16 @@ const food = lexical({
   title: 'Le vocabulaire de l’alimentation',
   theme: FOOD_THEME,
   memo: [
-    'Les trois **repas** : breakfast (matin), lunch (midi), dinner (soir). Pour la faim et la soif : I’m hungry, I’m thirsty.',
-    'Certains noms sont composés : apple pie (tarte aux pommes) ; le dernier mot dit ce que c’est.',
+    'Retiens les trois **repas** : breakfast (matin), lunch (midi), dinner (soir).',
+    'Dis I’m hungry pour la faim, I’m thirsty pour la soif.',
+    'Dans apple pie, le dernier mot dit ce que c’est : une tarte.',
   ],
   detail: 'lexique « Les aliments et habitudes alimentaires »',
+  sens: sens(
+    'usage',
+    'Des mots familiers, comme tea ou chocolate, t’aident à comprendre de nouveaux mots.',
+    'S’appuyer sur les mots transparents (à l’écrit) ou familiers pour comprendre un nouveau mot ou le reconnaitre aisément : les aliments (tea, coffee, chocolate, etc.)',
+  ),
   sources: ['bck-flashcards-food-1'],
 });
 
@@ -497,23 +541,40 @@ const home = lexical({
   title: 'Le vocabulaire de la maison',
   theme: HOME_THEME,
   memo: [
-    'Pars de la **pièce** (bedroom, kitchen, bathroom), puis ajoute les **meubles** (wardrobe, armchair, fridge).',
-    'Attention : furniture désigne l’ensemble des meubles et ne prend pas de -s.',
+    'Pars de la **pièce** : bedroom, kitchen, bathroom.',
+    'Ajoute ensuite les **meubles** : wardrobe, armchair, fridge.',
+    'Écris furniture sans -s : ce mot désigne tous les meubles.',
   ],
   detail: 'lexique « L’habitat, la maison »',
+  sens: sens(
+    'usage',
+    'Avec ces mots, tu peux répondre à la question « What is your house like? ».',
+    'What is your school/house like?',
+  ),
   sources: ['bck-flashcards-home', 'bck-flashcards-furniture', 'bc-uncount-nouns'],
 });
 
 // ——— 5. Les repères des cinq axes culturels ———
 const axis = (i: number) => at(AXES, i);
-const axisRule =
-  'Le programme de 6e compte cinq axes culturels. Les sujets rattachés ici à un axe sont des exemples, pas une liste à réciter.';
+/** Repères pour choisir un axe (une idée, un axe), dans la langue des mots à classer. */
+const axisKeys = (f: string, sc: string, land: string, tale: string, art: string) => [
+  `Associe : ${f} → Personnes et personnages ; ${sc} → Le quotidien.`,
+  `Continue : ${land} → Pays et paysages ; ${tale} → Imaginaire ; ${art} → Arts.`,
+];
+const FRENCH_KEYS = axisKeys(
+  'famille, gens',
+  'école, sport',
+  'fleuve, nature',
+  'légendes, magie',
+  'musique, sentiments',
+);
+const ENGLISH_KEYS = axisKeys('family, sisters', 'school, sport', 'river, mountains', 'legend, magic', 'music, song');
 const AXIS_ABOUT: readonly string[] = [
-  'des personnes et des personnages, réels ou fictifs, et leurs relations',
+  'les gens, réels ou imaginaires, et leurs liens',
   'la vie des jeunes : lieux de vie, école, loisirs',
   'les paysages, les espaces naturels et la géographie',
   'la fiction, les contes et les légendes',
-  'les œuvres (images, musique) et ce qu’on ressent devant elles',
+  'les œuvres (images, musique) et les émotions ressenties',
 ];
 const whyAxis = (i: number) => `L’axe « ${axis(i)} » porte sur ${at(AXIS_ABOUT, i)}.`;
 
@@ -582,8 +643,8 @@ function subjectChoice(rng: Rng): QuestionDraft {
     prompt: `Voici un exemple de sujet étudié en anglais : « ${s.name} ». À quel axe culturel le rattacher ?`,
     answer,
     traps,
-    hint: 'Cherche le mot important : parle-t-il de gens, de la vie de tous les jours, de nature, d’histoires ou d’art ?',
-    steps: [axisRule, whyAxis(s.axis), `Réponse : **${axis(s.axis)}**`],
+    hint: 'Cherche le mot important. Parle-t-il de gens, d’école, de nature, d’histoires ou d’art ?',
+    steps: ['Repère le mot important du sujet.', `Retiens : ${whyAxis(s.axis)}`, `Choisis l’axe : **${axis(s.axis)}**`],
   };
 }
 
@@ -597,26 +658,24 @@ function axisMatch(rng: Rng, words: boolean): QuestionDraft {
   return {
     prompt: `Associe chaque ${what} à son axe culturel : ${rows.map((r) => r[0]).join(' / ')}`,
     answer: pairs(rng, rows),
-    hint: 'Commence par ce qui nomme clairement un lieu, une histoire ou une activité de tous les jours.',
+    hint: 'Commence par ce qui nomme un lieu, une histoire ou une activité.',
     steps: [
-      axisRule,
-      ...rows.map(([name, good]) => {
-        const meaning = words ? `${means(find(AXIS_TERMS, name))} ` : `« ${name} » : `;
-        return `${meaning}${whyAxis(AXES.findIndex((a) => a === good))}`;
-      }),
-      answered(rows),
+      words
+        ? `Traduis les mots : ${rows.map(([name]) => `${name} = ${find(AXIS_TERMS, name).fr}`).join(' ; ')}.`
+        : 'Lis chaque sujet et repère son mot important.',
+      ...FRENCH_KEYS,
+      `Relie dans l’ordre de la question : **${rows.map((r) => r[1]).join(' ; ')}**`,
     ],
   };
 }
 
 function axisWrite(rng: Rng): QuestionDraft {
   const t = find(AXIS_TERMS, rng.pick(AXIS_HARD));
-  const i = AXIS_LEXIS.findIndex((words) => words.includes(t.en));
   return {
     prompt: `Sans modèle, écris en anglais : « ${t.fr} ».`,
     ...write(rng, AXIS_TERMS, t),
     hint: `Le mot commence par « ${t.en.slice(0, 1)} ». ${size(t)}`,
-    steps: [`Ce mot sert à parler de l’axe « ${axis(i)} ».`, saidAs(t), `Réponse : **${t.en}**`],
+    steps: writeSteps(t),
   };
 }
 
@@ -648,14 +707,17 @@ function week(rng: Rng): QuestionDraft {
     ask: `${at(frenchDays, n)}, l’axe est`,
     good: axis(i),
     options: [...AXES],
-    why: `${at(frenchDays, n)} : « ${text} » ${whyAxis(i)}`,
   }));
   return {
     prompt: 'Lis le programme de la semaine culturelle, puis indique l’axe culturel de chaque journée.',
     figure: { kind: 'document', title: 'Culture week', lines: rows.map((r) => r.line), credit: ABOUT },
     answer: lists(rng, rows),
     hint: 'Lis chaque phrase en entier : de qui ou de quoi parle-t-on ce jour-là ?',
-    steps: [axisRule, ...rows.map((r) => r.why), `Réponse : **${rows.map((r) => r.good).join(' ; ')}**`],
+    steps: [
+      'Repère le mot important de chaque journée.',
+      ...ENGLISH_KEYS,
+      `Complète du lundi au jeudi : **${rows.map((r) => r.good).join(' ; ')}**`,
+    ],
   };
 }
 
@@ -666,12 +728,20 @@ const axes: Skill = {
   version: 1,
   lesson: {
     memo: [
-      'En 6e, cinq **axes culturels** : Personnes et personnages ; Le quotidien : vivre, jouer, apprendre ; Pays et paysages ; Imaginaire, contes et légendes ; Arts et expression des sentiments.',
-      'Chaque axe se découvre par un **objet d’étude**. Ceux que tu vois ici sont des exemples : l’image du dragon (imaginaire), le Mississippi (paysages), l’école (quotidien).',
+      'En 6e, tu étudies cinq **axes culturels** : Personnes et personnages ; Le quotidien : vivre, jouer, apprendre ; Pays et paysages ; Imaginaire, contes et légendes ; Arts et expression des sentiments.',
+      'Chaque axe se découvre par un **objet d’étude**.',
+      'Ceux que tu vois ici sont des exemples, comme l’image du dragon.',
     ],
     source: source('les cinq axes culturels, leurs objets d’étude (proposés à titre indicatif) et leur lexique'),
     sources: [...FRAMED],
   },
+  sens: [
+    sens(
+      'usage',
+      'L’axe « Pays et paysages » te fait découvrir la richesse du monde qui parle anglais.',
+      'permettre à l’élève de prendre conscience de l’étendue et de la richesse du monde anglophone',
+    ),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return coin(rng) ? spot(rng, AXIS_THEME) : subjectChoice(rng);
     if (level === 2) return axisMatch(rng, coin(rng));
