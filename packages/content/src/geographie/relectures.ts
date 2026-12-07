@@ -137,4 +137,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'g5-risques', version: 2, lot: 'rp-ge-5e-03', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'g5-adaptation', version: 2, lot: 'rp-ge-5e-03', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'g5-prevention', version: 2, lot: 'rp-ge-5e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'g5-cartes', version: 2, lot: 'rp-ge-5e-04', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'g5-foyers-population', version: 2, lot: 'rp-ge-5e-04', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'g5-reperes-ressources', version: 2, lot: 'rp-ge-5e-04', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'g5-vocabulaire', version: 2, lot: 'rp-ge-5e-04', date: '2026-12-07', verdict: 'ok' },
 ];

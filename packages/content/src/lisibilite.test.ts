@@ -496,11 +496,20 @@ const REPRISES = [
   'v5-biodiversite',
   'v5-respiration-humaine',
   'v5-circulation',
+  'v5-caracteres-partages',
+  'v5-groupes-emboites',
+  'v5-parentes',
+  'v5-espece',
   'v5-digestion',
   'v5-effort',
   'h4-negoces-traites',
   'h4-europe-lumieres',
   'h4-revolution-empire',
+  // lot rp-ge-5e-04
+  'g5-cartes',
+  'g5-foyers-population',
+  'g5-reperes-ressources',
+  'g5-vocabulaire',
 ];
 
 describe('détecteur : catalogue', () => {
