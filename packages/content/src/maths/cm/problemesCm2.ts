@@ -421,7 +421,7 @@ const multNiveau5 = (rng: Rng): QuestionDraft => {
   const total = base + autre;
   const t = (v: number) => fmt(dec(v, 1));
   return {
-    prompt: `${x} ${g.verbe} ${t(base)} ${g.unit}. ${y} en a ${k} fois ${plus ? 'plus' : 'moins'}. ${g.question(y)}`,
+    prompt: `${x} ${g.verbe} ${t(base)} ${g.unit}. ${y} en ${g.verbe} ${k} fois ${plus ? 'plus' : 'moins'}. ${g.question(y)}`,
     answer: num(dec(total, 1), g.unit),
     traps: traps(dec(total, 1), [
       [dec(autre, 1), `Ça, c’est le nombre ${de(y)}. Ajoute aussi celui de ${x}.`],
@@ -733,10 +733,10 @@ const denNiveau5 = (rng: Rng): QuestionDraft => {
 // ——— Optimisation ———
 
 const RANGEMENTS = [
-  { quoi: 'livres', cont: 'cartons', un: 'carton' },
-  { quoi: 'élèves', cont: 'minibus', un: 'minibus' },
-  { quoi: 'œufs', cont: 'boîtes', un: 'boîte' },
-  { quoi: 'photos', cont: 'pages', un: 'page' },
+  { quoi: 'livres', cont: 'cartons', un: 'carton', u: 'un', seul: 'Un seul', pl: 'pleins', de: 'de ' },
+  { quoi: 'élèves', cont: 'minibus', un: 'minibus', u: 'un', seul: 'Un seul', pl: 'pleins', de: 'd’' },
+  { quoi: 'œufs', cont: 'boîtes', un: 'boîte', u: 'une', seul: 'Une seule', pl: 'pleines', de: 'd’' },
+  { quoi: 'photos', cont: 'pages', un: 'page', u: 'une', seul: 'Une seule', pl: 'pleines', de: 'de ' },
 ] as const;
 
 const optNiveau1 = (rng: Rng): QuestionDraft => {
@@ -748,14 +748,14 @@ const optNiveau1 = (rng: Rng): QuestionDraft => {
   return {
     prompt: `On range ${n} ${g.quoi} dans des ${g.cont} de ${cap} ${g.quoi} au plus. Combien faut-il de ${g.cont} au minimum ?`,
     ...choice(rng, String(pleins + 1), [
-      { label: String(pleins), why: `Il reste ${reste} ${g.quoi} : il faut un ${g.un} de plus.` },
-      { label: String(pleins + 2), why: `Un seul ${g.un} de plus suffit pour les ${reste} ${g.quoi} qui restent.` },
+      { label: String(pleins), why: `Il reste ${reste} ${g.quoi} : il faut ${g.u} ${g.un} de plus.` },
+      { label: String(pleins + 2), why: `${g.seul} ${g.un} de plus suffit pour les ${reste} ${g.quoi} qui restent.` },
     ]),
-    hint: `Combien de ${g.cont} pleins ? Reste-t-il des ${g.quoi} ?`,
+    hint: `Combien de ${g.cont} ${g.pl} ? Reste-t-il des ${g.quoi} ?`,
     steps: [
       `Cherche combien de fois ${cap} entre dans ${n} : ${pleins} fois.`,
       `Calcule ce qui reste : ${n} − ${cap * pleins} = ${reste}.`,
-      `Ajoute un ${g.un} pour le reste : ${pleins} + 1 = **${pleins + 1}**.`,
+      `Ajoute ${g.u} ${g.un} pour le reste : ${pleins} + 1 = **${pleins + 1}**.`,
     ],
     targetSeconds: 35,
   };
@@ -770,15 +770,15 @@ const optNiveau2 = (rng: Rng): QuestionDraft => {
   return {
     prompt: `On range ${n} ${g.quoi} dans des ${g.cont} de ${cap} ${g.quoi} au plus. Combien faut-il de ${g.cont} au minimum ?`,
     ...choice(rng, String(pleins + 1), [
-      { label: String(pleins), why: `Il reste ${reste} ${g.quoi} : il faut un ${g.un} de plus.` },
-      { label: String(pleins + 2), why: `Un seul ${g.un} de plus suffit pour les ${reste} ${g.quoi} qui restent.` },
-      { label: String(n - cap), why: `Ça, c’est un nombre de ${g.quoi}. On cherche un nombre de ${g.cont}.` },
+      { label: String(pleins), why: `Il reste ${reste} ${g.quoi} : il faut ${g.u} ${g.un} de plus.` },
+      { label: String(pleins + 2), why: `${g.seul} ${g.un} de plus suffit pour les ${reste} ${g.quoi} qui restent.` },
+      { label: String(n - cap), why: `Ça, c’est un nombre ${g.de}${g.quoi}. On cherche un nombre de ${g.cont}.` },
     ]),
-    hint: `Combien de ${g.cont} pleins ? Reste-t-il des ${g.quoi} ?`,
+    hint: `Combien de ${g.cont} ${g.pl} ? Reste-t-il des ${g.quoi} ?`,
     steps: [
       `Cherche combien de fois ${cap} entre dans ${n} : ${pleins} fois.`,
       `Calcule ce qui reste : ${n} − ${cap * pleins} = ${reste}.`,
-      `Ajoute un ${g.un} pour le reste : ${pleins} + 1 = **${pleins + 1}**.`,
+      `Ajoute ${g.u} ${g.un} pour le reste : ${pleins} + 1 = **${pleins + 1}**.`,
     ],
     targetSeconds: 45,
   };
@@ -794,14 +794,14 @@ const optNiveau3 = (rng: Rng): QuestionDraft => {
     prompt: `On range ${n} ${g.quoi} dans des ${g.cont} de ${cap} ${g.quoi} au plus. Combien faut-il de ${g.cont} au minimum ?`,
     answer: num(pleins + 1),
     traps: traps(r(pleins + 1), [
-      [pleins, `Il reste ${reste} ${g.quoi} : il faut un ${g.un} de plus.`],
+      [pleins, `Il reste ${reste} ${g.quoi} : il faut ${g.u} ${g.un} de plus.`],
       [reste, 'Ça, c’est le reste de la division. On demande le nombre de ' + g.cont + '.'],
     ]),
     hint: `Divise ${n} par ${cap}. Que fais-tu du reste ?`,
     steps: [
       `Divise : ${n} = ${cap} × ${pleins} + ${reste}.`,
-      `Compte les ${g.cont} pleins : ${pleins}.`,
-      `Ajoute un ${g.un} pour le reste : **${pleins + 1}**.`,
+      `Compte les ${g.cont} ${g.pl} : ${pleins}.`,
+      `Ajoute ${g.u} ${g.un} pour le reste : **${pleins + 1}**.`,
     ],
     targetSeconds: 50,
   };
