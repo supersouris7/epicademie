@@ -85,7 +85,7 @@ const reguliers: Pattern = {
   },
   opening: (v) => `Regarde l’infinitif : « ${v} » (${VERBES[v].fr}). Il finit par « -${group(v)} ».`,
   middle: (v, p) => [
-    `Enlève cette fin pour garder le radical : « ${stem(v)}- ».`,
+    `Enlève « -${group(v)} » à « ${v} » pour garder le radical : « ${stem(v)}- ».`,
     `Ajoute la terminaison de « ${PRONOUN[p]} » pour les verbes en -${group(v)} : « -${ENDINGS_PS[group(v)][p]} ».`,
   ],
   hint: 'Regarde la fin de l’infinitif : les verbes en -ar d’un côté, en -er et -ir de l’autre.',
@@ -127,7 +127,7 @@ const irreguliers: Pattern = {
   middle: (v, p) => [
     NOTES[v] ?? '',
     v === 'ir' || v === 'ser'
-      ? `Cherche la forme de « ${PRONOUN[p]} » dans la série « fui, fuiste, fue… ».`
+      ? `Cherche la forme de « ${PRONOUN[p]} » dans la série « fui, fuiste, fue, fuimos, fuisteis, fueron ».`
       : `Ajoute la fin de « ${PRONOUN[p]} » dans la série « -e, -iste, -o, -imos, -isteis, -ieron ».`,
   ],
   hint: 'Ce verbe ne suit pas le modèle régulier : rappelle-toi son radical ou sa série à part.',
@@ -328,25 +328,63 @@ interface Phrase {
   readonly es: string;
   readonly fr: string;
   readonly use: Use;
+  /** Mots qui disent quand (absents des descriptions). */
+  readonly when?: string;
 }
 
 const PHRASES: readonly Phrase[] = [
-  { es: 'Ayer fui al cine.', fr: 'Hier, je suis allé au cinéma.', use: 'precis' },
-  { es: 'El sábado pasado comimos en el jardín.', fr: 'Samedi dernier, nous avons mangé au jardin.', use: 'precis' },
-  { es: 'Ayer mi abuela hizo una tarta.', fr: 'Hier, ma grand-mère a fait un gâteau.', use: 'precis' },
-  { es: 'El lunes pasado tuve un examen.', fr: 'Lundi dernier, j’ai eu un contrôle.', use: 'precis' },
-  { es: 'Anoche escribí una carta.', fr: 'Hier soir, j’ai écrit une lettre.', use: 'precis' },
-  { es: 'Ayer a las cinco abrí la puerta.', fr: 'Hier à cinq heures, j’ai ouvert la porte.', use: 'precis' },
-  { es: 'Antes, iba al cine todos los sábados.', fr: 'Avant, j’allais au cinéma tous les samedis.', use: 'habitude' },
-  { es: 'Cada verano íbamos a la playa.', fr: 'Chaque été, nous allions à la plage.', use: 'habitude' },
-  { es: 'Todos los días comíamos en casa.', fr: 'Tous les jours, nous mangions à la maison.', use: 'habitude' },
+  { es: 'Ayer fui al cine.', fr: 'Hier, je suis allé au cinéma.', use: 'precis', when: 'Ayer' },
+  {
+    es: 'El sábado pasado comimos en el jardín.',
+    fr: 'Samedi dernier, nous avons mangé au jardin.',
+    use: 'precis',
+    when: 'El sábado pasado',
+  },
+  { es: 'Ayer mi abuela hizo una tarta.', fr: 'Hier, ma grand-mère a fait un gâteau.', use: 'precis', when: 'Ayer' },
+  {
+    es: 'El lunes pasado tuve un examen.',
+    fr: 'Lundi dernier, j’ai eu un contrôle.',
+    use: 'precis',
+    when: 'El lunes pasado',
+  },
+  { es: 'Anoche escribí una carta.', fr: 'Hier soir, j’ai écrit une lettre.', use: 'precis', when: 'Anoche' },
+  {
+    es: 'Ayer a las cinco abrí la puerta.',
+    fr: 'Hier à cinq heures, j’ai ouvert la porte.',
+    use: 'precis',
+    when: 'Ayer a las cinco',
+  },
+  {
+    es: 'Antes, iba al cine todos los sábados.',
+    fr: 'Avant, j’allais au cinéma tous les samedis.',
+    use: 'habitude',
+    when: 'todos los sábados',
+  },
+  {
+    es: 'Cada verano íbamos a la playa.',
+    fr: 'Chaque été, nous allions à la plage.',
+    use: 'habitude',
+    when: 'Cada verano',
+  },
+  {
+    es: 'Todos los días comíamos en casa.',
+    fr: 'Tous les jours, nous mangions à la maison.',
+    use: 'habitude',
+    when: 'Todos los días',
+  },
   { es: 'El pueblo era pequeño.', fr: 'Le village était petit.', use: 'description' },
   { es: 'Mi madre era alta.', fr: 'Ma mère était grande.', use: 'description' },
   { es: 'La casa era muy bonita.', fr: 'La maison était très jolie.', use: 'description' },
-  { es: 'Ahora voy al colegio.', fr: 'Maintenant, je vais à l’école.', use: 'maintenant' },
-  { es: 'Ahora comemos en el jardín.', fr: 'Maintenant, nous mangeons au jardin.', use: 'maintenant' },
-  { es: 'Ahora escribo una carta.', fr: 'Maintenant, j’écris une lettre.', use: 'maintenant' },
+  { es: 'Ahora voy al colegio.', fr: 'Maintenant, je vais à l’école.', use: 'maintenant', when: 'Ahora' },
+  { es: 'Ahora comemos en el jardín.', fr: 'Maintenant, nous mangeons au jardin.', use: 'maintenant', when: 'Ahora' },
+  { es: 'Ahora escribo una carta.', fr: 'Maintenant, j’écris une lettre.', use: 'maintenant', when: 'Ahora' },
 ];
+const WHEN_SHOWS: Readonly<Record<Use, string>> = {
+  precis: 'un moment précis',
+  habitude: 'une répétition dans le passé',
+  description: 'une description',
+  maintenant: 'que cela se passe aujourd’hui',
+};
 const ofUse = (use: Use) => PHRASES.filter((p) => p.use === use);
 
 const USE_LABEL: Readonly<Record<Use, string>> = {
@@ -378,7 +416,7 @@ function emploiReconnaitre(rng: Rng): QuestionDraft {
     hint: 'Cherche le mot qui dit quand : un moment précis, une répétition ou aujourd’hui ?',
     steps: [
       `Lis la phrase : « ${ph.es} » (${ph.fr})`,
-      'Repère le mot qui dit quand cela arrive.',
+      `Repère « ${ph.when} » : cela montre ${WHEN_SHOWS[ph.use]}.`,
       `Choisis : **${USE_LABEL[ph.use]}**`,
     ],
   };
@@ -400,7 +438,7 @@ function emploiDistinguer(rng: Rng): QuestionDraft {
     steps: [
       'Lis les quatre phrases et cherche les mots qui disent quand.',
       'Écarte la répétition, la description et la phrase avec « Ahora ».',
-      `Choisis : **${right.es}** (${right.fr})`,
+      `Garde « ${right.when} » : c’est un moment précis. Choisis : **${right.es}** (${right.fr})`,
     ],
   };
 }
@@ -456,7 +494,7 @@ function tenseWrongs(t: Task, tense: Tense): readonly Wrong[] {
 const emploiSteps = (t: Task, tense: Tense, moment: string): string[] => [
   `Repère les mots qui disent quand : « ${moment.replace(/,$/, '')} ».`,
   `Choisis le temps : ${TENSE_REASON[tense]}.`,
-  `Conjugue « ${t.verb} » à la personne qui va avec « ${t.subject} ».`,
+  `Conjugue « ${t.verb} » comme avec « ${PRONOUN[t.person]} » : le sujet est « ${t.subject} ».`,
   `Écris : **${formFor(t, tense)}**`,
 ];
 
@@ -506,8 +544,8 @@ const STORIES: readonly Story[] = [
   {
     who: 'Clara',
     intro: 'Soy Clara. Te hablo de mi colegio.',
-    habit: { subject: 'yo', verb: 'ir', person: 'yo', after: 'en bici' },
-    event: { subject: 'yo', verb: 'ir', person: 'yo', after: 'en autobús' },
+    habit: { subject: 'yo', verb: 'ir', person: 'yo', after: 'al colegio en bici' },
+    event: { subject: 'yo', verb: 'ir', person: 'yo', after: 'al colegio en autobús' },
   },
   {
     who: 'Javier',
@@ -523,7 +561,7 @@ const STORIES: readonly Story[] = [
   },
   {
     who: 'Antonio',
-    intro: 'Soy Antonio. Te hablo de mis domingos.',
+    intro: 'Soy Antonio. Te hablo de mi música.',
     habit: { subject: 'yo', verb: 'escuchar', person: 'yo', after: 'la radio' },
     event: { subject: 'yo', verb: 'cantar', person: 'yo', after: 'en un concierto' },
   },
@@ -539,7 +577,7 @@ function emploiRecit(rng: Rng): QuestionDraft {
   const habitRight = formFor(habit, 'habitude');
   const eventRight = formFor(event, 'precis');
   return {
-    prompt: `Lis le message, puis raconte-le en parlant ${de(s.who)} : « ${habitMoment} … (${habit.verb}) ${habit.after}. ${eventMoment} … (${event.verb}) ${event.after}. »`,
+    prompt: `Lis le message, puis raconte-le en parlant ${de(s.who)}. Complète au passé simple ou à l’imparfait, accents compris.`,
     figure: {
       kind: 'document',
       title: `Le message ${de(s.who)}`,
@@ -560,7 +598,7 @@ function emploiRecit(rng: Rng): QuestionDraft {
     },
     hint: 'Pour chaque trou, regarde les mots de temps, puis demande-toi de qui tu parles.',
     steps: [
-      `Remplace « yo » par la 3e personne, car tu parles ${de(s.who)}.`,
+      `Remplace « yo » par « él / ella », car tu parles ${de(s.who)}.`,
       `Regarde « todos los días » : c’est une habitude, mets « ${habit.verb} » à l’imparfait.`,
       `Regarde « ${eventMoment.replace('Pero ', '')} » : c’est un moment précis, mets « ${event.verb} » au passé simple.`,
       `Écris : **${habitRight} ; ${eventRight}**`,
@@ -636,12 +674,12 @@ const irreguliersSkill = conjugationSkill({
   memo: [
     'Trois **verbes irréguliers** changent de **radical** : tener (tuv-), estar (estuv-), hacer (hic-, hiz- devant « o »).',
     'Leurs terminaisons, sans accent : -e, -iste, -o, -imos, -isteis, -ieron.',
-    'Ir et ser ont exactement les mêmes formes : c’est la phrase qui dit lequel on emploie.',
+    'Ir et ser ont les mêmes formes : fui, fuiste, fue, fuimos, fuisteis, fueron.',
   ],
   detail: 'Le passé simple de verbes irréguliers courants : tener, ir, ser, estar, hacer.',
   sens: {
     type: 'savais-tu',
-    text: '« J’ai eu » se dit « tuve » : au passé simple, « tener » change de radical.',
+    text: '« J’ai eu » peut se dire « tuve » : au passé simple, « tener » change de radical.',
     source: psSource('tener'),
     citation: 'yo | tuve',
   },
@@ -672,7 +710,7 @@ const emploiSkill: Skill = {
   sens: [
     {
       type: 'usage',
-      text: 'Pour raconter « je suis allé chez lui », l’espagnol écrit « fui a su casa ».',
+      text: 'Pour raconter « je suis allé chez lui », tu peux dire « fui a su casa ».',
       source: 'cervantes-pcic-indefinido',
       citation: 'Fui a su casa',
     },
