@@ -29,6 +29,13 @@ const vpViginum = cite('vie-publique-viginum-2022', 'le site Vie publique');
 const vpPlateformes = cite('vie-publique-desinformation-2026', 'le site Vie publique');
 const vpStrategie = cite('vie-publique-strategie-manipulation-2026', 'le site Vie publique');
 
+/** Explication guidée d’une question (docs/contenus/README.md §3) ; la seconde sert au texte à trous. */
+const avec = <T extends Citation>(c: T, etapes: Citation['etapes'], trou?: Fait['trou']): T => ({
+  ...c,
+  etapes,
+  ...(trou ? { trou } : {}),
+});
+
 type Wrong = readonly [label: string, why: string];
 const wrongs = (list: readonly Wrong[]) => list.map(([label, why]) => ({ label, why }));
 
@@ -190,138 +197,225 @@ const RECOUPEMENT = cite(
 
 const enLigne: Notion = {
   id: 'em4-expression-en-ligne',
+  version: 2,
+  guide: true,
   title: 'La liberté d’expression, en ligne et hors ligne',
   hint: 'Repense au mémo : ce que protège cette liberté, où elle s’exerce, les textes qui la fondent et ce qu’elle permet.',
   programme: PROGRAMME,
   credit: CREDIT,
   memo: [
-    'La **liberté d’expression** est le droit d’exprimer ses **opinions**, à l’écrit, à l’oral ou en images. Elle est fondée sur l’article 11 de la **DDHC** et aussi garantie par des textes européens.',
-    'Elle s’exerce **hors ligne** et **en ligne** : sur internet, elle est protégée et la loi s’applique, même sous **pseudonyme**. Un **réseau social** n’est pas un espace de **non-droit**.',
-    'Ses atouts : elle permet d’autres libertés (presse, manifestation, grève) et aide à protéger tous les droits. Exemple : publier une critique d’une décision publique est une façon d’exercer cette liberté.',
+    'La **liberté d’expression** permet de donner ses **opinions** ; l’article 11 de la **DDHC** la fonde.',
+    'Elle vaut **hors ligne** et **en ligne**, même sous **pseudonyme** : internet n’est pas sans règles.',
+    'Exemple : critiquer sur un blog une décision de la mairie, c’est exercer cette liberté.',
+  ],
+  sens: [
+    {
+      type: 'usage',
+      text: 'Quand tu publies un avis sur internet, c’est aussi la liberté d’expression que tu exerces.',
+      source: 'vie-publique-expression',
+      citation: INTERNET.quote,
+    },
   ],
   faits: [
-    fait(
-      FORMES,
-      ['Que permet la liberté d’expression ?', 'exprimer ses opinions'],
-      [
-        ['imposer ses opinions aux autres', 'S’exprimer n’est pas forcer les autres à penser comme soi.'],
-        ['publier la vie privée d’autrui', 'La liberté de l’un ne doit pas nuire aux autres.'],
-        ['faire taire ceux qui ne sont pas d’accord', 'Les autres ont la même liberté de s’exprimer.'],
-      ],
-      ['La liberté d’expression est le droit d’exprimer ses ', '.', ['opinions', 'opinion']],
-      'Les opinions peuvent s’exprimer à l’écrit, à l’oral ou par l’image.',
-    ),
-    fait(
-      INTERNET,
-      ['Où la liberté d’expression s’exerce-t-elle ?', 'hors ligne comme sur internet'],
-      [
-        ['seulement dans les journaux sur papier', 'Elle concerne aussi la parole, l’audiovisuel et internet.'],
-        ['seulement sur internet', 'Elle existait avant internet et vaut aussi hors ligne.'],
-        ['seulement dans les assemblées d’élus', 'C’est une liberté de tout individu, pas des seuls élus.'],
-      ],
-      ['La liberté d’expression vaut aussi sur le réseau ', '.', ['internet', 'Internet']],
-      'La liberté d’expression sur internet fait partie de la liberté d’expression.',
-    ),
-    fait(
-      ART11,
-      [
-        'Quelle libre communication la DDHC présente-t-elle comme un des droits les plus précieux ?',
-        'celle des pensées et des opinions',
-      ],
-      [
-        ['celle des marchandises', 'L’article 11 parle des idées, pas du commerce.'],
-        ['celle des secrets de la défense', 'Ces documents sont au contraire protégés.'],
-        ['celle des données personnelles d’autrui', 'La vie privée d’autrui est protégée.'],
-      ],
-      ['La libre communication des pensées et des ', ' est un des droits les plus précieux de l’homme.', ['opinions']],
-      'C’est l’article 11 de la DDHC de 1789, fondement de la liberté d’expression.',
-    ),
-    fait(
-      HORS_LIGNE,
-      ['Un propos interdit par la loi dans la rue l’est-il aussi sur internet ?', 'oui, il est également illégal'],
-      [
-        ['non, internet n’a pas de loi', 'Internet n’est pas un espace de non-droit.'],
-        ['seulement si son auteur donne son vrai nom', 'Un pseudonyme ne supprime pas la loi.'],
-        ['seulement si des milliers de personnes le lisent', 'L’illégalité ne dépend pas d’un nombre de lecteurs.'],
-      ],
-      ['Ce qui est illégal hors ligne est illégal en ', '.', ['ligne']],
-      'Le droit européen des services numériques part de ce principe.',
-    ),
-    fait(
-      CONDITIONNE,
-      [
-        'Quelle liberté permet et conditionne la liberté de la presse et la liberté de manifestation ?',
-        'la liberté d’expression',
-      ],
-      [
-        ['la liberté de circulation', 'Elle concerne les déplacements.'],
-        ['le droit de propriété', 'Il protège les biens, pas la parole.'],
-        ['le secret de la défense nationale', 'C’est un motif de limite, pas une liberté.'],
-      ],
-      [
-        'La liberté d’',
-        ' permet et conditionne l’exercice d’autres libertés, comme la liberté de la presse.',
-        ['expression'],
-      ],
-      'Sans pouvoir s’exprimer, on ne peut ni informer, ni manifester.',
-    ),
-    expert(
+    avec(
       fait(
-        CEDH,
+        FORMES,
+        ['Que permet la liberté d’expression ?', 'exprimer ses opinions'],
         [
-          'D’après la Convention européenne des droits de l’homme, que comprend aussi la liberté d’expression ?',
-          'recevoir et communiquer des informations ou des idées',
+          ['imposer ses opinions aux autres', 'S’exprimer n’est pas forcer les autres à penser comme soi.'],
+          ['publier la vie privée d’autrui', 'La liberté de l’un ne doit pas nuire aux autres.'],
+          ['faire taire ceux qui ne sont pas d’accord', 'Les autres ont la même liberté de s’exprimer.'],
         ],
         [
+          'La liberté d’expression est le droit d’exprimer ses ',
+          '.',
+          ['opinions', 'opinion', 'idées', 'idée', 'avis', 'pensées', 'pensée'],
+        ],
+        'Les opinions peuvent s’exprimer à l’écrit, à l’oral ou par l’image.',
+      ),
+      [
+        'Demande-toi ce que chacun peut faire de ce qu’il pense.',
+        'Imagine un débat en classe. Retiens que chacun donne son avis sans l’imposer.',
+      ],
+    ),
+    avec(
+      fait(
+        INTERNET,
+        ['Où la liberté d’expression s’exerce-t-elle ?', 'hors ligne comme sur internet'],
+        [
+          ['seulement dans les journaux sur papier', 'Elle concerne aussi la parole, l’audiovisuel et internet.'],
+          ['seulement sur internet', 'Elle existait avant internet et vaut aussi hors ligne.'],
+          ['seulement dans les assemblées d’élus', 'C’est une liberté de tout individu, pas des seuls élus.'],
+        ],
+        [
+          'La liberté d’expression vaut dans la rue, et aussi sur ',
+          '.',
+          ['internet', 'l’internet', 'le web', 'web', 'la toile', 'les réseaux sociaux', 'le réseau internet'],
+        ],
+        'La liberté d’expression sur internet fait partie de la liberté d’expression.',
+      ),
+      [
+        'Pense à tous les lieux où tu peux donner ton avis.',
+        'Compare une affiche dans la rue et un message sur un site.',
+      ],
+    ),
+    avec(
+      fait(
+        ART11,
+        [
+          'Quelle libre communication la DDHC présente-t-elle comme un des droits les plus précieux ?',
+          'celle des pensées et des opinions',
+        ],
+        [
+          ['celle des marchandises', 'L’article 11 parle des idées, pas du commerce.'],
+          ['celle des secrets de la défense', 'Ces documents sont au contraire protégés.'],
+          ['celle des données personnelles d’autrui', 'La vie privée d’autrui est protégée.'],
+        ],
+        [
+          'D’après l’article 11 de la DDHC, la libre communication des pensées et des ',
+          ' est très précieuse.',
+          ['opinions', 'opinion'],
+        ],
+        'C’est l’article 11 de la DDHC de 1789, fondement de la liberté d’expression.',
+      ),
+      [
+        'Souviens-toi de l’article 11 de la DDHC.',
+        'Cherche ce qui circule quand on parle ou écrit : des idées, pas des objets.',
+      ],
+      ['Relis l’article 11 : il associe les pensées à un autre mot.', 'Cherche le mot qui désigne un avis.'],
+    ),
+    avec(
+      fait(
+        HORS_LIGNE,
+        ['Un propos interdit par la loi dans la rue l’est-il aussi sur internet ?', 'oui, il est également illégal'],
+        [
+          ['non, internet n’a pas de loi', 'Internet n’est pas un espace de non-droit.'],
+          ['seulement si son auteur donne son vrai nom', 'Un pseudonyme ne supprime pas la loi.'],
+          ['seulement si des milliers de personnes le lisent', 'L’illégalité ne dépend pas d’un nombre de lecteurs.'],
+        ],
+        ['Ce qui est illégal hors ligne est illégal en ', '.', ['ligne']],
+        'Le droit européen des services numériques part de ce principe.',
+      ),
+      [
+        'Compare la rue et internet : demande-toi si la loi change.',
+        'Imagine une menace criée puis écrite en ligne. Retiens que la même loi s’applique.',
+      ],
+    ),
+    avec(
+      fait(
+        CONDITIONNE,
+        [
+          'Quelle liberté permet et conditionne la liberté de la presse et la liberté de manifestation ?',
+          'la liberté d’expression',
+        ],
+        [
+          ['la liberté de circulation', 'Elle concerne les déplacements.'],
+          ['le droit de propriété', 'Il protège les biens, pas la parole.'],
+          ['le secret de la défense nationale', 'C’est un motif de limite, pas une liberté.'],
+        ],
+        [
+          'La liberté d’',
+          ' permet et conditionne l’exercice d’autres libertés, comme la liberté de la presse.',
+          ['expression'],
+        ],
+        'Sans pouvoir s’exprimer, on ne peut ni informer, ni manifester.',
+      ),
+      [
+        'Cherche la liberté dont on a besoin pour informer ou manifester.',
+        'Imagine une marche sans pancarte ni parole : repère ce qui manque.',
+      ],
+    ),
+    expert(
+      avec(
+        fait(
+          CEDH,
           [
-            'contrôler ce que les autres ont le droit de lire',
-            'La Convention protège la circulation des idées, elle ne donne pas ce contrôle.',
+            'D’après la Convention européenne des droits de l’homme, que comprend aussi la liberté d’expression ?',
+            'recevoir et communiquer des informations ou des idées',
           ],
-          ['ne publier qu’avec l’accord du gouvernement', 'Le texte écarte l’ingérence des autorités publiques.'],
-          ['s’exprimer seulement à l’intérieur de son pays', 'Le texte dit « sans considération de frontière ».'],
+          [
+            [
+              'contrôler ce que les autres ont le droit de lire',
+              'La Convention protège la circulation des idées, elle ne donne pas ce contrôle.',
+            ],
+            ['ne publier qu’avec l’accord du gouvernement', 'Le texte écarte l’ingérence des autorités publiques.'],
+            ['s’exprimer seulement à l’intérieur de son pays', 'Le texte dit « sans considération de frontière ».'],
+          ],
+          [
+            'La liberté d’expression comprend la liberté de recevoir ou de communiquer des idées ou des ',
+            '.',
+            ['informations', 'information', 'nouvelles', 'opinions'],
+          ],
+          'L’article 10 de la Convention protège celui qui parle et celui qui s’informe.',
+        ),
+        [
+          'Pense aux deux côtés : celui qui parle et celui qui s’informe.',
+          'Imagine que tu lises un journal étranger. Retiens que la Convention protège aussi cela.',
         ],
         [
-          'La liberté d’expression comprend la liberté de recevoir ou de communiquer des ',
-          ' ou des idées.',
-          ['informations', 'information'],
+          'Demande-toi ce qu’un journal fait circuler avec les idées.',
+          'Pense aux nouvelles que tu reçois chaque jour.',
         ],
-        'L’article 10 de la Convention protège celui qui parle et celui qui s’informe.',
       ),
     ),
     expert(
-      fait(
-        GARANTIE,
+      avec(
+        fait(
+          GARANTIE,
+          [
+            'Pourquoi le Conseil constitutionnel juge-t-il la liberté d’expression particulièrement précieuse ?',
+            'elle est une garantie essentielle du respect des autres droits et libertés',
+          ],
+          [
+            ['elle remplace toutes les autres libertés', 'Elle les protège, elle ne les remplace pas.'],
+            ['elle n’a aucune limite', 'L’article 11 de la DDHC prévoit lui-même l’abus.'],
+            ['elle est réservée aux journalistes', 'C’est un droit de tout individu.'],
+          ],
+          [
+            'La liberté d’expression est une des ',
+            ' essentielles du respect des autres droits et libertés.',
+            ['garanties', 'garantie', 'conditions', 'condition', 'protections', 'protection'],
+          ],
+          'Pouvoir dénoncer une atteinte aide à faire respecter tous les droits.',
+        ),
         [
-          'Pourquoi le Conseil constitutionnel juge-t-il la liberté d’expression particulièrement précieuse ?',
-          'elle est une garantie essentielle du respect des autres droits et libertés',
+          'Demande-toi à quoi sert de pouvoir dénoncer une injustice.',
+          'Imagine que personne ne puisse se plaindre. Cherche ce qui arrive aux autres droits.',
         ],
         [
-          ['elle remplace toutes les autres libertés', 'Elle les protège, elle ne les remplace pas.'],
-          ['elle n’a aucune limite', 'L’article 11 de la DDHC prévoit lui-même l’abus.'],
-          ['elle est réservée aux journalistes', 'C’est un droit de tout individu.'],
+          'Demande-toi ce que cette liberté assure aux autres droits.',
+          'Cherche un mot qui veut dire « protection sûre ».',
         ],
-        [
-          'La liberté d’expression est une des ',
-          ' essentielles du respect des autres droits et libertés.',
-          ['garanties', 'garantie'],
-        ],
-        'Pouvoir dénoncer une atteinte aide à faire respecter tous les droits.',
       ),
     ),
     expert(
-      fait(
-        INTERNET_LOI,
+      avec(
+        fait(
+          INTERNET_LOI,
+          [
+            'D’après le Conseil d’État, qu’est-ce qui s’applique aux acteurs d’internet ?',
+            'l’ensemble de la législation existante',
+          ],
+          [
+            ['aucune loi, tant qu’une loi spéciale n’est pas votée', 'Les lois existantes s’appliquent déjà.'],
+            ['les seules règles choisies par chaque site', 'Un règlement de site ne remplace pas la loi.'],
+            ['les lois sur la presse écrite sur papier uniquement', 'C’est toute la législation existante.'],
+          ],
+          [
+            'L’ensemble de la ',
+            ' existante s’applique aux acteurs d’internet.',
+            ['législation', 'legislation', 'loi', 'réglementation'],
+          ],
+          'En 1998, une étude du Conseil d’État écarte ainsi l’idée d’un internet sans règles.',
+        ),
         [
-          'D’après le Conseil d’État, qu’est-ce qui s’applique aux acteurs d’internet ?',
-          'l’ensemble de la législation existante',
+          'Demande-toi si internet attend des lois spéciales pour avoir des règles.',
+          'Retiens l’avis du Conseil d’État en 1998 : les textes déjà votés comptent.',
         ],
         [
-          ['aucune loi, tant qu’une loi spéciale n’est pas votée', 'Les lois existantes s’appliquent déjà.'],
-          ['les seules règles choisies par chaque site', 'Un règlement de site ne remplace pas la loi.'],
-          ['les lois sur la presse écrite sur papier uniquement', 'C’est toute la législation existante.'],
+          'Cherche le mot qui désigne l’ensemble des textes de loi.',
+          'Pense à toutes les règles votées, prises ensemble.',
         ],
-        ['L’ensemble de la ', ' existante s’applique aux acteurs d’internet.', ['législation', 'legislation']],
-        'En 1998, une étude du Conseil d’État écarte ainsi l’idée d’un internet sans règles.',
       ),
     ),
   ],
@@ -338,35 +432,47 @@ const enLigne: Notion = {
     ['Non-droit', 'Situation sans loi'],
   ],
   libres: [
-    libre(
-      ART11,
-      'en chiffres, quel article de la DDHC protège la libre communication des pensées et des opinions ?',
-      ['11', 'article 11', 'l’article 11'],
+    avec(
+      libre(
+        ART11,
+        'en chiffres, quel article de la DDHC protège la libre communication des pensées et des opinions ?',
+        ['11', 'article 11', 'l’article 11'],
+        [
+          ['4', 'L’article 4 définit la liberté : ne pas nuire à autrui.'],
+          ['1', 'L’article 1 affirme la liberté et l’égalité en droits.'],
+        ],
+        'L’article 11 est le fondement de la liberté d’expression dans la DDHC.',
+      ),
       [
-        ['4', 'L’article 4 définit la liberté : ne pas nuire à autrui.'],
-        ['1', 'L’article 1 affirme la liberté et l’égalité en droits.'],
+        'Souviens-toi du texte de 1789 qui protège la parole et l’écrit.',
+        'Écarte l’article 4, qui parle du tort fait à autrui.',
       ],
-      'L’article 11 est le fondement de la liberté d’expression dans la DDHC.',
     ),
-    libre(
-      EN_LIGNE,
-      'quelle liberté permet d’exprimer ses opinions et croyances, y compris en ligne ? La liberté d’…',
-      ['expression', 'd’expression', 'liberté d’expression', 'la liberté d’expression'],
-      [
-        ['association', 'La liberté d’association permet de s’unir à d’autres.'],
-        ['opinion', 'La liberté d’opinion permet de penser ; l’exprimer relève d’une autre liberté.'],
-      ],
-      'Le programme précise que cette liberté vaut aussi en ligne.',
+    avec(
+      libre(
+        EN_LIGNE,
+        'tu publies ton avis sur un film sur un site. Quelle liberté exerces-tu ? La liberté d’…',
+        ['expression', 'd’expression', 'liberté d’expression', 'la liberté d’expression'],
+        [
+          ['association', 'La liberté d’association permet de s’unir à d’autres.'],
+          ['opinion', 'La liberté d’opinion permet de penser ; l’exprimer relève d’une autre liberté.'],
+        ],
+        'Le programme précise que cette liberté vaut aussi en ligne.',
+      ),
+      ['Repère l’action décrite : publier un avis.', 'Cherche le nom de la liberté de dire ce que l’on pense.'],
     ),
-    libre(
-      INTERNET_LOI,
-      'comment nomme-t-on une situation sans loi ? Internet n’est pas un espace de …',
-      ['non-droit', 'non droit', 'le non-droit'],
-      [
-        ['liberté', 'Internet permet de s’exprimer : on cherche le mot qui désigne l’absence de loi.'],
-        ['droit', 'Au contraire : le droit s’applique sur internet.'],
-      ],
-      'La législation existante s’applique en ligne : internet n’est pas un espace de non-droit.',
+    avec(
+      libre(
+        INTERNET_LOI,
+        'comment nomme-t-on une situation sans loi ? Internet n’est pas un espace de …',
+        ['non-droit', 'non droit', 'le non-droit'],
+        [
+          ['liberté', 'Internet permet de s’exprimer : on cherche le mot qui désigne l’absence de loi.'],
+          ['droit', 'Au contraire : le droit s’applique sur internet.'],
+        ],
+        'La législation existante s’applique en ligne : internet n’est pas un espace de non-droit.',
+      ),
+      ['Cherche le mot qui signifie « sans aucune loi ».', 'Imagine un lieu où aucune règle ne protégerait personne.'],
     ),
   ],
   docs: [
@@ -379,27 +485,36 @@ const enLigne: Notion = {
         'Le samedi, plusieurs d’entre eux manifestent devant la mairie.',
       ],
       qs: [
-        lecture(
-          FORMES,
-          'En publiant son désaccord sur son blog, quelle liberté Inès exerce-t-elle ?',
-          'la liberté d’expression, en ligne',
-          [
-            ['la liberté de circulation, en ligne', 'La liberté de circulation concerne les déplacements.'],
-            ['aucune, un blog ne compte pas', 'La liberté d’expression vaut aussi sur internet.'],
-            ['le droit de grève', 'Elle n’interrompt pas un travail : elle publie son avis.'],
-          ],
-          'Donner son opinion sur un blog, c’est s’exprimer en ligne.',
+        avec(
+          lecture(
+            FORMES,
+            'En publiant son désaccord sur son blog, quelle liberté Inès exerce-t-elle ?',
+            'la liberté d’expression, en ligne',
+            [
+              ['la liberté de circulation, en ligne', 'La liberté de circulation concerne les déplacements.'],
+              ['aucune, un blog ne compte pas', 'La liberté d’expression vaut aussi sur internet.'],
+              ['le droit de grève', 'Elle n’interrompt pas un travail : elle publie son avis.'],
+            ],
+            'Donner son opinion sur un blog, c’est s’exprimer en ligne.',
+          ),
+          ['Repère ce qu’Inès fait avec son opinion.', 'Demande-toi si la liberté change quand on écrit sur internet.'],
         ),
-        lecture(
-          CONDITIONNE,
-          'Quel lien le rassemblement du samedi a-t-il avec la liberté d’expression ?',
-          'il exprime à plusieurs une opinion, ce que cette liberté rend possible',
+        avec(
+          lecture(
+            CONDITIONNE,
+            'Quel lien le rassemblement du samedi a-t-il avec la liberté d’expression ?',
+            'il exprime à plusieurs une opinion, ce que cette liberté rend possible',
+            [
+              ['aucun : manifester interdit de parler', 'Manifester est justement une façon de s’exprimer.'],
+              ['il remplace le blog, qui devient interdit', 'Les deux façons de s’exprimer coexistent.'],
+              ['il n’est permis qu’aux journalistes', 'La liberté de manifestation n’est pas réservée à un métier.'],
+            ],
+            'La liberté d’expression permet et conditionne la liberté de manifestation.',
+          ),
           [
-            ['aucun : manifester interdit de parler', 'Manifester est justement une façon de s’exprimer.'],
-            ['il remplace le blog, qui devient interdit', 'Les deux façons de s’exprimer coexistent.'],
-            ['il n’est permis qu’aux journalistes', 'La liberté de manifestation n’est pas réservée à un métier.'],
+            'Observe ce que font les habitants devant la mairie.',
+            'Cherche le lien : ils montrent leur avis à plusieurs.',
           ],
-          'La liberté d’expression permet et conditionne la liberté de manifestation.',
         ),
       ],
     },
@@ -412,27 +527,36 @@ const enLigne: Notion = {
         'Un camarade pense que le pseudonyme le met hors d’atteinte de la loi.',
       ],
       qs: [
-        lecture(
-          HORS_LIGNE,
-          'Le camarade a-t-il raison à propos des menaces ?',
-          'non : ce qui est illégal hors ligne l’est aussi en ligne',
+        avec(
+          lecture(
+            HORS_LIGNE,
+            'Le camarade a-t-il raison à propos des menaces ?',
+            'non : ce qui est illégal hors ligne l’est aussi en ligne',
+            [
+              ['oui : un pseudonyme supprime la loi', 'Un faux nom ne supprime pas la loi.'],
+              ['oui : un forum est un espace de non-droit', 'Internet n’est pas un espace de non-droit.'],
+              ['oui : il avait d’abord donné un avis permis', 'Un premier message permis n’autorise pas les suivants.'],
+            ],
+            'La loi s’applique en ligne comme hors ligne.',
+          ),
           [
-            ['oui : un pseudonyme supprime la loi', 'Un faux nom ne supprime pas la loi.'],
-            ['oui : un forum est un espace de non-droit', 'Internet n’est pas un espace de non-droit.'],
-            ['oui : il avait d’abord donné un avis permis', 'Un premier message permis n’autorise pas les suivants.'],
+            'Repère le message qui menace une personne.',
+            'Compare avec la rue. Demande-toi si un faux nom change la loi.',
           ],
-          'La loi s’applique en ligne comme hors ligne.',
         ),
-        lecture(
-          FORMES,
-          'Quel message relève clairement de l’expression d’une opinion ?',
-          'la critique du nouvel horaire de la piscine',
-          [
-            ['les menaces contre le directeur', 'Menacer quelqu’un n’est pas donner un avis sur une question.'],
-            ['les menaces, parce qu’elles sont signées d’un pseudonyme', 'La signature ne change pas le contenu.'],
-            ['aucun, car critiquer est interdit', 'Critiquer une décision fait partie du débat.'],
-          ],
-          'Critiquer un horaire, c’est exprimer une opinion.',
+        avec(
+          lecture(
+            FORMES,
+            'Quel message relève clairement de l’expression d’une opinion ?',
+            'la critique du nouvel horaire de la piscine',
+            [
+              ['les menaces contre le directeur', 'Menacer quelqu’un n’est pas donner un avis sur une question.'],
+              ['les menaces, parce qu’elles sont signées d’un pseudonyme', 'La signature ne change pas le contenu.'],
+              ['aucun, car critiquer est interdit', 'Critiquer une décision fait partie du débat.'],
+            ],
+            'Critiquer un horaire, c’est exprimer une opinion.',
+          ),
+          ['Compare les deux messages de « Lynx42 ».', 'Cherche celui qui donne un avis sans menacer personne.'],
         ),
       ],
     },
@@ -443,154 +567,242 @@ const enLigne: Notion = {
 
 const limites: Notion = {
   id: 'em4-limites-expression',
+  version: 2,
+  guide: true,
   title: 'Les limites fixées par la loi',
   hint: 'Repense au mémo : qui fixe les bornes, ce qui distingue la diffamation de l’injure et ce que la loi punit.',
   programme: PROGRAMME,
   credit: CREDIT,
   memo: [
-    'La liberté d’expression a des limites : on doit répondre de ses **abus**, dans les cas fixés par la **loi**. Elle ne permet pas de nuire à **autrui**.',
-    'La loi de 1881 distingue la **diffamation** (affirmer un fait qui porte atteinte à l’honneur d’une personne) de l’**injure** (une insulte ou du mépris sans aucun fait). Elle punit aussi la **provocation à la haine** ou à la violence en raison, par exemple, de l’origine ou de la religion, et elle vise les publications en ligne.',
-    'Exemple : écrire « ce commerçant a volé sa caisse » affirme un fait ; le traiter d’un nom méprisant est une injure. Les opinions ne doivent pas troubler l’**ordre public** établi par la loi. D’autres limites protègent la **vie privée** et le secret de la défense nationale ; les agents publics ont un **devoir de réserve**.',
+    'La **loi** punit les **abus** : on ne doit pas nuire à **autrui** ni troubler l’**ordre public**.',
+    'Elle vise la **diffamation** (un fait), l’**injure** (une insulte) et la **provocation à la haine**.',
+    'Exemple : « ce voisin a volé » affirme un fait, alors qu’un surnom méprisant n’en affirme aucun.',
+  ],
+  sens: [
+    {
+      type: 'histoire',
+      text: 'En 1789, la Déclaration prévoit déjà qu’on réponde de l’abus de la liberté de parler.',
+      source: 'ddhc-1789',
+      citation: ART11_ABUS.quote,
+    },
   ],
   faits: [
-    fait(
-      ART4_BORNES,
-      ['Qui peut fixer les bornes de la liberté, d’après la DDHC ?', 'la loi'],
+    avec(
+      fait(
+        ART4_BORNES,
+        ['Qui peut fixer les bornes de la liberté, d’après la DDHC ?', 'la loi'],
+        [
+          ['la personne la plus influente', 'La popularité ne donne pas le droit de limiter la liberté.'],
+          ['chaque personne, pour les autres', 'Personne ne fixe seul les limites de la liberté d’autrui.'],
+          ['les entreprises privées seules', 'La DDHC réserve la fixation des bornes à la loi.'],
+        ],
+        ['Les bornes de la liberté ne peuvent être déterminées que par la ', '.', ['loi']],
+        'Les limites sont connues de tous et votées : elles ne dépendent pas d’une volonté particulière.',
+      ),
       [
-        ['la personne la plus influente', 'La popularité ne donne pas le droit de limiter la liberté.'],
-        ['chaque personne, pour les autres', 'Personne ne fixe seul les limites de la liberté d’autrui.'],
-        ['les entreprises privées seules', 'La DDHC réserve la fixation des bornes à la loi.'],
+        'Demande-toi qui peut poser la même limite pour tout le monde.',
+        'Écarte une personne seule ou une entreprise. Cherche la règle commune à tous.',
       ],
-      ['Les bornes de la liberté ne peuvent être déterminées que par la ', '.', ['loi']],
-      'Les limites sont connues de tous et votées : elles ne dépendent pas d’une volonté particulière.',
     ),
-    fait(
-      ART11_ABUS,
-      ['De quoi chaque citoyen doit-il répondre, quand il parle ou écrit librement ?', 'de l’abus de cette liberté'],
+    avec(
+      fait(
+        ART11_ABUS,
+        ['De quoi chaque citoyen doit-il répondre, quand il parle ou écrit librement ?', 'de l’abus de cette liberté'],
+        [
+          ['de chacune de ses opinions, même permise', 'Seul l’abus engage sa responsabilité.'],
+          ['de rien : la liberté est totale', 'L’article 11 prévoit qu’on réponde de l’abus.'],
+          ['des paroles de tous les autres citoyens', 'Chacun répond de ce qu’il exprime.'],
+        ],
+        ['Tout citoyen peut parler librement, sauf à répondre de l’', ' de cette liberté.', ['abus', 'excès']],
+        'La liberté est le principe ; l’abus, dans les cas fixés par la loi, est sanctionné.',
+      ),
       [
-        ['de chacune de ses opinions, même permise', 'Seul l’abus engage sa responsabilité.'],
-        ['de rien : la liberté est totale', 'L’article 11 prévoit qu’on réponde de l’abus.'],
-        ['des paroles de tous les autres citoyens', 'Chacun répond de ce qu’il exprime.'],
+        'Cherche ce qui dépasse l’usage permis d’une liberté.',
+        'Imagine quelqu’un qui insulte. Retiens qu’il doit alors rendre des comptes.',
       ],
-      ['Tout citoyen peut parler librement, sauf à répondre de l’', ' de cette liberté.', ['abus']],
-      'La liberté est le principe ; l’abus, dans les cas fixés par la loi, est sanctionné.',
     ),
-    fait(
-      DIFFAMATION,
+    avec(
+      fait(
+        DIFFAMATION,
+        [
+          'Comment appelle-t-on l’affirmation d’un fait qui porte atteinte à l’honneur d’une personne ?',
+          'une diffamation',
+        ],
+        [
+          ['une injure', 'L’injure ne contient l’affirmation d’aucun fait.'],
+          ['une opinion protégée sans limite', 'La loi encadre ce type d’affirmation.'],
+          ['un secret des sources', 'Le secret des sources protège les journalistes.'],
+        ],
+        ['Imputer à quelqu’un un fait qui porte atteinte à son honneur est une ', '.', ['diffamation']],
+        'La diffamation repose sur un fait précis attribué à quelqu’un.',
+      ),
       [
-        'Comment appelle-t-on l’affirmation d’un fait qui porte atteinte à l’honneur d’une personne ?',
-        'une diffamation',
+        'Repère l’indice : un fait précis est attribué à quelqu’un.',
+        'Imagine « il a triché au concours ». Distingue cette accusation d’une simple insulte.',
       ],
-      [
-        ['une injure', 'L’injure ne contient l’affirmation d’aucun fait.'],
-        ['une opinion protégée sans limite', 'La loi encadre ce type d’affirmation.'],
-        ['un secret des sources', 'Le secret des sources protège les journalistes.'],
-      ],
-      ['Imputer à quelqu’un un fait qui porte atteinte à son honneur est une ', '.', ['diffamation']],
-      'La diffamation repose sur un fait précis attribué à quelqu’un.',
     ),
-    fait(
-      INJURE,
-      ['Comment appelle-t-on une expression de mépris qui n’affirme aucun fait ?', 'une injure'],
+    avec(
+      fait(
+        INJURE,
+        ['Comment appelle-t-on une expression de mépris qui n’affirme aucun fait ?', 'une injure'],
+        [
+          ['une diffamation', 'La diffamation suppose l’affirmation d’un fait.'],
+          ['une information vérifiée', 'Une insulte n’informe sur aucun fait.'],
+          ['une critique argumentée', 'Une critique avance des arguments, pas du mépris.'],
+        ],
+        ['Dans la loi de 1881, une expression outrageante qui n’impute aucun fait est une ', '.', ['injure']],
+        'Pas de fait précis, mais un outrage ou du mépris : c’est l’injure.',
+      ),
       [
-        ['une diffamation', 'La diffamation suppose l’affirmation d’un fait.'],
-        ['une information vérifiée', 'Une insulte n’informe sur aucun fait.'],
-        ['une critique argumentée', 'Une critique avance des arguments, pas du mépris.'],
+        'Repère l’indice : du mépris, mais aucun fait raconté.',
+        'Imagine un surnom blessant. Cherche le nom que la loi lui donne.',
       ],
-      ['Une expression outrageante qui n’impute aucun fait est une ', '.', ['injure']],
-      'Pas de fait précis, mais un outrage ou du mépris : c’est l’injure.',
     ),
-    fait(
-      RESPECT,
-      ['Lequel de ces propos est puni par la loi ?', 'un propos qui incite à la haine raciale'],
-      [
-        ['un désaccord poli sur un film', 'Donner un avis est permis.'],
-        ['une critique argumentée d’un projet municipal', 'Débattre d’une décision est permis.'],
-        ['un avis sur le menu de la cantine', 'C’est une opinion qui ne vise personne.'],
-      ],
-      ['Les propos incitant à la ', ' raciale sont punis par la loi.', ['haine']],
-      'La liberté d’expression implique le respect d’autrui.',
+    avec(
+      fait(
+        RESPECT,
+        ['Lequel de ces propos est puni par la loi ?', 'un propos qui incite à la haine raciale'],
+        [
+          ['un désaccord poli sur un film', 'Donner un avis est permis.'],
+          ['une critique argumentée d’un projet municipal', 'Débattre d’une décision est permis.'],
+          ['un avis sur le menu de la cantine', 'C’est une opinion qui ne vise personne.'],
+        ],
+        ['Les propos incitant à la ', ' raciale sont punis par la loi.', ['haine']],
+        'La liberté d’expression implique le respect d’autrui.',
+      ),
+      ['Cherche le propos qui pousse à détester des personnes.', 'Écarte les avis sur un film, un projet ou un menu.'],
+      ['Cherche le sentiment violent que ces propos font naître.', 'Pense au contraire du respect et de l’amitié.'],
     ),
-    fait(
-      ART10,
+    avec(
+      fait(
+        ART10,
+        [
+          'À quelle condition nul ne doit-il être inquiété pour ses opinions, même religieuses ?',
+          'que leur manifestation ne trouble pas l’ordre public établi par la loi',
+        ],
+        [
+          ['qu’il ne les exprime jamais', 'L’article 10 envisage justement leur manifestation.'],
+          ['qu’elles soient celles de la majorité', 'La protection vaut aussi pour les opinions minoritaires.'],
+          ['qu’il les fasse approuver par le maire', 'Aucune approbation préalable n’est demandée.'],
+        ],
+        ['Les opinions sont libres si leur manifestation ne trouble pas l’ordre ', ' établi par la loi.', ['public']],
+        'L’article 10 de la DDHC protège les opinions et fixe une limite : l’ordre public établi par la loi.',
+      ),
       [
-        'À quelle condition nul ne doit-il être inquiété pour ses opinions, même religieuses ?',
-        'que leur manifestation ne trouble pas l’ordre public établi par la loi',
+        'Cherche ce que la manifestation d’une opinion ne doit pas troubler.',
+        'Relis l’article 10 de la DDHC. Retiens que la limite vient de la loi.',
       ],
-      [
-        ['qu’il ne les exprime jamais', 'L’article 10 envisage justement leur manifestation.'],
-        ['qu’elles soient celles de la majorité', 'La protection vaut aussi pour les opinions minoritaires.'],
-        ['qu’il les fasse approuver par le maire', 'Aucune approbation préalable n’est demandée.'],
-      ],
-      ['Les opinions sont libres si leur manifestation ne trouble pas l’ordre ', ' établi par la loi.', ['public']],
-      'L’article 10 de la DDHC protège les opinions et fixe une limite : l’ordre public établi par la loi.',
     ),
     expert(
-      fait(
-        MOTIFS,
+      avec(
+        fait(
+          MOTIFS,
+          [
+            'Au nom de quoi la liberté d’expression peut-elle être limitée pour éviter une atteinte excessive à la vie privée d’autrui ?',
+            'de la protection des droits de la personnalité',
+          ],
+          [
+            ['du secret des sources', 'Il protège les informateurs des journalistes.'],
+            ['de la popularité de l’auteur', 'La popularité n’est pas un motif juridique.'],
+            ['de la viralité des messages', 'La viralité est un mode de diffusion, pas un droit à protéger.'],
+          ],
+          [
+            'La protection des droits de la personnalité vise à éviter une atteinte excessive à la vie ',
+            ' d’autrui.',
+            ['privée', 'privee'],
+          ],
+          'Les droits de la personnalité protègent notamment l’honneur et la vie privée.',
+        ),
         [
-          'Au nom de quoi la liberté d’expression peut-elle être limitée pour éviter une atteinte excessive à la vie privée d’autrui ?',
-          'de la protection des droits de la personnalité',
+          'Demande-toi ce que l’on protège : l’honneur et la vie privée d’une personne.',
+          'Retiens que ces droits sont attachés à chaque personne.',
         ],
         [
-          ['du secret des sources', 'Il protège les informateurs des journalistes.'],
-          ['de la popularité de l’auteur', 'La popularité n’est pas un motif juridique.'],
-          ['de la viralité des messages', 'La viralité est un mode de diffusion, pas un droit à protéger.'],
+          'Cherche l’adjectif qui qualifie la vie que chacun garde pour soi.',
+          'Pense à ce qui se passe chez toi, loin du public.',
         ],
-        [
-          'La protection des droits de la personnalité vise à éviter une atteinte excessive à la vie ',
-          ' d’autrui.',
-          ['privée', 'privee'],
-        ],
-        'Les droits de la personnalité protègent notamment l’honneur et la vie privée.',
       ),
     ),
     expert(
-      fait(
-        HAINE,
+      avec(
+        fait(
+          HAINE,
+          [
+            'Quel acte la loi de 1881 punit-elle quand des personnes sont visées à raison de leur origine ?',
+            'la provocation à la discrimination, à la haine ou à la violence',
+          ],
+          [
+            ['le simple fait de parler d’un pays étranger', 'Parler d’un pays ne provoque pas à la haine.'],
+            ['l’étude de l’histoire des migrations', 'Étudier un sujet n’est pas inciter à la haine.'],
+            ['la critique d’un tarif de transport', 'Cette critique ne vise personne à raison de son origine.'],
+          ],
+          ['La loi punit la provocation à la discrimination, à la haine ou à la ', '.', ['violence']],
+          'La loi vise le fait de pousser d’autres personnes à haïr ou à agir.',
+        ),
         [
-          'Quel acte la loi de 1881 punit-elle quand des personnes sont visées à raison de leur origine ?',
-          'la provocation à la discrimination, à la haine ou à la violence',
+          'Pense à un message qui pousse les autres à agir contre un groupe.',
+          'Écarte les propos qui étudient ou critiquent sans viser des personnes.',
         ],
         [
-          ['le simple fait de parler d’un pays étranger', 'Parler d’un pays ne provoque pas à la haine.'],
-          ['l’étude de l’histoire des migrations', 'Étudier un sujet n’est pas inciter à la haine.'],
-          ['la critique d’un tarif de transport', 'Cette critique ne vise personne à raison de son origine.'],
+          'Cherche ce qui suit la haine quand on passe aux coups.',
+          'Relis la liste : discrimination, haine, puis un troisième mot.',
         ],
-        ['La loi punit la provocation à la discrimination, à la haine ou à la ', '.', ['violence']],
-        'La loi vise le fait de pousser d’autres personnes à haïr ou à agir.',
       ),
     ),
     expert(
-      fait(
-        ELECTRONIQUE,
+      avec(
+        fait(
+          ELECTRONIQUE,
+          [
+            'La loi de 1881 vise-t-elle des propos diffusés par voie électronique ?',
+            'oui, comme ceux diffusés par d’autres moyens publics',
+          ],
+          [
+            [
+              'non, elle ne vise que les journaux sur papier',
+              'Elle cite aussi la communication par voie électronique.',
+            ],
+            ['non, car elle a été votée avant internet', 'La loi a été modifiée depuis 1881.'],
+            ['seulement quand ils sont aussi imprimés', 'La voie électronique est un moyen cité à part entière.'],
+          ],
+          [
+            'La loi vise tout moyen de communication au public par voie ',
+            '.',
+            ['électronique', 'electronique', 'numérique', 'numerique'],
+          ],
+          'Le texte ancien, modifié, s’applique aux publications en ligne.',
+        ),
         [
-          'La loi de 1881 vise-t-elle des propos diffusés par voie électronique ?',
-          'oui, comme ceux diffusés par d’autres moyens publics',
+          'Demande-toi si un message en ligne est public.',
+          'Repère que la loi de 1881 a été modifiée pour les nouveaux moyens.',
         ],
         [
-          ['non, elle ne vise que les journaux sur papier', 'Elle cite aussi la communication par voie électronique.'],
-          ['non, car elle a été votée avant internet', 'La loi a été modifiée depuis 1881.'],
-          ['seulement quand ils sont aussi imprimés', 'La voie électronique est un moyen cité à part entière.'],
+          'Pense à la façon dont circulent les messages sur un écran.',
+          'Cherche l’adjectif lié aux appareils connectés.',
         ],
-        ['La loi vise tout moyen de communication au public par voie ', '.', ['électronique', 'electronique']],
-        'Le texte ancien, modifié, s’applique aux publications en ligne.',
       ),
     ),
     expert(
-      fait(
-        AMENDE,
-        [
-          'Quelle peine la loi de 1881 prévoit-elle pour la diffamation publique envers un particulier ?',
-          'une amende de 12 000 euros',
-        ],
-        [
-          ['aucune sanction', 'La diffamation est un abus puni par la loi.'],
-          ['une amende de 12 euros', 'Le montant prévu est mille fois plus élevé.'],
-          ['la seule fermeture de son compte', 'La loi prévoit une amende, pas une règle de site.'],
-        ],
-        ['La diffamation publique envers un particulier est punie d’une amende de ', ' euros.', ['12 000', '12000']],
-        'L’article 32 fixe ce montant, que le juge ne peut pas dépasser dans ce cas ; la loi prévoit des peines plus lourdes pour une diffamation raciste.',
+      avec(
+        fait(
+          AMENDE,
+          [
+            'Quelle peine la loi de 1881 prévoit-elle pour la diffamation publique envers un particulier ?',
+            'une amende de 12 000 euros',
+          ],
+          [
+            ['aucune sanction', 'La diffamation est un abus puni par la loi.'],
+            ['une amende de 12 euros', 'Le montant prévu est mille fois plus élevé.'],
+            ['la seule fermeture de son compte', 'La loi prévoit une amende, pas une règle de site.'],
+          ],
+          [
+            'La diffamation publique envers un particulier est punie d’une amende de ',
+            ' euros.',
+            ['12 000', '12000', '12.000'],
+          ],
+          'L’article 32 fixe ce montant, que le juge ne peut pas dépasser dans ce cas ; la loi prévoit des peines plus lourdes pour une diffamation raciste.',
+        ),
+        ['Pense à une peine payée en argent.', 'Écarte les montants minuscules et les règles propres à un site.'],
       ),
     ),
   ],
@@ -600,63 +812,84 @@ const limites: Notion = {
     ['Loi', 'Seule à pouvoir fixer les bornes de la liberté'],
   ],
   paires5: [
-    ['Article 4 de la DDHC', 'La liberté ne doit pas nuire à autrui'],
-    ['Article 10 de la DDHC', 'Opinions libres si leur manifestation ne trouble pas l’ordre public'],
-    ['Provocation à la haine', 'Pousser à haïr des personnes à raison de leur origine'],
+    ['Article 4 de la DDHC', 'Ne pas nuire à autrui'],
+    ['Article 10 de la DDHC', 'Opinions libres sans trouble à l’ordre public'],
+    ['Provocation à la haine', 'Pousser à haïr pour une origine'],
     ['Devoir de réserve', 'Limite qui pèse sur les agents publics'],
     ['Secret de la défense nationale', 'Protection de certains documents'],
   ],
   libres: [
-    libre(
-      ART4,
-      'complète l’article 4 de la DDHC : la liberté consiste à pouvoir faire tout ce qui ne nuit pas à …',
-      ['autrui', 'à autrui'],
-      [
-        ['soi', 'La borne fixée par l’article 4 est le tort fait aux autres.'],
-        ['l’État', 'Le texte vise les autres membres de la société.'],
-      ],
-      '« Autrui » désigne les autres personnes : là commence la limite.',
+    avec(
+      libre(
+        ART4,
+        'complète l’article 4 de la DDHC : la liberté consiste à pouvoir faire tout ce qui ne nuit pas à …',
+        ['autrui', 'à autrui', 'aux autres', 'les autres', 'd’autres'],
+        [
+          ['soi', 'La borne fixée par l’article 4 est le tort fait aux autres.'],
+          ['l’État', 'Le texte vise les autres membres de la société.'],
+        ],
+        '« Autrui » désigne les autres personnes : là commence la limite.',
+      ),
+      ['Pense à la limite posée par l’article 4 de la DDHC.', 'Cherche le mot qui désigne les autres personnes.'],
     ),
-    libre(
-      SECRET_DEFENSE,
-      'certains documents sont protégés, ce qui limite l’expression : le secret de la défense …',
-      ['nationale', 'défense nationale', 'la défense nationale'],
-      [
-        ['civile', 'L’expression consacrée est « défense nationale ».'],
-        ['privée', 'Ce secret concerne la protection du pays.'],
-      ],
-      'Le secret de la défense nationale protège des informations sensibles pour le pays.',
+    avec(
+      libre(
+        SECRET_DEFENSE,
+        'certains documents sont protégés, ce qui limite l’expression. Complète : le secret de la défense …',
+        ['nationale', 'défense nationale', 'la défense nationale'],
+        [
+          ['civile', 'L’expression consacrée est « défense nationale ».'],
+          ['privée', 'Ce secret concerne la protection du pays.'],
+        ],
+        'Le secret de la défense nationale protège des informations sensibles pour le pays.',
+      ),
+      ['Pense aux secrets qui protègent le pays.', 'Demande-toi quelle défense protège tout le pays.'],
     ),
-    libre(
-      DIFFAMATION,
-      'comment s’appelle l’abus qui consiste à imputer à une personne un fait portant atteinte à son honneur ?',
-      ['diffamation', 'la diffamation', 'une diffamation'],
+    avec(
+      libre(
+        DIFFAMATION,
+        'comment s’appelle l’abus qui consiste à imputer à une personne un fait portant atteinte à son honneur ?',
+        ['diffamation', 'la diffamation', 'une diffamation'],
+        [
+          ['injure', 'L’injure n’impute aucun fait.'],
+          ['désinformation', 'La désinformation ne vise pas forcément l’honneur d’une personne.'],
+        ],
+        'Un fait imputé qui atteint l’honneur : c’est une diffamation.',
+      ),
       [
-        ['injure', 'L’injure n’impute aucun fait.'],
-        ['désinformation', 'La désinformation ne vise pas forcément l’honneur d’une personne.'],
+        'Repère qu’un fait précis est attribué à quelqu’un.',
+        'Cherche le mot de la loi. Ne confonds pas avec une insulte.',
       ],
-      'Un fait imputé qui atteint l’honneur : c’est une diffamation.',
     ),
-    libre(
-      INJURE,
-      'comment la loi nomme-t-elle une invective qui ne contient l’imputation d’aucun fait ?',
-      ['injure', 'une injure', 'l’injure'],
-      [
-        ['diffamation', 'La diffamation suppose un fait imputé.'],
-        ['critique', 'Une critique argumentée n’est pas une invective.'],
-        ['insulte', 'C’est le mot courant ; la loi emploie un autre terme.'],
-      ],
-      'Sans fait imputé, une invective est une injure.',
+    avec(
+      libre(
+        INJURE,
+        'comment la loi nomme-t-elle une invective qui ne contient l’imputation d’aucun fait ?',
+        ['injure', 'une injure', 'l’injure'],
+        [
+          ['diffamation', 'La diffamation suppose un fait imputé.'],
+          ['critique', 'Une critique argumentée n’est pas une invective.'],
+          ['insulte', 'C’est le mot courant ; la loi emploie un autre terme.'],
+        ],
+        'Sans fait imputé, une invective est une injure.',
+      ),
+      ['Repère qu’aucun fait n’est attribué à la personne.', 'Cherche le terme juridique et non le mot courant.'],
     ),
-    libre(
-      RESERVE,
-      'quel devoir limite l’expression des opinions des agents publics ? Le devoir de …',
-      ['réserve', 'reserve', 'devoir de réserve', 'neutralité', 'neutralite'],
+    avec(
+      libre(
+        RESERVE,
+        'quel devoir limite l’expression des opinions des agents publics ? Le devoir de …',
+        ['réserve', 'reserve', 'devoir de réserve', 'neutralité', 'neutralite'],
+        [
+          ['grève', 'La grève est un droit, pas un devoir.'],
+          ['vote', 'Le vote ne limite pas l’expression des agents publics.'],
+        ],
+        'Le devoir de réserve exige une certaine neutralité des agents publics dans l’expression de leurs opinions.',
+      ),
       [
-        ['grève', 'La grève est un droit, pas un devoir.'],
-        ['vote', 'Le vote ne limite pas l’expression des agents publics.'],
+        'Pense à la retenue demandée à un agent de l’État.',
+        'Imagine un agent qui reste mesuré sur ses opinions pendant son service.',
       ],
-      'Le devoir de réserve exige une certaine neutralité des agents publics dans l’expression de leurs opinions.',
     ),
   ],
   docs: [
@@ -669,27 +902,36 @@ const limites: Notion = {
         'Le boulanger envisage de porter plainte.',
       ],
       qs: [
-        lecture(
-          DIFFAMATION,
-          'Quel abus le message de Hugo peut-il constituer ?',
-          'une diffamation',
+        avec(
+          lecture(
+            DIFFAMATION,
+            'Quel abus le message de Hugo peut-il constituer ?',
+            'une diffamation',
+            [
+              ['une injure', 'Hugo ne se contente pas d’une insulte : il affirme un fait.'],
+              ['un secret des sources', 'Cette notion protège le travail des journalistes.'],
+              ['aucun, puisque c’est en ligne', 'La loi s’applique aux publications électroniques.'],
+            ],
+            'Il impute un fait, un vol, qui atteint l’honneur du boulanger.',
+          ),
           [
-            ['une injure', 'Hugo ne se contente pas d’une insulte : il affirme un fait.'],
-            ['un secret des sources', 'Cette notion protège le travail des journalistes.'],
-            ['aucun, puisque c’est en ligne', 'La loi s’applique aux publications électroniques.'],
+            'Relis la première ligne. Repère ce que Hugo affirme.',
+            'Demande-toi s’il raconte un fait ou s’il insulte seulement.',
           ],
-          'Il impute un fait, un vol, qui atteint l’honneur du boulanger.',
         ),
-        lecture(
-          INJURE,
-          'Comment qualifier plutôt le message de Léa ?',
-          'une injure',
-          [
-            ['une diffamation', 'Léa n’affirme aucun fait précis.'],
-            ['une opinion argumentée', 'Un surnom méprisant n’apporte aucun argument.'],
-            ['une enquête de presse', 'Rien n’est recherché ni vérifié.'],
-          ],
-          'Du mépris sans fait imputé : c’est la définition de l’injure.',
+        avec(
+          lecture(
+            INJURE,
+            'Comment qualifier plutôt le message de Léa ?',
+            'une injure',
+            [
+              ['une diffamation', 'Léa n’affirme aucun fait précis.'],
+              ['une opinion argumentée', 'Un surnom méprisant n’apporte aucun argument.'],
+              ['une enquête de presse', 'Rien n’est recherché ni vérifié.'],
+            ],
+            'Du mépris sans fait imputé : c’est la définition de l’injure.',
+          ),
+          ['Relis la troisième ligne. Repère ce que Léa ajoute.', 'Demande-toi si son surnom raconte un fait.'],
         ),
       ],
     },
@@ -702,27 +944,39 @@ const limites: Notion = {
         'Le gestionnaire du groupe doit décider quoi signaler.',
       ],
       qs: [
-        lecture(
-          HAINE,
-          'Quel message doit être signalé comme contraire à la loi ?',
-          'l’appel à s’en prendre à des habitants à raison de leur origine',
+        avec(
+          lecture(
+            HAINE,
+            'Quel message doit être signalé comme contraire à la loi ?',
+            'l’appel à s’en prendre à des habitants à raison de leur origine',
+            [
+              ['le désaccord argumenté de Mehdi', 'Critiquer un projet public est permis.'],
+              ['les deux, car tout désaccord est interdit', 'Le désaccord est permis.'],
+              ['aucun : le groupe parle de stationnement', 'Le sujet de départ n’autorise pas un appel à la violence.'],
+            ],
+            'La loi punit la provocation à la violence ou à la haine à raison de l’origine.',
+          ),
           [
-            ['le désaccord argumenté de Mehdi', 'Critiquer un projet public est permis.'],
-            ['les deux, car tout désaccord est interdit', 'Le désaccord est permis.'],
-            ['aucun : le groupe parle de stationnement', 'Le sujet de départ n’autorise pas un appel à la violence.'],
+            'Compare le message de Mehdi et le second message.',
+            'Cherche celui qui vise des personnes à cause de leur origine.',
           ],
-          'La loi punit la provocation à la violence ou à la haine à raison de l’origine.',
         ),
-        lecture(
-          BORNES_LOI,
-          'Pourquoi la liberté d’expression ne protège-t-elle pas ce second message ?',
-          'elle est encadrée par la loi et limitée par les droits des autres',
+        avec(
+          lecture(
+            BORNES_LOI,
+            'Pourquoi la liberté d’expression ne protège-t-elle pas ce second message ?',
+            'elle est encadrée par la loi et limitée par les droits des autres',
+            [
+              ['elle ne vaut que pour les habitants favorables au projet', 'Elle vaut pour tous, favorables ou non.'],
+              ['elle n’existe pas sur internet', 'Elle existe en ligne, avec ses limites.'],
+              ['le gestionnaire du groupe fait la loi', 'Seule la loi fixe les bornes.'],
+            ],
+            'La liberté de chacun s’arrête où commencent les atteintes aux autres.',
+          ),
           [
-            ['elle ne vaut que pour les habitants favorables au projet', 'Elle vaut pour tous, favorables ou non.'],
-            ['elle n’existe pas sur internet', 'Elle existe en ligne, avec ses limites.'],
-            ['le gestionnaire du groupe fait la loi', 'Seule la loi fixe les bornes.'],
+            'Demande-toi si une liberté permet de faire du tort à autrui.',
+            'Retiens que la loi encadre chaque liberté.',
           ],
-          'La liberté de chacun s’arrête où commencent les atteintes aux autres.',
         ),
       ],
     },
@@ -733,144 +987,231 @@ const limites: Notion = {
 
 const medias: Notion = {
   id: 'em4-medias-presse',
+  version: 2,
+  guide: true,
   title: 'Les médias et la liberté de la presse',
   hint: 'Repense au mémo : les textes qui protègent la presse, la protection des journalistes et la diversité des médias.',
   programme: PROGRAMME,
   credit: CREDIT,
   memo: [
-    'La **liberté de la presse** est un principe fondamental des démocraties et une liberté collective. En France, la loi du 29 juillet 1881 définit les libertés et les responsabilités de la **presse** ; son article 1 pose que « l’imprimerie et la librairie sont libres ».',
-    'Un **journaliste** recueille des informations et les diffuse au public. Le **secret des sources** protège cette mission : on ne peut y porter atteinte que pour un impératif prépondérant d’intérêt public.',
-    'Les **médias** sont aussi protégés par la Charte des droits fondamentaux de l’Union européenne, avec leur **pluralisme**. Exemple : plusieurs journaux indépendants permettent de comparer les points de vue.',
+    'La **liberté de la presse**, organisée par la loi de 1881, est essentielle en démocratie.',
+    'Le **journaliste** informe le public et la loi protège le **secret des sources**.',
+    'Exemple : avec le **pluralisme**, tu peux comparer plusieurs **médias** sur un même sujet.',
+  ],
+  sens: [
+    {
+      type: 'metier',
+      text: 'Le journaliste recueille des informations et les diffuse au public, de façon régulière et payée.',
+      source: 'loi-presse-1881',
+      citation: JOURNALISTE.quote,
+    },
   ],
   faits: [
-    fait(
-      LOI_DEFINIT,
-      ['Quelle loi définit les libertés et les responsabilités de la presse française ?', 'la loi du 29 juillet 1881'],
+    avec(
+      fait(
+        LOI_DEFINIT,
+        [
+          'Quelle loi définit les libertés et les responsabilités de la presse française ?',
+          'la loi du 29 juillet 1881',
+        ],
+        [
+          ['la loi de 1905', 'La loi de 1905 sépare les Églises et l’État.'],
+          ['la DDHC de 1789', 'La DDHC proclame la liberté ; elle n’est pas la loi sur la presse.'],
+          ['la Charte de l’environnement', 'Elle porte sur l’environnement.'],
+        ],
+        ['La loi sur la liberté de la presse date du 29 juillet ', '.', ['1881']],
+        'Cette loi, modifiée plusieurs fois, reste le grand texte sur la presse.',
+      ),
       [
-        ['la loi de 1905', 'La loi de 1905 sépare les Églises et l’État.'],
-        ['la DDHC de 1789', 'La DDHC proclame la liberté ; elle n’est pas la loi sur la presse.'],
-        ['la Charte de l’environnement', 'Elle porte sur l’environnement.'],
+        'Pense au grand texte sur la presse, voté sous la Troisième République.',
+        'Écarte 1789 et 1905. Cherche la loi du 29 juillet.',
       ],
-      ['La loi sur la liberté de la presse date du 29 juillet ', '.', ['1881']],
-      'Cette loi, modifiée plusieurs fois, reste le grand texte sur la presse.',
     ),
-    fait(
-      LIBRES,
-      ['D’après l’article 1 de la loi de 1881, qu’est-ce qui est libre ?', 'l’imprimerie et la librairie'],
+    avec(
+      fait(
+        LIBRES,
+        ['D’après l’article 1 de la loi de 1881, qu’est-ce qui est libre ?', 'l’imprimerie et la librairie'],
+        [
+          ['la diffusion de fausses accusations', 'La loi prévoit des abus punis.'],
+          ['la découverte forcée des sources des journalistes', 'La loi protège au contraire ces sources.'],
+          ['la publication de la vie privée de chacun', 'La vie privée d’autrui est protégée.'],
+        ],
+        ['L’imprimerie et la librairie sont ', '.', ['libres']],
+        'C’est le premier article de la loi : il pose la liberté comme point de départ.',
+      ),
       [
-        ['la diffusion de fausses accusations', 'La loi prévoit des abus punis.'],
-        ['la découverte forcée des sources des journalistes', 'La loi protège au contraire ces sources.'],
-        ['la publication de la vie privée de chacun', 'La vie privée d’autrui est protégée.'],
+        'Pense aux métiers qui fabriquent et vendent des écrits.',
+        'Écarte les abus. Retiens le début de la loi de 1881.',
       ],
-      ['L’imprimerie et la librairie sont ', '.', ['libres']],
-      'C’est le premier article de la loi : il pose la liberté comme point de départ.',
     ),
-    fait(
-      FONDEMENT_PRESSE,
-      ['De quels systèmes la liberté de la presse est-elle un principe fondamental ?', 'des systèmes démocratiques'],
+    avec(
+      fait(
+        FONDEMENT_PRESSE,
+        ['De quels systèmes la liberté de la presse est-elle un principe fondamental ?', 'des systèmes démocratiques'],
+        [
+          ['des régimes où le pouvoir est arbitraire', 'Un pouvoir arbitraire ne se soumet pas à la critique.'],
+          ['des systèmes de censure', 'La censure s’oppose à la liberté de la presse.'],
+          ['des systèmes sans élections ni débats', 'La presse libre nourrit le débat démocratique.'],
+        ],
+        ['La liberté de la presse est un principe fondamental des systèmes ', '.', ['démocratiques', 'democratiques']],
+        'Les citoyens ont besoin d’informations pour juger et choisir.',
+      ),
       [
-        ['des régimes où le pouvoir est arbitraire', 'Un pouvoir arbitraire ne se soumet pas à la critique.'],
-        ['des systèmes de censure', 'La censure s’oppose à la liberté de la presse.'],
-        ['des systèmes sans élections ni débats', 'La presse libre nourrit le débat démocratique.'],
+        'Demande-toi dans quel régime les citoyens peuvent critiquer le pouvoir.',
+        'Imagine un vote sans aucune information. Cherche le régime qui a besoin de la presse.',
       ],
-      ['La liberté de la presse est un principe fondamental des systèmes ', '.', ['démocratiques', 'democratiques']],
-      'Les citoyens ont besoin d’informations pour juger et choisir.',
     ),
-    fait(
-      PRESSE_COLLECTIVE,
-      ['Dans quelle catégorie le programme classe-t-il la liberté de la presse ?', 'les libertés collectives'],
+    avec(
+      fait(
+        PRESSE_COLLECTIVE,
+        ['Dans quelle catégorie le programme classe-t-il la liberté de la presse ?', 'les libertés collectives'],
+        [
+          ['les devoirs des élèves', 'C’est une liberté, pas un devoir scolaire.'],
+          ['les peines prononcées par un juge', 'Une liberté n’est pas une sanction.'],
+          ['les impôts', 'La liberté de la presse n’est pas une contribution.'],
+        ],
+        [
+          'Le programme distingue les libertés individuelles et les libertés ',
+          ' : la liberté de la presse est dans ce second groupe.',
+          ['collectives'],
+        ],
+        'Elle permet de s’engager dans la vie de la société.',
+      ),
       [
-        ['les devoirs des élèves', 'C’est une liberté, pas un devoir scolaire.'],
-        ['les peines prononcées par un juge', 'Une liberté n’est pas une sanction.'],
-        ['les impôts', 'La liberté de la presse n’est pas une contribution.'],
+        'Demande-toi si un journal se fait seul ou avec d’autres.',
+        'Retiens que le programme la range près du droit de réunion.',
       ],
-      ['La liberté de la presse fait partie des libertés ', '.', ['collectives']],
-      'Elle permet de s’engager dans la vie de la société.',
+      ['Compare avec les libertés qu’on exerce seul.', 'Cherche l’adjectif qui désigne ce qu’on fait à plusieurs.'],
     ),
-    fait(
-      SECRET,
-      ['Qu’est-ce que la loi protège pour que les journalistes puissent informer le public ?', 'le secret des sources'],
+    avec(
+      fait(
+        SECRET,
+        [
+          'Qu’est-ce que la loi protège pour que les journalistes puissent informer le public ?',
+          'le secret des sources',
+        ],
+        [
+          ['le droit d’inventer des faits', 'Aucun droit n’autorise à inventer des faits.'],
+          ['le droit de ne jamais répondre d’un abus', 'La presse a aussi des responsabilités.'],
+          ['un monopole d’un seul journal', 'La diversité des médias est au contraire protégée.'],
+        ],
+        ['Le secret des ', ' des journalistes est protégé.', ['sources', 'source']],
+        'Une personne parle plus librement si son identité reste protégée.',
+      ),
       [
-        ['le droit d’inventer des faits', 'Aucun droit n’autorise à inventer des faits.'],
-        ['le droit de ne jamais répondre d’un abus', 'La presse a aussi des responsabilités.'],
-        ['un monopole d’un seul journal', 'La diversité des médias est au contraire protégée.'],
+        'Imagine un témoin qui veut parler sans être nommé.',
+        'Cherche ce que la loi protège : l’origine des informations.',
       ],
-      ['Le secret des ', ' des journalistes est protégé.', ['sources', 'source']],
-      'Une personne parle plus librement si son identité reste protégée.',
     ),
-    fait(
-      JOURNALISTE,
+    avec(
+      fait(
+        JOURNALISTE,
+        [
+          'Quel travail la loi de 1881 attribue-t-elle au journaliste ?',
+          'recueillir des informations et les diffuser au public',
+        ],
+        [
+          ['juger les personnes accusées', 'Juger revient à la justice.'],
+          ['voter les lois sur les médias', 'Voter la loi revient au Parlement.'],
+          ['vendre des espaces publicitaires', 'La définition porte sur l’information, pas sur la vente.'],
+        ],
+        ['Le journaliste recueille des informations et les diffuse au ', '.', ['public', 'grand public']],
+        'Pour la loi, c’est une activité exercée de façon régulière et rétribuée.',
+      ),
       [
-        'Quel travail la loi de 1881 attribue-t-elle au journaliste ?',
-        'recueillir des informations et les diffuser au public',
+        'Imagine la journée d’un reporter.',
+        'Écarte le juge et le député. Retiens ses deux actions : chercher et diffuser.',
       ],
       [
-        ['juger les personnes accusées', 'Juger revient à la justice.'],
-        ['voter les lois sur les médias', 'Voter la loi revient au Parlement.'],
-        ['vendre des espaces publicitaires', 'La définition porte sur l’information, pas sur la vente.'],
+        'Demande-toi à qui le journaliste adresse ses informations.',
+        'Pense aux lecteurs, aux auditeurs et aux spectateurs.',
       ],
-      ['Le journaliste recueille des informations et les diffuse au ', '.', ['public']],
-      'Pour la loi, c’est une activité exercée de façon régulière et rétribuée.',
     ),
     expert(
-      fait(
-        AIDES,
-        ['Comment la France a-t-elle choisi de soutenir la presse écrite ?', 'par des financements publics'],
-        [
-          ['en choisissant les articles à publier', 'Soutenir la presse n’est pas écrire à sa place.'],
-          ['en autorisant un seul journal', 'Les aides visent au contraire le pluralisme.'],
-          ['en interdisant la presse en ligne', 'La presse en ligne n’est pas interdite.'],
-        ],
-        ['La France soutient la presse écrite par des financements ', '.', ['publics']],
-        'Ces aides visent notamment la diffusion, le pluralisme et la modernisation de la presse.',
+      avec(
+        fait(
+          AIDES,
+          ['Comment la France a-t-elle choisi de soutenir la presse écrite ?', 'par des financements publics'],
+          [
+            ['en choisissant les articles à publier', 'Soutenir la presse n’est pas écrire à sa place.'],
+            ['en autorisant un seul journal', 'Les aides visent au contraire le pluralisme.'],
+            ['en interdisant la presse en ligne', 'La presse en ligne n’est pas interdite.'],
+          ],
+          ['La presse écrite reçoit de l’argent de l’État : ce sont des financements ', '.', ['publics']],
+          'Ces aides visent notamment la diffusion, le pluralisme et la modernisation de la presse.',
+        ),
+        ['Demande-toi comment l’État aide sans écrire les articles.', 'Cherche une aide en argent.'],
       ),
     ),
     expert(
-      fait(
-        ATTEINTE,
-        [
-          'Quelle seule raison peut justifier une atteinte au secret des sources ?',
-          'un impératif prépondérant d’intérêt public',
-        ],
-        [
-          ['la simple curiosité d’un responsable', 'La curiosité ne suffit jamais.'],
-          ['la gêne causée par un article critique', 'Être critiqué ne justifie pas de découvrir les sources.'],
-          ['la demande d’une entreprise concurrente', 'Un intérêt privé n’est pas l’intérêt public prévu par la loi.'],
-        ],
-        ['Il faut un impératif prépondérant d’intérêt ', ' pour porter atteinte au secret des sources.', ['public']],
-        'La loi exige aussi des mesures strictement nécessaires et proportionnées.',
+      avec(
+        fait(
+          ATTEINTE,
+          [
+            'Quelle seule raison peut justifier une atteinte au secret des sources ?',
+            'un impératif prépondérant d’intérêt public',
+          ],
+          [
+            ['la simple curiosité d’un responsable', 'La curiosité ne suffit jamais.'],
+            ['la gêne causée par un article critique', 'Être critiqué ne justifie pas de découvrir les sources.'],
+            [
+              'la demande d’une entreprise concurrente',
+              'Un intérêt privé n’est pas l’intérêt public prévu par la loi.',
+            ],
+          ],
+          [
+            'Il faut un impératif prépondérant d’intérêt ',
+            ' pour porter atteinte au secret des sources.',
+            ['public', 'général'],
+          ],
+          'La loi exige aussi des mesures strictement nécessaires et proportionnées.',
+        ),
+        ['Demande-toi si un intérêt privé suffit.', 'Retiens que la loi exige une raison très forte, utile à tous.'],
       ),
     ),
     expert(
-      fait(
-        MEDIAS_CHARTE,
-        [
-          'D’après la Charte des droits fondamentaux de l’Union européenne, que respecte-t-on avec la liberté des médias ?',
-          'leur pluralisme',
-        ],
-        [
-          ['leur silence', 'La Charte protège la liberté d’informer.'],
-          ['leur contrôle par un seul groupe', 'Le pluralisme est le contraire d’une voix unique.'],
-          ['leur gratuité', 'La Charte ne parle pas de prix.'],
-        ],
-        ['La liberté des médias et leur ', ' sont respectés.', ['pluralisme']],
-        'Pluralisme : des médias variés, qui portent des points de vue différents.',
+      avec(
+        fait(
+          MEDIAS_CHARTE,
+          [
+            'D’après la Charte des droits fondamentaux de l’Union européenne, que respecte-t-on avec la liberté des médias ?',
+            'leur pluralisme',
+          ],
+          [
+            ['leur silence', 'La Charte protège la liberté d’informer.'],
+            ['leur contrôle par un seul groupe', 'Le pluralisme est le contraire d’une voix unique.'],
+            ['leur gratuité', 'La Charte ne parle pas de prix.'],
+          ],
+          ['Dans la Charte, la diversité des médias porte un nom : leur ', ' est respecté.', ['pluralisme']],
+          'Pluralisme : des médias variés, qui portent des points de vue différents.',
+        ),
+        ['Imagine un pays avec un seul journal.', 'Cherche le principe contraire : plusieurs voix différentes.'],
       ),
     ),
     expert(
-      fait(
-        PLURALISME,
+      avec(
+        fait(
+          PLURALISME,
+          [
+            'Quelle valeur le Conseil constitutionnel a-t-il donnée au pluralisme des quotidiens d’information politique ?',
+            'un objectif de valeur constitutionnelle',
+          ],
+          [
+            ['un simple conseil sans portée', 'La décision lui donne une valeur très élevée.'],
+            ['une règle intérieure à chaque journal', 'C’est un objectif qui s’impose au-delà d’un journal.'],
+            ['une tradition sans lien avec le droit', 'La décision en fait un objectif juridique.'],
+          ],
+          ['Le pluralisme est reconnu comme un objectif de valeur ', '.', ['constitutionnelle']],
+          'En 1984, le Conseil constitutionnel a placé le pluralisme de la presse à un rang élevé.',
+        ),
         [
-          'Quelle valeur le Conseil constitutionnel a-t-il donnée au pluralisme des quotidiens d’information politique ?',
-          'un objectif de valeur constitutionnelle',
+          'Pense au rang le plus élevé dans la hiérarchie des normes.',
+          'Retiens qu’il s’agit d’un objectif fixé par le Conseil constitutionnel.',
         ],
         [
-          ['un simple conseil sans portée', 'La décision lui donne une valeur très élevée.'],
-          ['une règle intérieure à chaque journal', 'C’est un objectif qui s’impose au-delà d’un journal.'],
-          ['une tradition sans lien avec le droit', 'La décision en fait un objectif juridique.'],
+          'Cherche l’adjectif qui renvoie au texte le plus élevé du droit français.',
+          'Pense au texte de 1958 placé tout en haut.',
         ],
-        ['Le pluralisme est reconnu comme un objectif de valeur ', '.', ['constitutionnelle']],
-        'En 1984, le Conseil constitutionnel a placé le pluralisme de la presse à un rang élevé.',
       ),
     ),
   ],
@@ -887,35 +1228,44 @@ const medias: Notion = {
     ['Aides publiques à la presse', 'Financements pour soutenir la presse écrite'],
   ],
   libres: [
-    libre(
-      PLURALISME,
-      'quel mot désigne la diversité des journaux et des points de vue que le droit protège ?',
-      ['pluralisme', 'le pluralisme'],
-      [
-        ['monopole', 'Un monopole, c’est au contraire une seule voix.'],
-        ['censure', 'La censure empêche de publier.'],
-      ],
-      'Le pluralisme permet de comparer plusieurs points de vue.',
+    avec(
+      libre(
+        PLURALISME,
+        'quel mot désigne la diversité des journaux et des points de vue que le droit protège ?',
+        ['pluralisme', 'le pluralisme'],
+        [
+          ['monopole', 'Un monopole, c’est au contraire une seule voix.'],
+          ['censure', 'La censure empêche de publier.'],
+        ],
+        'Le pluralisme permet de comparer plusieurs points de vue.',
+      ),
+      ['Pense à plusieurs journaux avec des avis différents.', 'Cherche le nom qui désigne cette variété de voix.'],
     ),
-    libre(
-      SECRET,
-      'quel secret des journalistes la loi de 1881 protège-t-elle ? Le secret des …',
-      ['sources', 'des sources', 'source', 'secret des sources'],
-      [
-        ['salaires', 'La loi protège l’origine des informations.'],
-        ['abonnés', 'Il s’agit de l’origine des informations, pas des lecteurs.'],
-      ],
-      'Les sources sont les personnes ou documents qui informent le journaliste.',
+    avec(
+      libre(
+        SECRET,
+        'quel secret des journalistes la loi de 1881 protège-t-elle ? Le secret des …',
+        ['sources', 'des sources', 'source', 'secret des sources'],
+        [
+          ['salaires', 'La loi protège l’origine des informations.'],
+          ['abonnés', 'Il s’agit de l’origine des informations, pas des lecteurs.'],
+        ],
+        'Les sources sont les personnes ou documents qui informent le journaliste.',
+      ),
+      ['Pense à ceux qui donnent des informations au journaliste.', 'Cherche le nom de ces personnes ou documents.'],
     ),
-    libre(
-      LOI_DEFINIT,
-      'en quelle année a été votée la loi qui définit les libertés et responsabilités de la presse ? (en chiffres)',
-      ['1881'],
-      [
-        ['1789', '1789 est l’année de la DDHC.'],
-        ['2018', 'Les lois de 2018 visent la manipulation de l’information.'],
-      ],
-      'La loi du 29 juillet 1881 est la grande loi sur la presse.',
+    avec(
+      libre(
+        LOI_DEFINIT,
+        'en quelle année a été votée la loi qui définit les libertés et responsabilités de la presse ? (en chiffres)',
+        ['1881'],
+        [
+          ['1789', '1789 est l’année de la DDHC.'],
+          ['2018', 'Les lois de 2018 visent la manipulation de l’information.'],
+        ],
+        'La loi du 29 juillet 1881 est la grande loi sur la presse.',
+      ),
+      ['Pense à la grande loi sur la presse.', 'Écarte 1789, l’année de la DDHC. Cherche une année plus tardive.'],
     ),
   ],
   docs: [
@@ -928,27 +1278,36 @@ const medias: Notion = {
         'Sarah refuse de le donner.',
       ],
       qs: [
-        lecture(
-          SECRET,
-          'Quelle protection Sarah peut-elle invoquer ?',
-          'le secret des sources des journalistes',
-          [
-            ['le devoir de réserve des agents publics', 'Il concerne les agents publics, pas cette situation.'],
-            ['le secret de la défense nationale', 'L’enquête ne porte pas sur la défense.'],
-            ['la liberté de circulation', 'Elle concerne les déplacements.'],
-          ],
-          'La loi protège les sources dans la mission d’information du public.',
+        avec(
+          lecture(
+            SECRET,
+            'Quelle protection Sarah peut-elle invoquer ?',
+            'le secret des sources des journalistes',
+            [
+              ['le devoir de réserve des agents publics', 'Il concerne les agents publics, pas cette situation.'],
+              ['le secret de la défense nationale', 'L’enquête ne porte pas sur la défense.'],
+              ['la liberté de circulation', 'Elle concerne les déplacements.'],
+            ],
+            'La loi protège les sources dans la mission d’information du public.',
+          ),
+          ['Repère ce que le salarié demande à Sarah.', 'Cherche la protection qui cache l’identité des informateurs.'],
         ),
-        lecture(
-          ATTEINTE,
-          'La seule exigence du dirigeant suffit-elle à lever cette protection ?',
-          'non : il faut un impératif prépondérant d’intérêt public',
-          [
-            ['oui : toute personne critiquée peut obtenir le nom', 'La critique ne suffit pas à lever la protection.'],
-            ['oui : un dirigeant d’entreprise passe avant la loi', 'Aucun particulier ne passe avant la loi.'],
-            ['oui : la protection s’arrête dès la parution', 'La loi ne prévoit pas qu’elle s’arrête à la parution.'],
-          ],
-          'La loi fixe une condition exigeante, qu’un intérêt privé ne remplit pas.',
+        avec(
+          lecture(
+            ATTEINTE,
+            'La seule exigence du dirigeant suffit-elle à lever cette protection ?',
+            'non : il faut un impératif prépondérant d’intérêt public',
+            [
+              [
+                'oui : toute personne critiquée peut obtenir le nom',
+                'La critique ne suffit pas à lever la protection.',
+              ],
+              ['oui : un dirigeant d’entreprise passe avant la loi', 'Aucun particulier ne passe avant la loi.'],
+              ['oui : la protection s’arrête dès la parution', 'La loi ne prévoit pas qu’elle s’arrête à la parution.'],
+            ],
+            'La loi fixe une condition exigeante, qu’un intérêt privé ne remplit pas.',
+          ),
+          ['Compare l’intérêt du dirigeant et l’intérêt de tous.', 'Retiens que la loi exige une raison très forte.'],
         ),
       ],
     },
@@ -961,27 +1320,33 @@ const medias: Notion = {
         'Ils réclament des règles pour que plusieurs voix subsistent.',
       ],
       qs: [
-        lecture(
-          MEDIAS_CHARTE,
-          'Quel principe les lecteurs défendent-ils ?',
-          'le pluralisme des médias',
-          [
-            ['le secret des sources', 'Il protège l’origine des informations, pas la diversité des titres.'],
-            ['la diffamation', 'La diffamation est un abus.'],
-            ['le devoir de réserve', 'Il concerne les agents publics.'],
-          ],
-          'Réclamer plusieurs voix, c’est défendre le pluralisme.',
+        avec(
+          lecture(
+            MEDIAS_CHARTE,
+            'Quel principe les lecteurs défendent-ils ?',
+            'le pluralisme des médias',
+            [
+              ['le secret des sources', 'Il protège l’origine des informations, pas la diversité des titres.'],
+              ['la diffamation', 'La diffamation est un abus.'],
+              ['le devoir de réserve', 'Il concerne les agents publics.'],
+            ],
+            'Réclamer plusieurs voix, c’est défendre le pluralisme.',
+          ),
+          ['Repère ce qui disparaît quand un seul groupe possède tout.', 'Cherche le nom de la diversité des voix.'],
         ),
-        lecture(
-          FONDEMENT_PRESSE,
-          'Pourquoi cette situation menace-t-elle la démocratie ?',
-          'les citoyens manquent de points de vue différents pour se faire un avis',
-          [
-            ['les journaux coûtent forcément moins cher', 'Le texte ne parle pas de prix.'],
-            ['les lecteurs perdent leur droit de circuler', 'La circulation n’est pas en cause.'],
-            ['la loi interdit à un lecteur de comparer', 'C’est l’absence de diversité qui empêche de comparer.'],
-          ],
-          'La liberté de la presse est un principe fondamental des démocraties.',
+        avec(
+          lecture(
+            FONDEMENT_PRESSE,
+            'Pourquoi cette situation menace-t-elle la démocratie ?',
+            'les citoyens manquent de points de vue différents pour se faire un avis',
+            [
+              ['les journaux coûtent forcément moins cher', 'Le texte ne parle pas de prix.'],
+              ['les lecteurs perdent leur droit de circuler', 'La circulation n’est pas en cause.'],
+              ['la loi interdit à un lecteur de comparer', 'C’est l’absence de diversité qui empêche de comparer.'],
+            ],
+            'La liberté de la presse est un principe fondamental des démocraties.',
+          ),
+          ['Imagine un lecteur qui ne lit qu’un seul avis.', 'Demande-toi ce qui lui manque pour choisir.'],
         ),
       ],
     },
@@ -992,148 +1357,220 @@ const medias: Notion = {
 
 const information: Notion = {
   id: 'em4-information',
+  version: 2,
+  guide: true,
   title: 'L’information face à la manipulation',
   hint: 'Repense au mémo : les buts de la manipulation, les signes d’une ingérence, le rôle de Viginum et des lois de 2018.',
   programme: PROGRAMME,
   credit: CREDIT,
   memo: [
-    'La **désinformation** et la **manipulation de l’information** visent à tromper, pour gagner de l’argent ou pour peser sur la politique : faux comptes, faux sites imitant une organisation. Les **plateformes** favorisent la **viralité**, parfois au détriment de la **fiabilité**.',
-    'La **guerre informationnelle** et la **cyberdéfense** sont de nouveaux enjeux de défense. Le service **Viginum** détecte les **ingérences numériques étrangères** : un contenu faux ou trompeur, diffusé massivement de façon artificielle, avec des acteurs étrangers, qui peut nuire aux intérêts essentiels du pays.',
-    'En France, des lois de 2018 permettent de saisir un juge contre de fausses informations avant un scrutin national. Exemple : avant de partager, il faut **recouper** l’information avec une autre source.',
+    'La **manipulation de l’information** trompe pour gagner de l’argent ou peser sur la politique.',
+    'Le service **Viginum** détecte les campagnes venues de l’étranger, et la **viralité** ne prouve rien.',
+    'Exemple : avant de partager, tu peux **recouper** l’information avec une autre source.',
+  ],
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Un service de l’État, Viginum, détecte des manipulations en ligne qui visent à nuire à la France.',
+      source: 'vie-publique-viginum-2022',
+      citation: MISSION.quote,
+    },
   ],
   faits: [
-    fait(
-      MOTIVATIONS,
-      ['Quels buts motivent généralement la manipulation de l’information ?', 'un but lucratif ou un but politique'],
+    avec(
+      fait(
+        MOTIVATIONS,
+        ['Quels buts motivent généralement la manipulation de l’information ?', 'un but lucratif ou un but politique'],
+        [
+          ['le seul souci d’informer avec exactitude', 'Manipuler, c’est au contraire tromper.'],
+          ['la protection des données des lecteurs', 'La manipulation ne cherche pas à protéger.'],
+          ['le recoupement des sources', 'Recouper est une méthode de vérification, pas un but de manipulation.'],
+        ],
+        ['La manipulation de l’information a généralement un objectif lucratif ou ', '.', ['politique']],
+        'Lucratif : pour gagner de l’argent ; politique : pour peser sur le débat et les décisions.',
+      ),
       [
-        ['le seul souci d’informer avec exactitude', 'Manipuler, c’est au contraire tromper.'],
-        ['la protection des données des lecteurs', 'La manipulation ne cherche pas à protéger.'],
-        ['le recoupement des sources', 'Recouper est une méthode de vérification, pas un but de manipulation.'],
+        'Demande-toi ce que gagne celui qui trompe.',
+        'Pense à deux profits : de l’argent, ou du poids sur les décisions.',
       ],
-      ['La manipulation de l’information a généralement un objectif lucratif ou ', '.', ['politique']],
-      'Lucratif : pour gagner de l’argent ; politique : pour peser sur le débat et les décisions.',
     ),
-    fait(
-      PRATIQUES,
-      ['Laquelle de ces pratiques sert à manipuler l’information ?', 'créer de faux comptes'],
+    avec(
+      fait(
+        PRATIQUES,
+        ['Laquelle de ces pratiques sert à manipuler l’information ?', 'créer de faux comptes'],
+        [
+          ['citer le nom de sa source', 'Citer sa source aide au contraire à vérifier.'],
+          ['comparer deux journaux', 'Comparer protège de la manipulation.'],
+          ['corriger publiquement une erreur', 'Corriger une erreur rétablit les faits.'],
+        ],
+        [
+          'Pour manipuler, certains créent de faux ',
+          ' ou des réseaux inauthentiques.',
+          ['comptes', 'compte', 'profils', 'profil', 'sites', 'site', 'forums', 'forum'],
+        ],
+        'Un faux compte fait croire à des soutiens ou à des témoins qui n’existent pas.',
+      ),
       [
-        ['citer le nom de sa source', 'Citer sa source aide au contraire à vérifier.'],
-        ['comparer deux journaux', 'Comparer protège de la manipulation.'],
-        ['corriger publiquement une erreur', 'Corriger une erreur rétablit les faits.'],
+        'Cherche la pratique qui trompe sur la personne qui parle.',
+        'Écarte les gestes qui aident à vérifier une information.',
       ],
-      [
-        'Pour manipuler, certains créent de faux ',
-        ' ou des réseaux inauthentiques.',
-        ['comptes', 'compte', 'profils', 'profil', 'sites', 'site'],
-      ],
-      'Un faux compte fait croire à des soutiens ou à des témoins qui n’existent pas.',
     ),
-    fait(
-      VIGINUM,
-      ['Quel service de l’État protège contre les ingérences numériques étrangères ?', 'Viginum'],
+    avec(
+      fait(
+        VIGINUM,
+        ['Quel service de l’État protège contre les ingérences numériques étrangères ?', 'Viginum'],
+        [
+          ['la mairie', 'La mairie administre la commune.'],
+          ['le conseil de classe', 'Il suit les élèves.'],
+          ['la Cour de cassation', 'Elle est la plus haute juridiction judiciaire.'],
+        ],
+        [
+          'Le service de vigilance contre les ingérences numériques étrangères s’appelle ',
+          '.',
+          ['Viginum', 'VIGINUM', 'viginum'],
+        ],
+        'Viginum a été créé par un décret de juillet 2021.',
+      ),
       [
-        ['la mairie', 'La mairie administre la commune.'],
-        ['le conseil de classe', 'Il suit les élèves.'],
-        ['la Cour de cassation', 'Elle est la plus haute juridiction judiciaire.'],
+        'Pense au service chargé de la vigilance numérique.',
+        'Retiens son nom court. Écarte la mairie et les tribunaux.',
       ],
-      [
-        'Le service de vigilance contre les ingérences numériques étrangères s’appelle ',
-        '.',
-        ['Viginum', 'VIGINUM', 'viginum'],
-      ],
-      'Viginum a été créé par un décret de juillet 2021.',
     ),
-    fait(
-      NOUVEAUX_ENJEUX,
-      ['Avec la cyberdéfense, quel nouvel enjeu la défense doit-elle affronter ?', 'la guerre informationnelle'],
-      [
-        ['le devoir de réserve', 'C’est une règle pour les agents publics.'],
-        ['la liberté de la presse', 'C’est une liberté à protéger, pas une menace de guerre.'],
-        ['le secret des sources', 'C’est une protection des journalistes.'],
-      ],
-      ['La défense doit affronter la guerre ', ' et la cyberdéfense.', ['informationnelle']],
-      'Un pays peut être attaqué par des informations manipulées.',
+    avec(
+      fait(
+        NOUVEAUX_ENJEUX,
+        ['Avec la cyberdéfense, quel nouvel enjeu la défense doit-elle affronter ?', 'la guerre informationnelle'],
+        [
+          ['le devoir de réserve', 'C’est une règle pour les agents publics.'],
+          ['la liberté de la presse', 'C’est une liberté à protéger, pas une menace de guerre.'],
+          ['le secret des sources', 'C’est une protection des journalistes.'],
+        ],
+        ['La défense doit affronter la guerre ', ' et la cyberdéfense.', ['informationnelle']],
+        'Un pays peut être attaqué par des informations manipulées.',
+      ),
+      ['Imagine un pays attaqué avec de faux messages.', 'Cherche le nom de ce conflit mené avec des informations.'],
     ),
-    fait(
-      VIRALITE,
+    avec(
+      fait(
+        VIRALITE,
+        [
+          'D’après la stratégie nationale de 2026, au détriment de quoi des plateformes favorisent-elles la viralité ?',
+          'de la fiabilité',
+        ],
+        [
+          ['de la vitesse de diffusion', 'La viralité, c’est justement la diffusion rapide.'],
+          ['du nombre de partages', 'La viralité augmente les partages.'],
+          ['de l’attention captée', 'La viralité cherche à capter l’attention.'],
+        ],
+        ['Certaines plateformes favorisent la viralité au détriment de la ', '.', ['fiabilité', 'fiabilite', 'vérité']],
+        'Un contenu très partagé n’est pas pour autant fiable.',
+      ),
       [
-        'D’après la stratégie nationale de 2026, au détriment de quoi des plateformes favorisent-elles la viralité ?',
-        'de la fiabilité',
+        'Demande-toi ce qu’on perd quand un contenu circule trop vite.',
+        'Imagine une rumeur très partagée. Demande-toi si on peut la croire.',
       ],
-      [
-        ['de la vitesse de diffusion', 'La viralité, c’est justement la diffusion rapide.'],
-        ['du nombre de partages', 'La viralité augmente les partages.'],
-        ['de l’attention captée', 'La viralité cherche à capter l’attention.'],
-      ],
-      ['Certaines plateformes favorisent la viralité au détriment de la ', '.', ['fiabilité', 'fiabilite']],
-      'Un contenu très partagé n’est pas pour autant fiable.',
+      ['Demande-toi ce qui compte pour croire un contenu.', 'Pense à la confiance que mérite une source.'],
     ),
     expert(
-      fait(
-        CRITERES,
+      avec(
+        fait(
+          CRITERES,
+          [
+            'Quel type de diffusion caractérise une ingérence numérique étrangère ?',
+            'artificielle ou automatisée, massive et délibérée',
+          ],
+          [
+            ['spontanée, rare et involontaire', 'L’ingérence est au contraire organisée.'],
+            ['limitée à une conversation privée', 'Elle cherche à toucher massivement.'],
+            ['signée clairement par une seule personne', 'La diffusion repose sur des moyens artificiels.'],
+          ],
+          [
+            'Dans une ingérence numérique étrangère, la diffusion est artificielle ou automatisée, ',
+            ' et délibérée.',
+            ['massive'],
+          ],
+          'C’est l’un des critères, avec le contenu trompeur et l’implication d’acteurs étrangers.',
+        ),
         [
-          'Quel type de diffusion caractérise une ingérence numérique étrangère ?',
-          'artificielle ou automatisée, massive et délibérée',
+          'Imagine des centaines de messages envoyés par des programmes.',
+          'Retiens que cette diffusion est organisée, en grand nombre et voulue.',
         ],
-        [
-          ['spontanée, rare et involontaire', 'L’ingérence est au contraire organisée.'],
-          ['limitée à une conversation privée', 'Elle cherche à toucher massivement.'],
-          ['signée clairement par une seule personne', 'La diffusion repose sur des moyens artificiels.'],
-        ],
-        [
-          'Dans une ingérence numérique étrangère, la diffusion est artificielle ou automatisée, ',
-          ' et délibérée.',
-          ['massive'],
-        ],
-        'C’est l’un des critères, avec le contenu trompeur et l’implication d’acteurs étrangers.',
+        ['Cherche le mot qui dit qu’il y en a énormément.', 'Imagine des milliers de messages à la fois.'],
       ),
     ),
     expert(
-      fait(
-        PUBLICS,
+      avec(
+        fait(
+          PUBLICS,
+          [
+            'Quels contenus le service Viginum explore-t-il sur les plateformes ?',
+            'les contenus publiquement accessibles',
+          ],
+          [
+            ['les messages privés de tous les élèves', 'Le service explore ce qui est accessible à tous.'],
+            ['les seuls journaux sur papier', 'Il surveille les plateformes en ligne.'],
+            ['les copies d’examen', 'Elles n’ont aucun lien avec sa mission.'],
+          ],
+          [
+            'Viginum explore les contenus ',
+            ' accessibles sur les plateformes en ligne.',
+            ['publiquement', 'librement'],
+          ],
+          'Il y cherche des comptes suspects et des comportements coordonnés.',
+        ),
         [
-          'Quels contenus le service Viginum explore-t-il sur les plateformes ?',
-          'les contenus publiquement accessibles',
+          'Pense à ce que tout le monde peut voir sur une plateforme.',
+          'Écarte les messages privés. Retiens que Viginum observe ce qui est ouvert.',
         ],
         [
-          ['les messages privés de tous les élèves', 'Le service explore ce qui est accessible à tous.'],
-          ['les seuls journaux sur papier', 'Il surveille les plateformes en ligne.'],
-          ['les copies d’examen', 'Elles n’ont aucun lien avec sa mission.'],
+          'Cherche comment sont accessibles des contenus ouverts à tous.',
+          'Écarte ce qui est réservé à quelques personnes.',
         ],
-        ['Viginum explore les contenus ', ' accessibles sur les plateformes en ligne.', ['publiquement']],
-        'Il y cherche des comptes suspects et des comportements coordonnés.',
       ),
     ),
     expert(
-      fait(
-        LOIS_2018,
+      avec(
+        fait(
+          LOIS_2018,
+          [
+            'Depuis les lois de 2018, qui un candidat peut-il saisir pour faire cesser la diffusion de fausses informations avant un scrutin national ?',
+            'le juge des référés',
+          ],
+          [
+            ['le maire de sa commune', 'La loi prévoit la saisine d’un juge.'],
+            ['le journal concurrent', 'Un journal ne peut pas ordonner l’arrêt d’une diffusion.'],
+            ['le conseil de classe', 'Il n’a aucun rôle dans les élections nationales.'],
+          ],
+          ['Un candidat peut saisir le juge des ', '.', ['référés', 'referes', 'référé']],
+          'Le juge des référés décide en urgence, durant les trois mois qui précèdent le scrutin.',
+        ),
         [
-          'Depuis les lois de 2018, qui un candidat peut-il saisir pour faire cesser la diffusion de fausses informations avant un scrutin national ?',
-          'le juge des référés',
+          'Demande-toi qui peut ordonner très vite l’arrêt d’une diffusion.',
+          'Écarte le maire et les journaux. Cherche un juge de l’urgence.',
         ],
-        [
-          ['le maire de sa commune', 'La loi prévoit la saisine d’un juge.'],
-          ['le journal concurrent', 'Un journal ne peut pas ordonner l’arrêt d’une diffusion.'],
-          ['le conseil de classe', 'Il n’a aucun rôle dans les élections nationales.'],
-        ],
-        ['Un candidat peut saisir le juge des ', '.', ['référés', 'referes', 'référé']],
-        'Le juge des référés décide en urgence, durant les trois mois qui précèdent le scrutin.',
       ),
     ),
     expert(
-      fait(
-        SPONSORISES,
+      avec(
+        fait(
+          SPONSORISES,
+          [
+            'D’après les lois de 2018 sur les campagnes électorales, que doivent publier les grandes plateformes pour les contenus politiques sponsorisés ?',
+            'le nom de leur auteur et la somme payée',
+          ],
+          [
+            ['l’opinion politique de chaque lecteur', 'La loi n’impose pas de publier les opinions des lecteurs.'],
+            ['la liste privée des amis de l’auteur', 'La transparence porte sur l’auteur et le paiement.'],
+            ['rien : le paiement reste secret', 'La loi impose au contraire la transparence.'],
+          ],
+          ['Les plateformes publient le nom de l’auteur et la ', ' payée.', ['somme']],
+          'Savoir qui paie un message aide à juger son intention.',
+        ),
         [
-          'D’après les lois de 2018 sur les campagnes électorales, que doivent publier les grandes plateformes pour les contenus politiques sponsorisés ?',
-          'le nom de leur auteur et la somme payée',
+          'Demande-toi ce qu’il faut savoir devant une publicité politique.',
+          'Cherche deux informations : qui l’envoie et combien cela coûte.',
         ],
-        [
-          ['l’opinion politique de chaque lecteur', 'La loi n’impose pas de publier les opinions des lecteurs.'],
-          ['la liste privée des amis de l’auteur', 'La transparence porte sur l’auteur et le paiement.'],
-          ['rien : le paiement reste secret', 'La loi impose au contraire la transparence.'],
-        ],
-        ['Les plateformes publient le nom de l’auteur et la ', ' payée.', ['somme']],
-        'Savoir qui paie un message aide à juger son intention.',
+        ['Cherche le mot qui désigne un montant d’argent.', 'Pense à ce qu’on paie, au total, pour la publicité.'],
       ),
     ),
   ],
@@ -1150,35 +1587,50 @@ const information: Notion = {
     ['Cyberdéfense', 'Protection contre les attaques informatiques'],
   ],
   libres: [
-    libre(
-      VIGINUM,
-      'quel est le nom du service de l’État qui détecte les ingérences numériques étrangères ?',
-      ['Viginum', 'VIGINUM', 'viginum'],
+    avec(
+      libre(
+        VIGINUM,
+        'quel est le nom du service de l’État qui détecte les ingérences numériques étrangères ?',
+        ['Viginum', 'VIGINUM', 'viginum'],
+        [
+          ['Arcom', 'L’Arcom est le régulateur de l’audiovisuel et du numérique.'],
+          ['Pharos', 'Pharos recueille des signalements de contenus illicites.'],
+        ],
+        'Viginum détecte les campagnes de manipulation venues de l’étranger.',
+      ),
       [
-        ['Arcom', 'L’Arcom est le régulateur de l’audiovisuel et du numérique.'],
-        ['Pharos', 'Pharos recueille des signalements de contenus illicites.'],
+        'Pense au service qui surveille les manipulations venues de l’étranger.',
+        'Cherche son nom court, sans le confondre avec le régulateur Arcom.',
       ],
-      'Viginum détecte les campagnes de manipulation venues de l’étranger.',
     ),
-    libre(
-      VIGINUM_PROGRAMME,
-      'comment s’appelle la guerre menée avec des informations manipulées ? La guerre …',
-      ['informationnelle', 'guerre informationnelle', 'la guerre informationnelle', 'de l’information'],
-      [
-        ['économique', 'Elle passe par le commerce, pas par les informations.'],
-        ['civile', 'Une guerre civile oppose des habitants d’un même pays par les armes.'],
-      ],
-      'La guerre informationnelle utilise l’information comme arme.',
+    avec(
+      libre(
+        VIGINUM_PROGRAMME,
+        'comment s’appelle la guerre menée avec des informations manipulées ? La guerre …',
+        ['informationnelle', 'guerre informationnelle', 'la guerre informationnelle', 'de l’information'],
+        [
+          ['économique', 'Elle passe par le commerce, pas par les informations.'],
+          ['civile', 'Une guerre civile oppose des habitants d’un même pays par les armes.'],
+        ],
+        'La guerre informationnelle utilise l’information comme arme.',
+      ),
+      ['Pense à un conflit où les messages servent d’armes.', 'Demande-toi avec quelle arme ce conflit se mène.'],
     ),
-    libre(
-      LOIS_2018,
-      'en quelle année ont été promulguées les lois contre la manipulation de l’information en période électorale ? (en chiffres)',
-      ['2018'],
+    avec(
+      libre(
+        LOIS_2018,
+        'en quelle année ont été promulguées les lois contre la manipulation de l’information en période électorale ? (en chiffres)',
+        ['2018'],
+        [
+          ['1881', '1881 est la date de la loi sur la liberté de la presse.'],
+          ['2021', '2021 est l’année de création de Viginum.'],
+        ],
+        'Les lois « anti-fake news » ont été promulguées en décembre 2018.',
+      ),
       [
-        ['1881', '1881 est la date de la loi sur la liberté de la presse.'],
-        ['2021', '2021 est l’année de création de Viginum.'],
+        'Pense aux lois récentes sur les fausses informations avant un vote.',
+        'Écarte 1881. Souviens-toi qu’elles précèdent la création de Viginum.',
       ],
-      'Les lois « anti-fake news » ont été promulguées en décembre 2018.',
     ),
   ],
   docs: [
@@ -1191,33 +1643,42 @@ const information: Notion = {
         'L’enquête montre qu’elles sont pilotées depuis un autre État.',
       ],
       qs: [
-        lecture(
-          CRITERES,
-          'Quels indices du texte font penser à une ingérence numérique étrangère ?',
-          'un message faux, diffusé massivement et automatiquement, piloté de l’étranger',
+        avec(
+          lecture(
+            CRITERES,
+            'Quels indices du texte font penser à une ingérence numérique étrangère ?',
+            'un message faux, diffusé massivement et automatiquement, piloté de l’étranger',
+            [
+              [
+                'un message vrai, publié par un seul habitant',
+                'Le texte décrit un message faux et des centaines de comptes.',
+              ],
+              ['un désaccord signé entre deux voisins', 'Un désaccord n’est ni automatisé ni piloté de l’étranger.'],
+              [
+                'le seul fait qu’on parle d’élections',
+                'Parler d’élections est normal : ce sont les procédés qui alertent.',
+              ],
+            ],
+            'Contenu trompeur, diffusion artificielle massive et acteur étranger : les critères concordent.',
+          ),
           [
-            [
-              'un message vrai, publié par un seul habitant',
-              'Le texte décrit un message faux et des centaines de comptes.',
-            ],
-            ['un désaccord signé entre deux voisins', 'Un désaccord n’est ni automatisé ni piloté de l’étranger.'],
-            [
-              'le seul fait qu’on parle d’élections',
-              'Parler d’élections est normal : ce sont les procédés qui alertent.',
-            ],
+            'Relis les quatre lignes. Repère le nombre de comptes et leur origine.',
+            'Cherche trois indices : le message est faux, répété en masse et piloté d’ailleurs.',
           ],
-          'Contenu trompeur, diffusion artificielle massive et acteur étranger : les critères concordent.',
         ),
-        lecture(
-          MISSION,
-          'Quel service a pour mission de détecter ce genre de campagne ?',
-          'Viginum',
-          [
-            ['le conseil municipal', 'Il règle les affaires de la commune.'],
-            ['le Conseil de la vie collégienne', 'Il traite de la vie du collège.'],
-            ['la Cour des comptes', 'Elle contrôle l’usage de l’argent public.'],
-          ],
-          'Viginum détecte et caractérise les campagnes de manipulation en ligne venues de l’étranger.',
+        avec(
+          lecture(
+            MISSION,
+            'Quel service a pour mission de détecter ce genre de campagne ?',
+            'Viginum',
+            [
+              ['le conseil municipal', 'Il règle les affaires de la commune.'],
+              ['le Conseil de la vie collégienne', 'Il traite de la vie du collège.'],
+              ['la Cour des comptes', 'Elle contrôle l’usage de l’argent public.'],
+            ],
+            'Viginum détecte et caractérise les campagnes de manipulation en ligne venues de l’étranger.',
+          ),
+          ['Repère que la campagne vient d’un autre État.', 'Cherche le service qui détecte ces manipulations.'],
         ),
       ],
     },
@@ -1230,33 +1691,42 @@ const information: Notion = {
         'L’article est introuvable chez d’autres médias.',
       ],
       qs: [
-        lecture(
-          PRATIQUES,
-          'Quelle pratique de manipulation l’adresse modifiée révèle-t-elle ?',
-          'l’usurpation de l’identité d’un média par un nom de domaine trompeur',
-          [
-            ['le secret des sources du journal', 'Ce secret protège un journaliste, il ne copie pas un site.'],
-            ['une aide publique à la presse', 'Une aide publique n’imite pas un journal.'],
+        avec(
+          lecture(
+            PRATIQUES,
+            'Quelle pratique de manipulation l’adresse modifiée révèle-t-elle ?',
+            'l’usurpation de l’identité d’un média par un nom de domaine trompeur',
             [
-              'le pluralisme des médias',
-              'Le pluralisme réunit des médias distincts qui ne se font pas passer l’un pour l’autre.',
+              ['le secret des sources du journal', 'Ce secret protège un journaliste, il ne copie pas un site.'],
+              ['une aide publique à la presse', 'Une aide publique n’imite pas un journal.'],
+              [
+                'le pluralisme des médias',
+                'Le pluralisme réunit des médias distincts qui ne se font pas passer l’un pour l’autre.',
+              ],
             ],
-          ],
-          'Une adresse presque identique fait croire qu’il s’agit du vrai journal.',
+            'Une adresse presque identique fait croire qu’il s’agit du vrai journal.',
+          ),
+          ['Observe l’adresse et l’apparence de la page.', 'Demande-toi pour qui le site essaie de se faire passer.'],
         ),
-        lecture(
-          RECOUPEMENT,
-          'Quel réflexe Karim doit-il avoir avant de partager ?',
-          'vérifier l’adresse et recouper avec d’autres médias',
-          [
-            ['partager vite pour prévenir ses amis', 'Partager vite diffuse peut-être une fausse information.'],
-            ['croire le site, car il ressemble à un journal', 'L’apparence peut être copiée.'],
+        avec(
+          lecture(
+            RECOUPEMENT,
+            'Quel réflexe Karim doit-il avoir avant de partager ?',
+            'vérifier l’adresse et recouper avec d’autres médias',
             [
-              'croire le site, car il a beaucoup de publicités',
-              'La publicité peut au contraire signaler un but lucratif.',
+              ['partager vite pour prévenir ses amis', 'Partager vite diffuse peut-être une fausse information.'],
+              ['croire le site, car il ressemble à un journal', 'L’apparence peut être copiée.'],
+              [
+                'croire le site, car il a beaucoup de publicités',
+                'La publicité peut au contraire signaler un but lucratif.',
+              ],
             ],
+            'Vérifier et recouper les sources protège contre la désinformation.',
+          ),
+          [
+            'Repère les indices qui rendent la page douteuse.',
+            'Cherche un geste simple : contrôler avant de partager.',
           ],
-          'Vérifier et recouper les sources protège contre la désinformation.',
         ),
       ],
     },
