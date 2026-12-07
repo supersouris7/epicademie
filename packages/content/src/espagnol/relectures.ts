@@ -34,4 +34,7 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'e4-imparfait-terminaisons', version: 1, lot: 'es-4e-03', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e4-imparfait-ir-ser-ver', version: 1, lot: 'es-4e-03', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e4-imparfait-emploi', version: 1, lot: 'es-4e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-preterito-indefinido', version: 2, lot: 'es-4e-04', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-passe-simple-irreguliers', version: 1, lot: 'es-4e-04', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-passe-simple-emploi', version: 1, lot: 'es-4e-04', date: '2026-12-07', verdict: 'ok' },
 ];
