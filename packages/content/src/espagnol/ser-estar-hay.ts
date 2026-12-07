@@ -1,4 +1,4 @@
-import type { Chapter, Level, QuestionDraft, Skill } from '../types.ts';
+import type { Chapter, Level, QuestionDraft, Sens, Skill } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { CONJUGAISONS } from './conjugaisons.generated.ts';
 import { PERSONS, PRONOUN, type Person } from './present-reguliers-faits.ts';
@@ -125,7 +125,7 @@ const CHOICE_BASE: readonly Phrase[] = [
   phrase('Javier', 'el hermano de Clara.', 'ser', 'el', IDENTITY),
   phrase('Antonio', 'muy satisfecho.', 'estar', 'el', STATE),
   phrase('Mi amigo', 'francés.', 'ser', 'el', NATION),
-  phrase('El jarrón', 'roto.', 'estar', 'el', 'Le vase a changé : il a été cassé. C’est un état, donc « estar ».'),
+  phrase('El jarrón', 'roto.', 'estar', 'el', 'Le vase a été cassé : c’est un état, donc « estar ».'),
 ];
 
 const CHOICE_PLURAL: readonly Phrase[] = [
@@ -182,7 +182,15 @@ function typedTraps(s: Phrase) {
   return list.filter((t, i) => t.text !== good && list.findIndex((u) => u.text === t.text) === i);
 }
 
-const answerStep = (value: string) => `Réponse : **${value}**`;
+// ——— Bulles : une idée par bulle, chacune dit quoi faire ; la dernière donne la réponse ———
+
+const personStep = (p: Person) => `Choisis la personne du verbe : ici, « ${subjectOf(p)} ».`;
+const clueStep = (why: string) => `Observe ce que dit la phrase. ${why}`;
+const tableStep = (v: Copula) => `Lis le présent de « ${v} » : ${table(v)}.`;
+const chooseStep = (value: string) => `Choisis la forme : **${value}**`;
+const writeStep = (value: string) => `Écris la forme : **${value}**`;
+const linkStep = (pairs: readonly (readonly [string, string])[]) =>
+  `Relie les paires : **${pairs.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**`;
 
 /** Niveau 1 d'une notion de conjugaison : la forme parmi trois. */
 function recognise(v: Copula, rng: Rng): QuestionDraft {
@@ -199,7 +207,7 @@ function recognise(v: Copula, rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Trouve d’abord le pronom qui peut remplacer le sujet.',
-    steps: [`Le sujet correspond à « ${subjectOf(s.person)} ».`, s.why, answerStep(good)],
+    steps: [personStep(s.person), clueStep(s.why), chooseStep(good)],
   };
 }
 
@@ -217,8 +225,9 @@ function distinguish(v: Copula, rng: Rng): QuestionDraft {
       ),
       hint: 'Commence par la forme dont tu es le plus sûr.',
       steps: [
-        `« ${v} » est irrégulier : ses formes s’apprennent par cœur.`,
-        answerStep(shuffled.map((p) => `${PRONOUN[p]} ${form(v, p)}`).join(' ; ')),
+        `Retiens que « ${v} » est irrégulier : ses formes s’apprennent par cœur.`,
+        tableStep(v),
+        linkStep(shuffled.map((p) => [PRONOUN[p], form(v, p)])),
       ],
     };
   }
@@ -235,7 +244,7 @@ function distinguish(v: Copula, rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Le sujet contient-il « moi » ou « toi » ? Remplace-le par un pronom.',
-    steps: [`Le sujet correspond à « ${subjectOf(s.person)} ».`, s.why, answerStep(good)],
+    steps: [personStep(s.person), clueStep(s.why), chooseStep(good)],
   };
 }
 
@@ -251,7 +260,7 @@ function write(v: Copula, rng: Rng): QuestionDraft {
       blanks: [{ mode: 'text', accepted: [good] }],
     },
     hint: 'Remplace le sujet par un pronom, puis récite le présent jusqu’à lui. Pense aux accents écrits.',
-    steps: [`Le sujet correspond à « ${subjectOf(s.person)} ».`, `${v} au présent : ${table(v)}.`, answerStep(good)],
+    steps: [personStep(s.person), tableStep(v), writeStep(good)],
   };
 }
 
@@ -262,7 +271,7 @@ function master(prompt: string, s: Phrase): QuestionDraft {
     answer: { kind: 'text', accepted: dotted(right(s)) },
     traps: typedTraps(s),
     hint: 'Demande-toi ce que dit la phrase (qui, quoi, quand, où, en train de quoi), puis cherche le sujet.',
-    steps: [s.why, `La forme à employer correspond à « ${subjectOf(s.person)} ».`, answerStep(shown(s))],
+    steps: [clueStep(s.why), personStep(s.person), writeStep(shown(s))],
   };
 }
 
@@ -286,7 +295,8 @@ function document<T extends { readonly before: string; readonly after: string }>
   }: {
     readonly instruction: string;
     readonly value: (item: T) => string;
-    readonly why: (item: T) => string;
+    /** Bulle d'une phrase à compléter : `rank` à partir de 1. */
+    readonly why: (item: T, rank: number) => string;
     readonly hint: string;
   },
 ): QuestionDraft {
@@ -304,7 +314,10 @@ function document<T extends { readonly before: string; readonly after: string }>
       blanks: items.map((i) => ({ mode: 'text' as const, accepted: [value(i)] })),
     },
     hint,
-    steps: [...items.map((i) => `Ligne ${i.line} : ${why(i)}`), answerStep(items.map((i) => value(i)).join(' ; '))],
+    steps: [
+      ...items.map((i, k) => `Lis la ligne ${i.line} pour la phrase ${k + 1}. ${why(i, k + 1)}`),
+      `Écris les trois réponses dans l’ordre : **${items.map((i) => value(i)).join(' ; ')}**`,
+    ],
   };
 }
 
@@ -336,7 +349,7 @@ const SER_SCENES: readonly Scene<Phrase>[] = [
       at(1, phrase('Javier', 'el primo de Alicia.', 'ser', 'el', IDENTITY)),
       at(1, phrase('Javier, tú', 'el primo de Alicia, ¿no?', 'ser', 'tu', IDENTITY)),
       at(2, phrase('Javier y Alicia', 'de Gijón.', 'ser', 'ellos', ORIGIN)),
-      at(2, phrase('Alicia, tú y Javier', 'de Gijón, ¿no?', 'ser', 'vosotros', ORIGIN)),
+      at(2, phrase('En España, Alicia, tú y Javier', 'de Gijón, ¿no?', 'ser', 'vosotros', ORIGIN)),
     ],
   },
 ];
@@ -352,7 +365,7 @@ const ESTAR_SCENES: readonly Scene<Phrase>[] = [
     items: [
       at(1, phrase('Inés', 'en la fila de arriba.', 'estar', 'el', PLACE)),
       at(2, phrase('Inés y su hermano', 'muy contentos.', 'estar', 'ellos', STATE)),
-      at(2, phrase('Inés, tú y tu hermano', 'muy contentos, ¿no?', 'estar', 'vosotros', STATE)),
+      at(2, phrase('En España, Inés, tú y tu hermano', 'muy contentos, ¿no?', 'estar', 'vosotros', STATE)),
       at(3, phrase('Inés, tú', 'preparando la tarta, ¿no?', 'estar', 'tu', ONGOING)),
     ],
   },
@@ -366,7 +379,7 @@ const ESTAR_SCENES: readonly Scene<Phrase>[] = [
     items: [
       at(1, phrase('Gonzalo, ¿tú', 'en casa de tus abuelos?', 'estar', 'tu', PLACE)),
       at(2, phrase('Gonzalo y su primo', 'en el jardín.', 'estar', 'ellos', PLACE)),
-      at(2, phrase('Gonzalo, tú y tu primo', 'en el jardín, ¿no?', 'estar', 'vosotros', PLACE)),
+      at(2, phrase('En España, Gonzalo, tú y tu primo', 'en el jardín, ¿no?', 'estar', 'vosotros', PLACE)),
       at(3, phrase('Gonzalo', 'escuchando música.', 'estar', 'el', ONGOING)),
     ],
   },
@@ -411,11 +424,11 @@ function conjugationQuestion(v: Copula, rng: Rng, level: Level): QuestionDraft {
   if (level === 2) return distinguish(v, rng);
   if (level === 3) return write(v, rng);
   if (level === 4)
-    return master(`Écris la forme de « ${v} » qui manque :`, rng.pick(v === 'ser' ? SER_HARD : ESTAR_HARD));
+    return master(`Écris au présent la forme de « ${v} » qui manque :`, rng.pick(v === 'ser' ? SER_HARD : ESTAR_HARD));
   return document(rng, rng.pick(v === 'ser' ? SER_SCENES : ESTAR_SCENES), {
     instruction: `Lis le document, puis complète avec « ${v} » au présent :`,
     value: right,
-    why: (i) => `avec « ${i.before.replace('¿', '')} », on emploie « ${right(i)} ». ${i.why}`,
+    why: (i) => `Prends la personne « ${subjectOf(i.person)} » : ${i.why}`,
     hint: 'Dans chaque phrase, repère le sujet : il a pu changer par rapport au document.',
   });
 }
@@ -431,9 +444,6 @@ const USES: readonly (readonly [string, Copula, string])[] = [
   ['dire une action en cours', 'estar', 'Estoy cantando.'],
 ];
 
-const USE_RULE =
-  '« ser » : qui l’on est, origine, métier, heure. « estar » : lieu, état, action en cours (avec le gérondif).';
-
 function choiceQuestion(rng: Rng, level: Level): QuestionDraft {
   if (level === 1) {
     const s = rng.pick(CHOICE_BASE.filter((c) => c.person === 'el'));
@@ -441,14 +451,14 @@ function choiceQuestion(rng: Rng, level: Level): QuestionDraft {
     const confused = form(other(s.verb), 'el');
     const { answer, traps } = options(rng, good, [
       [confused, `« ${confused} » vient de « ${other(s.verb)} ». ${s.why}`],
-      ['tiene', '« tiene » vient de « tener » (avoir) : il ne dit ni qui l’on est ni où l’on est.'],
+      [form(s.verb, 'ellos'), `Bon verbe, mais « ${form(s.verb, 'ellos')} » est au pluriel.`],
     ]);
     return {
       prompt: `Quel mot complète la phrase ? « ${sentence(s)} »`,
       answer,
       traps,
-      hint: 'La phrase dit-elle qui est la personne ou la chose, ou bien où et dans quel état elle se trouve ?',
-      steps: [s.why, answerStep(good)],
+      hint: 'La phrase dit-elle qui est le sujet ? Ou bien où il est, et dans quel état ?',
+      steps: [clueStep(s.why), 'Garde le singulier : le sujet est une seule personne ou chose.', chooseStep(good)],
     };
   }
   if (level === 2) {
@@ -465,7 +475,11 @@ function choiceQuestion(rng: Rng, level: Level): QuestionDraft {
           chosen.map((u) => [u[0], u[2]]),
         ),
         hint: 'Cherche dans chaque phrase le mot qui indique un lieu, une personne, une heure ou une action.',
-        steps: [USE_RULE, answerStep(chosen.map((u) => `${u[0]} : ${u[2]}`).join(' ; '))],
+        steps: [
+          'Pense à « ser » pour l’origine, le métier et l’heure.',
+          'Pense à « estar » pour le lieu, l’état et l’action en cours.',
+          linkStep(chosen.map((u) => [u[0], u[2].replace(/\.$/, '')])),
+        ],
       };
     }
     const s = rng.pick(CHOICE_PLURAL);
@@ -482,7 +496,7 @@ function choiceQuestion(rng: Rng, level: Level): QuestionDraft {
       answer,
       traps,
       hint: 'Décide d’abord du verbe, puis de la personne.',
-      steps: [s.why, `Le sujet correspond à « ${subjectOf(s.person)} ».`, answerStep(good)],
+      steps: [clueStep(s.why), personStep(s.person), chooseStep(good)],
     };
   }
   if (level === 3) {
@@ -492,14 +506,15 @@ function choiceQuestion(rng: Rng, level: Level): QuestionDraft {
       prompt: `« ser » ou « estar » ? Écris la forme au présent : « ${sentence(s)} »`,
       answer: { kind: 'cloze', parts: [`${s.before} `, ` ${s.after}`], blanks: [{ mode: 'text', accepted: [good] }] },
       hint: 'Dit-on qui est le sujet et d’où il vient, ou bien où il est et dans quel état ?',
-      steps: [s.why, `Le sujet correspond à « ${subjectOf(s.person)} ».`, answerStep(good)],
+      steps: [clueStep(s.why), personStep(s.person), writeStep(good)],
     };
   }
-  if (level === 4) return master('« ser » ou « estar » ? Écris la forme qui manque :', rng.pick(CHOICE_HARD));
+  if (level === 4)
+    return master('« ser » ou « estar » ? Écris au présent la forme qui manque :', rng.pick(CHOICE_HARD));
   return document(rng, rng.pick(CHOICE_SCENES), {
     instruction: 'Lis le document, puis complète avec « ser » ou « estar » au présent :',
     value: right,
-    why: (i) => `${i.why} On écrit « ${right(i)} ».`,
+    why: (i) => i.why,
     hint: 'Pour chaque phrase, demande-toi : identité, origine, événement ou bien lieu, état, action en cours ?',
   });
 }
@@ -521,7 +536,7 @@ const presence = (before: string, after: string, good: HayForm, why: string): Pr
 });
 
 const A_NOUN = 'On annonce quelque chose avec un article indéfini : « hay » (il y a).';
-const NUMBER = 'Après « hay » vient un nombre ; le verbe ne change pas au pluriel.';
+const NUMBER = 'Devant un nombre, on emploie « hay » (il y a), même au pluriel.';
 const QUANTITY = 'Avec un mot de quantité, ou sans article, on emploie « hay » (il y a).';
 const ONE = 'On situe quelque chose de précis (article défini ou possessif), au singulier : « está ».';
 const MANY = 'On situe des choses ou des personnes précises (article défini ou possessif), au pluriel : « están ».';
@@ -568,6 +583,15 @@ function hayWhy(text: string, s: Presence): string {
   if (s.good === 'hay') return `« ${text} » situe quelque chose de précis. ${s.why}`;
   return `« ${text} » n’a pas le bon nombre. ${s.why}`;
 }
+
+/** Étapes de « hay » : l'indice dans la phrase, le nombre, puis la réponse. */
+const haySteps = (s: Presence, last: string): string[] => [
+  `Regarde les mots autour du trou. ${s.why}`,
+  s.good === 'hay'
+    ? 'Retiens que « hay » garde la même forme au singulier et au pluriel.'
+    : 'Compte les personnes ou les choses : une seule, ou plusieurs ?',
+  last,
+];
 
 const hayShown = (s: Presence) => (s.before === '' || s.before === '¿' ? capital(s.good) : s.good);
 
@@ -627,7 +651,7 @@ function hayQuestion(rng: Rng, level: Level): QuestionDraft {
       answer,
       traps,
       hint: 'Regarde le petit mot devant le nom : annonce-t-on quelque chose de nouveau ou situe-t-on quelque chose de précis ?',
-      steps: [s.why, answerStep(s.good)],
+      steps: haySteps(s, `Choisis le mot : **${s.good}**`),
     };
   }
   if (level === 3) {
@@ -636,7 +660,7 @@ function hayQuestion(rng: Rng, level: Level): QuestionDraft {
       prompt: `Complète avec « hay », « está » ou « están » (pense aux accents) : « ${sentence(s)} »`,
       answer: { kind: 'cloze', parts: [`${s.before} `, ` ${s.after}`], blanks: [{ mode: 'text', accepted: [s.good] }] },
       hint: 'Un article défini ou un indéfini ? Une seule chose ou plusieurs ?',
-      steps: [s.why, answerStep(s.good)],
+      steps: haySteps(s, `Écris le mot : **${s.good}**`),
     };
   }
   if (level === 4) {
@@ -650,13 +674,13 @@ function hayQuestion(rng: Rng, level: Level): QuestionDraft {
         ...HAY_FORMS.filter((f) => f !== s.good).map((f) => ({ text: f, why: hayWhy(f, s) })),
       ],
       hint: 'La phrase annonce-t-elle une présence, une obligation, ou situe-t-elle quelque chose de précis ?',
-      steps: [s.why, answerStep(hayShown(s))],
+      steps: haySteps(s, `Écris le mot : **${hayShown(s)}**`),
     };
   }
   return document(rng, rng.pick(HAY_SCENES), {
     instruction: 'Lis le document, puis complète avec « hay », « está » ou « están » :',
     value: (i) => i.good,
-    why: (i) => `${i.why} On écrit « ${i.good} ».`,
+    why: (i) => i.why,
     hint: 'Dans chaque phrase à compléter, regarde le mot placé devant le nom.',
   });
 }
@@ -668,6 +692,7 @@ interface Spec {
   readonly id: string;
   readonly title: string;
   readonly version: number;
+  readonly sens: Sens;
   readonly memo: readonly string[];
   /** Partie du programme travaillée. */
   readonly detail: string;
@@ -675,11 +700,12 @@ interface Spec {
   readonly generate: (rng: Rng, level: Level) => QuestionDraft;
 }
 
-const skill = ({ id, title, version, memo, detail, sources, generate }: Spec): Skill => ({
+const skill = ({ id, title, version, sens, memo, detail, sources, generate }: Spec): Skill => ({
   id,
   title,
   levels: 5,
   version,
+  sens: [sens],
   lesson: {
     memo,
     source: `${PROGRAMME} — ${detail}`,
@@ -691,11 +717,17 @@ const skill = ({ id, title, version, memo, detail, sources, generate }: Spec): S
 const ser = skill({
   id: 'e5-ser',
   title: 'Ser : dire qui l’on est',
-  version: 1,
+  version: 2,
+  sens: {
+    type: 'usage',
+    text: 'Avec « ser », tu peux dire d’où tu viens ou quel métier fait quelqu’un.',
+    source: 'rae-dpd-ser',
+    citation: 'Su padre es médico; Soy de Madrid.',
+  },
   memo: [
-    '« ser » (être) relie le sujet à un **attribut** : qui il est, son origine, son métier. « Soy Inés. Soy de Sevilla. »',
-    'Présent : soy, eres, es, somos, sois, son. Il sert aussi pour l’heure : « Es la una. Son las tres. »',
-    'Et pour le jour (« Hoy es martes. ») ou le propriétaire (« Es de Inés. »). Avec « usted », on dit « es ».',
+    '« ser » (être) relie le sujet à un **attribut** : identité, origine, métier, comme « Soy Inés ».',
+    'Apprends son présent : soy, eres, es (aussi avec « usted »), somos, sois, son.',
+    'Utilise-le aussi pour l’heure (« Son las cinco »), le jour et le propriétaire (« Es de Pablo »).',
   ],
   detail: 'Présent des verbes irréguliers : ser.',
   sources: ['rae-dle-ser', 'rae-dpd-ser', 'rae-dpd-estar'],
@@ -705,25 +737,38 @@ const ser = skill({
 const estar = skill({
   id: 'e5-estar',
   title: 'Estar : situer et dire un état',
-  version: 1,
+  version: 2,
+  sens: {
+    type: 'usage',
+    text: 'Avec « estar », tu peux montrer qu’une action est en train de se dérouler.',
+    source: 'rae-dpd-estar',
+    citation: 'presenta la acción en el curso de su desarrollo',
+  },
   memo: [
-    '« estar » (être, se trouver) dit un lieu ou un **état** : « Estoy en casa. Estoy contento. » Avec le **gérondif**, il montre une action en cours : « Estoy cantando. »',
-    'Présent : estoy, estás, está, estamos, estáis, están. Garde les accents. Pour la date : « Hoy estamos a lunes. »',
-    'Pour la saison : « Estamos en primavera. » Pour prendre des nouvelles : « ¿Cómo estás? »',
+    '« estar » (être, se trouver) dit un lieu ou un **état** : « Estoy en casa », « Estoy contento ».',
+    'Apprends son présent avec ses accents : estoy, estás, está, estamos, estáis, están.',
+    'Ajoute le **gérondif** pour une action en cours (« Estoy cantando ») ; pour la date ou la saison, emploie aussi « estar ».',
   ],
   detail: 'Présent des verbes irréguliers : estar ; estar + gérondif.',
   sources: ['rae-dle-estar', 'rae-dpd-estar'],
   generate: (rng, level) => conjugationQuestion('estar', rng, level),
 });
 
-// Identifiant historique conservé (progression des élèves) : version 2, à cinq niveaux.
+// Identifiant historique conservé (progression des élèves) : à cinq niveaux.
 const serOrEstar = skill({
   id: 'e5-ser-estar',
   title: 'Choisir entre ser et estar',
-  version: 2,
+  version: 3,
+  sens: {
+    type: 'savais-tu',
+    text: '« Juan es listo » veut dire qu’il est intelligent, « Juan está listo » qu’il est prêt.',
+    source: 'rae-dpd-estar',
+    citation: 'Juan es listo [= inteligente] que Juan está listo [= preparado]',
+  },
   memo: [
-    'Le français « être » a deux traductions. « ser » : qui l’on est, origine, métier, heure, événement qui a lieu. « estar » : lieu, **état**, action en cours.',
-    'Compare : « Inés es de Sevilla » (origine) et « Inés está en Sevilla » (lieu). « Es listo » : il est intelligent ; « Está listo » : il est prêt.',
+    '« ser » dit qui l’on est : identité, origine, métier, heure, événement qui a lieu.',
+    '« estar » dit le lieu, l’**état** ou l’action en cours.',
+    'Compare « Es listo » (il est intelligent) et « Está listo » (il est prêt).',
   ],
   detail: 'Présent des verbes irréguliers : ser et estar.',
   sources: ['rae-dle-ser', 'rae-dpd-ser', 'rae-dle-estar', 'rae-dpd-estar'],
@@ -734,9 +779,16 @@ const hay = skill({
   id: 'e5-hay',
   title: 'Hay : dire ce qu’il y a',
   version: 1,
+  sens: {
+    type: 'usage',
+    text: '« Hay que » te sert à dire qu’il faut faire quelque chose, sans désigner personne.',
+    source: 'espagnol-college-2025',
+    citation: 'Obligation impersonnelle (hay que).',
+  },
   memo: [
-    '« hay » veut dire « il y a » : c’est un **verbe impersonnel**, invariable ici. On l’emploie devant un **article indéfini** (un, unas…), un nombre, une quantité ou un nom seul : « Hay un libro. Hay dos libros. No hay leche. »',
-    'Avec un **article défini** (el, la, los, las) ou un **possessif** (mi, tu…), on situe avec « está / están » : « El libro está en la mesa. » « hay que » + infinitif : il faut.',
+    '« hay » (il y a) est un **verbe impersonnel** : « Hay un libro », « Hay dos libros », « No hay pan ».',
+    'Emploie-le avec un **article indéfini**, un nombre, une quantité ou un nom seul ; « hay que » veut dire « il faut ».',
+    'Avec un **article défini** ou un **possessif**, situe avec « está » ou « están ».',
   ],
   detail: 'Obligation impersonnelle (hay que) ; situer et dénombrer des personnes et des objets.',
   sources: ['rae-dle-haber', 'rae-dpd-haber', 'rae-dle-estar', 'rae-dpd-estar'],
