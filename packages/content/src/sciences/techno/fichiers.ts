@@ -170,6 +170,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     {
       definition: 'l’unité élémentaire d’information, notée 0 ou 1',
       reponse: 'bit',
+      pourquoi: 'Pense à la plus petite unité : elle prend seulement deux valeurs.',
       article: 'le' as const,
       indefini: 'un bit',
       erreurs: [
@@ -180,6 +181,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     {
       definition: 'l’unité d’information composée de huit bits',
       reponse: 'octet',
+      pourquoi: 'Pense à l’unité qui regroupe plusieurs bits, comme dans « kilo… ».',
       article: 'l’' as const,
       indefini: 'un octet',
       erreurs: [
@@ -190,6 +192,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     {
       definition: 'l’organisation des dossiers et des fichiers en forme d’arbre',
       reponse: 'arborescence',
+      pourquoi: 'Imagine un arbre : des dossiers se divisent en branches.',
       article: 'l’' as const,
       indefini: 'une arborescence',
       erreurs: [
@@ -204,7 +207,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     hint: 'C’est un mot du vocabulaire des données : unité ou organisation ?',
     steps: [
       'Lis bien la définition : parle-t-elle d’une unité ou d’une organisation ?',
-      `Cherche le mot qui désigne ${mot.definition}.`,
+      mot.pourquoi,
       `Écris la réponse : **${mot.reponse}**.`,
     ],
     targetSeconds: 35,
@@ -310,14 +313,16 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       steps: [
         'Pars du dossier le plus général, « Documents ».',
         `Descends dans le dossier « ${places[i]} », qui contient le fichier.`,
-        `Écris le chemin, c’est-à-dire la suite des dossiers : **${bon}**.`,
+        `Choisis le chemin, c’est-à-dire la suite des dossiers : **${bon}**.`,
       ],
       targetSeconds: 50,
     };
   }
   const libre = rng.pick([200, 400, 500, 700]);
   const [x, y, z] = rng.shuffle(NOMS);
-  const [n1, n2, n3] = [`${x}.mp4`, `${y}.jpg`, `${z}.csv`];
+  // Extensions mélangées : le type du fichier ne doit pas désigner la bonne réponse.
+  const [e1, e2, e3] = rng.shuffle(['mp4', 'jpg', 'csv']);
+  const [n1, n2, n3] = [`${x}.${e1}`, `${y}.${e2}`, `${z}.${e3}`];
   const petits = rng.int(2, 8);
   const gros = libre + rng.int(1, 5) * 100;
   const bonne = n2;
@@ -366,7 +371,7 @@ const base = notion(
     sens: [
       {
         type: 'usage',
-        text: 'Ranger tes données dans des fichiers permet de les retrouver dans une arborescence.',
+        text: 'Tu stockes tes données dans des fichiers, puis tu les retrouves dans une arborescence.',
         source: PROGRAMME,
         citation: 'les stocker dans des fichiers, les retrouver dans une arborescence',
       },

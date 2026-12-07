@@ -150,8 +150,13 @@ const SAISIES: readonly { texte: string; mot: Notion; article: 'l’' | 'la' | '
 
 const niveau3 = (rng: Rng): QuestionDraft => {
   const s = rng.pick(SAISIES);
+  const trace = s.mot === 'trace numérique';
+  // « géolocalisation » ou « historique » ne sont que des exemples de traces : on demande le nom général.
+  const consigne = trace
+    ? 'Écris en deux mots le nom général de ce genre d’information.'
+    : 'Écris le mot qui nomme cette action.';
   return {
-    prompt: `${s.texte} Écris le mot (ou le groupe de mots) du vocabulaire de la sécurité numérique qui correspond.`,
+    prompt: `${s.texte} ${consigne}`,
     ...saisie(
       [
         ...formes(s.mot, s.article),
@@ -159,7 +164,14 @@ const niveau3 = (rng: Rng): QuestionDraft => {
           ? ['traces numériques', 'des traces numériques', 'la trace numérique']
           : [`une ${s.mot}`]),
       ],
-      TERMES.filter((x) => x !== s.mot).map((x) => [x, `« ${maj(x)} » désigne : ${SENS[x]}.`] as const),
+      [
+        ...TERMES.filter((x) => x !== s.mot).map((x) => [x, `« ${maj(x)} » désigne : ${SENS[x]}.`] as const),
+        ...(trace
+          ? ['géolocalisation', 'historique'].map(
+              (x) => [x, 'C’est un exemple : écris en deux mots le nom général.'] as const,
+            )
+          : []),
+      ],
     ),
     hint: 'Cette action sert-elle à se présenter, à le prouver, à conserver ou à laisser une marque ?',
     steps: [

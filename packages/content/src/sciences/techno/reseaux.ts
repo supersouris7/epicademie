@@ -353,7 +353,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     hint: 'Imagine le dessin : d’où partent les liaisons ?',
     steps: [
       'Dessine le réseau : place le commutateur, puis chaque liaison.',
-      'Observe la forme : les liaisons partent toutes d’un même centre.',
+      'Observe la forme : les liaisons partent d’un centre, comme les branches d’une étoile.',
       `Retiens la réponse : **${bonne}**.`,
     ],
     targetSeconds: 50,
@@ -367,7 +367,7 @@ const base = notion(
     memo: [
       'Un **réseau local** relie des **terminaux** par des **liaisons** filaires (câble) ou sans fil (Wi-Fi).',
       'Le **commutateur** distribue les données, le **routeur** relie des réseaux, le **serveur** répond aux demandes.',
-      'La **topologie** est la forme du réseau, et chaque terminal est identifié pour recevoir ses données.',
+      'La **topologie** est la forme du réseau (en étoile : tout part d’un centre) ; chaque terminal est identifié.',
     ],
     sens: [
       {

@@ -175,7 +175,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       ['3018', '30 18'],
       [
         ['3020', 'Le numéro national unique pour le harcèlement et le cyberharcèlement est aujourd’hui le 3018.'],
-        ['17', 'Le 17 est le numéro de la police et de la gendarmerie en urgence ; le numéro demandé a 4 chiffres.'],
+        ['17', 'Le numéro demandé a 4 chiffres : c’est celui prévu contre le harcèlement.'],
       ],
     ),
     hint: 'Un numéro à 4 chiffres, le même contre le harcèlement et le cyberharcèlement.',
