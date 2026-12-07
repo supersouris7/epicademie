@@ -353,6 +353,6 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     word: 'épeler',
     forms: ['épeler', 'épelles'],
     definition: 'Dire les lettres d’un mot une par une.',
-    example: 'Pour épeler « sol », on dit : ese, o, ele.',
+    example: 'Pour épeler « hoja », on dit : hache, o, jota, a.',
   },
 ];

@@ -96,9 +96,19 @@ const say = (text: string) => text.replace(/[¿?¡!]/g, '').trim();
 const DOING: Readonly<Record<Formula['family'], string>> = {
   salut: 'tu salues',
   conge: 'tu pars',
-  politesse: 'tu remercies, tu t’excuses ou tu réponds à un merci',
-  nouvelles: 'tu demandes ou donnes des nouvelles',
+  politesse: 'tu es poli',
+  nouvelles: 'tu parles de comment ça va',
 };
+
+/** Action propre à une formule, quand sa famille en réunit plusieurs. */
+const OWN_DOING: Readonly<Record<string, string>> = {
+  gracias: 'tu remercies',
+  'de nada': 'tu réponds à un merci',
+  perdón: 'tu t’excuses',
+  '¿qué tal?': 'tu demandes des nouvelles',
+  'bien, gracias': 'tu donnes des nouvelles',
+};
+const doing = (f: Formula) => OWN_DOING[f.es] ?? DOING[f.family];
 
 /** Même formule, ou l'une contient l'autre (« gracias » et « bien, gracias »). */
 const overlap = (a: Formula, b: Formula) => a.es.includes(b.es) || b.es.includes(a.es);
@@ -282,7 +292,7 @@ const saluer: Skill = {
         hint: 'Demande-toi à quel moment d’une rencontre on prononce ces mots : arrivée, départ ou politesse ?',
         steps: [
           `Lis la formule : « ${say(f.es)} ».`,
-          `Pense au moment où on la dit : ${DOING[f.family]}.`,
+          `Pense au moment où on la dit : ${doing(f)}.`,
           `Retiens son sens : **${f.fr}**.`,
         ],
       };
@@ -300,7 +310,7 @@ const saluer: Skill = {
         traps,
         hint: 'Repère le moment (arrivée, départ, remerciement, excuse) avant de choisir.',
         steps: [
-          `Repère ce que tu fais : ${DOING[f.family]}.`,
+          `Repère ce que tu fais : ${doing(f)}.`,
           `Cherche la formule qui veut dire « ${say(f.fr)} ».`,
           `Choisis la réponse : **${f.es}**`,
         ],
@@ -392,7 +402,7 @@ const saluer: Skill = {
         hint: `La formule commence par la lettre « ${f.es.replace(/[¿¡]/g, '').slice(0, 1)} ».`,
         steps: [
           `Repère le sens demandé : « ${say(french)} ».`,
-          `Cherche la formule que tu dis quand ${DOING[f.family]}.`,
+          `Cherche la formule que tu dis quand ${doing(f)}.`,
           `Écris cette formule : **${f.es}**`,
         ],
       };
@@ -464,7 +474,7 @@ function recognisePresentation({ rng, name, age }: Draw): QuestionDraft {
     hint: 'Cherche la forme qui correspond à « je ».',
     steps: [
       'Repère qui parle : c’est toi, donc « je ».',
-      isName ? 'Cherche la forme de « je » : « me llamo ».' : 'Cherche la forme de « je » de tener : « tengo ».',
+      isName ? 'Cherche la forme de « je » : « me llamo ».' : 'Cherche la forme de « tener » pour « je » : « tengo ».',
       `Choisis la phrase : **${right}**`,
     ],
   };
@@ -567,7 +577,7 @@ function completePresentation({ rng, name, age }: Draw): QuestionDraft {
     hint: 'Quel est le présent de « tener » pour ce sujet ?',
     steps: [
       `Repère le sujet : « ${subject} ».`,
-      'Pense au verbe « tener », employé pour dire l’âge.',
+      'Pense à la série : yo tengo, tú tienes, él ou ella tiene.',
       `Écris la forme qui va avec ce sujet : **${have(p)}**`,
     ],
   };
@@ -648,7 +658,7 @@ function readPresentation({ rng, name, age }: Draw): QuestionDraft {
     ],
     hint: 'Trouve la ligne qui parle de cette personne, puis le nombre placé avant « años ».',
     steps: [
-      `Lis la ligne ${askOther ? 3 : 2} : elle parle ${de(who)}.`,
+      askOther ? `Lis la ligne 3 : elle parle ${de(who)}.` : `Lis les lignes 1 et 2 : c’est ${who} qui parle.`,
       'Repère le nombre placé avant « años ».',
       `Commence par « Tiene », car tu parles ${de(who)}.`,
       `Écris la réponse : **Tiene ${ageWords(years)}.**`,
@@ -682,7 +692,7 @@ const presenter: Skill = {
     [
       'Dis ton nom avec llamarse, un **verbe pronominal** : « Me llamo Clara ».',
       'Change le **pronom réfléchi** avec la personne : me, te, se, nos, os, se.',
-      'Dis ton âge avec tener, comme « avoir » : « Tengo doce años ».',
+      'Dis ton âge avec tener : « Tengo doce años » ; pour demander : « ¿Cuántos años tienes? »',
     ],
     '(Se) présenter de manière simple en indiquant son nom et son âge.',
     ['rae-dle-llamar', 'rae-dle-tener', 'rae-dpd-pronombres-atonos', 'rae-dpd-cardinales'],
@@ -794,6 +804,7 @@ const nombres: Skill = {
     }
     if (level === 2) {
       const set = rng.pick(NEIGHBOURS);
+      const [unit, teen] = set;
       return {
         prompt: `Associe chaque mot à son nombre : ${rng
           .shuffle(set)
@@ -805,9 +816,9 @@ const nombres: Skill = {
         ),
         hint: 'Ces mots se ressemblent : regarde leur fin (-ce, -ta, -nte, dieci-).',
         steps: [
-          'Compare les trois mots : leur fin change.',
-          'Repère le plus court : il désigne le plus petit nombre.',
           'Cherche la dizaine : « veinte », ou un mot fini par -nta.',
+          `Repère le petit nombre appris par cœur : « ${numberWord(unit)} » vaut ${unit}.`,
+          `Donne au mot qui reste, « ${numberWord(teen)} », la valeur ${teen}.`,
           `Associe ainsi : **${set.map((n) => `${numberWord(n)} = ${n}`).join(' ; ')}**`,
         ],
       };
@@ -932,6 +943,10 @@ type Kind = 'aguda' | 'llana' | 'esdrújula';
 const KINDS: readonly Kind[] = ['aguda', 'llana', 'esdrújula'];
 const kindOf = (w: Word): Kind => at(KINDS, w.syllables.length - 1 - w.stress);
 
+/** Place de la syllabe tonique, dans le même ordre que `KINDS`. */
+const PLACES = ['la dernière', 'l’avant-dernière', 'la 3e depuis la fin'] as const;
+const placeOf = (w: Word) => at(PLACES, w.syllables.length - 1 - w.stress);
+
 const syllableTraps = (w: Word) =>
   w.syllables
     .filter((s) => noAccent(s) !== noAccent(stressed(w)))
@@ -981,8 +996,8 @@ const alphabet: Skill = {
   lesson: lesson(
     [
       'L’**alphabet** espagnol a 27 lettres, dont ñ (eñe) ; b et v se prononcent pareil, h est muet (sauf dans ch).',
-      'La **tilde** montre la **syllabe tonique** ; sans elle, après voyelle, n ou s, appuie sur l’avant-dernière, sinon sur la dernière.',
-      'Nomme le mot **aguda**, **llana** ou **esdrújula** : appui sur la dernière, l’avant-dernière ou la troisième en partant de la fin.',
+      'Appuie où est la **tilde** ; sans elle, mot fini par voyelle, n ou s : avant-dernière, sinon dernière.',
+      'Selon la **syllabe tonique** (dernière, avant-dernière, 3e depuis la fin) : **aguda**, **llana**, **esdrújula**.',
     ],
     'Épeler des mots ; respect de l’accent tonique ; repérage des accents écrits.',
     [
@@ -1119,8 +1134,7 @@ const alphabet: Skill = {
       hint: 'Pour chaque mot, trouve d’abord la syllabe tonique, puis compte depuis la fin.',
       steps: [
         ...found.map(
-          (w) =>
-            `Regarde « ${written(w)} » (${w.syllables.join(' - ')}) : voix sur « ${stressed(w)} », donc ${kindOf(w)}.`,
+          (w) => `Regarde « ${written(w)} » (${w.syllables.join(' - ')}) : voix sur ${placeOf(w)}, donc ${kindOf(w)}.`,
         ),
         `Retiens le classement : **${found.map((w) => `${written(w)} = ${kindOf(w)}`).join(' ; ')}**`,
       ],
