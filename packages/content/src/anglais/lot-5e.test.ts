@@ -3,6 +3,8 @@ import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { skillLevels, type Level, type Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
 import { ENGLISH_PRESENT_5E_CHAPTER, ADVERBS, FRAMES } from './present-5e.ts';
@@ -42,14 +44,14 @@ const find = (id: string, level: Level, part: string) => {
 describe('anglais 5e : présent simple, be + ing et prétérit', () => {
   it('8 notions à 5 niveaux, identifiants historiques conservés', () => {
     expect(LOT.map((s) => [s.id, s.version])).toEqual([
-      ['a5-present-formes', 1],
-      ['a5-present-ou-be-ing', 1],
-      ['a5-adverbes-frequence', 1],
+      ['a5-present-formes', 2],
+      ['a5-present-ou-be-ing', 2],
+      ['a5-adverbes-frequence', 2],
       ['a5-marqueurs-temps', 1],
       ['a5-preterit-regulier', 2],
       ['a5-preterit', 2],
       ['a5-preterit-did', 1],
-      ['a5-phrase', 2],
+      ['a5-phrase', 3],
     ]);
   });
 
@@ -198,6 +200,30 @@ describe('anglais 5e : présent simple, be + ing et prétérit', () => {
     for (const x of questions('a5-marqueurs-temps', 4)) {
       if (x.answer.kind !== 'text' || !x.answer.accepted[0]!.startsWith('in ')) continue;
       expect(text(x, `${x.answer.accepted[1]!}’ time`), x.prompt).toBe(true);
+    }
+  });
+
+  it('explications lisibles, sens de chaque notion, aucun indice du détecteur', () => {
+    for (const { chapter } of CHAPTERS)
+      for (const s of chapter.skills.filter((x) => LOT.includes(x))) {
+        expect(analyzeSkill(s, chapter).counts, s.id).toEqual({});
+        expect(s.sens?.length, s.id).toBeGreaterThan(0);
+        expect(sensIssues(s), s.id).toEqual([]);
+      }
+  });
+
+  it('pronom sujet, formes courtes de be : écritures correctes acceptées', () => {
+    const neg = find('a5-present-formes', 4, 'négative : « Tom plays football');
+    expect(text(neg, `He doesn’t play football ${/football (.+)\. »/.exec(neg.prompt)![1]!}.`)).toBe(true);
+    const adv = find('a5-adverbes-frequence', 4, '« Tom is ');
+    const [, adverb, end] = /« (\w+) » à sa place : « Tom is (\w+)\./.exec(adv.prompt)!;
+    expect(text(adv, `Tom’s ${adverb} ${end}.`)).toBe(true);
+    const tell = find('a5-phrase', 4, 'Every day, Tom plays football');
+    expect(text(tell, 'Yesterday, he played football.')).toBe(true);
+    for (const q of questions('a5-present-ou-be-ing', 5)) {
+      if (q.answer.kind !== 'cloze') throw new Error('texte à trous attendu');
+      const last = q.answer.blanks[2]!;
+      expect(last.mode === 'text' && last.accepted.some((a) => a.startsWith('’s not '))).toBe(true);
     }
   });
 
