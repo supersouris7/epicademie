@@ -403,6 +403,7 @@ function futureQuestion(rng: Rng, level: Level): QuestionDraft {
   if (level === 4) {
     const s = rng.pick(FP_SUBJECTS);
     const p = s.person;
+    const subj = s.text.replace(/ y$/, '');
     const right = `${ir(p)} a ${it.v}`;
     const others = rng
       .shuffle(PERSONS.filter((q) => ir(q) !== ir(p)))
@@ -410,7 +411,7 @@ function futureQuestion(rng: Rng, level: Level): QuestionDraft {
         (q) =>
           [
             `${ir(q)} a ${it.v}`,
-            `« ${ir(q)} » va avec « ${PRONOUN[q]} » ; « ${s.text} » = ${PRONOUN[p]}, donc « ${ir(p)} ».`,
+            `« ${ir(q)} » va avec « ${PRONOUN[q]} » ; « ${subj} » = ${PRONOUN[p]}, donc « ${ir(p)} ».`,
           ] as const,
       );
     const traps = distractors(
@@ -427,7 +428,7 @@ function futureQuestion(rng: Rng, level: Level): QuestionDraft {
       answer: { kind: 'text', accepted: dotted(right) },
       traps: traps.map(([text, why]) => ({ text, why })),
       hint: 'Remplace d’abord le sujet par un pronom, puis écris trois mots : « ir », « a », le verbe à l’infinitif.',
-      steps: verbSteps(p, s.text, `Écris les trois mots : **${right}**`),
+      steps: verbSteps(p, subj, `Écris les trois mots : **${right}**`),
     };
   }
 
@@ -840,13 +841,13 @@ const gerondifSkill = skill({
   memo: [
     'Avec « estar » + **gérondif**, on dit ce qu’on fait en ce moment : estoy hablando, está comiendo.',
     'Le gérondif se forme sur le **radical** : -ar donne -ando, -er et -ir donnent -iendo.',
-    'Quelques verbes sont à part : decir donne diciendo, dormir donne durmiendo.',
+    'Quelques verbes sont à part : decir donne diciendo, pedir pidiendo, dormir durmiendo, venir viniendo, leer leyendo.',
   ],
   detail: 'Le gérondif : estar + gérondif.',
   sources: ['rae-dpd-modelos-conjugacion', 'rae-dle-estar'],
   sens: {
     type: 'savais-tu',
-    text: 'Le gérondif de « decir » est « diciendo » : le « e » du radical devient « i ».',
+    text: 'Le gérondif de « decir » (dire) est « diciendo », pas « deciendo ».',
     source: 'rae-dpd-modelos-conjugacion',
     citation: 'diciendo',
   },
@@ -896,7 +897,7 @@ const encliseSkill = skill({
   memo: [
     'L’**enclise** : le **pronom complément** (me, te, lo, la, le) se colle à la fin du verbe, à l’impératif, à l’infinitif et au gérondif : dime, cantarlo.',
     'Si le mot obtenu est une **esdrújula**, il prend une **tilde** : cuenta + lo = cuéntalo ; pensando + lo = pensándolo.',
-    'Avec un seul pronom, le gérondif prend toujours une tilde ; l’infinitif n’en prend en général pas.',
+    'Avec un seul pronom, le gérondif prend toujours une tilde ; l’infinitif et l’impératif d’une syllabe (dime, hazlo) n’en prennent en général pas.',
   ],
   detail: 'L’enclise : infinitif / gérondif / impératif.',
   sources: ['rae-dpd-tilde'],

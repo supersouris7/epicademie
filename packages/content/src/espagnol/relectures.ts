@@ -31,4 +31,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'e4-present-irreguliers', version: 2, lot: 'es-4e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e4-present-zco', version: 1, lot: 'es-4e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e4-present-orthographe', version: 1, lot: 'es-4e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-estar-gerondio', version: 1, lot: 'es-4e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-ir-a-infinitivo', version: 1, lot: 'es-4e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-imperativo', version: 1, lot: 'es-4e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-enclisis', version: 1, lot: 'es-4e-02', date: '2026-12-07', verdict: 'ok' },
 ];
