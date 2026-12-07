@@ -1,7 +1,7 @@
 import type { Rng } from '../rng.ts';
 import type { Level, QuestionDraft, Skill } from '../types.ts';
 import { notion3e } from './grammaire-3e-outils.ts';
-import { aChoisir, aEcrire, aRelier, completer, qcm, relier, saisie, segment, texte } from './grammaire-5e-outils.ts';
+import { aEcrire, aRelier, completer, qcm, relier, saisie, segment, texte } from './grammaire-5e-outils.ts';
 import { aCompleter } from './texte-a-trous-4e.ts';
 import { at, avecOuSansAccents, pickN } from './outils.ts';
 import {
@@ -14,6 +14,7 @@ import {
   FIGURES,
   GROUPES_CONNOTES,
   LEXIQUE,
+  MOTS_NOUVEAUX,
   MOTS_SAVANTS,
   PASSAGES_LEXIQUE,
   PHRASES_FIGURES,
@@ -21,6 +22,8 @@ import {
   SENS_ETYMOLOGIE,
   SENS_FIGURES_3E,
   SENS_LEXIQUE_3E,
+  TEXTES_CONNOTES,
+  TEXTES_FIGURES,
   faitsVocabulaire3e,
   type Element,
   type GroupeConnote,
@@ -51,6 +54,8 @@ const decrit = (m: MotSavant): string =>
   m.racine
     ? `« ${m.racine} » et ${m.parts.map((p) => `« ${p} » (${element(p).sens})`).join(' et ')}`
     : m.parts.map((p) => `« ${p} » (${element(p).sens})`).join(' et ');
+
+const ORIGINES = 'Rappelle-toi : « omni- », « -vore » et « -cide » sont latins, les autres sont grecs.';
 
 const deuxElements = MOTS_SAVANTS.filter((m) => m.parts.length === 2);
 
@@ -140,46 +145,31 @@ function etymologieDraft(rng: Rng, level: Level): QuestionDraft {
     }
     case 4: {
       const m = rng.pick(MOTS_SAVANTS);
-      const e = element(rng.pick(m.parts));
-      const piege: (readonly [string, string])[] = m.parts
-        .filter((p) => p !== e.forme)
-        .map((p) => [p, `« ${p} » signifie « ${element(p).sens} », pas « ${e.sens} ».`] as const);
-      if (m.racine) piege.push([m.racine, `« ${m.racine} » est un mot français : l’élément savant est la fin du mot.`]);
-      // Dans « philanthrope », l'élément se lit « anthrope » : cette écriture est juste aussi.
-      const lu = m.mot === 'philanthrope' && e.forme === 'anthropo-' ? ['anthrope', '-anthrope'] : [];
-      return saisie([...e.ecritures, ...lu], piege, {
-        prompt: `Écris l’élément du mot « ${m.mot} » qui signifie « ${e.sens} ».`,
-        hint: 'Découpe le mot en morceaux et cherche le sens de chacun.',
-        etapes: [
-          `Décompose le mot « ${m.mot} » en deux morceaux.`,
-          `Cherche lequel des morceaux signifie « ${e.sens} ».`,
+      const fin = element(at(m.parts, m.parts.length - 1));
+      return completer(
+        [
+          aEcrire('Mot savant :', ...avecOuSansAccents(m.mot)),
+          aEcrire('Langue d’origine de la fin du mot (grec ou latin) :', fin.langue),
         ],
-      });
+        {
+          prompt: `Écris le mot qui désigne ${m.designe} : il commence par « ${m.amorce} ». Puis écris la langue d’origine de sa fin.`,
+          hint: 'Aucun élément n’est donné : retrouve ceux qui disent les deux idées de la définition.',
+          etapes: ['Découpe la définition en idées et cherche un élément pour chacune.', ORIGINES],
+        },
+      );
     }
     default: {
-      const m = rng.pick(deuxElements);
-      const [a, b] = m.parts.map(element) as [Element, Element];
-      const sensDe = (e: Element) => {
-        const options = [
-          e.sens,
-          ...pickN(
-            rng,
-            ELEMENTS.filter((x) => x.sens !== e.sens),
-            3,
-          ).map((x) => x.sens),
-        ];
-        return aChoisir(`Sens de « ${e.forme} » :`, rng.shuffle(options), e.sens);
-      };
+      const m = rng.pick(MOTS_NOUVEAUX);
       return completer(
-        [sensDe(a), sensDe(b), aChoisir(`Langue d’origine de « ${b.forme} » :`, ['grec', 'latin'], b.langue)],
+        [
+          aEcrire(m.explication, ...m.accepte),
+          aEcrire(`Langue d’origine de « ${m.lu} » (grec ou latin) :`, element(m.element).langue),
+        ],
         {
-          prompt: 'Lis la phrase. Pour chaque trou, choisis la bonne réponse.',
+          prompt: `Lis la phrase. Le mot « ${m.mot} » est nouveau : explique-le grâce à l’élément « ${m.lu} ».`,
           figure: texte([m.phrase], 'La phrase'),
-          hint: 'Découpe le mot savant en deux éléments, puis cherche le sens et l’origine de chacun.',
-          etapes: [
-            'Lis la phrase et repère le mot savant.',
-            'Décompose-le en deux éléments et cherche le sens de chacun.',
-          ],
+          hint: `Pense à un mot déjà vu qui contient « ${m.lu} ».`,
+          etapes: [`Repère « ${m.lu} » dans « ${m.mot} » et retrouve son sens.`, ORIGINES],
         },
       );
     }
@@ -265,28 +255,19 @@ function figuresDraft(rng: Rng, level: Level): QuestionDraft {
       );
     }
     default: {
-      const noms = rng.shuffle(pickN(rng, FIGURES, 3));
-      const lignes = noms.map((f) => rng.pick(phrases('typique').filter((p) => p.figure === f)));
-      // Le texte seul décide des trous : un même extrait pose toujours les mêmes questions.
-      const [x, y, z] = [0, 1, 2] as const;
-      const effets = FIGURES.map((f) => `Elle ${EFFET_FIGURE[f]}`);
-      const nomDe = (i: number) => at(noms, i);
+      const lignes = rng.pick(TEXTES_FIGURES);
       return completer(
-        [
-          aChoisir(`Figure de la ligne ${x + 1} :`, [...FIGURES], nomDe(x)),
-          aChoisir(`Figure de la ligne ${y + 1} :`, [...FIGURES], nomDe(y)),
-          aChoisir(`Ce que fait la figure de la ligne ${z + 1} :`, effets, `Elle ${EFFET_FIGURE[nomDe(z)]}`),
-        ],
+        lignes.map((l, i) => aEcrire(`Figure de la ligne ${i + 1} :`, ...ECRITURES_FIGURE(l.figure))),
         {
-          prompt: 'Lis l’extrait de discours. Pour chaque trou, choisis la bonne réponse.',
+          prompt: 'Lis le texte. Pour chaque ligne, écris le nom de la figure de style.',
           figure: texte(
             lignes.map((l) => l.texte),
-            'Extrait d’un discours',
+            'Un petit texte',
           ),
           hint: 'Cherche dans chaque ligne des mots opposés, une exagération, une répétition ou une montée.',
           etapes: [
-            'Lis chaque ligne et repère ce qui la rend particulière.',
-            'Associe chaque ligne à sa figure, puis cherche ce que fait la figure demandée.',
+            'Lis tout le texte, puis reprends-le ligne par ligne.',
+            'Repère ce qui rend chaque ligne particulière avant de nommer la figure.',
           ],
         },
       );
@@ -383,58 +364,37 @@ function connotationDraft(rng: Rng, level: Level): QuestionDraft {
       );
     }
     case 4: {
-      const favorable = rng.int(0, 3) === 0;
-      const m = rng.pick(deValeur(favorable ? 'mélioratif' : 'péjoratif'));
-      const autre = rng.pick(m.groupe.mots.filter((x) => x.mot !== m.mot && x.valeur !== m.valeur));
-      const premiere = rng.int(0, 1) === 0;
-      const lignes = premiere ? [m.phrase, autre.phrase] : [autre.phrase, m.phrase];
+      const m = rng.pick([...deValeur('péjoratif'), ...deValeur('mélioratif')]);
+      const base = autreMot(m);
       return saisie(
         avecOuSansAccents(m.mot),
-        [[autre.mot, `« ${autre.mot} » ${DIT_DE(autre)} : il ne porte pas ce jugement.`]],
+        [[base.mot, `« ${base.mot} » ${DIT_DE(base)} : il ne porte pas le jugement demandé.`]],
         {
-          prompt: `Lis les deux phrases. Écris le mot qui porte un jugement ${favorable ? 'favorable' : 'défavorable'}.`,
-          figure: texte(lignes, 'Les phrases'),
-          hint: 'Les deux phrases ne changent que par un mot : compare ces deux mots.',
+          prompt: `Lis la première phrase. Complète la seconde avec un mot ${m.valeur} qui commence par « ${m.mot.slice(0, 3)} ».`,
+          figure: texte([base.phrase, m.phrase.replace(m.mot, '…')], 'Les phrases'),
+          hint: `Pense à un mot qui désigne ${m.groupe.designe}, avec un jugement ${m.valeur === 'péjoratif' ? 'défavorable' : 'favorable'}.`,
           etapes: [
-            'Repère le seul mot qui change d’une phrase à l’autre.',
-            `Demande-toi lequel ${favorable ? 'valorise' : 'rabaisse'} ce qu’il désigne.`,
+            `Repère ce que désigne la phrase : ${m.groupe.designe}.`,
+            `Cherche un mot ${m.valeur} pour le dire, puis vérifie ses premières lettres.`,
           ],
         },
       );
     }
     default: {
-      const g = rng.pick(GROUPES_CONNOTES.filter((x) => x.mots.some((m) => m.valeur === 'neutre')));
-      const p = at(
-        g.mots.filter((m) => m.valeur === 'péjoratif'),
-        0,
-      );
-      const n = at(
-        g.mots.filter((m) => m.valeur === 'neutre'),
-        0,
-      );
-      const lignes = rng.shuffle([`Premier témoin : « ${n.phrase} »`, `Second témoin : « ${p.phrase} »`]);
-      const jugement = 'un jugement défavorable';
+      const t = rng.pick(TEXTES_CONNOTES);
       return completer(
         [
-          aEcrire('Mot péjoratif :', ...avecOuSansAccents(p.mot)),
-          aChoisir(
-            'Les deux témoins parlent de :',
-            rng.shuffle(['la même réalité', 'deux réalités différentes']),
-            'la même réalité',
-          ),
-          aChoisir(
-            'Le mot péjoratif ajoute :',
-            rng.shuffle([jugement, 'un sens totalement différent', 'une information chiffrée']),
-            jugement,
-          ),
+          aEcrire('Mot mélioratif du texte :', ...avecOuSansAccents(t.melioratif)),
+          aEcrire('Mot péjoratif du texte :', ...avecOuSansAccents(t.pejoratif)),
+          aEcrire(`Mot neutre, absent du texte, qui désigne la même chose que le mot péjoratif :`, ...t.neutres),
         ],
         {
-          prompt: 'Lis les deux phrases. Pour chaque trou, écris ou choisis la bonne réponse.',
-          figure: texte(lignes, 'Les deux témoignages'),
-          hint: 'Compare les deux phrases : qu’est-ce qui change, à part un mot ?',
+          prompt: 'Lis le texte. Écris le mot qui valorise, le mot qui rabaisse, puis un mot qui ne juge pas.',
+          figure: texte([t.texte], 'Le texte'),
+          hint: 'Cherche les mots qui jugent. Pour le dernier trou, garde la chose désignée et enlève le jugement.',
           etapes: [
-            'Lis les deux phrases et repère le seul mot qui change.',
-            'Demande-toi si les deux mots désignent la même chose et lequel juge.',
+            'Repère dans le texte les mots qui portent un jugement, en bien ou en mal.',
+            'Pour le mot péjoratif, cherche comment désigner la même chose sans juger.',
           ],
         },
       );
@@ -501,7 +461,7 @@ function lexiqueDraft(rng: Rng, level: Level): QuestionDraft {
         [...m.ecritures.flatMap((e) => avecOuSansAccents(e))],
         autres.map((x) => [x.mot, `« ${x.mot} » veut dire : ${x.definition}.`] as const),
         {
-          prompt: `Écris le mot qui correspond à cette définition : « ${m.definition} ».`,
+          prompt: `Écris le mot de ${m.mot.length} lettres, commençant par « ${m.mot.slice(0, 2)} », qui veut dire : « ${m.definition} ».`,
           hint: `Pense à un mot ${m.domaine === 'émotion' ? 'qui nomme une émotion' : 'du vocabulaire de l’engagement'}.`,
           etapes: [
             'Lis la définition et repère l’idée principale.',
@@ -554,13 +514,14 @@ export const F3_VOCABULAIRE: readonly Skill[] = [
     title: 'Étymologie et formation savante',
     memo: [
       'Beaucoup de mots **savants** sont formés d’**éléments de composition** venus du grec ou du latin.',
-      'Exemple : « micro- » veut dire « petit » et « méga- » veut dire « grand ».',
+      'Du latin : « omni- » (tout), « -vore » (manger), « -cide » (tuer) ; les autres, ici, viennent du grec.',
       'L’**étymologie** raconte l’origine d’un mot : apprends le sens des éléments pour deviner un mot nouveau.',
     ],
     faits: [
       ...faitsVocabulaire3e('v3-prog-formation', 'v4-el-micro', 'v4-el-mega'),
       ...ELEMENTS.flatMap((e) => faitsVocabulaire3e(...e.faits)),
       ...MOTS_SAVANTS.flatMap((m) => faitsVocabulaire3e(...m.faits)),
+      ...faitsVocabulaire3e(...MOTS_NOUVEAUX.map((m) => m.faitId)),
     ],
     sens: SENS_ETYMOLOGIE,
     generate: etymologieDraft,

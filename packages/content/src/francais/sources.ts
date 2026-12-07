@@ -1349,6 +1349,19 @@ export const SOURCES: readonly Source[] = [
       ['signe', 'signe'],
     ] as const
   ).map(([id, word]) => ({ ...academie(id, word), consultedOn: '2026-12-07' })),
+  ...['omniscient', 'polychrome'].map((w) => ({ ...academie(w, w), consultedOn: '2026-12-07' })),
+  ...(
+    [
+      ['herbivore', 'herbivore'],
+      ['herbicide', 'herbicide'],
+      ['bactericide', 'bactéricide'],
+      ['francophile', 'francophile'],
+    ] as const
+  ).map(([id, word]) => ({
+    ...academie(id, word),
+    url: `https://www.cnrtl.fr/definition/academie9/${encodeURIComponent(word)}/adjectif`,
+    consultedOn: '2026-12-07',
+  })),
   {
     ...academie('plaidoyer', 'plaidoyer'),
     url: 'https://www.cnrtl.fr/definition/academie9/plaidoyer/nom',

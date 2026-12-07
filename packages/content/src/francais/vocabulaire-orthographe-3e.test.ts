@@ -22,9 +22,12 @@ import {
   FIGURES,
   GROUPES_CONNOTES,
   LEXIQUE,
+  MOTS_NOUVEAUX,
   MOTS_SAVANTS,
   PASSAGES_LEXIQUE,
   PHRASES_FIGURES,
+  TEXTES_CONNOTES,
+  TEXTES_FIGURES,
   TOUS_LES_FAITS_VOCABULAIRE_3E,
   faitVocabulaire3e,
 } from './vocabulaire-3e.donnees.ts';
@@ -52,14 +55,11 @@ describe('francais 3e — vocabulaire : données écrites', () => {
     for (const e of ELEMENTS) expect(e.ecritures).toContain(e.forme);
   });
 
-  it('formation savante : « philanthrope » n’est pas un simple bout à bout, et « anthrope » est accepté', () => {
+  it('formation savante : « philanthrope » n’est pas un simple bout à bout', () => {
     const questions = (level: Level) => tirages('f3-etymologie-savante', level).map((q) => JSON.stringify(q));
     const assemblage = questions(3).filter((q) => q.includes('philanthrope') && q.includes('philo- : aimer'));
     expect(assemblage.length).toBeGreaterThan(0);
     for (const q of assemblage) expect(q).not.toContain('bout à bout');
-    const element = questions(4).filter((q) => q.includes('« philanthrope » qui signifie « l’homme »'));
-    expect(element.length).toBeGreaterThan(0);
-    for (const q of element) expect(q).toContain('"anthrope"');
   });
 
   it('figures de style : les anaphores répètent bien leur mot de tête, chaque figure a des phrases des deux niveaux', () => {
@@ -254,4 +254,45 @@ describe('francais 3e — vocabulaire et orthographe', () => {
       expect(report.counts).toEqual({});
     },
   );
+});
+
+describe('francais 3e — exigences des niveaux hauts', () => {
+  const trousDe = (id: string, level: Level) =>
+    tirages(id, level).map((q) => (q.answer.kind === 'cloze' ? q.answer.blanks : []));
+
+  it('étymologie : saisie seule aux niveaux 4 et 5, mots nouveaux au niveau 5', () => {
+    for (const level of [4, 5] as const)
+      for (const b of trousDe('f3-etymologie-savante', level)) {
+        expect(b).toHaveLength(2);
+        expect(b.every((x) => x.mode === 'text')).toBe(true);
+      }
+    const vus = new Set(MOTS_SAVANTS.map((m) => m.mot));
+    for (const m of MOTS_NOUVEAUX) {
+      expect(vus.has(m.mot), m.mot).toBe(false);
+      expect(m.phrase, m.mot).toContain(m.mot);
+    }
+  });
+
+  it('figures : au niveau 5, trois figures différentes à écrire dans un même texte', () => {
+    for (const t of TEXTES_FIGURES) expect(new Set(t.map((l) => l.figure)).size).toBe(3);
+    for (const b of trousDe('f3-figures-style', 5)) expect(b.map((x) => x.mode)).toEqual(['text', 'text', 'text']);
+  });
+
+  it('connotation : au niveau 5, les mots jugeants sont dans le texte, pas le mot neutre', () => {
+    for (const t of TEXTES_CONNOTES) {
+      expect(t.texte).toContain(t.melioratif);
+      expect(t.texte).toContain(t.pejoratif);
+      for (const n of t.neutres) expect(t.texte.toLowerCase()).not.toMatch(new RegExp(`\\b${n}\\b`));
+    }
+    expect(TEXTES_CONNOTES.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it('lexique : au niveau 3, les premières lettres et la longueur désignent un seul mot', () => {
+    for (const q of tirages('f3-lexique-engagement-emotions', 3))
+      expect(JSON.stringify(q.prompt)).toMatch(/de \d+ lettres, commençant par/);
+  });
+
+  it('dictée : au niveau 5, quatre formes à choisir puis la règle', () => {
+    for (const b of trousDe('f3-dictee-choix-formes', 5)) expect(b).toHaveLength(5);
+  });
 });

@@ -442,7 +442,7 @@ function dicteeDraft(rng: Rng, level: Level): QuestionDraft {
       );
     }
     default: {
-      const ts = trous(rng, rng.shuffle(TYPES));
+      const ts = trous(rng, [...rng.shuffle(TYPES), rng.pick(TYPES)]);
       // Le texte seul décide des trous : la règle demandée est toujours celle de la deuxième phrase.
       const k = 1;
       const cible = at(ts, k);
@@ -456,7 +456,7 @@ function dicteeDraft(rng: Rng, level: Level): QuestionDraft {
           ),
         ],
         {
-          prompt: 'Lis la dictée. Pour chaque trou, choisis la forme correcte, puis la règle d’une phrase.',
+          prompt: 'Lis les quatre phrases. Pour chaque trou, choisis la forme correcte, puis la règle d’une phrase.',
           figure: texte(lignesDictee(ts), 'La dictée'),
           hint: HINT_DICTEE,
           etapes: [...ETAPES_DICTEE],

@@ -168,6 +168,8 @@ export interface MotSavant {
   readonly racine?: string;
   /** Ce que le mot désigne, après « le mot qui désigne… ». */
   readonly designe: string;
+  /** Premières lettres données au niveau 4. */
+  readonly amorce: string;
   /** Phrase d'exemple, écrite pour l'exercice. */
   readonly phrase: string;
   readonly faits: readonly string[];
@@ -178,6 +180,7 @@ export const MOTS_SAVANTS: readonly MotSavant[] = [
     mot: 'philanthrope',
     parts: ['philo-', 'anthropo-'],
     designe: 'une personne qui aime les hommes et les aide',
+    amorce: 'ph',
     phrase: 'Un philanthrope a financé la bibliothèque du collège.',
     faits: [
       fait('v3-mot-philanthrope', 'academie-philanthrope', 'Personne naturellement portée à aimer son prochain.'),
@@ -192,6 +195,7 @@ export const MOTS_SAVANTS: readonly MotSavant[] = [
     mot: 'omnivore',
     parts: ['omni-', '-vore'],
     designe: 'un animal qui mange de tout',
+    amorce: 'om',
     phrase: 'L’ours est un animal omnivore : il mange des baies, du miel et du poisson.',
     faits: [
       fait(
@@ -206,6 +210,7 @@ export const MOTS_SAVANTS: readonly MotSavant[] = [
     parts: ['-cide'],
     racine: 'insecte',
     designe: 'un produit qui tue les insectes',
+    amorce: 'in',
     phrase: 'Le jardinier choisit un insecticide naturel pour protéger ses rosiers.',
     faits: [fait('v3-mot-insecticide', 'academie-insecticide', 'Qui détruit les insectes.')],
   },
@@ -213,6 +218,7 @@ export const MOTS_SAVANTS: readonly MotSavant[] = [
     mot: 'anthropologie',
     parts: ['anthropo-', '-logie'],
     designe: 'la science qui étudie l’homme',
+    amorce: 'an',
     phrase: 'En anthropologie, on étudie comment vivent les groupes humains.',
     faits: [
       fait(
@@ -226,6 +232,7 @@ export const MOTS_SAVANTS: readonly MotSavant[] = [
     mot: 'géologie',
     parts: ['géo-', '-logie'],
     designe: 'la science qui étudie la terre',
+    amorce: 'géol',
     phrase: 'En géologie, on étudie les roches et le sol.',
     faits: [
       fait(
@@ -244,8 +251,94 @@ export const MOTS_SAVANTS: readonly MotSavant[] = [
     mot: 'polyglotte',
     parts: ['poly-', '-glotte'],
     designe: 'une personne qui parle plusieurs langues',
+    amorce: 'po',
     phrase: 'Notre guide est polyglotte : il parle quatre langues.',
     faits: [fait('v3-mot-polyglotte', 'academie-polyglotte', 'Qui parle plusieurs langues.')],
+  },
+];
+
+/** Mots du niveau 5, absents des niveaux précédents : à comprendre grâce à un élément connu. */
+export interface MotNouveau {
+  readonly mot: string;
+  /** Élément connu (forme de `ELEMENTS`) et son écriture dans le mot. */
+  readonly element: string;
+  readonly lu: string;
+  readonly phrase: string;
+  /** Phrase d'explication à compléter, et réponses acceptées. */
+  readonly explication: string;
+  readonly accepte: readonly string[];
+  readonly faitId: string;
+}
+
+const DETRUIRE = ['détruire', 'tuer', 'éliminer', 'supprimer', 'exterminer', 'éradiquer', 'detruire', 'eliminer'];
+
+export const MOTS_NOUVEAUX: readonly MotNouveau[] = [
+  {
+    mot: 'herbivore',
+    element: '-vore',
+    lu: '-vore',
+    phrase: 'Au parc animalier, le soigneur prépare à part les repas des animaux herbivores.',
+    explication: 'Un animal herbivore se nourrit surtout de (un mot) :',
+    accepte: ['végétaux', 'herbe', 'herbes', 'plantes', 'feuilles', 'verdure', 'vegetaux'],
+    faitId: fait('v3-nv-herbivore', 'academie-herbivore', 'Qui se nourrit d’herbe, de végétaux.'),
+  },
+  {
+    mot: 'herbicide',
+    element: '-cide',
+    lu: '-cide',
+    phrase: 'La commune n’utilise plus aucun produit herbicide dans ses allées.',
+    explication: 'Un produit herbicide sert à (un verbe) les mauvaises herbes :',
+    accepte: DETRUIRE,
+    faitId: fait('v3-nv-herbicide', 'academie-herbicide', 'Qui détruit les mauvaises herbes.'),
+  },
+  {
+    mot: 'bactéricide',
+    element: '-cide',
+    lu: '-cide',
+    phrase: 'L’infirmière se lave les mains avec un savon bactéricide.',
+    explication: 'Un savon bactéricide sert à (un verbe) les bactéries :',
+    accepte: DETRUIRE,
+    faitId: fait('v3-nv-bactericide', 'academie-bactericide', 'Qui détruit les bactéries.'),
+  },
+  {
+    mot: 'omniscient',
+    element: 'omni-',
+    lu: 'omni-',
+    phrase: 'Dans ce roman, le narrateur est omniscient.',
+    explication: 'Un narrateur omniscient sait (un mot) :',
+    accepte: ['tout'],
+    faitId: fait('v3-nv-omniscient', 'academie-omniscient', 'Qui sait tout, qui possède l’omniscience.'),
+  },
+  {
+    mot: 'omniprésent',
+    element: 'omni-',
+    lu: 'omni-',
+    phrase: 'Pendant la campagne, le visage du candidat est omniprésent.',
+    explication: 'Ce visage omniprésent se voit (un mot) :',
+    accepte: ['partout'],
+    faitId: fait('v3-nv-omnipresent', 'academie-omnipresent', 'Qui est présent partout et en tous lieux.'),
+  },
+  {
+    mot: 'polychrome',
+    element: 'poly-',
+    lu: 'poly-',
+    phrase: 'Le musée expose une statue en bois polychrome.',
+    explication: 'Cette statue est peinte de (un mot) couleurs :',
+    accepte: ['plusieurs', 'nombreuses', 'diverses', 'différentes', 'multiples', 'differentes'],
+    faitId: fait('v3-nv-polychrome', 'academie-polychrome', 'Peint, décoré de plusieurs couleurs.'),
+  },
+  {
+    mot: 'francophile',
+    element: 'philo-',
+    lu: '-phile',
+    phrase: 'Notre correspondante se dit francophile depuis son enfance.',
+    explication: 'Une personne francophile (un verbe) la France :',
+    accepte: ['aime', 'apprécie', 'adore', 'admire', 'affectionne', 'chérit', 'apprecie', 'cherit'],
+    faitId: fait(
+      'v3-nv-francophile',
+      'academie-francophile',
+      'Composé de franco- et de -phile, du grec philos, « qui aime ».',
+    ),
   },
 ];
 
@@ -442,6 +535,59 @@ export const PHRASES_FIGURES: readonly PhraseFigure[] = [
   ),
 ];
 
+/** Petits textes du niveau 5, écrits pour l'exercice : une figure différente par ligne. */
+export const TEXTES_FIGURES: readonly (readonly Pick<PhraseFigure, 'texte' | 'figure'>[])[] = [
+  [
+    {
+      figure: 'anaphore',
+      texte: 'Le matin de la course, personne ne parlait, personne ne souriait, personne ne regardait les autres.',
+    },
+    { figure: 'gradation', texte: 'Au coup de sifflet, les coureurs marchèrent vite, trottèrent, puis foncèrent.' },
+    { figure: 'antithèse', texte: 'À l’arrivée, le premier pleurait et le dernier riait.' },
+  ],
+  [
+    {
+      figure: 'gradation',
+      texte: 'Dans l’après-midi, quelques gouttes tombèrent, puis une averse, enfin des trombes d’eau.',
+    },
+    { figure: 'hyperbole', texte: 'En un instant, la rue principale est devenue un océan.' },
+    {
+      figure: 'anaphore',
+      texte:
+        'Alors les voisins ont apporté des seaux, les voisins ont prêté des bottes, les voisins ont logé des familles.',
+    },
+  ],
+  [
+    { figure: 'antithèse', texte: 'Notre salle de lecture paraît silencieuse, mais elle est bruyante d’idées.' },
+    { figure: 'anaphore', texte: 'Ici, un élève apprend ; ici, un voisin se repose ; ici, un curieux voyage.' },
+    { figure: 'hyperbole', texte: 'Et nos bénévoles y ont rangé des montagnes de livres.' },
+  ],
+  [
+    { figure: 'hyperbole', texte: 'Au départ du sentier, mon sac pesait plus lourd qu’une maison.' },
+    {
+      figure: 'gradation',
+      texte: 'Au fil des heures, mes jambes devinrent lourdes, puis douloureuses, enfin incapables d’avancer.',
+    },
+    { figure: 'antithèse', texte: 'Pourtant, si la montée fut pénible, la descente fut agréable.' },
+  ],
+  [
+    { figure: 'anaphore', texte: 'Qui ramasse les bouteilles ? Qui surveille les berges ? Qui alerte la mairie ?' },
+    { figure: 'antithèse', texte: 'Certains jettent leurs déchets, d’autres les ramassent.' },
+    { figure: 'gradation', texte: 'Sans nous, la rivière sera salie, puis empoisonnée, enfin morte.' },
+  ],
+  [
+    { figure: 'hyperbole', texte: 'Avant le concert, mon cœur battait si fort que toute la ville devait l’entendre.' },
+    {
+      figure: 'anaphore',
+      texte: 'J’ai pensé à mes répétitions, j’ai pensé à mon professeur, j’ai pensé à mes parents.',
+    },
+    {
+      figure: 'gradation',
+      texte: 'Après la dernière note, les applaudissements furent timides, puis nourris, enfin assourdissants.',
+    },
+  ],
+];
+
 export const SENS_FIGURES_3E: readonly Sens[] = [
   sens('savais-tu', 'Une hyperbole exagère pour donner plus de force à ce qu’on dit.', FAITS_FIGURES_3E.hyperbole),
   sens(
@@ -596,6 +742,68 @@ export const FAITS_CONNOTATION: readonly string[] = [
   'v4-def-connotation',
   'v4-def-pejoratif',
   'v4-def-melioratif',
+];
+
+const ENFANTS = ['enfants', 'enfant', 'les enfants'];
+const LOGEMENT = ['maison', 'logement', 'habitation', 'logis', 'une maison', 'un logement'];
+const BATEAU = ['bateau', 'navire', 'embarcation', 'un bateau', 'un navire'];
+const FOULE = ['foule', 'multitude', 'la foule', 'une foule'];
+
+/** Textes du niveau 5, écrits pour l'exercice : un mot qui valorise, un mot qui rabaisse. */
+export const TEXTES_CONNOTES: readonly {
+  readonly texte: string;
+  readonly melioratif: string;
+  readonly pejoratif: string;
+  readonly neutres: readonly string[];
+}[] = [
+  {
+    texte:
+      'La famille nous reçoit dans sa demeure. Soudain, un voisin crie par-dessus la haie : « Faites taire cette marmaille ! »',
+    melioratif: 'demeure',
+    pejoratif: 'marmaille',
+    neutres: ENFANTS,
+  },
+  {
+    texte:
+      'Le propriétaire nous fait visiter sa demeure. Puis il montre la rue d’en face : « Mon rival, lui, vit dans une bicoque. »',
+    melioratif: 'demeure',
+    pejoratif: 'bicoque',
+    neutres: LOGEMENT,
+  },
+  {
+    texte: 'Depuis sa demeure, le vieux marin regarde le port. « Je ne monterai jamais sur ce rafiot », dit-il.',
+    melioratif: 'demeure',
+    pejoratif: 'rafiot',
+    neutres: BATEAU,
+  },
+  {
+    texte:
+      'Les invités arrivent devant la demeure du maire. À la grille, c’est la cohue : chacun pousse pour passer le premier.',
+    melioratif: 'demeure',
+    pejoratif: 'cohue',
+    neutres: FOULE,
+  },
+  {
+    texte:
+      'Ma tante est économe : elle compare les prix avant d’acheter. Le jour des soldes, elle préfère éviter la cohue.',
+    melioratif: 'économe',
+    pejoratif: 'cohue',
+    neutres: FOULE,
+  },
+  {
+    texte:
+      'Mon père se dit économe : il éteint chaque lampe en sortant. « Et cette marmaille laisse tout allumé ! » soupire-t-il.',
+    melioratif: 'économe',
+    pejoratif: 'marmaille',
+    neutres: ENFANTS,
+  },
+  {
+    texte:
+      'Le pêcheur est économe : il répare ses filets au lieu d’en racheter. Un touriste se moque pourtant de son rafiot.',
+    melioratif: 'économe',
+    pejoratif: 'rafiot',
+    neutres: BATEAU,
+  },
 ];
 
 export const SENS_CONNOTATION_3E: readonly Sens[] = [
