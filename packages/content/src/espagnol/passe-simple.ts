@@ -414,7 +414,7 @@ interface Task {
 
 /** Phrases à deux temps possibles : seul le repère de temps décide. */
 const TASKS: readonly Task[] = [
-  { subject: 'yo', verb: 'ir', person: 'yo', after: 'al colegio en bici' },
+  { subject: 'yo', verb: 'ir', person: 'yo', after: 'a casa de mi primo en bici' },
   { subject: 'nosotros', verb: 'comer', person: 'nosotros', after: 'en el jardín' },
   { subject: 'mi abuela', verb: 'cantar', person: 'el', after: 'en el patio' },
   { subject: 'mis amigos', verb: 'bailar', person: 'ellos', after: 'en la plaza' },
