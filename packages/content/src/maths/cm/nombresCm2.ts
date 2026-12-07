@@ -125,7 +125,7 @@ const lireNiveau4 = (rng: Rng): QuestionDraft => {
       [Number(`${m}${k || ''}${u}`), 'Il manque des zéros : après les millions, chaque tranche compte 3 chiffres.'],
       [m * MILLION + k * 1000 + u * 10, 'Les zéros se placent avant ces chiffres, pas après.'],
     ]),
-    hint: 'Si un mot manque (« mille »), la tranche vaut 000.',
+    hint: 'Chaque tranche a 3 chiffres. Une tranche absente vaut 000.',
     steps: [
       `Écris les millions : ${m}.`,
       `Écris les milliers avec 3 chiffres : ${tranche(k)}.`,
@@ -350,7 +350,7 @@ const comparerNiveau2 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Le début est le même : regarde les centaines, puis les dizaines si besoin.',
     steps: [
-      'Compte les chiffres : les quatre nombres en ont 7 ou plus, tous autant.',
+      'Compte les chiffres : les quatre nombres en ont 7 chacun.',
       `Regarde le début : ${big(head * 1000)} est le même partout.`,
       'Compare ensuite les centaines, puis les dizaines et les unités.',
       `Choisis le plus grand : **${big(max)}**.`,
@@ -524,7 +524,7 @@ const droiteNiveau5 = (rng: Rng): QuestionDraft => {
   const res = (b - a) * step;
   return {
     prompt:
-      'La demi-droite montre le nombre de visiteurs d’un parc, depuis son ouverture. A est la date du premier week-end et B celle du dernier. Combien de visiteurs sont venus entre A et B ?',
+      'La demi-droite montre le nombre total de visiteurs d’un parc. A est atteint après le premier week-end, B après le dernier. Combien de visiteurs sont venus entre A et B ?',
     figure: droite(
       0,
       step,
@@ -593,8 +593,8 @@ const multiplesNiveau1 = (rng: Rng): QuestionDraft => {
     ),
     hint: `Cherche dans la table de multiplication de ${k}.`,
     steps: [
-      `Cherche dans la table de ${k}.`,
-      'Cherche le nombre qui y apparaît.',
+      `Récite la table de ${k} : ${k}, ${2 * k}, ${3 * k}, ${4 * k}…`,
+      'Cherche parmi les propositions le nombre qui est dans cette table.',
       `Vérifie : ${k} × ${q} = ${good}. Choisis **${good}**.`,
     ],
     targetSeconds: 20,
@@ -615,7 +615,7 @@ const multiplesNiveau2 = (rng: Rng): QuestionDraft => {
         why: `${n} ÷ ${d} ne tombe pas juste : ${n} = ${d} × ${Math.floor(n / d)} + ${n % d}.`,
       })),
     ),
-    hint: `Cherche dans quelle table de multiplication on trouve ${n}.`,
+    hint: 'Un diviseur de ce nombre le divise sans laisser de reste.',
     steps: [
       `Essaie de diviser ${n} par chaque proposition.`,
       'Cherche la division qui tombe juste, sans reste.',
