@@ -1978,4 +1978,18 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'L’État et les autorités qui décident au nom de tous.',
     'Une mairie exerce une part de la puissance publique.',
   ),
+  t(
+    'cide',
+    'CIDE',
+    [],
+    'La Convention internationale des droits de l’enfant, un texte signé par de nombreux pays.',
+    'La CIDE protège le droit d’un enfant à s’exprimer.',
+  ),
+  t(
+    'sujet-de-droit',
+    'sujet de droit',
+    ['sujets de droit'],
+    'Une personne ou une organisation qui a des droits et doit respecter les règles.',
+    'Toi, une association ou une mairie êtes des sujets de droit.',
+  ),
 ];

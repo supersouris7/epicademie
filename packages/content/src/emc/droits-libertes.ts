@@ -189,7 +189,7 @@ const etatDeDroit: Notion = {
   credit: CREDIT,
   memo: [
     'Dans un **État de droit**, la puissance publique obéit au droit : le pouvoir n’y est pas **arbitraire**.',
-    'La loi respecte le **bloc de constitutionnalité** : c’est la **hiérarchie des normes**, avec la **séparation des pouvoirs**.',
+    'La loi respecte le **bloc de constitutionnalité** (**hiérarchie des normes**) ; la **séparation des pouvoirs** partage le pouvoir.',
     'Exemple : si une administration viole tes droits, un juge peut examiner sa décision.',
   ],
   sens: [
@@ -210,7 +210,11 @@ const etatDeDroit: Notion = {
           ['à la séparation des pouvoirs', 'C’est au contraire l’une de ses conditions.'],
           ['à l’égalité devant la loi', 'C’est au contraire l’une de ses conditions essentielles.'],
         ],
-        ['Le concept d’État de droit s’oppose à la notion de pouvoir ', '.', ['arbitraire', 'despotique', 'absolu']],
+        [
+          'Le concept d’État de droit s’oppose à la notion de pouvoir ',
+          '.',
+          ['arbitraire', 'despotique', 'absolu', 'tyrannique', 'dictatorial', 'autoritaire', 'totalitaire'],
+        ],
         'Un pouvoir arbitraire décide selon sa seule volonté ; l’État de droit se soumet à des règles.',
       ),
       [
@@ -274,7 +278,11 @@ const etatDeDroit: Notion = {
           ],
           ['la souveraineté nationale', 'Elle dit à qui appartient le pouvoir, pas comment il est réparti.'],
         ],
-        ['La ', ' des pouvoirs vise à éviter la concentration du pouvoir.', ['séparation', 'separation']],
+        [
+          'La ',
+          ' des pouvoirs vise à éviter la concentration du pouvoir.',
+          ['séparation', 'separation', 'répartition', 'repartition', 'division'],
+        ],
         'Le pouvoir est distribué entre des organes indépendants : voter la loi, l’exécuter, rendre la justice.',
       ),
       [
@@ -291,7 +299,7 @@ const etatDeDroit: Notion = {
           ['à la seule police', 'La police agit dans le cadre du droit ; elle ne juge pas l’État.'],
           ['aux sondages d’opinion', 'Un sondage mesure une opinion, il ne juge pas.'],
         ],
-        ['L’action de l’État elle-même est soumise à la ', '.', ['justice', 'loi']],
+        ['L’action de l’État elle-même est soumise à la ', '.', ['justice', 'loi', 'Constitution']],
         'Un citoyen peut contester devant un juge une décision de l’État qui violerait ses droits.',
       ),
       [
@@ -381,7 +389,7 @@ const etatDeDroit: Notion = {
         ],
         [
           'Retrouve l’expression « sujets de … » : ceux à qui les règles s’appliquent.',
-          'Pense au nom de l’État qui se soumet aux règles.',
+          'Pense à ce que même l’État doit respecter.',
         ],
       ),
     ),
@@ -403,7 +411,7 @@ const etatDeDroit: Notion = {
       libre(
         DEFINITION,
         'quel adjectif désigne le pouvoir auquel l’État de droit s’oppose ? Le pouvoir …',
-        ['arbitraire', 'despotique', 'absolu'],
+        ['arbitraire', 'despotique', 'absolu', 'tyrannique', 'dictatorial', 'autoritaire', 'totalitaire'],
         [
           ['démocratique', 'L’État de droit ne s’oppose pas à la démocratie, mais au pouvoir sans règle.'],
           ['judiciaire', 'Le pouvoir judiciaire rend la justice : il fait partie de l’État de droit.'],
@@ -510,7 +518,7 @@ const etatDeDroit: Notion = {
           lecture(
             HIERARCHIE,
             'Pourquoi la loi doit-elle respecter un texte de 1789 ?',
-            'la DDHC fait partie du bloc de constitutionnalité, supérieur aux lois',
+            'parce que la Déclaration de 1789 fait partie du bloc de constitutionnalité, au-dessus des lois',
             [
               [
                 'parce qu’un texte ancien vaut toujours plus qu’un texte récent',
@@ -528,7 +536,7 @@ const etatDeDroit: Notion = {
             'La hiérarchie des normes place le bloc de constitutionnalité au-dessus des lois.',
           ),
           [
-            'Repère la date de la liberté en cause, à la ligne 2.',
+            'Repère la date citée à la ligne 2.',
             'Pense à la hiérarchie des normes : compare la place de ce texte et celle de la loi.',
           ],
         ),
@@ -630,7 +638,7 @@ const libertes: Notion = {
         [
           'Choisir librement de croire ou de ne pas croire relève de la liberté de ',
           '.',
-          ['conscience', 'croyance', 'religion'],
+          ['conscience', 'croyance', 'religion', 'pensée', 'pensee', 'opinion', 'culte'],
         ],
         'La liberté de conscience permet de croire ou de ne pas croire.',
       ),
@@ -758,7 +766,7 @@ const libertes: Notion = {
         ],
         [
           'Rappelle-toi ce que la loi réprime chez certains groupes qui exploitent leurs membres.',
-          'Observe qu’il qualifie les dérives que la loi réprime.',
+          'Pense à un adjectif formé sur un mot de la phrase.',
         ],
       ),
     ),
@@ -1085,7 +1093,7 @@ const justice: Notion = {
           ['à tirer au sort les jurés', 'Le tirage au sort concerne la cour d’assises.'],
           ['à annuler une loi', 'Un appel vise un jugement, pas une loi.'],
         ],
-        ['L’appel permet de juger une ', ' fois un litige.', ['seconde', 'deuxième', 'deuxieme', 'nouvelle']],
+        ['L’appel permet de juger une ', ' fois un litige.', ['seconde', 'deuxième', 'deuxieme', 'nouvelle', 'autre']],
         'L’appel est une voie de recours contre un premier jugement.',
       ),
       [
@@ -1407,13 +1415,13 @@ const justice: Notion = {
           lecture(
             PERSONNES_PUBLIQUES,
             'Pourquoi l’habitante s’adresse-t-elle au tribunal administratif ?',
-            'son litige implique une personne publique, la mairie',
+            'parce que son litige implique une personne publique, la mairie',
             [
               [
                 'parce qu’elle a commis un délit',
                 'Un délit est jugé par le tribunal correctionnel, dans l’ordre judiciaire.',
               ],
-              ['parce que c’est la Cour de cassation', 'Le tribunal administratif juge en première instance.'],
+              ['parce qu’elle forme un pourvoi en cassation', 'Le tribunal administratif juge en première instance.'],
               ['parce que les jurés y sont tirés au sort', 'Les jurés siègent en cour d’assises.'],
             ],
             'Les tribunaux administratifs jugent les litiges qui impliquent les personnes publiques.',
@@ -1519,7 +1527,7 @@ const declarations: Notion = {
         [
           'La sûreté signifie que les droits du citoyen sont protégés et qu’il doit se trouver en ',
           '.',
-          ['sécurité', 'securite'],
+          ['sécurité', 'securite', 'sûreté', 'surete', 'sureté'],
         ],
         'Police, gendarmerie, pompiers et douanes répondent à cette exigence de sûreté.',
       ),
@@ -1783,7 +1791,7 @@ const declarations: Notion = {
           ),
           [
             'Relis l’article 7 : repère les mots « accusé, arrêté ni détenu ».',
-            'Observe qui seule fixe les cas : demande-toi ce qui est alors interdit.',
+            'Repère ce qui fixe les cas : demande-toi ce qui est alors interdit.',
           ],
         ),
         avec(
