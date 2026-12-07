@@ -1,16 +1,26 @@
 import type { Skill } from '../types.ts';
-import { notion, type Notion } from './kit.ts';
+import { notionGuidee, type NotionGuidee } from './avant-la-france-guide.ts';
+import type { Preuve } from './kit.ts';
 import { PREUVES } from './reperes-5e-sources.ts';
 
 /**
- * 5e, « Repères de 5e » (lot hi-5e-04) : compétences « Se repérer dans le temps », « Se repérer dans l'espace » et
- * lexique spécifique du programme du cycle 4, appliquées aux trois thèmes d'histoire de 5e. Les repères chronologiques
- * sont ceux des rubriques « Principaux repères chronologiques à construire » des ressources Éduscol (complétés par la
- * prise de Bagdad, citée par le programme). Les textes à lire du niveau 5 sont écrits pour l'exercice.
+ * 5e, « Repères de 5e » (lot hi-5e-04, repassé par rp-hi-5e-04) : compétences « Se repérer dans le temps », « Se repérer
+ * dans l'espace » et lexique spécifique du programme du cycle 4, appliquées aux trois thèmes d'histoire de 5e. Les repères
+ * chronologiques sont ceux des rubriques « Principaux repères chronologiques à construire » des ressources Éduscol
+ * (complétés par la prise de Bagdad, citée par le programme). Les textes à lire du niveau 5 sont écrits pour l'exercice.
  */
 export const SOURCE = 'cycle4-2020';
 
-const { theme1: T1, theme2: T2, theme3: T3 } = PREUVES;
+const PROGRAMME = 'Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020), histoire, classe de cinquième';
+
+const CREDIT = 'Texte écrit pour l’exercice, d’après le programme de cinquième.';
+
+const { theme1: T1, theme2: T2, theme3: T3, calcul: CALCUL } = PREUVES;
+
+export interface NotionReperes extends NotionGuidee {
+  /** Repères datés, du plus ancien au plus récent : ils justifient la remise en ordre du niveau 3. */
+  readonly frise?: readonly (Preuve & { readonly label: string; readonly date: string })[];
+}
 
 /** Une année seule ou précédée de « en ». */
 const annee = (a: string) => [a, `en ${a}`, `l’an ${a}`, `l’année ${a}`];
@@ -35,15 +45,20 @@ const mot = (word: string, ...articles: string[]) => [word, ...articles.map((a) 
 
 // ——— Notion 1 : les repères chronologiques ———
 
-const reperes: Notion = {
+const reperes: NotionReperes = {
   id: 'h5-reperes-chronologiques',
   title: 'Les repères chronologiques de 5e',
-  hint: 'Demande-toi d’abord à quel thème appartient le fait : les empires, l’Occident féodal ou les temps modernes.',
   memo: [
-    'Un **repère** est un fait daté qu’on retient pour situer les autres. Chrétientés et islam (thème 1) : 622, 800, 1054, 1204, puis 1258, la fin de la période.',
-    'L’Occident féodal (thème 2) : 987, 1214, 1337-1453, et la population européenne qui double du XIe au XIVe siècle. Les transformations de l’Europe (thème 3) : 1453, 1492, 1517, 1598, 1661-1715.',
-    'Astuce de coach : accroche chaque date à un acteur ou à un lieu (800, Charlemagne). Attention aux dates voisines : 1204 (sac de Constantinople) n’est pas 1214 (bataille de Bouvines), et 1453 marque deux faits.',
+    'Un **repère** est un fait daté : il t’aide à situer les autres faits.',
+    'Accroche chaque date à un acteur : en 800, Charlemagne devient empereur.',
+    'Compare les dates voisines, comme 1204 et 1214, avant de répondre.',
   ],
+  sens: {
+    type: 'savais-tu',
+    text: 'Du XIe au XIVe siècle, la population européenne a doublé.',
+    source: T2.doublement.source,
+    citation: T2.doublement.quote,
+  },
   faits: [
     {
       q: 'Quel événement date de 622 ?',
@@ -58,7 +73,11 @@ const reperes: Notion = {
       ],
       gap: ['L’Hégire, début de l’ère musulmane, date de l’année ', '.', ['622']],
       ...T1.hegire,
-      explain: '622 est la date de l’Hégire, qui ouvre l’ère musulmane.',
+      indice: 'Pense au monde musulman : ce fait marque le début de son calendrier.',
+      etapes: [
+        'Repère la date : elle appartient au thème des empires, au VIIe siècle.',
+        'Cherche dans ce thème le fait lié aux débuts de l’islam.',
+      ],
     },
     {
       q: 'En quelle année Charlemagne se fait-il couronner empereur ?',
@@ -70,7 +89,11 @@ const reperes: Notion = {
       ],
       gap: ['Charlemagne se fait couronner empereur en ', '.', ['800']],
       ...T1.couronnement,
-      explain: 'Le couronnement impérial de Charlemagne a lieu en 800.',
+      indice: 'Pense au thème des empires, bien avant les croisades.',
+      etapes: [
+        'Cherche le thème : un empereur d’Occident appartient au monde des empires.',
+        'Souviens-toi : ce fait se place à la fin du VIIIe siècle.',
+      ],
     },
     {
       q: 'Que se passe-t-il en 1054 entre le pape et le patriarche de Constantinople ?',
@@ -89,7 +112,11 @@ const reperes: Notion = {
         ['excommunication'],
       ],
       ...T1.schisme,
-      explain: 'En 1054, chacun excommunie l’autre : les deux Églises s’éloignent.',
+      indice: 'Pense à deux chefs religieux chrétiens qui se fâchent.',
+      etapes: [
+        'Regarde les acteurs : ce sont les chefs de deux Églises.',
+        'Cherche le mot qui veut dire qu’on exclut quelqu’un de l’Église.',
+      ],
     },
     {
       q: 'Quel événement date de 1204 ?',
@@ -107,8 +134,11 @@ const reperes: Notion = {
       ],
       gap: ['En 1204, les croisés mettent à sac la ville de ', '.', ['Constantinople']],
       ...T1.sac,
-      explain:
-        'En 1204, les croisés pillent Constantinople : la rupture entre les deux chrétientés devient définitive.',
+      indice: 'Pense aux croisés et à une grande ville d’Orient.',
+      etapes: [
+        'Place la date : elle tombe au temps des croisades.',
+        'Distingue ce fait de la prise de la même ville par les Turcs.',
+      ],
     },
     {
       q: 'Quel événement date de 987 ?',
@@ -120,7 +150,11 @@ const reperes: Notion = {
       ],
       gap: ['Hugues Capet est couronné et sacré en ', '.', ['987']],
       ...T2.repere987,
-      explain: 'En 987, Hugues Capet est couronné et sacré roi : la dynastie capétienne commence.',
+      indice: 'Pense au début d’une famille de rois de France.',
+      etapes: [
+        'Repère la date : elle ouvre le thème de l’Occident féodal.',
+        'Cherche le fait qui installe une nouvelle famille de rois.',
+      ],
     },
     {
       q: 'Quelle bataille est un repère de l’année 1214 ?',
@@ -132,7 +166,11 @@ const reperes: Notion = {
       ],
       gap: ['En 1214 a lieu la bataille de ', '.', ['Bouvines']],
       ...PREUVES.repereBouvines,
-      explain: '1214 est la date de la bataille de Bouvines.',
+      indice: 'Pense à un combat gagné par un roi capétien.',
+      etapes: [
+        'Place la date au début du XIIIe siècle, dans l’Occident féodal.',
+        'Écarte les combats des XVIe siècle et ceux d’avant l’an mille.',
+      ],
     },
     {
       q: 'Entre quelles années la guerre de Cent Ans se déroule-t-elle ?',
@@ -144,7 +182,11 @@ const reperes: Notion = {
       ],
       gap: ['La guerre de Cent Ans commence en 1337 et se termine en ', '.', ['1453']],
       ...T2.centAns,
-      explain: 'La guerre de Cent Ans va de 1337 à 1453.',
+      indice: 'Pense à une longue guerre entre rois de France et d’Angleterre.',
+      etapes: [
+        'Repère son nom : elle dure environ un siècle.',
+        'Cherche les deux années qui l’encadrent, aux XIVe et XVe siècles.',
+      ],
     },
     {
       q: 'Quel événement date de 1492 ?',
@@ -156,7 +198,8 @@ const reperes: Notion = {
       ],
       gap: ['La découverte de l’Amérique date de ', '.', ['1492']],
       ...T3.amerique,
-      explain: '1492 est le repère de la découverte de l’Amérique.',
+      indice: 'Pense aux grands voyages sur l’océan.',
+      etapes: ['Place la date à la fin du XVe siècle.', 'Cherche le fait lié à un navigateur parti d’Espagne.'],
     },
     {
       q: 'Que fait Luther en 1517 ?',
@@ -177,7 +220,11 @@ const reperes: Notion = {
       ],
       gap: ['En 1517, Luther publie ses ', ' thèses.', ['95', 'quatre-vingt-quinze']],
       ...T3.theses,
-      explain: 'En 1517, Luther publie ses 95 thèses.',
+      indice: 'Pense à la Réforme, un grand débat religieux.',
+      etapes: [
+        'Repère l’acteur : Luther critique l’Église de son temps.',
+        'Cherche le texte qu’il rédige pour présenter ses critiques.',
+      ],
     },
     {
       q: 'Quel texte est un repère de l’année 1598 ?',
@@ -192,7 +239,8 @@ const reperes: Notion = {
       ],
       gap: ['En 1598, le pouvoir royal impose l’Édit de ', '.', ['Nantes']],
       ...T3.repereNantes,
-      explain: '1598 est la date de l’Édit de Nantes.',
+      indice: 'Pense à la fin des guerres de religion en France.',
+      etapes: ['Place la date à la fin du XVIe siècle.', 'Cherche le texte royal qui ramène la paix religieuse.'],
     },
     {
       q: 'À qui correspond le repère 1661-1715 ?',
@@ -202,9 +250,13 @@ const reperes: Notion = {
         { label: 'au règne de Louis IX', why: 'Louis IX règne au XIIIe siècle (1226-1270).' },
         { label: 'au règne de Philippe Auguste', why: 'Philippe Auguste règne de 1180 à 1223.' },
       ],
-      gap: ['Le repère 1661-1715 correspond au règne de ', '.', ['Louis XIV', 'Louis 14']],
+      gap: ['Le repère 1661-1715 correspond au règne de ', '.', ['Louis XIV', 'Louis 14', 'Louis le Grand']],
       ...T3.regne,
-      explain: 'La ressource d’Éduscol retient 1661-1715 comme repère du règne de Louis XIV.',
+      indice: 'Pense au roi qui s’installe à Versailles.',
+      etapes: [
+        'Place ces années : elles couvrent la fin du XVIIe siècle.',
+        'Cherche quel roi gouverne la France à ce moment-là.',
+      ],
     },
     {
       q: 'Quel événement de 1258 met fin à la puissance du califat abbasside ?',
@@ -216,7 +268,11 @@ const reperes: Notion = {
       ],
       gap: ['En 1258, les Mongols prennent la ville de ', '.', ['Bagdad']],
       ...T1.bagdad,
-      explain: 'En 1258, les Mongols prennent Bagdad, capitale du califat abbasside.',
+      indice: 'Pense à un peuple conquérant et à la capitale d’un califat.',
+      etapes: [
+        'Repère le califat abbasside : cherche quelle est sa capitale.',
+        'Cherche qui s’empare de cette ville en 1258.',
+      ],
     },
   ],
   paires3: [
@@ -239,6 +295,19 @@ const reperes: Notion = {
     { label: 'La découverte de l’Amérique', date: '1492', ...T3.amerique },
     { label: 'L’Édit de Nantes', date: '1598', ...T3.repereNantes },
   ],
+  ordre: {
+    reperes: [
+      'L’Hégire',
+      'Le couronnement impérial de Charlemagne',
+      'Le sacre d’Hugues Capet',
+      'La bataille de Bouvines',
+      'La découverte de l’Amérique',
+      'L’Édit de Nantes',
+    ],
+    reponse: '622 ; 800 ; 987 ; 1214 ; 1492 ; 1598',
+    indice: 'Cherche d’abord le fait lié aux débuts de l’islam.',
+    etapes: ['Retrouve l’année de chaque fait.', 'Range les années de la plus petite à la plus grande.'],
+  },
   libres: [
     {
       q: 'En quelle année a lieu l’Hégire ?',
@@ -248,7 +317,8 @@ const reperes: Notion = {
         { text: '1054', why: '1054 est l’excommunication mutuelle du pape et du patriarche.' },
       ],
       ...T1.hegire,
-      explain: 'L’Hégire date de 622.',
+      indice: 'Pense au début du calendrier musulman.',
+      etapes: ['Place l’Hégire au temps des débuts de l’islam.', 'Cherche une année du VIIe siècle.'],
     },
     {
       q: 'En quelle année Hugues Capet est-il sacré roi ?',
@@ -258,7 +328,8 @@ const reperes: Notion = {
         { text: '1214', why: '1214 est la bataille de Bouvines, sous un autre Capétien.' },
       ],
       ...T2.repere987,
-      explain: 'Hugues Capet est couronné et sacré en 987.',
+      indice: 'Pense au début des rois capétiens.',
+      etapes: ['Place ce sacre peu avant l’an mille.', 'Cherche l’année qui ouvre le thème de l’Occident féodal.'],
     },
     {
       q: 'En quelle année a lieu la bataille de Bouvines ?',
@@ -268,7 +339,8 @@ const reperes: Notion = {
         { text: '1515', why: '1515 est la bataille de Marignan.' },
       ],
       ...PREUVES.repereBouvines,
-      explain: 'La bataille de Bouvines date de 1214.',
+      indice: 'Pense au règne de Philippe Auguste.',
+      etapes: ['Place ce combat au début du XIIIe siècle.', 'Compte dix ans après le sac de Constantinople.'],
     },
     {
       q: 'En quelle année les Turcs prennent-ils Constantinople ?',
@@ -278,7 +350,11 @@ const reperes: Notion = {
         { text: '1492', why: '1492 est la découverte de l’Amérique.' },
       ],
       ...T3.constantinople,
-      explain: 'La prise de Constantinople par les Turcs date de 1453.',
+      indice: 'Pense à la fin de la guerre de Cent Ans.',
+      etapes: [
+        'Cherche l’année qui ferme le Moyen Âge sur ta frise.',
+        'Distingue ce fait du pillage de la ville par les croisés.',
+      ],
     },
     {
       q: 'En quelle année Luther publie-t-il ses 95 thèses ?',
@@ -288,7 +364,8 @@ const reperes: Notion = {
         { text: '1492', why: '1492 est la découverte de l’Amérique.' },
       ],
       ...T3.theses,
-      explain: 'Les 95 thèses datent de 1517.',
+      indice: 'Pense au début de la Réforme.',
+      etapes: ['Place ce fait au début du XVIe siècle.', 'Cherche une année située après le voyage de Colomb.'],
     },
   ],
   docs: [
@@ -297,31 +374,37 @@ const reperes: Notion = {
       lines: [
         'Deux élèves classent leurs dates sur des cartes.',
         'Carte A : « les croisés pillent une grande ville chrétienne d’Orient ».',
-        'Carte B : « une bataille renforce le pouvoir d’un roi de France », dix ans après la carte A.',
+        'Carte B : « un roi de France gagne la bataille de Bouvines ».',
         'Carte C : « Hugues Capet est sacré roi ».',
       ],
       qs: [
         {
-          q: 'Quelle date faut-il écrire sur la carte A ?',
-          a: '1204',
-          wrong: [
-            { label: '1214', why: '1214 est la bataille de Bouvines : c’est la carte B.' },
-            { label: '1453', why: 'En 1453, ce sont les Turcs, et non les croisés, qui prennent Constantinople.' },
-            { label: '1054', why: '1054 est l’excommunication mutuelle, sans pillage.' },
-          ],
           ...T1.sac,
-          explain: 'La carte A décrit le sac de Constantinople par les croisés, en 1204.',
+          q: 'Écris l’année de la carte A.',
+          accepted: annee('1204'),
+          traps: [
+            { text: '1214', why: '1214 est la date de la carte B, dix ans plus tard.' },
+            { text: '1453', why: 'En 1453, ce sont les Turcs qui prennent Constantinople.' },
+          ],
+          indice: 'Pense au temps des croisades.',
+          etapes: [
+            'Repère les acteurs : ce sont des croisés, pas des Turcs.',
+            'Cherche l’année du début du XIIIe siècle, avant Bouvines.',
+          ],
         },
         {
-          q: 'Quel est l’ordre des cartes, de la plus ancienne à la plus récente ?',
-          a: 'C, A, B',
-          wrong: [
-            { label: 'A, B, C', why: 'La carte C (987) est la plus ancienne : elle ne peut pas finir.' },
-            { label: 'C, B, A', why: 'La carte B vient dix ans après la carte A, donc après elle.' },
-            { label: 'B, A, C', why: 'C’est l’ordre inverse du temps.' },
-          ],
           ...T2.repere987,
-          explain: 'Le sacre d’Hugues Capet (987) précède le sac de Constantinople (1204), puis Bouvines (1214).',
+          q: 'Écris l’année de la carte C.',
+          accepted: annee('987'),
+          traps: [
+            { text: '800', why: '800 concerne Charlemagne, couronné empereur.' },
+            { text: '1214', why: '1214 est la date de la carte B.' },
+          ],
+          indice: 'Pense au début des rois capétiens.',
+          etapes: [
+            'Repère le nom : Hugues Capet commence une dynastie.',
+            'Cherche l’année située peu avant l’an mille.',
+          ],
         },
       ],
     },
@@ -330,33 +413,77 @@ const reperes: Notion = {
       lines: [
         'Un professeur écrit au tableau une seule année.',
         'En Orient, les Turcs prennent Constantinople.',
-        'En Occident, la longue guerre entre les rois de France et d’Angleterre, commencée en 1337, se termine.',
+        'En Occident, la longue guerre entre rois de France et d’Angleterre se termine.',
       ],
       qs: [
         {
-          q: 'Quelle année le professeur a-t-il écrite ?',
-          a: '1453',
-          wrong: [
-            { label: '1337', why: '1337 est le début de la guerre, pas sa fin.' },
-            { label: '1492', why: '1492 est la découverte de l’Amérique.' },
-            { label: '1204', why: 'En 1204, Constantinople est pillée par les croisés.' },
-          ],
           ...T3.constantinople,
-          explain: '1453 : la prise de Constantinople, et aussi la fin de la guerre de Cent Ans.',
+          q: 'Quelle année le professeur a-t-il écrite ?',
+          accepted: annee('1453'),
+          traps: [
+            { text: '1337', why: '1337 est le début de cette guerre, pas sa fin.' },
+            { text: '1204', why: 'En 1204, Constantinople est pillée par les croisés.' },
+          ],
+          indice: 'Pense à la fin du Moyen Âge.',
+          etapes: [
+            'Repère les acteurs en Orient : ce sont les Turcs.',
+            'Cherche l’année qui précède de peu le voyage de Colomb.',
+          ],
         },
         {
-          q: 'Quelle guerre se termine cette année-là ?',
-          a: 'la guerre de Cent Ans',
-          wrong: [
-            { label: 'les guerres de religion', why: 'Les guerres de religion vont de 1562 à 1598.' },
-            { label: 'la Fronde', why: 'La Fronde dure de 1648 à 1653.' },
-            {
-              label: 'les croisades',
-              why: 'Les croisades ne sont pas une guerre entre rois de France et d’Angleterre.',
-            },
-          ],
           ...T2.centAns,
-          explain: 'La guerre de Cent Ans va de 1337 à 1453.',
+          q: 'Quel est le nom de la guerre qui se termine ?',
+          accepted: [
+            'guerre de Cent Ans',
+            'la guerre de Cent Ans',
+            'guerre de 100 ans',
+            'la guerre de 100 ans',
+            'Cent Ans',
+          ],
+          traps: [
+            { text: 'guerres de religion', why: 'Les guerres de religion vont de 1562 à 1598.' },
+            { text: 'croisades', why: 'Les croisades ne sont pas une guerre entre ces deux rois.' },
+          ],
+          indice: 'Son nom indique une durée.',
+          etapes: ['Repère les deux royaumes : la France et l’Angleterre.', 'Cherche la guerre commencée en 1337.'],
+        },
+      ],
+    },
+    {
+      title: 'Le carnet d’une voyageuse du temps',
+      lines: [
+        'Premier arrêt : Luther publie 95 thèses contre des pratiques de l’Église.',
+        'Second arrêt : en France, le pouvoir royal impose un texte après les guerres de religion.',
+      ],
+      qs: [
+        {
+          ...T3.theses,
+          q: 'Écris l’année du premier arrêt.',
+          accepted: annee('1517'),
+          traps: [
+            { text: '1492', why: '1492 est la découverte de l’Amérique.' },
+            { text: '1598', why: '1598 correspond au second arrêt.' },
+          ],
+          indice: 'Pense au début de la Réforme.',
+          etapes: ['Repère l’acteur : Luther.', 'Cherche l’année des thèses, au début du XVIe siècle.'],
+        },
+        {
+          ...T3.nantes,
+          q: 'Quel texte est imposé au second arrêt ?',
+          accepted: [
+            'Édit de Nantes',
+            'l’Édit de Nantes',
+            "l'Édit de Nantes",
+            'edit de Nantes',
+            'l’edit de Nantes',
+            'un édit de Nantes',
+          ],
+          traps: [
+            { text: 'ordonnance de Villers-Cotterêts', why: 'Cette ordonnance de 1539 parle de la langue des textes.' },
+            { text: 'traité de Tordesillas', why: 'Ce traité partage des terres entre Espagne et Portugal.' },
+          ],
+          indice: 'Pense à la ville qui donne son nom au texte.',
+          etapes: ['Repère le moment : les guerres de religion se terminent.', 'Cherche le texte royal daté de 1598.'],
         },
       ],
     },
@@ -365,15 +492,20 @@ const reperes: Notion = {
 
 // ——— Notion 2 : la frise ———
 
-const frise: Notion = {
+const frise: NotionReperes = {
   id: 'h5-frise',
   title: 'La frise de 5e : siècles, périodes et ruptures',
-  hint: 'Calcule d’abord le siècle de chaque date, puis compare la durée ou la place sur la frise.',
   memo: [
-    'Une **frise chronologique** range les faits du plus ancien au plus récent. La 5e va du **Moyen Âge** à la Renaissance, avec trois thèmes qui se chevauchent (ont des siècles en commun) en partie : thème 1, Chrétientés et islam (VIe-XIIIe siècles) ; thème 2, l’Occident féodal (XIe-XVe) ; thème 3, les transformations de l’Europe (XVIe-XVIIe).',
-    'Un **siècle** dure cent ans et commence par une année finissant par 01 : le XIIIe siècle va de 1201 à 1300. Exemple : 800 appartient au VIIIe siècle.',
-    'Avec le thème 3, on entre dans les **Temps modernes**. Une **rupture** est un grand changement par rapport à l’époque précédente ; une **continuité** est ce qui dure malgré les changements.',
+    'Une **frise chronologique** range les faits du plus ancien au plus récent.',
+    'Un **siècle** dure cent ans : le XIIIe va de 1201 à 1300.',
+    'Cherche ce qui change, mais aussi ce qui dure d’une époque à l’autre.',
   ],
+  sens: {
+    type: 'usage',
+    text: 'Une chronologie présente les faits dans l’ordre où ils se sont succédé.',
+    source: CALCUL.chronologie.source,
+    citation: CALCUL.chronologie.quote,
+  },
   faits: [
     {
       q: 'Quelles périodes la classe de 5e couvre-t-elle sur la frise ?',
@@ -385,7 +517,11 @@ const frise: Notion = {
       ],
       gap: ['La classe de 5e couvre une vaste période, du Moyen Âge à la ', '.', ['Renaissance']],
       ...PREUVES.couvre,
-      explain: 'Le programme situe la 5e du Moyen Âge à la Renaissance.',
+      indice: 'Pense à ce qui suit l’Antiquité, étudiée en 6e.',
+      etapes: [
+        'Regarde la frise : la 5e commence après l’Antiquité.',
+        'Suis la frise jusqu’au grand renouveau des arts et des savoirs.',
+      ],
     },
     {
       q: 'Combien de siècles couvre le thème « Chrétientés et islam » (VIe-XIIIe siècles) ?',
@@ -397,7 +533,8 @@ const frise: Notion = {
       ],
       gap: ['Le thème « Chrétientés et islam » couvre ', ' siècles.', ['huit', '8']],
       ...PREUVES.huitSiecles,
-      explain: 'Du VIe au XIIIe siècle inclus, on compte huit siècles.',
+      indice: 'Compte les siècles un par un, sans oublier le premier.',
+      etapes: ['Pars du VIe siècle et avance jusqu’au XIIIe.', 'Compte le premier et le dernier : calcule 13 − 6 + 1.'],
     },
     {
       q: 'Combien de siècles couvre le thème sur l’Occident féodal (XIe-XVe siècles) ?',
@@ -409,7 +546,8 @@ const frise: Notion = {
       ],
       gap: ['Le thème sur l’Occident féodal couvre ', ' siècles.', ['cinq', '5']],
       ...PREUVES.cinqSiecles,
-      explain: 'Du XIe au XVe siècle inclus, on compte cinq siècles.',
+      indice: 'Compte les siècles un par un, sans oublier le premier.',
+      etapes: ['Pars du XIe siècle et avance jusqu’au XVe.', 'Compte le premier et le dernier : calcule 15 − 11 + 1.'],
     },
     {
       q: 'Dans quelle période entre-t-on avec le thème des XVIe et XVIIe siècles ?',
@@ -424,7 +562,11 @@ const frise: Notion = {
       ],
       gap: ['Avec le thème des XVIe et XVIIe siècles, on entre dans les ', ' modernes.', ['temps']],
       ...PREUVES.tempsModernes,
-      explain: 'La ressource d’Éduscol indique qu’avec ce thème on entre dans les « temps modernes ».',
+      indice: 'Pense à la période qui suit le Moyen Âge.',
+      etapes: [
+        'Place les XVIe et XVIIe siècles sur la frise.',
+        'Cherche le nom de la période qui commence après le Moyen Âge.',
+      ],
     },
     {
       q: 'Quelle année peut-on choisir pour faire commencer le thème sur les XVIe et XVIIe siècles ?',
@@ -440,7 +582,11 @@ const frise: Notion = {
         ['1453'],
       ],
       ...PREUVES.debutTheme3,
-      explain: 'La ressource d’Éduscol propose l’année 1453.',
+      indice: 'Pense à la prise d’une grande ville par les Turcs.',
+      etapes: [
+        'Regarde juste avant le XVIe siècle sur ta frise.',
+        'Cherche l’année où les Turcs prennent Constantinople.',
+      ],
     },
     {
       q: 'La fin de quel règne termine le thème sur les XVIe et XVIIe siècles ?',
@@ -453,10 +599,11 @@ const frise: Notion = {
       gap: [
         'Le thème sur les XVIe et XVIIe siècles se termine avec la fin du règne de ',
         '.',
-        ['Louis XIV', 'Louis 14'],
+        ['Louis XIV', 'Louis 14', 'Louis le Grand'],
       ],
       ...PREUVES.debutTheme3,
-      explain: 'Le thème 3 se termine avec la fin du règne de Louis XIV, dont le repère est 1661-1715.',
+      indice: 'Pense au roi qui meurt au début du XVIIIe siècle.',
+      etapes: ['Regarde la fin du XVIIe siècle sur la frise.', 'Cherche le roi dont le règne se termine en 1715.'],
     },
     {
       q: 'L’année 622 appartient à quel siècle ?',
@@ -468,7 +615,11 @@ const frise: Notion = {
       ],
       gap: ['L’année 622 appartient au ', ' siècle.', siecle('VII', 7)],
       ...PREUVES.siecle,
-      explain: 'Un siècle dure cent ans : le VIIe va de 601 à 700, il contient 622.',
+      indice: 'Regarde les deux premiers chiffres de l’année, puis ajoute un.',
+      etapes: [
+        'Observe l’année : 622 contient six centaines entières.',
+        'Ajoute un à six, car l’année ne finit pas par 00.',
+      ],
     },
     {
       q: 'Dans l’Occident féodal (XIe-XVe siècles), quels siècles sont marqués par les crises ?',
@@ -481,10 +632,14 @@ const frise: Notion = {
       gap: [
         'Dans l’Occident féodal, après trois siècles de croissance, les deux derniers siècles sont marqués par des ',
         '.',
-        ['crises', 'crise'],
+        ['crises', 'crise', 'difficultés'],
       ],
       ...PREUVES.ruptureCrises,
-      explain: 'La rupture sépare la croissance (XIe-début XIVe siècle) et le temps des crises (XIVe-XVe siècles).',
+      indice: 'Pense à ce qui arrive après le temps de la croissance.',
+      etapes: [
+        'Sépare la période en deux : d’abord la croissance, puis la suite.',
+        'Cherche la fin de la période, aux XIVe et XVe siècles.',
+      ],
     },
   ],
   paires3: [
@@ -507,6 +662,19 @@ const frise: Notion = {
     { label: 'Le traité de Tordesillas', date: '1494', ...T3.tordesillas },
     { label: 'La révocation de l’Édit de Nantes', date: '1685', ...T3.revocation },
   ],
+  ordre: {
+    reperes: [
+      'Le début du règne de Justinien',
+      'Le traité de Verdun',
+      'La prise de Bagdad par les Mongols',
+      'Le début de la guerre de Cent Ans',
+      'Le traité de Tordesillas',
+      'La révocation de l’Édit de Nantes',
+    ],
+    reponse: '527 ; 843 ; 1258 ; 1337 ; 1494 ; 1685',
+    indice: 'Commence par l’empereur de Constantinople.',
+    etapes: ['Retrouve l’année ou le siècle de chaque fait.', 'Range les années de la plus petite à la plus grande.'],
+  },
   libres: [
     {
       q: 'À quel siècle appartient l’année 800 ? (chiffres romains)',
@@ -516,7 +684,11 @@ const frise: Notion = {
         { text: 'VIIe', why: 'Le VIIe siècle s’arrête en 700.' },
       ],
       ...PREUVES.bornes,
-      explain: 'Un siècle finit par une année en 00 : 800 est la dernière année du VIIIe siècle.',
+      indice: 'Regarde bien : l’année finit par 00.',
+      etapes: [
+        'Observe la fin de l’année : 800 termine une centaine.',
+        'Garde le chiffre des centaines, sans ajouter un.',
+      ],
     },
     {
       q: 'À quel siècle appartient l’année 1453 ? (chiffres romains)',
@@ -526,7 +698,11 @@ const frise: Notion = {
         { text: 'XVIe', why: 'Le XVIe siècle ne commence qu’en 1501.' },
       ],
       ...PREUVES.siecle,
-      explain: '1453 se place entre 1401 et 1500 : c’est le XVe siècle.',
+      indice: 'Ajoute un aux centaines de l’année.',
+      etapes: [
+        'Observe l’année : 1453 contient quatorze centaines entières.',
+        'Ajoute un à quatorze, puis écris en chiffres romains.',
+      ],
     },
     {
       q: 'La guerre de Cent Ans va de 1337 à 1453 : combien d’années dure-t-elle ?',
@@ -536,17 +712,22 @@ const frise: Notion = {
         { text: '126', why: 'Refais la soustraction : 1453 − 1337.' },
       ],
       ...T2.centAns,
-      explain: '1453 − 1337 = 116 : la guerre dure 116 ans.',
+      indice: 'Fais une soustraction.',
+      etapes: ['Prends l’année de fin, puis l’année de début.', 'Calcule 1453 − 1337.'],
     },
     {
-      q: 'Le thème 1 (VIe-XIIIe siècles) et le thème 2 (XIe-XVe siècles) ont des siècles en commun, à partir du XIe. Quel est le dernier siècle commun ? (chiffres romains)',
+      q: 'À quel siècle appartient l’année 1258 ? (chiffres romains)',
       accepted: siecle('XIII', 13),
       traps: [
-        { text: 'XVe', why: 'Le XVe siècle appartient au thème 2 seul : le thème 1 s’arrête plus tôt.' },
-        { text: 'VIe', why: 'Le VIe siècle ouvre le thème 1, avant le début du thème 2.' },
+        { text: 'XIIe', why: 'Le XIIe siècle va de 1101 à 1200.' },
+        { text: 'XIVe', why: 'Le XIVe siècle ne commence qu’en 1301.' },
       ],
-      ...T1.periode,
-      explain: 'Le thème 1 s’arrête au XIIIe siècle : les deux thèmes ont en commun les XIe, XIIe et XIIIe siècles.',
+      ...PREUVES.siecle,
+      indice: 'Ajoute un aux centaines de l’année.',
+      etapes: [
+        'Observe l’année : 1258 contient douze centaines entières.',
+        'Ajoute un à douze, puis écris en chiffres romains.',
+      ],
     },
     {
       q: 'Combien d’années séparent la prise de Constantinople (1453) de la découverte de l’Amérique (1492) ?',
@@ -556,76 +737,115 @@ const frise: Notion = {
         { text: '45', why: 'Calcule année par année : de 1453 à 1492.' },
       ],
       ...T3.amerique,
-      explain: '1492 − 1453 = 39 ans.',
+      indice: 'Fais une soustraction.',
+      etapes: ['Prends la date la plus récente, puis la plus ancienne.', 'Calcule 1492 − 1453.'],
     },
   ],
   docs: [
     {
       title: 'La frise de la classe',
       lines: [
-        'La classe trace une frise avec trois bandes, nommées A, B et C.',
+        'La classe trace une frise avec des bandes.',
         'Bande A : du VIe au XIIIe siècle.',
         'Bande B : du XIe au XVe siècle.',
         'Bande C : du XVIe au XVIIe siècle.',
-        'Un élève colle une étiquette « 1258 : prise de Bagdad par les Mongols ».',
       ],
       qs: [
         {
-          q: 'Sur quelles bandes l’année 1258 apparaît-elle à la fois ?',
-          a: 'les bandes A et B',
-          wrong: [
-            { label: 'la bande A seulement', why: '1258 est au XIIIe siècle, qui figure aussi sur la bande B.' },
-            { label: 'les bandes B et C', why: 'La bande C commence au XVIe siècle.' },
-            { label: 'la bande C seulement', why: '1258 est bien plus ancien que le XVIe siècle.' },
+          ...PREUVES.huitSiecles,
+          q: 'Combien de siècles les bandes A et B ont-elles en commun ?',
+          accepted: ['3', 'trois', '3 siècles', 'trois siècles'],
+          traps: [
+            { text: '2', why: 'Compte aussi le XIe siècle et le XIIIe.' },
+            { text: '8', why: 'Huit siècles est la longueur de la bande A seule.' },
           ],
-          ...T1.bagdad,
-          explain: '1258 est au XIIIe siècle, commun aux bandes A et B.',
+          indice: 'Cherche les siècles présents sur les deux bandes.',
+          etapes: [
+            'Repère où commence la bande B et où finit la bande A.',
+            'Compte les siècles entre les deux, bornes comprises.',
+          ],
         },
         {
-          q: 'Quelle bande se termine par le règne de Louis XIV ?',
-          a: 'la bande C',
-          wrong: [
-            { label: 'la bande A', why: 'La bande A s’achève au XIIIe siècle.' },
-            { label: 'la bande B', why: 'La bande B s’achève au XVe siècle.' },
-            { label: 'aucune des trois', why: 'La bande C, XVIe-XVIIe siècles, contient ce règne.' },
-          ],
           ...PREUVES.debutTheme3,
-          explain: 'Le thème 3, ici la bande C, se termine avec la fin du règne de Louis XIV.',
+          q: 'Combien de siècles la bande C couvre-t-elle ?',
+          accepted: ['2', 'deux', '2 siècles', 'deux siècles'],
+          traps: [
+            { text: '1', why: 'Compte le XVIe et aussi le XVIIe siècle.' },
+            { text: '17', why: 'XVIIe est le dernier siècle, pas la durée.' },
+          ],
+          indice: 'Compte le premier et le dernier siècle de la bande.',
+          etapes: ['Lis la ligne de la bande C.', 'Compte chaque siècle cité, bornes comprises.'],
         },
       ],
     },
     {
-      title: 'Ce qui change, ce qui continue',
+      title: 'Ce qui change, ce qui dure',
       lines: [
-        'Du XIe siècle au début du XIVe siècle, les campagnes s’étendent et la population augmente.',
-        'Ensuite viennent des crises, dont la peste noire (1347-1352).',
-        'Pourtant, l’expansion de la chrétienté latine n’est pas remise en cause.',
+        'Du XIe au début du XIVe siècle, la population et l’économie croissent fortement.',
+        'Les deux derniers siècles de la période sont ensuite marqués par les crises.',
+        'Ces crises n’arrêtent pas le mouvement d’expansion de l’Europe.',
       ],
       qs: [
         {
-          q: 'Quelle rupture ce texte décrit-il ?',
-          a: 'le passage de la croissance aux crises',
-          wrong: [
-            {
-              label: 'le passage de l’Antiquité au Moyen Âge',
-              why: 'Le texte commence au XIe siècle, déjà au Moyen Âge.',
-            },
-            { label: 'la division entre catholiques et protestants', why: 'Elle appartient au XVIe siècle.' },
-            { label: 'la découverte de l’Amérique', why: 'Elle date de 1492, hors de ce texte.' },
-          ],
           ...PREUVES.ruptureCrises,
-          explain: 'Le texte oppose la croissance (jusqu’au début du XIVe siècle) au temps des crises.',
+          q: 'Comment appelle-t-on le grand changement entre la première et la deuxième phrase ?',
+          accepted: ['rupture', 'une rupture', 'la rupture', 'rupture chronologique', 'une rupture chronologique'],
+          traps: [
+            { text: 'continuité', why: 'Une continuité est ce qui dure, pas ce qui change.' },
+            { text: 'frise', why: 'La frise est le dessin qui range les faits.' },
+          ],
+          indice: 'Pense au mot qui veut dire « cassure ».',
+          etapes: [
+            'Compare les deux phrases : la situation change fortement.',
+            'Cherche le mot de l’historien pour ce grand changement.',
+          ],
         },
         {
-          q: 'Quel élément montre une continuité dans ce texte ?',
-          a: 'l’expansion n’est pas remise en cause',
-          wrong: [
-            { label: 'la peste noire', why: 'La peste noire est une crise : elle marque la rupture.' },
-            { label: 'la fin de la croissance démographique', why: 'C’est le changement, pas ce qui continue.' },
-            { label: 'l’arrivée des crises', why: 'Les crises sont la nouveauté.' },
+          ...PREUVES.continuite,
+          q: 'Comment appelle-t-on ce que montre la troisième phrase : une chose qui dure ?',
+          accepted: ['continuité', 'continuite', 'une continuité', 'la continuité', 'une continuite', 'la continuite'],
+          traps: [
+            { text: 'rupture', why: 'Une rupture est un grand changement.' },
+            { text: 'crise', why: 'La crise est ce qui change, pas ce qui dure.' },
           ],
-          ...PREUVES.ruptureCrises,
-          explain: 'Une continuité est ce qui dure malgré les changements : ici, le mouvement d’expansion.',
+          indice: 'Le mot vient du verbe « continuer ».',
+          etapes: [
+            'Repère ce qui ne s’arrête pas malgré les crises.',
+            'Cherche le contraire du mot qui désigne un grand changement.',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Trois étiquettes à placer',
+      lines: [
+        'Un élève prépare trois étiquettes pour la frise.',
+        'Étiquette 1 : 1517.',
+        'Étiquette 2 : 800.',
+        'Étiquette 3 : 1214.',
+      ],
+      qs: [
+        {
+          ...PREUVES.bornes,
+          q: 'Écris, en chiffres romains, le siècle de l’étiquette la plus ancienne.',
+          accepted: siecle('VIII', 8),
+          traps: [
+            { text: 'IXe', why: 'Le IXe siècle commence en 801.' },
+            { text: 'XVIe', why: 'C’est le siècle de l’étiquette la plus récente.' },
+          ],
+          indice: 'Cherche d’abord la plus petite année.',
+          etapes: ['Range les trois années.', 'Prends la première, qui finit par 00, et trouve son siècle.'],
+        },
+        {
+          ...PREUVES.siecle,
+          q: 'Écris, en chiffres romains, le siècle de l’étiquette la plus récente.',
+          accepted: siecle('XVI', 16),
+          traps: [
+            { text: 'XVe', why: 'Le XVe siècle va de 1401 à 1500.' },
+            { text: 'XIIIe', why: 'C’est le siècle de l’étiquette 3.' },
+          ],
+          indice: 'Cherche d’abord la plus grande année.',
+          etapes: ['Range les trois années.', 'Prends la dernière et ajoute un à ses centaines.'],
         },
       ],
     },
@@ -634,15 +854,20 @@ const frise: Notion = {
 
 // ——— Notion 3 : acteurs et lieux ———
 
-const acteurs: Notion = {
+const acteurs: NotionReperes = {
   id: 'h5-acteurs-lieux',
   title: 'Les acteurs et les lieux de 5e',
-  hint: 'Associe d’abord le personnage à son thème, puis à la ville, au titre ou à l’action qui lui revient.',
   memo: [
-    'Un **acteur** de l’histoire est une personne ou un groupe qui agit ; un lieu situe son action. Exemple : Charlemagne gouverne depuis son palais d’Aix.',
-    'Retiens des couples : Omeyyades et Damas, Abbassides et Bagdad, Suger et Saint-Denis, Calvin et Genève.',
-    'Un même lieu change d’histoire : Constantinople est la ville du **basileus**, pillée en 1204 puis prise en 1453.',
+    'Un **acteur** de l’histoire est une personne ou un groupe qui agit.',
+    'Pour chaque acteur, cherche un lieu : Calvin et la ville de Genève.',
+    'Vérifie aussi l’époque : une même ville peut connaître plusieurs maîtres.',
   ],
+  sens: {
+    type: 'savais-tu',
+    text: 'Charlemagne a noué des relations diplomatiques avec Haroun al-Rachid, calife de Bagdad.',
+    source: T1.haroun.source,
+    citation: T1.haroun.quote,
+  },
   faits: [
     {
       q: 'Quel empereur ouvre la période « Chrétientés et islam », en tentant de reconstituer l’unité de l’empire romain ?',
@@ -654,7 +879,8 @@ const acteurs: Notion = {
       ],
       gap: ['La période « Chrétientés et islam » s’ouvre avec le règne de l’empereur ', '.', ['Justinien']],
       ...T1.justinien,
-      explain: 'Le règne de Justinien (527-565) ouvre la période.',
+      indice: 'Pense à un empereur de Constantinople, au VIe siècle.',
+      etapes: ['Place le début de la période : le VIe siècle.', 'Cherche l’empereur qui règne alors à Constantinople.'],
     },
     {
       q: 'Depuis quelle capitale les Omeyyades dominent-ils le monde musulman jusqu’en 750 ?',
@@ -669,7 +895,11 @@ const acteurs: Notion = {
       ],
       gap: ['Jusqu’en 750, la capitale des Omeyyades est ', '.', ['Damas']],
       ...T1.omeyyades,
-      explain: 'Les Omeyyades gouvernent depuis Damas jusqu’en 750.',
+      indice: 'Pense à une grande ville de Syrie.',
+      etapes: [
+        'Repère la dynastie : les Omeyyades viennent avant les Abbassides.',
+        'Cherche leur capitale, connue pour sa Grande mosquée.',
+      ],
     },
     {
       q: 'Quelle dynastie a pour capitale Bagdad ?',
@@ -681,7 +911,11 @@ const acteurs: Notion = {
       ],
       gap: ['Bagdad est la capitale des ', '.', ['Abbassides', 'Abassides']],
       ...T1.capitaleAbbassides,
-      explain: 'Bagdad est la capitale des Abbassides.',
+      indice: 'Pense à la famille qui prend le pouvoir en 750.',
+      etapes: [
+        'Repère la ville : Bagdad est fondée au cœur du califat.',
+        'Cherche la dynastie qui remplace les Omeyyades.',
+      ],
     },
     {
       q: 'Dans quelle ville un Omeyyade rescapé fonde-t-il un nouvel État ?',
@@ -693,7 +927,8 @@ const acteurs: Notion = {
       ],
       gap: ['Un Omeyyade rescapé fonde un nouvel État à ', '.', ['Cordoue']],
       ...T1.cordoue,
-      explain: 'C’est à Cordoue qu’un Omeyyade rescapé fonde un nouvel État.',
+      indice: 'Pense à une ville d’Espagne.',
+      etapes: ['Suis le rescapé : il part loin vers l’ouest.', 'Cherche la ville d’Al-Andalus où il s’installe.'],
     },
     {
       q: 'Avec quel calife de Bagdad Charlemagne noue-t-il des relations diplomatiques ?',
@@ -703,9 +938,10 @@ const acteurs: Notion = {
         { label: 'Saladin', why: 'Saladin échange des lettres avec Richard Cœur de Lion, bien plus tard.' },
         { label: 'Ali', why: 'Ali est le quatrième calife, aux débuts de l’islam, avant l’époque de Charlemagne.' },
       ],
-      gap: ['Charlemagne noue des relations avec le calife Haroun al-', '.', ['Rachid']],
+      gap: ['Charlemagne noue des relations avec le calife Haroun al-', '.', ['Rachid', 'Rashid']],
       ...T1.haroun,
-      explain: 'Charlemagne entretient des relations diplomatiques avec Haroun al-Rachid.',
+      indice: 'Pense à un calife abbasside célèbre.',
+      etapes: ['Place Charlemagne vers l’an 800.', 'Cherche le calife qui gouverne à Bagdad au même moment.'],
     },
     {
       q: 'Quel « duc de France » devient roi en 987 ?',
@@ -717,7 +953,8 @@ const acteurs: Notion = {
       ],
       gap: ['Le « duc de France » devenu roi en 987 est Hugues ', '.', ['Capet']],
       ...T2.hugues,
-      explain: 'Hugues Capet, duc de France, devient roi en 987.',
+      indice: 'Pense au premier roi d’une longue famille.',
+      etapes: ['Repère la date : 987 ouvre une nouvelle dynastie.', 'Cherche le prénom et le nom de ce nouveau roi.'],
     },
     {
       q: 'Quel roi de France est canonisé et devient saint Louis en 1297 ?',
@@ -729,7 +966,8 @@ const acteurs: Notion = {
       ],
       gap: ['Le roi canonisé en 1297 est Louis ', '.', ['IX', '9']],
       ...T2.louisIX,
-      explain: 'Louis IX (1226-1270) est canonisé en 1297.',
+      indice: 'Pense au roi surnommé saint après sa mort.',
+      etapes: ['Repère le mot canonisé : l’Église le déclare saint.', 'Cherche son numéro : il règne au XIIIe siècle.'],
     },
     {
       q: 'Quel abbé de Saint-Denis conseille le roi Louis VI ?',
@@ -741,7 +979,11 @@ const acteurs: Notion = {
       ],
       gap: ['L’abbé de Saint-Denis conseiller de Louis VI est ', '.', ['Suger']],
       ...T2.suger,
-      explain: 'L’abbé Suger conseille Louis VI et construit la basilique gothique.',
+      indice: 'Pense à l’homme qui fait bâtir la basilique de Saint-Denis.',
+      etapes: [
+        'Repère l’époque : Louis VI est un roi capétien.',
+        'Cherche le chef de l’abbaye qui l’aide à gouverner.',
+      ],
     },
     {
       q: 'Quel réformateur est associé à la ville de Genève ?',
@@ -753,7 +995,8 @@ const acteurs: Notion = {
       ],
       gap: ['À Genève, le réformateur est Jean ', '.', ['Calvin']],
       ...T3.calvin,
-      explain: 'Jean Calvin est le réformateur de Genève.',
+      indice: 'Pense à la Réforme et à la ville citée.',
+      etapes: ['Repère l’époque : la Réforme, au XVIe siècle.', 'Distingue Luther du réformateur qui agit à Genève.'],
     },
     {
       q: 'Quel souverain porte son empire ottoman à son apogée au XVIe siècle ?',
@@ -765,7 +1008,11 @@ const acteurs: Notion = {
       ],
       gap: ['L’empire ottoman est à son apogée sous ', ' le Magnifique.', ['Soliman']],
       ...T3.soliman,
-      explain: 'L’empire ottoman atteint son apogée sous Soliman le Magnifique.',
+      indice: 'Pense au surnom « le Magnifique ».',
+      etapes: [
+        'Repère l’empire : les Ottomans, au XVIe siècle.',
+        'Cherche le souverain le plus célèbre de cet empire.',
+      ],
     },
     {
       q: 'En 1498, près de quel port la flotte de Vasco de Gama touche-t-elle la côte indienne ?',
@@ -777,7 +1024,11 @@ const acteurs: Notion = {
       ],
       gap: ['Vasco de Gama touche la côte indienne près de ', ' en 1498.', ['Calicut']],
       ...T3.gama,
-      explain: 'En 1498, la flotte de Vasco de Gama touche la côte indienne près de Calicut.',
+      indice: 'Pense à un port de la côte indienne.',
+      etapes: [
+        'Suis la flotte : elle contourne l’Afrique vers l’Inde.',
+        'Écarte les villes d’Europe : cherche un port des Indes.',
+      ],
     },
   ],
   paires3: [
@@ -800,16 +1051,26 @@ const acteurs: Notion = {
     { label: 'Louis IX', date: 'règne à partir de 1226', ...T2.louisIX },
     { label: 'Luther', date: '95 thèses en 1517', ...T3.theses },
   ],
+  ordre: {
+    reperes: ['Justinien', 'Charlemagne', 'Hugues Capet', 'Philippe Auguste', 'Louis IX', 'Luther'],
+    reponse: '527 ; 800 ; 987 ; 1180 ; 1226 ; 1517',
+    indice: 'Commence par l’empereur du VIe siècle.',
+    etapes: [
+      'Associe à chaque acteur sa date : règne, couronnement ou action.',
+      'Range ces dates de la plus petite à la plus grande.',
+    ],
+  },
   libres: [
     {
       q: 'Quel empereur est associé au palais d’Aix ?',
-      accepted: ['Charlemagne'],
+      accepted: ['Charlemagne', 'Charles le Grand'],
       traps: [
         { text: 'Justinien', why: 'Justinien est un empereur d’Orient, antérieur à Charlemagne.' },
         { text: 'Charles Quint', why: 'Charles Quint vit au XVIe siècle.' },
       ],
       ...T1.aix,
-      explain: 'Le palais d’Aix est celui de Charlemagne.',
+      indice: 'Pense à l’empereur couronné en 800.',
+      etapes: ['Repère le lieu : Aix est un palais d’Occident.', 'Cherche l’empereur carolingien le plus célèbre.'],
     },
     {
       q: 'Quelle ville est la capitale des Omeyyades jusqu’en 750 ?',
@@ -819,7 +1080,8 @@ const acteurs: Notion = {
         { text: 'Cordoue', why: 'Cordoue accueille un État omeyyade fondé après la chute de la dynastie à Damas.' },
       ],
       ...T1.omeyyades,
-      explain: 'La capitale des Omeyyades est Damas.',
+      indice: 'Pense à une grande ville de Syrie.',
+      etapes: ['Place les Omeyyades avant les Abbassides.', 'Cherche la ville de leur Grande mosquée.'],
     },
     {
       q: 'Quel roi de France est associé à la bataille de Bouvines (1214) ?',
@@ -829,7 +1091,8 @@ const acteurs: Notion = {
         { text: 'Louis IX', why: 'Louis IX devient roi en 1226, après la bataille.' },
       ],
       ...PREUVES.philippeBouvines,
-      explain: 'La figure de Philippe Auguste est liée à la bataille de Bouvines.',
+      indice: 'Pense à un roi capétien surnommé comme un empereur romain.',
+      etapes: ['Place la date : le début du XIIIe siècle.', 'Cherche le roi qui renforce alors son pouvoir.'],
     },
     {
       q: 'Quel navigateur Isabelle de Castille et Ferdinand d’Aragon soutiennent-ils ?',
@@ -839,7 +1102,8 @@ const acteurs: Notion = {
         { text: 'Vasco de Gama', why: 'Vasco de Gama gagne l’Inde par la mer en 1498.' },
       ],
       ...T3.colomb,
-      explain: 'Isabelle et Ferdinand soutiennent le projet de Christophe Colomb.',
+      indice: 'Pense au voyage de 1492.',
+      etapes: ['Repère les souverains : ils règnent en Espagne.', 'Cherche le navigateur parti vers l’ouest.'],
     },
     {
       q: 'Quel artiste et savant passe ses dernières années auprès de François Ier ?',
@@ -849,7 +1113,8 @@ const acteurs: Notion = {
         { text: 'Luther', why: 'Luther est un réformateur religieux.' },
       ],
       ...T3.vinci,
-      explain: 'Léonard de Vinci passe ses dernières années auprès de François Ier.',
+      indice: 'Pense à un artiste et savant de la Renaissance.',
+      etapes: ['Repère l’époque : la Renaissance.', 'Cherche l’artiste que le roi accueille auprès de lui.'],
     },
   ],
   docs: [
@@ -857,30 +1122,41 @@ const acteurs: Notion = {
       title: 'Un récit de la première croisade',
       lines: [
         'Dans son palais, l’empereur byzantin reçoit les principaux chefs francs de la première croisade.',
-        'Sa fille décrit ces visiteurs dans un livre appelé l’Alexiade.',
+        'Sa fille Anne décrit ces visiteurs dans un livre appelé l’Alexiade.',
       ],
       qs: [
         {
-          q: 'Quel empereur reçoit les chefs francs dans ce récit ?',
-          a: 'Alexis Comnène',
-          wrong: [
-            { label: 'Justinien', why: 'Justinien règne au VIe siècle, bien avant la première croisade.' },
-            { label: 'Charlemagne', why: 'Charlemagne règne vers 800, en Occident.' },
-            { label: 'Soliman le Magnifique', why: 'Soliman est un souverain ottoman du XVIe siècle.' },
-          ],
           ...T1.alexiade,
-          explain: 'Alexis Comnène voit défiler les chefs francs, décrits par sa fille Anne dans l’Alexiade.',
+          q: 'Écris le nom de cet empereur.',
+          accepted: [
+            'Alexis Comnène',
+            'Alexis Comnene',
+            'Alexis',
+            'Alexis Ier',
+            'Alexis Ier Comnène',
+            'Alexis 1er',
+            'Alexis Ier Comnene',
+          ],
+          traps: [
+            { text: 'Justinien', why: 'Justinien règne au VIe siècle, avant les croisades.' },
+            { text: 'Charlemagne', why: 'Charlemagne règne vers 800, en Occident.' },
+          ],
+          indice: 'Le titre du livre de sa fille t’aide.',
+          etapes: [
+            'Observe le titre du livre : il rappelle le prénom du père.',
+            'Ajoute le nom de famille de cet empereur byzantin.',
+          ],
         },
         {
-          q: 'Dans quelle ville la scène se passe-t-elle ?',
-          a: 'Constantinople',
-          wrong: [
-            { label: 'Damas', why: 'Damas est l’ancienne capitale des Omeyyades.' },
-            { label: 'Cordoue', why: 'Cordoue est en Espagne.' },
-            { label: 'Aix-la-Chapelle', why: 'C’est le palais de Charlemagne.' },
-          ],
           ...T1.alexiade,
-          explain: 'Alexis Comnène, empereur byzantin, reçoit les chefs francs dans son palais de Constantinople.',
+          q: 'Dans quelle ville se trouve son palais ?',
+          accepted: ['Constantinople', 'à Constantinople', 'Byzance'],
+          traps: [
+            { text: 'Damas', why: 'Damas est l’ancienne capitale des Omeyyades.' },
+            { text: 'Cordoue', why: 'Cordoue est en Espagne.' },
+          ],
+          indice: 'Pense à la capitale de l’empire byzantin.',
+          etapes: ['Repère le mot byzantin.', 'Cherche la capitale de cet empire d’Orient.'],
         },
       ],
     },
@@ -893,29 +1169,71 @@ const acteurs: Notion = {
       ],
       qs: [
         {
-          q: 'De quel lieu s’agit-il ?',
-          a: 'l’abbaye de Saint-Denis',
-          wrong: [
-            {
-              label: 'le palais d’Aix-la-Chapelle',
-              why: 'Aix est le palais de Charlemagne, pas la nécropole des rois de France.',
-            },
-            { label: 'la Grande mosquée de Damas', why: 'C’est un lieu de culte musulman à Damas.' },
-            { label: 'la ville de Genève', why: 'Genève est la ville de Calvin.' },
-          ],
           ...T2.necropole,
-          explain: 'La basilique de Saint-Denis est la nécropole des rois de France.',
+          q: 'De quelle abbaye s’agit-il ?',
+          accepted: [
+            'Saint-Denis',
+            'Saint Denis',
+            'abbaye de Saint-Denis',
+            'l’abbaye de Saint-Denis',
+            'basilique de Saint-Denis',
+            'la basilique de Saint-Denis',
+          ],
+          traps: [
+            { text: 'Reims', why: 'Reims est la ville du sacre des rois.' },
+            { text: 'Cluny', why: 'Le texte décrit la nécropole des rois de France.' },
+          ],
+          indice: 'Pense à la nécropole des rois de France.',
+          etapes: [
+            'Repère l’indice clé : les rois y sont enterrés.',
+            'Cherche l’abbaye proche de Paris qui garde leurs tombeaux.',
+          ],
         },
         {
-          q: 'Quel est l’abbé décrit ?',
-          a: 'Suger',
-          wrong: [
-            { label: 'Calvin', why: 'Calvin est un réformateur du XVIe siècle.' },
-            { label: 'Érasme', why: 'Érasme est un humaniste.' },
-            { label: 'Luther', why: 'Luther critique l’Église au XVIe siècle.' },
-          ],
           ...T2.suger,
-          explain: 'Suger, abbé de Saint-Denis, conseille Louis VI.',
+          q: 'Écris le nom de cet abbé.',
+          accepted: ['Suger', 'abbé Suger', 'l’abbé Suger'],
+          traps: [
+            { text: 'Calvin', why: 'Calvin est un réformateur du XVIe siècle.' },
+            { text: 'Érasme', why: 'Érasme est un humaniste, pas cet abbé.' },
+          ],
+          indice: 'Pense au conseiller de Louis VI.',
+          etapes: [
+            'Repère l’époque : celle des rois capétiens.',
+            'Cherche le célèbre abbé qui fait bâtir la basilique.',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Des messagers à travers la Méditerranée',
+      lines: [
+        'Vers l’an 800, un empereur d’Occident échange avec le calife Haroun al-Rachid.',
+        'Il veut prendre à revers les Omeyyades d’Al-Andalus.',
+        'Le calife appartient à la dynastie des Abbassides.',
+      ],
+      qs: [
+        {
+          ...T1.haroun,
+          q: 'Quel est le nom de l’empereur d’Occident ?',
+          accepted: ['Charlemagne', 'Charles le Grand'],
+          traps: [
+            { text: 'Justinien', why: 'Justinien règne au VIe siècle.' },
+            { text: 'Otton Ier', why: 'Otton Ier devient empereur en 962.' },
+          ],
+          indice: 'Pense à l’empereur couronné en 800.',
+          etapes: ['Repère la date et le mot Occident.', 'Cherche le souverain carolingien qui devient empereur.'],
+        },
+        {
+          ...T1.haroun,
+          q: 'Quelle est la capitale de ce calife ?',
+          accepted: ['Bagdad', 'à Bagdad', 'Baghdad'],
+          traps: [
+            { text: 'Damas', why: 'Damas est la capitale des Omeyyades, avant les Abbassides.' },
+            { text: 'Cordoue', why: 'Cordoue est tenue par les Omeyyades d’Al-Andalus.' },
+          ],
+          indice: 'Pense à la ville des Abbassides.',
+          etapes: ['Repère la dynastie citée à la dernière ligne.', 'Cherche la capitale de cette dynastie.'],
         },
       ],
     },
@@ -924,15 +1242,20 @@ const acteurs: Notion = {
 
 // ——— Notion 4 : le vocabulaire historique ———
 
-const vocabulaire: Notion = {
+const vocabulaire: NotionReperes = {
   id: 'h5-vocabulaire-historique',
   title: 'Le vocabulaire historique de 5e',
-  hint: 'Cherche si le mot désigne une personne, un pouvoir, un texte ou une idée.',
   memo: [
-    'Un mot d’histoire précis vaut une longue explication : un **empire** réunit des peuples et des territoires divers sous un pouvoir central.',
-    'Classe les mots par thème : **calife** et **basileus** (empires), **seigneurie** et **commune** (Occident féodal), **humanisme** et **indulgences** (temps modernes).',
-    'Mini-exemple : une **charte de franchises** fixe les droits et les obligations face au seigneur.',
+    'Un mot d’histoire précis remplace une longue explication.',
+    'Demande-toi s’il désigne une personne, un pouvoir, un lieu ou une idée.',
+    'Par exemple, une **seigneurie** est un territoire et une **corporation** est un groupe.',
   ],
+  sens: {
+    type: 'histoire',
+    text: 'En 1469, un évêque humaniste emploie pour la première fois les mots « Moyen Âge ».',
+    source: PREUVES.moyenAge.source,
+    citation: PREUVES.moyenAge.quote,
+  },
   faits: [
     {
       q: 'Quel mot désigne un pouvoir central exercé sur des peuples et des territoires divers ?',
@@ -944,7 +1267,11 @@ const vocabulaire: Notion = {
       ],
       gap: ['Un pouvoir central qui s’exerce sur des peuples et des territoires divers s’appelle un ', '.', ['empire']],
       ...PREUVES.empire,
-      explain: 'C’est la définition d’un empire.',
+      indice: 'Pense à un ensemble très vaste, avec des peuples différents.',
+      etapes: [
+        'Repère l’échelle : il s’agit de plusieurs peuples et territoires.',
+        'Cherche le mot plus grand qu’un royaume ou qu’un domaine.',
+      ],
     },
     {
       q: 'Quel titre signifie « successeur » et désigne celui qui se réclame de l’héritage de Muhammad ?',
@@ -956,7 +1283,11 @@ const vocabulaire: Notion = {
       ],
       gap: ['Le « successeur » qui se réclame de l’héritage de Muhammad est le ', '.', ['calife', 'khalife']],
       ...T1.calife,
-      explain: 'Calife veut dire « successeur ».',
+      indice: 'Pense au chef du monde musulman.',
+      etapes: [
+        'Repère le nom de Muhammad : le titre vient de l’islam.',
+        'Écarte les titres chrétiens : cherche le titre musulman.',
+      ],
     },
     {
       q: 'Quel titre porte l’empereur à Constantinople ?',
@@ -968,7 +1299,11 @@ const vocabulaire: Notion = {
       ],
       gap: ['À Constantinople, l’empereur porte le titre de ', '.', ['basileus', 'basiléus']],
       ...T1.basileus,
-      explain: 'Le titre d’Auguste devient à Constantinople celui de basileus.',
+      indice: 'Pense au titre porté par l’empereur d’Orient.',
+      etapes: [
+        'Place la ville : Constantinople est la capitale byzantine.',
+        'Écarte les titres des autres chefs : cherche celui de l’empereur.',
+      ],
     },
     {
       q: 'Quel mot désigne tous les paysans du territoire d’une seigneurie ?',
@@ -980,7 +1315,11 @@ const vocabulaire: Notion = {
       ],
       gap: ['Les paysans du territoire d’une seigneurie sont les ', '.', ['vilains', 'vilain']],
       ...T2.vilains,
-      explain: 'Les paysans du territoire de la seigneurie sont appelés « vilains ».',
+      indice: 'Pense aux habitants des campagnes, sous un seigneur.',
+      etapes: [
+        'Repère qui est désigné : tous les paysans du territoire.',
+        'Écarte les juristes et les marchands : cherche le mot des paysans.',
+      ],
     },
     {
       q: 'Quel mot désigne une terre confiée de façon héréditaire à des paysans par le seigneur ?',
@@ -992,7 +1331,11 @@ const vocabulaire: Notion = {
       ],
       gap: ['La terre confiée en héritage aux paysans par le seigneur est une ', '.', ['tenure']],
       ...T2.tenures,
-      explain: 'Les terres confiées en héritage aux paysans sont des tenures.',
+      indice: 'Pense à la terre que le paysan transmet à ses enfants.',
+      etapes: [
+        'Repère le mot héréditaire : la terre passe aux enfants.',
+        'Cherche le mot qui ressemble au verbe « tenir ».',
+      ],
     },
     {
       q: 'Quel texte fixe les droits et les obligations des paysans face au seigneur ?',
@@ -1008,7 +1351,8 @@ const vocabulaire: Notion = {
         ['franchises', 'franchise'],
       ],
       ...T2.chartesPaysans,
-      explain: 'La charte de franchises fixe droits et obligations.',
+      indice: 'Pense à un écrit négocié avec le seigneur.',
+      etapes: ['Repère les mots droits et obligations : c’est un texte.', 'Cherche le texte qui accorde des libertés.'],
     },
     {
       q: 'Comment appelle-t-on une ville qui s’administre elle-même au Moyen Âge ?',
@@ -1020,7 +1364,11 @@ const vocabulaire: Notion = {
       ],
       gap: ['Une ville qui s’administre elle-même est une ', '.', ['commune']],
       ...T2.commune,
-      explain: 'La ville qui s’administre elle-même est une commune.',
+      indice: 'Pense à une ville qui choisit ses propres responsables.',
+      etapes: [
+        'Repère l’idée clé : la ville se gouverne en partie seule.',
+        'Écarte les mots de la campagne et du commerce.',
+      ],
     },
     {
       q: 'Quel mot désigne les juristes qui entourent Philippe le Bel ?',
@@ -1032,7 +1380,8 @@ const vocabulaire: Notion = {
       ],
       gap: ['Les juristes qui entourent Philippe le Bel sont les ', '.', ['légistes', 'legistes', 'légiste']],
       ...T2.legistes,
-      explain: 'Les légistes sont des juristes au service du roi.',
+      indice: 'Pense à des spécialistes du droit.',
+      etapes: ['Repère le mot juristes : ils connaissent les lois.', 'Cherche le mot qui rappelle le mot « loi ».'],
     },
     {
       q: 'Comment appelle-t-on ce que certains achètent pour le salut de leur âme et que Luther condamne ?',
@@ -1044,7 +1393,8 @@ const vocabulaire: Notion = {
       ],
       gap: ['Luther condamne l’achat du salut grâce aux ', '.', ['indulgences', 'indulgence']],
       ...T3.indulgences,
-      explain: 'Luther condamne les indulgences.',
+      indice: 'Pense à un pardon que l’Église permet alors d’acheter.',
+      etapes: ['Repère l’acteur : Luther critique des pratiques de l’Église.', 'Cherche le mot lié au salut de l’âme.'],
     },
     {
       q: 'Quel mouvement aspire à un renouveau de l’Antiquité par l’étude des textes anciens ?',
@@ -1056,7 +1406,11 @@ const vocabulaire: Notion = {
       ],
       gap: ['Le renouveau de l’Antiquité par l’étude des textes s’appelle l’', '.', ['humanisme']],
       ...T3.humanisme,
-      explain: 'L’humanisme veut faire renaître l’Antiquité par l’étude des textes.',
+      indice: 'Pense à un mot où l’on entend « humain ».',
+      etapes: [
+        'Repère les textes anciens : des savants les étudient.',
+        'Cherche le nom du mouvement qui admire l’Antiquité.',
+      ],
     },
   ],
   paires3: [
@@ -1080,7 +1434,8 @@ const vocabulaire: Notion = {
         { text: 'excommunication', why: 'C’est une exclusion de l’Église, en 1054 par exemple.' },
       ],
       ...T1.hegire,
-      explain: 'L’Hégire marque le début de l’ère musulmane.',
+      indice: 'Pense au début du calendrier musulman.',
+      etapes: ['Repère la date : 622.', 'Cherche le nom de cet événement des débuts de l’islam.'],
     },
     {
       q: 'Comment appelle-t-on les terres que le roi capétien possède et gouverne lui-même ? (deux mots)',
@@ -1090,17 +1445,22 @@ const vocabulaire: Notion = {
         { text: 'empire', why: 'Hugues Capet est roi, pas empereur.' },
       ],
       ...T2.hugues,
-      explain: 'Les terres du roi forment le domaine royal.',
+      indice: 'Pense aux terres qui sont au roi lui-même.',
+      etapes: [
+        'Distingue tout le pays des terres personnelles du roi.',
+        'Cherche un nom, puis un adjectif formé sur « roi ».',
+      ],
     },
     {
-      q: 'Quel mot désigne les paysans d’une seigneurie, qu’ils soient serfs ou non ?',
+      q: 'Quel mot désigne les paysans d’une seigneurie, qu’ils soient serfs ou non ? (le mot commence par v)',
       accepted: [...mot('vilains', 'les '), 'vilain', 'un vilain'],
       traps: [
         { text: 'serfs', why: 'Le servage est minoritaire : tous les paysans de la seigneurie ne sont pas des serfs.' },
         { text: 'vassaux', why: 'Les vassaux sont des guerriers liés à un seigneur plus puissant, pas des paysans.' },
       ],
       ...T2.vilains,
-      explain: 'Les paysans de la seigneurie sont appelés vilains.',
+      indice: 'Le mot commence par la lettre v.',
+      etapes: ['Repère qui est désigné : tous les paysans, libres ou non.', 'Écarte le mot des paysans non libres.'],
     },
     {
       q: 'Quel mot en « -isme » désigne le mouvement des savants qui étudient les textes anciens pour faire renaître l’Antiquité ?',
@@ -1114,7 +1474,8 @@ const vocabulaire: Notion = {
         { text: 'protestantisme', why: 'C’est un courant religieux né de la Réforme.' },
       ],
       ...T3.humanisme,
-      explain: 'L’humanisme veut un renouveau de l’Antiquité.',
+      indice: 'Le mot contient « human ».',
+      etapes: ['Repère les textes anciens et l’Antiquité.', 'Distingue le mouvement des savants du nom de la période.'],
     },
     {
       q: 'Quel titre signifie « successeur » dans le monde musulman ?',
@@ -1124,7 +1485,8 @@ const vocabulaire: Notion = {
         { text: 'basileus', why: 'Le basileus est l’empereur byzantin.' },
       ],
       ...T1.calife,
-      explain: 'Le calife est le « successeur ».',
+      indice: 'Pense au chef du monde musulman.',
+      etapes: ['Repère le sens : il vient après Muhammad.', 'Écarte le titre de l’empereur byzantin.'],
     },
   ],
   docs: [
@@ -1137,26 +1499,38 @@ const vocabulaire: Notion = {
       ],
       qs: [
         {
-          q: 'Quel mot désigne cette ville qui s’administre elle-même ?',
-          a: 'une commune',
-          wrong: [
-            { label: 'un empire', why: 'Un empire réunit des peuples et des territoires divers.' },
-            { label: 'une tenure', why: 'Une tenure est une terre paysanne.' },
-            { label: 'une paroisse', why: 'La paroisse est une unité religieuse.' },
-          ],
           ...T2.commune,
-          explain: 'Une ville qui s’administre elle-même est une commune.',
+          q: 'Quel mot désigne cette ville qui s’administre elle-même ?',
+          accepted: mot('commune', 'une ', 'la '),
+          traps: [
+            { text: 'seigneurie', why: 'La seigneurie est le territoire d’un seigneur.' },
+            { text: 'paroisse', why: 'La paroisse est un cadre religieux.' },
+          ],
+          indice: 'Le mot sert encore aujourd’hui pour une ville ou un village.',
+          etapes: [
+            'Repère l’idée : la ville se gouverne en partie seule.',
+            'Cherche le mot qui ressemble à « commun ».',
+          ],
         },
         {
-          q: 'Comment appelle-t-on le texte qui fixe les libertés ?',
-          a: 'une charte de franchises',
-          wrong: [
-            { label: 'une indulgence', why: 'L’indulgence concerne le salut de l’âme.' },
-            { label: 'une jacquerie', why: 'La jacquerie est une révolte.' },
-            { label: 'une nécropole', why: 'La nécropole est un lieu de sépultures.' },
-          ],
           ...T2.chartesVilles,
-          explain: 'Les villes négocient avec le seigneur des chartes de franchises.',
+          q: 'Comment appelle-t-on le texte qui fixe ces libertés ?',
+          accepted: [
+            'charte de franchises',
+            'une charte de franchises',
+            'la charte de franchises',
+            'charte de franchise',
+            'une charte de franchise',
+            'charte',
+            'une charte',
+            'la charte',
+          ],
+          traps: [
+            { text: 'indulgence', why: 'L’indulgence concerne le salut de l’âme.' },
+            { text: 'ordonnance', why: 'Une ordonnance est une décision du roi.' },
+          ],
+          indice: 'Pense à un écrit qui accorde des libertés.',
+          etapes: ['Repère que le texte est négocié avec le seigneur.', 'Cherche le nom de cet écrit.'],
         },
       ],
     },
@@ -1164,41 +1538,87 @@ const vocabulaire: Notion = {
       title: 'Les mots de l’historien',
       lines: [
         'En 1469, un évêque humaniste emploie pour la première fois un nom pour désigner une époque.',
-        'Au XVIIe siècle, ce nom se répand : il oppose cette époque à celle d’avant, l’Antiquité, et à celle d’après, la Renaissance.',
+        'Ce nom désigne le long temps placé avant la Renaissance et après le monde grec et romain.',
       ],
       qs: [
         {
-          q: 'Quel est ce nom ?',
-          a: 'le « Moyen Âge »',
-          wrong: [
-            { label: 'la « préhistoire »', why: 'La préhistoire précède l’Antiquité.' },
-            { label: 'les « Temps modernes »', why: 'Les Temps modernes viennent après le Moyen Âge.' },
-            { label: 'l’« Antiquité »', why: 'Le texte dit que ce nom s’oppose à l’Antiquité.' },
-          ],
           ...PREUVES.moyenAge,
-          explain: 'Bussi emploie pour la première fois en 1469 le terme de « Moyen Âge ».',
+          q: 'Quel est ce nom ?',
+          accepted: [
+            'Moyen Âge',
+            'le Moyen Âge',
+            'Moyen Age',
+            'le Moyen Age',
+            'Moyen-Âge',
+            'le Moyen-Âge',
+            'Moyen-Age',
+            'le Moyen-Age',
+          ],
+          traps: [
+            { text: 'Temps modernes', why: 'Les Temps modernes viennent après cette époque.' },
+            { text: 'préhistoire', why: 'La préhistoire précède l’écriture.' },
+          ],
+          indice: 'Le nom dit que l’époque est « au milieu ».',
+          etapes: ['Place l’époque entre deux autres sur la frise.', 'Cherche son nom, formé de deux mots.'],
         },
         {
-          q: 'Entre quelles périodes l’époque désignée par ce nom se place-t-elle ?',
-          a: 'entre l’Antiquité et la Renaissance',
-          wrong: [
-            {
-              label: 'entre la préhistoire et l’Antiquité',
-              why: 'L’Antiquité vient avant cette époque, pas après.',
-            },
-            {
-              label: 'après la Renaissance',
-              why: 'La Renaissance est la période d’après, selon le texte.',
-            },
-            { label: 'avant l’Antiquité', why: 'L’Antiquité est la période d’avant, selon le texte.' },
-          ],
           ...PREUVES.opposition,
-          explain: 'Le « Moyen Âge » s’oppose en amont à l’Antiquité et en aval à la Renaissance.',
+          q: 'Comment appelle-t-on la période du monde grec et romain, placée avant ?',
+          accepted: mot('Antiquité', 'l’', "l'", 'la '),
+          traps: [
+            { text: 'préhistoire', why: 'La préhistoire précède l’écriture.' },
+            { text: 'Renaissance', why: 'La Renaissance vient après, pas avant.' },
+          ],
+          indice: 'Pense à la période étudiée surtout en 6e.',
+          etapes: [
+            'Regarde sur la frise ce qui précède les seigneurs.',
+            'Cherche le nom de la période des Grecs et des Romains.',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Au village',
+      lines: [
+        'Dans un village, le seigneur confie une terre à une famille de paysans.',
+        'La famille la transmet ensuite à ses enfants.',
+      ],
+      qs: [
+        {
+          ...T2.tenures,
+          q: 'Comment appelle-t-on cette terre ?',
+          accepted: mot('tenure', 'une ', 'la '),
+          traps: [
+            { text: 'fief', why: 'Le fief est confié à un vassal, un guerrier.' },
+            { text: 'domaine royal', why: 'Le domaine royal appartient au roi.' },
+          ],
+          indice: 'Le mot ressemble au verbe « tenir ».',
+          etapes: [
+            'Repère que la terre passe aux enfants.',
+            'Cherche le nom de la terre paysanne confiée par le seigneur.',
+          ],
+        },
+        {
+          ...T2.vilains,
+          q: 'Quel mot, commençant par v, désigne ces paysans de la seigneurie ?',
+          accepted: [...mot('vilains', 'les ', 'des '), 'vilain', 'un vilain'],
+          traps: [
+            { text: 'vassaux', why: 'Les vassaux sont des guerriers, pas des paysans.' },
+            { text: 'serfs', why: 'Tous les paysans de la seigneurie ne sont pas serfs.' },
+          ],
+          indice: 'Le mot désigne tous les paysans du territoire.',
+          etapes: ['Repère qu’on ne demande pas leur liberté.', 'Cherche le mot médiéval qui les désigne tous.'],
         },
       ],
     },
   ],
 };
 
-export const NOTIONS: readonly Notion[] = [reperes, frise, acteurs, vocabulaire];
-export const SKILLS: readonly Skill[] = NOTIONS.map((n) => notion(n, SOURCE, 'cinquième'));
+export const NOTIONS: readonly NotionReperes[] = [reperes, frise, acteurs, vocabulaire];
+
+export const SKILLS: readonly Skill[] = NOTIONS.map((n) => {
+  const skill = notionGuidee(n, SOURCE, CREDIT, { source: PROGRAMME, version: 2 });
+  const dates = (n.frise ?? []).flatMap((r) => (r.source ? [r.source] : []));
+  const sources = [...new Set([...(skill.lesson.sources ?? []), ...dates])];
+  return { ...skill, lesson: { ...skill.lesson, sources } };
+});
