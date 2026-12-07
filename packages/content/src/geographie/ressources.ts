@@ -338,7 +338,7 @@ const energie: Notion = {
       src: ENERGIE,
     },
     {
-      q: 'l’électricité obtenue à partir du charbon est-elle une énergie primaire ou secondaire ?',
+      q: 'le charbon qui brûle donne une énergie primaire : quel adjectif qualifie l’électricité qu’on en tire ?',
       bulles: [
         'Repère l’ordre : le charbon brûle d’abord, l’électricité est produite ensuite.',
         'Compare : primaire vient en premier, secondaire vient après une transformation.',
@@ -352,7 +352,7 @@ const energie: Notion = {
         },
         {
           text: 'renouvelable',
-          why: 'La question porte sur primaire ou secondaire ; le charbon n’est pas renouvelable.',
+          why: 'On classe ici l’électricité selon sa transformation ; le charbon n’est pas renouvelable.',
         },
       ],
       quote: G_PRIMAIRE,
