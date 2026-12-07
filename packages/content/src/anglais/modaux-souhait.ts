@@ -729,7 +729,7 @@ function wishDocument(rng: Rng): QuestionDraft {
   const first = rng.pick([n1, n2]);
   const one = first === n1 ? a : b;
   return {
-    prompt: `Lis les souhaits, puis complète le résumé : qui souhaite ${one.fr}, la forme de wish, le petit mot manquant et un verbe.`,
+    prompt: `Lis les souhaits, puis complète le résumé : qui souhaite ${one.fr}, la forme de wish, le petit mot manquant et toute l’action de ${n3}.`,
     figure: {
       kind: 'document',
       title: 'Our dreams',
@@ -766,7 +766,7 @@ const wishSkill: Skill = {
   id: 'a5-souhait',
   title: 'I wish to, I would love to : dire un souhait',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
       '**I wish to** et **I would love to** (I’d love to) disent un **souhait**.',
