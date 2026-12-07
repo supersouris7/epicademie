@@ -48,7 +48,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     hint: 'Cherche si une nouvelle substance apparaît.',
     steps: [
       'Cherche d’abord si une nouvelle substance apparaît.',
-      'Regarde ensuite : la matière change-t-elle d’état, est-elle réunie à une autre, ou seulement déplacée ?',
+      'Regarde ensuite : la matière change-t-elle d’état, ou est-elle réunie à une autre ?',
       `Retiens ceci : ${PARCE_QUE[x.bon].charAt(0).toLowerCase()}${PARCE_QUE[x.bon].slice(1)}`,
       `Conclus : c’est **${x.bon.toLowerCase()}**.`,
     ],
@@ -257,7 +257,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     hint: 'Compare les molécules avant et après : sont-elles les mêmes ?',
     steps: [
       'Compare les molécules écrites avant et après.',
-      'Retiens : de nouvelles molécules signalent que les atomes se sont redistribués.',
+      e.bon.startsWith('Une transformation')
+        ? 'Retiens : de nouvelles molécules signalent que les atomes se sont redistribués.'
+        : 'Retiens : si les molécules restent les mêmes, ce n’est pas une transformation chimique.',
       `Conclus : **${e.bon}**.`,
     ],
     targetSeconds: 100,
@@ -273,7 +275,7 @@ export const transformationChimique: Skill = {
   sens: [
     sensDe(
       'usage',
-      'Les transformations chimiques se rencontrent dans la vie quotidienne, l’industrie ou la santé.',
+      'La transformation chimique s’étudie aussi dans la vie quotidienne, l’industrie ou la santé.',
       'contextes',
     ),
   ],

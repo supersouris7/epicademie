@@ -186,7 +186,7 @@ export const atomesMolecules: Skill = {
     memo: [
       'Une **molécule** est une association d’**atomes** liés : l’eau a 2 atomes d’hydrogène et 1 d’oxygène.',
       'Dans un **corps simple**, les atomes sont semblables : dioxygène (2 d’oxygène), dihydrogène (2 d’hydrogène).',
-      'Retiens aussi : dioxyde de carbone (1 C, 2 O), monoxyde (1 C, 1 O), méthane (1 C, 4 H), protoxyde d’azote (2 N, 1 O).',
+      'Retiens aussi : dioxyde de carbone (1 carbone, 2 oxygène) ; monoxyde de carbone (1 carbone, 1 oxygène) ; méthane (1 carbone, 4 hydrogène) ; protoxyde d’azote (2 azote, 1 oxygène).',
     ],
     ...references(
       'notions',

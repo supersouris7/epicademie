@@ -161,23 +161,25 @@ const SAISIES = [
     parce: 'Le dihydrogène et le dioxygène sont consommés, et de l’eau se forme.',
   },
   {
-    question: 'Du carbone brûle dans l’air et forme du dioxyde de carbone. Écris le nom ou le symbole du combustible.',
+    question:
+      'Quel corps simple, brûlé complètement dans l’air, forme du dioxyde de carbone ? Écris son nom ou symbole.',
     accepted: ['carbone', 'le carbone', 'du carbone', 'C'],
     erreurs: [
       ['dioxygène', 'Le dioxygène est le comburant : il permet au combustible de brûler.'],
       ['dioxyde de carbone', 'Le dioxyde de carbone est le produit qui se forme.'],
     ],
     reponse: 'carbone',
-    parce: 'Le combustible est la matière qui brûle : ici, le carbone.',
+    parce: 'Le carbone est un corps simple : sa combustion complète forme du dioxyde de carbone.',
   },
   {
-    question: 'Du dihydrogène brûle dans l’air et forme de l’eau. Écris le nom ou la formule du combustible.',
+    question: 'Quel corps simple forme de l’eau quand il brûle dans l’air ? Écris son nom ou sa formule.',
     accepted: [
       'dihydrogène',
       'le dihydrogène',
       'du dihydrogène',
       'dihydrogene',
       'hydrogène',
+      'hydrogene',
       'l’hydrogène',
       'H2',
       'H₂',
@@ -187,7 +189,7 @@ const SAISIES = [
       ['eau', 'L’eau est le produit qui se forme.'],
     ],
     reponse: 'dihydrogène',
-    parce: 'Le combustible est la matière qui brûle : ici, le dihydrogène.',
+    parce: 'Le dihydrogène est un corps simple : en brûlant, il forme de l’eau.',
   },
 ] as const;
 
@@ -326,7 +328,7 @@ export const combustions: Skill = {
   lesson: {
     memo: [
       'Une **combustion** est une transformation chimique qui dégage de la chaleur : un **combustible** (bois, méthane) réagit avec un **comburant**.',
-      'Le comburant est souvent le dioxygène de l’air : le carbone donne alors du dioxyde de carbone, le dihydrogène de l’eau.',
+      'Le comburant est souvent le dioxygène de l’air ; la combustion complète du carbone donne du dioxyde de carbone ; celle du dihydrogène, de l’eau.',
       'Une combustion incomplète peut dégager du monoxyde de carbone, un gaz très **toxique**, sans couleur ni odeur.',
     ],
     ...references(

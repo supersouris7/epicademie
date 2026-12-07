@@ -151,7 +151,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     .reverse()
     .map(([s, n]) => s + (n > 1 ? String(n) : ''))
     .join('');
-  accepted.push(inverse);
+  accepted.push(inverse, inverse.replace('2', '₂').replace('4', '₄'));
   const nombres = m.atomes.map(([, n]) => n).reverse();
   const echange = m.atomes.map(([s], i) => s + ((nombres[i] ?? 1) > 1 ? String(nombres[i]) : '')).join('');
   const { answer, traps: t } = saisie(accepted, [
@@ -192,8 +192,8 @@ export const formulesChimiques: Skill = {
   ],
   lesson: {
     memo: [
-      'Chaque élément a un **symbole**, comme C (carbone) ou O (oxygène), et un **numéro atomique** dans le tableau périodique.',
-      'Une **formule chimique** donne les atomes d’une molécule : H₂O contient 2 atomes d’hydrogène et 1 d’oxygène.',
+      'Retiens chaque **symbole** : C (carbone), H (hydrogène), N (azote), O (oxygène) ; le tableau périodique donne aussi le **numéro atomique**.',
+      'Une **formule chimique** donne les atomes d’une molécule : H₂O contient 2 atomes d’hydrogène et 1 d’oxygène (sans chiffre, c’est 1).',
       'Un grand chiffre devant compte les molécules : 3 H₂O représente 3 molécules d’eau.',
     ],
     ...references(
