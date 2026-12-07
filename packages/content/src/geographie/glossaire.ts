@@ -1605,6 +1605,27 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'Londres est une ville mondiale.',
   },
   {
+    id: 'hierarchie-urbaine',
+    word: 'hiérarchie urbaine',
+    forms: ['hiérarchie urbaine'],
+    definition: 'Le classement des villes selon leur importance et leur pouvoir.',
+    example: 'Les villes mondiales sont en haut de la hiérarchie urbaine.',
+  },
+  {
+    id: 'cordillere',
+    word: 'cordillère',
+    forms: ['cordillère', 'cordillères'],
+    definition: 'Une très longue chaîne de montagnes.',
+    example: 'La cordillère des Andes est en Amérique du Sud.',
+  },
+  {
+    id: 'point-culminant',
+    word: 'point culminant',
+    forms: ['point culminant', 'points culminants'],
+    definition: 'L’endroit le plus haut d’un lieu.',
+    example: 'L’Everest est le point culminant de la Terre.',
+  },
+  {
     id: 'peninsule',
     word: 'péninsule',
     forms: ['péninsule', 'péninsules'],
