@@ -1,5 +1,6 @@
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft } from '../../types.ts';
+import { PROGRAMME } from './donnees.ts';
 import { maj } from './outils.ts';
 import { compter, document, ecrit, formes, liste, notion, paires, qcm, ranger, type Faux } from './vivant-kit.ts';
 
@@ -338,10 +339,10 @@ export const classification = notion({
   version: 2,
   sens: [
     {
-      type: 'metier',
-      text: 'La taxinomie est la science qui fixe les règles pour classer les êtres vivants.',
-      source: 'cnrtl-taxinomie',
-      citation: 'Science des lois et des principes de la classification des organismes vivants',
+      type: 'usage',
+      text: 'Classer permet de mettre de l’ordre dans la grande diversité des êtres vivants.',
+      source: PROGRAMME,
+      citation: 'La classification des êtres vivants permet d’ordonner la grande diversité des formes de vie sur Terre',
     },
   ],
   memo: [

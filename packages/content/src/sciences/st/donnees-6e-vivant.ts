@@ -159,13 +159,14 @@ const FAITS_PROPRES: readonly Fait[] = [
     'adolescence',
     "les transformations phys. et psychiques qui se produisent entre l'enfance et l'âge adulte",
   ),
-  // Sens des notions (repasse rp-st-6e-03).
-  tl('cytologie', 'cytologie', "Science qui a pour objet l'étude de la cellule"),
-  tl('taxinomie', 'taxinomie', 'Science des lois et des principes de la classification des organismes vivants'),
-  tl(
-    'embryologie',
-    'embryologie',
-    "Science qui traite de l'embryon, du développement d'un être vivant, de la conception à la naissance.",
+  // Sens des notions (repasse rp-st-6e-03) : passages du programme.
+  prog(
+    'sens-classer',
+    'La classification des êtres vivants permet d’ordonner la grande diversité des formes de vie sur Terre',
+  ),
+  prog(
+    'sens-cycle',
+    'Les élèves s’approprient la notion de cycle de vie en réalisant des observations dans leur environnement proche, ou à l’aide de cultures et d’élevages réalisés au sein de la classe ou de l’école.',
   ),
   // Biodiversité actuelle et passée.
   fait(

@@ -1,5 +1,6 @@
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft } from '../../types.ts';
+import { PROGRAMME } from './donnees.ts';
 import { maj } from './outils.ts';
 import { compter, completer, document, ecrit, formes, notion, paires, qcm, ranger, type Faux } from './vivant-kit.ts';
 
@@ -193,7 +194,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       faux: rng.shuffle(INEXACTES).slice(0, 3),
       hint: 'Méfie-toi des mots « seuls » et « forcément », et vérifie chaque place.',
       pas: [
-        'Élimine les phrases avec « seuls » ou « forcément ».',
+        'Rappelle-toi : une seule cellule suffit pour former un être vivant.',
         'Vérifie la place des parties : la membrane est au bord.',
       ],
     });
@@ -235,7 +236,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   }));
   const rangees = [...fiches].sort((a, b) => a.l.localeCompare(b.l));
   const figure = document(
-    'Relevés au microscope (organismes entiers, données de l’exercice)',
+    'Relevés au microscope (données de l’exercice)',
     rangees.map((f) =>
       f.nb === 1
         ? `Organisme ${f.l} : 1 cellule observée, qui constitue tout l’organisme.`
@@ -306,10 +307,10 @@ export const cellule = notion({
   version: 2,
   sens: [
     {
-      type: 'metier',
-      text: 'La cytologie est la science qui étudie la cellule.',
-      source: 'cnrtl-cytologie',
-      citation: "Science qui a pour objet l'étude de la cellule",
+      type: 'savais-tu',
+      text: 'Tous les êtres vivants ont une même unité de structure : la cellule.',
+      source: PROGRAMME,
+      citation: 'Identifier la cellule comme l’unité structurale commune à tous les êtres vivants.',
     },
   ],
   memo: [

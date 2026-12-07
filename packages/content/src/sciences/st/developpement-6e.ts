@@ -1,5 +1,6 @@
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft } from '../../types.ts';
+import { PROGRAMME } from './donnees.ts';
 import { maj } from './outils.ts';
 import {
   compter,
@@ -57,7 +58,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     bon: mot,
     faux: autresMots(mot, 2, rng),
     hint: 'Élimine d’abord les termes qui ne parlent pas du même sujet.',
-    pas: ['Lis bien la description entre guillemets.', 'Élimine les termes dont le sens ne correspond pas.'],
+    pas: ['Lis bien la description entre guillemets.', `Retiens le sens de « ${mot} » : ${detail(mot)}.`],
   });
 };
 
@@ -200,7 +201,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   ]);
   return ecrit({
     prompt: `Écris le nom de ${m.q}.`,
-    accepte: formes(m.mot, ...m.art).concat(m.mot === 'cordon ombilical' ? ['cordon'] : []),
+    accepte: formes(m.mot, ...m.art).concat(m.mot === 'cordon ombilical' ? formes('cordon', 'le', 'un') : []),
     faux: m.faux,
     hint: 'Pense au rôle décrit.',
     pas: m.pas,
@@ -301,6 +302,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ['grossesse', 'La grossesse est l’état de la femme enceinte.'],
       ['métamorphose', 'Ce terme s’emploie pour des animaux comme la grenouille ou le papillon.'],
       ['germination', 'La germination concerne la graine.'],
+      ['adolescence', 'L’adolescence est plus large : elle comprend aussi des changements de l’esprit.'],
     ],
     hint: 'Ses signes sont morphologiques, physiologiques et comportementaux.',
     pas: [
@@ -388,10 +390,11 @@ export const developpementEtPuberte = notion({
   version: 2,
   sens: [
     {
-      type: 'metier',
-      text: 'L’embryologie étudie le développement d’un être vivant, de la conception à la naissance.',
-      source: 'cnrtl-embryologie',
-      citation: "Science qui traite de l'embryon, du développement d'un être vivant, de la conception à la naissance.",
+      type: 'usage',
+      text: 'En classe, un élevage ou une culture aide à comprendre ce qu’est un cycle de vie.',
+      source: PROGRAMME,
+      citation:
+        'Les élèves s’approprient la notion de cycle de vie en réalisant des observations dans leur environnement proche, ou à l’aide de cultures et d’élevages réalisés au sein de la classe ou de l’école.',
     },
   ],
   memo: [

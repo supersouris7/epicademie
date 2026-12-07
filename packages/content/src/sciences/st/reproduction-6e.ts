@@ -7,6 +7,15 @@ import { compter, completer, document, ecrit, formes, notion, paires, qcm, range
 
 const ROLE = 'Repère le rôle décrit dans la question.';
 
+/** Piste concrète pour retrouver un organe à partir de son rôle. */
+const PISTE: Record<string, string> = {
+  'les testicules': 'Pense au corps de l’homme et à ses cellules reproductrices.',
+  'les ovaires': 'Pense au corps de la femme : où naissent les ovules ?',
+  'les trompes': 'Pense au passage que suit l’ovule jusqu’à l’utérus.',
+  'l’utérus': 'Pense à l’endroit où le bébé grandit avant de naître.',
+};
+const piste = (nom: string) => PISTE[nom] ?? ROLE;
+
 const FLEUR: readonly (readonly [string, string])[] = [
   ['l’étamine', 'organe mâle'],
   ['le pistil', 'organe femelle'],
@@ -50,12 +59,12 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       bon: nom,
       faux: rng.shuffle(autresOrganes(nom)).slice(0, 2),
       hint: 'Appuie-toi sur la fonction décrite.',
-      pas: [ROLE, 'Élimine les organes qui ont un autre rôle.'],
+      pas: [ROLE, piste(nom)],
     });
   }
   const [nom] = rng.pick(FLEUR.slice(0, 3));
   return qcm(rng, {
-    prompt: `Reproduction d’une plante à fleurs : de quoi parle-t-on avec « ${detail(nom)} » ?`,
+    prompt: `Reproduction d’une plante à fleurs : quel mot correspond à « ${detail(nom)} » ?`,
     bon: nom,
     faux: FLEUR.slice(0, 3)
       .filter((f) => f[0] !== nom)
@@ -197,7 +206,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     { q: 'la cellule reproductrice produite par l’ovaire', m: 'ovule', art: ['l’', 'un'], faux: 'spermatozoïde' },
   ]);
   return ecrit({
-    prompt: `Comment nomme-t-on ${gamete.q} ?`,
+    prompt: `Écris le nom précis de ${gamete.q}.`,
     accepte: [
       ...formes(gamete.m, ...gamete.art),
       ...(gamete.m === 'ovule' ? formes('ovocyte', 'l’', 'un') : formes('spermatozoïdes', 'les', 'des')),
@@ -283,7 +292,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       accepte: o.accepte,
       faux: autresOrganes(nom).map(([n, why]): Faux => [n.replace(/^(les |le |l’)/, ''), why]),
       hint: 'Que fait cet élément : produire des cellules reproductrices, ou abriter la grossesse ?',
-      pas: [ROLE, 'Retrouve l’organe de l’appareil reproducteur qui assure ce rôle.'],
+      pas: [ROLE, piste(nom)],
     });
   }
   return ecrit({
