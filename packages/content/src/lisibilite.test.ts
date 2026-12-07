@@ -543,6 +543,10 @@ const REPRISES = [
   'g5-foyers-population',
   'g5-reperes-ressources',
   'g5-vocabulaire',
+  // lot rp-ge-4e-02
+  'g4-monde-migrants',
+  'g4-tourisme-espaces',
+  'g4-vocabulaire-mobilites',
 ];
 
 describe('détecteur : catalogue', () => {
