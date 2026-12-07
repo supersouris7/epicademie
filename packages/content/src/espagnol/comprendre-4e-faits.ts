@@ -1,8 +1,7 @@
 /**
  * Espagnol 4e, « Écouter et comprendre » (lot es-4e-06) : données citées. Chaque fait porte l'identifiant de sa source
- * (registre `sources.ts`) et une citation exacte : le programme (annexe 9 de l'arrêté du 5 mai 2025, classe de 4e), le
- * Plan curricular del Instituto Cervantes (« 10. Referentes culturales. Inventario », copie d'archive du 02/12/2026) et
- * le Diccionario de la lengua española (copie d'archive lue le 07/12/2026).
+ * (registre `sources.ts`) et une citation exacte : le programme (annexe 9 de l'arrêté du 5 mai 2025, classe de 4e) et le
+ * Plan curricular del Instituto Cervantes (« 10. Referentes culturales. Inventario », copie d'archive du 02/12/2026).
  */
 import type { Fait } from './se-presenter-faits.ts';
 
@@ -62,12 +61,6 @@ export const FAITS_COMPRENDRE_4E: readonly Fait[] = [
     PROGRAMME,
     'l’Andalousie est à l’extrême sud de la péninsule ibérique',
     'cette région située à l’extrême sud de la péninsule ibérique',
-  ),
-  fait(
-    'andalusi',
-    'rae-dle-andalusi',
-    'al-Ándalus désigne l’Espagne musulmane',
-    'Natural de al-Ándalus o España musulmana.',
   ),
   fait(
     'musulman',

@@ -335,13 +335,6 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: '« ¿Qué tal? » est une réplique.',
   },
   {
-    id: 'al-andalus',
-    word: 'al-Ándalus',
-    forms: ['al-Ándalus', 'Al-Ándalus'],
-    definition: 'Nom donné à l’Espagne musulmane.',
-    example: 'L’Alhambra rappelle al-Ándalus.',
-  },
-  {
     id: 'prehispanique',
     word: 'préhispanique',
     forms: ['préhispanique', 'préhispaniques'],

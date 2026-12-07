@@ -90,6 +90,12 @@ describe('espagnol 4e : écouter et comprendre', () => {
     }
   });
 
+  it('culture : aucun accord au singulier avec un repère au pluriel', () => {
+    const whys = many('e4-reperes-culturels', 1, 300).flatMap((q) => q.traps.map((t) => t.why));
+    expect(whys.some((w) => w.includes('les pyramides'))).toBe(true);
+    for (const w of whys) expect(w).not.toMatch(/les pyramides aztèques (n’)?est/);
+  });
+
   it('culture : écritures françaises et sans accent acceptées, aucun repère ambigu en saisie', () => {
     for (const q of many('e4-reperes-culturels', 3, 300)) {
       expect(q.prompt).not.toMatch(/aqueduc|autoportraits/);

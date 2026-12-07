@@ -670,7 +670,7 @@ function repereChoice(rng: Rng, r: Repere, count: number): QuestionDraft {
 }
 
 const ERAS = {
-  musulmane: 'al-Ándalus, l’Espagne musulmane',
+  musulmane: 'la période musulmane en Espagne',
   prehispanique: 'les cultures préhispaniques d’Amérique',
 } as const;
 
@@ -682,7 +682,7 @@ function cultureQuestion(rng: Rng, level: Level): QuestionDraft {
       const other = e.era === 'musulmane' ? 'prehispanique' : 'musulmane';
       const { answer, traps } = options(rng, ERAS[e.era], [
         [ERAS[other], `Ce n’est pas la bonne histoire pour ${e.name}.`],
-        ['l’Empire romain', `Les Romains sont une autre histoire : ${e.name} n’est pas un repère romain.`],
+        ['l’Empire romain', `Les Romains sont une autre histoire, sans lien avec ${e.name}.`],
       ]);
       return {
         prompt: `Choisis l’histoire liée à ${e.name}.`,
@@ -896,11 +896,11 @@ const reperesCulturels = skill({
   title: 'Repères culturels : monuments, fêtes et artistes',
   memo: [
     'Classe chaque repère : un monument ou une fête va avec un lieu, un tableau avec son peintre.',
-    '**Al-Ándalus** désigne l’Espagne musulmane ; un repère **préhispanique** vient d’Amérique, avant les Espagnols.',
+    'L’Alhambra et la mosquée de Cordoue rappellent la période musulmane en Espagne ; un repère **préhispanique** vient d’Amérique, avant les Espagnols.',
     'L’Andalousie est la région située à l’extrême sud de l’Espagne.',
   ],
   detail: 'Repères culturels de 4e : l’Andalousie, les villes, les monuments, les fêtes et les artistes.',
-  sources: ['cervantes-pcic-referentes-culturales', 'rae-dle-andalusi'],
+  sources: ['cervantes-pcic-referentes-culturales'],
   sens: [
     {
       type: 'savais-tu',

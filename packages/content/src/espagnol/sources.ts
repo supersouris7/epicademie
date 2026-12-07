@@ -48,7 +48,6 @@ export const SOURCES: readonly Source[] = [
     textDate: '2026',
     consultedOn: '2026-12-07',
   },
-  { ...dle('andalusi', 'andalusí'), consultedOn: '2026-12-07' },
   {
     id: 'espagnol-college-2025',
     title: 'Programme d’espagnol pour les classes de collège (annexe 9 de l’arrêté du 5 mai 2025)',
