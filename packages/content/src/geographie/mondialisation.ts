@@ -123,9 +123,9 @@ const mers: Notion = {
   title: 'Mers et océans : un monde maritimisé',
   hint: 'Demande-toi ce qui circule sur la mer et qui peut y prélever des ressources.',
   memo: [
-    'La **maritimisation** : les mers comptent de plus en plus, car le trafic a fortement augmenté depuis 1970.',
+    'La **maritimisation** : les mers comptent de plus en plus, comme le montre le trafic depuis 1970.',
     'Un État côtier réserve les ressources de sa **zone économique exclusive** ; au-delà s’étend la **haute mer**.',
-    'Surveille les **passages stratégiques**, comme les détroits, et la **surpêche**, qui menace les poissons.',
+    'Repère les **passages stratégiques**, comme les détroits, et la **surpêche**, qui menace les poissons.',
   ],
   faits: [
     {
@@ -306,8 +306,8 @@ const mers: Notion = {
         },
         { label: 'la marée haute le long des plages', why: 'La haute mer n’est pas un moment de la marée.' },
       ],
-      gap: ['En théorie, la haute mer appartient à ', '.', ['aucun État']],
-      choix: ['aucun État', 'l’État côtier le plus proche', 'un seul grand État'],
+      gap: ['En théorie, la haute mer n’appartient à ', ' État.', ['aucun']],
+      choix: ['aucun', 'un seul', 'chaque'],
       bulles: [
         'Distingue la mer proche des côtes et la mer très lointaine.',
         'Demande-toi quel droit les États gardent au-delà de leur zone réservée.',
@@ -320,7 +320,7 @@ const mers: Notion = {
       q: 'En 2020, que dit-on des stocks de poissons suivis par la FAO (l’organisation de l’ONU pour l’alimentation et l’agriculture) ?',
       a: '34 % d’entre eux sont surexploités',
       wrong: [
-        { label: 'tous sont sous-exploités', why: 'Très peu le sont : environ 6 % en 2020.' },
+        { label: 'tous sont sous-exploités', why: 'C’est faux : environ un tiers des stocks sont même surexploités.' },
         { label: 'aucun n’est surexploité', why: 'Environ un tiers le sont.' },
         { label: '3 % d’entre eux sont surexploités', why: 'C’est environ dix fois trop peu.' },
       ],
@@ -1127,7 +1127,7 @@ const afrique: Notion = {
   memo: [
     'En Afrique de l’Ouest, regarde les atouts : des ports et des **corridors** relient les territoires au monde.',
     'La **CEDEAO** rapproche des États, notamment grâce à la **libre circulation**.',
-    'Regarde aussi les fragilités : pluies irrégulières au **Sahel** et part d’**emploi informel**.',
+    'Regarde aussi les fragilités : pluies irrégulières au **Sahel** et travail sans contrat, l’**emploi informel**.',
   ],
   faits: [
     {

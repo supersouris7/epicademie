@@ -547,6 +547,10 @@ const REPRISES = [
   'g4-monde-migrants',
   'g4-tourisme-espaces',
   'g4-vocabulaire-mobilites',
+  // lot rp-ge-4e-03
+  'g4-mers-oceans',
+  'g4-etats-unis-mondialisation',
+  'g4-afrique-ouest-mondialisation',
 ];
 
 describe('détecteur : catalogue', () => {

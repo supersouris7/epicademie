@@ -3640,7 +3640,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
   {
     id: 'stock-poissons',
     word: 'stock de poissons',
-    forms: ['stock de poissons', 'stocks de poissons', 'stock', 'stocks'],
+    forms: ['stock de poissons', 'stocks de poissons', 'stock surexploité', 'stocks surexploités'],
     definition: 'L’ensemble des poissons d’une même espèce qu’on pêche dans une zone.',
     example: 'Le stock de morues d’une mer.',
   },
