@@ -53,7 +53,7 @@ export const REGULAR_VERBS: readonly RegularVerb[] = [
   reg('ed', 'watch', 'watched', 'regarder', 'a documentary'),
   reg('ed', 'walk', 'walked', 'marcher', 'to the park'),
   reg('d', 'like', 'liked', 'aimer', 'the film'),
-  reg('d', 'agree', 'agreed', 'être d’accord', 'with me'),
+  reg('d', 'agree', 'agreed', 'être d’accord', 'with the idea'),
   reg('d', 'arrive', 'arrived', 'arriver', 'at school'),
   reg('d', 'escape', 'escaped', 's’échapper', 'from the maze'),
   reg('double', 'stop', 'stopped', 's’arrêter', 'at the shop'),
@@ -205,7 +205,7 @@ const regular: Skill = {
   id: 'a5-preterit-regulier',
   title: 'Le prétérit des verbes réguliers',
   levels: 5,
-  version: 2,
+  version: 3,
   lesson: {
     memo: [
       'Le **prétérit** raconte un fait terminé : un **verbe régulier** prend -ed (call → called).',
@@ -244,7 +244,9 @@ const WHY_IRREGULAR = (v: IrregularVerb) => `« ${v.base} » est irrégulier : p
 const WHY_PARTICIPLE = (p: string) => `« ${p} » est une autre forme du verbe (participe passé), pas le prétérit.`;
 const principal = (v: IrregularVerb) => [
   `Retiens le sens : « to ${v.base} » veut dire « ${v.french} ».`,
-  'N’ajoute pas -ed : rappelle-toi la forme spéciale de ce verbe irrégulier.',
+  v.past.includes(v.base)
+    ? 'Retiens-le : ce verbe garde la même forme au prétérit.'
+    : 'N’ajoute pas -ed : rappelle-toi la forme spéciale de ce verbe irrégulier.',
 ];
 const irregularTraps = (v: IrregularVerb) => [
   ...(v.past.includes(regularised(v.base)) ? [] : [{ text: regularised(v.base), why: WHY_IRREGULAR(v) }]),
@@ -564,7 +566,15 @@ function didTransform(rng: Rng): QuestionDraft {
       prompt: `Mets à la forme négative : « ${said(p, a, when)} »`,
       answer: {
         kind: 'text',
-        accepted: dotted(subjects.flatMap((to) => [build(to, 'didn’t', a.base), build(to, 'did not', a.base)])),
+        // Le marqueur de temps en tête de phrase est aussi correct.
+        accepted: dotted(
+          subjects.flatMap((to) =>
+            ['didn’t', 'did not'].flatMap((aux) => {
+              const fronted = `${to.mid} ${aux} ${a.base} ${a.obj}`;
+              return [build(to, aux, a.base), `${cap(when)}, ${fronted}`, `${cap(when)} ${fronted}`];
+            }),
+          ),
+        ),
       },
       traps: dottedTraps(
         subjects.flatMap((to) => [
@@ -590,7 +600,7 @@ function didTransform(rng: Rng): QuestionDraft {
       return [question, `${question} to`].flatMap((q) => [q, `${q} ${when}`]);
     });
     return {
-      prompt: `Pose la question avec « Where » pour demander le lieu : « ${said(p, go, when)} »`,
+      prompt: `Garde le même verbe et pose la question avec « Where » pour demander le lieu : « ${said(p, go, when)} »`,
       answer: { kind: 'text', accepted: asked(forms) },
       traps: askedTraps(
         subjects.flatMap((to) => [
@@ -667,7 +677,7 @@ const did: Skill = {
   id: 'a5-preterit-did',
   title: 'La négation et les questions avec did',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
       'Dis non avec **didn’t** (did not) puis la **base verbale** : They didn’t go.',
@@ -779,7 +789,7 @@ function tellType(rng: Rng): QuestionDraft {
   const n = rng.pick(NARRATIVE);
   const v = IRREGULAR_VERBS.find((x) => x.base === n.base);
   return {
-    prompt: `Écris « ${n.base} » au bon temps pour raconter : « ${n.before} … ${n.after} »`,
+    prompt: `Écris « ${n.base} » au prétérit simple pour raconter : « ${n.before} … ${n.after} »`,
     answer: { kind: 'text', accepted: [n.past] },
     traps: [
       { text: n.base, why: 'On raconte un fait terminé : le verbe passe au prétérit.' },
@@ -883,7 +893,7 @@ const tell: Skill = {
   id: 'a5-phrase',
   title: 'Raconter au passé',
   levels: 5,
-  version: 3,
+  version: 4,
   lesson: {
     memo: [
       'Pour un **récit** au passé, mets les verbes au **prétérit** : I went to the museum.',
