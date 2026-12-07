@@ -597,7 +597,10 @@ function didTransform(rng: Rng): QuestionDraft {
     const subjects = withPronoun(p, mids(p));
     const forms = subjects.flatMap((to) => {
       const question = build(to, 'did', go.base);
-      return [question, `${question} to`].flatMap((q) => [q, `${q} ${when}`]);
+      const later = `where did ${to.mid} ${go.base}`;
+      // Le marqueur de temps en tête de question est aussi correct.
+      const fronted = [later, `${later} to`].flatMap((q) => [`${cap(when)}, ${q}`, `${cap(when)} ${q}`]);
+      return [...[question, `${question} to`].flatMap((q) => [q, `${q} ${when}`]), ...fronted];
     });
     return {
       prompt: `Garde le même verbe et pose la question avec « Where » pour demander le lieu : « ${said(p, go, when)} »`,
@@ -620,7 +623,15 @@ function didTransform(rng: Rng): QuestionDraft {
   const subjects = withPronoun(p, mids(p));
   return {
     prompt: `Transforme en question (réponse attendue : oui ou non) : « ${said(p, a, when)} »`,
-    answer: { kind: 'text', accepted: asked(subjects.map((to) => build(to, 'Did', a.base))) },
+    answer: {
+      kind: 'text',
+      accepted: asked(
+        subjects.flatMap((to) => {
+          const fronted = `did ${to.mid} ${a.base} ${a.obj}`;
+          return [build(to, 'Did', a.base), `${cap(when)}, ${fronted}`, `${cap(when)} ${fronted}`];
+        }),
+      ),
+    },
     traps: askedTraps(
       subjects.flatMap((to) => [
         { text: build(to, 'Did', a.past), why: WHY_BASE },
@@ -798,7 +809,7 @@ function tellType(rng: Rng): QuestionDraft {
         ? [
             {
               text: n.past === 'was' ? 'were' : 'was',
-              why: 'Was pour une seule personne ou chose ; were pour plusieurs.',
+              why: 'Was va avec I, he, she, it ; were va avec you, we, they.',
             },
           ]
         : []),
@@ -807,7 +818,7 @@ function tellType(rng: Rng): QuestionDraft {
     steps: [
       'Lis la phrase : elle raconte un fait terminé.',
       n.base === 'be'
-        ? 'Choisis was pour un seul, were pour plusieurs.'
+        ? 'Remplace le sujet par un pronom : it donne was, they donne were.'
         : v
           ? 'Mets le prétérit : ce verbe est irrégulier, sa forme s’apprend.'
           : 'Mets le prétérit : ce verbe est régulier, il prend -ed.',
