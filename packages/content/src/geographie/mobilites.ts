@@ -1,5 +1,5 @@
 import type { Skill } from '../types.ts';
-import { notion, type Notion } from './kit.ts';
+import { notion, PROGRAMME_C4, type Notion } from './kit.ts';
 
 /**
  * Quatrième, thème 2 « Les mobilités humaines transnationales » (lot ge-4e-02) : un monde de migrants, le tourisme et
@@ -113,16 +113,30 @@ const G_MASSE =
 const migrants: Notion = {
   classe: '4e',
   id: 'g4-monde-migrants',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Toutes les migrations ne vont pas vers l’Europe : il en existe aussi entre pays des « Suds ».',
+      source: PROGRAMME_C4,
+      citation: P_SUDS,
+    },
+  ],
   title: 'Un monde de migrants',
   hint: 'Demande-toi qui se déplace, pour quelle raison, et si une frontière est franchie.',
   memo: [
-    'Un **migrant international** est installé dans un autre pays que celui où il est né : on en comptait 304 millions en 2024, soit 3,7 % de la population mondiale.',
-    'Les motifs sont variés (travail, études, conflits, climat) et les flux ne vont pas que des « Suds » vers les « Nords » : il existe aussi des **migrations Sud-Sud**.',
+    'Un **migrant international** vit dans un autre pays que celui de sa naissance : 304 millions en 2024, soit 3,7 % des humains.',
+    'Les motifs varient (travail, études, conflits, climat), et il existe aussi des **migrations Sud-Sud** : entre pays des « Suds ».',
     'Un **réfugié** a fui son pays par crainte de persécutions ; un **déplacé** interne reste dans son pays.',
   ],
   faits: [
     {
-      q: 'Selon la définition citée par Géoconfluences (INED), qu’est-ce qu’un migrant international ?',
+      q: 'Qu’est-ce qu’un migrant international ?',
+      bulles: [
+        'Repère les deux idées : la personne s’installe, et elle franchit une frontière.',
+        'Compare avec des vacances en Italie : on repart, on ne s’installe pas.',
+      ],
       a: 'une personne installée dans un autre pays que celui où elle est née',
       wrong: [
         {
@@ -139,13 +153,17 @@ const migrants: Notion = {
         },
       ],
       gap: ['Un migrant international est installé dans un pays ', ' de celui où il est né.', ['différent']],
-      choix: ['différent', 'voisin forcément', 'plus riche forcément'],
+      choix: ['différent', 'identique', 'proche'],
       quote: G_INED,
       explain: 'Deux idées comptent : la personne s’est installée, et le pays n’est pas celui de sa naissance.',
       src: INTERNATIONALES,
     },
     {
       q: 'Combien de migrants internationaux comptait-on dans le monde en 2024 ?',
+      bulles: [
+        'Pense à l’ordre de grandeur : on compte ici en centaines de millions.',
+        'Retrouve le chiffre des Nations unies pour 2024, cité dans la leçon.',
+      ],
       a: '304 millions',
       wrong: [
         { label: '30 millions', why: 'C’est environ dix fois trop peu.' },
@@ -155,13 +173,15 @@ const migrants: Notion = {
       gap: ['En 2024, le monde comptait ', ' millions de migrants internationaux.', ['304']],
       choix: ['304', '30', '810'],
       quote: G_NOMBRE,
-      montre:
-        'Cherchons ce que disent les Nations unies (texte en anglais) : en 2024, le monde comptait 304 millions de migrants internationaux.',
       explain: 'Ce nombre représente un mouvement de très grande ampleur à l’échelle du monde.',
       src: ONU,
     },
     {
       q: 'En 2024, quelle part de la population mondiale les migrants internationaux représentaient-ils ?',
+      bulles: [
+        'Imagine cent habitants de la planète pris au hasard.',
+        'Retiens que moins de quatre sur cent sont des migrants internationaux.',
+      ],
       a: 'environ 3,7 %',
       wrong: [
         { label: 'environ 37 %', why: 'Cela ferait plus d’une personne sur trois : c’est dix fois trop.' },
@@ -171,13 +191,15 @@ const migrants: Notion = {
       gap: ['En 2024, les migrants internationaux représentent environ ', ' % de la population mondiale.', ['3,7']],
       choix: ['3,7', '37', '63'],
       quote: G_PART,
-      montre:
-        'Cherchons ce que disent les Nations unies (texte en anglais) : en 2024, seulement 3,7 % des humains étaient des migrants internationaux.',
       explain: 'Les migrants sont nombreux, mais restent une petite minorité de la population mondiale.',
       src: ONU,
     },
     {
       q: 'Quelles sont les raisons des migrations transnationales ?',
+      bulles: [
+        'Pense à plusieurs personnes : une étudiante, un ouvrier, une famille qui fuit la guerre.',
+        'Compare leurs raisons de partir : sont-elles les mêmes ?',
+      ],
       a: 'des motivations très variées : études, conflits, climat, économie',
       wrong: [
         { label: 'uniquement la guerre', why: 'Les conflits comptent, mais le programme cite bien d’autres motifs.' },
@@ -194,6 +216,10 @@ const migrants: Notion = {
     },
     {
       q: 'Que montre la géographie mondiale des migrations ?',
+      bulles: [
+        'Regarde au-delà de l’Europe : beaucoup de départs se font vers un pays voisin.',
+        'Pense à deux pays des « Suds » d’un même continent.',
+      ],
       a: 'des flux existent aussi entre pays des « Suds »',
       wrong: [
         {
@@ -209,13 +235,17 @@ const migrants: Notion = {
           why: 'Les migrations transnationales franchissent justement des frontières.',
         },
       ],
-      gap: ['Il existe des foyers de migrations intracontinentales Sud-', '.', ['Sud']],
+      gap: ['Une migration d’un pays des « Suds » vers un autre pays des « Suds » est dite Sud-', '.', ['Sud']],
       choix: ['Sud', 'Nord', 'Est'],
       quote: P_SUDS,
       explain: 'Beaucoup de migrations se font à l’intérieur d’un même continent, entre pays des « Suds ».',
     },
     {
       q: 'Selon la Convention de Genève, où se trouve un réfugié ?',
+      bulles: [
+        'Repère la question « où » : de quel côté de la frontière est la personne ?',
+        'Rappelle-toi pourquoi elle est partie : elle craint d’être persécutée.',
+      ],
       a: 'hors de son pays, par crainte de persécutions',
       wrong: [
         {
@@ -236,6 +266,10 @@ const migrants: Notion = {
     },
     {
       q: 'Une personne fuit un conflit mais reste à l’intérieur de son pays. Comment la désigne-t-on ?',
+      bulles: [
+        'Regarde le détail important : la personne n’a franchi aucune frontière.',
+        'Écarte « réfugié », réservé à ceux qui sont hors de leur pays.',
+      ],
       a: 'un déplacé',
       wrong: [
         { label: 'un réfugié', why: 'Le réfugié a franchi une frontière internationale.' },
@@ -250,6 +284,10 @@ const migrants: Notion = {
     },
     {
       q: 'Où résident la plupart des réfugiés dans le monde ?',
+      bulles: [
+        'Pense à une famille qui fuit à pied : elle gagne souvent un pays voisin.',
+        'Retiens que plus des deux tiers sont accueillis loin des « Nords ».',
+      ],
       a: 'dans des pays de premier accueil situés au Sud',
       wrong: [
         {
@@ -270,6 +308,10 @@ const migrants: Notion = {
     },
     {
       q: 'Dans l’analyse des migrations, qu’appelle-t-on un facteur « push » ?',
+      bulles: [
+        'Traduis le mot anglais « to push » : il veut dire pousser.',
+        'Imagine un conflit qui force une famille à s’en aller.',
+      ],
       a: 'un phénomène qui pousse à quitter son pays',
       wrong: [
         { label: 'un phénomène qui attire vers la destination', why: 'C’est la définition du facteur « pull ».' },
@@ -284,6 +326,10 @@ const migrants: Notion = {
     },
     {
       q: 'Sur quels deux continents vivent le plus de migrants internationaux ?',
+      bulles: [
+        'Cherche les continents où beaucoup de personnes nées ailleurs sont installées.',
+        'Retiens que l’Europe n’est pas la seule en tête.',
+      ],
       a: 'l’Asie et l’Europe',
       wrong: [
         {
@@ -307,6 +353,10 @@ const migrants: Notion = {
     },
     {
       q: 'Que garantit la Convention de Genève à un réfugié ?',
+      bulles: [
+        'Rappelle-toi que ce statut sert à protéger la personne.',
+        'Demande-toi ce qui la mettrait en danger : retourner dans le pays fui.',
+      ],
       a: 'il ne peut pas être renvoyé dans son pays d’origine',
       wrong: [
         { label: 'il doit retourner chez lui après un mois', why: 'Le renvoi dans le pays d’origine est interdit.' },
@@ -321,6 +371,10 @@ const migrants: Notion = {
     },
     {
       q: 'Les personnes déplacées à cause de l’environnement partent-elles surtout à l’étranger ?',
+      bulles: [
+        'Imagine un village inondé : où les habitants s’abritent-ils d’abord ?',
+        'Retiens que la plupart ne franchissent pas de frontière.',
+      ],
       a: 'non, l’immense majorité restent dans leur pays',
       wrong: [
         { label: 'oui, presque toutes changent de continent', why: 'La plupart restent dans le même pays.' },
@@ -338,6 +392,10 @@ const migrants: Notion = {
     },
     {
       q: 'Quelle cause est l’un des principaux facteurs des migrations internationales ?',
+      bulles: [
+        'Pense à un adulte qui part chercher un meilleur emploi.',
+        'Nomme la famille de causes liée au travail et à l’argent.',
+      ],
       a: 'la cause économique',
       wrong: [
         { label: 'le changement d’heure', why: 'Il ne fait pas migrer les populations.' },
@@ -376,17 +434,33 @@ const migrants: Notion = {
     prompt: 'Voici le parcours d’une personne dont la demande d’asile est acceptée. Remets les étapes dans l’ordre.',
     hint: 'Une décision ne peut venir qu’après une demande et son examen.',
     why: 'On part, on dépose une demande, on attend, puis l’État répond : ici, la réponse est favorable.',
-    fin: 'La première étape est',
+    fin: 'Retiens la première étape :',
+    bulles: [
+      'Cherche ce que la personne fait avant tout le reste.',
+      'Place ensuite la demande, puis l’attente, puis la réponse.',
+    ],
     quote: G_DEPOT,
-    montre:
-      'Cherchons ce que dit le site de géographie Géoconfluences : le demandeur d’asile a demandé à être protégé hors de son pays d’origine, puis il attend la réponse.',
     src: ASILE,
   },
   sources: [ASILE, MIGRANT],
   libres: [
     {
       q: 'Comment appelle-t-on une personne qui, hors de son pays, craint avec raison d’y être persécutée et que protège la Convention de Genève ?',
-      accepted: ['réfugié', 'un réfugié', 'le réfugié', 'réfugiée', 'une réfugiée', 'réfugiés'],
+      bulles: [
+        'Repère les indices : hors de son pays, danger, protection par un accord entre États.',
+        'Trouve le mot qui désigne ce statut juridique.',
+      ],
+      accepted: [
+        'réfugié',
+        'des réfugiés',
+        'les réfugiés',
+
+        'un réfugié',
+        'le réfugié',
+        'réfugiée',
+        'une réfugiée',
+        'réfugiés',
+      ],
       traps: [
         { text: 'déplacé', why: 'Le déplacé interne n’a pas franchi de frontière.' },
         { text: 'touriste', why: 'Le touriste voyage librement, pour un séjour temporaire.' },
@@ -397,6 +471,10 @@ const migrants: Notion = {
     },
     {
       q: 'Comment appelle-t-on l’argent que des migrants envoient vers leur région de départ ?',
+      bulles: [
+        'Imagine un travailleur qui envoie chaque mois de l’argent à ses parents.',
+        'Retrouve le mot de la leçon pour ces envois.',
+      ],
       accepted: [
         'remises',
         'les remises',
@@ -422,7 +500,25 @@ const migrants: Notion = {
     },
     {
       q: 'Quel mot désigne, en un seul terme, les personnes contraintes de fuir un conflit en restant dans leur pays ?',
-      accepted: ['déplacés', 'les déplacés', 'des déplacés', 'un déplacé', 'déplacé', 'déplacés internes'],
+      bulles: [
+        'Repère le détail important : ces personnes restent dans leur pays.',
+        'Écarte « réfugiés », qui suppose une frontière franchie.',
+      ],
+      accepted: [
+        'déplacés',
+        'déplacées',
+        'les déplacés internes',
+        'des déplacés internes',
+        'un déplacé interne',
+        'déplacé interne',
+        'personnes déplacées',
+        'les personnes déplacées',
+        'les déplacés',
+        'des déplacés',
+        'un déplacé',
+        'déplacé',
+        'déplacés internes',
+      ],
       traps: [
         { text: 'réfugiés', why: 'Les réfugiés ont franchi une frontière internationale.' },
         { text: 'touristes', why: 'Les touristes ne fuient pas un conflit.' },
@@ -433,20 +529,40 @@ const migrants: Notion = {
     },
     {
       q: 'Quel programme de l’Union européenne soutient notamment la mobilité des étudiants ?',
-      accepted: ['Erasmus', 'Erasmus+', 'le programme Erasmus', 'Erasmus plus', 'programme Erasmus'],
+      bulles: [
+        'Pense à une étudiante qui passe un semestre dans une université étrangère.',
+        'Retrouve le nom du programme européen d’échanges.',
+      ],
+      accepted: [
+        'Erasmus',
+        'programme Erasmus+',
+        'le programme Erasmus+',
+        'Erasmus+',
+        'le programme Erasmus',
+        'Erasmus plus',
+        'programme Erasmus',
+      ],
       traps: [
         { text: 'UNESCO', why: 'L’UNESCO est une organisation des Nations unies, pas un programme de l’Union.' },
         { text: 'Schengen', why: 'Schengen concerne la circulation entre États, pas un programme d’études.' },
       ],
       quote: G_ERASMUS,
-      montre:
-        'Cherchons ce que dit l’Union européenne : Erasmus+ offre des possibilités de mobilité et de coopération, notamment dans l’enseignement supérieur.',
       explain: 'Erasmus+ ouvre des possibilités de mobilité, notamment dans l’enseignement supérieur.',
       src: ERASMUS,
     },
     {
       q: 'Quel mot anglais désigne un facteur qui pousse à quitter son pays, comme un conflit armé ?',
-      accepted: ['push', 'push factor', 'un push factor', 'facteur push', 'le facteur push', 'push factors'],
+      bulles: ['Pense au verbe anglais qui veut dire « pousser ».', 'Distingue-le du mot qui désigne ce qui attire.'],
+      accepted: [
+        'push',
+        'un facteur push',
+        'push-factor',
+        'push factor',
+        'un push factor',
+        'facteur push',
+        'le facteur push',
+        'push factors',
+      ],
       traps: [
         { text: 'pull', why: 'Le facteur « pull » attire vers la destination.' },
         { text: 'hub', why: 'Un hub est un nœud de transport.' },
@@ -462,11 +578,15 @@ const migrants: Notion = {
       lines: [
         'A étudie un semestre dans une université d’un autre pays de l’Union européenne grâce à un programme d’échange.',
         'B a fui des combats : sa famille a gagné une autre région du même pays.',
-        'C a franchi la frontière par crainte d’être persécutée pour ses opinions et demande l’asile.',
+        'C a franchi la frontière par crainte d’être persécutée : elle a demandé à être protégée et attend la réponse.',
       ],
       qs: [
         {
           q: 'D’après la ligne 2, comment désigner B ?',
+          bulles: [
+            'Relis la ligne 2 : cherche si B a franchi une frontière.',
+            'Écarte les mots réservés aux personnes parties à l’étranger.',
+          ],
           a: 'un déplacé interne',
           wrong: [
             { label: 'un réfugié', why: 'B n’a franchi aucune frontière.' },
@@ -479,6 +599,10 @@ const migrants: Notion = {
         },
         {
           q: 'D’après la ligne 3, quelle est la situation de C au moment de sa demande ?',
+          bulles: [
+            'Relis la ligne 3 : C a-t-elle déjà reçu une réponse ?',
+            'Distingue la personne qui attend de celle dont le statut est accordé.',
+          ],
           a: 'une demandeuse d’asile',
           wrong: [
             { label: 'une déplacée interne', why: 'C a franchi une frontière.' },
@@ -494,6 +618,10 @@ const migrants: Notion = {
         },
         {
           q: 'Que montrent ces trois situations réunies ?',
+          bulles: [
+            'Compare la raison du départ de A, de B et de C.',
+            'Remarque que les trois raisons sont différentes.',
+          ],
           a: 'les motifs de mobilité sont très variés',
           wrong: [
             { label: 'tous les départs ont la même cause', why: 'Études, combats et persécutions diffèrent.' },
@@ -515,6 +643,10 @@ const migrants: Notion = {
       qs: [
         {
           q: 'D’après les lignes 1 et 2, de quel type de flux s’agit-il ?',
+          bulles: [
+            'Relis les lignes 1 et 2 : repère le départ et l’arrivée.',
+            'Remarque que les deux pays sont dans le même ensemble.',
+          ],
           a: 'une migration Sud-Sud',
           wrong: [
             { label: 'une migration Sud-Nord', why: 'Les deux pays appartiennent aux « Suds ».' },
@@ -526,6 +658,10 @@ const migrants: Notion = {
         },
         {
           q: 'Comment appelle-t-on l’argent décrit à la ligne 3 ?',
+          bulles: [
+            'Relis la ligne 3 : cherche qui envoie l’argent et à qui.',
+            'Retrouve le mot pour l’argent envoyé aux familles restées au pays.',
+          ],
           a: 'des remises',
           wrong: [
             { label: 'des impôts', why: 'L’argent va aux familles, pas à un État.' },
@@ -548,6 +684,10 @@ const migrants: Notion = {
       qs: [
         {
           q: 'Pourquoi l’affirmation de la ligne 1 doit-elle être corrigée ?',
+          bulles: [
+            'Relis la ligne 2 : la professeure ne nie pas ces flux.',
+            'Repère le mot « partie » : il y a aussi d’autres flux.',
+          ],
           a: 'les flux des pays précaires vers les pays favorisés ne sont qu’une partie du total',
           wrong: [
             {
@@ -555,7 +695,7 @@ const migrants: Notion = {
               why: 'La ligne 2 reconnaît que ces flux existent.',
             },
             { label: 'les migrations internationales ont disparu', why: 'Elles restent d’une grande ampleur.' },
-            { label: 'les migrants restent tous dans leur pays', why: 'Les cartes montrent des franchissements.' },
+            { label: 'les migrants restent tous dans leur pays', why: 'La carte montre des flux entre pays voisins.' },
           ],
           quote: G_PARTIE,
           explain: 'Les médias insistent sur un type de flux, mais il en existe beaucoup d’autres.',
@@ -571,16 +711,30 @@ const migrants: Notion = {
 const tourisme: Notion = {
   classe: '4e',
   id: 'g4-tourisme-espaces',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Le tourisme international est le mouvement de population le plus massif que le monde ait jamais connu.',
+      source: PROGRAMME_C4,
+      citation: P_MASSIF,
+    },
+  ],
   title: 'Le tourisme et ses espaces',
   hint: 'Observe le lieu : y dort-on, est-il ouvert ou fermé, et quels effets la fréquentation a-t-elle ?',
   memo: [
-    'Le **tourisme international** est devenu le mouvement de population le plus massif de l’histoire ; le **bassin méditerranéen** est la première région touristique du monde.',
-    'Les lieux diffèrent : on passe dans un **site touristique**, on séjourne dans une **station touristique** ouverte ou dans un **comptoir touristique** fermé.',
-    'Le tourisme a des effets économiques, sociaux, territoriaux et environnementaux : le **surtourisme** à Venise en est un exemple, le **tourisme durable** cherche à les maîtriser.',
+    'Le **tourisme international** est un mouvement de population massif : le **bassin méditerranéen** est la première région touristique.',
+    'On passe dans un **site touristique** ; on séjourne en **station touristique** ouverte ou en **comptoir touristique** fermé.',
+    'La **mise en tourisme** transforme des lieux : à Venise, le **surtourisme** gêne les habitants ; le **tourisme durable** tient compte de ses effets.',
   ],
   faits: [
     {
       q: 'Quelle place le tourisme international occupe-t-il parmi les mouvements de population ?',
+      bulles: [
+        'Pense aux foules dans les aéroports pendant les vacances.',
+        'Compare avec les déplacements du passé : y en a-t-il eu autant ?',
+      ],
       a: 'c’est le mouvement de population le plus massif que le monde ait connu',
       wrong: [
         { label: 'un phénomène rare et en voie de disparition', why: 'Au contraire, ses flux sont immenses.' },
@@ -594,6 +748,10 @@ const tourisme: Notion = {
     },
     {
       q: 'Quels types d’effets le tourisme international produit-il ?',
+      bulles: [
+        'Imagine un village qui devient très visité.',
+        'Compte ce qui change : argent, habitants, espace et nature.',
+      ],
       a: 'économiques, sociaux, territoriaux et environnementaux',
       wrong: [
         { label: 'uniquement économiques', why: 'Il transforme aussi les sociétés, les espaces et les milieux.' },
@@ -601,26 +759,34 @@ const tourisme: Notion = {
         { label: 'aucun effet durable', why: 'Ses effets sont très importants.' },
       ],
       gap: ['Le tourisme a des effets économiques, sociaux, territoriaux et ', '.', ['environnementaux']],
-      choix: ['environnementaux', 'astronomiques', 'grammaticaux'],
+      choix: ['environnementaux', 'militaires', 'religieux'],
       quote: P_EFFETS,
       explain: 'Il crée des revenus, mais change aussi la vie des habitants, les paysages et les milieux.',
     },
     {
       q: 'Quelle est la première région touristique du monde ?',
+      bulles: [
+        'Pense à une mer chaude entre l’Europe et l’Afrique.',
+        'Nomme la région formée par cette mer et ses bords.',
+      ],
       a: 'le bassin méditerranéen',
       wrong: [
-        { label: 'l’Antarctique', why: 'Ce n’est pas la région citée comme première.' },
-        { label: 'le désert du Sahara', why: 'Ce n’est pas la région citée comme première.' },
-        { label: 'les régions polaires du Nord', why: 'Ce n’est pas la région citée comme première.' },
+        { label: 'les Caraïbes', why: 'Elles attirent des visiteurs, mais la Méditerranée est de loin la première.' },
+        { label: 'l’Asie du Sud-Est', why: 'La première région borde une mer entre l’Europe et l’Afrique.' },
+        { label: 'l’Amérique du Nord', why: 'La première région est de loin le bassin méditerranéen.' },
       ],
       gap: ['Le bassin ', ' est la première région touristique du monde.', ['méditerranéen']],
-      choix: ['méditerranéen', 'amazonien', 'polaire'],
+      choix: ['méditerranéen', 'caribéen', 'amazonien'],
       quote: G_MEDITERRANEE,
       explain: 'Les pays qui bordent la Méditerranée accueillent une très grande part des touristes.',
       src: TOURISME,
     },
     {
       q: 'Où le tourisme se concentre-t-il surtout autour de la Méditerranée ?',
+      bulles: [
+        'Imagine une carte des hôtels autour de cette mer.',
+        'Demande-toi ce que les vacanciers veulent avoir près d’eux : la plage.',
+      ],
       a: 'sur les bandes côtières',
       wrong: [
         { label: 'au fond de l’intérieur des terres', why: 'Le tourisme pénètre assez peu en profondeur.' },
@@ -635,6 +801,10 @@ const tourisme: Notion = {
     },
     {
       q: 'Qu’est-ce qui caractérise une station touristique ?',
+      bulles: [
+        'Pense à une ville de ski ou de plage où l’on dort plusieurs nuits.',
+        'Demande-toi pour qui ce lieu a été construit.',
+      ],
       a: 'un lieu créé par et pour les touristes',
       wrong: [
         {
@@ -645,13 +815,17 @@ const tourisme: Notion = {
         { label: 'un lieu où l’on ne fait que travailler la terre', why: 'Ce serait un espace agricole.' },
       ],
       gap: ['Une station touristique est créée par et pour les ', '.', ['touristes']],
-      choix: ['touristes', 'agriculteurs', 'douaniers'],
+      choix: ['touristes', 'agriculteurs', 'ouvriers'],
       quote: G_STATION,
       explain: 'L’activité touristique a créé le lieu et y garde la première place.',
       src: STATION,
     },
     {
       q: 'Comment un géographe nomme-t-il un lieu que l’on visite en passant, sans y séjourner ?',
+      bulles: [
+        'Repère les mots « sans y séjourner » : on n’y dort pas.',
+        'Écarte la station et le comptoir, où l’on loge.',
+      ],
       a: 'un site touristique',
       wrong: [
         { label: 'une station touristique', why: 'Dans une station, on séjourne.' },
@@ -666,6 +840,10 @@ const tourisme: Notion = {
     },
     {
       q: 'Qu’est-ce qui distingue un comptoir touristique d’une station touristique ?',
+      bulles: [
+        'Imagine un village de vacances avec un portail à l’entrée.',
+        'Compare avec une ville de plage, où tout le monde circule.',
+      ],
       a: 'c’est un lieu fermé, géré avec des règles propres',
       wrong: [
         { label: 'c’est un lieu sans hébergement', why: 'L’hébergement y est au contraire essentiel.' },
@@ -680,6 +858,10 @@ const tourisme: Notion = {
     },
     {
       q: 'Que désigne le surtourisme ?',
+      bulles: [
+        'Observe le début du mot : « sur » veut dire ici « trop ».',
+        'Imagine une rue si pleine que les habitants ne circulent plus.',
+      ],
       a: 'les effets négatifs d’une fréquentation touristique excessive',
       wrong: [
         { label: 'un voyage qui coûte très cher', why: 'Le préfixe « sur » porte sur la fréquentation, pas le prix.' },
@@ -694,6 +876,10 @@ const tourisme: Notion = {
     },
     {
       q: 'Quel tourisme tient compte de ses effets économiques, sociaux et environnementaux, présents et futurs ?',
+      bulles: [
+        'Repère les mots « présents et futurs » : on pense à demain.',
+        'Cherche l’adjectif qui veut dire « qui peut continuer longtemps ».',
+      ],
       a: 'le tourisme durable',
       wrong: [
         { label: 'le surtourisme', why: 'Le surtourisme désigne des effets négatifs excessifs.' },
@@ -708,14 +894,25 @@ const tourisme: Notion = {
     },
     {
       q: 'À l’échelle mondiale, quel tourisme est le plus important : domestique (dans son pays) ou international ?',
+      bulles: [
+        'Pense à tes camarades : beaucoup passent leurs vacances dans leur pays.',
+        'Pense maintenant au monde entier.',
+      ],
       a: 'le tourisme domestique, largement supérieur',
       wrong: [
         { label: 'le tourisme international, de très loin', why: 'C’est le tourisme dans son propre pays qui domine.' },
         { label: 'les deux sont exactement égaux', why: 'L’un est largement supérieur à l’autre.' },
-        { label: 'aucun des deux n’existe', why: 'Les deux formes de tourisme sont importantes.' },
+        {
+          label: 'on ne peut pas les comparer',
+          why: 'On les compare : le tourisme dans son pays est largement supérieur.',
+        },
       ],
-      gap: ['Le tourisme ', ' reste largement supérieur au tourisme international.', ['domestique']],
-      choix: ['domestique', 'spatial', 'polaire'],
+      gap: [
+        'À l’échelle mondiale, le tourisme ',
+        ' reste largement supérieur au tourisme international.',
+        ['domestique'],
+      ],
+      choix: ['domestique', 'transfrontalier', 'lointain'],
       quote: G_DOMESTIQUE,
       explain: 'Même si les flux internationaux sont immenses, la plupart des voyages restent dans le pays.',
       src: TOURISME,
@@ -736,7 +933,17 @@ const tourisme: Notion = {
   libres: [
     {
       q: 'Quel mot désigne les effets négatifs d’une fréquentation touristique excessive dans un lieu ?',
-      accepted: ['surtourisme', 'le surtourisme', 'un surtourisme', 'overtourisme', 'overtourism', 'sur-tourisme'],
+      bulles: ['Repère l’idée clé : il y a trop de visiteurs.', 'Trouve le mot qui réunit « trop » et « tourisme ».'],
+      accepted: [
+        'surtourisme',
+        'sur tourisme',
+        'le sur-tourisme',
+        'le surtourisme',
+        'un surtourisme',
+        'overtourisme',
+        'overtourism',
+        'sur-tourisme',
+      ],
       traps: [
         { text: 'tourisme durable', why: 'Le tourisme durable cherche au contraire à limiter les effets négatifs.' },
         { text: 'tourisme de masse', why: 'Le tourisme de masse ne désigne pas à lui seul des effets excessifs.' },
@@ -746,10 +953,14 @@ const tourisme: Notion = {
       src: SURTOURISME,
     },
     {
-      q: 'Quelle ville italienne, donnée en exemple dans la leçon, subit un surtourisme dans son centre historique ?',
+      q: 'Quelle ville italienne de la leçon subit un surtourisme dans son centre historique ?',
+      bulles: [
+        'Rappelle-toi l’exemple donné dans la leçon sur les effets du tourisme.',
+        'Nomme cette ville italienne très visitée.',
+      ],
       accepted: ['Venise', 'la ville de Venise', 'Venezia'],
       traps: [
-        { text: 'Turin', why: 'La leçon prend l’exemple d’une autre ville, célèbre pour ses canaux.' },
+        { text: 'Turin', why: 'La leçon prend l’exemple d’une autre ville italienne.' },
         { text: 'Rome', why: 'Rome accueille beaucoup de visiteurs, mais la leçon prend l’exemple d’une autre ville.' },
       ],
       quote: G_VENISE,
@@ -758,8 +969,16 @@ const tourisme: Notion = {
     },
     {
       q: 'Quelle région du monde, bordant une mer entre l’Europe et l’Afrique, est la première région touristique ?',
+      bulles: [
+        'Place sur une carte la mer qui sépare l’Europe de l’Afrique.',
+        'Nomme la région formée par cette mer et ses côtes.',
+      ],
       accepted: [
         'le bassin méditerranéen',
+        'la mer Méditerranée',
+        'mer Méditerranée',
+        'la région méditerranéenne',
+        'région méditerranéenne',
         'bassin méditerranéen',
         'la Méditerranée',
         'Méditerranée',
@@ -776,6 +995,10 @@ const tourisme: Notion = {
     },
     {
       q: 'Comment appelle-t-on le processus qui crée un lieu touristique ou transforme un lieu ancien par le tourisme ?',
+      bulles: [
+        'Imagine un vieux port de pêche qui se remplit d’hôtels.',
+        'Nomme ce changement avec les mots « mise en ».',
+      ],
       accepted: [
         'mise en tourisme',
         'la mise en tourisme',
@@ -793,7 +1016,20 @@ const tourisme: Notion = {
     },
     {
       q: 'Comment appelle-t-on le tourisme qui prend en compte ses impacts pour respecter les habitants et l’environnement, aujourd’hui et demain ?',
-      accepted: ['tourisme durable', 'le tourisme durable', 'un tourisme durable', 'durable'],
+      bulles: [
+        'Repère les mots « aujourd’hui et demain ».',
+        'Cherche l’adjectif associé au développement qui pense à l’avenir.',
+      ],
+      accepted: [
+        'tourisme durable',
+        'tourisme responsable',
+        'le tourisme responsable',
+        'tourisme écoresponsable',
+        'le tourisme écoresponsable',
+        'le tourisme durable',
+        'un tourisme durable',
+        'durable',
+      ],
       traps: [
         { text: 'surtourisme', why: 'Le surtourisme désigne des effets négatifs excessifs.' },
         { text: 'tourisme de masse', why: 'Il désigne l’accès du plus grand nombre au tourisme.' },
@@ -814,6 +1050,10 @@ const tourisme: Notion = {
       qs: [
         {
           q: 'Quel type de lieu la ligne 1 décrit-elle ?',
+          bulles: [
+            'Relis la ligne 1 : on y dort et des habitants y vivent.',
+            'Écarte le lieu fermé et le lieu où l’on passe seulement.',
+          ],
           a: 'une station touristique',
           wrong: [
             { label: 'un site touristique', why: 'Ici on séjourne : il y a des hôtels.' },
@@ -826,6 +1066,10 @@ const tourisme: Notion = {
         },
         {
           q: 'Quel type de lieu la ligne 2 décrit-elle ?',
+          bulles: [
+            'Relis la ligne 2 : repère les mots « privé » et « portail ».',
+            'Vérifie aussi que les clients y sont logés.',
+          ],
           a: 'un comptoir touristique',
           wrong: [
             { label: 'une station touristique', why: 'La station est un lieu ouvert.' },
@@ -838,6 +1082,10 @@ const tourisme: Notion = {
         },
         {
           q: 'Quel type de lieu la ligne 3 décrit-elle ?',
+          bulles: [
+            'Relis la ligne 3 : combien de temps les visiteurs restent-ils ?',
+            'Remarque que personne ne dort sur la colline.',
+          ],
           a: 'un site touristique',
           wrong: [
             { label: 'une station touristique', why: 'Les visiteurs ne séjournent pas sur la colline.' },
@@ -860,6 +1108,10 @@ const tourisme: Notion = {
       qs: [
         {
           q: 'Quel terme résume la situation décrite aux lignes 1 à 3 ?',
+          bulles: [
+            'Relis les trois lignes : compte les problèmes causés.',
+            'Relie ces problèmes au trop grand nombre de visiteurs.',
+          ],
           a: 'le surtourisme',
           wrong: [
             { label: 'le tourisme durable', why: 'Les habitants et l’environnement subissent des dégâts.' },
@@ -872,6 +1124,10 @@ const tourisme: Notion = {
         },
         {
           q: 'D’après la ligne 3, qui subit les conséquences de cette fréquentation ?',
+          bulles: [
+            'Relis la ligne 3 : cherche qui ne trouve plus de logement.',
+            'Distingue les visiteurs de ceux qui vivent là toute l’année.',
+          ],
           a: 'les habitants de la ville',
           wrong: [
             { label: 'seulement les visiteurs', why: 'La ligne 3 parle des habitants.' },
@@ -884,6 +1140,10 @@ const tourisme: Notion = {
         },
         {
           q: 'Quel type d’effet la ligne 2 illustre-t-elle ?',
+          bulles: [
+            'Relis la ligne 2 : elle parle d’eau et de déchets.',
+            'Demande-toi si cela touche surtout la nature ou l’argent.',
+          ],
           a: 'un effet environnemental',
           wrong: [
             { label: 'un effet positif sur la propreté des rues', why: 'La ligne 2 dit que les déchets s’accumulent.' },
@@ -906,6 +1166,10 @@ const tourisme: Notion = {
       qs: [
         {
           q: 'Que montrent les lignes 1 et 2 ?',
+          bulles: [
+            'Compare le nombre de visiteurs de Vallona et de Ténéria.',
+            'Compare ensuite les revenus que chaque pays en tire.',
+          ],
           a: 'les retombées du tourisme international sont inégales',
           wrong: [
             { label: 'les deux pays profitent exactement autant', why: 'Leurs fréquentations diffèrent beaucoup.' },
@@ -918,6 +1182,10 @@ const tourisme: Notion = {
         },
         {
           q: 'Quel effet sur le littoral la ligne 3 décrit-elle ?',
+          bulles: [
+            'Relis la ligne 3 : les hôtels remplacent des milieux naturels.',
+            'Pense au mot formé sur « artificiel ».',
+          ],
           a: 'son artificialisation',
           wrong: [
             { label: 'sa protection totale', why: 'Des milieux naturels sont remplacés.' },
@@ -938,16 +1206,30 @@ const tourisme: Notion = {
 const vocabulaire: Notion = {
   classe: '4e',
   id: 'g4-vocabulaire-mobilites',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'La même personne est « immigrée » là où elle s’installe et « émigrée » pour le pays quitté.',
+      source: MIGRANT,
+      citation: G_IMMIGRE,
+    },
+  ],
   title: 'Le vocabulaire des mobilités humaines',
   hint: 'Cherche le critère du mot : la durée, la frontière franchie, la raison du départ ou le point de vue.',
   memo: [
-    'La **mobilité** est un changement de lieu : la **migration** est un changement de domicile durable, le **tourisme** un séjour temporaire d’au moins une nuit et d’un an au plus.',
+    'La **mobilité** est un changement de lieu : la **migration** change durablement le domicile, le **tourisme** dure un an au plus.',
     'Une même personne est un **émigré** pour le pays de départ et un **immigré** pour le pays d’arrivée.',
     'L’**excursionniste** rentre le jour même ; une **diaspora** est une population dispersée qui garde des liens.',
   ],
   faits: [
     {
       q: 'Qu’est-ce qu’une migration ?',
+      bulles: [
+        'Cherche deux critères : ce qui change, et pour combien de temps.',
+        'Compare avec les vacances, après lesquelles on rentre chez soi.',
+      ],
       a: 'un changement de domicile pour une durée longue ou définitive',
       wrong: [
         { label: 'une promenade dans la journée', why: 'Une sortie à la journée est une excursion.' },
@@ -962,6 +1244,10 @@ const vocabulaire: Notion = {
     },
     {
       q: 'Du point de vue du pays d’arrivée, comment nomme-t-on la personne qui s’y installe après avoir quitté son pays ?',
+      bulles: [
+        'Repère le point de vue demandé : celui du pays d’arrivée.',
+        'Pense au préfixe « im », qui indique une entrée.',
+      ],
       a: 'un immigré',
       wrong: [
         { label: 'un émigré', why: '« Émigré » exprime le point de vue du pays de départ.' },
@@ -976,6 +1262,10 @@ const vocabulaire: Notion = {
     },
     {
       q: 'Qui est un demandeur d’asile ?',
+      bulles: [
+        'Lis le mot « demandeur » : la personne a demandé quelque chose.',
+        'Demande-toi si elle a déjà reçu la réponse.',
+      ],
       a: 'une personne qui attend la réponse à sa demande de protection',
       wrong: [
         { label: 'une personne déjà reconnue réfugiée', why: 'Le statut est alors accordé : l’attente est finie.' },
@@ -993,6 +1283,10 @@ const vocabulaire: Notion = {
     },
     {
       q: 'Qu’est-ce qui différencie un touriste d’un excursionniste ?',
+      bulles: [
+        'Compare une sortie d’un dimanche avec un week-end à l’hôtel.',
+        'Repère ce que l’un fait sur place et pas l’autre.',
+      ],
       a: 'le touriste passe au moins une nuit sur place',
       wrong: [
         { label: 'le touriste voyage toujours à l’étranger', why: 'Un touriste peut voyager dans son propre pays.' },
@@ -1006,7 +1300,11 @@ const vocabulaire: Notion = {
       src: TOURISTE,
     },
     {
-      q: 'Selon la définition internationale retenue par l’ONU, combien de temps au plus dure un voyage touristique ?',
+      q: 'Combien de temps, au plus, dure un voyage touristique ?',
+      bulles: [
+        'Rappelle-toi les deux limites : au moins une nuit, et un maximum.',
+        'Écarte les installations de plusieurs années.',
+      ],
       a: 'un an',
       wrong: [
         { label: 'un jour', why: 'En moins d’une journée, sans nuit, c’est une excursion.' },
@@ -1014,18 +1312,22 @@ const vocabulaire: Notion = {
         { label: 'dix ans', why: 'Une si longue installation n’est pas du tourisme.' },
       ],
       gap: ['Un voyage touristique dure au moins une nuit et au plus un ', '.', ['an']],
-      choix: ['an', 'jour', 'siècle'],
+      choix: ['an', 'mois', 'jour'],
       quote: G_TOURISME,
       explain: 'Entre une nuit et un an, le voyage hors du domicile habituel compte comme tourisme.',
       src: TOURISME,
     },
     {
       q: 'Que désigne le mot « diaspora » ?',
+      bulles: [
+        'Imagine des familles d’une même origine installées dans cinq pays.',
+        'Remarque qu’elles sont éloignées les unes des autres.',
+      ],
       a: 'la dispersion d’une population dans plusieurs lieux',
       wrong: [
         { label: 'un séjour de vacances', why: 'La diaspora concerne des populations installées au loin.' },
-        { label: 'un type d’hôtel', why: 'Le mot désigne un phénomène migratoire.' },
-        { label: 'une frontière fermée', why: 'Une diaspora relie au contraire des lieux éloignés.' },
+        { label: 'le retour définitif au pays d’origine', why: 'La diaspora reste installée au loin.' },
+        { label: 'le regroupement d’une population dans une seule ville', why: 'C’est l’inverse d’une dispersion.' },
       ],
       gap: ['Le mot diaspora indique la ', ' d’une population.', ['dispersion']],
       choix: ['dispersion', 'concentration', 'disparition'],
@@ -1035,10 +1337,14 @@ const vocabulaire: Notion = {
     },
     {
       q: 'Qu’est-ce que la mobilité en géographie ?',
+      bulles: [
+        'Pense à ton trajet, à des vacances, à un déménagement.',
+        'Cherche le point commun entre ces trois exemples.',
+      ],
       a: 'un changement de lieu accompli par une ou des personnes',
       wrong: [
-        { label: 'un bâtiment qui ne bouge pas', why: 'La mobilité suppose un déplacement.' },
-        { label: 'la hauteur d’un relief', why: 'Le relief concerne la forme du sol.' },
+        { label: 'le fait de rester toujours au même endroit', why: 'La mobilité suppose un déplacement.' },
+        { label: 'un moyen de transport', why: 'Le car ou le train servent à se déplacer, ce n’est pas la mobilité.' },
         { label: 'le nombre d’habitants d’un pays', why: 'C’est la population.' },
       ],
       gap: ['La mobilité désigne un changement de ', ' accompli par des personnes.', ['lieu']],
@@ -1049,11 +1355,15 @@ const vocabulaire: Notion = {
     },
     {
       q: 'Quel est le facteur « pull » d’une migration ?',
+      bulles: [
+        'Traduis le verbe anglais « to pull » : il veut dire tirer.',
+        'Imagine un emploi qui donne envie de venir.',
+      ],
       a: 'ce qui attire vers la destination',
       wrong: [
         { label: 'ce qui pousse à partir', why: 'C’est le facteur « push ».' },
-        { label: 'le prix du billet de retour', why: 'Le terme désigne l’attrait de la destination.' },
-        { label: 'la date du départ', why: 'Il s’agit d’une cause, pas d’une date.' },
+        { label: 'ce qui empêche de partir', why: 'Le terme désigne l’attrait de la destination.' },
+        { label: 'l’argent envoyé à la famille', why: 'Cet argent est une remise, pas un facteur d’attraction.' },
       ],
       gap: ['Le facteur qui attire les migrants vers leur destination est dit « ', ' ».', ['pull']],
       choix: ['pull', 'push', 'hub'],
@@ -1062,7 +1372,11 @@ const vocabulaire: Notion = {
       src: PUSH,
     },
     {
-      q: 'Quel tourisme met en œuvre des flux inégalés, tout en restant très diversifié ?',
+      q: 'Quel tourisme met en œuvre des flux de voyageurs inégalés ?',
+      bulles: [
+        'Repère les mots « flux inégalés » : les voyageurs sont très nombreux.',
+        'Cherche le nom qui évoque une foule.',
+      ],
       a: 'le tourisme de masse',
       wrong: [
         { label: 'l’excursionnisme', why: 'L’excursionnisme désigne des sorties sans nuitée.' },
@@ -1072,7 +1386,7 @@ const vocabulaire: Notion = {
       gap: ['Le tourisme de ', ' met en œuvre des flux inégalés.', ['masse']],
       choix: ['masse', 'proximité', 'luxe'],
       quote: G_MASSE,
-      explain: 'Le grand nombre accède au tourisme, avec des pratiques très variées.',
+      explain: '« De masse » veut dire que beaucoup de personnes y participent.',
       src: MASSE,
     },
   ],
@@ -1098,14 +1412,34 @@ const vocabulaire: Notion = {
     prompt: 'Range ces mobilités de la plus courte à la plus longue.',
     hint: 'Compare les durées : quelques heures, des semaines, des mois, des années.',
     why: 'L’excursion dure moins d’un jour, le voyage touristique moins d’un an, l’installation dure davantage.',
-    fin: 'La plus courte est',
+    fin: 'Retiens la plus courte :',
+    bulles: [
+      'Compare les durées : une journée, deux semaines, six mois, des années.',
+      'Range de la plus petite durée à la plus grande.',
+    ],
     quote: G_DUREE,
     src: EXCURSION,
   },
   libres: [
     {
       q: 'Comment appelle-t-on la personne qui s’est installée dans un pays, vue depuis ce pays d’arrivée ?',
-      accepted: ['immigré', 'un immigré', 'l’immigré', 'immigrée', 'une immigrée', 'immigrant', 'un immigrant'],
+      bulles: [
+        'Repère le point de vue : on regarde depuis le pays d’arrivée.',
+        'Choisis le mot qui commence par « im ».',
+      ],
+      accepted: [
+        'immigré',
+        'une personne immigrée',
+        'personne immigrée',
+        'immigrante',
+        'une immigrante',
+        'un immigré',
+        'l’immigré',
+        'immigrée',
+        'une immigrée',
+        'immigrant',
+        'un immigrant',
+      ],
       traps: [
         { text: 'émigré', why: '« Émigré » est le point de vue du pays de départ.' },
         { text: 'touriste', why: 'Le touriste n’est que de passage.' },
@@ -1116,6 +1450,10 @@ const vocabulaire: Notion = {
     },
     {
       q: 'Comment appelle-t-on une population dispersée dans plusieurs pays qui garde des liens avec son origine ?',
+      bulles: [
+        'Repère les deux idées : dispersion et liens.',
+        'Retrouve le mot de la leçon qui réunit ces deux idées.',
+      ],
       accepted: ['diaspora', 'une diaspora', 'la diaspora', 'diasporas'],
       traps: [
         { text: 'frontière', why: 'Une frontière sépare des États, ce n’est pas une population.' },
@@ -1127,7 +1465,11 @@ const vocabulaire: Notion = {
     },
     {
       q: 'Comment appelle-t-on celui qui fait une sortie de loisir de moins de 24 heures, sans nuit sur place ?',
-      accepted: ['excursionniste', 'un excursionniste', 'l’excursionniste', 'une excursionniste'],
+      bulles: [
+        'Repère le détail : la personne rentre le jour même.',
+        'Trouve le mot construit à partir de « excursion ».',
+      ],
+      accepted: ['excursionniste', 'excursionnistes', 'un excursionniste', 'l’excursionniste', 'une excursionniste'],
       traps: [
         { text: 'touriste', why: 'Le touriste passe au moins une nuit sur place.' },
         { text: 'migrant', why: 'Le migrant change durablement de domicile.' },
@@ -1138,7 +1480,11 @@ const vocabulaire: Notion = {
     },
     {
       q: 'Comment les géographes appellent-ils une mobilité de longue durée ou définitive, dite internationale quand une frontière est franchie ?',
-      accepted: ['migration', 'une migration', 'la migration', 'migrations'],
+      bulles: [
+        'Repère la durée : elle est longue ou définitive.',
+        'Pense à une famille qui change de domicile pour des années.',
+      ],
+      accepted: ['migration', 'les migrations', 'des migrations', 'une migration', 'la migration', 'migrations'],
       traps: [
         { text: 'excursion', why: 'L’excursion dure moins d’une journée.' },
         { text: 'tourisme', why: 'Le tourisme est un séjour temporaire d’un an au plus.' },
@@ -1149,7 +1495,23 @@ const vocabulaire: Notion = {
     },
     {
       q: 'Comment appelle-t-on la personne qui quitte son pays, vue depuis ce pays de départ ?',
-      accepted: ['émigré', 'un émigré', 'l’émigré', 'émigrée', 'une émigrée', 'émigrant', 'un émigrant'],
+      bulles: [
+        'Repère le point de vue : on regarde depuis le pays quitté.',
+        'Pense au préfixe « é », qui indique une sortie.',
+      ],
+      accepted: [
+        'émigré',
+        'une personne émigrée',
+        'personne émigrée',
+        'émigrante',
+        'une émigrante',
+        'un émigré',
+        'l’émigré',
+        'émigrée',
+        'une émigrée',
+        'émigrant',
+        'un émigrant',
+      ],
       traps: [
         { text: 'immigré', why: '« Immigré » est le point de vue du pays d’arrivée.' },
         { text: 'déplacé', why: 'Le déplacé est contraint de partir, souvent sans quitter son pays.' },
@@ -1170,6 +1532,7 @@ const vocabulaire: Notion = {
       qs: [
         {
           q: 'Quel mot convient à E ?',
+          bulles: ['Relis la ligne 1 : E dort-il sur place ?', 'Cherche le mot pour une sortie à la journée.'],
           a: 'un excursionniste',
           wrong: [
             { label: 'un touriste', why: 'E ne passe pas la nuit sur place.' },
@@ -1182,6 +1545,7 @@ const vocabulaire: Notion = {
         },
         {
           q: 'Quel mot convient à F ?',
+          bulles: ['Relis la ligne 2 : compte les nuits passées à la mer.', 'Remarque que F rentre ensuite chez elle.'],
           a: 'une touriste',
           wrong: [
             { label: 'une excursionniste', why: 'F passe plusieurs nuits sur place.' },
@@ -1194,6 +1558,10 @@ const vocabulaire: Notion = {
         },
         {
           q: 'Du point de vue de son pays de départ, qu’est-ce que G ?',
+          bulles: [
+            'Relis la ligne 3 : G s’est installé durablement ailleurs.',
+            'Place-toi dans le pays que G a quitté.',
+          ],
           a: 'un émigré',
           wrong: [
             { label: 'un immigré', why: 'Immigré est le point de vue du pays d’arrivée.' },
@@ -1216,6 +1584,10 @@ const vocabulaire: Notion = {
       qs: [
         {
           q: 'Quel mot désigne l’ensemble formé par les Lorins ?',
+          bulles: [
+            'Relis les lignes 1 et 2 : repère la dispersion et les échanges.',
+            'Retrouve le mot qui réunit ces deux idées.',
+          ],
           a: 'une diaspora',
           wrong: [
             { label: 'une mégalopole', why: 'Une mégalopole est un réseau de villes.' },
@@ -1238,6 +1610,10 @@ const vocabulaire: Notion = {
       qs: [
         {
           q: 'Quel terme convient à H ?',
+          bulles: [
+            'Relis la ligne 1 : H a-t-il déjà une réponse ?',
+            'Écarte le statut qui suppose une réponse favorable.',
+          ],
           a: 'demandeur d’asile',
           wrong: [
             { label: 'réfugié reconnu', why: 'H attend encore la réponse.' },
@@ -1250,6 +1626,10 @@ const vocabulaire: Notion = {
         },
         {
           q: 'Quel type de mobilité J a-t-il accompli ?',
+          bulles: [
+            'Relis la ligne 3 : J reste-t-il dans son pays ?',
+            'Remarque aussi que son changement de domicile est durable.',
+          ],
           a: 'une migration intérieure',
           wrong: [
             { label: 'une migration internationale', why: 'J n’a franchi aucune frontière.' },
