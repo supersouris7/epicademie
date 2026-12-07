@@ -31,6 +31,21 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'Dans « yo canto », « yo » est le pronom sujet.',
   },
   {
+    id: 'groupe-mixte',
+    word: 'groupe mixte',
+    forms: ['groupe mixte', 'groupes mixtes'],
+    definition: 'Groupe qui réunit au moins un garçon et au moins une fille.',
+    example: '« Clara y Javier » forment un groupe mixte : on dit « ellos ».',
+  },
+  {
+    id: 'indicatif',
+    word: 'indicatif',
+    forms: ['indicatif', 'présent de l’indicatif'],
+    definition:
+      'La façon de conjuguer un verbe pour dire ce qui se fait ; son présent parle de maintenant ou des habitudes.',
+    example: '« Hablo español » est au présent de l’indicatif.',
+  },
+  {
     id: 'vouvoiement',
     word: 'vouvoiement',
     forms: ['vouvoiement'],
@@ -382,5 +397,33 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['participe passé', 'participes passés'],
     definition: 'Forme du verbe placée après l’auxiliaire.',
     example: 'Dans « he comido », « comido » est le participe passé.',
+  },
+  {
+    id: 'conditionnel',
+    word: 'conditionnel',
+    forms: ['conditionnel'],
+    definition: 'Temps qui dit ce qui se passerait ; en espagnol, il finit souvent par « -ía ».',
+    example: '« Iría » : j’irais.',
+  },
+  {
+    id: 'hypothese',
+    word: 'hypothèse',
+    forms: ['hypothèse', 'hypothèses'],
+    definition: 'Une supposition : ce qu’on imagine, sans que ce soit sûr.',
+    example: '« Si tuviera tiempo, iría » : si j’avais le temps, j’irais.',
+  },
+  {
+    id: 'subjonctif-imparfait',
+    word: 'subjonctif imparfait',
+    forms: ['subjonctif imparfait'],
+    definition: 'Temps qui sert surtout, en 3e, à imaginer après « si ».',
+    example: '« tuviera » dans « Si tuviera un perro ».',
+  },
+  {
+    id: 'transcription',
+    word: 'transcription',
+    forms: ['transcription'],
+    definition: 'Le texte écrit de ce qui a été dit à voix haute.',
+    example: 'La transcription d’une annonce de radio.',
   },
 ];
