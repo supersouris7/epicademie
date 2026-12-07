@@ -34,6 +34,14 @@ const qcm = (rng: Rng, bonne: number, unite: string, list: readonly (readonly [n
 
 const somme = (l: readonly number[]) => l.reduce((a, b) => a + b, 0);
 
+/** Longueurs d'un polygone qui existe : chaque côté est plus court que la somme des autres. */
+function cotes(n: number, tire: (i: number) => number): number[] {
+  for (;;) {
+    const l = Array.from({ length: n }, (_, i) => tire(i));
+    if (2 * Math.max(...l) < somme(l)) return l;
+  }
+}
+
 // ——— Périmètre d'un polygone ———
 
 const SOMMETS: Readonly<Record<number, readonly (readonly [number, number])[]>> = {
@@ -74,7 +82,7 @@ const polygone = (labels: readonly string[]): Figure => ({
 
 const perimetreN1 = (rng: Rng): QuestionDraft => {
   const n = rng.pick([4, 5, 6]);
-  const l = Array.from({ length: n }, () => rng.int(3, 12));
+  const l = cotes(n, () => rng.int(3, 12));
   const p = somme(l);
   return {
     prompt: `Choisis le périmètre de ${n === 6 ? 'cet' : 'ce'} ${NOMS[n]}.`,
@@ -137,7 +145,7 @@ const perimetreN2 = (rng: Rng): QuestionDraft => {
 
 const perimetreN3 = (rng: Rng): QuestionDraft => {
   const n = rng.pick([3, 4, 5]);
-  const dixiemes = Array.from({ length: n }, (_, i) => rng.int(2, 9) * 10 + (i === 0 ? rng.int(1, 9) : rng.int(0, 9)));
+  const dixiemes = cotes(n, (i) => rng.int(2, 9) * 10 + (i === 0 ? rng.int(1, 9) : rng.int(0, 9)));
   const longueurs = dixiemes.map((d) => fmt(dec(d, 1)));
   const total = somme(dixiemes);
   return {
@@ -160,7 +168,7 @@ const perimetreN3 = (rng: Rng): QuestionDraft => {
 
 const perimetreN4 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
-    const [a, b, c, d] = [rng.int(5, 20), rng.int(5, 20), rng.int(5, 20), rng.int(5, 20)];
+    const [a = 0, b = 0, c = 0, d = 0] = cotes(4, () => rng.int(5, 20));
     const p = a + b + c + d;
     return {
       prompt: `Un quadrilatère a un périmètre de ${p} cm. Trois côtés mesurent ${a} cm, ${b} cm et ${c} cm. Écris la longueur du quatrième.`,
@@ -283,7 +291,7 @@ const aireN1 = (rng: Rng): QuestionDraft => {
       'cm^2',
       [
         [2 * (L + l), 'Ça, c’est le tour du rectangle : compte les carreaux à l’intérieur.'],
-        [L + l, 'Tu as additionné les côtés : multiplie les rangées.'],
+        [L + l, 'Tu as additionné : multiplie les carreaux d’une rangée par le nombre de rangées.'],
         [a + L, 'Tu as compté une rangée de trop.'],
       ],
       2,
@@ -419,7 +427,7 @@ const aireN5 = (rng: Rng): QuestionDraft => {
         [L * l, 'Tu as oublié la fenêtre : on ne la peint pas.'],
         [L * l + a * b, 'La fenêtre s’enlève, elle ne s’ajoute pas.'],
       ]),
-      hint: 'Calcule les deux rectangles, puis compare.',
+      hint: 'Calcule l’aire du mur. Puis pense à la place de la fenêtre.',
       steps: [
         `Calcule l’aire du mur : ${L} × ${l} = ${L * l} m^2.`,
         `Calcule l’aire de la fenêtre : ${a} × ${b} = ${a * b} m^2.`,
@@ -480,7 +488,7 @@ const PAIRES = [
   ['dm', 'cm'],
 ] as const;
 const n = (x: number) => fmt(r(x));
-const pourquoiCent = (g: string, p: string) => `1 ${g}^2 est un carré de 10 ${p} sur 10 ${p} : 100 ${p}^2.`;
+const pourquoiCent = (g: string, p: string) => `1 ${g}^2 est l’aire d’un carré de 10 ${p} de côté : 100 ${p}^2.`;
 
 const conversionN1 = (rng: Rng): QuestionDraft => {
   const [g, p] = rng.pick(PAIRES);
@@ -565,7 +573,7 @@ const conversionN4 = (rng: Rng): QuestionDraft => {
       prompt: `Complète : ${k} m^2 = … cm^2`,
       answer: num(res, 'cm^2'),
       traps: positifs(r(res), [
-        [k * 100, 'Tu t’es arrêté aux dm^2 : convertis encore en cm^2.'],
+        [k * 100, 'Ça, c’est le nombre de dm^2 : convertis encore en cm^2.'],
         [k * 1000, 'Compte 100 puis encore 100, pas 1 000.'],
       ]),
       hint: 'Passe d’abord par les dm^2.',
@@ -674,7 +682,7 @@ export function airesCm2({ S, id }: Contexte): readonly Skill[] {
       [
         'Le **périmètre**, c’est la longueur du tour d’une figure.',
         'Additionne tous les côtés, dans la même unité.',
-        'Exemple : un hexagone aux côtés de 2 cm : 6 × 2 = 12 cm.',
+        'Exemple : un hexagone avec 6 côtés de 2 cm : 6 × 2 = 12 cm.',
       ],
       parNiveau([perimetreN1, perimetreN2, perimetreN3, perimetreN4, perimetreN5]),
     ),
@@ -694,7 +702,7 @@ export function airesCm2({ S, id }: Contexte): readonly Skill[] {
       'Convertir des aires',
       'Convertir des aires entre différentes unités',
       [
-        '1 m^2 est un carré de 10 dm sur 10 dm : 100 dm^2.',
+        '1 m^2 est l’aire d’un carré de 10 dm sur 10 dm : 100 dm^2.',
         'De même, 1 dm^2 = 100 cm^2.',
         'Exemple : 3 m^2 = 300 dm^2.',
       ],

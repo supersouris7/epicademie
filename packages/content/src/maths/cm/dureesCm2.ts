@@ -276,7 +276,7 @@ const horaireN4 = (rng: Rng): QuestionDraft => {
     answer: { kind: 'text', accepted: formes(depart) },
     hint: 'Recule dans le temps à partir de la fin.',
     steps: [
-      `Recule des heures : tu arrives à ${heure(avant)}.`,
+      `Recule de ${dh} h : tu arrives à ${heure(avant)}.`,
       `Recule encore de ${dm} min.`,
       `Écris la réponse : **${h(depart)}**.`,
     ],
@@ -305,7 +305,7 @@ const horaireN5 = (rng: Rng): QuestionDraft => {
     const pate = aCoup5(rng, 15, 30);
     const repos = aCoup5(rng, 45, 90);
     const cuisson = aCoup5(rng, 25, 45);
-    texte = `${nom} commence à ${heure(debut)}. La pâte demande ${pate} min, le repos ${repos} min, la cuisson ${cuisson} min. À quelle heure est-ce prêt ?`;
+    texte = `${nom} commence un pain à ${heure(debut)}. La pâte demande ${pate} min, le repos ${repos} min, la cuisson ${cuisson} min. À quelle heure est-ce prêt ?`;
     parts = [pate, repos, cuisson];
   }
   const total = parts.reduce((a, b) => a + b, 0);

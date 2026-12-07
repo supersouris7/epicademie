@@ -190,6 +190,18 @@ describe('lot ma-cm2-n05', () => {
     }
   });
 
+  it('périmètre : le polygone décrit existe (chaque côté plus court que la somme des autres)', () => {
+    for (const q of [...du('perimetre', 1), ...du('perimetre', 3)]) {
+      if (q.figure?.kind !== 'polygon') throw new Error('polygone attendu');
+      const l = q.figure.sideLabels!.map((x) => nombres(x!)[0]!);
+      expect(2 * Math.max(...l), l.join(' ; ')).toBeLessThan(l.reduce((a, b) => a + b, 0));
+    }
+    for (const q of du('perimetre', 4).filter((x) => x.prompt.includes('quadrilatère'))) {
+      const [p, a, b, c] = nombres(q.prompt) as [number, number, number, number];
+      expect(2 * Math.max(a, b, c, p - a - b - c), q.prompt).toBeLessThan(p);
+    }
+  });
+
   it('symétrie : le point attendu ou choisi est le reflet par rapport à la droite tracée', () => {
     for (const q of all('mcm2-symetrie')) {
       if (q.figure?.kind !== 'grid') throw new Error('quadrillage attendu');

@@ -50,6 +50,8 @@ interface Forme {
   readonly nom: string;
   /** Propriétés, écrites pour qu'une seule des figures proposées convienne. */
   readonly d: string;
+  /** Ce qui est vrai de toutes les figures de ce nom (un carré est aussi un rectangle et un losange). */
+  readonly regle?: string;
   readonly points: readonly (readonly [number, number])[];
   readonly ticks?: readonly number[];
   readonly droits?: readonly number[];
@@ -74,6 +76,7 @@ const FORMES: Readonly<Record<Cle, Forme>> = {
   rectangle: {
     nom: 'Un rectangle',
     d: '4 angles droits et des côtés qui ne sont pas tous égaux',
+    regle: '4 angles droits',
     points: [
       [0, 0],
       [6, 0],
@@ -87,6 +90,7 @@ const FORMES: Readonly<Record<Cle, Forme>> = {
   losange: {
     nom: 'Un losange',
     d: '4 côtés égaux et aucun angle droit',
+    regle: '4 côtés de même longueur',
     points: [
       [0, 2],
       [3, 0],
@@ -185,7 +189,7 @@ const qcmFigure = (rng: Rng, c: Cle, n: number) =>
       .slice(0, n)
       .map((x) => ({
         label: FORMES[x].nom,
-        why: `${FORMES[x].nom} a ${FORMES[x].d}. Ce n’est pas la figure cherchée.`,
+        why: `${FORMES[x].nom} a ${FORMES[x].regle ?? FORMES[x].d}. Ce n’est pas la figure cherchée.`,
       })),
   );
 
@@ -253,30 +257,37 @@ const figuresN3 = (rng: Rng): QuestionDraft => {
 
 const PROPRIETES: readonly (readonly [string, string])[] = [
   ['Carré', '4 angles droits et 4 côtés égaux'],
-  ['Rectangle', '4 angles droits, mais des côtés pas tous égaux'],
-  ['Losange', '4 côtés égaux, sans angle droit'],
+  ['Rectangle (non carré)', '4 angles droits, mais des côtés pas tous égaux'],
+  ['Losange (non carré)', '4 côtés égaux, sans angle droit'],
   ['Trapèze rectangle', 'Seulement 2 côtés parallèles, avec 2 angles droits'],
   ['Trapèze (sans angle droit)', 'Seulement 2 côtés parallèles, aucun angle droit'],
   ['Triangle isocèle (non équilatéral)', '2 côtés égaux et 2 angles égaux seulement'],
   ['Triangle équilatéral', '3 côtés égaux et 3 angles égaux'],
 ];
 
+const ORDRES: readonly (readonly number[])[] = [
+  [2, 3, 4, 0, 1],
+  [1, 4, 3, 2, 0],
+  [3, 0, 4, 1, 2],
+  [4, 2, 0, 1, 3],
+];
+
 const figuresN4 = (rng: Rng): QuestionDraft => {
   const choisies = rng.shuffle(PROPRIETES.map((_, i) => i)).slice(0, 5);
   const paires = choisies.sort((a, b) => a - b).map((i) => at(PROPRIETES, i));
-  // Colonne de droite décalée de deux rangs : le même énoncé a toujours la même réponse.
-  const m = paires.length;
+  // Colonne de droite mélangée selon les figures tirées : le même énoncé a toujours la même réponse.
+  const ordre = at(ORDRES, choisies.reduce((a, b) => a + b, 0) % ORDRES.length);
   return {
     prompt: `Associe chaque figure à ses propriétés : ${paires.map((p) => p[0].toLowerCase()).join(', ')}.`,
     answer: {
       kind: 'match',
       left: paires.map((p) => p[0]),
-      right: paires.map((_, j) => paires[(j + 2) % m]?.[1] ?? ''),
-      pairs: paires.map((_, i) => (i - 2 + m) % m),
+      right: ordre.map((i) => paires[i]?.[1] ?? ''),
+      pairs: paires.map((_, i) => ordre.indexOf(i)),
     },
-    hint: 'Commence par les triangles, puis compare les angles droits.',
+    hint: 'Commence par la figure que tu connais le mieux.',
     steps: [
-      'Relie d’abord les triangles : leurs descriptions parlent de 3 ou 2 côtés.',
+      'Compte les côtés cités : un triangle en a 3.',
       'Compare ensuite les angles droits et les côtés parallèles.',
       `Vérifie chaque lien : **${paires.map((p) => p[0].toLowerCase()).join(' ; ')}**.`,
     ],
@@ -483,7 +494,7 @@ const cercleN5 = (rng: Rng): QuestionDraft => {
     const loin = corde + rng.int(1, 4);
     const res = loin - corde;
     return {
-      prompt: `Une chèvre est attachée à un piquet par une corde de ${corde} m. Un chou est à ${loin} m du piquet. Combien de mètres de corde manque-t-il ?`,
+      prompt: `Une chèvre est attachée à un piquet par une corde de ${corde} m. Un chou est à ${loin} m du piquet. Pour atteindre le chou, combien de mètres manque-t-il ?`,
       answer: num(res, 'm'),
       traps: positifs(r(res), [
         [loin, 'La chèvre a déjà une corde : cherche seulement ce qui manque.'],
@@ -503,7 +514,7 @@ const cercleN5 = (rng: Rng): QuestionDraft => {
   const marge = rng.int(1, 3);
   const res = 2 * rayon * k + 2 * marge;
   return {
-    prompt: `${nom} range ${k} balles de ${rayon} cm de rayon en ligne dans une boîte. Il reste ${marge} cm de vide à chaque bout. Écris la longueur de la boîte.`,
+    prompt: `${nom} range ${k} balles de ${rayon} cm de rayon en ligne, serrées, dans une boîte. Il reste ${marge} cm de vide à chaque bout. Écris la longueur de la boîte.`,
     answer: num(res, 'cm'),
     traps: positifs(r(res), [
       [2 * rayon * k, 'Tu as oublié la place laissée aux deux bouts.'],
@@ -600,25 +611,18 @@ const symetrieDiagPlacer = (rng: Rng): QuestionDraft => {
 /** Compléter un triangle : A et B ont déjà leurs symétriques, il manque celui de C. */
 const symetrieFigure = (rng: Rng): QuestionDraft => {
   for (;;) {
-    const sorte = rng.int(0, 2);
+    // Toujours une diagonale : le niveau 5 reste plus difficile que le niveau 4.
     const montante = rng.int(0, 1) === 1;
-    const sym = (p: Pt): Pt =>
-      sorte === 0 ? { x: -p.x, y: p.y } : sorte === 1 ? { x: p.x, y: -p.y } : symDiag(p, montante);
-    const cote = (p: Pt) => (sorte === 0 ? p.x : sorte === 1 ? p.y : montante ? p.x - p.y : p.x + p.y);
+    const sym = (p: Pt): Pt => symDiag(p, montante);
+    const cote = (p: Pt) => (montante ? p.x - p.y : p.x + p.y);
     const signe = rng.pick([-1, 1]);
     const pts = Array.from({ length: 3 }, () => ({ x: rng.int(-5, 5), y: rng.int(-5, 5) }));
     const [a, b, c] = pts as [Pt, Pt, Pt];
     const aplati = (b.x - a.x) * (c.y - a.y) === (b.y - a.y) * (c.x - a.x);
     if (aplati || pts.some((p) => cote(p) * signe <= 0)) continue;
     const [a2, b2, img] = [sym(a), sym(b), sym(c)];
-    const axis =
-      sorte === 0
-        ? { x1: 0, y1: -LIM, x2: 0, y2: LIM }
-        : sorte === 1
-          ? { x1: -LIM, y1: 0, x2: LIM, y2: 0 }
-          : diagonale(montante);
     return {
-      prompt: 'Complète la figure symétrique : D et E sont les symétriques de A et B. Touche celui de C.',
+      prompt: 'La droite rouge est une diagonale. D et E sont les symétriques de A et B. Touche le symétrique de C.',
       figure: {
         ...QUADRILLAGE,
         points: [
@@ -634,12 +638,13 @@ const symetrieFigure = (rng: Rng): QuestionDraft => {
           ['C', 'A'],
           ['D', 'E'],
         ],
-        axis,
+        axis: diagonale(montante),
         pick: true,
       },
       answer: { kind: 'point', ...img },
       traps: [
-        { point: sorte === 0 ? { x: c.x, y: -c.y } : { x: -c.x, y: c.y }, why: 'Plie le long de la droite rouge.' },
+        { point: { x: -c.x, y: c.y }, why: 'La droite n’est pas verticale : elle est en diagonale.' },
+        { point: { x: c.x, y: -c.y }, why: 'La droite n’est pas horizontale : elle est en diagonale.' },
       ]
         .filter((t) => dansGrille(t.point) && !memePoint(t.point, img) && !pts.some((p) => memePoint(p, t.point)))
         .filter((t) => !memePoint(t.point, a2) && !memePoint(t.point, b2)),
@@ -656,14 +661,22 @@ const symetrieFigure = (rng: Rng): QuestionDraft => {
 
 // ——— Les solides ———
 
-const SOLIDES: readonly { d: string; nom: string }[] = [
+const SOLIDES: readonly { d: string; nom: string; regle?: string }[] = [
   { d: 'Il a 6 faces carrées.', nom: 'Un cube' },
-  { d: 'Il a 6 faces rectangulaires, mais pas toutes carrées.', nom: 'Un pavé droit' },
+  {
+    d: 'Il a 6 faces rectangulaires, mais pas toutes carrées.',
+    nom: 'Un pavé droit',
+    regle: 'Il a 6 faces rectangulaires.',
+  },
   { d: 'Il a une base et des faces triangulaires qui se rejoignent en un sommet.', nom: 'Une pyramide' },
   { d: 'Il a 2 bases en forme de disques et un côté courbe.', nom: 'Un cylindre' },
   { d: 'Il a une seule base en disque et une pointe.', nom: 'Un cône' },
   { d: 'Il n’a aucune face plate et il roule dans tous les sens.', nom: 'Une boule' },
-  { d: 'Il a 2 bases triangulaires et 3 faces rectangulaires.', nom: 'Un prisme droit' },
+  {
+    d: 'Il a 2 bases triangulaires et 3 faces rectangulaires.',
+    nom: 'Un prisme droit',
+    regle: 'Il a 2 bases identiques et des rectangles autour.',
+  },
 ];
 
 const solidesN2 = (rng: Rng): QuestionDraft => {
@@ -679,7 +692,7 @@ const solidesN2 = (rng: Rng): QuestionDraft => {
     ...choice(
       rng,
       s.nom,
-      faux.map((x) => ({ label: x.nom, why: `${x.nom} : ${min1(x.d)}` })),
+      faux.map((x) => ({ label: x.nom, why: `${x.nom} : ${min1(x.regle ?? x.d)}` })),
     ),
     hint: 'Imagine les faces : leur forme et leur nombre.',
     steps: [
@@ -708,12 +721,21 @@ const solidesN4 = (rng: Rng): QuestionDraft => {
     prompt: `${solide} a pour base ${b.nom}. Écris son nombre de ${quoi}.`,
     answer: num(res),
     traps: positifs(r(res), [
-      [b.k, prisme ? 'Compte les deux bases et tout leur tour.' : 'N’oublie pas la base ou le sommet du haut.'],
+      [
+        b.k,
+        !prisme
+          ? 'N’oublie pas la base ou le sommet du haut.'
+          : quoi === 'faces'
+            ? 'N’oublie pas les 2 bases.'
+            : 'Compte les sommets des deux bases.',
+      ],
       [prisme ? 3 * b.k : 2 * b.k, quoi === 'faces' ? 'Tu as compté des arêtes.' : 'Tu as compté trop de sommets.'],
     ]),
     hint: prisme ? 'Un prisme droit a deux bases identiques.' : 'Une pyramide a une base et un sommet en pointe.',
     steps: [
-      prisme ? `Dessine deux bases : ${b.k} sommets chacune.` : `Dessine la base : ${b.k} côtés et ${b.k} sommets.`,
+      prisme
+        ? `Dessine deux bases : ${b.k} côtés et ${b.k} sommets chacune.`
+        : `Dessine la base : ${b.k} côtés et ${b.k} sommets.`,
       quoi === 'faces'
         ? `Compte ${b.k} faces autour, puis ${prisme ? 'les 2 bases' : 'la base'}.`
         : prisme
@@ -842,7 +864,7 @@ const orientationN2 = (rng: Rng): QuestionDraft => {
   const t = rng.pick(['droite', 'gauche'] as const);
   const bon = capDe(tourne(cap, t)).t;
   return {
-    prompt: `Le robot regarde ${capDe(cap).t} de l’écran. Le robot tourne à ${t}. Choisis sa nouvelle direction.`,
+    prompt: `Le robot regarde ${capDe(cap).t} de l’écran. Il tourne à ${t}. Choisis sa nouvelle direction.`,
     ...choice(
       rng,
       bon,
@@ -876,7 +898,7 @@ const placerProgramme =
       hint: 'Tourne ta feuille à chaque virage pour suivre le robot.',
       steps: [
         `Pose ton doigt sur R et avance de ${prog.pas[0]} ${capDe(cap).t}.`,
-        'Tourne à chaque ordre, puis avance du nombre de carreaux demandé.',
+        prog.tours.map((t, i) => `Tourne à ${t}, puis avance de ${prog.pas[i + 1]}.`).join(' '),
         'Touche le dernier point : **le nœud entouré en vert**.',
       ],
       targetSeconds: 30 + 10 * n,
@@ -930,7 +952,7 @@ export function geometrieCm2({ S, id }: Contexte): readonly Skill[] {
       'Reconnaître et nommer les figures suivantes en s’appuyant sur leur définition : triangle, triangle rectangle, triangle isocèle, triangle équilatéral, quadrilatère, carré, rectangle, losange, trapèze, trapèze rectangle, pentagone et hexagone',
       [
         'Carré, rectangle, losange et trapèze ont 4 côtés.',
-        'Un trapèze a deux côtés parallèles : ils ne se croisent jamais.',
+        'Un trapèze a deux côtés parallèles : même prolongés, ils ne se croisent jamais.',
         'Un pentagone a 5 côtés, un hexagone en a 6.',
       ],
       parNiveau([figuresN1, figuresN2, figuresN3, figuresN4, figuresN5]),
