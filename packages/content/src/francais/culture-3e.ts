@@ -39,7 +39,7 @@ const NOTIONS: readonly Notion5e[] = [
     memo: [
       'Une **autobiographie** est le récit qu’une personne compose de sa propre vie.',
       'Un **témoignage** confirme la vérité de ce qu’on a vu ou vécu.',
-      'Récit inventé ou vécu, il peut dire l’**indicible**, ce qu’on peine à exprimer.',
+      'Un récit, inventé ou vécu, peut dire l’**indicible**, ce qu’on peine à exprimer.',
     ],
     programme: prog('recit', 'Montrer, témoigner, réparer : le roman, le récit à l’épreuve du réel'),
     faits: [
@@ -97,7 +97,7 @@ const NOTIONS: readonly Notion5e[] = [
     sens: {
       type: 'savais-tu',
       text: 'La lecture et l’écriture de poèmes peuvent être une médecine de l’âme par la parole.',
-      fait: prog('medecine', 'peuvent constituer une médecine de l’âme par la parole'),
+      fait: prog('medecine', 'la lecture et l’écriture peuvent constituer une médecine de l’âme par la parole'),
     },
     banque: AMOUR,
     guide: {

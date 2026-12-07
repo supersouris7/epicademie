@@ -830,7 +830,7 @@ export const SCENE: Banque = {
       ['famille', 'La famille bénéficie de la valeur, elle n’est pas la valeur.'],
     ),
     sa(
-      ['Les gardes', 'LA REINE. — Je gouverne pour vous.', '(Elle ferme la porte au nez des habitants.)'],
+      ['La porte close', 'LA REINE. — Je gouverne pour vous.', '(Elle ferme la porte au nez des habitants.)'],
       'Relève le verbe de la didascalie qui contredit ses paroles.',
       ['ferme'],
       'Compare les paroles et le geste.',
