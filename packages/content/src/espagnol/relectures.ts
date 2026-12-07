@@ -43,4 +43,7 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'e4-tener-que', version: 1, lot: 'es-4e-05', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e4-usted-ustedes', version: 1, lot: 'es-4e-05', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e4-apocope', version: 1, lot: 'es-4e-05', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-message-court', version: 1, lot: 'es-4e-06', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-dialogue', version: 1, lot: 'es-4e-06', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-reperes-culturels', version: 1, lot: 'es-4e-06', date: '2026-12-07', verdict: 'ok' },
 ];
