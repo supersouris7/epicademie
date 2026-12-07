@@ -68,4 +68,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'em6-laicite', version: 2, lot: 'rp-em-6e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'em6-institutions-proximite', version: 2, lot: 'rp-em-6e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'em6-droits-enfant', version: 2, lot: 'rp-em-6e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'em5-egalite-femmes-hommes', version: 2, lot: 'rp-em-5e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'em5-discriminations', version: 2, lot: 'rp-em-5e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'em5-solidarite', version: 2, lot: 'rp-em-5e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'em5-engagement', version: 2, lot: 'rp-em-5e-01', date: '2026-12-07', verdict: 'ok' },
 ];
