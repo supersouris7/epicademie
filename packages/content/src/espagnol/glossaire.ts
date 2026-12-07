@@ -41,7 +41,8 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'indicatif',
     word: 'indicatif',
     forms: ['indicatif', 'présent de l’indicatif'],
-    definition: 'Le mode du verbe qui sert à dire ce qui se fait ; son présent parle de maintenant ou des habitudes.',
+    definition:
+      'La façon de conjuguer un verbe pour dire ce qui se fait ; son présent parle de maintenant ou des habitudes.',
     example: '« Hablo español » est au présent de l’indicatif.',
   },
   {

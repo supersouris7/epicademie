@@ -71,11 +71,11 @@ const REPLACE: readonly { readonly group: string; readonly accepted: readonly st
   { group: 'Javier y Antonio', accepted: ['ellos'], why: 'On parle de deux garçons.' },
   { group: 'Alicia y Clara', accepted: ['ellas'], why: 'On parle de deux filles.' },
   { group: 'Clara y Javier', accepted: ['ellos'], why: 'Un groupe mixte prend le masculin pluriel.' },
-  { group: 'Javier y yo', accepted: ['nosotros'], why: 'Le groupe contient « moi » et un garçon.' },
+  { group: 'Javier y yo', accepted: ['nosotros'], why: 'Avec « moi » et un garçon, c’est « nous » au masculin.' },
   {
     group: 'Clara y yo',
     accepted: ['nosotros', 'nosotras'],
-    why: 'Le groupe contient « moi » : féminin seulement si « moi » est une fille.',
+    why: 'Avec « moi », c’est « nous » : féminin seulement si « moi » est une fille.',
   },
   {
     group: 'tú y Gonzalo (en Espagne)',
@@ -85,7 +85,7 @@ const REPLACE: readonly { readonly group: string; readonly accepted: readonly st
   {
     group: 'tú y Alicia (en Espagne)',
     accepted: ['vosotros', 'vosotras'],
-    why: 'En Espagne : féminin seulement si « toi » est une fille.',
+    why: 'En Espagne, avec « toi » : féminin seulement si « toi » est une fille.',
   },
 ];
 
@@ -265,7 +265,7 @@ const PRONOUN_LEVELS: Readonly<Record<Level, (rng: Rng) => QuestionDraft>> = {
       traps,
       hint: 'Demande-toi qui est désigné : celui qui parle, celui à qui on parle, ou celui dont on parle ?',
       steps: [
-        `Lis cet exemple : « ${m.es} ${present('cantar', person)} ».`,
+        `Lis cet exemple avec « cantar » (chanter) : « ${m.es} ${present('cantar', person)} ».`,
         `Cherche qui chante : ${who}.`,
         `Retiens que « ${m.es} » veut dire **${m.fr}**.`,
       ],
@@ -382,8 +382,8 @@ const pronouns: Skill = {
   ],
   lesson: lesson(
     [
-      'Les **pronoms sujets** disent qui agit : yo, tú, él / ella, nosotros / nosotras, vosotros / vosotras, ellos / ellas.',
-      'Pour le **vouvoiement**, prends usted ou ustedes ; entre amis, vosotros s’emploie surtout en Espagne, ustedes en Amérique.',
+      'Les **pronoms sujets** : yo, tú, él / ella, nosotros / nosotras, vosotros / vosotras, ellos / ellas ; garde l’accent de tú et él.',
+      'Au **vouvoiement**, dis usted ou ustedes, verbe à la 3e personne ; entre amis, vosotros en Espagne, ustedes en Amérique.',
       'Le verbe suffit souvent : ajoute le pronom pour insister ou lever un doute, comme « yo canto, tú bailas ».',
     ],
     'Pronoms personnels sujets (pour insister, pour lever un doute sur la personne verbale).',
@@ -626,7 +626,7 @@ function verbQuestion(g: Group, rng: Rng, level: Level): QuestionDraft {
     steps: [
       ...items.map(
         (i) =>
-          `Lis la ligne ${i.line} : repère le verbe « ${i.verb} ». Pour « ${i.before} » (3e personne), écris « ${present(i.verb, i.person)} ».`,
+          `Lis la ligne ${i.line} : repère le verbe « ${i.verb} ». « ${i.before} » : 3e personne du ${i.person === 'el' ? 'singulier' : 'pluriel'}, écris « ${present(i.verb, i.person)} ».`,
       ),
       `Recopie les deux verbes : **${items.map((i) => present(i.verb, i.person)).join(' ; ')}**`,
     ],
@@ -658,9 +658,10 @@ const verbsAr = verbSkill(
   2,
   {
     type: 'usage',
-    text: 'Avec « desayunar » ou « estudiar », tu peux parler de tes habitudes.',
+    text: 'Avec « desayunar » (petit-déjeuner) ou « estudiar » (étudier), tu peux parler de tes habitudes.',
     source: 'espagnol-college-2025',
-    citation: 'desayunar, comer, cenar, ducharse, prepararse, jugar, estudiar, ir a la cama',
+    citation:
+      'Les habitudes, le quotidien A1 desayunar, comer, cenar, ducharse, prepararse, jugar, estudiar, ir a la cama',
   },
   [
     'Au présent de l’indicatif, enlève -ar de l’**infinitif** : il reste le **radical**.',
@@ -695,7 +696,8 @@ const verbsIr = verbSkill(
     type: 'usage',
     text: 'Quand tu te présentes, le verbe « vivir » te sert à dire où tu habites.',
     source: 'espagnol-college-2025',
-    citation: 'vivo en la capital, Montevideo.',
+    citation:
+      '(Se) présenter de manière très simple en indiquant son nom, son âge, quelques précisions sur sa famille, sa nationalité, d’où on vient et où on habite. Soy Inés. Soy española, soy de Sevilla. Mi padre es francés. No tengo hermanos. / Me llamo Antonio. Soy uruguayo y vivo en la capital, Montevideo.',
   },
   [
     'Au présent de l’indicatif, enlève -ir de l’**infinitif** : il reste le **radical**.',
