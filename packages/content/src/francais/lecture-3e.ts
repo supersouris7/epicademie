@@ -108,7 +108,7 @@ export const NOTIONS_LECTURE_3E: readonly Notion3e[] = [
     title: 'Répondre aux questions de compréhension',
     memo: [
       'Repère d’abord ce que demande la question : une information, une **reprise** ou la **visée** du texte.',
-      'Une **reprise** désigne autrement un être déjà cité : « Maud » devient « la fautive ».',
+      'Une **reprise** désigne autrement un être déjà cité : « Zoé » devient « la jeune fille ».',
       'Au brevet, relis la ligne qui prouve ta réponse avant de l’écrire.',
     ],
     programme: FAITS_3E.visee,
@@ -126,7 +126,7 @@ export const NOTIONS_LECTURE_3E: readonly Notion3e[] = [
       },
       n2: {
         methode: 'Compare chaque proposition avec le texte, mot à mot.',
-        hint: 'Méfie-toi des mots comme « tout », « jamais » ou « toujours ».',
+        hint: 'Un seul détail faux suffit pour écarter une proposition.',
       },
       n3: {
         methode: 'Repère l’information demandée, puis recopie un mot du texte.',
@@ -199,7 +199,7 @@ export const NOTIONS_LECTURE_3E: readonly Notion3e[] = [
     ],
     sens: {
       type: 'usage',
-      text: 'Repérer comment un texte est écrit t’aide à comprendre son sens : c’est un but de la 3e.',
+      text: 'En 3e, tu apprends à repérer des choix de langue, de formes et de procédés au service du sens.',
       fait: FAITS_3E.procedes,
     },
     banque: PROCEDES,
@@ -230,7 +230,7 @@ export const NOTIONS_LECTURE_3E: readonly Notion3e[] = [
     id: 'f3-langue-sens',
     title: 'La langue au service du sens',
     memo: [
-      'Le **conditionnel** peut présenter un fait comme une éventualité ; le **point d’exclamation** marque une émotion.',
+      'Le **conditionnel** (« il viendrait ») peut présenter un fait comme une éventualité ; le **point d’exclamation** marque une émotion.',
       'Un nom **péjoratif** juge défavorablement ; un **champ lexical** réunit des mots autour d’une idée.',
       'Au brevet, explique ce que le choix de langue apporte au sens.',
     ],
@@ -272,7 +272,7 @@ export const NOTIONS_LECTURE_3E: readonly Notion3e[] = [
       },
       n5: {
         methode: 'Examine chaque ligne : les mots, puis la forme des verbes.',
-        hint: 'Le conditionnel se reconnaît à sa terminaison en « -rait ».',
+        hint: 'Le conditionnel se reconnaît à sa terminaison en « -rait » ou « -raient ».',
       },
     },
   },

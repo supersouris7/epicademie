@@ -104,7 +104,7 @@ export const COMPREHENSION: Banque3e = {
       ['Le dimanche.', 'Aucun dimanche n’est cité.'],
     ),
     qc(
-      ['L’atelier', 'Mon oncle répare des vélos dans un petit atelier.', 'Il a appris ce métier avec sa mère.'],
+      ['L’atelier', 'Mon oncle répare des vélos dans un petit atelier.', 'Il a appris ce métier auprès de sa mère.'],
       'Qui a appris le métier à l’oncle ?',
       'Sa mère.',
       'Relis la seconde phrase jusqu’au dernier mot.',
@@ -170,7 +170,7 @@ export const COMPREHENSION: Banque3e = {
       ['Salim a atteint le sommet dans la nuit.', 'Le texte indique midi.'],
     ),
     qc(
-      ['Le musée', 'Le gardien n’autorise les photos que sans flash.', 'Les visiteurs rangent donc leurs éclairs.'],
+      ['Le musée', 'Le gardien n’autorise les photos que sans flash.', 'Les visiteurs règlent donc leurs appareils.'],
       'Quelle phrase reprend fidèlement le texte ?',
       'On peut photographier à condition de couper le flash.',
       'Lis bien « n’autorise… que » : c’est une permission limitée.',
@@ -199,7 +199,7 @@ export const COMPREHENSION: Banque3e = {
     ),
     sa(
       ['Le départ', 'Inaya boucla sa valise à l’aube.', 'Elle emportait seulement un carnet et deux pulls.'],
-      'Dans quel objet écrira-t-elle sûrement ? Écris un mot du texte.',
+      'Dans quel objet emporté peut-elle écrire ? Écris un mot du texte.',
       ['carnet', 'un carnet', 'le carnet'],
       'Relis la liste de ce qu’elle emporte.',
       ['valise', 'La valise sert à transporter, pas à écrire.'],
@@ -220,7 +220,7 @@ export const COMPREHENSION: Banque3e = {
     sa(
       ['La récolte', 'Les abeilles de Fanny ont beaucoup butiné.', 'En août, elle a rempli trente pots de miel.'],
       'En quel mois a lieu la mise en pots ? Écris-le.',
-      ['août', 'en août'],
+      ['août', 'en août', 'mois d’août', 'le mois d’août'],
       'Repère l’indication de temps dans la seconde phrase.',
       ['miel', 'Le miel est le produit, pas un mois.'],
       ['trente', 'C’est un nombre de pots, pas un mois.'],
@@ -250,7 +250,7 @@ export const COMPREHENSION: Banque3e = {
     sa(
       [
         'Le concours',
-        'Margot et sa tante préparaient le concours de tartes.',
+        'Margot apprenait à faire des tartes avec sa tante pour le concours.',
         'La cuisinière expérimentée surveillait le four ; l’apprentie, elle, pelait les pommes.',
         'La première avait déjà gagné trois fois.',
       ],
@@ -361,7 +361,7 @@ export const COMPREHENSION: Banque3e = {
         ),
       ],
       [
-        ec('« Le retraité » désigne M.', 'Haddad', 'M. Haddad'),
+        ec('« Le retraité » désigne M.', 'Haddad', 'M. Haddad', 'monsieur Haddad'),
         ec('Écris le jour de la semaine où venir :', 'samedi', 'le samedi'),
       ],
       'Relève « rejoignez-les », puis cherche qui est « le retraité ».',
@@ -401,8 +401,8 @@ export const COMPREHENSION: Banque3e = {
       'Les martinets',
       [
         'Le martinet passe presque toute sa vie en vol, raconte notre guide.',
-        'Ce grand voyageur revient chaque mai sous le toit de la mairie.',
-        'Avant de ravaler la façade, la commune a donc attendu août.',
+        'Ce grand voyageur revient chaque année en mai sous le toit de la mairie.',
+        'Avant de refaire la façade, la commune a donc attendu le mois d’août.',
         'Les ouvriers ont aussi laissé libres les trous des nids.',
       ],
       [
@@ -423,7 +423,7 @@ export const COMPREHENSION: Banque3e = {
       ],
       [
         ec('« Ce grand voyageur » désigne le', 'martinet', 'le martinet'),
-        ec('Écris le mois où l’oiseau revient :', 'mai', 'en mai'),
+        ec('Écris le mois où l’oiseau revient :', 'mai', 'en mai', 'mois de mai', 'le mois de mai'),
       ],
       'Cherche l’oiseau dont on parle, puis la raison annoncée par « donc ».',
     ),
@@ -452,7 +452,7 @@ export const COMPREHENSION: Banque3e = {
         ),
       ],
       [
-        ec('« La cheffe » s’appelle Mme', 'Vidal', 'Mme Vidal'),
+        ec('« La cheffe » s’appelle Mme', 'Vidal', 'Mme Vidal', 'madame Vidal'),
         ec('Écris le jour de la pesée :', 'vendredi', 'le vendredi'),
       ],
       'Observe les verbes qui s’adressent aux élèves : « prenez », « revenez », « faisons ».',
@@ -557,7 +557,7 @@ export const INTERPRETATION: Banque3e = {
       ],
       'Quelle interprétation s’appuie le mieux sur le texte ?',
       'Le professeur juge le travail réussi.',
-      'Demande-toi pourquoi on lit une copie à toute une classe, ici avec son accord.',
+      'Demande-toi pourquoi un professeur veut lire une copie à toute la classe.',
       ['Le professeur veut punir Elsa.', 'Rien n’annonce une punition.'],
       ['Elsa a rendu une feuille blanche.', 'On ne lit pas à la classe une feuille blanche.'],
       ['Le professeur a perdu la copie.', 'Il la pose devant elle.'],
@@ -569,7 +569,7 @@ export const INTERPRETATION: Banque3e = {
       'Observe que chacun regarde ailleurs.',
       ['Ils sont très heureux d’être ensemble.', 'Ils ne se parlent pas.'],
       ['Ils ne se connaissent pas.', 'Le texte ne permet pas de dire qu’ils sont des inconnus.'],
-      ['La fenêtre est cassée.', 'Il la regarde, sans que rien soit abîmé.'],
+      ['Ils préparent ensemble une surprise.', 'Aucun détail ne montre un projet commun.'],
     ),
     qc(
       ['La maison', 'Les volets pendaient, l’herbe montait jusqu’aux fenêtres.', 'La boîte aux lettres débordait.'],
@@ -724,7 +724,7 @@ export const INTERPRETATION: Banque3e = {
       ],
       [
         ec('Relève l’adjectif qui qualifie son ton :', 'bourru'),
-        ec('Relève l’adjectif qui montre qu’il ne peint plus à ce moment :', 'sec'),
+        ec('Relève l’adjectif qui montre que son pinceau ne sert plus :', 'sec'),
       ],
       'Compare ses paroles pratiques avec sa longue immobilité face au lac.',
     ),
@@ -814,7 +814,15 @@ export const INTERPRETATION: Banque3e = {
       ],
       [
         ec('Relève le mot gravé :', 'merci'),
-        ec('Écris le nombre d’années passées par Fatou dans l’usine :', 'vingt-deux', '22', 'vingt deux'),
+        ec(
+          'Écris le nombre d’années passées par Fatou dans l’usine :',
+          'vingt-deux',
+          '22',
+          'vingt deux',
+          'vingt-deux ans',
+          '22 ans',
+          'vingt deux ans',
+        ),
       ],
       'Mesure l’écart entre vingt-deux ans de travail et un stylo.',
     ),
@@ -830,7 +838,7 @@ const ANAPHORE = 'une anaphore';
 
 const POURQUOI_NON = {
   [COMPARAISON]: 'Une comparaison rapproche deux choses avec un mot comme « comme » ou « tel ».',
-  [METAPHORE]: 'Une métaphore remplace un mot par une image, sans mot de comparaison.',
+  [METAPHORE]: 'Une métaphore est une image sans mot-outil. Des gestes humains ? Dis plutôt « personnification ».',
   [PERSONNIFICATION]: 'Une personnification prête à une chose ou à un animal les gestes d’une personne.',
   [ANAPHORE]: 'Une anaphore répète les mêmes mots au début de vers ou de propositions.',
 } as const;
@@ -874,7 +882,7 @@ export const PROCEDES: Banque3e = {
       'Repère le mot « comme », qui rapproche le lac et un miroir.',
     ),
     nommer(
-      'La nuit',
+      'L’horloge',
       ['La vieille horloge se plaignait de son grand âge.'],
       PERSONNIFICATION,
       [COMPARAISON, ANAPHORE],
@@ -970,7 +978,7 @@ export const PROCEDES: Banque3e = {
       'Le coureur',
       ['Il filait, semblable à une flèche.'],
       COMPARAISON,
-      'Repère le mot « semblable » qui rapproche deux images.',
+      'Repère le mot « semblable », qui rapproche le coureur et une flèche.',
     ),
     ecrireProcede(
       'Liberté',
@@ -1157,7 +1165,7 @@ const CHOIX_LANGUE = 'Que montre ce choix de langue ?';
 const pejoratif = (titre: string, ligne: string, mot: string, pieges: readonly Faux[]) =>
   sa(
     [titre, ligne],
-    'Relève le nom qui juge la chose de façon défavorable.',
+    'Relève le nom qui critique ce qu’il désigne.',
     [mot],
     'Cherche le nom qui critique la chose au lieu de la nommer simplement.',
     ...pieges,
@@ -1367,10 +1375,10 @@ export const LANGUE: Banque3e = {
   ],
   n5: [
     sujet(
-      'La banlieue',
+      'Le parking',
       [
-        'Béton, grillages, parkings : la cité s’étirait sans un arbre.',
-        'Au pied d’une tour stationnait une guimbarde sans roues.',
+        'Béton, grillages, enseignes : le parking s’étirait sans un arbre.',
+        'Près d’un entrepôt stationnait une guimbarde sans roues.',
         'Un promoteur promettrait pourtant un parc pour l’an prochain.',
       ],
       [

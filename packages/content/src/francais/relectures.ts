@@ -482,4 +482,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f3-adjectif-fonctions', version: 1, lot: 'fr-3e-06', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'f3-participe-cod-relatif', version: 1, lot: 'fr-3e-06', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'f3-sujet-collectif-distributif', version: 1, lot: 'fr-3e-06', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-questions-comprehension', version: 1, lot: 'fr-3e-09', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-interpretation', version: 1, lot: 'fr-3e-09', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-procedes-ecriture', version: 1, lot: 'fr-3e-09', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-langue-sens', version: 1, lot: 'fr-3e-09', date: '2026-12-07', verdict: 'ok' },
 ];
