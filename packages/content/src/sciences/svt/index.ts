@@ -5,6 +5,7 @@ import { alleles } from './alleles.ts';
 import { biodiversite } from './biodiversite.ts';
 import { biodiversiteDynamique } from './biodiversite-dynamique.ts';
 import { caracteresPartages } from './caracteres.ts';
+import { changementClimatique } from './changement-climatique.ts';
 import { caryotype } from './caryotype.ts';
 import { cellulesChromosomes } from './cellules-chromosomes.ts';
 import { circulationSang } from './circulation.ts';
@@ -12,6 +13,7 @@ import { digestionAliments } from './digestion.ts';
 import { ecosystemes } from './ecosystemes.ts';
 import { histoireTerre } from './histoire-terre.ts';
 import { effortPhysique } from './effort.ts';
+import { energies } from './energies.ts';
 import { espece } from './espece.ts';
 import { groupesEmboites } from './groupes.ts';
 import { histoireVivant } from './histoire-vivant.ts';
@@ -31,12 +33,14 @@ import { reflexe } from './reflexe.ts';
 import { reproductionHumaine } from './reproduction-humaine.ts';
 import { reproductionModes } from './reproduction-modes.ts';
 import { ressources } from './ressources.ts';
+import { ressourcesPlanete } from './ressources-planete.ts';
 import { respiration } from './respiration.ts';
 import { respirationHumaine } from './respiration-humaine.ts';
 import { risques } from './risques.ts';
 import { roches } from './roches.ts';
 import { seismes } from './seismes.ts';
 import { selectionNaturelle } from './selection-naturelle.ts';
+import { solutionsClimat } from './solutions-climat.ts';
 import { sommeilEcrans } from './sommeil-ecrans.ts';
 import { structureGlobe } from './structure-globe.ts';
 import { substancesSante } from './substances-sante.ts';
@@ -125,6 +129,14 @@ export const SVT_CHAPTERS: readonly Chapter[] = [
     domain: 'svt',
     title: 'Évolution',
     skills: [biodiversiteDynamique, selectionNaturelle, parentesEvolution, histoireVivant],
+  },
+  {
+    id: 'v3-climat',
+    subject: 'sciences',
+    grade: '3e',
+    domain: 'svt',
+    title: 'Climat et action humaine',
+    skills: [changementClimatique, energies, ressourcesPlanete, solutionsClimat],
   },
   {
     id: 'v3-immunite',

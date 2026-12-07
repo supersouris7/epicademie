@@ -7,7 +7,7 @@ import { skipEmperor } from './heroSelect.ts';
 /**
  * Captures et vidéos de la refonte du Mode Combat (ticket 240) : `CAPTURES_240=<dossier>` les écrit ; sans cette
  * variable (CI), les tests sont ignorés. Un compte est préparé une fois (choix du héros à trois), puis chaque héros
- * joue l'ouverture (dialogue en bulles, HUD, « En garde ! ») et un échange (tir réussi, puis erreur et riposte), filmés.
+ * joue l'ouverture (dialogue en bulles, invocation du premier mob, HUD) et un échange (tir réussi, puis erreur et riposte), filmés.
  */
 const dir = process.env.CAPTURES_240;
 const STATE = `${dir ?? '/tmp'}/etat-240.json`;
@@ -116,10 +116,9 @@ for (const hero of HEROES) {
       let view = await openBattle(page);
       await shot(page, `${prefix}-1-entree-en-scene`, 500);
       await readBubbles(page, prefix);
-      // Fin du dialogue : le HUD glisse en place, « En garde ! » claque au centre.
-      await shot(page, `${prefix}-5-hud-glisse`, 250);
-      await expect(page.getByText('En garde !')).toBeVisible();
-      await shot(page, `${prefix}-6-en-garde`, 150);
+      // Fin du dialogue : le boss invoque le premier mob, puis le HUD glisse en place.
+      await expect(page.getByTestId('summoned-mob')).toBeVisible();
+      await shot(page, `${prefix}-5-invocation`, 600);
       await expect(page.getByRole('progressbar', { name: 'Mobs restants' })).toBeVisible();
       await page.waitForTimeout(1500);
       await shot(page, `${prefix}-7-question`);

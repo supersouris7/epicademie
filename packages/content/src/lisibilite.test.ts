@@ -178,6 +178,11 @@ const REPRISES = [
   'a6-pluriels-irreguliers',
   'a6-adjectif-place',
   'a6-genitif',
+  'a6-pronoms-sujets',
+  'a6-pronoms-complements',
+  'a6-determinants-possessifs',
+  'a6-pronoms-possessifs',
+  'a6-mots-interrogatifs',
   'm5-euclide',
   'm6-fraction-quotient',
   'm6-boss-fractions-gateau',
@@ -372,6 +377,10 @@ const REPRISES = [
   'f6-marques-temps',
   'f6-passe-compose-plus-que-parfait',
   'f6-variations-radical',
+  'f6-chaine-accord-gn',
+  'f6-accord-sujet-verbe',
+  'f6-participe-etre',
+  'f6-participe-avoir-cod',
 ];
 
 describe('détecteur : catalogue', () => {
