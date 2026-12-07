@@ -80,6 +80,10 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'e5-saluer',
+  'e5-se-presenter',
+  'e5-nombres',
+  'e5-alphabet-accent',
   'm6-rang',
   'm6-grands-nombres',
   'm6-ecritures-decimales',
@@ -447,6 +451,10 @@ const REPRISES = [
   'g5-inegal-developpement',
   'g5-idh',
   'g5-repartition-richesses',
+  'g5-changement-climatique',
+  'g5-risques',
+  'g5-adaptation',
+  'g5-prevention',
   'em5-egalite-femmes-hommes',
   'em5-discriminations',
   'em5-solidarite',

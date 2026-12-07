@@ -133,4 +133,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'g5-inegal-developpement', version: 2, lot: 'rp-ge-5e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'g5-idh', version: 2, lot: 'rp-ge-5e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'g5-repartition-richesses', version: 2, lot: 'rp-ge-5e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'g5-changement-climatique', version: 2, lot: 'rp-ge-5e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'g5-risques', version: 2, lot: 'rp-ge-5e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'g5-adaptation', version: 2, lot: 'rp-ge-5e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'g5-prevention', version: 2, lot: 'rp-ge-5e-03', date: '2026-12-07', verdict: 'ok' },
 ];
