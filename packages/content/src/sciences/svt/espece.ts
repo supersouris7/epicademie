@@ -1,10 +1,10 @@
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Skill } from '../../types.ts';
-import { compter } from './classification-kit.ts';
+import { compter, qcmGuide } from './classification-kit.ts';
 import { ARBRE, CLASSER } from './donnees-classification.ts';
 import { PROGRAMME } from './donnees.ts';
-import { qcm } from './kit.ts';
-import { associer, choisir, completer, ecrire, generer, surDocument, type Modele } from './nutrition-kit.ts';
+import { generer, surDocument, type Modele } from './nutrition-kit.ts';
+import { associer, choisir, completer, ecrire } from './nutrition5-kit.ts';
 
 // ——— L'espèce : ressemblance, reproduction, descendance fertile, nom scientifique ———
 
@@ -17,7 +17,7 @@ const NIVEAU1: readonly Modele[] = [
       ['Avoir exactement la même taille', 'Les individus d’une espèce diffèrent entre eux.'],
     ],
     'Pense à la génération suivante.',
-    'Les membres d’une espèce produisent ensemble une descendance fertile.',
+    ['Pense à deux chiens et à leurs chiots.', 'Vérifie que les petits pourront avoir des petits plus tard.'],
   ),
   choisir(
     'Qu’est-ce qu’une descendance fertile ?',
@@ -27,7 +27,7 @@ const NIVEAU1: readonly Modele[] = [
       ['Des petits qui mangent beaucoup', 'La nourriture n’a rien à voir avec ce mot.'],
     ],
     'Pense à la génération d’après.',
-    'Fertile signifie capable de se reproduire à son tour.',
+    ['Pense à un chiot devenu adulte.', 'Demande-toi ce que « fertile » lui permet de faire.'],
   ),
   choisir(
     'Dans la classification, quelle place occupe l’espèce ?',
@@ -37,7 +37,10 @@ const NIVEAU1: readonly Modele[] = [
       ['Une boîte qui contient les vertébrés', 'Les vertébrés réunissent de nombreuses espèces.'],
     ],
     'On y range des individus très proches.',
-    'L’espèce est la plus petite unité de la classification.',
+    [
+      'Imagine des boîtes les unes dans les autres.',
+      'Cherche la place de la boîte des individus qui se reproduisent ensemble.',
+    ],
   ),
   choisir(
     'Deux chats de couleurs différentes ont des petits fertiles. Que peut-on dire ?',
@@ -47,7 +50,7 @@ const NIVEAU1: readonly Modele[] = [
       ['La couleur suffit à créer deux espèces', 'La couleur seule ne définit pas une espèce.'],
     ],
     'Regarde leurs petits.',
-    'La variation existe au sein d’une espèce.',
+    ['Observe les petits : ils sont fertiles.', 'Retiens que la couleur peut changer dans une même espèce.'],
   ),
 ];
 
@@ -58,19 +61,19 @@ const NIVEAU2: readonly Modele[] = [
     [
       ['L’âne et le cheval sont de la même espèce', 'Leur descendant ne peut pas se reproduire.'],
       ['Le mulet est une espèce à part entière qui se reproduit', 'Le mulet ne peut pas se reproduire.'],
-      ['Le mulet n’est pas un être vivant', 'C’est un animal bien vivant.'],
+      ['On ne peut rien dire sans comparer leurs couleurs', 'La couleur ne définit pas une espèce.'],
     ],
     'La descendance est-elle fertile ?',
-    'Le mulet est un hybride stérile : ses deux parents ne forment pas une seule espèce.',
+    [
+      'Regarde le petit : le mulet ne peut pas se reproduire.',
+      'Compare avec la règle : une espèce donne des petits fertiles.',
+    ],
   ),
   choisir(
     'Pourquoi la ressemblance ne suffit-elle pas pour dire que deux animaux sont de la même espèce ?',
     'Il faut aussi qu’ils aient ensemble une descendance fertile',
     [
-      [
-        'Parce que deux animaux qui se ressemblent vivent toujours loin l’un de l’autre',
-        'Le lieu de vie n’est pas la raison.',
-      ],
+      ['Parce que seuls les animaux d’un même pays forment une espèce', 'Le lieu de vie n’est pas la raison.'],
       [
         'Parce que les animaux d’une espèce sont toujours très différents',
         'Ils peuvent se ressembler, mais ce n’est pas suffisant seul.',
@@ -78,7 +81,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Parce que la ressemblance n’existe pas', 'La ressemblance existe bien, elle ne suffit pas.'],
     ],
     'Pense à la reproduction.',
-    'Il faut plus qu’une ressemblance : la descendance doit être fertile.',
+    ['Pense à l’âne et au cheval : ils se ressemblent.', 'Cherche ce qu’on doit vérifier chez leurs petits.'],
   ),
   choisir(
     'Dans le nom scientifique « Homo sapiens », que représente « Homo » ?',
@@ -89,7 +92,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Un prénom', 'Ce n’est pas le prénom d’un individu.'],
     ],
     'Il s’écrit avec une majuscule.',
-    'Dans un nom en deux mots, le premier est le genre, le second l’espèce.',
+    ['Lis les deux mots dans l’ordre.', 'Retiens que le premier, avec majuscule, désigne le groupe le plus large.'],
   ),
   associer(
     'Associe chaque élément à sa description',
@@ -99,7 +102,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Hybride stérile', 'petit d’un croisement qui n’a pas de descendants'],
     ],
     'Commence par le mot le plus familier.',
-    'La fertilité des petits aide à reconnaître une espèce.',
+    ['Place d’abord la définition de l’espèce.', 'Distingue ensuite les petits qui auront des petits et les autres.'],
   ),
 ];
 
@@ -109,7 +112,10 @@ const NIVEAU3: readonly Modele[] = [
     ['Une espèce réunit des individus qui se ressemblent, se reproduisent entre eux et ont une descendance ', '.'],
     [['fertile', 'féconde', 'feconde']],
     'Les petits doivent pouvoir faire des petits.',
-    'La descendance fertile est un critère de l’espèce.',
+    [
+      'Relis les critères : ressemblance, reproduction, puis les petits.',
+      'Cherche l’adjectif : les petits peuvent avoir des petits.',
+    ],
   ),
   ecrire(
     'Écris le mot : plus petite unité de la classification, qui réunit des individus féconds entre eux.',
@@ -118,8 +124,8 @@ const NIVEAU3: readonly Modele[] = [
       ['genre', 'Le genre peut regrouper plusieurs espèces.'],
       ['famille', 'La famille est une boîte plus grande.'],
     ],
-    'On dit « l’… humaine ».',
-    'L’espèce est la plus petite unité de la classification.',
+    'Homo sapiens en est une.',
+    ['Pense à la plus petite boîte de la classification.', 'Rappelle-toi son nom : Homo sapiens en est une.'],
   ),
   ecrire(
     'Dans « Erinaceus europaeus » (un hérisson), écris le mot qui désigne le genre.',
@@ -129,14 +135,45 @@ const NIVEAU3: readonly Modele[] = [
       ['hérisson', 'C’est le nom courant, pas le nom de genre.'],
     ],
     'Un nom scientifique va du plus large au plus précis.',
-    'Le premier mot d’un nom scientifique est le genre.',
+    ['Sépare les deux mots du nom.', 'Prends le premier : il porte la majuscule.'],
   ),
   completer(
     'Complète : l’écriture d’un nom scientifique.',
     ['Le premier mot est le ', ' et prend une majuscule ; le second désigne l’', ' et reste en minuscules.'],
     [['genre'], ['espèce', 'espece']],
     'Le nom va du plus large au plus précis.',
-    'Genre puis espèce : par exemple Homo sapiens.',
+    ['Lis un exemple : Homo sapiens.', 'Nomme le groupe de « Homo », puis celui de « sapiens ».'],
+  ),
+  ecrire(
+    'Notre espèce a un nom scientifique en deux mots. Écris le second, qui suit le genre.',
+    ['sapiens', 'Sapiens'],
+    [
+      ['Homo', 'C’est le premier mot : il désigne le genre.'],
+      ['humain', 'C’est le nom courant, pas un mot du nom scientifique.'],
+    ],
+    'Il s’écrit en minuscules.',
+    ['Sépare les deux mots du nom scientifique.', 'Prends le second : il reste en minuscules.'],
+  ),
+  ecrire(
+    'Écris le mot qui désigne les petits d’un être vivant, puis les petits de ses petits.',
+    [
+      'descendance',
+      'la descendance',
+      'une descendance',
+      'sa descendance',
+      'descendants',
+      'les descendants',
+      'ses descendants',
+      'lignée',
+      'la lignée',
+      'sa lignée',
+    ],
+    [
+      ['espèce', 'Une espèce réunit tous les individus qui se reproduisent ensemble.'],
+      ['ancêtres', 'Les ancêtres sont avant, pas après.'],
+    ],
+    'Le mot vient du verbe « descendre ».',
+    ['Pense aux générations qui viennent après.', 'Trouve le nom à partir du verbe « descendre ».'],
   ),
 ];
 
@@ -151,7 +188,7 @@ const NIVEAU4: readonly Modele[] = [
       ['Second mot d’un nom scientifique', 'l’espèce dans le genre'],
     ],
     'Demande-toi toujours si les petits peuvent se reproduire.',
-    'La reproduction compte plus que l’apparence.',
+    ['Demande-toi d’abord si les petits peuvent se reproduire.', 'Puis repère la place de chaque mot dans le nom.'],
   ),
   choisir(
     'Deux populations d’une même espèce restent séparées pendant très longtemps. Que peut-il se produire ?',
@@ -163,7 +200,7 @@ const NIVEAU4: readonly Modele[] = [
       ['Elles forment aussitôt la même famille', 'La séparation les rend au contraire de plus en plus différentes.'],
     ],
     '« Dès qu’on cesse d’échanger… »',
-    'Séparées longtemps, elles divergent et peuvent ne plus pouvoir se reproduire entre elles.',
+    ['Imagine deux groupes séparés par une montagne.', 'Pense que chacun change de son côté, sans échanges.'],
   ),
   ecrire(
     'Un mulet ne peut pas avoir de petits. Écris l’adjectif qui le qualifie.',
@@ -173,17 +210,20 @@ const NIVEAU4: readonly Modele[] = [
       ['hybride', 'Il est bien un hybride, mais on cherche l’adjectif qui dit qu’il ne se reproduit pas.'],
     ],
     'C’est le contraire de « fertile ».',
-    'La plupart des hybrides entre espèces sont stériles.',
+    ['Pense au contraire de « fertile ».', 'Retiens que la plupart des hybrides entre espèces sont dans ce cas.'],
   ),
   ecrire(
-    'Un animal issu du croisement de deux espèces différentes, comme le mulet, est appelé un…',
+    'Écris le mot qui désigne un animal né de deux espèces différentes, comme le mulet.',
     ['hybride', 'un hybride'],
     [
       ['mutant', 'Le mot « mutant » ne dit pas que les parents sont de deux espèces différentes.'],
       ['ancêtre', 'Un ancêtre est un être du passé dont on descend.'],
     ],
     'Le mot désigne le résultat d’un croisement entre deux lignées différentes.',
-    'Le mulet est un hybride de l’âne et de la jument.',
+    [
+      'Remarque que le mulet a deux parents d’espèces différentes.',
+      'Cherche le nom d’un petit né d’un tel croisement.',
+    ],
   ),
 ];
 
@@ -230,7 +270,7 @@ const memeEspece: Modele = (rng) => {
   const c = croisements(rng, UN_DE_CHAQUE);
   return doc(
     c,
-    qcm(
+    qcmGuide(
       rng,
       {
         prompt: `Quelle population appartient à la même espèce que la population ${c.temoin} ?`,
@@ -240,7 +280,7 @@ const memeEspece: Modele = (rng) => {
           [`La population ${c.aucun}`, 'Aucun petit n’est obtenu avec cette population.'],
         ],
         indice: 'Cherche des petits qui pourront à leur tour en avoir.',
-        explication: ['Une même espèce donne une descendance fertile.'],
+        explication: ['Lis le résultat de chaque croisement.', 'Garde celui dont les petits peuvent avoir des petits.'],
       },
       60,
     ),
@@ -251,7 +291,7 @@ const steriles: Modele = (rng) => {
   const c = croisements(rng, UN_DE_CHAQUE);
   return doc(
     c,
-    qcm(
+    qcmGuide(
       rng,
       {
         prompt: `Pourquoi les populations ${c.temoin} et ${c.sterile} ne sont-elles pas de la même espèce ?`,
@@ -262,7 +302,10 @@ const steriles: Modele = (rng) => {
           ['Leurs noms de couleur sont différents', 'Le nom d’une population ne définit pas une espèce.'],
         ],
         indice: 'Relis ce que deviennent les petits.',
-        explication: ['La descendance doit être fertile pour que les parents soient d’une même espèce.'],
+        explication: [
+          `Lis la ligne de la population ${c.sterile}.`,
+          'Compare avec la règle : une même espèce donne des petits fertiles.',
+        ],
       },
       60,
     ),
@@ -282,7 +325,7 @@ const nombreMemeEspece: Modele = (rng) => {
         [fertiles + 2, 'Toutes les populations ne donnent pas une descendance fertile.'],
       ],
       'Une descendance fertile est indispensable.',
-      ['On ne garde que les croisements dont les petits sont fertiles.'],
+      ['Lis le résultat de chaque croisement.', 'Garde seulement les croisements dont les petits sont fertiles.'],
     ),
   );
 };
@@ -291,10 +334,10 @@ const nomEspece: Modele = (rng) => {
   const c = croisements(rng, UN_DE_CHAQUE);
   return doc(
     c,
-    qcm(
+    qcmGuide(
       rng,
       {
-        prompt: `La population ${c.temoin} porte un nom scientifique en deux mots. La population ${c.fertile} étant de la même espèce, quel nom lui donne-t-on ?`,
+        prompt: `La population ${c.temoin} a un nom scientifique en deux mots. Quel nom reçoit la population ${c.fertile} ?`,
         bonne: 'Le même nom en deux mots',
         fausses: [
           [
@@ -305,7 +348,10 @@ const nomEspece: Modele = (rng) => {
           ['Aucun nom, car sa couleur diffère', 'La couleur ne change pas le nom d’espèce.'],
         ],
         indice: 'Une espèce a un seul nom scientifique.',
-        explication: ['Les deux populations forment une même espèce : le genre et l’espèce sont les mêmes.'],
+        explication: [
+          'Remarque que les deux populations forment une seule espèce.',
+          'Pense qu’une espèce garde un seul nom : genre, puis espèce.',
+        ],
       },
       60,
     ),
@@ -318,14 +364,24 @@ export const espece: Skill = {
   id: 'v5-espece',
   title: 'La notion d’espèce',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'L’**espèce** est la plus petite unité de la classification : ses individus peuvent se reproduire entre eux et leurs petits sont **fertiles**. Se ressembler ne suffit pas ; des individus d’une espèce peuvent aussi différer.',
-      'Exemple : le mulet, **hybride** d’un âne et d’une jument, est stérile : l’âne et le cheval sont deux espèces. Chaque espèce a un nom en deux mots, comme Homo sapiens (genre, puis espèce).',
+      'Une **espèce** réunit des individus qui se reproduisent entre eux et ont des petits **fertiles**.',
+      'Se ressembler ne suffit pas : un petit **hybride** stérile montre deux espèces différentes.',
+      'Son nom a deux mots, comme Homo sapiens : le genre, puis l’espèce.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « la classification du vivant » ; Muséum national d’Histoire naturelle ; Dictionnaire de l’Académie française, article « espèce ».`,
     sources: [PROGRAMME, CLASSER, 'mnhn-espece', ARBRE, 'academie-espece', 'academie-mulet', 'academie-hybride'],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'L’espèce sert à parler du vivant sans donner un prénom à chaque mouche !',
+      source: 'mnhn-espece',
+      citation:
+        'il ne peut pas donner un prénom à chaque fleur, chaque mouche qu’il rencontre. Il lui faut bien inventer des catégories',
+    },
+  ],
   generate: generer([NIVEAU1, NIVEAU2, NIVEAU3, NIVEAU4, NIVEAU5]),
 };

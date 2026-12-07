@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { generate } from '../../catalog.ts';
 import { glossaryIssues, sourceIssues } from '../../couverture.ts';
+import { analyzeSkill } from '../../lisibilite.ts';
+import { sensIssues } from '../../sens.ts';
 import { getSource } from '../../sources.ts';
 import { FAITS_CLASSIFICATION } from './donnees-classification.ts';
 import { SVT_CHAPTERS } from './index.ts';
@@ -45,5 +47,18 @@ describe('sciences 5e, SVT : classer le vivant', () => {
         expect(q.figure?.kind, skill.id).toBe('document');
         expect(q.traps.length, `${skill.id} ${seed} ${q.prompt}`).toBeGreaterThanOrEqual(2);
       }
+  });
+
+  it('explications guidées lisibles, et un sens sourcé de chacun des quatre types', () => {
+    for (const skill of chapitre.skills) {
+      expect(analyzeSkill(skill, chapitre).counts, skill.id).toEqual({});
+      expect(sensIssues(skill), skill.id).toEqual([]);
+    }
+    expect(chapitre.skills.flatMap((s) => s.sens?.map((x) => x.type) ?? []).sort()).toEqual([
+      'histoire',
+      'metier',
+      'savais-tu',
+      'usage',
+    ]);
   });
 });

@@ -1,9 +1,9 @@
 import type { Skill } from '../../types.ts';
-import { qcm } from './kit.ts';
-import { avecFiches, CARACTERES, communs, compter, fiches, Maj } from './classification-kit.ts';
+import { avecFiches, CARACTERES, communs, compter, fiches, Maj, qcmGuide } from './classification-kit.ts';
 import { ARBRE, CLASSER } from './donnees-classification.ts';
 import { PROGRAMME } from './donnees.ts';
-import { associer, choisir, completer, ecrire, generer, type Modele } from './nutrition-kit.ts';
+import { generer, type Modele } from './nutrition-kit.ts';
+import { associer, choisir, completer, ecrire } from './nutrition5-kit.ts';
 
 // ——— Caractères partagés : ce que les êtres vivants possèdent en commun ———
 
@@ -19,7 +19,10 @@ const NIVEAU1: readonly Modele[] = [
       ],
     ],
     'Pense à ce que chaque être vivant « possède ».',
-    'On réunit les êtres vivants en fonction des caractères qu’ils ont en commun.',
+    [
+      'Pense au rôle d’un groupe : réunir ce qui se ressemble vraiment.',
+      'Cherche ce que chaque être vivant possède, comme des plumes.',
+    ],
   ),
   choisir(
     'Quel caractère partagent tous les mammifères ?',
@@ -29,7 +32,7 @@ const NIVEAU1: readonly Modele[] = [
       ['Six pattes', 'Six pattes, c’est le caractère des insectes.'],
     ],
     'Pense à la façon dont les petits sont nourris.',
-    'Les mammifères sont les animaux à mamelles.',
+    ['Pense à un chaton qui tète sa mère.', 'Cherche l’organe qui donne le lait au petit.'],
   ),
   choisir(
     'Quel caractère partagent tous les vertébrés ?',
@@ -39,7 +42,7 @@ const NIVEAU1: readonly Modele[] = [
       ['Un squelette externe', 'Le squelette externe est un caractère des arthropodes.'],
     ],
     'Le nom du groupe t’aide.',
-    'Les vertébrés sont les animaux avec des vertèbres.',
+    ['Lis bien le nom du groupe : vertébrés.', 'Cherche les os du dos qui ont un nom voisin.'],
   ),
   choisir(
     'Parmi ces animaux actuels, lesquels possèdent des plumes ?',
@@ -49,7 +52,10 @@ const NIVEAU1: readonly Modele[] = [
       ['Les insectes', 'Les insectes ont six pattes et un squelette externe, pas de plumes.'],
     ],
     'Pense aux animaux qui ont un bec.',
-    'Les oiseaux ont hérité la plume d’ancêtres communs : aujourd’hui, ils sont les seuls à la porter.',
+    [
+      'Pense à un pigeon : observe ce qui couvre son corps.',
+      'Retiens que la plume vient d’ancêtres communs à tous les oiseaux.',
+    ],
   ),
   choisir(
     'Combien de pattes un insecte possède-t-il ?',
@@ -59,7 +65,7 @@ const NIVEAU1: readonly Modele[] = [
       ['Quatre', 'Quatre membres caractérisent d’autres animaux, pas les insectes.'],
     ],
     'Pense à une fourmi et compte ses pattes de chaque côté.',
-    'Un insecte possède trois paires de pattes.',
+    ['Imagine une fourmi vue de dessus.', 'Compte trois pattes à gauche, puis trois à droite.'],
   ),
 ];
 
@@ -73,7 +79,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Ils chassent pour manger', 'Une façon de se nourrir ne définit pas le groupe des mammifères.'],
     ],
     'Cherche ce que leurs petits reçoivent.',
-    'La baleine est un cétacé : comme tous les mammifères, elle allaite ses petits.',
+    ['Écarte le lieu de vie : le loup reste à terre.', 'Cherche ce que les deux femelles donnent à leurs petits.'],
   ),
   choisir(
     'Pourquoi une araignée n’est-elle pas un insecte ?',
@@ -84,7 +90,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Elle ne vole pas', 'Certains insectes ne volent pas : ce n’est pas le bon critère.'],
     ],
     'Compte les pattes.',
-    'Les arachnides ont huit pattes locomotrices, les insectes trois paires.',
+    ['Compte les pattes d’une araignée.', 'Compare avec les six pattes d’un insecte.'],
   ),
   choisir(
     'Un insecte et une araignée sont tous deux des arthropodes. Quel caractère partagent-ils ?',
@@ -95,7 +101,10 @@ const NIVEAU2: readonly Modele[] = [
       ['Des mamelles', 'Les mamelles concernent les mammifères.'],
     ],
     'Leur partie dure est à l’extérieur du corps.',
-    'Les arthropodes partagent un squelette externe articulé.',
+    [
+      'Pense à la partie dure d’un scarabée ou d’une araignée.',
+      'Remarque qu’elle est à l’extérieur et qu’elle se plie.',
+    ],
   ),
   choisir(
     'Dans quel cas décrit-on un caractère qui peut servir à classer ?',
@@ -106,7 +115,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Cet animal vit dans une forêt', 'C’est son milieu de vie, pas un caractère qu’il possède.'],
     ],
     'Seul ce qu’un être vivant possède compte.',
-    'Dans une classification, seules les présences de caractères ont du sens.',
+    ['Écarte les avis et les lieux de vie.', 'Garde ce que l’animal possède, pas ce qui lui manque.'],
   ),
   associer(
     'Associe chaque groupe à un caractère que ses membres partagent',
@@ -116,7 +125,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Les insectes', 'six pattes'],
     ],
     'Commence par le groupe dont le caractère t’est le plus familier.',
-    'Chaque groupe est défini par un caractère que ses membres possèdent.',
+    ['Pense à un animal connu de chaque groupe : chat, pigeon, fourmi.', 'Observe ce que possède cet animal.'],
   ),
 ];
 
@@ -124,9 +133,12 @@ const NIVEAU3: readonly Modele[] = [
   completer(
     'Complète avec les bons mots de cette liste : mamelles, plumes, vertèbres.',
     ['Les vertébrés sont les animaux avec des ', '. Les mammifères sont les animaux à ', '.'],
-    [['vertèbres', 'vertebres'], ['mamelles']],
+    [
+      ['vertèbres', 'vertebres'],
+      ['mamelles', 'mamelle'],
+    ],
     'Les deux mots ressemblent au nom des groupes.',
-    'Les vertébrés ont des vertèbres, les mammifères des mamelles.',
+    ['Lis le nom de chaque groupe.', 'Trouve dans la liste le mot qui lui ressemble.'],
   ),
   ecrire(
     'Écris le nom du groupe des animaux à mamelles (au pluriel).',
@@ -136,7 +148,7 @@ const NIVEAU3: readonly Modele[] = [
       ['primates', 'Les primates sont un groupe de mammifères défini par le pouce opposable.'],
     ],
     'Pense au groupe qui réunit le loup et la baleine.',
-    'Les mammifères sont les animaux à mamelles.',
+    ['Pense au lait que boit un petit veau.', 'Cherche le nom du groupe formé à partir de « mamelle ».'],
   ),
   ecrire(
     'Humains et chimpanzés partagent un pouce qui peut venir toucher les autres doigts. Écris l’adjectif : un pouce…',
@@ -146,14 +158,37 @@ const NIVEAU3: readonly Modele[] = [
       ['palmé', 'Palmé décrit des doigts reliés par une peau.'],
     ],
     'Ce pouce se place « en face » des autres doigts.',
-    'Le pouce opposable est un caractère commun aux primates.',
+    ['Touche ton index avec ton pouce.', 'Pense au mot « opposé » : le pouce vient en face.'],
   ),
   completer(
     'Complète : trier n’est pas classer.',
     ['Pour classer, on regroupe les êtres vivants selon les caractères qu’ils ', ' en ', '.'],
     [['possèdent', 'possedent', 'ont', 'partagent'], ['commun']],
     'On cherche ce qui réunit, pas ce qui sépare.',
-    'Classer, c’est regrouper selon des caractères possédés en commun.',
+    [
+      'Distingue trier, qui sépare, et classer, qui regroupe.',
+      'Cherche ce que les êtres vivants d’un groupe possèdent ensemble.',
+    ],
+  ),
+  ecrire(
+    'Écris le nom du groupe des animaux qui ont des vertèbres (au pluriel).',
+    ['vertébrés', 'les vertébrés', 'vertébré', 'vertebres', 'les vertebres'],
+    [
+      ['mammifères', 'Les mammifères ne sont qu’une partie des animaux à vertèbres.'],
+      ['arthropodes', 'Les arthropodes ont un squelette externe, pas de vertèbres.'],
+    ],
+    'Le nom du groupe ressemble à celui d’un os.',
+    ['Pense aux os qui forment la colonne du dos.', 'Trouve le nom du groupe à partir du nom de ces os.'],
+  ),
+  ecrire(
+    'Écris le nom du groupe des animaux à squelette externe qui ont six pattes (au pluriel).',
+    ['insectes', 'les insectes', 'insecte'],
+    [
+      ['arachnides', 'Les arachnides ont huit pattes, pas six.'],
+      ['arthropodes', 'Ce groupe est plus large : il contient aussi les araignées.'],
+    ],
+    'La fourmi en fait partie.',
+    ['Compte les pattes : trois de chaque côté.', 'Cherche le groupe de la fourmi et de l’abeille.'],
   ),
 ];
 
@@ -168,7 +203,7 @@ const NIVEAU4: readonly Modele[] = [
       ['Arachnides', 'huit pattes'],
     ],
     'Fais d’abord les associations dont tu es sûr.',
-    'Chaque groupe se reconnaît à un caractère que ses membres possèdent.',
+    ['Place d’abord les paires que tu connais.', 'Termine avec les groupes qui restent.'],
   ),
   choisir(
     'Pourquoi « les invertébrés » n’est-il pas un bon groupe de la classification ?',
@@ -180,10 +215,10 @@ const NIVEAU4: readonly Modele[] = [
       ['Ses animaux vivent tous au même endroit', 'Le milieu de vie ne joue aucun rôle ici.'],
     ],
     'Regarde le début du mot : « in- ».',
-    'L’absence de vertèbres ne dit rien de ce que ces animaux ont : pierres et nuages n’en ont pas non plus.',
+    ['Remarque le début du mot : « in- » veut dire « sans ».', 'Pense qu’une pierre non plus n’a pas de vertèbres.'],
   ),
   choisir(
-    'Une clé de détermination pose des questions pour trouver le nom d’une espèce. Quel est son rôle ?',
+    'Une clé de détermination pose des questions à la suite sur un être vivant. À quoi sert-elle ?',
     'Identifier un être vivant, sans construire la classification',
     [
       ['Construire la classification à elle seule', 'La clé aide à trouver un nom, elle ne construit pas les groupes.'],
@@ -192,7 +227,7 @@ const NIVEAU4: readonly Modele[] = [
       ['Compter les individus d’un milieu', 'Compter, c’est faire un inventaire.'],
     ],
     'Trier et classer sont deux gestes différents.',
-    'Une clé d’identification sert à trouver un nom ; elle ne construit pas la classification.',
+    ['Imagine un animal inconnu trouvé dans ton jardin.', 'Distingue trouver son nom et construire des groupes.'],
   ),
   ecrire(
     'Un animal possède huit pattes locomotrices et un squelette externe. Écris le nom de son groupe (au pluriel).',
@@ -202,11 +237,11 @@ const NIVEAU4: readonly Modele[] = [
       ['crustacés', 'Les crustacés sont un autre groupe d’arthropodes, comme le crabe.'],
       ['vertébrés', 'Un squelette externe n’est pas fait de vertèbres.'],
     ],
-    'L’araignée en fait partie.',
-    'Les arachnides sont des arthropodes à huit pattes.',
+    'Les insectes ont six pattes : cherche un autre groupe.',
+    ['Compte les pattes : huit, pas six.', 'Pense au groupe de l’araignée.'],
   ),
   ecrire(
-    'Un attribut possédé à l’identique par plusieurs espèces leur a probablement été transmis par un… (deux mots).',
+    'Écris en deux mots qui a probablement transmis un même attribut à plusieurs espèces.',
     [
       'ancêtre commun',
       'un ancêtre commun',
@@ -220,7 +255,10 @@ const NIVEAU4: readonly Modele[] = [
       ['hasard', 'La transmission passe par la descendance : cherche de qui ces espèces descendent.'],
     ],
     'Pense à la descendance.',
-    'Un caractère partagé a probablement été légué par un ancêtre commun.',
+    [
+      'Pense à un caractère transmis des parents aux petits.',
+      'Cherche dans le passé celui dont ces espèces descendent.',
+    ],
   ),
 ];
 
@@ -249,7 +287,10 @@ const compterCommuns: Modele = (rng) => {
         [n - 1, 'Il en manque un : compare toute la liste des deux fiches.'],
       ],
       'Cherche dans les deux fiches les caractères identiques.',
-      ['Un caractère partagé figure sur les deux fiches.', `Caractères communs : ${partages.join(' et ')}.`],
+      [
+        'Lis les deux fiches citées, caractère par caractère.',
+        `Garde ceux qui sont sur les deux : ${partages.join(' et ')}.`,
+      ],
     ),
   );
 };
@@ -269,7 +310,7 @@ const groupeParCaractere: Modele = (rng) => {
         [n - 1, 'Il en manque un : vérifie aussi les animaux qui ont d’autres caractères en plus.'],
       ],
       'Un animal peut avoir ce caractère et d’autres encore.',
-      ['On garde les fiches qui mentionnent ce caractère.', `Elles sont ${n}.`],
+      [`Cherche « ${caractere} » dans chaque fiche.`, 'Garde l’animal même s’il possède aussi d’autres caractères.'],
     ),
   );
 };
@@ -294,14 +335,17 @@ const partageSaufUn: Modele = (rng) => {
       ? `La fiche montre que ${sans.nom} n’a pas ce caractère.`
       : `${Maj(cas.sauf.nom)} possède aussi ce caractère : il ne le distingue pas des deux autres.`;
   };
-  const q = qcm(
+  const q = qcmGuide(
     rng,
     {
       prompt: `Quel caractère ${cas.x.nom} et ${cas.y.nom} partagent-ils, alors que ${cas.sauf.nom} ne l’a pas ?`,
       bonne: cas.bonne,
       fausses: tous.filter(([label]) => label !== cas.bonne).map(([label, c]) => [label, pourquoi(c)]),
       indice: 'Le caractère doit figurer sur les deux premières fiches citées, mais pas sur la troisième.',
-      explication: ['On cherche ce qui réunit deux animaux et les distingue du troisième.'],
+      explication: [
+        `Compare les fiches : cherche ce que ${cas.x.nom} et ${cas.y.nom} ont tous les deux.`,
+        `Écarte ensuite ce que possède aussi ${cas.sauf.nom}.`,
+      ],
     },
     60,
   );
@@ -314,11 +358,12 @@ export const caracteresPartages: Skill = {
   id: 'v5-caracteres-partages',
   title: 'Les caractères partagés',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Un **caractère** est ce qu’un être vivant possède : des vertèbres, des mamelles, des plumes. La classification réunit ceux qui ont des **caractères partagés** : le loup et la baleine ont des mamelles, ce sont des mammifères.',
-      'On classe selon ce que l’on possède, pas selon le milieu de vie, ni selon ce qui manque : voler, nager ou « ne pas avoir de vertèbres » ne suffit pas.',
+      'Un **caractère** est ce qu’un être vivant possède, comme des plumes ou des vertèbres.',
+      'Pour classer, réunis les êtres vivants qui ont des **caractères partagés**.',
+      'Le hérisson et la baleine ont des mamelles : ce sont des **mammifères**.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Caractères partagés et classification. » ; Muséum national d’Histoire naturelle.`,
     sources: [
@@ -332,5 +377,13 @@ export const caracteresPartages: Skill = {
       'cnrtl-primate',
     ],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Les cétacés, comme tous les mammifères, allaitent leurs petits.',
+      source: 'mnhn-cetace',
+      citation: 'Comme tous les mammifères, les Cétacés donnent naissance à des petits qui sont allaités',
+    },
+  ],
   generate: generer([NIVEAU1, NIVEAU2, NIVEAU3, NIVEAU4, NIVEAU5]),
 };
