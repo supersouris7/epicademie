@@ -56,7 +56,7 @@ const CHRONOLOGIE = [
 
 /** Noms courts des événements de CHRONOLOGIE, dans le même ordre (réponse lisible). */
 const REPERES_COURTS = [
-  'la Terre',
+  'la formation de la Terre',
   'l’ère primaire',
   'la grande extinction',
   'la fin des dinosaures',
@@ -203,7 +203,7 @@ function coupe(rng: Rng): QuestionDraft {
           'La hauteur d’aujourd’hui ne dit pas quand la couche s’est déposée.',
         ],
       ],
-      indice: 'Les divisions du temps géologique reposent sur des traces de vie.',
+      indice: 'Pense à ce qui permet de reconnaître une même époque dans deux roches.',
       explication: [
         'Cherche ce qui garde la trace d’une époque.',
         'Retiens que les divisions du temps reposent sur les fossiles.',
@@ -230,7 +230,7 @@ export const histoireTerre: Skill = {
   lesson: {
     memo: [
       'La Terre a environ 4,5 milliards d’années ; **un fossile** aide à découper son histoire.',
-      'Après le **Précambrien** viennent les **ères géologiques** : primaire, secondaire, puis Cénozoïque.',
+      'Après le **Précambrien**, les **ères géologiques** : Paléozoïque (primaire), Mésozoïque (secondaire), puis Cénozoïque.',
       'Des **crises biologiques**, il y a 252 et 66 millions d’années, marquent deux limites.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Ères géologiques. »`,

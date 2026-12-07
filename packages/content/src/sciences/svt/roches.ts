@@ -323,7 +323,7 @@ export const roches: Skill = {
     memo: [
       'Une **roche sédimentaire** vient de dépôts en **strates**, comme le grès ou la craie.',
       'Une **roche métamorphique** s’est transformée sans fondre, comme le gneiss ou le schiste.',
-      'Une **roche magmatique** vient d’un magma : **plutonique** si refroidie lentement, **volcanique** si refroidie vite.',
+      'Une **roche magmatique** vient d’un magma : **plutonique** (granite) si refroidie lentement, **volcanique** (basalte) si refroidie vite.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Expliquer quelques phénomènes géologiques à partir du contexte géodynamique global. »`,
     sources: [

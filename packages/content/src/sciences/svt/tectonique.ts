@@ -241,7 +241,7 @@ export const tectonique: Skill = {
   ],
   lesson: {
     memo: [
-      'La lithosphère est découpée en **plaques tectoniques** : elles glissent de quelques centimètres par an.',
+      'La lithosphère est découpée en **plaques tectoniques** : elles glissent sur l’asthénosphère, de quelques centimètres par an.',
       'Sur une **dorsale**, elles s’écartent ; en **subduction**, l’une plonge ; la **collision** élève des montagnes.',
       'Dans un **rift**, la lithosphère se casse ; séismes et volcans se concentrent souvent aux limites.',
     ],
