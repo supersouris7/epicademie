@@ -284,7 +284,7 @@ const citoyennete: Notion = {
     {
       ...IMPOTS,
       q: 'À quoi servent les impôts que le citoyen doit payer ?',
-      a: 'à financer les charges supportées par l’État',
+      a: 'à financer les dépenses de l’État, au service de tous',
       wrong: [
         { label: 'à acheter le droit de vote', why: 'Le droit de vote ne s’achète pas.' },
         {
@@ -496,6 +496,7 @@ const citoyennete: Notion = {
 
 const laicite: Notion = {
   id: 'em6-laicite',
+  version: 2,
   title: 'La laïcité à l’École',
   hint: 'Demande-toi ce que la loi permet à chaque personne et ce qu’elle demande à l’État.',
   programme: PROGRAMME,
@@ -513,6 +514,7 @@ const laicite: Notion = {
     'La **laïcité** garantit la **liberté de conscience** : croire, ne pas croire ou changer de religion.',
     'Selon la loi de 1905, l’État est neutre : c’est la **neutralité** envers les religions.',
     'À l’école, la loi de 2004 interdit aux élèves les signes religieux portés **ostensiblement**.',
+    'L’école met les élèves à l’abri du **prosélytisme** : insister pour faire changer quelqu’un de croyance.',
   ],
   faits: [
     {
@@ -763,7 +765,7 @@ const laicite: Notion = {
         { text: 'programme', why: 'Le programme dit ce qu’on apprend.' },
       ],
       ...guide(
-        'Pense à quelqu’un qui insiste pour te faire changer de croyance.',
+        'Rappelle-toi le mémo : le mot a 12 lettres, il commence par « prosé » et finit par « -tisme ».',
         'Retiens le mot : cette pression pour convaincre s’appelle le prosélytisme.',
       ),
       explain: 'Le prosélytisme cherche à convaincre d’adopter une religion : l’école laïque en protège les élèves.',
@@ -874,7 +876,7 @@ const institutions: Notion = {
   sens: [
     {
       type: 'usage',
-      text: 'Ton collège est construit, entretenu et équipé par le département.',
+      text: 'Un collège public est construit, entretenu et équipé par le département.',
       source: 'vie-publique-departement',
       citation: COLLEGES.quote,
     },
