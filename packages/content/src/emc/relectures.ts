@@ -72,4 +72,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'em5-discriminations', version: 2, lot: 'rp-em-5e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'em5-solidarite', version: 2, lot: 'rp-em-5e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'em5-engagement', version: 2, lot: 'rp-em-5e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'em5-discours-haine-en-ligne', version: 2, lot: 'rp-em-5e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'em5-haine-loi', version: 2, lot: 'rp-em-5e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'em5-haine-reagir', version: 2, lot: 'rp-em-5e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'em5-haine-signaler', version: 2, lot: 'rp-em-5e-02', date: '2026-12-07', verdict: 'ok' },
 ];
