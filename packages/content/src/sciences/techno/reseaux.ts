@@ -1,5 +1,6 @@
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft } from '../../types.ts';
+import { relie } from './numerique-kit.ts';
 import { association, formes, maj, notion, ordre, qcm, saisie } from './outils.ts';
 
 // ——— Le réseau local : composants, liaisons, topologie, identification des terminaux ———
@@ -48,9 +49,9 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       ),
       hint: 'Cherche l’appareil qu’une personne utilise pour envoyer ou recevoir des données.',
       steps: [
-        'Un terminal est un appareil placé au bout du réseau, qui envoie ou reçoit des données pour son usager.',
-        `Les autres éléments servent à relier les appareils.`,
-        `La réponse est **${bon}**.`,
+        'Cherche l’appareil qu’une personne utilise pour envoyer ou recevoir des données.',
+        'Écarte les éléments qui servent seulement à relier les appareils.',
+        `Garde le terminal : **${bon}**.`,
       ],
       targetSeconds: 25,
     };
@@ -66,13 +67,16 @@ const niveau1 = (rng: Rng): QuestionDraft => {
           ? 'Un câble transporte ici les données : la liaison n’est pas sans fil.'
           : 'Aucun câble n’est utilisé ici : la liaison n’est pas filaire.',
       },
-      { label: 'aucune liaison', why: 'Pour communiquer sur un réseau, un appareil a besoin d’une liaison.' },
+      {
+        label: 'un transport par clé USB',
+        why: 'Porter une clé USB d’un appareil à l’autre n’est pas une liaison du réseau.',
+      },
     ]),
     hint: 'Y a-t-il un câble entre les deux appareils ?',
     steps: [
-      'On regarde ce qui relie les appareils.',
-      'Avec un câble, la liaison est filaire ; avec le Wi-Fi, elle est sans fil.',
-      `La réponse est **${bonne}**.`,
+      'Regarde ce qui relie les deux appareils.',
+      'Cherche un câble : avec lui, la liaison est filaire. Avec le Wi-Fi, elle est sans fil.',
+      `Retiens la réponse : **${bonne}**.`,
     ],
     targetSeconds: 25,
   };
@@ -82,7 +86,7 @@ type Composant = 'commutateur' | 'routeur' | 'serveur' | 'point d’accès Wi-Fi
 const COMPOSANTS: readonly Composant[] = ['commutateur', 'routeur', 'serveur', 'point d’accès Wi-Fi'];
 
 const ROLE: Record<Composant, string> = {
-  commutateur: 'filtrer, transférer et distribuer les trames selon l’adresse de destination',
+  commutateur: 'distribuer les trames selon l’adresse de destination',
   routeur: 'transmettre des paquets d’un réseau à un autre',
   serveur: 'répondre aux demandes d’autres appareils ou d’utilisateurs connectés',
   'point d’accès Wi-Fi': 'offrir une connexion sans fil à plusieurs appareils',
@@ -97,8 +101,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Repère les mots « trames », « d’un réseau à un autre », « demandes » ou « sans fil ».',
       steps: [
-        'Chaque composant d’un réseau a un rôle précis.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Lis chaque rôle et repère son mot important.',
+        'Cherche les trames, les deux réseaux, les demandes ou le sans fil.',
+        ...relie(paires),
       ],
       targetSeconds: 50,
     };
@@ -113,9 +118,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Pense aux mots clés : trames, plusieurs réseaux, demandes, sans fil.',
     steps: [
-      'On retrouve le composant à partir de son rôle.',
-      `Le ${c} sert à ${ROLE[c]}.`,
-      `La réponse est **le ${c}**.`,
+      'Repère le verbe et les mots importants du rôle.',
+      `Souviens-toi : le ${c} sert à ${ROLE[c]}.`,
+      `Choisis donc **le ${c}**.`,
     ],
     targetSeconds: 35,
   };
@@ -144,8 +149,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer: ordre(rng, suite),
       hint: 'Les données partent d’un terminal, passent par le commutateur, puis arrivent à destination.',
       steps: [
-        'Les données partent d’un terminal, traversent une liaison, puis le commutateur les dirige.',
-        `L’ordre est : **${suite.join(' → ')}**.`,
+        'Pars de l’appareil qui envoie les données.',
+        `Suis la première liaison jusqu’au commutateur : **${suite.slice(0, 3).join(' → ')}**.`,
+        `Termine jusqu’à l’arrivée : **${suite.slice(3).join(' → ')}**.`,
       ],
       targetSeconds: 55,
     };
@@ -158,7 +164,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       COMPOSANTS.filter((x) => x !== c).map((x) => [x, `Le ${x} sert à ${ROLE[x]}.`] as const),
     ),
     hint: 'Ce composant fait partie de ceux d’un réseau : relis les verbes du rôle demandé.',
-    steps: ['On associe un rôle à un composant.', `Le ${c} sert à ${ROLE[c]}.`, `La réponse est **${c}**.`],
+    steps: [
+      'Repère les mots importants du rôle demandé.',
+      `Souviens-toi : le ${c} sert à ${ROLE[c]}.`,
+      `Écris la réponse : **${c}**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -191,14 +201,14 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         lines: liste.map((p) => `${p.nom} : identifiant ${p.id}`),
       },
       ...saisie(
-        [cible.id],
+        [cible.id, cible.id.replace('-', ''), cible.id.replace('-', ' ')],
         liste.filter((p) => p !== cible).map((p) => [p.id, `${p.id} est l’identifiant de : ${p.nom}.`] as const),
       ),
       hint: 'Chaque terminal a son propre identifiant : cherche la bonne ligne.',
       steps: [
-        'Pour communiquer sur un réseau local, il faut identifier le terminal destinataire.',
-        `Le terminal demandé est : ${cible.nom}.`,
-        `La réponse est **${cible.id}**.`,
+        `Cherche dans la liste la ligne de : ${cible.nom}.`,
+        'Lis l’identifiant écrit sur cette ligne : il désigne le destinataire des données.',
+        `Écris-le : **${cible.id}**.`,
       ],
       targetSeconds: 35,
     };
@@ -214,8 +224,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, choisies),
       hint: 'Commence par la liaison, puis distingue ce qui dirige, ce qui relie des réseaux et ce qui répond.',
       steps: [
-        'Les composants d’un réseau ont des rôles différents.',
-        `Réponse : **${choisies.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Repère d’abord la liaison filaire : elle utilise un câble.',
+        'Distingue ensuite ce qui distribue, relie des réseaux ou répond.',
+        ...relie(choisies),
       ],
       targetSeconds: 80,
     };
@@ -260,9 +271,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ...qcm(rng, c.bonne, c.pieges),
     hint: 'Imagine deux maisons avec la même adresse : que se passe-t-il pour le courrier ?',
     steps: [
-      'Sur un réseau, chaque terminal doit pouvoir être désigné sans ambiguïté.',
-      'L’identifiant désigne le destinataire des données.',
-      `La réponse est **${c.bonne}**.`,
+      'Pense à des données qui doivent arriver chez un seul destinataire.',
+      'Souviens-toi : un identifiant désigne un terminal précis.',
+      `Choisis donc : **${c.bonne}**.`,
     ],
     targetSeconds: 45,
   };
@@ -296,9 +307,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Chaque élément a sa propre liaison : laquelle est coupée ?',
       steps: [
-        'Dans ce réseau, chaque élément a sa propre liaison vers le commutateur.',
-        `Seule la liaison de « ${cable} » est coupée.`,
-        `La réponse est **${bonne}**.`,
+        'Lis la liaison de chaque élément vers le commutateur.',
+        `Repère la seule liaison coupée : celle de « ${cable} ».`,
+        `Garde la réponse : **${bonne}**.`,
       ],
       targetSeconds: 55,
     };
@@ -324,39 +335,48 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Regarde par quel appareil passent toutes les liaisons.',
       steps: [
-        'Toutes les liaisons aboutissent au commutateur, directement ou par le point d’accès.',
-        'Sans lui, les données ne sont plus transférées d’une liaison à l’autre.',
-        `La réponse est **${bonne}**.`,
+        'Suis les liaisons : elles arrivent toutes au commutateur, même par le point d’accès.',
+        'Imagine le commutateur en panne : plus rien ne passe d’une liaison à l’autre.',
+        `Retiens : **${bonne}**.`,
       ],
       targetSeconds: 60,
     };
   }
   const bonne = 'en étoile';
   return {
-    prompt: `D’après la description (${liste.join(', ')}), comment appelle-t-on la forme de ce réseau, c’est-à-dire sa topologie ?`,
+    prompt: 'D’après la description, quelle est la topologie, c’est-à-dire la forme, de ce réseau ?',
     figure,
     ...qcm(rng, bonne, [
       { label: 'en anneau', why: 'Un anneau formerait une boucle : ici, les liaisons partent d’un centre.' },
       { label: 'en bus', why: 'Les appareils ne sont pas tous branchés le long d’une même ligne.' },
-      { label: 'sans aucune liaison', why: 'Chaque élément a bien une liaison, filaire ou sans fil.' },
     ]),
     hint: 'Imagine le dessin : d’où partent les liaisons ?',
     steps: [
-      'La topologie décrit la façon dont les composants sont reliés.',
-      'Les liaisons rayonnent à partir du commutateur central.',
-      `La réponse est **${bonne}**.`,
+      'Dessine le réseau : place le commutateur, puis chaque liaison.',
+      'Observe la forme : les liaisons partent toutes d’un même centre.',
+      `Retiens la réponse : **${bonne}**.`,
     ],
     targetSeconds: 50,
   };
 };
 
-export const reseaux = notion(
+const base = notion(
   {
     id: 't5-reseaux',
     title: 'Le réseau local',
     memo: [
-      'Un **réseau local** relie des **terminaux** (ordinateur, tablette, imprimante) par des **liaisons** filaires ou sans fil (Wi-Fi). Le **commutateur** distribue les données, le **routeur** les fait passer d’un réseau à un autre, le **serveur** répond aux demandes.',
-      'La **topologie** est la forme du réseau : en étoile, tout part d’un centre. Chaque terminal doit être identifié pour recevoir ses données.',
+      'Un **réseau local** relie des **terminaux** par des **liaisons** filaires (câble) ou sans fil (Wi-Fi).',
+      'Le **commutateur** distribue les données, le **routeur** relie des réseaux, le **serveur** répond aux demandes.',
+      'La **topologie** est la forme du réseau, et chaque terminal est identifié pour recevoir ses données.',
+    ],
+    sens: [
+      {
+        type: 'usage',
+        text: 'Grâce à un point d’accès Wi-Fi, plusieurs appareils se connectent sans câble.',
+        source: 'ue-reglement-801-2013',
+        citation:
+          'un dispositif dont la fonction première est d’assurer une connectivité IEEE 802.11 (Wi-Fi) à des clients multiples',
+      },
     ],
     attendu:
       'Identifier les composants qui constituent un réseau local (terminaux, commutateurs, liaisons filaires et sans fil (WiFi)) et sa topologie',
@@ -364,3 +384,6 @@ export const reseaux = notion(
   },
   [niveau1, niveau2, niveau3, niveau4, niveau5],
 );
+
+/** Version 2 : explications, énoncés et réponses repris. */
+export const reseaux = { ...base, version: 2 };

@@ -1,5 +1,7 @@
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft } from '../../types.ts';
+import { PROGRAMME } from './donnees.ts';
+import { relie } from './numerique-kit.ts';
 import { association, formes, maj, notion, ordre, qcm, saisie } from './outils.ts';
 
 // ——— Les données : descripteurs, types, fichiers, arborescence, unités ———
@@ -48,21 +50,15 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Regarde ce qui est conservé : des phrases, une image ou un tableau ?',
     steps: [
-      'On regarde la nature des données à conserver.',
-      `Ici, on conserve ${CONTENU[e.type]}.`,
-      `La réponse est **${e.type}**.`,
+      'Regarde ce que l’on veut conserver : des phrases, une image ou un tableau.',
+      `Repère qu’ici on conserve ${CONTENU[e.type]}.`,
+      `Choisis donc le **${e.type}**.`,
     ],
     targetSeconds: 25,
   };
 };
 
 type TypeDonnee = 'chaîne de caractères' | 'nombre' | 'booléen';
-
-const SENS_TYPE: Record<TypeDonnee, string> = {
-  'chaîne de caractères': 'une suite de lettres, de chiffres ou de signes, comme un mot',
-  nombre: 'une quantité avec laquelle on peut calculer',
-  booléen: 'une valeur qui ne peut être que vrai ou faux',
-};
 
 const DESCRIPTEURS: readonly { objet: string; descripteur: string; valeur: string; type: TypeDonnee }[] = [
   { objet: 'un livre', descripteur: 'titre', valeur: '« Voyage au centre de la Terre »', type: 'chaîne de caractères' },
@@ -77,13 +73,13 @@ const DESCRIPTEURS: readonly { objet: string; descripteur: string; valeur: strin
 ];
 
 const VOCABULAIRE: readonly (readonly [string, string])[] = [
-  ['fichier', 'ensemble de données enregistré sur un support informatique'],
-  ['dossier', 'emplacement qui regroupe des fichiers et d’autres dossiers'],
-  ['arborescence', 'organisation des dossiers et des fichiers en forme d’arbre'],
-  ['extension', 'fin du nom d’un fichier, après le point, liée à son format'],
-  ['droit de lecture', 'permission de consulter le contenu d’un fichier'],
-  ['droit d’écriture', 'permission de modifier le contenu d’un fichier'],
-  ['descripteur', 'caractéristique qui sert à décrire un objet par des données'],
+  ['fichier', 'ensemble de données enregistré sur un support'],
+  ['dossier', 'emplacement qui regroupe fichiers et dossiers'],
+  ['arborescence', 'organisation en forme d’arbre'],
+  ['extension', 'fin du nom, après le point'],
+  ['droit de lecture', 'permission de consulter un fichier'],
+  ['droit d’écriture', 'permission de modifier un fichier'],
+  ['descripteur', 'caractéristique qui décrit un objet'],
 ];
 
 const niveau2 = (rng: Rng): QuestionDraft => {
@@ -97,9 +93,10 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Peut-on calculer avec la valeur ? N’a-t-elle que deux possibilités ?',
       steps: [
-        'Le type indique la nature de la valeur d’un descripteur.',
-        `${trois.map((d) => `« ${maj(d.type)} » : ${SENS_TYPE[d.type]}`).join(' ; ')}.`,
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Regarde chaque valeur : le type dit de quelle sorte elle est.',
+        'Cherche si l’on peut calculer avec elle : c’est alors un nombre.',
+        'Vérifie si elle vaut seulement vrai ou faux : c’est un booléen.',
+        ...relie(paires),
       ],
       targetSeconds: 45,
     };
@@ -115,9 +112,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Repère le mot clé de la définition : contenant, contenu, permission ou organisation ?',
     steps: [
-      'On cherche le mot du vocabulaire des fichiers.',
-      `La définition est : ${cible[1]}.`,
-      `La réponse est **${cible[0]}**.`,
+      'Cherche le mot clé de la définition : contenu, contenant, permission ou organisation.',
+      `Relis la définition : « ${cible[1]} ».`,
+      `Retiens la réponse : **${cible[0]}**.`,
     ],
     targetSeconds: 30,
   };
@@ -140,7 +137,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         ],
       ),
       hint: 'Rappelle-toi combien de bits composent un seul octet.',
-      steps: ['Un octet est composé de 8 bits.', `On calcule ${n} × 8.`, `La réponse est **${n * 8}** bits.`],
+      steps: [
+        'Souviens-toi : un octet réunit 8 bits.',
+        `Multiplie le nombre d’octets par 8 : ${n} × 8.`,
+        `Écris le résultat : **${n * 8}** bits.`,
+      ],
       targetSeconds: 35,
     };
   }
@@ -158,9 +159,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer: ordre(rng, choisies),
       hint: 'Les préfixes kilo, méga, giga et téra désignent des quantités de plus en plus grandes.',
       steps: [
-        'On part de l’octet, puis on suit les préfixes kilo, méga, giga et téra.',
-        'Chaque préfixe vaut mille fois le précédent.',
-        `L’ordre est : **${choisies.join(' < ')}**.`,
+        'Pars de l’octet, la plus petite de ces unités de stockage.',
+        'Suis les préfixes dans l’ordre : kilo, méga, giga, puis téra. Chaque préfixe vaut mille fois le précédent.',
+        `Range ainsi : **${choisies.join(' < ')}**.`,
       ],
       targetSeconds: 40,
     };
@@ -202,9 +203,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     ...saisie([...formes(mot.reponse, mot.article), mot.indefini], mot.erreurs),
     hint: 'C’est un mot du vocabulaire des données : unité ou organisation ?',
     steps: [
-      'On retrouve le mot à partir de sa définition.',
-      `Il s’agit de ${mot.definition}.`,
-      `La réponse est **${mot.reponse}**.`,
+      'Lis bien la définition : parle-t-elle d’une unité ou d’une organisation ?',
+      `Cherche le mot qui désigne ${mot.definition}.`,
+      `Écris la réponse : **${mot.reponse}**.`,
     ],
     targetSeconds: 35,
   };
@@ -224,7 +225,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         ],
       ),
       hint: 'Un octet regroupe plusieurs bits : faut-il multiplier ou diviser ?',
-      steps: ['Un octet est composé de 8 bits.', `On calcule ${n * 8} ÷ 8.`, `La réponse est **${n}** octets.`],
+      steps: [
+        'Souviens-toi : 8 bits forment 1 octet.',
+        `Divise le nombre de bits par 8 : ${n * 8} ÷ 8.`,
+        `Écris le résultat : **${n}** octets.`,
+      ],
       targetSeconds: 40,
     };
   }
@@ -250,9 +255,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ),
       hint: 'Passer d’un préfixe au suivant multiplie toujours par le même nombre.',
       steps: [
-        `Un ${grand} vaut 1 000 ${petit} avec les préfixes du Système international.`,
-        `On calcule ${n} × 1 000.`,
-        `La réponse est **${n * 1000}** ${petit}.`,
+        `Souviens-toi : 1 ${grand} vaut 1 000 ${petit} avec les préfixes du Système international.`,
+        `Multiplie par 1 000 : ${n} × 1 000.`,
+        `Écris le résultat : **${n * 1000}** ${petit}.`,
       ],
       targetSeconds: 45,
     };
@@ -263,8 +268,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer: association(rng, cinq),
     hint: 'Commence par les mots dont tu es sûr, puis compare les définitions restantes.',
     steps: [
-      'Chaque mot a une définition précise : contenant, contenu, permission ou organisation.',
-      `Réponse : **${cinq.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+      'Repère d’abord les mots que tu connais déjà.',
+      'Compare ensuite les définitions qui restent.',
+      ...relie(cinq),
     ],
     targetSeconds: 75,
   };
@@ -302,9 +308,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Pars du dossier le plus général et descends d’un niveau à la fois.',
       steps: [
-        'Un chemin énumère les dossiers traversés, du plus général jusqu’au fichier.',
-        `Le fichier est rangé dans « ${places[i]} », lui-même dans « Documents ».`,
-        `La réponse est **${bon}**.`,
+        'Pars du dossier le plus général, « Documents ».',
+        `Descends dans le dossier « ${places[i]} », qui contient le fichier.`,
+        `Écris le chemin, c’est-à-dire la suite des dossiers : **${bon}**.`,
       ],
       targetSeconds: 50,
     };
@@ -340,21 +346,30 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Exprime toutes les tailles dans la même unité avant de comparer.',
     steps: [
-      'On convertit les tailles en mégaoctets : 1 Go = 1 000 Mo.',
-      `Il faut une taille inférieure ou égale à ${libre} Mo.`,
-      `La réponse est **${bonne}**.`,
+      'Convertis toutes les tailles en mégaoctets : 1 Go = 1 000 Mo.',
+      `Compare chaque taille à l’espace libre : ${libre} Mo.`,
+      `Garde le seul fichier assez petit : **${bonne}**.`,
     ],
     targetSeconds: 60,
   };
 };
 
-export const donnees = notion(
+const base = notion(
   {
     id: 't5-donnees',
     title: 'Données, fichiers et arborescence',
     memo: [
-      'On décrit un objet par des **descripteurs** : leur type est nombre, **chaîne de caractères** ou **booléen** (vrai ou faux). Les données sont stockées dans des **fichiers**, rangés dans des **dossiers** : c’est l’**arborescence**.',
-      'Le **bit** vaut 0 ou 1 ; 1 **octet** = 8 bits. Avec les préfixes du Système international, 1 Mo = 1 000 ko.',
+      'Un **descripteur** décrit un objet : sa valeur est un nombre, une **chaîne de caractères** ou un **booléen**.',
+      'Les **fichiers** sont rangés dans des **dossiers** : c’est l’**arborescence**.',
+      'Un **octet** vaut 8 **bits** ; avec les préfixes du Système international, 1 Mo = 1 000 ko.',
+    ],
+    sens: [
+      {
+        type: 'usage',
+        text: 'Ranger tes données dans des fichiers permet de les retrouver dans une arborescence.',
+        source: PROGRAMME,
+        citation: 'les stocker dans des fichiers, les retrouver dans une arborescence',
+      },
     ],
     attendu:
       'Recenser des données, les identifier, les classer, les représenter, les stocker dans des fichiers, les retrouver dans une arborescence',
@@ -369,3 +384,6 @@ export const donnees = notion(
   },
   [niveau1, niveau2, niveau3, niveau4, niveau5],
 );
+
+/** Version 2 : explications, énoncés et réponses repris. */
+export const donnees = { ...base, version: 2 };
