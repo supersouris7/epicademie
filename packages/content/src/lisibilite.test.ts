@@ -377,6 +377,11 @@ const REPRISES = [
   'f6-marques-temps',
   'f6-passe-compose-plus-que-parfait',
   'f6-variations-radical',
+  'a6-marqueurs-temps',
+  'a6-dates-ordinaux',
+  'a6-prepositions-lieu',
+  'a6-suffixes',
+  'a6-noms-composes',
 ];
 
 describe('détecteur : catalogue', () => {

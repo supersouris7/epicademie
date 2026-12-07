@@ -295,7 +295,7 @@ const timeMarkers: Skill = {
   sens: [
     sens(
       'savais-tu',
-      'En anglais américain, on dit souvent « on the weekend » pour parler du week-end.',
+      'L’anglais américain dit plus souvent « on the weekend » que l’anglais britannique.',
       'bc-prepositions-time',
       'We can also say on weekends or on the weekend. This is more common in American English.',
     ),
@@ -570,7 +570,7 @@ const PLACES: readonly Place[] = [
   place('au-dessus de', 'The lamp is', 'the table.', 'above', 'over'),
   place('devant', 'The bike is', 'the house.', 'in front of'),
   place('derrière', 'The dog is hiding', 'the door.', 'behind'),
-  place('à côté de', 'Come and sit', 'me.', 'next to', 'beside'),
+  place('à côté de', 'Come and sit', 'me.', 'next to', 'beside', 'by'),
   place('entre', 'The library is', 'the bank and the museum.', 'between'),
   place('en face de', 'The bank is', 'the cinema.', 'opposite', 'across from'),
 ];
@@ -649,7 +649,7 @@ function placeWrite(rng: Rng): QuestionDraft {
 
 const WHY_SURFACE = '« on » : l’objet est posé ou fixé sur une surface ; on dit aussi on the fifth floor.';
 const WHY_ACTIVITY = '« at » : lieu d’une activité (at work, at home) ou adresse précise avec un numéro.';
-const WHY_INSIDE = '« in » : à l’intérieur d’un espace, comme dans in the world.';
+const WHY_INSIDE = '« in » : à l’intérieur d’un espace, comme in the world.';
 const WHY_FRONT = 'Pour dire « devant », l’anglais emploie trois mots : in front of.';
 
 /** Erreur typique : seule (explication de la ligne) ou avec sa propre explication. */
@@ -669,7 +669,7 @@ const FIXED: readonly (readonly [string, string, string, readonly [string, ...st
       'à côté de',
       'My desk is',
       'the window.',
-      ['next to', 'beside'],
+      ['next to', 'beside', 'by'],
       '« next to » s’écrit en deux mots.',
       ['next', 'next of', 'near of'],
     ],
@@ -922,20 +922,6 @@ const TRICKY: readonly (readonly [string, string, readonly [string, ...string[]]
     'L’adverbe de good est irrégulier : well.',
     ['goodly', 'good', 'goodely'],
   ],
-  [
-    'My mum drives very … .',
-    'fast',
-    ['fast'],
-    'fast garde la même forme comme adverbe ; après very, pas de comparatif en -er.',
-    ['fastly', 'faster', 'fasty'],
-  ],
-  [
-    'Do you work very …?',
-    'hard',
-    ['hard'],
-    'hard garde la même forme (hardly a un autre sens) ; après very, pas de comparatif en -er.',
-    ['hardly', 'harder', 'hardy'],
-  ],
 ];
 
 function suffixTricky(rng: Rng): QuestionDraft {
@@ -1000,7 +986,7 @@ const suffixes: Skill = {
   lesson: {
     memo: [
       'Un **suffixe** s’ajoute à la fin d’un mot : cloud → cloudy (adjectif), sing → singer (nom), quiet → quietly (**adverbe**).',
-      'L’orthographe change parfois : sunny, writer, happily. Exceptions : actor, well, fast.',
+      'L’orthographe change parfois : sunny, writer, happily. Exceptions : actor, well.',
     ],
     source: source('suffixes de dérivation', '« Adverbials of manner », « Adverbs » et « Noun modifiers »'),
     sources: [
