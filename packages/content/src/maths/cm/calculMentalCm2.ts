@@ -75,7 +75,7 @@ const tableNiveau2 = (rng: Rng): QuestionDraft => {
 
 const tableNiveau3 = (rng: Rng): QuestionDraft => {
   const a = rng.int(6, 9);
-  const b = rng.int(3, 9);
+  const b = rng.int(6, 9);
   return {
     prompt: `Calcule ${a} × ${b}.`,
     answer: num(a * b),
@@ -667,7 +667,10 @@ const usuelleNiveau4 = (rng: Rng): QuestionDraft => {
     prompt: `Calcule ${rawFrac(a[0], a[1])} + ${rawFrac(b[0], b[1])}. Écris le résultat avec une virgule.`,
     answer: num(dec(somme, 2)),
     traps: traps(dec(somme, 2), [
-      [dec(a[0] + b[0], 1), 'On n’ajoute pas les nombres du haut et ceux du bas : passe aux nombres à virgule.'],
+      [
+        dec(a[0] + b[0], 1),
+        'On n’additionne pas les nombres du haut : écris d’abord chaque fraction avec une virgule.',
+      ],
       [dec(somme + 10, 2), 'Vérifie chaque conversion : chaque fraction se lit en centièmes.'],
     ]),
     hint: 'Écris chaque fraction avec une virgule, puis additionne.',
@@ -693,16 +696,16 @@ const usuelleNiveau5 = (rng: Rng): QuestionDraft => {
     prompt: `${rng.pick(NAMES)} verse ${rawFrac(a[0], a[1])} L de jus et ${rawFrac(b[0], b[1])} L d’eau dans un pichet. On boit ensuite ${ecrit(boit)} L. Combien de litres reste-t-il ?`,
     answer: num(dec(reste, 2), 'L'),
     traps: traps(dec(reste, 2), [
-      [dec(total, 2), 'N’oublie pas ce qu’elle a bu.'],
-      [dec(total + boit, 2), 'Ce qu’elle boit part du pichet : il faut l’enlever.'],
-      [dec(a[2] + b[2] - 2 * boit > 0 ? total - 2 * boit : total + 10, 2), 'Ce qu’elle boit s’enlève une seule fois.'],
+      [dec(total, 2), 'N’oublie pas ce qui a été bu.'],
+      [dec(total + boit, 2), 'Ce qui est bu part du pichet : il faut l’enlever.'],
+      [dec(a[2] + b[2] - 2 * boit > 0 ? total - 2 * boit : total + 10, 2), 'Ce qui est bu s’enlève une seule fois.'],
     ]),
     hint: 'Écris d’abord les fractions avec une virgule, puis calcule.',
     steps: [
       `Écris ${rawFrac(a[0], a[1])} avec une virgule : ${ecrit(a[2])} L.`,
       `Écris ${rawFrac(b[0], b[1])} avec une virgule : ${ecrit(b[2])} L.`,
       `Additionne : ${ecrit(a[2])} + ${ecrit(b[2])} = ${ecrit(total)} L.`,
-      `Enlève ce qu’elle boit : ${ecrit(total)} − ${ecrit(boit)} = **${ecrit(reste)} L**.`,
+      `Enlève ce qui est bu : ${ecrit(total)} − ${ecrit(boit)} = **${ecrit(reste)} L**.`,
     ],
     targetSeconds: 70,
   };
@@ -715,7 +718,7 @@ export function calculMentalCm2({ S, id }: Contexte): readonly Skill[] {
     N(
       id('tables'),
       'Tables de multiplication',
-      'Connaître des faits numériques usuels relatifs aux nombres entiers',
+      'Connaître des faits numériques usuels avec des entiers',
       [
         '7 × 8 = 8 × 7 : tu peux retourner une multiplication.',
         'Astuce pour × 9 : fais × 10, puis enlève une fois. 6 × 9 = 60 − 6 = 54.',
@@ -748,7 +751,7 @@ export function calculMentalCm2({ S, id }: Contexte): readonly Skill[] {
     N(
       id('fois-4-5-8'),
       'Multiplier par 4, 5 ou 8',
-      'Multiplier un nombre entier par 4 ou par 8 ; Multiplier un nombre décimal par 5',
+      'Multiplier un nombre décimal par 5 ; Calculer le double d’un nombre décimal dans des cas simples',
       [
         '× 4 : prends le **double** du double. × 8 : double trois fois.',
         '× 5 : fais × 10, puis prends la **moitié**. 3,6 × 5 = 36 ÷ 2 = 18.',

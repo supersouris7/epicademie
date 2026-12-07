@@ -51,7 +51,7 @@ const fractionNiveau1 = (rng: Rng): QuestionDraft => {
     steps: [
       `Compte les zéros du nombre du bas : il y en a ${zerosDe(den)}.`,
       `Écris ${chiffresApres(k)} après la virgule, le dernier est ${n}.`,
-      `Complète avec des 0 devant : ${rawFrac(n, den)} = **${d(n, k)}**.`,
+      `${k > 1 ? 'Complète avec des 0 devant' : 'Écris le nombre'} : ${rawFrac(n, den)} = **${d(n, k)}**.`,
     ],
     targetSeconds: 15,
   };
@@ -73,7 +73,7 @@ const fractionNiveau2 = (rng: Rng): QuestionDraft => {
     steps: [
       'Regarde le nombre du bas : 10, 100 ou 1 000.',
       'Compte ses zéros : cela donne le nombre de chiffres après la virgule.',
-      `Place ${a} en dernier. Complète avec des 0 devant si besoin.`,
+      'Écris le nombre du haut, son dernier chiffre au dernier rang. Complète avec des 0 devant si besoin.',
       `Relie : **${paires.map(([f, v]) => `${f} = ${v}`).join(' ; ')}**.`,
     ],
     targetSeconds: 45,
@@ -227,7 +227,7 @@ const rangNiveau2 = (rng: Rng): QuestionDraft => {
       { label: String(k * 100), why: 'Entre deux rangs voisins, on multiplie par 10, pas par 100.' },
       { label: String(k + 10), why: 'On ne rajoute pas 10 : chaque part en donne 10 plus petites.' },
     ]),
-    hint: `Cherche d’abord combien de ${vers} il y a dans un seul des ${de}.`,
+    hint: `Cherche d’abord combien de ${vers} il y a dans 1 ${de.slice(0, -1)}.`,
     steps: [
       `Partage 1 ${de.slice(0, -1)} en 10 : tu obtiens 10 ${vers}.`,
       `Compte ${k} paquets de 10 ${vers}.`,
