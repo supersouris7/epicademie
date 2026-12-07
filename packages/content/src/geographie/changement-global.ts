@@ -140,8 +140,8 @@ const climat: Notion = {
   guide: true,
   sens: [
     {
-      type: 'metier',
-      text: 'Des scientifiques étudient les climats passés pour imaginer ceux de demain.',
+      type: 'savais-tu',
+      text: 'Comprendre le climat permet d’expliquer le passé et d’imaginer des scénarios pour l’avenir.',
       source: CLIMAT,
       citation:
         'permet d’expliquer les variations climatiques passées, de quantifier les impacts anthropiques, et de produire des scénarios d’évolution future',
@@ -152,13 +152,13 @@ const climat: Notion = {
   memo: [
     'Le **changement climatique** modifie le climat : il vient aujourd’hui surtout des **gaz à effet de serre** émis par les humains.',
     'Ses effets varient : chaleur en Europe, fonte du **pergélisol** près du pôle, montée de la mer autour des îles.',
-    'Le **GIEC** fait le point et l’**Accord de Paris** (2015) vise moins de 2 °C de hausse.',
+    'Le **GIEC** fait le point, l’**ODD** 13 vise le climat, l’**Accord de Paris** moins de 2 °C.',
   ],
   faits: [
     {
       q: 'Quelle est la principale cause du changement climatique actuel ?',
       bulles: [
-        'Cherche ce qui a changé récemment : les saisons, elles, reviennent chaque année.',
+        'Cherche une cause récente, qui vient des activités humaines.',
         'Pense aux usines et aux voitures : elles rejettent des gaz qui retiennent la chaleur.',
       ],
       indice: 'Cherche une cause liée à ce que font les sociétés.',
@@ -399,7 +399,7 @@ const climat: Notion = {
       q: 'Quel objectif de développement durable (ODD) porte sur la lutte contre les changements climatiques ? Donne son numéro.',
       bulles: [
         'Rappelle-toi que chaque objectif de l’ONU a un numéro.',
-        'Repère le programme de 5e : il cite un objectif pour le climat et un pour les infrastructures.',
+        'Cherche l’objectif consacré au climat, pas à l’eau ni à l’industrie.',
       ],
       indice: 'Le numéro est compris entre 10 et 15.',
       accepted: ['13', 'ODD 13', 'ODD13', 'l’ODD 13'],
@@ -530,7 +530,7 @@ const climat: Notion = {
           src: PARIS,
         },
         {
-          q: 'D’après le programme, à quoi peut servir une politique comme celle décrite aux lignes 1 et 2 ?',
+          q: 'À quoi peut servir une politique comme celle décrite aux lignes 1 et 2 ?',
           bulles: [
             'Relis les lignes 1 et 2 : l’une réduit les gaz, l’autre prépare les côtes.',
             'Relie ces deux actions : agir sur la cause, puis faire face aux effets.',
@@ -538,8 +538,14 @@ const climat: Notion = {
           indice: 'Regarde ce que vise chaque action du pays.',
           a: 'éviter, modérer les effets du changement climatique ou s’y adapter',
           wrong: [
-            { label: 'faire disparaître les saisons', why: 'Aucune politique ne vise cela.' },
-            { label: 'faire augmenter les émissions de gaz', why: 'La ligne 1 veut au contraire les réduire.' },
+            {
+              label: 'seulement réparer les dégâts après une catastrophe',
+              why: 'Les deux actions agissent à l’avance.',
+            },
+            {
+              label: 'seulement prévoir la météo de la semaine',
+              why: 'Rénover et préparer les côtes, c’est agir, pas prévoir le temps.',
+            },
           ],
           quote: P_ETUDE_CLIMAT,
           explain: 'Ligne 1 : on modère le réchauffement ; ligne 2 : on s’adapte à ses effets.',
@@ -570,7 +576,7 @@ const risques: Notion = {
   memo: [
     'Un **risque** naît quand un **aléa** peut toucher des **enjeux** fragiles : c’est leur **vulnérabilité**.',
     'Certains risques sont naturels, d’autres sont des **risques technologiques** ou des **risques sanitaires**, comme une épidémie.',
-    'Un risque devenu réalité, avec de lourds dégâts, est une **catastrophe**.',
+    'Un risque devenu réalité est une **catastrophe** ; **Seveso** classe les usines dangereuses.',
   ],
   faits: [
     {
@@ -731,7 +737,7 @@ const risques: Notion = {
         'Repère la gravité : de très nombreuses victimes et d’énormes dégâts.',
         'Cherche l’adjectif qui veut dire « très important ».',
       ],
-      indice: 'Le mot veut dire « très grand, très important ».',
+      indice: 'Le mot commence par la lettre m.',
       accepted: ['majeur', 'un risque majeur', 'risque majeur'],
       traps: [
         { text: 'sanitaire', why: 'Sanitaire désigne un risque pour la santé, quelle que soit son ampleur.' },
@@ -790,6 +796,8 @@ const risques: Notion = {
         'le covid',
         'le covid-19',
         'covid19',
+        'la covid19',
+        'le covid19',
         'coronavirus',
         'le coronavirus',
         'la pandémie de covid-19',
@@ -990,9 +998,9 @@ const adapter: Notion = {
   title: 'S’adapter au changement global',
   hint: 'Demande-toi : l’action réduit-elle la cause, ou protège-t-elle contre les effets ?',
   memo: [
-    'L’**adaptation** fait face aux effets du changement ; l’**atténuation** réduit les **gaz à effet de serre**, qui en sont la cause.',
+    'L’**adaptation** fait face aux effets du changement ; l’**atténuation** réduit les **gaz à effet de serre** qui réchauffent la planète.',
     'La **résilience** aide à se relever d’un choc ; un **îlot de fraîcheur** protège de la chaleur.',
-    'La **prospective** aide à préparer l’avenir, car les territoires n’ont pas tous les mêmes moyens.',
+    'La **prospective** prépare l’avenir ; l’**ODD** 9 vise des **infrastructures** résilientes.',
   ],
   faits: [
     {
@@ -1068,7 +1076,7 @@ const adapter: Notion = {
         'Imagine une rue en été : le bitume et le béton chauffent au soleil.',
         'Compare avec la campagne : la ville forme une tache plus chaude, comme une île.',
       ],
-      indice: 'Pense à une « île » plus chaude au milieu de la campagne.',
+      indice: 'Pense à ce que font le béton et le bitume au soleil.',
       a: 'l’îlot de chaleur urbain',
       wrong: [
         { label: 'la submersion marine', why: 'La submersion est une inondation du littoral par la mer.' },
@@ -1208,6 +1216,9 @@ const adapter: Notion = {
         'îlot de fraicheur',
         'un îlot de fraicheur',
         'ilot de fraîcheur',
+        'un ilot de fraicheur',
+        'l’ilot de fraicheur',
+        'l’îlot de fraicheur',
       ],
       traps: [
         { text: 'îlot de chaleur', why: 'L’îlot de chaleur est au contraire l’espace plus chaud.' },
@@ -1354,8 +1365,8 @@ const adapter: Notion = {
           a: 'la digue s’oppose à l’aléa, la résilience cherche à en réduire les effets',
           wrong: [
             {
-              label: 'la digue réduit les émissions, la résilience les augmente',
-              why: 'Ni la digue ni la résilience ne concernent d’abord les émissions.',
+              label: 'la digue aide à se relever, la résilience bloque l’eau',
+              why: 'C’est l’inverse : la digue bloque l’eau, la résilience limite les effets.',
             },
             {
               label: 'il n’y a aucune différence',
@@ -1616,7 +1627,15 @@ const prevenir: Notion = {
         'Complète avec le mot qui réunit un aléa et des personnes fragiles.',
       ],
       indice: 'Pense au grand mot de tout ce chapitre.',
-      accepted: ['risque', 'la culture du risque', 'culture du risque', 'des risques'],
+      accepted: [
+        'risque',
+        'la culture du risque',
+        'culture du risque',
+        'des risques',
+        'risques',
+        'culture des risques',
+        'la culture des risques',
+      ],
       traps: [
         { text: 'passé', why: 'La mémoire compte, mais l’expression désigne ce dont on se souvient.' },
         { text: 'climat', why: 'La culture du risque concerne tous les risques.' },
@@ -1644,8 +1663,8 @@ const prevenir: Notion = {
           indice: 'Cherche le plan qui fixe des règles selon le danger.',
           a: 'un plan de prévention des risques',
           wrong: [
-            { label: 'un atlas des océans', why: 'Il ne fixe aucune règle de construction.' },
-            { label: 'un bulletin scolaire', why: 'Il ne porte pas sur l’urbanisme.' },
+            { label: 'un bulletin météo', why: 'Il annonce le temps, sans fixer de règle de construction.' },
+            { label: 'un repère de crue', why: 'Il garde la mémoire d’une crue, sans interdire de construire.' },
           ],
           quote: G_ZONAGE,
           explain: 'Le PPR établit un zonage, jusqu’à rendre une zone inconstructible.',
@@ -1660,8 +1679,11 @@ const prevenir: Notion = {
           indice: 'Demande-toi ce que les habitants apprennent.',
           a: 'à développer la culture du risque chez les habitants',
           wrong: [
-            { label: 'à provoquer de nouvelles crues', why: 'Les repères rappellent les crues passées.' },
-            { label: 'à vendre plus de maisons inondables', why: 'La mairie informe les habitants.' },
+            { label: 'à empêcher la rivière de déborder', why: 'Ni les affiches ni les repères n’arrêtent l’eau.' },
+            {
+              label: 'à indemniser les habitants après une crue',
+              why: 'Informer n’est pas donner de l’argent après les dégâts.',
+            },
           ],
           quote: E_REPERES,
           explain: 'Informer et garder la mémoire des crues aide la population à réagir.',
