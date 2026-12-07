@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '../check.ts';
 import { createRng } from '../rng.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import type { Level } from '../types.ts';
 import { DEPARTEMENTS } from './donnees.generated.ts';
@@ -19,10 +21,10 @@ const questions = (id: string, level: Level) => {
 describe('géographie 6e — Repères : la France et le monde', () => {
   it('compte les quatre notions du lot, à 5 niveaux, en gardant l’identifiant des préfectures', () => {
     expect(SKILLS.map((s) => [s.id, s.version])).toEqual([
-      ['g6-prefectures', 2],
-      ['g6-continents-oceans', 1],
-      ['g6-fleuves-montagnes', 1],
-      ['g6-grandes-metropoles', 1],
+      ['g6-prefectures', 3],
+      ['g6-continents-oceans', 2],
+      ['g6-fleuves-montagnes', 2],
+      ['g6-grandes-metropoles', 2],
     ]);
     for (const s of SKILLS) {
       expect(s.levels).toBe(5);
@@ -35,12 +37,35 @@ describe('géographie 6e — Repères : la France et le monde', () => {
 
   it('cite une source du registre et une citation pour chaque fait', () => {
     for (const n of NOTIONS) {
-      const all = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.qs), ...(n.consigne ? [n.consigne] : [])];
+      const all = [
+        ...n.faits,
+        ...n.libres,
+        ...n.docs.flatMap((d) => [...d.qs, ...(d.ecrire ?? [])]),
+        ...(n.consigne ? [n.consigne] : []),
+      ];
       for (const f of all) {
         expect(getSource(f.src ?? PROGRAMME), `${n.id} ${f.src}`).toBeDefined();
         expect(f.quote.trim().length, n.id).toBeGreaterThan(10);
       }
       for (const id of n.sources ?? []) expect(getSource(id), `${n.id} ${id}`).toBeDefined();
+    }
+  });
+
+  it('ne déclenche plus le détecteur et donne un sens à chaque notion', () => {
+    const chapitre = GEOGRAPHIE_CHAPTERS.find((c) => c.id === 'g6-prefectures')!;
+    for (const s of SKILLS) {
+      expect(analyzeSkill(s, chapitre).counts, s.id).toEqual({});
+      expect(s.sens?.length, s.id).toBeGreaterThan(0);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
+  });
+
+  it('fait écrire des réponses au niveau 5, jugées justes avec ou sans article', () => {
+    for (const s of SKILLS) {
+      expect(
+        questions(s.id, 5).some((q) => q.answer.kind === 'text'),
+        s.id,
+      ).toBe(true);
     }
   });
 

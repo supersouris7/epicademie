@@ -107,7 +107,7 @@ export function repereA(
 }
 
 /** Remplace les deux premières bulles d’une question de carte ; la dernière garde la réponse en gras. */
-const guider = (q: QuestionDraft, premiere: string, seconde: string): QuestionDraft => ({
+export const guider = (q: QuestionDraft, premiere: string, seconde: string): QuestionDraft => ({
   ...q,
   steps: [premiere, seconde, `Retiens la réponse : ${/\*\*.+\*\*/.exec(q.steps.at(-1) ?? '')?.[0] ?? ''}.`],
 });
