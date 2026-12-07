@@ -131,4 +131,7 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'h5-societe-urbaine', version: 2, lot: 'rp-hi-5e-02', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'h5-eglise-feodale', version: 2, lot: 'rp-hi-5e-02', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'h5-etat-monarchique', version: 2, lot: 'rp-hi-5e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'h5-grandes-decouvertes', version: 2, lot: 'rp-hi-5e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'h5-humanisme-reformes', version: 2, lot: 'rp-hi-5e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'h5-prince-roi-absolu', version: 2, lot: 'rp-hi-5e-03', date: '2026-12-07', verdict: 'ok' },
 ];
