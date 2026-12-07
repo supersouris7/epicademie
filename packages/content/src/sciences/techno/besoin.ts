@@ -252,7 +252,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     hint: 'Passe en revue les éléments de l’objet et leur rôle, un par un.',
     steps: [
       `Cherche l’élément qui a ce rôle : « ${s.fonction} ».`,
-      'Écarte les éléments qui ont un autre rôle.',
+      `Retiens ceci : ${role(s)}.`,
       `Écris **${s.solution}**.`,
     ],
     targetSeconds: 45,

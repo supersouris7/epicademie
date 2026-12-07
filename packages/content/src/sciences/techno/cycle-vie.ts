@@ -178,7 +178,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     prompt: `${ex.texte} Écris le nom de l’étape du cycle de vie.`,
     answer,
     traps,
-    hint: 'Sept étapes jalonnent la vie d’un objet : retrouve celle qui décrit cette action.',
+    hint: 'La vie d’un objet compte sept étapes : retrouve celle qui décrit cette action.',
     steps: [
       'Repère ce qui se passe dans la phrase.',
       `Retiens le sens de l’étape cherchée : ${SENS[ex.etape]}.`,
@@ -298,7 +298,7 @@ export const cycleVie = notion(
     sens: [
       {
         type: 'usage',
-        text: 'Une note de 0 à 10 dit aux consommateurs si un produit est plus ou moins réparable.',
+        text: 'Sur certains produits, une note de 0 à 10 dit s’ils sont plus ou moins réparables.',
         source: 'ecologie-indice-reparabilite',
         citation:
           'En affichant une note de 0 à 10, cet indice informe les consommateurs sur le caractère plus ou moins réparable des produits concernés.',

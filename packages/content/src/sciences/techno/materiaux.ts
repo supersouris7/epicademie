@@ -255,11 +255,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Peut-on séparer les pièces, puis les remonter, sans rien casser ?',
-    steps: [
-      'Imagine que tu veux séparer les pièces.',
-      `Retiens ceci : ${cas.why.charAt(0).toLowerCase()}${cas.why.slice(1)}`,
-      `Écris **${bon[0]}**.`,
-    ],
+    steps: ['Imagine que tu veux séparer les pièces.', `Retiens ceci. ${cas.why}`, `Écris **${bon[0]}**.`],
     targetSeconds: 30,
   };
 };

@@ -417,6 +417,10 @@ const REPRISES = [
   'h5-grandes-decouvertes',
   'h5-humanisme-reformes',
   'h5-prince-roi-absolu',
+  't5-besoin',
+  't5-contraintes',
+  't5-materiaux',
+  't5-usages-environnement',
 ];
 
 describe('détecteur : catalogue', () => {
