@@ -550,7 +550,7 @@ export const TEXTES_FIGURES: readonly (readonly Pick<PhraseFigure, 'texte' | 'fi
       figure: 'gradation',
       texte: 'Dans l’après-midi, quelques gouttes tombèrent, puis une averse, enfin des trombes d’eau.',
     },
-    { figure: 'hyperbole', texte: 'En un instant, la rue principale est devenue un océan.' },
+    { figure: 'hyperbole', texte: 'En un instant, toute l’eau du ciel s’est déversée dans la rue principale.' },
     {
       figure: 'anaphore',
       texte:
@@ -560,10 +560,10 @@ export const TEXTES_FIGURES: readonly (readonly Pick<PhraseFigure, 'texte' | 'fi
   [
     { figure: 'antithèse', texte: 'Notre salle de lecture paraît silencieuse, mais elle est bruyante d’idées.' },
     { figure: 'anaphore', texte: 'Ici, un élève apprend ; ici, un voisin se repose ; ici, un curieux voyage.' },
-    { figure: 'hyperbole', texte: 'Et nos bénévoles y ont rangé des montagnes de livres.' },
+    { figure: 'hyperbole', texte: 'Et nos bénévoles y ont rangé des millions de livres.' },
   ],
   [
-    { figure: 'hyperbole', texte: 'Au départ du sentier, mon sac pesait plus lourd qu’une maison.' },
+    { figure: 'hyperbole', texte: 'Au départ du sentier, mon sac pesait au moins une tonne.' },
     {
       figure: 'gradation',
       texte: 'Au fil des heures, mes jambes devinrent lourdes, puis douloureuses, enfin incapables d’avancer.',

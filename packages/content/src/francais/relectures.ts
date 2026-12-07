@@ -484,4 +484,10 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f3-sujet-collectif-distributif', version: 1, lot: 'fr-3e-06', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'f3-accords-pieges', version: 1, lot: 'fr-3e-07', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'f3-participe-passe', version: 1, lot: 'fr-3e-07', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-etymologie-savante', version: 1, lot: 'fr-3e-07', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-figures-style', version: 1, lot: 'fr-3e-07', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-connotation', version: 1, lot: 'fr-3e-07', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-lexique-engagement-emotions', version: 1, lot: 'fr-3e-07', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-homophones', version: 1, lot: 'fr-3e-07', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-dictee-choix-formes', version: 1, lot: 'fr-3e-07', date: '2026-12-07', verdict: 'ok' },
 ];
