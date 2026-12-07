@@ -127,7 +127,7 @@ describe('espagnol 4e : l’imparfait', () => {
     expect(typed(q, 'íbamos').correct).toBe(true);
     expect(typed(q, 'ibamos').why).toMatch(/accent/);
     expect(typed(q, 'íamos').why).toMatch(/irrégulier/);
-    const v = find('e4-imparfait-ir-ser-ver', 4, (x) => x.prompt.includes('(ver)') && x.prompt.includes('Mi abuela'));
+    const v = find('e4-imparfait-ir-ser-ver', 4, (x) => x.prompt.includes('(ver)') && x.prompt.includes('mi abuela'));
     expect(typed(v, 'veía').correct).toBe(true);
     expect(typed(v, 'vía').why).toMatch(/irrégulier/);
   });
