@@ -334,7 +334,7 @@ export const vitesseUniforme: Skill = {
   sens: [
     {
       type: 'usage',
-      text: 'Les conversions de distance et de temps servent en particulier pour le tour des planètes.',
+      text: 'Pour étudier le tour des planètes autour du Soleil, tu convertis des distances et des durées.',
       source: PROGRAMME,
       citation:
         'Effectuer des conversions d’unités de distance et de temps, en particulier dans le contexte du mouvement de révolution des planètes autour du Soleil.',

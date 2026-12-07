@@ -522,7 +522,7 @@ export const sourcesConversions: Skill = {
   lesson: {
     memo: [
       'Les énergies de pesanteur, cinétique, chimique, thermique et nucléaire peuvent se stocker ; électrique et lumineuse sont des **transferts d’énergie**.',
-      'Soleil, vent, eau et bois bien géré sont **renouvelables** ; pétrole, charbon, gaz et uranium sont des stocks ; brûler du pétrole émet du dioxyde de carbone ; l’uranium laisse des déchets **radioactifs**.',
+      'Soleil, vent, eau et bois bien géré sont **renouvelables** ; pétrole, charbon, gaz et uranium ne le sont pas ; brûler du pétrole émet du dioxyde de carbone ; l’uranium laisse des déchets **radioactifs**.',
       'Exemple de **conversion d’énergie** : dans une chute, l’énergie de pesanteur est convertie en énergie cinétique.',
     ],
     ...references(

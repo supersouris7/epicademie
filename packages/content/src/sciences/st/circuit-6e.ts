@@ -17,12 +17,12 @@ const PERMUTATION =
 
 /** Rôle abrégé, pour la bulle de réponse des associations. */
 const COURT: Readonly<Record<string, string>> = {
-  'La pile': 'énergie chimique',
+  'La pile': 'part de l’énergie chimique',
   'L’interrupteur': 'coupe ou rétablit',
-  'La lampe': 'lumière',
-  'Le moteur': 'mouvement',
-  'La photopile': 'énergie solaire',
-  'Le capteur': 'signal',
+  'La lampe': 'fait de la lumière',
+  'Le moteur': 'fait un mouvement',
+  'La photopile': 'part du Soleil',
+  'Le capteur': 'envoie un signal',
 };
 const coupure = (ferme: boolean) =>
   ferme ? 'Vérifie que tu reviens à la pile sans coupure.' : 'Repère la coupure : elle arrête le courant.';
@@ -223,6 +223,12 @@ const MOTS: readonly {
       'cellule solaire',
       'une cellule solaire',
       'la cellule solaire',
+      'capteur photovoltaïque',
+      'un capteur photovoltaïque',
+      'centrale solaire',
+      'une centrale solaire',
+      'centrale photovoltaïque',
+      'une centrale photovoltaïque',
       'convertisseur photovoltaïque',
       'un convertisseur photovoltaïque',
       'le convertisseur photovoltaïque',
@@ -450,8 +456,8 @@ export const circuitElectrique: Skill = {
   version: 2,
   lesson: {
     memo: [
-      'Un **circuit électrique** à une boucle relie un **générateur**, des fils et un **récepteur**.',
-      'Un **interrupteur** peut le couper : le courant passe si le circuit est **fermé**, pas **ouvert**.',
+      'Un **circuit électrique** à une boucle relie un **générateur** (pile, **photopile**), des fils et un **récepteur**.',
+      'Un **interrupteur** peut le couper : le courant passe si le circuit est **fermé**, pas s’il est **ouvert**.',
       'Le courant ne s’use pas : tu peux intervertir les composants sans changer le fonctionnement.',
     ],
     ...references(

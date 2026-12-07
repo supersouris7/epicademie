@@ -397,6 +397,10 @@ const REPRISES = [
   'f6-accord-sujet-verbe',
   'f6-participe-etre',
   'f6-participe-avoir-cod',
+  'p6-types-mouvements',
+  'p6-vitesse',
+  'p6-sources-conversions',
+  'p6-circuit',
 ];
 
 describe('détecteur : catalogue', () => {

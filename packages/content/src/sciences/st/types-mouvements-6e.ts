@@ -417,7 +417,7 @@ export const typesMouvements: Skill = {
     memo: [
       'Décris un mouvement avec un **point de vue** : sa trajectoire peut être **rectiligne** ou **circulaire**.',
       'C’est un **mouvement uniforme** si la valeur de la vitesse reste constante.',
-      'La **rotation** de la Terre correspond au jour ; sa **révolution**, vue **héliocentrique**, à l’année.',
+      'La Terre tourne sur elle-même en un jour : c’est la **rotation** ; son tour du Soleil, ou **révolution**, dure un an (vue **héliocentrique**).',
     ],
     ...references(
       'point-de-vue',
