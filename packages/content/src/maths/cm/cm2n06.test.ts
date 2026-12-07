@@ -149,6 +149,26 @@ describe('lot ma-cm2-n06', () => {
     }
   });
 
+  it('courbe, niveau 5 : une seule phrase vraie', () => {
+    for (const q of du('lire-donnees', 5)) {
+      if (q.figure?.kind !== 'chart' || q.answer.kind !== 'choice') throw new Error('courbe et choix attendus');
+      const y = new Map(q.figure.points.map((p) => [p.x, p.y]));
+      const justes = q.answer.options.filter((o) => {
+        const [x, z, d] = nombres(o);
+        const variation = y.get(z!)! - y.get(x!)!;
+        return variation === (o.includes('monte') ? d! : -d!);
+      });
+      expect(justes, q.prompt).toEqual([q.answer.options[q.answer.correct]]);
+    }
+  });
+
+  it('stands : jamais deux fois le même prix', () => {
+    for (const q of du('propor-identifier', 5)) {
+      if (q.answer.kind !== 'choice') throw new Error('choix attendu');
+      expect(new Set(q.answer.options.map((o) => o.replace(/^Stand . : /, ''))).size, q.prompt).toBe(3);
+    }
+  });
+
   it('proportionnalité : réponses recalculées', () => {
     for (const level of [1, 2, 4] as const) {
       for (const q of du('propor-additivite', level)) {

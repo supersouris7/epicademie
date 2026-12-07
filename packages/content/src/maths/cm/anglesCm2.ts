@@ -106,6 +106,8 @@ const anglesN4 = (rng: Rng): QuestionDraft => {
 
 const OBJETS = ['une rosace', 'un éventail en papier', 'un vitrail', 'un soleil en carton', 'une mosaïque'];
 
+const petits = (n: number) => `${n} petit${n > 1 ? 's angles' : ' angle'}`;
+
 const anglesN5 = (rng: Rng): QuestionDraft => {
   const objet = rng.pick(OBJETS);
   const n = rng.int(6, 12);
@@ -117,8 +119,8 @@ const anglesN5 = (rng: Rng): QuestionDraft => {
     answer: { kind: 'number', value: r(reste) },
     traps: traps(r(reste), [
       [a + b, 'C’est ce qui est déjà collé. On cherche ce qui manque.'],
-      [n - a, `Tu as oublié le deuxième angle, de ${b} petits angles.`],
-      [n - b, `Tu as oublié le premier angle, de ${a} petits angles.`],
+      [n - a, `Tu as oublié le deuxième angle, de ${petits(b)}.`],
+      [n - b, `Tu as oublié le premier angle, de ${petits(a)}.`],
       [n + a + b, 'Tu as tout additionné. Retire ce qui est déjà collé.'],
     ]),
     hint: 'Assemble d’abord les deux angles, puis compare à l’angle droit.',
@@ -180,7 +182,7 @@ const mesureN2 = (rng: Rng): QuestionDraft => {
   const faux = [
     [90, '90° est la mesure d’un angle droit entier, pas la réponse ici.'],
     [q.a * 2, 'C’est deux fois trop grand : refais le calcul.'],
-    [q.a + 10, 'Un angle droit mesure 90°, pas 100° : refais le calcul.'],
+    [q.a + 10, 'Il y a une dizaine de trop : refais le calcul.'],
     [q.a / 2 === Math.floor(q.a / 2) ? q.a / 2 : q.a + 5, 'Refais le partage ou la somme avec les bons angles.'],
   ] as const;
   const vus = new Set<number>([q.a]);

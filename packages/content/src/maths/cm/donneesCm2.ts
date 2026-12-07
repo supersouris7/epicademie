@@ -69,59 +69,39 @@ const lireN4 = (rng: Rng): QuestionDraft => {
 
 // ——— Niveau 5 : interpréter une courbe ———
 
+/**
+ * Quatre phrases sur quatre moments différents : il faut lire deux points, trouver le sens, puis soustraire.
+ * Températures seulement : une plante ne rapetisse pas.
+ */
 const lireN5 = (rng: Rng): QuestionDraft => {
-  const { c, ys, figure } = courbe(rng, false);
-  const nom = (x: number) => (c.unite === '°C' ? `à ${x} h` : `à la semaine ${x}`);
-  const n = c.xs.length;
-  const max = Math.max(...ys);
-  const min = Math.min(...ys);
-  const ici = (x: number) => nom(x).replace(/^à/, 'À');
-  const phrases: { texte: string; vrai: boolean; pourquoi: string }[] = [];
-  for (let i = 0; i < n; i++) {
-    const x = at(c.xs, i);
-    const y = at(ys, i);
-    phrases.push({
-      texte: `La valeur la plus haute est ${nom(x)}.`,
-      vrai: y === max,
-      pourquoi: `${ici(x)}, on lit ${y} ${c.unite}. Le plus haut point est à ${max} ${c.unite}.`,
-    });
-    phrases.push({
-      texte: `La valeur la plus basse est ${nom(x)}.`,
-      vrai: y === min,
-      pourquoi: `${ici(x)}, on lit ${y} ${c.unite}. Le plus bas point est à ${min} ${c.unite}.`,
-    });
-    if (i + 1 < n) {
-      const z = at(ys, i + 1);
-      const entre = c.unite === '°C' ? `de ${x} h à ${at(c.xs, i + 1)} h` : `de la semaine ${x} à la suivante`;
-      for (const [verbe, vrai] of [
-        ['monte', z > y],
-        ['descend', z < y],
-      ] as const) {
-        phrases.push({
-          texte: `La courbe ${verbe} ${entre}.`,
-          vrai,
-          pourquoi: `Les valeurs passent de ${y} à ${z} ${c.unite}.`,
-        });
-      }
-    }
-  }
-  const bon = rng.pick(phrases.filter((p) => p.vrai));
-  const fausses = rng.shuffle(phrases.filter((p) => !p.vrai)).slice(0, 3);
+  let tiree = courbe(rng, false);
+  while (tiree.c.unite !== '°C') tiree = courbe(rng, false);
+  const { c, ys, figure } = tiree;
+  const moments = rng.shuffle(c.xs.slice(0, -1).map((_, i) => i)).slice(0, 4);
+  const phrases = moments.map((i, rang) => {
+    const [x, suivant] = [at(c.xs, i), at(c.xs, i + 1)];
+    const [y, z] = [at(ys, i), at(ys, i + 1)];
+    const ecart = Math.abs(z - y);
+    const sens = z > y ? 'monte' : 'baisse';
+    const verbe = rang === 1 ? (z > y ? 'baisse' : 'monte') : sens;
+    const dit = rang === 2 ? ecart + 2 : rang === 3 ? (ecart > 2 ? ecart - 2 : ecart + 3) : ecart;
+    return {
+      label: `De ${x} h à ${suivant} h, la température ${verbe} de ${dit} °C.`,
+      why: `On passe de ${y} à ${z} °C : la température ${sens} de ${ecart} °C.`,
+    };
+  });
+  const bon = at(phrases, 0).label;
   return {
     prompt: 'Choisis la phrase vraie d’après la courbe.',
     figure,
-    ...choice(
-      rng,
-      bon.texte,
-      fausses.map((p) => ({ label: p.texte, why: p.pourquoi })),
-    ),
-    hint: 'Vérifie chaque phrase en suivant la courbe de gauche à droite.',
+    ...choice(rng, bon, phrases.slice(1)),
+    hint: 'Pour chaque phrase, lis les deux points, puis calcule l’écart.',
     steps: [
-      'Suis la courbe de gauche à droite.',
-      'Vérifie les phrases, l’une après l’autre.',
-      `Choisis la phrase vraie : **${bon.texte}**`,
+      'Lis la température au début et à la fin.',
+      'Regarde si elle monte ou baisse, puis soustrais.',
+      `Choisis la phrase vraie : **${bon}**`,
     ],
-    targetSeconds: 60,
+    targetSeconds: 75,
   };
 };
 
@@ -142,7 +122,7 @@ const probleme2 = (rng: Rng): QuestionDraft => {
   ] as const;
   const vus = new Set<number>([bon]);
   return {
-    prompt: `Choisis l’écart entre « ${at(cats, haut)} » et « ${at(cats, bas)} ».`,
+    prompt: `Choisis l’écart entre les barres « ${at(cats, haut)} » et « ${at(cats, bas)} ».`,
     figure,
     ...choice(
       rng,

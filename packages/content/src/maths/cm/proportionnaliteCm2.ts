@@ -33,15 +33,19 @@ const identifierN5 = (rng: Rng): QuestionDraft => {
   const k = rng.int(2, 4);
   const u = rng.int(2, 6);
   const p = a * u;
+  const ajout = p + (a * k - a);
+  // Prix proche du bon, au-dessus ou au-dessous, jamais égal à celui de l'autre mauvais stand.
+  const ecart = rng.int(1, 2);
+  const proche = p * k - ecart === ajout || rng.int(0, 1) === 0 ? p * k + ecart : p * k - ecart;
   const offres = rng.shuffle([
     { prix: p * k, bon: true, why: '' },
     {
-      prix: p + (a * k - a),
+      prix: ajout,
       bon: false,
       why: `La masse est multipliée par ${k}, mais pas le prix : on a seulement ajouté.`,
     },
     {
-      prix: p * k - rng.int(1, 2),
+      prix: proche,
       bon: false,
       why: `La masse est multipliée par ${k}, le prix devrait l’être aussi.`,
     },
@@ -242,7 +246,7 @@ const addN4 = (rng: Rng): QuestionDraft => {
       [2 * v(a), `Tu as oublié les ${g.quantite(b)}.`],
       [2 * (v(a) + v(b)), `Seule la quantité ${g.quantite(a)} compte deux fois.`],
     ]),
-    hint: `Essaie avec deux fois ${g.quantite(a)}, plus ${g.quantite(b)}.`,
+    hint: 'Prends une des deux quantités deux fois, puis ajoute l’autre.',
     steps: [
       `Remarque : ${g.quantite(n)} = 2 × ${g.quantite(a)} + ${g.quantite(b)}.`,
       `Multiplie la première valeur : 2 × ${v(a)} = ${2 * v(a)}.`,

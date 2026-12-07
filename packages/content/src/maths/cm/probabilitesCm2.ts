@@ -89,7 +89,7 @@ function compte(a: number, b: number, e: Evenement, prompt: string, piege: reado
     ),
     hint: 'Écris les numéros, puis garde ceux qui conviennent.',
     steps: [
-      `Écris les numéros des jetons, de ${a} à ${b}.`,
+      `Écris les numéros, de ${a} à ${b}.`,
       `Garde ceux qui donnent « ${e.texte} » : ${liste(bon)}.`,
       `Compte-les : **${n}**.`,
     ],
@@ -153,6 +153,7 @@ const SACS = [
   { un: 'un cube', pl: 'cubes', f: false },
 ] as const;
 type Sac = (typeof SACS)[number];
+const tous = (o: Sac) => `${o.f ? 'toutes' : 'tous'} les ${o.pl}`;
 const COULEURS = ['rouge', 'bleu', 'vert', 'noir'] as const;
 type Couleur = (typeof COULEURS)[number];
 const FEMININ: Record<Couleur, string> = { rouge: 'rouge', bleu: 'bleue', vert: 'verte', noir: 'noire' };
@@ -176,7 +177,7 @@ const chancesN1 = (rng: Rng): QuestionDraft => {
     hint: 'Compte les bonnes issues, puis toutes les issues.',
     steps: [
       `Compte les ${o.pl} qui conviennent : ${a}.`,
-      `Compte tous les ${o.pl} : ${a} + ${autre} = ${b}.`,
+      `Compte ${tous(o)} : ${a} + ${autre} = ${b}.`,
       `Choisis la réponse : **${chances(a, b)}**.`,
     ],
     targetSeconds: 25,
@@ -267,7 +268,7 @@ const chancesN4 = (rng: Rng): QuestionDraft => {
     hint: `« Ne pas tirer ${teinte(c1, o)} » : quelles couleurs conviennent ?`,
     steps: [
       `Additionne les deux autres couleurs : ${y} + ${z} = ${a}.`,
-      `Compte tous les ${o.pl} : ${x} + ${a} = ${b}.`,
+      `Compte ${tous(o)} : ${x} + ${a} = ${b}.`,
       `Complète : **${a} sur ${b}**.`,
     ],
     targetSeconds: 60,
@@ -304,16 +305,16 @@ const chancesN5 = (rng: Rng): QuestionDraft => {
 
 const comparerN2 = (rng: Rng): QuestionDraft => {
   // Un évènement par nombre de faces favorables : le plus probable est unique.
-  const parNombre = rng
-    .shuffle([
-      { texte: 'obtenir 6', n: 1 },
-      { texte: 'obtenir plus de 4', n: 2 },
-      { texte: 'obtenir un nombre pair', n: 3 },
-      { texte: 'obtenir moins de 5', n: 4 },
-      { texte: 'obtenir plus de 1', n: 5 },
-    ])
-    .slice(0, 4);
-  const bon = [...parNombre].sort((a, b) => b.n - a.n)[0] ?? { texte: '', n: 0 };
+  const tous6 = [
+    { texte: 'obtenir 6', n: 1 },
+    { texte: 'obtenir plus de 4', n: 2 },
+    { texte: 'obtenir un nombre pair', n: 3 },
+    { texte: 'obtenir moins de 5', n: 4 },
+    { texte: 'obtenir plus de 1', n: 5 },
+  ];
+  // La bonne réponse change : quatre faces ou cinq.
+  const bon = at(tous6, rng.int(3, 4));
+  const parNombre = rng.shuffle([bon, ...rng.shuffle(tous6.filter((x) => x.n < bon.n)).slice(0, 3)]);
   return {
     prompt: 'On lance un dé à 6 faces. Choisis l’évènement qui a le plus de chances.',
     ...choice(
@@ -385,7 +386,7 @@ const comparerN4 = (rng: Rng): QuestionDraft => {
   const sorti = rng.int(0, 1) === 0;
   const bon = chances(1, 6);
   return {
-    prompt: `Le ${face} ${sorti ? 'vient de sortir' : 'n’est pas sorti'} lors des ${n} derniers lancers d’un dé. On relance. Choisis les chances d’obtenir ${face}.`,
+    prompt: `Avec un dé à 6 faces, le ${face} ${sorti ? `est sorti ${n} fois de suite` : `n’est pas sorti en ${n} lancers`}. On relance. Choisis les chances d’obtenir ${face}.`,
     ...choice(rng, bon, [
       { label: 'Plus de 1 chance sur 6', why: 'Le dé ne « se souvient » pas des lancers d’avant.' },
       { label: 'Moins de 1 chance sur 6', why: 'Le dé ne « se souvient » pas des lancers d’avant.' },
@@ -410,7 +411,7 @@ const comparerN5 = (rng: Rng): QuestionDraft => {
   let conseil: string;
   if (cas === 0) {
     // Tout est doublé ou triplé : mêmes chances.
-    const g = rng.int(1, 4);
+    const g = rng.int(2, 4);
     const t = g + rng.int(1, 4);
     const k = rng.int(2, 3);
     a = [g, t];
@@ -486,7 +487,7 @@ export function probabilitesCm2({ S, id }: Contexte): readonly Skill[] {
       'Comparer des probabilités dans des cas simples',
       [
         'Sur un même total, plus d’issues gagnantes donnent plus de chances.',
-        'Si les totaux changent, compare à la moitié.',
+        'Si les totaux changent, regarde la part des gagnants, par exemple la moitié.',
         'Un dé ne « se souvient » pas du lancer d’avant.',
       ],
       parNiveau([comparerN1, comparerN2, comparerN3, comparerN4, comparerN5]),
