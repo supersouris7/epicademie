@@ -34,6 +34,7 @@ function euclideEnContexte(rng: Rng) {
       max: 12,
       text: (n: string) => `Une mission spatiale dure ${n} heures.`,
       whole: 'jours',
+      full: 'entiers',
       left: 'heures',
     },
     {
@@ -52,7 +53,7 @@ function euclideEnContexte(rng: Rng) {
   const good = askRest ? rest : q;
   return {
     prompt:
-      `${ctx.text(big(n))} ${askRest ? `Combien ${de(ctx.left)} reste-t-il après les ${ctx.whole} entières ?` : `Combien ${de(ctx.whole)} entières cela fait-il ?`}`.replace(
+      `${ctx.text(big(n))} ${askRest ? `Combien ${de(ctx.left)} reste-t-il après les ${ctx.whole} ${ctx.full ?? 'entières'} ?` : `Combien ${de(ctx.whole)} ${ctx.full ?? 'entières'} cela fait-il ?`}`.replace(
         'boîtes pleines entières',
         'boîtes pleines',
       ),
@@ -94,7 +95,7 @@ const divisionEuclidienne = cinqNiveaux(
         const rest = level === 1 && q <= d ? ((q + 1) % (d - 1)) + 1 : rng.int(1, d - 1);
         const n = d * q + rest;
         const find = [
-          `Cherche le plus grand multiple de ${d} qui ne dépasse pas ${big(n)}.`,
+          `Cherche le plus grand multiple de ${d} qui ne dépasse pas ${big(n)} : ${d} × ${q} = ${big(d * q)}.`,
           `Calcule ce qui dépasse : ${big(n)} − ${big(d * q)} = ${rest}.`,
         ];
         const hint = `Cherche le plus grand multiple de ${d} sans dépasser ${big(n)}.`;
@@ -172,7 +173,7 @@ const divisionEuclidienne = cinqNiveaux(
           hint: 'Pense à l’égalité : dividende = diviseur × quotient + reste.',
           steps: [
             biggest
-              ? `Trouve le reste : il doit être plus petit que ${d}.`
+              ? `Trouve le reste : le plus grand nombre plus petit que ${d} est ${d - 1}.`
               : `Repère le diviseur ${d} et le quotient ${q}.`,
             `Multiplie le diviseur par le quotient : ${d} × ${q} = ${big(d * q)}.`,
             `Ajoute le reste ${rest} : le dividende est **${big(n)}**.`,
@@ -200,9 +201,14 @@ const divisionDecimale = cinqNiveaux(
     (rng, level) => {
       const check = (q: Rational, d: number, n: Rational) =>
         `Vérifie : ${d} × ${fmt(q)} = ${fmt(n)}. Le quotient est **${fmt(q)}**.`;
+      const entiere = (n: Rational, d: number) => {
+        const e = Math.floor(toNumber(n));
+        const rest = e % d;
+        return `Divise d’abord la partie entière : dans ${e}, ${d} entre ${Math.floor(e / d)} fois${rest ? `, reste ${rest}` : ''}.`;
+      };
       const poser = (n: Rational, d: number) => [
-        `Pose la division de ${fmt(n)} par ${d}.`,
-        'Place la virgule au quotient quand tu passes aux dixièmes.',
+        entiere(n, d),
+        'Place la virgule au quotient, puis divise les chiffres après la virgule.',
       ];
       if (level <= 2) {
         const d = level === 1 ? rng.int(2, 4) : rng.int(3, 9);
@@ -256,10 +262,7 @@ const divisionDecimale = cinqNiveaux(
           steps: [
             ...(level === 3
               ? poser(n, d)
-              : [
-                  `Pose la division de ${fmt(n)} par ${d}.`,
-                  'Ajoute des zéros après la virgule tant qu’il reste quelque chose.',
-                ]),
+              : [entiere(n, d), 'Place la virgule, puis ajoute des zéros tant qu’il reste quelque chose.']),
             check(q, d, n),
           ],
           targetSeconds: level === 3 ? 45 : 60,

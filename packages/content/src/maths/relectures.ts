@@ -182,4 +182,13 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm6-produit-decimaux', version: 2, lot: 'ma-6e-n01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'm6-ordre-grandeur', version: 2, lot: 'ma-6e-n01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'm6-problemes-multiplication', version: 2, lot: 'ma-6e-n01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'm6-division-euclidienne', version: 2, lot: 'ma-6e-n02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'm6-division-decimale', version: 2, lot: 'ma-6e-n02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'm6-problemes-division', version: 2, lot: 'ma-6e-n02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'm6-fraction-quotient', version: 3, lot: 'ma-6e-n02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'm6-fractions-egales', version: 2, lot: 'ma-6e-n02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'm6-comparer-fractions', version: 2, lot: 'ma-6e-n02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'm6-addition-fractions', version: 2, lot: 'ma-6e-n02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'm6-fraction-fois-entier', version: 2, lot: 'ma-6e-n02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'm6-problemes-fractions', version: 2, lot: 'ma-6e-n02', date: '2026-12-07', verdict: 'ok' },
 ];

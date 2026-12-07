@@ -75,6 +75,10 @@ describe('lot ma-6e-n02', () => {
     expect(withTwoTraps).toBeGreaterThan(300);
   });
 
+  it('division euclidienne en contexte : accord de « entier »', () => {
+    for (const q of questions('m6-division-euclidienne', 5)) expect(q.prompt).not.toContain('jours entières');
+  });
+
   it('division euclidienne', () => {
     for (const q of questions('m6-division-euclidienne', 1)) {
       const [n, d] = values(q.prompt);
@@ -197,8 +201,8 @@ describe('lot ma-6e-n02', () => {
       const a = q.answer;
       if (a.kind !== 'order') throw new Error('ordre attendu');
       const sorted = a.correct.map((i) => {
-        const m = new RegExp(String.raw`${a.items[i]} \{(\d+)/(\d+)\}`).exec(q.prompt)!;
-        return Number(m[1]) / Number(m[2]);
+        const m = new RegExp(String.raw`${a.items[i]} ((?:\d+ \+ )?\{\d+/\d+\})`).exec(q.prompt)!;
+        return toNumber(valueOf(m[1]!));
       });
       const down = q.prompt.includes('de la plus grande');
       expect(sorted, q.prompt).toEqual([...sorted].sort((x, y) => (down ? y - x : x - y)));

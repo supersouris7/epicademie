@@ -107,7 +107,7 @@ const fractionQuotient: Skill = {
             hint: 'La division ne tombe pas juste : garde une fraction.',
             steps: [
               `Cherche le quotient de ${a} par ${b}.`,
-              'Écris-le en fraction : la valeur reste exacte.',
+              `Écris-le en fraction : ${a} en haut, ${b} en bas.`,
               `Vérifie la multiplication par ${b} : la réponse est **${rawFrac(a, b)}**.`,
             ],
             targetSeconds: 40,
@@ -279,7 +279,7 @@ function rangerFractions(rng: Rng, level: Level) {
     if (n % d === 0) continue;
     const value = (n * base) / d;
     if (picked.some((p) => p.value === value)) continue;
-    const asMixed = level === 4 && n > d && picked.length % 2 === 0;
+    const asMixed = n > d && picked.length % 2 === 0;
     picked.push({ value, text: asMixed ? mixte(n, d) : rawFrac(n, d) });
   }
   const down = rng.int(0, 1) === 1;
@@ -422,7 +422,7 @@ function troisQuantites(rng: Rng) {
     `Une carafe vide reçoit ${A} L de jus, puis ${B} L d’eau. ${who} en boit ${Cf} L. Quelle quantité reste-t-il, en L ?`,
     `Un seau vide reçoit ${A} kg de sable, puis ${B} kg. On en retire ${Cf} kg. Quelle masse reste-t-il, en kg ?`,
     `${who} assemble un ruban de ${A} m et un de ${B} m, bout à bout. On coupe ${Cf} m. Quelle longueur reste-t-il, en m ?`,
-    `${who} marche ${A} km, puis ${B} km, puis revient en arrière de ${Cf} km. À quelle distance du départ arrive-t-on, en km ?`,
+    `${who} marche tout droit ${A} km, puis ${B} km, puis recule de ${Cf} km. À quelle distance du départ est ${who}, en km ?`,
   ]);
   return {
     prompt,
@@ -477,7 +477,10 @@ function denominateursMultiples(rng: Rng, level: Level) {
     answer: fraction(res),
     traps: traps(res, [
       [r(minus ? Math.abs(a - b) : a + b, D), `Transforme d’abord ${rawFrac(a, d)} en ${D}ᵉˢ.`],
-      [r(minus ? Math.abs(a - b) : a + b, D + (minus ? -d : d)), 'On n’additionne pas les dénominateurs.'],
+      [
+        r(minus ? Math.abs(a - b) : a + b, D + (minus ? -d : d)),
+        minus ? 'On ne soustrait pas les dénominateurs.' : 'On n’additionne pas les dénominateurs.',
+      ],
     ]),
     hint: `Écris d’abord les deux fractions en ${D}ᵉˢ.`,
     steps: [
@@ -496,7 +499,7 @@ const additionFractions = cinqNiveaux(
     'Additionner et soustraire des fractions',
     [
       'Même **dénominateur** : calcule avec les numérateurs et garde le dénominateur : {2/7} + {3/7} = {5/7}.',
-      'Sinon, écris d’abord les fractions avec le même dénominateur : {1/2} + {1/4} = {2/4} + {1/4}.',
+      'Sinon, écris d’abord les fractions avec le même dénominateur : {1/2} + {1/4} = {2/4} + {1/4} = {3/4}.',
     ],
     (rng, level) => {
       if (level <= 2) {
@@ -510,7 +513,7 @@ const additionFractions = cinqNiveaux(
         return {
           prompt: `Choisis le résultat de ${rawFrac(a, d)} ${sign} ${rawFrac(b, d)}.`,
           ...qcm(rng, level === 1 ? 3 : 4, good, [
-            [rawFrac(res, 2 * d), 'On n’additionne pas les dénominateurs.'],
+            [rawFrac(res, 2 * d), minus ? 'Ne change pas le nombre du bas.' : 'On n’additionne pas les dénominateurs.'],
             [rawFrac(minus ? a + b : res + 1, d), minus ? 'Regarde bien le signe.' : 'Recompte les parts.'],
             [rawFrac(res, d * d), 'Le dénominateur ne change pas.'],
             [rawFrac(res + 2, d), 'Recompte les parts.'],
@@ -875,7 +878,8 @@ const problemesFractions = cinqNiveaux(
         ]),
         hint: 'Calcule ce qui reste après la première étape.',
         steps: [
-          `Calcule le premier reste : ${total} − ${first} = ${rest}.`,
+          `Calcule la première partie : ${rawFrac(a, d1)} de ${total}, soit ${first}.`,
+          `Enlève-la du total : ${total} − ${first} = ${rest}.`,
           `Prends ${rawFrac(1, d2)} de ce reste : ${rest} ÷ ${d2} = ${second}.`,
           `Enlève cette partie : ${rest} − ${second} = **${good}**.`,
         ],
