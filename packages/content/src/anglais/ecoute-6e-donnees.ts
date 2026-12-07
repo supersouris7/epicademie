@@ -515,7 +515,7 @@ export const UPDATES: readonly Update[] = [
       ['du lait et des œufs', '« Don’t buy milk » : pas de lait.'],
     ),
     key: 'Please buy some bread and some eggs.',
-    why: '« Please buy… » donne la liste ; « Don’t buy… » écarte le lait.',
+    why: '« Please buy » donne la liste ; « Don’t buy » écarte le lait.',
   },
   {
     context: 'La professeure parle de la sortie.',
@@ -903,7 +903,7 @@ export const CULTURE: readonly Culture[] = [
       ['un personnage qui déteste Noël', 'Celui qui déteste Noël est le Grinch.'],
       ['un président américain', 'Finn McCool est un héros de légende.'],
     ),
-    fact: 'Finn McCool, géant et héros populaire d’Irlande, construit dans la légende la Giant’s Causeway pour aller en Écosse.',
+    fact: 'Finn McCool, géant d’Irlande, construit dans la légende la Giant’s Causeway pour aller en Écosse.',
     pair: ['Finn McCool', 'un géant d’Irlande'],
     document: {
       title: 'A legend',
