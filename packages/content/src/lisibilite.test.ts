@@ -496,6 +496,10 @@ const REPRISES = [
   'v5-biodiversite',
   'v5-respiration-humaine',
   'v5-circulation',
+  'v5-caracteres-partages',
+  'v5-groupes-emboites',
+  'v5-parentes',
+  'v5-espece',
   'v5-digestion',
   'v5-effort',
   // lot rp-ge-5e-04
