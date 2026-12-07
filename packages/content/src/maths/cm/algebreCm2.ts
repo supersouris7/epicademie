@@ -22,7 +22,7 @@ const c2 = (n: number) => fmt(dec(n, 2));
 const egaliteNiveau1 = (rng: Rng): QuestionDraft =>
   tirer(() => {
     const a = rng.int(3, 9);
-    const x = rng.int(6, 15);
+    const x = rng.int(4, 10);
     const n = a * x;
     if (!toutesDifferentes(x, n - a, n + a)) return null;
     const trou = rng.int(0, 1) === 0 ? `… × ${a}` : `${a} × …`;
@@ -267,7 +267,7 @@ const progNiveau4 = (rng: Rng): QuestionDraft => {
     steps: [
       `Pars du résultat et enlève ${a} : ${res} − ${a} = ${res - a}.`,
       `Défais la multiplication : divise ${res - a} par ${b}.`,
-      `Vérifie avec le programme : le nombre choisi est **${x}**.`,
+      `Vérifie : ${x} × ${b} + ${a} = ${res}. Tu avais choisi **${x}**.`,
     ],
     targetSeconds: 55,
   };
@@ -298,7 +298,8 @@ const progNiveau5 = (rng: Rng): QuestionDraft =>
     const applique = (o: readonly number[]) => o.reduce((v, i) => at(ops, i)[1](v), x);
     const bon = rng.pick(ORDRES);
     const cible = applique(bon);
-    if (cible <= 0 || ORDRES.filter((o) => applique(o) === cible).length !== 1) return null;
+    // Départ plus grand que le nombre enlevé : aucun ordre ne passe sous zéro (hors programme).
+    if (x <= c || ORDRES.filter((o) => applique(o) === cible).length !== 1) return null;
     const montre = rng.shuffle([0, 1, 2]);
     const correct = bon.map((i) => montre.indexOf(i));
     if (correct.every((v, i) => v === i)) return null;
@@ -410,7 +411,7 @@ const suiteNiveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Essaie de multiplier, puis d’ajouter ou d’enlever un petit nombre.',
     steps: [
-      `Compare ${s} et ${termes[1]} : teste « × ${k} puis ${signe} ${c} ».`,
+      `Calcule ${s} × ${k} = ${s * k}, puis ${signe} ${c} : tu trouves ${termes[1]}.`,
       `Vérifie avec ${termes[1]} et ${termes[2]} : la règle marche.`,
       `Calcule ${dernier} × ${k} ${signe} ${c} : le suivant est **${suivant}**.`,
     ],
@@ -436,7 +437,7 @@ const suiteNiveau5 = (rng: Rng): QuestionDraft => {
       `${rng.pick(NAMES)} note son total d’épargne chaque semaine : ${termes} ; … euros. Quel sera ce total la ${n}e semaine ?`,
       '€',
     ],
-    [`Les maisons d’un côté de rue portent les numéros ${termes} ; … Quel est le numéro de la ${n}e maison ?`, ''],
+    [`Les balises d’un jeu de piste portent les numéros ${termes} ; … Quel est le numéro de la ${n}e balise ?`, ''],
   ] as const);
   return {
     prompt: texte,
@@ -494,7 +495,7 @@ const motifNiveau2 = (rng: Rng): QuestionDraft =>
       prompt: `${etapes(compte)} Choisis le nombre de carreaux de l’étape ${n}.`,
       figure: figureMotif(compte),
       ...choice(rng, String(compte(n)), [
-        { label: String(pas * n), why: `Le motif 1 a ${carr(debut)} : ne pars pas de zéro.` },
+        { label: String(pas * n), why: `Ne fais pas seulement ${n} × ${pas}. L’étape 1 a ${carr(debut)}.` },
         { label: String(compte(n - 1)), why: `C’est l’étape ${n - 1} : continue encore.` },
         { label: String(compte(n + 1)), why: `C’est l’étape ${n + 1} : tu es allé trop loin.` },
       ]),
@@ -517,7 +518,7 @@ const motifEtape = (rng: Rng, min: number, max: number, secondes: number): Quest
     figure: figureMotif(compte),
     answer: num(compte(n)),
     traps: traps(r(compte(n)), [
-      [pas * n, `Le motif 1 a ${carr(debut)} : ne pars pas de zéro.`],
+      [pas * n, `Ne fais pas seulement ${n} × ${pas}. L’étape 1 a ${carr(debut)}.`],
       [debut + pas * n, `De l’étape 1 à l’étape ${n}, il y a ${n - 1} ajouts, pas ${n}.`],
     ]),
     hint: 'Compte le nombre d’ajouts depuis l’étape 1.',

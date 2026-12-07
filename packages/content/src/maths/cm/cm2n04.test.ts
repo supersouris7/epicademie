@@ -122,6 +122,9 @@ describe('lot ma-cm2-n04', () => {
           return items[i]!.startsWith('ajouter') ? v + k : items[i]!.startsWith('enlever') ? v - k : v * k;
         }, depart);
       expect(permutations.filter((o) => applique(o) === but)).toEqual([[...correct]]);
+      // Aucun ordre essayé ne passe sous zéro : les nombres négatifs ne sont pas au programme du CM2.
+      const enleve = nombres(items.find((i) => i.startsWith('enlever'))!)[0]!;
+      expect(depart, q.prompt).toBeGreaterThan(enleve);
     }
   });
 
@@ -191,7 +194,7 @@ describe('lot ma-cm2-n04', () => {
     verifier('conversions-contenance', [5], (n, p) =>
       p.includes('verres')
         ? (n[0]! * n[1]!) / 100
-        : p.includes('cuve')
+        : p.includes('bidon')
           ? (n[0]! * 100) / n[1]!
           : n[0]! * 100 - n[1]! * n[2]!,
     );

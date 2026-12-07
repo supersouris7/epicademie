@@ -67,7 +67,7 @@ const convNiveau2 =
       ...choice(rng, dire(res), [
         { label: dire(dec(c * p10(k + 1), 2)), why: `La virgule est trop à droite : ${relation(de.u, vers.u, k)}.` },
         { label: dire(dec(c * p10(k - 1), 2)), why: `La virgule est trop à gauche : ${relation(de.u, vers.u, k)}.` },
-        { label: dire(dec(c, 2 + k)), why: `Tu as divisé : ${vers.u} est plus petite, il en faut davantage.` },
+        { label: dire(dec(c, 2 + k)), why: `Tu as divisé. L’unité ${vers.u} est plus petite : il en faut davantage.` },
       ]),
       hint: `Cherche combien de ${vers.u} font 1 ${de.u}.`,
       steps: [
@@ -90,7 +90,7 @@ const convNiveau3 =
       prompt: `Complète : ${big(x)} ${de.u} = … ${vers.u}`,
       answer: num(res, vers.u),
       traps: traps(res, [
-        [r(x * p10(k)), `Tu as multiplié : ${vers.u} est plus grande, il en faut moins.`],
+        [r(x * p10(k)), `Tu as multiplié. L’unité ${vers.u} est plus grande : il en faut moins.`],
         [dec(x, k + 1), `La virgule est trop à gauche : ${relation(vers.u, de.u, k)}.`],
         [dec(x, k - 1), `La virgule est trop à droite : ${relation(vers.u, de.u, k)}.`],
       ]),
@@ -302,13 +302,13 @@ const pbContenance: Grandeur['problemes'] = [
     const cl = rng.pick([20, 25, 50, 75].filter((v) => (l * 100) % v === 0));
     const res = (l * 100) / cl;
     return {
-      prompt: `Une cuve contient ${l} L de jus. On remplit des bouteilles de ${cl} cL. Combien de bouteilles remplit-on ?`,
+      prompt: `Un bidon contient ${l} L de jus. On remplit des bouteilles de ${cl} cL. Combien de bouteilles remplit-on ?`,
       answer: num(res),
       traps: traps(r(res), [
         [r(l * 10, cl), '1 L = 100 cL, pas 10 cL.'],
         [l * 100 - cl, 'Remplir des bouteilles, c’est partager : divise.'],
       ]),
-      hint: 'Mets la cuve en centilitres.',
+      hint: 'Mets le bidon en centilitres.',
       steps: [
         `Convertis : ${l} L = ${big(l * 100)} cL.`,
         `Cherche combien de fois ${cl} cL entrent dedans.`,
@@ -323,7 +323,7 @@ const pbContenance: Grandeur['problemes'] = [
     const litres = rng.pick([10, 12, 15]);
     const res = hl * 10 - seaux * litres;
     return {
-      prompt: `Un récupérateur contient ${fmt(dec(hl, 1))} hL de pluie. On prend ${seaux} seaux de ${litres} L. Combien de litres reste-t-il ?`,
+      prompt: `Une réserve contient ${fmt(dec(hl, 1))} hL d’eau de pluie. On prend ${seaux} seaux de ${litres} L. Combien de litres reste-t-il ?`,
       answer: num(res, 'L'),
       traps: traps(r(res), [
         [hl * 10 - litres, `Il y a ${seaux} seaux : enlève ${seaux} fois ${litres} L.`],
@@ -388,7 +388,7 @@ const OBJETS = (
     ['contenance', 'la contenance d’une brique de jus individuelle', 20, 'cL'],
     ['contenance', 'la contenance d’un arrosoir', 10, 'L'],
     ['contenance', 'la contenance d’un réservoir de voiture', 50, 'L'],
-    ['contenance', 'la contenance d’une piscine de jardin', 100, 'hL'],
+    ['contenance', 'la contenance d’une grande piscine hors-sol', 100, 'hL'],
     ['contenance', 'la contenance d’une grande cuve de ferme', 50, 'hL'],
   ] as const
 ).map(([cle, sujet, valeur, u]) => ({ cle, sujet, valeur, u }));
@@ -464,7 +464,7 @@ const uniteNiveau4 = (rng: Rng): QuestionDraft => {
     if (choisis.length < 5 && !choisis.some((c) => c.u === o.u)) choisis.push(o);
   }
   return {
-    prompt: `Associe à son unité : ${choisis.map((o) => o.sujet.replace(/^.*? (d’une?|entre) /, '')).join(' ; ')}.`,
+    prompt: `Associe chaque mesure à son unité : ${choisis.map((o) => o.sujet.replace(/^.*? (d’une?|entre) /, '')).join(' ; ')}.`,
     answer: associer(
       rng,
       choisis.map((o) => [`${majuscule(o.sujet)} : environ ${o.valeur} …`, o.u] as const),
@@ -498,7 +498,8 @@ const uniteNiveau5 = (rng: Rng): QuestionDraft =>
       `${majuscule(q.o.sujet)} : environ ${big(valeur)} ${q.u}.`;
     // Cent fois trop petit ou trop grand : le nombre le plus long n'est pas toujours la phrase fausse.
     const reduit = faux.valeur % 100 === 0 && rng.int(0, 1) === 0;
-    const bonne = dire(faux, reduit ? faux.valeur / 100 : faux.valeur * 100);
+    const affichee = reduit ? faux.valeur / 100 : faux.valeur * 100;
+    const bonne = dire(faux, affichee);
     return {
       prompt: `${rng.pick(NAMES)} a converti des mesures. Choisis la phrase impossible.`,
       ...choice(
@@ -512,7 +513,7 @@ const uniteNiveau5 = (rng: Rng): QuestionDraft =>
       hint: 'Reviens à une unité plus grande avant de juger.',
       steps: [
         'Convertis chaque mesure dans une unité plus grande.',
-        'Imagine alors la mesure.',
+        `Repère : ${big(affichee)} ${faux.u}, c’est ${fmt(reduit ? dec(faux.o.valeur, 2) : r(faux.o.valeur * 100))} ${faux.o.u}.`,
         `Garde la phrase impossible : **${bonne}**`,
       ],
       targetSeconds: 60,
