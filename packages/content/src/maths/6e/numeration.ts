@@ -24,6 +24,8 @@ const chiffreDe = (milli: number, rang: Rang) => Math.floor(milli / rang.milli) 
 function chiffresDistincts(rng: Rng, from: number, to: number) {
   const digits = rng.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, to - from + 1);
   if (digits[0] === 0) digits.reverse();
+  // Un 0 en dernière décimale ne s’écrirait pas : on le remonte d’un rang.
+  if (from + digits.length > 4 && digits.at(-1) === 0) digits.splice(-2, 2, 0, digits.at(-2) ?? 1);
   const milli = digits.reduce((sum, d, i) => sum + d * (RANGS[from + i]?.milli ?? 0), 0);
   return { milli, rangs: RANGS.slice(from, to + 1) };
 }
@@ -56,7 +58,7 @@ const rang = S(
         hint: 'Repère d’abord le chiffre des unités, puis compte les places.',
         steps: [
           'Repère le chiffre des unités : il est juste avant la virgule, ou à la fin.',
-          'Avance place par place : dizaines et centaines à gauche, dixièmes et centièmes à droite.',
+          'Avance place par place : dizaines, centaines, milliers à gauche ; dixièmes, centièmes à droite.',
           `Lis la place des ${asked.name} : le chiffre est **${good}**.`,
         ],
         targetSeconds: 15,
@@ -114,7 +116,12 @@ const rang = S(
       };
     }
     const ctx = rng.pick([
-      { per: 10, scale: 1, text: (t: string) => `Un club paie ${t} € avec des billets de 10 €.`, what: 'billets' },
+      {
+        per: 10,
+        scale: 1,
+        text: (t: string) => `Dans un jeu, tu paies ${t} € avec des billets de 10 €.`,
+        what: 'billets',
+      },
       { per: 100, scale: 1, text: (t: string) => `Une mercerie range ${t} perles en sachets de 100.`, what: 'sachets' },
       {
         per: 10,
@@ -122,7 +129,12 @@ const rang = S(
         text: (t: string) => `Tao échange ${t} € contre des pièces de 10 centimes.`,
         what: 'pièces',
       },
-      { per: 100, scale: 1, text: (t: string) => `Une mairie paie ${t} € avec des billets de 100 €.`, what: 'billets' },
+      {
+        per: 100,
+        scale: 1,
+        text: (t: string) => `Dans un jeu, la banque donne ${t} € en billets de 100 €.`,
+        what: 'billets',
+      },
     ]);
     const count = rng.int(23, 987);
     // En centimes : `count` pièces de 10 centimes font `count / 10` euros.
@@ -207,7 +219,7 @@ const grandsNombres = S(
     }
     if (level === 3) {
       const m = rng.int(2, 999);
-      const k = rng.int(1, 99);
+      const k = rng.int(2, 99);
       const u = rng.int(1, 99);
       const value = m * MILLION + k * 1000 + u;
       return {
@@ -351,7 +363,8 @@ const ecrituresDecimales = S(
     if (level === 4) {
       const u = rng.int(1, 9);
       const t = rng.int(1, 9);
-      const m = rng.int(11, 99);
+      let m = rng.int(11, 99);
+      if (m % 10 === 0) m += 1;
       const value = add(add(r(u), r(t, 10)), r(m, 1000));
       const terms = rng.shuffle([String(u), rawFrac(t, 10), rawFrac(m, 1000)]);
       return {
@@ -373,8 +386,8 @@ const ecrituresDecimales = S(
     const ctx = rng.pick([
       { what: 'Une piste mesure', unit: 'km' },
       { what: 'Un colis pèse', unit: 'kg' },
-      { what: 'Un arrosoir contient', unit: 'L' },
-      { what: 'Une planche mesure', unit: 'm' },
+      { what: 'Un bidon contient', unit: 'L' },
+      { what: 'Un câble mesure', unit: 'm' },
       { what: 'Une randonnée fait', unit: 'km' },
     ]);
     const places = rng.int(1, 2);
@@ -490,8 +503,8 @@ const comparerDecimaux = S(
     ] as const);
     const base = rng.int(sport.base[0], sport.base[1]);
     const t = rng.int(2, 8) * 10;
-    const cents = [t, t + rng.int(1, 9), rng.int(1, 9), t - 10 + rng.int(1, 9)];
-    const who = distinct(rng, 4, () => rng.pick(NAMES));
+    const cents = [t, t + rng.int(1, 9), rng.int(1, 9), t - 10 + rng.int(1, 9), t + 10 + rng.int(1, 9)];
+    const who = distinct(rng, 5, () => rng.pick(NAMES));
     const rows = cents.map((c, i) => ({ c, label: `${who[i]} : ${fmt(add(r(base), dec(c, 2)))} ${sport.unit}` }));
     const sorted = [...rows].sort((a, b) => (sport.low ? a.c - b.c : b.c - a.c)).map((x) => x.label);
     const order = ranger(rng, sorted);
@@ -535,7 +548,7 @@ function depuisArrondi(rng: Rng) {
   const good = mid + rng.pick([-5, -4, -3, -2, -1, 1, 2, 3, 4]);
   const shown = `${fmt(dec(tenths, 1))} ${ctx.unit}`;
   return {
-    prompt: `${ctx.tool} affiche ${shown}, arrondi au dixième. Choisis ${ctx.what} possible.`,
+    prompt: `${ctx.tool} affiche ${shown}, arrondi au dixième. Choisis une valeur possible pour ${ctx.what}.`,
     ...qcm(rng, 4, value(good), [
       [value(mid + rng.int(5, 9)), `Ce nombre s’arrondit au dixième supérieur, pas à ${shown}.`],
       [value(mid - rng.int(6, 9)), `Ce nombre s’arrondit au dixième inférieur, pas à ${shown}.`],
@@ -589,7 +602,9 @@ const arrondir = S(
       steps: [
         `Encadre ${fmt(x)} entre ${fmt(r(kept, scale))} et ${fmt(r(kept + 1, scale))}.`,
         `Regarde le chiffre juste après la place demandée : c’est ${next}.`,
-        up ? `Monte, car ${next} est entre 5 et 9.` : `Garde, car ${next} est entre 0 et 4.`,
+        up
+          ? `Prends le nombre du haut, car ${next} est entre 5 et 9.`
+          : `Prends le nombre du bas, car ${next} est entre 0 et 4.`,
         `Écris l’arrondi : **${fmt(rounded)}**.`,
       ],
       targetSeconds: level === 4 ? 30 : 18,

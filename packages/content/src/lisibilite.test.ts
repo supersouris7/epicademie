@@ -84,6 +84,7 @@ const REPRISES = [
   'm6-grands-nombres',
   'm6-ecritures-decimales',
   'm6-comparer-decimaux',
+  'm6-arrondir',
   'm6-encadrer',
   'm6-add-decimaux',
   'm6-fois-10',

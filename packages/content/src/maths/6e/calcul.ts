@@ -37,7 +37,7 @@ const addDecimaux = S(
         hint: 'Additionne d’abord les dixièmes. Dix dixièmes font une unité.',
         steps: [
           `Additionne les dixièmes : ${da} + ${db} = ${da + db}.`,
-          'Garde les dixièmes et retiens 1 unité.',
+          `Écris ${da + db - 10} dixièmes et retiens 1 unité.`,
           `Additionne les unités avec la retenue : **${fmt(good)}**.`,
         ],
         targetSeconds: 20,
@@ -100,7 +100,9 @@ const addDecimaux = S(
         ]),
         hint: `Écris ${total} avec deux zéros après la virgule.`,
         steps: [
-          `Écris ${total} sous la forme ${total},00.`,
+          hole
+            ? `Cherche ce qui manque : calcule ${total} − ${fmt(part)}.`
+            : `Écris ${total} sous la forme ${total},00.`,
           `Soustrais ${fmt(part)} rang par rang, en commençant à droite.`,
           `Vérifie par une addition, puis écris **${fmt(good)}**.`,
         ],
@@ -129,7 +131,7 @@ const addDecimaux = S(
       {
         unit: 'L',
         total: 12,
-        text: (t: string, a: string, b: string) => `Un bidon contient ${t} L d’eau. On verse ${a} L, puis ${b} L.`,
+        text: (t: string, a: string, b: string) => `Un bidon contient ${t} L d’eau. On en utilise ${a} L, puis ${b} L.`,
         ask: 'Combien d’eau reste-t-il, en L ?',
       },
     ]);
@@ -248,13 +250,40 @@ const fois10 = S(
         lot: 'feuilles identiques empilées mesurent',
         one: 'une feuille',
         unit: 'mm',
+        min: 8,
+        max: 15,
+        places: 2,
         verb: 'Quelle est l’épaisseur d’',
       },
-      { lot: 'trombones identiques pèsent', one: 'un trombone', unit: 'g', verb: 'Quelle est la masse d’' },
-      { lot: 'gouttes identiques font', one: 'une goutte', unit: 'mL', verb: 'Quel est le volume d’' },
-      { lot: 'perles identiques alignées mesurent', one: 'une perle', unit: 'cm', verb: 'Quelle est la longueur d’' },
+      {
+        lot: 'trombones identiques pèsent',
+        one: 'un trombone',
+        unit: 'g',
+        verb: 'Quelle est la masse d’',
+        min: 3,
+        max: 9,
+        places: 1,
+      },
+      {
+        lot: 'gouttes identiques font',
+        one: 'une goutte',
+        unit: 'mL',
+        verb: 'Quel est le volume d’',
+        min: 4,
+        max: 9,
+        places: 2,
+      },
+      {
+        lot: 'perles identiques alignées mesurent',
+        one: 'une perle',
+        unit: 'cm',
+        verb: 'Quelle est la longueur d’',
+        min: 3,
+        max: 15,
+        places: 1,
+      },
     ]);
-    const one = dec(nonRond(rng, 2, 98), ctx.unit === 'g' || ctx.unit === 'cm' ? 1 : 2);
+    const one = dec(nonRond(rng, ctx.min, ctx.max), ctx.places);
     const total = mul(one, r(n));
     return {
       prompt: `${big(n)} ${ctx.lot} ${fmt(total)} ${ctx.unit}. ${ctx.verb}${ctx.one}, en ${ctx.unit} ?`,
@@ -298,7 +327,9 @@ const produitDecimaux = S(
   (rng, level) => {
     if (level <= 2) {
       const p = nonRond(rng, 12, 38);
-      const q = nonRond(rng, 12, 28);
+      let q = nonRond(rng, 12, 28);
+      // Un produit terminé par 0 ferait mentir la règle « compte les chiffres après les virgules ».
+      while ((p * q) % 10 === 0) q += 1;
       const [da, db] =
         level === 1
           ? [1, 1]
@@ -592,7 +623,7 @@ const problemesMultiplication = S(
         ...(level === 4
           ? {
               steps: [
-                `Remarque : ${fmt(qty)} ${shop.unit} est moins qu’une unité, tu paieras moins.`,
+                `Remarque : tu prends moins de 1 ${shop.unit}, donc tu paies moins de ${euros(price)} €.`,
                 `Multiplie quand même : ${euros(price)} × ${fmt(qty)}.`,
                 `Écris le prix : **${euros(total)} €**.`,
               ],
