@@ -22,8 +22,8 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     { ...serie, texte: 'Une pile, un moteur et une lampe se suivent sur une seule boucle' },
     { ...derivation, texte: 'Deux lampes ont chacune leur branche, entre les deux mêmes points du circuit' },
     { ...derivation, texte: 'Un moteur et une lampe sont sur deux branches séparées, entre les mêmes points' },
-    { ...ouvert, texte: 'Un fil est débranché dans la seule boucle : le courant ne passe plus' },
-    { ...ouvert, texte: 'L’interrupteur de la seule boucle est ouvert : la lampe est éteinte' },
+    { ...ouvert, texte: 'Un fil est débranché près de la pile : plus aucun courant ne passe' },
+    { ...ouvert, texte: 'L’interrupteur à côté de la pile est ouvert : plus aucun courant ne passe' },
   ]);
   const { answer, traps: t } = choice(
     rng,
@@ -337,7 +337,7 @@ export const circuitsSerieDerivation: Skill = {
   advice: 'brouillon',
   lesson: {
     memo: [
-      'Le courant circule dans un **circuit fermé**, pas dans un **circuit ouvert**, par exemple avec une lampe dévissée.',
+      'Le courant circule dans un **circuit fermé**, pas dans un **circuit ouvert**, par exemple avec un fil débranché.',
       '**En série**, tout est sur une seule boucle ; **en dérivation**, chaque lampe a sa branche.',
       'Ne relie jamais les bornes d’une pile par un fil seul : ce **court-circuit** chauffe dangereusement.',
     ],

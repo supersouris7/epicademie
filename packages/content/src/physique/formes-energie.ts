@@ -119,8 +119,12 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       hint: 'Demande-toi pour chaque source : son stock diminue-t-il quand on l’utilise ?',
       steps: [
         'Cherche d’où vient chaque source proposée.',
-        'Retiens les renouvelables : Soleil, vent, chaleur de la Terre, chutes d’eau, marées.',
-        'Écarte les sources fossiles : leurs stocks diminuent.',
+        cherche
+          ? 'Retiens les renouvelables : Soleil, vent, chaleur de la Terre, chutes d’eau, marées.'
+          : 'Retiens les fossiles : pétrole, charbon, gaz naturel.',
+        cherche
+          ? 'Écarte les sources fossiles : leurs stocks diminuent.'
+          : 'Écarte les sources renouvelables : cherche un stock qui diminue.',
         `Compare avec les propositions et choisis : **${bon}**.`,
       ],
       targetSeconds: 30,

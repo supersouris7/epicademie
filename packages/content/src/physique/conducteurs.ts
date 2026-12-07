@@ -164,6 +164,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ['graphite', 'le graphite'],
     [
       ['charbon', '« Charbon » désigne ici une pièce : écris le nom du matériau qui la compose.'],
+      ['carbone', 'Tu es tout près : écris le nom de la forme de carbone qui conduit.'],
       ['cuivre', 'Le cuivre conduit, mais c’est un métal.'],
       ['verre', 'Le verre est un isolant.'],
       ['caoutchouc', 'Le caoutchouc est un isolant.'],
