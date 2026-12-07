@@ -9,10 +9,22 @@ import { ApiError } from '../../../shared/api/client.ts';
 import { bossSays, heroSays, mobSays, questySays } from '../../../shared/lib/dialogue.ts';
 import { playSound, preloadSounds, setSoundEnabled } from '../../../shared/lib/sound.ts';
 import { useTimers } from '../../../shared/lib/timers.ts';
-import { FINAL_POSE_MS, GUARD_MS, HIT_MS, INTRO_MS, MISS_SCENE_MS, NEXT_MS, RAGE_STEP_MS } from './constants.ts';
+import {
+  FINAL_POSE_MS,
+  HIT_MS,
+  INTRO_MS,
+  MISS_SCENE_MS,
+  NEXT_MS,
+  RAGE_STEP_MS,
+  SUMMON_END_MS,
+  SUMMON_EXIT_MS,
+  SUMMON_HOLD_MS,
+  SUMMON_NEXT_MS,
+} from './constants.ts';
 import {
   bossArrives,
   bossEnrages,
+  mobSucceeds,
   createBattleReducer,
   initialBattleScreen,
   type BattleError,
@@ -65,18 +77,17 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
   const question = useMemo(() => (q ? generate(q.skillId, q.level, q.seed) : null), [q]);
   const skill = q ? getAnySkill(q.skillId) : undefined;
 
-  /** Le boss disparaît (une seule fois), puis le 1er mob entre et la 1re question arrive. */
+  /** Le boss invoque le 1er mob (effet, matérialisation), puis disparaît ; seulement ensuite la 1re question arrive. */
   const sendMobs = useCallback(() => {
     if (bossLeft.current) return;
     bossLeft.current = true;
-    dispatch({ type: 'bossLeft' });
+    dispatch({ type: 'summonStarted' });
     playSound('appear');
-    // Un toucher passe vite au combat (demande produit) : sortie du boss et entrée du mob raccourcies.
-    later(500, () => dispatch({ type: 'mobEntered' }));
-    later(1000, () => {
+    later(SUMMON_HOLD_MS, () => dispatch({ type: 'bossLeft' }));
+    later(SUMMON_HOLD_MS + SUMMON_EXIT_MS, () => dispatch({ type: 'mobEntered' }));
+    later(SUMMON_HOLD_MS + SUMMON_EXIT_MS + SUMMON_END_MS, () => {
+      shownAt.current = performance.now();
       dispatch({ type: 'introEnded' });
-      // Le HUD est en place : « En garde ! » claque au centre, puis s'efface.
-      later(GUARD_MS, () => dispatch({ type: 'guardEnded' }));
     });
   }, [later]);
 
@@ -93,7 +104,7 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
       .then((battle) => {
         shownAt.current = performance.now();
         dispatch({ type: 'started', battle });
-        later(900, () => dispatch({ type: 'heroReady' }));
+        later(1300, () => dispatch({ type: 'heroReady' }));
         later(INTRO_MS, sendMobs);
       })
       .catch((err: unknown) =>
@@ -149,6 +160,13 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
     }
     dispatch({ type: 'advanced', next });
     shownAt.current = performance.now();
+    if (mobSucceeds(prev, next)) {
+      playSound('appear');
+      later(SUMMON_NEXT_MS, () => {
+        shownAt.current = performance.now();
+        dispatch({ type: 'summonEnded' });
+      });
+    }
     if (next.status !== 'fighting') later(FINAL_POSE_MS, () => void finish(next));
   };
 

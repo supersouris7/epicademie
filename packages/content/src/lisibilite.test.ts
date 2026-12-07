@@ -382,6 +382,10 @@ const REPRISES = [
   'a6-prepositions-lieu',
   'a6-suffixes',
   'a6-noms-composes',
+  'f6-chaine-accord-gn',
+  'f6-accord-sujet-verbe',
+  'f6-participe-etre',
+  'f6-participe-avoir-cod',
 ];
 
 describe('détecteur : catalogue', () => {

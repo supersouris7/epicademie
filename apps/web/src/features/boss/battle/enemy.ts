@@ -29,8 +29,14 @@ export function currentEnemy(boss: BossIdentity, battle: BattleView | null): Are
   if (onBoss(battle)) {
     return bossEnemy(boss);
   }
-  const mob = mobOf(boss, battle.mobsDefeated);
-  return { key: `mob-${battle.mobsDefeated}`, name: mobName(mob), boss: false, image: `bosses-minions-${mob}` };
+  return mobEnemy(boss, battle);
+}
+
+/** Le mob du moment (sans condition sur l'état du combat). */
+function mobEnemy(boss: BossIdentity, battle: BattleView | null): ArenaEnemy {
+  const defeated = battle?.mobsDefeated ?? 0;
+  const mob = mobOf(boss, defeated);
+  return { key: `mob-${defeated}`, name: mobName(mob), boss: false, image: `bosses-minions-${mob}` };
 }
 
 /** Tête de l'adversaire dans le bandeau, avec son expression du moment. */
@@ -50,5 +56,11 @@ export function enemyHead(
  */
 export function stagedEnemy(boss: BossIdentity, s: BattleScreen): ArenaEnemy | null {
   if (s.arrival || s.introStage === 'mob') return currentEnemy(boss, s.battle);
-  return s.introStage === 'boss' ? bossEnemy(boss) : null;
+  return s.introStage === 'boss' || s.introStage === 'summon' ? bossEnemy(boss) : null;
+}
+
+/** Mob en cours d'invocation (matérialisé à côté du boss, ou à la place du mob vaincu) ; null sinon. */
+export function summonedEnemy(boss: BossIdentity, s: BattleScreen): ArenaEnemy | null {
+  const summoning = s.introStage === 'summon' || s.introStage === 'exit' || (s.summoning && !s.arrival);
+  return summoning ? mobEnemy(boss, s.battle) : null;
 }

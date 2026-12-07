@@ -1,3 +1,4 @@
+import { sensIssues } from '../sens.ts';
 import { describe, expect, it } from 'vitest';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES } from '../glossaires.ts';
@@ -22,14 +23,15 @@ const questions = (id: string, level: Level, count = 100): Question[] => {
 };
 
 describe('histoire 6e — Se repérer dans le temps', () => {
-  it('propose les quatre notions du référentiel, en 5 niveaux', () => {
+  it('propose les quatre notions du référentiel, en 5 niveaux, version 2, avec un sens', () => {
     expect(SKILLS.map((s) => s.id)).toEqual([
       'h6-frise-antiquite',
       'h6-avant-apres-jc',
       'h6-millenaires-siecles',
       'h6-reperes-annuels',
     ]);
-    for (const s of SKILLS) expect(s.levels, s.id).toBe(5);
+    for (const s of SKILLS) expect([s.levels, s.version, s.sens?.length], s.id).toEqual([5, 2, 1]);
+    for (const s of SKILLS) expect(sensIssues(s), s.id).toEqual([]);
   });
 
   it('cite pour chaque fait une source du registre et une citation exacte', () => {

@@ -34,7 +34,7 @@ héros. Les animations d'impact étaient légères et les dialogues d'ouverture,
   qui l'ajoute à la collection des profils existants (retour arrière écrit dans le fichier).
 - **Ouverture** : dialogue en bulles de bande dessinée (`ComicBubble` : simples et nettes, au-dessus du personnage qui parle, sans queue ni nom ni tête ; elles jaillissent,
   texte qui s'écrit ; un toucher finit d'écrire puis passe à la suivante ; « Passer » en bas saute tout), gestes des
-  personnages pendant qu'ils parlent. Fin du dialogue : le HUD (place réservée) glisse en place, puis « En garde ! ».
+  personnages pendant qu'ils parlent. Fin du dialogue : le HUD (place réservée) glisse en place après l’invocation du premier mob (cercle runique, le mob se matérialise, le boss s’efface).
 - **Impact** (`ImpactFx`, `BattleArena`) : éclair blanc, étincelles, arrêt sur image (100 ms, 170 ms au coup final),
   léger tremblement, recul et clignement blanc du touché ; coup final : « K.O. ! » et ralenti (échelle de temps des
   mouvements). Aucun mot de bruitage. Tout est fixe avec « réduire les animations ».
