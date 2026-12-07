@@ -205,12 +205,16 @@ export async function expectHudMenuCard(page: Page, buttons: number): Promise<vo
   expect(card.x + card.width).toBeLessThanOrEqual(width + 0.5);
   expect(card.y + card.height).toBeLessThanOrEqual(height);
   expect(card.width).toBeLessThanOrEqual(width * 0.6);
-  const sizes = await Promise.all((await items.all()).map(async (b) => (await b.boundingBox())!));
-  for (const r of sizes) {
-    expect(Math.abs(r.width - sizes[0]!.width)).toBeLessThanOrEqual(0.5);
-    expect(Math.abs(r.height - sizes[0]!.height)).toBeLessThanOrEqual(0.5);
-    expect(r.height).toBeLessThanOrEqual(56); // un seul rang de texte
-  }
+  // Mesures après l'animation d'ouverture du menu (pendant l'agrandissement, les boutons diffèrent d'un pixel).
+  const measure = async () => Promise.all((await items.all()).map(async (b) => (await b.boundingBox())!));
+  const spread = async () => {
+    const sizes = await measure();
+    return Math.max(
+      ...sizes.map((r) => Math.max(Math.abs(r.width - sizes[0]!.width), Math.abs(r.height - sizes[0]!.height))),
+    );
+  };
+  await expect.poll(spread, { message: 'boutons du menu de même taille' }).toBeLessThanOrEqual(0.5);
+  for (const r of await measure()) expect(r.height).toBeLessThanOrEqual(56); // un seul rang de texte
   await expect(menu.getByText('Pause', { exact: true })).toBeVisible();
   if (buttons > 1) await expect(menu.getByText('Signaler', { exact: true })).toBeVisible();
   // Le burger est juste sous le cadre du HUD, à droite : il ne chevauche aucun portrait ; la carte est sous lui.
