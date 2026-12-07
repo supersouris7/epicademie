@@ -80,6 +80,17 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'm6-rang',
+  'm6-grands-nombres',
+  'm6-ecritures-decimales',
+  'm6-comparer-decimaux',
+  'm6-arrondir',
+  'm6-encadrer',
+  'm6-add-decimaux',
+  'm6-fois-10',
+  'm6-produit-decimaux',
+  'm6-ordre-grandeur',
+  'm6-problemes-multiplication',
   'm6-nombre-decimal',
   'm6-arrondi-quotient',
   'm6-fraction-droite',
@@ -439,6 +450,10 @@ const REPRISES = [
   'h5-grandes-decouvertes',
   'h5-humanisme-reformes',
   'h5-prince-roi-absolu',
+  't5-besoin',
+  't5-contraintes',
+  't5-materiaux',
+  't5-usages-environnement',
   'a5-will',
   'a5-be-going-to',
   'a5-be-ing-projet',
@@ -455,6 +470,10 @@ const REPRISES = [
   'g5-eau',
   'g5-alimentation',
   'g5-gerer-renouveler',
+  'v5-besoins-vegetaux',
+  'v5-respiration-etres-vivants',
+  'v5-ecosystemes',
+  'v5-biodiversite',
 ];
 
 describe('détecteur : catalogue', () => {

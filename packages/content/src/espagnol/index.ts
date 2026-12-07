@@ -1,6 +1,7 @@
 import type { Chapter, Level, Skill } from '../types.ts';
 import { choice } from '../build.ts';
 import { COMPARER_OBLIGER_CHAPTER } from './comparer-obliger.ts';
+import { COMPRENDRE_4E_CHAPTER } from './comprendre-4e.ts';
 import { CONJUGAISONS, RAE_FETCHED_ON } from './conjugaisons.generated.ts';
 import { ECOUTER_COMPRENDRE_CHAPTER } from './ecouter-comprendre.ts';
 import { GROUPE_NOMINAL_CHAPTER } from './groupe-nominal.ts';
@@ -146,6 +147,7 @@ export const ESPAGNOL_CHAPTERS: readonly Chapter[] = [
   IMPARFAIT_CHAPTER,
   PASSE_SIMPLE_CHAPTER,
   COMPARER_OBLIGER_CHAPTER,
+  COMPRENDRE_4E_CHAPTER,
   chapter('e3-futur', '3e', 'Le futur', [future]),
   chapter('e3-passe-compose', '3e', 'Le passé composé', [pastCompound]),
 ];
