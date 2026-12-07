@@ -11,14 +11,14 @@
 
 ## Chapitres et notions
 
-| Lot        | Chapitre              | Notions                                                                        | État actuel            |
-| ---------- | --------------------- | ------------------------------------------------------------------------------ | ---------------------- |
-| `es-3e-01` | Le futur              | futur des réguliers ; irréguliers (tener, poner, hacer) ; emploi               | couverte, en relecture |
-| `es-3e-02` | Le passé composé      | haber + participe ; participes irréguliers ; passé composé ou passé simple     | couverte, en relecture |
-| `es-3e-03` | Le subjonctif présent | formation ; souhait et ordre ; défense (impératif négatif) ; emplois fréquents | absente                |
-| `es-3e-04` | Le groupe nominal     | diminutifs -ito, -illo ; faux-amis ; mots polysémiques ; lo + adjectif         | absente                |
-| `es-3e-05` | Subjonctif imparfait  | formation sur quelques verbes ; emploi dans l'hypothèse ; reconnaître          | absente                |
-| `es-3e-06` | Écouter et comprendre | document audio ; opinion ; repères culturels de 3e                             | absente                |
+| Lot        | Chapitre              | Notions                                                                        | État actuel |
+| ---------- | --------------------- | ------------------------------------------------------------------------------ | ----------- |
+| `es-3e-01` | Le futur              | futur des réguliers ; irréguliers (tener, poner, hacer) ; emploi               | couverte    |
+| `es-3e-02` | Le passé composé      | haber + participe ; participes irréguliers ; passé composé ou passé simple     | couverte    |
+| `es-3e-03` | Le subjonctif présent | formation ; souhait et ordre ; défense (impératif négatif) ; emplois fréquents | absente     |
+| `es-3e-04` | Le groupe nominal     | diminutifs -ito, -illo ; faux-amis ; mots polysémiques ; lo + adjectif         | absente     |
+| `es-3e-05` | Subjonctif imparfait  | formation sur quelques verbes ; emploi dans l'hypothèse ; reconnaître          | absente     |
+| `es-3e-06` | Écouter et comprendre | document audio ; opinion ; repères culturels de 3e                             | absente     |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).

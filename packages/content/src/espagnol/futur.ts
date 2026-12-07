@@ -317,11 +317,11 @@ function taskWrongs(t: Task, w: Wanted) {
 const taskSteps = (t: Task, w: Wanted, moment: string): string[] => [
   `Repère les mots qui disent quand : « ${moment} ».`,
   `Choisis le temps : ${REASON[w]}.`,
-  `Conjugue « ${t.verb} » comme avec « ${PRONOUN[t.person]} » : le sujet est « ${t.subject} ».`,
+  `Conjugue « ${t.verb} » à la personne « ${PRONOUN[t.person]} » : le sujet est « ${t.subject} ».`,
   `Écris : **${taskForm(t, w)}**`,
 ];
 
-const RULE = 'Mets le présent pour maintenant, le futur pour plus tard.';
+const RULE = 'Mets le présent pour maintenant, le futur pour plus tard, en un seul mot.';
 
 function choisir(rng: Rng, level: 3 | 4): QuestionDraft {
   const t = rng.pick(TASKS);
@@ -366,7 +366,7 @@ function recit(rng: Rng): QuestionDraft {
   const lead = p === 'el' ? `Ayer ${s.who} ` : `${s.who}, ayer tú `;
   const task = p === 'el' ? `raconte-le en parlant ${de(s.who)}` : `redis-le à ${s.who} en disant « tú »`;
   return {
-    prompt: `Lis le message, puis ${task}. Complète au passé simple, au présent ou au futur, accents compris.`,
+    prompt: `Lis le message, puis ${task}. Complète au passé simple, au présent ou au futur : un mot par trou, accents compris.`,
     figure: {
       kind: 'document',
       title: `Le message ${de(s.who)}`,
@@ -438,7 +438,7 @@ const irreguliersSkill: Skill = {
   version: 1,
   lesson: {
     memo: [
-      'Trois **verbes irréguliers** changent de **radical** au **futur**.',
+      'Tener, poner et hacer sont des **verbes irréguliers** : leur **radical** change au **futur**.',
       'Retiens : tener → tendr-, poner → pondr-, hacer → har-.',
       `Leur **terminaison** reste celle des réguliers : ${SERIES}.`,
     ],

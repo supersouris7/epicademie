@@ -255,10 +255,10 @@ const MOMENTS: Readonly<Record<Past, readonly string[]>> = {
 };
 const NAME: Readonly<Record<Past, string>> = { compose: 'le passé composé', simple: 'le passé simple' };
 const REASON: Readonly<Record<Past, string>> = {
-  compose: 'la période n’est pas finie, donc passé composé',
+  compose: 'c’est aujourd’hui ou une période en cours, donc passé composé',
   simple: 'le moment est fini et précis, donc passé simple',
 };
-const EMPLOI_HINT = 'La période annoncée par les premiers mots est-elle finie, ou dure-t-elle encore ?';
+const EMPLOI_HINT = 'Les premiers mots parlent-ils d’aujourd’hui, d’une période en cours ou d’un moment fini ?';
 const RULE = 'Suis l’usage d’Espagne.';
 
 const formOf = (verb: string, p: Person, past: Past): string =>
@@ -280,7 +280,7 @@ function pastWrongs(verb: string, p: Person, past: Past): readonly Wrong[] {
 const pastSteps = (verb: string, p: Person, subject: string, past: Past, moment: string): string[] => [
   `Repère les mots qui disent quand : « ${moment} ».`,
   `Choisis le temps : ${REASON[past]}.`,
-  `Conjugue « ${verb} » comme avec « ${PRONOUN[p]} » : le sujet est « ${subject} ».`,
+  `Conjugue « ${verb} » à la personne « ${PRONOUN[p]} » : le sujet est « ${subject} ».`,
   `Écris : **${formOf(verb, p, past)}**`,
 ];
 
@@ -318,7 +318,7 @@ function chooseOrWrite(rng: Rng, level: 2 | 3): QuestionDraft {
     const list = rng.shuffle([right, ...pastWrongs(t.verb, t.person, past).map(([x]) => x)]);
     return {
       ...base,
-      prompt: `Choisis la forme qui convient. ${RULE} ${sentence}`,
+      prompt: `Choisis la forme du passé qui convient. ${RULE} ${sentence}`,
       answer: {
         kind: 'cloze',
         parts: [`${moment} ${t.subject} `, ` ${t.after}.`],
@@ -468,7 +468,7 @@ const emploiSkill: Skill = {
   version: 1,
   lesson: {
     memo: [
-      'En Espagne, le **passé composé** va avec une période pas finie : hoy, esta mañana, este año.',
+      'En Espagne, le **passé composé** va avec aujourd’hui ou une période en cours : hoy, esta mañana, este año.',
       'Le **passé simple** va avec un moment fini : ayer, la semana pasada, el año pasado.',
     ],
     source: `${PROGRAMME} — Passé composé ou passé simple.`,
