@@ -1,4 +1,4 @@
-import type { Chapter } from '../../types.ts';
+import type { Chapter, Skill } from '../../types.ts';
 import { contexte } from './contexte.ts';
 import type { CM } from './outils.ts';
 import { buildNombres } from './nombres.ts';
@@ -17,6 +17,7 @@ import { buildDonnees } from './donnees.ts';
 import { buildProbabilites } from './probabilites.ts';
 import { buildProportionnalite } from './proportionnalite.ts';
 import { buildComplements } from './complements.ts';
+import { buildComplementsCm2 } from './complementsCm2.ts';
 import { nombresCm1 } from './nombresCm1.ts';
 import { fractionsCm1 } from './fractionsCm1.ts';
 import { decimauxCm1 } from './decimauxCm1.ts';
@@ -40,7 +41,10 @@ import { proportionnaliteCm1 } from './proportionnaliteCm1.ts';
  */
 function build(g: CM): Chapter[] {
   const k = contexte(g);
-  const extra = buildComplements(k);
+  const base = buildComplements(k);
+  const plus = buildComplementsCm2(k);
+  const extra: Record<string, readonly Skill[]> = { ...base };
+  for (const [cle, skills] of Object.entries(plus)) extra[cle] = [...(base[cle] ?? []), ...skills];
   const chapters = [
     buildNombres(k),
     buildFractions(k),

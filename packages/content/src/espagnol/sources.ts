@@ -6,6 +6,8 @@ const CONSULTED_ES = '2026-11-26';
 const CONSULTED_ES_05 = '2026-12-06';
 /** Date de consultation des textes du lot es-5e-06 (copies d’archive web.archive.org). */
 const CONSULTED_ES_06 = '2026-12-06';
+/** Date de consultation des textes du lot es-4e-01 (copies d’archive web.archive.org du dictionnaire). */
+const CONSULTED_ES_4E_01 = '2026-12-06';
 
 /** Article du Diccionario panhispánico de dudas (Real Academia Española). */
 const dpd = (id: string, word: string, path: string = word): Source => ({
@@ -122,4 +124,26 @@ export const SOURCES: readonly Source[] = [
     textDate: '2025',
     consultedOn: CONSULTED_ES_06,
   },
+  // Lot es-4e-01 (présent irrégulier) : tableaux « Presente » du Diccionario de la lengua española. Onze verbes lus dans
+  // une copie d’archive (année de la copie en `textDate`), les six autres dans le relevé en ligne du 20/11/2026.
+  ...(
+    [
+      ['volver', '2024'],
+      ['empezar', '2025'],
+      ['repetir', '2024'],
+      ['saber', '2025'],
+      ['salir', '2024'],
+      ['poner', '2025'],
+      ['reconocer', '2022'],
+      ['conocer', '2025'],
+      ['ofrecer', '2023'],
+      ['agradecer', '2022'],
+      ['coger', '2022'],
+    ] as const
+  ).map(([v, textDate]) => ({ ...dle(v, v), textDate, consultedOn: CONSULTED_ES_4E_01 })),
+  ...['poder', 'decir', 'ir', 'hacer', 'venir', 'querer'].map((v) => ({
+    ...dle(v, v),
+    textDate: '2026',
+    consultedOn: '2026-11-20',
+  })),
 ];

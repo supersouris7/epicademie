@@ -4,6 +4,7 @@ import { CONJUGAISONS, RAE_FETCHED_ON } from './conjugaisons.generated.ts';
 import { ECOUTER_COMPRENDRE_CHAPTER } from './ecouter-comprendre.ts';
 import { GROUPE_NOMINAL_CHAPTER } from './groupe-nominal.ts';
 import { GOUTS_QUANTITES_CHAPTER } from './gouts-quantites.ts';
+import { PRESENT_IRREGULIERS_CHAPTER } from './present-irreguliers.ts';
 import { PRESENT_CHAPTER } from './present-reguliers.ts';
 import { SER_ESTAR_HAY_CHAPTER } from './ser-estar-hay.ts';
 import { SPANISH_PRESENTATION_CHAPTER } from './se-presenter.ts';
@@ -52,7 +53,6 @@ const REGULAR: readonly Verb[] = [
   'escribir',
   'abrir',
 ];
-const IRREGULAR: readonly Verb[] = ['tener', 'ir', 'hacer', 'poder', 'querer', 'decir', 'venir'];
 
 const form = (v: Verb, t: Tense, p: Person): string => CONJUGAISONS[v][t][p];
 
@@ -103,18 +103,6 @@ function conjugation({ id, title, memo, notion, verbs, tense }: ConjugationSpec)
   };
 }
 
-const presentIrregular = conjugation({
-  id: 'e4-present-irreguliers',
-  title: 'Le présent des verbes irréguliers',
-  memo: [
-    'Certains verbes très courants sont irréguliers : tener → tengo, tienes… ; ir → voy, vas, va…',
-    'Ils s’apprennent par cœur.',
-  ],
-  notion: 'présent des verbes irréguliers',
-  verbs: IRREGULAR,
-  tense: 'present',
-});
-
 const pastSimple = conjugation({
   id: 'e4-preterito-indefinido',
   title: 'Le passé simple (pretérito indefinido)',
@@ -164,7 +152,7 @@ export const ESPAGNOL_CHAPTERS: readonly Chapter[] = [
   GROUPE_NOMINAL_CHAPTER,
   GOUTS_QUANTITES_CHAPTER,
   ECOUTER_COMPRENDRE_CHAPTER,
-  chapter('e4-irreguliers', '4e', 'Les verbes irréguliers', [presentIrregular]),
+  PRESENT_IRREGULIERS_CHAPTER,
   chapter('e4-passe', '4e', 'Raconter au passé', [pastSimple]),
   chapter('e3-futur', '3e', 'Le futur', [future]),
   chapter('e3-passe-compose', '3e', 'Le passé composé', [pastCompound]),
