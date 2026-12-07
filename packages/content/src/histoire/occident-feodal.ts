@@ -1,25 +1,211 @@
-import type { Skill } from '../types.ts';
-import { notion, type Notion } from './kit.ts';
+import type { Figure, Level, QuestionDraft, Sens, Skill, Trap } from '../types.ts';
+import type { Rng } from '../rng.ts';
+import { choice } from '../build.ts';
+import { shuffled, type Preuve } from './kit.ts';
 import { PREUVES as P } from './occident-feodal-sources.ts';
 
 /**
- * 5e, thème 2 « Société, Église et pouvoir politique dans l'occident féodal (XIe-XVe siècles) » (lot hi-5e-02).
- * Chaque fait cite le programme du cycle 4 ou la ressource d'accompagnement Éduscol du thème ; les textes à lire du
- * niveau 5 sont écrits pour l'exercice.
+ * 5e, thème 2 « Société, Église et pouvoir politique dans l'occident féodal (XIe-XVe siècles) » (lot hi-5e-02, repassé
+ * par rp-hi-5e-02). Chaque fait cite le programme du cycle 4 ou la ressource d'accompagnement Éduscol du thème ; les
+ * textes à lire du niveau 5 sont écrits pour l'exercice. Chaque explication tient en 3 bulles qui disent quoi faire ;
+ * la dernière donne la réponse en gras (docs/contenus/README.md §3).
  */
 export const SOURCE = 'cycle4-2020';
+
+const PROG = 'Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020), histoire, classe de cinquième';
+const CREDIT = 'Texte écrit pour l’exercice, d’après le programme de cinquième.';
+
+interface Guide {
+  /** Indice : met sur la voie sans donner la réponse. */
+  readonly indice: string;
+  /** Deux bulles d'explication ; la bulle « réponse » est ajoutée à la fin. */
+  readonly etapes: readonly [string, string];
+}
+
+type Erreurs = readonly { readonly label: string; readonly why: string }[];
+
+interface Fait extends Preuve, Guide {
+  readonly q: string;
+  readonly a: string;
+  /** Erreurs typiques : les deux premières sont très différentes (niveau 1), toutes servent au niveau 2. */
+  readonly wrong: Erreurs;
+  /** Avant le trou, après le trou, réponses acceptées. */
+  readonly gap: readonly [string, string, readonly string[]];
+}
+
+interface Libre extends Preuve, Guide {
+  readonly q: string;
+  readonly accepted: readonly string[];
+  readonly traps: readonly { readonly text: string; readonly why: string }[];
+}
+
+interface DocQuestion extends Preuve, Guide {
+  readonly q: string;
+  readonly a: string;
+  readonly wrong: Erreurs;
+}
+
+interface Notion {
+  readonly id: string;
+  readonly title: string;
+  readonly memo: readonly string[];
+  readonly sens: Sens;
+  readonly faits: readonly Fait[];
+  readonly paires3: readonly (readonly [string, string])[];
+  readonly paires5: readonly (readonly [string, string])[];
+  /** Repères datés, du plus ancien au plus récent : la date apparaît dans la correction. */
+  readonly frise?: readonly (Preuve & { readonly label: string; readonly date: string })[];
+  readonly libres: readonly Libre[];
+  readonly docs: readonly {
+    readonly title: string;
+    readonly lines: readonly string[];
+    readonly qs: readonly DocQuestion[];
+  }[];
+}
+
+const steps = (g: Guide, answer: string) => [...g.etapes, `Retiens la réponse : **${answer}**.`];
+
+const relier = (pairs: readonly (readonly [string, string])[]) =>
+  `Relie : ${pairs.map(([a, b]) => `**${a} → ${b}**`).join(' ; ')}.`;
+
+function match(rng: Rng, prompt: string, pairs: readonly (readonly [string, string])[]): QuestionDraft {
+  const left = pairs.map((p) => p[0]);
+  const right = shuffled(
+    rng,
+    pairs.map((p) => p[1]),
+  );
+  const half = Math.floor(pairs.length / 2);
+  return {
+    prompt,
+    answer: { kind: 'match', left, right, pairs: pairs.map((p) => right.indexOf(p[1])) },
+    hint: 'Commence par le mot que tu connais le mieux.',
+    steps: [
+      'Lis tous les mots. Commence par ceux que tu connais.',
+      relier(pairs.slice(0, half)),
+      relier(pairs.slice(half)),
+    ],
+    targetSeconds: 40,
+  };
+}
+
+function ordre(rng: Rng, frise: NonNullable<Notion['frise']>): QuestionDraft {
+  const labels = frise.map((r) => r.label);
+  const items = shuffled(rng, labels);
+  const ligne = (r: { label: string; date: string }) => `${r.label} (${r.date})`;
+  const half = Math.ceil(frise.length / 2);
+  return {
+    prompt: 'Range ces repères du plus ancien au plus récent.',
+    answer: { kind: 'order', items, correct: labels.map((o) => items.indexOf(o)) },
+    hint: 'Compare d’abord les siècles, puis les années.',
+    steps: [
+      'Compare les siècles, puis les années.',
+      `Place d’abord : ${frise.slice(0, half).map(ligne).join(' ; ')}.`,
+      `Place ensuite : ${frise.slice(half).map(ligne).join(' ; ')}.`,
+      `Retiens le premier repère : **${labels[0]}**.`,
+    ],
+    targetSeconds: 40,
+  };
+}
+
+function written(prompt: string, l: Libre): QuestionDraft {
+  const traps: Trap[] = l.traps.map((t) => ({ text: t.text, why: t.why }));
+  return {
+    prompt,
+    answer: { kind: 'text', accepted: l.accepted },
+    traps,
+    hint: l.indice,
+    steps: steps(l, l.accepted[0] ?? ''),
+    targetSeconds: 30,
+  };
+}
+
+function question(rng: Rng, n: Notion, level: Level): QuestionDraft {
+  switch (level) {
+    case 1: {
+      const f = rng.pick(n.faits);
+      return {
+        prompt: f.q,
+        ...choice(rng, f.a, f.wrong.slice(0, 2)),
+        hint: f.indice,
+        steps: steps(f, f.a),
+        targetSeconds: 20,
+      };
+    }
+    case 2: {
+      if (rng.int(0, 1) === 0) return match(rng, 'Associe chaque mot à ce qui lui correspond.', n.paires3);
+      const f = rng.pick(n.faits);
+      return {
+        prompt: `Attention aux pièges ! ${f.q}`,
+        ...choice(rng, f.a, f.wrong),
+        hint: f.indice,
+        steps: steps(f, f.a),
+        targetSeconds: 25,
+      };
+    }
+    case 3: {
+      if (n.frise && rng.int(0, 1) === 0) return ordre(rng, n.frise);
+      const f = rng.pick(n.faits);
+      const [before, after, accepted] = f.gap;
+      return {
+        prompt: `Complète la phrase : « ${before}…${after} »`,
+        answer: { kind: 'cloze', parts: [before, after], blanks: [{ mode: 'text', accepted }] },
+        hint: f.indice,
+        steps: steps(f, accepted[0] ?? ''),
+        targetSeconds: 30,
+      };
+    }
+    case 4: {
+      if (rng.int(0, 1) === 0) return match(rng, 'Associe les cinq mots, sans aide.', n.paires5);
+      const l = rng.pick(n.libres);
+      return written(l.q, l);
+    }
+    default: {
+      const d = rng.pick(n.docs);
+      const dq = rng.pick(d.qs);
+      const figure: Figure = { kind: 'document', title: d.title, lines: d.lines, credit: CREDIT };
+      return {
+        prompt: `Lis le texte, puis réponds. ${dq.q}`,
+        figure,
+        ...choice(rng, dq.a, dq.wrong),
+        hint: dq.indice,
+        steps: steps(dq, dq.a),
+        targetSeconds: 60,
+      };
+    }
+  }
+}
+
+/** Notion à 5 niveaux (grille de docs/contenus/README.md §1), version 2 : explications guidées et sens. */
+function notion(n: Notion): Skill {
+  const preuves: readonly Preuve[] = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.qs), ...(n.frise ?? [])];
+  const sources = [...new Set([SOURCE, ...preuves.flatMap((p) => (p.source ? [p.source] : [])), n.sens.source])];
+  return {
+    id: n.id,
+    title: n.title,
+    levels: 5,
+    version: 2,
+    lesson: { memo: n.memo, source: PROG, sources },
+    sens: [n.sens],
+    generate: (rng: Rng, level: Level): QuestionDraft => question(rng, n, level),
+  };
+}
 
 // ——— Notion 1 : l'ordre seigneurial ———
 
 const seigneurial: Notion = {
   id: 'h5-ordre-seigneurial',
   title: 'L’ordre seigneurial : la formation et la domination des campagnes',
-  hint: 'Cherche si on demande une personne, un lieu, un document ou un événement, puis demande-toi qui commande et qui travaille aux champs.',
   memo: [
-    'Dans l’Occident féodal, la société, marquée par le christianisme, vit sous la domination des **seigneurs**, laïcs (qui ne sont pas des hommes d’Église) ou religieux. Le seigneur possède la terre, qu’il confie aux paysans en **tenures** héréditaires, et il détient le pouvoir : c’est son double pouvoir, sur la terre et sur les hommes (**banalités**, justice).',
-    'Ce pouvoir naît de la décomposition de l’autorité carolingienne, qui commence dans la seconde moitié du IXe siècle, et des **fiefs** (on dit aussi bénéfices) accordés aux **vassaux**. Les paysans libres de la **seigneurie** sont appelés **vilains** ; le **servage** ne concerne qu’une minorité, puis disparaît peu à peu.',
-    'Du XIe au XIVe siècle, la population européenne double : grâce aux **défrichements** et à des innovations (cheval, moulin), on cultive bien plus de terres. Les paysans négocient parfois des **chartes de franchises** (Prisches, 1158). La **peste noire** (1347-1352) brise cet élan ; la **jacquerie** de 1358 montre que la domination seigneuriale peut provoquer de violentes confrontations.',
+    'Le **seigneur** possède la terre de sa **seigneurie** : il la confie aux paysans en **tenures** héréditaires ; il détient aussi la justice et les **banalités**.',
+    'Ce pouvoir naît de la décomposition de l’autorité carolingienne : elle commence dans la seconde moitié du IXe siècle ; les **fiefs** sont accordés aux **vassaux**.',
+    'Les paysans, ou **vilains**, négocient parfois une **charte de franchises** (Prisches, 1158) ; le **servage** est minoritaire ; les **défrichements** font doubler la population jusqu’à la **peste noire** (1347-1352) ; la **jacquerie** (1358) est une violente confrontation.',
   ],
+  sens: {
+    type: 'savais-tu',
+    text: 'Du XIe au XIVe siècle, la population européenne a doublé !',
+    source: P.doublement.source,
+    citation: P.doublement.quote,
+  },
   faits: [
     {
       ...P.tenures,
@@ -34,7 +220,11 @@ const seigneurial: Notion = {
         },
       ],
       gap: ['Le seigneur confie la terre aux paysans en ', ' héréditaires.', ['tenures', 'tenure']],
-      explain: 'Le seigneur possède la terre et la confie aux paysans en tenures, qu’ils transmettent à leurs enfants.',
+      indice: 'Ce mot désigne une terre, pas la personne qui la cultive.',
+      etapes: [
+        'Repère ce que le seigneur donne aux paysans : une terre.',
+        'Rappelle-toi qu’elle se transmet aux enfants : on dit qu’elle est héréditaire.',
+      ],
     },
     {
       ...P.servage,
@@ -56,7 +246,11 @@ const seigneurial: Notion = {
         ' des paysans est soumise au servage.',
         ['minorité', 'minorite', 'petite partie'],
       ],
-      explain: 'Le servage ne concerne qu’une minorité des paysans au début de la période, puis disparaît peu à peu.',
+      indice: 'Le programme précise que le servage n’était pas la situation générale.',
+      etapes: [
+        'Repère l’époque demandée : le début de la période, vers le XIe siècle.',
+        'Rappelle-toi que le servage est peu répandu au début, puis qu’il s’éteint peu à peu.',
+      ],
     },
     {
       ...P.tenures,
@@ -77,7 +271,11 @@ const seigneurial: Notion = {
         },
       ],
       gap: ['Le seigneur est à la fois le possesseur de la ', ' et le détenteur du pouvoir.', ['terre']],
-      explain: 'Le seigneur est à la fois le possesseur de la terre et le détenteur du pouvoir (justice, banalités).',
+      indice: 'Il y a deux pouvoirs : l’un sur une chose, l’autre sur des personnes.',
+      etapes: [
+        'Repère les deux éléments cités : la terre et les hommes.',
+        'Rappelle-toi que le seigneur possède la terre et qu’il détient aussi la justice et les banalités.',
+      ],
     },
     {
       ...P.carolingien,
@@ -102,8 +300,11 @@ const seigneurial: Notion = {
         ', qui commence dans la seconde moitié du IXe siècle.',
         ['carolingienne'],
       ],
-      explain:
-        'L’autorité carolingienne commence à se décomposer dans la seconde moitié du IXe siècle : les seigneurs prennent le pouvoir localement.',
+      indice: 'Cherche l’autorité qui existait avant les seigneurs : celle des rois francs.',
+      etapes: [
+        'Repère la date : la seconde moitié du IXe siècle.',
+        'Rappelle-toi qu’alors l’autorité carolingienne se décompose, ce qui laisse le pouvoir aux seigneurs.',
+      ],
     },
     {
       ...P.defrichements,
@@ -128,7 +329,11 @@ const seigneurial: Notion = {
         ' et l’assèchement des marais.',
         ['défrichements', 'defrichements'],
       ],
-      explain: 'Défricher, c’est enlever les arbres et les buissons pour cultiver : les espaces cultivés augmentent.',
+      indice: 'Pense à ce qu’on fait d’une forêt ou d’un marais pour y cultiver.',
+      etapes: [
+        'Repère le but : avoir plus de terres à cultiver pour nourrir plus d’habitants.',
+        'Retiens deux moyens : enlever les arbres et les buissons, puis assécher les marais.',
+      ],
     },
     {
       ...P.chartesPaysans,
@@ -150,8 +355,11 @@ const seigneurial: Notion = {
         ' qui fixent leurs droits et obligations.',
         ['franchises', 'franchise'],
       ],
-      explain:
-        'Les chartes de franchises, négociées avec le seigneur, fixent par écrit les droits et obligations des paysans.',
+      indice: 'Ce document est écrit : il garde la trace d’un accord.',
+      etapes: [
+        'Repère qui négocie : les paysans, face à leur seigneur.',
+        'Rappelle-toi que cet accord fixe par écrit des droits et des obligations.',
+      ],
     },
     {
       ...P.prisches,
@@ -163,7 +371,11 @@ const seigneurial: Notion = {
         { label: 'celle de Saint-Denis', why: 'Saint-Denis est une abbaye, nécropole des rois de France.' },
       ],
       gap: ['La charte de franchises la plus célèbre est celle de ', ', en 1158.', ['Prisches']],
-      explain: 'La plus célèbre des chartes de franchises est celle de Prisches (Nord), en 1158.',
+      indice: 'Cherche une charte du XIIe siècle, venue du Nord de la France.',
+      etapes: [
+        'Repère l’année : 1158, au XIIe siècle.',
+        'Rappelle-toi que la charte la plus célèbre porte le nom d’une localité du Nord.',
+      ],
     },
     {
       ...P.peste,
@@ -175,12 +387,16 @@ const seigneurial: Notion = {
         { label: 'les défrichements', why: 'Les défrichements font au contraire augmenter les terres cultivées.' },
       ],
       gap: ['De 1347 à 1352, la ', ' brise la croissance de la population.', ['peste noire', 'peste']],
-      explain: 'La peste noire (1347-1352) brise la dynamique démographique des siècles précédents.',
+      indice: 'Cherche une épidémie du XIVe siècle.',
+      etapes: [
+        'Repère les dates : de 1347 à 1352, au XIVe siècle.',
+        'Rappelle-toi que cette épidémie brise la croissance de la population.',
+      ],
     },
   ],
   paires3: [
     ['Le seigneur', 'Possède la terre et détient le pouvoir'],
-    ['Le vilain', 'Paysan libre de la seigneurie'],
+    ['Le vilain', 'Paysan de la seigneurie'],
     ['La tenure', 'Terre confiée de façon héréditaire à un paysan'],
   ],
   paires5: [
@@ -215,7 +431,11 @@ const seigneurial: Notion = {
           why: 'Les vassaux reçoivent des bénéfices de leur seigneur : ce sont des guerriers, pas les paysans.',
         },
       ],
-      explain: 'Le seigneur, laïc ou religieux, domine directement les paysans, appelés « vilains », de sa seigneurie.',
+      indice: 'Pense aux habitants qui travaillent la terre du seigneur.',
+      etapes: [
+        'Repère qui est visé : les paysans, et non le seigneur.',
+        'Rappelle-toi que le seigneur, laïc ou religieux, les domine directement sur son territoire.',
+      ],
     },
     {
       ...P.tenures,
@@ -228,7 +448,11 @@ const seigneurial: Notion = {
           why: 'La seigneurie est tout le territoire du seigneur ; la part confiée au paysan est la tenure.',
         },
       ],
-      explain: 'La terre du seigneur est confiée en tenures héréditaires aux paysans.',
+      indice: 'Pense au mot qui désigne une terre transmise aux enfants.',
+      etapes: [
+        'Repère ce que le seigneur confie au paysan : une terre.',
+        'Rappelle-toi qu’elle est héréditaire : le paysan la transmet à ses enfants.',
+      ],
     },
     {
       ...P.prisches,
@@ -238,7 +462,11 @@ const seigneurial: Notion = {
         { text: '1358', why: '1358 est l’année de la jacquerie, deux siècles plus tard.' },
         { text: '1214', why: '1214 est l’année de la bataille de Bouvines.' },
       ],
-      explain: 'La plus célèbre des chartes de franchises est celle de Prisches, en 1158.',
+      indice: 'Cette charte date du XIIe siècle.',
+      etapes: [
+        'Repère la charte : celle de Prisches, dans le Nord.',
+        'Rappelle-toi que la plus célèbre des chartes de franchises date de cette année-là.',
+      ],
     },
     {
       ...P.peste,
@@ -251,7 +479,11 @@ const seigneurial: Notion = {
           why: 'La guerre de Cent Ans (1337-1453) est une guerre, pas une épidémie.',
         },
       ],
-      explain: 'La peste noire (1347-1352) brise la croissance démographique.',
+      indice: 'Cherche une maladie qui frappe l’Europe au XIVe siècle.',
+      etapes: [
+        'Repère les dates : de 1347 à 1352.',
+        'Rappelle-toi que cette épidémie brise la croissance de la population.',
+      ],
     },
   ],
   docs: [
@@ -276,7 +508,11 @@ const seigneurial: Notion = {
             },
             { label: 'au roi', why: 'Le texte ne parle pas du roi : c’est le seigneur qui possède la terre.' },
           ],
-          explain: 'Ligne 2 : le seigneur possède la terre et la confie en tenures aux paysans.',
+          indice: 'Relis la ligne 2.',
+          etapes: [
+            'Relis la ligne 2 : cherche qui possède la terre.',
+            'Remarque que le seigneur la confie aux paysans en tenures.',
+          ],
         },
         {
           ...P.doublePouvoir,
@@ -292,7 +528,11 @@ const seigneurial: Notion = {
               why: 'Le texte présente un seigneur qui possède la terre et rend la justice, pas un étudiant.',
             },
           ],
-          explain: 'Lignes 2 et 3 : le seigneur possède la terre et détient le pouvoir (justice, banalités).',
+          indice: 'Relis les lignes 2 et 3.',
+          etapes: [
+            'Relis la ligne 2, puis la ligne 3 : cherche ce que le seigneur possède et ce qu’il détient.',
+            'Remarque qu’il possède la terre et qu’il détient aussi la justice et les banalités.',
+          ],
         },
         {
           ...P.chartesPaysans,
@@ -305,7 +545,11 @@ const seigneurial: Notion = {
             },
             { label: 'la propriété de toute la seigneurie', why: 'La terre reste au seigneur : relis la ligne 2.' },
           ],
-          explain: 'Ligne 5 : la charte de franchises fixe par écrit les droits et les obligations des paysans.',
+          indice: 'Relis la ligne 5.',
+          etapes: [
+            'Relis la ligne 5 : cherche ce que fixe la charte de franchises.',
+            'Remarque que les paysans font fixer par écrit leurs droits et leurs obligations.',
+          ],
         },
       ],
     },
@@ -327,7 +571,11 @@ const seigneurial: Notion = {
             { label: 'elle diminue de moitié', why: 'Ligne 1 : la population double, elle ne diminue pas.' },
             { label: 'elle reste la même', why: 'Ligne 1 : la population double ; le Moyen Âge n’est pas immobile.' },
           ],
-          explain: 'Ligne 1 : du XIe au XIVe siècle, la population européenne double.',
+          indice: 'Relis la ligne 1.',
+          etapes: [
+            'Relis la ligne 1 : cherche ce qui arrive à la population du XIe au XIVe siècle.',
+            'Remarque que la population européenne double.',
+          ],
         },
         {
           ...P.toponymie,
@@ -343,7 +591,11 @@ const seigneurial: Notion = {
               why: 'Au contraire, ces noms témoignent de terres nouvellement mises en culture.',
             },
           ],
-          explain: 'Ligne 4 : la toponymie (les noms de lieux) témoigne encore de l’extension des terres cultivées.',
+          indice: 'Relis la ligne 4.',
+          etapes: [
+            'Relis la ligne 4 : cherche ce que montrent les noms Villeneuve et Les Essarts.',
+            'Remarque que ces noms gardent la trace des terres nouvelles, mises en culture.',
+          ],
         },
         {
           ...P.innovations,
@@ -359,8 +611,11 @@ const seigneurial: Notion = {
               why: 'Ces techniques ne figurent pas dans le texte (ligne 3).',
             },
           ],
-          explain:
-            'Ligne 3 : plusieurs innovations combinées (cheval, céréales de printemps, moulin) aident les paysans.',
+          indice: 'Relis la ligne 3.',
+          etapes: [
+            'Relis la ligne 3 : cherche ce qui aide les paysans.',
+            'Remarque trois innovations : le cheval, les céréales de printemps et le moulin.',
+          ],
         },
       ],
     },
@@ -372,12 +627,17 @@ const seigneurial: Notion = {
 const urbaine: Notion = {
   id: 'h5-societe-urbaine',
   title: 'L’émergence d’une nouvelle société urbaine',
-  hint: 'Cherche si on demande une date, un groupe, un document ou une cause, puis pense à ce qui change quand on vit en ville.',
   memo: [
-    'Le mouvement urbain s’amorce surtout au XIIe siècle : les villes croissent aux XIIe et XIIIe siècles et desserrent les liens de la domination féodale. Il s’explique par l’essor du commerce, des centres religieux, des **universités** et des lieux de pouvoir.',
-    'Le plus souvent, les villes négocient avec le seigneur des **chartes de franchises** ; parfois, elles deviennent une **commune** qui s’administre elle-même, où s’affirme la **bourgeoisie** commerçante.',
-    'De nouveaux modes de vie apparaissent : pain frais et viande de bœuf, avec la naissance des **corporations** de boulangers et de bouchers. L’économie marchande se développe : l’abbaye de Saint-Denis tire des profits d’une **foire**. À la fin du Moyen Âge, environ 20 % des Européens vivent en ville.',
+    'Le mouvement urbain s’amorce surtout au XIIe siècle : il s’explique par l’essor du commerce, des centres religieux, des **universités** et des lieux de pouvoir.',
+    'Le plus souvent, la ville négocie avec le seigneur une **charte de franchises** ; parfois, elle devient une **commune** où s’affirme la **bourgeoisie** commerçante.',
+    'De nouveaux modes de vie naissent : les **corporations** de boulangers et de bouchers ; l’abbaye de Saint-Denis tire des profits d’une **foire** ; à la fin du Moyen Âge, environ 20 % des Européens vivent en ville.',
   ],
+  sens: {
+    type: 'savais-tu',
+    text: 'Ton nom de famille s’est généralisé dès le XIIe siècle, quand les habitants sont devenus plus nombreux.',
+    source: P.nomFamille.source,
+    citation: P.nomFamille.quote,
+  },
   faits: [
     {
       ...P.mouvementUrbain,
@@ -395,7 +655,11 @@ const urbaine: Notion = {
         },
       ],
       gap: ['Le mouvement urbain s’amorce principalement au ', ' siècle.', ['XIIe', '12e', 'douzième', 'XII']],
-      explain: 'Le programme le dit : le mouvement urbain s’amorce principalement au XIIe siècle.',
+      indice: 'Cherche dans le programme le siècle où les villes commencent à croître.',
+      etapes: [
+        'Repère le mot clé : le mouvement urbain est la croissance des villes.',
+        'Rappelle-toi que le programme date son début principalement du XIIe siècle.',
+      ],
     },
     {
       ...P.commune,
@@ -410,7 +674,11 @@ const urbaine: Notion = {
         },
       ],
       gap: ['Une ville qui s’administre elle-même est une ', '.', ['commune']],
-      explain: 'Parfois, une ville devient une « commune » : elle s’administre elle-même.',
+      indice: 'Cherche le mot du cours qui désigne une ville autonome.',
+      etapes: [
+        'Repère l’idée clé : la ville s’administre elle-même.',
+        'Rappelle-toi que, parfois, la ville devient une commune qui s’administre elle-même.',
+      ],
     },
     {
       ...P.commune,
@@ -422,7 +690,11 @@ const urbaine: Notion = {
         { label: 'les serfs', why: 'Les serfs, peu nombreux, vivent à la campagne sous la domination du seigneur.' },
       ],
       gap: ['Dans la commune s’affirme le groupe social de la ', ' commerçante.', ['bourgeoisie']],
-      explain: 'Dans la commune s’affirme le groupe social de la bourgeoisie commerçante.',
+      indice: 'Cherche un groupe de marchands, pas de seigneurs ni de paysans.',
+      etapes: [
+        'Repère le lieu : la commune, où les habitants s’administrent eux-mêmes.',
+        'Rappelle-toi que s’y affirme le groupe social de la bourgeoisie commerçante.',
+      ],
     },
     {
       ...P.corporations,
@@ -438,7 +710,11 @@ const urbaine: Notion = {
         ' des boulangers.',
         ['corporation', 'guilde'],
       ],
-      explain: 'Les nouveaux modes de vie urbains font naître des corporations, comme celle des boulangers.',
+      indice: 'Pense à un groupe réuni par un même métier.',
+      etapes: [
+        'Repère le métier cité : boulanger, qui fait du pain frais.',
+        'Rappelle-toi qu’un métier se regroupe en corporation, comme celle des boulangers.',
+      ],
     },
     {
       ...P.libertes,
@@ -456,8 +732,11 @@ const urbaine: Notion = {
         { label: 'grâce au calife de Bagdad', why: 'Le calife gouverne le monde musulman, pas les villes d’Occident.' },
       ],
       gap: ['Les libertés des villes sont le plus souvent ', ' avec le seigneur.', ['négociées', 'negociees']],
-      explain:
-        'Une charte de ville montre que les libertés des villes sont le plus souvent négociées avec le seigneur.',
+      indice: 'Cherche le verbe qui décrit un accord discuté entre les habitants et le seigneur.',
+      etapes: [
+        'Repère l’acteur : le seigneur, qui domine la ville.',
+        'Rappelle-toi que les villes négocient avec lui des chartes de franchises.',
+      ],
     },
     {
       ...P.urbains,
@@ -468,11 +747,15 @@ const urbaine: Notion = {
           label: 'environ 90 %',
           why: 'La grande majorité vit encore à la campagne : les campagnes restent la ressource principale.',
         },
-        { label: 'personne', why: 'Les villes croissent aux XIIe et XIIIe siècles : elles sont bien habitées.' },
+        { label: 'environ 5 %', why: 'C’est trop peu : les villes croissent aux XIIe et XIIIe siècles.' },
         { label: 'environ 50 %', why: 'C’est trop : on estime que les urbains représentent 20 % de la population.' },
       ],
       gap: ['À la fin du Moyen Âge, les urbains représentent environ ', ' % de la population européenne.', ['20']],
-      explain: 'À la fin du Moyen Âge, on estime que les urbains représentent 20 % de la population européenne.',
+      indice: 'Pense à une petite partie de la population : la plupart des Européens vivent à la campagne.',
+      etapes: [
+        'Repère l’époque : la fin du Moyen Âge.',
+        'Rappelle-toi qu’on estime à 20 % la part des urbains dans la population européenne.',
+      ],
     },
     {
       ...P.regions,
@@ -494,8 +777,11 @@ const urbaine: Notion = {
         ', dans l’axe rhénan (le long du Rhin) et dans le royaume de France.',
         ['Flandre', 'Flandres'],
       ],
-      explain:
-        'Les urbains se regroupent surtout en Italie du Nord, en Flandre, dans l’axe rhénan (le long du Rhin) et en France.',
+      indice: 'La bonne réponse cite plusieurs régions, dont une partie du royaume de France.',
+      etapes: [
+        'Repère qu’il faut citer plusieurs régions, pas une seule.',
+        'Rappelle-toi : Italie du Nord, Flandre, axe rhénan (le long du Rhin) et royaume de France.',
+      ],
     },
     {
       ...P.causes,
@@ -511,7 +797,11 @@ const urbaine: Notion = {
         ', les centres religieux, les universités et les lieux de pouvoir.',
         ['commerce'],
       ],
-      explain: 'Les causes de l’urbanisation : essor du commerce, centres religieux, universités, lieux de pouvoir.',
+      indice: 'Pense à ce qui fait venir des marchands dans un même lieu.',
+      etapes: [
+        'Repère le sens de la question : on cherche une cause, pas une conséquence.',
+        'Rappelle-toi les causes : essor du commerce, centres religieux, universités et lieux de pouvoir.',
+      ],
     },
   ],
   paires3: [
@@ -535,7 +825,11 @@ const urbaine: Notion = {
         { text: 'seigneurie', why: 'La seigneurie est le territoire dominé par un seigneur.' },
         { text: 'paroisse', why: 'La paroisse est le cadre religieux de la vie des fidèles.' },
       ],
-      explain: 'Une ville qui s’administre elle-même est une commune.',
+      indice: 'Ce mot s’applique à une ville autonome.',
+      etapes: [
+        'Repère l’idée clé : s’administrer soi-même.',
+        'Rappelle-toi que la ville qui s’administre elle-même est une commune.',
+      ],
     },
     {
       ...P.commune,
@@ -545,7 +839,11 @@ const urbaine: Notion = {
         { text: 'vilains', why: 'Les vilains sont les paysans de la seigneurie.' },
         { text: 'clergé', why: 'Le clergé réunit les hommes d’Église, pas les marchands.' },
       ],
-      explain: 'Dans les communes s’affirme la bourgeoisie commerçante.',
+      indice: 'Pense au groupe des habitants qui vivent du commerce.',
+      etapes: [
+        'Repère les deux indices : un groupe social, et des marchands.',
+        'Rappelle-toi que, dans la commune, s’affirme la bourgeoisie commerçante.',
+      ],
     },
     {
       ...P.corporations,
@@ -555,7 +853,11 @@ const urbaine: Notion = {
         { text: 'commune', why: 'La commune, c’est toute la ville qui s’administre elle-même, pas un métier.' },
         { text: 'paroisse', why: 'La paroisse est un cadre religieux, pas un groupe de métier.' },
       ],
-      explain: 'Les boulangers et les bouchers se regroupent en corporations.',
+      indice: 'Pense à un groupe de gens qui exercent le même métier.',
+      etapes: [
+        'Repère les deux métiers cités : boulanger et boucher.',
+        'Rappelle-toi que ces métiers se regroupent en corporations dans les villes.',
+      ],
     },
     {
       ...P.urbains,
@@ -565,7 +867,11 @@ const urbaine: Notion = {
         { text: '50', why: 'C’est trop : la majorité vit encore à la campagne.' },
         { text: '90', why: 'C’est presque l’inverse : la grande majorité vit à la campagne.' },
       ],
-      explain: 'À la fin du Moyen Âge, on estime que les urbains représentent 20 % de la population européenne.',
+      indice: 'Ce nombre est inférieur à la moitié.',
+      etapes: [
+        'Repère l’époque : la fin du Moyen Âge.',
+        'Rappelle-toi qu’on estime à 20 % la part des urbains dans la population européenne.',
+      ],
     },
   ],
   docs: [
@@ -593,7 +899,11 @@ const urbaine: Notion = {
               why: 'Le basileus règne à Constantinople ; le texte parle d’une négociation avec le seigneur.',
             },
           ],
-          explain: 'Ligne 3 : les libertés sont négociées avec le seigneur, dans une charte de franchises.',
+          indice: 'Relis la ligne 3.',
+          etapes: [
+            'Relis la ligne 3 : cherche avec qui la ville discute.',
+            'Remarque que les habitants négocient avec le seigneur une charte de franchises.',
+          ],
         },
         {
           ...P.commune,
@@ -609,7 +919,11 @@ const urbaine: Notion = {
               why: 'La ligne 4 décrit une ville qui s’administre elle-même, pas une terre d’Église.',
             },
           ],
-          explain: 'Ligne 4 : une commune est une ville qui s’administre elle-même.',
+          indice: 'Relis la ligne 4.',
+          etapes: [
+            'Relis la ligne 4 : cherche ce que devient la ville.',
+            'Remarque qu’une commune s’administre elle-même.',
+          ],
         },
         {
           ...P.commune,
@@ -622,7 +936,11 @@ const urbaine: Notion = {
             },
             { label: 'de la guerre', why: 'Ligne 2 : les bourgeois vivent surtout du commerce.' },
           ],
-          explain: 'Ligne 2 : les bourgeois vivent surtout du commerce ; la bourgeoisie des villes est commerçante.',
+          indice: 'Relis la ligne 2.',
+          etapes: [
+            'Relis la ligne 2 : cherche la ressource des bourgeois.',
+            'Remarque qu’ils vivent surtout du commerce.',
+          ],
         },
       ],
     },
@@ -647,17 +965,28 @@ const urbaine: Notion = {
               why: 'Prisches est connue pour sa charte de 1158, pas pour cette foire.',
             },
           ],
-          explain: 'Lignes 1 et 3 : l’abbaye de Saint-Denis contrôle la foire, qui lui procure des profits.',
+          indice: 'Relis les lignes 1 et 3.',
+          etapes: [
+            'Relis la ligne 1 : cherche qui contrôle la foire.',
+            'Remarque, à la ligne 3, que cette abbaye en tire des profits.',
+          ],
         },
         {
           ...P.comptoirs,
           q: 'D’après la ligne 4, avec quelle région les échanges s’accroissent-ils ?',
           a: 'avec l’Orient',
           wrong: [
-            { label: 'avec l’Amérique', why: 'La ligne 4 parle de l’Orient, pas de l’Amérique.' },
-            { label: 'avec l’Australie', why: 'La ligne 4 parle de l’Orient, pas de l’Australie.' },
+            { label: 'avec la Scandinavie', why: 'La ligne 4 parle de l’Orient, pas de la Scandinavie.' },
+            {
+              label: 'avec la Flandre',
+              why: 'La Flandre est une région de citadins en Europe ; la ligne 4 parle de l’Orient.',
+            },
           ],
-          explain: 'Ligne 4 : des comptoirs permettent des échanges accrus avec l’Orient.',
+          indice: 'Relis la ligne 4.',
+          etapes: [
+            'Relis la ligne 4 : cherche avec qui les échanges s’accroissent.',
+            'Remarque que des comptoirs favorisent les échanges avec l’Orient.',
+          ],
         },
         {
           ...P.villes,
@@ -667,7 +996,11 @@ const urbaine: Notion = {
             { label: 'elle la renforce', why: 'Ligne 5 : les villes desserrent les liens de la domination féodale.' },
             { label: 'elle n’a aucun effet', why: 'Ligne 5 : la croissance des villes desserre ces liens.' },
           ],
-          explain: 'Ligne 5 : les villes croissent et desserrent les liens de la domination féodale.',
+          indice: 'Relis la ligne 5.',
+          etapes: [
+            'Relis la ligne 5 : cherche l’effet de la croissance des villes.',
+            'Remarque que les villes desserrent les liens de la domination féodale.',
+          ],
         },
       ],
     },
@@ -679,12 +1012,17 @@ const urbaine: Notion = {
 const eglise: Notion = {
   id: 'h5-eglise-feodale',
   title: 'L’Église dans l’Occident féodal',
-  hint: 'Repère le mot important de la question, puis pense au rôle de l’Église auprès des fidèles, des puissants et des rois.',
   memo: [
-    'L’Église est à la fois plongée dans le monde féodal, par sa richesse **foncière** (il existe des seigneuries religieuses), et porteuse de valeurs différentes. La **paroisse** est le cadre de vie des paysans : l’Église encadre la vie quotidienne des fidèles.',
-    'Au début de la période (vers le XIe siècle), la **réforme grégorienne** la rend plus cohérente et soudée. Aux Xe et XIe siècles, elle lance la **paix de Dieu** pour protéger ses biens et les populations, puis bénit la **chevalerie**, qu’elle entraîne dans les croisades.',
-    'Grâce à son quasi-monopole de l’écrit, elle contrôle les **universités**, où l’on apprend le droit canon (le droit de l’Église) et le droit romain. Elle **sacre** les rois. Au XIIIe siècle naissent les **ordres mendiants**. L’**abbé** Suger, conseiller du roi Louis VI, construit la basilique gothique de Saint-Denis, **nécropole** des rois de France.',
+    'L’Église est riche en terres : sa richesse **foncière** la plonge dans le monde féodal ; la **paroisse** encadre la vie des paysans.',
+    'Vers le XIe siècle, la **réforme grégorienne** la rend plus soudée ; elle lance la **paix de Dieu**, bénit la **chevalerie** et **sacre** les rois.',
+    'Elle contrôle les **universités**, où l’on apprend le droit canon et le droit romain ; au XIIIe siècle naissent les **ordres mendiants** ; l’**abbé** Suger, conseiller de Louis VI, fait de Saint-Denis la **nécropole** des rois.',
   ],
+  sens: {
+    type: 'histoire',
+    text: 'L’abbé Suger, conseiller du roi Louis VI, a été le constructeur de la basilique gothique de Saint-Denis.',
+    source: P.suger.source,
+    citation: P.suger.quote,
+  },
   faits: [
     {
       ...P.immergee,
@@ -709,7 +1047,11 @@ const eglise: Notion = {
         '.',
         ['foncière', 'fonciere', 'terrienne', 'en terres'],
       ],
-      explain: 'Par sa richesse foncière (ses terres), l’Église fait partie du monde féodal.',
+      indice: 'Pense à ce que possèdent aussi les seigneurs laïcs.',
+      etapes: [
+        'Repère ce que possède l’Église, comme un seigneur : des terres.',
+        'Rappelle-toi qu’il existe des seigneuries religieuses : cette richesse la plonge dans le monde féodal.',
+      ],
     },
     {
       ...P.paroisse,
@@ -721,7 +1063,11 @@ const eglise: Notion = {
         { label: 'la corporation', why: 'La corporation regroupe les gens d’un même métier, en ville.' },
       ],
       gap: ['La ', ' est le cadre de vie des paysans.', ['paroisse']],
-      explain: 'La paroisse est le cadre de vie des paysans : l’Église y encadre leur vie quotidienne.',
+      indice: 'Pense au territoire de l’église du village.',
+      etapes: [
+        'Repère le lieu de la vie religieuse des paysans : l’église du village.',
+        'Rappelle-toi que l’Église y encadre la vie quotidienne des fidèles.',
+      ],
     },
     {
       ...P.gregorienne,
@@ -739,8 +1085,11 @@ const eglise: Notion = {
         { label: 'le traité de Verdun', why: 'Le traité de Verdun (843) partage l’empire carolingien.' },
       ],
       gap: ['La réforme ', ' rend l’Église plus cohérente et soudée.', ['grégorienne', 'gregorienne']],
-      explain:
-        'Au début de la période (vers le XIe siècle), la réforme grégorienne rend l’Église plus cohérente et soudée.',
+      indice: 'Cette réforme date du début de la période, vers le XIe siècle.',
+      etapes: [
+        'Repère l’époque : le début de la période, vers le XIe siècle.',
+        'Rappelle-toi que cette réforme rend l’Église plus cohérente et soudée.',
+      ],
     },
     {
       ...P.paixDieu,
@@ -758,7 +1107,11 @@ const eglise: Notion = {
         },
       ],
       gap: ['Avec la paix de ', ', l’Église protège ses biens et les populations.', ['Dieu']],
-      explain: 'La paix de Dieu protège les biens d’Église et les populations contre les violences.',
+      indice: 'Pense à ceux que l’Église veut protéger des violences.',
+      etapes: [
+        'Repère les dates : les Xe et XIe siècles.',
+        'Rappelle-toi que ce mouvement protège les biens d’Église et les populations.',
+      ],
     },
     {
       ...P.universites,
@@ -773,7 +1126,11 @@ const eglise: Notion = {
         { label: 'seulement l’art de la guerre', why: 'On y apprend le droit : le droit canon et le droit romain.' },
       ],
       gap: ['Dans les universités, on apprend le droit ', ' et le droit romain.', ['canon']],
-      explain: 'Dans les universités, l’Église fait enseigner le droit canon (celui de l’Église) et le droit romain.',
+      indice: 'Un des deux droits est celui de l’Église.',
+      etapes: [
+        'Repère le lieu : les universités, que l’Église contrôle.',
+        'Rappelle-toi qu’on y apprend le droit de l’Église et le droit romain.',
+      ],
     },
     {
       ...P.sacre,
@@ -792,7 +1149,11 @@ const eglise: Notion = {
         ' les rois de France, d’Angleterre et d’Aragon.',
         ['sacre', 'consacre'],
       ],
-      explain: 'L’Église sacre les rois d’Aragon, de France, d’Angleterre et les empereurs romains germaniques.',
+      indice: 'Pense à la cérémonie religieuse où l’on consacre un roi.',
+      etapes: [
+        'Repère l’acteur : l’Église, qui agit par une cérémonie avec de l’huile sainte.',
+        'Rappelle-toi que l’Église consacre les rois de France, d’Angleterre et d’Aragon.',
+      ],
     },
     {
       ...P.mendiants,
@@ -810,7 +1171,11 @@ const eglise: Notion = {
         { label: 'les communes', why: 'Les communes sont des villes qui s’administrent elles-mêmes.' },
       ],
       gap: ['Au XIIIe siècle apparaissent les ordres ', '.', ['mendiants']],
-      explain: 'Les ordres mendiants naissent au XIIIe siècle ; l’Église parvient à les intégrer.',
+      indice: 'Cherche le nom des ordres dont parle la leçon sur le XIIIe siècle.',
+      etapes: [
+        'Repère le siècle : le XIIIe, après la réforme grégorienne.',
+        'Rappelle-toi que ces ordres naissent au XIIIe siècle et que l’Église les intègre.',
+      ],
     },
     {
       ...P.suger,
@@ -822,7 +1187,11 @@ const eglise: Notion = {
         { label: 'un bourgeois de Flandre', why: 'Suger est un homme d’Église, abbé de Saint-Denis.' },
       ],
       gap: ['L’abbé Suger est le conseiller du roi Louis ', '.', ['VI', '6']],
-      explain: 'Homme de la réforme grégorienne, l’abbé Suger est le conseiller du roi Louis VI.',
+      indice: 'Il est abbé, et il conseille un roi.',
+      etapes: [
+        'Repère son titre : abbé, donc homme d’Église.',
+        'Rappelle-toi qu’il est un homme de la réforme grégorienne et le conseiller du roi Louis VI.',
+      ],
     },
     {
       ...P.necropole,
@@ -840,7 +1209,11 @@ const eglise: Notion = {
         },
       ],
       gap: ['La basilique de Saint-Denis est la ', ' des rois de France.', ['nécropole', 'necropole', 'sépulture']],
-      explain: 'La basilique de Saint-Denis est la nécropole des rois de France : ils y sont enterrés.',
+      indice: 'Pense au lieu où l’on enterre les défunts.',
+      etapes: [
+        'Repère le mot « basilique » : c’est une grande église.',
+        'Rappelle-toi que les rois de France y sont enterrés.',
+      ],
     },
   ],
   paires3: [
@@ -867,7 +1240,11 @@ const eglise: Notion = {
           why: 'La seigneurie est le territoire du seigneur ; le cadre de vie religieux est la paroisse.',
         },
       ],
-      explain: 'La paroisse est le cadre de vie religieux des paysans.',
+      indice: 'Pense au territoire de l’église du village.',
+      etapes: [
+        'Repère les paysans : ils vivent autour de leur église.',
+        'Rappelle-toi que ce cadre est celui de leur vie religieuse.',
+      ],
     },
     {
       ...P.mendiants,
@@ -880,7 +1257,8 @@ const eglise: Notion = {
           why: 'Les croisés sont des combattants des croisades, pas un ordre religieux du XIIIe siècle.',
         },
       ],
-      explain: 'Les ordres mendiants naissent au XIIIe siècle.',
+      indice: 'Un des deux mots est un adjectif qui qualifie les ordres.',
+      etapes: ['Repère le siècle : le XIIIe.', 'Rappelle-toi que ces ordres religieux naissent à cette époque.'],
     },
     {
       ...P.paixDieu,
@@ -888,8 +1266,8 @@ const eglise: Notion = {
       accepted: ['paix de Dieu', 'la paix de Dieu'],
       traps: [
         {
-          text: 'trêve de Dieu',
-          why: 'La trêve de Dieu interdit de combattre certains jours ; le mouvement de protection cité est la paix de Dieu.',
+          text: 'chevalerie',
+          why: 'La chevalerie désigne des guerriers que l’Église bénit ensuite : ce n’est pas le mouvement de protection.',
         },
         {
           text: 'croisade',
@@ -900,7 +1278,11 @@ const eglise: Notion = {
           why: 'La réforme grégorienne rend l’Église plus soudée ; elle ne vise pas à protéger les populations.',
         },
       ],
-      explain: 'La paix de Dieu, lancée aux Xe et XIe siècles, protège les biens d’Église et les populations.',
+      indice: 'Cherche dans la leçon un mouvement lancé aux Xe et XIe siècles.',
+      etapes: [
+        'Repère les dates : les Xe et XIe siècles.',
+        'Rappelle-toi que ce mouvement protège les biens d’Église et les populations.',
+      ],
     },
     {
       ...P.necropole,
@@ -917,7 +1299,11 @@ const eglise: Notion = {
         { text: 'Aix-la-Chapelle', why: 'Aix-la-Chapelle est la ville du palais de Charlemagne.' },
         { text: 'Prisches', why: 'Prisches est connue pour sa charte de franchises de 1158.' },
       ],
-      explain: 'La basilique de Saint-Denis, construite par Suger dans le style gothique, est la nécropole des rois.',
+      indice: 'Pense à la basilique près de Paris où sont enterrés les rois.',
+      etapes: [
+        'Repère les mots clés : Suger et nécropole des rois.',
+        'Rappelle-toi que Suger a construit la basilique gothique de ce nom.',
+      ],
     },
   ],
   docs: [
@@ -942,7 +1328,11 @@ const eglise: Notion = {
               why: 'La corporation regroupe un métier en ville ; ligne 1, il s’agit de la paroisse.',
             },
           ],
-          explain: 'Ligne 1 : l’église du village est celle de la paroisse, cadre de vie des paysans.',
+          indice: 'Relis la ligne 1.',
+          etapes: [
+            'Relis la ligne 1 : cherche l’église au centre du village.',
+            'Remarque qu’elle est celle de la paroisse, le cadre de vie des paysans.',
+          ],
         },
         {
           ...P.encadre,
@@ -958,7 +1348,11 @@ const eglise: Notion = {
               why: 'Au contraire, elle accompagne chaque étape de la vie (ligne 2).',
             },
           ],
-          explain: 'Ligne 2 : de la naissance à la mort, l’Église encadre la vie quotidienne des fidèles.',
+          indice: 'Relis la ligne 2.',
+          etapes: [
+            'Relis la ligne 2 : cherche ce que fait le prêtre.',
+            'Remarque qu’il baptise, marie et enterre : l’Église encadre la vie quotidienne.',
+          ],
         },
         {
           ...P.paroisse,
@@ -968,7 +1362,11 @@ const eglise: Notion = {
             { label: 'un bourgeois de la commune', why: 'Ligne 4 : le seigneur est un abbé, un homme d’Église.' },
             { label: 'le basileus', why: 'Le basileus règne à Constantinople ; ligne 4, le seigneur est un abbé.' },
           ],
-          explain: 'Ligne 4 : il existe des seigneuries ecclésiastiques, dont le seigneur est un homme d’Église.',
+          indice: 'Relis la ligne 4.',
+          etapes: [
+            'Relis la ligne 4 : cherche le seigneur du lieu.',
+            'Remarque que la terre appartient à une abbaye : c’est une seigneurie religieuse.',
+          ],
         },
       ],
     },
@@ -990,7 +1388,11 @@ const eglise: Notion = {
             { label: 'il est le fils du roi', why: 'Ligne 2 : Suger est le conseiller du roi, pas son fils.' },
             { label: 'il est l’ennemi du roi', why: 'Ligne 2 : il conseille le roi, il ne le combat pas.' },
           ],
-          explain: 'Ligne 2 : homme d’Église, Suger conseille le roi Louis VI.',
+          indice: 'Relis la ligne 2.',
+          etapes: [
+            'Relis la ligne 2 : cherche le rôle de Suger auprès du roi.',
+            'Remarque qu’il est le conseiller du roi Louis VI.',
+          ],
         },
         {
           ...P.necropole,
@@ -1003,7 +1405,11 @@ const eglise: Notion = {
               why: 'Le texte ne parle pas des états généraux : relis la ligne 4.',
             },
           ],
-          explain: 'Ligne 4 : la basilique est la nécropole des rois de France.',
+          indice: 'Relis la ligne 4.',
+          etapes: [
+            'Relis la ligne 4 : cherche ce qui se trouve dans la basilique.',
+            'Remarque que les rois de France y sont enterrés : c’est leur nécropole.',
+          ],
         },
         {
           ...P.soutien,
@@ -1016,7 +1422,11 @@ const eglise: Notion = {
             },
             { label: 'l’Église ignore le roi', why: 'Ligne 5 : l’Église sacre le roi et le soutient.' },
           ],
-          explain: 'L’Église apparaît comme le principal soutien de la monarchie capétienne.',
+          indice: 'Relis la ligne 5.',
+          etapes: [
+            'Relis la ligne 5 : cherche ce que l’Église fait pour le roi.',
+            'Remarque qu’elle sacre le roi et qu’elle est son principal soutien.',
+          ],
         },
       ],
     },
@@ -1028,12 +1438,17 @@ const eglise: Notion = {
 const etat: Notion = {
   id: 'h5-etat-monarchique',
   title: 'L’affirmation de l’État monarchique (Capétiens et Valois)',
-  hint: 'Cherche si on demande un roi, une date, une assemblée ou une ressource, puis demande-toi comment le roi renforce son pouvoir.',
   memo: [
-    'En 987, **Hugues Capet**, « duc de France », est couronné et sacré roi : son domaine, en Île-de-France et dans l’Orléanais, devient le **domaine royal**. Les rois **capétiens** construisent leur domination à partir de la féodalité et de l’appui de l’Église : le **sacre** donne au roi un caractère sacré.',
-    'D’abord roi faible, **suzerain** de puissants princes, le roi devient peu à peu **souverain**. Le règne de Philippe Auguste (1180-1223) est un tournant, avec la bataille de Bouvines (1214). Louis IX (1226-1270), canonisé (déclaré saint) en 1297, porte le prestige religieux de la monarchie à son apogée.',
-    'Philippe IV le Bel s’entoure de **légistes** et convoque des **états généraux** à partir de 1302. Deux dynasties de rois de France sont étudiées : les Capétiens et les **Valois**. La **guerre de Cent Ans** (1337-1453) transforme le royaume en royaume national ; l’**impôt permanent** est levé à partir de 1360.',
+    'En 987, **Hugues Capet** est couronné roi : son domaine, en Île-de-France et dans l’Orléanais, devient le **domaine royal** des **Capétiens**.',
+    'D’abord **suzerain** de puissants princes, le roi devient **souverain** : le règne de Philippe Auguste (1180-1223) est un tournant, et Louis IX est canonisé en 1297.',
+    'Philippe IV le Bel s’entoure de **légistes** et convoque les **états généraux** en 1302 ; avec la **guerre de Cent Ans** (1337-1453), le royaume des **Valois** devient national ; l’**impôt permanent** est levé dès 1360.',
   ],
+  sens: {
+    type: 'savais-tu',
+    text: 'Le roi Louis IX est devenu saint Louis en 1297.',
+    source: P.louisIX.source,
+    citation: P.louisIX.quote,
+  },
   faits: [
     {
       ...P.repere987,
@@ -1045,7 +1460,8 @@ const etat: Notion = {
         { label: 'Louis IX', why: 'Louis IX règne de 1226 à 1270.' },
       ],
       gap: ['En 987, ', ' est couronné et sacré roi.', ['Hugues Capet']],
-      explain: 'En 987, Hugues Capet, « duc de France », est couronné et sacré roi.',
+      indice: 'Il est « duc de France » avant de devenir roi.',
+      etapes: ['Repère l’année : 987.', 'Rappelle-toi que ce « duc de France » est couronné et sacré roi en 987.'],
     },
     {
       ...P.hugues,
@@ -1060,7 +1476,11 @@ const etat: Notion = {
         { label: 'une seigneurie d’Église', why: 'Le domaine d’Hugues Capet devient celui du roi.' },
       ],
       gap: ['Le domaine d’Hugues Capet devient le domaine ', '.', ['royal']],
-      explain: 'Le domaine d’Hugues Capet, en Île-de-France et dans l’Orléanais, devient le « domaine royal ».',
+      indice: 'Pense aux terres qui appartiennent au roi.',
+      etapes: [
+        'Repère le lieu : l’Île-de-France et l’Orléanais.',
+        'Rappelle-toi que le domaine d’Hugues Capet devient celui du roi quand il règne.',
+      ],
     },
     {
       ...P.bouvines,
@@ -1072,7 +1492,11 @@ const etat: Notion = {
         { label: '1302', why: '1302 est l’année où Philippe IV le Bel commence à convoquer des états généraux.' },
       ],
       gap: ['La bataille de Bouvines a lieu en ', '.', ['1214']],
-      explain: 'La bataille de Bouvines (1214) renforce le pouvoir de Philippe Auguste.',
+      indice: 'Cette bataille a lieu au début du XIIIe siècle.',
+      etapes: [
+        'Repère le roi concerné : Philippe Auguste (1180-1223).',
+        'Rappelle-toi que la bataille de Bouvines (1214) marque un tournant de son règne.',
+      ],
     },
     {
       ...P.louisIX,
@@ -1088,7 +1512,11 @@ const etat: Notion = {
         ', canonisé en 1297, a porté le prestige religieux de la monarchie à son apogée.',
         ['Louis IX', 'Louis 9', 'saint Louis'],
       ],
-      explain: 'Le prestige religieux de la monarchie est à son apogée sous Louis IX, canonisé en 1297.',
+      indice: 'Ce roi devient un saint après sa mort.',
+      etapes: [
+        'Repère le mot « religieux » : le prestige du roi vient de sa sainteté.',
+        'Rappelle-toi que Louis IX (1226-1270) est canonisé en 1297 et devient saint Louis.',
+      ],
     },
     {
       ...P.legistes,
@@ -1100,7 +1528,11 @@ const etat: Notion = {
         { label: 'de moines mendiants', why: 'Les ordres mendiants sont religieux ; le roi s’entoure de juristes.' },
       ],
       gap: ['Philippe IV le Bel s’entoure de ', ', c’est-à-dire de juristes.', ['légistes', 'legistes']],
-      explain: 'Philippe IV le Bel s’entoure de « légistes », des juristes.',
+      indice: 'Pense à ce qu’il faut savoir pour écrire et appliquer des lois.',
+      etapes: [
+        'Repère le roi concerné : Philippe IV le Bel (1285-1314).',
+        'Rappelle-toi qu’il s’entoure de « légistes », c’est-à-dire de juristes.',
+      ],
     },
     {
       ...P.legistes,
@@ -1112,7 +1544,11 @@ const etat: Notion = {
         { label: 'le Sénat romain', why: 'Le Sénat appartient à Rome, dans l’Antiquité.' },
       ],
       gap: ['À partir de 1302, Philippe IV le Bel convoque des ', '.', ['états généraux', 'etats generaux']],
-      explain: 'Philippe IV le Bel convoque à partir de 1302 des états généraux.',
+      indice: 'Pense à une assemblée que le roi réunit.',
+      etapes: [
+        'Repère l’année : 1302, sous Philippe IV le Bel.',
+        'Rappelle-toi qu’il convoque alors des états généraux.',
+      ],
     },
     {
       ...P.impot,
@@ -1124,7 +1560,11 @@ const etat: Notion = {
         { label: '1453', why: '1453 marque la fin de la guerre de Cent Ans.' },
       ],
       gap: ['L’impôt permanent est levé à partir de ', '.', ['1360']],
-      explain: 'L’appareil administratif se renforce, notamment avec l’impôt permanent levé à partir de 1360.',
+      indice: 'Cette année se situe pendant la guerre de Cent Ans.',
+      etapes: [
+        'Repère le sens du mot « permanent » : un impôt qui ne s’arrête plus.',
+        'Rappelle-toi que l’impôt permanent est levé à partir de 1360, ce qui renforce l’administration royale.',
+      ],
     },
     {
       ...P.centAns,
@@ -1136,7 +1576,11 @@ const etat: Notion = {
         { label: '1226-1270', why: 'Ce sont les dates du règne de Louis IX.' },
       ],
       gap: ['La guerre de Cent Ans dure de 1337 à ', '.', ['1453']],
-      explain: 'La guerre de Cent Ans dure de 1337 à 1453.',
+      indice: 'Cette guerre dure plus d’un siècle.',
+      etapes: [
+        'Repère le nom : « Cent Ans » annonce une très longue guerre.',
+        'Rappelle-toi qu’elle commence en 1337 et finit en 1453.',
+      ],
     },
     {
       ...P.capetiensValois,
@@ -1151,7 +1595,11 @@ const etat: Notion = {
         { label: 'les Han', why: 'Les Han sont une dynastie chinoise de l’Antiquité.' },
       ],
       gap: ['Le royaume étudié est celui des Capétiens et des ', '.', ['Valois']],
-      explain: 'L’État monarchique s’affirme dans le royaume des Capétiens et des Valois.',
+      indice: 'Pense à une seconde dynastie de rois de France.',
+      etapes: [
+        'Repère la première dynastie : les Capétiens, avec Hugues Capet.',
+        'Rappelle-toi que le programme étudie le royaume des Capétiens et des Valois.',
+      ],
     },
     {
       ...P.suzerain,
@@ -1163,14 +1611,18 @@ const etat: Notion = {
           label: 'leur souverain tout-puissant',
           why: 'Aux XIe et XIIe siècles, le roi est encore faible ; il ne devient souverain que plus tard.',
         },
-        { label: 'leur serf', why: 'Le roi n’est pas un serf : il est au sommet de la hiérarchie féodale.' },
+        { label: 'leur vassal', why: 'Un vassal dépend d’un seigneur : face aux princes, le roi est le suzerain.' },
       ],
       gap: [
         'Le seigneur dont dépendent des vassaux est un ',
         ' : c’est le cas du roi face aux grands princes.',
         ['suzerain'],
       ],
-      explain: 'Le roi faible, suzerain de puissants princes, laisse place peu à peu au roi souverain.',
+      indice: 'Au début, le roi est faible face aux princes.',
+      etapes: [
+        'Repère l’époque : les XIe et XIIe siècles.',
+        'Rappelle-toi que le roi est alors un suzerain faible, qui deviendra peu à peu souverain.',
+      ],
     },
   ],
   paires3: [
@@ -1201,7 +1653,8 @@ const etat: Notion = {
         { text: 'Philippe Auguste', why: 'Philippe Auguste règne de 1180 à 1223.' },
         { text: 'Charlemagne', why: 'Charlemagne est couronné empereur en 800.' },
       ],
-      explain: '987 : couronnement et sacre d’Hugues Capet.',
+      indice: 'Il est « duc de France » avant de régner.',
+      etapes: ['Repère l’année : 987.', 'Rappelle-toi que ce roi est couronné et sacré en 987.'],
     },
     {
       ...P.bouvines,
@@ -1211,7 +1664,11 @@ const etat: Notion = {
         { text: 'Verdun', why: 'Verdun est le traité de 843 qui partage l’empire carolingien.' },
         { text: 'Prisches', why: 'Prisches est connue pour sa charte de franchises de 1158.' },
       ],
-      explain: 'La bataille de Bouvines (1214) renforce le pouvoir de Philippe Auguste.',
+      indice: 'Pense à la bataille qui marque le règne de Philippe Auguste.',
+      etapes: [
+        'Repère le roi : Philippe Auguste (1180-1223).',
+        'Rappelle-toi que la bataille de Bouvines (1214) renforce son pouvoir.',
+      ],
     },
     {
       ...P.legistes,
@@ -1221,7 +1678,11 @@ const etat: Notion = {
         { text: 'vassaux', why: 'Les vassaux sont des guerriers liés à un seigneur, pas des juristes.' },
         { text: 'bourgeois', why: 'Les bourgeois sont les marchands des villes.' },
       ],
-      explain: 'Philippe IV le Bel s’entoure de « légistes », des juristes.',
+      indice: 'Pense aux juristes du roi.',
+      etapes: [
+        'Repère le roi : Philippe IV le Bel.',
+        'Rappelle-toi qu’il s’entoure de « légistes », nom donné aux juristes.',
+      ],
     },
     {
       ...P.impot,
@@ -1237,7 +1698,11 @@ const etat: Notion = {
           why: 'C’est l’inverse : l’impôt n’est plus exceptionnel, il devient permanent à partir de 1360.',
         },
       ],
-      explain: 'L’impôt permanent est levé à partir de 1360 : l’appareil administratif du roi se renforce.',
+      indice: 'Cherche l’adjectif qui dit que cet impôt n’est plus exceptionnel.',
+      etapes: [
+        'Repère l’année : 1360, pendant la guerre de Cent Ans.',
+        'Rappelle-toi que cet impôt renforce l’appareil administratif du roi.',
+      ],
     },
   ],
   docs: [
@@ -1262,7 +1727,11 @@ const etat: Notion = {
             },
             { label: 'en Flandre et en Italie du Nord', why: 'Ligne 2 : relis le nom des régions du domaine.' },
           ],
-          explain: 'Ligne 2 : le domaine d’Hugues Capet s’étend en Île-de-France et dans l’Orléanais.',
+          indice: 'Relis la ligne 2.',
+          etapes: [
+            'Relis la ligne 2 : cherche où se trouve le domaine.',
+            'Remarque qu’il s’étend en Île-de-France et dans l’Orléanais.',
+          ],
         },
         {
           ...P.caractereSacre,
@@ -1272,7 +1741,11 @@ const etat: Notion = {
             { label: 'une armée permanente', why: 'Ligne 3 : le sacre donne un caractère sacré, pas une armée.' },
             { label: 'l’impôt permanent', why: 'L’impôt permanent n’est levé qu’à partir de 1360.' },
           ],
-          explain: 'Ligne 3 : le caractère sacré du roi est une ressource, même si les grands restent puissants.',
+          indice: 'Relis la ligne 3.',
+          etapes: [
+            'Relis la ligne 3 : cherche ce que le sacre apporte.',
+            'Remarque que le sacre donne au roi un caractère sacré, même si les grands restent puissants.',
+          ],
         },
         {
           ...P.bouvines,
@@ -1282,7 +1755,11 @@ const etat: Notion = {
             { label: 'l’empire byzantin', why: 'L’empire byzantin a pour capitale Constantinople ; relis la ligne 5.' },
             { label: 'la Bretagne et la Bourgogne', why: 'Ligne 5 : il s’agit des fiefs du nord du royaume.' },
           ],
-          explain: 'Ligne 5 : après Bouvines, le roi prend le contrôle de riches fiefs du nord du royaume.',
+          indice: 'Relis la ligne 5.',
+          etapes: [
+            'Relis la ligne 5 : cherche ce que le roi contrôle après Bouvines.',
+            'Remarque qu’il prend le contrôle de riches fiefs du nord du royaume.',
+          ],
         },
       ],
     },
@@ -1307,7 +1784,11 @@ const etat: Notion = {
               why: 'Cette foire profite à l’abbaye de Saint-Denis ; ligne 3, il s’agit de l’impôt permanent.',
             },
           ],
-          explain: 'Ligne 3 : l’impôt permanent, levé à partir de 1360, renforce l’appareil administratif.',
+          indice: 'Relis la ligne 3.',
+          etapes: [
+            'Relis la ligne 3 : cherche la nouveauté de 1360.',
+            'Remarque que l’impôt permanent est levé à partir de cette année.',
+          ],
         },
         {
           ...P.acteurs,
@@ -1317,7 +1798,11 @@ const etat: Notion = {
             { label: 'Hugues Capet et Suger', why: 'Ils vivent bien avant la guerre de Cent Ans ; relis la ligne 4.' },
             { label: 'Philippe Auguste et Louis IX', why: 'Ils règnent aux XIIe et XIIIe siècles ; relis la ligne 4.' },
           ],
-          explain: 'Ligne 4 : Charles VII et Jeanne d’Arc sont des acteurs importants de la guerre de Cent Ans.',
+          indice: 'Relis la ligne 4.',
+          etapes: [
+            'Relis la ligne 4 : cherche les noms propres cités.',
+            'Remarque que Charles VII et Jeanne d’Arc sont des acteurs importants de la guerre.',
+          ],
         },
         {
           ...P.royaumeNational,
@@ -1327,7 +1812,11 @@ const etat: Notion = {
             { label: 'une commune', why: 'Une commune est une ville qui s’administre elle-même.' },
             { label: 'un califat', why: 'Le califat est le pouvoir du calife, dans le monde musulman.' },
           ],
-          explain: 'Ligne 5 : la guerre de Cent Ans transforme le royaume de France en royaume national.',
+          indice: 'Relis la ligne 5.',
+          etapes: [
+            'Relis la ligne 5 : cherche ce que devient le royaume.',
+            'Remarque que la guerre de Cent Ans le transforme en royaume national.',
+          ],
         },
       ],
     },
@@ -1335,4 +1824,4 @@ const etat: Notion = {
 };
 
 export const NOTIONS: readonly Notion[] = [seigneurial, urbaine, eglise, etat];
-export const SKILLS: readonly Skill[] = NOTIONS.map((n) => notion(n, SOURCE, 'cinquième'));
+export const SKILLS: readonly Skill[] = NOTIONS.map(notion);
