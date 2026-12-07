@@ -27,7 +27,7 @@ import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { SubjectGrid, SubjectTile } from '../../shared/ui/game/SubjectTile.tsx';
 import { DefiLockDialog, lockMessage, useBestScores, useDefiAccess } from '../defis/index.ts';
-import { ModeBanner } from './ModeBanner.tsx';
+import { ModeBanner } from '../../shared/ui/game/ModeBanner.tsx';
 import { DefiSubjects } from './DefiSubjects.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { useEntrance } from '../../shared/lib/entrance.ts';
