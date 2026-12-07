@@ -37,7 +37,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Un conducteur laisse passer le courant ; un isolant s’y oppose.',
-    steps: [regle(bon), `Réponse : **${bon}**.`],
+    steps: [`Cherche le matériau qui est un ${cherche}.`, `Retiens ceci. ${regle(bon)}`, `Choisis : **${bon}**.`],
     targetSeconds: 25,
   };
 };
@@ -57,7 +57,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer,
       traps: t,
       hint: 'Pense au test de la lampe : un seul de ces matériaux se comporte autrement que les trois autres.',
-      steps: [regle(bon), `Réponse : **${bon}**.`],
+      steps: [
+        'Pense au test de la lampe avec chaque matériau.',
+        `Retiens ceci. ${regle(bon)}`,
+        `Choisis : **${bon}**.`,
+      ],
       targetSeconds: 30,
     };
   }
@@ -71,7 +75,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
         ? 'La lampe brille : le courant traverse l’objet.'
         : 'La lampe reste éteinte : le courant ne traverse pas l’objet.',
     },
-    { label: 'La pile est forcément neuve', why: 'Le test porte sur l’objet inséré dans la boucle, pas sur la pile.' },
+    { label: 'On ne peut rien conclure', why: 'La pile et la lampe marchent : la lampe renseigne bien sur l’objet.' },
     {
       label: 'La lampe est montée en dérivation avec l’objet',
       why: 'L’objet est inséré dans la boucle : il est en série.',
@@ -83,10 +87,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'La lampe sert de détecteur : le courant passe-t-il à travers l’objet ?',
     steps: [
+      'Regarde la lampe : elle montre si le courant passe.',
       allume
-        ? 'La lampe brille : le courant passe à travers l’objet.'
-        : 'La lampe est éteinte : le courant ne passe pas.',
-      `Réponse : **${bon.toLowerCase()}**.`,
+        ? 'Vois qu’elle brille : le courant traverse l’objet.'
+        : 'Vois qu’elle reste éteinte : le courant ne traverse pas l’objet.',
+      `Choisis : **${bon.toLowerCase()}**.`,
     ],
     targetSeconds: 40,
   };
@@ -95,13 +100,16 @@ const niveau2 = (rng: Rng): QuestionDraft => {
 const niveau3 = (rng: Rng): QuestionDraft => {
   const m: string = rng.pick<string>([...CONDUCTEURS, ...ISOLANTS]);
   const f = familleDe(m);
-  const { answer, traps: t } = saisie([f, `un ${f}`], [[f === 'conducteur' ? 'isolant' : 'conducteur', regle(m)]]);
+  const { answer, traps: t } = saisie(
+    [f, `un ${f}`, `${f} électrique`, `un ${f} électrique`],
+    [[f === 'conducteur' ? 'isolant' : 'conducteur', regle(m)]],
+  );
   return {
     prompt: `Quel mot qualifie ce matériau pour l’électricité : ${m} ? Écris « conducteur » ou « isolant ».`,
     answer,
     traps: t,
     hint: 'Pense au test de la lampe : le courant traverserait-il ce matériau ?',
-    steps: [regle(m), `C’est un **${f}**.`],
+    steps: ['Imagine ce matériau dans la boucle pile–lampe.', `Retiens ceci. ${regle(m)}`, `Écris : **${f}**.`],
     targetSeconds: 35,
   };
 };
@@ -123,8 +131,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       },
       hint: 'Le courant doit passer au centre et ne pas pouvoir sortir par l’extérieur.',
       steps: [
-        'Le courant circule dans l’âme conductrice ; la gaine isolante empêche de toucher un conducteur.',
-        'Réponse : **conducteur**, puis **isolant**.',
+        'Cherche le rôle de l’âme : le courant doit y passer.',
+        'Cherche le rôle de la gaine : elle protège du contact.',
+        'Choisis **conducteur**, puis **isolant**.',
       ],
       targetSeconds: 60,
     };
@@ -143,7 +152,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         [mats.length, 'Tous les matériaux ne conduisent pas.'],
       ]),
       hint: 'Trie les matériaux en deux familles avant de compter.',
-      steps: [`${maj(mats.map((m) => `${m} : ${test(m)}`).join(' ; '))}.`, `Réponse : **${cons.length}**.`],
+      steps: [
+        'Trie les matériaux un par un.',
+        `Observe chaque essai. ${maj(mats.map((m) => `${m} : ${test(m)}`).join(' ; '))}.`,
+        `Compte les lampes qui brillent : **${cons.length}**.`,
+      ],
       targetSeconds: 70,
     };
   }
@@ -151,6 +164,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ['graphite', 'le graphite'],
     [
       ['charbon', '« Charbon » désigne ici une pièce : écris le nom du matériau qui la compose.'],
+      ['carbone', 'Tu es tout près : écris le nom de la forme de carbone qui conduit.'],
       ['cuivre', 'Le cuivre conduit, mais c’est un métal.'],
       ['verre', 'Le verre est un isolant.'],
       ['caoutchouc', 'Le caoutchouc est un isolant.'],
@@ -161,8 +175,12 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     prompt: `${debut} que seuls les métaux conduisent le courant. Quel matériau non métallique, vu dans le cours, prouve le contraire ? Écris son nom.`,
     answer,
     traps: t,
-    hint: 'Cherche dans le mémo le conducteur qui n’est pas rangé parmi les métaux : son nom commence par « g ».',
-    steps: ['Le graphite est utilisé comme conducteur alors qu’il n’est pas un métal.', 'Réponse : **graphite**.'],
+    hint: 'Relis la liste des conducteurs du mémo : l’un d’eux n’est pas un métal.',
+    steps: [
+      'Cherche un conducteur qui n’est pas un métal.',
+      'Retiens que le graphite est une forme de carbone qui conduit.',
+      'Écris : **graphite**.',
+    ],
     targetSeconds: 60,
   };
 };
@@ -190,8 +208,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'La lampe brille seulement quand l’objet pincé ferme la boucle.',
       steps: [
-        'Un objet conducteur placé en série ferme le circuit ; un isolant le laisse ouvert.',
-        `La lampe brille aux essais ${cons.map((x) => x.i).join(', ')} : **${cons.length}**.`,
+        'Repère le matériau pincé à chaque essai.',
+        'Retiens qu’un conducteur ferme la boucle, pas un isolant.',
+        `Compte les essais où elle brille (n° ${cons.map((x) => x.i).join(', ')}) : **${cons.length}**.`,
       ],
       targetSeconds: 100,
     };
@@ -220,7 +239,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Identifie le matériau de l’essai, puis demande-toi s’il laisse passer le courant.',
-    steps: [regle(essai), `Réponse : **${bon.toLowerCase()}**.`],
+    steps: [
+      `Relève le matériau de l’essai ${k + 1} dans le compte rendu.`,
+      `Retiens ceci. ${regle(essai)}`,
+      `Choisis : **${bon.toLowerCase()}**.`,
+    ],
     targetSeconds: 90,
   };
 };
@@ -229,12 +252,12 @@ export const conducteursIsolants: Skill = {
   id: 'p5-conducteurs-isolants',
   title: 'Conducteurs et isolants électriques',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Un **conducteur** laisse passer le courant : les métaux (cuivre, fer, argent) en général, mais aussi le graphite. Un **isolant** s’y oppose : verre, caoutchouc, porcelaine, ébonite.',
-      'Pour tester un objet, place-le dans une boucle pile–lampe : si la lampe brille, il conduit. Fais ce test avec une pile, jamais sur une prise.',
-      'Un courant électrique sur le corps peut tuer : c’est l’**électrocution**.',
+      'Un **conducteur** laisse passer le courant (cuivre, fer, argent, **graphite**) ; un **isolant** non (verre, caoutchouc, porcelaine, **ébonite**).',
+      'Teste un objet dans une boucle avec une pile : si la lampe brille, il conduit.',
+      'Ne teste jamais sur une prise : l’**électrocution** peut tuer.',
     ],
     ...referencesEnergie(
       'conductivite',
@@ -250,7 +273,18 @@ export const conducteursIsolants: Skill = {
       'ebonite',
       'circuit-ouvert',
       'electrocution',
+      'graphite-carbone',
+      'carbone-non-metal',
     ),
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'L’ébonite, un bon isolant électrique, est fabriquée avec du caoutchouc naturel et du soufre.',
+      source: 'academie-ebonite',
+      citation:
+        'Matière plastique dure et noire, obtenue à partir de caoutchouc naturel et de soufre, qui constitue un bon isolant électrique.',
+    },
+  ],
   generate: (rng, level) => ([niveau1, niveau2, niveau3, niveau4, niveau5][level - 1] ?? niveau1)(rng),
 };
