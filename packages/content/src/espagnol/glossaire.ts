@@ -341,4 +341,18 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Qui existait en Amérique avant l’arrivée des Espagnols.',
     example: 'Les pyramides aztèques sont préhispaniques.',
   },
+  {
+    id: 'syllabe',
+    word: 'syllabe',
+    forms: ['syllabe', 'syllabes'],
+    definition: 'Morceau d’un mot que l’on prononce d’un seul coup de voix.',
+    example: '« camisa » a trois syllabes : ca-mi-sa.',
+  },
+  {
+    id: 'epeler',
+    word: 'épeler',
+    forms: ['épeler', 'épelles'],
+    definition: 'Dire les lettres d’un mot une par une.',
+    example: 'Pour épeler « sol », on dit : ese, o, ele.',
+  },
 ];

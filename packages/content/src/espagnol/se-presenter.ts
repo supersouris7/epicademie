@@ -9,7 +9,6 @@ import {
   LLAMAR,
   NAMES,
   NO_ACCENT,
-  PERSONS,
   PRONOUN,
   REFLEXIVE,
   WRITTEN_ACCENT,
@@ -90,6 +89,16 @@ const formulaOf = (es: string): Formula =>
   );
 const meaning = (f: Formula) => `« ${f.es} » veut dire « ${f.fr} »`;
 const capital = (s: string) => s.replace(/\p{L}/u, (c) => c.toUpperCase());
+
+/** Formule citée au milieu d’une bulle, sans sa ponctuation (elle couperait la phrase). */
+const say = (text: string) => text.replace(/[¿?¡!]/g, '').trim();
+/** Ce que l’on fait quand on emploie une formule de la famille. */
+const DOING: Readonly<Record<Formula['family'], string>> = {
+  salut: 'tu salues',
+  conge: 'tu pars',
+  politesse: 'tu remercies, tu t’excuses ou tu réponds à un merci',
+  nouvelles: 'tu demandes ou donnes des nouvelles',
+};
 
 /** Même formule, ou l'une contient l'autre (« gracias » et « bien, gracias »). */
 const overlap = (a: Formula, b: Formula) => a.es.includes(b.es) || b.es.includes(a.es);
@@ -230,11 +239,20 @@ const saluer: Skill = {
   title: 'Saluer et prendre congé',
   levels: 5,
   version: 1,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Ces formules servent aussi à l’écrit, pour saluer ou remercier dans un courrier très simple.',
+      source: 'espagnol-college-2025',
+      citation:
+        'Utiliser des formules de politesse élémentaires pour saluer, prendre congé, remercier, s’excuser, y compris à l’écrit dans des courriers très simples.',
+    },
+  ],
   lesson: lesson(
     [
-      'Les **formules de politesse** changent avec le moment : buenos días (le matin), buenas tardes (l’après-midi), buenas noches (la nuit) ; hola convient à toute heure entre proches.',
-      'Pour **prendre congé** : adiós, hasta luego, hasta mañana, hasta pronto. À « ¿Qué tal? », tu peux répondre « Bien, gracias. ».',
-      'Pour remercier : gracias (on répond « de nada ») ; pour demander pardon : perdón.',
+      'Choisis ta **formule de politesse** : buenos días le matin, buenas tardes l’après-midi, buenas noches la nuit.',
+      'Salue un proche avec hola ; pour **prendre congé**, dis adiós, hasta luego, hasta mañana ou hasta pronto.',
+      'Remercie avec gracias (réponse : de nada), excuse-toi avec perdón et donne des nouvelles : bien, gracias.',
     ],
     'Utiliser des formules de politesse élémentaires pour saluer, prendre congé, remercier, s’excuser.',
     [
@@ -262,7 +280,11 @@ const saluer: Skill = {
         answer,
         traps,
         hint: 'Demande-toi à quel moment d’une rencontre on prononce ces mots : arrivée, départ ou politesse ?',
-        steps: [`On cherche le sens de « ${f.es} ».`, `${capital(meaning(f))} : réponse **${f.fr}**.`],
+        steps: [
+          `Lis la formule : « ${say(f.es)} ».`,
+          `Pense au moment où on la dit : ${DOING[f.family]}.`,
+          `Retiens son sens : **${f.fr}**.`,
+        ],
       };
     }
     if (level === 2) {
@@ -277,7 +299,11 @@ const saluer: Skill = {
         answer,
         traps,
         hint: 'Repère le moment (arrivée, départ, remerciement, excuse) avant de choisir.',
-        steps: [`Situation : ${f.situation}`, `${capital(meaning(f))}.`, `Réponse : **${f.es}**`],
+        steps: [
+          `Repère ce que tu fais : ${DOING[f.family]}.`,
+          `Cherche la formule qui veut dire « ${say(f.fr)} ».`,
+          `Choisis la réponse : **${f.es}**`,
+        ],
       };
     }
     if (level === 3) {
@@ -291,17 +317,37 @@ const saluer: Skill = {
           answer: { kind: 'order', items, correct: base.map((b) => items.indexOf(b)) },
           hint: 'Repère la réplique qui contient le prénom, puis celle qui renvoie la question (« ¿Y tú? » : et toi ?).',
           steps: [
-            'Le salut avec le prénom ouvre la conversation et demande des nouvelles ; la réponse renvoie la question (« ¿Y tú? ») ; on y répond, puis on prend congé.',
-            `Réponse : **${base.join(' → ')}**`,
+            'Commence par le salut qui contient le prénom.',
+            'Place ensuite « Bien, gracias », qui renvoie la question avec « Y tú ».',
+            'Réponds avec « Muy bien », puis termine par le départ.',
+            `Retiens l’ordre : **salut avec ${name} → Bien, gracias → Muy bien → ${farewell.replace('.', '')}**`,
           ],
         };
       }
       const gap = rng.pick([
-        { es: 'buenos días', asked: 'tu salues ton professeur le matin', start: 'Buenos', word: 'días' },
-        { es: 'buenas tardes', asked: 'tu salues une voisine l’après-midi', start: 'Buenas', word: 'tardes' },
-        { es: 'buenas noches', asked: 'tu salues ta famille avant de dormir', start: 'Buenas', word: 'noches' },
-        { es: 'hasta mañana', asked: 'tu veux dire « à demain »', start: 'Hasta', word: 'mañana' },
-        { es: 'hasta luego', asked: 'tu veux dire « à plus tard »', start: 'Hasta', word: 'luego' },
+        {
+          es: 'buenos días',
+          asked: 'tu salues ton professeur le matin',
+          start: 'Buenos',
+          word: 'días',
+          mark: 'le matin',
+        },
+        {
+          es: 'buenas tardes',
+          asked: 'tu salues une voisine l’après-midi',
+          start: 'Buenas',
+          word: 'tardes',
+          mark: 'l’après-midi',
+        },
+        {
+          es: 'buenas noches',
+          asked: 'tu salues ta famille avant de dormir',
+          start: 'Buenas',
+          word: 'noches',
+          mark: 'la nuit',
+        },
+        { es: 'hasta mañana', asked: 'tu veux dire « à demain »', start: 'Hasta', word: 'mañana', mark: 'demain' },
+        { es: 'hasta luego', asked: 'tu veux dire « à plus tard »', start: 'Hasta', word: 'luego', mark: 'plus tard' },
       ]);
       return {
         prompt: `Complète la formule : ${gap.asked}.`,
@@ -311,7 +357,11 @@ const saluer: Skill = {
           blanks: [{ mode: 'text', accepted: lenient(gap.word) }],
         },
         hint: `La formule commence par « ${gap.start} » : le mot qui suit précise le moment.`,
-        steps: [`La formule est « ${gap.es} » (${formulaOf(gap.es).fr}).`, `Le mot qui manque est **${gap.word}**.`],
+        steps: [
+          `Lis le début de la formule : « ${gap.start} ».`,
+          `Cherche le mot espagnol qui indique « ${gap.mark} ».`,
+          `Écris le mot qui manque : **${gap.word}**.`,
+        ],
       };
     }
     if (level === 4) {
@@ -340,7 +390,11 @@ const saluer: Skill = {
           { text: french, why: 'Il faut écrire la formule en espagnol, pas en français.' },
         ],
         hint: `La formule commence par la lettre « ${f.es.replace(/[¿¡]/g, '').slice(0, 1)} ».`,
-        steps: [`On cherche la formule espagnole pour « ${french} ».`, `Réponse : **${f.es}**`],
+        steps: [
+          `Repère le sens demandé : « ${say(french)} ».`,
+          `Cherche la formule que tu dis quand ${DOING[f.family]}.`,
+          `Écris cette formule : **${f.es}**`,
+        ],
       };
     }
     const dialogue = rng.pick(DIALOGUES);
@@ -358,9 +412,9 @@ const saluer: Skill = {
       traps,
       hint: 'Lis la réplique d’avant et celle d’après : que fait le personnage à ce moment ?',
       steps: [
-        `Ligne ${slot.line} : ${slot.desc}`,
-        `${capital(meaning(formulaOf(slot.right)))}.`,
-        `Réponse : **${slot.right}**`,
+        `Lis la ligne ${slot.line} : ${slot.desc}`,
+        `Cherche la formule qui veut dire « ${say(formulaOf(slot.right).fr)} ».`,
+        `Choisis la réponse : **${slot.right}**`,
       ],
     };
   },
@@ -377,9 +431,6 @@ const beforeNoun = (n: number) =>
     .replace(/uno$/, 'un');
 const ageWords = (n: number) => `${beforeNoun(n)} años`;
 const ageAccepted = (core: string, n: number) => lenient(`${core} ${ageWords(n)}`, `${core} ${n} años`);
-
-const allForms = (verb: 'llamarse' | 'tener') =>
-  PERSONS.map((p) => `${PRONOUN[p]} ${verb === 'tener' ? have(p) : reflexive(p)}`).join(', ');
 
 /** Tirage commun aux niveaux de « Se présenter » : un prénom et un âge d'élève. */
 interface Draw {
@@ -411,7 +462,11 @@ function recognisePresentation({ rng, name, age }: Draw): QuestionDraft {
     answer,
     traps,
     hint: 'Cherche la forme qui correspond à « je ».',
-    steps: ['La phrase parle de toi : il faut la 1re personne.', `Réponse : **${right}**`],
+    steps: [
+      'Repère qui parle : c’est toi, donc « je ».',
+      isName ? 'Cherche la forme de « je » : « me llamo ».' : 'Cherche la forme de « je » de tener : « tengo ».',
+      `Choisis la phrase : **${right}**`,
+    ],
   };
 }
 
@@ -429,7 +484,11 @@ function choosePresentation({ rng, name, age }: Draw): QuestionDraft {
       answer,
       traps,
       hint: 'Quel verbe l’espagnol emploie-t-il pour l’âge ? Et quelle personne parle ?',
-      steps: ['L’âge se dit avec « tener » à la 1re personne : tengo.', `Réponse : **${right}**`],
+      steps: [
+        'Pense au verbe de l’âge : « tener », comme « avoir ».',
+        'Prends la forme de « je », et garde le ñ de « años ».',
+        `Choisis la phrase : **${right}**`,
+      ],
     };
   }
   if (kind === 1) {
@@ -444,7 +503,11 @@ function choosePresentation({ rng, name, age }: Draw): QuestionDraft {
       answer,
       traps,
       hint: 'Il faut à la fois le bon pronom et la bonne terminaison.',
-      steps: ['Verbe pronominal : pronom « me » puis « llamo ».', `Réponse : **${right}**`],
+      steps: [
+        'Cherche le pronom qui va avec « je » : « me ».',
+        'Ajoute le verbe avec sa fin en -o : « llamo ».',
+        `Choisis la phrase : **${right}**`,
+      ],
     };
   }
   const askName = rng.int(0, 1) === 0;
@@ -462,7 +525,11 @@ function choosePresentation({ rng, name, age }: Draw): QuestionDraft {
     answer,
     traps,
     hint: 'La question doit être à la 2e personne et porter sur la bonne information.',
-    steps: ['On tutoie : le verbe est à la forme « tú ».', `Réponse : **${right}**`],
+    steps: [
+      'Repère que tu tutoies : le verbe va avec « tú ».',
+      `Cherche la question qui demande ${askName ? 'le nom' : 'l’âge'}.`,
+      `Choisis la question : **${right}**`,
+    ],
   };
 }
 
@@ -482,8 +549,10 @@ function completePresentation({ rng, name, age }: Draw): QuestionDraft {
       },
       hint: `Le pronom et la terminaison vont tous les deux avec « ${subject.toLowerCase()} ».`,
       steps: [
-        `Avec « ${PRONOUN[p]} » : pronom « ${REFLEXIVE[p]} », verbe « ${LLAMAR[p]} ».`,
-        `Réponse : **${subject} ${reflexive(p)}**`,
+        `Repère le sujet : « ${subject} ».`,
+        `Choisis le pronom qui va avec ce sujet : « ${REFLEXIVE[p]} ».`,
+        `Conjugue ensuite le verbe : « ${LLAMAR[p]} ».`,
+        `Vérifie ta phrase : **${subject} ${reflexive(p)} ${name}.**`,
       ],
     };
   }
@@ -496,7 +565,11 @@ function completePresentation({ rng, name, age }: Draw): QuestionDraft {
       blanks: [{ mode: 'text', accepted: lenient(have(p)) }],
     },
     hint: 'Quel est le présent de « tener » pour ce sujet ?',
-    steps: [`tener au présent : ${allForms('tener')}.`, `Réponse : **${have(p)}**`],
+    steps: [
+      `Repère le sujet : « ${subject} ».`,
+      'Pense au verbe « tener », employé pour dire l’âge.',
+      `Écris la forme qui va avec ce sujet : **${have(p)}**`,
+    ],
   };
 }
 
@@ -514,7 +587,12 @@ function conjugatePresentation({ rng, age }: Draw): QuestionDraft {
         },
       ],
       hint: 'Deux mots : le pronom de cette personne, puis le verbe « llamar » conjugué.',
-      steps: [`llamarse : ${allForms('llamarse')}.`, `Réponse : **${reflexive(p)}**`],
+      steps: [
+        `Repère la personne : « ${PRONOUN[p]} ».`,
+        `Prends son pronom réfléchi : « ${REFLEXIVE[p]} ».`,
+        `Ajoute le verbe conjugué : « ${LLAMAR[p]} ».`,
+        `Écris les deux mots : **${reflexive(p)}**`,
+      ],
     };
   }
   const plural = rng.pick(['nosotros', 'vosotros', 'ellos'] as const);
@@ -533,7 +611,11 @@ function conjugatePresentation({ rng, age }: Draw): QuestionDraft {
       },
     ],
     hint: 'Conjugue « tener » à la bonne personne, puis ajoute le nombre et « años ».',
-    steps: [`tener au présent : ${allForms('tener')}.`, `Réponse : **${have(plural)} ${ageWords(age)}**`],
+    steps: [
+      `Repère qui a cet âge : « ${subject.split(' ')[0]} ».`,
+      `Conjugue « tener » à cette personne : « ${have(plural)} ».`,
+      `Écris ensuite le nombre et « años » : **${have(plural)} ${ageWords(age)}**`,
+    ],
   };
 }
 
@@ -566,9 +648,10 @@ function readPresentation({ rng, name, age }: Draw): QuestionDraft {
     ],
     hint: 'Trouve la ligne qui parle de cette personne, puis le nombre placé avant « años ».',
     steps: [
-      `On cherche l’âge ${de(who)} dans le message (${askOther ? 'ligne 3' : 'ligne 2'}).`,
-      'La réponse est à la 3e personne : « Tiene … años ».',
-      `Réponse : **Tiene ${ageWords(years)}.**`,
+      `Lis la ligne ${askOther ? 3 : 2} : elle parle ${de(who)}.`,
+      'Repère le nombre placé avant « años ».',
+      `Commence par « Tiene », car tu parles ${de(who)}.`,
+      `Écris la réponse : **Tiene ${ageWords(years)}.**`,
     ],
   };
 }
@@ -586,10 +669,20 @@ const presenter: Skill = {
   title: 'Se présenter : le nom et l’âge',
   levels: 5,
   version: 1,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'L’espagnol est la deuxième langue maternelle au monde, avec près de 500 millions de personnes.',
+      source: 'espagnol-college-2025',
+      citation:
+        'L’espagnol est la deuxième langue maternelle au monde en termes de locuteurs avec près de 500 millions de personnes.',
+    },
+  ],
   lesson: lesson(
     [
-      'Pour dire ton nom : « Me llamo Clara. » ; llamarse est un **verbe pronominal** : le **pronom réfléchi** (me, te, se, nos, os, se) change avec la personne.',
-      'Pour dire ton âge, l’espagnol utilise tener comme le français : « Tengo doce años. » ; on demande « ¿Cuántos años tienes? ».',
+      'Dis ton nom avec llamarse, un **verbe pronominal** : « Me llamo Clara ».',
+      'Change le **pronom réfléchi** avec la personne : me, te, se, nos, os, se.',
+      'Dis ton âge avec tener, comme « avoir » : « Tengo doce años ».',
     ],
     '(Se) présenter de manière simple en indiquant son nom et son âge.',
     ['rae-dle-llamar', 'rae-dle-tener', 'rae-dpd-pronombres-atonos', 'rae-dpd-cardinales'],
@@ -662,10 +755,19 @@ const nombres: Skill = {
   title: 'Les nombres de 0 à 100',
   levels: 5,
   version: 1,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Les nombres te servent à donner un numéro de téléphone en espagnol.',
+      source: 'espagnol-college-2025',
+      citation: 'Épeler des mots, donner des numéros de téléphone.',
+    },
+  ],
   lesson: lesson(
     [
-      'De 0 à 15, pour les dizaines et pour 100 (cien), chaque nombre a son mot : doce, quince, veinte, treinta. De 16 à 29, un seul mot : dieciséis, veintidós.',
-      'À partir de 31, on relie dizaine et unité avec « y » : treinta y uno. Devant un nom masculin, uno subit une **apocope** : veintiún años.',
+      'Apprends par cœur les nombres de 0 à 15, les dizaines et cien : doce, quince, treinta.',
+      'De 16 à 29, écris un seul mot (veintidós) ; dès 31, relie avec « y » : treinta y uno.',
+      'Devant un nom masculin, uno perd sa fin, c’est une **apocope** : veintiún años.',
     ],
     'Dénombrer des personnes et des objets, dire son âge, donner des numéros de téléphone.',
     ['rae-dpd-cardinales', 'rae-dpd-tilde'],
@@ -683,7 +785,11 @@ const nombres: Skill = {
         answer,
         traps,
         hint: 'Compte en espagnol depuis « cero » jusqu’à ce mot.',
-        steps: [`On cherche la valeur de « ${numberWord(n)} ».`, `Réponse : **${n}**`],
+        steps: [
+          `Lis le mot : « ${numberWord(n)} ».`,
+          'Compte en espagnol depuis « cero » jusqu’à ce mot.',
+          `Choisis le nombre : **${n}**`,
+        ],
       };
     }
     if (level === 2) {
@@ -699,8 +805,10 @@ const nombres: Skill = {
         ),
         hint: 'Ces mots se ressemblent : regarde leur fin (-ce, -ta, -nte, dieci-).',
         steps: [
-          'Les unités, les nombres de 11 à 19 et les dizaines ont des formes proches : on les compare.',
-          `Réponse : **${set.map((n) => `${numberWord(n)} = ${n}`).join(' ; ')}**`,
+          'Compare les trois mots : leur fin change.',
+          'Repère le plus court : il désigne le plus petit nombre.',
+          'Cherche la dizaine : « veinte », ou un mot fini par -nta.',
+          `Associe ainsi : **${set.map((n) => `${numberWord(n)} = ${n}`).join(' ; ')}**`,
         ],
       };
     }
@@ -714,7 +822,13 @@ const nombres: Skill = {
           n > 15 && n < 20
             ? 'Un seul mot qui commence par « dieci ».'
             : 'Récite les nombres ou les dizaines dans l’ordre.',
-        steps: [`${n} s’écrit en un seul mot.`, `Réponse : **${numberWord(n)}**`],
+        steps: [
+          `Repère le nombre demandé : ${n}.`,
+          n > 15 && n < 20
+            ? 'Mets « dieci » devant l’unité, en un seul mot.'
+            : 'Retrouve son mot : il s’apprend par cœur.',
+          `Écris ce mot : **${numberWord(n)}**`,
+        ],
       };
     }
     if (level === 4) {
@@ -730,7 +844,11 @@ const nombres: Skill = {
             { text: String(n), why: 'Écris le nombre en lettres.' },
           ],
           hint: 'Le nombre est placé devant un nom masculin : sa fin change.',
-          steps: [`${n} se dit « ${full} », raccourci devant un nom masculin.`, `Réponse : **${short}**`],
+          steps: [
+            `Cherche d’abord le nombre ${n} : « ${full} ».`,
+            'Regarde le mot qui suit : « años » est un nom masculin.',
+            `Remplace « uno » par « un », puis écris : **${short}**`,
+          ],
         };
       }
       const n = rng.int(0, 1) === 0 ? rng.int(21, 29) : rng.int(3, 9) * 10 + rng.int(1, 9);
@@ -740,8 +858,13 @@ const nombres: Skill = {
         traps: numberTraps(n),
         hint: n < 30 ? 'De 21 à 29, tout s’écrit en un mot.' : 'Au-delà de 30 : dizaine, petit mot de liaison, unité.',
         steps: [
-          n < 30 ? 'De 21 à 29 : « veinti » collé à l’unité.' : 'Au-delà de 30 : dizaine + y + unité.',
-          `Réponse : **${numberWord(n)}**`,
+          n < 30
+            ? 'Repère la zone : de 21 à 29, un seul mot.'
+            : `Prends d’abord la dizaine : « ${numberWord(n - (n % 10))} ».`,
+          n < 30
+            ? 'Mets « veinti » devant l’unité, sans espace.'
+            : `Ajoute « y », puis l’unité : « ${numberWord(n % 10)} ».`,
+          `Écris le nombre : **${numberWord(n)}**`,
         ],
       };
     }
@@ -767,9 +890,9 @@ const nombres: Skill = {
         ],
         hint: 'Traite les groupes un par un ; une virgule sépare deux nombres.',
         steps: [
-          'Chaque nombre dicté devient un groupe de deux chiffres.',
-          ...code.map((n) => `« ${numberWord(n)} » = ${n}.`),
-          `Réponse : **${digits}**`,
+          'Lis la ligne 2 dans l’ordre, de gauche à droite.',
+          `Remplace chaque mot par ses chiffres : ${code.map((n) => `${numberWord(n)} = ${n}`).join(' ; ')}.`,
+          `Garde cet ordre et écris : **${digits}**`,
         ],
       };
     }
@@ -793,8 +916,9 @@ const nombres: Skill = {
       ],
       hint: 'Calcule à partir des deux nombres du texte, puis écris le résultat en espagnol.',
       steps: [
-        `${first} a ${a} ans ; ${second} a ${b} ans de plus : ${a} + ${b} = ${sum}.`,
-        `Réponse : **${numberWord(sum)}**`,
+        `Lis la ligne 1 : ${first} a ${a} ans.`,
+        `Ajoute les ${b} ans de plus : ${a} + ${b} = ${sum}.`,
+        `Écris ce résultat en espagnol : **${numberWord(sum)}**`,
       ],
     };
   },
@@ -811,13 +935,17 @@ const kindOf = (w: Word): Kind => at(KINDS, w.syllables.length - 1 - w.stress);
 const syllableTraps = (w: Word) =>
   w.syllables
     .filter((s) => noAccent(s) !== noAccent(stressed(w)))
-    .map((s) => ({ text: s, why: `Dans « ${written(w)} », la voix n’insiste pas sur « ${s} » : revois la règle.` }));
+    .map((s) => ({
+      text: s,
+      why: `Dans « ${written(w)} », la voix n’insiste pas sur « ${s} » : ${
+        /[áéíóú]/.test(written(w)) ? 'cherche la tilde' : 'regarde la dernière lettre du mot'
+      }.`,
+    }));
 
-const ruleOf = (w: Word): string => {
-  if (/[aeiouns]$/.test(written(w)))
-    return `« ${written(w)} » finit par une voyelle, -n ou -s, sans accent écrit : l’avant-dernière syllabe est tonique.`;
-  return `« ${written(w)} » finit par une consonne autre que -n ou -s, sans accent écrit : la dernière syllabe est tonique.`;
-};
+const ruleOf = (w: Word): string =>
+  /[aeiouns]$/.test(written(w))
+    ? 'Prends l’avant-dernière syllabe : la fin est une voyelle, n ou s.'
+    : 'Prends la dernière syllabe : la fin est une autre consonne.';
 
 const name = (letter: (typeof LETTERS)[number]) => at(letter.names, 0);
 
@@ -842,11 +970,19 @@ const alphabet: Skill = {
   title: 'L’alphabet et l’accent tonique',
   levels: 5,
   version: 1,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'En espagnol, les lettres b et v se prononcent exactement de la même façon.',
+      source: 'rae-dpd-letra-v',
+      citation: 'No existe en español ninguna diferencia en la pronunciación de las letras b y v.',
+    },
+  ],
   lesson: lesson(
     [
-      'L’**alphabet** espagnol a 27 lettres, dont ñ (eñe) ; h (hache) ne se prononce pas (sauf dans le groupe ch), b (be) et v (uve) se prononcent pareil.',
-      'Chaque mot a une **syllabe tonique** : un accent écrit la montre (**tilde** : lápiz) ; sinon, voyelle, -n ou -s final → avant-dernière (camisa), autre consonne → dernière (azul).',
-      'Un mot est **aguda**, **llana** ou **esdrújula** selon que la voix insiste sur la dernière, l’avant-dernière ou l’antépénultième syllabe.',
+      'L’**alphabet** espagnol a 27 lettres, dont ñ (eñe) ; b et v se prononcent pareil, h est muet (sauf dans ch).',
+      'La **tilde** montre la **syllabe tonique** ; sans elle, après voyelle, n ou s, appuie sur l’avant-dernière, sinon sur la dernière.',
+      'Nomme le mot **aguda**, **llana** ou **esdrújula** : appui sur la dernière, l’avant-dernière ou la troisième en partant de la fin.',
     ],
     'Épeler des mots ; respect de l’accent tonique ; repérage des accents écrits.',
     [
@@ -883,7 +1019,11 @@ const alphabet: Skill = {
         answer,
         traps,
         hint: 'Épelle l’alphabet à voix haute jusqu’à cette lettre.',
-        steps: ['On cherche le nom espagnol de la lettre.', `La lettre « ${l.letter} » s’appelle **${name(l)}**.`],
+        steps: [
+          `Regarde la lettre « ${l.letter} ».`,
+          'Pense au nom que tu dis pour épeler.',
+          `Choisis son nom : **${name(l)}**`,
+        ],
       };
     }
     if (level === 2) {
@@ -907,8 +1047,9 @@ const alphabet: Skill = {
         ),
         hint: 'Commence par la lettre dont tu es sûr, puis élimine les noms déjà pris.',
         steps: [
-          'Chaque lettre a un nom, à connaître pour épeler.',
-          `Réponse : **${set.map((l) => `${l.letter} = ${name(l)}`).join(' ; ')}**`,
+          'Commence par la lettre dont tu es sûr.',
+          'Élimine ensuite les noms déjà pris.',
+          `Associe ainsi : **${set.map((l) => `${l.letter} = ${name(l)}`).join(' ; ')}**`,
         ],
       };
     }
@@ -924,7 +1065,11 @@ const alphabet: Skill = {
             ...others.map((o) => ({ text: name(o), why: `« ${name(o)} » est le nom de « ${o.letter} ».` })),
           ],
           hint: 'Pense à la façon dont on dit cette lettre quand on épelle.',
-          steps: ['Chaque lettre a un nom.', `Réponse : **${name(l)}**`],
+          steps: [
+            `Regarde la lettre « ${l.letter} ».`,
+            'Pense au nom que tu dis pour épeler.',
+            `Écris ce nom : **${name(l)}**`,
+          ],
         };
       }
       const w = rng.pick(WRITTEN_ACCENT);
@@ -934,8 +1079,9 @@ const alphabet: Skill = {
         traps: syllableTraps(w),
         hint: 'Un signe écrit au-dessus d’une voyelle te montre où appuyer.',
         steps: [
-          `Syllabes : ${w.syllables.join(' - ')}. L’accent écrit marque la syllabe tonique.`,
-          `Réponse : **${stressed(w)}**`,
+          `Sépare le mot en syllabes : ${w.syllables.join(' - ')}.`,
+          'Cherche la voyelle qui porte la tilde.',
+          `Recopie sa syllabe : **${stressed(w)}**`,
         ],
       };
     }
@@ -946,7 +1092,12 @@ const alphabet: Skill = {
         answer: { kind: 'text', accepted: [stressed(w)] },
         traps: syllableTraps(w),
         hint: 'Regarde la dernière lettre du mot : la règle en dépend.',
-        steps: [`Syllabes : ${w.syllables.join(' - ')}.`, ruleOf(w), `Réponse : **${stressed(w)}**`],
+        steps: [
+          `Sépare le mot en syllabes : ${w.syllables.join(' - ')}.`,
+          `Regarde sa dernière lettre : « ${written(w).slice(-1)} ».`,
+          ruleOf(w),
+          `Écris la syllabe : **${stressed(w)}**`,
+        ],
       };
     }
     const [sentence, words] = rng.pick(MESSAGES);
@@ -968,9 +1119,10 @@ const alphabet: Skill = {
       hint: 'Pour chaque mot, trouve d’abord la syllabe tonique, puis compte depuis la fin.',
       steps: [
         ...found.map(
-          (w) => `« ${written(w)} » (${w.syllables.join(' - ')}) : tonique « ${stressed(w)} », donc ${kindOf(w)}.`,
+          (w) =>
+            `Regarde « ${written(w)} » (${w.syllables.join(' - ')}) : voix sur « ${stressed(w)} », donc ${kindOf(w)}.`,
         ),
-        `Réponse : **${found.map((w) => `${written(w)} = ${kindOf(w)}`).join(' ; ')}**`,
+        `Retiens le classement : **${found.map((w) => `${written(w)} = ${kindOf(w)}`).join(' ; ')}**`,
       ],
     };
   },
