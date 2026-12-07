@@ -232,7 +232,7 @@ const egaliteFemmesHommes: Notion = {
         'Depuis 1965, l’accord du mari n’est plus nécessaire pour travailler.',
       ),
       [
-        'Pense à une femme mariée qui veut commencer un métier.',
+        'Rappelle-toi ce qui change en 1965 pour les femmes mariées.',
         'Demande-toi de qui elle devait obtenir l’accord avant 1965. Puis cherche ce qui change.',
       ],
     ),
@@ -251,7 +251,7 @@ const egaliteFemmesHommes: Notion = {
         ),
       ),
       [
-        'Pense aux décisions que deux parents prennent pour leur enfant.',
+        'Range les grands combats par date, puis trouve celui de 1987.',
         'Associe 1987 à la famille : les deux parents peuvent exercer cette autorité ensemble.',
       ],
     ),
@@ -272,7 +272,7 @@ const egaliteFemmesHommes: Notion = {
         'Avoir les mêmes droits ne suffit pas toujours : la parité vise un égal accès réel aux mandats politiques.',
       ),
       [
-        'Pense à ce que vise la parité : les femmes et les hommes élus.',
+        'Rappelle-toi dans quel domaine agit la loi de 2000.',
         'Distingue le droit écrit et la réalité. La parité vise un égal accès, par exemple pour les élus.',
       ],
       [
@@ -564,7 +564,7 @@ const discriminations: Notion = {
   programme: PROGRAMME,
   credit: CREDIT,
   memo: [
-    'Une **discrimination** est un **délit** : on traite des personnes différemment à cause de leur origine, sexe ou handicap, par exemple.',
+    'Une **discrimination** est un **délit** : on traite des personnes différemment à cause de leur origine, de leur sexe ou de leur handicap.',
     'Elle naît souvent de **stéréotypes** et de **préjugés** ; le **racisme**, l’**antisémitisme** et la **xénophobie** sont punis par la loi.',
     'Le **harcèlement scolaire** est un délit depuis 2022 ; l’**inclusion** accueille chacun et le **Défenseur des droits** peut intervenir.',
   ],
@@ -711,7 +711,7 @@ const discriminations: Notion = {
         'Depuis 2022, le harcèlement scolaire est un délit.',
       ),
       [
-        'Repère la date la plus récente parmi les lois citées.',
+        'Cherche dans ta mémoire la date liée au mot « harcèlement ».',
         'Écarte 2005, loi sur le handicap, et 2008, loi contre les discriminations.',
       ],
       [
@@ -789,7 +789,7 @@ const discriminations: Notion = {
         ),
       ),
       [
-        'Pense aux dates : cherche la loi liée aux discriminations en général.',
+        'Associe chaque date à sa loi, puis repère celle de 2008.',
         'Écarte la sécurité civile (2004), la parité (2000) et le vote (1944).',
       ],
       [
@@ -1006,7 +1006,7 @@ const solidarite: Notion = {
   memo: [
     'La **solidarité** veut que la **Nation** protège des individus libres et égaux en droit ; elle est liée à la **fraternité**.',
     'L’État, les **collectivités territoriales** et les **associations** s’unissent pour réduire les inégalités, et les **impôts** y participent.',
-    'Elle s’exerce aussi dans l’Union européenne et le monde : par exemple, l’école donne à tous accès à la connaissance.',
+    'Elle va jusqu’à l’Union européenne et au monde ; en France, l’école, par exemple, ouvre le savoir à tous.',
   ],
   sens: [
     {
@@ -1091,7 +1091,7 @@ const solidarite: Notion = {
         'Plusieurs acteurs se complètent : État, collectivités territoriales, société civile.',
       ),
       [
-        'Compte les acteurs : un problème collectif demande plusieurs aides.',
+        'Demande-toi qui peut aider à l’échelle d’un pays entier.',
         'Pense à l’État, aux communes et aux groupes de citoyens. Choisis la réponse complète.',
       ],
       [
@@ -1244,7 +1244,18 @@ const solidarite: Notion = {
       libre(
         IMPOT,
         'quel prélèvement, direct ou indirect, traduit la participation à la solidarité nationale ?',
-        ['impôt', 'l’impôt', 'les impôts', 'impôts', 'impot', 'impots', 'impôts directs et indirects'],
+        [
+          'impôt',
+          'l’impôt',
+          'les impôts',
+          'impôts',
+          'impot',
+          'impots',
+          'impôts directs et indirects',
+          'taxe',
+          'taxes',
+          'les taxes',
+        ],
         [
           ['amende', 'Une amende punit une infraction.'],
           ['salaire', 'Le salaire est une rémunération du travail.'],
@@ -1345,7 +1356,7 @@ const solidarite: Notion = {
           libre(
             IMPOT,
             'Écris le nom de l’argent obligatoire versé par les voisins.',
-            ['impôt', 'l’impôt', 'les impôts', 'impôts', 'impot', 'impots', 'des impôts'],
+            ['impôt', 'l’impôt', 'les impôts', 'impôts', 'impot', 'impots', 'des impôts', 'taxe', 'taxes', 'des taxes'],
             [
               ['amende', 'Une amende punit une infraction.'],
               ['salaire', 'Le salaire paie un travail.'],
@@ -1718,7 +1729,7 @@ const engagement: Notion = {
         ),
       ),
       [
-        'Pense à deux aides : un titre reconnu et moins d’argent à verser.',
+        'Demande-toi ce qui encouragerait une association à continuer.',
         'Écarte les pouvoirs qu’une association n’a pas, comme voter les lois. Garde l’encouragement.',
       ],
       [
@@ -1763,7 +1774,7 @@ const engagement: Notion = {
         'Les conseils municipaux de jeunes permettent de s’engager près de chez soi.',
       ),
       [
-        'Repère le mot « commune » dans la question, puis cherche une instance pour les jeunes.',
+        'Pense à ce qu’une mairie peut proposer aux habitants de ton âge.',
         'Écarte le Sénat et les tribunaux. Imagine des élèves élus qui conseillent le maire.',
       ],
       [
@@ -1787,8 +1798,8 @@ const engagement: Notion = {
         'Les cadets de la sécurité civile découvrent la prévention des risques.',
       ),
       [
-        'Cherche le nom qui contient « sécurité civile » et des jeunes volontaires.',
-        'Écarte les règles et les autorités. Imagine des élèves qui apprennent à prévenir un incendie.',
+        'Imagine des élèves qui apprennent à prévenir un incendie.',
+        'Écarte les règles et les autorités. Cherche le nom d’un groupe de jeunes volontaires.',
       ],
       [
         'Pense au nom donné à ces jeunes qui apprennent la sécurité civile.',
@@ -1841,7 +1852,7 @@ const engagement: Notion = {
       libre(
         ASSOCIATIONS,
         'quel nom donne-t-on à un groupe de la société civile où l’on s’unit, par exemple pour distribuer des repas ?',
-        ['association', 'une association', 'l’association', 'associations'],
+        ['association', 'une association', 'l’association', 'associations', 'ONG', 'une ONG'],
         [
           ['tribunal', 'Un tribunal rend la justice.'],
           ['préfecture', 'Une préfecture est un service de l’État.'],
@@ -1932,7 +1943,16 @@ const engagement: Notion = {
           libre(
             'engagement et sens des responsabilités',
             'Lina agit pour les autres. Écris le nom qui désigne ce choix d’agir.',
-            ['engagement', 'un engagement', 'l’engagement', 's’engager', 'solidarité', 'la solidarité'],
+            [
+              'engagement',
+              'un engagement',
+              'l’engagement',
+              's’engager',
+              'solidarité',
+              'la solidarité',
+              'bénévolat',
+              'le bénévolat',
+            ],
             [
               ['élection', 'Lina n’est candidate à rien.'],
               ['impôt', 'Une collecte n’est pas un versement obligatoire.'],
@@ -1964,6 +1984,9 @@ const engagement: Notion = {
               'le conseil municipal des jeunes',
               'conseil municipal d’enfants',
               'conseil municipal des enfants',
+              'conseil municipal junior',
+              'conseil municipal jeunes',
+              'conseil des jeunes',
               'CMJ',
             ],
             [
@@ -1996,7 +2019,7 @@ const engagement: Notion = {
         avec(
           libre(
             FRATERNITE,
-            'Adam suit l’idéal qui fait de l’entraide un devoir. Lequel ?',
+            'Adam agit pour les autres. Quel mot de la devise fait de l’entraide un devoir ?',
             ['fraternité', 'la fraternité', 'fraternite'],
             [
               ['laïcité', 'Aucune question de religion n’est posée.'],

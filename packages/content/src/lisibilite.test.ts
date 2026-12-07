@@ -414,6 +414,10 @@ const REPRISES = [
   'h5-societe-urbaine',
   'h5-eglise-feodale',
   'h5-etat-monarchique',
+  'em5-egalite-femmes-hommes',
+  'em5-discriminations',
+  'em5-solidarite',
+  'em5-engagement',
 ];
 
 describe('détecteur : catalogue', () => {
