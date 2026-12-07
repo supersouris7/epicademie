@@ -90,4 +90,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'p6-chaine-energie', version: 2, lot: 'rp-st-cm2-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'tcm2-algorithme-programme', version: 2, lot: 'rp-st-cm2-05', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'tcm2-securite-electrique', version: 2, lot: 'rp-st-cm2-05', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'p6-types-mouvements', version: 2, lot: 'rp-st-6e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'p6-vitesse', version: 1, lot: 'rp-st-6e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'p6-sources-conversions', version: 2, lot: 'rp-st-6e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'p6-circuit', version: 2, lot: 'rp-st-6e-02', date: '2026-12-07', verdict: 'ok' },
 ];
