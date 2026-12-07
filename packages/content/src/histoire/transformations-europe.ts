@@ -1,25 +1,65 @@
 import type { Skill } from '../types.ts';
-import { notion, type Notion } from './kit.ts';
+import { notionGuidee, type NotionGuidee } from './avant-la-france-guide.ts';
+import type { Preuve } from './kit.ts';
 import { PREUVES as P } from './transformations-europe-sources.ts';
 
 /**
- * 5e, thème 3 « Transformations de l'Europe et ouverture sur le monde aux XVIe et XVIIe siècles » (lot hi-5e-03).
- * Chaque fait cite la ressource d'accompagnement Éduscol du thème ou un article de BnF Essentiels ; les textes à lire
- * du niveau 5 sont écrits pour l'exercice.
+ * 5e, thème 3 « Transformations de l'Europe et ouverture sur le monde aux XVIe et XVIIe siècles » (lot hi-5e-03, repassé
+ * par rp-hi-5e-03). Chaque fait cite la ressource d'accompagnement Éduscol du thème ou un article de BnF Essentiels ; les
+ * textes à lire du niveau 5 sont écrits pour l'exercice.
  */
 export const SOURCE = 'cycle4-2020';
 
+const PROGRAMME = 'Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020), histoire, classe de cinquième';
+
+const CREDIT = 'Texte écrit pour l’exercice, d’après le programme de cinquième.';
+
+/** Repère daté de la remise en ordre (niveau 3), du plus ancien au plus récent. */
+type Repere = Preuve & { readonly label: string; readonly date: string };
+
+export interface NotionTransformations extends NotionGuidee {
+  readonly frise: readonly Repere[];
+}
+
+/** Écritures acceptées d'un mot, avec ou sans article ou préposition. */
+const avec = (articles: readonly string[], ...mots: string[]) => [
+  ...mots,
+  ...articles.flatMap((a) => mots.map((m) => a + m)),
+];
+
+/** Écritures acceptées d'une année. */
+const an = (annee: string) => avec(['en ', 'l’an ', 'l’année '], annee);
+
+const COLOMB = ['Christophe Colomb', 'Colomb'];
+const CALIFE = avec(['le ', 'un '], 'calife', 'khalife');
+const CONQUISTADORS = avec(['les ', 'des ', 'un ', 'le '], 'conquistadors', 'conquistador', 'conquistadores');
+
 // ——— Notion 1 : les grandes découvertes et les premiers empires ———
 
-const decouvertes: Notion = {
+const FRISE_DECOUVERTES: readonly Repere[] = [
+  { ...P.constantinople, label: 'Prise de Constantinople', date: '1453' },
+  { ...P.amerique, label: 'Découverte de l’Amérique', date: '1492' },
+  { ...P.tordesillas, label: 'Traité de Tordesillas', date: '1494' },
+  { ...P.gama, label: 'Vasco de Gama touche l’Inde', date: '1498' },
+  { ...P.magellan, label: 'Retour d’un navire de Magellan', date: '1522' },
+  { ...P.lepante, label: 'Défaite navale de Lépante', date: '1571' },
+];
+
+const decouvertes: NotionTransformations = {
   id: 'h5-grandes-decouvertes',
   title: 'Le monde au temps de Charles Quint et Soliman le Magnifique',
-  hint: 'Cherche si on demande un peuple, une personne, une date, un lieu ou un titre, puis situe la question sur la frise des XVe et XVIe siècles.',
   memo: [
-    'En 1453, les Turcs prennent Constantinople. Aux XVe et XVIe siècles, les voyages des Européens relient de plus en plus les continents : c’est une **première mondialisation**. Les **grandes découvertes** sont d’abord le fait des Portugais et des Espagnols, qui cherchent le plus souvent de nouvelles routes maritimes vers les Indes, car l’**empire ottoman** contrôle les routes terrestres. Le prince portugais Henri le Navigateur fait explorer la côte ouest de l’Afrique ; Christophe Colomb, soutenu par Isabelle de Castille et Ferdinand d’Aragon, atteint l’Amérique en 1492 ; Vasco de Gama touche l’Inde en 1498.',
-    'En 1494, le traité de Tordesillas partage entre l’Espagne et le Portugal les terres découvertes et à découvrir ; le retour d’un navire de Magellan (1522) clôt les grandes découvertes. En Amérique, les **conquistadors**, attirés par l’or, conquièrent les territoires avec brutalité ; l’or et l’argent partent vers l’Espagne et la traite des esclaves noirs vers l’Amérique commence.',
-    'Deux grands souverains dominent ce monde. Charles Quint, à la tête du **Saint-Empire** à partir de 1519, est le souverain le plus puissant de la chrétienté. Soliman le Magnifique, qui porte le titre de **calife** (successeur de Muhammad), dirige l’empire ottoman à son apogée ; la défaite navale de Lépante (1571) marque souvent le début d’un lent déclin.',
+    'Aux XVe et XVIe siècles, une **première mondialisation** relie de plus en plus les continents.',
+    'Les **grandes découvertes** sont d’abord portugaises et espagnoles : on cherche souvent une route vers les Indes.',
+    'Face à Charles Quint, l’**empire ottoman** de Soliman le Magnifique est à son **apogée**.',
   ],
+  sens: {
+    type: 'savais-tu',
+    text: 'De 1503 à 1660, 300 tonnes d’or et 25 000 tonnes d’argent ont quitté l’Amérique pour l’Espagne.',
+    source: P.metaux.source,
+    citation: P.metaux.quote,
+  },
+  frise: FRISE_DECOUVERTES,
   faits: [
     {
       ...P.iberiques,
@@ -27,326 +67,385 @@ const decouvertes: Notion = {
       a: 'les Portugais et les Espagnols',
       wrong: [
         {
-          label: 'les Français et les Anglais',
-          why: 'Les voyages d’exploration français et anglais viennent après les premiers voyages portugais et espagnols.',
-        },
-        {
           label: 'les Russes et les Chinois',
-          why: 'Ce ne sont pas eux qui mènent les grandes découvertes européennes.',
+          why: 'Les grandes découvertes étudiées ici partent d’Europe de l’Ouest, au bord de l’Atlantique.',
         },
         {
           label: 'les Ottomans et les Vénitiens',
-          why: 'L’empire ottoman contrôle les routes terrestres vers les Indes : ce sont d’autres peuples qui cherchent la voie de mer.',
+          why: 'Les Ottomans contrôlent les routes terrestres : d’autres cherchent la voie de mer.',
+        },
+        {
+          label: 'les Français et les Anglais',
+          why: 'Leurs voyages d’exploration viennent après les premiers partages entre Ibériques.',
         },
       ],
-      gap: ['Les grandes découvertes sont d’abord le fait des Portugais et des ', '.', ['Espagnols']],
-      explain: 'Portugais et Espagnols ouvrent les premières grandes routes maritimes.',
+      gap: ['Les grandes découvertes sont d’abord le fait des Portugais et des ', '.', ['Espagnols', 'Castillans']],
+      indice: 'Pense aux deux royaumes de la péninsule ibérique.',
+      etapes: [
+        'Imagine la carte : cherche les deux royaumes au sud-ouest de l’Europe.',
+        'Souviens-toi qu’on les appelle les Ibériques. L’un est le Portugal : cherche son voisin.',
+      ],
     },
     {
       ...P.routes,
-      q: 'Pourquoi les Européens cherchent-ils le plus souvent à ouvrir de nouvelles routes par la mer vers les Indes ?',
-      a: 'l’empire ottoman contrôle les routes terrestres',
+      q: 'Pourquoi les Européens cherchent-ils souvent une route par la mer vers les Indes ?',
+      a: 'les Ottomans contrôlent les routes terrestres',
       wrong: [
         {
-          label: 'les routes terrestres n’ont jamais existé',
-          why: 'Des routes terrestres existent, mais elles sont contrôlées par l’empire ottoman.',
+          label: 'l’Amérique est déjà conquise',
+          why: 'Quand on cherche ces routes, les Européens ne connaissent pas encore l’Amérique.',
         },
         {
-          label: 'l’Amérique est déjà connue et conquise',
-          why: 'Au moment où l’on cherche ces routes, l’Amérique n’est pas encore connue des Européens.',
+          label: 'le pape interdit de voyager à pied',
+          why: 'La raison donnée ne vient pas du pape, mais d’un empire qui tient les routes.',
         },
         {
-          label: 'le traité de Tordesillas interdit de naviguer',
-          why: 'Le traité de Tordesillas partage les terres entre Espagne et Portugal, il n’interdit pas la navigation.',
+          label: 'les Indes n’ont aucune route terrestre',
+          why: 'Des routes terrestres existent, mais un empire les contrôle.',
         },
       ],
-      gap: [
-        'Les voyageurs veulent ouvrir de nouvelles routes maritimes vers les Indes, car l’empire ',
-        ' contrôle les routes terrestres.',
-        ['ottoman'],
+      gap: ['Les routes terrestres vers les Indes sont contrôlées par l’empire ', '.', ['ottoman', 'turc']],
+      indice: 'Pense à la puissance installée entre l’Europe et l’Asie.',
+      etapes: [
+        'Place-toi sur la carte : entre l’Europe et les Indes, cherche qui domine.',
+        'Retiens qu’un grand empire, dont la capitale est Istanbul, tient ces routes.',
       ],
-      explain: 'Pour atteindre les Indes sans passer par les terres contrôlées par les Ottomans, on passe par la mer.',
     },
     {
       ...P.henri,
       q: 'Quelle côte est explorée sous l’impulsion du prince Henri le Navigateur ?',
       a: 'la côte ouest de l’Afrique',
       wrong: [
+        { label: 'la côte nord de l’Amérique', why: 'Henri meurt en 1460, avant que Colomb atteigne l’Amérique.' },
         {
-          label: 'la côte nord de l’Amérique',
-          why: 'L’Amérique n’est atteinte qu’en 1492, après la mort d’Henri le Navigateur (1460).',
+          label: 'la côte sud de l’Australie',
+          why: 'Les navires portugais d’Henri longent un continent bien plus proche.',
         },
-        { label: 'la côte sud de l’Australie', why: 'Henri le Navigateur ne fait pas explorer l’Australie.' },
-        { label: 'la côte est de l’Inde', why: 'Les Portugais n’atteignent l’Inde qu’avec Vasco de Gama, en 1498.' },
+        { label: 'la côte ouest de l’Inde', why: 'Les Portugais touchent l’Inde en 1498, bien après la mort d’Henri.' },
       ],
-      gap: ['Sous l’impulsion d’Henri le Navigateur, les Portugais explorent la côte ouest de l’', '.', ['Afrique']],
-      explain: 'Les Portugais longent peu à peu la côte ouest de l’Afrique.',
+      gap: ['Henri le Navigateur fait explorer la côte ouest de l’', '.', ['Afrique']],
+      indice: 'Pense au continent situé juste au sud du Portugal.',
+      etapes: [
+        'Imagine la carte : au sud du Portugal, cherche le grand continent.',
+        'Retiens que les navires longent ce continent, du côté de l’océan Atlantique.',
+      ],
     },
     {
       ...P.colomb,
-      q: 'Qui soutient le projet de Christophe Colomb ?',
+      q: 'Quels souverains soutiennent le projet de Christophe Colomb ?',
       a: 'Isabelle de Castille et Ferdinand d’Aragon',
       wrong: [
         {
           label: 'Soliman le Magnifique et Sélim Ier',
-          why: 'Ce sont des souverains ottomans, qui ne soutiennent pas Colomb.',
+          why: 'Ce sont des souverains ottomans : Colomb part d’Espagne.',
         },
-        { label: 'François Ier et Henri IV', why: 'Ce sont des rois de France plus tardifs.' },
+        { label: 'François Ier et Henri IV', why: 'Ce sont des rois de France, plus tardifs.' },
         {
-          label: 'le prince Henri le Navigateur',
-          why: 'Henri le Navigateur meurt en 1460, bien avant le voyage de Colomb.',
+          label: 'Henri le Navigateur et Charles Quint',
+          why: 'Henri meurt en 1460 et Charles Quint n’est pas né en 1492.',
         },
       ],
-      gap: [
-        'Christophe Colomb, soutenu par Isabelle de Castille et Ferdinand d’Aragon, cherche une nouvelle route pour les ',
-        ' orientales.',
-        ['Indes'],
+      gap: ['Le navigateur soutenu par Isabelle de Castille et Ferdinand d’Aragon est Christophe ', '.', ['Colomb']],
+      indice: 'Pense aux royaumes d’où partent ses navires.',
+      etapes: [
+        'Cherche d’abord le pays de départ du voyage de 1492 : l’Espagne.',
+        'Associe ce voyage au couple qui règne sur la Castille et l’Aragon.',
       ],
-      explain: 'Les souverains de Castille et d’Aragon soutiennent Colomb, qui croit pouvoir gagner les Indes.',
     },
     {
       ...P.gama,
-      q: 'Quel navigateur portugais atteint la côte de l’Inde en 1498 ?',
+      q: 'Quel navigateur portugais touche la côte de l’Inde en 1498 ?',
       a: 'Vasco de Gama',
       wrong: [
-        { label: 'Christophe Colomb', why: 'Colomb atteint l’Amérique en 1492, en cherchant les Indes par l’ouest.' },
-        { label: 'Hernando Cortés', why: 'Cortés est un conquistador espagnol qui conquiert le Mexique.' },
-        { label: 'Magellan', why: 'Magellan mène plus tard l’expédition dont un navire revient en 1522.' },
+        { label: 'Christophe Colomb', why: 'En 1492, Colomb atteint l’Amérique en cherchant les Indes par l’ouest.' },
+        { label: 'Magellan', why: 'L’expédition de Magellan est plus tardive : un de ses navires rentre en 1522.' },
+        { label: 'Henri le Navigateur', why: 'Henri est un prince, mort en 1460.' },
       ],
-      gap: ['En 1498, la flotte de Vasco de ', ' touche la côte indienne, près de Calicut.', ['Gama']],
-      explain: 'Parti du Portugal, Vasco de Gama touche l’Inde près de Calicut le 20 mai 1498.',
+      gap: ['En 1498, la flotte de Vasco de ', ' touche la côte indienne.', ['Gama']],
+      indice: 'Il passe par le sud de l’Afrique.',
+      etapes: [
+        'Repère la date : 1498 vient six ans après le voyage de Colomb.',
+        'Cherche le Portugais qui poursuit la route le long de l’Afrique.',
+      ],
     },
     {
       ...P.tordesillas,
-      q: 'Que fait le traité de Tordesillas, signé en 1494 ?',
-      a: 'il partage entre l’Espagne et le Portugal les terres découvertes et à découvrir',
+      q: 'Que fait le traité de Tordesillas, en 1494 ?',
+      a: 'il partage les terres entre l’Espagne et le Portugal',
       wrong: [
-        {
-          label: 'il met fin à la guerre entre la France et l’Angleterre',
-          why: 'Le traité de Tordesillas concerne les terres découvertes, pas la France et l’Angleterre.',
-        },
-        { label: 'il donne l’Amérique à l’empire ottoman', why: 'L’empire ottoman ne participe pas à ce partage.' },
+        { label: 'il donne l’Amérique aux Ottomans', why: 'L’empire ottoman ne participe pas à ce partage.' },
+        { label: 'il met fin aux guerres de religion', why: 'Ces guerres ont lieu en France, de 1562 à 1598.' },
         {
           label: 'il partage les terres entre la France et l’Angleterre',
-          why: 'Ce sont l’Espagne et le Portugal qui se partagent les terres.',
+          why: 'Le partage de 1494 concerne les deux puissances ibériques.',
         },
       ],
-      gap: ['En 1494, le traité de ', ' partage les terres entre l’Espagne et le Portugal.', ['Tordesillas']],
-      explain:
-        'Les deux puissances ibériques (Espagne et Portugal) se partagent les terres découvertes et à découvrir.',
+      gap: ['En 1494, les terres découvertes sont partagées par le traité de ', '.', ['Tordesillas']],
+      indice: 'Pense aux deux premiers pays explorateurs.',
+      etapes: [
+        'Rappelle-toi qui explore en premier : les deux royaumes ibériques.',
+        'Retiens qu’en 1494, ils signent un accord sur les terres à découvrir.',
+      ],
     },
     {
       ...P.magellan,
-      q: 'En quelle année un navire de l’expédition de Magellan revient-il en Europe, ce qui clôt les grandes découvertes ?',
+      q: 'En quelle année le retour d’un navire de Magellan achève-t-il les grandes découvertes ?',
       a: '1522',
       wrong: [
         { label: '1453', why: '1453 est l’année de la prise de Constantinople.' },
-        { label: '1598', why: '1598 est l’année de l’Édit de Nantes.' },
+        { label: '1598', why: '1598 est l’année de l’édit de Nantes.' },
         { label: '1492', why: '1492 est l’année de la découverte de l’Amérique.' },
       ],
-      gap: ['Les grandes découvertes s’achèvent avec le retour d’un navire de Magellan en ', '.', ['1522']],
-      explain: 'Le retour d’un des navires de Magellan, en 1522, termine les grandes découvertes.',
+      gap: ['Un navire de l’expédition de Magellan rentre en Europe en ', '.', ['1522']],
+      indice: 'La date vient après 1498.',
+      etapes: [
+        'Place d’abord 1492 et 1498 sur ta frise.',
+        'Cherche une date du XVIe siècle, une trentaine d’années après Colomb.',
+      ],
     },
     {
       ...P.traite,
       q: 'Quel commerce d’êtres humains vers l’Amérique commence dès la conquête ?',
       a: 'la traite des esclaves noirs',
       wrong: [
+        { label: 'la vente des indulgences', why: 'Les indulgences concernent la religion, pas la conquête.' },
+        { label: 'le commerce des épices', why: 'Les épices sont des produits, pas des personnes.' },
         {
-          label: 'le commerce des indulgences',
-          why: 'Les indulgences sont un sujet religieux, lié à la critique de Luther.',
-        },
-        { label: 'le commerce des épices vers l’Inde', why: 'Les épices ne sont pas des êtres humains.' },
-        {
-          label: 'l’envoi d’ambassadeurs à Istanbul',
-          why: 'Un ambassadeur représente un roi : ce n’est pas un commerce.',
+          label: 'l’échange d’ambassadeurs',
+          why: 'Un ambassadeur représente un souverain : ce n’est pas un commerce.',
         },
       ],
-      gap: ['Dès la conquête commence la ', ' des esclaves noirs vers l’Amérique.', ['traite']],
-      explain:
-        'La conquête s’accompagne dès le début de la traite des esclaves noirs vers l’Amérique, un commerce d’êtres humains.',
+      gap: [
+        'Dès la conquête commence la ',
+        ' des esclaves noirs vers l’Amérique.',
+        ['traite', 'déportation', 'deportation'],
+      ],
+      indice: 'Le mot désigne un commerce d’êtres humains réduits en esclavage.',
+      etapes: [
+        'Pense aux personnes réduites en esclavage et transportées de force.',
+        'Retiens le mot d’histoire qui nomme ce commerce d’êtres humains.',
+      ],
     },
     {
       ...P.soliman,
       q: 'Sous quel souverain l’empire ottoman est-il à son apogée ?',
       a: 'Soliman le Magnifique',
       wrong: [
-        {
-          label: 'Charles Quint',
-          why: 'Charles Quint est à la tête du Saint-Empire et de l’Espagne, pas de l’empire ottoman.',
-        },
+        { label: 'Charles Quint', why: 'Charles Quint dirige le Saint-Empire et l’Espagne, pas l’empire ottoman.' },
         { label: 'Louis XIV', why: 'Louis XIV est un roi de France du XVIIe siècle.' },
-        { label: 'Sélim Ier', why: 'Sélim Ier précède Soliman, qui règne ensuite à l’apogée de l’empire.' },
+        { label: 'Sélim Ier', why: 'Sélim Ier est le prédécesseur du souverain cherché.' },
       ],
-      gap: ['L’empire ottoman est à son apogée sous le règne de ', ' le Magnifique.', ['Soliman']],
-      explain: 'Soliman le Magnifique règne au moment où l’empire ottoman est le plus puissant.',
+      gap: ['L’empire ottoman est à son apogée sous ', ' le Magnifique.', ['Soliman', 'Suleyman']],
+      indice: 'C’est le grand adversaire de Charles Quint.',
+      etapes: [
+        'Cherche le souverain musulman face à Charles Quint.',
+        'Souviens-toi de son surnom : « le Magnifique ».',
+      ],
     },
   ],
   paires3: [
-    ['Christophe Colomb', 'Atteint l’Amérique en 1492'],
-    ['Vasco de Gama', 'Touche la côte de l’Inde en 1498'],
-    ['Soliman le Magnifique', 'Dirige l’empire ottoman à son apogée'],
+    ['Christophe Colomb', 'l’Amérique, 1492'],
+    ['Vasco de Gama', 'l’Inde, 1498'],
+    ['Soliman le Magnifique', 'l’empire ottoman'],
   ],
   paires5: [
-    ['Henri le Navigateur', 'Fait explorer la côte ouest de l’Afrique'],
-    ['Le traité de Tordesillas', 'Partage les terres entre l’Espagne et le Portugal'],
-    ['La bataille de Lépante', 'Défaite navale ottomane en 1571'],
-    ['Les conquistadors', 'Conquérants espagnols attirés par l’or'],
-    ['Charles Quint', 'Succède à son grand-père à la tête du Saint-Empire en 1519'],
+    ['Henri le Navigateur', 'l’Afrique de l’Ouest'],
+    ['Tordesillas', 'un partage des terres'],
+    ['Lépante', 'une défaite navale ottomane'],
+    ['Les conquistadors', 'la conquête de l’Amérique'],
+    ['Charles Quint', 'le Saint-Empire'],
   ],
-  frise: [
-    { ...P.constantinople, label: 'Prise de Constantinople', date: '1453' },
-    { ...P.amerique, label: 'Découverte de l’Amérique', date: '1492' },
-    { ...P.tordesillas, label: 'Traité de Tordesillas', date: '1494' },
-    { ...P.gama, label: 'Vasco de Gama touche la côte de l’Inde', date: '1498' },
-    { ...P.magellan, label: 'Retour en Europe d’un navire de Magellan', date: '1522' },
-    { ...P.lepante, label: 'Défaite navale de Lépante', date: '1571' },
-  ],
+  ordre: {
+    reperes: FRISE_DECOUVERTES.map((r) => r.label),
+    reponse: '1453, 1492, 1494, 1498, 1522, puis 1571',
+    indice: 'Commence par la prise d’une grande ville, avant les grands voyages.',
+    etapes: [
+      'Place d’abord Constantinople en 1453, puis l’Amérique en 1492.',
+      'Continue avec 1494 et 1498. Termine par 1522, puis 1571.',
+    ],
+  },
   libres: [
     {
       ...P.colomb,
-      q: 'quel navigateur, soutenu par Isabelle de Castille et Ferdinand d’Aragon, cherche une nouvelle route vers les Indes ?',
-      accepted: ['Christophe Colomb', 'Colomb'],
+      q: 'Écris le nom du navigateur soutenu par Isabelle de Castille et Ferdinand d’Aragon.',
+      accepted: COLOMB,
       traps: [
-        { text: 'Vasco de Gama', why: 'Vasco de Gama est portugais et contourne l’Afrique.' },
+        { text: 'Vasco de Gama', why: 'Vasco de Gama est portugais et passe par l’Afrique.' },
         { text: 'Magellan', why: 'L’expédition de Magellan est plus tardive.' },
       ],
-      explain: 'C’est Christophe Colomb que soutiennent Isabelle et Ferdinand.',
+      indice: 'Il cherche les Indes en partant vers l’ouest.',
+      etapes: ['Pense au voyage parti d’Espagne en 1492.', 'Cherche l’homme qui atteint alors l’Amérique.'],
     },
     {
       ...P.tordesillas,
-      q: 'en quelle année le traité de Tordesillas partage-t-il les terres entre l’Espagne et le Portugal ?',
-      accepted: ['1494', 'en 1494'],
+      q: 'Écris l’année du traité qui partage les terres entre l’Espagne et le Portugal.',
+      accepted: an('1494'),
       traps: [
-        { text: '1492', why: '1492 est l’année où Colomb atteint l’Amérique ; le traité vient deux ans après.' },
+        { text: '1492', why: '1492 est l’année où l’Amérique est découverte : le traité vient après.' },
         { text: '1522', why: '1522 est l’année du retour d’un navire de Magellan.' },
       ],
-      explain: 'Le traité de Tordesillas est signé en 1494.',
+      indice: 'Le traité suit de près le voyage de Colomb.',
+      etapes: ['Rappelle-toi l’année du voyage de Colomb : 1492.', 'Ajoute deux ans pour trouver la date du partage.'],
     },
     {
       ...P.calife,
-      q: 'quel titre, qui fait de lui le successeur de Muhammad, Soliman porte-t-il ? (un mot)',
-      accepted: ['calife', 'le calife', 'khalife'],
+      q: 'Écris le titre porté par Soliman, qui en fait le successeur de Muhammad.',
+      accepted: CALIFE,
       traps: [
         { text: 'empereur', why: 'Le titre cherché désigne le successeur de Muhammad.' },
         { text: 'pape', why: 'Le pape est le chef de l’Église catholique.' },
+        { text: 'sultan', why: 'Sultan désigne le souverain. Le titre cherché veut dire « successeur ».' },
       ],
-      explain: 'Soliman porte le titre de calife, successeur de Muhammad et « commandeur des croyants ».',
+      indice: 'Le titre fait aussi de lui le « commandeur des croyants ».',
+      etapes: [
+        'Pense au titre religieux du souverain, en plus de son pouvoir politique.',
+        'Cherche le mot qui signifie « successeur » dans le monde musulman.',
+      ],
     },
     {
       ...P.conquistadors,
-      q: 'comment appelle-t-on les conquérants espagnols attirés par l’or de l’Amérique ? (un mot)',
-      accepted: ['conquistadors', 'conquistador', 'les conquistadors', 'des conquistadors'],
+      q: 'Écris le nom espagnol des conquérants de l’Amérique attirés par l’or.',
+      accepted: CONQUISTADORS,
       traps: [
         { text: 'croisés', why: 'Les croisés sont les combattants des croisades, au Moyen Âge.' },
-        {
-          text: 'navigateurs',
-          why: 'Un navigateur explore la mer ; le mot cherché est espagnol et désigne un conquérant.',
-        },
+        { text: 'navigateurs', why: 'Un navigateur explore la mer. Le mot cherché désigne un conquérant.' },
       ],
-      explain: 'On les appelle les conquistadors.',
+      indice: 'Le mot espagnol ressemble au verbe français « conquérir ».',
+      etapes: [
+        'Pense aux soldats espagnols qui s’emparent des terres.',
+        'Écris le mot espagnol qui veut dire « conquérants ».',
+      ],
+    },
+    {
+      ...P.lepante,
+      q: 'Écris le nom de la défaite navale ottomane de 1571.',
+      accepted: avec(
+        ['à ', 'de ', 'bataille de ', 'la bataille de ', 'défaite de ', 'la défaite de '],
+        'Lépante',
+        'Lepante',
+      ),
+      traps: [
+        { text: 'Marignan', why: 'Marignan est une victoire de François Ier, en 1515.' },
+        { text: 'Pavie', why: 'Pavie est une défaite de François Ier, en 1525.' },
+      ],
+      indice: 'Elle marque souvent le début d’un lent déclin ottoman.',
+      etapes: [
+        'Cherche une bataille livrée sur la mer, et non sur terre.',
+        'Souviens-toi du repère de 1571 face aux Ottomans.',
+      ],
     },
   ],
   docs: [
     {
-      title: 'Vers les Indes par la mer',
+      title: 'Récit d’un marchand',
       lines: [
-        'Les Européens veulent de nouvelles routes vers les Indes.',
-        'L’empire ottoman contrôle les routes terrestres.',
-        'Les Portugais explorent la côte ouest de l’Afrique.',
-        'En 1498, Vasco de Gama touche la côte indienne.',
-        'Christophe Colomb, soutenu par Isabelle de Castille et Ferdinand d’Aragon, cherche une nouvelle route pour les Indes orientales.',
+        'Les épices des Indes coûtent cher dans mon port.',
+        'Par la terre, un puissant empire garde le passage.',
+        'Notre roi arme des navires pour longer l’Afrique.',
+        'On dit qu’un capitaine a touché l’Inde l’an passé.',
       ],
       qs: [
         {
           ...P.routes,
-          q: 'D’après les deux premières lignes, quel obstacle pousse les Européens vers la mer ?',
-          a: 'le contrôle des routes terrestres par les Ottomans',
-          wrong: [
-            { label: 'le traité de Tordesillas', why: 'Ligne 2 : l’obstacle est l’empire ottoman, pas un traité.' },
-            { label: 'la traite des esclaves', why: 'Ligne 2 : relis qui contrôle les routes terrestres.' },
+          q: 'Écris le nom de l’empire qui garde le passage (ligne 2).',
+          accepted: [
+            ...avec(['l’empire ', 'empire ', 'les '], 'ottoman', 'Ottomans', 'turc', 'Turcs'),
+            'l’empire des Ottomans',
+            'l’empire des Turcs',
           ],
-          explain: 'Ligne 2 : l’empire ottoman contrôle les routes terrestres.',
+          traps: [
+            { text: 'Saint-Empire', why: 'Le Saint-Empire est dirigé par Charles Quint, en Europe.' },
+            { text: 'empire romain', why: 'L’empire romain appartient à l’Antiquité.' },
+          ],
+          indice: 'Pense à la capitale Istanbul.',
+          etapes: [
+            'Relis la ligne 2 : un empire contrôle les routes terrestres.',
+            'Cherche l’empire installé entre l’Europe et les Indes.',
+          ],
         },
         {
           ...P.gama,
-          q: 'En lisant les lignes 4 et 5, quel navigateur arrive sur la côte indienne ?',
-          a: 'Vasco de Gama, en 1498',
-          wrong: [
-            {
-              label: 'Christophe Colomb, en 1492',
-              why: 'Ligne 5 : Colomb cherche une route ; en 1492, c’est l’Amérique qui est découverte.',
-            },
-            {
-              label: 'Henri le Navigateur, en 1460',
-              why: 'Henri le Navigateur fait explorer l’Afrique, sans atteindre l’Inde.',
-            },
+          q: 'Écris le nom du capitaine dont parle la ligne 4.',
+          accepted: ['Vasco de Gama', 'Gama', 'de Gama', 'Vasco da Gama', 'da Gama'],
+          traps: [
+            { text: 'Christophe Colomb', why: 'Colomb part vers l’ouest et atteint l’Amérique.' },
+            { text: 'Magellan', why: 'L’expédition de Magellan est plus tardive.' },
           ],
-          explain: 'Ligne 4 : en 1498, Vasco de Gama touche la côte indienne.',
+          indice: 'Il atteint son but en 1498.',
+          etapes: [
+            'Relis les lignes 3 et 4 : la route longe l’Afrique.',
+            'Cherche le Portugais qui arrive en Inde par cette route.',
+          ],
         },
         {
-          ...P.colomb,
-          q: 'D’après la ligne 5, que cherche Christophe Colomb ?',
-          a: 'une nouvelle route pour les Indes orientales',
-          wrong: [
-            { label: 'des mines d’argent en Afrique', why: 'Ligne 5 : Colomb cherche une route.' },
-            {
-              label: 'un passage terrestre à travers l’empire ottoman',
-              why: 'Ligne 2 : les routes terrestres sont contrôlées par les Ottomans.',
-            },
+          ...P.henri,
+          q: 'Écris le nom du prince portugais qui a lancé l’exploration de la côte citée ligne 3.',
+          accepted: [
+            'Henri le Navigateur',
+            'Henri',
+            'le prince Henri',
+            'prince Henri',
+            'le prince Henri le Navigateur',
           ],
-          explain: 'Ligne 5 : Colomb cherche une nouvelle route pour les Indes orientales.',
+          traps: [
+            { text: 'Ferdinand d’Aragon', why: 'Ferdinand soutient Colomb, depuis l’Espagne.' },
+            { text: 'Charles Quint', why: 'Charles Quint n’est pas un prince portugais.' },
+          ],
+          indice: 'Son surnom évoque la mer.',
+          etapes: [
+            'Relis la ligne 3 : il s’agit de la côte africaine.',
+            'Rappelle-toi le prince mort en 1460, avant ces grands voyages.',
+          ],
         },
       ],
     },
     {
-      title: 'Deux souverains face à face',
+      title: 'Une lettre à la cour',
       lines: [
-        'En 1519, Charles Quint succède à son grand-père à la tête du Saint-Empire.',
-        'Il est le souverain le plus puissant de la chrétienté.',
-        'Face à lui, Soliman le Magnifique dirige l’empire ottoman à son apogée.',
-        'Soliman porte le titre de calife.',
-        'En 1571, la défaite navale de Lépante marque souvent le début d’un lent déclin ottoman.',
+        'En 1519, notre maître succède à son grand-père.',
+        'Il dirige désormais le Saint-Empire.',
+        'Face à lui, le souverain d’Istanbul mène son empire à son apogée.',
+        'Ce souverain se dit successeur de Muhammad.',
       ],
       qs: [
         {
+          ...P.saintEmpire,
+          q: 'Écris le nom du souverain appelé « notre maître ».',
+          accepted: ['Charles Quint', 'Charles V', 'Charles-Quint'],
+          traps: [
+            { text: 'Soliman', why: 'Soliman est le souverain d’Istanbul, à la ligne 3.' },
+            { text: 'François Ier', why: 'François Ier est roi de France, pas à la tête du Saint-Empire.' },
+          ],
+          indice: 'C’est le souverain le plus puissant de la chrétienté.',
+          etapes: [
+            'Relis les lignes 1 et 2 : note la date et le titre.',
+            'Cherche qui prend la tête du Saint-Empire en 1519.',
+          ],
+        },
+        {
+          ...P.soliman,
+          q: 'Écris le nom du souverain d’Istanbul (ligne 3).',
+          accepted: ['Soliman', 'Soliman le Magnifique', 'Suleyman', 'Soliman Ier'],
+          traps: [
+            { text: 'Sélim', why: 'Sélim Ier précède le sultan cherché.' },
+            { text: 'Charles Quint', why: 'Charles Quint est « notre maître », aux lignes 1 et 2.' },
+          ],
+          indice: 'Son surnom est « le Magnifique ».',
+          etapes: [
+            'Relis la ligne 3 et repère la capitale : Istanbul.',
+            'Cherche le souverain qui porte l’empire ottoman à son apogée.',
+          ],
+        },
+        {
           ...P.calife,
-          q: 'Quel titre religieux le texte attribue-t-il à Soliman ?',
-          a: 'calife',
-          wrong: [
-            { label: 'pape', why: 'Le pape est le chef de l’Église catholique ; relis la ligne 4.' },
-            { label: 'empereur du Saint-Empire', why: 'C’est Charles Quint qui dirige le Saint-Empire (ligne 1).' },
+          q: 'Écris le titre que résume la ligne 4.',
+          accepted: CALIFE,
+          traps: [
+            { text: 'empereur', why: 'La ligne 4 décrit un titre religieux : successeur de Muhammad.' },
+            { text: 'pape', why: 'Le pape est le chef de l’Église catholique.' },
           ],
-          explain: 'Ligne 4 : Soliman porte le titre de calife.',
-        },
-        {
-          ...P.charlesQuint,
-          q: 'Dans quel monde Charles Quint est-il le souverain le plus puissant ?',
-          a: 'la chrétienté',
-          wrong: [
-            {
-              label: 'le monde musulman',
-              why: 'Ligne 2 : Charles Quint est lié à la chrétienté, le monde des chrétiens.',
-            },
-            { label: 'les Amériques des peuples autochtones', why: 'Ligne 2 : le texte parle de la chrétienté.' },
-          ],
-          explain: 'Ligne 2 : Charles Quint est le souverain le plus puissant de la chrétienté.',
-        },
-        {
-          ...P.lepante,
-          q: 'Quelle conséquence la ligne 5 donne-t-elle à Lépante ?',
-          a: 'le début d’un lent déclin ottoman',
-          wrong: [
-            {
-              label: 'la fin immédiate de l’empire ottoman',
-              why: 'Ligne 5 : il s’agit d’un lent déclin, pas d’une fin immédiate.',
-            },
-            {
-              label: 'la prise de Constantinople par les Turcs',
-              why: 'La prise de Constantinople date de 1453, avant Lépante.',
-            },
-          ],
-          explain: 'Ligne 5 : Lépante marque souvent le début d’un lent déclin.',
+          indice: 'Ce titre est religieux.',
+          etapes: ['Relis la ligne 4 : repère le mot « successeur ».', 'Cherche le titre du successeur de Muhammad.'],
         },
       ],
     },
@@ -355,318 +454,412 @@ const decouvertes: Notion = {
 
 // ——— Notion 2 : Humanisme, réformes et conflits religieux ———
 
-const humanisme: Notion = {
+const FRISE_HUMANISME: readonly Repere[] = [
+  { ...P.bible, label: 'Gutenberg imprime une Bible', date: 'milieu du XVe siècle' },
+  { ...P.theses, label: 'Luther publie ses thèses', date: '1517' },
+  { ...P.trente, label: 'Ouverture du concile de Trente', date: '1545' },
+  { ...P.guerres, label: 'Début des guerres de religion', date: '1562' },
+  { ...P.repereNantes, label: 'Édit de Nantes', date: '1598' },
+];
+
+const humanisme: NotionTransformations = {
   id: 'h5-humanisme-reformes',
   title: 'Humanisme, réformes et conflits religieux',
-  hint: 'Cherche si on parle d’une idée, d’un objet technique, d’un homme ou d’une date, puis demande-toi si cela touche les savoirs ou la religion.',
   memo: [
-    'L’**humanisme** naît dans les milieux savants italiens au XIVe siècle : il veut faire renaître l’**Antiquité** en recherchant les manuscrits et en étudiant les textes, et, avec la Renaissance, il place l’homme au centre. En Europe, l’**imprimerie** à caractères mobiles (en plomb) de Gutenberg, dont le premier livre est une Bible au milieu du XVe siècle, permet de diffuser les idées nouvelles.',
-    'Érasme voudrait réformer l’Église sans rupture. En 1517, Luther publie ses 95 thèses et condamne les **indulgences** ; la **Réforme** aboutit à de nouvelles Églises (luthériennes, réformées, anglicane) ; Calvin est un autre grand réformateur, installé à Genève. Au concile de Trente (1545-1563), l’Église catholique se réforme en gardant le lien avec la tradition et le pape. La chrétienté d’Occident a perdu son unité.',
-    'En France, les **guerres de religion** déstabilisent le pouvoir royal de 1562 à 1598. Le pouvoir royal impose alors l’**édit de Nantes** (1598) pour rétablir la paix.',
+    'L’**humanisme**, né en Italie, veut faire renaître l’**Antiquité** grâce aux textes anciens.',
+    'Avec Luther, la **Réforme** brise l’unité religieuse : de nouvelles Églises apparaissent.',
+    'En France, les **guerres de religion** durent de 1562 à 1598, jusqu’à l’**édit** de Nantes.',
   ],
+  sens: {
+    type: 'histoire',
+    text: 'Le tout premier livre imprimé par Gutenberg est une très grande Bible, au milieu du XVe siècle.',
+    source: P.bible.source,
+    citation: P.bible.quote,
+  },
+  frise: FRISE_HUMANISME,
   faits: [
     {
       ...P.humanisme,
-      q: 'Quel est le principe directeur de l’humanisme ?',
-      a: 'faire renaître l’Antiquité en étudiant ses textes et ses vestiges',
+      q: 'Que veulent avant tout les humanistes ?',
+      a: 'faire renaître l’Antiquité en étudiant ses textes',
       wrong: [
         {
-          label: 'refuser de lire les textes anciens',
-          why: 'Au contraire, les humanistes cherchent à lire les textes anciens.',
-        },
-        {
-          label: 'conquérir de nouvelles terres au-delà des mers',
+          label: 'conquérir des terres au-delà des mers',
           why: 'Cela concerne les grandes découvertes, pas l’humanisme.',
         },
         {
-          label: 'rétablir le pouvoir des seigneurs sur les paysans',
-          why: 'L’ordre seigneurial est un autre thème, du Moyen Âge.',
+          label: 'rendre leur pouvoir aux seigneurs',
+          why: 'Les seigneurs relèvent de la société féodale, pas de ce mouvement de savants.',
+        },
+        {
+          label: 'cesser de lire les auteurs anciens',
+          why: 'C’est l’inverse : les humanistes recherchent et lisent ces auteurs.',
         },
       ],
-      gap: [
-        'L’humanisme veut un renouveau de l’',
-        ', par l’étude des textes et des vestiges.',
-        ['Antiquité', 'Antiquite'],
+      gap: ['Les humanistes veulent un renouveau de l’', ', en étudiant ses textes.', ['Antiquité', 'Antiquite']],
+      indice: 'Pense à la période des Grecs et des Romains.',
+      etapes: [
+        'Cherche ce que les savants admirent : des textes très anciens.',
+        'Pense à la période des Grecs et des Romains, qu’ils veulent retrouver.',
       ],
-      explain: 'Les humanistes veulent retrouver l’Antiquité par la quête et l’étude de ses textes.',
     },
     {
       ...P.italie,
-      q: 'Dans quel pays l’humanisme est-il né, au XIVe siècle ?',
+      q: 'Dans quel pays l’humanisme naît-il, au XIVe siècle ?',
       a: 'en Italie',
       wrong: [
-        { label: 'en Angleterre', why: 'L’humanisme gagne l’Europe, mais naît chez des savants italiens.' },
-        {
-          label: 'dans l’empire ottoman',
-          why: 'L’humanisme est un mouvement qui naît en Europe, chez des savants italiens.',
-        },
-        { label: 'en Amérique', why: 'L’Amérique n’est pas encore connue des Européens au XIVe siècle.' },
+        { label: 'en Angleterre', why: 'L’humanisme gagne toute l’Europe, mais il naît plus au sud.' },
+        { label: 'dans l’empire ottoman', why: 'L’humanisme naît chez des savants européens.' },
+        { label: 'en France', why: 'La France reçoit ce mouvement, né dans un pays voisin.' },
       ],
-      gap: ['L’humanisme est né dans les milieux savants d’', ', au XIVe siècle.', ['Italie']],
-      explain: 'Des juristes et des notaires italiens passionnés d’Antiquité lancent le mouvement.',
+      gap: ['L’humanisme est né chez les savants d’', ', au XIVe siècle.', ['Italie']],
+      indice: 'Les ruines de Rome s’y trouvent.',
+      etapes: [
+        'Cherche le pays où l’on voit encore beaucoup de ruines romaines.',
+        'Retiens que le mouvement part de ses savants, puis gagne l’Europe.',
+      ],
     },
     {
       ...P.bible,
-      q: 'Quel est le premier livre imprimé par Gutenberg, au milieu du XVe siècle ?',
+      q: 'Quel est le premier livre imprimé par Gutenberg ?',
       a: 'une Bible',
       wrong: [
         { label: 'un atlas des nouveaux mondes', why: 'Le premier livre de Gutenberg n’est pas un livre de cartes.' },
-        { label: 'un recueil des 95 thèses de Luther', why: 'Les 95 thèses datent de 1517, bien après Gutenberg.' },
         {
-          label: 'un roman de chevalerie',
-          why: 'Ce type de livre existe, mais ce n’est pas le premier imprimé par Gutenberg.',
+          label: 'les 95 thèses de Luther',
+          why: 'Les 95 thèses datent de 1517, bien après les débuts de l’imprimerie.',
         },
+        { label: 'un roman de chevalerie', why: 'Le premier livre imprimé par Gutenberg est un livre religieux.' },
       ],
-      gap: ['Le premier livre qu’imprime Gutenberg est une ', ' monumentale.', ['Bible']],
-      explain: 'Gutenberg imprime d’abord une grande Bible, au milieu du XVe siècle.',
+      gap: ['Le premier livre qu’imprime Gutenberg est une très grande ', '.', ['Bible']],
+      indice: 'C’est le livre sacré des chrétiens.',
+      etapes: [
+        'Pense au livre le plus important pour les chrétiens de l’époque.',
+        'Retiens que Gutenberg commence par ce très grand livre religieux.',
+      ],
     },
     {
       ...P.diffusion,
       q: 'Quel effet l’imprimerie a-t-elle sur les idées nouvelles ?',
-      a: 'elle permet de les diffuser',
+      a: 'elle les diffuse',
       wrong: [
         { label: 'elle les fait disparaître', why: 'L’imprimerie aide au contraire à les faire circuler.' },
+        { label: 'elle les réserve aux seuls rois', why: 'Les nombreux exemplaires touchent bien plus de lecteurs.' },
         {
-          label: 'elle les réserve aux seuls rois',
-          why: 'L’imprimerie multiplie les exemplaires : les idées circulent plus largement.',
-        },
-        {
-          label: 'elle les remplace par des manuscrits copiés à la main',
-          why: 'Les manuscrits copiés à la main existaient avant ; l’imprimerie multiplie les exemplaires.',
+          label: 'elle oblige à les copier à la main',
+          why: 'La copie à la main existait avant : l’imprimerie la remplace.',
         },
       ],
-      gap: ['L’imprimerie permet la ', ' des idées nouvelles.', ['diffusion', 'circulation', 'propagation']],
-      explain: 'En multipliant les exemplaires, l’imprimerie fait circuler les idées.',
+      gap: [
+        'En multipliant les livres, l’imprimerie assure la ',
+        ' des idées nouvelles.',
+        ['diffusion', 'circulation', 'propagation'],
+      ],
+      indice: 'Un même texte arrive entre beaucoup de mains.',
+      etapes: [
+        'Imagine un même texte reproduit à de très nombreux exemplaires.',
+        'Cherche le nom qui dit qu’une idée se répand.',
+      ],
     },
     {
       ...P.theses,
       q: 'En quelle année Luther publie-t-il ses 95 thèses ?',
       a: '1517',
       wrong: [
-        { label: '1598', why: '1598 est l’année de l’édit de Nantes.' },
         { label: '1453', why: '1453 est l’année de la prise de Constantinople.' },
-        { label: '1562', why: '1562 marque le début des guerres de religion en France.' },
+        { label: '1598', why: '1598 est l’année de l’édit de Nantes.' },
+        { label: '1562', why: 'En 1562 commencent les guerres de religion en France.' },
       ],
-      gap: ['En ', ', Luther publie ses 95 thèses.', ['1517']],
-      explain: '1517 est un repère du programme : Luther publie ses 95 thèses.',
+      gap: ['Luther publie ses 95 thèses en ', '.', ['1517']],
+      indice: 'C’est avant le concile de Trente.',
+      etapes: [
+        'Place d’abord les guerres de religion : elles commencent en 1562.',
+        'Cherche une date plus ancienne, au début du XVIe siècle.',
+      ],
     },
     {
       ...P.indulgences,
       q: 'Quelle pratique de l’Église Luther condamne-t-il ?',
-      a: 'la vente des indulgences',
+      a: 'la vente d’indulgences',
       wrong: [
-        { label: 'l’exploration de la côte africaine', why: 'L’exploration n’est pas une pratique de l’Église.' },
         { label: 'l’impression de la Bible', why: 'Luther ne condamne pas le fait d’imprimer la Bible.' },
-        { label: 'le partage de Tordesillas', why: 'Ce traité partage des terres entre l’Espagne et le Portugal.' },
+        { label: 'l’exploration de l’Afrique', why: 'Ce n’est pas une pratique de l’Église.' },
+        {
+          label: 'la réunion d’un concile',
+          why: 'Le concile de Trente vient plus tard : ce n’est pas ce que vise Luther.',
+        },
       ],
-      gap: [
-        'Luther condamne la pratique qui permet d’acheter le salut de son âme grâce aux ',
-        '.',
-        ['indulgences', 'indulgence'],
+      gap: ['Luther condamne la vente des ', ', des pardons que l’on pouvait payer.', ['indulgences', 'indulgence']],
+      indice: 'Il s’agit d’un pardon que l’on pouvait payer.',
+      etapes: [
+        'Pense à ce que certains fidèles pouvaient acheter à l’Église.',
+        'Retiens le nom de ce pardon des peines, que Luther rejette.',
       ],
-      explain: 'Luther refuse qu’on puisse acheter le salut de son âme par des indulgences.',
     },
     {
       ...P.erasme,
-      q: 'Quelle position Érasme adopte-t-il ?',
-      a: 'il veut réformer l’Église sans rupture',
+      q: 'Que souhaite Érasme pour l’Église ?',
+      a: 'la réformer sans rupture',
       wrong: [
-        { label: 'il refuse toute réforme de l’Église', why: 'Érasme souhaite une réforme.' },
-        { label: 'il fonde une Église nouvelle à Genève', why: 'C’est Calvin qui agit à Genève.' },
-        { label: 'il dirige les armées contre Luther', why: 'Érasme est un savant humaniste, pas un chef de guerre.' },
+        { label: 'la laisser telle qu’elle est', why: 'Érasme souhaite bien des changements.' },
+        { label: 'fonder une Église à Genève', why: 'C’est à Genève qu’agit Calvin.' },
+        { label: 'la combattre par les armes', why: 'Érasme est un savant humaniste, pas un chef de guerre.' },
       ],
-      gap: ['Érasme voudrait une réforme de l’Église sans ', '.', ['rupture', 'schisme', 'division']],
-      explain: 'Érasme souhaite corriger l’Église en gardant son unité.',
+      gap: [
+        'Érasme voudrait une réforme de l’Église sans ',
+        '.',
+        ['rupture', 'schisme', 'division', 'séparation', 'separation', 'scission'],
+      ],
+      indice: 'Il veut que les chrétiens restent unis.',
+      etapes: [
+        'Rappelle-toi qu’Érasme veut corriger l’Église.',
+        'Distingue-le de Luther : il refuse de casser son unité.',
+      ],
     },
     {
       ...P.trente,
-      q: 'Quel concile permet à l’Église catholique de se réformer entre 1545 et 1563 ?',
+      q: 'Quel concile réforme l’Église catholique de 1545 à 1563 ?',
       a: 'le concile de Trente',
       wrong: [
-        { label: 'le concile de Nicée', why: 'Le premier concile de Nicée date du IVe siècle.' },
-        {
-          label: 'la diète de Worms',
-          why: 'La diète de Worms est une assemblée où Luther fait face à Charles Quint : ce n’est pas un concile.',
-        },
-        { label: 'l’édit de Nantes', why: 'L’édit de Nantes est un texte du roi de France, en 1598.' },
+        { label: 'le concile de Nicée', why: 'Nicée est le nom d’un concile bien plus ancien.' },
+        { label: 'le concile de Genève', why: 'Genève est la ville du réformateur Calvin.' },
+        { label: 'le concile de Latran', why: 'Le concile de 1545-1563 porte un autre nom.' },
       ],
       gap: ['De 1545 à 1563, l’Église catholique se réforme au concile de ', '.', ['Trente']],
-      explain: 'Le concile de Trente réforme le catholicisme en gardant la tradition et la papauté.',
+      indice: 'Il porte le nom d’une ville.',
+      etapes: [
+        'Pense à la réponse catholique à la Réforme.',
+        'Retiens le nom de la ville où se réunissent les évêques.',
+      ],
     },
     {
       ...P.unite,
-      q: 'Quel résultat la Réforme a-t-elle pour l’unité religieuse de l’Europe chrétienne ?',
-      a: 'l’unité est rompue',
+      q: 'Qu’arrive-t-il à l’unité religieuse de l’Europe avec la Réforme ?',
+      a: 'elle est rompue',
       wrong: [
         {
-          label: 'l’unité est renforcée autour du pape',
+          label: 'elle est renforcée autour du pape',
           why: 'De nouvelles Églises naissent, hors de l’autorité du pape.',
         },
         { label: 'toute religion disparaît', why: 'Les croyances continuent : plusieurs Églises coexistent.' },
-        {
-          label: 'tous les Européens deviennent musulmans',
-          why: 'La Réforme se produit à l’intérieur du christianisme.',
-        },
+        { label: 'elle ne change pas', why: 'L’apparition de nouvelles Églises change profondément la situation.' },
       ],
-      gap: ['Avec la Réforme, on assiste à la ', ' de l’unité religieuse de l’Europe.', ['rupture', 'fin']],
-      explain: 'Plusieurs Églises coexistent désormais : c’est la rupture de l’unité religieuse.',
+      gap: [
+        'De nouvelles Églises naissent : l’unité religieuse de l’Europe est ',
+        '.',
+        [
+          'rompue',
+          'brisée',
+          'brisee',
+          'cassée',
+          'cassee',
+          'perdue',
+          'détruite',
+          'detruite',
+          'finie',
+          'terminée',
+          'terminee',
+        ],
+      ],
+      indice: 'Les chrétiens ne forment plus un seul ensemble.',
+      etapes: [
+        'Compte les Églises : il y en a désormais plusieurs en Occident.',
+        'Cherche l’adjectif qui dit que l’unité s’est cassée.',
+      ],
     },
   ],
   paires3: [
-    ['Luther', 'Publie les 95 thèses en 1517'],
-    ['Gutenberg', 'Imprime une Bible au milieu du XVe siècle'],
-    ['Érasme', 'Veut réformer l’Église sans rupture'],
+    ['Luther', 'les 95 thèses'],
+    ['Gutenberg', 'une Bible imprimée'],
+    ['Érasme', 'réformer sans rupture'],
   ],
   paires5: [
-    ['L’humanisme', 'Renouveau de l’Antiquité par l’étude des textes'],
-    ['Calvin', 'Réformateur à Genève'],
-    ['Le concile de Trente', 'Réforme de l’Église catholique (1545-1563)'],
-    ['Les guerres de religion', 'Déstabilisent le pouvoir royal en France (1562-1598)'],
-    ['L’édit de Nantes', 'Imposé par le pouvoir royal en 1598'],
+    ['L’humanisme', 'le renouveau de l’Antiquité'],
+    ['Calvin', 'un réformateur à Genève'],
+    ['Le concile de Trente', 'la réforme catholique'],
+    ['L’Église anglicane', 'une des nouvelles Églises'],
+    ['L’édit de Nantes', 'un texte royal de 1598'],
   ],
-  frise: [
-    { ...P.bible, label: 'Gutenberg imprime une Bible', date: 'milieu du XVe siècle' },
-    { ...P.theses, label: 'Luther publie ses 95 thèses', date: '1517' },
-    { ...P.trente, label: 'Ouverture du concile de Trente', date: '1545' },
-    { ...P.guerres, label: 'Début des guerres de religion en France', date: '1562' },
-    { ...P.repereNantes, label: 'Édit de Nantes', date: '1598' },
-  ],
+  ordre: {
+    reperes: FRISE_HUMANISME.map((r) => r.label),
+    reponse: 'Gutenberg (milieu du XVe siècle), 1517, 1545, 1562, puis 1598',
+    indice: 'L’imprimerie existe avant que Luther publie ses idées.',
+    etapes: [
+      'Place d’abord la Bible de Gutenberg, au XVe siècle, puis Luther.',
+      'Continue avec le concile, les guerres de religion et enfin l’édit.',
+    ],
+  },
   libres: [
     {
       ...P.theses,
-      q: 'qui publie 95 thèses en 1517 ?',
+      q: 'Écris le nom du réformateur qui publie 95 thèses en 1517.',
       accepted: ['Luther', 'Martin Luther'],
       traps: [
         { text: 'Calvin', why: 'Calvin agit à Genève, après les débuts de Luther.' },
         { text: 'Érasme', why: 'Érasme veut une réforme sans rupture.' },
       ],
-      explain: 'Martin Luther publie ses 95 thèses en 1517.',
+      indice: 'Il condamne la vente d’un pardon.',
+      etapes: ['Repère la date : 1517 ouvre la Réforme.', 'Cherche l’homme qui lance alors la critique de l’Église.'],
     },
     {
       ...P.repereNantes,
-      q: 'en quelle année l’édit de Nantes est-il imposé par le pouvoir royal ?',
-      accepted: ['1598', 'en 1598'],
+      q: 'Écris l’année de l’édit de Nantes.',
+      accepted: an('1598'),
       traps: [
         { text: '1517', why: '1517 est l’année des 95 thèses.' },
-        { text: '1685', why: '1685 est l’année de la révocation de l’édit de Nantes.' },
+        { text: '1685', why: '1685 est l’année de la révocation de cet édit.' },
       ],
-      explain: 'L’édit de Nantes date de 1598.',
+      indice: 'L’édit termine une longue période de guerres en France.',
+      etapes: [
+        'Rappelle-toi que les guerres de religion commencent en 1562.',
+        'Cherche l’année où le pouvoir royal ramène la paix.',
+      ],
     },
     {
-      ...P.trente,
-      q: 'quel concile, réuni de 1545 à 1563, réforme l’Église catholique ? (concile de …)',
-      accepted: ['Trente', 'concile de Trente', 'le concile de Trente', 'de Trente'],
+      ...P.calvin,
+      q: 'Écris le nom du réformateur installé à Genève.',
+      accepted: ['Calvin', 'Jean Calvin'],
       traps: [
-        { text: 'Nicée', why: 'Le premier concile de Nicée date du IVe siècle.' },
-        { text: 'Latran', why: 'Ce n’est pas le concile réuni de 1545 à 1563.' },
+        { text: 'Luther', why: 'Luther est l’auteur des 95 thèses.' },
+        { text: 'Érasme', why: 'Érasme refuse la rupture avec l’Église.' },
       ],
-      explain: 'C’est le concile de Trente.',
+      indice: 'Son prénom est Jean.',
+      etapes: ['Pense aux grands noms de la Réforme.', 'Cherche celui qui est lié à la ville de Genève.'],
+    },
+    {
+      ...P.humanisme,
+      q: 'Écris le nom du mouvement de savants qui veut faire renaître l’Antiquité.',
+      accepted: avec(['l’', 'un '], 'humanisme'),
+      traps: [
+        { text: 'Réforme', why: 'La Réforme est un mouvement religieux.' },
+        { text: 'imprimerie', why: 'L’imprimerie est une technique, pas un mouvement de savants.' },
+      ],
+      indice: 'Il place l’homme au centre.',
+      etapes: ['Pense aux savants qui recherchent des manuscrits.', 'Cherche le mot formé sur « humain ».'],
     },
     {
       ...P.bible,
-      q: 'quel inventeur imprime une Bible au milieu du XVe siècle ? (un nom)',
+      q: 'Écris le nom de celui qui imprime une grande Bible au milieu du XVe siècle.',
       accepted: ['Gutenberg', 'Johannes Gutenberg', 'Johann Gutenberg'],
       traps: [
         { text: 'Luther', why: 'Luther est le réformateur des 95 thèses.' },
         { text: 'Calvin', why: 'Calvin est un réformateur à Genève.' },
       ],
-      explain: 'Gutenberg imprime la première grande Bible.',
+      indice: 'Il utilise de petites lettres en plomb.',
+      etapes: [
+        'Pense à la technique qui reproduit les livres en grand nombre.',
+        'Cherche le nom de son inventeur en Europe.',
+      ],
     },
   ],
   docs: [
     {
-      title: 'Des livres et des idées',
+      title: 'Journal d’un étudiant',
       lines: [
-        'Au XVe siècle, en Europe, Gutenberg met au point l’imprimerie à caractères mobiles.',
-        'Son premier livre est une Bible.',
-        'L’imprimerie permet la diffusion des idées nouvelles.',
-        'Les humanistes cherchent des manuscrits pour retrouver les textes de l’Antiquité.',
-        'Érasme, humaniste, souhaite une réforme de l’Église sans rupture.',
+        'Mon maître cherche de vieux manuscrits latins et grecs.',
+        'Il compare les copies pour retrouver le texte d’origine.',
+        'Un atelier voisin en tire des centaines d’exemplaires.',
+        'Il admire un savant qui veut réformer l’Église sans la diviser.',
       ],
       qs: [
         {
           ...P.manuscrits,
-          q: 'D’après la ligne 4, pourquoi les humanistes cherchent-ils des manuscrits ?',
-          a: 'pour retrouver les textes de l’Antiquité',
-          wrong: [
-            {
-              label: 'pour les vendre comme indulgences',
-              why: 'Les indulgences n’ont rien à voir avec la recherche de manuscrits.',
-            },
-            { label: 'pour empêcher la diffusion des idées', why: 'La ligne 4 parle de retrouver des textes.' },
+          q: 'Écris le nom du mouvement de savants auquel appartient ce maître.',
+          accepted: avec(['l’', 'un '], 'humanisme'),
+          traps: [
+            { text: 'Réforme', why: 'La Réforme est religieuse : les lignes 1 et 2 décrivent un travail de savant.' },
+            { text: 'Renaissance', why: 'La Renaissance nomme l’époque des arts : cherche le mouvement des savants.' },
           ],
-          explain: 'Ligne 4 : les manuscrits permettent de reconstituer les œuvres du passé.',
+          indice: 'Pense aux savants qui étudient les textes anciens.',
+          etapes: [
+            'Relis les lignes 1 et 2 : repère le travail sur les textes.',
+            'Cherche le nom du mouvement qui fait revivre l’Antiquité.',
+          ],
         },
         {
-          ...P.diffusion,
-          q: 'En réunissant les lignes 1 et 3, qu’apporte l’imprimerie ?',
-          a: 'une circulation plus large des idées nouvelles',
-          wrong: [
-            {
-              label: 'la fin de la lecture des textes anciens',
-              why: 'La ligne 3 dit au contraire que les idées se diffusent.',
-            },
-            {
-              label: 'le partage des terres lointaines',
-              why: 'Cela concerne le traité de Tordesillas, pas l’imprimerie.',
-            },
+          ...P.caracteres,
+          q: 'Écris le nom de la technique utilisée par l’atelier (ligne 3).',
+          accepted: avec(
+            ['l’', 'une ', 'la '],
+            'imprimerie',
+            'impression',
+            'typographie',
+            'imprimerie à caractères mobiles',
+          ),
+          traps: [
+            { text: 'enluminure', why: 'L’enluminure décore un manuscrit fait à la main.' },
+            { text: 'copie à la main', why: 'Des centaines d’exemplaires demandent une technique mécanique.' },
           ],
-          explain: 'Lignes 1 et 3 : l’imprimerie permet de diffuser les idées nouvelles.',
+          indice: 'Elle emploie des caractères mobiles en plomb.',
+          etapes: [
+            'Relis la ligne 3 : note le grand nombre d’exemplaires.',
+            'Cherche la technique mise au point par Gutenberg.',
+          ],
         },
         {
           ...P.erasme,
-          q: 'Quelle limite Érasme met-il à la réforme qu’il souhaite (ligne 5) ?',
-          a: 'elle ne doit pas rompre l’unité de l’Église',
-          wrong: [
-            { label: 'elle doit créer une nouvelle Église', why: 'Ligne 5 : Érasme veut éviter la rupture.' },
-            { label: 'elle doit supprimer la Bible', why: 'Le texte ne parle pas de supprimer la Bible.' },
+          q: 'Écris le nom d’un savant qui correspond à la ligne 4.',
+          accepted: ['Érasme', 'Erasme'],
+          traps: [
+            { text: 'Luther', why: 'Avec Luther, la critique aboutit à une rupture.' },
+            { text: 'Calvin', why: 'Calvin participe à la création de nouvelles Églises.' },
           ],
-          explain: 'Ligne 5 : Érasme souhaite une réforme sans rupture.',
+          indice: 'Cet humaniste refuse la rupture.',
+          etapes: ['Relis la ligne 4 : réformer, mais sans diviser.', 'Cherche l’humaniste qui défend cette position.'],
         },
       ],
     },
     {
-      title: 'De la rupture à la paix imposée',
+      title: 'Témoignage d’une famille',
       lines: [
-        'En 1517, Luther publie ses 95 thèses.',
-        'De nouvelles Églises se constituent, luthériennes, réformées et anglicane.',
-        'Au concile de Trente (1545-1563), l’Église catholique se réforme.',
-        'De 1562 à 1598, les guerres de religion déstabilisent le pouvoir royal en France.',
-        'En 1598, le pouvoir royal impose l’édit de Nantes.',
+        'Mon grand-père a lu les thèses de 1517.',
+        'Il a rejoint une des nouvelles Églises.',
+        'Des évêques catholiques se sont alors réunis pour réformer leur Église.',
+        'Mon père a connu des années de combats entre Français.',
+        'Un texte du roi a enfin rétabli la paix.',
       ],
       qs: [
         {
-          ...P.eglises,
-          q: 'D’après la ligne 2, qu’apparaît-il à la suite de la Réforme ?',
-          a: 'de nouvelles Églises',
-          wrong: [
-            { label: 'une seule Église unie', why: 'Ligne 2 : plusieurs Églises se constituent.' },
-            { label: 'un nouveau continent', why: 'Ce n’est pas ce que dit la ligne 2.' },
+          ...P.trente,
+          q: 'Écris le nom de la ville du concile évoqué à la ligne 3.',
+          accepted: ['Trente', 'concile de Trente', 'le concile de Trente', 'à Trente', 'de Trente'],
+          traps: [
+            { text: 'Rome', why: 'Rome est la ville du pape, mais le concile porte un autre nom.' },
+            { text: 'Genève', why: 'Genève est la ville de Calvin.' },
           ],
-          explain: 'Ligne 2 : des Églises luthériennes, réformées et anglicane se constituent.',
+          indice: 'Ce concile dure de 1545 à 1563.',
+          etapes: [
+            'Relis la ligne 3 : des évêques réunis forment un concile.',
+            'Cherche le nom du concile qui répond à la Réforme.',
+          ],
         },
         {
-          ...P.trente,
-          q: 'Comment le catholicisme réagit-il, d’après la ligne 3 ?',
-          a: 'il se réforme lui aussi, au concile de Trente',
-          wrong: [
-            { label: 'il disparaît', why: 'Ligne 3 : l’Église catholique se réforme.' },
-            {
-              label: 'il fonde l’Église anglicane',
-              why: 'L’Église anglicane est l’une des nouvelles Églises de la ligne 2.',
-            },
+          ...P.guerres,
+          q: 'Écris le nom donné aux combats de la ligne 4.',
+          accepted: avec(['les ', 'des '], 'guerres de religion', 'guerre de religion', 'guerres religieuses'),
+          traps: [
+            { text: 'Fronde', why: 'La Fronde est une révolte du XVIIe siècle contre le pouvoir royal.' },
+            { text: 'croisades', why: 'Les croisades appartiennent au Moyen Âge.' },
           ],
-          explain: 'Ligne 3 : au concile de Trente, l’Église catholique se réforme.',
+          indice: 'Les camps n’ont pas les mêmes croyances.',
+          etapes: [
+            'Relis les lignes 2 et 4 : repère les Églises et les combats.',
+            'Nomme ces guerres d’après ce qui oppose les deux camps.',
+          ],
         },
         {
           ...P.nantes,
-          q: 'En rapprochant les lignes 4 et 5, qui met fin à la période de troubles ?',
-          a: 'le pouvoir royal',
-          wrong: [
-            { label: 'le pape à Rome', why: 'Ligne 5 : c’est le pouvoir royal qui impose l’édit.' },
-            { label: 'Calvin à Genève', why: 'Ligne 5 : relis qui impose l’édit de Nantes.' },
+          q: 'Écris le nom du texte royal de la ligne 5.',
+          accepted: avec(['l’', 'un '], 'édit de Nantes', 'Édit de Nantes', 'edit de Nantes'),
+          traps: [
+            { text: 'ordonnance de Villers-Cotterêts', why: 'Elle date de 1539 et concerne la langue française.' },
+            { text: 'traité de Tordesillas', why: 'Il partage des terres lointaines entre deux royaumes.' },
           ],
-          explain: 'Lignes 4 et 5 : après les guerres de religion, le pouvoir royal impose l’édit de Nantes.',
+          indice: 'Il date de 1598.',
+          etapes: [
+            'Relis les lignes 4 et 5 : la paix suit les combats.',
+            'Cherche la décision royale qui porte le nom d’une ville.',
+          ],
         },
       ],
     },
@@ -675,45 +868,65 @@ const humanisme: Notion = {
 
 // ——— Notion 3 : du Prince de la Renaissance au roi absolu ———
 
-const roi: Notion = {
+const FRISE_ROI: readonly Repere[] = [
+  { ...P.sacre, label: 'Serment de François Ier à Reims', date: '1515' },
+  { ...P.villers, label: 'Ordonnance de Villers-Cotterêts', date: '1539' },
+  { ...P.repereNantes, label: 'Édit de Nantes', date: '1598' },
+  { ...P.fronde, label: 'La Fronde', date: '1648-1653' },
+  { ...P.revocation, label: 'Révocation de l’édit de Nantes', date: '1685' },
+];
+
+const roi: NotionTransformations = {
   id: 'h5-prince-roi-absolu',
   title: 'Du Prince de la Renaissance au roi absolu (François Ier, Henri IV, Louis XIV)',
-  hint: 'Repère d’abord de quel roi il est question, puis demande-toi si l’on parle de combats, d’arts, de lois, de croyances ou de fêtes.',
   memo: [
-    'En 1515, à Reims, le nouveau roi François Ier jure sur la Bible de maintenir la paix du peuple chrétien. François Ier est présenté comme un « roi humaniste parmi les nobles ». C’est aussi un roi guerrier (victoire de Marignan en 1515, défaite de Pavie en 1525 qui le mène en captivité en Espagne) et un **Prince de la Renaissance**, protecteur des arts, qui accueille Léonard de Vinci. En 1539, l’**ordonnance** de Villers-Cotterêts impose le français pour certains textes juridiques ; contre Charles Quint, il s’allie à Soliman.',
-    'Après les guerres de religion, le pouvoir royal impose l’édit de Nantes (1598), associé à Henri IV, « roi de consensus contre les factions », qui est ensuite assassiné. L’État est désormais seul à garantir l’ordre et un enjeu majeur est de mettre la **noblesse** sous tutelle, malgré la **Fronde** (1648-1653).',
-    'Louis XIV (repère : 1661-1715, années où il gouverne lui-même), « roi guerrier maître de la noblesse », se sert des fêtes de cour à Versailles pour contrôler les **courtisans** ; en 1685, il révoque l’édit de Nantes. Le pouvoir dit **absolu** est une idée : il faut le distinguer de la pratique réelle.',
+    'François Ier est un **Prince de la Renaissance** : il fait la guerre et protège les arts.',
+    'Après les guerres de religion, le **pouvoir royal** veut mettre la **noblesse** sous **tutelle**.',
+    'Compare chez Louis XIV l’idée d’un **pouvoir absolu** et la réalité, avec ses crises.',
   ],
+  sens: {
+    type: 'histoire',
+    text: 'En 1539, François Ier a rendu le français obligatoire pour certains textes de droit.',
+    source: P.villers.source,
+    citation: P.villers.quote,
+  },
+  frise: FRISE_ROI,
   faits: [
     {
       ...P.marignan,
-      q: 'Quelle bataille de 1525 conduit François Ier en captivité en Espagne ?',
-      a: 'la bataille de Pavie',
+      q: 'Quelle défaite de 1525 vaut à François Ier d’être prisonnier en Espagne ?',
+      a: 'la défaite de Pavie',
       wrong: [
-        { label: 'la bataille de Lépante', why: 'Lépante (1571) est une défaite navale ottomane.' },
-        { label: 'la bataille de Bouvines', why: 'Bouvines (1214) est une victoire de Philippe Auguste.' },
-        { label: 'la bataille de Marignan', why: 'Marignan (1515) est une victoire de François Ier.' },
+        { label: 'la défaite de Lépante', why: 'Lépante (1571) est une défaite navale des Ottomans.' },
+        { label: 'la bataille de Marignan', why: 'Marignan (1515) est une victoire du roi.' },
+        { label: 'le siège de Vienne', why: 'Le siège de Vienne (1529) est un échec ottoman.' },
       ],
-      gap: ['En 1525, la défaite de ', ' conduit le roi en captivité en Espagne.', ['Pavie']],
-      explain: 'Après la défaite de Pavie, François Ier est fait prisonnier, puis emmené en Espagne.',
+      gap: ['En 1525, après la défaite de ', ', François Ier est prisonnier en Espagne.', ['Pavie']],
+      indice: 'Elle vient dix ans après une grande victoire.',
+      etapes: [
+        'Distingue la victoire de 1515 et la défaite de 1525.',
+        'Retiens le nom de la bataille perdue par le roi.',
+      ],
     },
     {
       ...P.villers,
       q: 'Qu’impose l’ordonnance de Villers-Cotterêts en 1539 ?',
-      a: 'l’usage du français pour certains textes juridiques',
+      a: 'le français dans certains textes de droit',
       wrong: [
-        {
-          label: 'l’usage du latin pour tous les livres',
-          why: 'L’ordonnance fait l’inverse : elle impose le français pour certains textes.',
-        },
-        { label: 'la liberté religieuse des protestants', why: 'C’est le sujet de l’édit de Nantes, en 1598.' },
-        {
-          label: 'un impôt permanent sur les nobles',
-          why: 'L’impôt permanent est une création médiévale, sans lien avec cette ordonnance.',
-        },
+        { label: 'le latin dans tous les livres', why: 'L’ordonnance favorise le français, pas le latin.' },
+        { label: 'la liberté de culte des protestants', why: 'C’est le sujet de l’édit de Nantes, en 1598.' },
+        { label: 'un nouvel impôt sur les nobles', why: 'Cette ordonnance concerne la langue des textes.' },
       ],
-      gap: ['En 1539, François Ier impose l’usage du ', ' pour certains textes juridiques.', ['français', 'francais']],
-      explain: 'En 1539, le français devient obligatoire pour certains textes à caractère juridique.',
+      gap: [
+        'En 1539, certains textes juridiques doivent être écrits en ',
+        '.',
+        ['français', 'francais', 'langue française', 'langue francaise'],
+      ],
+      indice: 'C’est la langue que tu parles en classe.',
+      etapes: [
+        'Cherche de quoi parle cette ordonnance : de la langue des textes.',
+        'Retiens que le roi choisit la langue du royaume contre le latin.',
+      ],
     },
     {
       ...P.vinci,
@@ -724,55 +937,61 @@ const roi: Notion = {
         { label: 'Johannes Gutenberg', why: 'Gutenberg est lié à l’imprimerie.' },
         { label: 'Martin Luther', why: 'Luther est un réformateur religieux.' },
       ],
-      gap: ['Léonard de ', ' passe ses dernières années auprès de François Ier.', ['Vinci']],
-      explain: 'François Ier, prince de la Renaissance, accueille Léonard de Vinci.',
+      gap: ['François Ier accueille l’artiste Léonard de ', '.', ['Vinci']],
+      indice: 'Il finit sa vie en France.',
+      etapes: ['Pense à un artiste italien accueilli en France.', 'Cherche celui qui est à la fois artiste et savant.'],
     },
     {
       ...P.alliance,
-      q: 'Avec quel souverain François Ier s’allie-t-il contre son rival Charles Quint ?',
+      q: 'Avec qui François Ier s’allie-t-il contre son rival Charles Quint ?',
       a: 'Soliman le Magnifique',
       wrong: [
-        { label: 'Louis XIV', why: 'Louis XIV règne bien plus tard.' },
-        { label: 'Ferdinand d’Aragon', why: 'Ferdinand soutient Colomb, il ne s’allie pas ici contre Charles Quint.' },
-        {
-          label: 'Isabelle de Castille',
-          why: 'Isabelle de Castille est une souveraine espagnole d’une génération antérieure.',
-        },
+        { label: 'Louis XIV', why: 'Louis XIV règne au siècle suivant.' },
+        { label: 'Ferdinand d’Aragon', why: 'Ferdinand est un souverain espagnol, qui soutient Colomb.' },
+        { label: 'Henri le Navigateur', why: 'Henri est mort en 1460.' },
       ],
-      gap: ['Contre son rival, François Ier s’allie à ', ' le Magnifique.', ['Soliman']],
-      explain: 'Contre son rival Charles Quint, François Ier s’allie à Soliman.',
+      gap: ['Contre Charles Quint, François Ier s’allie à ', ' le Magnifique.', ['Soliman', 'Suleyman']],
+      indice: 'C’est le maître de l’empire ottoman.',
+      etapes: [
+        'Cherche un autre adversaire puissant de Charles Quint.',
+        'Pense au souverain ottoman, qui règne à Istanbul.',
+      ],
     },
     {
       ...P.consensus,
-      q: 'Quelle image du roi est associée à Henri IV ?',
+      q: 'Quelle formule désigne Henri IV ?',
       a: 'un roi de consensus contre les factions',
       wrong: [
         { label: 'un empereur de la chrétienté', why: 'Henri IV est roi de France, pas empereur.' },
-        { label: 'un roi guerrier maître de la noblesse', why: 'C’est la formule qui caractérise Louis XIV.' },
-        { label: 'un roi humaniste parmi les nobles', why: 'C’est la formule qui caractérise François Ier.' },
+        { label: 'un roi guerrier maître de la noblesse', why: 'Cette formule désigne Louis XIV.' },
+        { label: 'un roi humaniste parmi les nobles', why: 'Cette formule désigne François Ier.' },
       ],
-      gap: [
-        'Henri IV est présenté comme un roi de ',
-        ' (la recherche d’un accord) contre les factions.',
-        ['consensus'],
+      gap: ['Henri IV est un roi de ', ' (un accord large) contre les factions.', ['consensus']],
+      indice: 'Il arrive après de longues guerres entre Français.',
+      etapes: [
+        'Rappelle-toi la situation : des groupes rivaux déchirent le royaume.',
+        'Cherche le roi qui recherche un accord entre eux.',
       ],
-      explain: 'Après les troubles, Henri IV cherche l’accord entre les groupes.',
     },
     {
       ...P.nantes,
-      q: 'Qui impose l’édit de Nantes ?',
+      q: 'Après les guerres de religion, qui impose l’édit de Nantes ?',
       a: 'le pouvoir royal',
       wrong: [
-        { label: 'le pape', why: 'L’édit de Nantes est un texte du pouvoir royal.' },
-        { label: 'les nobles réunis en Fronde', why: 'La Fronde date de 1648-1653, après l’édit.' },
-        { label: 'l’empire ottoman', why: 'Les Ottomans ne gouvernent pas la France.' },
+        { label: 'le pape', why: 'L’édit de Nantes ne vient pas de l’Église.' },
+        { label: 'les nobles de la Fronde', why: 'La Fronde éclate en 1648, bien après l’édit.' },
+        {
+          label: 'le concile de Trente',
+          why: 'Le concile réforme l’Église catholique, il ne fait pas la loi en France.',
+        },
       ],
       gap: [
-        'La religion ne peut plus garantir la paix : c’est le pouvoir ',
-        ' qui impose l’édit de Nantes.',
-        ['royal', 'du roi'],
+        'La religion ne garantit plus la paix : l’édit de Nantes est imposé par le pouvoir ',
+        '.',
+        ['royal', 'du roi', 'du souverain'],
       ],
-      explain: 'Le pouvoir royal impose l’édit de Nantes : l’État garantit désormais l’ordre.',
+      indice: 'Il s’agit de celui qui gouverne le royaume.',
+      etapes: ['Cherche qui peut décider pour tout le royaume.', 'Retiens que l’État garantit désormais seul l’ordre.'],
     },
     {
       ...P.revocation,
@@ -780,202 +999,257 @@ const roi: Notion = {
       a: '1685',
       wrong: [
         { label: '1598', why: '1598 est l’année de l’édit lui-même.' },
-        { label: '1715', why: '1715 est la fin du règne de Louis XIV.' },
-        { label: '1661', why: 'En 1661, Louis XIV commence à gouverner lui-même ; la révocation est plus tardive.' },
+        { label: '1715', why: '1715 marque la fin du règne de Louis XIV.' },
+        { label: '1661', why: '1661 est le début du règne retenu : la révocation vient plus tard.' },
       ],
       gap: ['Louis XIV révoque l’édit de Nantes en ', '.', ['1685']],
-      explain: 'La révocation de 1685 revient sur l’édit de 1598.',
+      indice: 'C’est pendant son règne, après la Fronde.',
+      etapes: [
+        'Place la Fronde d’abord : elle finit en 1653.',
+        'Cherche une date plus tardive, avant la mort du roi en 1715.',
+      ],
     },
     {
       ...P.fronde,
-      q: 'Comment appelle-t-on la révolte de 1648-1653 qui s’oppose à la mise sous tutelle de la noblesse ?',
+      q: 'Quel nom porte la révolte contre le pouvoir royal de 1648 à 1653 ?',
       a: 'la Fronde',
       wrong: [
-        { label: 'la jacquerie', why: 'La jacquerie est une révolte paysanne du XIVe siècle.' },
+        { label: 'la jacquerie', why: 'La jacquerie est une révolte de paysans du Moyen Âge.' },
         { label: 'la Réforme', why: 'La Réforme est un mouvement religieux du XVIe siècle.' },
-        { label: 'la Renaissance', why: 'La Renaissance est un mouvement culturel.' },
+        { label: 'la Renaissance', why: 'La Renaissance est une époque des arts et des savoirs.' },
       ],
-      gap: ['De 1648 à 1653, la ', ' est une réaction à la mise sous tutelle de la noblesse.', ['Fronde']],
-      explain: 'La Fronde (1648-1653) est une réaction de la noblesse face au pouvoir royal.',
+      gap: ['De 1648 à 1653, la révolte appelée la ', ' s’oppose au pouvoir royal.', ['Fronde']],
+      indice: 'Elle éclate avant 1661, au milieu du XVIIe siècle.',
+      etapes: [
+        'Repère les dates : cela se passe au milieu du XVIIe siècle.',
+        'Cherche le nom de la réaction à la mise sous tutelle.',
+      ],
     },
     {
       ...P.fetes,
-      q: 'À quoi servent les fêtes de cour que Louis XIV organise, notamment à Versailles ?',
-      a: 'à exercer un contrôle sur les courtisans',
+      q: 'À quoi les fêtes de cour servent-elles aussi à Louis XIV ?',
+      a: 'à contrôler les courtisans',
       wrong: [
-        { label: 'à élire un nouveau roi', why: 'Le roi n’est pas élu.' },
-        { label: 'à financer les voyages de Colomb', why: 'Colomb vit deux siècles plus tôt.' },
-        { label: 'à convoquer un concile', why: 'Un concile est une réunion d’évêques.' },
+        { label: 'à élire un successeur', why: 'Ces fêtes ne servent pas à choisir un roi.' },
+        {
+          label: 'à financer des explorations',
+          why: 'La fête dépense de l’argent : elle sert ici le pouvoir sur la cour.',
+        },
+        { label: 'à réunir un concile', why: 'Un concile est une réunion d’évêques.' },
       ],
-      gap: [
-        'Les fêtes de cour permettent à Louis XIV d’exercer un contrôle sur les ',
-        '.',
-        ['courtisans', 'courtisan', 'nobles'],
+      gap: ['Grâce aux fêtes de cour, Louis XIV contrôle les ', '.', ['courtisans', 'courtisan', 'nobles']],
+      indice: 'Ce sont les personnes qui vivent près du roi.',
+      etapes: [
+        'Pense au public de ces fêtes, qui vit à la cour.',
+        'Retiens que le roi les garde sous ses yeux et les surveille.',
       ],
-      explain: 'La fête est un instrument du pouvoir : elle permet de surveiller les courtisans.',
     },
   ],
   paires3: [
-    ['François Ier', 'Roi humaniste, allié de Soliman'],
-    ['Henri IV', 'Roi de consensus contre les factions'],
-    ['Louis XIV', 'Roi guerrier maître de la noblesse'],
+    ['François Ier', 'un roi humaniste'],
+    ['Henri IV', 'un roi de consensus'],
+    ['Louis XIV', 'un roi maître de la noblesse'],
   ],
   paires5: [
-    ['Marignan', 'Victoire de 1515'],
-    ['Pavie', 'Défaite de 1525 et captivité du roi'],
-    ['Villers-Cotterêts', 'Le français pour certains textes juridiques (1539)'],
-    ['La Fronde', 'Réaction de la noblesse (1648-1653)'],
-    ['La révocation', 'Retour sur l’édit de Nantes en 1685'],
+    ['Marignan', 'une victoire de 1515'],
+    ['Pavie', 'une défaite de 1525'],
+    ['Villers-Cotterêts', 'le français dans le droit'],
+    ['La Fronde', 'une révolte de 1648'],
+    ['La révocation', 'la fin de l’édit de Nantes'],
   ],
-  frise: [
-    { ...P.sacre, label: 'Serment du nouveau roi François Ier à Reims', date: '1515' },
-    { ...P.villers, label: 'Ordonnance de Villers-Cotterêts', date: '1539' },
-    { ...P.repereNantes, label: 'Édit de Nantes', date: '1598' },
-    { ...P.fronde, label: 'La Fronde', date: '1648-1653' },
-    { ...P.revocation, label: 'Révocation de l’édit de Nantes', date: '1685' },
-  ],
+  ordre: {
+    reperes: FRISE_ROI.map((r) => r.label),
+    reponse: '1515, 1539, 1598, 1648, puis 1685',
+    indice: 'Commence par le début du règne de François Ier.',
+    etapes: [
+      'Place d’abord les deux repères de François Ier : 1515 puis 1539.',
+      'Continue avec l’édit de 1598, la Fronde, puis la révocation.',
+    ],
+  },
   libres: [
     {
       ...P.victoire,
-      q: 'quelle victoire de François Ier date de 1515 ? (un nom)',
-      accepted: ['Marignan', 'bataille de Marignan', 'la bataille de Marignan'],
+      q: 'Écris le nom de la victoire de François Ier en 1515.',
+      accepted: avec(['à ', 'de ', 'bataille de ', 'la bataille de ', 'victoire de ', 'la victoire de '], 'Marignan'),
       traps: [
         { text: 'Pavie', why: 'Pavie (1525) est une défaite.' },
-        { text: 'Lépante', why: 'Lépante (1571) oppose les Ottomans à leurs adversaires en mer.' },
+        { text: 'Lépante', why: 'Lépante (1571) concerne la flotte ottomane.' },
       ],
-      explain: 'La victoire de Marignan date de 1515.',
+      indice: 'Elle a lieu au tout début du règne.',
+      etapes: [
+        'Repère la date : c’est la première année du règne.',
+        'Cherche la célèbre bataille gagnée cette année-là.',
+      ],
     },
     {
       ...P.villers,
-      q: 'quel est le nom de l’ordonnance de 1539 qui impose le français pour certains textes juridiques ? (ordonnance de …)',
-      accepted: [
+      q: 'Écris le nom de la ville de l’ordonnance de 1539 sur le français.',
+      accepted: avec(
+        ['de ', 'ordonnance de ', 'l’ordonnance de '],
         'Villers-Cotterêts',
         'Villers Cotterêts',
         'Villers-Cotterets',
         'Villers Cotterets',
-        'ordonnance de Villers-Cotterêts',
-      ],
+      ),
       traps: [
         { text: 'Nantes', why: 'Nantes donne son nom à l’édit de 1598.' },
-        { text: 'Montpellier', why: 'Ce n’est pas le nom de l’ordonnance de 1539 sur le français.' },
+        { text: 'Reims', why: 'Reims est la ville du serment royal de 1515.' },
       ],
-      explain: 'C’est l’ordonnance de Villers-Cotterêts.',
+      indice: 'C’est un nom composé de deux mots.',
+      etapes: [
+        'Pense au texte qui impose le français dans le droit.',
+        'Retrouve le nom de ville attaché à cette ordonnance.',
+      ],
     },
     {
       ...P.revocation,
-      q: 'quel roi révoque l’édit de Nantes en 1685 ?',
-      accepted: ['Louis XIV', 'Louis 14'],
+      q: 'Écris le nom du roi qui révoque l’édit de Nantes.',
+      accepted: ['Louis XIV', 'Louis 14', 'Louis quatorze'],
       traps: [
-        { text: 'Henri IV', why: 'Henri IV est associé à l’édit de 1598, que l’on révoque plus tard.' },
+        { text: 'Henri IV', why: 'Henri IV est lié à l’époque de l’édit, que l’on révoque plus tard.' },
         { text: 'François Ier', why: 'François Ier meurt avant les guerres de religion.' },
       ],
-      explain: 'Louis XIV révoque l’édit de Nantes en 1685.',
+      indice: 'Il organise de grandes fêtes à Versailles.',
+      etapes: ['Rappelle-toi la date de la révocation : 1685.', 'Cherche le roi qui règne alors.'],
     },
     {
       ...P.fronde,
-      q: 'quel nom porte la révolte de 1648-1653 ? (un mot)',
-      accepted: ['Fronde', 'la Fronde'],
+      q: 'Écris le nom de la révolte de 1648 à 1653.',
+      accepted: avec(['la '], 'Fronde'),
       traps: [
-        { text: 'jacquerie', why: 'La jacquerie est une révolte paysanne médiévale.' },
+        { text: 'jacquerie', why: 'La jacquerie est une révolte paysanne du Moyen Âge.' },
         { text: 'Réforme', why: 'La Réforme est religieuse et commence au XVIe siècle.' },
       ],
-      explain: 'C’est la Fronde.',
+      indice: 'Elle éclate avant 1661, au milieu du XVIIe siècle.',
+      etapes: ['Pense à la réaction contre le pouvoir royal.', 'Écris le nom donné à ces troubles du XVIIe siècle.'],
+    },
+    {
+      ...P.consensus,
+      q: 'Écris le nom du roi présenté comme un « roi de consensus ».',
+      accepted: ['Henri IV', 'Henri 4', 'Henri quatre', 'Henri de Navarre'],
+      traps: [
+        { text: 'Louis XIV', why: 'Louis XIV est le « roi guerrier maître de la noblesse ».' },
+        { text: 'François Ier', why: 'François Ier est le « roi humaniste parmi les nobles ».' },
+      ],
+      indice: 'Il arrive à la fin des guerres de religion.',
+      etapes: ['Pense aux trois rois du chapitre.', 'Cherche celui qui recherche l’accord après les combats.'],
     },
   ],
   docs: [
     {
-      title: 'Trois rois, trois manières de gouverner',
+      title: 'Un artiste raconte',
       lines: [
-        'François Ier est un roi humaniste parmi les nobles.',
-        'Henri IV est un roi de consensus contre les factions.',
-        'Louis XIV est un roi guerrier, maître de la noblesse.',
-        'Après les guerres de religion, l’État est seul à garantir l’ordre.',
-        'Un enjeu essentiel est alors la mise sous tutelle de la noblesse.',
+        'Le roi m’invite à vivre près de lui.',
+        'Il aime les savants autant que les combats.',
+        'Son grand rival est l’empereur Charles Quint.',
+        'Cette année, 1539, ses juges changent de langue.',
       ],
       qs: [
         {
-          ...P.maitre,
-          q: 'Quel roi du texte est présenté comme le maître de la noblesse ?',
-          a: 'Louis XIV',
-          wrong: [
-            { label: 'François Ier', why: 'Ligne 1 : il est un roi humaniste parmi les nobles.' },
-            { label: 'Henri IV', why: 'Ligne 2 : il est un roi de consensus.' },
+          ...P.prince,
+          q: 'Écris le nom du roi de ce récit.',
+          accepted: [
+            'François Ier',
+            'François 1er',
+            'Francois Ier',
+            'Francois 1er',
+            'François I',
+            'Francois I',
+            'François premier',
+            'Francois premier',
           ],
-          explain: 'Ligne 3 : Louis XIV est un roi guerrier, maître de la noblesse.',
+          traps: [
+            { text: 'Louis XIV', why: 'Louis XIV vit au XVIIe siècle, après Charles Quint.' },
+            { text: 'Henri IV', why: 'Henri IV règne après la mort de Charles Quint.' },
+          ],
+          indice: 'C’est un Prince de la Renaissance.',
+          etapes: ['Relis les lignes 3 et 4 : note le rival et la date.', 'Cherche le roi de France de cette époque.'],
         },
         {
-          ...P.noblesse,
-          q: 'En rapprochant les lignes 4 et 5, que cherche à faire le pouvoir royal après les guerres de religion ?',
-          a: 'placer la noblesse sous sa tutelle',
-          wrong: [
-            {
-              label: 'confier l’ordre aux grandes familles nobles',
-              why: 'Ligne 4 : l’État est seul à garantir l’ordre.',
-            },
-            { label: 'laisser la religion garantir la paix', why: 'Ligne 4 : c’est l’État qui garantit l’ordre.' },
+          ...P.villers,
+          q: 'Écris la langue que les juges doivent utiliser après le changement de la ligne 4.',
+          accepted: avec(['le ', 'en '], 'français', 'francais'),
+          traps: [
+            { text: 'latin', why: 'Le latin est la langue que l’on abandonne pour ces textes.' },
+            { text: 'italien', why: 'L’artiste peut venir d’Italie, mais la loi concerne le royaume de France.' },
           ],
-          explain: 'Lignes 4 et 5 : l’État garantit l’ordre et met la noblesse sous tutelle.',
+          indice: 'C’est la langue du royaume.',
+          etapes: [
+            'Relis la ligne 4 et repère l’année 1539.',
+            'Rappelle-toi la décision de Villers-Cotterêts sur la langue.',
+          ],
         },
         {
-          ...P.consensus,
-          q: 'Contre quoi Henri IV cherche-t-il un consensus, d’après la ligne 2 ?',
-          a: 'contre les factions',
-          wrong: [
-            { label: 'contre l’empire ottoman', why: 'La ligne 2 ne parle pas des Ottomans, mais des factions.' },
-            { label: 'contre les savants humanistes', why: 'La ligne 2 parle des factions, des groupes rivaux.' },
+          ...P.alliance,
+          q: 'Écris le nom du souverain avec qui ce roi s’allie contre le rival de la ligne 3.',
+          accepted: ['Soliman', 'Soliman le Magnifique', 'Suleyman', 'Soliman Ier'],
+          traps: [
+            { text: 'Sélim', why: 'Sélim Ier est le prédécesseur du souverain allié.' },
+            { text: 'Ferdinand', why: 'Ferdinand est un souverain espagnol.' },
           ],
-          explain: 'Ligne 2 : Henri IV est un roi de consensus contre les factions.',
+          indice: 'Son surnom est « le Magnifique ».',
+          etapes: ['Relis la ligne 3 : le rival est Charles Quint.', 'Cherche le souverain ottoman allié à la France.'],
         },
       ],
     },
     {
-      title: 'Un chemin fait de crises',
+      title: 'Lettre d’un jeune noble',
       lines: [
-        'En 1598, le pouvoir royal impose l’édit de Nantes.',
-        'Henri IV est ensuite assassiné.',
-        'De 1648 à 1653, la Fronde s’oppose au pouvoir royal.',
-        'En 1685, Louis XIV révoque l’édit de Nantes.',
-        'Le pouvoir « absolu » est une idée : la pratique réelle ne s’y réduit pas.',
+        'Mon père a pris les armes entre 1648 et 1653.',
+        'Aujourd’hui, le roi nous veut près de lui, à Versailles.',
+        'Ses fêtes sont magnifiques, mais il nous observe.',
+        'Il vient d’annuler l’édit de Nantes.',
       ],
       qs: [
         {
-          ...P.assassinat,
-          q: 'Que montrent les lignes 2 et 4 sur l’évolution du pouvoir royal ?',
-          a: 'elle connaît des crises et des retours en arrière',
-          wrong: [
-            { label: 'elle avance sans aucun obstacle', why: 'L’assassinat et la révocation montrent des ruptures.' },
-            { label: 'elle s’arrête dès 1598', why: 'Les lignes suivantes montrent que l’histoire continue.' },
+          ...P.fronde,
+          q: 'Écris le nom de la révolte à laquelle le père a pris part.',
+          accepted: avec(['la '], 'Fronde'),
+          traps: [
+            { text: 'jacquerie', why: 'La jacquerie est une révolte paysanne du Moyen Âge.' },
+            { text: 'guerres de religion', why: 'Ces guerres se terminent en 1598.' },
           ],
-          explain:
-            'L’assassinat d’Henri IV et la révocation de l’édit montrent que l’évolution ne se fait pas sans crises ni retours en arrière.',
+          indice: 'Elle oppose des grands au pouvoir royal.',
+          etapes: ['Relis la ligne 1 et repère les deux dates.', 'Nomme la révolte qui correspond à ces années.'],
         },
         {
-          ...P.pratique,
-          q: 'Que faut-il distinguer, d’après la ligne 5 ?',
-          a: 'l’idée d’un pouvoir absolu et la façon dont le roi gouverne réellement',
-          wrong: [
-            {
-              label: 'le roi de France et l’empereur ottoman',
-              why: 'Ligne 5 : il s’agit de l’idée et de la pratique du pouvoir.',
-            },
-            { label: 'la Fronde et la Réforme', why: 'Ligne 5 : le texte parle du pouvoir dit absolu.' },
+          ...P.fetes,
+          q: 'Écris le nom du roi qui observe ainsi ses nobles.',
+          accepted: ['Louis XIV', 'Louis 14', 'Louis quatorze'],
+          traps: [
+            { text: 'Henri IV', why: 'Henri IV règne avant la Fronde.' },
+            { text: 'Louis XIII', why: 'Les fêtes de Versailles décrites ici sont celles de son successeur.' },
           ],
-          explain: 'Ligne 5 : l’idéologie du pouvoir absolu ne dit pas tout de sa pratique.',
+          indice: 'Son règne se termine en 1715.',
+          etapes: [
+            'Relis les lignes 2 et 3 : note Versailles et les fêtes.',
+            'Cherche le roi qui fait de la fête un outil de pouvoir.',
+          ],
         },
         {
           ...P.revocation,
-          q: 'Quel texte de la ligne 1 est annulé à la ligne 4 ?',
-          a: 'l’édit de Nantes',
-          wrong: [
-            { label: 'le traité de Tordesillas', why: 'Il partage des terres lointaines en 1494.' },
-            { label: 'l’ordonnance de Villers-Cotterêts', why: 'Elle date de 1539 et concerne le français.' },
+          q: 'Écris l’année de la décision racontée à la ligne 4.',
+          accepted: an('1685'),
+          traps: [
+            { text: '1598', why: '1598 est l’année de l’édit lui-même.' },
+            { text: '1653', why: '1653 marque la fin de la Fronde.' },
           ],
-          explain: 'En 1685, Louis XIV révoque l’édit de Nantes imposé en 1598.',
+          indice: 'La décision vient après la Fronde.',
+          etapes: [
+            'Relis la ligne 4 : il s’agit de la révocation.',
+            'Rappelle-toi l’année où Louis XIV annule l’édit.',
+          ],
         },
       ],
     },
   ],
 };
 
-export const NOTIONS: readonly Notion[] = [decouvertes, humanisme, roi];
-export const SKILLS: readonly Skill[] = NOTIONS.map((n) => notion(n, SOURCE, 'cinquième'));
+export const NOTIONS: readonly NotionTransformations[] = [decouvertes, humanisme, roi];
+
+export const SKILLS: readonly Skill[] = NOTIONS.map((n) => {
+  const skill = notionGuidee(n, SOURCE, CREDIT, { source: PROGRAMME, version: 2 });
+  const reperes = n.frise.flatMap((r) => (r.source ? [r.source] : []));
+  const sources = [...new Set([...(skill.lesson.sources ?? []), ...reperes])];
+  return { ...skill, lesson: { ...skill.lesson, sources } };
+});

@@ -29,7 +29,7 @@ import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { DefiLockDialog, lockMessage, useBestScores, useDefiAccess } from '../defis/index.ts';
-import { ModeBanner } from './ModeBanner.tsx';
+import { ModeBanner } from '../../shared/ui/game/ModeBanner.tsx';
 import { DefiSubjects } from './DefiSubjects.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { useEntrance } from '../../shared/lib/entrance.ts';

@@ -1,4 +1,4 @@
-import { GameButton } from '../../shared/ui/game/GameButton.tsx';
+import { GameButton } from './GameButton.tsx';
 
 /**
  * Bannière 3:1 (cadre cartoon, phrase en surimpression sur dégradé) des menus Mode Histoire et Entraînement.

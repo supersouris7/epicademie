@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '../../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../../glossaires.ts';
+import { analyzeSkill } from '../../lisibilite.ts';
 import { createRng } from '../../rng.ts';
 import { getSource } from '../../sources.ts';
 import type { Level, Question } from '../../types.ts';
@@ -69,6 +70,19 @@ describe('sciences 6e : « Le vivant »', () => {
       expect(new Set(prompts).size, s.id).toBe(5);
       const pieges = new Set(LEVELS.flatMap((l) => tirages(s.id, l).flatMap((q) => q.traps.map((t) => t.why))));
       expect(pieges.size, s.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('repasse : version 2, un sens cité, rien au détecteur de lisibilité', () => {
+    for (const s of notions.filter((x) => x.id !== 'v6-biodiversite')) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens?.length, s.id).toBe(1);
+      for (const x of s.sens ?? [])
+        expect(
+          FAITS_VIVANT.some((f) => f.source === x.source && f.citation === x.citation),
+          `${s.id} ${x.source}`,
+        ).toBe(true);
+      expect(analyzeSkill(s, { id: 'v6-vivant', subject: 'sciences', grade: '6e' }).counts, s.id).toEqual({});
     }
   });
 
