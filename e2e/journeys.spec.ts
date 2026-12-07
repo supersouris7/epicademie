@@ -332,6 +332,7 @@ test('Progrès : son propre chemin (sans « Pourquoi apprendre ça ? »)', async
   await expect(page.getByRole('region', { name: 'Pourquoi apprendre ça ?' })).toHaveCount(0);
   await page.goto('/progres');
   await expect(page.getByRole('region', { name: 'Tes efforts de la semaine' })).toContainText('Une première série');
+  await page.getByRole('button', { name: 'Mon parcours' }).click();
   await expect(page.getByRole('region', { name: 'Ton chemin' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Ce que tu sais maintenant faire' })).toContainText(
     'Ta première notion',
