@@ -359,6 +359,9 @@ const espaces: Notion = {
         'périurbanisation',
         'la périurbanisation',
         'une périurbanisation',
+        'rurbanisation',
+        'la rurbanisation',
+        'une rurbanisation',
         'étalement urbain',
         'l’étalement urbain',
         'un étalement urbain',
@@ -663,7 +666,10 @@ const connexion: Notion = {
       q: 'Quelle image désigne les grandes métropoles reliées entre elles par des flux intenses ?',
       a: 'l’archipel métropolitain mondial',
       wrong: [
-        { label: 'la zone économique exclusive', why: 'La ZEE est un espace maritime appartenant à un État riverain.' },
+        {
+          label: 'la zone économique exclusive',
+          why: 'La ZEE (zone économique exclusive) est un espace en mer, pas un groupe de villes.',
+        },
         { label: 'la ville rétrécissante', why: 'Une ville rétrécissante perd des habitants et des emplois.' },
         { label: 'l’espace rural isolé', why: 'Il s’agit de grandes villes très reliées, pas de campagnes isolées.' },
       ],
@@ -794,6 +800,8 @@ const connexion: Notion = {
         'Baltimore',
         'Cincinnati',
         'Philadelphie',
+        'Philadelphia',
+        'St-Louis',
         'Saint-Louis',
         'Saint Louis',
         'St Louis',
@@ -801,7 +809,7 @@ const connexion: Notion = {
       ],
       traps: [
         { text: 'New York', why: 'New York est une ville mondiale, très reliée au reste du monde.' },
-        { text: 'Los Angeles', why: 'Los Angeles compte parmi les villes mondiales les plus citées.' },
+        { text: 'Los Angeles', why: 'Los Angeles est une grande métropole très reliée au reste du monde.' },
       ],
       bulles: [
         'Pense au programme et à son exemple de « shrinking city ».',
@@ -948,10 +956,13 @@ const connexion: Notion = {
           a: 'les flux immatériels reposent sur des équipements matériels',
           wrong: [
             {
-              label: 'les messages voyagent uniquement par bateau',
-              why: 'Les données circulent par des câbles et des serveurs.',
+              label: 'les messages passent par les airs, sans aucun équipement',
+              why: 'La ligne 3 dit que des câbles et des centres de données les font circuler.',
             },
-            { label: 'les réseaux n’existent que dans les campagnes', why: 'Les réseaux relient aussi les villes.' },
+            {
+              label: 'seuls les voyageurs et les marchandises utilisent des réseaux',
+              why: 'Les informations circulent aussi par des réseaux.',
+            },
             {
               label: 'les informations ne franchissent aucune frontière',
               why: 'La ligne 1 montre des envois à l’étranger.',
@@ -1101,7 +1112,7 @@ const vocabulaire: Notion = {
       choix: ['mitage', 'hub', 'quartier d’affaires'],
       bulles: [
         'Imagine des maisons isolées semées au milieu des champs.',
-        'Pense aux petits trous que les mites font dans un pull. Cherche le mot formé sur « mite ».',
+        'Pense à un pull troué ici et là par les mites. Cherche le nom de cet éparpillement.',
       ],
       quote: G_MITAGE,
       explain: 'Comme des trous de mites dans un tissu, les constructions parsèment des champs et des bois.',
@@ -1181,6 +1192,9 @@ const vocabulaire: Notion = {
         'des banlieues',
         'périphérie',
         'la périphérie',
+        'une périphérie',
+        'périphéries',
+        'les périphéries',
       ],
       traps: [
         { text: 'mégalopole', why: 'La mégalopole réunit de grandes villes sur une vaste étendue.' },
@@ -1356,10 +1370,13 @@ const vocabulaire: Notion = {
           a: 'le nombre d’habitants n’est pas un critère déterminant',
           wrong: [
             {
-              label: 'une métropole doit être très petite',
-              why: 'Une métropole peut être très grande ; c’est seulement que la taille ne suffit pas.',
+              label: 'une ville très peuplée est trop grande pour commander',
+              why: 'La taille n’empêche pas de commander : elle ne suffit simplement pas.',
             },
-            { label: 'une métropole se définit par son climat', why: 'Le climat ne définit pas une métropole.' },
+            {
+              label: 'une métropole doit être la capitale d’un État',
+              why: 'On regarde ses fonctions de commandement, pas seulement son titre de capitale.',
+            },
           ],
           bulles: [
             'Relis la ligne 1 : la ville D est peuplée mais décide peu.',
