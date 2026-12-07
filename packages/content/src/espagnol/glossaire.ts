@@ -270,4 +270,25 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Changement d’une lettre dans l’écriture du verbe, selon la personne.',
     example: 'Dans « coger », le « g » devient « j » devant le « o » de yo : cojo.',
   },
+  {
+    id: 'enclise',
+    word: 'enclise',
+    forms: ['enclise', 'enclises'],
+    definition: 'Pronom complément collé à la fin du verbe, sans espace ni trait d’union.',
+    example: '« dime » = « di » + « me » : le pronom « me » est collé au verbe.',
+  },
+  {
+    id: 'pronom-complement',
+    word: 'pronom complément',
+    forms: ['pronom complément', 'pronoms compléments'],
+    definition: 'Petit mot qui remplace ce que le verbe complète (me, te, lo, la, le).',
+    example: 'Dans « ábrelo », « lo » remplace « el libro » : « ouvre-le ».',
+  },
+  {
+    id: 'futur-proche',
+    word: 'futur proche',
+    forms: ['futur proche'],
+    definition: 'Façon de dire ce qu’on va faire bientôt, avec « aller » en français et « ir a » en espagnol.',
+    example: '« Vamos a cantar » : nous allons chanter.',
+  },
 ];
