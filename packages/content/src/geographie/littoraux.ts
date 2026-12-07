@@ -456,7 +456,7 @@ const industrialoPortuaire: Notion = {
   libres: [
     {
       q: 'Comment appelle-t-on l’ouvrier qui charge et décharge les navires sur les quais (le mot commence par « do ») ?',
-      accepted: ['docker', 'un docker', 'dockers', 'des dockers'],
+      accepted: ['docker', 'un docker', 'le docker', 'dockers', 'des dockers', 'les dockers'],
       traps: [
         { text: 'vraquier', why: 'Le vraquier est un cargo, pas un ouvrier.' },
         { text: 'capitaine', why: 'Le capitaine commande le navire ; il ne désigne pas l’ouvrier des quais.' },
@@ -511,7 +511,7 @@ const industrialoPortuaire: Notion = {
     },
     {
       q: 'Quel cargo transporte des produits en vrac, c’est-à-dire sans emballage ?',
-      accepted: ['vraquier', 'un vraquier'],
+      accepted: ['vraquier', 'un vraquier', 'le vraquier', 'cargo vraquier', 'un cargo vraquier'],
       traps: [
         { text: 'pétrolier', why: 'Le pétrolier transporte du pétrole ; on attend le cargo de produits en vrac.' },
         { text: 'porte-conteneurs', why: 'Le porte-conteneurs transporte des boîtes normalisées.' },
@@ -670,11 +670,12 @@ const touristique: Notion = {
   classe: '6e',
   guide: true,
   id: 'g6-littoral-touristique',
+  version: 2,
   title: 'Habiter un littoral touristique',
   hint: 'Demande-toi qui vient, qui reste toute l’année, et ce que le tourisme change.',
   sens: [
     {
-      type: 'histoire',
+      type: 'savais-tu',
       text: 'Le tourisme transforme les littoraux depuis plus d’un siècle et demi.',
       source: EDUSCOL,
       citation: E_MOTEUR,
@@ -958,7 +959,7 @@ const touristique: Notion = {
   libres: [
     {
       q: 'Quel mot, formé à partir de « tourisme », désigne les effets négatifs d’un nombre excessif de visiteurs dans un lieu ?',
-      accepted: ['surtourisme', 'le surtourisme', 'sur-tourisme'],
+      accepted: ['surtourisme', 'le surtourisme', 'sur-tourisme', 'sur tourisme'],
       traps: [
         { text: 'tourisme', why: 'Le tourisme est l’activité ; le préfixe « sur » indique l’excès.' },
         { text: 'urbanisation', why: 'L’urbanisation est la construction de villes et d’équipements.' },
@@ -975,6 +976,7 @@ const touristique: Notion = {
       q: 'Quel adjectif complète la phrase : une station au bord de la mer, tournée vers les bains, est dite station … ?',
       accepted: ['balnéaire', 'balneaire'],
       traps: [
+        { text: 'touristique', why: 'Touristique est plus général : on attend l’adjectif qui concerne les bains.' },
         { text: 'portuaire', why: 'Portuaire concerne un port.' },
         { text: 'industrielle', why: 'Industrielle concerne la fabrication de produits.' },
       ],
@@ -1373,8 +1375,8 @@ const risques: Notion = {
           why: 'Le plan vise à limiter les constructions dans les zones les plus dangereuses.',
         },
         {
-          label: 'à interdire aux habitants de tout le pays de voyager',
-          why: 'Le plan concerne l’usage des terrains.',
+          label: 'à annoncer chaque jour les horaires des marées',
+          why: 'Le plan encadre l’usage des terrains ; il ne sert pas à annoncer les marées.',
         },
         { label: 'à supprimer les marées', why: 'Un plan n’agit pas sur la marée.' },
       ],
@@ -1457,7 +1459,7 @@ const risques: Notion = {
         { text: 'prévention', why: 'La prévention est ce qu’on fait pour limiter les dommages.' },
         {
           text: 'risque',
-          why: 'Le risque suppose en plus des personnes ou des biens exposés : on attend le seul phénomène possible.',
+          why: 'Le risque suppose en plus des personnes ou des biens exposés ; ici, on décrit seulement l’événement possible.',
         },
       ],
       bulles: [
@@ -1875,10 +1877,6 @@ const vocabulaire: Notion = {
           why: 'L’urbanisation désigne la croissance des villes, pas précisément près des côtes.',
         },
         { text: 'métropolisation', why: 'La métropolisation concerne les très grandes villes.' },
-        {
-          text: 'maritimisation',
-          why: 'La maritimisation concerne la place croissante de la mer dans les échanges ; on attend le mot formé sur « littoral ».',
-        },
       ],
       bulles: [
         'Cherche un mot formé sur « littoral » : il décrit une concentration.',
