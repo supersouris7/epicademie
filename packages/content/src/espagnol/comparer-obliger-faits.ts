@@ -97,8 +97,8 @@ export const FAITS_COMPARER_OBLIGER: readonly Fait[] = [
   fait(
     'ustedes-plusieurs',
     'rae-dpd-usted',
-    '« ustedes » s’adresse à plusieurs interlocuteurs',
-    'ustedes es la única forma empleada para referirse a varios interlocutores, tanto en el tratamiento formal como en el informal',
+    '« ustedes » est le pluriel de politesse dans la plus grande partie de l’Espagne',
+    'El mismo valor presenta la forma de plural ustedes, frente a vosotros (→ vosotros -tras), en la mayor parte de España',
   ),
   fait(
     'vosotros-espagne',

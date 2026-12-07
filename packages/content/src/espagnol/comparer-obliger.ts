@@ -230,7 +230,7 @@ function comparatifs(rng: Rng, level: Level): QuestionDraft {
     const right = `${start} ${c.word} ${adj} que ${c.other.es}`;
     const wrongAgreement = agreed(c.adj, !c.subject.f);
     return written(
-      `Lis : « ${c.data} » Écris une phrase qui compare « ${c.subject.es} » à « ${c.other.es} » avec « es » et l’adjectif « ${c.adj} ».`,
+      `Lis : « ${c.data} » Écris une phrase qui compare « ${c.subject.es} » à « ${c.other.es} » avec « es », « más » ou « menos », et « ${c.adj} ».`,
       [right],
       [
         [
@@ -259,7 +259,7 @@ function comparatifs(rng: Rng, level: Level): QuestionDraft {
   const [x, y] = [make(a), make(b)];
   return {
     ...cloze(
-      `Lis le message. Tu es ${family.name} : complète « ${x.t.es} es … ${x.adj} que … » et « ${y.t.es} es … ${y.adj} que … ».`,
+      `Lis le message. Tu es ${family.name} : compare avec toi. Complète « ${x.t.es} es … ${x.adj} que … » et « ${y.t.es} es … ${y.adj} que … ».`,
       [`${x.t.es} es `, ` ${x.adj} que `, `. ${y.t.es} es `, ` ${y.adj} que `, '.'],
       [[x.word], ['yo'], [y.word], ['yo']],
       'Compare chaque taille avec la tienne. Après « que », cherche le pronom qui veut dire « moi ».',
@@ -387,7 +387,7 @@ function mayorMenor(rng: Rng, level: Level): QuestionDraft {
   const lines = rng.shuffle(names.map((n, i) => `${n} tiene ${ages[i]} años.`));
   return {
     ...cloze(
-      `Lis les âges, puis complète les comparatifs : la place de « ${names[target]} », puis « ${names[group[0] ?? 0]} y ${names[group[1] ?? 1]} » face à « ${names[compared]} ».`,
+      `Lis les âges. Complète avec « mayor » ou « menor » : parle de ${names[target]}, puis compare « ${names[group[0] ?? 0]} y ${names[group[1] ?? 1]} » à ${names[compared]}.`,
       [
         `${names[target]} es ${youngest ? 'el hijo' : 'la hija'} `,
         ` de la familia. ${names[group[0] ?? 0]} y ${names[group[1] ?? 1]} son `,
@@ -397,7 +397,7 @@ function mayorMenor(rng: Rng, level: Level): QuestionDraft {
       'Classe d’abord les âges. La seconde phrase parle de deux personnes.',
       [
         'Range les quatre enfants du plus âgé au plus jeune.',
-        `Cherche ${names[target]} : choisis le comparatif au singulier.`,
+        `Cherche ${names[target]} : « mayor » pour l’aîné (le plus âgé), « menor » pour le plus jeune.`,
         `Compare ensuite les deux enfants cités à ${names[compared]}, puis mets le comparatif au pluriel.`,
         `Écris : **${rank} ; ${w}**`,
       ],
@@ -457,7 +457,7 @@ function hayQue(rng: Rng, level: Level): QuestionDraft {
     `Garde le verbe à l’infinitif : « ${d.inf} ».`,
     `Écris : **${result}**`,
   ];
-  const hint = 'L’expression utilise le verbe « haber » et ne change jamais, quel que soit le contexte.';
+  const hint = 'L’expression utilise le verbe « haber » et reste la même, quelle que soit la personne.';
   if (level === 1)
     return qcm(
       rng,
@@ -475,7 +475,7 @@ function hayQue(rng: Rng, level: Level): QuestionDraft {
   if (level === 2)
     return qcm(
       rng,
-      `Choisis ce qui complète la règle « il faut ${d.fr} » : « … ${d.inf} ${d.rest}. »`,
+      `Choisis ce qui complète pour dire « il faut ${d.fr} » : « … ${d.inf} ${d.rest}. »`,
       [
         'Hay que',
         [
@@ -520,13 +520,13 @@ function hayQue(rng: Rng, level: Level): QuestionDraft {
   const answer = (x: Duty) => `hay que ${x.inf}${x.pronoun}`;
   return {
     ...cloze(
-      `Lis la note. Dis ce qu’il faut faire avec « haber », « ${a.inf} » puis « ${b.inf} », en remplaçant le nom par un pronom.`,
+      `Lis la note. Complète avec « hay que » et un pronom à la place du nom : « ${a.inf} » puis « ${b.inf} ».`,
       [`${a.object} Entonces, `, `. ${b.object} Entonces, `, '.'],
       [[answer(a)], [answer(b)]],
       'Regarde le genre et le nombre du nom. Le pronom ne va pas devant l’expression.',
       [
         'Écris « hay que » : l’obligation ne vise personne.',
-        `Choisis le pronom du nom : « ${a.pronoun} », puis « ${b.pronoun} ».`,
+        `Choisis le pronom (lo, la, los, las) selon le nom : « ${a.pronoun} », puis « ${b.pronoun} ».`,
         `Colle le pronom à l’infinitif : « ${a.inf}${a.pronoun} », « ${b.inf}${b.pronoun} ».`,
         `Écris : **${answer(a)} ; ${answer(b)}**`,
       ],
@@ -538,15 +538,21 @@ function hayQue(rng: Rng, level: Level): QuestionDraft {
 // ——— 4. tener que + infinitif ———
 
 /** Sujets du niveau 4 : groupes à remplacer par un pronom. */
-const SUBJECTS: readonly { readonly text: string; readonly person: Person; readonly why: string }[] = [
+const SUBJECTS: readonly {
+  readonly text: string;
+  readonly person: Person;
+  readonly why: string;
+  /** Pronom à afficher quand « él » ou « ellos » ne convient pas. */
+  readonly who?: string;
+}[] = [
   { text: 'Clara y yo', person: 'nosotros', why: '« Clara y yo » = nous.' },
   { text: 'Mi hermano y yo', person: 'nosotros', why: '« Mi hermano y yo » = nous.' },
   { text: 'Tú y Gonzalo', person: 'vosotros', why: '« Tú y Gonzalo » = vous (tutoiement, en Espagne).' },
   { text: 'Inés y Javier', person: 'ellos', why: '« Inés y Javier » = ils.' },
   { text: 'Mis padres', person: 'ellos', why: '« Mis padres » = ils.' },
-  { text: 'Mi abuela', person: 'el', why: '« Mi abuela » = elle.' },
-  { text: 'Usted', person: 'el', why: '« Usted » se conjugue à la 3e personne du singulier.' },
-  { text: 'Ustedes', person: 'ellos', why: '« Ustedes » se conjugue à la 3e personne du pluriel.' },
+  { text: 'Mi abuela', person: 'el', why: '« Mi abuela » = elle.', who: 'ella' },
+  { text: 'Usted', person: 'el', why: '« Usted » se conjugue à la 3e personne du singulier.', who: 'usted' },
+  { text: 'Ustedes', person: 'ellos', why: '« Ustedes » se conjugue à la 3e personne du pluriel.', who: 'ustedes' },
 ];
 
 const AGENDAS: readonly { readonly name: string; readonly items: readonly Duty[] }[] = [
@@ -568,20 +574,25 @@ const DUTY_FR: Readonly<Record<Person, string>> = {
 };
 
 const tenerQue = (p: Person) => `${form('tener', p)} que`;
-const tenerWrongs = (rng: Rng, p: Person): Wrong[] => {
+const tenerWrongs = (rng: Rng, p: Person, who: string = PRONOUN[p]): Wrong[] => {
   const q = rng.pick(PERSONS.filter((x) => x !== p));
   return [
-    [tenerQue(q), `« ${form('tener', q)} » va avec « ${PRONOUN[q]} », pas avec « ${PRONOUN[p]} ».`],
+    [tenerQue(q), `« ${form('tener', q)} » va avec « ${PRONOUN[q]} », pas avec « ${who} ».`],
     [form('tener', p), `Il manque « que » : sans lui, « tener » veut dire « avoir ».`],
-    ['hay que', `« hay que » ne vise personne : ici, c’est « ${PRONOUN[p]} » qui doit agir.`],
+    ['hay que', `« hay que » ne vise personne : ici, c’est « ${who} » qui doit agir.`],
   ];
 };
 
 function tener(rng: Rng, level: Level): QuestionDraft {
   const d = rng.pick(DUTIES);
-  const steps = (p: Person, result: string, first = `Repère qui doit agir : « ${PRONOUN[p]} ».`): Rich[] => [
+  const steps = (
+    p: Person,
+    result: string,
+    first = `Repère qui doit agir : « ${PRONOUN[p]} ».`,
+    who: string = PRONOUN[p],
+  ): Rich[] => [
     first,
-    `Conjugue « tener » au présent avec « ${PRONOUN[p]} » : « ${form('tener', p)} ».`,
+    `Conjugue « tener » au présent avec « ${who} » : « ${form('tener', p)} ».`,
     `Ajoute « que », puis laisse « ${d.inf} » à l’infinitif.`,
     `Écris : **${result}**`,
   ];
@@ -626,12 +637,14 @@ function tener(rng: Rng, level: Level): QuestionDraft {
   if (level === 4) {
     const s = rng.pick(SUBJECTS);
     const right = tenerQue(s.person);
+    const who = s.who ?? PRONOUN[s.person];
+    const spain = s.person === 'vosotros' ? 'En Espagne, tu tutoies. ' : '';
     return written(
-      `Écris les deux mots, avec « tener », pour dire une obligation : « ${s.text} … ${d.inf} ${d.rest}. »`,
+      `${spain}Écris les deux mots, avec « tener », pour dire une obligation : « ${s.text} … ${d.inf} ${d.rest}. »`,
       [right],
-      tenerWrongs(rng, s.person),
+      tenerWrongs(rng, s.person, who),
       'Remplace d’abord le sujet par un pronom.',
-      steps(s.person, right, `Remplace le sujet par un pronom : ${s.why}`),
+      steps(s.person, right, `Remplace le sujet par un pronom : ${s.why}`, who),
     );
   }
   const agenda = rng.pick(AGENDAS);
@@ -639,7 +652,7 @@ function tener(rng: Rng, level: Level): QuestionDraft {
   const right = tenerQue('el');
   return {
     ...cloze(
-      `Lis le message, puis raconte ce que ${agenda.name} doit faire (« ${a.rest} », « ${b.rest} ») avec « tener ».`,
+      `Lis le message de ${agenda.name}. Avec « tener que », raconte ses devoirs : « … ${a.rest} » et « … ${b.rest} ».`,
       [`${agenda.name} `, ` ${a.rest}. También `, ` ${b.rest}.`],
       [[`${right} ${a.inf}`], [`${right} ${b.inf}`]],
       'Le message dit « je » ; toi, tu parles de la personne qui l’a écrit.',
@@ -652,7 +665,7 @@ function tener(rng: Rng, level: Level): QuestionDraft {
     ),
     figure: {
       kind: 'document',
-      title: `La agenda de ${agenda.name}`,
+      title: `El mensaje de ${agenda.name}`,
       lines: agenda.items.map(YO_PHRASE),
       credit: TEXTE,
     },
@@ -710,7 +723,7 @@ const verbWrongs = (v: Verb, s: Situation): Wrong[] => {
     [
       form(v, otherNumber),
       s.plural
-        ? `« ${form(v, otherNumber)} » s’adresse à une seule personne : ici, elles sont plusieurs.`
+        ? `« ${form(v, otherNumber)} » s’adresse à une seule personne : ici, tu parles à plusieurs personnes.`
         : `« ${form(v, otherNumber)} » s’adresse à plusieurs personnes : ici, il n’y en a qu’une.`,
     ],
   ];
@@ -760,7 +773,7 @@ const DOCS: readonly {
 
 const withPronoun = (v: Verb, s: Situation): string[] => {
   const f = form(v, addressPerson(s));
-  return [f, `${f} ${addressWord(s)}`];
+  return [f, `${f} ${addressWord(s)}`, `${addressWord(s)} ${f}`];
 };
 
 function vouvoiement(rng: Rng, level: Level): QuestionDraft {
@@ -778,7 +791,7 @@ function vouvoiement(rng: Rng, level: Level): QuestionDraft {
     ];
     return qcm(
       rng,
-      `En Espagne, tu parles ${s.who}. Choisis le mot qui veut dire « vous ».`,
+      `En Espagne, tu parles ${s.who}. Choisis le mot pour dire « vous » avec politesse.`,
       [word, wrong],
       'Compte les personnes, puis pense au vouvoiement.',
       [
@@ -1088,7 +1101,7 @@ export const COMPARER_OBLIGER_SKILLS: readonly Skill[] = [
     ['rae-dpd-mas', 'rae-dpd-menos', 'cervantes-pcic-gramatica-a1-a2'],
     {
       type: 'usage',
-      text: 'Pour dire qu’un ami est plus grand que toi, pense à « más alto que yo ».',
+      text: 'Avec « más alto que yo », tu peux dire qu’un ami est plus grand que toi.',
       source: 'espagnol-college-2025',
       citation: '(más/menos alto que yo)',
     },
@@ -1117,12 +1130,12 @@ export const COMPARER_OBLIGER_SKILLS: readonly Skill[] = [
     { id: 'e4-hay-que', title: 'Hay que : l’obligation impersonnelle', detail: 'Obligation impersonnelle (hay que).' },
     [
       'L’**obligation impersonnelle** dit qu’il faut faire quelque chose, sans désigner personne : « hay que » + **infinitif**.',
-      '« Hay que » ne change pas ; un pronom se colle à l’infinitif (**enclise**) : « Hay que hacerlo. »',
+      '« Hay que » ne change pas avec la personne ; un pronom se colle à l’infinitif (**enclise**) : « Hay que hacerlo. »',
     ],
     ['rae-dle-haber', 'cervantes-pcic-gramatica-a1-a2', ...verbSources([...new Set(DUTIES.map((d) => d.inf))])],
     {
       type: 'usage',
-      text: '« Hay que salir antes de las dos » : une phrase pour annoncer l’heure limite d’un départ.',
+      text: 'Pour dire qu’il faut partir avant deux heures : « Hay que salir antes de las dos ».',
       source: 'espagnol-college-2025',
       citation: 'Hay que salir antes de las dos.',
     },

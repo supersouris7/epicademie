@@ -71,6 +71,7 @@ describe('espagnol 4e : comparer et obliger', () => {
     if (five.answer.kind !== 'cloze') throw new Error('texte à trous attendu');
     const right = five.answer.blanks.map((b) => (b.mode === 'text' ? b.accepted[0]! : ''));
     expect(right[1]).toBe('yo');
+    expect(five.prompt).toContain('compare avec toi');
     expect(filled(five, ...right).correct).toBe(true);
   });
 
@@ -93,9 +94,12 @@ describe('espagnol 4e : comparer et obliger', () => {
   it('tener que et vouvoiement : 3e personne, « usted » accepté après le verbe', () => {
     const t = find('e4-tener-que', 4, (x) => x.prompt.includes('Clara y yo'));
     expect(typed(t, 'tenemos que').correct).toBe(true);
+    const spain = find('e4-tener-que', 4, (x) => x.prompt.includes('Tú y Gonzalo'));
+    expect(spain.prompt).toContain('En Espagne');
     const v = find('e4-usted-ustedes', 4, (x) => x.prompt.includes('Señora directora') && x.prompt.includes('tienes'));
     expect(typed(v, 'tiene').correct).toBe(true);
     expect(typed(v, 'tiene usted').correct).toBe(true);
+    expect(typed(v, 'usted tiene').correct).toBe(true);
     expect(typed(v, 'tienes').why).toMatch(/tutoie/);
   });
 
