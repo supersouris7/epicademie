@@ -1,5 +1,5 @@
 import type { Skill } from '../types.ts';
-import { notion, type Notion } from './kit.ts';
+import { notion, PROGRAMME, type Notion } from './kit.ts';
 
 /**
  * Sixième, thème 3 « Habiter les littoraux » (lot ge-6e-03). Chaque fait cite une source du registre avec sa citation
@@ -145,13 +145,22 @@ const C_TSUNAMI =
 
 const industrialoPortuaire: Notion = {
   classe: '6e',
+  guide: true,
   id: 'g6-littoral-industrialo-portuaire',
   title: 'Habiter un littoral industrialo-portuaire',
-  hint: 'Pense aux navires, aux marchandises, aux usines et aux liens avec la mer comme avec l’intérieur des terres.',
+  hint: 'Pense aux navires, aux usines et aux liens entre la mer et les terres.',
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Les échanges du monde passent massivement par la mer : c’est pourquoi les ports grandissent.',
+      source: EDUSCOL,
+      citation: E_VOIE,
+    },
+  ],
   memo: [
-    'Une **zone industrialo-portuaire** associe un port et des industries. Le commerce mondial passe massivement par la mer.',
-    'Pour accueillir des navires toujours plus grands, les ports se sont étendus vers l’**aval**, parfois sur des sites gagnés en mer.',
-    'Le port relie un **avant-pays** (côté mer) et un **arrière-pays** (côté terres). On y habite, on y travaille, et les usages se concurrencent.',
+    'Une **zone industrialo-portuaire** réunit un port et des usines sur un même littoral.',
+    'Les ports s’étendent vers l’**aval**, pour accueillir des navires toujours plus grands.',
+    'Le port relie un **avant-pays** côté mer et un **arrière-pays** côté terres.',
   ],
   faits: [
     {
@@ -173,6 +182,10 @@ const industrialoPortuaire: Notion = {
       ],
       gap: ['Une zone industrialo-portuaire associe des activités portuaires et ', '.', ['industrielles']],
       choix: ['industrielles', 'balnéaires', 'agricoles'],
+      bulles: [
+        'Décompose le mot : « industrialo » renvoie aux usines, « portuaire » au port.',
+        'Associe les deux idées : une zone qui réunit des activités du port et des industries.',
+      ],
       quote: G_ZIP,
       explain: 'Les navires apportent ou emportent des marchandises que des usines proches peuvent transformer.',
       src: ZIP,
@@ -196,6 +209,10 @@ const industrialoPortuaire: Notion = {
       ],
       gap: ['Les échanges mondiaux s’effectuent massivement par voie ', '.', ['maritime']],
       choix: ['maritime', 'ferrée', 'aérienne'],
+      bulles: [
+        'Pense à un objet fabriqué à l’autre bout du monde : comment est-il arrivé jusqu’à toi ?',
+        'Lis ce que dit Éduscol : les échanges du monde passent massivement par la mer.',
+      ],
       quote: E_VOIE,
       explain: 'Cette place du transport par mer explique la croissance des ports et des industries sur les littoraux.',
       src: EDUSCOL,
@@ -219,6 +236,10 @@ const industrialoPortuaire: Notion = {
       ],
       gap: ['Les fonctions portuaires se sont étendues de l’amont vers l’', '.', ['aval']],
       choix: ['aval', 'ouest', 'centre-ville'],
+      bulles: [
+        'Repère le mot « cœur » : les ports étaient d’abord au centre des villes, dans des sites abrités.',
+        'Retrouve le sens du mot : l’aval est du côté de la mer, où les ports trouvent de la place.',
+      ],
       quote: E_AVAL,
       explain: 'L’aval est le côté vers la mer : le port y trouve de la place et se rapproche des grands navires.',
       src: EDUSCOL,
@@ -242,6 +263,10 @@ const industrialoPortuaire: Notion = {
       ],
       gap: ['Les sites artificiels en pleine mer permettent d’accueillir des ', ' toujours plus grands.', ['navires']],
       choix: ['navires', 'avions', 'trains'],
+      bulles: [
+        'Observe les navires : pétroliers et porte-conteneurs sont toujours plus grands.',
+        'Déduis ce qu’il faut au port : plus de place, donc des sites gagnés en pleine mer.',
+      ],
       quote: E_NAVIRES,
       explain: 'Pétroliers, vraquiers et porte-conteneurs sont toujours plus grands : le port doit s’adapter.',
       src: EDUSCOL,
@@ -265,6 +290,10 @@ const industrialoPortuaire: Notion = {
       ],
       gap: ['Des zones industrialo-portuaires se sont développées dans les parties ', ' des estuaires.', ['aval']],
       choix: ['aval', 'amont', 'montagneuses'],
+      bulles: [
+        'Rappelle-toi : l’estuaire est l’embouchure du fleuve, là où il rejoint la mer.',
+        'Place l’aval du côté de la mer : les zones industrialo-portuaires s’y sont développées.',
+      ],
       quote: G_ZIP_AVAL,
       explain: 'Des raisons économiques poussent les installations vers l’aval, plus proche de la mer.',
       src: ZIP,
@@ -288,6 +317,10 @@ const industrialoPortuaire: Notion = {
       ],
       gap: ['La ', ' des zones humides peut freiner l’extension des zones industrialo-portuaires.', ['protection']],
       choix: ['protection', 'pollution', 'disparition'],
+      bulles: [
+        'Cherche ce qui s’oppose à l’industrie : une zone humide est un milieu à préserver.',
+        'Élimine ce qui pousse le port à grandir : seule la protection de la nature le freine.',
+      ],
       quote: G_ZIP_FREIN,
       explain: 'Industrie et protection de la nature veulent le même espace : il faut choisir et arbitrer.',
       src: ZIP,
@@ -308,6 +341,10 @@ const industrialoPortuaire: Notion = {
       ],
       gap: ['Les conteneurs sont des boîtes ', ' de dimensions normalisées.', ['métalliques', 'metalliques']],
       choix: ['métalliques', 'flottantes', 'naturelles'],
+      bulles: [
+        'Regarde les piles de boîtes sur les quais : elles ont toutes la même taille.',
+        'Retiens leur intérêt : des boîtes normalisées passent vite du navire au train ou au camion.',
+      ],
       quote: G_CONTENEUR,
       explain: 'Des dimensions identiques permettent de passer vite du navire au train ou au camion.',
       src: CONTENEUR,
@@ -325,6 +362,10 @@ const industrialoPortuaire: Notion = {
       ],
       gap: ['Habiter un littoral, c’est y résider, mais aussi ', ', consommer et avoir des loisirs.', ['travailler']],
       choix: ['travailler', 'hiberner', 'disparaître'],
+      bulles: [
+        'Lis le verbe « habiter » : il ne veut pas dire seulement dormir quelque part.',
+        'Compte les actions citées par Éduscol : résider, travailler, consommer et avoir des loisirs.',
+      ],
       quote: E_HABITER,
       explain: 'Un docker, un ouvrier ou un habitant voisin du port habitent le même littoral de façons différentes.',
       src: EDUSCOL,
@@ -348,6 +389,10 @@ const industrialoPortuaire: Notion = {
       ],
       gap: ['Un port est un lieu de contact entre un avant-pays et un ', '-pays.', ['arrière', 'arriere']],
       choix: ['arrière', 'sous', 'outre'],
+      bulles: [
+        'Pense au mot « contact » : un port touche la mer d’un côté et les terres de l’autre.',
+        'Associe chaque côté à son nom : l’avant-pays côté mer, l’arrière-pays côté terres.',
+      ],
       quote: G_PORT_TRIPTYQUE,
       explain: 'L’avant-pays est du côté des lignes maritimes, l’arrière-pays du côté des terres.',
       src: PORT,
@@ -369,6 +414,10 @@ const industrialoPortuaire: Notion = {
         ['lignes'],
       ],
       choix: ['lignes', 'marées', 'usines'],
+      bulles: [
+        'Souviens-toi : l’arrière-pays est l’espace continental desservi par le port.',
+        'Retrouve l’autre mot : l’avant-pays regroupe les territoires reliés au port par des lignes régulières.',
+      ],
       quote: G_AVANT,
       explain: 'Les lignes régulières relient le port à des territoires parfois très lointains.',
       src: ARRIERE,
@@ -383,6 +432,10 @@ const industrialoPortuaire: Notion = {
       ],
       gap: ['On distingue les ports vraquiers, les ports pétroliers et les ports à ', '.', ['conteneurs']],
       choix: ['conteneurs', 'avions', 'skieurs'],
+      bulles: [
+        'Cherche le mot qui parle de navires : un port accueille des bateaux, pas des avions ni des skieurs.',
+        'Compare avec les exemples du cours : ports vraquiers, pétroliers et à conteneurs.',
+      ],
       quote: G_PORT_SPECIAL,
       explain: 'Les navires se spécialisent, et les ports ou leurs terminaux aussi.',
       src: PORT,
@@ -408,6 +461,10 @@ const industrialoPortuaire: Notion = {
         { text: 'vraquier', why: 'Le vraquier est un cargo, pas un ouvrier.' },
         { text: 'capitaine', why: 'Le capitaine commande le navire ; il ne désigne pas l’ouvrier des quais.' },
       ],
+      bulles: [
+        'Observe le mot « quais » : cherche le métier de celui qui y travaille.',
+        'Pense à « dock » : un docker travaille sur les docks, au chargement des navires.',
+      ],
       quote: C_DOCKER,
       explain: 'Le docker travaille sur les quais et les entrepôts.',
       src: 'cnrtl-docker',
@@ -421,6 +478,10 @@ const industrialoPortuaire: Notion = {
           why: 'L’avant-pays regroupe les territoires atteints par les lignes qui touchent le port, côté mer.',
         },
         { text: 'estran', why: 'L’estran est la bande couverte puis découverte par la marée.' },
+      ],
+      bulles: [
+        'Lis la consigne : le mot a un trait d’union et désigne l’intérieur du continent.',
+        'Souviens-toi : l’arrière-pays est l’espace continental que le port dessert.',
       ],
       quote: G_ARRIERE,
       explain: 'L’arrière-pays envoie et reçoit des marchandises par le port.',
@@ -440,6 +501,10 @@ const industrialoPortuaire: Notion = {
         { text: 'zone touristique', why: 'Le tourisme n’est pas l’activité qui définit cet espace.' },
         { text: 'zone humide', why: 'Une zone humide est un milieu entre terre et eau, comme un marais.' },
       ],
+      bulles: [
+        'Décompose le sigle : Z pour zone, I pour industrialo, P pour portuaire.',
+        'Écris les trois mots dans l’ordre : zone industrialo-portuaire, qui réunit port et industries.',
+      ],
       quote: G_ZIP,
       explain: '« Industrialo-portuaire » associe l’industrie et le port.',
       src: ZIP,
@@ -450,6 +515,10 @@ const industrialoPortuaire: Notion = {
       traps: [
         { text: 'pétrolier', why: 'Le pétrolier transporte du pétrole ; on attend le cargo de produits en vrac.' },
         { text: 'porte-conteneurs', why: 'Le porte-conteneurs transporte des boîtes normalisées.' },
+      ],
+      bulles: [
+        'Cherche le sens de « vrac » : des produits sans emballage, versés directement dans le navire.',
+        'Associe ce transport à un cargo : on le nomme un vraquier.',
       ],
       quote: C_VRAQUIER,
       explain: 'Le vraquier est le cargo des produits en vrac.',
@@ -478,6 +547,10 @@ const industrialoPortuaire: Notion = {
               why: 'Navire, grue, train et usine montrent une forte activité.',
             },
           ],
+          bulles: [
+            'Relève les indices : un navire, une grue, un train et une usine.',
+            'Déduis le type de littoral : port et industrie réunis forment une zone industrialo-portuaire.',
+          ],
           quote: G_ZIP,
           explain: 'Le port et l’usine sont réunis : c’est la définition d’une zone industrialo-portuaire.',
           src: ZIP,
@@ -494,6 +567,10 @@ const industrialoPortuaire: Notion = {
               label: 'vers l’estran découvert par la marée',
               why: 'L’estran est une bande au bord de l’eau, pas la destination des villes de l’intérieur.',
             },
+          ],
+          bulles: [
+            'Suis le trajet des boîtes : elles partent par train vers des villes de l’intérieur.',
+            'Associe ce lieu à son nom : l’intérieur des terres desservi par le port est l’arrière-pays.',
           ],
           quote: G_ARRIERE,
           explain: 'L’arrière-pays est l’espace continental que le port dessert.',
@@ -522,6 +599,10 @@ const industrialoPortuaire: Notion = {
               why: 'L’entreprise, les pêcheurs et l’association tiennent tous à cet espace.',
             },
           ],
+          bulles: [
+            'Relève les acteurs : une entreprise, des pêcheurs et une association.',
+            'Compare leurs souhaits : ils veulent des usages différents du même espace, donc il faut arbitrer.',
+          ],
           quote: E_ARBITRAGES,
           explain: 'Plusieurs acteurs veulent des usages différents du même espace : il faut arbitrer.',
           src: EDUSCOL,
@@ -538,6 +619,10 @@ const industrialoPortuaire: Notion = {
               label: 'un port n’a jamais besoin d’espace',
               why: 'Les quais occupent de la place : c’est justement l’enjeu.',
             },
+          ],
+          bulles: [
+            'Relis le projet : de nouveaux quais sur des marais en aval du fleuve.',
+            'Déduis le blocage : protéger un marais limite la place disponible pour les quais.',
           ],
           quote: G_ZIP_FREIN,
           explain: 'La protection des zones humides peut freiner l’extension du port.',
@@ -566,6 +651,10 @@ const industrialoPortuaire: Notion = {
               why: 'Le texte montre que les nouveaux quais sont bâtis vers la mer.',
             },
           ],
+          bulles: [
+            'Compare « autrefois » et « aujourd’hui » : de grands quais occupent des kilomètres vers la mer.',
+            'Pense aux navires : toujours plus grands, ils demandent plus de place et de nouveaux sites.',
+          ],
           quote: E_NAVIRES,
           explain: 'Des navires toujours plus grands demandent de nouveaux sites.',
           src: EDUSCOL,
@@ -579,13 +668,22 @@ const industrialoPortuaire: Notion = {
 
 const touristique: Notion = {
   classe: '6e',
+  guide: true,
   id: 'g6-littoral-touristique',
   title: 'Habiter un littoral touristique',
-  hint: 'Qui vient, qui vit sur place toute l’année, quels aménagements, et quels effets sur la nature ?',
+  hint: 'Demande-toi qui vient, qui reste toute l’année, et ce que le tourisme change.',
+  sens: [
+    {
+      type: 'histoire',
+      text: 'Le tourisme transforme les littoraux depuis plus d’un siècle et demi.',
+      source: EDUSCOL,
+      citation: E_MOTEUR,
+    },
+  ],
   memo: [
-    'Le tourisme transforme beaucoup les littoraux : front de mer, plages, **station balnéaire**, routes, gares et aéroports.',
-    'On y habite de façon **permanente** ou **temporaire** : résidents, saisonniers, touristes. L’activité crée des emplois.',
-    'Trop d’aménagements ou de visiteurs menacent la **biodiversité** et créent des conflits d’usage ; des mesures protègent certains lieux.',
+    'Le tourisme transforme les littoraux : plages, front de mer, routes, gares et **station balnéaire**.',
+    'On y habite de façon **permanente** ou **temporaire**, et l’activité crée des emplois.',
+    'Trop de béton ou de visiteurs menace la **biodiversité** : des mesures protègent certains lieux.',
   ],
   faits: [
     {
@@ -611,6 +709,10 @@ const touristique: Notion = {
         ['désiré', 'desire'],
       ],
       choix: ['désiré', 'oublié', 'interdit'],
+      bulles: [
+        'Relève le mot « regard » : ce qui change, c’est la façon de voir le littoral.',
+        'Compare avant et après : un littoral désiré attire des habitants et des visiteurs.',
+      ],
       quote: E_REGARD,
       explain: 'La façon de voir un lieu compte : ce qui est désiré attire des habitants et des visiteurs.',
       src: EDUSCOL,
@@ -631,6 +733,10 @@ const touristique: Notion = {
       ],
       gap: ['Une station touristique est un lieu où l’activité ', ' est omniprésente.', ['touristique']],
       choix: ['touristique', 'minière', 'agricole'],
+      bulles: [
+        'Cherche l’idée centrale du mot : le tourisme est partout présent dans le lieu.',
+        'Élimine les lieux d’autres activités : port, champ et usines ne sont pas des stations.',
+      ],
       quote: G_STATION,
       explain: 'Le tourisme a créé le lieu et y reste l’activité principale.',
       src: STATION,
@@ -651,6 +757,10 @@ const touristique: Notion = {
       ],
       gap: ['Une station est aussi habitée par une population ', ', présente toute l’année.', ['permanente']],
       choix: ['permanente', 'imaginaire', 'flottante'],
+      bulles: [
+        'Lis la définition : une station est aussi habitée par une population permanente.',
+        'Compare les habitants : les touristes sont de passage, les résidents restent toute l’année.',
+      ],
       quote: G_STATION_POP,
       explain: 'Les rythmes sont différents : ceux qui restent et ceux qui séjournent.',
       src: STATION,
@@ -674,6 +784,10 @@ const touristique: Notion = {
       ],
       gap: ['Les aménagements touristiques, comme le front de mer et la plage, modifient les ', '.', ['paysages']],
       choix: ['paysages', 'saisons', 'marées'],
+      bulles: [
+        'Imagine une plage de vacances : promenade, bâtiments et plage face à la mer.',
+        'Élimine les lieux sans lien avec le tourisme : mines, champs de blé et dunes laissées sans intervention.',
+      ],
       quote: E_PAYSAGES,
       explain: 'Les pratiques et les constructions des acteurs du tourisme changent l’apparence des lieux.',
       src: EDUSCOL,
@@ -694,6 +808,10 @@ const touristique: Notion = {
       ],
       gap: ['Les gares et les ', ' facilitent l’arrivée des touristes sur un littoral.', ['aéroports', 'aeroports']],
       choix: ['aéroports', 'frontières', 'déserts'],
+      bulles: [
+        'Pense à ton arrivée en vacances : comment arrive-t-on jusqu’au bord de mer ?',
+        'Retiens ce que dit Éduscol : l’accessibilité, avec gares et aéroports, et les services expliquent le développement touristique.',
+      ],
       quote: E_ACCES,
       explain: 'Un littoral bien relié au reste du monde peut accueillir plus de visiteurs.',
       src: EDUSCOL,
@@ -714,6 +832,10 @@ const touristique: Notion = {
       ],
       gap: ['Le surtourisme désigne les effets négatifs d’une fréquentation touristique ', '.', ['excessive']],
       choix: ['excessive', 'absente', 'secrète'],
+      bulles: [
+        'Décompose le mot : « sur » veut dire trop, et le tourisme est l’accueil de visiteurs.',
+        'Associe les deux : le surtourisme désigne les effets négatifs d’une fréquentation excessive.',
+      ],
       quote: G_SURTOURISME,
       explain: 'Trop de visiteurs peut gêner l’environnement, les habitants ou la visite elle-même.',
       src: SURTOURISME,
@@ -738,6 +860,10 @@ const touristique: Notion = {
         ['Conservatoire', 'conservatoire'],
       ],
       choix: ['Conservatoire', 'Marché', 'Club'],
+      bulles: [
+        'Cherche le verbe de la question : il s’agit d’acheter des terrains pour les préserver.',
+        'Retrouve l’organisme : le Conservatoire du littoral, un établissement public de l’État.',
+      ],
       quote: G_CONSERVATOIRE,
       explain: 'En protégeant des terrains, on limite l’urbanisation et on préserve des milieux naturels.',
       src: CONSERVATOIRE,
@@ -762,6 +888,10 @@ const touristique: Notion = {
         ['biodiversité', 'biodiversite'],
       ],
       choix: ['biodiversité', 'géologie', 'monnaie'],
+      bulles: [
+        'Relève les deux dangers : le béton et trop de visiteurs.',
+        'Associe ce qu’ils opposent : le développement économique et la biodiversité, c’est-à-dire les êtres vivants.',
+      ],
       quote: E_TENSION,
       explain: 'La faune et la flore des littoraux sont riches : il faut les prendre en compte et les protéger.',
       src: EDUSCOL,
@@ -779,6 +909,10 @@ const touristique: Notion = {
       ],
       gap: ['Le ', ' est un puissant moteur de transformation des littoraux.', ['tourisme']],
       choix: ['tourisme', 'ski', 'désert'],
+      bulles: [
+        'Repère l’idée d’un « moteur » : une activité qui fait changer les littoraux.',
+        'Pense aux vacances à la mer : cette activité transforme les littoraux depuis plus d’un siècle et demi.',
+      ],
       quote: E_MOTEUR,
       explain:
         'Le tourisme balnéaire attire des visiteurs de près ou de loin et fait construire de nombreux aménagements.',
@@ -800,6 +934,10 @@ const touristique: Notion = {
       ],
       gap: ['Les activités des littoraux génèrent de nombreux ', '.', ['emplois']],
       choix: ['emplois', 'séismes', 'déserts'],
+      bulles: [
+        'Lis le mot « emplois » : cherche qui travaille dans les hôtels, les commerces ou les ports.',
+        'Conclus : des activités multiples ont besoin de travailleurs, donc elles génèrent de nombreux emplois.',
+      ],
       quote: E_EMPLOIS,
       explain: 'Hôtels, commerces, ports ou pêche donnent du travail à des habitants.',
       src: EDUSCOL,
@@ -825,16 +963,24 @@ const touristique: Notion = {
         { text: 'tourisme', why: 'Le tourisme est l’activité ; le préfixe « sur » indique l’excès.' },
         { text: 'urbanisation', why: 'L’urbanisation est la construction de villes et d’équipements.' },
       ],
+      bulles: [
+        'Repère le préfixe « sur » : il indique un excès de quelque chose.',
+        'Associe-le à « tourisme » : cela donne le mot des effets d’un excès de visiteurs.',
+      ],
       quote: G_SURTOURISME,
       explain: 'Le préfixe « sur » signale une fréquentation excessive.',
       src: SURTOURISME,
     },
     {
-      q: 'Une station située au bord de la mer, tournée vers les bains, est dite station … (un adjectif).',
+      q: 'Quel adjectif complète la phrase : une station au bord de la mer, tournée vers les bains, est dite station … ?',
       accepted: ['balnéaire', 'balneaire'],
       traps: [
         { text: 'portuaire', why: 'Portuaire concerne un port.' },
         { text: 'industrielle', why: 'Industrielle concerne la fabrication de produits.' },
+      ],
+      bulles: [
+        'Pense au mot « bain » : la station accueille des baigneurs.',
+        'Choisis l’adjectif de la même famille : balnéaire, qui concerne les bains.',
       ],
       quote: C_BALNEAIRE,
       explain: 'Balnéaire concerne les bains : la station balnéaire accueille les baigneurs.',
@@ -850,6 +996,10 @@ const touristique: Notion = {
         },
         { text: 'musée', why: 'Un musée conserve des objets, pas des terrains du littoral.' },
       ],
+      bulles: [
+        'Cherche le nom de l’établissement public : il achète des terrains au bord de mer.',
+        'Complète le nom donné dans la question : le Conservatoire du littoral.',
+      ],
       quote: G_CONSERVATOIRE_PUBLIC,
       explain: 'Le Conservatoire du littoral est un établissement public : il achète des terrains pour les préserver.',
       src: CONSERVATOIRE,
@@ -863,6 +1013,10 @@ const touristique: Notion = {
           text: 'biodiversité',
           why: 'La biodiversité réunit tous les êtres vivants ; on attend le mot des seuls animaux.',
         },
+      ],
+      bulles: [
+        'Relis la question : la flore désigne déjà les plantes.',
+        'Cherche le mot pour les animaux : c’est la faune.',
       ],
       quote: P_PROTECTION,
       explain: 'La faune désigne les animaux d’un milieu, la flore ses plantes.',
@@ -890,6 +1044,10 @@ const touristique: Notion = {
               why: 'Un projet de loisirs ne change pas la lagune en montagne.',
             },
           ],
+          bulles: [
+            'Relève les usages : pêche et élevage de coquillages, puis bateaux à moteur.',
+            'Déduis le risque : une nouvelle activité peut concurrencer les activités déjà installées.',
+          ],
           quote: E_PECHE,
           explain: 'La pêche et l’aquaculture peuvent être concurrencées par d’autres activités.',
           src: EDUSCOL,
@@ -906,6 +1064,10 @@ const touristique: Notion = {
               label: 'à faire disparaître la faune et la flore',
               why: 'La protection vise à les préserver.',
             },
+          ],
+          bulles: [
+            'Lis la dernière phrase : la région envisage une réserve naturelle.',
+            'Associe-la à son rôle : encadrer les usages pour protéger la faune, la flore et le milieu.',
           ],
           quote: E_PROTEGER,
           explain: 'Les réserves et les parcs font partie des moyens de protection des littoraux.',
@@ -934,6 +1096,10 @@ const touristique: Notion = {
               why: 'Des personnes y vivent, y travaillent et y séjournent.',
             },
           ],
+          bulles: [
+            'Relève qui vit où : une saisonnière l’été, un pêcheur toute l’année.',
+            'Distingue les deux façons d’habiter : permanente pour le pêcheur, temporaire pour la saisonnière et les vacanciers.',
+          ],
           quote: E_TEMPORAIRE,
           explain: 'Les habitants permanents et temporaires partagent le même espace.',
           src: EDUSCOL,
@@ -950,6 +1116,10 @@ const touristique: Notion = {
               label: 'le parking, qui remplace tous les transports',
               why: 'Un parking sert à garer des véhicules : il ne remplace pas les transports.',
             },
+          ],
+          bulles: [
+            'Cherche ce qui amène les visiteurs : il s’agit d’un moyen de transport.',
+            'Élimine le parking et la pêche : la gare accueille les visiteurs, elle améliore l’accessibilité.',
           ],
           quote: E_ACCES,
           explain: 'Les gares et les aéroports rendent un littoral accessible.',
@@ -978,6 +1148,10 @@ const touristique: Notion = {
               why: 'Les attentes s’opposent : il y a bien un désaccord.',
             },
           ],
+          bulles: [
+            'Relève les attentes : un hôtel, des dunes protégées, des emplois.',
+            'Conclus : ces usages s’opposent, donc il faut arbitrer entre les acteurs.',
+          ],
           quote: E_ARBITRAGES,
           explain: 'Des concurrences entre usages demandent des décisions : ce sont des arbitrages.',
           src: EDUSCOL,
@@ -994,6 +1168,10 @@ const touristique: Notion = {
               label: 'les commerçants ne veulent aucun emploi',
               why: 'Les commerçants espèrent au contraire des emplois.',
             },
+          ],
+          bulles: [
+            'Lis la phrase sur les dunes : des oiseaux y nichent.',
+            'Déduis le danger : un grand complexe bétonné peut fragiliser la biodiversité.',
           ],
           quote: E_TENSION,
           explain: 'L’artificialisation et le bétonnage mettent en tension économie et biodiversité.',
@@ -1022,6 +1200,10 @@ const touristique: Notion = {
               why: 'Des navires, des vacanciers et des habitants l’occupent.',
             },
           ],
+          bulles: [
+            'Observe les deux côtés de la baie : des quais d’un côté, des plages de l’autre.',
+            'Conclus : un port et une station balnéaire peuvent coexister sur un même littoral.',
+          ],
           quote: E_COEXISTER,
           explain: 'Les littoraux sont variés : plusieurs activités peuvent se côtoyer.',
           src: EDUSCOL,
@@ -1035,13 +1217,22 @@ const touristique: Notion = {
 
 const risques: Notion = {
   classe: '6e',
+  guide: true,
   id: 'g6-risques-littoraux',
   title: 'Les risques sur les littoraux',
-  hint: 'Distingue le phénomène possible, les personnes et les biens exposés, et les moyens de se protéger.',
+  hint: 'Distingue le phénomène, ce qui est exposé et les moyens de se protéger.',
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'En France, les risques de la mer augmentent, car de plus en plus de personnes vivent près des côtes.',
+      source: RISQUES,
+      citation: M_INSTALLATION,
+    },
+  ],
   memo: [
-    'Un **aléa** est un phénomène possible (tempête, tsunami). Il devient un **risque** quand des personnes ou des biens y sont exposés et fragiles.',
-    'Les littoraux connaissent la **submersion marine** (la mer inonde la côte un temps) et le recul du **trait de côte** par l’**érosion**.',
-    'La **prévention** réduit les dommages : alertes, plans, digues, et protection des dunes, des récifs ou des mangroves.',
+    'Un **aléa** est un phénomène possible ; il devient un **risque** si des personnes sont exposées.',
+    'La **submersion marine** inonde un temps la côte ; l’**érosion** fait reculer le **trait de côte**.',
+    'La **prévention** réduit les dommages : alertes, plans de prévention, digues, dunes et mangroves protégées.',
   ],
   faits: [
     {
@@ -1057,6 +1248,10 @@ const risques: Notion = {
       ],
       gap: ['La submersion marine est une inondation ', ' des zones côtières par la mer.', ['temporaire']],
       choix: ['temporaire', 'éternelle', 'souterraine'],
+      bulles: [
+        'Pense à une côte envahie par l’eau pendant une tempête, avec une forte marée.',
+        'Associe-la au mot : c’est une inondation temporaire des zones côtières par la mer.',
+      ],
       quote: M_SUBMERSION,
       explain: 'Elle survient quand la météo et la marée sont défavorables.',
       src: RISQUES,
@@ -1077,6 +1272,10 @@ const risques: Notion = {
       ],
       gap: ['Le recul du trait de côte, naturel, s’est aggravé sous la pression des activités ', '.', ['humaines']],
       choix: ['humaines', 'lunaires', 'volcaniques'],
+      bulles: [
+        'Lis la phrase officielle : le recul du trait de côte est un phénomène naturel.',
+        'Cherche ce qui l’a aggravé : la pression des activités humaines.',
+      ],
       quote: M_RECUL,
       explain: 'Un phénomène naturel peut être renforcé par les aménagements et les usages des sociétés.',
       src: RISQUES,
@@ -1091,6 +1290,10 @@ const risques: Notion = {
       ],
       gap: ['Les tsunamis sont souvent causés par des ', ' sous-marins.', ['séismes', 'seismes']],
       choix: ['séismes', 'navires', 'nuages'],
+      bulles: [
+        'Pense à la mer qui se soulève : un tremblement de terre sous la mer peut soulever des vagues.',
+        'Retiens la cause citée par le ministère : un séisme sous-marin.',
+      ],
       quote: M_TSUNAMI,
       explain:
         'Un tremblement de terre sous la mer peut soulever des vagues qui atteignent les côtes. Plus rarement, une éruption ou un grand éboulement en provoque aussi.',
@@ -1110,6 +1313,10 @@ const risques: Notion = {
         ['vulnérabilité', 'vulnerabilite'],
       ],
       choix: ['vulnérabilité', 'longitude', 'température'],
+      bulles: [
+        'Distingue les deux mots : l’aléa est le phénomène, le risque a besoin d’enjeux.',
+        'Applique la règle : sans personnes ou biens fragiles exposés, un aléa n’est pas un risque.',
+      ],
       quote: G_ALEA,
       explain: 'Aléa et enjeux fragiles doivent se rencontrer pour qu’on parle de risque.',
       src: ALEA,
@@ -1127,6 +1334,10 @@ const risques: Notion = {
       ],
       gap: ['Les ', ' sont les personnes, biens et milieux qui peuvent être touchés par un phénomène.', ['enjeux']],
       choix: ['enjeux', 'aléas', 'reliefs'],
+      bulles: [
+        'Pense à ce qui peut être abîmé par une tempête : maisons, routes, habitants.',
+        'Associe ces exemples au mot : les enjeux sont les personnes, les biens et les milieux touchés.',
+      ],
       quote: G_ENJEUX,
       explain: 'Plus des personnes et des biens sont exposés, plus il y a d’enjeux.',
       src: ENJEUX,
@@ -1145,6 +1356,10 @@ const risques: Notion = {
         ['populations'],
       ],
       choix: ['populations', 'rivières', 'falaises'],
+      bulles: [
+        'Lis la cause donnée par le ministère : l’installation croissante des populations en zones côtières.',
+        'Déduis : plus de personnes près de la mer, donc plus d’enjeux exposés.',
+      ],
       quote: M_INSTALLATION,
       explain: 'Plus d’habitants près de la mer signifie plus d’enjeux exposés.',
       src: RISQUES,
@@ -1169,6 +1384,10 @@ const risques: Notion = {
         ['interdictions', 'interdiction'],
       ],
       choix: ['interdictions', 'récompenses', 'vacances'],
+      bulles: [
+        'Observe les mots « danger » et « précaution » : ils désignent des zones à surveiller.',
+        'Retiens leur rôle : le plan peut y interdire ou encadrer les constructions.',
+      ],
       quote: M_PPR,
       explain: 'Prévenir, c’est limiter les dommages avant que le phénomène arrive.',
       src: RISQUES,
@@ -1183,6 +1402,10 @@ const risques: Notion = {
       ],
       gap: ['La ', ' est une végétation des littoraux tropicaux, utile contre l’érosion.', ['mangrove']],
       choix: ['mangrove', 'toundra', 'steppe'],
+      bulles: [
+        'Écarte ce qui est construit : parking et zone industrialo-portuaire sont des aménagements.',
+        'Choisis le milieu tropical : la mangrove protège les sols contre l’érosion.',
+      ],
       quote: G_MANGROVE_UTILE,
       explain: 'Protéger les milieux naturels protège aussi les habitants et la biodiversité.',
       src: MANGROVE,
@@ -1204,6 +1427,10 @@ const risques: Notion = {
         ['vulnérabilité', 'vulnerabilite'],
       ],
       choix: ['vulnérabilité', 'marée', 'latitude'],
+      bulles: [
+        'Compare deux lieux touchés par le même aléa : les dégâts peuvent être très différents.',
+        'Associe cette différence au mot : la vulnérabilité mesure l’effet prévisible sur les sociétés et leurs activités.',
+      ],
       quote: G_VULNERABILITE,
       explain: 'Pour un même aléa, les dommages attendus peuvent être très différents selon ce qui est exposé.',
       src: VULNERABILITE,
@@ -1233,6 +1460,10 @@ const risques: Notion = {
           why: 'Le risque suppose en plus des personnes ou des biens exposés : on attend le seul phénomène possible.',
         },
       ],
+      bulles: [
+        'Relis la définition : la possibilité qu’un événement perturbe un milieu.',
+        'Écarte les mots voisins : l’enjeu est ce qui est touché, le risque suppose des enjeux exposés.',
+      ],
       quote: G_ALEA_DEF,
       explain: 'L’aléa est le phénomène possible ; le risque demande en plus des enjeux exposés.',
       src: ALEA,
@@ -1243,6 +1474,10 @@ const risques: Notion = {
       traps: [
         { text: 'dune', why: 'La dune est un tas de sable naturel ; on attend un ouvrage construit.' },
         { text: 'quai', why: 'Un quai sert à accoster et à charger les navires.' },
+      ],
+      bulles: [
+        'Cherche un ouvrage construit : il est surélevé et longe la côte.',
+        'Retrouve son rôle : la digue protège des marées et de la houle.',
       ],
       quote: G_DIGUE,
       explain: 'La digue retient l’eau et protège les terrains situés derrière elle.',
@@ -1255,6 +1490,10 @@ const risques: Notion = {
         { text: 'plage', why: 'La plage est un espace, pas la ligne de limite.' },
         { text: 'frontière', why: 'Une frontière sépare des États.' },
       ],
+      bulles: [
+        'Complète l’expression : la limite entre terre et mer s’appelle le trait de…',
+        'Retiens son mouvement : il recule avec l’érosion ou avance quand des sédiments s’accumulent.',
+      ],
       quote: G_TRAIT,
       explain: 'Le trait de côte se déplace avec l’érosion ou l’accumulation de sable et de boue.',
       src: TRAIT,
@@ -1265,6 +1504,10 @@ const risques: Notion = {
       traps: [
         { text: 'marée', why: 'La marée est la montée et la descente régulière de la mer.' },
         { text: 'houle', why: 'La houle est un mouvement des vagues, pas cette vague exceptionnelle.' },
+      ],
+      bulles: [
+        'Pense à la cause : un séisme sous la mer, une éruption ou un éboulement.',
+        'Nomme cette vague exceptionnelle : un tsunami, différent de la marée régulière.',
       ],
       quote: C_TSUNAMI,
       explain: 'Un tsunami peut provoquer de graves dégâts quand il atteint une côte.',
@@ -1293,6 +1536,10 @@ const risques: Notion = {
               why: 'L’îlot est sans habitants : il n’a pas ces enjeux.',
             },
           ],
+          bulles: [
+            'Compare les deux îles : le cyclone a la même force des deux côtés.',
+            'Repère la différence : sur la seconde île, des personnes et des biens sont exposés.',
+          ],
           quote: G_ILE,
           explain: 'Sans enjeux, le même phénomène n’est pas un risque.',
           src: ALEA,
@@ -1303,6 +1550,10 @@ const risques: Notion = {
           wrong: [
             { label: 'l’aléa', why: 'L’aléa est le cyclone lui-même.' },
             { label: 'la prévention', why: 'La prévention regroupe les actions menées avant le phénomène.' },
+          ],
+          bulles: [
+            'Cherche ce qui est touché : les maisons et les routes de la seconde île.',
+            'Associe-les au mot : ce sont des enjeux, alors que le cyclone est l’aléa.',
           ],
           quote: G_ENJEUX,
           explain: 'Les biens et équipements exposés sont des enjeux.',
@@ -1325,6 +1576,10 @@ const risques: Notion = {
             { label: 'un séisme de montagne', why: 'L’eau vient de la mer : ce n’est pas un séisme.' },
             { label: 'une crue d’un torrent', why: 'La mer, avec la tempête et la marée, inonde la commune.' },
           ],
+          bulles: [
+            'Relève les indices : une tempête, une forte marée et de l’eau dans les rues.',
+            'Associe-les à la définition : c’est une inondation temporaire par la mer, donc une submersion marine.',
+          ],
           quote: M_SUBMERSION,
           explain: 'Météo et marée défavorables peuvent provoquer une inondation temporaire par la mer.',
           src: RISQUES,
@@ -1338,6 +1593,10 @@ const risques: Notion = {
               label: 'elle supprime les tempêtes',
               why: 'La dune n’arrête pas le vent ; elle protège contre l’eau et l’érosion.',
             },
+          ],
+          bulles: [
+            'Relis la fin du texte : la mairie veut entretenir la dune et fixer des règles.',
+            'Retiens le rôle des dunes : elles jouent un rôle de protection naturelle.',
           ],
           quote: M_SOUPLE,
           explain: 'On peut protéger la côte en préservant des structures naturelles comme les dunes.',
@@ -1363,6 +1622,10 @@ const risques: Notion = {
             },
             { label: 'à vendre des billets pour voir les vagues', why: 'L’alerte vise la sécurité.' },
           ],
+          bulles: [
+            'Lis le début du texte : un bulletin signale un danger de vagues la veille de la tempête.',
+            'Déduis son rôle : prévenir à l’avance pour que chacun se prépare et réduise les dommages.',
+          ],
           quote: M_VIGILANCE,
           explain: 'La vigilance « vagues-submersion » permet de se préparer.',
           src: RISQUES,
@@ -1376,13 +1639,22 @@ const risques: Notion = {
 
 const vocabulaire: Notion = {
   classe: '6e',
+  guide: true,
   id: 'g6-vocabulaire-littoraux',
   title: 'Le vocabulaire des littoraux',
   hint: 'Demande-toi si le mot désigne un espace, un port, un bateau ou un phénomène.',
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Les littoraux concentrent une part de plus en plus grande de la population mondiale.',
+      source: PROGRAMME,
+      citation: P_CONCENTRENT,
+    },
+  ],
   memo: [
-    'Le **littoral** est l’espace de contact entre la terre et la mer : c’est une **interface**, où des échanges se font.',
-    'Un **estuaire** est la large embouchure (là où il rejoint la mer) d’un fleuve, touchée par la marée ; une **rade** est un grand bassin où les navires s’abritent.',
-    'La **littoralisation** est la concentration des habitants et des activités près des côtes. L’**estran** est couvert puis découvert par la marée.',
+    'Le **littoral** est l’espace de contact entre terre et mer : c’est une **interface**.',
+    'Un **estuaire** est l’embouchure large d’un fleuve ; une **rade** est un bassin où les navires s’abritent.',
+    'La **littoralisation** concentre les habitants près des côtes ; l’**estran** est couvert puis découvert par la marée.',
   ],
   faits: [
     {
@@ -1398,6 +1670,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['Le littoral est l’espace de contact entre la terre et la ', '.', ['mer']],
       choix: ['mer', 'forêt', 'montagne'],
+      bulles: [
+        'Décompose l’idée : le littoral est un contact, entre la terre et la mer.',
+        'Élimine les lieux sans mer : sommet de montagne, frontière ou fond des océans loin de toute terre.',
+      ],
       quote: E_CONTACT,
       explain: 'La mer et ses influences agissent sur cet espace.',
       src: EDUSCOL,
@@ -1412,6 +1688,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['Une ', ' est une bande de contact entre deux espaces différents, avec des échanges.', ['interface']],
       choix: ['interface', 'frontière', 'densité'],
+      bulles: [
+        'Pense à une porte ouverte entre deux pièces : des échanges se font de l’une à l’autre.',
+        'Associe cette image au mot : une interface est une bande de contact avec des échanges.',
+      ],
       quote: G_INTERFACE,
       explain: 'Le littoral est une interface entre la terre et la mer.',
       src: INTERFACE,
@@ -1432,6 +1712,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['La ', ' est la concentration des populations et des activités près des littoraux.', ['littoralisation']],
       choix: ['littoralisation', 'désertification', 'poldérisation'],
+      bulles: [
+        'Observe le mot « littoral » dans « littoralisation » : il s’agit des côtes.',
+        'Retrouve le sens : un processus de concentration des habitants et des activités près des côtes.',
+      ],
       quote: G_LITTORALISATION,
       explain: 'Les littoraux concentrent une part croissante des habitants et des activités.',
       src: LITTORALISATION,
@@ -1446,6 +1730,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['L’', ' est la large embouchure d’un fleuve où la marée se fait sentir.', ['estuaire']],
       choix: ['estuaire', 'estran', 'archipel'],
+      bulles: [
+        'Suis le fleuve vers la mer : sa partie finale est large.',
+        'Repère l’effet de la mer : la marée et les courants s’y font sentir.',
+      ],
       quote: C_ESTUAIRE,
       explain: 'Fleuve, mer et terre s’y rencontrent.',
       src: 'cnrtl-estuaire',
@@ -1460,6 +1748,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['Une ', ' est un vaste bassin ouvert sur la mer, où les navires s’abritent.', ['rade']],
       choix: ['rade', 'digue', 'dune'],
+      bulles: [
+        'Pense à un bateau qui cherche un abri : il a besoin d’un grand bassin ouvert sur la mer.',
+        'Écarte les autres mots : pétrolier est un navire, polder un terrain, tsunami une vague.',
+      ],
       quote: C_RADE,
       explain: 'Les ports se sont souvent installés dans des sites abrités comme les rades.',
       src: 'cnrtl-rade',
@@ -1477,6 +1769,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['L’', ' est l’espace tour à tour couvert et découvert par la marée.', ['estran']],
       choix: ['estran', 'estuaire', 'arrière-pays'],
+      bulles: [
+        'Imagine la plage à marée haute puis à marée basse : l’eau monte et descend.',
+        'Repère la bande tour à tour couverte et découverte : c’est l’estran.',
+      ],
       quote: G_ESTRAN,
       explain: 'La marée monte et descend : l’estran change avec elle.',
       src: ESTRAN,
@@ -1495,6 +1791,10 @@ const vocabulaire: Notion = {
         ['polder'],
       ],
       choix: ['polder', 'lagon', 'estran'],
+      bulles: [
+        'Lis les trois étapes : un espace conquis sur l’eau, endigué, puis asséché.',
+        'Associe-les au mot : c’est un polder, un terrain protégé par des digues.',
+      ],
       quote: G_POLDER,
       explain: 'Les digues empêchent le retour de l’eau, et le drainage évacue ce qui reste.',
       src: POLDER,
@@ -1509,6 +1809,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['La ', ' est une végétation des côtes situées entre les deux tropiques.', ['mangrove']],
       choix: ['mangrove', 'toundra', 'rade'],
+      bulles: [
+        'Repère les mots « côtes tropicales » : on est dans une région chaude.',
+        'Associe-les à une végétation : la mangrove, un milieu naturel de plantes.',
+      ],
       quote: G_MANGROVE,
       explain: 'Les arbres de la mangrove, les palétuviers, forment un milieu où vivent de nombreuses espèces.',
       src: MANGROVE,
@@ -1523,6 +1827,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['Les littoraux concentrent une part accrue de la ', ' mondiale.', ['population']],
       choix: ['population', 'neige', 'monnaie'],
+      bulles: [
+        'Lis la phrase du programme : les littoraux concentrent une part accrue de la population mondiale.',
+        'Repère le mot « accrue » : il veut dire que la part augmente.',
+      ],
       quote: P_CONCENTRENT,
       explain: 'Les littoraux attirent et sont aménagés pour des usages variés.',
     },
@@ -1550,6 +1858,10 @@ const vocabulaire: Notion = {
         },
         { text: 'estran', why: 'L’estran est la bande du rivage que la marée découvre.' },
       ],
+      bulles: [
+        'Pense à la fin d’un fleuve : elle est large et touchée par la marée.',
+        'Écarte les mots voisins : le delta est une autre embouchure, l’estran une bande du rivage.',
+      ],
       quote: C_ESTUAIRE,
       explain: 'L’estuaire est à la rencontre du fleuve et de la mer.',
       src: 'cnrtl-estuaire',
@@ -1568,6 +1880,10 @@ const vocabulaire: Notion = {
           why: 'La maritimisation concerne la place croissante de la mer dans les échanges ; on attend le mot formé sur « littoral ».',
         },
       ],
+      bulles: [
+        'Cherche un mot formé sur « littoral » : il décrit une concentration.',
+        'Écarte l’urbanisation et la métropolisation : elles ne concernent pas précisément les côtes.',
+      ],
       quote: G_LITTORALISATION,
       explain: 'Le mot est formé sur « littoral ».',
       src: LITTORALISATION,
@@ -1579,6 +1895,10 @@ const vocabulaire: Notion = {
         { text: 'lagon', why: 'Le lagon est une étendue d’eau au centre d’un atoll.' },
         { text: 'rade', why: 'La rade est un bassin d’eau où les navires s’abritent.' },
       ],
+      bulles: [
+        'Rappelle-toi les trois étapes : conquis sur l’eau, endigué, puis asséché.',
+        'Écarte les autres mots : le lagon est une étendue d’eau, la rade un bassin pour les navires.',
+      ],
       quote: G_POLDER,
       explain: 'La poldérisation permet de gagner des terres sur l’eau.',
       src: POLDER,
@@ -1589,6 +1909,10 @@ const vocabulaire: Notion = {
       traps: [
         { text: 'littérature', why: 'La littérature désigne les œuvres écrites.' },
         { text: 'estran', why: 'L’estran n’est que la partie découverte par la marée.' },
+      ],
+      bulles: [
+        'Pense à la famille de « littoralisation » : le mot commence par « litt ».',
+        'Retiens sa définition : l’espace au contact de la mer, soumis aux forces marines.',
       ],
       quote: C_LITTORAL,
       explain: 'Le littoral s’étend au contact de la mer.',
@@ -1611,6 +1935,10 @@ const vocabulaire: Notion = {
             { label: 'un polder', why: 'Un polder est un terrain asséché derrière des digues.' },
             { label: 'une île', why: 'Une île est entourée d’eau : le texte décrit un fleuve qui rejoint la mer.' },
           ],
+          bulles: [
+            'Relève les indices : le fleuve s’élargit et l’eau salée remonte à marée haute.',
+            'Associe-les à la définition : un fleuve large où la marée se fait sentir est un estuaire.',
+          ],
           quote: C_ESTUAIRE,
           explain: 'Un fleuve large où la marée se fait sentir est un estuaire.',
           src: 'cnrtl-estuaire',
@@ -1621,6 +1949,10 @@ const vocabulaire: Notion = {
           wrong: [
             { label: 'aucun échange ne s’y produit', why: 'Le texte décrit des passages dans les deux sens.' },
             { label: 'il ne touche ni la mer ni la terre', why: 'Le fleuve rejoint la mer et longe des villes.' },
+          ],
+          bulles: [
+            'Lis la dernière phrase du texte : marchandises et personnes passent dans les deux sens.',
+            'Déduis : deux espaces en contact avec des échanges, c’est une interface.',
           ],
           quote: G_INTERFACE,
           explain: 'Contact entre deux espaces et échanges : voilà une interface.',
@@ -1642,6 +1974,10 @@ const vocabulaire: Notion = {
           wrong: [
             { label: 'l’arrière-pays', why: 'L’arrière-pays est loin à l’intérieur des terres.' },
             { label: 'la rade', why: 'La rade est un grand bassin d’eau pour les navires.' },
+          ],
+          bulles: [
+            'Compare le matin et l’après-midi : le même endroit est découvert puis recouvert.',
+            'Associe cette alternance au mot : c’est l’estran, couvert et découvert par la marée.',
           ],
           quote: G_ESTRAN,
           explain: 'Tour à tour sec et couvert par la mer : c’est l’estran.',
@@ -1667,6 +2003,10 @@ const vocabulaire: Notion = {
               why: 'Les familles vont vers la mer, pas vers les montagnes.',
             },
           ],
+          bulles: [
+            'Relève les changements : des familles, des ports, des usines et des hôtels près de la mer.',
+            'Associe-les à un mot : la littoralisation, c’est la concentration des habitants et des activités près des côtes.',
+          ],
           quote: G_LITTORALISATION,
           explain: 'Habitants et activités se concentrent près des côtes.',
           src: LITTORALISATION,
@@ -1680,6 +2020,10 @@ const vocabulaire: Notion = {
               label: 'personne ne veut s’installer au bord de la mer',
               why: 'Le texte montre que beaucoup s’y installent.',
             },
+          ],
+          bulles: [
+            'Lis la dernière phrase : les terrains disponibles sont rares et recherchés.',
+            'Déduis la raison : le littoral est un espace d’étendue limitée, donc un bien rare et convoité.',
           ],
           quote: G_RARE,
           explain: 'Un espace limité et désiré devient un bien rare.',
