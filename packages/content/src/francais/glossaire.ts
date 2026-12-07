@@ -2519,4 +2519,18 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
       'Mot comme « la plupart » qui désigne un ensemble de personnes ou de choses. Le verbe suit le pluriel du complément.',
     example: 'La plupart des joueurs gagnent.',
   },
+  {
+    id: 'visee',
+    word: 'visée',
+    forms: ['visées'],
+    definition: 'Le but d’un texte : raconter, informer, convaincre, faire rire.',
+    example: 'Une affiche qui dit « Venez ! » veut convaincre.',
+  },
+  {
+    id: 'procede-ecriture',
+    word: 'procédé',
+    forms: ['procédés'],
+    definition: 'Un moyen que choisit l’auteur pour produire un effet.',
+    example: 'Répéter « jamais » est un procédé.',
+  },
 ];

@@ -46,6 +46,7 @@ import { F3_FONCTIONS } from './fonctions-3e.ts';
 import { F3_PAROLES } from './paroles-3e.ts';
 import { F3_CONJUGAISON } from './conjugaison-3e.ts';
 import { F3_ACCORDS } from './accords-3e.ts';
+import { F3_LECTURE } from './lecture-3e.ts';
 import { F4_SUBORDINATION } from './subordination-4e.ts';
 import { F4_FONCTIONS } from './fonctions-4e.ts';
 import { F4_PAROLES } from './paroles-4e.ts';
@@ -514,5 +515,13 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'grammaire',
     title: 'Les accords',
     skills: F3_ACCORDS,
+  },
+  {
+    id: 'f3-lecture',
+    subject: 'francais',
+    grade: '3e',
+    domain: 'lecture',
+    title: 'Lire et comprendre (type brevet)',
+    skills: F3_LECTURE,
   },
 ];
