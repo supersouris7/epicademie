@@ -15,25 +15,25 @@ import { associer, cinqNiveaux, parNiveau } from './niveaux.ts';
  */
 
 /** Unité et exposant de sa valeur en puissance de 10 (mètre = 0, kilomètre = 3, millimètre = −3). */
-interface Unite {
+export interface Unite {
   readonly u: string;
   readonly e: number;
 }
 
-const LONGUEUR: readonly Unite[] = [
+export const LONGUEUR: readonly Unite[] = [
   { u: 'mm', e: -3 },
   { u: 'cm', e: -2 },
   { u: 'dm', e: -1 },
   { u: 'm', e: 0 },
   { u: 'km', e: 3 },
 ];
-const MASSE: readonly Unite[] = [
+export const MASSE: readonly Unite[] = [
   { u: 'mg', e: -3 },
   { u: 'g', e: 0 },
   { u: 'kg', e: 3 },
   { u: 't', e: 6 },
 ];
-const CONTENANCE: readonly Unite[] = [
+export const CONTENANCE: readonly Unite[] = [
   { u: 'mL', e: -3 },
   { u: 'cL', e: -2 },
   { u: 'dL', e: -1 },
@@ -58,7 +58,7 @@ interface Paire {
   readonly k: number;
 }
 /** Paires d'unités du même tableau, dans le sens `grand → petit` (`bas`) ou `petit → grand` (`haut`). */
-function paires(unites: readonly Unite[], sens: 'bas' | 'haut', ecartMax: number): Paire[] {
+export function paires(unites: readonly Unite[], sens: 'bas' | 'haut', ecartMax: number): Paire[] {
   return unites.flatMap((de) =>
     unites.flatMap((vers) => {
       const k = sens === 'bas' ? de.e - vers.e : vers.e - de.e;
@@ -458,7 +458,9 @@ interface Objet {
   readonly noms: readonly string[];
 }
 
-const nomsUnite = (symbole: string, ...noms: string[]) => [...new Set([symbole, symbole.toLowerCase(), ...noms])];
+export const nomsUnite = (symbole: string, ...noms: string[]) => [
+  ...new Set([symbole, symbole.toLowerCase(), ...noms]),
+];
 
 const OBJETS: readonly Objet[] = [
   {
@@ -646,7 +648,7 @@ const UNITES_N1: Record<Cle, readonly string[]> = {
   masse: ['g', 'kg', 't'],
   contenance: ['mL', 'L', 'hL'],
 };
-const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+export const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const exposant = (cle: Cle, u: string) => UNITES[cle].find((x) => x.u === u)?.e ?? 0;
 
 const pourquoiFaux = (o: Objet, w: string) =>

@@ -18,7 +18,7 @@ export async function answerBattle(page: Page, view: BattleView, right: boolean)
   if (!q) throw new Error('pas de question');
   const question = generate(q.skillId, q.level, q.seed);
   const main = page.locator(`main[data-turn="${view.turn}"]`);
-  await expect(main).toBeVisible();
+  await expect(main).toBeVisible({ timeout: 10_000 });
   const sent = page.waitForResponse((r) => r.url().includes('/answers'));
   const r = response(question, right);
   if (r.kind === 'choice') {

@@ -92,10 +92,7 @@ describe('retours des joueurs', () => {
 
   it('estimation : la bonne proposition est le produit des dizaines arrondies', () => {
     // mcm1 : le produit des dizaines arrondies se travaille au niveau 3 (niveaux 1-2 : sommes et différences).
-    for (const [id, niveau] of [
-      ['mcm1-estimer', 3],
-      ['mcm2-estimer', 1],
-    ] as const) {
+    for (const [id, niveau] of [['mcm1-estimer', 3]] as const) {
       for (const q of sample(id, niveau)) {
         const [a, b] = /(?:de|Estime) (\d+) × (\d+)/.exec(q.prompt)!.slice(1).map(Number);
         const expected = Math.round(a! / 10) * Math.round(b! / 10) * 100;

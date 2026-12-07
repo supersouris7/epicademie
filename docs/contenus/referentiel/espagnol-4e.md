@@ -10,14 +10,14 @@
 
 ## Chapitres et notions
 
-| Lot        | Chapitre                          | Notions                                                                                                                                         | État actuel                |
-| ---------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `es-4e-01` | Présent irrégulier                | diphtongue (poder, volver, empezar) ; alternance (decir, repetir) ; irréguliers (tener, ir, hacer, venir, saber, salir, poner) ; verbes en -zco | partielle (e4-irreguliers) |
-| `es-4e-02` | Gérondif, futur proche, impératif | estar + gérondif ; ir a + infinitif ; impératif (tú, vosotros) ; enclise                                                                        | absente                    |
-| `es-4e-03` | L'imparfait                       | terminaisons -aba et -ía ; ir, ser, ver ; emploi                                                                                                | absente                    |
-| `es-4e-04` | Le passé simple                   | réguliers ; irréguliers courants (tener, ir, ser, estar, hacer) ; emploi                                                                        | partielle (e4-passe)       |
-| `es-4e-05` | Comparer et obliger               | comparatifs ; mayor / menor ; hay que ; tener que ; usted / ustedes ; apocope                                                                   | absente                    |
-| `es-4e-06` | Écouter et comprendre             | message court ; dialogue ; repères culturels de 4e                                                                                              | absente                    |
+| Lot        | Chapitre                          | Notions                                                                                                                                         | État actuel            |
+| ---------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `es-4e-01` | Présent irrégulier                | diphtongue (poder, volver, empezar) ; alternance (decir, repetir) ; irréguliers (tener, ir, hacer, venir, saber, salir, poner) ; verbes en -zco | couverte, en relecture |
+| `es-4e-02` | Gérondif, futur proche, impératif | estar + gérondif ; ir a + infinitif ; impératif (tú, vosotros) ; enclise                                                                        | absente                |
+| `es-4e-03` | L'imparfait                       | terminaisons -aba et -ía ; ir, ser, ver ; emploi                                                                                                | couverte, en relecture |
+| `es-4e-04` | Le passé simple                   | réguliers ; irréguliers courants (tener, ir, ser, estar, hacer) ; emploi                                                                        | couverte, en relecture |
+| `es-4e-05` | Comparer et obliger               | comparatifs ; mayor / menor ; hay que ; tener que ; usted / ustedes ; apocope                                                                   | absente                |
+| `es-4e-06` | Écouter et comprendre             | message court ; dialogue ; repères culturels de 4e                                                                                              | absente                |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).

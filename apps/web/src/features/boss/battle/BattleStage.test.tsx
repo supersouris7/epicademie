@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { getChapter } from '@epicademie/content';
 import { BATTLE_MOBS, type BattleView } from '@epicademie/shared';
 import { bossOf } from '../../../design/bosses.ts';
-import { BattleHud } from './BattleStage.tsx';
+import { ActionScene, BattleHud } from './BattleStage.tsx';
 import { initialBattleScreen, type BattleScreen } from './state.ts';
 
 const boss = bossOf(getChapter('m5-relatifs')!);
@@ -32,5 +32,27 @@ describe('feu du Mode Histoire', () => {
   it('pas de feu pendant les mobs : seule la vie du boss brûle', () => {
     render(hud({ battle: view(3, 0) }));
     expect(level()).toBeNull();
+  });
+});
+
+describe('invocation du mob suivant', () => {
+  it('la scène montre l’effet d’invocation et le mob qui se matérialise (sans mob en place)', () => {
+    render(
+      <ActionScene
+        screen={{ ...initialBattleScreen, battle: view(0, 1), scene: true, summoning: true }}
+        hero="alex"
+        boss={boss}
+      />,
+    );
+    const mob = screen.getByTestId('summoned-mob');
+    expect(mob.querySelector('[data-summon-fx]')).not.toBeNull();
+    expect(mob.querySelector('[data-sprite], img')).not.toBeNull();
+  });
+
+  it('hors invocation : pas d’effet', () => {
+    render(
+      <ActionScene screen={{ ...initialBattleScreen, battle: view(0, 1), scene: true }} hero="alex" boss={boss} />,
+    );
+    expect(screen.queryByTestId('summoned-mob')).toBeNull();
   });
 });

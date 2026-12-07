@@ -242,4 +242,47 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Ville principale d’un pays, où siège son gouvernement.',
     example: 'Madrid est la capitale de l’Espagne.',
   },
+  {
+    id: 'diphtongue',
+    word: 'diphtongue',
+    forms: ['diphtongue', 'diphtongues'],
+    definition: 'Deux voyelles prononcées ensemble, dans une seule syllabe.',
+    example: 'Dans « puedo », le « ue » est une diphtongue : elle remplace le « o » de « poder ».',
+  },
+  {
+    id: 'alternance',
+    word: 'alternance',
+    forms: ['alternance', 'alternances'],
+    definition: 'Changement de voyelle dans le radical d’un verbe, selon la personne.',
+    example: 'Dans « repetir », le « e » alterne avec « i » : repito, mais repetimos.',
+  },
+  {
+    id: 'verbe-irregulier',
+    word: 'verbe irrégulier',
+    forms: ['verbe irrégulier', 'verbes irréguliers'],
+    definition: 'Verbe qui ne suit pas le modèle des verbes réguliers : on apprend ses formes.',
+    example: '« tener » est irrégulier : yo tengo, et non « teno ».',
+  },
+  {
+    id: 'modification-orthographique',
+    word: 'modification orthographique',
+    forms: ['modification orthographique', 'modifications orthographiques'],
+    definition: 'Changement d’une lettre dans l’écriture du verbe, selon la personne.',
+    example: 'Dans « coger », le « g » devient « j » devant le « o » de yo : cojo.',
+  },
+  {
+    id: 'imparfait',
+    word: 'imparfait',
+    forms: ['imparfait', 'imparfaits'],
+    definition: 'Temps du passé qui sert à décrire et à dire ce qu’on faisait souvent.',
+    example: '« Iba al colegio » se traduit par « j’allais à l’école ».',
+  },
+  {
+    id: 'passe-simple',
+    word: 'passé simple',
+    forms: ['passé simple'],
+    definition:
+      'Temps du passé pour une action située à un moment précis. En français parlé, on le traduit souvent par le passé composé.',
+    example: '« Ayer canté » se traduit par « hier, j’ai chanté ».',
+  },
 ];

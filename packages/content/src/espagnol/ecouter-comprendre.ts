@@ -187,7 +187,8 @@ function nombresQuestion(rng: Rng, level: Level): QuestionDraft {
   }
   if (level === 3) {
     if (rng.int(0, 2) === 0) {
-      const digits = Array.from({ length: 5 }, () => rng.int(0, 9));
+      // Premier chiffre non nul : le pavé numérique n'écrit pas de zéro en tête.
+      const digits = Array.from({ length: 5 }, (_, i) => rng.int(i === 0 ? 1 : 0, 9));
       const swapped = [...digits];
       [swapped[0], swapped[1]] = [at(digits, 1), at(digits, 0)];
       const last = [...digits.slice(0, 4), (at(digits, 4) + 1) % 10];

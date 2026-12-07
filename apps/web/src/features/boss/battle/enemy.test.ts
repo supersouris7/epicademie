@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleView } from '@epicademie/shared';
 import { bossOfSubject } from '../../../design/bosses.ts';
-import { bossEnemy, currentEnemy, enemyHead } from './enemy.ts';
+import { bossEnemy, currentEnemy, enemyHead, stagedEnemy, summonedEnemy } from './enemy.ts';
+import { initialBattleScreen } from './state.ts';
 
 const boss = bossOfSubject('maths');
 const view = (over: Partial<BattleView>): BattleView => ({
@@ -68,5 +69,24 @@ describe('adversaires du combat', () => {
     expect(enemyHead(boss, mob, currentEnemy(boss, mob), faces)).toMatch(/^bosses-minions-pi-bot/);
     const atBoss = view({ mobsDefeated: 4 });
     expect(enemyHead(boss, atBoss, currentEnemy(boss, atBoss), faces)).toBe('bosses-sorcier-pi-head-menace');
+  });
+
+  it('invocation du 1er mob : le boss reste visible pendant que le mob se matérialise, puis il s’efface', () => {
+    const at = (introStage: 'boss' | 'summon' | 'exit' | 'mob') => ({
+      ...initialBattleScreen,
+      battle: view({}),
+      introStage,
+    });
+    expect(summonedEnemy(boss, at('boss'))).toBeNull();
+    expect(summonedEnemy(boss, at('summon'))?.boss).toBe(false);
+    expect(stagedEnemy(boss, at('summon'))?.boss).toBe(true);
+    expect(summonedEnemy(boss, at('exit'))?.boss).toBe(false);
+    expect(stagedEnemy(boss, at('exit'))).toBeNull();
+    expect(summonedEnemy(boss, at('mob'))).toBeNull();
+  });
+
+  it('invocation du mob suivant : le mob à venir est celui de la bataille mise à jour', () => {
+    const s = { ...initialBattleScreen, battle: view({ mobsDefeated: 2 }), summoning: true };
+    expect(summonedEnemy(boss, s)?.key).toBe('mob-2');
   });
 });

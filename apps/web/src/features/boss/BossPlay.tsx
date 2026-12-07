@@ -10,13 +10,12 @@ import { useToast } from '../../shared/ui/Toast.tsx';
 import { bossOf } from '../../design/bosses.ts';
 import { BattleBackdrop } from '../../shared/battle/BattleBackdrop.tsx';
 import { GameBackdrop } from '../../shared/ui/game/GameBackdrop.tsx';
-import { Announce } from '../../shared/battle/ImpactFx.tsx';
 import { BattleIntro } from './battle/BattleIntro.tsx';
 import { BossHud } from './battle/BossHud.tsx';
 import { BattleQuestion } from './battle/BattleQuestion.tsx';
 import { BattleResults } from './battle/BattleResults.tsx';
 import { ActionScene, BattleFailure, BattleWaiting } from './battle/BattleStage.tsx';
-import { stagedEnemy } from './battle/enemy.ts';
+import { stagedEnemy, summonedEnemy } from './battle/enemy.ts';
 import { useBattleHint } from './battle/useBattleHint.ts';
 import { useFaceOff } from './battle/useFaceOff.ts';
 import { useBattle } from './battle/useBattle.ts';
@@ -109,6 +108,7 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
             arrival={s.arrival}
             exchange={exchange}
             arrivalLines={s.arrivalLines}
+            summoned={summonedEnemy(boss, s)}
             onContinue={act.continueIntro}
           />
         ) : s.scene ? (
@@ -144,7 +144,6 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
         )}
         {toast}
       </div>
-      <Announce show={s.guard}>En garde !</Announce>
     </div>
   );
 }

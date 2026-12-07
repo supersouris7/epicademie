@@ -4,6 +4,9 @@ import { CONJUGAISONS, RAE_FETCHED_ON } from './conjugaisons.generated.ts';
 import { ECOUTER_COMPRENDRE_CHAPTER } from './ecouter-comprendre.ts';
 import { GROUPE_NOMINAL_CHAPTER } from './groupe-nominal.ts';
 import { GOUTS_QUANTITES_CHAPTER } from './gouts-quantites.ts';
+import { IMPARFAIT_CHAPTER } from './imparfait.ts';
+import { PASSE_SIMPLE_CHAPTER } from './passe-simple.ts';
+import { PRESENT_IRREGULIERS_CHAPTER } from './present-irreguliers.ts';
 import { PRESENT_CHAPTER } from './present-reguliers.ts';
 import { SER_ESTAR_HAY_CHAPTER } from './ser-estar-hay.ts';
 import { SPANISH_PRESENTATION_CHAPTER } from './se-presenter.ts';
@@ -18,7 +21,7 @@ import { SPANISH_PRESENTATION_CHAPTER } from './se-presenter.ts';
  */
 
 type Verb = keyof typeof CONJUGAISONS;
-type Tense = 'present' | 'passeSimple' | 'futur' | 'passeCompose';
+type Tense = 'present' | 'futur' | 'passeCompose';
 const PERSONS = ['yo', 'tu', 'el', 'nosotros', 'vosotros', 'ellos'] as const;
 type Person = (typeof PERSONS)[number];
 const PRONOUN: Record<Person, string> = {
@@ -31,7 +34,6 @@ const PRONOUN: Record<Person, string> = {
 };
 const TENSE_NAME: Record<Tense, string> = {
   present: 'présent',
-  passeSimple: 'passé simple (pretérito indefinido)',
   futur: 'futur',
   passeCompose: 'passé composé (pretérito perfecto compuesto)',
 };
@@ -52,7 +54,6 @@ const REGULAR: readonly Verb[] = [
   'escribir',
   'abrir',
 ];
-const IRREGULAR: readonly Verb[] = ['tener', 'ir', 'hacer', 'poder', 'querer', 'decir', 'venir'];
 
 const form = (v: Verb, t: Tense, p: Person): string => CONJUGAISONS[v][t][p];
 
@@ -103,30 +104,6 @@ function conjugation({ id, title, memo, notion, verbs, tense }: ConjugationSpec)
   };
 }
 
-const presentIrregular = conjugation({
-  id: 'e4-present-irreguliers',
-  title: 'Le présent des verbes irréguliers',
-  memo: [
-    'Certains verbes très courants sont irréguliers : tener → tengo, tienes… ; ir → voy, vas, va…',
-    'Ils s’apprennent par cœur.',
-  ],
-  notion: 'présent des verbes irréguliers',
-  verbs: IRREGULAR,
-  tense: 'present',
-});
-
-const pastSimple = conjugation({
-  id: 'e4-preterito-indefinido',
-  title: 'Le passé simple (pretérito indefinido)',
-  memo: [
-    'Pour une action passée et terminée : hablé, hablaste, habló… ; comí, comiste, comió…',
-    'Attention : ser et ir ont les mêmes formes (fui, fuiste, fue…).',
-  ],
-  notion: 'pretérito indefinido',
-  verbs: [...REGULAR, 'ser', 'ir'],
-  tense: 'passeSimple',
-});
-
 const future = conjugation({
   id: 'e3-futur',
   title: 'Le futur',
@@ -164,8 +141,9 @@ export const ESPAGNOL_CHAPTERS: readonly Chapter[] = [
   GROUPE_NOMINAL_CHAPTER,
   GOUTS_QUANTITES_CHAPTER,
   ECOUTER_COMPRENDRE_CHAPTER,
-  chapter('e4-irreguliers', '4e', 'Les verbes irréguliers', [presentIrregular]),
-  chapter('e4-passe', '4e', 'Raconter au passé', [pastSimple]),
+  PRESENT_IRREGULIERS_CHAPTER,
+  IMPARFAIT_CHAPTER,
+  PASSE_SIMPLE_CHAPTER,
   chapter('e3-futur', '3e', 'Le futur', [future]),
   chapter('e3-passe-compose', '3e', 'Le passé composé', [pastCompound]),
 ];

@@ -34,7 +34,7 @@ import type { Missed } from './constants.ts';
  */
 
 /** Début du combat : le boss provoque (« boss »), disparaît (« exit »), le 1er mob entre (« mob »). */
-export type IntroStage = 'boss' | 'exit' | 'mob';
+export type IntroStage = 'boss' | 'summon' | 'exit' | 'mob';
 /** Passage en rage du boss (dernière vie) : trois temps en plein écran. */
 export type RageStage = 'debut' | 'montee' | 'rage';
 export type RageLines = Readonly<Record<RageStage, string>>;
@@ -77,8 +77,8 @@ export interface BattleScreen {
   readonly rageLines: RageLines;
   /** Défaite : « On recommence ? » avant le bilan. */
   readonly retry: boolean;
-  /** « En garde ! » : annonce à l'écran juste après le dialogue d'ouverture, quand le HUD est en place. */
-  readonly guard: boolean;
+  /** Invocation du mob suivant dans la scène (le mob vaincu tombe, l'effet, le nouveau mob se matérialise). */
+  readonly summoning: boolean;
   /** Coup final en cours (K.O. et ralenti) : porté par le héros (boss vaincu) ou subi (défaite). */
   readonly finalBlow: FinalBlow;
   readonly heroState: AnimationState;
@@ -116,7 +116,7 @@ export const initialBattleScreen: BattleScreen = {
   rage: null,
   rageLines: { debut: '', montee: '', rage: '' },
   retry: false,
-  guard: false,
+  summoning: false,
   finalBlow: null,
   // Entrée en scène : le héros arrive en courant.
   heroState: 'run',
@@ -148,7 +148,8 @@ export type BattleEvent =
   | { readonly type: 'bossLeft' }
   | { readonly type: 'mobEntered' }
   | { readonly type: 'introEnded' }
-  | { readonly type: 'guardEnded' }
+  | { readonly type: 'summonStarted' }
+  | { readonly type: 'summonEnded' }
   | { readonly type: 'sent' }
   | { readonly type: 'unsent' }
   | { readonly type: 'picked'; readonly point: { readonly x: number; readonly y: number } | null }
@@ -166,6 +167,13 @@ export type BattleEvent =
   | { readonly type: 'heroIdle' }
   | { readonly type: 'finished'; readonly summary: BattleSummary }
   | { readonly type: 'retrySkipped' };
+
+/** Un mob vient de tomber et le suivant arrive (pas encore le boss). */
+export const mobSucceeds = (prev: BattleView | null, next: BattleView): boolean =>
+  next.status === 'fighting' &&
+  prev !== null &&
+  next.mobsDefeated > prev.mobsDefeated &&
+  next.mobsDefeated < BATTLE_MOBS;
 
 /** Le combat passe au boss : le dernier mob vient de tomber. */
 export const bossArrives = (prev: BattleView | null, next: BattleView): boolean =>
@@ -214,6 +222,7 @@ export function createBattleReducer(voices: BattleVoices) {
   const advance = (s: BattleScreen, next: BattleView): BattleScreen => {
     const prev = s.battle;
     const arrives = bossArrives(prev, next);
+    const summons = mobSucceeds(prev, next);
     let out: BattleScreen = {
       ...s,
       missed: null,
@@ -222,7 +231,8 @@ export function createBattleReducer(voices: BattleVoices) {
       strike: next.status === 'won' ? s.strike : null,
       finalBlow: next.status === 'fighting' ? null : s.finalBlow,
       mobFace: 'menace',
-      scene: next.status !== 'fighting',
+      scene: next.status !== 'fighting' || summons,
+      summoning: summons,
       battle: next,
     };
     if (bossEnrages(prev, next)) {
@@ -264,7 +274,7 @@ export function createBattleReducer(voices: BattleVoices) {
       enemyState: 'idle',
       bossFace: onBoss(prev) && onBoss(next) ? bossMood(next.bossLives) : out.bossFace,
       heroFace: next.hearts === 1 ? 'determine' : 'confiant',
-      busy: false,
+      busy: summons,
     };
   };
 
@@ -279,14 +289,16 @@ export function createBattleReducer(voices: BattleVoices) {
         return { ...s, heroState: 'idle' };
       case 'bossLeft':
         // Une seule sortie (le bouton et le minuteur peuvent arriver tous les deux).
-        return s.introStage === 'boss' ? { ...s, introStage: 'exit', enemyState: 'idle' } : s;
+        return s.introStage === 'summon' ? { ...s, introStage: 'exit', enemyState: 'idle' } : s;
+      case 'summonStarted':
+        // Le boss lève la main (pose d'attaque) pendant que le mob surgit à côté de lui.
+        return s.introStage === 'boss' ? { ...s, introStage: 'summon', enemyState: 'attack' } : s;
+      case 'summonEnded':
+        return { ...s, summoning: false, scene: false, busy: false };
       case 'mobEntered':
         return { ...s, introStage: 'mob', enemyState: 'idle' };
       case 'introEnded':
-        // « En garde ! » une seule fois, à la fin du dialogue (le bouclier appelle aussi cet événement).
-        return s.intro ? { ...s, intro: false, guard: true } : s;
-      case 'guardEnded':
-        return { ...s, guard: false };
+        return s.intro ? { ...s, intro: false } : s;
       case 'sent':
         return { ...s, busy: true };
       case 'unsent':
