@@ -3,6 +3,7 @@ import type { Rng } from '../rng.ts';
 import { association, saisie } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
 import { referencesMouvement } from './donnees-mouvement.ts';
+import { PROGRAMME } from './donnees-matiere.ts';
 
 // ——— Mouvement uniforme, accéléré ou ralenti ; direction, sens et valeur de la vitesse (5e) ———
 
@@ -13,6 +14,13 @@ const WHY: Record<Allure, string> = {
     'Mouvement uniforme : la valeur de la vitesse est constante, les distances parcourues en des durées égales sont égales.',
   accéléré: 'Mouvement accéléré : la vitesse augmente, les distances parcourues en des durées égales grandissent.',
   ralenti: 'Mouvement ralenti : la vitesse diminue, les distances parcourues en des durées égales raccourcissent.',
+};
+
+/** Ce qu'on voit sur les distances, et le mot qui va avec (corrections). */
+const OBSERVE: Record<Allure, string> = {
+  uniforme: 'Les distances restent égales : la vitesse est constante.',
+  accéléré: 'Les distances grandissent : la vitesse augmente.',
+  ralenti: 'Les distances diminuent : la vitesse diminue aussi.',
 };
 
 /** Distances parcourues pendant des durées égales successives (données de l'exercice). */
@@ -46,7 +54,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
   const { answer, traps } = choice(rng, allure, autres(allure));
   return {
     prompt:
-      'Le schéma montre un mobile toutes les secondes, des positions 1 à 5, le long d’une droite. Son mouvement est…',
+      'Le schéma montre un mobile toutes les secondes, des positions 1 à 5, le long d’une droite. Comment est son mouvement ?',
     figure: {
       kind: 'grid',
       xMin: Math.min(...x) - 1,
@@ -60,9 +68,9 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Compare les écarts entre deux positions voisines, dans l’ordre des numéros.',
     steps: [
-      'Les positions sont prises à des durées égales : on compare les écarts.',
-      WHY[allure],
-      `Le mouvement est **${allure}**.`,
+      'Regarde les écarts entre deux positions voisines, dans l’ordre des numéros.',
+      `Compare ces écarts. ${OBSERVE[allure]}`,
+      `Conclus : le mouvement est **${allure}**.`,
     ],
     targetSeconds: 25,
   };
@@ -81,9 +89,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer: association(rng, series),
       hint: 'Les distances restent-elles égales, grandissent-elles ou diminuent-elles ?',
       steps: [
-        'Chaque distance correspond à la même durée : 1 s.',
-        ALLURES.map((a) => WHY[a]).join(' '),
-        'Chaque série a **son** mouvement.',
+        'Regarde chaque série : chaque distance est parcourue en 1 s.',
+        'Compare les distances : sont-elles égales, de plus en plus grandes ou petites ?',
+        `Associe : **${series.map(([s, a]) => `${s} → ${a}`).join(' ; ')}**.`,
       ],
       targetSeconds: 55,
     };
@@ -98,11 +106,15 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     },
   ]);
   return {
-    prompt: `Pendant 4 secondes de suite, un chariot parcourt : ${liste(d)} (une distance par seconde). Son mouvement est…`,
+    prompt: `Pendant 4 secondes de suite, un chariot parcourt : ${liste(d)} (une distance par seconde). Comment est son mouvement ?`,
     answer,
     traps,
     hint: 'Compare les distances parcourues pendant des durées égales.',
-    steps: [`On compare : ${liste(d)}.`, WHY[allure], `Le mouvement est **${allure}**.`],
+    steps: [
+      `Compare les distances parcourues chaque seconde : ${liste(d)}.`,
+      `Repère leur évolution. ${OBSERVE[allure]}`,
+      `Conclus : le mouvement est **${allure}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -145,7 +157,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Les durées sont égales : seule la comparaison des distances suffit.',
-    steps: ['À durées égales, on compare les distances.', WHY[allure], `Le mouvement est **${allure}**.`],
+    steps: [
+      'Vérifie d’abord que les durées sont égales.',
+      `Compare les distances : ${liste(d)}. ${OBSERVE[allure]}`,
+      `Écris l’adjectif : le mouvement est **${allure}**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -209,8 +225,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       },
       hint: 'La direction dépend de la forme du trajet ; « uniforme » dépend seulement de la valeur.',
       steps: [
-        s.why,
-        `Le mouvement **${uniforme ? 'est' : 'n’est pas'} uniforme** : seule la valeur de la vitesse en décide.`,
+        'Regarde le trajet : sa forme donne la direction de la vitesse.',
+        `Lis la situation. ${s.why}`,
+        `Complète : le mouvement **${uniforme ? 'est' : 'n’est pas'} uniforme**, car seule la valeur en décide.`,
       ],
       targetSeconds: 70,
     };
@@ -239,9 +256,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       traps,
       hint: 'La direction est la droite suivie ; le sens dit vers quel côté on va sur cette droite.',
       steps: [
-        'La direction est la droite suivie : ici la verticale, dans les deux parties.',
-        'Le sens passe du haut vers le bas, ou l’inverse.',
-        `Donc **${bon}**.`,
+        'Repère la droite suivie : ici la verticale, dans les deux parties.',
+        'Compare les côtés : on va vers le haut, puis vers le bas, ou l’inverse.',
+        `Conclus : **${bon}**.`,
       ],
       targetSeconds: 60,
     };
@@ -265,9 +282,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'La distance depuis le départ augmente toujours : calcule ce qui est parcouru dans chaque intervalle.',
     steps: [
-      `Distances par intervalle de ${dt} s (différences) : ${liste(pos.slice(1).map((p, i) => p - (pos[i] ?? 0)))}.`,
-      WHY[allure],
-      `Le mouvement est **${allure}**.`,
+      `Soustrais deux distances voisines pour chaque intervalle de ${dt} s : ${liste(pos.slice(1).map((p, i) => p - (pos[i] ?? 0)))}.`,
+      `Compare ces résultats. ${OBSERVE[allure]}`,
+      `Conclus : le mouvement est **${allure}**.`,
     ],
     targetSeconds: 75,
   };
@@ -311,9 +328,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       traps,
       hint: 'La forme du trajet ne compte pas ici : compare les distances de chaque phase.',
       steps: [
-        'Dans chaque phase, les durées sont égales : on compare les distances.',
-        WHY[allure],
-        `C’est **la phase ${bonne.nom}**.`,
+        'Compare les distances à l’intérieur de chaque phase.',
+        `Cherche la bonne évolution. ${OBSERVE[allure]}`,
+        `Conclus : c’est **la phase ${bonne.nom}**.`,
       ],
       targetSeconds: 80,
     };
@@ -337,9 +354,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Cherche deux informations : la forme de la trajectoire, puis l’évolution des distances.',
     steps: [
-      `Forme : ${LIEUX[cible.forme]}, la trajectoire est ${cible.forme}.`,
-      WHY[cible.allure],
-      `Le mouvement est **${bon}**.`,
+      `Lis le lieu de la phase ${cible.nom}, ${LIEUX[cible.forme]} : la trajectoire est ${cible.forme}.`,
+      `Compare ses distances. ${OBSERVE[cible.allure]}`,
+      `Conclus : le mouvement est **${bon}**.`,
     ],
     targetSeconds: 90,
   };
@@ -351,12 +368,21 @@ export const mouvementUniforme: Skill = {
   id: 'p5-mouvement-uniforme',
   title: 'Mouvement uniforme ou non',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Le mouvement et la vitesse te resserviront pour étudier l’Univers et les signaux.',
+      source: PROGRAMME,
+      citation:
+        'Les notions de mouvement et de vitesse sont régulièrement mobilisées au cours du cycle 4 dans les différentes parties du programme comme « Décrire l’organisation de la matière dans l’Univers » et « Des signaux pour observer et communiquer ».',
+    },
+  ],
   lesson: {
     memo: [
-      'Dans un **mouvement uniforme**, la valeur de la vitesse est constante : en des durées égales, on parcourt des distances égales.',
-      'Sinon, le mouvement peut être **accéléré** (la valeur augmente) ou **ralenti** (elle diminue).',
-      'La vitesse a une direction, un sens et une valeur : sur un manège régulier, la valeur est constante mais la direction change. La direction est la droite suivie ; le sens indique vers quel côté on avance sur cette droite.',
+      '**Mouvement uniforme** : la valeur de la vitesse est constante ; à durées égales, les distances sont égales.',
+      'Sinon, il peut être **accéléré** (la valeur augmente) ou **ralenti** (elle diminue).',
+      'La direction est la droite suivie ; le sens indique vers quel côté on avance sur elle.',
     ],
     ...referencesMouvement(
       'uniforme-programme',

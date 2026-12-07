@@ -3,6 +3,7 @@ import type { Rng } from '../rng.ts';
 import { maj, saisie } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
 import { referencesMouvement } from './donnees-mouvement.ts';
+import { PROGRAMME } from './donnees-matiere.ts';
 
 // ——— Référentiel et relativité du mouvement (5e) ———
 
@@ -46,6 +47,12 @@ const SCENES: readonly Scene[] = [
     fixe: 'à la cabine',
     mobile: 'à l’immeuble',
   },
+  {
+    contexte: 'Lina reste assise sur un cheval de bois d’un manège qui tourne.',
+    sujet: 'Lina',
+    fixe: 'au cheval de bois',
+    mobile: 'au sol de la place',
+  },
 ];
 
 const IMMOBILE = 'immobile';
@@ -53,14 +60,14 @@ const MOUVEMENT = 'en mouvement';
 const pourquoi = (s: Scene, fixe: boolean) =>
   fixe
     ? `Par rapport ${s.fixe}, ${s.sujet} ne change pas de position.`
-    : `Par rapport ${s.mobile}, ${s.sujet} change de position au cours du temps.`;
+    : `Par rapport ${s.mobile}, ${s.sujet} change de position.`;
 
 const niveau1 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 5) === 0) {
     const bon = 'par rapport à quoi on l’observe';
     const { answer, traps } = choice(rng, bon, [
-      { label: 'la couleur de l’objet', why: 'La couleur ne dit rien sur le changement de position.' },
-      { label: 'le prix de l’objet', why: 'Le prix n’a aucun rôle dans l’étude d’un mouvement.' },
+      { label: 'la masse de l’objet', why: 'La masse ne dit pas si la position de l’objet change.' },
+      { label: 'la forme de l’objet', why: 'La forme de l’objet ne dit pas si sa position change.' },
     ]);
     return {
       prompt: 'Pour dire si un objet est immobile ou en mouvement, que faut-il toujours préciser ?',
@@ -68,8 +75,9 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       traps,
       hint: 'Un mouvement est un changement de position… mesuré par rapport à quelque chose.',
       steps: [
-        'Un mouvement est un changement de position par rapport à une référence.',
-        `Il faut préciser **${bon}** : c’est le référentiel.`,
+        'Pense à un voyageur assis dans un train qui roule.',
+        'Compare : il bouge pour le quai, mais pas pour le wagon.',
+        `Retiens : il faut préciser **${bon}**, c’est le référentiel.`,
       ],
       targetSeconds: 25,
     };
@@ -82,11 +90,15 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     { label: 'on ne peut pas le savoir', why: `La référence est donnée, on peut donc répondre. ${pourquoi(s, fixe)}` },
   ]);
   return {
-    prompt: `${s.contexte} Par rapport ${fixe ? s.fixe : s.mobile}, ${s.sujet} est…`,
+    prompt: `${s.contexte} Choisis : par rapport ${fixe ? s.fixe : s.mobile}, ${s.sujet} est…`,
     answer,
     traps,
-    hint: 'La distance et la position par rapport à cette référence changent-elles ?',
-    steps: [pourquoi(s, fixe), `${maj(s.sujet)} est **${bon}** dans ce référentiel.`],
+    hint: 'La position par rapport à cette référence change-t-elle ?',
+    steps: [
+      `Repère la référence : on observe par rapport ${fixe ? s.fixe : s.mobile}.`,
+      `Compare les positions au cours du temps. ${pourquoi(s, fixe)}`,
+      `Conclus : ${s.sujet} est **${bon}** dans ce référentiel.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -108,7 +120,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Traite chaque référence séparément : la position change-t-elle par rapport à elle ?',
-    steps: [pourquoi(s, true), pourquoi(s, false), `**${bon}**.`],
+    steps: [
+      `Observe la première référence. ${pourquoi(s, true)}`,
+      `Observe la seconde référence. ${pourquoi(s, false)}`,
+      `Choisis : **immobile par rapport ${s.fixe}** ; **en mouvement par rapport ${s.mobile}**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -136,9 +152,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     },
     hint: 'Pour le dernier mot : il ressemble au mot « référence ».',
     steps: [
-      pourquoi(s, true),
-      pourquoi(s, false),
-      'La référence choisie est le **référentiel** : le mouvement est relatif à ce choix.',
+      `Observe d’abord une référence. ${pourquoi(s, true)}`,
+      `Passe à l’autre référence. ${pourquoi(s, false)}`,
+      `Complète : par rapport ${premier}, **${etats[inverse ? 1 : 0]}** ; par rapport ${second}, **${etats[inverse ? 0 : 1]}**.`,
+      'Nomme la référence choisie : c’est le **référentiel**.',
     ],
     targetSeconds: 55,
   };
@@ -191,19 +208,25 @@ const CAS: readonly { texte: string; bon: typeof IMMOBILE | typeof MOUVEMENT; wh
 const niveau4 = (rng: Rng): QuestionDraft => {
   const c = rng.pick(CAS);
   const autre = c.bon === IMMOBILE ? MOUVEMENT : IMMOBILE;
-  const accepted = c.bon === IMMOBILE ? [IMMOBILE] : [MOUVEMENT, 'mouvement'];
+  const accepted = c.bon === IMMOBILE ? [IMMOBILE, 'au repos'] : [MOUVEMENT, 'mouvement', 'mobile'];
   const { answer, traps } = saisie(accepted, [
     [autre, `Observe depuis la référence demandée dans la question. ${c.why}`],
     ...(c.bon === IMMOBILE
-      ? [['mouvement', `Observe depuis la référence demandée dans la question. ${c.why}`] as const]
-      : []),
+      ? ['mouvement', 'mobile'].map(
+          (m) => [m, `Observe depuis la référence demandée dans la question. ${c.why}`] as const,
+        )
+      : [['au repos', `Observe depuis la référence demandée dans la question. ${c.why}`] as const]),
   ]);
   return {
     prompt: c.texte,
     answer,
     traps,
     hint: 'Place-toi sur la référence citée : vois-tu l’objet changer de position ?',
-    steps: ['Seule la position par rapport à la référence demandée compte.', c.why, `Réponse : **${c.bon}**.`],
+    steps: [
+      'Repère la référence demandée et place-toi dessus par la pensée.',
+      `Regarde si la position change. ${c.why}`,
+      `Conclus : la réponse est **${c.bon}**.`,
+    ],
     targetSeconds: 45,
   };
 };
@@ -285,9 +308,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Pour chaque proposition, demande-toi si la position change par rapport à la référence de la question.',
     steps: [
-      'Le mouvement est relatif : on compare les positions par rapport à une seule référence.',
-      v.why,
-      `Réponse : **${v.bon}**.`,
+      'Repère la référence citée dans la question.',
+      `Relis le document. ${v.why}`,
+      `Conclus : la réponse est **${v.bon}**.`,
     ],
     targetSeconds: 70,
   };
@@ -299,11 +322,21 @@ export const referentielNotion: Skill = {
   id: 'p5-referentiel',
   title: 'Le référentiel',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Quand un train démarre le long d’un quai, préciser l’observateur aide à dire ce qui bouge.',
+      source: PROGRAMME,
+      citation:
+        'Comprendre la relativité des mouvements dans des cas simples (train qui démarre le long d’un quai) et appréhender la notion d’observateur immobile ou en mouvement.',
+    },
+  ],
   lesson: {
     memo: [
       'Un **référentiel** est ce par rapport à quoi on observe un mouvement : le sol, un wagon, un bateau…',
-      'La **relativité du mouvement** : assis dans un train qui roule, tu es immobile par rapport au wagon et en mouvement par rapport au quai.',
+      'Dans un train qui roule, tu es immobile pour le wagon, en mouvement pour le quai.',
+      'C’est la **relativité du mouvement** : précise toujours ta référence.',
     ],
     ...referencesMouvement(
       'referentiel-definition',
