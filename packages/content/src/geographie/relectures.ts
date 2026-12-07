@@ -125,4 +125,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'g6-continents-oceans', version: 2, lot: 'rp-ge-6e-05', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'g6-fleuves-montagnes', version: 2, lot: 'rp-ge-6e-05', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'g6-grandes-metropoles', version: 2, lot: 'rp-ge-6e-05', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'g5-croissance-demographique', version: 2, lot: 'rp-ge-5e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'g5-inegal-developpement', version: 2, lot: 'rp-ge-5e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'g5-idh', version: 2, lot: 'rp-ge-5e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'g5-repartition-richesses', version: 2, lot: 'rp-ge-5e-01', date: '2026-12-07', verdict: 'ok' },
 ];

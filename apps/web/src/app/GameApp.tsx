@@ -84,6 +84,7 @@ const TvScreen = lazyScreen(async () => (await import('../features/tv/TvScreen.t
 const Progress = lazyScreen(async () => (await import('../features/progress/Progress.tsx')).Progress);
 const SubjectProgress = lazyScreen(async () => (await import('../features/progress/Progress.tsx')).SubjectProgress);
 const TrophiesPage = lazyScreen(async () => (await import('../features/progress/Progress.tsx')).TrophiesPage);
+const JourneyPage = lazyScreen(async () => (await import('../features/progress/Progress.tsx')).JourneyPage);
 const Dictionary = lazyScreen(async () => (await import('../features/dictionary/Dictionary.tsx')).Dictionary);
 const About = lazyScreen(async () => (await import('../features/settings/About.tsx')).About);
 const Settings = lazyScreen(async () => (await import('../features/settings/Settings.tsx')).Settings);
@@ -105,7 +106,7 @@ const DailyOpening = lazy(() =>
 /** Code téléchargé d'avance après la 1re ouverture : les voisins de l'accueil, puis tout le reste. */
 const PRELOAD = [
   [Hub, ProfilePicker, ModeSetup, Chapters, Notions, BossChapters, Progress, ParentHome],
-  [SkillIntro, TrainingPlay, BossPlay, SubjectProgress, TrophiesPage, Shop, Today, Settings, Dictionary],
+  [SkillIntro, TrainingPlay, BossPlay, SubjectProgress, TrophiesPage, JourneyPage, Shop, Today, Settings, Dictionary],
   [DefiPlay, EvaluationHome, EvaluationPlay, EvaluationResults, Duel, Online, Friends, TvScreen],
   [ChildReport, ParentProfiles, ParentProfileEditor, ParentSettings, Subscription, PaymentSimulator],
   [ProfileEditor, DeleteFamily, About],
@@ -335,6 +336,7 @@ export function GameApp() {
               path="/progres/trophees"
               element={<WithProfile>{(p) => <TrophiesPage profile={p} />}</WithProfile>}
             />
+            <Route path="/progres/parcours" element={<WithProfile>{(p) => <JourneyPage profile={p} />}</WithProfile>} />
             <Route
               path="/progres/:subject"
               element={<WithProfile>{(p) => <SubjectProgress profile={p} />}</WithProfile>}

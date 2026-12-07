@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import { skillLevels, type Level, type Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -207,5 +209,33 @@ describe('anglais 5e : le futur ; modaux, souhait, opinion', () => {
     const view = find('a5-opinion', 3, 'À mon avis');
     accepts(view, 'In my opinion', 'in my opinion,');
     refuses(view, 'To my opinion', 'I am thinking');
+  });
+
+  it('explications lisibles et sens sourcé pour chaque notion, aucun indice du détecteur', () => {
+    for (const { skill, chapter, facts } of SKILLS) {
+      expect(analyzeSkill(skill, chapter).counts, skill.id).toEqual({});
+      expect(skill.sens?.length, skill.id).toBe(1);
+      expect(sensIssues(skill), skill.id).toEqual([]);
+      for (const s of skill.sens ?? [])
+        expect(
+          facts.some((f) => f.sourceId === s.source && f.quote.includes(s.citation)),
+          `${skill.id} : citation absente des faits`,
+        ).toBe(true);
+    }
+  });
+
+  it('négation : le moment peut ouvrir la phrase', () => {
+    for (const id of ['a5-will', 'a5-be-going-to', 'a5-be-ing-projet']) {
+      const q = find(id, 4, 'forme négative');
+      if (q.answer.kind !== 'text') throw new Error('saisie attendue');
+      const usual = q.answer.accepted[0] ?? '';
+      const when = /(tomorrow|next week|next Saturday|this weekend)$/.exec(usual)?.[0] ?? '';
+      expect(when, usual).not.toBe('');
+      accepts(q, usual, `${when}, ${usual.slice(0, -when.length - 1)}.`);
+    }
+  });
+
+  it('will N5 : cinq trous, tous portent sur will ou la réponse courte', () => {
+    for (const q of questions('a5-will', 5)) expect(expected(q)).toHaveLength(5);
   });
 });

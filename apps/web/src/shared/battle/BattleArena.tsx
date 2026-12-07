@@ -525,19 +525,30 @@ function EnemyFigure({
   readonly gesture: Gesture | null;
 }) {
   if (enemy.actor && hasCombatPoses(enemy.actor))
-    return <CombatEnemy actor={enemy.actor} state={state} entering={entering} seconds={seconds} gesture={gesture} />;
+    return (
+      <CombatEnemy
+        actor={enemy.actor}
+        stand={enemy.boss ? BOSS_STAND : HERO_STAND}
+        state={state}
+        entering={entering}
+        seconds={seconds}
+        gesture={gesture}
+      />
+    );
   return <ImageEnemy enemy={enemy} state={state} />;
 }
 
 /** Adversaire en poses de combat (tourné vers la droite : retourné pour regarder le héros), animé en code. */
 function CombatEnemy({
   actor,
+  stand,
   state,
   entering,
   seconds,
   gesture,
 }: {
   readonly actor: string;
+  readonly stand: string;
   readonly state: EnemyState;
   readonly entering: boolean;
   readonly seconds: number;
@@ -553,7 +564,7 @@ function CombatEnemy({
   const figure = running && state === 'idle' ? 'run' : ENEMY_FIGURE[state];
   return (
     <div className="flex h-full w-full items-end justify-center" data-enemy-state={state}>
-      <PoseFigure actor={actor} state={figure} stand={BOSS_STAND} flip gesture={gesture} />
+      <PoseFigure actor={actor} state={figure} stand={stand} flip gesture={gesture} />
     </div>
   );
 }

@@ -2,7 +2,8 @@ import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Skill } from '../../types.ts';
 import { association, ordre, saisie } from '../st/outils.ts';
 import { ECO_MAJEURS, ECO_NATURELS, GEO_VOLCAN, PROGRAMME, TLF_LAVE, TLF_VOLCAN } from './donnees.ts';
-import { qcm, type Qcm } from './kit.ts';
+import type { Qcm } from './kit.ts';
+import { qcmGuide } from './terre5-kit.ts';
 
 // ——— Volcans : magma, lave, cratère, éruptions effusives et explosives ———
 
@@ -16,6 +17,17 @@ const DEFS = {
   'éruption explosive': 'une éruption où un magma riche en gaz est projeté en fragments',
 } as const;
 type Terme = keyof typeof DEFS;
+
+/** Le détail qui permet de reconnaître chaque mot. */
+const REPERES: Record<Terme, string> = {
+  magma: 'Le magma est encore en profondeur, avant la sortie.',
+  lave: 'La lave est la matière qui s’écoule dehors.',
+  cratère: 'Le cratère est l’ouverture, au bout de la cheminée.',
+  cheminée: 'La cheminée est le conduit qui monte.',
+  cendres: 'Les cendres sont de tout petits fragments projetés.',
+  'éruption effusive': 'Dans une éruption effusive, la lave coule.',
+  'éruption explosive': 'Dans une éruption explosive, la matière est projetée.',
+};
 const TERMES = Object.keys(DEFS) as Terme[];
 
 const mot = (t: Terme, autres: readonly Terme[]): Qcm => ({
@@ -23,7 +35,10 @@ const mot = (t: Terme, autres: readonly Terme[]): Qcm => ({
   bonne: t,
   fausses: autres.map((a) => [a, `« ${a} » désigne ${DEFS[a]}.`]),
   indice: 'Repère si on parle d’une matière, d’une partie du volcan ou d’un type d’éruption.',
-  explication: [`La définition décrit : ${DEFS[t]}.`],
+  explication: [
+    'Demande-toi : une matière, une partie du volcan ou une éruption ?',
+    `Retiens ce repère. ${REPERES[t]}`,
+  ],
 });
 
 const CONFUSIONS: Record<'magma' | 'lave' | 'cratère' | 'cendres', readonly [Terme, Terme]> = {
@@ -56,12 +71,14 @@ const typeQcm = ([texte, type]: readonly [string, Type]): Qcm => {
           : 'Une éruption effusive donne des coulées de lave fluide ; ici il y a des projections.',
       ],
       ['un séisme', 'Un séisme est une rupture le long d’une faille : il ne produit pas de lave.'],
-      ['une dépression', 'Une dépression est une zone de basses pressions dans l’atmosphère.'],
+      ['une montée de magma sans éruption', 'Ici, de la matière sort du volcan : c’est bien une éruption.'],
     ],
     indice: 'La matière coule-t-elle ou est-elle projetée ?',
     explication: [
-      'Effusive : lave fluide en coulées. Explosive : magma riche en gaz, projeté en fragments.',
-      effusive ? 'Ici, la lave coule.' : 'Ici, la matière est projetée.',
+      'Regarde comment la matière sort : coule-t-elle ou est-elle projetée ?',
+      effusive
+        ? 'Repère la lave qui coule : c’est le signe d’une éruption effusive.'
+        : 'Repère les projections : c’est le signe d’une éruption explosive.',
     ],
   };
 };
@@ -77,10 +94,13 @@ const TRAJET = [
 const SAISIES: readonly { readonly t: Terme; readonly accepted: readonly string[]; readonly autre: Terme }[] = [
   { t: 'magma', accepted: ['magma', 'le magma', 'un magma'], autre: 'lave' },
   { t: 'lave', accepted: ['lave', 'la lave', 'de la lave'], autre: 'magma' },
-  { t: 'cratère', accepted: ['cratère', 'cratere', 'le cratère'], autre: 'cheminée' },
-  { t: 'cheminée', accepted: ['cheminée', 'cheminee', 'la cheminée'], autre: 'cratère' },
+  { t: 'cratère', accepted: ['cratère', 'cratere', 'le cratère', 'un cratère'], autre: 'cheminée' },
+  { t: 'cheminée', accepted: ['cheminée', 'cheminee', 'la cheminée', 'une cheminée'], autre: 'cratère' },
   { t: 'cendres', accepted: ['cendres', 'les cendres', 'des cendres', 'cendre'], autre: 'lave' },
 ];
+
+const EFFUSIVE = 'Effusive, car la lave fluide s’écoule en coulée';
+const EXPLOSIVE = 'Explosive, car le magma riche en gaz projette des fragments';
 
 /** Niveau 5 : carnet d’observation inventé. */
 function carnet(rng: Rng): QuestionDraft {
@@ -104,33 +124,40 @@ function carnet(rng: Rng): QuestionDraft {
     credit: 'Document écrit pour l’exercice',
   };
   if (rng.int(0, 1) === 0) {
-    const q = qcm(
+    const q = qcmGuide(
       rng,
       {
-        prompt: `D’après le carnet d’observation du ${nom}, de quel type est cette éruption ?`,
-        bonne: explosive ? 'explosive' : 'effusive',
+        prompt: `D’après le carnet du ${nom}, quel est le type de cette éruption, et pourquoi ?`,
+        bonne: explosive ? EXPLOSIVE : EFFUSIVE,
         fausses: [
           [
-            explosive ? 'effusive' : 'explosive',
+            explosive ? EFFUSIVE : EXPLOSIVE,
             explosive
-              ? 'Les projections d’un magma riche en gaz ne correspondent pas à une éruption effusive.'
-              : 'Une coulée de lave fluide ne correspond pas à une éruption explosive.',
+              ? 'Le carnet ne décrit pas de coulée : il parle de gaz et de projections.'
+              : 'Le carnet ne décrit pas de projections : il parle d’une coulée.',
           ],
-          ['sismique', 'Un séisme n’est pas un type d’éruption.'],
-          ['climatique', 'Le climat n’est pas un type d’éruption.'],
+          [
+            'Explosive, car la lave fluide s’écoule en coulée',
+            'Une lave fluide qui coule caractérise une éruption effusive, pas explosive.',
+          ],
+          [
+            'Effusive, car le magma riche en gaz projette des fragments',
+            'Un magma riche en gaz projeté en fragments caractérise une éruption explosive.',
+          ],
         ],
         indice: 'Relis ce qui sort du volcan : une coulée ou des projections ?',
         explication: [
+          'Relis le carnet : note ce qui sort du volcan et comment.',
           explosive
-            ? 'Du gaz et des fragments projetés caractérisent une éruption explosive.'
-            : 'Une lave fluide qui coule caractérise une éruption effusive.',
+            ? 'Relie le gaz et les fragments projetés au bon type d’éruption.'
+            : 'Relie la lave fluide qui coule au bon type d’éruption.',
         ],
       },
       45,
     );
     return { ...q, figure };
   }
-  const q = qcm(
+  const q = qcmGuide(
     rng,
     {
       prompt: `Au ${nom}, ${explosive ? 'des cendres tombent sur le village' : 'une coulée avance vers la route'}. Quelle action protège le mieux les habitants ?`,
@@ -153,7 +180,8 @@ function carnet(rng: Rng): QuestionDraft {
       ],
       indice: 'Pense à la surveillance, à l’alerte et à la distance avec le danger.',
       explication: [
-        'En France, les volcans sont surveillés et une éruption est généralement prévisible : on s’informe et on s’éloigne du danger.',
+        'Repère le danger décrit dans le carnet.',
+        'Pense à la surveillance : écoute les autorités et éloigne-toi du danger.',
       ],
     },
     45,
@@ -165,25 +193,34 @@ export const volcans: Skill = {
   id: 'v5-volcans',
   title: 'Les volcans',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Le **magma** se forme en profondeur et monte par la **cheminée** jusqu’au **cratère** ; quand il sort et s’écoule, on parle de **lave**.',
-      'Éruption **effusive** : lave fluide en coulées. Éruption **explosive** : magma riche en gaz, projeté en fragments (dont les **cendres**). En France, l’activité volcanique est surveillée en permanence.',
+      'Le **magma** monte des profondeurs par la **cheminée** jusqu’au **cratère** ; quand il s’écoule dehors, on l’appelle **lave**.',
+      'Éruption **effusive** : la lave fluide coule, comme une rivière brûlante.',
+      'Éruption **explosive** : le magma riche en gaz est projeté en fragments, dont les **cendres**.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « dynamique interne et tectonique des plaques lithosphériques ; séismes, éruptions volcaniques ».`,
     sources: [PROGRAMME, TLF_VOLCAN, TLF_LAVE, GEO_VOLCAN, ECO_NATURELS, ECO_MAJEURS],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Les cendres sont les fragments les plus fins d’une éruption : moins de 2 mm !',
+      source: GEO_VOLCAN,
+      citation: 'Les cendres constituent les pyroclastes les plus fins (< 2 mm)',
+    },
+  ],
   generate: (rng, level) => {
     if (level === 1) {
       const t = rng.pick(['magma', 'lave', 'cratère', 'cendres'] as const);
-      return qcm(rng, mot(t, CONFUSIONS[t]), 25);
+      return qcmGuide(rng, mot(t, CONFUSIONS[t]), 25);
     }
     if (level === 2) {
-      if (rng.int(0, 1) === 0) return qcm(rng, typeQcm(rng.pick(OBSERVATIONS)), 30);
+      if (rng.int(0, 1) === 0) return qcmGuide(rng, typeQcm(rng.pick(OBSERVATIONS)), 30);
       const t = rng.pick(TERMES);
       const autres = rng.shuffle(TERMES.filter((x) => x !== t)).slice(0, 3);
-      return qcm(rng, mot(t, autres), 35);
+      return qcmGuide(rng, mot(t, autres), 35);
     }
     if (level === 3) {
       const forme = rng.int(0, 2);
@@ -193,8 +230,9 @@ export const volcans: Skill = {
           answer: ordre(rng, TRAJET),
           hint: 'Pars des profondeurs et remonte jusqu’à ce qui se dépose à la surface.',
           steps: [
-            'Le magma naît en profondeur, monte, passe par la cheminée et sort par le cratère.',
-            `Dernière étape : **${TRAJET[TRAJET.length - 1]}**.`,
+            `Commence en profondeur : **${TRAJET[0]}**.`,
+            'Fais monter le magma : la cheminée d’abord, puis le cratère.',
+            `Termine par : **${TRAJET[TRAJET.length - 1]}**.`,
           ],
           targetSeconds: 50,
         };
@@ -213,10 +251,13 @@ export const volcans: Skill = {
           },
           hint: 'Les gaz favorisent les projections, la fluidité favorise l’écoulement.',
           steps: [
+            `Lis le type demandé : une éruption **${explosive ? 'explosive' : 'effusive'}**.`,
             explosive
-              ? 'Un magma enrichi en gaz est propulsé en fragments.'
-              : 'Un magma fluide donne des laves qui s’épanchent.',
-            `Éruption **${explosive ? 'explosive' : 'effusive'}**.`,
+              ? 'Pense à une bouteille de soda secouée : le gaz projette tout.'
+              : 'Pense à du sirop qui déborde : il coule sans exploser.',
+            explosive
+              ? 'Complète : le magma **est riche en gaz** et sort en **fragments projetés**.'
+              : 'Complète : le magma **est fluide** et sort en **coulées de lave**.',
           ],
           targetSeconds: 30,
         };
@@ -236,8 +277,9 @@ export const volcans: Skill = {
         },
         hint: 'Un mot désigne la matière avant sa sortie, l’autre après.',
         steps: [
-          'La matière en fusion change de nom selon qu’elle est encore en profondeur ou qu’elle s’écoule.',
-          'Profondeur : **magma** ; écoulement : **lave**.',
+          'Repère les deux moments : avant la sortie, puis après.',
+          'Nomme la matière encore en profondeur : le **magma**.',
+          'Nomme la matière qui s’écoule dehors : la **lave**.',
         ],
         targetSeconds: 30,
       };
@@ -257,8 +299,9 @@ export const volcans: Skill = {
           ),
           hint: 'Classe : la matière, les parties du volcan, les types d’éruption.',
           steps: [
-            'On associe d’abord les matières, puis les parties et les éruptions.',
-            `Par exemple, la lave : **${DEFS.lave}**.`,
+            'Place d’abord les termes que tu connais déjà.',
+            'Sépare les matières, les parties du volcan et les types d’éruption.',
+            `Vérifie la lave : c’est **${DEFS.lave}**.`,
           ],
           targetSeconds: 60,
         };
@@ -270,7 +313,11 @@ export const volcans: Skill = {
         answer,
         traps,
         hint: `Il commence par la lettre « ${s.t.charAt(0)} ».`,
-        steps: [`La définition décrit : ${DEFS[s.t]}.`, `C’est le terme **${s.t}**.`],
+        steps: [
+          'Demande-toi : est-ce une matière ou une partie du volcan ?',
+          `Retiens ce repère. ${REPERES[s.t]}`,
+          `Écris le terme : **${s.t}**.`,
+        ],
         targetSeconds: 30,
       };
     }

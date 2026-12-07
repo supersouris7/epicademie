@@ -20,7 +20,7 @@ const state = (skillId: string, best: number): SkillProgress => ({
 
 describe('Mes progrès : le chemin parcouru', () => {
   it('comparaison à soi : avant et maintenant, efforts de la semaine, reprise après une pause', async () => {
-    renderApp('/progres', {
+    const { user } = renderApp('/progres', {
       journey: {
         today: '2026-11-20',
         gains: [
@@ -33,20 +33,22 @@ describe('Mes progrès : le chemin parcouru', () => {
         effort: { series: 3, days: 2, reworked: ['m6-rang'], pauseDays: 12 },
       },
     });
+    const effort = await screen.findByRole('region', { name: 'Tes efforts de la semaine' });
+    expect(effort).toHaveTextContent('Te revoilà après 12 jours : content de te revoir !');
+    expect(effort).toHaveTextContent('3 séries terminées · 2 jours d’entraînement');
+    expect(effort).toHaveTextContent('1 notion retravaillée après un « pas encore »');
+    // Le chemin parcouru est sur la page « Mon parcours ».
+    await user.click(screen.getByRole('button', { name: 'Mon parcours' }));
     const path = await screen.findByRole('region', { name: 'Ton chemin' });
     expect(within(path).getByRole('listitem')).toHaveTextContent(
       'Valeur d’un chiffre selon son rangIl y a 2 semaines : 4/10 → Aujourd’hui : 8/10',
     );
-    const effort = screen.getByRole('region', { name: 'Tes efforts de la semaine' });
-    expect(effort).toHaveTextContent('Te revoilà après 12 jours : content de te revoir !');
-    expect(effort).toHaveTextContent('3 séries terminées · 2 jours d’entraînement');
-    expect(effort).toHaveTextContent('1 notion retravaillée après un « pas encore »');
     // Jamais de comparaison à d'autres enfants.
     expect(document.body).not.toHaveTextContent(/classement|meilleurs? joueurs?|rang parmi/i);
   });
 
   it('ce que tu sais maintenant faire : notions en or ou diamant, sans sens, le diamant mis en avant', async () => {
-    const { user } = renderApp('/progres', {
+    const { user } = renderApp('/progres/parcours', {
       skills: [
         state('m6-rang', 5),
         state('m6-arrondir', 6),
@@ -66,8 +68,10 @@ describe('Mes progrès : le chemin parcouru', () => {
   });
 
   it('au début : des invitations, sans reproche', async () => {
-    renderApp('/progres');
+    const { user } = renderApp('/progres');
     expect(await screen.findByText('Une première série et ton compteur démarre.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Mon parcours' }));
+    await screen.findByRole('region', { name: 'Ton chemin' });
     expect(screen.getByText(/tu verras le chemin parcouru/)).toBeInTheDocument();
     expect(screen.getByText(/Ta première notion en or ou en diamant/)).toBeInTheDocument();
   });
