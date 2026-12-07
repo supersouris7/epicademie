@@ -15,13 +15,13 @@ import { cinqNiveaux, parNiveau } from './niveaux.ts';
 
 const deux = (m: number) => String(m).padStart(2, '0');
 /** Heure du jour (« 9 h 05 ») à partir d'un nombre de minutes depuis minuit. */
-const heure = (min: number) => `${Math.floor(min / 60)} h ${deux(min % 60)}`;
+export const heure = (min: number) => `${Math.floor(min / 60)} h ${deux(min % 60)}`;
 /** Durée (« 1 h 35 » ou « 45 min »). */
 const duree = (min: number) => (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${deux(min % 60)}`);
 const aCoup5 = (rng: Rng, a: number, b: number) => rng.int(a / 5, b / 5) * 5;
 
 /** Toutes les écritures acceptées d'une heure ou d'une durée « h h mm ». */
-function formes(min: number): string[] {
+export function formes(min: number): string[] {
   const h = Math.floor(min / 60);
   const m = min % 60;
   const mm = deux(m);

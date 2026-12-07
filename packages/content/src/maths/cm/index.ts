@@ -26,6 +26,9 @@ import { operationsCm2 } from './operationsCm2.ts';
 import { problemesCm2 } from './problemesCm2.ts';
 import { algebreCm2 } from './algebreCm2.ts';
 import { mesuresCm2 } from './mesuresCm2.ts';
+import { airesCm2 } from './airesCm2.ts';
+import { dureesCm2 } from './dureesCm2.ts';
+import { geometrieCm2 } from './geometrieCm2.ts';
 import { decimauxCm1 } from './decimauxCm1.ts';
 import { decimauxCm2 } from './decimauxCm2.ts';
 import { calculMentalCm1, sansRetenueCm1 } from './calculMentalCm1.ts';
@@ -100,6 +103,9 @@ function build(g: CM): Chapter[] {
           problemesCm2,
           algebreCm2,
           mesuresCm2,
+          airesCm2,
+          dureesCm2,
+          geometrieCm2,
         ].flatMap((f) => f(k));
   const renewed = new Map(portees.map((s) => [s.id, s]));
   // Hors programme du CM1 : la linéarité pour l'addition n'est attendue qu'au CM2 (programme du cycle 3, 17 avril 2025).
