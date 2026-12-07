@@ -464,6 +464,20 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'Le moteur qui lève une barrière.',
   },
   {
+    id: 'te-constituant',
+    word: 'constituant',
+    forms: ['constituant', 'constituants'],
+    definition: 'Élément qui fait partie d’un objet ou d’un système.',
+    example: 'Un capteur et un moteur sont des constituants d’une barrière.',
+  },
+  {
+    id: 'te-seuil',
+    word: 'seuil',
+    forms: ['seuil', 'seuils'],
+    definition: 'Valeur limite à laquelle un programme compare une mesure pour décider.',
+    example: 'Mettre le ventilateur en marche au-dessus de 25 °C : le seuil est 25 °C.',
+  },
+  {
     id: 'te-interface-humain-machine',
     word: 'interface humain-machine',
     forms: ['interface humain-machine', 'interfaces humain-machine'],
