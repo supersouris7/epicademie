@@ -1,7 +1,8 @@
 import type { Skill } from '../../types.ts';
 import { maj } from '../st/outils.ts';
 import { PROGRAMME } from './donnees.ts';
-import { associer, choisir, completer, ecrire, generer, ranger, surDocument, type Modele } from './nutrition-kit.ts';
+import { generer, surDocument, type Modele } from './nutrition-kit.ts';
+import { associer, choisir, completer, ecrire, ranger } from './nutrition5-kit.ts';
 
 // ——— Écosystèmes : milieu et êtres vivants, relations alimentaires et autres interactions ———
 
@@ -17,27 +18,30 @@ const NIVEAU1: readonly Modele[] = [
       ['Des roches sans aucun être vivant', 'Sans communauté d’êtres vivants, on ne parle pas d’écosystème.'],
     ],
     'Pense à une mare : qu’y trouve-t-on ?',
-    'Un écosystème associe une communauté d’êtres vivants et son milieu.',
+    ['Imagine une mare : repère l’eau et les êtres vivants.', 'Cherche la proposition qui réunit les deux.'],
   ),
   choisir(
     'Dans une chaîne alimentaire, qui se trouve au début ?',
     'Un végétal',
     [
-      ['Un carnivore', 'Le carnivore est un consommateur, plus loin dans la chaîne.'],
-      ['Un prédateur', 'Un prédateur capture d’autres animaux : il n’est pas au début.'],
+      ['Un carnivore', 'Le carnivore mange d’autres animaux : il vient plus loin dans la chaîne.'],
+      ['Un animal mangeur d’herbe', 'Il doit d’abord trouver de l’herbe : elle vient avant lui.'],
     ],
     'Cherche l’être vivant qui fabrique sa propre matière.',
-    'Une chaîne alimentaire va du végétal producteur au carnivore.',
+    [
+      'Cherche celui qui n’a pas besoin de manger d’autres êtres vivants.',
+      'Rappelle-toi : il fabrique sa propre matière à la lumière.',
+    ],
   ),
   choisir(
     'Comment appelle-t-on un animal qui capture d’autres animaux pour s’en nourrir ?',
     'Un prédateur',
     [
-      ['Un végétal', 'Un végétal n’est pas un animal qui capture des proies.'],
-      ['Un biotope', 'Le biotope désigne un milieu, pas un animal.'],
+      ['Un parasite', 'Un parasite vit fixé sur un hôte, il ne le capture pas.'],
+      ['Un décomposeur', 'Un décomposeur dégrade la matière morte, il ne capture pas de proies.'],
     ],
     'La fouine en est un exemple.',
-    'Un prédateur capture d’autres animaux et s’en nourrit.',
+    ['Repère les deux actions : capturer, puis manger.', 'Distingue-le du parasite, qui reste fixé sur son hôte.'],
   ),
   choisir(
     'Dans un écosystème, les êtres vivants et le milieu sont-ils reliés ?',
@@ -47,7 +51,10 @@ const NIVEAU1: readonly Modele[] = [
       ['Seulement un jour par an', 'Les interactions sont constantes.'],
     ],
     'Pense aux besoins d’un animal : nourriture, abri, eau.',
-    'Les composants d’un écosystème sont en interaction constante.',
+    [
+      'Pense aux besoins d’un animal : nourriture, eau, abri.',
+      'Remarque qu’il les trouve chez les autres et dans le milieu.',
+    ],
   ),
 ];
 
@@ -61,7 +68,7 @@ const NIVEAU2: readonly Modele[] = [
       ['La suite des repas des êtres vivants', 'Cela correspond à une chaîne alimentaire.'],
     ],
     'Le biotope est le « lieu » de vie.',
-    'Le biotope est une aire aux conditions climatiques et physico-chimiques homogènes.',
+    ['Sépare le lieu de vie et les êtres vivants.', 'Cherche la proposition qui décrit le lieu et ses conditions.'],
   ),
   choisir(
     'Que désigne le mot « biocénose » ?',
@@ -72,7 +79,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Un seul animal dans un terrier', 'La biocénose est un ensemble d’êtres vivants.'],
     ],
     'Il s’agit des vivants, pas du milieu.',
-    'La biocénose est l’ensemble des êtres vivants d’un espace, liés par une dépendance réciproque.',
+    ['Sépare le lieu de vie et les êtres vivants.', 'Cherche la proposition qui parle des vivants et de leurs liens.'],
   ),
   choisir(
     'Une tique se fixe sur un chien et vit à ses dépens. Comment appelle-t-on cette tique ?',
@@ -83,7 +90,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Un décomposeur', 'Un décomposeur vit de matières mortes, pas d’un hôte vivant.'],
     ],
     'Elle vit au détriment de son hôte.',
-    'Un parasite vit et se développe au détriment d’un hôte sur lequel il s’est fixé.',
+    ['Observe la tique : elle reste fixée sur le chien.', 'Remarque qu’elle vit à ses dépens, sans le chasser.'],
   ),
   choisir(
     'Qu’est-ce qu’une symbiose ?',
@@ -91,10 +98,10 @@ const NIVEAU2: readonly Modele[] = [
     [
       ['Une association qui nuit à l’un des deux', 'C’est le cas du parasitisme.'],
       ['Un animal qui en capture un autre', 'C’est de la prédation.'],
-      ['La mort de deux espèces', 'La symbiose est une association entre êtres vivants.'],
+      ['Deux espèces qui vivent sans aucun contact', 'La symbiose est une association entre êtres vivants.'],
     ],
     'Chacun y gagne quelque chose.',
-    'La symbiose est une association durable profitable à chacun.',
+    ['Cherche une association entre êtres vivants qui dure.', 'Vérifie que chaque partenaire y gagne.'],
   ),
   associer(
     'Associe chaque mot à sa définition',
@@ -104,7 +111,7 @@ const NIVEAU2: readonly Modele[] = [
       ['La chaîne alimentaire', 'une suite d’êtres vivants où chacun se nourrit du précédent'],
     ],
     'Sépare le milieu, les vivants et les repas.',
-    'Ces trois mots décrivent un écosystème de trois points de vue.',
+    ['Sépare d’abord le milieu et les êtres vivants.', 'Puis cherche le mot qui parle de nourriture.'],
   ),
 ];
 
@@ -113,30 +120,30 @@ const NIVEAU3: readonly Modele[] = [
     'Dans cette prairie imaginée, le criquet mange de l’herbe, la grenouille mange le criquet et la couleuvre mange la grenouille. Range la chaîne alimentaire.',
     ['L’herbe', 'Le criquet', 'La grenouille', 'La couleuvre'],
     'Commence par le végétal.',
-    'Chaque être vivant se nourrit de celui qui le précède.',
+    ['Commence par le végétal, au début de la chaîne.', 'Cherche ensuite qui le mange, et continue ainsi.'],
   ),
   ranger(
     'Dans cette mare imaginée, une larve mange une algue, un petit poisson mange la larve et un héron mange le poisson. Range la chaîne alimentaire.',
     ['L’algue', 'La larve', 'Le petit poisson', 'Le héron'],
     'Commence par celui qui ne mange personne ici.',
-    'Chaque être vivant se nourrit de celui qui le précède.',
+    ['Commence par le végétal, au début de la chaîne.', 'Cherche ensuite qui le mange, et continue ainsi.'],
   ),
   completer(
     'Complète avec les mots du chapitre.',
     ['Un écosystème réunit le milieu, appelé ', ', et les êtres vivants, qui forment la ', '.'],
     [['biotope'], ['biocénose', 'biocenose']],
     'Les deux mots commencent par « bio ».',
-    'Le biotope est le milieu ; la biocénose rassemble les êtres vivants.',
+    ['Repère le premier trou : il désigne le milieu.', 'Repère le second : il désigne les êtres vivants.'],
   ),
   ecrire(
-    'Écris l’adjectif qui qualifie un animal, comme le criquet, qui se nourrit de matières végétales.',
+    'Écris l’adjectif savant qui qualifie un animal, comme le criquet, qui mange des végétaux.',
     ['phytophage', 'un phytophage', 'herbivore', 'un herbivore'],
     [
       ['prédateur', 'Un prédateur se nourrit d’animaux qu’il capture.'],
       ['parasite', 'Un parasite vit fixé sur un hôte à son détriment.'],
     ],
-    'Il commence par « phyto- », qui veut dire plante.',
-    'Phytophage : qui se nourrit de matières végétales. « Herbivore » convient aussi.',
+    'Pense aux mots savants qui disent ce qu’un animal mange.',
+    ['Repère ce que mange le criquet : des végétaux.', 'Cherche l’adjectif savant qui dit « mangeur de plantes ».'],
   ),
 ];
 
@@ -149,7 +156,7 @@ const NIVEAU4: readonly Modele[] = [
       ['phytophage', 'Phytophage précise seulement un régime à base de végétaux.'],
     ],
     'C’est le contraire d’« autotrophe ».',
-    'Un hétérotrophe utilise des matières organiques fabriquées par d’autres.',
+    ['Cherche le contraire d’un être autotrophe.', 'Pense à un animal : il utilise la matière d’autres êtres vivants.'],
   ),
   choisir(
     'Prairie imaginée : les campagnols mangent l’herbe et sont la seule nourriture des renards. Des personnes détruisent presque toute l’herbe. Rien d’autre ne change. Quel risque y a-t-il pour les renards ?',
@@ -169,7 +176,10 @@ const NIVEAU4: readonly Modele[] = [
       ],
     ],
     'Suis la chaîne : de quoi se nourrissent les proies des renards ?',
-    'Sans herbe, les campagnols manquent de nourriture ; les renards, qui s’en nourrissent, risquent d’en manquer à leur tour.',
+    [
+      'Suis la chaîne : herbe, campagnols, puis renards.',
+      'Demande-toi ce que mangent les campagnols sans herbe, puis les renards.',
+    ],
   ),
   associer(
     'Associe chaque relation à sa description',
@@ -181,17 +191,26 @@ const NIVEAU4: readonly Modele[] = [
       ['Consommation de végétaux', 'un phytophage mange des plantes'],
     ],
     'Repère qui profite et qui est lésé.',
-    'Les êtres vivants interagissent de manières très différentes.',
+    ['Repère pour chaque relation qui profite et qui subit.', 'Distingue la matière morte des êtres vivants.'],
   ),
   ecrire(
     'Dans le sol, certains êtres vivants dégradent la matière morte et rejettent du dioxyde de carbone. Écris leur nom général.',
-    ['décomposeurs', 'les décomposeurs', 'des décomposeurs', 'décomposeur', 'decomposeurs', 'les decomposeurs'],
+    [
+      'décomposeurs',
+      'les décomposeurs',
+      'des décomposeurs',
+      'décomposeur',
+      'un décomposeur',
+      'decomposeurs',
+      'les decomposeurs',
+      'des decomposeurs',
+    ],
     [
       ['prédateurs', 'Un prédateur capture des animaux vivants.'],
       ['parasites', 'Un parasite vit au détriment d’un hôte vivant.'],
     ],
     'Leur nom décrit leur action sur la matière morte.',
-    'Les décomposeurs dégradent la matière morte ; le dioxyde de carbone rejeté peut servir aux végétaux verts.',
+    ['Repère l’action décrite : dégrader la matière morte.', 'Cherche un nom formé sur cette action.'],
   ),
 ];
 
@@ -206,7 +225,7 @@ const prairie = (rng: Parameters<Modele>[0]) => {
       `${maj(rongeur)} mangent de l’herbe ; ${chasseur} mangent ${rongeur}.`,
       'Cette année, un piégeage retire presque tous ces prédateurs. Rien d’autre ne change.',
     ],
-    recit: `Prairie : ${rongeur} mangent l’herbe, ${chasseur} les mangent, puis presque tous ${chasseur} sont retirés.`,
+    recit: `Prairie : ${rongeur} mangent l’herbe, ${chasseur} les mangent, puis presque ${chasseur === 'les fouines' ? 'toutes' : 'tous'} ${chasseur} sont ${chasseur === 'les fouines' ? 'retirées' : 'retirés'}.`,
   };
 };
 
@@ -231,7 +250,7 @@ const NIVEAU5: readonly Modele[] = [
           ],
         ],
         'Qui n’est plus mangé ?',
-        'Quand les prédateurs disparaissent, leurs proies subissent moins de prélèvements.',
+        ['Repère qui est retiré : les prédateurs.', 'Demande-toi qui n’est plus mangé.'],
       )(rng),
     );
   },
@@ -249,7 +268,10 @@ const NIVEAU5: readonly Modele[] = [
           ['Aucune', 'Le document décrit bien une intervention humaine.'],
         ],
         'Repère ce qui est fait par des personnes.',
-        'Le piégeage est une action humaine qui modifie les relations de l’écosystème.',
+        [
+          'Lis le document et cherche ce que font des personnes.',
+          'Écarte ce qui arrive naturellement entre êtres vivants.',
+        ],
       )(rng),
     );
   },
@@ -262,7 +284,7 @@ const NIVEAU5: readonly Modele[] = [
         `${p.recit} Avant le piégeage, range la chaîne alimentaire.`,
         ['L’herbe', maj(p.rongeur), maj(p.chasseur)],
         'Pars du végétal.',
-        'La chaîne part du végétal, va au mangeur d’herbe puis au prédateur.',
+        ['Pars du végétal : l’herbe.', 'Cherche qui mange l’herbe, puis qui mange cet animal.'],
       )(rng),
     );
   },
@@ -272,12 +294,12 @@ export const ecosystemes: Skill = {
   id: 'v5-ecosystemes',
   title: 'Les écosystèmes',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Un **écosystème** réunit un milieu, le **biotope**, et des êtres vivants liés entre eux, la **biocénose**. Exemple : une mare, son eau et tout ce qui y vit.',
-      'Dans une **chaîne alimentaire**, chacun se nourrit du précédent, en partant d’un végétal. Les **décomposeurs** dégradent la matière morte. Une activité humaine peut modifier tout cet ensemble.',
-      'Un **prédateur** capture d’autres animaux ; un **parasite** vit aux dépens de son hôte ; une **symbiose** profite à chaque partenaire. Un animal **phytophage** mange des végétaux. Un être **hétérotrophe** utilise la matière d’autres êtres vivants.',
+      'Un **écosystème** réunit un milieu, le **biotope**, et des êtres vivants liés entre eux, la **biocénose**.',
+      'Dans une **chaîne alimentaire**, chacun mange le précédent, à partir d’un végétal ; les **décomposeurs** dégradent la matière morte.',
+      'Un **prédateur** chasse, un **parasite** nuit à son hôte, une **symbiose** profite à chacun ; une activité humaine peut modifier l’ensemble.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Expliquer comment une activité humaine peut modifier l’organisation et le fonctionnement des écosystèmes ».`,
     sources: [
@@ -296,5 +318,14 @@ export const ecosystemes: Skill = {
       'cnrtl-symbiose',
     ],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'À expliquer comment une activité humaine peut modifier un écosystème.',
+      source: PROGRAMME,
+      citation:
+        'Expliquer comment une activité humaine peut modifier l’organisation et le fonctionnement des écosystèmes',
+    },
+  ],
   generate: generer([NIVEAU1, NIVEAU2, NIVEAU3, NIVEAU4, NIVEAU5]),
 };
