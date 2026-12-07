@@ -1,7 +1,7 @@
 <!-- Fichier généré par apps/web/scripts/assets/plan.ts à partir de apps/web/src/design/assets.ts — ne pas modifier à la main. -->
 # Épicadémie — Lot 4 — Icônes en couleur
 
-85 images, demandes 18 à 28 (11 messages à envoyer).
+86 images, demandes 18 à 29 (12 messages à envoyer).
 
 ## Marche à suivre
 
@@ -168,9 +168,9 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 23. Planche « modes » (9 éléments)
-Enregistrer sous `assets-src/originals/sheets/modes.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
-Cases : 1 → `icons/modes/entrainement` · 2 → `icons/modes/boss` · 3 → `icons/modes/chrono` · 4 → `icons/modes/evaluation` · 5 → `icons/modes/survie` · 6 → `icons/modes/arene` · 7 → `icons/modes/raid` · 8 → `icons/modes/quiz` · 9 → `icons/modes/course`
+#### 23. Planche « modes-1 » (9 éléments)
+Enregistrer sous `assets-src/originals/sheets/modes-1.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
+Cases : 1 → `icons/modes/campus` · 2 → `icons/modes/entrainement` · 3 → `icons/modes/boss` · 4 → `icons/modes/chrono` · 5 → `icons/modes/evaluation` · 6 → `icons/modes/survie` · 7 → `icons/modes/arene` · 8 → `icons/modes/raid` · 9 → `icons/modes/quiz`
 
 ```text
 Image 1024×1024 : planche de 9 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
@@ -178,20 +178,35 @@ Ordre : de gauche à droite, puis de haut en bas. Chaque élément est centré d
 Cadrage de chaque élément : objet seul, centré, vu de face, marge de 10 % autour.
 Tous les éléments ont la même épaisseur de contour, la même lumière et la même échelle visuelle.
 
-1. haltère violet à bandes cyan
-2. silhouette encapuchonnée aux yeux lumineux (Mode Histoire)
-3. chronomètre orange
-4. presse-papiers violet à coches vertes (Arène d’évaluation)
-5. cœur rouge à pansement
-6. deux épées croisées (Duels)
-7. trois casques de héros côte à côte
-8. buzzer rouge de jeu télévisé
-9. drapeau à damier et éclair
+1. université violette à horloge et fanions à éclair (Campus)
+2. haltère violet à bandes cyan
+3. silhouette encapuchonnée aux yeux lumineux (Mode Histoire)
+4. chronomètre orange
+5. presse-papiers violet à coches vertes (Arène d’évaluation)
+6. cœur rouge à pansement
+7. deux épées croisées (Duels)
+8. trois casques de héros côte à côte
+9. buzzer rouge de jeu télévisé
 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 24. Planche « medailles » (9 éléments)
+#### 24. Planche « modes-2 » (1 éléments)
+Enregistrer sous `assets-src/originals/sheets/modes-2.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
+Cases : 1 → `icons/modes/course`
+
+```text
+Image 1024×1024 : planche de 1 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
+Ordre : de gauche à droite, puis de haut en bas. Chaque élément est centré dans sa case et ne déborde jamais sur une autre ; les cases en trop restent vides.
+Cadrage de chaque élément : objet seul, centré, vu de face, marge de 10 % autour.
+Tous les éléments ont la même épaisseur de contour, la même lumière et la même échelle visuelle.
+
+1. drapeau à damier et éclair
+
+Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
+```
+
+#### 25. Planche « medailles » (9 éléments)
 Enregistrer sous `assets-src/originals/sheets/medailles.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
 Cases : 1 → `rewards/medals/bronze` · 2 → `rewards/medals/argent` · 3 → `rewards/medals/or` · 4 → `rewards/medals/diamant` · 5 → `rewards/medals/none` · 6 → `rewards/collectibles/trophy` · 7 → `rewards/collectibles/record` · 8 → `rewards/collectibles/crown` · 9 → `rewards/collectibles/key`
 
@@ -214,7 +229,7 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 25. Planche « coffres-1 » (9 éléments)
+#### 26. Planche « coffres-1 » (9 éléments)
 Enregistrer sous `assets-src/originals/sheets/coffres-1.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
 Cases : 1 → `rewards/chests/commun` · 2 → `rewards/chests/rare` · 3 → `rewards/chests/epique` · 4 → `rewards/chests/legendaire` · 5 → `rewards/chests/commun-ouvert` · 6 → `rewards/chests/rare-ouvert` · 7 → `rewards/chests/epique-ouvert` · 8 → `rewards/chests/legendaire-ouvert` · 9 → `rewards/chests/simple-commun`
 
@@ -237,7 +252,7 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 26. Planche « coffres-2 » (9 éléments)
+#### 27. Planche « coffres-2 » (9 éléments)
 Enregistrer sous `assets-src/originals/sheets/coffres-2.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
 Cases : 1 → `rewards/chests/simple-rare` · 2 → `rewards/chests/simple-epique` · 3 → `rewards/chests/simple-legendaire` · 4 → `rewards/chests/simple-commun-ouvert` · 5 → `rewards/chests/simple-rare-ouvert` · 6 → `rewards/chests/simple-epique-ouvert` · 7 → `rewards/chests/simple-legendaire-ouvert` · 8 → `rewards/chests/carte-mystere` · 9 → `rewards/chests/cadeau`
 
@@ -260,7 +275,7 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 27. Planche « objets-1 » (9 éléments)
+#### 28. Planche « objets-1 » (9 éléments)
 Enregistrer sous `assets-src/originals/sheets/objets-1.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
 Cases : 1 → `icons/items/soin` · 2 → `icons/items/bouclier` · 3 → `icons/items/temps` · 4 → `icons/items/precision` · 5 → `icons/items/vitesse` · 6 → `icons/items/collecte` · 7 → `icons/items/boost-xp` · 8 → `icons/items/gel` · 9 → `icons/items/batterie`
 
@@ -283,7 +298,7 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 28. Planche « objets-2 » (1 éléments)
+#### 29. Planche « objets-2 » (1 éléments)
 Enregistrer sous `assets-src/originals/sheets/objets-2.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
 Cases : 1 → `icons/items/indice`
 

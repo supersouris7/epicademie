@@ -293,4 +293,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a5-preterit', version: 2, lot: 'rp-an-5e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'a5-preterit-did', version: 1, lot: 'rp-an-5e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'a5-phrase', version: 3, lot: 'rp-an-5e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'a5-preterit-regulier', version: 3, lot: 'rp-an-5e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'a5-preterit', version: 2, lot: 'rp-an-5e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'a5-preterit-did', version: 2, lot: 'rp-an-5e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'a5-phrase', version: 4, lot: 'rp-an-5e-02', date: '2026-12-07', verdict: 'ok' },
 ];

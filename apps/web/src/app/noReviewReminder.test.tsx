@@ -57,7 +57,7 @@ describe('aucun rappel de révision', () => {
 
   // Chaque écran est contrôlé une fois la progression affichée.
   it.each([
-    ['/hub', /Mode Histoire/],
+    ['/hub', /^Histoire$/],
     ['/jouer/entrainement', /Entraîne-toi/],
     ['/jouer/entrainement/maths', /^1 \/ \d+ notions? acquises?$/],
     ['/jouer/entrainement/maths/m5-calcul', /^Acquise$/],

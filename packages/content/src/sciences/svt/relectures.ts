@@ -5,6 +5,10 @@ const DATE = '2026-11-26';
 
 /** Relectures pédagogiques de la matière (une ligne par notion et version relue), remplies par la Pédagogie. */
 export const RELECTURES: readonly Relecture[] = [
+  { skillId: 'v5-meteo-climat', version: 2, lot: 'rp-sv-5e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'v5-seismes', version: 2, lot: 'rp-sv-5e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'v5-volcans', version: 2, lot: 'rp-sv-5e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'v5-risques', version: 2, lot: 'rp-sv-5e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'v5-meteo-climat', version: 1, lot: LOT, date: DATE, verdict: 'ok' },
   { skillId: 'v5-seismes', version: 1, lot: LOT, date: DATE, verdict: 'ok' },
   { skillId: 'v5-volcans', version: 1, lot: LOT, date: DATE, verdict: 'ok' },

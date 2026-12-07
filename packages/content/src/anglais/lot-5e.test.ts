@@ -48,10 +48,10 @@ describe('anglais 5e : présent simple, be + ing et prétérit', () => {
       ['a5-present-ou-be-ing', 2],
       ['a5-adverbes-frequence', 2],
       ['a5-marqueurs-temps', 1],
-      ['a5-preterit-regulier', 2],
+      ['a5-preterit-regulier', 3],
       ['a5-preterit', 2],
-      ['a5-preterit-did', 1],
-      ['a5-phrase', 3],
+      ['a5-preterit-did', 2],
+      ['a5-phrase', 4],
     ]);
   });
 
@@ -145,7 +145,8 @@ describe('anglais 5e : présent simple, be + ing et prétérit', () => {
   it('did : base verbale après did ; « your » accepté pour « my »', () => {
     const q = find('a5-preterit-did', 4, 'oui ou non) : « My brother');
     if (q.answer.kind !== 'text') throw new Error('saisie attendue');
-    for (const a of q.answer.accepted) expect(a).toMatch(/^Did (my brother|your brother|he) /);
+    for (const a of q.answer.accepted)
+      expect(a).toMatch(/^(Did|(Yesterday|Last week|Two days ago),? did) (my brother|your brother|he) /);
   });
 
   it('did : « to » final et pronom sujet acceptés dans la question avec Where', () => {
@@ -174,6 +175,30 @@ describe('anglais 5e : présent simple, be + ing et prétérit', () => {
     for (const t of [`She didn’t play football ${noWhen}.`, `She did not play football ${noWhen}`])
       expect(text(no, t), t).toBe(true);
     expect(text(no, `He didn’t play football ${noWhen}.`)).toBe(false);
+  });
+
+  it('did : marqueur de temps en tête accepté à la négation, même verbe demandé avec Where', () => {
+    const no = find('a5-preterit-did', 4, 'négative : « Lisa played football');
+    const when = /football (.+)\. »/.exec(no.prompt)![1]!;
+    const first = when.charAt(0).toUpperCase() + when.slice(1);
+    for (const t of [`${first}, Lisa didn’t play football.`, `${first} she did not play football`])
+      expect(text(no, t), t).toBe(true);
+    expect(text(no, `${first}, Lisa didn’t played football.`)).toBe(false);
+    const where = find('a5-preterit-did', 4, 'le lieu');
+    expect(where.prompt).toMatch(/^Garde le même verbe/);
+    const ask = find('a5-preterit-did', 4, 'oui ou non) : « Lisa played football');
+    const at = /football (.+)\. »/.exec(ask.prompt)![1]!;
+    expect(text(ask, `${at.charAt(0).toUpperCase()}${at.slice(1)}, did Lisa play football?`)).toBe(true);
+  });
+
+  it('récit : le temps attendu est nommé (« was watching » n’est pas demandé)', () => {
+    for (const q of questions('a5-phrase', 3)) expect(q.prompt).toContain('au prétérit simple');
+  });
+
+  it('prétérit : pas de « We agreed with me », verbe invariable expliqué', () => {
+    for (const q of questions('a5-preterit-regulier', 3)) expect(q.prompt).not.toContain('with me');
+    const put = find('a5-preterit', 3, '« to put »');
+    expect(put.steps.join(' ')).toContain('garde la même forme');
   });
 
   it('did : le document du niveau 5 est un message, pas une carte postale', () => {
