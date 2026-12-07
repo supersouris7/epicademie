@@ -94,4 +94,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'p6-vitesse', version: 1, lot: 'rp-st-6e-02', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'p6-sources-conversions', version: 2, lot: 'rp-st-6e-02', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'p6-circuit', version: 2, lot: 'rp-st-6e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'v6-cellule', version: 2, lot: 'rp-st-6e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'v6-classification', version: 2, lot: 'rp-st-6e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'v6-reproduction', version: 2, lot: 'rp-st-6e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'v6-developpement', version: 2, lot: 'rp-st-6e-03', date: '2026-12-07', verdict: 'ok' },
 ];
