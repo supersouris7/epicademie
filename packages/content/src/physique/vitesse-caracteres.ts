@@ -3,7 +3,7 @@ import { dec, div, isDecimal, mul, r, type Rational } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import { association } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { referencesInteractions } from './donnees-interactions.ts';
+import { referencesInteractions, sensInteractions } from './donnees-interactions.ts';
 
 // ——— La vitesse : direction, sens, valeur ; relation et unités (4e) ———
 
@@ -51,8 +51,7 @@ const CARACTERES = ['direction', 'sens', 'valeur'] as const;
 type Caractere = (typeof CARACTERES)[number];
 
 const DEFINITION: Record<Caractere, string> = {
-  direction:
-    'La direction est la droite suivant laquelle l’objet se déplace (deux droites parallèles donnent la même direction).',
+  direction: 'La direction est la droite suivie par l’objet : deux droites parallèles ont la même direction.',
   sens: 'Le sens indique vers quel côté l’objet avance sur cette droite.',
   valeur: 'La valeur est un nombre accompagné d’une unité, comme des m/s ou des km/h.',
 };
@@ -73,7 +72,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Une vitesse a trois caractéristiques : la droite suivie, le côté vers lequel on avance et un nombre avec son unité.',
-    steps: [DEFINITION[c], `Ici : **${t[c]}**.`],
+    steps: [
+      'Repère les trois informations : la droite suivie, le côté de déplacement et le nombre.',
+      `Retiens la définition. ${DEFINITION[c]}`,
+      `Choisis l’information qui correspond : **${t[c]}**.`,
+    ],
     targetSeconds: 30,
   };
 };
@@ -134,10 +137,12 @@ const niveau2 = (rng: Rng): QuestionDraft => {
         rng,
         CARACTERES.map((c) => [c, t[c]] as const),
       ),
-      hint: 'Repère d’abord le nombre avec son unité, puis distingue la droite suivie et le côté vers lequel on va.',
+      hint: 'Repère d’abord le nombre avec son unité. Distingue ensuite la droite suivie et le côté.',
       steps: [
-        `${DEFINITION.direction} ${DEFINITION.sens} ${DEFINITION.valeur}`,
-        `**Direction : ${t.direction} ; sens : ${t.sens} ; valeur : ${t.valeur}**.`,
+        `Repère le nombre avec son unité. C’est la valeur : ${t.valeur}.`,
+        `Cherche la droite suivie. C’est la direction : ${t.direction}.`,
+        `Regarde vers quel côté on avance. C’est le sens : ${t.sens}.`,
+        `Associe : **direction : ${t.direction} ; sens : ${t.sens} ; valeur : ${t.valeur}**.`,
       ],
       targetSeconds: 45,
     };
@@ -152,8 +157,13 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     prompt: `${p.texte} Qu’est-ce qui distingue les deux vitesses ?`,
     answer,
     traps: tr,
-    hint: 'Compare dans l’ordre : les droites suivies (sont-elles parallèles ?), puis le côté vers lequel on va, puis le nombre avec son unité.',
-    steps: [p.why, `Réponse : **${DIFFERENCE[bon]}**.`],
+    hint: 'Compare les droites suivies : sont-elles parallèles ? Compare ensuite le côté, puis le nombre.',
+    steps: [
+      'Compare les droites suivies, puis le côté vers lequel on avance.',
+      'Compare ensuite les nombres avec leur unité.',
+      `Observe la différence. ${p.why}`,
+      `Conclus : **${DIFFERENCE[bon]}**.`,
+    ],
     targetSeconds: 45,
   };
 };
@@ -182,7 +192,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [div(r(t), r(d)), 'Tu as divisé la durée par la distance : c’est l’inverse.'],
       ]),
       hint: 'La valeur de la vitesse dit combien de mètres sont parcourus en une seconde.',
-      steps: ['Mouvement uniforme : v = d ÷ t.', `v = ${d} ÷ ${t} = **${v} m/s**.`],
+      steps: [
+        `Repère la distance et la durée : ${d} m et ${t} s.`,
+        'Applique la relation du mouvement uniforme : v = d ÷ t.',
+        `Calcule : ${d} ÷ ${t} = **${v} m/s**.`,
+      ],
       targetSeconds: 40,
     };
   if (type === 1)
@@ -193,7 +207,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [div(r(v), r(t)), 'Pour obtenir une distance, on multiplie la vitesse par la durée.'],
       ]),
       hint: 'La même distance est parcourue à chaque seconde.',
-      steps: ['d = v × t.', `d = ${v} × ${t} = **${d} m**.`],
+      steps: [
+        `Repère la vitesse et la durée : ${v} m/s et ${t} s.`,
+        'Applique la relation du mouvement uniforme : d = v × t.',
+        `Calcule : ${v} × ${t} = **${d} m**.`,
+      ],
       targetSeconds: 40,
     };
   return {
@@ -203,13 +221,19 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       [div(r(v), r(d)), 'Tu as divisé la vitesse par la distance : c’est l’inverse.'],
     ]),
     hint: 'Combien de fois la distance parcourue en une seconde tient-elle dans le trajet ?',
-    steps: ['t = d ÷ v.', `t = ${d} ÷ ${v} = **${t} s**.`],
+    steps: [
+      `Repère la distance et la vitesse : ${d} m et ${v} m/s.`,
+      'Applique la relation du mouvement uniforme : t = d ÷ v.',
+      `Calcule : ${d} ÷ ${v} = **${t} s**.`,
+    ],
     targetSeconds: 40,
   };
 };
 
 /** 1 m/s = 3,6 km/h : multiples de 5 m/s, donc de 18 km/h, pour des résultats entiers. */
-const RAPPEL = '1 h = 3 600 s : 1 m/s correspond à 3 600 m en 1 h, soit 3,6 km/h.';
+
+/** Grand entier avec ses milliers séparés : « 288 000 ». */
+const milliers = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
 
 const niveau4 = (rng: Rng): QuestionDraft => {
   const k = rng.int(1, 24);
@@ -225,7 +249,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         [r(ms * 60), 'Une heure compte 3 600 s (et non 60), et il faut des kilomètres.'],
       ]),
       hint: 'Cherche d’abord la distance parcourue en une heure, puis écris-la en kilomètres.',
-      steps: [RAPPEL, `${ms} × 3,6 = **${kmh} km/h**.`],
+      steps: [
+        `Cherche la distance parcourue en 1 h, soit 3 600 s : ${ms} × 3 600 = ${milliers(ms * 3600)} m.`,
+        `Convertis les mètres en kilomètres : divise par 1 000.`,
+        `Écris le résultat : ${milliers(ms * 3600)} m en 1 h, soit **${kmh} km/h**.`,
+      ],
       targetSeconds: 60,
     };
   return {
@@ -236,7 +264,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       [r(kmh * 1000), 'Tu as converti la distance en mètres, mais pas l’heure en secondes.'],
     ]),
     hint: 'Écris la distance en mètres et l’heure en secondes.',
-    steps: [`${kmh} km/h = ${kmh * 1000} m en 3 600 s.`, `${kmh * 1000} ÷ 3 600 = **${ms} m/s**.`],
+    steps: [
+      `Convertis la distance en mètres : ${kmh} km = ${milliers(kmh * 1000)} m.`,
+      'Convertis la durée en secondes : 1 h = 3 600 s.',
+      `Divise la distance par la durée : ${milliers(kmh * 1000)} ÷ 3 600 = **${ms} m/s**.`,
+    ],
     targetSeconds: 60,
   };
 };
@@ -264,7 +296,12 @@ const chronometre = (rng: Rng): QuestionDraft => {
       [r(d * ms), 'La durée s’obtient en divisant la distance par la valeur de la vitesse.'],
     ]),
     hint: 'Accorde les unités avant d’utiliser la relation entre distance, vitesse et durée.',
-    steps: [`${kmh} km/h = ${kmh} ÷ 3,6 = ${ms} m/s.`, 't = d ÷ v.', `t = ${d} ÷ ${ms} = **${t} s**.`],
+    steps: [
+      `Compare les unités : la distance est en m, la vitesse en km/h.`,
+      `Convertis la vitesse en m/s : ${kmh} ÷ 3,6 = ${ms} m/s.`,
+      'Applique la relation du mouvement uniforme : t = d ÷ v.',
+      `Calcule : ${d} ÷ ${ms} = **${t} s**.`,
+    ],
     targetSeconds: 120,
   };
 };
@@ -300,7 +337,12 @@ const classement = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'On ne compare que des valeurs écrites dans la même unité.',
-    steps: [why, `La plus grande valeur est ${max} m/s : **le mobile ${NOMS[valeurs.indexOf(max)]}**.`],
+    steps: [
+      'Repère les unités : il faut toutes les valeurs en m/s.',
+      `Convertis B : ${(b * 18) / 5} ÷ 3,6 = ${b} m/s.`,
+      `Calcule C : ${c * duree} ÷ ${duree} = ${c} m/s.`,
+      `Compare avec A, ${a} m/s : la plus grande valeur désigne **le mobile ${NOMS[valeurs.indexOf(max)]}**.`,
+    ],
     targetSeconds: 120,
   };
 };
@@ -314,10 +356,18 @@ export const vitesseCaracteres: Skill = {
   title: 'La vitesse : direction, sens et valeur',
   levels: 5,
   version: 2,
+  sens: [
+    sensInteractions(
+      'savais-tu',
+      'Dans un premier modèle simplifié, les planètes suivent des cercles à vitesse constante.',
+      'planetes',
+    ),
+  ],
   lesson: {
     memo: [
-      'La **vitesse** d’un mobile a une direction (la droite suivie, la même pour des droites parallèles), un sens (le côté vers lequel il avance) et une valeur (par exemple 20 m/s).',
-      'Dans un mouvement uniforme, v = d ÷ t. Pour passer des m/s aux km/h, multiplie par 3,6 : 10 m/s = 36 km/h, car 1 h = 3 600 s.',
+      'La **vitesse** d’un mobile a une direction, un sens et une valeur, comme 20 m/s.',
+      'La direction est la droite suivie ; le sens est le côté vers lequel on avance.',
+      'En mouvement uniforme, v = d ÷ t ; ainsi 10 m/s = 36 km/h.',
     ],
     ...referencesInteractions(
       'vitesse-caracteres',
@@ -327,6 +377,7 @@ export const vitesseCaracteres: Skill = {
       'metre-par-seconde',
       'kilometre-par-heure',
       'heure',
+      'planetes',
     ),
   },
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),

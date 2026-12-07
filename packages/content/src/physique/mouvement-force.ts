@@ -3,7 +3,7 @@ import { r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import { saisie } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { referencesInteractions } from './donnees-interactions.ts';
+import { referencesInteractions, sensInteractions } from './donnees-interactions.ts';
 
 // ——— Mouvement et force : effets d'une action, équilibre (4e) ———
 
@@ -50,7 +50,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'La forme change-t-elle, ou la façon de se déplacer ?',
-    steps: [e.why, `Effet observé de la force : **${e.bon}**.`],
+    steps: [
+      'Observe l’objet avant et après l’action.',
+      `Demande-toi si sa forme ou son mouvement change. ${e.why}`,
+      `Conclus : **${e.bon}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -101,7 +105,12 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Regarde la forme de la trajectoire (direction) et les distances parcourues (valeur).',
-    steps: [m.why, `Donc **${m.bon}**.`],
+    steps: [
+      'Regarde la trajectoire : une droite garde la même direction, un cercle non.',
+      'Regarde ensuite si la valeur augmente, diminue ou reste la même.',
+      `Observe ce cas. ${m.why}`,
+      `Conclus : **${m.bon}**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -112,6 +121,8 @@ const CHANGEMENTS = [
   { texte: 'Une voiture suit un virage à vitesse de valeur constante.', quoi: 'la direction' },
   { texte: 'Un train ralentit sur une voie droite.', quoi: 'la valeur' },
   { texte: 'Un patineur tourne en rond à allure régulière.', quoi: 'la direction' },
+  { texte: 'Une luge prend de plus en plus de vitesse sur une pente droite.', quoi: 'la valeur' },
+  { texte: 'Une balle roule droit vers un mur, rebondit et revient par le même chemin.', quoi: 'le sens' },
 ] as const;
 
 const niveau3 = (rng: Rng): QuestionDraft => {
@@ -133,8 +144,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     },
     hint: 'Pour le second mot, rappelle-toi comment on modélise une action en physique.',
     steps: [
-      `Dans cette situation, c’est **${c.quoi}** qui change.`,
-      'Ce qui modifie le mouvement d’un corps est une **force**.',
+      'Compare la vitesse avant et après : valeur, direction, sens.',
+      `Repère ce qui change ici : **${c.quoi}**.`,
+      'Retiens qu’une action qui modifie un mouvement est modélisée par une force.',
+      `Écris : **${c.quoi}**, puis **force**.`,
     ],
     targetSeconds: 55,
   };
@@ -160,7 +173,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         [2 * v, 'Deux forces qui s’annulent ont la même valeur : on n’ajoute rien.'],
       ]),
       hint: 'À l’équilibre avec deux forces, elles se compensent exactement.',
-      steps: ['L’objet est en équilibre : les deux forces s’annulent.', `Elles ont donc la même valeur : **${v} N**.`],
+      steps: [
+        'Repère l’état de l’objet : il reste immobile, donc il est en équilibre.',
+        'Retiens qu’à l’équilibre, les deux forces s’annulent.',
+        `Donne la même valeur à la seconde force : **${v} N**.`,
+      ],
       targetSeconds: 60,
     };
   const { answer, traps: t } = saisie(
@@ -173,6 +190,8 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       'de bas en haut',
       'du bas vers le haut',
       'verticalement vers le haut',
+      'vers le haut verticalement',
+      'à la verticale vers le haut',
     ],
     [
       ['vers le bas', 'Les deux forces s’additionneraient vers le bas : l’objet ne resterait pas en équilibre.'],
@@ -185,7 +204,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Pour s’annuler, les deux forces doivent s’opposer.',
-    steps: ['À l’équilibre, la seconde force compense celle de la Terre.', 'Elle agit **vers le haut**.'],
+    steps: [
+      'Repère la force de la Terre : elle agit vers le bas.',
+      'Retiens qu’à l’équilibre, la seconde force doit la compenser.',
+      'Choisis le sens opposé : **vers le haut**.',
+    ],
     targetSeconds: 60,
   };
 };
@@ -240,7 +263,12 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Examine pour chaque phase la valeur (les distances) puis la direction (la forme de la trajectoire).',
-    steps: [why, `Réponse : **${bon}**.`],
+    steps: [
+      'Regarde les distances de chaque phase : si elles changent, la valeur change.',
+      'Regarde aussi la forme : sur un cercle, la direction change.',
+      'Retiens les phases où la vitesse change. Une force modifie alors le mouvement.',
+      `Réponds : **${bon}**.`,
+    ],
     targetSeconds: 120,
   };
 };
@@ -251,11 +279,19 @@ export const mouvementForce: Skill = {
   id: 'p4-mouvement-force',
   title: 'Mouvement et force',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    sensInteractions(
+      'usage',
+      'Une balance, un ressort ou tes muscles permettent d’étudier des situations d’équilibre.',
+      'equilibre-programme',
+    ),
+  ],
   lesson: {
     memo: [
-      'Une **force** peut déformer un corps ou modifier son mouvement : quand la valeur ou la direction de la vitesse change, une action s’exerce.',
-      'Un corps au repos est en **équilibre** quand les forces qu’il subit s’annulent : une lampe suspendue est tirée vers le haut par son câble autant qu’elle est attirée vers le bas.',
+      'Une **force** peut déformer un corps ou modifier son mouvement.',
+      'Le mouvement est modifié quand la vitesse change : valeur, direction ou sens.',
+      'Un corps au repos est en **équilibre** quand ses forces s’annulent, comme une lampe suspendue.',
     ],
     ...referencesInteractions(
       'variation',
