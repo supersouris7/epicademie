@@ -563,6 +563,10 @@ export const SOURCES: readonly Source[] = [
     textDate: '2022-12-12',
     consultedOn: '2026-11-26',
   },
+  // Sens des notions « Le vivant » (repasse rp-st-6e-03).
+  { ...tlfi('cytologie', 'cytologie', 'cytologie'), consultedOn: '2026-12-07' },
+  { ...tlfi('taxinomie', 'taxinomie', 'taxinomiste'), consultedOn: '2026-12-07' },
+  { ...tlfi('embryologie', 'embryologie', 'embryologie'), consultedOn: '2026-12-07' },
   // Nutrition (lot st-6e-04).
   { ...tlfi('etiolement', 'étiolement', '%C3%A9tiolement'), consultedOn: '2026-11-29' },
   { ...tlfi('fermentation', 'fermentation', 'fermentation'), consultedOn: '2026-11-30' },

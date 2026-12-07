@@ -5,55 +5,73 @@ import { compter, completer, document, ecrit, formes, notion, paires, qcm, range
 
 // ——— Reproduction : pollinisation, pollinisateurs, appareil reproducteur humain, fécondation (6e) ———
 
-const POLLEN = 'La pollinisation est le transport du pollen de l’étamine au stigmate du pistil.';
-const FRUIT = 'Après la pollinisation et la fécondation, la fleur se transforme en fruit et les ovules en graines.';
-const GAMETES = 'La fécondation réunit un gamète mâle et un gamète femelle en une cellule unique.';
+const ROLE = 'Repère le rôle décrit dans la question.';
 
 const FLEUR: readonly (readonly [string, string])[] = [
-  ['l’étamine', 'l’organe mâle de la fleur, qui produit le pollen'],
-  ['le pistil', 'l’organe femelle, au centre de la fleur'],
-  ['le pollen', 'la poussière très fine, souvent jaune, produite par les étamines'],
-  ['l’ovule de la fleur', 'ce qui, après la fécondation, devient une graine'],
-  ['la graine', 'ce qui provient du développement de l’ovule'],
-  ['la pollinisation', 'le transport du pollen jusqu’au stigmate'],
+  ['l’étamine', 'organe mâle'],
+  ['le pistil', 'organe femelle'],
+  ['le pollen', 'poussière très fine'],
+  ['l’ovule de la fleur', 'future graine'],
+  ['le fruit', 'contient les graines'],
+  ['la pollinisation', 'transport du pollen'],
 ];
 
 const HUMAIN: readonly (readonly [string, string])[] = [
   ['les testicules', 'produisent les spermatozoïdes'],
-  ['les ovaires', 'produisent les ovules et des hormones sexuelles'],
-  ['les trompes', 'relient les ovaires à l’utérus et laissent passer l’ovule'],
-  ['l’utérus', 'organe musculeux où se déroule la grossesse'],
-  ['le vagin', 'canal qui va de l’utérus à la vulve'],
-  ['le pénis', 'organe copulateur de l’homme'],
+  ['les ovaires', 'produisent les ovules'],
+  ['les trompes', 'conduisent l’ovule'],
+  ['l’utérus', 'abrite la grossesse'],
+  ['le vagin', 'canal vers la vulve'],
+  ['le pénis', 'organe copulateur'],
 ];
 
+/** Descriptions complètes (questions à une réponse) ; les courtes servent aux associations. */
+const DETAIL: Record<string, string> = {
+  'l’étamine': 'l’organe mâle de la fleur, qui produit le pollen',
+  'le pistil': 'l’organe femelle, au centre de la fleur',
+  'le pollen': 'la poussière très fine, souvent jaune, produite par les étamines',
+  'les testicules': 'produisent les spermatozoïdes',
+  'les ovaires': 'produisent les ovules et des hormones sexuelles',
+  'les trompes': 'relient les ovaires à l’utérus et laissent passer l’ovule',
+  'l’utérus': 'organe musculeux où se déroule la grossesse',
+  'le vagin': 'canal qui va de l’utérus à la vulve',
+  'le pénis': 'organe copulateur de l’homme',
+};
+const detail = (nom: string) => DETAIL[nom] ?? '';
+
 const autresOrganes = (nom: string): Faux[] =>
-  HUMAIN.filter((o) => o[0] !== nom).map(([n, role]) => [n, `${maj(n)} : ${role}.`]);
+  HUMAIN.filter((o) => o[0] !== nom).map(([n]) => [n, `${maj(n)} : ${detail(n)}.`]);
 
 const niveau1 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
-    const [nom, role] = rng.pick(HUMAIN.slice(0, 4));
+    const [nom] = rng.pick(HUMAIN.slice(0, 4));
     return qcm(rng, {
-      prompt: `Appareil reproducteur humain : quel élément correspond à cette description : « ${role} » ?`,
+      prompt: `Appareil reproducteur humain : quel élément correspond à cette description : « ${detail(nom)} » ?`,
       bon: nom,
       faux: rng.shuffle(autresOrganes(nom)).slice(0, 2),
       hint: 'Appuie-toi sur la fonction décrite.',
-      pourquoi: [`${maj(nom)} : ${role}.`],
+      pas: [ROLE, 'Élimine les organes qui ont un autre rôle.'],
     });
   }
-  const [nom, role] = rng.pick(FLEUR.slice(0, 3));
+  const [nom] = rng.pick(FLEUR.slice(0, 3));
   return qcm(rng, {
-    prompt: `Reproduction d’une plante à fleurs : de quoi parle-t-on avec « ${role} » ?`,
+    prompt: `Reproduction d’une plante à fleurs : de quoi parle-t-on avec « ${detail(nom)} » ?`,
     bon: nom,
     faux: FLEUR.slice(0, 3)
       .filter((f) => f[0] !== nom)
-      .map(([n, d]): Faux => [n, `${maj(n)} : ${d}.`]),
+      .map(([n]): Faux => [n, `${maj(n)} : ${detail(n)}.`]),
     hint: 'Distingue les deux organes de la fleur et la poussière qui voyage.',
-    pourquoi: [`${maj(nom)} : ${role}.`],
+    pas: ['Imagine une fleur : des étamines autour, un pistil au centre.', ROLE],
   });
 };
 
-const SITUATIONS: readonly { q: string; bon: string; faux: readonly Faux[]; hint: string; pourquoi: string }[] = [
+const SITUATIONS: readonly {
+  q: string;
+  bon: string;
+  faux: readonly Faux[];
+  hint: string;
+  pas: readonly [string, string];
+}[] = [
   {
     q: 'Lors de la pollinisation, d’où le pollen part-il et où arrive-t-il ?',
     bon: 'de l’étamine au stigmate du pistil',
@@ -63,7 +81,7 @@ const SITUATIONS: readonly { q: string; bon: string; faux: readonly Faux[]; hint
       ['du fruit à la graine', 'Le fruit et les graines se forment après la pollinisation.'],
     ],
     hint: 'Quel organe de la fleur produit le pollen ?',
-    pourquoi: POLLEN,
+    pas: ['Cherche qui fabrique le pollen : l’étamine.', 'Suis le grain jusqu’au stigmate, en haut du pistil.'],
   },
   {
     q: 'Chez l’être humain, quel type de fécondation a lieu ?',
@@ -77,7 +95,7 @@ const SITUATIONS: readonly { q: string; bon: string; faux: readonly Faux[]; hint
       ['aucune fécondation', 'La reproduction humaine passe par la rencontre de deux gamètes.'],
     ],
     hint: 'La rencontre des gamètes a-t-elle lieu dans le corps ou en dehors ?',
-    pourquoi: 'Chez l’être humain, la rencontre des gamètes se fait dans le corps.',
+    pas: ['Pense au lieu où les deux gamètes se rencontrent.', 'Retiens : chez l’être humain, c’est dans le corps.'],
   },
   {
     q: 'Que fait un insecte pollinisateur pour la plante ?',
@@ -88,21 +106,25 @@ const SITUATIONS: readonly { q: string; bon: string; faux: readonly Faux[]; hint
       ['il transforme les racines en fruits', 'C’est la fleur qui se transforme en fruit.'],
     ],
     hint: 'Pense au nom : pollinisateur.',
-    pourquoi: POLLEN,
+    pas: [
+      'Lis le mot « pollinisateur » : il contient « pollen ».',
+      'Imagine l’insecte qui passe d’une fleur à l’autre.',
+    ],
   },
 ];
 
 const niveau2 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 2);
-  if (t === 0) return paires(rng, FLEUR, 3, 'Fleur : associe chaque mot à sa description');
-  if (t === 1) return paires(rng, HUMAIN, 3, 'Appareil reproducteur humain : associe chaque élément à sa fonction');
+  if (t === 0) return paires(rng, FLEUR, 3, 'Fleur : associe chaque mot à sa description', true);
+  if (t === 1)
+    return paires(rng, HUMAIN, 3, 'Appareil reproducteur humain : associe chaque élément à sa fonction', true);
   const cas = rng.pick(SITUATIONS);
   return qcm(rng, {
     prompt: cas.q,
     bon: cas.bon,
     faux: cas.faux,
     hint: cas.hint,
-    pourquoi: [cas.pourquoi],
+    pas: cas.pas,
   });
 };
 
@@ -134,7 +156,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       accepte: formes(mots.m, ...mots.art),
       faux: mots.faux.map((f): Faux => [f, DEFINITIONS[f] ?? '']),
       hint: 'Transporter n’est pas la même chose que fusionner.',
-      pourquoi: [mots.m === 'pollinisation' ? POLLEN : GAMETES],
+      pas:
+        mots.m === 'pollinisation'
+          ? ['Repère le verbe clé : transporter le pollen.', 'Cherche le mot de la même famille que « pollen ».']
+          : ['Repère le mot clé : fusion de deux gamètes.', 'Distingue ce moment du simple transport du pollen.'],
     });
   }
   if (t === 1)
@@ -148,7 +173,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         'le fruit contient des graines',
       ],
       hint: 'Le pollen doit d’abord voyager.',
-      pourquoi: [POLLEN, FRUIT],
+      pas: [
+        'Commence par le pollen encore sur les étamines.',
+        'Place la fécondation après son arrivée sur le stigmate.',
+      ],
     });
   if (t === 2)
     return completer(rng, {
@@ -159,7 +187,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         ['graines', 'pollens', 'stigmates'],
       ],
       hint: 'Pense à ce que l’on trouve dans une pomme.',
-      pourquoi: [FRUIT],
+      pas: [
+        'Pense à une fleur de pommier qui donne une pomme.',
+        'Regarde dans la pomme : les pépins sont les graines.',
+      ],
     });
   const gamete = rng.pick([
     { q: 'la cellule reproductrice mâle, chez l’être humain', m: 'spermatozoïde', art: ['le', 'un'], faux: 'ovule' },
@@ -167,17 +198,20 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   ]);
   return ecrit({
     prompt: `Comment nomme-t-on ${gamete.q} ?`,
-    accepte: formes(gamete.m, ...gamete.art),
+    accepte: [
+      ...formes(gamete.m, ...gamete.art),
+      ...(gamete.m === 'ovule' ? formes('ovocyte', 'l’', 'un') : formes('spermatozoïdes', 'les', 'des')),
+    ],
     faux: [
       [gamete.faux, 'C’est l’autre gamète.'],
       ['pollen', 'Le pollen concerne les plantes à fleurs.'],
     ],
     hint: 'Il y a deux gamètes : un mâle et un femelle.',
-    pourquoi: [GAMETES],
+    pas: ['Repère qui produit cette cellule : mâle ou femelle.', 'Retiens les deux gamètes : un pour chaque sexe.'],
   });
 };
 
-const IDEES: readonly { q: string; bon: string; faux: readonly Faux[]; pourquoi: string }[] = [
+const IDEES: readonly { q: string; bon: string; faux: readonly Faux[]; pas: readonly [string, string] }[] = [
   {
     q: 'Pourquoi parle-t-on d’une coopération entre une plante à fleurs et l’insecte qui la pollinise ?',
     bon: 'chacun tire profit de la relation : l’insecte se nourrit, la plante se reproduit',
@@ -186,7 +220,7 @@ const IDEES: readonly { q: string; bon: string; faux: readonly Faux[]; pourquoi:
       ['aucun des deux n’en tire profit', 'La pollinisation est un exemple d’interaction mutualiste.'],
       ['la plante chasse l’insecte pour le manger', 'Ce serait une prédation, pas une coopération.'],
     ],
-    pourquoi: 'La pollinisation illustre une interaction mutualiste.',
+    pas: ['Cherche ce que gagne l’insecte : de la nourriture.', 'Cherche ce que gagne la plante : son pollen voyage.'],
   },
   {
     q: 'Quelle situation relève de la reproduction, au sens biologique, plutôt que des autres dimensions de la sexualité ?',
@@ -196,7 +230,7 @@ const IDEES: readonly { q: string; bon: string; faux: readonly Faux[]; pourquoi:
       ['les sentiments que l’on éprouve pour une personne', 'C’est la dimension psycho-émotionnelle.'],
       ['les habitudes et les traditions d’une société', 'C’est la dimension sociale.'],
     ],
-    pourquoi: 'La reproduction est la dimension biologique ; la sexualité a aussi d’autres dimensions.',
+    pas: ['Cherche ce qui concerne le corps et ses cellules.', 'Écarte la loi, les sentiments et les habitudes.'],
   },
   {
     q: 'Les pollinisateurs se raréfient près d’un verger de pommiers. Quelle conséquence faut-il craindre ?',
@@ -206,7 +240,10 @@ const IDEES: readonly { q: string; bon: string; faux: readonly Faux[]; pourquoi:
       ['aucune, car les pommiers n’ont pas de fleurs', 'Les pommiers fleurissent, puis donnent des fruits.'],
       ['des pommes qui apparaissent sans aucune fleur', 'Le fruit vient de la transformation de la fleur.'],
     ],
-    pourquoi: 'La pomme fait partie des cultures qui dépendent des insectes pollinisateurs.',
+    pas: [
+      'Pense au rôle des insectes : ils transportent le pollen.',
+      'Suis la chaîne : moins de pollinisation, moins de fruits.',
+    ],
   },
   {
     q: 'Quel facteur lié aux pratiques agricoles contribue au déclin des pollinisateurs ?',
@@ -216,14 +253,14 @@ const IDEES: readonly { q: string; bon: string; faux: readonly Faux[]; pourquoi:
       ['la présence d’habitats préservés', 'Des habitats préservés leur sont favorables.'],
       ['le transport du pollen par ces insectes', 'C’est leur activité utile, pas une cause de déclin.'],
     ],
-    pourquoi: 'Les produits phytosanitaires figurent parmi les facteurs du déclin.',
+    pas: ['Cherche ce qui peut nuire aux insectes.', 'Écarte ce qui les nourrit ou les abrite.'],
   },
 ];
 
 const niveau4 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 3);
   if (t === 0)
-    return paires(rng, HUMAIN, 5, 'Sans aide, associe cinq éléments de l’appareil reproducteur à leur fonction');
+    return paires(rng, HUMAIN, 5, 'Sans aide, associe cinq éléments de l’appareil reproducteur à leur fonction', true);
   if (t === 1) {
     const idee = rng.pick(IDEES);
     return qcm(rng, {
@@ -231,7 +268,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       bon: idee.bon,
       faux: idee.faux,
       hint: 'Raisonne sur qui profite de quoi, et sur ce qui est biologique.',
-      pourquoi: [idee.pourquoi],
+      pas: idee.pas,
     });
   }
   if (t === 2) {
@@ -240,26 +277,25 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       { i: 1, accepte: formes('ovaires', 'les').concat(formes('ovaire', 'l’', 'un')) },
       { i: 3, accepte: formes('utérus', 'l’', 'un') },
     ]);
-    const [nom, role] = HUMAIN[o.i] ?? ['', ''];
+    const nom = HUMAIN[o.i]?.[0] ?? '';
     return ecrit({
-      prompt: `Écris le nom scientifique de cet élément de l’appareil reproducteur : « ${role} ».`,
+      prompt: `Écris le nom scientifique de cet élément de l’appareil reproducteur : « ${detail(nom)} ».`,
       accepte: o.accepte,
       faux: autresOrganes(nom).map(([n, why]): Faux => [n.replace(/^(les |le |l’)/, ''), why]),
       hint: 'Que fait cet élément : produire des cellules reproductrices, ou abriter la grossesse ?',
-      pourquoi: [`${maj(nom)} : ${role}.`],
+      pas: [ROLE, 'Retrouve l’organe de l’appareil reproducteur qui assure ce rôle.'],
     });
   }
   return ecrit({
-    prompt:
-      'Une fleur est visitée par des insectes, puis elle se transforme. Quel nom donne-t-on à ce qui contient les graines ?',
-    accepte: formes('fruit', 'le', 'un'),
+    prompt: 'Une abeille dépose du pollen sur un pistil. Écris le nom de la partie du pistil qui le reçoit.',
+    accepte: formes('stigmate', 'le', 'un'),
     faux: [
-      ['ovule', 'L’ovule devient la graine, pas ce qui la contient.'],
-      ['étamine', 'L’étamine produit le pollen.'],
-      ['pollen', 'Le pollen est transporté avant la formation des graines.'],
+      ['étamine', 'L’étamine produit le pollen : elle ne fait pas partie du pistil.'],
+      ['ovaire', 'L’ovaire fait partie du pistil, mais le pollen se dépose ailleurs.'],
+      ['pistil', 'Le pistil est l’organe entier : on demande la partie qui reçoit le pollen.'],
     ],
-    hint: 'La fleur elle-même se transforme.',
-    pourquoi: [FRUIT],
+    hint: 'Le pistil comprend l’ovaire, le style et une troisième partie.',
+    pas: ['Décompose le pistil : ovaire, style et une troisième partie.', 'Cherche la partie où arrive le pollen.'],
   });
 };
 
@@ -272,12 +308,12 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   const traitees = rng.pick([28, 31, 35, 38]);
   const visites = rng.pick([40, 48, 52]);
   const peu = rng.pick([11, 14, 17]);
-  const figure = document(`Essai sur des ${culture} (mesures inventées pour l’exercice, sur 100 fleurs par lot)`, [
+  const figure = document(`Essai (culture : ${culture}), mesures inventées pour l’exercice, 100 fleurs par lot`, [
     `Lot 1, fleurs accessibles aux insectes, sans pesticide : ${visites} visites en une heure, ${libres} fruits.`,
     `Lot 2, fleurs enfermées dans un filet fin avant leur ouverture : 0 visite, ${ensachees} fruits.`,
     `Lot 3, fleurs accessibles dans une parcelle traitée avec un insecticide : ${peu} visites, ${traitees} fruits.`,
   ]);
-  const code = `essai ${culture} : lot 1 = ${libres}, lot 2 = ${ensachees}, lot 3 = ${traitees} fruits`;
+  const code = `essai (culture : ${culture} ; lots 1, 2, 3 : ${libres}, ${ensachees}, ${traitees} fruits)`;
   const t = rng.int(0, 2);
   if (t === 0)
     return compter({
@@ -290,7 +326,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [libres - traitees, 'Tu as comparé avec le lot 3, pas avec le lot 2.'],
       ],
       hint: 'Repère les lots 1 et 2, puis calcule la différence.',
-      pourquoi: [`${libres} − ${ensachees} = ${libres - ensachees}.`],
+      pas: [
+        `Relève les fruits : lot 1, ${libres} ; lot 2, ${ensachees}.`,
+        `Calcule l’écart : ${libres} − ${ensachees} = ${libres - ensachees}.`,
+      ],
     });
   if (t === 1) {
     const bon = 'les visites d’insectes favorisent la formation des fruits';
@@ -304,7 +343,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         ['les visites d’insectes ne changent rien', 'L’écart entre les deux lots est grand.'],
       ],
       hint: 'Qu’est-ce qui change entre les deux lots, et quel résultat change ?',
-      pourquoi: ['Seul l’accès des insectes diffère entre les lots 1 et 2.', FRUIT],
+      pas: [
+        'Repère ce qui change : les insectes accèdent ou non aux fleurs.',
+        'Compare ensuite le nombre de fruits des deux lots.',
+      ],
     });
   }
   const bon = 'dans ces mesures, la parcelle traitée reçoit moins de visites et donne moins de fruits';
@@ -321,9 +363,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ],
     ],
     hint: 'Compare visites et fruits, sans aller au-delà des mesures.',
-    pourquoi: [
-      `Lot 3 : ${peu} visites et ${traitees} fruits, contre ${visites} et ${libres}.`,
-      'Les produits phytosanitaires font partie des facteurs du déclin des pollinisateurs.',
+    pas: [
+      `Compare les visites : ${visites} pour le lot 1, ${peu} pour le lot 3.`,
+      `Compare les fruits : ${libres} pour le lot 1, ${traitees} pour le lot 3.`,
     ],
   });
 };
@@ -331,9 +373,19 @@ const niveau5 = (rng: Rng): QuestionDraft => {
 export const reproduction = notion({
   id: 'v6-reproduction',
   title: 'La reproduction',
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: '35 % de ce que nous mangeons dépend de la pollinisation par les insectes.',
+      source: 'ecologie-pollinisateurs',
+      citation: '35 % de ce que nous mangeons dépend ainsi de la pollinisation par les insectes.',
+    },
+  ],
   memo: [
-    'Chez la plante à fleurs, la **pollinisation** porte le **pollen** de l’**étamine** au **pistil**. Après la **fécondation**, la fleur devient fruit et les ovules graines. Les insectes **pollinisateurs** coopèrent avec la plante ; les **pesticides** contribuent à leur déclin.',
-    'Chez l’être humain, les testicules produisent les **spermatozoïdes** et les ovaires les **ovules**. La fécondation est interne ; la grossesse se déroule dans l’**utérus**. La reproduction est la part biologique de la sexualité, qui a aussi des dimensions psycho-émotionnelle, juridique et sociale.',
+    'La **pollinisation** porte le **pollen** de l’**étamine** au **pistil** ; après la **fécondation**, la fleur devient fruit.',
+    'Les insectes **pollinisateurs** aident la plante ; les **pesticides** contribuent à leur déclin.',
+    'Humain : **spermatozoïdes**, **ovules**, grossesse dans l’**utérus** ; la sexualité a aussi des dimensions psycho-émotionnelle, juridique et sociale.',
   ],
   faits: [
     'fruit-graines',

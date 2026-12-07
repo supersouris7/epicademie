@@ -159,6 +159,14 @@ const FAITS_PROPRES: readonly Fait[] = [
     'adolescence',
     "les transformations phys. et psychiques qui se produisent entre l'enfance et l'âge adulte",
   ),
+  // Sens des notions (repasse rp-st-6e-03).
+  tl('cytologie', 'cytologie', "Science qui a pour objet l'étude de la cellule"),
+  tl('taxinomie', 'taxinomie', 'Science des lois et des principes de la classification des organismes vivants'),
+  tl(
+    'embryologie',
+    'embryologie',
+    "Science qui traite de l'embryon, du développement d'un être vivant, de la conception à la naissance.",
+  ),
   // Biodiversité actuelle et passée.
   fait(
     'non-aviens',

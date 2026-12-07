@@ -17,34 +17,47 @@ import {
 
 // ——— Développement : cycles de vie, métamorphose, développement humain dans l'utérus, puberté (6e) ———
 
-const PLACENTA = 'Le placenta assure les échanges nutritifs et gazeux entre la mère et le fœtus.';
 const SEMAINES = 'Dans l’espèce humaine, on parle d’embryon jusqu’à la 8e semaine, puis de fœtus.';
+const LIMITE = 'Retiens la limite : embryon jusqu’à la 8e semaine, fœtus ensuite.';
 
 const MOTS: readonly (readonly [string, string])[] = [
-  ['ovipare', 'animal qui pond des œufs, lesquels éclosent après la ponte'],
-  ['vivipare', 'animal dont l’embryon se développe dans le corps de la mère'],
-  ['la métamorphose', 'transformation profonde de la forme après le développement dans l’œuf'],
-  ['la nymphe', 'stade d’un insecte entre la larve et l’adulte'],
-  ['le placenta', 'organe d’échanges entre la mère et le fœtus'],
-  ['le cordon ombilical', 'ce qui relie le fœtus au placenta'],
-  ['la grossesse', 'état de la femme enceinte, jusqu’à l’accouchement'],
-  ['la puberté', 'période où les organes reproducteurs deviennent fonctionnels'],
+  ['ovipare', 'qui pond des œufs'],
+  ['vivipare', 'développement dans la mère'],
+  ['la métamorphose', 'grande transformation de forme'],
+  ['la nymphe', 'entre larve et adulte'],
+  ['le placenta', 'organe d’échanges'],
+  ['le cordon ombilical', 'relie fœtus et placenta'],
+  ['la grossesse', 'femme enceinte'],
+  ['la puberté', 'devenir capable de reproduction'],
 ];
+
+/** Descriptions complètes (questions à une réponse) ; les courtes servent aux associations. */
+const DETAIL: Record<string, string> = {
+  ovipare: 'animal qui pond des œufs, lesquels éclosent après la ponte',
+  vivipare: 'animal dont l’embryon se développe dans le corps de la mère',
+  'la métamorphose': 'transformation profonde de la forme après le développement dans l’œuf',
+  'la nymphe': 'stade d’un insecte entre la larve et l’adulte',
+  'le placenta': 'organe d’échanges entre la mère et le fœtus',
+  'le cordon ombilical': 'ce qui relie le fœtus au placenta',
+  'la grossesse': 'état de la femme enceinte, jusqu’à l’accouchement',
+  'la puberté': 'période où les organes reproducteurs deviennent fonctionnels',
+};
+const detail = (mot: string) => DETAIL[mot] ?? '';
 
 const autresMots = (m: string, n: number, rng: Rng): Faux[] =>
   rng
     .shuffle(MOTS.filter((x) => x[0] !== m))
     .slice(0, n)
-    .map(([mot, d]) => [mot, `${maj(mot)} : ${d}.`]);
+    .map(([mot]) => [mot, `${maj(mot)} : ${detail(mot)}.`]);
 
 const niveau1 = (rng: Rng): QuestionDraft => {
-  const [mot, def] = rng.pick(MOTS);
+  const [mot] = rng.pick(MOTS);
   return qcm(rng, {
-    prompt: `Quel terme correspond à : « ${def} » ?`,
+    prompt: `Quel terme correspond à : « ${detail(mot)} » ?`,
     bon: mot,
     faux: autresMots(mot, 2, rng),
     hint: 'Élimine d’abord les termes qui ne parlent pas du même sujet.',
-    pourquoi: [`${maj(mot)} : ${def}.`],
+    pas: ['Lis bien la description entre guillemets.', 'Élimine les termes dont le sens ne correspond pas.'],
   });
 };
 
@@ -59,7 +72,7 @@ const ANIMAUX = [
 
 const niveau2 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 2);
-  if (t === 0) return paires(rng, MOTS, 3, 'Associe chaque terme à son sens');
+  if (t === 0) return paires(rng, MOTS, 3, 'Associe chaque terme à son sens', true);
   if (t === 1) {
     const a = rng.pick(ANIMAUX);
     return qcm(rng, {
@@ -74,7 +87,10 @@ const niveau2 = (rng: Rng): QuestionDraft => {
         ['pollinisateur', 'Ce terme concerne le transport du pollen.'],
       ],
       hint: 'Le petit se développe-t-il dans un œuf pondu ou dans le corps de sa mère ?',
-      pourquoi: ['Ovipare : des œufs pondus. Vivipare : développement dans le corps de la mère.'],
+      pas: [
+        'Regarde où le petit se développe.',
+        'Associe des œufs pondus à « ovipare », le corps maternel à « vivipare ».',
+      ],
     });
   }
   const c = rng.pick([
@@ -83,7 +99,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     { m: 'le début de la libération d’ovules par les ovaires', type: 'physiologique' },
     { m: 'l’apparition de poils sur le corps', type: 'morphologique' },
     { m: 'la modification de la silhouette', type: 'morphologique' },
-    { m: 'une nouvelle façon de se comporter avec les autres', type: 'comportementale' },
+    { m: 'des réactions nouvelles face aux autres', type: 'comportementale' },
     { m: 'une nouvelle façon d’agir avec son entourage', type: 'comportementale' },
   ]);
   const sens: Record<string, string> = {
@@ -98,7 +114,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       .filter((k) => k !== c.type)
       .map((k): Faux => [k, `Une modification ${k} : ${sens[k]}.`]),
     hint: 'Forme du corps, fonctionnement du corps ou façon de se conduire ?',
-    pourquoi: [`Une modification ${c.type} : ${sens[c.type]}.`],
+    pas: ['Demande-toi ce qui change : la forme, le fonctionnement ou la conduite.', `Retiens : ici, ${sens[c.type]}.`],
   });
 };
 
@@ -126,7 +142,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       prompt: `Remets dans l’ordre le développement ${c.nom} : ${liste(c.etapes)}.`,
       enOrdre: c.etapes,
       hint: 'Commence par le tout début de la vie.',
-      pourquoi: ['Un cycle de vie enchaîne des formes dans un ordre précis.'],
+      pas: [`Commence par le tout début : « ${c.etapes[0]} ».`, `Cherche ensuite ce qui suit : « ${c.etapes[1]} ».`],
     });
   }
   if (t === 1)
@@ -139,13 +155,17 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         ['placenta', 'pistil', 'noyau'],
       ],
       hint: 'Trois mots du développement dans l’utérus.',
-      pourquoi: [SEMAINES, PLACENTA],
+      pas: [LIMITE, 'Cherche l’organe qui permet les échanges avec la mère.'],
     });
   const m = rng.pick([
     {
       q: 'l’organe qui assure les échanges entre la mère et le fœtus',
       mot: 'placenta',
       art: ['le', 'un'],
+      pas: [
+        'Pense aux échanges entre la mère et le fœtus.',
+        'Écarte l’utérus, qui abrite, et le cordon, qui relie.',
+      ] as const,
       faux: [
         ['utérus', 'L’utérus abrite le fœtus : les échanges se font grâce à un autre organe.'],
         ['cordon ombilical', 'Le cordon relie le fœtus à l’organe d’échanges : il n’est pas cet organe.'],
@@ -155,6 +175,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       q: 'ce qui relie le fœtus au placenta',
       mot: 'cordon ombilical',
       art: ['le', 'un'],
+      pas: [
+        'Repère le verbe « relie » dans la question.',
+        'Imagine le lien entre le ventre du fœtus et le placenta.',
+      ] as const,
       faux: [
         ['placenta', 'Le placenta est l’organe d’échanges : on cherche ce qui relie le fœtus à lui.'],
         ['utérus', 'L’utérus est l’organe qui abrite le fœtus.'],
@@ -164,6 +188,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       q: 'l’ensemble des transformations qui font passer un têtard à la forme adulte',
       mot: 'métamorphose',
       art: ['la', 'une'],
+      pas: [
+        'Compare un têtard et une grenouille : leur forme diffère.',
+        'Cherche le nom de ce grand changement de forme.',
+      ] as const,
       faux: [
         ['germination', 'La germination concerne la graine, pas le têtard.'],
         ['puberté', 'La puberté concerne l’être humain qui devient capable de se reproduire.'],
@@ -175,11 +203,17 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     accepte: formes(m.mot, ...m.art).concat(m.mot === 'cordon ombilical' ? ['cordon'] : []),
     faux: m.faux,
     hint: 'Pense au rôle décrit.',
-    pourquoi: [m.mot === 'métamorphose' ? 'La grenouille et le papillon se métamorphosent.' : PLACENTA],
+    pas: m.pas,
   });
 };
 
-const SITUATIONS: readonly { q: string; bon: string; faux: readonly Faux[]; hint: string; pourquoi: string }[] = [
+const SITUATIONS: readonly {
+  q: string;
+  bon: string;
+  faux: readonly Faux[];
+  hint: string;
+  pas: readonly [string, string];
+}[] = [
   {
     q: 'Pendant la grossesse, comment le fœtus reçoit-il les nutriments dont il a besoin ?',
     bon: 'par des échanges au niveau du placenta, relié à lui par le cordon ombilical',
@@ -192,7 +226,10 @@ const SITUATIONS: readonly { q: string; bon: string; faux: readonly Faux[]; hint
       ['en respirant l’air dans l’utérus', 'Les échanges de gaz passent aussi par le placenta.'],
     ],
     hint: 'Quel organe fait le lien entre la mère et le fœtus ?',
-    pourquoi: PLACENTA,
+    pas: [
+      'Pense au fœtus : il ne mange pas par la bouche.',
+      'Cherche l’organe d’échanges et le lien qui l’y rattache.',
+    ],
   },
   {
     q: 'Deux élèves du même âge n’ont pas les mêmes signes de puberté. Quelle affirmation est correcte ?',
@@ -206,7 +243,7 @@ const SITUATIONS: readonly { q: string; bon: string; faux: readonly Faux[]; hint
       ['la puberté commence à la naissance et finit à un an', 'Elle a lieu entre l’enfance et l’âge adulte.'],
     ],
     hint: 'La puberté est-elle un instant ou une période ?',
-    pourquoi: 'La puberté est une période de la croissance, pas un moment précis.',
+    pas: ['Compare des élèves du même âge : leurs corps diffèrent.', 'Retiens que la puberté s’étale sur une période.'],
   },
   {
     q: 'Quel changement annonce que le corps devient capable de se reproduire ?',
@@ -217,13 +254,16 @@ const SITUATIONS: readonly { q: string; bon: string; faux: readonly Faux[]; hint
       ['le placenta se forme chez l’enfant', 'Le placenta se forme pendant une grossesse.'],
     ],
     hint: 'Quels organes servent à se reproduire ?',
-    pourquoi: 'À la puberté, les glandes génitales deviennent fonctionnelles.',
+    pas: [
+      'Repère les mots « capable de se reproduire ».',
+      'Cherche le changement qui touche les organes reproducteurs.',
+    ],
   },
 ];
 
 const niveau4 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 3);
-  if (t === 0) return paires(rng, MOTS, 5, 'Sans aide, associe les cinq termes à leur sens');
+  if (t === 0) return paires(rng, MOTS, 5, 'Sans aide, associe les cinq termes à leur sens', true);
   if (t === 1) {
     const cas = rng.pick(SITUATIONS);
     return qcm(rng, {
@@ -231,7 +271,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       bon: cas.bon,
       faux: cas.faux,
       hint: cas.hint,
-      pourquoi: [cas.pourquoi],
+      pas: cas.pas,
     });
   }
   if (t === 2) {
@@ -250,7 +290,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         ['larve', 'Le développement humain ne passe pas par une larve.'],
       ],
       hint: 'La limite se situe à la huitième semaine.',
-      pourquoi: [SEMAINES],
+      pas: [LIMITE, `Compare : la ${s}e semaine est ${s <= 8 ? 'avant' : 'après'} la 8e.`],
     });
   }
   return ecrit({
@@ -263,7 +303,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ['germination', 'La germination concerne la graine.'],
     ],
     hint: 'Ses signes sont morphologiques, physiologiques et comportementaux.',
-    pourquoi: ['La puberté rend les organes reproducteurs fonctionnels.'],
+    pas: [
+      'Repère les mots « capable de se reproduire ».',
+      'Cherche la période située entre l’enfance et l’âge adulte.',
+    ],
   });
 };
 
@@ -289,7 +332,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [j3 - j1, 'Tu es allé jusqu’à la fin de la métamorphose.'],
       ],
       hint: 'Repère les deux dates utiles, puis soustrais.',
-      pourquoi: [`${j2} − ${j1} = ${j2 - j1}.`],
+      pas: [
+        `Repère les deux jours : têtards au jour ${j1}, pattes au jour ${j2}.`,
+        `Calcule l’écart : ${j2} − ${j1} = ${j2 - j1}.`,
+      ],
     });
   }
   const s1 = rng.int(4, 7);
@@ -316,7 +362,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         ['un nouveau-né', 'Le nouveau-né est l’enfant après la naissance.'],
       ],
       hint: 'Compare la semaine à la limite des huit semaines.',
-      pourquoi: [SEMAINES],
+      pas: [LIMITE, `Compare : la semaine ${s} est ${s <= 8 ? 'avant' : 'après'} la 8e.`],
     });
   }
   return compter({
@@ -329,16 +375,29 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       [2 * m1 + gain, 'Pour trouver la croissance, on soustrait.'],
     ],
     hint: 'Repère les deux tailles, puis soustrais.',
-    pourquoi: [`${m1 + gain} − ${m1} = ${gain}.`],
+    pas: [
+      `Relève les deux tailles : ${m1} cm puis ${m1 + gain} cm.`,
+      `Calcule l’écart : ${m1 + gain} − ${m1} = ${gain}.`,
+    ],
   });
 };
 
 export const developpementEtPuberte = notion({
   id: 'v6-developpement',
   title: 'Le développement et la puberté',
+  version: 2,
+  sens: [
+    {
+      type: 'metier',
+      text: 'L’embryologie étudie le développement d’un être vivant, de la conception à la naissance.',
+      source: 'cnrtl-embryologie',
+      citation: "Science qui traite de l'embryon, du développement d'un être vivant, de la conception à la naissance.",
+    },
+  ],
   memo: [
-    'Un animal **ovipare** pond des œufs ; chez un **vivipare**, le petit se développe dans le corps de la mère. Certains changent beaucoup de forme : c’est la **métamorphose** (la **nymphe** précède l’insecte adulte).',
-    'Humain : l’**embryon** (jusqu’à la 8e semaine) devient **fœtus**. Le **placenta**, relié par le **cordon ombilical**, assure les échanges. À la **puberté**, le corps change (forme, fonctionnement, comportement) et devient capable de se reproduire.',
+    '**Ovipare** : des œufs pondus ; **vivipare** : le petit grandit dans la mère ; **métamorphose** : la forme change beaucoup (**nymphe** chez l’insecte).',
+    'L’**embryon** devient **fœtus** après la 8e semaine ; **placenta** et **cordon ombilical** assurent les échanges.',
+    'À la **puberté**, forme, fonctionnement et comportement changent : on devient capable de se reproduire.',
   ],
   faits: [
     'cycle',
