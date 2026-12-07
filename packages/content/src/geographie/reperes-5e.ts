@@ -45,13 +45,19 @@ const RENOUVELABLE = 'geoconfluences-energie-renouvelable';
 type Wrong = { readonly label: string; readonly why: string };
 const faux = (...w: [string, string][]): Wrong[] => w.map(([label, why]) => ({ label, why }));
 
-/** Preuve d’un fait : source du registre, citation exacte et explication donnée à l’élève. */
+/** Preuve d’un fait : source du registre, citation exacte et deux bulles « quoi faire » (la réponse suit). */
 interface Preuve {
   readonly quote: string;
   readonly src: string;
   readonly explain: string;
+  readonly bulles: readonly [string, string];
 }
-const preuve = (src: string, quote: string, explain: string): Preuve => ({ quote, src, explain });
+const preuve = (src: string, quote: string, chercher: string, explain: string): Preuve => ({
+  quote,
+  src,
+  explain,
+  bulles: [chercher, explain],
+});
 
 /** Fait cité : question, réponse, erreurs expliquées, texte à trous, preuve. */
 const fait = (q: string, a: string, wrong: [string, string][], gap: Fait['gap'], p: Preuve): Fait => ({
@@ -90,6 +96,8 @@ const CONTINENTS = ['europe', 'asie', 'afrique', 'amerique-nord', 'amerique-sud'
 interface Lieu {
   readonly nom: string;
   readonly zone: (typeof CONTINENTS)[number];
+  /** Ce qu’il faut situer d’abord sur le planisphère. */
+  readonly ou: string;
   /** Citation de la source qui nomme ce lieu. */
   readonly quote: string;
 }
@@ -102,17 +110,17 @@ const carteLieux =
   (pools: readonly [readonly Lieu[], readonly Lieu[]], sujet: string) =>
   (rng: Rng, level: Level): QuestionDraft | undefined => {
     if (level === 5) return undefined;
-    const hint = 'Retrouve d’abord le pays ou la région citée, puis son continent sur le planisphère.';
+    const hint = 'Situe d’abord le pays ou la région citée, puis regarde son continent.';
     const pool = level <= 2 ? [...pools[0], ...pools[1]] : level === 4 ? pools[1] : pools[0];
     const lieu = rng.pick(pool);
     const cible = (l: Lieu) => `le continent ${sujet} « ${l.nom} »`;
     const autres = rng.shuffle(CONTINENTS.filter((c) => c !== lieu.zone));
     const why = (z: string) => `Tu as choisi ${continent(z)} : « ${lieu.nom} » se trouve sur un autre continent.`;
     const steps = [
-      `Cherchons ce que dit le site de géographie Géoconfluences : « ${lieu.quote} ».`,
-      'Sur le planisphère, on cherche le continent qui porte ce lieu.',
+      `Lis le nom du repère : « ${lieu.nom} ».`,
+      `Situe ${lieu.ou} sur le planisphère, puis regarde le continent.`,
     ];
-    const fin = `La réponse est : **${continent(lieu.zone)}**.`;
+    const fin = `Retiens la réponse : **${continent(lieu.zone)}**.`;
     if (level <= 2) {
       return {
         prompt: `${level === 1 ? '' : 'Attention aux pièges ! '}Quel est ${cible(lieu)} ?`,
@@ -186,9 +194,9 @@ const figures = (rng: Rng, level: Level): QuestionDraft | undefined => {
     ...choice(rng, cas.type, wrong),
     hint: 'Demande-toi si l’élément est un point, une ligne ou une surface.',
     steps: [
-      `Cherchons ce que dit le site de géographie Géoconfluences : « ${C_TYPES} ».`,
-      `Au repère A, on voit ${cas.forme} : ${continent(cas.zone)}.`,
-      `C’est donc **${cas.type}**.`,
+      `Regarde l’élément mis en couleur au repère A : c’est ${cas.forme}.`,
+      'Compare avec les trois formes possibles : un point, une ligne ou une surface.',
+      `Retiens la réponse : **${cas.type}**.`,
     ],
     targetSeconds: 30,
   };
@@ -196,13 +204,23 @@ const figures = (rng: Rng, level: Level): QuestionDraft | undefined => {
 
 const cartes: Notion = {
   classe: '5e',
+  version: 2,
+  guide: true,
   id: 'g5-cartes',
   title: 'Lire les cartes du programme',
-  hint: 'Commence par le titre et la légende, puis regarde l’échelle et la forme des figurés.',
+  hint: 'Demande-toi ce que la question cherche : une forme, une distance ou un choix.',
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Placer le nord en haut d’une carte n’est qu’une convention.',
+      source: ORIENTATION,
+      citation: C_ORIENTATION,
+    },
+  ],
   memo: [
-    'La **légende** explique chaque **figuré** (point, ligne ou surface) ; l’**échelle** compare la distance sur la carte à la distance réelle. Un **planisphère** représente le monde entier.',
-    'Une quantité (population) se montre avec des cercles proportionnels ; un taux ou une densité, avec des plages de plus en plus foncées : c’est une carte **choroplèthe**.',
-    'Toute **projection** déforme la Terre, et le centre comme l’orientation d’un planisphère sont des choix : lis une carte avec esprit critique.',
+    'La **légende** explique chaque **figuré** ; l’**échelle** relie la distance sur la carte à la distance réelle.',
+    'Un nombre d’habitants se montre avec des cercles ; une densité, avec des teintes sur une carte **choroplèthe**.',
+    'Toute **projection** déforme la Terre : sur un **planisphère**, qui montre le monde, le centre est un choix.',
   ],
   faits: [
     fait(
@@ -217,7 +235,8 @@ const cartes: Notion = {
       preuve(
         ECHELLE,
         C_ECHELLE,
-        'Grâce à l’échelle, on retrouve une distance réelle à partir d’une mesure sur la carte.',
+        'Pense à une mesure sur la carte, par exemple 1 cm entre deux villes.',
+        'Cherche ce qui relie ce 1 cm à la vraie distance sur le terrain.',
       ),
     ),
     fait(
@@ -232,7 +251,8 @@ const cartes: Notion = {
       preuve(
         ECHELLE,
         C_PETITE,
-        'Plus la réduction est forte, plus l’espace représenté est vaste : on parle de petite échelle.',
+        'Imagine le monde entier sur une seule feuille.',
+        'Compare : la réduction est très forte, et les géographes parlent alors de petite échelle.',
       ),
     ),
     fait(
@@ -244,7 +264,12 @@ const cartes: Notion = {
         ['dans la projection', 'La projection est la manière de mettre la Terre à plat.'],
       ],
       ['Chaque figuré de la carte est repris dans la ', '.', ['légende', 'legende']],
-      preuve(FIGURE, C_LEGENDE, 'La légende dit ce que représente chaque point, ligne ou surface.'),
+      preuve(
+        FIGURE,
+        C_LEGENDE,
+        'Cherche l’endroit où la carte explique ses points, ses lignes et ses surfaces.',
+        'Souviens-toi : chaque figuré de la carte y est repris, avec son sens.',
+      ),
     ),
     fait(
       'Quels sont les trois grands types de figurés ?',
@@ -255,7 +280,12 @@ const cartes: Notion = {
         ['locaux, nationaux et mondiaux', 'Ce sont des échelles, pas des figurés.'],
       ],
       ['Les figurés sont ponctuels, ', ' ou surfaciques.', ['linéaires', 'lineaires', 'linéaire']],
-      preuve(FIGURE, C_TYPES, 'Un point, une ligne ou une surface : la forme suit la nature de l’information.'),
+      preuve(
+        FIGURE,
+        C_TYPES,
+        'Observe la forme d’un symbole : une ville, un fleuve, une forêt.',
+        'Associe : un point est ponctuel, une ligne linéaire, une surface surfacique.',
+      ),
     ),
     fait(
       'Quel figuré convient pour montrer un nombre d’habitants (une donnée absolue) ?',
@@ -266,7 +296,12 @@ const cartes: Notion = {
         ['des traits de frontière', 'Une frontière est une limite : elle ne mesure pas une population.'],
       ],
       ['Une donnée absolue se représente par des cercles ', '.', ['proportionnels', 'proportionnel']],
-      preuve(FIGURE, C_ABSOLUE, 'Plus la quantité est grande, plus le symbole est grand.'),
+      preuve(
+        FIGURE,
+        C_ABSOLUE,
+        'Repère le type de donnée : un nombre total, comme les habitants d’une ville.',
+        'Pense à un symbole qui grandit quand la quantité grandit.',
+      ),
     ),
     fait(
       'Quel figuré convient pour montrer une densité de population (une donnée relative) ?',
@@ -276,8 +311,17 @@ const cartes: Notion = {
         ['un seul point au centre du pays', 'Un point unique ne montre pas les différences entre les espaces.'],
         ['des flèches de largeur variable', 'Les flèches montrent des flux, pas une densité.'],
       ],
-      ['Une densité se représente par un figuré ', ' dont l’intensité varie.', ['surfacique', 'de surface']],
-      preuve(FIGURE, C_RELATIVE, 'La teinte, du clair au foncé, indique des valeurs faibles à fortes.'),
+      [
+        'Une densité se représente par un figuré ',
+        ' dont l’intensité varie.',
+        ['surfacique', 'de surface', 'en surface'],
+      ],
+      preuve(
+        FIGURE,
+        C_RELATIVE,
+        'Repère le type de donnée : une densité compare les habitants à la surface.',
+        'Imagine des surfaces coloriées, de la plus claire à la plus foncée.',
+      ),
     ),
     fait(
       'Qu’est-ce qu’une carte choroplèthe représente ?',
@@ -287,24 +331,37 @@ const cartes: Notion = {
         ['des trajets de navires', 'Les trajets sont des lignes ou des flèches.'],
         ['les seules frontières des États', 'Elle représente des valeurs, pas seulement des limites.'],
       ],
-      ['Une carte choroplèthe représente des données par des ', ' de valeurs.', ['plages', 'plage', 'classes']],
-      preuve(CHOROPLETHE, C_CHOROPLETHE, 'Chaque plage regroupe des valeurs proches sous une même teinte.'),
-    ),
-    fait(
-      'Que peut-on dire de toutes les projections cartographiques ?',
-      'elles déforment toutes un peu la Terre',
       [
-        ['elles sont toutes parfaitement exactes', 'Mettre une sphère à plat entraîne toujours une déformation.'],
-        ['elles ne servent que pour les petits pays', 'Un planisphère utilise aussi une projection.'],
-        ['elles suppriment l’échelle', 'La projection met la sphère à plat ; elle ne supprime pas l’échelle.'],
+        'Une carte choroplèthe représente des données par des ',
+        ' de valeurs.',
+        ['plages', 'plage', 'classes', 'classe', 'tranches', 'intervalles'],
       ],
-      ['Aucune ', ' ne représente la sphère à plat sans déformation.', ['projection']],
       preuve(
-        PROJECTION,
-        C_PROJECTION,
-        'Une sphère ne peut pas être aplatie sans déformer des surfaces, des distances ou des angles.',
+        CHOROPLETHE,
+        C_CHOROPLETHE,
+        'Regarde une carte dont les régions ont différentes teintes.',
+        'Associe chaque teinte à un groupe de valeurs proches, comme de 10 à 50.',
       ),
     ),
+    {
+      ...fait(
+        'Que peut-on dire de toutes les projections cartographiques ?',
+        'elles déforment toutes un peu la Terre',
+        [
+          ['elles sont toutes parfaitement exactes', 'Mettre une sphère à plat entraîne toujours une déformation.'],
+          ['elles ne servent que pour les petits pays', 'Un planisphère utilise aussi une projection.'],
+          ['elles suppriment l’échelle', 'La projection met la sphère à plat ; elle ne supprime pas l’échelle.'],
+        ],
+        ['Aucune ', ' ne représente la sphère à plat sans déformation.', ['projection']],
+        preuve(
+          PROJECTION,
+          C_PROJECTION,
+          'Imagine que tu aplatis la peau d’une orange sur une table.',
+          'Retiens ce que tu observes : la peau se déchire, donc la mise à plat déforme.',
+        ),
+      ),
+      choix: ['projection', 'légende', 'échelle'],
+    },
     fait(
       'Comment appelle-t-on le choix de l’espace placé au milieu d’un planisphère ?',
       'le centrage',
@@ -314,19 +371,35 @@ const cartes: Notion = {
         ['la discrétisation', 'La discrétisation range des données en classes.'],
       ],
       ['Le ', ' désigne le choix de l’espace placé au centre de la carte.', ['centrage']],
-      preuve(CENTRAGE, C_CENTRAGE, 'On peut centrer un planisphère sur l’Europe, sur la Chine ou sur un pôle.'),
+      preuve(
+        CENTRAGE,
+        C_CENTRAGE,
+        'Regarde le milieu d’un planisphère : un espace y a été placé.',
+        'Distingue ce choix du milieu des autres outils de la carte, comme la légende.',
+      ),
     ),
-    fait(
-      'Pourquoi le nord est-il souvent placé en haut des cartes ?',
-      'par convention',
-      [
-        ['parce que la Terre a un haut et un bas', 'Dans l’espace, il n’y a ni haut ni bas.'],
-        ['parce que le nord est plus peuplé', 'Le peuplement ne fixe pas l’orientation.'],
-        ['parce que toute carte est obligée de le faire', 'Des cartes anciennes étaient orientées à l’est ou au sud.'],
-      ],
-      ['L’orientation au nord n’est qu’une ', '.', ['convention']],
-      preuve(ORIENTATION, C_ORIENTATION, 'Une carte pourrait être orientée autrement.'),
-    ),
+    {
+      ...fait(
+        'Pourquoi le nord est-il souvent placé en haut des cartes ?',
+        'par convention',
+        [
+          ['parce que la Terre a un haut et un bas', 'Dans l’espace, il n’y a ni haut ni bas.'],
+          ['parce que le nord est plus peuplé', 'Le peuplement ne fixe pas l’orientation.'],
+          [
+            'parce que toute carte est obligée de le faire',
+            'Des cartes anciennes étaient orientées à l’est ou au sud.',
+          ],
+        ],
+        ['L’orientation au nord n’est qu’une ', '.', ['convention']],
+        preuve(
+          ORIENTATION,
+          C_ORIENTATION,
+          'Pense à la Terre dans l’espace : elle n’a ni haut ni bas.',
+          'Retiens que les cartographes se sont seulement mis d’accord sur une habitude.',
+        ),
+      ),
+      choix: ['convention', 'projection', 'échelle'],
+    },
     fait(
       'Quelle ligne imaginaire sépare la Terre en deux hémisphères, nord et sud ?',
       'l’équateur',
@@ -336,7 +409,12 @@ const cartes: Notion = {
         ['le cercle polaire', 'Il entoure une région proche d’un pôle.'],
       ],
       ['La ligne imaginaire qui sépare les hémisphères nord et sud est l’', '.', ['équateur', 'equateur']],
-      preuve(EQUATEUR, C_EQUATEUR, 'Il est à égale distance des deux pôles.'),
+      preuve(
+        EQUATEUR,
+        C_EQUATEUR,
+        'Cherche sur un globe la ligne à égale distance des deux pôles.',
+        'Distingue-la des méridiens, qui vont d’un pôle à l’autre.',
+      ),
     ),
   ],
   paires3: [
@@ -362,7 +440,11 @@ const cartes: Notion = {
     prompt: 'Range ces échelles, du plus petit espace au plus vaste.',
     hint: 'Commence par ton voisinage et finis par la Terre entière.',
     why: 'L’espace étudié grandit : local, régional, national, continental, puis mondial.',
-    fin: 'La première est',
+    bulles: [
+      'Pars de ton quartier : c’est un tout petit espace.',
+      'Passe ensuite à la région, au pays, au continent, puis à la Terre.',
+    ],
+    fin: 'Retiens la première :',
     quote: C_NIVEAUX,
     src: ECHELLE,
   },
@@ -374,7 +456,12 @@ const cartes: Notion = {
         ['échelle', 'L’échelle sert à mesurer les distances.'],
         ['titre', 'Le titre annonce le sujet de la carte.'],
       ],
-      preuve(FIGURE, C_LEGENDE, 'La légende donne la clé de compréhension.'),
+      preuve(
+        FIGURE,
+        C_LEGENDE,
+        'Cherche l’encadré placé à côté de la carte.',
+        'Lis ses lignes : chacune montre un figuré et dit ce qu’il représente.',
+      ),
     ),
     libre(
       'quel mot désigne la ligne imaginaire qui sépare les hémisphères nord et sud ?',
@@ -383,7 +470,12 @@ const cartes: Notion = {
         ['méridien', 'Un méridien relie les pôles : il ne sépare pas le nord et le sud.'],
         ['tropique', 'Les tropiques sont situés au nord et au sud de l’équateur.'],
       ],
-      preuve(EQUATEUR, C_EQUATEUR, 'L’équateur partage la Terre en deux moitiés.'),
+      preuve(
+        EQUATEUR,
+        C_EQUATEUR,
+        'Imagine un globe coupé en deux, une moitié nord et une moitié sud.',
+        'Cherche le nom de la ligne imaginaire qui les sépare.',
+      ),
     ),
     libre(
       'quel nom donne-t-on au procédé qui reporte la surface de la Terre sur une carte plane ?',
@@ -392,7 +484,12 @@ const cartes: Notion = {
         ['échelle', 'L’échelle compare des distances.'],
         ['orientation', 'L’orientation concerne la direction en haut de la carte.'],
       ],
-      preuve(PROJECTION, C_PROJECTION, 'Toute projection déforme un peu la sphère.'),
+      preuve(
+        PROJECTION,
+        C_PROJECTION,
+        'Pense à la Terre ronde qu’il faut mettre sur une feuille plate.',
+        'Souviens-toi : ce procédé déforme toujours un peu la Terre.',
+      ),
     ),
     libre(
       'quelle coordonnée mesure en degrés l’éloignement d’un point par rapport à l’équateur ?',
@@ -401,7 +498,12 @@ const cartes: Notion = {
         ['longitude', 'La longitude se mesure à partir du méridien d’origine.'],
         ['altitude', 'L’altitude indique une hauteur.'],
       ],
-      preuve(COORDONNEES, C_LATITUDE, 'La latitude va de 0° à l’équateur à 90° aux pôles.'),
+      preuve(
+        COORDONNEES,
+        C_LATITUDE,
+        'Repère le point de départ de la mesure : l’équateur.',
+        'Distingue l’éloignement vers le nord ou le sud de l’éloignement vers l’est ou l’ouest.',
+      ),
     ),
     libre(
       'comment appelle-t-on une carte dessinée à la main à partir d’un fond de carte ?',
@@ -410,7 +512,12 @@ const cartes: Notion = {
         ['schéma', 'Le schéma se fait à main levée, sans fond de carte.'],
         ['photographie', 'Une photographie n’est pas dessinée à la main.'],
       ],
-      preuve(CARTE, C_CROQUIS, 'Le croquis part d’un fond de carte.'),
+      preuve(
+        CARTE,
+        C_CROQUIS,
+        'Cherche un mot pour une carte que tu dessines toi-même.',
+        'Vérifie deux indices : un dessin à la main et un fond de carte déjà prêt.',
+      ),
     ),
   ],
   docs: [
@@ -429,7 +536,12 @@ const cartes: Notion = {
             ['un figuré linéaire', 'Une ligne montre un tracé ou une liaison.'],
             ['des plages de couleur', 'Les plages conviennent aux données relatives, comme la densité.'],
           ],
-          preuve(FIGURE, C_ABSOLUE, 'Un nombre d’habitants est une donnée absolue : la taille du cercle la traduit.'),
+          preuve(
+            FIGURE,
+            C_ABSOLUE,
+            'Relis la ligne 2 : la taille des cercles dépend du nombre d’habitants.',
+            'Associe un cercle à un point : sa taille change avec la quantité.',
+          ),
         ),
         question(
           'À quoi sert la légende ajoutée par Léa ?',
@@ -438,7 +550,12 @@ const cartes: Notion = {
             ['à mesurer les distances', 'C’est le rôle de l’échelle.'],
             ['à déformer la carte', 'La déformation vient de la projection.'],
           ],
-          preuve(FIGURE, C_LEGENDE, 'La légende est la clé de lecture des figurés.'),
+          preuve(
+            FIGURE,
+            C_LEGENDE,
+            'Relis la ligne 3 : Léa ajoute une légende et un titre.',
+            'Pense au rôle de la légende : elle dit ce que représente chaque figuré.',
+          ),
         ),
       ],
     },
@@ -457,7 +574,12 @@ const cartes: Notion = {
             ['la légende', 'La légende explique les figurés, elle ne déplace pas les continents.'],
             ['la discrétisation', 'La discrétisation concerne des classes de données.'],
           ],
-          preuve(CENTRAGE, C_CENTRAGE, 'Le cartographe choisit l’espace placé au centre.'),
+          preuve(
+            CENTRAGE,
+            C_CENTRAGE,
+            'Compare les deux planisphères : le continent placé au milieu change.',
+            'Cherche le nom du choix de l’espace placé au centre.',
+          ),
         ),
         question(
           'Que faut-il répondre à la classe ?',
@@ -466,7 +588,12 @@ const cartes: Notion = {
             ['seul le planisphère centré sur l’Europe est exact', 'Le centrage est un choix, pas une preuve.'],
             ['les deux sont forcément faux et inutiles', 'Une carte reste utile si on connaît ses limites.'],
           ],
-          preuve(PROJECTION, C_PROJECTION, 'Mettre une sphère à plat oblige à déformer.'),
+          preuve(
+            PROJECTION,
+            C_PROJECTION,
+            'Souviens-toi : la Terre est ronde, mais la carte est plate.',
+            'Écarte l’idée d’un planisphère parfait, car chaque mise à plat déforme.',
+          ),
         ),
       ],
     },
@@ -485,7 +612,12 @@ const cartes: Notion = {
             ['un croquis sans fond', 'Cette carte repose sur des plages de valeurs statistiques.'],
             ['une carte en cercles proportionnels', 'Ici, ce sont des surfaces coloriées, pas des cercles.'],
           ],
-          preuve(CHOROPLETHE, C_CHOROPLETHE, 'Elle range les données en plages de valeurs.'),
+          preuve(
+            CHOROPLETHE,
+            C_CHOROPLETHE,
+            'Relis les lignes 2 et 3 : des teintes correspondent à des intervalles de valeurs.',
+            'Cherche le nom d’une carte faite de plages de valeurs.',
+          ),
         ),
         question(
           'Où le lecteur doit-il chercher le sens des teintes ?',
@@ -494,7 +626,12 @@ const cartes: Notion = {
             ['dans l’échelle des distances', 'L’échelle concerne les kilomètres, pas les teintes.'],
             ['dans l’orientation', 'L’orientation indique une direction.'],
           ],
-          preuve(FIGURE, C_LEGENDE, 'La légende reprend chaque figuré.'),
+          preuve(
+            FIGURE,
+            C_LEGENDE,
+            'Repère la question posée : où comprendre le sens des teintes ?',
+            'Cherche la partie de la carte qui explique chaque figuré.',
+          ),
         ),
       ],
     },
@@ -520,30 +657,40 @@ const F_RURAL =
   'Certains foyers de peuplement sont caractérisés par des densités rurales très élevées (hauts-plateaux de l’Éthiopie), d’autres par un semis serré de villes grandes et moyennes (Mexique central)';
 
 const FOYERS_IMPORTANTS: readonly Lieu[] = [
-  { nom: 'Chine de l’Est', zone: 'asie', quote: F_DEUX },
-  { nom: 'Inde du Nord', zone: 'asie', quote: F_DEUX },
-  { nom: 'golfe de Guinée', zone: 'afrique', quote: F_AUTRES },
-  { nom: 'façade orientale des États-Unis', zone: 'amerique-nord', quote: F_AUTRES },
-  { nom: 'dorsale européenne', zone: 'europe', quote: F_AUTRES },
+  { nom: 'Chine de l’Est', zone: 'asie', ou: 'la Chine', quote: F_DEUX },
+  { nom: 'Inde du Nord', zone: 'asie', ou: 'l’Inde', quote: F_DEUX },
+  { nom: 'golfe de Guinée', zone: 'afrique', ou: 'le golfe de Guinée', quote: F_AUTRES },
+  { nom: 'façade orientale des États-Unis', zone: 'amerique-nord', ou: 'les États-Unis', quote: F_AUTRES },
+  { nom: 'dorsale européenne', zone: 'europe', ou: 'la dorsale européenne', quote: F_AUTRES },
 ];
 const FOYERS_SECONDAIRES: readonly Lieu[] = [
-  { nom: 'Californie', zone: 'amerique-nord', quote: F_SECONDAIRES },
-  { nom: 'centre du Mexique', zone: 'amerique-nord', quote: F_SECONDAIRES },
-  { nom: 'Sud-Est du Brésil', zone: 'amerique-sud', quote: F_SECONDAIRES },
-  { nom: 'vallée du Nil', zone: 'afrique', quote: F_SECONDAIRES },
-  { nom: 'hauts-plateaux éthiopiens', zone: 'afrique', quote: F_SECONDAIRES },
-  { nom: 'île de Java', zone: 'asie', quote: F_SECONDAIRES },
+  { nom: 'Californie', zone: 'amerique-nord', ou: 'la Californie', quote: F_SECONDAIRES },
+  { nom: 'centre du Mexique', zone: 'amerique-nord', ou: 'le Mexique', quote: F_SECONDAIRES },
+  { nom: 'Sud-Est du Brésil', zone: 'amerique-sud', ou: 'le Brésil', quote: F_SECONDAIRES },
+  { nom: 'vallée du Nil', zone: 'afrique', ou: 'le Nil', quote: F_SECONDAIRES },
+  { nom: 'hauts-plateaux éthiopiens', zone: 'afrique', ou: 'l’Éthiopie', quote: F_SECONDAIRES },
+  { nom: 'île de Java', zone: 'asie', ou: 'l’Indonésie', quote: F_SECONDAIRES },
 ];
 
 const foyers: Notion = {
   classe: '5e',
+  version: 2,
+  guide: true,
   id: 'g5-foyers-population',
   title: 'Les grands foyers de population',
-  hint: 'Distingue la densité (habitants par km²) du total d’habitants, puis situe chaque foyer.',
+  hint: 'Demande-toi si la question porte sur un lieu, un nombre ou une explication.',
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'La moitié des habitants de la Terre vit dans un foyer de population situé en Asie.',
+      source: FOYER,
+      citation: F_MOITIE,
+    },
+  ],
   memo: [
-    'Un **foyer de peuplement** est un espace densément et fortement peuplé depuis longtemps. La **densité** compte les habitants par km².',
-    'Les deux principaux sont la Chine de l’Est et l’Inde du Nord avec le Pakistan, environ 1 milliard d’habitants chacun ; viennent ensuite notamment l’Europe, le golfe de Guinée et la façade orientale des États-Unis.',
-    'Des foyers secondaires existent ailleurs, comme la vallée du Nil ou le Sud-Est du Brésil. La longue durée explique ces concentrations.',
+    'Un **foyer de peuplement** est densément et fortement peuplé depuis longtemps : la **densité** compte les habitants par km².',
+    'Les deux principaux sont en Asie : la Chine de l’Est ; l’Inde du Nord avec le Pakistan.',
+    'Viennent aussi l’Europe, le golfe de Guinée ou l’est des États-Unis ; la vallée du Nil est un foyer secondaire.',
   ],
   faits: [
     fait(
@@ -554,8 +701,17 @@ const foyers: Notion = {
         ['un vaste espace presque vide', 'Un foyer est au contraire très peuplé.'],
         ['la maison principale d’une famille', 'En géographie, le foyer est un espace à grande échelle.'],
       ],
-      ['Un foyer de peuplement est un espace densément et fortement peuplé depuis ', '.', ['longtemps']],
-      preuve(FOYER, F_DEF, 'Trois idées : une forte densité, beaucoup d’habitants et une longue durée.'),
+      [
+        'Un foyer de peuplement est un espace densément et fortement peuplé depuis ',
+        '.',
+        ['longtemps', 'des siècles', 'des millénaires'],
+      ],
+      preuve(
+        FOYER,
+        F_DEF,
+        'Retiens trois indices : beaucoup d’habitants, serrés, et depuis des siècles.',
+        'Écarte les lieux vides ou peuplés très récemment.',
+      ),
     ),
     fait(
       'Que signifie « densément peuplé » ?',
@@ -565,8 +721,17 @@ const foyers: Notion = {
         ['une population très jeune', 'La densité ne dit rien de l’âge.'],
         ['une croissance très rapide', 'La densité ne mesure pas une évolution.'],
       ],
-      ['« Densément peuplé » : un nombre élevé d’habitants par ', ' carré.', ['kilomètre', 'kilometre', 'km']],
-      preuve(FOYER, F_DENSE, 'La densité rapporte les habitants à la surface.'),
+      [
+        '« Densément peuplé » : un nombre élevé d’habitants par ',
+        ' carré.',
+        ['kilomètre', 'kilometre', 'km', 'kilomètres', 'kilometres'],
+      ],
+      preuve(
+        FOYER,
+        F_DENSE,
+        'Repère le mot « densément » et pense à la densité.',
+        'Imagine un carré d’un kilomètre de côté, puis compte ses habitants.',
+      ),
     ),
     fait(
       'Que signifie « fortement peuplé » ?',
@@ -577,7 +742,12 @@ const foyers: Notion = {
         ['des habitants installés depuis hier', 'La durée n’est pas le sens de ce terme.'],
       ],
       ['« Fortement peuplé » : un nombre élevé d’habitants au ', '.', ['total']],
-      preuve(FOYER, F_FORT, 'C’est un effectif total, pas un rapport à la surface.'),
+      preuve(
+        FOYER,
+        F_FORT,
+        'Repère le mot « fortement » et pense à la quantité.',
+        'Compte tous les habitants de l’espace, quelle que soit sa taille.',
+      ),
     ),
     fait(
       'Environ combien d’habitants compte chacun des deux principaux foyers (Chine de l’Est ; Inde du Nord et Pakistan) ?',
@@ -588,7 +758,12 @@ const foyers: Notion = {
         ['environ 8 milliards', 'Huit milliards est la population de la Terre entière.'],
       ],
       ['Chacun des deux principaux foyers compte environ 1 ', ' d’habitants.', ['milliard']],
-      preuve(FOYER, F_DEUX, 'Ce sont les deux plus grandes concentrations humaines.'),
+      preuve(
+        FOYER,
+        F_DEUX,
+        'Pense à la population de la Terre : environ huit milliards.',
+        'Souviens-toi : chacun de ces deux foyers en réunit environ un huitième.',
+      ),
     ),
     fait(
       'Selon Géoconfluences, environ combien d’habitants le foyer européen compte-t-il ?',
@@ -599,7 +774,12 @@ const foyers: Notion = {
         ['environ 200 millions', 'C’est le chiffre donné pour le golfe de Guinée.'],
       ],
       ['Le foyer européen compte environ ', ' millions d’habitants.', ['500', 'cinq cents', 'cinq cent']],
-      preuve(FOYER, F_AUTRES, 'L’Europe, notamment sa dorsale, forme un foyer important.'),
+      preuve(
+        FOYER,
+        F_AUTRES,
+        'Compare avec les deux foyers d’Asie, qui comptent environ 1 milliard chacun.',
+        'Retiens que l’Europe en compte environ la moitié.',
+      ),
     ),
     fait(
       'Quel foyer d’Afrique compte environ 200 millions d’habitants ?',
@@ -610,19 +790,32 @@ const foyers: Notion = {
         ['la dorsale européenne', 'Elle se trouve en Europe.'],
       ],
       ['En Afrique, le foyer du golfe de ', ' compte environ 200 millions d’habitants.', ['Guinée', 'Guinee']],
-      preuve(FOYER, F_AUTRES, 'Le golfe de Guinée est un foyer important.'),
+      preuve(
+        FOYER,
+        F_AUTRES,
+        'Cherche l’Afrique de l’Ouest, au bord de l’océan Atlantique.',
+        'Écarte le Sahara, qui est un désert très peu peuplé.',
+      ),
     ),
-    fait(
-      'Quelle part de la population mondiale vit dans un foyer situé en Asie ?',
-      'la moitié',
-      [
-        ['un dixième', 'C’est beaucoup trop peu.'],
-        ['la totalité', 'D’autres foyers se trouvent hors d’Asie.'],
-        ['un centième', 'L’Asie réunit de très grands foyers.'],
-      ],
-      ['La ', ' des habitants de la Terre vit dans un foyer situé en Asie.', ['moitié', 'moitie']],
-      preuve(FOYER, F_MOITIE, 'Sur environ huit milliards d’habitants, quatre milliards sont dans un foyer asiatique.'),
-    ),
+    {
+      ...fait(
+        'Quelle part de la population mondiale vit dans un foyer situé en Asie ?',
+        'la moitié',
+        [
+          ['un dixième', 'C’est beaucoup trop peu.'],
+          ['la totalité', 'D’autres foyers se trouvent hors d’Asie.'],
+          ['un centième', 'L’Asie réunit de très grands foyers.'],
+        ],
+        ['La ', ' des habitants de la Terre vit dans un foyer situé en Asie.', ['moitié', 'moitie']],
+        preuve(
+          FOYER,
+          F_MOITIE,
+          'Pense aux deux principaux foyers : ils sont tous les deux en Asie.',
+          'Compte : quatre milliards sur huit milliards d’habitants vivent dans un foyer d’Asie.',
+        ),
+      ),
+      choix: ['moitié', 'totalité', 'centième partie'],
+    },
     fait(
       'Qu’est-ce qui explique la présence d’un foyer de population ?',
       'l’accumulation des humains dans la très longue durée',
@@ -631,8 +824,17 @@ const foyers: Notion = {
         ['la seule présence de pétrole', 'La source n’explique pas les foyers par une ressource unique.'],
         ['le hasard d’un recensement', 'Un recensement compte les habitants, il ne les crée pas.'],
       ],
-      ['Un foyer s’explique par l’accumulation des humains dans la très longue ', '.', ['durée', 'duree']],
-      preuve(FOYER, F_DUREE, 'Des sociétés rurales à la croissance lente ont grandi sur des siècles.'),
+      [
+        'Un foyer s’explique par l’accumulation des humains dans la très longue ',
+        '.',
+        ['durée', 'duree', 'période', 'periode'],
+      ],
+      preuve(
+        FOYER,
+        F_DUREE,
+        'Pense au temps qu’il faut pour réunir des millions de personnes.',
+        'Imagine des familles qui se succèdent sur place pendant des siècles.',
+      ),
     ),
     fait(
       'Lequel de ces espaces est cité parmi les foyers secondaires ?',
@@ -643,7 +845,12 @@ const foyers: Notion = {
         ['l’Inde du Nord', 'Elle appartient aux deux principaux foyers.'],
       ],
       ['Parmi les foyers secondaires figure la vallée du ', '.', ['Nil']],
-      preuve(FOYER, F_SECONDAIRES, 'La vallée du Nil est un foyer secondaire.'),
+      preuve(
+        FOYER,
+        F_SECONDAIRES,
+        'Écarte d’abord les deux principaux foyers : la Chine de l’Est et l’Inde du Nord.',
+        'Cherche ensuite un espace habité en Afrique, le long d’un grand fleuve.',
+      ),
     ),
     fait(
       'Quel exemple de foyer à densités rurales très élevées Géoconfluences donne-t-il ?',
@@ -654,7 +861,12 @@ const foyers: Notion = {
         ['la façade orientale des États-Unis', 'La source ne la donne pas en exemple de densités rurales.'],
       ],
       ['Les hauts-plateaux de l’', ' ont des densités rurales très élevées.', ['Éthiopie', 'Ethiopie']],
-      preuve(FOYER, F_RURAL, 'La concentration peut être rurale, et pas seulement urbaine.'),
+      preuve(
+        FOYER,
+        F_RURAL,
+        'Repère le mot « rurales » : il parle des campagnes.',
+        'Compare : le centre du Mexique a surtout des villes, l’Éthiopie des campagnes très peuplées.',
+      ),
     ),
   ],
   paires3: [
@@ -674,19 +886,28 @@ const foyers: Notion = {
     prompt: 'Classe ces foyers du plus peuplé au moins peuplé.',
     hint: 'Commence par le foyer qui compte environ un milliard d’habitants.',
     why: 'Environ 1 milliard, puis 500, 200 et 100 millions d’habitants.',
-    fin: 'Le plus peuplé est',
+    bulles: [
+      'Note les nombres : environ 1 milliard, 500, 200 et 100 millions.',
+      'Range-les du plus grand au plus petit : Chine de l’Est, Europe, golfe de Guinée, États-Unis.',
+    ],
+    fin: 'Retiens le plus peuplé :',
     quote: F_AUTRES,
     src: FOYER,
   },
   libres: [
     libre(
       'quel pays d’Asie possède à l’est l’un des deux principaux foyers de peuplement ?',
-      noms('Chine', 'la ', 'La '),
+      [...noms('Chine', 'la '), 'Chine de l’Est', 'la Chine de l’Est'],
       [
         ['Japon', 'Le Japon est cité parmi les foyers secondaires.'],
         ['Indonésie', 'L’île de Java est un foyer secondaire.'],
       ],
-      preuve(FOYER, F_DEUX, 'La Chine de l’Est compte environ un milliard d’habitants.'),
+      preuve(
+        FOYER,
+        F_DEUX,
+        'Cherche en Asie les deux principaux foyers de peuplement.',
+        'Distingue-les : l’un couvre l’Inde du Nord, l’autre l’est d’un grand pays.',
+      ),
     ),
     libre(
       'quel fleuve donne son nom à une vallée d’Afrique citée parmi les foyers secondaires ?',
@@ -695,16 +916,26 @@ const foyers: Notion = {
         ['Congo', 'La source cite la vallée d’un autre fleuve.'],
         ['Amazone', 'L’Amazone coule en Amérique du Sud.'],
       ],
-      preuve(FOYER, F_SECONDAIRES, 'Il s’agit de la vallée du Nil.'),
+      preuve(
+        FOYER,
+        F_SECONDAIRES,
+        'Pense à une longue vallée habitée, en Afrique du Nord-Est.',
+        'Cherche le nom du fleuve qui traverse l’Égypte.',
+      ),
     ),
     libre(
-      'quelle île, dont le nom commence par J, figure parmi les foyers secondaires cités par Géoconfluences ?',
+      'quelle île d’Indonésie est comptée parmi les foyers secondaires de population ?',
       ['Java', 'île de Java', 'l’île de Java', 'ile de Java', 'l’ile de Java'],
       [
-        ['Madagascar', 'Madagascar est proche de l’Afrique.'],
-        ['Islande', 'L’Islande est une île d’Europe, peu peuplée.'],
+        ['Sumatra', 'Sumatra est une île d’Indonésie, mais la liste des foyers secondaires en cite une autre.'],
+        ['Bornéo', 'Bornéo est une grande île, mais la liste des foyers secondaires en cite une autre.'],
       ],
-      preuve(FOYER, F_SECONDAIRES, 'L’île de Java est un foyer secondaire.'),
+      preuve(
+        FOYER,
+        F_SECONDAIRES,
+        'Cherche en Indonésie, un pays d’Asie fait de très nombreuses îles.',
+        'Souviens-toi du foyer secondaire installé sur l’une d’elles.',
+      ),
     ),
     libre(
       'comment appelle-t-on le nombre d’habitants par kilomètre carré ?',
@@ -713,7 +944,12 @@ const foyers: Notion = {
         ['natalité', 'La natalité concerne les naissances.'],
         ['solde naturel', 'Le solde naturel compare les naissances et les décès.'],
       ],
-      preuve(FOYER, F_DENSE, 'C’est la densité de population.'),
+      preuve(
+        FOYER,
+        F_DENSE,
+        'Pense à un carré d’un kilomètre de côté.',
+        'Cherche le mot qui compte les habitants dans ce carré.',
+      ),
     ),
   ],
   docs: [
@@ -733,7 +969,12 @@ const foyers: Notion = {
             ['environ 100 millions', 'C’est l’ordre de grandeur de la façade orientale des États-Unis.'],
             ['environ 8 milliards', 'C’est la population mondiale.'],
           ],
-          preuve(FOYER, F_DEUX, 'La Chine de l’Est est l’un des deux principaux foyers.'),
+          preuve(
+            FOYER,
+            F_DEUX,
+            'Relis la ligne 2 : la première zone est l’est de la Chine.',
+            'Souviens-toi : c’est l’un des deux principaux foyers du monde.',
+          ),
         ),
         question(
           'Comment appelle-t-on ces espaces densément et fortement peuplés depuis longtemps ?',
@@ -742,7 +983,12 @@ const foyers: Notion = {
             ['des zones économiques exclusives', 'Elles sont en mer et concernent des droits sur les ressources.'],
             ['des vides humains', 'Un vide humain est très peu peuplé.'],
           ],
-          preuve(FOYER, F_DEF, 'La définition réunit densité, effectif et longue durée.'),
+          preuve(
+            FOYER,
+            F_DEF,
+            'Retiens les indices : beaucoup de monde, des habitants serrés, depuis longtemps.',
+            'Cherche l’expression qui désigne un tel espace.',
+          ),
         ),
       ],
     },
@@ -761,7 +1007,12 @@ const foyers: Notion = {
             ['un semis serré de grandes villes', 'La source associe ce trait au Mexique central.'],
             ['une absence totale d’habitants', 'Le texte parle de nombreux agriculteurs.'],
           ],
-          preuve(FOYER, F_RURAL, 'Les campagnes y sont très densément peuplées.'),
+          preuve(
+            FOYER,
+            F_RURAL,
+            'Relis la ligne 1 : le premier espace compte de nombreux agriculteurs à la campagne.',
+            'Associe les agriculteurs au mot « rural » : la campagne est ici très peuplée.',
+          ),
         ),
         question(
           'Quel mot désigne le rapport entre les habitants et la surface ?',
@@ -770,7 +1021,12 @@ const foyers: Notion = {
             ['le total', 'Le total ne tient pas compte de la surface.'],
             ['le solde naturel', 'Il compare naissances et décès.'],
           ],
-          preuve(FOYER, F_DENSE, 'La densité se compte en habitants par km².'),
+          preuve(
+            FOYER,
+            F_DENSE,
+            'Repère les deux éléments comparés : des habitants et une surface.',
+            'Cherche le mot qui donne le nombre d’habitants par kilomètre carré.',
+          ),
         ),
       ],
     },
@@ -789,7 +1045,12 @@ const foyers: Notion = {
             ['une arrivée massive l’an dernier', 'Le texte parle d’environ deux mille ans.'],
             ['l’absence d’agriculture', 'Le texte évoque des paysans.'],
           ],
-          preuve(FOYER, F_DUREE, 'La population s’est accumulée au fil des siècles.'),
+          preuve(
+            FOYER,
+            F_DUREE,
+            'Relis les lignes 1 et 2 : les habitants sont là depuis environ deux mille ans.',
+            'Compare ce temps très long avec la croissance lente racontée par le texte.',
+          ),
         ),
         question(
           'Comment appelle-t-on une telle région ?',
@@ -798,7 +1059,12 @@ const foyers: Notion = {
             ['un front pionnier', 'Un front pionnier est un espace en cours de mise en valeur.'],
             ['un archipel', 'Un archipel est un groupe d’îles.'],
           ],
-          preuve(FOYER, F_DEF, 'Elle est densément et fortement peuplée depuis longtemps.'),
+          preuve(
+            FOYER,
+            F_DEF,
+            'Relis la ligne 3 : la région est une très grande concentration humaine.',
+            'Cherche l’expression pour un espace très peuplé depuis longtemps.',
+          ),
         ),
       ],
     },
@@ -843,29 +1109,39 @@ const R_ZEE =
   "sur laquelle un État riverain (parfois plusieurs États dans le cas d'accords de gestion partagée) dispose de l'exclusivité d'exploitation des ressources";
 
 const RESSOURCES_PRINCIPALES: readonly Lieu[] = [
-  { nom: 'Arabie saoudite (pétrole)', zone: 'asie', quote: R_PRODUCTION },
-  { nom: 'Venezuela (réserves de pétrole)', zone: 'amerique-sud', quote: R_RESERVES_PETROLE },
-  { nom: 'Ruhr (charbon)', zone: 'europe', quote: R_CHARBON_REGIONS },
-  { nom: 'Canada (pétrole)', zone: 'amerique-nord', quote: R_PRODUCTION },
-  { nom: 'Niger (uranium)', zone: 'afrique', quote: R_MALEDICTION },
+  { nom: 'Arabie saoudite (pétrole)', zone: 'asie', ou: 'l’Arabie saoudite', quote: R_PRODUCTION },
+  { nom: 'Venezuela (réserves de pétrole)', zone: 'amerique-sud', ou: 'le Venezuela', quote: R_RESERVES_PETROLE },
+  { nom: 'Ruhr (charbon)', zone: 'europe', ou: 'la Ruhr, en Allemagne,', quote: R_CHARBON_REGIONS },
+  { nom: 'Canada (pétrole)', zone: 'amerique-nord', ou: 'le Canada', quote: R_PRODUCTION },
+  { nom: 'Niger (uranium)', zone: 'afrique', ou: 'le Niger', quote: R_MALEDICTION },
 ];
 const RESSOURCES_RARES: readonly Lieu[] = [
-  { nom: 'Altiplano des Andes (lithium)', zone: 'amerique-sud', quote: R_ANDES },
-  { nom: 'Shanxi (charbon)', zone: 'asie', quote: R_SHANXI },
-  { nom: 'Nouvelle-Calédonie (nickel)', zone: 'oceanie', quote: R_MALEDICTION },
-  { nom: 'République démocratique du Congo (diamants)', zone: 'afrique', quote: R_MALEDICTION },
-  { nom: 'Wyoming (charbon)', zone: 'amerique-nord', quote: R_SURFACE },
+  { nom: 'Altiplano des Andes (lithium)', zone: 'amerique-sud', ou: 'la cordillère des Andes', quote: R_ANDES },
+  { nom: 'Shanxi (charbon)', zone: 'asie', ou: 'le Shanxi, en Chine,', quote: R_SHANXI },
+  { nom: 'Nouvelle-Calédonie (nickel)', zone: 'oceanie', ou: 'la Nouvelle-Calédonie', quote: R_MALEDICTION },
+  { nom: 'République démocratique du Congo (diamants)', zone: 'afrique', ou: 'le Congo', quote: R_MALEDICTION },
+  { nom: 'Wyoming (charbon)', zone: 'amerique-nord', ou: 'le Wyoming, aux États-Unis,', quote: R_SURFACE },
 ];
 
 const ressources: Notion = {
   classe: '5e',
+  version: 2,
+  guide: true,
   id: 'g5-reperes-ressources',
   title: 'Repères : les ressources dans le monde',
-  hint: 'Associe la ressource à son lieu : pétrole, charbon, lithium ou produits de la mer.',
+  hint: 'Repère la ressource ou le mot clé de la question.',
+  sens: [
+    {
+      type: 'histoire',
+      text: 'Au Moyen-Orient, des gisements de pétrole visibles au sol sont connus dès l’Antiquité.',
+      source: PETROLE,
+      citation: R_AFFLEURENT,
+    },
+  ],
   memo: [
-    'Les ressources sont inégalement réparties. Pour le pétrole, cinq États (Venezuela, Arabie saoudite, Canada, Iran, Irak) contrôlent 62 % des **réserves**.',
-    'L’**OPEP** réunit des pays exportateurs de pétrole. Les gisements de **charbon** sont mieux répartis ; le **lithium** vient notamment de l’Altiplano des Andes. Autres repères : l’uranium au Niger, le nickel en Nouvelle-Calédonie, les diamants en République démocratique du Congo, les hydrocarbures en Russie.',
-    'La **zone économique exclusive** est un enjeu fort pour les États riverains. En mer, on exploite du pétrole **offshore** ; l’Asie domine l’**aquaculture**. La **malédiction des ressources** désigne les effets négatifs liés à leur exploitation : un groupe qui garde la richesse, d’autres activités qui reculent.',
+    'Pétrole : cinq États ont 62 % des **réserves** ; l’**OPEP** réunit des exportateurs ; le **charbon** est mieux réparti.',
+    'Repères : **lithium** des Andes ; uranium du Niger ; nickel de Nouvelle-Calédonie ; diamants du Congo ; hydrocarbures de Russie.',
+    'En mer : pétrole **offshore**, **aquaculture** surtout en Asie, **zone économique exclusive** ; la **malédiction des ressources** désigne des effets négatifs.',
   ],
   faits: [
     fait(
@@ -877,7 +1153,12 @@ const ressources: Notion = {
         ['les énergies du soleil captées par panneaux', 'Les panneaux solaires n’utilisent pas de pétrole.'],
       ],
       ['Le pétrole est une énergie fossile non ', '.', ['renouvelable', 'renouvelables']],
-      preuve(PETROLE, R_FOSSILE, 'Le pétrole est un hydrocarbure liquide, extrait du sous-sol.'),
+      preuve(
+        PETROLE,
+        R_FOSSILE,
+        'Pense au pétrole sous terre : ce stock s’épuise quand on le consomme.',
+        'Distingue un stock qui s’épuise d’une source qui se renouvelle, comme le vent.',
+      ),
     ),
     fait(
       'Dans quelle région des gisements de pétrole qui affleurent étaient-ils connus dès l’Antiquité ?',
@@ -892,7 +1173,12 @@ const ressources: Notion = {
         ' (une grande période de l’histoire).',
         ['Antiquité', 'Antiquite'],
       ],
-      preuve(PETROLE, R_AFFLEURENT, 'Ces affleurements servaient déjà à alimenter des lampes.'),
+      preuve(
+        PETROLE,
+        R_AFFLEURENT,
+        'Repère le mot « affleurer » : le pétrole apparaît à la surface du sol.',
+        'Souviens-toi de la région où on le voyait ainsi dès l’Antiquité.',
+      ),
     ),
     fait(
       'Quel groupe de quatre pays domine la moitié de la production mondiale de pétrole ?',
@@ -910,7 +1196,12 @@ const ressources: Notion = {
         '.',
         ['Canada'],
       ],
-      preuve(PETROLE, R_PRODUCTION, 'Produire beaucoup n’est pas la même chose que détenir de grandes réserves.'),
+      preuve(
+        PETROLE,
+        R_PRODUCTION,
+        'Distingue produire, c’est-à-dire extraire, et posséder des réserves.',
+        'Retiens quatre grands producteurs : deux en Amérique du Nord, la Russie et l’Arabie saoudite.',
+      ),
     ),
     fait(
       'Combien d’États contrôlent environ 62 % des réserves mondiales de pétrole ?',
@@ -921,7 +1212,12 @@ const ressources: Notion = {
         ['tous les États à parts égales', 'Les réserves sont très inégalement réparties.'],
       ],
       ['Environ 62 % des réserves de pétrole sont contrôlées par ', ' États.', ['cinq', '5']],
-      preuve(PETROLE, R_RESERVES_PETROLE, 'Venezuela, Arabie saoudite, Canada, Iran et Irak.'),
+      preuve(
+        PETROLE,
+        R_RESERVES_PETROLE,
+        'Compte les États : Venezuela, Arabie saoudite, Canada, Iran et Irak.',
+        'Retiens qu’à eux seuls, ils contrôlent environ 62 % des réserves.',
+      ),
     ),
     fait(
       'Où l’exploitation du pétrole offshore débute-t-elle, dans les années 1950 ?',
@@ -932,7 +1228,12 @@ const ressources: Notion = {
         ['dans le lac Léman', '« Offshore » signifie en mer : un lac n’est pas la mer.'],
       ],
       ['L’exploitation offshore débute dans le golfe du ', ' dans les années 1950.', ['Mexique']],
-      preuve(PETROLE, R_OFFSHORE, 'Puis elle s’étend en mer du Nord.'),
+      preuve(
+        PETROLE,
+        R_OFFSHORE,
+        'Repère le mot « offshore » : il veut dire « en mer ».',
+        'Distingue les deux dates : un golfe d’Amérique d’abord, la mer du Nord ensuite.',
+      ),
     ),
     fait(
       'Par rapport aux hydrocarbures, comment les gisements de charbon sont-ils répartis ?',
@@ -943,7 +1244,12 @@ const ressources: Notion = {
         ['seulement dans les pôles', 'Des gisements existent sur plusieurs continents.'],
       ],
       ['Des gisements de charbon sont présents dans plus de ', ' pays.', ['70', 'soixante-dix']],
-      preuve(CHARBON, R_CHARBON, 'Cette répartition plus large distingue le charbon du pétrole et du gaz.'),
+      preuve(
+        CHARBON,
+        R_CHARBON,
+        'Compare le charbon avec le pétrole, concentré dans quelques États.',
+        'Retiens que le charbon se trouve dans plus de 70 pays.',
+      ),
     ),
     fait(
       'En quelle année l’OPEP a-t-elle été fondée ?',
@@ -954,7 +1260,12 @@ const ressources: Notion = {
         ['en 1900', 'L’organisation est plus récente.'],
       ],
       ['L’OPEP a été fondée en ', '.', ['1960']],
-      preuve(OPEP, R_OPEP, 'Elle regroupe des pays exportateurs pour peser sur les prix.'),
+      preuve(
+        OPEP,
+        R_OPEP,
+        'Repère le sigle OPEP : des pays exportateurs de pétrole.',
+        'Place sa fondation au milieu du XXe siècle.',
+      ),
     ),
     fait(
       'Dans quelle ville est le siège de l’OPEP ?',
@@ -965,7 +1276,12 @@ const ressources: Notion = {
         ['à Caracas, au Venezuela', 'Le Venezuela est fondateur, mais le siège est ailleurs.'],
       ],
       ['Le siège de l’OPEP est à ', ', en Autriche.', ['Vienne']],
-      preuve(OPEP, R_SIEGE, 'L’Autriche était un pays neutre pendant la Guerre froide.'),
+      preuve(
+        OPEP,
+        R_SIEGE,
+        'Distingue les pays membres de l’OPEP et le lieu de ses bureaux.',
+        'Retiens que le siège est en Europe, dans la capitale de l’Autriche.',
+      ),
     ),
     fait(
       'Dans quel type de produit le lithium est-il surtout indispensable aujourd’hui ?',
@@ -981,8 +1297,13 @@ const ressources: Notion = {
           'Les tuiles ne sont pas l’usage principal : pense aux objets qui stockent de l’électricité.',
         ],
       ],
-      ['Le lithium est surtout indispensable dans les ', ' électriques.', ['batteries', 'batterie']],
-      preuve(LITHIUM, R_BATTERIES, 'Les téléphones et les voitures électriques en ont besoin.'),
+      ['Le lithium est surtout indispensable dans les ', ' électriques.', ['batteries', 'batterie', 'piles', 'pile']],
+      preuve(
+        LITHIUM,
+        R_BATTERIES,
+        'Pense à un téléphone ou à une voiture électrique.',
+        'Cherche la partie qui garde l’électricité : elle contient du lithium.',
+      ),
     ),
     fait(
       'Quelle part de la production aquacole mondiale l’Asie fournit-elle ?',
@@ -993,7 +1314,12 @@ const ressources: Notion = {
         ['aucune', 'L’Asie est la première région productrice.'],
       ],
       ['L’Asie produit les ', ' dixièmes de la production aquacole.', ['neuf', '9']],
-      preuve(AQUACULTURE, R_AQUACULTURE, 'La Chine est le premier producteur.'),
+      preuve(
+        AQUACULTURE,
+        R_AQUACULTURE,
+        'Repère le mot « aquacole » : il s’agit d’élever des poissons ou d’autres êtres aquatiques.',
+        'Retiens que l’Asie en produit neuf parts sur dix.',
+      ),
     ),
     fait(
       'Qui dispose des droits exclusifs sur les ressources d’une zone économique exclusive ?',
@@ -1003,8 +1329,17 @@ const ressources: Notion = {
         ['l’ONU seule', 'L’ONU a défini les règles, mais ce sont les riverains qui exploitent.'],
         ['les pays sans littoral', 'La zone borde les côtes d’un État riverain.'],
       ],
-      ['Dans une ZEE, l’exploitation des ressources revient à l’État ', '.', ['riverain', 'côtier', 'cotier']],
-      preuve(ZEE, R_ZEE, 'Cette règle fait des ZEE un enjeu géopolitique.'),
+      [
+        'Dans une ZEE, l’exploitation des ressources revient à l’État ',
+        '.',
+        ['riverain', 'côtier', 'cotier', 'littoral'],
+      ],
+      preuve(
+        ZEE,
+        R_ZEE,
+        'Imagine la mer au large des côtes d’un pays.',
+        'Cherche qui a seul le droit d’y exploiter les ressources.',
+      ),
     ),
   ],
   paires3: [
@@ -1027,7 +1362,12 @@ const ressources: Notion = {
         ['uranium', 'La source cite l’uranium pour le Niger et le Tchad.'],
         ['nickel', 'La source cite le nickel pour la Nouvelle-Calédonie.'],
       ],
-      preuve(LITHIUM, R_ANDES, 'C’est le lithium.'),
+      preuve(
+        LITHIUM,
+        R_ANDES,
+        'Repère les deux indices : les batteries et l’Altiplano des Andes.',
+        'Distingue ce métal du nickel et de l’uranium.',
+      ),
     ),
     libre(
       'quelle organisation de pays exportateurs de pétrole, désignée par un sigle, a été fondée en 1960 ?',
@@ -1036,7 +1376,12 @@ const ressources: Notion = {
         ['ONU', 'L’ONU est l’Organisation des Nations Unies.'],
         ['UE', 'L’UE est l’Union européenne.'],
       ],
-      preuve(OPEP, R_OPEP, 'C’est l’OPEP.'),
+      preuve(
+        OPEP,
+        R_OPEP,
+        'Repère les indices : des pays qui vendent du pétrole et l’année 1960.',
+        'Écris le sigle : les premières lettres du nom de l’organisation.',
+      ),
     ),
     libre(
       'comment appelle-t-on la bande de mer où un État riverain a seul le droit d’exploiter les ressources ?',
@@ -1053,7 +1398,12 @@ const ressources: Notion = {
         ['haute mer', 'La haute mer est hors des droits exclusifs d’un État.'],
         ['littoral', 'Le littoral est la zone de contact entre la terre et la mer.'],
       ],
-      preuve(ZEE, R_ZEE, 'C’est la zone économique exclusive (ZEE).'),
+      preuve(
+        ZEE,
+        R_ZEE,
+        'Imagine une bande de mer au large des côtes.',
+        'Cherche le nom de la zone où un seul État exploite les ressources.',
+      ),
     ),
     libre(
       'quel nom donne-t-on à la partie des ressources que l’on peut récupérer avec les techniques et les coûts du moment ?',
@@ -1062,7 +1412,12 @@ const ressources: Notion = {
         ['ressources', 'La ressource inclut aussi ce qui n’est pas encore exploitable.'],
         ['consommation', 'La consommation est ce qu’on utilise.'],
       ],
-      preuve(RESERVES, R_RESERVE, 'Les réserves sont les ressources récupérables aujourd’hui.'),
+      preuve(
+        RESERVES,
+        R_RESERVE,
+        'Distingue tout ce qui existe dans le sol et ce qu’on peut déjà récupérer.',
+        'Cherche le mot pour la partie récupérable aujourd’hui, à un coût acceptable.',
+      ),
     ),
     libre(
       'quel adjectif anglais désigne l’exploitation du pétrole en mer ?',
@@ -1071,7 +1426,12 @@ const ressources: Notion = {
         ['onshore', 'Onshore désigne au contraire l’exploitation à terre.'],
         ['fossile', 'Fossile désigne la famille d’énergie, pas le lieu en mer.'],
       ],
-      preuve(PETROLE, R_OFFSHORE, 'On parle d’exploitation offshore.'),
+      preuve(
+        PETROLE,
+        R_OFFSHORE,
+        'Pense à une plateforme qui extrait du pétrole au large.',
+        'Cherche le mot anglais qui veut dire « loin du rivage ».',
+      ),
     ),
   ],
   docs: [
@@ -1090,7 +1450,12 @@ const ressources: Notion = {
             ['le charbon', 'Le charbon est une roche combustible, pas ce métal.'],
             ['le nickel de Nouvelle-Calédonie', 'La Nouvelle-Calédonie est en Océanie.'],
           ],
-          preuve(LITHIUM, R_ANDES, 'Les principaux gisements sont dans l’Altiplano des Andes.'),
+          preuve(
+            LITHIUM,
+            R_ANDES,
+            'Relis la ligne 2 : le métal vient de lacs de sel en Amérique du Sud.',
+            'Associe ces indices à l’Altiplano des Andes et à ses gisements.',
+          ),
         ),
         question(
           'Dans quel objet ce métal est-il surtout indispensable ?',
@@ -1099,7 +1464,12 @@ const ressources: Notion = {
             ['les pneus', 'Le lithium sert surtout aux batteries électriques, pas aux pneus.'],
             ['le papier', 'Le lithium sert surtout aux batteries électriques, pas au papier.'],
           ],
-          preuve(LITHIUM, R_BATTERIES, 'La demande a beaucoup augmenté avec ces batteries.'),
+          preuve(
+            LITHIUM,
+            R_BATTERIES,
+            'Relis la ligne 1 : l’entreprise fabrique des batteries.',
+            'Retiens que ce métal est surtout indispensable à cet usage.',
+          ),
         ),
       ],
     },
@@ -1117,7 +1487,12 @@ const ressources: Notion = {
             ['un front pionnier', 'Un front pionnier est un espace de mise en valeur nouvelle.'],
             ['un foyer de peuplement', 'Un foyer concerne la population.'],
           ],
-          preuve(ZEE, R_ZEE, 'La ZEE donne à un État riverain des droits exclusifs sur les ressources.'),
+          preuve(
+            ZEE,
+            R_ZEE,
+            'Relis la ligne 2 : chaque État veut exploiter seul cette bande de mer.',
+            'Cherche le nom de la zone qui donne ce droit exclusif.',
+          ),
         ),
         question(
           'Que gagnera l’État à qui cet espace sera reconnu ?',
@@ -1129,7 +1504,12 @@ const ressources: Notion = {
             ],
             ['de nouveaux habitants installés sur la mer', 'La dispute porte sur des poissons et des hydrocarbures.'],
           ],
-          preuve(ZEE, R_ZEE, 'La zone donne à un État riverain l’exclusivité de l’exploitation.'),
+          preuve(
+            ZEE,
+            R_ZEE,
+            'Relis la ligne 2 : il s’agit d’exploiter seul les ressources.',
+            'Associe ce droit aux poissons et aux hydrocarbures de la ligne 1.',
+          ),
         ),
       ],
     },
@@ -1148,7 +1528,12 @@ const ressources: Notion = {
             ['la transition démographique', 'La transition démographique concerne la population.'],
             ['le développement durable', 'Le texte décrit au contraire des effets négatifs.'],
           ],
-          preuve(MALEDICTION, R_MALEDICTION_DEF, 'On parle de « malédiction des ressources ».'),
+          preuve(
+            MALEDICTION,
+            R_MALEDICTION_DEF,
+            'Relis le texte : la richesse du pétrole a des effets négatifs.',
+            'Cherche l’expression des géographes pour ces effets.',
+          ),
         ),
         question(
           'À qui profite surtout l’argent du pétrole dans ce pays ?',
@@ -1157,7 +1542,12 @@ const ressources: Notion = {
             ['à tous les habitants à parts égales', 'Le texte dit qu’un petit groupe en garde la plus grande partie.'],
             ['surtout aux familles des fermes', 'Les fermes sont délaissées : leur activité recule.'],
           ],
-          preuve(MALEDICTION, R_ACCAPAREMENT, 'Un groupe peut s’emparer de la richesse tirée d’une ressource.'),
+          preuve(
+            MALEDICTION,
+            R_ACCAPAREMENT,
+            'Relis la ligne 2 : cherche qui garde l’argent.',
+            'Compare avec le reste des habitants, qui n’en profite presque pas.',
+          ),
         ),
         question(
           'Que deviennent les autres secteurs de l’économie, comme les usines et les fermes ?',
@@ -1169,7 +1559,8 @@ const ressources: Notion = {
           preuve(
             MALEDICTION,
             R_AUTRES_SECTEURS,
-            'Quand une ressource prend toute la place, les autres activités peinent à se développer.',
+            'Relis la ligne 3 : repère ce qui arrive aux usines et aux fermes.',
+            'Retiens que le pétrole prend toute la place dans l’économie.',
           ),
         ),
       ],
@@ -1206,13 +1597,23 @@ const V_PREVENTION =
 
 const vocabulaire: Notion = {
   classe: '5e',
+  version: 2,
+  guide: true,
   id: 'g5-vocabulaire',
   title: 'Le vocabulaire de la géographie de 5e',
-  hint: 'Cherche le mot-clé de la définition : population, développement, ressource ou risque.',
+  hint: 'Cherche le thème de la définition, puis ses mots les plus importants.',
+  sens: [
+    {
+      type: 'usage',
+      text: 'La prévention sert à anticiper un risque et à limiter ses effets destructeurs.',
+      source: PREVENTION,
+      citation: V_PREVENTION,
+    },
+  ],
   memo: [
-    'Population : le **solde naturel** compare naissances et décès ; la **transition démographique** fait passer de taux élevés à des taux bas.',
-    'Développement : l’**IDH** mêle santé, éducation et niveau de vie ; le **développement durable** pense aussi aux générations futures. La **sécurité alimentaire** vise une nourriture suffisante pour tous.',
-    'Risques : il y a un **risque** quand un **aléa** peut se produire et toucher une population vulnérable. La prévention agit avant, l’adaptation ajuste les façons de faire, la **résilience** aide à se relever. Ressources : il n’y a pas de ressource sans besoin des sociétés. Une énergie renouvelable vient de processus naturels qui se renouvellent sans cesse.',
+    'Population et développement : **solde naturel**, **transition démographique**, **IDH** (santé, savoirs, niveau de vie).',
+    'Pour l’avenir : **développement durable**, **sécurité alimentaire** pour tous, énergies renouvelables ; la ressource répond à un besoin.',
+    'Un **risque** réunit un **aléa** et des personnes vulnérables : on prévient avant, on s’adapte, la **résilience** permet de se relever.',
   ],
   faits: [
     fait(
@@ -1224,7 +1625,12 @@ const vocabulaire: Notion = {
         ['l’indice de développement humain', 'L’IDH mesure le développement.'],
       ],
       ['La différence entre natalité et mortalité est le solde ', '.', ['naturel']],
-      preuve(SOLDE, V_SOLDE, 'Un solde positif signifie plus de naissances que de décès.'),
+      preuve(
+        SOLDE,
+        V_SOLDE,
+        'Compte les naissances et les décès d’une population, par exemple sur un an.',
+        'Cherche le nom de la différence entre ces deux nombres.',
+      ),
     ),
     fait(
       'Comment nomme-t-on le passage d’une natalité et d’une mortalité élevées à des taux bas ?',
@@ -1242,7 +1648,8 @@ const vocabulaire: Notion = {
       preuve(
         TRANSITION,
         V_TRANSITION,
-        'La natalité baisse après la mortalité : la population augmente vite entre les deux.',
+        'Imagine d’abord beaucoup de naissances et de décès, puis peu des deux.',
+        'Cherche le nom de ce passage, qui concerne la population.',
       ),
     ),
     fait(
@@ -1254,7 +1661,12 @@ const vocabulaire: Notion = {
         ['le solde naturel', 'Il compare naissances et décès.'],
       ],
       ['L’indice de développement humain est abrégé par le sigle ', '.', ['IDH', 'idh']],
-      preuve(IDH, V_IDH, 'Un indice composite combine plusieurs indicateurs.'),
+      preuve(
+        IDH,
+        V_IDH,
+        'Repère le mot « composite » : l’indice mélange plusieurs mesures.',
+        'Distingue-le du PIB, qui mesure seulement la richesse produite.',
+      ),
     ),
     fait(
       'Quels trois domaines l’IDH prend-il en compte ?',
@@ -1265,7 +1677,12 @@ const vocabulaire: Notion = {
         ['les routes, les ports et les gares', 'Ce sont des infrastructures de transport.'],
       ],
       ['L’IDH tient compte de la santé, des connaissances et du niveau de ', '.', ['vie']],
-      preuve(IDH, V_IDH_DIMENSIONS, 'Il dépasse la seule mesure de la richesse.'),
+      preuve(
+        IDH,
+        V_IDH_DIMENSIONS,
+        'Pense à la vie d’une personne : vivre longtemps, apprendre, avoir de quoi vivre.',
+        'Associe chaque idée à un domaine mesuré par l’IDH.',
+      ),
     ),
     fait(
       'Que cherche le développement durable ?',
@@ -1278,9 +1695,14 @@ const vocabulaire: Notion = {
       [
         'Le développement durable ne compromet pas la capacité des générations ',
         ' à répondre à leurs besoins.',
-        ['futures'],
+        ['futures', 'à venir', 'suivantes'],
       ],
-      preuve(DURABLE, V_DURABLE, 'Il relie le présent et l’avenir.'),
+      preuve(
+        DURABLE,
+        V_DURABLE,
+        'Pense à toi aujourd’hui et aux enfants qui naîtront plus tard.',
+        'Cherche la réponse qui protège les besoins des deux.',
+      ),
     ),
     fait(
       'Quand la sécurité alimentaire existe-t-elle ?',
@@ -1291,7 +1713,12 @@ const vocabulaire: Notion = {
         ['quand on interdit toute importation', 'La définition porte sur l’accès, pas sur le commerce.'],
       ],
       ['La sécurité ', ' vise une nourriture suffisante, saine et nutritive pour tous.', ['alimentaire']],
-      preuve(SECURITE, V_SECURITE, 'L’accès doit être physique et économique.'),
+      preuve(
+        SECURITE,
+        V_SECURITE,
+        'Repère le mot « tous » : personne ne doit manquer de nourriture.',
+        'Vérifie trois qualités de la nourriture : suffisante, saine et nutritive.',
+      ),
     ),
     fait(
       'Qu’est-ce qu’une énergie renouvelable ?',
@@ -1302,19 +1729,32 @@ const vocabulaire: Notion = {
         ['une énergie réservée à l’industrie', 'La définition ne dépend pas de l’utilisateur.'],
       ],
       ['Une énergie issue de processus naturels qui se renouvellent est ', '.', ['renouvelable']],
-      preuve(RENOUVELABLE, V_RENOUVELABLE, 'Le soleil et le vent en sont des sources.'),
+      preuve(
+        RENOUVELABLE,
+        V_RENOUVELABLE,
+        'Pense au vent ou au soleil : ils reviennent sans cesse.',
+        'Écarte les stocks qui s’épuisent, comme le charbon.',
+      ),
     ),
-    fait(
-      'Quand parle-t-on de risque ?',
-      'quand un aléa peut se produire et toucher une population vulnérable',
-      [
-        ['quand un aléa ne touche aucune population', 'Sans population exposée, il n’y a pas de risque.'],
-        ['quand la catastrophe est terminée', 'Le risque est une possibilité, avant l’événement.'],
-        ['quand le temps est ensoleillé', 'Le risque suppose un aléa et une population vulnérable.'],
-      ],
-      ['Un risque suppose un ', ' et une population vulnérable.', ['aléa', 'alea']],
-      preuve(RISQUE, V_RISQUE, 'Les deux ingrédients sont l’aléa et la vulnérabilité.'),
-    ),
+    {
+      ...fait(
+        'Quand parle-t-on de risque ?',
+        'quand un aléa peut se produire et toucher une population vulnérable',
+        [
+          ['quand un aléa ne touche aucune population', 'Sans population exposée, il n’y a pas de risque.'],
+          ['quand la catastrophe est terminée', 'Le risque est une possibilité, avant l’événement.'],
+          ['quand le temps est ensoleillé', 'Le risque suppose un aléa et une population vulnérable.'],
+        ],
+        ['Un risque suppose un ', ' et une population vulnérable.', ['aléa', 'alea']],
+        preuve(
+          RISQUE,
+          V_RISQUE,
+          'Imagine une rivière qui peut déborder près des maisons.',
+          'Vérifie les deux ingrédients : un phénomène possible et des habitants fragiles face à lui.',
+        ),
+      ),
+      choix: ['aléa', 'indice', 'recensement'],
+    },
     fait(
       'Qu’exprime la vulnérabilité ?',
       'le niveau d’effet prévisible d’un aléa sur des enjeux',
@@ -1324,7 +1764,12 @@ const vocabulaire: Notion = {
         ['le nombre de secouristes', 'Les secours ne définissent pas la vulnérabilité.'],
       ],
       ['La ', ' exprime l’effet prévisible d’un aléa sur des enjeux.', ['vulnérabilité', 'vulnerabilite']],
-      preuve(VULNERABILITE, V_VULNERABILITE, 'Plus les enjeux sont fragiles, plus l’effet est fort.'),
+      preuve(
+        VULNERABILITE,
+        V_VULNERABILITE,
+        'Imagine la même inondation sur une maison solide et sur une maison fragile.',
+        'Cherche le mot qui mesure l’effet attendu sur les personnes et les biens.',
+      ),
     ),
     fait(
       'Qu’est-ce que la résilience ?',
@@ -1335,7 +1780,12 @@ const vocabulaire: Notion = {
         ['le calcul d’un taux de natalité', 'Cela concerne la population, pas le risque.'],
       ],
       ['La ', ' est la capacité à revenir à son état initial après une perturbation.', ['résilience', 'resilience']],
-      preuve(RESILIENCE, V_RESILIENCE, 'Un territoire résilient se relève après un choc.'),
+      preuve(
+        RESILIENCE,
+        V_RESILIENCE,
+        'Imagine un quartier touché par une tempête.',
+        'Cherche sa capacité à revenir comme avant, après le choc.',
+      ),
     ),
     fait(
       'Quel est le but de la prévention ?',
@@ -1346,7 +1796,12 @@ const vocabulaire: Notion = {
         ['cacher l’existence du risque', 'La prévention anticipe au lieu de cacher.'],
       ],
       ['La ', ' anticipe un risque en limitant ses effets.', ['prévention', 'prevention']],
-      preuve(PREVENTION, V_PREVENTION, 'On agit avant que le risque ne se réalise.'),
+      preuve(
+        PREVENTION,
+        V_PREVENTION,
+        'Repère le préfixe « pré » : il veut dire « avant ».',
+        'Imagine une digue construite avant la crue pour limiter les dégâts.',
+      ),
     ),
   ],
   paires3: [
@@ -1369,7 +1824,12 @@ const vocabulaire: Notion = {
         ['résistance', 'La résistance cherche à s’opposer à l’aléa.'],
         ['vulnérabilité', 'La vulnérabilité désigne la fragilité face à un effet.'],
       ],
-      preuve(RESILIENCE, V_RESILIENCE, 'C’est la résilience.'),
+      preuve(
+        RESILIENCE,
+        V_RESILIENCE,
+        'Imagine un territoire qui subit un choc, puis retrouve son état de départ.',
+        'Distingue cette capacité de la résistance, qui s’oppose au choc.',
+      ),
     ),
     libre(
       'quel mot désigne la faculté d’un territoire ou d’une population à s’ajuster aux changements environnementaux ?',
@@ -1379,7 +1839,12 @@ const vocabulaire: Notion = {
         ['résilience', 'La résilience est la capacité à revenir à l’état initial ; ici, on change sa façon de faire.'],
         ['catastrophe', 'La catastrophe est la réalisation d’un risque.'],
       ],
-      preuve(ADAPTATION, V_ADAPTATION, 'On parle d’adaptation (ou d’adaptabilité).'),
+      preuve(
+        ADAPTATION,
+        V_ADAPTATION,
+        'Repère le verbe « s’ajuster » : on change sa façon de faire.',
+        'Imagine des agriculteurs qui sèment autrement quand le climat change.',
+      ),
     ),
     libre(
       'quel est le sigle de l’indice qui mesure le développement humain ?',
@@ -1388,7 +1853,12 @@ const vocabulaire: Notion = {
         ['PIB', 'Le PIB mesure la richesse produite.'],
         ['ODD', 'Les ODD sont les objectifs de développement durable.'],
       ],
-      preuve(IDH, V_IDH, 'C’est l’IDH.'),
+      preuve(
+        IDH,
+        V_IDH,
+        'Repère les mots « indice », « développement » et « humain ».',
+        'Écris le sigle avec la première lettre de ces mots importants.',
+      ),
     ),
     libre(
       'comment qualifie-t-on le développement qui répond aux besoins présents sans priver les générations futures ?',
@@ -1404,7 +1874,12 @@ const vocabulaire: Notion = {
         ['rapide', 'La vitesse n’est pas le critère de cette définition.'],
         ['émergent', 'L’émergence désigne une intégration à l’économie mondiale.'],
       ],
-      preuve(DURABLE, V_DURABLE, 'On parle de développement durable.'),
+      preuve(
+        DURABLE,
+        V_DURABLE,
+        'Pense aux besoins d’aujourd’hui et à ceux des enfants de demain.',
+        'Cherche l’adjectif d’un développement qui peut continuer dans le temps.',
+      ),
     ),
     libre(
       'quel mot de six lettres complète la phrase « il n’y a pas de ressource sans … des sociétés » ?',
@@ -1413,7 +1888,12 @@ const vocabulaire: Notion = {
         ['frontière', 'La définition ne parle pas de frontière.'],
         ['climat', 'La définition lie la ressource à ce que les sociétés demandent.'],
       ],
-      preuve(RESSOURCE, V_RESSOURCE, 'Ce sont les besoins des sociétés qui font la ressource.'),
+      preuve(
+        RESSOURCE,
+        V_RESSOURCE,
+        'Pense à l’eau : elle devient utile quand des personnes en ont l’usage.',
+        'Cherche le mot qui montre que les sociétés demandent cette chose.',
+      ),
     ),
   ],
   docs: [
@@ -1432,7 +1912,12 @@ const vocabulaire: Notion = {
             ['l’aléa', 'L’aléa est le phénomène possible, ici l’inondation.'],
             ['la natalité', 'La natalité concerne les naissances.'],
           ],
-          preuve(RESILIENCE, V_RESILIENCE, 'La ville retrouve son fonctionnement : elle est résiliente.'),
+          preuve(
+            RESILIENCE,
+            V_RESILIENCE,
+            'Relis la ligne 3 : les écoles et les commerces fonctionnent de nouveau.',
+            'Cherche le mot pour cette capacité à repartir.',
+          ),
         ),
         question(
           'Quel mot désigne les actions menées avant pour limiter les dégâts ?',
@@ -1441,7 +1926,12 @@ const vocabulaire: Notion = {
             ['la transition démographique', 'Elle concerne la natalité et la mortalité.'],
             ['la salinisation', 'La salinisation concerne le sel dans les sols.'],
           ],
-          preuve(PREVENTION, V_PREVENTION, 'La prévention anticipe le risque.'),
+          preuve(
+            PREVENTION,
+            V_PREVENTION,
+            'Relis la ligne 2 : la ville avait agi avant l’inondation.',
+            'Cherche le mot pour ces actions qui anticipent le risque.',
+          ),
         ),
       ],
     },
@@ -1460,7 +1950,12 @@ const vocabulaire: Notion = {
             ['le solde naturel', 'Il ne compare que les naissances et les décès.'],
             ['le bouquet énergétique', 'Il décrit les sources d’énergie consommées.'],
           ],
-          preuve(IDH, V_IDH_DIMENSIONS, 'L’IDH combine ces trois dimensions.'),
+          preuve(
+            IDH,
+            V_IDH_DIMENSIONS,
+            'Relis la ligne 3 : l’indice mêle santé, éducation et niveau de vie.',
+            'Cherche le sigle de cet indice du développement humain.',
+          ),
         ),
         question(
           'Quelle dimension le texte évoque-t-il avec « vivre plus longtemps » ?',
@@ -1469,7 +1964,12 @@ const vocabulaire: Notion = {
             ['les transports', 'Les transports ne font pas partie des trois dimensions.'],
             ['le relief', 'Le relief n’est pas une dimension de l’IDH.'],
           ],
-          preuve(IDH, V_IDH_DIMENSIONS, 'Une vie longue et en bonne santé est la première dimension.'),
+          preuve(
+            IDH,
+            V_IDH_DIMENSIONS,
+            'Relis la ligne 2 : des habitants vivent plus longtemps.',
+            'Associe une vie longue à l’une des trois dimensions de l’IDH.',
+          ),
         ),
       ],
     },
@@ -1488,7 +1988,12 @@ const vocabulaire: Notion = {
             ['fossiles', 'Les énergies fossiles viennent de stocks qui s’épuisent.'],
             ['vulnérables', 'La vulnérabilité concerne les effets d’un aléa.'],
           ],
-          preuve(RENOUVELABLE, V_RENOUVELABLE, 'Le vent et le soleil sont des processus naturels renouvelés.'),
+          preuve(
+            RENOUVELABLE,
+            V_RENOUVELABLE,
+            'Relis la ligne 2 : le vent et le soleil reviennent sans cesse.',
+            'Cherche l’adjectif pour une énergie qui se renouvelle.',
+          ),
         ),
         question(
           'Quelle idée correspond au souci des habitants futurs ?',
@@ -1497,7 +2002,12 @@ const vocabulaire: Notion = {
             ['le solde naturel', 'Il mesure la différence entre naissances et décès.'],
             ['la prévision météo', 'Elle annonce le temps à venir.'],
           ],
-          preuve(DURABLE, V_DURABLE, 'Il tient compte des générations futures.'),
+          preuve(
+            DURABLE,
+            V_DURABLE,
+            'Relis la ligne 3 : les élus pensent aux habitants futurs.',
+            'Cherche l’idée qui unit les besoins d’aujourd’hui et de demain.',
+          ),
         ),
       ],
     },
