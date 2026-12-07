@@ -593,7 +593,7 @@ const multiplesNiveau1 = (rng: Rng): QuestionDraft => {
     ),
     hint: `Cherche dans la table de multiplication de ${k}.`,
     steps: [
-      `Récite la table de ${k} : ${k}, ${2 * k}, ${3 * k}, ${4 * k}…`,
+      `Écris la table de ${k} : ${k}, ${2 * k}, ${3 * k}, ${4 * k}…`,
       'Cherche parmi les propositions le nombre qui est dans cette table.',
       `Vérifie : ${k} × ${q} = ${good}. Choisis **${good}**.`,
     ],
