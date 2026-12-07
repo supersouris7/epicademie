@@ -454,6 +454,8 @@ const discoursHaine: Notion = {
               'un cliche',
               'généralisation',
               'une généralisation',
+              'idée reçue',
+              'une idée reçue',
             ],
             [
               ['rumeur', 'Une rumeur raconte un fait non vérifié. Ici, tout un groupe reçoit la même image.'],
@@ -474,6 +476,7 @@ const discoursHaine: Notion = {
             [
               ['antisémitisme', 'L’antisémitisme vise les Juifs.'],
               ['harcèlement', 'Le harcèlement désigne des agissements répétés contre une victime.'],
+              ['racisme', 'Le mot plus précis pour le rejet des étrangers commence par « x ».'],
             ],
             'La phrase vise des personnes parce qu’elles viennent d’un autre pays.',
           ),
@@ -511,7 +514,7 @@ const discoursHaine: Notion = {
         avec(
           libre(
             REDUIRE,
-            'Le deuxième message ne voit la joueuse qu’à travers sa religion. Quel verbe, commençant par « stig », nomme cela envers un groupe ?',
+            'Le deuxième message rejette la joueuse à cause de sa religion. Quel verbe, commençant par « stig », nomme ce geste contre un groupe ?',
             ['stigmatiser', 'stigmatise', 'il stigmatise'],
             [
               ['critiquer', 'Critiquer vise un acte ou une idée, comme Nora avec l’arbitre.'],
@@ -528,7 +531,7 @@ const discoursHaine: Notion = {
           libre(
             ORAL_ECRIT,
             'Le compte répète ensuite sa phrase à voix haute dans une vidéo. Ce discours haineux n’est plus écrit : il est …',
-            ['oral'],
+            ['oral', 'à l’oral', 'parlé', 'verbal'],
             [
               ['privé', 'Une vidéo publiée peut être vue par beaucoup de monde.'],
               ['autorisé', 'Changer de forme ne rend pas la haine permise.'],
@@ -864,7 +867,7 @@ const loi: Notion = {
       libre(
         INJURE,
         'comment la loi nomme-t-elle une invective (une parole violente) ou un terme de mépris qui n’impute (n’attribue) aucun fait ?',
-        ['injure', 'une injure', 'l’injure', 'des injures', 'insulte', 'une insulte'],
+        ['injure', 'une injure', 'l’injure', 'des injures', 'insulte', 'une insulte', 'l’insulte', 'des insultes'],
         [
           ['diffamation', 'La diffamation impute un fait qui porte atteinte à l’honneur.'],
           ['signalement', 'Un signalement sert à informer d’un contenu.'],
@@ -904,8 +907,8 @@ const loi: Notion = {
         'DSA reprend les initiales de son nom anglais, Digital Services Act.',
       ),
       [
-        'Rappelle-toi le nom anglais du règlement : Digital Services Act.',
-        'Prends la première lettre de chacun des trois mots.',
+        'Rappelle-toi le nom anglais de ce règlement, puis ses initiales.',
+        'Dis Digital Services Act, puis prends la première lettre de chaque mot.',
       ],
     ),
   ],
@@ -979,7 +982,7 @@ const loi: Notion = {
       ],
     },
     {
-      title: 'Un appel à rejeter des voisins',
+      title: 'Un appel contre une religion',
       lines: [
         'Une page publique appelle ses abonnés à rejeter et à menacer les fidèles d’une religion.',
         'L’auteur pense que la loi de 1881 ne concerne que les journaux sur papier.',
@@ -1165,8 +1168,8 @@ const reagir: Notion = {
         'Le 3018 s’adresse aux jeunes victimes et à leurs parents.',
       ),
       [
-        'Cherche le numéro à quatre chiffres cité pour les violences en ligne.',
-        'Écarte les numéros courts à deux chiffres : ils servent à d’autres urgences.',
+        'Pense au numéro d’aide contre le harcèlement, y compris en ligne.',
+        'Écarte les numéros des secours : ils servent à d’autres urgences.',
       ],
     ),
     expert(
@@ -1497,7 +1500,7 @@ const signaler: Notion = {
           ['l’envoyer à tous les abonnés', 'Cela élargirait l’atteinte.'],
         ],
         [
-          'Elle doit rapidement retirer ou ',
+          'La plateforme doit rapidement retirer ou ',
           ' l’accès au contenu illégal.',
           ['bloquer', 'couper', 'fermer', 'supprimer', 'interdire'],
         ],
@@ -1568,7 +1571,7 @@ const signaler: Notion = {
         ],
         [
           'Il faut expliquer pour quelles raisons le contenu paraît ',
-          '.',
+          ' (contraire à la loi).',
           ['illicite', 'illégal', 'illegal', 'interdit'],
         ],
         'Des raisons claires aident la plateforme à décider.',
