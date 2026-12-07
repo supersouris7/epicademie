@@ -78,7 +78,7 @@ const G_FIN_ENFANT_UNIQUE = 'En 2015, le gouvernement chinois a annoncé la fin 
 const G_PMA_SIGLE =
   'Les PMA, ou Least Developed Countries en anglais, sont le dernier étage de la fusée des pays en développement';
 const G_IDH_AUTEURS = "proposé par l'économiste indien Amartya Sen et l’économiste pakistanais Mahbub ul Haq";
-const G_AGES = 'La population mondiale âgée de 60 ans et plus a doublé depuis 1980';
+const G_REGIONS = "Ce schéma théorique qu'on retrouve dans plusieurs régions du monde à des époques différentes";
 const G_IDH_COMPOSITE = 'L’indice de développement humain (IDH) est un indice composite';
 const G_IDH_PNUD = 'adopté par le programme des Nations Unies pour le développement (PNUD) à partir de 1990';
 const G_IDH_MESURE = 'est une mesure sommaire du niveau moyen atteint dans des dimensions clés du développement humain';
@@ -122,9 +122,9 @@ const croissance: Notion = {
   sens: [
     {
       type: 'savais-tu',
-      text: 'Dans le monde, le nombre de personnes de 60 ans et plus a doublé depuis 1980.',
-      source: VIEILLISSEMENT,
-      citation: G_AGES,
+      text: 'La transition démographique se retrouve dans plusieurs régions du monde, à des époques différentes.',
+      source: TRANSITION,
+      citation: G_REGIONS,
     },
   ],
   memo: [
@@ -294,7 +294,7 @@ const croissance: Notion = {
       choix: ['base', 'luxe', 'loisirs'],
       bulles: [
         'Repère les pays où la population augmente encore vite.',
-        'Pense aux besoins : il faut sans cesse plus de services de base : écoles, soins, logements.',
+        'Pense aux besoins qui grandissent : écoles, soins, logements. Ce sont des services de base.',
       ],
       indice: 'Cherche les pays dont la population augmente encore vite.',
       quote: P_CROISSANCE,
@@ -732,7 +732,7 @@ const developpement: Notion = {
       choix: ['80', '65', '100'],
       bulles: [
         'Pense que l’on vit en général plus longtemps dans les pays riches.',
-        'Cherche le couple de nombres avec le plus petit en premier, et un écart réaliste.',
+        'Cherche une durée nettement plus longue pour les pays riches, mais réaliste.',
       ],
       indice: 'Compare : dans quels pays vit-on le plus longtemps ?',
       quote: G_ESPERANCE_ECART,

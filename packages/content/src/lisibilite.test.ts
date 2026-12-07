@@ -414,6 +414,10 @@ const REPRISES = [
   'h5-societe-urbaine',
   'h5-eglise-feodale',
   'h5-etat-monarchique',
+  'g5-croissance-demographique',
+  'g5-inegal-developpement',
+  'g5-idh',
+  'g5-repartition-richesses',
 ];
 
 describe('détecteur : catalogue', () => {
