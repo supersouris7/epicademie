@@ -409,7 +409,7 @@ const industrie: NotionXixe = {
             { text: '1848', why: 'En 1848, la famine en est à sa dernière année.' },
           ],
           indice: 'Compare la date de la lettre et la ligne 2.',
-          etapes: ['Repère la date de la lettre à la ligne 1.', 'Retire à cette date la durée donnée à la ligne 2.'],
+          etapes: ['Repère la date de la lettre à la ligne 1.', 'Enlève à cette date la durée donnée à la ligne 2.'],
         },
         {
           ...P.emigration,
@@ -883,9 +883,6 @@ const coloniales: NotionXixe = {
             'des autochtones',
             'un autochtone',
             'l’autochtone',
-            'colonisés',
-            'colonisé',
-            'les colonisés',
           ],
           traps: [
             { text: 'colons', why: 'Les colons sont cités à la ligne 2 : ils viennent d’ailleurs.' },
@@ -1280,7 +1277,7 @@ const abolition: NotionXixe = {
             { text: '1818', why: '1818 est l’année de l’interdiction française.' },
           ],
           indice: 'Compare la date du journal et la ligne 2.',
-          etapes: ['Repère l’année à la ligne 1.', 'Retire à cette date la durée donnée à la ligne 2.'],
+          etapes: ['Repère l’année à la ligne 1.', 'Enlève à cette date la durée donnée à la ligne 2.'],
         },
       ],
     },
