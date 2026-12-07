@@ -287,11 +287,10 @@ const forms: Skill = {
   },
   sens: [
     {
-      type: 'savais-tu',
-      text: 'Pour une question en oui ou non, l’anglais emploie do, does ou did, sauf avec « be » et « have ».',
-      source: 'bc-questions-negatives',
-      citation:
-        'For all verbs except be and have , we use do/does or did to make Yes/No questions in the present simple and past simple',
+      type: 'usage',
+      text: 'Avec le présent simple, tu peux dire en anglais ce que tu fais régulièrement.',
+      source: 'bck-present-simple-continuous',
+      citation: 'We can use the present simple to talk about things we do regularly.',
     },
   ],
   generate: (rng, level: Level): QuestionDraft => {
@@ -551,11 +550,11 @@ function adverbScale(rng: Rng): QuestionDraft {
   return {
     prompt: `Range du plus fréquent au moins fréquent : ${listed(items)}.`,
     answer: { kind: 'order', items, correct: sorted.map((w) => items.indexOf(w)) },
-    hint: 'Commence par les deux bouts : celui qui veut dire « à chaque fois », celui qui veut dire « aucune fois ».',
+    hint: 'Pense à une échelle : « à chaque fois » en haut, « aucune fois » en bas.',
     steps: [
-      'Place d’abord always (à chaque fois) en haut et never (aucune fois) en bas.',
-      'Mets au milieu, dans cet ordre : usually, often, sometimes.',
-      `Range : **${sorted.join(' → ')}**`,
+      'Imagine une échelle : always (à chaque fois) en haut, never (aucune fois) en bas.',
+      'Place entre les deux, dans cet ordre : usually, often, sometimes.',
+      `Range seulement les mots proposés : **${sorted.join(' → ')}**`,
     ],
   };
 }
@@ -816,7 +815,7 @@ function markerType(rng: Rng): QuestionDraft {
     traps,
     hint: 'Demande-toi si l’on regarde en arrière, maintenant ou en avant. Puis retrouve le petit mot.',
     steps: [
-      'Pense au moment : avant, maintenant, en habitude ou après ?',
+      'Pense au moment : passé, présent, habitude ou avenir ?',
       `Retrouve les mots anglais. ${meaning(m)}`,
       `Écris : **${m.en}**`,
     ],

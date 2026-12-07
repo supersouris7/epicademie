@@ -244,7 +244,7 @@ const WHY_IRREGULAR = (v: IrregularVerb) => `« ${v.base} » est irrégulier : p
 const WHY_PARTICIPLE = (p: string) => `« ${p} » est une autre forme du verbe (participe passé), pas le prétérit.`;
 const principal = (v: IrregularVerb) => [
   `Retiens le sens : « to ${v.base} » veut dire « ${v.french} ».`,
-  'Cherche dans ta liste : ce verbe irrégulier ne suit pas la règle du -ed.',
+  'N’ajoute pas -ed : rappelle-toi la forme spéciale de ce verbe irrégulier.',
 ];
 const irregularTraps = (v: IrregularVerb) => [
   ...(v.past.includes(regularised(v.base)) ? [] : [{ text: regularised(v.base), why: WHY_IRREGULAR(v) }]),
