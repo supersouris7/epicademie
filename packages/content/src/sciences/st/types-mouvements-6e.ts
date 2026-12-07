@@ -1,6 +1,7 @@
 import { choice } from '../../build.ts';
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Skill } from '../../types.ts';
+import { PROGRAMME } from './donnees.ts';
 import { references } from './donnees-6e-mouvement-energie.ts';
 import { association, saisie } from './outils.ts';
 
@@ -80,7 +81,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'Imagine la ligne suivie : une droite, un cercle, ou une ligne brisée ?',
-      steps: ['On regarde la forme de la trajectoire.', whyForme(s.forme), `Le mouvement est **${s.forme}**.`],
+      steps: [
+        'Imagine la ligne suivie par l’objet.',
+        `Compare-la à une droite et à un cercle. ${whyForme(s.forme)}`,
+        `Choisis : le mouvement est **${s.forme}**.`,
+      ],
       targetSeconds: 25,
     };
   }
@@ -97,7 +102,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Cherche dans le texte si l’allure change ou reste la même.',
-    steps: ['On regarde si l’allure change.', whyAllure(s.allure), `Réponse : **${bon}**.`],
+    steps: [
+      'Cherche les mots qui décrivent l’allure.',
+      `Demande-toi si elle change. ${whyAllure(s.allure)}`,
+      `Réponds : **${bon}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -115,8 +124,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Une expression parle de la ligne suivie, une autre de la vitesse, la dernière de l’observation.',
       steps: [
-        'Un mouvement se décrit par sa trajectoire, sa vitesse et le point de vue.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Lis chaque expression, une par une.',
+        'Cherche laquelle parle de la forme, de la vitesse ou de l’observation.',
+        `Associe : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
       ],
       targetSeconds: 45,
     };
@@ -135,7 +145,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Réponds à deux questions : quelle est la forme de la trajectoire ? La vitesse change-t-elle ?',
-    steps: [whyForme(s.forme), whyAllure(s.allure), `Le mouvement est **${bon}**.`],
+    steps: [
+      `Regarde la forme. ${whyForme(s.forme)}`,
+      `Regarde la vitesse. ${whyAllure(s.allure)}`,
+      `Choisis : **${bon}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -153,13 +167,20 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     const why = constante
       ? 'Les distances parcourues pendant des durées égales sont égales.'
       : 'Les distances parcourues pendant des durées égales sont différentes.';
-    const { answer, traps } = saisie([bon], [[constante ? 'variable' : 'constante', why]]);
+    const { answer, traps } = saisie(
+      [bon, `vitesse ${bon}`, `la vitesse est ${bon}`],
+      [[constante ? 'variable' : 'constante', why]],
+    );
     return {
       prompt: `Relevé de ${rng.pick(MOBILES)}, toutes les secondes, depuis le départ : ${positions.map((p) => `${p} m`).join(' ; ')}. La vitesse est-elle constante ou variable ? Écris le bon mot.`,
       answer,
       traps,
       hint: 'Calcule la distance parcourue pendant chaque seconde.',
-      steps: [`Distances par seconde : ${ecarts.join(' m, ')} m.`, why, `La vitesse est **${bon}**.`],
+      steps: [
+        'Calcule la distance parcourue pendant chaque seconde.',
+        `Compare ces distances : ${ecarts.join(' m, ')} m. ${why}`,
+        `Écris : la vitesse est **${bon}**.`,
+      ],
       targetSeconds: 50,
     };
   }
@@ -180,8 +201,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       },
       hint: 'Un mouvement fait tourner la Terre sur elle-même, l’autre la fait tourner autour du Soleil.',
       steps: [
-        'Autour de son axe : rotation. Autour du Soleil : révolution.',
-        'Réponse : **rotation** puis **révolution**.',
+        'Repère le tour de la Terre sur elle-même : c’est la rotation.',
+        'Repère ensuite son tour du Soleil : c’est la révolution.',
+        'Écris **rotation** pour le jour, puis **révolution** pour l’année.',
       ],
       targetSeconds: 40,
     };
@@ -199,24 +221,36 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       ],
     },
     hint: 'Le premier mot décrit la trajectoire, le second l’évolution de la vitesse.',
-    steps: [whyForme(s.forme), whyAllure(s.allure), `Réponse : **${s.forme}**, vitesse **${s.allure}**.`],
+    steps: [
+      `Regarde la forme. ${whyForme(s.forme)}`,
+      `Regarde la vitesse. ${whyAllure(s.allure)}`,
+      `Complète : **${s.forme}**, vitesse **${s.allure}**.`,
+    ],
     targetSeconds: 35,
   };
 };
 
-const MOTS: readonly { q: string; accepte: readonly string[]; faux: readonly (readonly [string, string])[] }[] = [
+const MOTS: readonly {
+  q: string;
+  aide: string;
+  accepte: readonly string[];
+  faux: readonly (readonly [string, string])[];
+}[] = [
   {
     q: 'Quel nom porte le mouvement de la Terre autour de l’axe des pôles, associé à la durée d’un jour ?',
+    aide: 'Pense au mouvement de la Terre qui tourne sur elle-même.',
     accepte: ['rotation', 'la rotation', 'une rotation', 'mouvement de rotation'],
     faux: [['révolution', 'La révolution est le mouvement de la Terre autour du Soleil.']],
   },
   {
     q: 'Quel nom porte le mouvement de la Terre autour du Soleil, associé à la durée d’une année ?',
+    aide: 'Pense au grand tour de la Terre autour du Soleil.',
     accepte: ['révolution', 'revolution', 'la révolution', 'une révolution', 'mouvement de révolution'],
     faux: [['rotation', 'La rotation est ici le mouvement autour de l’axe des pôles.']],
   },
   {
     q: 'Quel adjectif désigne le point de vue qui prend le centre du Soleil comme référence ?',
+    aide: 'Pense au mot savant qui veut dire « centré sur le Soleil ».',
     accepte: ['héliocentrique', 'heliocentrique'],
     faux: [
       ['circulaire', 'Cet adjectif décrit la forme d’une trajectoire, pas la référence choisie.'],
@@ -225,6 +259,7 @@ const MOTS: readonly { q: string; accepte: readonly string[]; faux: readonly (re
   },
   {
     q: 'Quel adjectif qualifie un mouvement dont la valeur de la vitesse reste constante ?',
+    aide: 'Pense au mot qui dit que la vitesse ne change pas.',
     accepte: ['uniforme', 'mouvement uniforme'],
     faux: [
       ['constant', 'C’est la valeur de la vitesse qui est constante ; le mouvement, lui, est dit uniforme.'],
@@ -233,6 +268,8 @@ const MOTS: readonly { q: string; accepte: readonly string[]; faux: readonly (re
     ],
   },
 ];
+
+const IMMOBILE = ['immobile', 'au repos'];
 
 /** Situations où la réponse change avec le point de vue. */
 const RELATIFS: readonly { q: string; bon: 'immobile' | 'en mouvement'; why: string }[] = [
@@ -267,8 +304,8 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       prompt: m.q,
       answer,
       traps,
-      hint: 'Demande-toi si la question porte sur une forme, une vitesse, une référence ou un mouvement de la Terre.',
-      steps: ['On cherche le terme scientifique exact.', `Réponse : **${m.accepte[0]}**.`],
+      hint: 'Demande-toi si on parle d’une forme, d’une vitesse ou de la Terre.',
+      steps: ['Repère ce qu’on cherche : une forme, une vitesse ou la Terre.', m.aide, `Écris **${m.accepte[0]}**.`],
       targetSeconds: 35,
     };
   }
@@ -285,14 +322,15 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Commence par les deux expressions qui décrivent la trajectoire ou la vitesse.',
       steps: [
-        'Chaque expression a une seule correspondance.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Commence par la trajectoire et la vitesse.',
+        'Distingue ensuite le jour, l’année et la référence au Soleil.',
+        'Associe : **rotation → jour ; révolution → année ; héliocentrique → Soleil ; rectiligne → droite ; uniforme → vitesse constante**.',
       ],
       targetSeconds: 70,
     };
   }
   const c = rng.pick(RELATIFS);
-  const { answer, traps } = saisie(c.bon === 'immobile' ? ['immobile'] : ['en mouvement', 'mouvement', 'mobile'], [
+  const { answer, traps } = saisie(c.bon === 'immobile' ? IMMOBILE : ['en mouvement', 'mouvement', 'mobile'], [
     [c.bon === 'immobile' ? 'en mouvement' : 'immobile', c.why],
   ]);
   return {
@@ -300,7 +338,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Sa position change-t-elle par rapport à la référence citée ?',
-    steps: ['On compare la position à la référence indiquée.', c.why, `La personne est **${c.bon}**.`],
+    steps: [
+      'Repère la référence citée dans la question.',
+      `Compare la position à cette référence. ${c.why}`,
+      `Réponds : la personne est **${c.bon}**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -324,10 +366,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ],
   };
   if (rng.int(0, 2) === 0) {
-    const { answer, traps } = saisie(
-      ['immobile'],
-      [['en mouvement', 'La caméra est fixée au mobile : sa position par rapport à lui ne change pas.']],
-    );
+    const { answer, traps } = saisie(IMMOBILE, [
+      ['en mouvement', 'La caméra est fixée au mobile : sa position par rapport à lui ne change pas.'],
+    ]);
     return {
       prompt: 'Lis le document. Par rapport à la caméra, le mobile est-il immobile ou en mouvement ?',
       figure,
@@ -335,8 +376,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       traps,
       hint: 'La référence n’est plus la salle : relis la dernière ligne.',
       steps: [
-        'La caméra se déplace avec le mobile.',
-        'Par rapport à elle, il ne change pas de position : il est **immobile**.',
+        'Repère la référence : ici, c’est la caméra.',
+        'Observe que la caméra avance avec le mobile.',
+        'Conclus : par rapport à elle, il est **immobile**.',
       ],
       targetSeconds: 60,
     };
@@ -356,9 +398,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Utilise la première ligne pour la forme, puis compare les trois distances.',
     steps: [
-      whyForme(forme),
-      `Distances en une seconde : ${ecarts.join(' dm, ')} dm. ${whyAllure(allure)}`,
-      `Le mouvement est **${bon}**.`,
+      `Lis la première ligne. ${whyForme(forme)}`,
+      `Compare les distances : ${ecarts.join(' dm, ')} dm. ${whyAllure(allure)}`,
+      `Choisis : le mouvement est **${bon}**.`,
     ],
     targetSeconds: 65,
   };
@@ -370,11 +412,12 @@ export const typesMouvements: Skill = {
   id: 'p6-types-mouvements',
   title: 'Les types de mouvements',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Un mouvement se décrit par rapport à un **point de vue**. Sa trajectoire peut être **rectiligne** (une droite) ou **circulaire** (un cercle). C’est un **mouvement uniforme** si la valeur de la vitesse reste constante.',
-      'La **rotation** de la Terre autour de l’axe des pôles est associée à la durée d’un jour ; sa **révolution** autour du Soleil, du point de vue **héliocentrique**, à la durée d’une année.',
+      'Décris un mouvement avec un **point de vue** : sa trajectoire peut être **rectiligne** ou **circulaire**.',
+      'C’est un **mouvement uniforme** si la valeur de la vitesse reste constante.',
+      'La Terre tourne sur elle-même en un jour : c’est la **rotation** ; son tour du Soleil, ou **révolution**, dure un an (vue **héliocentrique**).',
     ],
     ...references(
       'point-de-vue',
@@ -388,5 +431,13 @@ export const typesMouvements: Skill = {
       'heliocentrique',
     ),
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'La durée d’une année est liée au tour de la Terre autour du Soleil.',
+      source: PROGRAMME,
+      citation: 'Associer la durée d’une année au mouvement de révolution de la Terre autour du Soleil',
+    },
+  ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
 };

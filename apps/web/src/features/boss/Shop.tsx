@@ -139,7 +139,7 @@ function ShopCard({ icon, name, use, stock, max, color, price, disabled, label, 
       </div>
       <h2 className="font-display text-toon text-xl tracking-wide sm:text-2xl">{name}</h2>
       <p className="flex-1 text-sm leading-snug font-bold text-white/90 sm:text-base">{use}</p>
-      {/* Bouton sombre, prix en doré ; sans assez de pièces (ou au maximum) : transparent, sans changer de couleur. */}
+      {/* Bouton sombre, prix en doré ; sans assez de pièces (ou au maximum) : prix et pièce grisés. */}
       <button
         type="button"
         disabled={disabled}
@@ -148,7 +148,10 @@ function ShopCard({ icon, name, use, stock, max, color, price, disabled, label, 
         className="cartoon cartoon-press font-display flex w-full items-center justify-center gap-1.5 rounded-full bg-black/35 py-1.5 text-xl text-[var(--gold)] disabled:cursor-not-allowed disabled:bg-black/45 disabled:text-white/55"
       >
         {price}
-        <GameIcon id="icons-resources-coin" size={24} />
+        {/* Pièce grisée quand le bouton est indisponible (pas assez de pièces ou stock au maximum). */}
+        <span className={disabled ? 'opacity-60 grayscale' : undefined}>
+          <GameIcon id="icons-resources-coin" size={24} />
+        </span>
       </button>
     </section>
   );
