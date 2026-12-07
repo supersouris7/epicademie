@@ -200,52 +200,51 @@ function diminutifSpecial(rng: Rng): QuestionDraft {
   };
 }
 
+/** Chaque texte mêle au moins une forme du niveau 4 (variante du suffixe, accent) à des formes régulières. */
 const TALES = [
-  {
-    who: 'Clara',
-    words: ['gato', 'casa', 'abuela'],
-    lines: ['En mi casa hay un gato.', 'Mi abuela vive conmigo.'],
-  },
+  { who: 'Clara', words: ['gato', 'sol', 'abuela'], lines: ['Mi gato duerme al sol.', 'Mi abuela lo mira.'] },
   {
     who: 'Javier',
-    words: ['perro', 'libro', 'mesa'],
-    lines: ['Tengo un perro y un libro.', 'El libro está en la mesa.'],
+    words: ['perro', 'árbol', 'mesa'],
+    lines: ['Mi perro juega junto a un árbol.', 'En el jardín hay una mesa.'],
   },
-  {
-    who: 'Inés',
-    words: ['hermano', 'plato', 'silla'],
-    lines: ['Mi hermano come en un plato azul.', 'Está en su silla.'],
-  },
+  { who: 'Inés', words: ['hermano', 'pan', 'plato'], lines: ['Mi hermano come pan.', 'El pan está en un plato.'] },
   {
     who: 'Lucía',
-    words: ['casa', 'perro', 'rama'],
-    lines: ['Hay una casa para el perro.', 'El perro juega con una rama.'],
+    words: ['casa', 'corazón', 'rama'],
+    lines: ['En la casa hay un dibujo.', 'Es un corazón con una rama.'],
   },
-  {
-    who: 'Pablo',
-    words: ['mesa', 'plato', 'gato'],
-    lines: ['En la mesa hay un plato.', 'El gato mira el plato.'],
-  },
-  { who: 'Elena', words: ['silla', 'libro', 'abuela'], lines: ['Mi abuela está en una silla.', 'Lee un libro.'] },
+  { who: 'Pablo', words: ['mesa', 'pan', 'gato'], lines: ['En la mesa hay pan.', 'El gato mira el pan.'] },
+  { who: 'Elena', words: ['silla', 'mujer', 'libro'], lines: ['Una mujer está en una silla.', 'Lee un libro.'] },
 ] as const;
+
+const taleWord = (base: string) => {
+  const special = SPECIAL.find((s) => s.base === base && s.suffix === '-ito') ?? SPECIAL.find((s) => s.base === base);
+  if (special) {
+    const article = special.form.endsWith('a') ? 'una' : 'un';
+    return { base, article, suffix: special.suffix, form: special.form };
+  }
+  const n = nounOf(base);
+  return { base, article: feminine(n) ? 'una' : 'un', suffix: '-ito', form: n.ito };
+};
 
 function histoireDiminutifs(rng: Rng): QuestionDraft {
   const t = rng.pick(TALES);
-  const [a, b, c] = [nounOf(t.words[0]), nounOf(t.words[1]), nounOf(t.words[2])];
-  const article = (n: Noun) => (feminine(n) ? 'una' : 'un');
+  const [a, b, c] = [taleWord(t.words[0]), taleWord(t.words[1]), taleWord(t.words[2])];
+  const clue = (w: typeof a) => ` (${w.base}, ${w.suffix})`;
   return {
-    prompt: `Lis le texte ${de(t.who)}. Tout est miniature : écris chaque diminutif en « -ito » ou « -ita ».`,
-    figure: document(`La maison ${de(t.who)}`, t.lines),
+    prompt: `Lis le texte ${de(t.who)}, puis écris les diminutifs avec le suffixe indiqué ou sa variante, accents compris.`,
+    figure: document(`Le texte ${de(t.who)}`, t.lines),
     answer: {
       kind: 'cloze',
-      parts: [`Hay ${article(a)} `, ` (${a.es}), ${article(b)} `, ` (${b.es}) y ${article(c)} `, ` (${c.es}).`],
-      blanks: blanks([a.ito, b.ito, c.ito]),
+      parts: [`Veo ${a.article} `, `${clue(a)}, ${b.article} `, `${clue(b)} y ${c.article} `, `${clue(c)}.`],
+      blanks: blanks([a.form, b.form, c.form]),
     },
-    hint: 'Traite les noms un par un : fin du nom, genre, suffixe.',
+    hint: 'Attention : certains mots demandent une lettre de liaison, ou perdent leur accent.',
     steps: [
-      'Repère le genre de chaque nom grâce à « un » ou « una ».',
-      'Enlève la voyelle finale, puis ajoute « -ito » ou « -ita ».',
-      `Écris : **${a.ito} ; ${b.ito} ; ${c.ito}**`,
+      'Regarde comment finit chaque mot : voyelle ou consonne.',
+      'Choisis la forme du suffixe, puis vérifie le genre et l’accent.',
+      `Écris : **${a.form} ; ${b.form} ; ${c.form}**`,
     ],
   };
 }
@@ -557,12 +556,6 @@ const WORDS: readonly Word[] = [
   word('estación', ['une gare', 'El tren llega a la estación.'], ['une saison', 'El otoño es una estación bonita.']),
 ];
 
-const wordOf = (name: string): Word => {
-  const found = WORDS.find((w) => w.word === name);
-  if (!found) throw new Error(`mot inconnu : ${name}`);
-  return found;
-};
-
 const blanked = (w: Word, s: Sense) => s.es.replace(w.word, '…');
 const POLY_HINT = 'Le même mot change de sens : regarde les autres mots de la phrase.';
 
@@ -657,53 +650,31 @@ function motCommun(rng: Rng): QuestionDraft {
 }
 
 const SCENES = [
-  {
-    word: 'muñeca',
-    lines: ['—¿Qué te pasa? —Me duele la muñeca.', '—¿Y tu hermana? —Juega con su muñeca.'],
-    order: [1, 0],
-  },
-  {
-    word: 'piso',
-    lines: ['—¿Dónde vives? —En el tercer piso.', '—Mis tíos han alquilado un piso nuevo.'],
-    order: [1, 0],
-  },
-  { word: 'cuarto', lines: ['—¿Qué hora es? —Son las dos y cuarto.', '—Voy a ordenar mi cuarto.'], order: [1, 0] },
-  {
-    word: 'banco',
-    lines: ['—Mi padre trabaja en un banco.', '—Yo le espero sentado en un banco del parque.'],
-    order: [1, 0],
-  },
-  {
-    word: 'carta',
-    lines: ['—He recibido una carta de mi prima.', '—En el restaurante, el camarero trae la carta.'],
-    order: [0, 1],
-  },
-  {
-    word: 'estación',
-    lines: ['—El invierno es una estación fría.', '—Te espero en la estación del tren.'],
-    order: [1, 0],
-  },
+  { word: 'muñeca', lines: ['—¿Qué te pasa? —Me duele la …', '—¿Y tu hermana? —Juega con su …'] },
+  { word: 'piso', lines: ['—¿Dónde vives? —En el tercer …', '—Mis tíos han alquilado un … nuevo.'] },
+  { word: 'cuarto', lines: ['—¿Qué hora es? —Son las dos y …', '—Voy a ordenar mi …'] },
+  { word: 'banco', lines: ['—Mi padre trabaja en un …', '—Yo le espero sentado en un … del parque.'] },
+  { word: 'carta', lines: ['—He recibido una … de mi prima.', '—En el restaurante, el camarero trae la …'] },
+  { word: 'estación', lines: ['—El invierno es una … fría.', '—Te espero en la … del tren.'] },
 ] as const;
 
 function dialogue(rng: Rng): QuestionDraft {
   const s = rng.pick(SCENES);
-  const w = wordOf(s.word);
-  const [first, second] = [w.senses[s.order[0]], w.senses[s.order[1]]];
-  const other = rng.pick(WORDS.filter((x) => x.word !== w.word)).senses[0];
-  const choices = (right: Sense, wrong: Sense) => listBlank(rng, right.fr, [wrong.fr, other.fr]);
   return {
-    prompt: `Lis le dialogue. Choisis le sens de « ${w.word} » à la ligne 1, puis à la ligne 2.`,
+    prompt: 'Lis le dialogue. Écris le mot unique qui manque dans les deux répliques.',
     figure: document('Dialogue', s.lines),
-    answer: {
-      kind: 'cloze',
-      parts: ['Ligne 1 : ', '. Ligne 2 : ', '.'],
-      blanks: [choices(first, second), choices(second, first)],
-    },
-    hint: 'Traite les deux lignes séparément : chaque scène donne son sens.',
+    answer: { kind: 'text', accepted: dotted(s.word) },
+    traps: trapsOf(
+      s.word,
+      WORDS.filter((x) => x.word !== s.word).map(
+        (x) => [x.word, `« ${x.word} » ne convient pas aux deux répliques à la fois.`] as const,
+      ),
+    ),
+    hint: 'Les deux scènes sont différentes, mais le mot est le même.',
     steps: [
-      'Lis la ligne 1 et cherche les mots autour.',
-      'Lis la ligne 2 : la scène change, le sens aussi.',
-      `Choisis : **${first.fr} ; ${second.fr}**`,
+      'Lis chaque réplique et imagine la scène.',
+      'Cherche un mot à deux sens qui complète les deux.',
+      `Écris : **${s.word}**`,
     ],
   };
 }
@@ -821,8 +792,10 @@ const HARDER = [
 function loPiege(rng: Rng): QuestionDraft {
   const h = rng.pick(HARDER);
   const right = `lo ${h.word}`;
+  const irregular = h.word === 'mejor' || h.word === 'peor';
+  const clue = irregular ? `« ${h.fr} »` : `« ${h.fr} », avec l’adjectif « ${h.word} »`;
   return {
-    prompt: `Écris les deux mots qui manquent (« ${h.fr} ») : « … ${h.rest} »`,
+    prompt: `Écris les deux mots qui manquent (${clue}) : « … ${h.rest} »`,
     answer: { kind: 'text', accepted: dotted(right) },
     traps: trapsOf(right, [
       [h.wrong, 'N’accorde pas avec le nom qui suit « de » : tu parles d’une idée, avec « lo ».'],
@@ -830,47 +803,48 @@ function loPiege(rng: Rng): QuestionDraft {
     ]),
     hint: 'Le nom placé après « de » ne commande pas l’accord.',
     steps: [
-      `Repère l’idée demandée : « ${h.fr} ».`,
+      irregular ? `Retiens que « ${h.fr} » se dit « ${h.word} ».` : `Repère l’idée demandée : « ${h.fr} ».`,
       'Oublie le genre et le nombre du nom placé après « de ».',
       `Écris « lo » et l’adjectif : **${right}**`,
     ],
   };
 }
 
+/** L'adjectif se lit dans le texte, accordé : il faut le remettre au masculin singulier. */
 const OPINIONS = [
   {
     who: 'Clara',
     title: 'mi pueblo',
-    lines: ['En mi pueblo hay parques bonitos.', 'Hay mucho ruido los sábados.'],
+    lines: ['Los parques de mi pueblo son muy bonitos.', 'Las motos del sábado son muy malas.'],
     items: [
       ['bonito', 'son los parques'],
-      ['malo', 'es el ruido'],
+      ['malo', 'son las motos'],
     ],
   },
   {
     who: 'Javier',
     title: 'el viaje',
-    lines: ['El viaje fue largo.', 'Vimos casas muy raras y bailamos mucho.'],
+    lines: ['En el viaje vimos unas casas muy raras.', 'Las noches con música fueron divertidas.'],
     items: [
       ['raro', 'fueron las casas'],
-      ['divertido', 'fue bailar'],
+      ['divertido', 'fueron las noches'],
     ],
   },
   {
     who: 'Inés',
     title: 'mis clases',
-    lines: ['En clase leemos historias interesantes.', 'Trabajar en equipo es importante.'],
+    lines: ['En clase leemos historias muy interesantes.', 'Las reglas del equipo son importantes.'],
     items: [
       ['interesante', 'son las historias'],
-      ['importante', 'es trabajar en equipo'],
+      ['importante', 'son las reglas'],
     ],
   },
   {
     who: 'Antonio',
     title: 'las vacaciones',
-    lines: ['En verano descanso mucho.', 'Las maletas son un problema.'],
+    lines: ['Las siestas del verano son muy buenas.', 'Mis maletas son muy malas: se rompen.'],
     items: [
-      ['bueno', 'es descansar'],
+      ['bueno', 'son las siestas'],
       ['malo', 'son las maletas'],
     ],
   },
@@ -886,7 +860,7 @@ const OPINIONS = [
   {
     who: 'Diego',
     title: 'el museo',
-    lines: ['En el museo hay cuadros bonitos.', 'Las explicaciones son curiosas.'],
+    lines: ['En el museo hay cuadros muy bonitos.', 'Las explicaciones son curiosas.'],
     items: [
       ['bonito', 'son los cuadros'],
       ['curioso', 'son las explicaciones'],
@@ -898,17 +872,17 @@ function avis(rng: Rng): QuestionDraft {
   const o = rng.pick(OPINIONS);
   const forms = o.items.map(([adj]) => `lo ${adj}`);
   return {
-    prompt: `Lis le texte ${de(o.who)} sur « ${o.title} ». Résume son avis : écris « lo » + l’adjectif entre parenthèses.`,
+    prompt: `Lis le texte ${de(o.who)} sur « ${o.title} ». Résume son avis : dans chaque trou, écris « lo » + l’adjectif que le texte emploie pour la chose citée.`,
     figure: document(o.title, o.lines),
     answer: {
       kind: 'cloze',
-      parts: ['Para mí, ', ` (${o.items[0][0]}) ${o.items[0][1]}, y `, ` (${o.items[1][0]}) ${o.items[1][1]}.`],
+      parts: ['Para mí, ', ` ${o.items[0][1]}, y `, ` ${o.items[1][1]}.`],
       blanks: blanks(forms),
     },
-    hint: 'Chaque trou désigne une idée : deux mots, sans accord avec les noms voisins.',
+    hint: 'Dans le texte, l’adjectif s’accorde avec un nom. Après « lo », que devient-il ?',
     steps: [
-      'Repère l’adjectif entre parenthèses après chaque trou.',
-      'Ajoute « lo » devant, sans changer l’adjectif.',
+      'Retrouve dans le texte la chose citée après chaque trou, puis son adjectif.',
+      'Mets cet adjectif au masculin singulier et ajoute « lo » devant.',
       `Écris : **${forms.join(' ; ')}**`,
     ],
   };

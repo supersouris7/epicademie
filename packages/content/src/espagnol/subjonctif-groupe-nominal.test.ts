@@ -112,4 +112,40 @@ describe('espagnol 3e : subjonctif présent et groupe nominal', () => {
     expect(typed(lo, 'Lo mejor').correct).toBe(true);
     expect(typed(lo, 'las mejores').why).toMatch(/idée/);
   });
+
+  it('lo niveau 4 : adjectif espagnol donné, sauf mejor et peor dits dans les étapes', () => {
+    for (const q of many('e3-lo-adjectif', 4)) {
+      const answer = /\*\*lo (\S+?)\*\*/.exec(q.steps.join(' '))![1]!;
+      if (answer === 'mejor' || answer === 'peor') expect(q.steps[0]).toContain(`se dit « ${answer} »`);
+      else expect(q.prompt).toContain(`avec l’adjectif « ${answer} »`);
+    }
+  });
+
+  it('lo niveau 5 : adjectif accordé à reprendre dans le texte, jamais donné tel quel', () => {
+    const q = find('e3-lo-adjectif', 5, (x) => x.prompt.includes('Clara'));
+    expect(filled(q, 'lo bonito', 'lo malo').correct).toBe(true);
+    expect(filled(q, 'lo bonitos', 'lo malas').correct).toBe(false);
+    for (const x of many('e3-lo-adjectif', 5)) {
+      expect(x.answer.kind === 'cloze' && x.answer.parts.join(' ')).not.toContain('(');
+    }
+  });
+
+  it('diminutifs niveau 5 : chaque texte demande une forme du niveau 4', () => {
+    const special = /solecito|corazoncito|mujercita|arbolillo|panecillo/;
+    for (const q of many('e3-diminutifs', 5)) expect(q.steps.join(' ')).toMatch(special);
+    const q = find('e3-diminutifs', 5, (x) => x.prompt.includes('Clara'));
+    expect(filled(q, 'gatito', 'solecito', 'abuelita').correct).toBe(true);
+    expect(filled(q, 'gatito', 'solito', 'abuelita').correct).toBe(false);
+  });
+
+  it('mots polysémiques niveau 5 : mot commun à saisir, sans liste de choix', () => {
+    for (const q of many('e3-mots-polysemiques', 5)) expect(q.answer.kind).toBe('text');
+    const q = find(
+      'e3-mots-polysemiques',
+      5,
+      (x) => x.figure?.kind === 'document' && x.figure.lines.join(' ').includes('Me duele'),
+    );
+    expect(typed(q, 'muñeca').correct).toBe(true);
+    expect(typed(q, 'piso').correct).toBe(false);
+  });
 });
