@@ -3,6 +3,8 @@ import { createRng } from '../rng.ts';
 import { getSource } from '../sources.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
 import { validateVariants } from '../validate.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { NOTIONS, SKILLS } from './changement-global.ts';
 import { GEOGRAPHIE_CHAPTERS } from './index.ts';
 import { PROGRAMME_C4 } from './kit.ts';
@@ -69,6 +71,21 @@ describe('géographie 5e — Changement global et risques', () => {
       for (const f of n.faits) expect(f.wrong.length, n.id).toBeGreaterThanOrEqual(3);
       for (const l of n.libres) expect(l.traps.length, n.id).toBeGreaterThanOrEqual(2);
       for (const d of n.docs) for (const q of d.qs) expect(q.wrong.length, n.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('explique seul, en bulles guidées, sans rien déclencher au détecteur', () => {
+    for (const skill of SKILLS) {
+      const report = analyzeSkill(skill, { id: 'g5-changement-global', subject: 'geographie', grade: '5e' });
+      expect(report.counts, skill.id).toEqual({});
+    }
+  });
+
+  it('dit le sens de chaque notion, sourcé', () => {
+    for (const s of SKILLS) {
+      expect(s.sens?.length, s.id).toBeGreaterThan(0);
+      expect(sensIssues(s), s.id).toEqual([]);
+      expect(s.version, s.id).toBe(2);
     }
   });
 });
