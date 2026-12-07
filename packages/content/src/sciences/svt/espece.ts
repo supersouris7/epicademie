@@ -56,7 +56,7 @@ const NIVEAU1: readonly Modele[] = [
 
 const NIVEAU2: readonly Modele[] = [
   choisir(
-    'Un mulet naît d’un âne et d’une jument et ne peut pas se reproduire. Que peut-on en déduire ?',
+    'Un mulet naît d’un âne et d’une jument, la femelle du cheval. Il ne peut pas se reproduire. Que peut-on en déduire ?',
     'L’âne et le cheval sont d’espèces différentes',
     [
       ['L’âne et le cheval sont de la même espèce', 'Leur descendant ne peut pas se reproduire.'],
@@ -155,7 +155,7 @@ const NIVEAU3: readonly Modele[] = [
     ['Sépare les deux mots du nom scientifique.', 'Prends le second : il reste en minuscules.'],
   ),
   ecrire(
-    'Écris le mot qui désigne les petits d’un être vivant, puis les petits de ses petits.',
+    'Écris le mot qui désigne les petits d’un être vivant, puis les petits de ses petits, et ainsi de suite.',
     [
       'descendance',
       'la descendance',
@@ -167,6 +167,12 @@ const NIVEAU3: readonly Modele[] = [
       'lignée',
       'la lignée',
       'sa lignée',
+      'progéniture',
+      'la progéniture',
+      'sa progéniture',
+      'postérité',
+      'la postérité',
+      'sa postérité',
     ],
     [
       ['espèce', 'Une espèce réunit tous les individus qui se reproduisent ensemble.'],
@@ -369,7 +375,7 @@ export const espece: Skill = {
     memo: [
       'Une **espèce** réunit des individus qui se reproduisent entre eux et ont des petits **fertiles**.',
       'Se ressembler ne suffit pas : un petit **hybride** stérile montre deux espèces différentes.',
-      'Son nom a deux mots, comme Homo sapiens : le genre, puis l’espèce.',
+      'Une espèce a un nom en deux mots, comme Homo sapiens : genre, puis espèce.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « la classification du vivant » ; Muséum national d’Histoire naturelle ; Dictionnaire de l’Académie française, article « espèce ».`,
     sources: [PROGRAMME, CLASSER, 'mnhn-espece', ARBRE, 'academie-espece', 'academie-mulet', 'academie-hybride'],
@@ -377,10 +383,10 @@ export const espece: Skill = {
   sens: [
     {
       type: 'usage',
-      text: 'L’espèce sert à parler du vivant sans donner un prénom à chaque mouche !',
-      source: 'mnhn-espece',
+      text: 'Les noms d’espèces sont souvent en latin, pour que les scientifiques parlent la même langue.',
+      source: CLASSER,
       citation:
-        'il ne peut pas donner un prénom à chaque fleur, chaque mouche qu’il rencontre. Il lui faut bien inventer des catégories',
+        'Généralement, les noms seront en latin pour que tous les scientifiques communiquent dans la même langue.',
     },
   ],
   generate: generer([NIVEAU1, NIVEAU2, NIVEAU3, NIVEAU4, NIVEAU5]),

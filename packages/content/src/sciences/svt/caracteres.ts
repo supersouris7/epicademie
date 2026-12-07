@@ -241,7 +241,7 @@ const NIVEAU4: readonly Modele[] = [
     ['Compte les pattes : huit, pas six.', 'Pense au groupe de l’araignée.'],
   ),
   ecrire(
-    'Écris en deux mots qui a probablement transmis un même attribut à plusieurs espèces.',
+    'Écris en deux mots qui a probablement transmis un même caractère à plusieurs espèces.',
     [
       'ancêtre commun',
       'un ancêtre commun',

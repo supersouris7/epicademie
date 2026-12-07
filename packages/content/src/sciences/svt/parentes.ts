@@ -145,7 +145,7 @@ const NIVEAU3: readonly Modele[] = [
     ],
   ),
   ecrire(
-    'Les liens de parenté se dessinent avec des branches. Écris le nom de ce schéma.',
+    'Les parentés entre groupes d’êtres vivants se dessinent avec des branches. Écris le nom de ce schéma.',
     [
       'arbre',
       'un arbre',
@@ -153,6 +153,9 @@ const NIVEAU3: readonly Modele[] = [
       'arbre de parenté',
       'un arbre de parenté',
       'arbre de parente',
+      'l’arbre de parenté',
+      'un arbre du vivant',
+      'l’arbre phylogénétique',
       'arbre du vivant',
       'l’arbre du vivant',
       'arbre phylogénétique',
@@ -186,8 +189,8 @@ const NIVEAU3: readonly Modele[] = [
     ['Pense à ce qui relie des cousins.', 'Trouve le mot formé à partir de « parent ».'],
   ),
   ecrire(
-    'Les champignons sont plus proches d’un autre grand groupe que des plantes. Écris lequel.',
-    ['animaux', 'des animaux', 'les animaux', 'aux animaux', 'plus proches des animaux'],
+    'Les champignons ne sont pas les plus proches des plantes. De quel grand groupe sont-ils plus proches ? Écris son nom.',
+    ['animaux', 'des animaux', 'les animaux', 'aux animaux', 'plus proches des animaux', 'animal', 'le règne animal'],
     [['plantes', 'Les champignons ont longtemps été rangés près des plantes, mais ils en sont plus éloignés.']],
     'L’apparence peut tromper.',
     ['Écarte l’apparence : un champignon reste immobile.', 'Retiens ce que montrent les études sur leurs parentés.'],

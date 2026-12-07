@@ -1863,7 +1863,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'sv-cetace',
     word: 'cétacés',
     forms: ['cétacés', 'cétacé'],
-    definition: 'Mammifères marins comme les baleines.',
+    definition: 'Mammifères qui vivent dans l’eau, comme les baleines et les dauphins.',
     example: 'La baleine est un cétacé.',
   },
   {
