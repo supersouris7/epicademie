@@ -1,7 +1,7 @@
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft } from '../../types.ts';
 import { association, maj, notion, qcm, saisie } from './outils.ts';
-import { de } from './systemes.ts';
+import { de, reponsePaires } from './systemes.ts';
 
 // ——— Flux d'énergie, d'information et de matière ; conversions d'énergie ———
 
@@ -10,7 +10,7 @@ type Type = (typeof TYPES)[number];
 const nomFlux = (t: Type) => (t === 'énergie' || t === 'information' ? `un flux d’${t}` : `un flux de ${t}`);
 
 const DEFINITION: Readonly<Record<Type, string>> = {
-  énergie: 'Un flux d’énergie fait circuler ce qui permet d’agir : courant d’alimentation, chaleur, mouvement.',
+  énergie: 'Un flux d’énergie fait circuler ce qui permet d’agir, comme le courant ou la chaleur.',
   information: 'Un flux d’information fait circuler une donnée : signal d’un capteur, message, ordre.',
   matière: 'Un flux de matière fait circuler quelque chose de matériel : eau, air, objets, aliments.',
 };
@@ -41,7 +41,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     prompt: `De quel flux s’agit-il : ${e.texte} ?`,
     ...choisirFlux(rng, e.type),
     hint: 'Est-ce une chose matérielle, ce qui permet d’agir, ou une donnée ?',
-    steps: [DEFINITION[e.type], `C’est **${nomFlux(e.type)}**.`],
+    steps: [
+      'Demande-toi ce qui circule dans cet exemple.',
+      `Compare avec la règle. ${DEFINITION[e.type]}`,
+      `Choisis **${nomFlux(e.type)}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -56,8 +60,10 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer: association(rng, paires),
     hint: 'Commence par l’exemple où l’on peut toucher ce qui circule.',
     steps: [
-      'On regarde ce qui circule : de la matière, de l’énergie ou une information.',
-      `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+      'Regarde ce qui circule dans chaque exemple.',
+      'Demande-toi si c’est de la matière, de l’énergie ou une donnée.',
+      ...reponsePaires(paires.slice(0, 1)),
+      ...reponsePaires(paires.slice(1)),
     ],
     targetSeconds: 45,
   };
@@ -135,12 +141,16 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       'Le mouvement est bien ce qu’on observe : nomme la forme d’énergie correspondante, l’énergie cinétique (ou mécanique).',
     ]);
   return {
-    prompt: `Quelle forme d’énergie utile fournit ${c.nom} ? Écris-la.`,
+    prompt: rng.pick([
+      `Quelle forme d’énergie utile fournit ${c.nom} ? Écris-la.`,
+      `Écris la forme d’énergie utile obtenue avec ${c.nom}.`,
+    ]),
     ...saisie(c.acceptees, erreurs),
     hint: 'Observe ce que le constituant produit : mouvement, lumière, chaleur ou électricité.',
     steps: [
-      `Ce constituant reçoit de l’énergie ${c.entree} et la convertit.`,
-      `Il fournit de l’énergie **${c.sortie}**.`,
+      `Repère l’entrée : ce constituant reçoit de l’énergie ${c.entree}.`,
+      'Observe ensuite ce qu’il produit d’utile.',
+      `Écris la forme obtenue : énergie **${c.sortie}**.`,
     ],
     targetSeconds: 35,
   };
@@ -173,8 +183,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Pour chacun, cherche d’abord ce qu’il reçoit, puis ce qu’il produit.',
       steps: [
-        'Une conversion change la forme de l’énergie : on lit l’entrée puis la sortie.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Cherche pour chacun l’énergie reçue, puis l’énergie produite.',
+        'Commence par la génératrice : elle seule produit de l’électricité.',
+        ...reponsePaires(paires),
       ],
       targetSeconds: 80,
     };
@@ -187,7 +198,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       TYPES.filter((t) => t !== cas.type).map((t) => [t, DEFINITION[t]] as const),
     ),
     hint: 'Demande-toi à quoi sert ce qui circule : agir, renseigner, ou être lui-même déplacé et transformé.',
-    steps: [DEFINITION[cas.type], `La réponse est **${cas.type}**.`],
+    steps: [
+      'Repère ce qui se déplace dans l’exemple.',
+      `Compare avec la règle. ${DEFINITION[cas.type]}`,
+      `Écris ce qui circule : **${cas.type}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -249,8 +264,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Dans chaque ligne, repère ce qui se déplace.',
       steps: [
-        'On caractérise un flux par ce qui circule.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Lis chaque ligne et repère ce qui se déplace.',
+        'Demande-toi si c’est de la matière, de l’énergie ou une donnée.',
+        ...reponsePaires(paires),
       ],
       targetSeconds: 55,
     };
@@ -277,8 +293,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'La fiche indique ce qui alimente ce constituant ; demande-toi ensuite ce qu’il produit.',
     steps: [
-      `Le courant l’alimente (entrée électrique) et il produit de l’énergie ${c.sortie}.`,
-      `La réponse est **${transformation(c)}**.`,
+      'Repère l’entrée sur la fiche : le courant, donc l’énergie électrique.',
+      `Observe la sortie : ici, de l’énergie ${c.sortie}.`,
+      `Choisis **${transformation(c)}**.`,
     ],
     targetSeconds: 55,
   };
@@ -289,11 +306,20 @@ export const flux = notion(
     id: 't4-flux',
     title: 'Flux et transformations d’énergie',
     memo: [
-      'Dans un système, trois sortes de **flux** circulent : l’énergie (ce qui permet d’agir), l’information (une donnée ou un ordre) et la matière (eau, air, objets).',
-      'Un convertisseur change la forme de l’énergie : le moteur reçoit de l’électricité et fournit un mouvement ; la **génératrice** fait l’inverse. La lampe fournit de la lumière, le radiateur de la chaleur.',
-      'Formes d’énergie : électrique, **énergie cinétique** (liée au mouvement), **énergie thermique** (chaleur), lumineuse, potentielle (en réserve, liée à la position). Certaines fiches écrivent « énergie mécanique » pour le mouvement : de **rotation** (il tourne, comme un moteur) ou de **translation** (en ligne droite, comme un vérin électrique).',
+      'Un **flux** est ce qui circule : de l’énergie, de l’information (donnée, ordre) ou de la matière.',
+      'Certains constituants changent la forme d’énergie : le moteur fait tourner, la lampe éclaire, le radiateur chauffe, la **génératrice** produit de l’électricité.',
+      'Formes : électrique, lumineuse, potentielle (en réserve), **énergie thermique** (chaleur), **énergie cinétique** (mouvement) ; « mécanique » désigne aussi un mouvement, de **rotation** ou de **translation**.',
     ],
     classe: '4e',
+    version: 2,
+    sens: [
+      {
+        type: 'savais-tu',
+        text: 'Une génératrice est un appareil qui transforme une autre énergie en électricité.',
+        source: 'academie-generatrice',
+        citation: 'un appareil transformant une énergie quelconque en électricité',
+      },
+    ],
     attendu: 'Les flux d’information, d’énergie et de matière sont abordés et caractérisés',
     sources: [
       'eduscol-sti-chaine-energie',
