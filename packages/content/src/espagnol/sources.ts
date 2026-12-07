@@ -14,6 +14,9 @@ const CONSULTED_ES_4E_03 = '2026-12-07';
 /** Date de consultation des textes du lot es-4e-04 (copies d’archive web.archive.org). */
 const CONSULTED_ES_4E_04 = '2026-12-07';
 
+/** Date de consultation des textes du lot es-4e-05 (copies d’archive web.archive.org). */
+const CONSULTED_ES_4E_05 = '2026-12-07';
+
 /** Article du Diccionario panhispánico de dudas (Real Academia Española). */
 const dpd = (id: string, word: string, path: string = word): Source => ({
   id: `rae-dpd-${id}`,
@@ -211,4 +214,21 @@ export const SOURCES: readonly Source[] = [
     textDate: '2025',
     consultedOn: CONSULTED_ES_4E_04,
   },
+  // Lot es-4e-05 (comparer et obliger) : articles du DPD lus dans une copie d’archive (année de la copie en `textDate`).
+  ...(
+    [
+      ['mas', 'más', '2026'],
+      ['menos', 'menos', '2024'],
+      ['mayor', 'mayor', '2024'],
+      ['menor', 'menor', '2024'],
+      ['grande', 'grande', '2025'],
+      ['bueno', 'bueno', '2024'],
+      ['malo', 'malo', '2023'],
+      ['primero', 'primero', '2025'],
+      ['tercero', 'tercero', '2024'],
+      ['alguno', 'alguno', '2024'],
+      ['ninguno', 'ninguno', '2024'],
+      ['tener', 'tener', '2024'],
+    ] as const
+  ).map(([id, word, textDate]) => ({ ...dpd(id, word), textDate, consultedOn: CONSULTED_ES_4E_05 })),
 ];

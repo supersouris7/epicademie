@@ -3931,4 +3931,18 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Annuler une décision prise auparavant.',
     example: 'En 1685, Louis XIV révoque l’édit de Nantes.',
   },
+  {
+    id: 'abbaye',
+    word: 'abbaye',
+    forms: ['abbaye', 'abbayes'],
+    definition: 'La maison et les terres d’une communauté de moines ou de religieuses.',
+    example: 'L’abbaye de Saint-Denis garde les tombeaux des rois.',
+  },
+  {
+    id: 'mutuel',
+    word: 'mutuel',
+    forms: ['mutuel', 'mutuelle', 'mutuels', 'mutuelles'],
+    definition: 'Que deux personnes se font l’une à l’autre.',
+    example: 'Une aide mutuelle : je t’aide et tu m’aides.',
+  },
 ];
