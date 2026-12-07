@@ -80,6 +80,11 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'p4-atomes-molecules',
+  'p4-formules-chimiques',
+  'p4-transformation-chimique',
+  'p4-combustions',
+  'p4-conservation-masse',
   'e5-pronoms-sujets',
   'e5-present-reguliers',
   'e5-present-er',
@@ -475,6 +480,10 @@ const REPRISES = [
   'em5-haine-loi',
   'em5-haine-reagir',
   'em5-haine-signaler',
+  'em4-etat-de-droit',
+  'em4-libertes-fondamentales',
+  'em4-justice',
+  'em4-declarations-droits',
   'h5-grandes-decouvertes',
   'h5-humanisme-reformes',
   'h5-prince-roi-absolu',
@@ -518,6 +527,9 @@ const REPRISES = [
   'v5-espece',
   'v5-digestion',
   'v5-effort',
+  'h4-revolution-industrielle',
+  'h4-conquetes-coloniales',
+  'h4-abolition-esclavage',
   'h4-negoces-traites',
   'h4-europe-lumieres',
   'h4-revolution-empire',
