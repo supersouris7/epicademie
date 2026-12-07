@@ -20,13 +20,8 @@ const at = <T>(list: readonly T[], i: number): T => {
 };
 const unique = <T>(list: readonly T[]): T[] => [...new Set(list)];
 const bare = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '');
-/** Premiers mots d'une réplique, sans ponctuation : de quoi la reconnaître dans une bulle courte. */
-const opening = (s: string) =>
-  s
-    .replace(/[¿?¡!.,:…]/g, '')
-    .split(' ')
-    .slice(0, 2)
-    .join(' ');
+/** Début d'une réplique jusqu'à la première fin de phrase : de quoi la reconnaître sans la couper au milieu. */
+const opening = (s: string) => s.replace(/[¿¡]/g, '').split(/[.?!:…]/)[0] ?? s;
 const de = (name: string) => (/^[AEIOUYH]/.test(name) ? `d’${name}` : `de ${name}`);
 const written = (...forms: readonly string[]) => dotted(...unique(forms.flatMap((f) => [f, bare(f)])));
 const others = <T>(rng: Rng, list: readonly T[], right: T, n: number): T[] =>
@@ -110,7 +105,7 @@ const HOURS = [
 type Hour = (typeof HOURS)[number];
 
 const hourForms = (h: Hour) =>
-  [h.n, h.n + 12].flatMap((n) => [`${n}`, `${n} h`, `${n}h`, `${n}:00`, `${n} h 00`, `${n} heures`]);
+  [h.n, h.n + 12].flatMap((n) => [`${n}`, `${n} h`, `${n}h`, `${n}:00`, `${n} h 00`, `${n}h00`, `${n} heures`]);
 const hourAccepted = (h: Hour) => dotted(...hourForms(h));
 const wordAccepted = (w: Word) => {
   const noun = w.es.replace(/^(un|una) /, '');
@@ -350,7 +345,7 @@ function messageSynthesis(rng: Rng, m: Message): QuestionDraft {
         ),
       ],
     },
-    hint: 'Un jour est abandonné après « pero » : ne le garde pas.',
+    hint: 'Le premier jour est suivi de « pero no es posible » : il est abandonné.',
     steps: [
       `Cherche « Vamos a ir » : le jour gardé est « ${m.day.es} ».`,
       `Traduis l’heure placée après « a las » : « ${m.hour.es} ».`,
@@ -686,19 +681,19 @@ function cultureQuestion(rng: Rng, level: Level): QuestionDraft {
       const e = rng.pick(EPOQUES);
       const other = e.era === 'musulmane' ? 'prehispanique' : 'musulmane';
       const { answer, traps } = options(rng, ERAS[e.era], [
-        [ERAS[other], `Ce repère-là appartient à une autre histoire : ${e.name} n’en fait pas partie.`],
+        [ERAS[other], `Ce n’est pas la bonne histoire pour ${e.name}.`],
         ['l’Empire romain', `Les Romains sont une autre histoire : ${e.name} n’est pas un repère romain.`],
       ]);
       return {
-        prompt: `Choisis à quelle histoire appartient ${e.name}.`,
+        prompt: `Choisis l’histoire liée à ${e.name}.`,
         answer,
         traps,
-        hint: 'Demande-toi si ce monument se trouve en Espagne ou en Amérique.',
+        hint: 'Demande-toi si ce repère se trouve en Espagne ou en Amérique.',
         steps: [
-          `Repère le monument : ${e.name}.`,
+          `Repère de quoi on parle : ${e.name}.`,
           e.era === 'musulmane'
-            ? 'Retiens qu’il rappelle la période musulmane en Espagne.'
-            : 'Retiens qu’il date d’avant l’arrivée des Espagnols en Amérique.',
+            ? 'Retiens le lien avec la période musulmane en Espagne.'
+            : 'Retiens le lien avec l’Amérique d’avant les Espagnols.',
           answerStep(ERAS[e.era]),
         ],
       };
@@ -716,7 +711,7 @@ function cultureQuestion(rng: Rng, level: Level): QuestionDraft {
         ]),
         answer,
         traps,
-        hint: 'C’est une région de la péninsule ibérique : pense au climat chaud.',
+        hint: 'Imagine la carte de l’Espagne et cherche cette région.',
         steps: [
           'Rappelle-toi que l’Andalousie est une région d’Espagne.',
           'Place-la à l’extrême sud de la péninsule ibérique.',
@@ -736,9 +731,7 @@ function cultureQuestion(rng: Rng, level: Level): QuestionDraft {
         ['España', 'México', 'Colombia', 'Argentina', 'Perú']
           .filter((c) => c !== f.country)
           .slice(0, 3)
-          .map(
-            (c) => [c, `${f.name.charAt(0).toUpperCase()}${f.name.slice(1)} n’est pas le repère de ce pays.`] as const,
-          ),
+          .map((c) => [c, `Ce pays n’est pas celui qui va avec ${f.name}.`] as const),
       );
       return {
         prompt: `Choisis le pays où l’on célèbre ${f.name}.`,
@@ -747,7 +740,7 @@ function cultureQuestion(rng: Rng, level: Level): QuestionDraft {
         hint: 'Rapproche le nom de la fête d’un pays que tu associes à elle.',
         steps: [
           `Lis le nom de la fête : ${f.name}.`,
-          'Élimine les pays que tu ne relies pas à elle.',
+          `Retiens le lien : cette fête va avec « ${f.country} ».`,
           answerStep(f.country),
         ],
       };
@@ -782,7 +775,7 @@ function cultureQuestion(rng: Rng, level: Level): QuestionDraft {
           : 'Pense aux peintres du monde hispanique.',
       steps: [
         `Repère le sujet : ${r.name}.`,
-        `Classe-le : c’est ${family(r)}. Retiens qu’il va avec « ${r.answer} ».`,
+        `Classe ce repère : c’est ${family(r)}. Retiens la réponse « ${r.answer} ».`,
         answerStep(r.answer),
       ],
     };
@@ -868,7 +861,7 @@ const messageCourt = skill({
   sens: [
     {
       type: 'usage',
-      text: 'Avec une invitation en espagnol, tu peux dire à un proche le lieu, l’horaire et le prix.',
+      text: 'Avec une invitation en espagnol, tu peux transmettre à d’autres le lieu, l’horaire et le prix.',
       source: 'espagnol-college-2025',
       citation:
         'Transmettre les informations factuelles principales d’un prospectus, d’une invitation (lieu, horaire, prix), etc.',
@@ -883,7 +876,7 @@ const dialogue = skill({
   memo: [
     'Repère à qui est chaque **réplique**, puis son intention : « genial » accepte, « no puedo » refuse.',
     'Une question appelle une réponse : à « qué tal », on répond « muy bien ».',
-    'Lis jusqu’au bout, car un interlocuteur peut changer d’avis.',
+    'Lis jusqu’au bout, car une personne peut changer d’avis.',
   ],
   detail: 'Compréhension et interaction : suivre une conversation courante et ses formules.',
   sources: [],
