@@ -184,7 +184,7 @@ const cartePrefectures = (rng: Rng, level: Level): QuestionDraft | undefined => 
     .filter((z) => metro.includes(z))
     .map((zone) => ({ zone, cible: `le département dont la préfecture est ${prefectureDe(zone).ville.name}` }));
   const hint =
-    level === 4
+    level >= 4
       ? 'Retrouve d’abord le nom du département, puis situe-le par rapport à ses voisins.'
       : 'Trouve d’abord le nom du département, puis sa place près d’une mer ou d’une frontière.';
   const question =
