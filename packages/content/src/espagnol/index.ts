@@ -5,6 +5,7 @@ import { ECOUTER_COMPRENDRE_CHAPTER } from './ecouter-comprendre.ts';
 import { GROUPE_NOMINAL_CHAPTER } from './groupe-nominal.ts';
 import { GOUTS_QUANTITES_CHAPTER } from './gouts-quantites.ts';
 import { IMPARFAIT_CHAPTER } from './imparfait.ts';
+import { PASSE_SIMPLE_CHAPTER } from './passe-simple.ts';
 import { PRESENT_IRREGULIERS_CHAPTER } from './present-irreguliers.ts';
 import { PRESENT_CHAPTER } from './present-reguliers.ts';
 import { SER_ESTAR_HAY_CHAPTER } from './ser-estar-hay.ts';
@@ -20,7 +21,7 @@ import { SPANISH_PRESENTATION_CHAPTER } from './se-presenter.ts';
  */
 
 type Verb = keyof typeof CONJUGAISONS;
-type Tense = 'present' | 'passeSimple' | 'futur' | 'passeCompose';
+type Tense = 'present' | 'futur' | 'passeCompose';
 const PERSONS = ['yo', 'tu', 'el', 'nosotros', 'vosotros', 'ellos'] as const;
 type Person = (typeof PERSONS)[number];
 const PRONOUN: Record<Person, string> = {
@@ -33,7 +34,6 @@ const PRONOUN: Record<Person, string> = {
 };
 const TENSE_NAME: Record<Tense, string> = {
   present: 'présent',
-  passeSimple: 'passé simple (pretérito indefinido)',
   futur: 'futur',
   passeCompose: 'passé composé (pretérito perfecto compuesto)',
 };
@@ -104,18 +104,6 @@ function conjugation({ id, title, memo, notion, verbs, tense }: ConjugationSpec)
   };
 }
 
-const pastSimple = conjugation({
-  id: 'e4-preterito-indefinido',
-  title: 'Le passé simple (pretérito indefinido)',
-  memo: [
-    'Pour une action passée et terminée : hablé, hablaste, habló… ; comí, comiste, comió…',
-    'Attention : ser et ir ont les mêmes formes (fui, fuiste, fue…).',
-  ],
-  notion: 'pretérito indefinido',
-  verbs: [...REGULAR, 'ser', 'ir'],
-  tense: 'passeSimple',
-});
-
 const future = conjugation({
   id: 'e3-futur',
   title: 'Le futur',
@@ -155,7 +143,7 @@ export const ESPAGNOL_CHAPTERS: readonly Chapter[] = [
   ECOUTER_COMPRENDRE_CHAPTER,
   PRESENT_IRREGULIERS_CHAPTER,
   IMPARFAIT_CHAPTER,
-  chapter('e4-passe', '4e', 'Raconter au passé', [pastSimple]),
+  PASSE_SIMPLE_CHAPTER,
   chapter('e3-futur', '3e', 'Le futur', [future]),
   chapter('e3-passe-compose', '3e', 'Le passé composé', [pastCompound]),
 ];
