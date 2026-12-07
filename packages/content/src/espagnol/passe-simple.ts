@@ -437,8 +437,8 @@ function emploiDistinguer(rng: Rng): QuestionDraft {
     hint: 'Écarte ce qui se répète, ce qui décrit et ce qui se passe aujourd’hui.',
     steps: [
       'Lis les quatre phrases et cherche les mots qui disent quand.',
-      'Écarte la répétition, la description et la phrase avec « Ahora ».',
-      `Garde « ${right.when} » : c’est un moment précis. Choisis : **${right.es}** (${right.fr})`,
+      `Écarte les trois autres phrases. Garde « ${right.when} » : c’est un moment précis.`,
+      `Choisis : **${right.es}** (${right.fr})`,
     ],
   };
 }
