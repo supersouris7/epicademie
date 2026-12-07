@@ -48,7 +48,7 @@ const sujetForme = (p: number, f: string): string => `${sujetEcrit(p, f, 'm', fa
 
 const pourquoiActif = (r: Voix) => `Le sujet « ${r.agent} » agit : c’est la voix active.`;
 const POURQUOI_ETRE =
-  'Ici, « être » et le participe forment un passé composé de verbe de mouvement : ce n’est pas la voix passive.';
+  'Ici, « être » et le participe forment un passé composé : le sujet fait l’action, ce n’est pas la voix passive.';
 
 function voixDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -350,7 +350,7 @@ function siDraft(rng: Rng, r: PhraseSi, compose: boolean): QuestionDraft {
       ];
   return saisie(avecOuSansAccents(juste), autres, {
     prompt: `Écris le verbe « ${r.verbe} » au conditionnel ${compose ? 'passé' : 'présent'} pour compléter la phrase.`,
-    figure: texte([`${r.debut} ${r.sujet} … ${r.fin}`], 'La phrase'),
+    figure: texte([`${r.debut} ${r.sujet}${r.sujet.endsWith('’') ? '' : ' '}… ${r.fin}`], 'La phrase'),
     hint: compose
       ? 'L’hypothèse est au plus-que-parfait : cherche le temps composé qui lui répond.'
       : 'L’hypothèse est à l’imparfait : cherche le temps qui lui répond.',

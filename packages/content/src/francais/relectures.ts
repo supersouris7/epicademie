@@ -478,4 +478,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f3-subjonctif-present', version: 1, lot: 'fr-3e-04', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f3-subjonctif-passe', version: 1, lot: 'fr-3e-04', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f3-verbes-irreguliers', version: 1, lot: 'fr-3e-04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-voix-active-passive', version: 1, lot: 'fr-3e-05', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-subjonctif-conjonctions', version: 1, lot: 'fr-3e-05', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-conditionnel-temps-mode', version: 1, lot: 'fr-3e-05', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-valeurs-aspect-temps', version: 1, lot: 'fr-3e-05', date: '2026-12-07', verdict: 'ok' },
 ];

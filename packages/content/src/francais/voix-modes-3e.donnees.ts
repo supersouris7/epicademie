@@ -128,7 +128,7 @@ export const SENS_VOIX_MODES_3E = {
   ],
   valeurs: [
     sens(
-      'usage',
+      'savais-tu',
       'Un même temps prend un sens différent selon le contexte : on parle de « valeurs » du temps.',
       'vt-valeurs',
     ),
@@ -275,7 +275,7 @@ export const NON_PASSIVES: readonly string[] = [
   'La voisine est partie ce matin.',
   'Les élèves sont restés dans la cour.',
   'Mes cousins sont allés à la mer.',
-  'La capitaine est venue à pied.',
+  'La gardienne est venue à pied.',
   'Les oiseaux sont revenus au printemps.',
 ];
 
@@ -390,7 +390,7 @@ export const SI_PRESENT: readonly PhraseSi[] = [
 
 /** Hypothèse au plus-que-parfait : le verbe principal est au conditionnel passé. */
 export const SI_PASSE: readonly PhraseSi[] = [
-  si('Si j’avais pu,', 'je', 0, 'faire', 'ce voyage.'),
+  si('Si j’avais pu,', 'j’', 0, 'faire', 'ce voyage.'),
   si('Si tu avais su,', 'tu', 1, 'dire', 'la vérité.'),
   si('Si nous avions eu le temps,', 'nous', 3, 'voir', 'le musée.'),
   si('Si vous aviez entendu l’alarme,', 'vous', 4, 'prendre', 'la sortie de secours.'),
@@ -593,7 +593,7 @@ export const LIGNES_TEMPS: readonly LigneTemps[] = [
   l('description', 'Le vieux pont était étroit.', 'était'),
   l('description', 'Elle avait les cheveux longs.', 'avait'),
   l('evenement', 'Soudain, la porte s’ouvrit.', 's’ouvrit'),
-  l('evenement', 'Le roi régna trente ans.', 'régna'),
+  l('evenement', 'Le roi mourut au petit matin.', 'mourut'),
   l('evenement', 'Elle franchit la ligne d’arrivée.', 'franchit'),
   l('evenement', 'Les voyageurs atteignirent le sommet.', 'atteignirent'),
   l('lien-present', 'J’ai fini mes devoirs : je peux jouer.', 'ai fini'),
