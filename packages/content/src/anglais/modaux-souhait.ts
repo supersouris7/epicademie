@@ -74,7 +74,7 @@ const WHY_ADVICE = (good: boolean) =>
     : 'Il vaut mieux l’éviter : on déconseille avec shouldn’t.';
 const WHY_MOD_S = 'should et could ne prennent jamais de -s.';
 const WHY_MOD_BASE = 'Après should ou could, le verbe reste à la base verbale : sans to, sans -s et sans -ing.';
-const WHY_MOD_DO = 'L’auxiliaire de modalité porte lui-même la négation et la question : ni do ni does.';
+const WHY_MOD_DO = 'L’auxiliaire de modalité porte lui-même la négation et la question : ni do, ni does, ni did.';
 const SPOT_SHOULD = 'Lis la situation : faut-il le faire ou l’éviter ?';
 const PICK_SHOULD = (good: boolean) =>
   good ? 'Prends should pour conseiller de le faire.' : 'Prends shouldn’t pour le déconseiller.';
@@ -109,6 +109,12 @@ const MEANINGS: readonly (readonly [line: string, right: string, first: Wrong, s
     'Il ne devrait pas manger ça.',
     ['Il n’a pas mangé ça.', WHY_NOT_PAST],
     ['Il devrait manger ça.', 'shouldn’t est négatif : il déconseille de manger ça.'],
+  ],
+  [
+    'You should drink water.',
+    'Tu devrais boire de l’eau.',
+    ['Tu as bu de l’eau.', WHY_NOT_PAST],
+    ['Tu bois de l’eau chaque jour.', WHY_NOT_HABIT],
   ],
 ];
 
@@ -297,7 +303,7 @@ const shouldSkill: Skill = {
   id: 'a5-should',
   title: 'Should et shouldn’t : conseiller',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
       '**Should** donne un **conseil** : « You should see a doctor ».',
@@ -723,7 +729,7 @@ function wishDocument(rng: Rng): QuestionDraft {
   const first = rng.pick([n1, n2]);
   const one = first === n1 ? a : b;
   return {
-    prompt: `Lis les souhaits, puis complète le résumé : qui souhaite ${one.fr}, la forme de wish, le petit mot manquant et un verbe.`,
+    prompt: `Lis les souhaits, puis complète le résumé : qui souhaite ${one.fr}, la forme de wish, le petit mot manquant et toute l’action de ${n3}.`,
     figure: {
       kind: 'document',
       title: 'Our dreams',
@@ -760,7 +766,7 @@ const wishSkill: Skill = {
   id: 'a5-souhait',
   title: 'I wish to, I would love to : dire un souhait',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
       '**I wish to** et **I would love to** (I’d love to) disent un **souhait**.',
