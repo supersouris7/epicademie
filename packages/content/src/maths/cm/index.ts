@@ -41,9 +41,13 @@ import { airesCm1 } from './airesCm1.ts';
 import { dureesCm1 } from './dureesCm1.ts';
 import { geometrieCm1 } from './geometrieCm1.ts';
 import { anglesCm1 } from './anglesCm1.ts';
+import { anglesCm2 } from './anglesCm2.ts';
 import { donneesCm1 } from './donneesCm1.ts';
+import { donneesCm2 } from './donneesCm2.ts';
 import { probabilitesCm1 } from './probabilitesCm1.ts';
+import { probabilitesCm2 } from './probabilitesCm2.ts';
 import { proportionnaliteCm1 } from './proportionnaliteCm1.ts';
+import { proportionnaliteCm2 } from './proportionnaliteCm2.ts';
 
 /**
  * Programmes du CM1 et du CM2 (cycle 3, BO n°16 du 17 avril 2025). Les deux années ont la même structure ;
@@ -106,6 +110,10 @@ function build(g: CM): Chapter[] {
           airesCm2,
           dureesCm2,
           geometrieCm2,
+          anglesCm2,
+          donneesCm2,
+          probabilitesCm2,
+          proportionnaliteCm2,
         ].flatMap((f) => f(k));
   const renewed = new Map(portees.map((s) => [s.id, s]));
   // Hors programme du CM1 : la linéarité pour l'addition n'est attendue qu'au CM2 (programme du cycle 3, 17 avril 2025).
