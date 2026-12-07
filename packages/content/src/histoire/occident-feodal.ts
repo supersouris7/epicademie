@@ -197,7 +197,7 @@ const seigneurial: Notion = {
   title: 'L’ordre seigneurial : la formation et la domination des campagnes',
   memo: [
     'Le **seigneur** possède la terre de sa **seigneurie** : il la confie aux paysans en **tenures** héréditaires ; il détient aussi la justice et les **banalités**.',
-    'Ce pouvoir naît de la décomposition de l’autorité carolingienne : elle commence dans la seconde moitié du IXe siècle ; les **fiefs** sont accordés aux **vassaux**.',
+    'Ce pouvoir naît de la décomposition de l’autorité carolingienne, entamée dès la seconde moitié du IXe siècle : les **fiefs** sont accordés aux **vassaux**.',
     'Les paysans, ou **vilains**, négocient parfois une **charte de franchises** (Prisches, 1158) ; le **servage** est minoritaire ; les **défrichements** font doubler la population jusqu’à la **peste noire** (1347-1352) ; la **jacquerie** (1358) est une violente confrontation.',
   ],
   sens: {
@@ -270,7 +270,11 @@ const seigneurial: Notion = {
           why: 'Même un seigneur religieux possède des terres : l’Église est riche en terres.',
         },
       ],
-      gap: ['Le seigneur est à la fois le possesseur de la ', ' et le détenteur du pouvoir.', ['terre']],
+      gap: [
+        'Le seigneur est à la fois le possesseur de la ',
+        ', confiée aux paysans, et le détenteur du pouvoir.',
+        ['terre'],
+      ],
       indice: 'Il y a deux pouvoirs : l’un sur une chose, l’autre sur des personnes.',
       etapes: [
         'Repère les deux éléments cités : la terre et les hommes.',
@@ -731,7 +735,11 @@ const urbaine: Notion = {
         },
         { label: 'grâce au calife de Bagdad', why: 'Le calife gouverne le monde musulman, pas les villes d’Occident.' },
       ],
-      gap: ['Les libertés des villes sont le plus souvent ', ' avec le seigneur.', ['négociées', 'negociees']],
+      gap: [
+        'Les libertés des villes sont le plus souvent ',
+        ' avec le seigneur.',
+        ['négociées', 'negociees', 'discutées', 'discutees'],
+      ],
       indice: 'Cherche le verbe qui décrit un accord discuté entre les habitants et le seigneur.',
       etapes: [
         'Repère l’acteur : le seigneur, qui domine la ville.',
@@ -848,7 +856,7 @@ const urbaine: Notion = {
     {
       ...P.corporations,
       q: 'Comment appelle-t-on le groupe qui réunit les boulangers, ou les bouchers, d’une ville ? (un mot)',
-      accepted: ['corporation', 'une corporation', 'la corporation', 'corporations', 'guilde', 'une guilde', 'métier'],
+      accepted: ['corporation', 'une corporation', 'la corporation', 'corporations', 'guilde', 'une guilde'],
       traps: [
         { text: 'commune', why: 'La commune, c’est toute la ville qui s’administre elle-même, pas un métier.' },
         { text: 'paroisse', why: 'La paroisse est un cadre religieux, pas un groupe de métier.' },
@@ -1062,7 +1070,7 @@ const eglise: Notion = {
         { label: 'l’université', why: 'L’université est un lieu d’étude du droit, en ville.' },
         { label: 'la corporation', why: 'La corporation regroupe les gens d’un même métier, en ville.' },
       ],
-      gap: ['La ', ' est le cadre de vie des paysans.', ['paroisse']],
+      gap: ['La ', ' est le cadre de vie religieux des paysans.', ['paroisse']],
       indice: 'Pense au territoire de l’église du village.',
       etapes: [
         'Repère le lieu de la vie religieuse des paysans : l’église du village.',
@@ -1125,7 +1133,7 @@ const eglise: Notion = {
         },
         { label: 'seulement l’art de la guerre', why: 'On y apprend le droit : le droit canon et le droit romain.' },
       ],
-      gap: ['Dans les universités, on apprend le droit ', ' et le droit romain.', ['canon']],
+      gap: ['Dans les universités, on apprend le droit ', ' et le droit romain.', ['canon', 'canonique']],
       indice: 'Un des deux droits est celui de l’Église.',
       etapes: [
         'Repère le lieu : les universités, que l’Église contrôle.',
