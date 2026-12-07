@@ -513,7 +513,7 @@ const laicite: Notion = {
   memo: [
     'La **laïcité** garantit la **liberté de conscience** : croire, ne pas croire ou changer de religion.',
     'Selon la loi de 1905, l’État est neutre : c’est la **neutralité** envers les religions.',
-    'À l’école, la loi de 2004 interdit les signes religieux **ostensibles** ; le **prosélytisme** (insister pour convertir) y est écarté.',
+    'À l’école, la loi de 2004 interdit aux élèves les signes religieux portés **ostensiblement** ; le **prosélytisme** (insister pour convertir) y est écarté.',
   ],
   faits: [
     {
