@@ -202,6 +202,18 @@ describe('anglais 5e : le futur ; modaux, souhait, opinion', () => {
     refuses(could, 'can swim', 'could to swim', 'couldn’t swim');
   });
 
+  it('should N1 : au moins six phrases différentes', () => {
+    expect(new Set(questions('a5-should', 1).map((q) => q.prompt)).size).toBeGreaterThanOrEqual(6);
+  });
+
+  it('could en question : l’erreur avec did est expliquée', () => {
+    const q = find('a5-could', 4, 'Transforme en question (réponse attendue : oui ou non) : « Tom could draw. »');
+    expect(check(q, { kind: 'text', text: 'Did Tom could draw?' })).toMatchObject({
+      correct: false,
+      why: expect.stringContaining('ni did') as unknown,
+    });
+  });
+
   it('souhait et opinion : to + base, variantes d’expression', () => {
     const wish = find('a5-souhait', 3, '« would love » ; le verbe est « visit Canada »');
     accepts(wish, 'would love to visit Canada', '’d love to visit Canada');
