@@ -858,7 +858,7 @@ const SIGNALS: Readonly<Record<Kind, readonly (readonly [line: string, cue: stri
   ],
   seen: [
     ['Look at those black clouds! It’s going to rain.', 'going to rain'],
-    ['He’s on the edge! He’s going to fall.', 'going to fall'],
+    ['He’s on a high wall! He’s going to fall.', 'going to fall'],
   ],
   belief: [
     ['I think Brazil will win the World Cup.', 'Brazil will win'],

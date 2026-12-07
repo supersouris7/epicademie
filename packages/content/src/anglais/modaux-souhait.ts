@@ -466,7 +466,7 @@ function couldUses(rng: Rng): QuestionDraft {
     hint: 'Une question avec « you » ou avec « I » ? Un âge passé ? Une idée pour plus tard ?',
     steps: [
       'Repère les questions avec please : avec you, on demande un service.',
-      'Repère I ou we : cette question demande une autorisation.',
+      'Regarde les questions avec I ou we : on demande une autorisation.',
       'Regarde les autres : souvenir du passé ou idée à faire ?',
       `Associe ainsi : **${picked.map(({ u, line }) => `${line[1]} = ${u.short}`).join(' ; ')}**.`,
     ],
