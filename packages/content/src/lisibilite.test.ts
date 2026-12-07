@@ -417,6 +417,10 @@ const REPRISES = [
   'h5-grandes-decouvertes',
   'h5-humanisme-reformes',
   'h5-prince-roi-absolu',
+  'v5-meteo-climat',
+  'v5-seismes',
+  'v5-volcans',
+  'v5-risques',
 ];
 
 describe('détecteur : catalogue', () => {

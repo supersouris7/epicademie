@@ -17,6 +17,17 @@ const DEFS = {
   'éruption explosive': 'une éruption où un magma riche en gaz est projeté en fragments',
 } as const;
 type Terme = keyof typeof DEFS;
+
+/** Le détail qui permet de reconnaître chaque mot. */
+const REPERES: Record<Terme, string> = {
+  magma: 'Le magma est encore en profondeur, avant la sortie.',
+  lave: 'La lave est la matière qui s’écoule dehors.',
+  cratère: 'Le cratère est l’ouverture, au bout de la cheminée.',
+  cheminée: 'La cheminée est le conduit qui monte.',
+  cendres: 'Les cendres sont de tout petits fragments projetés.',
+  'éruption effusive': 'Dans une éruption effusive, la lave coule.',
+  'éruption explosive': 'Dans une éruption explosive, la matière est projetée.',
+};
 const TERMES = Object.keys(DEFS) as Terme[];
 
 const mot = (t: Terme, autres: readonly Terme[]): Qcm => ({
@@ -24,7 +35,10 @@ const mot = (t: Terme, autres: readonly Terme[]): Qcm => ({
   bonne: t,
   fausses: autres.map((a) => [a, `« ${a} » désigne ${DEFS[a]}.`]),
   indice: 'Repère si on parle d’une matière, d’une partie du volcan ou d’un type d’éruption.',
-  explication: ['Repère les mots importants de la définition.', `Cherche le terme qui veut dire : ${DEFS[t]}.`],
+  explication: [
+    'Demande-toi : une matière, une partie du volcan ou une éruption ?',
+    `Retiens ce repère. ${REPERES[t]}`,
+  ],
 });
 
 const CONFUSIONS: Record<'magma' | 'lave' | 'cratère' | 'cendres', readonly [Terme, Terme]> = {
@@ -63,8 +77,8 @@ const typeQcm = ([texte, type]: readonly [string, Type]): Qcm => {
     explication: [
       'Regarde comment la matière sort : coule-t-elle ou est-elle projetée ?',
       effusive
-        ? 'Repère la lave qui coule : c’est le signe d’une lave fluide.'
-        : 'Repère les projections : elles viennent d’un magma riche en gaz.',
+        ? 'Repère la lave qui coule : c’est le signe d’une éruption effusive.'
+        : 'Repère les projections : c’est le signe d’une éruption explosive.',
     ],
   };
 };
@@ -80,8 +94,8 @@ const TRAJET = [
 const SAISIES: readonly { readonly t: Terme; readonly accepted: readonly string[]; readonly autre: Terme }[] = [
   { t: 'magma', accepted: ['magma', 'le magma', 'un magma'], autre: 'lave' },
   { t: 'lave', accepted: ['lave', 'la lave', 'de la lave'], autre: 'magma' },
-  { t: 'cratère', accepted: ['cratère', 'cratere', 'le cratère'], autre: 'cheminée' },
-  { t: 'cheminée', accepted: ['cheminée', 'cheminee', 'la cheminée'], autre: 'cratère' },
+  { t: 'cratère', accepted: ['cratère', 'cratere', 'le cratère', 'un cratère'], autre: 'cheminée' },
+  { t: 'cheminée', accepted: ['cheminée', 'cheminee', 'la cheminée', 'une cheminée'], autre: 'cratère' },
   { t: 'cendres', accepted: ['cendres', 'les cendres', 'des cendres', 'cendre'], autre: 'lave' },
 ];
 
@@ -300,8 +314,8 @@ export const volcans: Skill = {
         traps,
         hint: `Il commence par la lettre « ${s.t.charAt(0)} ».`,
         steps: [
-          'Repère les mots importants de la définition.',
           'Demande-toi : est-ce une matière ou une partie du volcan ?',
+          `Retiens ce repère. ${REPERES[s.t]}`,
           `Écris le terme : **${s.t}**.`,
         ],
         targetSeconds: 30,

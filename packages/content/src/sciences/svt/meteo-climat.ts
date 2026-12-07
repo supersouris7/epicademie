@@ -101,7 +101,7 @@ const MOTS = [
   },
   {
     mot: 'vent',
-    accepted: ['vent', 'le vent'],
+    accepted: ['vent', 'le vent', 'un vent'],
     indice: 'On le sent sur son visage quand l’air se déplace.',
     repere: 'Il s’agit d’air qui bouge, pas d’eau.',
     question: 'Comment nomme-t-on, en météorologie, le mouvement horizontal de l’air ?',
@@ -119,7 +119,7 @@ const MOTS = [
   },
   {
     mot: 'climat',
-    accepted: ['climat', 'le climat'],
+    accepted: ['climat', 'le climat', 'un climat'],
     indice: 'Il se calcule avec des moyennes sur des dizaines d’années.',
     repere: 'Ne le confonds pas avec le temps d’un seul jour.',
     question: 'Quel mot désigne la moyenne des conditions météorologiques sur plusieurs décennies ?',
@@ -171,7 +171,7 @@ export const meteoClimat: Skill = {
       return {
         prompt: `Associe chaque territoire à son climat : ${zones.map((z) => z[0]).join(', ')}.`,
         answer: association(rng, zones),
-        hint: 'Commence par le territoire que tu connais le mieux. Puis élimine les climats déjà placés.',
+        hint: '« Équatorial » vient d’« équateur ». Quel territoire en est le plus proche ?',
         steps: [
           'Commence par l’Hexagone : associe-le au climat **tempéré**.',
           'Compare ensuite les deux territoires d’outre-mer : la Martinique a un climat **tropical**.',

@@ -22,6 +22,15 @@ const DEFS = {
   prévention: 'les actions qui anticipent un risque pour limiter ses effets',
 } as const;
 type Terme = keyof typeof DEFS;
+
+/** Le détail qui permet de reconnaître chaque mot. */
+const REPERES: Record<Terme, string> = {
+  aléa: 'L’aléa est l’événement qui peut se produire.',
+  enjeux: 'Les enjeux sont ce qui peut être touché.',
+  vulnérabilité: 'La vulnérabilité dit à quel point les enjeux sont fragiles.',
+  risque: 'Le risque réunit un aléa et des enjeux vulnérables.',
+  prévention: 'La prévention agit à l’avance pour limiter les effets.',
+};
 const TERMES = Object.keys(DEFS) as Terme[];
 
 const mot = (t: Terme, autres: readonly Terme[]): Qcm => ({
@@ -29,7 +38,10 @@ const mot = (t: Terme, autres: readonly Terme[]): Qcm => ({
   bonne: t,
   fausses: autres.map((a) => [a, `« ${a} » désigne ${DEFS[a]}.`]),
   indice: 'Demande-toi : l’événement, ce qui est exposé, la fragilité, la rencontre, ou l’action ?',
-  explication: ['Repère les mots importants de la définition.', `Cherche le mot qui veut dire : ${DEFS[t]}.`],
+  explication: [
+    'Demande-toi : un événement, une cible, une fragilité ou une action ?',
+    `Retiens ce repère. ${REPERES[t]}`,
+  ],
 });
 
 /** Scènes inventées : un phénomène et des éléments exposés. */
@@ -93,7 +105,7 @@ const famille = ([texte, f]: (typeof MESURES)[number]): Qcm => ({
   bonne: f,
   fausses: NOMS_FAMILLES.filter((n) => n !== f).map((n) => [n, `Une mesure ${de(n)} consiste à ${FAMILLES[n]}.`]),
   indice: 'Cause du climat, ajustement, barrière ou action en amont ?',
-  explication: ['Demande-toi sur quoi agit la mesure.', `Compare avec ce repère : ici, il s’agit de ${FAMILLES[f]}.`],
+  explication: ['Demande-toi sur quoi agit la mesure.', `Retiens ce repère. Ici, on cherche à ${FAMILLES[f]}.`],
 });
 
 const CHAINE = [
@@ -105,10 +117,14 @@ const CHAINE = [
 
 const SAISIES: readonly { readonly t: Terme; readonly accepted: readonly string[]; readonly autre: Terme }[] = [
   { t: 'aléa', accepted: ['aléa', 'alea', 'un aléa', 'l’aléa'], autre: 'risque' },
-  { t: 'enjeux', accepted: ['enjeux', 'les enjeux', 'enjeu', 'des enjeux'], autre: 'aléa' },
-  { t: 'vulnérabilité', accepted: ['vulnérabilité', 'vulnerabilite', 'la vulnérabilité'], autre: 'enjeux' },
+  { t: 'enjeux', accepted: ['enjeux', 'les enjeux', 'enjeu', 'des enjeux', 'un enjeu', 'l’enjeu'], autre: 'aléa' },
+  {
+    t: 'vulnérabilité',
+    accepted: ['vulnérabilité', 'vulnerabilite', 'la vulnérabilité', 'une vulnérabilité'],
+    autre: 'enjeux',
+  },
   { t: 'risque', accepted: ['risque', 'un risque', 'le risque'], autre: 'aléa' },
-  { t: 'prévention', accepted: ['prévention', 'prevention', 'la prévention'], autre: 'aléa' },
+  { t: 'prévention', accepted: ['prévention', 'prevention', 'la prévention', 'une prévention'], autre: 'aléa' },
 ];
 
 export const risques: Skill = {
@@ -225,7 +241,7 @@ export const risques: Skill = {
           hint: 'Repère d’abord ce qui est un phénomène, ce qui est exposé et ce qui est fragile.',
           steps: [
             'Place d’abord le phénomène, ce qui est exposé et ce qui est fragile.',
-            'Associe ensuite les trois exemples restants aux actions.',
+            'Associe ensuite les deux exemples restants aux actions.',
             `Vérifie une paire : « ${paires[0][0]} » va avec **${paires[0][1]}**.`,
           ],
           targetSeconds: 60,
@@ -246,8 +262,8 @@ export const risques: Skill = {
         traps,
         hint: `Il commence par la lettre « ${s.t.charAt(0)} ».`,
         steps: [
-          'Repère les mots importants de la définition.',
           'Demande-toi : événement, éléments exposés, fragilité, rencontre ou action ?',
+          `Retiens ce repère. ${REPERES[s.t]}`,
           `Écris le mot : **${s.t}**.`,
         ],
         targetSeconds: 30,

@@ -17,6 +17,17 @@ const DEFS = {
 } as const;
 type Terme = keyof typeof DEFS;
 
+/** Le détail qui permet de reconnaître chaque mot. */
+const REPERES: Record<Terme, string> = {
+  séisme: 'Le séisme est la rupture elle-même, pas un lieu.',
+  faille: 'La faille est la cassure que suit la rupture.',
+  foyer: 'Le foyer est sous nos pieds, là où tout commence.',
+  épicentre: '« Épi » veut dire au-dessus : ce point est en surface.',
+  magnitude: 'La magnitude dit la puissance libérée par le séisme.',
+  intensité: 'L’intensité change d’un endroit à l’autre.',
+  sismomètre: 'La fin « mètre » rappelle la mesure : c’est un appareil.',
+};
+
 const CONFUSIONS: Record<Terme, readonly [Terme, Terme]> = {
   séisme: ['faille', 'épicentre'],
   faille: ['foyer', 'séisme'],
@@ -32,7 +43,7 @@ const mot = (t: Terme, autres: readonly Terme[]): Qcm => ({
   bonne: t,
   fausses: autres.map((a) => [a, `« ${a} » désigne ${DEFS[a]}.`]),
   indice: 'Demande-toi si on parle d’une cassure, d’un lieu, d’une mesure ou d’un appareil.',
-  explication: ['Repère les mots importants de la définition.', `Cherche le terme qui veut dire : ${DEFS[t]}.`],
+  explication: ['Demande-toi : un lieu, une cassure, une mesure ou un appareil ?', `Retiens ce repère. ${REPERES[t]}`],
 });
 
 const SITUATIONS: readonly Qcm[] = [
@@ -94,8 +105,8 @@ const SITUATIONS: readonly Qcm[] = [
     prompt: 'En France, dans quel territoire le risque sismique est-il le plus fort ?',
     bonne: 'Les Antilles',
     fausses: [
-      ['Le Bassin parisien', 'Peu de zones de l’Hexagone sont exposées à des secousses importantes.'],
-      ['La côte de la Manche', 'Peu de zones de l’Hexagone sont exposées à des secousses importantes.'],
+      ['Le Bassin parisien', 'Le risque sismique y est moins fort qu’aux Antilles.'],
+      ['La côte de la Manche', 'Le risque sismique y est moins fort qu’aux Antilles.'],
       ['L’ensemble du territoire est exposé à égalité', 'Le zonage distingue des niveaux de sismicité différents.'],
     ],
     indice: 'Cherche un territoire français situé là où deux plaques tectoniques se rencontrent.',
@@ -117,8 +128,8 @@ const MECANISME = [
 
 const SAISIES: readonly { readonly t: Terme; readonly accepted: readonly string[]; readonly autre: Terme }[] = [
   { t: 'faille', accepted: ['faille', 'une faille', 'la faille'], autre: 'foyer' },
-  { t: 'foyer', accepted: ['foyer', 'le foyer', 'hypocentre', 'l’hypocentre'], autre: 'épicentre' },
-  { t: 'épicentre', accepted: ['épicentre', 'epicentre', 'l’épicentre'], autre: 'foyer' },
+  { t: 'foyer', accepted: ['foyer', 'le foyer', 'un foyer', 'hypocentre', 'l’hypocentre'], autre: 'épicentre' },
+  { t: 'épicentre', accepted: ['épicentre', 'epicentre', 'l’épicentre', 'un épicentre'], autre: 'foyer' },
   { t: 'magnitude', accepted: ['magnitude', 'la magnitude', 'une magnitude'], autre: 'intensité' },
   { t: 'intensité', accepted: ['intensité', 'intensite', 'l’intensité', 'une intensité'], autre: 'magnitude' },
   {
@@ -143,7 +154,7 @@ export const seismes: Skill = {
   version: 2,
   lesson: {
     memo: [
-      'Un **séisme** est une rupture le long d’une **faille** : partie du **foyer**, sous l’**épicentre**, elle envoie des ondes.',
+      'Un **séisme** est une rupture le long d’une **faille** : elle commence au **foyer**, sous l’**épicentre**, et envoie des ondes.',
       'La **magnitude** mesure la puissance libérée ; l’**intensité** décrit la secousse en un lieu et diminue avec la distance.',
       'Les **ondes P** arrivent avant les **ondes S** ; on ne sait pas dire quand viendra un séisme, alors on construit **parasismique**.',
     ],
@@ -258,8 +269,8 @@ export const seismes: Skill = {
         traps,
         hint: `Il commence par la lettre « ${s.t.charAt(0)} ».`,
         steps: [
-          'Repère les mots importants de la définition.',
-          'Demande-toi : est-ce un lieu, une cassure, une mesure ou un appareil ?',
+          'Demande-toi : un lieu, une cassure, une mesure ou un appareil ?',
+          `Retiens ce repère. ${REPERES[s.t]}`,
           `Écris le mot : **${s.t}**.`,
         ],
         targetSeconds: 30,
