@@ -22,6 +22,7 @@ export const PREUVES = {
   theme1: THEME1,
   theme2: THEME2,
   theme3: THEME3,
+  calcul: CALCUL,
 
   // Programme du cycle 4
   couvre: programme('la classe de 5e couvre une vaste période, du Moyen-Âge à la Renaissance.'),
@@ -38,6 +39,7 @@ export const PREUVES = {
     'occident-feodal',
     'La rupture chronologique, entre les trois siècles de forte croissance démographique et économique (du XIe siècle au début du XIVe siècle) et les deux derniers de la période, marqués par les crises',
   ),
+  continuite: eduscol('occident-feodal', 'marqués par les crises, ne remet pas en cause ce mouvement d’expansion.'),
   tempsModernes: eduscol('transformations-europe', 'C’est avec ce thème que l’on entre dans les « temps modernes ».'),
   debutTheme3: eduscol(
     'transformations-europe',
