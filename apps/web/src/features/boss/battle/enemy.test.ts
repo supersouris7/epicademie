@@ -89,4 +89,18 @@ describe('adversaires du combat', () => {
     const s = { ...initialBattleScreen, battle: view({ mobsDefeated: 2 }), summoning: true };
     expect(summonedEnemy(boss, s)?.key).toBe('mob-2');
   });
+
+  it('sciences : Docteur Plasma et Glouglou, en poses de combat avec leurs visages de planche', () => {
+    const sciences = bossOfSubject('sciences');
+    expect(sciences).toMatchObject({ id: 'savant', name: 'Docteur Plasma', mobs: ['fiole'] });
+    expect(bossEnemy(sciences).actor).toBe('savant');
+    const mob = currentEnemy(sciences, view({ mobsDefeated: 0 }));
+    expect(mob).toMatchObject({ name: 'Glouglou', actor: 'fiole', boss: false });
+    const faces = { boss: 'menace', mob: 'rire' } as const;
+    expect(enemyHead(sciences, view({}), mob, faces)).toContain('/assets/combat/fiole/head-rire.webp');
+    const atBoss = view({ mobsDefeated: 4, bossLives: 3 });
+    expect(enemyHead(sciences, atBoss, currentEnemy(sciences, atBoss), faces)).toContain(
+      '/assets/combat/savant/head-determine.webp',
+    );
+  });
 });
