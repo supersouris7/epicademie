@@ -570,6 +570,22 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     family: 'donnees',
   },
   {
+    id: 'degre',
+    word: 'degrés',
+    forms: ['degré', 'degrés'],
+    definition: 'Une unité pour mesurer l’ouverture d’un angle, notée °.',
+    example: 'Un angle droit mesure 90 degrés, notés 90°.',
+    family: 'geometrie',
+  },
+  {
+    id: 'diagramme-circulaire',
+    word: 'diagramme circulaire',
+    forms: ['diagramme circulaire', 'diagrammes circulaires'],
+    definition: 'Un disque partagé en parts : plus la part est grande, plus le nombre est grand.',
+    example: 'Si la moitié du disque est « Vélo », la moitié des élèves viennent à vélo.',
+    family: 'donnees',
+  },
+  {
     id: 'courbe',
     word: 'courbe',
     forms: ['courbe', 'courbes'],

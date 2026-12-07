@@ -80,6 +80,10 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'a5-preterit-regulier',
+  'a5-preterit',
+  'a5-preterit-did',
+  'a5-phrase',
   'g6-prefectures',
   'g6-continents-oceans',
   'g6-fleuves-montagnes',
@@ -406,10 +410,21 @@ const REPRISES = [
   'f6-accord-sujet-verbe',
   'f6-participe-etre',
   'f6-participe-avoir-cod',
+  'p6-types-mouvements',
+  'p6-vitesse',
+  'p6-sources-conversions',
+  'p6-circuit',
   'h5-ordre-seigneurial',
   'h5-societe-urbaine',
   'h5-eglise-feodale',
   'h5-etat-monarchique',
+  'h5-grandes-decouvertes',
+  'h5-humanisme-reformes',
+  'h5-prince-roi-absolu',
+  'v5-meteo-climat',
+  'v5-seismes',
+  'v5-volcans',
+  'v5-risques',
 ];
 
 describe('détecteur : catalogue', () => {

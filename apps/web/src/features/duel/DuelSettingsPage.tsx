@@ -34,7 +34,7 @@ export function DuelSettingsPage({ profile }: { readonly profile: Profile }) {
   };
   return (
     <PageShell title="Paramètres du duel" back="/arene">
-      <div className="flex min-h-[calc(100dvh-9rem)] flex-col gap-3 sm:min-h-0">
+      <div className="mx-auto flex min-h-[calc(100dvh-9rem)] w-full max-w-xl flex-col gap-3 sm:min-h-0">
         <p className="text-muted font-bold">
           Coche les matières de tes duels : tous les chapitres où tu t’es entraîné y passent.
         </p>
@@ -59,7 +59,7 @@ export function DuelSettingsPage({ profile }: { readonly profile: Profile }) {
         <GameButton
           size="lg"
           icon="icons-navigation-check"
-          className="mt-auto mb-2 self-center sm:mt-4"
+          className="mt-auto mb-2 w-full max-w-sm self-center sm:mt-4"
           onClick={() => void navigate('/arene')}
         >
           C’est réglé
