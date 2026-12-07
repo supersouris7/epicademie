@@ -80,6 +80,10 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'e5-saluer',
+  'e5-se-presenter',
+  'e5-nombres',
+  'e5-alphabet-accent',
   'm6-rang',
   'm6-grands-nombres',
   'm6-ecritures-decimales',
