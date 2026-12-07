@@ -84,7 +84,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     hint: 'Repère les mots « répéter », « si », « puis », ou un fait qui se produit.',
     steps: [
       `Relis l’exemple : « ${exemple} ».`,
-      'Cherche l’indice : « puis », « répéter », « si » ou un fait qui arrive.',
+      mot === 'une boucle'
+        ? 'Regarde le premier mot : « répéter » commande tout ce qui suit.'
+        : 'Cherche l’indice : « puis », « répéter », « si » ou un fait qui arrive.',
       `Choisis **${mot}**.`,
     ],
     targetSeconds: 35,

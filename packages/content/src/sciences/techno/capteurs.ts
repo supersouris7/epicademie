@@ -216,7 +216,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     hint: 'Une entrée apporte une donnée au programme ; une sortie transmet son ordre.',
     steps: [
       'Retiens : une entrée apporte une donnée au programme.',
-      'Retiens aussi : une sortie transmet un ordre, par exemple à un actionneur.',
+      entree
+        ? 'Cherche celui qui recueille une information : il la donne au programme.'
+        : 'Cherche celui qui agit : il reçoit l’ordre du programme.',
       `Choisis **${bonne}**.`,
     ],
     targetSeconds: 45,

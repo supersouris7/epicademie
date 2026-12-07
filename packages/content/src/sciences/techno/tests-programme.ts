@@ -308,7 +308,7 @@ export const testsProgramme = notion(
     memo: [
       'Un **test** compare le résultat obtenu au résultat attendu ; une différence est un **écart**.',
       'En cas d’écart, modifie le programme puis refais les essais prévus par le **protocole**.',
-      'Exemple : pour une lampe prévue à partir de 18 h, essaie avant, à 18 h pile et après.',
+      'Exemple : pour une lampe à allumer à partir de 18 h, essaie avant, à 18 h pile et après.',
     ],
     attendu: 'Analyser un programme simple fourni et tester s’il répond au besoin ou au problème posé',
     sources: [],
