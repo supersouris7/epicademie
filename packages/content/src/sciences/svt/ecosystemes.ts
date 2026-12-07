@@ -67,7 +67,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Une seule espèce animale', 'Le biotope est un lieu, pas une espèce.'],
       ['La suite des repas des êtres vivants', 'Cela correspond à une chaîne alimentaire.'],
     ],
-    'Le biotope est le « lieu » de vie.',
+    'Ce mot parle-t-il d’un lieu ou des êtres vivants ?',
     ['Sépare le lieu de vie et les êtres vivants.', 'Cherche la proposition qui décrit le lieu et ses conditions.'],
   ),
   choisir(
@@ -298,7 +298,7 @@ export const ecosystemes: Skill = {
   lesson: {
     memo: [
       'Un **écosystème** réunit un milieu, le **biotope**, et des êtres vivants liés entre eux, la **biocénose**.',
-      'Dans une **chaîne alimentaire**, chacun mange le précédent, à partir d’un végétal ; les **décomposeurs** dégradent la matière morte.',
+      'Dans une **chaîne alimentaire**, chacun mange le précédent, à partir d’un végétal ; les animaux sont **hétérotrophes** : ils utilisent la matière d’autres êtres vivants ; les **décomposeurs** dégradent la matière morte.',
       'Un **prédateur** chasse, un **parasite** nuit à son hôte, une **symbiose** profite à chacun ; une activité humaine peut modifier l’ensemble.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Expliquer comment une activité humaine peut modifier l’organisation et le fonctionnement des écosystèmes ».`,
@@ -320,11 +320,10 @@ export const ecosystemes: Skill = {
   },
   sens: [
     {
-      type: 'usage',
-      text: 'À expliquer comment une activité humaine peut modifier un écosystème.',
-      source: PROGRAMME,
-      citation:
-        'Expliquer comment une activité humaine peut modifier l’organisation et le fonctionnement des écosystèmes',
+      type: 'savais-tu',
+      text: 'Dans un écosystème, les êtres vivants et leur milieu agissent sans cesse les uns sur les autres.',
+      source: 'academie-ecosysteme',
+      citation: "Les composants d'un écosystème sont en interaction constante.",
     },
   ],
   generate: generer([NIVEAU1, NIVEAU2, NIVEAU3, NIVEAU4, NIVEAU5]),

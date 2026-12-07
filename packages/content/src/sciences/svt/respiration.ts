@@ -177,7 +177,19 @@ const NIVEAU3: readonly Modele[] = [
   ),
   ecrire(
     'Écris le nom du gaz qu’un être vivant absorbe quand il respire.',
-    ['dioxygène', 'le dioxygène', 'du dioxygène', 'dioxygene', 'oxygène', 'l’oxygène', 'oxygene', 'O2', 'O₂'],
+    [
+      'dioxygène',
+      'le dioxygène',
+      'du dioxygène',
+      'dioxygene',
+      'oxygène',
+      'l’oxygène',
+      'oxygene',
+      'de l’oxygène',
+      'de l’oxygene',
+      'O2',
+      'O₂',
+    ],
     [
       ['dioxyde de carbone', 'C’est le gaz rejeté par la respiration.'],
       ['air', 'L’air est un mélange : écris le nom du gaz absorbé.'],
@@ -190,7 +202,14 @@ const NIVEAU3: readonly Modele[] = [
 const NIVEAU4: readonly Modele[] = [
   ecrire(
     'Une plante verte éclairée respire. Écris le nom de l’autre phénomène qu’elle réalise alors, et qui rejette du dioxygène.',
-    ['photosynthèse', 'la photosynthèse', 'photosynthese', 'la photosynthese'],
+    [
+      'photosynthèse',
+      'la photosynthèse',
+      'photosynthese',
+      'la photosynthese',
+      'photosynthèse chlorophyllienne',
+      'la photosynthèse chlorophyllienne',
+    ],
     [
       ['respiration', 'La respiration absorbe du dioxygène ; on cherche le phénomène qui en rejette.'],
       ['pollinisation', 'La pollinisation est un transport de pollen, pas un échange de gaz.'],

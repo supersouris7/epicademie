@@ -351,7 +351,7 @@ export const vegetaux: Skill = {
   lesson: {
     memo: [
       'Une plante verte prélève eau et sels minéraux par ses racines ; ses **stomates** laissent passer le **dioxyde de carbone**.',
-      'Avec la lumière et la **chlorophylle**, elle fabrique sa **matière organique** : c’est la **photosynthèse** ; elle est **autotrophe**.',
+      'Avec la lumière et la **chlorophylle**, elle fabrique sa **matière organique** et rejette du dioxygène : c’est la **photosynthèse** ; elle est **autotrophe**.',
       'La **sève brute** monte, la **sève élaborée** transporte des matières fabriquées ; l’**amidon** est une réserve ; une **mycorhize** unit racines et champignon.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Relier les besoins des cellules d’une plante chlorophyllienne (CO2, eau, sels minéraux et énergie lumineuse), les lieux de production ou de prélèvement de matière et de stockage et les systèmes de transport au sein de la plante. »`,

@@ -5,6 +5,10 @@ const DATE = '2026-11-26';
 
 /** Relectures pédagogiques de la matière (une ligne par notion et version relue), remplies par la Pédagogie. */
 export const RELECTURES: readonly Relecture[] = [
+  { skillId: 'v5-besoins-vegetaux', version: 2, lot: 'rp-sv-5e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'v5-respiration-etres-vivants', version: 2, lot: 'rp-sv-5e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'v5-ecosystemes', version: 2, lot: 'rp-sv-5e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'v5-biodiversite', version: 2, lot: 'rp-sv-5e-02', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'v5-meteo-climat', version: 2, lot: 'rp-sv-5e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'v5-seismes', version: 2, lot: 'rp-sv-5e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'v5-volcans', version: 2, lot: 'rp-sv-5e-01', date: '2026-12-07', verdict: 'ok' },
