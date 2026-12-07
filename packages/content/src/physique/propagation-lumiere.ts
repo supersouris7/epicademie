@@ -3,7 +3,7 @@ import { fmt, r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import { association, maj, ordre, saisie } from '../sciences/st/outils.ts';
 import type { Figure, QuestionDraft, Skill } from '../types.ts';
-import { referencesSignaux } from './donnees-signaux.ts';
+import { citationSignaux, referencesSignaux } from './donnees-signaux.ts';
 
 // ——— Propagation de la lumière : sources, rayon lumineux, ombres, année-lumière (5e) ———
 
@@ -42,22 +42,23 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Demande-toi : cet objet brillerait-il encore dans le noir complet, sans rien pour l’éclairer ?',
     steps: [
-      'Une source primaire produit sa lumière ; un objet diffusant renvoie la lumière qu’il reçoit.',
+      'Regarde l’objet : fabrique-t-il sa lumière, ou la reçoit-il ?',
       cherchePrimaire
-        ? `${maj(bon)} produit sa propre lumière.`
-        : `On voit ${bon} grâce à la lumière reçue d’ailleurs.`,
-      `La réponse est **${bon}**.`,
+        ? `Retiens : ${bon} produit sa propre lumière.`
+        : `Retiens : on voit ${bon} grâce à une lumière venue d’ailleurs.`,
+      `Réponds : **${bon}**.`,
     ],
     targetSeconds: 25,
   };
 };
 
-const MOTS: readonly (readonly [string, string])[] = [
-  ['source primaire', 'objet qui produit sa propre lumière'],
-  ['objet diffusant', 'objet qui renvoie dans toutes les directions la lumière reçue'],
-  ['rayon lumineux', 'ligne droite fléchée qui modélise le trajet de la lumière'],
-  ['ombre', 'zone sombre derrière un objet opaque qui arrête la lumière'],
-  ['année-lumière', 'distance parcourue par la lumière dans le vide en un an'],
+/** Terme, description (à associer), rappel court (explication). */
+const MOTS: readonly (readonly [string, string, string])[] = [
+  ['source primaire', 'objet qui produit sa propre lumière', 'produit sa lumière'],
+  ['objet diffusant', 'objet qui renvoie dans toutes les directions la lumière reçue', 'renvoie la lumière reçue'],
+  ['rayon lumineux', 'ligne droite fléchée qui modélise le trajet de la lumière', 'modèle du trajet'],
+  ['ombre', 'zone sombre derrière un objet opaque qui arrête la lumière', 'derrière un objet opaque'],
+  ['année-lumière', 'distance parcourue par la lumière dans le vide en un an', 'distance'],
 ];
 
 const associer = (rng: Rng, n: 3 | 5, secondes: number): QuestionDraft => {
@@ -67,12 +68,15 @@ const associer = (rng: Rng, n: 3 | 5, secondes: number): QuestionDraft => {
       .map((p) => p[0])
       .sort()
       .join(' ; ')}.`,
-    answer: association(rng, paires),
+    answer: association(
+      rng,
+      paires.map(([m, d]) => [m, d] as const),
+    ),
     hint: 'Commence par les termes que tu connais le mieux, puis procède par élimination.',
     steps: [
-      'Chaque terme a un sens précis en optique (la partie de la physique qui étudie la lumière).',
-      paires.map(([m, d]) => `${m} : ${d}`).join(' ; ') + '.',
-      'Chaque terme a **sa** description.',
+      'Commence par les termes que tu connais le mieux.',
+      'Compare ensuite chaque description restante avec chaque terme.',
+      `Retiens les paires : ${paires.map(([m, , court]) => `**${m}** → ${court}`).join(' ; ')}.`,
     ],
     targetSeconds: secondes,
   };
@@ -96,8 +100,8 @@ const CAS_N2: readonly Cas[] = [
         'elle ne s’y propage pas',
         'La lumière du Soleil traverse le vide de l’espace : elle n’a pas besoin de matière.',
       ],
-      ['en contournant les obstacles en cercle', 'Dans le vide, son trajet est une droite.'],
-      ['seulement vers le bas', 'La lumière part de la source dans de nombreuses directions, en ligne droite.'],
+      ['en suivant des courbes', 'Dans le vide, son trajet est une droite, pas une courbe.'],
+      ['en zigzag', 'Dans le vide, la lumière ne change pas sans cesse de direction : elle va tout droit.'],
     ],
     why: 'Dans le vide, la lumière se propage en ligne droite.',
   },
@@ -164,7 +168,11 @@ const qcm = (rng: Rng, c: Cas, secondes: number): QuestionDraft => {
     answer,
     traps: t,
     hint: c.indice,
-    steps: ['On revient aux idées clés : sources, trajet en ligne droite, ombre.', c.why, `Réponse : **${c.bon}**.`],
+    steps: [
+      'Repère le sujet : source, trajet, ombre, distance ou sécurité.',
+      `Retiens cette règle. ${c.why}`,
+      `Choisis : **${c.bon}**.`,
+    ],
     targetSeconds: secondes,
   };
 };
@@ -175,30 +183,42 @@ const niveau2 = (rng: Rng): QuestionDraft =>
 const TROUS: readonly {
   readonly parts: readonly string[];
   readonly mots: readonly (readonly string[])[];
+  readonly indice: string;
   readonly why: string;
 }[] = [
   {
     parts: ['Dans le vide, la lumière se propage en ligne ', '. On représente son trajet par un ', ' lumineux.'],
     mots: [['droite'], ['rayon']],
-    why: 'La propagation est rectiligne : le modèle du rayon lumineux est une droite fléchée.',
+    indice: 'Pense à la forme du trajet, puis au trait fléché qu’on dessine.',
+    why: 'La propagation est rectiligne : on la dessine par un trait fléché.',
   },
   {
     parts: ['Une flamme est une source ', ' : elle ', ' sa propre lumière.'],
     mots: [
-      ['primaire', 'lumineuse'],
-      ['produit', 'émet', 'crée', 'fabrique'],
+      ['primaire', 'lumineuse', 'de lumière', 'directe'],
+      ['produit', 'émet', 'crée', 'fabrique', 'génère', 'envoie'],
     ],
-    why: 'Une source primaire produit la lumière qu’elle envoie.',
+    indice: 'Demande-toi si la flamme reçoit sa lumière d’ailleurs.',
+    why: 'Une flamme n’a pas besoin d’être éclairée pour briller.',
   },
   {
-    parts: ['Une page de livre est un objet ', ' : elle renvoie la lumière dans toutes les ', '.'],
-    mots: [['diffusant'], ['directions']],
-    why: 'Un objet diffusant renvoie dans toutes les directions une partie de la lumière reçue.',
+    parts: [
+      'En physique, un objet qui renvoie dans toutes les directions la lumière reçue est un objet ',
+      '. Il ne la produit pas : ce n’est pas une source ',
+      '.',
+    ],
+    mots: [
+      ['diffusant', 'diffuseur'],
+      ['primaire', 'lumineuse', 'de lumière', 'directe'],
+    ],
+    indice: 'Pense au verbe qui veut dire « répandre dans toutes les directions ».',
+    why: 'Cet objet diffuse la lumière, mais ne la fabrique pas.',
   },
   {
     parts: ['Un objet ', ' arrête la lumière : derrière lui se forme une ', '.'],
     mots: [['opaque'], ['ombre']],
-    why: 'La lumière qui va en ligne droite est arrêtée par l’objet opaque.',
+    indice: 'Pense à un objet qu’on ne peut pas traverser du regard.',
+    why: 'La lumière va en ligne droite : cet objet lui barre la route.',
   },
 ];
 
@@ -242,11 +262,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     return {
       prompt: `Complète la phrase avec les mots du cours (${t.parts.join('…')})`,
       answer: { kind: 'cloze', parts: t.parts, blanks: t.mots.map((accepted) => ({ mode: 'text', accepted })) },
-      hint: 'Utilise le vocabulaire : source, rayon, opaque, diffusant, ombre.',
+      hint: t.indice,
       steps: [
-        'On cherche le terme exact de la physique.',
-        t.why,
-        `Il fallait écrire **${t.mots.map((m) => m[0]).join('** puis **')}**.`,
+        'Lis la phrase entière avant de remplir les trous.',
+        `Cherche le terme du cours. ${t.why}`,
+        `Écris **${t.mots.map((m) => m[0]).join('** puis **')}**.`,
       ],
       targetSeconds: 50,
     };
@@ -258,9 +278,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer: ordre(rng, c.etapes),
       hint: 'Pars de la source primaire : c’est elle qui produit la lumière.',
       steps: [
-        'La lumière part de la source, puis rencontre les objets.',
-        c.etapes.join(' → ') + '.',
-        'L’ordre commence par la **source**.',
+        'Pars de la source : c’est elle qui produit la lumière.',
+        'Suis la lumière d’objet en objet, jusqu’à la fin du trajet.',
+        `Range ainsi : **${c.etapes.join(' → ')}**.`,
       ],
       targetSeconds: 55,
     };
@@ -281,7 +301,18 @@ const niveau3 = (rng: Rng): QuestionDraft => {
           'source lumineuse',
           'une source lumineuse',
         ]
-      : [nom, `un ${nom}`, 'corps diffusant', 'un corps diffusant', 'source secondaire', 'une source secondaire'],
+      : [
+          nom,
+          `un ${nom}`,
+          'corps diffusant',
+          'un corps diffusant',
+          'objet diffuseur',
+          'un objet diffuseur',
+          'source diffusante',
+          'une source diffusante',
+          'source secondaire',
+          'une source secondaire',
+        ],
     [
       [primaire ? 'objet diffusant' : 'source primaire', why],
       [primaire ? 'un objet diffusant' : 'une source primaire', why],
@@ -292,7 +323,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'L’objet produit-il sa lumière, ou la reçoit-il d’ailleurs ?',
-    steps: [why, 'On choisit le terme du programme.', `C’est un cas de **${nom}**.`],
+    steps: ['Demande-toi si ce corps produit sa lumière.', `Observe l’exemple. ${why}`, `Réponds : **${nom}**.`],
     targetSeconds: 40,
   };
 };
@@ -344,9 +375,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       traps: t,
       hint: 'Le nom réunit deux mots : une durée et ce qui se déplace.',
       steps: [
-        'Les astronomes expriment de très grandes distances avec la lumière.',
-        'La durée choisie est un an.',
-        'C’est l’**année-lumière**, une unité de distance.',
+        'Repère la durée choisie : un an.',
+        'Pense à ce qui parcourt ce chemin : la lumière.',
+        'Écris **année-lumière** : c’est une unité de distance.',
       ],
       targetSeconds: 45,
     };
@@ -362,7 +393,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         [r(300000), 'C’est la distance parcourue en une seule seconde.'],
       ]),
       hint: 'La distance parcourue chaque seconde est la même.',
-      steps: ['d = v × t.', `d = 300 000 × ${s}.`, `La lumière parcourt **${fmt(r(d))} km**.`],
+      steps: [
+        'Repère la distance parcourue en une seconde : 300 000 km.',
+        `Multiplie par la durée : 300 000 × ${s}.`,
+        `Conclus : la lumière parcourt **${fmt(r(d))} km**.`,
+      ],
       targetSeconds: 60,
     };
   }
@@ -383,9 +418,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Trace le rayon partant de S qui frôle le point B : il monte régulièrement jusqu’à l’écran.',
     steps: [
-      'La lumière va en ligne droite : le rayon SB se prolonge jusqu’à l’écran.',
-      `L’écran est ${k} fois plus loin de S que l’objet, donc le rayon monte ${k} fois plus haut.`,
-      `${h} × ${k} = **${res} carreaux**.`,
+      'Trace le rayon parti de S qui frôle B. La lumière va tout droit.',
+      `Compare les distances : l’écran est ${k} fois plus loin de S que l’objet.`,
+      `Multiplie la hauteur : ${h} × ${k} = **${res} carreaux**.`,
     ],
     targetSeconds: 90,
   };
@@ -428,17 +463,16 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Pour chaque ligne : l’objet produit-il sa lumière ?',
       steps: [
-        `Sources primaires : ${
-          choisis
-            .filter((c) => c.primaire)
-            .map((c) => c.nom)
-            .join(', ') || 'aucune'
-        }.`,
-        `Objets diffusants : ${choisis
+        'Lis chaque ligne : l’objet produit-il sa lumière ?',
+        `Note les sources primaires : ${choisis
+          .filter((c) => c.primaire)
+          .map((c) => c.nom)
+          .join(' ; ')}.`,
+        `Note les objets diffusants : ${choisis
           .filter((c) => !c.primaire)
           .map((c) => c.nom)
-          .join(', ')}.`,
-        `La réponse est **${res}**.`,
+          .join(' ; ')}.`,
+        `Compte la catégorie demandée : **${res}**.`,
       ],
       targetSeconds: 90,
     };
@@ -466,9 +500,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Quelle distance totale la lumière parcourt-elle ? Combien de km chaque seconde ?',
       steps: [
-        `Distance totale : 2 × ${fmt(r(d))} = ${fmt(r(2 * d))} km.`,
-        'Durée = distance ÷ vitesse.',
-        `${fmt(r(2 * d))} ÷ 300 000 = **${t} s**.`,
+        'Repère les deux trajets : l’aller, puis le retour.',
+        `Calcule la distance totale : 2 × ${fmt(r(d))} = ${fmt(r(2 * d))} km.`,
+        `Divise par la vitesse : ${fmt(r(2 * d))} ÷ 300 000 = **${t} s**.`,
       ],
       targetSeconds: 110,
     };
@@ -496,9 +530,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'En une année, la lumière parcourt une année-lumière.',
     steps: [
-      'Une année-lumière est la distance parcourue par la lumière dans le vide en un an.',
-      `La lumière a voyagé ${n} ans.`,
-      `L’étoile est à **${n} années-lumière**.`,
+      'Retiens : une année-lumière est le chemin de la lumière en un an, dans le vide.',
+      `Compte les années de voyage : ${n} ans.`,
+      `Conclus : l’étoile est à **${n} années-lumière**.`,
     ],
     targetSeconds: 90,
   };
@@ -510,12 +544,19 @@ export const propagationLumiere: Skill = {
   id: 'p5-propagation-lumiere',
   title: 'La propagation de la lumière',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Utilisé par malveillance, un laser est un véritable danger pour le transport aérien.',
+      ...citationSignaux('laser'),
+    },
+  ],
   lesson: {
     memo: [
-      'Une **source primaire** produit sa lumière (Soleil, flamme, lampe allumée) ; un **objet diffusant** (Lune, page, mur) renvoie dans toutes les directions la lumière qu’il reçoit.',
-      'Dans le vide ou un milieu homogène (le même partout), la lumière va en ligne droite : on représente son trajet par un **rayon lumineux**, et un objet opaque qui l’arrête crée une **ombre**.',
-      'Elle parcourt environ 300 000 km par seconde dans le vide ; une **année-lumière** est la distance qu’elle y parcourt en un an ; ne dirige jamais un laser vers quelqu’un.',
+      'Une **source primaire** produit sa lumière ; un **objet diffusant**, comme la Lune, renvoie celle qu’il reçoit.',
+      'Dans le vide, la lumière va tout droit : dessine un **rayon lumineux** ; un objet opaque qui l’arrête crée une **ombre**.',
+      'Elle parcourt environ 300 000 km par seconde ; une **année-lumière** est une distance ; ne pointe jamais un laser vers quelqu’un.',
     ],
     ...referencesSignaux(
       'sources-programme',

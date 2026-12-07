@@ -3,7 +3,7 @@ import { fmt, r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import { association, maj, saisie } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { referencesSignaux } from './donnees-signaux.ts';
+import { citationSignaux, referencesSignaux } from './donnees-signaux.ts';
 
 // ——— Unités du Système international (5e) ; tableaux du BIPM ———
 
@@ -47,9 +47,9 @@ const qcmUnite = (
     traps: t,
     hint: 'Pense à l’instrument qui mesure cette grandeur et à l’unité qu’il indique.',
     steps: [
-      'Dans le Système international, chaque grandeur a son unité.',
-      `${maj(u.la)} s’exprime avec ${l(u)}.`,
-      `Réponse : **${nomSymbole(u)}**.`,
+      'Repère la grandeur demandée dans la question.',
+      `Retiens : ${u.la} s’exprime avec ${l(u)}.`,
+      `Choisis : **${nomSymbole(u)}**.`,
     ],
     targetSeconds: secondes,
   } satisfies QuestionDraft;
@@ -100,9 +100,9 @@ const associerUnites = (rng: Rng, n: 3 | 5): QuestionDraft => {
     ),
     hint: 'Commence par les grandeurs que tu mesures souvent.',
     steps: [
-      'Chaque grandeur a une unité du Système international.',
-      paires.map((u) => `${u.grandeur} : ${nomSymbole(u)}`).join(' ; ') + '.',
-      'Chaque grandeur a **son** unité.',
+      'Commence par les grandeurs que tu mesures souvent.',
+      'Élimine ensuite les unités déjà placées.',
+      `Relie : ${paires.map((u) => `${u.grandeur} → **${n === 3 ? u.unite : u.symbole}**`).join(' ; ')}.`,
     ],
     targetSeconds: n === 3 ? 50 : 80,
   };
@@ -117,11 +117,17 @@ const niveau2 = (rng: Rng): QuestionDraft => {
 
 const accents = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
 
+/** Nom de l'unité écrit juste : singulier ou pluriel (« hertz » est invariable), avec ou sans accent. */
+const ecritures = (u: Unite) => {
+  const noms = u.unite.endsWith('z') ? [u.unite] : [u.unite, `${u.unite}s`];
+  return [...new Set([...noms, ...noms.map(accents)])];
+};
+
 const niveau3 = (rng: Rng): QuestionDraft => {
   const u = rng.pick(UNITES);
   if (rng.int(0, 1) === 0) {
     const { answer, traps: t } = saisie(
-      [...new Set([u.unite, accents(u.unite), l(u)])],
+      [...ecritures(u), l(u), `${u.unite === 'seconde' ? 'une' : 'un'} ${u.unite}`],
       [
         [u.symbole, `${u.symbole} est le symbole : on demande le nom écrit en toutes lettres.`],
         ...UNITES.filter((x) => x !== u)
@@ -133,8 +139,12 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       prompt: `Écris en toutes lettres le nom de l’unité SI utilisée pour ${u.la}.`,
       answer,
       traps: t,
-      hint: 'Pense à ce qui est écrit après le nombre quand on mesure cette grandeur, puis écris le nom en entier.',
-      steps: [`On cherche l’unité utilisée pour ${u.la}.`, `Son symbole est ${u.symbole}.`, `C’est **${l(u)}**.`],
+      hint: 'Pense à ce qu’on lit après le nombre. Écris ensuite le nom en entier.',
+      steps: [
+        `Repère la grandeur : ${u.la}.`,
+        `Pense à son symbole : ${u.symbole}.`,
+        `Écris son nom en toutes lettres : **${u.unite}**.`,
+      ],
       targetSeconds: 35,
     };
   }
@@ -146,12 +156,16 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       kind: 'cloze',
       parts: ['Unité : ', ' ; symbole : ', '.'],
       blanks: [
-        { mode: 'text', accepted: [u.unite, accents(u.unite)] },
+        { mode: 'text', accepted: ecritures(u) },
         { mode: 'list', options, correct: options.indexOf(u.symbole) },
       ],
     },
     hint: 'Le symbole est court : une ou deux lettres.',
-    steps: [`On cherche l’unité utilisée pour ${u.la}.`, WHY_UNITE(u), `C’est **${nomSymbole(u)}**.`],
+    steps: [
+      `Repère la grandeur : ${u.la}.`,
+      `Retrouve son unité. ${WHY_UNITE(u)}`,
+      `Écris **${u.unite}**, puis choisis **${u.symbole}**.`,
+    ],
     targetSeconds: 45,
   };
 };
@@ -183,9 +197,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ),
       hint: '1 min = 60 s et 1 h = 60 min.',
       steps: [
-        enHeures ? '1 h = 60 min = 3 600 s.' : '1 min = 60 s.',
-        enHeures ? `${n} × 3 600.` : `${n} × 60 + ${reste}.`,
-        `La durée est **${fmt(r(res))} s**.`,
+        enHeures ? 'Retiens : 1 h = 60 min = 3 600 s.' : 'Retiens : 1 min = 60 s.',
+        enHeures ? `Multiplie : ${n} × 3 600.` : `Calcule : ${n} × 60 + ${reste}.`,
+        `Conclus : la durée est **${fmt(r(res))} s**.`,
       ],
       targetSeconds: 70,
     };
@@ -205,9 +219,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: t ? 'Une tonne contient combien de kilogrammes ?' : 'Passe par les décimètres cubes.',
       steps: [
-        t ? '1 t = 1 000 kg.' : '1 m³ = 1 000 dm³ = 1 000 L.',
-        `${n} × 1 000.`,
-        `On obtient **${fmt(r(res))} ${t ? 'kg' : 'L'}**.`,
+        t ? 'Retiens : 1 t = 1 000 kg.' : 'Retiens : 1 m³ = 1 000 dm³ = 1 000 L.',
+        `Multiplie : ${n} × 1 000.`,
+        `Conclus : on obtient **${fmt(r(res))} ${t ? 'kg' : 'L'}**.`,
       ],
       targetSeconds: 60,
     };
@@ -247,9 +261,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Retrouve d’abord le nom de l’unité à partir de son symbole.',
     steps: [
-      `${u.symbole} est le symbole de l’unité « ${u.unite} ».`,
-      WHY_UNITE(u),
-      `La grandeur est **${u.grandeur}**.`,
+      `Retrouve le nom : ${u.symbole} désigne l’unité « ${u.unite} ».`,
+      `Cherche ce qu’elle mesure. ${WHY_UNITE(u)}`,
+      `Réponds : **${u.grandeur}**.`,
     ],
     targetSeconds: 45,
   };
@@ -310,9 +324,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       traps: t,
       hint: 'Vérifie les majuscules, les points et les pluriels des symboles.',
       steps: [
-        'On contrôle chaque symbole : casse, point, pluriel, espace.',
-        `${f.why} On devrait lire « ${f.juste} ».`,
-        `C’est la **${bonne}**.`,
+        'Vérifie chaque symbole : majuscule, point, pluriel et espace.',
+        `Repère l’erreur. ${f.why}`,
+        `Choisis la **${bonne}** : on devrait lire « ${f.juste} ».`,
       ],
       targetSeconds: 90,
     };
@@ -334,7 +348,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [r(d * min), 'La vitesse s’obtient en divisant la distance par la durée.'],
       ]),
       hint: 'Pour des m/s, il faut une durée en secondes.',
-      steps: [`${min} min = ${min * 60} s.`, 'v = d ÷ t.', `${d} ÷ ${min * 60} = **${v} m/s**.`],
+      steps: [
+        `Convertis la durée : ${min} min = ${min * 60} s.`,
+        'Divise la distance par la durée.',
+        `Calcule : ${d} ÷ ${min * 60} = **${v} m/s**.`,
+      ],
       targetSeconds: 110,
     };
   }
@@ -357,9 +375,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Identifie le symbole d’unité de chaque relevé.',
     steps: [
-      'Une grandeur s’exprime par un nombre suivi d’une unité.',
-      `${maj(cible.la)} se mesure en ${nomSymbole(cible)}.`,
-      `C’est le **Relevé ${rang}**.`,
+      'Lis le symbole d’unité de chaque relevé.',
+      `Cherche l’unité de ${cible.la} : ${nomSymbole(cible)}.`,
+      `Choisis le **Relevé ${rang}**.`,
     ],
     targetSeconds: 80,
   };
@@ -371,12 +389,19 @@ export const unitesSi: Skill = {
   id: 'p5-unites',
   title: 'Les unités du Système international',
   levels: 5,
-  version: 2,
+  version: 3,
+  sens: [
+    {
+      type: 'histoire',
+      text: 'En 1960, le Système international d’unités (SI) a été officiellement défini et établi.',
+      ...citationSignaux('si'),
+    },
+  ],
   lesson: {
     memo: [
-      'Une **grandeur** se mesure : on écrit un nombre, une espace, puis une **unité** (12 s).',
-      'Dans le **Système international** : mètre (m) pour la longueur, kilogramme (kg) pour la masse, seconde (s) pour la durée, ampère (A) pour le courant, kelvin (K) pour la température ; on utilise aussi le hertz (Hz) pour la fréquence, le newton (N) pour la force, le joule (J) pour l’énergie, le watt (W) pour la puissance et le volt (V) pour la tension.',
-      'Un symbole ne prend ni point ni « s » au pluriel, et il commence par une majuscule seulement si le nom de l’unité vient d’un nom propre : 5 kg, 9 V.',
+      'Une **grandeur** se mesure : écris un nombre, une espace, puis une **unité** (12 s).',
+      '**Système international** : mètre (m), longueur ; kilogramme (kg), masse ; seconde (s), durée ; ampère (A), courant ; kelvin (K), température ; hertz (Hz), fréquence ; newton (N), force ; joule (J), énergie ; watt (W), puissance ; volt (V), tension.',
+      'Un symbole ne prend ni « s » au pluriel ni point d’abréviation ; majuscule seulement si l’unité vient d’un nom propre : 5 kg, 9 V.',
     ],
     ...referencesSignaux(
       'unites-c3',
