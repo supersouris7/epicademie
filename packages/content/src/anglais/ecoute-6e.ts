@@ -204,9 +204,9 @@ function story(rng: Rng): QuestionDraft {
   return {
     ...heard(rng, s.lines, `${s.from} raconte ses projets : ${s.topic}.`, 'Remets les actions dans l’ordre.'),
     answer: { kind: 'order', items, correct: s.actions.map((a) => items.indexOf(a)) },
-    hint: 'Les actions ne sont pas toujours dites dans l’ordre : repère « first », « before that », « then », « finally ».',
+    hint: 'Les actions ne sont pas toujours dites dans l’ordre : repère « first », « before that », « then », « finally », ou le moment de la journée.',
     steps: [
-      'Repère les mots d’ordre : « first », « before that », « then », « after », « finally ».',
+      'Repère les mots d’ordre (« first », « before that », « then », « after », « finally ») ou les moments de la journée.',
       `Relève l’ordre : ${s.how}`,
       'Range les actions de la première à la dernière.',
       final(s.actions.join(', ')),
@@ -805,7 +805,12 @@ function cultureType(c: Culture): QuestionDraft {
 function culturePairs(rng: Rng, size: 3 | 5): QuestionDraft {
   const picked: Culture[] = [];
   for (const c of rng.shuffle(CULTURE))
-    if (picked.length < size && picked.every((p) => p.pair[1] !== c.pair[1])) picked.push(c);
+    if (
+      picked.length < size &&
+      // Deux partenaires qui parlent de l'Écosse se confondraient (Highlands / Giant's Causeway).
+      picked.every((p) => p.pair[1] !== c.pair[1] && !(p.pair[1].includes('Écosse') && c.pair[1].includes('Écosse')))
+    )
+      picked.push(c);
   const left = picked.map((c) => c.pair[0]);
   const right = shuffledOther(
     rng,

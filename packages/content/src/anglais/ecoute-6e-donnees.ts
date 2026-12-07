@@ -333,7 +333,7 @@ export const FORMS: readonly Form[] = [
   },
   {
     from: 'Nina',
-    topic: 'une sortie à la piscine',
+    topic: 'une sortie sportive',
     other: 'On Saturday I visit my uncle.',
     event: 'The swimming trip',
     day: day('Wednesday', 'mercredi'),
