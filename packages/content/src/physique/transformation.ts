@@ -2,7 +2,7 @@ import { choice, num, traps } from '../build.ts';
 import { r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { references } from './donnees-atomes.ts';
+import { references, sensDe } from './donnees-atomes.ts';
 
 // ——— La transformation chimique (4e) ———
 
@@ -12,7 +12,7 @@ const POURQUOI: Readonly<Record<Type, string>> = {
   'Une transformation chimique': 'Il faudrait que de nouvelles substances se forment.',
   'Un mélange': 'Un mélange réunit des corps qui gardent leurs propriétés, sans nouvelle substance.',
   'Un changement d’état': 'Il faudrait qu’une même substance passe d’un état à un autre.',
-  'Un simple déplacement': 'Ici, la matière ne reste pas telle quelle : relis ce qui lui arrive.',
+  'Un simple déplacement': 'Il ne s’agit pas seulement de changer de place : relis ce qui arrive à la matière.',
 };
 
 const PARCE_QUE: Readonly<Record<Type, string>> = {
@@ -45,8 +45,13 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     prompt: `Observe cette situation typique : « ${x.texte} » Qu’est-ce que c’est ?`,
     answer,
     traps: t,
-    hint: 'Une nouvelle substance apparaît-elle ?',
-    steps: [PARCE_QUE[x.bon], `**${x.bon}**.`],
+    hint: 'Cherche si une nouvelle substance apparaît.',
+    steps: [
+      'Cherche d’abord si une nouvelle substance apparaît.',
+      'Regarde ensuite : la matière change-t-elle d’état, est-elle réunie à une autre, ou seulement déplacée ?',
+      `Retiens ceci : ${PARCE_QUE[x.bon].charAt(0).toLowerCase()}${PARCE_QUE[x.bon].slice(1)}`,
+      `Conclus : c’est **${x.bon.toLowerCase()}**.`,
+    ],
     targetSeconds: 30,
   };
 };
@@ -76,8 +81,13 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     prompt: `${s.texte} De quoi s’agit-il ?`,
     answer,
     traps: t,
-    hint: 'Demande-toi : une nouvelle substance apparaît-elle ? L’état change-t-il ? Plusieurs corps sont-ils réunis ?',
-    steps: [PARCE_QUE[s.type], `**${s.type}**.`],
+    hint: 'Demande-toi : une nouvelle substance apparaît-elle ? L’état change-t-il ? Des corps sont-ils réunis ?',
+    steps: [
+      'Cherche d’abord si une nouvelle substance apparaît.',
+      'Regarde ensuite : la matière change-t-elle d’état, est-elle réunie à une autre, ou seulement déplacée ?',
+      `Retiens ceci : ${PARCE_QUE[s.type].charAt(0).toLowerCase()}${PARCE_QUE[s.type].slice(1)}`,
+      `Conclus : c’est **${s.type.toLowerCase()}**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -114,8 +124,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     },
     hint: 'Les réactifs sont présents au départ et disparaissent ; les produits apparaissent.',
     steps: [
-      'Les réactifs sont consommés ; les produits se forment.',
-      `**${substance}** : ${roles[estProduit ? 1 : 0]} ; **${autre}** : ${roles[autreProduit ? 1 : 0]}.`,
+      'Repère ce qui est présent au départ et disparaît : ce sont les réactifs.',
+      'Repère ensuite ce qui apparaît : ce sont les produits.',
+      `Conclus : ${substance} est **${roles[estProduit ? 1 : 0]}** et ${autre} est **${roles[autreProduit ? 1 : 0]}**.`,
     ],
     targetSeconds: 45,
   };
@@ -167,9 +178,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Combien de fois faut-il écrire l’équation pour obtenir le nombre de molécules de l’énoncé ?',
     steps: [
-      `Dans l’équation, le coefficient (sans chiffre, il vaut 1) est ${donne.coefficient} pour ${donne.nom} et ${cherche.coefficient} pour ${cherche.nom}.`,
-      `${connu} ÷ ${donne.coefficient} = ${k} fois l’équation.`,
-      `${k} × ${cherche.coefficient} = **${n}**.`,
+      `Lis les coefficients (sans chiffre, c’est 1) : ${donne.coefficient} pour ${donne.nom}, ${cherche.coefficient} pour ${cherche.nom}.`,
+      `Divise pour savoir combien de fois l’équation a lieu : ${connu} ÷ ${donne.coefficient} = ${k}.`,
+      `Multiplie par le coefficient cherché : ${k} × ${cherche.coefficient} = **${n}**.`,
     ],
     targetSeconds: 80,
   };
@@ -199,6 +210,11 @@ const EXPERIENCES = [
   {
     avant: 'Avant : des molécules O₂ dans un flacon, des molécules H₂ dans un autre.',
     apres: 'Après : les molécules H₂ et O₂ sont dans le même flacon.',
+    bon: 'Un mélange : les molécules sont les mêmes, seulement réunies',
+  },
+  {
+    avant: 'Avant : des molécules N₂ dans un flacon, des molécules O₂ dans un autre.',
+    apres: 'Après : les molécules N₂ et O₂ sont dans le même flacon.',
     bon: 'Un mélange : les molécules sont les mêmes, seulement réunies',
   },
 ] as const;
@@ -240,8 +256,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Compare les molécules avant et après : sont-elles les mêmes ?',
     steps: [
-      'Si de nouvelles molécules apparaissent, les atomes se sont redistribués : c’est chimique. Sinon, les molécules sont conservées.',
-      `**${e.bon}**.`,
+      'Compare les molécules écrites avant et après.',
+      'Retiens : de nouvelles molécules signalent que les atomes se sont redistribués.',
+      `Conclus : **${e.bon}**.`,
     ],
     targetSeconds: 100,
   };
@@ -251,13 +268,20 @@ export const transformationChimique: Skill = {
   id: 'p4-transformation-chimique',
   title: 'La transformation chimique',
   levels: 5,
-  version: 1,
+  version: 2,
   advice: 'brouillon',
+  sens: [
+    sensDe(
+      'usage',
+      'Les transformations chimiques se rencontrent dans la vie quotidienne, l’industrie ou la santé.',
+      'contextes',
+    ),
+  ],
   lesson: {
     memo: [
-      'Dans une **transformation chimique**, des **réactifs** sont consommés et des **produits** se forment : la composition change. Les atomes ne sont ni créés ni détruits : ils se redistribuent.',
+      'Dans une **transformation chimique**, des **réactifs** sont consommés et des **produits** se forment : les atomes se redistribuent.',
       'Un changement d’état est une **transformation physique** : comme un mélange, il ne crée pas de nouvelle substance.',
-      'Une équation décrit la transformation chimique, par exemple la combustion du carbone (carbone + dioxygène → dioxyde de carbone) : C + O₂ → CO₂.',
+      'Une équation décrit la transformation, par exemple carbone + dioxygène → dioxyde de carbone : C + O₂ → CO₂.',
     ],
     ...references(
       'distinguer',
