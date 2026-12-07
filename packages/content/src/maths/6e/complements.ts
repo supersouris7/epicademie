@@ -270,7 +270,7 @@ const arrondiNonDecimal = N(
         hint,
         steps: [
           'Écris le début de π : 3,14159…',
-          `Garde ${KEPT[q]} après la virgule, puis regarde le chiffre suivant.`,
+          `${q === 0 ? 'Ne garde aucun chiffre' : `Garde ${KEPT[q]}`} après la virgule, puis regarde le chiffre suivant.`,
           `Arrondis ${RANKS[q]} : **${fmt(dec(Math.round(value * 100), 2))}**.`,
         ],
         targetSeconds: 20,
@@ -376,7 +376,10 @@ const fractionDroite = N(
           positions.map((t, i) => ({ name: names[i] ?? 'A', at: t / sub })),
         ),
         ...choice(rng, nameOf(target), [
-          { label: nameOf(a), why: `Tu as compté ${a} petites parts : ici, chaque unité en a ${sub}.` },
+          {
+            label: nameOf(a),
+            why: `Tu as compté ${a} petite${a > 1 ? 's' : ''} part${a > 1 ? 's' : ''} : ici, chaque unité en a ${sub}.`,
+          },
           ...others.map((t) => ({ label: nameOf(t), why: `Ce point est à ${rawFrac(t, sub)}.` })),
         ]),
         hint: `Compte les parts d’une unité, puis écris ${rawFrac(a, d)} avec ce dénominateur.`,
@@ -389,7 +392,8 @@ const fractionDroite = N(
       };
     }
     const d = rng.pick([3, 4, 5, 6, 8]);
-    const unit = d * rng.int(1, 3);
+    // Une part vaut au moins 2 cm : sinon la réponse serait le numérateur lui-même.
+    const unit = d * rng.int(2, 4);
     let a = 0;
     while (a % d === 0) a = rng.int(2, 2 * d - 1);
     const part = unit / d;
@@ -425,6 +429,9 @@ const SURVEYS = [
   { all: 'places', part: 'sont occupées' },
 ] as const;
 
+/** « de » ou « d’ » devant un nom. */
+const de = (word: string) => (/^[aeéèiouh]/i.test(word) ? `d’${word}` : `de ${word}`);
+
 const proportionPourcentage = N(
   'm6-proportion-pourcentage',
   'Exprimer une proportion en pourcentage',
@@ -452,22 +459,25 @@ const proportionPourcentage = N(
     while (part < 2 || part * 2 === total) part = unitPart * rng.int(1, total / unitPart - 1);
     const p = (part * 100) / total;
     const cand = [
-      [part, `${part} est le nombre de ${s.all}, pas le pourcentage : ramène le tout à 100.`],
+      [part, `${part} est le nombre ${de(s.all)}, pas le pourcentage : ramène le tout à 100.`],
       [100 - p, 'C’est le pourcentage du reste, pas de la partie demandée.'],
       [p / 10, 'Un pourcentage se compte sur 100, pas sur 10.'],
       [total - part, `${total - part} est le nombre des autres ${s.all}.`],
     ] as const;
-    const factor =
-      total <= 100
-        ? `Multiplie en haut et en bas pour obtenir 100 en bas.`
-        : `Divise en haut et en bas pour obtenir 100 en bas.`;
-    const steps = [
-      `Écris la proportion : ${part} sur ${total}, soit ${rawFrac(part, total)}.`,
+    const g = gcd(part, total);
+    const reduced = rawFrac(part / g, total / g);
+    const times = 100 / (total / g);
+    const toHundred =
       total === 100
         ? 'Lis le dénominateur : il vaut déjà 100.'
-        : total === 40 || total === 60 || total === 300
-          ? `Simplifie la fraction, puis ramène-la sur 100.`
-          : factor,
+        : 100 % total === 0
+          ? `Multiplie en haut et en bas par ${100 / total}.`
+          : times === 1
+            ? `Simplifie la fraction : ${rawFrac(part, total)} = ${reduced}.`
+            : `Simplifie en ${reduced}, puis multiplie en haut et en bas par ${times}.`;
+    const steps = [
+      `Écris la proportion : ${part} sur ${total}, soit ${rawFrac(part, total)}.`,
+      toHundred,
       `Écris ${rawFrac(p, 100)}. Le pourcentage est **${p} %**.`,
     ];
     if (level === 5) {
@@ -482,7 +492,7 @@ const proportionPourcentage = N(
         prompt: `Parmi les ${other.all}, on compte ${part} ${other.a} et ${rest} ${other.b}. Quel pourcentage représentent les ${other.a} ?`,
         answer: num(p, '%'),
         traps: traps(r(p), [
-          [total - part, `${total - part}, c’est le nombre de ${other.b}, pas un pourcentage.`],
+          [total - part, `${total - part}, c’est le nombre ${de(other.b)}, pas un pourcentage.`],
           [dec(Math.round((part * 10000) / rest), 2), `Compare les ${other.a} au total, pas aux ${other.b}.`],
           [part, 'Le total ne fait pas 100 : ramène-le à 100.'],
           [100 - p, `C’est le pourcentage des ${other.b}.`],
@@ -533,7 +543,7 @@ const anglesPaires = N(
   'Angles adjacents, supplémentaires, opposés par le sommet',
   'Connaître et utiliser les angles ainsi que le lexique et les notations qui s’y rapportent',
   [
-    'Deux **angles supplémentaires** ont une somme de 180°. Des **angles adjacents** se touchent par un côté commun.',
+    'Deux **angles supplémentaires** ont une somme de 180°. Des **angles adjacents** ont même sommet et un côté commun, sans se recouvrir.',
     'Quand deux droites se coupent, les **angles opposés par le sommet** sont égaux.',
   ],
   [G.raisonner],
@@ -541,7 +551,7 @@ const anglesPaires = N(
     const [a, b, c, d] = rng.pick(POINTS);
     let x = 90;
     while (x === 90) x = rng.int(25, 155);
-    const crossing = `Les droites (${a}${c}) et (${b}${d}) se coupent en O. L’angle ${a}O${b} mesure ${x}°.`;
+    const crossing = `Les segments [${a}${c}] et [${b}${d}] se croisent en O. L’angle ${a}O${b} mesure ${x}°.`;
     if (level === 1) {
       return {
         prompt: `${crossing} Choisis la mesure de l’angle ${c}O${d}, opposé par le sommet.`,
@@ -549,7 +559,7 @@ const anglesPaires = N(
           { label: `${180 - x}°`, why: 'C’est l’angle voisin : l’angle opposé est égal.' },
           { label: `${360 - x}°`, why: 'On ne fait pas le tour : l’angle opposé est égal.' },
         ]),
-        hint: 'Imagine deux paires de ciseaux : en face, l’ouverture est la même.',
+        hint: 'Pense à des ciseaux ouverts : compare les deux ouvertures face à face.',
         steps: [
           `Repère l’angle ${c}O${d} : il est en face de ${a}O${b}.`,
           'Utilise la règle : deux angles opposés par le sommet sont égaux.',
@@ -605,11 +615,11 @@ const anglesPaires = N(
         answer: num(ask.value, '°'),
         traps: traps(r(ask.value), [
           [180 - ask.value, 'Regarde si l’angle est en face de l’angle connu ou à côté.'],
-          [360 - ask.value, 'Un angle entre deux droites ne dépasse pas 180°.'],
+          [360 - ask.value, 'Un angle entre deux segments qui se croisent ne dépasse pas 180°.'],
         ]),
         hint: 'Fais un croquis. L’angle demandé est-il en face ou à côté ?',
         steps: [
-          'Dessine les deux droites, puis place les points.',
+          'Dessine les deux segments qui se croisent, puis place les points.',
           `Observe l’angle ${ask.name} : ${ask.why}.`,
           `Conclus : il mesure **${ask.value}°**.`,
         ],
@@ -620,20 +630,20 @@ const anglesPaires = N(
     const second = rng.int(30, 80);
     const rest = 180 - first - second;
     const scene = rng.pick([
-      { line: 'une route droite', things: 'deux chemins partent' },
-      { line: 'une rive droite', things: 'deux pontons partent' },
-      { line: 'une barrière droite', things: 'deux cordes partent' },
-      { line: 'un mur droit', things: 'deux étagères partent' },
-      { line: 'un trait droit', things: 'deux demi-droites partent' },
-      { line: 'une poutre droite', things: 'deux câbles partent' },
+      { line: 'une route droite', things: 'Deux chemins' },
+      { line: 'une rive droite', things: 'Deux pontons' },
+      { line: 'une barrière droite', things: 'Deux cordes' },
+      { line: 'un mur droit', things: 'Deux fils' },
+      { line: 'un trait droit', things: 'Deux demi-droites' },
+      { line: 'une poutre droite', things: 'Deux câbles' },
     ]);
     return {
-      prompt: `Sur ${scene.line} (${a}${c}), ${scene.things} du point O, du même côté. L’angle ${a}O${b} mesure ${first}°, puis ${b}O${d} mesure ${second}°. Calcule ${d}O${c}.`,
+      prompt: `Sur ${scene.line} (${a}${c}), O est entre ${a} et ${c}. ${scene.things} partent de O, du même côté. De ${a} vers ${c}, on voit [O${b}) puis [O${d}). L’angle ${a}O${b} mesure ${first}°, l’angle ${b}O${d} mesure ${second}°. Calcule ${d}O${c}.`,
       answer: num(rest, '°'),
       traps: traps(r(rest), [
         [180 - first, `Retire aussi l’angle ${b}O${d}.`],
         [first + second, 'Tu as trouvé la partie connue : enlève-la de 180°.'],
-        [360 - first - second, 'Les tiges sont du même côté : le total vaut 180°.'],
+        [360 - first - second, 'Tout est du même côté de la droite : le total vaut 180°.'],
       ]),
       hint: 'Les trois angles, côte à côte, forment un angle plat.',
       steps: [
@@ -732,7 +742,7 @@ const mesurerAngle = N(
       };
     }
     return {
-      prompt: `${rng.pick(NAMES)} construit ${angle} de ${open}°. Sur une échelle, [O${a}) passe par ${from}. Donne la graduation plus grande où marquer [O${b}).`,
+      prompt: `${rng.pick(NAMES)} construit ${angle} de ${open}°. Sur une échelle, [O${a}) passe par ${from}. Écris la graduation, plus grande que ${from}, où marquer [O${b}).`,
       answer: num(to),
       traps: traps(r(to), [
         [open, `Le premier côté est à ${from}, pas à 0 : ajoute ${from}.`],
@@ -885,7 +895,7 @@ const construireTriangle = N(
       'un bac à sable',
     ]);
     return {
-      prompt: `${rng.pick(NAMES)} fabrique ${scene} en triangle. Deux côtés mesurent ${a} dm et ${b} dm, le troisième un nombre entier. Calcule le plus grand périmètre possible.`,
+      prompt: `${rng.pick(NAMES)} fabrique ${scene} en triangle. Deux côtés mesurent ${a} dm et ${b} dm, le troisième a une longueur entière en dm. Calcule le plus grand périmètre possible.`,
       answer: num(perimeter, 'dm'),
       traps: traps(r(perimeter), [
         [2 * (a + b), `Un troisième côté de ${a + b} dm aplatit le triangle.`],
@@ -923,7 +933,10 @@ const cercleCirconscrit = N(
         prompt: `On trace les trois médiatrices du triangle ${name}. Choisis ce qu’on observe.`,
         ...choice(rng, 'Elles passent par un même point', [
           { label: 'Elles sont parallèles', why: 'Trois côtés non parallèles donnent des médiatrices qui se coupent.' },
-          { label: 'Elles passent par les trois sommets', why: 'Une médiatrice passe par le milieu d’un côté.' },
+          {
+            label: 'Chacune passe par deux sommets',
+            why: 'Une médiatrice coupe un côté en son milieu, elle ne le suit pas.',
+          },
         ]),
         hint: 'Les médiatrices d’un triangle ont une rencontre commune.',
         steps: [
@@ -937,7 +950,7 @@ const cercleCirconscrit = N(
     if (level === 2) {
       const good = 'Au point commun des médiatrices';
       return {
-        prompt: `Le triangle ${name} n’a pas d’angle droit. Choisis où planter le compas pour tracer son cercle circonscrit.`,
+        prompt: `Le triangle ${name} a trois côtés de longueurs différentes et aucun angle droit. Choisis où planter le compas pour tracer son cercle circonscrit.`,
         ...choice(rng, good, [
           { label: `Au sommet ${x}`, why: 'Le cercle doit passer par les trois sommets, centre à égale distance.' },
           { label: `Au milieu du côté [${y}${z}]`, why: `Ce milieu n’est pas à égale distance de ${x} ici.` },
@@ -949,7 +962,7 @@ const cercleCirconscrit = N(
         hint: 'Le centre doit être à la même distance des trois sommets.',
         steps: [
           'Cherche un point à égale distance des trois sommets.',
-          'Utilise les médiatrices : chacune est à égale distance de deux sommets.',
+          'Utilise les médiatrices : leurs points sont à égale distance de deux sommets.',
           `Place la pointe du compas **${good.toLowerCase()}**.`,
         ],
         targetSeconds: 30,
@@ -999,16 +1012,16 @@ const cercleCirconscrit = N(
       };
     }
     const scene = rng.pick([
-      { places: 'trois maisons', first: 'la première maison', thing: 'Un puits' },
-      { places: 'trois tentes', first: 'la première tente', thing: 'Un point d’eau' },
-      { places: 'trois bancs', first: 'un des bancs', thing: 'Une lampe' },
-      { places: 'trois cabanes', first: 'la première cabane', thing: 'Une borne wifi' },
-      { places: 'trois arbres', first: 'un des arbres', thing: 'Un arroseur' },
-      { places: 'trois fermes', first: 'la première ferme', thing: 'Un réservoir' },
+      { places: 'trois maisons', first: 'de la première maison', thing: 'Un puits' },
+      { places: 'trois tentes', first: 'de la première tente', thing: 'Un point d’eau' },
+      { places: 'trois bancs', first: 'd’un des bancs', thing: 'Une lampe' },
+      { places: 'trois cabanes', first: 'de la première cabane', thing: 'Une borne wifi' },
+      { places: 'trois arbres', first: 'd’un des arbres', thing: 'Un arroseur' },
+      { places: 'trois fermes', first: 'de la première ferme', thing: 'Un réservoir' },
     ]);
     const m = rng.int(4, 40);
     return {
-      prompt: `${scene.thing} est à égale distance de ${scene.places}, à ${m} m de ${scene.first}. On relie ce point aux ${scene.places} en ligne droite. Calcule la longueur totale des liaisons.`,
+      prompt: `${scene.thing} est à égale distance de ${scene.places}, à ${m} m ${scene.first}. On relie ce point aux ${scene.places} en ligne droite. Calcule la longueur totale des liaisons.`,
       answer: num(3 * m, 'm'),
       traps: traps(r(3 * m), [
         [m, 'Il y a trois liaisons, une vers chaque lieu.'],
@@ -1017,7 +1030,7 @@ const cercleCirconscrit = N(
       ]),
       hint: 'Les trois lieux sont sur un même cercle.',
       steps: [
-        'Remarque que ce point est le centre du cercle circonscrit aux trois lieux.',
+        'Remarque que ce point est le centre du cercle qui passe par les trois lieux.',
         `Prends trois rayons égaux de ${m} m.`,
         `Calcule : 3 × ${m} = **${3 * m} m**.`,
       ],
@@ -1051,7 +1064,7 @@ const vuesCubes = N(
     const cells = rowsCount * cols;
     const figure = { kind: 'table' as const, rows: grid.map((row) => row.map(String)), header: false };
     const sum = `${grid.flat().join(' + ')} = ${total}`;
-    const intro = 'Voici le plan d’un assemblage vu de dessus.';
+    const intro = 'Voici le plan d’un assemblage vu de dessus. Chaque nombre compte les cubes d’une pile.';
     if (level <= 3) {
       const steps = [
         'Lis chaque case : elle donne la hauteur d’une pile.',
@@ -1193,7 +1206,7 @@ const enquete = N(
     const [i0, i1, i2] = t.items;
     if (level === 1) {
       return {
-        prompt: `Tu enquêtes sur ${t.topic} de ta classe. Choisis la question à poser.`,
+        prompt: `Dans ta classe, tu enquêtes sur ${t.topic}. Choisis la question à poser.`,
         ...choice(rng, t.q, [
           { label: t.closed, why: 'On ne répond que par oui ou non : les autres choix sont perdus.' },
           { label: 'Quel âge as-tu ?', why: 'L’âge n’est pas le sujet de l’enquête.' },
@@ -1215,8 +1228,8 @@ const enquete = N(
     const item = t.items[asked] ?? i0;
     const value = counts[asked] ?? 0;
     const countSteps = [
-      `Repère un à un les mots « ${item} » dans la liste.`,
-      'Compte les mots repérés, sans en oublier.',
+      `Repère une à une les réponses « ${item} » dans la liste.`,
+      'Compte les réponses repérées, sans en oublier.',
       `Conclus : l’effectif de « ${item} » est **${value}**.`,
     ];
     const cand = [
@@ -1239,7 +1252,7 @@ const enquete = N(
         prompt: `Réponses : ${list}. Écris l’effectif de « ${item} ».`,
         answer: num(value),
         traps: traps(r(value), cand),
-        hint: 'Barre les mots au fur et à mesure.',
+        hint: 'Barre les réponses au fur et à mesure.',
         steps: countSteps,
         targetSeconds: 30,
       };
