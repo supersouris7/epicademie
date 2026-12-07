@@ -1,5 +1,6 @@
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft } from '../../types.ts';
+import { PROGRAMME } from './donnees.ts';
 import { notion, ordre, qcm, saisie } from './outils.ts';
 
 // ——— Tester un programme : résultat attendu, résultat obtenu, écart, protocole, mise au point ———
@@ -51,7 +52,10 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     return {
       prompt: `On vient d’écrire le programme d’${b.objet}. Que signifie le tester ?`,
       ...qcm(rng, bonne, [
-        { label: 'changer la couleur du boîtier', why: 'La couleur du boîtier ne vérifie pas le programme.' },
+        {
+          label: 'le lancer sans regarder ce que fait le système',
+          why: 'Sans observer le résultat, on ne peut rien comparer à ce qui est attendu.',
+        },
         {
           label: 'recopier le programme une deuxième fois',
           why: 'Une copie fait exactement la même chose : rien n’est vérifié.',
@@ -59,8 +63,9 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Tester, c’est comparer deux choses.',
       steps: [
-        'On exécute le programme et on compare le résultat obtenu au résultat attendu.',
-        `La réponse est **${bonne}**.`,
+        'Retiens : tester, c’est faire fonctionner le programme et observer.',
+        'Compare ensuite le résultat obtenu avec le résultat attendu.',
+        `Choisis **${bonne}**.`,
       ],
       targetSeconds: 25,
     };
@@ -70,10 +75,14 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     prompt: `${besoinDe(b, rng.pick(b.seuils))} Avant l’essai, on note ce que le système devrait faire d’après le besoin. Comment l’appelle-t-on ?`,
     ...qcm(rng, bonne, [
       { label: 'le résultat obtenu', why: 'Le résultat obtenu est ce que l’on observe pendant l’essai.' },
-      { label: 'le matériau', why: 'Un matériau est la matière d’une pièce : cela ne concerne pas l’essai.' },
+      { label: 'l’écart', why: 'L’écart est une différence entre le résultat obtenu et celui prévu.' },
     ]),
     hint: 'On ne l’a pas encore observé : on le prévoit.',
-    steps: ['Ce que l’on prévoit d’après le besoin est comparé ensuite à l’observation.', `C’est **${bonne}**.`],
+    steps: [
+      'Repère le moment : l’essai n’a pas encore eu lieu.',
+      'Distingue ce que l’on prévoit de ce que l’on observera.',
+      `Choisis **${bonne}**.`,
+    ],
     targetSeconds: 30,
   };
 };
@@ -109,9 +118,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Commence par trouver ce que le besoin prévoit pour cette valeur.',
     steps: [
-      `Pour ${mesure} ${b.unite}, le résultat attendu est : « ${attendu} ».`,
-      `Le résultat obtenu est : « ${obtenu} ».`,
-      `Conclusion : **${bonne}**.`,
+      `Cherche dans le besoin le cas ${mesure} ${b.unite} : « ${attendu} ».`,
+      `Compare avec ce que l’on observe : « ${obtenu} ».`,
+      `Conclus : **${bonne}**.`,
     ],
     targetSeconds: 45,
   };
@@ -121,7 +130,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const b = rng.pick(BANCS);
   if (rng.int(0, 2) === 0) {
     return {
-      prompt: `Pendant le test d’${b.objet}, le résultat obtenu est différent du résultat attendu. Comment appelle-t-on cette différence ? (un mot)`,
+      prompt: `Pendant le test d’${b.objet}, le résultat obtenu est différent du résultat attendu. Quel mot de la leçon, commençant par « é », désigne cette différence ?`,
       ...saisie(
         ['écart', 'un écart', 'l’écart', 'ecart', 'un ecart'],
         [
@@ -130,7 +139,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         ],
       ),
       hint: 'Cherche le nom de la différence entre ce que l’on voulait et ce que l’on observe.',
-      steps: ['On compare le résultat obtenu au résultat attendu.', 'Une différence est un **écart**.'],
+      steps: [
+        'Compare le résultat obtenu avec le résultat attendu.',
+        'Cherche le mot de la leçon qui nomme leur différence.',
+        'Écris le mot **écart**.',
+      ],
       targetSeconds: 30,
     };
   }
@@ -146,8 +159,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer: ordre(rng, suite),
     hint: 'On ne corrige qu’après avoir constaté un problème, et on vérifie la correction à la fin.',
     steps: [
-      'La mise au point enchaîne essai, comparaison, correction et nouvel essai.',
-      `L’ordre est : **${suite.join(' → ')}**.`,
+      'Commence par l’essai : exécute le programme, puis note le résultat obtenu.',
+      'Compare ensuite ; corrige seulement si tu vois un écart.',
+      'Termine en refaisant l’essai pour vérifier la correction.',
+      'Range ainsi : **exécuter → relever → comparer → modifier → refaire**.',
     ],
     targetSeconds: 60,
   };
@@ -190,7 +205,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         { label: issue(!obtenu, false), why: lecture },
       ]),
       hint: 'Lis d’abord la condition du programme, puis compare avec le besoin.',
-      steps: [lecture, attendu, `La réponse est **${bonne}**.`],
+      steps: [
+        `Lis le programme : ${mesure} > ${faux} est ${obtenu ? 'vrai' : 'faux'}.`,
+        `Lis le besoin à ${mesure} ${b.unite} : « ${mesure > seuil ? b.marche : b.arret} ».`,
+        `Compare les deux et choisis : **${bonne}**.`,
+      ],
       targetSeconds: 60,
     };
   }
@@ -212,8 +231,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Cherche une valeur située entre le seuil demandé et le seuil écrit dans le programme.',
     steps: [
-      `Le besoin déclenche l’action au-dessus de ${seuil}, le programme seulement au-dessus de ${faux}.`,
-      `Les comportements diffèrent entre les deux : la réponse est **${bonne}**.`,
+      `Compare les seuils : le besoin dit ${seuil}, le programme dit ${faux}.`,
+      'Cherche la valeur située entre ces deux seuils.',
+      `Choisis **${bonne}**.`,
     ],
     targetSeconds: 60,
   };
@@ -249,9 +269,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ),
       hint: 'Que demande le besoin quand la mesure est exactement égale au seuil ?',
       steps: [
-        `À ${seuil} ${b.unite}, le résultat attendu est : « ${b.marche} ».`,
-        `Le programme compare avec « > » : à ${seuil} exactement, la condition est fausse.`,
-        `La réponse est **${bonne}**.`,
+        `Lis le besoin : à ${seuil} ${b.unite} pile, ${b.marche}.`,
+        `Regarde le programme : la condition « ${seuil} > ${seuil} » est fausse.`,
+        `Choisis **${bonne}**.`,
       ],
       targetSeconds: 75,
     };
@@ -273,9 +293,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: '« À partir de » inclut la valeur elle-même.',
     steps: [
-      `Le besoin inclut la valeur ${seuil}.`,
-      'Le signe « ≥ » signifie « supérieur ou égal à ».',
-      `Il faut **${bonne}**, puis refaire les essais.`,
+      `Repère la règle : la valeur ${seuil} doit déclencher l’action.`,
+      'Cherche le signe « ≥ », qui veut dire « supérieur ou égal à ».',
+      `Choisis : **${bonne}**, puis refais les essais.`,
     ],
     targetSeconds: 70,
   };
@@ -286,11 +306,22 @@ export const testsProgramme = notion(
     id: 't5-tester-programme',
     title: 'Tester un programme',
     memo: [
-      'Un **test** compare le résultat obtenu au résultat attendu d’après le besoin. Une différence est un **écart** : on modifie le programme, puis on refait les essais. Un **protocole** prévoit les essais et les mesures à faire.',
-      'Exemple : si la lampe doit s’allumer à partir de 18 h, essaie avant 18 h, à 18 h pile et après 18 h.',
+      'Un **test** compare le résultat obtenu au résultat attendu ; une différence est un **écart**.',
+      'En cas d’écart, modifie le programme puis refais les essais prévus par le **protocole**.',
+      'Exemple : pour une lampe à allumer à partir de 18 h, essaie avant, à 18 h pile et après.',
     ],
     attendu: 'Analyser un programme simple fourni et tester s’il répond au besoin ou au problème posé',
     sources: [],
+    version: 2,
+    sens: [
+      {
+        type: 'usage',
+        text: 'Tester puis corriger un programme permet qu’il réponde au besoin.',
+        source: PROGRAMME,
+        citation:
+          'Une phase de tests et de mise au point permet d’aboutir à un programme répondant aux besoins spécifiés.',
+      },
+    ],
   },
   [niveau1, niveau2, niveau3, niveau4, niveau5],
 );

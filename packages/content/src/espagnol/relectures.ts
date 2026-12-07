@@ -56,4 +56,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'e3-preterito-perfecto', version: 2, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e3-participes-irreguliers', version: 1, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e3-perfecto-o-indefinido', version: 1, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e5-pronoms-sujets', version: 1, lot: 'rp-es-5e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e5-present-reguliers', version: 2, lot: 'rp-es-5e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e5-present-er', version: 1, lot: 'rp-es-5e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e5-present-ir', version: 1, lot: 'rp-es-5e-02', date: '2026-12-07', verdict: 'ok' },
 ];

@@ -80,6 +80,10 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'e5-pronoms-sujets',
+  'e5-present-reguliers',
+  'e5-present-er',
+  'e5-present-ir',
   'e5-saluer',
   'e5-se-presenter',
   'e5-nombres',
@@ -474,6 +478,10 @@ const REPRISES = [
   't5-contraintes',
   't5-materiaux',
   't5-usages-environnement',
+  't5-algorithme',
+  't5-capteurs-actionneurs',
+  't5-sequence-boucle',
+  't5-tester-programme',
   'a5-will',
   'a5-be-going-to',
   'a5-be-ing-projet',
@@ -496,11 +504,23 @@ const REPRISES = [
   'v5-biodiversite',
   'v5-respiration-humaine',
   'v5-circulation',
+  'v5-caracteres-partages',
+  'v5-groupes-emboites',
+  'v5-parentes',
+  'v5-espece',
   'v5-digestion',
   'v5-effort',
   'h4-revolution-industrielle',
   'h4-conquetes-coloniales',
   'h4-abolition-esclavage',
+  'h4-negoces-traites',
+  'h4-europe-lumieres',
+  'h4-revolution-empire',
+  // lot rp-ge-5e-04
+  'g5-cartes',
+  'g5-foyers-population',
+  'g5-reperes-ressources',
+  'g5-vocabulaire',
 ];
 
 describe('détecteur : catalogue', () => {
