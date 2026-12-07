@@ -194,11 +194,17 @@ export function buildComplementsCm2({ S, id, g }: Contexte): Readonly<Record<str
   // ——— Calcul mental : double et moitié d'un décimal ———
 
   /** Étapes d'un calcul de double ou de moitié, morceau par morceau. */
-  const etapesDM = (isDouble: boolean, x: Rational, res: Rational) => [
-    `Sépare ${fmt(x)} : la partie entière, puis la partie après la virgule.`,
-    isDouble ? 'Double chaque morceau, puis regroupe-les.' : 'Prends la moitié de chaque morceau, puis regroupe-les.',
-    `Écris le résultat : **${fmt(res)}**.`,
-  ];
+  const etapesDM = (isDouble: boolean, x: Rational, res: Rational) => {
+    const ip = Math.floor(x.n / x.d);
+    const fp = r(x.n - ip * x.d, x.d);
+    const f = isDouble ? r(2) : r(1, 2);
+    const op = isDouble ? '× 2' : '÷ 2';
+    return [
+      `Sépare ${fmt(x)} en deux morceaux : ${ip} et ${fmt(fp)}.`,
+      `${isDouble ? 'Multiplie' : 'Prends la moitié de'} chaque morceau${isDouble ? ' par 2' : ''} : ${ip} ${op} = ${fmt(mul(r(ip), f))} et ${fmt(fp)} ${op} = ${fmt(mul(fp, f))}.`,
+      `Regroupe les deux morceaux : **${fmt(res)}**.`,
+    ];
+  };
 
   /** Niveaux 1 et 2 : choisir le double ou la moitié parmi 3 ou 4 propositions. */
   const choixDoubleMoitie = (rng: Rng, level: number): QuestionDraft => {
@@ -563,7 +569,7 @@ export function buildComplementsCm2({ S, id, g }: Contexte): Readonly<Record<str
       const p = exactDecimal(rng, 1, 9, 1);
       const tot = mul(p, r(n));
       return {
-        prompt: scene.t(fmt(p), n),
+        prompt: scene.t(scene.u === '€' ? euros(p) : fmt(p), n),
         answer: num(tot, scene.u),
         traps: traps(tot, [
           [mul(p, r(n === 5 ? 10 : 100)), `C’est × ${n === 5 ? 10 : 100} : il faut aussi prendre la moitié.`],
@@ -822,7 +828,7 @@ export function buildComplementsCm2({ S, id, g }: Contexte): Readonly<Record<str
           ...choice(rng, big(count), faux(count, cand, 3)),
           hint: 'Parcours le tableau ligne par ligne et repère le nombre cherché.',
           steps: [
-            `Lis la 1re ligne du tableau : le nombre cherché est ${s}.`,
+            `Repère le nombre cherché dans la question : ${s}.`,
             'Regarde chaque ligne. Note chaque case qui contient ce nombre.',
             `Compte les cases notées : **${count}**.`,
           ],
@@ -939,7 +945,12 @@ export function buildComplementsCm2({ S, id, g }: Contexte): Readonly<Record<str
       const A = rng.shuffle([...sc.A]).slice(0, k);
       const B = rng.shuffle([...sc.B]).slice(0, m);
       const a = k * m;
-      const phrase = `${A.join(' ou ')}${m === 2 ? ' (peu importe le second choix)' : ` avec ${B[0]}`}`;
+      const phrase =
+        m === 2
+          ? `${A.join(' ou ')} (peu importe le second choix)`
+          : k === 1
+            ? `${A[0]} avec ${B[0]}`
+            : `${A[0]} ou ${A[1]}, et dans les deux cas ${B[0]}`;
       return {
         prompt: `Noa choisit au hasard ${sc.a} et ${sc.b}. Combien de chances sur 6 qu’elle prenne ${phrase} ?`,
         answer: num(a),
