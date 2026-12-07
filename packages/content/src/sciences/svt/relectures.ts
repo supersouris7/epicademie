@@ -69,4 +69,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'v5-groupes-emboites', version: 2, lot: 'rp-sv-5e-04', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'v5-parentes', version: 2, lot: 'rp-sv-5e-04', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'v5-espece', version: 2, lot: 'rp-sv-5e-04', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'v4-structure-globe', version: 2, lot: 'rp-sv-4e-01', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'v4-tectonique-plaques', version: 1, lot: 'rp-sv-4e-01', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'v4-roches', version: 2, lot: 'rp-sv-4e-01', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'v4-histoire-terre', version: 2, lot: 'rp-sv-4e-01', date: '2026-12-08', verdict: 'ok' },
 ];
