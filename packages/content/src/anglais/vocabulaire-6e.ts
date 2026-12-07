@@ -258,9 +258,9 @@ function reading(rng: Rng, th: Theme): QuestionDraft {
     prompt: `Lis le texte en anglais, puis complète le résumé en français. ${th.intro}`,
     figure: { kind: 'document', title: th.title, lines: rows.map((r) => r.line), credit: ABOUT },
     answer: lists(rng, rows),
-    hint: 'Lis chaque phrase en entier. Repère la négation : don’t, can’t ou isn’t.',
+    hint: 'Lis chaque phrase en entier. Repère la négation, par exemple don’t ou isn’t.',
     steps: [
-      'Lis chaque phrase en entier. Garde le mot qui répond à la question, pas l’autre.',
+      'Lis chaque phrase en entier. Vérifie si la question vise le mot avec ou sans négation.',
       `Traduis les deux premiers mots utiles : ${translate(0)}.`,
       `Traduis les deux suivants : ${translate(2)}.`,
       `Complète le résumé : **${rows.map((r) => r.good).join(' ; ')}**`,
@@ -512,7 +512,7 @@ const leisure = lexical({
   detail: 'lexique « Les loisirs et les sports » et « Le jeu et ses consignes »',
   sens: sens(
     'usage',
-    'Avec ces mots, réponds à la question « What do you like doing in your free time? ».',
+    'Avec ces mots, tu peux répondre à la question « What do you like doing in your free time? ».',
     'What do you like doing in your free time?',
   ),
   sources: [],
@@ -730,7 +730,7 @@ const axes: Skill = {
     memo: [
       'En 6e, tu étudies cinq **axes culturels** : Personnes et personnages ; Le quotidien : vivre, jouer, apprendre ; Pays et paysages ; Imaginaire, contes et légendes ; Arts et expression des sentiments.',
       'Chaque axe se découvre par un **objet d’étude**.',
-      'Ceux que tu vois ici sont des exemples, comme l’image du dragon.',
+      'Voici un exemple : le fleuve Mississippi, pour l’axe « Pays et paysages ».',
     ],
     source: source('les cinq axes culturels, leurs objets d’étude (proposés à titre indicatif) et leur lexique'),
     sources: [...FRAMED],

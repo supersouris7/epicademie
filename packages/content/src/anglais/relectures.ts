@@ -280,4 +280,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a6-message-court', version: 1, lot: 'rp-an-6e-08', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'a6-nombres-dates-heures', version: 1, lot: 'rp-an-6e-08', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'a6-reperes-culturels', version: 1, lot: 'rp-an-6e-08', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'a6-voc-ecole', version: 2, lot: 'rp-an-6e-09', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'a6-voc-loisirs', version: 2, lot: 'rp-an-6e-09', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'a6-voc-alimentation', version: 2, lot: 'rp-an-6e-09', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'a6-voc-maison', version: 2, lot: 'rp-an-6e-09', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'a6-axes-culturels', version: 1, lot: 'rp-an-6e-09', date: '2026-12-07', verdict: 'ok' },
 ];
