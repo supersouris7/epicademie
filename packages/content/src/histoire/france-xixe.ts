@@ -495,9 +495,9 @@ const republique: NotionFrance = {
   ],
   sens: {
     type: 'histoire',
-    text: 'En France, l’isoloir des bureaux de vote n’arrive qu’en 1903.',
-    source: P.isoloir.source,
-    citation: P.isoloir.quote,
+    text: 'La Marseillaise devient l’hymne national en 1879.',
+    source: P.marseillaise.source,
+    citation: P.marseillaise.quote,
   },
   frise: FRISE_REPUBLIQUE,
   faits: [
@@ -759,7 +759,7 @@ const republique: NotionFrance = {
       qs: [
         {
           ...P.ecole,
-          q: 'Écris l’adjectif qui qualifie l’école décrite à la ligne 3.',
+          q: 'La ligne 3 correspond à un principe des lois Ferry. Écris l’adjectif.',
           accepted: ['laïque', 'laique'],
           traps: [
             { text: 'gratuite', why: 'La gratuité apparaît à la ligne 2.' },
@@ -1079,7 +1079,7 @@ const femmes: NotionFrance = {
         { label: 'le conseil de prud’hommes', why: 'Ce tribunal juge les conflits du travail.' },
         { label: 'le Sénat', why: 'Le Sénat est une assemblée.' },
       ],
-      gap: ['En 1909 naît l’Union française pour le ', ' des femmes.', ['suffrage']],
+      gap: ['En 1909 naît l’Union française pour le ', ' (le mot savant pour « vote ») des femmes.', ['suffrage']],
       indice: 'Ce mot désigne le fait de voter.',
       etapes: ['Pense au mot employé dans l’expression de 1848.', 'Cherche le terme savant pour le vote.'],
     },

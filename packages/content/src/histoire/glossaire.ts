@@ -2933,7 +2933,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     word: 'isoloir',
     forms: ['isoloir'],
     definition: 'La cabine où l’électeur s’isole pour préparer son bulletin de vote.',
-    example: 'L’isoloir arrive en France en 1903.',
+    example: 'L’électeur entre dans l’isoloir avec son bulletin.',
   },
   {
     id: 'affaire-dreyfus',
