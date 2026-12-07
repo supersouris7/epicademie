@@ -25,9 +25,7 @@ import { MODE_MOODS, setupBubble } from '../../shared/lib/modes.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
-import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
-import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
-import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
+import { SubjectGrid, SubjectTile } from '../../shared/ui/game/SubjectTile.tsx';
 import { DefiLockDialog, lockMessage, useBestScores, useDefiAccess } from '../defis/index.ts';
 import { ModeBanner } from '../../shared/ui/game/ModeBanner.tsx';
 import { DefiSubjects } from './DefiSubjects.tsx';
@@ -123,39 +121,25 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
       {defiId
         ? null
         : (paths[mode.id] ?? (
-            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              {SUBJECTS.map((s, i) => {
-                const label = subjectLabel(s.id, grade);
-                return (
-                  <motion.li
-                    key={s.id}
-                    className="relative"
-                    {...onIntent(() => prepare(s.id))}
-                    initial={enter ? { scale: 0.8, opacity: 0 } : false}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ delay: 0.05 + i * 0.05, type: 'spring', stiffness: 220, damping: 15 }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => pickSubject(s.id, subjectLabel(s.id, grade), s.available)}
-                      aria-label={s.available ? label : `${s.name}, à venir`}
-                      className={`cartoon bevel cartoon-press gloss relative flex min-h-36 w-full flex-col items-center justify-center gap-2 p-4 hover:brightness-110 ${s.available ? '' : 'opacity-60 grayscale'}`}
-                      style={{ backgroundColor: `var(--subject-${s.color})` }}
-                    >
-                      {/* Relique de la matière : grise, se remplit avec les boss vaincus (tous les modes). */}
-                      <SubjectIcon
-                        subject={s.id}
-                        name={label}
-                        {...(s.available ? relicOf(s.id) : { won: 0, max: 0 })}
-                        size={72}
-                      />
-                      <span className="font-display text-toon text-xl tracking-wide sm:text-2xl">{label}</span>
-                    </button>
-                    {!s.available && <SoonBadge />}
-                  </motion.li>
-                );
-              })}
-            </ul>
+            <SubjectGrid label="Matières">
+              {SUBJECTS.map((s, i) => (
+                <motion.li
+                  key={s.id}
+                  {...onIntent(() => prepare(s.id))}
+                  initial={enter ? { scale: 0.8, opacity: 0 } : false}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: 0.05 + i * 0.05, type: 'spring', stiffness: 220, damping: 15 }}
+                >
+                  {/* Relique de la matière : grise, se remplit avec les boss vaincus (tous les modes). */}
+                  <SubjectTile
+                    subject={s}
+                    grade={grade}
+                    relic={s.available ? relicOf(s.id) : undefined}
+                    onClick={() => pickSubject(s.id, subjectLabel(s.id, grade), s.available)}
+                  />
+                </motion.li>
+              ))}
+            </SubjectGrid>
           ))}
       {explain && (
         <DefiLockDialog
@@ -191,80 +175,70 @@ function StoryPath({
   const rebuilt = relics.filter((r) => r.won === r.max).length;
   const emperor = assetSrc('bosses-empereur-empereur');
   return (
-    <PathList label="Chemin des matières">
-      {SUBJECTS.map((s) => {
-        const label = subjectLabel(s.id, grade);
-        const { won, max } = s.available ? relicOf(s.id) : { won: 0, max: 0 };
-        const state = max > 0 && won === max ? 'Relique reconstituée !' : `Éclats rassemblés : ${won}/${max}`;
-        return (
-          <PathStep key={s.id}>
-            <motion.div className="relative">
-              <button
-                type="button"
+    <>
+      <SubjectGrid label="Chemin des matières">
+        {SUBJECTS.map((s) => {
+          const label = subjectLabel(s.id, grade);
+          const { won, max } = s.available ? relicOf(s.id) : { won: 0, max: 0 };
+          const state = max > 0 && won === max ? 'Relique reconstituée !' : `Éclats rassemblés : ${won}/${max}`;
+          return (
+            <li key={s.id}>
+              <SubjectTile
+                subject={s}
+                grade={grade}
+                relic={{ won, max }}
+                // Progression vers la relique : une barre seule, sans texte ni fond (le texte reste lu).
+                {...(s.available
+                  ? {
+                      progress: { value: won, max: Math.max(1, max), color: 'var(--gold)', label: `Relique ${label}` },
+                      describedBy: `eclats-${s.id}`,
+                      extra: (
+                        <span id={`eclats-${s.id}`} className="sr-only">
+                          {state}
+                        </span>
+                      ),
+                    }
+                  : {})}
                 onClick={() => onPick(s.id, label, s.available)}
-                aria-label={s.available ? label : `${s.name}, à venir`}
-                aria-describedby={s.available ? `eclats-${s.id}` : undefined}
-                className={`cartoon bevel cartoon-press gloss relative flex w-full items-center gap-3 p-3 text-left hover:brightness-110 ${s.available ? '' : 'opacity-60 grayscale'}`}
-                style={{ backgroundColor: `var(--subject-${s.color})` }}
-              >
-                <SubjectIcon subject={s.id} name={label} won={won} max={max} size={72} />
-                <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-                  <span className="font-display text-toon text-2xl tracking-wide">{label}</span>
-                  {s.available && (
-                    // Progression vers la relique : une barre seule, sans texte ni fond (le texte reste lu).
-                    <>
-                      <ProgressBar
-                        className="w-full"
-                        value={won}
-                        max={Math.max(1, max)}
-                        color="var(--gold)"
-                        label={`Relique ${label}`}
-                        size="sm"
-                      />
-                      <span id={`eclats-${s.id}`} className="sr-only">
-                        {state}
-                      </span>
-                    </>
+              />
+            </li>
+          );
+        })}
+      </SubjectGrid>
+      <PathList label="Boss final">
+        <RewardsHeading label="Boss final" icon="icons-modes-boss" />
+        <PathStep last>
+          <button
+            type="button"
+            onClick={onEmperor}
+            aria-haspopup="dialog"
+            aria-label={`L’Empereur du Savoir : verrouillé, ${relicCount(rebuilt, relics.length)}. Revoir sa présentation`}
+            className="block w-full text-left hover:brightness-110"
+          >
+            <RewardStep
+              icon={
+                <span className="relative inline-flex shrink-0">
+                  {emperor && (
+                    <img
+                      decoding="async"
+                      src={emperor}
+                      alt=""
+                      aria-hidden
+                      className="h-28 w-28 object-contain"
+                      style={{ filter: LOCKED_IMAGE_FILTER }}
+                    />
                   )}
+                  <LockBadge />
                 </span>
-              </button>
-              {!s.available && <SoonBadge />}
-            </motion.div>
-          </PathStep>
-        );
-      })}
-      <RewardsHeading label="Boss final" icon="icons-modes-boss" />
-      <PathStep last>
-        <button
-          type="button"
-          onClick={onEmperor}
-          aria-haspopup="dialog"
-          aria-label={`L’Empereur du Savoir : verrouillé, ${relicCount(rebuilt, relics.length)}. Revoir sa présentation`}
-          className="block w-full text-left hover:brightness-110"
-        >
-          <RewardStep
-            icon={
-              <span className="relative inline-flex shrink-0">
-                {emperor && (
-                  <img
-                    decoding="async"
-                    src={emperor}
-                    alt=""
-                    aria-hidden
-                    className="h-28 w-28 object-contain"
-                    style={{ filter: LOCKED_IMAGE_FILTER }}
-                  />
-                )}
-                <LockBadge />
-              </span>
-            }
-            title="L’Empereur du Savoir"
-            detail={`Verrouillé · Reliques reconstituées : ${rebuilt}/${relics.length}`}
-            trailing={<NudgeChevron />}
-          />
-        </button>
-      </PathStep>
-    </PathList>
+              }
+              title="L’Empereur du Savoir"
+              detail={`Verrouillé · Reliques reconstituées : ${rebuilt}/${relics.length}`}
+              trailing={<NudgeChevron />}
+            />
+          </button>
+        </PathStep>
+      </PathList>
+    </>
   );
 }
 

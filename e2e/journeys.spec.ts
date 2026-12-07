@@ -240,8 +240,9 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
     return route.fulfill({ json: { rewards: [{ kind: 'classe', target: '5e', tier: 'bronze' }], chests: [] } });
   });
   await page.goto('/jouer/entrainement');
-  const path = page.getByRole('list', { name: 'Chemin des matières' });
-  await expect(path.getByRole('button', { name: 'Maths', exact: true })).toHaveAccessibleDescription(
+  const subjects = page.getByRole('list', { name: 'Chemin des matières' });
+  const path = page.getByRole('list', { name: 'Récompenses' });
+  await expect(subjects.getByRole('button', { name: 'Maths', exact: true })).toHaveAccessibleDescription(
     /Éclats de la relique : 0\//,
   );
   await expect(path).toContainText('3 coffres d’argent');
@@ -260,7 +261,7 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   await path.getByRole('button', { name: /Voir tous les titres/ }).scrollIntoViewIfNeeded();
   await shoot(page, 'classe-prochain-titre', testInfo);
   await expect(
-    path.getByRole('button', { name: 'Maths', exact: true }).getByRole('img', { name: /boss vaincus sur/ }),
+    subjects.getByRole('button', { name: 'Maths', exact: true }).getByRole('img', { name: /boss vaincus sur/ }),
   ).toBeVisible();
   const frame = path.locator('img[data-frame="argent"]');
   await expect(frame).toHaveAttribute('src', /frames\/argent\.webp/);
