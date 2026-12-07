@@ -106,7 +106,7 @@ export const SENS_ACCORDS_3E = {
   adjectif: [
     sens(
       'histoire',
-      'En latin, « la ville de Rome » se disait « urbs Roma » : « Roma » était déjà une apposition.',
+      'En latin, « la ville de Rome » se disait « urbs Roma » : « Roma » était une apposition.',
       'apposition-latin',
     ),
   ],

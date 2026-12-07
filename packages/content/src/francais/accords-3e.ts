@@ -246,6 +246,9 @@ const phraseTrou = (x: Qualite, f: Fonction, n: Nombre) => phraseQualite(x, f, n
 
 const adjAssez = (x: Qualite) => distinctes(x.adj).length >= 3;
 
+/** Le mot donné dans l'énoncé est le masculin singulier : on évite les cas où il est déjà la réponse. */
+const accordVisible = (x: Qualite, n: Nombre) => adjectifAttendu(x, n) !== at(x.adj, 0);
+
 function qualiteDraft(rng: Rng, level: Level): QuestionDraft {
   const n = nombreAuHasard(rng);
   const reguliers = QUALITES.filter((x) => !x.rare);
@@ -266,7 +269,7 @@ function qualiteDraft(rng: Rng, level: Level): QuestionDraft {
       );
     }
     case 2: {
-      const x = rng.pick(reguliers.filter(adjAssez));
+      const x = rng.pick(reguliers.filter((q) => adjAssez(q) && accordVisible(q, n)));
       const f = rng.pick(['épithète', 'attribut'] as const);
       return qcm(rng, adjectifAttendu(x, n), fautesAdjectif(x, n).slice(0, 3), {
         prompt: `Choisis la bonne forme de l’adjectif « ${at(x.adj, 0)} » : « ${phraseTrou(x, f, n)} »`,
@@ -275,7 +278,7 @@ function qualiteDraft(rng: Rng, level: Level): QuestionDraft {
       });
     }
     case 3: {
-      const x = rng.pick(reguliers);
+      const x = rng.pick(reguliers.filter((q) => accordVisible(q, n)));
       const f = rng.pick(['épithète', 'attribut'] as const);
       return saisie(ecritures(adjectifAttendu(x, n)), fautesAdjectif(x, n).slice(0, 3), {
         prompt: `Écris l’adjectif « ${at(x.adj, 0)} » à la bonne forme : « ${phraseTrou(x, f, n)} »`,
@@ -284,7 +287,7 @@ function qualiteDraft(rng: Rng, level: Level): QuestionDraft {
       });
     }
     case 4: {
-      const x = rng.pick(QUALITES);
+      const x = rng.pick(QUALITES.filter((q) => accordVisible(q, n)));
       return saisie(ecritures(adjectifAttendu(x, n)), fautesAdjectif(x, n).slice(0, 3), {
         prompt: `Écris l’adjectif « ${at(x.adj, 0)} » à la bonne forme : « ${phraseTrou(x, 'apposé', n)} »`,
         hint: 'L’adjectif apposé s’accorde avec le nom placé après la virgule.',
