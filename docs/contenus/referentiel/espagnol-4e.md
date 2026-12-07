@@ -17,7 +17,7 @@
 | `es-4e-03` | L'imparfait                       | terminaisons -aba et -ía ; ir, ser, ver ; emploi                                                                                                | couverte, en relecture |
 | `es-4e-04` | Le passé simple                   | réguliers ; irréguliers courants (tener, ir, ser, estar, hacer) ; emploi                                                                        | couverte, en relecture |
 | `es-4e-05` | Comparer et obliger               | comparatifs ; mayor / menor ; hay que ; tener que ; usted / ustedes ; apocope                                                                   | couverte, en relecture |
-| `es-4e-06` | Écouter et comprendre             | message court ; dialogue ; repères culturels de 4e                                                                                              | absente                |
+| `es-4e-06` | Écouter et comprendre             | message court ; dialogue ; repères culturels de 4e                                                                                              | couverte, en relecture |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).

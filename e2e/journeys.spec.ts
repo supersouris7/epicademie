@@ -240,8 +240,9 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
     return route.fulfill({ json: { rewards: [{ kind: 'classe', target: '5e', tier: 'bronze' }], chests: [] } });
   });
   await page.goto('/jouer/entrainement');
-  const path = page.getByRole('list', { name: 'Chemin des matières' });
-  await expect(path.getByRole('button', { name: 'Maths', exact: true })).toHaveAccessibleDescription(
+  const subjects = page.getByRole('list', { name: 'Chemin des matières' });
+  const path = page.getByRole('list', { name: 'Récompenses' });
+  await expect(subjects.getByRole('button', { name: 'Maths', exact: true })).toHaveAccessibleDescription(
     /Éclats de la relique : 0\//,
   );
   await expect(path).toContainText('3 coffres d’argent');
@@ -260,7 +261,7 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   await path.getByRole('button', { name: /Voir tous les titres/ }).scrollIntoViewIfNeeded();
   await shoot(page, 'classe-prochain-titre', testInfo);
   await expect(
-    path.getByRole('button', { name: 'Maths', exact: true }).getByRole('img', { name: /boss vaincus sur/ }),
+    subjects.getByRole('button', { name: 'Maths', exact: true }).getByRole('img', { name: /boss vaincus sur/ }),
   ).toBeVisible();
   const frame = path.locator('img[data-frame="argent"]');
   await expect(frame).toHaveAttribute('src', /frames\/argent\.webp/);
@@ -332,6 +333,7 @@ test('Progrès : son propre chemin (sans « Pourquoi apprendre ça ? »)', async
   await expect(page.getByRole('region', { name: 'Pourquoi apprendre ça ?' })).toHaveCount(0);
   await page.goto('/progres');
   await expect(page.getByRole('region', { name: 'Tes efforts de la semaine' })).toContainText('Une première série');
+  await page.getByRole('button', { name: 'Mon parcours' }).click();
   await expect(page.getByRole('region', { name: 'Ton chemin' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Ce que tu sais maintenant faire' })).toContainText(
     'Ta première notion',

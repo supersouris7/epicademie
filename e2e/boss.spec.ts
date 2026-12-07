@@ -19,7 +19,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   await skipEmperor(page);
   // Les matières en parcours : au bout, l'Empereur du Savoir, verrouillé.
-  const matieres = page.getByRole('list', { name: 'Chemin des matières' });
+  const matieres = page.getByRole('list', { name: 'Boss final' });
   await expect(
     matieres.getByRole('button', {
       name: /^L’Empereur du Savoir : verrouillé, 0 relique sur \d+\. Revoir sa présentation$/,
