@@ -397,10 +397,19 @@ const REPRISES = [
   'a6-message-court',
   'a6-nombres-dates-heures',
   'a6-reperes-culturels',
+  'a6-voc-ecole',
+  'a6-voc-loisirs',
+  'a6-voc-alimentation',
+  'a6-voc-maison',
+  'a6-axes-culturels',
   'f6-chaine-accord-gn',
   'f6-accord-sujet-verbe',
   'f6-participe-etre',
   'f6-participe-avoir-cod',
+  'h5-ordre-seigneurial',
+  'h5-societe-urbaine',
+  'h5-eglise-feodale',
+  'h5-etat-monarchique',
 ];
 
 describe('détecteur : catalogue', () => {
