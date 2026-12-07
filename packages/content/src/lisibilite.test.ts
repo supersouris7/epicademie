@@ -486,6 +486,11 @@ const REPRISES = [
   'v5-circulation',
   'v5-digestion',
   'v5-effort',
+  // lot rp-ge-5e-04
+  'g5-cartes',
+  'g5-foyers-population',
+  'g5-reperes-ressources',
+  'g5-vocabulaire',
 ];
 
 describe('détecteur : catalogue', () => {

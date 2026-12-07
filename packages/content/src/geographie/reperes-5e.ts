@@ -766,7 +766,7 @@ const foyers: Notion = {
       ),
     ),
     fait(
-      'Selon Géoconfluences, environ combien d’habitants le foyer européen compte-t-il ?',
+      'Environ combien d’habitants le foyer européen compte-t-il ?',
       'environ 500 millions',
       [
         ['environ 5 millions', 'C’est cent fois trop peu.'],
@@ -853,12 +853,12 @@ const foyers: Notion = {
       ),
     ),
     fait(
-      'Quel exemple de foyer à densités rurales très élevées Géoconfluences donne-t-il ?',
+      'Dans lequel de ces foyers les campagnes sont-elles très densément peuplées ?',
       'les hauts-plateaux de l’Éthiopie',
       [
-        ['le Mexique central', 'La source le cite pour son semis serré de villes.'],
+        ['le Mexique central', 'Le Mexique central se distingue surtout par ses nombreuses villes.'],
         ['l’Antarctique', 'Il n’est pas habité en permanence.'],
-        ['la façade orientale des États-Unis', 'La source ne la donne pas en exemple de densités rurales.'],
+        ['la façade orientale des États-Unis', 'Cette façade n’est pas un exemple de campagnes très peuplées.'],
       ],
       ['Les hauts-plateaux de l’', ' ont des densités rurales très élevées.', ['Éthiopie', 'Ethiopie']],
       preuve(
@@ -1119,7 +1119,12 @@ const RESSOURCES_RARES: readonly Lieu[] = [
   { nom: 'Altiplano des Andes (lithium)', zone: 'amerique-sud', ou: 'la cordillère des Andes', quote: R_ANDES },
   { nom: 'Shanxi (charbon)', zone: 'asie', ou: 'le Shanxi, en Chine,', quote: R_SHANXI },
   { nom: 'Nouvelle-Calédonie (nickel)', zone: 'oceanie', ou: 'la Nouvelle-Calédonie', quote: R_MALEDICTION },
-  { nom: 'République démocratique du Congo (diamants)', zone: 'afrique', ou: 'le Congo', quote: R_MALEDICTION },
+  {
+    nom: 'République démocratique du Congo (diamants)',
+    zone: 'afrique',
+    ou: 'la République démocratique du Congo',
+    quote: R_MALEDICTION,
+  },
   { nom: 'Wyoming (charbon)', zone: 'amerique-nord', ou: 'le Wyoming, aux États-Unis,', quote: R_SURFACE },
 ];
 
@@ -1140,7 +1145,7 @@ const ressources: Notion = {
   ],
   memo: [
     'Pétrole : cinq États ont 62 % des **réserves** ; l’**OPEP** réunit des exportateurs ; le **charbon** est mieux réparti.',
-    'Repères : **lithium** des Andes ; uranium du Niger ; nickel de Nouvelle-Calédonie ; diamants du Congo ; hydrocarbures de Russie.',
+    'Repères : **lithium** des Andes ; uranium du Niger ; nickel de Nouvelle-Calédonie ; diamants de RD Congo ; hydrocarbures de Russie.',
     'En mer : pétrole **offshore**, **aquaculture** surtout en Asie, **zone économique exclusive** ; la **malédiction des ressources** désigne des effets négatifs.',
   ],
   faits: [
@@ -1458,17 +1463,17 @@ const ressources: Notion = {
           ),
         ),
         question(
-          'Dans quel objet ce métal est-il surtout indispensable ?',
-          'les batteries électriques',
+          'Comment s’appelle la haute région des Andes qui a les principaux gisements de ce métal ?',
+          'l’Altiplano',
           [
-            ['les pneus', 'Le lithium sert surtout aux batteries électriques, pas aux pneus.'],
-            ['le papier', 'Le lithium sert surtout aux batteries électriques, pas au papier.'],
+            ['le Shanxi', 'Le Shanxi est une région de Chine connue pour son charbon.'],
+            ['la Ruhr', 'La Ruhr est une région d’Allemagne connue pour son charbon.'],
           ],
           preuve(
             LITHIUM,
-            R_BATTERIES,
-            'Relis la ligne 1 : l’entreprise fabrique des batteries.',
-            'Retiens que ce métal est surtout indispensable à cet usage.',
+            R_ANDES,
+            'Relis la ligne 2 : la région est en montagne, en Amérique du Sud.',
+            'Cherche le nom du haut plateau de la cordillère des Andes.',
           ),
         ),
       ],
@@ -1728,7 +1733,7 @@ const vocabulaire: Notion = {
         ['une énergie que l’on achète deux fois', 'Le mot renvoie au renouvellement naturel.'],
         ['une énergie réservée à l’industrie', 'La définition ne dépend pas de l’utilisateur.'],
       ],
-      ['Une énergie issue de processus naturels qui se renouvellent est ', '.', ['renouvelable']],
+      ['Le vent et le soleil reviennent sans cesse : ils donnent une énergie ', '.', ['renouvelable']],
       preuve(
         RENOUVELABLE,
         V_RENOUVELABLE,
@@ -1901,7 +1906,7 @@ const vocabulaire: Notion = {
       title: 'Après l’inondation',
       lines: [
         'Une ville a été inondée.',
-        'Elle avait prévu des plans, déplacé ses réserves et averti les habitants.',
+        'Elle avait préparé des plans, mis à l’abri son matériel et averti les habitants.',
         'Quelques mois plus tard, les écoles et les commerces fonctionnent de nouveau.',
       ],
       qs: [
