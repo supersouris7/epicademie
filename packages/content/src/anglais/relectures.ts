@@ -272,4 +272,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'a6-pluriels-irreguliers', version: 1, lot: 'rp-an-6e-05', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'a6-adjectif-place', version: 1, lot: 'rp-an-6e-05', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'a6-genitif', version: 1, lot: 'rp-an-6e-05', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'a6-marqueurs-temps', version: 1, lot: 'rp-an-6e-07', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'a6-dates-ordinaux', version: 1, lot: 'rp-an-6e-07', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'a6-prepositions-lieu', version: 1, lot: 'rp-an-6e-07', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'a6-suffixes', version: 1, lot: 'rp-an-6e-07', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'a6-noms-composes', version: 1, lot: 'rp-an-6e-07', date: '2026-12-07', verdict: 'ok' },
 ];
