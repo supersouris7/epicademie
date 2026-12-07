@@ -3,7 +3,7 @@ import { r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import { saisie } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { references } from './donnees-matiere.ts';
+import { PROGRAMME, references } from './donnees-matiere.ts';
 
 // ——— Conservation de la masse : changements d'état et mélanges (5e) ———
 
@@ -25,7 +25,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'La matière change d’état : y en a-t-il plus ou moins ?',
-    steps: ['Au cours d’un changement d’état, la masse se conserve.', `La masse reste **${m} g**.`],
+    steps: [
+      `Lis la masse de départ : ${m} g.`,
+      'Retiens : au cours d’un changement d’état, aucune matière n’est ajoutée ni perdue.',
+      `Conclus : la masse se conserve, elle reste **${m} g**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -62,8 +66,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Distingue ce qui compte la matière et ce qui mesure la place occupée.',
     steps: [
-      'Un changement d’état conserve la masse, mais pas forcément le volume.',
-      `Réponse : **${bon.toLowerCase()}**.`,
+      'Repère ce que l’on te demande : la masse ou le volume ?',
+      'Rappelle-toi : un changement d’état conserve la masse, mais pas forcément le volume.',
+      `Conclus : **${bon.toLowerCase()}**.`,
     ],
     targetSeconds: 35,
   };
@@ -87,7 +92,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [m * 2, 'La fusion n’ajoute aucune matière.'],
       ]),
       hint: 'La matière change d’état, sa quantité ne change pas.',
-      steps: ['La masse se conserve lors d’un changement d’état.', `Masse d’eau : **${m} g**.`],
+      steps: [
+        'Repère le changement : la glace fond, c’est un changement d’état.',
+        'Rappelle-toi : la masse se conserve lors d’un changement d’état.',
+        `Conclus : la masse d’eau est de **${m} g**.`,
+      ],
       targetSeconds: 30,
     };
   }
@@ -99,7 +108,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       [eau - s, 'La dissolution ne fait pas perdre de masse : on additionne.'],
     ]),
     hint: 'La matière dissoute n’a pas disparu.',
-    steps: ['La masse totale se conserve lors d’un mélange.', `${eau} + ${s} = **${eau + s} g**.`],
+    steps: [
+      `Repère les deux masses : ${eau} g d’eau et ${s} g de ${solide}.`,
+      'Rappelle-toi : la masse totale se conserve lors d’un mélange.',
+      `Additionne : ${eau} + ${s} = **${eau + s} g**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -119,8 +132,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'La masse de l’eau ne change pas ; trouve-la avant la congélation.',
       steps: [
-        `Masse d’eau : ${total} − ${flacon} = ${eau} g.`,
-        `La masse se conserve : la masse de la glace est de **${eau} g**.`,
+        `Calcule la masse de l’eau : ${total} − ${flacon} = ${eau} g.`,
+        'Rappelle-toi : le changement d’état conserve la masse.',
+        `Conclus : la glace a une masse de **${eau} g**.`,
       ],
       targetSeconds: 60,
     };
@@ -137,7 +151,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         [kg * 1000, 'Il faut aussi compter la masse du sel dissous.'],
       ]),
       hint: 'Mets les deux masses dans la même unité.',
-      steps: [`${kg} kg = ${kg * 1000} g.`, `La masse se conserve : ${kg * 1000} + ${s} = **${total} g**.`],
+      steps: [
+        `Convertis les kilogrammes : ${kg} kg = ${kg * 1000} g.`,
+        'Rappelle-toi : la masse totale se conserve lors d’un mélange.',
+        `Additionne : ${kg * 1000} + ${s} = **${total} g**.`,
+      ],
       targetSeconds: 70,
     };
   }
@@ -164,7 +182,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Sépare la question de la masse de celle du volume ou de l’aspect.',
-    steps: ['La masse se conserve ; le volume, lui, peut changer.', `La réponse est **${phrase.rep}**.`],
+    steps: [
+      'Lis l’affirmation : parle-t-elle de la masse, du volume ou de l’aspect ?',
+      'Rappelle-toi : la masse se conserve ; le volume, lui, peut changer.',
+      `Réponds : **${phrase.rep}**.`,
+    ],
     targetSeconds: 50,
   };
 };
@@ -202,9 +224,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Trouve la masse du contenu avant le changement d’état.',
       steps: [
-        `Masse avant : ${boite + m} − ${boite} = ${m} g.`,
-        'Le changement d’état conserve la masse, même si le volume change.',
-        `Masse obtenue : **${m} g**.`,
+        `Soustrais la masse du récipient : ${boite + m} − ${boite} = ${m} g.`,
+        'Rappelle-toi : le changement d’état conserve la masse, même si le volume change.',
+        `Conclus : la masse obtenue est de **${m} g**.`,
       ],
       targetSeconds: 100,
     };
@@ -228,9 +250,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'La masse totale reste la même : dans combien de cm³ est-elle répartie, avant puis après ?',
     steps: [
-      'La masse totale se conserve lors du changement d’état.',
-      `Elle occupe ${avant} cm³ avant et ${ensuite} cm³ après : un volume plus ${plus ? 'petit' : 'grand'}.`,
-      `**${bon}**.`,
+      'Rappelle-toi : la masse totale se conserve lors du changement d’état.',
+      `Compare les volumes : ${avant} cm³ avant, ${ensuite} cm³ après.`,
+      `Retiens : la même masse occupe un volume plus ${plus ? 'petit' : 'grand'}, donc chaque cm³ en reçoit une part plus ${plus ? 'grande' : 'petite'}.`,
+      `Conclus : **${bon}**.`,
     ],
     targetSeconds: 110,
   };
@@ -242,6 +265,15 @@ export const conservationMasse: Skill = {
   levels: 5,
   version: 1,
   advice: 'brouillon',
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Quand une substance change d’état, sa masse se conserve, mais pas son volume.',
+      source: PROGRAMME,
+      citation:
+        'la conservation de la masse (mais non conservation du volume) d’une substance lors d’un changement d’état.',
+    },
+  ],
   lesson: {
     memo: [
       'Lors d’un changement d’état, la **masse** se conserve, mais pas forcément le **volume** : 20 g de glace donnent 20 g d’eau liquide.',

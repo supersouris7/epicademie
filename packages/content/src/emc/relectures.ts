@@ -64,4 +64,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'em6-droit-intimite', version: 2, lot: 'rp-em-6e-02', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'em6-donnees-personnelles', version: 2, lot: 'rp-em-6e-02', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'em6-harcelement', version: 2, lot: 'rp-em-6e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'em6-citoyennete', version: 2, lot: 'rp-em-6e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'em6-laicite', version: 2, lot: 'rp-em-6e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'em6-institutions-proximite', version: 2, lot: 'rp-em-6e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'em6-droits-enfant', version: 2, lot: 'rp-em-6e-01', date: '2026-12-07', verdict: 'ok' },
 ];

@@ -40,7 +40,7 @@ export const NOMBRES = {
     'des éléments non manipulables (distance entre deux villes, durée d’un film, volume d’eau d’une piscine, etc.)',
   ),
   jalousies: histoire(
-    'Dans plusieurs pays, on a inventé ses façons de calculer, comme la multiplication « par jalousies ».',
+    'Dans plusieurs pays, on a inventé des façons de calculer, comme la multiplication « par jalousies ».',
     'algorithmes opératoires, développés dans plusieurs traditions mathématiques, comme la multiplication par jalousies',
   ),
   multiples: usage(

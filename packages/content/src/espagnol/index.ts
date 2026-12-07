@@ -4,6 +4,7 @@ import { CONJUGAISONS, RAE_FETCHED_ON } from './conjugaisons.generated.ts';
 import { ECOUTER_COMPRENDRE_CHAPTER } from './ecouter-comprendre.ts';
 import { GROUPE_NOMINAL_CHAPTER } from './groupe-nominal.ts';
 import { GOUTS_QUANTITES_CHAPTER } from './gouts-quantites.ts';
+import { IMPARFAIT_CHAPTER } from './imparfait.ts';
 import { PRESENT_IRREGULIERS_CHAPTER } from './present-irreguliers.ts';
 import { PRESENT_CHAPTER } from './present-reguliers.ts';
 import { SER_ESTAR_HAY_CHAPTER } from './ser-estar-hay.ts';
@@ -153,6 +154,7 @@ export const ESPAGNOL_CHAPTERS: readonly Chapter[] = [
   GOUTS_QUANTITES_CHAPTER,
   ECOUTER_COMPRENDRE_CHAPTER,
   PRESENT_IRREGULIERS_CHAPTER,
+  IMPARFAIT_CHAPTER,
   chapter('e4-passe', '4e', 'Raconter au passé', [pastSimple]),
   chapter('e3-futur', '3e', 'Le futur', [future]),
   chapter('e3-passe-compose', '3e', 'Le passé composé', [pastCompound]),

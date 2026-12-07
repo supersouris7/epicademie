@@ -204,6 +204,10 @@ const REPRISES = [
   'm5-boss-fractions-reste',
   'm6-arrondir',
   'p5-etats',
+  'p5-corps-purs-melanges',
+  'p5-masse-volumique',
+  'p5-solubilite',
+  'p5-conservation-masse',
   'pcm2-materiaux',
   'pcm2-separer',
   'pcm2-dissolution',
@@ -386,10 +390,17 @@ const REPRISES = [
   'a6-prepositions-lieu',
   'a6-suffixes',
   'a6-noms-composes',
+  'a6-message-court',
+  'a6-nombres-dates-heures',
+  'a6-reperes-culturels',
   'f6-chaine-accord-gn',
   'f6-accord-sujet-verbe',
   'f6-participe-etre',
   'f6-participe-avoir-cod',
+  'h5-ordre-seigneurial',
+  'h5-societe-urbaine',
+  'h5-eglise-feodale',
+  'h5-etat-monarchique',
 ];
 
 describe('détecteur : catalogue', () => {
