@@ -72,7 +72,7 @@ function accordsDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: `Lis la phrase. Choisis la forme bien accordée du verbe « ${p.inf} » au présent.`,
           figure: texte([ligneAccord(p)], 'La phrase'),
           hint: HINT_ACCORD,
-          etapes: [...ETAPES_ACCORD],
+          etapes: [...ETAPES_ACCORD, `Regarde ici. ${p.pourquoi}`],
         },
       );
     }
@@ -91,9 +91,10 @@ function accordsDraft(rng: Rng, level: Level): QuestionDraft {
               : 'Cherche le mot que « qui » reprend, ou compte les personnes du sujet : elles décident de la forme.',
           etapes:
             level === 3
-              ? [...ETAPES_ACCORD]
+              ? [...ETAPES_ACCORD, `Regarde ici. ${p.pourquoi}`]
               : [
                   'Cherche le sujet : le mot que « qui » reprend, ou les personnes réunies.',
+                  `Regarde ici. ${p.pourquoi}`,
                   'Trouve la personne (je, tu, il, nous, vous, ils), puis écris la terminaison.',
                 ],
         },
@@ -246,7 +247,11 @@ function participeDraft(rng: Rng, level: Level): QuestionDraft {
           prompt: `Lis la phrase. Choisis le participe passé du verbe « ${p.inf} » bien accordé.`,
           figure: texte([ligneP(p)], 'La phrase'),
           hint: 'Cherche le sujet : avec « être », le participe s’accorde avec lui.',
-          etapes: ['Repère l’auxiliaire : c’est « être ».', 'Cherche le sujet, puis accorde le participe avec lui.'],
+          etapes: [
+            'Repère l’auxiliaire : c’est « être ».',
+            'Cherche le sujet, puis accorde le participe avec lui.',
+            `Regarde ici. ${p.pourquoi}`,
+          ],
         },
       );
     }
@@ -263,6 +268,7 @@ function participeDraft(rng: Rng, level: Level): QuestionDraft {
           etapes: [
             'Repère l’auxiliaire : c’est « avoir ». Cherche le COD.',
             'Regarde où se trouve le COD : s’il est avant, accorde ; s’il est après, ne change rien.',
+            `Observe la phrase. ${p.pourquoi}`,
           ],
         },
       );
@@ -282,10 +288,15 @@ function participeDraft(rng: Rng, level: Level): QuestionDraft {
               : 'Cherche si « se » est un COD ou un COI, puis regarde où est placé le COD.',
           etapes:
             level === 3
-              ? ['Repère l’auxiliaire : « être » ou « avoir ».', 'Cherche le sujet ou le COD qui commande l’accord.']
+              ? [
+                  'Repère l’auxiliaire : « être » ou « avoir ».',
+                  'Cherche le sujet ou le COD qui commande l’accord.',
+                  `Regarde ici. ${p.pourquoi}`,
+                ]
               : [
                   'Cherche si « se » est un COD ou un COI.',
                   'Regarde où est placé le COD : avant, il commande l’accord.',
+                  `Regarde ici. ${p.pourquoi}`,
                 ],
         },
       );
@@ -494,7 +505,7 @@ export const F3_ORTHOGRAPHE: readonly Skill[] = [
     memo: [
       'Avec « être », le **participe passé** s’accorde avec le sujet : « Elles sont parties ».',
       'Avec « avoir », il s’accorde avec le **COD** seulement si ce COD est placé avant : « Les clés que j’ai perdues ».',
-      'Pour un verbe pronominal, regarde la place du COD : « Elles se sont coiffées », « Elles se sont brossé les dents ».',
+      'Quand « se » est un complément, cherche le COD : « Elles se sont coiffées », « Elles se sont brossé les dents ».',
     ],
     faits: faitsOrthographe3e(
       'pp-relatif-programme',

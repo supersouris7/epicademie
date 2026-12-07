@@ -338,8 +338,8 @@ export const PAIRES_HOMOPHONES: readonly PaireHomophone[] = [
     {
       mot: 'censé',
       definition: 'supposé faire quelque chose',
-      avant: 'Tu es ',
-      apres: ' arriver avant huit heures.',
+      avant: 'Le facteur est ',
+      apres: ' arriver avant midi.',
       faitId: fait(
         'o3-cense',
         'academie-cense',
@@ -402,8 +402,8 @@ export const PAIRES_HOMOPHONES: readonly PaireHomophone[] = [
     {
       mot: 'amande',
       definition: 'fruit de l’amandier',
-      avant: 'Elle a acheté un gâteau à l’',
-      apres: '.',
+      avant: 'Il croque une ',
+      apres: ' grillée.',
       faitId: fait('o3-amande', 'academie-amande', 'Fruit de l’amandier, de forme oblongue'),
     },
     {
@@ -461,11 +461,7 @@ export const PAIRES_HOMOPHONES: readonly PaireHomophone[] = [
 ];
 
 export const SENS_HOMOPHONES_3E: readonly Sens[] = [
-  sens(
-    'savais-tu',
-    'Être « censé » faire quelque chose, c’est être supposé le faire ; « sensé » veut dire raisonnable.',
-    'o3-cense',
-  ),
+  sens('savais-tu', 'Quand on est « censé » faire quelque chose, on est supposé le faire.', 'o3-cense'),
 ];
 
 // ───────────────────────── 3. Participe passé ─────────────────────────
@@ -553,6 +549,16 @@ export const PHRASES_PARTICIPE: readonly PhraseParticipe[] = [
     ['tombé', 'tombée', 'tombés', 'tombées'],
     2,
     ETRE('cousins', 'masculin pluriel'),
+    'k5-pp-etre',
+  ),
+  f(
+    'être',
+    'Les voisines sont ',
+    'partir',
+    ' en vacances.',
+    ['parti', 'partie', 'partis', 'parties'],
+    3,
+    ETRE('voisines', 'féminin pluriel'),
     'k5-pp-etre',
   ),
   f(
@@ -647,20 +653,20 @@ export const PHRASES_PARTICIPE: readonly PhraseParticipe[] = [
   ),
   f(
     'pronominal',
-    'Les enfants se sont ',
-    'amuser',
-    ' dans la cour.',
-    ['amusé', 'amusée', 'amusés', 'amusées'],
+    'Les chats se sont ',
+    'laver',
+    ' près du feu.',
+    ['lavé', 'lavée', 'lavés', 'lavées'],
     2,
-    'Le COD « se » reprend le sujet « enfants » (masculin pluriel) et se place avant : le participe s’accorde.',
+    'Le COD « se » reprend le sujet « chats » (masculin pluriel) et se place avant : le participe s’accorde.',
     'pp-sujet',
   ),
   f(
     'pronominal',
     'Ma sœur s’est ',
-    'perdre',
-    ' dans le noir.',
-    ['perdu', 'perdue', 'perdus', 'perdues'],
+    'coiffer',
+    ' devant le miroir.',
+    ['coiffé', 'coiffée', 'coiffés', 'coiffées'],
     1,
     'Le COD « se » reprend le sujet « sœur » (féminin singulier) et se place avant : le participe s’accorde.',
     'pp-sujet',
@@ -710,7 +716,7 @@ export const PHRASES_PARTICIPE: readonly PhraseParticipe[] = [
 export const SENS_PARTICIPE_3E: readonly Sens[] = [
   sens(
     'savais-tu',
-    'Un participe pronominal ne s’accorde que si son COD le précède : « Elles se sont lavées ».',
+    'Si « se » est un complément, le participe ne s’accorde qu’avec un COD placé avant : « Elles se sont lavées ».',
     'pp-cod',
   ),
 ];

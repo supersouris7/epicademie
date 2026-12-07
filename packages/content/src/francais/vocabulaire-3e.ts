@@ -363,7 +363,7 @@ function connotationDraft(rng: Rng, level: Level): QuestionDraft {
       const contraire = v === 'péjoratif' ? 'mélioratif' : 'péjoratif';
       const equivalent = autreMot(m);
       return saisie(
-        [...ECRITURES_VALEUR[v]],
+        ECRITURES_VALEUR[v].flatMap((e) => avecOuSansAccents(e)),
         [
           [
             at(ECRITURES_VALEUR[contraire], 0),
