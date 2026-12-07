@@ -149,7 +149,7 @@ test('Mode Histoire : la vie du boss se charge d’énergie au 3e coup d’affil
   test.setTimeout(120_000);
   await newPlayer(page, 'Eclair');
   await createFirstProfile(page);
-  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   const started = page.waitForResponse((r) => r.url().endsWith('/api/v1/battles'));

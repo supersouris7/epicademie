@@ -142,7 +142,7 @@ describe('accueil : carte du jour', () => {
   it('une mission mène au jeu qui la remplit', async () => {
     const { user } = renderApp('/jour');
     await user.click(within(await quests()).getByRole('button', { name: /Affronte un boss/ }));
-    expect(await screen.findByRole('heading', { name: /Mode Histoire/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /^Histoire$/ })).toBeInTheDocument();
   });
 
   it('deux missions sur trois : deux cases cochées, avancement, pas encore de bouton', async () => {

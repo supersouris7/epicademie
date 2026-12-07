@@ -49,7 +49,7 @@ test('captures : cadenas et creux des médailles', async ({ page }, info) => {
 
   // Mode Histoire : Empereur et reliques sans cadenas.
   await page.goto('/hub');
-  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   await skipEmperor(page);
   await page.getByRole('list', { name: 'Chemin des matières' }).waitFor();
   await shot(page, info, '4-histoire-empereur', true);
