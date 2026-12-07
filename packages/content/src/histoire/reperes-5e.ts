@@ -73,9 +73,9 @@ const reperes: NotionReperes = {
       ],
       gap: ['L’Hégire, début de l’ère musulmane, date de l’année ', '.', ['622']],
       ...T1.hegire,
-      indice: 'Pense au monde musulman : ce fait marque le début de son calendrier.',
+      indice: 'Pense aux débuts d’une grande religion, au VIIe siècle.',
       etapes: [
-        'Repère la date : elle appartient au thème des empires, au VIIe siècle.',
+        'Repère la date : elle est au début du thème « Chrétientés et islam ».',
         'Cherche dans ce thème le fait lié aux débuts de l’islam.',
       ],
     },
@@ -89,9 +89,9 @@ const reperes: NotionReperes = {
       ],
       gap: ['Charlemagne se fait couronner empereur en ', '.', ['800']],
       ...T1.couronnement,
-      indice: 'Pense au thème des empires, bien avant les croisades.',
+      indice: 'Pense au thème « Chrétientés et islam », avant les croisades.',
       etapes: [
-        'Cherche le thème : un empereur d’Occident appartient au monde des empires.',
+        'Repère le thème : « Chrétientés et islam » parle aussi des empereurs.',
         'Souviens-toi : ce fait se place à la fin du VIIIe siècle.',
       ],
     },
@@ -132,7 +132,7 @@ const reperes: NotionReperes = {
           why: 'Cette prise date de 1453 : en 1204, ce sont les croisés qui pillent la ville.',
         },
       ],
-      gap: ['En 1204, les croisés mettent à sac la ville de ', '.', ['Constantinople']],
+      gap: ['En 1204, les croisés mettent à sac la ville de ', '.', ['Constantinople', 'Byzance']],
       ...T1.sac,
       indice: 'Pense aux croisés et à une grande ville d’Orient.',
       etapes: [
@@ -169,7 +169,7 @@ const reperes: NotionReperes = {
       indice: 'Pense à un combat gagné par un roi capétien.',
       etapes: [
         'Place la date au début du XIIIe siècle, dans l’Occident féodal.',
-        'Écarte les combats des XVIe siècle et ceux d’avant l’an mille.',
+        'Écarte les combats du XVIe siècle et ceux d’avant l’an mille.',
       ],
     },
     {
@@ -266,7 +266,7 @@ const reperes: NotionReperes = {
         { label: 'l’Hégire', why: 'L’Hégire (622) marque le début de l’ère musulmane, pas la fin d’un califat.' },
         { label: 'la bataille de Lépante', why: 'Lépante (1571) concerne les Ottomans, bien plus tard.' },
       ],
-      gap: ['En 1258, les Mongols prennent la ville de ', '.', ['Bagdad']],
+      gap: ['En 1258, les Mongols prennent la ville de ', '.', ['Bagdad', 'Baghdad']],
       ...T1.bagdad,
       indice: 'Pense à un peuple conquérant et à la capitale d’un califat.',
       etapes: [
@@ -502,7 +502,7 @@ const frise: NotionReperes = {
   ],
   sens: {
     type: 'usage',
-    text: 'Une chronologie présente les faits dans l’ordre où ils se sont succédé.',
+    text: 'Sur ta frise, la chronologie présente les faits dans l’ordre où ils se sont succédé.',
     source: CALCUL.chronologie.source,
     citation: CALCUL.chronologie.quote,
   },
@@ -766,15 +766,15 @@ const frise: NotionReperes = {
           ],
         },
         {
-          ...PREUVES.debutTheme3,
-          q: 'Combien de siècles la bande C couvre-t-elle ?',
+          ...PREUVES.cinqSiecles,
+          q: 'Combien de siècles de la bande B ne sont pas sur la bande A ?',
           accepted: ['2', 'deux', '2 siècles', 'deux siècles'],
           traps: [
-            { text: '1', why: 'Compte le XVIe et aussi le XVIIe siècle.' },
-            { text: '17', why: 'XVIIe est le dernier siècle, pas la durée.' },
+            { text: '3', why: 'Trois siècles sont sur les deux bandes : cherche les autres.' },
+            { text: '5', why: 'Cinq siècles est la longueur de toute la bande B.' },
           ],
-          indice: 'Compte le premier et le dernier siècle de la bande.',
-          etapes: ['Lis la ligne de la bande C.', 'Compte chaque siècle cité, bornes comprises.'],
+          indice: 'Regarde où s’arrête la bande A.',
+          etapes: ['Repère le dernier siècle de la bande A.', 'Compte les siècles de la bande B qui viennent après.'],
         },
       ],
     },
@@ -788,13 +788,13 @@ const frise: NotionReperes = {
       qs: [
         {
           ...PREUVES.ruptureCrises,
-          q: 'Comment appelle-t-on le grand changement entre la première et la deuxième phrase ?',
+          q: 'Quel mot en « -ure » désigne la cassure entre la première et la deuxième phrase ?',
           accepted: ['rupture', 'une rupture', 'la rupture', 'rupture chronologique', 'une rupture chronologique'],
           traps: [
             { text: 'continuité', why: 'Une continuité est ce qui dure, pas ce qui change.' },
             { text: 'frise', why: 'La frise est le dessin qui range les faits.' },
           ],
-          indice: 'Pense au mot qui veut dire « cassure ».',
+          indice: 'Pense au verbe « rompre ».',
           etapes: [
             'Compare les deux phrases : la situation change fortement.',
             'Cherche le mot de l’historien pour ce grand changement.',
@@ -1209,7 +1209,7 @@ const acteurs: NotionReperes = {
       title: 'Des messagers à travers la Méditerranée',
       lines: [
         'Vers l’an 800, un empereur d’Occident échange avec le calife Haroun al-Rachid.',
-        'Il veut prendre à revers les Omeyyades d’Al-Andalus.',
+        'Il veut prendre à revers (attaquer par l’arrière) les Omeyyades d’Al-Andalus.',
         'Le calife appartient à la dynastie des Abbassides.',
       ],
       qs: [
