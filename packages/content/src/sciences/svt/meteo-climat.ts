@@ -3,7 +3,8 @@ import { r } from '../../rational.ts';
 import type { Skill } from '../../types.ts';
 import { association, ordre, saisie } from '../st/outils.ts';
 import { ECO_CLIMAT, MF_HEXAGONE, MF_METEO, MF_OUTREMER, MF_SYSTEME, MF_VENT, PROGRAMME } from './donnees.ts';
-import { qcm, type Qcm } from './kit.ts';
+import type { Qcm } from './kit.ts';
+import { qcmGuide } from './terre5-kit.ts';
 
 // ——— Météo et climat : le temps d'un jour, la moyenne sur des décennies, le vent, l'effet de serre ———
 
@@ -24,7 +25,7 @@ const PHRASES: readonly (readonly [string, Genre])[] = [
 const phrase = ([texte, genre]: readonly [string, Genre]): Qcm => {
   const meteo = genre === 'meteo';
   return {
-    prompt: `« ${texte} » Cette phrase parle de…`,
+    prompt: `« ${texte} » De quoi parle cette phrase ?`,
     bonne: meteo ? 'la météo' : 'le climat',
     fausses: [
       [
@@ -37,8 +38,10 @@ const phrase = ([texte, genre]: readonly [string, Genre]): Qcm => {
     ],
     indice: 'Un moment précis, ou une moyenne sur des dizaines d’années ?',
     explication: [
-      'La météo décrit le temps à un instant et à un endroit ; le climat est une moyenne sur plusieurs décennies.',
-      meteo ? 'La phrase parle d’un moment précis.' : 'La phrase parle d’une moyenne sur une longue période.',
+      'Cherche dans la phrase quand cela se passe.',
+      meteo
+        ? 'Repère le moment précis : un seul moment, c’est le temps qu’il fait.'
+        : 'Repère la longue durée : une moyenne sur des années résume le temps habituel.',
     ],
   };
 };
@@ -67,7 +70,7 @@ const definition = (nom: string): Qcm => ({
     `Cette définition est celle de « ${n} », pas celle de « ${nom} ».`,
   ]),
   indice: 'Demande-toi si on parle d’un instant, d’une longue moyenne, de l’air en mouvement ou de chaleur retenue.',
-  explication: [`On cherche le sens précis du mot « ${nom} ». ${REPERES[nom] ?? ''}`],
+  explication: [`Lis le mot demandé : « ${nom} ».`, `Retiens ce repère. ${REPERES[nom] ?? ''}`],
 });
 
 const CHAINE = [
@@ -81,7 +84,8 @@ const MOTS = [
   {
     mot: 'anticyclone',
     accepted: ['anticyclone', 'un anticyclone', 'l’anticyclone'],
-    indice: 'C’est une zone de hautes pressions.',
+    indice: 'Deux mots s’opposent en météo : cherche celui des hautes pressions.',
+    repere: 'Son contraire est la dépression.',
     question: 'Comment appelle-t-on une zone de hautes pressions atmosphériques ?',
     autre: 'dépression',
     pourquoi: 'La dépression est au contraire une zone de basses pressions.',
@@ -89,7 +93,8 @@ const MOTS = [
   {
     mot: 'dépression',
     accepted: ['dépression', 'depression', 'une dépression', 'la dépression'],
-    indice: 'C’est une zone de basses pressions.',
+    indice: 'Deux mots s’opposent en météo : cherche celui des basses pressions.',
+    repere: 'Son contraire est l’anticyclone.',
     question: 'Comment appelle-t-on une zone de basses pressions atmosphériques ?',
     autre: 'anticyclone',
     pourquoi: 'L’anticyclone est au contraire une zone de hautes pressions.',
@@ -98,14 +103,16 @@ const MOTS = [
     mot: 'vent',
     accepted: ['vent', 'le vent'],
     indice: 'On le sent sur son visage quand l’air se déplace.',
+    repere: 'Il s’agit d’air qui bouge, pas d’eau.',
     question: 'Comment nomme-t-on, en météorologie, le mouvement horizontal de l’air ?',
     autre: 'courant marin',
     pourquoi: 'Un courant marin est un déplacement d’eau dans l’océan, pas d’air.',
   },
   {
     mot: 'effet de serre',
-    accepted: ['effet de serre', 'l’effet de serre'],
+    accepted: ['effet de serre', 'l’effet de serre', 'un effet de serre'],
     indice: 'Pense à l’abri vitré où un jardinier garde ses plantes au chaud : l’expression compte trois mots.',
+    repere: 'Pense à une couverture : elle retient la chaleur.',
     question: 'Quel phénomène permet à certains gaz de retenir une partie du rayonnement émis par la Terre ?',
     autre: 'météo',
     pourquoi: 'La météo est le temps qu’il fait : ce n’est pas le phénomène qui retient la chaleur.',
@@ -114,6 +121,7 @@ const MOTS = [
     mot: 'climat',
     accepted: ['climat', 'le climat'],
     indice: 'Il se calcule avec des moyennes sur des dizaines d’années.',
+    repere: 'Ne le confonds pas avec le temps d’un seul jour.',
     question: 'Quel mot désigne la moyenne des conditions météorologiques sur plusieurs décennies ?',
     autre: 'météo',
     pourquoi: 'La météo est le temps à un instant donné, pas une moyenne sur des décennies.',
@@ -133,19 +141,28 @@ export const meteoClimat: Skill = {
   id: 'v5-meteo-climat',
   title: 'Météo et climat',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'La **météo**, c’est le temps à un instant et un endroit donnés ; le **climat**, c’est la moyenne sur plusieurs décennies (souvent 30 ans). Une semaine froide ne change pas le climat.',
-      'L’air va des zones de hautes **pressions** (**anticyclones**) vers les zones de basses pressions (**dépressions**) : c’est le **vent**. Les gaz à **effet de serre** ajoutés par les activités humaines réchauffent la planète.',
+      'La **météo** est le temps à un moment précis ; le **climat**, une moyenne sur plusieurs décennies, souvent 30 ans.',
+      'L’air va des hautes **pressions** (**anticyclones**) vers les basses pressions (**dépressions**) : c’est le **vent**.',
+      'Les gaz à **effet de serre** ajoutés par les activités humaines réchauffent la planète.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Différence entre météo et climat ; Les grandes zones climatiques de la Terre » ; « Les changements climatiques passés (temps géologiques) et actuels ».`,
     sources: [PROGRAMME, MF_METEO, MF_VENT, MF_SYSTEME, MF_HEXAGONE, MF_OUTREMER, ECO_CLIMAT],
   },
+  sens: [
+    {
+      type: 'metier',
+      text: 'Les climatologues utilisent des périodes de référence de 30 ans.',
+      source: MF_METEO,
+      citation: 'Par convention, les climatologues utilisent des périodes dites de référence de 30 ans.',
+    },
+  ],
   generate: (rng, level) => {
-    if (level === 1) return qcm(rng, phrase(rng.pick(PHRASES)), 20);
+    if (level === 1) return qcmGuide(rng, phrase(rng.pick(PHRASES)), 20);
     if (level === 2) {
-      if (rng.int(0, 1) === 0) return qcm(rng, definition(rng.pick(NOMS)), 30);
+      if (rng.int(0, 1) === 0) return qcmGuide(rng, definition(rng.pick(NOMS)), 30);
       const zones = rng.shuffle([
         ['la France métropolitaine (l’Hexagone)', 'climat tempéré'],
         ['la Martinique', 'climat tropical'],
@@ -154,10 +171,11 @@ export const meteoClimat: Skill = {
       return {
         prompt: `Associe chaque territoire à son climat : ${zones.map((z) => z[0]).join(', ')}.`,
         answer: association(rng, zones),
-        hint: 'La Guyane est la plus proche de l’équateur, et l’Hexagone est à une latitude moyenne.',
+        hint: 'Commence par le territoire que tu connais le mieux. Puis élimine les climats déjà placés.',
         steps: [
-          'Chaque climat dépend notamment de la distance à l’équateur.',
-          'Guyane : équatorial ; Martinique : tropical ; Hexagone : **tempéré**.',
+          'Commence par l’Hexagone : associe-le au climat **tempéré**.',
+          'Compare ensuite les deux territoires d’outre-mer : la Martinique a un climat **tropical**.',
+          'Termine avec la Guyane : son climat est **équatorial et humide**.',
         ],
         targetSeconds: 35,
       };
@@ -170,8 +188,9 @@ export const meteoClimat: Skill = {
           answer: ordre(rng, CHAINE),
           hint: 'Commence par la cause (les activités humaines) et finis par la conséquence sur la température.',
           steps: [
-            'Les activités humaines émettent des gaz, qui s’accumulent, retiennent plus de rayonnement, puis réchauffent.',
-            `Fin de la chaîne : **${CHAINE[CHAINE.length - 1]}**.`,
+            `Commence par la cause : **${CHAINE[0]}**.`,
+            'Suis les gaz : ils s’accumulent, puis retiennent plus de rayonnement.',
+            `Termine par l’effet : **${CHAINE[CHAINE.length - 1]}**.`,
           ],
           targetSeconds: 45,
         };
@@ -190,8 +209,9 @@ export const meteoClimat: Skill = {
           },
           hint: 'Pense à l’air qui s’échappe d’un ballon gonflé : où la pression est-elle la plus forte ?',
           steps: [
-            'L’air se déplace parce que la pression change d’un endroit à l’autre.',
-            'Il va des **hautes** vers les **basses** pressions.',
+            'Compare la pression de l’air à deux endroits : elle n’est pas la même.',
+            'Pense à un ballon qu’on ouvre : l’air quitte l’endroit où il pousse le plus.',
+            'Complète : l’air va des **hautes** vers les **basses** pressions.',
           ],
           targetSeconds: 30,
         };
@@ -208,8 +228,9 @@ export const meteoClimat: Skill = {
         },
         hint: 'Le climat résume une très longue période.',
         steps: [
-          'Le climat ne décrit pas un jour : il résume beaucoup d’observations.',
-          'C’est une **moyenne** sur plusieurs **décennies**.',
+          'Distingue le climat du temps d’un seul jour.',
+          'Pense aux climatologues : ils résument des années d’observations.',
+          'Complète : une **moyenne** sur plusieurs **décennies**.',
         ],
         targetSeconds: 30,
       };
@@ -223,8 +244,9 @@ export const meteoClimat: Skill = {
           answer: association(rng, paires),
           hint: 'Sépare ce qui décrit le temps, la pression de l’air et l’océan.',
           steps: [
-            'On traite d’abord le temps et le climat, puis l’air et la pression.',
-            `Par exemple, ${paires[0]?.[0]} : **${paires[0]?.[1]}**.`,
+            'Place d’abord les mots que tu connais déjà.',
+            'Sépare les mots du temps, de l’air et de l’eau.',
+            `Vérifie une paire : ${paires[0]?.[0]}, c’est **${paires[0]?.[1]}**.`,
           ],
           targetSeconds: 60,
         };
@@ -236,7 +258,11 @@ export const meteoClimat: Skill = {
         answer,
         traps: pieges,
         hint: m.indice,
-        steps: ['On cherche le mot précis du vocabulaire de la météo et du climat.', `C’est : **${m.mot}**.`],
+        steps: [
+          'Lis la définition et repère les mots importants.',
+          `Pense à ce repère. ${m.repere}`,
+          `Écris : **${m.mot}**.`,
+        ],
         targetSeconds: 30,
       };
     }
@@ -272,13 +298,14 @@ export const meteoClimat: Skill = {
         ]),
         hint: 'Compare le relevé à la moyenne sur 30 ans en faisant une différence.',
         steps: [
-          `Écart = ${Math.max(releve, normale)} − ${Math.min(releve, normale)}.`,
-          `L’écart avec la normale est de **${ecart} °C**.`,
+          'Repère les deux températures : le relevé et la normale.',
+          `Enlève la plus petite de la plus grande : ${Math.max(releve, normale)} − ${Math.min(releve, normale)}.`,
+          `Écris l’écart avec la normale : **${ecart} °C**.`,
         ],
         targetSeconds: 40,
       };
     }
-    return qcm(
+    return qcmGuide(
       rng,
       {
         prompt: `Une semaine à ${releve} °C pour une normale de ${normale} °C : que peut-on conclure ?`,
@@ -299,8 +326,8 @@ export const meteoClimat: Skill = {
         ],
         indice: 'Distingue ce qui dure une semaine de ce qui se mesure sur des décennies.',
         explication: [
-          'Le relevé ne couvre qu’une semaine : c’est de la météo.',
-          'Pour parler de climat, il faut des moyennes sur des dizaines d’années.',
+          'Regarde la durée du relevé : une seule semaine, c’est de la météo.',
+          'Compare avec le climat : il faut des moyennes sur des dizaines d’années.',
         ],
       },
       45,

@@ -1,7 +1,8 @@
 import type { Skill } from '../../types.ts';
 import { association, ordre, saisie } from '../st/outils.ts';
 import { BRGM_SEISME, ECO_SEISMES, PROGRAMME, TLF_SISMOGRAPHE } from './donnees.ts';
-import { qcm, type Qcm } from './kit.ts';
+import type { Qcm } from './kit.ts';
+import { qcmGuide } from './terre5-kit.ts';
 
 // ——— Séismes : rupture le long d'une faille, foyer, épicentre, magnitude, intensité, ondes ———
 
@@ -31,7 +32,7 @@ const mot = (t: Terme, autres: readonly Terme[]): Qcm => ({
   bonne: t,
   fausses: autres.map((a) => [a, `« ${a} » désigne ${DEFS[a]}.`]),
   indice: 'Demande-toi si on parle d’une cassure, d’un lieu, d’une mesure ou d’un appareil.',
-  explication: [`La définition décrit précisément : ${DEFS[t]}.`],
+  explication: ['Repère les mots importants de la définition.', `Cherche le terme qui veut dire : ${DEFS[t]}.`],
 });
 
 const SITUATIONS: readonly Qcm[] = [
@@ -44,7 +45,10 @@ const SITUATIONS: readonly Qcm[] = [
       ['Seulement dans les régions froides', 'La température de l’air n’explique pas les ruptures en profondeur.'],
     ],
     indice: 'Pense aux grandes plaques qui bougent les unes par rapport aux autres.',
-    explication: ['Les mouvements des plaques accumulent des contraintes, surtout à leurs frontières.'],
+    explication: [
+      'Pense aux grandes plaques tectoniques : elles bougent lentement.',
+      'Regarde leurs bords : c’est là que les contraintes s’accumulent le plus.',
+    ],
   },
   {
     prompt: 'Pourquoi des roches finissent-elles par rompre lors d’un séisme ?',
@@ -64,7 +68,10 @@ const SITUATIONS: readonly Qcm[] = [
       ],
     ],
     indice: 'Les plaques bougent et les roches sont mises sous tension.',
-    explication: ['Les mouvements des plaques chargent peu à peu des contraintes le long des failles.'],
+    explication: [
+      'Pars du mouvement des plaques : il met les roches sous tension.',
+      'Imagine une règle qu’on plie trop : elle finit par casser d’un coup.',
+    ],
   },
   {
     prompt: 'Peut-on dire à l’avance le jour et le lieu exacts du prochain séisme ?',
@@ -78,18 +85,24 @@ const SITUATIONS: readonly Qcm[] = [
       ],
     ],
     indice: 'Distingue « prévoir la date » et « connaître les zones exposées ».',
-    explication: ['On ne sait pas dire où et quand, mais des cartes d’aléa indiquent les zones exposées.'],
+    explication: [
+      'Sépare deux questions : « quand ? » et « quelles zones sont exposées ? ».',
+      'Retiens qu’on ne sait pas donner la date, mais qu’on cartographie les zones exposées.',
+    ],
   },
   {
     prompt: 'En France, dans quel territoire le risque sismique est-il le plus fort ?',
     bonne: 'Les Antilles',
     fausses: [
-      ['Le Bassin parisien', 'Ce n’est pas une zone de forte sismicité comparable aux Antilles.'],
-      ['La côte de la Manche', 'La côte de la Manche n’est pas la zone la plus exposée.'],
+      ['Le Bassin parisien', 'Peu de zones de l’Hexagone sont exposées à des secousses importantes.'],
+      ['La côte de la Manche', 'Peu de zones de l’Hexagone sont exposées à des secousses importantes.'],
       ['L’ensemble du territoire est exposé à égalité', 'Le zonage distingue des niveaux de sismicité différents.'],
     ],
     indice: 'Cherche un territoire français situé là où deux plaques tectoniques se rencontrent.',
-    explication: ['Les Antilles sont au contact de deux plaques : c’est là que le risque est le plus fort.'],
+    explication: [
+      'Cherche un territoire situé au contact de deux plaques tectoniques.',
+      'Pense à la Guadeloupe et à la Martinique : les contraintes s’y accumulent.',
+    ],
   },
 ];
 
@@ -106,11 +119,19 @@ const SAISIES: readonly { readonly t: Terme; readonly accepted: readonly string[
   { t: 'faille', accepted: ['faille', 'une faille', 'la faille'], autre: 'foyer' },
   { t: 'foyer', accepted: ['foyer', 'le foyer', 'hypocentre', 'l’hypocentre'], autre: 'épicentre' },
   { t: 'épicentre', accepted: ['épicentre', 'epicentre', 'l’épicentre'], autre: 'foyer' },
-  { t: 'magnitude', accepted: ['magnitude', 'la magnitude'], autre: 'intensité' },
-  { t: 'intensité', accepted: ['intensité', 'intensite', 'l’intensité'], autre: 'magnitude' },
+  { t: 'magnitude', accepted: ['magnitude', 'la magnitude', 'une magnitude'], autre: 'intensité' },
+  { t: 'intensité', accepted: ['intensité', 'intensite', 'l’intensité', 'une intensité'], autre: 'magnitude' },
   {
     t: 'sismomètre',
-    accepted: ['sismomètre', 'sismometre', 'un sismomètre', 'sismographe', 'un sismographe'],
+    accepted: [
+      'sismomètre',
+      'sismometre',
+      'un sismomètre',
+      'le sismomètre',
+      'sismographe',
+      'un sismographe',
+      'le sismographe',
+    ],
     autre: 'magnitude',
   },
 ];
@@ -119,25 +140,35 @@ export const seismes: Skill = {
   id: 'v5-seismes',
   title: 'Les séismes',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Un **séisme** est une rupture le long d’une **faille** : elle part du **foyer** et envoie des ondes. L’**épicentre** est le point de la surface juste au-dessus.',
-      'Les ondes P arrivent les premières, puis les ondes S, puis les ondes de surface. La **magnitude** mesure la puissance libérée ; l’**intensité** décrit la secousse en un lieu et s’atténue avec la distance. On ne sait pas prévoir la date : on construit **parasismique**.',
+      'Un **séisme** est une rupture le long d’une **faille** : partie du **foyer**, sous l’**épicentre**, elle envoie des ondes.',
+      'La **magnitude** mesure la puissance libérée ; l’**intensité** décrit la secousse en un lieu et diminue avec la distance.',
+      'Les **ondes P** arrivent avant les **ondes S** ; on ne sait pas dire quand viendra un séisme, alors on construit **parasismique**.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « le globe terrestre (forme, rotation, dynamique interne et tectonique des plaques lithosphériques ; séismes, éruptions volcaniques ».`,
     sources: [PROGRAMME, BRGM_SEISME, ECO_SEISMES, TLF_SISMOGRAPHE],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'À se protéger : contre le risque sismique, le plus efficace est de construire parasismique.',
+      source: ECO_SEISMES,
+      citation:
+        'Le moyen de prévention le plus efficace contre le risque sismique est donc la construction parasismique.',
+    },
+  ],
   generate: (rng, level) => {
     if (level === 1) {
       const t = rng.pick<Terme>(['séisme', 'foyer', 'épicentre', 'magnitude', 'sismomètre']);
-      return qcm(rng, mot(t, CONFUSIONS[t]), 25);
+      return qcmGuide(rng, mot(t, CONFUSIONS[t]), 25);
     }
     if (level === 2) {
-      if (rng.int(0, 1) === 0) return qcm(rng, rng.pick(SITUATIONS), 35);
+      if (rng.int(0, 1) === 0) return qcmGuide(rng, rng.pick(SITUATIONS), 35);
       const t = rng.pick(Object.keys(DEFS) as Terme[]);
       const autres = rng.shuffle((Object.keys(DEFS) as Terme[]).filter((x) => x !== t)).slice(0, 3);
-      return qcm(rng, mot(t, autres), 35);
+      return qcmGuide(rng, mot(t, autres), 35);
     }
     if (level === 3) {
       const forme = rng.int(0, 2);
@@ -147,8 +178,9 @@ export const seismes: Skill = {
           answer: ordre(rng, MECANISME),
           hint: 'Commence par le mouvement des plaques et termine par ce que ressentent les habitants.',
           steps: [
-            'Les contraintes viennent des plaques, puis les roches rompent et les ondes partent.',
-            `Dernière étape : **${MECANISME[MECANISME.length - 1]}**.`,
+            `Commence par la cause : **${MECANISME[0]}**.`,
+            'Suis la suite : les contraintes s’accumulent, les roches rompent, les ondes partent.',
+            `Termine par : **${MECANISME[MECANISME.length - 1]}**.`,
           ],
           targetSeconds: 50,
         };
@@ -159,8 +191,9 @@ export const seismes: Skill = {
           answer: ordre(rng, ONDES),
           hint: 'Pense au sens des lettres P et S, puis à l’endroit où voyagent les dernières ondes.',
           steps: [
-            'Les ondes P vont le plus vite, les ondes S sont plus lentes, puis viennent les ondes de surface.',
-            `Les premières arrivées sont **${ONDES[0]}**.`,
+            `Place en premier les plus rapides : **${ONDES[0]}**, les « premières ».`,
+            `Mets ensuite **${ONDES[1]}**, les « secondes », plus lentes.`,
+            `Termine par **${ONDES[2]}**, qui arrivent plus tard.`,
           ],
           targetSeconds: 35,
         };
@@ -188,8 +221,9 @@ export const seismes: Skill = {
         },
         hint: 'Le début de mot « épi » veut dire « au-dessus ».',
         steps: [
-          'La rupture commence en profondeur, au foyer.',
-          'La projection du **foyer** à la surface est l’**épicentre**.',
+          'Repère les deux lieux : un en profondeur, un à la surface.',
+          'Place le début de la rupture, sous nos pieds : c’est le **foyer**.',
+          'Monte tout droit jusqu’à la surface : tu trouves l’**épicentre**.',
         ],
         targetSeconds: 30,
       };
@@ -209,8 +243,9 @@ export const seismes: Skill = {
           ),
           hint: 'Distingue les lieux, les mesures et les objets.',
           steps: [
-            'On trie : les lieux, puis les mesures, puis le reste.',
-            `Attention à la paire magnitude / intensité : la magnitude, c’est **${DEFS.magnitude}**.`,
+            'Trie d’abord les mots : les lieux, les mesures, puis le reste.',
+            `Associe la magnitude à **${DEFS.magnitude}**.`,
+            `Distingue-la bien de l’intensité : **${DEFS.intensité}**.`,
           ],
           targetSeconds: 60,
         };
@@ -222,7 +257,11 @@ export const seismes: Skill = {
         answer,
         traps,
         hint: `Il commence par la lettre « ${s.t.charAt(0)} ».`,
-        steps: [`La définition décrit : ${DEFS[s.t]}.`, `C’est le mot **${s.t}**.`],
+        steps: [
+          'Repère les mots importants de la définition.',
+          'Demande-toi : est-ce un lieu, une cassure, une mesure ou un appareil ?',
+          `Écris le mot : **${s.t}**.`,
+        ],
         targetSeconds: 30,
       };
     }
@@ -252,7 +291,7 @@ export const seismes: Skill = {
     };
     const recit = releves.map(([v, i]) => `${v} : ${i}`).join(' ; ');
     if (rng.int(0, 1) === 0) {
-      const q = qcm(
+      const q = qcmGuide(
         rng,
         {
           prompt: `Intensités relevées (${recit}). Quelle ville est probablement la plus proche de l’épicentre ?`,
@@ -267,14 +306,15 @@ export const seismes: Skill = {
           ],
           indice: 'L’intensité s’atténue avec la distance.',
           explication: [
-            'Le sol est identique partout : la secousse la plus forte indique le lieu le plus proche de l’épicentre.',
+            'Compare les intensités : le sol est le même partout.',
+            'Cherche la secousse la plus forte : elle s’atténue quand on s’éloigne.',
           ],
         },
         50,
       );
       return { ...q, figure };
     }
-    const q = qcm(
+    const q = qcmGuide(
       rng,
       {
         prompt: `Intensités relevées (${recit}), magnitude ${magnitude}. Quelle phrase est exacte ?`,
@@ -295,7 +335,8 @@ export const seismes: Skill = {
         ],
         indice: 'Une mesure décrit le séisme, l’autre ce qu’on ressent à un endroit.',
         explication: [
-          'Un séisme libère une puissance (magnitude) ; la secousse varie d’un lieu à l’autre (intensité).',
+          'Compte les magnitudes du document : une seule, pour tout le séisme.',
+          'Compare les intensités : elles changent d’une ville à l’autre.',
         ],
       },
       50,

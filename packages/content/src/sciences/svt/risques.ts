@@ -9,14 +9,15 @@ import {
   GEO_VULNERABILITE,
   PROGRAMME,
 } from './donnees.ts';
-import { qcm, type Qcm } from './kit.ts';
+import type { Qcm } from './kit.ts';
+import { qcmGuide } from './terre5-kit.ts';
 
 // ——— Risques et prévention : aléa, enjeux, vulnérabilité, mesures ———
 
 const DEFS = {
   aléa: 'la possibilité qu’un événement perturbateur se produise (séisme, inondation, éruption…)',
   enjeux: 'les personnes, les biens et l’environnement exposés',
-  vulnérabilité: 'le niveau d’effet prévisible d’un aléa sur les enjeux, c’est-à-dire leur fragilité',
+  vulnérabilité: 'le niveau d’effet prévisible d’un aléa sur les enjeux',
   risque: 'la rencontre d’un aléa avec des enjeux vulnérables',
   prévention: 'les actions qui anticipent un risque pour limiter ses effets',
 } as const;
@@ -28,7 +29,7 @@ const mot = (t: Terme, autres: readonly Terme[]): Qcm => ({
   bonne: t,
   fausses: autres.map((a) => [a, `« ${a} » désigne ${DEFS[a]}.`]),
   indice: 'Demande-toi : l’événement, ce qui est exposé, la fragilité, la rencontre, ou l’action ?',
-  explication: ['On distingue l’événement, ce qui est exposé, sa fragilité et les actions menées.'],
+  explication: ['Repère les mots importants de la définition.', `Cherche le mot qui veut dire : ${DEFS[t]}.`],
 });
 
 /** Scènes inventées : un phénomène et des éléments exposés. */
@@ -61,7 +62,10 @@ const scene = (s: (typeof SCENES)[number], demande: 'alea' | 'enjeu'): Qcm => {
     ],
     indice: alea ? 'L’aléa est l’événement qui peut se produire.' : 'Un enjeu est ce qui peut être touché.',
     explication: [
-      alea ? 'L’aléa est le phénomène qui peut se produire.' : 'Les enjeux sont les personnes et les biens exposés.',
+      'Sépare dans la phrase ce qui arrive et ce qui peut être touché.',
+      alea
+        ? 'Cherche le phénomène qui peut se produire : c’est lui, l’aléa.'
+        : 'Cherche les personnes ou les biens exposés : ce sont les enjeux.',
     ],
   };
 };
@@ -85,11 +89,11 @@ const NOMS_FAMILLES = Object.keys(FAMILLES) as Famille[];
 const de = (f: Famille) => (f.startsWith('a') ? `d’${f}` : `de ${f}`);
 
 const famille = ([texte, f]: (typeof MESURES)[number]): Qcm => ({
-  prompt: `« ${texte}. » C’est surtout une mesure…`,
-  bonne: de(f),
-  fausses: NOMS_FAMILLES.filter((n) => n !== f).map((n) => [de(n), `Une mesure ${de(n)} consiste à ${FAMILLES[n]}.`]),
+  prompt: `« ${texte}. » Choisis la famille principale de cette mesure.`,
+  bonne: f,
+  fausses: NOMS_FAMILLES.filter((n) => n !== f).map((n) => [n, `Une mesure ${de(n)} consiste à ${FAMILLES[n]}.`]),
   indice: 'Cause du climat, ajustement, barrière ou action en amont ?',
-  explication: [`Une mesure ${de(f)} consiste à ${FAMILLES[f]}.`],
+  explication: ['Demande-toi sur quoi agit la mesure.', `Compare avec ce repère : ici, il s’agit de ${FAMILLES[f]}.`],
 });
 
 const CHAINE = [
@@ -111,22 +115,31 @@ export const risques: Skill = {
   id: 'v5-risques',
   title: 'Risques naturels et prévention',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Un **aléa** est un événement possible ; il devient un **risque** quand des **enjeux** (personnes, biens, environnement) **vulnérables** sont exposés.',
-      'On réduit un risque par la **prévision**, la **prévention** et la **protection** : surveiller, construire solide, informer, s’entraîner. Pour le climat : **atténuation** et **adaptation**.',
+      'Un **aléa** est un événement possible, comme une crue.',
+      'Il devient un **risque** quand des **enjeux** (personnes, biens, environnement) **vulnérables** sont exposés.',
+      'On réduit un risque par la **prévision**, la **prévention** et la **protection** ; face au climat, par l’**atténuation** et l’**adaptation**.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Les phénomènes naturels : risques et enjeux pour l’être humain » ; « Notions d’aléas, de vulnérabilité et de risque en lien avec les phénomènes naturels ; prévisions ».`,
     sources: [PROGRAMME, GEO_ALEA, GEO_VULNERABILITE, GEO_PREVENTION, ECO_MAJEURS, ECO_SEISMES, ECO_CLIMAT],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'La surveillance d’un danger sert à alerter la population.',
+      source: ECO_MAJEURS,
+      citation: 'La surveillance permet d’alerter les populations d’un danger',
+    },
+  ],
   generate: (rng, level) => {
-    if (level === 1) return qcm(rng, scene(rng.pick(SCENES), rng.int(0, 1) === 0 ? 'alea' : 'enjeu'), 30);
+    if (level === 1) return qcmGuide(rng, scene(rng.pick(SCENES), rng.int(0, 1) === 0 ? 'alea' : 'enjeu'), 30);
     if (level === 2) {
-      if (rng.int(0, 1) === 0) return qcm(rng, famille(rng.pick(MESURES)), 35);
+      if (rng.int(0, 1) === 0) return qcmGuide(rng, famille(rng.pick(MESURES)), 35);
       const t = rng.pick(TERMES);
       const autres = rng.shuffle(TERMES.filter((x) => x !== t)).slice(0, 3);
-      return qcm(rng, mot(t, autres), 35);
+      return qcmGuide(rng, mot(t, autres), 35);
     }
     if (level === 3) {
       const forme = rng.int(0, 2);
@@ -136,8 +149,9 @@ export const risques: Skill = {
           answer: ordre(rng, CHAINE),
           hint: 'On connaît avant de préparer, on alerte avant de se mettre à l’abri.',
           steps: [
-            'La connaissance vient en premier, puis la préparation, la surveillance et enfin l’action.',
-            `Pour finir : **${CHAINE[CHAINE.length - 1]}**.`,
+            `Commence par : **${CHAINE[0]}**.`,
+            'Place ensuite la préparation, puis l’alerte quand le danger approche.',
+            `Termine par : **${CHAINE[CHAINE.length - 1]}**.`,
           ],
           targetSeconds: 45,
         };
@@ -157,8 +171,9 @@ export const risques: Skill = {
           },
           hint: 'L’un est le phénomène, l’autre ce qui peut être touché.',
           steps: [
-            'On sépare ce qui peut se produire de ce qui peut être touché.',
-            'Le phénomène est l’**aléa**, ce qui est exposé est un **enjeu**.',
+            'Sépare ce qui peut se produire de ce qui peut être touché.',
+            'Nomme le phénomène : c’est l’**aléa**.',
+            'Nomme ce qui est exposé : c’est un **enjeu**.',
           ],
           targetSeconds: 30,
         };
@@ -169,14 +184,15 @@ export const risques: Skill = {
           kind: 'cloze',
           parts: ['Un aléa devient un ', ' quand des ', ' vulnérables sont présents.'],
           blanks: [
-            { mode: 'list', options: ['risque', 'climat', 'magma'], correct: 0 },
+            { mode: 'list', options: ['risque', 'enjeu', 'abri'], correct: 0 },
             { mode: 'list', options: ['aléas', 'enjeux', 'prévisions'], correct: 1 },
           ],
         },
         hint: 'Sans personne ni bien exposé, l’événement ne pose pas le même problème.',
         steps: [
-          'Il faut un événement possible et des enjeux exposés.',
-          'On parle alors de **risque** quand des **enjeux** vulnérables sont là.',
+          'Pense à une crue dans une vallée sans personne ni maison.',
+          'Ajoute un village fragile au bord de l’eau : le danger compte alors.',
+          'Complète : l’aléa devient un **risque** quand des **enjeux** vulnérables sont là.',
         ],
         targetSeconds: 30,
       };
@@ -202,13 +218,15 @@ export const risques: Skill = {
           ],
         ] as const;
         const paires = exemples[serie] ?? exemples[0];
+        const theme = serie === 0 ? 'Cyclone et climat' : 'Volcan et climat';
         return {
-          prompt: `Associe chaque exemple à la bonne notion (série ${serie + 1}).`,
+          prompt: `${theme} : associe chaque exemple à la bonne notion.`,
           answer: association(rng, paires),
           hint: 'Repère d’abord ce qui est un phénomène, ce qui est exposé et ce qui est fragile.',
           steps: [
-            'Les trois premières notions décrivent le risque, les autres sont des actions.',
-            `Par exemple, « ${paires[0][0]} » : **${paires[0][1]}**.`,
+            'Place d’abord le phénomène, ce qui est exposé et ce qui est fragile.',
+            'Associe ensuite les trois exemples restants aux actions.',
+            `Vérifie une paire : « ${paires[0][0]} » va avec **${paires[0][1]}**.`,
           ],
           targetSeconds: 60,
         };
@@ -227,7 +245,11 @@ export const risques: Skill = {
         answer,
         traps,
         hint: `Il commence par la lettre « ${s.t.charAt(0)} ».`,
-        steps: [`La définition décrit : ${DEFS[s.t]}.`, `C’est le mot **${s.t}**.`],
+        steps: [
+          'Repère les mots importants de la définition.',
+          'Demande-toi : événement, éléments exposés, fragilité, rencontre ou action ?',
+          `Écris le mot : **${s.t}**.`,
+        ],
         targetSeconds: 30,
       };
     }
@@ -246,7 +268,7 @@ export const risques: Skill = {
       credit: 'Document écrit pour l’exercice',
     };
     if (rng.int(0, 1) === 0) {
-      const q = qcm(
+      const q = qcmGuide(
         rng,
         {
           prompt: `À ${commune} (collège de ${classes} classes sur la rive basse), quelle décision évite d’augmenter les enjeux exposés ?`,
@@ -266,13 +288,16 @@ export const risques: Skill = {
             ],
           ],
           indice: 'Moins de personnes et de biens dans la zone exposée, moins de risque.',
-          explication: ['L’aléa ne peut pas être supprimé ici : on évite d’ajouter des enjeux dans la zone à risque.'],
+          explication: [
+            'Note que la mairie ne peut pas empêcher la rivière de monter.',
+            'Cherche la décision qui n’ajoute personne ni aucun bien au bord de l’eau.',
+          ],
         },
         50,
       );
       return { ...q, figure };
     }
-    const q = qcm(
+    const q = qcmGuide(
       rng,
       {
         prompt: `À ${commune}, la mairie organise des exercices d’évacuation du collège de ${classes} classes. Que cherche-t-elle à faire ?`,
@@ -292,7 +317,10 @@ export const risques: Skill = {
           ],
         ],
         indice: 'L’exercice agit sur la préparation des personnes, pas sur la rivière.',
-        explication: ['Savoir quoi faire diminue les effets prévisibles sur les personnes : la vulnérabilité baisse.'],
+        explication: [
+          'Demande-toi ce que change un exercice : pas la rivière.',
+          'Pense aux élèves : ils savent quoi faire, donc ils sont moins fragiles.',
+        ],
       },
       50,
     );
