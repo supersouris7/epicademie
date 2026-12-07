@@ -2,7 +2,7 @@ import { choice, num, traps } from '../build.ts';
 import { dec, fmt, mul, r, type Rational } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { references } from './donnees-matiere.ts';
+import { PROGRAMME, references } from './donnees-matiere.ts';
 
 // ——— Masse volumique : masse de 1 cm³, proportionnalité entre masse et volume (5e) ———
 
@@ -31,7 +31,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       answer,
       traps: t,
       hint: '« Volumique » parle de volume : à quel volume correspond la masse indiquée ?',
-      steps: ['La masse volumique est la masse de 1 cm³.', `Donc **${bon}**.`],
+      steps: [
+        'Lis la phrase : repère la masse et le volume cités.',
+        'Rappelle-toi : la masse volumique est la masse de 1 cm³ de la substance.',
+        `Conclus : **${bon}**.`,
+      ],
       targetSeconds: 30,
     };
   }
@@ -45,7 +49,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Deux fois plus de volume, c’est deux fois plus de masse.',
-    steps: ['Pour une substance donnée, la masse est proportionnelle au volume.', `${v} × ${k} = **${k * v} g**.`],
+    steps: [
+      `Repère la masse de 1 cm³ : ${k} g.`,
+      'Rappelle-toi : pour une substance donnée, la masse est proportionnelle au volume.',
+      `Multiplie : ${v} × ${k} = **${k * v} g**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -68,9 +76,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Combien de fois le nouveau volume contient-il l’ancien ?',
     steps: [
-      `${v2} = ${facteur} × ${v1} : le volume est multiplié par ${facteur}.`,
-      'La masse est proportionnelle au volume : on multiplie la masse par le même nombre.',
-      `${facteur} × ${m1} = **${bon} g**.`,
+      `Compare les volumes : ${v2} = ${facteur} × ${v1}, le volume est multiplié par ${facteur}.`,
+      'Rappelle-toi : la masse est proportionnelle au volume, donc multiplie la masse par le même nombre.',
+      `Calcule : ${facteur} × ${m1} = **${bon} g**.`,
     ],
     targetSeconds: 40,
   };
@@ -90,7 +98,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [m - v, 'On partage la masse entre les cm³ : on divise, on ne soustrait pas.'],
       ]),
       hint: 'Partage la masse entre tous les cm³.',
-      steps: [`${v} cm³ → ${m} g.`, `Pour 1 cm³, on divise par ${v} : ${m} ÷ ${v} = **${k} g**.`],
+      steps: [
+        `Lis les données : ${v} cm³ ont une masse de ${m} g.`,
+        'Rappelle-toi : la masse volumique est la masse de 1 cm³, donc partage la masse entre les cm³.',
+        `Divise : ${m} ÷ ${v} = **${k} g**.`,
+      ],
       targetSeconds: 45,
     };
   }
@@ -108,7 +120,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       ],
     ]),
     hint: 'La masse d’un cm³ est donnée : combien de cm³ y a-t-il ?',
-    steps: [`1 cm³ → ${show(un)} g.`, `${v} cm³ → ${v} × ${show(un)} = **${show(m)} g**.`],
+    steps: [
+      `Repère la masse de 1 cm³ : ${show(un)} g.`,
+      `Compte les cm³ de l’objet : ${v} cm³.`,
+      `Multiplie : ${v} × ${show(un)} = **${show(m)} g**.`,
+    ],
     targetSeconds: 45,
   };
 };
@@ -130,9 +146,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Le volume de l’objet est la différence entre les deux lectures.',
       steps: [
-        `Volume de l’objet (déplacement d’eau) : ${v0 + v} − ${v0} = ${v} mL, soit ${v} cm³.`,
-        `${v} cm³ → ${m} g.`,
-        `1 cm³ → ${m} ÷ ${v} = **${k} g**.`,
+        `Soustrais les deux lectures : ${v0 + v} − ${v0} = ${v} mL, soit ${v} cm³ pour l’objet.`,
+        `Note : ${v} cm³ ont une masse de ${m} g.`,
+        `Divise : ${m} ÷ ${v} = **${k} g** pour 1 cm³.`,
       ],
       targetSeconds: 75,
     };
@@ -150,8 +166,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Combien de fois la masse de 1 cm³ « rentre »-t-elle dans la masse voulue ?',
       steps: [
-        `Chaque cm³ apporte ${show(un)} g.`,
-        `Nombre de cm³ : ${show(m)} ÷ ${show(un)} = ${v}, soit **${v} cm³**.`,
+        `Repère la masse de chaque cm³ : ${show(un)} g.`,
+        `Cherche combien de fois ${show(un)} g entre dans ${show(m)} g : il faut diviser.`,
+        `Divise : ${show(m)} ÷ ${show(un)} = ${v}, soit **${v} cm³**.`,
       ],
       targetSeconds: 75,
     };
@@ -170,9 +187,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     },
     hint: 'La même masse occupe un volume différent.',
     steps: [
-      `La même masse occupe un volume plus ${sens.up ? 'petit' : 'grand'}.`,
-      `Chaque cm³ en reçoit donc une part plus ${sens.up ? 'grande' : 'petite'}.`,
-      `La masse de 1 cm³ **${bon}** : la masse volumique dépend de la température.`,
+      `Observe : la masse reste la même, mais le volume est plus ${sens.up ? 'petit' : 'grand'}.`,
+      `Imagine la masse partagée entre les cm³ : chacun en reçoit une part plus ${sens.up ? 'grande' : 'petite'}.`,
+      `Conclus : la masse de 1 cm³ **${bon}**, car la masse volumique dépend de la température.`,
     ],
     targetSeconds: 50,
   };
@@ -215,9 +232,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Trouve d’abord le volume de l’objet, puis la masse de 1 cm³ de sa substance.',
     steps: [
-      `Volume : ${v0 + v} − ${v0} = ${v} cm³.`,
-      `${v} cm³ → ${show(m)} g, donc 1 cm³ → ${show(m)} ÷ ${v} = ${show(dec(cible.d, 1))} g.`,
-      `La mesure correspond à la **substance ${cible.nom}**.`,
+      `Soustrais les lectures de l’éprouvette : ${v0 + v} − ${v0} = ${v} cm³.`,
+      `Partage la masse entre les cm³ : ${show(m)} ÷ ${v} = ${show(dec(cible.d, 1))} g pour 1 cm³.`,
+      `Compare avec la liste : cette valeur correspond à la **substance ${cible.nom}**.`,
     ],
     targetSeconds: 110,
   };
@@ -229,10 +246,19 @@ export const masseVolumique: Skill = {
   levels: 5,
   version: 2,
   advice: 'brouillon',
+  sens: [
+    {
+      type: 'usage',
+      text: 'La masse volumique sert à trouver une masse quand on connaît le volume, ou l’inverse.',
+      source: PROGRAMME,
+      citation:
+        'L’intérêt de la masse volumique est présenté pour mesurer un volume ou une masse quand on connaît l’autre grandeur mais aussi pour distinguer différents matériaux.',
+    },
+  ],
   lesson: {
     memo: [
       'La **masse volumique** d’une substance est la masse de 1 cm³ de cette substance : par exemple, 1 cm³ a une masse de 2 g.',
-      'Pour une même substance, la masse est proportionnelle au volume : 2 fois plus de volume, 2 fois plus de masse. Pour reconnaître une substance, cherche la masse de 1 cm³.',
+      'Pour une même substance, la masse est proportionnelle au volume : 2 fois plus de volume, 2 fois plus de masse.',
       'La masse volumique dépend de la température.',
     ],
     ...references(

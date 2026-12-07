@@ -1059,4 +1059,11 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'Propagation d’un signal, comme le son ou la lumière.',
     'Le son et la lumière sont des ondes.',
   ),
+  terme(
+    'eprouvette',
+    'éprouvette',
+    ['éprouvette', 'éprouvettes'],
+    'Tube de verre gradué qui sert à mesurer le volume d’un liquide.',
+    'On lit 40 mL sur l’éprouvette, puis 80 mL quand on y plonge un objet : l’objet occupe 40 cm³.',
+  ),
 ];
