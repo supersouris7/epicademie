@@ -3945,4 +3945,32 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Que deux personnes se font l’une à l’autre.',
     example: 'Une aide mutuelle : je t’aide et tu m’aides.',
   },
+  {
+    id: 'autochtones',
+    word: 'autochtones',
+    forms: ['autochtones', 'autochtone'],
+    definition: 'Les habitants originaires du pays où ils vivent.',
+    example: 'Les populations autochtones vivaient là avant la conquête.',
+  },
+  {
+    id: 'colons',
+    word: 'colons',
+    forms: ['colons', 'colon'],
+    definition: 'Les personnes venues d’un autre pays s’installer dans une colonie.',
+    example: 'Des colons venus de France s’installent en Algérie.',
+  },
+  {
+    id: 'syndicats',
+    word: 'syndicats',
+    forms: ['syndicats', 'syndicat'],
+    definition: 'Des associations de travailleurs qui défendent leurs intérêts.',
+    example: 'Les ouvriers s’unissent dans des syndicats.',
+  },
+  {
+    id: 'convention-nationale',
+    word: 'Convention',
+    forms: ['convention'],
+    definition: 'L’assemblée qui gouverne la France de 1792 à 1795, pendant la Révolution.',
+    example: 'La Convention abolit l’esclavage en 1794.',
+  },
 ];
