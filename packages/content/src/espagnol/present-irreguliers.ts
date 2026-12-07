@@ -98,7 +98,9 @@ const alternance: Pattern = {
       return [
         [
           regular(v, p),
-          `Il manque l’alternance : avec « ${PRONOUN[p]} », le « e » du radical devient « i » (« ${right} »).`,
+          v === 'decir' && p === 'yo'
+            ? `Avec « yo », « decir » est un cas à part : on écrit « ${right} », avec un g.`
+            : `Il manque l’alternance : avec « ${PRONOUN[p]} », le « e » du radical devient « i » (« ${right} »).`,
         ],
         ...(alt === right
           ? []
@@ -228,6 +230,9 @@ const orthographe: Pattern = {
 // ——— Questions ———
 
 const SUBJECTS: readonly { readonly text: string; readonly person: Person; readonly why: string }[] = [
+  // « yo » est la forme irrégulière de ces notions : le niveau 4 doit la faire écrire (sujet sous-entendu, comme en espagnol).
+  { text: 'Me llamo Clara y', person: 'yo', why: '« Me llamo Clara » : Clara parle d’elle, donc c’est « yo » (je).' },
+  { text: 'Soy Javier y', person: 'yo', why: '« Soy Javier » : Javier parle de lui, donc c’est « yo » (je).' },
   { text: 'Clara y yo', person: 'nosotros', why: '« Clara y yo » = nous.' },
   { text: 'Javier y yo', person: 'nosotros', why: '« Javier y yo » = nous.' },
   { text: 'En España, tú y Gonzalo', person: 'vosotros', why: '« tú y Gonzalo » = vous (tutoiement, en Espagne).' },
