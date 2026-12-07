@@ -48,6 +48,7 @@ import { F3_CONJUGAISON } from './conjugaison-3e.ts';
 import { F3_ACCORDS } from './accords-3e.ts';
 import { F3_VOCABULAIRE } from './vocabulaire-3e.ts';
 import { F3_ORTHOGRAPHE } from './orthographe-3e.ts';
+import { F3_CULTURE } from './culture-3e.ts';
 import { F4_SUBORDINATION } from './subordination-4e.ts';
 import { F4_FONCTIONS } from './fonctions-4e.ts';
 import { F4_PAROLES } from './paroles-4e.ts';
@@ -532,5 +533,13 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'orthographe',
     title: 'Orthographe (type brevet)',
     skills: F3_ORTHOGRAPHE,
+  },
+  {
+    id: 'f3-culture-litteraire',
+    subject: 'francais',
+    grade: '3e',
+    domain: 'litterature',
+    title: 'Culture littéraire',
+    skills: F3_CULTURE,
   },
 ];

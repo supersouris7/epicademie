@@ -1301,6 +1301,22 @@ export const SOURCES: readonly Source[] = [
   { ...academie('fantastique', 'fantastique'), consultedOn: '2026-12-06' },
   { ...academie('anticipation', 'anticipation'), consultedOn: '2026-12-06' },
   { ...academie('conflit', 'conflit'), consultedOn: '2026-12-06' },
+  // Lot fr-3e-10 : culture littéraire (3e), articles consultés le 07/12/2026.
+  ...(
+    [
+      ['lyrisme', 'lyrisme'],
+      ['elegie', 'élégie'],
+      ['dramaturge', 'dramaturge'],
+      ['didascalie', 'didascalie'],
+      ['reportage', 'reportage'],
+      ['editorial', 'éditorial'],
+      ['satire', 'satire'],
+      ['ironie', 'ironie'],
+      ['journaliste', 'journaliste'],
+    ] as const
+  ).map(([id, word]) => ({ ...academie(id, word), consultedOn: '2026-12-07' })),
+  { ...tlfi('temoignage', 'témoignage', 't%C3%A9moignage'), consultedOn: '2026-12-07' },
+  { ...tlfi('tragedie', 'tragédie', 'trag%C3%A9die'), consultedOn: '2026-12-07' },
   // Lot fr-3e-03 : paroles rapportées et registres (3e).
   {
     ...tlfi('indirect', 'indirect', 'indirect'),

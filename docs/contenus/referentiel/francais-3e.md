@@ -21,7 +21,7 @@
 | `fr-3e-07` | Vocabulaire                             | étymologie et formation savante ; figures de style (antithèse, hyperbole, anaphore, gradation) ; connotation ; lexique de l'engagement et des émotions    | couverte, en relecture |
 | `fr-3e-08` | Orthographe (type brevet)               | accords pièges ; homophones ; participe passé ; dictée à choix de formes                                                                                  | couverte, en relecture |
 | `fr-3e-09` | Lire et comprendre (type brevet)        | questions de compréhension ; interprétation ; procédés d'écriture ; langue au service du sens                                                             | absente                |
-| `fr-3e-10` | Culture littéraire                      | récit à l'épreuve du réel (autobiographie, témoignage) ; l'amour en poésie ; la scène et la Cité ; écrivains et journalistes engagés                      | absente                |
+| `fr-3e-10` | Culture littéraire                      | récit à l'épreuve du réel (autobiographie, témoignage) ; l'amour en poésie ; la scène et la Cité ; écrivains et journalistes engagés                      | couverte, en relecture |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).
