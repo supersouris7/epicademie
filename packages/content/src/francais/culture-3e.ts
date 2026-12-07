@@ -1,6 +1,11 @@
-import type { Skill } from '../types.ts';
-import { AMOUR, ENGAGEMENT, RECIT_REEL, SCENE } from './culture-3e.donnees.ts';
-import { faitsDe, notion5e, type Notion5e } from './lettres-5e-outils.ts';
+import type { Rng } from '../rng.ts';
+import type { Level, QuestionDraft, Rich, Skill } from '../types.ts';
+import { AMOUR, ENGAGEMENT, RAISONS, RECIT_REEL, SCENE, type Banque3e } from './culture-3e.donnees.ts';
+import type { Paire } from './culture-6e.donnees.ts';
+import type { Guide } from './culture-6e.ts';
+import { longue, qcm, relier, saisie } from './lecture-6e.ts';
+import type { Notion5e } from './lettres-5e-outils.ts';
+import { at, pickN } from './outils.ts';
 import type { Fait } from './phrases.donnees.ts';
 
 /**
@@ -26,13 +31,62 @@ const tlf = (article: string, citation: string, id = article): Fait => ({
   citation,
 });
 
-const guideAssociation = (methode: string) => ({
-  consigne: 'Associe chaque élément à ce qui lui correspond.',
-  methode,
-  hint: 'Commence par les mots que tu connais le mieux.',
-});
+interface Aide {
+  readonly methode: Rich;
+  readonly hint: string;
+}
 
-const NOTIONS: readonly Notion5e[] = [
+type Notion3e = Omit<Notion5e, 'banque' | 'guide'> & {
+  readonly banque: Banque3e;
+  readonly guide: Pick<Guide, 'ecrire' | 'piege'> & { readonly paires: Aide };
+};
+
+const associer = (rng: Rng, paires: readonly Paire[], aide: Aide): QuestionDraft => {
+  const bulle = (...ps: readonly Paire[]) =>
+    ps.map(([a, b]) => `Retiens : **${a} → ${b}**, car ${RAISONS[a] ?? ''}.`).join(' ');
+  const reponses =
+    paires.length > 3
+      ? [bulle(...paires.slice(0, 2)), bulle(...paires.slice(2, 4)), bulle(...paires.slice(4))]
+      : paires.map((p) => bulle(p));
+  return {
+    ...relier(rng, 'Associe chaque élément à ce qui lui correspond.', paires, aide),
+    steps: [aide.methode, ...reponses],
+  };
+};
+
+const texteLong = (rng: Rng, l: Banque3e['longs'][number]): QuestionDraft => {
+  const q = longue(rng, l, 'Lis le texte en entier. Complète chaque phrase.', l.preuve, l.hint);
+  const reponses = [...l.trous.map((t) => t.bon), at(l.saisie.accepted, 0)];
+  const [a, b, c, d] = reponses.map((r, i) => `Retiens **${r}** : ${at(l.raisons, i)}.`);
+  return { ...q, steps: [l.preuve, `${a} ${b}`, `${c}`, `${d}`] };
+};
+
+const draft =
+  ({ banque, guide }: Notion3e) =>
+  (rng: Rng, level: Level): QuestionDraft => {
+    const unSurDeux = () => rng.int(1, 2) === 1;
+    switch (level) {
+      case 1: {
+        const c = rng.pick(banque.decouvrir);
+        return qcm(rng, c, 2, { consigne: 'Lis le texte.', methode: c.methode, hint: c.hint });
+      }
+      case 2: {
+        if (unSurDeux()) return associer(rng, pickN(rng, banque.paires, 3), guide.paires);
+        const c = rng.pick(banque.reconnaitre);
+        return qcm(rng, c, 3, { consigne: 'Observe bien.', methode: c.methode, hint: c.hint });
+      }
+      case 3:
+        return saisie(rng.pick(banque.ecrire), 'À toi d’écrire.', guide.ecrire.methode, guide.ecrire.hint);
+      case 4:
+        return unSurDeux()
+          ? saisie(rng.pick(banque.pieges), 'Attention au piège !', guide.piege.methode, guide.piege.hint)
+          : associer(rng, pickN(rng, banque.cinq, 5), guide.paires);
+      default:
+        return texteLong(rng, rng.pick(banque.longs));
+    }
+  };
+
+const NOTIONS: readonly Notion3e[] = [
   {
     id: 'f3-recit-reel',
     title: 'Le récit à l’épreuve du réel',
@@ -59,10 +113,6 @@ const NOTIONS: readonly Notion5e[] = [
     },
     banque: RECIT_REEL,
     guide: {
-      qcm: {
-        methode: 'Cherche qui raconte, et si les faits sont présentés comme vécus.',
-        hint: 'Observe le pronom du narrateur et la nature des faits.',
-      },
       ecrire: {
         methode: 'Lis la phrase et cherche exactement ce qu’on te demande.',
         hint: 'Relis la question : veut-elle un nom de genre ou un mot du texte ?',
@@ -71,11 +121,9 @@ const NOTIONS: readonly Notion5e[] = [
         methode: 'Distingue le moment vécu, le moment écrit et la personne qui raconte.',
         hint: 'Relis chaque phrase en te demandant qui sait quoi, et quand.',
       },
-      paires: guideAssociation('Sépare les genres, les voix et les buts du récit.'),
-      cinq: guideAssociation('Repère les mots qui disent qui raconte et comment.'),
-      longue: {
-        methode: 'Lis tout le récit et cherche qui parle, de quoi et pourquoi.',
-        hint: 'Observe les pronoms, les temps et la dernière phrase.',
+      paires: {
+        methode: 'Sépare les genres, les voix et les buts du récit.',
+        hint: '« Auto » veut dire soi-même. Un témoin atteste. Une fiction est imaginée.',
       },
     },
   },
@@ -101,10 +149,6 @@ const NOTIONS: readonly Notion5e[] = [
     },
     banque: AMOUR,
     guide: {
-      qcm: {
-        methode: 'Relève les verbes, les images et la place de la personne aimée.',
-        hint: 'Demande-toi si la personne aimée est là, loin ou disparue.',
-      },
       ecrire: {
         methode: 'Lis les vers et cherche exactement ce qu’on te demande.',
         hint: 'Relis la question : veut-elle un nom appris ou un mot du texte ?',
@@ -113,11 +157,9 @@ const NOTIONS: readonly Notion5e[] = [
         methode: 'Compare ce que le poète dit avec ce qu’il fait ou ressent.',
         hint: 'Cherche le mot qui fait changer le sens des vers.',
       },
-      paires: guideAssociation('Sépare les genres, les sentiments et les figures de style.'),
-      cinq: guideAssociation('Cherche la construction de chaque vers avant de nommer le procédé.'),
-      longue: {
-        methode: 'Lis tout le poème et suis l’évolution du sentiment.',
-        hint: 'Observe les répétitions, les images et le dernier vers.',
+      paires: {
+        methode: 'Cherche la construction de chaque expression avant de nommer.',
+        hint: 'Une comparaison a un outil. Une métaphore n’en a pas.',
       },
     },
   },
@@ -157,10 +199,6 @@ const NOTIONS: readonly Notion5e[] = [
     },
     banque: SCENE,
     guide: {
-      qcm: {
-        methode: 'Relève ce que veut chaque personnage et ce qui est en jeu pour tous.',
-        hint: 'Demande-toi ce qui concerne toute la communauté.',
-      },
       ecrire: {
         methode: 'Lis la définition ou la scène, puis cherche ce qu’on te demande.',
         hint: 'Relis la question : veut-elle un mot du théâtre ou un mot du texte ?',
@@ -169,11 +207,9 @@ const NOTIONS: readonly Notion5e[] = [
         methode: 'Compare les paroles avec les gestes ou les pensées.',
         hint: 'Lis aussi ce qui n’est pas dit tout haut.',
       },
-      paires: guideAssociation('Sépare les mots du théâtre et les mots de la société.'),
-      cinq: guideAssociation('Observe la forme de chaque extrait : parole, geste, choix ou ton.'),
-      longue: {
-        methode: 'Lis toute la scène et repère les positions qui s’opposent.',
-        hint: 'Compare les répliques et les indications entre parenthèses.',
+      paires: {
+        methode: 'Demande-toi si chaque élément concerne la parole, le jeu ou le groupe.',
+        hint: 'Une réplique est dite. Une didascalie ne l’est pas.',
       },
     },
   },
@@ -209,10 +245,6 @@ const NOTIONS: readonly Notion5e[] = [
     },
     banque: ENGAGEMENT,
     guide: {
-      qcm: {
-        methode: 'Cherche qui écrit, d’où, et s’il informe, juge ou se moque.',
-        hint: 'Observe les verbes et les mots qui jugent.',
-      },
       ecrire: {
         methode: 'Lis la définition ou la phrase, puis cherche ce qu’on te demande.',
         hint: 'Relis la question : veut-elle un mot de la presse ou un mot du texte ?',
@@ -221,11 +253,9 @@ const NOTIONS: readonly Notion5e[] = [
         methode: 'Sépare le fait, le jugement et le ton de l’auteur.',
         hint: 'Demande-toi si l’auteur pense vraiment ce qu’il écrit.',
       },
-      paires: guideAssociation('Sépare les formes de presse et les procédés de critique.'),
-      cinq: guideAssociation('Demande-toi si chaque extrait informe, juge, se moque ou interpelle.'),
-      longue: {
-        methode: 'Lis tout l’article et sépare les faits des opinions.',
-        hint: 'Observe les chiffres, le « nous » et le ton.',
+      paires: {
+        methode: 'Demande-toi si chaque élément informe, juge, se moque ou interpelle.',
+        hint: 'Un fait se vérifie. L’ironie dit le contraire de la pensée.',
       },
     },
   },
@@ -233,18 +263,26 @@ const NOTIONS: readonly Notion5e[] = [
 
 const LECTURE_2020 = new Set(['f3-recit-reel', 'f3-ecrivains-engages']);
 
-const notion = (n: Notion5e): Skill => {
-  const base = notion5e(n);
-  return {
-    ...base,
-    lesson: {
-      ...base.lesson,
-      source: `Programme de français du cycle 4 (arrêté du 18 février 2026), 3e — « ${n.programme.citation} »`,
-      sources: [...new Set([...(base.lesson.sources ?? []), ...(LECTURE_2020.has(n.id) ? ['cycle4-2020'] : [])])],
-    },
-  };
-};
+const notion = (n: Notion3e): Skill => ({
+  id: n.id,
+  title: n.title,
+  levels: 5,
+  version: 1,
+  sens: [{ type: n.sens.type, text: n.sens.text, source: n.sens.fait.source, citation: n.sens.fait.citation }],
+  lesson: {
+    memo: n.memo,
+    source: `Programme de français du cycle 4 (arrêté du 18 février 2026), 3e — « ${n.programme.citation} »`,
+    sources: [
+      ...new Set([
+        ...[n.programme, n.sens.fait, ...n.faits].map((f) => f.source),
+        'francais-cycle4-2026',
+        ...(LECTURE_2020.has(n.id) ? ['cycle4-2020'] : []),
+      ]),
+    ],
+  },
+  generate: draft(n),
+});
 
-export const FAITS_CULTURE_3E = faitsDe(NOTIONS);
+export const FAITS_CULTURE_3E = NOTIONS.flatMap((n) => [n.programme, n.sens.fait, ...n.faits]);
 export const BANQUES_CULTURE_3E = [RECIT_REEL, AMOUR, SCENE, ENGAGEMENT] as const;
 export const F3_CULTURE: readonly Skill[] = NOTIONS.map(notion);

@@ -3,6 +3,174 @@
  * pour l'exercice ; les faits cités sont dans `culture-3e.ts`.
  */
 import { long, qc, sa, t, type Banque } from './culture-6e.donnees.ts';
+import type { Long } from './lecture-6e.donnees.ts';
+import type { Choix } from './lecture-cm2.donnees.ts';
+
+/** Indice et méthode propres à une question ou à un groupe de questions. */
+interface Aide {
+  readonly methode: string;
+  readonly hint: string;
+}
+
+/** Texte long : un indice propre et la raison de chacune des quatre réponses. */
+type LongExplique = Long & { readonly hint: string; readonly raisons: readonly string[] };
+
+export type Banque3e = Omit<Banque, 'decouvrir' | 'reconnaitre' | 'longs'> & {
+  readonly decouvrir: readonly (Choix & Aide)[];
+  readonly reconnaitre: readonly (Choix & Aide)[];
+  readonly longs: readonly LongExplique[];
+};
+
+const avec = (aide: Aide, choix: Choix): Choix & Aide => ({ ...choix, ...aide });
+const expliquer = (texte: Long, hint: string, raisons: readonly string[]): LongExplique => ({
+  ...texte,
+  hint,
+  raisons,
+});
+
+const A_FORME: Aide = {
+  methode: 'Demande-toi d’abord si les faits sont vécus, puis s’il s’agit d’une vie ou d’un évènement.',
+  hint: 'Autobiographie : le récit de sa propre vie. Témoignage : on atteste ce qu’on a vu. Récit inventé : des faits imaginés.',
+};
+const A_QUARTIER: Aide = {
+  methode: 'Compare ce qui a disparu avec ce que l’écriture veut conserver.',
+  hint: 'La mémoire conserve la trace de ce qui n’existe plus.',
+};
+const A_ABSENTS: Aide = {
+  methode: 'Cherche qui est oublié et ce que le geste d’écrire change pour eux.',
+  hint: 'Rendre justice, c’est redonner à quelqu’un la place qui lui est due.',
+};
+const A_DEUX: Aide = {
+  methode: 'Relève dans chaque texte le mot qui dit si la vie a existé.',
+  hint: 'Une fiction est une histoire imaginée, même si elle paraît vraie.',
+};
+const A_DOUTE: Aide = {
+  methode: 'Observe les mots qui hésitent, puis demande-toi ce que le narrateur avoue.',
+  hint: 'Un souvenir est ce que la mémoire garde : elle peut déformer.',
+};
+const A_RIVIERE: Aide = {
+  methode: 'Sépare le personnage inventé du problème qui existe dans le monde.',
+  hint: 'L’environnement, c’est le milieu naturel où l’on vit.',
+};
+const A_SENTIMENT: Aide = {
+  methode: 'Demande-toi si la personne aimée est présente, éloignée ou morte.',
+  hint: 'L’absence : la personne est loin. La perte : elle ne reviendra plus. La joie : on est heureux d’aimer.',
+};
+const A_METAPHORE: Aide = {
+  methode: 'Cherche les deux éléments rapprochés, puis un éventuel outil comme « comme ».',
+  hint: 'Comparaison : image avec un outil. Métaphore : image sans outil.',
+};
+const A_INSISTE: Aide = {
+  methode: 'Compare le début des trois vers.',
+  hint: 'Une anaphore répète le même mot en tête de vers.',
+};
+const A_TROUBLE: Aide = {
+  methode: 'Relève les sensations nommées, puis compare-les deux à deux.',
+  hint: 'Deux sensations sont contraires quand elles s’excluent, comme le chaud et le froid.',
+};
+const A_APOSTROPHE: Aide = {
+  methode: 'Cherche à qui parle le poète et par quels mots il l’appelle.',
+  hint: 'Une apostrophe interpelle directement quelqu’un.',
+};
+const A_ENJEU: Aide = {
+  methode: 'Relève ce que veut chaque voix, puis le principe qui les oppose.',
+  hint: 'La Cité est la communauté. Un enjeu est ce qu’elle risque de gagner ou de perdre.',
+};
+const A_PARENTHESES: Aide = {
+  methode: 'Lis la parenthèse, puis demande-toi qui doit en tenir compte.',
+  hint: 'Une didascalie est une indication de jeu qui n’est pas prononcée.',
+};
+const A_DILEMME: Aide = {
+  methode: 'Compare ce que coûte chacun des deux choix de Léon.',
+  hint: 'Un dilemme oblige à choisir entre deux solutions pénibles.',
+};
+const A_CHOEUR: Aide = {
+  methode: 'Cherche la voix qui dit ce que ressentent plusieurs personnes.',
+  hint: 'Un chœur est un groupe qui parle ou chante ensemble.',
+};
+const A_MYTHE: Aide = {
+  methode: 'Relie l’histoire ancienne au décor choisi par la pièce moderne.',
+  hint: 'Un mythe est un très ancien récit, repris d’époque en époque.',
+};
+const A_CONFLIT: Aide = {
+  methode: 'Compare la longueur et le sens des deux paroles.',
+  hint: 'Une réplique est ce qu’un personnage dit à son tour.',
+};
+const A_FORMEP: Aide = {
+  methode: 'Demande-toi si le texte enquête sur place, donne l’avis du journal ou se moque.',
+  hint: 'Reportage : enquête sur le terrain. Éditorial : avis de la direction. Satire : critique moqueuse.',
+};
+const A_JUGEMENT: Aide = {
+  methode: 'Cherche dans chaque phrase un mot qui donne un avis.',
+  hint: 'Un fait peut se vérifier. Un jugement dit ce que l’on pense.',
+};
+const A_PROCEDE: Aide = {
+  methode: 'Compare le mot de politesse avec ce que reçoit celui qui parle.',
+  hint: 'L’ironie dit le contraire de ce que l’on pense.',
+};
+const A_OUVERTE: Aide = {
+  methode: 'Relève tous les destinataires de la lettre.',
+  hint: 'Une lettre ouverte est publiée pour être lue par le public.',
+};
+const A_TITRES: Aide = {
+  methode: 'Compare le nom qui désigne les personnes dans chaque titre.',
+  hint: 'Orienter le regard, c’est pousser le lecteur à juger d’une certaine façon.',
+};
+const A_PLAIE: Aide = {
+  methode: 'Demande-toi ce qu’est une plaie, puis transpose à la société.',
+  hint: 'Une image dit une idée à travers une chose concrète.',
+};
+
+/** Pourquoi chaque élément à associer va avec sa réponse. */
+export const RAISONS: Readonly<Record<string, string>> = {
+  'raconter sa propre vie': 'le préfixe « auto » signifie soi-même',
+  'attester ce qu’on a vu': 'un témoin certifie les faits',
+  'une histoire imaginée': 'rien n’oblige les faits à avoir eu lieu',
+  'celui qui raconte': 'il est la voix du récit',
+  'ce qu’on ne peut dire': '« in » nie et « dicible » vient de dire',
+  'garder trace du passé': 'elle conserve les souvenirs',
+  '« Voici ma vie »': 'l’auteur annonce le récit de sa vie',
+  '« J’ai vu la scène »': 'il atteste ce qu’il a perçu',
+  '« Mon héros n’existe pas »': 'le personnage est imaginé',
+  '« Peut-être me trompé-je »': '« peut-être » montre l’hésitation',
+  '« Nous avons tous souffert »': '« nous » réunit plusieurs personnes',
+  '« Aucun mot ne convient »': 'la chose ne peut pas s’exprimer',
+  'poème mélancolique et tendre': 'c’est la plainte douce en vers',
+  'expression exaltée des sentiments': 'le poète y livre ce qu’il ressent',
+  'figure qui inspire le poète': 'elle lui donne l’envie d’écrire',
+  'image avec « comme »': 'un outil relie les deux éléments',
+  'image sans outil': 'une chose est dite directement une autre',
+  'répétition en début de vers': 'le même mot ouvre plusieurs vers',
+  '« Tu es ma lampe »': 'la personne est dite lampe, sans outil',
+  '« Doux comme le soir »': 'l’outil « comme » relie les deux',
+  '« Reviens, reviens, reviens »': 'le même mot revient trois fois',
+  '« Ô toi que j’aime »': '« Ô toi » interpelle quelqu’un',
+  '« Je brûle et je gèle »': 'le chaud et le froid se contredisent',
+  '« Mille ans sans toi »': 'la durée est exagérée',
+  'pièce antique tirée des mythes': 'les mythes lui fournissent ses sujets',
+  'auteur de pièces de théâtre': 'il écrit ce que les acteurs jouent',
+  'parole dite par un personnage': 'chaque tour de parole en est une',
+  'indication de jeu': 'elle guide l’acteur sans être dite',
+  'choix difficile à faire': 'chaque solution a un prix',
+  'communauté des citoyens': 'la majuscule désigne le groupe, pas les murs',
+  '« (Il sort en claquant) »': 'la parenthèse indique un geste',
+  '« Je parle, ou je trahis »': 'les deux choix coûtent cher',
+  '« Nous, peuple, avons peur »': 'une voix parle pour plusieurs',
+  '« Seul le public m’entend »': 'les autres personnages ne sont pas censés entendre',
+  '« Cède — Jamais »': 'les deux paroles se heurtent',
+  '« Bravo pour ce désastre »': 'on félicite pour mieux critiquer',
+  'enquête sur le terrain': 'le journaliste va voir sur place',
+  'avis de la direction': 'le journal y prend position',
+  'texte qui ridiculise des travers': 'il critique par la moquerie',
+  'dire le contraire pour critiquer': 'le vrai sens se devine à l’envers',
+  'métier d’informer': 'il participe à la fabrication des journaux',
+  '« Sur place, j’ai vu »': 'l’auteur enquête sur le terrain',
+  '« Notre journal estime ceci »': 'le journal donne son avis',
+  '« Quel génie, ce pollueur »': 'l’éloge cache un reproche',
+  '« Monsieur le Préfet, répondez »': 'on interpelle quelqu’un devant le public',
+  '« Le vote a eu lieu mardi »': 'cela se vérifie',
+  '« Ce vote est indigne »': '« indigne » exprime un avis',
+};
 
 // ───────────────────────── 1. Le récit à l'épreuve du réel ─────────────────────────
 
@@ -11,142 +179,175 @@ const inventeAbsent = ['un conte inventé', 'Le narrateur présente des faits co
 const autobio = 'une autobiographie';
 const temoignage = 'un témoignage';
 
-export const RECIT_REEL: Banque = {
+export const RECIT_REEL: Banque3e = {
   decouvrir: [
-    qc(
-      [
-        'Mon enfance',
-        'Je suis né dans une petite ville au bord d’un fleuve.',
-        'Aujourd’hui, à soixante ans, j’écris l’histoire de ma vie.',
-      ],
-      FORME,
-      autobio,
-      'Repère le « je » qui raconte sa propre vie.',
-      inventeAbsent,
-      ['une recette de cuisine', 'Aucun plat ni aucune étape de préparation.'],
+    avec(
+      A_FORME,
+      qc(
+        [
+          'Mon enfance',
+          'Je suis né dans une petite ville au bord d’un fleuve.',
+          'Aujourd’hui, à soixante ans, j’écris l’histoire de ma vie.',
+        ],
+        FORME,
+        autobio,
+        'Repère le « je » qui raconte sa propre vie.',
+        inventeAbsent,
+        [temoignage, 'Il ne rapporte pas un seul évènement : il annonce l’histoire de sa vie.'],
+      ),
     ),
-    qc(
-      [
-        'La crue',
-        'J’étais sur le pont quand l’eau a monté.',
-        'J’ai vu les voitures emportées. Voilà ce que je peux affirmer.',
-      ],
-      FORME,
-      temoignage,
-      'Relève ce que le narrateur dit avoir vu lui-même.',
-      inventeAbsent,
-      ['une publicité', 'Rien n’est à vendre dans ce texte.'],
+    avec(
+      A_FORME,
+      qc(
+        [
+          'La crue',
+          'J’étais sur le pont quand l’eau a monté.',
+          'J’ai vu les voitures emportées. Voilà ce que je peux affirmer.',
+        ],
+        FORME,
+        temoignage,
+        'Relève ce que le narrateur dit avoir vu lui-même.',
+        inventeAbsent,
+        [autobio, 'Il rapporte un seul évènement, pas l’histoire de sa vie.'],
+      ),
     ),
-    qc(
-      ['La licorne', 'Il était une fois une licorne qui parlait aux nuages.', 'Un soir, elle vola jusqu’à la lune.'],
-      FORME,
-      'un récit inventé',
-      'Relève les faits impossibles et la formule « il était une fois ».',
-      [autobio, 'Personne ne raconte ici sa propre vie.'],
-      [temoignage, 'Personne ne dit avoir vu la scène.'],
+    avec(
+      A_FORME,
+      qc(
+        ['La licorne', 'Il était une fois une licorne qui parlait aux nuages.', 'Un soir, elle vola jusqu’à la lune.'],
+        FORME,
+        'un récit inventé',
+        'Relève les faits impossibles et la formule « il était une fois ».',
+        [autobio, 'Personne ne raconte ici sa propre vie.'],
+        [temoignage, 'Personne ne dit avoir vu la scène.'],
+      ),
     ),
-    qc(
-      [
-        'Le cartable',
-        'Je me revois, à six ans, serrant mon cartable neuf.',
-        'Ce jour-là, je ne savais pas encore que j’écrirais un livre sur ma vie.',
-      ],
-      FORME,
-      autobio,
-      'Repère l’adulte qui se souvient de sa propre enfance.',
-      inventeAbsent,
-      ['un mode d’emploi', 'Le texte ne donne aucune consigne.'],
+    avec(
+      A_FORME,
+      qc(
+        [
+          'Le cartable',
+          'Je me revois, à six ans, serrant mon cartable neuf.',
+          'Ce jour-là, je ne savais pas encore que j’écrirais un livre sur ma vie.',
+        ],
+        FORME,
+        autobio,
+        'Repère l’adulte qui se souvient de sa propre enfance.',
+        inventeAbsent,
+        [temoignage, 'Il ne cherche pas à attester un évènement : il revient sur sa propre vie.'],
+      ),
     ),
-    qc(
-      [
-        'L’incendie',
-        'Ce soir-là, j’habitais en face de l’atelier.',
-        'J’ai entendu les vitres éclater et j’ai appelé les secours.',
-      ],
-      FORME,
-      temoignage,
-      'Relève ce que le narrateur a entendu et fait.',
-      inventeAbsent,
-      ['un poème d’amour', 'Aucun sentiment amoureux n’est exprimé.'],
+    avec(
+      A_FORME,
+      qc(
+        [
+          'L’incendie',
+          'Ce soir-là, j’habitais en face de l’atelier.',
+          'J’ai entendu les vitres éclater et j’ai appelé les secours.',
+        ],
+        FORME,
+        temoignage,
+        'Relève ce que le narrateur a entendu et fait.',
+        inventeAbsent,
+        [autobio, 'Il raconte un seul soir, pas l’histoire de sa vie.'],
+      ),
     ),
-    qc(
-      [
-        'Le dragon',
-        'Le dragon de la montagne gardait un trésor depuis mille ans.',
-        'Un berger malin le fit éternuer pour s’emparer de l’or.',
-      ],
-      FORME,
-      'un récit inventé',
-      'Observe le dragon : aucun témoin réel ne peut l’avoir vu.',
-      [autobio, 'Le narrateur ne parle jamais de lui.'],
-      [temoignage, 'Personne n’atteste avoir assisté à la scène.'],
+    avec(
+      A_FORME,
+      qc(
+        [
+          'Le dragon',
+          'Le dragon de la montagne gardait un trésor depuis mille ans.',
+          'Un berger malin le fit éternuer pour s’emparer de l’or.',
+        ],
+        FORME,
+        'un récit inventé',
+        'Observe le dragon : aucun témoin réel ne peut l’avoir vu.',
+        [autobio, 'Le narrateur ne parle jamais de lui.'],
+        [temoignage, 'Personne n’atteste avoir assisté à la scène.'],
+      ),
     ),
   ],
   reconnaitre: [
-    qc(
-      [
-        'Le quartier',
-        'On a détruit la maison de mon enfance.',
-        'Je l’écris pour que ses habitants ne soient pas oubliés.',
-      ],
-      'Que cherche à faire ce narrateur ?',
-      'garder la mémoire de ce qui est perdu',
-      'Cherche la raison donnée après « pour que ».',
-      ['vendre une maison neuve', 'La maison est détruite : rien n’est à vendre.'],
-      ['inventer un monde magique', 'Le texte parle d’une maison et d’habitants ordinaires.'],
-      ['expliquer comment construire un mur', 'Aucune technique n’est expliquée.'],
+    avec(
+      A_QUARTIER,
+      qc(
+        [
+          'Le quartier',
+          'On a détruit la maison de mon enfance.',
+          'Je l’écris pour que ses habitants ne soient pas oubliés.',
+        ],
+        'Que cherche à faire ce narrateur ?',
+        'garder la mémoire de ce qui est perdu',
+        'Cherche la raison donnée après « pour que ».',
+        ['accuser les responsables de la destruction', 'Aucun responsable n’est nommé ni accusé.'],
+        ['raconter toute sa vie depuis la naissance', 'Le texte vise une maison et ses habitants, pas toute une vie.'],
+        ['inventer des habitants pour un roman', 'Il s’agit de la maison de son enfance, non d’une invention.'],
+      ),
     ),
-    qc(
-      [
-        'Les absents',
-        'Après la tempête, personne ne parlait des pêcheurs disparus.',
-        'J’ai recueilli leurs noms, un à un.',
-      ],
-      'Quel rôle l’écriture peut-elle jouer ici ?',
-      'rendre justice à des personnes oubliées',
-      'Compare le silence de tous et le geste du narrateur.',
-      ['faire rire le lecteur', 'Le sujet est grave : rien n’est comique.'],
-      ['prévoir la météo', 'La tempête est déjà passée.'],
-      ['cacher les noms des disparus', 'Le narrateur recueille les noms : il ne les cache pas.'],
+    avec(
+      A_ABSENTS,
+      qc(
+        [
+          'Les absents',
+          'Après la tempête, personne ne parlait des pêcheurs disparus.',
+          'J’ai recueilli leurs noms, un à un.',
+        ],
+        'Quel rôle l’écriture peut-elle jouer ici ?',
+        'rendre justice à des personnes oubliées',
+        'Compare le silence de tous et le geste du narrateur.',
+        ['informer sur la force de la tempête', 'Le texte s’intéresse aux disparus, pas au vent.'],
+        ['raconter sa propre vie', 'Le narrateur parle des pêcheurs, pas de lui.'],
+        ['inventer des héros pour un roman', 'Les noms sont recueillis, pas inventés.'],
+      ),
     ),
-    qc(
-      [
-        'Deux textes',
-        'Texte A : « J’ai grandi dans une ferme. J’écris aujourd’hui ce que j’y ai vécu. »',
-        'Texte B : « Lina, héroïne de ce roman, n’a jamais existé. »',
-      ],
-      'Quelle différence existe entre A et B ?',
-      'A raconte une vie réelle, B une vie inventée.',
-      'Compare « j’y ai vécu » avec « n’a jamais existé ».',
-      ['A est en vers, B en prose.', 'Les deux textes sont en prose.'],
-      ['A parle du futur, B du passé.', 'A parle du passé du narrateur.'],
-      ['A est un dialogue, B une recette.', 'Aucun des deux n’est un dialogue ni une recette.'],
+    avec(
+      A_DEUX,
+      qc(
+        [
+          'Deux textes',
+          'Texte A : « J’ai grandi dans une ferme. J’écris aujourd’hui ce que j’y ai vécu. »',
+          'Texte B : « Lina, héroïne de ce roman, n’a jamais existé. »',
+        ],
+        'Quelle différence existe entre A et B ?',
+        'A raconte une vie réelle, B une vie inventée.',
+        'Compare « j’y ai vécu » avec « n’a jamais existé ».',
+        ['A est une fiction, B raconte un fait vécu.', 'C’est l’inverse : B annonce une invention.'],
+        ['A et B racontent tous deux une vie vécue.', 'B précise que Lina n’a jamais existé.'],
+        ['A parle d’autrui, B de son auteur.', 'Dans A, le « je » parle de lui ; B présente une héroïne.'],
+      ),
     ),
-    qc(
-      [
-        'Le doute',
-        'Ma mère portait un manteau rouge, il me semble.',
-        'Peut-être était-il brun : la mémoire arrange les choses.',
-      ],
-      'Que montre ce narrateur sur son récit de souvenirs ?',
-      'qu’il cherche la vérité malgré une mémoire incertaine',
-      'Relève « il me semble » et « peut-être ».',
-      ['qu’il invente tout pour tromper', 'Il avoue ses doutes : il ne cherche pas à tromper.'],
-      ['qu’il se souvient de chaque détail', 'La couleur du manteau reste incertaine.'],
-      ['qu’il ne parle pas de sa propre vie', 'Il parle de sa mère : c’est bien sa vie.'],
+    avec(
+      A_DOUTE,
+      qc(
+        [
+          'Le doute',
+          'Ma mère portait un manteau rouge, il me semble.',
+          'Peut-être était-il brun : la mémoire arrange les choses.',
+        ],
+        'Que montre ce narrateur sur son récit de souvenirs ?',
+        'qu’il cherche la vérité malgré une mémoire incertaine',
+        'Relève « il me semble » et « peut-être ».',
+        ['qu’il invente un personnage de roman', 'Il parle de sa mère, pas d’un personnage inventé.'],
+        ['qu’il se souvient de chaque détail', 'La couleur du manteau reste incertaine.'],
+        ['qu’il refuse de raconter ce passé', 'Il le raconte, en signalant ses doutes.'],
+      ),
     ),
-    qc(
-      [
-        'La rivière',
-        'Dans ce roman, Sofiane voit sa rivière devenir grise à cause des déchets.',
-        'Il interroge les voisins et refuse de se taire.',
-      ],
-      'Quel réel ce récit inventé met-il en lumière ?',
-      'une catastrophe liée à l’environnement',
-      'Relève ce qui arrive à la rivière et sa cause.',
-      ['la vie d’un roi ancien', 'Aucun roi n’apparaît.'],
-      ['une course sportive', 'Il n’y a aucune compétition.'],
-      ['un voyage sur la lune', 'Toute l’histoire se passe près de la rivière.'],
+    avec(
+      A_RIVIERE,
+      qc(
+        [
+          'La rivière',
+          'Dans ce roman, Sofiane voit sa rivière devenir grise à cause des déchets.',
+          'Il interroge les voisins et refuse de se taire.',
+        ],
+        'Quel réel ce récit inventé met-il en lumière ?',
+        'une catastrophe liée à l’environnement',
+        'Relève ce qui arrive à la rivière et sa cause.',
+        ['la mémoire d’une enfance disparue', 'Aucun adulte ne revient ici sur son enfance.'],
+        ['une guerre entre deux peuples', 'Aucun combat n’apparaît.'],
+        ['la vie de l’auteur du roman', 'Sofiane est un personnage : rien ne parle de l’auteur.'],
+      ),
     ),
   ],
   paires: [
@@ -271,69 +472,140 @@ export const RECIT_REEL: Banque = {
   ],
   ordres: [],
   longs: [
-    long(
-      'La valise',
+    expliquer(
+      long(
+        'La valise',
+        [
+          'J’ai retrouvé hier la valise de mon père.',
+          'J’avais huit ans quand il l’a posée dans le couloir de notre nouvel appartement à Lormont.',
+          'Je croyais alors que nous étions en vacances.',
+          'J’écris aujourd’hui pour comprendre son silence, que personne n’a jamais rempli.',
+        ],
+        [
+          t('Ce texte relève plutôt de', 'l’autobiographie', 'la biographie du père', 'la fiction'),
+          t(
+            'La troisième phrase oppose, sans le dire,',
+            'l’enfant trompé et l’adulte qui sait',
+            'le père et le fils qui parlent',
+            'un fait vécu et un fait inventé',
+          ),
+          t(
+            'Le narrateur écrit pour',
+            'comprendre un silence',
+            'attester un fait public',
+            'inventer une vie à son père',
+          ),
+        ],
+        ['Le verbe qui montre que l’enfant se trompait est', 'croyais', 'je croyais'],
+        'Repère le « je » adulte qui revient sur son enfance.',
+      ),
+      'Autobiographie : on raconte sa propre vie. Biographie : on raconte la vie d’un autre.',
       [
-        'J’ai retrouvé hier la valise de mon père.',
-        'J’avais huit ans quand il l’a posée dans le couloir de notre nouvel appartement à Lormont.',
-        'Je croyais alors que nous étions en vacances.',
-        'J’écris aujourd’hui pour comprendre son silence, que personne n’a jamais rempli.',
+        'le « je » revient sur sa propre enfance',
+        'le mot « alors » laisse entendre qu’il a compris depuis',
+        'la dernière phrase donne ce but',
+        'ce verbe annonce une idée qui s’est révélée fausse',
       ],
-      [
-        t('Ce texte relève plutôt de', 'l’autobiographie', 'la science-fiction', 'la fable'),
-        t('Le passage « Je croyais alors » oppose', 'l’enfant et l’adulte', 'deux personnages inventés', 'deux pays'),
-        t('Le narrateur écrit pour', 'comprendre un silence', 'vendre une valise', 'décrire des vacances réussies'),
-      ],
-      ['La ville du nouvel appartement s’appelle', 'Lormont'],
-      'Repère le « je » adulte qui revient sur son enfance.',
     ),
-    long(
-      'Après la tempête',
+    expliquer(
+      long(
+        'Après la tempête',
+        [
+          'La nuit où le vent a arraché les toits, j’étais de garde à la mairie de Kerval.',
+          'J’ai vu des familles arriver pieds nus, sans rien.',
+          'Je ne raconte que ce que mes yeux ont vu.',
+          'Les chiffres officiels, eux, ne disent rien de leur peur.',
+        ],
+        [
+          t('Ce texte est', 'un témoignage', 'une autobiographie', 'une fiction merveilleuse'),
+          t(
+            'La troisième phrase insiste sur',
+            'la limite à ce qui a été vu',
+            'l’émotion que l’on imagine',
+            'l’avis porté sur les secours',
+          ),
+          t(
+            'Face aux chiffres, le récit apporte',
+            'le vécu des personnes',
+            'une preuve chiffrée',
+            'un jugement sur la mairie',
+          ),
+        ],
+        ['Le nom de ce que les chiffres taisent est', 'peur', 'la peur', 'leur peur'],
+        'Relève ce qui a été vu, puis ce que les chiffres ne disent pas.',
+      ),
+      'Un témoignage atteste ce que l’on a vu ou vécu. Une autobiographie raconte toute une vie.',
       [
-        'La nuit où le vent a arraché les toits, j’étais de garde à la mairie de Kerval.',
-        'J’ai vu des familles arriver pieds nus, sans rien.',
-        'Je ne raconte que ce que mes yeux ont vu.',
-        'Les chiffres officiels, eux, ne disent rien de leur peur.',
+        'il rapporte une nuit vue de ses yeux',
+        'la formule de restriction écarte tout le reste',
+        'il montre les familles, pas des nombres',
+        'la dernière phrase le nomme après « leur »',
       ],
-      [
-        t('Ce texte est', 'un témoignage', 'un conte', 'une publicité'),
-        t('« Je ne raconte que » insiste sur', 'la sincérité', 'la magie', 'la plaisanterie'),
-        t('Face aux chiffres, le récit apporte', 'le vécu des personnes', 'des mesures exactes', 'une règle de calcul'),
-      ],
-      ['La commune du récit s’appelle', 'Kerval'],
-      'Relève ce qui a été vu, puis ce que les chiffres ne disent pas.',
     ),
-    long(
-      'La forêt brûlée',
+    expliquer(
+      long(
+        'La forêt brûlée',
+        [
+          'Dans ce roman, la jeune Nour voit brûler la forêt de son village.',
+          'L’autrice a inventé Nour, mais les incendies existent bien.',
+          'Nour plante un arbre pour chaque arbre perdu.',
+          'Le lecteur, lui, découvre ce que ressent une personne qui a tout vu disparaître.',
+        ],
+        [
+          t('Ce récit est', 'une fiction liée au réel', 'un témoignage de Nour', 'une autobiographie de l’autrice'),
+          t('Le geste de Nour cherche à', 'réparer une perte', 'accuser un coupable', 'cacher l’incendie'),
+          t(
+            'Le roman ouvre le lecteur',
+            'à l’expérience d’autrui',
+            'à la vie privée de l’autrice',
+            'à des chiffres sur les feux',
+          ),
+        ],
+        ['Le participe passé qui montre que Nour n’a pas existé est', 'inventé', 'a inventé'],
+        'Sépare ce qui est inventé de ce qui existe.',
+      ),
+      'Une fiction imagine des personnages. Elle peut pourtant parler de faits qui existent.',
       [
-        'Dans ce roman, la jeune Nour voit brûler la forêt de son village.',
-        'L’autrice a inventé Nour, mais les incendies existent bien.',
-        'Nour plante un arbre pour chaque arbre perdu.',
-        'Le lecteur, lui, découvre ce que ressent une personne qui a tout vu disparaître.',
+        'Nour est imaginée, mais les incendies existent',
+        'un arbre planté répond à un arbre perdu',
+        'il fait sentir ce que vit une autre personne',
+        'il dit que l’autrice a créé ce personnage',
       ],
-      [
-        t('Ce récit est', 'une fiction liée au réel', 'une autobiographie', 'un mode d’emploi'),
-        t('Le geste du personnage cherche à', 'réparer une perte', 'fuir le village', 'gagner une course'),
-        t('Le roman ouvre le lecteur', 'à l’expérience d’autrui', 'à une recette', 'à un règlement'),
-      ],
-      ['Le personnage inventé s’appelle', 'Nour'],
-      'Sépare ce qui est inventé de ce qui existe.',
     ),
-    long(
-      'Les noms',
+    expliquer(
+      long(
+        'Les noms',
+        [
+          'Dans l’école de Valmer, une plaque ne portait aucun nom.',
+          'J’ai interrogé les anciens, l’un après l’autre.',
+          'Certains se sont tus longtemps avant de parler.',
+          'Quand mon livre paraîtra, chaque disparu aura de nouveau une place.',
+        ],
+        [
+          t('Le narrateur mène', 'une enquête pour la mémoire', 'le récit de son enfance', 'l’invention d’un mystère'),
+          t(
+            'Le silence des anciens montre',
+            'que parler est difficile',
+            'qu’ils n’ont rien vécu',
+            'qu’ils refusent pour toujours',
+          ),
+          t('Le livre veut être', 'un acte de justice', 'une autobiographie', 'une fiction pour distraire'),
+        ],
+        [
+          'Le participe passé qui montre la démarche auprès des anciens est',
+          'interrogé',
+          'ai interrogé',
+          'j’ai interrogé',
+        ],
+        'Relève le manque, la recherche, puis le but du livre.',
+      ),
+      'Rendre justice par l’écriture, c’est redonner une place à des oubliés.',
       [
-        'Dans l’école de Valmer, une plaque ne portait aucun nom.',
-        'J’ai interrogé les anciens, l’un après l’autre.',
-        'Certains se sont tus longtemps avant de parler.',
-        'Quand mon livre paraîtra, chaque disparu aura de nouveau une place.',
+        'il cherche les noms qui manquent',
+        'ils se taisent longtemps, puis parlent',
+        'chaque disparu retrouvera une place',
+        'il dit que le narrateur a posé des questions',
       ],
-      [
-        t('Le narrateur mène', 'une recherche', 'une guerre', 'un jeu'),
-        t('Le silence des anciens montre', 'que parler est difficile', 'qu’ils sont absents', 'qu’ils plaisantent'),
-        t('Le livre veut être', 'un acte de justice', 'un divertissement', 'une publicité'),
-      ],
-      ['L’école se trouve à', 'Valmer'],
-      'Relève le manque, la recherche, puis le but du livre.',
     ),
   ],
 };
@@ -344,107 +616,140 @@ const SENTIMENT = 'Quel sentiment domine dans ces vers ?';
 const joie = 'la joie d’aimer';
 const absence = 'la souffrance de l’absence';
 
-export const AMOUR: Banque = {
+export const AMOUR: Banque3e = {
   decouvrir: [
-    qc(
-      ['Matin', 'Tu ris, et la maison s’allume,', 'Mon cœur danse comme une plume.'],
-      SENTIMENT,
-      joie,
-      'Observe les verbes « rire », « s’allumer » et « danser ».',
-      [absence, 'La personne aimée est là et rit.'],
-      ['la colère contre un ennemi', 'Aucun reproche n’est adressé.'],
+    avec(
+      A_SENTIMENT,
+      qc(
+        ['Matin', 'Tu ris, et la maison s’allume,', 'Mon cœur danse comme une plume.'],
+        SENTIMENT,
+        joie,
+        'Observe les verbes « rire », « s’allumer » et « danser ».',
+        [absence, 'La personne aimée est là et rit.'],
+        ['la jalousie envers un rival', 'Aucun rival n’apparaît.'],
+      ),
     ),
-    qc(
-      ['Quai', 'Le train t’emporte loin de moi,', 'Et le quai reste vide et froid.'],
-      SENTIMENT,
-      absence,
-      'Relève « loin de moi » et « vide ».',
-      [joie, 'Le quai vide et froid n’exprime aucun bonheur.'],
-      ['la fierté d’une victoire', 'Aucune victoire n’est évoquée.'],
+    avec(
+      A_SENTIMENT,
+      qc(
+        ['Quai', 'Le train t’emporte loin de moi,', 'Et le quai reste vide et froid.'],
+        SENTIMENT,
+        absence,
+        'Relève « loin de moi » et « vide ».',
+        [joie, 'Le quai vide et froid n’exprime aucun bonheur.'],
+        ['le deuil d’un être mort', 'Le train emporte la personne : elle est loin, mais vivante.'],
+      ),
     ),
-    qc(
-      ['Chaise', 'Ta chaise est là, tu n’y es plus,', 'Je compte les jours disparus.'],
-      SENTIMENT,
-      'la douleur de la perte',
-      'Relève « tu n’y es plus » et « disparus ».',
-      [joie, 'Rien ne célèbre un bonheur présent.'],
-      ['l’amusement d’un jeu', 'Le ton est triste, pas joueur.'],
+    avec(
+      A_SENTIMENT,
+      qc(
+        ['Chaise', 'Ta chaise est là, tu n’y es plus,', 'Je compte les jours disparus.'],
+        SENTIMENT,
+        'la douleur de la perte',
+        'Relève « tu n’y es plus » et « disparus ».',
+        [joie, 'Rien ne célèbre un bonheur présent.'],
+        ['le reproche à un être infidèle', 'Le poète ne reproche aucune faute à la personne aimée.'],
+      ),
     ),
-    qc(
-      ['Été', 'Ensemble sous le ciel immense,', 'Nous chantons, l’été recommence !'],
-      SENTIMENT,
-      joie,
-      'Observe « ensemble », « chantons » et le point d’exclamation.',
-      [absence, 'Le mot « ensemble » montre que personne ne manque.'],
-      ['la peur d’un danger', 'Aucune menace n’apparaît.'],
+    avec(
+      A_SENTIMENT,
+      qc(
+        ['Été', 'Ensemble sous le ciel immense,', 'Nous chantons, l’été recommence !'],
+        SENTIMENT,
+        joie,
+        'Observe « ensemble », « chantons » et le point d’exclamation.',
+        [absence, 'Le mot « ensemble » montre que personne ne manque.'],
+        ['l’espoir d’un retour', 'Personne n’est parti : les amants sont réunis.'],
+      ),
     ),
-    qc(
-      ['Lettre', 'Trois mers nous séparent, mon aimée,', 'Ma lettre part, mais reste fermée.'],
-      SENTIMENT,
-      absence,
-      'Relève « trois mers nous séparent ».',
-      [joie, 'La séparation n’est pas une fête.'],
-      ['la moquerie', 'Le poète ne se moque de personne.'],
+    avec(
+      A_SENTIMENT,
+      qc(
+        ['Lettre', 'Trois mers nous séparent, mon aimée,', 'Ma lettre part, mais reste fermée.'],
+        SENTIMENT,
+        absence,
+        'Relève « trois mers nous séparent ».',
+        [joie, 'La séparation n’est pas une fête.'],
+        ['le deuil d’un être mort', 'La lettre part vers une personne vivante, au-delà des mers.'],
+      ),
     ),
-    qc(
-      ['Jardin', 'Depuis que tu as quitté la terre,', 'Mon jardin n’a plus de lumière.'],
-      SENTIMENT,
-      'la douleur de la perte',
-      'Relève « quitté la terre » et « plus de lumière ».',
-      [joie, 'La lumière a disparu : ce n’est pas la joie.'],
-      ['la curiosité', 'Le poète ne pose aucune question.'],
+    avec(
+      A_SENTIMENT,
+      qc(
+        ['Jardin', 'Depuis que tu as quitté la terre,', 'Mon jardin n’a plus de lumière.'],
+        SENTIMENT,
+        'la douleur de la perte',
+        'Relève « quitté la terre » et « plus de lumière ».',
+        [joie, 'La lumière a disparu : ce n’est pas la joie.'],
+        ['la jalousie envers un rival', 'Aucun rival n’est évoqué.'],
+      ),
     ),
   ],
   reconnaitre: [
-    qc(
-      ['Flamme', 'Ton regard est une flamme', 'Qui réchauffe mon hiver.'],
-      'Quelle figure de style contient le premier vers ?',
-      'une métaphore',
-      'Cherche une image sans « comme » : le regard est dit « flamme ».',
-      ['une comparaison', 'Il n’y a aucun outil comme « comme » ou « tel ».'],
-      ['une anaphore', 'Aucun mot n’est répété en début de vers.'],
-      ['une hyperbole', 'La figure principale est une image, pas une exagération chiffrée.'],
+    avec(
+      A_METAPHORE,
+      qc(
+        ['Flamme', 'Ton regard est une flamme', 'Qui réchauffe mon hiver.'],
+        'Quelle figure de style contient le premier vers ?',
+        'une métaphore',
+        'Cherche une image sans « comme » : le regard est dit « flamme ».',
+        ['une comparaison', 'Il n’y a aucun outil comme « comme » ou « tel ».'],
+        ['une anaphore', 'Aucun mot n’est répété en début de vers.'],
+        ['une hyperbole', 'La figure principale est une image, pas une exagération chiffrée.'],
+      ),
     ),
-    qc(
-      ['Rivière', 'Ta voix coule comme une rivière', 'Au fond de ma longue prière.'],
-      'Quelle figure de style contient le premier vers ?',
-      'une comparaison',
-      'Repère l’outil « comme » entre la voix et la rivière.',
-      ['une métaphore', 'L’outil « comme » est présent : c’est une comparaison.'],
-      ['une anaphore', 'Aucun début de vers n’est répété.'],
-      ['une antithèse', 'Deux idées contraires ne sont pas opposées.'],
+    avec(
+      A_METAPHORE,
+      qc(
+        ['Rivière', 'Ta voix coule comme une rivière', 'Au fond de ma longue prière.'],
+        'Quelle figure de style contient le premier vers ?',
+        'une comparaison',
+        'Repère l’outil « comme » entre la voix et la rivière.',
+        ['une métaphore', 'L’outil « comme » est présent : c’est une comparaison.'],
+        ['une anaphore', 'Aucun début de vers n’est répété.'],
+        ['une antithèse', 'Deux idées contraires ne sont pas opposées.'],
+      ),
     ),
-    qc(
-      [
-        'Reviens',
-        'Reviens quand fleurit le verger,',
-        'Reviens quand le soir est léger,',
-        'Reviens, mon cœur est en danger.',
-      ],
-      'Quelle figure de style marque l’insistance du poète ?',
-      'une anaphore',
-      'Regarde le premier mot de chaque vers.',
-      ['une comparaison', 'Aucun outil de comparaison n’apparaît.'],
-      ['une métaphore', 'L’insistance vient de la répétition, pas d’une image.'],
-      ['une antithèse', 'Les vers ne mettent pas deux contraires face à face.'],
+    avec(
+      A_INSISTE,
+      qc(
+        [
+          'Reviens',
+          'Reviens quand fleurit le verger,',
+          'Reviens quand le soir est léger,',
+          'Reviens, mon cœur est en danger.',
+        ],
+        'Quelle figure de style marque l’insistance du poète ?',
+        'une anaphore',
+        'Regarde le premier mot de chaque vers.',
+        ['une comparaison', 'Aucun outil de comparaison n’apparaît.'],
+        ['une métaphore', 'L’insistance vient de la répétition, pas d’une image.'],
+        ['une antithèse', 'Les vers ne mettent pas deux contraires face à face.'],
+      ),
     ),
-    qc(
-      ['Contraires', 'Près de toi je brûle et je tremble,', 'Seul, je gèle ; à deux, tout s’assemble.'],
-      'Comment le poète exprime-t-il le trouble amoureux ?',
-      'en opposant des sensations contraires',
-      'Compare « je brûle » avec « je gèle ».',
-      ['en racontant un voyage', 'Aucun voyage n’est raconté.'],
-      ['en donnant un ordre', 'Aucun verbe n’est à l’impératif.'],
-      ['en citant une date', 'Aucune date n’est donnée.'],
+    avec(
+      A_TROUBLE,
+      qc(
+        ['Contraires', 'Près de toi je brûle et je tremble,', 'Seul, je gèle ; à deux, tout s’assemble.'],
+        'Comment le poète exprime-t-il le trouble amoureux ?',
+        'en opposant des sensations contraires',
+        'Compare « je brûle » avec « je gèle ».',
+        ['en comparant l’être aimé à une saison', 'Aucune saison ni aucun outil de comparaison n’apparaît.'],
+        ['en répétant le même mot en tête de vers', 'Les deux vers commencent par des mots différents.'],
+        ['en prêtant des sentiments à un objet', 'C’est le poète qui brûle et tremble, pas un objet.'],
+      ),
     ),
-    qc(
-      ['Lyre', 'Ô toi, ma peine et ma chanson,', 'Entends mon cœur à l’unisson !'],
-      'Quel procédé montre que le poète s’adresse à la personne aimée ?',
-      'l’apostrophe « Ô toi »',
-      'Cherche les mots qui interpellent quelqu’un.',
-      ['la rime « chanson, unisson »', 'La rime unit des sons : elle n’interpelle personne.'],
-      ['le nom « cœur »', 'Ce nom désigne le poète, pas celui qu’il appelle.'],
-      ['le nom « unisson »', 'Il évoque l’accord, sans interpeller.'],
+    avec(
+      A_APOSTROPHE,
+      qc(
+        ['Lyre', 'Ô toi, ma peine et ma chanson,', 'Entends mon cœur à l’unisson !'],
+        'Quel procédé montre que le poète s’adresse à la personne aimée ?',
+        'l’apostrophe « Ô toi »',
+        'Cherche les mots qui interpellent quelqu’un.',
+        ['la rime « chanson, unisson »', 'La rime unit des sons : elle n’interpelle personne.'],
+        ['le nom « cœur »', 'Ce nom désigne le poète, pas celui qu’il appelle.'],
+        ['le nom « unisson »', 'Il évoque l’accord, sans interpeller.'],
+      ),
     ),
   ],
   paires: [
@@ -557,69 +862,120 @@ export const AMOUR: Banque = {
   ],
   ordres: [],
   longs: [
-    long(
-      'La barque',
+    expliquer(
+      long(
+        'La barque',
+        [
+          'Tu fus ma barque sur l’eau claire,',
+          'Nous chantions jusqu’au point du jour.',
+          'La barque dort, seule, à terre,',
+          'Ô Maëlle, entends mon amour.',
+        ],
+        [
+          t('« Tu fus ma barque » est', 'une métaphore', 'une comparaison', 'une personnification'),
+          t('Les deux premiers vers évoquent', 'un bonheur passé', 'une attente inquiète', 'une joie encore présente'),
+          t('Le troisième vers suggère', 'la séparation', 'le repos des amants réunis', 'la colère du poète'),
+        ],
+        ['L’adjectif qui dit la solitude de la barque est', 'seule', 'seul'],
+        'Compare « nous chantions » avec « la barque dort, seule ».',
+      ),
+      'La métaphore est une image sans outil. La personnification fait d’une chose une personne.',
       [
-        'Tu fus ma barque sur l’eau claire,',
-        'Nous chantions jusqu’au point du jour.',
-        'La barque dort, seule, à terre,',
-        'Ô Maëlle, entends mon amour.',
+        'la personne est dite barque, sans « comme »',
+        'les verbes « fus » et « chantions » sont au passé',
+        'la barque ne sert plus à deux',
+        'il la montre sans personne à bord',
       ],
-      [
-        t('« Tu fus ma barque » est', 'une métaphore', 'une comparaison', 'une recette'),
-        t('Les deux premiers vers évoquent', 'un bonheur passé', 'un danger futur', 'une dispute'),
-        t('Le troisième vers suggère', 'la séparation', 'un départ en vacances', 'une victoire'),
-      ],
-      ['La personne aimée s’appelle', 'Maëlle'],
-      'Compare « nous chantions » avec « la barque dort, seule ».',
     ),
-    long(
-      'Ensemble',
+    expliquer(
+      long(
+        'Ensemble',
+        [
+          'Quand tu souris, Ilyès, la ville est neuve,',
+          'Quand tu parles, la pluie fait silence,',
+          'Quand tu pars, ma fenêtre est veuve,',
+          'Et mon cœur compte la distance.',
+        ],
+        [
+          t('La répétition de « Quand » est', 'une anaphore', 'une comparaison', 'une antithèse'),
+          t('Le départ provoque', 'un sentiment de manque', 'le deuil d’une morte', 'un reproche d’infidélité'),
+          t('Le poème mêle', 'célébration et manque', 'joie et reproche', 'deuil et consolation'),
+        ],
+        ['L’adjectif qui prête à la fenêtre la tristesse d’une personne est', 'veuve'],
+        'Repère d’abord la joie, puis ce que change le départ.',
+      ),
+      'Célébrer, c’est dire la valeur de quelqu’un. Le manque naît quand il s’éloigne.',
       [
-        'Quand tu souris, Ilyès, la ville est neuve,',
-        'Quand tu parles, la pluie fait silence,',
-        'Quand tu pars, ma fenêtre est veuve,',
-        'Et mon cœur compte la distance.',
+        'le même mot ouvre plusieurs vers',
+        'le cœur compte la distance, sans parler de mort',
+        'les premiers vers admirent, les derniers regrettent',
+        'ce mot désigne d’ordinaire une personne en deuil',
       ],
-      [
-        t('La répétition de « Quand » est', 'une anaphore', 'une comparaison', 'une rime'),
-        t('Le départ provoque', 'une peine', 'une grande joie', 'de la colère contre la pluie'),
-        t('Le poème mêle', 'célébration et manque', 'humour et publicité', 'ordre et recette'),
-      ],
-      ['Le prénom adressé est', 'Ilyès'],
-      'Repère d’abord la joie, puis ce que change le départ.',
     ),
-    long(
-      'Le fleuve',
+    expliquer(
+      long(
+        'Le fleuve',
+        [
+          'Le fleuve a pris ta voix, Salomé,',
+          'Je la cherche entre les roseaux,',
+          'Mes vers te gardent, bien-aimée,',
+          'Contre l’oubli, contre les eaux.',
+        ],
+        [
+          t(
+            'Le poème exprime surtout',
+            'la douleur de la perte',
+            'l’attente d’un retour certain',
+            'un reproche à l’infidèle',
+          ),
+          t('Les vers servent à', 'garder le souvenir', 'raconter une dispute', 'célébrer un bonheur présent'),
+          t(
+            'Le dernier vers repose sur',
+            'la répétition d’un mot',
+            'une comparaison avec outil',
+            'une question au lecteur',
+          ),
+        ],
+        ['Le nom de ce que les vers combattent, avec les eaux, est', 'oubli', 'l’oubli'],
+        'Relève ce que le fleuve a pris, puis ce que font les vers.',
+      ),
+      'Une élégie est un poème de plainte tendre. Observe ce que les vers veulent sauver.',
       [
-        'Le fleuve a pris ta voix, Salomé,',
-        'Je la cherche entre les roseaux,',
-        'Mes vers te gardent, bien-aimée,',
-        'Contre l’oubli, contre les eaux.',
+        'le fleuve a pris la voix de l’aimée',
+        'les vers disent qu’ils la gardent',
+        'le mot « contre » revient deux fois',
+        'garder quelqu’un en mémoire s’oppose à ce danger',
       ],
-      [
-        t('Le poème exprime surtout', 'la douleur de la perte', 'une joie moqueuse', 'une rivalité'),
-        t('Les vers servent à', 'garder le souvenir', 'gagner de l’argent', 'prédire la météo'),
-        t('« Contre l’oubli, contre les eaux » est', 'une répétition', 'une comparaison', 'une question'),
-      ],
-      ['La disparue s’appelle', 'Salomé'],
-      'Relève ce que le fleuve a pris, puis ce que font les vers.',
     ),
-    long(
-      'Chanson',
+    expliquer(
+      long(
+        'Chanson',
+        [
+          'Mon luth se tait depuis septembre,',
+          'La nuit s’installe dans ma chambre.',
+          'Mais un oiseau chante au verger,',
+          'Noam, ma peine devient plus légère.',
+        ],
+        [
+          t('Au début, le poète est', 'abattu par la tristesse', 'comblé de bonheur', 'furieux contre un rival'),
+          t('Le mot « Mais » annonce', 'un apaisement', 'une aggravation', 'une simple répétition'),
+          t(
+            'Le luth qui se tait suggère',
+            'que le poète ne chante plus',
+            'que l’oiseau s’est envolé',
+            'que la joie est revenue',
+          ),
+        ],
+        ['L’adjectif qui montre que la peine diminue est', 'légère', 'plus légère'],
+        'Observe ce qui change après le mot « Mais ».',
+      ),
+      'Le luth est un instrument à cordes. Il accompagne souvent l’image du poète qui chante.',
       [
-        'Mon luth se tait depuis septembre,',
-        'La nuit s’installe dans ma chambre.',
-        'Mais un oiseau chante au verger,',
-        'Noam, ma peine devient plus légère.',
+        'la nuit s’installe et la musique cesse',
+        'l’oiseau change l’humeur du poème',
+        'le luth représente le chant du poète',
+        'il qualifie la peine après le chant de l’oiseau',
       ],
-      [
-        t('Au début, le poète est', 'triste', 'furieux contre un ennemi', 'moqueur'),
-        t('Le mot « Mais » annonce', 'un apaisement', 'une aggravation', 'une dispute'),
-        t('Le chant de l’oiseau rappelle', 'la force de la musique', 'une règle de grammaire', 'un mode d’emploi'),
-      ],
-      ['Le prénom cité est', 'Noam'],
-      'Observe ce qui change après le mot « Mais ».',
     ),
   ],
 };
@@ -632,106 +988,143 @@ const liberte = 'la liberté de parole';
 const partage = 'le partage des ressources';
 const loi = 'l’obéissance à la loi';
 
-export const SCENE: Banque = {
+export const SCENE: Banque3e = {
   decouvrir: [
-    qc(
-      ['Le puits', 'MIRA. — L’eau du puits est à tous.', 'DARO. — Elle est à celui qui l’a creusé !'],
-      ENJEU,
-      partage,
-      'Relève ce que les deux personnages se disputent.',
-      [liberte, 'Personne n’empêche l’autre de parler.'],
-      ['une histoire d’amour', 'Aucun sentiment amoureux n’est en cause.'],
+    avec(
+      A_ENJEU,
+      qc(
+        ['Le puits', 'MIRA. — L’eau du puits est à tous.', 'DARO. — Elle est à celui qui l’a creusé !'],
+        ENJEU,
+        partage,
+        'Relève ce que les deux personnages se disputent.',
+        [liberte, 'Personne n’empêche l’autre de parler.'],
+        [loi, 'Aucune loi ni aucun interdit n’est cité.'],
+      ),
     ),
-    qc(
-      ['Le crieur', 'LE ROI. — Quiconque me critique se taira.', 'ILDA. — Je parlerai quand même.'],
-      ENJEU,
-      liberte,
-      'Repère « se taira » et « je parlerai ».',
-      [partage, 'Aucune ressource n’est à partager.'],
-      ['une recette', 'Le débat porte sur le droit de parler.'],
+    avec(
+      A_ENJEU,
+      qc(
+        ['Le crieur', 'LE ROI. — Quiconque me critique se taira.', 'ILDA. — Je parlerai quand même.'],
+        ENJEU,
+        liberte,
+        'Repère « se taira » et « je parlerai ».',
+        [partage, 'Aucune ressource n’est à partager.'],
+        ['le choix d’un nouveau chef', 'Le roi est déjà là : personne n’en choisit un autre.'],
+      ),
     ),
-    qc(
-      ['Le juge', 'TOM. — Il a pris du pain parce qu’il avait faim.', 'LE JUGE. — Un vol reste un vol.'],
-      ENJEU,
-      justice,
-      'Observe l’accusation et l’excuse.',
-      [liberte, 'La discussion porte sur une faute, pas sur la parole.'],
-      ['un voyage dans le temps', 'Aucun voyage n’est évoqué.'],
+    avec(
+      A_ENJEU,
+      qc(
+        ['Le juge', 'TOM. — Il a pris du pain parce qu’il avait faim.', 'LE JUGE. — Un vol reste un vol.'],
+        ENJEU,
+        justice,
+        'Observe l’accusation et l’excuse.',
+        [liberte, 'La discussion porte sur une faute, pas sur la parole.'],
+        ['le choix entre guerre et paix', 'Aucun combat n’est envisagé.'],
+      ),
     ),
-    qc(
-      ['La porte', 'LA GARDE. — La loi interdit de franchir cette porte.', 'NAÏM. — Ma sœur est de l’autre côté.'],
-      ENJEU,
-      loi,
-      'Relève ce que la loi interdit et ce que veut Naïm.',
-      [partage, 'Rien n’est partagé ici.'],
-      ['un concours de cuisine', 'Aucun plat n’est préparé.'],
+    avec(
+      A_ENJEU,
+      qc(
+        ['La porte', 'LA GARDE. — La loi interdit de franchir cette porte.', 'NAÏM. — Ma sœur est de l’autre côté.'],
+        ENJEU,
+        loi,
+        'Relève ce que la loi interdit et ce que veut Naïm.',
+        [partage, 'Aucun bien n’est à répartir.'],
+        [liberte, 'Naïm n’est pas empêché de parler.'],
+      ),
     ),
-    qc(
-      ['La moisson', 'LA MAIRE. — Le grain ira d’abord aux plus riches.', 'EDDA. — Et les autres ?'],
-      ENJEU,
-      partage,
-      'Observe qui reçoit le grain en premier.',
-      [liberte, 'Edda parle librement : ce n’est pas le débat.'],
-      ['un mariage', 'Aucun mariage n’est annoncé.'],
+    avec(
+      A_ENJEU,
+      qc(
+        ['La moisson', 'LA MAIRE. — Le grain ira d’abord aux plus riches.', 'EDDA. — Et les autres ?'],
+        ENJEU,
+        partage,
+        'Observe qui reçoit le grain en premier.',
+        [liberte, 'Edda parle librement : ce n’est pas le débat.'],
+        ['le choix entre guerre et paix', 'Aucun combat n’est envisagé.'],
+      ),
     ),
-    qc(
-      ['L’affiche', 'LE CHEF. — Arrachez cette affiche, elle me dérange.', 'ZINA. — Dire son avis n’est pas un crime.'],
-      ENJEU,
-      liberte,
-      'Repère l’affiche et la défense de l’avis.',
-      [partage, 'Aucun bien n’est à distribuer.'],
-      ['une chasse au trésor', 'Aucun trésor n’est cherché.'],
+    avec(
+      A_ENJEU,
+      qc(
+        [
+          'L’affiche',
+          'LE CHEF. — Arrachez cette affiche, elle me dérange.',
+          'ZINA. — Dire son avis n’est pas un crime.',
+        ],
+        ENJEU,
+        liberte,
+        'Repère l’affiche et la défense de l’avis.',
+        [partage, 'Aucun bien n’est à distribuer.'],
+        ['le choix d’un nouveau chef', 'Le chef est en place : on ne vote pas pour un autre.'],
+      ),
     ),
   ],
   reconnaitre: [
-    qc(
-      ['La nuit', 'ANTA. (elle baisse la voix) — Je mentirai au roi pour sauver mon frère.'],
-      'À quoi sert l’indication entre parenthèses ?',
-      'à diriger le jeu de l’actrice',
-      'Cherche ce que l’acteur doit faire avec sa voix.',
-      ['à faire parler le public', 'Le public ne dit pas ces mots.'],
-      ['à raconter une fin', 'La fin n’est pas annoncée.'],
-      ['à nommer l’auteur', 'Le nom de l’auteur n’y figure pas.'],
+    avec(
+      A_PARENTHESES,
+      qc(
+        ['La nuit', 'ANTA. (elle baisse la voix) — Je mentirai au roi pour sauver mon frère.'],
+        'À quoi sert l’indication entre parenthèses ?',
+        'à diriger le jeu de l’actrice',
+        'Cherche ce que l’acteur doit faire avec sa voix.',
+        ['à être prononcée à voix haute par Anta', 'Le texte entre parenthèses n’est pas dit.'],
+        ['à raconter ce qui s’est passé avant', 'Elle indique un geste présent, pas un fait passé.'],
+        ['à faire entendre la pensée du roi', 'Le roi ne parle pas et n’est pas décrit.'],
+      ),
     ),
-    qc(
-      ['Le choix', 'LÉON. — Si je parle, je trahis mon ami.', 'Si je me tais, un innocent est puni.'],
-      'Quelle situation Léon décrit-il ?',
-      'un dilemme',
-      'Compare les deux choix et leurs coûts.',
-      ['une comparaison', 'Aucun outil comme « comme » n’est utilisé.'],
-      ['un dénouement heureux', 'Aucune solution n’est trouvée.'],
-      ['un aparté comique', 'La situation est grave, pas comique.'],
+    avec(
+      A_DILEMME,
+      qc(
+        ['Le choix', 'LÉON. — Si je parle, je trahis mon ami.', 'Si je me tais, un innocent est puni.'],
+        'Quelle situation Léon décrit-il ?',
+        'un dilemme',
+        'Compare les deux choix et leurs coûts.',
+        ['un aparté', 'Rien n’indique qu’il cache ses paroles aux autres.'],
+        ['un dénouement', 'Aucune solution n’est trouvée.'],
+        ['une ironie', 'Léon pense ce qu’il dit.'],
+      ),
     ),
-    qc(
-      ['Les voix', 'CHŒUR DES HABITANTS. — La ville a peur, la ville attend.', 'LE ROI. — Qu’elle attende.'],
-      'Qui représente la voix collective de la Cité ?',
-      'le chœur des habitants',
-      'Cherche qui parle au nom de plusieurs.',
-      ['le roi', 'Le roi parle en son propre nom, pour le pouvoir.'],
-      ['l’auteur', 'L’auteur n’est pas un personnage de la scène.'],
-      ['le spectateur', 'Le spectateur ne parle pas dans cette scène.'],
+    avec(
+      A_CHOEUR,
+      qc(
+        ['Les voix', 'CHŒUR DES HABITANTS. — La ville a peur, la ville attend.', 'LE ROI. — Qu’elle attende.'],
+        'Qui représente la voix collective de la Cité ?',
+        'le chœur des habitants',
+        'Cherche qui parle au nom de plusieurs.',
+        ['le roi', 'Le roi parle en son propre nom, pour le pouvoir.'],
+        ['l’auteur', 'L’auteur n’est pas un personnage de la scène.'],
+        ['le spectateur', 'Le spectateur ne parle pas dans cette scène.'],
+      ),
     ),
-    qc(
-      [
-        'Le mythe',
-        'Une pièce moderne reprend l’histoire d’une jeune femme qui défie un roi.',
-        'Elle la situe dans une ville d’aujourd’hui.',
-      ],
-      'Pourquoi reprendre un ancien mythe ?',
-      'pour interroger le présent avec une question éternelle',
-      'Relie l’histoire ancienne et la ville d’aujourd’hui.',
-      ['pour éviter tout débat', 'La pièce défie un roi : le débat est au cœur.'],
-      ['pour réciter l’histoire sans rien changer', 'La ville d’aujourd’hui change le cadre.'],
-      ['pour donner une leçon de géographie', 'Le lieu sert l’action, pas une leçon.'],
+    avec(
+      A_MYTHE,
+      qc(
+        [
+          'Le mythe',
+          'Une pièce moderne reprend l’histoire d’une jeune femme qui défie un roi.',
+          'Elle la situe dans une ville d’aujourd’hui.',
+        ],
+        'Pourquoi reprendre un ancien mythe ?',
+        'pour interroger le présent avec une question éternelle',
+        'Relie l’histoire ancienne et la ville d’aujourd’hui.',
+        ['pour raconter fidèlement un fait historique', 'Un mythe n’est pas un évènement daté.'],
+        ['pour reconstituer la vie dans l’Antiquité', 'La pièce se passe dans une ville d’aujourd’hui.'],
+        ['pour faire oublier les conflits actuels', 'Défier un roi met au contraire un conflit en scène.'],
+      ),
     ),
-    qc(
-      ['Face à face', 'LE PÈRE. — Tu obéiras.', 'LA FILLE. — Je choisirai.'],
-      'Comment la scène montre-t-elle le conflit ?',
-      'par des répliques brèves qui s’opposent',
-      'Compare les verbes « obéiras » et « choisirai ».',
-      ['par un long récit au passé', 'Les répliques sont très courtes.'],
-      ['par une description du décor', 'Aucun décor n’est décrit.'],
-      ['par un dialogue d’accord', 'Les deux personnages s’opposent.'],
+    avec(
+      A_CONFLIT,
+      qc(
+        ['Face à face', 'LE PÈRE. — Tu obéiras.', 'LA FILLE. — Je choisirai.'],
+        'Comment la scène montre-t-elle le conflit ?',
+        'par des répliques brèves qui s’opposent',
+        'Compare les verbes « obéiras » et « choisirai ».',
+        ['par un monologue où un personnage hésite', 'Deux personnages parlent et aucun n’hésite.'],
+        ['par une longue didascalie', 'La scène ne contient aucune indication de jeu.'],
+        ['par un aparté adressé au public', 'Chacun parle à l’autre, sans rien cacher.'],
+      ),
     ),
   ],
   paires: [
@@ -815,11 +1208,11 @@ export const SCENE: Banque = {
     ),
     sa(
       ['Aparté', 'VERA, à part. — Il croit que je l’approuve.', 'VERA, haut. — Vous avez raison, Seigneur.'],
-      'Relève le verbe qui, dit à part, révèle que l’accord est faux.',
+      'Relève le verbe qui montre que l’autre se trompe.',
       ['croit'],
-      'Cherche le verbe qui montre l’erreur de l’autre.',
-      ['approuve', 'C’est ce que l’autre imagine, pas le verbe de l’erreur.'],
-      ['raison', '« Raison » est un nom, dans la parole fausse.'],
+      'Cherche, dans les paroles à part, ce que Vera dit de l’autre.',
+      ['approuve', 'Ce verbe désigne ce que l’autre imagine, pas son erreur de jugement.'],
+      ['raison', '« Raison » est un nom, dans la parole dite haut.'],
     ),
     sa(
       ['Deux valeurs', 'ADA. — Je dois la vérité à tous.', 'BEN. — Tu dois ta loyauté à ta famille.'],
@@ -848,69 +1241,110 @@ export const SCENE: Banque = {
   ],
   ordres: [],
   longs: [
-    long(
-      'La fontaine',
+    expliquer(
+      long(
+        'La fontaine',
+        [
+          'LE MAIRE. — La fontaine de Brivac sera fermée aux étrangers.',
+          'SOLÈNE. — Depuis quand la soif a-t-elle un passeport ?',
+          'LE MAIRE. (agacé) — La règle est la règle.',
+          'SOLÈNE, au public. — Et vous, vous vous taisez ?',
+        ],
+        [
+          t('La scène oppose', 'la règle et la solidarité', 'la parole et la censure', 'la richesse et la pauvreté'),
+          t('Le mot « agacé » est dans', 'une didascalie', 'une réplique', 'un aparté'),
+          t(
+            'En parlant au public, Solène',
+            'invite à prendre position',
+            'confie un secret au maire',
+            'finit par accepter la règle',
+          ),
+        ],
+        ['Le nom du besoin que Solène dit sans frontière est', 'soif', 'la soif'],
+        'Relève la décision, la réponse, puis l’appel au public.',
+      ),
+      'La solidarité, c’est l’aide due aux autres. Une didascalie n’est pas prononcée.',
       [
-        'LE MAIRE. — La fontaine de Brivac sera fermée aux étrangers.',
-        'SOLÈNE. — Depuis quand la soif a-t-elle un passeport ?',
-        'LE MAIRE. (agacé) — La règle est la règle.',
-        'SOLÈNE, au public. — Et vous, vous vous taisez ?',
+        'le maire ferme l’eau, Solène la défend pour tous',
+        'il figure entre parenthèses',
+        'sa question pousse les spectateurs à réagir',
+        'elle demande si ce besoin a un passeport',
       ],
-      [
-        t('La scène oppose', 'la règle et la solidarité', 'deux recettes', 'deux saisons'),
-        t('Le mot « agacé » est dans', 'une didascalie', 'une réplique', 'un titre'),
-        t('En parlant au public, Solène', 'invite à prendre position', 'raconte un rêve', 'quitte la pièce'),
-      ],
-      ['Le village de la scène s’appelle', 'Brivac'],
-      'Relève la décision, la réponse, puis l’appel au public.',
     ),
-    long(
-      'Le frère',
+    expliquer(
+      long(
+        'Le frère',
+        [
+          'ORLA. — Le roi interdit d’enterrer mon frère.',
+          'ISMAËL. — Alors obéis, tu vivras.',
+          'ORLA. — Vivre, et le laisser sans tombeau ?',
+          'ISMAËL. (il détourne les yeux) — Je ne t’aiderai pas.',
+        ],
+        [
+          t('Orla est prise entre', 'la loi et la famille', 'la liberté et la richesse', 'la paix et la guerre'),
+          t('Le geste d’Ismaël montre', 'sa gêne', 'son soutien à Orla', 'son autorité de roi'),
+          t('Un tel débat rappelle', 'la tragédie antique', 'la comédie de ruse', 'le reportage de presse'),
+        ],
+        ['Le verbe par lequel le roi impose sa volonté est', 'interdit'],
+        'Compare le choix d’Orla et celui d’Ismaël.',
+      ),
+      'La tragédie met en scène des choix graves, souvent tirés des mythes.',
       [
-        'ORLA. — Le roi interdit d’enterrer mon frère.',
-        'ISMAËL. — Alors obéis, tu vivras.',
-        'ORLA. — Vivre, et le laisser sans tombeau ?',
-        'ISMAËL. (il détourne les yeux) — Je ne t’aiderai pas.',
+        'l’ordre du roi s’oppose au devoir envers le frère',
+        'il détourne les yeux en refusant',
+        'la mort et la loi du roi viennent d’anciens mythes',
+        'la première réplique l’emploie à propos du roi',
       ],
-      [
-        t('Orla est prise entre', 'la loi et la famille', 'l’été et l’hiver', 'deux métiers'),
-        t('Le dernier geste de la scène montre', 'son malaise', 'sa joie', 'son courage au combat'),
-        t('Un tel débat rappelle', 'un ancien mythe', 'un mode d’emploi', 'une publicité'),
-      ],
-      ['Celui qui refuse d’aider s’appelle', 'Ismaël'],
-      'Compare le choix d’Orla et celui d’Ismaël.',
     ),
-    long(
-      'Le conseil',
+    expliquer(
+      long(
+        'Le conseil',
+        [
+          'LA PRÉSIDENTE. — Qui veut couper la forêt de Sarn pour agrandir la ville ?',
+          'UN MARCHAND. — Moi ! Des maisons pour tous !',
+          'UNE BERGÈRE. — Et nos bêtes, et l’ombre de l’été ?',
+          'LA PRÉSIDENTE. (longtemps silencieuse) — Votons.',
+        ],
+        [
+          t('La scène montre', 'un débat de la Cité', 'un monologue intérieur', 'une querelle de famille'),
+          t('Le silence de la présidente suggère', 'son hésitation', 'sa moquerie', 'son mépris pour la bergère'),
+          t('La bergère défend', 'les bêtes et la nature', 'le prix des maisons', 'l’agrandissement de la ville'),
+        ],
+        ['Le mot qui remet la décision au groupe est', 'votons'],
+        'Repère qui défend quoi, puis la façon de décider.',
+      ),
+      'La Cité désigne la communauté. Un débat y confronte des intérêts différents.',
       [
-        'LA PRÉSIDENTE. — Qui veut couper la forêt de Sarn pour agrandir la ville ?',
-        'UN MARCHAND. — Moi ! Des maisons pour tous !',
-        'UNE BERGÈRE. — Et nos bêtes, et l’ombre de l’été ?',
-        'LA PRÉSIDENTE. (longtemps silencieuse) — Votons.',
+        'plusieurs habitants discutent d’un choix commun',
+        'elle réfléchit longtemps avant de parler',
+        'elle parle de ses bêtes et de l’ombre',
+        'la présidente le prononce en dernier',
       ],
-      [
-        t('La scène montre', 'un débat de la Cité', 'une déclaration d’amour', 'une fable animale'),
-        t('Le silence de la présidente suggère', 'son hésitation', 'sa moquerie', 'sa colère'),
-        t('Le marchand défend', 'le logement', 'les bêtes', 'l’ombre'),
-      ],
-      ['La forêt en question s’appelle', 'Sarn'],
-      'Repère qui défend quoi, puis la façon de décider.',
     ),
-    long(
-      'La rumeur',
+    expliquer(
+      long(
+        'La rumeur',
+        [
+          'RAOUL. — On dit que Tiago a volé la caisse.',
+          'NINON. — « On dit » ? Qui l’a vu ?',
+          'RAOUL. (baissant la tête) — Personne.',
+          'NINON. — Alors on ne le condamne pas.',
+        ],
+        [
+          t('Ninon défend', 'la justice par la preuve', 'la loi sans discussion', 'la liberté de tout répéter'),
+          t('La didascalie montre que Raoul est', 'gêné', 'menaçant', 'sûr de lui'),
+          t('La scène invite le public à', 'juger avec prudence', 'suivre l’avis général', 'excuser tous les vols'),
+        ],
+        ['Le mot qui prouve qu’aucun témoin n’existe est', 'personne'],
+        'Relève la question de Ninon, puis la réponse de Raoul.',
+      ),
+      'Une rumeur est un bruit qui court. Une preuve permet de vérifier.',
       [
-        'RAOUL. — On dit que Tiago a volé la caisse.',
-        'NINON. — « On dit » ? Qui l’a vu ?',
-        'RAOUL. (baissant la tête) — Personne.',
-        'NINON. — Alors on ne le condamne pas.',
+        'elle demande qui a vu avant de condamner',
+        'il baisse la tête',
+        'Ninon refuse de condamner sans témoin',
+        'Raoul répond ainsi à la question « Qui l’a vu ? »',
       ],
-      [
-        t('Ninon défend', 'la justice par la preuve', 'la rumeur', 'la vengeance'),
-        t('La didascalie montre que Raoul est', 'gêné', 'triomphant', 'en colère'),
-        t('La scène invite le public à', 'juger avec prudence', 'croire tout bruit', 'punir vite'),
-      ],
-      ['L’accusé s’appelle', 'Tiago'],
-      'Relève la question de Ninon, puis la réponse de Raoul.',
     ),
   ],
 };
@@ -922,118 +1356,154 @@ const reportage = 'un reportage';
 const edito = 'un éditorial';
 const satire = 'une satire';
 
-export const ENGAGEMENT: Banque = {
+export const ENGAGEMENT: Banque3e = {
   decouvrir: [
-    qc(
-      ['À l’usine', 'Je suis allée à l’usine de Fargues.', 'J’ai interrogé les ouvrières et noté leurs paroles.'],
-      FORMEP,
-      reportage,
-      'Repère la journaliste sur le terrain et les témoignages.',
-      [satire, 'Personne n’est ridiculisé.'],
-      ['un conte merveilleux', 'Les faits sont recueillis sur place, sans magie.'],
+    avec(
+      A_FORMEP,
+      qc(
+        ['À l’usine', 'Je suis allée à l’usine de Fargues.', 'J’ai interrogé les ouvrières et noté leurs paroles.'],
+        FORMEP,
+        reportage,
+        'Repère la journaliste sur le terrain et les témoignages.',
+        [satire, 'Personne n’est ridiculisé.'],
+        [edito, 'La direction du journal ne donne pas son avis.'],
+      ),
     ),
-    qc(
-      ['Notre avis', 'La direction du journal estime que la bibliothèque doit rester ouverte.'],
-      FORMEP,
-      edito,
-      'Cherche qui donne son avis : la direction du journal.',
-      [reportage, 'Aucune enquête sur le terrain n’est racontée.'],
-      ['une recette', 'Le texte ne donne aucune préparation.'],
+    avec(
+      A_FORMEP,
+      qc(
+        ['Notre avis', 'La direction du journal estime que la bibliothèque doit rester ouverte.'],
+        FORMEP,
+        edito,
+        'Cherche qui donne son avis : la direction du journal.',
+        [reportage, 'Aucune enquête sur le terrain n’est racontée.'],
+        [satire, 'L’avis est dit sérieusement, sans moquerie.'],
+      ),
     ),
-    qc(
-      ['Le grand homme', 'Quel grand homme que ce maire : il a inauguré trois fois le même banc !'],
-      FORMEP,
-      satire,
-      'Repère la moquerie qui ridiculise un travers.',
-      [reportage, 'Le texte ne rapporte pas une enquête.'],
-      ['un mode d’emploi', 'Aucune consigne n’est donnée.'],
+    avec(
+      A_FORMEP,
+      qc(
+        ['Le grand homme', 'Quel grand homme que ce maire : il a inauguré trois fois le même banc !'],
+        FORMEP,
+        satire,
+        'Repère la moquerie qui ridiculise un travers.',
+        [reportage, 'Le texte ne rapporte pas une enquête.'],
+        [edito, 'Aucune direction de journal ne parle en son nom.'],
+      ),
     ),
-    qc(
-      [
-        'Les quais',
-        'Dès l’aube, sur les quais, j’ai vu les dockers charger les caisses.',
-        'L’un d’eux m’a raconté sa nuit.',
-      ],
-      FORMEP,
-      reportage,
-      'Relève ce que le journaliste a vu et entendu sur place.',
-      [satire, 'Aucune raillerie n’apparaît.'],
-      ['un poème d’amour', 'Aucun sentiment amoureux n’est exprimé.'],
+    avec(
+      A_FORMEP,
+      qc(
+        [
+          'Les quais',
+          'Dès l’aube, sur les quais, j’ai vu les dockers charger les caisses.',
+          'L’un d’eux m’a raconté sa nuit.',
+        ],
+        FORMEP,
+        reportage,
+        'Relève ce que le journaliste a vu et entendu sur place.',
+        [satire, 'Aucune raillerie n’apparaît.'],
+        [edito, 'Aucune opinion du journal n’est donnée.'],
+      ),
     ),
-    qc(
-      ['La rédaction', 'Notre journal le dit nettement : il faut protéger les arbres de la place.'],
-      FORMEP,
-      edito,
-      'Repère « notre journal » et « il faut ».',
-      [reportage, 'Le texte donne un avis, sans enquête.'],
-      ['une fable', 'Aucun animal ne parle.'],
+    avec(
+      A_FORMEP,
+      qc(
+        ['La rédaction', 'Notre journal le dit nettement : il faut protéger les arbres de la place.'],
+        FORMEP,
+        edito,
+        'Repère « notre journal » et « il faut ».',
+        [reportage, 'Le texte donne un avis, sans enquête.'],
+        [satire, 'La demande est sérieuse : personne n’est ridiculisé.'],
+      ),
     ),
-    qc(
-      ['Le savant ministre', 'Le ministre, si savant, croit que la pluie tombe parce qu’on la lui demande.'],
-      FORMEP,
-      satire,
-      'Repère le ton moqueur contre le personnage.',
-      [reportage, 'Aucun fait vérifié n’est rapporté.'],
-      ['une lettre de vacances', 'Personne n’écrit depuis un lieu de repos.'],
+    avec(
+      A_FORMEP,
+      qc(
+        ['Le savant ministre', 'Le ministre, si savant, croit que la pluie tombe parce qu’on la lui demande.'],
+        FORMEP,
+        satire,
+        'Repère le ton moqueur contre le personnage.',
+        [reportage, 'Aucun fait vérifié n’est rapporté.'],
+        [edito, 'Le texte se moque : il ne présente pas l’avis d’une direction.'],
+      ),
     ),
   ],
   reconnaitre: [
-    qc(
-      [
-        'Deux phrases',
-        'Phrase A : « Le conseil a voté la fermeture lundi. »',
-        'Phrase B : « Cette fermeture est une honte. »',
-      ],
-      'Quelle phrase exprime un jugement ?',
-      'la phrase B',
-      'Cherche le mot qui juge : « honte ».',
-      ['la phrase A', 'A donne un fait daté, sans jugement.'],
-      ['les deux phrases', 'A ne contient aucun mot de jugement.'],
-      ['aucune des deux', 'B contient un jugement net.'],
+    avec(
+      A_JUGEMENT,
+      qc(
+        [
+          'Deux phrases',
+          'Phrase A : « Le conseil a voté la fermeture lundi. »',
+          'Phrase B : « Cette fermeture est une honte. »',
+        ],
+        'Quelle phrase exprime un jugement ?',
+        'la phrase B',
+        'Cherche le mot qui juge : « honte ».',
+        ['la phrase A', 'A donne un fait daté, sans jugement.'],
+        ['les deux phrases', 'A ne contient aucun mot de jugement.'],
+        ['aucune des deux', 'B contient un jugement net.'],
+      ),
     ),
-    qc(
-      ['Le salaire', '« Merci, patron généreux, pour ce pain sec quotidien ! »'],
-      'Quel procédé le texte emploie-t-il pour critiquer ?',
-      'l’ironie',
-      'Compare le remerciement avec le « pain sec ».',
-      ['la description neutre', 'Le mot « généreux » n’est pas neutre.'],
-      ['le reportage', 'Rien n’est recueilli sur le terrain.'],
-      ['la comparaison', 'Aucun outil « comme » n’est utilisé.'],
+    avec(
+      A_PROCEDE,
+      qc(
+        ['Le salaire', '« Merci, patron généreux, pour ce pain sec quotidien ! »'],
+        'Quel procédé le texte emploie-t-il pour critiquer ?',
+        'l’ironie',
+        'Compare le remerciement avec le « pain sec ».',
+        ['la description neutre', 'Le mot « généreux » n’est pas neutre.'],
+        ['le reportage', 'Rien n’est recueilli sur le terrain.'],
+        ['la comparaison', 'Aucun outil « comme » n’est utilisé.'],
+      ),
     ),
-    qc(
-      [
-        'Lettre ouverte',
-        '« Monsieur le Maire, je vous écris devant tous les lecteurs :',
-        'rouvrez l’école de Tilleul ! »',
-      ],
-      'Pourquoi publier cette lettre au lieu de l’envoyer seulement ?',
-      'pour que le public prenne conscience de la cause',
-      'Cherche qui lit : le maire et tous les lecteurs.',
-      ['pour garder le secret', 'Elle est publiée : rien n’est secret.'],
-      ['pour raconter un voyage', 'Aucun voyage n’est raconté.'],
-      ['pour amuser sans rien demander', 'La lettre demande la réouverture.'],
+    avec(
+      A_OUVERTE,
+      qc(
+        [
+          'Lettre ouverte',
+          '« Monsieur le Maire, je vous écris devant tous les lecteurs :',
+          'rouvrez l’école de Tilleul ! »',
+        ],
+        'Pourquoi publier cette lettre au lieu de l’envoyer seulement ?',
+        'pour que le public prenne conscience de la cause',
+        'Cherche qui lit : le maire et tous les lecteurs.',
+        ['pour informer le maire seul', 'La lettre vise aussi tous les lecteurs.'],
+        [
+          'pour rendre compte d’une enquête de terrain',
+          'Elle réclame une réouverture : elle ne rapporte pas d’enquête.',
+        ],
+        ['pour se moquer du maire sans rien demander', 'La lettre demande clairement la réouverture.'],
+      ),
     ),
-    qc(
-      [
-        'Les mots choisis',
-        'Titre A : « Des familles dorment dehors. »',
-        'Titre B : « Des campements gênent le quartier. »',
-      ],
-      'Que montre la différence entre ces titres ?',
-      'les mots choisis orientent le regard',
-      'Compare « familles » et « campements ».',
-      ['les deux titres disent la même chose', 'Les mots ne désignent pas la même réalité.'],
-      ['le titre B est une satire', 'Aucune moquerie n’apparaît.'],
-      ['les deux sont des poèmes', 'Ce sont des titres de presse.'],
+    avec(
+      A_TITRES,
+      qc(
+        [
+          'Les mots choisis',
+          'Titre A : « Des familles dorment dehors. »',
+          'Titre B : « Des campements gênent le quartier. »',
+        ],
+        'Que montre la différence entre ces titres ?',
+        'les mots choisis orientent le regard',
+        'Compare « familles » et « campements ».',
+        ['les deux titres disent la même chose', 'Les mots ne présentent pas les personnes de la même façon.'],
+        ['le titre B est une satire', 'Aucune moquerie n’apparaît.'],
+        ['chaque titre est un reportage complet', 'Un titre seul ne rapporte pas une enquête.'],
+      ),
     ),
-    qc(
-      ['La plume', 'Un reporter veut « porter la plume dans la plaie ».'],
-      'Que veut-il dire par cette image ?',
-      'montrer ce qui fait mal et qu’on cache',
-      'Pense à la plaie : ce qui blesse la société.',
-      ['écrire avec une plume cassée', 'C’est une image, pas un objet.'],
-      ['flatter les puissants', 'La « plaie » désigne un mal, pas une louange.'],
-      ['éviter les sujets difficiles', 'Il s’approche au contraire de ce qui fait mal.'],
+    avec(
+      A_PLAIE,
+      qc(
+        ['La plume', 'Un reporter veut « porter la plume dans la plaie ».'],
+        'Que veut-il dire par cette image ?',
+        'montrer ce qui fait mal et qu’on cache',
+        'Pense à la plaie : ce qui blesse la société.',
+        ['inventer des malheurs pour émouvoir', 'Un reporter montre des faits : il ne les invente pas.'],
+        ['flatter les puissants', 'La « plaie » désigne un mal, pas une louange.'],
+        ['raconter ses propres souffrances', 'La plaie désigne ici un mal de la société.'],
+      ),
     ),
   ],
   paires: [
@@ -1149,68 +1619,104 @@ export const ENGAGEMENT: Banque = {
   ],
   ordres: [],
   longs: [
-    long(
-      'La cantine',
+    expliquer(
+      long(
+        'La cantine',
+        [
+          'J’ai passé une semaine à la cantine de Morlac.',
+          'Chaque midi, trente repas finissent à la poubelle.',
+          '« On nous sert trop », dit une élève.',
+          'Ce gâchis, dans un pays où certains ont faim, est insupportable.',
+        ],
+        [
+          t('Le début du texte relève', 'du reportage', 'de l’éditorial', 'de la satire'),
+          t('« Trente repas » est', 'un fait observé', 'un jugement', 'une parole d’élève'),
+          t('Les mots entre guillemets sont', 'un témoignage recueilli', 'un avis du journaliste', 'une antiphrase'),
+        ],
+        ['L’adjectif qui exprime le jugement du journaliste est', 'insupportable'],
+        'Sépare ce que le journaliste observe de ce qu’il pense.',
+      ),
+      'Un fait se vérifie. Un témoignage rapporte des paroles. Un jugement donne un avis.',
       [
-        'J’ai passé une semaine à la cantine de Morlac.',
-        'Chaque midi, trente repas finissent à la poubelle.',
-        '« On nous sert trop », dit une élève.',
-        'Ce gâchis, dans un pays où certains ont faim, est insupportable.',
+        'le journaliste a passé une semaine sur place',
+        'ce nombre peut se compter',
+        'une élève les a prononcés',
+        'il dit ce que l’auteur pense du gâchis',
       ],
-      [
-        t('Le début du texte relève', 'du reportage', 'du conte', 'de la poésie amoureuse'),
-        t('« Trente repas » est', 'un fait observé', 'un jugement', 'une métaphore'),
-        t('« Insupportable » exprime', 'un jugement', 'une mesure', 'une citation d’élève'),
-      ],
-      ['La cantine se trouve à', 'Morlac'],
-      'Sépare ce que le journaliste observe de ce qu’il pense.',
     ),
-    long(
-      'Le grand parking',
+    expliquer(
+      long(
+        'Le grand parking',
+        [
+          'Bravo au conseil de Villars : il remplace un jardin par un parking.',
+          'Les oiseaux, ravis, feront leur nid dans les pots d’échappement.',
+          'Enfin une ville où l’on respire le goudron !',
+        ],
+        [
+          t('Ce texte est', 'une satire', 'un reportage', 'un éditorial sérieux'),
+          t('Le procédé principal est', 'l’ironie', 'la comparaison', 'le témoignage'),
+          t('L’auteur veut en réalité', 'critiquer la décision', 'féliciter le conseil', 'informer sans juger'),
+        ],
+        ['Le premier mot, un éloge à comprendre à l’envers, est', 'bravo'],
+        'Compare « Bravo » avec les conséquences décrites.',
+      ),
+      'La satire se moque pour critiquer. L’ironie dit le contraire de la pensée.',
       [
-        'Bravo au conseil de Villars : il remplace un jardin par un parking.',
-        'Les oiseaux, ravis, feront leur nid dans les pots d’échappement.',
-        'Enfin une ville où l’on respire le goudron !',
+        'il ridiculise une décision du conseil',
+        'les oiseaux « ravis » disent l’inverse du vrai',
+        'les conséquences décrites sont mauvaises',
+        'il félicite alors que l’auteur désapprouve',
       ],
-      [
-        t('Ce texte est', 'satirique', 'un reportage neutre', 'un mode d’emploi'),
-        t('Le procédé principal est', 'l’ironie', 'la définition', 'la liste de chiffres'),
-        t('L’auteur veut en réalité', 'critiquer la décision', 'féliciter le conseil', 'vendre un parking'),
-      ],
-      ['La ville visée s’appelle', 'Villars'],
-      'Compare « Bravo » avec les conséquences décrites.',
     ),
-    long(
-      'Aux lecteurs',
+    expliquer(
+      long(
+        'Aux lecteurs',
+        [
+          'Notre rédaction a enquêté à Auvers sur la fermeture de la gare.',
+          'Trois cents voyageurs l’empruntent chaque matin.',
+          'Nous pensons qu’une ville sans train est une ville oubliée.',
+          'Nous demandons aux élus de revenir sur leur choix.',
+        ],
+        [
+          t('Les trois cents voyageurs sont', 'une information', 'une opinion', 'un témoignage'),
+          t('La phrase sur la ville sans train est', 'un avis de la rédaction', 'un fait mesuré', 'une parole d’élu'),
+          t('L’ensemble ressemble à', 'un éditorial', 'une satire', 'un reportage neutre'),
+        ],
+        ['Le verbe qui introduit la requête aux élus est', 'demandons', 'nous demandons'],
+        'Repère le chiffre, l’opinion, puis la demande.',
+      ),
+      'Un éditorial engage la direction d’un journal. Un reportage rapporte une enquête.',
       [
-        'Notre rédaction a enquêté à Auvers sur la fermeture de la gare.',
-        'Trois cents voyageurs l’empruntent chaque matin.',
-        'Nous pensons qu’une ville sans train est une ville oubliée.',
-        'Nous demandons aux élus de revenir sur leur choix.',
+        'ce nombre peut se vérifier',
+        '« Nous pensons » annonce un avis',
+        'la rédaction prend parti et réclame un changement',
+        'la dernière phrase l’emploie après « Nous »',
       ],
-      [
-        t('Les trois cents voyageurs sont', 'une information', 'une métaphore', 'une injure'),
-        t('« Nous pensons » introduit', 'une opinion', 'un chiffre', 'une didascalie'),
-        t('La dernière phrase veut', 'agir sur le réel', 'amuser sans but', 'décrire un paysage'),
-      ],
-      ['La gare menacée est à', 'Auvers'],
-      'Repère le chiffre, l’opinion, puis la demande.',
     ),
-    long(
-      'La plume',
+    expliquer(
+      long(
+        'La plume',
+        [
+          'À Sérac, personne ne parlait des logements humides.',
+          'Une romancière devenue reporter a frappé à toutes les portes.',
+          'Ses articles ont montré les murs noirs et la toux des enfants.',
+          'Un mois plus tard, la ville annonçait des travaux.',
+        ],
+        [
+          t('La romancière travaille ici comme', 'journaliste de terrain', 'éditorialiste', 'autrice de satire'),
+          t('Les articles révèlent', 'une réalité cachée', 'l’avis de la mairie', 'une fiction inspirée de faits'),
+          t('La fin montre que les mots peuvent', 'agir sur le réel', 'seulement distraire', 'remplacer les travaux'),
+        ],
+        ['Le verbe qui montre qu’elle est allée chercher les faits chez les gens est', 'frappé', 'a frappé'],
+        'Relie le silence, les articles et les travaux annoncés.',
+      ),
+      'Un reportage recueille des informations sur place. Un éditorial donne un avis.',
       [
-        'À Sérac, personne ne parlait des logements humides.',
-        'Une romancière devenue reporter a frappé à toutes les portes.',
-        'Ses articles ont montré les murs noirs et la toux des enfants.',
-        'Un mois plus tard, la ville annonçait des travaux.',
+        'elle enquête de porte en porte',
+        'personne ne parlait de ces logements',
+        'la ville annonce des travaux ensuite',
+        'elle l’a fait à toutes les portes',
       ],
-      [
-        t('La romancière est devenue', 'journaliste', 'actrice', 'maire'),
-        t('Les articles révèlent', 'une réalité cachée', 'une fiction magique', 'une histoire d’amour'),
-        t('La fin montre que les mots peuvent', 'changer le réel', 'rester sans effet', 'effacer les murs'),
-      ],
-      ['La ville de l’enquête s’appelle', 'Sérac'],
-      'Relie le silence, les articles et les travaux annoncés.',
     ),
   ],
 };
