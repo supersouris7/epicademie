@@ -81,7 +81,7 @@ test('captures : menus simplifiés', async ({ page }, info) => {
     await expect(page.getByRole('button', { name: 'Survie', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: /verrouillé/ })).toHaveCount(0);
     await page.screenshot({ path: `${dir}/${name}-${id}-2-accueil.png`, fullPage: true });
-    await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+    await page.getByRole('button', { name: 'Histoire', exact: true }).click();
     const emperor = page.getByRole('dialog', { name: 'L’Empereur du Savoir' });
     await emperor
       .or(page.getByRole('button', { name: 'Maths', exact: true }))

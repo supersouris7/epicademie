@@ -21,8 +21,8 @@ const BUDGETS = {
   startAdmin: 125 * KB,
   /** Plus gros morceau de code, toutes matières comprises (français : contenu 3e, lot fr-3e-06 : 520 → 560 Ko). */
   biggestChunk: 560 * KB,
-  /** Total du JavaScript du build. */
-  totalJs: 2800 * KB,
+  /** Total du JavaScript du build (contenu des matières ajouté lot après lot, chargé à la demande : 2800 → 3200 Ko). */
+  totalJs: 3200 * KB,
 };
 
 const dist = new URL('../dist/', import.meta.url).pathname;

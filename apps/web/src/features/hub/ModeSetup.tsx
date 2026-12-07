@@ -29,7 +29,7 @@ import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { DefiLockDialog, lockMessage, useBestScores, useDefiAccess } from '../defis/index.ts';
-import { ModeBanner } from './ModeBanner.tsx';
+import { ModeBanner } from '../../shared/ui/game/ModeBanner.tsx';
 import { DefiSubjects } from './DefiSubjects.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { useEntrance } from '../../shared/lib/entrance.ts';
@@ -191,7 +191,7 @@ function StoryPath({
   const rebuilt = relics.filter((r) => r.won === r.max).length;
   const emperor = assetSrc('bosses-empereur-empereur');
   return (
-    <PathList compact label="Chemin des matières">
+    <PathList label="Chemin des matières">
       {SUBJECTS.map((s) => {
         const label = subjectLabel(s.id, grade);
         const { won, max } = s.available ? relicOf(s.id) : { won: 0, max: 0 };
