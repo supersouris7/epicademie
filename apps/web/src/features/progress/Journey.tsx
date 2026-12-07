@@ -15,7 +15,7 @@ import { masteryOf } from '../../shared/lib/progress.ts';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 
-function Effort({ effort }: { readonly effort: Journey['effort'] }) {
+export function Effort({ effort }: { readonly effort: Journey['effort'] }) {
   const { series, days, reworked, pauseDays } = effort;
   return (
     <section aria-labelledby="efforts" className="cartoon bg-surface flex flex-col gap-2 p-4">
@@ -122,7 +122,6 @@ export function JourneySections({
   const { data } = useJourney(profile.id);
   return (
     <>
-      {data && <Effort effort={data.effort} />}
       {data && <Gains journey={data} />}
       <KnowHow profile={profile} states={states} />
     </>
