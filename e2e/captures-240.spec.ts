@@ -42,7 +42,7 @@ async function openBattle(page: Page): Promise<BattleView> {
     )
   )
     await daily.click();
-  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   const emperor = page.getByRole('dialog', { name: 'L’Empereur du Savoir' });
   const met = await emperor.waitFor({ state: 'visible', timeout: 3000 }).then(
     () => true,

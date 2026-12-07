@@ -42,7 +42,7 @@ const EXPERIENCES: readonly Experience[] = [
   { texte: 'On lance un dé à 4 faces numérotées de 1 à 4.', issues: ['1', '2', '3', '4'], impossible: '0' },
 ];
 
-const issesN1 = (rng: Rng): QuestionDraft => {
+export const issesN1 = (rng: Rng): QuestionDraft => {
   const e = rng.pick(EXPERIENCES);
   const complete = liste(e.issues);
   const manque = e.issues.length > 2 ? liste(e.issues.slice(0, -1)) : at(e.issues, 0);
@@ -364,7 +364,7 @@ const chancesN5 = (rng: Rng): QuestionDraft => {
 
 // ——— Comparer des chances ———
 
-const comparerN1 = (rng: Rng): QuestionDraft => {
+export const comparerN1 = (rng: Rng): QuestionDraft => {
   const o = rng.pick(OBJETS);
   const [c1, c2] = rng.shuffle(COUL);
   const a = rng.int(6, 10);

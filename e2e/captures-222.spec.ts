@@ -30,7 +30,7 @@ test('captures : encadré équipement', async ({ page }, info) => {
   await page.getByLabel('Date de naissance').fill('2014-03-09');
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
   await createFirstProfile(page);
-  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   const box = page.locator('section[aria-labelledby="equipement"]');

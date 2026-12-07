@@ -84,6 +84,10 @@ const REPRISES = [
   'p5-referentiel',
   'p5-mouvement-uniforme',
   'p5-vitesse-moyenne',
+  'a5-preterit-regulier',
+  'a5-preterit',
+  'a5-preterit-did',
+  'a5-phrase',
   'g6-prefectures',
   'g6-continents-oceans',
   'g6-fleuves-montagnes',
@@ -421,6 +425,10 @@ const REPRISES = [
   'h5-grandes-decouvertes',
   'h5-humanisme-reformes',
   'h5-prince-roi-absolu',
+  'v5-meteo-climat',
+  'v5-seismes',
+  'v5-volcans',
+  'v5-risques',
 ];
 
 describe('détecteur : catalogue', () => {
