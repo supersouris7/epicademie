@@ -429,6 +429,10 @@ const REPRISES = [
   'a5-could',
   'a5-souhait',
   'a5-opinion',
+  'v5-meteo-climat',
+  'v5-seismes',
+  'v5-volcans',
+  'v5-risques',
 ];
 
 describe('détecteur : catalogue', () => {
