@@ -160,6 +160,7 @@ const migrants: Notion = {
     },
     {
       q: 'Combien de migrants internationaux comptait-on dans le monde en 2024 ?',
+      indice: 'Les migrants sont très nombreux, mais restent une petite minorité des humains.',
       bulles: [
         'Pense à l’ordre de grandeur : on compte ici en centaines de millions.',
         'Retrouve le chiffre des Nations unies pour 2024, cité dans la leçon.',
@@ -178,6 +179,7 @@ const migrants: Notion = {
     },
     {
       q: 'En 2024, quelle part de la population mondiale les migrants internationaux représentaient-ils ?',
+      indice: 'Les migrants sont très nombreux, mais restent une petite minorité des humains.',
       bulles: [
         'Imagine cent habitants de la planète pris au hasard.',
         'Retiens que moins de quatre sur cent sont des migrants internationaux.',
@@ -235,7 +237,7 @@ const migrants: Notion = {
           why: 'Les migrations transnationales franchissent justement des frontières.',
         },
       ],
-      gap: ['Une migration d’un pays des « Suds » vers un autre pays des « Suds » est dite Sud-', '.', ['Sud']],
+      gap: ['Tous les flux ne vont pas vers les « Nords » : il existe aussi des migrations Sud-', '.', ['Sud']],
       choix: ['Sud', 'Nord', 'Est'],
       quote: P_SUDS,
       explain: 'Beaucoup de migrations se font à l’intérieur d’un même continent, entre pays des « Suds ».',
@@ -327,8 +329,8 @@ const migrants: Notion = {
     {
       q: 'Sur quels deux continents vivent le plus de migrants internationaux ?',
       bulles: [
-        'Cherche les continents où beaucoup de personnes nées ailleurs sont installées.',
-        'Retiens que l’Europe n’est pas la seule en tête.',
+        'Garde l’Europe : beaucoup de personnes nées ailleurs y vivent.',
+        'Cherche l’autre grand continent d’accueil, situé à l’est de l’Europe.',
       ],
       a: 'l’Asie et l’Europe',
       wrong: [
@@ -337,8 +339,8 @@ const migrants: Notion = {
           why: 'L’Afrique comme l’Océanie comptent moins de migrants installés que l’Europe ou l’Asie.',
         },
         {
-          label: 'l’Océanie et l’Antarctique',
-          why: 'L’Océanie comme l’Antarctique comptent moins de migrants installés que l’Europe ou l’Asie.',
+          label: 'l’Amérique du Nord et l’Océanie',
+          why: 'Elles accueillent des migrants, mais moins que l’Europe ou l’Asie.',
         },
         {
           label: 'l’Afrique et l’Amérique du Sud',
@@ -382,7 +384,7 @@ const migrants: Notion = {
           label: 'oui, elles deviennent toutes réfugiées',
           why: 'Le statut de réfugié a une définition juridique différente.',
         },
-        { label: 'non, car personne n’est déplacé pour ce motif', why: 'Ces déplacements existent et augmentent.' },
+        { label: 'non, car personne n’est déplacé pour ce motif', why: 'Ces déplacements existent bien.' },
       ],
       gap: ['L’immense majorité des déplacés environnementaux restent dans le même ', '.', ['pays']],
       choix: ['pays', 'bateau', 'hôtel'],
@@ -488,6 +490,10 @@ const migrants: Notion = {
         'transfert d’argent',
         'transferts de fonds',
         'transfert de fonds',
+        'les transferts d’argent',
+        'des transferts d’argent',
+        'les transferts de fonds',
+        'des transferts de fonds',
         'remise',
       ],
       traps: [
@@ -688,7 +694,7 @@ const migrants: Notion = {
             'Relis la ligne 2 : la professeure ne nie pas ces flux.',
             'Repère le mot « partie » : il y a aussi d’autres flux.',
           ],
-          a: 'les flux des pays précaires vers les pays favorisés ne sont qu’une partie du total',
+          a: 'les flux des pays pauvres vers les pays riches ne sont qu’une partie du total',
           wrong: [
             {
               label: 'aucun migrant ne va vers un pays riche',
@@ -735,7 +741,7 @@ const tourisme: Notion = {
         'Pense aux foules dans les aéroports pendant les vacances.',
         'Compare avec les déplacements du passé : y en a-t-il eu autant ?',
       ],
-      a: 'c’est le mouvement de population le plus massif que le monde ait connu',
+      a: 'le mouvement de population le plus massif jamais connu',
       wrong: [
         { label: 'un phénomène rare et en voie de disparition', why: 'Au contraire, ses flux sont immenses.' },
         { label: 'un déplacement limité à un seul continent', why: 'Il relie des pays du monde entier.' },
@@ -896,7 +902,7 @@ const tourisme: Notion = {
       q: 'À l’échelle mondiale, quel tourisme est le plus important : domestique (dans son pays) ou international ?',
       bulles: [
         'Pense à tes camarades : beaucoup passent leurs vacances dans leur pays.',
-        'Pense maintenant au monde entier.',
+        'Imagine la même habitude dans tous les pays du monde.',
       ],
       a: 'le tourisme domestique, largement supérieur',
       wrong: [
@@ -1044,7 +1050,7 @@ const tourisme: Notion = {
       title: 'La baie d’Orsane (lieu fictif)',
       lines: [
         'Sur la côte, des hôtels et une promenade ont été construits pour les vacanciers ; des habitants y vivent toute l’année.',
-        'À l’entrée de la baie, un enclos privé, géré par une seule société, loge ses clients derrière un portail.',
+        'À l’entrée de la baie, un village de vacances privé, géré par une seule société, loge ses clients derrière un portail.',
         'Sur la colline, les visiteurs viennent voir des ruines pendant une heure, puis repartent.',
       ],
       qs: [
@@ -1219,7 +1225,7 @@ const vocabulaire: Notion = {
   title: 'Le vocabulaire des mobilités humaines',
   hint: 'Cherche le critère du mot : la durée, la frontière franchie, la raison du départ ou le point de vue.',
   memo: [
-    'La **mobilité** est un changement de lieu : la **migration** change durablement le domicile, le **tourisme** dure un an au plus.',
+    'La **mobilité** est un changement de lieu : la **migration** change durablement le domicile, le **tourisme** dure d’une nuit à un an.',
     'Une même personne est un **émigré** pour le pays de départ et un **immigré** pour le pays d’arrivée.',
     'L’**excursionniste** rentre le jour même ; une **diaspora** est une population dispersée qui garde des liens.',
   ],
