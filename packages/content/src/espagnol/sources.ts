@@ -240,4 +240,21 @@ export const SOURCES: readonly Source[] = [
       ['tener', 'tener', '2024'],
     ] as const
   ).map(([id, word, textDate]) => ({ ...dpd(id, word), textDate, consultedOn: CONSULTED_ES_4E_05 })),
+  // Lot es-3e-01 (futur et passé composé) : inventaires de grammaire du Plan curricular, copies d’archive.
+  {
+    id: 'cervantes-pcic-futuro',
+    title: 'Plan curricular del Instituto Cervantes, « Gramática. Inventario B1-B2 », 9.1.4. Futuro imperfecto',
+    publisher: 'Instituto Cervantes',
+    url: 'https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm',
+    textDate: '2025',
+    consultedOn: '2026-12-07',
+  },
+  {
+    id: 'cervantes-pcic-perfecto',
+    title: 'Plan curricular del Instituto Cervantes, « Gramática. Inventario A1-A2 », 9.1.6. Pretérito perfecto',
+    publisher: 'Instituto Cervantes',
+    url: 'https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm',
+    textDate: '2025',
+    consultedOn: '2026-12-07',
+  },
 ];
