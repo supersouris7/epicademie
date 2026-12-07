@@ -39,6 +39,16 @@ const dle = (id: string, word: string): Source => ({
 
 /** Sources d’espagnol (registre : `sources.ts` à la racine du paquet). */
 export const SOURCES: readonly Source[] = [
+  // Lot es-4e-06 (écouter et comprendre) : copies d’archive web.archive.org.
+  {
+    id: 'cervantes-pcic-referentes-culturales',
+    title: 'Plan curricular del Instituto Cervantes, « 10. Referentes culturales. Inventario »',
+    publisher: 'Instituto Cervantes',
+    url: 'https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/10_referentes_culturales_inventario.htm',
+    textDate: '2026',
+    consultedOn: '2026-12-07',
+  },
+  { ...dle('andalusi', 'andalusí'), consultedOn: '2026-12-07' },
   {
     id: 'espagnol-college-2025',
     title: 'Programme d’espagnol pour les classes de collège (annexe 9 de l’arrêté du 5 mai 2025)',

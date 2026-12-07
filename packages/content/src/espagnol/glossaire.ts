@@ -320,4 +320,32 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Pronom collé à la fin du verbe, en un seul mot.',
     example: '« leerlo » : « leer » suivi de « lo ».',
   },
+  {
+    id: 'chronologie',
+    word: 'chronologie',
+    forms: ['chronologie'],
+    definition: 'L’ordre dans lequel les événements se passent.',
+    example: 'D’abord le repas, puis le match : voilà la chronologie.',
+  },
+  {
+    id: 'replique',
+    word: 'réplique',
+    forms: ['réplique', 'répliques'],
+    definition: 'Ce qu’une personne dit à son tour dans un dialogue.',
+    example: '« ¿Qué tal? » est une réplique.',
+  },
+  {
+    id: 'al-andalus',
+    word: 'al-Ándalus',
+    forms: ['al-Ándalus', 'Al-Ándalus'],
+    definition: 'Nom donné à l’Espagne musulmane.',
+    example: 'L’Alhambra rappelle al-Ándalus.',
+  },
+  {
+    id: 'prehispanique',
+    word: 'préhispanique',
+    forms: ['préhispanique', 'préhispaniques'],
+    definition: 'Qui existait en Amérique avant l’arrivée des Espagnols.',
+    example: 'Les pyramides aztèques sont préhispaniques.',
+  },
 ];
