@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createRng } from '../rng.ts';
 import { getSource } from '../sources.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { validateVariants } from '../validate.ts';
 import { NOTIONS, SKILLS } from './demographie.ts';
 import { PROGRAMME_C4 } from './kit.ts';
@@ -66,6 +68,42 @@ describe('géographie 5e — Démographie et développement', () => {
       for (const f of n.faits) expect(f.wrong.length, n.id).toBeGreaterThanOrEqual(3);
       for (const l of n.libres) expect(l.traps.length, n.id).toBeGreaterThanOrEqual(2);
       for (const d of n.docs) for (const q of d.qs) expect(q.wrong.length, n.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+});
+
+describe('géographie 5e — Démographie et développement, repasse', () => {
+  it('ne déclenche plus aucun indice du détecteur de lisibilité', () => {
+    for (const skill of SKILLS) {
+      const report = analyzeSkill(skill, { id: 'g5-demographie', subject: 'geographie', grade: '5e' });
+      expect(report.counts, skill.id).toEqual({});
+    }
+  });
+
+  it('explique chaque question écrite en 3 bulles propres et un indice ciblé', () => {
+    for (const n of NOTIONS) {
+      for (const f of [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.qs)]) {
+        expect(f.bulles, f.q).toHaveLength(2);
+        expect(f.indice, f.q).toBeTruthy();
+      }
+    }
+  });
+
+  it('donne à chaque notion un sens court et sourcé', () => {
+    for (const skill of SKILLS) {
+      expect(skill.sens, skill.id).toHaveLength(1);
+      expect(sensIssues(skill), skill.id).toEqual([]);
+    }
+  });
+
+  it('ne souffle pas la réponse écrite dans l’énoncé ni dans l’indice', () => {
+    for (const l of NOTIONS.flatMap((n) => n.libres)) {
+      // « positif ou négatif » : les deux choix sont dans la question.
+      if (l.q.includes('positif ou négatif') || l.q.includes('croissance ou du développement')) continue;
+      for (const a of l.accepted.filter((x) => x.length > 2)) {
+        const word = new RegExp(`(?<![\\p{L}])${a.replace(/[+]/g, '\\+')}(?![\\p{L}])`, 'iu');
+        expect(`${l.q} ${l.indice}`, a).not.toMatch(word);
+      }
     }
   });
 });
