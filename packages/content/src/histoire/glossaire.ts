@@ -321,7 +321,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
   {
     id: 'esclavage',
     word: 'esclavage',
-    forms: ['esclavage', 'esclaves'],
+    forms: ['esclavage', 'esclaves', 'esclave'],
     definition:
       'Situation où une personne est forcée de travailler et appartient à un maître : c’est une grande injustice.',
     example: 'Des Africains ont été réduits en esclavage.',
@@ -731,7 +731,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
   {
     id: 'prefet',
     word: 'préfet',
-    forms: ['préfet', 'prefet'],
+    forms: ['préfet', 'prefet', 'préfets'],
     definition: 'La personne qui représente le gouvernement dans un département.',
     example: 'Haussmann est le préfet de la Seine.',
   },
@@ -2632,6 +2632,27 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['consul', 'consuls'],
     definition: 'Sous le Consulat (à partir de 1799), un des dirigeants de l’État ; Bonaparte est le Premier consul.',
     example: 'Bonaparte devient consul à vie en 1802.',
+  },
+  {
+    id: 'academie',
+    word: 'académie',
+    forms: ['académie', 'académies'],
+    definition: 'Une société de savants et d’écrivains qui se réunissent pour étudier et débattre.',
+    example: 'Une académie organise un concours d’idées.',
+  },
+  {
+    id: 'convention',
+    word: 'Convention',
+    forms: ['convention', 'la convention'],
+    definition: 'L’assemblée élue qui dirige la France à partir de septembre 1792.',
+    example: 'La Convention juge Louis XVI.',
+  },
+  {
+    id: 'depute',
+    word: 'député',
+    forms: ['député', 'députés'],
+    definition: 'Une personne choisie pour représenter d’autres personnes dans une assemblée.',
+    example: 'Les députés votent un texte.',
   },
   {
     id: 'seconde-revolution-industrielle',

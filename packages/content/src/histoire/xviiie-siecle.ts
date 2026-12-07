@@ -1,38 +1,85 @@
 import type { Skill } from '../types.ts';
-import { notion, type Notion } from './kit.ts';
+import { notionGuidee, type NotionGuidee } from './avant-la-france-guide.ts';
+import type { Preuve } from './kit.ts';
 import { PREUVES as P } from './xviiie-siecle-sources.ts';
 
 /**
- * 4e, thème 1 « Le XVIIIe siècle : expansions, Lumières et révolutions » (lot hi-4e-01). Les faits sont dans
- * `xviiie-siecle-sources.ts` avec leur citation exacte ; les textes à lire du niveau 5 sont écrits pour l'exercice.
+ * 4e, thème 1 « Le XVIIIe siècle : expansions, Lumières et révolutions » (lot hi-4e-01, repassé par rp-hi-4e-01). Les
+ * faits sont dans `xviiie-siecle-sources.ts` avec leur citation exacte ; les textes à lire du niveau 5 sont écrits pour
+ * l'exercice.
  */
+
+export const SOURCE_PROGRAMME = 'cycle4-2020';
+const SOURCE_RESSOURCE = 'eduscol-4e-xviiie';
+
+const PROGRAMME = 'Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020), histoire, classe de quatrième';
+
+const CREDIT = 'Texte écrit pour l’exercice, d’après le programme de quatrième.';
+
+/** Repère daté de la remise en ordre (niveau 3), du plus ancien au plus récent. */
+type Repere = Preuve & { readonly label: string; readonly date: string };
+
+export interface NotionXviii extends NotionGuidee {
+  readonly frise: readonly Repere[];
+}
+
+/** Remise en ordre : les repères de la frise et leurs dates, données dans la bulle réponse. */
+const ordre = (frise: readonly Repere[], indice: string, etapes: readonly [string, string]) => ({
+  reperes: frise.map((r) => r.label),
+  reponse: frise.map((r) => r.date).join(' → '),
+  indice,
+  etapes,
+});
 
 // ——— Notion 1 : bourgeoisies marchandes, négoces, traites négrières et esclavage ———
 
-const negoces: Notion = {
+const FRISE_NEGOCES: readonly Repere[] = [
+  { ...P.colbert, label: 'Colbert crée la Compagnie des Indes orientales', date: '1664' },
+  { ...P.codeDate, label: 'Le Code noir s’applique aux Antilles', date: '1685' },
+  { ...P.montesquieuEsclavage, label: 'Montesquieu critique l’esclavage', date: '1748' },
+  { ...P.traiteParis, label: 'Au traité de Paris, la France abandonne le Canada', date: '1763' },
+  { ...P.societe, label: 'Une société pour l’abolition est créée en France', date: '1788' },
+  { ...P.saintDomingue, label: 'Révolte des esclaves de Saint-Domingue', date: '1791' },
+];
+
+const negoces: NotionXviii = {
   id: 'h4-negoces-traites',
   title: 'Négoces, traites négrières et esclavage au XVIIIe siècle',
-  hint: 'Relis le mémo : qui fait le commerce, quelle route suivent les navires et ce que subissent les personnes déportées.',
   memo: [
-    'Au XVIIIe siècle, une **bourgeoisie** marchande, avec ses **négociants** et ses **armateurs**, s’enrichit dans les ports de l’Atlantique, comme Nantes ou Bordeaux, grâce au **négoce** avec les colonies ; la plupart de ces échanges se font **en droiture**, directement entre la France et ses colonies, sans traite.',
-    'Une partie de ce commerce est la **traite négrière** : des navires vont d’Europe en Afrique, y acquièrent des captifs, les déportent vers les **plantations** des Amériques, puis rentrent avec des **denrées** : c’est le **commerce triangulaire**.',
-    'La traite et l’**esclavage** déportent et privent de liberté des millions de personnes ; dès ce siècle, des voix les contestent et, en 1791, les esclaves de Saint-Domingue se révoltent. La traite européenne s’ajoute à une **traite orientale** plus ancienne. Repères : 1664, Colbert crée la Compagnie des Indes orientales ; 1685, le **Code noir** fait de l’esclave un bien (un « meuble ») ; 1748, Montesquieu critique l’esclavage ; 1763, au traité de Paris, la France abandonne le Canada ; 1788, une société pour l’abolition naît en France.',
+    'Au XVIIIe siècle, une **bourgeoisie** de **négociants** et d’**armateurs** s’enrichit dans les ports, comme Nantes ou Bordeaux.',
+    'La **traite négrière** déporte des **captifs** africains vers les **plantations** : c’est un maillon du **commerce triangulaire**, distinct du commerce **en droiture** ; la **traite orientale** est plus ancienne.',
+    'Le **Code noir** (1685) traite l’**esclave** comme un bien ; des voix le contestent et Saint-Domingue se révolte en 1791.',
   ],
+  sens: {
+    type: 'savais-tu',
+    text: 'En 1791, à Saint-Domingue, les esclaves se sont révoltés.',
+    source: P.saintDomingue.source,
+    citation: P.saintDomingue.quote,
+  },
+  frise: FRISE_NEGOCES,
+  ordre: ordre(FRISE_NEGOCES, 'Commence par le ministre de Louis XIV, termine par la révolte.', [
+    'Place d’abord les deux décisions liées à Colbert, au XVIIe siècle.',
+    'Range ensuite la critique, le traité, la société, puis la révolte.',
+  ]),
   faits: [
     {
       ...P.bourgeoisie,
       q: 'Sous l’Ancien Régime, qu’est-ce que la bourgeoisie ?',
-      a: 'une classe distincte de la noblesse et du clergé, qui ne vit pas du travail de ses mains',
+      a: 'un groupe hors noblesse et clergé, qui ne travaille pas de ses mains',
       wrong: [
         {
           label: 'l’ensemble des paysans qui cultivent la terre',
           why: 'Les paysans vivent du travail de leurs mains.',
         },
-        { label: 'les membres du clergé', why: 'La bourgeoisie diffère justement du clergé.' },
-        { label: 'les familles nobles de la cour', why: 'La bourgeoisie diffère de la noblesse.' },
+        { label: 'les membres du clergé', why: 'La bourgeoisie est justement différente du clergé.' },
+        { label: 'les familles nobles de la cour', why: 'La bourgeoisie est différente de la noblesse.' },
       ],
-      gap: ['Sous l’Ancien Régime, la bourgeoisie est distincte de la noblesse et du ', '.', ['clergé', 'clerge']],
-      explain: 'Les négociants et les armateurs font partie de cette bourgeoisie, enrichie par le commerce.',
+      gap: ['Sous l’Ancien Régime, la bourgeoisie est différente de la noblesse et du ', '.', ['clergé', 'clerge']],
+      indice: 'Pense aux groupes qui composent la société.',
+      etapes: [
+        'Écarte d’abord ceux qui prient et ceux qui sont nobles.',
+        'Rappelle-toi que le bourgeois n’est ni paysan ni artisan travaillant de ses mains.',
+      ],
     },
     {
       ...P.negociant,
@@ -45,12 +92,20 @@ const negoces: Notion = {
           why: 'Un officier sert le roi : il ne fait pas le commerce.',
         },
         {
-          label: 'un artisan qui vend ses seuls produits au détail',
-          why: 'Le négociant fait du commerce en gros, à grande échelle.',
+          label: 'un artisan qui vend ses seuls objets au détail',
+          why: 'Le négociant vend en gros, à grande échelle.',
         },
       ],
-      gap: ['Une personne qui fait du commerce en gros est un ', '.', ['négociant', 'negociant', 'grossiste']],
-      explain: 'Le négociant achète et vend en gros : c’est un grand marchand.',
+      gap: [
+        'Le grand marchand qui achète et vend en gros est un ',
+        '.',
+        ['négociant', 'negociant', 'grossiste', 'négociant en gros'],
+      ],
+      indice: 'Le mot ressemble à « négoce ».',
+      etapes: [
+        'Cherche le métier lié au commerce en grandes quantités.',
+        'Retiens que ce marchand vend en gros, souvent loin de chez lui.',
+      ],
     },
     {
       ...P.armateur,
@@ -59,31 +114,36 @@ const negoces: Notion = {
       wrong: [
         {
           label: 'il fabrique des armes pour l’armée',
-          why: 'Le mot ne vient pas des armes de guerre : il s’agit de navires.',
+          why: 'Le mot ne désigne pas un fabricant d’armes : il s’agit de navires.',
         },
-        { label: 'il juge les marins en mer', why: 'Juger les marins n’est pas le rôle d’un armateur.' },
+        { label: 'il juge les marins en mer', why: 'Juger les marins n’est pas son rôle.' },
         {
           label: 'il cultive la canne à sucre',
-          why: 'La culture de la canne se fait dans les plantations, pas à bord des navires.',
+          why: 'La canne se cultive dans les plantations, pas à bord des navires.',
         },
       ],
       gap: ['Celui qui équipe un ou plusieurs navires est un ', '.', ['armateur']],
-      explain: 'L’armateur équipe des navires pour le commerce ou la pêche.',
+      indice: 'Son activité se prépare dans un port.',
+      etapes: [
+        'Imagine un port : cherche qui prépare le départ des bateaux.',
+        'Pense à celui qui fournit au navire ce qu’il faut pour partir.',
+      ],
     },
     {
       ...P.ports,
-      q: 'Quel groupe réunit des ports français enrichis par le grand commerce maritime au XVIIIe siècle ?',
+      q: 'Quel groupe réunit des ports enrichis par le commerce maritime au XVIIIe siècle ?',
       a: 'Nantes et Bordeaux',
       wrong: [
-        {
-          label: 'Lyon et Dijon',
-          why: 'Ces villes sont à l’intérieur des terres : elles ne sont pas des ports de l’Atlantique.',
-        },
+        { label: 'Lyon et Dijon', why: 'Ces villes sont à l’intérieur des terres, loin de l’océan.' },
         { label: 'Strasbourg et Reims', why: 'Ce sont des villes de l’est, éloignées de l’océan.' },
-        { label: 'Toulouse et Clermont', why: 'Ces villes ne sont pas des ports maritimes.' },
+        { label: 'Toulouse et Clermont', why: 'Ces villes ne sont pas des ports de mer.' },
       ],
-      gap: ['Le mémo cite deux ports de l’Atlantique enrichis par le commerce : Nantes et ', '.', ['Bordeaux']],
-      explain: 'Les ports de la façade atlantique profitent du commerce avec les colonies.',
+      gap: ['Les quatre grands ports étudiés sont Nantes, La Rochelle, Rouen et ', '.', ['Bordeaux']],
+      indice: 'Pense aux villes tournées vers l’océan Atlantique.',
+      etapes: [
+        'Regarde une carte dans ta tête : cherche les villes liées à l’océan.',
+        'Écarte les villes de l’intérieur : un grand port reçoit des navires.',
+      ],
     },
     {
       ...P.triangle,
@@ -92,19 +152,17 @@ const negoces: Notion = {
       wrong: [
         {
           label: 'le commerce « en droiture »',
-          why: 'En droiture, on va directement entre la métropole et la colonie, sans passer par l’Afrique ni faire la traite.',
+          why: 'En droiture, on va directement entre la France et la colonie, sans traite.',
         },
-        {
-          label: 'la route de la soie',
-          why: 'La route de la soie relie l’Europe et l’Asie, bien avant le XVIIIe siècle.',
-        },
-        {
-          label: 'le grand cabotage',
-          why: 'Le cabotage longe les côtes, ici pour redistribuer les produits en Europe.',
-        },
+        { label: 'la route de la soie', why: 'La route de la soie relie l’Europe et l’Asie.' },
+        { label: 'le cabotage', why: 'Le cabotage longe les côtes, de port en port.' },
       ],
       gap: ['Le commerce reliant l’Europe, l’Afrique de l’Ouest et l’Amérique est dit ', '.', ['triangulaire']],
-      explain: 'Les trois étapes dessinent un triangle sur la carte de l’Atlantique.',
+      indice: 'Trace les trois étapes sur une carte.',
+      etapes: [
+        'Relie sur une carte l’Europe, l’Afrique de l’Ouest et l’Amérique.',
+        'Observe la forme dessinée par ces trois côtés : elle donne son nom.',
+      ],
     },
     {
       ...P.droiture,
@@ -112,8 +170,8 @@ const negoces: Notion = {
       a: 'par le commerce « en droiture », sans traite',
       wrong: [
         {
-          label: 'par le commerce triangulaire uniquement',
-          why: 'La traite existe, mais la majorité des échanges avec les colonies se fait en droiture.',
+          label: 'par le commerce triangulaire seulement',
+          why: 'La traite existe, mais la majorité des échanges se fait en droiture.',
         },
         {
           label: 'par des caravanes à travers l’Asie',
@@ -122,25 +180,30 @@ const negoces: Notion = {
         { label: 'par des convois terrestres en Europe', why: 'Aucune route terrestre ne mène aux Antilles.' },
       ],
       gap: ['La majorité des échanges avec les colonies se fait en ', ', sans traite.', ['droiture']],
-      explain: 'Le commerce en droiture emporte des biens vers les colonies et rapporte des denrées coloniales.',
+      indice: 'Pense à un trajet direct.',
+      etapes: [
+        'Cherche le trajet le plus direct entre la France et une colonie.',
+        'Souviens-toi que son nom évoque la ligne droite.',
+      ],
     },
     {
       ...P.plantation,
-      q: 'Quels produits portent l’essor de l’économie de plantation ?',
+      q: 'Quels produits font grandir l’économie de plantation ?',
       a: 'le sucre, le cacao, le café et le tabac',
       wrong: [
-        { label: 'le blé, l’orge et le seigle', why: 'Ce sont les céréales cultivées en Europe.' },
+        { label: 'le blé, l’orge et le seigle', why: 'Ce sont des céréales cultivées en Europe.' },
+        { label: 'le charbon, le fer et l’acier', why: 'Ils viennent des mines et des forges, pas des plantations.' },
         {
-          label: 'le charbon, le fer et l’acier',
-          why: 'Ce sont des produits des mines et des forges, pas des plantations.',
-        },
-        {
-          label: 'la soie, la porcelaine et le thé seulement',
-          why: 'La soie et la porcelaine viennent d’Asie : ce ne sont pas des cultures de plantation américaines.',
+          label: 'la soie, la porcelaine et le thé',
+          why: 'Ces produits sont liés à l’Asie, pas aux plantations étudiées ici.',
         },
       ],
-      gap: ['Dans les plantations des Antilles, on tire de la canne un produit au goût doux : le ', '.', ['sucre']],
-      explain: 'Ces cultures destinées à l’Europe se développent aux Amériques et dans l’océan Indien.',
+      gap: ['Dans les Caraïbes, la culture de la canne à ', ' réclame beaucoup de main-d’œuvre.', ['sucre']],
+      indice: 'Pense aux denrées venues des îles.',
+      etapes: [
+        'Cherche des cultures de pays chauds, vendues ensuite en Europe.',
+        'Écarte les céréales et les produits des mines.',
+      ],
     },
     {
       ...P.codeNoir,
@@ -149,100 +212,97 @@ const negoces: Notion = {
       wrong: [
         {
           label: 'comme un citoyen égal en droits',
-          why: 'L’égalité en droits est un principe de 1789, contraire à ce que fait le Code noir.',
+          why: 'L’égalité en droits est contraire à ce que fait le Code noir.',
         },
+        { label: 'comme un ouvrier salarié libre', why: 'Un salarié est payé et peut partir : pas un esclave.' },
         {
-          label: 'comme un ouvrier salarié libre',
-          why: 'Un salarié est payé et peut partir : ce n’est pas le cas d’un esclave.',
-        },
-        {
-          label: 'comme un apprenti libéré après sa formation',
-          why: 'L’esclave n’est pas un apprenti : rien ne lui promet la liberté, il appartient à un maître.',
+          label: 'comme un apprenti libre après sa formation',
+          why: 'L’esclave appartient à un maître : rien ne lui promet la liberté.',
         },
       ],
       gap: ['Le Code noir fait de l’esclave un être « ', ' », comme un bien.', ['meuble']],
-      explain:
-        'En droit, « meuble » signifie un bien que l’on peut acheter et posséder : le Code noir légalise l’esclavage.',
+      indice: 'Pense à ce qu’un maître peut acheter.',
+      etapes: [
+        'Rappelle-toi que ce texte organise l’esclavage dans les colonies.',
+        'Repère qu’il range la personne parmi les choses que l’on possède.',
+      ],
     },
     {
       ...P.orientale,
       q: 'Quelle traite, plus ancienne que la traite occidentale, commence au VIIe siècle ?',
       a: 'la traite orientale',
       wrong: [
-        {
-          label: 'la traite atlantique',
-          why: 'La traite atlantique est liée à l’expansion européenne, à partir du XVe siècle.',
-        },
+        { label: 'la traite atlantique', why: 'La traite atlantique est liée aux Européens et commence plus tard.' },
         { label: 'le commerce en droiture', why: 'Le commerce en droiture ne comporte pas de traite.' },
-        {
-          label: 'le commerce triangulaire',
-          why: 'Il est lié à la traite occidentale, qui est la plus récente des deux.',
-        },
+        { label: 'le commerce triangulaire', why: 'Il est lié à la traite occidentale, la plus récente des deux.' },
       ],
       gap: ['La traite ', ', plus ancienne, commence au VIIe siècle.', ['orientale']],
-      explain: 'Il y a plusieurs traites négrières : la traite occidentale se superpose à une traite orientale.',
+      indice: 'Pense au contraire de « occidentale ».',
+      etapes: [
+        'Compare les deux traites : l’une est occidentale, l’autre plus ancienne.',
+        'Cherche le point cardinal opposé à l’ouest, sous forme d’adjectif.',
+      ],
     },
   ],
   paires3: [
-    ['Négociant', 'Grand marchand qui commerce en gros'],
-    ['Armateur', 'Personne qui équipe des navires'],
-    ['Plantation', 'Grand domaine des colonies produisant sucre ou café'],
+    ['Négociant', 'marchand qui vend en gros'],
+    ['Armateur', 'équipe des navires'],
+    ['Plantation', 'grand domaine agricole des colonies'],
   ],
   paires5: [
-    ['Commerce triangulaire', 'Relie l’Europe, l’Afrique de l’Ouest et l’Amérique'],
-    ['Commerce « en droiture »', 'Relie directement métropole et colonies, sans traite'],
-    ['Code noir', 'Texte qui fait de l’esclave un bien'],
-    ['Montesquieu', 'Critique l’esclavage dans L’Esprit des lois'],
-    ['Saint-Domingue', 'Colonie où les esclaves se révoltent en 1791'],
-  ],
-  frise: [
-    { ...P.colbert, label: 'Colbert crée la Compagnie des Indes orientales', date: '1664' },
-    { ...P.codeDate, label: 'Le Code noir s’applique aux Antilles', date: '1685' },
-    { ...P.montesquieuEsclavage, label: 'Montesquieu critique l’esclavage', date: '1748' },
-    { ...P.traiteParis, label: 'Au traité de Paris, la France abandonne le Canada', date: '1763' },
-    { ...P.societe, label: 'Une société pour l’abolition est créée en France', date: '1788' },
-    { ...P.saintDomingue, label: 'Révolte des esclaves de Saint-Domingue', date: '1791' },
+    ['Commerce triangulaire', 'Europe, Afrique, Amérique'],
+    ['Commerce « en droiture »', 'trajet direct, sans traite'],
+    ['Code noir', 'l’esclave traité en bien'],
+    ['Montesquieu', 'critique de l’esclavage en 1748'],
+    ['Saint-Domingue', 'révolte de 1791'],
   ],
   libres: [
     {
       ...P.colbert,
-      q: 'quel ministre crée la Compagnie des Indes orientales en 1664 ?',
-      accepted: ['Colbert'],
+      q: 'Écris le nom du ministre qui crée la Compagnie des Indes orientales en 1664.',
+      accepted: ['Colbert', 'Jean-Baptiste Colbert'],
       traps: [
-        { text: 'Turgot', why: 'Turgot est un ministre du début du règne de Louis XVI, un siècle plus tard.' },
-        { text: 'Richelieu', why: 'Richelieu est un autre ministre : la compagnie de 1664 est liée à Colbert.' },
+        { text: 'Turgot', why: 'Turgot est un ministre bien plus tardif.' },
+        { text: 'Richelieu', why: 'Richelieu est un ministre plus ancien que cette compagnie.' },
       ],
-      explain: 'C’est Colbert, ministre de Louis XIV, qui la crée.',
+      indice: 'Il sert Louis XIV.',
+      etapes: [
+        'Repère la date : 1664 est sous le règne de Louis XIV.',
+        'Cherche le grand ministre de ce roi, lié aussi au Code noir.',
+      ],
     },
     {
       ...P.triangle,
-      q: 'quel adjectif qualifie le commerce entre l’Europe, l’Afrique de l’Ouest et l’Amérique ?',
-      accepted: ['triangulaire', 'commerce triangulaire'],
+      q: 'Écris l’adjectif qui désigne le commerce entre l’Europe, l’Afrique de l’Ouest et l’Amérique.',
+      accepted: ['triangulaire', 'commerce triangulaire', 'le commerce triangulaire'],
       traps: [
         { text: 'en droiture', why: 'Le commerce en droiture ne passe pas par l’Afrique.' },
-        { text: 'oriental', why: 'La traite orientale va de l’Afrique subsaharienne vers le monde musulman.' },
+        { text: 'oriental', why: 'La traite orientale est une autre traite, plus ancienne.' },
       ],
-      explain: 'On parle de commerce triangulaire.',
+      indice: 'Compte les étapes du voyage.',
+      etapes: ['Compte les régions reliées : il y en a trois.', 'Associe ces trois points à une figure de géométrie.'],
     },
     {
       ...P.negoce,
-      q: 'quel nom, de la même famille que « négociant », désigne une activité commerciale importante, surtout en gros ?',
-      accepted: ['négoce', 'negoce', 'le négoce'],
+      q: 'Écris le nom, de la famille de « négociant », qui désigne un commerce important, surtout en gros.',
+      accepted: ['négoce', 'negoce', 'le négoce', 'le negoce', 'du négoce', 'du negoce', 'un négoce', 'un negoce'],
       traps: [
         { text: 'cabotage', why: 'Le cabotage est une navigation le long des côtes.' },
-        { text: 'artisanat', why: 'L’artisanat est la fabrication d’objets, pas le commerce de gros.' },
+        { text: 'artisanat', why: 'L’artisanat fabrique des objets : ce n’est pas le commerce de gros.' },
       ],
-      explain: 'Le mot est négoce, d’où vient négociant.',
+      indice: 'Raccourcis le mot « négociant ».',
+      etapes: ['Pars du mot « négociant », qui désigne la personne.', 'Cherche le nom de son activité, plus court.'],
     },
     {
       ...P.saintDomingue,
-      q: 'dans quelle colonie les esclaves se révoltent-ils en 1791 ?',
-      accepted: ['Saint-Domingue', 'Saint Domingue'],
+      q: 'Écris le nom de la colonie où les esclaves se révoltent en 1791.',
+      accepted: ['Saint-Domingue', 'Saint Domingue', 'à Saint-Domingue'],
       traps: [
         { text: 'Canada', why: 'La France abandonne le Canada au traité de Paris de 1763.' },
-        { text: 'Pondichéry', why: 'Pondichéry est un comptoir de l’Inde.' },
+        { text: 'Louisiane', why: 'La révolte de 1791 n’a pas lieu en Louisiane.' },
       ],
-      explain: 'La révolte a lieu à Saint-Domingue, une colonie des Antilles.',
+      indice: 'C’est une colonie des Antilles.',
+      etapes: ['Cherche une île des Antilles dirigée par la France.', 'Repère que son nom commence par « Saint ».'],
     },
   ],
   docs: [
@@ -251,38 +311,47 @@ const negoces: Notion = {
       lines: [
         'Un registre fictif d’un port de l’Atlantique note le départ d’un navire.',
         '« Nous embarquons des tissus et des outils pour la côte d’Afrique. »',
-        '« Là, nous les échangerons contre des captifs, que nous conduirons de force aux Antilles. »',
+        '« Là, nous les échangerons contre des captifs, conduits de force aux Antilles. »',
         '« Au retour, la cale sera chargée de sucre et de café. »',
       ],
       qs: [
         {
           ...P.triangle,
-          q: 'Quel type de commerce ce navire pratique-t-il ?',
-          a: 'le commerce triangulaire',
-          wrong: [
-            {
-              label: 'le commerce en droiture',
-              why: 'Le navire passe par l’Afrique et y acquiert des captifs : ce n’est pas la droiture.',
-            },
-            {
-              label: 'le commerce de la route de la soie',
-              why: 'Le navire va en Afrique puis aux Antilles, pas en Asie.',
-            },
+          q: 'Écris le nom du commerce que ce navire pratique.',
+          accepted: ['commerce triangulaire', 'le commerce triangulaire', 'triangulaire', 'un commerce triangulaire'],
+          traps: [
+            { text: 'commerce en droiture', why: 'Le navire passe par l’Afrique et y prend des captifs.' },
+            { text: 'route de la soie', why: 'Le navire va en Afrique puis aux Antilles, pas en Asie.' },
           ],
-          explain: 'Europe, Afrique, Amériques, puis retour : trois étapes, avec la traite d’êtres humains.',
+          indice: 'Compte les étapes du voyage.',
+          etapes: [
+            'Relis les lignes 2 à 4 et note chaque région visitée.',
+            'Relie ces trois régions : pense à la figure obtenue.',
+          ],
         },
         {
-          ...P.retour,
-          q: 'Que rapporte le navire en Europe au retour ?',
-          a: 'des denrées coloniales',
-          wrong: [
-            {
-              label: 'des captifs',
-              why: 'Les captifs sont débarqués aux Antilles ; la cale du retour porte sucre et café.',
-            },
-            { label: 'des tissus et des outils', why: 'Ils partent d’Europe vers l’Afrique, au début du voyage.' },
+          ...P.negociant,
+          q: 'La cargaison est ensuite vendue en gros. Écris le nom du marchand qui fait ce commerce.',
+          accepted: [
+            'négociant',
+            'negociant',
+            'grossiste',
+            'un négociant',
+            'un negociant',
+            'un grossiste',
+            'le négociant',
+            'le negociant',
+            'le grossiste',
           ],
-          explain: 'Le sucre et le café sont des denrées coloniales produites dans les plantations.',
+          traps: [
+            { text: 'armateur', why: 'L’armateur équipe le navire : ici, on demande qui vend en gros.' },
+            { text: 'artisan', why: 'L’artisan fabrique des objets : il ne vend pas en gros.' },
+          ],
+          indice: 'Le mot ressemble à « négoce ».',
+          etapes: [
+            'Distingue celui qui équipe le navire de celui qui vend.',
+            'Cherche le mot qui désigne un marchand en gros.',
+          ],
         },
       ],
     },
@@ -297,32 +366,28 @@ const negoces: Notion = {
       qs: [
         {
           ...P.montesquieuEsclavage,
-          q: 'Quel auteur la seconde invitée cite-t-elle ?',
-          a: 'Montesquieu',
-          wrong: [
-            {
-              label: 'Colbert',
-              why: 'Colbert est un ministre : il est à l’origine du Code noir, pas de L’Esprit des lois.',
-            },
-            { label: 'Robespierre', why: 'Robespierre est un homme de la Révolution, plus tard dans le siècle.' },
+          q: 'Écris le nom de l’auteur que la seconde invitée cite.',
+          accepted: ['Montesquieu'],
+          traps: [
+            { text: 'Colbert', why: 'Colbert est un ministre : il n’a pas écrit L’Esprit des lois.' },
+            { text: 'Voltaire', why: 'Voltaire est un auteur des Lumières, mais pas de ce livre.' },
           ],
-          explain: 'L’Esprit des lois (1748) est de Montesquieu.',
+          indice: 'Regarde le titre du livre cité.',
+          etapes: ['Relis la ligne 4 et repère le titre du livre.', 'Rappelle-toi l’auteur de ce livre paru en 1748.'],
         },
         {
           ...P.codeNoir,
-          q: 'À quel texte l’invitée s’oppose-t-elle quand elle refuse qu’une personne soit un « bien » ?',
-          a: 'au Code noir',
-          wrong: [
-            {
-              label: 'à la Déclaration des droits de l’homme et du citoyen',
-              why: 'La Déclaration affirme l’égalité devant la loi : elle ne fait pas d’une personne un bien.',
-            },
-            {
-              label: 'au traité de Paris',
-              why: 'Le traité de Paris (1763) règle un partage de territoires entre États.',
-            },
+          q: 'La seconde invitée s’oppose à un texte de 1685. Écris son nom.',
+          accepted: ['Code noir', 'le Code noir'],
+          traps: [
+            { text: 'Code civil', why: 'Le Code civil date de 1804.' },
+            { text: 'traité de Paris', why: 'Le traité de Paris date de 1763 et partage des territoires.' },
           ],
-          explain: 'Le Code noir définit l’esclave comme un « meuble », c’est-à-dire un bien.',
+          indice: 'Ce texte organise l’esclavage.',
+          etapes: [
+            'Relis la ligne 3 : une personne y est refusée comme « bien ».',
+            'Cherche le texte royal qui fait de l’esclave un bien.',
+          ],
         },
       ],
     },
@@ -330,56 +395,77 @@ const negoces: Notion = {
       title: 'Le bilan d’un siècle',
       lines: [
         'Un cours fictif résume l’essor du grand commerce.',
-        'Les ports de Nantes et de Bordeaux se développent grâce aux échanges avec les colonies.',
-        'Des plantations des Antilles produisent le sucre avec le travail forcé d’esclaves africains.',
-        'La traite atlantique et les autres traites ont déporté des millions de personnes.',
+        'Les ports se développent grâce aux échanges avec les colonies.',
+        'Aux Antilles, des domaines agricoles produisent du sucre par le travail forcé.',
+        'D’autres captifs avaient été emmenés, bien avant, vers le monde musulman.',
       ],
       qs: [
         {
-          ...P.canne,
-          q: 'Pourquoi la culture de la canne à sucre est-elle liée à la traite ?',
-          a: 'elle réclame une main-d’œuvre nombreuse, fournie par l’esclavage',
-          wrong: [
-            { label: 'elle pousse seulement sur la côte d’Afrique', why: 'La canne est implantée dans les Caraïbes.' },
-            {
-              label: 'elle se cultive sans travailleurs',
-              why: 'Le texte dit le contraire : le sucre est produit par le travail forcé d’esclaves.',
-            },
+          ...P.plantation,
+          q: 'Écris le nom des grands domaines agricoles décrits à la ligne 3.',
+          accepted: [
+            'plantations',
+            'plantation',
+            'les plantations',
+            'des plantations',
+            'une plantation',
+            'la plantation',
           ],
-          explain: 'La canne consomme beaucoup de main-d’œuvre, ce qui alimente la traite et l’esclavage.',
+          traps: [
+            { text: 'comptoirs', why: 'Un comptoir sert au commerce : ce n’est pas un domaine agricole.' },
+            { text: 'manufactures', why: 'Une manufacture fabrique des objets, elle ne cultive pas.' },
+          ],
+          indice: 'On y cultive la canne à sucre.',
+          etapes: ['Relis la ligne 3 : on y cultive la canne.', 'Cherche le mot de la famille de « planter ».'],
         },
         {
-          ...P.deplacement,
-          q: 'Quelle expression décrit le mieux l’ampleur de la traite évoquée à la dernière ligne ?',
-          a: 'le déplacement forcé de millions de personnes',
-          wrong: [
-            {
-              label: 'un voyage librement choisi par quelques familles',
-              why: 'Les personnes déportées ne choisissent rien : le déplacement est forcé.',
-            },
-            {
-              label: 'un échange limité à quelques centaines de personnes',
-              why: 'Le phénomène est massif : il s’agit de millions de personnes.',
-            },
+          ...P.orientale,
+          q: 'Écris le nom de la traite évoquée à la dernière ligne.',
+          accepted: ['traite orientale', 'la traite orientale', 'orientale'],
+          traps: [
+            { text: 'traite atlantique', why: 'La traite atlantique mène des captifs vers les Amériques.' },
+            { text: 'commerce en droiture', why: 'Le commerce en droiture ne comporte pas de traite.' },
           ],
-          explain: 'La traite menée par les Européens a déplacé de force au moins 11 millions de personnes.',
+          indice: 'Elle commence au VIIe siècle.',
+          etapes: [
+            'Repère la destination : le monde musulman, et non l’Amérique.',
+            'Rappelle-toi la traite la plus ancienne, nommée d’après une direction.',
+          ],
         },
       ],
     },
   ],
 };
 
-// ——— Notion 2 : l'Europe des Lumières ———
+// ——— Notion 2 : l’Europe des Lumières ———
 
-const lumieres: Notion = {
+const FRISE_LUMIERES: readonly Repere[] = [
+  { ...P.montesquieuEsclavage, label: 'Parution de L’Esprit des lois', date: '1748' },
+  { ...P.premierVolume, label: 'Premier volume de l’Encyclopédie', date: '1751' },
+  { ...P.tolerance, label: 'Traité sur la tolérance de Voltaire', date: '1763' },
+  { ...P.planches, label: 'Derniers volumes d’images de l’Encyclopédie', date: '1772' },
+  { ...P.kant, label: 'Article de Kant sur les Lumières', date: '1784' },
+];
+
+const lumieres: NotionXviii = {
   id: 'h4-europe-lumieres',
   title: 'L’Europe des Lumières',
-  hint: 'Relis le mémo : quel outil de pensée, quels relais des idées et quelle critique du pouvoir ?',
   memo: [
-    'Les **Lumières** sont un mouvement européen : au nom de la **raison**, des **philosophes** critiquent les idées reçues, le pouvoir sans limite et l’intolérance.',
-    'Leurs idées circulent par les livres, les académies, les **salons** et l’**Encyclopédie** de Diderot et d’Alembert, malgré la **censure**.',
-    'Certains rois se disent proches des philosophes : c’est le **despotisme éclairé** ; d’autres auteurs veulent limiter le pouvoir ou le confier au peuple, contre l’**absolutisme**. Repères : Montesquieu veut que le pouvoir arrête le pouvoir (1748) ; le premier volume de l’Encyclopédie paraît en 1751 ; Voltaire défend Jean Calas, un protestant condamné à mort, et publie le Traité sur la **tolérance** (1763) ; le philosophe allemand Kant écrit sur les Lumières (1784), appelées « Aufklärung » en allemand. Frédéric II (Prusse) et Catherine II (Russie) sont des despotes éclairés.',
+    'Les **Lumières** sont un mouvement européen : au nom de la **raison**, des **philosophes** critiquent les idées reçues et l’intolérance.',
+    'Leurs idées circulent par les livres, les **académies**, les **salons** et l’**Encyclopédie**, malgré la **censure**.',
+    'Certains souverains pratiquent le **despotisme éclairé** ; d’autres auteurs contestent l’**absolutisme** et veulent limiter le pouvoir ou le confier au peuple ; Montesquieu, Voltaire et Kant sont célèbres.',
   ],
+  sens: {
+    type: 'histoire',
+    text: 'En 1784, Kant explique que la raison doit permettre à chacun de critiquer les idées reçues.',
+    source: P.critique.source,
+    citation: P.critique.quote,
+  },
+  frise: FRISE_LUMIERES,
+  ordre: ordre(FRISE_LUMIERES, 'Commence par le livre de Montesquieu.', [
+    'Place d’abord Montesquieu, puis le début de l’Encyclopédie.',
+    'Range ensuite Voltaire, la fin de l’Encyclopédie et enfin Kant.',
+  ]),
   faits: [
     {
       ...P.raison,
@@ -388,37 +474,38 @@ const lumieres: Notion = {
       wrong: [
         { label: 'à la tradition', why: 'Les Lumières interrogent justement la tradition.' },
         { label: 'à la seule volonté du roi', why: 'Les Lumières critiquent le pouvoir sans limite.' },
-        { label: 'à la coutume des ancêtres', why: 'La coutume est ce qu’ils soumettent à l’examen.' },
+        { label: 'à la coutume des ancêtres', why: 'La coutume est ce que les philosophes examinent.' },
       ],
-      gap: ['Au temps des Lumières, on cherche désormais ce qui est conforme à la ', '.', ['raison']],
-      explain: 'La raison est l’outil qui permet à chacun d’examiner les idées reçues.',
+      gap: ['Au temps des Lumières, on cherche ce qui est conforme à la ', '.', ['raison']],
+      indice: 'Pense à l’outil qui permet de réfléchir.',
+      etapes: ['Cherche ce qui permet à chacun de juger par lui-même.', 'Écarte ce qui oblige à obéir sans réfléchir.'],
     },
     {
       ...P.europe,
-      q: 'Les Lumières sont un mouvement…',
-      a: 'européen',
+      q: 'Où les Lumières se développent-elles ?',
+      a: 'dans toute l’Europe',
       wrong: [
-        { label: 'uniquement français', why: 'Les Lumières existent en Angleterre, en Allemagne, en Italie…' },
-        { label: 'réservé à la cour de Versailles', why: 'Les idées circulent bien au-delà de la cour.' },
-        {
-          label: 'uniquement religieux',
-          why: 'Les Lumières touchent la politique, la société, les sciences et la religion.',
-        },
+        { label: 'seulement en France', why: 'Le mouvement dépasse largement la France.' },
+        { label: 'seulement à la cour de Versailles', why: 'Les idées circulent bien au-delà de la cour.' },
+        { label: 'seulement dans les colonies', why: 'Les idées circulent d’abord entre pays européens.' },
       ],
       gap: [
-        'Anglais, Allemands, Italiens : les Lumières ne sont pas seulement françaises, c’est un mouvement ',
+        'Les Lumières ne sont pas seulement françaises : c’est un mouvement ',
         '.',
-        ['européen', 'europeen'],
+        ['européen', 'europeen', 'de toute l’Europe'],
       ],
-      explain:
-        'Le mouvement a un nom en anglais (Enlightenment), en allemand (Aufklärung) et en italien (Illuminismo).',
+      indice: 'Pense aux pays voisins de la France.',
+      etapes: [
+        'Rappelle-toi les pays de Kant et de Frédéric II.',
+        'Compare : le mouvement s’arrête-t-il aux frontières françaises ?',
+      ],
     },
     {
       ...P.encyclopedie,
       q: 'Quel grand ouvrage, dirigé par Diderot et d’Alembert, diffuse les idées nouvelles ?',
       a: 'l’Encyclopédie',
       wrong: [
-        { label: 'l’Esprit des lois', why: 'L’Esprit des lois est l’œuvre de Montesquieu.' },
+        { label: 'L’Esprit des lois', why: 'L’Esprit des lois est l’œuvre de Montesquieu.' },
         { label: 'le Code civil', why: 'Le Code civil date de 1804, après la Révolution.' },
         { label: 'le Traité sur la tolérance', why: 'Le Traité sur la tolérance est de Voltaire.' },
       ],
@@ -427,7 +514,11 @@ const lumieres: Notion = {
         ', qui diffuse les idées nouvelles.',
         ['Encyclopédie', 'Encyclopedie'],
       ],
-      explain: 'L’Encyclopédie rassemble les savoirs et diffuse de nouvelles idées.',
+      indice: 'C’est un ouvrage en nombreux volumes.',
+      etapes: [
+        'Cherche un ouvrage en plusieurs volumes qui rassemble les savoirs.',
+        'Écarte les livres écrits par un seul auteur.',
+      ],
     },
     {
       ...P.interdiction,
@@ -435,75 +526,84 @@ const lumieres: Notion = {
       a: 'le Conseil du roi en interdit la diffusion',
       wrong: [
         { label: 'le roi les achète tous', why: 'Le pouvoir les interdit au lieu de les soutenir.' },
-        {
-          label: 'ils sont traduits en latin par l’Église',
-          why: 'Les autorités religieuses se sont au contraire opposées à l’ouvrage.',
-        },
-        { label: 'ils sont perdus en mer', why: 'Rien de tel : le pouvoir en a interdit la diffusion.' },
+        { label: 'l’Église les traduit en latin', why: 'Rien de tel : le pouvoir s’oppose à leur diffusion.' },
+        { label: 'ils sont perdus en mer', why: 'Le pouvoir en a interdit la diffusion.' },
       ],
       gap: [
         'En 1752, le Conseil du roi ',
         ' la diffusion des deux premiers volumes.',
-        ['interdit', 'bloque', 'suspend', 'empêche', 'empeche'],
+        ['interdit', 'bloque', 'suspend', 'empêche', 'empeche', 'censure', 'arrête', 'arrete'],
       ],
-      explain: 'La censure frappe l’Encyclopédie, qui doit contourner les interdits.',
+      indice: 'Pense au rôle de la censure.',
+      etapes: [
+        'Demande-toi comment le pouvoir réagit à des idées qui le dérangent.',
+        'Rappelle-toi le sens du mot « censure ».',
+      ],
     },
     {
       ...P.lieux,
-      q: 'Lequel de ces lieux ou moyens diffuse les idées des Lumières ?',
-      a: 'les salons et les académies',
+      q: 'Où les idées des Lumières sont-elles discutées ?',
+      a: 'dans les salons et les académies',
       wrong: [
         {
-          label: 'les corporations de métiers seulement',
-          why: 'Les corporations organisent les métiers : ce ne sont pas des lieux faits pour débattre des idées.',
+          label: 'dans les seules campagnes isolées',
+          why: 'Les idées passent surtout par les villes et les sociétés de pensée.',
         },
         {
-          label: 'les plantations des colonies',
-          why: 'Les plantations sont des domaines agricoles des colonies : ce ne sont pas des lieux de débat des idées.',
+          label: 'dans les plantations des colonies',
+          why: 'Les plantations sont des domaines agricoles, pas des lieux de débat.',
         },
         {
-          label: 'les seules campagnes isolées',
-          why: 'La diffusion passe surtout par les villes et les sociétés de pensée.',
+          label: 'dans les seuls ateliers des métiers',
+          why: 'Les ateliers servent à fabriquer, pas à débattre des idées.',
         },
       ],
-      gap: [
-        'Les réunions chez une personne, où l’on discute des idées et des œuvres, sont appelées des ',
-        '.',
-        ['salons', 'salon'],
+      gap: ['Les réunions chez une personne, où l’on discute des idées, sont des ', '.', ['salons', 'salon']],
+      indice: 'Pense aux lieux de conversation.',
+      etapes: [
+        'Cherche des lieux où des gens instruits se réunissent pour débattre.',
+        'Écarte les lieux où l’on cultive ou fabrique.',
       ],
-      explain: 'Livres, académies, loges et salons sont des lieux et des moyens où l’on discute les idées.',
     },
     {
       ...P.despote,
       q: 'Quel roi de Prusse est un exemple de despote éclairé ?',
       a: 'Frédéric II',
       wrong: [
-        { label: 'Louis XIV', why: 'Louis XIV, roi de France, incarne la monarchie absolue.' },
+        { label: 'Louis XIV', why: 'Louis XIV est un roi de France.' },
         { label: 'Charles Quint', why: 'Charles Quint vit au XVIe siècle.' },
         { label: 'Soliman le Magnifique', why: 'Soliman dirige l’empire ottoman au XVIe siècle.' },
       ],
       gap: ['En Prusse, le roi ', ' II est un exemple de despote éclairé.', ['Frédéric', 'Frederic']],
-      explain: 'Frédéric II de Prusse, Catherine II en Russie et Joseph II à Vienne en sont des exemples.',
+      indice: 'Il règne à Berlin.',
+      etapes: [
+        'Repère le pays : on cherche un roi de Prusse.',
+        'Écarte les rois de France et les princes du XVIe siècle.',
+      ],
     },
     {
       ...P.montesquieuPouvoir,
-      q: 'Selon Montesquieu, qu’est-ce qui doit arrêter le pouvoir ?',
-      a: 'le pouvoir',
+      q: 'Que propose Montesquieu pour éviter un pouvoir sans frein ?',
+      a: 'des pouvoirs qui se limitent entre eux',
       wrong: [
-        { label: 'la religion', why: 'Montesquieu imagine des pouvoirs qui se limitent les uns les autres.' },
-        { label: 'l’armée', why: 'Il ne s’agit pas de la force, mais de l’équilibre entre pouvoirs.' },
-        { label: 'la fortune des négociants', why: 'L’argent n’est pas le remède qu’il propose.' },
+        { label: 'un roi qui décide de tout', why: 'Un pouvoir sans partage est ce qu’il veut éviter.' },
+        { label: 'une armée qui gouverne le pays', why: 'Il ne propose pas la force des armes.' },
+        { label: 'des négociants qui achètent les lois', why: 'L’argent n’est pas le remède qu’il propose.' },
       ],
-      gap: ['« Il faut que, par la disposition des choses, le ', ' arrête le pouvoir. »', ['pouvoir']],
-      explain: 'Montesquieu veut des contre-pouvoirs pour protéger la liberté.',
+      gap: ['Montesquieu oppose un gouvernement modéré à la ', ', un pouvoir sans frein.', ['tyrannie', 'despotisme']],
+      indice: 'Pense à l’équilibre entre les pouvoirs.',
+      etapes: [
+        'Rappelle-toi sa phrase : le pouvoir doit arrêter le pouvoir.',
+        'Cherche la réponse qui partage le pouvoir pour le freiner.',
+      ],
     },
     {
       ...P.calas,
       q: 'Jean Calas, un protestant, a été condamné à mort. Voltaire le croit innocent : que fait-il ?',
-      a: 'il porte l’affaire devant l’opinion pour obtenir la révision du procès',
+      a: 'il alerte l’opinion pour faire réviser le procès',
       wrong: [
         { label: 'il réclame une peine plus lourde', why: 'Voltaire défend au contraire l’innocence de Calas.' },
-        { label: 'il juge lui-même le procès au parlement', why: 'Voltaire n’est pas juge : il mobilise l’opinion.' },
+        { label: 'il juge lui-même le procès', why: 'Voltaire n’est pas juge : il s’adresse à l’opinion.' },
         { label: 'il demande qu’on oublie le jugement', why: 'Il veut au contraire que le procès soit revu.' },
       ],
       gap: [
@@ -511,83 +611,105 @@ const lumieres: Notion = {
         ' pour obtenir la révision du procès.',
         ['opinion', 'opinion publique'],
       ],
-      explain: 'L’opinion publique devient un lieu où l’on débat des jugements du pouvoir.',
+      indice: 'Voltaire est un écrivain, pas un juge.',
+      etapes: [
+        'Demande-toi quelle arme possède un écrivain célèbre.',
+        'Cherche à qui il s’adresse pour que le procès soit revu.',
+      ],
     },
     {
       ...P.souverainete,
-      q: 'Dans l’idée de souveraineté défendue au siècle des Lumières, où se trouve la source de tout pouvoir ?',
+      q: 'Pour des auteurs des Lumières, où se trouve la source de tout pouvoir ?',
       a: 'dans le peuple',
       wrong: [
-        { label: 'dans le roi seul', why: 'Un pouvoir concentré dans le seul roi est celui de la monarchie absolue.' },
-        { label: 'dans les chefs religieux', why: 'Cette pensée sépare le religieux du politique.' },
+        { label: 'dans le roi seul', why: 'Un pouvoir réuni dans le seul roi est celui de la monarchie absolue.' },
+        { label: 'dans les chefs religieux', why: 'Cette idée ne place pas le pouvoir dans la religion.' },
         { label: 'dans les grands négociants', why: 'La richesse n’est pas la source du pouvoir dans cette idée.' },
       ],
-      gap: ['Selon l’idée de souveraineté, la source de tout pouvoir est dans le ', '.', ['peuple']],
-      explain: 'C’est une contestation de l’absolutisme : le pouvoir vient du peuple, non du roi seul.',
+      gap: ['Selon cette idée de la souveraineté, la source de tout pouvoir est dans le ', '.', ['peuple']],
+      indice: 'Pense à ceux qui sont gouvernés.',
+      etapes: [
+        'Rappelle-toi que cette idée conteste le pouvoir du roi seul.',
+        'Cherche qui devient alors le véritable maître du pouvoir.',
+      ],
     },
   ],
   paires3: [
-    ['Montesquieu', 'Veut que le pouvoir arrête le pouvoir'],
-    ['Diderot', 'Codirige l’Encyclopédie'],
-    ['Frédéric II', 'Roi de Prusse, despote éclairé'],
+    ['Montesquieu', 'limiter le pouvoir par le pouvoir'],
+    ['Diderot', 'l’Encyclopédie'],
+    ['Frédéric II', 'roi de Prusse'],
   ],
   paires5: [
-    ['Voltaire', 'Défend Calas et prône la tolérance'],
-    ['Kant', 'Écrit « Qu’est-ce que les Lumières ? »'],
-    ['Catherine II', 'Despote éclairée à Saint-Pétersbourg'],
-    ['Aufklärung', 'Nom allemand des Lumières'],
-    ['Censure', 'Contrôle du pouvoir sur ce qui peut être publié'],
-  ],
-  frise: [
-    { ...P.montesquieuEsclavage, label: 'Parution de L’Esprit des lois', date: '1748' },
-    { ...P.premierVolume, label: 'Premier volume de l’Encyclopédie', date: '1751' },
-    { ...P.tolerance, label: 'Traité sur la tolérance de Voltaire', date: '1763' },
-    { ...P.planches, label: 'Derniers volumes de planches de l’Encyclopédie', date: '1772' },
-    { ...P.kant, label: 'Kant répond à « Qu’est-ce que les Lumières ? »', date: '1784' },
+    ['Voltaire', 'défense de Calas'],
+    ['Kant', 'article de 1784 sur les Lumières'],
+    ['Catherine II', 'Saint-Pétersbourg'],
+    ['Joseph II', 'Vienne'],
+    ['Censure', 'contrôle de ce qui est publié'],
   ],
   libres: [
     {
       ...P.despotisme,
-      q: 'quelle expression désigne la conception du pouvoir inspirée par des souverains proches des Lumières (deux mots) ?',
-      accepted: ['despotisme éclairé', 'despotisme eclaire', 'le despotisme éclairé'],
-      traps: [
-        {
-          text: 'monarchie absolue',
-          why: 'La monarchie absolue ne se réclame pas, en elle-même, des idées des Lumières.',
-        },
-        { text: 'démocratie', why: 'Dans une démocratie, le peuple gouverne : le despote éclairé garde le pouvoir.' },
+      q: 'Écris l’expression, en deux mots, pour le pouvoir de souverains inspirés par les Lumières.',
+      accepted: [
+        'despotisme éclairé',
+        'despotisme eclaire',
+        'le despotisme éclairé',
+        'le despotisme eclaire',
+        'un despotisme éclairé',
+        'un despotisme eclaire',
       ],
-      explain: 'Le despotisme éclairé : un souverain qui se réclame de la raison mais garde le peuple soumis.',
+      traps: [
+        { text: 'monarchie absolue', why: 'Cette expression ne dit pas que le souverain s’inspire des Lumières.' },
+        { text: 'démocratie', why: 'En démocratie, le peuple gouverne : ici, le souverain garde le pouvoir.' },
+      ],
+      indice: 'Le souverain garde tout son pouvoir.',
+      etapes: ['Cherche un premier mot de la famille de « despote ».', 'Ajoute un adjectif lié à la lumière.'],
     },
     {
       ...P.tolerance,
-      q: 'quel écrivain publie le Traité sur la tolérance en 1763 ?',
+      q: 'Écris le nom de l’écrivain qui publie le Traité sur la tolérance en 1763.',
       accepted: ['Voltaire'],
       traps: [
         { text: 'Montesquieu', why: 'Montesquieu publie L’Esprit des lois en 1748.' },
-        { text: 'Diderot', why: 'Diderot codirige l’Encyclopédie.' },
+        { text: 'Diderot', why: 'Diderot dirige l’Encyclopédie.' },
       ],
-      explain: 'Voltaire dénonce le fanatisme dans ce texte, après l’affaire Calas.',
+      indice: 'Il a défendu Calas.',
+      etapes: ['Rappelle-toi l’affaire Calas.', 'Cherche l’écrivain qui a défendu ce protestant.'],
     },
     {
       ...P.encyclopedie,
-      q: 'quel savant codirige l’Encyclopédie avec Diderot ?',
-      accepted: ['d’Alembert', "d'Alembert", 'Alembert', 'Jean le Rond d’Alembert', "Jean le Rond d'Alembert"],
-      traps: [
-        { text: 'Voltaire', why: 'Voltaire est un grand auteur des Lumières, mais pas le codirecteur cité.' },
-        { text: 'Kant', why: 'Kant est un philosophe allemand, auteur d’un article sur les Lumières.' },
+      q: 'Écris le nom du savant qui dirige l’Encyclopédie avec Diderot.',
+      accepted: [
+        'd’Alembert',
+        "d'Alembert",
+        'Alembert',
+        'Jean le Rond d’Alembert',
+        "Jean le Rond d'Alembert",
+        'Jean d’Alembert',
       ],
-      explain: 'Diderot et d’Alembert dirigent l’Encyclopédie.',
+      traps: [
+        { text: 'Voltaire', why: 'Voltaire est un auteur des Lumières, mais il ne dirige pas cet ouvrage.' },
+        { text: 'Kant', why: 'Kant est un philosophe allemand.' },
+      ],
+      indice: 'Ce savant partage la direction de l’ouvrage.',
+      etapes: [
+        'Pense au duo qui dirige l’ouvrage.',
+        'Cherche le second nom, qui commence par la lettre A après « d’ ».',
+      ],
     },
     {
       ...P.montesquieuEsclavage,
-      q: 'quel auteur publie L’Esprit des lois en 1748 ?',
+      q: 'Écris le nom de l’auteur de L’Esprit des lois, paru en 1748.',
       accepted: ['Montesquieu'],
       traps: [
-        { text: 'Rousseau', why: 'Rousseau est un autre auteur des Lumières, mais pas celui de L’Esprit des lois.' },
+        { text: 'Rousseau', why: 'Rousseau est un autre auteur des Lumières.' },
         { text: 'Voltaire', why: 'Voltaire écrit notamment le Traité sur la tolérance.' },
       ],
-      explain: 'L’Esprit des lois est l’œuvre de Montesquieu.',
+      indice: 'Il veut que le pouvoir arrête le pouvoir.',
+      etapes: [
+        'Rappelle-toi qui veut limiter le pouvoir par le pouvoir.',
+        'Cherche l’auteur qui critique aussi l’esclavage dans ce livre.',
+      ],
     },
   ],
   docs: [
@@ -596,104 +718,160 @@ const lumieres: Notion = {
       lines: [
         'Dans une lettre fictive, une lectrice écrit à une amie.',
         '« Nous nous réunissons chez une hôtesse qui reçoit des savants et des écrivains. »',
-        '« On y lit les volumes de Diderot, que le Conseil du roi a déjà voulu arrêter. »',
-        '« Chacun discute, et nul argument n’est accepté sans examen. »',
+        '« On y lit les volumes de Diderot, que le Conseil du roi a voulu arrêter. »',
+        '« Chacun discute, et aucun argument n’est accepté sans examen. »',
       ],
       qs: [
         {
           ...P.salons,
-          q: 'Quel relais des idées des Lumières cette lectrice décrit-elle ?',
-          a: 'un salon',
-          wrong: [
-            { label: 'une plantation', why: 'La plantation est un domaine agricole des colonies.' },
-            { label: 'un parlement anglais', why: 'Il s’agit d’une réunion privée chez une hôtesse.' },
+          q: 'Écris le nom donné à ce type de réunion.',
+          accepted: ['salon', 'salons', 'un salon', 'le salon', 'des salons', 'les salons'],
+          traps: [
+            { text: 'académie', why: 'Une académie est une société officielle, pas une réunion chez une hôtesse.' },
+            { text: 'loge', why: 'Une loge est celle des francs-maçons, pas une réunion chez une hôtesse.' },
           ],
-          explain: 'Un salon réunit chez une personne des gens qui discutent des idées et des œuvres.',
+          indice: 'La réunion se tient chez quelqu’un.',
+          etapes: [
+            'Relis la ligne 2 et repère le lieu de la réunion.',
+            'Cherche le nom qui désigne aussi une pièce où l’on reçoit.',
+          ],
         },
         {
           ...P.interdiction,
-          q: 'Quel obstacle l’ouvrage de Diderot rencontre-t-il ?',
-          a: 'la censure du pouvoir',
-          wrong: [
-            { label: 'l’absence de lecteurs', why: 'Les amies le lisent : c’est le pouvoir qui s’y oppose.' },
-            {
-              label: 'une interdiction décidée par les lectrices',
-              why: 'Les lectrices veulent lire : l’interdiction vient du Conseil du roi.',
-            },
+          q: 'Écris le nom du contrôle par lequel le pouvoir arrête un livre.',
+          accepted: ['censure', 'la censure', 'une censure'],
+          traps: [
+            { text: 'tolérance', why: 'La tolérance accepte les idées différentes : ici, on les bloque.' },
+            { text: 'critique', why: 'La critique discute une idée, elle ne l’interdit pas.' },
           ],
-          explain: 'Le Conseil du roi interdit en 1752 la diffusion des deux premiers volumes.',
+          indice: 'Ce mot désigne une interdiction de publier.',
+          etapes: [
+            'Relis la ligne 3 : le pouvoir veut arrêter l’ouvrage.',
+            'Cherche le nom du contrôle qui interdit des textes.',
+          ],
         },
       ],
     },
     {
       title: 'Deux manières de gouverner',
       lines: [
-        'Un professeur compare, dans un résumé fictif, deux avis.',
-        'A : « Un souverain instruit par les philosophes doit réformer son royaume, sans partager son pouvoir. »',
-        'B : « Les pouvoirs doivent être répartis, pour que le pouvoir arrête le pouvoir. »',
+        'Un résumé fictif compare deux avis.',
+        'A : « Un roi instruit par les philosophes doit réformer son pays, sans partager son pouvoir. »',
+        'B : « Il faut répartir les pouvoirs, pour que chacun puisse arrêter les autres. »',
         'Les deux discutent de la bonne manière de gouverner.',
       ],
       qs: [
         {
           ...P.limite,
-          q: 'À quelle idée l’avis A correspond-il ?',
-          a: 'au despotisme éclairé',
-          wrong: [
-            {
-              label: 'à la souveraineté du peuple',
-              why: 'Dans l’avis A, le souverain garde le pouvoir : le peuple reste soumis.',
-            },
-            { label: 'à la séparation des pouvoirs', why: 'La répartition des pouvoirs est l’avis B.' },
+          q: 'Écris l’expression qui correspond à l’avis A.',
+          accepted: [
+            'despotisme éclairé',
+            'despotisme eclaire',
+            'le despotisme éclairé',
+            'le despotisme eclaire',
+            'au despotisme éclairé',
+            'au despotisme eclaire',
+            'un despotisme éclairé',
+            'un despotisme eclaire',
           ],
-          explain: 'Le despote éclairé cultive la raison, mais garde le peuple soumis.',
+          traps: [
+            { text: 'souveraineté du peuple', why: 'Dans l’avis A, le roi garde le pouvoir.' },
+            { text: 'séparation des pouvoirs', why: 'La répartition des pouvoirs est l’avis B.' },
+          ],
+          indice: 'Le roi garde tout, mais il s’inspire des philosophes.',
+          etapes: [
+            'Relis la ligne 2 : qui garde le pouvoir ?',
+            'Associe ce roi instruit à une expression en deux mots.',
+          ],
         },
         {
           ...P.montesquieuPouvoir,
-          q: 'Quel auteur défend l’idée de l’avis B ?',
-          a: 'Montesquieu',
-          wrong: [
-            { label: 'Frédéric II', why: 'Frédéric II est un souverain qui garde le pouvoir.' },
-            { label: 'Louis XIV', why: 'Louis XIV concentre le pouvoir : il n’appelle pas à le limiter.' },
+          q: 'Écris le nom de l’auteur qui défend l’idée de l’avis B.',
+          accepted: ['Montesquieu'],
+          traps: [
+            { text: 'Frédéric II', why: 'Frédéric II est un souverain qui garde le pouvoir.' },
+            { text: 'Voltaire', why: 'Voltaire est surtout connu ici pour sa défense de la tolérance.' },
           ],
-          explain: 'Montesquieu veut que le pouvoir arrête le pouvoir.',
+          indice: 'Il a écrit L’Esprit des lois.',
+          etapes: [
+            'Relis la ligne 3 : les pouvoirs se freinent.',
+            'Rappelle-toi l’auteur de cette idée dans L’Esprit des lois.',
+          ],
         },
       ],
     },
     {
-      title: 'Un philosophe d’Europe',
+      title: 'Un philosophe allemand',
       lines: [
-        'Une fiche fictive présente un texte de 1784.',
-        'Son auteur y insiste sur la raison de chacun.',
+        'Une fiche fictive présente un article paru en 1784.',
+        'Son auteur est un philosophe allemand.',
         'Selon lui, chacun doit pouvoir critiquer les idées reçues.',
-        'La fiche rappelle que ce mouvement dépasse la France.',
+        'Il fait confiance à la faculté de réfléchir de chaque personne.',
       ],
       qs: [
         {
           ...P.critique,
-          q: 'De quelle idée des Lumières cette fiche parle-t-elle ?',
-          a: 'l’usage de la raison pour critiquer les idées reçues',
-          wrong: [
-            { label: 'l’obéissance aux traditions', why: 'La fiche parle au contraire de critiquer les idées reçues.' },
-            { label: 'le pouvoir absolu du roi', why: 'Le texte met la raison de chacun au premier plan.' },
+          q: 'Écris le nom de cet auteur.',
+          accepted: ['Kant', 'Emmanuel Kant', 'Immanuel Kant'],
+          traps: [
+            { text: 'Voltaire', why: 'Voltaire est un auteur français.' },
+            { text: 'Montesquieu', why: 'Montesquieu est un auteur français.' },
           ],
-          explain: 'Kant, en 1784, insiste sur la raison individuelle.',
+          indice: 'Il répond à la question « Qu’est-ce que les Lumières ? ».',
+          etapes: [
+            'Repère les indices : un Allemand, un article, 1784.',
+            'Rappelle-toi qui répond alors à « Qu’est-ce que les Lumières ? ».',
+          ],
+        },
+        {
+          ...P.raison,
+          q: 'Écris le mot qui désigne la faculté évoquée à la dernière ligne.',
+          accepted: ['raison', 'la raison'],
+          traps: [
+            { text: 'tradition', why: 'La tradition est ce que l’on reçoit, pas la faculté de réfléchir.' },
+            { text: 'foi', why: 'La foi est une croyance : le texte parle de réfléchir.' },
+          ],
+          indice: 'Les Lumières en font leur outil principal.',
+          etapes: [
+            'Relis la ligne 4 : il s’agit de réfléchir.',
+            'Cherche le mot que les Lumières opposent aux idées reçues.',
+          ],
         },
       ],
     },
   ],
 };
 
-// ——— Notion 3 : la Révolution française et l'Empire ———
+// ——— Notion 3 : la Révolution française et l’Empire ———
 
-const revolution: Notion = {
+const FRISE_REVOLUTION: readonly Repere[] = [
+  { ...P.bastille, label: 'Révolte du peuple parisien', date: '14 juillet 1789' },
+  { ...P.republique, label: 'Mise en place de la Première République', date: 'septembre 1792' },
+  { ...P.execution, label: 'Exécution de Louis XVI', date: '1793' },
+  { ...P.brumaire, label: 'Coup d’État de Bonaparte', date: '1799' },
+  { ...P.empire, label: 'Établissement de l’Empire', date: '1804' },
+  { ...P.domination, label: 'Fin de la domination de Napoléon sur l’Europe', date: '1814-1815' },
+];
+
+const revolution: NotionXviii = {
   id: 'h4-revolution-empire',
   title: 'La Révolution française et l’Empire',
-  hint: 'Relis le mémo : situe l’année, le principe ou le régime, de 1789 à la chute de l’Empire.',
   memo: [
-    'En 1789, la **Révolution** abolit les **privilèges** et proclame la **Déclaration des droits de l’homme et du citoyen** : égalité devant la loi, libertés et **souveraineté nationale** rompent avec l’**Ancien Régime**.',
-    'La monarchie tombe : la **République** naît en 1792 en pleine guerre, Louis XVI est exécuté en 1793, puis vient la **Terreur** ; en 1799, Bonaparte prend le pouvoir par un **coup d’État**.',
-    'Empereur en 1804, il garde certains acquis (**Code civil**, préfets) et les diffuse en Europe, tout en limitant les libertés ; sa domination s’effondre en 1814-1815. Repères : 14 juillet 1789, révolte du peuple parisien ; 4 août, fin des privilèges ; 26 août, Déclaration ; 1791, Olympe de Gouges réclame des droits pour les femmes ; 21 janvier 1793, mort du roi ; l’esclavage est aboli en 1794 puis rétabli en 1802, année où Bonaparte devient **consul** à vie ; 9 novembre 1799, son coup d’État. La Terreur est liée à Robespierre ; Bonaparte devient l’empereur Napoléon.',
+    'En 1789, la **Révolution** abolit les **privilèges** ; elle proclame l’égalité devant la loi, les libertés et la **souveraineté nationale**.',
+    'La **République** naît en 1792, le roi est exécuté en 1793 ; puis viennent la **Terreur** et le **coup d’État** de Bonaparte (1799).',
+    'Empereur en 1804, Napoléon garde des acquis (**Code civil**, **préfets**) et les diffuse en Europe, mais limite les libertés ; l’esclavage, aboli en 1794, est rétabli en 1802.',
   ],
+  sens: {
+    type: 'histoire',
+    text: 'En 1804, le Code civil unifie le droit français selon l’égalité des citoyens devant la loi.',
+    source: P.codeCivil.source,
+    citation: P.codeCivil.quote,
+  },
+  frise: FRISE_REVOLUTION,
+  ordre: ordre(FRISE_REVOLUTION, 'Commence par la révolte de 1789.', [
+    'Place d’abord la révolte, puis la République et la mort du roi.',
+    'Range ensuite le coup d’État, l’Empire, puis sa chute.',
+  ]),
   faits: [
     {
       ...P.privileges,
@@ -705,7 +883,11 @@ const revolution: Notion = {
         { label: 'le Code civil', why: 'Le Code civil date de 1804.' },
       ],
       gap: ['La nuit du 4 août 1789, on abolit les ', '.', ['privilèges', 'privileges']],
-      explain: 'Les privilèges disparaissent : les citoyens sont égaux devant la loi.',
+      indice: 'Pense aux avantages réservés à certains.',
+      etapes: [
+        'Rappelle-toi que cette nuit établit l’égalité devant la loi.',
+        'Cherche ce qui donnait des avantages à certains groupes.',
+      ],
     },
     {
       ...P.declaration,
@@ -720,7 +902,8 @@ const revolution: Notion = {
         },
       ],
       gap: ['La Déclaration des droits de l’homme et du ', ' est adoptée le 26 août 1789.', ['citoyen']],
-      explain: 'Ce texte proclame les principes du nouvel ordre politique.',
+      indice: 'Ce texte affirme des droits.',
+      etapes: ['Repère la date : août 1789, au début de la Révolution.', 'Écarte les textes de 1685, 1791 et 1804.'],
     },
     {
       ...P.principes,
@@ -732,47 +915,60 @@ const revolution: Notion = {
         { label: 'le pouvoir sans limites du roi', why: 'La Révolution rompt avec ce pouvoir.' },
       ],
       gap: ['En 1789 est proclamée la souveraineté ', ' : le pouvoir vient de la Nation.', ['nationale']],
-      explain: 'La souveraineté n’appartient plus au roi seul : elle appartient à la Nation.',
+      indice: 'Pense à qui détient le pouvoir après 1789.',
+      etapes: [
+        'Écarte tout ce qui appartient à l’Ancien Régime.',
+        'Cherche le principe qui donne le pouvoir à la Nation.',
+      ],
     },
     {
       ...P.execution,
       q: 'Quand Louis XVI est-il exécuté ?',
       a: 'le 21 janvier 1793',
       wrong: [
-        { label: 'le 14 juillet 1789', why: 'Le 14 juillet 1789 est la révolte du peuple parisien.' },
-        { label: 'le 9 novembre 1799', why: 'C’est le coup d’État du 18 brumaire.' },
+        { label: 'le 14 juillet 1789', why: 'C’est la révolte du peuple parisien.' },
+        { label: 'le 9 novembre 1799', why: 'C’est le coup d’État de Bonaparte.' },
         { label: 'le 26 août 1789', why: 'C’est la date de la Déclaration des droits.' },
       ],
       gap: ['Louis XVI est exécuté le 21 janvier ', '.', ['1793']],
-      explain: 'Jugé par la Convention, le roi est exécuté en janvier 1793.',
+      indice: 'La République existe déjà.',
+      etapes: [
+        'Rappelle-toi que le roi est jugé après la naissance de la République.',
+        'Cherche une date juste après septembre 1792.',
+      ],
     },
     {
       ...P.terreur,
-      q: 'Comment appelle-t-on le régime instauré sous Robespierre, avec de multiples condamnations à mort ?',
+      q: 'Comment appelle-t-on le régime de Robespierre, marqué par de nombreuses condamnations à mort ?',
       a: 'la Terreur',
       wrong: [
         { label: 'le Consulat', why: 'Le Consulat commence après le coup d’État de 1799.' },
         { label: 'la Fronde', why: 'La Fronde est une révolte du XVIIe siècle.' },
         { label: 'l’Ancien Régime', why: 'L’Ancien Régime précède la Révolution.' },
       ],
-      gap: ['Le régime de répression instauré sous Robespierre est appelé la ', '.', ['Terreur']],
-      explain: 'La Terreur s’achève après la chute de Robespierre en 1794.',
+      gap: ['Le régime de répression de Robespierre est appelé la ', '.', ['Terreur']],
+      indice: 'Le nom évoque une très grande peur.',
+      etapes: ['Pense à une période où la peur domine.', 'Écarte les noms qui désignent une autre époque.'],
     },
     {
       ...P.brumaire,
       q: 'Comment Bonaparte prend-il le pouvoir le 9 novembre 1799 ?',
       a: 'par un coup d’État',
       wrong: [
-        { label: 'par une élection au suffrage universel', why: 'Il prend le pouvoir par la force, sans élection.' },
+        { label: 'par une élection au suffrage universel', why: 'Il ne prend pas le pouvoir par une élection.' },
         { label: 'par un héritage royal', why: 'Bonaparte n’hérite pas d’un trône.' },
         { label: 'par un vote des états généraux', why: 'Les états généraux appartiennent à 1789.' },
       ],
-      gap: ['Le 9 novembre 1799, Bonaparte agit par un coup d’', '.', ['État', 'Etat']],
-      explain: 'C’est le coup d’État du 18 brumaire.',
+      gap: ['Le 9 novembre 1799, Bonaparte prend le pouvoir par un coup d’', '.', ['État', 'Etat']],
+      indice: 'Il ne respecte pas les règles prévues.',
+      etapes: [
+        'Demande-toi s’il suit les règles pour prendre le pouvoir.',
+        'Cherche l’expression qui désigne une prise du pouvoir par la force.',
+      ],
     },
     {
       ...P.codeCivil,
-      q: 'Quel texte de 1804 unifie le droit français selon le principe de l’égalité devant la loi ?',
+      q: 'Quel texte de 1804 unifie le droit français selon l’égalité devant la loi ?',
       a: 'le Code civil',
       wrong: [
         { label: 'le Code noir', why: 'Le Code noir date de 1685 et concerne l’esclavage.' },
@@ -780,19 +976,24 @@ const revolution: Notion = {
         { label: 'l’édit de Nantes', why: 'L’édit de Nantes date de 1598.' },
       ],
       gap: ['En 1804, le Code ', ' unifie le droit français.', ['civil', 'Napoléon', 'Napoleon']],
-      explain: 'Le Code civil donne les mêmes règles de droit à tout le pays.',
+      indice: 'Ce texte rassemble les règles du droit.',
+      etapes: ['Repère la date : 1804, sous Napoléon.', 'Écarte les textes plus anciens que la Révolution.'],
     },
     {
       ...P.rayonnement,
-      q: 'Quelle portée ont en Europe les réformes révolutionnaires puis napoléoniennes ?',
+      q: 'Quelle portée ont en Europe les réformes de la Révolution puis de Napoléon ?',
       a: 'elles rayonnent bien au-delà de la France',
       wrong: [
-        { label: 'elles restent inconnues hors de France', why: 'Les réformes sont reprises ou discutées en Europe.' },
+        { label: 'elles restent inconnues hors de France', why: 'Les réformes circulent en Europe.' },
         { label: 'elles rétablissent partout les privilèges', why: 'Elles les remettent au contraire en cause.' },
-        { label: 'elles ne concernent que les colonies d’Asie', why: 'Elles touchent l’Europe.' },
+        { label: 'elles ne concernent que l’Asie', why: 'Elles touchent l’Europe.' },
       ],
-      gap: ['Les réformes révolutionnaires puis napoléoniennes rayonnent dans toute l’', '.', ['Europe']],
-      explain: 'Guerres et réformes diffusent des changements politiques et sociaux en Europe.',
+      gap: ['Les réformes de la Révolution puis de Napoléon rayonnent dans toute l’', '.', ['Europe']],
+      indice: 'Pense aux pays voisins et aux guerres.',
+      etapes: [
+        'Rappelle-toi que les armées françaises traversent de nombreux pays.',
+        'Demande-toi si les idées s’arrêtent aux frontières.',
+      ],
     },
     {
       ...P.esclavage,
@@ -801,79 +1002,95 @@ const revolution: Notion = {
       wrong: [
         { label: 'rétabli en 1794, puis aboli en 1802', why: 'C’est l’inverse : la Convention l’abolit d’abord.' },
         {
-          label: 'aboli en 1794 et pour toujours',
-          why: 'Il est rétabli sous Napoléon en 1802 ; l’abolition définitive vient plus tard.',
+          label: 'aboli en 1794 pour toujours',
+          why: 'Il est rétabli en 1802 : l’abolition définitive vient plus tard.',
         },
         { label: 'jamais remis en cause', why: 'La Convention l’abolit en 1794.' },
       ],
       gap: [
-        'La Convention abolit l’esclavage en 1794 ; Napoléon le ',
+        'La Convention abolit l’esclavage en 1794 ; sous Napoléon, il est ',
         ' en 1802.',
-        ['rétablit', 'retablit', 'restaure'],
+        ['rétabli', 'retabli', 'restauré', 'restaure', 'réinstauré', 'reinstaure'],
       ],
-      explain: 'L’histoire de l’abolition n’est pas linéaire : l’abolition définitive date de 1848.',
+      indice: 'L’histoire de l’abolition fait un retour en arrière.',
+      etapes: ['Sépare les deux dates et les deux pouvoirs.', 'Souviens-toi que la décision de 1794 ne dure pas.'],
     },
   ],
   paires3: [
-    ['4 août 1789', 'Abolition des privilèges'],
-    ['26 août 1789', 'Déclaration des droits de l’homme et du citoyen'],
-    ['1804', 'Proclamation de l’Empire'],
+    ['4 août 1789', 'fin des privilèges'],
+    ['26 août 1789', 'Déclaration des droits'],
+    ['1804', 'début de l’Empire'],
   ],
   paires5: [
-    ['14 juillet 1789', 'Révolte du peuple parisien'],
-    ['21 janvier 1793', 'Exécution de Louis XVI'],
-    ['9 novembre 1799', 'Coup d’État de Bonaparte'],
-    ['Code civil', 'Unification du droit, égalité devant la loi'],
-    ['Préfets', 'Représentants de l’État dans les départements'],
-  ],
-  frise: [
-    { ...P.bastille, label: 'Révolte du peuple parisien', date: '14 juillet 1789' },
-    { ...P.republique, label: 'Mise en place de la Première République', date: 'septembre 1792' },
-    { ...P.execution, label: 'Exécution de Louis XVI', date: '1793' },
-    { ...P.brumaire, label: 'Coup d’État du 18 brumaire', date: '1799' },
-    { ...P.empire, label: 'Établissement de l’Empire', date: '1804' },
-    { ...P.domination, label: 'Fin de la domination napoléonienne sur l’Europe', date: '1814-1815' },
+    ['14 juillet 1789', 'révolte du peuple parisien'],
+    ['21 janvier 1793', 'exécution de Louis XVI'],
+    ['9 novembre 1799', 'coup d’État de Bonaparte'],
+    ['Code civil', 'unification du droit'],
+    ['Préfets', 'l’État dans les départements'],
   ],
   libres: [
     {
       ...P.privileges,
-      q: 'qu’abolit-on dans la nuit du 4 août 1789 (un mot, au pluriel) ?',
-      accepted: ['privilèges', 'privileges', 'les privilèges', 'les privileges'],
+      q: 'Écris ce que l’on abolit dans la nuit du 4 août 1789.',
+      accepted: ['privilèges', 'privileges', 'les privilèges', 'les privileges', 'des privilèges', 'des privileges'],
       traps: [
         { text: 'préfets', why: 'Les préfets sont créés sous Bonaparte.' },
-        { text: 'impôts', why: 'C’est l’inégalité de statut, les privilèges, qui est supprimée cette nuit-là.' },
+        { text: 'impôts', why: 'Cette nuit-là, on ne supprime pas les impôts.' },
       ],
-      explain: 'La nuit du 4 août abolit les privilèges.',
+      indice: 'Ce sont des avantages réservés à certains.',
+      etapes: [
+        'Rappelle-toi que cette nuit établit l’égalité devant la loi.',
+        'Cherche le mot qui désigne des avantages réservés.',
+      ],
     },
     {
       ...P.consul,
-      q: 'quel titre Bonaparte obtient-il à vie en 1802 ?',
-      accepted: ['consul', 'consul à vie', 'consul a vie', 'Premier consul'],
+      q: 'Écris le titre que Bonaparte obtient à vie en 1802.',
+      accepted: ['consul', 'consul à vie', 'consul a vie', 'Premier consul', 'Premier consul à vie'],
       traps: [
         { text: 'empereur', why: 'L’Empire est établi en 1804.' },
-        { text: 'roi', why: 'La royauté a été abolie : Bonaparte ne prend pas le titre de roi.' },
+        { text: 'roi', why: 'Bonaparte ne prend pas le titre de roi.' },
       ],
-      explain: 'Bonaparte devient « Consul à vie » en 1802.',
+      indice: 'Il n’est pas encore empereur.',
+      etapes: ['Repère la date : 1802 est avant l’Empire.', 'Cherche le titre des dirigeants après le coup d’État.'],
     },
     {
       ...P.codeCivil,
-      q: 'quel code, promulgué en 1804, unifie le droit français (deux mots) ?',
-      accepted: ['Code civil', 'le Code civil', 'Code Napoléon', 'Code Napoleon'],
+      q: 'Écris le nom du code de 1804 qui unifie le droit français.',
+      accepted: ['Code civil', 'le Code civil', 'civil', 'Code Napoléon', 'Code Napoleon', 'le Code Napoléon'],
       traps: [
         { text: 'Code noir', why: 'Le Code noir date de 1685.' },
-        { text: 'Code pénal', why: 'Le code demandé unifie le droit civil, en 1804.' },
+        { text: 'Code pénal', why: 'Le code demandé est celui du droit des personnes et des biens.' },
       ],
-      explain: 'Il s’agit du Code civil.',
+      indice: 'Il concerne la vie des citoyens.',
+      etapes: [
+        'Pense au recueil de règles voulu par Napoléon.',
+        'Cherche l’adjectif de la même famille que « citoyen ».',
+      ],
     },
     {
       ...P.prefets,
-      q: 'quel nom portent les représentants de l’État mis en place dans les départements (au pluriel) ?',
-      accepted: ['préfets', 'prefets', 'les préfets', 'les prefets'],
+      q: 'Écris le nom des représentants de l’État placés dans les départements sous Bonaparte.',
+      accepted: [
+        'préfets',
+        'prefets',
+        'préfet',
+        'prefet',
+        'les préfets',
+        'les prefets',
+        'des préfets',
+        'des prefets',
+        'un préfet',
+        'un prefet',
+        'le préfet',
+        'le prefet',
+      ],
       traps: [
         { text: 'intendants', why: 'Les intendants sont des agents du roi sous l’Ancien Régime.' },
-        { text: 'consuls', why: 'Les consuls dirigent l’État au début du Consulat.' },
+        { text: 'consuls', why: 'Les consuls dirigent l’État, pas un département.' },
       ],
-      explain: 'La réorganisation de l’État met en place les préfets.',
+      indice: 'Il y en a toujours aujourd’hui.',
+      etapes: ['Pense au chef de l’administration d’un département.', 'Cherche un mot qui commence par « pré ».'],
     },
   ],
   docs: [
@@ -888,26 +1105,43 @@ const revolution: Notion = {
       qs: [
         {
           ...P.privileges,
-          q: 'De quel événement parle la deuxième ligne du journal ?',
-          a: 'l’abolition des privilèges',
-          wrong: [
-            { label: 'l’exécution de Louis XVI', why: 'Le roi est exécuté en 1793.' },
-            { label: 'le coup d’État du 18 brumaire', why: 'Il a lieu en 1799.' },
+          q: 'Écris le nom des avantages supprimés à la ligne 2.',
+          accepted: [
+            'privilèges',
+            'privileges',
+            'les privilèges',
+            'les privileges',
+            'des privilèges',
+            'des privileges',
           ],
-          explain: 'La nuit du 4 août 1789, les privilèges sont abolis.',
+          traps: [
+            { text: 'impôts', why: 'Le journal parle d’avantages, pas d’impôts.' },
+            { text: 'libertés', why: 'Les libertés sont proclamées, pas supprimées.' },
+          ],
+          indice: 'Cette décision date du 4 août.',
+          etapes: [
+            'Relis la ligne 2 et repère les mots « réservés à certains ».',
+            'Remplace cette expression par un seul mot.',
+          ],
         },
         {
           ...P.principes,
-          q: 'Quel principe la dernière ligne désigne-t-elle ?',
-          a: 'la souveraineté nationale',
-          wrong: [
-            {
-              label: 'la monarchie de droit divin',
-              why: 'Dans ce cas, le pouvoir viendrait de Dieu et appartiendrait au roi.',
-            },
-            { label: 'le privilège de naissance', why: 'Les privilèges viennent d’être abolis.' },
+          q: 'Écris l’expression, en deux mots, qui désigne le principe de la dernière ligne.',
+          accepted: [
+            'souveraineté nationale',
+            'souverainete nationale',
+            'la souveraineté nationale',
+            'la souverainete nationale',
           ],
-          explain: 'Le pouvoir qui vient de la Nation, c’est la souveraineté nationale.',
+          traps: [
+            { text: 'droit divin', why: 'Le droit divin fait venir le pouvoir de Dieu.' },
+            { text: 'monarchie absolue', why: 'La monarchie absolue donne le pouvoir au roi seul.' },
+          ],
+          indice: 'Le second adjectif vient du mot « Nation ».',
+          etapes: [
+            'Relis la dernière ligne : le pouvoir vient de la Nation.',
+            'Associe « souveraineté » à un adjectif de la famille de « Nation ».',
+          ],
         },
       ],
     },
@@ -916,19 +1150,47 @@ const revolution: Notion = {
       lines: [
         'Un texte fictif présente une femme de lettres de la Révolution.',
         'En 1791, elle publie une déclaration qui réclame les mêmes droits pour les femmes.',
-        'Elle écrit en écho à la Déclaration de 1789.',
-        'Elle défend aussi l’abolition de l’esclavage.',
+        'Elle l’adresse à la reine, en écho à la Déclaration de 1789.',
+        'Elle lutte aussi contre l’esclavage.',
       ],
       qs: [
         {
           ...P.gouges,
-          q: 'De qui parle ce texte ?',
-          a: 'Olympe de Gouges',
-          wrong: [
-            { label: 'Catherine II', why: 'Catherine II dirige l’Empire russe.' },
-            { label: 'Marie-Antoinette', why: 'La reine reçoit la déclaration mais n’en est pas l’autrice.' },
+          q: 'Écris le nom de cette femme.',
+          accepted: ['Olympe de Gouges', 'de Gouges', 'Gouges'],
+          traps: [
+            {
+              text: 'Marie-Antoinette',
+              why: 'C’est la reine : le texte lui est adressé, elle n’en est pas l’autrice.',
+            },
+            { text: 'Catherine II', why: 'Catherine II dirige la Russie.' },
           ],
-          explain: 'Olympe de Gouges publie en 1791 la Déclaration des droits de la femme et de la citoyenne.',
+          indice: 'Elle écrit pour les droits des femmes pendant la Révolution.',
+          etapes: [
+            'Relis la ligne 2 : cherche l’autrice de la déclaration de 1791.',
+            'Rappelle-toi la Déclaration des droits de la femme et de la citoyenne.',
+          ],
+        },
+        {
+          ...P.declaration,
+          q: 'Écris le titre complet du texte de 1789 cité à la ligne 3.',
+          accepted: [
+            'Déclaration des droits de l’homme et du citoyen',
+            "Declaration des droits de l'homme et du citoyen",
+            'la Déclaration des droits de l’homme et du citoyen',
+          ],
+          traps: [
+            {
+              text: 'Déclaration des droits de la femme et de la citoyenne',
+              why: 'C’est le texte de 1791, qui répond à celui de 1789.',
+            },
+            { text: 'Code civil', why: 'Le Code civil date de 1804.' },
+          ],
+          indice: 'Le titre nomme les droits de deux personnes.',
+          etapes: [
+            'Distingue le texte de 1789 de celui de 1791.',
+            'Complète « Déclaration des droits » avec les deux personnes visées.',
+          ],
         },
       ],
     },
@@ -936,48 +1198,55 @@ const revolution: Notion = {
       title: 'L’Europe sous Napoléon',
       lines: [
         'Un résumé fictif décrit la période de l’Empire.',
-        'Le droit est unifié par un code, et des préfets représentent l’État dans les départements.',
-        'Ces réformes se répandent en Europe avec les guerres.',
-        'Les libertés sont pourtant de moins en moins respectées, et la domination finit par s’effondrer.',
+        'Des agents placés dans chaque département représentent l’État.',
+        'Les réformes se répandent en Europe avec les guerres.',
+        'La domination, contestée, finit par s’effondrer.',
       ],
       qs: [
         {
-          ...P.libertes,
-          q: 'Quelle limite le texte montre-t-il dans le régime napoléonien ?',
-          a: 'les libertés publiques sont de moins en moins respectées',
-          wrong: [
-            {
-              label: 'les privilèges de la noblesse sont rétablis par le Code civil',
-              why: 'Le Code civil affirme l’égalité devant la loi.',
-            },
-            {
-              label: 'la France perd ses préfets',
-              why: 'Les préfets représentent justement l’État dans les départements.',
-            },
+          ...P.prefets,
+          q: 'Écris le nom des agents décrits à la ligne 2.',
+          accepted: [
+            'préfets',
+            'prefets',
+            'préfet',
+            'prefet',
+            'les préfets',
+            'les prefets',
+            'des préfets',
+            'des prefets',
           ],
-          explain: 'Il garde certains acquis, mais respecte de moins en moins les libertés publiques.',
+          traps: [
+            { text: 'intendants', why: 'Les intendants appartiennent à l’Ancien Régime.' },
+            { text: 'députés', why: 'Les députés siègent dans une assemblée.' },
+          ],
+          indice: 'Ils dirigent encore les départements aujourd’hui.',
+          etapes: ['Relis la ligne 2 : un agent par département.', 'Cherche le mot qui commence par « pré ».'],
         },
         {
           ...P.domination,
-          q: 'Quand cette domination sur l’Europe s’effondre-t-elle ?',
-          a: 'en 1814 et 1815',
-          wrong: [
-            { label: 'en 1789 et 1790', why: 'C’est le début de la Révolution.' },
-            { label: 'en 1793 et 1794', why: 'C’est le temps de la Terreur.' },
+          q: 'La chute de la dernière ligne dure deux ans. Écris la première année.',
+          accepted: ['1814', 'en 1814'],
+          traps: [
+            { text: '1804', why: 'En 1804, l’Empire est établi : il commence à peine.' },
+            { text: '1799', why: '1799 est l’année du coup d’État.' },
           ],
-          explain: 'La domination, instable et contestée, s’achève en 1814-1815.',
+          indice: 'La chute vient après 1810.',
+          etapes: [
+            'Relis la dernière ligne : la domination s’arrête.',
+            'Rappelle-toi les deux années de la chute et garde la première.',
+          ],
         },
       ],
     },
   ],
 };
 
-export const NOTIONS: readonly Notion[] = [negoces, lumieres, revolution];
-
-export const SOURCE_PROGRAMME = 'cycle4-2020';
-export const SOURCE_RESSOURCE = 'eduscol-4e-xviiie';
+export const NOTIONS: readonly NotionXviii[] = [negoces, lumieres, revolution];
 
 export const SKILLS: readonly Skill[] = NOTIONS.map((n) => {
-  const s = notion(n, SOURCE_PROGRAMME, 'quatrième');
-  return { ...s, lesson: { ...s.lesson, sources: [...new Set([...(s.lesson.sources ?? []), SOURCE_RESSOURCE])] } };
+  const skill = notionGuidee(n, SOURCE_PROGRAMME, CREDIT, { source: PROGRAMME, version: 2 });
+  const reperes = n.frise.flatMap((r) => (r.source ? [r.source] : []));
+  const sources = [...new Set([...(skill.lesson.sources ?? []), ...reperes, SOURCE_RESSOURCE])];
+  return { ...skill, lesson: { ...skill.lesson, sources } };
 });
