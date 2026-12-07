@@ -451,6 +451,10 @@ const REPRISES = [
   'v5-seismes',
   'v5-volcans',
   'v5-risques',
+  'g5-energie',
+  'g5-eau',
+  'g5-alimentation',
+  'g5-gerer-renouveler',
 ];
 
 describe('détecteur : catalogue', () => {

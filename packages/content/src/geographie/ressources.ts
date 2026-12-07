@@ -1005,7 +1005,7 @@ const alimentation: Notion = {
   sens: [
     {
       type: 'savais-tu',
-      text: 'Le manque de nourriture sûre peut aussi toucher des quartiers pauvres de villes riches.',
+      text: 'L’insécurité alimentaire peut aussi toucher des quartiers pauvres de villes riches.',
       source: SECURITE,
       citation: G_RICHES,
     },
@@ -1013,7 +1013,7 @@ const alimentation: Notion = {
   memo: [
     'La **sécurité alimentaire** : chacun obtient à tout moment une nourriture suffisante et saine.',
     'La **révolution verte** a augmenté les **rendements** ; l’**agriculture vivrière** nourrit surtout la famille ou le village.',
-    'Dans les pays industrialisés, la **transition alimentaire** réduit les céréales, puis ces tendances commencent à s’inverser.',
+    'La **transition alimentaire** des pays industrialisés : sortir de la famine, puis varier les repas.',
   ],
   faits: [
     {
@@ -1618,7 +1618,7 @@ const gererRenouveler: Notion = {
         { label: 'en 2030', why: '2030 est l’échéance pour les atteindre.' },
         { label: 'en 1960', why: 'Les années 1960 sont celles de la révolution verte.' },
       ],
-      gap: ['Les ODD ont été fixés en 2015, à atteindre pour ', '.', ['2030']],
+      gap: ['Les objectifs de développement durable, fixés en 2015, sont à atteindre pour ', '.', ['2030']],
       choix: ['2030', '1987', '2100'],
       quote: G_ODD,
       explain: 'Les ODD fixent un cap commun avec une échéance.',
@@ -1718,7 +1718,7 @@ const gererRenouveler: Notion = {
         'Distingue 1987, l’année du rapport, et 1992, l’année de l’adoption.',
         'Cherche la grande réunion mondiale sur l’environnement.',
       ],
-      indice: 'Pense à une réunion mondiale dans une ville du Brésil.',
+      indice: 'Pense à une grande réunion de nombreux pays au sujet de la planète.',
       a: 'le Sommet de la Terre à Rio',
       wrong: [
         { label: 'la révolution verte en Inde', why: 'Il s’agit d’innovations agricoles des années 1960.' },
