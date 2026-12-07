@@ -335,7 +335,7 @@ export const referentielNotion: Skill = {
   lesson: {
     memo: [
       'Un **référentiel** est ce par rapport à quoi on observe un mouvement : le sol, un wagon, un bateau…',
-      'Dans un train qui roule, tu es immobile pour le wagon, en mouvement pour le quai.',
+      'Assis dans un train qui roule, tu es immobile par rapport au wagon, pas au quai.',
       'C’est la **relativité du mouvement** : précise toujours ta référence.',
     ],
     ...referencesMouvement(

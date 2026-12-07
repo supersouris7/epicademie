@@ -80,6 +80,10 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'p5-trajectoire',
+  'p5-referentiel',
+  'p5-mouvement-uniforme',
+  'p5-vitesse-moyenne',
   'g6-prefectures',
   'g6-continents-oceans',
   'g6-fleuves-montagnes',

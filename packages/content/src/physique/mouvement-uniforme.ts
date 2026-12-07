@@ -90,7 +90,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       hint: 'Les distances restent-elles égales, grandissent-elles ou diminuent-elles ?',
       steps: [
         'Regarde chaque série : chaque distance est parcourue en 1 s.',
-        'Compare les distances : sont-elles égales, de plus en plus grandes ou petites ?',
+        'Compare-les : restent-elles égales, grandissent-elles ou diminuent-elles ?',
         `Associe : **${series.map(([s, a]) => `${s} → ${a}`).join(' ; ')}**.`,
       ],
       targetSeconds: 55,

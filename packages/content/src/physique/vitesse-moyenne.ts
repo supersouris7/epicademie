@@ -29,7 +29,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       hint: 'Pense à « kilomètres par heure ».',
       steps: [
         'Pense à « kilomètres par heure » : une distance pour une durée.',
-        'Cherche la distance parcourue pour une seule unité de temps.',
+        'Prends 20 km en 2 h : cherche les kilomètres faits en 1 h, soit 10.',
         `Retiens : **${bon}**.`,
       ],
       targetSeconds: 25,
@@ -164,7 +164,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       prompt: `Un cycliste parcourt ${fmt(d)} km en ${duree.min} min. Calcule sa vitesse moyenne, en km/h.`,
       ...nombre(r(v), 'km/h', [
         [div(d, r(duree.min)), 'Ce résultat est en km par minute : convertis d’abord la durée en heures.'],
-        [mul(d, h), 'On divise la distance par la durée, même si la durée est inférieure à 1 h.'],
+        [mul(d, h), 'On divise la distance par la durée, on ne les multiplie pas.'],
         [div(d, dec(duree.min, 2)), PAS_DECIMAL(duree.min)],
       ]),
       hint: 'Des km/h demandent une durée en heures : 60 min = 1 h.',
