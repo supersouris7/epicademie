@@ -31,6 +31,21 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'Dans « yo canto », « yo » est le pronom sujet.',
   },
   {
+    id: 'groupe-mixte',
+    word: 'groupe mixte',
+    forms: ['groupe mixte', 'groupes mixtes'],
+    definition: 'Groupe qui réunit au moins un garçon et au moins une fille.',
+    example: '« Clara y Javier » forment un groupe mixte : on dit « ellos ».',
+  },
+  {
+    id: 'indicatif',
+    word: 'indicatif',
+    forms: ['indicatif', 'présent de l’indicatif'],
+    definition:
+      'La façon de conjuguer un verbe pour dire ce qui se fait ; son présent parle de maintenant ou des habitudes.',
+    example: '« Hablo español » est au présent de l’indicatif.',
+  },
+  {
     id: 'vouvoiement',
     word: 'vouvoiement',
     forms: ['vouvoiement'],
