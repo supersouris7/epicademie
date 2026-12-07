@@ -96,6 +96,10 @@ describe('espagnol 4e : écouter et comprendre', () => {
     for (const w of whys) expect(w).not.toMatch(/les pyramides aztèques (n’)?est/);
   });
 
+  it('culture : aucune contraction oubliée dans les énoncés (« à le », « de les »)', () => {
+    for (const q of many('e4-reperes-culturels', 1, 300)) expect(q.prompt).not.toMatch(/ (à|de) (le|les) /);
+  });
+
   it('culture : écritures françaises et sans accent acceptées, aucun repère ambigu en saisie', () => {
     for (const q of many('e4-reperes-culturels', 3, 300)) {
       expect(q.prompt).not.toMatch(/aqueduc|autoportraits/);

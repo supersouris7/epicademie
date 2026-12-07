@@ -685,7 +685,7 @@ function cultureQuestion(rng: Rng, level: Level): QuestionDraft {
         ['l’Empire romain', `Les Romains sont une autre histoire, sans lien avec ${e.name}.`],
       ]);
       return {
-        prompt: `Choisis l’histoire liée à ${e.name}.`,
+        prompt: `Choisis l’histoire liée à ce repère : ${e.name}.`,
         answer,
         traps,
         hint: 'Demande-toi si ce repère se trouve en Espagne ou en Amérique.',
