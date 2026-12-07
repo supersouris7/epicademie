@@ -366,8 +366,8 @@ const continents: Notion = {
   hint: 'Distingue d’abord les terres et les eaux salées.',
   memo: [
     'Un **continent** est une immense étendue de terres ; l’**Océan mondial** couvre 70,8 % du globe.',
-    'Cinq continents traditionnels : Afrique, Amérique, Asie, Europe, Océanie ; ajoute l’Antarctique.',
-    'Cinq océans : Pacifique, Atlantique, Indien, Arctique (le plus petit) ; l’Antarctique n’est pas dessiné ici.',
+    'Continents : Afrique, Amérique (Nord et Sud sur la carte), Asie, Europe, Océanie, Antarctique.',
+    'Cinq océans : Pacifique, Atlantique, Indien, Arctique et Antarctique (non dessiné sur la carte).',
   ],
   faits: [
     {
@@ -497,7 +497,7 @@ const continents: Notion = {
     why: 'Pacifique 180, Atlantique 106, Indien 75, puis Arctique 14 millions de km².',
     bulles: [
       'Compare les tailles sur le planisphère et commence par le plus vaste.',
-      'Retiens les surfaces en millions de km² : 180, 106, 75, puis 14.',
+      'Retiens l’ordre : Pacifique, Atlantique, Indien, puis Arctique.',
     ],
     fin: 'Retiens le premier de la liste :',
     quote: Q_TROIS,
@@ -804,9 +804,9 @@ const fleuves: Notion = {
   ],
   hint: 'Distingue le cours d’eau (il coule vers la mer) et le relief (une suite de sommets).',
   memo: [
-    'Un **fleuve** rejoint la mer ; un **affluent** le rejoint à un **confluent**, dans son **bassin versant**.',
+    'Un **fleuve** va à la mer ; avec ses **affluents** (rejoints au **confluent**), il forme un **bassin versant**.',
     'Grands fleuves : Amazone (plus grand bassin), Nil (Égypte), Mississippi, Yangzi, Gange, Danube.',
-    'Une **chaîne de montagnes** suit des sommets : Himalaya (la plus haute), Andes, Rocheuses, Alpes.',
+    'Une **chaîne de montagnes** est une suite de sommets : Himalaya (la plus haute), Andes, Rocheuses, Alpes.',
   ],
   faits: [
     {
@@ -1498,7 +1498,7 @@ const grandesMetropoles: Notion = {
           M_MEGAPOLE,
           {
             explain: 'À partir de 10 millions d’habitants, on parle de mégapole.',
-            indice: 'Son nom commence par « méga ».',
+            indice: 'Ce mot parle de la taille, pas du pouvoir.',
             bulles: [
               'Relis la première ligne et repère le nombre d’habitants.',
               'Distingue le mot lié à la taille du mot lié au pouvoir.',

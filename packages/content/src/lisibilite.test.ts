@@ -80,6 +80,10 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'g6-prefectures',
+  'g6-continents-oceans',
+  'g6-fleuves-montagnes',
+  'g6-grandes-metropoles',
   'f6-proposition',
   'f6-phrase-simple-complexe',
   'f6-juxtaposition',
