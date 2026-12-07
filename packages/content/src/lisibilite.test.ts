@@ -93,6 +93,15 @@ const REPRISES = [
   'e5-se-presenter',
   'e5-nombres',
   'e5-alphabet-accent',
+  'm6-pourcentage-sens',
+  'm6-appliquer-pourcentage',
+  'm6-egalites-trous',
+  'm6-problemes-algebriques',
+  'm6-motifs',
+  'm6-conversions-longueur',
+  'm6-perimetre-rectangle',
+  'm6-perimetre-disque',
+  'm6-perimetre-compose',
   'e5-ser',
   'e5-estar',
   'e5-ser-estar',
@@ -538,6 +547,10 @@ const REPRISES = [
   'g5-foyers-population',
   'g5-reperes-ressources',
   'g5-vocabulaire',
+  // lot rp-ge-4e-02
+  'g4-monde-migrants',
+  'g4-tourisme-espaces',
+  'g4-vocabulaire-mobilites',
 ];
 
 describe('détecteur : catalogue', () => {
