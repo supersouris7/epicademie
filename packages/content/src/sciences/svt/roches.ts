@@ -2,8 +2,7 @@ import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Skill } from '../../types.ts';
 import { ordre } from '../st/outils.ts';
 import { PROGRAMME } from './donnees-terre.ts';
-import { qcm } from './kit.ts';
-import { associer, document, ecrire, variantes } from './terre-kit.ts';
+import { associerGuide, document, ecrireGuide, qcmGuide, variantes } from './terre-kit.ts';
 
 // ——— Roches : sédimentaires, magmatiques (plutoniques, volcaniques), métamorphiques ———
 
@@ -18,20 +17,20 @@ const FORMATION: Readonly<Record<Famille, string>> = {
 
 /** Pourquoi : le mot qui trahit chaque famille. */
 const REPERES: Readonly<Record<Famille, string>> = {
-  sédimentaire: 'Les mots « dépôt » et « couches » signent une roche sédimentaire.',
-  magmatique: 'Le mot « magma » (roche fondue) signe une roche magmatique.',
-  métamorphique: 'La roche change sans fondre : « méta-morphose » veut dire changement de forme.',
+  sédimentaire: 'Repère les mots « dépôt » et « couches » : ils signent la famille sédimentaire.',
+  magmatique: 'Repère le mot « magma » : c’est de la roche fondue.',
+  métamorphique: 'Retiens que la roche change sans fondre.',
 };
 
 const familleQcm = (rng: Rng, f: Famille, seconds: number) =>
-  qcm(
+  qcmGuide(
     rng,
     {
       prompt: `Voici une roche : elle ${FORMATION[f]}. À quelle famille appartient-elle ?`,
       bonne: f,
       fausses: FAMILLES.filter((x) => x !== f).map((x) => [x, `Une roche ${x} ${FORMATION[x]}.`]),
       indice: 'Dépôt, fusion puis refroidissement, ou transformation sans fondre ?',
-      explication: [`La famille se déduit du mode de formation : ici, la roche ${FORMATION[f]}.`, REPERES[f]],
+      explication: [`Relis comment elle se forme : cette roche ${FORMATION[f]}.`, REPERES[f]],
     },
     seconds,
   );
@@ -88,7 +87,7 @@ const EXEMPLES: readonly {
     nom: 'le schiste',
     f: 'métamorphique',
     groupe: 'métamorphique',
-    pourquoi: 'ses minéraux transformés s’orientent en feuillets',
+    pourquoi: 'ses minéraux ont été transformés sans que la roche fonde',
   },
 ];
 
@@ -158,7 +157,7 @@ interface Echantillon {
 
 const ECHANTILLONS: readonly Echantillon[] = [
   {
-    indices: 'gros cristaux de quartz, de feldspath et de mica serrés sans espace',
+    indices: 'roche de teinte claire, faite de gros cristaux serrés sans espace',
     nom: 'granite',
     famille: 'magmatique',
     pourquoi: 'De gros cristaux serrés montrent un magma refroidi lentement en profondeur : c’est le granite.',
@@ -202,10 +201,11 @@ function appliquer(rng: Rng): QuestionDraft {
       answer: ordre(rng, suite),
       hint: gres ? 'Tout commence par l’usure d’une roche en surface.' : 'La roche doit d’abord s’enfouir.',
       steps: [
+        gres ? 'Commence par l’usure d’une roche en surface.' : 'Commence par la roche qui s’enfonce.',
         gres
-          ? 'Érosion, transport, dépôt, compaction, cimentation.'
-          : 'Enfouissement, fusion, remontée, refroidissement.',
-        `Dernière étape : **${suite[suite.length - 1]}**.`,
+          ? 'Suis les grains : ils voyagent, se déposent, se tassent, puis se collent.'
+          : 'Suis la chaleur : la roche fond, monte, puis refroidit.',
+        `Range ainsi : **${suite.join(' → ')}**.`,
       ],
       targetSeconds: 60,
     };
@@ -224,10 +224,11 @@ function appliquer(rng: Rng): QuestionDraft {
       },
       hint: 'La vitesse de refroidissement joue sur la taille des cristaux.',
       steps: [
+        'Regarde la vitesse du refroidissement.',
         lente
-          ? 'Un refroidissement lent laisse les cristaux grandir.'
-          : 'Un refroidissement brutal ne laisse pas aux cristaux le temps de grandir.',
-        `La roche est **${lente ? 'plutonique' : 'volcanique'}**.`,
+          ? 'Retiens qu’un refroidissement lent laisse les cristaux grandir.'
+          : 'Retiens qu’un refroidissement brutal ne laisse pas les cristaux grandir.',
+        `Complète ainsi : cristaux **${lente ? 'gros' : 'très petits ou invisibles'}**, roche **${lente ? 'plutonique' : 'volcanique'}**.`,
       ],
       targetSeconds: 35,
     };
@@ -244,8 +245,9 @@ function appliquer(rng: Rng): QuestionDraft {
     },
     hint: 'Si elle fondait, on obtiendrait un magma.',
     steps: [
-      'Le métamorphisme transforme les minéraux sans fusion.',
-      'La roche reste **solide** quand pression et température **augmentent**.',
+      'Regarde si la roche fond : ici, elle ne fond pas.',
+      'Cherche ce qui change en profondeur : la pression et la température.',
+      'Complète ainsi : état **solide**, pression et température **augmentent**.',
     ],
     targetSeconds: 35,
   };
@@ -263,14 +265,17 @@ function carnet(rng: Rng): QuestionDraft {
   const figure = document(`Échantillon : ${lieu}`, lines);
   if (rng.int(0, 1) === 0) {
     const autres = rng.shuffle(ECHANTILLONS.filter((x) => x.nom !== e.nom)).slice(0, 3);
-    const q = qcm(
+    const q = qcmGuide(
       rng,
       {
         prompt: `D’après le carnet de terrain « ${lieu} » (${e.indices}), de quelle roche s’agit-il le plus probablement ?`,
         bonne: e.nom,
         fausses: autres.map((a) => [a.nom, `On attendrait plutôt : ${a.indices}.`]),
         indice: 'Relis l’aspect des grains : cristaux, grains collés, coquilles ou lits ?',
-        explication: [e.pourquoi],
+        explication: [
+          'Relève l’aspect : cristaux, grains collés, coquilles ou lits.',
+          `Compare avec ce repère. ${e.pourquoi}`,
+        ],
       },
       55,
     );
@@ -281,7 +286,7 @@ function carnet(rng: Rng): QuestionDraft {
     sédimentaire: 'Des particules se sont déposées en couches puis ont été compactées et cimentées',
     métamorphique: 'Une roche s’est transformée à l’état solide sous pression et température élevées',
   };
-  const q = qcm(
+  const q = qcmGuide(
     rng,
     {
       prompt: `D’après le carnet de terrain « ${lieu} » (${e.indices}), quelle histoire explique cette roche ?`,
@@ -291,7 +296,10 @@ function carnet(rng: Rng): QuestionDraft {
         `Cette histoire donnerait une roche ${x}.`,
       ]),
       indice: 'Identifie d’abord la famille de la roche.',
-      explication: [e.pourquoi, `C’est donc une roche ${e.famille} : elle ${FORMATION[e.famille]}.`],
+      explication: [
+        `Identifie d’abord la roche. ${e.pourquoi}`,
+        `Relie-la à sa famille : une roche ${e.famille} ${FORMATION[e.famille]}.`,
+      ],
     },
     55,
   );
@@ -302,11 +310,20 @@ export const roches: Skill = {
   id: 'v4-roches',
   title: 'Les roches',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'La craie est une accumulation de micro-coquilles de tout petits organismes.',
+      source: 'brgm-cycle-roches',
+      citation: 'La craie, par exemple, c’est une accumulation de micro-coquilles de tout petits organismes',
+    },
+  ],
   lesson: {
     memo: [
-      'Trois familles : une **roche sédimentaire** vient de dépôts en **strates** (grès, craie) ; une **roche métamorphique** s’est transformée à l’état solide (gneiss, schiste).',
-      'Une **roche magmatique** vient d’un magma refroidi : lentement en profondeur, elle a de gros cristaux (**plutonique** : granite) ; vite en surface, elle est **volcanique** (basalte).',
+      'Une **roche sédimentaire** vient de dépôts en **strates**, comme le grès ou la craie.',
+      'Une **roche métamorphique** s’est transformée sans fondre, comme le gneiss ou le schiste.',
+      'Une **roche magmatique** vient d’un magma : **plutonique** si refroidie lentement, **volcanique** si refroidie vite.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Expliquer quelques phénomènes géologiques à partir du contexte géodynamique global. »`,
     sources: [
@@ -331,7 +348,7 @@ export const roches: Skill = {
       if (rng.int(0, 1) === 0) {
         const e = rng.pick(EXEMPLES);
         const bonne = GROUPES[e.groupe];
-        return qcm(
+        return qcmGuide(
           rng,
           {
             prompt: `Dans quel groupe de roches classe-t-on ${e.nom} ?`,
@@ -340,19 +357,22 @@ export const roches: Skill = {
               .filter((g) => g !== bonne)
               .map((g) => [g.nom, g.regle] as const),
             indice: 'Pense à la manière dont cette roche s’est formée.',
-            explication: [`En effet, ${e.pourquoi}.`],
+            explication: [`Cherche comment elle s’est formée : ${e.pourquoi}.`, `Retiens ceci. ${bonne.regle}`],
           },
           35,
         );
       }
       const choix = FAMILLES.map((f) => rng.pick(EXEMPLES.filter((e) => e.f === f)));
-      return associer(
+      return associerGuide(
         rng,
         choix.map((c) => [c.nom, `roche ${c.f}`] as const),
         {
           prompt: `Associe chaque roche à sa famille : ${choix.map((c) => c.nom).join(', ')}.`,
           indice: 'Dépôt en couches, magma refroidi ou transformation sans fusion ?',
-          explication: 'On relie chaque roche à son mode de formation.',
+          guide: [
+            'Cherche pour chaque roche comment elle s’est formée.',
+            'Classe-les : dépôts, magma refroidi ou transformation sans fondre.',
+          ],
         },
         45,
       );
@@ -367,7 +387,7 @@ export const roches: Skill = {
                 (t) => [t, DEFS[t]] as const,
               )
             : EXEMPLES.filter((e) => e.nom !== 'le gneiss').map((e) => [e.nom, e.pourquoi] as const);
-        return associer(
+        return associerGuide(
           rng,
           paires,
           {
@@ -376,14 +396,17 @@ export const roches: Skill = {
                 ? 'Associe chaque mot des roches à sa définition.'
                 : 'Associe chaque roche à ce qui explique sa formation.',
             indice: 'Repère d’abord les roches ou les mots les plus faciles.',
-            explication: 'On relie chaque élément à son mode de formation.',
+            guide: [
+              'Commence par les paires dont tu es sûr.',
+              'Repère les mots clés : couches, magma, transformation.',
+            ],
           },
           75,
         );
       }
       const s = rng.pick(SAISIES);
       if (s.t === 'strate') {
-        return ecrire(
+        return ecrireGuide(
           {
             prompt: `Écris le terme qui désigne ${DEFS[s.t]}.`,
             accepted: s.accepted,
@@ -392,18 +415,18 @@ export const roches: Skill = {
               ['cristal', 'Un cristal est un grain minéral, pas une couche.'],
             ],
             indice: 'Ce mot désigne une couche, souvent visible dans les falaises.',
-            explication: `La définition décrit ${DEFS[s.t]}.`,
+            guide: [`Lis la définition : ${DEFS[s.t]}.`, 'Imagine une falaise avec des couches empilées.'],
           },
           35,
         );
       }
-      return ecrire(
+      return ecrireGuide(
         {
           prompt: `Comment nomme-t-on ${DEFS[s.t]} ? Écris l’adjectif.`,
           accepted: s.accepted,
           erreurs: [...s.erreurs.map((e) => [e, `« ${e} » désigne ${DEFS[e]}.`] as const), ...(s.autres ?? [])],
           indice: 'Pense à la manière dont la roche s’est formée.',
-          explication: `La définition décrit ${DEFS[s.t]}.`,
+          guide: [`Lis la définition : ${DEFS[s.t]}.`, 'Cherche l’adjectif qui dit comment la roche s’est formée.'],
         },
         35,
       );
