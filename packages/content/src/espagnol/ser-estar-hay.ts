@@ -587,9 +587,11 @@ function hayWhy(text: string, s: Presence): string {
 /** Étapes de « hay » : l'indice dans la phrase, le nombre, puis la réponse. */
 const haySteps = (s: Presence, last: string): string[] => [
   `Regarde les mots autour du trou. ${s.why}`,
-  s.good === 'hay'
-    ? 'Retiens que « hay » garde la même forme au singulier et au pluriel.'
-    : 'Compte les personnes ou les choses : une seule, ou plusieurs ?',
+  s.why === MUST
+    ? 'Repère le verbe à l’infinitif après « que » : il dit quoi faire.'
+    : s.good === 'hay'
+      ? 'Retiens que « hay » garde la même forme au singulier et au pluriel.'
+      : 'Compte les personnes ou les choses : une seule, ou plusieurs ?',
   last,
 ];
 
@@ -667,7 +669,7 @@ function hayQuestion(rng: Rng, level: Level): QuestionDraft {
     const s = rng.pick(HAY_HARD);
     const bare = noAccent(s.good);
     return {
-      prompt: `Écris sans propositions « hay », « está » ou « están » (pense aux accents) : « ${sentence(s)} »`,
+      prompt: `Écris le mot qui manque, « hay », « está » ou « están » (avec ses accents) : « ${sentence(s)} »`,
       answer: { kind: 'text', accepted: dotted(s.good) },
       traps: [
         ...(bare === s.good ? [] : [{ text: bare, why: ACCENT_WHY[bare] ?? `On écrit « ${s.good} ».` }]),
@@ -726,7 +728,7 @@ const ser = skill({
   },
   memo: [
     '« ser » (être) relie le sujet à un **attribut** : identité, origine, métier, comme « Soy Inés ».',
-    'Apprends son présent : soy, eres, es (aussi avec « usted »), somos, sois, son.',
+    'Apprends son présent : soy, eres, es (aussi avec « usted », vous poli), somos, sois, son.',
     'Utilise-le aussi pour l’heure (« Son las cinco »), le jour et le propriétaire (« Es de Pablo »).',
   ],
   detail: 'Présent des verbes irréguliers : ser.',
@@ -747,7 +749,7 @@ const estar = skill({
   memo: [
     '« estar » (être, se trouver) dit un lieu ou un **état** : « Estoy en casa », « Estoy contento ».',
     'Apprends son présent avec ses accents : estoy, estás, está, estamos, estáis, están.',
-    'Ajoute le **gérondif** pour une action en cours (« Estoy cantando ») ; pour la date ou la saison, emploie aussi « estar ».',
+    'Dis « Estoy cantando » (action en cours, avec le **gérondif**), « Estamos a lunes » ou « Estamos en primavera ».',
   ],
   detail: 'Présent des verbes irréguliers : estar ; estar + gérondif.',
   sources: ['rae-dle-estar', 'rae-dpd-estar'],
@@ -778,7 +780,7 @@ const serOrEstar = skill({
 const hay = skill({
   id: 'e5-hay',
   title: 'Hay : dire ce qu’il y a',
-  version: 1,
+  version: 2,
   sens: {
     type: 'usage',
     text: '« Hay que » te sert à dire qu’il faut faire quelque chose, sans désigner personne.',

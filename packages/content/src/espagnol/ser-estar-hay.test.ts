@@ -28,7 +28,7 @@ describe('espagnol 5e : ser, estar, hay', () => {
       ['e5-ser', 2],
       ['e5-estar', 2],
       ['e5-ser-estar', 3],
-      ['e5-hay', 1],
+      ['e5-hay', 2],
     ]);
     const chapter = ESPAGNOL_CHAPTERS.find((c) => c.id === 'e5-ser-estar-hay')!;
     expect(chapter.skills).toEqual(skills);
@@ -113,7 +113,7 @@ describe('espagnol 5e : ser, estar, hay', () => {
 
   it('hay niveau 4 : l’énoncé borne les verbes attendus', () => {
     for (const q of many('e5-hay', 4)) {
-      expect(q.prompt).toContain('Écris sans propositions « hay », « está » ou « están » (pense aux accents)');
+      expect(q.prompt).toContain('Écris le mot qui manque, « hay », « está » ou « están » (avec ses accents)');
       if (q.answer.kind !== 'text') throw new Error('saisie attendue');
       expect(['hay', 'está', 'están']).toContain(q.answer.accepted[0]);
     }
