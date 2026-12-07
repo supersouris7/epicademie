@@ -355,4 +355,32 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Dire les lettres d’un mot une par une.',
     example: 'Pour épeler « hoja », on dit : hache, o, jota, a.',
   },
+  {
+    id: 'futur',
+    word: 'futur',
+    forms: ['futur'],
+    definition: 'Temps du verbe qui sert à dire ce qui se passera plus tard.',
+    example: '« Iré mañana » : j’irai demain.',
+  },
+  {
+    id: 'passe-compose',
+    word: 'passé composé',
+    forms: ['passé composé'],
+    definition: 'Temps du passé en deux mots : l’auxiliaire, puis le participe passé.',
+    example: '« He cantado » : j’ai chanté.',
+  },
+  {
+    id: 'auxiliaire',
+    word: 'auxiliaire',
+    forms: ['auxiliaire'],
+    definition: 'Verbe qui aide à former un temps en deux mots ; en espagnol, c’est « haber ».',
+    example: 'Dans « he comido », « he » est l’auxiliaire.',
+  },
+  {
+    id: 'participe-passe',
+    word: 'participe passé',
+    forms: ['participe passé', 'participes passés'],
+    definition: 'Forme du verbe placée après l’auxiliaire.',
+    example: 'Dans « he comido », « comido » est le participe passé.',
+  },
 ];

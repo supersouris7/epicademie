@@ -50,4 +50,10 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'e5-se-presenter', version: 1, lot: 'rp-es-5e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e5-nombres', version: 1, lot: 'rp-es-5e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e5-alphabet-accent', version: 1, lot: 'rp-es-5e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-futur', version: 2, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-futur-irreguliers', version: 1, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-futur-emploi', version: 1, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-preterito-perfecto', version: 2, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-participes-irreguliers', version: 1, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-perfecto-o-indefinido', version: 1, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
 ];

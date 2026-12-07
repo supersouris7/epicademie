@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createRng } from '../rng.ts';
 import { getSource } from '../sources.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { validateVariants } from '../validate.ts';
 import { NOTIONS, SKILLS } from './ressources.ts';
 
@@ -54,6 +56,15 @@ describe('géographie 5e — Des ressources limitées', () => {
       for (const f of n.faits) expect(f.wrong.length, n.id).toBeGreaterThanOrEqual(3);
       for (const l of n.libres) expect(l.traps.length, n.id).toBeGreaterThanOrEqual(2);
       for (const d of n.docs) for (const q of d.qs) expect(q.wrong.length, n.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('est reprise : sens sourcé et aucun indice du détecteur', () => {
+    for (const skill of SKILLS) {
+      expect(skill.sens?.length, skill.id).toBeGreaterThan(0);
+      expect(sensIssues(skill), skill.id).toEqual([]);
+      const report = analyzeSkill(skill, { id: 'g5-ressources-limitees', subject: 'geographie', grade: '5e' });
+      expect(report.counts, skill.id).toEqual({});
     }
   });
 });
