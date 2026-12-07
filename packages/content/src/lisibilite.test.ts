@@ -406,10 +406,17 @@ const REPRISES = [
   'f6-accord-sujet-verbe',
   'f6-participe-etre',
   'f6-participe-avoir-cod',
+  'p6-types-mouvements',
+  'p6-vitesse',
+  'p6-sources-conversions',
+  'p6-circuit',
   'h5-ordre-seigneurial',
   'h5-societe-urbaine',
   'h5-eglise-feodale',
   'h5-etat-monarchique',
+  'h5-grandes-decouvertes',
+  'h5-humanisme-reformes',
+  'h5-prince-roi-absolu',
 ];
 
 describe('détecteur : catalogue', () => {

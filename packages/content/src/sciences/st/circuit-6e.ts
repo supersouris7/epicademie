@@ -15,6 +15,18 @@ const REGLE =
 const PERMUTATION =
   'Dans un circuit à une boucle, on peut intervertir les positions des composants : le fonctionnement ne change pas.';
 
+/** Rôle abrégé, pour la bulle de réponse des associations. */
+const COURT: Readonly<Record<string, string>> = {
+  'La pile': 'part de l’énergie chimique',
+  'L’interrupteur': 'coupe ou rétablit',
+  'La lampe': 'fait de la lumière',
+  'Le moteur': 'fait un mouvement',
+  'La photopile': 'part du Soleil',
+  'Le capteur': 'envoie un signal',
+};
+const coupure = (ferme: boolean) =>
+  ferme ? 'Vérifie que tu reviens à la pile sans coupure.' : 'Repère la coupure : elle arrête le courant.';
+
 const niveau1 = (rng: Rng): QuestionDraft => {
   const rec = rng.pick(RECEPTEURS);
   const ferme = rng.int(0, 1) === 0;
@@ -28,7 +40,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Le parcours est-il interrompu quelque part ?',
-    steps: [REGLE, `Ici le circuit est ${ferme ? 'fermé' : 'ouvert'}.`, `**${bon}**.`],
+    steps: [
+      'Suis la boucle depuis la pile, élément par élément.',
+      `Regarde l’interrupteur : ${ferme ? 'fermé, il laisse le chemin complet' : 'ouvert, il coupe le chemin'}.`,
+      `Conclus : **${bon}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -56,8 +72,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Demande-toi quel élément fournit, lequel commande et lequel reçoit.',
       steps: [
-        'Chaque élément a un rôle précis.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Lis chaque élément, puis cherche ce qu’il fait.',
+        'Repère d’abord ceux qui fournissent de l’électricité.',
+        `Associe : **${paires.map(([a]) => `${a} → ${COURT[a]}`).join(' ; ')}**.`,
       ],
       targetSeconds: 45,
     };
@@ -74,16 +91,20 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Associe d’abord à chaque proposition ce qu’elle fait.',
-    steps: ['On identifie le rôle de chaque élément.', `Réponse : **${e.nom}**.`],
+    steps: [
+      'Repère l’action demandée dans la question.',
+      `Compare les propositions. ${e.nom} ${e.role}.`,
+      `Choisis **${e.nom}**.`,
+    ],
     targetSeconds: 30,
   };
 };
 
 const COUPURES: readonly { texte: string; ferme: boolean }[] = [
   { texte: 'Un fil est débranché d’une borne de la pile.', ferme: false },
-  { texte: 'L’interrupteur est ouvert.', ferme: false },
-  { texte: 'La lampe est dévissée : le parcours est coupé à cet endroit.', ferme: false },
-  { texte: 'Tous les éléments sont reliés et l’interrupteur est fermé.', ferme: true },
+  { texte: 'L’interrupteur est en position d’arrêt.', ferme: false },
+  { texte: 'La lampe est dévissée et ne touche plus ses contacts.', ferme: false },
+  { texte: 'Tous les éléments sont reliés et l’interrupteur est en position de marche.', ferme: true },
   { texte: 'Le fil coupé a été remplacé par un fil entier, et il n’y a plus aucune interruption.', ferme: true },
 ];
 
@@ -99,7 +120,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'Suis la boucle du doigt : peux-tu revenir au départ sans interruption ?',
-      steps: [REGLE, `Le circuit est **${bon}**.`],
+      steps: ['Suis la boucle du doigt, depuis la pile.', coupure(c.ferme), `Conclus : le circuit est **${bon}**.`],
       targetSeconds: 30,
     };
   }
@@ -114,19 +135,30 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       ],
     },
     hint: 'Cherche une interruption dans la boucle.',
-    steps: [REGLE, `Réponse : circuit **${bon}**, le courant **${c.ferme ? 'peut passer' : 'ne passe pas'}**.`],
+    steps: [
+      'Suis la boucle du doigt, depuis la pile.',
+      coupure(c.ferme),
+      `Complète : circuit **${bon}**, le courant **${c.ferme ? 'peut passer' : 'ne passe pas'}**.`,
+    ],
     targetSeconds: 35,
   };
 };
 
-const MOTS: readonly { q: string; accepte: readonly string[]; faux: readonly (readonly [string, string])[] }[] = [
+const MOTS: readonly {
+  q: string;
+  aide: string;
+  accepte: readonly string[];
+  faux: readonly (readonly [string, string])[];
+}[] = [
   {
     q: 'Comment nomme-t-on, dans un circuit, un élément comme la pile, qui fournit le courant ?',
+    aide: 'Cherche le nom de ceux qui produisent le courant du circuit.',
     accepte: ['générateur', 'un générateur', 'le générateur', 'generateur', 'un generateur'],
     faux: [['récepteur', 'Un récepteur reçoit l’énergie électrique et la convertit.']],
   },
   {
     q: 'Comment nomme-t-on un élément, comme une ampoule ou un moteur, qui convertit l’énergie électrique reçue ?',
+    aide: 'Cherche le nom de ceux qui reçoivent l’énergie électrique.',
     accepte: [
       'récepteur',
       'un récepteur',
@@ -146,6 +178,7 @@ const MOTS: readonly { q: string; accepte: readonly string[]; faux: readonly (re
   },
   {
     q: 'Quel dispositif sert à couper ou à rétablir le passage du courant dans un circuit ?',
+    aide: 'Pense à ce que tu actionnes pour allumer ou éteindre.',
     accepte: ['interrupteur', 'un interrupteur', 'l’interrupteur'],
     faux: [
       ['générateur', 'Le générateur fournit le courant, il ne sert pas à le commander.'],
@@ -153,7 +186,8 @@ const MOTS: readonly { q: string; accepte: readonly string[]; faux: readonly (re
     ],
   },
   {
-    q: 'Quel dispositif photovoltaïque produit de l’électricité à partir de l’énergie solaire ?',
+    q: 'Quel dispositif produit de l’électricité à partir de l’énergie solaire ?',
+    aide: 'Distingue-le de la pile, qui part de l’énergie chimique.',
     accepte: [
       'photopile',
       'une photopile',
@@ -189,6 +223,12 @@ const MOTS: readonly { q: string; accepte: readonly string[]; faux: readonly (re
       'cellule solaire',
       'une cellule solaire',
       'la cellule solaire',
+      'capteur photovoltaïque',
+      'un capteur photovoltaïque',
+      'centrale solaire',
+      'une centrale solaire',
+      'centrale photovoltaïque',
+      'une centrale photovoltaïque',
       'convertisseur photovoltaïque',
       'un convertisseur photovoltaïque',
       'le convertisseur photovoltaïque',
@@ -204,6 +244,7 @@ const MOTS: readonly { q: string; accepte: readonly string[]; faux: readonly (re
   },
   {
     q: 'Quel appareil, sensible à un phénomène physique, le transforme en un signal ?',
+    aide: 'Pense au dispositif qui détecte, puis envoie un signal.',
     accepte: ['capteur', 'un capteur', 'le capteur'],
     faux: [
       ['interrupteur', 'L’interrupteur coupe ou rétablit le courant.'],
@@ -232,11 +273,15 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       },
     ]);
     return {
-      prompt: `Dans une boucle, on lit dans cet ordre : borne d’une pile, interrupteur fermé, ${rec.nom}, autre borne : ${rec.nom} ${rec.effet}. On intervertit l’interrupteur et ${rec.nom}, puis on rebranche tout ; l’interrupteur reste fermé. Qu’observe-t-on ?`,
+      prompt: `Une boucle relie, dans l’ordre : pile, interrupteur fermé, ${rec.nom}. Ici, ${rec.nom} ${rec.effet}. On intervertit l’interrupteur et ${rec.nom}, puis on rebranche tout. Qu’observe-t-on ?`,
       answer,
       traps,
       hint: 'La boucle est-elle toujours complète après l’échange ?',
-      steps: [PERMUTATION, `La boucle reste fermée : **${bon}**.`],
+      steps: [
+        'Suis la nouvelle boucle et vérifie qu’elle est complète.',
+        'Retiens qu’échanger deux composants ne change pas le fonctionnement.',
+        `Conclus : **${bon}**.`,
+      ],
       targetSeconds: 55,
     };
   }
@@ -253,8 +298,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Place d’abord les éléments qui fournissent de l’électricité.',
       steps: [
-        'Chaque élément a un rôle précis.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Lis chaque élément, puis cherche ce qu’il fait.',
+        'Repère d’abord ceux qui fournissent de l’électricité.',
+        `Associe : **${paires.map(([a]) => `${a} → ${COURT[a]}`).join(' ; ')}**.`,
       ],
       targetSeconds: 70,
     };
@@ -279,7 +325,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'La boucle est-elle complète ? La place de la coupure compte-t-elle ?',
-      steps: [REGLE, `La boucle est interrompue : **${bon}**.`],
+      steps: [
+        'Suis la boucle depuis la pile.',
+        'Repère l’interrupteur ouvert : sa place ne change rien.',
+        `Conclus : la boucle est coupée, donc **${bon}**.`,
+      ],
       targetSeconds: 50,
     };
   }
@@ -290,7 +340,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Pense au rôle décrit : fournir, recevoir, commander ou détecter.',
-    steps: ['On relie un rôle à un nom.', `Réponse : **${m.accepte[0]}**.`],
+    steps: ['Repère le rôle décrit dans la question.', m.aide, `Écris **${m.accepte[0]}**.`],
     targetSeconds: 35,
   };
 };
@@ -328,7 +378,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'Combien de chemins reste-t-il au courant après le débranchement ?',
-      steps: ['Il n’y a qu’une seule boucle, et elle est coupée.', REGLE, `**${bon}**.`],
+      steps: [
+        'Relis l’essai 2 et repère le fil débranché.',
+        'Suis la boucle : son seul chemin est maintenant coupé.',
+        `Conclus : **${bon}**.`,
+      ],
       targetSeconds: 65,
     };
   }
@@ -355,14 +409,14 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       traps,
       hint: 'Distingue le courant, qui passe dans la boucle, et l’énergie, qui est convertie.',
       steps: [
-        'Le courant ne s’épuise pas en traversant un élément.',
-        'La lampe et le moteur convertissent de l’énergie électrique.',
-        `**${bon}**.`,
+        'Distingue le courant, dans la boucle, et l’énergie convertie.',
+        'Retiens que le courant ne s’use pas dans un récepteur.',
+        `Réponds : **${bon}**.`,
       ],
       targetSeconds: 70,
     };
   }
-  const bon = 'La lampe brille et le moteur tourne comme à l’essai 1, car la boucle est de nouveau fermée';
+  const bon = 'La lampe et le moteur fonctionnent comme à l’essai 1, car la boucle est refermée';
   const [premier, second] = lampeAvant ? ['Seul le moteur', 'Seule la lampe'] : ['Seule la lampe', 'Seul le moteur'];
   const { answer, traps } = choice(rng, bon, [
     {
@@ -384,7 +438,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'La boucle est-elle complète ? L’ordre des composants compte-t-il ?',
-    steps: ['À l’essai 3, la boucle est de nouveau fermée.', PERMUTATION, `**${bon}**.`],
+    steps: [
+      'Relis l’essai 3 et vérifie que la boucle est complète.',
+      'Retiens que l’ordre des composants ne change pas le fonctionnement.',
+      `Conclus : **${bon}**.`,
+    ],
     targetSeconds: 70,
   };
 };
@@ -395,12 +453,12 @@ export const circuitElectrique: Skill = {
   id: 'p6-circuit',
   title: 'Le circuit électrique',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Un **circuit électrique** à une boucle réunit un **générateur** (pile ou **photopile**), des fils, un **récepteur** (lampe, moteur) et souvent un **interrupteur**. Un **capteur** peut y transformer un phénomène en signal.',
-      'Le courant passe si le circuit est **fermé**. Une seule interruption (circuit **ouvert**) arrête tout. Le courant ne s’use pas en traversant un récepteur : c’est l’énergie qui est convertie.',
-      'Dans une boucle, on peut intervertir les positions des composants : le fonctionnement ne change pas.',
+      'Un **circuit électrique** à une boucle relie un **générateur** (pile, **photopile**), des fils et un **récepteur**.',
+      'Un **interrupteur** peut le couper : le courant passe si le circuit est **fermé**, pas s’il est **ouvert**.',
+      'Le courant ne s’use pas : tu peux intervertir les composants sans changer le fonctionnement.',
     ],
     ...references(
       'boucle',
@@ -418,5 +476,13 @@ export const circuitElectrique: Skill = {
       'intervertir',
     ),
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Un interrupteur te sert à couper ou à rétablir le courant dans un circuit.',
+      source: 'cnrtl-interrupteur',
+      citation: 'Dispositif servant à couper ou à rétablir le passage du courant électrique dans un circuit.',
+    },
+  ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
 };
