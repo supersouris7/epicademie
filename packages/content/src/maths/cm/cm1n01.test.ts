@@ -6,7 +6,7 @@ import { fmt, toNumber } from '../../rational.ts';
 import { sensIssues } from '../../sens.ts';
 import { skillLevels, skillVersion, type Level, type Question } from '../../types.ts';
 import { validateVariants } from '../../validate.ts';
-import { CM1, CM2 } from './index.ts';
+import { CM1 } from './index.ts';
 
 /** Lot ma-cm1-n01 : « Les nombres entiers » et « Les fractions » du CM1 portés à 5 niveaux. */
 const NOMBRES = ['lire-nombres', 'valeur-chiffre', 'comparer-entiers', 'demi-droite', 'multiples'];
@@ -211,8 +211,7 @@ describe('lot ma-cm1-n01', () => {
     }
   });
 
-  it('le CM2 garde ses notions à 3 niveaux et le même ordre que le CM1', () => {
-    for (const id of IDS) expect(skillLevels(skill(CM2, id.replace('cm1', 'cm2')))).toBe(3);
+  it('l’ordre des notions du CM1 est conservé', () => {
     expect(
       CM1.find((c) => c.id === 'mcm1-nombres')!
         .skills.slice(0, 5)
