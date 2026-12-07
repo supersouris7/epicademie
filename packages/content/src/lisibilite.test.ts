@@ -80,6 +80,16 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'm6-rang',
+  'm6-grands-nombres',
+  'm6-ecritures-decimales',
+  'm6-comparer-decimaux',
+  'm6-encadrer',
+  'm6-add-decimaux',
+  'm6-fois-10',
+  'm6-produit-decimaux',
+  'm6-ordre-grandeur',
+  'm6-problemes-multiplication',
   'm6-nombre-decimal',
   'm6-arrondi-quotient',
   'm6-fraction-droite',
