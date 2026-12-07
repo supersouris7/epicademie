@@ -43,6 +43,8 @@ const RANG = avec(
   'seconde',
   'deuxième',
   '2e',
+  '2ème',
+  '2nde',
   'seconde révolution industrielle',
   'deuxième révolution industrielle',
 );
@@ -85,7 +87,7 @@ const industrie: NotionXixe = {
         { label: 'en Allemagne', why: 'L’Allemagne s’industrialise à partir du milieu du XIXe siècle.' },
         { label: 'en France', why: 'La France s’industrialise à partir des années 1820 et 1830.' },
       ],
-      gap: ['La « révolution industrielle » commence en ', ' dans le dernier tiers du XVIIIe siècle.', ANGLETERRE],
+      gap: ['Le premier pays à connaître la « révolution industrielle » est l’', '.', ANGLETERRE],
       indice: 'Pense à un pays situé de l’autre côté de la Manche.',
       etapes: [
         'Cherche le pays parti le premier, avant la France et l’Allemagne.',
@@ -101,7 +103,11 @@ const industrie: NotionXixe = {
         { label: 'le pétrole', why: 'Le pétrole marque la seconde révolution industrielle.' },
         { label: 'le gaz naturel', why: 'La première phase repose sur une roche extraite des mines.' },
       ],
-      gap: ['Avec le moteur à vapeur, l’énergie de la première révolution industrielle est le ', '.', ['charbon']],
+      gap: [
+        'Avec le moteur à vapeur, l’énergie de la première révolution industrielle est le ',
+        '.',
+        ['charbon', 'houille'],
+      ],
       indice: 'Pense à ce que les mineurs sortent de terre.',
       etapes: [
         'Repère la machine de cette époque : le moteur à vapeur.',
@@ -136,13 +142,17 @@ const industrie: NotionXixe = {
         { label: 'des seigneurs', why: 'Un seigneur domine des terres : il appartient surtout au Moyen Âge.' },
         { label: 'des patrons', why: 'Le patron emploie des travailleurs et les paie.' },
       ],
-      gap: ['Les travailleurs de l’usine, payés par un salaire, sont des ', '.', ['salariés', 'salaries', 'salarié']],
+      gap: [
+        'Ces travailleurs reçoivent un salaire. Avec un mot de la même famille, ce sont des ',
+        '.',
+        ['salariés', 'salaries', 'salarié'],
+      ],
       indice: 'Le mot cherché ressemble au nom de la somme reçue.',
       etapes: ['Observe le début du mot « salaire ».', 'Cherche le mot qui désigne la personne payée ainsi.'],
     },
     {
       ...P.femmes,
-      q: 'En France, quelle part des ouvriers les femmes représentent-elles ?',
+      q: 'Au XIXe siècle, en France, quelle part des ouvriers les femmes représentent-elles ?',
       a: 'un tiers',
       wrong: [
         { label: 'un dixième', why: 'Leur part est bien plus grande qu’un sur dix.' },
@@ -178,7 +188,11 @@ const industrie: NotionXixe = {
         { label: 'ils créent de grandes usines', why: 'C’est justement le développement économique qui leur manque.' },
         { label: 'ils restent tous sur place', why: 'Beaucoup tentent leur chance ailleurs.' },
       ],
-      gap: ['Quitter son pays pour s’installer ailleurs, c’est l’', '.', ['émigration', 'emigration']],
+      gap: [
+        'Quitter son pays pour s’installer ailleurs, c’est l’',
+        '.',
+        ['émigration', 'emigration', 'exil', 'expatriation'],
+      ],
       indice: 'Pense aux Irlandais qui embarquent pour les États-Unis.',
       etapes: [
         'Imagine une famille qui ne trouve plus de quoi vivre.',
@@ -230,8 +244,12 @@ const industrie: NotionXixe = {
         { label: 'les grandes découvertes', why: 'Elles datent surtout des XVe et XVIe siècles.' },
         { label: 'la fin des voyages', why: 'Les déplacements se transforment : ils ne cessent pas.' },
       ],
-      gap: ['L’industrialisation fait naître une profonde révolution des ', '.', ['transports', 'transport']],
-      indice: 'Pense au chemin de fer.',
+      gap: [
+        'Avec le chemin de fer, l’industrialisation fait naître une profonde révolution des ',
+        '.',
+        ['transports', 'transport'],
+      ],
+      indice: 'Pense à ce qui permet de voyager.',
       etapes: [
         'Imagine des marchandises et des voyageurs sur des rails.',
         'Cherche le domaine qui sert à se déplacer.',
@@ -391,7 +409,7 @@ const industrie: NotionXixe = {
             { text: '1848', why: 'En 1848, la famine en est à sa dernière année.' },
           ],
           indice: 'Compare la date de la lettre et la ligne 2.',
-          etapes: ['Repère la date de la lettre à la ligne 1.', 'Enlève les deux années indiquées à la ligne 2.'],
+          etapes: ['Repère la date de la lettre à la ligne 1.', 'Retire à cette date la durée donnée à la ligne 2.'],
         },
         {
           ...P.emigration,
@@ -407,6 +425,8 @@ const industrie: NotionXixe = {
             'exode',
             'l’exode',
             'un exode',
+            'expatriation',
+            'l’expatriation',
           ],
           traps: [
             { text: 'immigration', why: 'Vu depuis l’Irlande, qu’il quitte, ce n’est pas le mot juste.' },
@@ -460,9 +480,8 @@ const industrie: NotionXixe = {
 const FRISE_COLONIALES: readonly Repere[] = [
   { ...P.algerie, label: 'La conquête de l’Algérie commence', date: '1830' },
   { ...P.protectorats, label: 'La Tunisie devient un protectorat', date: '1881' },
-  { ...P.protectorats, label: 'L’Annam devient un protectorat', date: '1883' },
   { ...P.berlin, label: 'La conférence de Berlin se tient', date: '1885' },
-  { ...P.adoua, label: 'Les Abyssins gagnent à Adoua', date: '1896' },
+  { ...P.adoua, label: 'En Afrique, les Italiens sont battus à Adoua', date: '1896' },
 ];
 
 const coloniales: NotionXixe = {
@@ -470,7 +489,7 @@ const coloniales: NotionXixe = {
   title: 'Conquêtes et sociétés coloniales',
   memo: [
     'Au XIXe siècle, les **conquêtes coloniales** renforcent la domination de l’Europe sur le monde.',
-    'Une **colonie** dépend d’une **métropole** ; un **protectorat** garde certains pouvoirs.',
+    'Une **colonie** dépend d’une **métropole** ; sous **protectorat**, un État garde certains pouvoirs.',
     'La **société coloniale** est inégale, et les conquêtes rencontrent des **résistances**.',
   ],
   sens: {
@@ -542,12 +561,8 @@ const coloniales: NotionXixe = {
         { label: 'l’absence de navires', why: 'La maîtrise des mers est essentielle.' },
         { label: 'le refus de tout commerce', why: 'Les États cherchent au contraire à commercer.' },
       ],
-      gap: [
-        'Les progrès techniques donnent à l’Europe une supériorité militaire et ',
-        ' considérable.',
-        ['maritime', 'navale'],
-      ],
-      indice: 'Pense aux navires.',
+      gap: ['Grâce à ses navires, l’Europe a une supériorité militaire et ', ' considérable.', ['maritime', 'navale']],
+      indice: 'Pense à la façon d’atteindre des terres lointaines.',
       etapes: [
         'Demande-toi comment les troupes atteignent des terres lointaines.',
         'Retiens que la maîtrise des mers compte beaucoup.',
@@ -565,7 +580,7 @@ const coloniales: NotionXixe = {
       gap: [
         'Les États rivaux cherchent des matières premières et des ',
         ' pour leurs produits.',
-        ['débouchés', 'debouches', 'débouché', 'marchés', 'marches'],
+        ['débouchés', 'debouches', 'débouché', 'marchés', 'marches', 'clients', 'acheteurs'],
       ],
       indice: 'Une usine doit vendre ce qu’elle fabrique.',
       etapes: [
@@ -631,7 +646,7 @@ const coloniales: NotionXixe = {
       q: 'Quelle réunion de 1885 est un moment clé du partage de l’Afrique ?',
       a: 'la conférence de Berlin',
       wrong: [
-        { label: 'la conférence de Paris', why: 'La conférence citée par le programme se tient en Allemagne.' },
+        { label: 'la conférence de Paris', why: 'La conférence de 1885 sur l’Afrique n’a pas lieu à Paris.' },
         { label: 'la conférence de Londres', why: 'La conférence de 1885 sur l’Afrique n’a pas lieu à Londres.' },
         { label: 'la conférence de Vienne', why: 'La conférence de 1885 sur l’Afrique n’a pas lieu à Vienne.' },
       ],
@@ -652,7 +667,7 @@ const coloniales: NotionXixe = {
       indice: 'Cet homme politique critique la politique coloniale.',
       etapes: [
         'Rappelle-toi le débat de 1885 à l’Assemblée.',
-        'Retiens que la colonisation a des opposants dès cette époque.',
+        'Cherche l’homme politique qui s’oppose alors à Jules Ferry.',
       ],
     },
   ],
@@ -670,11 +685,11 @@ const coloniales: NotionXixe = {
   ],
   ordre: {
     reperes: FRISE_COLONIALES.map((r) => r.label),
-    reponse: '1830, 1881, 1883, 1885, puis 1896',
+    reponse: '1830, 1881, 1885, puis 1896',
     indice: 'Commence par la conquête en Afrique du Nord.',
     etapes: [
       'Place d’abord l’Algérie en 1830, puis la Tunisie en 1881.',
-      'Continue avec 1883 et 1885. Termine par 1896.',
+      'Continue avec la conférence de 1885. Termine par 1896.',
     ],
   },
   libres: [
@@ -718,6 +733,9 @@ const coloniales: NotionXixe = {
         'des autochtones',
         'un autochtone',
         'l’autochtone',
+        'colonisés',
+        'colonisé',
+        'les colonisés',
       ],
       traps: [
         { text: 'colons', why: 'Les colons viennent de la métropole.' },
@@ -784,6 +802,8 @@ const coloniales: NotionXixe = {
             'argument économique',
             'commercial',
             'un argument commercial',
+            'commerciale',
+            'industriel',
           ],
           traps: [
             { text: 'religieux', why: 'La ligne 3 ne parle pas de religion.' },
@@ -835,6 +855,8 @@ const coloniales: NotionXixe = {
             'soulèvement',
             'le soulèvement',
             'un soulèvement',
+            'insoumission',
+            'l’insoumission',
           ],
           traps: [
             { text: 'émigration', why: 'Ces habitants ne partent pas.' },
@@ -861,6 +883,9 @@ const coloniales: NotionXixe = {
             'des autochtones',
             'un autochtone',
             'l’autochtone',
+            'colonisés',
+            'colonisé',
+            'les colonisés',
           ],
           traps: [
             { text: 'colons', why: 'Les colons sont cités à la ligne 2 : ils viennent d’ailleurs.' },
@@ -1166,7 +1191,7 @@ const abolition: NotionXixe = {
         },
         {
           ...P.affranchi,
-          q: 'Écris le mot qui désigne l’homme de la ligne 3.',
+          q: 'Écris le mot qui désigne un ancien esclave, comme l’homme de la ligne 3.',
           accepted: avec(['un ', 'l’'], 'affranchi'),
           traps: [
             { text: 'colon', why: 'Un colon vient de la métropole.' },
@@ -1230,12 +1255,17 @@ const abolition: NotionXixe = {
             'traite négrière',
             'traite atlantique',
             'traite des Noirs',
+          ).concat(
+            'commerce des esclaves',
+            'le commerce des esclaves',
+            'commerce triangulaire',
+            'le commerce triangulaire',
           ),
           traps: [
             { text: 'émigration', why: 'Les captifs sont emmenés de force.' },
             { text: 'esclavage', why: 'L’esclavage est la situation des personnes : ici, c’est leur commerce.' },
           ],
-          indice: 'Le nom compte souvent un seul mot.',
+          indice: 'Le mot le plus court commence par la lettre T.',
           etapes: [
             'Relis la ligne 3 : des personnes sont achetées et transportées.',
             'Cherche le mot d’histoire pour ce commerce.',
@@ -1250,7 +1280,7 @@ const abolition: NotionXixe = {
             { text: '1818', why: '1818 est l’année de l’interdiction française.' },
           ],
           indice: 'Compare la date du journal et la ligne 2.',
-          etapes: ['Repère l’année à la ligne 1.', 'Enlève les deux années de la ligne 2.'],
+          etapes: ['Repère l’année à la ligne 1.', 'Retire à cette date la durée donnée à la ligne 2.'],
         },
       ],
     },

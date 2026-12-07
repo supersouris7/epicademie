@@ -498,6 +498,9 @@ const REPRISES = [
   'v5-circulation',
   'v5-digestion',
   'v5-effort',
+  'h4-revolution-industrielle',
+  'h4-conquetes-coloniales',
+  'h4-abolition-esclavage',
 ];
 
 describe('détecteur : catalogue', () => {
