@@ -418,6 +418,9 @@ const REPRISES = [
   'g5-inegal-developpement',
   'g5-idh',
   'g5-repartition-richesses',
+  'h5-grandes-decouvertes',
+  'h5-humanisme-reformes',
+  'h5-prince-roi-absolu',
 ];
 
 describe('détecteur : catalogue', () => {

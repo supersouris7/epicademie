@@ -3910,4 +3910,25 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Qui concerne les citoyens et la vie de la cité.',
     example: 'Rome diffuse un modèle civique.',
   },
+  {
+    id: 'theses',
+    word: 'thèses',
+    forms: ['thèses', 'thèse'],
+    definition: 'Des affirmations écrites que leur auteur propose et défend.',
+    example: 'Luther publie ses 95 thèses en 1517.',
+  },
+  {
+    id: 'juridique',
+    word: 'juridique',
+    forms: ['juridique', 'juridiques'],
+    definition: 'Qui concerne le droit, les lois et la justice.',
+    example: 'Un jugement est un texte juridique.',
+  },
+  {
+    id: 'revoquer',
+    word: 'révoquer',
+    forms: ['révoquer', 'révoque', 'révocation'],
+    definition: 'Annuler une décision prise auparavant.',
+    example: 'En 1685, Louis XIV révoque l’édit de Nantes.',
+  },
 ];
