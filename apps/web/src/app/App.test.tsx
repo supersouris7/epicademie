@@ -104,7 +104,7 @@ describe('accueil et choix du jeu', () => {
     expect(screen.queryByRole('dialog', { name: 'L’Empereur du Savoir' })).not.toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Maths' }));
     // Pas de gros plan du boss à l'entrée dans la matière : le menu s'ouvre directement.
-    expect(await screen.findByRole('heading', { name: 'Mode Histoire' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /^Histoire$/ })).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: /te provoque/ })).not.toBeInTheDocument();
   });
 
