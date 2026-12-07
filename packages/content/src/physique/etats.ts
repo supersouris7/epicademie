@@ -2,7 +2,7 @@ import { choice } from '../build.ts';
 import type { Rng } from '../rng.ts';
 import { association, maj, ordre, saisie } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { references } from './donnees-matiere.ts';
+import { PROGRAMME, references } from './donnees-matiere.ts';
 
 // ——— États de la matière et changements d'état (5e) ———
 
@@ -364,7 +364,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     figure,
     answer,
     traps,
-    hint: 'Quel état avant, quel état après la température de fusion ?',
+    hint: 'Compare chaque température à la fiche : quel état avant, quel état après ?',
     steps: [
       `Regarde la température de fusion : ${tf} °C.`,
       `Observe : on la traverse en ${monte ? 'chauffant' : 'refroidissant'}.`,
@@ -379,11 +379,20 @@ export const etats: Skill = {
   title: 'États et changements d’état',
   levels: 5,
   version: 1,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Étudier les changements d’état aide à comprendre l’impact du réchauffement sur les glaciers et la banquise.',
+      source: PROGRAMME,
+      citation:
+        'L’étude expérimentale des changements d’état est l’occasion de mettre l’accent sur les transferts d’énergie et d’aborder l’impact du réchauffement climatique sur les glaciers et la banquise.',
+    },
+  ],
   lesson: {
     memo: [
       'Un **solide** garde sa forme ; un **liquide** garde son volume ; un **gaz** occupe tout l’espace.',
       '**Fusion** : solide → liquide ; **solidification** : liquide → solide ; **vaporisation** : liquide → gaz ; **liquéfaction** : gaz → liquide ; **sublimation** : solide → gaz.',
-      'Le sucre ne « fond » pas dans le thé : il se dissout.',
+      'Le sucre ne « fond » pas dans le thé : il se dissout, c’est une **dissolution**.',
     ],
     ...references(
       'etats-programme',

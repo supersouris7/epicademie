@@ -1307,4 +1307,7 @@ export const SOURCES: readonly Source[] = [
     url: 'https://www.cnrtl.fr/lexicographie/indirect',
     consultedOn: '2026-12-06',
   },
+  // Lot fr-3e-06 : les accords (3e), pages consultées le 07/12/2026 (copies d’archive).
+  { ...tlfi('plupart', 'plupart', 'plupart'), consultedOn: '2026-12-07' },
+  { ...academie('chacun', 'chacun'), consultedOn: '2026-12-07' },
 ];

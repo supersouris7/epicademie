@@ -478,4 +478,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f3-subjonctif-present', version: 1, lot: 'fr-3e-04', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f3-subjonctif-passe', version: 1, lot: 'fr-3e-04', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'f3-verbes-irreguliers', version: 1, lot: 'fr-3e-04', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'f3-groupe-nominal-relative', version: 1, lot: 'fr-3e-06', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-adjectif-fonctions', version: 1, lot: 'fr-3e-06', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-participe-cod-relatif', version: 1, lot: 'fr-3e-06', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-sujet-collectif-distributif', version: 1, lot: 'fr-3e-06', date: '2026-12-07', verdict: 'ok' },
 ];
