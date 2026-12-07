@@ -46,4 +46,10 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'e4-message-court', version: 1, lot: 'es-4e-06', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e4-dialogue', version: 1, lot: 'es-4e-06', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e4-reperes-culturels', version: 1, lot: 'es-4e-06', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-futur', version: 2, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-futur-irreguliers', version: 1, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-futur-emploi', version: 1, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-preterito-perfecto', version: 2, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-participes-irreguliers', version: 1, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-perfecto-o-indefinido', version: 1, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
 ];
