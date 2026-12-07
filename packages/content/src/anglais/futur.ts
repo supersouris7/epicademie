@@ -29,11 +29,15 @@ export function pairs(rng: Rng, rows: readonly (readonly [string, string])[]) {
   );
   return { kind: 'match' as const, left, right, pairs: rows.map((r) => right.indexOf(r[1])) };
 }
-export const matchSteps = (intro: string, rows: readonly (readonly [string, string])[]) => [
-  intro,
-  ...rows.map(([l, r]) => `« ${l} » → ${r}.`),
-  `Réponse : **${rows.map(([l, r]) => `${l} = ${r}`).join(' ; ')}**`,
+/** Deux bulles qui guident, puis la réponse : chaque paire y est résumée par quelques mots. */
+export const matchSteps = (first: string, second: string, rows: readonly (readonly [string, string])[]) => [
+  first,
+  second,
+  `Associe ainsi : **${rows.map(([l, r]) => `${l} = ${r}`).join(' ; ')}**.`,
 ];
+/** Le moment peut aussi ouvrir la phrase : « Tomorrow, Tom won’t… ». */
+const fronted = (sentences: readonly string[], when: string) =>
+  sentences.flatMap((s) => [`${s} ${when}`, `${cap(when)}, ${s}`, `${cap(when)} ${s}`]);
 
 /** Trou à liste : la bonne réponse d'abord dans `options`, puis mélange. */
 export function listBlank(rng: Rng, right: string, wrong: readonly string[]) {
@@ -100,7 +104,6 @@ const WHY_WILL_BASE = 'Après will ou won’t, le verbe reste à la base verbale
 const WHY_PRESENT = 'La forme demandée est will : le présent simple n’emploie pas will.';
 const WHY_PAST = 'Cette phrase est au passé : elle ne parle pas de l’avenir.';
 const WHY_HABIT = 'Cette phrase décrit une habitude, pas un moment à venir.';
-const WILL_RULE = 'Pour une prévision, will se place devant la base verbale, à toutes les personnes.';
 
 interface Forecast {
   readonly future: string;
@@ -128,7 +131,12 @@ function willSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Cherche le petit mot placé devant le verbe qui projette vers l’avenir.',
-    steps: [WILL_RULE, `Réponse : **${f.future}**`],
+    steps: [
+      'Cherche la phrase qui parle d’un moment à venir.',
+      'Repère will devant le verbe : il annonce une prévision.',
+      'Écarte la phrase au passé et l’habitude.',
+      `Choisis : **${f.future}**`,
+    ],
   };
 }
 
@@ -148,7 +156,11 @@ function willForm(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Regarde deux endroits : la fin de will, puis la forme du verbe qui suit.',
-    steps: [WILL_RULE, WHY_WILL_BASE, `Réponse : **${good}**`],
+    steps: [
+      'Garde will tel quel : il ne prend jamais de -s.',
+      'Place après will la base verbale, sans to ni -ing.',
+      `Choisis : **${good}**`,
+    ],
   };
 }
 
@@ -167,7 +179,11 @@ function willWrite(rng: Rng): QuestionDraft {
       { text: v.s, why: WHY_PRESENT },
     ],
     hint: 'Deux éléments dans le trou au minimum : l’auxiliaire de la prévision, puis le verbe sans rien lui ajouter.',
-    steps: [WILL_RULE, WHY_WILL_BASE, `Réponse : **${s.text} will ${v.base} ${w}.**`],
+    steps: [
+      'Écris d’abord will, ou sa forme courte ’ll.',
+      `Ajoute la base verbale « ${v.base} », sans to et sans -s.`,
+      `Écris : **${s.text} will ${v.base} ${w}.**`,
+    ],
   };
 }
 
@@ -175,8 +191,9 @@ function willNegative(rng: Rng): QuestionDraft {
   const s = rng.pick(PEOPLE);
   const v = pickVerb(rng);
   const w = rng.pick(WHEN);
-  const accepted = ['won’t', 'will not', '’ll not'].map(
-    (m) => `${s.text}${m.startsWith('’') ? '' : ' '}${m} ${v.base} ${w}`,
+  const accepted = fronted(
+    ['won’t', 'will not', '’ll not'].map((m) => `${s.text}${m.startsWith('’') ? '' : ' '}${m} ${v.base}`),
+    w,
   );
   return {
     prompt: `Écris toute la phrase à la forme négative : « ${s.text} will ${v.base} ${w}. »`,
@@ -190,9 +207,10 @@ function willNegative(rng: Rng): QuestionDraft {
     ]),
     hint: 'Aucun auxiliaire à ajouter. La forme courte a une orthographe particulière.',
     steps: [
-      'will porte lui-même la négation : will not, que l’on contracte en won’t.',
-      WHY_WILL_BASE,
-      `Réponse : **${s.text} won’t ${v.base} ${w}.**`,
+      'Repère will : il porte seul la négation, sans do.',
+      'Remplace will par won’t, la forme courte de will not.',
+      'Garde la base verbale telle quelle.',
+      `Écris : **${s.text} won’t ${v.base} ${w}.**`,
     ],
   };
 }
@@ -215,7 +233,11 @@ function willQuestion(rng: Rng): QuestionDraft {
       ['?'],
     ),
     hint: 'Aucun mot à ajouter : change seulement l’ordre de deux éléments.',
-    steps: ['Dans la question, will passe devant le sujet.', `Réponse : **${good}?**`],
+    steps: [
+      'Repère le sujet et will dans la phrase.',
+      'Place will devant le sujet, sans ajouter do.',
+      `Écris : **${good}?**`,
+    ],
   };
 }
 
@@ -240,16 +262,11 @@ function willDocument(rng: Rng): QuestionDraft {
   const forms = (yes: boolean) => (yes ? ['will', '’ll'] : ['won’t', 'will not']);
   const last = values[2];
   return {
-    prompt: `Lis les prévisions sur la vie future ${/^[AEIOU]/.test(k.name) ? 'd’' : 'de '}${k.name} (yes = cela arrivera, no = cela n’arrivera pas), puis complète avec will, won’t, Yes ou No. Au dernier trou, écris l’activité de la dernière ligne à la base verbale.`,
+    prompt: `Lis les prévisions sur la vie future ${/^[AEIOU]/.test(k.name) ? 'd’' : 'de '}${k.name} (yes = cela arrivera, no = cela n’arrivera pas), puis complète avec will, won’t, Yes ou No.`,
     figure: {
       kind: 'document',
       title: `${k.name} in ten years`,
-      lines: [
-        `${a.base}: ${word(values[0])}`,
-        `${b.base}: ${word(values[1])}`,
-        `${c.base}: ${word(values[2])}`,
-        `Verb for the last sentence: to ${a.base}`,
-      ],
+      lines: [`${a.base}: ${word(values[0])}`, `${b.base}: ${word(values[1])}`, `${c.base}: ${word(values[2])}`],
       credit: ABOUT,
     },
     answer: {
@@ -260,8 +277,7 @@ function willDocument(rng: Rng): QuestionDraft {
         ` ${b.base}. « `,
         ` ${k.pronoun} ${c.base}? » « `,
         `, ${k.pronoun} `,
-        `. » Question about the last line: does ${k.pronoun} want to `,
-        `?`,
+        `. »`,
       ],
       blanks: [
         { mode: 'text', accepted: forms(values[0]) },
@@ -269,15 +285,14 @@ function willDocument(rng: Rng): QuestionDraft {
         { mode: 'text', accepted: ['Will'] },
         { mode: 'text', accepted: [last ? 'Yes' : 'No'] },
         { mode: 'text', accepted: last ? ['will'] : ['won’t', 'will not'] },
-        { mode: 'text', accepted: [a.base] },
       ],
     },
     hint: 'Retrouve chaque activité sur sa ligne. La question commence par l’auxiliaire ; le verbe ne reçoit rien.',
     steps: [
-      '« yes » : will ; « no » : won’t. Ces formes ne changent pas avec he ou she.',
-      'Dans la question, will passe devant le sujet ; la réponse courte reprend Yes ou No, la personne, puis will ou won’t.',
-      `Après to, comme après will, la base verbale : **${a.base}**.`,
-      `Réponse : **${modal(values[0])}, ${modal(values[1])}, Will, ${last ? 'Yes' : 'No'}, ${modal(last)}, ${a.base}**`,
+      'Lis chaque ligne : « yes » donne will, « no » donne won’t.',
+      'Place Will devant le sujet pour poser la question.',
+      'Réponds par Yes ou No, puis reprends will ou won’t.',
+      `Écris : **${modal(values[0])}, ${modal(values[1])}, Will, ${last ? 'Yes' : 'No'}, ${modal(last)}**.`,
     ],
   };
 }
@@ -286,16 +301,24 @@ const will: Skill = {
   id: 'a5-will',
   title: 'Will : prévoir l’avenir',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      '**Will** (contracté en ’ll) fait une **prévision** : I will be a vet. / She’ll live in York.',
-      'Après will vient la **base verbale**, sans to ni -s. La **négation** est will not, contractée en **won’t**.',
-      'Question : will passe devant le sujet. Will you travel? Yes, I will.',
+      '**Will** (ou ’ll) annonce une **prévision** : « She’ll live in York ».',
+      'Ajoute ensuite la **base verbale**, sans to ni -s.',
+      'Pour la **négation**, écris **won’t** ; pour la question, place will devant le sujet.',
     ],
     source: source('expression du futur avec will', '« Will, future predictions »'),
     sources: ['anglais-college-2025', 'bck-will-predictions'],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Avec will, tu peux annoncer une prévision sur l’avenir.',
+      source: 'bck-will-predictions',
+      citation: 'We can use will to make predictions about the future.',
+    },
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return willSpot(rng);
     if (level === 2) return willForm(rng);
@@ -311,20 +334,22 @@ interface Frame {
   readonly name: string;
   /** Groupe verbal après am/is/are. */
   readonly tail: (v: Verb) => string;
-  readonly rule: string;
+  /** Bulle d’explication : ce qui suit am, is ou are. */
+  readonly next: string;
 }
 const GOING: Frame = {
   name: 'be going to',
   tail: (v) => `going to ${v.base}`,
-  rule: 'be going to se construit avec am, is ou are, puis going to, puis la base verbale.',
+  next: 'Écris ensuite going to, puis la base verbale.',
 };
 const ING: Frame = {
   name: 'le présent be + ing',
   tail: (v) => v.ing,
-  rule: 'Le présent be + ing se construit avec am, is ou are, puis le verbe en -ing.',
+  next: 'Ajoute ensuite le verbe en -ing, comme « swimming ».',
 };
 const WHY_NO_BE = 'Il manque am, is ou are devant la suite du groupe verbal.';
 const WHY_BE = 'am, is ou are s’accorde avec le sujet : I am ; he, she, une personne : is ; we, they : are.';
+const PICK_BE = 'Regarde le sujet : I va avec am, he avec is, they avec are.';
 const WHY_AFTER_GOING = 'Après going to vient la base verbale, sans -s et sans -ing.';
 const WHY_AFTER_BE = 'Après am, is ou are, ce projet veut le verbe en -ing.';
 
@@ -355,7 +380,7 @@ function frameForm(rng: Rng, frame: Frame): QuestionDraft {
     answer,
     traps,
     hint: 'Vérifie trois choses : la présence de be, son accord avec le sujet, puis la forme du verbe.',
-    steps: [frame.rule, WHY_BE, `Réponse : **${good}**`],
+    steps: ['Cherche am, is ou are : il en faut un.', PICK_BE, frame.next, `Choisis : **${good}**`],
   };
 }
 
@@ -369,7 +394,7 @@ function frameWrite(rng: Rng, frame: Frame, verbs: readonly Verb[]): QuestionDra
     answer: { kind: 'text', accepted },
     traps: wrongForms(frame, s, v).map((x) => ({ text: x.middle, why: x.why })),
     hint: 'Commence par la forme de be qui va avec le sujet, puis construis la suite.',
-    steps: [frame.rule, WHY_BE, `Réponse : **${s.text} ${s.be} ${frame.tail(v)} ${w}.**`],
+    steps: [PICK_BE, frame.next, `Écris : **${s.text} ${s.be} ${frame.tail(v)} ${w}.**`],
   };
 }
 
@@ -384,7 +409,10 @@ function frameNegative(rng: Rng, frame: Frame, verbs: readonly Verb[]): Question
   const v = rng.pick(verbs);
   const w = rng.pick(WHEN);
   const tail = `${frame.tail(v)} ${w}`;
-  const accepted = negated(s).map((n) => `${n} ${tail}`);
+  const accepted = fronted(
+    negated(s).map((n) => `${n} ${frame.tail(v)}`),
+    w,
+  );
   return {
     prompt: `Écris toute la phrase à la forme négative : « ${s.text} ${s.be} ${tail}. »`,
     answer: { kind: 'text', accepted: ended(accepted) },
@@ -395,7 +423,12 @@ function frameNegative(rng: Rng, frame: Frame, verbs: readonly Verb[]): Question
       { text: `${s.text} not ${tail}`, why: WHY_NO_BE },
     ]),
     hint: 'Un seul mot à ajouter. Où se place-t-il par rapport à be ?',
-    steps: ['La négation not se place juste après am, is ou are.', `Réponse : **${at(accepted, 0)}.**`],
+    steps: [
+      'Repère am, is ou are dans la phrase.',
+      'Place not juste après, sans don’t ni doesn’t.',
+      'Garde la suite sans rien changer.',
+      `Écris : **${at(accepted, 0)}.**`,
+    ],
   };
 }
 
@@ -418,7 +451,7 @@ function frameQuestion(rng: Rng, frame: Frame, verbs: readonly Verb[]): Question
       ['?'],
     ),
     hint: 'Aucun mot à ajouter : change seulement l’ordre de deux éléments.',
-    steps: ['Dans la question, am, is ou are passe devant le sujet.', `Réponse : **${good}?**`],
+    steps: ['Repère le sujet et le mot am, is ou are.', 'Place am, is ou are devant le sujet.', `Écris : **${good}?**`],
   };
 }
 
@@ -444,7 +477,11 @@ function goingSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Un projet n’est pas encore réalisé et ne se répète pas chaque semaine.',
-    steps: ['going to, précédé de am, is ou are, annonce ce qu’on a l’intention de faire.', `Réponse : **${x.plan}**`],
+    steps: [
+      'Cherche une action qui n’est pas encore faite.',
+      'Repère am, is ou are suivi de going to.',
+      `Choisis : **${x.plan}**`,
+    ],
   };
 }
 
@@ -489,7 +526,12 @@ function frameDocument(rng: Rng, frame: Frame, verbs: readonly Verb[]): Question
       })),
     },
     hint: 'Pour chaque trou : combien de personnes ? Choisis la forme de be, puis construis le verbe.',
-    steps: [frame.rule, WHY_BE, `Réponse : **${answers.join(', ')}**`],
+    steps: [
+      'Lis chaque ligne et compte les personnes.',
+      'Choisis am pour I, is pour une personne, are pour deux.',
+      frame.next,
+      `Écris : **${answers.join(', ')}**.`,
+    ],
   };
 }
 
@@ -497,16 +539,24 @@ const beGoingTo: Skill = {
   id: 'a5-be-going-to',
   title: 'Be going to : annoncer un projet',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      '**Be going to** annonce un projet : I’m going to learn the drums.',
-      'Construis am, is ou are + going to + **base verbale** : She is going to swim.',
-      '**Négation** : She isn’t going to swim. Question : Is she going to swim?',
+      '**Be going to** annonce un projet : « I’m going to learn the drums ».',
+      'Construis am, is ou are + going to + **base verbale**.',
+      'Place not après am, is ou are ; pour la question, mets-les devant le sujet.',
     ],
     source: source('expression du futur avec be going to + BV', '« Going to, plans »'),
     sources: ['anglais-college-2025', 'bck-going-to-plans'],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Avec going to, tu peux parler de tes projets pour plus tard.',
+      source: 'bck-going-to-plans',
+      citation: 'We can use going to to talk about our future plans.',
+    },
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return goingSpot(rng);
     if (level === 2) return frameForm(rng, GOING);
@@ -544,8 +594,9 @@ function ingSpot(rng: Rng): QuestionDraft {
     traps,
     hint: 'Regarde le moment indiqué dans chaque phrase.',
     steps: [
-      'Avec un moment à venir (tomorrow, next week, on Friday), be + ing annonce un projet organisé.',
-      `Réponse : **${x.later}**`,
+      'Regarde le moment indiqué dans chaque phrase.',
+      'Cherche un moment à venir, comme tomorrow ou next week.',
+      `Choisis : **${x.later}**`,
     ],
   };
 }
@@ -556,16 +607,24 @@ const beIngProject: Skill = {
   id: 'a5-be-ing-projet',
   title: 'Be + ing : un projet organisé',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Le présent **be + ing** annonce un **projet** déjà organisé : I’m visiting my friend tomorrow.',
-      'Construis am, is ou are + verbe en -ing. Attention : swim → swimming, make → making.',
-      'Un mot de temps (tomorrow, on Friday) montre qu’on parle de l’avenir.',
+      'Le présent **be + ing** annonce un **projet** organisé : « I’m visiting my friend tomorrow ».',
+      'Construis am, is ou are + verbe en -ing, comme swimming ou making.',
+      'Cherche un mot de temps (tomorrow, on Friday) qui annonce l’avenir.',
     ],
     source: source('présent be + ing utilisé pour un futur proche', '« Present continuous, future arrangements »'),
     sources: ['anglais-college-2025', 'bck-continuous-future'],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Pour annoncer le match de ce soir, tu peux dire : « I’m watching a rugby match tonight ».',
+      source: 'anglais-college-2025',
+      citation: 'Le présent be+ing utilisé pour exprimer un futur proche : I’m watching a rugby match tonight',
+    },
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return ingSpot(rng);
     if (level === 2) return frameForm(rng, ING);
@@ -741,28 +800,70 @@ const CASES: Readonly<Record<Kind, readonly Case[]>> = {
     ),
   ],
 };
-const REASONS: Readonly<Record<Kind, { readonly label: string; readonly why: string }>> = {
-  now: { label: 'décision prise à l’instant', why: 'La décision est prise au moment où l’on parle : will.' },
-  plan: { label: 'projet décidé avant de parler', why: 'La décision est prise avant de parler : be going to.' },
+interface Reason {
+  readonly label: string;
+  readonly why: string;
+  /** Résumé du libellé pour la bulle de réponse d’une association. */
+  readonly short: string;
+  /** Deux bulles : l’indice à repérer, puis la forme à prendre. */
+  readonly how: readonly [string, string];
+}
+const REASONS: Readonly<Record<Kind, Reason>> = {
+  now: {
+    label: 'décision prise à l’instant',
+    why: 'La décision est prise au moment où l’on parle : will.',
+    short: 'à l’instant',
+    how: ['Repère le moment de la décision : à l’instant.', 'Prends will, puis la base verbale.'],
+  },
+  plan: {
+    label: 'projet décidé avant de parler',
+    why: 'La décision est prise avant de parler : be going to.',
+    short: 'déjà décidé',
+    how: ['Repère que la décision date d’avant.', 'Prends be going to : am, is ou are, puis going to.'],
+  },
   arranged: {
     label: 'rendez-vous fixé avec quelqu’un',
     why: 'C’est confirmé avec une autre personne, à une heure connue : on emploie surtout be + ing.',
+    short: 'rendez-vous',
+    how: ['Repère le rendez-vous : une personne et une heure.', 'Prends surtout be + ing : am, is ou are, puis -ing.'],
   },
-  seen: { label: 'prévision d’après ce qu’on voit', why: 'On voit un indice maintenant : be going to.' },
-  belief: { label: 'avis sur l’avenir', why: 'On dit ce que l’on pense de l’avenir : will.' },
+  seen: {
+    label: 'prévision d’après ce qu’on voit',
+    why: 'On voit un indice maintenant : be going to.',
+    short: 'indice visible',
+    how: ['Cherche l’indice que l’on voit maintenant.', 'Prends be going to pour cette prévision.'],
+  },
+  belief: {
+    label: 'avis sur l’avenir',
+    why: 'On dit ce que l’on pense de l’avenir : will.',
+    short: 'avis',
+    how: ['Repère un simple avis sur l’avenir.', 'Prends will, puis la base verbale.'],
+  },
 };
 const KINDS = Object.keys(REASONS) as Kind[];
 
 /** Phrase caractéristique de chaque catégorie (association). */
-const SIGNALS: Readonly<Record<Kind, readonly string[]>> = {
-  now: ['The phone is ringing. OK, I’ll answer it.', 'You look cold. Wait, I’ll close the window.'],
-  plan: ['I decided last month: I’m going to learn the drums.', 'We chose long ago: we’re going to paint the room.'],
-  arranged: [
-    'It’s confirmed: I’m meeting Jane at 8 on Saturday.',
-    'It’s booked: we’re seeing the coach at 5 on Friday.',
+const SIGNALS: Readonly<Record<Kind, readonly (readonly [line: string, cue: string])[]>> = {
+  now: [
+    ['The phone is ringing. OK, I’ll answer it.', 'I’ll answer'],
+    ['You look cold. Wait, I’ll close the window.', 'I’ll close'],
   ],
-  seen: ['Look at those black clouds! It’s going to rain.', 'He’s on the edge of the chair! He’s going to fall.'],
-  belief: ['I think Brazil will win the World Cup.', 'I’m sure you will enjoy the film.'],
+  plan: [
+    ['Decided in May: I’m going to skate.', 'going to skate'],
+    ['Decided long ago: we’re going to paint.', 'going to paint'],
+  ],
+  arranged: [
+    ['Confirmed: I’m meeting Jane at 8.', 'meeting Jane'],
+    ['Booked: we’re seeing the coach at 5.', 'seeing the coach'],
+  ],
+  seen: [
+    ['Look at those black clouds! It’s going to rain.', 'going to rain'],
+    ['He’s on the edge! He’s going to fall.', 'going to fall'],
+  ],
+  belief: [
+    ['I think Brazil will win the World Cup.', 'Brazil will win'],
+    ['I’m sure you will enjoy the film.', 'will enjoy'],
+  ],
 };
 
 type Form = 'will' | 'going' | 'ing';
@@ -811,20 +912,22 @@ function chooseQcm(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'La chose est-elle passée ? Sinon, quand a-t-on décidé, ou que voit-on ?',
-    steps: [REASONS[kind].why, `Réponse : **${good}**`],
+    steps: [...REASONS[kind].how, `Choisis : **${good}**`],
   };
 }
 
 function matchReasons(rng: Rng, n: number): QuestionDraft {
   const kinds = some(rng, KINDS, n);
-  const rows = kinds.map((k) => [rng.pick(SIGNALS[k]), REASONS[k].label] as const);
+  const picked = kinds.map((kind) => ({ kind, signal: rng.pick(SIGNALS[kind]) }));
+  const rows = picked.map(({ kind, signal }) => [signal[0], REASONS[kind].label] as const);
   return {
     prompt: `Associe chaque phrase à la raison de la forme employée : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
     hint: 'Cherche les indices : moment de la décision, rendez-vous, chose visible, avis.',
     steps: matchSteps(
-      'will : décision à l’instant ou avis ; be going to : projet déjà décidé ou indice visible ; be + ing : rendez-vous.',
-      rows,
+      'Repère will : décision à l’instant ou avis.',
+      'Regarde les autres : projet, indice visible ou rendez-vous ?',
+      picked.map(({ kind, signal }) => [signal[1], REASONS[kind].short]),
     ),
   };
 }
@@ -857,7 +960,7 @@ function chooseWrite(rng: Rng, kinds: readonly Kind[]): QuestionDraft {
     answer: { kind: 'text', accepted: ACCEPTED[kind].flatMap((f) => writings(f, c)) },
     traps,
     hint: 'Demande-toi quand la décision a été prise, ou sur quoi repose la prévision.',
-    steps: [REASONS[kind].why, `Réponse : **${sentenceOf(c, shown(EXPECTED[kind], c))}**`],
+    steps: [...REASONS[kind].how, `Écris : **${sentenceOf(c, shown(EXPECTED[kind], c))}**`],
   };
 }
 
@@ -887,7 +990,12 @@ function chooseDocument(rng: Rng): QuestionDraft {
       })),
     },
     hint: 'Pour chaque ligne : décision à l’instant, projet ancien, rendez-vous, indice visible ou simple avis ?',
-    steps: [...items.map(({ kind }, i) => `${i + 1}. ${REASONS[kind].why}`), `Réponse : **${answers.join(', ')}**`],
+    steps: [
+      'Pour will, cherche une décision à l’instant ou un avis.',
+      'Pour be going to, cherche un projet ancien ou un indice visible.',
+      'Pour be + ing, cherche un rendez-vous fixé.',
+      `Écris : **${answers.join(', ')}**.`,
+    ],
   };
 }
 
@@ -895,12 +1003,12 @@ const chooseForm: Skill = {
   id: 'a5-choisir-futur',
   title: 'Choisir la bonne forme du futur',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      '**Will** : **décision** prise à l’instant (I’ll answer it) ou avis sur l’avenir (I think they will win).',
-      '**Be going to** : projet décidé avant, ou **prévision** d’après ce qu’on voit (It’s going to rain).',
-      '**Be + ing** : surtout pour un **rendez-vous** fixé avec quelqu’un (I’m meeting Jane at 8).',
+      'Prends **will** pour une **décision** à l’instant ou un avis sur l’avenir.',
+      'Prends **be going to** pour un projet décidé avant, ou une **prévision** d’après un indice.',
+      'Prends surtout **be + ing** pour un **rendez-vous** fixé : « I’m meeting Jane at 8 ».',
     ],
     source: source(
       'expression du futur avec will, be going to et le présent be + ing',
@@ -908,6 +1016,15 @@ const chooseForm: Skill = {
     ),
     sources: ['anglais-college-2025', 'bc-future-forms', 'bc-talking-future'],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'En anglais, la façon de dire le futur dépend du type de projet.',
+      source: 'bc-future-forms',
+      citation:
+        'We use different verb forms to talk about our plans for the future, depending on what kind of plan it is',
+    },
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return chooseQcm(rng);
     if (level === 2) return matchReasons(rng, 5);
