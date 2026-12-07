@@ -119,14 +119,14 @@ const viePriveeEnLigne: Notion = {
   programme: PROGRAMME,
   credit: CREDIT,
   memo: [
-    'Le droit à la **vie privée** vaut aussi sur les **réseaux sociaux**.',
+    'Le droit à la **vie privée** vaut aussi sur les **réseaux sociaux** : pense à qui verra ta photo.',
     'Tes publications laissent des **traces numériques** qui font ta **réputation numérique** ; le **droit à l’oubli** est difficile à faire valoir.',
-    'La **majorité numérique** prévue en 2023 à 15 ans n’a jamais pu être appliquée ; exemple : avant de publier, demande-toi qui verra ta photo.',
+    'La **majorité numérique** prévue en 2023 à 15 ans n’a jamais pu être appliquée.',
   ],
   sens: [
     {
       type: 'savais-tu',
-      text: 'Tes traces numériques ont une incidence sur ta réputation.',
+      text: 'Les traces que tu laisses en ligne peuvent jouer sur ta réputation.',
       source: 'emc-2024',
       citation: 'à leur incidence sur la réputation d’une personne',
     },
@@ -147,11 +147,11 @@ const viePriveeEnLigne: Notion = {
       gap: [
         'Le droit à la vie privée doit être respecté dans l’univers ',
         ' et sur les réseaux sociaux.',
-        ['numérique', 'numerique'],
+        ['numérique', 'numerique', 'virtuel', 'digital'],
       ],
       ...g(
         'Pense à ce que tu fais sur un écran : publier, écrire, jouer.',
-        'Souviens-toi que ce droit ne s’arrête pas à la maison. Écarte les réponses qui le limitent.',
+        'Rappelle-toi : ce droit ne s’arrête pas à la maison. Il te suit en ligne.',
       ),
     },
     {
@@ -159,18 +159,21 @@ const viePriveeEnLigne: Notion = {
       q: 'Sur quoi les traces numériques d’une personne peuvent-elles avoir un effet ?',
       a: 'sur sa réputation',
       wrong: [
-        { label: 'sur sa taille', why: 'Des informations en ligne ne changent pas le corps.' },
-        { label: 'sur sa date de naissance', why: 'Une date de naissance ne change pas.' },
-        { label: 'sur la couleur de ses yeux', why: 'Les traces numériques ne modifient pas l’apparence physique.' },
+        { label: 'sur rien, dès que l’écran est éteint', why: 'Les traces restent en ligne, écran éteint ou non.' },
+        {
+          label: 'seulement sur la mémoire de son téléphone',
+          why: 'D’autres personnes peuvent voir ces traces et la juger.',
+        },
+        { label: 'seulement sur ses notes en classe', why: 'Les traces touchent l’image que les autres ont d’elle.' },
       ],
       gap: [
         'Les traces numériques peuvent avoir une incidence sur la ',
         ' d’une personne.',
-        ['réputation', 'reputation'],
+        ['réputation', 'reputation', 'e-réputation', 'image', 'vie', 'vie privée', 'vie privee'],
       ],
       ...g(
         'Pense à ce que les autres trouvent sur toi en cherchant ton nom.',
-        'Écarte ce qu’un écran ne change jamais, comme ton corps ou ta date de naissance.',
+        'Imagine ce que les autres pensent de toi après avoir vu tes publications.',
       ),
     },
     {
@@ -178,21 +181,21 @@ const viePriveeEnLigne: Notion = {
       q: 'Contre quels usages faut-il, entre autres, protéger ses traces numériques ?',
       a: 'des usages commerciaux ou à des fins politiques',
       wrong: [
-        { label: 'la lecture d’un livre emprunté au CDI', why: 'Ce n’est pas un usage de tes traces numériques.' },
-        { label: 'la pratique d’un sport en plein air', why: 'Ce n’est pas un usage de données en ligne.' },
+        { label: 'aucun usage, car elles s’effacent toutes seules', why: 'Les traces ne disparaissent pas seules.' },
+        { label: 'seulement le vol du téléphone', why: 'Le programme parle de l’usage des traces elles-mêmes.' },
         {
-          label: 'le calcul d’une moyenne de maths à la main',
-          why: 'Ce calcul n’exploite pas tes traces en ligne.',
+          label: 'seulement les usages faits par ses amis proches',
+          why: 'Des entreprises peuvent aussi les utiliser.',
         },
       ],
       gap: [
         'Il faut protéger ses traces contre des usages ',
         ', mais aussi à des fins politiques.',
-        ['commerciaux', 'commercial'],
+        ['commerciaux', 'commercial', 'publicitaires', 'marchands'],
       ],
       ...g(
         'Pense à ceux qui peuvent vouloir utiliser tes recherches et tes messages.',
-        'Retrouve les usages cités par le programme. Écarte les activités sans lien avec Internet.',
+        'Pense aux vendeurs de publicité, puis à ceux qui cherchent des électeurs.',
       ),
     },
     {
@@ -211,15 +214,19 @@ const viePriveeEnLigne: Notion = {
         },
         { label: 'il interdit d’utiliser Internet', why: 'Il ne ferme pas l’accès à Internet.' },
       ],
-      gap: ['Le droit à l’', ' est difficile à faire effectivement valoir.', ['oubli', 'effacement']],
+      gap: [
+        'Faire effacer des informations sur soi, le droit à l’',
+        ', reste difficile à faire valoir.',
+        ['oubli', 'effacement'],
+      ],
       ...g(
         'Pense à une photo publiée, puis copiée par d’autres.',
-        'Choisis la réponse réaliste : effacer n’est ni automatique ni facile.',
+        'Imagine cette copie : tu ne peux pas la supprimer d’un seul geste.',
       ),
     },
     {
       ...MAJORITE_DEF,
-      q: 'Selon Vie publique, que désigne la majorité numérique ?',
+      q: 'Selon le site officiel Vie publique, que désigne la majorité numérique ?',
       a: 'l’âge à partir duquel un mineur peut s’inscrire seul sur un réseau social',
       wrong: [
         { label: 'l’âge à partir duquel on a le droit de voter', why: 'Voter relève de la majorité civile, à 18 ans.' },
@@ -239,7 +246,7 @@ const viePriveeEnLigne: Notion = {
       ],
       ...g(
         'Pense à un mineur qui veut créer seul son compte sur un réseau.',
-        'Distingue la majorité civile, pour voter, de cette majorité en ligne. Choisis l’âge d’inscription seul.',
+        'Distingue la majorité civile, pour voter, de cette majorité sur les réseaux sociaux.',
       ),
     },
     {
@@ -254,7 +261,7 @@ const viePriveeEnLigne: Notion = {
       gap: ['La loi de juillet 2023 prévoyait une majorité numérique à ', ' ans.', ['15', 'quinze']],
       ...g(
         'Souviens-toi que 18 ans est l’âge de la majorité civile.',
-        'Retrouve l’âge de la loi de 2023, plus bas que 18 ans. Écarte les âges trop jeunes.',
+        'Retrouve l’âge de la loi de 2023. Il est plus bas que 18 ans.',
       ),
     },
     {
@@ -281,8 +288,8 @@ const viePriveeEnLigne: Notion = {
         ],
       ],
       ...g(
-        'Relis le mémo sur la majorité numérique, dernière phrase.',
-        'Retiens qu’une loi votée n’est pas toujours appliquée. Choisis ce qui est arrivé à celle-ci.',
+        'Demande-toi si cette loi a vraiment changé quelque chose.',
+        'Rappelle-toi qu’une loi votée n’est pas toujours mise en application.',
       ),
     },
   ],
@@ -315,7 +322,15 @@ const viePriveeEnLigne: Notion = {
     {
       ...TRACES,
       q: 'Comment nomme-t-on les informations qu’on laisse en utilisant Internet : des … numériques ?',
-      accepted: ['traces', 'des traces', 'traces numériques', 'des traces numériques', 'trace'],
+      accepted: [
+        'traces',
+        'des traces',
+        'traces numériques',
+        'des traces numériques',
+        'trace',
+        'empreintes',
+        'données',
+      ],
       traps: [
         { text: 'lois', why: 'Les lois sont des règles votées, pas les informations que tu laisses.' },
         { text: 'virus', why: 'Un virus est un programme nuisible, pas ce que tu laisses derrière toi.' },
@@ -407,8 +422,8 @@ const viePriveeEnLigne: Notion = {
             { label: '6 ans', why: 'La loi retient un âge bien plus élevé.' },
           ],
           ...g(
-            'Relis la ligne 3 : cherche l’âge de la loi, pas celui de l’élève.',
-            'Distingue les 11 ans de l’élève et l’âge fixé par la loi. Choisis le second.',
+            'Relis la ligne 3 : repère la loi dont parle le frère.',
+            'Rappelle-toi son âge, que le texte ne dit pas. Écarte les 11 ans de l’élève.',
           ),
         },
         {
@@ -463,10 +478,14 @@ const droitIntimite: Notion = {
         { label: 'seulement les adultes', why: 'L’enfant a lui aussi ce droit.' },
         { label: 'seulement les élus', why: 'Ce droit n’est pas réservé à une fonction.' },
       ],
-      gap: ['L’enfant comme l’adulte a droit au respect de sa vie ', '.', ['privée', 'privee']],
+      gap: [
+        'L’enfant comme l’adulte a droit au respect de sa vie ',
+        '.',
+        ['privée', 'privee', 'intime', 'personnelle'],
+      ],
       ...g(
         'Pense à ton âge : ce droit te concerne-t-il, toi ?',
-        'Souviens-toi du programme : ce droit vaut pour l’enfant comme pour l’adulte. Écarte les réponses qui le réservent à quelques-uns.',
+        'Rappelle-toi le programme : ce droit vaut pour l’enfant comme pour l’adulte.',
       ),
     },
     {
@@ -488,7 +507,7 @@ const droitIntimite: Notion = {
       ],
       ...g(
         'Pense à ce qu’il faut protéger : ce qui est très personnel, et les photos.',
-        'Retrouve les deux protections citées par le programme. Écarte les droits sans lien avec la vie privée.',
+        'Sépare les deux protections : ce qui est très personnel, et les photos.',
       ),
     },
     {
@@ -501,10 +520,14 @@ const droitIntimite: Notion = {
         { label: 'les lois votées par le Parlement', why: 'Les lois sont publiques.' },
         { label: 'le nom de sa commune affiché à l’entrée de la ville', why: 'C’est une information publique.' },
       ],
-      gap: ['L’intimité d’une personne recouvre sa vie ', ' et sexuelle.', ['affective', 'amoureuse', 'sentimentale']],
+      gap: [
+        'L’intimité d’une personne recouvre sa vie ',
+        ' et sexuelle.',
+        ['affective', 'amoureuse', 'sentimentale', 'relationnelle'],
+      ],
       ...g(
         'Pense aux sentiments et aux secrets qu’on ne partage qu’avec ses proches.',
-        'Écarte les informations publiques, comme un horaire ou une loi. Choisis ce qui touche aux sentiments.',
+        'Pense aux sentiments d’une personne, et non à ce qui est affiché.',
       ),
     },
     {
@@ -522,26 +545,30 @@ const droitIntimite: Notion = {
       gap: [
         'Toute personne a droit au respect de sa vie privée et familiale, de son ',
         ' et de ses communications.',
-        ['domicile'],
+        ['domicile', 'logement', 'foyer'],
       ],
       ...g(
         'Relis le début de la phrase : la Charte protège plusieurs choses.',
-        'Pense au lieu où tu vis et à tes messages. Choisis ce que la Charte ajoute à la vie privée.',
+        'Pense au lieu où tu vis et aux messages que tu envoies.',
       ),
     },
     {
       ...SECRET_MEDICAL,
-      q: 'Que dit Vie publique sur le dossier médical d’une personne ?',
+      q: 'Que dit le site officiel Vie publique sur le dossier médical d’une personne ?',
       a: 'un médecin ne peut le révéler sans le consentement de la personne',
       wrong: [
         { label: 'tout le monde peut le consulter librement', why: 'Le dossier médical est couvert par le secret.' },
         { label: 'le médecin doit le publier sur Internet', why: 'Ce serait violer le secret médical.' },
         { label: 'les voisins en décident', why: 'Seule la personne concernée donne son accord.' },
       ],
-      gap: ['Un médecin ne peut révéler le dossier médical d’une personne sans son ', '.', ['consentement', 'accord']],
+      gap: [
+        'Un médecin ne peut révéler le dossier médical d’une personne sans son ',
+        '.',
+        ['consentement', 'accord', 'autorisation'],
+      ],
       ...g(
         'Pense au médecin qui connaît ton dossier de santé.',
-        'Souviens-toi que ta santé relève de ta vie privée. Choisis la règle qui protège ton dossier.',
+        'Rappelle-toi que ta santé relève de ta vie privée. Toi seul peux accepter.',
       ),
     },
     {
@@ -560,7 +587,7 @@ const droitIntimite: Notion = {
       ],
       ...g(
         'Pense à ce qu’on doit faire avant de photographier un camarade.',
-        'Écarte l’appareil, les abonnés et la lumière : aucun ne donne un droit. Choisis ce qui vient de la personne.',
+        'Imagine un camarade devant ton téléphone : demande-lui d’abord ce qu’il veut.',
       ),
     },
     {
@@ -580,7 +607,7 @@ const droitIntimite: Notion = {
       ],
       ...g(
         'Pense à un camarade inconnu : a-t-il moins de droits qu’une star ?',
-        'Retiens que la règle vaut pour chacun. Écarte les réponses qui la réservent à un groupe.',
+        'Compare une vedette et ton voisin : applique la même règle aux deux.',
       ),
     },
     {
@@ -591,12 +618,12 @@ const droitIntimite: Notion = {
       wrong: [
         { label: 'le délégué de classe', why: 'Il représente les élèves, il ne juge pas.' },
         { label: 'la personne qui a le plus d’abonnés', why: 'La popularité ne fait pas la justice.' },
-        { label: 'le gérant d’un magasin', why: 'Il n’a pas cette mission.' },
+        { label: 'le maire de la commune', why: 'Il dirige la commune, il ne juge pas.' },
       ],
       gap: ['Le ', ' judiciaire est chargé de faire respecter le droit à la vie privée.', ['juge']],
       ...g(
         'Pense à qui tranche quand un droit n’est pas respecté.',
-        'Écarte le délégué et les personnes populaires : ils ne rendent pas la justice. Choisis celui qui juge.',
+        'Cherche le métier de celui qui rend la justice dans un tribunal.',
       ),
     },
   ],
@@ -633,7 +660,20 @@ const droitIntimite: Notion = {
     {
       ...DISTINCTS,
       q: 'Quel adjectif complète la phrase : vie privée et droit à l’image sont distincts, mais étroitement … ?',
-      accepted: ['liés', 'lies', 'lié', 'lie', 'liées', 'liees', 'reliés', 'relies'],
+      accepted: [
+        'liés',
+        'lies',
+        'lié',
+        'lie',
+        'liées',
+        'liees',
+        'reliés',
+        'relies',
+        'associés',
+        'associes',
+        'unis',
+        'connectés',
+      ],
       traps: [
         { text: 'opposés', why: 'Ils ne s’opposent pas : ils se complètent.' },
         { text: 'confondus', why: 'Ils sont distincts : ce n’est pas le même droit.' },
@@ -774,14 +814,24 @@ const donneesPersonnelles: Notion = {
       q: 'Qu’est-ce qu’une donnée à caractère personnel ?',
       a: 'une information sur une personne identifiée ou identifiable',
       wrong: [
-        { label: 'la température moyenne d’un océan', why: 'Elle ne se rapporte à aucune personne.' },
-        { label: 'la règle d’un jeu de société', why: 'Elle ne permet de reconnaître personne.' },
-        { label: 'la hauteur d’une montagne', why: 'C’est une information sur un lieu.' },
+        {
+          label: 'une information sur un objet, comme le prix d’un téléphone',
+          why: 'Elle ne se rapporte à aucune personne.',
+        },
+        { label: 'uniquement un mot de passe secret', why: 'D’autres informations te concernent, comme ton nom.' },
+        {
+          label: 'uniquement une information écrite sur une carte d’identité',
+          why: 'Une localisation en ligne en est une aussi.',
+        },
       ],
-      gap: ['Une donnée personnelle se rapporte à une personne identifiée ou ', '.', ['identifiable']],
+      gap: [
+        'Une donnée personnelle se rapporte à une personne identifiée ou ',
+        '.',
+        ['identifiable', 'reconnaissable'],
+      ],
       ...g(
         'Pense à une information qui te concerne, toi et personne d’autre.',
-        'Écarte les informations sur des lieux ou des objets. Choisis celle qui peut te faire reconnaître.',
+        'Vérifie si l’information permet de savoir de qui l’on parle.',
       ),
     },
     {
@@ -789,18 +839,21 @@ const donneesPersonnelles: Notion = {
       q: 'Parmi ces éléments, lequel peut permettre d’identifier une personne ?',
       a: 'ses données de localisation',
       wrong: [
-        { label: 'le résultat d’une addition', why: 'Il ne désigne personne.' },
-        { label: 'le nom d’une planète', why: 'Il ne désigne aucune personne.' },
-        { label: 'la couleur du ciel', why: 'Elle n’identifie personne.' },
+        { label: 'la météo d’une grande ville', why: 'Elle ne désigne personne.' },
+        {
+          label: 'le nom d’une application très utilisée',
+          why: 'Beaucoup de monde l’utilise : il ne désigne personne.',
+        },
+        { label: 'l’âge conseillé pour voir un film', why: 'C’est un conseil, pas une information sur quelqu’un.' },
       ],
       gap: [
-        'Un nom, des données de ',
-        ' ou un identifiant en ligne peuvent identifier une personne.',
+        'Un nom ou des données de ',
+        ', qui disent où tu es, peuvent t’identifier.',
         ['localisation', 'géolocalisation'],
       ],
       ...g(
         'Cherche ce qui peut mener jusqu’à une personne précise.',
-        'Écarte les résultats de calcul, les planètes et le ciel. Choisis ce qui dit où se trouve quelqu’un.',
+        'Cherche ce qui dit où se trouve quelqu’un, par exemple avec un téléphone.',
       ),
     },
     {
@@ -816,7 +869,7 @@ const donneesPersonnelles: Notion = {
       gap: ['La collecte et l’enregistrement sont des exemples de ', ' de données.', ['traitement', 'traitements']],
       ...g(
         'Pense à tout ce qu’un site fait de tes informations : les recueillir, les ranger.',
-        'Retiens que le mot cherché désigne ces opérations. Écarte les réponses sans lien avec des données.',
+        'Cherche un seul nom pour ces actions faites sur des données.',
       ),
     },
     {
@@ -835,7 +888,7 @@ const donneesPersonnelles: Notion = {
       ],
       ...g(
         'Pense à ce qu’il faut pour accepter vraiment : choisir sans pression, et comprendre.',
-        'Écarte l’accord forcé, deviné ou obtenu par tromperie. Choisis celui qui est libre et éclairé.',
+        'Vérifie deux choses : personne ne te force, et tu as compris.',
       ),
     },
     {
@@ -853,11 +906,11 @@ const donneesPersonnelles: Notion = {
       gap: [
         'Toute personne a droit à la protection des ',
         ' à caractère personnel la concernant.',
-        ['données', 'donnees'],
+        ['données', 'donnees', 'informations'],
       ],
       ...g(
         'Pense à qui la Charte veut protéger : les entreprises ou les personnes ?',
-        'Souviens-toi que la Charte protège chaque personne. Écarte les réponses qui la réservent à un groupe.',
+        'Rappelle-toi que la Charte protège chaque personne, enfant ou adulte.',
       ),
     },
     {
@@ -876,7 +929,7 @@ const donneesPersonnelles: Notion = {
       ],
       ...g(
         'Pense à ce que tu peux faire d’une fiche qui parle de toi.',
-        'Retiens que tu peux la consulter et la faire corriger. Écarte les droits sur les données des autres.',
+        'Imagine ta fiche au club : tu peux la lire et signaler une erreur.',
       ),
     },
     {
@@ -896,7 +949,7 @@ const donneesPersonnelles: Notion = {
       ],
       ...g(
         'Pense au mot qui veut dire « rendre juste » une information fausse.',
-        'Écarte le vote, l’image et la propriété : ils ne corrigent rien. Choisis le droit de corriger.',
+        'Cherche un nom de la même famille que le verbe « rectifier ».',
       ),
     },
     {
@@ -912,7 +965,7 @@ const donneesPersonnelles: Notion = {
       gap: ['Le respect de ces règles est soumis au contrôle d’une autorité ', '.', ['indépendante', 'independante']],
       ...g(
         'Pense à celui qui doit surveiller les règles à la place des entreprises.',
-        'Retiens que la Charte prévoit un contrôle. Choisis l’autorité sans lien avec les entreprises.',
+        'Rappelle-toi que la Charte demande un contrôle qui ne dépend de personne.',
       ),
     },
     {
@@ -928,7 +981,7 @@ const donneesPersonnelles: Notion = {
       gap: ['La loi du 6 janvier 1978 a créé la ', ' (quatre lettres).', ['CNIL', 'la CNIL', 'C.N.I.L.', 'C.N.I.L']],
       ...g(
         'Pense aux fichiers informatiques et aux libertés : qui les surveille ?',
-        'Écarte les assemblées d’élus : elles votent des lois ou gèrent la commune. Choisis la commission créée en 1978.',
+        'Pense à la commission dont le nom réunit l’informatique et les libertés.',
       ),
     },
     {
@@ -948,7 +1001,7 @@ const donneesPersonnelles: Notion = {
       ],
       ...g(
         'Pense au texte européen de 2018 sur les données, pas aux lois sur l’école.',
-        'Écarte les lois de 1881, 1905 et 2004 : elles parlent d’autres sujets. Choisis le règlement sur les données.',
+        'Cherche le texte européen dont le nom parle de protection des données.',
       ),
     },
   ],
@@ -1133,10 +1186,14 @@ const harcelement: Notion = {
         { label: 'une note difficile en contrôle', why: 'Une note n’est pas une agression.' },
         { label: 'une règle du collège rappelée par un adulte', why: 'Rappeler une règle n’est pas agresser.' },
       ],
-      gap: ['Le harcèlement scolaire est une agression ', ' et délibérée.', ['répétée', 'repetee', 'répété']],
+      gap: [
+        'Le harcèlement scolaire est une agression ',
+        ' et délibérée.',
+        ['répétée', 'repetee', 'répété', 'répétitive'],
+      ],
       ...g(
         'Pense à la différence entre une dispute d’un jour et des moqueries qui recommencent.',
-        'Écarte les situations isolées, comme un désaccord réglé ou une note. Choisis celle qui se répète.',
+        'Compare avec une dispute d’un seul jour : ici, cela recommence.',
       ),
     },
     {
@@ -1144,9 +1201,9 @@ const harcelement: Notion = {
       q: 'À quoi le harcèlement peut-il porter atteinte chez un élève ?',
       a: 'à sa dignité, à sa santé ou à ses conditions d’apprentissage',
       wrong: [
-        { label: 'à la hauteur du bâtiment du collège', why: 'Il s’agit des effets sur la personne.' },
-        { label: 'à la date des vacances', why: 'Le calendrier n’est pas concerné.' },
-        { label: 'à la couleur de son cartable', why: 'La loi parle de dignité, de santé et d’apprentissage.' },
+        { label: 'à rien, tant qu’il n’y a pas de coups', why: 'Des mots répétés peuvent blesser sans aucun coup.' },
+        { label: 'seulement à ses notes du trimestre', why: 'La loi parle aussi de la dignité et de la santé.' },
+        { label: 'seulement à ses affaires de classe', why: 'La loi vise les effets sur la personne.' },
       ],
       gap: [
         'Le harcèlement peut porter atteinte à sa ',
@@ -1155,7 +1212,7 @@ const harcelement: Notion = {
       ],
       ...g(
         'Pense à ce que le harcèlement abîme chez la personne qui le subit.',
-        'Écarte les objets et les dates : ils ne sont pas visés. Choisis les effets sur la personne.',
+        'Imagine l’élève visé : regarde comment il se sent et comment il apprend.',
       ),
     },
     {
@@ -1170,13 +1227,13 @@ const harcelement: Notion = {
       gap: ['Aucun élève ou étudiant ne doit ', ' de faits de harcèlement.', ['subir']],
       ...g(
         'Pense à qui la loi veut protéger : les nouveaux, les anciens, tous ?',
-        'Retiens que la loi protège chaque élève. Écarte les réponses qui acceptent le harcèlement.',
+        'Rappelle-toi que la loi protège chaque élève, nouveau ou ancien.',
       ),
     },
     {
       ...LIEUX,
       avance: true,
-      q: 'Où doivent avoir lieu les faits visés par la définition du code de l’éducation ?',
+      q: 'Selon la loi, où sont commis les faits de harcèlement scolaire ?',
       a: 'au collège ou en marge de la vie scolaire',
       wrong: [
         { label: 'uniquement pendant le cours de mathématiques', why: 'La définition est bien plus large.' },
@@ -1186,7 +1243,7 @@ const harcelement: Notion = {
       gap: ['Les faits sont commis au sein de l’établissement ou en ', ' de la vie scolaire.', ['marge']],
       ...g(
         'Pense au harcèlement qui continue après la sortie du collège.',
-        'Écarte les réponses qui limitent les faits à un lieu précis. Choisis la plus large.',
+        'Pense à la cour, puis aux moments liés au collège, hors des murs.',
       ),
     },
     {
@@ -1201,7 +1258,7 @@ const harcelement: Notion = {
       gap: ['La loi de 2022 crée un ', ' de harcèlement scolaire.', ['délit', 'delit']],
       ...g(
         'Pense à ce que fait la loi quand un acte est interdit et puni.',
-        'Écarte « jeu », « habitude » et « droit » : le harcèlement est interdit. Choisis le mot de la loi.',
+        'Cherche le mot de la loi pour un acte interdit et puni.',
       ),
     },
     {
@@ -1220,7 +1277,7 @@ const harcelement: Notion = {
       ],
       ...g(
         'Pense au téléphone : les messages continuent-ils quand on rentre chez soi ?',
-        'Retiens que le Sénat parle d’une prolongation. Écarte « cesser » et « aucun rapport ».',
+        'Imagine les messages du soir : les moqueries du collège continuent en ligne.',
       ),
     },
     {
@@ -1235,11 +1292,11 @@ const harcelement: Notion = {
       gap: [
         'La relation réunit souvent le harcelé, le harceleur et les ',
         ' passifs.',
-        ['témoins', 'temoins', 'témoin'],
+        ['témoins', 'temoins', 'témoin', 'spectateurs'],
       ],
       ...g(
         'Compte les personnes dans la scène : celui qui agresse, celui qui subit, et les autres.',
-        'Nomme les trois places : harcelé, harceleur, témoins. Écarte les autorités publiques.',
+        'Nomme les trois places : celui qui agresse, celui qui subit, ceux qui voient.',
       ),
     },
     {
@@ -1255,11 +1312,11 @@ const harcelement: Notion = {
       gap: [
         'Agir sur les témoins permet de ',
         ' une situation de harcèlement.',
-        ['désamorcer', 'desamorcer', 'arrêter', 'stopper', 'calmer', 'apaiser'],
+        ['désamorcer', 'desamorcer', 'arrêter', 'stopper', 'calmer', 'apaiser', 'régler'],
       ],
       ...g(
         'Pense à ce qui se passe quand les témoins réagissent au lieu de regarder.',
-        'Choisis l’effet voulu : calmer la situation. Écarte celui qui l’aggrave ou qui oublie la victime.',
+        'Imagine que les témoins cessent de rire et préviennent un adulte.',
       ),
     },
     {
@@ -1274,7 +1331,7 @@ const harcelement: Notion = {
       gap: ['Le numéro national d’assistance contre le cyberharcèlement est le ', '.', ['3018', '30 18']],
       ...g(
         'Pense à un numéro d’aide qu’on peut appeler, pas à une date.',
-        'Écarte 1789, 1905 et 2024 : ce sont des années. Choisis le numéro national d’assistance.',
+        'Rappelle-toi le numéro d’assistance à quatre chiffres, différent d’une date.',
       ),
     },
     {
@@ -1290,7 +1347,7 @@ const harcelement: Notion = {
       gap: ['Une information sur les risques liés au harcèlement est délivrée chaque ', '.', ['année', 'annee', 'an']],
       ...g(
         'Pense à la fréquence prévue par la loi pour informer élèves et parents.',
-        'Écarte « une seule fois » et « tous les dix ans ». Choisis le rythme le plus régulier.',
+        'Pense au rythme des rentrées : l’information revient à chaque fois.',
       ),
     },
   ],
@@ -1323,7 +1380,7 @@ const harcelement: Notion = {
     {
       ...TRIANGLE,
       q: 'Comment appelle-t-on la personne qui voit le harcèlement sans en être l’auteur ni la cible ?',
-      accepted: ['témoin', 'un témoin', 'le témoin', 'temoin', 'témoins'],
+      accepted: ['témoin', 'un témoin', 'le témoin', 'temoin', 'témoins', 'spectateur', 'un spectateur'],
       traps: [
         { text: 'harceleur', why: 'Le harceleur est l’auteur des agressions.' },
         { text: 'victime', why: 'La victime est la personne qui subit.' },
