@@ -510,6 +510,9 @@ const REPRISES = [
   'v5-espece',
   'v5-digestion',
   'v5-effort',
+  'h4-negoces-traites',
+  'h4-europe-lumieres',
+  'h4-revolution-empire',
   // lot rp-ge-5e-04
   'g5-cartes',
   'g5-foyers-population',
