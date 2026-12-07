@@ -95,7 +95,7 @@ const egaliteTrous = cinqNiveaux(
         { box: 'rangées', item: 'timbres' },
       ]);
       return {
-        prompt: `${who} a ${a} ${ctx.box} identiques. ${other} a ${b} ${ctx.box} de ${c} ${ctx.item}. Les deux totaux sont égaux. Complète : ${a} × … = ${b} × ${c}`,
+        prompt: `${who} a ${a} ${ctx.box} identiques de ${ctx.item}. ${other} a ${b} ${ctx.box} de ${c} ${ctx.item}. Les deux totaux sont égaux. Complète : ${a} × … = ${b} × ${c}`,
         answer: num(x),
         traps: traps(r(x), [
           [total, `${total} est le total. Il reste à le partager en ${a}.`],
@@ -135,7 +135,9 @@ const problemesAlgebriques = cinqNiveaux(
       if (level <= 3) {
         const n = rng.int(3, 6);
         const unit = rng.int(2, 9);
-        const extra = rng.int(2, 9);
+        // Le sac ne coûte jamais autant qu’un objet : sinon « total − sac × n » donnerait aussi le bon prix.
+        let extra = rng.int(2, 9);
+        if (extra === unit) extra += 1;
         const item = rng.pick(ITEMS);
         const plural = `${item}s`;
         const one = item === 'gomme' ? 'une gomme' : `un ${item}`;
@@ -296,7 +298,11 @@ const motifs = cinqNiveaux(
             ]),
           ),
           hint: 'Cherche combien de carreaux arrivent à chaque étape.',
-          steps: [find, `Ajoute ${step} à l’étape 3.`, `Lis le résultat : ${count(3)} + ${step} = **${count(4)}**.`],
+          steps: [
+            find,
+            `Ajoute ${step} au nombre de l’étape 3.`,
+            `Lis le résultat : ${count(3)} + ${step} = **${count(4)}**.`,
+          ],
           targetSeconds: 20,
         };
       }
@@ -345,7 +351,7 @@ const motifs = cinqNiveaux(
         { who: 'une mosaïque', unit: 'pièces' },
       ]);
       return {
-        prompt: `Pour ${ctx.who}, l’étape 1 utilise ${count(1)} ${ctx.unit}, l’étape 2 en utilise ${count(2)}, l’étape 3 ${count(3)}. Quelle étape en utilise ${total} ?`,
+        prompt: `Pour ${ctx.who}, l’étape 1 utilise ${count(1)} ${ctx.unit}. L’étape 2 en utilise ${count(2)}, l’étape 3 en utilise ${count(3)}. On continue ainsi. Quelle étape en utilise ${total} ?`,
         answer: num(k),
         traps: traps(r(k), [
           [k - 1, `${k - 1} est le nombre d’ajouts : ajoute l’étape 1.`],

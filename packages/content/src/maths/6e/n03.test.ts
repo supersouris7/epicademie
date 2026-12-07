@@ -114,6 +114,30 @@ describe('lot ma-6e-n03', () => {
     }
   });
 
+  it('aucun second calcul juste parmi les propositions', () => {
+    for (const q of questions('m6-problemes-algebriques', 2)) {
+      const [n, bag, total] = ints(q.prompt) as [number, number, number];
+      expect(total - bag * n, q.prompt).not.toBe((total - bag) / n);
+    }
+    for (const q of questions('m6-perimetre-disque', 2)) expect(ints(q.prompt)[0], q.prompt).not.toBe(2);
+  });
+
+  it('conversions : l’erreur « rapport 100 » vise bien un résultat à un rang près', () => {
+    for (const level of [1, 2] as const) {
+      for (const q of questions('m6-conversions-longueur', level)) {
+        const a = q.answer;
+        if (a.kind !== 'choice') throw new Error('QCM attendu');
+        const good = numbers(a.options[a.correct]!)[0]!;
+        const near = [fmt(mul(good, r(10))), fmt(mul(good, r(1, 10)))];
+        const hundred = q.traps.filter((trap) => trap.why.includes('pas 100'));
+        for (const trap of hundred) {
+          if (!('option' in trap)) throw new Error('piège de QCM attendu');
+          expect(near, q.prompt).toContain(fmt(numbers(a.options[trap.option]!)[0]!));
+        }
+      }
+    }
+  });
+
   it('motifs : la figure et la réponse suivent la même régularité', () => {
     for (const level of LEVELS) {
       for (const q of questions('m6-motifs', level)) {

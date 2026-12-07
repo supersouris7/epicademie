@@ -463,7 +463,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     id: 'motif',
     word: 'motif',
     forms: ['motif', 'motifs'],
-    definition: 'Un dessin construit avec une règle, qui grandit d’une étape à la suivante.',
+    definition: 'Un dessin qui grandit d’une étape à la suivante, toujours de la même façon.',
     example: '1 carreau, puis 3, puis 5 : on ajoute 2 carreaux à chaque étape.',
     family: 'operations',
   },

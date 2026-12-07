@@ -26,7 +26,7 @@ const conversionsLongueur = cinqNiveaux(
         const factor = big(10 ** Math.abs(to - from));
         return [
           `Compare les unités : ${UNITS(to)} est plus ${to > from ? 'petit' : 'grand'} que ${UNITS(from)}.`,
-          `${to > from ? 'Multiplie' : 'Divise'} par ${factor}.`,
+          `${to > from ? 'Multiplie' : 'Divise'} par ${factor}${Math.abs(to - from) > 1 ? ` : ${Math.abs(to - from)} rangs, donc ${Math.abs(to - from)} fois 10` : ''}.`,
           `Écris : ${fmt(x)} ${UNITS(from)} = **${fmt(res)} ${UNITS(to)}**.`,
         ];
       };
@@ -71,6 +71,8 @@ const conversionsLongueur = cinqNiveaux(
           steps: explain(x, from, to),
           demo: demo(x, from, to),
         };
+        const tooFar = 'Entre deux unités voisines, le rapport est 10, pas 100.';
+        const same: [Rational, string] = [x, 'Quand l’unité change, le nombre change aussi.'];
         if (level <= 2) {
           return {
             prompt: `Choisis la longueur égale à ${fmt(x)} ${uf}.`,
@@ -79,12 +81,9 @@ const conversionsLongueur = cinqNiveaux(
               level === 1 ? 3 : 4,
               `${fmt(res)} ${ut}`,
               valeurs(
-                [
-                  [wrong, sense],
-                  [mul(res, r(10)), 'Entre deux unités voisines, le rapport est 10, pas 100.'],
-                  [x, 'Quand l’unité change, le nombre change aussi.'],
-                  [mul(res, r(1, 10)), 'Le nombre n’a pas assez changé : vérifie le rapport.'],
-                ],
+                to > from
+                  ? [[wrong, sense], [mul(res, r(10)), tooFar], same]
+                  : [[wrong, sense], same, [mul(res, r(1, 10)), tooFar]],
                 ` ${ut}`,
               ),
             ),
@@ -92,13 +91,16 @@ const conversionsLongueur = cinqNiveaux(
             targetSeconds: 20,
           };
         }
+        // En multipliant, dix fois trop grand = un rang de trop ; en divisant, c’est un rang oublié.
+        const extraRank = 'Compte les rangs entre les deux unités : un de trop.';
+        const missingRank = 'Compte les rangs entre les deux unités : il en manque un.';
         return {
           prompt: `Complète : ${fmt(x)} ${uf} = … ${ut}`,
           answer: num(res, ut),
           traps: traps(res, [
             [wrong, sense],
-            [mul(res, r(10)), 'Compte les rangs entre les deux unités : un de trop.'],
-            [mul(res, r(1, 10)), 'Compte les rangs entre les deux unités : il en manque un.'],
+            [mul(res, r(10)), to > from ? extraRank : missingRank],
+            [mul(res, r(1, 10)), to > from ? missingRank : extraRank],
           ]),
           ...base,
           targetSeconds: level === 3 ? 25 : 35,
@@ -314,7 +316,8 @@ const perimetreDisque = cinqNiveaux(
     ],
     (rng, level) => {
       if (level <= 2) {
-        const v = rng.int(2, 40);
+        // À partir de 3 : avec un rayon de 2, « π × 2 × 2 » vaudrait aussi 2 × π × 2.
+        const v = rng.int(3, 40);
         const radius = level === 2;
         const good = radius ? `2 × π × ${v}` : `π × ${v}`;
         return {
@@ -381,17 +384,17 @@ const perimetreDisque = cinqNiveaux(
       const circle = mul(r(d), PI);
       const total = add(circle, r(extra));
       return {
-        prompt: `${ctx.thing} a un diamètre de ${d} cm. On en fait le tour avec ${ctx.band}, plus ${extra} cm pour l’attache. Quelle longueur faut-il, en cm ? (π ≈ 3,14)`,
+        prompt: `${ctx.thing} a un diamètre de ${d} cm. On en fait le tour avec ${ctx.band}, plus ${extra} cm pour bien fermer. Quelle longueur faut-il, en cm ? (π ≈ 3,14)`,
         answer: num(total, 'cm'),
         traps: traps(total, [
-          [circle, `Ajoute les ${extra} cm de l’attache.`],
+          [circle, `Ajoute les ${extra} cm pour fermer.`],
           [add(mul(circle, r(2)), r(extra)), 'On donne le diamètre : ne multiplie pas par 2.'],
-          [mul(r(d + extra), PI), 'L’attache n’est pas dans le cercle : ajoute-la après.'],
+          [mul(r(d + extra), PI), 'Les cm pour fermer ne font pas partie du cercle : ajoute-les après.'],
         ]),
         hint: 'Sépare le tour du cercle et la longueur ajoutée.',
         steps: [
           `Calcule le tour : 3,14 × ${d} = ${fmt(circle)} cm.`,
-          `Ajoute l’attache : ${fmt(circle)} + ${extra}.`,
+          `Ajoute les cm pour fermer : ${fmt(circle)} + ${extra}.`,
           `Écris la longueur : **${fmt(total)} cm**.`,
         ],
         targetSeconds: 70,
@@ -523,7 +526,7 @@ const perimetreCompose = cinqNiveaux(
       const p = add(r(2 * L + l), half);
       const place = rng.pick(['Un terrain de jeu', 'Une pelouse', 'Un bassin', 'Une scène de spectacle']);
       return {
-        prompt: `${place} a la forme d’un rectangle de ${L} m sur ${l} m. Un demi-disque de diamètre ${l} m prolonge une largeur. Calcule son périmètre. (π ≈ 3,14)`,
+        prompt: `${place} a la forme d’un rectangle de ${L} m sur ${l} m. Sur une largeur, on ajoute vers l’extérieur un demi-disque de diamètre ${l} m. Calcule le périmètre total. (π ≈ 3,14)`,
         answer: num(p, 'm'),
         traps: traps(p, [
           [add(r(2 * (L + l)), half), 'La largeur sous le demi-disque est à l’intérieur : ne la compte pas.'],

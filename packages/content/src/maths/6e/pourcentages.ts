@@ -1,7 +1,7 @@
 import { choice, num, traps } from '../../build.ts';
 import { fmt, r } from '../../rational.ts';
 import { bossOf } from '../kit.ts';
-import { S, C, cinqNiveaux, qcm, valeurs } from './commun.ts';
+import { S, C, cinqNiveaux, euros, qcm, valeurs } from './commun.ts';
 
 // ——— Pourcentages ———
 
@@ -46,7 +46,7 @@ const pourcentageSens = cinqNiveaux(
               [r(100 - p, 100), 'C’est le reste, pas la part demandée.'],
             ]),
           ),
-          hint: 'Pense aux centièmes : deux chiffres après la virgule.',
+          hint: 'Pense aux centièmes : 1 % s’écrit 0,01.',
           steps: [...steps, `Écris ce nombre à virgule : **${good}**.`],
           targetSeconds: 20,
         };
@@ -141,7 +141,7 @@ const pourcentageSens = cinqNiveaux(
           all: 'des livres',
         },
         {
-          who: 'Dans un verger, chaque arbre porte un seul fruit.',
+          who: 'Dans un verger, chaque arbre donne une seule sorte de fruit.',
           a: 'donnent des pommes',
           b: 'donnent des poires',
           c: 'donnent des prunes',
@@ -185,11 +185,13 @@ const appliquerPourcentage = cinqNiveaux(
     ],
     (rng, level) => {
       const method = (p: number, n: number) =>
-        p === 50
-          ? [`Retiens que 50 %, c’est la moitié.`, `Divise ${n} par 2.`]
-          : p === 25
-            ? [`Retiens que 25 %, c’est le quart.`, `Divise ${n} par 4.`]
-            : [`Écris ${p} % comme la fraction {${p}/100}.`, `Calcule ${n} × ${p}, puis divise par 100.`];
+        p === 10
+          ? [`Retiens que 10 %, c’est le dixième.`, `Divise ${n} par 10.`]
+          : p === 50
+            ? [`Retiens que 50 %, c’est la moitié.`, `Divise ${n} par 2.`]
+            : p === 25
+              ? [`Retiens que 25 %, c’est le quart.`, `Divise ${n} par 4.`]
+              : [`Écris ${p} % comme la fraction {${p}/100}.`, `Calcule ${n} × ${p}, puis divise par 100.`];
       if (level <= 2) {
         const p = rng.pick(level === 1 ? [10, 25, 50] : [20, 30, 40, 60, 70, 80]);
         const n = rng.int(3, 30) * 20;
@@ -243,7 +245,10 @@ const appliquerPourcentage = cinqNiveaux(
             [r(n, p), `Ne divise pas ${n} par ${p} : multiplie, puis divise par 100.`],
           ]),
           hint: 'Écris le pourcentage sur 100, puis multiplie.',
-          steps: [...method(p, n), `Écris le résultat avec son unité : **${fmt(res)} ${unit}**.`],
+          steps: [
+            ...method(p, n),
+            `Écris le résultat avec son unité : **${unit === '€' ? euros(res) : fmt(res)} ${unit}**.`,
+          ],
           targetSeconds: 45,
         };
       }
@@ -260,8 +265,8 @@ const appliquerPourcentage = cinqNiveaux(
         {
           more: false,
           unit: '€',
-          text: `Un billet de train coûte ${n} €. Une carte jeune le réduit de ${p} %.`,
-          ask: 'Combien paie-t-on avec la carte ?',
+          text: `Un voyage scolaire coûte ${n} €. Une aide réduit ce prix de ${p} %.`,
+          ask: 'Combien paie-t-on avec l’aide ?',
         },
         {
           more: true,
