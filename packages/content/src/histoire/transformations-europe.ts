@@ -79,10 +79,10 @@ const decouvertes: NotionTransformations = {
           why: 'Leurs voyages d’exploration viennent après les premiers partages entre Ibériques.',
         },
       ],
-      gap: ['Les grandes découvertes sont d’abord le fait des Portugais et des ', '.', ['Espagnols']],
+      gap: ['Les grandes découvertes sont d’abord le fait des Portugais et des ', '.', ['Espagnols', 'Castillans']],
       indice: 'Pense aux deux royaumes de la péninsule ibérique.',
       etapes: [
-        'Regarde une carte : cherche les deux royaumes au sud-ouest de l’Europe.',
+        'Imagine la carte : cherche les deux royaumes au sud-ouest de l’Europe.',
         'Souviens-toi qu’on les appelle les Ibériques. L’un est le Portugal : cherche son voisin.',
       ],
     },
@@ -104,7 +104,7 @@ const decouvertes: NotionTransformations = {
           why: 'Des routes terrestres existent, mais un empire les contrôle.',
         },
       ],
-      gap: ['Les routes terrestres vers les Indes sont contrôlées par l’empire ', '.', ['ottoman']],
+      gap: ['Les routes terrestres vers les Indes sont contrôlées par l’empire ', '.', ['ottoman', 'turc']],
       indice: 'Pense à la puissance installée entre l’Europe et l’Asie.',
       etapes: [
         'Place-toi sur la carte : entre l’Europe et les Indes, cherche qui domine.',
@@ -126,7 +126,7 @@ const decouvertes: NotionTransformations = {
       gap: ['Henri le Navigateur fait explorer la côte ouest de l’', '.', ['Afrique']],
       indice: 'Pense au continent situé juste au sud du Portugal.',
       etapes: [
-        'Regarde au sud du Portugal : cherche le premier grand continent rencontré.',
+        'Imagine la carte : au sud du Portugal, cherche le grand continent.',
         'Retiens que les navires longent ce continent, du côté de l’océan Atlantique.',
       ],
     },
@@ -215,7 +215,11 @@ const decouvertes: NotionTransformations = {
           why: 'Un ambassadeur représente un souverain : ce n’est pas un commerce.',
         },
       ],
-      gap: ['Dès la conquête commence la ', ' des esclaves noirs vers l’Amérique.', ['traite']],
+      gap: [
+        'Dès la conquête commence la ',
+        ' des esclaves noirs vers l’Amérique.',
+        ['traite', 'déportation', 'deportation'],
+      ],
       indice: 'Le mot désigne un commerce d’êtres humains réduits en esclavage.',
       etapes: [
         'Pense aux personnes réduites en esclavage et transportées de force.',
@@ -231,7 +235,7 @@ const decouvertes: NotionTransformations = {
         { label: 'Louis XIV', why: 'Louis XIV est un roi de France du XVIIe siècle.' },
         { label: 'Sélim Ier', why: 'Sélim Ier est le prédécesseur du souverain cherché.' },
       ],
-      gap: ['L’empire ottoman est à son apogée sous ', ' le Magnifique.', ['Soliman']],
+      gap: ['L’empire ottoman est à son apogée sous ', ' le Magnifique.', ['Soliman', 'Suleyman']],
       indice: 'C’est le grand adversaire de Charles Quint.',
       etapes: [
         'Cherche le souverain musulman face à Charles Quint.',
@@ -290,6 +294,7 @@ const decouvertes: NotionTransformations = {
       traps: [
         { text: 'empereur', why: 'Le titre cherché désigne le successeur de Muhammad.' },
         { text: 'pape', why: 'Le pape est le chef de l’Église catholique.' },
+        { text: 'sultan', why: 'Sultan désigne le souverain. Le titre cherché veut dire « successeur ».' },
       ],
       indice: 'Le titre fait aussi de lui le « commandeur des croyants ».',
       etapes: [
@@ -343,7 +348,11 @@ const decouvertes: NotionTransformations = {
         {
           ...P.routes,
           q: 'Écris le nom de l’empire qui garde le passage (ligne 2).',
-          accepted: avec(['l’empire ', 'empire ', 'l’Empire ', 'les '], 'ottoman', 'Ottomans'),
+          accepted: [
+            ...avec(['l’empire ', 'empire ', 'les '], 'ottoman', 'Ottomans', 'turc', 'Turcs'),
+            'l’empire des Ottomans',
+            'l’empire des Turcs',
+          ],
           traps: [
             { text: 'Saint-Empire', why: 'Le Saint-Empire est dirigé par Charles Quint, en Europe.' },
             { text: 'empire romain', why: 'L’empire romain appartient à l’Antiquité.' },
@@ -395,7 +404,7 @@ const decouvertes: NotionTransformations = {
       lines: [
         'En 1519, notre maître succède à son grand-père.',
         'Il dirige désormais le Saint-Empire.',
-        'Face à lui, le souverain d’Istanbul est très puissant.',
+        'Face à lui, le souverain d’Istanbul mène son empire à son apogée.',
         'Ce souverain se dit successeur de Muhammad.',
       ],
       qs: [
@@ -580,7 +589,7 @@ const humanisme: NotionTransformations = {
           why: 'Le concile de Trente vient plus tard : ce n’est pas ce que vise Luther.',
         },
       ],
-      gap: ['Luther refuse que l’on achète un pardon avec des ', '.', ['indulgences', 'indulgence']],
+      gap: ['Luther condamne la vente des ', ', des pardons que l’on pouvait payer.', ['indulgences', 'indulgence']],
       indice: 'Il s’agit d’un pardon que l’on pouvait payer.',
       etapes: [
         'Pense à ce que certains fidèles pouvaient acheter à l’Église.',
@@ -770,7 +779,13 @@ const humanisme: NotionTransformations = {
         {
           ...P.caracteres,
           q: 'Écris le nom de la technique utilisée par l’atelier (ligne 3).',
-          accepted: avec(['l’', 'une '], 'imprimerie', 'impression', 'imprimerie à caractères mobiles'),
+          accepted: avec(
+            ['l’', 'une ', 'la '],
+            'imprimerie',
+            'impression',
+            'typographie',
+            'imprimerie à caractères mobiles',
+          ),
           traps: [
             { text: 'enluminure', why: 'L’enluminure décore un manuscrit fait à la main.' },
             { text: 'copie à la main', why: 'Des centaines d’exemplaires demandent une technique mécanique.' },
@@ -821,7 +836,7 @@ const humanisme: NotionTransformations = {
         {
           ...P.guerres,
           q: 'Écris le nom donné aux combats de la ligne 4.',
-          accepted: avec(['les ', 'des '], 'guerres de religion', 'guerres de Religion'),
+          accepted: avec(['les ', 'des '], 'guerres de religion', 'guerre de religion', 'guerres religieuses'),
           traps: [
             { text: 'Fronde', why: 'La Fronde est une révolte du XVIIe siècle contre le pouvoir royal.' },
             { text: 'croisades', why: 'Les croisades appartiennent au Moyen Âge.' },
@@ -867,7 +882,7 @@ const roi: NotionTransformations = {
   memo: [
     'François Ier est un **Prince de la Renaissance** : il fait la guerre et protège les arts.',
     'Après les guerres de religion, le **pouvoir royal** veut mettre la **noblesse** sous **tutelle**.',
-    'Avec Louis XIV, distingue bien l’idée de **pouvoir absolu** et la réalité.',
+    'Compare chez Louis XIV l’idée d’un **pouvoir absolu** et la réalité, avec ses crises.',
   ],
   sens: {
     type: 'histoire',
@@ -922,7 +937,7 @@ const roi: NotionTransformations = {
         { label: 'Johannes Gutenberg', why: 'Gutenberg est lié à l’imprimerie.' },
         { label: 'Martin Luther', why: 'Luther est un réformateur religieux.' },
       ],
-      gap: ['Le roi accueille l’artiste Léonard de ', '.', ['Vinci']],
+      gap: ['François Ier accueille l’artiste Léonard de ', '.', ['Vinci']],
       indice: 'Il finit sa vie en France.',
       etapes: ['Pense à un artiste italien accueilli en France.', 'Cherche celui qui est à la fois artiste et savant.'],
     },
@@ -935,7 +950,7 @@ const roi: NotionTransformations = {
         { label: 'Ferdinand d’Aragon', why: 'Ferdinand est un souverain espagnol, qui soutient Colomb.' },
         { label: 'Henri le Navigateur', why: 'Henri est mort en 1460.' },
       ],
-      gap: ['Contre Charles Quint, François Ier s’allie à ', ' le Magnifique.', ['Soliman']],
+      gap: ['Contre Charles Quint, François Ier s’allie à ', ' le Magnifique.', ['Soliman', 'Suleyman']],
       indice: 'C’est le maître de l’empire ottoman.',
       etapes: [
         'Cherche un autre adversaire puissant de Charles Quint.',
@@ -985,7 +1000,7 @@ const roi: NotionTransformations = {
       wrong: [
         { label: '1598', why: '1598 est l’année de l’édit lui-même.' },
         { label: '1715', why: '1715 marque la fin du règne de Louis XIV.' },
-        { label: '1661', why: '1661 ouvre le repère du règne : la révocation vient plus tard.' },
+        { label: '1661', why: '1661 est le début du règne retenu : la révocation vient plus tard.' },
       ],
       gap: ['Louis XIV révoque l’édit de Nantes en ', '.', ['1685']],
       indice: 'C’est pendant son règne, après la Fronde.',
@@ -1004,7 +1019,7 @@ const roi: NotionTransformations = {
         { label: 'la Renaissance', why: 'La Renaissance est une époque des arts et des savoirs.' },
       ],
       gap: ['De 1648 à 1653, la révolte appelée la ', ' s’oppose au pouvoir royal.', ['Fronde']],
-      indice: 'Elle éclate avant le repère de 1661-1715.',
+      indice: 'Elle éclate avant 1661, au milieu du XVIIe siècle.',
       etapes: [
         'Repère les dates : cela se passe au milieu du XVIIe siècle.',
         'Cherche le nom de la réaction à la mise sous tutelle.',
@@ -1105,7 +1120,7 @@ const roi: NotionTransformations = {
         { text: 'jacquerie', why: 'La jacquerie est une révolte paysanne du Moyen Âge.' },
         { text: 'Réforme', why: 'La Réforme est religieuse et commence au XVIe siècle.' },
       ],
-      indice: 'Elle éclate avant le repère de 1661-1715.',
+      indice: 'Elle éclate avant 1661, au milieu du XVIIe siècle.',
       etapes: ['Pense à la réaction contre le pouvoir royal.', 'Écris le nom donné à ces troubles du XVIIe siècle.'],
     },
     {
@@ -1183,7 +1198,7 @@ const roi: NotionTransformations = {
         'Mon père a pris les armes entre 1648 et 1653.',
         'Aujourd’hui, le roi nous veut près de lui, à Versailles.',
         'Ses fêtes sont magnifiques, mais il nous observe.',
-        'Il vient d’annuler l’édit voulu à Nantes.',
+        'Il vient d’annuler l’édit de Nantes.',
       ],
       qs: [
         {
