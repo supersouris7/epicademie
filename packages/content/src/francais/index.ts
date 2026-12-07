@@ -45,6 +45,7 @@ import { F3_PHRASE_COMPLEXE } from './phrase-complexe-3e.ts';
 import { F3_FONCTIONS } from './fonctions-3e.ts';
 import { F3_PAROLES } from './paroles-3e.ts';
 import { F3_CONJUGAISON } from './conjugaison-3e.ts';
+import { F3_ACCORDS } from './accords-3e.ts';
 import { F4_SUBORDINATION } from './subordination-4e.ts';
 import { F4_FONCTIONS } from './fonctions-4e.ts';
 import { F4_PAROLES } from './paroles-4e.ts';
@@ -505,5 +506,13 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'conjugaison',
     title: 'Conjugaison',
     skills: F3_CONJUGAISON,
+  },
+  {
+    id: 'f3-accords',
+    subject: 'francais',
+    grade: '3e',
+    domain: 'grammaire',
+    title: 'Les accords',
+    skills: F3_ACCORDS,
   },
 ];

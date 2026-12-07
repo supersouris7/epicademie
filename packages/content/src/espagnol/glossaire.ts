@@ -270,4 +270,11 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Changement d’une lettre dans l’écriture du verbe, selon la personne.',
     example: 'Dans « coger », le « g » devient « j » devant le « o » de yo : cojo.',
   },
+  {
+    id: 'imparfait',
+    word: 'imparfait',
+    forms: ['imparfait', 'imparfaits'],
+    definition: 'Temps du passé qui sert à décrire et à dire ce qu’on faisait souvent.',
+    example: '« Iba al colegio » se traduit par « j’allais à l’école ».',
+  },
 ];
