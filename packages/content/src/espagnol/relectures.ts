@@ -37,4 +37,10 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'e4-preterito-indefinido', version: 2, lot: 'es-4e-04', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e4-passe-simple-irreguliers', version: 1, lot: 'es-4e-04', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e4-passe-simple-emploi', version: 1, lot: 'es-4e-04', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-comparatifs', version: 1, lot: 'es-4e-05', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-mayor-menor', version: 1, lot: 'es-4e-05', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-hay-que', version: 1, lot: 'es-4e-05', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-tener-que', version: 1, lot: 'es-4e-05', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-usted-ustedes', version: 1, lot: 'es-4e-05', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-apocope', version: 1, lot: 'es-4e-05', date: '2026-12-07', verdict: 'ok' },
 ];
