@@ -69,7 +69,7 @@ describe('sciences 5e, SVT : le corps en activité', () => {
   it('phrases à trous du niveau 3 : énoncés sans ambiguïté et synonymes acceptés', () => {
     const trajet = generate('v5-respiration-humaine', 3, 7);
     expect(check(trajet, { kind: 'cloze', answers: ['trachée', 'bronches'] }).correct).toBe(true);
-    expect(JSON.stringify(trajet.answer)).toContain('Après le nez ou la bouche');
+    expect(JSON.stringify(trajet.answer)).toContain('un conduit unique');
     const effort = generate('v5-effort', 3, 7);
     expect(JSON.stringify(effort.answer)).toContain('du gaz appelé');
     for (const verbe of ['augmente', 's’élève', "s'élève", 'grandit', 'monte'])

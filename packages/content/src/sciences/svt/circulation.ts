@@ -88,9 +88,9 @@ const NIVEAU2: readonly Modele[] = [
       ['L’intestin', 'La circulation générale, qui dessert les organes, part du côté gauche.'],
       ['Le cerveau directement', 'Le cerveau est desservi par la circulation générale, partie du côté gauche.'],
     ],
-    'Cette circulation s’appelle « circulation pulmonaire ».',
+    'Le sang va y chercher du dioxygène.',
     [
-      'Lis le nom du trajet de ce côté : la circulation pulmonaire.',
+      'Pense au nom du trajet de ce côté : la circulation pulmonaire.',
       'Rappelle-toi que « pulmonaire » désigne un organe précis.',
     ],
   ),
@@ -290,7 +290,7 @@ export const circulationSang: Skill = {
     memo: [
       'Le cœur propulse le sang : les **artères** l’emportent vers les organes, les **veines** le ramènent.',
       'Les **capillaires** permettent les échanges avec les cellules.',
-      'Chaque **oreillette** reçoit le sang, chaque **ventricule** le chasse : à droite vers les poumons, à gauche ailleurs.',
+      'Une **oreillette** reçoit le sang, un **ventricule** le chasse : à droite aux poumons, à gauche au corps.',
     ],
     source:
       'Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Relier les besoins en nutriments et dioxygène des cellules animales et le rôle des systèmes de transport dans l’organisme. »',
@@ -310,7 +310,7 @@ export const circulationSang: Skill = {
   sens: [
     {
       type: 'savais-tu',
-      text: 'Ton pouls bat en général environ soixante-dix fois en une minute.',
+      text: 'Le pouls bat généralement environ soixante-dix fois en une minute.',
       source: 'academie-pouls',
       citation:
         'La fréquence du pouls, le nombre de battements en un temps donné, généralement de soixante-dix environ en une minute.',

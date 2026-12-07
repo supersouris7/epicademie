@@ -130,8 +130,8 @@ const NIVEAU3: readonly Modele[] = [
   completer(
     'Complète le trajet de l’air inspiré.',
     [
-      'Après le nez ou la bouche, l’air entre dans la ',
-      ', puis dans les deux ',
+      'L’air entre par le nez ou la bouche. Il gagne les poumons par un conduit unique, la ',
+      ', puis par les deux ',
       ' ; viennent ensuite les bronchioles et les alvéoles pulmonaires.',
     ],
     [
@@ -189,7 +189,7 @@ const NIVEAU4: readonly Modele[] = [
   associer(
     'Associe chaque élément de la respiration à sa description',
     [
-      ['La trachée', 'relie le larynx aux bronches'],
+      ['La trachée', 'conduit unique, avant les deux bronches'],
       ['Les bronches', 'deux conduits qui entrent dans les poumons'],
       ['Les alvéoles pulmonaires', 'extrémités des bronchioles'],
       ['Le diaphragme', 'cloison musculaire entre la poitrine et le ventre'],

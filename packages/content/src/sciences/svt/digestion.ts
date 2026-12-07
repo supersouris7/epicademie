@@ -11,7 +11,7 @@ const NIVEAU1: readonly Modele[] = [
     'La salive',
     [
       ['La bile', 'La bile se déverse dans l’intestin, pas dans la bouche.'],
-      ['Le sang', 'Le sang circule dans les vaisseaux : il ne sert pas à mâcher dans la bouche.'],
+      ['Le sang', 'Le sang circule dans les vaisseaux : il ne mouille pas les aliments dans la bouche.'],
     ],
     'Il humecte la bouche.',
     ['Pense à un morceau de pain que tu mâches.', 'Cherche le liquide qui le mouille dans ta bouche.'],
@@ -214,6 +214,7 @@ const NIVEAU4: readonly Modele[] = [
     ],
     [
       ['nutriments', 'Les nutriments passent dans le sang : on cherche ce qui est éliminé.'],
+      ['déchets', 'C’est un mot trop général : cherche le nom des déchets qui sortent du tube digestif.'],
       ['bile', 'La bile est un liquide qui sert à la digestion.'],
     ],
     'Cherche le mot désignant ce que le corps rejette.',
@@ -286,7 +287,10 @@ const NIVEAU5: readonly Modele[] = [
         'Les villosités et leurs capillaires sanguins',
         [
           ['Les alvéoles et leurs capillaires', 'Les alvéoles sont dans les poumons.'],
-          ['Les dents de la paroi intestinale', 'Il n’y a pas de dents dans l’intestin.'],
+          [
+            'Les glandes de la salive',
+            'Elles produisent la salive, pour la bouche : elles ne sont pas dans l’intestin.',
+          ],
           ['La trachée et les bronches', 'Ce sont des conduits d’air.'],
         ],
         'Cherche les minuscules saillies de la paroi de l’intestin.',
@@ -333,7 +337,7 @@ export const digestionAliments: Skill = {
   sens: [
     {
       type: 'savais-tu',
-      text: 'Le glucose, issu des aliments, est la principale source d’énergie de l’organisme.',
+      text: 'Le glucose, un sucre, est la principale source d’énergie de l’organisme.',
       source: 'academie-glucose',
       citation: "constitue la principale source énergétique de l'organisme",
     },

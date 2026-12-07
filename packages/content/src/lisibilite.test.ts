@@ -459,6 +459,10 @@ const REPRISES = [
   'v5-respiration-etres-vivants',
   'v5-ecosystemes',
   'v5-biodiversite',
+  'v5-respiration-humaine',
+  'v5-circulation',
+  'v5-digestion',
+  'v5-effort',
 ];
 
 describe('détecteur : catalogue', () => {
