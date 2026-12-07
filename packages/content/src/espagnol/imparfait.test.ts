@@ -107,7 +107,7 @@ describe('espagnol 4e : l’imparfait', () => {
     const q = find(
       'e4-imparfait-terminaisons',
       4,
-      (x) => x.prompt.includes('(cantar)') && x.prompt.includes('Mi hermano'),
+      (x) => x.prompt.includes('(cantar)') && x.prompt.includes('mi hermano'),
     );
     expect(typed(q, 'cantaba').correct).toBe(true);
     expect(typed(q, 'cantaba.').correct).toBe(true);

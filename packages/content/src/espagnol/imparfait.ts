@@ -77,14 +77,14 @@ const unaccented = (v: Verb, p: Person): readonly Wrong[] =>
 const SUBJECTS: readonly { readonly text: string; readonly person: Person; readonly why: string }[] = [
   { text: 'Clara y yo', person: 'nosotros', why: '« Clara y yo » = nous.' },
   { text: 'Javier y yo', person: 'nosotros', why: '« Javier y yo » = nous.' },
-  { text: 'En España, tú y Gonzalo', person: 'vosotros', why: '« tú y Gonzalo » = vous (tutoiement, en Espagne).' },
+  { text: 'en España, tú y Gonzalo', person: 'vosotros', why: '« tú y Gonzalo » = vous (tutoiement, en Espagne).' },
   { text: 'Inés y Javier', person: 'ellos', why: '« Inés y Javier » = ils.' },
-  { text: 'Mi hermano', person: 'el', why: '« Mi hermano » = il.' },
-  { text: 'Mis padres', person: 'ellos', why: '« Mis padres » = ils.' },
-  { text: 'Mi abuela', person: 'el', why: '« Mi abuela » = elle.' },
-  { text: 'Tus primos', person: 'ellos', why: '« Tus primos » = ils.' },
-  { text: 'Usted', person: 'el', why: '« usted » (vous de politesse) se conjugue à la 3e personne du singulier.' },
-  { text: 'Ustedes', person: 'ellos', why: '« ustedes » se conjugue à la 3e personne du pluriel.' },
+  { text: 'mi hermano', person: 'el', why: '« Mi hermano » = il.' },
+  { text: 'mis padres', person: 'ellos', why: '« Mis padres » = ils.' },
+  { text: 'mi abuela', person: 'el', why: '« Mi abuela » = elle.' },
+  { text: 'tus primos', person: 'ellos', why: '« Tus primos » = ils.' },
+  { text: 'usted', person: 'el', why: '« usted » (vous de politesse) se conjugue à la 3e personne du singulier.' },
+  { text: 'ustedes', person: 'ellos', why: '« ustedes » se conjugue à la 3e personne du pluriel.' },
 ];
 
 // ——— Messages du niveau 5 (document puis récit à la 3e personne) ———
