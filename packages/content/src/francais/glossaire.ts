@@ -2497,4 +2497,26 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Temps composé du subjonctif : l’auxiliaire au subjonctif présent et le participe passé.',
     example: 'Il est possible que tu aies dansé.',
   },
+  {
+    id: 'adjectif-appose',
+    word: 'adjectif apposé',
+    forms: ['apposé', 'apposée', 'apposés', 'apposées', 'adjectif en apposition'],
+    definition: 'Adjectif séparé du nom par une virgule. Il apporte une information en plus et s’accorde avec le nom.',
+    example: 'Fatiguée, la voyageuse s’assoit.',
+  },
+  {
+    id: 'sujet-distributif',
+    word: 'distributif',
+    forms: ['distributifs', 'pronom distributif', 'sujet distributif'],
+    definition: 'Mot comme « chacun » qui parle de chaque personne, une par une. Le verbe reste au singulier.',
+    example: 'Chacun de nous chante.',
+  },
+  {
+    id: 'sujet-collectif',
+    word: 'collectif',
+    forms: ['collectifs', 'pronom collectif', 'sujet collectif'],
+    definition:
+      'Mot comme « la plupart » qui désigne un ensemble de personnes ou de choses. Le verbe suit le pluriel du complément.',
+    example: 'La plupart des joueurs gagnent.',
+  },
 ];

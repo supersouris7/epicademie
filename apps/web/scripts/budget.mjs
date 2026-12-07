@@ -19,8 +19,8 @@ const BUDGETS = {
   startGame: 290 * KB,
   /** JavaScript du premier affichage de la console d'administration. */
   startAdmin: 125 * KB,
-  /** Plus gros morceau de code, toutes matières comprises. */
-  biggestChunk: 520 * KB,
+  /** Plus gros morceau de code, toutes matières comprises (français : contenu 3e, lot fr-3e-06 : 520 → 560 Ko). */
+  biggestChunk: 560 * KB,
   /** Total du JavaScript du build. */
   totalJs: 2800 * KB,
 };
