@@ -277,4 +277,12 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Temps du passé qui sert à décrire et à dire ce qu’on faisait souvent.',
     example: '« Iba al colegio » se traduit par « j’allais à l’école ».',
   },
+  {
+    id: 'passe-simple',
+    word: 'passé simple',
+    forms: ['passé simple'],
+    definition:
+      'Temps du passé pour une action située à un moment précis. En français parlé, on le traduit souvent par le passé composé.',
+    example: '« Ayer canté » se traduit par « hier, j’ai chanté ».',
+  },
 ];

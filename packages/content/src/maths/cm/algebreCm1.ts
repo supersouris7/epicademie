@@ -14,7 +14,7 @@ import { cinqNiveaux, parNiveau } from './niveaux.ts';
  */
 
 /** Tire jusqu'à obtenir une valeur (le tirage peut refuser des cas : doublons, bornes). */
-function tirer<T>(f: () => T | null): T {
+export function tirer<T>(f: () => T | null): T {
   for (let i = 0; i < 1000; i++) {
     const v = f();
     if (v !== null) return v;
@@ -22,7 +22,7 @@ function tirer<T>(f: () => T | null): T {
   throw new Error('tirage impossible');
 }
 /** Vrai si toutes les valeurs sont différentes. */
-const toutesDifferentes = (...v: number[]) => new Set(v).size === v.length;
+export const toutesDifferentes = (...v: number[]) => new Set(v).size === v.length;
 
 // ——— Égalités à trous ———
 
@@ -437,7 +437,7 @@ const progNiveau5 = (rng: Rng): QuestionDraft => {
 
 // ——— Suites de nombres ———
 
-const liste = (t: readonly number[]) => t.join(' ; ');
+export const liste = (t: readonly number[]) => t.join(' ; ');
 
 const suiteNiveau1 = (rng: Rng): QuestionDraft => {
   const t = rng.int(2, 9);
@@ -643,12 +643,12 @@ const suiteNiveau5 = (rng: Rng): QuestionDraft => {
 /** Motif de carreaux : `n` carreaux rangés par lignes de 6. */
 const carreaux = (n: number): [number, number][] =>
   Array.from({ length: n }, (_, i) => [i % 6, Math.floor(i / 6)] as [number, number]);
-const figureMotif = (compte: (k: number) => number): Figure => ({
+export const figureMotif = (compte: (k: number) => number): Figure => ({
   kind: 'pattern',
   steps: [1, 2, 3].map((k) => carreaux(compte(k))),
 });
-const carr = (n: number) => `${n} carreau${n > 1 ? 'x' : ''}`;
-const etapes = (compte: (k: number) => number) =>
+export const carr = (n: number) => `${n} carreau${n > 1 ? 'x' : ''}`;
+export const etapes = (compte: (k: number) => number) =>
   `Étape 1 : ${carr(compte(1))} ; étape 2 : ${compte(2)} ; étape 3 : ${compte(3)}.`;
 
 const motifNiveau1 = (rng: Rng): QuestionDraft => {

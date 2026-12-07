@@ -127,4 +127,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'h5-byzance-carolingiens', version: 2, lot: 'rp-hi-5e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'h5-islam-bagdad', version: 2, lot: 'rp-hi-5e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'h5-mondes-contact', version: 2, lot: 'rp-hi-5e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'h5-ordre-seigneurial', version: 2, lot: 'rp-hi-5e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'h5-societe-urbaine', version: 2, lot: 'rp-hi-5e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'h5-eglise-feodale', version: 2, lot: 'rp-hi-5e-02', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'h5-etat-monarchique', version: 2, lot: 'rp-hi-5e-02', date: '2026-12-07', verdict: 'ok' },
 ];

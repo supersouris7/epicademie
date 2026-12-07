@@ -47,7 +47,7 @@ const E_FAIBLEMENT =
   'En dépit des perspectives de forte croissance de la population mondiale, le monde reste dans son ensemble faiblement peuplé';
 const E_ETATS_UNIS =
   'Si l’on mettait les 9 milliards d’habitants prévus avant la fin du siècle dans le territoire des États-Unis, la densité de la population serait celle de l’Ile de France';
-const E_TOTALEMENT = 'Renforcer l’idée d’espaces totalement vides, alors que l’ensemble du monde est habité';
+const E_TOTALEMENT = 'l’ensemble du monde est habité';
 const E_FORMES = 'les formes de peuplement (continu/discontinu, dispersé/groupé)';
 const E_MARGES_ECOUMENE = 'les espaces très peu peuplés, souvent localisés aux marges de l’écoumène';
 const E_URBANISATION_METROPOLE =
@@ -81,13 +81,23 @@ const G_LITTORALISATION =
 
 const repartition: Notion = {
   classe: '6e',
+  guide: true,
   id: 'g6-repartition-population',
+  version: 2,
   title: 'La répartition de la population mondiale',
-  hint: 'Pense aux contrastes entre espaces très peuplés et espaces presque vides, puis à ce qui les explique.',
+  hint: 'Compare les espaces très peuplés et les espaces presque vides, puis cherche leurs causes.',
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Même avec des milliards d’habitants, le monde reste dans son ensemble faiblement peuplé.',
+      source: EDUSCOL,
+      citation: E_FAIBLEMENT,
+    },
+  ],
   memo: [
     'La population mondiale est très inégalement répartie : des espaces très peuplés côtoient des **vides humains**.',
-    'L’**écoumène**, l’espace habité, couvre presque toute la Terre ; seul un espace comme l’Antarctique interdit l’occupation permanente.',
-    'Le climat et le relief n’expliquent pas tout : l’histoire du **peuplement** compte. Aujourd’hui, l’**urbanisation** et la **littoralisation** progressent partout.',
+    'L’**écoumène**, l’espace habité, couvre presque toute la Terre, sauf l’Antarctique.',
+    'L’histoire explique le **peuplement** ; l’**urbanisation** et la **littoralisation** progressent partout.',
   ],
   faits: [
     {
@@ -109,6 +119,10 @@ const repartition: Notion = {
       ],
       gap: ['Il y a des espaces très densément peuplés et d’autres relativement vides d’', '.', ['hommes']],
       choix: ['hommes', 'eau', 'routes'],
+      bulles: [
+        'Observe une carte de la population : certaines zones sont très colorées, d’autres presque blanches.',
+        'Compare-les : des espaces très peuplés côtoient des espaces presque vides.',
+      ],
       quote: E_DENSEMENT,
       explain: 'C’est le premier constat du thème : le peuplement est très inégal.',
       src: EDUSCOL,
@@ -130,6 +144,10 @@ const repartition: Notion = {
         ['antarctique'],
       ],
       choix: ['antarctique', 'européen', 'asiatique'],
+      bulles: [
+        'Cherche un lieu où le froid extrême empêche de vivre toute l’année.',
+        'Écarte les lieux habités, même peu nombreux, comme le Sahara et ses oasis.',
+      ],
       quote: G_LIMITES,
       explain: 'Le froid extrême y empêche toute population permanente : il marque la limite de l’écoumène.',
       src: ECOUMENE,
@@ -153,6 +171,10 @@ const repartition: Notion = {
       ],
       gap: ['Il faut rechercher des clés d’explication du peuplement du côté des facteurs ', '.', ['historiques']],
       choix: ['historiques', 'sportifs', 'touristiques'],
+      bulles: [
+        'Compare une carte des climats et une carte de la population.',
+        'Relève les régions au climat doux mais peu peuplées. Conclus : il faut aussi chercher du côté de l’histoire.',
+      ],
       quote: E_HISTOIRE,
       explain: 'Les grands foyers sont habités depuis très longtemps : leur histoire explique leur poids actuel.',
       src: EDUSCOL,
@@ -176,6 +198,10 @@ const repartition: Notion = {
       ],
       gap: ['Deux dynamiques majeures du peuplement sont l’urbanisation et la ', '.', ['littoralisation']],
       choix: ['littoralisation', 'désertification', 'glaciation'],
+      bulles: [
+        'Regarde où les habitants s’installent aujourd’hui : dans les villes et près des côtes.',
+        'Associe chaque mouvement à son nom : villes, urbanisation ; côtes, littoralisation.',
+      ],
       quote: E_DYNAMIQUES,
       explain: 'Les habitants se concentrent de plus en plus dans les villes et près des côtes.',
       src: EDUSCOL,
@@ -203,13 +229,17 @@ const repartition: Notion = {
         ['peuplé'],
       ],
       choix: ['peuplé', 'exploré', 'cultivé'],
+      bulles: [
+        'Pense à la densité moyenne du monde : elle reste faible.',
+        'Relève les contrastes : la population se concentre dans quelques foyers, de vastes espaces restent peu peuplés.',
+      ],
       quote: E_FAIBLEMENT,
       explain: 'La population est très concentrée dans certains foyers ; ailleurs, les densités restent basses.',
       src: EDUSCOL,
     },
     {
       q: 'Les espaces presque vides d’hommes sont-ils totalement inhabités ?',
-      a: 'non : on y trouve par endroits des oasis, des villes ou des fronts pionniers',
+      a: 'non : on y trouve par endroits des oasis ou des villes',
       wrong: [
         { label: 'oui : personne n’y vit jamais', why: 'L’ensemble du monde est habité, même de façon très diffuse.' },
         {
@@ -221,12 +251,12 @@ const repartition: Notion = {
           why: 'Ils restent très peu peuplés, avec seulement quelques points de forte présence.',
         },
       ],
-      gap: [
-        'Les vides humains n’excluent pas une forte présence des hommes dans des ',
-        ', des villes ou des fronts pionniers.',
-        ['oasis'],
-      ],
+      gap: ['Dans les vides humains, on trouve par endroits des ', ' ou des villes.', ['oasis']],
       choix: ['oasis', 'glaciers', 'océans'],
+      bulles: [
+        'Relis le mot « vide » : un vide humain est un espace très peu peuplé.',
+        'Cherche ce qu’on y trouve quand même : des oasis ou des villes.',
+      ],
       quote: E_VIDES,
       explain: 'Un « vide » humain n’est jamais totalement vide : quelques lieux y concentrent des habitants.',
       src: EDUSCOL,
@@ -255,6 +285,10 @@ const repartition: Notion = {
         },
         { text: 'Afrique', why: 'L’Afrique est un continent habité, avec de grands foyers de peuplement.' },
       ],
+      bulles: [
+        'Cherche le continent où personne ne vit en permanence à cause du froid.',
+        'Écarte l’Arctique, région du pôle Nord : ce n’est pas un continent.',
+      ],
       quote: G_LIMITES,
       explain: 'L’Antarctique n’a aucune population permanente : il est hors de l’écoumène.',
       src: ECOUMENE,
@@ -271,6 +305,10 @@ const repartition: Notion = {
           text: 'sédentarisation',
           why: 'La sédentarisation est le fait de se fixer en un lieu, sans lien avec la mer.',
         },
+      ],
+      bulles: [
+        'Décompose le mot : « littoralisation » vient de « littoral », le bord de mer.',
+        'Associe-le à l’idée de concentration : population et activités se regroupent près des côtes.',
       ],
       quote: G_LITTORALISATION,
       explain: 'Le mot vient de « littoral » : la bande de contact entre la terre et la mer.',
@@ -293,6 +331,10 @@ const repartition: Notion = {
           why: 'L’économie compte, mais l’indice est « des millénaires » : c’est le passé, donc l’histoire.',
         },
       ],
+      bulles: [
+        'Relis l’indice : ces foyers sont habités depuis des millénaires.',
+        'Déduis le type de facteur : un passé très ancien relève de l’histoire.',
+      ],
       quote: E_HISTOIRE,
       explain: 'Des foyers habités depuis des millénaires : il faut chercher l’explication du côté de l’histoire.',
       src: EDUSCOL,
@@ -303,6 +345,10 @@ const repartition: Notion = {
       traps: [
         { text: 'littoralisation', why: 'La littoralisation est la concentration près des côtes.' },
         { text: 'métropole', why: 'Une métropole est une grande ville, pas le mouvement de la population.' },
+      ],
+      bulles: [
+        'Repère le mot-clé de la question : « dans les villes ».',
+        'Associe-le à son nom : la concentration dans les villes s’appelle l’urbanisation.',
       ],
       quote: E_URBANISATION_METROPOLE,
       explain:
@@ -333,6 +379,10 @@ const repartition: Notion = {
               why: 'Le texte cite aussi l’Asie orientale et l’Inde.',
             },
           ],
+          bulles: [
+            'Lis les lignes 1 et 2 : de grandes taches sombres, puis des régions très claires.',
+            'Compare-les : le peuplement varie beaucoup d’une région à l’autre.',
+          ],
           quote: E_DENSEMENT,
           explain: 'Taches sombres et régions claires : c’est l’inégal peuplement de la Terre.',
           src: EDUSCOL,
@@ -343,6 +393,10 @@ const repartition: Notion = {
           wrong: [
             { label: 'oui : personne n’y vit', why: 'La ligne 3 cite des oasis, des villes et des villages habités.' },
             { label: 'oui : elles sont recouvertes par la mer', why: 'Le Sahara ou le Canada sont des terres.' },
+          ],
+          bulles: [
+            'Relis la ligne 3 : elle parle d’oasis, de villes et de villages.',
+            'Déduis-en si les régions claires sont vides : on y trouve des habitants.',
           ],
           quote: E_VIDES,
           explain: 'Un vide humain n’est jamais totalement vide.',
@@ -369,6 +423,10 @@ const repartition: Notion = {
             },
             { label: 'les deux cartes sont identiques', why: 'Si elles l’étaient, l’élève n’aurait rien à expliquer.' },
           ],
+          bulles: [
+            'Lis la ligne 2 : des régions au climat doux sont peu peuplées.',
+            'Conclus : un climat favorable ne suffit pas à expliquer un fort peuplement.',
+          ],
           quote: E_MILIEUX,
           explain: 'Un milieu favorable n’est pas toujours très peuplé.',
           src: EDUSCOL,
@@ -379,6 +437,10 @@ const repartition: Notion = {
           wrong: [
             { label: 'un facteur de relief', why: 'Le texte ne parle pas du relief ; il parle du passé.' },
             { label: 'un facteur de température', why: 'La température fait partie du climat, déjà étudié.' },
+          ],
+          bulles: [
+            'Relis la ligne 3 : les régions très peuplées le sont depuis des millénaires.',
+            'Repère le mot « passé » à la ligne 4 : il désigne un facteur historique.',
           ],
           quote: E_HISTOIRE,
           explain: 'Ligne 4 : le passé des sociétés explique la carte actuelle.',
@@ -402,6 +464,10 @@ const repartition: Notion = {
             { label: 'la littoralisation', why: 'La ligne 1 ne parle pas des côtes, mais du départ vers la ville.' },
             { label: 'la sédentarisation', why: 'Ces habitants vivaient déjà en un lieu fixe, à la campagne.' },
           ],
+          bulles: [
+            'Relis la ligne 1 : des habitants quittent les campagnes pour la ville.',
+            'Associe ce mouvement à son nom : c’est l’urbanisation.',
+          ],
           quote: E_DYNAMIQUES,
           explain: 'Quitter la campagne pour la ville, c’est l’urbanisation.',
           src: EDUSCOL,
@@ -412,6 +478,10 @@ const repartition: Notion = {
           wrong: [
             { label: 'l’exode vers les montagnes', why: 'La ligne 3 parle des côtes, pas des montagnes.' },
             { label: 'la sédentarisation', why: 'Le texte parle de la concentration près de la mer.' },
+          ],
+          bulles: [
+            'Relis la ligne 3 : de nouveaux quartiers s’étendent le long des côtes.',
+            'Associe ce mouvement à son nom : c’est la littoralisation.',
           ],
           quote: G_LITTORALISATION,
           explain: 'Habitants et activités se concentrent le long des côtes.',
@@ -443,9 +513,9 @@ function carteFoyers(rng: Rng, level: Level): QuestionDraft | undefined {
   const why = (z: string) => `Tu as choisi ${continent(z)} : le foyer « ${f.nom} » se trouve sur un autre continent.`;
   const hint = 'Repère d’abord la région citée, puis le continent qui la porte sur le planisphère.';
   const steps = [
-    `Cherchons ce que dit la ressource Éduscol : « ${f.type === 'principal' ? E_TROIS_QUARTS : E_SECONDAIRES} ».`,
-    `Le foyer « ${f.nom} » est un foyer ${f.type} de peuplement.`,
-    `Il se trouve sur le continent : **${continent(f.zone)}**.`,
+    `Repère la région citée : « ${f.nom} ».`,
+    'Cherche sur le planisphère le continent qui porte cette région.',
+    `Retiens la réponse : le foyer « ${f.nom} » se trouve sur le continent **${continent(f.zone)}**.`,
   ];
   if (level <= 2) {
     return {
@@ -481,13 +551,22 @@ function carteFoyers(rng: Rng, level: Level): QuestionDraft | undefined {
 
 const foyers: Notion = {
   classe: '6e',
+  guide: true,
   id: 'g6-foyers-peuplement',
   title: 'Les foyers de peuplement',
   hint: 'Pense aux trois grandes concentrations d’Asie et d’Europe, puis aux foyers plus petits ailleurs.',
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Trois foyers seulement réunissent les trois quarts de l’humanité.',
+      source: EDUSCOL,
+      citation: E_TROIS_QUARTS,
+    },
+  ],
   memo: [
-    'Un **foyer de peuplement** est un espace où la population se concentre. Trois foyers principaux réunissent les trois quarts de l’humanité : Asie orientale, monde indien, Méditerranée-Europe.',
-    'Le dernier quart vit surtout dans des **foyers secondaires** : Nord-Est des États-Unis, Sud-Est brésilien, golfe de Guinée.',
-    'Les trois **foyers** principaux sont très anciens : ils se forment dès le **Néolithique**, avec l’agriculture et la **sédentarisation**.',
+    'Un **foyer de peuplement** est un espace où la population se concentre.',
+    'Trois foyers principaux réunissent les trois quarts de l’humanité : Asie orientale, monde indien, Méditerranée-Europe.',
+    'Les autres sont des **foyers secondaires** ; les foyers principaux datent du **Néolithique**.',
   ],
   faits: [
     {
@@ -500,6 +579,10 @@ const foyers: Notion = {
       ],
       gap: ['Les ', ' de l’humanité vivent dans les trois principaux foyers de peuplement.', ['trois quarts']],
       choix: ['trois quarts', 'neuf dixièmes', 'deux dixièmes'],
+      bulles: [
+        'Lis la question : on cherche la part de l’humanité qui vit dans trois grands foyers.',
+        'Retiens l’ordre de grandeur : ces trois foyers réunissent la majorité, soit trois personnes sur quatre.',
+      ],
       quote: E_TROIS_QUARTS,
       explain: 'Trois espaces seulement regroupent la plus grande partie de la population mondiale.',
       src: EDUSCOL,
@@ -517,6 +600,10 @@ const foyers: Notion = {
       ],
       gap: ['Les trois principaux foyers sont l’Asie orientale, le monde ', ' et la Méditerranée-Europe.', ['indien']],
       choix: ['indien', 'arctique', 'saharien'],
+      bulles: [
+        'Rappelle-toi les trois grands foyers : Asie orientale, monde indien, Méditerranée-Europe.',
+        'Écarte les espaces vides ou plus petits : Sahara, Antarctique, Sud-Est brésilien.',
+      ],
       quote: E_TROIS_QUARTS,
       explain: 'Asie orientale, monde indien et Méditerranée-Europe sont les trois grands foyers.',
       src: EDUSCOL,
@@ -537,6 +624,10 @@ const foyers: Notion = {
       ],
       gap: ['Le golfe de Guinée et le Nigéria forment un foyer ', ' de peuplement.', ['secondaire']],
       choix: ['secondaire', 'principal', 'vide'],
+      bulles: [
+        'Repère la région citée : le golfe de Guinée et le Nigéria, en Afrique.',
+        'Compare avec les trois grands foyers : elle n’en fait pas partie, donc c’est un foyer secondaire.',
+      ],
       quote: E_SECONDAIRES,
       explain: 'Hors des trois grands foyers, la population se regroupe dans des foyers secondaires.',
       src: EDUSCOL,
@@ -546,11 +637,18 @@ const foyers: Notion = {
       a: 'dès le Néolithique',
       wrong: [
         { label: 'au XXe siècle', why: 'Ces foyers sont bien plus anciens : ils remontent à la préhistoire.' },
-        { label: 'au XIXe siècle', why: 'Au XIXe siècle se forment des foyers secondaires, par migrations.' },
+        {
+          label: 'au XIXe siècle',
+          why: 'Au XIXe siècle ont lieu des migrations de masse, mais les principaux foyers sont bien plus anciens.',
+        },
         { label: 'depuis l’an 2000', why: 'Ces foyers existent depuis des millénaires.' },
       ],
       gap: ['Les principaux foyers de peuplement se sont mis en place dès le ', '.', ['Néolithique']],
       choix: ['Néolithique', 'XXe siècle', 'XIXe siècle'],
+      bulles: [
+        'Cherche une période très ancienne : les foyers existent depuis des millénaires.',
+        'Écarte les siècles récents : les foyers se forment avec l’agriculture, au Néolithique.',
+      ],
       quote: E_NEOLITHIQUE,
       explain: 'Ces foyers sont habités sans interruption depuis le Néolithique : c’est leur permanence.',
       src: EDUSCOL,
@@ -569,11 +667,15 @@ const foyers: Notion = {
         },
         {
           label: 'l’arrivée des Européens en Amérique',
-          why: 'Ces migrations sont récentes ; elles ont formé des foyers secondaires.',
+          why: 'Ces migrations sont bien plus récentes que le Néolithique.',
         },
       ],
       gap: ['Les foyers correspondent aux espaces de sédentarisation liés à la naissance de l’', '.', ['agriculture']],
       choix: ['agriculture', 'industrie', 'imprimerie'],
+      bulles: [
+        'Pense à ce que change l’agriculture : on produit plus de nourriture au même endroit.',
+        'Déduis ce qui arrive aux hommes : ils se fixent près des champs, c’est la sédentarisation.',
+      ],
       quote: E_AGRICULTURE,
       explain: 'L’agriculture produit plus de nourriture : la population se fixe et augmente au même endroit.',
       src: EDUSCOL,
@@ -595,8 +697,12 @@ const foyers: Notion = {
         ['Européens', 'les Européens'],
       ],
       choix: ['Européens', 'Australiens', 'Américains'],
+      bulles: [
+        'Relis la question : au XIXe siècle, des Européens partent très nombreux s’installer ailleurs.',
+        'Retrouve où ils vont : en Amérique, en Australie et en Afrique du Sud.',
+      ],
       quote: E_XIXE,
-      explain: 'Ces migrations expliquent une partie des foyers secondaires d’aujourd’hui.',
+      explain: 'Ces migrations de masse sont l’un des grands moments du peuplement de la Terre.',
       src: EDUSCOL,
     },
   ],
@@ -622,7 +728,11 @@ const foyers: Notion = {
     prompt: 'Remets ces étapes du peuplement de la Terre dans l’ordre, de la plus ancienne à la plus récente.',
     hint: 'Commence par les débuts de l’humanité.',
     why: 'On range les étapes du peuplement de la plus ancienne à la plus récente.',
-    fin: 'La plus ancienne est',
+    bulles: [
+      'Repère la période de chaque étape.',
+      'Range-les de la plus ancienne à la plus récente : sortie d’Afrique, Néolithique, XIXe siècle, urbanisation actuelle.',
+    ],
+    fin: 'Retiens que la plus ancienne est',
     quote: E_SORTIE,
     src: EDUSCOL,
   },
@@ -651,6 +761,10 @@ const foyers: Notion = {
         { text: 'Amérique du Nord', why: 'Le Nord-Est des États-Unis est un foyer secondaire, pas principal.' },
         { text: 'Antarctique', why: 'L’Antarctique est hors de l’écoumène : personne n’y vit en permanence.' },
       ],
+      bulles: [
+        'Rappelle-toi les trois grands foyers du programme.',
+        'Choisis-en un : Asie orientale, monde indien ou Méditerranée-Europe.',
+      ],
       quote: E_TROIS_QUARTS,
       explain: 'Les trois foyers principaux sont l’Asie orientale, le monde indien et la Méditerranée-Europe.',
       src: EDUSCOL,
@@ -673,6 +787,10 @@ const foyers: Notion = {
           why: 'Le Maghreb est au nord du Sahara : il borde le foyer Méditerranée-Europe.',
         },
       ],
+      bulles: [
+        'Repère le mot « subsaharienne » : l’Afrique située au sud du Sahara.',
+        'Cherche un foyer secondaire dans cette région : le golfe de Guinée, avec le Nigéria.',
+      ],
       quote: E_SECONDAIRES,
       explain: 'En Afrique subsaharienne, le foyer secondaire est le golfe de Guinée, avec le Nigéria.',
       src: EDUSCOL,
@@ -687,6 +805,10 @@ const foyers: Notion = {
         },
         { text: 'Moyen Âge', why: 'Le Moyen Âge est bien plus récent : les foyers existaient déjà.' },
       ],
+      bulles: [
+        'Lis la question : on cherche une période de la préhistoire où naît l’agriculture.',
+        'Associe-la au peuplement : les grands foyers se fixent alors, c’est le Néolithique.',
+      ],
       quote: E_NEOLITHIQUE,
       explain: 'Les foyers se mettent en place au Néolithique, avec l’agriculture.',
       src: EDUSCOL,
@@ -697,6 +819,10 @@ const foyers: Notion = {
       traps: [
         { text: 'nomadisme', why: 'Le nomadisme est l’inverse : se déplacer sans cesse.' },
         { text: 'urbanisation', why: 'L’urbanisation est bien plus récente ; elle concerne les villes.' },
+      ],
+      bulles: [
+        'Pense à l’agriculture : les cultures obligent à rester près des champs.',
+        'Associe cette idée à son nom : se fixer en un lieu, c’est se sédentariser.',
       ],
       quote: E_AGRICULTURE,
       explain: 'Se sédentariser, c’est se fixer en un lieu : l’agriculture le permet.',
@@ -720,6 +846,10 @@ const foyers: Notion = {
             { label: 'trois foyers secondaires', why: 'Les foyers secondaires sont en Amérique et en Afrique.' },
             { label: 'trois vides humains', why: 'Des taches très sombres montrent au contraire un fort peuplement.' },
           ],
+          bulles: [
+            'Lis les lignes 2 à 4 : trois grandes taches très peuplées sont décrites.',
+            'Associe ces taches à leur nom : ce sont les trois principaux foyers de peuplement.',
+          ],
           quote: E_TROIS_QUARTS,
           explain: 'Asie orientale, monde indien et Méditerranée-Europe : ce sont les trois foyers principaux.',
           src: EDUSCOL,
@@ -730,6 +860,10 @@ const foyers: Notion = {
           wrong: [
             { label: 'le monde indien', why: 'Le monde indien est décrit à la ligne 3.' },
             { label: 'la Méditerranée-Europe', why: 'La Méditerranée-Europe est décrite à la ligne 4.' },
+          ],
+          bulles: [
+            'Repère la ligne 2 : elle cite l’est de la Chine, la Corée et le Japon.',
+            'Associe ces pays à leur foyer : c’est l’Asie orientale.',
           ],
           quote: E_TROIS_QUARTS,
           explain: 'La Chine de l’Est, la Corée et le Japon forment le foyer d’Asie orientale.',
@@ -753,6 +887,10 @@ const foyers: Notion = {
             { label: 'le nomadisme', why: 'Le nomadisme, c’est se déplacer sans cesse : c’est l’inverse.' },
             { label: 'la littoralisation', why: 'Le texte ne parle pas des côtes.' },
           ],
+          bulles: [
+            'Relis la ligne 2 : les hommes ne se déplacent plus sans cesse.',
+            'Associe cette idée à son nom : se fixer en un lieu, c’est la sédentarisation.',
+          ],
           quote: E_AGRICULTURE,
           explain: 'Se fixer dans des villages, c’est se sédentariser.',
           src: EDUSCOL,
@@ -763,6 +901,10 @@ const foyers: Notion = {
           wrong: [
             { label: 'leur disparition récente', why: 'La ligne 4 dit qu’ils sont restés très peuplés.' },
             { label: 'leur création au XIXe siècle', why: 'La ligne 1 les fait remonter au Néolithique.' },
+          ],
+          bulles: [
+            'Relis la ligne 4 : ces régions restent très peuplées jusqu’à aujourd’hui.',
+            'Déduis ce que cela montre : les foyers durent très longtemps, c’est leur permanence.',
           ],
           quote: P_PERMANENCES,
           explain: 'Le programme insiste sur la permanence des grands foyers dans la longue durée.',
@@ -788,6 +930,10 @@ const foyers: Notion = {
             },
             { label: 'des vides humains', why: 'Le texte décrit des espaces très peuplés.' },
           ],
+          bulles: [
+            'Lis les lignes 1 à 3 : l’Amérique du Nord, le Brésil et l’Afrique y sont cités.',
+            'Compare avec les trois grands foyers : ils ne sont pas cités, donc ce sont des foyers secondaires.',
+          ],
           quote: E_SECONDAIRES,
           explain: 'Amérique et Afrique subsaharienne accueillent des foyers secondaires.',
           src: EDUSCOL,
@@ -798,6 +944,10 @@ const foyers: Notion = {
           wrong: [
             { label: 'les trois quarts', why: 'Les trois quarts vivent au contraire dans les foyers principaux.' },
             { label: 'la moitié', why: 'La ligne 4 parle du « dernier quart ».' },
+          ],
+          bulles: [
+            'Relis la ligne 4 : elle parle du « dernier quart » de l’humanité.',
+            'Compare avec les foyers principaux : ils réunissent les trois quarts.',
           ],
           quote: E_SECONDAIRES,
           explain: 'Trois quarts dans les foyers principaux, un quart ailleurs.',
@@ -813,13 +963,22 @@ const foyers: Notion = {
 
 const densite: Notion = {
   classe: '6e',
+  guide: true,
   id: 'g6-densite',
   title: 'La densité de population',
-  hint: 'Densité = nombre d’habitants ÷ surface en km². Le résultat s’écrit en hab./km².',
+  hint: 'Divise le nombre d’habitants par la surface en km² ; le résultat s’écrit en hab./km².',
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Si 9 milliards de personnes vivaient aux États-Unis, la densité serait celle de l’Île-de-France.',
+      source: EDUSCOL,
+      citation: E_ETATS_UNIS,
+    },
+  ],
   memo: [
-    'La **densité** de population se calcule en divisant le nombre d’habitants par la surface ; elle s’exprime en habitants par kilomètre carré (hab./km²).',
-    'Exemple : 1 000 habitants sur 20 km², c’est 1 000 ÷ 20 = 50 hab./km².',
-    'Une densité n’est élevée ou basse que par comparaison. La **densité moyenne** du monde reste faible.',
+    'La **densité** se calcule en divisant le nombre d’habitants par la surface.',
+    'Elle s’exprime en habitants par kilomètre carré (hab./km²) : 1 000 habitants sur 20 km² font 50 hab./km².',
+    'Une densité est élevée ou basse par comparaison ; la **densité moyenne** du monde reste faible.',
   ],
   faits: [
     {
@@ -841,6 +1000,10 @@ const densite: Notion = {
       ],
       gap: ['La densité est le rapport entre un nombre d’habitants et une ', '.', ['surface']],
       choix: ['surface', 'altitude', 'durée'],
+      bulles: [
+        'Pense à ce que mesure la densité : des habitants répartis sur une surface.',
+        'Divise le nombre d’habitants par la surface : un rapport est une division.',
+      ],
       quote: G_RAPPORT,
       explain: 'Un rapport, c’est une division : habitants ÷ surface.',
       src: DENSITE,
@@ -858,6 +1021,10 @@ const densite: Notion = {
       ],
       gap: ['La densité de population s’exprime en habitants par kilomètre ', '.', ['carré']],
       choix: ['carré', 'cube', 'heure'],
+      bulles: [
+        'Regarde ce qu’on compare : des habitants et une surface en kilomètres carrés.',
+        'Écris l’unité en une fois : habitants par km², noté hab./km².',
+      ],
       quote: G_UNITE,
       explain: 'On note hab./km² : habitants par kilomètre carré.',
       src: DENSITE,
@@ -871,6 +1038,10 @@ const densite: Notion = {
         { label: '0,005 hab./km²', why: 'Tu as divisé la surface par les habitants : c’est l’inverse.' },
       ],
       gap: ['2 000 habitants sur 10 km² : la densité est de ', ' hab./km².', ['200']],
+      bulles: [
+        'Repère les deux nombres : 2 000 habitants et 10 km².',
+        'Divise les habitants par la surface : 2 000 ÷ 10.',
+      ],
       quote: G_UNITE,
       explain: '2 000 ÷ 10 = 200 habitants par kilomètre carré.',
       src: DENSITE,
@@ -887,6 +1058,10 @@ const densite: Notion = {
         { label: '510 hab./km²', why: 'C’est dix fois trop : la moyenne mondiale reste faible.' },
       ],
       gap: ['Selon Éduscol (2016), la densité moyenne du monde est de ', ' hab./km².', ['51']],
+      bulles: [
+        'Rappelle-toi la densité moyenne du monde : elle est faible, bien plus basse qu’en ville.',
+        'Écarte les nombres très élevés : la moyenne mondiale reste faible, autour de cinquante habitants par km².',
+      ],
       quote: E_MOYENNE,
       explain: 'La moyenne est faible, mais elle cache de très grands contrastes.',
       src: EDUSCOL,
@@ -904,6 +1079,10 @@ const densite: Notion = {
       ],
       gap: ['La qualification des densités est toujours ', ' à un type d’espace et à une époque.', ['relative']],
       choix: ['relative', 'égale', 'interdite'],
+      bulles: [
+        'Compare deux espaces : un désert et une grande ville ne se jugent pas pareil.',
+        'Déduis la règle : une densité est élevée ou basse selon le type d’espace et l’époque.',
+      ],
       quote: G_RELATIVE,
       explain: 'On compare toujours une densité à celle d’autres espaces.',
       src: DENSITE,
@@ -922,6 +1101,10 @@ const densite: Notion = {
         ['Île-de-France'],
       ],
       choix: ['Île-de-France', 'Antarctique', 'Amazonie'],
+      bulles: [
+        'Lis la question : 9 milliards d’habitants seraient répartis sur les États-Unis.',
+        'Compare avec une région française très peuplée : cette densité serait celle de l’Île-de-France.',
+      ],
       quote: E_ETATS_UNIS,
       explain: 'Cet exemple montre que le monde, dans son ensemble, n’est pas surpeuplé.',
       src: EDUSCOL,
@@ -949,7 +1132,11 @@ const densite: Notion = {
     prompt: 'Range ces territoires de la densité la plus basse à la plus élevée.',
     hint: 'Calcule d’abord chaque densité : habitants ÷ km².',
     why: 'On calcule chaque densité : C = 5, A = 30, D = 200, B = 900 hab./km².',
-    fin: 'La densité la plus basse est celle du',
+    bulles: [
+      'Calcule la densité de chaque territoire : habitants ÷ surface.',
+      'Range les résultats du plus petit au plus grand : 5, 30, 200, 900 hab./km².',
+    ],
+    fin: 'Retiens que la densité la plus basse est celle du',
     quote: G_UNITE,
     src: DENSITE,
   },
@@ -961,6 +1148,7 @@ const densite: Notion = {
         { text: '250000', why: 'Tu as multiplié 5 000 par 50 : il fallait diviser.' },
         { text: '0,01', why: 'Tu as divisé la surface par les habitants : c’est l’inverse.' },
       ],
+      bulles: ['Repère les nombres : 5 000 habitants et 50 km².', 'Divise les habitants par la surface : 5 000 ÷ 50.'],
       quote: G_UNITE,
       explain: '5 000 ÷ 50 = 100 hab./km².',
       src: DENSITE,
@@ -971,6 +1159,10 @@ const densite: Notion = {
       traps: [
         { text: 'multiplication', why: 'Multiplier habitants et surface ne donne pas une densité.' },
         { text: 'addition', why: 'On n’additionne pas des habitants et des kilomètres carrés.' },
+      ],
+      bulles: [
+        'Rappelle-toi l’unité : habitants par km², donc un rapport.',
+        'Associe un rapport à son opération : c’est une division.',
       ],
       quote: G_RAPPORT,
       explain: 'La densité est un rapport : on divise le nombre d’habitants par la surface.',
@@ -983,6 +1175,10 @@ const densite: Notion = {
         { text: '90000', why: 'Tu as multiplié 3 000 par 30 : il fallait diviser.' },
         { text: '10', why: 'Vérifie : 3 000 ÷ 10 = 300, pas 30. La surface est 3 000 ÷ 30.' },
       ],
+      bulles: [
+        'Repère les données : 3 000 habitants et 30 hab./km².',
+        'Cherche la surface : habitants ÷ densité, donc 3 000 ÷ 30.',
+      ],
       quote: G_UNITE,
       explain: 'Si densité = habitants ÷ surface, alors surface = habitants ÷ densité : 3 000 ÷ 30 = 100 km².',
       src: DENSITE,
@@ -993,6 +1189,10 @@ const densite: Notion = {
       traps: [
         { text: 'population', why: 'La population est le nombre d’habitants, sans tenir compte de la surface.' },
         { text: 'superficie', why: 'La superficie est la surface du territoire, sans les habitants.' },
+      ],
+      bulles: [
+        'Lis la définition : un nombre d’habitants rapporté à une surface.',
+        'Associe-la à son nom : c’est la densité.',
       ],
       quote: G_UNITE,
       explain: 'La densité met en rapport les habitants et la surface.',
@@ -1016,6 +1216,10 @@ const densite: Notion = {
             { label: '20 hab./km²', why: '20 hab./km², c’est la densité de l’île B : 20 000 ÷ 1 000.' },
             { label: '2 000 000 hab./km²', why: 'Tu as multiplié 20 000 par 100 : il fallait diviser.' },
           ],
+          bulles: [
+            'Relis la ligne 1 : 20 000 habitants sur 100 km².',
+            'Divise les habitants par la surface : 20 000 ÷ 100.',
+          ],
           quote: G_UNITE,
           explain: 'Ligne 1 : 20 000 ÷ 100 = 200 hab./km².',
           src: DENSITE,
@@ -1029,6 +1233,10 @@ const densite: Notion = {
               label: 'les deux îles ont la même densité',
               why: 'Même nombre d’habitants, mais pas la même surface : les densités diffèrent.',
             },
+          ],
+          bulles: [
+            'Calcule la densité de l’île B : 20 000 ÷ 1 000.',
+            'Compare les deux densités : la plus grande est celle de l’île A.',
           ],
           quote: G_UNITE,
           explain: 'Île A : 200 hab./km² ; île B : 20 hab./km².',
@@ -1052,6 +1260,10 @@ const densite: Notion = {
             { label: 'la Terre est partout surpeuplée', why: 'Ligne 2 : la densité moyenne reste faible.' },
             { label: 'personne n’habite la Terre', why: 'Ligne 3 : les habitants sont regroupés dans des foyers.' },
           ],
+          bulles: [
+            'Relis la ligne 2 : la densité moyenne du monde reste faible.',
+            'Associe cette idée à la conclusion : le monde est, dans son ensemble, faiblement peuplé.',
+          ],
           quote: E_FAIBLEMENT,
           explain: 'L’idée d’une Terre surpeuplée est une idée reçue.',
           src: EDUSCOL,
@@ -1065,6 +1277,10 @@ const densite: Notion = {
               why: 'Ligne 4 : de vastes espaces restent peu peuplés.',
             },
             { label: 'parce que la Terre rétrécit', why: 'La surface de la Terre ne change pas.' },
+          ],
+          bulles: [
+            'Relis la ligne 3 : les habitants sont regroupés dans quelques foyers.',
+            'Déduis l’effet : ces foyers très denses donnent l’impression d’une Terre pleine.',
           ],
           quote: E_MOYENNE,
           explain: 'Une moyenne faible cache de grands contrastes : certains foyers sont très denses.',
@@ -1088,6 +1304,10 @@ const densite: Notion = {
             { label: '30 hab./km²', why: '30 hab./km², c’est la densité du premier village : 300 ÷ 10.' },
             { label: '30 000 hab./km²', why: 'Tu as multiplié 3 000 par 10 : il fallait diviser.' },
           ],
+          bulles: [
+            'Relis la ligne 2 : 3 000 habitants vivent sur 10 km².',
+            'Divise les habitants par la surface : 3 000 ÷ 10.',
+          ],
           quote: G_UNITE,
           explain: '3 000 ÷ 10 = 300 hab./km².',
           src: DENSITE,
@@ -1098,9 +1318,13 @@ const densite: Notion = {
           wrong: [
             {
               label: 'en la comparant toujours au même chiffre fixe',
-              why: 'Ligne 4 : 300 hab./km² est élevé ici, bas là.',
+              why: 'Ligne 4 : le même chiffre, 300 hab./km², paraît bas dans une métropole.',
             },
             { label: 'en comptant seulement les maisons', why: 'La densité de population compte les habitants.' },
+          ],
+          bulles: [
+            'Relis la ligne 3 : une densité se juge par comparaison.',
+            'Applique-le à la ligne 4 : 300 hab./km² paraît bas dans une métropole.',
           ],
           quote: G_RELATIVE,
           explain: 'Une densité est toujours relative à un type d’espace.',
@@ -1115,13 +1339,22 @@ const densite: Notion = {
 
 const vocabulaire: Notion = {
   classe: '6e',
+  guide: true,
   id: 'g6-vocabulaire-monde-habite',
   title: 'Le vocabulaire du monde habité',
   hint: 'Relie chaque mot à ce qu’il décrit : la répartition, l’espace habité, la forme de l’habitat.',
+  sens: [
+    {
+      type: 'histoire',
+      text: 'À l’origine, la Megalopolis désigne les villes qui s’étendent de Boston à Washington, sur la côte atlantique.',
+      source: MEGALOPOLE,
+      citation: G_BOSWASH,
+    },
+  ],
   memo: [
-    'Le **peuplement** est la répartition de la population sur un espace ; on le mesure avec la densité.',
-    'L’écoumène est l’espace habité ; une **mégalopole** est un vaste réseau de grandes villes reliées entre elles.',
-    'L’habitat peut être **groupé** (maisons rassemblées en village) ou **dispersé** (fermes isolées les unes des autres).',
+    'Le **peuplement** est la répartition de la population sur un espace ; la densité le mesure.',
+    'L’**écoumène** est l’espace habité ; une **mégalopole** est un réseau de grandes villes reliées.',
+    'L’habitat est **groupé** (maisons rassemblées en village) ou **dispersé** (fermes isolées).',
   ],
   faits: [
     {
@@ -1137,6 +1370,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['Le peuplement désigne la ', ' de la population sur un espace.', ['répartition']],
       choix: ['répartition', 'naissance', 'richesse'],
+      bulles: [
+        'Lis les propositions : cherche celle qui parle de la place des habitants sur l’espace.',
+        'Écarte les autres : relief, pays et naissances ne disent pas où vivent les hommes.',
+      ],
       quote: G_PEUPLEMENT,
       explain: 'Étudier le peuplement, c’est regarder où vivent les hommes et pourquoi.',
       src: PEUPLEMENT,
@@ -1154,6 +1391,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['L’écoumène est l’ensemble des espaces terrestres ', ' par l’humanité.', ['habités']],
       choix: ['habités', 'interdits', 'inondés'],
+      bulles: [
+        'Lis les propositions : cherche celle qui parle de l’espace habité par les humains.',
+        'Écarte les villes et les océans : l’écoumène couvre presque toute la Terre.',
+      ],
       quote: G_ECOUMENE,
       explain: 'Le mot vient du grec : il désigne le monde habité.',
       src: ECOUMENE,
@@ -1168,6 +1409,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['Une ', ' est un réseau de villes à vaste échelle.', ['mégalopole']],
       choix: ['mégalopole', 'oasis', 'commune'],
+      bulles: [
+        'Repère les mots-clés : « réseau de villes » et « axes de transport ».',
+        'Associe-les à un mot : un réseau de grandes villes reliées est une mégalopole.',
+      ],
       quote: G_MEGALOPOLE,
       explain: 'Exemple : la mégalopole du Nord-Est des États-Unis, de Boston à Washington.',
       src: MEGALOPOLE,
@@ -1182,6 +1427,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['Un peuplement peut être continu ou discontinu, dispersé ou ', '.', ['groupé']],
       choix: ['groupé', 'salé', 'pentu'],
+      bulles: [
+        'Cherche les mots qui décrivent comment les maisons sont placées sur l’espace.',
+        'Écarte climat, richesse et altitude : ils ne décrivent pas la forme du peuplement.',
+      ],
       quote: E_FORMES,
       explain:
         'Continu : sans coupure ; discontinu : avec des vides ; groupé : rassemblé ; dispersé : éparpillé. Ces mots disent comment les habitants occupent l’espace.',
@@ -1197,6 +1446,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['Un espace très peu peuplé est appelé un ', ' humain.', ['vide']],
       choix: ['vide', 'foyer', 'réseau'],
+      bulles: [
+        'Repère les mots-clés : « très peu peuplé » et « marges de l’écoumène ».',
+        'Associe-les à un mot : un espace presque vide d’habitants est un vide humain.',
+      ],
       quote: E_VIDES,
       explain: 'On met souvent « vide » entre guillemets : ces espaces ne sont jamais totalement vides.',
       src: EDUSCOL,
@@ -1211,6 +1464,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['Des maisons rassemblées dans un village forment un habitat ', '.', ['groupé']],
       choix: ['groupé', 'dispersé', 'vide'],
+      bulles: [
+        'Regarde la disposition des maisons : elles sont rassemblées dans un village.',
+        'Associe-la à un mot : des maisons rassemblées forment un habitat groupé.',
+      ],
       quote: G_HABITAT,
       explain: 'Les géographes étudient la disposition des habitations : groupée ou dispersée.',
       src: HABITAT,
@@ -1236,6 +1493,10 @@ const vocabulaire: Notion = {
         { text: 'peuplement', why: 'Le peuplement est la répartition de la population, pas l’espace habité lui-même.' },
         { text: 'continent', why: 'Un continent est une grande masse de terre, habitée ou non.' },
       ],
+      bulles: [
+        'Repère les mots-clés : « espaces terrestres » et « habités par l’humanité ».',
+        'Associe-les à un mot : c’est l’écoumène, parfois écrit œkoumène.',
+      ],
       quote: G_ECOUMENE,
       explain: 'L’écoumène, parfois écrit œkoumène, est l’espace habité.',
       src: ECOUMENE,
@@ -1247,8 +1508,12 @@ const vocabulaire: Notion = {
         { text: 'métropole', why: 'Une métropole est une seule grande ville ; ici, c’est un réseau de villes.' },
         { text: 'banlieue', why: 'Une banlieue entoure une ville ; elle ne relie pas plusieurs grandes villes.' },
       ],
+      bulles: [
+        'Repère le lieu : le réseau de villes de Boston à Washington.',
+        'Associe-le à un mot : un réseau de grandes villes reliées est une mégalopole.',
+      ],
       quote: G_BOSWASH,
-      explain: 'Le géographe Jean Gottmann a nommé ce réseau la Megalopolis : une mégalopole.',
+      explain: 'Ce réseau de villes de Boston à Washington s’appelait à l’origine la Megalopolis : une mégalopole.',
       src: MEGALOPOLE,
     },
     {
@@ -1257,6 +1522,10 @@ const vocabulaire: Notion = {
       traps: [
         { text: 'population', why: 'La population est l’ensemble des habitants ; le peuplement est leur répartition.' },
         { text: 'densité', why: 'La densité mesure le peuplement, mais ne le désigne pas.' },
+      ],
+      bulles: [
+        'Lis la définition : la répartition de la population sur un espace.',
+        'Distingue-la de la population : le peuplement dit où les habitants vivent.',
       ],
       quote: G_PEUPLEMENT,
       explain: 'Géoconfluences précise : « le peuplement (la répartition de la population) ».',
@@ -1268,6 +1537,10 @@ const vocabulaire: Notion = {
       traps: [
         { text: 'groupé', why: 'L’habitat groupé rassemble les maisons dans un village.' },
         { text: 'continu', why: 'Continu décrit un espace habité sans coupure, pas des fermes isolées.' },
+      ],
+      bulles: [
+        'Regarde la disposition des fermes : elles sont isolées les unes des autres.',
+        'Distingue-la de l’habitat groupé : ici, les habitations sont éloignées, donc dispersées.',
       ],
       quote: G_HABITAT,
       explain: 'Des habitations éloignées les unes des autres forment un habitat dispersé.',
@@ -1291,6 +1564,10 @@ const vocabulaire: Notion = {
             { label: 'un habitat groupé', why: 'Les fermes sont isolées : l’habitat n’est pas groupé.' },
             { label: 'une mégalopole', why: 'La ligne 1 décrit une campagne, pas un réseau de grandes villes.' },
           ],
+          bulles: [
+            'Relis la ligne 1 : les fermes sont isolées, loin les unes des autres.',
+            'Associe cette disposition à son nom : c’est un habitat dispersé.',
+          ],
           quote: G_HABITAT,
           explain: 'Des fermes isolées : c’est un habitat dispersé.',
           src: HABITAT,
@@ -1301,6 +1578,10 @@ const vocabulaire: Notion = {
           wrong: [
             { label: 'un vide humain', why: 'Les villes se suivent : l’espace est très peuplé.' },
             { label: 'une oasis', why: 'Une oasis est un lieu habité dans un désert.' },
+          ],
+          bulles: [
+            'Lis les lignes 3 et 4 : les villes se suivent de Boston à Washington et sont reliées.',
+            'Associe cet ensemble à son nom : c’est une mégalopole.',
           ],
           quote: G_BOSWASH,
           explain: 'De Boston à Washington, les villes reliées forment la mégalopole du Nord-Est des États-Unis.',
@@ -1324,6 +1605,10 @@ const vocabulaire: Notion = {
             { label: 'le relief', why: 'Le relief désigne les formes du terrain, pas la répartition des hommes.' },
             { label: 'le climat', why: 'Le climat désigne le temps qu’il fait en moyenne, pas la répartition.' },
           ],
+          bulles: [
+            'Relis les lignes 1 et 2 : les géographes étudient où vivent les hommes.',
+            'Associe cette étude à son nom : c’est le peuplement.',
+          ],
           quote: G_INEGALE,
           explain: 'Étudier où vivent les hommes et l’intensité de l’occupation, c’est étudier le peuplement.',
           src: PEUPLEMENT,
@@ -1334,6 +1619,10 @@ const vocabulaire: Notion = {
           wrong: [
             { label: 'la superficie', why: 'La superficie mesure la surface seule, sans les habitants.' },
             { label: 'la population totale', why: 'La population totale ne tient pas compte de la surface.' },
+          ],
+          bulles: [
+            'Relis la ligne 4 : on mesure un nombre d’habitants par kilomètre carré.',
+            'Associe cette mesure à son nom : c’est la densité de population.',
           ],
           quote: G_UNITE,
           explain: 'Le nombre d’habitants par kilomètre carré, c’est la densité.',
@@ -1357,6 +1646,10 @@ const vocabulaire: Notion = {
             { label: 'des foyers de peuplement', why: 'Les foyers sont au contraire très peuplés.' },
             { label: 'des mégalopoles', why: 'Une mégalopole est un réseau de grandes villes.' },
           ],
+          bulles: [
+            'Relis la ligne 3 : certains espaces restent très peu peuplés.',
+            'Associe-les à leur nom : ce sont des vides humains.',
+          ],
           quote: E_MARGES_ECOUMENE,
           explain: 'Des espaces très peu peuplés, aux marges de l’écoumène : ce sont des vides humains.',
           src: EDUSCOL,
@@ -1367,6 +1660,10 @@ const vocabulaire: Notion = {
           wrong: [
             { label: 'parce que ces espaces sont très peuplés', why: 'Ligne 3 : ils restent très peu peuplés.' },
             { label: 'parce que ces espaces n’existent pas', why: 'Ces espaces existent : le Sahara, le Grand Nord…' },
+          ],
+          bulles: [
+            'Relis la ligne 4 : les géographes évitent « totalement vides ».',
+            'Déduis pourquoi : même peu peuplés, ces espaces ont des habitants, car le monde entier est habité.',
           ],
           quote: E_TOTALEMENT,
           explain: 'Même très peu peuplés, ces espaces accueillent des habitants : le monde entier est habité.',

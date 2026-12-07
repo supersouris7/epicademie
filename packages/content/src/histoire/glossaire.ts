@@ -2012,6 +2012,20 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'Les vilains cultivent leurs tenures.',
   },
   {
+    id: 'laic',
+    word: 'laïc',
+    forms: ['laïc', 'laïcs', 'laic', 'laics'],
+    definition: 'Qui n’est pas un homme d’Église.',
+    example: 'Un seigneur laïc possède des terres sans être prêtre ni moine.',
+  },
+  {
+    id: 'hereditaire',
+    word: 'héréditaire',
+    forms: ['héréditaire', 'héréditaires', 'hereditaire', 'hereditaires'],
+    definition: 'Qui se transmet des parents aux enfants.',
+    example: 'Une tenure héréditaire passe du père au fils.',
+  },
+  {
     id: 'servage',
     word: 'servage',
     forms: ['servage', 'serf', 'serfs'],

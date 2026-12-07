@@ -60,8 +60,8 @@ describe('lot ma-cm1-n04', () => {
     }
   });
 
-  it('le CM2 garde ses notions à 3 niveaux ; les chapitres gardent leur ordre', () => {
-    for (const id of IDS) expect(skillLevels(skill(CM2, id.replace('cm1', 'cm2')))).toBe(3);
+  it('le CM2 a aussi ses 5 niveaux ; les chapitres gardent leur ordre', () => {
+    for (const id of IDS) expect(skillLevels(skill(CM2, id.replace('cm1', 'cm2')))).toBe(5);
     for (const [chapter, ids] of [
       ['mcm1-algebre', ALGEBRE],
       ['mcm1-mesures', MESURES],
