@@ -259,7 +259,7 @@ export const masseVolumique: Skill = {
     memo: [
       'La **masse volumique** d’une substance est la masse de 1 cm³ de cette substance : par exemple, 1 cm³ a une masse de 2 g.',
       'Pour une même substance, la masse est proportionnelle au volume : 2 fois plus de volume, 2 fois plus de masse.',
-      'La masse volumique dépend de la température.',
+      'La masse volumique dépend de la température ; elle aide à reconnaître une substance.',
     ],
     ...references(
       'masse-volumique',

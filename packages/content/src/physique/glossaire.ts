@@ -71,6 +71,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'Une flaque disparaît peu à peu au soleil : c’est l’évaporation.',
   ),
   terme(
+    'dissolution',
+    'dissolution',
+    ['dissolution', 'dissolutions'],
+    'Mélange d’un solide dans un liquide : le solide ne se voit plus.',
+    'Le sucre dans le thé : c’est une dissolution.',
+  ),
+  terme(
     'sublimation',
     'sublimation',
     ['sublimation'],

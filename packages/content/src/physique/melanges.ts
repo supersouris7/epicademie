@@ -370,8 +370,8 @@ export const corpsPurs: Skill = {
   ],
   lesson: {
     memo: [
-      'Un **corps pur** ne contient qu’une matière ; un **mélange** en associe plusieurs.',
-      'Dans un mélange **homogène**, on ne distingue pas les constituants (eau salée) ; dans un mélange **hétérogène**, on les voit (eau et sable).',
+      'Un **corps pur** ne contient qu’une matière ; un **mélange** en associe plusieurs, comme l’air (environ 4/5 d’azote).',
+      'Dans un mélange **homogène**, on ne distingue pas les constituants (eau salée, limpide mais pas pure) ; dans un mélange **hétérogène**, on les voit (eau et sable).',
       'Un corps pur fond à température constante (un palier) ; si la température monte pendant la fusion, c’est un mélange.',
     ],
     ...references(
